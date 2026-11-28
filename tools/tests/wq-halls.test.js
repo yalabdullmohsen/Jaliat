@@ -35,3 +35,24 @@ test("JL-HALLS-2: الحالة من الرد الوارد (موافقة، رفض
   assert.match(m, /st := 'مبدئي';/, "لا رد بعد = مبدئي");
   assert.match(m, /update watheqa_hall_review set dismissed = true, reason = 'رُفض بالرد '/, "الرفض يحسم سؤال الطلب");
 });
+
+test("JL-HALLS-3: حجوزات وثيقة مرتبة بالتاريخ ثم الوقت، وعليها علامة التعارض، واليدوية خارجها", () => {
+  const bks = [
+    { id: "a", day: "2026-11-13", t_from: "16:00:00", data: { src: "watheqa" } },
+    { id: "b", day: "2026-09-11", t_from: "15:00:00", data: { src: "watheqa" } },
+    { id: "c", day: "2026-09-11", t_from: "09:00:00", data: { src: "watheqa" } },
+    { id: "m", day: "2026-01-01", t_from: "08:00:00", data: { title: "يدوي" } },
+  ];
+  const T = H.timeline(bks, [{ conflict_ids: ["b"] }, { conflict_ids: ["a"], dismissed: true }]);
+  assert.deepEqual(T.map(b => b.id), ["c", "b", "a"]);
+  assert.deepEqual(T.map(b => b.conflict), [false, true, false]);
+});
+
+test("JL-HALLS-3: قائمة القاعات من الكتب بدليلها، والقاعتان الجديدتان في الواجهة", () => {
+  const m = fs.readFileSync(require.resolve("../../docs/migrations/2026-11-28_wq_halls_list.sql"), "utf8");
+  for (const s of ["'مسرح الجاليات'", "'صالة المحاضرات'", "'الخيمة الكبرى'", "'tic-omar'", "'tic-othman'"]) assert.ok(m.includes(s), s);
+  for (const n of ["2609-6868", "2609-0815", "2601-4887", "2607-4734"]) assert.ok(m.includes(n), `الدليل ${n}`);
+  assert.match(m, /selftest 8 \(لكل تاريخ وقته/); assert.match(m, /selftest 9 \(القاعة المنفية لا تُعدّ/);
+  const ui = fs.readFileSync(require.resolve("../../src/modules/add12.js"), "utf8");
+  assert.match(ui, /id:"tic-omar"/); assert.match(ui, /id:"tic-othman"/);
+});

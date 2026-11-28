@@ -4,7 +4,10 @@ const HALLS = [
   { id:"thunayan", venue:"مركز ثنيان الغانم", name:"المسرح", c:"t1" },
   { id:"gm-women", venue:"المسجد الكبير", name:"مسرح النساء", c:"t2" },
   { id:"gm-hall", venue:"المسجد الكبير", name:"القاعة الكبرى", c:"gold" },
-  { id:"gm-admin", venue:"المسجد الكبير", name:"مسرح الإدارة", c:"t3" }];
+  { id:"gm-admin", venue:"المسجد الكبير", name:"مسرح الإدارة", c:"t3" },
+  // JL-HALLS-3: من كتب الحجز نفسها (2607-4734)، في مبنى مسرح ثنيان الغانم؛ القائمة نفسها في جدول halls بقاعدة البيانات
+  { id:"tic-omar", venue:"مبنى تدريب الأئمة والمؤذنين", name:"قاعة عمر بن الخطاب", c:"t1" },
+  { id:"tic-othman", venue:"مبنى تدريب الأئمة والمؤذنين", name:"قاعة عثمان بن عفان", c:"t2" }];
 const hallBy = Object.fromEntries(HALLS.map(h => [h.id, h]));
 const hallName = id => { const h = hallBy[id]; return h ? `${h.name}، ${h.venue}` : id; };
 const BK_TYPES = ["محاضرة", "دورة", "ندوة", "حفل", "اجتماع", "مسابقة", "أخرى"];

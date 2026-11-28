@@ -17,6 +17,12 @@ drop function if exists public.wq_hall_days(text, text);
 drop function if exists public.wq_hall_ids(text);
 drop function if exists public.wq_hall_norm(text);
 drop table if exists public.watheqa_hall_review;
+drop function if exists public.wq_hall_candidates(text);
+drop function if exists public.wq_hall_slots(text, text);
+drop function if exists public.wq_hall_time_hits(text);
+drop function if exists public.wq_hall_date_hits(text, text);
+drop table if exists public.halls;
+-- نسخة الحجوزات والمراجعة قبل JL-HALLS-3: public.jl_halls_bk_20261128 وpublic.jl_halls_rev_20261128
 create or replace function public.ev_bookings() returns trigger
 language plpgsql security definer set search_path to 'public' as $function$
 declare hn text;
