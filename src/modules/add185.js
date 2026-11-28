@@ -7,8 +7,9 @@ const HREV = {
     .sort((a, b) => (b.conflict_ids?.length ? 1 : 0) - (a.conflict_ids?.length ? 1 : 0) || String(b.no || "").localeCompare(String(a.no || ""))); },
   isConflict(r){ return !!(r && r.conflict_ids && r.conflict_ids.length); },
   /* JL-HALLS-3: حجوزات وثيقة مرتبة زمنيًا بالتاريخ ثم الوقت، وعلى كلٍّ علامة إن كان طرفًا في تعارض معروض للمراجعة */
-  timeline(bks, rows){ const conf = new Set((rows || []).filter(r => !r.dismissed).flatMap(r => r.conflict_ids || []));
-    return (bks || []).filter(b => b.data && b.data.src === "watheqa")
+  /* JL-HALLS-4: من اليوم وقادمًا فقط، والحجز من موافقة («مؤكد») فقط؛ «طلب بلا موافقة» و«منتهٍ» خارجها */
+  timeline(bks, rows, today){ const conf = new Set((rows || []).filter(r => !r.dismissed).flatMap(r => r.conflict_ids || []));
+    return (bks || []).filter(b => b.data && b.data.src === "watheqa" && !["طلب بلا موافقة", "منتهٍ"].includes(b.status) && (!today || String(b.day) >= today))
       .map(b => ({ ...b, conflict: conf.has(b.id) }))
       .sort((a, b) => String(a.day).localeCompare(String(b.day)) || String(a.t_from).localeCompare(String(b.t_from))); }
 };
@@ -23,11 +24,11 @@ if (typeof window !== "undefined") {
       <span class="br-acts"><button type="button" class="btn btn-ghost" data-wq="${esc(r.doc_id)}">الكتاب</button>${(r.conflict_ids || []).map((id, i, all) => `<button type="button" class="btn btn-ghost" data-bk="${esc(id)}">الحجز المتعارض${all.length > 1 ? " " + (i + 1) : ""}</button>`).join("")}<button type="button" class="btn btn-ghost" data-hrev-x="${esc(r.doc_id)}">تجاهل</button></span></div>`;
     const nConf = L.filter(HREV.isConflict).length;
     return `<div class="panel hl-w hrev"><div class="panel-b"><div class="hl-h"><b>${ei("mail")}من وثيقة: يحتاج مراجعة</b><span class="chip warn">${L.length}${nConf ? ` · ${nConf} تعارض` : ""}</span></div>
-      <span class="s">كتب حجز لم يُسجَّل منها حجز تلقائيًا لأن بياناتها غير مؤكدة أو تتعارض مع حجز قائم. سجّلها يدويًا أو تجاهلها.</span>
+      <span class="s">موافقات وردت ولم يُسجَّل منها حجز تلقائيًا لأن وقتها أو قاعتها أو تاريخها ناقص، أو لأنها تتعارض مع حجز مؤكد. سجّلها يدويًا أو تجاهلها.</span>
       <div class="hl-l">${L.slice(0, 12).map(row).join("")}</div></div></div>` + hrevTimeline() + h; };
-  function hrevTimeline(){ const T = HREV.timeline(S.bks, S.hrev); if (!T.length) return "";
+  function hrevTimeline(){ const T = HREV.timeline(S.bks, S.hrev, TODAY); if (!T.length) return "";
     const st = b => b.status === "مؤكد" ? `<span class="chip ok">مؤكد</span>` : b.status === "ملغى" ? `<span class="chip">ملغى</span>` : `<span class="chip warn">مبدئي</span>`;
-    return `<details class="panel hl-w"><summary class="panel-b"><span class="hl-h"><b>${ei("mail")}حجوزات من وثيقة بالترتيب الزمني</b><span class="chip">${T.length}</span></span></summary><div class="hl-l">${T.map(b => `<button type="button" class="hl-i" data-bk="${esc(b.id)}"><span class="hl-t"><b>${esc(fmt(b.day))} · ${esc(bkSpan(b))} · ${esc(hallName(b.hall))}</b><span class="s">${esc(b.data.title || "")} · ${esc((b.data.watheqa_docs || []).join("، "))}</span></span>${st(b)}${b.conflict ? `<span class="chip warn">تعارض</span>` : ""}</button>`).join("")}</div></details>`; }
+    return `<details class="panel hl-w"><summary class="panel-b"><span class="hl-h"><b>${ei("mail")}حجوزات من موافقات وثيقة (من اليوم وقادمًا)</b><span class="chip">${T.length}</span></span></summary><div class="hl-l">${T.map(b => `<button type="button" class="hl-i" data-bk="${esc(b.id)}"><span class="hl-t"><b>${esc(fmt(b.day))} · ${esc(bkSpan(b))} · ${esc(hallName(b.hall))}</b><span class="s">${esc(b.data.title || "")} · ${esc((b.data.watheqa_docs || []).join("، "))}</span></span>${st(b)}${b.conflict ? `<span class="chip warn">تعارض</span>` : ""}</button>`).join("")}</div></details>`; }
   const _boot9h185 = boot9; boot9 = function(){ _boot9h185(); hrevLoad().then(() => { if (S.view === "halls" && $("#drawer").hidden) render(); }); };
   document.addEventListener("click", async ev => { const b = ev.target.closest("[data-hrev-x]"); if (!b) return; ev.preventDefault();
     const id = b.dataset.hrevX; const { error } = await sb.from("watheqa_hall_review").update({ dismissed:true, updated_at:new Date().toISOString() }).eq("doc_id", id);
