@@ -56,3 +56,11 @@ test("JL-HALLS-3: قائمة القاعات من الكتب بدليلها، و�
   const ui = fs.readFileSync(require.resolve("../../src/modules/add12.js"), "utf8");
   assert.match(ui, /id:"tic-omar"/); assert.match(ui, /id:"tic-othman"/);
 });
+
+test("JL-HALLS (جواب يوسف على السؤال 9): حجز مسجد لا قاعة وتاريخه مضى يُتجاهل بلا حجز ولا حذف", () => {
+  const m = fs.readFileSync(require.resolve("../../docs/migrations/2026-11-29_wq_halls_mosque.sql"), "utf8");
+  assert.match(m, /حجز\\s\+\(ال\)\?\(مسجد\|جامع\)/, "المسجد بعد «حجز» مباشرة، فمسرح المسجد الكبير لا يدخل");
+  assert.match(m, /dismissed = true/); assert.doesNotMatch(m, /delete from/i); assert.doesNotMatch(m, /insert into bookings/);
+  assert.match(m, /< current_date/, "لا يُتجاهل ما لم يمض تاريخه");
+  assert.match(m, /fail 2 \(مسرح المسجد الكبير\)/);
+});
