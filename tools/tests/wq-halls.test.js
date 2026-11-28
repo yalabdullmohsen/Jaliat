@@ -64,3 +64,23 @@ test("JL-HALLS (جواب يوسف على السؤال 9): حجز مسجد لا �
   assert.match(m, /< current_date/, "لا يُتجاهل ما لم يمض تاريخه");
   assert.match(m, /fail 2 \(مسرح المسجد الكبير\)/);
 });
+
+test("JL-HALLS-4: الحجز من الموافقة فقط ومن اليوم وقادمًا؛ الطلب بلا موافقة والمنتهي لا يظهران ولا يحجزان القاعة", () => {
+  const bks = [
+    { id: "ok", day: "2026-12-02", t_from: "16:00:00", status: "مؤكد", data: { src: "watheqa" } },
+    { id: "req", day: "2026-12-05", t_from: "16:00:00", status: "طلب بلا موافقة", data: { src: "watheqa" } },
+    { id: "old", day: "2026-11-01", t_from: "16:00:00", status: "منتهٍ", data: { src: "watheqa" } },
+    { id: "past", day: "2026-11-28", t_from: "16:00:00", status: "مؤكد", data: { src: "watheqa" } },
+  ];
+  assert.deepEqual(H.timeline(bks, [], "2026-11-29").map(b => b.id), ["ok"]);
+  const m = fs.readFileSync(require.resolve("../../docs/migrations/2026-11-29_wq_halls_approvals.sql"), "utf8");
+  assert.match(m, /if d\.dir is not distinct from 'out' then[\s\S]*?return 'request';/, "الطلب الصادر لا يُنشئ حجزًا");
+  assert.doesNotMatch(m.slice(m.indexOf("if d.dir is not distinct from 'out'"), m.indexOf("return 'request'")), /insert into bookings/);
+  assert.match(m, /if cls is distinct from 'ok' then/, "الحجز من الموافقة فقط");
+  assert.match(m, /at time zone 'Asia\/Kuwait'/); assert.match(m, /return 'past';/, "لا حجز لموعد مضى");
+  assert.match(m, /where \(status in \('مبدئي', 'مؤكد'\)\)/, "طلب بلا موافقة/منتهٍ لا يحجزان القاعة");
+  assert.match(m, /b\.status = 'مؤكد'/, "التعارض بين المؤكدة فقط");
+  assert.doesNotMatch(m, /delete from public\.bookings/);
+  const ui = fs.readFileSync(require.resolve("../../src/modules/add12.js"), "utf8");
+  assert.match(ui, /BK_OFF = \["ملغى", "طلب بلا موافقة", "منتهٍ"\]/);
+});

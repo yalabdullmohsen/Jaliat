@@ -26,7 +26,9 @@ function liveBks(){
     bellRefresh(); if (S.view === "halls" && $("#drawer").hidden) render();
   }).subscribe();
 }
-const bkLive = () => S.bks.filter(b => b.status !== "ملغى");
+/* JL-HALLS-4: «طلب بلا موافقة» و«منتهٍ» لا تحجز القاعة (مثل «ملغى»)، كقيد bookings_no_overlap */
+const BK_OFF = ["ملغى", "طلب بلا موافقة", "منتهٍ"];
+const bkLive = () => S.bks.filter(b => !BK_OFF.includes(b.status));
 function bkClash(hall, day, from, to, skipId){ return bkLive().filter(b => b.id !== skipId && b.hall === hall && b.day === day && hm(from) < hm(b.t_to) && hm(b.t_from) < hm(to)); }
 function bkFree(hall, day, len){ /* free windows 8:00–22:00 for a hall on a day */
   const busy = bkLive().filter(b => b.hall === hall && b.day === day).map(b => [hm(b.t_from), hm(b.t_to)]).sort((a, b) => a[0] - b[0]);
