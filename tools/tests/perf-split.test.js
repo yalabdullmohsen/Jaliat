@@ -14,3 +14,14 @@ test("index.html بلا سكربت مضمَّن كبير، وapp.js بالبصم
   assert.match(tags[2], /brand\/brand\.js" data-app="injaz" defer>/);
   assert.match(js, /SB_URL=/);
 });
+
+test("PERF31: loadWq بلا actions (تُجلب عند فتح الكتاب)، وكل عمود آخر في القائمة، ولا مستهلك لـactions خارج نافذة الكتاب", () => {
+  const src = f => fs.readFileSync(require.resolve("../../src/modules/" + f), "utf8");
+  const a17 = src("add17.js"), a79 = src("add79.js");
+  const cols = a17.match(/const WQ_COLS = "([^"]+)"/)[1].split(",");
+  assert.ok(!cols.includes("actions")); for (const c of ["id", "no", "subj", "body", "dir", "doc_date", "refs", "parent", "approval", "act_ok"]) assert.ok(cols.includes(c), c);
+  assert.doesNotMatch(a17, /from\("watheqa_docs"\)\.select\("\*"\)/);
+  assert.match(a79, /function wqForm\(id\)\{ const w = wqById\(id\); wqForm0\(id\); if \(w && w\.actions === undefined\) wqLoadActions\(w\)/);
+  const users = fs.readdirSync(require.resolve("../../src/modules/add17.js").replace(/add17\.js$/, "")).filter(f => f.endsWith(".js") && /\bw\.actions\b|wqActSnip\(/.test(src(f)));
+  assert.deepEqual(users.sort(), ["add17.js", "add62.js", "add79.js"], "add17: الجلب نفسه، add62/add79: نافذة الكتاب");
+});
