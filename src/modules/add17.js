@@ -2,7 +2,12 @@
 Object.assign(TITLES, { watheqa:"وثيقة", permits:"تصاريح الدروس" });
 const WQ_VIEW = id => `https://watheqa.awqaf.gov.kw/Documents/View?id=${encodeURIComponent(id)}`;
 S.wq = []; S.wqSync = null; S.permits = []; S.pAssets = {}; S.grants = [];
-async function loadWq(){ const { data, error } = await sb.from("watheqa_docs").select("*").order("id", { ascending:false }).limit(3000); if (!error) S.wq = data || []; const s = await sb.from("settings").select("value").eq("key", "watheqa_sync").maybeSingle(); S.wqSync = s.data?.value || null; }
+/* PERF31 (طلب يوسف 2026-11-29): كل الأعمدة عدا actions (نحو 30% من الحمولة)، فهي لا تُقرأ إلا في نافذة الكتاب (wqLinksBox)
+   فتُجلب عند فتحه (wqForm أدناه). عمود جديد في watheqa_docs يُضاف هنا. والإعداد يُقرأ بالتوازي بدل انتظار الكتب. */
+const WQ_COLS = "id,no,subj,body,dir,doc_date,kind,parent,parent_by,refs,links,status,approval,act_ok,signer,to_whom,sender,synced_at,last_action,action_state,created";
+async function loadWq(){ const [r, s] = await Promise.all([sb.from("watheqa_docs").select(WQ_COLS).order("id", { ascending:false }).limit(3000), sb.from("settings").select("value").eq("key", "watheqa_sync").maybeSingle()]);
+  if (!r.error) S.wq = r.data || []; S.wqSync = s.data?.value || null; }
+async function wqLoadActions(w){ if (!w || w.actions !== undefined) return false; const { data, error } = await sb.from("watheqa_docs").select("actions").eq("id", w.id).maybeSingle(); if (error) return false; w.actions = data ? data.actions : null; return true; }
 async function loadPermits(){ const { data, error } = await sb.from("permits").select("*").order("issued_at", { ascending:false }).limit(2000); if (!error) S.permits = data || []; const a = await sb.from("settings").select("value").eq("key", "permit_assets").maybeSingle(); S.pAssets = a.data?.value || {}; const g = await sb.from("permit_grants").select("*").order("created_at", { ascending:false }).limit(500); if (!g.error) S.grants = g.data || []; }
 let wqCh = null;
 function liveWq(){ if (wqCh) sb.removeChannel(wqCh); wqCh = sb.channel("wq").on("postgres_changes", { event:"*", schema:"public", table:"watheqa_docs" }, p => { if (p.new?.id) S.wq = [p.new, ...S.wq.filter(x => x.id !== p.new.id)]; if (S.view === "watheqa" && $("#drawer").hidden) render(); })
