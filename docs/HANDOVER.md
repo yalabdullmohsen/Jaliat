@@ -33,7 +33,7 @@
 
 ```
 python3 src/build.py          # يجمّع src/base/index.html + src/modules/addNN.js/css إلى src/index.html
-cp src/index.html index.html
+cp src/index.html src/app.js .   # PERF31-1: السكربت في app.js بجانب الصفحة
 # ارفع رقم الكاش في sw.js: const C='jaliyat-vNNN' (آخر رقم عند التسليم 208)
 git add -A && git commit -qm "..." && git push -q
 ```
