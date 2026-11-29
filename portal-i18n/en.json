@@ -813,5 +813,16 @@
 "نهاري": "Light",
 "ليلي": "Dark",
 "حسب الجهاز": "Device setting",
-"«حسب الجهاز» يتبع إعداد المظهر في جوالكم أو حاسوبكم.": "“Device setting” follows the appearance setting of your phone or computer."
+"«حسب الجهاز» يتبع إعداد المظهر في جوالكم أو حاسوبكم.": "“Device setting” follows the appearance setting of your phone or computer.",
+"إغلاق": "Close",
+"إلى": "To",
+"الأنشطة المشمولة ({0})": "Covered activities ({0})",
+"الحالة": "Status",
+"الموافقة {0}": "Approval {0}",
+"الموضوع": "Subject",
+"رقم الكتاب": "Letter number",
+"سارية، تنتهي بعد {0} يوماً": "Valid, ends in {0} days",
+"طُلب تجديدها": "Renewal requested",
+"لا أنشطة مسجّلة على هذه الموافقة بعد.": "No activities are registered under this approval yet.",
+"من": "From"
 }
