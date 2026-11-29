@@ -9,8 +9,23 @@ keys = set(re.findall(r'_t\("([^"]+)"', js)) | set(re.findall(r'field\("([^"]+)"
 keys |= set(m.strip() for m in re.findall(r'(?:placeholder|aria-label|title)="([^"]*[؀-ۿ][^"]*)"', js))
 keys |= set(m.strip() for m in re.findall(r'>([^<>\'"+]*[؀-ۿ][^<>\'"+]*)<', js))
 # JL-SREPORT: وحدة تقرير الخطبة (portal-sreport.js) كل نصوصها العربية واجهة، فتُفحص كل سلاسلها بعد حذف التعليقات
-sr = re.sub(r'/\*.*?\*/', '', open('portal-sreport.js', encoding='utf8').read(), flags=re.S)
-keys |= set(m.strip() for m in re.findall(r'"([^"\n]*[؀-ۿ][^"\n]*)"', sr))
+def js_strings(t):
+    # محلّل صغير لسلاسل JS: يتجاوز التعليقات ويقرأ كل سلسلة بعلامتها ('، "، `) فلا تختلط علامات HTML داخل السلاسل المفردة
+    out, i, n = [], 0, len(t)
+    while i < n:
+        c = t[i]
+        if t.startswith('/*', i): i = t.find('*/', i + 2) + 2 or n; continue
+        if t.startswith('//', i) and (i == 0 or t[i - 1] in ' \t\n;{}(),'): i = t.find('\n', i); i = n if i < 0 else i; continue
+        if c in '\'"`':
+            j, b = i + 1, []
+            while j < n and t[j] != c:
+                if t[j] == '\\': b.append(t[j:j + 2]); j += 2; continue
+                b.append(t[j]); j += 1
+            if c == '"': out.append(''.join(b))
+            i = j + 1; continue
+        i += 1
+    return out
+keys |= set(x.strip() for x in js_strings(open('portal-sreport.js', encoding='utf8').read()) if ar.search(x))
 # نصوص شهادة الشكر الرسمية تبقى بالعربية
 SKIP = {'شهادة شكر', 'شهادة شكر وتقدير', 'يتقدّم قسم الجاليات بخالص الشكر والتقدير إلى', 'إدارة العلاقات الخارجية · قسم الجاليات ورعاية المهتدين وطلبة البعوث'}
 keys = {k for k in keys if ar.search(k) and k not in SKIP}

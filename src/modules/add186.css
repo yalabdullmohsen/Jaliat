@@ -34,3 +34,20 @@
 .srp-sg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}.srp-sg span{display:block;font-size:10.5px;color:#5c6a63}.srp-sg b{display:block;min-height:20px;font-size:12.5px}
 .srp-line{border-bottom:1px solid #8a948f}
 @media (max-width:560px){.srp-paper:not(.srp-a4) .srp-g{grid-template-columns:1fr 1fr}.srp-paper:not(.srp-a4) .srp-two{grid-template-columns:1fr}.srp-paper:not(.srp-a4) .srp-sg{grid-template-columns:1fr 1fr}.srp-paper:not(.srp-a4){padding:14px}}
+/* JL-SREPORT-PHOTOS: معرض المراجعة والمكبّر وصفحة الصور في PDF */
+.srp-gal{display:grid;gap:8px;margin:10px 0}.srp-gal>b{display:flex;align-items:center;gap:6px;font-size:13.5px}
+.srp-gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.srp-gi{border:0;background:none;padding:0;display:grid;gap:4px;cursor:zoom-in;font:inherit;color:var(--muted);text-align:center}
+.srp-gt{position:relative;aspect-ratio:1;border-radius:10px;border:1px solid var(--line);background:var(--surface-2) center/cover no-repeat;display:block}
+.srp-gi small{font-size:11px}.srp-gi:focus-visible .srp-gt{outline:2px solid var(--pri,#0F5440);outline-offset:2px}
+.srp-pl{position:absolute;inset:0;margin:auto;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.55)}.srp-pl::after{content:"";position:absolute;top:50%;left:54%;transform:translate(-50%,-50%);border-style:solid;border-width:8px 0 8px 13px;border-color:transparent transparent transparent #fff}
+.srp-gt em{position:absolute;bottom:5px;inset-inline-start:5px;font-style:normal;font-size:10.5px;color:#fff;background:rgba(0,0,0,.6);border-radius:5px;padding:0 5px}
+.srp-lb{position:fixed;inset:0;z-index:1000;background:rgba(8,12,10,.88);display:grid;grid-template-rows:1fr auto;padding:16px;gap:10px}
+.srp-lbm{display:grid;place-items:center;min-height:0}.srp-lbm img,.srp-lbm video{max-width:100%;max-height:calc(100vh - 110px);border-radius:8px;background:#000}
+.srp-lbb{display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;font-size:13px;text-align:center}
+.srp-lbb button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font-size:20px;cursor:pointer}.srp-lbb button:disabled{opacity:.3}
+.srp-paper .srp-sub{text-align:center;font-size:12px;color:#4d5a54;margin:-4px 0 10px}
+.srp-mg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.srp-mg figure{margin:0;display:grid;gap:4px}
+.srp-mf{position:relative;aspect-ratio:4/3;border:1px solid #d9dfd9;border-radius:4px;background:#eef1ee center/cover no-repeat;display:grid;place-items:center}.srp-mf span{font-size:11px;color:#5c6a63}
+.srp-mg figcaption{font-size:10.5px;color:#33413a;text-align:center;line-height:1.5}
