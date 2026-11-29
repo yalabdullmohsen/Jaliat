@@ -8,6 +8,9 @@ ar = re.compile('[؀-ۿ]')
 keys = set(re.findall(r'_t\("([^"]+)"', js)) | set(re.findall(r'field\("([^"]+)"', js))
 keys |= set(m.strip() for m in re.findall(r'(?:placeholder|aria-label|title)="([^"]*[؀-ۿ][^"]*)"', js))
 keys |= set(m.strip() for m in re.findall(r'>([^<>\'"+]*[؀-ۿ][^<>\'"+]*)<', js))
+# JL-SREPORT: وحدة تقرير الخطبة (portal-sreport.js) كل نصوصها العربية واجهة، فتُفحص كل سلاسلها بعد حذف التعليقات
+sr = re.sub(r'/\*.*?\*/', '', open('portal-sreport.js', encoding='utf8').read(), flags=re.S)
+keys |= set(m.strip() for m in re.findall(r'"([^"\n]*[؀-ۿ][^"\n]*)"', sr))
 # نصوص شهادة الشكر الرسمية تبقى بالعربية
 SKIP = {'شهادة شكر', 'شهادة شكر وتقدير', 'يتقدّم قسم الجاليات بخالص الشكر والتقدير إلى', 'إدارة العلاقات الخارجية · قسم الجاليات ورعاية المهتدين وطلبة البعوث'}
 keys = {k for k in keys if ar.search(k) and k not in SKIP}
