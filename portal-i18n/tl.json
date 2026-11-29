@@ -867,5 +867,22 @@
 "يبحث في الأنشطة والموافقات والتصاريح.": "Naghahanap sa mga aktibidad, pag-apruba at permit.",
 "ينتهي في {0}": "Magtatapos sa {0}",
 "ينتهي قريبًا": "Malapit nang magtapos",
-"منتهي": "Tapos na"
+"منتهي": "Tapos na",
+"{0} مسجد بلا منطقة معروفة": "{0} moske na hindi alam ang lugar",
+"{0} موعد": "{0} iskedyul",
+"{0} نشاط": "{0} aktibidad",
+"الأسبوع": "Linggo",
+"الأسبوع التالي": "Susunod na linggo",
+"الأسبوع السابق": "Nakaraang linggo",
+"التقويم": "Kalendaryo",
+"الخريطة": "Mapa",
+"الشهر التالي": "Susunod na buwan",
+"الشهر السابق": "Nakaraang buwan",
+"القائمة": "Listahan",
+"خريطة الأنشطة": "Mapa ng mga aktibidad",
+"لا أنشطة": "Walang aktibidad",
+"لا أنشطة في هذا اليوم.": "Walang aktibidad sa araw na ito.",
+"مؤجل": "Ipinagpaliban",
+"مواقع تقريبية حسب المنطقة: {0} مسجد": "Tinatayang lokasyon ayon sa lugar: {0} moske",
+"هذا الأسبوع": "Ngayong linggo"
 }

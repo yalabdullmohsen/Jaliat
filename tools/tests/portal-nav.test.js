@@ -7,7 +7,7 @@ const PN = require("../../portal-nav.js");
 const rd = p => fs.readFileSync(require.resolve("../../" + p), "utf8");
 
 test("الروابط العميقة: التبويبات والتفاصيل، وما سواها (ومنه #s= للجلسة) لا يُعدّ رابطًا", () => {
-  assert.deepEqual(PN.parse(""), { tab: "home" }); assert.deepEqual(PN.parse("#permits"), { tab: "permits" }); assert.deepEqual(PN.parse("#acts"), { tab: "acts" });
+  assert.deepEqual(PN.parse(""), { tab: "home" }); assert.deepEqual(PN.parse("#permits"), { tab: "permits" }); assert.deepEqual(PN.parse("#acts"), { tab: "acts", sub: "list" });
   assert.deepEqual(PN.parse("#activity/a17"), { tab: "acts", kind: "activity", id: "a17" });
   assert.deepEqual(PN.parse("#permit/5f0c-11"), { tab: "permits", kind: "permit", id: "5f0c-11" });
   assert.deepEqual(PN.parse("#approval/2611-6148"), { tab: null, kind: "approval", id: "2611-6148" });
