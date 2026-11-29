@@ -7,6 +7,22 @@ const SR = {
   GOVS: ["العاصمة", "حولي", "الفروانية", "الأحمدي", "الجهراء", "مبارك الكبير"],
   STEPS: ["البيانات", "الخطبة", "الحضور والأثر", "الجودة", "المرفقات"],
   FRI: "خطبة جمعة",
+  TAGS: ["خطيب", "حضور", "درس", "أخرى"],
+  /* حد المقطع = حد الملف الواحد في خطة Supabase المجانية (50 م.ب)؛ الصورة تُضغط في المتصفح قبل الرفع */
+  VID_MAX: 50 * 1024 * 1024, MEDIA_MAX: 30, CHUNK: 6 * 1024 * 1024, RETRY: [0, 3000, 5000, 10000, 20000],
+  mediaKind(f) { const t = String((f && f.type) || ""), n = String((f && f.name) || "").toLowerCase();
+    if (/^image\//.test(t) || /\.(jpe?g|png|webp|heic)$/.test(n)) return "image";
+    if (/^video\/(mp4|quicktime)$/.test(t) || /\.(mp4|mov)$/.test(n)) return "video"; return null; },
+  fmtDur(s) { s = Math.max(0, Math.round(+s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); },
+  /* ترتيب: d = -1 تقديم، 1 تأخير */
+  move(L, i, d) { const j = i + d, A = [...(L || [])]; if (i < 0 || j < 0 || i >= A.length || j >= A.length) return A; [A[i], A[j]] = [A[j], A[i]]; return A; },
+  /* ترويسة Upload-Metadata في TUS: مفتاح ثم القيمة base64 (UTF-8)، مفصولة بفواصل */
+  tusMeta(o) { const b = v => (typeof btoa === "function" ? btoa(unescape(encodeURIComponent(String(v)))) : Buffer.from(String(v), "utf8").toString("base64"));
+    return Object.entries(o).map(([k, v]) => k + " " + b(v)).join(","); },
+  fp(f) { return [f.name, f.size, f.lastModified, f.type].join("|"); },
+  /* وسيط للحفظ والإرسال: ما اكتمل رفعه فقط، بلا ملف ولا حالة رفع */
+  mediaOut(L) { return (L || []).filter(m => m.path && (m.kind !== "video" || m.poster !== undefined)).map(m => { const o = { path: m.path, kind: m.kind };
+    if (m.tag) o.tag = m.tag; if (m.kind === "video") { o.dur = Math.round(m.dur || 0); if (m.poster) o.poster = m.poster; } return o; }); },
   iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); },
   dateOf(s) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || "")); if (!m) return null; const d = new Date(+m[1], +m[2] - 1, +m[3]); return d.getMonth() === +m[2] - 1 ? d : null; },
   /* آخر جمعة حتى اليوم (اليوم نفسه إن كان جمعة) */
@@ -20,7 +36,7 @@ const SR = {
   items(L) { return (L || []).map(x => String(x || "").trim()).filter(Boolean); },
   blank(today) { return { key: SR.key(), step: 0, kind: SR.FRI, khatib: "", civil: "", mosque: "", mnew: false, area: "", gov: "", day: SR.lastFri(today),
     title: "", axis: "", goal: "", first: [""], second: [""], evidence: "", attend: "", lang_pct: "", minutes: "", trans: "", trans_lang: "", converts: "",
-    questions: "", r_time: "", r_prep: "", r_inter: "", issues: "", needs: "", rec: "", files: [] }; },
+    questions: "", r_time: "", r_prep: "", r_inter: "", issues: "", needs: "", rec: "", files: [], media: [] }; },
   /* نسخة من خطبة سابقة: البيانات والمحتوى، بلا تاريخ ولا عدد حضور ولا تقييم ولا مرفقات، والرقم المدني يكمله الخادم من التقرير الأصل */
   fromPrev(p, today) { const d = p.data || {}, R = SR.blank(today);
     Object.assign(R, { kind: p.kind || SR.FRI, khatib: p.khatib || "", mosque: p.mosque || "", area: p.area || "", gov: p.gov || "", title: p.title || "",
@@ -58,7 +74,8 @@ const SR = {
       if (Number.isNaN(SR.int(R.converts, 0, 1000))) E.converts = "العدد غير صحيح";
     }
     if (at(3)) for (const k of ["r_time", "r_prep", "r_inter"]) if (!(+R[k] >= 1 && +R[k] <= 5)) E[k] = "اختاروا تقييمًا من 1 إلى 5";
-    if (at(4)) { if ((R.files || []).some(f => !f.path)) E.files = "انتظروا اكتمال رفع المرفقات"; }
+    if (at(4)) { if ((R.files || []).some(f => !f.path)) E.files = "انتظروا اكتمال رفع المرفقات";
+      if ((R.media || []).some(m => !m.path)) E.media = "انتظروا اكتمال رفع الصور والمقاطع، أو احذفوا ما تعذّر رفعه"; }
     return E; },
   /* أول خطوة فيها خطأ، أو -1 */
   firstBad(R, today) { for (let s = 0; s < SR.STEPS.length; s++) if (Object.keys(SR.check(R, s, today)).length) return s; return -1; },
@@ -67,10 +84,11 @@ const SR = {
       day: R.day, title: R.title.trim(), axis: R.axis, goal: R.goal.trim(), first: SR.items(R.first), second: R.kind === SR.FRI ? SR.items(R.second) : [], evidence: R.evidence.trim(),
       attend: n(R.attend), lang_pct: n(R.lang_pct), minutes: n(R.minutes), trans: R.trans, trans_lang: R.trans === "لا" ? "" : R.trans_lang.trim(), converts: n(R.converts),
       questions: R.questions.trim(), r_time: n(R.r_time), r_prep: n(R.r_prep), r_inter: n(R.r_inter), issues: R.issues.trim(), needs: R.needs.trim(), rec: R.rec,
-      files: (R.files || []).filter(f => f.path).map(f => f.path) }; },
+      files: (R.files || []).filter(f => f.path).map(f => f.path), media: SR.mediaOut(R.media) }; },
   /* المسودة على الجهاز: store = { g(k), s(k, v) } (LS في البوابة) */
   draftKey(comm) { return "sr:" + comm; },
-  saveDraft(store, comm, R) { store.s(SR.draftKey(comm), JSON.stringify({ ...R, files: (R.files || []).filter(f => f.path).map(f => ({ path: f.path, t: f.t || "" })), at: Date.now() })); },
+  saveDraft(store, comm, R) { store.s(SR.draftKey(comm), JSON.stringify({ ...R, files: (R.files || []).filter(f => f.path).map(f => ({ path: f.path, t: f.t || "" })),
+    media: (R.media || []).filter(m => m.path).map(m => ({ ...SR.mediaOut([m])[0], th: m.th || "" })), at: Date.now() })); },
   loadDraft(store, comm) { try { const R = JSON.parse(store.g(SR.draftKey(comm)) || "null"); return R && R.key ? R : null; } catch (_) { return null; } },
   clearDraft(store, comm) { store.s(SR.draftKey(comm), ""); },
   /* التذكير: يوم الجمعة أو السبت، ولا تقرير خطبة جمعة لتلك الجمعة */
@@ -133,7 +151,8 @@ if (typeof window !== "undefined" && typeof vMsg === "function") {
       fl("needs", _t("احتياجات من القسم"), txt("needs", 3), _t("مثال: كتيبات مترجمة، مكبر صوت"), 1);
     if (s === 4) { FILES = V.R.files;
       return fl("rec", _t("هل يوجد تسجيل للخطبة؟"), seg("rec", [["نعم", _t("نعم")], ["لا", _t("لا")]]), _t("أرفقوا التسجيل هنا، أو سجّلوه من «تسجيل خطبة أو درس»"), 1) +
-        fl("files", _t("المرفقات"), attBox(1), _t("صور الخطبة، والتسجيل الصوتي، ونص الخطبة (PDF أو صورة). الصورة والملف حتى 10 ميغابايت، والصوت حتى 60 ميغابايت."), 1) + summary(); } }
+        fl("media", _t("صور ومقاطع من الخطبة أو النشاط"), mediaBox("d"), _t("صوّروا الخطيب أثناء الخطبة، أو الحضور، أو الدرس"), 1) +
+        fl("files", _t("ملفات أخرى"), attBox(2), _t("التسجيل الصوتي ونص الخطبة (PDF). الملف حتى 10 ميغابايت، والصوت حتى 50 ميغابايت."), 1) + summary(); } }
 
   function summary() { const R = V.R, n = SR.items(R.first).length, m = SR.items(R.second).length;
     return '<div class="sr-sum"><b>' + _t("ملخص قبل الإرسال") + '</b><span><bdi>' + e(R.title || "—") + '</bdi></span><span>' + e(R.mosque || "—") + ' · <bdi dir="ltr">' + e(R.day) + '</bdi></span><span>' +
@@ -156,7 +175,7 @@ if (typeof window !== "undefined" && typeof vMsg === "function") {
       '<div class="card pad sr-home"><div><b>' + _t("تقرير الخطبة") + '</b><p class="note">' + _t("بدل النموذج الورقي: بيانات الخطبة وعناصرها وحضورها وأثرها، في خمس خطوات. تُحفظ مسودة على جهازكم أولًا بأول.") + '</p></div>' +
       '<button type="button" class="btn p" data-srstart>' + ic("doc") + _t("تقرير جديد") + '</button></div>' +
       (L.length ? '<div class="sec"><h2>' + _t("تقارير سابقة") + '</h2></div><div class="card list">' + L.map(r => '<div class="row"><div class="tx"><b><bdi>' + e(r.title) + '</bdi></b><span class="sub">' + e(r.mosque) + ' · ' + fd(r.day) + ' · ' + e(r.khatib) + '</span>' +
-        (r.note ? '<div class="rep"><b>' + _t("ملاحظة المشرف") + '</b>' + e(r.note) + '</div>' : '') + '</div><div class="act">' + stPill(r) + '<button type="button" class="btn ghost sm" data-srcopy="' + e(r.id) + '" aria-label="' + e(_t("نسخ من هذه الخطبة")) + '">' + ic("copy") + _t("نسخ") + '</button></div></div>').join("") + '</div>' : '') +
+        (r.note ? '<div class="rep"><b>' + _t("ملاحظة المشرف") + '</b>' + e(r.note) + '</div>' : '') + '</div><div class="act">' + stPill(r) + '<button type="button" class="btn ghost sm" data-srcopy="' + e(r.id) + '" aria-label="' + e(_t("نسخ من هذه الخطبة")) + '">' + ic("copy") + _t("نسخ") + '</button></div></div>' + addRow(r)).join("") + '</div>' : '') +
       (V.ld ? '' : '<div class="spin">' + _t("جارٍ التحميل…") + '</div>'); }
 
   async function loadCtx(force) { if (V.ld && !force) return; V.ld = true; const ck = "src:" + comm();
@@ -166,12 +185,128 @@ if (typeof window !== "undefined" && typeof vMsg === "function") {
   function redraw() { const y = scrollY; draw(); scrollTo(0, y); }
   function vSR() { if (!V.R) V.R = SR.loadDraft(LS, comm()); if (!V.ctx) loadCtx(); return V.R ? wizard() : home(); }
 
+
+  /* ===== JL-SREPORT-PHOTOS: صور ومقاطع من الخطبة أو النشاط =====
+     النطاق "d" = مسودة التقرير (V.R.media)، و"a<رقم>" = إضافة لاحقة إلى تقرير مرسل غير معتمد (V.add).
+     الصورة: ضغط في المتصفح (shrink: 1600 بكسل، جودة 0.82) ثم رفع مباشر. المقطع: مدته وصورة منه تُستخرجان هنا،
+     ثم رفع قابل للاستئناف (TUS بأجزاء 6 م.ب، والرمز الموقّع من portal-upload)، وإعادة محاولة تلقائية، واستئناف بعد عودة الشبكة. */
+  V.add = {}; V.mine = null;
+  const MD_TUS = "https://nybuospfwbbtejvjivhd.storage.supabase.co/storage/v1/upload/resumable/sign";
+  const mdList = sc => sc === "d" ? (V.R ? V.R.media || (V.R.media = []) : []) : ((V.add[sc.slice(1)] || {}).list || []);
+  const mdSet = (sc, L) => { if (sc === "d") V.R.media = L; else V.add[sc.slice(1)].list = L; };
+  const mdIC = { img: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/>', cam: '<path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/>',
+    vid: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>', play: '<path d="M9 7l8 5-8 5z" fill="currentColor"/>', up: '<path d="M15 6l-6 6 6 6"/>', dn: '<path d="M9 6l6 6-6 6"/>', retry: '<path d="M20 12a8 8 0 11-2.3-5.7M20 4v4h-4"/>' };
+  const mic = n => '<svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true">' + mdIC[n] + '</svg>';
+  function mediaBox(sc) { const L = mdList(sc);
+    return '<div class="sr-md" data-srmdbox="' + sc + '"><div class="sr-mdb">' +
+      '<label class="att-b">' + mic("img") + _t("من المعرض") + '<input type="file" accept="image/*,video/mp4,video/quicktime" multiple data-srmd="' + sc + '"></label>' +
+      '<label class="att-b">' + mic("cam") + _t("التقاط صورة") + '<input type="file" accept="image/*" capture="environment" data-srmd="' + sc + '"></label>' +
+      '<label class="att-b">' + mic("vid") + _t("تصوير مقطع") + '<input type="file" accept="video/*" capture="environment" data-srmd="' + sc + '"></label></div>' +
+      (L.length ? '<div class="sr-mg">' + L.map((m, i) => mdItem(sc, m, i, L.length)).join("") + '</div>' : '') +
+      '<small class="sr-h">' + _t("الصور تُضغط تلقائيًا. المقطع mp4 أو mov حتى 50 ميغابايت، ويُستأنف رفعه إن انقطعت الشبكة.") + '</small></div>'; }
+  function mdItem(sc, m, i, n) { const k = sc + "|" + i, up = !m.path && !m.err;
+    return '<div class="sr-mi' + (m.err ? ' bad' : '') + '"><div class="sr-mt"' + (m.th ? ' style="background-image:url(' + m.th + ')"' : '') + '>' +
+      (m.kind === "video" ? '<span class="sr-play">' + mic("play") + '</span>' + (m.dur ? '<span class="sr-dur" dir="ltr">' + SR.fmtDur(m.dur) + '</span>' : '') : '') +
+      (up ? '<span class="sr-prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round((m.p || 0) * 100) + '"><i style="width:' + Math.round((m.p || 0) * 100) + '%"></i><b dir="ltr">' + Math.round((m.p || 0) * 100) + '%</b></span>' : '') +
+      (m.wait ? '<span class="sr-wait">' + _t("بانتظار الشبكة…") + '</span>' : '') +
+      (m.err ? '<button type="button" class="sr-retry" data-srmdretry="' + k + '">' + mic("retry") + _t("إعادة المحاولة") + '</button>' : '') + '</div>' +
+      '<select data-srtag="' + k + '" aria-label="' + e(_t("الوسم")) + '"><option value="">' + _t("بلا وسم") + '</option>' + SR.TAGS.map(t => '<option value="' + e(t) + '"' + (m.tag === t ? ' selected' : '') + '>' + _t(t) + '</option>').join("") + '</select>' +
+      '<div class="sr-mact"><button type="button" data-srmv="' + k + '|-1"' + (i ? '' : ' disabled') + ' aria-label="' + e(_t("تقديم")) + '">' + mic("up") + '</button>' +
+      '<button type="button" data-srmv="' + k + '|1"' + (i < n - 1 ? '' : ' disabled') + ' aria-label="' + e(_t("تأخير")) + '">' + mic("dn") + '</button>' +
+      '<button type="button" data-srmrm="' + k + '" aria-label="' + e(_t("حذف")) + '">' + mic("x") + '</button></div></div>'; }
+  mdIC.x = '<path d="M6 6l12 12M18 6L6 18"/>';
+  function mdDraw(sc) { const b = document.querySelector('[data-srmdbox="' + sc + '"]'); if (b) b.outerHTML = mediaBox(sc); if (sc === "d") save(); }
+  const thumb = (src, w) => { const c = document.createElement("canvas"), k = Math.min(1, w / Math.max(src.width || src.videoWidth || 1, src.height || src.videoHeight || 1));
+    c.width = Math.max(1, Math.round((src.width || src.videoWidth) * k)); c.height = Math.max(1, Math.round((src.height || src.videoHeight) * k)); c.getContext("2d").drawImage(src, 0, 0, c.width, c.height); return c; };
+  const imgTh = f => new Promise(res => { const im = new Image(), u = URL.createObjectURL(f); im.onload = () => { const d = thumb(im, 240).toDataURL("image/jpeg", .7); URL.revokeObjectURL(u); res(d); }; im.onerror = () => { URL.revokeObjectURL(u); res(""); }; im.src = u; });
+  /* مدة المقطع وصورة منه (عند الثانية 1 أو ثلث المدة) */
+  const vidMeta = f => new Promise(res => { const v = document.createElement("video"), u = URL.createObjectURL(f); let ok = false;
+    const fin = (d, th, b) => { if (ok) return; ok = true; URL.revokeObjectURL(u); res({ dur: d, th, blob: b }); };
+    v.preload = "metadata"; v.muted = true; v.playsInline = true;
+    v.onloadedmetadata = () => { v.currentTime = Math.min(1, (isFinite(v.duration) ? v.duration : 3) / 3); };
+    v.onseeked = () => { try { const c = thumb(v, 640), d = Math.round(isFinite(v.duration) ? v.duration : 0); c.toBlob(b => fin(d, thumb(c, 240).toDataURL("image/jpeg", .7), b), "image/jpeg", .8); } catch (_) { fin(0, "", null); } };
+    v.onerror = () => fin(0, "", null); setTimeout(() => fin(0, "", null), 10000); v.src = u; });
+  async function sign(type, size) { const r = await fetch(FN, { method: "POST", headers: { "Content-Type": "application/json", apikey: K, Authorization: "Bearer " + K }, body: JSON.stringify({ s: S_, type, size }) }).then(r => r.json());
+    if (!r.ok) { const x = new Error(r.msg || "تعذّر تجهيز الرفع"); x.hard = 1; throw x; } return r; }
+  const xhr = (method, url, body, H, onp) => new Promise((res, rej) => { const x = new XMLHttpRequest(); x.open(method, url); for (const k in H) x.setRequestHeader(k, H[k]);
+    if (onp && x.upload) x.upload.onprogress = ev => { if (ev.lengthComputable) onp(ev.loaded / ev.total); };
+    x.onload = () => res(x); x.onerror = () => rej(new TypeError("net")); x.ontimeout = () => rej(new TypeError("net")); x.send(body); });
+  async function putSimple(url, blob, type, onp) { const x = await xhr("PUT", url, blob, { "Content-Type": type }, onp); if (x.status >= 300) { const e2 = new Error("تعذّر رفع الملف"); if (x.status < 500) e2.hard = 1; throw e2; } }
+  /* رفع قابل للاستئناف: يحفظ عنوان الرفع لكل ملف (بصمته)، فيُستأنف من آخر جزء وصل حتى بعد إعادة اختيار الملف */
+  async function tusUp(file, sig, onp) { const H = { "Tus-Resumable": "1.0.0", apikey: K, "x-signature": sig.token }, fk = "tus:" + SR.fp(file);
+    let st = {}; try { st = JSON.parse(LS.g(fk) || "null") || {}; } catch (_) {}
+    let url = st.path === sig.path ? st.url : null, off = 0;
+    if (url) { const h = await xhr("HEAD", url, null, H); if (h.status === 200 || h.status === 204) off = +h.getResponseHeader("Upload-Offset") || 0; else url = null; }
+    if (!url) { const c = await xhr("POST", MD_TUS, null, { ...H, "Upload-Length": String(file.size), "Upload-Metadata": SR.tusMeta({ bucketName: "requests", objectName: sig.path, contentType: file.type || "video/mp4", cacheControl: "3600" }) });
+      if (c.status !== 201 || !c.getResponseHeader("Location")) return null; url = new URL(c.getResponseHeader("Location"), MD_TUS).href; LS.s(fk, JSON.stringify({ path: sig.path, token: sig.token, url })); }
+    while (off < file.size) { const end = Math.min(file.size, off + SR.CHUNK), o0 = off;
+      const x = await xhr("PATCH", url, file.slice(off, end), { ...H, "Upload-Offset": String(off), "Content-Type": "application/offset+octet-stream" }, p => onp((o0 + p * (end - o0)) / file.size));
+      if (x.status !== 204 && x.status !== 200) { if (x.status === 404 || x.status === 410) LS.s(fk, ""); throw new TypeError("net"); }
+      off = +x.getResponseHeader("Upload-Offset") || end; onp(off / file.size); }
+    LS.s(fk, ""); return sig.path; }
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const online = () => navigator.onLine ? Promise.resolve() : new Promise(r => addEventListener("online", r, { once: true }));
+  /* رفع وسيط مع إعادة المحاولة: انقطاع الشبكة ينتظر عودتها، والخطأ الصريح (حجم/نوع/جلسة) يتوقف برسالته */
+  async function mdRun(sc, m) { m.err = ""; m.p = m.p || 0;
+    for (let a = 0; a < SR.RETRY.length; a++) {
+      try { if (!navigator.onLine) { m.wait = 1; mdDraw(sc); await online(); m.wait = 0; } await sleep(SR.RETRY[a]);
+        if (m.kind === "image") { const sg = await sign(m.file.type, m.file.size); await putSimple(sg.url, m.file, m.file.type, p => { m.p = p; mdProg(sc, m); }); m.path = sg.path; }
+        else { if (m.poster === undefined) { m.poster = ""; if (m.pblob) { try { const ps = await sign("image/jpeg", m.pblob.size); await putSimple(ps.url, m.pblob, "image/jpeg"); m.poster = ps.path; } catch (_) {} } }
+          const fk = "tus:" + SR.fp(m.file), old = (() => { try { return JSON.parse(LS.g(fk) || "null"); } catch (_) { return null; } })();
+          const sg = old && old.path ? { path: old.path, token: old.token } : await sign(m.file.type || "video/mp4", m.file.size);
+          if (!old) LS.s(fk, JSON.stringify({ path: sg.path, token: sg.token }));
+          let path = sg.token ? await tusUp(m.file, sg, p => { m.p = p; mdProg(sc, m); }) : null;
+          /* رمز قديم انتهى أو الخادم لا يقبل TUS: من جديد برمز جديد، ثم رفع مباشر بالرابط الموقّع */
+          if (!path && !sg.url) { LS.s(fk, ""); throw new TypeError("net"); }
+          if (!path) { await putSimple(sg.url, m.file, m.file.type || "video/mp4", p => { m.p = p; mdProg(sc, m); }); path = sg.path; LS.s(fk, ""); }
+          m.path = path; }
+        m.p = 1; delete m.file; delete m.pblob; mdDraw(sc); return; }
+      catch (x) { m.wait = 0; if (x.hard || !(x instanceof TypeError)) { m.err = x.message || "تعذّر الرفع"; break; } m.err = ""; } }
+    if (!m.path) { m.err = m.err || "تعذّر الرفع"; mdDraw(sc); } }
+  function mdProg(sc, m) { const i = mdList(sc).indexOf(m), el = document.querySelectorAll('[data-srmdbox="' + sc + '"] .sr-mi')[i]; const b = el && el.querySelector(".sr-prog"); if (!b) return;
+    const v = Math.round(m.p * 100); b.setAttribute("aria-valuenow", v); b.querySelector("i").style.width = v + "%"; b.querySelector("b").textContent = v + "%"; }
+  async function mdAdd(sc, files) { const L = mdList(sc);
+    for (const f0 of files) { const k = SR.mediaKind(f0);
+      if (!k) { say("المسموح صور أو مقاطع mp4 وmov"); continue; }
+      if (L.length >= SR.MEDIA_MAX) { say("الصور والمقاطع أكثر من المسموح (30)"); break; }
+      if (k === "video" && f0.size > SR.VID_MAX) { say("المقطع أكبر من 50 ميغابايت. قصّروه أو صوّروا بدقة أقل."); continue; }
+      const m = { kind: k, path: "", tag: "", p: 0 }; L.push(m); mdSet(sc, L); mdDraw(sc);
+      if (k === "image") { const f = await shrink(f0); m.file = f.type ? f : new File([f], "img.jpg", { type: "image/jpeg" }); m.th = await imgTh(m.file); }
+      else { m.file = f0; const meta = await vidMeta(f0); m.dur = meta.dur; m.th = meta.th; m.pblob = meta.blob; }
+      mdDraw(sc); mdRun(sc, m); } }
+
+  /* الإضافة اللاحقة إلى تقرير مرسل غير معتمد (المنسق لتقارير جاليته، والخطيب لتقاريره) */
+  function addRow(r) { if (r.status === "معتمد") return ""; const A = V.add[r.id];
+    if (!A) return '<div class="sr-addr"><button type="button" class="btn ghost sm" data-sraddmd="' + e(r.id) + '">' + mic("img") + _t("إضافة صور أو مقاطع") + '</button>' + (r.media_n ? '<span class="sub">' + _t("في التقرير: {0}", r.media_n) + '</span>' : '') + '</div>';
+    return '<div class="sr-addr open">' + mediaBox("a" + r.id) + '<p class="err" id="sra-' + e(r.id) + '"' + (A.msg ? '' : ' hidden') + '>' + e(_t(A.msg || "")) + '</p>' +
+      '<div class="sr-nav"><button type="button" class="btn s" data-sraddx="' + e(r.id) + '">' + _t("إلغاء") + '</button><button type="button" class="btn p" data-sraddsave="' + e(r.id) + '"' + (A.busy ? ' disabled' : '') + '>' + _t("حفظ في التقرير") + '</button></div></div>'; }
+  function shMine() { if (V.mine === null) { V.mine = []; rpc("portal_me_sreports_mine", { p_s: S_ }).then(j => { V.mine = (j && j.reports) || []; if (tab === "home") redraw(); }).catch(() => {}); return ""; }
+    const L = V.mine.filter(r => r.status !== "معتمد"); if (!L.length) return "";
+    return '<div class="sec"><h2>' + _t("تقاريري بانتظار الاعتماد") + '</h2></div><div class="card list">' + L.map(r => '<div class="row"><div class="tx"><b><bdi>' + e(r.title) + '</bdi></b><span class="sub">' + e(r.mosque) + ' · ' + fd(r.day) + '</span></div><div class="act">' + stPill(r) + '</div></div>' + addRow(r)).join("") + '</div>'; }
+  async function addSave(id, b) { const A = V.add[id]; if (!A || A.busy) return; if (A.list.some(m => !m.path)) { A.msg = "انتظروا اكتمال رفع الصور والمقاطع، أو احذفوا ما تعذّر رفعه"; return redraw(); }
+    const M = SR.mediaOut(A.list); if (!M.length) { A.msg = "اختاروا صورة أو مقطعًا واحدًا على الأقل"; return redraw(); }
+    A.busy = true; A.msg = ""; redraw();
+    try { const r = await rpc("portal_me_sreport_media", { p_s: S_, p_id: +id, p_media: M }); delete V.add[id];
+      for (const L of [(V.ctx && V.ctx.reports) || [], V.mine || []]) { const x = L.find(q => String(q.id) === String(id)); if (x) x.media_n = r && r.media_n; }
+      redraw(); say("أُضيفت الصور والمقاطع إلى التقرير"); }
+    catch (x) { A.busy = false; A.msg = isNet(x) ? "تعذّر الاتصال، أعيدوا المحاولة عند عودة الشبكة" : (x.message || "تعذّر الحفظ"); redraw(); } }
+  document.addEventListener("change", ev => { const t = ev.target;
+    if (t.dataset && t.dataset.srmd) { const f = [...(t.files || [])]; t.value = ""; if (f.length) mdAdd(t.dataset.srmd, f); return; }
+    if (t.dataset && t.dataset.srtag) { const [sc, i] = t.dataset.srtag.split("|"), m = mdList(sc)[+i]; if (m) { m.tag = t.value; if (sc === "d") save(); } } });
+  document.addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; const D = b.dataset;
+    if (D.srmv) { const [sc, i, d] = D.srmv.split("|"); mdSet(sc, SR.move(mdList(sc), +i, +d)); return mdDraw(sc); }
+    if (D.srmrm) { const [sc, i] = D.srmrm.split("|"), L = mdList(sc); L.splice(+i, 1); return mdDraw(sc); }
+    if (D.srmdretry) { const [sc, i] = D.srmdretry.split("|"), m = mdList(sc)[+i]; if (m && m.file) mdRun(sc, m); else if (m) { mdList(sc).splice(+i, 1); mdDraw(sc); say("أعيدوا اختيار الملف ليُستأنف رفعه من حيث توقف"); } return; }
+    if (D.sraddmd) { V.add[D.sraddmd] = { list: [], busy: false, msg: "" }; return redraw(); }
+    if (D.sraddx) { delete V.add[D.sraddx]; return redraw(); }
+    if (D.sraddsave) return addSave(D.sraddsave, b); }, true);
+
   const _vMsg = vMsg;
   vMsg = function () { const h = _vMsg(); if (SH() || sub.msg !== "rep") return h; const i = h.indexOf('<form data-form="rep"'); if (i < 0) return h;
     const top = h.slice(0, i), inner = '<div class="seg sr-mode">' + [["sr", _t("تقرير الخطبة")], ["mo", _t("التقرير الشهري")]].map(([k, t]) => '<button type="button" data-srmode="' + k + '" class="' + (V.mode === k ? "on" : "") + '">' + t + '</button>').join("") + '</div>';
     return top + inner + (V.mode === "mo" ? h.slice(i) : vSR()); };
   const _vHome = vHome;
-  vHome = function () { const h = _vHome(); if (SH()) return h; const d = new Date().getDay(); if (d !== 5 && d !== 6) return h; if (!V.ctx) { loadCtx(); return h; }
+  vHome = function () { const h = _vHome(); if (SH()) return h + shMine(); const d = new Date().getDay(); if (d !== 5 && d !== 6) return h; if (!V.ctx) { loadCtx(); return h; }
     return SR.remindDue(today(), V.ctx.reports) && !V.R ? remindCard() + h : h; };
 
   function showErrs(scroll) { document.querySelectorAll(".sr [data-srf]").forEach(f => { const k = f.dataset.srf, p = $("sre-" + k); f.classList.toggle("bad", !!V.E[k]); if (p) { p.hidden = !V.E[k]; p.textContent = V.E[k] ? _t(V.E[k]) : ""; } });

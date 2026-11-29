@@ -23,6 +23,11 @@ const SRP = {
     return { total: rows.length, avg: avg(at), fridays: fr, comms, late: comms.filter(c => c.missing.length), axes: Object.entries(ax).sort((a, b) => b[1] - a[1]),
       approved: rows.filter(r => r.status === "معتمد").length, fresh: rows.filter(r => r.status === "جديد").length }; },
 };
+/* JL-SREPORT-PHOTOS: الصور والمقاطع (data.media)، وتعليق كل وسيط، وتقسيمها 9 في الصفحة */
+SRP.media = r => ((r && r.data && r.data.media) || []).filter(m => m && m.path);
+SRP.dur = s => { s = Math.max(0, Math.round(+s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+SRP.caption = (m, i) => [m.kind === "video" ? `مقطع فيديو (${SRP.dur(m.dur)})` : `صورة ${i + 1}`, m.tag ? `الوسم: ${m.tag}` : "", m.by ? `رفعها: ${m.by === "خطيب" ? "الخطيب" : "المنسق"}` : ""].filter(Boolean).join(" · ");
+SRP.pages = (L, n = 9) => { const P = []; for (let i = 0; i < (L || []).length; i += n) P.push(L.slice(i, i + n)); return P; };
 if (typeof module !== "undefined") module.exports = SRP;
 
 if (typeof window !== "undefined") {
@@ -71,7 +76,7 @@ if (typeof window !== "undefined") {
         ${cell("الترجمة", tr)}${cell("المهتدون الجدد", d.converts ?? "")}${cell("التسجيل", esc(d.rec || ""))}</div>${d.questions ? `<div class="srp-t"><div class="srp-h3">أسئلة المصلين واحتياجاتهم</div><p>${esc(d.questions)}</p></div>` : ""}</div>
       <div class="srp-sec"><div class="srp-h2">رابعًا: الجودة</div><div class="srp-g">${cell("الالتزام بالوقت", stars(d.r_time))}${cell("التحضير", stars(d.r_prep))}${cell("تفاعل المصلين", stars(d.r_inter))}</div>
         ${d.issues || d.needs ? `<div class="srp-two">${d.issues ? `<div class="srp-t"><div class="srp-h3">ملاحظات أو صعوبات</div><p>${esc(d.issues)}</p></div>` : ""}${d.needs ? `<div class="srp-t"><div class="srp-h3">احتياجات من القسم</div><p>${esc(d.needs)}</p></div>` : ""}</div>` : ""}
-        <p class="srp-att">المرفقات: ${(d.files || []).length} ملف</p></div>
+        <p class="srp-att">${SRP.media(r).length ? `الصور والمقاطع: ${SRP.media(r).length} (في صفحة «الصور والمقاطع»)` : "لا صور ولا مقاطع"}${(d.files || []).length ? ` · ملفات أخرى: ${d.files.length}` : ""}</p></div>
       <div class="srp-sec srp-rv"><div class="srp-h2">رأي المشرف</div><p>${rv.opinion ? esc(rv.opinion) : "&nbsp;"}</p>
         <div class="srp-sg"><div><span>الحالة</span><b>${esc(r.status)}</b></div><div><span>المشرف</span><b>${esc(rv.name || "")}</b></div><div><span>التاريخ</span><b>${rv.at ? fmt(String(rv.at).slice(0, 10)) : ""}</b></div><div><span>التوقيع</span><b class="srp-line"></b></div></div></div>
     </div>`; }
@@ -79,9 +84,31 @@ if (typeof window !== "undefined") {
   function srpView(id){ const r = srpRow(id); if (!r) return; S.form = { kind:"srpview", id }; const d = r.data || {}, rv = r.review || {}, canRv = S.canWrite;
     const files = (d.files || []).length ? `<div class="srp-files"><b>المرفقات</b>${d.files.map((p, i) => `<button type="button" class="btn btn-ghost" data-wamedia="${esc(p)}">${ei(/\.(webm|ogg|m4a|aac|mp3|wav)$/.test(p) ? "mic" : /\.pdf$/.test(p) ? "doc" : "clip")} مرفق ${i + 1}</button>`).join("")}</div>` : "";
     const rev = canRv ? `<div class="srp-rvf">${fld("srp-op", "رأي المشرف", `<textarea class="f" id="srp-op" rows="3" placeholder="مثال: خطبة موفقة، مع التركيز على الأدلة الصحيحة">${esc(rv.opinion || "")}</textarea>`, "الاعتماد يكتفي بالرأي إن وُجد، والملاحظة تظهر للمنسق في البوابة")}</div>` : "";
-    openDrawer(`${r.kind === "خطبة جمعة" ? "تقرير خطبة" : "تقرير نشاط"} · ${r.comm}`, `<div class="check ${r.status === "معتمد" ? "ok" : "warn"}"><b>${esc(r.status)}</b><span>${esc(r.title)}</span></div>${S.srp.sup ? "" : `<p class="s">الرقم المدني يظهر كاملًا للمشرف فقط.</p>`}<div class="srp-wrap">${srpPaper(r)}</div>${files}${rev}`,
+    openDrawer(`${r.kind === "خطبة جمعة" ? "تقرير خطبة" : "تقرير نشاط"} · ${r.comm}`, `<div class="check ${r.status === "معتمد" ? "ok" : "warn"}"><b>${esc(r.status)}</b><span>${esc(r.title)}</span></div>${S.srp.sup ? "" : `<p class="s">الرقم المدني يظهر كاملًا للمشرف فقط.</p>`}<div class="srp-wrap">${srpPaper(r)}</div>${srpGal(r)}${files}${rev}`,
       `${canRv ? `<button class="btn btn-primary" type="button" data-srp-rev="معتمد" data-id="${r.id}">اعتماد</button><button class="btn" type="button" data-srp-rev="ملاحظة" data-id="${r.id}">ملاحظة للمنسق</button>` : ""}<button class="btn" type="button" data-srp-pdf="${r.id}">${ei("doc")} PDF</button><button class="btn btn-ghost" data-close>إغلاق</button>`); }
 
+  /* معرض مصغّر في المراجعة: الصورة تُكبَّر، والمقطع يُشغَّل داخل النافذة */
+  S.srp.urls = {};
+  async function srpUrl(p){ if (!p) return ""; if (S.srp.urls[p]) return S.srp.urls[p]; const { data } = await sb.storage.from("requests").createSignedUrl(p, 3600); return (S.srp.urls[p] = data?.signedUrl || ""); }
+  function srpGal(r){ const M = SRP.media(r); if (!M.length) return "";
+    setTimeout(() => M.forEach(async (m, i) => { const u = await srpUrl(m.kind === "video" ? m.poster : m.path), el = document.querySelector(`[data-srp-lb="${r.id}|${i}"] .srp-gt`); if (el && u) el.style.backgroundImage = `url("${u}")`; }), 0);
+    return `<div class="srp-gal"><b>${ei("clip")}الصور والمقاطع <span class="chip">${M.length}</span></b><div class="srp-gg">${M.map((m, i) => `<button type="button" class="srp-gi" data-srp-lb="${r.id}|${i}" aria-label="${esc(SRP.caption(m, i))}"><span class="srp-gt">${m.kind === "video" ? `<i class="srp-pl"></i><em dir="ltr">${SRP.dur(m.dur)}</em>` : ""}</span><small>${esc(m.tag || (m.kind === "video" ? "مقطع" : "صورة"))} · ${m.by === "خطيب" ? "الخطيب" : "المنسق"}</small></button>`).join("")}</div></div>`; }
+  async function srpLb(rid, i){ const r = srpRow(rid), M = SRP.media(r); if (!M[i]) return; $("#srp-lb")?.remove(); const m = M[i], u = await srpUrl(m.path);
+    const o = document.createElement("div"); o.id = "srp-lb"; o.className = "srp-lb"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", SRP.caption(m, i));
+    o.innerHTML = `<div class="srp-lbm">${m.kind === "video" ? `<video src="${esc(u)}" controls playsinline autoplay${m.poster ? ` poster="${esc(await srpUrl(m.poster))}"` : ""}></video>` : `<img src="${esc(u)}" alt="${esc(SRP.caption(m, i))}">`}</div>
+      <div class="srp-lbb"><button type="button" data-srp-lbgo="${rid}|${i - 1}"${i ? "" : " disabled"} aria-label="السابق">›</button><span>${esc(SRP.caption(m, i))} · ${i + 1}/${M.length}</span><button type="button" data-srp-lbgo="${rid}|${i + 1}"${i < M.length - 1 ? "" : " disabled"} aria-label="التالي">‹</button><button type="button" data-srp-lbx aria-label="إغلاق">×</button></div>`;
+    document.body.appendChild(o); o.querySelector("[data-srp-lbx]").focus(); }
+  document.addEventListener("click", ev => { const t = ev.target.closest("[data-srp-lb],[data-srp-lbgo],[data-srp-lbx]"); if (!t) { if (ev.target.id === "srp-lb") ev.target.remove(); return; } ev.preventDefault(); ev.stopPropagation();
+    if (t.dataset.srpLbx !== undefined) return $("#srp-lb")?.remove(); const [rid, i] = (t.dataset.srpLb || t.dataset.srpLbgo).split("|"); srpLb(rid, +i); }, true);
+  document.addEventListener("keydown", ev => { if (ev.key === "Escape" && $("#srp-lb")) { ev.stopPropagation(); $("#srp-lb").remove(); } }, true);
+  /* صفحة «الصور والمقاطع» في PDF: الصور تُجلب ككائنات محلية (blob) فلا تتلوث اللوحة، والمقطع بصورته ورمز تشغيل ومدته */
+  const srpBlob = async p => { try { const u = await srpUrl(p); if (!u) return ""; const b = await fetch(u).then(x => x.ok ? x.blob() : null); return b ? URL.createObjectURL(b) : ""; } catch (_) { return ""; } };
+  async function srpMediaSheets(r){ const M = SRP.media(r); if (!M.length) return [];
+    const U = await Promise.all(M.map(m => srpBlob(m.kind === "video" ? m.poster : m.path))), P = SRP.pages(M.map((m, i) => ({ m, i, u:U[i] })));
+    return P.map((L, k) => `<div class="srp-paper srp-a4 srp-mp"><div class="srp-ph"><img src="brand/kw-logo.png" alt="" crossorigin="anonymous"><div class="srp-org"><span>دولة الكويت</span><b>إدارة العلاقات الخارجية</b><strong>مراقبة الجاليات والتعريف بالإسلام</strong></div>
+      <div class="srp-no"><span>رقم التقرير</span><b dir="ltr">SR-${esc(String(r.id).padStart(5, "0"))}</b><span>${P.length > 1 ? `صفحة ${k + 1} من ${P.length}` : ""}</span></div></div>
+      <div class="srp-title">الصور والمقاطع</div><div class="srp-sub">${esc(r.title)} · ${esc(r.mosque)} · ${fmt(String(r.day).slice(0, 10))}</div>
+      <div class="srp-mg">${L.map(({ m, i, u }) => `<figure><div class="srp-mf" style="${u ? `background-image:url('${u}')` : ""}">${m.kind === "video" ? `<i class="srp-pl"></i>` : ""}${u ? "" : `<span>${m.kind === "video" ? "مقطع فيديو" : "تعذّر تحميل الصورة"}</span>`}</div><figcaption>${esc(SRP.caption(m, i))}</figcaption></figure>`).join("")}</div></div>`); }
   async function srpPdf(id){ const r = srpRow(id), src = $("#srp-paper"); if (!r || !src) return null;
     await loadScript("https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js"); await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
     await Promise.all(['700 26px Amiri', '400 13px "IBM Plex Sans Arabic"', '700 13px "IBM Plex Sans Arabic"'].map(f => document.fonts.load(f, "تقرير"))).catch(() => {});
@@ -91,6 +118,10 @@ if (typeof window !== "undefined") {
     /* صفحة واحدة غالبًا: إن زاد الطول قليلًا (حتى 12%) يُصغَّر ليتسع، وإلا يُقسَّم على صفحات */
     if (cv.height <= pagePx * 1.12) { const s = Math.min(1, pagePx / cv.height); pdf.addImage(cv.toDataURL("image/jpeg", .92), "JPEG", (pw - pw * s) / 2, 0, pw * s, cv.height * k * s); }
     else for (let y = 0, i = 0; y < cv.height; y += pagePx, i++) { const h = Math.min(pagePx, cv.height - y), c = document.createElement("canvas"); c.width = cv.width; c.height = h; c.getContext("2d").drawImage(cv, 0, y, cv.width, h, 0, 0, cv.width, h); if (i) pdf.addPage(); pdf.addImage(c.toDataURL("image/jpeg", .92), "JPEG", 0, 0, pw, h * k); }
+    for (const h of await srpMediaSheets(r)) { const box = document.createElement("div"); box.style.cssText = "position:fixed;left:-10000px;top:0;width:794px;background:#fff;z-index:-1"; box.innerHTML = h; document.body.appendChild(box);
+      await Promise.all([...box.querySelectorAll("img")].map(im => im.complete ? 0 : new Promise(ok => { im.onload = im.onerror = ok; })));
+      const c2 = await html2canvas(box.firstElementChild, { scale:2, width:794, windowWidth:794, backgroundColor:"#ffffff", useCORS:true, logging:false }).finally(() => box.remove());
+      const s2 = Math.min(1, pagePx / c2.height); pdf.addPage(); pdf.addImage(c2.toDataURL("image/jpeg", .9), "JPEG", (pw - pw * s2) / 2, 0, pw * s2, c2.height * k * s2); }
     return new File([pdf.output("blob")], `Sermon-Report-${String(r.id).padStart(5, "0")}.pdf`, { type:"application/pdf" }); }
 
   document.addEventListener("click", async ev => { const t = ev.target.closest("[data-srp-open],[data-srp-pdf],[data-srp-rev]"); if (!t) return; ev.preventDefault(); const D = t.dataset;

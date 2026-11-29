@@ -1,0 +1,32 @@
+// portal-upload: رابط رفع موقَّع لمرفقات بوابة المنسقين في bucket «requests» (portal/<الحساب>/<uuid>.<امتداد>).
+// المصدر كما نُشر (الإصدار 4) مع إضافة JL-SREPORT-PHOTOS: مقاطع الفيديو mp4/mov من الجوال.
+// الحدود: الصورة وPDF 10 م.ب، والصوت والفيديو 50 م.ب = حد الملف الواحد في خطة Supabase المجانية (الأعلى منه يرفضه التخزين أصلًا).
+// غير منشورة بعد: تُنشر بعد المراجعة (supabase functions deploy portal-upload). الرمز token يصلح أيضًا للرفع القابل للاستئناف (TUS، الترويسة x-signature).
+import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+const J = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
+const DOC: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "application/pdf": "pdf" };
+const AUD: Record<string, string> = { "audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "m4a", "audio/x-m4a": "m4a", "audio/aac": "aac", "audio/mpeg": "mp3", "audio/mp3": "mp3", "audio/wav": "wav", "audio/x-wav": "wav" };
+const VID: Record<string, string> = { "video/mp4": "mp4", "video/quicktime": "mov" };
+const MB = 1024 * 1024;
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  try {
+    const { s, type, size } = await req.json();
+    if (!s || typeof s !== "string") return J({ ok: false, msg: "انتهت الجلسة" }, 401);
+    const t = String(type || "").split(";")[0].trim();
+    const big = !!(AUD[t] || VID[t]); const ext = DOC[t] || AUD[t] || VID[t];
+    if (!ext) return J({ ok: false, msg: "المسموح صور أو ملفات PDF أو تسجيلات صوتية أو مقاطع فيديو" }, 400);
+    const max = (big ? 50 : 10) * MB;
+    if (!size || size > max) return J({ ok: false, msg: `حجم الملف أكبر من ${big ? 50 : 10} ميغابايت` }, 400);
+    const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const { data: ses } = await sb.from("portal_sessions").select("account_id, expires").eq("token", s).maybeSingle();
+    if (!ses || new Date(ses.expires) < new Date()) return J({ ok: false, msg: "انتهت الجلسة، سجّل الدخول من جديد" }, 401);
+    const { data: acc } = await sb.from("portal_accounts").select("id, active").eq("id", ses.account_id).maybeSingle();
+    if (!acc?.active) return J({ ok: false, msg: "الحساب موقوف" }, 403);
+    const path = `portal/${acc.id}/${crypto.randomUUID()}.${ext}`;
+    const { data, error } = await sb.storage.from("requests").createSignedUploadUrl(path);
+    if (error) return J({ ok: false, msg: "تعذّر تجهيز الرفع" }, 500);
+    return J({ ok: true, path, url: data.signedUrl, token: data.token });
+  } catch (_) { return J({ ok: false, msg: "طلب غير صالح" }, 400); }
+});
