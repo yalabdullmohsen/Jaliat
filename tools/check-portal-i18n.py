@@ -25,7 +25,8 @@ def js_strings(t):
             i = j + 1; continue
         i += 1
     return out
-keys |= set(x.strip() for x in js_strings(open('portal-sreport.js', encoding='utf8').read()) if ar.search(x))
+for f in ('portal-sreport.js', 'portal-nav.js'):
+    keys |= set(x.strip() for x in js_strings(open(f, encoding='utf8').read()) if ar.search(x))
 # نصوص شهادة الشكر الرسمية تبقى بالعربية
 SKIP = {'شهادة شكر', 'شهادة شكر وتقدير', 'يتقدّم قسم الجاليات بخالص الشكر والتقدير إلى', 'إدارة العلاقات الخارجية · قسم الجاليات ورعاية المهتدين وطلبة البعوث'}
 keys = {k for k in keys if ar.search(k) and k not in SKIP}
