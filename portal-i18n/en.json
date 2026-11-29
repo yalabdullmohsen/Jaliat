@@ -867,5 +867,22 @@
 "يبحث في الأنشطة والموافقات والتصاريح.": "Searches activities, approvals and permits.",
 "ينتهي في {0}": "Ends on {0}",
 "ينتهي قريبًا": "Expiring soon",
-"منتهي": "Expired"
+"منتهي": "Expired",
+"{0} مسجد بلا منطقة معروفة": "{0} mosques without a known area",
+"{0} موعد": "{0} sessions",
+"{0} نشاط": "{0} activities",
+"الأسبوع": "Week",
+"الأسبوع التالي": "Next week",
+"الأسبوع السابق": "Previous week",
+"التقويم": "Calendar",
+"الخريطة": "Map",
+"الشهر التالي": "Next month",
+"الشهر السابق": "Previous month",
+"القائمة": "List",
+"خريطة الأنشطة": "Activities map",
+"لا أنشطة": "No activities",
+"لا أنشطة في هذا اليوم.": "No activities on this day.",
+"مؤجل": "Postponed",
+"مواقع تقريبية حسب المنطقة: {0} مسجد": "Approximate locations by area: {0} mosques",
+"هذا الأسبوع": "This week"
 }

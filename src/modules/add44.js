@@ -50,16 +50,7 @@ ftCard = function(){ const nf = nextFri(); if (!S.f.ftfri) S.f.ftfri = nf;
   return h.replace(/<\/div>$/, st + "</div>"); };
 
 /* ---------- (5) lessons map ---------- */
-const AREA_XY = { "الشرق":[29.381,47.986],"القبلة":[29.372,47.972],"المرقاب":[29.366,47.981],"الصالحية":[29.372,47.991],"الشويخ الإدارية":[29.345,47.960],"الشويخ الصناعية":[29.329,47.942],"شويخ الصناعية":[29.329,47.942],"الشعب":[29.356,48.033],"الدسمة":[29.360,48.010],"الروضة":[29.330,48.000],"العديلية":[29.322,47.985],"الخالدية":[29.326,47.968],"كيفان":[29.338,47.957],"الفيحاء":[29.345,47.980],"القادسية":[29.350,48.000],"اليرموك":[29.312,47.970],"الصليبيخات":[29.335,47.880],"الدوحة":[29.337,47.835],"غرناطة":[29.317,47.870],
-  "حولي":[29.333,48.028],"السالمية":[29.334,48.077],"الجابرية":[29.315,48.025],"الرميثية":[29.313,48.075],"مشرف":[29.282,48.068],"النقرة الجنوبي":[29.328,48.038],"بيان":[29.293,48.048],"سلوى":[29.293,48.085],
-  "الفروانية":[29.277,47.958],"خيطان":[29.282,47.975],"أبرق خيطان":[29.296,47.987],"جليب الشيوخ":[29.268,47.930],"الجليب":[29.268,47.930],"العارضية":[29.297,47.905],"العارضية الحرفية":[29.290,47.915],"الأندلس":[29.297,47.888],"الرقعي":[29.315,47.935],"العمرية":[29.296,47.960],"الفردوس":[29.296,47.870],"الري":[29.305,47.950],"صبحان":[29.233,48.008],
-  "الجهراء القديمة":[29.338,47.675],"الجهراء الصناعية":[29.334,47.700],"العيون":[29.330,47.686],"القصر":[29.343,47.660],"امغرة":[29.358,47.640],"الصليبية":[29.288,47.818],"الصليبية الزراعية":[29.276,47.798],"المطلاع السكنية":[29.470,47.700],"كبد":[29.190,47.745],"معسكرات المباركية":[29.320,47.650],
-  "الأحمدي":[29.077,48.083],"الفحيحيل":[29.083,48.130],"الفحاحيل":[29.083,48.130],"المنقف":[29.098,48.130],"أبو حليفة":[29.122,48.125],"أبو حليفه":[29.122,48.125],"الرقة":[29.145,48.110],"العقيلة":[29.170,48.100],"الصباحية":[29.115,48.105],"الفنطاس":[29.172,48.120],"المهبولة":[29.150,48.130],"صباح الأحمد":[28.810,48.060],"ميناء عبد الله":[29.000,48.150],
-  "القصور":[29.215,48.065],"أبو فطيرة":[29.200,48.040] };
-const GOV_XY = { "العاصمة":[29.36,47.98],"حولي":[29.32,48.04],"الفروانية":[29.28,47.94],"الجهراء":[29.34,47.68],"الأحمدي":[29.10,48.11],"مبارك الكبير":[29.21,48.06] };
-const GOV_C = { "العاصمة":"#0F5440","حولي":"#2D6A9F","الفروانية":"#8C6416","الجهراء":"#7A3E9D","الأحمدي":"#A63F33","مبارك الكبير":"#2E8A68" };
-function areaXY(m){ let a = String(m.area || "").replace(/\s*\(.*?\)\s*/g, "").replace(/\s+ق\s*\d+.*$/, "").replace(/\s+\d+.*$/, "").trim(); const p = AREA_XY[a] || AREA_XY[a.replace(/^ال/, "")] || GOV_XY[m.gov]; if (!p) return null;
-  let h = 0; for (const ch of String(m.id || m.name)) h = (h * 31 + ch.charCodeAt(0)) | 0; return [p[0] + ((h % 100) / 100 - .5) * .012, p[1] + (((h >> 7) % 100) / 100 - .5) * .012]; }
+const { AREA_XY, GOV_XY, GOV_C, areaXY } = KWMAP; /* JL-PORTAL-CAL: نُقلت إلى brand/cal-core.js المشترك مع البوابة */
 let LMAP = null;
 function vLmap(){ const comms = [...new Set(S.E.map(e => e.comm).filter(Boolean))].sort();
   return `<div class="toolbar"><select class="f" id="lm-c" style="max-width:320px"><option value="">كل الجاليات</option>${comms.map(c => `<option${S.f.lmc === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select><span class="s">مواقع تقريبية حسب المنطقة · ${Object.entries(GOV_C).map(([g, c]) => `<i class="lm-dot" style="background:${c}"></i>${g}`).join(" ")}</span></div><div id="lmap" class="lmap"></div><div id="lm-s" class="s" style="margin:8px 4px"></div>`; }
@@ -73,9 +64,7 @@ function lmapDraw(){ const el = $("#lmap"); if (!el || !window.L) return; if (LM
     L.circleMarker(p, { radius:Math.min(16, 6 + ls.length * 1.5), color:"#fff", weight:1.5, fillColor:GOV_C[m.gov] || "#0F5440", fillOpacity:.85 }).addTo(LMAP)
       .bindPopup(`<div dir="rtl" style="font-family:inherit;min-width:200px"><b>${esc(m.name)}</b><br><span style="color:#666">${esc(m.area || "")}، ${esc(m.gov || "")}</span><hr style="border:0;border-top:1px solid #eee;margin:6px 0">${ls.slice(0, 8).map(e => `<div style="margin:3px 0"><b>${esc(e.comm || "")}</b> · ${esc(e.type || "درس")}<br><span style="color:#666">${esc(daysText(e))} ${esc(e.time || "")}${e.lect ? " · " + esc(e.lect) : ""}</span></div>`).join("")}${ls.length > 8 ? `<div style="color:#666">و${ls.length - 8} أخرى</div>` : ""}</div>`); });
   const s = $("#lm-s"); if (s) s.textContent = `${live.length} نشاط جارٍ في ${n} مسجد${miss ? `، و${miss} مسجد بلا منطقة معروفة` : ""}.`; }
-function lmapLoad(){ if (window.L) return lmapDraw();
-  if (!document.querySelector("#lf-css")) { const l = document.createElement("link"); l.id = "lf-css"; l.rel = "stylesheet"; l.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.appendChild(l); }
-  const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"; sc.onload = lmapDraw; document.head.appendChild(sc); }
+function lmapLoad(){ KWMAP.loadLeaflet(lmapDraw); }
 const _afterRender54 = afterRender;
 afterRender = function(v){ _afterRender54(v); if (S.view === "lmap") setTimeout(lmapLoad, 30); else if (LMAP) { LMAP.remove(); LMAP = null; } };
 

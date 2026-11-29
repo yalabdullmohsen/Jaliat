@@ -103,6 +103,8 @@ import re as _re
 _bad = _re.findall(r"afterRender\s*=\s*function\s*\(\s*\)", js)
 if _bad: raise SystemExit("خطأ: afterRender بلا معامل v في الوحدات: يجب تمرير v للطبقة السابقة")
 R('</style>\n\n</head>', css + '</style>\n\n</head>')
+# JL-PORTAL-CAL: كود التقويم والخريطة المشترك مع البوابة (brand/cal-core.js) أول الوحدات
+js = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'brand', 'cal-core.js'), encoding='utf8').read().replace('if (typeof module !== "undefined") module.exports = KWMAP;', '') + '\n' + js
 R('(async function boot(){', '/* ===== v9 ===== */\n' + CHANGELOG_JS + js + '\n(async function boot(){')
 # --- logo #3: progress ring + check ---
 import re as _re

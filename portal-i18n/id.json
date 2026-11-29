@@ -867,5 +867,22 @@
 "يبحث في الأنشطة والموافقات والتصاريح.": "Mencari di kegiatan, persetujuan, dan izin.",
 "ينتهي في {0}": "Berakhir pada {0}",
 "ينتهي قريبًا": "Segera berakhir",
-"منتهي": "Berakhir"
+"منتهي": "Berakhir",
+"{0} مسجد بلا منطقة معروفة": "{0} masjid tanpa wilayah yang diketahui",
+"{0} موعد": "{0} jadwal",
+"{0} نشاط": "{0} kegiatan",
+"الأسبوع": "Minggu",
+"الأسبوع التالي": "Minggu berikutnya",
+"الأسبوع السابق": "Minggu sebelumnya",
+"التقويم": "Kalender",
+"الخريطة": "Peta",
+"الشهر التالي": "Bulan berikutnya",
+"الشهر السابق": "Bulan sebelumnya",
+"القائمة": "Daftar",
+"خريطة الأنشطة": "Peta kegiatan",
+"لا أنشطة": "Tidak ada kegiatan",
+"لا أنشطة في هذا اليوم.": "Tidak ada kegiatan pada hari ini.",
+"مؤجل": "Ditunda",
+"مواقع تقريبية حسب المنطقة: {0} مسجد": "Perkiraan lokasi menurut wilayah: {0} masjid",
+"هذا الأسبوع": "Minggu ini"
 }

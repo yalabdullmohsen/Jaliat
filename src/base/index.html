@@ -603,9 +603,7 @@ function vCal(){
   if (!S.cal) { const n = new Date(); S.cal = {y:n.getFullYear(), m:n.getMonth(), sel:TODAY}; }
   const {y, m, sel} = S.cal;
   const first = new Date(y, m, 1); const off = (first.getDay() + 1) % 7; // Saturday first
-  const cells = [];
-  for (let i = 0; i < 42; i++) { const d = new Date(y, m, 1 - off + i); cells.push(d); }
-  const last = cells.slice(35).every(d => d.getMonth() !== m) ? 35 : 42;
+  const cells = KWMAP.monthCells(y, m), last = cells.length; /* JL-PORTAL-CAL: الشبكة من brand/cal-core.js المشترك */
   const mName = first.toLocaleDateString("ar-EG-u-nu-latn",{month:"long", year:"numeric"});
   const selD = dOf(sel); const dayList = S.E.filter(e => onDay(e, selD)).sort((a,b) => (a.sl?.[0] ?? 9999) - (b.sl?.[0] ?? 9999));
   const ft = S.f.caltype || "";

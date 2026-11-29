@@ -364,7 +364,7 @@ function waPick(list, mk){
 }
 
 /* =============== 5) Weekly schedule (print / WhatsApp text) =============== */
-function weekStartSun(off){ const d = dOf(TODAY); d.setDate(d.getDate() - d.getDay() + 7 * (off || 0)); return d; }
+function weekStartSun(off){ return KWMAP.weekStartSun(dOf(TODAY), off); }
 function weekStart(off){ const d = dOf(TODAY); d.setDate(d.getDate() - ((d.getDay() + 1) % 7) + 7 * (off || 0)); return d; }
 function weekRows(){
   const s = weekStartSun(S.f.wko), out = [];
