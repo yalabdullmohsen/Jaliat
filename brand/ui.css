@@ -12,13 +12,21 @@
   --mac-focus:0 0 0 3.5px rgba(14,77,58,.25);
   --f-ui:-apple-system,BlinkMacSystemFont,"SF Arabic","SF Pro Text","IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;
   accent-color:#0E4D3A }
-@media (prefers-color-scheme:dark){:root{
+/* المظهر: بلا data-theme يتبع الجهاز (sermon/verify)؛ data-theme="light" يمنع الداكن، و"dark" يفرضه (البوابة وإنجاز) */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0F1412; --card:#161C19; --surface:#161C19; --surface-2:#1C2420; --line:#26302B; --ink:#ECE6D8; --mu:#ADA592; --muted:#ADA592;
   --g:#3FA27D; --g2:#5BB892; --gs:#173026; --primary:#3FA27D; --primary-ink:#06120D; --primary-soft:#173026;
   --gold:#D4AF63; --gold-soft:#2A2416; --bad:#E58D80; --bads:#2C1B18; --w:#DDB66B; --ws:#2A2416;
   --mac-hair:0 0 0 .5px rgba(255,255,255,.08);
   --sh:0 0 0 .5px rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.4),0 12px 30px -14px rgba(0,0,0,.6);
   --mac-focus:0 0 0 3.5px rgba(63,162,125,.30); accent-color:#3FA27D }}
+:root[data-theme="dark"]{
+  --bg:#0F1412; --card:#161C19; --surface:#161C19; --surface-2:#1C2420; --line:#26302B; --ink:#ECE6D8; --mu:#ADA592; --muted:#ADA592;
+  --g:#3FA27D; --g2:#5BB892; --gs:#173026; --primary:#3FA27D; --primary-ink:#06120D; --primary-soft:#173026;
+  --gold:#D4AF63; --gold-soft:#2A2416; --bad:#E58D80; --bads:#2C1B18; --w:#DDB66B; --ws:#2A2416;
+  --mac-hair:0 0 0 .5px rgba(255,255,255,.08);
+  --sh:0 0 0 .5px rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.4),0 12px 30px -14px rgba(0,0,0,.6);
+  --mac-focus:0 0 0 3.5px rgba(63,162,125,.30); accent-color:#3FA27D }
 
 body{font-family:var(--f-ui)!important;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 ::selection{background:rgba(184,146,74,.30)}

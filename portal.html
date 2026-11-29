@@ -1,9 +1,18 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>بوابة إنجاز · قسم الجاليات</title><meta name="robots" content="noindex"><meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#121715" media="(prefers-color-scheme: dark)"><link rel="icon" type="image/png" href="brand/bawaba-64.png"><link rel="apple-touch-icon" href="brand/bawaba-180.png"><link rel="manifest" href="portal.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="بوابة إنجاز"><meta name="author" content="يوسف عبد المحسن المطيري"><script src="brand/brand.js" data-app="bawaba" defer></script>
+<title>بوابة إنجاز · قسم الجاليات</title><meta name="robots" content="noindex"><meta name="theme-color" content="#FFFFFF"><link rel="icon" type="image/png" href="brand/bawaba-64.png"><link rel="apple-touch-icon" href="brand/bawaba-180.png"><link rel="manifest" href="portal.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="بوابة إنجاز"><meta name="author" content="يوسف عبد المحسن المطيري"><script src="brand/brand.js" data-app="bawaba" defer></script>
+<script>/* JL-THEME (طلب يوسف 2026-11-29): مظهر البوابة نهاري (الافتراضي) أو ليلي أو حسب الجهاز، محفوظ على الجهاز (pc-theme).
+يُطبَّق هنا في الرأس قبل أي CSS أو رسم فلا وميض: data-theme على عنصر html وcolor-scheme ولون الشريط theme-color، و«حسب الجهاز» يتبع prefers-color-scheme حيًا. */
+(function(){var K="pc-theme",d=document.documentElement,m=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null,t="light";
+try{var v=localStorage.getItem(K);if(v==="dark"||v==="auto")t=v}catch(_){}
+function eff(){return t==="auto"?(m&&m.matches?"dark":"light"):t}
+function apply(){var k=eff();d.setAttribute("data-theme",k);d.style.colorScheme=k;var c=document.querySelector('meta[name="theme-color"]');if(c)c.setAttribute("content",k==="dark"?"#121715":"#FFFFFF")}
+apply();if(m){var f=function(){if(t==="auto")apply()};m.addEventListener?m.addEventListener("change",f):m.addListener&&m.addListener(f)}
+window.PTHEME={get:function(){return t},eff:eff,set:function(v){t=v==="dark"||v==="auto"?v:"light";try{t==="light"?localStorage.removeItem(K):localStorage.setItem(K,t)}catch(_){}apply()}}})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--g:#0F5440;--g2:#0B4433;--gs:#E6EFEA;--ink:#14201B;--mu:#5F6B65;--line:#E5E1D6;--bg:#F6F5F0;--card:#FFFFFF;--bad:#A63F33;--bads:#F8E8E5;--w:#8C6416;--ws:#F7EEDB;--gold:#A47E35;--sh:0 1px 2px rgba(20,32,27,.04),0 12px 32px -14px rgba(20,32,27,.10)}
-@media (prefers-color-scheme:dark){:root{--bg:#0F1412;--card:#171D1A;--ink:#E4EAE7;--mu:#98A39E;--line:#26302B;--gs:#1C2A24;--g:#6FB295;--g2:#8CC6AC;--bads:#2D1C19;--ws:#2A2416;--sh:none}}
+:root[data-theme="dark"]{--bg:#0F1412;--card:#171D1A;--ink:#E4EAE7;--mu:#98A39E;--line:#26302B;--gs:#1C2A24;--g:#6FB295;--g2:#8CC6AC;--bads:#2D1C19;--ws:#2A2416;--sh:none}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;-webkit-font-smoothing:antialiased}
@@ -50,7 +59,7 @@ input,select,textarea{font:inherit;font-size:16px;width:100%;min-width:0;padding
 input,select{height:48px}textarea{resize:vertical;min-height:96px}
 input:focus,select:focus,textarea:focus{border-color:var(--g);box-shadow:0 0 0 3px color-mix(in srgb,var(--g) 15%,transparent)}
 select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%236B7671' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 14px center;padding-left:36px}
-input::placeholder,textarea::placeholder{color:#A7AFAB}
+input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--mu) 70%,transparent)}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:420px){.g2{grid-template-columns:1fr}}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
 .seg button{border:0;background:none;border-radius:9px;padding:9px 6px;font-size:13.5px;font-weight:600;color:var(--mu);cursor:pointer}
@@ -94,7 +103,7 @@ details summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--g);l
 .att-b svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}.att input{display:none}
 .att-l{display:flex;flex-wrap:wrap;gap:8px}.att-l:empty{display:none}.att-i{position:relative;width:64px;height:64px;border-radius:10px;border:1px solid var(--line);background:var(--bg) center/cover;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--mu)}
 .att-i.up{opacity:.5}.att-i button{position:absolute;top:-6px;left:-6px;width:22px;height:22px;border-radius:50%;border:0;background:var(--ink);color:var(--card);font-size:13px;line-height:1;cursor:pointer}
-.wa{display:flex;align-items:center;gap:12px;padding:14px 16px}.wa .ic{width:42px;height:42px;border-radius:12px;background:#E6F4EA;display:grid;place-items:center;flex:none}.wa .ic svg{width:22px;height:22px;fill:#1F9D55}
+.wa{display:flex;align-items:center;gap:12px;padding:14px 16px}.wa .ic{width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,#1F9D55 14%,var(--card));display:grid;place-items:center;flex:none}.wa .ic svg{width:22px;height:22px;fill:#1F9D55}
 .wa .tx{flex:1;display:grid;min-width:0}.wa b{font-size:14.5px}.wa .tx span{font-size:13px;color:var(--mu)}
 .btn.wab{background:#1F9D55;color:#fff;width:auto;height:38px;font-size:13.5px;padding:0 14px;text-decoration:none;flex:none}
 .grp{display:grid;gap:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}.grp>b{font-size:14px}
@@ -119,20 +128,20 @@ details summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--g);l
 .rec-b svg{width:30px;height:30px;fill:#fff}.rec-b.on{animation:jrp 1.4s infinite;background:#7d2c23}
 .wbox{display:flex;gap:12px;align-items:center;border-radius:14px;padding:14px 16px;margin-bottom:12px;border:1px solid var(--line);background:var(--card)}
 .wbox b{display:block;font-size:16px}.wbox span{font-size:13.5px;color:var(--mu)}
-.wbox.on{background:#E7F5EE;border-color:#9FD3B8}.wbox.on b{color:#13724F}
-.wbox.off{background:#FBF3E6;border-color:#EBCF9C}.wbox.off b{color:#8A5A12}
-.wbox svg{width:28px;height:28px;flex:none;fill:none;stroke:#8A5A12;stroke-width:2}
+.wbox.on{background:var(--gs);border-color:color-mix(in srgb,var(--g) 40%,var(--line))}.wbox.on b{color:var(--g)}
+.wbox.off{background:var(--ws);border-color:color-mix(in srgb,var(--w) 40%,var(--line))}.wbox.off b{color:var(--w)}
+.wbox svg{width:28px;height:28px;flex:none;fill:none;stroke:var(--w);stroke-width:2}
 .wdot{width:14px;height:14px;border-radius:50%;background:#1E9E6A;flex:none;box-shadow:0 0 0 0 rgba(30,158,106,.5);animation:wpl 1.6s infinite}
 @keyframes wpl{70%{box-shadow:0 0 0 10px rgba(30,158,106,0)}100%{box-shadow:0 0 0 0 rgba(30,158,106,0)}}
 .steps{margin:0 0 4px;padding:0;list-style:none;display:grid;gap:8px;counter-reset:st}
 .steps li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.7}
 .steps li::before{counter-increment:st;content:counter(st);flex:none;width:24px;height:24px;border-radius:50%;background:var(--g,#0F5440);color:#fff;font-size:12.5px;font-weight:700;display:grid;place-items:center;margin-top:2px}
-.rec-b:disabled{background:#B9C2BE;box-shadow:none;cursor:not-allowed}
+.rec-b:disabled{background:color-mix(in srgb,var(--mu) 55%,var(--card));box-shadow:none;cursor:not-allowed}
 .rec-big{font-size:15px;font-weight:700}
 .rec-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.rec-t{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 10px;border-radius:18px;border:1px solid var(--line);background:var(--card);font:inherit;color:inherit;cursor:pointer}.rec-t svg{width:46px;height:46px;padding:12px;border-radius:50%;background:var(--bad);fill:#fff;box-sizing:border-box}.rec-t.l svg{background:var(--pri,#1f6b4f);fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.rec-t b{font-size:17px}.rec-t span{font-size:12px;color:var(--mu)}
 .sm-hero{display:flex;gap:14px;align-items:center;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--card);width:100%;text-align:right;font:inherit;color:inherit;cursor:pointer}
 .sm-hero .mic{width:54px;height:54px;border-radius:50%;background:var(--bad);display:grid;place-items:center;flex:none}
-.sm-hero .mic svg{width:26px;height:26px;fill:#fff}.sm-hero.off .mic{background:#9AA59F}
+.sm-hero .mic svg{width:26px;height:26px;fill:#fff}.sm-hero.off .mic{background:color-mix(in srgb,var(--mu) 75%,var(--card))}
 .sm-hero b{display:block;font-size:17px}.sm-hero span{font-size:13px;color:var(--mu)}
 .rec-t{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.rec audio{width:100%}
 .note-card{display:flex;gap:12px;align-items:center;padding:14px 16px}.note-card .tx{flex:1;display:grid}.note-card b{font-size:14.5px}.note-card span{font-size:12.5px;color:var(--mu)}
@@ -180,7 +189,7 @@ html[dir=ltr] body{font-family:"IBM Plex Sans Arabic","Segoe UI",system-ui,-appl
 .tg-a{display:block;margin:0 auto 12px;background:none;border:0;font:inherit;color:var(--pri,#1f6b4f);font-weight:600;text-decoration:underline;cursor:pointer;min-height:44px;padding:8px}
 @media (prefers-reduced-motion:reduce){#tg *{transition:none!important;animation:none!important}}
 .sec-h{font-size:15px;font-weight:700;margin:16px 4px 8px}.sec-h .sub{font-weight:400}
-</style><link rel="stylesheet" href="brand/ui.css?v=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="brand/portal-clean.css?v=1"><link rel="stylesheet" href="portal-sreport.css?v=2"></head><body>
+</style><link rel="stylesheet" href="brand/ui.css?v=2"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="brand/portal-clean.css?v=1"><link rel="stylesheet" href="portal-sreport.css?v=2"></head><body>
 <header class="bar"><div class="bar-in"><img class="mark" src="brand/bawaba-192.png" alt="" width="38" height="38" style="object-fit:cover"><div class="bar-t"><b>بوابة إنجاز</b><small id="cm">قسم الجاليات ورعاية المهتدين وطلبة البعوث</small></div><button type="button" class="lg" id="lgb" data-lgsheet aria-label="Language"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg></button><button type="button" class="av" id="av" hidden data-tab="me"></button></div></header>
 <main class="w" id="app"><div class="spin">جارٍ التحميل…</div></main>
 <nav class="tabs" id="tabs"></nav>
@@ -220,10 +229,13 @@ let LG="ar",DICT={};const LGI=()=>UI_LANGS.find(x=>x[0]===LG)||UI_LANGS[0];
 const LOC=()=>LGI()[4]+"-u-nu-latn";
 function _t(s,...a){s=String(s??"");let r=(LG!=="ar"&&DICT[s])||s;a.forEach((v,i)=>{r=r.split("{"+i+"}").join(v)});return r}
 const SEP=()=>LGI()[3]?"، ":", ";
-async function langLoad(c){if(c==="ar"){DICT={};return true}try{const r=await fetch("portal-i18n/"+c+".json?v=21");if(!r.ok)throw 0;DICT=await r.json();return true}catch(_){DICT={};return false}}
+async function langLoad(c){if(c==="ar"){DICT={};return true}try{const r=await fetch("portal-i18n/"+c+".json?v=22");if(!r.ok)throw 0;DICT=await r.json();return true}catch(_){DICT={};return false}}
 function langApply(){const L=LGI(),h=document.documentElement;h.lang=L[0];h.dir=L[3]?"rtl":"ltr";const bt=document.querySelector(".bar-t b");if(bt)bt.textContent=_t("بوابة إنجاز");document.title=_t("بوابة إنجاز")+" · "+_t("قسم الجاليات");const lb=$("lgb");if(lb){let n=lb.querySelector("span");if(!n){n=document.createElement("span");n.setAttribute("data-notr","");lb.appendChild(n)}n.textContent=L[1];lb.classList.add("named")}if(!S_){const cm=$("cm");if(cm)cm.textContent=_t("قسم الجاليات ورعاية المهتدين وطلبة البعوث")}}
 async function langInit(){const c=LS.g("lang");if(c&&c!=="ar"&&UI_LANGS.some(x=>x[0]===c)){if(await langLoad(c))LG=c}langApply();trObserve()}
 async function setLang(c){const sh0=$("lg-sh");if(sh0)sh0.remove();if(c===LG)return;document.body.style.cursor="progress";const ok=await langLoad(c);LG=ok?c:"ar";LS.s("lang",LG==="ar"?"":LG);document.body.style.cursor="";langApply();if(S_&&I){draw()}else if(S_){}else login()}
+const THEMES=[["light","نهاري"],["dark","ليلي"],["auto","حسب الجهاز"]];
+const themeBox=()=>{const t=window.PTHEME?PTHEME.get():"light";return'<div class="card pad" style="margin-bottom:10px;gap:8px"><b style="font-size:14px">'+_t("المظهر")+'</b><div class="seg" role="radiogroup" aria-label="'+e(_t("المظهر"))+'">'+THEMES.map(([k,l])=>'<button type="button" role="radio" aria-checked="'+(t===k)+'" data-themeset="'+k+'" class="'+(t===k?"on":"")+'">'+_t(l)+'</button>').join("")+'</div><p class="note">'+_t("«حسب الجهاز» يتبع إعداد المظهر في جوالكم أو حاسوبكم.")+'</p></div>'};
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-themeset]");if(!b||!window.PTHEME)return;PTHEME.set(b.dataset.themeset);document.querySelectorAll("[data-themeset]").forEach(x=>{const on=x.dataset.themeset===b.dataset.themeset;x.classList.toggle("on",on);x.setAttribute("aria-checked",on)})});
 const langSel=id=>'<label class="lgf" data-notr><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><select id="'+id+'" data-lang aria-label="Language">'+UI_LANGS.map(x=>'<option value="'+x[0]+'"'+(x[0]===LG?" selected":"")+'>'+x[1]+(x[0]!=="en"&&x[0]!=="ar"?" · "+x[2]:x[0]==="ar"?" · Arabic":"")+'</option>').join("")+'</select></label>';
 function langSheet(){let o=$("lg-sh");if(o)return o.remove();o=document.createElement("div");o.id="lg-sh";o.setAttribute("data-notr","");o.innerHTML='<div class="in" role="dialog"><b>'+e(_t("اللغة"))+' · Language</b>'+UI_LANGS.map(x=>'<button type="button" data-setlang="'+x[0]+'" class="'+(x[0]===LG?"on":"")+'" lang="'+x[0]+'"><span>'+x[1]+'</span><small>'+x[2]+'</small></button>').join("")+'</div>';o.addEventListener("click",ev=>{if(ev.target===o)o.remove()});document.body.appendChild(o)}
 /* ترجمة النصوص الثابتة في الواجهة بعد كل رسم */
@@ -464,11 +476,11 @@ return h}
 
 /* حسابي */
 const pinBox=()=>'<details class="card pad" style="margin-top:10px"><summary>تغيير الرمز السري</summary><form data-form="pin" style="display:grid;gap:12px;margin-top:12px"><div class="g2">'+field("الرمز الحالي",'<input id="po" type="password" inputmode="numeric" dir="ltr" maxlength="8">')+field("الرمز الجديد",'<input id="pn" type="password" inputmode="numeric" dir="ltr" maxlength="8">')+'</div>'+errBox("erp")+'<button class="btn p" type="submit">حفظ</button></form></details>';
-function vMeSh(){const m=I.me||{};return'<div class="card list"><div class="row"><div class="av" style="width:44px;height:44px;font-size:17px">'+e((m.name||"؟").trim()[0])+'</div><div class="tx"><b>'+e(m.name)+'</b><span class="sub">'+e(roleTx(m.role))+' · <bdi>'+e(I.comm)+'</bdi></span></div><button type="button" class="btn ghost sm" data-out>خروج</button></div></div><div class="card pad" style="margin:14px 0 0;gap:8px"><b style="font-size:14px">'+_t("لغة البوابة")+'</b>'+langSel("lg-me")+'</div>'+pinBox()}
+function vMeSh(){const m=I.me||{};return'<div class="card list"><div class="row"><div class="av" style="width:44px;height:44px;font-size:17px">'+e((m.name||"؟").trim()[0])+'</div><div class="tx"><b>'+e(m.name)+'</b><span class="sub">'+e(roleTx(m.role))+' · <bdi>'+e(I.comm)+'</bdi></span></div><button type="button" class="btn ghost sm" data-out>خروج</button></div></div><div class="card pad" style="margin:14px 0 0;gap:8px"><b style="font-size:14px">'+_t("لغة البوابة")+'</b>'+langSel("lg-me")+'</div><div style="height:10px"></div>'+themeBox()+pinBox()}
 function vMe(){if(SH())return vMeSh();const s=sub.me,m=I.me||{},A=I.accounts||[],lead=m.role!=="نائب";
 let h='<div class="card list"><div class="row"><div class="av" style="width:44px;height:44px;font-size:17px">'+e((m.name||"؟").trim()[0])+'</div><div class="tx"><b>'+e(m.name)+'</b><span class="sub">'+e(roleTx(m.role))+' · <bdi>'+e(I.comm)+'</bdi></span></div><button type="button" class="btn ghost sm" data-out>خروج</button></div></div>'+
 '<div class="seg" style="margin:14px 0">'+[["acc","الحساب"],["team","المنسقون"],["ap","الموافقات"]].map(([k,t])=>'<button type="button" data-sub="'+k+'" class="'+(s===k?"on":"")+'">'+t+'</button>').join("")+'</div>';
-if(s==="acc"){h+='<div class="card pad" style="margin-bottom:10px;gap:8px"><b style="font-size:14px">'+_t("لغة البوابة")+'</b>'+langSel("lg-me")+'</div><form data-form="email" class="card pad" style="margin-bottom:10px">'+field("بريدكم الإلكتروني",'<input id="em" type="email" dir="ltr" autocomplete="email" value="'+e(m.email||"")+'" placeholder="name@example.com">')+'<p class="err" id="ere" hidden></p><button class="btn s" type="submit">'+(m.email?"تحديث البريد":"حفظ البريد")+'</button></form>';if(lead)h+='<div class="sec" style="margin-top:0"><h2>نواب المنسق</h2></div><div class="card list">'+(A.filter(a=>a.role==="نائب").map(a=>'<div class="row"><div class="tx"><b>'+e(a.name)+'</b><span class="sub"><bdi dir="ltr">'+e(a.phone||"")+'</bdi></span></div><span class="pill '+(a.ready?"":"w")+'">'+(a.ready?"مفعّل":"لم يفعّل بعد")+'</span><button type="button" class="link dz" data-depoff="'+e(a.id)+'">إزالة</button></div>').join("")||'<div class="empty">لا يوجد نائب. أضيفوا نائباً ليدير الطلبات معكم، ويظهر اسمه على كل ما يرسله.</div>')+'</div>'+
+if(s==="acc"){h+='<div class="card pad" style="margin-bottom:10px;gap:8px"><b style="font-size:14px">'+_t("لغة البوابة")+'</b>'+langSel("lg-me")+'</div>'+themeBox()+'<form data-form="email" class="card pad" style="margin-bottom:10px">'+field("بريدكم الإلكتروني",'<input id="em" type="email" dir="ltr" autocomplete="email" value="'+e(m.email||"")+'" placeholder="name@example.com">')+'<p class="err" id="ere" hidden></p><button class="btn s" type="submit">'+(m.email?"تحديث البريد":"حفظ البريد")+'</button></form>';if(lead)h+='<div class="sec" style="margin-top:0"><h2>نواب المنسق</h2></div><div class="card list">'+(A.filter(a=>a.role==="نائب").map(a=>'<div class="row"><div class="tx"><b>'+e(a.name)+'</b><span class="sub"><bdi dir="ltr">'+e(a.phone||"")+'</bdi></span></div><span class="pill '+(a.ready?"":"w")+'">'+(a.ready?"مفعّل":"لم يفعّل بعد")+'</span><button type="button" class="link dz" data-depoff="'+e(a.id)+'">إزالة</button></div>').join("")||'<div class="empty">لا يوجد نائب. أضيفوا نائباً ليدير الطلبات معكم، ويظهر اسمه على كل ما يرسله.</div>')+'</div>'+
 '<details class="card pad" style="margin-top:10px"><summary>+ إضافة نائب</summary><form data-form="dep" style="display:grid;gap:12px;margin-top:12px">'+field("اسم النائب",'<input id="dn">')+'<div class="g2">'+field("الرقم المدني",'<input id="dc" inputmode="numeric" dir="ltr" maxlength="12">')+field("رقم الهاتف",'<input id="dp" inputmode="tel" dir="ltr">')+'</div>'+errBox("erd")+'<button class="btn p" type="submit">إضافة</button><p class="note">بعد الإضافة يفتح النائب الرابط ويختار «تفعيل الحساب» برقمه المدني وهاتفه.</p></form></details>';
 h+=pinBox()}
 if(s==="team"){if(!team.length)team=(I.team||[]).map(t=>({...t}));if(!team.length)team=[{name:"",role:"منسق",phone:""}];

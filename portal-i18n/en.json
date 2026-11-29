@@ -808,5 +808,10 @@
 "في التقرير: {0}": "In report: {0}",
 "ملفات أخرى": "Other files",
 "من المعرض": "From gallery",
-"الصور في قسم «صور ومقاطع من الخطبة أو النشاط»": "Photos are in the “Photos and videos of the sermon or activity” section"
+"الصور في قسم «صور ومقاطع من الخطبة أو النشاط»": "Photos are in the “Photos and videos of the sermon or activity” section",
+"المظهر": "Appearance",
+"نهاري": "Light",
+"ليلي": "Dark",
+"حسب الجهاز": "Device setting",
+"«حسب الجهاز» يتبع إعداد المظهر في جوالكم أو حاسوبكم.": "“Device setting” follows the appearance setting of your phone or computer."
 }
