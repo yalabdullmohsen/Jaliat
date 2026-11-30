@@ -874,5 +874,12 @@
 "هذه الخدمة للشيخ والخطيب": "This service is for sheikhs and khateebs",
 "وصل طلب تحديث بياناتكم": "Your data update request was received",
 "يراجعه القسم ويعتمده، وتظهر حالته في «حسابي».": "The section will review and approve it; its status appears in «My account».",
-"تعذّر تحديث بعض البيانات، والمعروض آخر نسخة وصلتكم.": "Some data could not be refreshed; you are seeing the last version you received."
+"تعذّر تحديث بعض البيانات، والمعروض آخر نسخة وصلتكم.": "Some data could not be refreshed; you are seeing the last version you received.",
+"تجديد الموافقة {0}": "Renewal of approval {0}",
+"عدم تجديد الموافقة {0}": "No renewal of approval {0}",
+"التقرير الشهري {0}": "Monthly report {0}",
+"ملاحظة من القسم": "Note from the Section",
+"أُحيل إلى الطلب {0}": "Referred to request {0}",
+"اطّلع عليه القسم": "Seen by the Section",
+"بانتظار اطّلاع القسم": "Awaiting the Section's review"
 }

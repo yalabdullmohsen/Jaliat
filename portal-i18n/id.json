@@ -874,5 +874,12 @@
 "هذه الخدمة للشيخ والخطيب": "Layanan ini untuk syekh dan khatib",
 "وصل طلب تحديث بياناتكم": "Permintaan pembaruan data Anda telah diterima",
 "يراجعه القسم ويعتمده، وتظهر حالته في «حسابي».": "Bagian akan meninjau dan menyetujuinya; statusnya tampil di «Akun saya».",
-"تعذّر تحديث بعض البيانات، والمعروض آخر نسخة وصلتكم.": "Sebagian data tidak dapat diperbarui; yang ditampilkan adalah versi terakhir yang Anda terima."
+"تعذّر تحديث بعض البيانات، والمعروض آخر نسخة وصلتكم.": "Sebagian data tidak dapat diperbarui; yang ditampilkan adalah versi terakhir yang Anda terima.",
+"تجديد الموافقة {0}": "Perpanjangan persetujuan {0}",
+"عدم تجديد الموافقة {0}": "Persetujuan {0} tidak diperpanjang",
+"التقرير الشهري {0}": "Laporan bulanan {0}",
+"ملاحظة من القسم": "Catatan dari Seksi",
+"أُحيل إلى الطلب {0}": "Diteruskan ke permohonan {0}",
+"اطّلع عليه القسم": "Sudah dilihat Seksi",
+"بانتظار اطّلاع القسم": "Menunggu tinjauan Seksi"
 }
