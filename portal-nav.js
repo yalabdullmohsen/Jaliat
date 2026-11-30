@@ -59,7 +59,7 @@ if (typeof window !== "undefined" && typeof draw === "function") {
 
   /* ===== التصاريح ===== */
   const pmFallback = () => (I.permits || []).map(p => { const a = (I.acts || []).find(x => x.id === p.act); return { id: p.id, no: p.no, act: p.act, kind: (a && a.type) || "درس ديني", place: p.mosque, topic: p.topic, sheikh: p.sheikh, date: p.date, time: p.time, until: p.until }; });
-  function pmLoad() { if (V.pm) return; V.pm = pmFallback(); rpc("portal_me_permits", { p_s: S_ }).then(j => { if (j && j.ok) { V.pm = j.permits || []; V.pmFull = true; if (tab === "permits" || tab === "home") redraw(); } }).catch(() => {}); }
+  function pmLoad() { if (V.pm) return; V.pm = pmFallback(); rpc("portal_me_permits", { p_s: S_ }).then(j => { if (j && j.ok) { V.pm = j.permits || []; V.pmFull = true; staleOk("permits"); if (tab === "permits" || tab === "home") redraw(); } else staleSet("permits", j && j.msg, () => { V.pm = null; }); }).catch(x => staleSet("permits", x, () => { V.pm = null; })); }
   const pmList = () => { pmLoad(); return V.pm || []; };
   const pmPill = s => s.st === "ساري" ? (s.soon ? '<span class="pill w">' + _t("ينتهي قريبًا") + '</span>' : '<span class="pill">' + _t("ساري") + '</span>') : s.st === "ملغى" ? '<span class="pill no">' + _t("ملغى") + '</span>' : '<span class="pill mu">' + _t("منتهٍ") + '</span>';
   const pmRow = p => { const s = PN.pstate(p, today());
