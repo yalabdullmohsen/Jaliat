@@ -52,9 +52,9 @@ if (typeof window !== "undefined" && typeof draw === "function") {
   nav = function () { const L = PN.tabsFor(SH());
     $("tabs").innerHTML = '<div class="tabs-in" style="grid-template-columns:repeat(' + L.length + ',1fr)">' + L.map(([k, t]) => '<button type="button" data-tab="' + k + '" class="' + (tab === k ? "on" : "") + '"' + (tab === k ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24">' + IC[k] + '</svg>' + _t(t) + '</button>').join("") + '</div>';
     const av = $("av"); if (av) { av.setAttribute("aria-label", _t("حسابي")); av.title = _t("حسابي"); av.classList.toggle("on", tab === "me"); }
-    if (!$("pn-s")) { const b = document.createElement("button"); b.type = "button"; b.id = "pn-s"; b.className = "pn-s"; b.setAttribute("data-pnsearch", ""); b.setAttribute("aria-label", _t("بحث"));
-      b.innerHTML = svg("search") + '<span>' + _t("ابحثوا برقم أو اسم") + '</span>'; const lg = $("lgb"); if (lg && lg.parentNode) lg.parentNode.insertBefore(b, lg); }
-    $("pn-s").hidden = !S_; };
+    if (!$("pn-s")) { const b = document.createElement("button"); b.type = "button"; b.id = "pn-s"; b.className = "pn-s"; b.setAttribute("data-pnsearch", ""); b.innerHTML = svg("search") + '<span></span>';
+      const lg = $("lgb"); if (lg && lg.parentNode) lg.parentNode.insertBefore(b, lg); }
+    const ps = $("pn-s"); ps.setAttribute("aria-label", _t("بحث")); ps.querySelector("span").textContent = _t("ابحثوا برقم أو اسم"); ps.hidden = !S_; };
   const _vMe = vMe; vMe = function () { return tab === "permits" ? vPermits() : _vMe(); };
 
   /* ===== التصاريح ===== */
