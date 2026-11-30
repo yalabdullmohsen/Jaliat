@@ -23,7 +23,7 @@ if (typeof window !== "undefined" && typeof vActs === "function" && typeof KWMAP
   const today = () => PC.iso(new Date());
   const DN = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"], WK = [6, 0, 1, 2, 3, 4, 5];
   function load() { if (C.E) return C.E; C.E = (I.acts || []).map(a => PC.norm(a, I.starts));
-    rpc("portal_me_calendar", { p_s: S_ }).then(j => { if (j && j.ok) { C.E = (j.acts || []).map(a => PC.norm(a)); C.full = true; if (tab === "acts" && sub.acts === "cal") again(); } }).catch(() => {}); return C.E; }
+    rpc("portal_me_calendar", { p_s: S_ }).then(j => { if (j && j.ok) { C.E = (j.acts || []).map(a => PC.norm(a)); C.full = true; staleOk("cal"); if (tab === "acts" && sub.acts === "cal") again(); } else staleSet("cal", j && j.msg, () => { C.E = null; }); }).catch(x => staleSet("cal", x, () => { C.E = null; })); return C.E; }
   function again() { const y = scrollY; draw(); scrollTo(0, y); }
   const fmtD = d => d.toLocaleDateString(LOC(), { weekday: "long", day: "numeric", month: "long" });
   /* «e» دالة الهروب في البوابة، فالنشاط هنا x */

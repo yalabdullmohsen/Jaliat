@@ -873,5 +873,6 @@
 "لم يُعتمد طلب التحديث": "Your update request was not approved",
 "هذه الخدمة للشيخ والخطيب": "This service is for sheikhs and khateebs",
 "وصل طلب تحديث بياناتكم": "Your data update request was received",
-"يراجعه القسم ويعتمده، وتظهر حالته في «حسابي».": "The section will review and approve it; its status appears in «My account»."
+"يراجعه القسم ويعتمده، وتظهر حالته في «حسابي».": "The section will review and approve it; its status appears in «My account».",
+"تعذّر تحديث بعض البيانات، والمعروض آخر نسخة وصلتكم.": "Some data could not be refreshed; you are seeing the last version you received."
 }
