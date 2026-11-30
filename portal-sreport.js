@@ -172,7 +172,7 @@ if (typeof window !== "undefined" && typeof vMsg === "function") {
   const stPill = r => r.status === "معتمد" ? '<span class="pill">' + _t("معتمد") + '</span>' : r.status === "ملاحظة" ? '<span class="pill w">' + _t("ملاحظة") + '</span>' : '<span class="pill mu">' + _t("قيد المراجعة") + '</span>';
   function home() { const L = (V.ctx && V.ctx.reports) || [];
     return (V.ctx && SR.remindDue(today(), L) ? remindCard() : '') +
-      '<div class="card pad sr-home"><div><b>' + _t("تقرير الخطبة") + '</b><p class="note">' + _t("بدل النموذج الورقي: بيانات الخطبة وعناصرها وحضورها وأثرها، في خمس خطوات. تُحفظ مسودة على جهازكم أولًا بأول.") + '</p></div>' +
+      '<div class="card pad sr-home"><div><b>' + _t("تقرير الخطبة") + '</b><p class="note">' + _t("بدلاً من النموذج الورقي: بيانات الخطبة وعناصرها وحضورها وأثرها في خمس خطوات، وتُحفظ مسودة على جهازكم أولًا بأول.") + '</p></div>' +
       '<button type="button" class="btn p" data-srstart>' + ic("doc") + _t("تقرير جديد") + '</button></div>' +
       (L.length ? '<div class="sec"><h2>' + _t("تقارير سابقة") + '</h2></div><div class="card list">' + L.map(r => '<div class="row"><div class="tx"><b><bdi>' + e(r.title) + '</bdi></b><span class="sub">' + e(r.mosque) + ' · ' + fd(r.day) + ' · ' + e(r.khatib) + '</span>' +
         (r.note ? '<div class="rep"><b>' + _t("ملاحظة المشرف") + '</b>' + e(r.note) + '</div>' : '') + '</div><div class="act">' + stPill(r) + '<button type="button" class="btn ghost sm" data-srcopy="' + e(r.id) + '" aria-label="' + e(_t("نسخ من هذه الخطبة")) + '">' + ic("copy") + _t("نسخ") + '</button></div></div>' + addRow(r)).join("") + '</div>' : '') +

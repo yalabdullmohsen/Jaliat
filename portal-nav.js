@@ -53,7 +53,7 @@ if (typeof window !== "undefined" && typeof draw === "function") {
     $("tabs").innerHTML = '<div class="tabs-in" style="grid-template-columns:repeat(' + L.length + ',1fr)">' + L.map(([k, t]) => '<button type="button" data-tab="' + k + '" class="' + (tab === k ? "on" : "") + '"' + (tab === k ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24">' + IC[k] + '</svg>' + _t(t) + '</button>').join("") + '</div>';
     const av = $("av"); if (av) { av.setAttribute("aria-label", _t("حسابي")); av.title = _t("حسابي"); av.classList.toggle("on", tab === "me"); }
     if (!$("pn-s")) { const b = document.createElement("button"); b.type = "button"; b.id = "pn-s"; b.className = "pn-s"; b.setAttribute("data-pnsearch", ""); b.setAttribute("aria-label", _t("بحث"));
-      b.innerHTML = svg("search") + '<span>' + _t("ابحث برقم أو اسم") + '</span>'; const lg = $("lgb"); if (lg && lg.parentNode) lg.parentNode.insertBefore(b, lg); }
+      b.innerHTML = svg("search") + '<span>' + _t("ابحثوا برقم أو اسم") + '</span>'; const lg = $("lgb"); if (lg && lg.parentNode) lg.parentNode.insertBefore(b, lg); }
     $("pn-s").hidden = !S_; };
   const _vMe = vMe; vMe = function () { return tab === "permits" ? vPermits() : _vMe(); };
 
@@ -61,7 +61,7 @@ if (typeof window !== "undefined" && typeof draw === "function") {
   const pmFallback = () => (I.permits || []).map(p => { const a = (I.acts || []).find(x => x.id === p.act); return { id: p.id, no: p.no, act: p.act, kind: (a && a.type) || "درس ديني", place: p.mosque, topic: p.topic, sheikh: p.sheikh, date: p.date, time: p.time, until: p.until }; });
   function pmLoad() { if (V.pm) return; V.pm = pmFallback(); rpc("portal_me_permits", { p_s: S_ }).then(j => { if (j && j.ok) { V.pm = j.permits || []; V.pmFull = true; if (tab === "permits" || tab === "home") redraw(); } }).catch(() => {}); }
   const pmList = () => { pmLoad(); return V.pm || []; };
-  const pmPill = s => s.st === "ساري" ? (s.soon ? '<span class="pill w">' + _t("ينتهي قريبًا") + '</span>' : '<span class="pill">' + _t("ساري") + '</span>') : s.st === "ملغى" ? '<span class="pill no">' + _t("ملغى") + '</span>' : '<span class="pill mu">' + _t("منتهي") + '</span>';
+  const pmPill = s => s.st === "ساري" ? (s.soon ? '<span class="pill w">' + _t("ينتهي قريبًا") + '</span>' : '<span class="pill">' + _t("ساري") + '</span>') : s.st === "ملغى" ? '<span class="pill no">' + _t("ملغى") + '</span>' : '<span class="pill mu">' + _t("منتهٍ") + '</span>';
   const pmRow = p => { const s = PN.pstate(p, today());
     return '<div class="row apd" data-pmd="' + e(p.id) + '" role="button" tabindex="0"><div class="tx"><b>' + e(_t(PN.kindTitle(p.kind))) + ' · <bdi dir="ltr">' + e(p.no || "") + '</bdi></b><span class="sub">' + e(p.place || "—") + (p.dur ? ' · ' + e(p.dur) : '') + '</span><span class="sub">' +
       (s.st === "ساري" ? _t("ينتهي في {0}", fd(p.until)) + (s.d <= 45 ? ' · ' + _t("بعد {0} يوماً", s.d) : '') : _t("حتى {0}", fd(p.until))) + '</span></div>' + pmPill(s) + '</div>'; };
