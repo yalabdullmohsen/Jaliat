@@ -884,5 +884,7 @@
 "لا أنشطة في هذا اليوم.": "No activities on this day.",
 "مؤجل": "Postponed",
 "مواقع تقريبية حسب المنطقة: {0} مسجد": "Approximate locations by area: {0} mosques",
-"هذا الأسبوع": "This week"
+"هذا الأسبوع": "This week",
+"لم يُسمح باستخدام الميكروفون. فعّلوه من إعدادات المتصفح.": "Microphone access was not allowed. Enable it in your browser settings.",
+"رُفض التسجيل": "Recording rejected"
 }

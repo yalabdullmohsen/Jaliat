@@ -5,7 +5,7 @@ import glob, json, re, sys
 src = open('portal.html', encoding='utf8').read()
 js = src[src.index('<script>'):]
 ar = re.compile('[؀-ۿ]')
-keys = set(re.findall(r'_t\("([^"]+)"', js)) | set(re.findall(r'field\("([^"]+)"', js))
+keys = set(re.findall(r'\b(?:_t|field|say|err)\("([^"]+)"', js))
 keys |= set(m.strip() for m in re.findall(r'(?:placeholder|aria-label|title)="([^"]*[؀-ۿ][^"]*)"', js))
 keys |= set(m.strip() for m in re.findall(r'>([^<>\'"+]*[؀-ۿ][^<>\'"+]*)<', js))
 # JL-SREPORT: وحدة تقرير الخطبة (portal-sreport.js) كل نصوصها العربية واجهة، فتُفحص كل سلاسلها بعد حذف التعليقات
