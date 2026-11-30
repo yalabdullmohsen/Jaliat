@@ -1,0 +1,104 @@
+/* ===== v188 JL-LINK (طلب يوسف 2026-12-01 «خل الربط مركزي وذكي»): «طلبات البوابة» صندوق واحد =====
+   كل طلبات البوابة المعلّقة في مكان واحد (تبويب أول في صفحة البوابة): طلب حساب، تحديث بيانات، طلب عبر البوابة،
+   رد تجديد «نستمر»، تقرير خطبة، تقرير شهري. البيانات من staff_portal_inbox (docs/migrations/2026-12-01_central_link.sql).
+   الترتيب بالأولوية (الموافقة الأقرب انتهاءً ثم الأقدم انتظارًا)، ووسم المكرر والمتعارض من الشخص نفسه، وملخص «ما الذي تغيّر».
+   «فتح» يذهب إلى شاشة الاعتماد القائمة لكل نوع (لا منطق اعتماد مكرر هنا). عدد واحد في الرئيسية بدل بنود البوابة المتفرقة،
+   وشارة على زر «البوابة»، وتحديث حي: إشعارات الفريق وتغيّر الطلبات عبر realtime، ومزامنة كل 90 ثانية والصفحة ظاهرة.
+   المنطق الصرف بين العلامتين يُختبر في tools/tests/portal-inbox.test.js */
+/*PIN>*/
+const PIN = {
+  KIND: { signup:"طلب حساب", profile:"تحديث بيانات", request:"طلب", renew:"تجديد موافقة", sreport:"تقرير خطبة", creport:"تقرير شهري" },
+  FIELD: { name:"الاسم", phone:"الهاتف", civil:"الرقم المدني", iban:"الآيبان" },
+  /* أنواع الطلبات العامة المتعارضة إذا جاءت من الجالية نفسها معًا */
+  CLASH: [["تجديد", "إيقاف"], ["تعديل", "إيقاف"], ["جديد", "إيقاف"]],
+  days(a, b) { return Math.round((Date.parse(String(b).slice(0, 10)) - Date.parse(String(a).slice(0, 10))) / 864e5); },
+  age(x, today) { return Math.max(0, PIN.days(x.at, today)); },
+  ageTx(n) { return n <= 0 ? "اليوم" : n === 1 ? "منذ يوم" : n === 2 ? "منذ يومين" : n <= 10 ? `منذ ${n} أيام` : `منذ ${n} يومًا`; },
+  /* درجة الإلحاح 0..100: التجديد بقرب انتهاء الموافقة، والباقي بعمر الانتظار؛ التقارير أخف من الطلبات التي تنتظر قرارًا */
+  score(x, today) {
+    if (x.k === "renew") { const d = x.due ? PIN.days(today, x.due) : 99; return d <= 0 ? 100 : d <= 14 ? 92 : d <= 30 ? 75 : 45; }
+    const a = PIN.age(x, today);
+    if (x.k === "sreport" || x.k === "creport") return Math.min(55, 20 + a * 2);
+    return a >= 7 ? 85 : a >= 3 ? 65 : 35 + a * 8;
+  },
+  /* التكرار: أكثر من طلب معلّق من النوع نفسه للشخص نفسه (أو الجالية نفسها لنوع الطلب نفسه).
+     التعارض: طلب حساب وتحديث بيانات للشخص نفسه، أو طلبان عامّان متضادّان من الجالية نفسها، أو «نستمر» مع طلب «إيقاف». */
+  flags(L) {
+    const out = new Map(L.map(x => [x, { dup:false, clash:"" }]));
+    const key = x => x.k === "request" ? `${x.k}|${x.comm}|${x.sum?.kind || ""}` : `${x.k}|${x.pk}`;
+    const by = {}; for (const x of L) (by[key(x)] = by[key(x)] || []).push(x);
+    for (const g of Object.values(by)) if (g.length > 1 && !["sreport", "creport"].includes(g[0].k)) g.forEach(x => { out.get(x).dup = true; });
+    for (const x of L) for (const y of L) { if (x === y) continue;
+      if (x.k === "signup" && y.k === "profile" && x.pk === y.pk) { out.get(x).clash = out.get(y).clash = "طلب حساب وتحديث بيانات للشخص نفسه"; }
+      if (x.k === "request" && y.k === "request" && x.comm === y.comm && PIN.CLASH.some(([a, b]) => x.sum?.kind === a && y.sum?.kind === b)) { out.get(x).clash = out.get(y).clash = `«${x.sum.kind}» و«${y.sum.kind}» من الجالية نفسها`; }
+      if (x.k === "renew" && y.k === "request" && x.comm === y.comm && y.sum?.kind === "إيقاف") { out.get(x).clash = out.get(y).clash = "طلب تجديد وطلب إيقاف من الجالية نفسها"; } }
+    return out; },
+  rank(L, today) { const F = PIN.flags(L || []);
+    return (L || []).map(x => ({ ...x, score:PIN.score(x, today), age:PIN.age(x, today), ...F.get(x) }))
+      .sort((a, b) => (b.score - a.score) || String(a.at).localeCompare(String(b.at))); },
+  /* «ما الذي تغيّر» أو خلاصة الطلب في سطر */
+  what(x) { const s = x.sum || {};
+    if (x.k === "profile") return (s.ch || []).map(c => `${PIN.FIELD[c.f] || c.f}: ${c.from || "—"} ← ${c.to || "—"}`).join(" · ");
+    if (x.k === "signup") return s.kind === "sheikh" ? "شيخ/خطيب" + (s.lang ? ` · ${s.lang}` : "") : s.kind === "coord" ? "منسق مسجّل لدى القسم" : "منسق ونائبه" + (s.new_comm ? " · جالية جديدة" : "");
+    if (x.k === "request") return [s.kind, s.subj, s.status].filter(Boolean).join(" · ");
+    if (x.k === "renew") return `الموافقة ${s.doc}` + (s.end ? ` · تنتهي ${s.end}` : "");
+    if (x.k === "sreport") return [s.kind, s.khatib, s.mosque, s.day].filter(Boolean).join(" · ");
+    if (x.k === "creport") return `الفترة ${s.period || ""}`;
+    return ""; },
+  /* إلى شاشة الاعتماد القائمة */
+  link(x) { return { signup:{ pvt:"sign" }, profile:{ pvt:"upd" }, sreport:{ pvt:"sermr" }, creport:{ pvt:"reps" }, request:{ open:"#req:" + x.id }, renew:{ go:"renew" } }[x.k] || {}; },
+  counts(L) { const c = {}; for (const x of L || []) c[x.k] = (c[x.k] || 0) + 1; return c; },
+};
+if (typeof module !== "undefined") module.exports = PIN;
+/*<PIN*/
+
+if (typeof window !== "undefined" && typeof vPortal === "function") {
+S.pin = []; S.pinAt = 0;
+async function pinLoad(){ const { data, error } = await sb.rpc("staff_portal_inbox");
+  if (error) { S.pin = []; if (!/غير مصرح/.test(error.message || "")) writeFail(error); return; } S.pin = data || []; S.pinAt = Date.now(); pinBadge(); }
+const _paLoad188 = paLoad;
+paLoad = async function(){ await Promise.all([_paLoad188(), pinLoad()]); };
+function pinBadge(){ const b = document.querySelector('#nav [data-nav="portal"]'); if (!b) return; const n = (S.pin || []).length;
+  let s = b.querySelector(".nb"); if (!s) { s = document.createElement("span"); s.className = "nb"; b.appendChild(s); } s.textContent = n || ""; s.hidden = !n; }
+function pinBody(){ const L = PIN.rank(S.pin || [], TODAY);
+  if (!L.length) return `<div class="empty">لا طلبات معلّقة من البوابة. كل جديد يظهر هنا فورًا.</div>`;
+  return `<div class="pv-list pin-list">${L.map(x => { const w = PIN.what(x), hot = x.score >= 85;
+    return `<div class="pv-r pin-r${hot ? " pv-new" : ""}"><div class="pv-n"><b><span class="chip ${hot ? "bad" : x.score >= 60 ? "warn" : ""}">${PIN.KIND[x.k] || esc(x.k)}</span> ${esc(x.comm || "")}${x.who ? ` · ${esc(x.who)}` : ""}${x.no ? ` · <span class="num">ط-${esc(x.no)}</span>` : ""}</b>
+      ${w ? `<span dir="auto">${esc(w)}</span>` : ""}
+      <span class="s">${PIN.ageTx(x.age)}${x.k === "renew" && x.due ? ` · ${PIN.days(TODAY, x.due) < 0 ? "انتهت الموافقة" : `بقي ${PIN.days(TODAY, x.due)} يومًا`}` : ""}</span>
+      ${x.dup ? `<span class="chip warn">مكرر: أكثر من طلب معلّق</span>` : ""}${x.clash ? `<span class="chip bad">متعارض: ${esc(x.clash)}</span>` : ""}</div>
+      <div class="pv-b"><button type="button" class="btn btn-primary" data-pin="${esc(x.k)}|${esc(x.id)}">فتح</button></div></div>`; }).join("")}</div>`; }
+const _vPortal188 = vPortal;
+vPortal = function(){ const n = (S.pin || []).length;
+  if (!S.f.pvt && n) S.f.pvt = "inbox";
+  const on = S.f.pvt === "inbox";
+  let h = _vPortal188();
+  const btn = `<button type="button" class="${on ? "on" : ""}" data-pvt="inbox">طلبات البوابة <span class="num">${n}</span></button>`;
+  h = h.replace('<div class="seg">', '<div class="seg">' + btn);
+  return on ? h + pinBody() : h; };
+document.addEventListener("click", ev => { const t = ev.target.closest("[data-pin],[data-pvt='inbox']"); if (!t) return;
+  if (t.dataset.pvt) { pinLoad().then(() => { if (S.view === "portal" && S.f.pvt === "inbox") render(); }); return; }
+  const [k, ...r] = t.dataset.pin.split("|"), x = (S.pin || []).find(y => y.k === k && String(y.id) === r.join("|")); if (!x) return;
+  const L = PIN.link(x);
+  if (L.pvt) { S.f.pvt = L.pvt; render(); window.scrollTo(0, 0); }
+  else if (L.open) openLink(L.open);
+  else if (L.go) go(L.go); });
+/* الرئيسية: عدد واحد لطلبات البوابة بدل البنود المتفرقة (حسابات، تحديث بيانات، تقارير) */
+const _prio188 = priorities;
+priorities = function(){ const P = _prio188().filter(p => p.act?.go !== "portal"), L = S.pin || [];
+  if (L.length) { const c = PIN.counts(L), hot = PIN.rank(L, TODAY).filter(x => x.score >= 85).length;
+    P.push({ w:hot ? 96 : 86, k:hot ? "bad" : "gold", t:`${L.length} طلب من البوابة بانتظاركم${hot ? ` (${hot} عاجل)` : ""}`,
+      s:Object.keys(c).map(k => `${c[k]} ${PIN.KIND[k]}`).join(" · "), act:{ go:"portal", f:{ pvt:"inbox" }, l:"فتح طلبات البوابة" } }); }
+  return P.sort((a, b) => b.w - a.w); };
+/* تحديث حي: إشعارات البوابة للفريق، وأي تغيّر في الطلبات، ومزامنة دورية والصفحة ظاهرة */
+const PIN_NT = ["portal_signup", "portal_profile", "renew_answer", "sermon_report", "coord_report", "request_new", "sermon_rec"];
+let pinCh = null, pinT = 0;
+function pinSoon(){ clearTimeout(pinT); pinT = setTimeout(() => paLoad().then(() => { if ($("#drawer").hidden && ["home", "portal"].includes(S.view)) render(); }), 800); }
+function pinLive(){ if (!S.me || pinCh) return;
+  pinCh = sb.channel("pin-" + S.me.id).on("postgres_changes", { event:"INSERT", schema:"public", table:"notifications", filter:`user_id=eq.${S.me.id}` }, p => { if (PIN_NT.includes(p.new?.kind)) pinSoon(); })
+    .on("postgres_changes", { event:"*", schema:"public", table:"requests" }, p => { if ((p.new || p.old)?.data?.src === "portal" || p.eventType === "DELETE") pinSoon(); }).subscribe(); }
+setInterval(() => { if (S.me && !document.hidden && Date.now() - S.pinAt > 85e3) pinSoon(); }, 30e3);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S.me && Date.now() - S.pinAt > 20e3) pinSoon(); });
+const _boot9s188 = boot9; boot9 = function(){ _boot9s188(); pinLive(); };
+const _after188 = afterRender; afterRender = function(v){ _after188(v); pinBadge(); };
+}
