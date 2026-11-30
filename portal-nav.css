@@ -19,5 +19,5 @@
   .tabs-in{display:flex!important;justify-content:center;gap:4px;max-width:680px}
   .tabs button{grid-auto-flow:column;gap:8px;padding:9px 16px;font-size:14px}.tabs svg{width:19px;height:19px}
   .tabs button.on{background:var(--gs)}
-  .w{padding-top:72px;padding-bottom:40px}
+  main.w{padding-top:72px;padding-bottom:40px}
 }
