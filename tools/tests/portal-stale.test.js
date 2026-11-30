@@ -6,12 +6,12 @@ const rd = p => fs.readFileSync(require.resolve("../../" + p), "utf8");
 const HTML = rd("portal.html"), CAL = rd("portal-cal.js"), NAV = rd("portal-nav.js"), SR = rd("portal-sreport.js");
 const MSG = "تعذّر تحديث بعض البيانات، والمعروض آخر نسخة وصلتكم.";
 
-function helpers() {
+function helpers(S_ = "token") {
   const i = HTML.indexOf("const STALE={}"), j = HTML.indexOf("\n", HTML.indexOf("document.addEventListener(\"click\",ev=>{if(!ev.target.closest(\"[data-stale]\")", i));
   const el = { id: "", className: "", attrs: {}, innerHTML: "", removed: false, setAttribute(k, v) { this.attrs[k] = v; }, remove() { this.removed = true; app.kid = null; } };
   const app = { kid: null, prepend(b) { this.kid = b; } };
   let click = null, drawn = 0; const errs = [];
-  const env = { $: id => id === "app" ? app : id === "stale" ? app.kid : null, _t: s => s, scrollY: 0, scrollTo() {}, draw() { drawn++; },
+  const env = { S_, $: id => id === "app" ? app : id === "stale" ? app.kid : null, _t: s => s, scrollY: 0, scrollTo() {}, draw() { drawn++; },
     console: { error: (...a) => errs.push(a) }, document: { createElement: () => Object.assign(Object.create(el), { attrs: {} }), addEventListener: (t, f) => { click = f; } } };
   const fn = new Function(...Object.keys(env), HTML.slice(i, j) + "\nreturn { STALE, staleSet, staleOk, staleShow };");
   return { ...fn(...Object.values(env)), app, errs, click: () => click({ target: { closest: () => true } }), drawn: () => drawn };
@@ -49,4 +49,16 @@ test("الرسالة مترجمة في كل اللغات", () => {
     const d = JSON.parse(rd("portal-i18n/" + f));
     assert.ok(d[MSG] && d["إعادة المحاولة"], f);
   }
+});
+
+test("قائمة الجاليات في شاشة الدخول (portal_comms): الفشل يظهر الشريط، وإعادة المحاولة لا ترسم الصفحة الرئيسية", () => {
+  assert.doesNotMatch(HTML, /rpc\("portal_comms",\{\}\)[^\n]*?\.catch\(\(\)=>\{\}\)/);
+  assert.match(HTML, /function cmLoad\(\)\{rpc\("portal_comms",\{\}\)[^\n]*\.catch\(x=>staleSet\("comms",x,cmLoad\)\)\}/);
+  assert.match(HTML, /function enter\(t\)\{staleOk\("comms"\);/, "يزول الشريط بعد الدخول");
+  const h = helpers("");
+  let n = 0; h.staleSet("comms", new Error("network"), () => { n++; });
+  assert.ok(h.app.kid.innerHTML.includes(MSG));
+  h.click();
+  assert.equal(n, 1, "إعادة تحميل القائمة");
+  assert.equal(h.drawn(), 0, "بلا رسم للرئيسية قبل الدخول");
 });
