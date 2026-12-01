@@ -881,5 +881,9 @@
 "ملاحظة من القسم": "Note from the Section",
 "أُحيل إلى الطلب {0}": "Referred to request {0}",
 "اطّلع عليه القسم": "Seen by the Section",
-"بانتظار اطّلاع القسم": "Awaiting the Section's review"
+"بانتظار اطّلاع القسم": "Awaiting the Section's review",
+"نسيت الرقم السري؟": "Forgot your PIN?",
+"اكتبوا رقمكم المدني ورقم الهاتف المسجّل لدى القسم، ويصل طلبكم إلى القسم ليعيّن لكم رقمًا سريًا جديدًا.": "Enter your Civil ID and the phone number registered with the Section, and your request will reach the Section to set a new PIN for you.",
+"تم استلام طلبكم": "Your request has been received",
+"إن كانت البيانات مطابقة لحساب مسجّل فقد وصل طلبكم إلى القسم، ويتواصل معكم لتعيين رقم سري جديد": "If the details match a registered account, your request has reached the Section, and they will contact you to set a new PIN"
 }
