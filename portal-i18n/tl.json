@@ -920,5 +920,14 @@
 "صدرت الموافقة {0}": "Inilabas ang pag-apruba {0}",
 "ملف التصريح": "File ng permit",
 "وصل طلبكم للقسم ويُتابع الآن، وتظهر هنا الموافقة والتصريح فور صدورهما.": "Natanggap ng Seksyon ang inyong kahilingan at inaasikaso na. Lalabas dito ang pag-apruba at permit sa sandaling mailabas.",
-"يظهر التصريح هنا فور إصداره من القسم.": "Lalabas dito ang permit sa sandaling ilabas ng Seksyon."
+"يظهر التصريح هنا فور إصداره من القسم.": "Lalabas dito ang permit sa sandaling ilabas ng Seksyon.",
+"افتحوه عند البداية، واضغطوا زر التسجيل، ثم «إرسال». لا تحتاجون حسابًا.": "Buksan ito sa simula, pindutin ang record button, saka «Ipadala». Hindi kailangan ng account.",
+"الاسم: {0}": "Pangalan: {0}",
+"الجالية: {0}": "Komunidad: {0}",
+"السلام عليكم {0}": "Assalamu alaikum {0}",
+"المسجد: {0}": "Masjid: {0}",
+"الموعد: {0}": "Oras: {0}",
+"رابط تسجيل {0} من بوابة إنجاز:": "Link sa pag-record ng {0} mula sa Injaz Portal:",
+"رقم واتساب الخطيب أو المحاضر": "WhatsApp number ng khatib o lecturer",
+"لإرسال الرابط له مباشرة": "Para direktang maipadala sa kanya ang link"
 }

@@ -920,5 +920,14 @@
 "صدرت الموافقة {0}": "Approval {0} issued",
 "ملف التصريح": "Permit file",
 "وصل طلبكم للقسم ويُتابع الآن، وتظهر هنا الموافقة والتصريح فور صدورهما.": "Your request reached the Section and is being followed up. The approval and permit will appear here as soon as they are issued.",
-"يظهر التصريح هنا فور إصداره من القسم.": "The permit will appear here as soon as the Section issues it."
+"يظهر التصريح هنا فور إصداره من القسم.": "The permit will appear here as soon as the Section issues it.",
+"افتحوه عند البداية، واضغطوا زر التسجيل، ثم «إرسال». لا تحتاجون حسابًا.": "Open it when you begin, press the record button, then “Send”. No account needed.",
+"الاسم: {0}": "Name: {0}",
+"الجالية: {0}": "Community: {0}",
+"السلام عليكم {0}": "Assalamu alaikum {0}",
+"المسجد: {0}": "Mosque: {0}",
+"الموعد: {0}": "Time: {0}",
+"رابط تسجيل {0} من بوابة إنجاز:": "Recording link for the {0} from Injaz Portal:",
+"رقم واتساب الخطيب أو المحاضر": "Khatib's or lecturer's WhatsApp number",
+"لإرسال الرابط له مباشرة": "To send the link to them directly"
 }
