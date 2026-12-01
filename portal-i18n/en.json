@@ -908,5 +908,17 @@
 "سيُنشأ رابط {0} في مسجد {1} باسم {2}": "A {0} link will be created at {1} mosque for {2}",
 "لا توجد دروس مسجّلة لجاليتكم في إنجاز.": "No lessons are registered for your community in Injaz.",
 "لا توجد مساجد مسجّلة لجاليتكم في إنجاز.": "No mosques are registered for your community in Injaz.",
-"محاضر": "Lecturer"
+"محاضر": "Lecturer",
+"أُلغي هذا الطلب": "This request was cancelled",
+"تأكيد إلغاء الطلب": "Confirm cancellation",
+"تعذّر التنفيذ": "Could not complete",
+"سبب الإلغاء": "Reason for cancelling",
+"يمكن إلغاء الطلب قبل أن يبدأ القسم تنفيذه. يصل للقسم إشعار بالإلغاء.": "You can cancel the request before the Section starts working on it. The Section will be notified.",
+"{0} تصريح": "{0} permits",
+"تم الاستلام، جاري التنفيذ": "Received, in progress",
+"تم التنفيذ": "Completed",
+"صدرت الموافقة {0}": "Approval {0} issued",
+"ملف التصريح": "Permit file",
+"وصل طلبكم للقسم ويُتابع الآن، وتظهر هنا الموافقة والتصريح فور صدورهما.": "Your request reached the Section and is being followed up. The approval and permit will appear here as soon as they are issued.",
+"يظهر التصريح هنا فور إصداره من القسم.": "The permit will appear here as soon as the Section issues it."
 }

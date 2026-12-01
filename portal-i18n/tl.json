@@ -908,5 +908,17 @@
 "سيُنشأ رابط {0} في مسجد {1} باسم {2}": "Gagawa ng link ng {0} sa masjid {1} para kay {2}",
 "لا توجد دروس مسجّلة لجاليتكم في إنجاز.": "Walang aralin na nakarehistro sa inyong komunidad sa Injaz.",
 "لا توجد مساجد مسجّلة لجاليتكم في إنجاز.": "Walang masjid na nakarehistro sa inyong komunidad sa Injaz.",
-"محاضر": "Lecturer"
+"محاضر": "Lecturer",
+"أُلغي هذا الطلب": "Kinansela ang kahilingang ito",
+"تأكيد إلغاء الطلب": "Kumpirmahin ang pagkansela",
+"تعذّر التنفيذ": "Hindi natapos",
+"سبب الإلغاء": "Dahilan ng pagkansela",
+"يمكن إلغاء الطلب قبل أن يبدأ القسم تنفيذه. يصل للقسم إشعار بالإلغاء.": "Maaaring kanselahin ang kahilingan bago ito simulan ng Seksyon. Aabisuhan ang Seksyon.",
+"{0} تصريح": "{0} permit",
+"تم الاستلام، جاري التنفيذ": "Natanggap, isinasagawa",
+"تم التنفيذ": "Natapos na",
+"صدرت الموافقة {0}": "Inilabas ang pag-apruba {0}",
+"ملف التصريح": "File ng permit",
+"وصل طلبكم للقسم ويُتابع الآن، وتظهر هنا الموافقة والتصريح فور صدورهما.": "Natanggap ng Seksyon ang inyong kahilingan at inaasikaso na. Lalabas dito ang pag-apruba at permit sa sandaling mailabas.",
+"يظهر التصريح هنا فور إصداره من القسم.": "Lalabas dito ang permit sa sandaling ilabas ng Seksyon."
 }

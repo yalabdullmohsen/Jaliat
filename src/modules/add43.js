@@ -12,7 +12,7 @@ reqForm = async function(id){ await _reqForm53(id); const { data } = await sb.rp
   const host = $("#rq-org")?.closest(".g2"); if (host) host.insertAdjacentHTML("beforebegin", jrHTML(data)); };
 
 /* ---------- delay indicator on incoming requests ---------- */
-const OPEN_ST = s => !["معتمد", "مرفوض", "مكتمل"].includes(s);
+const OPEN_ST = s => !["معتمد", "مرفوض", "مكتمل", "ملغى"].includes(s);
 const rqAge = r => Math.floor((Date.now() - new Date(r.created_at)) / 864e5);
 const _vInbox53 = vInbox;
 vInbox = function(){ let h = _vInbox53();

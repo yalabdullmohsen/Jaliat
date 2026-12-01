@@ -908,5 +908,17 @@
 "سيُنشأ رابط {0} في مسجد {1} باسم {2}": "Tautan {0} akan dibuat di masjid {1} atas nama {2}",
 "لا توجد دروس مسجّلة لجاليتكم في إنجاز.": "Belum ada kajian terdaftar untuk komunitas Anda di Injaz.",
 "لا توجد مساجد مسجّلة لجاليتكم في إنجاز.": "Belum ada masjid terdaftar untuk komunitas Anda di Injaz.",
-"محاضر": "Penceramah"
+"محاضر": "Penceramah",
+"أُلغي هذا الطلب": "Permohonan ini dibatalkan",
+"تأكيد إلغاء الطلب": "Konfirmasi pembatalan",
+"تعذّر التنفيذ": "Tidak dapat diselesaikan",
+"سبب الإلغاء": "Alasan pembatalan",
+"يمكن إلغاء الطلب قبل أن يبدأ القسم تنفيذه. يصل للقسم إشعار بالإلغاء.": "Permohonan dapat dibatalkan sebelum Bagian mulai memprosesnya. Bagian akan diberi tahu.",
+"{0} تصريح": "{0} izin",
+"تم الاستلام، جاري التنفيذ": "Diterima, sedang diproses",
+"تم التنفيذ": "Selesai",
+"صدرت الموافقة {0}": "Persetujuan {0} terbit",
+"ملف التصريح": "Berkas izin",
+"وصل طلبكم للقسم ويُتابع الآن، وتظهر هنا الموافقة والتصريح فور صدورهما.": "Permohonan Anda telah diterima Bagian dan sedang diproses. Persetujuan dan izin akan muncul di sini begitu terbit.",
+"يظهر التصريح هنا فور إصداره من القسم.": "Izin akan muncul di sini begitu diterbitkan Bagian."
 }
