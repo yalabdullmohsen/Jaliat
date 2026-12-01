@@ -1,8 +1,8 @@
 /* ===== v73: صفحة الأنشطة تُظهر حالة كل نشاط بوضوح: تمت الموافقة (ومتبقي إصدار تصريح / صدر / أُرسل) أو لم تتم الموافقة (يرجى إبلاغ المنسق) ===== */
-function apPermit(e){ if (S.permits.some(p => p.act_id === e.id && !p.revoked)) return "issued"; const d = S.pdone?.get(e.id); return d ? (d.st === "sent" ? "sent" : "issued") : "need"; }
-function apStage(e, c){ const a = apprOf(e, c); return a.k === "ok" ? "ap_" + apPermit(e) : a.k === "none" ? "ap_none" : "ap_no"; }
+function apPermit(e, a){ if (S.permits.some(p => p.act_id === e.id && !p.revoked)) return "issued"; const d = S.pdone?.get(e.id); return d ? (d.st === "sent" ? "sent" : "issued") : a && !permitFresh(a.date) ? "old" : "need"; }
+function apStage(e, c){ const a = apprOf(e, c); return a.k === "ok" ? "ap_" + apPermit(e, a) : a.k === "none" ? "ap_none" : "ap_no"; }
 function apBadge(e, c){ const a = apprOf(e, c);
-  if (a.k === "ok") { const p = apPermit(e); return `<span class="chip ok">✓ تمت الموافقة</span>${p === "need" ? `<span class="chip gold">متبقي: إصدار تصريح</span>` : `<span class="chip ok">✓ ${p === "sent" ? "أُرسل التصريح" : "صدر التصريح"}</span>`}`; }
+  if (a.k === "ok") { const p = apPermit(e, a); return `<span class="chip ok">✓ تمت الموافقة</span>${p === "old" ? "" : p === "need" ? `<span class="chip gold">متبقي: إصدار تصريح</span>` : `<span class="chip ok">✓ ${p === "sent" ? "أُرسل التصريح" : "صدر التصريح"}</span>`}`; }
   if (a.k === "none") return `<span class="chip">بلا رقم كتاب</span>`;
   return `<span class="chip bad">لم تتم الموافقة${a.partial ? " على هذا الموعد" : ""}</span><span class="s ap-n">${a.k === "no" && a.label ? esc(a.label) + "<br>" : ""}يرجى إبلاغ المنسق${a.label && a.k === "wait" ? " · " + esc(a.label) : ""}</span>`; }
 const _filterActs73 = filterActs;
@@ -14,7 +14,7 @@ actsTable = function(list, showComm){ const h = _actsTable73(list, showComm); if
     return `<tr data-open="act:${id}">${inner.replace(/<td>(?:(?!<td>)[\s\S])*<\/td>\s*$/, t => `<td class="ap-c">${apBadge(e, c)}</td>` + t)}</tr>`; }); };
 const _vActs73 = vActs;
 vActs = function(){ let h = _vActs73(); const c = apprCtx(), cnt = { ap_need:0, ap_no:0, ap_done:0 };
-  for (const e of S.E) { if (["ملغى", "مكتمل"].includes(e.status)) continue; const a = apprOf(e, c).k; if (a === "none") continue; if (a === "ok") apPermit(e) === "need" ? cnt.ap_need++ : cnt.ap_done++; else cnt.ap_no++; }
+  for (const e of S.E) { if (["ملغى", "مكتمل"].includes(e.status)) continue; const A = apprOf(e, c), a = A.k; if (a === "none") continue; if (a === "ok") { const p = apPermit(e, A); if (p === "need") cnt.ap_need++; else if (p !== "old") cnt.ap_done++; } else cnt.ap_no++; }
   const cur = S.f.st || "", chip = (v, t, n, cls) => `<button type="button" class="ap-f ${cls}${cur === v ? " on" : ""}" data-apf="${v}">${t} <b>${n}</b></button>`;
   const bar = `<div class="ap-bar" role="group" aria-label="حالة الموافقة">${chip("ap_need", "تمت الموافقة · متبقي إصدار تصريح", cnt.ap_need, "gold")}${chip("ap_no", "لم تتم الموافقة · يرجى إبلاغ المنسق", cnt.ap_no, "bad")}${chip("ap_issued", "صدر التصريح", cnt.ap_done, "ok")}${cur.startsWith("ap_") ? `<button type="button" class="ap-f" data-apf="">إظهار الكل</button>` : ""}</div>`;
   return bar + h.replace(/(<select class="f" data-fk="st">[\s\S]*?)(<\/select>)/, `$1<option value="ap_need"${cur === "ap_need" ? " selected" : ""}>تمت الموافقة · متبقي تصريح</option><option value="ap_no"${cur === "ap_no" ? " selected" : ""}>لم تتم الموافقة</option><option value="ap_issued"${cur === "ap_issued" ? " selected" : ""}>صدر / أُرسل التصريح</option>$2`); };
