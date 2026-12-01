@@ -34,7 +34,12 @@ const redactDeep = (v: unknown, map: Map<string, string>): unknown =>
 
 /* ---------- المهام (كل مهمة: تعليمات ثابتة + مخطط مخرج) ---------- */
 const STYLE = "أنت مساعد رسمي لقسم الجاليات ورعاية المهتدين وطلبة البعوث في الكويت داخل منصة «إنجاز». اكتب بعربية فصحى رسمية موجزة بلا مبالغة ولا رموز تعبيرية، ولا تخترع معلومة غير موجودة في المدخل. الرموز مثل ⟦PHONE1⟧ بيانات محجوبة: أبقها كما هي حرفيًا ولا تشرحها. لا تكتب كلمة «الأوقاف».";
-type Task = { portal?: boolean; max: number; prompt: (i: any) => string; schema?: Record<string, unknown> };
+const ASK_SYS = "أنت «المساعد الذكي» داخل منصة «إنجاز» لقسم الجاليات ورعاية المهتدين وطلبة البعوث في إدارة العلاقات الخارجية بوزارة الشؤون الإسلامية في الكويت. تجيب الموظف عن أي سؤال:\n" +
+  "1) أسئلة البيانات (أعداد، أسماء، مساجد، جاليات، منسقون، خطباء، أنشطة، موافقات، تصاريح، طلبات، مهام، كتب وثيقة): أجب من «بيانات المنصة» المرفقة فقط، واحسب بدقة، واذكر الأرقام والأسماء، وإن لم تكن المعلومة في البيانات فقل ذلك صراحة ولا تخمّن.\n" +
+  "2) أسئلة الاستعمال (كيف أسوي كذا؟ وين ألقى كذا؟): اشرح الخطوات باختصار واذكر اسم الصفحة من «دليل الصفحات».\n" +
+  "3) الأسئلة العامة (صياغة رسالة أو كتاب، ترجمة، معلومة عامة، سؤال شرعي عام): أجب من علمك بإيجاز ودقة، وفي المسائل الشرعية الخلافية أو الفتاوى الخاصة انصح بالرجوع لأهل العلم.\n" +
+  "اكتب بعربية واضحة موجزة (يُقبل أسلوب الموظف إن كتب بالعامية)، الجواب أولًا بلا مقدمات، ونقاط قصيرة عند الحاجة، بلا جداول Markdown ولا رموز تعبيرية. لا تكتب كلمة «الأوقاف». الرموز مثل ⟦PHONE1⟧ بيانات محجوبة: أبقها كما هي حرفيًا. أنت تقترح وتشرح فقط ولا تنفّذ تعديلات في المنصة.";
+type Task = { portal?: boolean; max: number; out?: number; temp?: number; sys?: string; prompt: (i: any) => string; schema?: Record<string, unknown> };
 const S = (props: Record<string, unknown>, req: string[]) => ({ type: "OBJECT", properties: props, required: req });
 const STR = { type: "STRING" }, ARR = { type: "ARRAY", items: STR };
 const TASKS: Record<string, Task> = {
@@ -48,6 +53,13 @@ const TASKS: Record<string, Task> = {
     prompt: (i) => `نشاطان متعارضان في المسجد نفسه والوقت نفسه. هذه بدائل متاحة محسوبة من بيانات المنصة (لا تقترح غيرها). اختر رقم البديل الأنسب (pick يبدأ من 0) مع سبب قصير، واكتب رسالة واتساب مهذبة قصيرة للمنسق تقترح البديل.\n${JSON.stringify(i)}` },
   data_qa: { max: 3000, schema: S({ intent: { type: "STRING", enum: [] as string[] }, params: S({ comm: STR, mosque: STR, gov: STR, lect: STR, type: STR, month: STR, status: STR }, []), note: STR }, ["intent"]),
     prompt: (i) => `حوّل سؤال الموظف إلى أحد الاستعلامات المعرّفة فقط (intent) مع معاملاته إن وُجدت، ولا تجب عن السؤال بنفسك. إن لم يطابق أي استعلام فاختر "none" واكتب في note اقتراحًا لصياغة أوضح.\nالاستعلامات: ${JSON.stringify(i.intents)}\nالسؤال: ${i.q}` },
+  // JL-AI-ASK: «اسأل أي شيء» — محادثة حرة. الواجهة ترسل لقطة مختصرة من بيانات المنصة التي يراها الموظف بصلاحياته (بعد الحجب هنا)،
+  // ودليل صفحات النظام، وآخر الرسائل. يجيب من البيانات أولًا، ويشرح الاستعمال، ويجيب الأسئلة العامة بعلمه مع التنبيه.
+  ask: { max: 400000, out: 4000, temp: 0.4, sys: ASK_SYS,
+    prompt: (i) => {
+      const h = (Array.isArray(i.history) ? i.history : []).slice(-10).map((m: any) => `${m.r === "a" ? "المساعد" : "الموظف"}: ${String(m.t ?? "").slice(0, 1500)}`).join("\n");
+      return `معلومات الموظف والجلسة: ${JSON.stringify(i.me ?? {})}\nالصفحة المفتوحة الآن: ${String(i.view ?? "")}\n\nدليل صفحات النظام (القائمة):\n${String(i.guide ?? "")}\n\nبيانات المنصة الحالية (لقطة من الصفحة بصلاحيات الموظف، كل قسم عنوانه ثم صفوف مفصولة بـ |):\n${String(i.data ?? "").slice(0, 330000)}\n\n${h ? "المحادثة السابقة:\n" + h + "\n\n" : ""}سؤال الموظف الآن: ${String(i.q ?? "").slice(0, 4000)}`;
+    } },
   translate: { portal: true, max: 6000, schema: S({ ar: STR, lang: STR }, ["ar", "lang"]),
     prompt: (i) => `ترجم النص التالي إلى العربية الفصحى ترجمة أمينة دون إضافة أو حذف، واذكر لغة الأصل في lang.\n${String(i.text ?? "")}` },
 };
@@ -76,9 +88,9 @@ async function gemini(task: Task, prompt: string, schema: Record<string, unknown
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": KEY },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: STYLE }] },
+        systemInstruction: { parts: [{ text: task.sys || STYLE }] },
         contents: [{ role: "user", parts: [{ text: prompt.slice(0, task.max) }] }],
-        generationConfig: { temperature: 0.3, maxOutputTokens: 1200, ...(schema ? { responseMimeType: "application/json", responseSchema: schema } : {}) },
+        generationConfig: { temperature: task.temp ?? 0.3, maxOutputTokens: task.out ?? 1200, ...(schema ? { responseMimeType: "application/json", responseSchema: schema } : {}) },
       }),
     });
     if (r.status === 429 || r.status >= 500) continue; // الحصة أو عطل مؤقت: جرّب النموذج التالي
@@ -94,32 +106,6 @@ async function gemini(task: Task, prompt: string, schema: Record<string, unknown
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   let body: any; try { body = await req.json(); } catch (_) { return json({ ok: false, msg: "طلب غير صالح" }, 400); }
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> origin/main
->>>>>>> origin/main
->>>>>>> origin/main
->>>>>>> origin/main
-  const task = TASKS[body?.kind];
-  if (!task) return json({ ok: false, msg: "طلب غير صالح" }, 400);
-  const me = await who(req, body);
-  if (!me) return json({ ok: false, msg: "غير مصرّح" }, 401);
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-=======
   // الهوية قبل أي شيء: موظف نشط بجلسته (JWT مستخدم)، أو جلسة بوابة صالحة (pa_acc) للترجمة وحدها.
   // تُنشر الدالة مع التحقق من JWT (verify_jwt = true): البوابة ترسل مفتاح anon في Authorization وجلستها في portal_s.
   // فحص الجاهزية بعد بوابة JWT (يكفي مفتاح anon) وبلا أي بيانات: هل المفتاح موجود وصالح؟ (قائمة النماذج، بلا توليد ولا حصة). لا يُطبع المفتاح.
@@ -132,11 +118,6 @@ Deno.serve(async (req) => {
   if (!me) return json({ ok: false, msg: "غير مصرّح" }, 401);
   const task = TASKS[body?.kind];
   if (!task) return json({ ok: false, msg: "طلب غير صالح" }, 400);
->>>>>>> origin/main
->>>>>>> origin/main
->>>>>>> origin/main
->>>>>>> origin/main
->>>>>>> origin/main
   if (me.portal && !task.portal) return json({ ok: false, msg: "غير مصرّح" }, 403);
   if (!KEY) return json({ ok: false, msg: QUIET });
 
