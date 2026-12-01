@@ -24,3 +24,18 @@ test("الترحيل: pa_link() نص لا يُسند إلى coord_links، وserm
 test("البوابة: إلغاء طلب التجديد يستدعي portal_me_renew_cancel بالجلسة ورقم الكتاب", () => {
   assert.match(R("portal.html"), /rpc\("portal_me_renew_cancel",\{p_s:S_,p_doc:D\.no\}\)/);
 });
+
+test("البوابة: فشل portal_sermon_window لا يعيد الطلب بلا توقف (طلب واحد ومهلة 30 ثانية)", async () => {
+  const h = R("portal.html"), a = h.indexOf("let WINP=null"), b = h.indexOf("return WINP}", a) + "return WINP}".length;
+  assert.ok(a > 0 && b > a);
+  let n = 0, mode = "fail";
+  const env = new Function("rpc", "ancSet", "console", "S_", "let WIN=null,WOFF=0;" + h.slice(a, b) + "; return { loadWin, get WIN(){ return WIN; } };")(
+    () => { n++; return mode === "fail" ? Promise.reject(new Error("x")) : Promise.resolve({ ok:true, now:new Date().toISOString() }); }, () => {}, { warn(){} }, "tok");
+  const r = await Promise.all([env.loadWin(), env.loadWin(), env.loadWin()]);
+  assert.deepEqual(r, [null, null, null]); assert.equal(n, 1);
+  for (let i = 0; i < 50; i++) assert.equal(await env.loadWin(), null);
+  assert.equal(n, 1, "لا طلبات جديدة داخل مهلة الفشل");
+  // المستدعون لا يعيدون الرسم إلا عند النجاح
+  assert.match(h, /loadWin\(\)\.then\(w=>\{const h=w&&\$\("sm-hero"\)/);
+  assert.match(h, /loadWin\(\)\.then\(w=>\{if\(w&&tab==="msg"/);
+});
