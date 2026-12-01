@@ -587,21 +587,7 @@ function vComm(){
     </tbody></table></div>` : `<div class="empty">لا توجد خطبة جمعة مسجلة لهذه الجالية</div>`}</div>`;
 }
 
-function vKhatibs(){
-  const f = S.f; const q = nkey(f.kq || "");
-  const rows = [...S.khatibs.entries()].sort((a,b) => (a[1].n||0) - (b[1].n||0))
-    .filter(([,k]) => (!f.kgov || k.gov === f.kgov) && (!f.kcomm || k.comm === f.kcomm) && (!q || nkey(Object.values(k).join(" ")).includes(q)));
-  return `<div class="toolbar">
-    <div class="search"><svg><use href="#i-search"/></svg><input id="kq" class="f" placeholder="ابحث باسم الخطيب أو المسجد أو الهاتف…" value="${esc(f.kq||"")}" data-fk="kq"></div>
-    <select class="f" data-fk="kgov">${opts(GOVS, f.kgov, "كل المحافظات")}</select>
-    <select class="f" data-fk="kcomm">${opts(commNames, f.kcomm, "كل الجاليات")}</select>
-    ${S.canWrite ? `<button class="btn btn-primary" data-new="kh"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة خطيب</button>` : ""}
-    <span class="count">${rows.length} مسجد</span></div>
-  <div class="panel" style="overflow:hidden"><div class="kt-title">جدول خطباء الجاليات</div><div class="kt-sub">وزارة الشؤون الإسلامية · إدارة العلاقات الخارجية · قسم الجاليات ورعاية المهتدين وطلبة البعوث</div>
-  <div class="table-wrap"><table class="kt"><thead><tr><th>م</th><th>الخطيب الأساسي</th><th>هاتف الأساسي</th><th>مدني الأساسي</th><th>الخطيب الاحتياط</th><th>هاتف الاحتياط</th><th>مدني الاحتياط</th><th>الجالية</th><th>المسجد</th><th>المحافظة</th><th>المنطقة</th><th>ملاحظات</th></tr></thead><tbody>
-  ${rows.map(([id,k],i) => `<tr data-open="kh:${esc(id)}"><td class="n">${i+1}</td><td>${esc(k.pri)}</td><td class="num">${esc(k.pph)}</td><td class="num">${esc(k.pid)}</td><td>${esc(k.bak)}</td><td class="num">${esc(k.bph)}</td><td class="num">${esc(k.bid)}</td><td>${esc(k.label || k.comm)}</td><td>${esc(k.mosque)}</td><td>${esc(k.gov)}</td><td>${esc(k.area)}</td><td>${esc(k.note)}</td></tr>`).join("")}
-  </tbody></table></div></div>`;
-}
+function vKhatibs(){ return khView(); } /* JL-KHT: الجدول والبحث والفرز والنقص في src/modules/add197.js */
 
 function vCal(){
   if (!S.cal) { const n = new Date(); S.cal = {y:n.getFullYear(), m:n.getMonth(), sel:TODAY}; }

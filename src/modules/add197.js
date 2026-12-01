@@ -1,0 +1,77 @@
+/* ================= JL-KHT: جدول خطباء الجاليات (طلب يوسف 2026-12-01) =================
+   بحث فوري يتجاهل الهمزات والتاء المربوطة والألف المقصورة والتشكيل ويشمل كل الأعمدة مع إبراز المطابق،
+   وتصفية بالمنطقة و«ناقص فقط»، وفرز بالضغط على رأس العمود، وشارة «ناقص» لكل خانة فارغة.
+   قائمة الحقول الإلزامية KH_REQ هي نفسها في الخادم (kh_missing_keys في docs/migrations/2026-12-01_kh_missing_notify.sql)،
+   وتُضاف صفوف الخطباء الناقصة إلى fixRows() فيبقى عدد «البيانات الناقصة» واحدًا في كل مكان. */
+const KH_REQ = ["pri", "pph", "pid", "bak", "bph", "bid", "area"];
+const KH_L = { pri:"اسم الخطيب الأساسي", pph:"هاتف الأساسي", pid:"مدني الأساسي", bak:"الخطيب الاحتياط", bph:"هاتف الاحتياط", bid:"مدني الاحتياط", area:"المنطقة" };
+const khMiss = k => KH_REQ.filter(f => !String(k?.[f] ?? "").trim());
+/* التطبيع حرفًا بحرف (ليُعرف موضع المطابقة في النص الأصلي فيُبرز) */
+const KH_CH = { "أ":"ا", "إ":"ا", "آ":"ا", "ٱ":"ا", "ء":"ا", "ؤ":"و", "ئ":"ي", "ة":"ه", "ى":"ي" };
+const khCh = c => /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/.test(c) ? "" : /[\u0660-\u0669]/.test(c) ? String(c.charCodeAt(0) - 0x660)
+  : /[\u06F0-\u06F9]/.test(c) ? String(c.charCodeAt(0) - 0x6F0) : /\s/.test(c) ? " " : (KH_CH[c] || c.toLowerCase());
+function khMap(s, digits){ s = String(s ?? ""); let n = ""; const ix = [];
+  for (let i = 0; i < s.length; i++) { const c = khCh(s[i]); if (!c || (digits && !/\d/.test(c)) || (c === " " && (!n || n.endsWith(" ")))) continue; n += c; ix.push(i); }
+  return { n, ix }; }
+const khNorm = s => khMap(s).n.trim();
+/* الاستعلام: نص مطبَّع، وأرقامه وحدها إن كان رقمًا (جزء من هاتف أو مدني يُقبل) */
+const khQ = q => { const n = khNorm(q); return { n, d:/^[\d\s+\-]+$/.test(n) ? n.replace(/\D/g, "") : "" }; };
+const KH_TXT = ["pri", "bak", "mosque", "comm", "label", "area", "gov", "note"], KH_NUM = ["pph", "pid", "bph", "bid"];
+const khHit = (k, Q) => !Q.n || [...KH_TXT, ...KH_NUM].some(f => khNorm(k[f]).includes(Q.n)) || (!!Q.d && KH_NUM.some(f => khMap(k[f], true).n.includes(Q.d)));
+/* النص مع <mark> حول المطابق (والنص مهرَّب) */
+function khHl(s, Q, num){ s = String(s ?? ""); if (!Q || (!Q.n && !Q.d)) return esc(s); const R = [];
+  const find = (m, q) => { if (!q) return; let p = m.n.indexOf(q); while (p >= 0) { R.push([m.ix[p], m.ix[p + q.length - 1] + 1]); p = m.n.indexOf(q, p + q.length); } };
+  find(khMap(s), Q.n); if (num && Q.d) find(khMap(s, true), Q.d); if (!R.length) return esc(s);
+  R.sort((a, b) => a[0] - b[0]); let out = "", at = 0;
+  for (const [a, b] of R) { if (b <= at) continue; const a2 = Math.max(a, at); out += esc(s.slice(at, a2)) + `<mark class="kh-hl">${esc(s.slice(a2, b))}</mark>`; at = b; }
+  return out + esc(s.slice(at)); }
+/* الترتيب الافتراضي: المحافظة (بترتيب GOVS) ثم المنطقة ثم المسجد؛ والفرز بعمود يضع الفارغ آخرًا دائمًا */
+const khCmp = (a, b) => String(a ?? "").localeCompare(String(b ?? ""), "ar", { numeric:true });
+const khGi = g => { const i = GOVS.indexOf(g); return i < 0 ? 99 : i; };
+const khCe = (a, b) => (!String(a ?? "").trim()) - (!String(b ?? "").trim()) || khCmp(a, b);
+const khDef = (a, b) => khGi(a.gov) - khGi(b.gov) || khCe(a.gov, b.gov) || khCe(a.area, b.area) || khCe(a.mosque, b.mosque);
+function khSort(L, col, dir){ return [...L].sort(([, a], [, b]) => { if (col) { const x = String((col === "comm" ? a.label || a.comm : a[col]) ?? "").trim(), y = String((col === "comm" ? b.label || b.comm : b[col]) ?? "").trim();
+    if (!x !== !y) return x ? -1 : 1; const c = khCmp(x, y) * (dir < 0 ? -1 : 1); if (c) return c; } return khDef(a, b); }); }
+/* الصفوف بعد كل التصفيات، وعدد الناقص قبل تصفية «ناقص فقط» */
+function khRows(f){ const Q = khQ(f.kq || ""), all = [...S.khatibs.entries()];
+  const areas = [...new Set(all.map(([, k]) => k).filter(k => !f.kgov || k.gov === f.kgov).map(k => String(k.area || "").trim()).filter(Boolean))].sort(khCmp);
+  const area = areas.includes(f.karea) ? f.karea : "";
+  const base = all.filter(([, k]) => (!f.kgov || k.gov === f.kgov) && (!f.kcomm || k.comm === f.kcomm) && (!area || String(k.area || "").trim() === area) && khHit(k, Q));
+  const miss = base.filter(([, k]) => khMiss(k).length).length;
+  return { Q, areas, area, miss, rows:khSort(f.kmiss ? base.filter(([, k]) => khMiss(k).length) : base, f.ksort, f.kdir) }; }
+const KH_MISS = `<span class="kh-miss">ناقص</span>`;
+function khView(){ const f = S.f, { Q, areas, area, miss, rows } = khRows(f);
+  const cell = (k, c, num, g) => { const v = String(k[c] ?? "").trim(), cl = (num ? "kh-n" : "kh-x") + (g ? " kh-g" : "");
+    return `<td class="${cl}">${!v ? (KH_REQ.includes(c) ? KH_MISS : "") : num ? `<bdi dir="ltr">${khHl(v, Q, true)}</bdi>` : khHl(v, Q)}</td>`; };
+  const th = (c, l, x) => { const on = f.ksort === c, d = on && f.kdir < 0 ? "descending" : "ascending";
+    return `<th${x || ""}${on ? ` aria-sort="${d}"` : ""}><button type="button" class="kh-s${on ? " on" : ""}" data-ksort="${c}" title="فرز">${l}<i aria-hidden="true">${on ? (f.kdir < 0 ? "▼" : "▲") : "↕"}</i></button></th>`; };
+  return `<div class="kh-head"><div class="toolbar kh-bar">
+    <div class="search"><svg><use href="#i-search"/></svg><input id="kq" class="f" placeholder="ابحث بالاسم أو الهاتف أو المدني أو المسجد أو الجالية…" value="${esc(f.kq || "")}" data-fk="kq" autocomplete="off">${f.kq ? `<button type="button" class="kh-clr" data-kclr aria-label="مسح البحث" title="مسح البحث">✕</button>` : ""}</div>
+    <select class="f" data-fk="kgov">${opts(GOVS, f.kgov, "كل المحافظات")}</select>
+    <select class="f" data-fk="karea">${opts(areas, area, "كل المناطق")}</select>
+    <select class="f" data-fk="kcomm">${opts(commNames, f.kcomm, "كل الجاليات")}</select>
+    <button type="button" class="btn kh-only${f.kmiss ? " on" : ""}" data-kmiss aria-pressed="${!!f.kmiss}">ناقص فقط</button>
+    ${S.canWrite ? `<button class="btn btn-primary" data-new="kh"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة خطيب</button>` : ""}
+    <button type="button" class="btn" data-kprint>${icon("i-down")} طباعة / PDF</button>
+    <span class="count">${rows.length} مسجد</span></div>
+  <div class="kh-top"><button type="button" class="kh-cnt${miss ? "" : " ok"}${f.kmiss ? " on" : ""}" data-kmiss aria-pressed="${!!f.kmiss}">${miss ? `بيانات ناقصة: <b class="num">${miss}</b>` : "لا بيانات ناقصة"}</button>${f.kmiss ? `<span class="s">يظهر الآن الناقص فقط، اضغط مرة أخرى لعرض الكل</span>` : ""}</div></div>
+  <div class="panel print-area kh-p" id="kh-sheet" style="overflow:hidden"><div class="kt-title">جدول خطباء الجاليات</div><div class="kt-sub">وزارة الشؤون الإسلامية · إدارة العلاقات الخارجية · قسم الجاليات ورعاية المهتدين وطلبة البعوث</div>
+  <div class="table-wrap kh-wrap"><table class="kt kh-t"><thead><tr class="kh-h1"><th rowspan="2" class="kh-i">م</th><th colspan="3" class="kh-g">الخطيب الأساسي</th><th colspan="3" class="kh-g">الخطيب الاحتياط</th>
+    ${th("comm", "الجالية", ' rowspan="2" class="kh-g"')}${th("mosque", "المسجد", ' rowspan="2"')}${th("gov", "المحافظة", ' rowspan="2"')}${th("area", "المنطقة", ' rowspan="2"')}${th("note", "ملاحظات", ' rowspan="2"')}</tr>
+    <tr class="kh-h2">${th("pri", "الاسم", ' class="kh-g"')}${th("pph", "الهاتف")}${th("pid", "المدني")}${th("bak", "الاسم", ' class="kh-g"')}${th("bph", "الهاتف")}${th("bid", "المدني")}</tr></thead><tbody>
+  ${rows.map(([id, k], i) => `<tr data-open="kh:${esc(id)}"${khMiss(k).length ? ' class="kh-gap"' : ""}><td class="n kh-i">${i + 1}</td>${cell(k, "pri", 0, 1)}${cell(k, "pph", 1)}${cell(k, "pid", 1)}${cell(k, "bak", 0, 1)}${cell(k, "bph", 1)}${cell(k, "bid", 1)}<td class="kh-x kh-g">${khHl(k.label || k.comm, Q)}</td>${cell(k, "mosque")}${cell(k, "gov")}${cell(k, "area")}<td class="kh-x kh-note">${khHl(k.note, Q)}</td></tr>`).join("")}
+  </tbody></table>${rows.length ? "" : `<div class="empty">لا نتائج بهذا البحث أو التصفية.</div>`}</div></div>`; }
+document.addEventListener("click", ev => { const t = ev.target.closest("[data-ksort],[data-kmiss],[data-kclr],[data-kprint]"); if (!t) return; const D = t.dataset, f = S.f;
+  if (D.ksort) { if (f.ksort === D.ksort) f.kdir = f.kdir < 0 ? 1 : -1; else { f.ksort = D.ksort; f.kdir = 1; } return render(); }
+  if (D.kmiss !== undefined) { f.kmiss = f.kmiss ? "" : "1"; return render(); }
+  if (D.kclr !== undefined) { f.kq = ""; S.focus = "kq"; return render(); }
+  if (D.kprint !== undefined) return printArea("#kh-sheet"); });
+/* «البيانات الناقصة»: صف لكل مسجد جمعة ينقصه شيء، ويفتح «تعديل» نموذج الخطيب على الحقل الناقص */
+KH_REQ.forEach(c => { FX_K["kh_" + c] = { l:`${KH_L[c]} ناقص (خطب الجمعة)`, s:`${KH_L[c]} ناقص`, f:"k-" + c }; });
+const _fixRows197 = fixRows;
+fixRows = function(){ const out = _fixRows197();
+  for (const [id, k] of S.khatibs || []) { const m = khMiss(k); if (m.length) out.push({ kind:"kh", key:id, name:k.mosque || "مسجد جمعة بلا اسم", sub:["خطيب جمعة", k.label || k.comm, k.gov].filter(Boolean).join(" · "), k:m.map(c => "kh_" + c) }); }
+  return out; };
+document.addEventListener("click", ev => { const t = ev.target.closest('[data-fxe="kh"]'); if (!t) return; khForm(t.dataset.fxkey); fxFocus(t.dataset.fxf); });
+/* نوع الإشعار في إعدادات التنبيهات (يرسله الخادم عند ظهور نقص جديد) */
+NK.push(["kh_missing", "نقص جديد في بيانات جدول خطباء الجاليات"]);
