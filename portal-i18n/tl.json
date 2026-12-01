@@ -885,5 +885,19 @@
 "نسيت الرقم السري؟": "Nakalimutan ang PIN?",
 "اكتبوا رقمكم المدني ورقم الهاتف المسجّل لدى القسم، ويصل طلبكم إلى القسم ليعيّن لكم رقمًا سريًا جديدًا.": "Ilagay ang inyong Civil ID at ang numero ng teleponong nakarehistro sa Seksyon, at makararating ang inyong kahilingan sa Seksyon upang magtakda ng bagong PIN para sa inyo.",
 "تم استلام طلبكم": "Natanggap na ang inyong kahilingan",
-"إن كانت البيانات مطابقة لحساب مسجّل فقد وصل طلبكم إلى القسم، ويتواصل معكم لتعيين رقم سري جديد": "Kung tugma ang mga detalye sa isang rehistradong account, nakarating na ang inyong kahilingan sa Seksyon, at kokontakin nila kayo upang magtakda ng bagong PIN"
+"إن كانت البيانات مطابقة لحساب مسجّل فقد وصل طلبكم إلى القسم، ويتواصل معكم لتعيين رقم سري جديد": "Kung tugma ang mga detalye sa isang rehistradong account, nakarating na ang inyong kahilingan sa Seksyon, at kokontakin nila kayo upang magtakda ng bagong PIN",
+"{0} تسجيل": "{0} na recording",
+"إرسال بواتساب": "Ipadala sa WhatsApp",
+"إنشاء الرابط": "Gumawa ng link",
+"إيقاف هذا الرابط؟": "Ihinto ang link na ito?",
+"اكتبوا بيانات الخطيب أو المحاضر، ثم أرسلوا له الرابط. يفتحه من جواله ويسجّل فقط، بلا حساب ولا يرى أي بيانات أخرى.": "Ilagay ang detalye ng khatib o lecturer, saka ipadala sa kanya ang link. Bubuksan niya ito sa telepono at makakapag-record lamang: walang account at wala siyang ibang makikitang datos.",
+"الرابط جاهز: {0}": "Handa na ang link: {0}",
+"السلام عليكم {0}، هذا رابط تسجيل {1} من بوابة إنجاز. افتحوه عند البداية واضغطوا زر التسجيل:": "Assalamu alaikum {0}, ito ang link para i-record ang {1} mula sa Injaz Portal. Buksan ito sa simula at pindutin ang record button:",
+"تعذّر إنشاء الرابط": "Hindi magawa ang link",
+"رابط تسجيل جديد": "Bagong recording link",
+"روابط التسجيل للخطباء والمحاضرين": "Mga recording link para sa mga khatib at lecturer",
+"صالح حتى {0}": "May bisa hanggang {0}",
+"لا توجد روابط تسجيل فعّالة.": "Walang aktibong recording link.",
+"نُسخ ✓": "Nakopya ✓",
+"هذا الرابط للتسجيل فقط. اضغطوا زر التسجيل عند البداية، ثم أرسلوا.": "Para sa pag-record lamang ang link na ito. Pindutin ang record button sa simula, saka ipadala."
 }

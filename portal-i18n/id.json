@@ -885,5 +885,19 @@
 "نسيت الرقم السري؟": "Lupa PIN?",
 "اكتبوا رقمكم المدني ورقم الهاتف المسجّل لدى القسم، ويصل طلبكم إلى القسم ليعيّن لكم رقمًا سريًا جديدًا.": "Tulis nomor Civil ID Anda dan nomor telepon yang terdaftar di Bagian, maka permohonan Anda akan sampai ke Bagian untuk menetapkan PIN baru bagi Anda.",
 "تم استلام طلبكم": "Permohonan Anda telah diterima",
-"إن كانت البيانات مطابقة لحساب مسجّل فقد وصل طلبكم إلى القسم، ويتواصل معكم لتعيين رقم سري جديد": "Jika data sesuai dengan akun yang terdaftar, permohonan Anda telah sampai ke Bagian, dan mereka akan menghubungi Anda untuk menetapkan PIN baru"
+"إن كانت البيانات مطابقة لحساب مسجّل فقد وصل طلبكم إلى القسم، ويتواصل معكم لتعيين رقم سري جديد": "Jika data sesuai dengan akun yang terdaftar, permohonan Anda telah sampai ke Bagian, dan mereka akan menghubungi Anda untuk menetapkan PIN baru",
+"{0} تسجيل": "{0} rekaman",
+"إرسال بواتساب": "Kirim lewat WhatsApp",
+"إنشاء الرابط": "Buat tautan",
+"إيقاف هذا الرابط؟": "Hentikan tautan ini?",
+"اكتبوا بيانات الخطيب أو المحاضر، ثم أرسلوا له الرابط. يفتحه من جواله ويسجّل فقط، بلا حساب ولا يرى أي بيانات أخرى.": "Isi data khatib atau penceramah, lalu kirimkan tautannya. Ia membukanya di ponsel dan hanya bisa merekam: tanpa akun dan tidak melihat data lain.",
+"الرابط جاهز: {0}": "Tautan siap: {0}",
+"السلام عليكم {0}، هذا رابط تسجيل {1} من بوابة إنجاز. افتحوه عند البداية واضغطوا زر التسجيل:": "Assalamu'alaikum {0}, ini tautan untuk merekam {1} dari Portal Injaz. Buka saat mulai dan tekan tombol rekam:",
+"تعذّر إنشاء الرابط": "Gagal membuat tautan",
+"رابط تسجيل جديد": "Tautan rekaman baru",
+"روابط التسجيل للخطباء والمحاضرين": "Tautan rekaman untuk khatib dan penceramah",
+"صالح حتى {0}": "Berlaku sampai {0}",
+"لا توجد روابط تسجيل فعّالة.": "Tidak ada tautan rekaman aktif.",
+"نُسخ ✓": "Tersalin ✓",
+"هذا الرابط للتسجيل فقط. اضغطوا زر التسجيل عند البداية، ثم أرسلوا.": "Tautan ini hanya untuk merekam. Tekan tombol rekam saat mulai, lalu kirim."
 }

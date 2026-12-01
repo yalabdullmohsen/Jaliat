@@ -885,5 +885,19 @@
 "نسيت الرقم السري؟": "Forgot your PIN?",
 "اكتبوا رقمكم المدني ورقم الهاتف المسجّل لدى القسم، ويصل طلبكم إلى القسم ليعيّن لكم رقمًا سريًا جديدًا.": "Enter your Civil ID and the phone number registered with the Section, and your request will reach the Section to set a new PIN for you.",
 "تم استلام طلبكم": "Your request has been received",
-"إن كانت البيانات مطابقة لحساب مسجّل فقد وصل طلبكم إلى القسم، ويتواصل معكم لتعيين رقم سري جديد": "If the details match a registered account, your request has reached the Section, and they will contact you to set a new PIN"
+"إن كانت البيانات مطابقة لحساب مسجّل فقد وصل طلبكم إلى القسم، ويتواصل معكم لتعيين رقم سري جديد": "If the details match a registered account, your request has reached the Section, and they will contact you to set a new PIN",
+"{0} تسجيل": "{0} recordings",
+"إرسال بواتساب": "Send via WhatsApp",
+"إنشاء الرابط": "Create link",
+"إيقاف هذا الرابط؟": "Stop this link?",
+"اكتبوا بيانات الخطيب أو المحاضر، ثم أرسلوا له الرابط. يفتحه من جواله ويسجّل فقط، بلا حساب ولا يرى أي بيانات أخرى.": "Enter the khatib's or lecturer's details, then send them the link. They open it on their phone and can only record: no account needed, and they see no other data.",
+"الرابط جاهز: {0}": "Link ready: {0}",
+"السلام عليكم {0}، هذا رابط تسجيل {1} من بوابة إنجاز. افتحوه عند البداية واضغطوا زر التسجيل:": "Assalamu alaikum {0}, this is your recording link for the {1} from Injaz Portal. Open it when you begin and press the record button:",
+"تعذّر إنشاء الرابط": "Could not create the link",
+"رابط تسجيل جديد": "New recording link",
+"روابط التسجيل للخطباء والمحاضرين": "Recording links for khatibs and lecturers",
+"صالح حتى {0}": "Valid until {0}",
+"لا توجد روابط تسجيل فعّالة.": "No active recording links.",
+"نُسخ ✓": "Copied ✓",
+"هذا الرابط للتسجيل فقط. اضغطوا زر التسجيل عند البداية، ثم أرسلوا.": "This link is for recording only. Press the record button when you begin, then send."
 }

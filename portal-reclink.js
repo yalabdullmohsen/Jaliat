@@ -1,0 +1,26 @@
+/* JL-REC-LINK (1/12/2026): المنسق يُدخل بيانات الخطيب أو المحاضر ويرسل له «رابط تسجيل» بلا حساب؛ من يفتحه يرى شاشة التسجيل فقط ببياناته. */
+function roBanner(){const r=I.rec||{};return'<div class="card pad" style="margin-bottom:12px;gap:4px"><b>'+(r.kind==="lesson"?_t("تسجيل درس"):_t("تسجيل خطبة الجمعة"))+' · <bdi>'+e(I.me&&I.me.name||"")+'</bdi></b><span class="note"><bdi>'+e(I.comm||"")+'</bdi>'+(r.mosque?' · '+e(r.mosque):'')+'</span><span class="note">'+_t("هذا الرابط للتسجيل فقط. اضغطوا زر التسجيل عند البداية، ثم أرسلوا.")+'</span></div>'}
+let RL=null,RLN=null,RLK="sermon",RLO=false;const rlUrl=tk=>location.origin+location.pathname+"#s="+tk;
+function rlLoad(){rpc("portal_me_reclinks",{p_s:S_}).then(x=>{RL=Array.isArray(x)?x:[];if(tab==="me"){const y=scrollY;draw();scrollTo(0,y)}}).catch(()=>{RL=[]})}
+function recLinkBox(){if(RL===null){RL=[];rlLoad()}
+ const acts=(I.acts||[]).filter(a=>!["ملغى","موقوف","مكتمل"].includes(a.status||""));
+ let h='<div class="sec"><h2>'+_t("روابط التسجيل للخطباء والمحاضرين")+'</h2></div><details class="card pad"'+(RLN||RLO?" open":"")+'><summary>+ '+_t("رابط تسجيل جديد")+'</summary><form data-form="rl" style="display:grid;gap:12px;margin-top:12px"><p class="note" style="margin:0">'+_t("اكتبوا بيانات الخطيب أو المحاضر، ثم أرسلوا له الرابط. يفتحه من جواله ويسجّل فقط، بلا حساب ولا يرى أي بيانات أخرى.")+'</p>'+
+  '<div class="seg"><button type="button" data-rlk="sermon" class="'+(RLK==="sermon"?"on":"")+'">'+_t("خطبة الجمعة")+'</button><button type="button" data-rlk="lesson" class="'+(RLK==="lesson"?"on":"")+'">'+_t("درس ديني")+'</button></div>'+
+  field(RLK==="lesson"?"اسم المحاضر":"اسم الخطيب",'<input id="rl-n">')+
+  (RLK==="lesson"?field("الدرس",'<select id="rl-a"><option value="">'+_t("اختاروا الدرس")+'</option>'+acts.map(a=>'<option value="'+e(a.id)+'">'+e([_t(a.type||"درس"),a.mosque,a.lect].filter(Boolean).join(" · "))+'</option>').join("")+'</select>'):field("المسجد",'<input id="rl-m" list="rl-ml" autocomplete="off" placeholder="'+e(_t("ابحثوا عن المسجد"))+'"><datalist id="rl-ml">'+(I.mosques||[]).map(m=>'<option value="'+e(m.name)+'">').join("")+'</datalist>'))+
+  errBox("erl")+'<button class="btn p" type="submit">'+_t("إنشاء الرابط")+'</button></form></details>';
+ if(RLN)h+='<div class="card pad" style="gap:8px;margin-top:10px;border-color:var(--pri,#1f6b4f)"><b>'+_t("الرابط جاهز: {0}",e(RLN.khatib))+'</b><input readonly dir="ltr" value="'+e(rlUrl(RLN.token))+'" onclick="this.select()"><div class="g2"><button type="button" class="btn s" data-rlwa>'+_t("إرسال بواتساب")+'</button><button type="button" class="btn s" data-rlcopy>'+_t("نسخ الرابط")+'</button></div><span class="note">'+_t("صالح حتى {0}",fd(String(RLN.expires).slice(0,10)))+'</span></div>';
+ h+='<div class="card list" style="margin-top:10px">'+(RL.length?RL.map(l=>'<div class="row"><div class="tx"><b>'+e(l.khatib)+'</b><span class="sub">'+(l.kind==="lesson"?_t("درس"):_t("خطبة"))+(l.mosque?' · '+e(l.mosque):'')+' · '+_t("حتى {0}",fd(String(l.expires).slice(0,10)))+(l.n?' · '+_t("{0} تسجيل",l.n):'')+'</span></div><button type="button" class="link dz" data-rloff="'+e(l.id)+'">'+_t("إيقاف")+'</button></div>').join(""):'<div class="empty">'+_t("لا توجد روابط تسجيل فعّالة.")+'</div>')+'</div>';
+ return h}
+document.addEventListener("submit",async ev=>{if(ev.target.dataset.form!=="rl")return;ev.preventDefault();ev.stopImmediatePropagation();const b=ev.target.querySelector("button[type=submit]");
+ const p={kind:RLK,khatib:($("rl-n")||{}).value||"",mosque:($("rl-m")||{}).value||"",act:($("rl-a")||{}).value||"",days:30};
+ if(!p.khatib.trim())return err(RLK==="lesson"?"اكتبوا اسم المحاضر":"اكتبوا اسم الخطيب","erl");
+ b.disabled=true;try{const x=await rpc("portal_me_reclink",{p_s:S_,p});if(!x.ok)throw new Error(x.msg);RLN={token:x.token,expires:x.expires,khatib:p.khatib.trim()};RL=null;const y=scrollY;draw();scrollTo(0,y)}catch(x){b.disabled=false;err(x.message||"تعذّر إنشاء الرابط","erl")}},true);
+document.addEventListener("click",async ev=>{const b=ev.target.closest("[data-rlk],[data-rloff],[data-rlcopy],[data-rlwa]");if(!b)return;const D=b.dataset;
+ if(D.rlk){RLK=D.rlk;RLO=true;const y=scrollY;draw();scrollTo(0,y);const d=document.querySelector("details.card summary");return}
+ if(D.rlcopy!==undefined){try{await navigator.clipboard.writeText(rlUrl(RLN.token));b.textContent=_t("نُسخ ✓")}catch(_){}return}
+ if(D.rlwa!==undefined){window.open("https://wa.me/?text="+encodeURIComponent(_t("السلام عليكم {0}، هذا رابط تسجيل {1} من بوابة إنجاز. افتحوه عند البداية واضغطوا زر التسجيل:",RLN.khatib,RLK==="lesson"?_t("الدرس"):_t("الخطبة"))+"\n"+rlUrl(RLN.token)),"_blank");return}
+ if(D.rloff){if(!confirm(_t("إيقاف هذا الرابط؟")))return;try{const x=await rpc("portal_me_reclink_off",{p_s:S_,p_id:D.rloff});if(!x.ok)throw new Error(x.msg);RL=null;const y=scrollY;draw();scrollTo(0,y)}catch(x){alert(x.message)}}});
+/* رابط التسجيل: بلا شريط تبويبات ولا بحث ولا صورة الحساب */
+(function(){const _nav=nav;nav=function(){const ro=RO();document.body.classList.toggle("ro",ro);if(ro){const t=$("tabs");if(t)t.innerHTML="";return}return _nav.apply(this,arguments)};
+ const st=document.createElement("style");st.textContent="body.ro #tabs,body.ro #pn-q,body.ro #pn-r,body.ro #av{display:none!important}body.ro{padding-bottom:0}";document.head.appendChild(st)})();
