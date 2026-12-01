@@ -899,5 +899,14 @@
 "صالح حتى {0}": "May bisa hanggang {0}",
 "لا توجد روابط تسجيل فعّالة.": "Walang aktibong recording link.",
 "نُسخ ✓": "Nakopya ✓",
-"هذا الرابط للتسجيل فقط. اضغطوا زر التسجيل عند البداية، ثم أرسلوا.": "Para sa pag-record lamang ang link na ito. Pindutin ang record button sa simula, saka ipadala."
+"هذا الرابط للتسجيل فقط. اضغطوا زر التسجيل عند البداية، ثم أرسلوا.": "Para sa pag-record lamang ang link na ito. Pindutin ang record button sa simula, saka ipadala.",
+"{0} خطيب": "{0} khatib",
+"{0} درس": "{0} aralin",
+"أو ابحثوا عن مسجد آخر": "O maghanap ng ibang masjid",
+"الخطيب": "Khatib",
+"خطباء هذا المسجد في إنجاز، اضغطوا الاسم:": "Mga khatib ng masjid na ito sa Injaz, pindutin ang pangalan:",
+"سيُنشأ رابط {0} في مسجد {1} باسم {2}": "Gagawa ng link ng {0} sa masjid {1} para kay {2}",
+"لا توجد دروس مسجّلة لجاليتكم في إنجاز.": "Walang aralin na nakarehistro sa inyong komunidad sa Injaz.",
+"لا توجد مساجد مسجّلة لجاليتكم في إنجاز.": "Walang masjid na nakarehistro sa inyong komunidad sa Injaz.",
+"محاضر": "Lecturer"
 }

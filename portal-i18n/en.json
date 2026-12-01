@@ -899,5 +899,14 @@
 "صالح حتى {0}": "Valid until {0}",
 "لا توجد روابط تسجيل فعّالة.": "No active recording links.",
 "نُسخ ✓": "Copied ✓",
-"هذا الرابط للتسجيل فقط. اضغطوا زر التسجيل عند البداية، ثم أرسلوا.": "This link is for recording only. Press the record button when you begin, then send."
+"هذا الرابط للتسجيل فقط. اضغطوا زر التسجيل عند البداية، ثم أرسلوا.": "This link is for recording only. Press the record button when you begin, then send.",
+"{0} خطيب": "{0} khatibs",
+"{0} درس": "{0} lessons",
+"أو ابحثوا عن مسجد آخر": "Or search for another mosque",
+"الخطيب": "Khatib",
+"خطباء هذا المسجد في إنجاز، اضغطوا الاسم:": "This mosque's khatibs in Injaz, tap a name:",
+"سيُنشأ رابط {0} في مسجد {1} باسم {2}": "A {0} link will be created at {1} mosque for {2}",
+"لا توجد دروس مسجّلة لجاليتكم في إنجاز.": "No lessons are registered for your community in Injaz.",
+"لا توجد مساجد مسجّلة لجاليتكم في إنجاز.": "No mosques are registered for your community in Injaz.",
+"محاضر": "Lecturer"
 }

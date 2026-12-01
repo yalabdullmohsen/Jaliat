@@ -899,5 +899,14 @@
 "صالح حتى {0}": "Berlaku sampai {0}",
 "لا توجد روابط تسجيل فعّالة.": "Tidak ada tautan rekaman aktif.",
 "نُسخ ✓": "Tersalin ✓",
-"هذا الرابط للتسجيل فقط. اضغطوا زر التسجيل عند البداية، ثم أرسلوا.": "Tautan ini hanya untuk merekam. Tekan tombol rekam saat mulai, lalu kirim."
+"هذا الرابط للتسجيل فقط. اضغطوا زر التسجيل عند البداية، ثم أرسلوا.": "Tautan ini hanya untuk merekam. Tekan tombol rekam saat mulai, lalu kirim.",
+"{0} خطيب": "{0} khatib",
+"{0} درس": "{0} kajian",
+"أو ابحثوا عن مسجد آخر": "Atau cari masjid lain",
+"الخطيب": "Khatib",
+"خطباء هذا المسجد في إنجاز، اضغطوا الاسم:": "Khatib masjid ini di Injaz, ketuk nama:",
+"سيُنشأ رابط {0} في مسجد {1} باسم {2}": "Tautan {0} akan dibuat di masjid {1} atas nama {2}",
+"لا توجد دروس مسجّلة لجاليتكم في إنجاز.": "Belum ada kajian terdaftar untuk komunitas Anda di Injaz.",
+"لا توجد مساجد مسجّلة لجاليتكم في إنجاز.": "Belum ada masjid terdaftar untuk komunitas Anda di Injaz.",
+"محاضر": "Penceramah"
 }
