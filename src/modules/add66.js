@@ -81,19 +81,20 @@ setInterval(() => { try { autoLinkRun(); } catch (_) {} }, 30000); setTimeout(()
 const _prio93 = priorities;
 priorities = function(){ const P = _prio93(); const n = (S.wqOut || []).filter(o => o.status === "pending" || o.status === "working").length; if (S.canWrite && n) P.push({ w:80, k:"gold", t:`${n} كتاب بانتظار الحفظ التلقائي في وثيقة`, s:"اتركه ليكمل أو ألغِ إرساله", act:{ go:"watheqa", l:"عرض" } }); return P.sort((a, b) => b.w - a.w); };
 
-/* v94 — صفحة المساجد: ترقيم + فلتر نوع النشاط (درس، دورة، محاضرة، خطبة، تحفيظ) */
+/* v94 — صفحة المساجد: ترقيم تسلسلي للصفوف المعروضة (لا رقم المسجد في الكشف، حتى يطابق آخر رقم العدد) + فلتر نوع النشاط (درس، دورة، محاضرة، خطبة، تحفيظ) */
 const MQ_TYPES = [["", "كل الأنواع"], ["درس", "درس ديني"], ["دورة", "دورة علمية"], ["محاضرة", "محاضرة"], ["خطبة", "خطبة جمعة"], ["تحفيظ", "حلقات تحفيظ"]];
 vMosques = function(){ const f = S.f, q = nkey(f.mq || ""), ty = f.mtype || ""; const cnt = {}, byT = {};
   S.E.forEach(e => { if (!e.mosque) return; cnt[e.mosque] = (cnt[e.mosque] || 0) + 1; const t = String(e.type || "") + " " + String(e.title || ""); (byT[e.mosque] = byT[e.mosque] || []).push(t); });
   const khM = new Set([...S.khatibs.values()].map(k => nkey(String(k.mosque || "").replace(/^مسجد\s+/, ""))));
-  const has = m => !ty ? true : ty === "خطبة" ? khM.has(nkey(m.name)) : (byT[m.id] || []).some(t => t.includes(ty));
+  const khL = typeof mosLink === "function" ? mosLink().ids : null; /* مساجد الخطب من ربط الخطباء بالكشف نفسه (mosLink)، حتى يطابق عدد «مساجد الجاليات» */
+  const has = m => !ty ? true : ty === "خطبة" ? (khL ? khL.has(m.id) : khM.has(nkey(m.name))) : (byT[m.id] || []).some(t => t.includes(ty));
   const num = m => +(String(m.id).match(/\d+/) || [0])[0];
   const rows = S.mosques.filter(m => (!f.mgov || m.gov === f.mgov) && (!q || nkey(m.name + m.area).includes(q)) && has(m)).sort((a, b) => num(a) - num(b));
   return `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input id="mq" class="f" placeholder="ابحث باسم المسجد أو المنطقة…" value="${esc(f.mq || "")}" data-fk="mq"></div>
     <select class="f" data-fk="mgov">${opts(GOVS, f.mgov, "كل المحافظات")}</select>
     <select class="f" data-fk="mtype">${MQ_TYPES.map(([v, l]) => `<option value="${v}"${v === ty ? " selected" : ""}>${l}</option>`).join("")}</select>${S.canWrite ? `<button class="btn btn-primary" data-new="mos"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة مسجد</button>` : ""}<span class="count">${rows.length} مسجد</span></div>
   <div class="panel"><div class="table-wrap"><table><thead><tr><th>م</th><th>المسجد</th><th>المنطقة</th><th>المحافظة</th><th>الأنشطة</th></tr></thead><tbody>
-  ${rows.map(m => `<tr data-open="mos:${esc(m.id)}"><td class="n">${num(m) || ""}</td><td>مسجد ${esc(m.name)}</td><td>${esc(m.area)}</td><td>${esc(m.gov || "—")}</td><td class="num">${cnt[m.id] || ""}</td></tr>`).join("")}</tbody></table></div></div>`; };
+  ${rows.map((m, i) => `<tr data-open="mos:${esc(m.id)}"><td class="n">${i + 1}</td><td>مسجد ${esc(m.name)}</td><td>${esc(m.area)}</td><td>${esc(m.gov || "—")}</td><td class="num">${cnt[m.id] || ""}</td></tr>`).join("")}</tbody></table></div></div>`; };
 
 /* v95 — بوابة تدقيق التصريح: التاريخ والوقت لازم يكونوا منطقيين قبل الإصدار */
 function pGate(){ const g = id => document.querySelector("#" + id)?.value || "", E = [], date = g("p-date"), act = S.form?.act ? S.byId?.get?.(S.form.act) : null, doc = act?.doc ? docBy[act.doc] : null;

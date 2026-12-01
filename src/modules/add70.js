@@ -75,7 +75,10 @@ let _mk = null;
 function mosLink(){ if (_mk && _mk.n === S.khatibs.size && _mk.m === S.mosques.length) return _mk.v; const byKey = new Map(), ids = new Map(), lost = []; S.mosques.forEach(m => { const k = mkM(m.name); if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(m); });
   /* أسماء متكررة (مثل «الصحابة» في أبو حليفة والشرق): يُفضَّل المسجد الذي تطابق منطقته أو محافظته */
   const pick = (L, k) => !L ? null : L.length === 1 ? L[0] : L.find(m => k.area && (m.area || "").includes(k.area)) || L.find(m => k.area && k.area.includes(m.area || "\u0000")) || L.find(m => k.gov && m.gov === k.gov) || null;
-  for (const [id, k] of S.khatibs) { const key = mkM(k.mosque || ""); let m = pick(byKey.get(key), k);
+  /* JL-MOS-BLK: رقم القطعة في اسم مسجد الخطيب («مزيد هلال العتيبي ق7» أو «(ق7)») يُفصل عن الاسم ويُرجَّح به المسجد الذي منطقته أو اسمه فيه القطعة نفسها */
+  const blkRe = /\s*\(?\s*ق\s*(\d+)\s*\)?\s*$/, blkOf = s => { const x = String(s || "").match(/ق\s*(\d+)/); return x ? x[1] : ""; };
+  const pickB = (L, k, b) => { if (!L || !b) return pick(L, k); const hit = L.filter(m => blkOf(m.area) === b || blkOf(m.name) === b); return hit.length ? hit.sort((x, y) => (y.gov ? 1 : 0) - (x.gov ? 1 : 0))[0] : pick(L, k); };
+  for (const [id, k] of S.khatibs) { const raw = String(k.mosque || ""), b = blkOf((raw.match(blkRe) || [""])[0]), key = mkM(b ? raw.replace(blkRe, "") : raw); let m = pickB(byKey.get(key), k, b);
     if (!m && key.length >= 3) { const c = S.mosques.filter(x => { const a = mkM(x.name); return a.length >= 3 && (a.includes(key) || key.includes(a)); }); if (c.length === 1) m = c[0]; }
     if (m) { if (!ids.has(m.id)) ids.set(m.id, []); ids.get(m.id).push(String(id)); } else lost.push(k.mosque || String(id)); }
   _mk = { n:S.khatibs.size, m:S.mosques.length, v:{ ids, lost } }; return _mk.v; }
