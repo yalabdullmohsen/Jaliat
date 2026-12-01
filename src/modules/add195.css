@@ -1,0 +1,25 @@
+/* v195: التسجيلات مجمّعة حسب الجالية + بطاقة تسجيل أصغر */
+.sr-g{border:1px solid var(--line);border-radius:14px;background:var(--surface);margin-bottom:8px}
+.sr-g>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;cursor:pointer;list-style:none}
+.sr-g>summary::-webkit-details-marker{display:none}
+.sr-g>summary::after{content:"‹";font-size:18px;color:var(--muted);transition:transform .2s}.sr-g[open]>summary::after{transform:rotate(-90deg)}
+.sr-gt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.sr-gt small{color:var(--muted);font-size:12px}
+.sr-gc{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sr-gb{padding:0 10px 10px;display:grid;gap:8px}
+.sr-i{padding:10px 12px!important;gap:6px!important}
+.sr-i .btn{padding:4px 10px!important;font-size:12.5px!important;min-height:30px!important;line-height:1.4}
+.sr-i .btn svg{width:14px;height:14px}
+.sr-i .chip{font-size:11.5px;padding:1px 8px}
+.sr-i .sr-a,.sr-i>details.sr-d{display:inline-block;vertical-align:top;margin:0 0 0 6px}
+.sr-i>details.sr-d[open]{display:block;width:100%;margin:4px 0}
+.sr-i .sr-f .f{min-height:32px;padding:4px 10px;font-size:13px}
+.sr-i .sr-h b{font-size:15px}.sr-i .sr-c{gap:4px}
+.sr-i{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:6px!important}
+.sr-i>.sr-h,.sr-i>.sr-al,.sr-i>.sr-f,.sr-i>details.sr-d[open]{flex:1 1 100%}
+.sr-i>.sr-a,.sr-i>details.sr-d{flex:0 0 auto;margin:0!important}
+.sr-i>.sr-a:has(.sr-pl){flex:1 1 100%}
+.sr-i .sr-c{flex-direction:row!important;flex-wrap:wrap}
+.sr-i .sr-al{display:flex;gap:4px;flex-wrap:wrap}
+.sr-i .sr-c{display:flex!important}
+.sr-i>.sr-a{width:auto!important;display:block}
+.sr-i>.sr-a:has(.sr-pl){width:100%!important}
