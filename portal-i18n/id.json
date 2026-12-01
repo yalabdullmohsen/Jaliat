@@ -899,7 +899,6 @@
 "صالح حتى {0}": "Berlaku sampai {0}",
 "لا توجد روابط تسجيل فعّالة.": "Tidak ada tautan rekaman aktif.",
 "نُسخ ✓": "Tersalin ✓",
-"هذا الرابط للتسجيل فقط. اضغطوا زر التسجيل عند البداية، ثم أرسلوا.": "Tautan ini hanya untuk merekam. Tekan tombol rekam saat mulai, lalu kirim.",
 "{0} خطيب": "{0} khatib",
 "{0} درس": "{0} kajian",
 "أو ابحثوا عن مسجد آخر": "Atau cari masjid lain",
@@ -921,7 +920,6 @@
 "ملف التصريح": "Berkas izin",
 "وصل طلبكم للقسم ويُتابع الآن، وتظهر هنا الموافقة والتصريح فور صدورهما.": "Permohonan Anda telah diterima Bagian dan sedang diproses. Persetujuan dan izin akan muncul di sini begitu terbit.",
 "يظهر التصريح هنا فور إصداره من القسم.": "Izin akan muncul di sini begitu diterbitkan Bagian.",
-"افتحوه عند البداية، واضغطوا زر التسجيل، ثم «إرسال». لا تحتاجون حسابًا.": "Buka saat mulai, tekan tombol rekam, lalu «Kirim». Tidak perlu akun.",
 "الاسم: {0}": "Nama: {0}",
 "الجالية: {0}": "Komunitas: {0}",
 "السلام عليكم {0}": "Assalamu'alaikum {0}",
@@ -929,5 +927,7 @@
 "الموعد: {0}": "Waktu: {0}",
 "رابط تسجيل {0} من بوابة إنجاز:": "Tautan rekaman {0} dari Portal Injaz:",
 "رقم واتساب الخطيب أو المحاضر": "Nomor WhatsApp khatib atau penceramah",
-"لإرسال الرابط له مباشرة": "Untuk mengirim tautan langsung kepadanya"
+"لإرسال الرابط له مباشرة": "Untuk mengirim tautan langsung kepadanya",
+"افتحه عند البداية، واضغط زر التسجيل، ثم «إرسال». لا تحتاج حسابًا.": "Buka saat mulai, tekan tombol rekam, lalu «Kirim». Tidak perlu akun.",
+"هذا الرابط للتسجيل فقط. اضغط زر التسجيل عند البداية، ثم أرسل.": "Tautan ini hanya untuk merekam. Tekan tombol rekam saat mulai, lalu kirim."
 }

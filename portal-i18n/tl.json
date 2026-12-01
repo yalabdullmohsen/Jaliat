@@ -899,7 +899,6 @@
 "صالح حتى {0}": "May bisa hanggang {0}",
 "لا توجد روابط تسجيل فعّالة.": "Walang aktibong recording link.",
 "نُسخ ✓": "Nakopya ✓",
-"هذا الرابط للتسجيل فقط. اضغطوا زر التسجيل عند البداية، ثم أرسلوا.": "Para sa pag-record lamang ang link na ito. Pindutin ang record button sa simula, saka ipadala.",
 "{0} خطيب": "{0} khatib",
 "{0} درس": "{0} aralin",
 "أو ابحثوا عن مسجد آخر": "O maghanap ng ibang masjid",
@@ -921,7 +920,6 @@
 "ملف التصريح": "File ng permit",
 "وصل طلبكم للقسم ويُتابع الآن، وتظهر هنا الموافقة والتصريح فور صدورهما.": "Natanggap ng Seksyon ang inyong kahilingan at inaasikaso na. Lalabas dito ang pag-apruba at permit sa sandaling mailabas.",
 "يظهر التصريح هنا فور إصداره من القسم.": "Lalabas dito ang permit sa sandaling ilabas ng Seksyon.",
-"افتحوه عند البداية، واضغطوا زر التسجيل، ثم «إرسال». لا تحتاجون حسابًا.": "Buksan ito sa simula, pindutin ang record button, saka «Ipadala». Hindi kailangan ng account.",
 "الاسم: {0}": "Pangalan: {0}",
 "الجالية: {0}": "Komunidad: {0}",
 "السلام عليكم {0}": "Assalamu alaikum {0}",
@@ -929,5 +927,7 @@
 "الموعد: {0}": "Oras: {0}",
 "رابط تسجيل {0} من بوابة إنجاز:": "Link sa pag-record ng {0} mula sa Injaz Portal:",
 "رقم واتساب الخطيب أو المحاضر": "WhatsApp number ng khatib o lecturer",
-"لإرسال الرابط له مباشرة": "Para direktang maipadala sa kanya ang link"
+"لإرسال الرابط له مباشرة": "Para direktang maipadala sa kanya ang link",
+"افتحه عند البداية، واضغط زر التسجيل، ثم «إرسال». لا تحتاج حسابًا.": "Buksan ito sa simula, pindutin ang record button, saka «Ipadala». Hindi kailangan ng account.",
+"هذا الرابط للتسجيل فقط. اضغط زر التسجيل عند البداية، ثم أرسل.": "Para sa pag-record lamang ang link na ito. Pindutin ang record button sa simula, saka ipadala."
 }
