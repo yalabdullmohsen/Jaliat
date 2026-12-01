@@ -139,7 +139,12 @@ function apprOf(e, c){ if (!e.doc) return { k:"none", label:"بلا رقم كت�
   const no = r => ({ k:"no", label:"رفض كتاب " + (r.no || "") + (wqWhy(r) ? ": " + wqWhy(r) : "") });
   if (wqDir(w) === "in") return wqRes(w) === "no" ? no(w) : w.approval ? mk(w) : { k:"wait", label:"لم تصل موافقة" };
   const st = wqState(w, c.reply); return st[1] === "ok" ? mk(st[2]) : st[1] === "bad" ? no(st[2] || w) : { k:"wait", label:st[0] }; }
-function permitNeeds(){ const since = addDays(TODAY, -45), has = new Set(S.permits.filter(p => !p.revoked).map(p => p.act_id).filter(Boolean)), gr = new Set((S.grants || []).filter(g => !g.permit_id).map(g => g.preset?.act_id).filter(Boolean)), c = apprCtx();
+/* JL-PERMIT-EPOCH: بداية احتساب التصاريح (settings.permit_epoch). كل ما يُبنى على موافقة قبلها لا يظهر كمطلوب أو ناقص؛ التصاريح الصادرة لا تُمس.
+   بلا epoch يبقى السلوك القديم (آخر 45 يومًا). مصدر واحد: permitSince/permitFresh/permitDue. */
+function permitSince(){ const s = String(S.permitEpoch || "").slice(0, 10); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : addDays(TODAY, -45); }
+function permitFresh(d){ return (d || "") >= permitSince(); }
+function permitDue(e, c){ const a = apprOf(e, c); return a.k === "ok" && permitFresh(a.date); }
+function permitNeeds(){ const since = permitSince(), has = new Set(S.permits.filter(p => !p.revoked).map(p => p.act_id).filter(Boolean)), gr = new Set((S.grants || []).filter(g => !g.permit_id).map(g => g.preset?.act_id).filter(Boolean)), c = apprCtx();
   return S.E.filter(e => e.doc && !["ملغى", "مكتمل"].includes(e.status) && !has.has(e.id) && !S.pdone?.has(e.id)).map(e => ({ e, delegated:gr.has(e.id), ap:apprOf(e, c) }))
     .filter(x => x.ap.k === "ok" && (x.ap.date || "") >= since && (!x.ap.end || x.ap.end >= TODAY)).sort((a, b) => (b.ap.date || "").localeCompare(a.ap.date || "")); }
 /* أرقام منسقي الجالية: نسخ الرقم أو فتح المحادثة مباشرة في تطبيق واتساب */
@@ -192,7 +197,7 @@ vPermits = function(){ const h = _vPermits85(); if (!canPermit()) return h; cons
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-ptab],[data-pcomm]"); if (!t) return; if (t.dataset.ptab) S.f.ptab = t.dataset.ptab; else S.f.pcomm = t.dataset.pcomm; render(); });
 /* confirmation that a permit was issued / sent: hides the approval from the list above (settings key pdone:<act id>) */
 const _loadPermits63 = loadPermits;
-loadPermits = async function(){ await _loadPermits63(); const { data, error } = await sb.from("settings").select("key,value").like("key", "pdone:%"); if (!error) S.pdone = new Map((data || []).map(r => [r.key.slice(6), r.value])); };
+loadPermits = async function(){ await _loadPermits63(); const { data, error } = await sb.from("settings").select("key,value").or("key.like.pdone:*,key.eq.permit_epoch"); if (!error) { S.permitEpoch = (data || []).find(r => r.key === "permit_epoch")?.value?.since || ""; S.pdone = new Map((data || []).filter(r => r.key.startsWith("pdone:")).map(r => [r.key.slice(6), r.value])); } };
 function pDoneList(){ const L = [...(S.pdone || [])].sort((a, b) => (b[1].at || "").localeCompare(a[1].at || ""));
   return `<div class="pn-grid pn-dn">${L.map(([id, v]) => { const e = S.E.find(x => x.id === id), p = S.permits.find(x => x.act_id === id && !x.revoked), sent = v.st === "sent";
     return `<div class="pn-dr"><span class="pn-dw"><b>${esc(e?.lect || "نشاط محذوف أو غير موجود")}</b><span class="s">${esc([e?.mosName, e && daysText(e) !== "—" && daysText(e), e?.time].filter(Boolean).join(" · "))}</span></span>
