@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const rd = p => fs.readFileSync(require.resolve("../../" + p), "utf8");
 const HTML = rd("portal.html"), CAL = rd("portal-cal.js"), NAV = rd("portal-nav.js"), SR = rd("portal-sreport.js");
-const MSG = "تعذّر تحديث بعض البيانات، والمعروض آخر نسخة وصلتكم.";
+const MSG = "تعذّر تحديث بعض البيانات، والمعروض آخر نسخة وصلتك.";
 
 function helpers(S_ = "token") {
   const i = HTML.indexOf("const STALE={}"), j = HTML.indexOf("\n", HTML.indexOf("document.addEventListener(\"click\",ev=>{if(!ev.target.closest(\"[data-stale]\")", i));

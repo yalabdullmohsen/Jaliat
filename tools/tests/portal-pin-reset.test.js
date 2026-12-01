@@ -47,7 +47,7 @@ test("البوابة: رد محايد واحد، وحد للمحاولات، و�
   assert.match(PORTAL, /rpc\("portal_pin_forgot",\{p_civil:c,p_phone:v\("fp-p"\)\}\)/);
   for (const l of fs.readdirSync(require.resolve("../../portal-i18n/en.json").replace(/en\.json$/, ""))) {
     const d = JSON.parse(rd("portal-i18n/" + l));
-    for (const k of [neutral, "نسيت الرقم السري؟", "تم استلام طلبكم"]) assert.ok(d[k], `${l}: ${k}`);
+    for (const k of [neutral, "نسيت الرقم السري؟", "تم استلام طلبك"]) assert.ok(d[k], `${l}: ${k}`);
   }
 });
 

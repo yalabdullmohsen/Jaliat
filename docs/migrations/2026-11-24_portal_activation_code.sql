@@ -32,12 +32,12 @@ declare c text := pa_digits(p_civil); ph text := right(pa_digits(p_phone), 8); p
         code text := trim(coalesce(p_code, '')); a portal_accounts; ok boolean := false;
 begin
   if (select count(*) from portal_login_log where not ok and at > now() - interval '10 minutes') > 40 then
-    return jsonb_build_object('ok', false, 'msg', 'محاولات كثيرة، حاولوا بعد قليل'); end if;
+    return jsonb_build_object('ok', false, 'msg', 'محاولات كثيرة، حاول بعد قليل'); end if;
   if length(c) <> 12 then return jsonb_build_object('ok', false, 'msg', 'الرقم المدني 12 رقماً'); end if;
   if (select count(*) from portal_login_log where civil = c and not ok and at > now() - interval '15 minutes') >= 5 then
     return jsonb_build_object('ok', false, 'msg', 'أُوقف التفعيل 15 دقيقة بسبب محاولات خاطئة'); end if;
   if length(pin) < 4 or length(pin) > 8 then return jsonb_build_object('ok', false, 'msg', 'الرمز من 4 إلى 8 أرقام'); end if;
-  if code = '' then return jsonb_build_object('ok', false, 'msg', 'اكتبوا رمز التفعيل الذي أرسله لكم القسم'); end if;
+  if code = '' then return jsonb_build_object('ok', false, 'msg', 'اكتب رمز التفعيل الذي أرسله لك القسم'); end if;
   for a in select * from portal_accounts where civil = c and active and pin_hash is null and right(pa_digits(phone), 8) = ph loop
     if (a.act_code_hash is not null and a.act_code_expires > now() and a.act_code_hash = crypt(pa_digits(code), a.act_code_hash))
        or exists (select 1 from coord_links l where l.comm = a.comm and l.active and l.token = code) then
@@ -46,7 +46,7 @@ begin
     end if;
   end loop;
   insert into portal_login_log(ok, civil) values (ok, c);
-  if not ok then return jsonb_build_object('ok', false, 'msg', 'بيانات التفعيل أو رمز التفعيل غير صحيح. إن كنتم منسقاً جديداً فاختاروا «إنشاء حساب»'); end if;
+  if not ok then return jsonb_build_object('ok', false, 'msg', 'بيانات التفعيل أو رمز التفعيل غير صحيح. إن كنت منسقاً جديداً فاختر «إنشاء حساب»'); end if;
   return portal_signin(c, pin);
 end $function$;
 revoke all on function public.portal_activate(text, text, text, text) from public;

@@ -24,14 +24,14 @@ revoke all on table public.portal_pin_requests from public, anon, authenticated;
 
 create or replace function public.portal_pin_forgot(p_civil text, p_phone text) returns jsonb language plpgsql security definer set search_path to 'public' as $f$
 declare c text := pa_digits(p_civil); ph text := right(pa_digits(p_phone), 8); a portal_accounts; pid uuid;
-        neutral jsonb := jsonb_build_object('ok', true, 'msg', 'إن كانت البيانات مطابقة لحساب مسجّل فقد وصل طلبكم إلى القسم، ويتواصل معكم لتعيين رقم سري جديد');
+        neutral jsonb := jsonb_build_object('ok', true, 'msg', 'إن كانت البيانات مطابقة لحساب مسجّل فقد وصل طلبك إلى القسم، ويتواصل معك لتعيين رقم سري جديد');
 begin
   if length(c) <> 12 then return jsonb_build_object('ok', false, 'msg', 'الرقم المدني يتكوّن من 12 رقماً'); end if;
-  if length(ph) < 8 then return jsonb_build_object('ok', false, 'msg', 'اكتبوا رقم الهاتف كاملاً'); end if;
+  if length(ph) < 8 then return jsonb_build_object('ok', false, 'msg', 'اكتب رقم الهاتف كاملاً'); end if;
   if (select count(*) from portal_login_log where not ok and at > now() - interval '10 minutes') > 40 then
-    return jsonb_build_object('ok', false, 'msg', 'محاولات كثيرة، حاولوا بعد قليل'); end if;
+    return jsonb_build_object('ok', false, 'msg', 'محاولات كثيرة، حاول بعد قليل'); end if;
   if (select count(*) from portal_login_log where civil = c and not ok and at > now() - interval '15 minutes') >= 5 then
-    return jsonb_build_object('ok', false, 'msg', 'محاولات كثيرة، حاولوا بعد قليل'); end if;
+    return jsonb_build_object('ok', false, 'msg', 'محاولات كثيرة، حاول بعد قليل'); end if;
   select * into a from portal_accounts where civil = c and active and right(pa_digits(phone), 8) = ph
     order by (role = 'شيخ'), created_at limit 1;
   if not found then insert into portal_login_log(ok, civil) values (false, c); return neutral; end if;

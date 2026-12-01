@@ -10,7 +10,7 @@ create or replace function public.portal_coord_signup(p jsonb)
 returns jsonb language plpgsql security definer set search_path to 'public', 'extensions' as $function$
 declare ph text := right(pa_digits(p->>'phone'), 8); x jsonb; r jsonb; n int := 0; last jsonb;
 begin
-  if length(ph) < 8 then return jsonb_build_object('ok', false, 'msg', 'اكتبوا رقم الهاتف كاملاً'); end if;
+  if length(ph) < 8 then return jsonb_build_object('ok', false, 'msg', 'اكتب رقم الهاتف كاملاً'); end if;
   for x in select c from refs rf, jsonb_array_elements(rf.data->'list') c
             where rf.id = 'coords' and coalesce(c->>'status', '') <> 'سابق' and coalesce(c->>'name', '') <> '' and coalesce(c->>'comm', '') <> ''
               and right(pa_digits(c->>'phone'), 8) = ph and exists (select 1 from coord_links l where l.comm = c->>'comm' and l.active) loop
@@ -20,7 +20,7 @@ begin
   if n > 0 then return jsonb_build_object('ok', true, 'count', n); end if;
   if last is not null then return last; end if;
   insert into portal_login_log(ok) values (false);
-  return jsonb_build_object('ok', false, 'msg', 'رقم الهاتف غير مسجّل لدى القسم لأي منسق، تواصلوا مع قسم الجاليات');
+  return jsonb_build_object('ok', false, 'msg', 'رقم الهاتف غير مسجّل لدى القسم لأي منسق، تواصل مع قسم الجاليات');
 end $function$;
 revoke all on function public.portal_coord_signup(jsonb) from public;
 grant execute on function public.portal_coord_signup(jsonb) to anon, authenticated;

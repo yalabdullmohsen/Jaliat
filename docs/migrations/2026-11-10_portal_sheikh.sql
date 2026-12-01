@@ -27,19 +27,19 @@ create or replace function portal_self_signup(p jsonb) returns jsonb language pl
 declare nm text := trim(coalesce(p->>'name','')); cm text := trim(coalesce(p->>'comm','')); c text := pa_digits(p->>'civil'); ph text := right(pa_digits(p->>'phone'),8); pin text := pa_digits(p->>'pin');
         lg text := left(trim(coalesce(p->>'lang','')),40); rec jsonb; rl text; ex portal_accounts;
 begin
-  if (select count(*) from portal_login_log where not ok and at > now() - interval '10 minutes') > 40 then return jsonb_build_object('ok',false,'msg','محاولات كثيرة، حاولوا بعد قليل'); end if;
+  if (select count(*) from portal_login_log where not ok and at > now() - interval '10 minutes') > 40 then return jsonb_build_object('ok',false,'msg','محاولات كثيرة، حاول بعد قليل'); end if;
   if coalesce(p->>'kind','') = 'sheikh' then
-    if (select count(*) from portal_signups where created_at > now() - interval '1 hour') > 30 then return jsonb_build_object('ok',false,'msg','طلبات كثيرة، حاولوا بعد قليل'); end if;
-    if length(nm) < 5 then return jsonb_build_object('ok',false,'msg','اكتبوا اسمكم كاملاً'); end if;
-    if cm = '' or not exists (select 1 from coord_links where comm = cm and active) then return jsonb_build_object('ok',false,'msg','اختاروا الجالية'); end if;
-  elsif nm = '' or cm = '' then return jsonb_build_object('ok',false,'msg','اختاروا اسمكم من القائمة'); end if;
+    if (select count(*) from portal_signups where created_at > now() - interval '1 hour') > 30 then return jsonb_build_object('ok',false,'msg','طلبات كثيرة، حاول بعد قليل'); end if;
+    if length(nm) < 5 then return jsonb_build_object('ok',false,'msg','اكتب اسمك كاملاً'); end if;
+    if cm = '' or not exists (select 1 from coord_links where comm = cm and active) then return jsonb_build_object('ok',false,'msg','اختر الجالية'); end if;
+  elsif nm = '' or cm = '' then return jsonb_build_object('ok',false,'msg','اختر اسمك من القائمة'); end if;
   if length(c) <> 12 then return jsonb_build_object('ok',false,'msg','الرقم المدني 12 رقماً'); end if;
-  if length(ph) < 8 then return jsonb_build_object('ok',false,'msg','اكتبوا رقم الهاتف كاملاً'); end if;
+  if length(ph) < 8 then return jsonb_build_object('ok',false,'msg','اكتب رقم الهاتف كاملاً'); end if;
   if length(pin) < 4 or length(pin) > 8 then return jsonb_build_object('ok',false,'msg','الرمز السري من 4 إلى 8 أرقام'); end if;
   if coalesce(p->>'kind','') = 'sheikh' then
-    if lg = '' then return jsonb_build_object('ok',false,'msg','اختاروا اللغة'); end if;
-    if exists (select 1 from portal_accounts where civil = c and comm = cm and active and pin_hash is not null) then return jsonb_build_object('ok',false,'msg','لديكم حساب مفعّل، سجّلوا الدخول برقمكم المدني والرمز'); end if;
-    if exists (select 1 from portal_signups where civil = c and status = 'pending') then return jsonb_build_object('ok',false,'msg','طلبكم السابق قيد المراجعة لدى القسم'); end if;
+    if lg = '' then return jsonb_build_object('ok',false,'msg','اختر اللغة'); end if;
+    if exists (select 1 from portal_accounts where civil = c and comm = cm and active and pin_hash is not null) then return jsonb_build_object('ok',false,'msg','لديك حساب مفعّل، سجّل الدخول برقمك المدني والرمز'); end if;
+    if exists (select 1 from portal_signups where civil = c and status = 'pending') then return jsonb_build_object('ok',false,'msg','طلبك السابق قيد المراجعة لدى القسم'); end if;
     insert into portal_signups(role, comm, name, civil, phone, pin_hash, lang) values ('sheikh', cm, left(nm,80), c, left(trim(p->>'phone'),20), crypt(pin, gen_salt('bf')), lg);
     perform notify_team('portal_signup', 'طلب حساب شيخ/خطيب في بوابة إنجاز', nm || ' · ' || cm, '#portal', null);
     return jsonb_build_object('ok',true,'pending',true);
@@ -47,11 +47,11 @@ begin
   select x into rec from refs r, jsonb_array_elements(r.data->'list') x where r.id='coords' and x->>'name' = nm and x->>'comm' = cm and coalesce(x->>'status','') <> 'سابق' and right(pa_digits(x->>'phone'),8) = ph limit 1;
   if rec is null then
     insert into portal_login_log(ok) values (false);
-    return jsonb_build_object('ok',false,'msg','رقم الهاتف لا يطابق المسجّل لدى القسم لهذا الاسم، تواصلوا مع قسم الجاليات'); end if;
+    return jsonb_build_object('ok',false,'msg','رقم الهاتف لا يطابق المسجّل لدى القسم لهذا الاسم، تواصل مع قسم الجاليات'); end if;
   if not exists (select 1 from coord_links where comm = cm and active) then return jsonb_build_object('ok',false,'msg','لا توجد بوابة لهذه الجالية'); end if;
   rl := case when coalesce(rec->>'role','') like 'نائب%' then 'نائب' else 'منسق' end;
   select * into ex from portal_accounts where civil = c and comm = cm;
-  if found and ex.active and ex.pin_hash is not null then return jsonb_build_object('ok',false,'msg','لديكم حساب مفعّل، سجّلوا الدخول برقمكم المدني والرمز'); end if;
+  if found and ex.active and ex.pin_hash is not null then return jsonb_build_object('ok',false,'msg','لديك حساب مفعّل، سجّل الدخول برقمك المدني والرمز'); end if;
   insert into portal_accounts(comm, civil, name, phone, role, pin_hash, email) values (cm, c, left(nm,80), left(trim(p->>'phone'),20), rl, crypt(pin, gen_salt('bf')), nullif(lower(left(trim(coalesce(rec->>'email','')),120)),''))
     on conflict (civil, comm) do update set active = true, name = excluded.name, phone = excluded.phone, pin_hash = excluded.pin_hash, fails = 0;
   perform notify_team('portal_signup', 'حساب جديد في بوابة إنجاز', nm || ' · ' || cm, '#portal', null);
@@ -104,13 +104,13 @@ create or replace function portal_lesson_start(p_s text, p jsonb) returns jsonb 
 declare a portal_accounts := pa_acc(p_s, true); ac acts; t date := (now() at time zone 'Asia/Kuwait')::date; dw int := extract(dow from (now() at time zone 'Asia/Kuwait'))::int; tid uuid; mos text;
 begin
   select * into ac from acts where id = p->>'act' and (data->>'comm' = a.comm or (a.role = 'شيخ' and data->>'comm' = pa_family(a.comm))) and coalesce(data->>'status','') not in ('ملغى','موقوف','مكتمل');
-  if ac.id is null or (a.role = 'شيخ' and not pa_lect_match(ac.data->>'lect', a.name)) then return jsonb_build_object('ok',false,'msg','اختاروا الدرس من قائمة دروسكم'); end if;
+  if ac.id is null or (a.role = 'شيخ' and not pa_lect_match(ac.data->>'lect', a.name)) then return jsonb_build_object('ok',false,'msg','اختر الدرس من قائمة دروسك'); end if;
   if not (coalesce((ac.data->>'daily')::boolean, false) or (ac.data->'days') @> to_jsonb(dw)) then
     return jsonb_build_object('ok',false,'msg','التسجيل متاح في يوم هذا الدرس فقط'); end if;
   if exists (select 1 from sermon_recs where act_id = ac.id and kind = 'lesson' and fri = t) then
     return jsonb_build_object('ok',false,'msg','سُجّل هذا الدرس اليوم، ولا يمكن تسجيله مرة ثانية'); end if;
   if (select count(*) from sermon_tickets where account_id = a.id and kind = 'lesson' and fri = t) >= 10 then
-    return jsonb_build_object('ok',false,'msg','تجاوزتم عدد المحاولات اليوم'); end if;
+    return jsonb_build_object('ok',false,'msg','تجاوزت عدد المحاولات اليوم'); end if;
   mos := coalesce((select m->>'name' from refs r, jsonb_array_elements(r.data->'list') m where r.id = 'mosques' and m->>'id' = ac.data->>'mosque'), ac.data->>'mosRaw', '');
   insert into sermon_tickets(account_id, comm, mosque, fri, closes, kind, act_id) values (a.id, a.comm, mos, t, now() + interval '75 minutes', 'lesson', ac.id) returning id into tid;
   return jsonb_build_object('ok', true, 'ticket', tid, 'now', now(), 'closes', now() + interval '75 minutes', 'mosque', mos);

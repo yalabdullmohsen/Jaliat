@@ -16,13 +16,13 @@ test("الرقم المدني: 12 رقمًا، أوله 1-3، وتاريخ مي�
   for (const bad of ["29001011234", "2900101123456", "490010112345", "290133112345", "290230112345", "abc", ""]) assert.equal(SR.civilOk(bad), false, bad);
   assert.equal(SR.digits("٢٩٠٠١٠١١٢٣٤٥"), "290010112345");
   const R = full(); R.civil = "12345"; assert.equal(SR.check(R, 0, TODAY).civil, "الرقم المدني 12 رقمًا");
-  R.civil = "290230112345"; assert.equal(SR.check(R, 0, TODAY).civil, "الرقم المدني غير صحيح، راجعوه");
+  R.civil = "290230112345"; assert.equal(SR.check(R, 0, TODAY).civil, "الرقم المدني غير صحيح، راجعه");
 });
 
 test("لا إرسال بلا عنوان ولا بلا عنصر في كل خطبة، والنشاط يكفيه محور واحد", () => {
   const R = full(); assert.equal(SR.firstBad(R, TODAY), -1);
   R.title = " "; assert.equal(SR.firstBad(R, TODAY), 1); assert.ok(SR.check(R, 1, TODAY).title);
-  R.title = "فضل بر الوالدين"; R.second = ["  "]; assert.equal(SR.check(R, 1, TODAY).second, "أضيفوا عنصرًا واحدًا على الأقل");
+  R.title = "فضل بر الوالدين"; R.second = ["  "]; assert.equal(SR.check(R, 1, TODAY).second, "أضف عنصرًا واحدًا على الأقل");
   R.first = [""]; assert.ok(SR.check(R, 1, TODAY).first);
   const A = full(); A.kind = "نشاط"; A.second = [""]; A.day = "2026-11-25"; assert.equal(SR.firstBad(A, TODAY), -1); assert.deepEqual(SR.payload(A).second, []);
 });
@@ -84,7 +84,7 @@ test("الخادم: تحقق إلزامي، RLS بلا وصول مباشر، و�
   assert.match(m, /revoke all on table public\.sermon_reports from public, anon, authenticated;/);
   assert.doesNotMatch(m, /create policy/i, "لا سياسة = لا قراءة مباشرة");
   assert.match(m, /declare a portal_accounts := pa_acc\(p_s\);/);
-  for (const s of ["if not sr_civil_ok(civ) then", "أضيفوا عنصرًا واحدًا على الأقل في الخطبة الأولى", "أضيفوا عنصرًا واحدًا على الأقل في الخطبة الثانية", "اكتبوا عنوان الخطبة", "extract(isodow from d) <> 5"]) assert.ok(m.includes(s), s);
+  for (const s of ["if not sr_civil_ok(civ) then", "أضف عنصرًا واحدًا على الأقل في الخطبة الأولى", "أضف عنصرًا واحدًا على الأقل في الخطبة الثانية", "اكتب عنوان الخطبة", "extract(isodow from d) <> 5"]) assert.ok(m.includes(s), s);
   assert.match(m, /left\(x, length\(pfx\)\) <> pfx/, "مرفق من حساب آخر مرفوض");
   assert.match(m, /'civil', case when sup then s\.civil else '••••••••' \|\| right\(s\.civil, 4\) end/);
   assert.match(m, /sup boolean := coalesce\(my_role\(\) in \('admin', 'editor'\), false\) and dept_ok\('com_m'\)/);

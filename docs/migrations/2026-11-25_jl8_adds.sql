@@ -36,8 +36,8 @@ declare d record; k int;
 begin for d in select x->>'comm' comm, x->>'no' no, (x->>'end')::date e from refs r, jsonb_array_elements(r.data->'list') x
   where r.id = 'docs' and x->>'end' ~ '^\d{4}-\d{2}-\d{2}$' and (x->>'end')::date - (now() at time zone 'Asia/Kuwait')::date in (14, 3, 0) loop
     k := d.e - (now() at time zone 'Asia/Kuwait')::date;
-    if k = 0 then perform portal_notify(d.comm, 'انتهت موافقتكم اليوم', 'الموافقة ' || d.no || ' تنتهي اليوم ' || to_char(d.e,'DD/MM/YYYY') || '. اختاروا «تجديد» من البوابة');
-    else perform portal_notify(d.comm, 'موافقة تقترب من نهايتها', 'الموافقة ' || d.no || ' تنتهي ' || to_char(d.e,'DD/MM/YYYY') || '. اختاروا «تجديد» من البوابة'); end if;
+    if k = 0 then perform portal_notify(d.comm, 'انتهت موافقتك اليوم', 'الموافقة ' || d.no || ' تنتهي اليوم ' || to_char(d.e,'DD/MM/YYYY') || '. اختر «تجديد» من البوابة');
+    else perform portal_notify(d.comm, 'موافقة تقترب من نهايتها', 'الموافقة ' || d.no || ' تنتهي ' || to_char(d.e,'DD/MM/YYYY') || '. اختر «تجديد» من البوابة'); end if;
   end loop; end $function$;
 
 commit;

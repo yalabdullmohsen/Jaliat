@@ -25,7 +25,7 @@ test("أخطاء الخادم في التجديد وإزالة النائب تظ
 
 test("الدرس المطلوب من القسم: زر الإرسال ورسالة الاسم بصيغة الدرس", () => {
   assert.match(js, /\(LREQ\?"إرسال الدرس للقسم":"إرسال الخطبة للقسم"\)/);
-  assert.match(js, /err\(LREQ\|\|SMODE==="lesson"\?"اكتبوا اسم المحاضر":"اكتبوا اسم الخطيب","ers"\)/);
+  assert.match(js, /err\(LREQ\|\|SMODE==="lesson"\?"اكتب اسم المحاضر":"اكتب اسم الخطيب","ers"\)/);
 });
 
 test("رحلة الطلب بلا مراحل تعرض رسالة بدل الانهيار", () => {
@@ -51,5 +51,5 @@ test("التواريخ بالتقويم الميلادي في كل اللغات�
 
 test("زر البحث في الرأس يتبع لغة البوابة بعد تبديلها", () => {
   const nav = fs.readFileSync(require.resolve("../../portal-nav.js"), "utf8");
-  assert.match(nav, /const ps = \$\("pn-s"\); ps\.setAttribute\("aria-label", _t\("بحث"\)\); ps\.querySelector\("span"\)\.textContent = _t\("ابحثوا برقم أو اسم"\)/);
+  assert.match(nav, /const ps = \$\("pn-s"\); ps\.setAttribute\("aria-label", _t\("بحث"\)\); ps\.querySelector\("span"\)\.textContent = _t\("ابحث برقم أو اسم"\)/);
 });

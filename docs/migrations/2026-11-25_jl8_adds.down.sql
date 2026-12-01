@@ -13,6 +13,6 @@ AS $function$
 declare d record;
 begin for d in select x->>'comm' comm, x->>'no' no, (x->>'end')::date e from refs r, jsonb_array_elements(r.data->'list') x
   where r.id = 'docs' and x->>'end' ~ '^\d{4}-\d{2}-\d{2}$' and (x->>'end')::date - (now() at time zone 'Asia/Kuwait')::date in (14, 3) loop
-    perform portal_notify(d.comm, 'موافقة تقترب من نهايتها', 'الموافقة ' || d.no || ' تنتهي ' || to_char(d.e,'DD/MM/YYYY') || '. اختاروا «تجديد» من البوابة');
+    perform portal_notify(d.comm, 'موافقة تقترب من نهايتها', 'الموافقة ' || d.no || ' تنتهي ' || to_char(d.e,'DD/MM/YYYY') || '. اختر «تجديد» من البوابة');
   end loop; end $function$;
 commit;

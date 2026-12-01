@@ -41,7 +41,7 @@ test("الاسم عربي أو لاتيني بلا أرقام", () => {
 
 test("الطلب: الحقول المتغيرة فقط، والشيخ لا يُرسل آيباناً", () => {
   const cur = { name: "Test Sheikh", phone: "55500001" };
-  assert.deepEqual(PP.build({ name: "Test Sheikh", phone: "55500001" }, cur, false), { err: "لم تغيّروا أي بيان" });
+  assert.deepEqual(PP.build({ name: "Test Sheikh", phone: "55500001" }, cur, false), { err: "لم تغيّر أي بيان" });
   assert.deepEqual(PP.build({ phone: "+965 6000 0001" }, cur, false), { p: { phone: "60000001" } });
   assert.deepEqual(PP.build({ iban: IBAN }, cur, false), { err: "الآيبان للخطيب فقط" }, "الشيخ: الآيبان مرفوض");
   assert.deepEqual(PP.build({ iban: IBAN.toLowerCase() }, cur, true), { p: { iban: IBAN } }, "الخطيب: مقبول");

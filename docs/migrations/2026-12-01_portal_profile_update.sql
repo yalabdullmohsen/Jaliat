@@ -52,7 +52,7 @@ create or replace function public.pa_is_khatib(c text) returns boolean language 
 -- فحص قيم الطلب الجديدة: يرجع رسالة الخطأ أو null. الاسم عربي أو لاتيني، الهاتف كويتي 8 أرقام، المدني 12 رقمًا، الآيبان للخطيب فقط
 create or replace function public.pa_profile_check(n jsonb, p_khatib boolean) returns text language plpgsql immutable set search_path to 'public', 'pg_temp' as $f$
 begin
-  if n ? 'name' and (length(n->>'name') < 5 or length(n->>'name') > 80 or n->>'name' !~ '^[؀-ۿA-Za-z .''-]+$' or n->>'name' ~ '[0-9٠-٩۰-۹]' or n->>'name' !~ '[ء-يA-Za-z]') then return 'اكتبوا الاسم كاملاً بحروف عربية أو لاتينية'; end if;
+  if n ? 'name' and (length(n->>'name') < 5 or length(n->>'name') > 80 or n->>'name' !~ '^[؀-ۿA-Za-z .''-]+$' or n->>'name' ~ '[0-9٠-٩۰-۹]' or n->>'name' !~ '[ء-يA-Za-z]') then return 'اكتب الاسم كاملاً بحروف عربية أو لاتينية'; end if;
   if n ? 'phone' and n->>'phone' !~ '^[24569][0-9]{7}$' then return 'رقم الهاتف الكويتي 8 أرقام'; end if;
   if n ? 'civil' and n->>'civil' !~ '^[0-9]{12}$' then return 'الرقم المدني 12 رقماً'; end if;
   if n ? 'iban' and not p_khatib then return 'الآيبان للخطيب فقط'; end if;
@@ -95,10 +95,10 @@ begin
     select upper(replace(coalesce(iban, ''), ' ', '')) into ib from khatib_bank where cid = a.civil;
     if v <> coalesce(ib, '') then n := n || jsonb_build_object('iban', v); o := o || jsonb_build_object('iban', coalesce(ib, '')); end if;
   end if;
-  if n = '{}'::jsonb then return jsonb_build_object('ok', false, 'msg', 'لم تغيّروا أي بيان'); end if;
+  if n = '{}'::jsonb then return jsonb_build_object('ok', false, 'msg', 'لم تغيّر أي بيان'); end if;
   m := pa_profile_check(n, kh); if m is not null then return jsonb_build_object('ok', false, 'msg', m); end if;
-  if exists (select 1 from portal_profile_requests where account_id = a.id and status = 'pending') then return jsonb_build_object('ok', false, 'msg', 'لديكم طلب تحديث قيد المراجعة، ألغوه أولاً لتقديم طلب جديد'); end if;
-  if (select count(*) from portal_profile_requests where account_id = a.id and created_at > now() - interval '1 day') >= 5 then return jsonb_build_object('ok', false, 'msg', 'طلبات كثيرة، حاولوا غداً'); end if;
+  if exists (select 1 from portal_profile_requests where account_id = a.id and status = 'pending') then return jsonb_build_object('ok', false, 'msg', 'لديك طلب تحديث قيد المراجعة، ألغه أولاً لتقديم طلب جديد'); end if;
+  if (select count(*) from portal_profile_requests where account_id = a.id and created_at > now() - interval '1 day') >= 5 then return jsonb_build_object('ok', false, 'msg', 'طلبات كثيرة، حاول غداً'); end if;
   insert into portal_profile_requests(account_id, comm, khatib, old_data, new_data) values (a.id, a.comm, kh, o, n);
   perform notify_team('portal_profile', 'طلب تحديث بيانات في بوابة إنجاز', a.name || ' · ' || coalesce(a.comm, ''), '#portal', null);
   return jsonb_build_object('ok', true);

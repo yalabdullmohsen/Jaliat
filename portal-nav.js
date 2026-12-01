@@ -54,7 +54,7 @@ if (typeof window !== "undefined" && typeof draw === "function") {
     const av = $("av"); if (av) { av.setAttribute("aria-label", _t("حسابي")); av.title = _t("حسابي"); av.classList.toggle("on", tab === "me"); }
     if (!$("pn-s")) { const b = document.createElement("button"); b.type = "button"; b.id = "pn-s"; b.className = "pn-s"; b.setAttribute("data-pnsearch", ""); b.innerHTML = svg("search") + '<span></span>';
       const lg = $("lgb"); if (lg && lg.parentNode) lg.parentNode.insertBefore(b, lg); }
-    const ps = $("pn-s"); ps.setAttribute("aria-label", _t("بحث")); ps.querySelector("span").textContent = _t("ابحثوا برقم أو اسم"); ps.hidden = !S_; };
+    const ps = $("pn-s"); ps.setAttribute("aria-label", _t("بحث")); ps.querySelector("span").textContent = _t("ابحث برقم أو اسم"); ps.hidden = !S_; };
   const _vMe = vMe; vMe = function () { return tab === "permits" ? vPermits() : _vMe(); };
 
   /* ===== التصاريح ===== */
@@ -70,7 +70,7 @@ if (typeof window !== "undefined" && typeof draw === "function") {
   function vPermits() { const L = pmList(), G = { now: [], old: [], off: [] }; L.forEach(p => { const s = PN.pstate(p, today()).st; G[s === "ساري" ? "now" : s === "ملغى" ? "off" : "old"].push(p); });
     G.now.sort((a, b) => String(a.until).localeCompare(String(b.until)));
     const sec = (k, t) => G[k].length ? '<h2 class="sec-h">' + _t(t) + ' <span class="sub">(' + G[k].length + ')</span></h2><div class="card list">' + G[k].map(pmRow).join("") + '</div>' : '';
-    return '<div class="hello"><h1>' + _t("التصاريح") + '</h1><p>' + (SH() ? _t("تصاريحكم في آخر سنة") : _t("تصاريح أنشطة الجالية في آخر سنة")) + '</p></div>' + soonCard(L) +
+    return '<div class="hello"><h1>' + _t("التصاريح") + '</h1><p>' + (SH() ? _t("تصاريحك في آخر سنة") : _t("تصاريح أنشطة الجالية في آخر سنة")) + '</p></div>' + soonCard(L) +
       (L.length ? sec("now", "سارية") + sec("old", "منتهية") + sec("off", "ملغاة") : '<div class="card empty">' + _t("لا توجد تصاريح في آخر سنة.") + '</div>'); }
 
   /* ===== التفاصيل في النافذة الواحدة (sheet) ===== */

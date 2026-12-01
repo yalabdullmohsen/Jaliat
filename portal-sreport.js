@@ -48,34 +48,34 @@ const SR = {
   /* الأخطاء لكل حقل في خطوة (أو كلها إن step == null): { حقل: رسالة } */
   check(R, step, today) { const E = {}, at = s => step == null || step === s, fri = R.kind === SR.FRI;
     if (at(0)) {
-      if (![SR.FRI, "نشاط"].includes(R.kind)) E.kind = "اختاروا نوع التقرير";
-      if (R.khatib.trim().split(/\s+/).filter(Boolean).length < 2) E.khatib = "اكتبوا اسم الخطيب الثنائي على الأقل";
-      if (!SR.usesCopyCivil(R)) { const c = SR.digits(R.civil); if (c.length !== 12) E.civil = "الرقم المدني 12 رقمًا"; else if (!SR.civilOk(c)) E.civil = "الرقم المدني غير صحيح، راجعوه"; }
-      if (R.mosque.trim().length < 2) E.mosque = R.mnew ? "اكتبوا اسم المسجد" : "اختاروا المسجد";
-      if (R.mnew && !R.gov) E.gov = "اختاروا المحافظة";
+      if (![SR.FRI, "نشاط"].includes(R.kind)) E.kind = "اختر نوع التقرير";
+      if (R.khatib.trim().split(/\s+/).filter(Boolean).length < 2) E.khatib = "اكتب اسم الخطيب الثنائي على الأقل";
+      if (!SR.usesCopyCivil(R)) { const c = SR.digits(R.civil); if (c.length !== 12) E.civil = "الرقم المدني 12 رقمًا"; else if (!SR.civilOk(c)) E.civil = "الرقم المدني غير صحيح، راجعه"; }
+      if (R.mosque.trim().length < 2) E.mosque = R.mnew ? "اكتب اسم المسجد" : "اختر المسجد";
+      if (R.mnew && !R.gov) E.gov = "اختر المحافظة";
       const d = SR.dateOf(R.day), t = SR.dateOf(today);
-      if (!d) E.day = "اختاروا التاريخ";
+      if (!d) E.day = "اختر التاريخ";
       else if (d > t) E.day = "التاريخ بعد اليوم";
       else if ((t - d) / 864e5 > 120) E.day = "التاريخ أقدم من 120 يومًا";
       else if (fri && d.getDay() !== 5) E.day = "تاريخ خطبة الجمعة يوافق يوم جمعة";
     }
     if (at(1)) {
-      if (R.title.trim().length < 3) E.title = "اكتبوا عنوان الخطبة";
-      if (!R.axis) E.axis = "اختاروا المحور";
-      if (!SR.items(R.first).length) E.first = "أضيفوا عنصرًا واحدًا على الأقل";
-      if (fri && !SR.items(R.second).length) E.second = "أضيفوا عنصرًا واحدًا على الأقل";
+      if (R.title.trim().length < 3) E.title = "اكتب عنوان الخطبة";
+      if (!R.axis) E.axis = "اختر المحور";
+      if (!SR.items(R.first).length) E.first = "أضف عنصرًا واحدًا على الأقل";
+      if (fri && !SR.items(R.second).length) E.second = "أضف عنصرًا واحدًا على الأقل";
     }
     if (at(2)) {
-      const a = SR.int(R.attend, 0, 20000); if (a === null) E.attend = "اكتبوا العدد التقريبي"; else if (Number.isNaN(a)) E.attend = "العدد غير صحيح";
+      const a = SR.int(R.attend, 0, 20000); if (a === null) E.attend = "اكتب العدد التقريبي"; else if (Number.isNaN(a)) E.attend = "العدد غير صحيح";
       if (Number.isNaN(SR.int(R.lang_pct, 0, 100))) E.lang_pct = "النسبة من 0 إلى 100";
       if (Number.isNaN(SR.int(R.minutes, 1, 180))) E.minutes = "المدة من 1 إلى 180 دقيقة";
-      if (!["كاملة", "ملخص", "لا"].includes(R.trans)) E.trans = "اختاروا حالة الترجمة";
-      else if (R.trans !== "لا" && !R.trans_lang.trim()) E.trans_lang = "اكتبوا لغة الترجمة";
+      if (!["كاملة", "ملخص", "لا"].includes(R.trans)) E.trans = "اختر حالة الترجمة";
+      else if (R.trans !== "لا" && !R.trans_lang.trim()) E.trans_lang = "اكتب لغة الترجمة";
       if (Number.isNaN(SR.int(R.converts, 0, 1000))) E.converts = "العدد غير صحيح";
     }
-    if (at(3)) for (const k of ["r_time", "r_prep", "r_inter"]) if (!(+R[k] >= 1 && +R[k] <= 5)) E[k] = "اختاروا تقييمًا من 1 إلى 5";
-    if (at(4)) { if ((R.files || []).some(f => !f.path)) E.files = "انتظروا اكتمال رفع المرفقات";
-      if ((R.media || []).some(m => !m.path)) E.media = "انتظروا اكتمال رفع الصور والمقاطع، أو احذفوا ما تعذّر رفعه"; }
+    if (at(3)) for (const k of ["r_time", "r_prep", "r_inter"]) if (!(+R[k] >= 1 && +R[k] <= 5)) E[k] = "اختر تقييمًا من 1 إلى 5";
+    if (at(4)) { if ((R.files || []).some(f => !f.path)) E.files = "انتظر اكتمال رفع المرفقات";
+      if ((R.media || []).some(m => !m.path)) E.media = "انتظر اكتمال رفع الصور والمقاطع، أو احذف ما تعذّر رفعه"; }
     return E; },
   /* أول خطوة فيها خطأ، أو -1 */
   firstBad(R, today) { for (let s = 0; s < SR.STEPS.length; s++) if (Object.keys(SR.check(R, s, today)).length) return s; return -1; },
@@ -126,13 +126,13 @@ if (typeof window !== "undefined" && typeof vMsg === "function") {
         fl("kind", _t("نوع التقرير"), seg("kind", [[SR.FRI, _t("خطبة جمعة")], ["نشاط", _t("نشاط")]]), _t("خطبة الجمعة أو نشاط دعوي آخر")) +
         '<div class="g2">' + fl("khatib", _t("اسم الخطيب"), inp("khatib", ' autocomplete="off"'), _t("مثال: محمد عبد الله الأنصاري")) +
         fl("civil", _t("الرقم المدني للخطيب"), inp("civil", ' inputmode="numeric" dir="ltr" maxlength="12" autocomplete="off"'), SR.usesCopyCivil(R) ? _t("مطابق للتقرير السابق (ينتهي بـ {0})", e(R.copy_tail)) : _t("12 رقمًا كما في البطاقة المدنية")) + '</div>' +
-        fl("mosque", _t("المسجد"), '<select data-srmos>' + '<option value="">' + _t("اختاروا المسجد") + '</option>' + M.map(m => '<option' + (sel === m.name ? " selected" : "") + ' value="' + e(m.name) + '">' + e(m.name) + '</option>').join("") +
+        fl("mosque", _t("المسجد"), '<select data-srmos>' + '<option value="">' + _t("اختر المسجد") + '</option>' + M.map(m => '<option' + (sel === m.name ? " selected" : "") + ' value="' + e(m.name) + '">' + e(m.name) + '</option>').join("") +
           '<option value="__new"' + (R.mnew ? " selected" : "") + '>' + _t("مسجد آخر (إضافة جديد)") + '</option></select>' + (R.mnew ? inp("mosque", ' class="sr-mt" autocomplete="off"') : ''), R.mnew ? _t("مثال: مسجد الفاروق") : _t("من مساجد الجالية السابقة")) +
         '<div class="g2">' + fl("area", _t("المنطقة"), inp("area", ' autocomplete="off"'), _t("مثال: الجابرية"), 1) +
-        fl("gov", _t("المحافظة"), '<select data-sr="gov"><option value="">' + _t("اختاروا المحافظة") + '</option>' + SR.GOVS.map(g => '<option value="' + e(g) + '"' + (R.gov === g ? " selected" : "") + '>' + _t(g) + '</option>').join("") + '</select>', _t("تُعبّأ من المسجد عند اختياره")) + '</div>' +
+        fl("gov", _t("المحافظة"), '<select data-sr="gov"><option value="">' + _t("اختر المحافظة") + '</option>' + SR.GOVS.map(g => '<option value="' + e(g) + '"' + (R.gov === g ? " selected" : "") + '>' + _t(g) + '</option>').join("") + '</select>', _t("تُعبّأ من المسجد عند اختياره")) + '</div>' +
         fl("day", fri ? _t("تاريخ الخطبة") : _t("تاريخ النشاط"), inp("day", ' type="date" dir="ltr" max="' + today() + '"'), fri ? _t("يوم الجمعة الذي أُلقيت فيه الخطبة") : _t("يوم إقامة النشاط")); }
     if (s === 1) return fl("title", fri ? _t("عنوان الخطبة") : _t("عنوان النشاط"), inp("title", ' autocomplete="off"'), _t("مثال: فضل بر الوالدين")) +
-      fl("axis", _t("المحور"), '<div class="sr-chips">' + SR.AXES.map(a => '<button type="button" data-srset="axis" data-srv="' + e(a) + '" class="' + (R.axis === a ? "on" : "") + '">' + _t(a) + '</button>').join("") + '</div>', _t("اختاروا المحور الأقرب لموضوع الخطبة")) +
+      fl("axis", _t("المحور"), '<div class="sr-chips">' + SR.AXES.map(a => '<button type="button" data-srset="axis" data-srv="' + e(a) + '" class="' + (R.axis === a ? "on" : "") + '">' + _t(a) + '</button>').join("") + '</div>', _t("اختر المحور الأقرب لموضوع الخطبة")) +
       fl("goal", _t("الهدف الرئيس"), inp("goal", ' autocomplete="off"'), _t("مثال: تعزيز صلة الرحم بين أبناء الجالية"), 1) +
       fl("first", fri ? _t("عناصر الخطبة الأولى") : _t("محاور النشاط"), list("first", _t("مثال: منزلة الوالدين في القرآن")), _t("بند لكل عنصر، بالترتيب")) +
       (fri ? fl("second", _t("عناصر الخطبة الثانية"), list("second", _t("مثال: صور من البر في حياة الصحابة")), _t("بند لكل عنصر، بالترتيب")) : '') +
@@ -150,8 +150,8 @@ if (typeof window !== "undefined" && typeof vMsg === "function") {
       fl("issues", _t("ملاحظات أو صعوبات"), txt("issues", 3), _t("مثال: ضعف الصوت، ضيق المكان، تأخر المترجم"), 1) +
       fl("needs", _t("احتياجات من القسم"), txt("needs", 3), _t("مثال: كتيبات مترجمة، مكبر صوت"), 1);
     if (s === 4) { FILES = V.R.files;
-      return fl("rec", _t("هل يوجد تسجيل للخطبة؟"), seg("rec", [["نعم", _t("نعم")], ["لا", _t("لا")]]), _t("أرفقوا التسجيل هنا، أو سجّلوه من «تسجيل خطبة أو درس»"), 1) +
-        fl("media", _t("صور ومقاطع من الخطبة أو النشاط"), mediaBox("d"), _t("صوّروا الخطيب أثناء الخطبة، أو الحضور، أو الدرس"), 1) +
+      return fl("rec", _t("هل يوجد تسجيل للخطبة؟"), seg("rec", [["نعم", _t("نعم")], ["لا", _t("لا")]]), _t("أرفق التسجيل هنا، أو سجّله من «تسجيل خطبة أو درس»"), 1) +
+        fl("media", _t("صور ومقاطع من الخطبة أو النشاط"), mediaBox("d"), _t("صوّر الخطيب أثناء الخطبة، أو الحضور، أو الدرس"), 1) +
         fl("files", _t("ملفات أخرى"), attBox(2), _t("التسجيل الصوتي ونص الخطبة (PDF). الملف حتى 10 ميغابايت، والصوت حتى 50 ميغابايت."), 1) + summary(); } }
 
   function summary() { const R = V.R, n = SR.items(R.first).length, m = SR.items(R.second).length;
@@ -160,7 +160,7 @@ if (typeof window !== "undefined" && typeof vMsg === "function") {
 
   function wizard() { const s = V.R.step, N = SR.STEPS.length;
     return '<div class="card pad sr">' +
-      '<div class="sr-top"><b>' + (V.R.kind === SR.FRI ? _t("تقرير خطبة الجمعة") : _t("تقرير نشاط")) + '</b><span class="sr-saved">' + ic("save") + _t("المسودة محفوظة على جهازكم") + '</span></div>' +
+      '<div class="sr-top"><b>' + (V.R.kind === SR.FRI ? _t("تقرير خطبة الجمعة") : _t("تقرير نشاط")) + '</b><span class="sr-saved">' + ic("save") + _t("المسودة محفوظة على جهازك") + '</span></div>' +
       '<ol class="sr-steps" aria-label="' + e(_t("خطوات التقرير")) + '">' + SR.STEPS.map((t, i) => '<li class="' + (i < s ? "done" : i === s ? "on" : "") + '"><button type="button" data-srgo="' + i + '"' + (i === s ? ' aria-current="step"' : '') + '><i>' + (i < s ? ic("ok") : i + 1) + '</i><span>' + _t(t) + '</span></button></li>').join("") + '</ol>' +
       '<div class="sr-bar" role="progressbar" aria-valuemin="1" aria-valuemax="' + N + '" aria-valuenow="' + (s + 1) + '"><i style="width:' + ((s + 1) / N * 100) + '%"></i></div>' +
       '<h3 class="sr-st">' + _t("الخطوة {0} من {1}: {2}", s + 1, N, _t(SR.STEPS[s])) + '</h3>' + stepBody(s) +
@@ -168,11 +168,11 @@ if (typeof window !== "undefined" && typeof vMsg === "function") {
       '<div class="sr-nav">' + (s ? '<button type="button" class="btn s" data-srprev>' + _t("السابق") + '</button>' : '<button type="button" class="btn ghost" data-srreset>' + _t("تقرير جديد") + '</button>') +
       (s < N - 1 ? '<button type="button" class="btn p" data-srnext>' + _t("التالي") + '</button>' : '<button type="button" class="btn p" data-srsend' + (V.busy ? ' disabled' : '') + '>' + (V.busy ? _t("جارٍ الإرسال…") : _t("إرسال التقرير")) + '</button>') + '</div></div>'; }
 
-  function remindCard() { return '<div class="card note-card sr-rem">' + ic("bell") + '<div class="tx"><b>' + _t("تقرير خطبة الجمعة") + '</b><span>' + _t("لم يُرسل تقرير خطبة الجمعة الماضية بعد. أرسلوه قبل نهاية السبت.") + '</span></div><button type="button" class="btn p sm" data-srstart>' + _t("ابدأ") + '</button></div>'; }
+  function remindCard() { return '<div class="card note-card sr-rem">' + ic("bell") + '<div class="tx"><b>' + _t("تقرير خطبة الجمعة") + '</b><span>' + _t("لم يُرسل تقرير خطبة الجمعة الماضية بعد. أرسله قبل نهاية السبت.") + '</span></div><button type="button" class="btn p sm" data-srstart>' + _t("ابدأ") + '</button></div>'; }
   const stPill = r => r.status === "معتمد" ? '<span class="pill">' + _t("معتمد") + '</span>' : r.status === "ملاحظة" ? '<span class="pill w">' + _t("ملاحظة") + '</span>' : '<span class="pill mu">' + _t("قيد المراجعة") + '</span>';
   function home() { const L = (V.ctx && V.ctx.reports) || [];
     return (V.ctx && SR.remindDue(today(), L) ? remindCard() : '') +
-      '<div class="card pad sr-home"><div><b>' + _t("تقرير الخطبة") + '</b><p class="note">' + _t("بدلاً من النموذج الورقي: بيانات الخطبة وعناصرها وحضورها وأثرها في خمس خطوات، وتُحفظ مسودة على جهازكم أولًا بأول.") + '</p></div>' +
+      '<div class="card pad sr-home"><div><b>' + _t("تقرير الخطبة") + '</b><p class="note">' + _t("بدلاً من النموذج الورقي: بيانات الخطبة وعناصرها وحضورها وأثرها في خمس خطوات، وتُحفظ مسودة على جهازك أولًا بأول.") + '</p></div>' +
       '<button type="button" class="btn p" data-srstart>' + ic("doc") + _t("تقرير جديد") + '</button></div>' +
       (L.length ? '<div class="sec"><h2>' + _t("تقارير سابقة") + '</h2></div><div class="card list">' + L.map(r => '<div class="row"><div class="tx"><b><bdi>' + e(r.title) + '</bdi></b><span class="sub">' + e(r.mosque) + ' · ' + fd(r.day) + ' · ' + e(r.khatib) + '</span>' +
         (r.note ? '<div class="rep"><b>' + _t("ملاحظة المشرف") + '</b>' + e(r.note) + '</div>' : '') + '</div><div class="act">' + stPill(r) + '<button type="button" class="btn ghost sm" data-srcopy="' + e(r.id) + '" aria-label="' + e(_t("نسخ من هذه الخطبة")) + '">' + ic("copy") + _t("نسخ") + '</button></div></div>' + addRow(r)).join("") + '</div>' : '') +
@@ -269,7 +269,7 @@ if (typeof window !== "undefined" && typeof vMsg === "function") {
     for (const f0 of files) { const k = SR.mediaKind(f0);
       if (!k) { say("المسموح صور أو مقاطع mp4 وmov"); continue; }
       if (L.length >= SR.MEDIA_MAX) { say("الصور والمقاطع أكثر من المسموح (30)"); break; }
-      if (k === "video" && f0.size > SR.VID_MAX) { say("المقطع أكبر من 50 ميغابايت. قصّروه أو صوّروا بدقة أقل."); continue; }
+      if (k === "video" && f0.size > SR.VID_MAX) { say("المقطع أكبر من 50 ميغابايت. قصّره أو صوّر بدقة أقل."); continue; }
       const m = { kind: k, path: "", tag: "", p: 0 }; L.push(m); mdSet(sc, L); mdDraw(sc);
       if (k === "image") { const f = await shrink(f0); m.file = f.type ? f : new File([f], "img.jpg", { type: "image/jpeg" }); m.th = await imgTh(m.file); }
       else { m.file = f0; const meta = await vidMeta(f0); m.dur = meta.dur; m.th = meta.th; m.pblob = meta.blob; }
@@ -283,20 +283,20 @@ if (typeof window !== "undefined" && typeof vMsg === "function") {
   function shMine() { if (V.mine === null) { V.mine = []; rpc("portal_me_sreports_mine", { p_s: S_ }).then(j => { if (!j || !Array.isArray(j.reports)) throw new Error((j && j.msg) || "portal_me_sreports_mine: unexpected response"); V.mine = j.reports; staleOk("sreports"); if (tab === "home") redraw(); }).catch(x => staleSet("sreports", x, () => { V.mine = null; })); return ""; }
     const L = V.mine.filter(r => r.status !== "معتمد"); if (!L.length) return "";
     return '<div class="sec"><h2>' + _t("تقاريري بانتظار الاعتماد") + '</h2></div><div class="card list">' + L.map(r => '<div class="row"><div class="tx"><b><bdi>' + e(r.title) + '</bdi></b><span class="sub">' + e(r.mosque) + ' · ' + fd(r.day) + '</span></div><div class="act">' + stPill(r) + '</div></div>' + addRow(r)).join("") + '</div>'; }
-  async function addSave(id, b) { const A = V.add[id]; if (!A || A.busy) return; if (A.list.some(m => !m.path)) { A.msg = "انتظروا اكتمال رفع الصور والمقاطع، أو احذفوا ما تعذّر رفعه"; return redraw(); }
-    const M = SR.mediaOut(A.list); if (!M.length) { A.msg = "اختاروا صورة أو مقطعًا واحدًا على الأقل"; return redraw(); }
+  async function addSave(id, b) { const A = V.add[id]; if (!A || A.busy) return; if (A.list.some(m => !m.path)) { A.msg = "انتظر اكتمال رفع الصور والمقاطع، أو احذف ما تعذّر رفعه"; return redraw(); }
+    const M = SR.mediaOut(A.list); if (!M.length) { A.msg = "اختر صورة أو مقطعًا واحدًا على الأقل"; return redraw(); }
     A.busy = true; A.msg = ""; redraw();
     try { const r = await rpc("portal_me_sreport_media", { p_s: S_, p_id: +id, p_media: M }); delete V.add[id];
       for (const L of [(V.ctx && V.ctx.reports) || [], V.mine || []]) { const x = L.find(q => String(q.id) === String(id)); if (x) x.media_n = r && r.media_n; }
       redraw(); say("أُضيفت الصور والمقاطع إلى التقرير"); }
-    catch (x) { A.busy = false; A.msg = isNet(x) ? "تعذّر الاتصال، أعيدوا المحاولة عند عودة الشبكة" : (x.message || "تعذّر الحفظ"); redraw(); } }
+    catch (x) { A.busy = false; A.msg = isNet(x) ? "تعذّر الاتصال، أعد المحاولة عند عودة الشبكة" : (x.message || "تعذّر الحفظ"); redraw(); } }
   document.addEventListener("change", ev => { const t = ev.target;
     if (t.dataset && t.dataset.srmd) { const f = [...(t.files || [])]; t.value = ""; if (f.length) mdAdd(t.dataset.srmd, f); return; }
     if (t.dataset && t.dataset.srtag) { const [sc, i] = t.dataset.srtag.split("|"), m = mdList(sc)[+i]; if (m) { m.tag = t.value; if (sc === "d") save(); } } });
   document.addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; const D = b.dataset;
     if (D.srmv) { const [sc, i, d] = D.srmv.split("|"); mdSet(sc, SR.move(mdList(sc), +i, +d)); return mdDraw(sc); }
     if (D.srmrm) { const [sc, i] = D.srmrm.split("|"), L = mdList(sc); L.splice(+i, 1); return mdDraw(sc); }
-    if (D.srmdretry) { const [sc, i] = D.srmdretry.split("|"), m = mdList(sc)[+i]; if (m && m.file) mdRun(sc, m); else if (m) { mdList(sc).splice(+i, 1); mdDraw(sc); say("أعيدوا اختيار الملف ليُستأنف رفعه من حيث توقف"); } return; }
+    if (D.srmdretry) { const [sc, i] = D.srmdretry.split("|"), m = mdList(sc)[+i]; if (m && m.file) mdRun(sc, m); else if (m) { mdList(sc).splice(+i, 1); mdDraw(sc); say("أعد اختيار الملف ليُستأنف رفعه من حيث توقف"); } return; }
     if (D.sraddmd) { V.add[D.sraddmd] = { list: [], busy: false, msg: "" }; return redraw(); }
     if (D.sraddx) { delete V.add[D.sraddx]; return redraw(); }
     if (D.sraddsave) return addSave(D.sraddsave, b); }, true);
@@ -315,19 +315,19 @@ if (typeof window !== "undefined" && typeof vMsg === "function") {
   function go(s) { V.R.step = s; V.E = {}; V.msg = ""; save(); draw(); const c = document.querySelector(".sr"); if (c) c.scrollIntoView({ block: "start" }); }
 
   async function sendIt() { if (V.busy) return; const R = V.R, t = today(), bad = SR.firstBad(R, t);
-    if (bad >= 0) { V.E = SR.check(R, bad, t); V.msg = bad === R.step ? "" : "أكملوا الحقول الناقصة في هذه الخطوة"; if (bad !== R.step) { R.step = bad; save(); draw(); } showErrs(true); return; }
+    if (bad >= 0) { V.E = SR.check(R, bad, t); V.msg = bad === R.step ? "" : "أكمل الحقول الناقصة في هذه الخطوة"; if (bad !== R.step) { R.step = bad; save(); draw(); } showErrs(true); return; }
     V.busy = true; V.msg = ""; save(); redraw();
     try { const r = await rpc("portal_me_sreport", { p_s: S_, p: SR.payload(R) }); if (!r || !r.ok) throw new Error((r && r.msg) || "تعذّر الإرسال");
       SR.clearDraft(LS, comm()); V.R = null; V.busy = false; V.E = {}; FILES = []; V.ld = false; V.ctx = null;
       done(null, _t("وصل تقرير الخطبة"), _t("يراجعه المشرف في القسم، وتظهر ملاحظته هنا في «تقارير سابقة».")); }
-    catch (x) { V.busy = false; V.msg = isNet(x) ? "تعذّر الاتصال. التقرير محفوظ مسودة على جهازكم، أعيدوا الإرسال عند عودة الشبكة." : (x.message || "تعذّر الإرسال"); redraw(); showErrs(false); } }
+    catch (x) { V.busy = false; V.msg = isNet(x) ? "تعذّر الاتصال. التقرير محفوظ مسودة على جهازك، أعد الإرسال عند عودة الشبكة." : (x.message || "تعذّر الإرسال"); redraw(); showErrs(false); } }
 
   document.addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b || !b.closest("#app")) return; const D = b.dataset;
     if (D.srmode) { V.mode = D.srmode; return draw(); }
     if (D.srstart !== undefined) { if (tab !== "msg" || sub.msg !== "rep") { tab = "msg"; sub.msg = "rep"; } V.mode = "sr"; V.R = V.R || SR.loadDraft(LS, comm()) || SR.blank(today()); save(); return draw(); }
     if (D.srcopy) { const p = ((V.ctx && V.ctx.reports) || []).find(r => String(r.id) === D.srcopy); if (!p) return; V.R = SR.fromPrev(p, today()); V.E = {}; save(); return draw(); }
     if (!V.R || !b.closest(".sr")) return;
-    if (D.srreset !== undefined) { if (D.sure !== "1") { D.sure = "1"; b.textContent = _t("اضغطوا للتأكيد: تُحذف المسودة"); return; } SR.clearDraft(LS, comm()); V.R = null; V.E = {}; V.msg = ""; FILES = []; return draw(); }
+    if (D.srreset !== undefined) { if (D.sure !== "1") { D.sure = "1"; b.textContent = _t("اضغط للتأكيد: تُحذف المسودة"); return; } SR.clearDraft(LS, comm()); V.R = null; V.E = {}; V.msg = ""; FILES = []; return draw(); }
     if (D.srgo !== undefined) { const s = +D.srgo; if (s <= V.R.step) return go(s); for (let k = V.R.step; k < s; k++) { const E = SR.check(V.R, k, today()); if (Object.keys(E).length) { if (k !== V.R.step) go(k); V.E = E; return showErrs(true); } } return go(s); }
     if (D.srprev !== undefined) return go(V.R.step - 1);
     if (D.srnext !== undefined) { V.E = SR.check(V.R, V.R.step, today()); V.msg = ""; if (Object.keys(V.E).length) return showErrs(true); return go(V.R.step + 1); }

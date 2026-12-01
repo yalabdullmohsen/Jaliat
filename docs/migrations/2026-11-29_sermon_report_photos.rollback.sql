@@ -9,30 +9,30 @@ declare a portal_accounts := pa_acc(p_s); ex sermon_reports; k text := btrim(coa
   civ text := regexp_replace(coalesce(p->>'civil', ''), '\D', '', 'g'); d date; f1 jsonb := sr_items(p->'first'); f2 jsonb := sr_items(p->'second');
   fl jsonb; tr text := coalesce(nullif(p->>'trans', ''), 'لا'); dt jsonb; nid bigint; pfx text := 'portal/' || a.id || '/';
 begin
-  if k !~ '^[A-Za-z0-9-]{16,64}$' then raise exception 'تعذّر تجهيز الإرسال، أعيدوا فتح النموذج'; end if;
+  if k !~ '^[A-Za-z0-9-]{16,64}$' then raise exception 'تعذّر تجهيز الإرسال، أعد فتح النموذج'; end if;
   select * into ex from sermon_reports where client_key = k;
   if found then
     if ex.comm <> a.comm then raise exception 'تعذّر الإرسال'; end if;
     return jsonb_build_object('ok', true, 'id', ex.id, 'dup', true);
   end if;
-  if knd is null or knd not in ('خطبة جمعة', 'نشاط') then raise exception 'اختاروا نوع التقرير'; end if;
-  if length(btrim(coalesce(p->>'khatib', ''))) < 3 then raise exception 'اكتبوا اسم الخطيب كاملًا'; end if;
+  if knd is null or knd not in ('خطبة جمعة', 'نشاط') then raise exception 'اختر نوع التقرير'; end if;
+  if length(btrim(coalesce(p->>'khatib', ''))) < 3 then raise exception 'اكتب اسم الخطيب كاملًا'; end if;
   if civ = '' and (p->>'copy_of') ~ '^[0-9]+$' then
     select s.civil into civ from sermon_reports s where s.id = (p->>'copy_of')::bigint and s.comm = a.comm and s.khatib = btrim(p->>'khatib');
     civ := coalesce(civ, '');
   end if;
   if not sr_civil_ok(civ) then raise exception 'الرقم المدني للخطيب غير صحيح: 12 رقمًا'; end if;
-  if length(btrim(coalesce(p->>'mosque', ''))) < 2 then raise exception 'اختاروا المسجد'; end if;
+  if length(btrim(coalesce(p->>'mosque', ''))) < 2 then raise exception 'اختر المسجد'; end if;
   begin d := (p->>'day')::date; exception when others then d := null; end;
-  if d is null then raise exception 'اختاروا تاريخ الخطبة'; end if;
+  if d is null then raise exception 'اختر تاريخ الخطبة'; end if;
   if d > (now() at time zone 'Asia/Kuwait')::date or d < (now() at time zone 'Asia/Kuwait')::date - 120 then raise exception 'تاريخ الخطبة خارج المدة المسموحة'; end if;
   if knd = 'خطبة جمعة' and extract(isodow from d) <> 5 then raise exception 'تاريخ خطبة الجمعة يجب أن يوافق يوم جمعة'; end if;
-  if length(btrim(coalesce(p->>'title', ''))) < 3 then raise exception 'اكتبوا عنوان الخطبة'; end if;
-  if jsonb_array_length(f1) = 0 then raise exception 'أضيفوا عنصرًا واحدًا على الأقل في الخطبة الأولى'; end if;
-  if knd = 'خطبة جمعة' and jsonb_array_length(f2) = 0 then raise exception 'أضيفوا عنصرًا واحدًا على الأقل في الخطبة الثانية'; end if;
-  if tr not in ('كاملة', 'ملخص', 'لا') then raise exception 'اختاروا حالة الترجمة'; end if;
+  if length(btrim(coalesce(p->>'title', ''))) < 3 then raise exception 'اكتب عنوان الخطبة'; end if;
+  if jsonb_array_length(f1) = 0 then raise exception 'أضف عنصرًا واحدًا على الأقل في الخطبة الأولى'; end if;
+  if knd = 'خطبة جمعة' and jsonb_array_length(f2) = 0 then raise exception 'أضف عنصرًا واحدًا على الأقل في الخطبة الثانية'; end if;
+  if tr not in ('كاملة', 'ملخص', 'لا') then raise exception 'اختر حالة الترجمة'; end if;
   select coalesce(jsonb_agg(x), '[]') into fl from jsonb_array_elements_text(case when jsonb_typeof(p->'files') = 'array' then p->'files' else '[]' end) x;
-  if exists (select 1 from jsonb_array_elements_text(fl) x where left(x, length(pfx)) <> pfx or x !~ '^portal/[0-9a-f-]+/[0-9a-f-]+\.[a-z0-9]{2,4}$') then raise exception 'مرفق غير صالح، أعيدوا رفعه'; end if;
+  if exists (select 1 from jsonb_array_elements_text(fl) x where left(x, length(pfx)) <> pfx or x !~ '^portal/[0-9a-f-]+/[0-9a-f-]+\.[a-z0-9]{2,4}$') then raise exception 'مرفق غير صالح، أعد رفعه'; end if;
   if jsonb_array_length(fl) > 30 then raise exception 'المرفقات أكثر من المسموح (30)'; end if;
   dt := jsonb_strip_nulls(jsonb_build_object(
     'axis', left(nullif(btrim(p->>'axis'), ''), 60), 'goal', left(nullif(btrim(p->>'goal'), ''), 300),

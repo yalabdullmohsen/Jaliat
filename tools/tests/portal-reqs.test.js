@@ -32,7 +32,7 @@ test("التحميل: الفشل يظهر شريط «غير محدّث» ولا 
   const S = rd("portal-reqs.js");
   assert.match(S, /catch \(x\) \{ staleSet\("reqs", x/);
   assert.match(S, /setInterval\(\(\) => \{ if \(S_ && !document\.hidden && tab === "home"\) load\(true\); \}, 60e3\)/);
-  assert.match(rd("portal.html"), /<script src="portal-reqs\.js\?v=1"><\/script>/);
+  assert.match(rd("portal.html"), /<script src="portal-reqs\.js\?v=2"><\/script>/);
   assert.match(rd("tools/check-portal-i18n.py"), /'portal-reqs\.js'/);
 });
 

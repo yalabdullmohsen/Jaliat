@@ -50,11 +50,11 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
       M.items = j.items || []; M.at = Date.now(); staleOk("reqs"); }
     catch (x) { staleSet("reqs", x, () => { M.at = 0; }); }
     finally { M.busy = false; } fill(); }
-  const MARK = '<div class="sec"><h2>طلباتي</h2><span class="note">اضغطوا الطلب لمتابعة رحلته</span></div><div class="card list">';
+  const MARK = '<div class="sec"><h2>طلباتي</h2><span class="note">اضغط الطلب لمتابعة رحلته</span></div><div class="card list">';
   const _vHome = vHome;
   vHome = function () { const h = _vHome(); if (SH()) return h; setTimeout(load, 0); return h.replace(MARK, MARK.replace('<div class="card list">', '<div class="card list" id="mr-card">')); };
   const _vHomeSh = vHomeSh;
-  vHomeSh = function () { setTimeout(load, 0); const h = _vHomeSh(), k = '<div class="sec"><h2>تواصلوا معنا</h2>'; return h.includes(k) ? h.replace(k, '<div id="mr-sh"></div>' + k) : h + '<div id="mr-sh"></div>'; };
+  vHomeSh = function () { setTimeout(load, 0); const h = _vHomeSh(), k = '<div class="sec"><h2>تواصل معنا</h2>'; return h.includes(k) ? h.replace(k, '<div id="mr-sh"></div>' + k) : h + '<div id="mr-sh"></div>'; };
   setInterval(() => { if (S_ && !document.hidden && tab === "home") load(true); }, 60e3);
   document.addEventListener("visibilitychange", () => { if (S_ && !document.hidden && tab === "home") load(true); });
 }
