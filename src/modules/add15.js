@@ -54,8 +54,8 @@ function priorities(){
   const tent = (S.bks || []).filter(b => b.status === "مبدئي" && b.day >= TODAY && b.day <= addDays(TODAY, 3));
   if (tent.length) P.push({ w:70, k:"warn", t:`${tent.length} حجز قاعة مبدئي خلال 3 أيام يحتاج تأكيد`, s:"", act:{ go:"halls", l:"الحجوزات" } });
   if ((td === 6 || td === 0) && typeof SR !== "undefined") { const d = dOf(TODAY); d.setDate(d.getDate() - ((d.getDay() + 2) % 7)); const fri = isoOf(d); const miss = [...S.khatibs.keys()].filter(k => !SR.rows.has(fri + "|" + k)).length; if (miss && S.khatibs.size) P.push({ w:65, k:"t1", t:`سجّل خطب جمعة ${fmt(fri)} (${miss} غير مسجلة)`, s:"زر «تعبئة تلقائية» يسجّل الخطيب الأساسي لكل مسجد", act:{ go:"rewards", l:"المكافآت" } }); }
-  const miss = S.E.filter(e => e.live && (!e.mosque || !e.days.length || !e.time)).length;
-  if (miss) P.push({ w:50, k:"", t:`${miss} نشاط بياناته ناقصة (مسجد/يوم/وقت)`, s:"البيانات الناقصة تُخفي التعارضات وتضعف الإحصاءات", act:{ go:"acts", f:F0({ st:"miss" }), l:"إكمالها" } });
+  const miss = fixRows().length;
+  if (miss) P.push({ w:50, k:"", t:`${miss} سجل بياناته ناقصة`, s:"البيانات الناقصة تُخفي التعارضات وتضعف الإحصاءات", act:{ go:"fix", l:"إكمالها" } });
   const run = S.E.filter(RUN); const lc = {}; run.forEach(e => (e.lect || "").split(" / ").filter(Boolean).forEach(l => { (lc[l] = lc[l] || new Set()).add(e.days.join()); }));
   const today = S.E.filter(e => e.live && e.start <= TODAY && e.end >= TODAY && e.days.includes(td)).length, bt = (S.bks || []).filter(b => b.day === TODAY && b.status !== "ملغى").length;
   P.push({ w:10, k:"ok", t:`اليوم: ${today} نشاط${bt ? ` و${bt} حجز قاعة` : ""}`, s:"", act:{ go:"weekly", l:"الجدول" } });

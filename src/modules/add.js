@@ -50,8 +50,8 @@ function smartInsights(){
   const in7 = d => d && d >= TODAY && diffDays(TODAY, d) <= 7;
   const cf = conflicts();
   if (cf.length) out.push({ lv:"bad", ic:"!", t:`تعارض في المحاضر أو المسجد (${cf.length} نشاط)`, s:"افتح أي نشاط منها وستجد مواعيد بديلة خالية من التعارض", go:"acts", f:F0({ st:"cf" }) });
-  const miss = E.filter(e => e.issues.some(i => i.t.startsWith("ناقص"))).length;
-  if (miss) out.push({ lv:"bad", ic:"✎", t:`أنشطة بياناتها ناقصة (${miss})`, s:"أكملها لتظهر في التقويم والإحصاءات بدقة", go:"acts", f:F0({ st:"miss" }) });
+  const miss = fixRows().length;
+  if (miss) out.push({ lv:"bad", ic:"✎", t:`بيانات ناقصة (${miss})`, s:"كل سجل وما ينقصه بالضبط، أكملها لتظهر في التقويم والإحصاءات بدقة", go:"fix" });
   const ending = E.filter(e => e.live && in7(e.end) && e.status !== "مكتمل");
   if (ending.length) out.push({ lv:"warn", ic:"i-hourglass", t:`أنشطة تنتهي خلال 7 أيام (${ending.length})`, s:"جدّد الموافقة أو اجعل الحالة «مكتمل»", go:"acts", f:F0({ st:"ينتهي قريباً" }) });
   const docsSoon = S.docs.filter(d => d.end && d.end >= TODAY && diffDays(TODAY, d.end) <= 14);
