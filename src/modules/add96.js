@@ -4,7 +4,7 @@ const KDEF = {
   "كل الأنشطة": "كل نشاط مسجّل، بما فيه المنتهي والملغى",
   "الجارية الآن": "اليوم بين بداية النشاط ونهايته، وليس ملغى ولا مؤجلًا",
   "تعارضات": "نشاطان في المسجد نفسه والوقت نفسه والفئة نفسها",
-  "ناقصة البيانات": "نشاط ساري ينقصه مسجد أو وقت أو محاضر أو جالية أو موافقة",
+  "ناقصة البيانات": "سجلات (أنشطة جارية أو منسقون أو جاليات) ينقصها حقل، اضغط لترى ما ينقص كل سجل بالضبط",
   "المساجد المستخدمة": "مساجد فيها نشاط واحد على الأقل",
   "الجاليات النشطة": "جاليات لها نشاط واحد على الأقل",
   "المحاضرون": "أسماء المحاضرين المختلفة في كل الأنشطة",
@@ -39,10 +39,10 @@ function monthCmp(){ const m = monthNow(), p = mPrev(), E = S.E, R = S.reqs || [
     return goBtn(go, f, `<span>${esc(l)}</span><b class="num">${a}</b><small class="${c}">${d > 0 ? "▲ " + d : d < 0 ? "▼ " + -d : "بلا تغيير"} <span class="s">(السابق ${b})</span></small>`, "mc96-i"); }).join("")}</div></div>`; }
 const _vStatsAll96 = vStatsAll;
 vStatsAll = function(){ const h = _vStatsAll96(), E = S.E;
-  const run = E.filter(RUN).length, cf = E.filter(e => e.cf.length).length, miss = E.filter(e => e.live && e.issues?.some(i => i.t.startsWith("ناقص"))).length;
+  const run = E.filter(RUN).length, cf = E.filter(e => e.cf.length).length, miss = fixRows().length;
   const mos = new Set(E.map(e => e.mosque).filter(Boolean)).size, lects = new Set(E.flatMap(e => e.names)).size, activeC = new Set(E.map(e => e.comm).filter(Boolean)).size;
   const kp = `<div class="kpis k6">${kpiB("كل الأنشطة", E.length, "acts", F0({}))}${kpiB("الجارية الآن", run, "acts", F0({ st:"run" }), "ok", pct(run, E.length) + "%")}
-    ${kpiB("تعارضات", cf, "acts", F0({ st:"cf" }), "bad")}${kpiB("ناقصة البيانات", miss, "acts", F0({ st:"miss" }), "warn")}
+    ${kpiB("تعارضات", cf, "acts", F0({ st:"cf" }), "bad")}${kpiB("ناقصة البيانات", miss, "fix", null, "warn")}
     ${kpiB("المساجد المستخدمة", mos, "stats", { stab:"mos", small:"" }, "gold", `من ${S.mosques.length} مسجدًا`)}${kpiB("الجاليات النشطة", activeC, "stats", { stab:"comms" }, "t3", `من ${commNames.length} جالية`)}
     ${kpiB("المحاضرون", lects, "stats", { stab:"acts" }, "t1")}</div>`;
   const cnt = (L, k) => { const m = new Map(); L.forEach(e => { const v = k(e); if (v !== undefined) m.set(v, (m.get(v) || 0) + 1); }); return [...m].sort((a, b) => b[1] - a[1]); };
