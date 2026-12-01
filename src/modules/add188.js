@@ -7,7 +7,7 @@
    المنطق الصرف بين العلامتين يُختبر في tools/tests/portal-inbox.test.js */
 /*PIN>*/
 const PIN = {
-  KIND: { signup:"طلب حساب", profile:"تحديث بيانات", request:"طلب", renew:"تجديد موافقة", sreport:"تقرير خطبة", creport:"تقرير شهري" },
+  KIND: { signup:"طلب حساب", profile:"تحديث بيانات", request:"طلب", renew:"تجديد موافقة", sreport:"تقرير خطبة", creport:"تقرير شهري", pin:"نسيت الرقم السري" },
   FIELD: { name:"الاسم", phone:"الهاتف", civil:"الرقم المدني", iban:"الآيبان" },
   /* أنواع الطلبات العامة المتعارضة إذا جاءت من الجالية نفسها معًا */
   CLASH: [["تجديد", "إيقاف"], ["تعديل", "إيقاف"], ["جديد", "إيقاف"]],
@@ -44,9 +44,10 @@ const PIN = {
     if (x.k === "renew") return `الموافقة ${s.doc}` + (s.end ? ` · تنتهي ${s.end}` : "");
     if (x.k === "sreport") return [s.kind, s.khatib, s.mosque, s.day].filter(Boolean).join(" · ");
     if (x.k === "creport") return `الفترة ${s.period || ""}`;
+    if (x.k === "pin") return (s.role === "شيخ" ? "شيخ/خطيب" : s.role === "نائب" ? "نائب المنسق" : "منسق") + (s.ready ? " · يطلب رقمًا سريًا جديدًا" : " · لم يفعّل حسابه بعد");
     return ""; },
   /* إلى شاشة الاعتماد القائمة */
-  link(x) { return { signup:{ pvt:"sign" }, profile:{ pvt:"upd" }, sreport:{ pvt:"sermr" }, creport:{ pvt:"reps" }, request:{ open:"#req:" + x.id }, renew:{ go:"renew" } }[x.k] || {}; },
+  link(x) { return { signup:{ pvt:"sign" }, profile:{ pvt:"upd" }, sreport:{ pvt:"sermr" }, creport:{ pvt:"reps" }, request:{ open:"#req:" + x.id }, renew:{ go:"renew" }, pin:{ pinset:x.aid } }[x.k] || {}; },
   counts(L) { const c = {}; for (const x of L || []) c[x.k] = (c[x.k] || 0) + 1; return c; },
 };
 if (typeof module !== "undefined") module.exports = PIN;
@@ -82,7 +83,8 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-pi
   const L = PIN.link(x);
   if (L.pvt) { S.f.pvt = L.pvt; render(); window.scrollTo(0, 0); }
   else if (L.open) openLink(L.open);
-  else if (L.go) go(L.go); });
+  else if (L.go) go(L.go);
+  else if (L.pinset) paPinOpen(L.pinset, x.who); });
 /* الرئيسية: عدد واحد لطلبات البوابة بدل البنود المتفرقة (حسابات، تحديث بيانات، تقارير) */
 const _prio188 = priorities;
 priorities = function(){ const P = _prio188().filter(p => p.act?.go !== "portal"), L = S.pin || [];
@@ -91,7 +93,7 @@ priorities = function(){ const P = _prio188().filter(p => p.act?.go !== "portal"
       s:Object.keys(c).map(k => `${c[k]} ${PIN.KIND[k]}`).join(" · "), act:{ go:"portal", f:{ pvt:"inbox" }, l:"فتح طلبات البوابة" } }); }
   return P.sort((a, b) => b.w - a.w); };
 /* تحديث حي: إشعارات البوابة للفريق، وأي تغيّر في الطلبات، ومزامنة دورية والصفحة ظاهرة */
-const PIN_NT = ["portal_signup", "portal_profile", "renew_answer", "sermon_report", "coord_report", "request_new", "sermon_rec"];
+const PIN_NT = ["portal_signup", "portal_profile", "renew_answer", "sermon_report", "coord_report", "request_new", "sermon_rec", "portal_pin"];
 let pinCh = null, pinT = 0;
 function pinSoon(){ clearTimeout(pinT); pinT = setTimeout(() => paLoad().then(() => { if ($("#drawer").hidden && ["home", "portal"].includes(S.view)) render(); }), 800); }
 function pinLive(){ if (!S.me || pinCh) return;
