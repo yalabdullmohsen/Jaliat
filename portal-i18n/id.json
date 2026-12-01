@@ -881,5 +881,9 @@
 "ملاحظة من القسم": "Catatan dari Bagian",
 "أُحيل إلى الطلب {0}": "Diteruskan ke permohonan {0}",
 "اطّلع عليه القسم": "Sudah dilihat Bagian",
-"بانتظار اطّلاع القسم": "Menunggu tinjauan Bagian"
+"بانتظار اطّلاع القسم": "Menunggu tinjauan Bagian",
+"نسيت الرقم السري؟": "Lupa PIN?",
+"اكتبوا رقمكم المدني ورقم الهاتف المسجّل لدى القسم، ويصل طلبكم إلى القسم ليعيّن لكم رقمًا سريًا جديدًا.": "Tulis nomor Civil ID Anda dan nomor telepon yang terdaftar di Bagian, maka permohonan Anda akan sampai ke Bagian untuk menetapkan PIN baru bagi Anda.",
+"تم استلام طلبكم": "Permohonan Anda telah diterima",
+"إن كانت البيانات مطابقة لحساب مسجّل فقد وصل طلبكم إلى القسم، ويتواصل معكم لتعيين رقم سري جديد": "Jika data sesuai dengan akun yang terdaftar, permohonan Anda telah sampai ke Bagian, dan mereka akan menghubungi Anda untuk menetapkan PIN baru"
 }

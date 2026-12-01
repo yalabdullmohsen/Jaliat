@@ -881,5 +881,9 @@
 "ملاحظة من القسم": "Tala mula sa Seksyon",
 "أُحيل إلى الطلب {0}": "Inilipat sa Kahilingan Blg. {0}",
 "اطّلع عليه القسم": "Nakita na ng Seksyon",
-"بانتظار اطّلاع القسم": "Hinihintay ang pagsusuri ng Seksyon"
+"بانتظار اطّلاع القسم": "Hinihintay ang pagsusuri ng Seksyon",
+"نسيت الرقم السري؟": "Nakalimutan ang PIN?",
+"اكتبوا رقمكم المدني ورقم الهاتف المسجّل لدى القسم، ويصل طلبكم إلى القسم ليعيّن لكم رقمًا سريًا جديدًا.": "Ilagay ang inyong Civil ID at ang numero ng teleponong nakarehistro sa Seksyon, at makararating ang inyong kahilingan sa Seksyon upang magtakda ng bagong PIN para sa inyo.",
+"تم استلام طلبكم": "Natanggap na ang inyong kahilingan",
+"إن كانت البيانات مطابقة لحساب مسجّل فقد وصل طلبكم إلى القسم، ويتواصل معكم لتعيين رقم سري جديد": "Kung tugma ang mga detalye sa isang rehistradong account, nakarating na ang inyong kahilingan sa Seksyon, at kokontakin nila kayo upang magtakda ng bagong PIN"
 }

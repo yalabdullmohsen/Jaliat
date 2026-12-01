@@ -8,6 +8,7 @@ const PIN = new Function("module", SRC.slice(SRC.indexOf("/*PIN>*/"), SRC.indexO
 const MIG = rd("docs/migrations/2026-12-01_portal_pin_reset.sql");
 const DOWN = rd("docs/migrations/2026-12-01_portal_pin_reset.down.sql");
 const UI = rd("src/modules/add189.js");
+const PORTAL = rd("portal.html");
 const fn = n => MIG.slice(MIG.indexOf("function public." + n), MIG.indexOf("$f$;", MIG.indexOf("function public." + n)));
 
 test("الصندوق: طلب «نسيت الرقم السري» يفتح نافذة تغيير الرقم للحساب نفسه", () => {
@@ -32,6 +33,22 @@ test("الموظف: الدالة لكل موظفي القسم بفحص الصن�
   assert.match(UI, /\^\\d\{4,8\}\$/);
   assert.match(UI, /p1 !== p2/);
   assert.match(UI, />تغيير الرقم السري</);
+});
+
+test("البوابة: رد محايد واحد، وحد للمحاولات، ورابط في شاشة الدخول", () => {
+  const f = fn("portal_pin_forgot");
+  const neutral = (f.match(/'msg', '([^']+)'\);\nbegin/) || [])[1];
+  assert.ok(neutral, "رسالة محايدة");
+  assert.equal((f.match(/return neutral;/g) || []).length, 3, "الحالات الثلاث (غير موجود، مكرر، جديد) بالرد نفسه");
+  assert.match(f, /civil = c and not ok and at > now\(\) - interval '15 minutes'\) >= 5/);
+  assert.match(f, /insert into portal_login_log\(ok, civil\) values \(false, c\)/);
+  assert.ok(PORTAL.includes(`const FP_MSG="${neutral}"`), "النص المعروض مطابق لرد الخادم");
+  assert.match(PORTAL, /data-mode="fp"[^>]*>نسيت الرقم السري؟</);
+  assert.match(PORTAL, /rpc\("portal_pin_forgot",\{p_civil:c,p_phone:v\("fp-p"\)\}\)/);
+  for (const l of fs.readdirSync(require.resolve("../../portal-i18n/en.json").replace(/en\.json$/, ""))) {
+    const d = JSON.parse(rd("portal-i18n/" + l));
+    for (const k of [neutral, "نسيت الرقم السري؟", "تم استلام طلبكم"]) assert.ok(d[k], `${l}: ${k}`);
+  }
 });
 
 test("الصندوق والتراجع", () => {
