@@ -24,7 +24,7 @@ const _rqRead50 = rqRead;
 rqRead = function(){ const f = _rqRead50(); const v = $("#rq-reply"); if (v) f.reply = v.value.trim(); return f; };
 
 /* portal page: monthly reports from coordinators */
-const PT_ONE = () => `${location.origin}${location.pathname.replace(/[^/]*$/, "")}portal.html`;
+const PT_ONE = () => `${location.origin}${location.pathname.replace(/[^/]*$/, "")}portal.html${jlPortalQ()}`;
 document.addEventListener("click", ev => { if (!ev.target.closest("[data-ptone]")) return; const v = PT_ONE(), done = () => toast("نُسخ الرابط الموحّد"); if (navigator.clipboard?.writeText) navigator.clipboard.writeText(v).then(done, () => cpFallback(v, done)); else cpFallback(v, done); });
 const _prio50 = priorities;
 priorities = function(){ const P = _prio50(); const n = S.creps.filter(r => !r.seen_at).length;

@@ -8,10 +8,14 @@
 // v11 (JL-SYNC-2): «مزامنة الآن» from any device: the bridge sends the signed-in user's session (Authorization: Bearer)
 //     instead of the key; only active admins/editors are accepted. While settings.wq_sync_auto.paused is true, key pushes
 //     (the periodic task) are refused unless a «مزامنة الآن» request is open, so the periodic sync stays off until Yusuf turns it back on.
+// v12 (JL-WOMEN-2): each new document belongs to the pushing user's section (dept): com_m (الجاليات) or daw_w
+//     (التعريف بالإسلام للنساء, also by its own relevance words). Key pushes (the periodic task) stay com_m; known documents keep their section.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, x-key, authorization, apikey", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const REL = /جالي|البنغال|الارد|الأرد|الاوردو|الأوردو|الفلبين|الهند|كيرل|مهتد|بعوث|علمني|البلاغ|النيبال|سيريلانك|الأفغان|الافغان|الصين|اندونيس|الاندونيس|الباكستان|التاميل|المالايالام|الفارسي|وافد|تحويل خطبة|غير الناطقين|ترجمة خطبة|خطبة الجمعة|حجز قاعة|حلقة|دروس|درس |التعريف بالإسلام|الإسلامي الكويتي|فصول/;
+const REL_W = /التعريف بالإسلام|نسائ|نساء|مهتديات|داعيات|جالي/;
+const JL_SECS = ["com_m", "daw_w"];
 const OK = /لا\s*مانع|لا يوجد تعارض|نفيدكم بالموافقة|تمت الموافقة|نوافق على|الموافقة على/;
 // in the procedures a request like «للتفضل بالموافقة على» is not an approval: only clear answers count
 const ACT_OK = /لا\s*مانع|لا يوجد (?:أي |اي )?تعارض|تمت الموافق[ةه]|تم الموافق[ةه]|نوافق|موافق مبدئياً?|مع الموافق[ةه]/;
@@ -22,16 +26,17 @@ const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { sta
 let key = "";
 
 // who is pushing: "key" (periodic task / assisted sync) or "user" (the bridge on the device where «مزامنة الآن» was pressed)
-async function caller(req: Request): Promise<{ via: "key" | "user"; user?: string } | null> {
+async function caller(req: Request): Promise<{ via: "key" | "user"; user?: string; dept: string } | null> {
   if (!key) { const { data } = await sb.from("app_secrets").select("v").eq("k", "watheqa_ingest").single(); key = data?.v || ""; }
   const xk = req.headers.get("x-key");
-  if (xk) return key && xk === key ? { via: "key" } : null;
+  if (xk) return key && xk === key ? { via: "key", dept: "com_m" } : null;
   const jwt = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (!jwt) return null;
   const { data: u } = await sb.auth.getUser(jwt);
   if (!u?.user) return null;
-  const { data: p } = await sb.from("profiles").select("role,active").eq("id", u.user.id).maybeSingle();
-  return p?.active && ["admin", "editor"].includes(p.role) ? { via: "user", user: u.user.id } : null;
+  const { data: p } = await sb.from("profiles").select("role,active,dept").eq("id", u.user.id).maybeSingle();
+  const dept = JL_SECS.includes(p?.dept) ? p.dept : "com_m"; // the device's Watheqa account is its own section's
+  return p?.active && ["admin", "editor"].includes(p.role) ? { via: "user", user: u.user.id, dept } : null;
 }
 
 Deno.serve(async (req) => {
@@ -52,7 +57,8 @@ Deno.serve(async (req) => {
     const all = docs.filter((d) => d && /^\d+$/.test(String(d.id)));
     const { data: have } = await sb.from("watheqa_docs").select("id").in("id", all.map((d) => String(d.id)));
     const known = new Set((have || []).map((x: { id: string }) => x.id));
-    const rows = all.filter((d) => known.has(String(d.id)) || REL.test([d.subj, d.body, d.to, ...(Array.isArray(d.row) ? d.row : [])].join(" "))).map((d) => {
+    const rel = (t: string) => REL.test(t) || (who.dept !== "com_m" && REL_W.test(t));
+    const rows = all.filter((d) => known.has(String(d.id)) || rel([d.subj, d.body, d.to, ...(Array.isArray(d.row) ? d.row : [])].join(" "))).map((d) => {
       const body = s(d.body, 8000), actions = s(d.actions, 4000);
       const links = Array.isArray(d.links) ? [...new Set(d.links.map((x: unknown) => String(x)).filter((x: string) => /^\d{4,}$/.test(x) && x !== String(d.id)))].slice(0, 30) : [];
       let row = Array.isArray(d.row) ? d.row.map((x: unknown) => s(x, 300)) : null;
@@ -68,6 +74,7 @@ Deno.serve(async (req) => {
       }
       if (actions) { r.actions = actions; r.act_ok = ACT_OK.test(actions) && !NO.test(actions); }
       if (links.length) r.links = links;
+      if (!known.has(String(d.id))) r.dept = who.dept;
       for (const k of Object.keys(r)) if (r[k] === "" && k !== "id") delete r[k];
       return r;
     });

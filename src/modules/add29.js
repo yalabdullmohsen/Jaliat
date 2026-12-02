@@ -44,7 +44,7 @@ function rpPrint(){ const f = $("#rp-frame"); try { f.contentWindow.focus(); f.c
 /* ---------- 6) coordinators portal links ---------- */
 S.portal = [];
 async function loadPortal(){ const { data } = await sb.from("coord_links").select("*"); S.portal = data || []; }
-const portalURL = comm => { const l = S.portal.find(x => x.comm === comm && x.active); return l ? `${location.origin}${location.pathname.replace(/[^/]*$/, "")}portal.html` : ""; };
+const portalURL = comm => { const l = S.portal.find(x => x.comm === comm && x.active); return l ? `${location.origin}${location.pathname.replace(/[^/]*$/, "")}portal.html${jlPortalQ()}` : ""; };
 function vPortal(){
   return `<div class="check"><b>بوابة إنجاز</b><span>لكل جالية رابط خاص. أرسله للمنسق، فيقدّم طلب درس جديد أو تجديد بنفسه من جواله، ويصلكم مرتباً في «الطلبات الواردة» برقم ط-.</span></div>
     <div class="pt-l">${commNames.map(c => { const u = portalURL(c), co = S.coords.find(k => k.comm === c && k.phone && k.status !== "سابق");
