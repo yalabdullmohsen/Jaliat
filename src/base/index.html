@@ -354,7 +354,7 @@ const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession
 const T = {
   async put(tbl, id, data){ const { error } = id ? await sb.from(tbl).upsert({ id, data }) : await sb.from(tbl).insert({ data }); if (error) throw error; },
   async del(tbl, id){ const { error, count } = await sb.from(tbl).delete({ count: "exact" }).eq("id", id); if (error) throw error; if (count === 0) throw { code: "42501" }; },
-  async ref(r, list){ const { error } = await sb.from("refs").update({ data: { list } }).eq("id", r); if (error) throw error; },
+  async ref(r, list){ const { error } = await sb.from("refs").update({ data: { list } }).eq("id", jlRef(r)); if (error) throw error; },
 };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

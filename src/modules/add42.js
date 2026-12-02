@@ -103,7 +103,7 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
   if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.textContent = ok ? "تأكيد الموافقة" : "تأكيد الرفض"; return; }
   t.disabled = true; const { data, error } = await sb.rpc("staff_portal_decide", { p_id:id, p_ok:ok, p_comm:$("#sg-c-" + id)?.value || null, p_reason:$("#sg-r-" + id)?.value.trim() || null });
   if (error) { t.disabled = false; return writeFail(error); }
-  await Promise.all([paLoad(), loadPortal(), sb.from("refs").select("*").eq("id", "coords").maybeSingle().then(({ data }) => { if (data) { putRow("refs", data); derive(); } })]); render();
+  await Promise.all([paLoad(), loadPortal(), sb.from("refs").select("*").eq("id", jlRef("coords")).maybeSingle().then(({ data }) => { if (data) { putRow("refs", data); derive(); } })]); render();
   if (ok && g) { g.comm = data?.comm || g.comm; g.status = "approved"; toast(g.kind === "sheikh" ? "اعتُمد الحساب، أبلغ الشيخ" : "اعتُمد الحساب، أبلغ المنسق"); waOpen(g.phone, sgMsg(g)); }
   else { toast("رُفض الطلب"); if (g?.kind === "sheikh" || g?.kind === "coord") waOpen(g.phone, sgMsg({ ...g, status:"rejected", reason:rsn })); } });
 const _prio50s = priorities;

@@ -31,7 +31,7 @@ T.put = async function(tbl, id, data){
 T.del = async function(tbl, id){ await _tdel82.call(T, tbl, id); if (tbl === "notes" && dpOnly()) await dpLoadNotes(); };
 const _vNotes82 = vNotes;
 vNotes = function(){
-  const all = S.notes, want = dpOnly() ? dpMe() : DP_LEGACY;
+  const all = S.notes, want = dpOnly() ? dpMe() : jlSec();
   S.notes = new Map([...all].filter(([id]) => noteDept(id) === want));
   try { return _vNotes82(); } finally { S.notes = all; }
 };
