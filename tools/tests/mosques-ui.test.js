@@ -17,7 +17,7 @@ test("انحدار التمرير: جسم النافذة شبكة صفوفها m
 
 test("الكشف بطاقات: add198 آخر غلاف لـvMosques وlistForm، ومضمّن في البناء والنسخة المنشورة", () => {
   const b = rd("src/build.py");
-  assert.match(b, /"add197\.js", "add198\.js"\)\)/);
+  assert.match(b, /"add197\.js", "add198\.js"[,)]/);
   assert.match(b, /"add198\.css"/);
   const js = rd("src/modules/add198.js");
   assert.match(js, /const _vMosques198 = vMosques;/);

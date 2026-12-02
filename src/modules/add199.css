@@ -1,0 +1,8 @@
+/* ===================== v199 (JL-WOMEN): مبدّل القسم للمدير العام ===================== */
+.jl-sw{margin:0 4px 10px;padding:8px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.03)}
+.jl-sw-l{display:block;font-size:11px;color:var(--side-muted);margin:0 2px 6px}
+.jl-sw-b{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.jl-sw-b button{font:inherit;font-size:12px;line-height:1.35;padding:7px 6px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--side-ink);cursor:pointer}
+.jl-sw-b button:hover{background:var(--side-hi)}
+.jl-sw-b button.on{background:var(--gold);color:var(--side);font-weight:600}
+.jl-sw-b button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}

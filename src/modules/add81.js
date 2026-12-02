@@ -7,6 +7,9 @@ const DP_STC = { "جديد":"var(--t1)", "قيد التنفيذ":"var(--primary)
 const DP_LEGACY = "com_m"; /* قسم الجاليات - رجال: صفحاته الأصلية في النظام */
 const DP = { depts:[], items:[], freq:[], loaded:false, loading:null, cur:"", kind:"", st:"open", q:"", ch:null };
 const dpMe = () => S.me?.dept || DP_LEGACY;
+/* JL-WOMEN: الأقسام ذات صفحات الجاليات الكاملة (بياناتها مفصولة بعمود dept في قاعدة البيانات) */
+const JL_SECS = ["com_m", "daw_w"];
+const dpJL = c => JL_SECS.includes(c);
 const dpName = c => DP.depts.find(d => d.code === c)?.name || c;
 const dpShort = c => dpName(c).replace(/^قسم\s+/, "").replace("الجاليات ورعاية المهتدين وطلبة البعوث", "الجاليات");
 const dpOpen = x => x.status !== "منجز" && x.status !== "ملغى";
@@ -69,7 +72,7 @@ function dpOverview(vis){
       <div class="kpi" style="--k:var(--warn)"><span>بانتظار رد</span><b>${tot.wait}</b></div>
       <div class="kpi" style="--k:var(--ok)"><span>أُنجزت هذا الشهر</span><b>${tot.done}</b></div></div>
     ${groups.map(g => `<h3 class="dp-h">${esc(dpName(g))}</h3><div class="dp-grid">${vis.filter(d => d.parent === g).map(d => {
-      if (d.code === DP_LEGACY) return `<button class="dp-card" data-go="home"><b>${esc(dpShort(d.code))}</b><span class="s">صفحاته الكاملة: الأنشطة والخطباء والتصاريح ووثيقة</span><span class="dp-go">فتح ←</span></button>`;
+      if (dpJL(d.code)) return `<button class="dp-card" data-jlsec="${d.code}"><b>${esc(dpShort(d.code))}</b><span class="s">صفحاته الكاملة: الأنشطة والخطباء والتصاريح ووثيقة</span><span class="dp-go">فتح ←</span></button>`;
       const c = dpCounts(d.code);
       return `<button class="dp-card" data-dpcur="${d.code}"><b>${esc(dpShort(d.code))}</b>
         <span class="dp-n"><i>${c.open}<small>مفتوحة</small></i><i class="${c.late ? "bad" : ""}">${c.late}<small>متأخرة</small></i><i>${c.done}<small>منجزة هذا الشهر</small></i></span>
@@ -77,7 +80,7 @@ function dpOverview(vis){
 }
 function dpSection(code){
   const d = DP.depts.find(x => x.code === code);
-  if (code === DP_LEGACY) return `<div class="empty">قسم الجاليات - رجال يُدار من صفحاته في القائمة. <button class="btn" data-go="home">فتح الرئيسية</button></div>`;
+  if (dpJL(code)) return `<div class="empty">${esc(dpShort(code))} يُدار من صفحاته في القائمة. <button class="btn" data-jlsec="${code}">فتح الرئيسية</button></div>`;
   const kinds = d?.kinds || [], c = dpCounts(code);
   const q = DP.q.trim();
   let L = DP.items.filter(x => x.dept === code && (!DP.kind || x.kind === DP.kind));
@@ -233,22 +236,22 @@ render = function(){
 };
 /* أساسيات كل قسم بنفس أسماء وترتيب قائمة الجاليات: «التقارير والسجلات» ثم «الإدارة» (للمدير) */
 function dpBaseNav(){
-  if (dpMe() === DP_LEGACY || dpMe() === "all" || dpMe() === "ctl_com") return "";
+  if (dpJL(dpMe()) || dpMe() === "all" || dpMe() === "ctl_com") return "";
   const b = (v, ic) => `<button class="dp-n" data-nav="${v}">${icon(ic)}${esc(TITLES[v])}</button>`;
   return `<div class="sep dp-n">التقارير والسجلات</div>${b("odsave", "i-down")}${b("report", "i-doc")}${b("stats", "i-chart")}${b("notes", "i-note")}${b("mine", "i-note")}${b("changes", "i-log")}`
     + (S.admin ? `<div class="sep dp-n">الإدارة</div>${b("staffday", "i-users")}${b("users", "i-users")}${b("backups", "i-down")}${b("audit", "i-log")}` : "");
 }
 function dpMountNav(){
   const nav = $("#nav"); if (!nav || nav.querySelector(".dp-n")) return;
-  const h = `<div class="sep dp-n">الإدارة والأقسام</div>${dpMe() === DP_LEGACY ? "" : `<button class="dp-n" data-nav="dept">${icon("i-people")}${dpMe() === "all" || /^ctl_/.test(dpMe()) ? "أقسام الإدارة" : "قسمي"}</button>`}<button class="dp-n" data-nav="freq">${icon("i-spark")}طلبات الإضافة</button>${dpBaseNav()}`;
-  nav.insertAdjacentHTML(dpMe() === DP_LEGACY || dpMe() === "all" || dpMe() === "ctl_com" ? "beforeend" : "afterbegin", h);
+  const h = `<div class="sep dp-n">الإدارة والأقسام</div>${dpJL(dpMe()) ? "" : `<button class="dp-n" data-nav="dept">${icon("i-people")}${dpMe() === "all" || /^ctl_/.test(dpMe()) ? "أقسام الإدارة" : "قسمي"}</button>`}<button class="dp-n" data-nav="freq">${icon("i-spark")}طلبات الإضافة</button>${dpBaseNav()}`;
+  nav.insertAdjacentHTML(dpJL(dpMe()) || dpMe() === "all" || dpMe() === "ctl_com" ? "beforeend" : "afterbegin", h);
   dpNavBadge();
 }
 const _start81 = start;
 start = async function(session){
   const { data: prof } = await sb.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
   const d = prof?.dept || DP_LEGACY;
-  if (!prof || !prof.active || d === DP_LEGACY || d === "all" || d === "ctl_com") { await _start81(session); dpMountNav(); if (S.me) { dpLoad(); if (d === "all") { const bs = $(".brand span"); if (bs) bs.textContent = "إدارة العلاقات الخارجية"; } } return; }
+  if (!prof || !prof.active || dpJL(d) || d === "all" || d === "ctl_com") { await _start81(session); dpMountNav(); if (S.me) { dpLoad(); if (d === "all") { const bs = $(".brand span"); if (bs) bs.textContent = "إدارة العلاقات الخارجية"; } } return; }
   /* أقسام بلا صفحات الجاليات: مساحة القسم فقط */
   S.me = prof; S.admin = prof.role === "admin"; S.canWrite = prof.role !== "viewer"; S.profiles = [prof];
   document.body.classList.add("dp-only");
