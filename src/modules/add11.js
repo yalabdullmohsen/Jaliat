@@ -484,7 +484,7 @@ function reportHTML(ym){
   return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>تقرير ${MN} ${y}</title><style>body{font-family:'Simplified Arabic',Arial;direction:rtl}h1,h2{color:#1d4d3a}h2{font-size:15pt;border-bottom:2px solid #c9a227;padding-bottom:3px;margin-top:18px}</style></head><body dir="rtl">
 <p style="text-align:center;margin:0">وزارة الشؤون الإسلامية<br>${DEPT}</p>
 <h1 style="text-align:center;font-size:20pt">التقرير الشهري لأنشطة الجاليات، ${MN} ${y} م</h1>
-<h2>ملخص الشهر</h2>${tbl(["الأنشطة الجارية", "أنشطة جديدة", "موافقات جديدة", "طلبات واردة", "خطب الجمعة المسجلة"], [[act.length, nw.length, docs.length, reqs.length, serm.filter(r => r.who !== "none").length]])}
+<h2>ملخص الشهر</h2>${jlFri() ? tbl(["الأنشطة الجارية", "أنشطة جديدة", "موافقات جديدة", "طلبات واردة", "خطب الجمعة المسجلة"], [[act.length, nw.length, docs.length, reqs.length, serm.filter(r => r.who !== "none").length]]) : tbl(["الأنشطة الجارية", "أنشطة جديدة", "موافقات جديدة", "طلبات واردة"], [[act.length, nw.length, docs.length, reqs.length]])}
 <h2>الأنشطة حسب الجالية</h2>${tbl(["الجالية", "الأنشطة الجارية", "الجديدة هذا الشهر"], Object.entries(byC).sort((a, b) => b[1].a - a[1].a).map(([c, o]) => [c, o.a, o.n]))}
 <h2>الأنشطة حسب المحافظة</h2>${tbl(["المحافظة", "عدد الأنشطة"], GOVS.map(g => [g, act.filter(e => e.gov === g).length]))}
 ${nw.length ? `<h2>الأنشطة الجديدة</h2>${tbl(["#", "النوع", "الجالية", "المسجد", "الأيام", "الوقت", "المحاضر"], nw.map(e => [e.n, e.type, e.comm, e.mosName, daysText(e), e.time, e.lect]))}` : ""}

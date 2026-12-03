@@ -577,14 +577,14 @@ function vComm(){
     ${co.length ? co.map(x => `<div><span class="lbl">${esc(x.role)}</span><div style="font-weight:600;font-size:16px">${esc(x.name)}</div><span class="num" style="color:var(--muted)">${esc(x.phone)}</span></div>`).join("") : `<span class="s">لا يوجد منسق مسجل لهذه الجالية</span>`}
   </div></div>
   <div class="kpis"><div class="kpi"><span>الأنشطة</span><b>${s.n}</b></div><div class="kpi" style="--k:var(--ok)"><span>الجارية الآن</span><b>${s.run}</b></div>
-    <div class="kpi" style="--k:var(--gold)"><span>مساجد خطبة الجمعة</span><b>${s.kh}</b></div><div class="kpi" style="--k:var(--bad)"><span>تعارضات</span><b>${s.cf}</b></div></div>
+    ${jlFri() ? `<div class="kpi" style="--k:var(--gold)"><span>مساجد خطبة الجمعة</span><b>${s.kh}</b></div>` : ""}<div class="kpi" style="--k:var(--bad)"><span>تعارضات</span><b>${s.cf}</b></div></div>
   <div class="toolbar"><select class="f" data-fk="ctype">${opts(TYPES, f.ctype, "كل الأنواع")}</select><select class="f" data-fk="cday">${opts(WEEK.map(d => [String(d), DAYS[d]]), f.cday, "كل الأيام")}</select>
     <select class="f" data-fk="cgov">${opts(GOVS, f.cgov, "كل المحافظات")}</select><span class="count">${list.length} نشاط</span></div>
   <div class="panel">${actsTable(list, false)}</div>
-  <div class="panel"><div class="panel-h"><h3>مساجد خطبة الجمعة</h3><span class="chip">${kh.length}</span></div>
+  ${jlFri() ? `<div class="panel"><div class="panel-h"><h3>مساجد خطبة الجمعة</h3><span class="chip">${kh.length}</span></div>
     ${kh.length ? `<div class="table-wrap"><table class="kt"><thead><tr><th>م</th><th>المسجد</th><th>المنطقة</th><th>المحافظة</th><th>الخطيب الأساسي</th><th>الخطيب الاحتياط</th></tr></thead><tbody>
     ${kh.map(([id,k],i) => `<tr data-open="kh:${esc(id)}"><td class="n">${i+1}</td><td>${esc(k.mosque)}</td><td>${esc(k.area)}</td><td>${esc(k.gov)}</td><td>${esc(k.pri)}<span class="s num">${esc(k.pph)}</span></td><td>${esc(k.bak)}<span class="s num">${esc(k.bph)}</span></td></tr>`).join("")}
-    </tbody></table></div>` : `<div class="empty">لا توجد خطبة جمعة مسجلة لهذه الجالية</div>`}</div>`;
+    </tbody></table></div>` : `<div class="empty">لا توجد خطبة جمعة مسجلة لهذه الجالية</div>`}</div>` : ""}`;
 }
 
 function vKhatibs(){ return khView(); } /* JL-KHT: الجدول والبحث والفرز والنقص في src/modules/add197.js */
