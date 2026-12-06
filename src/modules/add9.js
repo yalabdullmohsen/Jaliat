@@ -111,16 +111,12 @@ async function srAuto(){
   toast(`سُجّلت ${rows.length} خطبة للخطيب الأساسي، عدّل الاستثناءات`); render();
 }
 /* JL-SR-UNAUTO (طلب يوسف 06/12/2026): «إلغاء التعبئة التلقائية» بجانبها في السجل والمكافآت.
-   يتراجع عن آخر ضغطة «تعبئة تلقائية» في الشهر المعروض (وبحسب البحث والمحافظة): يحذف خطبها فقط، ولا يمسّ ما سُجّل أو عُدّل يدويًا.
-   ضغطة ثانية تتراجع عن التعبئة التي قبلها. المعبّأ تلقائيًا: src = "auto"، وما عُبّئ قبل هذه العلامة يُعرف بأنه دفعة:
-   3 خطب فأكثر للأساسي بلا ملاحظة بنفس لحظة الحفظ. الدفعة الواحدة = ما حُفظ خلال 15 ثانية (الحفظ يتم على أجزاء من 200). */
+   يلغي التعبئة التلقائية بالكامل في الشهر المعروض (وبحسب البحث والمحافظة): يحذف كل خطبها، ولا يمسّ ما سُجّل أو عُدّل يدويًا.
+   المعبّأ تلقائيًا: src = "auto"، وما عُبّئ قبل هذه العلامة يُعرف بأنه دفعة: 3 خطب فأكثر للأساسي بلا ملاحظة بنفس لحظة الحفظ. */
 function srAutoRows(){ const [y, m] = srMonth(), FR = new Set(fridays(y, m)), ids = new Set(srFilter(khList()).map(([id]) => id));
   const L = [...SR.rows.values()].filter(r => FR.has(r.fri) && ids.has(r.kh_id));
   const batch = new Map(); for (const r of L) if (!r.src && r.who === "pri" && !r.note && r.updated_at) batch.set(r.updated_at, (batch.get(r.updated_at) || 0) + 1);
-  const A = L.filter(r => r.updated_at && (r.src === "auto" || (!r.src && r.who === "pri" && !r.note && batch.get(r.updated_at) >= 3)));
-  if (!A.length) return [];
-  const last = Math.max(...A.map(r => Date.parse(r.updated_at)));
-  return A.filter(r => last - Date.parse(r.updated_at) <= 15000); }
+  return L.filter(r => r.src === "auto" || (r.updated_at && !r.src && r.who === "pri" && !r.note && batch.get(r.updated_at) >= 3)); }
 async function srUnAuto(){ const L = srAutoRows(); if (!L.length) return toast("لا توجد تعبئة تلقائية في هذا الشهر");
   const ids = L.map(r => r.id).filter(Boolean);
   for (let i = 0; i < ids.length; i += 200) { const { error } = await sb.from("sermons").delete().in("id", ids.slice(i, i + 200)); if (error) return writeFail(error); }
