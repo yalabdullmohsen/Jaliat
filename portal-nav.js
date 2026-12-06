@@ -17,8 +17,8 @@ const PN = {
   search(q, D, n = 20) { if (PN.norm(q).length < 2) return []; const out = [], nq = PN.norm(q).replace(/[-\s]/g, "");
     const add = (kind, id, no, title, sub, hay) => { if (!PN.match(q, [no, title, sub, hay].join(" "))) return; out.push({ kind, id, no, title, sub, exact: PN.norm(no).replace(/[-\s]/g, "") === nq }); };
     for (const a of (D.acts || [])) add("activity", a.id, "", [a.type, a.title].filter(Boolean).join(" · "), [a.mosque, a.lect].filter(Boolean).join(" · "), [a.id, a.area, a.doc].join(" "));
-    for (const a of (D.approvals || [])) add("approval", a.no, a.no, a.subj || "", (a.acts || []).map(x => x.mosque).join("\u060C "), (a.acts || []).map(x => [x.title, x.type, x.lect].join(" ")).join(" "));
-    for (const p of (D.permits || [])) add("permit", p.id, p.no, p.kind || "", [p.place || p.mosque, p.sheikh].filter(Boolean).join(" · "), [p.topic, p.book].join(" "));
+    /* JL-BOOKS 06/12/2026 (طلب يوسف): لا كتب ولا موافقات في بحث المنسق، الأنشطة والتصاريح فقط */
+    for (const p of (D.permits || [])) add("permit", p.id, p.no, p.kind || "", [p.place || p.mosque, p.sheikh].filter(Boolean).join(" · "), p.topic || "");
     return out.sort((a, b) => b.exact - a.exact).slice(0, n); },
   /* الروابط: #<tab> أو #activity/<id> أو #approval/<no> أو #permit/<id>؛ غيرها (ومنها #s= للجلسة) = null */
   parse(h) { h = String(h || "").replace(/^#/, ""); if (!h) return { tab: "home" }; if (/^(s|r)=/.test(h)) return null;
@@ -26,10 +26,10 @@ const PN = {
     if (k === "acts" && !id) return { tab: "acts", sub: "list" };
     if (k === "calendar") return ["", "month", "week", "map"].includes(id) ? { tab: "acts", sub: "cal", view: id || "month" } : null;
     if (["home", "new", "permits", "msg", "me"].includes(k) && !id) return { tab: k };
-    if (k === "approvals" && !id) return { tab: "me", sub: "ap" };
+    if (k === "approvals" && !id) return { tab: "acts", sub: "list" }; /* JL-BOOKS: صفحة الموافقات أُلغيت */
     if (k === "activity" && id) return { tab: "acts", kind: "activity", id };
     if (k === "permit" && id) return { tab: "permits", kind: "permit", id };
-    if (k === "approval" && id) return { tab: null, kind: "approval", id };
+    if (k === "approval" && id) return { tab: "acts", sub: "list" }; /* JL-BOOKS: لا عرض للكتاب */
     return null; },
   href(kind, id) { return "#" + kind + (id != null && id !== "" ? "/" + encodeURIComponent(id) : ""); },
   KINDS: { "درس ديني": "تصريح إلقاء درس", "دورة علمية": "تصريح دورة علمية", "محاضرة دينية": "تصريح محاضرة" },
@@ -82,13 +82,13 @@ if (typeof window !== "undefined" && typeof draw === "function") {
       fld(_t("النوع"), e(_t(p.kind || "درس ديني"))) + fld(_t("المكان"), e(p.place || "")) + (p.topic ? fld(_t("الموضوع"), e(p.topic), 1) : '') + (p.sheikh ? fld(_t("المحاضر"), e(p.sheikh)) : '') + (p.lang ? fld(_t("اللغة"), e(p.lang)) : '') +
       (p.date ? fld(_t("التاريخ"), fd(p.date)) : '') + (dd ? fld(_t("الأيام"), dd) : '') + (p.time ? fld(_t("الوقت"), e(_t(p.time))) : '') + (p.dur ? fld(_t("المدة"), e(p.dur)) : '') + (p.issued ? fld(_t("تاريخ الإصدار"), fd(p.issued)) : '') +
       fld(_t("تاريخ الانتهاء"), fd(p.until) + (s.st === "ساري" ? ' · ' + _t("بعد {0} يوماً", s.d) : '')) + '</div>' +
-      (p.book || p.act ? '<div class="pn-links">' + (p.book ? lnk("approval", p.book, _t("كتاب الموافقة {0}", '<bdi dir="ltr">' + e(p.book) + '</bdi>')) : '') + (p.act && (I.acts || []).some(a => a.id === p.act) ? lnk("activity", p.act, _t("النشاط المرتبط")) : '') + '</div>' : '')); }
+      (p.act ? '<div class="pn-links">' + (p.act && (I.acts || []).some(a => a.id === p.act) ? lnk("activity", p.act, _t("النشاط المرتبط")) : '') + '</div>' : '')); }
   function actSheet(id) { const a = (I.acts || []).find(x => String(x.id) === String(id)); if (!a) return sheet(_t("النشاط"), '<p class="note">' + _t("النشاط غير موجود ضمن أنشطة الجالية.") + '</p>');
     const P = pmList().filter(p => p.act === a.id).sort((x, y) => String(y.until).localeCompare(String(x.until)));
     sheet(e(_t(a.type || "درس ديني")) + ' · ' + e(a.mosque || ""), '<div class="sh-g">' + fld(_t("النوع"), e(_t(a.type || "درس ديني"))) + fld(_t("الحالة"), e(_t(a.status || (a.end && a.end < today() ? "منتهٍ" : "ساري")))) +
       fld(_t("المسجد"), e(a.mosque || "") + (a.area ? ' · ' + e(a.area) : ''), 1) + fld(_t("الأيام"), e(daysTxt(a) || "")) + fld(_t("الوقت"), e(_t(a.time || ""))) + (a.lect ? fld(_t("المحاضر"), e(a.lect), 1) : '') +
       fld(_t("الموافقة"), a.doc ? '<bdi dir="ltr">' + e(a.doc) + '</bdi>' : _t("لا توجد موافقة مسجّلة")) + fld(_t("حتى"), a.end ? fd(a.end) : "") + '</div>' +
-      '<div class="pn-links">' + (a.doc ? lnk("approval", a.doc, _t("تفاصيل الموافقة")) : '') + P.slice(0, 3).map(p => lnk("permit", p.id, _t("التصريح {0}", '<bdi dir="ltr">' + e(p.no) + '</bdi>'))).join("") + '</div>'); }
+      '<div class="pn-links">' + P.slice(0, 3).map(p => lnk("permit", p.id, _t("التصريح {0}", '<bdi dir="ltr">' + e(p.no) + '</bdi>'))).join("") + '</div>'); }
   /* الموافقة: نافذة #54 (من portal_me) ثم الجهة ونص الكتاب والكتب المرتبطة من portal_me_approval؛ والموافقة المنتهية أو غير المعروضة من الخادم وحده */
   function apSheet(no) { const has = (I.approvals || []).some(a => String(a.no) === String(no));
     if (has) apDetails(no); else sheet(_t("الموافقة {0}", '<bdi dir="ltr">' + e(no) + '</bdi>'), '<div class="spin">' + _t("جارٍ التحميل…") + '</div>');
@@ -140,7 +140,7 @@ if (typeof window !== "undefined" && typeof draw === "function") {
     if (D.pnsearch !== undefined) return searchSheet();
     if (D.rt) { const [k, ...r] = D.rt.split("/"); return go(r.length ? PN.href(k, r.join("/")) : "#" + k); }
     if (D.goto) return go("#" + D.goto);
-    if (D.apd) return go(PN.href("approval", D.apd)); if (D.pmd) return go(PN.href("permit", D.pmd)); if (D.actd) return go(PN.href("activity", D.actd)); };
+    if (D.pmd) return go(PN.href("permit", D.pmd)); if (D.actd) return go(PN.href("activity", D.actd)); };
   document.addEventListener("click", ev => { const t = target(ev.target); if (!t) return; const inner = ev.target.closest("button,a,select,input,textarea");
     if (inner && inner !== t) return; ev.stopPropagation(); ev.preventDefault(); act(t); }, true);
   document.addEventListener("keydown", ev => { if (ev.key !== "Enter" && ev.key !== " ") return; const t = ev.target.closest && target(ev.target); if (!t || ev.target !== t || /^(BUTTON|A)$/.test(t.tagName)) return; ev.stopPropagation(); ev.preventDefault(); act(t); }, true);
@@ -148,6 +148,6 @@ if (typeof window !== "undefined" && typeof draw === "function") {
   /* الرئيسية: تنبيه التصاريح القريبة، وبطاقتا العدد تفتحان صفحتيهما */
   const _vHome = vHome;
   vHome = function () { let h = _vHome(); if (SH()) return h;
-    h = h.replace(/<div class="stat">(<b>\d+<\/b><span>نشاط مسجّل<\/span>)/, '<div class="stat apd" data-goto="acts" role="button" tabindex="0">$1').replace(/<div class="stat">(<b>\d+<\/b><span>موافقة سارية<\/span>)/, '<div class="stat apd" data-goto="approvals" role="button" tabindex="0">$1');
+    h = h.replace(/<div class="stat">(<b>\d+<\/b><span>نشاط مسجّل<\/span>)/, '<div class="stat apd" data-goto="acts" role="button" tabindex="0">$1').replace(/<div class="stat">(<b>\d+<\/b><span>تصريح ساري<\/span>)/, '<div class="stat apd" data-goto="permits" role="button" tabindex="0">$1');
     const s = soonCard(pmList()); return s ? h.replace('<div id="home-x">', s + '<div id="home-x">') : h; };
 }

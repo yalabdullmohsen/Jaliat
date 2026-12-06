@@ -8,3 +8,5 @@ as $$ select regexp_replace(translate(coalesce(t,''), '٠١٢٣٤٥٦٧٨٩۰۱�
 -- 4) JL-COORD-KHATIB: «تحديث بياناتي» (portal_me_profile و portal_me_profile_request) مسموح للشيخ وللمنسق المسجّل خطيبًا:
 --    if a.role <> 'شيخ' and not (a.role = 'منسق' and pa_is_khatib(a.civil)) then ...
 --    وحساب عبد الرحيم عبد الرسيم (السريلانكية) صار «منسق» (حساب واحد لكل رقم مدني في الجالية: portal_accounts_civil_comm_key)
+-- 5) JL-BOOKS (طلب يوسف): لا كتب للمنسق في البوابة، الأنشطة والتصاريح فقط:
+--    portal_me_approval تُرجع دائمًا {ok:false,'عرض الكتب غير متاح في البوابة'}؛ حُذف 'book' من portal_me_permits و'subj' من approvals في portal_info

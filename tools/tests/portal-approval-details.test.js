@@ -47,8 +47,11 @@ test("الضغط: البطاقة تفتح التفاصيل، وزرا «تجدي
   const k2 = { closest: () => k2, dataset: row.dataset }; L.keydown.forEach(f => f({ key: "Enter", target: k2, preventDefault() {} })); assert.equal(shown.length, 2);
 });
 
-test("المواضع: بطاقة الرئيسية وتبويب «الموافقات» في «حسابي» قابلتان للضغط ولوحة المفاتيح، وأزرار التجديد كما هي", () => {
-  assert.equal((html.match(/class="row apd" data-apd="'\+e\(a\.no\)\+'" role="button" tabindex="0"/g) || []).length, 2);
+// JL-BOOKS (06/12/2026): لا كتب للمنسق؛ بطاقة الرئيسية تعرض مساجد الأنشطة بلا رقم الكتاب ولا تفتح الكتاب، وتبويب «الموافقات» أُلغي
+test("المواضع: لا يُفتح الكتاب من الرئيسية ولا يوجد تبويب «الموافقات»، وأزرار التجديد كما هي", () => {
+  assert.doesNotMatch(html, /<h2>موافقات تقترب من نهايتها<\/h2>/);
+  assert.match(html, /<h2>أنشطة تقترب نهاية موافقتها<\/h2><\/div><div class="card list">'\+soon\.map\(a=>\{const d=left\(a\.end\);return'<div class="row"><div class="tx">/);
+  assert.doesNotMatch(html, /\["ap","الموافقات"\]/);
   assert.match(html, /data-ra="نعم"|data-ra=/); assert.match(html, /if\(D\.ra\)\{t\.disabled=true;try\{await rpc\("portal_me_renew"/);
   assert.match(html, /ev\.target\.closest\("button,a,select,input,textarea"\)\)return;apDetails/);
 });
