@@ -16,7 +16,7 @@ function paPinOpen(id, who){ const a = (S.pacc || []).find(x => x.id === id), nm
   setTimeout(() => $("#pp-1")?.focus(), 50); }
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-papin]"); if (!t) return; paPinOpen(t.dataset.papin); });
 document.addEventListener("submit", async ev => { const f = ev.target; if (f.id !== "pp-f") return; ev.preventDefault();
-  const p1 = $("#pp-1").value.trim(), p2 = $("#pp-2").value.trim(), er = $("#pp-e"), b = f.querySelector("[type=submit]");
+  const p1 = digits($("#pp-1").value).trim(), p2 = digits($("#pp-2").value).trim() /* JL-DIGITS: الأرقام العربية تُقبل */, er = $("#pp-e"), b = f.querySelector("[type=submit]");
   const bad = m => { er.textContent = m; er.hidden = false; };
   if (!/^\d{4,8}$/.test(p1)) return bad("الرقم السري من 4 إلى 8 أرقام");
   if (p1 !== p2) return bad("الرقمان غير متطابقين");
