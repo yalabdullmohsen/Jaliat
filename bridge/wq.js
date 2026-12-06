@@ -154,7 +154,47 @@
     const date = (/(\d{2}\/\d{2}\/\d{4})/.exec(txt(v.querySelector(".letter-dates"))) || [])[1] || "";
     const actions = [...v.querySelectorAll("#docTimeline tbody tr")].map(tr => [...tr.children].map(td => txt(td)).filter(x => x && x !== "—").join(" ")).filter(Boolean).join(" | ");
     const links = [...v.querySelectorAll(".doc-switch-row[href]")].map(a => (/[?&]id=(\d+)/.exec(a.getAttribute("href")) || [])[1]).filter(Boolean);
-    return { ...d, date, to: txt(v.querySelector(".letter-intro")), body: txt(v.querySelector(".letter-body-static")), signer: [txt(v.querySelector(".letter-sender-name")), txt(v.querySelector(".letter-sender-role"))].filter(Boolean).join("\n ") || txt(v.querySelector(".letter-sender")), actions, links };
+    const body = txt(v.querySelector(".letter-body-static"));
+    return { ...d, date, to: txt(v.querySelector(".letter-intro")), body, signer: [txt(v.querySelector(".letter-sender-name")), txt(v.querySelector(".letter-sender-role"))].filter(Boolean).join("\n ") || txt(v.querySelector(".letter-sender")), actions, links, ...(await attOf(v, d.id, body)) };
+  }
+  // ===== v2.7 (JL-ATT): مرفقات الكتاب. بيانات الأنشطة (الشيخ، المسجد، الأيام، الوقت) كثيرًا ما تكون في المرفق لا في نص الكتاب =====
+  // تُنزَّل بجلسة الموظف نفسه وتُرسل للإضافة (sw.js) لترفعها إلى إنجاز؛ يقرأ نصها متصفح الموظف في إنجاز (pdf.js أو OCR).
+  const ATT_RE = /attach|download|getfile|\/files?\/|handler=(?:file|att)|\.(?:pdf|jpe?g|png|gif|tiff?|bmp|webp|docx?|xlsx?)(?:[?#]|$)/i;
+  const ATT_BUDGET = { left: 0 };
+  const b64 = blob => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(String(f.result).split(",")[1] || ""); f.onerror = rej; f.readAsDataURL(blob); });
+  function attLinks(v) {
+    const out = new Map(); const add = (u, name) => { if (!u || /^(?:javascript|mailto|#)/i.test(u)) return; let abs; try { abs = new URL(u, location.origin); } catch (_) { return; }
+      if (abs.origin !== location.origin || /\/Documents\/View|\/Inbox|\/Account\//i.test(abs.pathname) || !ATT_RE.test(abs.pathname + abs.search)) return;
+      if (!out.has(abs.href)) out.set(abs.href, (name || "").trim()); };
+    v.querySelectorAll("a[href]").forEach(a => add(a.getAttribute("href"), a.getAttribute("download") || a.getAttribute("title") || txt(a)));
+    v.querySelectorAll("[data-url],[data-href],[data-src],[data-file-url],[data-download-url]").forEach(e => add(e.dataset.url || e.dataset.href || e.dataset.src || e.dataset.fileUrl || e.dataset.downloadUrl, e.getAttribute("title") || txt(e)));
+    v.querySelectorAll("iframe[src],embed[src],object[data]").forEach(e => add(e.getAttribute("src") || e.getAttribute("data"), ""));
+    v.querySelectorAll("img[src]").forEach(e => { const u = e.getAttribute("src") || ""; if (/attach|getfile|\/files?\//i.test(u)) add(u, e.getAttribute("alt") || ""); });
+    return [...out].slice(0, 6).map(([url, name]) => ({ url, name }));
+  }
+  async function attOf(v, id, body) {
+    const L = attLinks(v);
+    if (!L.length) {
+      // لا رابط مرفق: إن كان الكتاب يذكر مرفقًا نرسل عيّنة من الصفحة ليُصلَح المحدِّد، ولا نعلّم الكتاب «بلا مرفقات»
+      if (/مرفق|المرفقات|الكشف المرفق|الجدول المرفق/.test(body + txt(v.querySelector(".letter-sheet")?.parentElement))) {
+        const box = [...v.querySelectorAll("section,div,ul,table")].find(e => /مرفق|المرفقات/.test(e.textContent || "") && (e.textContent || "").length < 3000);
+        return { att_probe: (box ? box.outerHTML : v.body.innerHTML).slice(0, 6000) };
+      }
+      return { att: [] };
+    }
+    const files = [];
+    for (const [i, a] of L.entries()) {
+      try {
+        const r = await fetch(a.url, { credentials: "include" }); if (!r.ok || /\/Account\/Login/i.test(r.url)) continue;
+        const type = (r.headers.get("content-type") || "").split(";")[0].trim();
+        if (/text\/html/i.test(type)) continue;
+        const blob = await r.blob(); if (!blob.size || blob.size > 12e6 || blob.size > ATT_BUDGET.left) continue; ATT_BUDGET.left -= blob.size;
+        const cd = r.headers.get("content-disposition") || "", nm = decodeURIComponent((/filename\*=UTF-8''([^;]+)/i.exec(cd) || /filename="?([^";]+)/i.exec(cd) || [])[1] || "") || a.name || "مرفق";
+        const ext = ((/\.([a-z0-9]{2,5})$/i.exec(nm) || /\.([a-z0-9]{2,5})(?:[?#]|$)/i.exec(a.url) || [])[1] || (/pdf/.test(type) ? "pdf" : /png/.test(type) ? "png" : /jpe?g/.test(type) ? "jpg" : "bin")).toLowerCase();
+        files.push({ path: `${id}/${i + 1}.${ext}`, name: nm.slice(0, 200), type: type || blob.type, size: blob.size, b64: await b64(blob) });
+      } catch (_) {}
+    }
+    return files.length ? { att_files: files } : { att_probe: "links:" + L.map(x => x.url).join(" ").slice(0, 2000) };
   }
   async function read(job) {
     try {
@@ -165,7 +205,11 @@
       const seen = new Map();
       for (const who of ["", ...as]) for (const d of await readInbox(who, since, max)) if (!seen.has(d.id)) seen.set(d.id, d);
       const list = [...seen.values()], fresh = list.filter(d => !since || !lastOf(d) || lastOf(d) >= since).slice(0, +job.views || 150);
-      for (let i = 0; i < fresh.length; i += 4) { say(`قراءة الكتب ${Math.min(i + 4, fresh.length)} من ${fresh.length}`);
+      // كتب سابقة لم تُقرأ مرفقاتها بعد (يرسلها إنجاز في att_ids): تُقرأ صفحاتها أيضًا حتى تكتمل بياناتها
+      ATT_BUDGET.left = 35e6; // رسائل الإضافة حدها 64 ميغابايت (والملفات تُرسل base64)
+      const ids = new Set(fresh.map(d => d.id));
+      for (const id of (Array.isArray(job.att_ids) ? job.att_ids : []).map(String).filter(x => /^\d+$/.test(x)).slice(0, 80)) if (!ids.has(id)) { ids.add(id); fresh.push(seen.get(id) || { id }); }
+      for (let i = 0; i < fresh.length; i += 4) { say(`قراءة الكتب ومرفقاتها ${Math.min(i + 4, fresh.length)} من ${fresh.length}`);
         const got = await Promise.all(fresh.slice(i, i + 4).map(d => readView(d).catch(() => d))); got.forEach(g => seen.set(g.id, g)); }
       return { ok: true, docs: [...seen.values()].map(({ viewAs, ...d }) => d), sources: 1 + as.length };
     } catch (e) { return { ok: false, error: e instanceof Stop ? e.message : "خطأ غير متوقع: " + (e && e.message) }; }

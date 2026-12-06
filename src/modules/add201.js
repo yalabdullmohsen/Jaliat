@@ -1,0 +1,59 @@
+/* ================= v201 (JL-ATT، طلب يوسف 06/12/2026): «البيانات كلها موجودة في مرفقات الكتاب» =================
+   كان النظام يقرأ نص الكتاب وحده، وبيانات الأنشطة (الشيخ، المسجد، الأيام، الوقت) كثيرًا ما تكون في الكشف المرفق،
+   فتبقى ناقصة. الآن:
+   1) الجسر 2.7 ينزّل مرفقات كل كتاب من وثيقة بجلسة الموظف ويرفعها إلى مخزن wq-att (watheqa_docs.att_meta).
+   2) متصفح أي موظف (كاتب أو مدير) يقرأ نص المرفقات مجانًا على جهازه: PDF بطبقة النص، والممسوح والصور بـ OCR،
+      وWord وExcel بقارئيهما، ويحفظه بـ wq_set_att_text (att_text).
+   3) نص المرفقات يُلحق بنص الكتاب (wqAttJoin) فتقرؤه كل أدوات الاستخراج: اعتماد الموافقة، تعبئة التصريح، الاستعلام.
+   4) أي نشاط ناقص (الشيخ، المسجد، الأيام، الوقت) يُكمَل تلقائيًا من كتابه ومرفقاته، والحقول المعبّأة لا تُمسّ. ================= */
+const WQ_ATT_TAG = "\n\n[نص المرفقات]\n";
+function wqAttJoin(w){ if (!w) return w; if (w.body0 === undefined) w.body0 = w.body || ""; w.body = w.att_text ? w.body0 + WQ_ATT_TAG + w.att_text : w.body0; return w; }
+const _loadWq201 = loadWq;
+loadWq = async function(){ await _loadWq201(); (S.wq || []).forEach(wqAttJoin); };
+/* كتب لم تُقرأ مرفقاتها بعد: تُرسل للجسر مع «مزامنة الآن» ليقرأ صفحاتها ومرفقاتها (الأحدث أولاً) */
+function wqAttPendingIds(){ return (S.wq || []).filter(w => w.att_meta === null || w.att_meta === undefined).map(w => w.id).sort((a, b) => +b - +a).slice(0, 80); }
+
+const wqAttSweep = (() => { let busy = false; const failed = new Set();
+  async function ocrCanvas(c){ const w = await getWorker(); const p = await prepImage(c); const { data } = await w.recognize(p.canvas); return data.text || ""; }
+  async function textOf(blob, a){ const name = a.name || a.path || "", type = a.type || blob.type || "";
+    const f = new File([blob], /\.[a-z0-9]{2,5}$/i.test(name) ? name : a.path.split("/").pop(), { type });
+    if (/pdf/i.test(type) || /\.pdf$/i.test(f.name)) { const { txt, pages } = await pdfText(f); let t = txt || ""; for (const c of pages) t += "\n" + await ocrCanvas(c); return t; }
+    if (/^image\//i.test(type) || /\.(png|jpe?g|gif|bmp|webp|tiff?)$/i.test(f.name)) return await ocrCanvas(f);
+    try { return await attText(f); } catch (_) { return ""; } }
+  async function one(w){ let out = "";
+    for (const a of (w.att_meta || []).slice(0, 6)) {
+      const { data:blob, error } = await sb.storage.from("wq-att").download(a.path); if (error || !blob) throw error || new Error("download");
+      const t = digits(String(await textOf(blob, a) || "")).replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n").trim();
+      if (t) out += (out ? "\n\n" : "") + `«${a.name || "مرفق"}»\n` + t; }
+    const { data:ok, error } = await sb.rpc("wq_set_att_text", { p_id:w.id, p_text:out.slice(0, 20000) }); if (error || !ok) throw error || new Error("save");
+    w.att_text = out.slice(0, 20000); wqAttJoin(w); return !!out; }
+  return async function(){ if (busy || !S.canWrite || !(S.wq || []).length) return;
+    const w = S.wq.find(x => Array.isArray(x.att_meta) && x.att_meta.length && (x.att_text === null || x.att_text === undefined) && !failed.has(x.id)); if (!w) return;
+    busy = true; try { if (await one(w)) { actFillSweep(true); if (S.view === "watheqa" && $("#drawer").hidden) render(); } } catch (e) { failed.add(w.id); console.warn("wq att", w.no, e); } finally { busy = false; } };
+})();
+
+/* إكمال الأنشطة الناقصة من كتابها ومرفقاته: الحقل الفارغ وحده يُعبّأ، وتُسجَّل الملاحظة */
+const actFillSweep = (() => { const tried = new Set();
+  const pick = (e, acts) => { if (!acts?.length) return null; if (e.mosque) { const L = acts.filter(a => a.mosque === e.mosque); if (L.length === 1) return L[0];
+      const sl = e.sl, M = L.filter(a => (a.days || []).some(d => e.days.includes(d)) || (sl && slot(a.time) && slot(a.time)[0] === sl[0])); return M.length === 1 ? M[0] : null; }
+    return acts.length === 1 ? acts[0] : null; };
+  return async function(reset){ if (reset) tried.clear(); if (!S.canWrite || !S.E?.length || !(S.wq || []).length) return; let n = 0;
+    for (const e of S.E) {
+      if (tried.has(e.id) || !e.doc || ["ملغى", "مكتمل"].includes(e.status)) continue;
+      const need = { lect:!e.lect, mosque:!e.mosque, time:!e.sl, days:!e.daily && !e.days.length }; if (!Object.values(need).some(Boolean)) continue;
+      const w = S.wq.find(x => x.no === wqKeyNo(e.doc)); if (!w) continue; tried.add(e.id);
+      let a = null, src = null; for (const x of [w, wqParent(w)].filter(Boolean)) { let P = null; try { P = wqPlan(x); } catch (_) {} a = pick(e, P?.acts); if (a) { src = x; break; } }
+      if (!a) continue;
+      const cur = S.acts.get(e.id); if (!cur) continue; const p = {};
+      if (need.lect && a.lect && sane(a.lect)) p.lect = a.lect;
+      if (need.mosque && a.mosque) { p.mosque = a.mosque; if (!cur.gov && mosBy[a.mosque]?.gov) p.gov = mosBy[a.mosque].gov; }
+      if (need.time && a.time && slot(a.time)) p.time = a.time;
+      if (need.days && (a.daily || (a.days || []).length)) { p.days = a.days || []; if (a.daily) p.daily = true; }
+      if (!Object.keys(p).length) continue;
+      const done = Object.keys(p).filter(k => k !== "gov" && k !== "daily").map(k => ({ lect:"الشيخ", mosque:"المسجد", time:"الوقت", days:"الأيام" })[k]).join("، ");
+      try { const body = { ...cur, ...p, notes:[cur.notes, `أُكمل ${done} من الكتاب ${src.no} ومرفقاته`].filter(Boolean).join(" · ") }; await T.put("acts", e.id, body); S.acts.set(e.id, body); n++; }
+      catch (err) { console.warn("act fill", e.n, err); } }
+    if (n) { derive(); toast(n === 1 ? "اكتملت بيانات نشاط من كتابه في وثيقة" : `اكتملت بيانات ${n} أنشطة من كتبها في وثيقة`); if ($("#drawer").hidden) render(); } };
+})();
+setInterval(() => { try { wqAttSweep(); } catch (_) {} }, 15000); setTimeout(() => { try { wqAttSweep(); actFillSweep(); } catch (_) {} }, 9000);
+setInterval(() => { try { actFillSweep(); } catch (_) {} }, 120000);

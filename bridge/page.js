@@ -25,7 +25,7 @@ window.addEventListener("message", e => {
   if (e.source !== window || e.origin !== location.origin) return;
   if (e.data?.type === "jaliyat-wq-sync" && e.data.job && typeof e.data.job === "object") {
     const j = e.data.job;
-    chrome.runtime.sendMessage({ type: "wq-sync", job: { id: String(j.id), url: String(j.url || ""), token: String(j.token || ""), anon: String(j.anon || ""), since: String(j.since || ""), max: +j.max || 300 } },
+    chrome.runtime.sendMessage({ type: "wq-sync", job: { id: String(j.id), url: String(j.url || ""), token: String(j.token || ""), anon: String(j.anon || ""), since: String(j.since || ""), max: +j.max || 300, att_ids: Array.isArray(j.att_ids) ? j.att_ids.map(String).filter(x => /^\d+$/.test(x)).slice(0, 80) : [] } },
       r => { if (!r?.ok) window.postMessage({ type: "jaliyat-wq-sync-status", id: String(j.id), state: "failed", error: "لم تستجب إضافة الجسر" }, location.origin); });
   }
 });

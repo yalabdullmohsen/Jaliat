@@ -94,8 +94,23 @@ async function syncLoaded(tabId, tab) {
   if (/\/Account\/Login|\/Login/i.test(tab.url || "")) return syncEnd(tabId, { state: "failed", error: "login" });
   s.phase = "read"; const p = await ping(tabId);
   if (!p) return syncEnd(tabId, { state: "failed", error: "لم تستجب صفحة وثيقة للإضافة" });
-  const res = await chrome.tabs.sendMessage(tabId, { type: "wq-read", job: { since: s.job.since, max: s.job.max } }).catch(() => null);
+  const res = await chrome.tabs.sendMessage(tabId, { type: "wq-read", job: { since: s.job.since, max: s.job.max, att_ids: s.job.att_ids } }).catch(() => null);
   if (!res?.ok) return syncEnd(tabId, { state: "failed", error: res?.error || "تعذّرت قراءة وثيقة" });
+  // v2.7 (JL-ATT): ترفع مرفقات الكتب إلى إنجاز (مخزن wq-att) بجلسة المستخدم، ثم يُرسل الكتاب بقائمتها فقط
+  const files = res.docs.flatMap(d => (d.att_files || []).map(f => ({ d, f })));
+  let up = 0;
+  if (files.length) {
+    const base = s.job.url.replace(/\/functions\/v1\/watheqa-ingest$/, "/storage/v1/object/wq-att/");
+    for (const [i, { d, f }] of files.entries()) {
+      if (i % 5 === 0) syncTell(s, { state: "working", step: `رفع المرفقات ${i + 1} من ${files.length}` });
+      try {
+        const bin = Uint8Array.from(atob(f.b64), c => c.charCodeAt(0));
+        const r = await fetch(base + f.path, { method: "POST", headers: { Authorization: `Bearer ${s.job.token}`, apikey: s.job.anon || "", "Content-Type": f.type || "application/octet-stream", "x-upsert": "true" }, body: bin });
+        if (r.ok) { (d.att = d.att || []).push({ path: f.path, name: f.name, type: f.type, size: f.size }); up++; }
+      } catch (_) {}
+    }
+  }
+  res.docs.forEach(d => delete d.att_files);
   syncTell(s, { state: "working", step: `إرسال ${res.docs.length} كتابًا إلى إنجاز` });
   try {
     let n = 0;
@@ -105,7 +120,7 @@ async function syncLoaded(tabId, tab) {
       if (!r.ok || !j?.ok) return syncEnd(tabId, { state: "failed", error: j?.error || `رفض الخادم الكتب (${r.status})` });
       n += j.n || 0;
     }
-    syncEnd(tabId, { state: "done", n, read: res.docs.length });
+    syncEnd(tabId, { state: "done", n, read: res.docs.length, att: up });
   } catch (e) { syncEnd(tabId, { state: "failed", error: "تعذّر الاتصال بإنجاز" }); }
 }
 chrome.tabs.onUpdated.addListener((tabId, info, tab) => { if (info.status === "complete") syncLoaded(tabId, tab).catch(() => {}); });

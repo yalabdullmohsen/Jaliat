@@ -72,7 +72,7 @@ if (typeof window !== "undefined") {
     const { data: { session } } = await sb.auth.getSession();
     if (!session?.access_token) return;
     S.wqStep = "فتح وثيقة على هذا الجهاز"; render();
-    window.postMessage({ type: "jaliyat-wq-sync", job: { id: req.id, url: `${SB_URL}/functions/v1/watheqa-ingest`, token: session.access_token, anon: SB_KEY, since: WQNOW.since(S.wqSync), max: 300 } }, location.origin);
+    window.postMessage({ type: "jaliyat-wq-sync", job: { id: req.id, url: `${SB_URL}/functions/v1/watheqa-ingest`, token: session.access_token, anon: SB_KEY, since: WQNOW.since(S.wqSync), max: 300, att_ids: wqAttPendingIds() } }, location.origin);
   }
   document.addEventListener("click", async ev => { const b = ev.target.closest("[data-wqnow]"); if (!b) return; ev.preventDefault();
     if (busy()) return;

@@ -10,6 +10,9 @@
 //     (the periodic task) are refused unless a «مزامنة الآن» request is open, so the periodic sync stays off until Yusuf turns it back on.
 // v12 (JL-WOMEN-2): each new document belongs to the pushing user's section (dept): com_m (الجاليات) or daw_w
 //     (التعريف بالإسلام للنساء, also by its own relevance words). Key pushes (the periodic task) stay com_m; known documents keep their section.
+// v13 (JL-ATT): the bridge (2.7) uploads each letter's attachments to storage «wq-att» and sends their list in d.att.
+//     att_meta stores that list ([] = the letter has none); a new or changed list clears att_text so a staff browser
+//     reads the files again (pdf.js / OCR) and saves their text with wq_set_att_text(). A push without d.att leaves both untouched.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, x-key, authorization, apikey", "Access-Control-Allow-Methods": "POST, OPTIONS" };
@@ -55,8 +58,9 @@ Deno.serve(async (req) => {
     if (!Array.isArray(docs) || docs.length > 500) return new Response("bad", { status: 400, headers: CORS });
     const s = (v: unknown, n = 300) => String(v ?? "").trim().slice(0, n);
     const all = docs.filter((d) => d && /^\d+$/.test(String(d.id)));
-    const { data: have } = await sb.from("watheqa_docs").select("id").in("id", all.map((d) => String(d.id)));
+    const { data: have } = await sb.from("watheqa_docs").select("id,att_meta").in("id", all.map((d) => String(d.id)));
     const known = new Set((have || []).map((x: { id: string }) => x.id));
+    const oldAtt = new Map((have || []).map((x: { id: string; att_meta: unknown }) => [x.id, JSON.stringify(x.att_meta ?? null)]));
     const rel = (t: string) => REL.test(t) || (who.dept !== "com_m" && REL_W.test(t));
     const rows = all.filter((d) => known.has(String(d.id)) || rel([d.subj, d.body, d.to, ...(Array.isArray(d.row) ? d.row : [])].join(" "))).map((d) => {
       const body = s(d.body, 8000), actions = s(d.actions, 4000);
@@ -74,10 +78,19 @@ Deno.serve(async (req) => {
       }
       if (actions) { r.actions = actions; r.act_ok = ACT_OK.test(actions) && !NO.test(actions); }
       if (links.length) r.links = links;
+      if (Array.isArray(d.att)) {
+        const att = d.att.filter((a: { path?: unknown }) => a && /^\d+\/[\w.-]{1,120}$/.test(String(a.path || "")) && String(a.path).startsWith(String(d.id) + "/"))
+          .slice(0, 10).map((a: { path: string; name?: unknown; type?: unknown; size?: unknown }) => ({ path: a.path, name: s(a.name, 200), type: s(a.type, 80), size: +(a.size as number) || 0 }));
+        r.att_meta = att;
+        if (oldAtt.get(String(d.id)) !== JSON.stringify(att)) r.att_text = att.length ? null : "";
+      }
       if (!known.has(String(d.id))) r.dept = who.dept;
       for (const k of Object.keys(r)) if (r[k] === "" && k !== "id") delete r[k];
       return r;
     });
+    // مرفق لم يتعرّف عليه الجسر: تُحفظ عيّنة من صفحة الكتاب ليُصلَح المحدِّد (لا تُعرض لأحد)
+    const probe = all.find((d) => typeof d.att_probe === "string" && d.att_probe);
+    if (probe) await sb.from("settings").upsert({ key: "wq_att_probe", value: { id: String(probe.id), at: new Date().toISOString(), n: all.filter((d) => d.att_probe).length, html: String(probe.att_probe).slice(0, 6000) } });
     const groups = new Map<string, Record<string, unknown>[]>();
     for (const r of rows) { const sig = Object.keys(r).sort().join(","); if (!groups.has(sig)) groups.set(sig, []); groups.get(sig)!.push(r); }
     for (const g of groups.values()) { const { error } = await sb.from("watheqa_docs").upsert(g); if (error) throw error; }
