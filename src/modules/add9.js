@@ -60,7 +60,7 @@ function vRewards(){
     return head + kpis + warn + srSheetHTML(sheet, y, m, sum, cnt) + (miss.length ? `<div class="panel sr-miss"><div class="sr-h"><b>لم يسلّموا تقرير الشهر (${miss.length})</b><span class="s">خطباء مسجّلون ليس لهم أي خطبة في هذا الشهر</span></div><div class="table-wrap"><table class="stbl"><thead><tr><th>م</th><th>الخطيب</th><th>المسجد</th><th>الهاتف</th></tr></thead><tbody>${miss.map((k, i) => `<tr><td class="n">${i + 1}</td><td class="nm">${esc(k.pri || "—")}</td><td class="s2">${esc(k.mosque || "")}</td><td class="num">${esc(k.pph || "")}</td></tr>`).join("")}</tbody></table></div></div>` : ""); }
   return head + kpis + warn + `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input id="srq" class="f" placeholder="ابحث بالمسجد أو الخطيب…" value="${esc(SR.q)}"></div>
     <select class="f" id="srgov">${opts(GOVS, SR.gov, "كل المحافظات")}</select>
-    ${S.canWrite ? `<button class="btn btn-primary" data-srauto>${icon("i-spark")} تعبئة تلقائية: الأساسي لكل الجُمع الفارغة</button>` : ""}
+    ${S.canWrite ? `<button class="btn btn-primary" data-srauto>${icon("i-spark")} تعبئة تلقائية: الأساسي لكل الجُمع الفارغة</button>${srAutoRows().length ? `<button class="btn btn-ghost" data-srunauto>${icon("i-ban")} إلغاء التعبئة التلقائية (${srAutoRows().length})</button>` : ""}` : ""}
     <span class="legend">${Object.entries(WHO).map(([k, [l, c]]) => `<span><i class="dot" style="background:var(--${c === "t1" ? "t1" : c})"></i>${l}</span>`).join("")}</span></div>
   <div class="panel"><div class="table-wrap"><table class="sr-grid"><thead><tr><th>م</th><th>المسجد</th><th>الخطيب الأساسي</th><th>الاحتياط</th>${FR.map(f => `<th class="c">الجمعة<br><span class="num">${fmt(f).slice(0, 5)}</span></th>`).join("")}<th class="c">المستحق</th></tr></thead><tbody>
   ${L.map(([id, k], i) => { let n = 0; const cells = FR.map(f => { const r = SR.rows.get(f + "|" + id); if (r && r.who !== "none") n++;
@@ -81,7 +81,7 @@ async function srSet(key, who, other){
   const [fri, kh] = key.split("|"); const k = S.khatibs.get(kh) || {};
   if (!who) { const r = SR.rows.get(key); if (!r) return; const { error } = await sb.from("sermons").delete().eq("id", r.id); if (error) return writeFail(error); SR.rows.delete(key); return render(); }
   const per = who === "other" ? { name:other?.name || "", pid:other?.pid || "" } : srPerson(k, who);
-  const row = { fri, kh_id:kh, who, name:per.name, pid:per.pid, amount:who === "none" ? 0 : SR.rate, note:"" };
+  const row = { fri, kh_id:kh, who, name:per.name, pid:per.pid, amount:who === "none" ? 0 : SR.rate, note:"", src:null }; /* تعديل يدوي: لم تعد تعبئة تلقائية */
   const { data, error } = await sb.from("sermons").upsert(row, { onConflict:"fri,kh_id" }).select().single();
   if (error) return writeFail(error);
   SR.rows.set(key, data || row); render();
@@ -105,11 +105,23 @@ function srPop(btn){
 function srPopClose(){ SR.pop?.remove(); SR.pop = null; }
 async function srAuto(){
   const [y, m] = srMonth(); const FR = fridays(y, m).filter(f => f <= TODAY);
-  const rows = []; for (const [id, k] of srFilter(khList())) for (const f of FR) if (!SR.rows.has(f + "|" + id) && k.pri) rows.push({ fri:f, kh_id:id, who:"pri", name:k.pri || "", pid:k.pid || "", amount:SR.rate, note:"" });
+  const rows = []; for (const [id, k] of srFilter(khList())) for (const f of FR) if (!SR.rows.has(f + "|" + id) && k.pri) rows.push({ fri:f, kh_id:id, who:"pri", name:k.pri || "", pid:k.pid || "", amount:SR.rate, note:"", src:"auto" });
   if (!rows.length) return toast("لا توجد جُمع فارغة حتى اليوم في هذا الشهر");
   for (let i = 0; i < rows.length; i += 200) { const { data, error } = await sb.from("sermons").upsert(rows.slice(i, i + 200), { onConflict:"fri,kh_id" }).select(); if (error) return writeFail(error); (data || []).forEach(r => SR.rows.set(r.fri + "|" + r.kh_id, r)); }
   toast(`سُجّلت ${rows.length} خطبة للخطيب الأساسي، عدّل الاستثناءات`); render();
 }
+/* JL-SR-UNAUTO (طلب يوسف 06/12/2026): «إلغاء التعبئة التلقائية» بجانبها في السجل والمكافآت.
+   يلغي التعبئة التلقائية بالكامل في الشهر المعروض (وبحسب البحث والمحافظة): يحذف كل خطبها، ولا يمسّ ما سُجّل أو عُدّل يدويًا.
+   المعبّأ تلقائيًا: src = "auto"، وما عُبّئ قبل هذه العلامة يُعرف بأنه دفعة: 3 خطب فأكثر للأساسي بلا ملاحظة بنفس لحظة الحفظ. */
+function srAutoRows(){ const [y, m] = srMonth(), FR = new Set(fridays(y, m)), ids = new Set(srFilter(khList()).map(([id]) => id));
+  const L = [...SR.rows.values()].filter(r => FR.has(r.fri) && ids.has(r.kh_id));
+  const batch = new Map(); for (const r of L) if (!r.src && r.who === "pri" && !r.note && r.updated_at) batch.set(r.updated_at, (batch.get(r.updated_at) || 0) + 1);
+  return L.filter(r => r.src === "auto" || (r.updated_at && !r.src && r.who === "pri" && !r.note && batch.get(r.updated_at) >= 3)); }
+async function srUnAuto(){ const L = srAutoRows(); if (!L.length) return toast("لا توجد تعبئة تلقائية في هذا الشهر");
+  const ids = L.map(r => r.id).filter(Boolean);
+  for (let i = 0; i < ids.length; i += 200) { const { error } = await sb.from("sermons").delete().in("id", ids.slice(i, i + 200)); if (error) return writeFail(error); }
+  for (const r of L) SR.rows.delete(r.fri + "|" + r.kh_id);
+  toast(`أُلغيت التعبئة التلقائية: حُذفت ${L.length} خطبة، وبقي المسجّل يدويًا كما هو`); render(); }
 function srRate(){
   S.form = { kind:"srrate" };
   openDrawer("قيمة مكافأة الخطبة", `${fld("sr-rate", "قيمة الخطبة الواحدة (دينار كويتي)", `<input class="f" id="sr-rate" type="number" step="0.001" min="0" dir="ltr" value="${SR.rate || ""}">`, "تُطبّق على الخطب الجديدة وعلى الخطب المسجلة بدون قيمة.")}
@@ -145,6 +157,7 @@ document.addEventListener("click", ev => {
   if (t.dataset.src) { if (S.canWrite) srPop(t); return; }
   if (t.dataset.srw !== undefined && SR.pop) { const key = SR.pop.dataset.key; const w = t.dataset.srw; const other = w === "other" ? { name:$("#sr-oname").value.trim(), pid:$("#sr-opid").value.trim() } : null; if (w === "other" && !other.name) return toast("اكتب اسم الخطيب البديل"); srPopClose(); return srSet(key, w, other); }
   if (t.dataset.srauto !== undefined) return srAuto();
+  if (t.dataset.srunauto !== undefined) return srUnAuto();
   if (t.dataset.srrate !== undefined) return srRate();
   if (t.dataset.srratesave !== undefined) return srRateSave();
   if (t.dataset.srxls !== undefined) return srXls();
