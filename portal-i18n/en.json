@@ -924,5 +924,9 @@
 "رقم واتساب الخطيب أو المحاضر": "Khatib's or lecturer's WhatsApp number",
 "لإرسال الرابط له مباشرة": "To send the link to them directly",
 "افتحه عند البداية، واضغط زر التسجيل، ثم «إرسال». لا تحتاج حسابًا.": "Open it when you begin, press the record button, then “Send”. No account needed.",
-"هذا الرابط للتسجيل فقط. اضغط زر التسجيل عند البداية، ثم أرسل.": "This link is for recording only. Press the record button when you begin, then send."
+"هذا الرابط للتسجيل فقط. اضغط زر التسجيل عند البداية، ثم أرسل.": "This link is for recording only. Press the record button when you begin, then send.",
+"الموافقة سارية حتى {0}": "Approval valid until {0}",
+"تصريح ساري": "Valid permit",
+"موافقة مسجّلة": "Approval on file",
+"أنشطة تقترب نهاية موافقتها": "Activities with approvals expiring soon"
 }
