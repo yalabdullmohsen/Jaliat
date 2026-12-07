@@ -51,7 +51,7 @@ function inqCheck(items){
   }
   for (let i = 0; i < C.length; i++) for (let j = i + 1; j < C.length; j++) { const a = C[i], b = C[j]; if (!inqOv(a, b)) continue;
     const sm = a.ms.some(m => b.ms.some(n => n.id === m.id)), sl = a.names.length && b.names.length && sameLect(a.names, b.names);
-    if (sm && a.aud === b.aud) { out[i].bad.push({ t:`تعارض داخل الكتاب نفسه مع الصف ${j + 1}: نفس المسجد والوقت` }); out[j].bad.push({ t:`تعارض داخل الكتاب نفسه مع الصف ${i + 1}: نفس المسجد والوقت` }); }
+    if (sm && a.aud === b.aud) { /* JL-COURSE: صفوف الكتاب نفسه في المسجد والوقت نفسيهما دورة واحدة لعدة مشايخ، لا تعارض */ out[i].ok.push({ t:`دورة واحدة مع الصف ${j + 1}: المسجد والوقت نفساهما، تصريح واحد بكل المشايخ` }); out[j].ok.push({ t:`دورة واحدة مع الصف ${i + 1}: المسجد والوقت نفساهما، تصريح واحد بكل المشايخ` }); }
     else if (sl && !sm) { out[i].bad.push({ t:`المحاضر نفسه في مسجدين بنفس الوقت (الصف ${j + 1})` }); out[j].bad.push({ t:`المحاضر نفسه في مسجدين بنفس الوقت (الصف ${i + 1})` }); } }
   return out;
 }
