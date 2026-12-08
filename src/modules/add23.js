@@ -14,7 +14,7 @@ const deptOfTitle = t => (DEPT_LIST.find(([, n]) => String(t || "").includes("�
 function lgFine(){ return $("#login .fine"); }
 async function arStatusLine(){
   const r = arGet(), f = lgFine(); if (!f) return;
-  f.innerHTML = `النظام خاص بموظفي الإدارة. <button type="button" class="lnk" data-arnew>طلب إنشاء حساب</button>`;
+  f.innerHTML = `النظام خاص بموظفي الإدارة. <button type="button" class="lnk" data-arnew>طلب إنشاء حساب</button> · <button type="button" class="lnk" data-forgot>نسيت كلمة المرور؟</button>`;
   if (!r) return;
   const { data } = await sb.rpc("account_request_status", { p_id:r.id, p_username:r.u }).catch(() => ({}));
   const m = { pending:["warn", "طلبك بانتظار موافقة مدير النظام"], approved:["ok", `تمت الموافقة على حسابك ✓، ادخل باسم المستخدم «${r.u}» وكلمة المرور التي اخترتها`], rejected:["bad", "لم تتم الموافقة على طلب الحساب"] }[data];
@@ -32,7 +32,7 @@ function arForm(){
     <div class="fld"><label for="ar-title">المسمى الوظيفي</label><input class="f" id="ar-title"></div>
     <div class="fld"><label for="ar-phone">رقم الهاتف</label><input class="f" id="ar-phone" inputmode="tel" dir="ltr"></div>
     <div class="fld"><label for="ar-user">اسم المستخدم (بالإنجليزي)</label><input class="f" id="ar-user" dir="ltr" autocapitalize="none" spellcheck="false" autocomplete="username" placeholder="مثال: ahmad"></div>
-    <div class="fld"><label for="ar-pass">كلمة المرور</label><input class="f" id="ar-pass" type="password" dir="ltr" autocomplete="new-password" placeholder="6 أحرف على الأقل"></div>
+    <div class="fld"><label for="ar-pass">كلمة المرور</label><input class="f" id="ar-pass" type="password" dir="ltr" autocomplete="new-password" placeholder="${PW_HINT}" minlength="${PW_MIN}"></div>
     <div class="fld"><label for="ar-pass2">أعد كلمة المرور</label><input class="f" id="ar-pass2" type="password" dir="ltr" autocomplete="new-password"></div>
     <p class="err" id="ar-err" hidden></p>
     <button class="btn btn-primary btn-lg" type="submit" id="ar-go">إرسال الطلب</button><button type="button" class="lnk" data-arback>رجوع لتسجيل الدخول</button></form>`);
@@ -44,12 +44,12 @@ document.addEventListener("submit", async ev => {
   const v = id => $("#" + id).value.trim(), err = m => { const e = $("#ar-err"); e.textContent = m; e.hidden = !m; };
   if (!v("ar-name") || !v("ar-user")) return err("اكتب الاسم واسم المستخدم");
   if (!v("ar-dept")) return err("اختر قسمك");
-  if ($("#ar-pass").value.length < 6) return err("كلمة المرور 6 أحرف على الأقل");
+  if (pwWeak($("#ar-pass").value)) return err(`كلمة المرور ${PW_HINT}`);
   if ($("#ar-pass").value !== $("#ar-pass2").value) return err("كلمتا المرور غير متطابقتين");
   const b = $("#ar-go"); b.disabled = true; b.textContent = "جارٍ الإرسال…";
   const { data, error } = await sb.rpc("request_account", { p_name:v("ar-name"), p_username:v("ar-user"), p_phone:v("ar-phone"), p_title:[v("ar-title"), DEPT_LIST.find(([c]) => c === v("ar-dept"))[1]].filter(Boolean).join(" — "), p_password:$("#ar-pass").value });
   b.disabled = false; b.textContent = "إرسال الطلب";
-  if (error) return err(/fetch|network/i.test(error.message) ? "لا يوجد اتصال بالإنترنت" : error.message);
+  if (error) return err(/fetch|network/i.test(error.message) ? "لا يوجد اتصال بالإنترنت" : authMsg(error, error.message));
   arSet({ id:data.id, u:v("ar-user").toLowerCase() }); arBack();
 });
 
@@ -96,19 +96,19 @@ openLink = function(h){ const s = String(h || "").replace(/^#/, ""); if (s.start
 passForm = function(){
   S.form = { kind:"pass2" };
   openDrawer("تغيير كلمة المرور", `${fld("pw-old", "كلمة المرور الحالية", `<input class="f" id="pw-old" type="password" dir="ltr" autocomplete="current-password">`)}
-    ${fld("pw-new", "كلمة المرور الجديدة", `<input class="f" id="pw-new" type="password" dir="ltr" autocomplete="new-password" placeholder="6 أحرف على الأقل">`)}
+    ${fld("pw-new", "كلمة المرور الجديدة", `<input class="f" id="pw-new" type="password" dir="ltr" autocomplete="new-password" placeholder="${PW_HINT}" minlength="${PW_MIN}">`)}
     ${fld("pw-new2", "أعد كتابة الجديدة", `<input class="f" id="pw-new2" type="password" dir="ltr" autocomplete="new-password">`)}
     <label class="pw-show"><input type="checkbox" id="pw-show"> إظهار كلمات المرور</label><div class="pw-meter" id="pw-meter"><i></i></div><span class="hint" id="pw-hint">استخدم 8 أحرف أو أكثر مع أرقام.</span>`,
     `<button class="btn btn-primary" data-pwsave>تغيير كلمة المرور</button><button class="btn btn-ghost" data-close>إلغاء</button>`);
 };
 async function pwSave(btn){
   const o = $("#pw-old").value, a = $("#pw-new").value, b = $("#pw-new2").value;
-  if (!o) return toast("اكتب كلمة المرور الحالية"); if (a.length < 6) return toast("الجديدة 6 أحرف على الأقل"); if (a !== b) return toast("الكلمتان الجديدتان غير متطابقتين"); if (a === o) return toast("الجديدة مثل الحالية");
+  if (!o) return toast("اكتب كلمة المرور الحالية"); if (pwWeak(a)) return toast(`الجديدة ${PW_HINT}`); if (a !== b) return toast("الكلمتان الجديدتان غير متطابقتين"); if (a === o) return toast("الجديدة مثل الحالية");
   btn.disabled = true;
   const { error:e1 } = await sb.auth.signInWithPassword({ email:`${S.me.username}@${DOMAIN}`, password:o });
-  if (e1) { btn.disabled = false; return toast("كلمة المرور الحالية غير صحيحة"); }
+  if (e1) { btn.disabled = false; return toast(/invalid/i.test(e1.message) ? "كلمة المرور الحالية غير صحيحة" : authMsg(e1)); }
   const { error } = await sb.auth.updateUser({ password:a }); btn.disabled = false;
-  if (error) return toast(/different|same/i.test(error.message) ? "اختر كلمة مرور مختلفة" : "تعذّر التغيير");
+  if (error) return toast(authMsg(error, "تعذّر التغيير"));
   closeDrawer(); toast("تغيّرت كلمة المرور ✓");
 }
 const _palAll23 = palAll;
@@ -128,3 +128,8 @@ showLogin = function(msg){ const r = _showLogin23(msg); arStatusLine(); return r
 if (!$("#login")?.hidden) arStatusLine();
 const mp = $("#mypass"); if (mp) mp.textContent = "تغيير كلمة المرور";
 document.addEventListener("click", e => { if (e.target.closest("#mypass")) { e.stopImmediatePropagation(); e.preventDefault(); passForm(); } }, true);
+
+/* (9/12/2026) استعادة الحساب: لا بريد حقيقي للحسابات، فالاستعادة عبر مدير القسم؛ يُعرض ذلك بوضوح بدل أن يبقى الموظف عالقًا */
+document.addEventListener("click", ev => { if (!ev.target.closest("[data-forgot]")) return; ev.preventDefault();
+  let e = $("#lg-help"); if (!e) { $("#lg-err")?.insertAdjacentHTML("afterend", `<p id="lg-help" style="margin:0;padding:10px 12px;border-radius:12px;background:var(--surface-2,#f4f1e8);color:var(--ink,#11241D);font-size:13.5px;line-height:1.7"></p>`); e = $("#lg-help"); }
+  e.textContent = `اطلب من مدير القسم (فايز أو يوسف) تعيين كلمة مرور جديدة لك من صفحة «المستخدمين» (${PW_HINT})، ثم غيّرها بنفسك بعد الدخول من «تغيير كلمة المرور».`; });

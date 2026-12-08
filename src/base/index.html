@@ -350,6 +350,19 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 const SB_URL = "https://nybuospfwbbtejvjivhd.supabase.co";
 const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im55YnVvc3Bmd2JidGVqdmppdmhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIzNTM2NzUsImV4cCI6MjEwNzkyOTY3NX0.raSv5v4repFqwam7C7l0d5mWABVH44REq_oRfDYzgF4";
 const DOMAIN = "jaliyat.local";
+/* (9/12/2026) الحد الأدنى لكلمة المرور 12 حرفًا لكل الحسابات الجديدة وكل تغيير؛ الحسابات الحالية تدخل بكلماتها كما هي */
+const PW_MIN = 12, PW_HINT = `${PW_MIN} حرفًا على الأقل`;
+const pwWeak = p => String(p || "").length < PW_MIN;
+/* رسائل أخطاء الدخول وكلمة المرور بالعربية بدل رسائل الخادم الإنجليزية */
+function authMsg(e, fb){ const m = String(e?.message || e || ""), c = e?.code || "";
+  if (/fetch|network|Failed to/i.test(m)) return "لا يوجد اتصال بالإنترنت";
+  if (c === "over_request_rate_limit" || /rate limit|too many/i.test(m) || e?.status === 429) return "محاولات كثيرة، انتظر دقيقة ثم حاول";
+  if (c === "weak_password" || /at least \d+ char|weak|password should/i.test(m)) return `كلمة المرور ضعيفة: ${PW_HINT}، ويُفضَّل خلطها بأرقام وحروف`;
+  if (c === "same_password" || /different from the old|same/i.test(m)) return "اختر كلمة مرور مختلفة عن الحالية";
+  if (c === "session_expired" || c === "session_not_found" || /JWT|session|expired/i.test(m)) return "انتهت الجلسة، سجّل الدخول من جديد";
+  if (c === "user_banned") return "الحساب موقوف، راجع مدير القسم";
+  if (c === "invalid_credentials" || /invalid login/i.test(m)) return "اسم المستخدم أو كلمة المرور غير صحيحة";
+  return fb || m; }
 const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: "jaliyat-auth" } });
 const T = {
   async put(tbl, id, data){ const { error } = id ? await sb.from(tbl).upsert({ id, data }) : await sb.from(tbl).insert({ data }); if (error) throw error; },
@@ -978,7 +991,7 @@ function userForm(id){
     ${fld("u-title", "المنصب", `<input class="f" id="u-title" list="dl-titles" value="${esc(u.title||"")}" placeholder="مثال: باحث دراسات">`)}
     <datalist id="dl-titles">${TITLES_SUG.map(x => `<option value="${x}">`).join("")}</datalist>
     ${fld("u-user", "اسم المستخدم (للدخول)", `<input class="f" id="u-user" dir="ltr" autocapitalize="none" spellcheck="false" value="${esc(u.username||"")}" placeholder="ahmad">`, "بحروف إنجليزية صغيرة أو أرقام، بدون مسافات. تغييره يغيّر اسم الدخول فوراً")}
-    ${fld("u-pass", id ? "كلمة مرور جديدة (اتركها فارغة إن لم تتغير)" : "كلمة المرور", `<input class="f" id="u-pass" dir="ltr" autocomplete="new-password" placeholder="6 أحرف على الأقل">`, "أعطها للموظف، ويستطيع تغييرها بعد الدخول")}
+    ${fld("u-pass", id ? "كلمة مرور جديدة (اتركها فارغة إن لم تتغير)" : "كلمة المرور", `<input class="f" id="u-pass" dir="ltr" autocomplete="new-password" placeholder="${PW_HINT}" minlength="${PW_MIN}">`, `${PW_HINT}. أعطها للموظف، ويستطيع تغييرها بعد الدخول`)}
     <div class="fld"><span class="lbl">الصلاحية</span><div class="seg" id="u-role">${["admin","editor","viewer"].map(r => `<button type="button" data-role="${r}" aria-pressed="${u.role === r}">${ROLE_AR[r]}</button>`).join("")}</div></div>
     ${id ? `<div class="fld"><span class="lbl">الحالة</span><div class="seg" id="u-active"><button type="button" data-act="1" aria-pressed="${!!u.active}">فعّال</button><button type="button" data-act="0" aria-pressed="${!u.active}">موقوف</button></div></div>` : ""}`,
     `<button class="btn btn-primary" data-save>حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>${id && id !== S.me.id ? `<span style="margin-inline-start:auto" id="delwrap"><button class="btn btn-danger" data-del>حذف الحساب</button></span>` : ""}`);
@@ -986,6 +999,8 @@ function userForm(id){
 }
 async function saveUser(){
   const F = S.form; const name = $("#u-name").value.trim(), pass = $("#u-pass").value, title = $("#u-title").value.trim();
+  if (pass && pwWeak(pass)) return toast(`كلمة المرور ${PW_HINT}`);
+  if (!F.id && !pass) return toast(`اكتب كلمة المرور (${PW_HINT})`);
   const btn = document.querySelector("[data-save]"); btn.disabled = true;
   try {
     if (F.id) await callUsers({ action:"update", id:F.id, name, title, username:$("#u-user").value.trim().toLowerCase(), role:F.role, active:F.active, password: pass || undefined });
@@ -995,16 +1010,16 @@ async function saveUser(){
 }
 function passForm(){
   S.form = { kind:"pass" };
-  openDrawer("تغيير كلمة المرور", `${fld("p-new", "كلمة المرور الجديدة", `<input class="f" id="p-new" type="password" dir="ltr" autocomplete="new-password">`)}
+  openDrawer("تغيير كلمة المرور", `${fld("p-new", "كلمة المرور الجديدة", `<input class="f" id="p-new" type="password" dir="ltr" autocomplete="new-password" placeholder="${PW_HINT}" minlength="${PW_MIN}">`)}
     ${fld("p-new2", "أعد كتابتها", `<input class="f" id="p-new2" type="password" dir="ltr" autocomplete="new-password">`)}`,
     `<button class="btn btn-primary" data-save>حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>`);
 }
 async function savePass(){
   const a = $("#p-new").value, b = $("#p-new2").value;
-  if (a.length < 6) return toast("6 أحرف على الأقل");
+  if (pwWeak(a)) return toast(`كلمة المرور ${PW_HINT}`);
   if (a !== b) return toast("الكلمتان غير متطابقتين");
   const { error } = await sb.auth.updateUser({ password: a });
-  if (error) return toast("تعذّر التغيير"); closeDrawer(); toast("تغيّرت كلمة المرور");
+  if (error) return toast(authMsg(error, "تعذّر التغيير")); closeDrawer(); toast("تغيّرت كلمة المرور");
 }
 document.addEventListener("click", ev => {
   const t = ev.target.closest("button,tr"); if (!t) return;
@@ -1083,10 +1098,10 @@ $("#lg-form").addEventListener("submit", async ev => {
   const email = u.includes("@") ? u : `${u}@${DOMAIN}`;
   const { data, error } = await sb.auth.signInWithPassword({ email, password: p });
   btn.disabled = false; btn.textContent = "الدخول إلى النظام";
-  if (error) return showLogin(/fetch|network/i.test(error.message) ? "لا يوجد اتصال بالإنترنت" : "اسم المستخدم أو كلمة المرور غير صحيحة");
+  if (error) return showLogin(authMsg(error, "اسم المستخدم أو كلمة المرور غير صحيحة"));
   $("#lg-pass").value = ""; start(data.session);
 });
-$("#logout").addEventListener("click", async () => { if (channel) sb.removeChannel(channel); if (presence) sb.removeChannel(presence); await sb.auth.signOut(); location.hash = ""; location.reload(); });
+$("#logout").addEventListener("click", async () => { if (channel) sb.removeChannel(channel); if (presence) sb.removeChannel(presence); S.me = null; await sb.auth.signOut(); location.hash = ""; location.reload(); });
 $("#mypass").addEventListener("click", passForm);
 
 /* ---------------- install as an app ---------------- */
@@ -1106,7 +1121,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", () => navigato
 (async function boot(){
   const { data } = await sb.auth.getSession();
   if (data.session) start(data.session); else showLogin();
-  sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") showLogin(); });
+  sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") showLogin(S.me ? "انتهت الجلسة، سجّل الدخول من جديد" : ""); });
 })();
 
 </script>
