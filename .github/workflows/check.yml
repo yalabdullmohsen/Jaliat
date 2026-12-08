@@ -26,3 +26,37 @@ jobs:
           ESBUILD_PATH: /tmp/eb/node_modules/esbuild
           CI_BASE_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
         run: python3 tools/ci_check.py
+  deploy:
+    # النشر لا يحدث إلا بعد نجاح الفحص. يعمل حين يكون مصدر GitHub Pages «GitHub Actions»
+    # (Settings ← Pages ← Source)؛ قبل ذلك يبقى النشر القديم من الفرع ويُتخطّى هذا الجزء.
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: هل مصدر النشر GitHub Actions؟
+        id: mode
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "type=$(gh api repos/${{ github.repository }}/pages --jq .build_type 2>/dev/null || echo none)" >> "$GITHUB_OUTPUT"
+      - if: steps.mode.outputs.type == 'workflow'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - if: steps.mode.outputs.type == 'workflow'
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - if: steps.mode.outputs.type == 'workflow'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: .
+      - if: steps.mode.outputs.type == 'workflow'
+        id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
