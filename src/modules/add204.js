@@ -83,7 +83,7 @@ async function benForm(id){ const k = S.khatibs.get(id); if (!k) return; if (!RH
       ${fld(`bn-${p}c`, "الرقم المدني", `<input class="f num" id="bn-${p}c" inputmode="numeric" value="${esc(k[ci] || "")}">`)}
       ${fld(`bn-${p}i`, "الآيبان", `<input class="f num" id="bn-${p}i" dir="ltr" placeholder="KW.." value="${esc(b.iban || "")}"${canIban() ? "" : " disabled"}>`, canIban() ? "30 خانة تبدأ بـ KW" : IB_ONLY)}
       ${fld(`bn-${p}b`, "البنك", `<select class="f" id="bn-${p}b"${canIban() ? "" : " disabled"}><option value="">اختر</option>${[...new Set([...BANK_ORD, b.bank].filter(Boolean))].map(x => `<option${x === b.bank ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>`)}</div>`; };
-  S.form = { kind:"khben", id };
+  S.form = { kind:"kh", id }; /* «kh» ليعمل زر الحذف المعتاد (doDelete) بتأكيده */
   const mos = `<div class="bn-sec"><h4>المسجد</h4>
       ${fld("bn-mq", "اسم المسجد", `<input class="f" id="bn-mq" list="bn-dl" value="${esc(k.mosque || "")}">`)}
       <div class="two">${fld("bn-ar", "المنطقة", `<input class="f" id="bn-ar" value="${esc(k.area || "")}">`)}${fld("bn-gv", "المحافظة", `<select class="f" id="bn-gv">${opts(GOVS, k.gov, "اختر")}</select>`)}</div>
@@ -91,7 +91,7 @@ async function benForm(id){ const k = S.khatibs.get(id); if (!k) return; if (!RH
       ${fld("bn-nt", "ملاحظات", `<textarea class="f" id="bn-nt" rows="2">${esc(k.note || "")}</textarea>`)}
       <datalist id="bn-dl">${(S.mosques || []).map(m => `<option value="${esc(m.name)}">${esc(m.area || "")}</option>`).join("")}</datalist></div>`;
   openDrawer("تعديل بيانات المستفيد · " + (k.mosque || ""), mos + sec("p", "الخطيب الأساسي", "pri", "pph", "pid") + sec("b", "الخطيب الاحتياط", "bak", "bph", "bid"),
-    `<button class="btn btn-primary" data-bnsave="${esc(id)}">حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>`); }
+    `<button class="btn btn-primary" data-bnsave="${esc(id)}">حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>${S.admin ? `<span style="margin-inline-start:auto" id="delwrap"><button class="btn btn-danger" data-del>حذف</button></span>` : ""}`); }
 async function benSave(id){ const k = S.khatibs.get(id); if (!k) return; const v = x => ($("#bn-" + x)?.value || "").trim(), bank = [];
   for (const p of ["p", "b"]) { const t = p === "p" ? "الأساسي" : "الاحتياط", cid = v(p + "c").replace(/\D/g, ""), iban = v(p + "i").replace(/\s/g, "").toUpperCase();
     if (/\d/.test(v(p + "c")) && !/^\d{12}$/.test(cid)) return toast(`الرقم المدني للخطيب ${t} 12 رقمًا`);
