@@ -84,14 +84,19 @@ async function benForm(id){ const k = S.khatibs.get(id); if (!k) return; if (!RH
       ${fld(`bn-${p}i`, "الآيبان", `<input class="f num" id="bn-${p}i" dir="ltr" placeholder="KW.." value="${esc(b.iban || "")}"${canIban() ? "" : " disabled"}>`, canIban() ? "30 خانة تبدأ بـ KW" : IB_ONLY)}
       ${fld(`bn-${p}b`, "البنك", `<select class="f" id="bn-${p}b"${canIban() ? "" : " disabled"}><option value="">اختر</option>${[...new Set([...BANK_ORD, b.bank].filter(Boolean))].map(x => `<option${x === b.bank ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>`)}</div>`; };
   S.form = { kind:"khben", id };
-  openDrawer("تعديل بيانات المستفيد · " + (k.mosque || ""), sec("p", "الخطيب الأساسي", "pri", "pph", "pid") + sec("b", "الخطيب الاحتياط", "bak", "bph", "bid"),
+  const mos = `<div class="bn-sec"><h4>المسجد</h4>
+      ${fld("bn-mq", "اسم المسجد", `<input class="f" id="bn-mq" list="bn-dl" value="${esc(k.mosque || "")}">`)}
+      <div class="two">${fld("bn-ar", "المنطقة", `<input class="f" id="bn-ar" value="${esc(k.area || "")}">`)}${fld("bn-gv", "المحافظة", `<select class="f" id="bn-gv">${opts(GOVS, k.gov, "اختر")}</select>`)}</div>
+      <datalist id="bn-dl">${(S.mosques || []).map(m => `<option value="${esc(m.name)}">${esc(m.area || "")}</option>`).join("")}</datalist></div>`;
+  openDrawer("تعديل بيانات المستفيد · " + (k.mosque || ""), mos + sec("p", "الخطيب الأساسي", "pri", "pph", "pid") + sec("b", "الخطيب الاحتياط", "bak", "bph", "bid"),
     `<button class="btn btn-primary" data-bnsave="${esc(id)}">حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>`); }
 async function benSave(id){ const k = S.khatibs.get(id); if (!k) return; const v = x => ($("#bn-" + x)?.value || "").trim(), bank = [];
   for (const p of ["p", "b"]) { const t = p === "p" ? "الأساسي" : "الاحتياط", cid = v(p + "c").replace(/\D/g, ""), iban = v(p + "i").replace(/\s/g, "").toUpperCase();
     if (/\d/.test(v(p + "c")) && !/^\d{12}$/.test(cid)) return toast(`الرقم المدني للخطيب ${t} 12 رقمًا`);
     if (iban && canIban()) { if (!ibanOk(iban)) return toast(`آيبان الخطيب ${t} غير صحيح`); if (!cid) return toast(`اكتب الرقم المدني للخطيب ${t} ليُحفظ آيبانه`);
       bank.push({ cid, name:v(p + "n") || RH.kb.get(cid)?.name || "", iban, bank:v(p + "b") || null }); } }
-  const body = { ...k, pri:v("pn"), pph:v("pp"), pid:v("pc").replace(/\D/g, "") || v("pc"), bak:v("bn"), bph:v("bp"), bid:v("bc").replace(/\D/g, "") || v("bc") };
+  if (!v("mq") || !v("pn")) return toast("اكتب اسم المسجد والخطيب الأساسي");
+  const body = { ...k, mosque:v("mq"), area:v("ar"), gov:v("gv") || k.gov || "", pri:v("pn"), pph:v("pp"), pid:v("pc").replace(/\D/g, "") || v("pc"), bak:v("bn"), bph:v("bp"), bid:v("bc").replace(/\D/g, "") || v("bc") };
   try { await T.put("khatibs", id, body);
     if (bank.length) { const { error } = await sb.from("khatib_bank").upsert(bank, { onConflict:"cid" }); if (error) throw error; await rhLoad(); }
     closeDrawer(); render(); toast("حُفظت بيانات المستفيد ✓"); } catch (e) { writeFail(e); } }
