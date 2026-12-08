@@ -24,5 +24,6 @@
 "v204d: mosque name, area and governorate in beneficiary edit form": "نموذج «تعديل بيانات المستفيد» صار فيه اسم المسجد والمنطقة والمحافظة مع أسماء الخطباء في مكان واحد",
 "v204e: community and notes in beneficiary edit form": "نموذج «تعديل بيانات المستفيد»: تعديل كل بيانات المسجد (الاسم، المنطقة، المحافظة، الجالية، الملاحظات)",
 "v204f: delete option in beneficiary edit form": "زر «حذف» في نموذج «تعديل بيانات المستفيد» (مع تأكيد قبل الحذف)",
-"v204g: kh_delete permission lets Ibrahim delete khatib mosques": "إبراهيم فرغلي يقدر يحذف مساجد وخطباء الجمعة من نموذج «تعديل بيانات المستفيد»"
+"v204g: kh_delete permission lets Ibrahim delete khatib mosques": "إبراهيم فرغلي يقدر يحذف مساجد وخطباء الجمعة من نموذج «تعديل بيانات المستفيد»",
+"v204h: delete icon per row in khatibs table with choices (primary, backup, whole mosque) and confirmation": "زر حذف في كل صف من جدول خطباء الجاليات: حذف الأساسي فقط أو الاحتياط فقط أو المسجد كاملًا، مع تأكيد"
 }

@@ -124,3 +124,31 @@ saveKh = async function(){ if (S.form?.kind !== "kh" || !$("#kb-pi") || !canIban
     bank.push({ cid, name:v("k-" + (p === "p" ? "pri" : "bak")) || old.name || "", iban, bank:bk }); }
   if (bank.length) { const { error } = await sb.from("khatib_bank").upsert(bank, { onConflict:"cid" }); if (error) return writeFail(error); await rhLoad(); }
   return _saveKh204(); };
+
+/* ================= v204ح (طلب يوسف 08/12/2026): «لم يظهر الحذف في قائمة المساجد… يظهر بسهولة لكن يحتاج تأكيد، لأن فيه خطيبين مع بعض».
+   زر حذف في كل صف من جدول خطباء الجاليات (لمن له الحذف: المدراء وصلاحية kh_delete) يفتح نافذة تأكيد صغيرة فيها ثلاثة خيارات:
+   حذف الخطيب الأساسي فقط، أو الاحتياط فقط (تُمسح بياناته ويبقى المسجد)، أو حذف المسجد كاملًا بالخطيبين. */
+const canKhDel = () => !!S.admin || (S.perms || []).includes("kh_delete");
+{ const st = document.createElement("style"); st.textContent = `.kh-ben.kh-del{color:var(--bad);margin-inline-start:4px}.kh-ben.kh-del:hover{background:#fdecec}.kd-o{display:flex;flex-direction:column;gap:10px}.kd-o .btn{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:start;white-space:normal;height:auto;min-height:0;padding:12px 14px}.kd-o .btn.on{outline:2px solid var(--bad)}.kd-o .btn span{display:block;font-weight:400;font-size:12.5px;opacity:.8}`; document.head.appendChild(st); }
+const _vKhatibs204h = vKhatibs;
+vKhatibs = function(){ const h = _vKhatibs204h(); if (!canKhDel()) return h;
+  return h.replace(/(<button type="button" class="kh-ben" data-khben="([^"]+)"[\s\S]*?<\/button>)/g, (m, a, id) => `${a}<button type="button" class="kh-ben kh-del" data-khdel="${id}" title="حذف" aria-label="حذف"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>`)
+    .replace('<th rowspan="2" class="kh-bh">تعديل</th>', '<th rowspan="2" class="kh-bh" style="width:84px">تعديل / حذف</th>'); };
+function khDelAsk(id){ const k = S.khatibs.get(id); if (!k) return; S.form = { kind:"khdel", id };
+  const has = x => x && !/^لا يوجد$/.test(String(x).trim());
+  openDrawer("حذف · " + (k.mosque || "مسجد"), `<p class="s" style="margin-top:0">اختر ما تريد حذفه، ثم أكّد:</p><div class="kd-o">
+    ${has(k.pri) ? `<button type="button" class="btn" data-kdo="pri"><b>حذف الخطيب الأساسي فقط</b><span>${esc(k.pri)}، ويبقى المسجد والاحتياط</span></button>` : ""}
+    ${has(k.bak) ? `<button type="button" class="btn" data-kdo="bak"><b>حذف الخطيب الاحتياط فقط</b><span>${esc(k.bak)}، ويبقى المسجد والأساسي</span></button>` : ""}
+    <button type="button" class="btn btn-danger" data-kdo="all"><b>حذف المسجد كاملًا</b><span>${esc(k.mosque || "")} مع الخطيبين من جدول خطب الجمعة</span></button></div>
+    <div id="kd-ok" hidden style="margin-top:14px"></div>`, `<button class="btn btn-ghost" data-close>إلغاء</button>`); }
+function khDelPick(o){ const F = S.form; if (F?.kind !== "khdel") return; F.o = o; const k = S.khatibs.get(F.id) || {};
+  const t = o === "all" ? `حذف مسجد «${esc(k.mosque || "")}» كاملًا؟` : `حذف الخطيب ${o === "pri" ? "الأساسي" : "الاحتياط"} «${esc(o === "pri" ? k.pri : k.bak)}»؟`;
+  document.querySelectorAll("[data-kdo]").forEach(b => b.classList.toggle("on", b.dataset.kdo === o));
+  const w = $("#kd-ok"); w.hidden = false; w.innerHTML = `<div class="check warn"><b>${t}</b><span>آيبانه يبقى في «سجل الآيبان».</span></div><button type="button" class="btn btn-danger" data-kdgo style="margin-top:8px">نعم، احذف</button>`; }
+async function khDelGo(){ const F = S.form; if (F?.kind !== "khdel" || !F.o) return; const k = S.khatibs.get(F.id); if (!k) return;
+  try { if (F.o === "all") await T.del("khatibs", F.id);
+    else { const z = F.o === "pri" ? { pri:"", pph:"", pid:"" } : { bak:"", bph:"", bid:"" }; await T.put("khatibs", F.id, { ...k, ...z }); }
+    closeDrawer(); render(); toast("حُذف ✓"); } catch (e) { writeFail(e); } }
+document.addEventListener("click", ev => { const t = ev.target.closest("[data-khdel],[data-kdo],[data-kdgo]"); if (!t) return; ev.preventDefault(); ev.stopPropagation(); const D = t.dataset;
+  if (D.khdel) return canKhDel() ? khDelAsk(D.khdel) : toast("الحذف لفايز ويوسف وإبراهيم");
+  if (D.kdo) return khDelPick(D.kdo); if (D.kdgo !== undefined) return khDelGo(); }, true);
