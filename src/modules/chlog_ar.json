@@ -17,5 +17,6 @@
 "v57: Watheqa letters split into our requests vs mosque replies (approval/refusal) + today summary": "وثيقة: فصل طلباتنا عن ردود إدارة المساجد (موافقة أو رفض) مع ملخص اليوم",
 "docs: rewards visibility": "",
 "ignore local build output": "",
-"تحديث الكاش v29": ""
+"تحديث الكاش v29": "",
+"v204: IBAN register tab with search, linked mosques and missing IBANs": "«سجل الآيبان» في المكافآت: كل آيبانات الخطباء مع مساجدهم، وبحث بالاسم أو الرقم المدني أو الآيبان أو المسجد، وإضافة الناقص"
 }
