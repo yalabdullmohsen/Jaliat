@@ -1,5 +1,5 @@
 -- 9/12/2026: تقوية أمان من تنبيهات Supabase (بلا تغيير في السلوك)
--- الحالة: غير مطبّقة بعد (تحتاج موافقة يوسف على تطبيقها في Supabase).
+-- الحالة: مطبّقة على الإنتاج في 9/12/2026 (تحقق: دالتا Trigger مسحوبتان، وsearch_path مثبّت للدوال الأربع).
 -- 1) دالتا Trigger كانتا قابلتين للاستدعاء عبر API من أي زائر؛ بقية دوال الـTrigger مسحوبة أصلًا.
 revoke execute on function public.jl_dept_from_account() from public, anon, authenticated;
 revoke execute on function public.jl_permit_fill_links() from public, anon, authenticated;
