@@ -18,5 +18,6 @@
 "docs: rewards visibility": "",
 "ignore local build output": "",
 "تحديث الكاش v29": "",
-"v204: IBAN register tab with search, linked mosques and missing IBANs": "«سجل الآيبان» في المكافآت: كل آيبانات الخطباء مع مساجدهم، وبحث بالاسم أو الرقم المدني أو الآيبان أو المسجد، وإضافة الناقص"
+"v204: IBAN register tab with search, linked mosques and missing IBANs": "«سجل الآيبان» في المكافآت: كل آيبانات الخطباء مع مساجدهم، وبحث بالاسم أو الرقم المدني أو الآيبان أو المسجد، وإضافة الناقص",
+"v204b: beneficiary edit button in khatibs table (name, phone, civil id, IBAN, bank)": "أيقونة «تعديل بيانات المستفيد» في جدول خطباء الجاليات: الاسم والهاتف والرقم المدني والآيبان والبنك للأساسي والاحتياط في نموذج واحد"
 }

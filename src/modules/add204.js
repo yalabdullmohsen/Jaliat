@@ -30,7 +30,7 @@ function vIbanReg(){
     ${bad ? `<div class="check warn"><b>${bad} آيبان يحتاج تحقق</b><span>الآيبان الكويتي 30 خانة ورقمه التحققي صحيح؛ المظلل بالأصفر فيه خطأ.</span></div>` : ""}
     <div class="panel">${L.length ? ibTable(L) : `<div class="empty">لا نتيجة لهذا البحث</div>`}</div>`; }
 function ibForm(cid){ const r = ibRows().find(x => x.cid === cid) || { cid:"", name:"", iban:"", bank:"", issue:"" };
-  openDrawer(cid ? "تعديل آيبان " + esc(r.name) : "إضافة آيبان خطيب", `
+  openDrawer(cid ? "تعديل آيبان " + r.name : "إضافة آيبان خطيب", `
     ${fld("ib-cid", "الرقم المدني", `<input class="f num" id="ib-cid" inputmode="numeric" value="${esc(r.cid)}" ${cid ? "readonly" : ""}>`)}
     ${fld("ib-name", "الاسم", `<input class="f" id="ib-name" value="${esc(r.name)}">`)}
     ${fld("ib-iban", "الآيبان", `<input class="f num" id="ib-iban" dir="ltr" placeholder="KW.." value="${esc(r.iban)}">`, "30 خانة تبدأ بـ KW")}
@@ -61,3 +61,37 @@ vRewardHist = function(){ let h = _vRewardHist204(); if (!RH.loaded || !RH.q.tri
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-ibed],[data-ibsave]"); if (!t) return; ev.preventDefault();
   if (t.dataset.ibsave !== undefined) return ibSave(); if (!S.canWrite) return; ibForm(t.dataset.ibed); });
 document.addEventListener("input", ev => { if (ev.target.id === "ibq") { IB.q = ev.target.value; const p = ev.target.selectionStart; render(); const i = $("#ibq"); if (i) { i.focus(); i.setSelectionRange(p, p); } } });
+
+/* ================= v204ب (طلب يوسف 08/12/2026): «أضف في الخطباء أيقونة تعديل بيانات المستفيد، كل شيء، حتى يسهل التعديل».
+   زر في كل صف من جدول خطباء الجاليات يفتح نموذجًا واحدًا للخطيبين الأساسي والاحتياط:
+   الاسم والهاتف والرقم المدني والآيبان والبنك. يحفظ في جدول الخطباء وسجل الآيبان معًا، فيظهر التعديل في كل مكان (الكشف، كشوف البنوك، سجل الآيبان). */
+{ const st = document.createElement("style"); st.textContent = `.kh-ben{width:34px;height:34px;display:inline-grid;place-items:center;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--primary);cursor:pointer}
+.kh-ben:hover{background:var(--primary-soft)}.kh-ben svg{width:17px;height:17px}th.kh-bh,td.kh-bc{width:44px;text-align:center}
+.bn-sec{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}.bn-sec h4{margin:0 0 8px;font-size:14px}
+@media print{th.kh-bh,td.kh-bc{display:none}}`; document.head.appendChild(st); }
+const _vKhatibs204 = vKhatibs;
+vKhatibs = function(){ let h = _vKhatibs204(); if (!S.canWrite) return h;
+  h = h.replace('<tr class="kh-h1"><th rowspan="2" class="kh-i">م</th>', '<tr class="kh-h1"><th rowspan="2" class="kh-i">م</th><th rowspan="2" class="kh-bh">تعديل</th>');
+  return h.replace(/(<tr data-open="kh:([^"]+)"[^>]*><td class="n kh-i">\d+<\/td>)/g, (m, a, id) => `${a}<td class="kh-bc"><button type="button" class="kh-ben" data-khben="${id}" title="تعديل بيانات المستفيد" aria-label="تعديل بيانات المستفيد">${icon("i-users")}</button></td>`); };
+async function benForm(id){ const k = S.khatibs.get(id); if (!k) return; if (!RH.loaded) await rhLoad();
+  const sec = (p, t, nm, ph, ci) => { const b = RH.kb.get(String(k[ci] || "").trim()) || {};
+    return `<div class="bn-sec"><h4>${t}</h4>
+      ${fld(`bn-${p}n`, "الاسم", `<input class="f" id="bn-${p}n" value="${esc(k[nm] || "")}">`)}
+      ${fld(`bn-${p}p`, "الهاتف", `<input class="f num" id="bn-${p}p" inputmode="tel" value="${esc(k[ph] || "")}">`)}
+      ${fld(`bn-${p}c`, "الرقم المدني", `<input class="f num" id="bn-${p}c" inputmode="numeric" value="${esc(k[ci] || "")}">`)}
+      ${fld(`bn-${p}i`, "الآيبان", `<input class="f num" id="bn-${p}i" dir="ltr" placeholder="KW.." value="${esc(b.iban || "")}">`, "30 خانة تبدأ بـ KW")}
+      ${fld(`bn-${p}b`, "البنك", `<select class="f" id="bn-${p}b"><option value="">اختر</option>${[...new Set([...BANK_ORD, b.bank].filter(Boolean))].map(x => `<option${x === b.bank ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>`)}</div>`; };
+  S.form = { kind:"khben", id };
+  openDrawer("تعديل بيانات المستفيد · " + (k.mosque || ""), sec("p", "الخطيب الأساسي", "pri", "pph", "pid") + sec("b", "الخطيب الاحتياط", "bak", "bph", "bid"),
+    `<button class="btn btn-primary" data-bnsave="${esc(id)}">حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>`); }
+async function benSave(id){ const k = S.khatibs.get(id); if (!k) return; const v = x => ($("#bn-" + x)?.value || "").trim(), bank = [];
+  for (const p of ["p", "b"]) { const t = p === "p" ? "الأساسي" : "الاحتياط", cid = v(p + "c").replace(/\D/g, ""), iban = v(p + "i").replace(/\s/g, "").toUpperCase();
+    if (/\d/.test(v(p + "c")) && !/^\d{12}$/.test(cid)) return toast(`الرقم المدني للخطيب ${t} 12 رقمًا`);
+    if (iban) { if (!ibanOk(iban)) return toast(`آيبان الخطيب ${t} غير صحيح`); if (!cid) return toast(`اكتب الرقم المدني للخطيب ${t} ليُحفظ آيبانه`);
+      bank.push({ cid, name:v(p + "n") || RH.kb.get(cid)?.name || "", iban, bank:v(p + "b") || null }); } }
+  const body = { ...k, pri:v("pn"), pph:v("pp"), pid:v("pc").replace(/\D/g, "") || v("pc"), bak:v("bn"), bph:v("bp"), bid:v("bc").replace(/\D/g, "") || v("bc") };
+  try { await T.put("khatibs", id, body);
+    if (bank.length) { const { error } = await sb.from("khatib_bank").upsert(bank, { onConflict:"cid" }); if (error) throw error; await rhLoad(); }
+    closeDrawer(); render(); toast("حُفظت بيانات المستفيد ✓"); } catch (e) { writeFail(e); } }
+document.addEventListener("click", ev => { const t = ev.target.closest("[data-khben],[data-bnsave]"); if (!t) return; ev.preventDefault(); ev.stopPropagation();
+  if (t.dataset.bnsave) return benSave(t.dataset.bnsave); benForm(t.dataset.khben); }, true);
