@@ -23,5 +23,6 @@
 "v204c: IBAN fields in khatib form, IBAN edits limited to iban_edit (Fayez, Yousef, Abdulkarim)": "آيبان وبنك الأساسي والاحتياط داخل نموذج الخطيب، وتعديل الآيبان لفايز ويوسف وعبدالكريم فقط",
 "v204d: mosque name, area and governorate in beneficiary edit form": "نموذج «تعديل بيانات المستفيد» صار فيه اسم المسجد والمنطقة والمحافظة مع أسماء الخطباء في مكان واحد",
 "v204e: community and notes in beneficiary edit form": "نموذج «تعديل بيانات المستفيد»: تعديل كل بيانات المسجد (الاسم، المنطقة، المحافظة، الجالية، الملاحظات)",
-"v204f: delete option in beneficiary edit form": "زر «حذف» في نموذج «تعديل بيانات المستفيد» (مع تأكيد قبل الحذف)"
+"v204f: delete option in beneficiary edit form": "زر «حذف» في نموذج «تعديل بيانات المستفيد» (مع تأكيد قبل الحذف)",
+"v204g: kh_delete permission lets Ibrahim delete khatib mosques": "إبراهيم فرغلي يقدر يحذف مساجد وخطباء الجمعة من نموذج «تعديل بيانات المستفيد»"
 }

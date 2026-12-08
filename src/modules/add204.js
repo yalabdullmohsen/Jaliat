@@ -91,7 +91,7 @@ async function benForm(id){ const k = S.khatibs.get(id); if (!k) return; if (!RH
       ${fld("bn-nt", "ملاحظات", `<textarea class="f" id="bn-nt" rows="2">${esc(k.note || "")}</textarea>`)}
       <datalist id="bn-dl">${(S.mosques || []).map(m => `<option value="${esc(m.name)}">${esc(m.area || "")}</option>`).join("")}</datalist></div>`;
   openDrawer("تعديل بيانات المستفيد · " + (k.mosque || ""), mos + sec("p", "الخطيب الأساسي", "pri", "pph", "pid") + sec("b", "الخطيب الاحتياط", "bak", "bph", "bid"),
-    `<button class="btn btn-primary" data-bnsave="${esc(id)}">حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>${S.admin ? `<span style="margin-inline-start:auto" id="delwrap"><button class="btn btn-danger" data-del>حذف</button></span>` : ""}`); }
+    `<button class="btn btn-primary" data-bnsave="${esc(id)}">حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>${S.admin || (S.perms || []).includes("kh_delete") ? `<span style="margin-inline-start:auto" id="delwrap"><button class="btn btn-danger" data-del>حذف</button></span>` : ""}`); }
 async function benSave(id){ const k = S.khatibs.get(id); if (!k) return; const v = x => ($("#bn-" + x)?.value || "").trim(), bank = [];
   for (const p of ["p", "b"]) { const t = p === "p" ? "الأساسي" : "الاحتياط", cid = v(p + "c").replace(/\D/g, ""), iban = v(p + "i").replace(/\s/g, "").toUpperCase();
     if (/\d/.test(v(p + "c")) && !/^\d{12}$/.test(cid)) return toast(`الرقم المدني للخطيب ${t} 12 رقمًا`);
