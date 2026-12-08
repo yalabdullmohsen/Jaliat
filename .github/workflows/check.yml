@@ -3,6 +3,10 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    # فحص صيانة أسبوعي (الخميس 10:17 مساءً بتوقيت الكويت): يرسل GitHub بريدًا للمالك عند أي فشل
+    - cron: '17 19 * * 4'
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -60,3 +64,24 @@ jobs:
       - if: steps.mode.outputs.type == 'workflow'
         id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+  live:
+    # المواقع المنشورة تعمل فعلًا: إنجاز يرد 200 بنسخته الحالية، وخريطة zadigi.com غير فارغة وروابطها صفحات حية
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: إنجاز والبوابة وعدّاد علمني الإسلام وصفحتا سُنّة القانونيتان
+        run: |
+          set -e
+          for u in https://injazkwt.com/ https://injazkwt.com/portal.html https://islamkwt.com/ https://yalabdullmohsen.github.io/sunnah-legal/privacy.html https://yalabdullmohsen.github.io/sunnah-legal/support.html https://yalabdullmohsen.github.io/; do
+            c=$(curl -s -o /dev/null -w '%{http_code}' -L --max-time 20 "$u"); echo "$c $u"; [ "$c" = 200 ] || { echo "::error::$u رد $c"; exit 1; }
+          done
+      - name: خريطة zadigi.com
+        run: |
+          set -e
+          curl -sL --max-time 30 https://www.zadigi.com/sitemap.xml -o sm.xml
+          n=$(grep -o '<loc>' sm.xml | wc -l); echo "روابط الخريطة: $n"
+          [ "$n" -ge 400 ] || { echo "::error::خريطة zadigi.com فيها $n رابط فقط"; exit 1; }
+          grep -o '<loc>[^<]*' sm.xml | sed 's/<loc>//' | shuf -n 15 --random-source=sm.xml | while read u; do
+            c=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$u"); echo "$c $u"; [ "$c" = 200 ] || { echo "::error::$u رد $c"; exit 1; }
+          done
