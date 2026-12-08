@@ -1,3 +1,0 @@
-/* JL-HALLS (فحص بصري): بنود «يحتاج مراجعة» على الجوال: النص بعرض البطاقة كاملًا والأزرار صفًّا تحته، بدل عمود أزرار يقتطع العنوان؛ وسطر التاريخ والوقت والقاعة في الترتيب الزمني يلتف بدل أن يقتطع اسم القاعة */
-.hrev-i{flex-wrap:wrap}
-@media (max-width:560px){.hrev-i .hl-t{flex:1 1 100%}.hrev-i .hl-t b,details.hl-w .hl-t b{white-space:normal}.hrev-i .br-acts{flex:1 1 100%}}
