@@ -19,7 +19,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
+      - name: esbuild بنفس نسخة البناء (0.28.2) لتطابق الناتج
+        run: npm install --prefix /tmp/eb --no-save --ignore-scripts=false esbuild@0.28.2
       - name: البناء والملفات المنشورة والصياغة والترجمات وكاش sw.js
         env:
+          ESBUILD_PATH: /tmp/eb/node_modules/esbuild
           CI_BASE_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
         run: python3 tools/ci_check.py

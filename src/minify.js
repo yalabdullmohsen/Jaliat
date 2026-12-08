@@ -1,4 +1,5 @@
 // Post-build: minify the inline script and styles of index.html (smaller download, faster start).
+// esbuild 0.28.2 (CI يثبّت النسخة نفسها في .github/workflows/check.yml)
 const fs = require("fs"); const esbuild = require(process.env.ESBUILD_PATH || "/opt/npm-tools/node_modules/esbuild");
 const f = process.argv[2]; let h = fs.readFileSync(f, "utf8"); const before = h.length;
 h = h.replace(/<style>([\s\S]*?)<\/style>/g, (m, css) => { try { return "<style>" + esbuild.transformSync(css, { loader:"css", minify:true, charset:"utf8" }).code + "</style>"; } catch (e) { return m; } });
