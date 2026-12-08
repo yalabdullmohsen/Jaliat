@@ -6,6 +6,8 @@
       ويظهر فيه أيضًا كل خطيب في قائمة خطب الجمعة بلا آيبان، مع إضافة وتعديل للمحررين.
    2) البحث في «كشوف البنوك المعتمدة» إذا لم يجد في الكشف يعرض نتائج سجل الآيبان تحته مباشرة. */
 const IB = { q:"" };
+/* (طلب يوسف 08/12/2026) تعديل الآيبان لفايز ويوسف وعبدالكريم فقط: الصلاحية iban_edit في الخادم (سياسات khatib_bank)، والواجهة تتبعها */
+const canIban = () => (S.perms || []).includes("iban_edit"), IB_ONLY = "تعديل الآيبان لفايز ويوسف وعبدالكريم فقط";
 function ibKhMap(){ const M = new Map(); for (const [id, k] of (S.khatibs || new Map())) {
   for (const [who, cidF, nameF, phF] of [["pri", "pid", "pri", "pph"], ["bak", "bid", "bak", "bph"]]) { const cid = String(k[cidF] || "").trim(); if (!/^\d{6,}$/.test(cid)) continue;
     if (!M.has(cid)) M.set(cid, { name:k[nameF] || "", phone:k[phF] || "", roles:[] }); M.get(cid).roles.push({ id, who, mosque:k.mosque || "", comm:k.comm || k.label || "", n:k.n }); } }
@@ -16,7 +18,7 @@ function ibRows(){ const K = ibKhMap(), out = [];
   return out; }
 function ibMatch(L, q){ q = nkey(q); return !q ? L : L.filter(r => nkey([r.name, r.cid, r.iban, r.bank, ...r.roles.map(x => x.mosque + " " + x.comm)].join(" ")).includes(q)); }
 function ibTable(L){ return `<div class="table-wrap"><table class="stbl rh-t"><thead><tr><th>م</th><th>اسم الخطيب</th><th>آيبان</th><th>الرقم المدني</th><th>البنك</th><th>المسجد</th></tr></thead><tbody>
-  ${L.map((r, i) => `<tr><td class="n">${i + 1}</td><td class="nm">${S.canWrite ? `<button type="button" class="lnk" data-ibed="${esc(r.cid)}">${esc(r.name || "—")}</button>` : esc(r.name || "—")}</td>
+  ${L.map((r, i) => `<tr><td class="n">${i + 1}</td><td class="nm">${canIban() ? `<button type="button" class="lnk" data-ibed="${esc(r.cid)}">${esc(r.name || "—")}</button>` : esc(r.name || "—")}</td>
     <td class="num iban${r.iban && ibanOk(r.iban) ? "" : " bad-i"}" dir="ltr">${r.iban ? esc(r.iban) : `<span class="chip warn">بلا آيبان</span>`}${r.issue ? `<br><span class="s">${esc(r.issue)}</span>` : ""}</td>
     <td class="num">${esc(r.cid)}</td><td>${esc(r.bank || "—")}</td>
     <td>${r.roles.length ? r.roles.map(x => `${esc(x.mosque)} <span class="chip">${x.who === "pri" ? "أساسي" : "احتياط"}</span>`).join("<br>") : `<span class="s">ليس في قائمة الخطب حاليًا</span>`}</td></tr>`).join("")}
@@ -25,8 +27,8 @@ function vIbanReg(){
   if (!RH.loaded) { rhLoad().then(() => S.view === "rewards" && render()); return `<div class="loading">جارٍ التحميل…</div>`; }
   const all = ibRows(), L = ibMatch(all, IB.q).sort((a, b) => (a.has - b.has) || a.name.localeCompare(b.name, "ar")), miss = all.filter(r => !r.has && r.roles.length).length, bad = all.filter(r => r.has && !ibanOk(r.iban)).length;
   return `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input class="f" id="ibq" placeholder="ابحث بالاسم أو الرقم المدني أو الآيبان أو المسجد…" value="${esc(IB.q)}"></div>
-    ${S.canWrite ? `<button class="btn btn-primary" type="button" data-ibed="">${icon("i-plus")} إضافة آيبان</button>` : ""}<span class="count">${L.length} من ${all.length}</span></div>
-    ${miss ? `<div class="check warn"><b>${miss} خطيب في قائمة الخطب بلا آيبان</b><span>تظهر أولًا في الجدول، اضغط الاسم لإضافة الآيبان.</span></div>` : ""}
+    ${canIban() ? `<button class="btn btn-primary" type="button" data-ibed="">${icon("i-plus")} إضافة آيبان</button>` : `<span class="s">${IB_ONLY}</span>`}<span class="count">${L.length} من ${all.length}</span></div>
+    ${miss ? `<div class="check warn"><b>${miss} خطيب في قائمة الخطب بلا آيبان</b><span>تظهر أولًا في الجدول${canIban() ? "، اضغط الاسم لإضافة الآيبان" : ""}.</span></div>` : ""}
     ${bad ? `<div class="check warn"><b>${bad} آيبان يحتاج تحقق</b><span>الآيبان الكويتي 30 خانة ورقمه التحققي صحيح؛ المظلل بالأصفر فيه خطأ.</span></div>` : ""}
     <div class="panel">${L.length ? ibTable(L) : `<div class="empty">لا نتيجة لهذا البحث</div>`}</div>`; }
 function ibForm(cid){ const r = ibRows().find(x => x.cid === cid) || { cid:"", name:"", iban:"", bank:"", issue:"" };
@@ -37,7 +39,7 @@ function ibForm(cid){ const r = ibRows().find(x => x.cid === cid) || { cid:"", n
     ${fld("ib-bank", "البنك", `<select class="f" id="ib-bank"><option value="">اختر</option>${[...new Set([...BANK_ORD, r.bank].filter(Boolean))].map(b => `<option${b === r.bank ? " selected" : ""}>${esc(b)}</option>`).join("")}</select>`)}
     ${fld("ib-issue", "ملاحظة (اختياري)", `<input class="f" id="ib-issue" value="${esc(r.issue)}">`)}`,
     `<button class="btn btn-primary" data-ibsave>حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>`); }
-async function ibSave(){ const cid = $("#ib-cid").value.replace(/\D/g, ""), iban = $("#ib-iban").value.replace(/\s/g, "").toUpperCase(), name = $("#ib-name").value.trim(), bank = $("#ib-bank").value;
+async function ibSave(){ if (!canIban()) return toast(IB_ONLY); const cid = $("#ib-cid").value.replace(/\D/g, ""), iban = $("#ib-iban").value.replace(/\s/g, "").toUpperCase(), name = $("#ib-name").value.trim(), bank = $("#ib-bank").value;
   if (!/^\d{12}$/.test(cid)) return toast("الرقم المدني 12 رقمًا");
   if (!name) return toast("اكتب الاسم");
   if (!ibanOk(iban)) return toast("الآيبان غير صحيح، تأكد من الخانات الثلاثين");
@@ -59,7 +61,7 @@ vRewardHist = function(){ let h = _vRewardHist204(); if (!RH.loaded || !RH.q.tri
   return h + `<div class="panel"><div class="check"><b>غير موجود في كشف ${monLabel(RH.m)} المعتمد${L.length ? "، ووُجد في سجل الآيبان:" : ""}</b><span>${L.length ? "الكشوف المعتمدة فيها من صُرفت لهم مكافأة ذلك الشهر فقط." : "ولا في سجل الآيبان."}</span></div>${L.length ? ibTable(L) : ""}</div>`; };
 
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-ibed],[data-ibsave]"); if (!t) return; ev.preventDefault();
-  if (t.dataset.ibsave !== undefined) return ibSave(); if (!S.canWrite) return; ibForm(t.dataset.ibed); });
+  if (t.dataset.ibsave !== undefined) return ibSave(); if (!canIban()) return toast(IB_ONLY); ibForm(t.dataset.ibed); });
 document.addEventListener("input", ev => { if (ev.target.id === "ibq") { IB.q = ev.target.value; const p = ev.target.selectionStart; render(); const i = $("#ibq"); if (i) { i.focus(); i.setSelectionRange(p, p); } } });
 
 /* ================= v204ب (طلب يوسف 08/12/2026): «أضف في الخطباء أيقونة تعديل بيانات المستفيد، كل شيء، حتى يسهل التعديل».
@@ -79,15 +81,15 @@ async function benForm(id){ const k = S.khatibs.get(id); if (!k) return; if (!RH
       ${fld(`bn-${p}n`, "الاسم", `<input class="f" id="bn-${p}n" value="${esc(k[nm] || "")}">`)}
       ${fld(`bn-${p}p`, "الهاتف", `<input class="f num" id="bn-${p}p" inputmode="tel" value="${esc(k[ph] || "")}">`)}
       ${fld(`bn-${p}c`, "الرقم المدني", `<input class="f num" id="bn-${p}c" inputmode="numeric" value="${esc(k[ci] || "")}">`)}
-      ${fld(`bn-${p}i`, "الآيبان", `<input class="f num" id="bn-${p}i" dir="ltr" placeholder="KW.." value="${esc(b.iban || "")}">`, "30 خانة تبدأ بـ KW")}
-      ${fld(`bn-${p}b`, "البنك", `<select class="f" id="bn-${p}b"><option value="">اختر</option>${[...new Set([...BANK_ORD, b.bank].filter(Boolean))].map(x => `<option${x === b.bank ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>`)}</div>`; };
+      ${fld(`bn-${p}i`, "الآيبان", `<input class="f num" id="bn-${p}i" dir="ltr" placeholder="KW.." value="${esc(b.iban || "")}"${canIban() ? "" : " disabled"}>`, canIban() ? "30 خانة تبدأ بـ KW" : IB_ONLY)}
+      ${fld(`bn-${p}b`, "البنك", `<select class="f" id="bn-${p}b"${canIban() ? "" : " disabled"}><option value="">اختر</option>${[...new Set([...BANK_ORD, b.bank].filter(Boolean))].map(x => `<option${x === b.bank ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>`)}</div>`; };
   S.form = { kind:"khben", id };
   openDrawer("تعديل بيانات المستفيد · " + (k.mosque || ""), sec("p", "الخطيب الأساسي", "pri", "pph", "pid") + sec("b", "الخطيب الاحتياط", "bak", "bph", "bid"),
     `<button class="btn btn-primary" data-bnsave="${esc(id)}">حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>`); }
 async function benSave(id){ const k = S.khatibs.get(id); if (!k) return; const v = x => ($("#bn-" + x)?.value || "").trim(), bank = [];
   for (const p of ["p", "b"]) { const t = p === "p" ? "الأساسي" : "الاحتياط", cid = v(p + "c").replace(/\D/g, ""), iban = v(p + "i").replace(/\s/g, "").toUpperCase();
     if (/\d/.test(v(p + "c")) && !/^\d{12}$/.test(cid)) return toast(`الرقم المدني للخطيب ${t} 12 رقمًا`);
-    if (iban) { if (!ibanOk(iban)) return toast(`آيبان الخطيب ${t} غير صحيح`); if (!cid) return toast(`اكتب الرقم المدني للخطيب ${t} ليُحفظ آيبانه`);
+    if (iban && canIban()) { if (!ibanOk(iban)) return toast(`آيبان الخطيب ${t} غير صحيح`); if (!cid) return toast(`اكتب الرقم المدني للخطيب ${t} ليُحفظ آيبانه`);
       bank.push({ cid, name:v(p + "n") || RH.kb.get(cid)?.name || "", iban, bank:v(p + "b") || null }); } }
   const body = { ...k, pri:v("pn"), pph:v("pp"), pid:v("pc").replace(/\D/g, "") || v("pc"), bak:v("bn"), bph:v("bp"), bid:v("bc").replace(/\D/g, "") || v("bc") };
   try { await T.put("khatibs", id, body);
@@ -95,3 +97,23 @@ async function benSave(id){ const k = S.khatibs.get(id); if (!k) return; const v
     closeDrawer(); render(); toast("حُفظت بيانات المستفيد ✓"); } catch (e) { writeFail(e); } }
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-khben],[data-bnsave]"); if (!t) return; ev.preventDefault(); ev.stopPropagation();
   if (t.dataset.bnsave) return benSave(t.dataset.bnsave); benForm(t.dataset.khben); }, true);
+
+/* ================= v204ج (طلب يوسف 08/12/2026): «حط أيضًا تعديل الآيبان معاهم».
+   نموذج الخطيب نفسه (فتح الصف أو «إضافة خطيب») فيه الآن آيبان وبنك الأساسي والاحتياط تحت الرقم المدني لكل منهما،
+   ويُحفظان في سجل الآيبان مع حفظ الخطيب. */
+const _khForm204 = khForm;
+khForm = function(id){ _khForm204(id); if (S.form?.kind !== "kh") return;
+  const add = async () => { if (!RH.loaded) await rhLoad(); const k = id ? S.khatibs.get(id) || {} : {};
+    for (const [p, ci, t] of [["p", "pid", "الأساسي"], ["b", "bid", "الاحتياط"]]) { const at = $("#k-" + ci)?.closest(".fld"); if (!at || $("#kb-" + p + "i")) continue;
+      const b = RH.kb.get(String(k[ci] || "").trim()) || {};
+      at.insertAdjacentHTML("afterend", `<div class="two">${fld(`kb-${p}i`, "آيبان " + t, `<input class="f num" id="kb-${p}i" dir="ltr" placeholder="KW.." value="${esc(b.iban || "")}"${canIban() ? "" : " disabled"}>`, canIban() ? "" : IB_ONLY)}${fld(`kb-${p}b`, "بنك " + t, `<select class="f" id="kb-${p}b"${canIban() ? "" : " disabled"}><option value="">اختر</option>${[...new Set([...BANK_ORD, b.bank].filter(Boolean))].map(x => `<option${x === b.bank ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>`)}</div>`); } };
+  add(); };
+const _saveKh204 = saveKh;
+saveKh = async function(){ if (S.form?.kind !== "kh" || !$("#kb-pi") || !canIban() || !($("#k-mosque")?.value.trim() && $("#k-pri")?.value.trim())) return _saveKh204();
+  const v = x => ($("#" + x)?.value || "").trim(), bank = [];
+  for (const [p, ci, t] of [["p", "pid", "الأساسي"], ["b", "bid", "الاحتياط"]]) { const iban = v("kb-" + p + "i").replace(/\s/g, "").toUpperCase(), cid = v("k-" + ci).replace(/\D/g, "");
+    if (!iban) continue; if (!ibanOk(iban)) return toast(`آيبان الخطيب ${t} غير صحيح`); if (!/^\d{12}$/.test(cid)) return toast(`اكتب الرقم المدني للخطيب ${t} (12 رقمًا) ليُحفظ آيبانه`);
+    const old = RH.kb.get(cid) || {}, bk = v("kb-" + p + "b") || old.bank || null; if (old.iban === iban && (old.bank || null) === bk) continue;
+    bank.push({ cid, name:v("k-" + (p === "p" ? "pri" : "bak")) || old.name || "", iban, bank:bk }); }
+  if (bank.length) { const { error } = await sb.from("khatib_bank").upsert(bank, { onConflict:"cid" }); if (error) return writeFail(error); await rhLoad(); }
+  return _saveKh204(); };
