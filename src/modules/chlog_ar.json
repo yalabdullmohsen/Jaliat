@@ -21,5 +21,6 @@
 "v204: IBAN register tab with search, linked mosques and missing IBANs": "«سجل الآيبان» في المكافآت: كل آيبانات الخطباء مع مساجدهم، وبحث بالاسم أو الرقم المدني أو الآيبان أو المسجد، وإضافة الناقص",
 "v204b: beneficiary edit button in khatibs table (name, phone, civil id, IBAN, bank)": "أيقونة «تعديل بيانات المستفيد» في جدول خطباء الجاليات: الاسم والهاتف والرقم المدني والآيبان والبنك للأساسي والاحتياط في نموذج واحد",
 "v204c: IBAN fields in khatib form, IBAN edits limited to iban_edit (Fayez, Yousef, Abdulkarim)": "آيبان وبنك الأساسي والاحتياط داخل نموذج الخطيب، وتعديل الآيبان لفايز ويوسف وعبدالكريم فقط",
-"v204d: mosque name, area and governorate in beneficiary edit form": "نموذج «تعديل بيانات المستفيد» صار فيه اسم المسجد والمنطقة والمحافظة مع أسماء الخطباء في مكان واحد"
+"v204d: mosque name, area and governorate in beneficiary edit form": "نموذج «تعديل بيانات المستفيد» صار فيه اسم المسجد والمنطقة والمحافظة مع أسماء الخطباء في مكان واحد",
+"v204e: community and notes in beneficiary edit form": "نموذج «تعديل بيانات المستفيد»: تعديل كل بيانات المسجد (الاسم، المنطقة، المحافظة، الجالية، الملاحظات)"
 }

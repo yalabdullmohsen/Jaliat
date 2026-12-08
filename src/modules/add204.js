@@ -87,6 +87,8 @@ async function benForm(id){ const k = S.khatibs.get(id); if (!k) return; if (!RH
   const mos = `<div class="bn-sec"><h4>المسجد</h4>
       ${fld("bn-mq", "اسم المسجد", `<input class="f" id="bn-mq" list="bn-dl" value="${esc(k.mosque || "")}">`)}
       <div class="two">${fld("bn-ar", "المنطقة", `<input class="f" id="bn-ar" value="${esc(k.area || "")}">`)}${fld("bn-gv", "المحافظة", `<select class="f" id="bn-gv">${opts(GOVS, k.gov, "اختر")}</select>`)}</div>
+      ${fld("bn-cm", "الجالية", `<select class="f" id="bn-cm">${opts([...new Set([...commNames, k.comm].filter(Boolean))], k.comm, "اختر")}</select>`)}
+      ${fld("bn-nt", "ملاحظات", `<textarea class="f" id="bn-nt" rows="2">${esc(k.note || "")}</textarea>`)}
       <datalist id="bn-dl">${(S.mosques || []).map(m => `<option value="${esc(m.name)}">${esc(m.area || "")}</option>`).join("")}</datalist></div>`;
   openDrawer("تعديل بيانات المستفيد · " + (k.mosque || ""), mos + sec("p", "الخطيب الأساسي", "pri", "pph", "pid") + sec("b", "الخطيب الاحتياط", "bak", "bph", "bid"),
     `<button class="btn btn-primary" data-bnsave="${esc(id)}">حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>`); }
@@ -96,7 +98,7 @@ async function benSave(id){ const k = S.khatibs.get(id); if (!k) return; const v
     if (iban && canIban()) { if (!ibanOk(iban)) return toast(`آيبان الخطيب ${t} غير صحيح`); if (!cid) return toast(`اكتب الرقم المدني للخطيب ${t} ليُحفظ آيبانه`);
       bank.push({ cid, name:v(p + "n") || RH.kb.get(cid)?.name || "", iban, bank:v(p + "b") || null }); } }
   if (!v("mq") || !v("pn")) return toast("اكتب اسم المسجد والخطيب الأساسي");
-  const body = { ...k, mosque:v("mq"), area:v("ar"), gov:v("gv") || k.gov || "", pri:v("pn"), pph:v("pp"), pid:v("pc").replace(/\D/g, "") || v("pc"), bak:v("bn"), bph:v("bp"), bid:v("bc").replace(/\D/g, "") || v("bc") };
+  const body = { ...k, mosque:v("mq"), area:v("ar"), gov:v("gv") || k.gov || "", comm:v("cm") || k.comm || "", label:(v("cm") || k.comm) === k.comm && k.label ? k.label : (v("cm") || k.comm || ""), note:v("nt"), pri:v("pn"), pph:v("pp"), pid:v("pc").replace(/\D/g, "") || v("pc"), bak:v("bn"), bph:v("bp"), bid:v("bc").replace(/\D/g, "") || v("bc") };
   try { await T.put("khatibs", id, body);
     if (bank.length) { const { error } = await sb.from("khatib_bank").upsert(bank, { onConflict:"cid" }); if (error) throw error; await rhLoad(); }
     closeDrawer(); render(); toast("حُفظت بيانات المستفيد ✓"); } catch (e) { writeFail(e); } }
