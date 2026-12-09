@@ -1,0 +1,63 @@
+// v236 (المسار I، الأداء): تحسينات add236 لا تغيّر النتائج. القياس الكامل: node tools/perf/boot.js 3 5000
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
+const MOD = path.join(__dirname, "..", "..", "src", "modules"), SRC = fs.readFileSync(path.join(MOD, "add236.js"), "utf8");
+
+function sandbox(extra = {}){
+  const listeners = [];
+  const ctx = { S:{ E:undefined, view:"acts", f:{}, sort:{ k:"n", asc:true } }, Proxy, Map, JSON, Date, Promise, Error, Object, Array, Math, Infinity,
+    document:{ addEventListener:(t, f) => listeners.push(f) }, window:{}, localStorage:{}, afterRender(){}, render(){ ctx.renders++; }, renders:0, listeners, ...extra };
+  vm.createContext(ctx); vm.runInContext(SRC, ctx); return ctx;
+}
+
+test("طبقات clash المعروفة فقط (add76 وadd203 وadd236)؛ أي طبقة جديدة تراجع شرط «المسجد نفسه» في add236", () => {
+  const files = fs.readdirSync(MOD).filter(f => /^add\d+\.js$/.test(f) && /(^|[^.\w])clash\s*=\s*function/m.test(fs.readFileSync(path.join(MOD, f), "utf8")));
+  assert.deepEqual(files.sort(), ["add203.js", "add236.js", "add76.js"]);
+  assert.match(fs.readFileSync(path.join(MOD, "add76.js"), "utf8"), /if \(!a\.mosque \|\| a\.mosque !== b\.mosque\) return null;/);
+});
+
+test("clash: مسجدان مختلفان أو بلا مسجد = لا تعارض دون استدعاء الطبقات الأدنى", () => {
+  let calls = 0; const c = sandbox({ clash:() => { calls++; return "mos"; }, derive(){}, issues(){ return []; }, actsTable(){ return ""; } });
+  assert.equal(c.clash({ mosque:"m1" }, { mosque:"m2" }), null); assert.equal(c.clash({ mosque:"" }, { mosque:"" }), null); assert.equal(calls, 0);
+  assert.equal(c.clash({ mosque:"m1" }, { mosque:"m1" }), "mos"); assert.equal(calls, 1);
+});
+
+test("derive: issues يُتخطى ما دامت S.E القديمة، ثم يُحسب بعد تعيين S.E الجديدة، وخارج derive كما هو", () => {
+  let n = 0; // derive الوهمي بالترتيب الحقيقي: حلقة الأساس (S.E قديمة) ثم تعيين S.E ثم حلقة add76
+  const c2 = sandbox({ clash(){}, actsTable(){ return ""; }, issues:e => { n++; return [{ t:e.id }]; },
+    derive(){ const E = [{ id:"a" }, { id:"b" }]; for (const e of E) e.issues = c2.issues(e); c2.S.E = E; for (const e of c2.S.E) e.issues = c2.issues(e); } });
+  n = 0; c2.derive(); assert.equal(n, 2, "مرة واحدة لكل نشاط"); assert.deepEqual(c2.S.E.map(e => e.issues[0].t), ["a", "b"]);
+  n = 0; assert.equal(c2.issues({ id:"x" })[0].t, "x"); assert.equal(n, 1, "خارج derive يُحسب دائمًا");
+});
+
+test("actsTable: القوائم القصيرة كما هي، والطويلة تُرسم منها الصفوف التي قد يُظهرها «عرض المزيد» (add171) فقط وبالترتيب نفسه", () => {
+  const seen = [], more = new Map(); const c = sandbox({ clash(){}, derive(){}, issues(){ return []; }, afterRender(){}, C170_STEP:30, c170More:more,
+    sortList:L => [...L].sort((a, b) => a.n - b.n), actsTable:L => { seen.push(L.length); return `<table>${L.map(e => e.n).join(",")}</table>`; } });
+  const short = Array.from({ length:400 }, (_, i) => ({ n:i })); assert.equal(c.actsTable(short), `<table>${short.map(e => e.n).join(",")}</table>`);
+  const long = Array.from({ length:1200 }, (_, i) => ({ n:1199 - i }));
+  const h = c.actsTable(long); assert.equal(seen.at(-1), 530, "30 ظاهرة + 500 احتياطًا"); assert.ok(h.startsWith("<table>0,1,2,"));
+  more.set("acts#view tbody0", 690); c.actsTable(long); assert.equal(seen.at(-1), 1190);
+  more.set("acts#view tbody0", 750); c.actsTable(long); assert.equal(seen.at(-1), 1200, "لا يتجاوز الكل");
+  more.set("comm#view tbody0", 5000); more.set("acts#view tbody0", 30); c.actsTable(long); assert.equal(seen.at(-1), 530, "حد شاشة أخرى لا يؤثر");
+});
+
+test("odxGraph الصامت: بلا جلسة Microsoft محفوظة لا تُحمَّل msal، ومعها أو عند الطلب اليدوي كما كان", async () => {
+  let n = 0; const ls = {}; const c = sandbox({ clash(){}, derive(){}, issues(){ return []; }, actsTable(){ return ""; }, MS:{ clientId:"cid-1", tenant:"t-1", app:null },
+    localStorage:ls, odxGraph:async () => { n++; return 3; } });
+  await assert.rejects(c.odxGraph(false), /signin/); assert.equal(n, 0);
+  assert.equal(await c.odxGraph(true), 3); assert.equal(n, 1);
+  ls["msal.account.keys"] = "[]"; assert.equal(await c.odxGraph(false), 3); assert.equal(n, 2);
+});
+
+test("ملف المستخدم نفسه يُطلب مرة واحدة خلال 5 ثوانٍ، وكل مستدعٍ ينال نسخته، والكتابة تمسح الذاكرة", async () => {
+  let hits = 0;
+  const mk = () => { const q = { select(){ return q; }, eq(){ return q; }, order(){ return q; }, maybeSingle(){ return q; }, update(){ return q; },
+    then(ok, no){ hits++; return Promise.resolve({ data:{ id:"u1", name:"س" }, error:null }).then(ok, no); } }; return q; };
+  const sb = { from:() => mk() }; const c = sandbox({ clash(){}, derive(){}, issues(){ return []; }, actsTable(){ return ""; }, sb });
+  const one = () => c.sb.from("profiles").select("*").eq("id", "u1").maybeSingle();
+  const [a, b] = await Promise.all([one(), one()]); assert.equal(hits, 1); assert.notEqual(a.data, b.data); assert.deepEqual(a.data, b.data);
+  await c.sb.from("profiles").select("*").order("created_at"); assert.equal(hits, 2, "الاستعلامات الأخرى بلا ذاكرة");
+  await c.sb.from("profiles").update({ name:"x" }).eq("id", "u1"); await one(); assert.equal(hits, 4, "الكتابة تمسح الذاكرة");
+  await c.sb.from("acts").select("*"); assert.equal(hits, 5);
+});
