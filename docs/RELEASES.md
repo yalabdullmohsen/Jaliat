@@ -2,6 +2,13 @@
 
 الإصدار الموحد = رقم كاش sw.js. أرقام vNNN أرقام ميزات محجوزة لكل مسار.
 
+## الإصدار 422 — 2026-12-10 (2691457)
+- v224c — إزالة علامات تعارض من بيانات الاختبار واختبار يمنع تكرارها
+
+## الإصدار 421 — 2026-12-10 (48d79df)
+- v224 — executive dashboard for the manager and section head, every number opens its records
+- v224b — نشر لوحة القيادة التنفيذية
+
 ## الإصدار 420 — 2026-12-10 (b4f926c)
 - v230 — الرئيسية مساحة عمل ذكية حسب الدور والقائمة في ست مجموعات
 - v237 — مركز مراجعة البيانات البنكية لأصحاب iban_view
@@ -187,9 +194,3 @@
 
 ## الإصدار 120 — 2026-10-21 (5f53936)
 - v67 — rewards sheet (name, civil id, IBAN, count, amount), 3 approval lines, formatted Excel
-
-## الإصدار 119 — 2026-10-21 (fd5809f)
-- v66b — bigger signature & name stamp on permits
-
-## الإصدار 118 — 2026-10-21 (05e2614)
-- v66 — permit opens only on its days & prayer window (verify page), default 6 months, name stamp, ministry name
