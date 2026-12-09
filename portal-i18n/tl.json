@@ -928,5 +928,8 @@
 "الموافقة سارية حتى {0}": "Balido ang pag-apruba hanggang {0}",
 "تصريح ساري": "Balidong pahintulot",
 "موافقة مسجّلة": "Nakatalang pag-apruba",
-"أنشطة تقترب نهاية موافقتها": "Mga aktibidad na malapit nang matapos ang pag-apruba"
+"أنشطة تقترب نهاية موافقتها": "Mga aktibidad na malapit nang matapos ang pag-apruba",
+"ملف الطلب (PDF أو صورة)": "File ng kahilingan (PDF o larawan)",
+"عندك الطلب جاهزًا في ملف PDF؟ ارفعه هنا، ويكفي بعدها كتابة اسم المسجد لكل نشاط، والقسم يكمل باقي البيانات من الملف.": "Handa na ba ang kahilingan sa PDF file? I-upload ito rito, pagkatapos ay isulat lamang ang pangalan ng masjid para sa bawat aktibidad, at kukumpletuhin ng seksyon ang iba pang detalye mula sa file.",
+"اكتب اسم المسجد للنشاط {0}": "Isulat ang pangalan ng masjid para sa aktibidad {0}"
 }

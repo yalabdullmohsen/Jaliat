@@ -928,5 +928,8 @@
 "الموافقة سارية حتى {0}": "Persetujuan berlaku hingga {0}",
 "تصريح ساري": "Izin berlaku",
 "موافقة مسجّلة": "Persetujuan tercatat",
-"أنشطة تقترب نهاية موافقتها": "Kegiatan yang persetujuannya hampir berakhir"
+"أنشطة تقترب نهاية موافقتها": "Kegiatan yang persetujuannya hampir berakhir",
+"ملف الطلب (PDF أو صورة)": "File permohonan (PDF atau gambar)",
+"عندك الطلب جاهزًا في ملف PDF؟ ارفعه هنا، ويكفي بعدها كتابة اسم المسجد لكل نشاط، والقسم يكمل باقي البيانات من الملف.": "Permohonan sudah siap dalam file PDF? Unggah di sini, lalu cukup tulis nama masjid untuk setiap kegiatan, dan bagian kami akan melengkapi data lainnya dari file.",
+"اكتب اسم المسجد للنشاط {0}": "Tulis nama masjid untuk kegiatan {0}"
 }

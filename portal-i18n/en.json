@@ -928,5 +928,8 @@
 "الموافقة سارية حتى {0}": "Approval valid until {0}",
 "تصريح ساري": "Valid permit",
 "موافقة مسجّلة": "Approval on file",
-"أنشطة تقترب نهاية موافقتها": "Activities with approvals expiring soon"
+"أنشطة تقترب نهاية موافقتها": "Activities with approvals expiring soon",
+"ملف الطلب (PDF أو صورة)": "Request file (PDF or image)",
+"عندك الطلب جاهزًا في ملف PDF؟ ارفعه هنا، ويكفي بعدها كتابة اسم المسجد لكل نشاط، والقسم يكمل باقي البيانات من الملف.": "Have the request ready as a PDF file? Upload it here; then just enter the mosque name for each activity, and the section will complete the rest from the file.",
+"اكتب اسم المسجد للنشاط {0}": "Enter the mosque name for activity {0}"
 }
