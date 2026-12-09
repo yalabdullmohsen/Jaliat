@@ -210,9 +210,9 @@ function pDoneForm(id){ const e = S.E.find(x => x.id === id); if (!e) return;
     <button type="button" class="btn btn-primary tk-open" style="margin-top:10px" data-pdset="sent" data-pid="${esc(id)}"><svg class="ei" aria-hidden="true"><use href="#i-send"/></svg>تم إرسال التصريح</button>`,
     `<button class="btn btn-ghost" data-close>إغلاق</button>`); }
 async function pDoneSet(id, st){ const v = { st, at:new Date().toISOString(), by:S.me?.name || S.me?.username || "" };
-  const { error } = await sb.from("settings").upsert({ key:"pdone:" + id, value:v }); if (error) return writeFail(error);
+  const { error } = await setSave("pdone:" + id, v); if (error) return writeFail(error);
   (S.pdone = S.pdone || new Map()).set(id, v); closeDrawer(); render(); toast(st === "sent" ? "تم تأكيد إرسال التصريح، واختفت من القائمة" : "تم تأكيد إصدار التصريح، واختفت من القائمة"); }
-async function pDoneUndo(id){ const { error } = await sb.from("settings").delete().eq("key", "pdone:" + id); if (error) return writeFail(error); S.pdone?.delete(id); render(); toast("رجعت للقائمة"); }
+async function pDoneUndo(id){ const { error } = await setDel("pdone:" + id); if (error) return writeFail(error); S.pdone?.delete(id); render(); toast("رجعت للقائمة"); }
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-pdone],[data-pndone],[data-pdset],[data-pundo]"); if (!t) return;
   if (t.dataset.pdone) return pDoneForm(t.dataset.pdone); if (t.dataset.pndone !== undefined) { S.f.pndone = S.f.pndone === "0" ? "" : "0"; return render(); }
   if (t.dataset.pdset) return pDoneSet(t.dataset.pid, t.dataset.pdset); if (t.dataset.pundo) return pDoneUndo(t.dataset.pundo); });

@@ -1,0 +1,89 @@
+-- P0 (v250) لقطة مرجعية قبل أي تغيير: 10/12/2026، قبل تطبيق ترحيلات 2026-12-10_p0_01..07.
+-- لا يُنفَّذ شيء في هذا الملف؛ هو المرجع الذي يعود إليه أي تراجع (التراجع يعيد السياسة السابقة فقط بقرار صريح من المالك).
+-- المصدر: pg_policies وhas_table_privilege/has_column_privilege للأدوار anon وauthenticated.
+-- أعداد الجداول وقت اللقطة: sermon_import 319، backups 52، reward_history 2284 (مجموع 158,240.000)، reward_approvals 0،
+-- reward_adjustments 0، sensitive_audit 1، profiles 8، khatib_bank 182. الأشهر المقفلة (reward_approvals.locked) = 0.
+-- settings: 16 مفتاحًا (onedrive، onedrive:<uid>×2، permit_assets، permit_epoch، permit_notify_users، perms، schema، sermon_force_open،
+--   sermon_rate، watheqa_sync، whatsapp، wq_cfg، wq_recipients، wq_sync_auto، wq_sync_code={"moved":"app_secrets"}).
+--
+-- COLSEL khatib_bank | anon | (لا شيء)
+-- COLSEL khatib_bank | authenticated | cid,name,bank,updated_at,updated_by,issue,dept,iban_last4,iban_ok
+-- COLSEL reward_history | anon | (لا شيء)
+-- COLSEL reward_history | authenticated | id,month,cid,name,bank,count,amount,source,created_by,created_at,dept,iban_last4,iban_ok
+-- COLSEL sermon_import | anon | كل الأعمدة (منها civil_id)
+-- COLSEL sermon_import | authenticated | كل الأعمدة (منها civil_id)
+-- POLICY app_secrets | jl_portal_all | ALL | {jl_portal} | USING true
+-- POLICY backups | employees read backups | SELECT | {authenticated} | USING (my_role() = ANY ('{admin,editor}'))
+-- POLICY backups | jl_portal_all | ALL | {jl_portal} | USING true
+-- POLICY khatib_bank | dept_jl | ALL | {authenticated} | RESTRICTIVE | dept = cur_dept() AND (dept_ok(cur_dept()) OR CURRENT_USER='jl_portal')
+-- POLICY khatib_bank | jl_friday_men | ALL | {public} | RESTRICTIVE | dept = 'com_m'
+-- POLICY khatib_bank | kb: iban editors delete/insert/update | {authenticated} | has_perm('iban_edit')
+-- POLICY khatib_bank | kb: staff read | SELECT | {authenticated} | my_role() IS NOT NULL
+-- POLICY profiles | jl_portal_all | ALL | {jl_portal} | true
+-- POLICY profiles | members read profiles | SELECT | {authenticated} | my_role() IS NOT NULL
+-- POLICY reward_adjustments | radj_read | SELECT | {authenticated} | my_role()='admin' AND dept_ok(dept)
+-- POLICY reward_approvals | ra_editor_insert | INSERT | {authenticated} | CHECK my_role() IN (admin,editor) AND dept=cur_dept() AND dept_ok(dept) AND approved_by=auth.uid()
+-- POLICY reward_approvals | ra_staff_read | SELECT | {authenticated} | my_role() IS NOT NULL AND dept_ok(dept)
+-- POLICY reward_history | dept_jl | ALL | {authenticated} | RESTRICTIVE | (كما في khatib_bank)
+-- POLICY reward_history | jl_friday_men | ALL | {public} | RESTRICTIVE | dept = 'com_m'
+-- POLICY reward_history | jl_portal_all | ALL | {jl_portal} | true
+-- POLICY reward_history | rh: admin delete | DELETE | {authenticated} | my_role() = 'admin'
+-- POLICY reward_history | rh: editors update | UPDATE | {authenticated} | my_role() IN (admin,editor)
+-- POLICY reward_history | rh: editors write | INSERT | {authenticated} | CHECK my_role() IN (admin,editor)
+-- POLICY reward_history | rh: staff read | SELECT | {authenticated} | my_role() IS NOT NULL
+-- POLICY reward_history_versions | rhv_admin_read | SELECT | {authenticated} | my_role()='admin' AND (dept IS NULL OR dept_ok(dept))
+-- POLICY sensitive_audit | sa_admin_read | SELECT | {authenticated} | my_role() = 'admin'
+-- POLICY sermon_import | jl_portal_all | ALL | {jl_portal} | true
+-- POLICY sermon_import | si_read | SELECT | {anon,authenticated} | my_role() IS NOT NULL
+-- POLICY settings | admins delete/insert/update settings | {anon,authenticated} | my_role() = 'admin'
+-- POLICY settings | jl_portal_all | ALL | {jl_portal} | true
+-- POLICY settings | members read settings | SELECT | {anon,authenticated} | my_role() IS NOT NULL
+-- PRIV app_secrets | authenticated | SELECT,INSERT,UPDATE,DELETE,TRUNCATE   (RLS مفعّل بلا سياسة لهم: الصفوف محجوبة، لكن TRUNCATE يتجاوز RLS)
+-- PRIV backups | anon, authenticated | SELECT,INSERT,UPDATE,DELETE,TRUNCATE
+-- PRIV khatib_bank | authenticated | INSERT,UPDATE,DELETE,TRUNCATE (+ SELECT أعمدة بلا iban)
+-- PRIV profiles | authenticated | SELECT,INSERT,UPDATE,DELETE,TRUNCATE
+-- PRIV reward_adjustments | authenticated | SELECT
+-- PRIV reward_approvals | authenticated | SELECT,INSERT
+-- PRIV reward_history | authenticated | INSERT,UPDATE,DELETE,TRUNCATE (+ SELECT أعمدة بلا iban)
+-- PRIV reward_history_versions | authenticated | SELECT
+-- PRIV sensitive_audit | authenticated | SELECT
+-- PRIV sermon_import | anon, authenticated | SELECT,INSERT,UPDATE,DELETE,TRUNCATE
+-- PRIV settings | anon, authenticated | SELECT,INSERT,UPDATE,DELETE,TRUNCATE
+--
+-- دوال ذات صلة وقت اللقطة:
+-- cur_dept(): يقبل app.dept إن كان ضمن jl_secs() دون dept_ok.  control_room()/health_summary(): my_role()='admin' فقط.
+-- reward_approve: قفل استشاري pg_advisory_xact_lock(hashtext('reward_approve:'||dept||':'||month)) ثم فحص locked: موجود.
+-- reward_history_lock (security invoker): يرفض التعديل إن وُجد reward_approvals.locked للشهر إلا مع app.reward_adjust=on (داخل reward_adjust فقط).
+--
+-- الاعتماديات (من يقرأ/يكتب):
+-- sermon_import: لا قراءة من الواجهة؛ الكتابة عبر sermon_import_commit/promote (security definer). jl_portal لا يتأثر.
+-- backups: الواجهة add11 (bkLoad: id,at؛ bkXlsx وodRun: المحتوى)؛ cron take_backup والاحتفاظ (postgres)؛ control_room (definer).
+--   edge backup-storage يقرأ Storage بمفتاح الخدمة ولا يمس الجدول.
+-- reward_history: الواجهة add38/add215 قراءة فقط (RH_COLS فيها amount)، add232 يعرض المبلغ بشرط p3Money؛ الكتابة الوحيدة من الواجهة عبر reward_approve وreward_adjust.
+--   exec_dashboard وobligations_list (invoker) يقرآن month فقط، finance_gaps/health_check/iban_review (definer).
+-- settings: الواجهة تكتب onedrive:<uid> (add35)، permit_assets (add17)، ai_lessons (add60)، pdone:* (add63)، sermon_rate (add9)؛
+--   وتقرأ wq_cfg (add68)، watheqa_sync (add17/add35)، permit_assets (add17)، permit_epoch وpdone:* (add63)، sermon_rate (add9)، ai_lessons (add60).
+--   watheqa-ingest يكتب watheqa_sync/wq_att_probe ويقرأ wq_sync_auto بمفتاح الخدمة. has_perm/my_perms (definer) تقرأ perms.
+-- profiles: الواجهة loadProfiles (أسماء «من عدّل»، المحادثة، إسناد المهام، المستخدمون)، manage-users بمفتاح الخدمة.
+--
+-- ===== التعريفات السابقة (للتراجع بقرار صريح فقط) =====
+-- cur_dept():
+--   select coalesce(
+--     (select g from (select nullif(current_setting('app.dept', true), '') g) x where g = any(public.jl_secs())),
+--     (select case when p.dept = any(public.jl_secs()) then p.dept
+--                  when p.view_dept = any(public.jl_secs()) and public.dept_ok(p.view_dept) then p.view_dept
+--                  else 'com_m' end
+--        from (select 1) z left join public.profiles p on p.id = auth.uid() and p.active))
+-- reward_history_lock() (security invoker):
+--   declare m text := coalesce(new.month, old.month); d text := coalesce(new.dept, old.dept);
+--   begin
+--     if coalesce(current_setting('app.reward_adjust', true), '') <> 'on'
+--        and exists (select 1 from reward_approvals a where a.month = m and a.dept = d and a.locked) then
+--       raise exception 'كشف % معتمد ومقفل؛ التصحيح بقيد تسوية من المدير', m using errcode = '42501';
+--     end if;
+--     return coalesce(new, old);
+--   end
+-- reward_adjust(...): مطابق للحالي عدا شرط القفل:
+--   if not exists (select 1 from reward_approvals where month = p_month and dept = d and locked) then raise exception 'الشهر % غير مقفل؛ لا حاجة لقيد تسوية', p_month; end if;
+-- reward_approve(...): مطابق للحالي عدا سطر رفض الشهر المستورد المقفل (imported_locked) بعد القفل الاستشاري.
+-- control_room()/health_summary(): مطابقتان للحاليتين عدا فرع my_dept() <> 'all' (scope='dept') بعد سطر الحارس.

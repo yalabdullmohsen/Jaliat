@@ -17,8 +17,8 @@ async function lrnLoad(){ if (LRN.list) return LRN.list; const { data } = await 
 async function lrnAdd(items){ await lrnLoad(); let n = 0;
   for (const it of items) { const t = (it.t || "").trim(); if (t.length < 3 || LRN.list.some(x => x.t === t)) continue; LRN.list.unshift({ t, from:it.from || "", to:it.to || "", by:S.me?.name || "", at:new Date().toISOString() }); n++; }
   if (!n) return 0; LRN.list = LRN.list.slice(0, 120);
-  const { error } = await sb.from("settings").upsert({ key:"ai_lessons", value:{ list:LRN.list } }); if (error) { writeFail(error); return 0; } return n; }
-async function lrnDel(i){ await lrnLoad(); LRN.list.splice(i, 1); await sb.from("settings").upsert({ key:"ai_lessons", value:{ list:LRN.list } }); }
+  const { error } = await setSave("ai_lessons", { list:LRN.list }); if (error) { writeFail(error); return 0; } return n; }
+async function lrnDel(i){ await lrnLoad(); LRN.list.splice(i, 1); await setSave("ai_lessons", { list:LRN.list }); }
 const lrnText = () => (LRN.list || []).slice(0, 60).map(x => "- " + x.t).join("\n");
 /* القراءة على الجهاز تستفيد أيضًا: «كذا» يعني «كذا» يُستبدل قبل الفرز */
 const _parseActs60 = parseActs;

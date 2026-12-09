@@ -4,6 +4,7 @@ const hcT = t => t ? fmtTime(t) : "—";
 async function healthOpen(){
   if (!S.admin) return toast("للمدير فقط");
   const { data:h, error } = await sb.rpc("health_summary"); if (error) return writeFail(error);
+  if (h && h.scope === "dept") return openDrawer("صحة النظام", `<div class="panel"><p class="s">تفاصيل صحة النظام (المهام المجدولة والأحداث) لمديري الإدارة العامة؛ مؤشرات قسمك في غرفة التحكم أدناه.</p></div>`, `<button class="btn btn-ghost" data-close>إغلاق</button>`);
   const ev = (h.events || []), open = ev.filter(e => e.status === "مفتوح");
   const sev = s => s === "حرج" ? "chip warn" : s === "تحذير" ? "chip" : "chip ok";
   const evRows = ev.map(e => `<tr><td><span class="${sev(e.severity)}">${esc(e.severity)}</span></td><td>${esc(e.source)}</td><td>${esc(e.message)}<div class="s">${esc(e.action || "")}</div></td><td>${esc(e.status)}</td><td>${e.hits}</td><td><span style="white-space:nowrap">${esc(hcT(e.last_seen))}</span></td></tr>`).join("");

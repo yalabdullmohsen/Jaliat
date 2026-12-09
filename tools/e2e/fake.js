@@ -71,6 +71,18 @@ const rpcs = {
     const { links, ...tx } = r; return { tx, links, events: ev, next: { step:r.next_step, tok:r.next_tok, why:r.why, due:r.due, late:r.late } }; },
   exec_dashboard: () => me()?.role === "admin" ? D.exec || {} : err("لوحة القيادة للمدير ورئيس القسم فقط"),
   set_user_dept: a => { D.profiles.find(p => p.id === a.p_uid).dept = a.p_dept; return null; },
+  // v250 (P0): تقليد الدوال المحروسة بنفس قواعد الخادم (docs/migrations/2026-12-10_p0_*.sql)
+  backup_status: () => me()?.role !== "admin" ? err("حالة النسخ للمدير فقط") : { list: (D.backups || []).map(b => ({ id: b.id, at: b.at, bytes: 1000 })), kept: (D.backups || []).length, can_download: me().dept === "all" },
+  backup_get: a => me()?.role !== "admin" || me().dept !== "all" ? err("تنزيل محتوى النسخ لمدير الإدارة العامة فقط") : (D.backups || []).find(b => a.p_id == null || b.id === a.p_id) || err("النسخة غير موجودة"),
+  reward_amounts: () => { const P = (D.settings || []).find(s => s.key === "perms")?.value || {}, has = k => (P[k] || []).includes(uid);
+    return me()?.role === "admin" || has("fin_export") || has("iban_view") ? (D.reward_history || []).map(r => ({ id: r.id, amount: r.amount })) : err("المبالغ لأصحاب الصلاحية"); },
+  settings_set: a => { const m = me(); if (!m) return err("غير مصرح"); const k = a.p_key;
+    const ok = k === "perms" ? m.role === "admin" && m.dept === "all" : k === "permit_assets" ? m.username === "fayez" : k.startsWith("onedrive:") ? m.role === "admin" && k === "onedrive:" + uid
+      : ["sermon_rate", "ai_lessons", "permit_epoch"].includes(k) || k.startsWith("pdone:") ? m.role === "admin" && deptOk("com_m") : m.role === "admin" && m.dept === "all";
+    if (!ok) return err("غير مصرح"); D.settings ||= []; const ex = D.settings.find(s => s.key === k); if (ex) ex.value = a.p_value; else D.settings.push({ key: k, value: a.p_value }); return null; },
+  settings_del: a => { const m = me(); if (!m || m.role !== "admin") return err("غير مصرح"); D.settings = (D.settings || []).filter(s => s.key !== a.p_key); return null; },
+  permit_assets_get: () => ["admin", "editor"].includes(me()?.role) && deptOk("com_m") ? (D.settings || []).find(s => s.key === "permit_assets")?.value || {} : err("التوقيع والختم لمن يصدر التصاريح فقط"),
+  profile_names: () => D.profiles.map(p => ({ id: p.id, name: p.name || p.username, active: p.active })),
 };
 const client = {
   /* rpc قابل للسلسلة (order/range) كما في supabase-js، وD.rpcFns لتقليد دوال إضافية من سكربت الاختبار */

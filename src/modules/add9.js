@@ -130,7 +130,7 @@ function srRate(){
 }
 async function srRateSave(){
   const v = +$("#sr-rate").value; if (!(v >= 0)) return toast("أدخل قيمة صحيحة");
-  const { error } = await sb.from("settings").upsert({ key:"sermon_rate", value:{ kd:v } }); if (error) return writeFail(error);
+  const { error } = await setSave("sermon_rate", { kd:v }); if (error) return writeFail(error);
   SR.rate = v;
   if ($("#sr-apply").checked) { const [y, m] = srMonth(); const F = fridays(y, m); const upd = [...SR.rows.values()].filter(r => F.includes(r.fri) && r.who !== "none").map(r => ({ ...r, amount:v }));
     for (let i = 0; i < upd.length; i += 200) { const { error:e2 } = await sb.from("sermons").upsert(upd.slice(i, i + 200).map(({ id, updated_at, updated_by, ...x }) => x), { onConflict:"fri,kh_id" }); if (e2) return writeFail(e2); }

@@ -10,11 +10,16 @@ const _ibanOk215 = ibanOk;
 ibanOk = function(v){ const s = String(v || ""); if (s.startsWith("•••• ")) return true; if (s.startsWith("×××× ")) return false; return _ibanOk215(v); };
 /* v249: rpcAll يمر بـ rpcList (عدّ exact وترقيم وفحص اكتمال)؛ الجلب الناقص خطأ فلا يُعرض الآيبان الكامل لقائمة ناقصة */
 async function rpcAll(fn, key){ const r = await rpcList(fn, null, key); return r.error ? { error:r.error } : { data:r.data || [] }; }
-const RH_COLS = "id,month,cid,name,bank,count,amount,source,created_by,created_at,dept,iban_last4,iban_ok", KB_COLS = "cid,name,bank,updated_at,updated_by,issue,dept,iban_last4,iban_ok";
+/* v250: المبلغ لا يُقرأ مباشرة؛ يأتي من reward_amounts للمخولين (fin_export أو iban_view أو مدير القسم) */
+const RH_COLS = "id,month,cid,name,bank,count,source,created_by,created_at,dept,iban_last4,iban_ok", KB_COLS = "cid,name,bank,updated_at,updated_by,issue,dept,iban_last4,iban_ok";
 rhLoad = async function(){
   const [a, b] = await Promise.all([sbAll("reward_history", { select:RH_COLS, order:[["month", false]] }), sbAll("khatib_bank", { select:KB_COLS, key:"cid" })]);
   RH.complete = a.error || b.error ? false : a.complete !== false && b.complete !== false;
-  const A = a.data || [], B = b.data || []; RH.full = false;
+  const A = a.data || [], B = b.data || []; RH.full = false; RH.amtHidden = true;
+  if (S.admin || canIbanView() || canFinExport()) { let x = await rpcAll("reward_amounts", "id");
+    if (p0Missing(x.error)) x = await sbAll("reward_history", { select:"id,amount", key:"id" });
+    if (!x.error) { const mx = new Map((x.data || []).map(r => [r.id, r.amount])); A.forEach(r => r.amount = mx.has(r.id) ? mx.get(r.id) : null); RH.amtHidden = false; } }
+  if (RH.amtHidden) A.forEach(r => r.amount = null);
   if (canIbanView()) { const [x, y] = await Promise.all([rpcAll("reward_iban_full", "id"), rpcAll("bank_iban_full", "cid")]);
     if (!x.error && !y.error) { const mx = new Map(x.data.map(r => [r.id, r.iban])), my = new Map(y.data.map(r => [r.cid, r.iban]));
       A.forEach(r => r.iban = mx.get(r.id) || ""); B.forEach(r => r.iban = my.get(r.cid) || ""); RH.full = true; } }

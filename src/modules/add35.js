@@ -20,7 +20,7 @@ odCfgLoad = async function(){ const { data } = await sb.from("settings").select(
   const { data:old } = await sb.from("settings").select("*").eq("key", "onedrive").maybeSingle(), me = [S.me?.name, S.me?.username].filter(Boolean);
   if (old?.value?.by && me.includes(old.value.by)) { OD.cfg = old.value; await msInit(); const a = MS.app?.getAllAccounts().find(x => x.username === old.value.acct); if (a) { LS.set(msKey(), a.homeAccountId); msPick(); } try { await odCfgSave({}); } catch (_) {} return OD.cfg; }
   return OD.cfg = { freq:"off", last:null, by:"", files:0 }; };
-odCfgSave = async function(v){ OD.cfg = { ...(OD.cfg || {}), ...v }; const { error } = await sb.from("settings").upsert({ key:odKey(), value:OD.cfg }); if (error) throw error; };
+odCfgSave = async function(v){ OD.cfg = { ...(OD.cfg || {}), ...v }; const { error } = await setSave(odKey(), OD.cfg); if (error) throw error; };
 
 /* ================= v36: letters submitted from «إنجاز» go to Watheqa automatically (outbox → scheduled task saves the draft) ================= */
 S.wqOut = null;

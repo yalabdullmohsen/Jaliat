@@ -497,11 +497,20 @@ function reportDownload(ym){ ym = ym || TODAY.slice(0, 7); const b = new Blob(["
 
 /* =============== 10) Backups (admin) =============== */
 S.bk = null;
-async function bkLoad(){ if (S.bkBusy) return; S.bkBusy = true; const { data, error } = await sb.from("backups").select("id,at").order("at", { ascending:false }).limit(60); S.bkBusy = false; S.bk = error ? [] : data || []; if (S.view === "backups") render(); }
+/* v250: الحالة من backup_status (أعداد وتواريخ فقط، للمدير)، والمحتوى من backup_get لمديري الإدارة العامة فقط مع تسجيل الاطلاع */
+async function bkLoad(){ if (S.bkBusy) return; S.bkBusy = true; S.bkErr = "";
+  let { data, error } = await sb.rpc("backup_status");
+  if (p0Missing(error)) { const r = await sb.from("backups").select("id,at").order("at", { ascending:false }).limit(60); data = r.error ? null : { list:r.data || [], can_download:true }; error = r.error; }
+  S.bkBusy = false; S.bk = error ? [] : data?.list || []; S.bkCan = !error && data?.can_download !== false;
+  if (error) S.bkErr = error.code === "42501" ? "حالة النسخ الاحتياطية ومحتواها للمدير. «نسخة احتياطية الآن» متاحة لك." : "تعذّر تحميل حالة النسخ";
+  if (S.view === "backups") render(); }
+async function bkGet(id){ const r = await sb.rpc("backup_get", { p_id:id ?? null }); if (!p0Missing(r.error)) return r;
+  const q = sb.from("backups").select("*"); return id == null ? q.order("at", { ascending:false }).limit(1).single() : q.eq("id", id).single(); }
 function vBackups(){
   if (!S.bk) { bkLoad(); return `<div class="empty">جارٍ التحميل…</div>`; }
   return odCard() + `<div class="toolbar"><span class="count">نسخة احتياطية تلقائية كل ليلة الساعة 3:00 ص، وتُحفظ آخر 45 يومًا</span><button class="btn btn-primary" type="button" data-bknow>نسخة احتياطية الآن</button></div>
-  <div class="panel"><div class="list">${S.bk.map(b => `<div class="li"><span><span class="t num">${fmtTime(b.at)}</span></span><button type="button" class="btn" data-bkxl="${b.id}">${icon("i-down")} تنزيل إكسل</button></div>`).join("") || `<div class="empty">لا توجد نسخ بعد</div>`}</div></div>`;
+  ${S.bkErr ? `<div class="check warn"><b>${esc(S.bkErr)}</b></div>` : !S.bkCan ? `<div class="check"><b>تنزيل محتوى النسخ لمدير الإدارة العامة فقط</b><span>لأن النسخ تحوي بيانات شخصية؛ هنا حالتها وتواريخها.</span></div>` : ""}
+  <div class="panel"><div class="list">${S.bk.map(b => `<div class="li"><span><span class="t num">${fmtTime(b.at)}</span></span>${S.bkCan ? `<button type="button" class="btn" data-bkxl="${b.id}">${icon("i-down")} تنزيل إكسل</button>` : `<span class="chip">محفوظة</span>`}</div>`).join("") || `<div class="empty">${S.bkErr ? "—" : "لا توجد نسخ بعد"}</div>`}</div></div>`;
 }
 function bkBook(D){
   const wb = XLSX.utils.book_new(); wb.Workbook = { Views:[{ RTL:true }] };
@@ -511,7 +520,7 @@ function bkBook(D){
   return wb;
 }
 async function bkXlsx(id){
-  const { data, error } = await sb.from("backups").select("*").eq("id", id).single(); if (error) return writeFail(error);
+  const { data, error } = await bkGet(id); if (error) return writeFail(error);
   XLSX.writeFile(bkBook(data.data), `نسخة-احتياطية-${data.at.slice(0, 10)}.xlsx`);
 }
 
@@ -521,7 +530,7 @@ async function bkXlsx(id){
 const OD = { scope:["Files.ReadWrite"], dir:"إنجاز", busy:false, cfg:null, err:"" };
 const OD_FREQ = { off:{ t:"متوقف", d:0 }, d1:{ t:"كل يوم", d:1 }, d2:{ t:"كل يومين", d:2 }, w1:{ t:"كل أسبوع", d:7 } };
 async function odCfgLoad(){ const { data } = await sb.from("settings").select("*").eq("key", "onedrive").maybeSingle(); OD.cfg = data?.value || { freq:"off", last:null, by:"", files:0 }; return OD.cfg; }
-async function odCfgSave(v){ OD.cfg = { ...(OD.cfg || {}), ...v }; const { error } = await sb.from("settings").upsert({ key:"onedrive", value:OD.cfg }); if (error) throw error; }
+async function odCfgSave(v){ OD.cfg = { ...(OD.cfg || {}), ...v }; const { error } = await setSave("onedrive", OD.cfg); if (error) throw error; }
 async function odPut(path, body, type){
   const tk = await msToken(false, OD.scope);
   const url = "https://graph.microsoft.com/v1.0/me/drive/root:/" + path.split("/").map(encodeURIComponent).join("/");
@@ -541,7 +550,7 @@ async function odRun(manual){
     if (manual) await msToken(true, OD.scope);
     if (!window.XLSX) throw new Error("مكتبة إكسل لم تُحمّل");
     await sb.rpc("backup_now").then(() => {}, () => {});
-    const { data, error } = await sb.from("backups").select("*").order("at", { ascending:false }).limit(1).single(); if (error) throw error;
+    const { data, error } = await bkGet(null); if (error) throw error;
     const day = TODAY, dir = OD.dir;
     const xl = XLSX.write(bkBook(data.data), { type:"array", bookType:"xlsx" }), XT = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
     const js = new TextEncoder().encode(JSON.stringify({ at:data.at, system:"إنجاز", data:data.data }));
