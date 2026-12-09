@@ -931,5 +931,20 @@
 "أنشطة تقترب نهاية موافقتها": "Kegiatan yang persetujuannya hampir berakhir",
 "ملف الطلب (PDF أو صورة)": "File permohonan (PDF atau gambar)",
 "عندك الطلب جاهزًا في ملف PDF؟ ارفعه هنا، ويكفي بعدها كتابة اسم المسجد لكل نشاط، والقسم يكمل باقي البيانات من الملف.": "Permohonan sudah siap dalam file PDF? Unggah di sini, lalu cukup tulis nama masjid untuk setiap kegiatan, dan bagian kami akan melengkapi data lainnya dari file.",
-"اكتب اسم المسجد للنشاط {0}": "Tulis nama masjid untuk kegiatan {0}"
+"اكتب اسم المسجد للنشاط {0}": "Tulis nama masjid untuk kegiatan {0}",
+"{0} منتهٍ": "{0} berakhir",
+"انتهت الموافقة في {0}": "Persetujuan berakhir pada {0}",
+"بلا تاريخ": "Tanpa tanggal",
+"تأكيد التنفيذ": "Konfirmasi pelaksanaan",
+"جارٍ": "Berlangsung",
+"حالة الأنشطة": "Status kegiatan",
+"قادم": "Akan datang",
+"لا أنشطة في هذا التصنيف.": "Tidak ada kegiatan dalam kategori ini.",
+"لم يُؤكد التنفيذ": "Pelaksanaan belum dikonfirmasi",
+"نُفّذ، {0} مرة مؤكدة": "Terlaksana, {0} sesi terkonfirmasi",
+"ينتهي قريباً": "Segera berakhir",
+"الحالية والقادمة": "Berjalan & akan datang",
+"المنتهية": "Berakhir",
+"الملغاة والمؤجلة": "Dibatalkan & ditunda",
+"الكل": "Semua"
 }

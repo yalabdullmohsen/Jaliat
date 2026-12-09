@@ -931,5 +931,20 @@
 "أنشطة تقترب نهاية موافقتها": "Mga aktibidad na malapit nang matapos ang pag-apruba",
 "ملف الطلب (PDF أو صورة)": "File ng kahilingan (PDF o larawan)",
 "عندك الطلب جاهزًا في ملف PDF؟ ارفعه هنا، ويكفي بعدها كتابة اسم المسجد لكل نشاط، والقسم يكمل باقي البيانات من الملف.": "Handa na ba ang kahilingan sa PDF file? I-upload ito rito, pagkatapos ay isulat lamang ang pangalan ng masjid para sa bawat aktibidad, at kukumpletuhin ng seksyon ang iba pang detalye mula sa file.",
-"اكتب اسم المسجد للنشاط {0}": "Isulat ang pangalan ng masjid para sa aktibidad {0}"
+"اكتب اسم المسجد للنشاط {0}": "Isulat ang pangalan ng masjid para sa aktibidad {0}",
+"{0} منتهٍ": "{0} natapos",
+"انتهت الموافقة في {0}": "Natapos ang pag-apruba noong {0}",
+"بلا تاريخ": "Walang petsa",
+"تأكيد التنفيذ": "Kumpirmasyon ng pagdaraos",
+"جارٍ": "Kasalukuyan",
+"حالة الأنشطة": "Katayuan ng mga gawain",
+"قادم": "Paparating",
+"لا أنشطة في هذا التصنيف.": "Walang gawain sa kategoryang ito.",
+"لم يُؤكد التنفيذ": "Hindi pa kumpirmado ang pagdaraos",
+"نُفّذ، {0} مرة مؤكدة": "Naidaos, {0} kumpirmadong sesyon",
+"ينتهي قريباً": "Malapit nang matapos",
+"الحالية والقادمة": "Kasalukuyan at paparating",
+"المنتهية": "Natapos",
+"الملغاة والمؤجلة": "Kinansela at ipinagpaliban",
+"الكل": "Lahat"
 }

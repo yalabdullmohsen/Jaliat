@@ -83,9 +83,11 @@ if (typeof window !== "undefined" && typeof draw === "function") {
       (p.date ? fld(_t("التاريخ"), fd(p.date)) : '') + (dd ? fld(_t("الأيام"), dd) : '') + (p.time ? fld(_t("الوقت"), e(_t(p.time))) : '') + (p.dur ? fld(_t("المدة"), e(p.dur)) : '') + (p.issued ? fld(_t("تاريخ الإصدار"), fd(p.issued)) : '') +
       fld(_t("تاريخ الانتهاء"), fd(p.until) + (s.st === "ساري" ? ' · ' + _t("بعد {0} يوماً", s.d) : '')) + '</div>' +
       (p.act ? '<div class="pn-links">' + (p.act && (I.acts || []).some(a => a.id === p.act) ? lnk("activity", p.act, _t("النشاط المرتبط")) : '') + '</div>' : '')); }
-  function actSheet(id) { const a = (I.acts || []).find(x => String(x.id) === String(id)); if (!a) return sheet(_t("النشاط"), '<p class="note">' + _t("النشاط غير موجود ضمن أنشطة الجالية.") + '</p>');
+  function actSheet(id) { const a = (I.acts || []).concat(I.acts_off || []).find(x => String(x.id) === String(id)); if (!a) return sheet(_t("النشاط"), '<p class="note">' + _t("النشاط غير موجود ضمن أنشطة الجالية.") + '</p>');
     const P = pmList().filter(p => p.act === a.id).sort((x, y) => String(y.until).localeCompare(String(x.until)));
     sheet(e(_t(a.type || "درس ديني")) + ' · ' + e(a.mosque || ""), '<div class="sh-g">' + fld(_t("النوع"), e(_t(a.type || "درس ديني"))) + fld(_t("الحالة"), e(_t(a.status || (a.end && a.end < today() ? "منتهٍ" : "ساري")))) +
+      /* v223: انتهاء الموعد ليس دليل تنفيذ؛ التأكيد من الخادم (exec) وحده */
+      ((a.grp || (a.end && a.end < today() ? "past" : "")) === "past" ? fld(_t("تأكيد التنفيذ"), a.exec && a.exec.n ? e(_t("نُفّذ، {0} مرة مؤكدة", a.exec.n)) : e(_t("لم يُؤكد التنفيذ"))) : "") +
       fld(_t("المسجد"), e(a.mosque || "") + (a.area ? ' · ' + e(a.area) : ''), 1) + fld(_t("الأيام"), e(daysTxt(a) || "")) + fld(_t("الوقت"), e(_t(a.time || ""))) + (a.lect ? fld(_t("المحاضر"), e(a.lect), 1) : '') +
       fld(_t("الموافقة"), a.doc ? '<bdi dir="ltr">' + e(a.doc) + '</bdi>' : _t("لا توجد موافقة مسجّلة")) + fld(_t("حتى"), a.end ? fd(a.end) : "") + '</div>' +
       '<div class="pn-links">' + P.slice(0, 3).map(p => lnk("permit", p.id, _t("التصريح {0}", '<bdi dir="ltr">' + e(p.no) + '</bdi>'))).join("") + '</div>'); }

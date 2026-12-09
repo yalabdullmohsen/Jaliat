@@ -16,3 +16,10 @@
 .pc-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 2px;font-size:12.5px}.pc-leg span{display:inline-flex;align-items:center;gap:6px}.pc-leg i,.pc-dot{width:11px;height:11px;border-radius:50%;display:inline-block;border:1.5px solid #fff;box-shadow:0 0 0 1px var(--line)}
 .pc-dot{margin-inline-end:6px;vertical-align:-1px}
 .pc-pop{display:grid;gap:4px;min-width:170px;font-family:inherit}.pc-pop .link{text-align:start}
+/* v223 JL-ACT-VIEWS: المنتهي في يومه الأصلي باهت بشارة «منتهٍ»؛ نقطة المنتهي مفرغة؛ فلاتر «أنشطتي» */
+.pc-d s.e{background:transparent;box-shadow:inset 0 0 0 1.2px var(--g);opacity:.7}.pc-d.sel s.e{box-shadow:inset 0 0 0 1.2px #fff;background:transparent}
+.pc-d.pc-dend:not(.sel) b,.pc-d.pc-dend:not(.sel) small{color:var(--mu)}
+.row.pc-past{background:color-mix(in srgb,var(--bg) 70%,transparent)}.row.pc-past b{color:var(--mu)}
+.pc-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pc-tags .pill{margin:0}
+.pill.pc-nx{background:transparent;border:1px dashed var(--line);color:var(--mu)}
+.av-seg{margin:0 0 12px;overflow-x:auto;scrollbar-width:none;grid-auto-columns:minmax(max-content,1fr)}.av-seg::-webkit-scrollbar{display:none}.av-seg button{white-space:nowrap;flex:1 0 auto}.av-seg .sub{font-size:12px;color:var(--mu);margin-inline-start:4px}.av-seg .on .sub{color:inherit}

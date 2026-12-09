@@ -41,7 +41,7 @@ const _vStatsAll96 = vStatsAll;
 vStatsAll = function(){ const h = _vStatsAll96(), E = S.E;
   const run = E.filter(RUN).length, cf = E.filter(e => e.cf.length).length, miss = fixRows().length;
   const mos = new Set(E.map(e => e.mosque).filter(Boolean)).size, lects = new Set(E.flatMap(e => e.names)).size, activeC = new Set(E.map(e => e.comm).filter(Boolean)).size;
-  const kp = `<div class="kpis k6">${kpiB("كل الأنشطة", E.length, "acts", F0({}))}${kpiB("الجارية الآن", run, "acts", F0({ st:"run" }), "ok", pct(run, E.length) + "%")}
+  const kp = `<div class="kpis k6">${kpiB("كل الأنشطة", E.length, "acts", F0({ st:"" }))}${kpiB("الجارية الآن", run, "acts", F0({ st:"run" }), "ok", pct(run, E.length) + "%")}
     ${kpiB("تعارضات", cf, "acts", F0({ st:"cf" }), "bad")}${kpiB("ناقصة البيانات", miss, "fix", null, "warn")}
     ${kpiB("المساجد المستخدمة", mos, "stats", { stab:"mos", small:"" }, "gold", `من ${S.mosques.length} مسجدًا`)}${kpiB("الجاليات النشطة", activeC, "stats", { stab:"comms" }, "t3", `من ${commNames.length} جالية`)}
     ${kpiB("المحاضرون", lects, "stats", { stab:"acts" }, "t1")}</div>`;

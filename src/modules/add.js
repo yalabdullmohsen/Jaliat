@@ -6,7 +6,7 @@ const LS = {
   set(k, v){ try { localStorage.setItem("jal9:" + k, JSON.stringify(v)); } catch(e) {} },
   del(k){ try { localStorage.removeItem("jal9:" + k); } catch(e) {} },
 };
-const F0 = o => ({ q:"", type:"", comm:"", gov:"", day:"", st:"", ...o });
+const F0 = o => ({ q:"", type:"", comm:"", gov:"", day:"", st:"active", ...o }); /* v223: الافتراضي «الحالية والقادمة» (add219.js) */
 const bySlot = (a, b) => (a.sl?.[0] ?? 9999) - (b.sl?.[0] ?? 9999);
 const icon = (id, s = 16) => `<svg width="${s}" height="${s}"><use href="#${id}"/></svg>`;
 
@@ -93,7 +93,7 @@ function vHome(){
   const kpi = (lbl, n, k, go, f, sub) => `<button class="kpi"${k ? ` style="--k:var(--${k})"` : ""} data-go="${go}"${f ? ` data-f="${esc(JSON.stringify(f))}"` : ""}><span>${lbl}</span><b>${n}</b>${sub ? `<small>${sub}</small>` : ""}</button>`;
   return `<div class="home">
   <div class="kpis k6">
-    ${kpi("كل الأنشطة", E.length, "", "acts", F0({}))}
+    ${kpi("كل الأنشطة", E.length, "", "acts", F0({ st:"" }))}
     ${kpi("الجارية الآن", running, "ok", "acts", F0({ st:"run" }))}
     ${kpi("أنشطة اليوم", today.length, "t1", "cal", null, esc(DAYS[now.getDay()]))}
     ${kpi(`تنتهي خلال ${WARN_DAYS} يوماً`, soon, "warn", "acts", F0({ st:"ينتهي قريباً" }))}
@@ -150,7 +150,7 @@ function actsTable(list, showComm = true){
 }
 function vActs(){
   const f = S.f; const list = filterActs(S.E, f);
-  const any = ["q", "type", "comm", "gov", "day", "st"].some(k => f[k]);
+  const any = ["q", "type", "comm", "gov", "day", "st"].some(k => k === "st" ? f.st !== undefined && f.st !== "active" : f[k]);
   return `<div class="toolbar">
     <div class="search"><svg><use href="#i-search"/></svg><input id="q" class="f" placeholder="ابحث: مسجد، محاضر، جالية، رقم وثيقة…  ( / )" value="${esc(f.q || "")}" data-fk="q"></div>
     <select class="f" data-fk="type">${opts(TYPES, f.type, "كل الأنواع")}</select>

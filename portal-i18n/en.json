@@ -931,5 +931,20 @@
 "أنشطة تقترب نهاية موافقتها": "Activities with approvals expiring soon",
 "ملف الطلب (PDF أو صورة)": "Request file (PDF or image)",
 "عندك الطلب جاهزًا في ملف PDF؟ ارفعه هنا، ويكفي بعدها كتابة اسم المسجد لكل نشاط، والقسم يكمل باقي البيانات من الملف.": "Have the request ready as a PDF file? Upload it here; then just enter the mosque name for each activity, and the section will complete the rest from the file.",
-"اكتب اسم المسجد للنشاط {0}": "Enter the mosque name for activity {0}"
+"اكتب اسم المسجد للنشاط {0}": "Enter the mosque name for activity {0}",
+"{0} منتهٍ": "{0} ended",
+"انتهت الموافقة في {0}": "Approval ended on {0}",
+"بلا تاريخ": "No date",
+"تأكيد التنفيذ": "Delivery confirmation",
+"جارٍ": "Ongoing",
+"حالة الأنشطة": "Activity status",
+"قادم": "Upcoming",
+"لا أنشطة في هذا التصنيف.": "No activities in this category.",
+"لم يُؤكد التنفيذ": "Delivery not confirmed",
+"نُفّذ، {0} مرة مؤكدة": "Held, {0} confirmed sessions",
+"ينتهي قريباً": "Ending soon",
+"الحالية والقادمة": "Current & upcoming",
+"المنتهية": "Ended",
+"الملغاة والمؤجلة": "Cancelled & postponed",
+"الكل": "All"
 }

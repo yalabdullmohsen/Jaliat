@@ -9,7 +9,14 @@ const PC = {
   norm(a, starts) { const days = Array.isArray(a.days) ? a.days.map(Number).filter(n => n >= 0 && n <= 6) : [];
     return { id: a.id, type: a.type || "درس ديني", title: a.title || "", mosque: a.mosque || "", area: a.area || "", gov: a.gov || "", lect: a.lect || "", time: a.time || "", doc: a.doc || "",
       days, daily: !!a.daily, start: String(a.start || (starts && starts[a.id]) || "").slice(0, 10), end: String(a.end || "").slice(0, 10),
-      live: !["ملغى", "مكتمل", "مؤجل"].includes(a.status || "") }; },
+      live: !["ملغى", "مكتمل", "مؤجل"].includes(a.status || ""), status: a.status || "", exec: a.exec || null, grp: PC.grp(a) }; },
+  /* v223 JL-ACT-VIEWS: مجموعة العرض من الحالة المشتقة، الجدول نفسه في الخادم (act_group) والنظام (actGroup في add219.js).
+     الخادم يرسل grp؛ وقبل تحديثه تُشتق من status، ثم من التواريخ. */
+  GRP: { now: ["جارٍ", "ينتهي قريباً", "بلا تاريخ"], next: ["قادم"], past: ["منتهٍ", "مكتمل"], off: ["ملغى", "مؤجل"] },
+  grp(a, today) { if (a && ["now", "next", "past", "off"].includes(a.grp)) return a.grp; const st = (a && a.status) || "";
+    for (const k of ["now", "next", "past", "off"]) if (PC.GRP[k].includes(st)) return k;
+    const t = today || PC.iso(new Date()), e = String((a && a.end) || "").slice(0, 10), s = String((a && a.start) || "").slice(0, 10);
+    return e && e < t ? "past" : s && s > t ? "next" : "now"; },
   onDay(e, d) { const s = PC.iso(d); return e.live && (!e.start || e.start <= s) && (!e.end || e.end >= s) && (e.daily || e.days.includes(d.getDay())); },
   dayList(E, d) { return (E || []).filter(e => PC.onDay(e, d)); },
   /* الخريطة: نقطة لكل مسجد بأنشطته الجارية، ولونها بمحافظته (بلا محافظة = لون الهوية) */
@@ -27,13 +34,16 @@ if (typeof window !== "undefined" && typeof vActs === "function" && typeof KWMAP
   function again() { const y = scrollY; draw(); scrollTo(0, y); }
   const fmtD = d => d.toLocaleDateString(LOC(), { weekday: "long", day: "numeric", month: "long" });
   /* «e» دالة الهروب في البوابة، فالنشاط هنا x */
-  const rowX = x => '<div class="row apd" data-actd="' + e(x.id) + '" role="button" tabindex="0"><div class="tx"><b>' + e(_t(x.type)) + ' · ' + e(x.mosque || "") + '</b><span class="sub">' + [x.time ? _t(x.time) : "", x.lect].filter(Boolean).map(v => e(v)).join(" · ") + '</span></div>' +
+  /* المنتهي يبقى في يومه الأصلي باهتًا بشارة «منتهٍ»، وتأكيد التنفيذ من مصدر حقيقي فقط */
+  const exX = x => x.grp !== "past" ? "" : '<span class="pill ' + (x.exec && x.exec.n ? '">' + e(_t("نُفّذ، {0} مرة مؤكدة", x.exec.n)) : 'mu pc-nx">' + e(_t("لم يُؤكد التنفيذ"))) + '</span>';
+  const rowX = x => '<div class="row apd' + (x.grp === "past" ? " pc-past" : "") + '" data-actd="' + e(x.id) + '" role="button" tabindex="0"><div class="tx"><b>' + e(_t(x.type)) + ' · ' + e(x.mosque || "") + '</b><span class="sub">' + [x.time ? _t(x.time) : "", x.lect].filter(Boolean).map(v => e(v)).join(" · ") + '</span>' +
+    (x.grp === "past" ? '<span class="pc-tags"><span class="pill no">' + e(_t("منتهٍ")) + '</span>' + exX(x) + '</span>' : '') + '</div>' +
     (x.gov ? '<span class="pc-gov" style="--c:' + (KWMAP.GOV_C[x.gov] || "#0F5440") + '">' + e(_t(x.gov)) + '</span>' : '') + '</div>';
   function vMonth(E) { const t = new Date(); if (C.y === null) { C.y = t.getFullYear(); C.m = t.getMonth(); C.sel = today(); }
     const cells = KWMAP.monthCells(C.y, C.m), first = new Date(C.y, C.m, 1), sel = new Date(C.sel + "T00:00"), L = PC.dayList(E, sel);
     return '<div class="pc-bar"><button type="button" class="btn ghost sm" data-pcm="-1" aria-label="' + e(_t("الشهر السابق")) + '">‹</button><b>' + e(first.toLocaleDateString(LOC(), { month: "long", year: "numeric" })) + '</b><button type="button" class="btn ghost sm" data-pcm="1" aria-label="' + e(_t("الشهر التالي")) + '">›</button><button type="button" class="btn ghost sm" data-pcm="0">' + _t("اليوم") + '</button></div>' +
-      '<div class="card pc-month" role="grid">' + WK.map(d => '<div class="pc-hd" role="columnheader">' + _t(DN[d]) + '</div>').join("") + cells.map(d => { const s = PC.iso(d), n = PC.dayList(E, d).length;
-        return '<button type="button" role="gridcell" class="pc-d' + (d.getMonth() !== C.m ? " out" : "") + (s === today() ? " today" : "") + (s === C.sel ? " sel" : "") + '" data-pcday="' + s + '" aria-label="' + e(fmtD(d)) + (n ? " · " + _t("{0} نشاط", n) : "") + '"><b>' + d.getDate() + '</b>' + (n ? '<i>' + '<s></s>'.repeat(Math.min(n, 4)) + '</i><small>' + n + '</small>' : '') + '</button>'; }).join("") + '</div>' +
+      '<div class="card pc-month" role="grid">' + WK.map(d => '<div class="pc-hd" role="columnheader">' + _t(DN[d]) + '</div>').join("") + cells.map(d => { const s = PC.iso(d), DL = PC.dayList(E, d), n = DL.length, p = DL.filter(x => x.grp === "past").length;
+        return '<button type="button" role="gridcell" class="pc-d' + (d.getMonth() !== C.m ? " out" : "") + (s === today() ? " today" : "") + (s === C.sel ? " sel" : "") + (n && p === n ? " pc-dend" : "") + '" data-pcday="' + s + '" aria-label="' + e(fmtD(d)) + (n ? " · " + _t("{0} نشاط", n) : "") + (p ? " · " + _t("{0} منتهٍ", p) : "") + '"><b>' + d.getDate() + '</b>' + (n ? '<i>' + '<s class="e"></s>'.repeat(Math.min(p, 4)) + '<s></s>'.repeat(Math.max(0, Math.min(n, 4) - Math.min(p, 4))) + '</i><small>' + n + '</small>' : '') + '</button>'; }).join("") + '</div>' +
       '<h2 class="sec-h">' + e(fmtD(sel)) + ' <span class="sub">(' + L.length + ')</span></h2>' + (L.length ? '<div class="card list">' + L.map(rowX).join("") + '</div>' : '<div class="card empty">' + _t("لا أنشطة في هذا اليوم.") + '</div>'); }
   function vWeek(E) { const s = KWMAP.weekStartSun(new Date(), C.wo), D = [...Array(7)].map((_, i) => { const d = new Date(s); d.setDate(s.getDate() + i); return d; }), tot = D.reduce((n, d) => n + PC.dayList(E, d).length, 0);
     return '<div class="pc-bar"><button type="button" class="btn ghost sm" data-pcw="-1" aria-label="' + e(_t("الأسبوع السابق")) + '">‹</button><b>' + e(D[0].toLocaleDateString(LOC(), { day: "numeric", month: "long" })) + ' – ' + e(D[6].toLocaleDateString(LOC(), { day: "numeric", month: "long" })) + '</b><button type="button" class="btn ghost sm" data-pcw="1" aria-label="' + e(_t("الأسبوع التالي")) + '">›</button><button type="button" class="btn ghost sm" data-pcw="0">' + _t("هذا الأسبوع") + '</button><span class="sub">' + _t("{0} موعد", tot) + '</span></div>' +
