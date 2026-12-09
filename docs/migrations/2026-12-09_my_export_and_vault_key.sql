@@ -1,0 +1,5 @@
+-- 2026-12-09 (دردشة Supabase)
+-- 1) حفظ البيانات لكل موظف وفق صلاحياته: public.my_export() بصلاحيات المستدعي (RLS والأقسام كما هي)، لـ authenticated فقط.
+--    تُستدعى من «حفظ نسخة من بياناتي» (src/modules/add206.js). المصدر الكامل في قاعدة البيانات (migration my_export_by_permissions).
+-- 2) مفتاح x-key لدالتي ipc-forward وcounter-ingest انتقل من الكود إلى Supabase Vault باسم sahl_client_key،
+--    ويُقرأ عبر public.edge_client_key() (security definer، تنفيذ لـ service_role فقط). القيمة لا تُكتب في المستودع.

@@ -10,5 +10,5 @@ portal-push	false	المستودع
 wa-webhook	false	المستودع
 sermon-transcribe	false	المستودع
 backup-storage	false	المستودع
-ipc-forward	false	النسخة المشفرة فقط (فيها مفتاح x-key)
-counter-ingest	false	النسخة المشفرة فقط (فيها مفتاح x-key)
+ipc-forward	false	المستودع (المفتاح في Vault: sahl_client_key)
+counter-ingest	false	المستودع (المفتاح في Vault: sahl_client_key)
