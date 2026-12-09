@@ -1,0 +1,66 @@
+/* JL-PORTAL-HOME (v239): «ما ينتظرك» والمسودة والتحقق الفوري ورحلة الطلب، وأحجام لمس مريحة في البوابة كلها.
+   الهوية العاجية الملكية كما هي: الأخضر المؤسسي var(--g) والذهبي الهادئ var(--gold)، وخصائص منطقية تعمل في RTL وLTR. */
+
+/* ما ينتظرك */
+.ph-todo{margin:0 0 14px;padding:16px;display:grid;gap:12px;border-color:color-mix(in srgb,var(--gold) 38%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 6%,var(--card)),var(--card) 70%)}
+.ph-hd{display:flex;align-items:center;gap:10px}
+.ph-hd h2{margin:0;font-size:17px;font-weight:700;flex:1}
+.ph-n{min-width:28px;height:28px;padding:0 8px;border-radius:999px;background:var(--gold);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
+.ph-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ph-chip{font-size:12.5px;font-weight:600;border-radius:999px;padding:4px 11px;background:var(--ws);color:var(--w)}
+.ph-chip.msg{background:var(--gs);color:var(--g)}
+.ph-list{display:grid;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.ph-r{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;padding:12px 14px}
+.ph-r+.ph-r{border-top:1px solid var(--line)}
+.ph-r .tx{display:grid;gap:2px;min-width:0}
+.ph-r .tx b{font-size:14.5px;line-height:1.45;overflow-wrap:anywhere}
+.ph-r .sub{font-size:12.5px;color:var(--mu);overflow-wrap:anywhere}
+.ph-dot{width:10px;height:10px;border-radius:50%;background:var(--line);align-self:start;margin-top:7px}
+.ph-dot.w{background:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 18%,transparent)}
+.ph-dot.i{background:var(--g);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 15%,transparent)}
+.ph-act{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ph-act .btn{width:auto;min-width:88px}
+.ph-foot{margin:0}
+.ph-calm{grid-template-columns:auto 1fr;align-items:center;gap:12px;background:var(--card);border-color:var(--line)}
+.ph-calm .tx{display:grid;gap:2px}.ph-calm .sub{font-size:13px;color:var(--mu)}
+.ph-ok{width:40px;height:40px;border-radius:50%;background:var(--gs);display:grid;place-items:center}
+.ph-ok svg{width:20px;height:20px;fill:none;stroke:var(--g);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media (min-width:700px){.ph-r{grid-template-columns:auto 1fr auto}.ph-act{grid-column:auto;justify-content:flex-end}}
+
+/* طلب جديد: المسودة والنسخ والتحقق */
+.ph-draft{display:flex;align-items:center;gap:12px;padding:12px 14px;border-color:color-mix(in srgb,var(--g) 35%,var(--line));background:color-mix(in srgb,var(--gs) 70%,var(--card))}
+.ph-draft .tx{flex:1;display:grid;gap:2px;min-width:0}.ph-draft .sub{font-size:12.5px;color:var(--mu)}
+.ph-draft .btn{width:auto;flex:none}
+.ph-auto{margin:0 4px;font-size:12.5px}
+.ph-copy summary{cursor:pointer;font-weight:700;min-height:28px;display:flex;align-items:center;gap:8px;list-style:none}
+.ph-copy summary::-webkit-details-marker{display:none}
+.ph-copy summary::before{content:"";width:8px;height:8px;border-inline-end:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(45deg);transition:transform .2s;margin-inline-end:4px}
+.ph-copy[open] summary::before{transform:rotate(225deg)}
+.ph-copy .note{margin:8px 0 10px}
+.ph-cp{display:grid;gap:8px}
+.ph-cp button{display:grid;gap:2px;text-align:start;min-height:52px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;color:var(--ink);cursor:pointer}
+.ph-cp button:hover,.ph-cp button:focus-visible{border-color:var(--g);background:color-mix(in srgb,var(--gs) 60%,var(--card))}
+.ph-cp small{color:var(--mu);font-size:12.5px;line-height:1.5}
+@media (min-width:700px){.ph-cp{grid-template-columns:1fr 1fr}}
+.f.inv input,.f.inv select,.f.inv textarea{border-color:var(--bad)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 14%,transparent)}
+.f.inv .days button:not(.on){border-color:color-mix(in srgb,var(--bad) 55%,var(--line))}
+.ph-e{color:var(--bad);font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:6px}
+.ph-e::before{content:"!";width:16px;height:16px;border-radius:50%;background:var(--bad);color:#fff;font-size:11px;display:grid;place-items:center;flex:none}
+
+/* رحلة الطلب: المرحلة الحالية واضحة */
+.jr-s.cur .jr-t b{color:var(--g);font-weight:700}
+.jr-s.cur{background:color-mix(in srgb,var(--gold) 7%,transparent);border-radius:14px;margin-inline:-8px;padding-inline:8px;width:calc(100% + 16px)}
+.jr-s.cur::before{inset-inline-start:29px}
+.jr-s.done .jr-t span{color:var(--g)}
+
+/* أحجام لمس مريحة على الجوال (44 بكسل على الأقل) */
+@media (pointer:coarse),(max-width:600px){
+ .btn.sm{min-height:44px;padding-inline:14px}
+ .days button,.seg button{min-height:44px}
+ .pk button{min-height:44px}
+ .sec .link{min-height:40px;display:inline-flex;align-items:center}
+ .f input,.f select,.f textarea{font-size:16px}
+}
+
+/* الشريط العلوي على الجوال: اسم لغة طويل (Bahasa Indonesia) لا يزاحم عنوان البوابة */
+@media (max-width:420px){#lgb.named span{max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}

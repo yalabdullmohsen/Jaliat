@@ -42,7 +42,7 @@ test("اللغات غير العربية الخط: لا ترجمة تساوي ا
 
 test("كل نص عربي يمر بـ _t أو say أو err أو field في كود البوابة له مفتاح في المرجع", () => {
   const SKIP = new Set(["؟", "،"]);
-  const src = ["portal.html", "portal-nav.js", "portal-cal.js", "portal-sreport.js"].map(rd).join("\n");
+  const src = ["portal.html", "portal-nav.js", "portal-cal.js", "portal-sreport.js", "portal-home.js"].map(rd).join("\n");
   const used = new Set();
   for (const re of [/\b(?:_t|say|err|field)\(\s*"([^"\\]*)"/g, /\b(?:_t|say|err|field)\(\s*'([^'\\]*)'/g])
     for (const m of src.matchAll(re)) if (AR.test(m[1]) && !SKIP.has(m[1].trim())) used.add(m[1].trim());

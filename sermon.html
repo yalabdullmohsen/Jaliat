@@ -1,24 +1,54 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>تأكيد خطبة الجمعة — قسم الجاليات</title><meta name="robots" content="noindex"><link rel="icon" href="favicon-32.png"><meta name="theme-color" content="#2F6B57">
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تأكيد خطبة الجمعة · قسم الجاليات</title><meta name="robots" content="noindex"><link rel="icon" href="favicon-32.png"><meta name="theme-color" content="#0F5440">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <style>
-:root{--g:#2F6B57;--gs:#E9F1ED;--bad:#B0564A;--ink:#1F2A25;--mu:#6C7872;--line:#E6E3DB;--bg:#F5F4F0;--card:#fff}
-@media (prefers-color-scheme:dark){:root{--bg:#111614;--card:#181E1B;--ink:#E2E8E5;--mu:#97A39D;--line:#28302C;--gs:#1E2C26;--g:#74B398}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,sans-serif;min-height:100vh;display:grid;place-items:center;padding:16px;line-height:1.6}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;max-width:440px;width:100%;padding:24px;display:grid;gap:14px}
-.org{text-align:center;font-size:13px;color:var(--mu)}.org b{display:block;color:var(--g);font-size:15px}
-h1{font-size:20px;margin:0;text-align:center}.who{text-align:center}.who b{font-size:18px;display:block}.who span{color:var(--mu)}
-.go{border:0;border-radius:14px;padding:15px;font:inherit;font-weight:800;font-size:17px;background:var(--g);color:#fff;cursor:pointer}.go:disabled{opacity:.6}
-.m{text-align:center;font-weight:700}.ok{color:var(--g)}.no{color:var(--bad)}
-.h{font-size:13px;color:var(--mu);text-align:center}.h b{color:var(--ink)}
-</style><link rel="stylesheet" href="brand/ui.css?v=1"></head><body><main class="card"><div class="org">وزارة الشؤون الإسلامية · إدارة العلاقات الخارجية<b>قسم الجاليات ورعاية المهتدين وطلبة البعوث</b></div>
-<h1>تأكيد خطبة الجمعة</h1><div id="a"><p class="m">جارٍ التحميل…</p></div></main>
+/* JL-PORTAL-HOME (v239): الهوية العاجية الملكية، ولغة الخطيب (لغة البوابة المحفوظة أو ?lang=)، والرابط ورمزه وسلوكه كما هي */
+:root{--g:#0F5440;--gs:#E6EFEA;--bad:#A63F33;--bads:#F8E8E5;--ink:#14201B;--mu:#5F6B65;--line:#E5E1D6;--bg:#F6F5F0;--card:#fff;--gold:#A47E35;--gd:#8C6A22}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1412;--card:#171D1A;--ink:#E4EAE7;--mu:#98A39E;--line:#26302B;--gs:#1C2A24;--g:#6FB295;--bads:#2D1C19;--gold:#C9A24E;--gd:#D9B76A}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;min-height:100vh;display:grid;place-items:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;max-width:460px;width:100%;padding:26px 22px 22px;display:grid;gap:16px;box-shadow:0 1px 2px rgba(20,32,27,.04),0 18px 40px -18px rgba(20,32,27,.18)}
+.card::before{content:"";position:absolute;inset:6px;border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);border-radius:15px;pointer-events:none}
+.card>*{position:relative}
+.lgrow{display:flex;justify-content:flex-end}
+.lg{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:0 10px;min-height:44px;background:var(--card);color:var(--ink)}
+.lg svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7}
+.lg select{border:0;background:transparent;font:inherit;font-size:15px;color:inherit;min-height:42px;max-width:170px}
+.org{text-align:center;font-size:13px;color:var(--mu);display:grid;gap:2px}
+.org .mn{font-family:Amiri,"Noto Naskh Arabic",serif;font-size:21px;color:var(--gd);line-height:1.4}
+.org b{color:var(--g);font-size:14px;font-weight:600}
+.rule{height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+h1{font-size:21px;margin:0;text-align:center}
+.who{text-align:center;display:grid;gap:4px;padding:14px;border-radius:14px;background:var(--gs)}
+.who b{font-size:19px}.who span{color:var(--mu);font-size:14.5px}
+.go{border:0;border-radius:14px;min-height:56px;padding:12px 16px;font:inherit;font-weight:700;font-size:17px;background:var(--g);color:#fff;cursor:pointer;box-shadow:0 8px 20px -12px var(--g)}
+.go:disabled{opacity:.65;cursor:default}.go.done{background:var(--gs);color:var(--g);box-shadow:none;opacity:1}
+.m{text-align:center;font-weight:600;margin:0}.ok{color:var(--g)}.no{color:var(--bad)}
+.msg{text-align:center;margin:0;padding:12px;border-radius:12px;background:var(--bads);color:var(--bad);font-weight:600}
+.h{font-size:13.5px;color:var(--mu);text-align:center;margin:0}.h b{color:var(--ink);font-weight:600}
+.ft{text-align:center;color:var(--mu);font-size:12px}
+</style><link rel="stylesheet" href="brand/ui.css?v=1"></head><body><main class="card"><div class="lgrow"><label class="lg"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><select id="lg" aria-label="Language"></select></label></div>
+<div class="org"><span class="mn" data-t>وزارة الشؤون الإسلامية</span><span data-t>إدارة العلاقات الخارجية</span><b data-t>قسم الجاليات ورعاية المهتدين وطلبة البعوث</b></div><div class="rule"></div>
+<h1 data-t>تأكيد خطبة الجمعة</h1><div id="a" aria-live="polite"><p class="m" data-t>جارٍ التحميل…</p></div><div class="ft">Enjaz</div></main>
 <script>
 const U="https://nybuospfwbbtejvjivhd.supabase.co/rest/v1/rpc/",K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im55YnVvc3Bmd2JidGVqdmppdmhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIzNTM2NzUsImV4cCI6MjEwNzkyOTY3NX0.raSv5v4repFqwam7C7l0d5mWABVH44REq_oRfDYzgF4",TK=decodeURIComponent(location.hash.slice(1));
 const rpc=(f,b)=>fetch(U+f,{method:"POST",headers:{"Content-Type":"application/json",apikey:K,Authorization:"Bearer "+K},body:JSON.stringify(b)}).then(r=>r.json());
 const e=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),f=d=>String(d||"").split("-").reverse().join("/");
-(async()=>{const a=document.getElementById("a");try{const I=await rpc("sermon_info",{p_token:TK});if(!I.ok)throw 0;
-const dw=new Date().getDay(),open=dw===5||dw===6;
-a.innerHTML='<div class="who"><b>'+e(I.name)+'</b><span>مسجد '+e(I.mosque)+(I.area?' — '+e(I.area):'')+'</span></div>'+(open?'<button class="go" id="go">أؤكد أنني ألقيت خطبة الجمعة اليوم</button>':'<p class="m">التأكيد متاح يوم الجمعة بعد الخطبة، أو يوم السبت.</p>')+'<p class="m" id="m"></p>'+(I.done.length?'<p class="h">خطبك المسجّلة: <b>'+I.done.slice(0,6).map(f).join("، ")+'</b></p>':'');
-const b=document.getElementById("go");if(b)b.onclick=async()=>{b.disabled=true;b.textContent="جارٍ التسجيل…";const m=document.getElementById("m");try{const r=await rpc("sermon_confirm",{p_token:TK});m.className="m "+(r.ok?"ok":"no");m.textContent=r.msg||"تم";b.textContent=r.ok?"✓ تم التأكيد":"أؤكد أنني ألقيت خطبة الجمعة اليوم";if(!r.ok)b.disabled=false}catch(_){m.className="m no";m.textContent="تعذّر الاتصال، أعد المحاولة";b.disabled=false;b.textContent="أؤكد أنني ألقيت خطبة الجمعة اليوم"}}}
-catch(_){a.innerHTML='<p class="m no">الرابط غير صالح — تواصل مع قسم الجاليات</p>'}})();
+/* اللغة: ?lang= ثم لغة البوابة المحفوظة على الجهاز (pc-lang)، والترجمات من portal-i18n نفسها، والعربية عند أي تعذّر */
+const LGS=[['ar','العربية',1],['en','English',0],['ur','اردو',1],['bn','বাংলা',0],['ml','മലയാളം',0],['ta','தமிழ்',0],['te','తెలుగు',0],['tl','Filipino',0],['id','Bahasa Indonesia',0],['fa','فارسی',1],['zh','中文',0],['am','አማርኛ',0],['si','සිංහල',0]];
+let D={},LG='ar',I=null;const T=(s,...a)=>{let r=D[s]||s;a.forEach((v,i)=>{r=r.split('{'+i+'}').join(v)});return r};
+const lsG=k=>{try{return localStorage.getItem(k)||''}catch(_){return''}},lsS=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(_){}};
+async function lang(c){const L=LGS.find(x=>x[0]===c)||LGS[0];D={};if(L[0]!=='ar'){try{const r=await fetch('portal-i18n/'+L[0]+'.json?v=38');if(!r.ok)throw 0;D=await r.json()}catch(_){return lang('ar')}}
+ LG=L[0];document.documentElement.lang=LG;document.documentElement.dir=L[2]?'rtl':'ltr';document.title=T("تأكيد خطبة الجمعة")+' · '+T("قسم الجاليات");
+ document.querySelectorAll('[data-t]').forEach(n=>{if(!n.dataset.t)n.dataset.t=n.textContent;n.textContent=T(n.dataset.t)})}
+function draw(){const a=document.getElementById('a');if(!I){a.innerHTML='<p class="msg">'+e(T("الرابط غير صالح، تواصل مع قسم الجاليات"))+'</p>';return}
+ const dw=new Date().getDay(),open=dw===5||dw===6;
+ a.innerHTML='<div style="display:grid;gap:14px"><div class="who"><b><bdi>'+e(I.name)+'</bdi></b><span>'+T("مسجد {0}",'<bdi>'+e(I.mosque)+'</bdi>')+(I.area?' · <bdi>'+e(I.area)+'</bdi>':'')+'</span></div>'+(open?'<button class="go" id="go">'+e(T("أؤكد أنني ألقيت خطبة الجمعة اليوم"))+'</button>':'<p class="msg">'+e(T("التأكيد متاح يوم الجمعة بعد الخطبة، أو يوم السبت."))+'</p>')+'<p class="m" id="m" role="status"></p>'+(I.done&&I.done.length?'<p class="h">'+e(T("خطبك المسجّلة:"))+' <b dir="ltr">'+I.done.slice(0,6).map(f).join(" · ")+'</b></p>':'')+'</div>';
+ const b=document.getElementById('go');if(b)b.onclick=async()=>{const lbl=T("أؤكد أنني ألقيت خطبة الجمعة اليوم");b.disabled=true;b.textContent=T("جارٍ التسجيل…");const m=document.getElementById('m');
+  try{const r=await rpc("sermon_confirm",{p_token:TK});m.className="m "+(r.ok?"ok":"no");m.textContent=r.msg?T(r.msg):T("تم");if(r.ok){b.textContent='✓ '+T("تم التأكيد");b.classList.add('done')}else{b.disabled=false;b.textContent=lbl}}
+  catch(_){m.className="m no";m.textContent=T("تعذّر الاتصال، أعد المحاولة");b.disabled=false;b.textContent=lbl}}}
+(async()=>{const sel=document.getElementById('lg');let c='';try{c=new URLSearchParams(location.search).get('lang')||''}catch(_){}c=c||lsG('pc-lang')||'ar';
+ sel.innerHTML=LGS.map(x=>'<option value="'+x[0]+'" lang="'+x[0]+'">'+x[1]+'</option>').join('');await lang(c);sel.value=LG;
+ sel.onchange=async()=>{await lang(sel.value);lsS('pc-lang',LG==='ar'?'':LG);draw()};
+ try{const r=await rpc("sermon_info",{p_token:TK});if(!r||!r.ok)throw 0;I=r}catch(_){I=null}draw()})();
 </script></body></html>

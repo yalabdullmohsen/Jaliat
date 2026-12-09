@@ -1,0 +1,102 @@
+// JL-PORTAL-HOME (v239): يفتح «بوابة إنجاز» بحساب منسق اصطناعي في متصفح حقيقي ويفحص:
+// «ما ينتظرك» في الرئيسية، ومسودة «طلب جديد» (تُحفظ وتُستعاد بعد إعادة التحميل وتُمسح بعد الإرسال)،
+// والتحقق الفوري من الحقول، والنسخ من نشاط سابق، ورحلة الطلب، وصفحتي التحقق وتأكيد الخطبة، بالعربية والإنجليزية والإندونيسية والأردية.
+// كل البيانات اصطناعية، وخادم Supabase وهمي. التشغيل: node tools/e2e/portal-home.e2e.js
+// اللقطات: SHOTS=/tmp/x node tools/e2e/portal-home.e2e.js (و ROOT=<مجلد> لتصوير نسخة أخرى، و ONLY_SHOTS=1 لتجاوز الفحوص)
+const path = require("node:path"), http = require("node:http"), fs = require("node:fs");
+const { chromium } = require(process.env.PW || "/opt/npm-tools/node_modules/playwright");
+const ROOT = process.env.ROOT || path.join(__dirname, "..", "..");
+const SHOTS = process.env.SHOTS || "", ONLY = !!process.env.ONLY_SHOTS;
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".webmanifest": "application/json" };
+const D = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const ME = { ok: true, comm: "الإندونيسية", dept: "com_m", me: { name: "عبدالله المنسق التجريبي", role: "منسق", civil: "", phone: "" },
+  mosques: [{ name: "مسجد الاختبار الأول", gov: "العاصمة" }, { name: "مسجد الاختبار الثاني", gov: "حولي" }],
+  acts: [{ id: "a1", type: "درس ديني", title: "أحكام الصلاة", mosque: "مسجد الاختبار الأول", days: [1, 3], time: "بعد صلاة المغرب", lect: "الشيخ تجريبي أ", status: "قائم", grp: "now" },
+    { id: "a2", type: "حلقة تحفيظ", title: "تحفيظ جزء عم", mosque: "مسجد الاختبار الثاني", days: [5], time: "بعد صلاة العصر", lect: "الشيخ تجريبي ب", status: "قائم", grp: "now" }],
+  approvals: [{ no: "9001", end: D(20), answer: null, acts: [{ type: "درس ديني", mosque: "مسجد الاختبار الأول", days: [1], time: "بعد صلاة المغرب" }] },
+    { no: "9002", end: D(35), answer: "نعم", acts: [{ type: "حلقة تحفيظ", mosque: "مسجد الاختبار الثاني" }] }],
+  permits: [{ id: "p1", no: "77-1", code: "c0de", act: "a1", mosque: "مسجد الاختبار الأول", sheikh: "الشيخ تجريبي أ", until: D(6) }, { id: "p2", no: "77-2", code: "c0df", act: "a2", mosque: "مسجد الاختبار الثاني", until: D(120) }],
+  requests: [{ no: 501, kind: "جديد", subj: "طلب درس ديني", status: "قيد المراجعة", stage: "دراسة الطلب", date: D(-3), reply: "يرجى إرفاق السيرة الذاتية للمحاضر." },
+    { no: 502, kind: "استفسار", subj: "سؤال عن موعد الخطبة", status: "مكتمل", stage: "مكتمل", date: D(-1), reply: "الموعد يوم الجمعة القادم." },
+    { no: 503, kind: "تجديد", subj: "تجديد الموافقة 8800", status: "معتمد", stage: "معتمد", date: D(-20), done: true, doc: "8800" }],
+  team: [], news: [], circulars: [], accounts: [] };
+const JOURNEY = { stages: [{ k: "in", t: "استلام الطلب", at: D(-3) }, { k: "study", t: "دراسة الطلب", at: D(-2) }, { k: "letter", t: "الكتاب الرسمي", typ: 3 }, { k: "approval", t: "الموافقة", typ: 7 }, { k: "permit", t: "التصريح", typ: 2 }, { k: "start", t: "بدء النشاط", typ: 3 }], cur: 1, eta: D(15), est: true };
+const PERMIT = { found: true, valid: true, revoked: false, started: true, day_ok: true, no: "77-1", sheikh: "الشيخ تجريبي أ", mosque: "مسجد الاختبار الأول", topic: "أحكام الصلاة", issued: D(-30), date: D(-30), time: "بعد صلاة المغرب", until: D(6), head: "رئيس القسم", prayer: "", days: [] };
+const LANGS = (process.env.LANGS || "ar,en,id,ur").split(",");
+
+(async () => {
+  const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]).replace(/^\/+/, "") || "portal.html");
+    fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); r.end(b); }); }).listen(0);
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  const b = await chromium.launch(); const errs = [], fail = [], calls = [];
+  const mk = async (w, lang) => {
+    const ctx = await b.newContext({ viewport: { width: w, height: w < 500 ? 844 : 900 }, deviceScaleFactor: w < 500 ? 2 : 1 });
+    await ctx.addInitScript(l => { if (!sessionStorage.getItem("init")) { sessionStorage.setItem("init", "1"); localStorage.setItem("pc-tg1", "1"); localStorage.setItem("pc-tg2", "1"); if (l !== "ar") localStorage.setItem("pc-lang", l); } }, lang);
+    await ctx.route(/supabase\.co|jsdelivr|cdnjs|googleapis|gstatic/, async rt => { const u = rt.request().url(), fn = (/\/rpc\/([\w]+)/.exec(u) || [])[1]; if (fn) calls.push(fn);
+      const body = fn === "portal_me" ? ME : fn === "portal_me_journey" ? JOURNEY : fn === "verify_permit" ? PERMIT : fn === "sermon_info" ? { ok: true, name: "الشيخ تجريبي أ", mosque: "مسجد الاختبار الأول", area: "العاصمة", done: [D(-7), D(-14)] }
+        : fn === "portal_me_submit" ? { ok: true, no: 601 } : fn === "portal_me_requests" ? { ok: true, items: [] } : fn === "portal_me_permits" ? { ok: true, permits: ME.permits }
+        : fn && /comms|sermons|permits|reclinks|awards|recreqs|sreports_mine|_inbox|signups|accounts|calendar/.test(fn) ? [] : fn === "portal_me_topic" ? null : fn ? { ok: true } : {};
+      await rt.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) }); });
+    const p = await ctx.newPage();
+    p.on("pageerror", x => errs.push(lang + " " + w + ": " + x.message));
+    p.on("console", m => { if (m.type() === "error" && /TypeError|ReferenceError|SyntaxError|Assignment to constant/.test(m.text())) errs.push(m.text()); });
+    return { ctx, p };
+  };
+  const shot = async (p, name) => { if (!SHOTS) return; await p.evaluate(() => document.getElementById("tg")?.remove()); await p.waitForTimeout(250); await p.screenshot({ path: path.join(SHOTS, name + ".png"), fullPage: true }); };
+  const tab = async (p, k) => { await p.evaluate(() => document.getElementById("tg")?.remove()); await p.evaluate(k => { tab = k; draw(); }, k); await p.waitForTimeout(500); };
+  if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
+
+  for (const lang of LANGS) for (const w of [390, 1440]) {
+    const { ctx, p } = await mk(w, lang);
+    await p.goto(`${base}/portal.html#s=11111111-1111-1111-1111-111111111111`); await p.waitForTimeout(1800);
+    await tab(p, "home"); await shot(p, `home-${lang}-${w}`);
+    if (!ONLY && w === 390) {
+      const todo = await p.locator(".ph-todo").count();
+      if (!todo) fail.push(lang + ": بطاقة «ما ينتظرك» لم تظهر");
+      else { const n = await p.locator(".ph-todo .ph-r").count(); if (n < 4) fail.push(lang + ": «ما ينتظرك» فيها " + n + " بنود والمتوقع 4 على الأقل"); }
+      if (await p.locator("text=أنشطة تقترب نهاية موافقتها").count()) fail.push(lang + ": قسم الموافقات القديم مكرر مع «ما ينتظرك»");
+      const dir = await p.evaluate(() => document.documentElement.dir); if (dir !== (["ar", "ur", "fa"].includes(lang) ? "rtl" : "ltr")) fail.push(lang + ": اتجاه الصفحة " + dir);
+    }
+    await tab(p, "new");
+    if (!ONLY && w === 390) {
+      // النسخ من نشاط سابق يعبّئ النشاط الأول
+      await p.locator("[data-phcp]").first().click(); await p.waitForTimeout(400);
+      const mos = await p.inputValue('[data-i="0"][data-k="mosRaw"]'); if (mos !== "مسجد الاختبار الأول") fail.push(lang + ": النسخ من نشاط سابق لم يعبّئ المسجد: " + mos);
+      // التحقق الفوري: مسح العنوان ثم مغادرته يُظهر رسالة تحت الحقل
+      await p.fill('[data-i="0"][data-k="title"]', ""); await p.locator('[data-i="0"][data-k="title"]').blur(); await p.waitForTimeout(200);
+      if (!(await p.locator(".f.inv .ph-e").count())) fail.push(lang + ": لم تظهر رسالة التحقق تحت الحقل الفارغ");
+      await p.fill('[data-i="0"][data-k="title"]', "عنوان تجريبي"); await p.fill("#org", "جهة تجريبية"); await p.waitForTimeout(700);
+      const dr = await p.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith("pc-draft")).map(k => localStorage.getItem(k)).join(""));
+      if (!/عنوان تجريبي/.test(dr) || !/جهة تجريبية/.test(dr)) fail.push(lang + ": المسودة لم تُحفظ في localStorage");
+      await p.reload(); await p.waitForTimeout(1800); await tab(p, "new");
+      const t2 = await p.inputValue('[data-i="0"][data-k="title"]').catch(() => ""), o2 = await p.inputValue("#org").catch(() => "");
+      if (t2 !== "عنوان تجريبي" || o2 !== "جهة تجريبية") fail.push(lang + ": المسودة لم تُستعد بعد إعادة التحميل: " + t2 + " | " + o2);
+      if (!(await p.locator(".ph-draft").count())) fail.push(lang + ": لا يظهر شريط «استُعيدت مسودتك»");
+      // إرسال ناقص: رسائل تحت كل حقل ناقص
+      await p.fill('[data-i="0"][data-k="summary"]', ""); await p.locator('form[data-form="req"] button[type="submit"]').click(); await p.waitForTimeout(300);
+      if (!(await p.locator('.f.inv [data-k="summary"], .f.inv .ph-e').count())) fail.push(lang + ": الإرسال الناقص لم يعلّم الحقول");
+      await shot(p, `new-${lang}-${w}`);
+      await p.fill('[data-i="0"][data-k="summary"]', "نبذة تجريبية"); await p.selectOption('[data-i="0"][data-k="lectOk"]', "معتمد");
+      await p.locator('form[data-form="req"] button[type="submit"]').click(); await p.waitForTimeout(800);
+      const left = await p.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith("pc-draft")).length);
+      if (left) fail.push(lang + ": المسودة لم تُمسح بعد الإرسال الناجح");
+      if (!calls.includes("portal_me_submit")) fail.push(lang + ": لم يُرسل الطلب");
+    } else await shot(p, `new-${lang}-${w}`);
+    await p.evaluate(() => openJourney(501)); await p.waitForTimeout(700); await shot(p, `journey-${lang}-${w}`);
+    if (!ONLY && w === 390 && !(await p.locator(".jr-s.cur.open").count())) fail.push(lang + ": المرحلة الحالية لا تُفتح تلقائيًا في رحلة الطلب");
+    await ctx.close();
+  }
+  for (const w of [390, 1440]) for (const lang of ["ar", "en", "ur"]) {
+    const { ctx, p } = await mk(w, lang);
+    await p.goto(`${base}/sermon.html#tok-test`); await p.waitForTimeout(900); await shot(p, `sermon-${lang}-${w}`);
+    if (!ONLY && lang === "en" && w === 390 && !(await p.locator("text=Friday").count())) fail.push("sermon: لم تُترجم للإنجليزية");
+    if (lang === "ar") { await p.goto(`${base}/verify.html#p1.c0de`); await p.waitForTimeout(900); await shot(p, `verify-${w}`);
+      if (!ONLY && !(await p.locator("text=مسموح الآن").count())) fail.push("verify: لم يظهر «مسموح الآن» لتصريح ساري");
+      await p.goto(`${base}/verify.html#bad`); await p.reload(); await p.waitForTimeout(500); if (!ONLY && !(await p.locator("text=رابط غير صالح").count())) fail.push("verify: الرابط الناقص لم يُرفض"); }
+    await ctx.close();
+  }
+  await b.close(); srv.close();
+  if (errs.length) fail.push("أخطاء JS: " + [...new Set(errs)].join(" | "));
+  if (!ONLY && fail.length) { console.error("FAIL\n- " + fail.join("\n- ")); process.exit(1); }
+  console.log("OK: الرئيسية والمسودة والتحقق الفوري ورحلة الطلب والصفحات العامة" + (SHOTS ? "، واللقطات في " + SHOTS : ""));
+})().catch(e => { console.error("FAIL", e); process.exit(1); });

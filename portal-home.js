@@ -1,0 +1,153 @@
+/* JL-PORTAL-HOME (v239، المسار J): تجربة المنسق في «بوابة إنجاز».
+   1) «ما ينتظرك» أعلى الرئيسية: موافقات تقترب نهايتها ولم يُردّ عليها (تجديد / لا مباشرة)، وطلبات ردّ عليها القسم وهي مفتوحة،
+      ورسائل جديدة من القسم (ردود الاستفسارات غير المقروءة على هذا الجهاز)، وتصاريح تنتهي خلال 14 يومًا. يحل محل قسم
+      «أنشطة تقترب نهاية موافقتها» وتنبيه التصاريح حتى لا يتكرر شيء.
+   2) «طلب جديد» بخطوات أقل: نسخ نشاط سابق للجالية بلمسة، واقتراح أسماء المحاضرين السابقين، ومسودة تُحفظ تلقائيًا
+      على الجهاز (localStorage داخل try/catch) وتُستعاد بعد إغلاق الصفحة وتُمسح بعد الإرسال الناجح، وتحقق فوري تحت كل حقل.
+   3) رحلة الطلب: المرحلة الحالية مفتوحة بتفاصيلها تلقائيًا.
+   البيانات كلها من portal_me الحالية (لا دوال خادم جديدة). المنطق الصرف في PH_ ويُختبر في tools/tests/portal-home.test.js. */
+const PH_ = {
+  FINAL: ["معتمد", "مرفوض", "مكتمل", "ملغى"],
+  days(d, today) { return Math.round((new Date(String(d).slice(0, 10) + "T00:00") - new Date(today + "T00:00")) / 864e5); },
+  /* ما ينتظر المنسق: [{k, ...}] الأهم أولًا، وwait = عدد ما يحتاج منه إجراء */
+  todo(I, today, seen) {
+    const S = new Set(seen || []), out = [];
+    (I.approvals || []).forEach(a => { const d = PH_.days(a.end, today); if (d <= 45 && d >= -30) out.push({ k: a.answer ? "ans" : "renew", d, a }); });
+    (I.requests || []).forEach(q => {
+      if (q.kind === "استفسار") { if (q.reply && !S.has(String(q.no))) out.push({ k: "msg", q }); return; }
+      if (q.reply && !q.done && !PH_.FINAL.includes(q.status)) out.push({ k: "reply", q });
+    });
+    (I.permits || []).forEach(p => { const d = PH_.days(p.until, today); if (d >= 0 && d <= 14) out.push({ k: "permit", d, p }); });
+    const R = { renew: 0, reply: 1, msg: 2, permit: 3, ans: 4 };
+    out.sort((x, y) => R[x.k] - R[y.k] || (x.d ?? 0) - (y.d ?? 0));
+    return { items: out, wait: out.filter(x => x.k !== "ans").length };
+  },
+  /* نشاطات سابقة للجالية تصلح قالبًا: فريدة بالنوع والمسجد والوقت والمحاضر */
+  recent(I, types, times) {
+    const m = new Map();
+    for (const a of [...(I.acts || []), ...(I.acts_off || [])]) {
+      if (!a || !a.mosque) continue; const k = [a.type, a.mosque, a.time, a.lect].join("|"); if (m.has(k)) continue;
+      m.set(k, { type: types.includes(a.type) ? a.type : types[0], mosRaw: a.mosque, title: a.title || "", time: times.includes(a.time) ? a.time : "", lect: a.lect || "", days: Array.isArray(a.days) ? a.days.filter(x => x >= 0 && x <= 6) : [] });
+      if (m.size >= 8) break;
+    }
+    return [...m.values()];
+  },
+  lects(I) { return [...new Set([...(I.acts || []), ...(I.acts_off || [])].map(a => String(a && a.lect || "").trim()).filter(Boolean))].slice(0, 40); },
+  /* أخطاء نشاط واحد: [[المفتاح، الرسالة]] بالترتيب نفسه لتحقق الإرسال في portal.html */
+  check(a, hasPdf, unreg) {
+    const r = [], s = k => String(a[k] || "").trim();
+    if (!s("mosRaw")) r.push(["mosRaw", "اكتب اسم المسجد"]);
+    if (!hasPdf) {
+      if (!s("title")) r.push(["title", "اكتب عنوان الدرس أو المحاضرة"]);
+      if (!s("summary")) r.push(["summary", "اكتب نبذة مختصرة عن الدرس"]);
+      if (!(a.days || []).length) r.push(["days", "اختر يومًا واحدًا على الأقل"]);
+      if (!a.time) r.push(["time", "اختر الوقت"]);
+      if (!a.lectOk) r.push(["lectOk", "اختر هل المحاضر معتمد من الوزارة"]);
+    }
+    if (unreg) { if (!a.start) r.push(["start", "اكتب تاريخ بداية النشاط"]); else if (a.end && a.end < a.start) r.push(["end", "تاريخ النهاية قبل البداية"]); }
+    return r;
+  },
+  /* المسودة: ما يستحق الحفظ فقط، وفارغة = null */
+  pack(st) {
+    const acts = (st.acts || []).map(a => { const o = {}; for (const k of ["type", "gov", "mosRaw", "title", "summary", "days", "time", "lect", "lectOk", "docNo", "start", "end"]) if (a[k] != null && a[k] !== "" && !(Array.isArray(a[k]) && !a[k].length)) o[k] = a[k]; return o; });
+    const has = acts.some(a => Object.keys(a).some(k => k !== "type")) || (st.org || "").trim() || (st.nt || "").trim();
+    return has ? { v: 1, at: st.at || new Date().toISOString(), kind: st.kind, ref: st.ref || "", org: st.org || "", nt: st.nt || "", acts: acts.length ? acts : [{}] } : null;
+  },
+  key(I) { let h = 0; const s = (I && I.comm || "") + "|" + (I && I.me && I.me.name || ""); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return "draft-" + (h >>> 0).toString(36); },
+};
+if (typeof module !== "undefined") module.exports = PH_;
+
+if (typeof window !== "undefined" && typeof vHome === "function") {
+  const today = () => iso(new Date());
+  const seen = () => { try { return JSON.parse(LS.g("seen") || "[]"); } catch (_) { return []; } };
+  document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-jr]"); if (!b) return;
+    const L = seen(); if (!L.includes(b.dataset.jr)) { L.push(b.dataset.jr); LS.s("seen", JSON.stringify(L.slice(-200))); } }, true);
+
+  /* ===== 1) ما ينتظرك ===== */
+  const DOT = { renew: "w", reply: "w", msg: "i", permit: "w", ans: "" };
+  const where = a => e([...new Set((a.acts || []).map(x => x.mosque).filter(Boolean))].join(SEP()) || _t("موافقة نشاط"));
+  function row(x) {
+    let t = "", s = "", act = "";
+    if (x.k === "renew" || x.k === "ans") { const a = x.a; t = where(a); s = (x.d < 0 ? _t("انتهت في {0}", fd(a.end)) : _t("تنتهي في {0}", fd(a.end)) + " · " + _t("بعد {0} يوماً", x.d));
+      act = x.k === "ans" ? '<span class="pill ' + (a.answer === "لا" ? "mu" : "") + '">' + (a.answer === "نعم" ? _t("طلبت التجديد") : _t("لن تُجدَّد")) + '</span><button type="button" class="btn ghost sm" data-rc="1" data-no="' + e(a.no) + '">' + _t("إلغاء") + '</button>'
+        : '<button type="button" class="btn p sm" data-ra="نعم" data-no="' + e(a.no) + '">' + _t("تجديد") + '</button><button type="button" class="btn ghost sm" data-ra="لا" data-no="' + e(a.no) + '">' + _t("لا") + '</button>'; }
+    else if (x.k === "reply" || x.k === "msg") { const q = x.q; t = x.k === "msg" ? _t("رسالة جديدة من القسم") : _t("ردّ القسم على طلبك"); s = _t("طلب رقم {0}", e(q.no)) + " · <bdi>" + e(q.subj || "") + "</bdi>";
+      act = '<button type="button" class="btn ' + (x.k === "msg" ? "s" : "p") + ' sm" data-jr="' + e(q.no) + '">' + (x.k === "msg" ? _t("قراءة") : _t("متابعة الطلب")) + '</button>'; }
+    else { const p = x.p; t = _t("التصريح {0}", '<bdi dir="ltr">' + e(p.no) + '</bdi>'); s = e(p.mosque || "") + " · " + _t("حتى {0}", fd(p.until)); act = '<button type="button" class="btn ghost sm" data-pmd="' + e(p.id) + '">' + _t("عرض") + '</button>'; }
+    return '<div class="ph-r ph-' + x.k + '"><span class="ph-dot ' + DOT[x.k] + '" aria-hidden="true"></span><div class="tx"><b>' + t + '</b><span class="sub">' + s + '</span></div><div class="ph-act">' + act + '</div></div>';
+  }
+  function chips(L) {
+    const n = k => L.filter(x => x.k === k).length, C = [["renew", "{0} موافقة تحتاج ردك"], ["reply", "{0} طلب فيه ردّ من القسم"], ["msg", "{0} رسالة جديدة"], ["permit", "{0} تصريح ينتهي قريبًا"]];
+    return C.filter(([k]) => n(k)).map(([k, t]) => '<span class="ph-chip ' + k + '">' + _t(t, n(k)) + '</span>').join("");
+  }
+  function todoCard() {
+    const T = PH_.todo(I, today(), seen()), L = T.items;
+    if (!L.length) return '<div class="card ph-todo ph-calm"><span class="ph-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="tx"><b>' + _t("لا شيء ينتظرك الآن") + '</b><span class="sub">' + _t("طلباتك تُتابع لدى القسم، ويظهر هنا كل ما يحتاج ردك.") + '</span></div></div>';
+    return '<section class="card ph-todo" aria-labelledby="ph-h"><div class="ph-hd"><h2 id="ph-h">' + _t("ما ينتظرك") + '</h2>' + (T.wait ? '<span class="ph-n">' + T.wait + '</span>' : '') + '</div>' + (T.wait ? '<div class="ph-chips">' + chips(L) + '</div>' : '') +
+      '<div class="ph-list">' + L.slice(0, 8).map(row).join("") + '</div>' + (L.some(x => x.k === "renew") ? '<p class="note ph-foot">' + _t("عند اختيار «تجديد» يُعِدّ القسم كتاب التجديد ويرسله لإدارة المساجد.") + '</p>' : '') + '</section>';
+  }
+  const _vHome = vHome;
+  vHome = function () {
+    let h = _vHome(); if (SH() || RO() || !I) return h;
+    const a = h.indexOf('<div class="sec"><h2>أنشطة تقترب نهاية موافقتها</h2></div>');
+    if (a >= 0) { const n = h.indexOf('عند اختيار «تجديد»', a), z = n >= 0 ? h.indexOf("</p>", n) + 4 : -1; if (z > a) h = h.slice(0, a) + h.slice(z); }
+    h = h.replace(/<div class="card note-card pn-soon"[\s\S]*?data-rt="permits">[^<]*<\/button><\/div>/, "");
+    const i = h.indexOf('<div class="stats">'); return i < 0 ? todoCard() + h : h.slice(0, i) + todoCard() + h.slice(i);
+  };
+
+  /* ===== 2) طلب جديد: مسودة، ونسخ من نشاط سابق، وتحقق فوري ===== */
+  const DR = { loaded: false, org: "", nt: "", at: "", restored: false, tried: false, touched: new Set(), t: 0, last: "" };
+  const lsGet = k => { try { return JSON.parse(LS.g(k) || "null"); } catch (_) { return null; } };
+  const lsSet = (k, v) => { try { LS.s(k, v ? JSON.stringify(v) : ""); } catch (_) { /* التخزين ممتلئ أو ممنوع: تبقى المسودة في الذاكرة */ } };
+  const pristine = () => acts.length === 1 && !Object.keys(acts[0] || {}).length;
+  function save() { if (!I || kind === "استبدال" || !document.querySelector('form[data-form="req"]')) return;
+    const o = $("org"), n = $("nt"); if (o) DR.org = o.value; if (n) DR.nt = n.value;
+    const p = PH_.pack({ kind, ref, org: DR.org, nt: DR.nt, acts }); lsSet(PH_.key(I), p); }
+  const saveSoon = () => { clearTimeout(DR.t); DR.t = setTimeout(save, 350); };
+  function restore() { if (DR.loaded || !I) return; DR.loaded = true; if (!pristine()) return;
+    const d = lsGet(PH_.key(I)); if (!d || d.v !== 1 || !Array.isArray(d.acts)) return;
+    if (["جديد", "تجديد", UNREG].includes(d.kind)) kind = d.kind; ref = d.ref || ""; acts = d.acts.map(a => ({ ...a })); if (!acts.length) acts = [{}];
+    DR.org = d.org || ""; DR.nt = d.nt || ""; DR.at = d.at || ""; DR.restored = true; }
+  function clearDraft() { lsSet(PH_.key(I), null); DR.org = DR.nt = ""; DR.restored = false; DR.tried = false; DR.touched.clear(); }
+  const when = s => { try { return new Date(s).toLocaleString(LOC(), { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); } catch (_) { return ""; } };
+  function prefillBox() { const R = PH_.recent(I, TYPES, TIMES); if (!R.length) return "";
+    return '<details class="card pad ph-copy"' + (pristine() && !DR.restored ? " open" : "") + '><summary>' + _t("نسخ من نشاط سابق") + '</summary><p class="note">' + _t("اختر نشاطًا سابقًا لتعبئة بياناته، ثم عدّل ما يلزم.") + '</p><div class="ph-cp">' +
+      R.map((a, i) => '<button type="button" data-phcp="' + i + '"><b><bdi>' + e(a.mosRaw) + '</bdi></b><small>' + [_t(a.type), a.title ? "«" + a.title + "»" : "", a.time ? _t(a.time) : "", a.lect].filter(Boolean).map(e).join(" · ") + '</small></button>').join("") + '</div></details>'; }
+  const _vNew = vNew;
+  vNew = function () {
+    if (kind !== "استبدال") restore();
+    let h = _vNew(); if (kind === "استبدال" || h.indexOf('data-form="req"') < 0) return h;
+    const L = PH_.lects(I); h = h.split('data-k="lect"').join('data-k="lect" list="ph-lect"');
+    const bar = DR.restored ? '<div class="card ph-draft" role="status"><div class="tx"><b>' + _t("استُعيدت مسودتك المحفوظة") + '</b><span class="sub">' + e(when(DR.at)) + '</span></div><button type="button" class="btn ghost sm" data-phclr>' + _t("بدء طلب جديد") + '</button></div>'
+      : '<p class="note ph-auto">' + _t("تُحفظ مسودتك تلقائيًا على هذا الجهاز.") + '</p>';
+    h = h.replace('<form data-form="req" style="display:grid;gap:12px">', '<form data-form="req" style="display:grid;gap:12px" novalidate>' + bar);
+    const k = h.indexOf('<div class="card pad"><div class="ah">'); if (k >= 0) h = h.slice(0, k) + prefillBox() + h.slice(k);
+    h += '<datalist id="ph-lect">' + L.map(x => '<option value="' + e(x) + '">').join("") + '</datalist>';
+    setTimeout(after, 0); return h;
+  };
+  function after() { const o = $("org"), n = $("nt"); if (o && !o.value && DR.org) o.value = DR.org; if (n && !n.value && DR.nt) n.value = DR.nt; marks(); }
+  /* علامات الحقول الناقصة: تظهر بعد مغادرة الحقل أو بعد محاولة الإرسال، وتختفي فور إكماله */
+  function marks() { const f = document.querySelector('form[data-form="req"]'); if (!f) return; const hasPdf = FILES.some(x => x.path && x.t === "application/pdf");
+    f.querySelectorAll(".ph-e").forEach(x => x.remove()); f.querySelectorAll(".f.inv").forEach(x => x.classList.remove("inv")); f.querySelectorAll("[aria-invalid]").forEach(x => x.removeAttribute("aria-invalid"));
+    acts.forEach((a, i) => PH_.check(a, hasPdf, kind === UNREG).forEach(([k, m]) => { if (!DR.tried && !DR.touched.has(i + ":" + k)) return;
+      const el = k === "days" ? f.querySelector('[data-i="' + i + '"][data-day]') : f.querySelector('[data-i="' + i + '"][data-k="' + k + '"]'); const box = el && el.closest(".f"); if (!box) return;
+      box.classList.add("inv"); if (k !== "days") el.setAttribute("aria-invalid", "true"); const s = document.createElement("small"); s.className = "ph-e"; s.setAttribute("role", "alert"); s.textContent = _t(m); box.appendChild(s); })); }
+  document.addEventListener("focusout", ev => { const t = ev.target; if (!t.closest || !t.closest('form[data-form="req"]') || t.dataset.i === undefined || !t.dataset.k) return; DR.touched.add(t.dataset.i + ":" + t.dataset.k); marks(); });
+  document.addEventListener("input", ev => { if (!ev.target.closest || !ev.target.closest('form[data-form="req"]')) return; saveSoon(); if (ev.target.closest(".f.inv")) marks(); });
+  document.addEventListener("change", ev => { if (!ev.target.closest || !ev.target.closest('form[data-form="req"]')) return; saveSoon(); if (ev.target.dataset.k) { DR.touched.add(ev.target.dataset.i + ":" + ev.target.dataset.k); setTimeout(marks, 0); } });
+  document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("button"); if (!b) return; const D = b.dataset;
+    if (D.day !== undefined && b.closest('form[data-form="req"]')) { DR.touched.add(D.i + ":days"); saveSoon(); setTimeout(marks, 0); return; }
+    if (D.kind !== undefined || b.id === "add" || D.rm !== undefined) { setTimeout(save, 0); return; }
+    if (D.phclr !== undefined) { clearDraft(); kind = "جديد"; ref = ""; acts = [{}]; FILES = []; DR.loaded = true; draw(); return; }
+    if (D.phcp !== undefined) { const a = PH_.recent(I, TYPES, TIMES)[+D.phcp]; if (!a) return; const c = { ...a, days: a.days.slice() };
+      const i = acts.findIndex(x => !String(x.mosRaw || "").trim() && !String(x.title || "").trim()); if (i >= 0) acts[i] = { ...acts[i], ...c }; else acts.push(c);
+      const n = i >= 0 ? i : acts.length - 1; draw(); save(); const el = document.querySelector('[data-i="' + n + '"][data-k="mosRaw"]'); if (el) el.closest(".card").scrollIntoView({ block: "start", behavior: "smooth" }); } });
+  /* قبل معالج الإرسال: تعليم كل الحقول الناقصة، وتذكّر النموذج لمسح المسودة بعد نجاحه */
+  document.addEventListener("submit", ev => { const F = ev.target && ev.target.dataset && ev.target.dataset.form; DR.last = F || ""; if (F === "req") { save(); DR.tried = true; marks(); } }, true);
+  const _done = done;
+  done = function (...a) { if (DR.last === "req" && I) { clearDraft(); kind = "جديد"; ref = ""; acts = [{}]; } DR.last = ""; return _done.apply(this, a); };
+
+  /* ===== 3) رحلة الطلب: المرحلة الحالية مفتوحة ===== */
+  const _vJ = vJourney;
+  vJourney = function (q, j) { return _vJ(q, j).replace(/class="jr-s ([^"]*\bcur\b[^"]*)"/, 'class="jr-s $1 open" aria-current="step"'); };
+}
