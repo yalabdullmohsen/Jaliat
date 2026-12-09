@@ -47,5 +47,6 @@
 "v215: sermon records are cancelled by a reasoned request approved by the manager instead of direct deletion": "إلغاء سجل خطبة صار بطلب يذكر السبب ويعتمده المدير، ويبقى الأصل محفوظًا؛ لا حذف مباشر لما يؤثر على المكافآت",
 "v216: full IBAN visible only to authorised staff; others see the last four digits": "الآيبان الكامل يظهر لأصحاب الصلاحية فقط، وغيرهم يرى آخر أربعة أرقام؛ وتصدير الكشوف المالية لأصحاب صلاحية التصدير",
 "v217: missing reward months are flagged with their review status, and cancelled sermons are archived instead of deleted": "تنبيه بالأشهر الغائبة من سجل المكافآت وحالة مراجعتها، والخطبة الملغاة تُحفظ في أرشيف «ملغى» بسببها ومعتمدها بدل حذفها",
-"v218: system health center for the manager with hourly checks and alerts": "مركز صحة النظام للمدير: حالة المهام المجدولة والنسخ الاحتياطية والأخطاء، مع فحص كل ساعة وتنبيه عند الخلل الحرج"
+"v218: system health center for the manager with hourly checks and alerts": "مركز صحة النظام للمدير: حالة المهام المجدولة والنسخ الاحتياطية والأخطاء، مع فحص كل ساعة وتنبيه عند الخلل الحرج",
+"v218b: manager adjustment entry for approved locked reward months": "قيد تسوية للمدير على كشف مكافآت معتمد ومقفل، بسبب إلزامي وحفظ القيم السابقة"
 }

@@ -27,3 +27,19 @@ vRewardHist = function(){ const h = _vRewardHist215();
   if (!FG.loaded) { FG.loaded = true; sb.rpc("finance_gaps").then(({ data }) => { FG.list = data || []; if (FG.list.length && S.view === "rewards" && $("#drawer").hidden) render(); }); }
   if (!FG.list.length) return h;
   return `<div class="check warn" style="margin-bottom:10px"><b>فجوات في سجل المكافآت (${FG.list.length})</b><span>${FG.list.map(g => `${esc(g.ym)}: ${esc(g.status)}${g.note ? ` (${esc(g.note)})` : ""}`).join(" · ")}</span></div>` + h; };
+/* DATA-08: قيد التسوية للمدير على شهر معتمد مقفل (reward_adjust): سبب إلزامي، والقيم قبل/بعد محفوظة، ولا يُطمس السجل */
+const _rhPerson215 = rhPerson;
+rhPerson = function(cid){ _rhPerson215(cid); if (!S.admin) return;
+  const L = RH.rows.filter(r => r.cid === cid).sort((a, b) => b.month.localeCompare(a.month)); if (!L.length) return;
+  const box = document.createElement("div"); box.className = "panel"; box.style.marginTop = "12px";
+  box.innerHTML = `<h3>قيد تسوية (شهر معتمد مقفل)</h3><div class="row2"><label>الشهر<select id="adj-m">${L.map(r => `<option value="${esc(r.month)}">${esc(monLabel(r.month))}</option>`).join("")}</select></label>
+    <label>عدد الخطب<input id="adj-n" type="number" min="0" inputmode="numeric"></label><label>المبلغ د.ك<input id="adj-a" type="number" min="0" step="0.001" inputmode="decimal"></label></div>
+    <label>سبب التسوية (إلزامي)<input id="adj-r" maxlength="300"></label><div class="toolbar" style="margin-top:8px"><button type="button" class="btn" data-adjgo="${esc(cid)}">تسجيل قيد التسوية</button></div>`;
+  const body = document.querySelector("#drawer .drawer-b"); if (!body) return; body.appendChild(box);
+  const fill = () => { const r = L.find(x => x.month === $("#adj-m").value); if (r) { $("#adj-n").value = r.count; $("#adj-a").value = r.amount; } };
+  $("#adj-m").addEventListener("change", fill); fill(); };
+document.addEventListener("click", async ev => { const t = ev.target.closest("[data-adjgo]"); if (!t) return; ev.preventDefault();
+  const reason = $("#adj-r").value.trim(); if (reason.length < 5) return toast("اكتب سبب التسوية");
+  if (!confirm("تسجيل قيد تسوية على كشف معتمد؟ تُحفظ القيم السابقة والسبب واسمك.")) return;
+  const { data, error } = await sb.rpc("reward_adjust", { p_month:$("#adj-m").value, p_cid:t.dataset.adjgo, p_count:+$("#adj-n").value, p_amount:+$("#adj-a").value, p_reason:reason });
+  if (error) return writeFail(error); await rhLoad(); closeDrawer(); render(); toast(`سُجّل قيد التسوية: ${data.before.amount} ← ${data.after.amount} د.ك ✓`); });
