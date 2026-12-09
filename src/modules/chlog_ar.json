@@ -28,5 +28,6 @@
 "v204g: kh_delete permission lets Ibrahim delete khatib mosques": "إبراهيم فرغلي يقدر يحذف مساجد وخطباء الجمعة من نموذج «تعديل بيانات المستفيد»",
 "v204h: delete icon per row in khatibs table with choices (primary, backup, whole mosque) and confirmation": "زر حذف في كل صف من جدول خطباء الجاليات: حذف الأساسي فقط أو الاحتياط فقط أو المسجد كاملًا، مع تأكيد",
 "v205: seminar activity type held in halls, auto hall booking": "نوع نشاط جديد «ندوة»: مكانها قاعة بدل المسجد، ووقتها بالساعة، وتُحجز القاعة تلقائيًا في «حجز القاعات» عند الحفظ",
-"v206: password minimum 12 in all account and password forms, Arabic auth errors, forgot-password help, session-expiry notice": "كلمة المرور 12 حرفًا على الأقل في إنشاء الحسابات وطلبها وتغييرها، ورسائل دخول أوضح بالعربية، وزر «نسيت كلمة المرور؟»، وتنبيه عند انتهاء الجلسة"
+"v206: password minimum 12 in all account and password forms, Arabic auth errors, forgot-password help, session-expiry notice": "كلمة المرور 12 حرفًا على الأقل في إنشاء الحسابات وطلبها وتغييرها، ورسائل دخول أوضح بالعربية، وزر «نسيت كلمة المرور؟»، وتنبيه عند انتهاء الجلسة",
+"v207: khatib database tab (primary, backup, approved without mosque), temporary khatib chosen by search with eligibility rules": "تبويب «قاعدة الخطباء» في خطب الجمعة: كل الخطباء بثلاث فئات (أساسي، احتياط، معتمد بلا مسجد) شهرًا بشهر، والخطيب المؤقت يُختار بالبحث: من نفس الجالية وليس أساسيًا في مسجد"
 }
