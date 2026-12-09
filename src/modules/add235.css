@@ -1,0 +1,59 @@
+/* v235: إبراز المطابقة في البحث المؤسسي + منشئ التقارير — بمتغيرات الهوية (العاجي الملكي، الأخضر المؤسسي، الذهبي الهادئ) */
+mark.sx-hl{background:color-mix(in srgb,var(--gold) 30%,transparent);color:inherit;border-radius:3px;padding:0 1px;box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--gold) 70%,transparent)}
+.pal-i[aria-selected="true"] mark.sx-hl{background:color-mix(in srgb,var(--gold) 42%,transparent)}
+.sx-g{display:flex;align-items:center;gap:6px}
+.sx-n{background:var(--primary-soft);color:var(--primary);border-radius:999px;padding:0 7px;font-size:11px;line-height:17px;font-weight:700}
+
+.rb-ctl{padding:14px 16px;display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
+.rb-row{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end}
+.rb-f{display:flex;flex-direction:column;gap:4px;min-width:140px;flex:1 1 150px}
+.rb-f>span{font-size:12.5px;color:var(--muted);font-weight:600}
+.rb-f .f{width:100%}
+.rb-fq{flex:2 1 220px}
+.rb-act{align-items:center;border-top:1px solid var(--line);padding-top:12px}
+.rb-per{flex:1 1 260px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13.5px;color:var(--ink)}
+.rb-per svg{width:16px;height:16px;color:var(--gold)}
+.rb-saved{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rb-sv{display:inline-flex;align-items:center;gap:2px}
+.rb-x{border:0;background:none;color:var(--muted);font-size:17px;line-height:1;padding:2px 6px;border-radius:8px;cursor:pointer}
+.rb-x:hover{color:var(--bad);background:var(--surface-2)}
+.rb-empty{padding:22px 18px;display:flex;flex-direction:column;gap:6px;color:var(--ink)}
+.rb-err{padding:16px 18px;border-color:color-mix(in srgb,var(--bad) 45%,var(--line));border-inline-start:4px solid var(--bad)}
+.rb-err b{display:flex;align-items:center;gap:6px;color:var(--bad)}.rb-err p{margin:8px 0 12px;line-height:1.7}
+.rb-out{padding:16px}
+.rb-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.rb-kpi{display:flex;flex-direction:column;gap:2px;text-align:start;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--primary);border-radius:12px;padding:10px 12px;color:var(--ink);font:inherit}
+button.rb-kpi{cursor:pointer}button.rb-kpi:hover{background:var(--primary-soft)}
+.rb-kpi:nth-child(2){border-top-color:var(--gold)}
+.rb-kpi span{font-size:12.5px;color:var(--muted)}.rb-kpi b{font-size:22px;font-weight:700}.rb-kpi small{font-size:12.5px;color:var(--muted);font-weight:600}
+.rb-t{width:100%;border-collapse:collapse;font-size:14px}
+.rb-t th,.rb-t td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start}
+.rb-t thead th{font-size:12.5px;color:var(--muted);font-weight:700;background:var(--surface-2)}
+.rb-t tbody th{font-weight:600}
+.rb-t tfoot th,.rb-t tfoot td{font-weight:700;border-top:2px solid var(--primary);border-bottom:0}
+.rb-n{background:var(--primary-soft);color:var(--primary);border:1px solid transparent;border-radius:8px;padding:2px 10px;font:inherit;font-weight:700;cursor:pointer;min-width:40px}
+.rb-n:hover,.rb-n:focus-visible{border-color:var(--primary);outline:none}
+.rb-z{color:var(--muted)}
+.rb-d{font-weight:700}.rb-d.up{color:var(--ok)}.rb-d.dn{color:var(--bad)}
+.rb-note{margin:12px 0 0}
+.rb-ph{justify-content:space-between;gap:16px;align-items:flex-start;border-bottom:2px solid var(--gold);padding-bottom:10px;margin-bottom:14px}
+.rb-ph-org,.rb-ph-t{display:flex;flex-direction:column;gap:2px}.rb-ph-t{text-align:end}
+.rb-ph-org b{font-size:16px;color:var(--primary)}.rb-ph-org span,.rb-ph-t span{font-size:12.5px;color:var(--muted)}
+.rb-ph h2{margin:0;font-size:18px}
+.rb-recs .li{width:100%}
+@media (max-width:700px){
+  .rb-ctl{padding:12px}
+  .rb-f{min-width:0;flex:1 1 calc(50% - 6px)}
+  .rb-fq{flex:1 1 100%}
+  .rb-act .btn{flex:1 1 calc(50% - 6px);justify-content:center}
+  .rb-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rb-out{padding:12px}
+  .rb-t{font-size:13px}.rb-t th,.rb-t td{padding:7px 6px}
+  .rb-t th:nth-child(4),.rb-t td:nth-child(4){display:none}
+  .rb-per .s{flex-basis:100%}
+}
+@media print{
+  .rb-out{padding:0}
+  .rb-n{background:none;border:0;padding:0;color:inherit}
+  .rb-t thead th{background:none}
+}
