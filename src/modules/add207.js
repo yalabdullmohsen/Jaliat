@@ -92,7 +92,7 @@ srPop = function(btn){ _srPop207(btn); const p = SR.pop; if (!p) return; const b
 const _ksCand207 = ksCandidates;
 ksCandidates = function(fri, id){ const ok = new Set(kdbEligible(id).map(p => fsName(p.name))); return _ksCand207(fri, id).filter(c => ok.has(fsName(c.name))); };
 const _ksForm207 = ksForm;
-ksForm = function(fri, id){ if (!kdbEnsure()) return toast("لحظة، تُحمَّل قاعدة الخطباء"); _ksForm207(fri, id); if (S.form?.kind !== "kswap") return;
+ksForm = function(fri, id){ if (!kdbOk()) return void Promise.all([RH.loaded ? 0 : rhLoad(), KS.loaded ? 0 : ksLoad()]).then(() => ksForm(fri, id)); _ksForm207(fri, id); if (S.form?.kind !== "kswap") return;
   const cur = fsName(fsCell(fri, id, S.khatibs.get(id)).name || ""); S.form.kdbCur = cur;
   document.querySelectorAll(".drawer .empty, .drawer .s").forEach(e => { if (/أو اكتب الاسم/.test(e.textContent)) e.textContent = "لا بديل مقترح متاح في هذه الجمعة؛ ابحث عن خطيب مؤهل أدناه، أو أضفه في «قاعدة الخطباء»."; });
   const f = $("#ks-n")?.closest(".fld"); if (f) f.outerHTML = `<div class="fld"><label for="ks-q">أو ابحث عن خطيب مؤهل</label><input class="f" id="ks-q" placeholder="الاسم أو الرقم المدني" autocomplete="off"><div class="kdb-res" id="ks-res">${kdbPick(id, "", "data-kspk", cur)}</div></div>`;
