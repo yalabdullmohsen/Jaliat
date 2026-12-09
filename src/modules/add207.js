@@ -85,7 +85,8 @@ function kdbPick(khId, q, attr, excl){ const L = kdbEligible(khId).filter(p => !
   return R.map((p, i) => `<button type="button" class="li kdb-pk" ${attr}="${esc(p.key)}"><span><b>${esc(p.name)}</b> <span class="chip ${KDB_CAT[p.cat][1]}">${KDB_CAT[p.cat][0]}</span><br><span class="s">${esc([p.roles.map(r => r.mosque).join("، "), p.cat === "res" && !p.comms.size ? "جالية غير محددة، يُربط بجالية هذا المسجد عند اختياره" : "", p.cid].filter(Boolean).join(" · "))}</span></span></button>`).join("") || `<div class="s">لا نتيجة لهذا البحث</div>`; }
 /* تسجيل الخطب: «خطيب بديل» يُختار بالبحث */
 const _srPop207 = srPop;
-srPop = function(btn){ _srPop207(btn); const p = SR.pop; if (!p) return; const box = p.querySelector(".sr-other"); if (!box) return; if (!kdbEnsure()) return;
+srPop = function(btn){ _srPop207(btn); const p = SR.pop; if (!p) return; const box = p.querySelector(".sr-other"); if (!box) return;
+  if (!kdbOk()) { box.innerHTML = `<div class="s">جارٍ تحميل قاعدة الخطباء…</div>`; const key0 = p.dataset.key; Promise.all([RH.loaded ? 0 : rhLoad(), KS.loaded ? 0 : ksLoad()]).then(() => { if (SR.pop?.dataset.key === key0) srPop(btn); }); return; }
   const khId = p.dataset.key.split("|")[1], r = SR.rows.get(p.dataset.key);
   box.outerHTML = `<div class="sr-other kdb-box"><input class="f" id="sr-oq" placeholder="خطيب مؤقت: ابحث بالاسم أو الرقم المدني" autocomplete="off">${r?.who === "other" ? `<div class="s">الحالي: ${esc(r.name)}</div>` : ""}<div class="kdb-res" id="sr-ores">${kdbPick(khId, "", "data-srpk")}</div></div>`; };
 /* استبدال الخطيب: المقترحون مؤهلون فقط، والبديل الآخر بالبحث */
