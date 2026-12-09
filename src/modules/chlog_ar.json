@@ -1,4 +1,5 @@
 {
+"v219: the portal and its calendar show the real activity status, so finished activities no longer appear as ongoing": "البوابة وتقويمها يعرضان حالة النشاط الفعلية (جارٍ، قادم، منتهٍ) كما في إنجاز، فلا يظهر النشاط المنتهي كأنه مستمر",
 "v206: every staff member can save a copy of their permitted data": "«حفظ نسخة من بياناتي»: كل موظف يحفظ نسخة إكسل من كل البيانات المتاحة لحسابه وفق صلاحياته، من صفحة النسخ الاحتياطية أو البحث الذكي",
 "v126: permits ready to send, grouped by letter with verified coordinator": "«تصاريح جاهزة للإرسال»: كل كتاب في بطاقة مع تصاريحه ومنسقه المؤكَّد (الاسم والرقم)، وإرسال الكل PDF ثم «✓ تم الإبلاغ»",
 "IBAN issue notes in rewards sheet": "ملاحظة تحت كل آيبان فيه خطأ في كشف المكافآت",
