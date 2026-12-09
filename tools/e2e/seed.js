@@ -13,6 +13,7 @@ window.__DB = {
   audit: [{id:1,at:"2026-11-02T08:00:00Z",user_id:"u3",tbl:"dept_items",row_id:"i1",action:"UPDATE",summary:"منحة الكويت للدراسة",dept:"ext_aid"},{id:2,at:"2026-11-03T08:00:00Z",user_id:"u4",tbl:"dept_items",row_id:"i3",action:"INSERT",summary:"بحث سري للبحوث",dept:"ext_research"},{id:3,at:"2026-11-03T09:00:00Z",user_id:"u5",tbl:"acts",row_id:"a1",action:"INSERT",summary:"درس الجاليات",dept:"com_m"}],
   od_saves: [], dept_backups: [{id:1,dept:"ext_aid",at:"2026-11-08T21:05:00Z",data:{tables:{dept_items:[{id:"i1",dept:"ext_aid",title:"منحة",kind:"منح دراسية",status:"جديد",data:{a:1}}]}}}], feature_requests: [], tasks: [{id:1,title:"مهمة جاليات متأخرة",assignee:"u5",due:"2026-11-01",status:"جديدة",waiting:null,created_at:"2026-10-30T08:00:00Z"},{id:2,title:"طلب اعتماد رئيس القسم",assignee:"u5",due:"2026-12-01",status:"جديدة",waiting:"mgr",created_at:"2026-11-08T08:00:00Z"}], watheqa_outbox: [{id:1,subj:"كتاب منحة دراسية",to_whom:"وزارة الخارجية",status:"drafted",created_by:"u5",created_at:"2026-11-09T08:00:00Z"}], my_notes: [], acts: [], khatibs: [], refs: [{id:"mosques",data:{list:[]}},{id:"docs",data:{list:[]}},{id:"comms",data:{list:[]}},{id:"coords",data:{list:[]}}],
 };
+<<<<<<< HEAD
 
 // v225: معاملات اصطناعية لمركز المعاملات (tx_list / tx_timeline في fake.js) — أسماء وأرقام وهمية، بلا أرقام مدنية ولا هواتف
 {
@@ -47,3 +48,24 @@ window.__DB = {
     { at:"2026-11-26", title:"بداية سريان الموافقة", detail:"", src:"الموافقات", tok:"doc:2611-7001" },
     { at:"2027-05-24", title:"نهاية سريان الموافقة", detail:"", src:"الموافقات", tok:"doc:2611-7001", future:true }] };
 }
+=======
+/* v224: أعداد اصطناعية لـ exec_dashboard (لوحة القيادة التنفيذية) بالشكل الذي تعيده دالة الخادم: { n, src } لكل مؤشر */
+window.__DB.exec = (() => { const m = (n, src) => ({ n, src }), o = {
+  req_new:m(4, "requests: status = جديد"), req_open:m(11, "requests: status ليست معتمد/مرفوض/مكتمل/ملغى"), req_done:m(57, "requests: status = معتمد أو مكتمل"), req_rej:m(6, "requests: status = مرفوض"),
+  req_late:m(3, "requests: مفتوح و created_at أقدم من 3 أيام (قاعدة الرادار)"), req_wait:m(2, "requests: status = بانتظار الموافقة"), portal_pending:m(1, "portal_profile_requests + portal_signups: status = pending"),
+  task_open:m(9, "tasks: status في جديدة/تم الاستلام/قيد التنفيذ"), task_late:m(2, "tasks: مفتوحة و due < اليوم"), task_mgr:m(1, "tasks: مفتوحة و waiting = mgr"),
+  ap_valid:m(113, "refs(docs).list: end فارغ أو >= اليوم"), ap_soon:m(19, "refs(docs).list: end خلال 30 يومًا"), pm_valid:m(146, "permits: غير ملغى و until >= اليوم"), pm_soon:m(5, "permits: غير ملغى و until خلال 14 يومًا"),
+  pm_need:m(7, "acts ⟵ refs(docs): موافقة سارية بتاريخ >= permit_epoch بلا تصريح في permits"),
+  act_up:m(3, "acts: الحالة المشتقة = قادم"), act_run:m(280, "acts: الحالة المشتقة = جارٍ أو ينتهي قريباً"), act_soon:m(41, "acts: الحالة المشتقة = ينتهي قريباً (<= 30 يومًا)"), act_ended:m(25, "acts: الحالة المشتقة = منتهٍ"), act_nodate:m(2, "acts: بلا بداية أو نهاية في النشاط وموافقته"),
+  dq_total:m(6, "acts: مجدول ولم ينته وينقصه المسجد أو المحاضر أو الوقت أو الأيام"), dq_mosque:m(1, "acts: مجدول ولم ينته و mosque فارغ"), dq_lect:m(3, "acts: مجدول ولم ينته و lect فارغ"), dq_time:m(0, "acts: مجدول ولم ينته و time فارغ"), dq_days:m(2, "acts: مجدول ولم ينته وبلا أيام وغير يومي"),
+  comm_live:m(38, "acts: جاليات مميزة (data.comm) لها نشاط جارٍ"), comm_n:m(43, "refs(comms).list: كل الجاليات"), coord_active:m(69, "refs(coords).list: status ليست سابق"),
+  comm_norep:m(12, "refs(comms).list بلا تقرير في coord_reports خلال 60 يومًا"), rep_unseen:m(3, "coord_reports: seen_at فارغ"),
+  fri_next:"2026-12-11", fri_prev:"2026-12-04", fri_slots:m(80, "khatibs: mosque غير فارغ"), fri_next_miss:m(4, "khatibs: الجمعة القادمة بلا خطيب أساسي/مؤقت أو اعتذار بلا بديل (قاعدة الرادار)"),
+  fri_next_ok:m(76, "khatibs: fri_slots ناقص fri_next_miss"), fri_prev_rec:m(71, "sermons: fri = الجمعة الماضية لمساجد khatibs"), fri_prev_miss:m(9, "khatibs بلا سجل في sermons للجمعة الماضية"),
+  rw_last:{ m:"2026-11", v:1, n:74, src:"reward_approvals: أحدث شهر معتمد (أعلى نسخة)" }, rw_recon:m(2, "reward_approvals.recon لأحدث شهر معتمد"), rw_hist:{ m:"2026-11", src:"reward_history: أحدث شهر في سجل الكشوف" },
+  rw_gaps:m(1, "finance_gaps(): أشهر غائبة من سجل المكافآت"),
+  bottlenecks:[{ kind:"permit_expiring", n:5, oldest:"2026-11-28", crit:1 }, { kind:"coord_request", n:3, oldest:"2026-12-01", crit:0 }, { kind:"task_overdue", n:2, oldest:"2026-11-02", crit:0 }, { kind:"finance_gap", n:1, oldest:null, crit:0 }, { kind:"missing_data", n:1, oldest:null, crit:0 }],
+  bottlenecks_src:"radar_items(): تجميع بالنوع، العدد وأقدم بداية (at أو due)",
+  workload:[{ uid:"u5", open:5, late:2 }, { uid:"u3", open:3, late:0 }, { uid:"u4", open:1, late:0 }], workload_src:"tasks: مفتوحة مجمّعة حسب assignee",
+  health_open:m(1, "health_events: status = مفتوح"), health_crit:m(0, "health_events: مفتوح و severity = حرج"), at:new Date().toISOString(), today:"2026-12-10", dept:"com_m" }; return o; })();
+>>>>>>> bc28fef (v224: executive dashboard for the manager and section head, every number opens its records)
