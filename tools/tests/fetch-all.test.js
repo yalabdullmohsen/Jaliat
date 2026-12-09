@@ -108,3 +108,11 @@ test("DATA-07: اعتماد الكشف عبر دالة الخادم reward_appro
   const mig = fs.readFileSync(path.join(__dirname, "../../docs/migrations/2026-12-09_reward_approvals.sql"), "utf8");
   for (const k of ["reward_approvals", "reward_history_lock", "reward_approve", "التراجع"]) assert.ok(mig.includes(k), k);
 });
+
+test("قرار المالك: لا حذف مباشر لسجل خطبة من الواجهة؛ طلب إلغاء بسبب يعتمده المدير", () => {
+  const t = fs.readFileSync(path.join(__dirname, "../../src/modules/add214.js"), "utf8");
+  assert.match(t, /sermon_correction_request/); assert.match(t, /sermon_correction_decide/);
+  assert.match(t, /srSet = async function/); assert.match(t, /srUnAuto = async function/);
+  assert.doesNotMatch(t, /from\("sermons"\)\.delete\(/);
+  const b = fs.readFileSync(path.join(__dirname, "../../src/build.py"), "utf8"); assert.ok(b.indexOf("add214.js") > b.indexOf("add9.js"));
+});

@@ -43,5 +43,6 @@
 "v211b: personal key for the Sahl script, sensitive-data scan and verified release path": "مفتاح شخصي لسكربت سهل يُصدره المدير من صفحة النسخ الاحتياطية بدل المفتاح المشترك، وفحص تلقائي للبيانات الحساسة قبل النشر",
 "v212: background linking jobs run from one browser at a time with server lock and run log; error reports are sanitized": "مهام الربط التلقائي تعمل من متصفح واحد في كل مرة بقفل على الخادم وسجل تشغيل، وتقارير الأخطاء تُنقّى من الأرقام المدنية والآيبانات والهواتف",
 "v213: complete paginated data loading (all reward months shown) and financial guard against incomplete data": "المكافآت تظهر كاملة بكل أشهرها: النظام يجلب كل السجلات على دفعات ويتحقق من اكتمالها، ولا يسمح باعتماد أو تصدير كشف على بيانات ناقصة",
-"v214: reward sheet approval is verified and recorded on the server and the approved month is locked": "اعتماد كشف المكافآت صار في الخادم: يتحقق من الآيبان مقابل سجل البنك، ويسجّل من اعتمد ومتى، ويقفل الشهر المعتمد، ويطابقه مع الخطب المسجلة"
+"v214: reward sheet approval is verified and recorded on the server and the approved month is locked": "اعتماد كشف المكافآت صار في الخادم: يتحقق من الآيبان مقابل سجل البنك، ويسجّل من اعتمد ومتى، ويقفل الشهر المعتمد، ويطابقه مع الخطب المسجلة",
+"v215: sermon records are cancelled by a reasoned request approved by the manager instead of direct deletion": "إلغاء سجل خطبة صار بطلب يذكر السبب ويعتمده المدير، ويبقى الأصل محفوظًا؛ لا حذف مباشر لما يؤثر على المكافآت"
 }

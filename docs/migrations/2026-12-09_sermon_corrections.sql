@@ -1,0 +1,5 @@
+-- 2026-12-09 (قرار المالك): sermon_corrections + sermons_guard + sermon_correction_request(ids, reason) + sermon_correction_decide(ids, approve, note).
+-- لا حذف مباشر لسجلات الخطب (حتى للمدير)؛ الموظف المخول يطلب الإلغاء بسبب، والمدير يعتمد أو يرفض، والأصل يبقى في snapshot.
+-- الأشهر المعتمدة في reward_approvals مقفلة على sermons (إدراج وتعديل وحذف) إلا بقيد تسوية.
+-- اختبار (rollback): حذف المحرر مرفوض، الطلب يُنشأ، قرار المحرر مرفوض، حذف المدير المباشر مرفوض، اعتماد المدير يحذف ويحفظ الأصل.
+-- التراجع: drop trigger sermons_guard on sermons; drop function sermons_guard(), sermon_correction_request(bigint[],text), sermon_correction_decide(bigint[],boolean,text); (يُبقى الجدول للأثر)
