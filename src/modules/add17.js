@@ -148,7 +148,7 @@ function pmFit(el){ if (!el) return; const c = el.cloneNode(true); c.style.cssTe
 function fitPermit(){ const el = $("#permit-paper"); if (!el || el.closest("#permit-print")) return; const b = el.closest(".drawer-b") || el.parentElement, cs = getComputedStyle(b), w = b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 24; el.style.zoom = w > 0 ? Math.min(1, w / 794).toFixed(3) : 1; }
 window.addEventListener("resize", () => { try { fitPermit(); } catch (_) {} });
 async function permitView(id){
-  const p = S.permits.find(x => x.id === id); if (!p) return; await loadQR().catch(() => {});
+  const p = S.permits.find(x => x.id === id); if (!p) return; await loadQR().catch(e => (logErr("add17", e)));
   const d = p.data || {}, [st, c] = pStatus(p), url = VERIFY(`${p.id}.${p.code}`);
   let qr = ""; try { const q = qrcode(0, "M"); q.addData(url); q.make(); const n = q.getModuleCount(), z = 4; let d = ""; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + z} ${r + z}h1v1h-1z`; qr = `<svg class="pm-qrsvg" viewBox="0 0 ${n + 2 * z} ${n + 2 * z}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="باركود التحقق"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`; } catch (_) {}
   const H = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn", { day:"numeric", month:"long", year:"numeric" });

@@ -4,7 +4,7 @@
 const PERM = p => (S.perms || []).includes(p);
 const canIbanView = () => PERM("iban_view"); /* v226: صلاحيات مستقلة: iban_view / iban_edit / fin_export */
 const canFinExport = () => PERM("fin_export");
-function finExportGuard(scope){ if (canFinExport()) { try { sb.rpc("fin_export_log", { p_scope: String(scope || (typeof location!=="undefined" ? location.hash : "") || "export"), p_rows: 0 }).then(()=>{}, ()=>{}); } catch(e){} return true; } toast("تصدير الكشوف المالية بالآيبان الكامل لأصحاب صلاحية التصدير المالي فقط"); return false; }
+function finExportGuard(scope){ if (canFinExport()) { try { sb.rpc("fin_export_log", { p_scope: String(scope || (typeof location!=="undefined" ? location.hash : "") || "export"), p_rows: 0 }).then(()=>{}, e => (logErr("add215", e))); } catch (e) { logErr("add215", e); } return true; } toast("تصدير الكشوف المالية بالآيبان الكامل لأصحاب صلاحية التصدير المالي فقط"); return false; }
 const ibMask = r => r && r.iban_last4 ? (r.iban_ok ? "•••• " : "×××× ") + r.iban_last4 : "";
 const _ibanOk215 = ibanOk;
 ibanOk = function(v){ const s = String(v || ""); if (s.startsWith("•••• ")) return true; if (s.startsWith("×××× ")) return false; return _ibanOk215(v); };
@@ -45,6 +45,6 @@ rhPerson = function(cid){ _rhPerson215(cid); if (!S.admin) return;
   $("#adj-m").addEventListener("change", fill); fill(); };
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-adjgo]"); if (!t) return; ev.preventDefault();
   const reason = $("#adj-r").value.trim(); if (reason.length < 5) return toast("اكتب سبب التسوية");
-  if (!confirm("تسجيل قيد تسوية على كشف معتمد؟ تُحفظ القيم السابقة والسبب واسمك.")) return;
+  if (!(await uiConfirm("تُحفظ القيم السابقة والسبب واسمك.", { title:"تسجيل قيد تسوية على كشف معتمد؟", ok:"تسجيل القيد", tone:"warn" }))) return;
   const { data, error } = await sb.rpc("reward_adjust", { p_month:$("#adj-m").value, p_cid:t.dataset.adjgo, p_count:+$("#adj-n").value, p_amount:+$("#adj-a").value, p_reason:reason });
   if (error) return writeFail(error); await rhLoad(); closeDrawer(); render(); toast(`سُجّل قيد التسوية: ${data.before.amount} ← ${data.after.amount} د.ك ✓`); });

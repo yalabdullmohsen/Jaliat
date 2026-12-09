@@ -31,7 +31,7 @@ function actExec(id){ const s = S.aexec && S.aexec[id]; const l = actExecLocal(i
 async function avExecLoad(){
   if (S.aexecBusy || !S.me) return; S.aexecBusy = true;
   try { const { data, error } = await sb.rpc("act_exec", { p_ids:null }); if (!error && data && typeof data === "object") { S.aexec = data; S.aexecAt = Date.now();
-    if (["acts", "comm", "cal", "weekly"].includes(S.view) && $("#drawer").hidden) render(); } } catch (e) {}
+    if (["acts", "comm", "cal", "weekly"].includes(S.view) && $("#drawer").hidden) render(); } } catch (e) { logErr("add219", e); }
   S.aexecBusy = false;
 }
 const avExecTxt = x => x ? `مؤكد التنفيذ ${arCount(x.n, "مرة", { acc:1 })}، آخرها ${fmt(x.last)}` : "لم يُؤكد التنفيذ";
@@ -79,7 +79,7 @@ actsTable = function(list, showComm){
   const h = _actsTable219(list, showComm);
   return h.replace(/<tr data-open="act:([^"]+)">([\s\S]*?)<\/tr>/g, (m, id, inner) => { const e = S.byId?.get(id); if (!e || e.grp === "now" || e.grp === "next") return m;
     const chip = stChip(e.st), x = avExecChip(e);
-    return `<tr data-open="act:${id}" data-avg="${e.grp}">${x && inner.includes(chip) ? inner.replace(chip, chip + x) : inner}</tr>`; });
+    return `<tr data-open="act:${id}" data-avg="${esc(e.grp)}">${x && inner.includes(chip) ? inner.replace(chip, chip + x) : inner}</tr>`; });
 };
 /* التصدير: المجموعة وتأكيد التنفيذ بجانب الحالة */
 const _actsSheetRows219 = actsSheetRows;

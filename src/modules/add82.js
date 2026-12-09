@@ -15,7 +15,7 @@ async function dpLoadNotes(){
   S.notes.clear(); (data || []).forEach(r => putRow("notes", r)); S.got.add("notes");
 }
 async function dpBoot(){
-  await Promise.all([dpLoadNotes(), loadMine().catch(() => {}), loadAudit().catch(() => {}), typeof loadSeen === "function" ? loadSeen().catch(() => {}) : 0]);
+  await Promise.all([dpLoadNotes(), loadMine().catch(e => (logErr("add82", e))), loadAudit().catch(e => (logErr("add82", e))), typeof loadSeen === "function" ? loadSeen().catch(e => (logErr("add82", e))) : 0]);
   ["acts", "khatibs", "notes", "mosques", "docs", "comms", "coords"].forEach(k => S.got.add(k)); /* صفحات النظام المعاد استعمالها تنتظر اكتمال هذه المجموعات */
   render(); odxAuto();
 }

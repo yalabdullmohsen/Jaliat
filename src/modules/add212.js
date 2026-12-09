@@ -4,7 +4,7 @@
    2) logErr: بديل catch الصامت؛ يرسل الخطأ إلى client_errors بعد التنقية.
    3) تنقية كل ما يُرسل إلى client_errors: لا أرقام مدنية ولا آيبانات ولا هواتف ولا رموز جلسات أو مفاتيح. */
 async function jobLease(name, ttl){ try { const { data, error } = await sb.rpc("job_lease", { p_name:name, p_ttl:ttl || 60 }); return !error && data === true; } catch (_) { return false; } }
-function jobDone(name, n, err){ try { sb.rpc("job_done", { p_name:name, p_n:n || 0, p_err:err ? ceClean(err.message || String(err)).slice(0, 200) : null }).then(() => {}, () => {}); } catch (_) {} }
+function jobDone(name, n, err){ try { sb.rpc("job_done", { p_name:name, p_n:n || 0, p_err:err ? ceClean(err.message || String(err)).slice(0, 200) : null }).then(() => {}, e => (logErr("add212", e))); } catch (e) { logErr("add212", e); } }
 function ceClean(s){
   return String(s == null ? "" : s)
     .replace(/eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*/g, "<jwt>")

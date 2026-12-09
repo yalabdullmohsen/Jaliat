@@ -320,7 +320,7 @@ document.addEventListener("click", ev => {
   if (D.rbc !== undefined) return rbOpen(D.rbc, D.rbs || "cur");
   if (D.rbo !== undefined) { if (!D.rbo) return; closeDrawer(); return openLink(D.rbo); }
   if (D.rbload !== undefined) { const x = rbSaved()[+D.rbload]; if (!x) return; Object.assign(RB, { src:x.src, preset:x.preset, from:x.from, to:x.to, grp:x.grp, comm:x.comm, st:x.st, q:x.q, name:x.name }); RB.res = null; return rbRun(false); }
-  if (D.rbdel !== undefined) { const L = rbSaved(); const x = L[+D.rbdel]; if (!x) return; if (!confirm(`حذف التقرير المحفوظ «${x.name}»؟ (الإعدادات فقط، لا تُحذف أي بيانات)`)) return; L.splice(+D.rbdel, 1); rbStore(L); render(); }
+  if (D.rbdel !== undefined) { const L = rbSaved(); const x = L[+D.rbdel]; if (!x) return; uiConfirm(`حذف التقرير المحفوظ «${x.name}»؟ (الإعدادات فقط، لا تُحذف أي بيانات)`, { danger:true, ok:"حذف", title:"حذف تقرير محفوظ" }).then(ok => { if (!ok) return; L.splice(+D.rbdel, 1); rbStore(L); render(); }); }
 });
 const _palAll235b = palAll;
 palAll = function(){ const A = _palAll235b(); if (!A.some(x => x._rb)) A.unshift({ g:"إجراءات", t:"منشئ التقارير", s:"تقرير حسب الجالية أو الشهر أو الحالة مع مقارنة وتصدير", ic:"i-chart", run:() => go("rbuild"), txt:"منشئ التقارير تقرير مخصص مقارنه تصدير اكسل طباعه احصاء", _rb:true }); return A; };

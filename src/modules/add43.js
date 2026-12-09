@@ -56,7 +56,7 @@ async function srPlay(url, r, box){
   if (/\.webm$/i.test(r.path) && !document.createElement("audio").canPlayType("audio/webm; codecs=opus")) return noPlay();
   const ctx = (() => { try { return new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return null; } })(); ctx?.resume?.().catch(() => {});
   box.innerHTML = `<span class="s">جارٍ تحميل التسجيل…</span>`;
-  let src = url; try { const b = await fetch(url).then(x => { if (!x.ok) throw 0; return x.blob(); }); src = URL.createObjectURL(b); } catch (_) {}
+  let src = url; try { const b = await fetch(url).then(x => { if (!x.ok) throw 0; return x.blob(); }); src = URL.createObjectURL(b); } catch (e) { logErr("add43", e); }
   box.innerHTML = `<div class="sr-pl"><button type="button" class="btn btn-primary sr-pb" aria-label="تشغيل">${icon("i-play")}</button><span class="num sr-tc">0:00</span><input type="range" class="sr-rg" min="0" max="${r.secs || 1}" step="0.1" value="0" aria-label="التقديم"><span class="num sr-td">${mmss2(r.secs || 0)}</span><audio preload="auto" playsinline src="${src}" hidden></audio></div>`;
   const a = box.querySelector("audio"), pb = box.querySelector(".sr-pb"), tc = box.querySelector(".sr-tc"), td = box.querySelector(".sr-td"), rg = box.querySelector(".sr-rg"); let total = r.secs || 0, drag = false;
   a.addEventListener("error", noPlay);

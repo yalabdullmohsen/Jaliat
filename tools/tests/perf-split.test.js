@@ -9,7 +9,7 @@ test("index.html بلا سكربت مضمَّن كبير، وapp.js بالبصم
   const v = crypto.createHash("sha256").update(js).digest("hex").slice(0, 10);
   const tags = [...h.matchAll(/<script src="([^"]+)"[^>]*>/g)].map(m => m[0]);
   assert.equal(tags.length, 3);
-  assert.match(tags[0], /supabase-js@[\d.]+\/dist\/umd\/supabase\.js" defer>/);
+  assert.match(tags[0], /supabase-js@[\d.]+\/dist\/umd\/supabase\.js"[^>]* defer>/);
   assert.equal(tags[1], `<script src="app.js?v=${v}" defer>`);
   assert.match(tags[2], /brand\/brand\.js" data-app="injaz" defer>/);
   assert.match(js, /SB_URL=/);

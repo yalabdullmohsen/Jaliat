@@ -372,16 +372,20 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
   /* تأكيد قبل الإغلاق بتعديلات غير محفوظة: يعترض طرق الإغلاق التي يبدؤها المستخدم فقط (× وإلغاء والخلفية وEsc)،
      ولا يعترض الإغلاق البرمجي بعد الحفظ الناجح */
   const drawerDirty = () => { const d = document.getElementById("drawer"); if (!d || d.hidden) return null; const st = stateOf(d); return st && st.dirty ? st : null; };
-  function guard(ev){
+  /* v253 UX-01: نافذة تأكيد داخل الواجهة (غير متزامنة): يُوقَف الحدث دائمًا، وعند الموافقة يُمسح «غير محفوظ» ثم يُعاد الإجراء نفسه */
+  const ASK_CLOSE = { title:"تجاهل التعديلات غير المحفوظة؟", ok:"إغلاق وتجاهلها", cancel:"متابعة التعديل", danger:true };
+  function guard(ev, redo){
+    if (typeof uiConfirmOpen === "function" && uiConfirmOpen()) return;
     const st = drawerDirty(); if (!st) return;
-    if (window.confirm("لديك تعديلات غير محفوظة في هذا النموذج.\nهل تريد الإغلاق وتجاهلها؟")) { st.dirty = false; lsDel("d:" + st.key); return; }
     ev.preventDefault(); ev.stopImmediatePropagation();
+    uiConfirm("لديك تعديلات غير محفوظة في هذا النموذج.", ASK_CLOSE).then(ok => { if (!ok) return; st.dirty = false; lsDel("d:" + st.key); redo(); });
   }
   window.addEventListener("click", ev => { const t = ev.target; if (!(t instanceof Element)) return;
-    if (t.id === "scrim" || t.closest("#drawer [data-close]")) guard(ev);
+    if (t.id === "scrim" || t.closest("#drawer [data-close]")) { const el = t.id === "scrim" ? t : t.closest("#drawer [data-close]"); guard(ev, () => el.click()); }
     else if (t.closest("[data-nav],[data-go]") && !t.closest("#drawer")) { const f = [...document.querySelectorAll("#view form")].find(x => stateOf(x)?.dirty);
-      if (f && !window.confirm("لديك تعديلات غير محفوظة في هذه الصفحة.\nهل تريد الانتقال وتجاهلها؟")) { ev.preventDefault(); ev.stopImmediatePropagation(); } else if (f) { const st = stateOf(f); st.dirty = false; lsDel("d:" + st.key); } } }, true);
-  window.addEventListener("keydown", ev => { if (ev.key === "Escape" && !pop) guard(ev); }, true);
+      if (f) { ev.preventDefault(); ev.stopImmediatePropagation(); const el = t.closest("[data-nav],[data-go]");
+        uiConfirm("لديك تعديلات غير محفوظة في هذه الصفحة.", { ...ASK_CLOSE, title:"الانتقال وتجاهل التعديلات؟", ok:"انتقال وتجاهلها" }).then(ok => { if (!ok) return; const st = stateOf(f); st.dirty = false; lsDel("d:" + st.key); el.click(); }); } } }, true);
+  window.addEventListener("keydown", ev => { if (ev.key === "Escape" && !pop) guard(ev, () => closeDrawer()); }, true);
   window.addEventListener("beforeunload", ev => { if (drawerDirty() || [...document.querySelectorAll("#view form")].some(x => stateOf(x)?.dirty)) { ev.preventDefault(); ev.returnValue = ""; } });
   /* الإغلاق البرمجي (بعد الحفظ) يمسح مسودة النموذج */
   if (typeof closeDrawer === "function") { const _cd240 = closeDrawer; closeDrawer = function(){ const d = document.getElementById("drawer"); const st = d && stateOf(d);

@@ -29,7 +29,7 @@ splitHTML = function(){ const L = splitItems(); if (!L.length) return `<div clas
           ${w ? `<button type="button" class="btn" data-spopen="${esc(w.id)}">عرض الكتاب</button>` : x.acts[0] ? `<button type="button" class="btn" data-prio-open="act:${esc(x.acts[0].id)}">فتح النشاط</button>` : ""}</div>
         ${x.acts.length ? `<div class="sp2-a">${x.acts.slice(0, 4).map(e => `<div><span class="chip">${esc(e.type || "درس")}</span> ${esc(e.mosName || "مسجد غير محدد")} · ${esc(daysText(e) || "")} ${esc(e.time || "")}${e.lect ? ` · <b>${esc(e.lect)}</b>` : ""}</div>`).join("")}${x.acts.length > 4 ? `<div class="s">و${arCount(x.acts.length - 4, "نشاط", { adj:"آخر" })}</div>` : ""}</div>` : ""}
         <div class="sp2-q">${S.canWrite ? `<span class="s">لمن تتبع؟</span>` : ""}${(x.g.split || []).map(c => { const co = S.coords.find(k => k.comm === c && k.phone);
-          return `<button type="button" class="sp2-c${c === s ? " sug" : ""}" data-spk="${x.kind}" data-spkey="${esc(x.key)}" data-spc="${esc(c)}"${S.canWrite ? "" : " disabled"}><b>${esc(shortCo(c))}</b>${co ? `<span dir="ltr">${esc(co.phone)}</span>` : ""}${c === s ? `<i>مقترح</i>` : ""}</button>`; }).join("")}</div></div>`; }).join("")}</div>`; };
+          return `<button type="button" class="sp2-c${c === s ? " sug" : ""}" data-spk="${esc(x.kind)}" data-spkey="${esc(x.key)}" data-spc="${esc(c)}"${S.canWrite ? "" : " disabled"}><b>${esc(shortCo(c))}</b>${co ? `<span dir="ltr">${esc(co.phone)}</span>` : ""}${c === s ? `<i>مقترح</i>` : ""}</button>`; }).join("")}</div></div>`; }).join("")}</div>`; };
 
 /* ---------- missing-data tabs: clearer rows with a direct action ---------- */
 const _vFix56 = vFix;

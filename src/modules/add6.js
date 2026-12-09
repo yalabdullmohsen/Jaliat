@@ -8,7 +8,7 @@ const MS = {
 const msReady = () => !/^__/.test(MS.clientId);
 function loadMsal(){
   if (window.msal) return Promise.resolve();
-  return new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.27.0/lib/msal-browser.min.js"; s.onload = res; s.onerror = () => rej(new Error("msal")); document.head.appendChild(s); });
+  return new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.27.0/lib/msal-browser.min.js"; sriApply(s); s.onload = res; s.onerror = () => rej(new Error("msal")); document.head.appendChild(s); });
 }
 async function msInit(){
   if (MS.app) return MS.app;
@@ -146,7 +146,7 @@ document.addEventListener("keydown", ev => {
 });
 const _afterRender6 = afterRender;
 afterRender = function(v){ _afterRender6(v); if (v !== "copilot") return;
-  if (msReady() && !MS.app) msInit().then(async () => { if (MS.account) { await msCheckCopilot(); if (S.view === "copilot") render(); } }).catch(() => {});
+  if (msReady() && !MS.app) msInit().then(async () => { if (MS.account) { await msCheckCopilot(); if (S.view === "copilot") render(); } }).catch(e => (logErr("add6", e)));
   const inp = $("#ms-in-q"); if (inp) { inp.addEventListener("input", () => { inp.style.height = "auto"; inp.style.height = Math.min(200, inp.scrollHeight) + "px"; }); if (matchMedia("(min-width:901px)").matches) inp.focus(); }
   if (MS.chat.length) msScroll(); };
 

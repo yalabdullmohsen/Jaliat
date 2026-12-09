@@ -18,7 +18,7 @@ const odKey = () => "onedrive:" + (S.me?.id || "");
 odCfgLoad = async function(){ const { data } = await sb.from("settings").select("*").eq("key", odKey()).maybeSingle(); if (data?.value) return OD.cfg = data.value;
   // one-time move: the old shared setting stays with whoever set it up, nobody else inherits it
   const { data:old } = await sb.from("settings").select("*").eq("key", "onedrive").maybeSingle(), me = [S.me?.name, S.me?.username].filter(Boolean);
-  if (old?.value?.by && me.includes(old.value.by)) { OD.cfg = old.value; await msInit(); const a = MS.app?.getAllAccounts().find(x => x.username === old.value.acct); if (a) { LS.set(msKey(), a.homeAccountId); msPick(); } try { await odCfgSave({}); } catch (_) {} return OD.cfg; }
+  if (old?.value?.by && me.includes(old.value.by)) { OD.cfg = old.value; await msInit(); const a = MS.app?.getAllAccounts().find(x => x.username === old.value.acct); if (a) { LS.set(msKey(), a.homeAccountId); msPick(); } try { await odCfgSave({}); } catch (e) { logErr("add35", e); } return OD.cfg; }
   return OD.cfg = { freq:"off", last:null, by:"", files:0 }; };
 odCfgSave = async function(v){ OD.cfg = { ...(OD.cfg || {}), ...v }; const { error } = await setSave(odKey(), OD.cfg); if (error) throw error; };
 
@@ -43,7 +43,7 @@ async function woQueue(btn){ if (!S.letters?.length) return; const miss = woGate
   const { error } = await sb.from("watheqa_outbox").insert(rows); if (error) { btn.disabled = false; return writeFail(error); }
   closeDrawer(); woLoad(); toast(`أُرسل ${arCount(rows.length, "كتاب")} إلى وثيقة، تُحفظ مسودة في السكرتارية خلال ساعتين، ويصلك إشعار`); }
 S.wqSync = S.wqSync || null;
-async function woSyncLoad(){ try { const { data } = await sb.from("settings").select("value").eq("key", "watheqa_sync").maybeSingle(); S.wqSync = data?.value || null; } catch (_) {} }
+async function woSyncLoad(){ try { const { data } = await sb.from("settings").select("value").eq("key", "watheqa_sync").maybeSingle(); S.wqSync = data?.value || null; } catch (e) { logErr("add35", e); } }
 function woPanel(){ if (!S.wqOut) { woLoad(); woSyncLoad(); return ""; }
   const P = S.wqOut.filter(o => o.status === "pending" || o.status === "working"), D = S.wqOut.filter(o => o.status === "drafted"), X = S.wqOut.filter(o => o.status === "failed" || o.status === "cancelled"), sy = S.wqSync;
   const row = o => { const st = WO_ST[o.status] || [o.status, ""]; return `<div class="wo-i"><span class="num">ك-${o.no}</span><div><b>${esc(o.subj)}</b><span class="s">${esc(o.to_whom)} · ${esc(pname(o.created_by))} · ${fmtTime(o.created_at)}${o.result ? " · " + esc(o.result) : ""}</span></div><span class="chip ${st[1]}">${st[0]}</span>${o.status === "pending" ? `<button type="button" class="btn btn-ghost bad-t" data-wocancel="${o.id}">إلغاء الإرسال</button>` : ""}</div>`; };

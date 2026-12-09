@@ -193,7 +193,7 @@ txDetailHTML = function(){ const h = _txDetailHTML244.apply(this, arguments), r 
 async function txAdminAct(kind, ref){
   const el = $(kind === "close" ? "#tx-acr" : "#tx-ror"), why = String(el?.value || "").trim();
   if (why.length < 5) { el?.focus(); return toast(kind === "close" ? "اكتب سبب الإغلاق (5 أحرف على الأقل)" : "اكتب سبب إعادة الفتح (5 أحرف على الأقل)"); }
-  if (kind === "close" && !confirm("إغلاق إداري لهذه المعاملة؟ لا يُصدر تصريحًا ولا يغيّر أي سجل، ويُحفظ السبب باسمك.")) return;
+  if (kind === "close" && !(await uiConfirm("لا يُصدر تصريحًا ولا يغيّر أي سجل، ويُحفظ السبب باسمك.", { title:"إغلاق إداري لهذه المعاملة؟", ok:"إغلاق المعاملة", tone:"warn" }))) return;
   const { error } = await sb.rpc(kind === "close" ? "tx_admin_close" : "tx_admin_reopen", { p_ref:ref, p_reason:why });
   if (error) return toast(error.message || "تعذّر الحفظ");
   toast(kind === "close" ? "أُغلقت المعاملة إداريًا" : "أُعيد فتح المعاملة");
@@ -212,7 +212,7 @@ document.addEventListener("click", ev => { if (ev.target.closest("[data-txclear]
 const _afterRender244 = afterRender;
 afterRender = function(v){ _afterRender244(v);
   if (["myinbox", "oblig", "txc"].includes(v) && typeof RD === "object" && !RD.loaded && !RD.busy && typeof rdLoad === "function")
-    rdLoad().then(() => { AK.at = 0; if (S.view === v && $("#drawer").hidden) { if (v === "txc") txPaint(); else render(); } }).catch(() => {}); };
+    rdLoad().then(() => { AK.at = 0; if (S.view === v && $("#drawer").hidden) { if (v === "txc") txPaint(); else render(); } }).catch(e => (logErr("add244", e))); };
 
 /* ---------- المساعد المحلي: الحالة الموحدة + procState ---------- */
 const _axNext244 = axNext;

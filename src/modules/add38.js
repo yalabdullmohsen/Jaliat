@@ -45,7 +45,7 @@ async function rhXls(){ if (!rhGuard() || !finExportGuard("reward_history_xls"))
 async function rhApprove(){ const [y, m] = srMonth(), ym = ymOf(y, m); if (!RH.loaded) await rhLoad(); if (!rhGuard()) return; const sheet = srSheet().filter(p => p.pid);
   if (!sheet.length) return toast("لا توجد خطب مسجّلة بأرقام مدنية لهذا الشهر");
   const miss = sheet.filter(p => !RH.kb.get(String(p.pid))?.iban);
-  if (miss.length && !confirm(`${arCount(miss.length, "خطيب")} بلا آيبان مسجّل (${miss.slice(0, 4).map(p => p.name).join("، ")}${miss.length > 4 ? "…" : ""}). اعتماد الباقي الآن؟`)) return;
+  if (miss.length && !(await uiConfirm(`${arCount(miss.length, "خطيب")} بلا آيبان مسجّل (${miss.slice(0, 4).map(p => p.name).join("، ")}${miss.length > 4 ? "…" : ""}).`, { title:"اعتماد الباقي الآن؟", ok:"اعتماد الباقي", tone:"warn" }))) return;
   const rows = sheet.filter(p => RH.kb.get(String(p.pid))?.iban).map(p => { const k = RH.kb.get(String(p.pid)); return { month:ym, cid:String(p.pid), name:k.name || p.name, bank:k.bank, iban:k.iban, count:p.n, amount:p.sum, source:"system" }; });
   /* DATA-07: الاعتماد في الخادم (reward_approve): يتحقق من الآيبان مقابل سجل البنك، ويسجّل من اعتمد ومتى والنسخة، ويقفل الشهر، ويطابق مع الخطب */
   const { data:res, error } = await sb.rpc("reward_approve", { p_month:ym, p_rows:rows.map(({ month, source, bank, iban, ...x }) => x) }); if (error) return writeFail(error);

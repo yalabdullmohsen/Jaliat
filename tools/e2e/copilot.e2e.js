@@ -65,7 +65,7 @@ const JWT = "h." + b64(JSON.stringify({ scp:"Sites.Read.All Mail.Read People.Rea
     await shot(p, "cp-1440-gated.png");
     /* 2) التفعيل من مدير الإدارة العامة عبر شاشة الحالة */
     await p.click("[data-cpmst]"); await p.waitForTimeout(400); await shot(p, "cp-1440-status-off.png");
-    await p.click('[data-cpmflag="1"]'); await p.waitForTimeout(600);
+    await p.click('[data-cpmflag="1"]'); await p.click('dialog.ucf[open] button[value="ok"]'); /* v253: تأكيد داخل الواجهة */ await p.waitForTimeout(600);
     const flag = await p.evaluate(() => [window.__DB.calls.some(c => c[1] === "settings_set" && c[2].p_key === "copilot_data_enabled"), CPM.dataOn]);
     if (!flag[0] || !flag[1]) errs.push("لم يُفعّل المفتاح عبر settings_set " + JSON.stringify(flag));
     await shot(p, "cp-1440-status-on.png");

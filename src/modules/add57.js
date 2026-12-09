@@ -16,7 +16,7 @@ document.addEventListener("click", ev => { const b = ev.target.closest("[data-hx
 /* ===== v72: smarter «أولويات اليوم» — IBAN problems and the Friday sermon window are linked in ===== */
 S.ibIss = []; S.fwin = null;
 async function smartLoad72(){ try { const [a, b] = await Promise.all([sb.from("khatib_bank").select("cid,name,issue").not("issue", "is", null), sb.rpc("sermon_window_now")]);
-  S.ibIss = a.data || []; S.fwin = b.data || null; if (S.view === "home") render(); } catch (_) {} }
+  S.ibIss = a.data || []; S.fwin = b.data || null; if (S.view === "home") render(); } catch (e) { logErr("add57", e); } }
 const _boot9s72 = boot9; boot9 = function(){ _boot9s72(); setTimeout(smartLoad72, 1500); };
 const _prio72 = priorities;
 priorities = function(){ const P = _prio72();

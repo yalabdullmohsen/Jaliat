@@ -187,7 +187,19 @@ function intakeReply(text){
   if (acts.length && !acts.some(a => a.op === "add_request")) { /* approval letter → mark the request done once applied */ const t = S.reqs.find(x => x.id === rid); if (t) sb.from("requests").update({ status:"معتمد" }).eq("id", rid); INTAKE.reqId = null; }
 }
 /* on-device reading (fallback), stronger preprocessing + PDF text */
-function loadScript(src){ return new Promise((res, rej) => { if ([...document.scripts].some(s => s.src === src)) return res(); const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("load")); document.head.appendChild(s); }); }
+/* SEC-09 (v253): بصمات SRI للمكتبات الخارجية المرقّمة بإصدار، محسوبة من الملف الفعلي في حزمة npm (jsdelivr /npm/ يقدّمه كما هو).
+   مكتبات cdnjs (xlsx وjspdf وmammoth وpdf.js وqrcode-generator) بلا بصمة: مصدرها غير قابل للتحقق من هذه البيئة، فلا تُخمَّن. */
+const SRI_MAP = {
+  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js": "sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o",
+  "https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.27.0/lib/msal-browser.min.js": "sha384-8zg7Eb13Jv4vByCkXozj1LKSUykPghS+Zp1Q9BA8lYkMDbushxoDjh+RQ+4r1DNd",
+  "https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js": "sha384-QbVSYhU9faw2C7l92rI0Dmke8Yod6KaOixC1kkbO/dGnMDKtbWhwcxSSOkmHXWom",
+  "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js": "sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F",
+  "https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js": "sha384-OUW9euuUyxyHcAhTqbhI+Iyb8LMssXt/cpz0yXhs9UWG2/R/uaWdakx/4cfww7Vb" };
+function sriApply(s){ const h = SRI_MAP[s.src]; if (h) { s.integrity = h; s.crossOrigin = "anonymous"; } return s; }
+/* نسخة كاش قديمة «معتمة» (حُمّلت قبل SRI بلا crossorigin) تُفشل فحص البصمة: تُحذف من الكاش وتُعاد المحاولة مرة من الشبكة بالبصمة نفسها (لا تجاوز للفحص) */
+const sriHeal = src => window.caches ? caches.keys().then(ks => Promise.all(ks.map(k => caches.open(k).then(c => c.delete(src))))).catch(e => logErr("sriHeal", e)) : Promise.resolve();
+function loadScript(src, again){ return new Promise((res, rej) => { if (!again && [...document.scripts].some(s => s.src === src)) return res(); const s = document.createElement("script"); s.src = src; sriApply(s); s.onload = res;
+  s.onerror = () => { s.remove(); if (s.integrity && !again) return sriHeal(src).then(() => loadScript(src, true)).then(res, rej); rej(new Error("load")); }; document.head.appendChild(s); }); }
 async function pdfText(file){
   await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
   pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
@@ -269,8 +281,8 @@ async function reqForm(id){
     <div class="rq-tools"><button type="button" class="btn" data-letter="req">${icon("i-doc")} مسودة كتاب وثيقة</button><button type="button" class="btn" data-wa="req">${icon("i-wa")} واتساب للمنسق</button>${hasBridge() ? `<button type="button" class="btn cp-ask" data-rqcp>${icon("i-spark")} حلّل بـ Copilot</button>` : ""}<button type="button" class="btn btn-ghost bad-t" data-rqdel>حذف الطلب</button></div>`,
     `<button class="btn btn-primary" data-rqsave>حفظ</button><button class="btn btn-ok" data-rqapprove>${icon("i-plus")} اعتماد وإضافة الأنشطة للنظام</button><button class="btn btn-ghost" data-close>إغلاق</button>`);
   rqActsRender();
-  if ((r.files || []).length) { const box = $("#rq-files"); const urls = await Promise.all(r.files.map(p => sb.storage.from("requests").createSignedUrl(p, 3600).then(x => x.data?.signedUrl).catch(() => null)));
-    if (box && S.form?.id === id) box.innerHTML = r.files.map((p, i) => urls[i] ? (/\.pdf$/.test(p) ? `<a class="rq-pdf" href="${urls[i]}" target="_blank" rel="noopener">PDF ${i + 1}</a>` : `<a href="${urls[i]}" target="_blank" rel="noopener"><img src="${urls[i]}" alt="مرفق ${i + 1}"></a>`) : "").join(""); }
+  if ((r.files || []).length) { const box = $("#rq-files"); const urls = await Promise.all(r.files.map(p => sb.storage.from("requests").createSignedUrl(p, 3600).then(x => x.data?.signedUrl).catch(e => (logErr("add11", e), null))));
+    if (box && S.form?.id === id) box.innerHTML = r.files.map((p, i) => urls[i] ? (/\.pdf$/.test(p) ? `<a class="rq-pdf" href="${esc(urls[i])}" target="_blank" rel="noopener">PDF ${i + 1}</a>` : `<a href="${esc(urls[i])}" target="_blank" rel="noopener"><img src="${esc(urls[i])}" alt="مرفق ${i + 1}"></a>`) : "").join(""); }
 }
 function rqActsRender(){
   const box = $("#rq-acts"); if (!box) return;
@@ -549,7 +561,7 @@ async function odRun(manual){
   try {
     if (manual) await msToken(true, OD.scope);
     if (!window.XLSX) throw new Error("مكتبة إكسل لم تُحمّل");
-    await sb.rpc("backup_now").then(() => {}, () => {});
+    await sb.rpc("backup_now").then(() => {}, e => (logErr("add11", e)));
     const { data, error } = await bkGet(null); if (error) throw error;
     const day = TODAY, dir = OD.dir;
     const xl = XLSX.write(bkBook(data.data), { type:"array", bookType:"xlsx" }), XT = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -559,7 +571,7 @@ async function odRun(manual){
     await odPut(`${dir}/آخر نسخة.xlsx`, xl, XT);
     let n = 3;
     for (const f of ["index.html", "auth.html", "manifest.webmanifest", "sw.js", "icon-v2-512.png", "jaliyat-copilot.zip"]) {
-      try { const r = await fetch(f, { cache:"no-store" }); if (!r.ok) continue; await odPut(`${dir}/النظام/${f}`, await r.arrayBuffer(), r.headers.get("content-type") || "application/octet-stream"); n++; } catch (_) {}
+      try { const r = await fetch(f, { cache:"no-store" }); if (!r.ok) continue; await odPut(`${dir}/النظام/${f}`, await r.arrayBuffer(), r.headers.get("content-type") || "application/octet-stream"); n++; } catch (e) { logErr("add11", e); }
     }
     await odPut(`${dir}/اقرأني.txt`, new TextEncoder().encode(`نظام «إنجاز»، نسخة تلقائية من ${location.href.split("#")[0]}\nآخر تحديث: ${fmtTime(new Date())}\nالنسخ: مجلد «النسخ» (إكسل وJSON لكل يوم)، وملفات النظام في «النظام».\n`), "text/plain; charset=utf-8");
     await odCfgSave({ last:new Date().toISOString(), by:S.me?.name || S.me?.username || "", files:n + 1, acct:MS.account?.username || "" });

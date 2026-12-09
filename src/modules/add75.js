@@ -10,7 +10,7 @@ document.addEventListener("click", async ev => { const b = ev.target.closest("[d
   b.disabled = true; const { error } = await sb.rpc("staff_comm_rename", { p_old:old, p_new:nn }); if (error) { b.disabled = false; return writeFail(error); }
   const grp = (() => { const g0 = $("#ce-g").value; return g0 === "__new" ? $("#ce-gn").value.trim() : g0; })(), lang = $("#ce-l").value.trim();
   try { const { data } = await sb.from("refs").select("id,data").in("id", ["comms", "coords"].map(jlRef)); const m = Object.fromEntries((data || []).map(r => [r.id.replace(/^.*:/, ""), r.data]));
-    if (m.comms) await T.ref("comms", m.comms.map(x => x.name === nn ? { ...x, group:grp || x.group, lang:lang || x.lang } : x)); } catch (_) {}
+    if (m.comms) await T.ref("comms", m.comms.map(x => x.name === nn ? { ...x, group:grp || x.group, lang:lang || x.lang } : x)); } catch (e) { logErr("add75", e); }
   toast("تغيّر اسم الجالية في كل مكان ✓"); setTimeout(() => location.reload(), 700); }, true);
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-cmdrop]"); if (!t) return; const nm = t.dataset.cmdrop;
   const n = S.E.filter(e => e.comm === nm).length; if (n) return toast(`فيها ${arCount(n, "نشاط")}، انقل أنشطتها أو غيّر اسمها بدل الإلغاء`);

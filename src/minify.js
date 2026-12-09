@@ -13,6 +13,6 @@ if (big.length === 1) {
   h = h.replace(big[0][0], () => `<script src="app.js?v=${v}" defer></script>`);
   /* يبدأ تنزيل app.js مع أول بايتات الصفحة بدل انتظار وصول وسمه في آخرها (جولة 400 مللي ثانية على 3G) */
   h = h.replace(/<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">/, m => `<link rel="preload" href="app.js?v=${v}" as="script">\n` + m);
-  h = h.replace(/(<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@[^"]+")>/, "$1 defer>");
+  h = h.replace(/(<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@[^"]+"[^>]*?)>/, "$1 defer>");
 }
 fs.writeFileSync(f, h); console.log("min", before, "->", h.length);

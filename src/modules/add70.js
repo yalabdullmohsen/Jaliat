@@ -8,7 +8,7 @@ function srecLive(){ try { if (srecCh) sb.removeChannel(srecCh);
     if (S.view === "sermrec" && $("#drawer").hidden) render(); }).subscribe(); } catch (_) {} }
 const _boot70 = boot9; boot9 = function(){ _boot70(); srecLive(); };
 /* احتياط إن لم يُفعَّل البث الفوري على الجدول: تحديث كل دقيقة والصفحة مفتوحة */
-setInterval(() => { if (S.view === "sermrec" && !document.hidden && $("#drawer")?.hidden) srecLoad().then(() => { if (S.view === "sermrec" && $("#drawer").hidden) render(); }).catch(() => {}); }, 60000);
+setInterval(() => { if (S.view === "sermrec" && !document.hidden && $("#drawer")?.hidden) srecLoad().then(() => { if (S.view === "sermrec" && $("#drawer").hidden) render(); }).catch(e => (logErr("add70", e))); }, 60000);
 
 const srMk = s => nkey(String(s || "").replace(/^مسجد\s*/, ""));
 function vSrCo(FL){

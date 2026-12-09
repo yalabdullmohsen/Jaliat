@@ -16,7 +16,7 @@ function splitHTML(){ const L = splitItems(); if (!L.length) return `<div class=
   return `<div class="check"><b>كل منسق صار جالية مستقلة</b><span>هذه الموافقات كانت مسجلة باسم الجالية المشتركة. اختر منسقها، تنتقل الموافقة وكل أنشطتها له بضغطة.</span></div>` +
     groups.map(gn => { const I = L.filter(x => x.g.name === gn), g = I[0].g;
       return `<div class="sp-g"><h3>${esc(gn)} <span class="num">${I.length}</span></h3>${I.map(x => `<div class="sp-i"><div class="sp-t"><b>${esc(x.title)}</b><span>${esc(x.sub)}${x.acts.length ? ` · ${arCount(x.acts.length, "نشاط")}: ${esc([...new Set(x.acts.map(e => e.mosName))].slice(0, 2).join("، "))}${x.acts[0]?.lect ? " · " + esc(x.acts[0].lect) : ""}` : ""}</span></div>
-        <div class="sp-b">${(g.split || []).map(c => `<button type="button" class="btn" data-spk="${x.kind}" data-spkey="${esc(x.key)}" data-spc="${esc(c)}">${esc(shortCo(c))}</button>`).join("")}</div></div>`).join("")}</div>`; }).join(""); }
+        <div class="sp-b">${(g.split || []).map(c => `<button type="button" class="btn" data-spk="${esc(x.kind)}" data-spkey="${esc(x.key)}" data-spc="${esc(c)}">${esc(shortCo(c))}</button>`).join("")}</div></div>`).join("")}</div>`; }).join(""); }
 async function splitAssign(kind, key, comm, btn){
   btn.disabled = true; const { error } = await sb.rpc("assign_comm", { p_kind:kind, p_key:key, p_comm:comm }); if (error) { btn.disabled = false; return writeFail(error); }
   if (kind === "doc") { for (const [, a] of S.acts) if (a.doc === key) a.comm = comm; const d = docBy[key]; if (d) d.comm = comm; }

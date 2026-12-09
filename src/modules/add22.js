@@ -10,7 +10,7 @@ loadAll = async function(){
   const cached = lcFirst ? lcRead() : null; lcFirst = false;
   if (cached && cached[3]?.length) {
     lcApply(cached);
-    lcFetch().then(rows => { lcApply(rows); lcSave(rows); derive(); if ($("#drawer").hidden && !$("#bell-pop")) render(); }).catch(() => {});
+    lcFetch().then(rows => { lcApply(rows); lcSave(rows); derive(); if ($("#drawer").hidden && !$("#bell-pop")) render(); }).catch(e => (logErr("add22", e)));
     return false;
   }
   const rows = await lcFetch(); lcApply(rows); lcSave(rows); return rows[3].length === 0;
@@ -23,5 +23,5 @@ showLogin = function(msg){ try { Object.keys(localStorage).filter(k => k.startsW
 let xlsxP = null;
 function loadXLSX(){ return window.XLSX ? Promise.resolve() : (xlsxP ||= loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js").catch(e => { xlsxP = null; throw e; })); }
 const _boot9xl22 = boot9;
-boot9 = function(){ _boot9xl22(); const idle = window.requestIdleCallback || (f => setTimeout(f, 1)); setTimeout(() => idle(() => loadXLSX().catch(() => {})), 8000); };
-document.addEventListener("pointerdown", ev => { if (ev.target.closest('[data-xlsx],[data-export],[data-exp],[id*="xls"],[data-wkxls]')) loadXLSX().catch(() => {}); }, true);
+boot9 = function(){ _boot9xl22(); const idle = window.requestIdleCallback || (f => setTimeout(f, 1)); setTimeout(() => idle(() => loadXLSX().catch(e => (logErr("add22", e)))), 8000); };
+document.addEventListener("pointerdown", ev => { if (ev.target.closest('[data-xlsx],[data-export],[data-exp],[id*="xls"],[data-wkxls]')) loadXLSX().catch(e => (logErr("add22", e))); }, true);

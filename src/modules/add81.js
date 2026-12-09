@@ -59,7 +59,7 @@ function vDept(){
   if (!DP.loaded) { dpLoad().then(() => S.view === "dept" && render()); return `<div class="loading">جارٍ تحميل الأقسام…</div>`; }
   const vis = dpVisible();
   if (!vis.length) return `<div class="empty">حسابك غير مربوط بقسم بعد. اطلب من مدير النظام تحديد قسمك.</div>`;
-  const tabs = vis.length > 1 ? `<div class="dp-tabs"><button class="dp-tab${DP.cur ? "" : " on"}" data-dpcur="">نظرة عامة</button>${vis.map(d => `<button class="dp-tab${DP.cur === d.code ? " on" : ""}" data-dpcur="${d.code}">${esc(dpShort(d.code))}</button>`).join("")}</div>` : "";
+  const tabs = vis.length > 1 ? `<div class="dp-tabs"><button class="dp-tab${DP.cur ? "" : " on"}" data-dpcur="">نظرة عامة</button>${vis.map(d => `<button class="dp-tab${DP.cur === d.code ? " on" : ""}" data-dpcur="${esc(d.code)}">${esc(dpShort(d.code))}</button>`).join("")}</div>` : "";
   return `<div class="dp">${tabs}${DP.cur ? dpSection(DP.cur) : dpOverview(vis)}${dpPeople()}</div>`;
 }
 /* نظرة المدير والمراقب: بطاقة لكل قسم مجمّعة تحت مراقبتها */
@@ -72,9 +72,9 @@ function dpOverview(vis){
       <div class="kpi" style="--k:var(--warn)"><span>بانتظار رد</span><b>${tot.wait}</b></div>
       <div class="kpi" style="--k:var(--ok)"><span>أُنجزت هذا الشهر</span><b>${tot.done}</b></div></div>
     ${groups.map(g => `<h3 class="dp-h">${esc(dpName(g))}</h3><div class="dp-grid">${vis.filter(d => d.parent === g).map(d => {
-      if (dpJL(d.code)) return `<button class="dp-card" data-jlsec="${d.code}"><b>${esc(dpShort(d.code))}</b><span class="s">صفحاته الكاملة: الأنشطة والخطباء والتصاريح ووثيقة</span><span class="dp-go">فتح ←</span></button>`;
+      if (dpJL(d.code)) return `<button class="dp-card" data-jlsec="${esc(d.code)}"><b>${esc(dpShort(d.code))}</b><span class="s">صفحاته الكاملة: الأنشطة والخطباء والتصاريح ووثيقة</span><span class="dp-go">فتح ←</span></button>`;
       const c = dpCounts(d.code);
-      return `<button class="dp-card" data-dpcur="${d.code}"><b>${esc(dpShort(d.code))}</b>
+      return `<button class="dp-card" data-dpcur="${esc(d.code)}"><b>${esc(dpShort(d.code))}</b>
         <span class="dp-n"><i>${c.open}<small>مفتوحة</small></i><i class="${c.late ? "bad" : ""}">${c.late}<small>متأخرة</small></i><i>${c.done}<small>منجزة هذا الشهر</small></i></span>
         ${c.all ? "" : `<span class="s">لا سجلات بعد</span>`}</button>`; }).join("")}</div>`).join("")}`;
 }
@@ -201,7 +201,7 @@ document.addEventListener("click", async ev => {
   if (ds.dpopen) return dpForm(DP.items.find(x => x.id === ds.dpopen));
   if (ds.dpfreq !== undefined) return dpFreqForm();
   if (ds.dpclose !== undefined) return $("#dp-dlg")?.close();
-  if (ds.dpdel) { if (!confirm("حذف هذا السجل نهائيًا؟")) return; const { error } = await sb.from("dept_items").delete().eq("id", ds.dpdel); if (error) return toast("تعذّر الحذف: " + error.message); DP.items = DP.items.filter(x => x.id !== ds.dpdel); $("#dp-dlg").close(); return toast("حُذف"); }
+  if (ds.dpdel) { if (!(await uiConfirm("لا يمكن التراجع عن الحذف.", { title:"حذف هذا السجل نهائيًا؟", ok:"حذف", danger:true }))) return; const { error } = await sb.from("dept_items").delete().eq("id", ds.dpdel); if (error) return toast("تعذّر الحذف: " + error.message); DP.items = DP.items.filter(x => x.id !== ds.dpdel); $("#dp-dlg").close(); return toast("حُذف"); }
   if (ds.dpfq) { const [id, st] = ds.dpfq.split("|"); const reply = $("#dp-rp-" + id)?.value.trim() || null;
     const { data, error } = await sb.from("feature_requests").update({ status:st, reply, decided_at:new Date().toISOString() }).eq("id", id).select().single();
     if (error) return toast("تعذّر الحفظ: " + error.message); DP.freq = DP.freq.map(x => x.id === data.id ? data : x); dpNavBadge(); render(); return toast("حُفظ ✓"); }

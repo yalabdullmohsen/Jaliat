@@ -321,7 +321,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <aside id="drawer" class="drawer" hidden role="dialog" aria-modal="true"></aside>
 <div id="toast" class="toast" hidden></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>/* SEC-09: نسخة كاش معتمة قديمة لمكتبة supabase تُفشل فحص البصمة: تُحذف (إن وُجدت) وتُعاد الصفحة مرة واحدة فتُجلب من الشبكة بالبصمة نفسها */
+function sriRetry(el){ try { if (sessionStorage.getItem("sri-retry") || !window.caches) return; sessionStorage.setItem("sri-retry", "1"); var u = el.src;
+  caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.open(k).then(function(c){ return c.delete(u); }); })); }).then(function(r){ if (r.indexOf(true) >= 0) location.reload(); }); } catch (e) { /* لا كاش */ } }</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous" onerror="sriRetry(this)" onload="try{sessionStorage.removeItem('sri-retry')}catch(e){}"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <script>
 "use strict";

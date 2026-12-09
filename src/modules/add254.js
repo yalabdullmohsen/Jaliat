@@ -85,7 +85,7 @@ async function cpmFlag(force){ if (!force && CPM.flag && Date.now() - CPM.flagAt
   CPM.flagAt = Date.now(); CPM.dataOn = CPM.flag?.on === true; return CPM.dataOn; }
 async function cpmSetFlag(on){ if (!cpmGM()) return toast("تفعيل إرسال البيانات لمدير الإدارة العامة فقط");
   const msg = on ? "تأكيد: تفعيل إرسال بيانات إنجاز المصرّحة (مقنّعة ومحدودة بصلاحيات كل موظف) إلى Microsoft 365 Copilot؟\nلا تفعّل إلا بعد التحقق من الترخيص والأذونات ونطاق اعتماد الوزارة." : "إيقاف إرسال بيانات إنجاز إلى Copilot (يبقى السؤال والسياق الوصفي فقط)؟";
-  if (!confirm(msg)) return;
+  if (!(await uiConfirm(msg, { title:on ? "تفعيل إرسال البيانات إلى Copilot" : "إيقاف إرسال البيانات", ok:on ? "تفعيل" : "إيقاف", tone:"warn" }))) return;
   const r = await setSave("copilot_data_enabled", { on, by:S.me.id, by_name:S.me.name || "", at:new Date().toISOString(), basis:on ? "تحقق المدير من الترخيص والأذونات ونطاق الاعتماد" : "إيقاف" });
   if (r?.error) return toast("تعذّر الحفظ: " + (r.error.message || "غير مصرح"));
   cpmLog({ kind:on ? "تفعيل البيانات" : "إيقاف البيانات" }); await cpmFlag(true); toast(on ? "فُعّل إرسال البيانات المصرّحة" : "أُوقف إرسال البيانات"); cpmPaint(); }

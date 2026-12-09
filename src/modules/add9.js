@@ -168,4 +168,4 @@ document.addEventListener("change", ev => { if (ev.target.id === "srgov") { SR.g
 document.addEventListener("keydown", ev => { if (ev.key === "Escape" && SR.pop) srPopClose(); });
 const _palAll9 = palAll;
 palAll = function(){ const A = _palAll9(); A.splice(2, 0, { g:"إجراءات", t:"كشف مكافآت الخطباء", s:"تسجيل خطب الجمعة والكشف الشهري", ic:"i-mic", run:() => go("rewards"), txt:"مكافات مكافآت خطباء خطبة جمعة كشف رواتب" }); return A; };
-const _boot9s = boot9; boot9 = function(){ _boot9s(); srLoad().then(srLive).catch(() => {}); };
+const _boot9s = boot9; boot9 = function(){ _boot9s(); srLoad().then(srLive).catch(e => (logErr("add9", e))); };

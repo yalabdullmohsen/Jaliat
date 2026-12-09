@@ -3,7 +3,7 @@ const OCR = { worker:null, loading:null };
 function loadTesseract(){
   if (window.Tesseract) return Promise.resolve();
   if (OCR.loading) return OCR.loading;
-  OCR.loading = new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"; s.onload = res; s.onerror = () => { OCR.loading = null; rej(new Error("load")); }; document.head.appendChild(s); });
+  OCR.loading = new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"; sriApply(s); s.onload = res; s.onerror = () => { OCR.loading = null; rej(new Error("load")); }; document.head.appendChild(s); });
   return OCR.loading;
 }
 async function getWorker(progress){
@@ -122,7 +122,7 @@ async function ocrRun(file){
 }
 function ocrNote(){
   const o = S.ocr; if (!o || !$(".drawer-b")) return;
-  $(".drawer-b").insertAdjacentHTML("afterbegin", `<details class="ocr-src"><summary>${icon("i-cam", 15)} عُبّئ من صورة، اضغط لعرض الصورة والنص المقروء</summary><img src="${o.preview}" alt=""><pre>${esc(o.text.trim())}</pre></details>`);
+  $(".drawer-b").insertAdjacentHTML("afterbegin", `<details class="ocr-src"><summary>${icon("i-cam", 15)} عُبّئ من صورة، اضغط لعرض الصورة والنص المقروء</summary><img src="${esc(o.preview)}" alt=""><pre>${esc(o.text.trim())}</pre></details>`);
   const miss = []; const v = readAct(); if (!v.comm) miss.push("الجالية"); if (!v.mosque) miss.push("المسجد"); if (!v.days.length) miss.push("اليوم"); if (!v.lect) miss.push("المحاضر");
   if (miss.length) $(".ocr-src").insertAdjacentHTML("afterend", `<div class="check warn"><b>أكمل يدويًا</b><span>لم يُتعرّف من الصورة على: ${miss.join("، ")}</span></div>`);
 }
@@ -130,7 +130,7 @@ function ocrReview(){
   const o = S.ocr; S.form = { kind:"ocr" };
   const line = a => [a.comm, a.mosque ? "مسجد " + (mosBy[a.mosque]?.name || "") : "", a.daily ? "يوميًا" : (a.days || []).map(d => DAYS[d]).join("، "), a.time, a.lect].filter(Boolean).join(" · ");
   openDrawer(`تعرّفتُ على ${arCount(o.acts.length, "نشاط", { acc:1 })} في الصورة`, `
-    <div class="ocr-prev sm"><img src="${o.preview}" alt=""></div>
+    <div class="ocr-prev sm"><img src="${esc(o.preview)}" alt=""></div>
     <div class="hint">حدّد الأنشطة المراد إضافتها. البيانات المشتركة: ${esc([o.acts[0].type, o.acts[0].doc ? "وثيقة " + o.acts[0].doc : "", o.acts[0].start ? fmt(o.acts[0].start) + " ← " + fmt(o.acts[0].end) : ""].filter(Boolean).join(" · "))}</div>
     <div class="list ocr-list">${o.acts.map((a, i) => `<label class="li"><input type="checkbox" data-oc="${i}" checked><span>${esc(line(a) || "—")}</span><button type="button" class="btn btn-ghost" data-oedit="${i}">مراجعة</button></label>`).join("")}</div>
     <details class="ocr-src"><summary>النص المقروء من الصورة</summary><pre>${esc(o.text.trim())}</pre></details>`,

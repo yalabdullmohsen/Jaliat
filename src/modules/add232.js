@@ -139,8 +139,8 @@ function p3Open(kind, id, opt){ if (kind === "kh") id = p3KhCanon(id);
   if (!p3Ent(kind, id)) return toast("السجل غير موجود أو غير متاح لحسابك");
   if (S.view !== "p360") P3.back = S.view; Object.assign(P3, { kind, id:String(id), tab:opt?.tab || "tl", fk:"", more:0 });
   if (typeof closeDrawer === "function" && !$("#drawer").hidden) closeDrawer();
-  if (kind === "kh" && typeof RH !== "undefined" && !RH.loaded && typeof rhLoad === "function") rhLoad().then(() => S.view === "p360" && render()).catch(() => {});
-  if (kind === "kh" && typeof SR !== "undefined" && !SR.loaded && typeof srLoad === "function") srLoad().then(() => S.view === "p360" && render()).catch(() => {});
+  if (kind === "kh" && typeof RH !== "undefined" && !RH.loaded && typeof rhLoad === "function") rhLoad().then(() => S.view === "p360" && render()).catch(e => (logErr("add232", e)));
+  if (kind === "kh" && typeof SR !== "undefined" && !SR.loaded && typeof srLoad === "function") srLoad().then(() => S.view === "p360" && render()).catch(e => (logErr("add232", e)));
   go("p360"); }
 const p360Open = p3Open;
 TITLES.p360 = "الملف الشامل";

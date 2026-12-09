@@ -16,7 +16,7 @@ async function odxWrite(dir, name, data){ const f = await dir.getFileHandle(name
 const odxStamp = () => fmtTime(new Date());
 async function odxBundle(){
   const { data, error } = await sb.rpc("team_backup"); if (error) throw error;
-  let xl = null; try { await loadXLSX(); } catch (_) { try { await loadXLSX(); } catch (_) {} }
+  let xl = null; try { await loadXLSX(); } catch (_) { try { await loadXLSX(); } catch (e) { logErr("add49", e); } }
   const js = new TextEncoder().encode(JSON.stringify(data));
   if (window.XLSX) { const wb = XLSX.utils.book_new(); wb.Workbook = { Views:[{ RTL:true }] };
   const flat = r => { const o = {}; const src = r.data && typeof r.data === "object" && !Array.isArray(r.data) ? { id:r.id, ...r.data } : r;
@@ -26,7 +26,7 @@ async function odxBundle(){
     if (t === "refs") { for (const r of rows) if (r.data?.list?.length) { const n = ("قائمة " + r.id).slice(0, 31); if (!used.has(n)) { used.add(n); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(r.data.list.map(x => typeof x === "object" ? flat(x) : { v:x })), n); } } continue; }
     const n = t.slice(0, 31); if (used.has(n)) continue; used.add(n); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.map(flat)), n); }
   xl = new Uint8Array(XLSX.write(wb, { type:"array", bookType:"xlsx" })); }
-  const sys = []; for (const f of ["index.html", "portal.html", "auth.html", "sw.js", "manifest.webmanifest", "README.md"]) { try { const r = await fetch(f, { cache:"no-store" }); if (r.ok) sys.push([f, new Uint8Array(await r.arrayBuffer())]); } catch (_) {} }
+  const sys = []; for (const f of ["index.html", "portal.html", "auth.html", "sw.js", "manifest.webmanifest", "README.md"]) { try { const r = await fetch(f, { cache:"no-store" }); if (r.ok) sys.push([f, new Uint8Array(await r.arrayBuffer())]); } catch (e) { logErr("add49", e); } }
   return { xl, js, sys, n:Object.values(data.tables || {}).reduce((a, r) => a + (r?.length || 0), 0), t:Object.keys(data.tables || {}).length }; }
 /* the files of one complete copy, written by any target (ministry OneDrive via Microsoft, or a OneDrive folder on the computer) */
 const XT59 = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -37,7 +37,7 @@ async function odxWriteAll(put, who){ const B = await odxBundle(), day = TODAY;
   await put("", "آخر حفظ.txt", new TextEncoder().encode(`نظام «إنجاز»، نسخة احتياطية كاملة\nآخر حفظ: ${odxStamp()}\nبواسطة: ${S.me?.name || ""}${who ? " (" + who + ")" : ""}\nالجداول: ${B.t} · السجلات: ${B.n}\n\n«آخر نسخة - كل البيانات.xlsx»: كل بيانات النظام، كل جدول في ورقة.\n«آخر نسخة - كل البيانات.json»: النسخة الكاملة للاسترجاع.\n«نسخ يومية»: نسخة لكل يوم.\n«ملفات النظام»: الموقع وبوابة إنجاز.\n`), "text/plain; charset=utf-8");
   return B; }
 async function odxDone(files, bytes, place){ ODX.last = new Date().toISOString(); await odxSet("last", ODX.last); ODX.place = place; await odxSet("place", place);
-  try { await odCfgSave({ last:ODX.last, files, acct:MS.account?.username || OD.cfg?.acct || "", by:S.me?.name || "", freq:"d1" }); } catch (_) {}
+  try { await odCfgSave({ last:ODX.last, files, acct:MS.account?.username || OD.cfg?.acct || "", by:S.me?.name || "", freq:"d1" }); } catch (e) { logErr("add49", e); }
   const { data } = await sb.from("od_saves").insert({ files, bytes, place, dept:S.me?.dept || "com_m" }).select().single(); if (data) ODX.saves = [data, ...ODX.saves.filter(s => s.id !== data.id)]; }
 /* 1) the ministry OneDrive account (Microsoft sign-in once; silent afterwards) */
 async function odxGraph(interactive){ if (typeof msReady !== "function" || !msReady()) throw new Error("signin");
@@ -83,7 +83,7 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-od
   if (k === "dl") return odxDownload(); if (k === "folder") return odxSave(true, "folder"); odxSave(true); });
 /* automatic: once a day for every employee when إنجاز opens (silent); if the sign-in expired, a single button appears */
 async function odxAuto(){ await odxLoad(); ODX.place = await odxGet("place");
-  if (!ODX.last) { await odCfgLoad().catch(() => {}); if (OD.cfg?.last) ODX.last = OD.cfg.last; }
+  if (!ODX.last) { await odCfgLoad().catch(e => (logErr("add49", e))); if (OD.cfg?.last) ODX.last = OD.cfg.last; }
   odxBadge(); if (!odxDue()) return;
   await odxSave(false); if (!odxDue()) return;
   if (!$("#odx-bar")) document.body.insertAdjacentHTML("beforeend", `<button type="button" id="odx-bar" data-odx="save">${ei("cloud")}احفظ نسخة اليوم في OneDrive</button>`); }
@@ -91,4 +91,4 @@ document.addEventListener("click", ev => { if (ev.target.closest("#odx-bar")) se
 /* the old admin-only uploader now uses the same complete copy */
 odAuto = async function(){}; odRun = function(manual){ return odxSave(!!manual); };
 const _boot959 = boot9; boot9 = function(){ _boot959(); setTimeout(() => odxAuto().catch(e => console.warn("odx auto", e)), 5000); };
-const _afterRender59 = afterRender; afterRender = function(v){ _afterRender59(v); odxBadge(); if (v === "odsave" && !ODX._l) { ODX._l = 1; Promise.all([odxLoad(), odxGet("place").then(p => ODX.place = p), odCfgLoad().catch(() => {})]).then(() => { if (!ODX.last && OD.cfg?.last) ODX.last = OD.cfg.last; if (S.view === "odsave") render(); }); } };
+const _afterRender59 = afterRender; afterRender = function(v){ _afterRender59(v); odxBadge(); if (v === "odsave" && !ODX._l) { ODX._l = 1; Promise.all([odxLoad(), odxGet("place").then(p => ODX.place = p), odCfgLoad().catch(e => (logErr("add49", e)))]).then(() => { if (!ODX.last && OD.cfg?.last) ODX.last = OD.cfg.last; if (S.view === "odsave") render(); }); } };

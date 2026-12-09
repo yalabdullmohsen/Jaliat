@@ -65,7 +65,7 @@ function extra(){
 
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]).replace(/^\/+/, "") || "index.html");
-    fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); r.end(b); }); }).listen(0);
+    fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); r.end(/index\.html$/.test(f) ? String(b).replace(/ integrity="[^"]*"/g, "") : b); }); }).listen(0);
   const base = `http://127.0.0.1:${srv.address().port}`;
   const b = await chromium.launch(), fail = [], shots = [];
   const open = async (w, h, mobile) => {
@@ -128,7 +128,7 @@ function extra(){
         await p.fill("#tx-acr", "قصير"); await p.click("[data-txac]"); await p.waitForTimeout(400);
         if (await p.evaluate(() => !!window.__DB.txClosed["ap:2607-4400"])) fail.push(`${w}: قُبل سبب أقصر من 5 أحرف`);
         await p.fill("#tx-acr", "موافقة قديمة قبل نظام التصاريح، تحقق القسم من انتهاء النشاط");
-        p.once("dialog", d => d.accept()); await p.click("[data-txac]"); await p.waitForTimeout(1200);
+        await p.click("[data-txac]"); /* v253: تأكيد داخل الواجهة بدل confirm() */ await p.click('dialog.ucf[open] button[value="ok"]'); await p.waitForTimeout(1200);
         if (!(await p.evaluate(() => !!window.__DB.txClosed["ap:2607-4400"]))) fail.push(`${w}: لم يُسجَّل الإغلاق الإداري`);
         const h2 = await p.locator('[data-txcls="hist"] .num').innerText().catch(() => "");
         if (h2.trim() !== "1") fail.push(`${w}: التاريخية بعد الإغلاق ${h2} بدل 1`);

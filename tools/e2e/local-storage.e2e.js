@@ -11,7 +11,7 @@ const A = "u5", B = "u1";   /* أ: موظف جاليات، ب: مدير النظ
 
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]).replace(/^\/+/, "") || "index.html");
-    fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); r.end(b); }); }).listen(0);
+    fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); r.end(/index\.html$/.test(f) ? String(b).replace(/ integrity="[^"]*"/g, "") : b); }); }).listen(0);
   const base = `http://127.0.0.1:${srv.address().port}`;
   const b = await chromium.launch(), errs = [], shots = [];
   const shot = async (p, f) => { const file = path.join(OUT, f); await p.screenshot({ path: file }); shots.push(file); };

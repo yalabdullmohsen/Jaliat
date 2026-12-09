@@ -54,7 +54,7 @@ if (typeof window !== "undefined") {
       const { data } = await sb.from("watheqa_sync_requests").select("*").eq("id", S.wqReq.id).maybeSingle();
       if (data) S.wqReq = data;
       await woSyncLoad();
-    } catch (_) {}
+    } catch (e) { logErr("add161", e); }
     if (!busy()) { clearInterval(timer); timer = null; S.wqStep = ""; }
     render();
   }

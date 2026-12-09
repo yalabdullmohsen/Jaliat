@@ -67,7 +67,7 @@ cfPanel = function(e){
     ${S.admin ? `<button type="button" class="btn btn-ghost" data-tkfrom="cf|${esc(e.id)}">أو أسند حل التعارض لموظف</button>` : ""}</div>`; };
 document.addEventListener("click", async ev => { const b = ev.target.closest("[data-cfstop]"); if (!b) return;
   if (!S.canWrite) return toast("صلاحيتك عرض فقط"); const id = b.dataset.cfstop, a = S.acts.get(id), e = S.byId.get(id); if (!a) return;
-  if (!confirm(`إيقاف النشاط #${e?.n ?? ""} لأنه مكرر؟ تصير حالته «ملغى» ويمكن إرجاعه بتعديل الحالة.`)) return;
+  if (!(await uiConfirm("تصير حالته «ملغى» ويمكن إرجاعه بتعديل الحالة.", { title:`إيقاف النشاط #${e?.n ?? ""} لأنه مكرر؟`, ok:"إيقاف النشاط", danger:true }))) return;
   try { await T.put("acts", id, { ...a, status:"ملغى" }); toast(`أُوقف النشاط #${e?.n ?? ""}`); closeDrawer(); } catch (err) { writeFail(err); } });
 const _prio87 = priorities;
 priorities = function(){ return _prio87().map(p => p.act?.l === "عرض الحل" ? { ...p, s:"افتح التعارض لترى ما يتعارض بالضبط وخطوات حله مع المنسق" } : p); };

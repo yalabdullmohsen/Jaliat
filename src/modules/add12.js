@@ -67,7 +67,7 @@ function bkForm(id, preset){
   const opt = `${[...new Set(HALLS.map(h => h.venue))].map(vn => `<optgroup label="${esc(vn)}">${HALLS.filter(h => h.venue === vn).map(h => `<option value="${h.id}"${h.id === v.hall ? " selected" : ""}>${esc(h.name)}</option>`).join("")}</optgroup>`).join("")}`;
   openDrawer(id ? "تفاصيل الحجز" : "حجز قاعة", `
     <div class="g2">${fld("bk-hall", "القاعة", `<select class="f" id="bk-hall"${ro}>${opt}</select>`)}${fld("bk-day", "التاريخ", `<input class="f" type="date" id="bk-day" value="${v.day}"${ro}>`)}</div>
-    <div class="g3">${fld("bk-from", "من الساعة", `<input class="f" type="time" id="bk-from" value="${v.t_from}" step="900"${ro}>`)}${fld("bk-to", "إلى الساعة", `<input class="f" type="time" id="bk-to" value="${v.t_to}" step="900"${ro}>`)}${fld("bk-st", "الحالة", sel("bk-st", ["مؤكد", "مبدئي", "ملغى"], v.status).replace("<option value=\"\">—</option>", ""))}</div>
+    <div class="g3">${fld("bk-from", "من الساعة", `<input class="f" type="time" id="bk-from" value="${esc(v.t_from)}" step="900"${ro}>`)}${fld("bk-to", "إلى الساعة", `<input class="f" type="time" id="bk-to" value="${esc(v.t_to)}" step="900"${ro}>`)}${fld("bk-st", "الحالة", sel("bk-st", ["مؤكد", "مبدئي", "ملغى"], v.status).replace("<option value=\"\">—</option>", ""))}</div>
     <div id="bk-av"></div>
     ${fld("bk-title", "عنوان الفعالية", `<input class="f" id="bk-title" value="${esc(d.title || "")}" placeholder="مثال: محاضرة للجالية الفلبينية"${ro}>`)}
     <div class="g2">${fld("bk-type", "نوع الفعالية", sel("bk-type", BK_TYPES, d.type))}${fld("bk-comm", "الجالية", sel("bk-comm", commNames, d.comm))}</div>

@@ -1,0 +1,35 @@
+/* v253 UX-01: نافذة التأكيد الموحدة (بهوية النظام) + DATA-05: فحص ما قبل تصدير كشف المكافآت */
+dialog.ucf{border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:0;background:var(--color-surface);color:var(--color-text);box-shadow:var(--shadow-raised);width:min(460px,calc(100vw - 32px));max-height:min(86vh,720px);overflow:auto;font-family:var(--font-body)}
+dialog.ucf::backdrop{background:color-mix(in srgb,var(--color-text) 38%,transparent);backdrop-filter:blur(2px)}
+dialog.ucf.ucf-wide{width:min(620px,calc(100vw - 32px))}
+.ucf-f{display:grid;gap:12px;padding:22px 22px 18px;margin:0}
+.ucf-h{display:flex;align-items:flex-start;gap:12px}
+.ucf-ic{flex:none;width:40px;height:40px;border-radius:var(--radius-pill);display:grid;place-items:center;background:var(--color-primary-soft);color:var(--color-primary)}
+.ucf-ic svg{width:20px;height:20px}
+.ucf.danger .ucf-ic{background:var(--color-danger-soft);color:var(--color-danger)}
+.ucf.warn .ucf-ic{background:var(--color-warning-soft);color:var(--color-warning)}
+.ucf-t{margin:0;font-family:var(--font-display);font-size:var(--fs-lg);line-height:1.5;color:var(--color-text)}
+.ucf-m{margin:4px 0 0;font-size:var(--fs-md);line-height:1.8;color:var(--color-text-muted);white-space:pre-line}
+.ucf-x:empty{display:none}
+.ucf-a{display:flex;gap:8px;justify-content:flex-start;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--color-border-subtle)}
+.ucf-a .btn{min-height:42px;min-width:96px;justify-content:center}
+dialog.ucf .ucf-a .btn.btn-danger{background:var(--color-danger);border-color:var(--color-danger);color:var(--color-on-primary)}
+dialog.ucf .ucf-a .btn.btn-danger:hover{background:color-mix(in srgb,var(--color-danger) 86%,var(--color-text))}
+.ucf .btn:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+/* قائمة أسباب منع التصدير */
+.xp-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.xp-l li{display:grid;gap:2px;padding:10px 12px;border-radius:var(--radius-md);background:var(--color-danger-soft);border-inline-start:3px solid var(--color-danger)}
+.xp-l li b{font-size:var(--fs-sm);color:var(--color-text)}
+.xp-l li span{font-size:var(--fs-xs);color:var(--color-text-muted);line-height:1.7}
+.xp-d{display:grid;gap:6px;padding:12px;border-radius:var(--radius-md);border:1px dashed var(--color-warning);background:var(--color-warning-soft)}
+.xp-d label{font-size:var(--fs-sm);font-weight:600}
+.xp-d textarea{width:100%;min-height:64px;resize:vertical}
+.xp-err{font-size:var(--fs-xs);font-weight:600;color:var(--color-danger)}.xp-err:empty{display:none}
+.xp-d textarea[aria-invalid="true"]{border-color:var(--color-danger)}
+.xp-d .s{font-size:var(--fs-xs);color:var(--color-text-muted)}
+.xp-ok{font-size:var(--fs-sm);color:var(--color-text-muted)}
+@media (max-width:560px){
+  dialog.ucf,dialog.ucf.ucf-wide{width:calc(100vw - 20px);max-height:calc(100dvh - 24px)}
+  .ucf-f{padding:18px 16px 14px}
+  .ucf-a .btn{flex:1 1 100%}
+}

@@ -57,7 +57,7 @@ afterRender = function(v){ _afterRender101(v); if (v !== "fsched" && v !== "khat
   if (v !== "fsched" || !S.canWrite) return;
   document.querySelectorAll(".fs-tb tbody tr[data-khid]").forEach(tr => { const a = tr.querySelector(".fs-a"); if (!a || a.querySelector("[data-ksopen]")) return;
     const sw = KS.swaps.get(tr.dataset.fri + "|" + tr.dataset.khid);
-    a.insertAdjacentHTML("afterbegin", `<button type="button" class="btn btn-ghost ks-b" data-ksopen="${tr.dataset.fri}|${esc(tr.dataset.khid)}">استبدال الخطيب</button>${sw ? `<span class="chip gold" title="${esc(sw.orig_name)}">${esc(sw.reason)}</span>` : ""}`); }); };
+    a.insertAdjacentHTML("afterbegin", `<button type="button" class="btn btn-ghost ks-b" data-ksopen="${esc(tr.dataset.fri)}|${esc(tr.dataset.khid)}">استبدال الخطيب</button>${sw ? `<span class="chip gold" title="${esc(sw.orig_name)}">${esc(sw.reason)}</span>` : ""}`); }); };
 
 /* قائمة خطباء الاحتياط لكل جالية في تبويب «الخطباء» */
 const _vKhatibs101 = vKhatibs;

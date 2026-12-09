@@ -2,7 +2,7 @@
    للمدير فقط. الخادم: issue_edge_token() يعيد النص مرة واحدة ويحفظه مُجزّأً؛ إصدار جديد يلغي السابق. لا يُخزَّن النص في إنجاز. */
 async function edgeTokenIssue(){
   if (!S.admin) return toast("للمدير فقط");
-  if (!confirm("إصدار مفتاح جديد لسكربت سهل؟ أي مفتاح سابق لك يتوقف فورًا.")) return;
+  if (!(await uiConfirm("أي مفتاح سابق لك يتوقف فورًا.", { title:"إصدار مفتاح جديد لسكربت سهل؟", ok:"إصدار المفتاح", tone:"warn" }))) return;
   const { data, error } = await sb.rpc("issue_edge_token"); if (error || !data) return toast("تعذّر إصدار المفتاح");
   openDrawer("مفتاح سكربت سهل", `<div class="panel"><p>انسخ المفتاح والصقه في نافذة السكربت عند فتح صفحة الطلبات في لوحة التحكم. يظهر هنا مرة واحدة ولا يُحفظ في إنجاز.</p>
     <div dir="ltr" style="font:600 12px/1.6 monospace;word-break:break-all;padding:10px;border:1px solid var(--line,#ddd);border-radius:8px;user-select:all">${esc(data)}</div>
