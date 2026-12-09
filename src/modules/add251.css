@@ -1,0 +1,122 @@
+/* ================= v251: النقلة البصرية الثالثة: مؤسسي هادئ، تسلسل واضح، ازدحام أقل =================
+   طبقة مكوّنات مشتركة تسري على كل الشاشات، بالرموز من tokens.css وحدها (لا ألوان مباشرة ولا !important):
+   1) شبكة مسافات ثابتة للمحتوى  2) رأس الصفحة  3) مكوّن المؤشر الموحد  4) الأقسام بحدود أقل وظل واحد
+   5) الرئيسية المركّزة  6) القائمة الجانبية والتنقل  7) الأدراج والنماذج  8) الأجهزة اللوحية والجوال */
+
+/* ---------- 1) إيقاع ثابت بين أقسام الشاشات الكبيرة ---------- */
+body[data-view="exec"] #view>*+*,body[data-view="txc"] #view>*+*,body[data-view="radar"] #view>*+*,body[data-view="myinbox"] #view>*+*,
+body[data-view="oblig"] #view>*+*,body[data-view="p360"] #view>*+*,body[data-view="report"] #view>*+*,body[data-view="stats"] #view>*+*{margin-top:var(--space-4)}
+body[data-view] #view>[hidden]{display:none}
+
+/* ---------- 2) رأس الصفحة الموحد: العنوان في الشريط العلوي، والوصف والإجراءات هنا بلا إطار ---------- */
+.pg-h{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap;margin:0 0 var(--space-4);padding:0 2px}
+.pg-d{margin:0;color:var(--color-text-muted);font-size:var(--fs-md);line-height:1.7;max-width:72ch}
+/* الرؤوس القائمة تأخذ اللغة نفسها: بلا تدرج ولا إطار ولا ظل، والعنوان بحجم عنوان القسم */
+:root .ex-top,:root .ib-head{background:none;border:0;box-shadow:none;border-radius:0;padding:0 2px var(--space-3);border-bottom:1px solid var(--color-border-subtle)}
+:root .ex-kick,:root .ib-head h2,:root .ib-head h3{font-size:var(--fs-xl);color:var(--color-text);font-weight:700}
+:root .ex-sum,:root .ib-head .s,:root .ib-head p{color:var(--color-text-muted);font-size:var(--fs-sm)}
+
+/* ---------- 3) مكوّن المؤشر الموحد: سطح خفيف بلا حد، الرقم بلون دلالي مقتصد ومؤشر جانبي رفيع ---------- */
+:root .ex-t,:root .ws-k,:root .rd2-m,:root .ht-s,:root .kpi,:root .mc96-i,:root .ws-mi{
+  background:var(--color-surface-2);border:0;border-inline-start:3px solid transparent;border-radius:var(--radius-md);box-shadow:none;
+  padding:var(--space-3) var(--space-4);text-align:start;min-width:0;transition:background-color .15s,border-color .15s}
+:root .ex-t:hover,:root .ws-k:hover,:root .ht-s:hover,:root .kpi:hover,:root .mc96-i:hover,:root .ws-mi:hover{background:color-mix(in srgb,var(--color-primary-soft) 70%,var(--color-surface-2))}
+:root .ex-l,:root .ws-k span,:root .rd2-m span,:root .ws-mi span{font-size:var(--fs-xs);font-weight:600;color:var(--color-text-muted);line-height:1.45}
+:root .ex-n,:root .ws-k b,:root .rd2-m b,:root .ws-mi b{font-size:var(--fs-2xl);font-weight:700;line-height:1.2;color:var(--color-text)}
+:root .ex-t.bad,:root .ws-k.bad,:root .rd2-m.bad{border-inline-start-color:var(--color-danger);background:var(--color-surface-2)}
+:root .ex-t.warn,:root .ws-k.warn,:root .rd2-m.warn{border-inline-start-color:var(--color-warning);background:var(--color-surface-2)}
+:root .ex-t.gold{border-inline-start-color:var(--color-accent);background:var(--color-surface-2)}
+:root .ex-t.ok,:root .rd2-m.ok{border-inline-start-color:var(--color-success)}
+:root .ex-t.bad .ex-n,:root .ws-k.bad b,:root .rd2-m.bad b{color:var(--color-danger)}
+:root .ex-t.warn .ex-n,:root .ws-k.warn b,:root .rd2-m.warn b{color:var(--color-warning)}
+:root .ex-t.ok .ex-n,:root .rd2-m.ok b{color:var(--color-success)}
+:root .rd2-ms{gap:var(--space-3)}
+
+/* ---------- 4) الأقسام: حد واحد خفيف، ظل البطاقة الموحد، عنوان القسم بتسلسل واضح ---------- */
+:root .ex-sec{border:1px solid var(--color-card-border);box-shadow:var(--shadow-card);border-radius:var(--radius-md);padding:var(--space-4) var(--space-5) var(--space-5);gap:var(--space-4)}
+:root .ex-h{border-bottom:0;padding-bottom:0}
+:root .ex-h h3{font-size:var(--fs-lg)}
+:root .ex-grid{gap:var(--space-4)}
+:root .ws-col{background:var(--color-surface-2);border:0;border-radius:var(--radius-md);padding:var(--space-3)}
+:root .ws-i{background:var(--color-surface)}
+:root .ws-today{background:var(--color-surface);border-color:var(--color-card-border)}
+:root .ws-h h2,:root .ws-h h3{color:var(--color-text)}
+:root .ws-h h2{font-size:var(--fs-xl)}
+
+/* ---------- 5) الرئيسية المركّزة ---------- */
+.ws-top{gap:var(--space-4);margin-bottom:var(--space-4)}
+.ws-top>.panel{margin:0}
+.ws-ha{display:flex;gap:var(--space-2);flex:none;flex-wrap:wrap}
+.ws-h{align-items:center}
+.ws-mo{display:flex;flex-wrap:wrap;gap:var(--space-2);padding:0 var(--space-4) var(--space-2)}
+:root .ws-mi{display:flex;align-items:baseline;gap:var(--space-2);padding:6px var(--space-3);font:inherit;cursor:pointer;color:var(--color-text);border-inline-start:0}
+:root .ws-mi b{font-size:var(--fs-lg)}
+.ws-kg{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.ws251-st .ht-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--space-3);padding:2px var(--space-4) var(--space-4);margin:0}
+/* ملخص المساعد: سطر داخل الإحاطة */
+.rd-brief .ai251{margin:0 var(--space-4) var(--space-2);border:0;box-shadow:none;background:var(--color-surface-2);border-radius:var(--radius-sm)}
+.rd-brief .ai251>.panel-b{padding:var(--space-2) var(--space-3);display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}
+.rd-brief .ai251 .ai-h{margin:0;display:flex;align-items:center;gap:var(--space-3)}
+.rd-brief .ai251 .ai-h>b{font-size:var(--fs-sm)}
+.rd-brief .ai251 .s{font-size:var(--fs-sm);color:var(--color-text-muted)}
+.rd-brief .ai251 .ai-lines{flex-basis:100%;margin:0}
+.rd-side>.rd-col[hidden]{display:none}
+.hm-store{display:none}
+#drawer .prio251>.panel{border:0;box-shadow:none;margin:0}
+#drawer .prio251>.panel>.panel-h{display:none}
+
+/* ---------- 6) القائمة الجانبية: تسلسل المجموعات، أيقونات وعدادات موحدة ---------- */
+#side .nav .ng230{margin-top:var(--space-3)}
+#side .nav .ng230:first-of-type{margin-top:var(--space-1)}
+#side .nav .ng230>.sep230{font-size:var(--fs-2xs);letter-spacing:.02em;text-transform:none;padding-block:6px 4px;color:var(--color-nav-label)}
+#side .nav .ng230.cur230>.sep230{color:var(--color-accent)}
+#side .nav .ng-b button[data-nav],#side .nav .ng-b button[data-ext]{min-height:36px;border-radius:var(--radius-sm);gap:10px}
+#side .nav .ng-b button>svg{width:18px;height:18px;flex:none;stroke-width:1.75}
+#side .nav .ng-b button:not([aria-current="page"]):hover{background:color-mix(in srgb,var(--color-primary-soft) 60%,transparent)}
+#side .nav .nb,#side .nav .ng-n{min-width:20px;height:20px;padding:0 6px;font-size:var(--fs-2xs);font-weight:700;line-height:20px;display:inline-grid;place-items:center}
+/* الشريط السفلي للجوال: نفس لغة الحالة النشطة */
+.tabbar button svg{width:20px;height:20px;stroke-width:1.75}
+.tabbar button .nb{min-width:18px;height:18px;font-size:10px}
+
+/* ---------- 7) الأدراج والنماذج: رأس وتذييل ثابتان، ترتيب ثابت للأزرار ---------- */
+.drawer-h{position:sticky;top:0;z-index:2;background:var(--color-surface);min-height:60px;padding-block:var(--space-3)}
+.drawer-h h3{font-size:var(--fs-lg);font-weight:700;color:var(--color-text);line-height:1.45}
+.drawer-h .x{width:36px;height:36px;border-radius:var(--radius-sm);display:grid;place-items:center;flex:none}
+.drawer-h .x:hover{background:var(--color-surface-2)}
+.drawer-b{gap:var(--space-4)}
+.drawer-f{position:sticky;bottom:0;background:var(--color-surface);gap:var(--space-2);padding-block:var(--space-3)}
+.drawer-f:empty{display:none}
+/* الأساسي أولًا (يمين)، ثم الثانوية، ثم الإغلاق والحذف في الطرف الآخر */
+.drawer-f>.btn-primary,.drawer-f>.btn-done,.drawer-f>.btn-ok{order:-1}
+.drawer-f>[data-close]{order:8;margin-inline-start:auto}
+.drawer-f>.btn-danger,.drawer-f>.bad-t,.drawer-f>:has(>.btn-danger){order:9}
+.drawer-f>[data-close]~.btn-danger,.drawer-f>[data-close]~.bad-t{margin-inline-start:0}
+.drawer .fld>label{font-size:var(--fs-xs);font-weight:600;color:var(--color-text-muted);margin-bottom:6px}
+.drawer .fld .hint{font-size:var(--fs-xs);color:var(--color-text-subtle)}
+
+/* ---------- 8) الأجهزة اللوحية والجوال ---------- */
+@media (max-width:1100px){
+  :root .ex-sec{padding:var(--space-4)}
+  .ws-g{gap:var(--space-3)}
+}
+@media (max-width:900px){
+  :root .ex-sec{grid-column:span 12}
+}
+@media (max-width:700px){
+  .pg-d{font-size:var(--fs-sm)}
+  .ws-mo{padding:0 var(--space-3) var(--space-2)}
+  .ws-h{flex-wrap:wrap}
+  /* الأدراج بملء الشاشة */
+  :root #drawer{width:100%;max-width:100%;inset:0;border-radius:0;height:100dvh}
+  .drawer-h{min-height:56px;padding-inline:var(--space-4)}
+  .drawer-f{padding-bottom:calc(var(--space-3) + env(safe-area-inset-bottom))}
+  .drawer-f>.btn-primary,.drawer-f>.btn-done,.drawer-f>.btn-ok{flex:1 1 auto;justify-content:center}
+  :root .ex-n,:root .ws-k b,:root .rd2-m b{font-size:var(--fs-xl)}
+  :root .ex-t,:root .ws-k,:root .rd2-m{padding:10px var(--space-3)}
+}
+@media (prefers-reduced-motion:reduce){:root .ex-t,:root .ws-k,:root .ws-mi{transition:none}}
+body[data-view] #view>.vg-bar+.pg-h{margin-top:0}
+/* غرفة التحكم: الرأس والمؤشرات باللغة نفسها */
+:root .cr-bar{background:none;border:0;border-bottom:1px solid var(--color-border-subtle);border-radius:0;padding:0 2px var(--space-3)}
+:root .kpi.cr-k{border:0;box-shadow:none;background:var(--color-surface-2);border-radius:var(--radius-md)}
+:root .kpi.cr-k>b{color:var(--k,var(--color-text))}

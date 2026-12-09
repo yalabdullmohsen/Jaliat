@@ -287,8 +287,8 @@ tbody td{border-bottom:1px solid var(--line-2)}
 .side-lt #side .nav button{color:#3A352B!important;font-weight:500}
 .side-lt #side .nav button svg{color:var(--pal-orange-48)!important;stroke:var(--pal-orange-48)}
 .side-lt #side .nav button:hover{background:#F6F1E6!important;color:var(--color-nav-text)!important}
-.side-lt #side .nav button[aria-current="page"]{background:var(--color-nav-active)!important;color:var(--color-on-primary)!important;font-weight:700;box-shadow:0 8px 18px -10px var(--pal-green-18-a70)!important}
-.side-lt #side .nav button[aria-current="page"] svg{color:var(--pal-gold-64)!important;stroke:var(--pal-gold-64)!important}
+.side-lt #side .nav button[aria-current="page"]{background:var(--color-primary-soft)!important;color:var(--color-primary-strong)!important;font-weight:700;box-shadow:inset -3px 0 0 var(--color-accent)!important}
+.side-lt #side .nav button[aria-current="page"] svg{color:var(--color-primary)!important;stroke:var(--color-primary)!important}
 .side-lt #side .nav .sep,.side-lt #side .nav .ng:not(.cl)>.sep{color:var(--color-nav-label)!important;font-size:var(--fs-xs);font-weight:700}
 .side-lt #side .nav .ng-b{border-inline-start-color:var(--pal-gold-88)}
 .side-lt #side .nav-q input{background:var(--color-band)!important;border:1px solid transparent!important;color:var(--color-nav-text)}
@@ -326,7 +326,7 @@ tbody td{border-bottom:1px solid var(--line-2)}
 .side-dk #side .nav button{color:#D6CFBF!important;font-weight:500}
 .side-dk #side .nav button svg{color:var(--pal-gray-51)!important;stroke:var(--pal-gray-51)}
 .side-dk #side .nav button:hover{background:var(--pal-gray-12-3)!important;color:var(--pal-white)!important}
-.side-dk #side .nav button[aria-current="page"]{background:var(--color-nav-active)!important;color:var(--pal-white)!important;font-weight:700;box-shadow:0 8px 18px -10px rgba(0,0,0,.8)!important}
+.side-dk #side .nav button[aria-current="page"]{background:var(--color-primary-soft)!important;color:var(--color-text)!important;font-weight:700;box-shadow:inset -3px 0 0 var(--color-accent)!important}
 .side-dk #side .nav button[aria-current="page"] svg{color:var(--pal-gold-64)!important;stroke:var(--pal-gold-64)!important}
 .side-dk #side .nav .sep,.side-dk #side .nav .ng:not(.cl)>.sep{color:var(--pal-gray-51)!important;font-size:var(--fs-xs);font-weight:700}
 .side-dk #side .nav .ng-b{border-inline-start-color:var(--pal-gray-15)}
