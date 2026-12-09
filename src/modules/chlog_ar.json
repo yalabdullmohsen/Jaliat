@@ -34,5 +34,6 @@
 "v208: temporary khatib for a period per mosque, auto-ends, Fridays recorded to rewards automatically": "زر «خطيب مؤقت وملاحظات» في جدول الخطباء: خطيب مؤقت لفترة محددة يظهر في جدول الجمعة، وتُسجَّل له خطبه في المكافآت تلقائيًا، وينتهي بانتهاء الفترة",
 "v209: larger, clearer Friday cell window with notes, temporary khatib and swap details": "نافذة خانة الجمعة صارت أكبر وأوضح وسط الشاشة: المسجد والجمعة والجالية، والتسجيل الحالي وملاحظته، والخطيب المؤقت أو الاستبدال وسببه، والخيارات بأسماء كاملة",
 "v210: softer khatibs table separators and title accent": "جدول خطباء الجاليات أوضح: فواصل المجموعات بلون أخضر هادئ بدل الخط البني، وتناوب الصفوف أنظف، وعنوان الجدول بخط ذهبي قصير",
-"v209b: temporary khatib and notes button inside the Friday cell window in records and rewards": "زر «خطيب مؤقت وملاحظات» داخل نافذة خانة الجمعة في «السجل والمكافآت»، وتبدأ الفترة من تاريخ الجمعة المضغوطة"
+"v209b: temporary khatib and notes button inside the Friday cell window in records and rewards": "زر «خطيب مؤقت وملاحظات» داخل نافذة خانة الجمعة في «السجل والمكافآت»، وتبدأ الفترة من تاريخ الجمعة المضغوطة",
+"v207c: temporary khatib pickers show the full eligible list grouped (community backups, community approved, approved without community)": "اختيار الخطيب المؤقت يعرض القائمة كاملة مقسّمة: احتياط مساجد الجالية، ومعتمدو الجالية بلا مسجد، والمعتمدون بلا مسجد ولا جالية، والبحث يصفّيها"
 }

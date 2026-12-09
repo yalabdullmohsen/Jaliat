@@ -79,10 +79,13 @@ async function kdbSave(){ const F = S.form; if (F?.kind !== "kdb") return; const
   KS.reserve = (KS.reserve || []).filter(x => x.id !== data.id).concat(data); closeDrawer(); render(); toast("حُفظ في قاعدة الخطباء ✓"); }
 
 /* ---------- الخطيب المؤقت بالبحث ---------- */
+/* (طلب يوسف 09/12/2026) قائمة كاملة مقسّمة بلا حد أعلى: احتياط الجالية، ثم معتمدو الجالية، ثم المعتمدون بلا مسجد ولا جالية؛ والبحث يصفّيها */
 function kdbPick(khId, q, attr, excl){ const L = kdbEligible(khId).filter(p => !excl || fsName(p.name) !== excl), k = S.khatibs.get(khId) || {}, s = nkey(q || "");
-  const R = L.filter(p => !s || nkey([p.name, p.cid, p.phone].join(" ")).includes(s)).slice(0, 8);
   if (!L.length) return `<div class="s kdb-none">لا يوجد خطيب مؤهل من جالية ${esc(kdbGrp(k.comm))}. أضفه من «قاعدة الخطباء» (احتياط أو معتمد بلا مسجد).</div>`;
-  return R.map((p, i) => `<button type="button" class="li kdb-pk" ${attr}="${esc(p.key)}"><span><b>${esc(p.name)}</b> <span class="chip ${KDB_CAT[p.cat][1]}">${KDB_CAT[p.cat][0]}</span><br><span class="s">${esc([p.roles.map(r => r.mosque).join("، "), p.cat === "res" && !p.comms.size ? "جالية غير محددة، يُربط بجالية هذا المسجد عند اختياره" : "", p.cid].filter(Boolean).join(" · "))}</span></span></button>`).join("") || `<div class="s">لا نتيجة لهذا البحث</div>`; }
+  const R = L.filter(p => !s || nkey([p.name, p.cid, p.phone, ...p.roles.map(r => r.mosque)].join(" ")).includes(s));
+  const G = [["احتياط مساجد الجالية", R.filter(p => p.cat === "bak")], [`معتمدون من الجالية بلا مسجد`, R.filter(p => p.cat === "res" && p.comms.size)], ["معتمدون بلا مسجد ولا جالية محددة (يُربط بجالية هذا المسجد عند اختياره)", R.filter(p => p.cat === "res" && !p.comms.size)]].filter(([, x]) => x.length);
+  const item = p => `<button type="button" class="li kdb-pk" ${attr}="${esc(p.key)}"><span><b>${esc(p.name)}</b> <span class="chip ${KDB_CAT[p.cat][1]}">${KDB_CAT[p.cat][0]}</span><br><span class="s">${esc([p.roles.map(r => r.mosque).join("، "), p.phone, p.cid].filter(Boolean).join(" · "))}</span></span></button>`;
+  return G.length ? `<div class="s kdb-cnt">${R.length} خطيب${s ? " مطابق" : " مؤهل"} من ${L.length}</div>` + G.map(([t, x]) => `<div class="kdb-gh">${t} <span class="chip">${x.length}</span></div>${x.map(item).join("")}`).join("") : `<div class="s">لا نتيجة لهذا البحث</div>`; }
 /* تسجيل الخطب: «خطيب بديل» يُختار بالبحث */
 const _srPop207 = srPop;
 srPop = function(btn){ _srPop207(btn); const p = SR.pop; if (!p) return; const box = p.querySelector(".sr-other"); if (!box) return;
@@ -124,4 +127,4 @@ function kdbNavBtn(){ const nav = $("#nav"); if (!nav || nav.querySelector('[dat
   a.insertAdjacentHTML("afterend", `<button data-nav="khdb"${a.hidden ? " hidden" : ""}><svg><use href="#i-users"/></svg><span>قاعدة الخطباء</span></button>`); }
 const _afterRender207 = afterRender;
 afterRender = function(v){ kdbNavBtn(); _afterRender207(v); };
-{ const st = document.createElement("style"); st.textContent = `.kdb-res{display:flex;flex-direction:column;gap:6px;margin-top:6px;max-height:260px;overflow:auto}.kdb-pk{text-align:start;width:100%}.kdb-box{display:block}.kdb-none{padding:8px;line-height:1.7}.sr-pop .kdb-res{max-height:200px}.kdb-t td:nth-child(4),.kdb-t td:nth-child(5){white-space:normal;min-width:110px;max-width:200px}.kdb-t td{white-space:normal}`; document.head.appendChild(st); }
+{ const st = document.createElement("style"); st.textContent = `.kdb-res{display:flex;flex-direction:column;gap:6px;margin-top:6px;max-height:260px;overflow:auto}.kdb-pk{text-align:start;width:100%}.kdb-box{display:block}.kdb-none{padding:8px;line-height:1.7}.sr-pop .kdb-res{max-height:200px}.drawer .kdb-res{max-height:55vh;border:1px solid var(--line);border-radius:12px;padding:6px}.kdb-gh{font-weight:700;font-size:13px;color:var(--primary);margin:8px 2px 2px;display:flex;align-items:center;gap:6px}.kdb-cnt{margin:2px}.kdb-t td:nth-child(4),.kdb-t td:nth-child(5){white-space:normal;min-width:110px;max-width:200px}.kdb-t td{white-space:normal}`; document.head.appendChild(st); }
