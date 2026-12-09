@@ -4,6 +4,7 @@ name: فحص إنجاز
 on:
   push:
     branches: [main]
+  workflow_call:
   pull_request:
   schedule:
     # فحص صيانة أسبوعي (الخميس 10:17 مساءً بتوقيت الكويت): يرسل GitHub بريدًا للمالك عند أي فشل
@@ -35,6 +36,9 @@ jobs:
       - name: الاختبارات الآلية (tools/tests، ENJ-QA-01)
         if: always()
         run: node --test tools/tests/*.test.js
+      - name: فحص البيانات الحساسة والأسرار (tools/pii_scan.py)
+        if: always()
+        run: python3 tools/pii_scan.py
   live:
     # المواقع المنشورة تعمل فعلًا: إنجاز يرد 200 بنسخته الحالية، وخريطة zadigi.com غير فارغة وروابطها صفحات حية
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'

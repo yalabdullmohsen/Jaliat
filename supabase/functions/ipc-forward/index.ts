@@ -1,7 +1,7 @@
-// مفتاح x-key محفوظ في Supabase Vault (sahl_client_key) ويُقرأ عبر public.edge_client_key (service_role فقط)
+// المصادقة (ENJ-SEC-02): x-token مفتاح شخصي للمدير يُصدر من إنجاز ويُحفظ مُجزّأً في edge_client_tokens؛ x-key المشترك القديم (Vault: sahl_client_key) مرحلي ويُلغى بحذفه من Vault
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const ORIGIN='https://eservices-cp.awqaf.gov.kw';
-const cors={'access-control-allow-origin':ORIGIN,'access-control-allow-headers':'content-type,x-key','access-control-allow-methods':'POST,OPTIONS'};
+const cors={'access-control-allow-origin':ORIGIN,'access-control-allow-headers':'content-type,x-key,x-token','access-control-allow-methods':'POST,OPTIONS'};
 const BASE='https://ipcsystem.org';
 const enc=new TextEncoder();
 const j=(o:any,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{...cors,'content-type':'application/json'}});
@@ -9,11 +9,14 @@ async function hmac(secret:string,msg:string){const k=await crypto.subtle.import
 const str=(v:any,n=255)=>typeof v==='string'&&v.trim()?v.trim().slice(0,n):undefined;
 const sb=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false}});
 let KEY:string|null=null;
-async function key(){if(KEY)return KEY;const {data,error}=await sb.rpc('edge_client_key');if(error||!data)throw new Error('key');KEY=String(data);return KEY;}
+async function key(){const {data,error}=await sb.rpc('edge_client_key');if(error||!data)throw new Error('key');KEY=String(data);return KEY;}
+async function authed(req:Request,fn:string){const t=req.headers.get('x-token');
+  if(t){const {data}=await sb.rpc('edge_token_check',{p_token:t,p_fn:fn});return data===true;}
+  const x=req.headers.get('x-key');if(!x)return false;let k='';try{k=await key()}catch(_){return false}
+  const ok=x===k;await sb.rpc('edge_log_legacy',{p_fn:fn,p_ok:ok});return ok;}
 Deno.serve(async(req)=>{
   if(req.method==='OPTIONS')return new Response('ok',{headers:cors});
-  let ck='';try{ck=await key()}catch(_){return j({error:'conf'},500)}
-  if(req.headers.get('x-key')!==ck)return j({error:'no'},401);
+  if(!(await authed(req,'ipc-forward')))return j({error:'no'},401);
   const o=req.headers.get('origin');if(o&&o!==ORIGIN)return j({error:'origin'},403);
   const {data:conf,error:ce}=await sb.rpc('ipc_conf');if(ce||!conf)return j({error:'conf'},500);
   const slug=conf.slug,secret=conf.secret,from=Number(conf.from_id||0);

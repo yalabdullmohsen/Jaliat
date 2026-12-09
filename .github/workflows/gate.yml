@@ -1,0 +1,36 @@
+name: نشر بعد التحقق
+# مسار النشر الآمن (ENJ-QA-05): ادفع إلى فرع release، فيُبنى ويُختبر (البناء، 139 اختبارًا، فحص البيانات الحساسة)،
+# ثم يُقدَّم main إليه تلقائيًا (fast-forward فقط) فينشره GitHub Pages. المدة المعتادة 1-2 دقيقة.
+# النسخة المعطلة لا تصل للموظفين. الدفع المباشر إلى main يبقى متاحًا للطوارئ (سياسة النشر كما هي).
+# التراجع الفوري: git revert ثم دفع إلى release (أو إلى main مباشرة عند الطوارئ).
+on:
+  push:
+    branches: [release]
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: gate
+  cancel-in-progress: false
+jobs:
+  verify:
+    uses: ./.github/workflows/check.yml
+    permissions:
+      contents: read
+  promote:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - name: تقديم main إلى النسخة المتحقق منها (fast-forward فقط)
+        run: |
+          git fetch origin main
+          if ! git merge-base --is-ancestor origin/main HEAD; then echo "main تقدّم بدفع مباشر؛ ادمجه في release ثم ادفع"; exit 1; fi
+          git push origin HEAD:main
+      - name: طلب بناء Pages (دفع GITHUB_TOKEN لا يطلق البناء دائمًا)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || echo "تعذّر طلب البناء؛ راجع Pages"

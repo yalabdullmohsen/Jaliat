@@ -1,0 +1,5 @@
+-- 2026-12-09 (ENJ-SEC-02): مفاتيح شخصية لسكربت سهل بدل المفتاح المشترك المكشوف في السكربت العام (islamkwt.com/tools/wqcounter.user.js)
+-- edge_client_tokens (sha256 فقط) + edge_auth_log + issue_edge_token() للمدير + edge_token_check() وedge_log_legacy() لـ service_role.
+-- edge_client_key() يعيد null تلقائيًا بعد أول استخدام ناجح لمفتاح شخصي، فيتوقف المفتاح القديم. الحذف النهائي من Vault بعدها.
+-- المصدر الكامل: migrations edge_client_tokens، edge_token_check_profiles، edge_client_key_autorevoke في قاعدة البيانات.
+-- التراجع: drop function issue_edge_token, edge_token_check, edge_log_legacy; drop table edge_auth_log, edge_client_tokens; وإعادة edge_client_key بلا شرط.
