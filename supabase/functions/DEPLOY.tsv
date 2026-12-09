@@ -1,0 +1,14 @@
+slug	verify_jwt	مصدر
+ai	true	المستودع
+manage-users	true	المستودع
+portal-upload	true	المستودع
+watheqa-ingest	false	المستودع
+doc-read	true	المستودع
+wa-send	true	المستودع
+notify-push	false	المستودع
+portal-push	false	المستودع
+wa-webhook	false	المستودع
+sermon-transcribe	false	المستودع
+backup-storage	false	المستودع
+ipc-forward	false	النسخة المشفرة فقط (فيها مفتاح x-key)
+counter-ingest	false	النسخة المشفرة فقط (فيها مفتاح x-key)

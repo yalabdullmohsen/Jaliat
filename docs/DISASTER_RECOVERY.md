@@ -1,36 +1,29 @@
-# دليل التعافي من الكوارث — إنجاز
+# استعادة إنجاز عند كارثة (فقدان المشروع أو البيانات)
 
-آخر تحديث: 9/12/2026 (دردشة Supabase). هذا المستودع **عام**: لا كلمات مرور ولا مفاتيح ولا بيانات هنا، ولا تُضَف أبدًا.
+كل نسخة `archive/injaz_*.tar.age` تحوي: `injaz.dump` (البنية والبيانات والصلاحيات والدوال والفهارس والسياسات للمخططات public وprivate وauth وstorage)،
+`manifest.tsv` (عدد صفوف كل جدول)، `catalog.tsv` (بصمات البنية والصلاحيات)، `storage/` (ملفات المرفقات + `index.json` ببصمة SHA-256 لكل ملف)،
+`extensions.tsv`، `restore-cron.sql` (المهام المجدولة)، `cron.md5`، `vault-secret-names.txt` (أسماء الأسرار فقط).
+مصادر الدوال الطرفية: مستودع Jaliat `supabase/functions` + `edge-functions_*.tar.age` هنا (لـ ipc-forward وcounter-ingest). أعلام النشر في `DEPLOY.tsv`.
 
-## السيناريو المغطّى
-فقدان ماك يوسف **و** تعطّل مشروع Supabase (nybuospfwbbtejvjivhd) معًا. الهدف: نظام يعمل للموظفين بكامل بياناته ومرفقاته وصلاحياته.
+## مفتاح فك التشفير
+في Keychain هذا الماك (`injaz-backup-age-key`)، ونسخته الاحتياطية في تطبيق «كلمات السر» بعنوان «مفتاح نسخ إنجاز» (يتزامن عبر iCloud).
+على ماك آخر: احفظ المفتاح في ملف مؤقت بصلاحية 600 ثم احذفه بعد الفك.
 
-## ما الذي تحفظه النسخ
+## الخطوات
+1. أنشئ مشروع Supabase جديدًا (منطقة eu-central-1)، وخذ رابط اتصال postgres من «Connect».
+2. فك النسخة الأحدث الناجحة في اختبار الاسترجاع:
+   `age -d -i <ملف المفتاح> -o bundle.tar archive/injaz_<التاريخ>.tar.age && tar -xf bundle.tar`
+3. الإضافات: لكل سطر في `extensions.tsv` (pg_cron، pgcrypto، uuid-ossp، pg_stat_statements، pg_net، btree_gist، supabase_vault) فعّلها من Database ← Extensions في المخطط نفسه.
+4. الأدوار: `psql "$DB" -f roles.sql`
+5. البنية والبيانات:
+   `pg_restore -d "$DB" --no-owner -n public -n private injaz.dump`
+   `pg_restore -d "$DB" --no-owner --data-only --disable-triggers -n auth -n storage injaz.dump` (حسابات الدخول وبيانات المرفقات)
+6. المهام المجدولة: راجع `restore-cron.sql` (عدّل رابط المشروع إن تغيّر)، ثم `psql "$DB" -f restore-cron.sql`.
+7. أسرار Vault وجدول app_secrets: أعد إدخال القيم بالأسماء في `vault-secret-names.txt` (القيم ليست في النسخة لأسرار Vault).
+8. ملفات Storage: `SUPABASE_URL=https://<ref>.supabase.co python3 restore-storage.py storage` (يتحقق من بصمة كل ملف قبل رفعه).
+9. الدوال الطرفية: انشرها من المستودع ومن `edge-functions_*.tar.age` بأعلام `DEPLOY.tsv`، وأعد أسرارها (GEMINI_API_KEY، OPENAI_API_KEY).
+10. إعدادات Auth: الحد الأدنى لكلمة المرور 12، ومزوّد البريد، وروابط الموقع (URL Configuration).
+11. الواجهة: حدّث رابط المشروع والمفتاح العام في مستودع Jaliat.
+12. التحقق: شغّل استعلام البنية الموجود في `backup.sh` على المشروع الجديد وقارنه بـ `catalog.tsv`، وقارن الأعداد بـ `manifest.tsv`.
 
-| الطبقة | المكان | المحتوى | الحالة |
-|---|---|---|---|
-| داخلي | جدول `public.backups` و`public.dept_backups` (cron يومي 3:00 ص و3:05 ص، احتفاظ 45 يومًا) | لقطة JSON للجداول | يعمل؛ يضيع مع المشروع |
-| خارجي (الماك) | `~/Projects/injaz-backup` بدور القراءة `injaz_backup`، ملف `injaz_*.tar.age` مشفّر بـ age | تفريغ القاعدة + ملفات Storage (11 ملفًا) + اختبار استرجاع دوري | يعمل منذ 9/12؛ النبض في `private.backup_heartbeat` |
-| خارج الماك | وجهة سحابية + مفتاح استرجاع ورقي | نسخة من `.tar.age` | **قيد الإعداد** (يحتاج ربط الماك) |
-| مصدر Edge Functions | `private.edge_function_sources` (داخل القاعدة فيدخل كل نسخة) | 11 من 13 دالة، مع sha256 وأسماء متغيرات البيئة | ناقص: `ipc-forward` و`counter-ingest` (تحويان مفتاحًا مضمّنًا) |
-
-## ما لا تحفظه القاعدة (يُعاد إدخاله يدويًا من مصادره)
-- **أسرار Edge Functions** (أسماؤها فقط): `GEMINI_API_KEY`، `GEMINI_MODELS`، `OPENAI_API_KEY`، `AI_DAILY_LIMIT`، `AI_PORTAL_DAILY_LIMIT`. (`SUPABASE_URL` و`SUPABASE_SERVICE_ROLE_KEY` و`SUPABASE_ANON_KEY` يوفّرها المشروع الجديد تلقائيًا.) أسرار واتساب وVAPID ومفاتيح الربط في جدول `app_secrets` فتُستعاد مع القاعدة.
-- **إعدادات Auth**: الحد الأدنى لكلمة المرور 12، عنوان الموقع وروابط التحويل (injazkwt.com)، تعطيل التسجيل العام.
-- **كلمة مرور دور `injaz_backup`**: تُعيَّن من جديد وتُحفظ في Keychain الماك الجديد.
-
-## خطوات التعافي (بالترتيب)
-1. **المفتاح**: أحضر مفتاح الاسترجاع الورقي (أو Keychain إن بقي الماك). بلا مفتاح لا يمكن فك أي نسخة خارجية.
-2. **النسخة**: نزّل أحدث `injaz_*.tar.age` من الوجهة الخارجية، وتحقق أن sha256 يطابق آخر قيمة في النبض (إن بقي المشروع) أو ملف `.sha256` المجاور.
-3. **مشروع جديد**: أنشئ مشروع Supabase مجانيًا (eu-central-1، Postgres 17). المشروع المتوقف `injaz-business-PAUSED` لا يُستخدم لهذا.
-4. **الإضافات** قبل الاسترجاع: `pgcrypto` و`uuid-ossp` و`pg_stat_statements` (مخطط extensions)، `btree_gist` و`pg_net` (public)، `pg_cron`، `supabase_vault`.
-5. **الأدوار**: `jl_portal` (NOLOGIN، عضوه postgres؛ يملك دوال البوابة SECURITY DEFINER) و`injaz_backup` (LOGIN، BYPASSRLS، pg_read_all_data، حد اتصالين، statement_timeout 15 دقيقة). أنشئهما قبل الاسترجاع حتى تُستعاد الملكيات والصلاحيات.
-6. **الاسترجاع**: فك التشفير ثم pg_restore لمخططات `public` و`private` و`auth` (المستخدمون 8 وكلمات مرورهم المشفّرة) و`storage` (البيانات الوصفية)، ثم ارفع ملفات Storage إلى الحاويتين `requests` و`wq-att` (خاصتان، حد wq-att 15 ميغابايت). أخطاء متوقعة على قاعدة غير Supabase: الإضافات الخاصة بـSupabase ومشغّلات الأحداث المملوكة لـsupabase_admin — تشخيص الأخطاء الأربعة الحالية قيد الفحص.
-7. **المهام المجدولة** (17 مهمة في `cron.job`): تُستعاد مع مخطط cron إن شمله التفريغ، وإلا أعد إنشاءها من قائمة `cron.job` في آخر نسخة داخلية. أهمها: النسخ اليومي 3:00 ص، الاحتفاظ 45 يومًا، الإشعارات اليومية، مراقبة الخطب كل دقيقتين.
-8. **Edge Functions**: لكل صف في `private.edge_function_sources` انشر `source` باسم `slug` وبقيمة `verify_jwt` نفسها، وتحقق من sha256. الدالتان الناقصتان: أعد كتابة المفتاح من متغير بيئة واطلب من الشريك مفتاحًا جديدًا.
-9. **الواجهة**: غيّر `SB_URL` و`SB_KEY` (المفتاح العام anon) في `src/` ثم ابنِ وانشر إلى main (GitHub Pages والنطاق injazkwt.com لا يتأثران).
-10. **الروابط الخارجية**: حدّث رابط webhook واتساب وروابط الشريك (ipc) وأي إعداد يشير إلى عنوان المشروع القديم.
-11. **التحقق**: دخول موظف ومدير، قراءة الحسابات البنكية للموظفين وتعديلها لأصحاب `iban_edit` فقط، دخول البوابة، تشغيل النسخ اليومي، ومقارنة عدد الصفوف بآخر نبض (`total_rows`).
-
-## الثوابت أثناء التعافي
-لا حذف بيانات؛ لا إضعاف لـRLS؛ صلاحيات `khatib_bank` ومشغّلاتها (التحقق والتدقيق ومنع الجماعي) كما هي؛ لا إنفاق.
+اختبار الاسترجاع الأسبوعي (`restore-test.sh`) ينفّذ الخطوات 4 و5 و6 و8 (التحقق) على قاعدة محلية معزولة كل جمعة.
