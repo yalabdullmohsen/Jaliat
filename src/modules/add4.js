@@ -74,7 +74,7 @@ function vStatsActs(){
     <div class="panel"><div class="panel-h"><h3>المحافظة × نوع النشاط</h3></div>${mtx(GOVS.map(g => [g, g]), TYPES.map(t => [t, TPL[t]]), (g, t) => E.filter(e => e.gov === g && e.type === t).length)}</div>
     <div class="panel"><div class="panel-h"><h3>اليوم × وقت الصلاة (الجارية)</h3></div>${mtx(WEEK.map(d => [d, DAYS[d]]), SL.map(s => [s, s]), (d, s) => E.filter(e => RUN(e) && e.days.includes(d) && slotName(e.time) === s).length)}</div>
   </div>
-  <div class="panel"><div class="panel-h"><h3>المحاضرون الأكثر نشاطاً (الجارية)</h3><span class="chip">${Object.keys(lc).length} محاضر</span></div><div class="list">
+  <div class="panel"><div class="panel-h"><h3>المحاضرون الأكثر نشاطًا (الجارية)</h3><span class="chip">${Object.keys(lc).length} محاضر</span></div><div class="list">
     ${topL.map(([l, v], i) => `<button class="li" data-go="acts" data-f="${esc(JSON.stringify(F0({ q:l })))}"><span class="rk num">${i + 1}</span><span><span class="t">${esc(l)}</span><br><span class="s">${esc([...v.c].join("، "))}</span></span><span class="pill">${arCount(v.n, "نشاط")}</span></button>`).join("") || `<div class="empty">—</div>`}</div></div>`;
 }
 function vStats(){

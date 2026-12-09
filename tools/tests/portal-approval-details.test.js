@@ -5,12 +5,13 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const html = fs.readFileSync(require.resolve("../../portal.html"), "utf8");
+const ARN = new Function(html.slice(html.indexOf("/* JL-ARN-START"), html.indexOf("/* JL-ARN-END */")) + ";return ARN")(); /* v247: صياغة العدد العربية في _t */
 const code = html.slice(html.indexOf("/* JL-APD (طلب يوسف"), html.indexOf("</script><script src=\"portal-sreport.js"));
 
 function load(approvals, today = "2026-11-29") {
   const L = {}, ctx = {
     I: { approvals }, e: s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])),
-    _t: (s, ...a) => a.reduce((r, v, i) => r.split("{" + i + "}").join(v), String(s)), fd: d => d ? String(d) : "",
+    _t: (s, ...a) => { const r = a.reduce((r, v, i) => r.split("{" + i + "}").join(v), String(s)); return a.length ? ARN(r) : r; }, fd: d => d ? String(d) : "",
     left: d => Math.round((new Date(String(d).slice(0, 10)) - new Date(today)) / 864e5),
     daysTxt: a => (a.days || []).map(d => ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"][d]).join("، "),
     $: () => null, document: { addEventListener: (t, f) => (L[t] = L[t] || []).push(f) },
@@ -25,7 +26,7 @@ test("التفاصيل: رقم الكتاب والموضوع والحالة وا
   const { ctx, shown } = load(A); ctx.apDetails("2611-6148");
   assert.equal(shown.length, 1); const b = shown[0].b;
   assert.match(shown[0].t, /2611-6148/);
-  for (const s of ["رقم الكتاب", "درس أسبوعي للجالية", "سارية، تنتهي بعد 5 يوماً", "2026-06-01", "2026-12-04", "الأنشطة المشمولة (1)", "تفسير جزء عم", "مسجد الفاروق", "الثلاثاء، الخميس", "بعد صلاة العشاء", "المحاضر: محمد عبد الله"]) assert.ok(b.includes(s), s);
+  for (const s of ["رقم الكتاب", "درس أسبوعي للجالية", "سارية، تنتهي بعد 5 أيام", "2026-06-01", "2026-12-04", "الأنشطة المشمولة (1)", "تفسير جزء عم", "مسجد الفاروق", "الثلاثاء، الخميس", "بعد صلاة العشاء", "المحاضر: محمد عبد الله"]) assert.ok(b.includes(s), s);
   ctx.apDetails("غير موجود"); assert.equal(shown.length, 1, "رقم غير موجود لا يفتح شيئًا");
 });
 

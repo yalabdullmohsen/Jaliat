@@ -6,7 +6,7 @@ function heroCard(){ if (!S.me) return "";
   const hr = +new Date().toLocaleString("en-US", { hour:"numeric", hour12:false, timeZone:"Asia/Kuwait" }), hi = hr < 12 ? "صباح الخير" : "مساء الخير";
   const nm = esc((S.me.name || S.me.username || "").split(" ")[0]);
   const W = typeof myWork === "function" ? myWork() : null, pct = W ? (W.doneN + W.openN ? Math.round(W.doneN / (W.doneN + W.openN) * 100) : 100) : 0, off = Math.round(314 * (1 - pct / 100));
-  const ttl = N ? `أهلاً ${nm}، عندك ${N} ${N === 1 ? "أمر يحتاجك" : N === 2 ? "أمران يحتاجانك" : N <= 10 ? "أمور تحتاجك" : "أمراً يحتاجك"} اليوم` : `أهلاً ${nm}، كل شيء تحت السيطرة اليوم`;
+  const ttl = N ? `أهلًا ${nm}، عندك ${arCount(N, "أمر")} ${arAgree(N, "يحتاجك", "يحتاجانك", arNoun(N, "أمر") === "أمور" ? "تحتاجك" : "يحتاجك")} اليوم` : `أهلًا ${nm}، كل شيء تحت السيطرة اليوم`;
   const sub = N ? P.slice(0, 3).map(p => p.t).join("، ") + "." : "لا يوجد ما يحتاج تصرّفك الآن.";
   return `<section class="hx"><div class="hx-t"><small>${hi}</small><h2>${ttl}</h2><p>${esc(sub)}</p><div class="hx-a"><button type="button" class="hx-b" data-hxgo="prio">ابدأ بالأولويات</button><button type="button" class="hx-b o" data-go="weekly">الجدول الأسبوعي</button></div></div>
     <div class="hx-r"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="10"/><circle cx="60" cy="60" r="50" fill="none" stroke="#C9A35A" stroke-width="10" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="${off}" transform="rotate(-90 60 60)"/></svg><b class="num">${pct}%</b><span>إنجاز الشهر</span></div></section>`; }
@@ -23,6 +23,6 @@ priorities = function(){ const P = _prio72();
   if (S.ibIss.length && S.canWrite) P.push({ w:66, k:"warn", t:`${S.ibIss.length} آيبان خطيب عليه ملاحظة قبل صرف المكافآت`, s:S.ibIss.slice(0, 2).map(x => x.name).join(" · "), act:{ go:"rewards", l:"الكشف" } });
   const w = S.fwin; if (w && w.opens) { const t12 = d => new Date(d).toLocaleTimeString("ar-KW-u-nu-latn", { hour:"numeric", minute:"2-digit", hour12:true, timeZone:"Asia/Kuwait" });
     const now = Date.now(), o = +new Date(w.opens), c = +new Date(w.closes), got = (S.srecs || []).filter(r => r.kind !== "lesson" && r.fri === w.fri).length, tot = S.khatibs?.size || 0;
-    if (now >= o && now <= c + 3 * 3600e3) P.push({ w:84, k:now <= c ? "gold" : (got < tot ? "warn" : "ok"), t:now <= c ? `تسجيل خطبة الجمعة مفتوح الآن حتى ${t12(c)}` : `وصلت ${got} خطبة من ${arCount(tot, "مسجد", { acc:1 })} هذه الجمعة`, s:now <= c ? `وصل حتى الآن ${got} تسجيل` : "التسجيل أُغلق بعد الصلاة", act:{ go:"sermrec", l:"التسجيلات" } });
+    if (now >= o && now <= c + 3 * 3600e3) P.push({ w:84, k:now <= c ? "gold" : (got < tot ? "warn" : "ok"), t:now <= c ? `تسجيل خطبة الجمعة مفتوح الآن حتى ${t12(c)}` : `وصلت ${arCount(got, "خطبة")} من ${arCount(tot, "مسجد", { acc:1 })} هذه الجمعة`, s:now <= c ? `وصل حتى الآن ${got} تسجيل` : "التسجيل أُغلق بعد الصلاة", act:{ go:"sermrec", l:"التسجيلات" } });
     else if (o - now > 0 && o - now < 36 * 3600e3) P.push({ w:40, k:"", t:`الجمعة: تسجيل الخطب يفتح ${t12(o)} ويُغلق ${t12(c)}`, s:"المنسقون يسجّلون من البوابة وقت الخطبة فقط", act:{ go:"sermrec", l:"التسجيلات" } }); }
   return P.sort((a, b) => b.w - a.w); };

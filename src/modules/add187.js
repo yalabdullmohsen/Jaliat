@@ -28,10 +28,10 @@ vPortal = function(){ const L = S.pupd || [], pend = L.filter(q => q.status === 
   h = /<div class="seg">[\s\S]*?data-pvt="sign">/.test(h) ? h.replace(/(<div class="seg">[\s\S]*?data-pvt="sign">[\s\S]*?<\/button>)/, "$1" + btn) : h.replace('<div class="seg">', '<div class="seg">' + btn);
   if (pend) h = h.replace('<div class="wq-tiles pv-t">', `<div class="wq-tiles pv-t"><button type="button" class="wq-tile bad" data-pvt="upd"><b>${pend}</b><span>طلب تحديث بيانات</span><small>بانتظار موافقتك</small></button>`);
   return on ? h + puBody() : h; };
-const puMsg = (q, ok, rsn) => `السلام عليكم ورحمة الله وبركاته\nالشيخ الفاضل / ${q.new?.name || q.name}\n\n${ok ? "تم اعتماد تحديث بياناتكم في بوابة إنجاز." : `نعتذر، لم يُعتمد طلب تحديث بياناتكم في بوابة إنجاز${rsn ? `: ${rsn}` : ""}.`}\n\nوجزاكم الله خيراً${SIGN}`;
+const puMsg = (q, ok, rsn) => `السلام عليكم ورحمة الله وبركاته\nالشيخ الفاضل / ${q.new?.name || q.name}\n\n${ok ? "تم اعتماد تحديث بياناتكم في بوابة إنجاز." : `نعتذر، لم يُعتمد طلب تحديث بياناتكم في بوابة إنجاز${rsn ? `: ${rsn}` : ""}.`}\n\nوجزاكم الله خيرًا${SIGN}`;
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-puok],[data-puno]"); if (!t) return;
   const id = t.dataset.puok || t.dataset.puno, ok = !!t.dataset.puok, q = (S.pupd || []).find(x => x.id === id), rsn = $("#pu-r-" + id)?.value.trim() || "";
-  if (!ok && !rsn) { $("#pu-r-" + id)?.focus(); return toast("اكتب سبب الرفض أولاً"); }
+  if (!ok && !rsn) { $("#pu-r-" + id)?.focus(); return toast("اكتب سبب الرفض أولًا"); }
   if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.textContent = ok ? "تأكيد الموافقة" : "تأكيد الرفض"; return; }
   t.disabled = true; const { error } = await sb.rpc("staff_profile_decide", { p_id:id, p_ok:ok, p_reason:rsn || null });
   if (error) { t.disabled = false; t.dataset.sure = ""; t.textContent = ok ? "موافقة وتطبيق" : "رفض"; return writeFail(error); }

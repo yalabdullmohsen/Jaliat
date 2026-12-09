@@ -20,7 +20,7 @@ async function lrnAdd(items){ await lrnLoad(); let n = 0;
   const { error } = await sb.from("settings").upsert({ key:"ai_lessons", value:{ list:LRN.list } }); if (error) { writeFail(error); return 0; } return n; }
 async function lrnDel(i){ await lrnLoad(); LRN.list.splice(i, 1); await sb.from("settings").upsert({ key:"ai_lessons", value:{ list:LRN.list } }); }
 const lrnText = () => (LRN.list || []).slice(0, 60).map(x => "- " + x.t).join("\n");
-/* القراءة على الجهاز تستفيد أيضاً: «كذا» يعني «كذا» يُستبدل قبل الفرز */
+/* القراءة على الجهاز تستفيد أيضًا: «كذا» يعني «كذا» يُستبدل قبل الفرز */
 const _parseActs60 = parseActs;
 parseActs = function(text){ let t = String(text || ""); for (const x of LRN.list || []) if (x.from && x.to && x.from.length > 3) t = t.split(x.from).join(x.to); return _parseActs60(t); };
 /* تعلّم تلقائي: كل تصحيح يدوي لطلب قرأه Copilot أو الجهاز يصير قاعدة */
@@ -45,13 +45,13 @@ intakeOpen = function(files){ _intakeOpen60(files); if (S.form?.kind !== "intake
   const tab = document.querySelector('#iz-tabs [data-izmode="file"]'); if (tab) tab.innerHTML = ei("paperclip") + "إرفاق ملف";
   $("#iz-go") && ($("#iz-go").lastChild.textContent = " اقرأ وضع كل شيء في مكانه");
   const note = $("#iz-note")?.closest(".fld"); note?.insertAdjacentHTML("afterend", `<details class="lrn" id="lrn"><summary>${ei("book")}ما تعلّمه Copilot <span class="chip" id="lrn-n">…</span></summary>
-    <span class="s">كل تصحيح تعمله في طلب قرأه Copilot يُحفظ هنا تلقائياً ويطبّقه في المرات القادمة. ويمكنك تعليمه قاعدة بنفسك:</span>
+    <span class="s">كل تصحيح تعمله في طلب قرأه Copilot يُحفظ هنا تلقائيًا ويطبّقه في المرات القادمة. ويمكنك تعليمه قاعدة بنفسك:</span>
     <div class="lrn-add"><input class="f" id="lrn-in" placeholder="مثال: «مسجد الرحمن» في الجهراء اسمه في النظام «عبدالرحمن عوض»"><button type="button" class="btn" data-lrnadd>علّمه</button></div><div class="lrn-l" id="lrn-l"></div></details>`);
   lrnLoad().then(lrnPaint);
   if (files?.length) intakeAdd(files);
 };
 function lrnPaint(){ const n = $("#lrn-n"), l = $("#lrn-l"); if (n) n.textContent = (LRN.list || []).length;
-  if (l) l.innerHTML = (LRN.list || []).slice(0, 30).map((x, i) => `<div class="lrn-i"><span>${esc(x.t)}</span>${S.admin ? `<button type="button" class="x" data-lrndel="${i}" aria-label="حذف">×</button>` : ""}</div>`).join("") || `<div class="s">لم يتعلّم شيئاً بعد</div>`; }
+  if (l) l.innerHTML = (LRN.list || []).slice(0, 30).map((x, i) => `<div class="lrn-i"><span>${esc(x.t)}</span>${S.admin ? `<button type="button" class="x" data-lrndel="${i}" aria-label="حذف">×</button>` : ""}</div>`).join("") || `<div class="s">لم يتعلّم شيئًا بعد</div>`; }
 
 intakeAdd = function(list){
   for (const f of list) { if (!attKind(f)) { toast(`«${f.name}» نوع غير مدعوم`); continue; } if (INTAKE.files.length >= 8) break; INTAKE.files.push(f); }
@@ -71,7 +71,7 @@ async function attText(f){ const k = attKind(f);
 
 const ATT_PROMPT = `مرفق ملف أرسله موظف في قسم الجاليات (قد يكون: صورة كتاب، طلب وارد، جدول إكسل، مستند وورد، قائمة خطباء أو منسقين، كشف حضور، أو أي بيانات أخرى). المطلوب بدقة عالية:
 1) اقرأ كل ما فيه (عربي/إنجليزي/أوردو…) وحدّد نوعه بجملة واحدة.
-2) قارن كل معلومة ببيانات النظام: طابق أسماء المساجد والجاليات والخطباء كما هي في ملف النظام، ولا تكرر شيئاً مسجلاً (نفس المسجد واليوم والوقت).
+2) قارن كل معلومة ببيانات النظام: طابق أسماء المساجد والجاليات والخطباء كما هي في ملف النظام، ولا تكرر شيئًا مسجلًا (نفس المسجد واليوم والوقت).
 3) ضع كل معلومة في مكانها الصحيح بالأوامر المتاحة:
    - كتاب موافقة صادر (رقم وثيقة مثل 2609-1234): add_doc ثم add_act لكل نشاط غير مسجل.
    - طلب وارد بلا موافقة: add_request واحد يحوي كل الأنشطة (المدة لا تتجاوز 6 أشهر).
@@ -80,11 +80,11 @@ const ATT_PROMPT = `مرفق ملف أرسله موظف في قسم الجالي
    - أي معلومة مهمة لا مكان لها: add_note.
 4) اكتب بإيجاز ما فهمته وما ستضعه وأين، والنواقص، ثم ضع كتلة jaliyat-actions في النهاية.`;
 const attPrompt = (note, extra) => ATT_PROMPT
-  + (LRN.list?.length ? `\n\nقواعد تعلّمتها من تصحيحات الموظفين (طبّقها دائماً):\n${lrnText()}` : "")
+  + (LRN.list?.length ? `\n\nقواعد تعلّمتها من تصحيحات الموظفين (طبّقها دائمًا):\n${lrnText()}` : "")
   + (note ? `\nملاحظة الموظف: ${note}` : "")
   + (extra ? `\n\nمحتوى الملفات المرفقة (نص مستخرج):\n${extra.slice(0, 14000)}` : "");
 
-/* الإرسال: يحفظ الأصل دائماً، ثم Copilot إن كان الجسر جاهزاً، وإلا القراءة على الجهاز */
+/* الإرسال: يحفظ الأصل دائمًا، ثم Copilot إن كان الجسر جاهزًا، وإلا القراءة على الجهاز */
 async function attGo(){
   const files = INTAKE.files.slice(); if (!files.length) return;
   const note = $("#iz-note")?.value.trim() || ""; const b = $("#iz-go"); b.disabled = true; b.textContent = "جارٍ القراءة…";

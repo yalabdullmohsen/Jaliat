@@ -1,12 +1,12 @@
 /* ================= v171: تبسيط الواجهة (قاعدة عامة)
    - قائمة التصاريح داخل كل كتاب تُطوى («عرض التصاريح (N)») فلا تطول الصفحة.
-   - اللوحات قليلة الاستعمال تُطوى تلقائياً (class c170) ويفتحها الضغط على عنوانها.
-   - صفحة التصاريح: المطلوب الآن أولاً (الألسنة والموافقات التي تحتاج تصريحاً)، ثم الجاهزة للإرسال، ثم «إصدار بنفس بيانات سابق» مطوية. ================= */
+   - اللوحات قليلة الاستعمال تُطوى تلقائيًا (class c170) ويفتحها الضغط على عنوانها.
+   - صفحة التصاريح: المطلوب الآن أولًا (الألسنة والموافقات التي تحتاج تصريحًا)، ثم الجاهزة للإرسال، ثم «إصدار بنفس بيانات سابق» مطوية. ================= */
 const _prCard171 = prCard;
 prCard = function(g){ const h = _prCard171(g); if (g.ps.length < 2) return h;
   return h.replace('<ol class="prs-l">', `<details class="prs-ld"><summary>عرض التصاريح (${g.ps.length})</summary><ol class="prs-l">`).replace("</ol>", "</ol></details>"); };
 
-const C170_FOLD = [".pr-re"];   /* لوحات تُطوى افتراضياً في أي صفحة */
+const C170_FOLD = [".pr-re"];   /* لوحات تُطوى افتراضيًا في أي صفحة */
 const c170Open = new Set();
 function c170Fold(root){ C170_FOLD.forEach(sel => root.querySelectorAll(sel).forEach(p => { if (!p.querySelector(":scope>.panel-h")) return; p.classList.add("c170"); if (c170Open.has(sel)) p.classList.add("open"); p.dataset.c170 = sel; })); }
 document.addEventListener("click", ev => { const h = ev.target.closest(".c170>.panel-h"); if (!h || ev.target.closest("button,a,input,select,label")) return;
@@ -17,7 +17,7 @@ function c170Permits(view){ const prs = view.querySelector(":scope>.prs"), re = 
   const rest = [...view.children].filter(x => x !== prs && x !== re);
   rest.forEach(x => view.appendChild(x)); view.appendChild(prs); if (re) view.appendChild(re); }
 
-/* القوائم الطويلة: أول 30 عنصراً، والباقي بزر «عرض المزيد» */
+/* القوائم الطويلة: أول 30 عنصرًا، والباقي بزر «عرض المزيد» */
 const C170_LONG = [".wq-list", "#view .list", "#view tbody", ".pv-list"], C170_STEP = 30, c170More = new Map();
 function c170Limit(view){ C170_LONG.forEach(sel => view.querySelectorAll(sel).forEach((L, k) => { const key = S.view + sel + k;
   view.querySelectorAll(`.c170-more[data-k="${CSS.escape(key)}"]`).forEach(x => x.remove()); L.querySelectorAll(":scope>.c170-h").forEach(x => x.classList.remove("c170-h"));

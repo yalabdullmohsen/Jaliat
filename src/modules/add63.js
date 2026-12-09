@@ -29,7 +29,7 @@ permitIssue = async function(){ const v = id => $("#" + id)?.value.trim() || "",
     S.permits = S.permits.map(x => x.id === eid ? er : x); closeDrawer(); toast(`تعدّل التصريح ${er.no}، نفس الرقم والباركود`); render(); return permitView(er.id); }
   { const act = S.form?.act || "", live = x => !x.revoked && (!x.until || x.until >= TODAY), nk = t => String(t || "").replace(/\s+/g, " ").trim();
     const dup = S.permits.find(x => !x.revoked && (nk(x.data?.sheikh) === nk(data.sheikh) && nk(String(x.data?.mosque || "").split("،")[0]) === nk(String(data.mosque || "").split("،")[0]) && x.data?.date === data.date && nk(x.data?.time) === nk(data.time)));
-    if (dup) { if (!window.PBULK) { toast(`يوجد تصريح مطابق تماماً (${dup.no})، ما يتكرر`); render(); } return null; } }
+    if (dup) { if (!window.PBULK) { toast(`يوجد تصريح مطابق تمامًا (${dup.no})، ما يتكرر`); render(); } return null; } }
   const { data:row, error } = await sb.from("permits").insert({ data, until, act_id:S.form?.act || "", ...(S.form?.grant ? { grant_id:S.form.grant } : {}) }).select().single(); if (error) return writeFail(error);
   S.permits = [row, ...S.permits]; if (row.grant_id) { const g = S.grants.find(x => x.id === row.grant_id); if (g) g.permit_id = row.id; } if (window.PBULK) { window.PBULK.push(row); return row; } closeDrawer(); toast(`صدر التصريح ${row.no}`); render(); permitView(row.id); };
 /* the delegation form (head of section) gets the same flexible schedule; the employee's permit inherits it */
@@ -58,7 +58,7 @@ grantSave = async function(){ const v = id => $("#" + id)?.value.trim() || "", d
 const pActLabel = e => `#${e.n} · ${e.lect || "—"} · ${e.mosName || ""}${e.area ? "، " + e.area : ""} · ${daysText(e) || ""} ${e.time || ""}${e.doc ? " · موافقة " + e.doc : ""}`;
 function pNextDate(days){ const t = dOf(TODAY); if (!days?.length) return TODAY; for (let i = 0; i < 8; i++) { const d = new Date(t); d.setDate(t.getDate() + i); if (days.includes(d.getDay())) return addDays(TODAY, i); } return TODAY; }
 function pActBox(){ const L = S.E.filter(e => !["ملغى", "مكتمل"].includes(e.status)).sort((a, b) => (b.n || 0) - (a.n || 0));
-  return `<div class="p-auto">${fld("p-act", "" + ei("spark") + "اكتب رقم الكتاب أو اختر النشاط، وتتعبّأ البيانات تلقائياً", `<input class="f" id="p-act" list="p-acts" placeholder="اكتب رقم الكتاب (مثل 2610-6416) أو اسم الشيخ أو المسجد…"><datalist id="p-acts">${L.slice(0, 600).map(e => `<option value="${esc(pActLabel(e))}">`).join("")}</datalist>`)}<span class="hint">بعد التعبئة راجع البيانات وعدّل اللي تبيه، ثم ${S.form?.kind === "permit" ? "«إصدار التصريح»" : "«تفويض وإرسال المهمة»"}.</span></div>`; }
+  return `<div class="p-auto">${fld("p-act", "" + ei("spark") + "اكتب رقم الكتاب أو اختر النشاط، وتتعبّأ البيانات تلقائيًا", `<input class="f" id="p-act" list="p-acts" placeholder="اكتب رقم الكتاب (مثل 2610-6416) أو اسم الشيخ أو المسجد…"><datalist id="p-acts">${L.slice(0, 600).map(e => `<option value="${esc(pActLabel(e))}">`).join("")}</datalist>`)}<span class="hint">بعد التعبئة راجع البيانات وعدّل اللي تبيه، ثم ${S.form?.kind === "permit" ? "«إصدار التصريح»" : "«تفويض وإرسال المهمة»"}.</span></div>`; }
 const pMos = (name, area, gov) => [name, area, gov ? (/^محافظة/.test(gov) ? gov : "محافظة " + gov) : ""].filter((x, i, a) => x && a.indexOf(x) === i).join("، ");
 function pFill(e){ if (!e) return; const set = (id, v) => { const x = $("#" + id); if (x && v != null && !x.readOnly) x.value = v; };
   const doc = docBy[e.doc], comm = S.comms.find(c => c.name === e.comm);
@@ -88,7 +88,7 @@ function pFind(v){ const val = String(v || "").trim(); if (!val) return;
   const w = S.wq.find(x => x.no === no), rel = new Set([no, w && wqParent(w)?.no, ...(w ? wqKids(w).map(k => k.no) : [])].filter(Boolean));
   const L = S.E.filter(e => rel.has(e.doc) && !["ملغى", "مكتمل"].includes(e.status));
   if (L.length === 1) { $("#p-act-pick")?.remove(); return pFill(L[0]); }
-  if (L.length > 1) { pFill(L[0]); return pPick(L.map(e => ({ k:"a:" + e.id, l:`${e.lect || "—"} · ${e.mosName || ""} · ${daysText(e) || ""} ${e.time || ""}` })), `الكتاب ${no} فيه ${L.length} أنشطة، عبّيت الأول — غيّره إذا تبي غيره:`); }
+  if (L.length > 1) { pFill(L[0]); return pPick(L.map(e => ({ k:"a:" + e.id, l:`${e.lect || "—"} · ${e.mosName || ""} · ${daysText(e) || ""} ${e.time || ""}` })), `الكتاب ${no} فيه ${arCount(L.length, "نشاط")}، عبّيت الأول — غيّره إذا تبي غيره:`); }
   const src = w ? [wqParent(w), w].filter(Boolean) : []; for (const x of src) { let P = null; try { P = wqPlan(x); } catch (_) {} if (P?.acts?.length) { PPLAN.set(x.no, { w:x, acts:P.acts });
       if (P.acts.length === 1) { $("#p-act-pick")?.remove(); return pFillPlan(P.acts[0], x); }
       pFillPlan(P.acts[0], x); return pPick(P.acts.map((a, i) => ({ k:`w:${x.no}:${i}`, l:`${a.lect || "—"} · ${mosBy[a.mosque]?.name || a.mosRaw || ""} · ${daysText(a) || ""} ${a.time || ""}` })), `من الكتاب ${x.no} عبّيت الأول — غيّره إذا تبي غيره:`); } }
@@ -98,7 +98,7 @@ function pFillLetter(w){ const t = [wqParent(w), w].filter(Boolean).map(x => x.b
   const lect = (t.match(/(?:فضيلة\s*)?(?:الشيخ|الداعية|الدكتور)\s*\/?\s*([^\n،,.(]{4,40})/) || [])[1] || "", mos = (t.match(/(مسجد\s*\/?\s*[^\n،,.(]{3,40})/) || [])[1] || "";
   const set = (id, v) => { const x = $("#" + id); if (x && v && !x.readOnly && !x.value) x.value = v; };
   set("p-sheikh", lect.trim()); set("p-mosque", mos.trim()); set("p-topic", permitTopic(w.subj) === "درس ديني" ? "" : w.subj); set($("#g-note") ? "g-note" : "p-note", `كتاب ${w.no}`);
-  if (S.form) S.form.act = ""; toast(lect || mos ? "تعبّأت البيانات من نص الكتاب، راجعها وكمّل الناقص" : "الكتاب ما فيه اسم شيخ ولا مسجد واضح، كمّل يدوياً"); }
+  if (S.form) S.form.act = ""; toast(lect || mos ? "تعبّأت البيانات من نص الكتاب، راجعها وكمّل الناقص" : "الكتاب ما فيه اسم شيخ ولا مسجد واضح، كمّل يدويًا"); }
 document.addEventListener("input", ev => { if (ev.target.id !== "p-act") return; clearTimeout(pFind._t); const v = ev.target.value; pFind._t = setTimeout(() => pFind(v), 350); });
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-pfill]"); if (!b) return; const k = b.dataset.pfill;
   if (k.startsWith("a:")) pFill(S.E.find(e => e.id === k.slice(2))); else { const [, no, i] = k.split(":"); const P = PPLAN.get(no); if (P) pFillPlan(P.acts[+i], P.w); } $("#p-act-pick")?.remove(); });
@@ -114,7 +114,7 @@ grantForm = function(preset){ _grantForm84(preset); if ($("#p-act")) return; con
 /* حالة الموافقة لكل نشاط، من كتابه في وثيقة: تمت الموافقة (مسجّلة في الوثائق، أو وصل كتاب موافقة، أو مكتوبة في الإجراءات) / لم تتم الموافقة (رفض) / لم تصل بعد */
 const apprCtx = () => ({ reply:wqIndex(), by:new Map((S.wq || []).filter(w => w.no).map(w => [wqKeyNo(w.no), w])) });
 /* موافقة جزئية: كتاب الموافقة يذكر في جدوله الأنشطة الموافَق عليها فقط. مثال حقيقي: طلبنا درسين يوم الجمعة في نفس المسجد (بعد المغرب وبعد العشاء) فجاء كتاب إدارة مساجد حولي بذكر «بعد المغرب» فقط، أي أن درس العشاء لم تتم الموافقة عليه.
-   الفحص: نبحث عن اسم المسجد في نص كتاب الموافقة، وبعده مباشرة (حتى المسجد التالي أو 80 حرفاً) يجب أن يظهر اليوم والفترة نفسها. إن لم يُذكر المسجد إطلاقاً (موافقة عامة) فالنشاط موافَق عليه. */
+   الفحص: نبحث عن اسم المسجد في نص كتاب الموافقة، وبعده مباشرة (حتى المسجد التالي أو 80 حرفًا) يجب أن يظهر اليوم والفترة نفسها. إن لم يُذكر المسجد إطلاقًا (موافقة عامة) فالنشاط موافَق عليه. */
 const PRAY_KEYS = ["الفجر", "الظهر", "العصر", "المغرب", "العشاء", "الضحى"], cmp = s => nkey(String(s || "")).replace(/\s+/g, "");
 function apPartial(e, r){ const core = cmp(String(e.mosName || "").replace(/^\s*(مسجد|جامع)\s+/, "")); if (core.length < 4 || !r?.body) return null;
   const body = cmp(r.body), key = PRAY_KEYS.find(p => cmp(e.time).includes(cmp(p))), days = (e.days || []).map(d => cmp(DAYS[d])).filter(Boolean), seen = new Set(); let at = body.indexOf(core), found = false;
@@ -165,7 +165,7 @@ function coPhones(comm, pid){ const L = coFor(comm).sort((a, b) => String(a.comm
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-cpph]"); if (!t) return; ev.preventDefault(); toast(await cpCopy(t.dataset.cpph) ? "نُسخ الرقم" : "تعذّر النسخ"); });
 const pNeedBtns = (e, delegated) => `<button type="button" class="btn btn-primary" data-pact="${esc(e.id)}">إصدار تصريح</button>${S.admin && !delegated ? `<button type="button" class="btn btn-ghost" data-gact="${esc(e.id)}">تفويض موظف</button>` : ""}<button type="button" class="btn btn-ghost" data-pdone="${esc(e.id)}" title="تؤكد أن التصريح صدر أو أُرسل فيختفي من القائمة">✓ تم الإصدار</button>`;
 const _vPermits85 = vPermits;
-/* ربط ذكي: الدولة ← اللغة/الجالية ← المنسق. الكتاب أحياناً يذكر الجالية فقط («الهندية – المليبارية»)، فيُستنتج المنسق من نفس المسجد أو الشيخ في أنشطة أخرى، وإلا يبقى «غير محدد» مع أرقام كل منسقي تلك الجالية */
+/* ربط ذكي: الدولة ← اللغة/الجالية ← المنسق. الكتاب أحيانًا يذكر الجالية فقط («الهندية – المليبارية»)، فيُستنتج المنسق من نفس المسجد أو الشيخ في أنشطة أخرى، وإلا يبقى «غير محدد» مع أرقام كل منسقي تلك الجالية */
 const dsh = s => String(s || "").replace(/[–—]/g, "-").replace(/\s+/g, " ").trim();
 function pCommOf(e){ const cm = String(e.comm || "").replace(/\s+/g, " ").trim(), cs = S.comms || [], c = cs.find(x => x.name === cm && x.coord);
   if (c) return { spec: c.name, coord: c.coord, group: c.group || c.name, lang: c.lang || "" };
@@ -193,7 +193,7 @@ vPermits = function(){ const h = _vPermits85(); if (!canPermit()) return h; cons
   const cards = G.filter(g => !fc || g.country === fc).map(g => { const sec = g.country + "|" + g.lang, head = sec !== last ? `<h4 class="pt-lang">${esc(g.country)}${g.lang ? ` <span>· ${esc(g.lang)}</span>` : ""}</h4>` : ""; last = sec;
     return head + `<section class="pt-g${g.spec ? "" : " pt-un"}"><header class="pt-gh"><div><h4>${g.spec ? esc(g.coord || g.spec) : "المنسق غير محدد في الكتاب"}</h4><span class="s">${g.spec ? "منسق الجالية " + esc(g.lang || commBase(g.spec)) : esc(g.group) + " · أي المنسقين أدناه مسؤول عن المسجد؟"}</span></div><span class="chip gold">${g.items.length}</span></header>${coPhones(g.spec || g.comm)}
       <div class="pt-rows">${g.items.map(({ e, delegated, via }) => `<div class="pt-row"><div class="pt-info"><b>${esc(e.lect || "—")}</b><span class="s">${esc([e.mosName, e.area || e.gov].filter(Boolean).join("، "))}</span><span class="s">${esc([daysText(e) !== "—" && daysText(e), e.time].filter(Boolean).join(" · "))}${daysText(e) || e.time ? " · " : ""}كتاب ${N(e.doc)}</span>${via ? `<span class="chip pt-via">المنسق مُستنتج من ${via} في أنشطة أخرى</span>` : ""}</div><div class="pt-act">${delegated ? `<span class="chip">مفوَّض، بانتظار الموظف</span>` : ""}${pNeedBtns(e, delegated)}</div></div>`).join("")}</div></section>`; }).join("");
-  return bar + `<div class="panel pt-p"><div class="panel-h"><h3>موافقات وصلت وتحتاج تصريح</h3><span class="s">مرتّبة: الدولة ← اللغة ← المنسق. البيانات تتعبّأ تلقائياً، راجع وأصدر التصريح</span></div>${chips}${cards}${!L.length ? `<div class="empty">لا توجد تصاريح معلّقة ✓</div>` : ""}</div>`; };
+  return bar + `<div class="panel pt-p"><div class="panel-h"><h3>موافقات وصلت وتحتاج تصريح</h3><span class="s">مرتّبة: الدولة ← اللغة ← المنسق. البيانات تتعبّأ تلقائيًا، راجع وأصدر التصريح</span></div>${chips}${cards}${!L.length ? `<div class="empty">لا توجد تصاريح معلّقة ✓</div>` : ""}</div>`; };
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-ptab],[data-pcomm]"); if (!t) return; if (t.dataset.ptab) S.f.ptab = t.dataset.ptab; else S.f.pcomm = t.dataset.pcomm; render(); });
 /* confirmation that a permit was issued / sent: hides the approval from the list above (settings key pdone:<act id>) */
 const _loadPermits63 = loadPermits;
@@ -218,7 +218,7 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-pd
   if (t.dataset.pdset) return pDoneSet(t.dataset.pid, t.dataset.pdset); if (t.dataset.pundo) return pDoneUndo(t.dataset.pundo); });
 document.addEventListener("click", ev => { if (!ev.target.closest("[data-pnall]")) return; S.f.pnall = S.f.pnall === "1" ? "" : "1"; render(); });
 const _prio85 = priorities;
-priorities = function(){ const P = _prio85(); if (canPermit()) { const n = permitNeeds().length; if (n) P.push({ w:86, k:"gold", t:`${n} موافقة وصلت وتحتاج تصريح`, s:"البيانات جاهزة، راجع وأصدر التصريح مباشرة", act:{ go:"permits", l:"إصدار التصاريح" } }); } return P.sort((a, b) => b.w - a.w); };
+priorities = function(){ const P = _prio85(); if (canPermit()) { const n = permitNeeds().length; if (n) P.push({ w:86, k:"gold", t:`${arCount(n, "موافقة")} وصلت وتحتاج تصريح`, s:"البيانات جاهزة، راجع وأصدر التصريح مباشرة", act:{ go:"permits", l:"إصدار التصاريح" } }); } return P.sort((a, b) => b.w - a.w); };
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-pact],[data-gact]"); if (!t) return; const id = t.dataset.pact || t.dataset.gact; closeDrawer();
   setTimeout(() => t.dataset.pact ? permitForm({ act_id:id }) : grantForm({ act_id:id }), 60); });
 
@@ -240,7 +240,7 @@ grantSave = async function(){ const e = $("#p-date2")?.value, d = $("#p-date")?.
     const n = Math.round((dOf(e) - dOf(d)) / 864e5) + 1, k = "rng" + e; if (!DUR.find(x => x[0] === k)) DUR.push([k, `حتى ${fmt(e)}`, n]); const sel = $("#p-dur"); if (sel && !sel.querySelector(`[value="${k}"]`)) sel.insertAdjacentHTML("beforeend", `<option value="${k}">حتى ${fmt(e)}</option>`); if (sel) sel.value = k; }
   return _grantSave86(); };
 /* permit → PDF file sent on WhatsApp (no link): the PDF is prepared when the permit opens, one tap shares it */
-/* اسم ملف التصريح: لاتيني فقط (يظهر اسم المسجد واضحاً قبل فتح الملف): Tasreeh-<Mosque>-<number>.pdf */
+/* اسم ملف التصريح: لاتيني فقط (يظهر اسم المسجد واضحًا قبل فتح الملف): Tasreeh-<Mosque>-<number>.pdf */
 const EN_W = { "مسجد":"Masjid", "جامع":"Jame", "الله":"Allah", "عبد":"Abd", "عبدالله":"Abdullah", "عبدالعزيز":"Abdulaziz", "عبدالرحمن":"Abdulrahman", "عبدالوهاب":"Abdulwahab", "عبداللطيف":"Abdullatif", "بن":"bin", "ابن":"ibn", "أبو":"Abu", "ابو":"Abu", "أبي":"Abi", "محمد":"Muhammad", "أحمد":"Ahmad", "احمد":"Ahmad", "يوسف":"Yousef", "سعد":"Saad", "سعود":"Saud", "فهد":"Fahad", "ناصر":"Nasser", "صالح":"Saleh", "حمد":"Hamad", "حمود":"Hamoud", "خالد":"Khalid", "علي":"Ali", "عمر":"Omar", "عمرو":"Amr", "عثمان":"Othman", "سليمان":"Sulaiman", "إبراهيم":"Ibrahim", "ابراهيم":"Ibrahim", "إسماعيل":"Ismail", "راشد":"Rashid", "سالم":"Salem", "مبارك":"Mubarak", "جابر":"Jaber", "فيصل":"Faisal", "سلمان":"Salman", "حسين":"Hussein", "حسن":"Hassan", "الرومي":"Al-Roumi", "العثمان":"Al-Othman", "الحمدان":"Al-Hamdan", "الصباح":"Al-Sabah", "الغانم":"Al-Ghanem", "الشايجي":"Al-Shaiji", "الرشيد":"Al-Rasheed", "العاص":"Al-As", "الحارث":"Al-Harith", "الزين":"Al-Zain", "العصفور":"Al-Asfour", "التركيت":"Al-Turkait", "السلوم":"Al-Salloum", "الحماد":"Al-Hammad", "المصيبليت":"Al-Musaibleet", "ولؤلؤة":"wa-Lulwa", "الزبر":"Al-Zubar", "الفداغ":"Al-Fadagh", "القطان":"Al-Qattan", "الكردي":"Al-Kurdi", "الطخيم":"Al-Tukhaim", "النجاة":"Al-Najat", "العلي":"Al-Ali", "المطوع":"Al-Mutawa", "الحبيب":"Al-Habib", "مرزوقة":"Marzouqa", "حصة":"Hessa", "مساعد":"Musaed", "سفيان":"Sufyan", "الوهاب":"Wahab", "العزيز":"Aziz", "الرحمن":"Rahman", "الله":"Allah" };
 const EN_L = { "ا":"a","أ":"a","إ":"i","آ":"a","ء":"","ئ":"e","ؤ":"o","ب":"b","ت":"t","ث":"th","ج":"j","ح":"h","خ":"kh","د":"d","ذ":"dh","ر":"r","ز":"z","س":"s","ش":"sh","ص":"s","ض":"d","ط":"t","ظ":"z","ع":"a","غ":"gh","ف":"f","ق":"q","ك":"k","ل":"l","م":"m","ن":"n","ه":"h","ة":"a","ى":"a","و":"w","ي":"y" };
 function enWord(w){ if (!w) return ""; const k = w.replace(/[ً-ٰٟـ]/g, ""); if (EN_W[k]) return EN_W[k];
@@ -253,7 +253,7 @@ function permitFileName(p, id, mos){ const n = String(p?.no || id).replace(/^JL-
 const PPDF = new Map(), PPNG = new Map();
 async function permitPdf(id){ if (PPDF.has(id)) return PPDF.get(id); const src = $("#permit-paper"); if (!src) return null;
   const job = (async () => { await loadScript("https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js"); await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
-    /* نسخة خارج الشاشة بعرض ثابت (A4)، فلا يقصّها صندوق التمرير ولا ضيق النافذة، ويخرج التصريح كاملاً */
+    /* نسخة خارج الشاشة بعرض ثابت (A4)، فلا يقصّها صندوق التمرير ولا ضيق النافذة، ويخرج التصريح كاملًا */
     await Promise.all(['700 40px Amiri', '600 16px "IBM Plex Sans Arabic"', '400 16px "IBM Plex Sans Arabic"'].map(f => document.fonts.load(f, "تصريح"))).catch(() => {}); const host = document.createElement("div"); host.style.cssText = "position:fixed;left:-10000px;top:0;width:794px;background:#fff;z-index:-1"; const el = src.cloneNode(true); el.removeAttribute("id"); el.classList.remove("editing"); el.style.cssText = "width:794px;min-height:1123px;max-width:none;margin:0;box-sizing:border-box;zoom:1"; host.appendChild(el); document.body.appendChild(host);
     const cv = await html2canvas(el, { scale:3, width:794, windowWidth:794, backgroundColor:"#ffffff", useCORS:true, logging:false, onclone:d => { d.querySelectorAll(".permit [contenteditable]").forEach(x => x.removeAttribute("contenteditable")); const st = d.createElement("style"); st.textContent = ".permit,.permit *{letter-spacing:0!important;word-spacing:normal!important;font-feature-settings:normal!important;text-rendering:auto!important}"; d.head.appendChild(st); } }).finally(() => host.remove()); const { jsPDF } = window.jspdf; const pdf = new jsPDF({ unit:"mm", format:"a4", compress:true });
     const W = 210, H = 297, m = 8, r = Math.min((W - 2 * m) / cv.width, (H - 2 * m) / cv.height), w = cv.width * r, h = cv.height * r; pdf.addImage(cv.toDataURL("image/png"), "PNG", (W - w) / 2, m, w, h); PPNG.set(id, await new Promise(ok => cv.toBlob(ok, "image/png")));
@@ -267,11 +267,11 @@ const _permitView87 = permitView;
 permitView = async function(id){ await _permitView87(id); { const pp = S.permits.find(x => x.id === id), cm = (pp?.act_id && S.byId?.get(pp.act_id)?.comm) || pp?.data?.comm; if (cm) $(".drawer-b .check")?.insertAdjacentHTML("afterend", `<div class="panel"><div class="panel-h"><h3>أرقام المنسقين للإرسال المباشر</h3></div><div class="panel-b">${coPhones(cm, id)}</div></div>`); } const b = $(`.drawer-f [data-pwa="${id}"]`); if (b) { b.innerHTML = `${icon("i-wa")} إرسال PDF واتساب`; b.classList.add("btn-ok"); } setTimeout(() => permitPdf(id).catch(() => {}), 300); };
 /* بطاقة عائمة: ملف PDF قابل للسحب مباشرة إلى محادثة واتساب (Chrome يمرّر الملف للتطبيق عبر DownloadURL) */
 function pdfChip(f, url){ document.getElementById("pdf-chip")?.remove(); const c = document.createElement("div"); c.id = "pdf-chip";
-  c.innerHTML = `<div class="pc-f" draggable="true" title="اسحب إلى المحادثة">${icon("i-doc")}<b dir="ltr">${esc(f.name)}</b></div><span>اسحب الملف إلى محادثة واتساب (نزل أيضاً في التنزيلات)</span><button type="button" aria-label="إغلاق">×</button>`;
+  c.innerHTML = `<div class="pc-f" draggable="true" title="اسحب إلى المحادثة">${icon("i-doc")}<b dir="ltr">${esc(f.name)}</b></div><span>اسحب الملف إلى محادثة واتساب (نزل أيضًا في التنزيلات)</span><button type="button" aria-label="إغلاق">×</button>`;
   const close = () => { c.remove(); URL.revokeObjectURL(url); };
   c.querySelector(".pc-f").addEventListener("dragstart", e => { e.dataTransfer.effectAllowed = "copy"; e.dataTransfer.setData("DownloadURL", `application/pdf:${f.name}:${url}`); try { e.dataTransfer.items.add(f); } catch (_) {} });
   c.querySelector("button").addEventListener("click", close); document.body.appendChild(c); setTimeout(close, 180000); }
-/* محادثة مباشرة مع منسق: يُنسخ التصريح صورةً وينزل PDF وتظهر بطاقة السحب ويُفتح واتساب على محادثته والرسالة جاهزة؛ المتصفح لا يسمح بإرفاق الملف تلقائياً فيبقى لصقه أو سحبه ثم «إرسال» */
+/* محادثة مباشرة مع منسق: يُنسخ التصريح صورةً وينزل PDF وتظهر بطاقة السحب ويُفتح واتساب على محادثته والرسالة جاهزة؛ المتصفح لا يسمح بإرفاق الملف تلقائيًا فيبقى لصقه أو سحبه ثم «إرسال» */
 document.addEventListener("click", async ev => { const a = ev.target.closest("a[data-wapid]"); if (!a) return; ev.preventDefault(); ev.stopImmediatePropagation();
   const id = a.dataset.wapid, p = S.permits.find(x => x.id === id); if (!p) return; const phone = new URL(a.href.replace("whatsapp://", "https://x/")).searchParams.get("phone"), d = p.data || {},
     txt = `${permitKind(p).title} رقم \u2066${p.no}\u2069\nالشيخ: ${d.sheikh || ""}\nالمسجد: ${d.mosque || ""}${d.time ? "\nالموعد: " + d.time : ""}`, touch = matchMedia("(pointer:coarse)").matches || /iPhone|iPad|Android/i.test(navigator.userAgent);
@@ -290,7 +290,7 @@ document.addEventListener("click", async ev => { const b = ev.target.closest("[d
   /* قائمة المشاركة في ماك وويندوز لا تعرض واتساب إلا إن وُجد له امتداد مشاركة، لذا تُستعمل على الجوال واللوحي فقط؛ وعلى الكمبيوتر يُنزَّل الملف ويُفتح تطبيق واتساب نفسه (whatsapp://) برسالة جاهزة */
   const touch = matchMedia("(pointer:coarse)").matches || /iPhone|iPad|Android/i.test(navigator.userAgent);
   try { const f = await permitPdf(id); if (!f) throw new Error("no pdf");
-    /* الأولوية لقائمة المشاركة في النظام (فيها واتساب إن كان مثبّتاً)؛ فإن لم تتوفر أو أُغلقت على الكمبيوتر يُنزَّل الملف وتظهر بطاقة السحب */
+    /* الأولوية لقائمة المشاركة في النظام (فيها واتساب إن كان مثبّتًا)؛ فإن لم تتوفر أو أُغلقت على الكمبيوتر يُنزَّل الملف وتظهر بطاقة السحب */
     let done = false; if (navigator.canShare && navigator.canShare({ files:[f] })) { try { await navigator.share({ files:[f] }); done = true; } catch (_) { done = touch; } }
     if (!done) { const bu = URL.createObjectURL(f), a = document.createElement("a"); a.href = bu; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); pdfChip(f, bu);
       toast("اسحب ملف PDF من البطاقة إلى محادثة واتساب"); if (!touch) { const w = document.createElement("a"); w.href = "whatsapp://"; document.body.appendChild(w); w.click(); w.remove(); } } }

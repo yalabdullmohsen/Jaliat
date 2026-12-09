@@ -37,7 +37,7 @@ function cmBlock(tbl, row){
   return `<div class="cmts" id="cmts" data-tbl="${esc(tbl)}" data-row="${esc(row)}">
     <div class="cmts-h">${icon("i-chat")}<b>التعليقات والملاحظات</b><span class="chip" id="cm-n">${L.length}</span></div>
     <div class="cmts-l" id="cmts-l">${L.map(cmItem).join("") || `<div class="s" style="padding:4px 2px">لا تعليقات بعد، اكتب أول تعليق.</div>`}</div>
-    <div class="cmt-new"><textarea class="f" id="cm-in" rows="2" placeholder="اكتب تعليقاً للفريق أو ملاحظة لنفسك…  (Ctrl+Enter للإرسال)"></textarea>
+    <div class="cmt-new"><textarea class="f" id="cm-in" rows="2" placeholder="اكتب تعليقًا للفريق أو ملاحظة لنفسك…  (Ctrl+Enter للإرسال)"></textarea>
       <div class="cmt-row"><label class="pv-t"><input type="checkbox" id="cm-priv"> ${icon("i-lock", 14)} ملاحظة خاصة، تظهر لي فقط</label><button type="button" class="btn btn-primary" id="cm-add">إضافة</button></div></div></div>`;
 }
 function refreshCmts(){
@@ -75,9 +75,9 @@ function vMine(){
   const q = nkey(S.f.mq2 || "");
   const L = S.mine.filter(n => !q || nkey(n.title + " " + n.body).includes(q)).sort((a, b) => (b.pinned - a.pinned) || (a.updated_at < b.updated_at ? 1 : -1));
   const myCm = S.cm.filter(c => c.private && c.user_id === S.me?.id);
-  return `<div class="panel"><div class="panel-b" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted)">${icon("i-lock", 18)}<span>هذه الصفحة لك وحدك: لا يراها أي مستخدم آخر ولا مدير النظام. اكتب فيها ما تريد، وتُحفظ تلقائياً أثناء الكتابة.</span></div></div>
+  return `<div class="panel"><div class="panel-b" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted)">${icon("i-lock", 18)}<span>هذه الصفحة لك وحدك: لا يراها أي مستخدم آخر ولا مدير النظام. اكتب فيها ما تريد، وتُحفظ تلقائيًا أثناء الكتابة.</span></div></div>
   <div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input id="mq2" class="f" placeholder="ابحث في ملاحظاتك…" value="${esc(S.f.mq2 || "")}" data-fk="mq2"></div>
-    <button class="btn btn-primary" data-mine="new">${icon("i-plus")}ملاحظة خاصة جديدة</button><span class="count">${L.length} ملاحظة</span></div>
+    <button class="btn btn-primary" data-mine="new">${icon("i-plus")}ملاحظة خاصة جديدة</button><span class="count">${arCount(L.length, "ملاحظة")}</span></div>
   <div class="cards mine">${L.map(n => `<button class="ccard" data-mine="${esc(n.id)}" style="background:${MCOL[n.color] || MCOL[""]}">
       <div class="row">${n.pinned ? `<span class="chip gold">مثبّتة</span>` : ""}<span class="s num" style="margin-inline-start:auto">${fmtTime(n.updated_at)}</span></div>
       <h3>${esc(n.title || "بدون عنوان")}</h3><span class="s" style="white-space:pre-line">${esc((n.body || "").slice(0, 260))}${(n.body || "").length > 260 ? "…" : ""}</span></button>`).join("") || `<div class="empty">لا توجد ملاحظات خاصة بعد. اضغط «ملاحظة خاصة جديدة».</div>`}</div>
@@ -89,7 +89,7 @@ function mineForm(id){
   if (!n) return;
   S.form = { kind:"mine", id:id || null, color:n.color || "", pinned:!!n.pinned };
   openDrawer(id ? "ملاحظة خاصة" : "ملاحظة خاصة جديدة", `
-    <div class="hint" style="display:flex;gap:6px;align-items:center">${icon("i-lock", 14)} تظهر لك وحدك، وتُحفظ تلقائياً</div>
+    <div class="hint" style="display:flex;gap:6px;align-items:center">${icon("i-lock", 14)} تظهر لك وحدك، وتُحفظ تلقائيًا</div>
     <input class="f" id="m-title" placeholder="العنوان" value="${esc(n.title)}" style="font-size:18px;font-weight:600">
     <textarea class="f" id="m-body" rows="14" placeholder="اكتب هنا…">${esc(n.body)}</textarea>
     <div class="fld"><span class="lbl">اللون</span><div class="days" id="m-col">${Object.keys(MCOL).map(k => `<button type="button" data-mcol="${k}" aria-pressed="${k === S.form.color}" style="background:${MCOL[k]};min-width:44px">${k ? "&nbsp;" : "بدون"}</button>`).join("")}</div></div>
@@ -109,7 +109,7 @@ async function mineSave(close){
   if (res.error) { if (st) st.textContent = "تعذّر الحفظ"; return writeFail(res.error); }
   const d = res.data || { ...row, id:F.id }; if (!F.id) F.id = d.id;
   S.mine = [d, ...S.mine.filter(x => x.id !== d.id)];
-  if (st) st.textContent = "حُفظ تلقائياً " + fmtTime(d.updated_at || row.updated_at).split(" ").slice(1).join(" ");
+  if (st) st.textContent = "حُفظ تلقائيًا " + fmtTime(d.updated_at || row.updated_at).split(" ").slice(1).join(" ");
   if (close) { closeDrawer(); toast("حُفظت الملاحظة الخاصة"); if (S.view === "mine") render(); }
 }
 async function mineDelete(btn){
@@ -127,7 +127,7 @@ vHome = function(){
   let h = _vHome2();
   const L = S.cm.slice(0, 6);
   const panel = `<div class="panel"><div class="panel-h"><h3>آخر التعليقات</h3><span class="chip">${S.cm.filter(c => !c.private).length}</span></div><div class="list">
-    ${L.map(c => { const tg = cmTarget(c.tbl, c.row_id); return `<button class="li"${tg.open ? ` data-open="${esc(tg.open)}"` : ""}><span class="av-s">${esc(whoName(c.user_id).trim().charAt(0))}</span><span style="min-width:0"><span class="t">${esc(whoName(c.user_id))}</span> <span class="s">على ${esc(tg.l)}${c.private ? " · خاصة" : ""}</span><br><span class="s cm-1">${esc(c.body)}</span></span><span class="s num">${fmtTime(c.created_at).split(" ")[0]}</span></button>`; }).join("") || `<div class="empty">لا تعليقات بعد، افتح أي نشاط واكتب تعليقاً في أسفله</div>`}</div></div>`;
+    ${L.map(c => { const tg = cmTarget(c.tbl, c.row_id); return `<button class="li"${tg.open ? ` data-open="${esc(tg.open)}"` : ""}><span class="av-s">${esc(whoName(c.user_id).trim().charAt(0))}</span><span style="min-width:0"><span class="t">${esc(whoName(c.user_id))}</span> <span class="s">على ${esc(tg.l)}${c.private ? " · خاصة" : ""}</span><br><span class="s cm-1">${esc(c.body)}</span></span><span class="s num">${fmtTime(c.created_at).split(" ")[0]}</span></button>`; }).join("") || `<div class="empty">لا تعليقات بعد، افتح أي نشاط واكتب تعليقًا في أسفله</div>`}</div></div>`;
   const k = '<div class="panel"><div class="panel-h"><h3>المتصلون الآن</h3>';
   return h.includes(k) ? h.replace(k, panel + k) : h + panel;
 };

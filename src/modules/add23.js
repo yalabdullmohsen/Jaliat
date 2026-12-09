@@ -67,7 +67,7 @@ function arView(id){
     `${fld("ar-dept2", "القسم", `<select class="f" id="ar-dept2">${DEPT_LIST.map(([c, n]) => `<option value="${c}"${(deptOfTitle(r.title) || "com_m") === c ? " selected" : ""}>${esc(n)}</option>`).join("")}<option value="all">كل الإدارة (مدير الإدارة)</option></select>`)}
     ${fld("ar-role", "الصلاحية عند الموافقة", `<select class="f" id="ar-role"><option value="editor" selected>محرر، يضيف ويعدّل</option><option value="viewer">مشاهد، عرض فقط</option><option value="admin">مدير</option></select>`)}
     <span class="hint">كلمة المرور اختارها صاحب الطلب ومحفوظة مشفّرة، لا يطّلع عليها أحد.</span>`}`,
-    r.status === "pending" ? `<button class="btn btn-ok" data-arok="${r.id}">موافق</button><button class="btn btn-ghost bad-t" data-arno="${r.id}">غير موافق</button><button class="btn btn-ghost" data-close>لاحقاً</button>` : `<button class="btn btn-ghost" data-close>إغلاق</button>`);
+    r.status === "pending" ? `<button class="btn btn-ok" data-arok="${r.id}">موافق</button><button class="btn btn-ghost bad-t" data-arno="${r.id}">غير موافق</button><button class="btn btn-ghost" data-close>لاحقًا</button>` : `<button class="btn btn-ghost" data-close>إغلاق</button>`);
 }
 async function arDecide(id, ok, btn){
   btn.disabled = true;
@@ -79,7 +79,7 @@ async function arDecide(id, ok, btn){
   if (ok && r && dept) { const { data:pr } = await sb.from("profiles").select("id").eq("username", r.username.toLowerCase()).maybeSingle();
     const e2 = pr ? (await sb.rpc("set_user_dept", { p_uid:pr.id, p_dept:dept })).error : { message:"لم يُعثر على الحساب" };
     if (e2) toast("أُنشئ الحساب، لكن تعذّر تحديد قسمه: " + e2.message + "، حدّده من «أقسام الإدارة»"); }
-  closeDrawer(); toast(ok ? "أُنشئ الحساب ✓، يقدر صاحبه يدخل الآن" : "رُفض الطلب"); if (/مسبقاً/.test("")) {}; if (ok) loadProfiles?.(); render();
+  closeDrawer(); toast(ok ? "أُنشئ الحساب ✓، يقدر صاحبه يدخل الآن" : "رُفض الطلب"); if (/مسبقًا/.test("")) {}; if (ok) loadProfiles?.(); render();
 }
 let arCh = null;
 const _boot9a = boot9;

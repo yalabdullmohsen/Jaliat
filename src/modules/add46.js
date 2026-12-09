@@ -20,7 +20,7 @@ function suggestCo(x){ const w = x.kind === "doc" ? wqByNo(x.key) : null;
 splitHTML = function(){ const L = splitItems(); if (!L.length) return `<div class="fx-done"><b>✓ اكتمل التوزيع</b><span>كل الموافقات والأنشطة صارت عند منسقيها.</span></div>`;
   const groups = [...new Set(L.map(x => x.g.name))], gf = groups.includes(S.f.spg) ? S.f.spg : groups[0], I = L.filter(x => x.g.name === gf);
   const sug = L.map(x => ({ x, c:suggestCo(x) })).filter(y => y.c);
-  return `<div class="sp-top"><div><b>${L.length} عنصر يحتاج تحديد منسقه</b><span>كانت مسجلة باسم الجالية القديمة المشتركة. افتح الكتاب إن احتجت، ثم اضغط اسم المنسق الصحيح، فتنتقل الموافقة وكل أنشطتها إليه.</span></div>
+  return `<div class="sp-top"><div><b>${arCount(L.length, "عنصر")} ${arAgree(L.length, "يحتاج تحديد منسقه", "يحتاجان تحديد منسقيهما", "تحتاج تحديد منسقيها")}</b><span>كانت مسجلة باسم الجالية القديمة المشتركة. افتح الكتاب إن احتجت، ثم اضغط اسم المنسق الصحيح، فتنتقل الموافقة وكل أنشطتها إليه.</span></div>
       ${sug.length && S.canWrite ? `<button type="button" class="btn btn-primary" data-spall>اعتماد المقترحات (${sug.length})</button>` : ""}</div>
     <div class="toolbar"><div class="seg">${groups.map(g => `<button type="button" class="${g === gf ? "on" : ""}" data-spg="${esc(g)}">${esc(g)} <span class="num">${L.filter(x => x.g.name === g).length}</span></button>`).join("")}</div></div>
     <div class="sp2">${I.map(x => { const w = x.kind === "doc" ? wqByNo(x.key) : null, d = x.kind === "doc" ? docBy[x.key] : null, s = suggestCo(x);
@@ -41,8 +41,8 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
   if (D.spg) { S.f.spg = D.spg; return render(); }
   if (D.spopen) return wqForm(D.spopen);
   if (D.spall !== undefined) { const L = splitItems().map(x => ({ x, c:suggestCo(x) })).filter(y => y.c); if (!L.length) return;
-    if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.textContent = `تأكيد نقل ${L.length} عنصر لمنسقيها المقترحين`; return; }
+    if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.textContent = `تأكيد نقل ${arCount(L.length, "عنصر", { acc:1 })} لمنسقيها المقترحين`; return; }
     t.disabled = true; let n = 0; for (const { x, c } of L) { const { error } = await sb.rpc("assign_comm", { p_kind:x.kind, p_key:x.key, p_comm:c }); if (error) { writeFail(error); break; } n++;
       if (x.kind === "doc") { for (const [, a] of S.acts) if (a.doc === x.key) a.comm = c; const d = docBy[x.key]; if (d) d.comm = c; } else if (x.kind === "act") { const a = S.acts.get(x.key); if (a) a.comm = c; } else { const k = S.khatibs.get(x.key); if (k) k.comm = c; } }
-    derive(); render(); toast(`نُقل ${n} عنصر لمنسقيه`); } });
+    derive(); render(); toast(`نُقل ${arCount(n, "عنصر")} لمنسقيه`); } });
 

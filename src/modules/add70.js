@@ -21,7 +21,7 @@ function vSrCo(FL){
     const co = S.coords.filter(k => k.comm === c && k.status !== "سابق"), ms = new Map();
     rs.forEach(r => { const key = srMk(r.mosque); if (!key) return; if (!ms.has(key)) ms.set(key, { name:r.mosque, recs:[] }); ms.get(key).recs.push(r); seen.add(key); });
     const rows = [...ms.entries()].sort((a, b) => a[1].name.localeCompare(b[1].name, "ar")).map(([key, m]) => { const k = khOf(key), ss = m.recs.filter(isS), ls = m.recs.length - ss.length, got = ss.some(r => r.fri === fri), last = m.recs.map(r => r.fri || String(r.created_at).slice(0, 10)).sort().pop();
-      return `<div class="pv-r"><div class="pv-n"><b>${esc(m.name)}</b><span>${esc(k?.pri || m.recs[0].khatib || "—")} · ${ss.length} خطبة${ls ? ` · ${ls} درس` : ""} · آخرها ${fmt(last)}</span></div><span class="chip ${got ? "ok" : "warn"}">${got ? "وصلت هذه الجمعة" : "لم تصل هذه الجمعة"}</span></div>`; }).join("");
+      return `<div class="pv-r"><div class="pv-n"><b>${esc(m.name)}</b><span>${esc(k?.pri || m.recs[0].khatib || "—")} · ${arCount(ss.length, "خطبة")}${ls ? ` · ${arCount(ls, "درس")}` : ""} · آخرها ${fmt(last)}</span></div><span class="chip ${got ? "ok" : "warn"}">${got ? "وصلت هذه الجمعة" : "لم تصل هذه الجمعة"}</span></div>`; }).join("");
     return `<div class="panel"><div class="ft-h"><div><b>${esc(c)}</b><span class="s">${co.length ? co.map(k => esc(k.name || "—")).join("، ") : "لا منسق مسجَّل"} · ${rs.length} تسجيل</span></div></div><div class="pv-list">${rows || `<div class="empty">لم يصل منها تسجيل بعد</div>`}</div></div>`; }).join("");
   const rest = kh.filter(k => !seenAll.has(srMk(k.mosque)) && ![...seenAll].some(s => { const a = srMk(k.mosque); return a && (a.includes(s) || s.includes(a)); }));
   const got = kh.length - rest.length;
@@ -43,7 +43,7 @@ function srBar(n){ const f = S.f, comms = [...new Set([...commNames, ...S.srecs.
   const sel = (id, v, o) => `<select class="f" id="${id}">${o.map(([k, l]) => `<option value="${esc(k)}"${k === (v || "") ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
   return `<div class="toolbar sr-fl"><input class="f" id="sr-q" type="search" placeholder="ابحث: خطيب، مسجد، جالية، منسق، أو كلمة من الملخص والترجمة" value="${esc(f.srq || "")}" autocomplete="off">
     ${sel("sr-k", f.srk, [["", "خطب ودروس"], ["sermon", "الخطب فقط"], ["lesson", "الدروس فقط"]])}${sel("sr-cm", f.srcm, [["", "كل الجاليات"], ...comms.map(c => [c, c])])}
-    ${sel("sr-st", f.srst, [["", "كل الحالات"], ["done", "مترجمة"], ["pending", "بانتظار الترجمة"], ["error", "تعذّرت الترجمة"]])}${sel("sr-pd", f.srpd, [["", "كل الفترات"], ["w", "آخر 7 أيام"], ["m", "آخر 30 يوماً"]])}
+    ${sel("sr-st", f.srst, [["", "كل الحالات"], ["done", "مترجمة"], ["pending", "بانتظار الترجمة"], ["error", "تعذّرت الترجمة"]])}${sel("sr-pd", f.srpd, [["", "كل الفترات"], ["w", "آخر 7 أيام"], ["m", "آخر 30 يومًا"]])}
     ${srActive() ? `<button type="button" class="btn" data-srclr>مسح الفلاتر</button><span class="s">${arCount(n, "نتيجة")}</span>` : ""}</div>`; }
 document.addEventListener("input", ev => { if (ev.target.id !== "sr-q") return; S.f.srq = ev.target.value; clearTimeout(window.__srqT); window.__srqT = setTimeout(() => { render(); const e = $("#sr-q"); if (e) { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } }, 250); });
 document.addEventListener("change", ev => { const m = { "sr-k":"srk", "sr-cm":"srcm", "sr-st":"srst", "sr-pd":"srpd" }[ev.target.id]; if (!m) return; S.f[m] = ev.target.value; render(); });
@@ -57,7 +57,7 @@ vSermRec = function(){ if (!S.f.srtab) S.f.srtab = "rec"; const t = S.f.srtab, F
   h = h.replace(/(data-srtab="rec"[^>]*>[\s\S]*?<\/button>)/, `$1<button type="button" data-srtab="co">حسب المنسق</button>`);
   return t === "rec" ? h.replace("</div></div>", "</div></div>" + srBar(FL.length)) : h; };
 
-/* ---- كشف المساجد: عمود المنسق، من الأنشطة المسجّلة في كل مسجد (والمتوفر فقط، والباقي يُترك فارغاً) ---- */
+/* ---- كشف المساجد: عمود المنسق، من الأنشطة المسجّلة في كل مسجد (والمتوفر فقط، والباقي يُترك فارغًا) ---- */
 const _vMosques70 = vMosques;
 vMosques = function(){ let h = _vMosques70();
   const comms = {}; S.E.forEach(e => { if (e.mosque && e.comm) (comms[e.mosque] = comms[e.mosque] || new Set()).add(e.comm); });
@@ -70,7 +70,7 @@ vMosques = function(){ let h = _vMosques70();
 /* ---- كشف المساجد: فلتر «نوع المسجد» (دروس فقط / خطب فقط / الاثنان) + عمود مكافآت الخطب لمساجد الخطباء فقط ---- */
 const _vMosques70b = vMosques;
 const mkM = m => nkey(String(m).replace(/^مسجد\s+/, ""));
-/* ربط مساجد الخطباء (وهي نفسها مساجد مكافآت الخطب) بكشف المساجد: تطابق تام، ثم تطابق جزئي إن كان وحيداً */
+/* ربط مساجد الخطباء (وهي نفسها مساجد مكافآت الخطب) بكشف المساجد: تطابق تام، ثم تطابق جزئي إن كان وحيدًا */
 let _mk = null;
 function mosLink(){ if (_mk && _mk.n === S.khatibs.size && _mk.m === S.mosques.length) return _mk.v; const byKey = new Map(), ids = new Map(), lost = []; S.mosques.forEach(m => { const k = mkM(m.name); if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(m); });
   /* أسماء متكررة (مثل «الصحابة» في أبو حليفة والشرق): يُفضَّل المسجد الذي تطابق منطقته أو محافظته */
@@ -89,7 +89,7 @@ vMosques = function(){ const keep = S.mosques, f = S.f.mkind || "", kd0 = mosKin
   const sel = `<select class="f" data-fk="mkind">${[["", "كل المساجد"], ["les", "مساجد الدروس فقط"], ["kh", "مساجد الخطباء فقط"], ["both", "مساجد الدروس والخطباء"]].map(([k, l]) => `<option value="${k}"${k === f ? " selected" : ""}>${l}</option>`).join("")}</select>`;
   h = h.replace('<span class="count">', sel + '<span class="count">');
   const [y, mo] = srMonth(), F = new Set(fridays(y, mo)), rate = SR.rate || 0;
-  const rew = ids => { let n = 0, sum = 0; for (const [, r] of SR.rows) if (ids.includes(String(r.kh_id)) && F.has(r.fri) && r.who !== "none") { n++; sum += +r.amount > 0 ? +r.amount : rate; } return n ? `${n} خطبة${rate || sum ? ` · ${kd(sum)} د.ك` : ""}` : "—"; };
+  const rew = ids => { let n = 0, sum = 0; for (const [, r] of SR.rows) if (ids.includes(String(r.kh_id)) && F.has(r.fri) && r.who !== "none") { n++; sum += +r.amount > 0 ? +r.amount : rate; } return n ? `${arCount(n, "خطبة")}${rate || sum ? ` · ${kd(sum)} د.ك` : ""}` : "—"; };
   h = h.replace("<th>الأنشطة</th>", "<th>الأنشطة</th><th>مكافآت الخطب</th>");
   S.mosques.filter(m => !f || info.get(m.id).kind === f).forEach(m => { const re = new RegExp(`(<tr data-open="mos:${String(esc(m.id)).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}">[\\s\\S]*?)</tr>`), i = info.get(m.id); h = h.replace(re, `$1<td>${i.ids.length ? rew(i.ids) : ""}</td></tr>`); });
   const lost = mosLink().lost; if (lost.length) h = h.replace('<div class="toolbar">', `<div class="check warn"><b>${lost.length} من ${arCount(S.khatibs.size, "مسجد", { acc:1, tail:"خطباء" })} غير مربوط بكشف المساجد</b><span>${lost.slice(0, 12).map(esc).join("، ")}${lost.length > 12 ? "…" : ""}، اسمه مختلف عن المسجّل في الكشف.</span></div><div class="toolbar">`);

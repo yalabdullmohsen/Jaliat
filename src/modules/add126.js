@@ -1,5 +1,5 @@
 /* ================= v126: «تصاريح جاهزة للإرسال»
-   كل كتاب موافقة في بطاقة واحدة: تصاريحه كلها معاً، ومنسقه المؤكَّد (الاسم والرقم محفوظان في التصريح نفسه data.coord،
+   كل كتاب موافقة في بطاقة واحدة: تصاريحه كلها معًا، ومنسقه المؤكَّد (الاسم والرقم محفوظان في التصريح نفسه data.coord،
    مأخوذان من ملاحظة الكتاب في وثيقة ومطابقان لسجل المنسقين). إرسال الكل PDF بضغطة، ثم «✓ تم الإبلاغ» يضعها المستخدم بنفسه.
    تظهر في صفحة وثيقة وصفحة التصاريح، والمنسق في «المطلوب منك الآن» وعلامة الإبلاغ يُؤخذان من نفس المصدر ================= */
 const prBook = p => p.data?.book?.no || (String(p.data?.note || "").match(/\d{4}-\d{4}(?:-\d{2})?/) || [])[0] || "";
@@ -35,7 +35,7 @@ async function prSend(b){ const ps = (prGroups().find(g => g.b === b) || {}).ps 
   for (let i = 0; i < ps.length; i++) { toast(`يجهّز ملف PDF ${i + 1} من ${ps.length}…`); try { await permitView(ps[i].id); await permitPdf(ps[i].id); } catch (_) {} }
   closeDrawer(); const g = prGroups().find(x => x.b === b); pBulkSummary({ no:b }, ps, 0);
   if (g?.c) $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<div class="prs-co"><span class="prs-lb">أرسلها إلى</span><b>${esc(g.c.name)}</b><bdi dir="ltr" class="prs-ph">${esc(g.c.phone)}</bdi></div>`); }
-async function prDone(b){ const g = prGroups().find(x => x.b === b); if (!g?.w) return; if (!g.c) return toast("حدّد المنسق أولاً");
+async function prDone(b){ const g = prGroups().find(x => x.b === b); if (!g?.w) return; if (!g.c) return toast("حدّد المنسق أولًا");
   const { data, error } = await sb.from("wq_notify").insert({ wq_id:g.w.id, outcome:"موافقة", coord:g.c.name, phone:waNum(g.c.phone), comm:g.c.comm || null }).select().single(); if (error) return writeFail(error);
   S.wqn.set(g.w.id, data); toast(`عُلِّم: أُبلغ ${g.c.name} ✓`); render(); }
 document.addEventListener("click", ev => { const s = ev.target.closest("[data-prsend]"); if (s) { ev.preventDefault(); return prSend(s.dataset.prsend); }
@@ -46,7 +46,7 @@ const prsInto = h => { const box = prsBox(); if (!box) return h; const i = h.ind
 const _vWatheqa126 = vWatheqa; vWatheqa = function(){ return prsInto(_vWatheqa126()); };
 const _vPermits126 = vPermits; vPermits = function(){ return canPermit() || S.canWrite ? prsInto(_vPermits126()) : _vPermits126(); };
 
-/* «المطلوب منك الآن» وعلامة الإبلاغ: المنسق المؤكَّد في التصريح أولاً، لا تخمين الجالية من نص الكتاب */
+/* «المطلوب منك الآن» وعلامة الإبلاغ: المنسق المؤكَّد في التصريح أولًا، لا تخمين الجالية من نص الكتاب */
 const _wqTodo126 = wqTodo; wqTodo = function(){ return _wqTodo126().map(t => { const c = prCoord(wqPermitsOf(t.w, wqActsOf(t.w))); return c?.ok ? { ...t, comm:`${c.name} (${c.phone})` } : t; }); };
 const _wqMarkSent126 = wqMarkSent; wqMarkSent = async function(id){ const w = wqById(id); const c = w && prCoord(wqPermitsOf(w, wqActsOf(w)));
   if (!c?.ok) return _wqMarkSent126(id);

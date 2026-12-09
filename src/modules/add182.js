@@ -1,6 +1,6 @@
 /* ================= v182: «هل المسجد متاح؟» أبسط: استعلام الكتاب بزر واحد (طلب يوسف 28/11/2026)
    زر واحد «استعلم»: إن كان في الخانة نص يفحصه، وإن كانت فارغة يفتح اختيار الملف (PDF أو صور) ويفحص مباشرة.
-   وسحب الملف إلى البطاقة، أو لصق صورة في الخانة، يبدأ الاستعلام فوراً بلا ضغطة إضافية. ================= */
+   وسحب الملف إلى البطاقة، أو لصق صورة في الخانة، يبدأ الاستعلام فورًا بلا ضغطة إضافية. ================= */
 function inq182(){ const top = document.querySelector("#view .inq-top"); if (!top || top.dataset.one) return; top.dataset.one = "1";
   const ta = top.querySelector("#inq-text"), go = top.querySelector("#inq-go"), up = top.querySelector("label.btn"), fi = top.querySelector("#inq-file");
   if (!ta || !go || !fi) return;

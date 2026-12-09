@@ -1,7 +1,7 @@
 /* ================= v9.9: Copilot can change the system (add / edit / delete via action blocks) ================= */
 const ACT_SPEC = `
 ## صلاحياتك على النظام (مهم)
-يمكنك تعديل النظام نفسه. عندما أطلب منك إضافة أو تعديل أو حذف أي شيء، اشرح باختصار ما ستفعله ثم ضع في نهاية ردك كتلة كود واحدة لغتها jaliyat-actions تحتوي مصفوفة JSON بالأوامر، وسينفذها النظام فوراً بصلاحياتي. لا تضع الكتلة إلا عند طلب تغيير فعلي.
+يمكنك تعديل النظام نفسه. عندما أطلب منك إضافة أو تعديل أو حذف أي شيء، اشرح باختصار ما ستفعله ثم ضع في نهاية ردك كتلة كود واحدة لغتها jaliyat-actions تحتوي مصفوفة JSON بالأوامر، وسينفذها النظام فورًا بصلاحياتي. لا تضع الكتلة إلا عند طلب تغيير فعلي.
 الأوامر المتاحة (الأيام بأسمائها العربية، التواريخ YYYY-MM-DD، المسجد والجالية بالاسم كما في الملف):
 - {"op":"add_act","data":{"type":"درس ديني|دورة علمية|محاضرة دينية","comm":"الجالية","mosque":"اسم المسجد بدون كلمة مسجد","gov":"المحافظة","days":["الاثنين"],"time":"بعد صلاة المغرب","lect":"المحاضر","title":"","doc":"رقم الوثيقة","start":"","end":"","notes":""}}
 - {"op":"update_act","n":رقم_النشاط,"set":{ أي حقل من حقول add_act أو "status":"مجدول|مكتمل|مؤجل|ملغى" }}
@@ -75,7 +75,7 @@ function cpxRender(){
   box.innerHTML = `<div class="cpx"><b>${icon("i-spark")} Copilot يطلب ${CPX.list.length} تغيير${CPX.list.length > 1 ? "ات" : ""} على النظام</b>
     ${CPX.list.map((x, i) => { const [t, s, c] = describe(x.a); return `<div class="cpx-i ${x.st || ""}"><span class="chip ${c}">${esc(t)}</span><span class="s">${esc(s)}</span>${x.msg ? `<span class="${x.st === "err" ? "err" : "ok-t"}">${esc(x.msg)}</span>` : ""}${!x.st ? `<button type="button" class="btn" data-cpxrun="${i}">تنفيذ</button>` : ""}</div>`; }).join("")}
     <div class="br-acts">${CPX.list.some(x => !x.st) ? `<button type="button" class="btn btn-primary" data-cpxall>تنفيذ الكل</button><button type="button" class="btn" data-cpxno>تجاهل</button>` : `<button type="button" class="btn" data-cpxno>إغلاق</button>`}</div>
-    <label class="pv-t"><input type="checkbox" id="cpx-auto"${CPX.auto ? " checked" : ""}> نفّذ أوامر Copilot تلقائياً (ما عدا الحذف)</label></div>`;
+    <label class="pv-t"><input type="checkbox" id="cpx-auto"${CPX.auto ? " checked" : ""}> نفّذ أوامر Copilot تلقائيًا (ما عدا الحذف)</label></div>`;
 }
 async function cpxRun(i){
   const x = CPX.list[i]; if (!x || x.st) return;

@@ -45,7 +45,7 @@ const wqClean = s => String(s || "").replace(/السيد[ةه]?\s+الفاضل[�
 const wqFrom = w => (String(w.body || "").match(/(?:تهدي|يهدي)\S*\s+((?:إدارة|ادارة|مكتب)\s+[^،,.]{3,45}?)\s+(?:أطيب|اطيب|خالص)/) || [])[1] || wqClean(wqWho(w));
 const wqCommName = w => { const m = String(w.subj || "").match(/للجالي[ةه]\s+(\S+)(?:\s+(\S+ي[ةه]))?/); return m ? [m[1], m[2]].filter(Boolean).join(" ").replace(/[()]/g, "") : ""; };
 const WQ_REJ = /(عدم الموافق|نعتذر|يتعذر|تعذّر|تعذر|لا يمكن|عدم إمكان|عدم امكان|لا نوافق|غير موافق|رفض)/;
-/* الرفض الصريح («نحيطكم علماً بعدم الموافقة على…») يغلب علامة الموافقة، فقد يُسجَّل كتاب الرد على أنه موافقة وهو رفض */
+/* الرفض الصريح («نحيطكم علمًا بعدم الموافقة على…») يغلب علامة الموافقة، فقد يُسجَّل كتاب الرد على أنه موافقة وهو رفض */
 const WQ_EXPL = /(?:بعدم|عدم)\s+(?:ال)?موافق[ةه]/;
 const wqWhy = w => { const m = String(w.body || "").match(/عدم\s+(?:ال)?موافق[^.\n]*?(?:نظر[اً]*\s+(?:ل|إلى)\s*|وذلك\s+)([^.\n؛]{4,140})/); return m ? m[1].trim() : ""; };
 const wqRes = w => WQ_EXPL.test(w.body || "") ? "no" : w.approval ? "ok" : WQ_REJ.test(w.body || "") ? "no" : "";
@@ -85,7 +85,7 @@ function vWatheqa(){
       <span class="wq-t"><b>${esc(w.subj || "—")}</b><span class="s">${d === "out" ? "إلى" : "من"}: ${esc(who || "—")}</span>${r ? `<span class="wq-r">↳ الرد ${esc(r.no || "")} · ${fmt(wqDate(r))}</span>` : ""}</span>
       <span class="wq-m">${cm ? `<span class="chip">${esc(cm)}</span>` : ""}${ST.get(w.id) ? `<span class="chip ${WQ_STG[ST.get(w.id)][1]}">${WQ_STG[ST.get(w.id)][0]}</span>` : ""}${st ? `<span class="chip ${sc} wn-c">${st}</span>` : ""}${d === "in" && typeof wqNeeds === "function" ? (S.wqn?.has(w.id) ? `<span class="chip ok">أُبلغ المنسق ✓</span>` : wqNeeds(w) ? `<span class="chip gold wnq" role="button" tabindex="0" data-wnq="${esc(w.id)}" title="افتح واتساب برسالة جاهزة">${ei("wa")}أبلغ المنسق</span><span class="chip ok wnq" role="button" tabindex="0" data-wnmk="${esc(w.id)}" title="علّم أنك أبلغته">✓ تم</span>` : "") : ""}<span class="s num">${esc(w.no || "")} · ${fmt(wqDate(w))}</span></span></button>`; };
   return `<div class="wq-head panel"><div class="panel-b"><div><b>وثيقة، ${jal ? "كتب الجاليات" : "كل الكتب"}</b><span class="s">${login ? "" + ei("warn") + "جلسة وثيقة منتهية، سجّل دخولك في وثيقة لتستمر المزامنة" : `آخر مزامنة: ${last ? esc(fmtTime(last)) : "لم تتم بعد"}`} · ${arCount(base.length, "كتاب")}</span></div>
-      <div class="br-acts"><button type="button" class="btn btn-ghost" data-wqall>${jal ? "عرض كل الكتب (الإدارية أيضاً)" : "كتب الجاليات فقط"}</button><button type="button" class="btn" data-ext="${WATHEQA}">فتح وثيقة</button></div></div></div>
+      <div class="br-acts"><button type="button" class="btn btn-ghost" data-wqall>${jal ? "عرض كل الكتب (الإدارية أيضًا)" : "كتب الجاليات فقط"}</button><button type="button" class="btn" data-ext="${WATHEQA}">فتح وثيقة</button></div></div></div>
     <div class="wq-tiles">${tiles.map(([k, t, s, n, c]) => `<button type="button" class="wq-tile ${c}${tab === k ? " on" : ""}" data-wqt="${tab === k ? "all" : k}"><b class="num">${n}</b><span>${t}</span><small>${s}</small></button>`).join("")}</div>
     <div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input class="f" id="wqq" data-fk="wqq" placeholder="ابحث برقم الكتاب أو الجالية أو اسم المنسق أو المسجد…" value="${esc(S.f.wqq || "")}"></div>
       ${tab !== "all" ? `<button type="button" class="btn btn-ghost" data-wqt="all">عرض الكل (${base.length})</button>` : ""}</div>
@@ -94,7 +94,7 @@ function vWatheqa(){
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-wqall]"); if (t) { S.f.wqall = S.f.wqall === "1" ? "" : "1"; S.f.wqt = "all"; render(); } });
 async function wqAdd(id){
   const w = S.wq.find(x => x.id === id); if (!w) return; const no = w.no; if (!no) return toast("لا يوجد رقم للكتاب");
-  if (docBy[no]) return toast("الوثيقة مسجلة مسبقاً");
+  if (docBy[no]) return toast("الوثيقة مسجلة مسبقًا");
   const start = wqApDate(w) || TODAY, end = addMonths(start, 6);
   try { await T.ref("docs", [...S.docs, { no, date:start, subj:w.subj || "موافقة", comm:wqComm(w), start, end, notes:"من نظام وثيقة، " + (w.signer || "") }]); toast(`سُجّلت الموافقة ${no}، من ${fmt(start)} إلى ${fmt(end)}`); closeDrawer(); setTimeout(() => listForm("doc", no), 700); } catch (e) { writeFail(e); }
 }
@@ -108,7 +108,7 @@ function vPermits(){
   return `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input class="f" id="pq" data-fk="pq" placeholder="ابحث برقم التصريح أو اسم الشيخ أو المسجد…" value="${esc(S.f.pq || "")}"></div>
     ${canPermit() ? `<button class="btn btn-primary" type="button" data-pnew>${icon("i-plus")} إصدار تصريح</button>${S.admin ? `<button class="btn" type="button" data-pgnew>تفويض موظف بتصريح</button><button class="btn btn-ghost" type="button" data-passets>التوقيع والختم</button>` : ""}` : ""}<span class="count">${S.permits.filter(p => pStatus(p)[0] === "ساري").length} ساري · ${S.permits.length} إجمالي</span></div>
     ${grantsPanel()}${!canPermit() && !myGrants().length ? `<div class="check"><b>إصدار التصاريح لرئيس القسم ومدير النظام</b><span>أو لمن يفوّضه رئيس القسم بتصريح محدد، ويظهر لك هنا عند التفويض.</span></div>` : ""}
-    <div class="wq-list">${L.map(p => { const [st, c] = pStatus(p); return `<button type="button" class="wq-i" data-permit="${p.id}"><span class="num wq-no">${esc(p.no)}</span><span class="wq-t"><b>${esc(p.data?.sheikh || "—")}</b><span class="s">${esc(p.data?.mosque || "")} · ${esc(p.data?.date ? fmt(p.data.date) : "")} · ${esc(p.data?.time || "")}</span></span><span class="wq-m"><span class="chip ${c}">${st}</span><span class="s">حتى ${fmt(p.until)}</span></span></button>`; }).join("") || `<div class="empty">لا توجد تصاريح بعد</div>`}</div>`;
+    <div class="wq-list">${L.map(p => { const [st, c] = pStatus(p); return `<button type="button" class="wq-i" data-permit="${p.id}"><span class="num wq-no">${esc(p.no)}</span><span class="wq-t"><b>${esc(p.data?.sheikh || "—")}</b><span class="s">${esc(p.data?.mosque || "")} · ${esc(p.data?.date ? fmt(p.data.date) : "")} · ${esc(p.data?.time || "")}</span></span><span class="wq-m"><span class="chip ${c}">${arStatus(st)}</span><span class="s">حتى ${fmt(p.until)}</span></span></button>`; }).join("") || `<div class="empty">لا توجد تصاريح بعد</div>`}</div>`;
 }
 const DUR = [["day", "يوم الدرس فقط", 1], ["3", "3 أيام", 3], ["7", "أسبوع", 7], ["30", "شهر", 30], ["90", "3 أشهر", 90], ["180", "6 أشهر", 180]];
 function permitForm(preset, grant){
@@ -123,7 +123,7 @@ function permitForm(preset, grant){
     <div class="g3">${fld("p-date", "تاريخ الدرس", `<input class="f" type="date" id="p-date" value="${esc(d.date)}">`)}${fld("p-from", "من", `<input class="f" type="time" id="p-from" value="${esc(d.t_from)}">`)}${fld("p-to", "إلى", `<input class="f" type="time" id="p-to" value="${esc(d.t_to)}">`)}</div>
     <div class="g2">${fld("p-dur", "مدة التصريح", `<select class="f" id="p-dur">${DUR.map(([k, l]) => `<option value="${k}"${k === d.dur ? " selected" : ""}>${l}</option>`).join("")}</select>`)}${fld("p-head", "المعتمِد", `<input class="f" id="p-head" value="${esc(d.head)}"${lock}>`)}</div>
     ${fld("p-note", "ملاحظات (اختياري)", `<input class="f" id="p-note" value="${esc(d.note || grant?.note || "")}" placeholder="مثال: ثاني جمعة من كل شهر، أو كل ثلاثاء بعد المغرب">`)}
-    <span class="hint">يُولَّد رقم التصريح ورمز التحقق تلقائياً. الباركود يفتح صفحة تحقق رسمية تبيّن للإمام صلاحية التصريح الآن.</span>`,
+    <span class="hint">يُولَّد رقم التصريح ورمز التحقق تلقائيًا. الباركود يفتح صفحة تحقق رسمية تبيّن للإمام صلاحية التصريح الآن.</span>`,
     `<button class="btn btn-primary" data-pissue>إصدار التصريح</button><button class="btn btn-ghost" data-close>إلغاء</button>`);
 }
 async function permitIssue(){
@@ -136,12 +136,12 @@ async function permitIssue(){
 }
 /* صلاحية إصدار التصريح: رئيس القسم ومدير النظام ومن مُنح الصلاحية (profiles.can_permit) دون تفويض لكل تصريح */
 const canPermit = () => !!(S.admin || S.me?.can_permit);
-/* عنوان الدرس: يُستبعد ما ليس عنواناً (موضوع الكتاب أو نوع النشاط) ويُكتب «درس ديني» عند غياب العنوان */
+/* عنوان الدرس: يُستبعد ما ليس عنوانًا (موضوع الكتاب أو نوع النشاط) ويُكتب «درس ديني» عند غياب العنوان */
 const permitTopic = t => { t = String(t || "").replace(/\s+/g, " ").trim(); return !t || /^(طلب|موافقة|كتاب)(\s|$|[\(:\-–])/.test(t) || /(تجديد|إقامة|اقامة|إيقاف|تعديل)\s+(دروس|أنشطة|انشطة|نشاط)/.test(t) || /^(درس|دروس|محاضرة|دورة|نشاط)$/.test(t) ? "درس ديني" : t; };
 /* التصريح ورقة A4 بعرض ثابت (794px) كما تُطبع وتُرسل PDF؛ على الشاشة تُصغَّر لتناسب العرض دون تغيير التنسيق */
-/* «ملاحظات» التي تكرر سطر «كتاب الموافقة» حرفياً (موافقة رقم … سارية حتى …) لا تُطبع مرتين */
+/* «ملاحظات» التي تكرر سطر «كتاب الموافقة» حرفيًا (موافقة رقم … سارية حتى …) لا تُطبع مرتين */
 const pmNoteDup = d => !!d.book?.no && new RegExp(`^موافقة\\s+${String(d.book.no).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s+سارية حتى\\s+[\\d/]+$`).test(String(d.note || "").trim());
-/* التصريح صفحة A4 واحدة دائماً: يُقاس ارتفاعه الطبيعي بعرض 794 قبل الطباعة، وإن زاد عن 1122 (اسم أو مسجد طويل) يُصغَّر كله بنسبة واحدة
+/* التصريح صفحة A4 واحدة دائمًا: يُقاس ارتفاعه الطبيعي بعرض 794 قبل الطباعة، وإن زاد عن 1122 (اسم أو مسجد طويل) يُصغَّر كله بنسبة واحدة
    بدل أن يتجاوز الإطار ويقع التوقيع والختم والباركود خارج الصفحة. المتغير --pmz يستعمله قانون الطباعة في add66.css */
 function pmFit(el){ if (!el) return; const c = el.cloneNode(true); c.style.cssText = "position:fixed;left:-10000px;top:0;width:794px;height:auto;min-height:0;zoom:1"; document.body.appendChild(c);
   const h = Math.max(c.scrollHeight, c.getBoundingClientRect().height); c.remove(); el.style.removeProperty("zoom"); el.style.setProperty("--pmz", h > 1120 ? (1120 / h).toFixed(4) : "1"); }
@@ -153,7 +153,7 @@ async function permitView(id){
   let qr = ""; try { const q = qrcode(0, "M"); q.addData(url); q.make(); const n = q.getModuleCount(), z = 4; let d = ""; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + z} ${r + z}h1v1h-1z`; qr = `<svg class="pm-qrsvg" viewBox="0 0 ${n + 2 * z} ${n + 2 * z}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="باركود التحقق"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`; } catch (_) {}
   const H = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn", { day:"numeric", month:"long", year:"numeric" });
   S.form = { kind:"permitv", id };
-  openDrawer(`التصريح \u2066${p.no}\u2069`, `<div class="check ${c === "ok" ? "ok" : "warn"}"><b>${st}</b><span>حتى ${fmt(p.until)} · رمز التحقق ${p.code.slice(0, 4)}-${p.code.slice(4)}</span></div>
+  openDrawer(`التصريح \u2066${p.no}\u2069`, `<div class="check ${c === "ok" ? "ok" : "warn"}"><b>${arStatus(st)}</b><span>حتى ${fmt(p.until)} · رمز التحقق ${p.code.slice(0, 4)}-${p.code.slice(4)}</span></div>
     <div class="permit-wrap"><div class="permit print-area" id="permit-paper">
       <div class="pm-h"><img class="pm-logo" src="brand/kw-logo.png" alt="شعار دولة الكويت" crossorigin="anonymous"><div class="pm-org"><span class="pm-st gold">دولة الكويت</span><b class="gold">وزارة الشؤون الإسلامية</b><span>إدارة العلاقات الخارجية</span><strong>قسم الجاليات ورعاية المهتدين وطلبة البعوث</strong></div><img class="pm-logo2" src="brand/kw-new.png" alt="شعار الكويت الجديدة" crossorigin="anonymous"></div>
       <div class="pm-rule"></div>
@@ -162,7 +162,7 @@ async function permitView(id){
       <p class="pm-lead">تُصرِّح إدارة العلاقات الخارجية (قسم الجاليات ورعاية المهتدين وطلبة البعوث) ${String(d.sheikh || "").split(/\s+و\s+|\s*[\/،]\s*/).filter(Boolean).length > 1 ? "لأصحاب الفضيلة المشايخ" : "لفضيلة الشيخ"} / <strong data-pf="sheikh">${esc(d.sheikh)}</strong> ب${permitKind(p).verb} في <strong data-pf="mosque">${esc(d.mosque)}</strong>، وفق البيانات الموضحة أدناه.</p>
       <table class="pm-t"><tr><th>اسم الشيخ</th><td data-pf="sheikh">${esc(d.sheikh)}</td></tr><tr><th>المسجد</th><td data-pf="mosque">${esc(d.mosque)}</td></tr><tr><th>عنوان ${permitKind(p).noun}</th><td data-pf="topic">${esc(permitTopic(d.topic))}</td></tr>${d.lang ? `<tr><th>لغة ${permitKind(p).noun}</th><td data-pf="lang">${esc(d.lang)}</td></tr>` : ""}<tr><th>التاريخ</th><td data-pd="date">${((sd) => `${DAYS[dOf(sd).getDay()]} ${fmt(sd)}، ${esc(H.format(dOf(sd)))}`)(d.date || p.issued_at.slice(0, 10))}</td></tr><tr><th>الوقت</th><td data-pf="time">${esc(d.time || "")}</td></tr>${d.book ? `<tr><th>كتاب الموافقة</th><td data-pf="book">رقم <bdi dir="ltr">${esc(d.book.no)}</bdi>${d.book.date ? " بتاريخ " + fmt(d.book.date) : ""}${d.book.to ? "، سارٍ حتى " + fmt(d.book.to) : ""}</td></tr>` : ""}${d.note && !pmNoteDup(d) ? `<tr><th>ملاحظات</th><td data-pf="note">${esc(d.note)}</td></tr>` : ""}</table>
       <div class="pm-valid"><div><span>مدة التصريح</span><b>${esc(d.dur || "")}</b></div><div><span>ينتهي العمل به</span><b data-pd="until">${fmt(p.until)}، 11:59 م</b></div></div>
-      <p class="pm-note">يُعدّ هذا التصريح رسمياً ونافذاً خلال مدته فقط ويُلغى تلقائياً بانتهائها. على إمام المسجد مسح الباركود للتحقق الفوري من صحته وصلاحيته عبر نظام «إنجاز».</p>
+      <p class="pm-note">يُعدّ هذا التصريح رسميًا ونافذًا خلال مدته فقط ويُلغى تلقائيًا بانتهائها. على إمام المسجد مسح الباركود للتحقق الفوري من صحته وصلاحيته عبر نظام «إنجاز».</p>
       <div class="pm-bottom"><div class="pm-appr"><span>اعتماد رئيس قسم الجاليات ورعاية المهتدين وطلبة البعوث</span><b data-pf="head">${esc(d.head || "")}</b>
         <div class="pm-sig"><div><i>${S.pAssets.sig ? `<img src="${S.pAssets.sig}" alt="">` : "موضع التوقيع"}</i></div><div><i class="r">${S.pAssets.stamp ? `<img src="${S.pAssets.stamp}" alt="">` : "موضع الختم"}</i></div></div></div>
         <div class="pm-qr">${qr}<span>امسح للتحقق</span><b dir="ltr">${p.code.slice(0, 4)}-${p.code.slice(4)}</b></div></div>
@@ -205,7 +205,7 @@ const _sysMd17 = sysMarkdown;
 sysMarkdown = function(){ const L = S.wq.slice().sort((a, b) => wqDate(b).localeCompare(wqDate(a))).slice(0, 150);
   return _sysMd17() + (L.length ? `\n\n## كتب نظام وثيقة (آخر ${L.length})\n| رقم الكتاب | التاريخ | الموضوع | المرسل | الحالة | لا مانع | مسجّل في النظام |\n|---|---|---|---|---|---|---|\n` + L.map(w => `| ${w.no} | ${fmt(wqDate(w))} | ${(w.subj || "").replace(/\|/g, "/")} | ${w.sender || ""} | ${w.status || ""} | ${w.approval ? "نعم" : ""} | ${docBy[w.no] ? "نعم" : ""} |`).join("\n") : ""); };
 const _prio17 = priorities;
-priorities = function(){ const P = _prio17(); const n = S.wq.filter(w => w.approval && !docBy[w.no] && !(w.refs || []).some(r => docBy[r])).length; if (n) P.push({ w:78, k:"gold", t:`${n} موافقة في وثيقة غير مسجّلة في النظام`, s:"سجّلها بضغطة لتظهر الأنشطة ومواعيد انتهائها", act:{ go:"watheqa", l:"وثيقة" } }); return P.sort((a, b) => b.w - a.w); };
+priorities = function(){ const P = _prio17(); const n = S.wq.filter(w => w.approval && !docBy[w.no] && !(w.refs || []).some(r => docBy[r])).length; if (n) P.push({ w:78, k:"gold", t:`${arCount(n, "موافقة")} في وثيقة غير مسجّلة في النظام`, s:"سجّلها بضغطة لتظهر الأنشطة ومواعيد انتهائها", act:{ go:"watheqa", l:"وثيقة" } }); return P.sort((a, b) => b.w - a.w); };
 const _palAll17 = palAll;
 palAll = function(){ const A = _palAll17(); if (canPermit()) A.unshift({ g:"إجراءات", t:"إصدار تصريح نشاط (باركود)", s:"", ic:"i-badge", run:() => permitForm(), txt:"تصريح باركود درس شيخ" });
   for (const w of S.wq.slice(0, 400)) A.push({ g:"وثيقة", t:`${w.no} ${w.subj}`, s:[fmt(wqDate(w)), w.sender].filter(Boolean).join(" · "), ic:"i-doc", run:() => { go("watheqa"); wqForm(w.id); }, txt:wqWho2(w).join(" ") + " " + [w.no, w.subj, w.sender].join(" ") });

@@ -58,8 +58,7 @@ const TX240 = (() => {
     if (!d || typeof d !== "object" || !d.v || typeof d.v !== "object" || !(now - (+d.at || 0) < DRAFT_TTL)) return false;
     return Object.keys(d.v).some(k => k in cur && String(cur[k]) !== String(d.v[k]));
   }
-  const ago = (ms) => { const m = Math.max(1, Math.round(ms / 6e4)); return m < 60 ? `منذ ${m} دقيقة` : m < 1440 ? `منذ ${Math.round(m / 60)} ساعة` : `منذ ${Math.round(m / 1440)} يوم`; };
-  return { sortKey, cmpKeys, hash, cleanPref, msgFor, draftUsable, ago, DRAFT_TTL, normDigits };
+  return { sortKey, cmpKeys, hash, cleanPref, msgFor, draftUsable, DRAFT_TTL, normDigits };
 })();
 if (typeof module !== "undefined") module.exports = TX240;
 
@@ -358,7 +357,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
       const dr = lsGet("d:" + st.key, null); const cur = snap(sc);
       if (!TX240.draftUsable(dr, cur, Date.now())) { if (dr) lsDel("d:" + st.key); continue; }
       const bar = document.createElement("div"); bar.className = "tx-draft"; bar.setAttribute("role", "status");
-      bar.innerHTML = `<span>توجد مسودة غير محفوظة لهذا النموذج (${TX240.ago(Date.now() - dr.at)}).</span><button type="button" class="btn btn-primary" data-txdraft="1">استعادة</button><button type="button" class="btn btn-ghost" data-txdraft="0">تجاهل</button>`;
+      bar.innerHTML = `<span>توجد مسودة غير محفوظة لهذا النموذج (${arAgo(+dr.at)}).</span><button type="button" class="btn btn-primary" data-txdraft="1">استعادة</button><button type="button" class="btn btn-ghost" data-txdraft="0">تجاهل</button>`;
       const host = sc.id === "drawer" ? sc.querySelector(".drawer-b") || sc : sc; host.insertBefore(bar, host.firstChild);
       bar.addEventListener("click", ev => { const b = ev.target.closest("[data-txdraft]"); if (!b) return;
         if (b.dataset.txdraft === "1") { for (const el of fieldsOf(sc)) { const k = el.id || el.name; if (!(k in dr.v)) continue;

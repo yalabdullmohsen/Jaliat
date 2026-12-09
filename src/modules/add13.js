@@ -29,7 +29,7 @@ vCopilot = function(){
   return h;
 };
 const _alerts13 = alerts;
-alerts = function(){ const A = _alerts13(); if (bridgeOld()) A.unshift({ k:"warn", t:"تحديث أخير لجسر Copilot (2.0)", s:"بعده تتحدث الإعدادات تلقائياً", go:"copilot" }); return A; };
+alerts = function(){ const A = _alerts13(); if (bridgeOld()) A.unshift({ k:"warn", t:"تحديث أخير لجسر Copilot (2.0)", s:"بعده تتحدث الإعدادات تلقائيًا", go:"copilot" }); return A; };
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (t?.id === "br-new") { const f = $("#br-frame"); if (f) f.contentWindow.postMessage({ type:"jaliyat-new" }, "https://m365.cloud.microsoft"); } });
 const _boot9b13 = boot9; boot9 = function(){ _boot9b13(); bridgeHosts(); setTimeout(bridgeHosts, 1500); };
 /* full-screen Copilot (desktop) */

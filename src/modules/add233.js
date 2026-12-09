@@ -13,8 +13,7 @@ const crJob = n => CR_JOBS[n] || n || "—";
 const crNum = n => n == null ? "—" : Number(n).toLocaleString("en-US");
 const crBytes = b => { b = Number(b) || 0; const u = ["ب","ك.ب","م.ب","ج.ب"]; let i = 0; while (b >= 1024 && i < 3) { b /= 1024; i++; } return `${b < 10 && i ? b.toFixed(1) : Math.round(b)} ${u[i]}`; };
 const crAgeH = (t, now) => t ? (now - new Date(t).getTime()) / 36e5 : Infinity;
-const crAge = (t, now) => { const h = crAgeH(t, now); if (!isFinite(h)) return "لا يوجد"; if (h < 1) return "قبل أقل من ساعة";
-  if (h < 48) return "قبل " + arCount(Math.round(h), "ساعة", { acc:1 }); return "قبل " + arCount(Math.round(h / 24), "يوم", { acc:1 }); };
+const crAge = (t, now) => arAgo(t, { now, none:"لا يوجد" }); /* v247: الدالة المركزية */
 /* ملخص مهمة: النجاح والفشل ونسبة النجاح ومتوسط المدة في 14 يومًا */
 function crJobStats(days){ let ok = 0, f = 0, ms = 0, n = 0; for (const d of days || []) { ok += d.ok || 0; f += d.f || 0; if (d.ms != null) { ms += Number(d.ms); n++; } }
   return { ok, f, rate: ok + f ? (f ? Math.min(99, Math.round(ok * 100 / (ok + f))) : 100) : null, ms: n ? Math.round(ms / n) : null }; }
@@ -22,7 +21,7 @@ function crJobStats(days){ let ok = 0, f = 0, ms = 0, n = 0; for (const d of day
 function crSpark(days){ const D = days || [], W = 168, H = 44, n = D.length || 1, bw = W / n, max = Math.max(1, ...D.map(d => (d.ok || 0) + (d.f || 0))),
     mm = Math.max(1, ...D.map(d => Number(d.ms) || 0)); let bars = "", pts = [];
   D.forEach((d, i) => { const x = W - (i + 1) * bw + 1, w = Math.max(1, bw - 2), tot = (d.ok || 0) + (d.f || 0), hOk = (d.ok || 0) / max * (H - 6), hF = (d.f || 0) / max * (H - 6);
-    const tip = `${d.d}: ${d.ok || 0} نجاح، ${d.f || 0} فشل${d.ms != null ? `، ${d.ms} م.ث` : ""}`;
+    const tip = `${fmt(d.d)}: نجاح ${d.ok || 0}، فشل ${d.f || 0}${d.ms != null ? `، ${d.ms} م.ث` : ""}`;
     bars += `<g><title>${esc(tip)}</title>${tot ? "" : `<rect class="cr-z" x="${x.toFixed(1)}" y="${H - 2}" width="${w.toFixed(1)}" height="2"/>`}`
       + (hOk ? `<rect class="cr-ok" x="${x.toFixed(1)}" y="${(H - hOk).toFixed(1)}" width="${w.toFixed(1)}" height="${hOk.toFixed(1)}" rx="1"/>` : "")
       + (hF ? `<rect class="cr-f" x="${x.toFixed(1)}" y="${(H - hOk - hF).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(2, hF).toFixed(1)}" rx="1"/>` : "") + `</g>`;
@@ -38,7 +37,7 @@ function crIntegState(i, now){ const c = CR_INTEG[i.key] || { h:72 }, h = crAgeH
   if (!isFinite(h)) return { s:"idle", why:"لا نشاط مسجّل" };
   if ((i.stale || 0) > 0) return { s:"bad", why:`${arCount(i.stale, "طلب", { adj:"عالق" })} أكثر من 15 دقيقة` };
   if (h > 7 * 24) return { s:"bad", why:"لا نشاط منذ أكثر من أسبوع" };
-  if ((i.fail_7d || 0) > 0) return { s:"warn", why:`${i.fail_7d} فشل في 7 أيام${i.cause ? ` · ${i.cause}` : ""}` };
+  if ((i.fail_7d || 0) > 0) return { s:"warn", why:`فشل ${arCount(i.fail_7d, "مرة", { acc:1 })} في 7 أيام${i.cause ? ` · ${i.cause}` : ""}` };
   if (h > c.h) return { s:"warn", why:`لا نشاط منذ ${arCount(Math.round(h), "ساعة", { acc:1 })}` };
   return { s:"ok", why:"يعمل" }; }
 function crBackupState(b, now){ const h = crAgeH(b?.last_ok, now);

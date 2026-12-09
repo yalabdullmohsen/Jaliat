@@ -1,5 +1,5 @@
-/* ===== v77: كل تصريح يدخل نشاطه في «إنجاز» تلقائياً: يُربط بنشاطه إن وُجد، وإلا يُنشأ نشاط من بيانات التصريح،
-   فيظهر في الأنشطة والتقويم والجدول الأسبوعي والمساجد والتقارير. رقم النشاط الناتج ثابت لكل تصريح فلا يتكرر مهما فتح الموظفون النظام معاً. ===== */
+/* ===== v77: كل تصريح يدخل نشاطه في «إنجاز» تلقائيًا: يُربط بنشاطه إن وُجد، وإلا يُنشأ نشاط من بيانات التصريح،
+   فيظهر في الأنشطة والتقويم والجدول الأسبوعي والمساجد والتقارير. رقم النشاط الناتج ثابت لكل تصريح فلا يتكرر مهما فتح الموظفون النظام معًا. ===== */
 const permitActSweep = (() => { let busy = false; const failed = new Set();
   const clean = t => String(t || "").replace(/\s+/g, " ").trim();
   const lectsOf = t => clean(t).split(/\s+[-–—]\s+|\s*\/\s*/).map(clean).filter(Boolean);
@@ -18,12 +18,12 @@ const permitActSweep = (() => { let busy = false; const failed = new Set();
       if (!m && mp.name) { const nid = "m" + String(Math.max(0, ...S.mosques.map(x => +x.id.slice(1) || 0)) + 1).padStart(3, "0"); m = { id:nid, name:mp.name, area:mp.area, gov:mp.gov }; const list = [...S.mosques, m]; await T.ref("mosques", list); S.mosques = list; }
       const doc = (JSON.stringify(d).match(/\b2[5-9]\d{2}-\d{4}\b/) || [""])[0], rep = d.rep && !["weekly", "once"].includes(d.rep) ? d.rep : "", time = clean(d.prayer || (d.time_mode === "none" ? "" : d.time));
       const body = { n:Math.max(0, ...[...S.acts.values()].map(a => a.n || 0)) + 1, type:typeOf(d.topic), comm:docBy[doc]?.comm || commOf(names), mosque:m?.id || "", gov:m?.gov || mp.gov, days, daily:false, time, lect:names.join(" / "),
-        title:/^(درس|دروس|درس ديني|دروس دينية|درس شهري)$/.test(clean(d.topic)) ? typeOf(d.topic) : clean(d.topic), start:d.date || "", end:p.until || "", status:"مجدول", doc, notes:`أُضيف تلقائياً من التصريح ${p.no}`, ...(rep ? { rep } : {}), ...(d.lang ? { lang:d.lang } : {}) };
+        title:/^(درس|دروس|درس ديني|دروس دينية|درس شهري)$/.test(clean(d.topic)) ? typeOf(d.topic) : clean(d.topic), start:d.date || "", end:p.until || "", status:"مجدول", doc, notes:`أُضيف تلقائيًا من التصريح ${p.no}`, ...(rep ? { rep } : {}), ...(d.lang ? { lang:d.lang } : {}) };
       await T.put("acts", id, body); S.acts.set(id, body); derive(); act = id; }
     const { error } = await sb.from("permits").update({ act_id:act }).eq("id", p.id); if (error) throw error; p.act_id = act; return true; }
   return async function(){ if (busy || !S.canWrite || !S.permits || !S.E.length) return; const L = S.permits.filter(p => !p.revoked && !p.act_id && !failed.has(p.id) && (!p.until || p.until >= TODAY)); if (!L.length) return;
     if (!(await jobLease("permit_act", 120))) return;
     busy = true; let n = 0, ferr = null; try { for (const p of [...L].reverse()) { try { if (await linkOne(p)) n++; } catch (e) { failed.add(p.id); ferr = e; logErr("permit_act", e); } } } finally { busy = false; jobDone("permit_act", n, ferr); }
-    if (n) { toast(n === 1 ? "دخل نشاط التصريح في «إنجاز» تلقائياً" : `دخلت أنشطة ${arCount(n, "تصريح", { acc:1 })} في «إنجاز» تلقائياً`); if ($("#drawer").hidden) render(); } };
+    if (n) { toast(n === 1 ? "دخل نشاط التصريح في «إنجاز» تلقائيًا" : `دخلت أنشطة ${arCount(n, "تصريح", { acc:1 })} في «إنجاز» تلقائيًا`); if ($("#drawer").hidden) render(); } };
 })();
 setInterval(() => { try { permitActSweep(); } catch (_) {} }, 10000); setTimeout(() => { try { permitActSweep(); } catch (_) {} }, 6000);

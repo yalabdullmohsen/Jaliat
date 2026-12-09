@@ -355,7 +355,7 @@ const TYPES = ["درس ديني","دورة علمية","محاضرة دينية"
 const TK = {"درس ديني":"t1","دورة علمية":"t2","محاضرة دينية":"t3"};
 const TPL = {"درس ديني":"دروس دينية","دورة علمية":"دورات علمية","محاضرة دينية":"محاضرات دينية"};
 const GOVS = ["العاصمة","حولي","الفروانية","الأحمدي","الجهراء","مبارك الكبير"];
-const TIMES = ["بعد صلاة الفجر","صباحاً","بعد صلاة الجمعة","بعد صلاة العصر","بعد صلاة المغرب","بين المغرب والعشاء","بعد صلاة العشاء"];
+const TIMES = ["بعد صلاة الفجر","صباحًا","بعد صلاة الجمعة","بعد صلاة العصر","بعد صلاة المغرب","بين المغرب والعشاء","بعد صلاة العشاء"];
 const STATUS_IN = ["مجدول","مكتمل","مؤجل","ملغى"];
 const WARN_DAYS = 30;
 const S = { acts:new Map(), khatibs:new Map(), notes:new Map(), mosques:[], docs:[], comms:[], coords:[], got:new Set(),
@@ -383,8 +383,8 @@ function slot(t){
   if (h("العصر")) return h("العشاء") ? [930,1260] : [930,1050];
   if (h("بين") || h("المغرب")) return [1050,1140];
   if (h("العشاء")) return [1140,1260];
-  /* JL-MISSING: «من 8:00 ص إلى 11:00 ص» كانت لا تُفهم (ص/م بعد كل وقت) فيُعدّ الوقت ناقصاً ويضيع كشف التعارض */
-  const m = t.match(/(\d{1,2})(?::(\d\d))?\s*(صباحاً|صباحا|مساءً|مساء|ص|م)?\s*(?:إلى|الى|-|–)\s*(\d{1,2})(?::(\d\d))?\s*(صباحاً|صباحا|مساءً|مساء|ص|م)?/);
+  /* JL-MISSING: «من 8:00 ص إلى 11:00 ص» كانت لا تُفهم (ص/م بعد كل وقت) فيُعدّ الوقت ناقصًا ويضيع كشف التعارض */
+  const m = t.match(/(\d{1,2})(?::(\d\d))?\s*(صباحًا|صباحا|مساءً|مساء|ص|م)?\s*(?:إلى|الى|-|–)\s*(\d{1,2})(?::(\d\d))?\s*(صباحًا|صباحا|مساءً|مساء|ص|م)?/);
   if (m) { let a = +m[1]*60 + (+m[2]||0), b = +m[4]*60 + (+m[5]||0); const pm = x => /^م/.test(x);
     if (m[3] || m[6]) { if ((m[3] ? pm(m[3]) : pm(m[6])) && a < 720) a += 720; if ((m[6] ? pm(m[6]) : pm(m[3])) && b < 720) b += 720; }
     else if (/م|مساء/.test(t) && a < 720) { a += 720; b += 720; }
@@ -394,9 +394,9 @@ function slot(t){
 const slotName = t => { const s = slot(t); if(!s) return "غير محدد"; const a = s[0];
   return a < 400 ? "الفجر" : a < 700 ? "الصباح" : a < 900 ? "الجمعة" : a < 1000 ? "العصر" : a < 1130 ? "المغرب" : "العشاء"; };
 function toast(msg){ const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 2600); }
-const daysText = a => a.daily ? "يومياً" : (a.days||[]).length ? WEEK.filter(d => a.days.includes(d)).map(d => DAYS[d]).join("، ") : "—";
+const daysText = a => a.daily ? "يوميًا" : (a.days||[]).length ? WEEK.filter(d => a.days.includes(d)).map(d => DAYS[d]).join("، ") : "—";
 const typeChip = t => `<span class="chip ${TK[t]||""}">${esc(t||"—")}</span>`;
-const stChip = st => { const c = {"جارٍ":"ok","ينتهي قريباً":"warn","منتهٍ":"bad","قادم":"gold","ملغى":"","مؤجل":"","مكتمل":"ok","بلا تاريخ":"warn"}[st] ?? ""; return `<span class="chip ${c}">${esc(st)}</span>`; };
+const stChip = st => { const c = {"جارٍ":"ok","ينتهي قريباً":"warn","منتهٍ":"bad","قادم":"gold","ملغى":"","مؤجل":"","مكتمل":"ok","بلا تاريخ":"warn"}[st] ?? ""; return `<span class="chip ${c}">${esc(arStatus(st))}</span>`; };
 
 /* ---------------- derived model ---------------- */
 let docBy = {}, mosBy = {}, commNames = [];
@@ -503,7 +503,7 @@ function vHome(){
       <div class="panel"><div class="panel-h"><h3>يحتاج انتباهك</h3></div><div class="list">
         <button class="li" data-go="acts" data-f='{"st":"cf"}'><span class="dot" style="background:var(--bad)"></span><span>تعارض في المحاضر أو المسجد</span><b class="num">${cf}</b></button>
         <button class="li" data-go="acts" data-f='{"st":"miss"}'><span class="dot" style="background:var(--bad)"></span><span>أنشطة بياناتها ناقصة</span><b class="num">${miss}</b></button>
-        <button class="li" data-go="acts" data-f='{"st":"ينتهي قريباً"}'><span class="dot" style="background:var(--warn)"></span><span>موافقات تنتهي قريباً</span><b class="num">${soon}</b></button>
+        <button class="li" data-go="acts" data-f='{"st":"ينتهي قريباً"}'><span class="dot" style="background:var(--warn)"></span><span>موافقات تنتهي قريبًا</span><b class="num">${soon}</b></button>
         <button class="li" data-go="notes"><span class="dot" style="background:var(--gold)"></span><span>ملاحظات مفتوحة</span><b class="num">${[...S.notes.values()].filter(n => n.status !== "مغلقة").length}</b></button>
       </div></div>
       <div class="panel"><div class="panel-h"><h3>حسب النوع</h3></div><div class="panel-b bars">
@@ -513,7 +513,7 @@ function vHome(){
       <div class="panel"><div class="panel-h"><h3>آخر التعديلات</h3><button class="btn btn-ghost" data-go="audit">السجل الكامل</button></div><div class="list">
         ${S.audit.slice(0,6).map(x => `<div class="li"><span class="chip ${({INSERT:"ok",UPDATE:"gold",DELETE:"bad"})[x.action]}">${({INSERT:"إضافة",UPDATE:"تعديل",DELETE:"حذف"})[x.action] || ""}</span><span><span class="t">${esc(whoName(x.user_id))}</span><br><span class="s">${esc(x.summary || "")}</span></span><span class="s num">${fmtTime(x.at)}</span></div>`).join("") || `<div class="empty">لا تعديلات بعد</div>`}
       </div></div>
-      ${expDocs.length ? `<div class="panel"><div class="panel-h"><h3>وثائق تنتهي قريباً</h3></div><div class="list">${expDocs.slice(0,5).map(d => `<button class="li" data-open="doc:${esc(d.no)}"><span class="n">${esc(d.no)}</span><span class="s">${esc(d.subj)}</span><span class="chip warn">${arCount(diffDays(TODAY,d.end), "يوم")}</span></button>`).join("")}</div></div>` : ""}
+      ${expDocs.length ? `<div class="panel"><div class="panel-h"><h3>وثائق تنتهي قريبًا</h3></div><div class="list">${expDocs.slice(0,5).map(d => `<button class="li" data-open="doc:${esc(d.no)}"><span class="n">${esc(d.no)}</span><span class="s">${esc(d.subj)}</span><span class="chip warn">${arCount(diffDays(TODAY,d.end), "يوم")}</span></button>`).join("")}</div></div>` : ""}
     </div>
   </div>
 `;
@@ -545,7 +545,7 @@ function vActs(){
     <select class="f" data-fk="comm">${opts(commNames, f.comm, "كل الجاليات")}</select>
     <select class="f" data-fk="gov">${opts(GOVS, f.gov, "كل المحافظات")}</select>
     <select class="f" data-fk="day">${opts(WEEK.map(d => [String(d), DAYS[d]]), f.day, "كل الأيام")}</select>
-    <select class="f" data-fk="st">${opts([["run","الجارية"],["ينتهي قريباً","تنتهي قريباً"],["قادم","القادمة"],["منتهٍ","المنتهية"],["cf","فيها تعارض"],["miss","بياناتها ناقصة"]], f.st, "كل الحالات")}</select>
+    <select class="f" data-fk="st">${opts([["run","الجارية"],["ينتهي قريباً","تنتهي قريبًا"],["قادم","القادمة"],["منتهٍ","المنتهية"],["cf","فيها تعارض"],["miss","بياناتها ناقصة"]], f.st, "كل الحالات")}</select>
     <span class="count">${list.length} من ${S.E.length}</span>
   </div>
   <div class="panel">${actsTable(list)}</div>`;
@@ -556,7 +556,7 @@ function vComms(){
   return `<div class="cards">${S.comms.map(c => { const s = commStats(c.name); const co = S.coords.filter(x => x.comm === c.name && x.role === "منسق" && x.status !== "سابق").map(x => x.name);
     return `<button class="ccard" data-comm="${esc(c.name)}"><div><h3>${esc(c.name)}</h3><span class="s">${esc(co.join("، ") || "بلا منسق مسجل")}</span></div>
       <div class="row">${s.t.map((n,i) => n ? `<span class="chip ${["t1","t2","t3"][i]}">${n} ${esc(TPL[TYPES[i]])}</span>` : "").join("") || `<span class="chip">لا أنشطة</span>`}
-      ${s.kh ? `<span class="chip gold">${s.kh} خطبة جمعة</span>` : ""}${s.cf ? `<span class="chip bad">${s.cf} تعارض</span>` : ""}</div></button>`; }).join("")}</div>`;
+      ${s.kh ? `<span class="chip gold">${arCount(s.kh, "خطبة", { tail:"جمعة" })}</span>` : ""}${s.cf ? `<span class="chip bad">${s.cf} تعارض</span>` : ""}</div></button>`; }).join("")}</div>`;
 }
 function vComm(){
   const c = S.comm; const s = commStats(c); const f = S.f;
@@ -605,7 +605,7 @@ function vCal(){
 
 function barList(rows, total, colorFn){
   const max = Math.max(1, ...rows.map(r => r[1]));
-  return `<div class="bars">${rows.map(([k, n, parts]) => `<div class="bar"><span>${esc(k)}</span><span class="track">${parts ? parts.map((p,i) => `<i style="width:${p/max*100}%;background:var(--t${i+1})"></i>`).join("") : `<i style="width:${n/max*100}%;background:${colorFn ? colorFn(k) : "var(--primary)"}"></i>`}</span><span class="v">${n}</span></div>`).join("")}</div>`;
+  return `<div class="bars">${rows.map(([k, n, parts]) => `<div class="bar"><span>${esc(arStatus(k))}</span><span class="track">${parts ? parts.map((p,i) => `<i style="width:${p/max*100}%;background:var(--t${i+1})"></i>`).join("") : `<i style="width:${n/max*100}%;background:${colorFn ? colorFn(k) : "var(--primary)"}"></i>`}</span><span class="v">${n}</span></div>`).join("")}</div>`;
 }
 function vStats(){
   const E = S.E;
@@ -640,9 +640,9 @@ function vMosques(){
 }
 function vDocs(){
   const cnt = {}; S.E.forEach(e => { if (e.doc) cnt[e.doc] = (cnt[e.doc]||0) + 1; });
-  const st = d => !d.end ? ["—",""] : d.end < TODAY ? ["منتهية","bad"] : d.start > TODAY ? ["لم تبدأ","gold"] : diffDays(TODAY, d.end) <= WARN_DAYS ? ["تنتهي قريباً","warn"] : ["سارية","ok"];
+  const st = d => !d.end ? ["—",""] : d.end < TODAY ? ["منتهية","bad"] : d.start > TODAY ? ["لم تبدأ","gold"] : diffDays(TODAY, d.end) <= WARN_DAYS ? ["تنتهي قريبًا","warn"] : ["سارية","ok"];
   const rows = [...S.docs].sort((a,b) => (a.end||"") < (b.end||"") ? -1 : 1);
-  return `<div class="toolbar">${S.canWrite ? `<button class="btn btn-primary" data-new="doc"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة وثيقة</button>` : ""}<span class="count">${rows.length} وثيقة</span></div>
+  return `<div class="toolbar">${S.canWrite ? `<button class="btn btn-primary" data-new="doc"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة وثيقة</button>` : ""}<span class="count">${arCount(rows.length, "وثيقة")}</span></div>
   <div class="panel"><div class="table-wrap"><table><thead><tr><th>رقم الوثيقة</th><th>الموضوع</th><th>من</th><th>إلى</th><th>المتبقي</th><th>الحالة</th><th>الأنشطة</th></tr></thead><tbody>
   ${rows.map(d => { const [s,c] = st(d); return `<tr data-open="doc:${esc(d.no)}"><td class="num">${esc(d.no)}</td><td>${esc(d.subj)}<span class="s">${esc(d.notes||"")}</span></td><td class="num">${fmt(d.start)}</td><td class="num">${fmt(d.end)}</td>
     <td class="num">${d.end && d.end >= TODAY ? arCount(diffDays(TODAY, d.end), "يوم") : ""}</td><td><span class="chip ${c}">${s}</span></td><td class="num">${cnt[d.no]||""}</td></tr>`; }).join("")}</tbody></table></div></div>`;
@@ -656,7 +656,7 @@ function vNotes(){
   const f = S.f; const rows = [...S.notes.entries()].filter(([,n]) => !f.nst || (f.nst === "open" ? n.status !== "مغلقة" : n.status === f.nst)).sort((a,b) => (a[1].date||"") < (b[1].date||"") ? 1 : -1);
   const pc = {"عالية":"bad","متوسطة":"warn","منخفضة":"ok"};
   return `<div class="toolbar"><select class="f" data-fk="nst">${opts([["open","المفتوحة"],["مغلقة","المغلقة"]], f.nst, "كل الملاحظات")}</select>
-    ${S.canWrite ? `<button class="btn btn-primary" data-new="note"><svg width="16" height="16"><use href="#i-plus"/></svg>ملاحظة جديدة</button>` : ""}<span class="count">${rows.length} ملاحظة</span></div>
+    ${S.canWrite ? `<button class="btn btn-primary" data-new="note"><svg width="16" height="16"><use href="#i-plus"/></svg>ملاحظة جديدة</button>` : ""}<span class="count">${arCount(rows.length, "ملاحظة")}</span></div>
   <div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">${rows.map(([id,n]) => `<button class="ccard" data-open="note:${esc(id)}">
     <div class="row"><span class="chip ${pc[n.prio]||""}">${esc(n.prio||"—")}</span><span class="chip">${esc(n.status||"")}</span><span class="s num" style="margin-inline-start:auto">${fmt(n.date)}</span></div>
     <h3 style="font-size:15px">${esc(n.title)}</h3><span class="s" style="white-space:pre-line">${esc((n.body||"").slice(0,220))}${(n.body||"").length > 220 ? "…" : ""}</span>
@@ -691,7 +691,7 @@ function actForm(id){
     <div class="two">${fld("f-gov", "المحافظة", `<select class="f" id="f-gov"${dis()}>${opts(GOVS, gov, "اختر المحافظة")}</select>`)}
       ${fld("f-mos", "المسجد", `<select class="f" id="f-mos"${dis()}>${mosOpts(gov, a.mosque)}</select>`)}</div>
     <div class="two" id="newmos" hidden>${fld("f-mname", "اسم المسجد الجديد", inp("f-mname", "", ' placeholder="بدون كلمة مسجد"'))}${fld("f-marea", "المنطقة", inp("f-marea", ""))}</div>
-    <div class="fld"><span class="lbl">اليوم</span><div class="days" id="f-days"><button type="button" data-daily aria-pressed="${S.form.daily}"${dis()}>يومياً</button>${WEEK.map(d => `<button type="button" data-d="${d}" aria-pressed="${!S.form.daily && S.form.days.has(d)}"${dis()}>${DAYS[d]}</button>`).join("")}</div></div>
+    <div class="fld"><span class="lbl">اليوم</span><div class="days" id="f-days"><button type="button" data-daily aria-pressed="${S.form.daily}"${dis()}>يوميًا</button>${WEEK.map(d => `<button type="button" data-d="${d}" aria-pressed="${!S.form.daily && S.form.days.has(d)}"${dis()}>${DAYS[d]}</button>`).join("")}</div></div>
     <div class="two">${fld("f-time", "الوقت", `<select class="f" id="f-time"${dis()}>${opts(TIMES, timeKnown ? a.time : "__o", "اختر الوقت")}<option value="__o"${timeKnown ? "" : " selected"}>وقت آخر…</option></select>`)}
       ${fld("f-time2", "اكتب الوقت", inp("f-time2", timeKnown ? "" : a.time, ' placeholder="مثال: من 7:00 إلى 8:00 م"'))}</div>
     ${fld("f-lect", "المحاضر", inp("f-lect", a.lect, ' list="dl-lects" autocomplete="off" placeholder="أكثر من محاضر؟ افصل بينهم بـ /"'))}
@@ -714,7 +714,7 @@ function mosOpts(gov, sel){
 }
 function docHint(){
   const h = $("#f-doc-h"); if (!h) return; const no = $("#f-doc").value.trim(); const d = docBy[no];
-  h.innerHTML = !no ? "اختر الرقم لتُؤخذ تواريخ السريان تلقائياً" : d ? `<span class="chip ok">مسجلة</span> ${esc(d.subj)} · ${fmt(d.start)} ← ${fmt(d.end)}` : `<span class="chip warn">غير مسجلة</span> اكتب التاريخين أدناه وستُضاف للوثائق عند الحفظ`;
+  h.innerHTML = !no ? "اختر الرقم لتُؤخذ تواريخ السريان تلقائيًا" : d ? `<span class="chip ok">مسجلة</span> ${esc(d.subj)} · ${fmt(d.start)} ← ${fmt(d.end)}` : `<span class="chip warn">غير مسجلة</span> اكتب التاريخين أدناه وستُضاف للوثائق عند الحفظ`;
   ["f-start","f-end"].forEach(k => { const el = $("#" + k); if (el) el.title = d ? fmt(k === "f-start" ? d.start : d.end) : ""; });
   const hs = $("#f-start-h"), he = $("#f-end-h"); if (hs) hs.textContent = d ? "فارغ = " + fmt(d.start) : "فارغ = من الوثيقة"; if (he) he.textContent = d ? "فارغ = " + fmt(d.end) : "فارغ = من الوثيقة";
 }
@@ -913,7 +913,7 @@ const TITLES_SUG = ["مدير إدارة العلاقات الخارجية","م�
 const fmtTime = iso => { if (!iso) return ""; const d = new Date(iso); return `${fmt(isoOf(d))} ${d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",hour12:true}).replace("AM","ص").replace("PM","م")}`; };
 function vUsers(){
   const rc = {admin:"gold", editor:"ok", viewer:""};
-  return `<div class="toolbar"><button class="btn btn-primary" data-new="user"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة مستخدم</button><span class="count">${S.profiles.length} مستخدم</span></div>
+  return `<div class="toolbar"><button class="btn btn-primary" data-new="user"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة مستخدم</button><span class="count">${arCount(S.profiles.length, "مستخدم")}</span></div>
   <div class="panel"><div class="panel-b" style="display:grid;gap:6px;font-size:14px">
     <span><span class="chip gold">مدير النظام</span> كل الصلاحيات: الإضافة والتعديل والحذف، وإدارة المستخدمين، وسجل التعديلات، وكشف المنسقين.</span>
     <span><span class="chip ok">مدخل بيانات</span> يضيف ويعدّل الأنشطة والخطباء والمساجد والوثائق والملاحظات، ولا يحذف.</span>
@@ -927,7 +927,7 @@ function vAudit(){
   const A = {INSERT:["إضافة","ok"], UPDATE:["تعديل","gold"], DELETE:["حذف","bad"]};
   const TB = {acts:"نشاط", khatibs:"خطيب", notes:"ملاحظة", refs:"سجل"};
   const RF = {mosques:"المساجد", docs:"الوثائق", comms:"الجاليات", coords:"المنسقون"};
-  return `<div class="toolbar"><button class="btn btn-ghost" id="audit-reload">تحديث</button><span class="count">آخر ${S.audit.length} عملية</span></div>
+  return `<div class="toolbar"><button class="btn btn-ghost" id="audit-reload">تحديث</button><span class="count">آخر ${arCount(S.audit.length, "عملية")}</span></div>
   <div class="panel"><div class="table-wrap"><table><thead><tr><th>الوقت</th><th>المستخدم</th><th>المنصب</th><th>العملية</th><th>النوع</th><th>التفاصيل</th></tr></thead><tbody>
   ${S.audit.map(x => `<tr${x.tbl === "acts" && S.acts.has(x.row_id) ? ` data-open="act:${esc(x.row_id)}"` : ""}><td class="num" style="white-space:nowrap">${fmtTime(x.at)}</td><td style="font-weight:600">${esc(whoName(x.user_id))}</td><td style="color:var(--muted)">${esc(whoTitle(x.user_id))}</td>
     <td><span class="chip ${A[x.action]?.[1] || ""}">${A[x.action]?.[0] || esc(x.action)}</span></td><td>${TB[x.tbl] || esc(x.tbl)}</td><td>${esc(x.tbl === "refs" ? RF[x.summary] || x.summary : x.summary || "")}</td></tr>`).join("") || `<tr><td colspan="6" class="empty">لا توجد عمليات بعد</td></tr>`}
@@ -968,7 +968,7 @@ function userForm(id){
     ${fld("u-name", "الاسم الظاهر", `<input class="f" id="u-name" value="${esc(u.name||"")}" placeholder="مثال: أحمد العنزي">`)}
     ${fld("u-title", "المنصب", `<input class="f" id="u-title" list="dl-titles" value="${esc(u.title||"")}" placeholder="مثال: باحث دراسات">`)}
     <datalist id="dl-titles">${TITLES_SUG.map(x => `<option value="${x}">`).join("")}</datalist>
-    ${fld("u-user", "اسم المستخدم (للدخول)", `<input class="f" id="u-user" dir="ltr" autocapitalize="none" spellcheck="false" value="${esc(u.username||"")}" placeholder="ahmad">`, "بحروف إنجليزية صغيرة أو أرقام، بدون مسافات. تغييره يغيّر اسم الدخول فوراً")}
+    ${fld("u-user", "اسم المستخدم (للدخول)", `<input class="f" id="u-user" dir="ltr" autocapitalize="none" spellcheck="false" value="${esc(u.username||"")}" placeholder="ahmad">`, "بحروف إنجليزية صغيرة أو أرقام، بدون مسافات. تغييره يغيّر اسم الدخول فورًا")}
     ${fld("u-pass", id ? "كلمة مرور جديدة (اتركها فارغة إن لم تتغير)" : "كلمة المرور", `<input class="f" id="u-pass" dir="ltr" autocomplete="new-password" placeholder="${PW_HINT}" minlength="${PW_MIN}">`, `${PW_HINT}. أعطها للموظف، ويستطيع تغييرها بعد الدخول`)}
     <div class="fld"><span class="lbl">الصلاحية</span><div class="seg" id="u-role">${["admin","editor","viewer"].map(r => `<button type="button" data-role="${r}" aria-pressed="${u.role === r}">${ROLE_AR[r]}</button>`).join("")}</div></div>
     ${id ? `<div class="fld"><span class="lbl">الحالة</span><div class="seg" id="u-active"><button type="button" data-act="1" aria-pressed="${!!u.active}">فعّال</button><button type="button" data-act="0" aria-pressed="${!u.active}">موقوف</button></div></div>` : ""}`,

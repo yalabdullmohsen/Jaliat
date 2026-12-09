@@ -44,7 +44,7 @@ function p3Ent(kind, id){
     const kb = cid && typeof RH !== "undefined" && RH.kb ? RH.kb.get(cid) || [...RH.kb.values()].find(b => p3Digits(b.cid) === cid) : null;
     const comms = [...new Set(L.map(s => s.k.label || s.k.comm).filter(Boolean))];
     return { kind, id, name:me.name || "خطيب", slots:L, cid,
-      sub:`${L.length} ${L.length === 1 ? "مسجد" : "مساجد"} · ${L.some(s => s.role === "pri") ? "خطيب أساسي" : ""}${L.some(s => s.role === "pri") && L.some(s => s.role === "bak") ? " واحتياط" : L.some(s => s.role === "bak") ? "خطيب احتياط" : ""}`,
+      sub:`${arCount(L.length, "مسجد")} · ${L.some(s => s.role === "pri") ? "خطيب أساسي" : ""}${L.some(s => s.role === "pri") && L.some(s => s.role === "bak") ? " واحتياط" : L.some(s => s.role === "bak") ? "خطيب احتياط" : ""}`,
       ident:[["الرقم المدني", cid ? cidMask(cid) : "غير مسجل"], ["الهاتف", L.map(s => s.ph).find(Boolean) || ""], ["الجالية", comms.join("، ")], ["الآيبان", kb ? (typeof ibMask === "function" ? ibMask(kb) : "") || "مسجل" : ""], ["البنك", kb?.bank || ""]] }; }
   if (kind === "co") { const c = (S.coords || [])[+id]; if (!c) return null;
     return { kind, id:String(+id), name:c.name || "منسق", c, sub:[c.role, c.comm].filter(Boolean).join(" · "),
@@ -91,7 +91,7 @@ function p3Items(ent){ const out = [], A = p3Acts(ent), aid = new Set(A.map(e =>
       out.push({ d:r.fri, k:"sermon", t:`خطبة جمعة: ${k?.mosque || "مسجد"}`, s:[ent.kind !== "kh" && nm, r.who === "bak" ? "احتياط" : r.who === "other" ? "بديل" : "", ent.kind !== "comm" && (k?.label || k?.comm)].filter(Boolean).join(" · "), open:"kh:" + r.kh_id }); } }
   /* المكافآت بالمدني فقط */
   if (ent.kind === "kh" && ent.cid && typeof RH !== "undefined") (RH.rows || []).filter(r => p3Digits(r.cid) === ent.cid).forEach(r =>
-    out.push({ d:(r.month || "") + "-01", k:"reward", t:`مكافأة شهر ${String(r.month || "").split("-").reverse().map(Number).join("/")}`, s:[`${r.count || 0} خطبة`, p3Money() ? `${(+r.amount || 0).toLocaleString("en-US")} د.ك` : "المبلغ لأصحاب صلاحية المالية"].join(" · ") }));
+    out.push({ d:(r.month || "") + "-01", k:"reward", t:`مكافأة شهر ${String(r.month || "").split("-").reverse().map(Number).join("/")}`, s:[arCount(r.count || 0, "خطبة"), p3Money() ? `${(+r.amount || 0).toLocaleString("en-US")} د.ك` : "المبلغ لأصحاب صلاحية المالية"].join(" · ") }));
   /* الطلبات وتسجيلات البوابة للجالية */
   const cm = ent.kind === "comm" ? ent.id : ent.kind === "co" ? ent.c.comm : "";
   if (cm) { (S.reqs || []).filter(r => (r.data?.comm || r.comm) === cm).forEach(r => { tok.add("req:" + r.id); out.push({ d:p3D(r.created_at), k:"req", t:`طلب ${r.no ? "#" + r.no : ""} ${r.data?.title || r.data?.org || ""}`.trim(), s:r.status || "", open:"req:" + r.id }); });
@@ -250,7 +250,7 @@ function simWq(id){ const w = (S.wq || []).find(x => String(x.id) === String(id)
 function simBlock(kind, id){ const L = kind === "act" ? simActs(id) : simWq(id);
   const rule = kind === "act" ? "تظهر الأنشطة التي تشترك مع هذا النشاط في معيارين على الأقل من: الجالية، المسجد، النوع." : "تظهر الكتب التي تشترك في معيارين على الأقل من: النوع، الجهة، كلمتين في الموضوع.";
   return `<div class="sim-box" id="sim-box"><div class="sim-h">${icon("i-list", 15)} حالات مشابهة <span class="num">${L.length}</span></div><p class="p3-note">${rule}</p>
-    ${L.map(({ x, why }) => `<button type="button" class="p3-li" data-open="${kind === "act" ? "act:" + esc(x.id) : "wq:" + esc(x.id)}"><span class="p3-tx"><b>${esc(kind === "act" ? `${x.type || "نشاط"}: ${x.mosName || ""} · ${x.comm || ""}` : `${x.no || ""} ${x.subj || ""}`)}</b><span>السبب: ${esc(why.join(" + "))}${kind === "act" && x.st ? " · " + esc(x.st) : ""}</span></span></button>`).join("") || `<div class="p3-note">لا حالات مشابهة بهذه القواعد.</div>`}</div>`; }
+    ${L.map(({ x, why }) => `<button type="button" class="p3-li" data-open="${kind === "act" ? "act:" + esc(x.id) : "wq:" + esc(x.id)}"><span class="p3-tx"><b>${esc(kind === "act" ? `${x.type || "نشاط"}: ${x.mosName || ""} · ${x.comm || ""}` : `${x.no || ""} ${x.subj || ""}`)}</b><span>السبب: ${esc(why.join(" + "))}${kind === "act" && x.st ? " · " + esc(arStatus(x.st)) : ""}</span></span></button>`).join("") || `<div class="p3-note">لا حالات مشابهة بهذه القواعد.</div>`}</div>`; }
 const simBtn = (kind, id) => `<div class="sim-wrap"><button type="button" class="btn btn-ghost" data-sim="${esc(kind)}" data-simid="${esc(id)}">${icon("i-list", 15)} حالات مشابهة</button></div>`;
 
 /* ---------- الأغلفة على الدوال الموجودة ---------- */

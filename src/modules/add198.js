@@ -28,6 +28,6 @@ listForm = function(kind, key){ const r = _listForm198.apply(this, arguments); i
   if (m) { const L = S.E.filter(e => e.mosque === m.id), nC = new Set(L.map(e => e.comm).filter(Boolean)).size, nK = b.querySelectorAll(".lk [data-prio-open^='kh:']").length;
     [...b.children].filter(c => c.classList.contains("hint") && /^الأنشطة في هذا المسجد/.test(c.textContent.trim())).forEach(c => c.remove());
     sec.insertAdjacentHTML("beforebegin", `<div class="mq-head"><span class="mq-ic"><svg><use href="#i-dome"/></svg></span><span class="mq-ht"><b>مسجد ${esc(m.name)}</b><span>${esc([m.area, m.gov].filter(Boolean).join(" · ") || "بلا منطقة")}</span></span>
-      <span class="mq-chips"><span class="chip">${L.length} ${L.length === 1 ? "نشاط" : "أنشطة"}</span>${nC ? `<span class="chip">${nC} ${nC === 1 ? "جالية" : "جاليات"}</span>` : ""}${nK ? `<span class="chip gold">${nK} ${nK === 1 ? "خطيب" : "خطباء"}</span>` : ""}</span></div>`);
+      <span class="mq-chips"><span class="chip">${arCount(L.length, "نشاط")}</span>${nC ? `<span class="chip">${arCount(nC, "جالية")}</span>` : ""}${nK ? `<span class="chip gold">${arCount(nK, "خطيب")}</span>` : ""}</span></div>`);
     const cm = b.querySelector(":scope > #cmts"); if (cm) b.append(cm); }
   return r; };

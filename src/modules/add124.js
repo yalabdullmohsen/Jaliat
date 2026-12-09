@@ -11,7 +11,7 @@ const QA = [
   { id:"acts_count", d:"عدد الأنشطة (الجارية افتراضيًا، أو all للكل) مع تصفية اختيارية بالجالية أو المسجد أو المحافظة أو النوع أو المحاضر",
     run:p => { const r = qaActs(p); return { t:`${arCount(r.L.length, "نشاط", p.status === "all" ? {} : { adj:"جارٍ" })}${r.scope ? " · " + r.scope : ""}`, go:"acts", f:r.f }; } },
   { id:"expiring_approvals", d:"الموافقات التي تنتهي خلال الشهر القادم ولها أنشطة",
-    run:() => { const L = S.docs.filter(d => d.end && d.end >= TODAY && diffDays(TODAY, d.end) <= 30); return { t:`${L.length} موافقة تنتهي خلال 30 يومًا`, s:L.slice(0, 6).map(d => `${d.no} (${d.comm || "—"}) ${fmt(d.end)}`).join("، "), go:"docs" }; } },
+    run:() => { const L = S.docs.filter(d => d.end && d.end >= TODAY && diffDays(TODAY, d.end) <= 30); return { t:`${arCount(L.length, "موافقة")} تنتهي خلال 30 يومًا`, s:L.slice(0, 6).map(d => `${d.no} (${d.comm || "—"}) ${fmt(d.end)}`).join("، "), go:"docs" }; } },
   { id:"conflicts", d:"الأنشطة المتعارضة حاليًا",
     run:() => { const L = S.E.filter(e => e.live && e.cf.length); return { t:`${arCount(L.length, "نشاط")} في تعارض`, go:"acts", f:F0({ st:"cf" }) }; } },
   { id:"top_mosques", d:"أكثر المساجد نشاطًا", run:() => { const m = new Map(); S.E.filter(RUN).forEach(e => e.mosque && m.set(e.mosque, (m.get(e.mosque) || 0) + 1));
@@ -20,7 +20,7 @@ const QA = [
     const L = [...m].sort((a, b) => b[1] - a[1]).slice(0, 5); return { t:"أكثر المحاضرين نشاطًا", s:L.map(([n, c]) => `${n} (${c})`).join("، "), go:"stats", f:{ stab:"acts" } }; } },
   { id:"comm_overview", d:"ملخص جالية: أنشطتها الجارية ومنسقها وموافقاتها السارية (يتطلب comm)",
     run:p => { const c = qaFind(commNames, p.comm); if (!c) return { t:"لم أجد الجالية المقصودة" }; const L = S.E.filter(e => e.comm === c && RUN(e)), co = S.coords.filter(x => x.comm === c && x.status !== "سابق").map(x => x.name), dc = S.docs.filter(d => d.comm === c && d.end >= TODAY);
-      return { t:`${c}: ${arCount(L.length, "نشاط", { adj:"جارٍ" })}، ${dc.length} موافقة سارية`, s:co.length ? "المنسق: " + co.join("، ") : "بلا منسق مسجّل", go:"comm", comm:c }; } },
+      return { t:`${c}: ${arCount(L.length, "نشاط", { adj:"جارٍ" })}، ${arCount(dc.length, "موافقة")} سارية`, s:co.length ? "المنسق: " + co.join("، ") : "بلا منسق مسجّل", go:"comm", comm:c }; } },
   { id:"permits_month", d:"عدد التصاريح الصادرة في شهر (month بصيغة YYYY-MM، الافتراضي الشهر الحالي)",
     run:p => { const m = /^\d{4}-\d{2}$/.test(p.month || "") ? p.month : monthNow(); const L = (S.permits || []).filter(x => !x.revoked && (x.issued_at || "").startsWith(m)); return { t:`${arCount(L.length, "تصريح")} صدر في ${monLabel(m)}`, go:"permits" }; } },
   { id:"open_requests", d:"الطلبات الواردة المفتوحة", run:() => { const L = (S.reqs || []).filter(r => !["معتمد", "مرفوض", "مكتمل"].includes(r.status)); return { t:`${arCount(L.length, "طلب", { adj:"مفتوح" })}`, go:"inbox" }; } },

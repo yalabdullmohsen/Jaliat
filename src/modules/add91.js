@@ -101,4 +101,4 @@ afterRender = function(v){ _afterRender91(v);
   if (!seen) setTimeout(() => tourStart("start-" + navRole()), 900); };
 /* صفحة «الدليل»: بطاقة جولة البداية أعلاها */
 const _vGuide91 = vGuide;
-vGuide = function(){ return `<div class="panel gd-start"><div class="panel-b"><b>جولة البداية لدورك</b><span>${START_TOURS[navRole()].length} خطوات على ما تحتاجه يوميًا.</span><button type="button" class="btn btn-primary" data-tour="start-${navRole()}">ابدأ الجولة</button></div></div>` + _vGuide91(); };
+vGuide = function(){ return `<div class="panel gd-start"><div class="panel-b"><b>جولة البداية لدورك</b><span>${arCount(START_TOURS[navRole()].length, "خطوة")} على ما تحتاجه يوميًا.</span><button type="button" class="btn btn-primary" data-tour="start-${navRole()}">ابدأ الجولة</button></div></div>` + _vGuide91(); };

@@ -1,6 +1,6 @@
 /* v218 (OPS-01): مركز صحة النظام للمدير: المهام المجدولة (آخر نجاح وفشل ومدة)، المهام الدورية في المتصفح، والأحداث المفتوحة بخطورتها وإجراءها.
    المصدر health_summary() في الخادم؛ health_check() يعمل كل ساعة ويُشعر المدير مرة لكل حدث حرج. */
-const hcT = t => t ? new Date(t).toLocaleString("ar-KW-u-nu-latn", { dateStyle:"short", timeStyle:"short", hour12:true }) : "—";
+const hcT = t => t ? fmtTime(t) : "—";
 async function healthOpen(){
   if (!S.admin) return toast("للمدير فقط");
   const { data:h, error } = await sb.rpc("health_summary"); if (error) return writeFail(error);
@@ -10,7 +10,7 @@ async function healthOpen(){
   const jobRows = (h.jobs || []).map(j => { const bad = j.last_fail && (!j.last_ok || j.last_fail > j.last_ok);
     return `<tr><td dir="ltr">${esc(j.name)}</td><td dir="ltr">${esc(j.schedule)}</td><td>${esc(hcT(j.last_ok))}</td><td>${bad ? `<span class="chip warn">${esc(hcT(j.last_fail))}</span>` : esc(hcT(j.last_fail))}</td><td>${j.last_ms ?? "—"}</td></tr>`; }).join("");
   const lsRows = (h.leases || []).map(l => `<tr><td dir="ltr">${esc(l.name)}</td><td>${esc(hcT(l.last_ok))}</td><td>${l.last_err ? esc(l.last_err) : "—"}</td><td>${l.runs}</td></tr>`).join("");
-  openDrawer("صحة النظام", `<div class="panel"><p><b>${open.length ? `${open.length} حدث مفتوح` : "لا أحداث مفتوحة"}</b> · آخر فحص ${esc(hcT(h.checked_at))} · الإصدار ${esc(String(typeof CHANGELOG !== "undefined" ? CHANGELOG[0]?.[0] || "" : ""))}</p>
+  openDrawer("صحة النظام", `<div class="panel"><p><b>${open.length ? arCount(open.length, "حدث", { adj:"مفتوح" }) : "لا أحداث مفتوحة"}</b> · آخر فحص ${esc(hcT(h.checked_at))} · الإصدار ${esc(String(typeof CHANGELOG !== "undefined" ? CHANGELOG[0]?.[0] || "" : ""))}</p>
     <h3>الأحداث</h3><div style="overflow:auto"><table class="tbl"><thead><tr><th>الخطورة</th><th>المصدر</th><th>الحدث والإجراء</th><th>الحالة</th><th>التكرار</th><th>آخر ظهور</th></tr></thead><tbody>${evRows || `<tr><td colspan="6">لا أحداث</td></tr>`}</tbody></table></div>
     <h3>المهام المجدولة</h3><div style="overflow:auto"><table class="tbl"><thead><tr><th>المهمة</th><th>الجدولة</th><th>آخر نجاح</th><th>آخر فشل</th><th>المدة (م.ث)</th></tr></thead><tbody>${jobRows}</tbody></table></div>
     <h3>المهام الدورية في المتصفح</h3><div style="overflow:auto"><table class="tbl"><thead><tr><th>المهمة</th><th>آخر نجاح</th><th>آخر خطأ</th><th>التشغيلات</th></tr></thead><tbody>${lsRows || `<tr><td colspan="4">لا بيانات</td></tr>`}</tbody></table></div></div>`); }

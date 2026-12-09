@@ -9,7 +9,7 @@ function myWork(){ const me = S.me?.id; if (!me) return null;
   const now = [...lateT.map(t => ({ k:"bad", t:`متأخرة: ${t.title}`, s:`م-${t.no} · كان موعدها ${fmt(t.due)}`, a:`data-task="${t.id}"` })),
     ...today.map(t => ({ k:"warn", t:t.title, s:`م-${t.no} · موعدها اليوم`, a:`data-task="${t.id}"` })),
     ...newT.filter(t => !lateT.includes(t) && !today.includes(t)).map(t => ({ k:"gold", t:`جديدة: ${t.title}`, s:`م-${t.no} · من ${pname(t.assigner)}`, a:`data-task="${t.id}"` })),
-    ...(wqF.length ? [{ k:"warn", t:`${wqF.length} رد من وثيقة ينتظر إبلاغ المنسق`, s:"موافقة أو اعتذار", a:`data-go="watheqa"` }] : [])];
+    ...(wqF.length ? [{ k:"warn", t:`${arCount(wqF.length, "رد")} من وثيقة ${arAgree(wqF.length, "ينتظر", "ينتظران", "تنتظر")} إبلاغ المنسق`, s:"موافقة أو اعتذار", a:`data-go="watheqa"` }] : [])];
   const rest = [...later.filter(t => !newT.includes(t)).map(t => ({ t:t.title, s:`م-${t.no} · ${t.status}${t.due ? " · الموعد " + fmt(t.due) : ""}`, a:`data-task="${t.id}"` })),
     ...waitMgr.map(t => ({ t:`بانتظار رئيس القسم: ${t.title}`, s:`م-${t.no}`, a:`data-task="${t.id}"` }))];
   const done = doneM.sort((a, b) => (b.done_at || "").localeCompare(a.done_at || "")).map(t => ({ t:t.title, s:`م-${t.no} · ${fmt(t.done_at.slice(0, 10))}`, a:`data-task="${t.id}"` }));
@@ -20,11 +20,11 @@ function myWorkCard(){ const W = myWork(); if (!W || !(W.now.length + W.rest.len
   const pct = W.doneN + W.openN ? Math.round(W.doneN / (W.doneN + W.openN) * 100) : 100;
   return `<section class="mw panel"><div class="mw-top"><div><h2>لوحتي، ${esc((S.me.name || S.me.username || "").split(" ")[0])}</h2><span class="s">ما المطلوب منك الآن، وما المتبقي، وما أنجزته هذا الشهر</span></div>
     <div class="mw-p"><div class="mw-ring" style="--p:${pct}"><b class="num">${pct}%</b></div><span>إنجاز الشهر</span></div></div>
-    <div class="mw-g">${col("now", "المطلوب منك الآن", "متأخر، أو اليوم، أو جديد", W.now, "لا يوجد شيء عاجل ✓")}${col("rest", "المتبقي", "مهام مفتوحة مواعيدها لاحقاً", W.rest, "لا توجد مهام متبقية")}${col("done", "أنجزته هذا الشهر", "تُحسب في سجل إنجازك", W.done, "لم تُنجز مهام هذا الشهر بعد")}</div></section>`; }
+    <div class="mw-g">${col("now", "المطلوب منك الآن", "متأخر، أو اليوم، أو جديد", W.now, "لا يوجد شيء عاجل ✓")}${col("rest", "المتبقي", "مهام مفتوحة مواعيدها لاحقًا", W.rest, "لا توجد مهام متبقية")}${col("done", "أنجزته هذا الشهر", "تُحسب في سجل إنجازك", W.done, "لم تُنجز مهام هذا الشهر بعد")}</div></section>`; }
 
 /* bridge for every employee on a computer: one card until it is installed */
 function bridgeCard(){ if (isTouchDev() || waEmbedOk()) return ""; try { if (+localStorage.getItem("br-later") > Date.now()) return ""; } catch (_) {}
-  return `<div class="check warn br-all"><b>ركّب «جسر إنجاز 2.3» على هذا الجهاز، مرة واحدة</b><span>يشغّل Copilot وواتساب القسم داخل «إنجاز»، وتُرسل كل الرسائل من داخل النظام.</span><div class="br-acts"><button type="button" class="btn btn-primary" data-go="whatsapp">خطوات التركيب (دقيقتان)</button><button type="button" class="btn btn-ghost" data-brlater>لاحقاً</button></div></div>`; }
+  return `<div class="check warn br-all"><b>ركّب «جسر إنجاز 2.3» على هذا الجهاز، مرة واحدة</b><span>يشغّل Copilot وواتساب القسم داخل «إنجاز»، وتُرسل كل الرسائل من داخل النظام.</span><div class="br-acts"><button type="button" class="btn btn-primary" data-go="whatsapp">خطوات التركيب (دقيقتان)</button><button type="button" class="btn btn-ghost" data-brlater>لاحقًا</button></div></div>`; }
 const _vHome42 = vHome;
 vHome = function(){ return bridgeCard() + myWorkCard() + _vHome42(); };
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return;
@@ -65,16 +65,16 @@ const isIOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.
 const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 function pushCard(){ try { if (+localStorage.getItem("push-later") > Date.now()) return ""; } catch (_) {}
   if (S.push.on) return "";
-  if (isIOS() && !isStandalone()) return `<div class="check pc"><b>لتصلك إشعارات «إنجاز» على الآيفون</b><span>اضغط زر المشاركة <b>${ei("share")}</b> في Safari ثم <b>«إضافة إلى الشاشة الرئيسية»</b>، وافتح «إنجاز» من أيقونته وفعّل الإشعارات، مرة واحدة.</span><div class="br-acts"><button type="button" class="btn btn-ghost" data-pushlater>لاحقاً</button></div></div>`;
+  if (isIOS() && !isStandalone()) return `<div class="check pc"><b>لتصلك إشعارات «إنجاز» على الآيفون</b><span>اضغط زر المشاركة <b>${ei("share")}</b> في Safari ثم <b>«إضافة إلى الشاشة الرئيسية»</b>، وافتح «إنجاز» من أيقونته وفعّل الإشعارات، مرة واحدة.</span><div class="br-acts"><button type="button" class="btn btn-ghost" data-pushlater>لاحقًا</button></div></div>`;
   if (!S.push.sup) return "";
   if ("Notification" in window && Notification.permission === "denied") return `<div class="check pc"><b>الإشعارات موقوفة على هذا الجهاز</b><span>فعّلها من إعدادات المتصفح أو الجهاز لموقع «إنجاز»، ثم حدّث الصفحة.</span></div>`;
-  return `<div class="check pc"><b>فعّل الإشعارات على هذا الجهاز</b><span>تصلك المهام والقرارات وموافقات وثيقة فوراً، حتى و«إنجاز» مغلق.</span><div class="br-acts"><button type="button" class="btn btn-primary" data-pushon>تفعيل الإشعارات</button><button type="button" class="btn btn-ghost" data-pushlater>لاحقاً</button></div></div>`; }
+  return `<div class="check pc"><b>فعّل الإشعارات على هذا الجهاز</b><span>تصلك المهام والقرارات وموافقات وثيقة فورًا، حتى و«إنجاز» مغلق.</span><div class="br-acts"><button type="button" class="btn btn-primary" data-pushon>تفعيل الإشعارات</button><button type="button" class="btn btn-ghost" data-pushlater>لاحقًا</button></div></div>`; }
 const _vHome47 = vHome;
 vHome = function(){ return pushCard() + _vHome47(); };
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-pushlater]"); if (t) { try { localStorage.setItem("push-later", Date.now() + 7 * 864e5); } catch (_) {} return render(); }
   if (ev.target.closest(".pc [data-pushon]")) { setTimeout(() => S.view === "home" && render(), 1500); } });
 
-/* ================= v48: sidebar «الأكثر استخداماً»، the pages each employee opens most, one tap away ================= */
+/* ================= v48: sidebar «الأكثر استخدامًا»، the pages each employee opens most, one tap away ================= */
 const NAVF_SKIP = new Set(["home", "copilot"]);
 const _go48 = go;
 go = function(v, ...a){ if (v && !NAVF_SKIP.has(v)) { try { const f = wsLS.get("navf", {}) || {}; f[v] = (f[v] || 0) + 1; wsLS.set("navf", f); } catch (_) {} /* v248: مفتاح المستخدم والقسم */ } return _go48(v, ...a); };
@@ -83,7 +83,7 @@ function navFav(){ const nav = $("#nav"); if (!nav) return; let f = {}; try { f 
   const sig = top.join(","); let box = $("#nav-fav"); if (box && box.dataset.sig === sig) return markFav(); box?.remove(); if (!top.length) return;
   const html = top.map(k => { const b = nav.querySelector(`.ng button[data-nav="${k}"]`).cloneNode(true); b.querySelector(".nb")?.remove(); b.classList.add("fav"); return b.outerHTML; }).join("");
   const after = nav.querySelector('button[data-nav="copilot"]') || nav.querySelector('button[data-nav="home"]');
-  after?.insertAdjacentHTML("afterend", `<div id="nav-fav" data-sig="${sig}"><div class="fav-h">الأكثر استخداماً</div>${html}</div>`); markFav(); }
+  after?.insertAdjacentHTML("afterend", `<div id="nav-fav" data-sig="${sig}"><div class="fav-h">الأكثر استخدامًا</div>${html}</div>`); markFav(); }
 function markFav(){ document.querySelectorAll("#nav-fav button[data-nav]").forEach(b => b.setAttribute("aria-current", b.dataset.nav === S.view ? "page" : "false")); }
 const _afterRender48 = afterRender;
 afterRender = function(v){ _afterRender48(v); navFav(); };

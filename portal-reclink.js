@@ -4,7 +4,7 @@ let RL=null,RLN=null,RLK="sermon",RLO=false,RLX=null,RLM="",RLA="",RLV="",RLP=""
 function rlLoad(){rpc("portal_me_reclinks",{p_s:S_}).then(x=>{RL=Array.isArray(x)?x:[];rlRe()}).catch(()=>{RL=[]})}
 function rlRe(){if(tab==="me"){const y=scrollY;draw();scrollTo(0,y)}}
 function rlCtx(){RLX={mosques:[],all:[],busy:1};rpc("portal_me_rec_ctx",{p_s:S_}).then(x=>{RLX=x&&x.ok?x:{mosques:[],all:[]};rlRe()}).catch(()=>{RLX={mosques:[],all:[]}})}
-const DN=a=>a.daily?_t("يومياً"):(a.days||[]).map(d=>_t(DAYS[d])).join(SEP());
+const DN=a=>a.daily?_t("يوميًا"):(a.days||[]).map(d=>_t(DAYS[d])).join(SEP());
 /* ربط واضح ببيانات إنجاز: اختيار المسجد من مساجد الجالية ← يظهر خطباؤه (للخطبة) أو دروسه (للدرس) ← الضغط يعبّئ الاسم */
 function recLinkBox(){if(RL===null){RL=[];rlLoad()}if(RLO&&!RLX)rlCtx();
  const X=RLX||{mosques:[],all:[]},M=(X.mosques||[]).filter(m=>RLK==="lesson"?(m.acts||[]).length:true).sort((a,b)=>(RLK==="sermon"?(b.khatibs||[]).length-(a.khatibs||[]).length:0)),cur=(X.mosques||[]).find(m=>m.name===RLM);

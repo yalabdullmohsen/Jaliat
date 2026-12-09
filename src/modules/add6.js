@@ -38,9 +38,9 @@ async function graph(path, body, method = "POST", scopes){
 function msErr(e){
   const m = String(e?.errorMessage || e?.message || e || "");
   if (/AADSTS65001|AADSTS90094|AADSTS90008|consent|admin/i.test(m) || e?.errorCode === "consent_required") return { t:"تحتاج صلاحيات Copilot موافقة مدير تقنية المعلومات في الوزارة مرة واحدة. أرسل له رابط الموافقة أدناه، وإلى أن يوافق استخدم «فتح في Copilot».", consent:true };
-  if (/AADSTS50105|AADSTS50020|not assigned|blocked|AADSTS53/i.test(m)) return { t:"سياسة الوزارة تمنع هذا التطبيق حالياً. يحتاج موافقة تقنية المعلومات (الرابط أدناه).", consent:true };
+  if (/AADSTS50105|AADSTS50020|not assigned|blocked|AADSTS53/i.test(m)) return { t:"سياسة الوزارة تمنع هذا التطبيق حاليًا. يحتاج موافقة تقنية المعلومات (الرابط أدناه).", consent:true };
   if (/license|copilot/i.test(m) || e?.status === 403) return { t:"حسابك لا يملك ترخيص Microsoft 365 Copilot لهذه الخدمة، أو أن الوزارة لم تفعّلها." };
-  if (/popup_window_error|empty_window|popup/i.test(m)) return { t:"المتصفح منع نافذة الدخول. اسمح بالنوافذ المنبثقة لهذا الموقع ثم حاول مجدداً." };
+  if (/popup_window_error|empty_window|popup/i.test(m)) return { t:"المتصفح منع نافذة الدخول. اسمح بالنوافذ المنبثقة لهذا الموقع ثم حاول مجددًا." };
   if (/user_cancelled|cancel/i.test(m)) return { t:"أُغلقت نافذة الدخول قبل الإكمال." };
   if (/fetch|network/i.test(m)) return { t:"لا يوجد اتصال بالإنترنت." };
   return { t:"تعذّر الاتصال بـ Copilot: " + m.slice(0, 180) };
@@ -65,7 +65,7 @@ function vCopilotMS(){
     <div class="ai-log" id="ms-log">${MS.chat.length ? MS.chat.map(msMsg).join("") : `<div class="ai-hero"><span class="orb">${icon("i-spark", 34)}</span><h3>اسأل Copilot عن ملفاتك وبريدك وبيانات النظام</h3><div class="ai-chips">${CP_PROMPTS.slice(0, 8).map((p, i) => `<button type="button" data-msp="${i}"><b>${esc(p[0])}</b><span>${esc(p[1])}</span></button>`).join("")}</div></div>`}</div>
     <div id="cpx"></div>
     <div style="display:grid;gap:8px">
-      <div class="cp-opts"><label><input type="checkbox" id="ms-web"${MS.web ? " checked" : ""}> البحث في الإنترنت أيضاً</label>
+      <div class="cp-opts"><label><input type="checkbox" id="ms-web"${MS.web ? " checked" : ""}> البحث في الإنترنت أيضًا</label>
         <button type="button" class="btn btn-ghost" id="ms-file">${icon("i-doc")}ملفاتي في OneDrive</button>${MS.files.map((f, i) => `<span class="chip">${esc(f.name)} <button type="button" class="cm-x" data-msf="${i}">×</button></span>`).join("")}</div>
       <div id="ms-pick"></div>
       <form class="ai-box" id="ms-form"><textarea id="ms-in-q" rows="1" placeholder="اسأل Copilot…  (Enter للإرسال)"></textarea><button class="btn btn-primary" type="submit" id="ms-send">إرسال</button>${MS.chat.length ? `<button class="btn btn-ghost" type="button" id="ms-new">جديدة</button>` : ""}</form>

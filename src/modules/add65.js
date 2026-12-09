@@ -43,19 +43,19 @@ document.addEventListener("click", async ev => { const o = ev.target.closest("[d
   const ids = S.form.ids || []; const files = []; for (const id of ids) { const f = await (PPDF.get(id) || Promise.resolve(null)).catch(() => null); if (f) files.push(f); }
   if (!files.length) return toast("ملفات PDF ما جهزت، افتح كل تصريح وأرسله");
   const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
-  /* الجوال: مشاركة كل الملفات مرة واحدة. الكمبيوتر: نافذة المشاركة تمرّر ملفاً واحداً فقط، فتنزَّل الملفات كلها لتحدّدها وترفقها دفعة واحدة */
+  /* الجوال: مشاركة كل الملفات مرة واحدة. الكمبيوتر: نافذة المشاركة تمرّر ملفًا واحدًا فقط، فتنزَّل الملفات كلها لتحدّدها وترفقها دفعة واحدة */
   if (mobile && navigator.canShare && navigator.canShare({ files })) { try { await navigator.share({ files, title:"تصاريح الأنشطة", text:ids.map(i => permitKind(S.permits.find(x => x.id === i)).title).filter((t, k, a) => a.indexOf(t) === k).map(t => `${ids.filter(i => permitKind(S.permits.find(x => x.id === i)).title === t).length} ${t}`).join("، ") }); } catch (_) {} return; }
   files.forEach((f, i) => setTimeout(() => { const l = document.createElement("a"); l.href = URL.createObjectURL(f); l.download = f.name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 4000); }, i * 1200));
-  toast(`ينزّل ${files.length} ملف… إذا سألك كروم «تنزيل عدة ملفات» اضغط «السماح»، ثم حدّدها كلها من مجلد Downloads (Ctrl+A) وأرفقها في واتساب`); }, true);
+  toast(`ينزّل ${arCount(files.length, "ملف", { acc:1 })}… إذا سألك كروم «تنزيل عدة ملفات» اضغط «السماح»، ثم حدّدها كلها من مجلد Downloads (Ctrl+A) وأرفقها في واتساب`); }, true);
 
-/* v89 — جولة إصدار التصاريح: تفتح تلقائياً مرة واحدة لرئيس القسم وتمشي معه على الشاشة خطوة بخطوة، وزرها يبقى في صفحة التصاريح */
+/* v89 — جولة إصدار التصاريح: تفتح تلقائيًا مرة واحدة لرئيس القسم وتمشي معه على الشاشة خطوة بخطوة، وزرها يبقى في صفحة التصاريح */
 if (typeof GUIDES === "object" && GUIDES.permits && typeof TOURS === "object") {
   GUIDES.permits.s.push(
     { sel:"[data-permit]", t:"افتح أي تصريح صادر", x:"من القائمة افتح التصريح: <b>طباعة / PDF</b>، <b>إرسال PDF واتساب</b>، <b>تعديل التصريح</b> (يبقى نفس الرقم والباركود)، أو <b>إلغاء التصريح</b>.", none:"افتح أي تصريح صادر: طباعة، إرسال PDF واتساب، تعديل التصريح، أو إلغاؤه." },
     { go:"watheqa", sel:".wq-i", t:"كتاب فيه أكثر من مسجد أو شيخ", x:"افتح كتاب الموافقة من وثيقة، وتحت بتلقى <b>«إصدار تصريح»</b> (تتعبّى بياناته من الكتاب)، وإذا الكتاب فيه أكثر من مسجد أو شيخ أو موعد يطلع <b>«إصدار كل التصاريح»</b>: تصريح مستقل لكل واحد بضغطة وحدة، وبعدها <b>«إرسال الكل PDF»</b>.", none:"في كتاب الموافقة: «إصدار تصريح» يعبّي من الكتاب، و«إصدار كل التصاريح» لكتب فيها أكثر من مسجد أو شيخ." });
   TOURS["g-permits"].steps = [TOURS["g-permits"].steps[0], ...GUIDES.permits.s.map(s => ({ go:s.go || "permits", ...s }))];
   TOURS["permits-new"] = { title:"جولة: إصدار التصاريح", steps:[
-    { go:"permits", t:"أهلاً، نمشي معك على إصدار التصريح", x:"بنمرّ على الشاشة خطوة خطوة: كيف تصدر تصريحاً، وكيف تصدر لكتاب فيه أكثر من مسجد، وكيف تعدّل وترسل. اضغط «التالي»." },
+    { go:"permits", t:"أهلًا، نمشي معك على إصدار التصريح", x:"بنمرّ على الشاشة خطوة خطوة: كيف تصدر تصريحًا، وكيف تصدر لكتاب فيه أكثر من مسجد، وكيف تعدّل وترسل. اضغط «التالي»." },
     { go:"watheqa", sel:".wq-i", t:"١. ابدأ من كتاب الموافقة", x:"افتح أي كتاب موافقة من وثيقة. تحت بتلقى <b>«إصدار تصريح»</b>: تتعبّى كل البيانات من الكتاب نفسه (الشيخ، المسجد، المحافظة، الأيام، الوقت، المدة)، وتراجعها وتضغط «إصدار التصريح».", none:"افتح أي كتاب موافقة من وثيقة، وتحت بتلقى «إصدار تصريح»: تتعبّى بياناته من الكتاب نفسه." },
     { go:"watheqa", sel:".wq-i", t:"٢. كتاب فيه أكثر من مسجد أو شيخ", x:"إذا الكتاب فيه أكثر من مسجد أو شيخ أو موعد يطلع زر <b>«إصدار كل التصاريح»</b>: يصدر تصريح مستقل لكل واحد بضغطة وحدة، ولكل تصريح ملف PDF خاص، وبعدها <b>«إرسال الكل PDF»</b>.", none:"في الكتاب اللي فيه أكثر من نشاط يطلع زر «إصدار كل التصاريح»: تصريح مستقل لكل مسجد أو شيخ بضغطة وحدة." },
     { go:"permits", sel:"[data-pnew]", t:"٣. أو أصدر تصريح يدوي", x:"من هنا تفتح نموذج تصريح فاضي: اكتب رقم الكتاب في الخانة العلوية فتتعبّى البيانات، أو عبّيها بنفسك." },
@@ -70,7 +70,7 @@ if (typeof GUIDES === "object" && GUIDES.permits && typeof TOURS === "object") {
     if (!seen && !TR.k && !window.__pnAuto && S.me?.username !== "yousef") { window.__pnAuto = true; setTimeout(() => { if (!TR.k && S.view === "permits") tourStart("permits-new"); }, 1200); } };
 }
 
-/* v89 — أرقام الكتب والتصاريح (2610-6707 / JL-…) تُعرض دائماً بالاتجاه الصحيح في كل الشاشات بدل ما تنعكس وسط العربي */
+/* v89 — أرقام الكتب والتصاريح (2610-6707 / JL-…) تُعرض دائمًا بالاتجاه الصحيح في كل الشاشات بدل ما تنعكس وسط العربي */
 (function(){ const RE = /\d{4}\s*[-‐-―ـ]\s*\d{4}|JL-\d{4,8}-\d{3,4}/g, SKIP = "bdi,script,style,textarea,input,select,option,[contenteditable],.ij-nw";
   function fix(root){ if (!root) return; const base = root.nodeType === 3 ? root.parentNode : root; if (!base || base.nodeType !== 1) return; const nodes = [], doc = base.ownerDocument || document;
     const w = doc.createTreeWalker(base, NodeFilter.SHOW_TEXT, { acceptNode: n => { const p = n.parentElement; if (!p || p.closest(SKIP)) return NodeFilter.FILTER_REJECT; RE.lastIndex = 0; return RE.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } });
@@ -84,12 +84,12 @@ if (typeof GUIDES === "object" && GUIDES.permits && typeof TOURS === "object") {
     if (q || !pend.size) return; q = true; requestAnimationFrame(() => { const L = [...pend]; pend.clear(); q = false; for (const n of L) if (document.contains(n)) fix(n); }); }).observe(document.body, { childList:true, subtree:true });
   document.addEventListener("DOMContentLoaded", () => fix(document.body)); setTimeout(() => fix(document.body), 1500); })();
 
-/* v90 — تعديل التصريح على الصورة نفسها: اضغط أي معلومة في التصريح وعدّلها، تنحفظ تلقائياً وتتحدث البيانات والقائمة */
+/* v90 — تعديل التصريح على الصورة نفسها: اضغط أي معلومة في التصريح وعدّلها، تنحفظ تلقائيًا وتتحدث البيانات والقائمة */
 const _pvInline90 = permitView;
 permitView = async function(id){ await _pvInline90(id); const p = S.permits.find(x => x.id === id); const paper = $("#permit-paper"); if (!p || !paper || !S.admin || p.revoked) return;
   window.pFixNums?.(paper); paper.classList.add("editing");
   paper.querySelectorAll("[data-pf]").forEach(n => { try { n.contentEditable = "plaintext-only"; if (n.contentEditable !== "plaintext-only") n.contentEditable = "true"; } catch (_) { n.contentEditable = "true"; } n.setAttribute("spellcheck", "false"); });
-  if (!$(".pf-st")) paper.closest(".permit-wrap")?.insertAdjacentHTML("beforebegin", `<div class="pf-st" id="pf-st"><span>✎ اضغط على أي معلومة في التصريح لتعدّلها، وتنحفظ تلقائياً.</span></div>`); };
+  if (!$(".pf-st")) paper.closest(".permit-wrap")?.insertAdjacentHTML("beforebegin", `<div class="pf-st" id="pf-st"><span>✎ اضغط على أي معلومة في التصريح لتعدّلها، وتنحفظ تلقائيًا.</span></div>`); };
 const pfSt = (t, bad) => { const e = $("#pf-st"); if (!e) return; e.className = "pf-st" + (bad ? " bad" : ""); e.innerHTML = `<b>${t}</b>`; };
 async function pfSave(id, patch, until){ const p = S.permits.find(x => x.id === id); if (!p) return; const upd = { data:{ ...(p.data || {}), ...patch } }; if (until) upd.until = until;
   pfSt("جاري الحفظ…"); const { data:row, error } = await sb.from("permits").update(upd).eq("id", id).select().single();

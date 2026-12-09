@@ -93,10 +93,10 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-le
 const _alerts96 = alerts;
 alerts = function(){ const A = _alerts96(); if (!S.canWrite) return A; const E = S.E;
   const exp = S.docs.filter(d => d.end && d.end >= TODAY && diffDays(TODAY, d.end) <= 14 && E.some(e => e.doc === d.no && e.live));
-  if (exp.length) A.push({ k:"warn", t:`${exp.length} موافقة تنتهي خلال 14 يومًا ولها أنشطة سارية`, s:exp.slice(0, 3).map(d => d.no).join("، "), go:"docs" });
+  if (exp.length) A.push({ k:"warn", t:`${arCount(exp.length, "موافقة")} تنتهي خلال 14 يومًا ولها أنشطة سارية`, s:exp.slice(0, 3).map(d => d.no).join("، "), go:"docs" });
   const P = S.permits || [], pc = apprCtx(), noPerm = E.filter(e => RUN(e) && permitDue(e, pc) && !P.some(p => p.act_id === e.id && pStatus(p)[0] === "ساري"));
   if (noPerm.length && P.length) A.push({ k:"gold", t:`${arCount(noPerm.length, "نشاط", { adj:"جارٍ" })} بلا تصريح ساري`, s:"أصدر التصاريح من صفحة الأنشطة", go:"acts", f:{ st:"run" } });
   const byM = new Map(); E.filter(e => e.live && e.cf.length && e.mosque).forEach(e => byM.set(e.mosque, (byM.get(e.mosque) || 0) + 1));
   const rep = [...byM].filter(([, n]) => n >= 3);
-  if (rep.length) A.push({ k:"bad", t:`${rep.length} ${rep.length === 1 ? "مسجد بتعارض متكرر" : "مساجد بتعارض متكرر"}`, s:rep.slice(0, 3).map(([id, n]) => `${mosBy[id]?.name || id} (${n})`).join("، "), go:"acts", f:{ st:"cf" } });
+  if (rep.length) A.push({ k:"bad", t:`${arCount(rep.length, "مسجد")} بتعارض متكرر`, s:rep.slice(0, 3).map(([id, n]) => `${mosBy[id]?.name || id} (${n})`).join("، "), go:"acts", f:{ st:"cf" } });
   return A; };

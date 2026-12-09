@@ -21,8 +21,8 @@ myWork = function(){ const W = _myWork87(); if (!W) return W; const me = S.me.id
 /* 2) «المطلوب منك الآن»: ما المطلوب وممّن بجملة واضحة، ومعه زر الإجراء */
 function wqNowItem(){ const L = S.canWrite && typeof wqPendList === "function" ? wqPendList() : []; if (!L.length) return null;
   const ok = L.filter(w => wqOutcome(w) === "موافقة").length, no = L.length - ok;
-  const what = [ok ? `${ok} ${ok === 1 ? "موافقة" : "موافقات"}` : "", no ? `${no} ${no === 1 ? "اعتذار" : "اعتذارات"}` : ""].filter(Boolean).join(" و");
-  return { k:"warn", t:`أبلغ المنسقين بـ${L.length} ${L.length === 1 ? "رد" : L.length <= 10 ? "ردود" : "رداً"} من وثيقة`, s:`وصل من وثيقة رد على طلبات الجاليات (${what})، والمطلوب منك إرسال القرار لمنسق كل جالية`, a:'data-go="watheqa"', btn:"إبلاغ المنسقين" }; }
+  const what = [ok ? arCount(ok, "موافقة") : "", no ? arCount(no, "اعتذار") : ""].filter(Boolean).join(" و");
+  return { k:"warn", t:`أبلغ المنسقين بـ${arCount(L.length, "رد")} من وثيقة`, s:`وصل من وثيقة رد على طلبات الجاليات (${what})، والمطلوب منك إرسال القرار لمنسق كل جالية`, a:'data-go="watheqa"', btn:"إبلاغ المنسقين" }; }
 
 myWorkCard = function(){ const W = myWork(); if (!W) return "";
   const pm = canPermit() ? W.permMine.length + (S.admin ? W.permOthers.length : 0) : 0;
@@ -34,7 +34,7 @@ myWorkCard = function(){ const W = myWork(); if (!W) return "";
   const perm = canPermit() ? `<div class="mw-pm">${col("pm-mine", "تصاريحي هذا الشهر", "التصاريح التي أصدرتها أنت", W.permMine.map(p => ({ t:permLine(p), s:`أصدرته ${dAr(p.issued_at)}`, a:`data-permit="${esc(p.id)}"` })), "لم تُصدر تصاريح هذا الشهر")}${S.admin ? col("pm-others", "تصاريح غيري هذا الشهر", "باسم من أصدرها", W.permOthers.map(p => ({ t:permLine(p), s:`أصدره ${pname(p.issued_by)} · ${dAr(p.issued_at)}`, a:`data-permit="${esc(p.id)}"` })), "لا تصاريح من غيرك هذا الشهر") : ""}</div>` : "";
   return `<section class="mw panel"><div class="mw-top"><div><h2>لوحتي، ${esc((S.me.name || S.me.username || "").split(" ")[0])}</h2><span class="s">ما المطلوب منك الآن، وما المتبقي، وما أنجزته هذا الشهر</span></div>
     <div class="mw-p"><div class="mw-ring" style="--p:${pct ?? 0}"><b class="num">${pct == null ? "—" : pct + "%"}</b></div><span>${pct == null ? "لا مهام هذا الشهر" : "إنجاز الشهر"}</span></div></div>
-    <div class="mw-g">${col("now", "المطلوب منك الآن", "متأخر، أو اليوم، أو جديد", W.now, "لا يوجد شيء عاجل ✓")}${col("rest", "المتبقي", "مهام مفتوحة مواعيدها لاحقاً", W.rest, "لا توجد مهام متبقية")}${col("done", "أنجزته هذا الشهر", "مهام أنجزتها وتصاريح أصدرتها", W.done, "لم تُنجز شيئاً هذا الشهر بعد")}</div>${perm}</section>`; };
+    <div class="mw-g">${col("now", "المطلوب منك الآن", "متأخر، أو اليوم، أو جديد", W.now, "لا يوجد شيء عاجل ✓")}${col("rest", "المتبقي", "مهام مفتوحة مواعيدها لاحقًا", W.rest, "لا توجد مهام متبقية")}${col("done", "أنجزته هذا الشهر", "مهام أنجزتها وتصاريح أصدرتها", W.done, "لم تُنجز شيئًا هذا الشهر بعد")}</div>${perm}</section>`; };
 
 /* 4-د) حلقة الإنجاز في البطاقة العلوية: بلا مهام ولا معلّقات لا تعرض 100%، والمعلّقات تُحسب */
 if (typeof heroCard === "function") { const _hero87 = heroCard;
@@ -58,7 +58,7 @@ cfPanel = function(e){
     const steps = [
       `<li><b>تواصل مع منسق الجالية</b>${co.length ? `<div class="cf-wa">${co.map(x => `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${waNum(x.phone)}?text=${encodeURIComponent(cfWaText(e, o))}">واتساب ${esc(x.name || "المنسق")} (${esc(x.comm || "")})</a>`).join("")}</div>` : `<span class="s">لا يوجد رقم منسق مسجّل لهاتين الجاليتين.</span>`}</li>`,
       `<li><b>غيّر الوقت أو المسجد</b>${alts.length ? `<span class="s">بدائل متاحة بلا أي تعارض (فُحصت مع كل الأنشطة). نفّذ البديل بعد موافقة المنسق:</span><div class="ai-fix">${alts.map(f => `<button type="button" class="btn" data-cffix="${esc(JSON.stringify(f))}">${esc(f.label)}</button>`).join("")}</div>` : `<span class="s">لا يوجد وقت أو يوم بديل خالٍ في نفس المسجد؛ اتفق مع المنسق على مسجد آخر ثم عدّل النشاط.</span>`}</li>`,
-      `<li><b>أو أوقف النشاط المكرر</b><span class="s">إن كان أحدهما مسجلاً مرتين بالخطأ${e.doc && e.doc === o.doc ? " (النشاطان على نفس الموافقة، وهذا يرجّح التكرار)" : ""}:</span><div class="ai-fix"><button type="button" class="btn btn-ghost" data-cfstop="${esc(e.id)}">إيقاف #${e.n}</button><button type="button" class="btn btn-ghost" data-cfstop="${esc(o.id)}">إيقاف #${o.n}</button></div></li>`];
+      `<li><b>أو أوقف النشاط المكرر</b><span class="s">إن كان أحدهما مسجلًا مرتين بالخطأ${e.doc && e.doc === o.doc ? " (النشاطان على نفس الموافقة، وهذا يرجّح التكرار)" : ""}:</span><div class="ai-fix"><button type="button" class="btn btn-ghost" data-cfstop="${esc(e.id)}">إيقاف #${e.n}</button><button type="button" class="btn btn-ghost" data-cfstop="${esc(o.id)}">إيقاف #${o.n}</button></div></li>`];
     return `<div class="cf-b"><b class="cf-t">${c.k === "lect" ? "المحاضر نفسه في نشاطين بنفس الوقت" : "المسجد نفسه يستضيف نشاطين بنفس الوقت"}</b>
       <div class="cf-g">${row("النشاط الأول", actTxt(e))}${row("النشاط الثاني", actTxt(o))}${row("المسجد", esc(c.k === "lect" ? `${e.mosName || "—"} / ${o.mosName || "—"}` : e.mosName || "—"))}${row("اليوم والوقت", esc(`${days} · ${e.time || "—"}${o.time && o.time !== e.time ? " / " + o.time : ""}`))}${row("المنسق", co.length ? esc(co.map(x => x.name).join("، ")) : "غير مسجّل")}</div>
       <ul class="cf-why">${w.root.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
@@ -81,5 +81,5 @@ actRow = function(e){
 /* 4-أ،ب،ج) «الأيام السبعة القادمة»: العنوان سطر واحد، والبطاقات كاملة، والتاريخ والعدد مفهومان */
 const _vHome87 = vHome;
 vHome = function(){ return _vHome87().replace(/<span class="h"><b>([^<]+)<\/b><span class="num">(\d+)\/(\d+)<\/span><\/span>\s*<span class="c num">(\d+)<\/span>/g,
-  (m, day, d, mo, n) => `<span class="h"><b>${day}</b><span class="wd-d">${d} ${["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"][+mo - 1]}</span></span><span class="c num">${n}</span><span class="wd-u">${+n === 1 ? "نشاط" : +n === 2 ? "نشاطان" : +n >= 3 && +n <= 10 ? "أنشطة" : "نشاطاً"}</span>`)
+  (m, day, d, mo, n) => `<span class="h"><b>${day}</b><span class="wd-d">${d} ${["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"][+mo - 1]}</span></span><span class="c num">${n}</span><span class="wd-u">${arNoun(+n, "نشاط")}</span>`)
   .replace('<h3>الأيام السبعة القادمة</h3><span class="legend">', '<h3 class="wk-h">الأيام السبعة القادمة</h3><span class="legend wk-lg">'); };

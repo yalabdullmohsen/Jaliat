@@ -37,9 +37,9 @@ const _vComms34 = vComms;
 vComms = function(){ const P = pendingComms(); const real = S.comms; S.comms = real.filter(c => !c.pending);
   let h; try { h = _vComms34(); } finally { S.comms = real; }
   const n = splitItems().length;
-  return (n ? `<div class="check warn sp-ban"><b>${n} موافقة/خطبة من الجاليات المشتركة القديمة تحتاج تحديد منسقها</b><span>${esc(P.map(c => c.name).join("، "))}</span><button type="button" class="btn btn-primary" data-sp-go>وزّعها الآن</button></div>` : "") + h; };
+  return (n ? `<div class="check warn sp-ban"><b>${arCount(n, "عنصر")} (موافقة أو خطبة) من الجاليات المشتركة القديمة ${arAgree(n, "يحتاج", "يحتاجان", "تحتاج")} تحديد منسقها</b><span>${esc(P.map(c => c.name).join("، "))}</span><button type="button" class="btn btn-primary" data-sp-go>وزّعها الآن</button></div>` : "") + h; };
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return; const D = t.dataset;
   if (D.spk) return splitAssign(D.spk, D.spkey, D.spc, t);
   if (D.spGo !== undefined) { S.f.fixt = "split"; return go("fix"); } });
 const _prio34 = priorities;
-priorities = function(){ const P = _prio34(); const n = splitItems().length; if (n && S.canWrite) P.push({ w:95, k:"warn", t:`${n} موافقة من الجاليات المشتركة تحتاج تحديد منسقها`, s:"كل منسق صار جالية مستقلة", act:{ go:"fix", l:"وزّعها" } }); return P.sort((a, b) => b.w - a.w); };
+priorities = function(){ const P = _prio34(); const n = splitItems().length; if (n && S.canWrite) P.push({ w:95, k:"warn", t:`${arCount(n, "موافقة")} من الجاليات المشتركة ${arAgree(n, "تحتاج", "تحتاجان", "تحتاج")} تحديد منسقها`, s:"كل منسق صار جالية مستقلة", act:{ go:"fix", l:"وزّعها" } }); return P.sort((a, b) => b.w - a.w); };

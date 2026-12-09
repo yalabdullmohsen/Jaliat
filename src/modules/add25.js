@@ -59,7 +59,7 @@ function chList(){
 function chHead(){
   const sel = S.chatPeer, p = chProf(sel), conv = convOf(sel), typing = S.typing[conv] && S.typing[conv].until > Date.now();
   const sub = typing ? `<span class="ch-typ-s">${sel === "team" ? esc((pname(S.typing[conv].from) || "").split(" ")[0]) + " " : ""}يكتب الآن…</span>`
-    : sel === "team" ? `${S.profiles.filter(x => x.active).length} موظف` : chOnline(sel) ? `<span class="ch-live">متصل الآن</span>` : esc(p?.title || "");
+    : sel === "team" ? arCount(S.profiles.filter(x => x.active).length, "موظف") : chOnline(sel) ? `<span class="ch-live">متصل الآن</span>` : esc(p?.title || "");
   return `<button type="button" class="ch-back" data-chback aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>${chAv(sel, "md")}<div class="ch-ht"><b>${esc(chatName(sel))}</b><span id="ch-sub">${sub}</span></div>`;
 }
 function chMsgsHTML(){
@@ -91,7 +91,7 @@ function chMsgsHTML(){
 }
 function chMain(keepDraft){
   const main = $("#ch-main"); if (!main) return; const root = $("#ch-root"); root.classList.toggle("has-sel", !!S.chatPeer); document.body.classList.toggle("ch-open", !!S.chatPeer);
-  if (!S.chatPeer) { main.innerHTML = `<div class="ch-pick"><div class="ch-pick-i"><svg><use href="#i-chat"/></svg></div><b>محادثات «إنجاز»</b><span>اختر زميلاً من القائمة لبدء محادثة خاصة، أو اكتب في «محادثة القسم» للجميع.</span></div>`; return; }
+  if (!S.chatPeer) { main.innerHTML = `<div class="ch-pick"><div class="ch-pick-i"><svg><use href="#i-chat"/></svg></div><b>محادثات «إنجاز»</b><span>اختر زميلًا من القائمة لبدء محادثة خاصة، أو اكتب في «محادثة القسم» للجميع.</span></div>`; return; }
   const draft = keepDraft ? ($("#ch-in")?.value || "") : (S.chDrafts?.[S.chatPeer] || "");
   main.innerHTML = `<header class="ch-head" id="ch-head">${chHead()}</header>
     <div class="ch-th" id="ch-th">${chMsgsHTML()}</div>
@@ -187,7 +187,7 @@ const _boot9c25 = boot9;
 boot9 = function(){ _boot9c25(); loadChat().then(() => { liveChat(); chatBadge(); if (S.view === "chat" && $("#ch-root")) { chList(); chMain(); } }); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden && S.view === "chat" && S.chatPeer && chNearBottom()) chatMarkRead(convOf(S.chatPeer)); });
 const _prio25 = priorities;
-priorities = function(){ const P = _prio25(); const n = chatUnreadAll(); if (n) P.push({ w:90, k:"t1", t:`${n} رسالة غير مقروءة في المحادثات`, s:"من زملائك في القسم", act:{ go:"chat", l:"المحادثات" } }); return P.sort((a, b) => b.w - a.w); };
+priorities = function(){ const P = _prio25(); const n = chatUnreadAll(); if (n) P.push({ w:90, k:"t1", t:`${arCount(n, "رسالة", { adj:"غير مقروء" })} في المحادثات`, s:"من زملائك في القسم", act:{ go:"chat", l:"المحادثات" } }); return P.sort((a, b) => b.w - a.w); };
 const _palAll25 = palAll;
 palAll = function(){ const A = _palAll25(); for (const p of S.profiles.filter(p => p.active && p.id !== S.me.id)) A.push({ g:"المحادثات", t:`مراسلة ${p.name || p.username}`, s:p.title || "", ic:"i-chat", run:() => openChat(p.id), txt:"محادثة رسالة مراسلة " + (p.name || "") + " " + p.username }); return A; };
 document.addEventListener("submit", ev => { if (ev.target.id === "ch-form") { ev.preventDefault(); chatSend(); } });

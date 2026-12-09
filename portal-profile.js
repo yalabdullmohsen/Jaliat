@@ -15,14 +15,14 @@ const PP = {
   nameOk(t) { const n = PP.nameNorm(t); return n.length >= 5 && n.length <= 80 && /^[؀-ۿA-Za-z .\x27-]+$/.test(n) && !/[0-9٠-٩۰-۹]/.test(n) && /[ء-يA-Za-z]/.test(n); },
   /* الحقول المتغيرة فقط؛ cur = البيانات الحالية (الاسم والهاتف)، والمدني والآيبان الحاليان مخفيان فيُرسلان متى كُتبا */
   build(v, cur, khatib) { const p = {}, c = cur || {};
-    const n = PP.nameNorm(v.name); if (n && n !== c.name) { if (!PP.nameOk(n)) return { err: "اكتب الاسم كاملاً بحروف عربية أو لاتينية" }; p.name = n; }
+    const n = PP.nameNorm(v.name); if (n && n !== c.name) { if (!PP.nameOk(n)) return { err: "اكتب الاسم كاملًا بحروف عربية أو لاتينية" }; p.name = n; }
     const ph = PP.phone(v.phone); if (ph && ph !== PP.phone(c.phone).slice(-8)) { if (!PP.phoneOk(ph)) return { err: "رقم الهاتف الكويتي 8 أرقام" }; p.phone = ph; }
-    const cv = PP.num(v.civil); if (cv) { if (!PP.civilOk(cv)) return { err: "الرقم المدني 12 رقماً" }; p.civil = cv; }
+    const cv = PP.num(v.civil); if (cv) { if (!PP.civilOk(cv)) return { err: "الرقم المدني 12 رقمًا" }; p.civil = cv; }
     const ib = PP.ibanNorm(v.iban); if (ib) { if (!khatib) return { err: "الآيبان للخطيب فقط" }; if (!PP.ibanOk(ib)) return { err: "الآيبان غير صحيح: KW ثم 28 خانة (30 خانة)" }; p.iban = ib; }
     if (!Object.keys(p).length) return { err: "لم تغيّر أي بيان" };
     return { p }; },
   /* رسائل الخادم تُترجم كذلك */
-  MSGS: ["هذه الخدمة للشيخ والخطيب", "لديك طلب تحديث قيد المراجعة، ألغه أولاً لتقديم طلب جديد", "طلبات كثيرة، حاول غداً"],
+  MSGS: ["هذه الخدمة للشيخ والخطيب", "لديك طلب تحديث قيد المراجعة، ألغه أولًا لتقديم طلب جديد", "طلبات كثيرة، حاول غدًا"],
 };
 if (typeof module !== "undefined") module.exports = PP;
 
@@ -42,7 +42,7 @@ if (typeof window !== "undefined" && typeof vMeSh === "function") {
     const pend = d.last && d.last.status === "pending";
     return '<details class="card pad pp" style="margin-top:10px"' + (pend ? " open" : "") + '><summary>' + _t("تحديث بياناتي") + '</summary>' +
       '<div class="card list" style="margin:12px 0 0">' + row("name", d.name) + row("phone", d.phone) + row("civil", d.civil) + (d.khatib ? row("iban", d.iban) : "") + '</div>' + status(d.last) +
-      (pend ? "" : '<form data-form="prof" style="display:grid;gap:12px;margin-top:12px"><p class="note">' + _t("اكتب الجديد فقط واترك ما لم يتغيّر فارغاً. يراجع القسم طلبك قبل اعتماده.") + '</p>' +
+      (pend ? "" : '<form data-form="prof" style="display:grid;gap:12px;margin-top:12px"><p class="note">' + _t("اكتب الجديد فقط واترك ما لم يتغيّر فارغًا. يراجع القسم طلبك قبل اعتماده.") + '</p>' +
         field(_t("الاسم الجديد"), '<input id="pp-n" autocomplete="name" maxlength="80">', 1) +
         '<div class="g2">' + field(_t("رقم الهاتف الجديد"), '<input id="pp-p" inputmode="tel" dir="ltr" maxlength="15" placeholder="5xxxxxxx">', 1) +
         field(_t("الرقم المدني الجديد"), '<input id="pp-c" inputmode="numeric" dir="ltr" maxlength="12">', 1) + '</div>' +

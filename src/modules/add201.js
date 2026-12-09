@@ -10,7 +10,7 @@ const WQ_ATT_TAG = "\n\n[نص المرفقات]\n";
 function wqAttJoin(w){ if (!w) return w; if (w.body0 === undefined) w.body0 = w.body || ""; w.body = w.att_text ? w.body0 + WQ_ATT_TAG + w.att_text : w.body0; return w; }
 const _loadWq201 = loadWq;
 loadWq = async function(){ await _loadWq201(); (S.wq || []).forEach(wqAttJoin); };
-/* كتب لم تُقرأ مرفقاتها بعد: تُرسل للجسر مع «مزامنة الآن» ليقرأ صفحاتها ومرفقاتها (الأحدث أولاً) */
+/* كتب لم تُقرأ مرفقاتها بعد: تُرسل للجسر مع «مزامنة الآن» ليقرأ صفحاتها ومرفقاتها (الأحدث أولًا) */
 function wqAttPendingIds(){ return (S.wq || []).filter(w => w.att_meta === null || w.att_meta === undefined).map(w => w.id).sort((a, b) => +b - +a).slice(0, 80); }
 
 const wqAttSweep = (() => { let busy = false; const failed = new Set();

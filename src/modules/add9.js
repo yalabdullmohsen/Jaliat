@@ -69,7 +69,7 @@ function vRewards(){
   </tbody></table></div></div>`;
 }
 function srSheetHTML(sheet, y, m, sum, cnt){
-  return `<div class="toolbar"><button class="btn btn-primary" data-srprint>${icon("i-doc")} طباعة الكشف</button><button class="btn btn-ghost" data-srxls>${icon("i-down")} تصدير إكسل</button><span class="count">${arCount(sheet.length, "خطيب")} · ${cnt} خطبة</span></div>
+  return `<div class="toolbar"><button class="btn btn-primary" data-srprint>${icon("i-doc")} طباعة الكشف</button><button class="btn btn-ghost" data-srxls>${icon("i-down")} تصدير إكسل</button><span class="count">${arCount(sheet.length, "خطيب")} · ${arCount(cnt, "خطبة")}</span></div>
   <div class="panel sr-sheet" id="sr-sheet"><div class="sr-h"><div><b>وزارة الشؤون الإسلامية</b><span>إدارة العلاقات الخارجية، قسم الجاليات ورعاية المهتدين وطلبة البعوث</span></div>
     <h2>كشف مكافآت خطباء الجاليات عن شهر ${MONTHS[m]} ${y}</h2><span class="s">قيمة الخطبة الواحدة: ${SR.rate ? kd(SR.rate) + " د.ك" : "غير محددة"}</span></div>
     <div class="table-wrap"><table class="stbl sr-tbl"><thead><tr><th>م</th><th>اسم الخطيب</th><th>الرقم المدني</th><th>الهاتف</th><th>الصفة</th><th>المسجد</th><th class="c">عدد الخطب</th><th>تواريخ الخطب</th><th class="c">المبلغ (د.ك)</th></tr></thead><tbody>
@@ -108,7 +108,7 @@ async function srAuto(){
   const rows = []; for (const [id, k] of srFilter(khList())) for (const f of FR) if (!SR.rows.has(f + "|" + id) && k.pri) rows.push({ fri:f, kh_id:id, who:"pri", name:k.pri || "", pid:k.pid || "", amount:SR.rate, note:"", src:"auto" });
   if (!rows.length) return toast("لا توجد جُمع فارغة حتى اليوم في هذا الشهر");
   for (let i = 0; i < rows.length; i += 200) { const { data, error } = await sb.from("sermons").upsert(rows.slice(i, i + 200), { onConflict:"fri,kh_id" }).select(); if (error) return writeFail(error); (data || []).forEach(r => SR.rows.set(r.fri + "|" + r.kh_id, r)); }
-  toast(`سُجّلت ${rows.length} خطبة للخطيب الأساسي، عدّل الاستثناءات`); render();
+  toast(`سُجّلت ${arCount(rows.length, "خطبة")} للخطيب الأساسي، عدّل الاستثناءات`); render();
 }
 /* JL-SR-UNAUTO (طلب يوسف 06/12/2026): «إلغاء التعبئة التلقائية» بجانبها في السجل والمكافآت.
    يلغي التعبئة التلقائية بالكامل في الشهر المعروض (وبحسب البحث والمحافظة): يحذف كل خطبها، ولا يمسّ ما سُجّل أو عُدّل يدويًا.
@@ -121,11 +121,11 @@ async function srUnAuto(){ const L = srAutoRows(); if (!L.length) return toast("
   const ids = L.map(r => r.id).filter(Boolean);
   for (let i = 0; i < ids.length; i += 200) { const { error } = await sb.from("sermons").delete().in("id", ids.slice(i, i + 200)); if (error) return writeFail(error); }
   for (const r of L) SR.rows.delete(r.fri + "|" + r.kh_id);
-  toast(`أُلغيت التعبئة التلقائية: حُذفت ${L.length} خطبة، وبقي المسجّل يدويًا كما هو`); render(); }
+  toast(`أُلغيت التعبئة التلقائية: حُذفت ${arCount(L.length, "خطبة")}، وبقي المسجّل يدويًا كما هو`); render(); }
 function srRate(){
   S.form = { kind:"srrate" };
   openDrawer("قيمة مكافأة الخطبة", `${fld("sr-rate", "قيمة الخطبة الواحدة (دينار كويتي)", `<input class="f" id="sr-rate" type="number" step="0.001" min="0" dir="ltr" value="${SR.rate || ""}">`, "تُطبّق على الخطب الجديدة وعلى الخطب المسجلة بدون قيمة.")}
-    <label class="pv-t"><input type="checkbox" id="sr-apply"> طبّقها أيضاً على كل خطب الشهر المعروض</label>`,
+    <label class="pv-t"><input type="checkbox" id="sr-apply"> طبّقها أيضًا على كل خطب الشهر المعروض</label>`,
     `<button class="btn btn-primary" data-srratesave>حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>`);
 }
 async function srRateSave(){

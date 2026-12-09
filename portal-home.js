@@ -68,7 +68,7 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
   const where = a => e([...new Set((a.acts || []).map(x => x.mosque).filter(Boolean))].join(SEP()) || _t("موافقة نشاط"));
   function row(x) {
     let t = "", s = "", act = "";
-    if (x.k === "renew" || x.k === "ans") { const a = x.a; t = where(a); s = (x.d < 0 ? _t("انتهت في {0}", fd(a.end)) : _t("تنتهي في {0}", fd(a.end)) + " · " + _t("بعد {0} يوماً", x.d));
+    if (x.k === "renew" || x.k === "ans") { const a = x.a; t = where(a); s = (x.d < 0 ? _t("انتهت في {0}", fd(a.end)) : _t("تنتهي في {0}", fd(a.end)) + " · " + _t("بعد {0} يومًا", x.d));
       act = x.k === "ans" ? '<span class="pill ' + (a.answer === "لا" ? "mu" : "") + '">' + (a.answer === "نعم" ? _t("طلبت التجديد") : _t("لن تُجدَّد")) + '</span><button type="button" class="btn ghost sm" data-rc="1" data-no="' + e(a.no) + '">' + _t("إلغاء") + '</button>'
         : '<button type="button" class="btn p sm" data-ra="نعم" data-no="' + e(a.no) + '">' + _t("تجديد") + '</button><button type="button" class="btn ghost sm" data-ra="لا" data-no="' + e(a.no) + '">' + _t("لا") + '</button>'; }
     else if (x.k === "reply" || x.k === "msg") { const q = x.q; t = x.k === "msg" ? _t("رسالة جديدة من القسم") : _t("ردّ القسم على طلبك"); s = _t("طلب رقم {0}", e(q.no)) + " · <bdi>" + e(q.subj || "") + "</bdi>";

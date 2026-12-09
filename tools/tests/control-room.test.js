@@ -29,8 +29,8 @@ test("الوحدة بالأغلفة وبلا <style> حرفي، والتنسيق
 });
 
 const arSrc = rd("src/modules/add241.js"); /* v241: صياغة العدد المركزية */
-const g = new Function("esc", "hcT", arSrc.slice(arSrc.indexOf("/* AR-COUNT-START */"), arSrc.indexOf("/* AR-COUNT-END */")) + js.slice(js.indexOf("const CR_JOBS"), js.indexOf("function crRender")) + "; return { crSpark, crIncidents, crIntegState, crBackupState, crJobStats, crBytes, crAge, crJob };")(
-  s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" })[c]), t => String(t || "—"));
+const g = new Function("esc", "hcT", "fmt", arSrc.slice(arSrc.indexOf("/* AR-COUNT-START */"), arSrc.indexOf("/* AR-COUNT-END */")) + js.slice(js.indexOf("const CR_JOBS"), js.indexOf("function crRender")) + "; return { crSpark, crIncidents, crIntegState, crBackupState, crJobStats, crBytes, crAge, crJob };")(
+  s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" })[c]), t => String(t || "—"), d => String(d).split("-").reverse().join("/"));
 
 test("الحوادث: المفتوحة أولًا ثم الأحدث، وتدمج المهام وأحداث الصحة", () => {
   const L = g.crIncidents({ cron:[{ job:"jaliyat-daily-backup", hits:5, last_seen:"2026-12-08T00:00:00Z", open:false, cause:"انتهاء المهلة" }, { job:"sermon-watch", hits:2, last_seen:"2026-12-01T00:00:00Z", open:true }],

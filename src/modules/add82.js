@@ -100,8 +100,8 @@ function dpStatsView(){
 async function dpBkLoad(){ const { data } = await sb.from("dept_backups").select("id,at,dept").order("at", { ascending:false }).limit(60); DPX.bk = data || []; if (S.view === "backups") render(); }
 function dpBackupsView(){
   if (!DPX.bk) { dpBkLoad(); return `<div class="empty">جارٍ التحميل…</div>`; }
-  return `<div class="toolbar"><span class="count">نسخة تلقائية لبيانات القسم كل ليلة، وتُحفظ آخر 45 يوماً</span>${S.canWrite ? `<button class="btn btn-primary" type="button" data-dpbknow>نسخة احتياطية الآن</button>` : ""}</div>
-    <div class="panel"><div class="list">${DPX.bk.map(b => `<div class="li"><span class="t num">${new Date(b.at).toLocaleString("ar-KW", { dateStyle:"full", timeStyle:"short", hour12:true })}</span><button type="button" class="btn" data-dpbkx="${b.id}">تنزيل إكسل</button></div>`).join("") || `<div class="empty">لا نسخ بعد</div>`}</div></div>`;
+  return `<div class="toolbar"><span class="count">نسخة تلقائية لبيانات القسم كل ليلة، وتُحفظ آخر 45 يومًا</span>${S.canWrite ? `<button class="btn btn-primary" type="button" data-dpbknow>نسخة احتياطية الآن</button>` : ""}</div>
+    <div class="panel"><div class="list">${DPX.bk.map(b => `<div class="li"><span class="t num">${fmtTime(b.at)}</span><button type="button" class="btn" data-dpbkx="${b.id}">تنزيل إكسل</button></div>`).join("") || `<div class="empty">لا نسخ بعد</div>`}</div></div>`;
 }
 async function dpBkXlsx(id){
   const { data, error } = await sb.from("dept_backups").select("*").eq("id", id).single(); if (error) return toast("تعذّر التنزيل: " + error.message);

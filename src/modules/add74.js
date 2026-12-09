@@ -22,15 +22,15 @@ function auditRun(){ const R = [], since = addDays(TODAY, -45), act = gActive();
   for (const c of live) { if (!c.comm) R.push({ sev:"warn", area:"المنسقون", t:`المنسق ${c.name} بلا جالية`, d:"اربطه بجاليته من صفحة المنسقين", go:"coords" }); else if (!commNames.includes(c.comm)) R.push({ sev:"warn", area:"المنسقون", t:`المنسق ${c.name}: الجالية «${c.comm}» غير مسجلة`, d:"", go:"coords" }); }
   const dup = {}; for (const n of commNames) (dup[nzG(n)] = dup[nzG(n)] || []).push(n); for (const L of Object.values(dup)) if (L.length > 1) R.push({ sev:"warn", area:"الجاليات", t:`جاليات متشابهة الاسم: ${L.join(" / ")}`, d:"قد تكون مكررة، قرّر الدمج", go:"coords" });
   return R; }
-const gSend = (x, c) => { if (!c || new Set(x.coords.map(k => k.comm)).size < 2) return true; return confirm(`«${x.comm}» تضم ${arCount(new Set(x.coords.map(k => k.comm)).size, "جالية", { acc:1 })} ولم يتحدد صاحب الموافقة ${x.d?.no || ""}.\nهل ${c.name} (${c.comm}) هو صاحبها فعلاً؟`); };
+const gSend = (x, c) => { if (!c || new Set(x.coords.map(k => k.comm)).size < 2) return true; return confirm(`«${x.comm}» تضم ${arCount(new Set(x.coords.map(k => k.comm)).size, "جالية", { acc:1 })} ولم يتحدد صاحب الموافقة ${x.d?.no || ""}.\nهل ${c.name} (${c.comm}) هو صاحبها فعلًا؟`); };
 const _vFix74 = vFix;
 vFix = function(){ const R = auditRun(), bad = R.filter(r => r.sev === "bad").length;
-  return `<div class="fx"><div class="fx-head"><b>بوابة التدقيق</b><span>${R.length ? `${R.length} ملاحظة${bad ? ` منها ${bad} حرجة` : ""}، لا يُعدَّل شيء تلقائياً، قرّر أنت.` : "لا تضارب في البيانات ✓"}</span></div>
+  return `<div class="fx"><div class="fx-head"><b>بوابة التدقيق</b><span>${R.length ? `${arCount(R.length, "ملاحظة")}${bad ? ` منها ${bad} حرجة` : ""}، لا يُعدَّل شيء تلقائيًا، قرّر أنت.` : "لا تضارب في البيانات ✓"}</span></div>
     <div class="fx-l">${R.map(r => `<button type="button" class="fx-i" data-go="${r.go}"><span class="fx-n">${r.sev === "bad" ? "!!" : "!"}</span><span class="fx-t"><b>${esc(r.t)}</b><span>${esc(r.area)}${r.d ? " · " + esc(r.d) : ""}</span></span></button>`).join("")}</div></div>` + _vFix74(); };
 const _rnSend74 = renewSend; renewSend = function(no, i, copyOnly){ if (!copyOnly) { const x = renewList().find(y => y.d.no === no); if (x && !gSend(x, x.coords[+i])) return; } return _rnSend74(no, i, copyOnly); };
 const _rtSend74 = rtSend; rtSend = function(spec, copyOnly, markOnly){ if (!copyOnly && !markOnly) { const [kind, key, i] = spec.split("|"), x = rtItems(kind).find(y => rtKey(kind, y) === key); if (x && !gSend(x, x.coords[+i])) return; } return _rtSend74(spec, copyOnly, markOnly); };
 
-/* ================= التحديث المركزي: كل حفظ للقوائم يمر من T.ref، فإعادة تسمية جالية تنتشر تلقائياً إلى المنسقين والأنشطة والموافقات ================= */
+/* ================= التحديث المركزي: كل حفظ للقوائم يمر من T.ref، فإعادة تسمية جالية تنتشر تلقائيًا إلى المنسقين والأنشطة والموافقات ================= */
 S.renamed = S.renamed || {};
 const _ref74 = T.ref.bind(T);
 T.ref = async function(r, list){
@@ -44,7 +44,7 @@ T.ref = async function(r, list){
       if (K.some((k, i) => k !== S.coords[i])) { await _ref74("coords", K); S.coords = K; }
       if (D.some((d, i) => d !== S.docs[i])) { try { await _ref74("docs", D); S.docs = D; } catch (e) { console.warn("docs cascade", e); } }
       let n = 0; for (const [id, a] of S.acts) if (ren[a.comm]) { await T.put("acts", id, { ...a, comm:ren[a.comm] }); n++; }
-      toast(`حُدّث الاسم تلقائياً في المنسقين والأنشطة (${arCount(n, "نشاط")})`); }
+      toast(`حُدّث الاسم تلقائيًا في المنسقين والأنشطة (${arCount(n, "نشاط")})`); }
   }
   try { derive(); } catch (e) { console.warn("derive", e); }
 };
@@ -54,7 +54,7 @@ function pNextDate(p){ const d = p.data || {}, wd = (d.days || [])[0], rep = d.r
   for (let i = 0; i < 70; i++) { const s = addDays(TODAY, i), dt = dOf(s); if (dt.getDay() !== wd) continue; const dm = dt.getDate(), last = dm + 7 > new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate();
     if (rep === "weekly" || rep === "once") return s; if (rep === "last" ? last : /^n\d$/.test(rep) ? Math.ceil(dm / 7) === +rep[1] : true) return s; }
   return addDays(TODAY, 1); }
-function pReissue(txt){ const nos = [...new Set(String(txt).toUpperCase().match(/JL-\d{4,8}-\d{3,4}/g) || [])]; if (!nos.length) return toast("اكتب رقماً واحداً أو أكثر بصيغة JL-…");
+function pReissue(txt){ const nos = [...new Set(String(txt).toUpperCase().match(/JL-\d{4,8}-\d{3,4}/g) || [])]; if (!nos.length) return toast("اكتب رقمًا واحدًا أو أكثر بصيغة JL-…");
   const L = [], miss = []; for (const n of nos) { const p = S.permits.find(x => x.no === n); p ? L.push(p) : miss.push(n); }
   if (miss.length) toast("لم أجد: " + miss.join("، ")); if (!L.length) return; S.preQ = L; pReNext(); }
 function pReNext(){ const p = (S.preQ || []).shift(); if (!p) return; const d = p.data || {};
@@ -67,13 +67,13 @@ const _vPermits74 = vPermits;
 vPermits = function(){ const h = _vPermits74(); if (!canPermit()) return h;
   const card = `<div class="panel pr-re"><div class="panel-h"><h3>إصدار تصريح جديد بنفس بيانات تصريح سابق</h3></div>
     <div class="g2"><label class="fld"><span>أرفق التصريح القديم (PDF أو صورة)</span><input class="f" type="file" id="pr-re-f" accept="application/pdf,image/*"></label>
-    <label class="fld"><span>رقم التصريح القديم (أو عدة أرقام بينها مسافة لإصدارها تباعاً)</span><input class="f" id="pr-re-n" list="pr-re-l" placeholder="JL-20261030-001" dir="ltr" autocomplete="off"><datalist id="pr-re-l">${S.permits.slice(0, 150).map(p => `<option value="${esc(p.no)}">${esc((p.data?.sheikh || "") + " · " + (p.data?.mosque || ""))}</option>`).join("")}</datalist></label></div>
+    <label class="fld"><span>رقم التصريح القديم (أو عدة أرقام بينها مسافة لإصدارها تباعًا)</span><input class="f" id="pr-re-n" list="pr-re-l" placeholder="JL-20261030-001" dir="ltr" autocomplete="off"><datalist id="pr-re-l">${S.permits.slice(0, 150).map(p => `<option value="${esc(p.no)}">${esc((p.data?.sheikh || "") + " · " + (p.data?.mosque || ""))}</option>`).join("")}</datalist></label></div>
     <button type="button" class="btn btn-primary" data-prre>فتح تصريح جديد بنفس البيانات</button></div>`;
   return h.replace(/(<div class="pt-bar">)/, card + "$1"); };
 document.addEventListener("change", ev => { if (ev.target.id !== "pr-re-f") return; const f = ev.target.files?.[0]; if (!f) return; const m = (f.name || "").toUpperCase().match(/JL-\d{8}-\d{3}/); if (m) { const n = $("#pr-re-n"); if (n) n.value = m[0]; toast("قُرئ رقم التصريح من اسم الملف"); } else toast("اكتب رقم التصريح من أعلى الملف (JL-…)"); });
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-prre]"); if (!t) return; pReissue($("#pr-re-n")?.value || ""); });
 
-/* ================= الختم والتوقيع يظهران بخلفية خضراء عند الطباعة إلى PDF: شفافية الصورة (ألفا) لا تُطبع جيداً، فتُسطَّح على الأبيض عند التحميل والرفع ================= */
+/* ================= الختم والتوقيع يظهران بخلفية خضراء عند الطباعة إلى PDF: شفافية الصورة (ألفا) لا تُطبع جيدًا، فتُسطَّح على الأبيض عند التحميل والرفع ================= */
 const flatImg = src => new Promise(res => { if (!src || !String(src).startsWith("data:image")) return res(src); const im = new Image(); im.onload = () => { try { const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0); res(c.toDataURL("image/png")); } catch (e) { res(src); } }; im.onerror = () => res(src); im.src = src; });
 const _loadPermits74 = loadPermits;
 loadPermits = async function(){ await _loadPermits74(); const a = S.pAssets || {}; if (a._flat) return;

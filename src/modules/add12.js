@@ -55,7 +55,7 @@ function vHalls(){
     <tbody>${venues.map(v => `<tr class="bk-v"><td colspan="8">${esc(v)}</td></tr>` + HALLS.filter(h => h.venue === v).map(h => `<tr><th class="${h.c}">${esc(h.name)}</th>${days.map(d => { const L = bkLive().filter(b => b.hall === h.id && b.day === d);
       return `<td class="${d === TODAY ? "today" : ""}${d < TODAY ? " past" : ""}">${L.map(b => `<button type="button" class="bk-chip ${h.c}${b.status === "مبدئي" ? " tent" : ""}" data-bk="${b.id}"><b class="num">${bkSpan(b)}</b><span>${esc(b.data?.title || b.data?.comm || "حجز")}</span></button>`).join("")}${S.canWrite && d >= TODAY ? `<button type="button" class="bk-add" data-bknew="${h.id}" data-bkday="${d}" aria-label="حجز">+</button>` : ""}</td>`; }).join("")}</tr>`).join("")).join("")}</tbody></table></div>
   </div></div>
-  <div class="panel" style="margin-top:16px"><div class="panel-h"><h3>الحجوزات القادمة (30 يوماً)</h3><span class="chip">${up.length}</span></div><div class="list">${up.map(b => `<button class="li" data-bk="${b.id}"><span><span class="t">${esc(b.data?.title || "حجز")}، ${esc(hallName(b.hall))}</span><br><span class="s">${esc([DAYS[dOf(b.day).getDay()] + " " + fmt(b.day), bkSpan(b), b.data?.comm, b.data?.coord].filter(Boolean).join(" · "))}</span></span>${b.status === "مبدئي" ? `<span class="chip warn">مبدئي</span>` : `<span class="chip ok">مؤكد</span>`}</button>`).join("") || `<div class="empty">لا توجد حجوزات قادمة</div>`}</div></div>`;
+  <div class="panel" style="margin-top:16px"><div class="panel-h"><h3>الحجوزات القادمة (30 يومًا)</h3><span class="chip">${up.length}</span></div><div class="list">${up.map(b => `<button class="li" data-bk="${b.id}"><span><span class="t">${esc(b.data?.title || "حجز")}، ${esc(hallName(b.hall))}</span><br><span class="s">${esc([DAYS[dOf(b.day).getDay()] + " " + fmt(b.day), bkSpan(b), b.data?.comm, b.data?.coord].filter(Boolean).join(" · "))}</span></span>${b.status === "مبدئي" ? `<span class="chip warn">مبدئي</span>` : `<span class="chip ok">مؤكد</span>`}</button>`).join("") || `<div class="empty">لا توجد حجوزات قادمة</div>`}</div></div>`;
 }
 
 /* ---------- form ---------- */
@@ -115,7 +115,7 @@ async function bkSave(){
 }
 function bkErr(e){ if (e?.code === "23P01" || /overlap/.test(e?.message || "")) { toast("القاعة محجوزة في هذا الوقت، حدّث الصفحة"); loadBks().then(() => { render(); bkAvail(); }); } else writeFail(e); }
 function bkWaText(b){ const d = b.data || {};
-  return `السلام عليكم ورحمة الله وبركاته\n${d.coord ? `الأخ الفاضل/ ${d.coord} حفظه الله\n` : ""}\nنفيدكم بتأكيد حجز ${hallName(b.hall)}${d.title ? ` لـ«${d.title}»` : ""}:\n• اليوم: ${DAYS[dOf(b.day).getDay()]} ${fmt(b.day)}\n• الوقت: من ${t12(b.t_from)} إلى ${t12(b.t_to)}${d.count ? `\n• العدد المتوقع: ${d.count}` : ""}${(d.equip || []).length ? `\n• التجهيزات: ${d.equip.join("، ")}` : ""}\n\nنرجو الالتزام بالموعد وترك المكان كما كان، وجزاكم الله خيراً.${SIGN}`; }
+  return `السلام عليكم ورحمة الله وبركاته\n${d.coord ? `الأخ الفاضل/ ${d.coord} حفظه الله\n` : ""}\nنفيدكم بتأكيد حجز ${hallName(b.hall)}${d.title ? ` لـ«${d.title}»` : ""}:\n• اليوم: ${DAYS[dOf(b.day).getDay()]} ${fmt(b.day)}\n• الوقت: من ${t12(b.t_from)} إلى ${t12(b.t_to)}${d.count ? `\n• العدد المتوقع: ${d.count}` : ""}${(d.equip || []).length ? `\n• التجهيزات: ${d.equip.join("، ")}` : ""}\n\nنرجو الالتزام بالموعد وترك المكان كما كان، وجزاكم الله خيرًا.${SIGN}`; }
 
 /* ---------- Copilot, palette, alerts, data file ---------- */
 const hallByText = t => { const k = nkey(t || ""); return HALLS.find(h => k && (nkey(h.name + h.venue).includes(k) || k.includes(nkey(h.name)))) || (/ثنيان|الغانم/.test(t) ? HALLS[0] : null); };
@@ -136,7 +136,7 @@ runAction = async function(a){
 const _sysMd12 = sysMarkdown;
 sysMarkdown = function(){
   const L = bkLive().filter(b => b.day >= addDays(TODAY, -30) && b.day <= addDays(TODAY, 90));
-  return _sysMd12() + `\n\n## حجز القاعات (ثنيان الغانم: المسرح، المسجد الكبير: مسرح النساء، القاعة الكبرى، مسرح الإدارة)، من 30 يوماً مضت إلى 90 يوماً قادمة (${L.length})\n| التاريخ | اليوم | القاعة | من | إلى | الفعالية | الجالية | المسؤول | الحالة |\n|---|---|---|---|---|---|---|---|---|\n` + L.map(b => `| ${fmt(b.day)} | ${DAYS[dOf(b.day).getDay()]} | ${hallName(b.hall)} | ${t12(b.t_from)} | ${t12(b.t_to)} | ${(b.data?.title || "—").replace(/\|/g, "/")} | ${b.data?.comm || "—"} | ${b.data?.coord || "—"} | ${b.status} |`).join("\n");
+  return _sysMd12() + `\n\n## حجز القاعات (ثنيان الغانم: المسرح، المسجد الكبير: مسرح النساء، القاعة الكبرى، مسرح الإدارة)، من 30 يومًا مضت إلى 90 يومًا قادمة (${L.length})\n| التاريخ | اليوم | القاعة | من | إلى | الفعالية | الجالية | المسؤول | الحالة |\n|---|---|---|---|---|---|---|---|---|\n` + L.map(b => `| ${fmt(b.day)} | ${DAYS[dOf(b.day).getDay()]} | ${hallName(b.hall)} | ${t12(b.t_from)} | ${t12(b.t_to)} | ${(b.data?.title || "—").replace(/\|/g, "/")} | ${b.data?.comm || "—"} | ${b.data?.coord || "—"} | ${b.status} |`).join("\n");
 };
 const _alerts12 = alerts;
 alerts = function(){ const A = _alerts12(); const t = bkLive().filter(b => b.day === TODAY); const tent = bkLive().filter(b => b.status === "مبدئي" && b.day >= TODAY && b.day <= addDays(TODAY, 7));

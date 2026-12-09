@@ -55,7 +55,7 @@ if (typeof window !== "undefined") {
     return h.replace(/(<button type="button" class="[^"]*" data-pvt="reps">[^<]*<span class="num">[\s\S]*?<\/button>)/, `$1<button type="button" class="on" data-pvt="sermr">تقارير الخطب <span class="num">${S.srp.rows.length}</span></button>`) + srpBoard(); };
   const _prio186 = priorities;
   priorities = function(){ const P = _prio186(), n = S.srp.rows.filter(r => r.status === "جديد").length;
-    if (n && S.canWrite) P.push({ w:69, k:"gold", t:`${n} تقرير خطبة بانتظار رأي المشرف`, s:"من بوابة المنسقين", act:{ go:"portal", l:"مراجعتها" } }); return P.sort((a, b) => b.w - a.w); };
+    if (n && S.canWrite) P.push({ w:69, k:"gold", t:`${arCount(n, "تقرير", { tail:"خطبة" })} بانتظار رأي المشرف`, s:"من بوابة المنسقين", act:{ go:"portal", l:"مراجعتها" } }); return P.sort((a, b) => b.w - a.w); };
 
   /* الورقة الرسمية: نفسها في العرض وفي PDF */
   function srpPaper(r){ const d = r.data || {}, fri = r.kind === "خطبة جمعة", day = String(r.day).slice(0, 10), rv = r.review || {};
@@ -72,7 +72,7 @@ if (typeof window !== "undefined") {
       <div class="srp-sec"><div class="srp-h2">ثانيًا: ${fri ? "الخطبة" : "النشاط"}</div><div class="srp-g">${cell("العنوان", esc(r.title), "w2")}${cell("المحور", esc(d.axis))}${cell("الهدف الرئيس", esc(d.goal), "w3")}</div>
         <div class="srp-two"><div><div class="srp-h3">${fri ? "عناصر الخطبة الأولى" : "محاور النشاط"}</div>${ol(d.first)}</div>${fri ? `<div><div class="srp-h3">عناصر الخطبة الثانية</div>${ol(d.second)}</div>` : ""}</div>
         ${d.evidence ? `<div class="srp-t"><div class="srp-h3">أبرز الأدلة</div><p>${esc(d.evidence).replace(/\n/g, "<br>")}</p></div>` : ""}</div>
-      <div class="srp-sec"><div class="srp-h2">ثالثًا: الحضور والأثر</div><div class="srp-g">${cell("عدد المصلين", d.attend ?? "")}${cell("من لغتهم لغة الخطبة", d.lang_pct != null ? d.lang_pct + "%" : "")}${cell("المدة", d.minutes ? d.minutes + " دقيقة" : "")}
+      <div class="srp-sec"><div class="srp-h2">ثالثًا: الحضور والأثر</div><div class="srp-g">${cell("عدد المصلين", d.attend ?? "")}${cell("من لغتهم لغة الخطبة", d.lang_pct != null ? d.lang_pct + "%" : "")}${cell("المدة", d.minutes ? arCount(d.minutes, "دقيقة") : "")}
         ${cell("الترجمة", tr)}${cell("المهتدون الجدد", d.converts ?? "")}${cell("التسجيل", esc(d.rec || ""))}</div>${d.questions ? `<div class="srp-t"><div class="srp-h3">أسئلة المصلين واحتياجاتهم</div><p>${esc(d.questions)}</p></div>` : ""}</div>
       <div class="srp-sec"><div class="srp-h2">رابعًا: الجودة</div><div class="srp-g">${cell("الالتزام بالوقت", stars(d.r_time))}${cell("التحضير", stars(d.r_prep))}${cell("تفاعل المصلين", stars(d.r_inter))}</div>
         ${d.issues || d.needs ? `<div class="srp-two">${d.issues ? `<div class="srp-t"><div class="srp-h3">ملاحظات أو صعوبات</div><p>${esc(d.issues)}</p></div>` : ""}${d.needs ? `<div class="srp-t"><div class="srp-h3">احتياجات من القسم</div><p>${esc(d.needs)}</p></div>` : ""}</div>` : ""}

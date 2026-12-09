@@ -8,7 +8,6 @@ const BRV_NOTE = "فشل الفحص الحسابي وحده لا يثبت خطأ
 const BRV_TXT = { "فارغ":"الآيبان فارغ", "محارف غير مسموحة":"فيه مسافات أو رموز غير مسموحة", "لا يبدأ بـKW":"لا يبدأ برمز الكويت KW",
   "صيغة البنك":"رمز البنك أو ترتيب الخانات غير صحيح", "فشل التحقق الحسابي":"رقما التحقق لا يطابقان بقية الآيبان (الفحص الحسابي)" };
 const bkrReason = c => { if (!c) return ""; const m = /^طول (\d+)$/.exec(c); return m ? `عدد الخانات ${m[1]} بدل 30` : (BRV_TXT[c] || c); };
-const bkrN = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n >= 3 && n <= 10 ? `<span class="num">${n}</span> ${few}` : `<span class="num">${n}</span> ${many}`;
 const bkrOpenN = () => (BRV.list || []).filter(r => !r.closed).length;
 function bkrLoad(){ if (!canIbanView() || BRV.loading) return; BRV.loading = true;
   /* rpcList: نداء واحد بعدّ exact في الحالة الشائعة (أقل من 1000) فلا تُسجَّل قراءتان في التدقيق، وترقيم مع فحص اكتمال إن زادت */
@@ -20,7 +19,7 @@ vRewardHist = function(){ const h = _vRewardHist237();
   if (BRV.list === null) { bkrLoad(); return h; }
   if (!BRV.list.length) return h;
   const n = bkrOpenN();
-  return `<div class="check ${n ? "warn" : "ok"} bkr-bar"><div class="bkr-bar-t"><b>مراجعة البيانات البنكية: ${n ? bkrN(n, "حالة واحدة مفتوحة", "حالتان مفتوحتان", "حالات مفتوحة", "حالة مفتوحة") : "لا حالات مفتوحة"}</b>
+  return `<div class="check ${n ? "warn" : "ok"} bkr-bar"><div class="bkr-bar-t"><b>مراجعة البيانات البنكية: ${n ? arCount(n, "حالة", { adj:"مفتوح", num:v => `<span class="num">${v}</span>` }) : "لا حالات مفتوحة"}</b>
     <span>الأرقام المدنية التي لم يجتز آيبانها الفحص في الكشوف المعتمدة أو سجل البنك: <span class="num">${BRV.list.length}</span></span></div>
     <button type="button" class="btn" data-bkropen>فتح مركز المراجعة</button></div>` + h; };
 function bkrCard(r){ const hist = r.hist_rows > 0, last4 = [...new Set((r.hist_last4 || []).filter(x => x && x !== r.cur_last4))];
@@ -32,7 +31,7 @@ function bkrCard(r){ const hist = r.hist_rows > 0, last4 = [...new Set((r.hist_l
     <div class="bkr-st">${cur}</div>
     <dl class="bkr-d">
       ${r.cur_exists && !r.cur_ok ? `<div><dt>السبب في السجل الحالي</dt><dd>${esc(bkrReason(r.cur_reason))}</dd></div>` : ""}
-      ${hist ? `<div><dt>في الكشوف المعتمدة</dt><dd>${bkrN(r.hist_rows, "صف واحد", "صفان", "صفوف", "صفًا")} ${r.hist_from === r.hist_to ? `في ${esc(monLabel(r.hist_from))}` : `من ${esc(monLabel(r.hist_from))} إلى ${esc(monLabel(r.hist_to))}`}، السبب: ${(r.hist_reasons || []).map(x => esc(bkrReason(x))).join("، ")}</dd></div>` : ""}
+      ${hist ? `<div><dt>في الكشوف المعتمدة</dt><dd>${arCount(r.hist_rows, "صف", { num:v => `<span class="num">${v}</span>` })} ${r.hist_from === r.hist_to ? `في ${esc(monLabel(r.hist_from))}` : `من ${esc(monLabel(r.hist_from))} إلى ${esc(monLabel(r.hist_to))}`}، السبب: ${(r.hist_reasons || []).map(x => esc(bkrReason(x))).join("، ")}</dd></div>` : ""}
       <div><dt>آخر 4 أرقام</dt><dd>${r.cur_last4 ? `<bdi dir="ltr" class="num">•••• ${esc(r.cur_last4)}</bdi> <span class="s">في السجل الحالي</span>` : "—"}${last4.length ? `<br><span class="s">في الكشوف: ${last4.map(x => `<bdi dir="ltr" class="num">•••• ${esc(x)}</bdi>`).join("، ")}</span>` : ""}</dd></div>
       ${r.issue ? `<div><dt>ملاحظة سجل البنك</dt><dd>${esc(r.issue)}</dd></div>` : ""}
       <div><dt>آخر حالة مراجعة</dt><dd>${r.last_status ? `${esc(r.last_status)}: ${esc(r.last_note || "")} <span class="s">(${esc(r.last_by || "")}، ${esc(fmtTime(r.last_at))})</span>` : `<span class="s">لم تُسجل بعد</span>`}</dd></div>

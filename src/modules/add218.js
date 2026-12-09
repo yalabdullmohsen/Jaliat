@@ -8,7 +8,7 @@ RD_K.booking_urgent = "حجوزات قريبة بلا بت"; RD_K.booking_stale 
 RD_OPEN.booking_urgent = "bk"; delete RD_OPEN.booking_stale;
 const RD2_CLS = [["urgent", "قريبة تحتاج تدخلًا (3 أيام)", "bad"], ["upcoming", "قادمة تنتظر الموافقة", "warn"], ["stale", "انتهى موعدها دون بت", "gold"],
   ["approved", "معتمدة", "ok"], ["rejected", "مرفوضة", "bad"], ["closed", "ملغاة أو منتهية", ""], ["reviewed", "أُغلقت بقرار مراجعة", "t1"]];
-const rd2Age = n => !n ? "ظهرت اليوم" : n === 1 ? "مفتوحة منذ يوم" : n === 2 ? "مفتوحة منذ يومين" : `مفتوحة منذ ${arCount(n, "يوم", { acc:1 })}`;
+const rd2Age = n => !n ? "ظهرت اليوم" : `مفتوحة ${arAgoDays(n)}`;
 const rd2Who = id => id && typeof whoName === "function" ? whoName(id) || "" : "";
 const rd2Day = iso => iso ? fmt(String(iso).slice(0, 10)) : "";
 /* التحميل: radar_sync (يكتب الحالة للمخوّل فقط)، وإن تعذّر يعود إلى radar_items كما في v220 */

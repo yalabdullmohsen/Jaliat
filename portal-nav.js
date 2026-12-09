@@ -64,7 +64,7 @@ if (typeof window !== "undefined" && typeof draw === "function") {
   const pmPill = s => s.st === "ساري" ? (s.soon ? '<span class="pill w">' + _t("ينتهي قريبًا") + '</span>' : '<span class="pill">' + _t("ساري") + '</span>') : s.st === "ملغى" ? '<span class="pill no">' + _t("ملغى") + '</span>' : '<span class="pill mu">' + _t("منتهٍ") + '</span>';
   const pmRow = p => { const s = PN.pstate(p, today());
     return '<div class="row apd" data-pmd="' + e(p.id) + '" role="button" tabindex="0"><div class="tx"><b>' + e(_t(PN.kindTitle(p.kind))) + ' · <bdi dir="ltr">' + e(p.no || "") + '</bdi></b><span class="sub">' + e(p.place || "—") + (p.dur ? ' · ' + e(p.dur) : '') + '</span><span class="sub">' +
-      (s.st === "ساري" ? _t("ينتهي في {0}", fd(p.until)) + (s.d <= 45 ? ' · ' + _t("بعد {0} يوماً", s.d) : '') : _t("حتى {0}", fd(p.until))) + '</span></div>' + pmPill(s) + '</div>'; };
+      (s.st === "ساري" ? _t("ينتهي في {0}", fd(p.until)) + (s.d <= 45 ? ' · ' + _t("بعد {0} يومًا", s.d) : '') : _t("حتى {0}", fd(p.until))) + '</span></div>' + pmPill(s) + '</div>'; };
   function soonCard(L) { const S = L.filter(p => PN.pstate(p, today()).soon); if (!S.length) return "";
     return '<div class="card note-card pn-soon" role="status">' + svg("bell") + '<div class="tx"><b>' + _t("تصاريح تنتهي خلال 14 يومًا: {0}", S.length) + '</b><span>' + S.slice(0, 3).map(p => '<bdi dir="ltr">' + e(p.no) + '</bdi> · ' + fd(p.until)).join("\u060C ") + '</span></div><button type="button" class="btn ghost sm" data-rt="permits">' + _t("عرض") + '</button></div>'; }
   function vPermits() { const L = pmList(), G = { now: [], old: [], off: [] }; L.forEach(p => { const s = PN.pstate(p, today()).st; G[s === "ساري" ? "now" : s === "ملغى" ? "off" : "old"].push(p); });
@@ -81,7 +81,7 @@ if (typeof window !== "undefined" && typeof draw === "function") {
     sheet(e(_t(PN.kindTitle(p.kind))) + ' <bdi dir="ltr">' + e(p.no || "") + '</bdi>', (p.code ? '<a class="btn p" style="margin-bottom:12px" target="_blank" rel="noopener" href="verify.html#' + encodeURIComponent(p.id + "." + p.code) + '">' + _t("ملف التصريح") + '</a>' : '') + '<div class="sh-g">' + fld(_t("رقم التصريح"), '<bdi dir="ltr">' + e(p.no || "") + '</bdi>') + fld(_t("الحالة"), pmPill(s)) +
       fld(_t("النوع"), e(_t(p.kind || "درس ديني"))) + fld(_t("المكان"), e(p.place || "")) + (p.topic ? fld(_t("الموضوع"), e(p.topic), 1) : '') + (p.sheikh ? fld(_t("المحاضر"), e(p.sheikh)) : '') + (p.lang ? fld(_t("اللغة"), e(p.lang)) : '') +
       (p.date ? fld(_t("التاريخ"), fd(p.date)) : '') + (dd ? fld(_t("الأيام"), dd) : '') + (p.time ? fld(_t("الوقت"), e(_t(p.time))) : '') + (p.dur ? fld(_t("المدة"), e(p.dur)) : '') + (p.issued ? fld(_t("تاريخ الإصدار"), fd(p.issued)) : '') +
-      fld(_t("تاريخ الانتهاء"), fd(p.until) + (s.st === "ساري" ? ' · ' + _t("بعد {0} يوماً", s.d) : '')) + '</div>' +
+      fld(_t("تاريخ الانتهاء"), fd(p.until) + (s.st === "ساري" ? ' · ' + _t("بعد {0} يومًا", s.d) : '')) + '</div>' +
       (p.act ? '<div class="pn-links">' + (p.act && (I.acts || []).some(a => a.id === p.act) ? lnk("activity", p.act, _t("النشاط المرتبط")) : '') + '</div>' : '')); }
   function actSheet(id) { const a = (I.acts || []).concat(I.acts_off || []).find(x => String(x.id) === String(id)); if (!a) return sheet(_t("النشاط"), '<p class="note">' + _t("النشاط غير موجود ضمن أنشطة الجالية.") + '</p>');
     const P = pmList().filter(p => p.act === a.id).sort((x, y) => String(y.until).localeCompare(String(x.until)));

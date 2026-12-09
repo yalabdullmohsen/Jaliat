@@ -13,7 +13,7 @@ const PIN = {
   CLASH: [["تجديد", "إيقاف"], ["تعديل", "إيقاف"], ["جديد", "إيقاف"]],
   days(a, b) { return Math.round((Date.parse(String(b).slice(0, 10)) - Date.parse(String(a).slice(0, 10))) / 864e5); },
   age(x, today) { return Math.max(0, PIN.days(x.at, today)); },
-  ageTx(n) { return n <= 0 ? "اليوم" : n === 1 ? "منذ يوم" : n === 2 ? "منذ يومين" : n <= 10 ? `منذ ${arCount(n, "يوم")}` : `منذ ${arCount(n, "يوم")}`; },
+  ageTx(n) { return arAgoDays(n); },
   /* درجة الإلحاح 0..100: التجديد بقرب انتهاء الموافقة، والباقي بعمر الانتظار؛ التقارير أخف من الطلبات التي تنتظر قرارًا */
   score(x, today) {
     if (x.k === "renew") { const d = x.due ? PIN.days(today, x.due) : 99; return d <= 0 ? 100 : d <= 14 ? 92 : d <= 30 ? 75 : 45; }
@@ -41,7 +41,7 @@ const PIN = {
     if (x.k === "profile") return (s.ch || []).map(c => `${PIN.FIELD[c.f] || c.f}: ${c.from || "—"} ← ${c.to || "—"}`).join(" · ");
     if (x.k === "signup") return s.kind === "sheikh" ? "شيخ/خطيب" + (s.lang ? ` · ${s.lang}` : "") : s.kind === "coord" ? "منسق مسجّل لدى القسم" : "منسق ونائبه" + (s.new_comm ? " · جالية جديدة" : "");
     if (x.k === "request") return [s.kind, s.subj, s.status].filter(Boolean).join(" · ");
-    if (x.k === "renew") return `الموافقة ${s.doc}` + (s.end ? ` · تنتهي ${s.end}` : "");
+    if (x.k === "renew") return `الموافقة ${s.doc}` + (s.end ? ` · تنتهي ${fmt(s.end)}` : "");
     if (x.k === "sreport") return [s.kind, s.khatib, s.mosque, s.day].filter(Boolean).join(" · ");
     if (x.k === "creport") return `الفترة ${s.period || ""}`;
     if (x.k === "pin") return (s.role === "شيخ" ? "شيخ/خطيب" : s.role === "نائب" ? "نائب المنسق" : "منسق") + (s.ready ? " · يطلب رقمًا سريًا جديدًا" : " · لم يفعّل حسابه بعد");

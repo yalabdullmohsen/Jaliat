@@ -1,5 +1,5 @@
 /* ================= v17: head of section delegates ONE specific permit to an employee ================= */
-const gOpen = g => !g.permit_id && !g.revoked && g.expires >= TODAY && !(g.preset?.act_id && S.permits.some(p => !p.revoked && p.act_id === g.preset.act_id));  /* صدر التصريح مباشرة فلا يبقى التفويض معلّقاً */
+const gOpen = g => !g.permit_id && !g.revoked && g.expires >= TODAY && !(g.preset?.act_id && S.permits.some(p => !p.revoked && p.act_id === g.preset.act_id));  /* صدر التصريح مباشرة فلا يبقى التفويض معلّقًا */
 const myGrants = () => S.grants.filter(g => g.grantee === S.me?.id && gOpen(g));
 function grantsPanel(){
   const mine = myGrants(), open = S.admin ? S.grants.filter(gOpen) : [];
@@ -16,7 +16,7 @@ function grantForm(preset){
   const people = S.profiles.filter(p => p.active && p.id !== S.me?.id);
   S.form = { kind:"pgrant", src:preset?.source || "", act:preset?.act_id || "" };
   openDrawer("تفويض موظف بإصدار تصريح", `
-    <div class="check"><b>الموظف يأخذ صلاحية إصدار هذا التصريح فقط</b><span>لا يستطيع تغيير اسم الشيخ أو المسجد، ولا إصدار أي تصريح آخر. تصله مهمة وإشعار، وتُغلق المهمة تلقائياً عند الإصدار.</span></div>
+    <div class="check"><b>الموظف يأخذ صلاحية إصدار هذا التصريح فقط</b><span>لا يستطيع تغيير اسم الشيخ أو المسجد، ولا إصدار أي تصريح آخر. تصله مهمة وإشعار، وتُغلق المهمة تلقائيًا عند الإصدار.</span></div>
     ${fld("g-to", "الموظف المفوَّض", `<select class="f" id="g-to">${people.map(p => `<option value="${p.id}">${esc(p.name || p.username)}</option>`).join("")}</select>`)}
     ${fld("p-sheikh", "اسم الشيخ", `<input class="f" id="p-sheikh" value="${esc(d.sheikh)}">`)}
     ${fld("p-mosque", "المسجد والمنطقة والمحافظة", `<input class="f" id="p-mosque" value="${esc(d.mosque)}" list="p-mos"><datalist id="p-mos">${S.mosques.map(m => `<option value="${esc(pMos("مسجد " + m.name, m.area, m.gov))}">`).join("")}</datalist>`)}
@@ -35,7 +35,7 @@ async function grantSave(){
   if (!e2 && t) { await sb.from("permit_grants").update({ task_id:t.id }).eq("id", g.id); g.task_id = t.id; S.tasks = [t, ...S.tasks]; }
   S.grants = [g, ...S.grants.filter(x => x.id !== g.id)]; closeDrawer(); render(); toast(`فُوِّض ${pname(g.grantee)} بإصدار التصريح ووصله إشعار`);
 }
-function grantUse(id){ const g = S.grants.find(x => x.id === id); if (!g) return toast("التفويض غير موجود"); if (g.permit_id) { toast("صدر هذا التصريح مسبقاً"); return permitView(g.permit_id); } if (!gOpen(g)) return toast("انتهى هذا التفويض أو سُحب"); if (g.grantee !== S.me?.id && !S.admin) return toast("هذا التفويض لموظف آخر"); permitForm({}, g.grantee === S.me?.id ? g : null); }
+function grantUse(id){ const g = S.grants.find(x => x.id === id); if (!g) return toast("التفويض غير موجود"); if (g.permit_id) { toast("صدر هذا التصريح مسبقًا"); return permitView(g.permit_id); } if (!gOpen(g)) return toast("انتهى هذا التفويض أو سُحب"); if (g.grantee !== S.me?.id && !S.admin) return toast("هذا التفويض لموظف آخر"); permitForm({}, g.grantee === S.me?.id ? g : null); }
 
 const _openLink18 = openLink;
 openLink = function(h){ const s = String(h || "").replace(/^#/, ""); if (s.startsWith("pgrant:")) return grantUse(s.slice(7)); return _openLink18(h); };

@@ -1,5 +1,5 @@
 /* ===== v76: قاعدة التعارض الجديدة. التعارض الحقيقي فقط: نفس المسجد ونفس الوقت ونفس الفئة ونفس أسبوع الشهر.
-   المحاضر نفسه في مسجد آخر ليس تعارضاً (المنسق قد يرسل بديلاً)، بل ملاحظة خفيفة. ===== */
+   المحاضر نفسه في مسجد آخر ليس تعارضًا (المنسق قد يرسل بديلًا)، بل ملاحظة خفيفة. ===== */
 const AUD = ["رجال", "نساء", "الجميع"];
 const audOf = a => { if (AUD.includes(a?.aud)) return a.aud;
   const t = [a?.title, docBy[a?.doc]?.subj].filter(Boolean).join(" ");
@@ -22,7 +22,7 @@ const sameLectElsewhere = (e, o) => o.id !== e.id && e.live && o.live && e.sl &&
 const _issuesAud = issues;
 issues = function(e){ const out = _issuesAud(e);
   for (const c of e.cf) { const r = monthWeek(e.rep) || monthWeek(c.o.rep); const lab = r && PREP.find(x => x[0] === r)?.[1]; if (lab) { const i = out.find(z => z.t.endsWith(`(رقم ${c.o.n})`)); if (i) i.t += `، في «${lab}» فقط`; } }
-  for (const o of S.E || []) if (sameLectElsewhere(e, o)) out.push({ lv:"warn", t:`المحاضر نفسه في ${o.mosName || "مسجد آخر"} بالوقت نفسه (رقم ${o.n})، ليس تعارضاً إن كان عنده بديل` });
+  for (const o of S.E || []) if (sameLectElsewhere(e, o)) out.push({ lv:"warn", t:`المحاضر نفسه في ${o.mosName || "مسجد آخر"} بالوقت نفسه (رقم ${o.n})، ليس تعارضًا إن كان عنده بديل` });
   return out; };
 const _deriveAud = derive;
 derive = function(){ _deriveAud(); for (const e of S.E) e.issues = issues(e); };

@@ -1,5 +1,5 @@
 /* ================= v79: كتاب وثيقة بمسار واحد واضح: اقرأ الكتاب، سجّل الموافقة، أصدر التصاريح، أرسلها للمنسق.
-   حلّت هذه الدالة محل عشر طبقات كانت تضيف أزرارها فوق بعض؛ والكتاب يُعرض كاملاً داخل النظام (ورقة + PDF) بدل فتح وثيقة الرسمية ================= */
+   حلّت هذه الدالة محل عشر طبقات كانت تضيف أزرارها فوق بعض؛ والكتاب يُعرض كاملًا داخل النظام (ورقة + PDF) بدل فتح وثيقة الرسمية ================= */
 const wqIsApproval = w => !!(w.approval || w.act_ok || wqKids(w).some(k => wqRes(k) === "ok"));
 const wqActsOf = w => { const nos = new Set([w.no, wqParent(w)?.no, ...wqKids(w).map(k => k.no)].filter(Boolean)); return S.E.filter(e => nos.has(e.doc) && !["ملغى", "مكتمل"].includes(e.status)); };
 const wqRegNo = w => [w.no, ...(w.refs || []), wqParent(w)?.no, ...wqKids(w).map(k => k.no)].find(r => r && docBy[r]) || "";
@@ -36,7 +36,7 @@ function wqPath(w, acts, inSys){
 
 /* العلامة يضعها المستخدم بنفسه فقط، والمنسق يُؤخذ من جالية التصريح لا من تخمين النص */
 async function wqMarkSent(id){ const w = wqById(id); if (!w) return; const acts = wqActsOf(w), cm = (acts.find(e => e.comm) || {}).comm || wqPermitsOf(w, acts).map(p => p.data?.comm).find(Boolean) || "";
-  const c = coFor(cm).sort((a, b) => (a.role === "منسق" ? 0 : 1) - (b.role === "منسق" ? 0 : 1))[0]; if (!c) return toast("ما لقيت منسقاً بهاتف لهذه الجالية");
+  const c = coFor(cm).sort((a, b) => (a.role === "منسق" ? 0 : 1) - (b.role === "منسق" ? 0 : 1))[0]; if (!c) return toast("ما لقيت منسقًا بهاتف لهذه الجالية");
   const { data, error } = await sb.from("wq_notify").insert({ wq_id:w.id, outcome:"موافقة", coord:c.name, phone:waNum(c.phone), comm:c.comm || cm || null }).select().single(); if (error) return writeFail(error);
   S.wqn.set(w.id, data); toast(`عُلِّم: أُبلغ ${c.name} ✓`); wqForm(w.id); }
 
@@ -62,10 +62,10 @@ function wqForm0(id){
     ${(w.refs || []).length ? `<span class="s">كتب مشار إليها: ${w.refs.map(x => docBy[x] ? `<button type="button" class="chip t1" data-wqdoc="${esc(x)}">${esc(x)} ✓</button>` : `<span class="chip">${esc(x)}</span>`).join(" ")}</span>` : ""}
     ${linked.length ? `<div class="rq-sec"><b>أنشطة مرتبطة (${linked.length})</b>${linked.map(e => `<button type="button" class="as-i" data-prio-open="act:${e.id}"><span>#${e.n} · ${esc(e.comm || "")} · ${esc(e.mosName || "")}</span></button>`).join("")}</div>` : ""}
     <details class="wq-more"><summary>خيارات أخرى</summary><div class="wq-more-b">${more}${S.canWrite && st !== "done" ? fld("wqt-n", "ملاحظة المتابعة (اختياري)", `<input class="f" id="wqt-n" placeholder="مثال: تم الاتصال بالإدارة وأفادوا بالموافقة" value="${esc(tr?.note || "")}">`) : ""}</div></details>`,
-    `<button class="btn btn-primary" type="button" data-wqview="${esc(id)}">${icon("i-doc")} عرض الكتاب كاملاً (PDF)</button><button class="btn btn-ghost" data-close>إغلاق</button>`);
+    `<button class="btn btn-primary" type="button" data-wqview="${esc(id)}">${icon("i-doc")} عرض الكتاب كاملًا (PDF)</button><button class="btn btn-ghost" data-close>إغلاق</button>`);
   if (S.canWrite && typeof wqNeeds === "function" && wqNeeds(w)) setTimeout(() => { const b = $("#wn"); if (b) { b.scrollIntoView({ behavior:"smooth", block:"start" }); b.classList.add("wn-hot"); } }, 150); }
 
-/* ---------- الكتاب كاملاً داخل النظام ---------- */
+/* ---------- الكتاب كاملًا داخل النظام ---------- */
 function wqPaper(w){ const row = (k, v) => v ? `<tr><th>${k}</th><td>${esc(v)}</td></tr>` : "", d = WQ_DIR[w.dir]?.[0] || "كتاب";
   return `<div class="wqpaper" id="wq-paper"><div class="wqp-top"><b>${d}${w.kind ? " · " + esc(w.kind) : ""}</b><span dir="ltr">${esc(w.no || "")}</span></div>
     <table class="wqp-t">${row("التاريخ", fmt(wqDate(w)))}${row("من", wqFrom(w) || w.sender || "")}${row("إلى", wqClean(w.to_whom))}${row("الحالة", w.status || "")}</table>

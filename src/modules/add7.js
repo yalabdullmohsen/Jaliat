@@ -33,7 +33,7 @@ function brPrime(){
   const f = $("#br-frame"); if (f) cpSuspended(f, { type:"jaliyat-ask", text:`${intro}\n\n${cpData("", 14000)}` }, "https://m365.cloud.microsoft");
 }
 function brSend(q, withData){
-  q = String(q || "").trim(); if (!q) return toast("اكتب سؤالك أولاً");
+  q = String(q || "").trim(); if (!q) return toast("اكتب سؤالك أولًا");
   const text = withData && !BR.primed ? `${q}\n\n${cpData(q)}` : q;
   const f = $("#br-frame"); if (!f) return;
   if (!BR.ready) { BR.queue.push(text); $("#br-st").textContent = "سيُرسل فور جاهزية Copilot…"; return; }

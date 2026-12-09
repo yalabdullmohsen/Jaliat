@@ -1,10 +1,10 @@
-/* ================= v85: تحديد عدة تصاريح (مثلاً كل تصاريح منسق واحد) وإرسالها ملفات PDF منفصلة بضغطة واحدة ================= */
+/* ================= v85: تحديد عدة تصاريح (مثلًا كل تصاريح منسق واحد) وإرسالها ملفات PDF منفصلة بضغطة واحدة ================= */
 S.psel = S.psel || new Set();
 const psComm = p => (p.act_id && S.byId?.get(p.act_id)?.comm) || p.data?.comm || "";
 const psCommOf = p => psComm(p) || "بلا جالية";
 function psBar(){ const n = S.psel.size;
   const cs = [...new Set(S.permits.filter(p => !p.revoked).map(psCommOf))].sort((a, b) => a.localeCompare(b, "ar"));
-  return `<div class="panel ps-bar"><div class="panel-h"><h3>إرسال عدة تصاريح دفعة واحدة</h3><span class="s">حدّد التصاريح من القائمة، أو اختر منسقاً لتحديد كل تصاريحه السارية، ثم اضغط إرسال: كل تصريح يصل ملف PDF مستقلاً.</span></div>
+  return `<div class="panel ps-bar"><div class="panel-h"><h3>إرسال عدة تصاريح دفعة واحدة</h3><span class="s">حدّد التصاريح من القائمة، أو اختر منسقًا لتحديد كل تصاريحه السارية، ثم اضغط إرسال: كل تصريح يصل ملف PDF مستقلًا.</span></div>
     <div class="ps-ctl"><select class="f" id="ps-comm"><option value="">تحديد حسب الجالية / المنسق…</option>${cs.map(c => `<option>${esc(c)}</option>`).join("")}</select>
     <button type="button" class="btn btn-ghost" data-psclr${n ? "" : " disabled"}>مسح التحديد</button>
     <button type="button" class="btn btn-primary" data-pssend${n ? "" : " disabled"}>${icon("i-wa")} إرسال المحدد PDF <b id="ps-n">(${n})</b></button></div></div>`; }
@@ -27,4 +27,4 @@ document.addEventListener("click", async ev => {
       try { await permitView(p.id); await new Promise(r => setTimeout(r, 40)); const f = await permitPdf(p.id); if (f) done.push(p); else fail.push(p); } catch (_) { fail.push(p); } } }
   finally { closeDrawer(); b.disabled = false; }
   const cm = [...new Set(done.map(psCommOf))]; pBulkSummary({ no:cm.length === 1 ? cm[0] : `${arCount(done.length, "تصريح")}` }, done, fail.length);
-  const hb = $(".drawer-b .check b"); if (hb) hb.textContent = `جُهّز ${done.length} ملف PDF للإرسال${fail.length ? ` · تعذّر ${fail.length}` : ""}`; }, true);
+  const hb = $(".drawer-b .check b"); if (hb) hb.textContent = `جُهّز ${arCount(done.length, "ملف", { tail:"PDF" })} للإرسال${fail.length ? ` · تعذّر ${fail.length}` : ""}`; }, true);

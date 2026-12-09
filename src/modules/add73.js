@@ -48,7 +48,7 @@ loadTasks = async function(){ await _loadTasks73(); tkPrune(); };
 const _vTasks73 = vTasks;
 vTasks = function(){ tkPrune(); return _vTasks73(); };
 
-/* إصدار التصريح: البيانات تكتمل تلقائياً من كتاب النشاط في وثيقة (الطلب والرد والموافقة)، وتُسجَّل في التصريح */
+/* إصدار التصريح: البيانات تكتمل تلقائيًا من كتاب النشاط في وثيقة (الطلب والرد والموافقة)، وتُسجَّل في التصريح */
 function pBook(actId){ const e = S.byId?.get(actId); if (!e?.doc) return null; const c = apprCtx(), a = apprOf(e, c); if (a.k !== "ok") return null;
   const w = c.by.get(wqKeyNo(e.doc)), r = w && (wqDir(w) === "in" ? w : c.reply.get(w.id)), d = docBy[e.doc];
   return { no:r?.no || d?.no || e.doc, req:e.doc, date:a.date || "", to:a.end || "" }; }
@@ -69,7 +69,7 @@ permitForm = function(preset, grant){ _permitForm73b(preset, grant); if (S.form?
 const sane = v => !!String(v || "").trim() && !String(v).trim().split(/\s+/).some(x => HDR_W.test(x) && x !== "مسجد" && x !== "جامع");
 const _permitIssue73 = permitIssue;
 permitIssue = async function(){ const sh = $("#p-sheikh")?.value, mo = $("#p-mosque")?.value;
-  if (!sane(sh)) return toast("اسم الشيخ يبدو رأس جدول وليس اسماً، صحّحه قبل الإصدار");
+  if (!sane(sh)) return toast("اسم الشيخ يبدو رأس جدول وليس اسمًا، صحّحه قبل الإصدار");
   if (/المنطق[ةه]\s+اليوم|اليوم\s+التوقيت/.test(String(mo || ""))) return toast("اسم المسجد غير صحيح، صحّحه قبل الإصدار");
   return _permitIssue73(); };
 

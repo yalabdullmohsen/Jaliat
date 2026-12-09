@@ -15,7 +15,7 @@ function cfWhy(e, c){
     ? `المحاضر «${(e.lect || "").split(" / ").find(l => (o.lect || "").includes(l.trim())) || e.lect}» مسجّل في نشاطين بنفس الوقت: #${e.n} في ${e.mosName || "—"} و#${o.n} في ${o.mosName || "—"}، يوم ${days} (${e.time || "—"} / ${o.time || "—"}). لا يمكنه حضور الاثنين.`
     : `${e.mosName} يستضيف نشاطين بنفس الوقت: #${e.n} للجالية ${e.comm || "—"} و#${o.n} للجالية ${o.comm || "—"}، يوم ${days} (${e.time || "—"} / ${o.time || "—"}).`;
   const root = [];
-  if (e.doc && e.doc === o.doc) root.push("النشاطان على نفس الموافقة، غالباً أُدخل الوقت نفسه لهما عند التسجيل");
+  if (e.doc && e.doc === o.doc) root.push("النشاطان على نفس الموافقة، غالبًا أُدخل الوقت نفسه لهما عند التسجيل");
   else if (e.doc && o.doc) root.push(`الموافقتان مختلفتان (${e.doc} و${o.doc}) وصدرتا دون فحص تعارض بينهما`);
   if (!e.doc || !o.doc) root.push("أحد النشاطين بلا رقم موافقة، راجع صحة بياناته");
   root.push(`فترة التداخل: من ${fmt(from)} إلى ${fmt(to)}`);
@@ -50,7 +50,7 @@ function priorities(){
   const newReq = (S.reqs || []).filter(r => !r.data?.ack && r.status !== "مرفوض");
   if (newReq.length) P.push({ w:85, k:"gold", t:`${arCount(newReq.length, "طلب", { tail:"منسق" })} بلا تأكيد استلام للمنسق`, s:"أكّد الاستلام برقم الطلب عبر واتساب", act:{ go:"inbox", l:"الطلبات" } });
   const exp = S.docs.filter(d => d.end && d.end >= TODAY && d.end <= addDays(TODAY, 10) && S.E.some(e => e.doc === d.no && e.live) && !(S.tasks || []).some(t => t.link === `#doc:${d.no}` && TK_OPEN.includes(t.status)));
-  if (exp.length) P.push({ w:80, k:"warn", t:`${exp.length} موافقة تنتهي خلال 10 أيام بلا مهمة تجديد`, s:exp.slice(0, 3).map(d => `${d.no} (${fmt(d.end)})`).join("، "), act:S.admin ? { tkfrom:`doc|${exp[0].no}`, l:"إسناد تجديد" } : { open:`doc:${exp[0].no}`, l:"فتح" } });
+  if (exp.length) P.push({ w:80, k:"warn", t:`${arCount(exp.length, "موافقة")} تنتهي خلال 10 أيام بلا مهمة تجديد`, s:exp.slice(0, 3).map(d => `${d.no} (${fmt(d.end)})`).join("، "), act:S.admin ? { tkfrom:`doc|${exp[0].no}`, l:"إسناد تجديد" } : { open:`doc:${exp[0].no}`, l:"فتح" } });
   const tent = (S.bks || []).filter(b => b.status === "مبدئي" && b.day >= TODAY && b.day <= addDays(TODAY, 3));
   if (tent.length) P.push({ w:70, k:"warn", t:`${arCount(tent.length, "حجز", { tail:"قاعة", adj:"مبدئي" })} خلال 3 أيام يحتاج تأكيد`, s:"", act:{ go:"halls", l:"الحجوزات" } });
   if ((td === 6 || td === 0) && typeof SR !== "undefined") { const d = dOf(TODAY); d.setDate(d.getDate() - ((d.getDay() + 2) % 7)); const fri = isoOf(d); const miss = [...S.khatibs.keys()].filter(k => !SR.rows.has(fri + "|" + k)).length; if (miss && S.khatibs.size) P.push({ w:65, k:"t1", t:`سجّل خطب جمعة ${fmt(fri)} (${miss} غير مسجلة)`, s:"زر «تعبئة تلقائية» يسجّل الخطيب الأساسي لكل مسجد", act:{ go:"rewards", l:"المكافآت" } }); }
@@ -120,7 +120,7 @@ function qForm(id, preset){
   if (!q) { const people = S.profiles.filter(p => p.active && p.id !== S.me.id);
     return openDrawer("سؤال جديد", `${fld("q-to", "إلى", `<select class="f" id="q-to">${people.map(p => `<option value="${p.id}"${preset?.to === p.id ? " selected" : ""}>${esc(p.name || p.username)}</option>`).join("")}</select>`)}
       ${fld("q-body", "السؤال", `<textarea class="f" id="q-body" rows="5" placeholder="اكتب سؤالك بوضوح…">${esc(preset?.body || "")}</textarea>`)}
-      ${preset?.link ? `<span class="hint">مرتبط بـ ${esc(linkName(preset.link))}</span>` : ""}<span class="hint">يصله إشعار فوراً، وتعرف متى قرأه ومتى أجاب.</span>`,
+      ${preset?.link ? `<span class="hint">مرتبط بـ ${esc(linkName(preset.link))}</span>` : ""}<span class="hint">يصله إشعار فورًا، وتعرف متى قرأه ومتى أجاب.</span>`,
       `<button class="btn btn-primary" data-qsend>إرسال السؤال</button><button class="btn btn-ghost" data-close>إلغاء</button>`); }
   const toMe = q.to_id === S.me.id;
   openDrawer(`السؤال س-${q.no}`, `<div class="q-meta"><span>من <b>${esc(pname(q.from_id))}</b> إلى <b>${esc(pname(q.to_id))}</b></span><span class="s">${fmtTime(q.created_at)}${q.seen_at ? ` · قُرئ ${fmtTime(q.seen_at)}` : " · لم يُقرأ بعد"}</span></div>
@@ -149,9 +149,9 @@ taskForm = function(id, preset){ _taskForm15(id, preset); const t = id && S.task
 const _palAll15q = palAll;
 palAll = function(){ const A = _palAll15q(); A.unshift({ g:"إجراءات", t:"توجيه سؤال لموظف", s:"", ic:"i-chat", run:() => qForm(null), txt:"سؤال اسئله اسال موظف" }); return A; };
 const _alerts15 = alerts;
-alerts = function(){ const A = _alerts15(); const n = qOpen().length; if (n) A.unshift({ k:"gold", t:`${n} سؤال موجّه لك بانتظار إجابتك`, go:"questions" }); return A; };
+alerts = function(){ const A = _alerts15(); const n = qOpen().length; if (n) A.unshift({ k:"gold", t:`${arCount(n, "سؤال", { adj:"موجّه" })} لك بانتظار إجابتك`, go:"questions" }); return A; };
 const _prio15 = priorities;
-priorities = function(){ const P = _prio15(); const n = qOpen().length; if (n) P.push({ w:88, k:"gold", t:`${n} سؤال موجّه لك بانتظار إجابتك`, s:qOpen().slice(0, 2).map(q => `${pname(q.from_id)}: ${q.body.slice(0, 50)}`).join(" · "), act:{ go:"questions", l:"الإجابة" } }); return P.sort((a, b) => b.w - a.w); };
+priorities = function(){ const P = _prio15(); const n = qOpen().length; if (n) P.push({ w:88, k:"gold", t:`${arCount(n, "سؤال", { adj:"موجّه" })} لك بانتظار إجابتك`, s:qOpen().slice(0, 2).map(q => `${pname(q.from_id)}: ${q.body.slice(0, 50)}`).join(" · "), act:{ go:"questions", l:"الإجابة" } }); return P.sort((a, b) => b.w - a.w); };
 const _boot9q = boot9;
 boot9 = function(){ _boot9q(); loadQs().then(() => { liveQs(); qBadge(); if (S.view === "questions" && $("#drawer").hidden) render(); }); };
 document.addEventListener("click", ev => {

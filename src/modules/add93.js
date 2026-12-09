@@ -50,8 +50,8 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-fs
   const fri = FS.fri && fsFris().includes(FS.fri) ? FS.fri : fsFris()[0];
   if (D.fswa !== undefined) { const s = fsWaText(fri); return navigator.clipboard?.writeText(s).then(() => toast("نُسخ الجدول، ألصقه في واتساب"), () => waOpen("", s)); }
   const k = S.khatibs.get(D.fsbak || D.fspri); if (!k) return;
-  if (D.fsbak) return waOpen(k.bph, `السلام عليكم ورحمة الله وبركاته\nالشيخ الفاضل / ${k.bak}\n\nنرجو التكرم بإلقاء خطبة الجمعة ${fmt(D.fri)} في ${k.mosque || "المسجد"} بدل الخطيب الأساسي، وإبلاغنا بالتأكيد.\nجزاكم الله خيراً.`);
-  return waOpen(k.pph, `السلام عليكم ورحمة الله وبركاته\nالشيخ الفاضل / ${k.pri}\n\nتذكير بخطبة الجمعة ${fmt(D.fri)} في ${k.mosque || "المسجد"}. نرجو إبلاغنا مبكراً إن تعذّر الحضور ليُكلَّف الاحتياط.\nجزاكم الله خيراً.`); });
+  if (D.fsbak) return waOpen(k.bph, `السلام عليكم ورحمة الله وبركاته\nالشيخ الفاضل / ${k.bak}\n\nنرجو التكرم بإلقاء خطبة الجمعة ${fmt(D.fri)} في ${k.mosque || "المسجد"} بدل الخطيب الأساسي، وإبلاغنا بالتأكيد.\nجزاكم الله خيرًا.`);
+  return waOpen(k.pph, `السلام عليكم ورحمة الله وبركاته\nالشيخ الفاضل / ${k.pri}\n\nتذكير بخطبة الجمعة ${fmt(D.fri)} في ${k.mosque || "المسجد"}. نرجو إبلاغنا مبكرًا إن تعذّر الحضور ليُكلَّف الاحتياط.\nجزاكم الله خيرًا.`); });
 const _render93 = render;
 render = function(){ if (S.view !== "fsched") return _render93.apply(this, arguments);
   $("#title").textContent = TITLES.fsched; $("#add-act").hidden = true; $("#view").innerHTML = vFsched(); if (typeof afterRender === "function") afterRender("fsched"); };
@@ -63,4 +63,4 @@ afterRender = function(v){ _afterRender93(v); const nav = $("#nav"); if (!nav ||
 /* الرئيسية: عدد يوم الجمعة في «الأيام السبعة القادمة» دروس فقط؛ تُضاف الخطب بجانبه رقمًا مستقلًا (كان السؤال: هل 119 تشمل الخطب؟ لا) */
 const _vHome93 = vHome;
 vHome = function(){ const h = _vHome93(), n = S.khatibs?.size || 0; if (!n) return h;
-  return h.replace(/(<span class="h"><b>الجمعة<\/b>[\s\S]*?<span class="c num">\d+<\/span>)/, `$1<span class="s fs-hk" title="خطب الجمعة مستقلة عن الدروس">+ ${n} خطبة</span>`); };
+  return h.replace(/(<span class="h"><b>الجمعة<\/b>[\s\S]*?<span class="c num">\d+<\/span>)/, `$1<span class="s fs-hk" title="خطب الجمعة مستقلة عن الدروس">+ ${arCount(n, "خطبة")}</span>`); };

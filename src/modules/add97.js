@@ -17,7 +17,7 @@ const _palAll97 = palAll;
 palAll = function(){ const A = _palAll97(), E = S.E || [];
   const actsBy = (f) => E.filter(f).length;
   for (const x of A) {
-    if (x.g === "المساجد") { const id = (S.mosques.find(m => "مسجد " + m.name === x.t) || {}).id; const n = id ? actsBy(e => e.mosque === id) : 0; x.s = ["مسجد", x.s, n ? `${n} ${n === 1 ? "نشاط" : "أنشطة"}` : "بلا أنشطة"].filter(Boolean).join(" · "); }
+    if (x.g === "المساجد") { const id = (S.mosques.find(m => "مسجد " + m.name === x.t) || {}).id; const n = id ? actsBy(e => e.mosque === id) : 0; x.s = ["مسجد", x.s, n ? `${arCount(n, "نشاط")}` : "بلا أنشطة"].filter(Boolean).join(" · "); }
     else if (x.g === "الجاليات") { const co = S.coords.filter(c => c.comm === x.t && c.role === "منسق" && c.status !== "سابق").map(c => c.name); const n = actsBy(e => e.comm === x.t);
       x.s = ["جالية", co.length ? "المنسق " + co.join("، ") : "", `${arCount(n, "نشاط")}`].filter(Boolean).join(" · "); }
     else if (x.g === "الوثائق") { x.g = "الموافقات"; const d = S.docs.find(k => k.no === x.t); x.s = ["موافقة", d?.comm, d?.end ? (d.end < TODAY ? "انتهت " : "حتى ") + fmt(d.end) : ""].filter(Boolean).join(" · "); x.ids = [x.t]; }
@@ -33,11 +33,11 @@ palAll = function(){ const A = _palAll97(), E = S.E || [];
     else if (x.g === "وثيقة") { x.g = "كتب وثيقة"; const w = (S.wq || []).find(k => x.t.startsWith((k.no || "") + " ")); if (w) { wSeen.add(w.id); x.ids = [w.no, w.id]; x.s = ["كتاب وثيقة", wqDir(w) === "out" ? "صادر" : "وارد", x.s].filter(Boolean).join(" · "); } }
   }
   for (const p of (S.permits || []).filter(p => !pSeen.has(p.id)))
-    A.push({ g:"التصاريح", t:`${p.no} ${p.data?.sheikh || ""}`, s:["تصريح", p.data?.mosque, pStatus(p)[0]].filter(Boolean).join(" · "), ic:"i-badge", run:() => { go("permits"); permitView(p.id); }, txt:[p.no, p.data?.sheikh, p.data?.mosque].join(" "), ids:[p.no] });
+    A.push({ g:"التصاريح", t:`${p.no} ${p.data?.sheikh || ""}`, s:["تصريح", p.data?.mosque, arStatus(pStatus(p)[0])].filter(Boolean).join(" · "), ic:"i-badge", run:() => { go("permits"); permitView(p.id); }, txt:[p.no, p.data?.sheikh, p.data?.mosque].join(" "), ids:[p.no] });
   for (const w of (S.wq || []).filter(w => !wSeen.has(w.id)).slice(0, 2500))
     A.push({ g:"كتب وثيقة", t:`${w.no || ""} ${w.subj || ""}`.trim(), s:["كتاب وثيقة", wqDir(w) === "out" ? "صادر" : "وارد", fmt(wqDate(w))].filter(Boolean).join(" · "), ic:"i-doc", run:() => { go("watheqa"); wqForm(w.id); }, txt:[w.no, w.subj, w.to_whom, w.sender].join(" "), ids:[w.no, w.id] });
   const lect = new Map(); E.forEach(e => (e.names || []).forEach(n => { const k = nkey(n); if (!lect.has(k)) lect.set(k, { n, c:0 }); lect.get(k).c++; }));
-  for (const { n, c } of lect.values()) A.push({ g:"المشايخ والمحاضرون", t:n, s:`محاضر · ${c} ${c === 1 ? "نشاط" : "أنشطة"}`, ic:"i-people", run:() => typeof lectForm === "function" ? lectForm(n) : (Object.assign(S.f, F0({ q:n })), go("acts")), txt:n });
+  for (const { n, c } of lect.values()) A.push({ g:"المشايخ والمحاضرون", t:n, s:`محاضر · ${arCount(c, "نشاط")}`, ic:"i-people", run:() => typeof lectForm === "function" ? lectForm(n) : (Object.assign(S.f, F0({ q:n })), go("acts")), txt:n });
   for (const a of S.pacc || []) A.push({ g:"حسابات البوابة", t:a.name || "حساب", s:["حساب بوابة", a.role, a.comm].filter(Boolean).join(" · "), ic:"i-badge", run:() => { S.f.pvt = "accs"; go("portal"); }, txt:[a.name, a.comm, a.phone].join(" "), ids:[a.civil, a.phone].map(sDigits).filter(v => v.length >= 7) });
   for (const g of S.psign || []) A.push({ g:"طلبات حسابات البوابة", t:g.name || "طلب حساب", s:["طلب حساب", g.status === "pending" ? "بانتظار القرار" : g.status, g.comm].filter(Boolean).join(" · "), ic:"i-badge", run:() => { S.f.pvt = "sign"; go("portal"); }, txt:[g.name, g.comm, g.dep_name].join(" "), ids:[g.civil, g.phone, g.dep_civil, g.dep_phone].map(sDigits).filter(v => v.length >= 7) });
   return A; };

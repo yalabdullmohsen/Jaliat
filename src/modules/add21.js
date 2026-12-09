@@ -6,8 +6,8 @@ const NKIND = [ // [prefix, icon, colour var, label]
 const nKind = k => NKIND.find(([p]) => String(k || "").startsWith(p)) || ["", "i-bell", "--primary", "تنبيه"];
 const nDay = iso => { const d = String(iso).slice(0, 10), t = new Date(iso); const kw = new Date(t.getTime() + 3 * 3600e3).toISOString().slice(0, 10);
   return kw === TODAY ? "اليوم" : kw === addDays(TODAY, -1) ? "أمس" : kw >= addDays(TODAY, -7) ? "هذا الأسبوع" : "أقدم"; };
-const nTime = iso => { const s = (Date.now() - new Date(iso)) / 1000; if (s < 60) return "الآن"; if (s < 3600) return `${Math.round(s / 60)} د`; if (s < 86400) return `${Math.round(s / 3600)} س`;
-  return new Date(iso).toLocaleDateString("ar-KW-u-nu-latn", { day:"numeric", month:"numeric" }); };
+/* v247: الوقت النسبي من arAgo المركزية، وبعد يوم التاريخ بصيغة dd/mm/yyyy */
+const nTime = iso => Date.now() - new Date(iso) < 864e5 ? arAgo(iso) : fmt(isoOf(new Date(iso)));
 function nItem(n){ const [, ic, col, lab] = nKind(n.kind);
   return `<button type="button" class="nc-i${n.read_at ? "" : " new"}" data-nlink="${esc(n.link || "")}" data-nid="${n.id}" style="--c:var(${col})">
     <span class="nc-ic"><svg><use href="#${ic}"/></svg></span>

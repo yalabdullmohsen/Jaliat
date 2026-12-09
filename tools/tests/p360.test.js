@@ -4,6 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const ROOT = path.join(__dirname, "../..");
 const rd = (...p) => fs.readFileSync(path.join(ROOT, ...p), "utf8");
+const AR = (s => s.slice(s.indexOf("/* AR-COUNT-START */"), s.indexOf("/* AR-COUNT-END */")))(rd("src/modules/add241.js")); /* v247: arCount المركزية */
 const js = rd("src/modules/add232.js"), css = rd("src/modules/add232.css"), sql = rd("docs/migrations/2026-12-10_kb_items.sql");
 
 function load(perms){
@@ -27,7 +28,7 @@ function load(perms){
     ibMask:r => r && r.iban_last4 ? "•••• " + r.iban_last4 : "", canIbanView:() => S.perms.includes("iban_view"), canFinExport:() => S.perms.includes("fin_export"), jlFri:() => true,
     render:fn, vComm:fn, khForm:fn, listForm:fn, actForm:fn, wqForm:fn, palAll:() => [], toast:fn, go:fn, sb:{}, sbAll:async () => ({ data:[] }),
     $:() => null, document:{ addEventListener(){} }, innerWidth:1440, console };
-  vm.createContext(ctx); vm.runInContext(js + "\n;this.__x = { p3Ent, p3Items, p3Probable, p3Nb, p3KhCanon, cidMask, simActs, kbN, P3 };", ctx);
+  vm.createContext(ctx); vm.runInContext(AR + "\n" + js + "\n;this.__x = { p3Ent, p3Items, p3Probable, p3Nb, p3KhCanon, cidMask, simActs, kbN, P3 };", ctx);
   return ctx.__x;
 }
 

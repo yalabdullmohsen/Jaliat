@@ -12,7 +12,7 @@ const waH = k => "h" + LSP.hash(String(k || ""));
 const waSeen = () => { try { const o = LSP.get("p", "wa-seen2", {}); return o && typeof o === "object" ? o : {}; } catch (_) { return {}; } };
 function waMarkSeen(k){ try { const s = waSeen(); s[waH(k)] = new Date().toISOString(); const ks = Object.keys(s); if (ks.length > 300) delete s[ks[0]]; LSP.set("p", "wa-seen2", s); } catch (_) {} }
 function waUnread(){ const s = waSeen(); return waThreads().filter(t => t.last.dir === "in" && (!s[waH(t.phone)] || s[waH(t.phone)] < t.last.created_at)).length; }
-const waTime = iso => { const d = new Date(iso); return d.toLocaleString("ar-KW-u-nu-latn", { hour:"numeric", minute:"2-digit", day:"numeric", month:"numeric", hour12:true }); };
+const waTime = iso => fmtTime(iso);
 function waScroll(){ const b = $("#wa-thread"); if (b) b.scrollTop = b.scrollHeight; }
 
 function vWhatsApp(){
@@ -37,7 +37,7 @@ function waSetupCard(){
       <li>في <b>WhatsApp ← Configuration ← Webhook</b> الصق:<div class="wa-cp"><span>Callback URL</span><code dir="ltr">${esc(hook)}</code><button type="button" class="btn btn-ghost" data-wacopy="${esc(hook)}">نسخ</button></div><div class="wa-cp"><span>Verify token</span><code dir="ltr">${esc(c.verify || "…")}</code><button type="button" class="btn btn-ghost" data-wacopy="${esc(c.verify || "")}">نسخ</button></div>ثم فعّل الاشتراك في <b>messages</b>.</li>
       <li>الصق القيم الأربع هنا واضغط «ربط»، تُحفظ في الخادم ولا يطّلع عليها أحد من مستخدمي النظام.</li></ol>
     <div class="g2">${fld("wa-pid", "Phone number ID", `<input class="f" id="wa-pid" dir="ltr" value="${esc(c.phone_id || "")}">`)}${fld("wa-waba", "WhatsApp Business Account ID", `<input class="f" id="wa-waba" dir="ltr" value="${esc(c.waba_id || "")}">`)}</div>
-    <div class="g2">${fld("wa-tok", `Access token دائم ${c.has_token ? "✓ محفوظ" : ""}`, `<input class="f" id="wa-tok" dir="ltr" type="password" placeholder="${c.has_token ? "اتركه فارغاً للإبقاء" : "EAA…"}">`)}${fld("wa-sec", `App secret ${c.has_secret ? "✓ محفوظ" : ""}`, `<input class="f" id="wa-sec" dir="ltr" type="password" placeholder="${c.has_secret ? "اتركه فارغاً للإبقاء" : ""}">`)}</div>
+    <div class="g2">${fld("wa-tok", `Access token دائم ${c.has_token ? "✓ محفوظ" : ""}`, `<input class="f" id="wa-tok" dir="ltr" type="password" placeholder="${c.has_token ? "اتركه فارغًا للإبقاء" : "EAA…"}">`)}${fld("wa-sec", `App secret ${c.has_secret ? "✓ محفوظ" : ""}`, `<input class="f" id="wa-sec" dir="ltr" type="password" placeholder="${c.has_secret ? "اتركه فارغًا للإبقاء" : ""}">`)}</div>
     ${fld("wa-disp", "رقم القسم (للعرض)", `<input class="f" id="wa-disp" dir="ltr" placeholder="+965…" value="${esc(S.waCfg.display || "")}">`)}
     <div class="br-acts"><button type="button" class="btn btn-primary" data-wasave>ربط</button></div></div></div>`;
 }
@@ -51,7 +51,7 @@ const _waOpen19 = waOpen;
 waOpen = function(phone, text){ if (!S.waCfg.on || !S.canWrite) return _waOpen19(phone, text); const k = waKey(phone); if (k.length < 10) return toast("لا يوجد رقم هاتف صحيح");
   S.form = { kind:"wa", phone:k };
   openDrawer("إرسال واتساب من رقم القسم", `<div class="q-meta"><b>${esc(waWho(k) || "+" + k)}</b><span class="s" dir="ltr">+${k}</span></div>${fld("wa-txt", "الرسالة", `<textarea class="f" id="wa-txt" rows="9">${esc(text || "")}</textarea>`)}`,
-    `<button class="btn btn-primary" data-wasend2="${k}">إرسال</button><button class="btn btn-ghost" data-waapp="${k}">${icon("i-wa")} فتح في واتساب بدلاً من ذلك</button><button class="btn btn-ghost" data-close>إلغاء</button>`); };
+    `<button class="btn btn-primary" data-wasend2="${k}">إرسال</button><button class="btn btn-ghost" data-waapp="${k}">${icon("i-wa")} فتح في واتساب بدلًا من ذلك</button><button class="btn btn-ghost" data-close>إلغاء</button>`); };
 const _boot9wa = boot9;
 boot9 = function(){ _boot9wa(); loadWa().then(() => { liveWa(); waBadge(); if (S.view === "whatsapp" && $("#drawer").hidden) { render(); waScroll(); } }); if (false) sb.rpc("wa_config_get").then(r => { if (!r.error) { S.waAdmin = r.data; if (S.view === "whatsapp" && $("#drawer").hidden) render(); } }); };
 function waBadge(){ const b = $('#nav [data-nav="whatsapp"]'); if (!b) return; let i = b.querySelector(".nb"); const n = waUnread(); if (!n) { i?.remove(); return; } if (!i) { i = document.createElement("i"); i.className = "nb"; b.appendChild(i); } i.textContent = n; }
@@ -104,7 +104,7 @@ vWhatsApp = function(){
       <li>فعّل <b>«وضع المطوّر»</b> (أسفل يسار الصفحة)، ثم اضغط ${has ? "<b>«إعادة تحميل»</b> على «جسر إنجاز»" : "<b>«تحميل غير المضغوط»</b> واختر مجلد <b>jaliyat-copilot</b> المستخرج"}.</li>
       <li>ارجع لـ «إنجاز» واضغط <b>F5</b>، ثم «واتساب القسم» وامسح الكود من جوال القسم (الإعدادات ← الأجهزة المرتبطة)، أول مرة فقط.</li>
     </ol>
-    <div class="br-acts"><button type="button" class="btn btn-ghost" data-waopen>افتح واتساب ويب مؤقتاً</button></div></div></div>`;
+    <div class="br-acts"><button type="button" class="btn btn-ghost" data-waopen>افتح واتساب ويب مؤقتًا</button></div></div></div>`;
 };
 const _afterRender20 = afterRender;
 afterRender = function(v){ _afterRender20(v); waEmbed(S.view === "whatsapp" && !S.waCfg.on && waEmbedOk()); };

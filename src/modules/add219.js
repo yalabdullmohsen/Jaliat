@@ -14,7 +14,7 @@ function actGroup(st){
 }
 /* قيم فلتر الحالة الجديدة ← المجموعات المقبولة (القيم القديمة run/قادم/منتهٍ/cf/miss/ap_* تبقى كما هي) */
 const AV_SETS = { active:["now", "next"], now:["now"], next:["next"], past:["past"], off:["off"] };
-const AV_OPTS = [["active", "الحالية والقادمة"], ["now", "الحالية"], ["ينتهي قريباً", "تنتهي قريباً"], ["next", "القادمة"], ["past", "المنتهية"],
+const AV_OPTS = [["active", "الحالية والقادمة"], ["now", "الحالية"], ["ينتهي قريباً", "تنتهي قريبًا"], ["next", "القادمة"], ["past", "المنتهية"],
   ["past_ok", "المنتهية: نُفّذ (مؤكد)"], ["past_no", "المنتهية: لم يُؤكد التنفيذ"], ["off", "الملغاة والمؤجلة"], ["ملغى", "الملغاة"], ["مؤجل", "المؤجلة"]];
 
 /* ---------- تأكيد التنفيذ ---------- */
@@ -34,7 +34,7 @@ async function avExecLoad(){
     if (["acts", "comm", "cal", "weekly"].includes(S.view) && $("#drawer").hidden) render(); } } catch (e) {}
   S.aexecBusy = false;
 }
-const avExecTxt = x => x ? `مؤكد التنفيذ ${x.n === 1 ? "مرة واحدة" : x.n === 2 ? "مرتين" : x.n + (x.n <= 10 ? " مرات" : " مرة")}، آخرها ${fmt(x.last)}` : "لم يُؤكد التنفيذ";
+const avExecTxt = x => x ? `مؤكد التنفيذ ${arCount(x.n, "مرة", { acc:1 })}، آخرها ${fmt(x.last)}` : "لم يُؤكد التنفيذ";
 const avExecChip = e => { if (e.grp !== "past") return ""; const x = actExec(e.id);
   return x ? `<span class="chip ok av-x" title="${esc(avExecTxt(x))}">نُفّذ · ${x.n}</span>` : `<span class="av-nx" title="انتهى الموعد ولا يوجد مصدر يؤكد التنفيذ">لم يُؤكد التنفيذ</span>`; };
 
@@ -112,9 +112,9 @@ vWeekly = function(){
 const _actForm219 = actForm;
 actForm = function(id, preset){ _actForm219(id, preset); const e = id && S.byId?.get(id); const b = $(".drawer-b"); if (!e || !b || !S.form || S.form.kind !== "act") return;
   const x = actExec(e.id), past = e.grp === "past";
-  const t = e.grp === "off" ? `النشاط ${esc(e.st)}؛ لا تنفيذ متوقع` : x ? `${esc(avExecTxt(x))} · المصدر: ${esc(x.src.map(k => AV_SRC[k] || k).join("، "))}`
+  const t = e.grp === "off" ? `النشاط ${esc(arStatus(e.st))}؛ لا تنفيذ متوقع` : x ? `${esc(avExecTxt(x))} · المصدر: ${esc(x.src.map(k => AV_SRC[k] || k).join("، "))}`
     : past ? "انتهى الموعد ولا يوجد مصدر يؤكد التنفيذ (تحقق الإمام عبر التصريح أو تسجيل الدرس)" : "لا تأكيد تنفيذ مسجل بعد";
-  b.insertAdjacentHTML("afterbegin", `<div class="av-ex ${x ? "ok" : past ? "no" : ""}"><b>${esc(ACT_GRP[e.grp])} · ${esc(e.st)}</b><span>${t}</span></div>`); };
+  b.insertAdjacentHTML("afterbegin", `<div class="av-ex ${x ? "ok" : past ? "no" : ""}"><b>${esc(ACT_GRP[e.grp])} · ${esc(arStatus(e.st))}</b><span>${t}</span></div>`); };
 
 /* ---------- التحميل ---------- */
 const _render219 = render;

@@ -34,7 +34,7 @@ function ntfGroups(L){ const out = [], by = new Map();
 function ntfGroupHtml(G){ if (G.items.length < 3) return G.items.map(nItem).join("");
   const n0 = G.items[0], [, ic, col, lab] = nKind(n0.kind), u = G.items.filter(x => !x.read_at).length;
   return `<details class="nc-grp" style="--c:var(${col})"><summary class="nc-i${u ? " new" : ""}"><span class="nc-ic"><svg><use href="#${ic}"/></svg></span>
-    <span class="nc-b"><span class="nc-top"><b>${G.items.length} إشعارات: ${esc(lab)}</b><time>${nTime(n0.created_at)}</time></span><span class="nc-tx">${esc(n0.title)}${G.items.length > 1 ? " وغيرها" : ""}</span></span>${u ? `<button type="button" class="nc-btn" data-ngread="${G.items.filter(x => !x.read_at).map(x => x.id).join(",")}">قراءة ${u}</button>` : ""}</summary>
+    <span class="nc-b"><span class="nc-top"><b>${arCount(G.items.length, "إشعار")}: ${esc(lab)}</b><time>${nTime(n0.created_at)}</time></span><span class="nc-tx">${esc(n0.title)}${G.items.length > 1 ? " وغيرها" : ""}</span></span>${u ? `<button type="button" class="nc-btn" data-ngread="${G.items.filter(x => !x.read_at).map(x => x.id).join(",")}">قراءة ${u}</button>` : ""}</summary>
     <div class="nc-gl">${G.items.map(nItem).join("")}</div></details>`; }
 function ntfTierHtml(tier, title, L){ if (!L.length) return "";
   if (tier === "info") { const days = []; for (const n of L) { const d = nDay(n.created_at); let D = days.find(x => x.d === d); if (!D) days.push(D = { d, items:[] }); D.items.push(n); }

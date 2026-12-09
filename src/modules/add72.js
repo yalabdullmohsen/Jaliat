@@ -1,6 +1,6 @@
 /* ===== v72: Copilot الرسمي (Microsoft Graph) داخل إنجاز في كل الصفحات =====
-   - الوضع الافتراضي: محادثة Copilot عبر Graph بلا جسر (الوزارة وافقت على الربط الرسمي). الجسر يبقى خياراً.
-   - كل سؤال يحمل تلقائياً: ما على الشاشة الآن + بيانات النظام المتعلقة بالسؤال + (أول رسالة) تعليمات تنفيذ الأوامر.
+   - الوضع الافتراضي: محادثة Copilot عبر Graph بلا جسر (الوزارة وافقت على الربط الرسمي). الجسر يبقى خيارًا.
+   - كل سؤال يحمل تلقائيًا: ما على الشاشة الآن + بيانات النظام المتعلقة بالسؤال + (أول رسالة) تعليمات تنفيذ الأوامر.
    - زر Copilot عائم في كل صفحة يفتح لوحة جانبية بنفس المحادثة. */
 const cpMode = () => LS.get("cp-mode", "ms");
 const cpTxt = el => el ? String(el.innerText || "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim() : "";
@@ -16,11 +16,11 @@ function cpCtx(q, first){
 }
 function msScroll(){ const l = $("#ms-log"); if (l && l.closest("#cppanel")) l.scrollTop = l.scrollHeight; else window.scrollTo(0, document.body.scrollHeight); }
 
-/* صفحة Copilot: الوضع الرسمي أولاً، والجسر لمن يختاره */
+/* صفحة Copilot: الوضع الرسمي أولًا، والجسر لمن يختاره */
 const _vCopilot72 = vCopilot;
 vCopilot = function(){
   if (cpMode() === "bridge") return _vCopilot72().replace('<div class="cp', `<div class="cp-mode"><span>تستخدم الجسر.</span><button type="button" class="btn btn-ghost" data-cpmode="ms">العودة إلى Copilot الرسمي (بلا إضافة)</button></div><div class="cp`);
-  return `${vCopilotMS()}<div class="cp-mode"><span class="s">Copilot الرسمي عبر حساب الوزارة، ويستلم بيانات الشاشة والنظام تلقائياً مع كل سؤال.</span><button type="button" class="btn btn-ghost" data-cpmode="bridge">استخدام الجسر بدلاً منه</button></div>`;
+  return `${vCopilotMS()}<div class="cp-mode"><span class="s">Copilot الرسمي عبر حساب الوزارة، ويستلم بيانات الشاشة والنظام تلقائيًا مع كل سؤال.</span><button type="button" class="btn btn-ghost" data-cpmode="bridge">استخدام الجسر بدلًا منه</button></div>`;
 };
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-cpmode]"); if (!t) return; LS.set("cp-mode", t.dataset.cpmode); render(); });
 
@@ -45,12 +45,12 @@ document.addEventListener("click", ev => {
 });
 document.addEventListener("keydown", ev => { if (ev.key === "Escape" && $("#cppanel") && !$("#cppanel").hidden && !ev.target.closest?.("#drawer")) cpPanelOpen(false); });
 
-/* بدون موافقة مدير تقنية المعلومات: لا نتوقف ولا نطلب منه شيئاً. السؤال يُجهَّز كاملاً (سؤالك + الشاشة + بيانات النظام) ويُنسخ، وزر واحد يفتح Copilot للصقه. مع الجسر يُرسَل تلقائياً. */
+/* بدون موافقة مدير تقنية المعلومات: لا نتوقف ولا نطلب منه شيئًا. السؤال يُجهَّز كاملًا (سؤالك + الشاشة + بيانات النظام) ويُنسخ، وزر واحد يفتح Copilot للصقه. مع الجسر يُرسَل تلقائيًا. */
 function msFallbackRes(q){
-  const full = `${cpCtx(q, true)}\n\nسؤالي/أمري: ${q}\n\nإذا كان طلبي تعديلاً على النظام فضع كتلة jaliyat-actions في نهاية ردك.`;
+  const full = `${cpCtx(q, true)}\n\nسؤالي/أمري: ${q}\n\nإذا كان طلبي تعديلًا على النظام فضع كتلة jaliyat-actions في نهاية ردك.`;
   cpCopy(full).catch(() => {});
   if (hasBridge()) { setTimeout(() => cpAsk(q, true), 0); return { role:"assistant", text:"أُرسل سؤالك مع بيانات الصفحة والنظام إلى Copilot عبر الجسر، والرد يظهر في صفحة Copilot." }; }
-  return { role:"assistant", text:"جهّزت سؤالك مع الصفحة المفتوحة وبيانات النظام ونسختها. اضغط «فتح Copilot» ثم الصق (Ctrl+V) واضغط إرسال. وإن طلب تعديلاً انسخ رده كاملاً والصقه في خانة السؤال هنا وأرسل، فتظهر أوامره للتنفيذ.", refs:[{ url:"https://m365.cloud.microsoft/chat/", title:"فتح Copilot" }], full };
+  return { role:"assistant", text:"جهّزت سؤالك مع الصفحة المفتوحة وبيانات النظام ونسختها. اضغط «فتح Copilot» ثم الصق (Ctrl+V) واضغط إرسال. وإن طلب تعديلًا انسخ رده كاملًا والصقه في خانة السؤال هنا وأرسل، فتظهر أوامره للتنفيذ.", refs:[{ url:"https://m365.cloud.microsoft/chat/", title:"فتح Copilot" }], full };
 }
 const _msMsg72 = msMsg;
 msMsg = function(m, i){ let h = _msMsg72(m, i); if (m.full) h = h.replace(/<\/div><\/div>$/, `<div class="tools"><button type="button" data-mscf="${i}">نسخ السؤال مع البيانات</button></div></div></div>`); return h; };

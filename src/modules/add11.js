@@ -34,7 +34,7 @@ function tolAct(src, base = {}){
   }
   return a;
 }
-const actLine = a => [a.type, a.mosque && mosBy[a.mosque] ? "مسجد " + mosBy[a.mosque].name : a.mosRaw ? "مسجد " + a.mosRaw + " (غير مسجل)" : "", a.gov, a.daily ? "يومياً" : (a.days || []).map(d => DAYS[d]).join("، "), a.time, a.lect].filter(Boolean).join(" · ");
+const actLine = a => [a.type, a.mosque && mosBy[a.mosque] ? "مسجد " + mosBy[a.mosque].name : a.mosRaw ? "مسجد " + a.mosRaw + " (غير مسجل)" : "", a.gov, a.daily ? "يوميًا" : (a.days || []).map(d => DAYS[d]).join("، "), a.time, a.lect].filter(Boolean).join(" · ");
 /* find an existing activity that matches (duplicate / already added) */
 function actMatch(a){
   if (!a.mosque) return null; const sl = slot(a.time);
@@ -60,7 +60,7 @@ brPrime = function(){
   if (INTAKE.msg) { brPost(INTAKE.msg); INTAKE.msg = null; }
 };
 brSend = function(q, withData){
-  q = String(q || "").trim(); if (!q) return toast("اكتب سؤالك أولاً");
+  q = String(q || "").trim(); if (!q) return toast("اكتب سؤالك أولًا");
   brPost({ type:"jaliyat-ask", text:withData && !BR.primed ? `${q}\n\n${cpData(q)}` : q });
   const qi = $("#br-q"); if (qi) qi.value = "";
   if (!BR.ready) { const st = $("#br-st"); if (st) st.textContent = "سيُرسل فور جاهزية Copilot…"; }
@@ -113,7 +113,7 @@ function intakeOpen(files){
   INTAKE.files = []; S.form = { kind:"intake" };
   const cp = hasBridge() && brV() >= 1.1;
   openDrawer("استقبال طلب من صور أو ملف", `
-    <label class="iz" id="iz"><input type="file" id="iz-in" accept="image/*,application/pdf" multiple hidden>${icon("i-cam", 30)}<b>اسحب صور الطلب أو الكتاب هنا، أو اضغط للاختيار</b><span class="s">صور (حتى 6) أو ملف PDF، يمكنك أيضاً اللصق Ctrl+V</span></label>
+    <label class="iz" id="iz"><input type="file" id="iz-in" accept="image/*,application/pdf" multiple hidden>${icon("i-cam", 30)}<b>اسحب صور الطلب أو الكتاب هنا، أو اضغط للاختيار</b><span class="s">صور (حتى 6) أو ملف PDF، يمكنك أيضًا اللصق Ctrl+V</span></label>
     <div class="iz-files" id="iz-files"></div>
     <div class="iz-mode ${cp ? "ok" : ""}">${cp ? `${icon("i-spark", 18)}<span><b>التحليل بـ Microsoft 365 Copilot</b><br><span class="s">يقرأ الصورة بدقة عالية، يفرز البيانات، يقارنها بالنظام، ثم يعرض لك الأوامر للتنفيذ.</span></span>` : `${icon("i-cam", 18)}<span><b>القراءة على الجهاز</b><br><span class="s">لتحليل أدق بـ Copilot ثبّت/حدّث «جسر Copilot» إلى 1.1 من صفحة Copilot.</span></span>`}</div>
     <div class="fld"><label for="iz-note">ملاحظة مع الطلب (اختياري)</label><input class="f" id="iz-note" placeholder="مثال: وصل عبر الواتساب من منسق الجالية"></div>`,
@@ -145,8 +145,8 @@ const INTAKE_PROMPT = `مرفق صورة/ملف «طلب وارد» لقسم ا�
 1) اقرأ كل ما في المرفق (عربي/إنجليزي/أوردو…): الجهة، الجالية، المسجد والمنطقة والمحافظة، الأيام، الأوقات، المحاضرين، التواريخ والمدة، رقم الكتاب أو الوثيقة، اسم المنسق أو الموقّع وهاتفه.
 2) قارن بملف بيانات النظام: طابق أسماء المساجد والجاليات كما هي في الملف، وتحقق هل يوجد نشاط مسجل مشابه (نفس المسجد واليوم والوقت) أو تعارض مع نشاط آخر.
 3) صنّف المرفق:
-   أ) إن كان كتاب موافقة صادراً (فيه رقم وثيقة مثل 2609-1234 مع موافقة أو «لا مانع»): استخدم add_doc (إن لم تكن الوثيقة موجودة) ثم add_act لكل نشاط غير مسجل.
-   ب) إن كان طلباً وارداً لم تصدر له موافقة: استخدم add_request واحداً يحوي كل الأنشطة المطلوبة. المدة لا تتجاوز 6 أشهر.
+   أ) إن كان كتاب موافقة صادرًا (فيه رقم وثيقة مثل 2609-1234 مع موافقة أو «لا مانع»): استخدم add_doc (إن لم تكن الوثيقة موجودة) ثم add_act لكل نشاط غير مسجل.
+   ب) إن كان طلبًا واردًا لم تصدر له موافقة: استخدم add_request واحدًا يحوي كل الأنشطة المطلوبة. المدة لا تتجاوز 6 أشهر.
 4) اكتب بإيجاز ما فهمته والنواقص (مسجد غير مسجل، وقت غير واضح، مدة ناقصة، اسم منسق مفقود…) ثم ضع كتلة jaliyat-actions في النهاية.`;
 async function intakeGo(){
   const files = INTAKE.files.slice(); if (!files.length) return;
@@ -183,7 +183,7 @@ function intakeReply(text){
   const r = S.reqs.find(x => x.id === rid);
   sb.from("requests").update({ data:{ ...(r?.data || {}), ai:text.slice(0, 20000) } }).eq("id", rid).then(() => loadReqs());
   const acts = findActions(text);
-  if (!acts.some(a => a.op === "add_request")) setTimeout(() => { if (INTAKE.reqId === rid && !acts.length) { INTAKE.reqId = null; toast("لم يُرجع Copilot أوامر، راجع الطلب يدوياً"); } }, 100);
+  if (!acts.some(a => a.op === "add_request")) setTimeout(() => { if (INTAKE.reqId === rid && !acts.length) { INTAKE.reqId = null; toast("لم يُرجع Copilot أوامر، راجع الطلب يدويًا"); } }, 100);
   if (acts.length && !acts.some(a => a.op === "add_request")) { /* approval letter → mark the request done once applied */ const t = S.reqs.find(x => x.id === rid); if (t) sb.from("requests").update({ status:"معتمد" }).eq("id", rid); INTAKE.reqId = null; }
 }
 /* on-device reading (fallback), stronger preprocessing + PDF text */
@@ -233,7 +233,7 @@ async function intakeLocal(rid, files){
   const r = S.reqs.find(x => x.id === rid);
   const data = { ...(r?.data || {}), acts, comm:acts[0]?.comm || "", coord:coordM?.[1] || "", phone:phoneM?.[1] || "", text:text.slice(0, 20000), src:"ocr" };
   await sb.from("requests").update({ data }).eq("id", rid); await loadReqs();
-  closeDrawer(); reqForm(rid); toast(acts.length ? `تعرّفتُ على ${acts.length} نشاط، راجعها` : "لم أتعرّف على أنشطة واضحة، أكمل يدوياً");
+  closeDrawer(); reqForm(rid); toast(acts.length ? `تعرّفتُ على ${arCount(acts.length, "نشاط", { acc:1 })}، راجعها` : "لم أتعرّف على أنشطة واضحة، أكمل يدويًا");
 }
 ocrPick = function(){ intakeOpen(); };
 ocrRun = function(file){ intakeOpen([file]); };
@@ -243,7 +243,7 @@ function vInbox(){
   const tab = S.f.rqt || "open";
   const L = S.reqs.filter(r => tab === "all" ? true : tab === "open" ? !["معتمد", "مرفوض"].includes(r.status) : r.status === tab);
   const cnt = s => S.reqs.filter(r => r.status === s).length;
-  return `<div class="iz iz-top" id="iz-drop" role="button" tabindex="0">${icon("i-cam", 26)}<span><b>استقبال طلب جديد</b><br><span class="s">اسحب صور الطلب أو ملف PDF هنا، أو اضغط، يُحلَّل ويُفرز ويُدخل تلقائياً</span></span></div>
+  return `<div class="iz iz-top" id="iz-drop" role="button" tabindex="0">${icon("i-cam", 26)}<span><b>استقبال طلب جديد</b><br><span class="s">اسحب صور الطلب أو ملف PDF هنا، أو اضغط، يُحلَّل ويُفرز ويُدخل تلقائيًا</span></span></div>
   <div class="toolbar"><div class="seg">${[["open", "المفتوحة", S.reqs.filter(r => !["معتمد", "مرفوض"].includes(r.status)).length], ...RQ_ST.map(s => [s, s, cnt(s)]), ["all", "الكل", S.reqs.length]].map(([k, l, n]) => `<button type="button" class="${tab === k ? "on" : ""}" data-rqt="${esc(k)}">${esc(l)} <span class="num">${n}</span></button>`).join("")}</div>${S.canWrite && tab === "open" && L.length ? `<button type="button" class="btn btn-danger" data-rqcancelall>إلغاء كل الطلبات المفتوحة (${L.length})</button>` : ""}</div>
   <div class="rq-grid">${L.map(r => { const d = r.data || {}; const acts = d.acts || []; const done = acts.filter(a => actMatch(a)).length;
     return `<button type="button" class="rq-card" data-rq="${r.id}"><div class="rq-h"><span class="chip ${RQ_C[r.status] || ""}">${esc(r.status)}</span><span class="s">${fmt(d.date || r.created_at?.slice(0, 10))}</span>${(r.files || []).length ? `<span class="s">${icon("i-cam", 14)} ${r.files.length}</span>` : ""}</div>
@@ -276,7 +276,7 @@ function rqActsRender(){
   const box = $("#rq-acts"); if (!box) return;
   box.innerHTML = S.rqActs.map((a, i) => { const m = actMatch(a); return `<div class="rq-act"><span>${esc(actLine(a) || "—")}${a.title ? `<br><span class="s">${esc(a.title)}</span>` : ""}</span>
     ${m ? `<span class="chip ok" title="مسجل في النظام">#${m.n} ✓</span>` : !a.mosque ? `<span class="chip warn">المسجد غير مسجل</span>` : ""}
-    <button type="button" class="btn btn-ghost" data-rqedit="${i}">مراجعة وإضافة</button><button type="button" class="x" data-rqrm="${i}" aria-label="حذف">×</button></div>`; }).join("") || `<div class="empty">لا توجد أنشطة، أضف نشاطاً أو حلّل الطلب بـ Copilot</div>`;
+    <button type="button" class="btn btn-ghost" data-rqedit="${i}">مراجعة وإضافة</button><button type="button" class="x" data-rqrm="${i}" aria-label="حذف">×</button></div>`; }).join("") || `<div class="empty">لا توجد أنشطة، أضف نشاطًا أو حلّل الطلب بـ Copilot</div>`;
 }
 function rqRead(){
   const v = id => $("#" + id)?.value.trim() || "";
@@ -290,8 +290,8 @@ async function rqSave(quiet){
   Object.assign(r, { data, status }); if (!quiet) { toast("حُفظ الطلب"); closeDrawer(); render(); } return r;
 }
 async function rqApprove(){
-  const f = rqRead(); if (!f.comm) return toast("اختر الجالية أولاً");
-  if (!f.doc) return toast("اكتب رقم الوثيقة (الموافقة) أولاً");
+  const f = rqRead(); if (!f.comm) return toast("اختر الجالية أولًا");
+  if (!f.doc) return toast("اكتب رقم الوثيقة (الموافقة) أولًا");
   if (!docBy[f.doc] && !(f.start && f.end)) return toast("الوثيقة غير مسجلة، حدّد تاريخ البداية والنهاية");
   const todo = S.rqActs.filter(a => !actMatch({ ...a, comm:f.comm })); const bad = todo.filter(a => !a.mosque || !(a.days || []).length);
   if (bad.length) return toast(`أكمل المسجد واليوم لـ ${arCount(bad.length, "نشاط", { acc:1 })} (مراجعة وإضافة)`);
@@ -313,7 +313,7 @@ function letterHTML(L, gov, acts){
   const types = [...new Set(acts.map(a => a.type))].join(" و");
   let dur = "لمدة 6 أشهر"; if (L.start) { const end = L.end && L.end <= addMonths(L.start, 6) ? L.end : addMonths(L.start, 6); dur = `من ${fmt(L.start)} م إلى ${fmt(end)} م`; }
   const th = "border:1px solid #1d4d3a;padding:7px 9px;background:#1d4d3a;color:#fff;font-weight:700;text-align:center", td = "border:1px solid #9bb5a8;padding:7px 9px;text-align:center", tdz = td + ";background:#f1f6f3";
-  const rows = acts.map((a, i) => { const m = mosBy[a.mosque]; const z = i % 2 ? tdz : td; return `<tr><td style="${z}">${i + 1}</td><td style="${z}">${esc(m ? "مسجد " + m.name : a.mosRaw ? "مسجد " + a.mosRaw : "—")}</td><td style="${z}">${esc(m?.area || "")}</td><td style="${z}">${esc(a.daily ? "يومياً" : (a.days || []).map(d => DAYS[d]).join("، "))}</td><td style="${z}">${esc(a.time || "")}</td><td style="${z}">${esc(a.lect || "")}</td><td style="${z}">${esc(a.type || "")}</td></tr>`; }).join("");
+  const rows = acts.map((a, i) => { const m = mosBy[a.mosque]; const z = i % 2 ? tdz : td; return `<tr><td style="${z}">${i + 1}</td><td style="${z}">${esc(m ? "مسجد " + m.name : a.mosRaw ? "مسجد " + a.mosRaw : "—")}</td><td style="${z}">${esc(m?.area || "")}</td><td style="${z}">${esc(a.daily ? "يوميًا" : (a.days || []).map(d => DAYS[d]).join("، "))}</td><td style="${z}">${esc(a.time || "")}</td><td style="${z}">${esc(a.lect || "")}</td><td style="${z}">${esc(a.type || "")}</td></tr>`; }).join("");
   return `<div dir="rtl" style="font-family:'Traditional Arabic','Simplified Arabic',Arial;font-size:16pt;line-height:1.9;color:#111">
 <p style="margin:0 0 10px">يرجى التكرم بالموافقة على إقامة ${esc(types)} للجالية ${esc((L.comm || "").replace(/^الجالية\s*/, ""))}${L.org ? ` بطلب من ${esc(L.org)}` : ""} في مساجد محافظة ${esc(gov)}، وذلك ${dur}، وفق البيانات الموضحة في الجدول التالي:</p>
 <table dir="rtl" style="border-collapse:collapse;width:100%;font-size:13pt;margin:6px 0 14px"><thead><tr><th style="${th}">م</th><th style="${th}">المسجد</th><th style="${th}">المنطقة</th><th style="${th}">اليوم</th><th style="${th}">الوقت</th><th style="${th}">المحاضر</th><th style="${th}">النوع</th></tr></thead><tbody>${rows}</tbody></table>
@@ -327,7 +327,7 @@ function letterOpen(src){
   if (!L.coord) miss.push("اسم المنسق (للملاحظات)"); if (!L.start) miss.push("تاريخ البداية، كُتبت «لمدة 6 أشهر»"); if (L.acts.some(a => !a.mosque)) miss.push("مسجد غير مسجل في النظام"); if (L.acts.some(a => !a.time)) miss.push("وقت غير محدد");
   S.letters = govs.map(g => ({ g, html:letterHTML(L, g, byGov[g]), subj:`طلب الموافقة على إقامة ${[...new Set(byGov[g].map(a => a.type))].join(" و")}، ${L.comm}، محافظة ${g}`, to:`مدير إدارة مساجد محافظة ${g}`, note:L.coord ? `المنسق: ${L.coord}` : "" }));
   const back = S.form;
-  openDrawer(`مسودة كتاب وثيقة${govs.length > 1 ? ` (${govs.length} كتب، كتاب لكل محافظة)` : ""}`, `
+  openDrawer(`مسودة كتاب وثيقة${govs.length > 1 ? ` (${arCount(govs.length, "كتاب")}، كتاب لكل محافظة)` : ""}`, `
     ${miss.length ? `<div class="check warn"><b>انتبه قبل الحفظ في وثيقة</b><span>${miss.map(esc).join(" · ")}</span></div>` : ""}
     ${S.letters.map((x, i) => `<div class="lt"><div class="lt-h"><b>${esc(x.to)}</b><span class="s">التأشيرة: لعمل اللازم</span></div>
       <div class="lt-m"><span><b>الموضوع:</b> ${esc(x.subj)}</span>${x.note ? `<span><b>الملاحظات:</b> ${esc(x.note)}</span>` : ""}</div>
@@ -348,11 +348,11 @@ function waOpen(phone, text){ const n = waNum(phone); if (n.length < 10) return 
 const commBase = c => String(c || "").split(/\s+[-–—]\s+/)[0].trim();
 const SIGN = "\n\nقسم الجاليات ورعاية المهتدين وطلبة البعوث\nوزارة الشؤون الإسلامية";
 function waAct(e, c){
-  return `السلام عليكم ورحمة الله وبركاته\nالأخ الفاضل/ ${c?.name || ""} حفظه الله\n\nنود إفادتكم بتفاصيل ${e.type} للجالية ${commBase(e.comm)}:\n• المسجد: ${e.mosName || "—"}${e.area ? "، " + e.area : ""}\n• اليوم: ${daysText(e)}\n• الوقت: ${e.time || "—"}\n• المحاضر: ${e.lect || "—"}\n• المدة: من ${fmt(e.start)} إلى ${fmt(e.end)}${e.doc ? `\n• رقم الموافقة: ${e.doc}` : ""}\n\nنرجو التأكيد والالتزام بالموعد، وجزاكم الله خيراً.${SIGN}`;
+  return `السلام عليكم ورحمة الله وبركاته\nالأخ الفاضل/ ${c?.name || ""} حفظه الله\n\nنود إفادتكم بتفاصيل ${e.type} للجالية ${commBase(e.comm)}:\n• المسجد: ${e.mosName || "—"}${e.area ? "، " + e.area : ""}\n• اليوم: ${daysText(e)}\n• الوقت: ${e.time || "—"}\n• المحاضر: ${e.lect || "—"}\n• المدة: من ${fmt(e.start)} إلى ${fmt(e.end)}${e.doc ? `\n• رقم الموافقة: ${e.doc}` : ""}\n\nنرجو التأكيد والالتزام بالموعد، وجزاكم الله خيرًا.${SIGN}`;
 }
 function waReq(){
   const f = rqRead(); const ok = f.status === "معتمد";
-  return `السلام عليكم ورحمة الله وبركاته\nالأخ الفاضل/ ${f.coord || ""} حفظه الله\n\n${ok ? `يسرنا إفادتكم بالموافقة على طلبكم${f.doc ? ` (رقم الوثيقة ${f.doc})` : ""}` : "نفيدكم باستلام طلبكم وهو قيد الإجراء"} لإقامة الأنشطة التالية للجالية ${commBase(f.comm)}:\n${S.rqActs.map((a, i) => `${i + 1}) ${actLine(a)}`).join("\n")}${ok && f.start ? `\nالمدة: من ${fmt(f.start)} إلى ${fmt(f.end)}` : ""}\n\nوجزاكم الله خيراً.${SIGN}`;
+  return `السلام عليكم ورحمة الله وبركاته\nالأخ الفاضل/ ${f.coord || ""} حفظه الله\n\n${ok ? `يسرنا إفادتكم بالموافقة على طلبكم${f.doc ? ` (رقم الوثيقة ${f.doc})` : ""}` : "نفيدكم باستلام طلبكم وهو قيد الإجراء"} لإقامة الأنشطة التالية للجالية ${commBase(f.comm)}:\n${S.rqActs.map((a, i) => `${i + 1}) ${actLine(a)}`).join("\n")}${ok && f.start ? `\nالمدة: من ${fmt(f.start)} إلى ${fmt(f.end)}` : ""}\n\nوجزاكم الله خيرًا.${SIGN}`;
 }
 function waPick(list, mk){
   if (!list.length) return toast("لا يوجد منسق مسجل لهذه الجالية");
@@ -377,7 +377,7 @@ function vWeekly(){
   const W = weekRows(), tot = W.reduce((s, x) => s + x.L.length, 0), s = W[0].d, e = W[6].d;
   return `<div class="toolbar"><div class="seg"><button type="button" data-wko="-1">‹ السابق</button><button type="button" data-wko="0" class="${!S.f.wko ? "on" : ""}">هذا الأسبوع</button><button type="button" data-wko="1">التالي ›</button></div>
     ${sel("wk-c", commNames, S.f.wkc, "كل الجاليات")}${sel("wk-g", GOVS, S.f.wkg, "كل المحافظات")}
-    <span class="count">${tot} موعد</span><button class="btn" type="button" data-wktxt>${icon("i-wa")} نسخ للواتساب</button><button class="btn btn-primary" type="button" data-wkprint>${icon("i-down")} طباعة / PDF</button></div>
+    <span class="count">${arCount(tot, "موعد")}</span><button class="btn" type="button" data-wktxt>${icon("i-wa")} نسخ للواتساب</button><button class="btn btn-primary" type="button" data-wkprint>${icon("i-down")} طباعة / PDF</button></div>
   <div class="panel print-area" id="wk-sheet"><div class="panel-b">
     <div class="sr-h"><div><b>وزارة الشؤون الإسلامية</b><span>${DEPT}</span></div><div style="text-align:end"><h2>الجدول الأسبوعي للأنشطة${S.f.wkc ? "، " + esc(S.f.wkc) : ""}${S.f.wkg ? "، محافظة " + esc(S.f.wkg) : ""}</h2><span>من الأحد ${fmt(isoOf(s))} إلى السبت ${fmt(isoOf(e))} م</span></div></div>
     ${W.map(x => `<div class="wk-day"><div class="wk-dh"><b>${DAYS[x.d.getDay()]}</b><span class="num">${fmt(x.iso)}</span><span class="chip">${x.L.length}</span></div>
@@ -400,7 +400,7 @@ function lastRun(e){ const d = dOf(TODAY); for (let i = 0; i < 14; i++) { const 
 function attBlock(e){
   const L = S.att.filter(x => x.act_id === e.id).sort((a, b) => a.day < b.day ? 1 : -1);
   const tot = L.reduce((s, x) => s + x.cnt, 0), cv = L.reduce((s, x) => s + x.converts, 0);
-  return `<div class="att"><div class="rq-sh"><b>سجل الحضور</b><span class="s">${L.length} جلسة · متوسط ${L.length ? Math.round(tot / L.length) : 0} حاضر · ${cv} مهتدٍ</span></div>
+  return `<div class="att"><div class="rq-sh"><b>سجل الحضور</b><span class="s">${arCount(L.length, "جلسة")} · متوسط ${L.length ? Math.round(tot / L.length) : 0} حاضر · ${cv} مهتدٍ</span></div>
     ${S.canWrite ? `<div class="att-f"><input class="f" type="date" id="att-d" value="${lastRun(e)}"><input class="f num" type="number" min="0" id="att-c" placeholder="الحضور"><input class="f num" type="number" min="0" id="att-v" placeholder="مهتدون جدد"><input class="f" id="att-n" placeholder="ملاحظة"><button type="button" class="btn btn-primary" data-attsave="${e.id}">تسجيل</button></div>` : ""}
     ${L.length ? `<div class="att-l">${L.slice(0, 8).map(x => `<span><b class="num">${fmt(x.day)}</b> · ${x.cnt} حاضر${x.converts ? ` · <span class="ok-t">${x.converts} مهتدٍ</span>` : ""}${x.note ? ` · ${esc(x.note)}` : ""}</span>`).join("")}</div>` : ""}</div>`;
 }
@@ -428,9 +428,9 @@ function attXlsx(){
 function alerts(){
   const A = [];
   const nReq = S.reqs.filter(r => r.status === "جديد").length; if (nReq) A.push({ k:"gold", t:`${arCount(nReq, "طلب", { adj:"وارد جديد" })}`, go:"inbox" });
-  const exp = S.docs.filter(d => d.end && d.end >= TODAY && d.end <= addDays(TODAY, 14) && S.E.some(e => e.doc === d.no && e.live)); if (exp.length) A.push({ k:"warn", t:`${exp.length} موافقة تنتهي خلال 14 يوماً`, s:exp.slice(0, 4).map(d => d.no + " (" + fmt(d.end) + ")").join("، "), go:"docs" });
+  const exp = S.docs.filter(d => d.end && d.end >= TODAY && d.end <= addDays(TODAY, 14) && S.E.some(e => e.doc === d.no && e.live)); if (exp.length) A.push({ k:"warn", t:`${arCount(exp.length, "موافقة")} تنتهي خلال 14 يومًا`, s:exp.slice(0, 4).map(d => d.no + " (" + fmt(d.end) + ")").join("، "), go:"docs" });
   const cf = S.E.filter(e => e.cf.length && RUN(e)).length; if (cf) A.push({ k:"bad", t:`${Math.round(cf / 2) || 1} تعارض في الأنشطة الجارية`, go:"acts", f:{ cf:1 } });
-  if (typeof SR !== "undefined" && SR.loaded !== false) { const d = dOf(TODAY); d.setDate(d.getDate() - ((d.getDay() + 2) % 7)); const fri = isoOf(d); const miss = [...S.khatibs.keys()].filter(k => !SR.rows.has(fri + "|" + k)).length; if (fri < TODAY && miss && S.khatibs.size) A.push({ k:"t1", t:`${miss} خطبة غير مسجلة لجمعة ${fmt(fri)}`, go:"rewards" }); }
+  if (typeof SR !== "undefined" && SR.loaded !== false) { const d = dOf(TODAY); d.setDate(d.getDate() - ((d.getDay() + 2) % 7)); const fri = isoOf(d); const miss = [...S.khatibs.keys()].filter(k => !SR.rows.has(fri + "|" + k)).length; if (fri < TODAY && miss && S.khatibs.size) A.push({ k:"t1", t:`${arCount(miss, "خطبة", { adj:"غير مسجل" })} لجمعة ${fmt(fri)}`, go:"rewards" }); }
   const today = S.E.filter(e => e.live && e.start <= TODAY && e.end >= TODAY && e.days.includes(dOf(TODAY).getDay())).length; A.push({ k:"ok", t:`${arCount(today, "نشاط")} اليوم`, go:"weekly" });
   return A;
 }
@@ -461,7 +461,7 @@ function voiceStart(target){
   const r = VREC = new SR_API(); r.lang = "ar-KW"; r.interimResults = true; r.continuous = false;
   const inp = $(target || "#br-q"); const btn = $("#br-mic"); btn?.classList.add("rec"); let fin = "";
   r.onresult = ev => { let t = ""; for (const x of ev.results) t += x[0].transcript; fin = t; if (inp) inp.value = t; };
-  r.onerror = ev => { toast(ev.error === "not-allowed" ? "اسمح للمتصفح باستخدام المايكروفون" : "لم أسمع جيداً، حاول مرة أخرى"); };
+  r.onerror = ev => { toast(ev.error === "not-allowed" ? "اسمح للمتصفح باستخدام المايكروفون" : "لم أسمع جيدًا، حاول مرة أخرى"); };
   r.onend = () => { VREC = null; btn?.classList.remove("rec"); if (fin.trim() && (target || "#br-q") === "#br-q") brSend(fin, cpNeedsData(fin)); };
   r.start(); toast("تكلّم الآن…");
 }
@@ -500,8 +500,8 @@ S.bk = null;
 async function bkLoad(){ if (S.bkBusy) return; S.bkBusy = true; const { data, error } = await sb.from("backups").select("id,at").order("at", { ascending:false }).limit(60); S.bkBusy = false; S.bk = error ? [] : data || []; if (S.view === "backups") render(); }
 function vBackups(){
   if (!S.bk) { bkLoad(); return `<div class="empty">جارٍ التحميل…</div>`; }
-  return odCard() + `<div class="toolbar"><span class="count">نسخة احتياطية تلقائية كل ليلة الساعة 3:00 ص، وتُحفظ آخر 45 يوماً</span><button class="btn btn-primary" type="button" data-bknow>نسخة احتياطية الآن</button></div>
-  <div class="panel"><div class="list">${S.bk.map(b => `<div class="li"><span><span class="t num">${new Date(b.at).toLocaleString("ar-KW", { dateStyle:"full", timeStyle:"short", hour12:true })}</span></span><button type="button" class="btn" data-bkxl="${b.id}">${icon("i-down")} تنزيل إكسل</button></div>`).join("") || `<div class="empty">لا توجد نسخ بعد</div>`}</div></div>`;
+  return odCard() + `<div class="toolbar"><span class="count">نسخة احتياطية تلقائية كل ليلة الساعة 3:00 ص، وتُحفظ آخر 45 يومًا</span><button class="btn btn-primary" type="button" data-bknow>نسخة احتياطية الآن</button></div>
+  <div class="panel"><div class="list">${S.bk.map(b => `<div class="li"><span><span class="t num">${fmtTime(b.at)}</span></span><button type="button" class="btn" data-bkxl="${b.id}">${icon("i-down")} تنزيل إكسل</button></div>`).join("") || `<div class="empty">لا توجد نسخ بعد</div>`}</div></div>`;
 }
 function bkBook(D){
   const wb = XLSX.utils.book_new(); wb.Workbook = { Views:[{ RTL:true }] };
@@ -515,9 +515,9 @@ async function bkXlsx(id){
   XLSX.writeFile(bkBook(data.data), `نسخة-احتياطية-${data.at.slice(0, 10)}.xlsx`);
 }
 
-/* =============== 10b) OneDrive: نسخة النظام كاملة تلقائياً (يوماً / يومين / أسبوع) =============== */
+/* =============== 10b) OneDrive: نسخة النظام كاملة تلقائيًا (يومًا / يومين / أسبوع) =============== */
 // يرفع إلى OneDrive (حساب الوزارة للمدير الذي ربطه) مجلد «إنجاز»: آخر نسخة إكسل + JSON كامل + ملفات النظام نفسه.
-// يعمل تلقائياً عند فتح النظام وكل ساعة ما دام مفتوحاً إذا حان الموعد. الإعداد مشترك في جدول settings (المفتاح onedrive).
+// يعمل تلقائيًا عند فتح النظام وكل ساعة ما دام مفتوحًا إذا حان الموعد. الإعداد مشترك في جدول settings (المفتاح onedrive).
 const OD = { scope:["Files.ReadWrite"], dir:"إنجاز", busy:false, cfg:null, err:"" };
 const OD_FREQ = { off:{ t:"متوقف", d:0 }, d1:{ t:"كل يوم", d:1 }, d2:{ t:"كل يومين", d:2 }, w1:{ t:"كل أسبوع", d:7 } };
 async function odCfgLoad(){ const { data } = await sb.from("settings").select("*").eq("key", "onedrive").maybeSingle(); OD.cfg = data?.value || { freq:"off", last:null, by:"", files:0 }; return OD.cfg; }
@@ -552,7 +552,7 @@ async function odRun(manual){
     for (const f of ["index.html", "auth.html", "manifest.webmanifest", "sw.js", "icon-v2-512.png", "jaliyat-copilot.zip"]) {
       try { const r = await fetch(f, { cache:"no-store" }); if (!r.ok) continue; await odPut(`${dir}/النظام/${f}`, await r.arrayBuffer(), r.headers.get("content-type") || "application/octet-stream"); n++; } catch (_) {}
     }
-    await odPut(`${dir}/اقرأني.txt`, new TextEncoder().encode(`نظام «إنجاز»، نسخة تلقائية من ${location.href.split("#")[0]}\nآخر تحديث: ${new Date().toLocaleString("ar-KW", { hour12:true })}\nالنسخ: مجلد «النسخ» (إكسل وJSON لكل يوم)، وملفات النظام في «النظام».\n`), "text/plain; charset=utf-8");
+    await odPut(`${dir}/اقرأني.txt`, new TextEncoder().encode(`نظام «إنجاز»، نسخة تلقائية من ${location.href.split("#")[0]}\nآخر تحديث: ${fmtTime(new Date())}\nالنسخ: مجلد «النسخ» (إكسل وJSON لكل يوم)، وملفات النظام في «النظام».\n`), "text/plain; charset=utf-8");
     await odCfgSave({ last:new Date().toISOString(), by:S.me?.name || S.me?.username || "", files:n + 1, acct:MS.account?.username || "" });
     if (manual) toast("حُدّثت نسخة إنجاز في OneDrive");
   } catch (e) { OD.err = msErr(e)?.t || String(e?.message || e); if (manual) toast(OD.err); console.warn("onedrive", e); }
@@ -568,10 +568,10 @@ async function odAuto(){
 }
 function odCard(){
   const c = OD.cfg; if (!c) { odCfgLoad().then(() => S.view === "backups" && render()); return `<div class="panel"><div class="empty">جارٍ تحميل إعداد OneDrive…</div></div>`; }
-  const last = c.last ? new Date(c.last).toLocaleString("ar-KW", { dateStyle:"full", timeStyle:"short", hour12:true }) : "لم تُرفع بعد";
-  const f = OD_FREQ[c.freq] || OD_FREQ.off, next = c.last && f.d ? new Date(new Date(c.last).getTime() + f.d * 864e5).toLocaleDateString("ar-KW", { dateStyle:"full" }) : "—";
+  const last = c.last ? fmtTime(c.last) : "لم تُرفع بعد";
+  const f = OD_FREQ[c.freq] || OD_FREQ.off, next = c.last && f.d ? fmt(isoOf(new Date(new Date(c.last).getTime() + f.d * 864e5))) : "—";
   return `<div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 6px">${icon("i-doc")} نسخة النظام في OneDrive</h3>
-  <p class="s" style="margin:0 0 10px">يرفع النظام كاملاً إلى مجلد «${OD.dir}» في OneDrive: آخر نسخة إكسل، ونسخة JSON كاملة لكل يوم، وملفات النظام نفسه. يتحدّث تلقائياً حسب المدة عند فتح النظام من هذا المتصفح.</p>
+  <p class="s" style="margin:0 0 10px">يرفع النظام كاملًا إلى مجلد «${OD.dir}» في OneDrive: آخر نسخة إكسل، ونسخة JSON كاملة لكل يوم، وملفات النظام نفسه. يتحدّث تلقائيًا حسب المدة عند فتح النظام من هذا المتصفح.</p>
   <div class="toolbar" style="flex-wrap:wrap;gap:8px">${Object.entries(OD_FREQ).map(([k, v]) => `<button type="button" class="btn ${c.freq === k ? "btn-primary" : ""}" data-odfreq="${k}">${v.t}</button>`).join("")}
   <button type="button" class="btn" data-odnow ${OD.busy ? "disabled" : ""}>${OD.busy ? "جارٍ الرفع…" : "رفع الآن"}</button></div>
   <div class="list" style="margin-top:8px"><div class="li"><span class="t">آخر رفع</span><span class="num">${esc(last)}${c.by ? " · " + esc(c.by) : ""}</span></div><div class="li"><span class="t">الرفع القادم</span><span class="num">${esc(next)}</span></div>${c.acct ? `<div class="li"><span class="t">الحساب</span><span class="num">${esc(c.acct)}</span></div>` : ""}</div>
@@ -602,7 +602,7 @@ palAll = function(){
   add("التقرير الشهري (Word)", "تقرير رسمي للشهر الحالي", "i-doc", () => reportDownload(), "تقرير شهري ورد word");
   add("الجدول الأسبوعي للطباعة", "", "i-cal", () => go("weekly"), "اسبوع جدول طباعه pdf");
   if (hasBridge()) add("أمر صوتي لـ Copilot", "تكلّم بالعربي وينفذ", "i-mic", () => { go("copilot"); setTimeout(() => voiceStart(), 800); }, "صوت مايك تكلم");
-  if (S.canWrite) add("استقبال طلب من صور", "يحلل ويفرز ويدخل تلقائياً", "i-cam", () => intakeOpen(), "طلب وارد صوره pdf");
+  if (S.canWrite) add("استقبال طلب من صور", "يحلل ويفرز ويدخل تلقائيًا", "i-cam", () => intakeOpen(), "طلب وارد صوره pdf");
   for (const r of S.reqs.slice(0, 200)) A.push({ g:"الطلبات", t:r.data?.org || r.data?.subj || "طلب", s:[r.status, r.data?.comm, r.data?.coord].filter(Boolean).join(" · "), ic:"i-inbox", run:() => reqForm(r.id), txt:[r.data?.org, r.data?.comm, r.data?.coord, r.data?.subj, r.status].join(" ") });
   return A;
 };

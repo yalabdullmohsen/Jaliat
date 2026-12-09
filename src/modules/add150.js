@@ -4,11 +4,7 @@
    وبطاقات بأيقونة دائرية بلون الدرجة وعنوان بسطر ووصف بسطرين ووقت نسبي ونقطة غير المقروء فقط، وتجميع حسب الدرجة، ودمج المتشابه.
    تأخّر المهمة يُحسب الآن من المهمة نفسها لا من نص الإشعار (كان «متأخرة 1 يوم» يبقى بعد شهر لأن النص يُكتب يوم الإنشاء). */
 const NT_TIERS = [["urgent", "عاجل", "--bad"], ["action", "يحتاج إجراء", "--gold"], ["info", "للعلم", "--n2"]];
-const ntRel = iso => { const s = (Date.now() - new Date(iso)) / 1000, d = Math.floor(s / 86400);
-  if (s < 60) return "الآن"; if (s < 3600) { const m = Math.round(s / 60); return m === 1 ? "قبل دقيقة" : m === 2 ? "قبل دقيقتين" : `قبل ${m} ${m <= 10 ? "دقائق" : "دقيقة"}`; }
-  if (s < 86400) { const h = Math.round(s / 3600); return h === 1 ? "قبل ساعة" : h === 2 ? "قبل ساعتين" : `قبل ${h} ${h <= 10 ? "ساعات" : "ساعة"}`; }
-  if (d === 1) return "أمس"; if (d === 2) return "قبل يومين"; if (d <= 10) return `قبل ${arCount(d, "يوم")}`; if (d < 30) return `قبل ${arCount(d, "يوم")}`;
-  const mo = Math.round(d / 30); return mo === 1 ? "قبل شهر" : mo === 2 ? "قبل شهرين" : `قبل ${arCount(mo, "شهر", { acc:1 })}`; };
+const ntRel = iso => arAgo(iso); /* v247: الدالة المركزية بدل الصياغة المكررة */
 /* المهمة الحية لإشعار مهمة: التأخر الآن، أو «أُنجزت»، أو «حُذفت» */
 const ntTask = n => { const m = String(n.link || "").match(/^#task:(.+)$/); return m ? (S.tasks || []).find(t => String(t.id) === m[1]) || null : undefined; };
 const NT_LATE = /\s*[،—-]?\s*متأخرة\s+\d+\s+يوم/;
@@ -24,7 +20,7 @@ function ntMerge(L){ const seen = new Set(), U = [];
   const by = new Map(); for (const n of U) { const k = n.kind + "|" + String(n.title || "").replace(/\d+/g, "#"); if (!by.has(k)) by.set(k, []); by.get(k).push(n); }
   return [...by.values()]; }
 const ntPlural = (G) => { const n0 = G[0], c = G.length, m = String(n0.title || "").match(/^مهمة متأخرة عند (.+)$/);
-  if (m) return c === 2 ? `مهمتان متأخرتان عند ${m[1]}` : `${c} ${c <= 10 ? "مهام متأخرة" : "مهمة متأخرة"} عند ${m[1]}`;
+  if (m) return `${arCount(c, "مهمة", { adj:"متأخر" })} عند ${m[1]}`;
   return `${n0.title} (${c})`; };
 function ntCard(n, col){ const b = ntBody(n);
   return `<button type="button" class="nt-i${n.read_at ? "" : " new"}" data-nlink="${esc(n.link || "")}" data-nid="${n.id}" style="--c:var(${col})">

@@ -8,11 +8,11 @@ const MIG = rd("docs/migrations/2026-12-01_portal_profile_update.sql");
 // آيبان المثال المنشور في سجل IBAN لدولة الكويت (ليس حسابًا حقيقيًا)
 const IBAN = "KW81CBKU0000000000001234560101";
 
-test("الرقم المدني 12 رقماً، ويقبل الأرقام العربية", () => {
+test("الرقم المدني 12 رقمًا، ويقبل الأرقام العربية", () => {
   assert.equal(PP.civilOk("999000000001"), true);
   assert.equal(PP.civilOk("٩٩٩٠٠٠٠٠٠٠٠١"), true);
-  assert.equal(PP.civilOk("99900000000"), false, "11 رقماً");
-  assert.equal(PP.civilOk("9990000000011"), false, "13 رقماً");
+  assert.equal(PP.civilOk("99900000000"), false, "11 رقمًا");
+  assert.equal(PP.civilOk("9990000000011"), false, "13 رقمًا");
 });
 
 test("الآيبان الكويتي: KW + 28 خانة (30) مع تحقق باقي القسمة على 97", () => {
@@ -20,7 +20,7 @@ test("الآيبان الكويتي: KW + 28 خانة (30) مع تحقق باق�
   assert.equal(PP.ibanOk("kw81 cbku 0000 0000 0000 1234 5601 01"), true, "المسافات والأحرف الصغيرة");
   assert.equal(PP.ibanOk("KW82CBKU0000000000001234560101"), false, "رقم التحقق خطأ");
   assert.equal(PP.ibanOk("KW81CBKU000000000000123456010"), false, "29 خانة");
-  assert.equal(PP.ibanOk("SA0380000000608010167519"), false, "ليس كويتياً");
+  assert.equal(PP.ibanOk("SA0380000000608010167519"), false, "ليس كويتيًا");
 });
 
 test("الهاتف الكويتي 8 أرقام، ويُحذف 965", () => {
@@ -39,13 +39,13 @@ test("الاسم عربي أو لاتيني بلا أرقام", () => {
   assert.equal(PP.nameOk("     "), false);
 });
 
-test("الطلب: الحقول المتغيرة فقط، والشيخ لا يُرسل آيباناً", () => {
+test("الطلب: الحقول المتغيرة فقط، والشيخ لا يُرسل آيبانًا", () => {
   const cur = { name: "Test Sheikh", phone: "55500001" };
   assert.deepEqual(PP.build({ name: "Test Sheikh", phone: "55500001" }, cur, false), { err: "لم تغيّر أي بيان" });
   assert.deepEqual(PP.build({ phone: "+965 6000 0001" }, cur, false), { p: { phone: "60000001" } });
   assert.deepEqual(PP.build({ iban: IBAN }, cur, false), { err: "الآيبان للخطيب فقط" }, "الشيخ: الآيبان مرفوض");
   assert.deepEqual(PP.build({ iban: IBAN.toLowerCase() }, cur, true), { p: { iban: IBAN } }, "الخطيب: مقبول");
-  assert.equal(PP.build({ civil: "123" }, cur, true).err, "الرقم المدني 12 رقماً");
+  assert.equal(PP.build({ civil: "123" }, cur, true).err, "الرقم المدني 12 رقمًا");
   assert.equal(PP.build({ iban: "KW00" }, cur, true).err, "الآيبان غير صحيح: KW ثم 28 خانة (30 خانة)");
 });
 

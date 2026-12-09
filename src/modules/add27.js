@@ -40,7 +40,7 @@ S.av.mosId = S.av.mosId || "";
 const avM = () => S.mosques.find(m => m.id === S.av.mosId) || null;
 function avAnswer(){
   const m = avM(), sl = avSlot(), d = S.av.date || TODAY, wd = dOf(d).getDay();
-  const when = `${d === TODAY ? "اليوم" : d === addDays(TODAY, 1) ? "غداً" : DAYS[wd]} ${fmt(d)} · ${S.av.time === "وقت محدد…" ? (S.av.from && S.av.to ? `${t12(S.av.from)}، ${t12(S.av.to)}` : "حدّد الساعة") : S.av.time}`;
+  const when = `${d === TODAY ? "اليوم" : d === addDays(TODAY, 1) ? "غدًا" : DAYS[wd]} ${fmt(d)} · ${S.av.time === "وقت محدد…" ? (S.av.from && S.av.to ? `${t12(S.av.from)}، ${t12(S.av.to)}` : "حدّد الساعة") : S.av.time}`;
   if (!m) return `<div class="avx-ans idle"><span class="avx-ic">؟</span><div><b>اختر المسجد</b><span>${esc(when)}</span></div></div>`;
   if (!sl) return `<div class="avx-ans idle"><span class="avx-ic">؟</span><div><b>حدّد الساعة</b><span>${esc(mosLabel(m))}</span></div></div>`;
   S.av.mos = mosLabel(m); S.av.lect = "";
@@ -59,7 +59,7 @@ function avPicks(){
 }
 function vAvail(){
   const a = S.av, m = avM();
-  const days = [["اليوم", TODAY], ["غداً", addDays(TODAY, 1)], ["بعد غد", addDays(TODAY, 2)]];
+  const days = [["اليوم", TODAY], ["غدًا", addDays(TODAY, 1)], ["بعد غد", addDays(TODAY, 2)]];
   const custom = !days.some(([, d]) => d === a.date);
   return `<div class="avx">
     <div class="avx-top" id="av-out">${avAnswer()}</div>

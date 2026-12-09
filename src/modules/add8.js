@@ -5,7 +5,7 @@ function sysMarkdown(){
   const T = (head, rows) => `| ${head.join(" | ")} |\n|${head.map(() => "---").join("|")}|\n` + rows.map(r => `| ${r.map(c).join(" | ")} |`).join("\n");
   const td = dOf(TODAY);
   const out = [`# بيانات نظام أنشطة الجاليات`, `وزارة الشؤون الإسلامية، إدارة العلاقات الخارجية، قسم الجاليات ورعاية المهتدين وطلبة البعوث.`,
-    `تاريخ الملف: ${DAYS[td.getDay()]} ${fmt(TODAY)} م، ${hijri(td)}. أسبوع العمل يبدأ السبت. الحالات محسوبة تلقائياً من التواريخ.`,
+    `تاريخ الملف: ${DAYS[td.getDay()]} ${fmt(TODAY)} م، ${hijri(td)}. أسبوع العمل يبدأ السبت. الحالات محسوبة تلقائيًا من التواريخ.`,
     `\n## ملخص\n- عدد الأنشطة: ${S.E.length} (جارية ${S.E.filter(RUN).length}، فيها تعارض ${conflicts().length})\n- مساجد خطبة الجمعة: ${S.khatibs.size}\n- الجاليات: ${commNames.length}\n- المساجد المسجلة: ${S.mosques.length}\n- الوثائق: ${S.docs.length}`,
     `\n## الأنشطة (${S.E.length})`, T(["الرقم", "النوع", "الجالية", "المسجد", "المنطقة", "المحافظة", "الأيام", "الوقت", "المحاضر", "العنوان", "من", "إلى", "الحالة", "رقم الوثيقة", "يتعارض مع", "ملاحظات"],
       [...S.E].sort((a, b) => a.n - b.n).map(e => [e.n, e.type, e.comm, e.mosName, e.area, e.gov, daysText(e), e.time, e.lect, e.title, fmt(e.start), fmt(e.end), e.st, e.doc, e.cf.map(x => "#" + x.o.n).join("، "), e.notes])),
@@ -19,7 +19,7 @@ function sysMarkdown(){
   if (typeof SR !== "undefined" && SR.rows?.size) out.push(`\n## سجل خطب الجمعة المسجل (آخر 3 أشهر)`, T(["الجمعة", "المسجد", "من ألقى الخطبة", "النوع", "المكافأة"], [...SR.rows.values()].filter(r => r.fri >= isoOf(new Date(td.getFullYear(), td.getMonth() - 3, 1))).map(r => [fmt(r.fri), S.khatibs.get(r.kh_id)?.mosque, r.name, ({ pri:"أساسي", bak:"احتياط", other:"بديل", none:"لم تُلقَ" })[r.who], r.amount])));
   return out.join("\n");
 }
-let PRIME_MSG = "مرفق ملف «بيانات نظام إنجاز» المفتوح أمامي الآن (الأنشطة والمساجد والجاليات والمحاضرون والخطباء والمنسقون والوثائق والملاحظات). اعتمد عليه كمصدر رئيسي في كل إجاباتك في هذه المحادثة، وعندما أقول «النظام» أو أسأل عن نشاط أو جالية أو مسجد أو خطيب أو منسق أو وثيقة فأقصد هذا الملف، ويمكنك أيضاً البحث في ملفاتي وبريدي عند الحاجة. أجب بالعربية بدقة واذكر أرقام الأنشطة والوثائق. لا تلخص الملف الآن، ورد فقط بعبارة: «تم استلام بيانات النظام ✓، اسألني ما تشاء».";
+let PRIME_MSG = "مرفق ملف «بيانات نظام إنجاز» المفتوح أمامي الآن (الأنشطة والمساجد والجاليات والمحاضرون والخطباء والمنسقون والوثائق والملاحظات). اعتمد عليه كمصدر رئيسي في كل إجاباتك في هذه المحادثة، وعندما أقول «النظام» أو أسأل عن نشاط أو جالية أو مسجد أو خطيب أو منسق أو وثيقة فأقصد هذا الملف، ويمكنك أيضًا البحث في ملفاتي وبريدي عند الحاجة. أجب بالعربية بدقة واذكر أرقام الأنشطة والوثائق. لا تلخص الملف الآن، ورد فقط بعبارة: «تم استلام بيانات النظام ✓، اسألني ما تشاء».";
 brPrime = function(){
   if (BR.primed) return; BR.primed = true;
   const f = $("#br-frame"); if (!f) return;
@@ -41,7 +41,7 @@ const _vCopilot8 = vCopilot;
 vCopilot = function(){
   let h = _vCopilot8();
   if (!hasBridge()) return h;
-  const upd = brV() < 1.1 ? `<div class="check warn" style="font-size:13px"><b>تحديث الجسر متاح (1.1)</b><span>يرفع ملف بيانات النظام كاملاً لـ Copilot ويعيد الردود للنظام. نزّل <a href="jaliyat-copilot.zip" download>الجسر الجديد</a>، استخرجه فوق المجلد القديم، ثم اضغط «إعادة تحميل» على الجسر في صفحة الملحقات.</span></div>` : "";
+  const upd = brV() < 1.1 ? `<div class="check warn" style="font-size:13px"><b>تحديث الجسر متاح (1.1)</b><span>يرفع ملف بيانات النظام كاملًا لـ Copilot ويعيد الردود للنظام. نزّل <a href="jaliyat-copilot.zip" download>الجسر الجديد</a>، استخرجه فوق المجلد القديم، ثم اضغط «إعادة تحميل» على الجسر في صفحة الملحقات.</span></div>` : "";
   const tools = `<div id="br-last" class="br-last"${BR.last && brV() >= 1.1 ? "" : " hidden"}><b>آخر رد من Copilot</b>
       <div class="br-acts"><button type="button" class="btn" data-brsave="mine">حفظ في ملاحظاتي الخاصة</button><button type="button" class="btn" data-brsave="team">حفظ كملاحظة للفريق</button><button type="button" class="btn" data-brsave="copy">نسخ</button></div></div>
     <button type="button" class="btn btn-ghost" id="br-reprime" title="أعد إرسال بيانات النظام المحدثة">${icon("i-down")} تحديث بيانات النظام لدى Copilot</button>`;
@@ -63,7 +63,7 @@ async function brSave(kind){
 function askAbout(text){ BR.pending = text; if (S.view !== "copilot") { closeDrawer(); go("copilot"); } else { brSend(text, false); BR.pending = ""; } }
 const _brPrime8 = brPrime;
 brPrime = function(){ _brPrime8(); if (BR.pending) { const t = BR.pending; BR.pending = ""; setTimeout(() => brSend(t, false), 1500); } };
-function actQuestion(e){ return `حلّل النشاط رقم ${e.n} في النظام: ${e.type} للجالية ${e.comm || "—"} في ${e.mosName || "مسجد غير محدد"} (${[e.area, e.gov].filter(Boolean).join("، ")}) يوم ${daysText(e)} ${e.time || ""}، المحاضر: ${e.lect || "—"}، الوثيقة: ${e.doc || "—"} (${fmt(e.start)} إلى ${fmt(e.end)})، الحالة: ${e.st}. تحقق من: صحة الموافقة وسريانها، أي تعارض مع أنشطة أخرى، ابحث في ملفاتي وبريدي عن كتاب الموافقة رقم ${e.doc || "—"}، واقترح ما يلزم.`; }
+function actQuestion(e){ return `حلّل النشاط رقم ${e.n} في النظام: ${e.type} للجالية ${e.comm || "—"} في ${e.mosName || "مسجد غير محدد"} (${[e.area, e.gov].filter(Boolean).join("، ")}) يوم ${daysText(e)} ${e.time || ""}، المحاضر: ${e.lect || "—"}، الوثيقة: ${e.doc || "—"} (${fmt(e.start)} إلى ${fmt(e.end)})، الحالة: ${arStatus(e.st)}. تحقق من: صحة الموافقة وسريانها، أي تعارض مع أنشطة أخرى، ابحث في ملفاتي وبريدي عن كتاب الموافقة رقم ${e.doc || "—"}، واقترح ما يلزم.`; }
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return;
   if (t.dataset.brsave) return brSave(t.dataset.brsave);
   if (t.id === "br-reprime") { BR.primed = false; brPrime(); return; }

@@ -4,6 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const ROOT = path.join(__dirname, "../..");
 const rd = (...p) => fs.readFileSync(path.join(ROOT, ...p), "utf8");
+const AR = (s => s.slice(s.indexOf("/* AR-COUNT-START */"), s.indexOf("/* AR-COUNT-END */")))(rd("src/modules/add241.js")); /* v247: arCount المركزية */
 const js = rd("src/modules/add237.js"), css = rd("src/modules/add237.css"), sql = rd("docs/migrations/2026-12-10_iban_review.sql");
 
 const ROWS = [
@@ -22,7 +23,7 @@ function sandbox(perms){
     rpcAll:(fn) => { calls.push(fn); return Promise.resolve({ data:ROWS }); },
     rpcList:(fn) => { calls.push(fn); return Promise.resolve({ data:fn === "iban_review" ? ROWS : null, error:null, complete:true }); }, rpcErr:(e, m) => m, /* v249 */
     document:{ addEventListener(){} } };
-  vm.createContext(ctx); vm.runInContext(js + ";this.BRV=BRV;this.vRH=()=>vRewardHist();this.bkrOpen=bkrOpen;this.bkrBody=bkrBody;this.bkrReason=bkrReason;", ctx);
+  vm.createContext(ctx); vm.runInContext(AR + "\n" + js + ";this.BRV=BRV;this.vRH=()=>vRewardHist();this.bkrOpen=bkrOpen;this.bkrBody=bkrBody;this.bkrReason=bkrReason;", ctx);
   return ctx;
 }
 
@@ -51,7 +52,7 @@ test("مع iban_view: الشريط بعدد الحالات المفتوحة وا
   assert.equal(c.vRH(), "<HIST>"); await new Promise(r => setImmediate(r));
   assert.deepEqual(c.calls, ["iban_review"]);
   const h = c.vRH();
-  assert.match(h, /data-bkropen/); assert.match(h, /حالة واحدة مفتوحة/); assert.match(h, /لم يجتز آيبانها الفحص/);
+  assert.match(h, /data-bkropen/); assert.match(h, /حالة (واحدة )?مفتوحة/); assert.match(h, /لم يجتز آيبانها الفحص/);
   const b = c.bkrBody();
   assert.match(b, /يحتاج تصحيح في سجل البنك/); assert.match(b, /السجل الحالي صالح — الخلل في التاريخي فقط/);
   assert.match(b, /عدد الخانات 29 بدل 30/); assert.match(b, /•••• 1111/);

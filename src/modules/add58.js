@@ -16,7 +16,7 @@ function cmForm(){ const groups = [...new Set(S.comms.map(c => c.group).filter(B
     ${fld("cm-l", "اللغة", `<input class="f" id="cm-l" placeholder="مثال: التاملية">`)}
     ${fld("cm-c", "اسم المنسق", `<input class="f" id="cm-c">`)}
     ${fld("cm-p", "هاتف المنسق", `<input class="f num" id="cm-p" inputmode="tel" dir="ltr">`)}
-    <span class="hint">اسم الجالية يُكتب تلقائياً «اللغة - المنسق»، ويُضاف المنسق إلى «المنسقون» معها.</span>`,
+    <span class="hint">اسم الجالية يُكتب تلقائيًا «اللغة - المنسق»، ويُضاف المنسق إلى «المنسقون» معها.</span>`,
     `<button class="btn btn-primary" data-cmsave>حفظ الجالية</button><button class="btn btn-ghost" data-close>إلغاء</button>`); }
 async function cmSave(btn){ const g0 = $("#cm-g").value, grp = g0 === "__new" ? $("#cm-gn").value.trim() : g0, lang = $("#cm-l").value.trim(), co = $("#cm-c").value.trim(), ph = $("#cm-p").value.replace(/\D/g, "");
   if (!grp || !lang || !co) return toast("اكتب المجموعة واللغة واسم المنسق"); if (ph && ph.length < 8) return toast("رقم الهاتف غير صحيح");

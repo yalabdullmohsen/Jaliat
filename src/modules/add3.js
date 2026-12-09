@@ -29,7 +29,7 @@ function prepImage(file){
 }
 const digits = s => String(s || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
 const DAYN = DAYS.map(norm);
-/* رأس جدول مسطَّح داخل نص الكتاب («الشيخ المسجد المنطقة اليوم التوقيت») ليس اسم شيخ: يُحذف قبل القراءة، وكلمات الرأس لا تُقبل اسماً أبداً */
+/* رأس جدول مسطَّح داخل نص الكتاب («الشيخ المسجد المنطقة اليوم التوقيت») ليس اسم شيخ: يُحذف قبل القراءة، وكلمات الرأس لا تُقبل اسمًا أبدًا */
 const HDR_ROW = /(?:اسم\s+)?(?:الشيخ|الشيح|المحاضر)?\s*(?:المسجد|الجامع)\s+المنطق[ةه]\s+اليوم\s+(?:التوقيت|الوقت|الموعد)/g, HDR_W = /^(?:الشيخ|الشيح|المسجد|الجامع|المنطق[ةه]|اليوم|التوقيت|الوقت|الموعد|اسم|م|ت|مسجد|جامع)$/;
 const lectOk = v => { const w = String(v || "").trim().split(/\s+/).filter(Boolean); return w.length >= 2 && !w.some(x => HDR_W.test(x)); };
 function parseLine(t, ctx){
@@ -37,7 +37,7 @@ function parseLine(t, ctx){
   const n = norm(t), k = nkey(t), out = {};
   const days = []; DAYN.forEach((d, i) => { const dd = d.replace(/^ال/, ""); if (n.includes(dd)) days.push(i); });
   if (/يومي/.test(n)) { out.daily = true; out.days = [0, 1, 2, 3, 4, 5, 6]; } else if (days.length) out.days = [...new Set(days)];
-  const tm = /الفجر|الصبح/.test(n) ? "بعد صلاة الفجر" : /المغرب\s*(?:الى|الي|حتى|حتي)\s*(?:اذان\s*)?(?:صلا[ةه]\s*)?العشاء/.test(n) ? "بعد صلاة المغرب" : /بين المغرب والعشاء/.test(n) ? "بين المغرب والعشاء" : /العشاء/.test(n) ? "بعد صلاة العشاء" : /المغرب/.test(n) ? "بعد صلاة المغرب" : /العصر/.test(n) ? "بعد صلاة العصر" : /صلاه الجمعه/.test(n) ? "بعد صلاة الجمعة" : /صباح/.test(n) ? "صباحاً" : "";
+  const tm = /الفجر|الصبح/.test(n) ? "بعد صلاة الفجر" : /المغرب\s*(?:الى|الي|حتى|حتي)\s*(?:اذان\s*)?(?:صلا[ةه]\s*)?العشاء/.test(n) ? "بعد صلاة المغرب" : /بين المغرب والعشاء/.test(n) ? "بين المغرب والعشاء" : /العشاء/.test(n) ? "بعد صلاة العشاء" : /المغرب/.test(n) ? "بعد صلاة المغرب" : /العصر/.test(n) ? "بعد صلاة العصر" : /صلاه الجمعه/.test(n) ? "بعد صلاة الجمعة" : /صباح/.test(n) ? "صباحًا" : "";
   if (tm) out.time = tm; else { const m = t.match(/(\d{1,2}[:.]\d{2})\s*(?:-|–|إلى|الى|حتى)\s*(\d{1,2}[:.]\d{2})\s*(ص|م|مساء|صباحا)?/); if (m) out.time = `من ${m[1].replace(".", ":")} إلى ${m[2].replace(".", ":")}${m[3] ? " " + (m[3][0] === "ص" ? "ص" : "م") : ""}`; }
   let best = null; for (const m of S.mosques) { const mk = nkey(m.name); if (mk.length >= 4 && k.includes(mk) && (!best || mk.length > nkey(best.name).length)) best = m; }
   if (best) { out.mosque = best.id; out.gov = best.gov || ""; }
@@ -102,7 +102,7 @@ function ocrPick(){
 }
 async function ocrRun(file){
   if (!S.canWrite) return toast("صلاحيتك عرض فقط");
-  openDrawer("إضافة نشاط من صورة", `<div class="ocr-wait"><div id="ocr-prev" class="ocr-prev"></div><b id="ocr-st">جارٍ تجهيز الصورة…</b><div class="ocr-bar"><i id="ocr-p" style="width:3%"></i></div><span class="hint">القراءة تتم داخل جهازك مجاناً. أول مرة تحتاج دقيقة لتحميل أداة القراءة العربية، وبعدها تصبح أسرع.</span></div>`, `<button class="btn btn-ghost" data-close>إلغاء</button>`);
+  openDrawer("إضافة نشاط من صورة", `<div class="ocr-wait"><div id="ocr-prev" class="ocr-prev"></div><b id="ocr-st">جارٍ تجهيز الصورة…</b><div class="ocr-bar"><i id="ocr-p" style="width:3%"></i></div><span class="hint">القراءة تتم داخل جهازك مجانًا. أول مرة تحتاج دقيقة لتحميل أداة القراءة العربية، وبعدها تصبح أسرع.</span></div>`, `<button class="btn btn-ghost" data-close>إلغاء</button>`);
   S.form = { kind:"ocr" };
   try {
     const { canvas, preview } = await prepImage(file);
@@ -124,11 +124,11 @@ function ocrNote(){
   const o = S.ocr; if (!o || !$(".drawer-b")) return;
   $(".drawer-b").insertAdjacentHTML("afterbegin", `<details class="ocr-src"><summary>${icon("i-cam", 15)} عُبّئ من صورة، اضغط لعرض الصورة والنص المقروء</summary><img src="${o.preview}" alt=""><pre>${esc(o.text.trim())}</pre></details>`);
   const miss = []; const v = readAct(); if (!v.comm) miss.push("الجالية"); if (!v.mosque) miss.push("المسجد"); if (!v.days.length) miss.push("اليوم"); if (!v.lect) miss.push("المحاضر");
-  if (miss.length) $(".ocr-src").insertAdjacentHTML("afterend", `<div class="check warn"><b>أكمل يدوياً</b><span>لم يُتعرّف من الصورة على: ${miss.join("، ")}</span></div>`);
+  if (miss.length) $(".ocr-src").insertAdjacentHTML("afterend", `<div class="check warn"><b>أكمل يدويًا</b><span>لم يُتعرّف من الصورة على: ${miss.join("، ")}</span></div>`);
 }
 function ocrReview(){
   const o = S.ocr; S.form = { kind:"ocr" };
-  const line = a => [a.comm, a.mosque ? "مسجد " + (mosBy[a.mosque]?.name || "") : "", a.daily ? "يومياً" : (a.days || []).map(d => DAYS[d]).join("، "), a.time, a.lect].filter(Boolean).join(" · ");
+  const line = a => [a.comm, a.mosque ? "مسجد " + (mosBy[a.mosque]?.name || "") : "", a.daily ? "يوميًا" : (a.days || []).map(d => DAYS[d]).join("، "), a.time, a.lect].filter(Boolean).join(" · ");
   openDrawer(`تعرّفتُ على ${arCount(o.acts.length, "نشاط", { acc:1 })} في الصورة`, `
     <div class="ocr-prev sm"><img src="${o.preview}" alt=""></div>
     <div class="hint">حدّد الأنشطة المراد إضافتها. البيانات المشتركة: ${esc([o.acts[0].type, o.acts[0].doc ? "وثيقة " + o.acts[0].doc : "", o.acts[0].start ? fmt(o.acts[0].start) + " ← " + fmt(o.acts[0].end) : ""].filter(Boolean).join(" · "))}</div>
@@ -138,7 +138,7 @@ function ocrReview(){
 }
 async function ocrAddAll(){
   const o = S.ocr; const sel = [...document.querySelectorAll("[data-oc]")].filter(x => x.checked).map(x => o.acts[+x.dataset.oc]);
-  if (!sel.length) return toast("حدّد نشاطاً واحداً على الأقل");
+  if (!sel.length) return toast("حدّد نشاطًا واحدًا على الأقل");
   const bad = sel.filter(a => !a.comm); if (bad.length) return toast("الجالية غير معروفة، اضغط «مراجعة» واخترها");
   const b = $("#ocr-addall"); b.disabled = true;
   let n = Math.max(0, ...[...S.acts.values()].map(a => a.n || 0));
@@ -159,4 +159,4 @@ document.addEventListener("paste", ev => {
 });
 /* "from photo" button inside the new-activity form */
 const _actForm3 = actForm;
-actForm = function(id, preset){ _actForm3(id, preset); if (!id && S.form?.kind === "act" && S.canWrite && !preset) $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<button type="button" class="ocr-cta" data-ocr>${icon("i-cam", 20)}<span><b>عندك صورة الكتاب أو الإعلان؟</b><br><span class="s">صوّرها وأنا أعبّئ البيانات تلقائياً</span></span></button>`); };
+actForm = function(id, preset){ _actForm3(id, preset); if (!id && S.form?.kind === "act" && S.canWrite && !preset) $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<button type="button" class="ocr-cta" data-ocr>${icon("i-cam", 20)}<span><b>عندك صورة الكتاب أو الإعلان؟</b><br><span class="s">صوّرها وأنا أعبّئ البيانات تلقائيًا</span></span></button>`); };

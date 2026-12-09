@@ -7,7 +7,8 @@ const NK = [
   ["mention", "ذكري في تعليق"], ["comment", "تعليق على ما عدّلته"], ["act_changed", "تعديل أو حذف نشاط عدّلته"], ["note_new", "ملاحظات الفريق الجديدة"],
   ["booking_new", "حجوزات القاعات الجديدة"], ["booking_changed", "تعديل على حجوزاتي"], ["booking_today", "تذكير بحجوزات اليوم والمبدئية"],
   ["doc_expiring", "موافقات تقترب من الانتهاء (14/7/3/1 يوم)"], ["sermon_missing", "خطب جمعة غير مسجلة", true]];
-const ago = iso => { const s = (Date.now() - new Date(iso)) / 1000; return s < 60 ? "الآن" : s < 3600 ? `قبل ${Math.round(s / 60)} د` : s < 86400 ? `قبل ${Math.round(s / 3600)} س` : fmtTime(iso); };
+/* v247: الوقت النسبي من الدالة المركزية arAgo (add241) */
+const ago = iso => arAgo(iso);
 
 /* ---------- deep links (#req:id, #act:id, #task:id, #bk:id, #doc:no, #view) ---------- */
 function openLink(h){
@@ -74,7 +75,7 @@ function nSettings(){
   $("#bell-pop")?.remove(); S.form = { kind:"nset" };
   const off = new Set(S.prefs.off || []);
   openDrawer("إعدادات الإشعارات", `
-    <div class="check ${S.push.on ? "ok" : "warn"}"><b>${S.push.on ? "الإشعارات مفعّلة على هذا الجهاز ✓" : "الإشعارات غير مفعّلة على هذا الجهاز"}</b><span>${S.push.sup ? (S.push.on ? "تصلك التنبيهات حتى والنظام مغلق. فعّلها أيضاً على جوالك وأي جهاز آخر تستخدمه." : Notification.permission === "denied" ? "المتصفح يمنع الإشعارات: اضغط على القفل بجانب الرابط ← الإشعارات ← سماح، ثم حدّث الصفحة." : "اضغط «تفعيل» واختر «سماح».") : "هذا المتصفح لا يدعم الإشعارات. على الآيفون: ثبّت النظام على الشاشة الرئيسية (مشاركة ← إضافة للشاشة الرئيسية) ثم افتحه منها."}</span>
+    <div class="check ${S.push.on ? "ok" : "warn"}"><b>${S.push.on ? "الإشعارات مفعّلة على هذا الجهاز ✓" : "الإشعارات غير مفعّلة على هذا الجهاز"}</b><span>${S.push.sup ? (S.push.on ? "تصلك التنبيهات حتى والنظام مغلق. فعّلها أيضًا على جوالك وأي جهاز آخر تستخدمه." : Notification.permission === "denied" ? "المتصفح يمنع الإشعارات: اضغط على القفل بجانب الرابط ← الإشعارات ← سماح، ثم حدّث الصفحة." : "اضغط «تفعيل» واختر «سماح».") : "هذا المتصفح لا يدعم الإشعارات. على الآيفون: ثبّت النظام على الشاشة الرئيسية (مشاركة ← إضافة للشاشة الرئيسية) ثم افتحه منها."}</span>
       <span class="br-acts">${!S.push.on && S.push.sup ? `<button type="button" class="btn btn-primary" data-pushon>تفعيل على هذا الجهاز</button>` : ""}<button type="button" class="btn" data-ntest>إرسال إشعار تجربة</button></span></div>
     <div class="fld"><label>اختر ما يصلك</label><div class="nk">${NK.filter(k => !k[2] || S.admin).map(([k, l]) => `<label><input type="checkbox" data-nk="${k}"${off.has(k) ? "" : " checked"}> ${esc(l)}</label>`).join("")}</div></div>
     <span class="hint">كل شخص يصله ما يخصه فقط: طلباته، مهامه، تعليقات عليه، وحجوزاته. ملخص الصباح يصل الساعة 8:00 ص.</span>`,
@@ -215,7 +216,7 @@ vCopilot = function(){
       <li>فعّل <b>وضع المطوّر</b> (أسفل يمين الصفحة).</li>
       <li>اضغط <b>«تحميل ملحق لم يتم فك حزمته»</b> واختر مجلد <b dir="ltr">jaliyat-copilot</b> المستخرج.</li>
       <li>ارجع هنا واضغط <button type="button" class="btn btn-ghost" onclick="location.reload()">تحديث الصفحة</button>، يظهر Copilot داخل النظام بحساب الوزارة.</li></ol>
-    <span class="hint">بعد التثبيت تختفي هذه الخطوات، وكل التحديثات القادمة تصل تلقائياً. يعمل على Microsoft Edge أو Google Chrome على الكمبيوتر.</span>
+    <span class="hint">بعد التثبيت تختفي هذه الخطوات، وكل التحديثات القادمة تصل تلقائيًا. يعمل على Microsoft Edge أو Google Chrome على الكمبيوتر.</span>
   </div></div><details class="cp-alt"><summary>بدون تثبيت: تسجيل الدخول بمايكروسوفت والبحث في ملفاتك</summary>${vCopilotMS()}</details></div>`;
 };
 
@@ -280,7 +281,7 @@ function cfBulk(){
   S.cfP = P;
 }
 async function cfCreate(){
-  const sel2 = [...document.querySelectorAll("[data-cfi]")].filter(x => x.checked).map(x => S.cfP[+x.dataset.cfi]); if (!sel2.length) return toast("حدّد تعارضاً واحداً على الأقل");
+  const sel2 = [...document.querySelectorAll("[data-cfi]")].filter(x => x.checked).map(x => S.cfP[+x.dataset.cfi]); if (!sel2.length) return toast("حدّد تعارضًا واحدًا على الأقل");
   const who = $("#cf-who").value, due = $("#cf-due").value || null;
   const rows = sel2.map(x => ({ title:`حل تعارض النشاط #${x.a.n} مع #${x.b.n}`, details:`${x.k === "lect" ? "نفس المحاضر" : "نفس المسجد"} في نفس الوقت.\n#${x.a.n}: ${x.a.comm}، ${x.a.mosName}، ${daysText(x.a)} ${x.a.time || ""}، ${x.a.lect || ""}\n#${x.b.n}: ${x.b.comm}، ${x.b.mosName}، ${daysText(x.b)} ${x.b.time || ""}، ${x.b.lect || ""}\nالمطلوب: التنسيق وتعديل أحدهما.`, assignee:who, due, prio:"عالية", link:`#act:${x.a.id}` }));
   const { data, error } = await sb.from("tasks").insert(rows).select(); if (error) return writeFail(error);
@@ -380,27 +381,27 @@ function mobCopilot(){
     <div class="cp-chips">${CP_PROMPTS.slice(0, 6).map((p, i) => `<button type="button" data-mobp="${i}">${esc(p[0])}</button>`).join("")}</div>
     <div class="cp-mstep"><b>2</b><span>أرسله لـ Copilot مع بيانات النظام</span></div>
     <button type="button" class="btn btn-primary btn-lg" data-mobgo>${icon("i-spark")} إرسال إلى Copilot</button>
-    <span class="hint">${navigator.canShare ? "تظهر قائمة المشاركة: اختر تطبيق «Microsoft 365 Copilot» أو «Copilot». الملف والسؤال يُرسلان معاً." : "يُنسخ السؤال مع بيانات النظام ويفتح Copilot، الصق (لصق) واضغط إرسال."}</span>
-    <div class="cp-mstep"><b>3</b><span>إذا طلبت تعديلاً: انسخ رد Copilot والصقه هنا لينفّذه النظام</span></div>
+    <span class="hint">${navigator.canShare ? "تظهر قائمة المشاركة: اختر تطبيق «Microsoft 365 Copilot» أو «Copilot». الملف والسؤال يُرسلان معًا." : "يُنسخ السؤال مع بيانات النظام ويفتح Copilot، الصق (لصق) واضغط إرسال."}</span>
+    <div class="cp-mstep"><b>3</b><span>إذا طلبت تعديلًا: انسخ رد Copilot والصقه هنا لينفّذه النظام</span></div>
     <textarea class="f" id="mob-r" rows="3" placeholder="الصق رد Copilot هنا…"></textarea>
     <button type="button" class="btn" data-mobrun>تنفيذ الأوامر من الرد</button>
     <div id="cpx"></div>
   </div></div>`;
 }
-function mobPrompt(q){ return `${PRIME_MSG.replace("لا تلخص الملف الآن، ورد فقط بعبارة: «تم استلام بيانات النظام ✓، اسألني ما تشاء».", "")}\n\nسؤالي/أمري: ${q}\n\nملاحظة: إذا كان طلبي تعديلاً على النظام فضع كتلة jaliyat-actions في نهاية ردك لأنسخها إلى النظام.`; }
+function mobPrompt(q){ return `${PRIME_MSG.replace("لا تلخص الملف الآن، ورد فقط بعبارة: «تم استلام بيانات النظام ✓، اسألني ما تشاء».", "")}\n\nسؤالي/أمري: ${q}\n\nملاحظة: إذا كان طلبي تعديلًا على النظام فضع كتلة jaliyat-actions في نهاية ردك لأنسخها إلى النظام.`; }
 async function mobSend(){
-  const q = ($("#mob-q")?.value || "").trim(); if (!q) return toast("اكتب سؤالك أولاً");
+  const q = ($("#mob-q")?.value || "").trim(); if (!q) return toast("اكتب سؤالك أولًا");
   const text = mobPrompt(q), md = sysMarkdown();
   const file = new File([md], `بيانات-نظام-إنجاز-${TODAY}.txt`, { type:"text/plain" });
   if (navigator.canShare && navigator.canShare({ files:[file] })) {
-    try { await cpCopy(text); await navigator.share({ files:[file], text, title:"إنجاز → Copilot" }); return toast("اختر Copilot، والسؤال منسوخ أيضاً إن احتجته"); } catch (e) { if (e?.name === "AbortError") return; }
+    try { await cpCopy(text); await navigator.share({ files:[file], text, title:"إنجاز → Copilot" }); return toast("اختر Copilot، والسؤال منسوخ أيضًا إن احتجته"); } catch (e) { if (e?.name === "AbortError") return; }
   }
   const ok = await cpCopy(`${text}\n\n${cpData(q, 12000)}`);
   toast(ok ? "نُسخ السؤال مع البيانات، الصقه في Copilot" : "تعذّر النسخ");
   window.open("https://m365.cloud.microsoft/chat/", "_blank", "noopener");
 }
 function mobRun(){
-  const acts = findActions(String($("#mob-r")?.value || "")); if (!acts.length) return toast("لم أجد أوامر في الرد، تأكد أنك نسخت الرد كاملاً");
+  const acts = findActions(String($("#mob-r")?.value || "")); if (!acts.length) return toast("لم أجد أوامر في الرد، تأكد أنك نسخت الرد كاملًا");
   CPX.list = acts.map(a => ({ a })); cpxRender(); $("#cpx")?.scrollIntoView({ behavior:"smooth", block:"center" });
 }
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return;

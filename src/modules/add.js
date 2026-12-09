@@ -30,7 +30,7 @@ document.addEventListener("visibilitychange", async () => {
   const away = hiddenAt ? Date.now() - hiddenAt : 0; hiddenAt = 0;
   if (S.ready && away > 120000) { try { await loadAll(); live(); schedule(); loadAudit(); loadProfiles(); joinPresence(); } catch(e) { console.error(e); } }
 });
-const TBL_AR = { acts:"نشاطاً", khatibs:"بيانات خطيب", notes:"ملاحظة", refs:"سجلاً" };
+const TBL_AR = { acts:"نشاطًا", khatibs:"بيانات خطيب", notes:"ملاحظة", refs:"سجلًا" };
 function onRemote(t, p){
   if (!S.ready || p.eventType === "DELETE") return;
   const row = p.new || {}; const by = row.updated_by;
@@ -63,7 +63,7 @@ function smartInsights(){
   if (run.length) {
     const byDay = WEEK.map(d => [d, run.filter(e => e.days.includes(d)).length]);
     const min = byDay.reduce((a, b) => b[1] < a[1] ? b : a), max = byDay.reduce((a, b) => b[1] > a[1] ? b : a);
-    out.push({ lv:"ok", ic:"✦", t:`أنسب يوم لجدولة نشاط جديد: ${DAYS[min[0]]}`, s:`أنشطته الجارية ${min[1]} فقط، والأكثر ازدحاماً ${DAYS[max[0]]} (${max[1]})`, go:"cal" });
+    out.push({ lv:"ok", ic:"✦", t:`أنسب يوم لجدولة نشاط جديد: ${DAYS[min[0]]}`, s:`أنشطته الجارية ${min[1]} فقط، والأكثر ازدحامًا ${DAYS[max[0]]} (${max[1]})`, go:"cal" });
     const lc = {}; run.forEach(e => (e.lect || "").split(" / ").filter(Boolean).forEach(l => lc[l] = (lc[l] || 0) + 1));
     const busy = Object.entries(lc).filter(([, n]) => n >= 4).sort((a, b) => b[1] - a[1]);
     if (busy.length) out.push({ lv:"info", ic:"i-mic", t:`أكثر المحاضرين أنشطة: ${busy[0][0]} (${busy[0][1]})`, s:busy.length > 1 ? `و${busy.length - 1} آخرون لديهم 4 أنشطة جارية أو أكثر` : "", go:"acts", f:F0({ q:busy[0][0] }) });
@@ -111,7 +111,7 @@ function vHome(){
         ${today.length > 14 ? `<div class="panel-b"><button class="btn btn-ghost" data-go="cal">عرض الكل (${today.length})</button></div>` : ""}</div>
     </div>
     <div class="home-col">
-      <div class="panel"><div class="panel-h"><h3>رؤى ذكية</h3><span class="spark">تُحدَّث تلقائياً</span></div>
+      <div class="panel"><div class="panel-h"><h3>رؤى ذكية</h3><span class="spark">تُحدَّث تلقائيًا</span></div>
         <div class="list ins">${ins.map(x => `<button class="li"${goAttrs(x)}><span class="ic ${x.lv}">${/^i-/.test(x.ic) ? icon(x.ic, 15) : esc(x.ic)}</span><span><span class="t">${esc(x.t)}</span>${x.s ? `<br><span class="s">${esc(x.s)}</span>` : ""}</span><span class="go">‹</span></button>`).join("")}</div></div>
       <div class="panel"><div class="panel-h"><h3>حسب النوع</h3></div><div class="panel-b bars">
         ${t.map(([x, n]) => `<div class="bar"><span>${typeChip(x)}</span><span class="track"><i style="width:${E.length ? n / E.length * 100 : 0}%;background:var(--${TK[x]})"></i></span><span class="v">${n}</span></div>`).join("")}
@@ -122,7 +122,7 @@ function vHome(){
       <div class="panel"><div class="panel-h"><h3>آخر التعديلات</h3><button class="btn btn-ghost" data-go="audit">السجل الكامل</button></div><div class="list">
         ${S.audit.slice(0, 6).map(x => `<div class="li"><span class="chip ${({ INSERT:"ok", UPDATE:"gold", DELETE:"bad" })[x.action]}">${({ INSERT:"إضافة", UPDATE:"تعديل", DELETE:"حذف" })[x.action] || ""}</span><span><span class="t">${esc(whoName(x.user_id))}</span><br><span class="s">${esc(x.summary || "")}</span></span><span class="s num">${fmtTime(x.at)}</span></div>`).join("") || `<div class="empty">لا تعديلات بعد</div>`}
       </div></div>
-      ${expDocs.length ? `<div class="panel"><div class="panel-h"><h3>وثائق تنتهي قريباً</h3></div><div class="list">${expDocs.slice(0, 5).map(d => `<button class="li" data-open="doc:${esc(d.no)}"><span class="n">${esc(d.no)}</span><span class="s">${esc(d.subj)}</span><span class="chip warn">${arCount(diffDays(TODAY, d.end), "يوم")}</span></button>`).join("")}</div></div>` : ""}
+      ${expDocs.length ? `<div class="panel"><div class="panel-h"><h3>وثائق تنتهي قريبًا</h3></div><div class="list">${expDocs.slice(0, 5).map(d => `<button class="li" data-open="doc:${esc(d.no)}"><span class="n">${esc(d.no)}</span><span class="s">${esc(d.subj)}</span><span class="chip warn">${arCount(diffDays(TODAY, d.end), "يوم")}</span></button>`).join("")}</div></div>` : ""}
     </div>
   </div></div>`;
 }
@@ -157,7 +157,7 @@ function vActs(){
     <select class="f" data-fk="comm">${opts(commNames, f.comm, "كل الجاليات")}</select>
     <select class="f" data-fk="gov">${opts(GOVS, f.gov, "كل المحافظات")}</select>
     <select class="f" data-fk="day">${opts(WEEK.map(d => [String(d), DAYS[d]]), f.day, "كل الأيام")}</select>
-    <select class="f" data-fk="st">${opts([["run", "الجارية"], ["ينتهي قريباً", "تنتهي قريباً"], ["قادم", "القادمة"], ["منتهٍ", "المنتهية"], ["cf", "فيها تعارض"], ["miss", "بياناتها ناقصة"]], f.st, "كل الحالات")}</select>
+    <select class="f" data-fk="st">${opts([["run", "الجارية"], ["ينتهي قريباً", "تنتهي قريبًا"], ["قادم", "القادمة"], ["منتهٍ", "المنتهية"], ["cf", "فيها تعارض"], ["miss", "بياناتها ناقصة"]], f.st, "كل الحالات")}</select>
     ${any ? `<button class="btn btn-ghost" data-go="acts" data-f="${esc(JSON.stringify(F0({})))}">مسح الفلاتر</button>` : ""}
     <button class="btn btn-ghost" data-xf>${icon("i-down")}تصدير النتائج</button>
     <span class="count">${list.length} من ${S.E.length}</span>
@@ -249,7 +249,7 @@ function palAll(){
   const A = [];
   const act = (t, s, ic, run, kw = "") => A.push({ g:"إجراءات", t, s, ic, run, txt:t + " " + kw });
   if (S.canWrite) act("إضافة نشاط جديد", "اختصار: N", "i-plus", () => actForm(), "اضافه جديد نشاط درس دوره محاضره");
-  if (S.canWrite) act("إضافة نشاط من صورة", "صوّر الكتاب أو الإعلان وتُعبّأ البيانات تلقائياً", "i-cam", () => ocrPick(), "صوره كاميرا تصوير مسح");
+  if (S.canWrite) act("إضافة نشاط من صورة", "صوّر الكتاب أو الإعلان وتُعبّأ البيانات تلقائيًا", "i-cam", () => ocrPick(), "صوره كاميرا تصوير مسح");
   if (S.canWrite) act("ملاحظة جديدة", "", "i-note", () => noteForm());
   if (S.canWrite) act("إضافة خطيب جمعة", "", "i-mic", () => khForm());
   act("تصدير كل البيانات إلى إكسل", "", "i-down", exportXlsx, "excel اكسل تنزيل");
@@ -296,7 +296,7 @@ function openPal(){
   if (!S.me || PAL.open) return;
   PAL.open = true;
   const w = document.createElement("div"); w.className = "pal-scrim"; w.id = "pal";
-  w.innerHTML = `<div class="pal" role="dialog" aria-modal="true" aria-label="البحث الذكي"><div class="pal-in">${icon("i-search", 20)}<input id="pal-q" placeholder="ابحث في كل شيء أو اكتب سؤالاً للمساعد…" autocomplete="off" spellcheck="false"><span class="kbd">Esc</span></div><div class="pal-l" id="pal-l" role="listbox"></div>
+  w.innerHTML = `<div class="pal" role="dialog" aria-modal="true" aria-label="البحث الذكي"><div class="pal-in">${icon("i-search", 20)}<input id="pal-q" placeholder="ابحث في كل شيء أو اكتب سؤالًا للمساعد…" autocomplete="off" spellcheck="false"><span class="kbd">Esc</span></div><div class="pal-l" id="pal-l" role="listbox"></div>
     <div class="pal-f"><span><span class="kbd">↑</span> <span class="kbd">↓</span> للتنقل</span><span><span class="kbd">Enter</span> للفتح</span><span><span class="kbd">Ctrl</span>+<span class="kbd">K</span> للفتح من أي مكان</span><span><span class="kbd">N</span> نشاط جديد</span></div></div>`;
   document.body.appendChild(w); PAL.el = w;
   w.addEventListener("mousedown", ev => { if (ev.target === w) closePal(); });
@@ -343,20 +343,20 @@ S.chat = [];
 S.ai = { status:null, busy:false };
 const saveChat = () => { try { sessionStorage.setItem("jal9:chat", JSON.stringify(S.chat.slice(-30))); } catch(e) {} };
 const AI_PROMPTS = [
-  ["ملخص اليوم", "ما الذي يحتاج متابعة اليوم؟", "لخّص أنشطة اليوم، وما يحتاج متابعة عاجلة (تعارضات، نواقص، موافقات تنتهي قريباً)، في نقاط مختصرة."],
-  ["حل التعارضات", "تحليل التعارضات واقتراح بدائل", "ما التعارضات الموجودة حالياً؟ اعرضها في جدول، واقترح لكل تعارض حلاً عملياً (يوم أو وقت أو مسجد بديل) دون إحداث تعارض جديد."],
-  ["تقرير شهري", "تقرير جاهز للرفع لرئيس القسم", "اكتب تقريراً شهرياً موجزاً عن أنشطة القسم لهذا الشهر: الأرقام حسب النوع والجالية والمحافظة، وأبرز الملاحظات، والتوصيات."],
+  ["ملخص اليوم", "ما الذي يحتاج متابعة اليوم؟", "لخّص أنشطة اليوم، وما يحتاج متابعة عاجلة (تعارضات، نواقص، موافقات تنتهي قريبًا)، في نقاط مختصرة."],
+  ["حل التعارضات", "تحليل التعارضات واقتراح بدائل", "ما التعارضات الموجودة حاليًا؟ اعرضها في جدول، واقترح لكل تعارض حلًا عمليًا (يوم أو وقت أو مسجد بديل) دون إحداث تعارض جديد."],
+  ["تقرير شهري", "تقرير جاهز للرفع لرئيس القسم", "اكتب تقريرًا شهريًا موجزًا عن أنشطة القسم لهذا الشهر: الأرقام حسب النوع والجالية والمحافظة، وأبرز الملاحظات، والتوصيات."],
   ["اقتراح موعد", "أنسب يوم ووقت ومسجد", "أريد إضافة درس ديني جديد لإحدى الجاليات. اسألني عن الجالية إن لزم، ثم اقترح أنسب 3 مواعيد (يوم ووقت ومسجد) بدون تعارض مع الأنشطة الحالية، مع السبب."],
-  ["الموافقات المنتهية", "الوثائق التي تنتهي قريباً", "ما الوثائق والموافقات التي تنتهي خلال 30 يوماً؟ وما الأنشطة المرتبطة بكل وثيقة؟ رتّبها حسب الأقرب انتهاءً."],
-  ["كتاب رسمي", "طلب تجديد موافقة", "اكتب كتاباً رسمياً موجهاً للجهة المختصة لطلب تجديد موافقة الأنشطة التي تنتهي قريباً، بصيغة رسمية مختصرة مع ترك فراغات للرقم والتاريخ والتوقيع."],
+  ["الموافقات المنتهية", "الوثائق التي تنتهي قريبًا", "ما الوثائق والموافقات التي تنتهي خلال 30 يومًا؟ وما الأنشطة المرتبطة بكل وثيقة؟ رتّبها حسب الأقرب انتهاءً."],
+  ["كتاب رسمي", "طلب تجديد موافقة", "اكتب كتابًا رسميًا موجهًا للجهة المختصة لطلب تجديد موافقة الأنشطة التي تنتهي قريبًا، بصيغة رسمية مختصرة مع ترك فراغات للرقم والتاريخ والتوقيع."],
   ["خطباء الجمعة", "مساجد بلا احتياط", "ما مساجد خطبة الجمعة التي ليس لها خطيب احتياط؟ وما الجاليات الأكثر حاجة لخطباء؟"],
-  ["مقارنة الجاليات", "أي الجاليات أنشط وأيها أقل؟", "قارن بين الجاليات من حيث عدد الأنشطة الجارية وأنواعها، وحدد الجاليات التي تحتاج دعماً بأنشطة إضافية."],
+  ["مقارنة الجاليات", "أي الجاليات أنشط وأيها أقل؟", "قارن بين الجاليات من حيث عدد الأنشطة الجارية وأنواعها، وحدد الجاليات التي تحتاج دعمًا بأنشطة إضافية."],
 ];
 function aiContext(){
   const L = [], cl = x => String(x ?? "").replace(/\s+/g, " ").trim();
   const td = dOf(TODAY);
   L.push(`اليوم: ${DAYS[td.getDay()]} ${fmt(TODAY)} م، ${hijri(td)}. أسبوع العمل يبدأ السبت.`);
-  L.push(`الأنواع: ${TYPES.join("، ")}. الحالات المحسوبة تلقائياً: جارٍ، ينتهي قريباً (خلال ${arCount(WARN_DAYS, "يوم", { acc:1 })})، قادم، منتهٍ، بلا تاريخ، مكتمل، مؤجل، ملغى.`);
+  L.push(`الأنواع: ${TYPES.join("، ")}. الحالات المحسوبة تلقائيًا: جارٍ، ينتهي قريباً (خلال ${arCount(WARN_DAYS, "يوم", { acc:1 })})، قادم، منتهٍ، بلا تاريخ، مكتمل، مؤجل، ملغى.`);
   L.push(`\n## الأنشطة (${S.E.length})، الرقم | النوع | الجالية | المسجد، المنطقة، المحافظة | الأيام | الوقت | المحاضر | من | إلى | الحالة | الوثيقة | العنوان | يتعارض مع | ملاحظات`);
   for (const e of S.E) L.push([`#${e.n}`, e.type, e.comm, [e.mosName, e.area, e.gov].filter(Boolean).join("، "), daysText(e), e.time, e.lect, fmt(e.start), fmt(e.end), e.st, e.doc, e.title, e.cf.map(c => "#" + c.o.n).join("،"), cl(e.notes).slice(0, 160)].map(cl).join(" | "));
   L.push(`\n## خطباء الجمعة (${S.khatibs.size})، المسجد | المنطقة | المحافظة | الجالية | الخطيب الأساسي | هاتفه | الخطيب الاحتياط | هاتفه | ملاحظات`);

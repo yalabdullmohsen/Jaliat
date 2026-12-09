@@ -26,7 +26,7 @@ function wsActions(){ const L = [];
     R.filter(r => S.admin && r.status === "بانتظار الموافقة").forEach(r => L.push({ k:"warn", t:r.data?.org || r.data?.subj || "طلب منسق", s:[r.data?.comm, "بانتظار الموافقة"].filter(Boolean).join(" · "), nx:"اعتمد الطلب أو ارفضه", open:`req:${r.id}`, l:"فتح الطلب" }));
     R.filter(r => !r.data?.ack && !(S.admin && r.status === "بانتظار الموافقة")).forEach(r => L.push({ k:"gold", t:r.data?.org || r.data?.subj || "طلب منسق", s:[r.data?.comm, r.status].filter(Boolean).join(" · "), nx:"أكّد استلام الطلب للمنسق برقمه", open:`req:${r.id}`, l:"فتح الطلب" }));
     const wq = typeof wqPendList === "function" ? wqPendList() : [];
-    if (wq.length) L.push({ k:"warn", t:`${wq.length} رد من وثيقة ينتظر إبلاغ المنسق`, s:"موافقة أو اعتذار وصل من وثيقة", nx:"أبلغ المنسق بالرد", open:"watheqa", l:"وثيقة" });
+    if (wq.length) L.push({ k:"warn", t:`${arCount(wq.length, "رد")} من وثيقة ${arAgree(wq.length, "ينتظر", "ينتظران", "تنتظر")} إبلاغ المنسق`, s:"موافقة أو اعتذار وصل من وثيقة", nx:"أبلغ المنسق بالرد", open:"watheqa", l:"وثيقة" });
     const pairs = typeof cfPairs === "function" ? cfPairs() : [];
     if (pairs.length) L.push({ k:"bad", t:`${pairs.length} تعارض في الأنشطة الجارية`, s:"المسجد نفسه في الوقت نفسه", nx:"افتح النشاط وطبّق الحل المقترح", open:`act:${pairs[0].a.id}`, l:"عرض الحل" }); }
   return L; }
