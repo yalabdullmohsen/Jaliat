@@ -2,9 +2,9 @@
    الخادم: عمود iban غير مقروء مباشرة؛ يُقرأ iban_last4 وiban_ok، والكامل عبر bank_iban_full وreward_iban_full للمخولين (iban_view أو iban_edit أو fin_export) مع تسجيل الاطلاع.
    غير المخولين: «•••• 1234» (أو «×××× 1234» إن كانت الصيغة غير صحيحة). التصدير المالي (كشوف البنوك والمكافآت) للمخولين فقط. */
 const PERM = p => (S.perms || []).includes(p);
-const canIbanView = () => PERM("iban_view") || PERM("iban_edit") || PERM("fin_export");
-const canFinExport = () => PERM("fin_export") || PERM("iban_edit"); /* انتقالي: أصحاب iban_edit يصدّرون حتى يحدد المالك أصحاب fin_export */
-function finExportGuard(){ if (canFinExport()) return true; toast("تصدير الكشوف المالية بالآيبان الكامل لأصحاب صلاحية التصدير المالي فقط"); return false; }
+const canIbanView = () => PERM("iban_view"); /* v226: صلاحيات مستقلة: iban_view / iban_edit / fin_export */
+const canFinExport = () => PERM("fin_export");
+function finExportGuard(scope){ if (canFinExport()) { try { sb.rpc("fin_export_log", { p_scope: String(scope || (typeof location!=="undefined" ? location.hash : "") || "export"), p_rows: 0 }).then(()=>{}, ()=>{}); } catch(e){} return true; } toast("تصدير الكشوف المالية بالآيبان الكامل لأصحاب صلاحية التصدير المالي فقط"); return false; }
 const ibMask = r => r && r.iban_last4 ? (r.iban_ok ? "•••• " : "×××× ") + r.iban_last4 : "";
 const _ibanOk215 = ibanOk;
 ibanOk = function(v){ const s = String(v || ""); if (s.startsWith("•••• ")) return true; if (s.startsWith("×××× ")) return false; return _ibanOk215(v); };

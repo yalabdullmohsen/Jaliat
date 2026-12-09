@@ -16,7 +16,7 @@ srSheetHTML = function(sheet, y, m, sum, cnt){
 
 /* Excel with real formatting (fonts, borders, header colour, merged title, RTL, print setup) */
 const XLSX_STYLE = "https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js";
-srXls = async function(){ if (!finExportGuard()) return; toast("جارٍ تجهيز ملف الإكسل…");
+srXls = async function(){ if (!finExportGuard("sermon_rewards_xls")) return; toast("جارٍ تجهيز ملف الإكسل…");
   try { if (!window.XLSX?.__styled) { await loadScript(XLSX_STYLE); window.XLSX.__styled = true; } } catch (_) { return toast("تعذّر تحميل مكتبة الإكسل، أعد المحاولة"); }
   if (!RH.loaded) await rhLoad();
   const [y, m] = srMonth(), R = srRows(srSheet()), cnt = R.reduce((s, r) => s + r.n, 0), sum = R.reduce((s, r) => s + r.sum, 0);

@@ -127,5 +127,13 @@ test("قرار المالك: الآيبان الكامل لا يُقرأ مبا�
   const M = new Function("S", "sb", "toast", "sbAll", "ibanOk", "RH", "rhLoad", "vRewardHist", "rhPerson", "document", s + "; return { ibMask, ibanOk, finExportGuard, canIbanView };")({ perms:[] }, {}, () => {}, async () => ({}), v => /^KW\d{2}/.test(v), {}, null, () => "", () => {}, { addEventListener(){} });
   assert.equal(M.ibMask({ iban_last4:"1234", iban_ok:true }), "•••• 1234"); assert.equal(M.ibMask({ iban_last4:"1234", iban_ok:false }), "×××× 1234");
   assert.equal(M.ibanOk("•••• 1234"), true); assert.equal(M.ibanOk("×××× 1234"), false); assert.equal(M.canIbanView(), false); assert.equal(M.finExportGuard(), false);
-  assert.match(fs.readFileSync(path.join(dir, "add38.js"), "utf8"), /finExportGuard\(\)/); assert.match(fs.readFileSync(path.join(dir, "add55.js"), "utf8"), /finExportGuard\(\)/);
+  assert.match(fs.readFileSync(path.join(dir, "add38.js"), "utf8"), /finExportGuard\("/); assert.match(fs.readFileSync(path.join(dir, "add55.js"), "utf8"), /finExportGuard\("/);
+});
+
+test("v226: صلاحيات الآيبان والتصدير مستقلة ويُسجَّل التصدير", () => {
+  const s = require("fs").readFileSync(require("path").join(__dirname, "../../src/modules/add215.js"), "utf8");
+  const mk = (perms, calls) => new Function("S", "sb", "toast", "sbAll", "ibanOk", "RH", "rhLoad", "vRewardHist", "rhPerson", "document", s + "; return { finExportGuard, canIbanView };")({ perms }, { rpc:(f, a) => { calls.push([f, a]); return Promise.resolve({}); } }, () => {}, async () => ({}), () => true, {}, null, () => "", () => {}, { addEventListener(){} });
+  const c1 = []; const a = mk(["iban_edit"], c1); assert.equal(a.canIbanView(), false); assert.equal(a.finExportGuard("x"), false); assert.equal(c1.length, 0);
+  const c2 = []; const b = mk(["fin_export"], c2); assert.equal(b.canIbanView(), false); assert.equal(b.finExportGuard("reward_history_xls"), true); assert.deepEqual(c2[0], ["fin_export_log", { p_scope:"reward_history_xls", p_rows:0 }]);
+  const c = mk(["iban_view"], []); assert.equal(c.canIbanView(), true); assert.equal(c.finExportGuard(), false);
 });
