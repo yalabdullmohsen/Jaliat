@@ -89,7 +89,7 @@ PRIME_MSG = PRIME_MSG.replace("مثال:", `- {"op":"add_request","data":{"org":
 
 const _describe11 = describe;
 describe = function(a){
-  if (a.op === "add_request") { const d = a.data || {}; return ["تسجيل طلب وارد", `${d.org || ""}، ${d.comm || ""}، ${(d.acts || []).length} نشاط${d.issues ? "، نواقص: " + d.issues : ""}`, "gold"]; }
+  if (a.op === "add_request") { const d = a.data || {}; return ["تسجيل طلب وارد", `${d.org || ""}، ${d.comm || ""}، ${arCount((d.acts || []).length, "نشاط")}${d.issues ? "، نواقص: " + d.issues : ""}`, "gold"]; }
   if (a.op === "log_attendance") return [`حضور النشاط #${a.n}`, `${fmt(a.day)}، الحضور ${a.cnt || 0}، مهتدون ${a.converts || 0}`, "ok"];
   const r = _describe11(a);
   if (a.op === "add_act") { try { const m = actMatch(tolAct(a.data)); if (m) r[1] += `، مشابه للنشاط #${m.n}`; } catch (_) {} }
@@ -98,7 +98,7 @@ describe = function(a){
 const _runAction11 = runAction;
 runAction = async function(a){
   if (a.op === "add_request") { const d = a.data || {}; const body = { org:d.org || "", comm:commByName(d.comm) || d.comm || "", coord:d.coord || "", phone:d.phone || "", date:d.date || TODAY, subj:d.subj || "", notes:d.notes || "", issues:d.issues || "", acts:(d.acts || []).map(x => tolAct(x, { comm:commByName(d.comm) || "" })), src:"copilot" };
-    if (INTAKE.reqId) { const cur = S.reqs.find(r => r.id === INTAKE.reqId); const { error } = await sb.from("requests").update({ data:{ ...(cur?.data || {}), ...body }, updated_at:new Date().toISOString() }).eq("id", INTAKE.reqId); if (error) throw error; const id = INTAKE.reqId; INTAKE.reqId = null; await loadReqs(); setTimeout(() => toast("سُجّل الطلب، افتحه من «طلبات المنسقين»"), 50); return `سُجّل الطلب (${body.acts.length} نشاط) في طلبات المنسقين`; }
+    if (INTAKE.reqId) { const cur = S.reqs.find(r => r.id === INTAKE.reqId); const { error } = await sb.from("requests").update({ data:{ ...(cur?.data || {}), ...body }, updated_at:new Date().toISOString() }).eq("id", INTAKE.reqId); if (error) throw error; const id = INTAKE.reqId; INTAKE.reqId = null; await loadReqs(); setTimeout(() => toast("سُجّل الطلب، افتحه من «طلبات المنسقين»"), 50); return `سُجّل الطلب (${arCount(body.acts.length, "نشاط")}) في طلبات المنسقين`; }
     const { error } = await sb.from("requests").insert({ data:body, status:"جديد" }); if (error) throw error; await loadReqs(); return "سُجّل الطلب في طلبات المنسقين"; }
   if (a.op === "log_attendance") { const e = S.E.find(x => x.n === +a.n); if (!e) throw new Error(`النشاط #${a.n} غير موجود`); await attSave(e.id, a.day || TODAY, a.cnt, a.converts, a.note); return `سُجّل حضور النشاط #${a.n}`; }
   if (a.op === "add_act" && !a.force) { const m = actMatch(tolAct(a.data)); if (m) throw new Error(`يوجد نشاط مشابه مسجل (#${m.n})، لم يُكرر`); }
@@ -248,7 +248,7 @@ function vInbox(){
   <div class="rq-grid">${L.map(r => { const d = r.data || {}; const acts = d.acts || []; const done = acts.filter(a => actMatch(a)).length;
     return `<button type="button" class="rq-card" data-rq="${r.id}"><div class="rq-h"><span class="chip ${RQ_C[r.status] || ""}">${esc(r.status)}</span><span class="s">${fmt(d.date || r.created_at?.slice(0, 10))}</span>${(r.files || []).length ? `<span class="s">${icon("i-cam", 14)} ${r.files.length}</span>` : ""}</div>
       <b>${esc(d.org || d.subj || "طلب بدون عنوان")}</b><span class="s">${esc([d.comm, d.coord].filter(Boolean).join(" · ") || "—")}</span>
-      <span class="s">${acts.length} نشاط${done ? ` · ${done} مسجّل` : ""}${d.issues ? ` · <span class="warn-t">نواقص</span>` : ""}</span></button>`; }).join("") || `<div class="empty">لا توجد طلبات هنا</div>`}</div>`;
+      <span class="s">${arCount(acts.length, "نشاط")}${done ? ` · ${done} مسجّل` : ""}${d.issues ? ` · <span class="warn-t">نواقص</span>` : ""}</span></button>`; }).join("") || `<div class="empty">لا توجد طلبات هنا</div>`}</div>`;
 }
 const sel = (id, opts, v, ph) => `<select class="f" id="${id}"><option value="">${ph || "—"}</option>${opts.map(o => `<option${o === v ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
 async function reqForm(id){
@@ -294,12 +294,12 @@ async function rqApprove(){
   if (!f.doc) return toast("اكتب رقم الوثيقة (الموافقة) أولاً");
   if (!docBy[f.doc] && !(f.start && f.end)) return toast("الوثيقة غير مسجلة، حدّد تاريخ البداية والنهاية");
   const todo = S.rqActs.filter(a => !actMatch({ ...a, comm:f.comm })); const bad = todo.filter(a => !a.mosque || !(a.days || []).length);
-  if (bad.length) return toast(`أكمل المسجد واليوم لـ ${bad.length} نشاط (مراجعة وإضافة)`);
+  if (bad.length) return toast(`أكمل المسجد واليوم لـ ${arCount(bad.length, "نشاط", { acc:1 })} (مراجعة وإضافة)`);
   try {
     if (!docBy[f.doc]) await T.ref("docs", [...S.docs, { no:f.doc, date:f.date || f.start, subj:f.subj || `موافقة ${todo[0]?.type || "نشاط"}، ${f.comm}`, comm:f.comm, start:f.start, end:f.end, notes:f.coord ? "المنسق: " + f.coord : "" }]);
     let n = Math.max(0, ...[...S.acts.values()].map(a => a.n || 0));
     for (const a of todo) { n++; const { mosRaw, ...x } = a; await T.put("acts", null, { ...x, comm:f.comm, doc:f.doc, start:"", end:"", status:"مجدول", n }); }
-    $("#rq-st").value = "معتمد"; await rqSave(true); closeDrawer(); toast(`اعتُمد الطلب وأُضيف ${todo.length} نشاط`); render();
+    $("#rq-st").value = "معتمد"; await rqSave(true); closeDrawer(); toast(`اعتُمد الطلب وأُضيف ${arCount(todo.length, "نشاط")}`); render();
   } catch (e) { writeFail(e); }
 }
 
@@ -427,11 +427,11 @@ function attXlsx(){
 /* =============== 7) Alerts bell + device notifications =============== */
 function alerts(){
   const A = [];
-  const nReq = S.reqs.filter(r => r.status === "جديد").length; if (nReq) A.push({ k:"gold", t:`${nReq} طلب وارد جديد`, go:"inbox" });
+  const nReq = S.reqs.filter(r => r.status === "جديد").length; if (nReq) A.push({ k:"gold", t:`${arCount(nReq, "طلب", { adj:"وارد جديد" })}`, go:"inbox" });
   const exp = S.docs.filter(d => d.end && d.end >= TODAY && d.end <= addDays(TODAY, 14) && S.E.some(e => e.doc === d.no && e.live)); if (exp.length) A.push({ k:"warn", t:`${exp.length} موافقة تنتهي خلال 14 يوماً`, s:exp.slice(0, 4).map(d => d.no + " (" + fmt(d.end) + ")").join("، "), go:"docs" });
   const cf = S.E.filter(e => e.cf.length && RUN(e)).length; if (cf) A.push({ k:"bad", t:`${Math.round(cf / 2) || 1} تعارض في الأنشطة الجارية`, go:"acts", f:{ cf:1 } });
   if (typeof SR !== "undefined" && SR.loaded !== false) { const d = dOf(TODAY); d.setDate(d.getDate() - ((d.getDay() + 2) % 7)); const fri = isoOf(d); const miss = [...S.khatibs.keys()].filter(k => !SR.rows.has(fri + "|" + k)).length; if (fri < TODAY && miss && S.khatibs.size) A.push({ k:"t1", t:`${miss} خطبة غير مسجلة لجمعة ${fmt(fri)}`, go:"rewards" }); }
-  const today = S.E.filter(e => e.live && e.start <= TODAY && e.end >= TODAY && e.days.includes(dOf(TODAY).getDay())).length; A.push({ k:"ok", t:`${today} نشاط اليوم`, go:"weekly" });
+  const today = S.E.filter(e => e.live && e.start <= TODAY && e.end >= TODAY && e.days.includes(dOf(TODAY).getDay())).length; A.push({ k:"ok", t:`${arCount(today, "نشاط")} اليوم`, go:"weekly" });
   return A;
 }
 function bellRefresh(){ const b = $("#bell"); if (!b) return; const n = alerts().filter(a => a.k && a.k !== "ok").length; b.querySelector(".bn").textContent = n || ""; b.querySelector(".bn").hidden = !n; }
@@ -628,7 +628,7 @@ document.addEventListener("click", async ev => {
   if (D.rq) return reqForm(D.rq);
   if (D.rqsave !== undefined) return rqSave();
   if (D.rqapprove !== undefined) return rqApprove();
-  if (D.rqcancelall !== undefined) { if (!S.canWrite) return; const ids = S.reqs.filter(r => !["معتمد", "مرفوض"].includes(r.status)).map(r => r.id); if (!ids.length) return; if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.textContent = `اضغط مرة أخرى لإلغاء ${ids.length} طلب`; return; } t.disabled = true; const { error } = await sb.from("requests").update({ status:"مرفوض", updated_at:new Date().toISOString() }).in("id", ids); if (error) { t.disabled = false; return writeFail(error); } await loadReqs(); render(); return toast(`أُلغي ${ids.length} طلب (حالتها: مرفوض، لم تُحذف)`); }
+  if (D.rqcancelall !== undefined) { if (!S.canWrite) return; const ids = S.reqs.filter(r => !["معتمد", "مرفوض"].includes(r.status)).map(r => r.id); if (!ids.length) return; if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.textContent = `اضغط مرة أخرى لإلغاء ${arCount(ids.length, "طلب", { acc:1 })}`; return; } t.disabled = true; const { error } = await sb.from("requests").update({ status:"مرفوض", updated_at:new Date().toISOString() }).in("id", ids); if (error) { t.disabled = false; return writeFail(error); } await loadReqs(); render(); return toast(`أُلغي ${arCount(ids.length, "طلب")} (حالتها: مرفوض، لم تُحذف)`); }
   if (D.rqdel !== undefined) { if (!S.form?.id) return; if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.textContent = "اضغط مرة أخرى للتأكيد"; return; } const { error } = await sb.from("requests").delete().eq("id", S.form.id); if (error) return writeFail(error); S.reqs = S.reqs.filter(r => r.id !== S.form.id); closeDrawer(); render(); return toast("حُذف الطلب"); }
   if (D.rqadd !== undefined) { S.rqActs.push(tolAct({ comm:$("#rq-comm").value })); return rqActsRender(); }
   if (D.rqrm !== undefined) { S.rqActs.splice(+D.rqrm, 1); return rqActsRender(); }

@@ -19,7 +19,7 @@ palAll = function(){ const A = _palAll97(), E = S.E || [];
   for (const x of A) {
     if (x.g === "المساجد") { const id = (S.mosques.find(m => "مسجد " + m.name === x.t) || {}).id; const n = id ? actsBy(e => e.mosque === id) : 0; x.s = ["مسجد", x.s, n ? `${n} ${n === 1 ? "نشاط" : "أنشطة"}` : "بلا أنشطة"].filter(Boolean).join(" · "); }
     else if (x.g === "الجاليات") { const co = S.coords.filter(c => c.comm === x.t && c.role === "منسق" && c.status !== "سابق").map(c => c.name); const n = actsBy(e => e.comm === x.t);
-      x.s = ["جالية", co.length ? "المنسق " + co.join("، ") : "", `${n} نشاط`].filter(Boolean).join(" · "); }
+      x.s = ["جالية", co.length ? "المنسق " + co.join("، ") : "", `${arCount(n, "نشاط")}`].filter(Boolean).join(" · "); }
     else if (x.g === "الوثائق") { x.g = "الموافقات"; const d = S.docs.find(k => k.no === x.t); x.s = ["موافقة", d?.comm, d?.end ? (d.end < TODAY ? "انتهت " : "حتى ") + fmt(d.end) : ""].filter(Boolean).join(" · "); x.ids = [x.t]; }
     else if (x.g === "المنسقون") { x.ids = [sDigits(x.s)].filter(v => v.length >= 7); x.s = "منسق · " + x.s; }
     else if (x.g === "الأنشطة") x.s = "نشاط · " + x.s;

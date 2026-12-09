@@ -20,7 +20,7 @@ async function intakePaste(){ const text = $("#iz-text").value.trim(), note = $(
   if (error) { b.disabled = false; b.textContent = "تحليل وإدخال تلقائي"; return writeFail(error); }
   await loadReqs(); closeDrawer(); if (S.view !== "inbox") go("inbox"); reqForm(rid);
   const r = S.reqs.find(x => x.id === rid);
-  const msg = `✓ تم إدخال الطلب${r?.no ? " ط-" + r.no : ""}: ${acts.length ? `${acts.length} نشاط${data.comm ? "، الجالية " + data.comm : ""}` : "حُفظ النص، أكمل الأنشطة يدوياً"}${data.phone ? " · رقم المنسق ✓" : ""}`;
+  const msg = `✓ تم إدخال الطلب${r?.no ? " ط-" + r.no : ""}: ${acts.length ? `${arCount(acts.length, "نشاط")}${data.comm ? "، الجالية " + data.comm : ""}` : "حُفظ النص، أكمل الأنشطة يدوياً"}${data.phone ? " · رقم المنسق ✓" : ""}`;
   toast(msg); setTimeout(() => $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<div class="check ok iz-done"><b>${esc(msg)}</b><span>راجع البيانات أدناه وعدّل أي شيء ناقص.</span></div>`), 50);
 }
 const _intakeGo32 = intakeGo;

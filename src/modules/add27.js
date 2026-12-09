@@ -25,7 +25,7 @@ function avCheck(){
   if (wd === 5 && sl[0] < 840 && sl[1] > 690) out.warn.push("يتزامن مع وقت صلاة وخطبة الجمعة.");
   if (m && wd === 5) { const kh = [...S.khatibs.values()].find(k => nkey(k.mosque || "") && nkey(m.name).includes(nkey(k.mosque))); if (kh && sl[0] < 840 && sl[1] > 690) out.warn.push(`المسجد فيه خطبة جمعة بلغة ${kh.label || kh.comm || "أخرى"}.`); }
   if (d < TODAY) out.warn.push("التاريخ المختار في الماضي.");
-  const all = avMosAll(); if (all.length > 1) out.warn.push(`يوجد ${all.length} مساجد بهذا الاسم (${all.map(x => x.area || x.gov).filter(Boolean).slice(0, 4).join("، ")})، اختر المسجد مع المنطقة من القائمة.`);
+  const all = avMosAll(); if (all.length > 1) out.warn.push(`يوجد ${arCount(all.length, "مسجد")} بهذا الاسم (${all.map(x => x.area || x.gov).filter(Boolean).slice(0, 4).join("، ")})، اختر المسجد مع المنطقة من القائمة.`);
   if (S.av.comm) { const docs = S.docs.filter(x => x.comm === S.av.comm && x.start <= d && x.end >= end); if (!docs.length) out.warn.push(`لا توجد موافقة سارية للجالية ${S.av.comm} تغطي هذه الفترة.`); }
   // alternatives: other prayer slots that day at this mosque, and the next free weeks for this slot
   out.altSlots = m ? SLOTS.filter(t => t !== S.av.time && !/العشاء/.test(t)).filter(t => { const s = slot(t); return s && !S.E.some(e => e.live && e.sl && e.days.includes(wd) && e.start <= end && e.end >= d && e.sl[0] < s[1] && s[0] < e.sl[1] && (e.mosque === m.id || (names.length && e.names.length && sameLect(names, e.names)))); }) : [];
@@ -91,7 +91,7 @@ answer = function(q){ const t = norm(q);
     const d = /بعد غد/.test(t) ? addDays(TODAY, 2) : /(غدا|بكره|باكر)/.test(t) ? addDays(TODAY, 1) : TODAY;
     const m = S.mosques.find(x => nkey(x.name).length > 3 && t.includes(nkey(x.name))) || S.mosques.find(x => nkey(x.name).split(" ").filter(w => w.length > 3).some(w => t.includes(w)));
     if (tm) { Object.assign(S.av, { date:d, time:tm, mos:m ? mosLabel(m) : "", mosId:m?.id || "", lect:"" }); const r = avCheck(); const busy = r.mos.length || r.lect.length;
-      return { title:m ? (busy ? `مسجد ${m.name} مشغول ${DAYS[r.wd]} ${tm}` : `مسجد ${m.name} متاح ${DAYS[r.wd]} ${tm}`) : `${r.same.length} نشاط ${DAYS[r.wd]} ${tm}`,
+      return { title:m ? (busy ? `مسجد ${m.name} مشغول ${DAYS[r.wd]} ${tm}` : `مسجد ${m.name} متاح ${DAYS[r.wd]} ${tm}`) : `${arCount(r.same.length, "نشاط")} ${DAYS[r.wd]} ${tm}`,
         items:(m ? r.mos : r.same).slice(0, 15).map(e => ({ t:`#${e.n} · ${e.comm || ""} · ${e.mosName || ""}`, s:[e.time, e.lect].filter(Boolean).join(" · "), open:`act:${e.id}` })), extra:"للتفاصيل والبدائل افتح «هل الوقت متاح؟»." }; }
   }
   return _answer27(q); };

@@ -7,7 +7,7 @@ async function scRequest(ids, reasonDefault){
   const reason = (prompt("سبب الإلغاء (يُرسل للمدير للاعتماد):", reasonDefault || "") || "").trim();
   if (reason.length < 3) return toast("لم يُرسل الطلب: اكتب سببًا واضحًا");
   const { data, error } = await sb.rpc("sermon_correction_request", { p_ids:ids, p_reason:reason }); if (error) return writeFail(error);
-  await scLoad(); render(); toast(data ? `أُرسل طلب إلغاء ${data} سجل للمدير ✓ (يبقى السجل حتى الاعتماد)` : "يوجد طلب معلّق لهذا السجل"); }
+  await scLoad(); render(); toast(data ? `أُرسل طلب إلغاء ${arCount(data, "سجل", { acc:1 })} للمدير ✓ (يبقى السجل حتى الاعتماد)` : "يوجد طلب معلّق لهذا السجل"); }
 const _srSet214 = srSet;
 srSet = async function(key, who, other){
   if (!who) { const r = SR.rows.get(key); if (!r) return; return scRequest([r.id], ""); }
@@ -25,10 +25,10 @@ async function scDecide(ok){
   const ids = [...document.querySelectorAll("[data-scsel]:checked")].map(x => +x.dataset.scsel); if (!ids.length) return toast("حدّد طلبًا واحدًا على الأقل");
   const note = ok ? "" : (prompt("سبب الرفض (اختياري):", "") || "");
   const { data, error } = await sb.rpc("sermon_correction_decide", { p_ids:ids, p_approve:!!ok, p_note:note }); if (error) return writeFail(error);
-  if (ok) { await srLoad(); } await scLoad(); closeDrawer(); render(); toast(`${ok ? "اعتُمد" : "رُفض"} ${data} طلب ✓`); }
+  if (ok) { await srLoad(); } await scLoad(); closeDrawer(); render(); toast(`${ok ? "اعتُمد" : "رُفض"} ${arCount(data, "طلب")} ✓`); }
 const _vRewards214 = vRewards;
 vRewards = function(){ const h = _vRewards214(); const n = SC.list.length;
   if (!SC.loaded) { SC.loaded = true; scLoad().then(() => { if (SC.list.length && S.view === "rewards" && $("#drawer").hidden) render(); }); }
-  return n ? `<div class="panel" style="margin-bottom:10px"><div class="toolbar" style="margin:0"><span class="count">${n} طلب إلغاء سجل خطبة بانتظار ${S.admin ? "اعتمادك" : "اعتماد المدير"}</span><button type="button" class="btn" data-scopen>عرض الطلبات</button></div></div>` + h : h; };
+  return n ? `<div class="panel" style="margin-bottom:10px"><div class="toolbar" style="margin:0"><span class="count">${arCount(n, "طلب", { tail:"إلغاء سجل خطبة" })} بانتظار ${S.admin ? "اعتمادك" : "اعتماد المدير"}</span><button type="button" class="btn" data-scopen>عرض الطلبات</button></div></div>` + h : h; };
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-scopen],[data-scdo]"); if (!t) return; ev.preventDefault();
   if (t.dataset.scopen !== undefined) return scOpen(); return scDecide(t.dataset.scdo === "1"); });

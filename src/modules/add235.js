@@ -249,7 +249,7 @@ function vRbuild(){
   else if (RB.busy) body = `<div class="panel rb-empty">جارٍ جلب كل سجلات ${esc(RB_SRC[RB.src].l)} على دفعات للتأكد من اكتمالها…</div>`;
   else if (!R || R.src !== RB.src) body = `<div class="panel rb-empty"><b>اختر المصدر والفترة ثم «إصدار التقرير».</b><span class="s">الأرقام تُحسب من كل السجلات بعد التأكد من اكتمال جلبها، وكل رقم يفتح سجلاته.</span></div>`;
   else {
-    const gl = rbGrpLabel(R.src, R.grp), cell = (k, side, n) => n ? `<button type="button" class="rb-n" data-rbc="${esc(k)}" data-rbs="${side}" title="عرض ${n} سجل">${n}</button>` : `<span class="rb-z">0</span>`;
+    const gl = rbGrpLabel(R.src, R.grp), cell = (k, side, n) => n ? `<button type="button" class="rb-n" data-rbc="${esc(k)}" data-rbs="${side}" title="عرض ${arCount(n, "سجل", { acc:1 })}">${n}</button>` : `<span class="rb-z">0</span>`;
     const dif = (c, p) => { const d = c - p; return `<bdi class="rb-d ${d > 0 ? "up" : d < 0 ? "dn" : ""}" dir="ltr">${d > 0 ? "+" : ""}${d}</bdi>`; };
     body = `<div class="panel rb-out print-area" id="rb-sheet">${rbHead()}
       <div class="rb-kpis"><button type="button" class="rb-kpi" data-rbc="*" data-rbs="cur"><span>الفترة الحالية</span><b class="num">${R.cur}</b></button>
@@ -259,7 +259,7 @@ function vRbuild(){
       <div class="table-wrap"><table class="rb-t"><thead><tr><th>${esc(gl)}</th><th>الفترة الحالية</th><th>الفترة السابقة</th><th>الفرق</th><th>التغير</th></tr></thead>
       <tbody>${R.groups.map(g => `<tr><th scope="row">${esc(sxMask(rbKeyLabel(R.grp, g.k)))}</th><td>${cell(g.k, "cur", g.cur.length)}</td><td>${cell(g.k, "prev", g.prev.length)}</td><td>${dif(g.cur.length, g.prev.length)}</td><td class="num"><bdi dir="ltr">${rbFmtPct(g.cur.length, g.prev.length)}</bdi></td></tr>`).join("") || `<tr><td colspan="5" class="rb-z">لا سجلات في الفترتين بهذه الفلاتر</td></tr>`}</tbody>
       <tfoot><tr><th>الإجمالي</th><td>${cell("*", "cur", R.cur)}</td><td>${cell("*", "prev", R.prev)}</td><td>${dif(R.cur, R.prev)}</td><td class="num"><bdi dir="ltr">${rbFmtPct(R.cur, R.prev)}</bdi></td></tr></tfoot></table></div>
-      <p class="rb-note s">المصدر: ${esc(RB_SRC[R.src].l)} (${R.total} سجلًا مجلوبًا كاملًا) · ${esc(RB_PRE[RB.preset])}${RB.comm ? " · الجالية: " + esc(RB.comm) : ""}${RB.st ? " · الحالة: " + esc(RB.st) : ""}${RB.q ? " · بحث: " + esc(RB.q) : ""} · لا يتضمن بيانات مالية أو شخصية.</p></div>`;
+      <p class="rb-note s">المصدر: ${esc(RB_SRC[R.src].l)} (${arCount(R.total, "سجل", { adj:"مجلوب" })} كاملًا) · ${esc(RB_PRE[RB.preset])}${RB.comm ? " · الجالية: " + esc(RB.comm) : ""}${RB.st ? " · الحالة: " + esc(RB.st) : ""}${RB.q ? " · بحث: " + esc(RB.q) : ""} · لا يتضمن بيانات مالية أو شخصية.</p></div>`;
   }
   return ctrl + body;
 }

@@ -12,7 +12,7 @@ function sdHours(r){ if (!r.first) return 0; return Math.max(0.1, (+new Date(r.l
 function sdSummary(r){ const B = r.by || {}, L = [];
   const g = {}; for (const [k, n] of Object.entries(B)) { const [t, a] = k.split(":"); (g[t] = g[t] || []).push(`${SD_A[a] || a} ${n}`); }
   for (const [t, v] of Object.entries(g)) L.push(`${SD_T[t] || t}: ${v.join("، ")}`);
-  if (r.tasks_done) L.push(`أنجز ${r.tasks_done} مهمة`); if (r.questions) L.push(`${r.questions} سؤال/إجابة`); if (r.chats) L.push(`${r.chats} رسالة`);
+  if (r.tasks_done) L.push(`أنجز ${arCount(r.tasks_done, "مهمة", { acc:1 })}`); if (r.questions) L.push(`${r.questions} سؤال/إجابة`); if (r.chats) L.push(`${r.chats} رسالة`);
   return L; }
 function vStaffDay(){ if (!S.admin) return `<div class="empty">هذه الصفحة لرئيس القسم ومدير النظام</div>`;
   const day = S.sd.day || TODAY; if (S.sd.day !== day || !S.sd.rows) { if (S.sd.busy !== day) setTimeout(() => sdLoad(day)); return `<div class="empty">جارٍ التحميل…</div>`; }
@@ -26,7 +26,7 @@ function vStaffDay(){ if (!S.admin) return `<div class="empty">هذه الصفح
       <div class="sd-f"><button type="button" class="btn btn-primary" data-sdach="${r.id}"><svg class="ei" aria-hidden="true"><use href="#i-star"/></svg>سجّل إنجازاً له</button></div></div>`; }).join("") || `<div class="empty">لا يوجد نشاط مسجّل في هذا اليوم</div>`}</div>
   ${idle.length ? `<div class="panel" style="margin-top:12px"><div class="panel-h"><h3>بلا نشاط مسجّل</h3></div><div class="panel-b">${idle.map(r => `<div class="sd-idle"><b>${esc(r.name)}</b><span class="s">آخر دخول: ${r.last_login ? fmt(String(r.last_login).slice(0, 10)) + " " + sdT(r.last_login) : "لم يدخل بعد"}</span></div>`).join("")}</div></div>` : ""}`; }
 function sdAch(id){ const r = (S.sd.rows || []).find(x => x.id === id); if (!r) return; const h = sdHours(r);
-  const det = `عمل يوم ${fmt(S.sd.day)} من ${sdT(r.first)} إلى ${sdT(r.last)} (نحو ${h < 1 ? Math.round(h * 60) + " دقيقة" : h.toFixed(1) + " ساعة"}):\n` + sdSummary(r).map(x => "• " + x).join("\n");
+  const det = `عمل يوم ${fmt(S.sd.day)} من ${sdT(r.first)} إلى ${sdT(r.last)} (نحو ${h < 1 ? arCount(Math.round(h * 60), "دقيقة", { acc:1 }) : arCount(h.toFixed(1), "ساعة", { acc:1 })}):\n` + sdSummary(r).map(x => "• " + x).join("\n");
   S.form = { kind:"sdach", id };
   openDrawer(`تسجيل إنجاز: ${esc(r.name)}`, `${fld("sa-t", "العنوان", `<input class="f" id="sa-t" placeholder="مثال: توزيع الموافقات القديمة على المنسقين">`)}${fld("sa-d", "التفاصيل", `<textarea class="f" id="sa-d" rows="7">${esc(det)}</textarea>`)}${fld("sa-n", "كلمة شكر (اختياري)", `<input class="f" id="sa-n" value="جهد مميز، شكراً لك">`)}<span class="hint">يُسجَّل في «سجل إنجاز الموظفين» باسمه، ويصله إشعار، ويراه رئيس القسم والموظفون.</span>`,
     `<button class="btn btn-primary" data-sdsave>تسجيل الإنجاز</button><button class="btn btn-ghost" data-close>إلغاء</button>`); }

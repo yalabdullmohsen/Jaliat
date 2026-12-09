@@ -83,7 +83,7 @@ myWork = function(){ const W = _myWork95(); if (!W) return W; const wait = new S
 const WQ_LATE_H = 24;
 function wqSyncInfo(){ const sy = S.wqSync || {}, last = sy.last || null, h = last ? (Date.now() - new Date(last)) / 36e5 : Infinity;
   const late = h > WQ_LATE_H, login = sy.state === "login";
-  const since = !last ? "" : h < 1 ? `قبل ${Math.max(1, Math.round(h * 60))} دقيقة` : h < 48 ? `قبل ${Math.round(h)} ساعة` : `قبل ${Math.floor(h / 24)} يوم`;
+  const since = !last ? "" : h < 1 ? `قبل ${arCount(Math.max(1, Math.round(h * 60)), "دقيقة", { acc:1 })}` : h < 48 ? `قبل ${arCount(Math.round(h), "ساعة", { acc:1 })}` : `قبل ${arCount(Math.floor(h / 24), "يوم", { acc:1 })}`;
   const why = login ? "جلسة وثيقة منتهية: سجّل دخولك في وثيقة ثم اضغط «مزامنة الآن»."
     : !last ? "لم تصل أي بيانات من وثيقة بعد." : late ? "لم تصل بيانات من وثيقة: افتح وثيقة على هذا الجهاز أو أي جهاز عليه جسر إنجاز، ثم اضغط «مزامنة الآن»." : "";
   return { last, late:late || login, since, why }; }
@@ -98,7 +98,7 @@ const _vWatheqa95 = vWatheqa;
 vWatheqa = function(){ const h = _vWatheqa95(), I = wqSyncInfo();
   return h.replace(/(<span class="s">)(?:⚠ جلسة وثيقة منتهية[^·]*|آخر مزامنة: [^·]*)·/, `$1${wqSyncLine()}${I.why ? ` ${esc(I.why)}` : ""} ·`); };
 /* كل كتاب لم يُحفظ بعد في وثيقة: وسم «لم تتم مزامنته» ومدة الانتظار */
-const woWait = o => { const h = (Date.now() - new Date(o.created_at)) / 36e5; return h < 1 ? `${Math.max(1, Math.round(h * 60))} دقيقة` : h < 48 ? `${Math.round(h)} ساعة` : `${Math.floor(h / 24)} يوم`; };
+const woWait = o => { const h = (Date.now() - new Date(o.created_at)) / 36e5; return h < 1 ? `${arCount(Math.max(1, Math.round(h * 60)), "دقيقة")}` : h < 48 ? `${arCount(Math.round(h), "ساعة")}` : `${arCount(Math.floor(h / 24), "يوم")}`; };
 const _woPanel95 = woPanel;
 woPanel = function(){ let h = _woPanel95(); if (!S.wqOut) return h;
   for (const o of S.wqOut.filter(o => o.status === "pending" || o.status === "working")) h = h.replace(`<span class="num">ك-${o.no}</span>`, `<span class="num">ك-${o.no}</span><span class="chip ${(Date.now() - new Date(o.created_at)) / 36e5 > WQ_LATE_H ? "bad" : "warn"}">لم تتم مزامنته · ينتظر ${woWait(o)}</span>`);

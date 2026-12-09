@@ -19,7 +19,7 @@ function vKhRecord(){ const L = khRecord();
     <p class="s" style="margin:8px 4px">يظهر تنبيه في صفحة المكافآت لكل خطيب خرج عن الموضوع مرتين أو أكثر خلال شهرين، قبل صرف مكافأته.</p>` : `<div class="empty">يظهر سجل كل خطيب بعد وصول خطبه ومقارنتها بالموضوع المعتمد.</div>`; }
 const _vRewards54 = vRewards;
 vRewards = function(){ const h = _vRewards54(), W = khWarned(); if (!W.length) return h;
-  return `<div class="check"><b>تنبيه قبل صرف المكافآت: ${W.length} خطيب خرج عن موضوع الخطبة أكثر من مرة</b><span>${W.map(x => `${esc(x.name)} (${esc(x.comm)}، ${x.offRecent} مرات)`).join("، ")}</span><button type="button" class="btn" data-go="sermrec" data-srtab-go="kh">عرض سجل الخطباء</button></div>` + h; };
+  return `<div class="check"><b>تنبيه قبل صرف المكافآت: ${arCount(W.length, "خطيب")} خرج عن موضوع الخطبة أكثر من مرة</b><span>${W.map(x => `${esc(x.name)} (${esc(x.comm)}، ${x.offRecent} مرات)`).join("، ")}</span><button type="button" class="btn" data-go="sermrec" data-srtab-go="kh">عرض سجل الخطباء</button></div>` + h; };
 
 /* sermons page: tabs (recordings · khatib record · lesson requests) */
 const _vSermRec54 = vSermRec;
@@ -63,7 +63,7 @@ function lmapDraw(){ const el = $("#lmap"); if (!el || !window.L) return; if (LM
   Object.values(by).forEach(({ m, L:ls }) => { const p = areaXY(m); if (!p) { miss++; return; } n++;
     L.circleMarker(p, { radius:Math.min(16, 6 + ls.length * 1.5), color:"#fff", weight:1.5, fillColor:GOV_C[m.gov] || "#0F5440", fillOpacity:.85 }).addTo(LMAP)
       .bindPopup(`<div dir="rtl" style="font-family:inherit;min-width:200px"><b>${esc(m.name)}</b><br><span style="color:#666">${esc(m.area || "")}، ${esc(m.gov || "")}</span><hr style="border:0;border-top:1px solid #eee;margin:6px 0">${ls.slice(0, 8).map(e => `<div style="margin:3px 0"><b>${esc(e.comm || "")}</b> · ${esc(e.type || "درس")}<br><span style="color:#666">${esc(daysText(e))} ${esc(e.time || "")}${e.lect ? " · " + esc(e.lect) : ""}</span></div>`).join("")}${ls.length > 8 ? `<div style="color:#666">و${ls.length - 8} أخرى</div>` : ""}</div>`); });
-  const s = $("#lm-s"); if (s) s.textContent = `${live.length} نشاط جارٍ في ${n} مسجد${miss ? `، و${miss} مسجد بلا منطقة معروفة` : ""}.`; }
+  const s = $("#lm-s"); if (s) s.textContent = `${arCount(live.length, "نشاط", { adj:"جارٍ" })} في ${arCount(n, "مسجد", { acc:1 })}${miss ? `، و${arCount(miss, "مسجد")} بلا منطقة معروفة` : ""}.`; }
 function lmapLoad(){ KWMAP.loadLeaflet(lmapDraw); }
 const _afterRender54 = afterRender;
 afterRender = function(v){ _afterRender54(v); if (S.view === "lmap") setTimeout(lmapLoad, 30); else if (LMAP) { LMAP.remove(); LMAP = null; } };
@@ -86,7 +86,7 @@ function sermMonth(ym){ const L = SERM().filter(r => (r.fri || r.created_at.slic
   return { L, n:L.length, comms:new Set(L.map(r => r.comm)).size, avg:sc.length ? Math.round(sc.reduce((a, b) => a + b, 0) / sc.length) : null, off:L.filter(r => r.adherence && r.adherence !== "ملتزم"), flags:L.filter(r => r.flags && !/لا ملاحظات/.test(r.flags)) }; }
 const _vReport54 = vReport;
 vReport = function(){ const h = _vReport54(), ym = S.repMonth || ym0(), x = sermMonth(ym); if (!x.n) return h;
-  return h.replace(/(<div class="rp">)/, `<div class="panel ms"><div class="panel-h"><h3>تقرير الخطب للشهر</h3></div><div class="wq-tiles pv-t"><div class="wq-tile ok"><b>${x.n}</b><span>خطبة مسجّلة</span><small>${x.comms} جالية</small></div><div class="wq-tile"><b>${x.avg ?? "—"}${x.avg != null ? "%" : ""}</b><span>متوسط الالتزام بالموضوع</span></div><div class="wq-tile${x.off.length ? " bad" : ""}"><b>${x.off.length}</b><span>خرجت عن الموضوع</span></div><div class="wq-tile${x.flags.length ? " warn" : ""}"><b>${x.flags.length}</b><span>فيها ملاحظات</span></div></div>
+  return h.replace(/(<div class="rp">)/, `<div class="panel ms"><div class="panel-h"><h3>تقرير الخطب للشهر</h3></div><div class="wq-tiles pv-t"><div class="wq-tile ok"><b>${x.n}</b><span>خطبة مسجّلة</span><small>${arCount(x.comms, "جالية")}</small></div><div class="wq-tile"><b>${x.avg ?? "—"}${x.avg != null ? "%" : ""}</b><span>متوسط الالتزام بالموضوع</span></div><div class="wq-tile${x.off.length ? " bad" : ""}"><b>${x.off.length}</b><span>خرجت عن الموضوع</span></div><div class="wq-tile${x.flags.length ? " warn" : ""}"><b>${x.flags.length}</b><span>فيها ملاحظات</span></div></div>
     ${x.off.length ? `<div class="pv-list">${x.off.map(r => `<div class="pv-r"><div class="pv-n"><b>${esc(r.khatib || "")} · ${esc(r.comm)}</b><span>${fmt(r.fri)} · ${esc(r.adherence)}${r.adherence_score != null ? " " + r.adherence_score + "%" : ""}</span>${r.adherence_note ? `<span class="s">${esc(r.adherence_note)}</span>` : ""}</div></div>`).join("")}</div>` : ""}</div>$1`); };
 
 /* ---------- events ---------- */
@@ -99,5 +99,5 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-srtab-go]"); if (t) S.f.srtab = t.dataset.srtabGo; }, true);
 document.addEventListener("change", ev => { if (ev.target.id === "lr-c") { S.f.lrc = ev.target.value; render(); } if (ev.target.id === "lm-c") { S.f.lmc = ev.target.value; lmapDraw(); } });
 const _prio54 = priorities;
-priorities = function(){ const P = _prio54(), W = khWarned(); if (W.length) P.push({ w:72, k:"bad", t:`${W.length} خطيب خرج عن موضوع الخطبة أكثر من مرة`, s:W.slice(0, 2).map(x => x.name).join(" · "), act:{ go:"sermrec", l:"السجل" } }); return P.sort((a, b) => b.w - a.w); };
+priorities = function(){ const P = _prio54(), W = khWarned(); if (W.length) P.push({ w:72, k:"bad", t:`${arCount(W.length, "خطيب")} خرج عن موضوع الخطبة أكثر من مرة`, s:W.slice(0, 2).map(x => x.name).join(" · "), act:{ go:"sermrec", l:"السجل" } }); return P.sort((a, b) => b.w - a.w); };
 

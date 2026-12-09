@@ -13,7 +13,7 @@ function personActs(o){
       <span class="chip${ap?.k === "ok" ? " ok" : ap?.k === "no" ? " bad" : ""}">${ap?.k === "ok" ? "تمت الموافقة" : ap?.k === "no" ? "لم تتم الموافقة" : esc(ap?.label || "بانتظار الموافقة")}</span>
       <span class="chip${p ? " ok" : " gold"}">${p ? `تصريح <bdi dir="ltr">${esc(p.no || "")}</bdi>` : "بلا تصريح"}</span></span>${typeChip(e.type)}</button>`; };
   const sec = (k, t) => G[k].length ? `<h4 class="pa-h">${t} <span class="chip">${G[k].length}</span></h4><div class="pa-l">${G[k].map(row).join("")}</div>` : "";
-  openDrawer(`نشاطات ${o.name || ""}`, `<div class="check"><b>${esc(o.name || "")}</b><span>${sh ? "شيخ / خطيب" : o.role === "نائب" ? "نائب منسق" : "منسق"}${o.comm ? " · " + esc(o.comm) : ""} · ${L.length} نشاط. هي نفسها صفحة «أنشطتي» التي يراها في بوابته.</span></div>`
+  openDrawer(`نشاطات ${o.name || ""}`, `<div class="check"><b>${esc(o.name || "")}</b><span>${sh ? "شيخ / خطيب" : o.role === "نائب" ? "نائب منسق" : "منسق"}${o.comm ? " · " + esc(o.comm) : ""} · ${arCount(L.length, "نشاط")}. هي نفسها صفحة «أنشطتي» التي يراها في بوابته.</span></div>`
     + (L.length ? sec("now", "الجارية") + sec("next", "القادمة") + sec("past", "السابقة") : `<div class="empty">لا توجد أنشطة مسجّلة ${sh ? "باسمه" : "لجاليته"} حتى الآن.</div>`),
     `<button class="btn btn-ghost" data-close>إغلاق</button>`);
 }
@@ -29,5 +29,5 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-pa
 /* صفحة «الطلبات»: طلبات الحسابات المعلّقة تظهر أعلاها أيضًا (لا في البوابة وحدها) */
 const _vInbox92 = vInbox;
 vInbox = function(){ const h = _vInbox92(), n = (S.psign || []).filter(g => g.status === "pending").length; if (!n || !S.canWrite) return h;
-  return `<div class="check warn pa-sg"><b>${n} طلب حساب جديد في بوابة إنجاز بانتظار موافقتك</b><span>شيخ أو منسق أنشأ حسابه بنفسه، ولا يرى أي بيانات قبل موافقتك.</span><button type="button" class="btn btn-primary" data-go="portal" data-pvt-go="sign">مراجعة الطلبات</button></div>` + h; };
+  return `<div class="check warn pa-sg"><b>${arCount(n, "طلب", { tail:"حساب", adj:"جديد" })} في بوابة إنجاز بانتظار موافقتك</b><span>شيخ أو منسق أنشأ حسابه بنفسه، ولا يرى أي بيانات قبل موافقتك.</span><button type="button" class="btn btn-primary" data-go="portal" data-pvt-go="sign">مراجعة الطلبات</button></div>` + h; };
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-pvt-go]"); if (t) S.f.pvt = t.dataset.pvtGo; }, true);

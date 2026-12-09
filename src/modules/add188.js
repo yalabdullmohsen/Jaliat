@@ -13,7 +13,7 @@ const PIN = {
   CLASH: [["تجديد", "إيقاف"], ["تعديل", "إيقاف"], ["جديد", "إيقاف"]],
   days(a, b) { return Math.round((Date.parse(String(b).slice(0, 10)) - Date.parse(String(a).slice(0, 10))) / 864e5); },
   age(x, today) { return Math.max(0, PIN.days(x.at, today)); },
-  ageTx(n) { return n <= 0 ? "اليوم" : n === 1 ? "منذ يوم" : n === 2 ? "منذ يومين" : n <= 10 ? `منذ ${n} أيام` : `منذ ${n} يومًا`; },
+  ageTx(n) { return n <= 0 ? "اليوم" : n === 1 ? "منذ يوم" : n === 2 ? "منذ يومين" : n <= 10 ? `منذ ${arCount(n, "يوم")}` : `منذ ${arCount(n, "يوم")}`; },
   /* درجة الإلحاح 0..100: التجديد بقرب انتهاء الموافقة، والباقي بعمر الانتظار؛ التقارير أخف من الطلبات التي تنتظر قرارًا */
   score(x, today) {
     if (x.k === "renew") { const d = x.due ? PIN.days(today, x.due) : 99; return d <= 0 ? 100 : d <= 14 ? 92 : d <= 30 ? 75 : 45; }
@@ -66,7 +66,7 @@ function pinBody(){ const L = PIN.rank(S.pin || [], TODAY);
   return `<div class="pv-list pin-list">${L.map(x => { const w = PIN.what(x), hot = x.score >= 85;
     return `<div class="pv-r pin-r${hot ? " pv-new" : ""}"><div class="pv-n"><b><span class="chip ${hot ? "bad" : x.score >= 60 ? "warn" : ""}">${PIN.KIND[x.k] || esc(x.k)}</span> ${esc(x.comm || "")}${x.who ? ` · ${esc(x.who)}` : ""}${x.no ? ` · <span class="num">ط-${esc(x.no)}</span>` : ""}</b>
       ${w ? `<span dir="auto">${esc(w)}</span>` : ""}
-      <span class="s">${PIN.ageTx(x.age)}${x.k === "renew" && x.due ? ` · ${PIN.days(TODAY, x.due) < 0 ? "انتهت الموافقة" : `بقي ${PIN.days(TODAY, x.due)} يومًا`}` : ""}</span>
+      <span class="s">${PIN.ageTx(x.age)}${x.k === "renew" && x.due ? ` · ${PIN.days(TODAY, x.due) < 0 ? "انتهت الموافقة" : `بقي ${arCount(PIN.days(TODAY, x.due), "يوم")}`}` : ""}</span>
       ${x.dup ? `<span class="chip warn">مكرر: أكثر من طلب معلّق</span>` : ""}${x.clash ? `<span class="chip bad">متعارض: ${esc(x.clash)}</span>` : ""}</div>
       <div class="pv-b"><button type="button" class="btn btn-primary" data-pin="${esc(x.k)}|${esc(x.id)}">فتح</button></div></div>`; }).join("")}</div>`; }
 const _vPortal188 = vPortal;
@@ -89,7 +89,7 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-pi
 const _prio188 = priorities;
 priorities = function(){ const P = _prio188().filter(p => p.act?.go !== "portal"), L = S.pin || [];
   if (L.length) { const c = PIN.counts(L), hot = PIN.rank(L, TODAY).filter(x => x.score >= 85).length;
-    P.push({ w:hot ? 96 : 86, k:hot ? "bad" : "gold", t:`${L.length} طلب من البوابة بانتظاركم${hot ? ` (${hot} عاجل)` : ""}`,
+    P.push({ w:hot ? 96 : 86, k:hot ? "bad" : "gold", t:`${arCount(L.length, "طلب")} من البوابة بانتظاركم${hot ? ` (${hot} عاجل)` : ""}`,
       s:Object.keys(c).map(k => `${c[k]} ${PIN.KIND[k]}`).join(" · "), act:{ go:"portal", f:{ pvt:"inbox" }, l:"فتح طلبات البوابة" } }); }
   return P.sort((a, b) => b.w - a.w); };
 /* تحديث حي: إشعارات البوابة للفريق، وأي تغيّر في الطلبات، ومزامنة دورية والصفحة ظاهرة */

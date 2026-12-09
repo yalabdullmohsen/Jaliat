@@ -28,7 +28,7 @@ function vIbanReg(){
   const all = ibRows(), L = ibMatch(all, IB.q).sort((a, b) => (a.has - b.has) || a.name.localeCompare(b.name, "ar")), miss = all.filter(r => !r.has && r.roles.length).length, bad = all.filter(r => r.has && !ibanOk(r.iban)).length;
   return `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input class="f" id="ibq" placeholder="ابحث بالاسم أو الرقم المدني أو الآيبان أو المسجد…" value="${esc(IB.q)}"></div>
     ${canIban() ? `<button class="btn btn-primary" type="button" data-ibed="">${icon("i-plus")} إضافة آيبان</button>` : `<span class="s">${IB_ONLY}</span>`}<span class="count">${L.length} من ${all.length}</span></div>
-    ${miss ? `<div class="check warn"><b>${miss} خطيب في قائمة الخطب بلا آيبان</b><span>تظهر أولًا في الجدول${canIban() ? "، اضغط الاسم لإضافة الآيبان" : ""}.</span></div>` : ""}
+    ${miss ? `<div class="check warn"><b>${arCount(miss, "خطيب")} في قائمة الخطب بلا آيبان</b><span>تظهر أولًا في الجدول${canIban() ? "، اضغط الاسم لإضافة الآيبان" : ""}.</span></div>` : ""}
     ${bad ? `<div class="check warn"><b>${bad} آيبان يحتاج تحقق</b><span>الآيبان الكويتي 30 خانة ورقمه التحققي صحيح؛ المظلل بالأصفر فيه خطأ.</span></div>` : ""}
     <div class="panel">${L.length ? ibTable(L) : `<div class="empty">لا نتيجة لهذا البحث</div>`}</div>`; }
 function ibForm(cid){ const r = ibRows().find(x => x.cid === cid) || { cid:"", name:"", iban:"", bank:"", issue:"" };

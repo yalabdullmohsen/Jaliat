@@ -7,8 +7,8 @@ const NT_TIERS = [["urgent", "عاجل", "--bad"], ["action", "يحتاج إجر
 const ntRel = iso => { const s = (Date.now() - new Date(iso)) / 1000, d = Math.floor(s / 86400);
   if (s < 60) return "الآن"; if (s < 3600) { const m = Math.round(s / 60); return m === 1 ? "قبل دقيقة" : m === 2 ? "قبل دقيقتين" : `قبل ${m} ${m <= 10 ? "دقائق" : "دقيقة"}`; }
   if (s < 86400) { const h = Math.round(s / 3600); return h === 1 ? "قبل ساعة" : h === 2 ? "قبل ساعتين" : `قبل ${h} ${h <= 10 ? "ساعات" : "ساعة"}`; }
-  if (d === 1) return "أمس"; if (d === 2) return "قبل يومين"; if (d <= 10) return `قبل ${d} أيام`; if (d < 30) return `قبل ${d} يومًا`;
-  const mo = Math.round(d / 30); return mo === 1 ? "قبل شهر" : mo === 2 ? "قبل شهرين" : `قبل ${mo} أشهر`; };
+  if (d === 1) return "أمس"; if (d === 2) return "قبل يومين"; if (d <= 10) return `قبل ${arCount(d, "يوم")}`; if (d < 30) return `قبل ${arCount(d, "يوم")}`;
+  const mo = Math.round(d / 30); return mo === 1 ? "قبل شهر" : mo === 2 ? "قبل شهرين" : `قبل ${arCount(mo, "شهر", { acc:1 })}`; };
 /* المهمة الحية لإشعار مهمة: التأخر الآن، أو «أُنجزت»، أو «حُذفت» */
 const ntTask = n => { const m = String(n.link || "").match(/^#task:(.+)$/); return m ? (S.tasks || []).find(t => String(t.id) === m[1]) || null : undefined; };
 const NT_LATE = /\s*[،—-]?\s*متأخرة\s+\d+\s+يوم/;
@@ -16,7 +16,7 @@ const ntTitle = n => n.kind === "task_due" ? String(n.title || "").replace(/^(م
 function ntBody(n){ let b = String(n.body || ""); if (n.kind !== "task_due") return b; const t = ntTask(n); b = b.replace(NT_LATE, "").trim(); const j = x => (b ? b + "، " : "") + x;
   if (t === null) return j("المهمة لم تعد موجودة");
   if (t && /منجز/.test(t.status || "")) return j("أُنجزت");
-  if (t?.due) { const late = diffDays(t.due, TODAY); if (late > 0) return j(`متأخرة ${late} ${late === 1 ? "يوم" : late === 2 ? "يومين" : late <= 10 ? "أيام" : "يومًا"}`); }
+  if (t?.due) { const late = diffDays(t.due, TODAY); if (late > 0) return j(`متأخرة ${arCount(late, "يوم", { acc:1 })}`); }
   return b; }
 /* دمج المتشابه: إشعارات المهمة الواحدة تبقى واحدة (الأحدث)، ثم عنوان واحد لما تكرر عنوانه */
 function ntMerge(L){ const seen = new Set(), U = [];

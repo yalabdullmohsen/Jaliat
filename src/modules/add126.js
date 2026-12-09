@@ -22,11 +22,11 @@ function prCard(g){ const c = g.c, subj = g.w?.subj || g.ps[0]?.data?.topic || "
   const list = `<ol class="prs-l">${g.ps.map(p => `<li><button type="button" class="prs-i" data-permit="${esc(p.id)}"><bdi dir="ltr" class="num">${esc(p.no)}</bdi><b>${esc(p.data?.sheikh || "—")}</b><span class="s">${esc(p.data?.mosque || "")} · ${esc(p.data?.time || "")}</span></button></li>`).join("")}</ol>`;
   const foot = g.sent ? `<div class="prs-f"><span class="prs-done">✓ أُبلغ ${esc(g.sent.coord || "")} · ${fmtTime(g.sent.sent_at)}</span><button class="btn btn-ghost" type="button" data-prsend="${esc(g.b)}">إعادة الإرسال</button><button class="btn btn-ghost" type="button" data-prundo="${esc(g.sent.wq_id)}">↺ تراجع: لم أرسلها</button></div>`
     : `<div class="prs-f"><button class="btn btn-ok" type="button" data-prsend="${esc(g.b)}">${icon("i-wa")} إرسال الكل PDF (${g.ps.length})</button>${g.w ? `<button class="btn" type="button" data-prdone="${esc(g.b)}">✓ تم الإبلاغ</button>` : ""}</div>`;
-  return `<div class="prs-c${g.sent ? " sent" : ""}"><div class="prs-top"><button type="button" class="chip t1 num" ${g.w ? `data-wq="${esc(g.w.id)}"` : ""}><bdi dir="ltr">${esc(g.b)}</bdi></button><b>${esc(subj)}</b><span class="chip">${g.ps.length} تصريح</span></div>${co}${list}${foot}</div>`; }
+  return `<div class="prs-c${g.sent ? " sent" : ""}"><div class="prs-top"><button type="button" class="chip t1 num" ${g.w ? `data-wq="${esc(g.w.id)}"` : ""}><bdi dir="ltr">${esc(g.b)}</bdi></button><b>${esc(subj)}</b><span class="chip">${arCount(g.ps.length, "تصريح")}</span></div>${co}${list}${foot}</div>`; }
 
 function prsBox(){ if (!S.canWrite) return ""; const G = prGroups(), todo = G.filter(g => !g.sent), done = G.filter(g => g.sent);
   if (!G.length) return "";
-  return `<div class="prs" id="prs"><div class="prs-h"><b>تصاريح جاهزة للإرسال</b><span class="chip warn">${todo.length} كتاب · ${todo.reduce((n, g) => n + g.ps.length, 0)} تصريح</span></div>
+  return `<div class="prs" id="prs"><div class="prs-h"><b>تصاريح جاهزة للإرسال</b><span class="chip warn">${arCount(todo.length, "كتاب")} · ${arCount(todo.reduce((n, g) => n + g.ps.length, 0), "تصريح")}</span></div>
     <span class="s">كل كتاب في بطاقة مع منسقه. اضغط «إرسال الكل PDF»، وأرسل الملفات في واتساب لنفس الرقم المكتوب بالبطاقة، ثم اضغط «✓ تم الإبلاغ».</span>
     ${todo.map(prCard).join("") || `<div class="check ok"><b>كل التصاريح أُبلغ بها المنسقون ✓</b></div>`}
     ${done.length ? `<details class="prs-old"><summary>أُبلغ بها (${done.length})</summary>${done.map(prCard).join("")}</details>` : ""}</div>`; }

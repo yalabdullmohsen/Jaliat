@@ -17,7 +17,7 @@ function psCount(){ const n = S.psel.size, b = document.querySelector("[data-pss
 document.addEventListener("change", ev => { const t = ev.target;
   if (t.matches?.("[data-psel]")) { t.checked ? S.psel.add(t.dataset.psel) : S.psel.delete(t.dataset.psel); return psCount(); }
   if (t.id === "ps-comm" && t.value) { for (const p of S.permits) if (!p.revoked && p.until >= TODAY && psCommOf(p) === t.value) S.psel.add(p.id);
-    document.querySelectorAll("[data-psel]").forEach(x => { x.checked = S.psel.has(x.dataset.psel); }); psCount(); toast(`حُدّد ${S.psel.size} تصريح`); t.value = ""; } });
+    document.querySelectorAll("[data-psel]").forEach(x => { x.checked = S.psel.has(x.dataset.psel); }); psCount(); toast(`حُدّد ${arCount(S.psel.size, "تصريح")}`); t.value = ""; } });
 document.addEventListener("click", async ev => {
   if (ev.target.closest("[data-psclr]")) { ev.preventDefault(); S.psel.clear(); document.querySelectorAll("[data-psel]").forEach(x => { x.checked = false; }); return psCount(); }
   const b = ev.target.closest("[data-pssend]"); if (!b) return; ev.preventDefault(); if (!canPermit() || !S.psel.size) return;
@@ -26,5 +26,5 @@ document.addEventListener("click", async ev => {
   try { for (let i = 0; i < list.length; i++) { const p = list[i]; toast(`يجهّز ملف PDF ${i + 1} من ${list.length}…`);
       try { await permitView(p.id); await new Promise(r => setTimeout(r, 40)); const f = await permitPdf(p.id); if (f) done.push(p); else fail.push(p); } catch (_) { fail.push(p); } } }
   finally { closeDrawer(); b.disabled = false; }
-  const cm = [...new Set(done.map(psCommOf))]; pBulkSummary({ no:cm.length === 1 ? cm[0] : `${done.length} تصريح` }, done, fail.length);
+  const cm = [...new Set(done.map(psCommOf))]; pBulkSummary({ no:cm.length === 1 ? cm[0] : `${arCount(done.length, "تصريح")}` }, done, fail.length);
   const hb = $(".drawer-b .check b"); if (hb) hb.textContent = `جُهّز ${done.length} ملف PDF للإرسال${fail.length ? ` · تعذّر ${fail.length}` : ""}`; }, true);

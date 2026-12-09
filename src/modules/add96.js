@@ -43,7 +43,7 @@ vStatsAll = function(){ const h = _vStatsAll96(), E = S.E;
   const mos = new Set(E.map(e => e.mosque).filter(Boolean)).size, lects = new Set(E.flatMap(e => e.names)).size, activeC = new Set(E.map(e => e.comm).filter(Boolean)).size;
   const kp = `<div class="kpis k6">${kpiB("كل الأنشطة", E.length, "acts", F0({ st:"" }))}${kpiB("الجارية الآن", run, "acts", F0({ st:"run" }), "ok", pct(run, E.length) + "%")}
     ${kpiB("تعارضات", cf, "acts", F0({ st:"cf" }), "bad")}${kpiB("ناقصة البيانات", miss, "fix", null, "warn")}
-    ${kpiB("المساجد المستخدمة", mos, "stats", { stab:"mos", small:"" }, "gold", `من ${S.mosques.length} مسجدًا`)}${kpiB("الجاليات النشطة", activeC, "stats", { stab:"comms" }, "t3", `من ${commNames.length} جالية`)}
+    ${kpiB("المساجد المستخدمة", mos, "stats", { stab:"mos", small:"" }, "gold", `من ${arCount(S.mosques.length, "مسجد", { acc:1 })}`)}${kpiB("الجاليات النشطة", activeC, "stats", { stab:"comms" }, "t3", `من ${arCount(commNames.length, "جالية", { acc:1 })}`)}
     ${kpiB("المحاضرون", lects, "stats", { stab:"acts" }, "t1")}</div>`;
   const cnt = (L, k) => { const m = new Map(); L.forEach(e => { const v = k(e); if (v !== undefined) m.set(v, (m.get(v) || 0) + 1); }); return [...m].sort((a, b) => b[1] - a[1]); };
   const live = E.filter(RUN);
@@ -53,8 +53,8 @@ vStatsAll = function(){ const h = _vStatsAll96(), E = S.E;
     ${distPanel("حسب المحافظة (الجارية)", cnt(live, e => e.gov || ""), "acts", k => F0({ gov:k, st:"run" }))}
     ${distPanel("حسب النوع (الجارية)", cnt(live, e => e.type || ""), "acts", k => F0({ type:k, st:"run" }))}
     ${distPanel("حسب اللغة (الجارية)", cnt(live, e => langOfComm(e.comm)), "stats", () => ({ stab:"comms" }), "اللغة من الجالية")}
-    <div class="panel"><div class="panel-h"><h3>أكثر المساجد نشاطًا (الجارية)</h3></div><div class="list">${byMos.map(([id, n], i) => `<button type="button" class="li" data-open="mos:${esc(id)}"><span class="rk num">${i + 1}</span><span><span class="t">مسجد ${esc(mosBy[id]?.name || id)}</span><br><span class="s">${esc([mosBy[id]?.area, mosBy[id]?.gov].filter(Boolean).join("، "))}</span></span><span class="pill">${n} نشاط</span></button>`).join("") || `<div class="empty">—</div>`}</div></div>
-    <div class="panel"><div class="panel-h"><h3>أكثر المحاضرين نشاطًا (الجارية)</h3></div><div class="list">${byLect.map(([l, n], i) => `<button type="button" class="li" data-lect="${esc(l)}"><span class="rk num">${i + 1}</span><span class="t">${esc(l)}</span><span class="pill">${n} نشاط</span></button>`).join("") || `<div class="empty">—</div>`}</div></div>
+    <div class="panel"><div class="panel-h"><h3>أكثر المساجد نشاطًا (الجارية)</h3></div><div class="list">${byMos.map(([id, n], i) => `<button type="button" class="li" data-open="mos:${esc(id)}"><span class="rk num">${i + 1}</span><span><span class="t">مسجد ${esc(mosBy[id]?.name || id)}</span><br><span class="s">${esc([mosBy[id]?.area, mosBy[id]?.gov].filter(Boolean).join("، "))}</span></span><span class="pill">${arCount(n, "نشاط")}</span></button>`).join("") || `<div class="empty">—</div>`}</div></div>
+    <div class="panel"><div class="panel-h"><h3>أكثر المحاضرين نشاطًا (الجارية)</h3></div><div class="list">${byLect.map(([l, n], i) => `<button type="button" class="li" data-lect="${esc(l)}"><span class="rk num">${i + 1}</span><span class="t">${esc(l)}</span><span class="pill">${arCount(n, "نشاط")}</span></button>`).join("") || `<div class="empty">—</div>`}</div></div>
   </div>`;
   const tail = h.indexOf('<div class="panel"><div class="panel-h"><h3>الأنشطة الجارية خلال أيام الأسبوع');
   return kp + monthCmp() + grid + (tail >= 0 ? h.slice(tail) : ""); };
@@ -95,7 +95,7 @@ alerts = function(){ const A = _alerts96(); if (!S.canWrite) return A; const E =
   const exp = S.docs.filter(d => d.end && d.end >= TODAY && diffDays(TODAY, d.end) <= 14 && E.some(e => e.doc === d.no && e.live));
   if (exp.length) A.push({ k:"warn", t:`${exp.length} موافقة تنتهي خلال 14 يومًا ولها أنشطة سارية`, s:exp.slice(0, 3).map(d => d.no).join("، "), go:"docs" });
   const P = S.permits || [], pc = apprCtx(), noPerm = E.filter(e => RUN(e) && permitDue(e, pc) && !P.some(p => p.act_id === e.id && pStatus(p)[0] === "ساري"));
-  if (noPerm.length && P.length) A.push({ k:"gold", t:`${noPerm.length} نشاط جارٍ بلا تصريح ساري`, s:"أصدر التصاريح من صفحة الأنشطة", go:"acts", f:{ st:"run" } });
+  if (noPerm.length && P.length) A.push({ k:"gold", t:`${arCount(noPerm.length, "نشاط", { adj:"جارٍ" })} بلا تصريح ساري`, s:"أصدر التصاريح من صفحة الأنشطة", go:"acts", f:{ st:"run" } });
   const byM = new Map(); E.filter(e => e.live && e.cf.length && e.mosque).forEach(e => byM.set(e.mosque, (byM.get(e.mosque) || 0) + 1));
   const rep = [...byM].filter(([, n]) => n >= 3);
   if (rep.length) A.push({ k:"bad", t:`${rep.length} ${rep.length === 1 ? "مسجد بتعارض متكرر" : "مساجد بتعارض متكرر"}`, s:rep.slice(0, 3).map(([id, n]) => `${mosBy[id]?.name || id} (${n})`).join("، "), go:"acts", f:{ st:"cf" } });

@@ -77,7 +77,7 @@ function vExec(){
         <div class="ex-ts ex-ts2">${exT("fri_prev_rec", "خطب مسجّلة", "ok", { sub:`من ${slots}` })}${exT("fri_prev_miss", "لم تُسجّل", "warn")}</div></div></div>`);
   const rw = d.rw_last || {};
   const rew = exSec("ex-w6", "المكافآت", "", `<div class="ex-ts">
-      ${exT("rw_last", "آخر شهر معتمد", "", { v:rw.m ? exMon(rw.m) : "لا اعتماد بعد", sub:rw.m ? `النسخة ${rw.v || 1} · ${rw.n || 0} خطيب` : (d.rw_hist?.m ? `آخر كشف في السجل: ${exMon(d.rw_hist.m)}` : "") })}
+      ${exT("rw_last", "آخر شهر معتمد", "", { v:rw.m ? exMon(rw.m) : "لا اعتماد بعد", sub:rw.m ? `النسخة ${rw.v || 1} · ${arCount(rw.n || 0, "خطيب")}` : (d.rw_hist?.m ? `آخر كشف في السجل: ${exMon(d.rw_hist.m)}` : "") })}
       ${exT("rw_recon", "فروق المطابقة", "warn")}${exT("rw_gaps", "أشهر غائبة (فجوات)", "bad")}</div>`);
   const dq = exSec("ex-w6", "جودة البيانات", "الأنشطة الجارية الناقصة", `<div class="ex-ts">
       ${exT("dq_total", "أنشطة ناقصة", "warn")}${exT("dq_mosque", "بلا مسجد", "warn")}${exT("dq_lect", "بلا محاضر", "warn")}${exT("dq_time", "بلا وقت", "warn")}${exT("dq_days", "بلا أيام", "warn")}</div>`);

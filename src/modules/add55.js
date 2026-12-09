@@ -4,8 +4,8 @@ function srRows(sheet){ return sheet.map(p => { const k = RH.kb.get(String(p.pid
 srSheetHTML = function(sheet, y, m, sum, cnt){
   if (!RH.loaded) { rhLoad().then(() => { if (S.view === "rewards") render(); }); }
   const R = srRows(sheet), noIban = R.filter(r => !ibanOk(r.iban)).length, iss = R.filter(r => r.issue && ibanOk(r.iban)).length;
-  return `<div class="toolbar"><button class="btn btn-primary" data-srprint>${icon("i-doc")} طباعة الكشف</button><button class="btn btn-ghost" data-srxls>${icon("i-down")} تصدير إكسل</button><span class="count">${R.length} خطيب · ${cnt} خطبة</span></div>
-  ${noIban ? `<div class="check warn"><b>${noIban} خطيب بلا آيبان صحيح</b><span>أكمله من «كشوف البنوك المعتمدة» ← سجل الآيبان، ليظهر في الكشف.</span></div>` : ""}
+  return `<div class="toolbar"><button class="btn btn-primary" data-srprint>${icon("i-doc")} طباعة الكشف</button><button class="btn btn-ghost" data-srxls>${icon("i-down")} تصدير إكسل</button><span class="count">${arCount(R.length, "خطيب")} · ${cnt} خطبة</span></div>
+  ${noIban ? `<div class="check warn"><b>${arCount(noIban, "خطيب")} بلا آيبان صحيح</b><span>أكمله من «كشوف البنوك المعتمدة» ← سجل الآيبان، ليظهر في الكشف.</span></div>` : ""}
   ${iss ? `<div class="check warn"><b>${iss} آيبان عليه ملاحظة</b><span>الملاحظة مكتوبة تحت الآيبان في الجدول، راجعها قبل الاعتماد.</span></div>` : ""}
   <div class="panel sr-sheet" id="sr-sheet"><div class="sr-h"><div><b>وزارة الشؤون الإسلامية</b><span>إدارة العلاقات الخارجية، قسم الجاليات ورعاية المهتدين وطلبة البعوث</span></div>
     <h2>كشف مكافآت خطباء الجاليات عن شهر ${MONTHS[m]} ${y}</h2><span class="s">قيمة الخطبة الواحدة: ${SR.rate ? kd(SR.rate) + " د.ك" : "غير محددة"}</span></div>

@@ -24,7 +24,7 @@ async function myExport(){
     const url = URL.createObjectURL(new Blob([out], { type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
     const a = document.createElement("a"); a.href = url; a.download = `إنجاز-نسخة-${(S.me?.name || "بياناتي").replace(/[\\/:*?"<>|]/g, "")}-${TODAY}.xlsx`;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
-    toast(`حُفظت نسختك: ${wb.SheetNames.length} أوراق، ${n} سجلًا`);
+    toast(`حُفظت نسختك: ${wb.SheetNames.length} أوراق، ${arCount(n, "سجل")}`);
   } catch (e) { toast("تعذّر تجهيز النسخة، أعد المحاولة"); }
   finally { MYX_BUSY = false; }
 }

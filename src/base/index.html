@@ -514,7 +514,7 @@ function vHome(){
   <div class="kpis">
     <button class="kpi" data-go="acts" data-f='{"q":"","type":"","st":""}'><span>كل الأنشطة</span><b>${E.length}</b></button>
     <button class="kpi" style="--k:var(--ok)" data-go="acts" data-f='{"st":"run"}'><span>الجارية الآن</span><b>${running}</b></button>
-    <button class="kpi" style="--k:var(--warn)" data-go="acts" data-f='{"st":"ينتهي قريباً"}'><span>تنتهي خلال ${WARN_DAYS} يوماً</span><b>${soon}</b></button>
+    <button class="kpi" style="--k:var(--warn)" data-go="acts" data-f='{"st":"ينتهي قريباً"}'><span>تنتهي خلال ${arCount(WARN_DAYS, "يوم", { acc:1 })}</span><b>${soon}</b></button>
     <button class="kpi" style="--k:var(--bad)" data-go="acts" data-f='{"st":"cf"}'><span>تعارضات</span><b>${cf}</b></button>
   </div>
   <div class="grid2">
@@ -535,7 +535,7 @@ function vHome(){
       <div class="panel"><div class="panel-h"><h3>آخر التعديلات</h3><button class="btn btn-ghost" data-go="audit">السجل الكامل</button></div><div class="list">
         ${S.audit.slice(0,6).map(x => `<div class="li"><span class="chip ${({INSERT:"ok",UPDATE:"gold",DELETE:"bad"})[x.action]}">${({INSERT:"إضافة",UPDATE:"تعديل",DELETE:"حذف"})[x.action] || ""}</span><span><span class="t">${esc(whoName(x.user_id))}</span><br><span class="s">${esc(x.summary || "")}</span></span><span class="s num">${fmtTime(x.at)}</span></div>`).join("") || `<div class="empty">لا تعديلات بعد</div>`}
       </div></div>
-      ${expDocs.length ? `<div class="panel"><div class="panel-h"><h3>وثائق تنتهي قريباً</h3></div><div class="list">${expDocs.slice(0,5).map(d => `<button class="li" data-open="doc:${esc(d.no)}"><span class="n">${esc(d.no)}</span><span class="s">${esc(d.subj)}</span><span class="chip warn">${diffDays(TODAY,d.end)} يوم</span></button>`).join("")}</div></div>` : ""}
+      ${expDocs.length ? `<div class="panel"><div class="panel-h"><h3>وثائق تنتهي قريباً</h3></div><div class="list">${expDocs.slice(0,5).map(d => `<button class="li" data-open="doc:${esc(d.no)}"><span class="n">${esc(d.no)}</span><span class="s">${esc(d.subj)}</span><span class="chip warn">${arCount(diffDays(TODAY,d.end), "يوم")}</span></button>`).join("")}</div></div>` : ""}
     </div>
   </div>
 `;
@@ -592,7 +592,7 @@ function vComm(){
   <div class="kpis"><div class="kpi"><span>الأنشطة</span><b>${s.n}</b></div><div class="kpi" style="--k:var(--ok)"><span>الجارية الآن</span><b>${s.run}</b></div>
     ${jlFri() ? `<div class="kpi" style="--k:var(--gold)"><span>مساجد خطبة الجمعة</span><b>${s.kh}</b></div>` : ""}<div class="kpi" style="--k:var(--bad)"><span>تعارضات</span><b>${s.cf}</b></div></div>
   <div class="toolbar"><select class="f" data-fk="ctype">${opts(TYPES, f.ctype, "كل الأنواع")}</select><select class="f" data-fk="cday">${opts(WEEK.map(d => [String(d), DAYS[d]]), f.cday, "كل الأيام")}</select>
-    <select class="f" data-fk="cgov">${opts(GOVS, f.cgov, "كل المحافظات")}</select><span class="count">${list.length} نشاط</span></div>
+    <select class="f" data-fk="cgov">${opts(GOVS, f.cgov, "كل المحافظات")}</select><span class="count">${arCount(list.length, "نشاط")}</span></div>
   <div class="panel">${actsTable(list, false)}</div>
   ${jlFri() ? `<div class="panel"><div class="panel-h"><h3>مساجد خطبة الجمعة</h3><span class="chip">${kh.length}</span></div>
     ${kh.length ? `<div class="table-wrap"><table class="kt"><thead><tr><th>م</th><th>المسجد</th><th>المنطقة</th><th>المحافظة</th><th>الخطيب الأساسي</th><th>الخطيب الاحتياط</th></tr></thead><tbody>
@@ -618,7 +618,7 @@ function vCal(){
       const c = TYPES.map(t => L.filter(e => e.type === t).length);
       let hd = ""; try { hd = HIJD ? HIJD.format(d) : ""; } catch(e) {}
       return `<button class="day${d.getMonth() !== m ? " out" : ""}${s === TODAY ? " today" : ""}${s === sel ? " sel" : ""}" data-day="${s}"><span class="d"><b>${d.getDate()}</b><small>${esc(hd)}</small></span>
-        <span class="c">${L.length ? L.length + " نشاط" : ""}</span><span class="ds">${c.map((n,i) => n ? `<i class="dot t${i+1}"></i>`.repeat(Math.min(n,4)) : "").join("")}</span></button>`; }).join("")}
+        <span class="c">${L.length ? arCount(L.length, "نشاط") : ""}</span><span class="ds">${c.map((n,i) => n ? `<i class="dot t${i+1}"></i>`.repeat(Math.min(n,4)) : "").join("")}</span></button>`; }).join("")}
   </div></div>
   <div class="panel"><div class="panel-h"><h3>${esc(selD.toLocaleDateString("ar-EG-u-nu-latn",{weekday:"long"}))} ${fmt(sel)}</h3><span class="chip">${dayList.filter(e => !ft || e.type === ft).length}</span></div>
     <div class="panel-b" style="padding-top:8px;padding-bottom:0;color:var(--muted);font-size:13px">${esc(hijri(selD))}</div>
@@ -656,7 +656,7 @@ function vMosques(){
   const cnt = {}; S.E.forEach(e => { if (e.mosque) cnt[e.mosque] = (cnt[e.mosque]||0) + 1; });
   const rows = S.mosques.filter(m => (!f.mgov || m.gov === f.mgov) && (!q || nkey(m.name + m.area).includes(q)));
   return `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input id="mq" class="f" placeholder="ابحث باسم المسجد أو المنطقة…" value="${esc(f.mq||"")}" data-fk="mq"></div>
-    <select class="f" data-fk="mgov">${opts(GOVS, f.mgov, "كل المحافظات")}</select>${S.canWrite ? `<button class="btn btn-primary" data-new="mos"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة مسجد</button>` : ""}<span class="count">${rows.length} مسجد</span></div>
+    <select class="f" data-fk="mgov">${opts(GOVS, f.mgov, "كل المحافظات")}</select>${S.canWrite ? `<button class="btn btn-primary" data-new="mos"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة مسجد</button>` : ""}<span class="count">${arCount(rows.length, "مسجد")}</span></div>
   <div class="panel"><div class="table-wrap"><table><thead><tr><th>المسجد</th><th>المنطقة</th><th>المحافظة</th><th>الأنشطة</th></tr></thead><tbody>
   ${rows.map(m => `<tr data-open="mos:${esc(m.id)}"><td>مسجد ${esc(m.name)}</td><td>${esc(m.area)}</td><td>${esc(m.gov || "—")}</td><td class="num">${cnt[m.id] || ""}</td></tr>`).join("")}</tbody></table></div></div>`;
 }
@@ -667,10 +667,10 @@ function vDocs(){
   return `<div class="toolbar">${S.canWrite ? `<button class="btn btn-primary" data-new="doc"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة وثيقة</button>` : ""}<span class="count">${rows.length} وثيقة</span></div>
   <div class="panel"><div class="table-wrap"><table><thead><tr><th>رقم الوثيقة</th><th>الموضوع</th><th>من</th><th>إلى</th><th>المتبقي</th><th>الحالة</th><th>الأنشطة</th></tr></thead><tbody>
   ${rows.map(d => { const [s,c] = st(d); return `<tr data-open="doc:${esc(d.no)}"><td class="num">${esc(d.no)}</td><td>${esc(d.subj)}<span class="s">${esc(d.notes||"")}</span></td><td class="num">${fmt(d.start)}</td><td class="num">${fmt(d.end)}</td>
-    <td class="num">${d.end && d.end >= TODAY ? diffDays(TODAY, d.end) + " يوم" : ""}</td><td><span class="chip ${c}">${s}</span></td><td class="num">${cnt[d.no]||""}</td></tr>`; }).join("")}</tbody></table></div></div>`;
+    <td class="num">${d.end && d.end >= TODAY ? arCount(diffDays(TODAY, d.end), "يوم") : ""}</td><td><span class="chip ${c}">${s}</span></td><td class="num">${cnt[d.no]||""}</td></tr>`; }).join("")}</tbody></table></div></div>`;
 }
 function vCoords(){
-  return `<div class="toolbar">${S.admin ? `<button class="btn btn-primary" data-new="co"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة منسق</button>` : ""}<span class="count">${S.coords.length} سجل · حسب كشف المنسقين المعتمد</span></div>
+  return `<div class="toolbar">${S.admin ? `<button class="btn btn-primary" data-new="co"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة منسق</button>` : ""}<span class="count">${arCount(S.coords.length, "سجل")} · حسب كشف المنسقين المعتمد</span></div>
   <div class="panel"><div class="table-wrap"><table><thead><tr><th>الاسم</th><th>الصفة</th><th>الجالية</th><th>اللغة</th><th>الهاتف</th><th>الحالة</th></tr></thead><tbody>
   ${S.coords.map((c,i) => `<tr data-open="co:${i}"><td style="font-weight:${c.role === "منسق" ? 600 : 400}">${esc(c.name)}</td><td>${c.role === "منسق" ? `<span class="chip ok">منسق</span>` : `<span class="chip">نائب منسق</span>`}</td><td>${esc(c.comm)}</td><td>${esc(c.lang)}</td><td class="num">${esc(c.phone)}</td><td>${esc(c.status)}</td></tr>`).join("")}</tbody></table></div></div>`;
 }

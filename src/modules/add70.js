@@ -25,7 +25,7 @@ function vSrCo(FL){
     return `<div class="panel"><div class="ft-h"><div><b>${esc(c)}</b><span class="s">${co.length ? co.map(k => esc(k.name || "—")).join("، ") : "لا منسق مسجَّل"} · ${rs.length} تسجيل</span></div></div><div class="pv-list">${rows || `<div class="empty">لم يصل منها تسجيل بعد</div>`}</div></div>`; }).join("");
   const rest = kh.filter(k => !seenAll.has(srMk(k.mosque)) && ![...seenAll].some(s => { const a = srMk(k.mosque); return a && (a.includes(s) || s.includes(a)); }));
   const got = kh.length - rest.length;
-  return `<div class="check ${got < kh.length ? "warn" : "ok"}"><b>خطب مساجد الجمعة: وصل تسجيل لـ ${got} من ${kh.length} مسجد</b><span>التسجيلات تصل من بوابة إنجاز وتظهر هنا مباشرة، مرتبة لكل منسق ومساجده.</span></div>${secs}
+  return `<div class="check ${got < kh.length ? "warn" : "ok"}"><b>خطب مساجد الجمعة: وصل تسجيل لـ ${got} من ${arCount(kh.length, "مسجد", { acc:1 })}</b><span>التسجيلات تصل من بوابة إنجاز وتظهر هنا مباشرة، مرتبة لكل منسق ومساجده.</span></div>${secs}
   ${rest.length ? `<div class="panel"><div class="ft-h"><div><b>مساجد لم يصلها أي تسجيل بعد (${rest.length})</b><span class="s">من قائمة مساجد خطب الجمعة</span></div></div><div class="pv-list">${rest.map(k => `<div class="pv-r"><div class="pv-n"><b>${esc(k.mosque)}</b><span>${esc(k.pri || "—")}${k.area ? " · " + esc(k.area) : ""}</span></div></div>`).join("")}</div></div>` : ""}`; }
 
 /* ---- بحث وفلاتر ---- */
@@ -44,7 +44,7 @@ function srBar(n){ const f = S.f, comms = [...new Set([...commNames, ...S.srecs.
   return `<div class="toolbar sr-fl"><input class="f" id="sr-q" type="search" placeholder="ابحث: خطيب، مسجد، جالية، منسق، أو كلمة من الملخص والترجمة" value="${esc(f.srq || "")}" autocomplete="off">
     ${sel("sr-k", f.srk, [["", "خطب ودروس"], ["sermon", "الخطب فقط"], ["lesson", "الدروس فقط"]])}${sel("sr-cm", f.srcm, [["", "كل الجاليات"], ...comms.map(c => [c, c])])}
     ${sel("sr-st", f.srst, [["", "كل الحالات"], ["done", "مترجمة"], ["pending", "بانتظار الترجمة"], ["error", "تعذّرت الترجمة"]])}${sel("sr-pd", f.srpd, [["", "كل الفترات"], ["w", "آخر 7 أيام"], ["m", "آخر 30 يوماً"]])}
-    ${srActive() ? `<button type="button" class="btn" data-srclr>مسح الفلاتر</button><span class="s">${n} نتيجة</span>` : ""}</div>`; }
+    ${srActive() ? `<button type="button" class="btn" data-srclr>مسح الفلاتر</button><span class="s">${arCount(n, "نتيجة")}</span>` : ""}</div>`; }
 document.addEventListener("input", ev => { if (ev.target.id !== "sr-q") return; S.f.srq = ev.target.value; clearTimeout(window.__srqT); window.__srqT = setTimeout(() => { render(); const e = $("#sr-q"); if (e) { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } }, 250); });
 document.addEventListener("change", ev => { const m = { "sr-k":"srk", "sr-cm":"srcm", "sr-st":"srst", "sr-pd":"srpd" }[ev.target.id]; if (!m) return; S.f[m] = ev.target.value; render(); });
 document.addEventListener("click", ev => { if (!ev.target.closest("[data-srclr]")) return; ["srq", "srk", "srcm", "srst", "srpd"].forEach(k => delete S.f[k]); render(); });
@@ -92,5 +92,5 @@ vMosques = function(){ const keep = S.mosques, f = S.f.mkind || "", kd0 = mosKin
   const rew = ids => { let n = 0, sum = 0; for (const [, r] of SR.rows) if (ids.includes(String(r.kh_id)) && F.has(r.fri) && r.who !== "none") { n++; sum += +r.amount > 0 ? +r.amount : rate; } return n ? `${n} خطبة${rate || sum ? ` · ${kd(sum)} د.ك` : ""}` : "—"; };
   h = h.replace("<th>الأنشطة</th>", "<th>الأنشطة</th><th>مكافآت الخطب</th>");
   S.mosques.filter(m => !f || info.get(m.id).kind === f).forEach(m => { const re = new RegExp(`(<tr data-open="mos:${String(esc(m.id)).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}">[\\s\\S]*?)</tr>`), i = info.get(m.id); h = h.replace(re, `$1<td>${i.ids.length ? rew(i.ids) : ""}</td></tr>`); });
-  const lost = mosLink().lost; if (lost.length) h = h.replace('<div class="toolbar">', `<div class="check warn"><b>${lost.length} من ${S.khatibs.size} مسجد خطباء غير مربوط بكشف المساجد</b><span>${lost.slice(0, 12).map(esc).join("، ")}${lost.length > 12 ? "…" : ""}، اسمه مختلف عن المسجّل في الكشف.</span></div><div class="toolbar">`);
+  const lost = mosLink().lost; if (lost.length) h = h.replace('<div class="toolbar">', `<div class="check warn"><b>${lost.length} من ${arCount(S.khatibs.size, "مسجد", { acc:1, tail:"خطباء" })} غير مربوط بكشف المساجد</b><span>${lost.slice(0, 12).map(esc).join("، ")}${lost.length > 12 ? "…" : ""}، اسمه مختلف عن المسجّل في الكشف.</span></div><div class="toolbar">`);
   return h; };

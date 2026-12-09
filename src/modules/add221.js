@@ -20,7 +20,7 @@ const txOwner = id => id && typeof whoName === "function" ? (whoName(id) === "�
 /* التواريخ في نصوص الخادم (YYYY-MM-DD) بصيغة النظام، والرقم المرجعي باتجاهه الصحيح */
 const txTx = v => esc(String(v ?? "")).replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, m => fmt(m));
 const txNo = no => `<b class="tx-no num" dir="${/^[\d\-\/]+$/.test(no || "") ? "ltr" : "rtl"}">${esc(no || "")}</b>`;
-const txDue = r => !r.due ? "" : r.late > 0 ? `متأخرة ${r.late} يوم` : diffDays(TODAY, r.due) === 0 ? "المهلة اليوم" : `المهلة ${fmt(r.due)}`;
+const txDue = r => !r.due ? "" : r.late > 0 ? `متأخرة ${arCount(r.late, "يوم", { acc:1 })}` : diffDays(TODAY, r.due) === 0 ? "المهلة اليوم" : `المهلة ${fmt(r.due)}`;
 
 async function txLoad(){
   const my = ++TX.seq, on = txFilterOn(TX.f); TX.busy = true;
@@ -51,13 +51,13 @@ const txRow = r => { const o = txOwner(r.owner), du = txDue(r);
   return `<button type="button" class="tx-row${TX.sel === r.ref ? " on" : ""}" data-txsel="${esc(r.ref)}" aria-current="${TX.sel === r.ref}">
     <span class="tx-r1"><span class="tx-kind">${esc(r.kind)}</span>${txNo(r.no)}<span class="chip ${txTone(r)} tx-st">${esc(r.status)}</span></span>
     <span class="tx-subj">${txTx(r.subj || "")}</span>
-    <span class="tx-r3">${r.party ? `<span class="tx-party">${esc(r.party)}</span>` : ""}<span class="tx-meta">${r.at ? fmt(r.at) : ""}${du ? ` · <b class="${r.late > 0 ? "tx-late" : ""}">${esc(du)}</b>` : ""}${o ? ` · ${esc(o)}` : ""}${r.natt ? ` · ${r.natt} مرفق` : ""}${r.nconf ? ` · ${r.nconf} مرتبط` : ""}</span></span>
+    <span class="tx-r3">${r.party ? `<span class="tx-party">${esc(r.party)}</span>` : ""}<span class="tx-meta">${r.at ? fmt(r.at) : ""}${du ? ` · <b class="${r.late > 0 ? "tx-late" : ""}">${esc(du)}</b>` : ""}${o ? ` · ${esc(o)}` : ""}${r.natt ? ` · ${arCount(r.natt, "مرفق")}` : ""}${r.nconf ? ` · ${r.nconf} مرتبط` : ""}</span></span>
     ${r.open ? `<span class="tx-next">${esc(r.next_step)}</span>` : ""}</button>`; };
 function txListHTML(){
   if (!TX.loaded) return `<div class="tx-empty">جارٍ تحميل المعاملات…</div>`;
   if (TX.err) return `<div class="tx-empty">${esc(TX.err)}</div>`;
   const L = TX.list;
-  return `<div class="tx-count"><span>${L.length} معاملة${txFilterOn(TX.f) ? " مطابقة" : ""}</span>${TX.busy ? `<span class="tx-spin">جارٍ البحث…</span>` : ""}</div>
+  return `<div class="tx-count"><span>${arCount(L.length, "معاملة", txFilterOn(TX.f) ? { adj:"مطابق" } : {})}</span>${TX.busy ? `<span class="tx-spin">جارٍ البحث…</span>` : ""}</div>
     <div class="tx-rows">${L.slice(0, TX.more || 60).map(txRow).join("") || `<div class="tx-empty">لا معاملات بهذه التصفية</div>`}</div>
     ${L.length > (TX.more || 60) ? `<button type="button" class="btn btn-ghost tx-more" data-txmore>عرض المزيد (${L.length - (TX.more || 60)})</button>` : ""}`; }
 function txFilters(){
@@ -92,10 +92,10 @@ function txDetailHTML(){
         return `<li class="${e.future ? "fut" : ""}"><${tag}${e.tok ? ` type="button" data-txdo="${esc(e.tok)}"` : ""} class="tx-ev"><span class="tx-evd num">${esc(txWhen(e.at))}${e.future ? ` <em>قادم</em>` : ""}</span><b>${txTx(e.title)}</b>${e.detail ? `<span class="tx-evx">${txTx(e.detail)}</span>` : ""}<span class="tx-evs"><span class="chip">${esc(e.src)}</span>${w ? `<span>${esc(w)}</span>` : ""}</span></${tag}></li>`; }).join("")}</ol>`;
   return `<article class="tx-d" aria-label="تفاصيل المعاملة">
     <button type="button" class="btn btn-ghost tx-back" data-txback>‹ رجوع إلى القائمة</button>
-    <header class="tx-dh"><div class="tx-dk"><span class="tx-kind">${esc(r.kind)}</span>${txNo(r.no)}<span class="chip ${txTone(r)}">${esc(r.status)}</span>${r.late > 0 ? `<span class="chip bad">متأخرة ${r.late} يوم</span>` : ""}</div>
+    <header class="tx-dh"><div class="tx-dk"><span class="tx-kind">${esc(r.kind)}</span>${txNo(r.no)}<span class="chip ${txTone(r)}">${esc(r.status)}</span>${r.late > 0 ? `<span class="chip bad">متأخرة ${arCount(r.late, "يوم", { acc:1 })}</span>` : ""}</div>
       <h3>${txTx(r.subj || r.kind)}</h3>${r.party ? `<div class="tx-dp">${esc(r.party)}</div>` : ""}</header>
     <dl class="tx-dl"><div><dt>تاريخ الورود</dt><dd>${r.at ? fmt(r.at) : "—"}</dd></div><div><dt>المسؤول</dt><dd>${esc(o || "غير محدد")}</dd></div>
-      <div><dt>المهلة</dt><dd class="${r.late > 0 ? "tx-late" : ""}">${!r.due ? "—" : r.late > 0 ? `متأخرة ${r.late} يوم` : fmt(r.due)}</dd></div><div><dt>المرفقات</dt><dd>${r.natt || 0}</dd></div></dl>
+      <div><dt>المهلة</dt><dd class="${r.late > 0 ? "tx-late" : ""}">${!r.due ? "—" : r.late > 0 ? `متأخرة ${arCount(r.late, "يوم", { acc:1 })}` : fmt(r.due)}</dd></div><div><dt>المرفقات</dt><dd>${r.natt || 0}</dd></div></dl>
     <section class="tx-next-box ${r.open ? (r.late > 0 ? "bad" : "warn") : "ok"}"><div><span class="tx-nl">الخطوة التالية</span><b>${esc(r.next_step || TX_NONE)}</b><span class="tx-why">${txTx(r.why || "")}</span></div>
       <div class="tx-acts">${act}${open2}${open3}</div></section>
     <section class="tx-sec"><h4>الكيانات المرتبطة <span class="num">${conf.length}</span></h4>${conf.length ? `<div class="tx-links">${conf.map(txLinkBtn).join("")}</div>` : `<div class="tx-none">لا ربط مؤكد في البيانات</div>`}

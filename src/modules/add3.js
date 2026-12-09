@@ -129,7 +129,7 @@ function ocrNote(){
 function ocrReview(){
   const o = S.ocr; S.form = { kind:"ocr" };
   const line = a => [a.comm, a.mosque ? "مسجد " + (mosBy[a.mosque]?.name || "") : "", a.daily ? "يومياً" : (a.days || []).map(d => DAYS[d]).join("، "), a.time, a.lect].filter(Boolean).join(" · ");
-  openDrawer(`تعرّفتُ على ${o.acts.length} أنشطة في الصورة`, `
+  openDrawer(`تعرّفتُ على ${arCount(o.acts.length, "نشاط", { acc:1 })} في الصورة`, `
     <div class="ocr-prev sm"><img src="${o.preview}" alt=""></div>
     <div class="hint">حدّد الأنشطة المراد إضافتها. البيانات المشتركة: ${esc([o.acts[0].type, o.acts[0].doc ? "وثيقة " + o.acts[0].doc : "", o.acts[0].start ? fmt(o.acts[0].start) + " ← " + fmt(o.acts[0].end) : ""].filter(Boolean).join(" · "))}</div>
     <div class="list ocr-list">${o.acts.map((a, i) => `<label class="li"><input type="checkbox" data-oc="${i}" checked><span>${esc(line(a) || "—")}</span><button type="button" class="btn btn-ghost" data-oedit="${i}">مراجعة</button></label>`).join("")}</div>
@@ -143,7 +143,7 @@ async function ocrAddAll(){
   const b = $("#ocr-addall"); b.disabled = true;
   let n = Math.max(0, ...[...S.acts.values()].map(a => a.n || 0));
   try { for (const a of sel) { n++; const d = docBy[a.doc]; const body = { ...a, n }; if (d) { if (body.start === d.start) body.start = ""; if (body.end === d.end) body.end = ""; } await T.put("acts", null, body); }
-    closeDrawer(); toast(`أُضيف ${sel.length} أنشطة من الصورة`); }
+    closeDrawer(); toast(`أُضيف ${arCount(sel.length, "نشاط")} من الصورة`); }
   catch (e) { b.disabled = false; writeFail(e); }
 }
 document.addEventListener("click", ev => {

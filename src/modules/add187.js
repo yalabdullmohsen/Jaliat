@@ -40,4 +40,4 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
   if (q) waOpen(ok ? (q.new?.phone || q.phone) : q.phone, puMsg(q, ok, rsn)); });
 const _prio187 = priorities;
 priorities = function(){ const P = _prio187(); const n = (S.pupd || []).filter(q => q.status === "pending").length;
-  if (n && puCan()) P.push({ w:87, k:"gold", t:`${n} طلب تحديث بيانات في بوابة إنجاز`, s:"شيخ أو خطيب بانتظار موافقتك", act:{ go:"portal", l:"مراجعة" } }); return P.sort((a, b) => b.w - a.w); };
+  if (n && puCan()) P.push({ w:87, k:"gold", t:`${arCount(n, "طلب", { tail:"تحديث بيانات" })} في بوابة إنجاز`, s:"شيخ أو خطيب بانتظار موافقتك", act:{ go:"portal", l:"مراجعة" } }); return P.sort((a, b) => b.w - a.w); };

@@ -12,7 +12,7 @@ function apGroups(){ const G = { valid:[], soon:[], expired:[], renewed:0 };
   G.expired.sort((a, b) => (b.end || "").localeCompare(a.end || "")); return G; }
 const _vDocs94 = vDocs;
 vDocs = function(){ const h = _vDocs94(), G = apGroups(), tab = ["valid", "soon", "expired"].includes(S.f.aptab) ? S.f.aptab : "valid";
-  const tabs = `<div class="toolbar ap-tabs"><div class="seg">${[["valid", "سارية"], ["soon", `تنتهي خلال ${AP_SOON} يومًا`], ["expired", "منتهية"]].map(([k, l]) =>
+  const tabs = `<div class="toolbar ap-tabs"><div class="seg">${[["valid", "سارية"], ["soon", `تنتهي خلال ${arCount(AP_SOON, "يوم", { acc:1 })}`], ["expired", "منتهية"]].map(([k, l]) =>
     `<button type="button" class="${tab === k ? "on" : ""}" data-aptab="${k}">${l} <span class="num">${G[k].length}</span></button>`).join("")}</div></div>`;
   if (tab === "expired") return h.replace(/<div class="panel"><div class="table-wrap">[\s\S]*$/, "") + tabs + apExpired(G);
   /* السارية والقريبة: الجدول نفسه (بعمود التجديد) مقصورًا على القسم المختار */
@@ -23,7 +23,7 @@ function apExpired(G){ if (!G.expired.length) return `<div class="empty">لا م
     const x = rtBuild(d), c = x.coords[0], n = x.acts.length;
     return `<div class="pv-r"><div class="pv-n"><b>${esc(x.comm || "جالية غير محددة")} · الموافقة <bdi dir="ltr">${esc(d.no)}</bdi></b>
       <span>${c ? `${esc(c.name)} · <bdi dir="ltr">${esc(c.phone)}</bdi>` : "لا يوجد رقم منسق لهذه الجالية"}</span>
-      <span class="s">انتهت ${fmt(d.end)} (منذ ${arDays(-diffDays(TODAY, d.end))}) · ${n ? `${n} نشاط مرتبط` : "بلا أنشطة مرتبطة"}</span></div>
+      <span class="s">انتهت ${fmt(d.end)} (منذ ${arDays(-diffDays(TODAY, d.end))}) · ${n ? `${arCount(n, "نشاط", { adj:"مرتبط" })}` : "بلا أنشطة مرتبطة"}</span></div>
       <div class="pv-b"><button type="button" class="btn btn-primary" data-letter="renew:${esc(d.no)}">${icon("i-doc")} تجديد</button>${c ? `<button type="button" class="btn" data-apwa="${esc(d.no)}">${icon("i-wa")} تذكير بالواتساب</button>` : ""}<button type="button" class="btn btn-ghost" data-open="doc:${esc(d.no)}">التفاصيل</button></div></div>`; }).join("")}</div></div>`; }
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-aptab],[data-apwa]"); if (!t) return;
   if (t.dataset.aptab) { S.f.aptab = t.dataset.aptab; return render(); }

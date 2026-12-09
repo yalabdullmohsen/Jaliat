@@ -49,7 +49,7 @@ function rdBrief(){
   const bkHTML = bks.slice(0, 2).map(b => `<button type="button" class="rd-li sm" data-rdbk="${esc(b.id)}"><i class="rd-dot t1"></i><b>${esc(b.data?.title || "حجز قاعة")}</b><span class="rd-meta">${esc(rdDue(b.day))} · ${esc(t12(b.t_from))}</span></button>`).join("");
   const soonCol = colR("مواعيد قريبة", soon, bks.length ? "" : "لا مواعيد خلال 7 أيام", r => rdDue(r.due)).replace(/<\/div>$/, bkHTML + "</div>");
   return `<section class="panel rd-brief" aria-label="إحاطة اليوم">
-    <div class="rd-bh"><h3>إحاطة اليوم</h3><span class="rd-sum">${RD.list.length ? `${RD.list.length} حالة تحتاج تدخلًا${crit ? ` · <b class="rd-crit">${crit} حرجة</b>` : ""}` : "لا حالات تحتاج تدخلًا"}</span>
+    <div class="rd-bh"><h3>إحاطة اليوم</h3><span class="rd-sum">${RD.list.length ? `${arCount(RD.list.length, "حالة")} تحتاج تدخلًا${crit ? ` · <b class="rd-crit">${crit} حرجة</b>` : ""}` : "لا حالات تحتاج تدخلًا"}</span>
       <button type="button" class="btn btn-ghost rd-all" data-go="radar">الرادار كاملًا</button></div>
     <div class="rd-grid">
       <div class="rd-col rd-main"><div class="rd-ch"><span>الأهم الآن</span></div>${top.map(rdLine).join("") || `<div class="rd-none">كل شيء على ما يرام ✓</div>`}</div>

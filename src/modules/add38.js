@@ -27,7 +27,7 @@ function vRewardHist(){
       return `<section class="rh-b"><div class="rh-h"><b>وزارة الشؤون الإسلامية، إدارة العلاقات الخارجية</b><span>قسم الجاليات ورعاية المهتدين وطلبة البعوث</span><h3>كشف مكافآت خطب الجمعة ${rhPeriod(RH.m)}</h3><h4>${esc(b)}</h4></div>
         <div class="table-wrap"><table class="stbl rh-t"><thead><tr><th>م</th><th>اسم الخطيب</th><th>آيبان</th><th>الرقم المدني</th><th class="c">عدد الخطب</th><th class="c">المبلغ د.ك</th></tr></thead><tbody>
         ${L.map((r, i) => `<tr><td class="n">${i + 1}</td><td class="nm"><button type="button" class="lnk" data-rhp="${esc(r.cid)}">${esc(r.name)}</button></td><td class="num iban${ibanOk(r.iban) ? "" : " bad-i"}" dir="ltr">${esc(r.iban || "—")}</td><td class="num">${esc(r.cid)}</td><td class="c num">${r.count}</td><td class="c num">${kd(r.amount)}</td></tr>`).join("")}
-        </tbody><tfoot><tr><td></td><td class="nm">الإجمالي، ${L.length} خطيب</td><td></td><td></td><td class="c num">${c}</td><td class="c num">${kd(s)}</td></tr></tfoot></table></div>
+        </tbody><tfoot><tr><td></td><td class="nm">الإجمالي، ${arCount(L.length, "خطيب")}</td><td></td><td></td><td class="c num">${c}</td><td class="c num">${kd(s)}</td></tr></tfoot></table></div>
         <div class="rh-sign"><span>مدير إدارة العلاقات الخارجية</span><i></i></div></section>`; }).join("")}</div>`; }
 function rhPerson(cid){ const L = RH.rows.filter(r => r.cid === cid).sort((a, b) => a.month.localeCompare(b.month)), k = RH.kb.get(cid) || L[0]; if (!k) return;
   const sum = L.reduce((s, r) => s + +r.amount, 0), cnt = L.reduce((s, r) => s + r.count, 0);
@@ -43,7 +43,7 @@ async function rhXls(){ if (!rhGuard() || !finExportGuard("reward_history_xls"))
 async function rhApprove(){ const [y, m] = srMonth(), ym = ymOf(y, m); if (!RH.loaded) await rhLoad(); if (!rhGuard()) return; const sheet = srSheet().filter(p => p.pid);
   if (!sheet.length) return toast("لا توجد خطب مسجّلة بأرقام مدنية لهذا الشهر");
   const miss = sheet.filter(p => !RH.kb.get(String(p.pid))?.iban);
-  if (miss.length && !confirm(`${miss.length} خطيب بلا آيبان مسجّل (${miss.slice(0, 4).map(p => p.name).join("، ")}${miss.length > 4 ? "…" : ""}). اعتماد الباقي الآن؟`)) return;
+  if (miss.length && !confirm(`${arCount(miss.length, "خطيب")} بلا آيبان مسجّل (${miss.slice(0, 4).map(p => p.name).join("، ")}${miss.length > 4 ? "…" : ""}). اعتماد الباقي الآن؟`)) return;
   const rows = sheet.filter(p => RH.kb.get(String(p.pid))?.iban).map(p => { const k = RH.kb.get(String(p.pid)); return { month:ym, cid:String(p.pid), name:k.name || p.name, bank:k.bank, iban:k.iban, count:p.n, amount:p.sum, source:"system" }; });
   /* DATA-07: الاعتماد في الخادم (reward_approve): يتحقق من الآيبان مقابل سجل البنك، ويسجّل من اعتمد ومتى والنسخة، ويقفل الشهر، ويطابق مع الخطب */
   const { data:res, error } = await sb.rpc("reward_approve", { p_month:ym, p_rows:rows.map(({ month, source, bank, iban, ...x }) => x) }); if (error) return writeFail(error);

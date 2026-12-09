@@ -53,7 +53,7 @@ function khView(){ const f = S.f, { Q, areas, area, miss, rows } = khRows(f);
     <button type="button" class="btn kh-only${f.kmiss ? " on" : ""}" data-kmiss aria-pressed="${!!f.kmiss}">ناقص فقط</button>
     ${S.canWrite ? `<button class="btn btn-primary" data-new="kh"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة خطيب</button>` : ""}
     <button type="button" class="btn" data-kprint>${icon("i-down")} طباعة / PDF</button>
-    <span class="count">${rows.length} مسجد</span></div>
+    <span class="count">${arCount(rows.length, "مسجد")}</span></div>
   <div class="kh-top"><button type="button" class="kh-cnt${miss ? "" : " ok"}${f.kmiss ? " on" : ""}" data-kmiss aria-pressed="${!!f.kmiss}">${miss ? `بيانات ناقصة: <b class="num">${miss}</b>` : "لا بيانات ناقصة"}</button>${f.kmiss ? `<span class="s">يظهر الآن الناقص فقط، اضغط مرة أخرى لعرض الكل</span>` : ""}</div></div>
   <div class="panel print-area kh-p" id="kh-sheet" style="overflow:hidden"><div class="kt-title">جدول خطباء الجاليات</div><div class="kt-sub">وزارة الشؤون الإسلامية · إدارة العلاقات الخارجية · قسم الجاليات ورعاية المهتدين وطلبة البعوث</div>
   <div class="table-wrap kh-wrap"><table class="kt kh-t"><thead><tr class="kh-h1"><th rowspan="2" class="kh-i">م</th><th colspan="3" class="kh-g">الخطيب الأساسي</th><th colspan="3" class="kh-g">الخطيب الاحتياط</th>

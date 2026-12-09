@@ -69,7 +69,7 @@ async function ibReqAck(id){ await reqForm(id); if (S.form?.id !== id) return; a
 function ibPupd(){ S.f.pvt = "upd"; go("portal"); }
 async function ibSc(id){ await scOpen(); const cb = document.querySelector(`[data-scsel="${id}"]`); if (cb) { cb.checked = true; cb.closest("tr")?.classList.add("ib-hl"); cb.scrollIntoView({ block:"center" }); } }
 
-const ibDue = (d, today) => { if (!d) return ""; const n = ibDays(today, d); return n < 0 ? `متأخر ${-n} يوم` : n === 0 ? "اليوم" : n === 1 ? "غدًا" : `خلال ${n} يوم`; };
+const ibDue = (d, today) => { if (!d) return ""; const n = ibDays(today, d); return n < 0 ? `متأخر ${arCount(-n, "يوم", { acc:1 })}` : n === 0 ? "اليوم" : n === 1 ? "غدًا" : `خلال ${arCount(n, "يوم", { acc:1 })}`; };
 const ibCls = (d, today) => { const u = ibUrg(d, today); return u === 3 ? "bad" : u === 2 ? "warn" : u === 1 ? "gold" : ""; };
 TITLES.myinbox = "صندوق عملي";
 function vMyInbox(){
@@ -80,7 +80,7 @@ function vMyInbox(){
         <button type="button" class="ib-t" data-ibo="${esc(x.key)}">${esc(x.t)}</button>
         <span class="ib-s">${x.s.filter(Boolean).map(esc).join(" · ")}${x.due ? ` · المهلة ${esc(fmt(x.due))}` : ""}</span></div>
       <div class="ib-acts">${x.qh ? x.qh : x.q && S.canWrite ? `<button type="button" class="btn btn-primary" data-ibq="${esc(x.key)}">${esc(x.q.l)}</button>` : ""}<button type="button" class="btn btn-ghost" data-ibo="${esc(x.key)}">فتح</button></div></article>`;
-  return `<div class="ib-head panel"><div><b>${all.length ? `${all.length} بند ينتظرك` : "لا شيء ينتظرك الآن"}</b>${late ? ` <span class="chip bad">${late} متأخر</span>` : ""}<span class="s">مرتبة بالأولوية ثم المهلة. الإجراء السريع ينفّذ الخطوة نفسها التي في صفحتها.</span></div>
+  return `<div class="ib-head panel"><div><b>${all.length ? `${arCount(all.length, "بند")} ${arAgree(all.length, "ينتظرك", "ينتظرانك", "تنتظرك")}` : "لا شيء ينتظرك الآن"}</b>${late ? ` <span class="chip bad">${late} متأخر</span>` : ""}<span class="s">مرتبة بالأولوية ثم المهلة. الإجراء السريع ينفّذ الخطوة نفسها التي في صفحتها.</span></div>
       <button type="button" class="btn btn-ghost" data-go="oblig">${ei("hourglass")}الالتزامات والاستحقاقات</button></div>
     ${kinds.length > 1 ? `<div class="toolbar ib-bar"><div class="seg" style="flex:none"><button type="button" data-ibf="" aria-pressed="${!WB.f}">الكل <span class="num">${all.length}</span></button>${kinds.map(k => `<button type="button" data-ibf="${k}" aria-pressed="${WB.f === k}">${esc(IB_K[k])} <span class="num">${all.filter(x => x.k === k).length}</span></button>`).join("")}</div></div>` : ""}
     <div class="ib-list">${L.map(row).join("") || `<div class="panel ib-empty">${ei("check")}لا بنود ${WB.f ? "من هذا النوع" : "تنتظرك"} ✓</div>`}</div>`; }

@@ -73,7 +73,7 @@ function dpReportView(){
       <div class="kpi" style="--k:var(--ok)"><span>أُنجزت</span><b>${m.done.length}</b></div>
       <div class="kpi" style="--k:var(--warn)"><span>مفتوحة</span><b>${m.open.length}</b></div>
       <div class="kpi" style="--k:var(--bad)"><span>متأخرة الآن</span><b>${late.length}</b></div>
-      <div class="kpi"><span>متوسط زمن الإنجاز</span><b>${m.avg === null ? "—" : m.avg + " يوم"}</b></div>
+      <div class="kpi"><span>متوسط زمن الإنجاز</span><b>${m.avg === null ? "—" : arCount(m.avg, "يوم")}</b></div>
       <div class="kpi"><span>الالتزام بالمواعيد</span><b>${m.ontime === null ? "—" : m.ontime + "٪"}</b></div></div>
     <div class="panel"><div class="table-wrap"><table><thead><tr><th>النوع</th><th>جديدة</th><th>منجزة</th><th>مفتوحة</th></tr></thead><tbody>${kinds.map(row).join("") || `<tr><td colspan="4" class="s">لا سجلات في هذا الشهر</td></tr>`}</tbody></table></div></div>
     ${m.done.length ? `<h3 class="dp-h">المنجز في الشهر</h3><div class="dp-list">${m.done.map(dpRow).join("")}</div>` : ""}

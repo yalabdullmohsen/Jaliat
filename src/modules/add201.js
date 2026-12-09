@@ -56,7 +56,7 @@ const actFillSweep = (() => { const tried = new Set();
       try { const body = { ...cur, ...p, notes:[cur.notes, `أُكمل ${done} من الكتاب ${src.no} ومرفقاته`].filter(Boolean).join(" · ") }; await T.put("acts", e.id, body); S.acts.set(e.id, body); n++; }
       catch (err) { logErr("act_fill", err); } }
     if (leased) jobDone("act_fill", n, null);
-    if (n) { derive(); toast(n === 1 ? "اكتملت بيانات نشاط من كتابه في وثيقة" : `اكتملت بيانات ${n} أنشطة من كتبها في وثيقة`); if ($("#drawer").hidden) render(); } };
+    if (n) { derive(); toast(n === 1 ? "اكتملت بيانات نشاط من كتابه في وثيقة" : `اكتملت بيانات ${arCount(n, "نشاط", { acc:1 })} من كتبها في وثيقة`); if ($("#drawer").hidden) render(); } };
 })();
 setInterval(() => { try { wqAttSweep(); } catch (_) {} }, 15000); setTimeout(() => { try { wqAttSweep(); actFillSweep(); } catch (_) {} }, 9000);
 setInterval(() => { try { actFillSweep(); } catch (_) {} }, 120000);

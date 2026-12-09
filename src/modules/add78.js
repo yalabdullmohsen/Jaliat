@@ -26,7 +26,7 @@ function inqCheck(items){
   const C = items.map(inqPrep), out = [];
   for (const c of C) { const R = { c, bad:[], warn:[], ok:[] }; out.push(R); const x = c.x;
     if (!c.ms.length) R.warn.push({ t:`المسجد «${x.mosque || "؟"}» غير موجود في «إنجاز» بهذا الاسم، لا أقدر أفحصه. راجع الاسم أو أضفه في «المساجد»` });
-    else if (c.ms.length > 1) R.warn.push({ t:`يوجد ${c.ms.length} مساجد بهذا الاسم (${c.ms.map(m => m.area || m.gov).filter(Boolean).join("، ")})، فحصتُها كلها` });
+    else if (c.ms.length > 1) R.warn.push({ t:`يوجد ${arCount(c.ms.length, "مسجد")} بهذا الاسم (${c.ms.map(m => m.area || m.gov).filter(Boolean).join("، ")})، فحصتُها كلها` });
     if (!c.days.length) R.warn.push({ t:"اليوم غير واضح في الكتاب، لم أفحص التعارض" });
     if (!c.sl) R.warn.push({ t:"الوقت غير واضح في الكتاب، لم أفحص التعارض" });
     if (c.long) R.warn.push({ t:"المدة في الكتاب أطول من 6 أشهر، والحد الأقصى 6 أشهر" });

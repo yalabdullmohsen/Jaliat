@@ -13,10 +13,8 @@ const crJob = n => CR_JOBS[n] || n || "—";
 const crNum = n => n == null ? "—" : Number(n).toLocaleString("en-US");
 const crBytes = b => { b = Number(b) || 0; const u = ["ب","ك.ب","م.ب","ج.ب"]; let i = 0; while (b >= 1024 && i < 3) { b /= 1024; i++; } return `${b < 10 && i ? b.toFixed(1) : Math.round(b)} ${u[i]}`; };
 const crAgeH = (t, now) => t ? (now - new Date(t).getTime()) / 36e5 : Infinity;
-/* عدد مع تمييزه بالعربية: ساعة/ساعتين/ساعات، يوم/يومين/أيام/يومًا */
-const crCount = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n <= 10 ? `${n} ${few}` : `${n} ${many}`;
 const crAge = (t, now) => { const h = crAgeH(t, now); if (!isFinite(h)) return "لا يوجد"; if (h < 1) return "قبل أقل من ساعة";
-  if (h < 48) return "قبل " + crCount(Math.round(h), "ساعة", "ساعتين", "ساعات", "ساعة"); return "قبل " + crCount(Math.round(h / 24), "يوم", "يومين", "أيام", "يومًا"); };
+  if (h < 48) return "قبل " + arCount(Math.round(h), "ساعة", { acc:1 }); return "قبل " + arCount(Math.round(h / 24), "يوم", { acc:1 }); };
 /* ملخص مهمة: النجاح والفشل ونسبة النجاح ومتوسط المدة في 14 يومًا */
 function crJobStats(days){ let ok = 0, f = 0, ms = 0, n = 0; for (const d of days || []) { ok += d.ok || 0; f += d.f || 0; if (d.ms != null) { ms += Number(d.ms); n++; } }
   return { ok, f, rate: ok + f ? (f ? Math.min(99, Math.round(ok * 100 / (ok + f))) : 100) : null, ms: n ? Math.round(ms / n) : null }; }
@@ -38,10 +36,10 @@ function crIncidents(inc){ const L = [];
 /* حالة التكامل: ok / warn / bad / idle بحسب آخر نشاط والفشل والطلبات العالقة */
 function crIntegState(i, now){ const c = CR_INTEG[i.key] || { h:72 }, h = crAgeH(i.last, now);
   if (!isFinite(h)) return { s:"idle", why:"لا نشاط مسجّل" };
-  if ((i.stale || 0) > 0) return { s:"bad", why:`${i.stale} طلب عالق أكثر من 15 دقيقة` };
+  if ((i.stale || 0) > 0) return { s:"bad", why:`${arCount(i.stale, "طلب", { adj:"عالق" })} أكثر من 15 دقيقة` };
   if (h > 7 * 24) return { s:"bad", why:"لا نشاط منذ أكثر من أسبوع" };
   if ((i.fail_7d || 0) > 0) return { s:"warn", why:`${i.fail_7d} فشل في 7 أيام${i.cause ? ` · ${i.cause}` : ""}` };
-  if (h > c.h) return { s:"warn", why:`لا نشاط منذ ${crCount(Math.round(h), "ساعة", "ساعتين", "ساعات", "ساعة")}` };
+  if (h > c.h) return { s:"warn", why:`لا نشاط منذ ${arCount(Math.round(h), "ساعة", { acc:1 })}` };
   return { s:"ok", why:"يعمل" }; }
 function crBackupState(b, now){ const h = crAgeH(b?.last_ok, now);
   if (!isFinite(h) || h > 48) return "bad"; if (h > 26 || (b.job_last_fail && new Date(b.job_last_fail) > new Date(b.last_ok))) return "warn"; return "ok"; }
@@ -61,12 +59,12 @@ function crRender(r){ const now = Date.now(), inc = crIncidents(r.incidents), op
   const integ = IG.map(i => `<div class="cr-card ${i.s}"><div class="cr-jh"><b>${esc(CR_INTEG[i.key]?.t || i.key)}</b><span class="${CR_CHIP[i.s]}">${CR_TXT[i.s]}</span></div>
     <dl class="cr-dl"><dt>آخر نشاط</dt><dd>${esc(crAge(i.last, now))}</dd><dt>آخر 24 ساعة</dt><dd>${crNum(i.n_1d)}</dd><dt>آخر 7 أيام</dt><dd>${crNum(i.n_7d)}</dd>
     ${i.fail_7d != null ? `<dt>فشل 7 أيام</dt><dd>${crNum(i.fail_7d)}</dd>` : ""}${i.last_fail ? `<dt>آخر فشل</dt><dd>${esc(hcT(i.last_fail))}</dd>` : ""}</dl><div class="s">${esc(i.why)}</div></div>`).join("");
-  const sizes = (r.sizes || []).map(s => `<div class="cr-sz"><span dir="ltr">${esc(s.t)}</span><i><u style="width:${Math.max(2, Math.round((s.bytes || 0) * 100 / maxB))}%"></u></i><b>${crBytes(s.bytes)}</b><small>${crNum(s.rows)} صف</small></div>`).join("");
+  const sizes = (r.sizes || []).map(s => `<div class="cr-sz"><span dir="ltr">${esc(s.t)}</span><i><u style="width:${Math.max(2, Math.round((s.bytes || 0) * 100 / maxB))}%"></u></i><b>${crBytes(s.bytes)}</b><small>${arCount(crNum(s.rows), "صف")}</small></div>`).join("");
   const clean = (r.cleanup || []).map(c => `<tr><td class="cr-t">${esc(hcT(c.at))}</td><td dir="ltr">${esc(c.target)}</td><td>${esc(c.rule || "")}</td><td class="cr-n">${crNum(c.deleted)}</td><td class="cr-n">${crNum(c.skipped_open)}</td></tr>`).join("");
   return `<div class="cr-bar"><h3>غرفة التحكم</h3><span class="s">آخر قراءة ${esc(hcT(r.checked_at))} · قراءة فقط</span><button type="button" class="btn btn-ghost cr-re" data-cr-reload>تحديث</button></div>
   <div class="kpis cr-kpis">${kpi(open.length ? "bad" : "ok", "حوادث مفتوحة", crNum(open.length), `${crNum(inc.length)} في 30 يومًا`)}
     ${kpi(failing ? "warn" : "ok", "مهام بها فشل", `${crNum(failing)}/${crNum(T.length)}`, "آخر 14 يومًا")}
-    ${kpi(bst, "آخر نسخة احتياطية", esc(crAge(b.last_ok, now)), `${crNum(b.count_7d)} نسخة في 7 أيام`)}
+    ${kpi(bst, "آخر نسخة احتياطية", esc(crAge(b.last_ok, now)), `${arCount(crNum(b.count_7d), "نسخة")} في 7 أيام`)}
     ${kpi(igBad ? "warn" : "ok", "التكاملات", `${crNum(IG.length - igBad)}/${crNum(IG.length)}`, igBad ? "تحتاج انتباهًا" : "كلها تعمل")}
     ${kpi("primary", "حجم القاعدة", crBytes(r.db_bytes), "")}</div>
   <section class="cr-sec"><h4>سجل الحوادث المجمّع</h4><p class="s">الفشل المتكرر بالنمط نفسه يظهر حادثة واحدة بعدد تكراره وأول وآخر ظهور والسبب الأرجح.</p>
@@ -76,8 +74,8 @@ function crRender(r){ const now = Date.now(), inc = crIncidents(r.incidents), op
     <div class="cr-grid">${trend || `<div class="cr-none">لا مهام</div>`}</div></section>
   <section class="cr-sec"><h4>التكاملات</h4><div class="cr-ig">${integ}</div></section>
   <div class="cr-two"><section class="cr-sec"><h4>النسخ الاحتياطي</h4><div class="cr-card ${bst}"><div class="cr-jh"><b>النسخة الكاملة اليومية</b><span class="${CR_CHIP[bst]}">${CR_TXT[bst]}</span></div>
-    <dl class="cr-dl"><dt>آخر نجاح</dt><dd>${esc(hcT(b.last_ok))}</dd><dt>نسخ 7 أيام</dt><dd>${crNum(b.count_7d)}</dd><dt>المحفوظ</dt><dd>${crNum(b.kept)} نسخة</dd>
-    <dt>نسخ الأقسام</dt><dd>${crNum(b.dept_count_1d)} قسم آخر يوم · ${esc(crAge(b.dept_last_ok, now))}</dd><dt>الحجم</dt><dd>${crBytes(b.bytes)}</dd>
+    <dl class="cr-dl"><dt>آخر نجاح</dt><dd>${esc(hcT(b.last_ok))}</dd><dt>نسخ 7 أيام</dt><dd>${crNum(b.count_7d)}</dd><dt>المحفوظ</dt><dd>${arCount(crNum(b.kept), "نسخة")}</dd>
+    <dt>نسخ الأقسام</dt><dd>${arCount(crNum(b.dept_count_1d), "قسم")} آخر يوم · ${esc(crAge(b.dept_last_ok, now))}</dd><dt>الحجم</dt><dd>${crBytes(b.bytes)}</dd>
     <dt>آخر فشل للمهمة</dt><dd>${b.job_last_fail ? esc(hcT(b.job_last_fail)) : "لا يوجد"}</dd></dl></div></section>
     <section class="cr-sec"><h4>حجم الجداول الأساسية</h4><div class="cr-szs">${sizes}</div></section></div>
   <section class="cr-sec"><h4>سجل التنظيف الآلي</h4><div class="cr-scroll"><table class="tbl cr-tbl"><thead><tr><th>الوقت</th><th>الهدف</th><th>القاعدة</th><th>حُذف</th><th>مستثنى</th></tr></thead>

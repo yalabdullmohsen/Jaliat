@@ -63,7 +63,7 @@ if (typeof window !== "undefined") {
     if (e.source !== window || e.data?.type !== "jaliyat-wq-sync-status" || !S.wqReq || String(S.wqReq.id) !== String(e.data.id)) return;
     if (e.data.state === "working") { S.wqStep = String(e.data.step || ""); render(); return; }
     if (e.data.state === "failed") await sb.rpc("wq_sync_fail_me", { p_id: S.wqReq.id, p_error: String(e.data.error || "") });
-    if (e.data.state === "done") toast(`✓ تمت المزامنة: قُرئ ${e.data.read || 0} كتابًا وحُفظ ${e.data.n || 0} في إنجاز`);
+    if (e.data.state === "done") toast(`✓ تمت المزامنة: قُرئ ${arCount(e.data.read || 0, "كتاب")} وحُفظ ${e.data.n || 0} في إنجاز`);
     wqNowTick();
   });
   async function syncHere(req){

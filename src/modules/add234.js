@@ -97,7 +97,7 @@ const AXK = {
     next:e => { const R = [];
       const miss = (e.issues || []).filter(i => i.t.startsWith("ناقص")); if (miss.length) R.push([`أكمل ${miss.map(i => i.t.replace("ناقص: ", "")).join("، ")} قبل أي إجراء آخر`, "قواعد التحقق في النظام"]);
       for (const c of e.cf || []) R.push([`راجع التعارض مع النشاط رقم ${c.o?.n ?? "—"} (${c.k === "lect" ? "المحاضر نفسه" : "المسجد نفسه"} في اليوم والوقت نفسه)`, "الأيام والوقت والفترة والمحاضر والمسجد"]);
-      const left = axLeft(e.end); if (e.live && left != null && left >= 0 && left <= 14) R.push([`ينتهي بعد ${left} يومًا: إن كان سيستمر فجهّز طلب التجديد أو التمديد`, "النهاية"]);
+      const left = axLeft(e.end); if (e.live && left != null && left >= 0 && left <= 14) R.push([`ينتهي بعد ${arCount(left, "يوم", { acc:1 })}: إن كان سيستمر فجهّز طلب التجديد أو التمديد`, "النهاية"]);
       if (e.st === "منتهٍ" && !["مكتمل","ملغى"].includes(e.status)) R.push(["انتهت فترته ولم تُسجّل حالته مكتملًا: تحقّق من تنفيذه ثم حدّث الحالة", "النهاية والحالة المسجلة"]);
       if (e.doc && !e.doc_) R.push([`الوثيقة ${e.doc} غير مسجلة في صفحة الوثائق: سجّلها ليُحسب السريان منها`, "رقم الوثيقة وصفحة الوثائق"]);
       const P = (S.permits || []).filter(p => String(p.act_id) === String(e.id) && !p.revoked && (!p.until || p.until >= TODAY));
@@ -109,13 +109,13 @@ const AXK = {
     next:k => [!k.bak && ["لا يوجد خطيب احتياط: أضف احتياطًا لتجنّب جمعة بلا خطيب", "الاحتياط"], !k.mosque && ["حدّد المسجد", "المسجد"]].filter(Boolean) },
   note: { label:"ملاحظة", tbl:"notes", get:id => S.notes?.get?.(id), head:n => `ملاحظة: ${n.title || ""}`,
     fields:[["title","العنوان"],["prio","الأولوية"],["status","الحالة"],["date","التاريخ",n => axD(n.date)]], core:["title","status"],
-    next:n => n.status && !/مغلق|منجز/.test(n.status) && n.date && axLeft(n.date) < -14 ? [[`مفتوحة منذ ${-axLeft(n.date)} يومًا: راجع إغلاقها أو تحويلها إلى مهمة`, "الحالة والتاريخ"]] : [] },
+    next:n => n.status && !/مغلق|منجز/.test(n.status) && n.date && axLeft(n.date) < -14 ? [[`مفتوحة منذ ${arCount(-axLeft(n.date), "يوم", { acc:1 })}: راجع إغلاقها أو تحويلها إلى مهمة`, "الحالة والتاريخ"]] : [] },
   task: { label:"مهمة", tbl:"tasks", get:id => (S.tasks || []).find(t => String(t.id) === String(id)), head:t => `مهمة${t.no ? " رقم " + t.no : ""}: ${t.title || ""}`,
     fields:[["title","العنوان"],["status","الحالة"],["assignee","المكلّف",t => axWho(t.assignee)],["assigner","المُسنِد",t => axWho(t.assigner)],["due","الموعد",t => axD(t.due)],["prio","الأولوية"],["done_at","تاريخ الإنجاز",t => axD(t.done_at)]],
     core:["title","assignee","due"],
     next:t => { const R = [], open = typeof TK_OPEN !== "undefined" ? TK_OPEN.includes(t.status) : !["منجزة","ملغاة"].includes(t.status), left = axLeft(t.due);
-      if (open && left != null && left < 0) R.push([`متأخرة ${-left} يومًا: تابِع مع المكلّف أو عدّل الموعد`, "الموعد والحالة"]);
-      if (open && left != null && left >= 0 && left <= 2) R.push([`موعدها بعد ${left} يوم: تأكّد من سير التنفيذ`, "الموعد"]);
+      if (open && left != null && left < 0) R.push([`متأخرة ${arCount(-left, "يوم", { acc:1 })}: تابِع مع المكلّف أو عدّل الموعد`, "الموعد والحالة"]);
+      if (open && left != null && left >= 0 && left <= 2) R.push([`موعدها بعد ${arCount(left, "يوم", { acc:1 })}: تأكّد من سير التنفيذ`, "الموعد"]);
       if (t.waiting === "mgr") R.push(["بانتظار رئيس القسم", "حالة الانتظار"]);
       if (open && !t.due) R.push(["لا موعد محدد: حدّد موعدًا لتظهر في المتابعة", "الموعد"]);
       return R; } },
@@ -124,13 +124,13 @@ const AXK = {
       ["issued_at","تاريخ الإصدار",p => axD(p.issued_at)],["until","ساري حتى",p => axD(p.until)],["revoked","الحالة",p => p.revoked ? "ملغى" : p.until && p.until < TODAY ? "منتهي" : "ساري"],["act_id","النشاط المرتبط",p => p.act_id ? "رقم " + (S.byId?.get?.(p.act_id)?.n ?? "—") : ""]],
     core:["sheikh","mosque","until","act_id"],
     next:p => { if (p.revoked) return []; const l = axLeft(p.until);
-      return [l != null && l < 0 && ["انتهى التصريح: إن استمر الدرس فيلزم تصريح جديد", "ساري حتى"], l != null && l >= 0 && l <= 7 && [`ينتهي بعد ${l} يوم: راجع حاجة التجديد`, "ساري حتى"], !p.act_id && ["غير مرتبط بنشاط مسجّل: اربطه لتسهل متابعته", "النشاط المرتبط"]].filter(Boolean); } },
+      return [l != null && l < 0 && ["انتهى التصريح: إن استمر الدرس فيلزم تصريح جديد", "ساري حتى"], l != null && l >= 0 && l <= 7 && [`ينتهي بعد ${arCount(l, "يوم", { acc:1 })}: راجع حاجة التجديد`, "ساري حتى"], !p.act_id && ["غير مرتبط بنشاط مسجّل: اربطه لتسهل متابعته", "النشاط المرتبط"]].filter(Boolean); } },
   req: { label:"طلب وارد", tbl:"requests", get:id => (S.reqs || []).find(r => String(r.id) === String(id)), head:r => `طلب وارد: ${r.data?.subj || r.title || ""}`,
     fields:[["subj","الموضوع",r => r.data?.subj || r.subject],["comm","الجالية",r => r.data?.comm],["coord","المنسق",r => r.data?.coord],["org","الجهة",r => r.data?.org],["date","التاريخ",r => axD(r.data?.date)],
       ["status","الحالة"],["created_at","تاريخ الورود",r => axD(r.created_at)],["files","المرفقات",r => Array.isArray(r.files) ? r.files.length + " ملف" : ""]],
     core:["subj","comm","coord","status"],
     next:r => { const fin = ["معتمد","مرفوض","مكتمل"].includes(r.status), age = r.created_at ? -axLeft(r.created_at) : null;
-      return [!fin && age != null && age >= 3 && [`مضى ${age} يومًا دون بتّ: يحتاج دراسة ورفعًا لصاحب الصلاحية`, "الحالة وتاريخ الورود"], !fin && Array.isArray(r.data?.issues) && r.data.issues.length && ["فيه ملاحظات تحقق مسجلة: راجعها قبل الرفع", "ملاحظات التحقق"]].filter(Boolean); } },
+      return [!fin && age != null && age >= 3 && [`مضى ${arCount(age, "يوم")} دون بتّ: يحتاج دراسة ورفعًا لصاحب الصلاحية`, "الحالة وتاريخ الورود"], !fin && Array.isArray(r.data?.issues) && r.data.issues.length && ["فيه ملاحظات تحقق مسجلة: راجعها قبل الرفع", "ملاحظات التحقق"]].filter(Boolean); } },
   wq: { label:"كتاب وثيقة", tbl:"watheqa_docs", get:id => (S.wq || []).find(w => String(w.id) === String(id)), head:w => `كتاب وثيقة ${w.no || ""}`,
     fields:[["subj","الموضوع"],["dir","الاتجاه"],["doc_date","التاريخ",w => axD(w.doc_date)],["kind","النوع"],["status","الحالة"],["approval","الموافقة"],["sender","المرسل"],["to_whom","إلى"],["signer","الموقّع"]],
     core:["subj","doc_date","status"],
@@ -174,7 +174,7 @@ function axSummary(c){ const e = c.ent;
   return { t:"الملخص", body:lines, src:[`حقول ${e.spec.label}: ${filled.map(r => r[1]).join("، ")}`, `سجل التعديلات المحمّل (${(S.audit || []).length} قيد) للمعرّف نفسه`] }; }
 function axGaps(c){ const e = c.ent;
   if (!e) { const n = (S.E || []).filter(x => x.issues?.some(i => i.t.startsWith("ناقص"))).length;
-    return { t:"النواقص", body:[n ? `${n} نشاطًا فيها بيانات جوهرية ناقصة. اكتب «الأنشطة الناقصة» في خانة الأوامر لعرضها.` : "لا أنشطة ناقصة البيانات الجوهرية."], src:["قواعد التحقق لكل نشاط: النوع، الجالية، المسجد، التاريخ، اليوم"] }; }
+    return { t:"النواقص", body:[n ? `${arCount(n, "نشاط")} فيها بيانات جوهرية ناقصة. اكتب «الأنشطة الناقصة» في خانة الأوامر لعرضها.` : "لا أنشطة ناقصة البيانات الجوهرية."], src:["قواعد التحقق لكل نشاط: النوع، الجالية، المسجد، التاريخ، اليوم"] }; }
   if (e.kind === "dom") { const E = e.pairs.filter(p => !p[1]); return { t:"النواقص", body:E.length ? E.map(([a]) => "فارغ: " + a) : ["لا حقول فارغة ظاهرة في هذا الدرج."], src:["حقول الدرج المعروضة"] }; }
   const R = axRow(e.spec, e.rec), M = R.filter(r => e.spec.core.includes(r[0]) && !r[2]), extra = e.kind === "act" ? (e.rec.issues || []).filter(i => !i.t.startsWith("ناقص")).map(i => i.t) : [];
   return { t:"النواقص", body:M.length || extra.length ? [...M.map(r => "حقل جوهري فارغ: " + r[1]), ...extra.map(x => "ملاحظة تحقق: " + x)] : ["الحقول الجوهرية مكتملة."],
@@ -186,10 +186,10 @@ function axNext(c){ const e = c.ent;
 function axScreenNext(view){ const E = S.E || [], R = [];
   const cf = E.filter(e => e.cf.length).length, miss = E.filter(e => e.issues?.some(i => i.t.startsWith("ناقص"))).length, soon = E.filter(e => e.st === "ينتهي قريباً").length;
   const late = (S.tasks || []).filter(t => t.assignee === S.me?.id && (typeof TK_OPEN === "undefined" || TK_OPEN.includes(t.status)) && t.due && t.due < TODAY).length;
-  if (cf) R.push([`${cf} نشاطًا فيها تعارض: ابدأ بها (أمر: «الأنشطة فيها تعارض»)`, "التعارضات المحسوبة من الأيام والوقت والفترة"]);
+  if (cf) R.push([`${arCount(cf, "نشاط")} فيها تعارض: ابدأ بها (أمر: «الأنشطة فيها تعارض»)`, "التعارضات المحسوبة من الأيام والوقت والفترة"]);
   if (late) R.push([`${late} من مهامك متأخرة عن موعدها`, "المهام: الموعد والحالة"]);
-  if (soon) R.push([`${soon} نشاطًا تنتهي قريبًا: راجع التجديد (أمر: «الأنشطة تنتهي قريبا»)`, "نهاية الأنشطة"]);
-  if (miss) R.push([`${miss} نشاطًا بياناتها ناقصة (أمر: «الأنشطة الناقصة»)`, "قواعد التحقق في النظام"]);
+  if (soon) R.push([`${arCount(soon, "نشاط")} تنتهي قريبًا: راجع التجديد (أمر: «الأنشطة تنتهي قريبا»)`, "نهاية الأنشطة"]);
+  if (miss) R.push([`${arCount(miss, "نشاط")} بياناتها ناقصة (أمر: «الأنشطة الناقصة»)`, "قواعد التحقق في النظام"]);
   return R.length ? R : [["لا شيء عاجل تكشفه القواعد في بيانات القسم المحمّلة.", "الأنشطة والمهام المحمّلة"]]; }
 /* مؤشرات الشاشة: تُقرأ من الشاشة نفسها، والتفسير من قاموس ثابت */
 const AX_KPI = [[/تعارض/, "أنشطة سارية تتقاطع في اليوم والوقت والفترة مع نشاط آخر للمحاضر نفسه أو في المسجد نفسه."], [/تنتهي|ينتهي/, "أنشطة نهايتها خلال مهلة التنبيه من اليوم، تُحسب من حقل النهاية أو نهاية سريان الوثيقة."],
@@ -240,7 +240,7 @@ function axRun(text){
   if (p.view === "permits") S.f.axps = "";
   Object.assign(S.f, p.f); go(p.view);
   const n = p.view === "acts" ? filterActs(S.E || [], S.f).length : p.view === "permits" && p.f.axps ? axPermits().length : null;
-  return { t:"نُفّذ الأمر", body:[...p.did, ...(n != null ? [`النتيجة: ${n} سجلًا`] : []), ...p.miss], src:["قاموس الأوامر المحلي", ...(p.f.comm ? ["أسماء الجاليات المسجلة"] : [])] }; }
+  return { t:"نُفّذ الأمر", body:[...p.did, ...(n != null ? [`النتيجة: ${arCount(n, "سجل")}`] : []), ...p.miss], src:["قاموس الأوامر المحلي", ...(p.f.comm ? ["أسماء الجاليات المسجلة"] : [])] }; }
 
 /* فلتر الفترة على الأنشطة، وحالة التصاريح: يُضافان فوق الفلاتر القائمة ولا يغيّرانها */
 const _filterActs234 = filterActs;

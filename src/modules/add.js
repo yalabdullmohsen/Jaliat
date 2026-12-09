@@ -49,7 +49,7 @@ function smartInsights(){
   const run = E.filter(e => e.st === "جارٍ" || e.st === "ينتهي قريباً");
   const in7 = d => d && d >= TODAY && diffDays(TODAY, d) <= 7;
   const cf = conflicts();
-  if (cf.length) out.push({ lv:"bad", ic:"!", t:`تعارض في المحاضر أو المسجد (${cf.length} نشاط)`, s:"افتح أي نشاط منها وستجد مواعيد بديلة خالية من التعارض", go:"acts", f:F0({ st:"cf" }) });
+  if (cf.length) out.push({ lv:"bad", ic:"!", t:`تعارض في المحاضر أو المسجد (${arCount(cf.length, "نشاط")})`, s:"افتح أي نشاط منها وستجد مواعيد بديلة خالية من التعارض", go:"acts", f:F0({ st:"cf" }) });
   const miss = fixRows().length;
   if (miss) out.push({ lv:"bad", ic:"✎", t:`بيانات ناقصة (${miss})`, s:"كل سجل وما ينقصه بالضبط، أكملها لتظهر في التقويم والإحصاءات بدقة", go:"fix" });
   const ending = E.filter(e => e.live && in7(e.end) && e.status !== "مكتمل");
@@ -96,7 +96,7 @@ function vHome(){
     ${kpi("كل الأنشطة", E.length, "", "acts", F0({ st:"" }))}
     ${kpi("الجارية الآن", running, "ok", "acts", F0({ st:"run" }))}
     ${kpi("أنشطة اليوم", today.length, "t1", "cal", null, esc(DAYS[now.getDay()]))}
-    ${kpi(`تنتهي خلال ${WARN_DAYS} يوماً`, soon, "warn", "acts", F0({ st:"ينتهي قريباً" }))}
+    ${kpi(`تنتهي خلال ${arCount(WARN_DAYS, "يوم", { acc:1 })}`, soon, "warn", "acts", F0({ st:"ينتهي قريباً" }))}
     ${kpi("القادمة", upc, "gold", "acts", F0({ st:"قادم" }))}
     ${kpi("تعارضات", cf, "bad", "acts", F0({ st:"cf" }))}
   </div>
@@ -122,7 +122,7 @@ function vHome(){
       <div class="panel"><div class="panel-h"><h3>آخر التعديلات</h3><button class="btn btn-ghost" data-go="audit">السجل الكامل</button></div><div class="list">
         ${S.audit.slice(0, 6).map(x => `<div class="li"><span class="chip ${({ INSERT:"ok", UPDATE:"gold", DELETE:"bad" })[x.action]}">${({ INSERT:"إضافة", UPDATE:"تعديل", DELETE:"حذف" })[x.action] || ""}</span><span><span class="t">${esc(whoName(x.user_id))}</span><br><span class="s">${esc(x.summary || "")}</span></span><span class="s num">${fmtTime(x.at)}</span></div>`).join("") || `<div class="empty">لا تعديلات بعد</div>`}
       </div></div>
-      ${expDocs.length ? `<div class="panel"><div class="panel-h"><h3>وثائق تنتهي قريباً</h3></div><div class="list">${expDocs.slice(0, 5).map(d => `<button class="li" data-open="doc:${esc(d.no)}"><span class="n">${esc(d.no)}</span><span class="s">${esc(d.subj)}</span><span class="chip warn">${diffDays(TODAY, d.end)} يوم</span></button>`).join("")}</div></div>` : ""}
+      ${expDocs.length ? `<div class="panel"><div class="panel-h"><h3>وثائق تنتهي قريباً</h3></div><div class="list">${expDocs.slice(0, 5).map(d => `<button class="li" data-open="doc:${esc(d.no)}"><span class="n">${esc(d.no)}</span><span class="s">${esc(d.subj)}</span><span class="chip warn">${arCount(diffDays(TODAY, d.end), "يوم")}</span></button>`).join("")}</div></div>` : ""}
     </div>
   </div></div>`;
 }
@@ -174,7 +174,7 @@ function exportFiltered(){
   const data = XLSX.write(wb, { type:"array", bookType:"xlsx" });
   const url = URL.createObjectURL(new Blob([data], { type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
   const a = document.createElement("a"); a.href = url; a.download = `نتائج-الأنشطة-${TODAY}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
-  toast(`صُدّر ${list.length} نشاطاً`);
+  toast(`صُدّر ${arCount(list.length, "نشاط")}`);
 }
 
 /* ---------- smart activity form ---------- */
@@ -216,7 +216,7 @@ function lectSmart(){
   const hist = S.E.filter(e => e.id !== S.form.id && e.names.length && sameLect(names, e.names)).sort((a, b) => (b.start || "") < (a.start || "") ? -1 : 1);
   if (!hist.length) { if ($("#f-smart [data-fill]")) smartBox(""); return; }
   const h = hist[0]; S.form.hist = h;
-  smartBox(`<b>اقتراح ذكي</b><span>لهذا المحاضر ${hist.length} نشاط سابق، آخرها: ${esc(h.comm || "—")} · ${esc(h.mosName || "—")} · ${esc(daysText(h))} ${esc(h.time || "")}</span><button class="btn" type="button" data-fill>تعبئة من آخر نشاط</button>`);
+  smartBox(`<b>اقتراح ذكي</b><span>لهذا المحاضر ${arCount(hist.length, "نشاط", { adj:"سابق" })}، آخرها: ${esc(h.comm || "—")} · ${esc(h.mosName || "—")} · ${esc(daysText(h))} ${esc(h.time || "")}</span><button class="btn" type="button" data-fill>تعبئة من آخر نشاط</button>`);
 }
 function docSmart(){
   if (!S.form || S.form.kind !== "act" || S.form.id) return;
@@ -356,7 +356,7 @@ function aiContext(){
   const L = [], cl = x => String(x ?? "").replace(/\s+/g, " ").trim();
   const td = dOf(TODAY);
   L.push(`اليوم: ${DAYS[td.getDay()]} ${fmt(TODAY)} م، ${hijri(td)}. أسبوع العمل يبدأ السبت.`);
-  L.push(`الأنواع: ${TYPES.join("، ")}. الحالات المحسوبة تلقائياً: جارٍ، ينتهي قريباً (خلال ${WARN_DAYS} يوماً)، قادم، منتهٍ، بلا تاريخ، مكتمل، مؤجل، ملغى.`);
+  L.push(`الأنواع: ${TYPES.join("، ")}. الحالات المحسوبة تلقائياً: جارٍ، ينتهي قريباً (خلال ${arCount(WARN_DAYS, "يوم", { acc:1 })})، قادم، منتهٍ، بلا تاريخ، مكتمل، مؤجل، ملغى.`);
   L.push(`\n## الأنشطة (${S.E.length})، الرقم | النوع | الجالية | المسجد، المنطقة، المحافظة | الأيام | الوقت | المحاضر | من | إلى | الحالة | الوثيقة | العنوان | يتعارض مع | ملاحظات`);
   for (const e of S.E) L.push([`#${e.n}`, e.type, e.comm, [e.mosName, e.area, e.gov].filter(Boolean).join("، "), daysText(e), e.time, e.lect, fmt(e.start), fmt(e.end), e.st, e.doc, e.title, e.cf.map(c => "#" + c.o.n).join("،"), cl(e.notes).slice(0, 160)].map(cl).join(" | "));
   L.push(`\n## خطباء الجمعة (${S.khatibs.size})، المسجد | المنطقة | المحافظة | الجالية | الخطيب الأساسي | هاتفه | الخطيب الاحتياط | هاتفه | ملاحظات`);

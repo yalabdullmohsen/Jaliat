@@ -9,7 +9,7 @@ function wqDayHTML(base){
   const T = base.filter(w => wqDate(w) === TODAY), out = T.filter(w => w.kind === "طلب"), rep = T.filter(w => ["موافقة", "رفض", "رد"].includes(w.kind));
   const ok = rep.filter(w => w.kind === "موافقة").length, no = rep.filter(w => w.kind === "رفض").length;
   const row = w => `<button type="button" class="wqk-r" data-wq="${esc(w.id)}"><span class="chip ${WQK[w.kind]?.[1] || ""}">${WQK[w.kind]?.[0] || ""}</span><b>${esc(w.subj || "")}</b><span class="s">${w.dir === "out" ? "إلى " + esc(wqWhoTo(w)) : "من " + esc(wqFrom(w))} · <bdi dir="ltr">${esc(w.no || "")}</bdi></span></button>`;
-  return `<div class="wqk-day"><div class="wqk-h"><b>اليوم في وثيقة</b><span>أرسلنا ${out.length} طلب لإدارات المساجد · وصلنا ${ok} موافقة و${no} رفض${rep.length - ok - no ? ` و${rep.length - ok - no} رد آخر` : ""}</span></div>
+  return `<div class="wqk-day"><div class="wqk-h"><b>اليوم في وثيقة</b><span>أرسلنا ${arCount(out.length, "طلب", { acc:1 })} لإدارات المساجد · وصلنا ${ok} موافقة و${no} رفض${rep.length - ok - no ? ` و${rep.length - ok - no} رد آخر` : ""}</span></div>
     ${out.length + rep.length ? `<div class="wqk-l">${[...rep, ...out].map(row).join("")}</div>` : `<span class="s">لا جديد اليوم.</span>`}</div>`; }
 const _vWatheqa57 = vWatheqa;
 vWatheqa = function(){ const all = S.wq, base = S.f.wqall === "1" ? all : all.filter(wqIsJal), k = WQK_TABS.find(t => t[0] === (S.f.wqk || "")) || WQK_TABS[0];

@@ -28,7 +28,8 @@ test("الوحدة بالأغلفة وبلا <style> حرفي، والتنسيق
   assert.doesNotMatch(css, /#[0-9a-f]{3,6}\b/i, "لا ألوان ثابتة");
 });
 
-const g = new Function("esc", "hcT", js.slice(js.indexOf("const CR_JOBS"), js.indexOf("function crRender")) + "; return { crSpark, crIncidents, crIntegState, crBackupState, crJobStats, crBytes, crAge, crJob };")(
+const arSrc = rd("src/modules/add241.js"); /* v241: صياغة العدد المركزية */
+const g = new Function("esc", "hcT", arSrc.slice(arSrc.indexOf("/* AR-COUNT-START */"), arSrc.indexOf("/* AR-COUNT-END */")) + js.slice(js.indexOf("const CR_JOBS"), js.indexOf("function crRender")) + "; return { crSpark, crIncidents, crIntegState, crBackupState, crJobStats, crBytes, crAge, crJob };")(
   s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" })[c]), t => String(t || "—"));
 
 test("الحوادث: المفتوحة أولًا ثم الأحدث، وتدمج المهام وأحداث الصحة", () => {

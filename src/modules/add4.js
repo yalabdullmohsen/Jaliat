@@ -25,8 +25,8 @@ function vStatsAll(){
   const byDay = WEEK.map(d => [DAYS[d], E.filter(e => e.live && e.days.includes(d)).length]); const maxD = Math.max(1, ...byDay.map(r => r[1]));
   const slots = ["الفجر", "الصباح", "الجمعة", "العصر", "المغرب", "العشاء", "غير محدد"].map(s => [s, E.filter(e => slotName(e.time) === s).length]).filter(r => r[1]);
   const sts = ["جارٍ", "ينتهي قريباً", "قادم", "منتهٍ", "بلا تاريخ", "مكتمل", "مؤجل", "ملغى"].map(s => [s, E.filter(e => e.st === s).length]).filter(r => r[1]);
-  return `<div class="kpis k6">${kp("كل الأنشطة", E.length)}${kp("الجارية الآن", run, "ok", pct(run, E.length) + "%")}${kp("المساجد المستخدمة", mos, "gold", `من ${S.mosques.length} مسجداً`)}
-    ${kp("الجاليات النشطة", activeC, "t3", `من ${commNames.length} جالية`)}${kp("المحاضرون", lects, "t1")}${kp("مساجد خطبة الجمعة", S.khatibs.size, "t2")}</div>
+  return `<div class="kpis k6">${kp("كل الأنشطة", E.length)}${kp("الجارية الآن", run, "ok", pct(run, E.length) + "%")}${kp("المساجد المستخدمة", mos, "gold", `من ${arCount(S.mosques.length, "مسجد", { acc:1 })}`)}
+    ${kp("الجاليات النشطة", activeC, "t3", `من ${arCount(commNames.length, "جالية", { acc:1 })}`)}${kp("المحاضرون", lects, "t1")}${kp("مساجد خطبة الجمعة", S.khatibs.size, "t2")}</div>
   <div class="sgrid">
     <div class="panel"><div class="panel-h"><h3>حسب نوع النشاط</h3></div><div class="panel-b"><div class="tbig">${byType.map(([t, n]) => `<div class="tb ${TK[t]}"><b class="num">${n}</b><span>${esc(TPL[t])}</span><small>${pct(n, E.length)}%</small></div>`).join("")}</div></div></div>
     <div class="panel"><div class="panel-h"><h3>حسب الحالة</h3></div><div class="panel-b">${barList(sts, 0, k => ({ "جارٍ":"var(--ok)", "ينتهي قريباً":"var(--warn)", "منتهٍ":"var(--bad)", "بلا تاريخ":"var(--bad)", "قادم":"var(--gold)" }[k] || "var(--muted)"))}</div></div>
@@ -39,7 +39,7 @@ function vStatsAll(){
 function vStatsComms(){
   const R = commRows(); const mx = Math.max(1, ...R.map(r => r.L.length));
   const tot = TYPES.map((_, i) => R.reduce((s, r) => s + r.t[i], 0));
-  return `<div class="panel"><div class="panel-h"><h3>الجاليات وفعالياتها</h3><span class="chip">${R.length} جالية</span><span class="legend">${TYPES.map(t => `<span><i class="dot ${TK[t]}"></i>${esc(TPL[t])}</span>`).join("")}</span></div>
+  return `<div class="panel"><div class="panel-h"><h3>الجاليات وفعالياتها</h3><span class="chip">${arCount(R.length, "جالية")}</span><span class="legend">${TYPES.map(t => `<span><i class="dot ${TK[t]}"></i>${esc(TPL[t])}</span>`).join("")}</span></div>
   <div class="table-wrap"><table class="stbl"><thead><tr><th>الجالية</th><th>المنسق</th><th class="c">دروس</th><th class="c">دورات</th><th class="c">محاضرات</th><th>الإجمالي</th><th class="c">الجارية</th><th class="c">المساجد</th><th class="c">خطب الجمعة</th><th>المحافظات</th></tr></thead><tbody>
   ${R.map(r => `<tr data-comm="${esc(r.c)}"><td class="nm">${esc(r.c)}</td><td class="s2">${esc(r.coord.join("، ") || "—")}</td>
     ${r.t.map((n, i) => `<td class="c num">${n ? `<span class="pill t${i + 1}">${n}</span>` : `<span class="z">—</span>`}</td>`).join("")}
@@ -55,8 +55,8 @@ function vStatsMos(){
   function m_txt(m){ return m.name + " " + m.area + " " + m.gov; }
   const groups = GOVS.concat([""]).map(g => [g, rows.filter(r => (r.m.gov || "") === g).sort((a, b) => b.L.length - a.L.length || a.m.area.localeCompare(b.m.area, "ar"))]).filter(([, L]) => L.length);
   return `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input id="smq" class="f" placeholder="ابحث عن مسجد أو منطقة…" value="${esc(S.f.smq || "")}" data-fk="smq"></div>
-    <div class="seg" style="flex:none"><button type="button" data-small="0" aria-pressed="${!all}">المساجد المستخدمة</button><button type="button" data-small="1" aria-pressed="${all}">كل المساجد (${S.mosques.length})</button></div><span class="count">${rows.length} مسجد</span></div>
-  <div class="govs">${groups.map(([g, L]) => `<div class="panel"><div class="panel-h"><h3>${esc(g || "محافظة غير محددة")}</h3><span class="chip">${L.length} مسجد</span><span class="chip ok">${L.reduce((s, r) => s + r.L.length, 0)} نشاط</span></div>
+    <div class="seg" style="flex:none"><button type="button" data-small="0" aria-pressed="${!all}">المساجد المستخدمة</button><button type="button" data-small="1" aria-pressed="${all}">كل المساجد (${S.mosques.length})</button></div><span class="count">${arCount(rows.length, "مسجد")}</span></div>
+  <div class="govs">${groups.map(([g, L]) => `<div class="panel"><div class="panel-h"><h3>${esc(g || "محافظة غير محددة")}</h3><span class="chip">${arCount(L.length, "مسجد")}</span><span class="chip ok">${arCount(L.reduce((s, r) => s + r.L.length, 0), "نشاط")}</span></div>
     <div class="table-wrap"><table class="stbl"><thead><tr><th>المسجد</th><th>المنطقة</th><th class="c">الأنشطة</th><th>الجاليات</th><th class="c">جمعة</th></tr></thead><tbody>
     ${L.map(r => `<tr data-open="mos:${esc(r.m.id)}"><td class="nm">مسجد ${esc(r.m.name)}</td><td class="s2">${esc(r.m.area || "—")}</td><td class="c num">${r.L.length ? `<span class="pill">${r.L.length}</span>` : `<span class="z">—</span>`}</td>
       <td class="s2">${esc([...new Set(r.L.map(e => e.comm).filter(Boolean))].join("، ") || "—")}</td><td class="c">${r.kh ? `<span class="chip gold">✓</span>` : ""}</td></tr>`).join("")}
@@ -75,7 +75,7 @@ function vStatsActs(){
     <div class="panel"><div class="panel-h"><h3>اليوم × وقت الصلاة (الجارية)</h3></div>${mtx(WEEK.map(d => [d, DAYS[d]]), SL.map(s => [s, s]), (d, s) => E.filter(e => RUN(e) && e.days.includes(d) && slotName(e.time) === s).length)}</div>
   </div>
   <div class="panel"><div class="panel-h"><h3>المحاضرون الأكثر نشاطاً (الجارية)</h3><span class="chip">${Object.keys(lc).length} محاضر</span></div><div class="list">
-    ${topL.map(([l, v], i) => `<button class="li" data-go="acts" data-f="${esc(JSON.stringify(F0({ q:l })))}"><span class="rk num">${i + 1}</span><span><span class="t">${esc(l)}</span><br><span class="s">${esc([...v.c].join("، "))}</span></span><span class="pill">${v.n} نشاط</span></button>`).join("") || `<div class="empty">—</div>`}</div></div>`;
+    ${topL.map(([l, v], i) => `<button class="li" data-go="acts" data-f="${esc(JSON.stringify(F0({ q:l })))}"><span class="rk num">${i + 1}</span><span><span class="t">${esc(l)}</span><br><span class="s">${esc([...v.c].join("، "))}</span></span><span class="pill">${arCount(v.n, "نشاط")}</span></button>`).join("") || `<div class="empty">—</div>`}</div></div>`;
 }
 function vStats(){
   const tab = S.f.stab || "all";
@@ -90,7 +90,7 @@ function vCoords(){
   const other = idx.filter(c => !commNames.includes(c.comm)); if (other.length) groups.push(["جالية غير محددة", other]);
   const nC = idx.filter(c => c.role === "منسق").length;
   return `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input id="coq" class="f" placeholder="ابحث باسم المنسق أو الجالية أو الهاتف…" value="${esc(S.f.coq || "")}" data-fk="coq"></div>
-    ${S.admin ? `<button class="btn btn-primary" data-new="co">${icon("i-plus")}إضافة منسق</button>` : ""}<span class="count">${groups.length} جالية · ${nC} منسق · ${idx.length - nC} نائب</span></div>
+    ${S.admin ? `<button class="btn btn-primary" data-new="co">${icon("i-plus")}إضافة منسق</button>` : ""}<span class="count">${arCount(groups.length, "جالية")} · ${arCount(nC, "منسق")} · ${idx.length - nC} نائب</span></div>
   <div class="cgrid">${groups.map(([cn, L]) => { L.sort((a, b) => (a.role === "منسق" ? 0 : 1) - (b.role === "منسق" ? 0 : 1)); const lang = [...new Set(L.map(c => c.lang).filter(Boolean))].join("، ");
     return `<div class="cocard"><div class="coh"><h3>${esc(cn)}</h3>${lang ? `<span class="s">${esc(lang)}</span>` : ""}<span class="chip">${L.length}</span></div>
       ${L.map(c => `<div class="corow" role="button" tabindex="0" data-open="co:${c.i}"><span class="cav ${c.role === "منسق" ? "m" : ""}">${esc((c.name || "؟").trim().charAt(0))}</span><span class="cn"><b>${esc(c.name)}</b><span class="s">${c.role === "منسق" ? "منسق" : "نائب منسق"}${c.status && c.status !== "نشط" ? " · " + esc(c.status) : ""}</span></span><a class="ph num" href="tel:${esc(c.phone)}" dir="ltr">${esc(c.phone || "")}</a></div>`).join("")}</div>`; }).join("") || `<div class="empty">لا نتائج</div>`}</div>`;

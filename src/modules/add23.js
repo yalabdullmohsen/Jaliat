@@ -88,7 +88,7 @@ boot9 = function(){ _boot9a(); if (!isOwner()) return; loadAcctReqs().then(() =>
 const _vUsers23 = vUsers;
 vUsers = function(){ return arPanel() + _vUsers23(); };
 const _prio23 = priorities;
-priorities = function(){ const P = _prio23(); const n = isOwner() ? arPending().length : 0; if (n) P.push({ w:97, k:"gold", t:`${n} طلب إنشاء حساب بانتظار موافقتك`, s:arPending().map(r => r.name).join("، "), act:{ go:"users", l:"مراجعة" } }); return P.sort((a, b) => b.w - a.w); };
+priorities = function(){ const P = _prio23(); const n = isOwner() ? arPending().length : 0; if (n) P.push({ w:97, k:"gold", t:`${arCount(n, "طلب", { tail:"إنشاء حساب" })} بانتظار موافقتك`, s:arPending().map(r => r.name).join("، "), act:{ go:"users", l:"مراجعة" } }); return P.sort((a, b) => b.w - a.w); };
 const _openLink23 = openLink;
 openLink = function(h){ const s = String(h || "").replace(/^#/, ""); if (s.startsWith("acctreq:")) { const id = s.slice(8); return loadAcctReqs().then(() => { if (S.view !== "users") go("users"); arView(id); }); } return _openLink23(h); };
 

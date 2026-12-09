@@ -42,7 +42,7 @@ function vHalls(){
   const nowM = new Date().getHours() * 60 + new Date().getMinutes();
   const card = h => { const today = bkLive().filter(b => b.hall === h.id && b.day === TODAY); const cur = today.find(b => hm(b.t_from) <= nowM && nowM < hm(b.t_to)); const next = today.find(b => hm(b.t_from) > nowM); const wk = bkLive().filter(b => b.hall === h.id && b.day >= days[0] && b.day <= days[6]).length;
     return `<button type="button" class="hall-c ${h.c}" data-bknew="${h.id}"><span class="s">${esc(h.venue)}</span><b>${esc(h.name)}</b>
-      <span class="hall-st ${cur ? "busy" : ""}">${cur ? `محجوز الآن حتى ${t12(cur.t_to)}` : next ? `متاح، الحجز القادم ${t12(next.t_from)}` : "متاح اليوم"}</span><span class="s">${wk} حجز هذا الأسبوع</span></button>`; };
+      <span class="hall-st ${cur ? "busy" : ""}">${cur ? `محجوز الآن حتى ${t12(cur.t_to)}` : next ? `متاح، الحجز القادم ${t12(next.t_from)}` : "متاح اليوم"}</span><span class="s">${arCount(wk, "حجز")} هذا الأسبوع</span></button>`; };
   const venues = [...new Set(HALLS.map(h => h.venue))];
   const up = bkLive().filter(b => b.day >= TODAY && b.day <= addDays(TODAY, 30));
   return `<div class="hall-cards">${HALLS.map(card).join("")}</div>
@@ -74,7 +74,7 @@ function bkForm(id, preset){
     <div class="g2">${fld("bk-org", "الجهة المنظمة", `<input class="f" id="bk-org" value="${esc(d.org || "")}"${ro}>`)}${fld("bk-cnt", "العدد المتوقع", `<input class="f num" type="number" min="0" id="bk-cnt" value="${esc(d.count || "")}"${ro}>`)}</div>
     <div class="g2">${fld("bk-coord", "المسؤول / المنسق", `<input class="f" id="bk-coord" value="${esc(d.coord || "")}" list="bk-cl"${ro}><datalist id="bk-cl">${S.coords.map(c => `<option value="${esc(c.name)}">${esc(c.comm || "")}</option>`).join("")}</datalist>`)}${fld("bk-phone", "الهاتف", `<input class="f num" dir="ltr" id="bk-phone" value="${esc(d.phone || "")}"${ro}>`)}</div>
     <div class="fld"><label>التجهيزات المطلوبة</label><div class="bk-eq">${BK_EQ.map(e => `<label><input type="checkbox" value="${esc(e)}"${(d.equip || []).includes(e) ? " checked" : ""}${ro}> ${esc(e)}</label>`).join("")}</div></div>
-    ${!id ? fld("bk-rep", "تكرار أسبوعي", `<select class="f" id="bk-rep">${[1, 2, 3, 4, 6, 8, 12].map(n => `<option value="${n}">${n === 1 ? "مرة واحدة" : `${n} أسابيع (نفس اليوم والوقت)`}</option>`).join("")}</select>`) : ""}
+    ${!id ? fld("bk-rep", "تكرار أسبوعي", `<select class="f" id="bk-rep">${[1, 2, 3, 4, 6, 8, 12].map(n => `<option value="${n}">${n === 1 ? "مرة واحدة" : `${arCount(n, "أسبوع")} (نفس اليوم والوقت)`}</option>`).join("")}</select>`) : ""}
     ${fld("bk-notes", "ملاحظات", `<textarea class="f" id="bk-notes" rows="2"${ro}>${esc(d.notes || "")}</textarea>`)}
     ${id && b?.created_by ? `<span class="hint">أُنشئ بواسطة ${esc(whoName(b.created_by))}، ${fmtTime(b.created_at)}</span>` : ""}
     ${id ? `<div class="rq-tools"><button type="button" class="btn" data-bkwa>${icon("i-wa")} واتساب تأكيد الحجز</button>${S.canWrite ? `<button type="button" class="btn" data-bkdup>نسخ كحجز جديد</button><button type="button" class="btn btn-ghost bad-t" data-bkdel>حذف</button>` : ""}</div>` : ""}`,
@@ -111,7 +111,7 @@ async function bkSave(){
   if (!rows.length) return toast("القاعة محجوزة في هذا الوقت");
   const { data, error } = await sb.from("bookings").insert(rows).select(); if (error) return bkErr(error);
   S.bks = [...S.bks, ...(data || rows)].sort((a, b) => (a.day + a.t_from).localeCompare(b.day + b.t_from));
-  closeDrawer(); render(); toast(rows.length > 1 ? `تم ${rows.length} حجوزات${skipped.length ? `، تُخطّي ${skipped.length} لوجود تعارض (${skipped.map(fmt).join("، ")})` : ""}` : "تم الحجز ✓");
+  closeDrawer(); render(); toast(rows.length > 1 ? `تم ${arCount(rows.length, "حجز")}${skipped.length ? `، تُخطّي ${skipped.length} لوجود تعارض (${skipped.map(fmt).join("، ")})` : ""}` : "تم الحجز ✓");
 }
 function bkErr(e){ if (e?.code === "23P01" || /overlap/.test(e?.message || "")) { toast("القاعة محجوزة في هذا الوقت، حدّث الصفحة"); loadBks().then(() => { render(); bkAvail(); }); } else writeFail(e); }
 function bkWaText(b){ const d = b.data || {};
@@ -140,8 +140,8 @@ sysMarkdown = function(){
 };
 const _alerts12 = alerts;
 alerts = function(){ const A = _alerts12(); const t = bkLive().filter(b => b.day === TODAY); const tent = bkLive().filter(b => b.status === "مبدئي" && b.day >= TODAY && b.day <= addDays(TODAY, 7));
-  if (tent.length) A.splice(1, 0, { k:"warn", t:`${tent.length} حجز قاعة مبدئي يحتاج تأكيد هذا الأسبوع`, go:"halls" });
-  A.push({ k:"ok", t:`${t.length} حجز قاعة اليوم`, s:t.map(b => `${HALLS.find(h => h.id === b.hall)?.name} ${t12(b.t_from)}`).join("، "), go:"halls" }); return A; };
+  if (tent.length) A.splice(1, 0, { k:"warn", t:`${arCount(tent.length, "حجز", { tail:"قاعة", adj:"مبدئي" })} يحتاج تأكيد هذا الأسبوع`, go:"halls" });
+  A.push({ k:"ok", t:`${arCount(t.length, "حجز", { tail:"قاعة" })} اليوم`, s:t.map(b => `${HALLS.find(h => h.id === b.hall)?.name} ${t12(b.t_from)}`).join("، "), go:"halls" }); return A; };
 const _palAll12 = palAll;
 palAll = function(){ const A = _palAll12(); if (S.canWrite) A.unshift({ g:"إجراءات", t:"حجز قاعة", s:"ثنيان الغانم · المسجد الكبير", ic:"i-hall", run:() => bkForm(), txt:"حجز قاعه مسرح ثنيان الغانم المسجد الكبير النساء الاداره" });
   for (const b of bkLive().filter(x => x.day >= TODAY).slice(0, 100)) A.push({ g:"حجوزات القاعات", t:`${b.data?.title || "حجز"}، ${HALLS.find(h => h.id === b.hall)?.name}`, s:`${fmt(b.day)} · ${bkSpan(b)}`, ic:"i-hall", run:() => bkForm(b.id), txt:[b.data?.title, b.data?.comm, b.data?.coord, hallName(b.hall)].join(" ") });

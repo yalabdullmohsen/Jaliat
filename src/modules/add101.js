@@ -74,7 +74,7 @@ async function ksResDel(id){ const { error } = await sb.from("khatib_reserve").d
 const _prio101 = priorities;
 priorities = function(){ const P = _prio101(); if (!S.canWrite) return P; const next = fsFris()[0]; if (!next || diffDays(TODAY, next) > 7) return P;
   const L = [...KS.swaps.values()].filter(s => s.fri === next && !s.sub_name && !SR.rows.has(s.fri + "|" + s.kh_id));
-  if (L.length) P.push({ w:99, k:"bad", t:`عاجل: ${L.length} مسجد بلا خطيب في جمعة ${fmt(next)} بعد اعتذار`, s:L.map(s => S.khatibs.get(s.kh_id)?.mosque || "").filter(Boolean).join("، "), act:{ go:"fsched", l:"استبدال الآن" } });
+  if (L.length) P.push({ w:99, k:"bad", t:`عاجل: ${arCount(L.length, "مسجد")} بلا خطيب في جمعة ${fmt(next)} بعد اعتذار`, s:L.map(s => S.khatibs.get(s.kh_id)?.mosque || "").filter(Boolean).join("، "), act:{ go:"fsched", l:"استبدال الآن" } });
   return P.sort((a, b) => b.w - a.w); };
 const _boot9101 = boot9; boot9 = function(){ _boot9101(); ksLoad().then(() => { if ($("#drawer").hidden) render(); }); };
 /* ملف الخطيب: خطبه الملغاة بالاستبدال وسببها تبقى في سجله */

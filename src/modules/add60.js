@@ -118,7 +118,7 @@ async function attLocal(rid, files, extra){
   const res = parseActs(extra); const acts = res.acts.map(a => tolAct(a));
   const phoneM = digits(extra).match(/\b(?:\+?965)?\s*([569]\d{7})\b/); const r = S.reqs.find(x => x.id === rid);
   await sb.from("requests").update({ data:{ ...(r?.data || {}), acts, comm:acts[0]?.comm || "", phone:phoneM?.[1] || "", src:"attach" } }).eq("id", rid); await loadReqs();
-  if (S.view !== "inbox") go("inbox"); reqForm(rid); toast(acts.length ? `قرأتُ ${acts.length} نشاط من الملف، راجعها واعتمد` : "حُفظ الملف في الطلب، لم أجد أنشطة واضحة");
+  if (S.view !== "inbox") go("inbox"); reqForm(rid); toast(acts.length ? `قرأتُ ${arCount(acts.length, "نشاط", { acc:1 })} من الملف، راجعها واعتمد` : "حُفظ الملف في الطلب، لم أجد أنشطة واضحة");
 }
 const _intakeGo60 = intakeGo;
 intakeGo = function(){ return S.form?.mode === "paste" ? _intakeGo60() : attGo(); };

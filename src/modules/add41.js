@@ -25,7 +25,7 @@ async function wqApproveGo(){ const F = S.form; if (F?.kind !== "wqap") return; 
   try { if (!docBy[w.no]) await T.ref("docs", [...S.docs, { no:w.no, date:wqApDate(w) || s, subj:w.subj || "موافقة", comm, start:s, end:e, notes:"من نظام وثيقة، " + (wqFrom(w) || "") }]);
     let n = Math.max(0, ...[...S.acts.values()].map(a => a.n || 0));
     for (const a of pick) { n++; const { mosRaw, ...x } = a; await T.put("acts", null, { ...x, comm, doc:w.no, start:"", end:"", status:"مجدول", n, notes:[x.notes, mosRaw && !x.mosque ? "المسجد كما ورد: " + mosRaw : ""].filter(Boolean).join(" · ") }); }
-    closeDrawer(); toast(`سُجّلت الموافقة ${w.no}${pick.length ? ` و${pick.length} نشاط` : ""} ✓`); setTimeout(() => wqForm(w.id), 400); } catch (er) { writeFail(er); } }
+    closeDrawer(); toast(`سُجّلت الموافقة ${w.no}${pick.length ? ` و${arCount(pick.length, "نشاط")}` : ""} ✓`); setTimeout(() => wqForm(w.id), 400); } catch (er) { writeFail(er); } }
 
 /* ---------- (3) renewals: the coordinator answers from the portal, the letter is prepared in one tap ---------- */
 const _renewMsg49 = renewMsg;
@@ -62,7 +62,7 @@ vRewards = function(){ const h = _vRewards49(); if (SR.tab !== "grid") return h;
 /* ---------- (7) activities running without a valid approval ---------- */
 function actsNoDoc(){ return S.E.filter(e => !["ملغى", "مكتمل", "مؤجل", "منتهي"].includes(e.status) && (!e.doc || !docBy[e.doc] || (docBy[e.doc].end && docBy[e.doc].end < TODAY))); }
 const _prio49 = priorities;
-priorities = function(){ const P = _prio49(); const L = actsNoDoc(); if (L.length && S.canWrite) P.push({ w:93, k:"bad", t:`${L.length} نشاط جارٍ بلا موافقة سارية`, s:"انتهت موافقته أو لم تُسجَّل له موافقة، جدّد أو أوقف النشاط", act:{ open:"nodoc", l:"عرضها" } }); return P.sort((a, b) => b.w - a.w); };
+priorities = function(){ const P = _prio49(); const L = actsNoDoc(); if (L.length && S.canWrite) P.push({ w:93, k:"bad", t:`${arCount(L.length, "نشاط", { adj:"جارٍ" })} بلا موافقة سارية`, s:"انتهت موافقته أو لم تُسجَّل له موافقة، جدّد أو أوقف النشاط", act:{ open:"nodoc", l:"عرضها" } }); return P.sort((a, b) => b.w - a.w); };
 function noDocOpen(){ const L = actsNoDoc(); openDrawer(`أنشطة بلا موافقة سارية (${L.length})`, `<div class="list">${L.map(e => { const d = docBy[e.doc]; return `<button type="button" class="li" data-prio-open="act:${e.id}"><span class="t"><b>${esc(e.comm || "")}</b> · ${esc(e.mosName || "")}<br><span class="s">${esc(e.type || "")} · ${esc(daysText(e))} · ${d ? `الموافقة ${esc(e.doc)} انتهت ${fmt(d.end)}` : e.doc ? `الموافقة ${esc(e.doc)} غير مسجلة` : "بلا رقم موافقة"}</span></span></button>`; }).join("") || `<div class="empty">لا يوجد ✓</div>`}</div>`, `<button class="btn btn-ghost" data-close>إغلاق</button>`); }
 
 /* ---------- (8) monthly report: a management summary on top ---------- */
