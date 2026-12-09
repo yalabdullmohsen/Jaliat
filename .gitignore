@@ -1,3 +1,8 @@
 src/index.html
 src/app.js
 __pycache__/
+# تقارير التدقيق والبرنامج التنفيذي خاصة، لا تُنشر في المستودع العام (ENJ-SEC-01)
+ENJAZ_*.md
+ENJAZ-*.md
+*_AUDIT_*.md
+private/

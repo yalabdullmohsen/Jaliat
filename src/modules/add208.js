@@ -16,7 +16,7 @@ FS_ST.temp = ["خطيب مؤقت", "t1"];
 const _fsCell208 = fsCell;
 fsCell = function(fri, id, k){ const c = _fsCell208(fri, id, k); if (c.st !== "plan" && c.st !== "gap") return c; const t = ktActive(id, fri); return t ? { name:t.name, st:"temp", who:"other", kt:t } : c; };
 
-/* المكافآت: كل جمعة مضت داخل فترة الخطيب المؤقت ولم تُسجَّل، تُسجَّل له تلقائيًا (بديل) */
+/* المكافآت: جُمع فترة الخطيب المؤقت لا تُسجَّل خطبًا مُلقاة إلا بإجراء الموظف (زر «تعبئة تلقائية» في سجل الخطب)؛ الفتح والحفظ لا يكتبان شيئًا (ENJ-DATA: الجدولة ليست تنفيذًا) */
 function ktDue(){ const out = []; for (const t of KT.list) { const k = S.khatibs.get(t.kh_id); if (!k) continue;
     const d = dOf(t.d_from > addDays(TODAY, -62) ? t.d_from : addDays(TODAY, -62)); while (d.getDay() !== 5) d.setDate(d.getDate() + 1);
     for (; isoOf(d) <= t.d_to && isoOf(d) <= TODAY; d.setDate(d.getDate() + 7)) { const f = isoOf(d), key = f + "|" + t.kh_id;
@@ -29,7 +29,7 @@ async function ktSync(){ if (ktSyncing || !S.canWrite || !KT.loaded || !SR.loade
   finally { ktSyncing = false; } return rows.length; }
 const _srAuto208 = srAuto;
 srAuto = async function(){ await ktSync(); return _srAuto208(); };
-const _boot9kt = boot9; boot9 = function(){ _boot9kt(); ktLoad().then(async () => { if (!SR.loaded) await srLoad(); if (!KS.loaded) await ksLoad().catch(() => {}); if (await ktSync()) render(); else if ($("#drawer").hidden) render(); }).catch(() => {}); };
+const _boot9kt = boot9; boot9 = function(){ _boot9kt(); ktLoad().then(async () => { if (!SR.loaded) await srLoad(); if (!KS.loaded) await ksLoad().catch(() => {}); if ($("#drawer").hidden) render(); }).catch(() => {}); };
 
 /* زر «خطيب مؤقت وملاحظات» في جدول الخطباء */
 const KT_ICON = `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l4 4v13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M16 3v4h4M10 12h6M10 16h4"/><circle cx="5" cy="17" r="3.2" fill="var(--surface)"/><path d="M5 15.6V17l1 .8"/></svg>`;
@@ -56,7 +56,7 @@ async function ktSave(){ const F = S.form; if (F?.kind !== "ktemp") return; cons
   if (!p) return toast("اختر الخطيب المؤقت من نتائج البحث"); if (!f || !t) return toast("حدّد بداية الفترة ونهايتها"); if (t < f) return toast("نهاية الفترة قبل بدايتها");
   const clash = ktFor(F.id).find(x => x.d_from <= t && x.d_to >= f); if (clash) return toast(`تتداخل مع فترة ${clash.name} (${fmt(clash.d_from)} إلى ${fmt(clash.d_to)})`);
   const { data, error } = await sb.from("khatib_temp").insert({ kh_id:F.id, name:p.name, cid:p.cid || null, phone:p.phone || "", d_from:f, d_to:t, note:$("#kt-n").value.trim() }).select().single(); if (error) return writeFail(error);
-  KT.list.push(data); kdbBind(p, F.id); const n = await ktSync(); closeDrawer(); render(); toast(`حُفظت الفترة ✓${n ? `، وسُجّلت ${n} خطبة مضت له` : ""}`); }
+  KT.list.push(data); kdbBind(p, F.id); const n = ktDue().length; closeDrawer(); render(); toast(`حُفظت الفترة ✓${n ? `، وله ${n} جمعة مضت تُسجَّل بزر «تعبئة تلقائية» في سجل الخطب بعد التأكد` : ""}`); }
 async function ktEnd(tid){ const t = KT.list.find(x => x.id === tid); if (!t) return; const y = addDays(TODAY, -1);
   const q = t.d_from > TODAY || y < t.d_from ? sb.from("khatib_temp").delete().eq("id", tid) : sb.from("khatib_temp").update({ d_to:y }).eq("id", tid);
   const { error } = await q; if (error) return writeFail(error); if (t.d_from > TODAY || y < t.d_from) KT.list = KT.list.filter(x => x.id !== tid); else t.d_to = y; ktForm(S.form.id); render(); toast("انتهت الفترة، ويرجع الأساسي من اليوم"); }

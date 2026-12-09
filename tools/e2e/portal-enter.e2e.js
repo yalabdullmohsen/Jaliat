@@ -32,9 +32,9 @@ const ME = { ok: true, comm: "الهندية", dept: "com_m", me: { name: "من�
   const back = async () => { await p.evaluate(() => { mode = "in"; login(); }); await p.waitForTimeout(200); };
   for (const name of ["أنا شيخ أو خطيب، طلب حساب", "نسيت الرقم السري؟", "نائب منسق أو أُعيد تعيين رمزك؟ فعّل حسابك"]) { await btn(name); await back(); }
   // JL-DIGITS: الدخول بأرقام عربية (لوحة الجوال العربية) يصل للخادم بأرقام 0-9
-  await back(); await p.fill("#lc", "٢٥٨٠٤٠٧٠٠٨٦٤"); await p.fill("#lk", "٩٧٥٣١"); await p.locator("#lk").press("Enter"); await p.waitForTimeout(600);
+  await back(); await p.fill("#lc", "٢٩٩٩٩٩٩٩٩٩٩٠"); await p.fill("#lk", "١٣٥٧٩"); await p.locator("#lk").press("Enter"); await p.waitForTimeout(600);
   const sg = bodies.portal_signin || "";
-  if (!/"p_civil":"258040700864"/.test(sg) || !/"p_pin":"97531"/.test(sg)) errs.push("الدخول بالأرقام العربية لم يصل بأرقام 0-9: " + sg);
+  if (!/"p_civil":"299999999990"/.test(sg) || !/"p_pin":"13579"/.test(sg)) errs.push("الدخول بالأرقام العربية لم يصل بأرقام 0-9: " + sg);
   await back();
   await btn("إنشاء حساب");
   const regOpen = await p.locator("#rg-c").isVisible().catch(() => false);

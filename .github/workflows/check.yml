@@ -32,6 +32,9 @@ jobs:
           ESBUILD_PATH: /tmp/eb/node_modules/esbuild
           CI_BASE_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
         run: python3 tools/ci_check.py
+      - name: الاختبارات الآلية (tools/tests، ENJ-QA-01)
+        if: always()
+        run: node --test tools/tests/*.test.js
   live:
     # المواقع المنشورة تعمل فعلًا: إنجاز يرد 200 بنسخته الحالية، وخريطة zadigi.com غير فارغة وروابطها صفحات حية
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
