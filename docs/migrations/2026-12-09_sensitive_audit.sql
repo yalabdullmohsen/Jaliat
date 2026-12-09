@@ -1,0 +1,4 @@
+-- 2026-12-09 (SEC-10، P0): sensitive_audit + sensitive_audit_capture() ومشغّلان بعد الإدراج/التعديل/الحذف على profiles وsettings.
+-- profiles: يُسجَّل role وdept وactive وtitle وcan_permit وname وusername فقط. settings: القيم للمفاتيح غير السرية؛ وللمفاتيح الحساسة (onedrive*، wq_sync_code، permit_assets) البصمة sha256 والحجم فقط.
+-- القراءة للمدير. لا تغيير في السلوك. اختبار (مع rollback): بلا تغيير = 0 سجل، تغيير = 1، مفتاح حساس = بصمة لا قيمة.
+-- التراجع: drop trigger profiles_sensitive_audit on profiles; drop trigger settings_sensitive_audit on settings; drop function sensitive_audit_capture(); (الجدول يُبقى للأثر)
