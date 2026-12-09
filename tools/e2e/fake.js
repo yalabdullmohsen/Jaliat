@@ -72,7 +72,10 @@ const rpcs = {
   set_user_dept: a => { D.profiles.find(p => p.id === a.p_uid).dept = a.p_dept; return null; },
 };
 const client = {
-  from, rpc: async (n, a) => { D.calls.push(["rpc", n, a]); const r = rpcs[n]; if (!r) return { data: null, error: null }; const v = r(a || {}); return v && v.message ? { data: null, error: v } : { data: v, error: null }; },
+  /* rpc قابل للسلسلة (order/range) كما في supabase-js، وD.rpcFns لتقليد دوال إضافية من سكربت الاختبار */
+  from, rpc: (n, a) => { D.calls.push(["rpc", n, a]); const r = rpcs[n] || (D.rpcFns && D.rpcFns[n]); let f = 0, t = 1e9;
+    const run = () => { if (!r) return { data: null, error: null }; const v = r(a || {}); return v && v.message ? { data: null, error: v } : { data: Array.isArray(v) ? v.slice(f, t + 1) : v, error: null }; };
+    const b = { order() { return b; }, range(x, y) { f = x; t = y; return b; }, then(ok, no) { return Promise.resolve().then(run).then(ok, no); }, catch(no) { return b.then(x => x, no); } }; return b; },
   auth: { getSession: async () => ({ data: { session: uid ? { user: { id: uid }, access_token: "t" } : null } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signOut: async () => ({}), getUser: async () => ({ data: { user: { id: uid } } }), signInWithPassword: async () => ({ data: {}, error: null }), refreshSession: async () => ({ data: {}, error: null }) },
   channel: () => { const c = { on: () => c, subscribe: () => c, track: async () => {}, presenceState: () => ({}), send: async () => {} }; return c; }, removeChannel() {},
   functions: { invoke: async (n, o) => { D.calls.push(["fn", n, o?.body]); return { data: { ok: true }, error: null }; } },
