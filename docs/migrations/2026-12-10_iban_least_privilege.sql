@@ -1,0 +1,9 @@
+-- 2026-12-10 (قرار المالك، v216): الآيبان الكامل لا يصل للمتصفح إلا للمخولين.
+-- الخطوة 1 (إضافية): kw_iban_ok()، أعمدة مولّدة iban_last4 وiban_ok في khatib_bank وreward_history، iban_can_view()،
+--   bank_iban_full() وreward_iban_full() (للمخولين iban_view/iban_edit/fin_export، مع تسجيل الاطلاع في sensitive_audit)، bank_upsert() (iban_edit كما كان)،
+--   reward_approve بصلاحيات المالك يأخذ الآيبان من سجل البنك في الخادم، مع قفل استشاري لمنع الاعتماد المتزامن.
+-- الخطوة 2: نشر الواجهة v216 (أعمدة صريحة، قناع آخر 4 أرقام، تصدير محروس).
+-- الخطوة 3: revoke select على الجدولين ثم grant select على كل الأعمدة عدا iban.
+-- reward_history_keep: النسخ تحفظ آخر 4 أرقام لا الآيبان.
+-- التحقق (rollback): قراءة iban وselect * مرفوضان، الأعمدة المقنعة تعمل، الدوال الكاملة مرفوضة لغير المخول وتعيد 182/2284 للمخول، my_export بلا آيبان.
+-- التراجع: grant select on public.khatib_bank, public.reward_history to authenticated; (الدوال والأعمدة الإضافية تبقى بلا ضرر)

@@ -45,5 +45,6 @@
 "v213: complete paginated data loading (all reward months shown) and financial guard against incomplete data": "المكافآت تظهر كاملة بكل أشهرها: النظام يجلب كل السجلات على دفعات ويتحقق من اكتمالها، ولا يسمح باعتماد أو تصدير كشف على بيانات ناقصة",
 "v214: reward sheet approval is verified and recorded on the server and the approved month is locked": "اعتماد كشف المكافآت صار في الخادم: يتحقق من الآيبان مقابل سجل البنك، ويسجّل من اعتمد ومتى، ويقفل الشهر المعتمد، ويطابقه مع الخطب المسجلة",
 "v215: sermon records are cancelled by a reasoned request approved by the manager instead of direct deletion": "إلغاء سجل خطبة صار بطلب يذكر السبب ويعتمده المدير، ويبقى الأصل محفوظًا؛ لا حذف مباشر لما يؤثر على المكافآت",
-"v216: full IBAN visible only to authorised staff; others see the last four digits": "الآيبان الكامل يظهر لأصحاب الصلاحية فقط، وغيرهم يرى آخر أربعة أرقام؛ وتصدير الكشوف المالية لأصحاب صلاحية التصدير"
+"v216: full IBAN visible only to authorised staff; others see the last four digits": "الآيبان الكامل يظهر لأصحاب الصلاحية فقط، وغيرهم يرى آخر أربعة أرقام؛ وتصدير الكشوف المالية لأصحاب صلاحية التصدير",
+"v217: missing reward months are flagged with their review status, and cancelled sermons are archived instead of deleted": "تنبيه بالأشهر الغائبة من سجل المكافآت وحالة مراجعتها، والخطبة الملغاة تُحفظ في أرشيف «ملغى» بسببها ومعتمدها بدل حذفها"
 }

@@ -124,7 +124,7 @@ test("قرار المالك: الآيبان الكامل لا يُقرأ مبا�
     for (const m of t.matchAll(/sbAll\("(khatib_bank|reward_history)"(, \{[^}]*\})?\)/g)) if (f !== "add38.js") assert.match(m[0], /select:/, f + ": قراءة بلا أعمدة صريحة");
   }
   const s = fs.readFileSync(path.join(dir, "add215.js"), "utf8");
-  const M = new Function("S", "sb", "toast", "sbAll", "ibanOk", "RH", "rhLoad", s + "; return { ibMask, ibanOk, finExportGuard, canIbanView };")({ perms:[] }, {}, () => {}, async () => ({}), v => /^KW\d{2}/.test(v), {}, null);
+  const M = new Function("S", "sb", "toast", "sbAll", "ibanOk", "RH", "rhLoad", "vRewardHist", s + "; return { ibMask, ibanOk, finExportGuard, canIbanView };")({ perms:[] }, {}, () => {}, async () => ({}), v => /^KW\d{2}/.test(v), {}, null, () => "");
   assert.equal(M.ibMask({ iban_last4:"1234", iban_ok:true }), "•••• 1234"); assert.equal(M.ibMask({ iban_last4:"1234", iban_ok:false }), "×××× 1234");
   assert.equal(M.ibanOk("•••• 1234"), true); assert.equal(M.ibanOk("×××× 1234"), false); assert.equal(M.canIbanView(), false); assert.equal(M.finExportGuard(), false);
   assert.match(fs.readFileSync(path.join(dir, "add38.js"), "utf8"), /finExportGuard\(\)/); assert.match(fs.readFileSync(path.join(dir, "add55.js"), "utf8"), /finExportGuard\(\)/);

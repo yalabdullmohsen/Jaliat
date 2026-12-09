@@ -20,3 +20,10 @@ rhLoad = async function(){
       A.forEach(r => r.iban = mx.get(r.id) || ""); B.forEach(r => r.iban = my.get(r.cid) || ""); RH.full = true; } }
   if (!RH.full) { A.forEach(r => r.iban = ibMask(r)); B.forEach(r => r.iban = ibMask(r)); }
   RH.rows = A; RH.kb = new Map(B.map(r => [r.cid, r])); RH.loaded = true; };
+/* الفجوات المالية (10/12/2026): الأشهر الغائبة من سجل المكافآت بحالة التحقق (finance_gaps)؛ لا بيانات افتراضية ولا افتراض عدم الاستحقاق */
+const FG = { list:[], loaded:false };
+const _vRewardHist215 = vRewardHist;
+vRewardHist = function(){ const h = _vRewardHist215();
+  if (!FG.loaded) { FG.loaded = true; sb.rpc("finance_gaps").then(({ data }) => { FG.list = data || []; if (FG.list.length && S.view === "rewards" && $("#drawer").hidden) render(); }); }
+  if (!FG.list.length) return h;
+  return `<div class="check warn" style="margin-bottom:10px"><b>فجوات في سجل المكافآت (${FG.list.length})</b><span>${FG.list.map(g => `${esc(g.ym)}: ${esc(g.status)}${g.note ? ` (${esc(g.note)})` : ""}`).join(" · ")}</span></div>` + h; };
