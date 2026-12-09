@@ -32,5 +32,6 @@
 "v207: khatib database tab (primary, backup, approved without mosque), temporary khatib chosen by search with eligibility rules": "تبويب «قاعدة الخطباء» في خطب الجمعة: كل الخطباء بثلاث فئات (أساسي، احتياط، معتمد بلا مسجد) شهرًا بشهر، والخطيب المؤقت يُختار بالبحث: من نفس الجالية وليس أساسيًا في مسجد",
 "v207b: approved khatibs without mosque or community appear in temporary khatib search and bind to the mosque community": "البحث عن الخطيب المؤقت يشمل كل المعتمدين بلا مسجد، ومن لم تُحدَّد جاليته يُربط بجالية المسجد عند اختياره",
 "v208: temporary khatib for a period per mosque, auto-ends, Fridays recorded to rewards automatically": "زر «خطيب مؤقت وملاحظات» في جدول الخطباء: خطيب مؤقت لفترة محددة يظهر في جدول الجمعة، وتُسجَّل له خطبه في المكافآت تلقائيًا، وينتهي بانتهاء الفترة",
-"v209: larger, clearer Friday cell window with notes, temporary khatib and swap details": "نافذة خانة الجمعة صارت أكبر وأوضح وسط الشاشة: المسجد والجمعة والجالية، والتسجيل الحالي وملاحظته، والخطيب المؤقت أو الاستبدال وسببه، والخيارات بأسماء كاملة"
+"v209: larger, clearer Friday cell window with notes, temporary khatib and swap details": "نافذة خانة الجمعة صارت أكبر وأوضح وسط الشاشة: المسجد والجمعة والجالية، والتسجيل الحالي وملاحظته، والخطيب المؤقت أو الاستبدال وسببه، والخيارات بأسماء كاملة",
+"v210: softer khatibs table separators and title accent": "جدول خطباء الجاليات أوضح: فواصل المجموعات بلون أخضر هادئ بدل الخط البني، وتناوب الصفوف أنظف، وعنوان الجدول بخط ذهبي قصير"
 }

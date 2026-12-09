@@ -159,8 +159,10 @@ body.print-any:has(> #permit-print.on)>:not(#permit-print){display:none!importan
 
 /* JL-KHT — جدول خطباء الجاليات بهوية «عاجي ملكي»: رأس أخضر ملكي واحد، صفوف أبيض/عاجي بالتناوب المنتظم، حدود رفيعة موحّدة،
    إبراز الصف عند المرور، رأس ثابت أثناء التمرير، أرقام بعرض ثابت LTR، وفاصل واضح بين مجموعتي الأساسي والاحتياط */
-.kh-p{--kh-h:#0E4D3A;--kh-a:var(--surface);--kh-b:color-mix(in srgb,var(--gold) 7%,var(--surface));--kh-hv:color-mix(in srgb,var(--primary) 11%,var(--surface));--kh-ln:var(--line);--kh-sep:var(--gold)}
-.kh-p .kt-title{background:var(--surface-2);color:var(--primary);border-bottom:2px solid var(--gold);font-size:18px}
+.kh-p{--kh-h:#0E4D3A;--kh-a:var(--surface);--kh-b:color-mix(in srgb,var(--primary) 4%,var(--surface));--kh-hv:color-mix(in srgb,var(--primary) 11%,var(--surface));--kh-ln:color-mix(in srgb,var(--line) 85%,transparent);--kh-sep:color-mix(in srgb,var(--primary) 35%,var(--line))}
+.kh-p .kt-title{background:var(--surface-2);color:var(--primary);border-bottom:0;font-size:18px;position:relative;padding-bottom:12px}
+.kh-p .kt-title::after{content:"";position:absolute;bottom:4px;left:50%;translate:-50% 0;width:56px;height:3px;border-radius:3px;background:var(--gold);opacity:.85}
+.kh-p .kt-sub{border-bottom:1px solid var(--line)}
 .kh-p .kt-sub{background:var(--surface-2);padding:4px 12px 10px;margin:0}
 .kh-wrap{max-height:calc(100dvh - 250px);min-height:260px;overflow:auto;-webkit-overflow-scrolling:touch}
 .kt.kh-t{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums}
@@ -168,7 +170,7 @@ body.print-any:has(> #permit-print.on)>:not(#permit-print){display:none!importan
 :root .kt.kh-t thead .kh-h1 th{height:38px;box-sizing:border-box}
 :root .kt.kh-t thead .kh-h2 th{top:38px}
 :root .kt.kh-t thead th[colspan]{padding:8px 10px;letter-spacing:.2px}
-:root .kt.kh-t thead th.kh-g{border-inline-start:2px solid var(--kh-sep)!important}
+:root .kt.kh-t thead th.kh-g{border-inline-start:2px solid rgba(255,255,255,.42)!important}
 :root .kt.kh-t thead th.kh-i{padding:8px 6px;width:1%}
 .kh-s{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:36px;padding:7px 12px;cursor:pointer;font:inherit;color:inherit}
 .kh-s i{font-style:normal;font-size:12px;opacity:.7}.kh-s.on i{opacity:1;color:var(--gold-soft)}
