@@ -1,0 +1,20 @@
+/* سلامة الدمج: كل ميزة منشورة يجب أن تبقى في الإصدار المبني؛ فقد أي علامة = انحدار من دمج مسار فوق آخر */
+const test = require("node:test"), assert = require("node:assert"), fs = require("fs"), path = require("path");
+const R = p => fs.readFileSync(path.join(__dirname, "../..", p), "utf8");
+const APP = R("app.js"), SRC = R("src/app.js");
+const MARKERS = {
+  v213: ["sbAllOnce", "rhGuard"], v215: ["sermon_correction_request", "sermon_correction_decide"],
+  v216: ["reward_iban_full", "bank_iban_full", "ibMask"], v217: ["reward_approve", "bank_upsert"],
+  v218: ["health_summary", "finance_gaps", "reward_adjust"], v219: ["act_effective"], v220: ["radar_items"],
+  v222: ["radar_sync", "booking_review_close", "radar_snooze"], v223: ["act_exec"], v226: ["fin_export_log"],
+};
+test("كل ميزات الإصدارات المنشورة موجودة في البناء (المصدر والمنشور)", () => {
+  for (const [v, ms] of Object.entries(MARKERS)) for (const m of ms) { assert.ok(SRC.includes(m), `${v}: ${m} مفقود من src/app.js`); assert.ok(APP.includes(m), `${v}: ${m} مفقود من app.js المنشور`); }
+});
+test("كل وحدة addNNN في المجلد مضمومة في البناء مرة واحدة وبترتيب رقمي للجديدة", () => {
+  const b = R("src/build.py"), dir = path.join(__dirname, "../../src/modules");
+  const js = fs.readdirSync(dir).filter(f => /^add\d*\.js$/.test(f));
+  for (const f of js) { const n = +(f.match(/\d+/) || [0])[0]; if (n < 218) assert.ok(b.includes(`"${f}"`), `${f} غير مضمومة`); else assert.ok(!b.includes(`"${f}"`), `${f} مكررة يدويًا مع الضم التلقائي`); }
+});
+test("الملفات المنشورة مطابقة لآخر بناء", () => { assert.equal(APP, SRC, "app.js في الجذر ليس آخر بناء — شغّل build ثم cp"); });
+test("مفاتيح سجل التحديثات فريدة وصالحة", () => { const raw = R("src/modules/chlog_ar.json"); const keys = [...raw.matchAll(/^\s*"([^"]+)":/gm)].map(m => m[1]); assert.equal(new Set(keys).size, keys.length, "مفتاح مكرر في chlog_ar.json"); JSON.parse(raw); });

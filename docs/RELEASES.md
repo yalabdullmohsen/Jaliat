@@ -1,0 +1,187 @@
+# سجل الإصدارات (مولَّد آليًا — tools/release_manifest.py)
+
+الإصدار الموحد = رقم كاش sw.js. أرقام vNNN أرقام ميزات محجوزة لكل مسار.
+
+## الإصدار 414 — 2026-12-10 (f490e5d)
+- v223 — عرض الأنشطة بحسب حالتها المشتقة: الحالية والقادمة افتراضيًا، وفلاتر المنتهية والملغاة والمؤجلة، والمنتهية تبقى في التقوي
+- v223b — شارة «قادم» للقادم في البوابة من الحالة المشتقة، وعدد «أنشطتي» من مصدر «الكل» بصيغة عربية، وخلية «الموافقة والتصريح» تمت
+- v223c — رفع رقم الكاش لنشر عرض الأنشطة
+
+## الإصدار 413 — 2026-12-10 (5c3c2d2)
+- v227 — ضم الوحدات الجديدة تلقائيًا في البناء لمنع تعارض الفروع
+- v222 — دورة حياة تنبيهات الرادار ومراجعة الحجوزات
+
+## الإصدار 412 — 2026-12-10 (9c6773a)
+- v226 — فصل صلاحيات الآيبان (اطلاع/تعديل/تصدير) وتسجيل التصدير المالي
+
+## الإصدار 411 — 2026-12-10 (a7652f7)
+- v220 — management radar and daily briefing on the home page
+
+## الإصدار 410 — 2026-12-10 (06604c9)
+- v219 — حالة النشاط المشتقة في الخادم (act_effective) تطابق effAct، فلا تعرض البوابة وتقويمها المنتهي كأنه مستمر (DATA-10)
+
+## الإصدار 409 — 2026-12-10 (323c848)
+- v218b — manager adjustment entry for approved locked reward months
+
+## الإصدار 408 — 2026-12-10 (705a141)
+- v218 — system health center for the manager with hourly checks and alerts
+
+## الإصدار 407 — 2026-12-10 (bf167bf)
+- v217 — missing reward months are flagged with their review status, and cancelled sermons are archived instead of deleted
+
+## الإصدار 406 — 2026-12-10 (3dad413)
+- v216 — (prepared, not deployed): IBAN least privilege in UI (masked last four, full via authorised RPC, guarded financial expor
+
+## الإصدار 405 — 2026-12-09 (44f2480)
+- v215 — sermon records are cancelled by a reasoned request approved by the manager instead of direct deletion
+
+## الإصدار 404 — 2026-12-09 (8385be0)
+- v214 — reward sheet approval is verified and recorded on the server and the approved month is locked
+
+## الإصدار 403 — 2026-12-09 (d4fd2d3)
+- v213 — (local, not deployed): paginated complete fetch sbAll replaces fixed limits; financial guard blocks totals/approval/expo
+- v213 — complete paginated data loading (all reward months shown) and financial guard against incomplete data
+
+## الإصدار 402 — 2026-12-09 (05203f6)
+- v212 — background linking jobs run from one browser at a time with server lock and run log; error reports are sanitized
+
+## الإصدار 401 — 2026-12-09 (87d6a22)
+- v211b — personal key for the Sahl script, sensitive-data scan and verified release path
+
+## الإصدار 400 — 2026-12-09 (04aafc4)
+- v211 — temporary khatib Fridays are no longer recorded as delivered automatically; staff confirm them with the fill button
+
+## الإصدار 399 — 2026-12-09 (66babad)
+- v210c — removed per-language reserve section from khatibs page and tidied the page header
+
+## الإصدار 398 — 2026-12-09 (0242b72)
+- v207d — stronger temporary khatib search (diacritics, hamza, Arabic digits, words in any order) and non-eligible matches shown w
+
+## الإصدار 397 — 2026-12-09 (0cadb57)
+- v210b — actions column moved to the left end of the khatibs table
+
+## الإصدار 396 — 2026-12-09 (9ce52bf)
+- v207c — temporary khatib pickers show the full eligible list grouped (community backups, community approved, approved without co
+
+## الإصدار 395 — 2026-12-09 (8b3d71a)
+- v209b — temporary khatib and notes button inside the Friday cell window in records and rewards
+
+## الإصدار 394 — 2026-12-09 (d15ac7b)
+- v210 — softer khatibs table separators and title accent
+
+## الإصدار 393 — 2026-12-09 (88201f1)
+- v209 — larger, clearer Friday cell window with notes, temporary khatib and swap details
+
+## الإصدار 391 — 2026-12-09 (5cc1d4c)
+- v208 — temporary khatib for a period per mosque, auto-ends, Fridays recorded to rewards automatically
+
+## الإصدار 390 — 2026-12-09 (c908380)
+- v207b — approved khatibs without mosque or community appear in temporary khatib search and bind to the mosque community
+
+## الإصدار 389 — 2026-12-09 (45c7ca3)
+- v207 — khatib database tab (primary, backup, approved without mosque), temporary khatib chosen by search with eligibility rules
+
+## الإصدار 387 — 2026-12-09 (7ae747d)
+- v206 — password minimum 12 in all account and password forms, Arabic auth errors, forgot-password help, session-expiry notice
+
+## الإصدار 385 — 2026-12-08 (7b46db0)
+- v205 — seminar activity type held in halls, auto hall booking
+
+## الإصدار 384 — 2026-12-08 (a0d5494)
+- v204h — delete icon per row in khatibs table with choices (primary, backup, whole mosque) and confirmation
+
+## الإصدار 383 — 2026-12-08 (d354624)
+- v204g — kh_delete permission lets Ibrahim delete khatib mosques
+
+## الإصدار 382 — 2026-12-08 (e735158)
+- v204f — delete option in beneficiary edit form
+
+## الإصدار 381 — 2026-12-08 (0c5a810)
+- v204e — community and notes in beneficiary edit form
+
+## الإصدار 380 — 2026-12-08 (4e0b1ab)
+- v204d — mosque name, area and governorate in beneficiary edit form
+
+## الإصدار 379 — 2026-12-08 (0ad2da2)
+- v204c — IBAN fields in khatib form, IBAN edits limited to iban_edit (Fayez, Yousef, Abdulkarim)
+
+## الإصدار 378 — 2026-12-08 (46a0f39)
+- v204b — beneficiary edit button in khatibs table (name, phone, civil id, IBAN, bank)
+
+## الإصدار 377 — 2026-12-08 (9e51aa2)
+- v204 — IBAN register tab with search, linked mosques and missing IBANs
+
+## الإصدار 296 — 2026-11-25 (372725b)
+- v126d — undo «sent» mark from the ready-to-send card
+
+## الإصدار 295 — 2026-11-25 (ca3c34f)
+- v126c — book numbers display left-to-right
+
+## الإصدار 294 — 2026-11-25 (8c0f1fe)
+- v126b — ready-to-send permits cover the last 10 days
+
+## الإصدار 293 — 2026-11-25 (87337b7)
+- v126 — permits ready to send, grouped by letter with verified coordinator
+
+## الإصدار 239 — 2026-11-10 (791e370)
+- v239 — تسمية «لوحة المدير» بدل «لوحة المدير الصباحية»
+
+## الإصدار 238 — 2026-11-10 (260a9be)
+- v238 — فتح فوري من الكاش وتنظيف
+
+## الإصدار 237 — 2026-11-10 (2c004a0)
+- v237 — تسجيل أخطاء المتصفح وسحب صلاحية anon من دوال الأقسام
+
+## الإصدار 236 — 2026-11-10 (4517bd7)
+- v236 — لوحة المدير الصباحية لحسابي الإدارة
+
+## الإصدار 235 — 2026-11-09 (5e7e29a)
+- v235 — أساسيات كل قسم (تقارير وسجلات + إدارة) مفصولة حسب القسم
+
+## الإصدار 234 — 2026-11-09 (07662f1)
+- v234 — زر «طلب إضافة للنظام» تحت «الاقتراحات»
+
+## الإصدار 233 — 2026-11-09 (f9bafe2)
+- v233 — شاشة دخول للإدارة كلها، واختيار القسم في طلب الحساب وعند الموافقة، وحصر «كل الأقسام» في حسابَي مدير النظام ومدير الإدارة
+
+## الإصدار 232 — 2026-11-09 (d0c21d5)
+- v232 — إخفاء «قسمي» لموظفي الجاليات وتوثيق الأقسام
+
+## الإصدار 231 — 2026-11-09 (18c40ba)
+- v231 — إنجاز لكل إدارة العلاقات الخارجية: الأقسام والمراقبات وفصل البيانات وسجلات الأقسام وطلبات الإضافة
+
+## الإصدار 230 — 2026-11-09 (95a0abe)
+- v230 — إصلاح جذري لعدم تشغيل جسر Copilot تلقائياً (تمرير v في طبقات afterRender) وحارس في البناء
+
+## الإصدار 229 — 2026-11-09 (675d2a2)
+- v229 — إرفاق ملف في صفحة Copilot عبر الجسر
+
+## الإصدار 121 — 2026-10-21 (51a8657)
+- v68 — remove identity re-confirmation prompt
+
+## الإصدار 120 — 2026-10-21 (5f53936)
+- v67 — rewards sheet (name, civil id, IBAN, count, amount), 3 approval lines, formatted Excel
+
+## الإصدار 119 — 2026-10-21 (fd5809f)
+- v66b — bigger signature & name stamp on permits
+
+## الإصدار 118 — 2026-10-21 (05e2614)
+- v66 — permit opens only on its days & prayer window (verify page), default 6 months, name stamp, ministry name
+
+## الإصدار 117 — 2026-10-21 (119e282)
+- v65b — coordinators portal under communities & mosques
+
+## الإصدار 116 — 2026-10-21 (b98db14)
+- v65 — head-of-section signature on permits, changeable by the head only
+
+## الإصدار 115 — 2026-10-21 (ef60322)
+- v64 — permit time by prayer period
+
+## الإصدار 114 — 2026-10-21 (d37f030)
+- v63 — permit filled by AI from the attached letter or a Watheqa approval
+
+## الإصدار 113 — 2026-10-21 (d49e0f0)
+- v62 — guide for every page (on-screen tours, page guide button, ? marks, guide center) + one-press approve & notify
+
+## الإصدار 112 — 2026-10-21 (92c6b74)
+- v61 — guided tours, first: Friday sermon recordings
