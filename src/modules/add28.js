@@ -2,7 +2,7 @@
 Object.assign(TITLES, { renew:"تذكير التجديد" });
 const arDays = n => n === 1 ? "يوم واحد" : n === 2 ? "يومين" : n >= 3 && n <= 10 ? `${n} أيام` : `${n} يوماً`;
 S.renewLog = []; S.renewDays = 30;
-async function loadRenew(){ const { data } = await sb.from("renew_reminders").select("*").order("sent_at", { ascending:false }).limit(1000); S.renewLog = data || []; }
+async function loadRenew(){ const { data } = await sbAll("renew_reminders", { order:[["sent_at", false]] }); S.renewLog = data || []; }
 const renewSent = no => S.renewLog.find(r => r.doc_no === no);
 function renewList(){
   const lim = addDays(TODAY, +S.renewDays);

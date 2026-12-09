@@ -9,8 +9,8 @@ const addMonths = (iso, n) => { const d = dOf(iso); d.setMonth(d.getMonth() + n)
 const DEPT = "إدارة العلاقات الخارجية، قسم الجاليات ورعاية المهتدين وطلبة البعوث";
 
 /* ---------- data ---------- */
-async function loadReqs(){ const { data, error } = await sb.from("requests").select("*").order("created_at", { ascending:false }).limit(1000); if (!error) S.reqs = data || []; }
-async function loadAtt(){ const { data, error } = await sb.from("attendance").select("*").order("day", { ascending:false }).limit(5000); if (!error) S.att = data || []; }
+async function loadReqs(){ const { data, error } = await sbAll("requests", { order:[["created_at", false]] }); if (!error) S.reqs = data || []; }
+async function loadAtt(){ const { data, error } = await sbAll("attendance", { order:[["day", false]] }); if (!error) S.att = data || []; }
 let x11Channel = null;
 function live11(){
   if (x11Channel) sb.removeChannel(x11Channel);

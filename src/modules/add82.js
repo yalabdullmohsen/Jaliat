@@ -11,7 +11,7 @@ const dpDoneAt = x => x.data?.done_at || (x.status === "منجز" ? (x.updated_a
 const dpDays = (a, b) => Math.max(0, Math.round((new Date(b) - new Date(a)) / 864e5));
 
 async function dpLoadNotes(){
-  const { data } = await sb.from("notes").select("*").limit(2000);
+  const { data } = await sbAll("notes");
   S.notes.clear(); (data || []).forEach(r => putRow("notes", r)); S.got.add("notes");
 }
 async function dpBoot(){

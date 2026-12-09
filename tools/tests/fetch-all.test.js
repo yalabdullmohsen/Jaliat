@@ -1,0 +1,79 @@
+// ENJ-ARC-05: الجلب الكامل على دفعات (sbAll) مع حد خادم للصفوف، ببيانات اصطناعية تتجاوز 1000 و5000 و10000 صف
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs"), path = require("node:path");
+const src = fs.readFileSync(path.join(__dirname, "../../src/modules/add213.js"), "utf8");
+
+// خادم وهمي يحاكي PostgREST: حد أقصى للصفوف لكل طلب، count=exact، ترتيب، فلترة، وخطأ اختياري
+function fakeSb(rows, { maxRows = 1000, failAt = -1, lieCount = null } = {}) {
+  const calls = [];
+  return { calls, from(table) {
+    const st = { table, count:false, ord:[], filt:[] };
+    const q = {
+      select(_c, opt){ st.count = !!(opt && opt.count === "exact"); return q; },
+      order(c, o){ st.ord.push([c, o.ascending]); return q; },
+      gte(c, v){ st.filt.push(r => r[c] >= v); return q; },
+      async range(a, b){
+        calls.push({ a, b, ord:st.ord.map(x => x[0]).join(",") });
+        if (failAt >= 0 && calls.length - 1 === failAt) return { data:null, error:{ message:"boom" } };
+        let L = rows.filter(r => st.filt.every(f => f(r)));
+        L = [...L].sort((x, y) => { for (const [c, asc] of st.ord) { if (x[c] !== y[c]) return (x[c] > y[c] ? 1 : -1) * (asc ? 1 : -1); } return 0; });
+        const end = Math.min(b, a + maxRows - 1);
+        return { data:L.slice(a, end + 1), error:null, count:st.count ? (lieCount ?? L.length) : null };
+      } };
+    return q; } };
+}
+const load = sb => new Function("sb", "logErr", "toast", "RH", src + "; return { sbAll, rhGuard };")(sb, () => {}, () => {}, { complete:undefined });
+const mk = n => Array.from({ length:n }, (_, i) => ({ id:i + 1, month:"2026-" + String(1 + (i % 12)).padStart(2, "0"), amount:20 }));
+
+for (const n of [999, 1000, 1001, 5001, 10001]) {
+  test(`يجلب ${n} صفًا كاملة رغم حد الخادم 1000`, async () => {
+    const sb = fakeSb(mk(n)); const { sbAll } = load(sb);
+    const r = await sbAll("reward_history", { order:[["month", false]] });
+    assert.equal(r.data.length, n); assert.equal(r.count, n); assert.equal(r.complete, true);
+    assert.equal(new Set(r.data.map(x => x.id)).size, n, "لا تكرار ولا فقد بين الدفعات");
+    assert.equal(r.data.reduce((s, x) => s + x.amount, 0), n * 20, "الإجمالي المالي صحيح");
+    assert.ok(sb.calls.every(c => c.ord.endsWith("id")), "ترتيب ثابت بمفتاح فريد في كل دفعة");
+  });
+}
+
+test("يعمل مع حد خادم أصغر من حجم الدفعة (500)", async () => {
+  const r = await load(fakeSb(mk(2284), { maxRows:500 })).sbAll("reward_history");
+  assert.equal(r.data.length, 2284); assert.equal(r.complete, true);
+});
+
+test("العدد لا يطابق المجلوب = غير مكتمل", async () => {
+  const r = await load(fakeSb(mk(1500), { lieCount:1600 })).sbAll("reward_history");
+  assert.equal(r.complete, false);
+});
+
+test("خطأ في دفعة وسطى يعيد complete=false والخطأ", async () => {
+  const r = await load(fakeSb(mk(3000), { failAt:1 })).sbAll("reward_history");
+  assert.equal(r.complete, false); assert.ok(r.error);
+});
+
+test("max يحترم الحد المقصود ويُعلَّم الناقص", async () => {
+  const r = await load(fakeSb(mk(800))).sbAll("permit_grants", { max:500 });
+  assert.equal(r.data.length, 500); assert.equal(r.complete, false);
+});
+
+test("الفلترة والمفتاح البديل (cid)", async () => {
+  const rows = Array.from({ length:1200 }, (_, i) => ({ cid:"c" + String(i).padStart(5, "0"), day:i }));
+  const r = await load(fakeSb(rows)).sbAll("khatib_bank", { key:"cid", filter:q => q.gte("day", 200) });
+  assert.equal(r.data.length, 1000); assert.equal(r.complete, true);
+});
+
+test("الحارس المالي يمنع الاعتماد والتصدير على بيانات ناقصة", () => {
+  const msgs = [], RH = { complete:false };
+  const g = new Function("sb", "logErr", "toast", "RH", src + "; return rhGuard;")({}, () => {}, m => msgs.push(m), RH);
+  assert.equal(g(), false); assert.match(msgs[0], /لم تكتمل/);
+  RH.complete = true; assert.equal(g(), true);
+});
+
+test("مواقع الجلب المالية والأساسية تستخدم sbAll لا limit ثابتًا", () => {
+  const M = f => fs.readFileSync(path.join(__dirname, "../../src/modules", f), "utf8");
+  assert.match(M("add38.js"), /sbAll\("reward_history"/); assert.match(M("add38.js"), /rhGuard\(\)/);
+  assert.match(M("add9.js"), /sbAll\("sermons"\)/);
+  assert.doesNotMatch(M("add38.js") + M("add9.js"), /from\("(reward_history|sermons)"\)\.select\([^)]*\)[^;]*\.limit\(/);
+  assert.match(fs.readFileSync(path.join(__dirname, "../../src/base/index.html"), "utf8"), /sbAll\(t\)/);
+});

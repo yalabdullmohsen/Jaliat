@@ -1038,7 +1038,7 @@ function putRow(tbl, row){
 }
 async function loadAll(){
   const tabs = ["acts","khatibs","notes","refs"];
-  const res = await Promise.all(tabs.map(t => sb.from(t).select("*").limit(5000)));
+  const res = await Promise.all(tabs.map(t => sbAll(t)));
   const err = res.find(r => r.error); if (err) throw err.error;
   S.acts.clear(); S.khatibs.clear(); S.notes.clear();
   tabs.forEach((t, i) => { res[i].data.forEach(r => putRow(t, r)); if (t !== "refs") S.got.add(t); });

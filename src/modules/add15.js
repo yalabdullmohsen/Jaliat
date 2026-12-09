@@ -96,7 +96,7 @@ loadAtt = async function(){ S.att = []; };
 /* ================= questions between colleagues ================= */
 TITLES.questions = "الأسئلة";
 S.qs = [];
-async function loadQs(){ const { data, error } = await sb.from("questions").select("*").order("created_at", { ascending:false }).limit(1000); if (!error) S.qs = data || []; }
+async function loadQs(){ const { data, error } = await sbAll("questions", { order:[["created_at", false]] }); if (!error) S.qs = data || []; }
 let qCh = null;
 function liveQs(){ if (qCh) sb.removeChannel(qCh); qCh = sb.channel("qs").on("postgres_changes", { event:"*", schema:"public", table:"questions" }, p => { S.qs = p.eventType === "DELETE" ? S.qs.filter(x => x.id !== p.old?.id) : [p.new, ...S.qs.filter(x => x.id !== p.new.id)]; qBadge(); if (S.view === "questions" && $("#drawer").hidden) render(); }).subscribe(); }
 const qOpen = () => S.qs.filter(q => q.to_id === S.me?.id && !q.answer);

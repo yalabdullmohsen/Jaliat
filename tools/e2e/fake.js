@@ -16,9 +16,9 @@ function from(t) {
     const rows = D[t]; let out = rows.filter(r => vis(t, r) && q.f.every(fn => fn(r)));
     if (q.op === "select") {
       if (q.ord) out = [...out].sort((a, b) => (a[q.ord.c] > b[q.ord.c] ? 1 : -1) * (q.ord.asc ? 1 : -1));
-      out = out.slice(0, q.lim);
+      const tot = out.length; out = out.slice(q.off || 0, (q.off || 0) + Math.min(q.lim, D.maxRows || 1000)); q.total = tot;
       if (q.one) return out.length ? { data: out[0], error: null } : (q.maybe ? { data: null, error: null } : { data: null, error: err("no rows") });
-      return { data: out, error: null, count: out.length };
+      return { data: out, error: null, count: q.total ?? out.length };
     }
     if (q.op === "insert" || q.op === "upsert") {
       const res = [];
@@ -46,7 +46,7 @@ function from(t) {
     eq(c, v) { q.f.push(r => r[c] === v); return api; }, neq(c, v) { q.f.push(r => r[c] !== v); return api; }, in(c, a) { q.f.push(r => a.includes(r[c])); return api; },
     gte(c, v) { q.f.push(r => r[c] >= v); return api; }, is(c, v) { q.f.push(r => v === null ? r[c] == null : r[c] === v); return api; },
     not(c, op, v) { const L = op === "in" ? String(v).replace(/^\(|\)$/g, "").split(",") : [v]; q.f.push(r => op === "is" ? !(v === null ? r[c] == null : r[c] === v) : !L.includes(String(r[c]))); return api; }, lte(c, v) { q.f.push(r => r[c] <= v); return api; },
-    gt(c, v) { q.f.push(r => r[c] > v); return api; }, lt(c, v) { q.f.push(r => r[c] < v); return api; }, range(a, b) { q.lim = b - a + 1; return api; }, or() { return api; },
+    gt(c, v) { q.f.push(r => r[c] > v); return api; }, lt(c, v) { q.f.push(r => r[c] < v); return api; }, range(a, b) { q.off = a; q.lim = b - a + 1; return api; }, or() { return api; },
     like(c, v) { const re = new RegExp('^' + String(v).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/%/g, '.*') + '$'); q.f.push(r => re.test(String(r[c] ?? ''))); return api; }, ilike(c, v) { return api.like(c, v); },
     order(c, o) { q.ord = { c, asc: o?.ascending !== false }; return api; }, limit(n) { q.lim = n; return api; },
     single() { q.one = true; return api; }, maybeSingle() { q.one = true; q.maybe = true; return api; },

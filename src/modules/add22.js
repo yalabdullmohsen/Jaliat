@@ -4,7 +4,7 @@ const LC_TABS = ["acts", "khatibs", "notes", "refs"];
 function lcApply(rows){ S.acts.clear(); S.khatibs.clear(); S.notes.clear(); LC_TABS.forEach((t, i) => { (rows[i] || []).forEach(r => putRow(t, r)); if (t !== "refs") S.got.add(t); }); ["mosques", "docs", "comms", "coords"].forEach(r => S.got.add(r)); }
 function lcSave(rows){ try { localStorage.setItem(LC_KEY(), JSON.stringify({ at:Date.now(), rows })); } catch (_) {} }
 function lcRead(){ try { const c = JSON.parse(localStorage.getItem(LC_KEY()) || "null"); return c && Date.now() - c.at < 14 * 864e5 ? c.rows : null; } catch (_) { return null; } }
-async function lcFetch(){ const res = await Promise.all(LC_TABS.map(t => sb.from(t).select("*").limit(5000))); const err = res.find(r => r.error); if (err) throw err.error; return res.map(r => r.data); }
+async function lcFetch(){ const res = await Promise.all(LC_TABS.map(t => sbAll(t))); const err = res.find(r => r.error); if (err) throw err.error; return res.map(r => r.data); }
 let lcFirst = true;
 loadAll = async function(){
   const cached = lcFirst ? lcRead() : null; lcFirst = false;
