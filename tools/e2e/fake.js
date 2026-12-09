@@ -59,6 +59,16 @@ const rpcs = {
   staff_activity: () => D.profiles.filter(p => p.active && deptOk(p.dept)).map(p => ({ id: p.id, name: p.name, role: p.role, n: D.audit.filter(a => a.user_id === p.id).length, items: [], by: {} })),
   team_backup: () => deptOk("com_m") ? { at: now(), tables: { acts: D.acts || [], notes: D.notes } } : { at: now(), tables: { dept_items: scopeItems("dept_items"), notes: scopeItems("notes"), feature_requests: scopeItems("feature_requests") } },
   take_dept_backup: a => { if (!deptOk(a.p_dept) || !["admin", "editor"].includes(me().role)) return err("not allowed"); D.dept_backups.push({ id: D.dept_backups.length + 1, dept: a.p_dept, at: now(), data: { tables: { dept_items: scopeItems("dept_items", a.p_dept), notes: scopeItems("notes", a.p_dept) } } }); return null; },
+  // v225: مركز المعاملات — تقليد tx_list(p_filter) وtx_timeline(p_ref) على بيانات seed الاصطناعية
+  tx_list: a => { const f = a.p_filter || {}, nz = x => String(x || "").toLowerCase().replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[\u064B-\u0652\u0640]/g, "");
+    const W = nz(f.q).split(/\s+/).filter(Boolean);
+    return (D.tx || []).filter(r => (!f.src || r.src === f.src) && (!f.status || r.status === f.status) && (!f.late || r.late > 0) && (!f.ref || r.ref === f.ref)
+      && (!f.owner || r.owner === (f.owner === "me" ? uid : f.owner)) && W.every(w => nz([r.no, r.kind, r.party, r.subj, r.status, r.next_step].join(" ")).includes(w)))
+      .map(r => ({ ...r, nconf: r.links.filter(l => l.st === "مؤكد").length, nsug: r.links.filter(l => l.st === "مقترح").length }))
+      .sort((x, y) => y.late - x.late || (y.open - x.open) || String(y.at).localeCompare(String(x.at))); },
+  tx_timeline: a => { const r = (D.tx || []).find(x => x.ref === a.p_ref); if (!r) return null; const ev = ((D.tx_events || {})[r.ref] || [{ at:r.at, title:"تاريخ الورود", detail:r.subj, src:"وثيقة", tok:r.wid ? "wq:" + r.wid : null }])
+      .map(e => ({ who:null, tok:null, future:false, ...e })).sort((x, y) => x.at.localeCompare(y.at));
+    const { links, ...tx } = r; return { tx, links, events: ev, next: { step:r.next_step, tok:r.next_tok, why:r.why, due:r.due, late:r.late } }; },
   set_user_dept: a => { D.profiles.find(p => p.id === a.p_uid).dept = a.p_dept; return null; },
 };
 const client = {
