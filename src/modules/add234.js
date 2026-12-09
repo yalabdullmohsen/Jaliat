@@ -127,7 +127,7 @@ const AXK = {
       return [l != null && l < 0 && ["انتهى التصريح: إن استمر الدرس فيلزم تصريح جديد", "ساري حتى"], l != null && l >= 0 && l <= slaWarn("permit.renew") && [`ينتهي بعد ${arCount(l, "يوم", { acc:1 })}: راجع حاجة التجديد`, "ساري حتى"], !p.act_id && ["غير مرتبط بنشاط مسجّل: اربطه لتسهل متابعته", "النشاط المرتبط"]].filter(Boolean); } },
   req: { label:"طلب وارد", tbl:"requests", get:id => (S.reqs || []).find(r => String(r.id) === String(id)), head:r => `طلب وارد: ${r.data?.subj || r.title || ""}`,
     fields:[["subj","الموضوع",r => r.data?.subj || r.subject],["comm","الجالية",r => r.data?.comm],["coord","المنسق",r => r.data?.coord],["org","الجهة",r => r.data?.org],["date","التاريخ",r => axD(r.data?.date)],
-      ["status","الحالة"],["created_at","تاريخ الورود",r => axD(r.created_at)],["files","المرفقات",r => Array.isArray(r.files) ? r.files.length + " ملف" : ""]],
+      ["status","الحالة"],["created_at","تاريخ الورود",r => axD(r.created_at)],["files","المرفقات",r => Array.isArray(r.files) ? arCount(r.files.length, "ملف") : ""]],
     core:["subj","comm","coord","status"],
     next:r => { const fin = ["معتمد","مرفوض","مكتمل"].includes(r.status), age = r.created_at ? -axLeft(r.created_at) : null;
       return [!fin && age != null && age >= slaGet("req.reply").days && [`مضى ${arCount(age, "يوم")} دون بتّ، تجاوز المدة الاسترشادية: يحتاج دراسة ورفعًا لصاحب الصلاحية`, "الحالة وتاريخ الورود"], !fin && Array.isArray(r.data?.issues) && r.data.issues.length && ["فيه ملاحظات تحقق مسجلة: راجعها قبل الرفع", "ملاحظات التحقق"]].filter(Boolean); } },
@@ -168,7 +168,7 @@ function axSummary(c){ const e = c.ent;
   const R = axRow(e.spec, e.rec), filled = R.filter(r => r[2]);
   const lines = [e.spec.head(e.rec)].concat(filled.map(([, l, v]) => `${l}: ${v}`));
   const T = axTimeline(e.spec.tbl, e.id);
-  if (T.length) lines.push(`الخط الزمني (${T.length === 1 ? "قيد واحد" : T.length === 2 ? "قيدان" : T.length + (T.length < 11 ? " قيود" : " قيدًا")}):`, ...T.slice(0, 5).map(a => `${fmtTime ? fmtTime(a.at) : a.at}، ${AX_ACT[a.action] || a.action}${axWho(a.user_id) ? " بواسطة " + axWho(a.user_id) : ""}`));
+  if (T.length) lines.push(`الخط الزمني (${arCount(T.length, { one:"قيد", two:"قيدان", few:"قيود", many:"قيدًا" })}):`, ...T.slice(0, 5).map(a => `${fmtTime ? fmtTime(a.at) : a.at}، ${AX_ACT[a.action] || a.action}${axWho(a.user_id) ? " بواسطة " + axWho(a.user_id) : ""}`));
   else lines.push("الخط الزمني: لا قيود له في آخر سجل تعديلات محمّل.");
   if (e.rec.created_at) lines.push("أُنشئ في " + axD(e.rec.created_at));
   return { t:"الملخص", body:lines, src:[`حقول ${e.spec.label}: ${filled.map(r => r[1]).join("، ")}`, `سجل التعديلات المحمّل (${(S.audit || []).length} قيد) للمعرّف نفسه`] }; }

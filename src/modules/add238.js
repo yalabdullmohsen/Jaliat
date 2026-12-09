@@ -133,7 +133,6 @@ function pcGo(tok){ if (!tok) return;
 function procOpen(kind, ent){ const st = procState(kind, ent); const t = st && (st.cur ? st.cur.open : ""); if (t) pcGo(t); return st; }
 
 /* ---------- مساعد إكمال المعاملة: شريط الخطوات ---------- */
-const pcDays = n => n === 1 ? "يوم" : n === 2 ? "يومين" : n <= 10 ? `${n} أيام` : `${n} يومًا`;
 const pcDue = s => !s.due ? "" : s.late ? `<b class="pc-late">${esc(slaLate(s.sla || { kind: s.op ? "" : "رسمية" }, s.lateDays))}</b>` : `${esc(slaDueWord(s.sla || { kind: s.op ? "" : "رسمية" }))} ${esc(fmt(s.due))}`;
 function pcBar(st, here){
   if (!st) return "";

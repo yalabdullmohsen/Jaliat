@@ -7,7 +7,7 @@ const { L, NOUN_RE, AR_LETTER, badCounts, ROOT } = require("./lang-lexicon.js");
 const rd = (...p) => fs.readFileSync(path.join(ROOT, ...p), "utf8");
 
 /* ملفات تعمل عليها مسارات أخرى الآن (تُعالج بعد دمجها ثم تُحذف من هنا) */
-const DEFERRED = f => /^add(231|234|238)\.js$/.test(f) || +((f.match(/^add(\d+)\.js$/) || [])[1]) >= 243;
+const DEFERRED = f => +((f.match(/^add(\d+)\.js$/) || [])[1]) >= 250; /* مسارات تعمل الآن (الأمن، البصري، الوظيفي)؛ تُضم عند دمجها */
 /* مواضع ليست عدًّا: نص بحث داخلي في لوحة الأوامر، وأرقام خطوات مرتبة */
 const ALLOW = ["ملف شامل 360 ", "١ تذكير المنسق", "٢ طلب المنسق"];
 const stripComments = s => s.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, " ")).replace(/(^|[\s;{}(),])\/\/[^\n]*/g, (m, a) => a);
