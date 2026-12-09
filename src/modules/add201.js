@@ -29,7 +29,8 @@ const wqAttSweep = (() => { let busy = false; const failed = new Set();
     w.att_text = out.slice(0, 20000); wqAttJoin(w); return !!out; }
   return async function(){ if (busy || !S.canWrite || !(S.wq || []).length) return;
     const w = S.wq.find(x => Array.isArray(x.att_meta) && x.att_meta.length && (x.att_text === null || x.att_text === undefined) && !failed.has(x.id)); if (!w) return;
-    busy = true; try { if (await one(w)) { actFillSweep(true); if (S.view === "watheqa" && $("#drawer").hidden) render(); } } catch (e) { failed.add(w.id); console.warn("wq att", w.no, e); } finally { busy = false; } };
+    if (!(await jobLease("wq_att", 300))) return;
+    busy = true; let ok = 0, werr = null; try { if (await one(w)) { ok = 1; actFillSweep(true); if (S.view === "watheqa" && $("#drawer").hidden) render(); } } catch (e) { failed.add(w.id); werr = e; logErr("wq_att", e); } finally { busy = false; jobDone("wq_att", ok, werr); } };
 })();
 
 /* إكمال الأنشطة الناقصة من كتابها ومرفقاته: الحقل الفارغ وحده يُعبّأ، وتُسجَّل الملاحظة */
@@ -37,7 +38,7 @@ const actFillSweep = (() => { const tried = new Set();
   const pick = (e, acts) => { if (!acts?.length) return null; if (e.mosque) { const L = acts.filter(a => a.mosque === e.mosque); if (L.length === 1) return L[0];
       const sl = e.sl, M = L.filter(a => (a.days || []).some(d => e.days.includes(d)) || (sl && slot(a.time) && slot(a.time)[0] === sl[0])); return M.length === 1 ? M[0] : null; }
     return acts.length === 1 ? acts[0] : null; };
-  return async function(reset){ if (reset) tried.clear(); if (!S.canWrite || !S.E?.length || !(S.wq || []).length) return; let n = 0;
+  return async function(reset){ if (reset) tried.clear(); if (!S.canWrite || !S.E?.length || !(S.wq || []).length) return; let n = 0, leased = false;
     for (const e of S.E) {
       if (tried.has(e.id) || !e.doc || ["ملغى", "مكتمل"].includes(e.status)) continue;
       const need = { lect:!e.lect, mosque:!e.mosque, time:!e.sl, days:!e.daily && !e.days.length }; if (!Object.values(need).some(Boolean)) continue;
@@ -51,8 +52,10 @@ const actFillSweep = (() => { const tried = new Set();
       if (need.days && (a.daily || (a.days || []).length)) { p.days = a.days || []; if (a.daily) p.daily = true; }
       if (!Object.keys(p).length) continue;
       const done = Object.keys(p).filter(k => k !== "gov" && k !== "daily").map(k => ({ lect:"الشيخ", mosque:"المسجد", time:"الوقت", days:"الأيام" })[k]).join("، ");
+      if (!leased && !(leased = await jobLease("act_fill", 120))) return;
       try { const body = { ...cur, ...p, notes:[cur.notes, `أُكمل ${done} من الكتاب ${src.no} ومرفقاته`].filter(Boolean).join(" · ") }; await T.put("acts", e.id, body); S.acts.set(e.id, body); n++; }
-      catch (err) { console.warn("act fill", e.n, err); } }
+      catch (err) { logErr("act_fill", err); } }
+    if (leased) jobDone("act_fill", n, null);
     if (n) { derive(); toast(n === 1 ? "اكتملت بيانات نشاط من كتابه في وثيقة" : `اكتملت بيانات ${n} أنشطة من كتبها في وثيقة`); if ($("#drawer").hidden) render(); } };
 })();
 setInterval(() => { try { wqAttSweep(); } catch (_) {} }, 15000); setTimeout(() => { try { wqAttSweep(); actFillSweep(); } catch (_) {} }, 9000);

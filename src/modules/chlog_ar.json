@@ -40,5 +40,6 @@
 "v207d: stronger temporary khatib search (diacritics, hamza, Arabic digits, words in any order) and non-eligible matches shown with reason": "بحث الخطيب المؤقت أدق: يتجاهل التشكيل والهمزات، ويقبل الأرقام العربية، والكلمات بأي ترتيب؛ ومن يطابق البحث وليس مؤهلًا يظهر باهتًا مع السبب",
 "v210c: removed per-language reserve section from khatibs page and tidied the page header": "صفحة الخطباء أرتب: أُلغي قسم «خطباء الاحتياط لكل لغة»، والبحث والتصفية في صف، والحالة والطباعة وإضافة خطيب في صف",
 "v211: temporary khatib Fridays are no longer recorded as delivered automatically; staff confirm them with the fill button": "جُمع الخطيب المؤقت لا تُسجَّل خطبًا مُلقاة تلقائيًا عند فتح النظام؛ يسجّلها الموظف بزر «تعبئة تلقائية» بعد التأكد",
-"v211b: personal key for the Sahl script, sensitive-data scan and verified release path": "مفتاح شخصي لسكربت سهل يُصدره المدير من صفحة النسخ الاحتياطية بدل المفتاح المشترك، وفحص تلقائي للبيانات الحساسة قبل النشر"
+"v211b: personal key for the Sahl script, sensitive-data scan and verified release path": "مفتاح شخصي لسكربت سهل يُصدره المدير من صفحة النسخ الاحتياطية بدل المفتاح المشترك، وفحص تلقائي للبيانات الحساسة قبل النشر",
+"v212: background linking jobs run from one browser at a time with server lock and run log; error reports are sanitized": "مهام الربط التلقائي تعمل من متصفح واحد في كل مرة بقفل على الخادم وسجل تشغيل، وتقارير الأخطاء تُنقّى من الأرقام المدنية والآيبانات والهواتف"
 }

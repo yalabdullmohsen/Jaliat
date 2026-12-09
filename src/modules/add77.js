@@ -22,7 +22,8 @@ const permitActSweep = (() => { let busy = false; const failed = new Set();
       await T.put("acts", id, body); S.acts.set(id, body); derive(); act = id; }
     const { error } = await sb.from("permits").update({ act_id:act }).eq("id", p.id); if (error) throw error; p.act_id = act; return true; }
   return async function(){ if (busy || !S.canWrite || !S.permits || !S.E.length) return; const L = S.permits.filter(p => !p.revoked && !p.act_id && !failed.has(p.id) && (!p.until || p.until >= TODAY)); if (!L.length) return;
-    busy = true; let n = 0; try { for (const p of [...L].reverse()) { try { if (await linkOne(p)) n++; } catch (e) { failed.add(p.id); console.warn("permit→act", p.no, e); } } } finally { busy = false; }
+    if (!(await jobLease("permit_act", 120))) return;
+    busy = true; let n = 0, ferr = null; try { for (const p of [...L].reverse()) { try { if (await linkOne(p)) n++; } catch (e) { failed.add(p.id); ferr = e; logErr("permit_act", e); } } } finally { busy = false; jobDone("permit_act", n, ferr); }
     if (n) { toast(n === 1 ? "دخل نشاط التصريح في «إنجاز» تلقائياً" : `دخلت أنشطة ${n} تصاريح في «إنجاز» تلقائياً`); if ($("#drawer").hidden) render(); } };
 })();
 setInterval(() => { try { permitActSweep(); } catch (_) {} }, 10000); setTimeout(() => { try { permitActSweep(); } catch (_) {} }, 6000);

@@ -1,0 +1,3 @@
+-- 2026-12-09 (ENJ-ARC-01 مرحلة 1): job_leases + job_lease(name, ttl) + job_done(name, n, err)
+-- قفل بمهلة يجعل المهام الدورية في المتصفح (permit_act، auto_link، wq_att، act_fill) تعمل من متصفح واحد في كل مرة، وسجل آخر نجاح/خطأ للمراقبة.
+-- التراجع: drop function job_done(text,int,text), job_lease(text,int); drop table job_leases; (الواجهة ترجع لعدم التشغيل الآمن: jobLease=false)

@@ -59,7 +59,7 @@ document.addEventListener("click", ev => { const t = ev.target.closest("button")
 /* v92 — الربط التلقائي: أي بيانات تدخل تُربط ببعضها بدون طلب (للمدير ورئيس القسم): الجالية من الموافقة أو من محاضرها، الموافقة من أنشطتها، والتصريح بنشاطه */
 const autoLinkRun = (() => { let busy = false, last = 0;
   const one = t => String(t || "").split(" / ")[0].replace(/\s+/g, " ").trim();
-  return async function(){ if (busy || !S.admin || !S.acts || !S.permits || Date.now() - last < 20000) return; busy = true; last = Date.now(); const done = [];
+  return async function(){ if (busy || !S.admin || !S.acts || !S.permits || Date.now() - last < 20000) return; last = Date.now(); if (!(await jobLease("auto_link", 120))) return; busy = true; const done = []; let lerr = null;
     try {
       const A = [...S.acts].map(([id, a]) => ({ ...a, id }));
       const commOf = new Map(); for (const a of A) if (a.comm && one(a.lect)) { const k = one(a.lect); (commOf.get(k) || commOf.set(k, new Set()).get(k)).add(a.comm); }
@@ -72,7 +72,7 @@ const autoLinkRun = (() => { let busy = false, last = 0;
       for (const p of S.permits) { if (p.revoked || p.act_id) continue; const sh = nk(String(p.data?.sheikh || "").split("  -  ")[0]), mo = nk(String(p.data?.mosque || "").split("،")[0]);
         const m = S.E.filter(e => !used.has(e.id) && !["ملغى", "مكتمل"].includes(e.status) && nk(one(e.lect)) === sh && e.mosName && (mo === nk(e.mosName) || mo === nk(e.mosName.replace(/^مسجد /, ""))));
         if (m.length === 1) { const { error } = await sb.from("permits").update({ act_id:m[0].id }).eq("id", p.id); if (!error) { p.act_id = m[0].id; used.add(m[0].id); done.push("تصريح " + p.no); } } }
-    } catch (_) {} finally { busy = false; }
+    } catch (e) { lerr = e; logErr("auto_link", e); } finally { busy = false; jobDone("auto_link", done.length, lerr); }
     if (done.length) { try { toast(`ربط تلقائي: ${done.length} عنصر`); } catch (_) {} } };
 })();
 setInterval(() => { try { autoLinkRun(); } catch (_) {} }, 30000); setTimeout(() => { try { autoLinkRun(); } catch (_) {} }, 9000);
