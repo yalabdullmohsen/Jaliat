@@ -18,18 +18,18 @@ const txPayload = f => { const p = {}; for (const k of ["src", "status", "owner"
 const txWhen = s => { s = String(s || ""); if (!s) return ""; const d = fmt(s.slice(0, 10)); return s.length > 10 ? `${d} · ${t12(s.slice(11, 16))}` : d; };
 const txOwner = id => id && typeof whoName === "function" ? (whoName(id) === "—" ? "" : whoName(id)) : "";
 /* التواريخ في نصوص الخادم (YYYY-MM-DD) بصيغة النظام، والرقم المرجعي باتجاهه الصحيح */
-const txTx = v => esc(String(v ?? "")).replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, m => fmt(m));
+const txTx = v => esc(typeof maskPII === "function" ? maskPII(String(v ?? "")) : String(v ?? "")).replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, m => fmt(m));
 const txNo = no => `<b class="tx-no num" dir="${/^[\d\-\/]+$/.test(no || "") ? "ltr" : "rtl"}">${esc(no || "")}</b>`;
 const txDue = r => !r.due ? "" : r.late > 0 ? `متأخرة ${arCount(r.late, "يوم", { acc:1 })}` : diffDays(TODAY, r.due) === 0 ? "المهلة اليوم" : `المهلة ${fmt(r.due)}`;
 
 async function txLoad(){
   const my = ++TX.seq, on = txFilterOn(TX.f); TX.busy = true;
   const [all, flt] = await Promise.all([
-    TX.loaded && Date.now() - TX.at < 3e5 ? Promise.resolve({ data:TX.all, error:null }) : sb.rpc("tx_list", { p_filter:{} }),
-    on ? sb.rpc("tx_list", { p_filter:txPayload(TX.f) }) : Promise.resolve(null)]);
+    TX.loaded && Date.now() - TX.at < 3e5 ? Promise.resolve({ data:TX.all, error:null }) : rpcList("tx_list", { p_filter:{} }, "ref"),
+    on ? rpcList("tx_list", { p_filter:txPayload(TX.f) }, "ref") : Promise.resolve(null)]);
   if (my !== TX.seq) return; /* نتيجة بحث أقدم وصلت بعد الأحدث */
   TX.busy = false; TX.loaded = true;
-  const e = all.error || flt?.error; TX.err = e ? "تعذّر تحميل المعاملات الآن، وبقية الصفحات تعمل كالمعتاد" : "";
+  const e = all.error || flt?.error; TX.err = e ? rpcErr(e, "تعذّر تحميل المعاملات الآن، وبقية الصفحات تعمل كالمعتاد") : "";
   if (!all.error) { if (all.data !== TX.all) TX.at = Date.now(); TX.all = all.data || []; }
   TX.list = on ? (flt?.data || []) : TX.all;
   /* الشاشة الواسعة: المحدد دائمًا من القائمة الظاهرة (أول معاملة بعد أي تصفية) */
@@ -51,8 +51,8 @@ const txRow = r => { const o = txOwner(r.owner), du = txDue(r);
   return `<button type="button" class="tx-row${TX.sel === r.ref ? " on" : ""}" data-txsel="${esc(r.ref)}" aria-current="${TX.sel === r.ref}">
     <span class="tx-r1"><span class="tx-kind">${esc(r.kind)}</span>${txNo(r.no)}<span class="chip ${txTone(r)} tx-st">${esc(r.status)}</span></span>
     <span class="tx-subj">${txTx(r.subj || "")}</span>
-    <span class="tx-r3">${r.party ? `<span class="tx-party">${esc(r.party)}</span>` : ""}<span class="tx-meta">${r.at ? fmt(r.at) : ""}${du ? ` · <b class="${r.late > 0 ? "tx-late" : ""}">${esc(du)}</b>` : ""}${o ? ` · ${esc(o)}` : ""}${r.natt ? ` · ${arCount(r.natt, "مرفق")}` : ""}${r.nconf ? ` · ${r.nconf} مرتبط` : ""}</span></span>
-    ${r.open ? `<span class="tx-next">${esc(r.next_step)}</span>` : ""}</button>`; };
+    <span class="tx-r3">${r.party ? `<span class="tx-party">${txTx(r.party)}</span>` : ""}<span class="tx-meta">${r.at ? fmt(r.at) : ""}${du ? ` · <b class="${r.late > 0 ? "tx-late" : ""}">${esc(du)}</b>` : ""}${o ? ` · ${esc(o)}` : ""}${r.natt ? ` · ${arCount(r.natt, "مرفق")}` : ""}${r.nconf ? ` · ${r.nconf} مرتبط` : ""}</span></span>
+    ${r.open ? `<span class="tx-next">${txTx(r.next_step)}</span>` : ""}</button>`; };
 function txListHTML(){
   if (!TX.loaded) return `<div class="tx-empty">جارٍ تحميل المعاملات…</div>`;
   if (TX.err) return `<div class="tx-empty">${esc(TX.err)}</div>`;
@@ -93,7 +93,7 @@ function txDetailHTML(){
   return `<article class="tx-d" aria-label="تفاصيل المعاملة">
     <button type="button" class="btn btn-ghost tx-back" data-txback>‹ رجوع إلى القائمة</button>
     <header class="tx-dh"><div class="tx-dk"><span class="tx-kind">${esc(r.kind)}</span>${txNo(r.no)}<span class="chip ${txTone(r)}">${esc(r.status)}</span>${r.late > 0 ? `<span class="chip bad">متأخرة ${arCount(r.late, "يوم", { acc:1 })}</span>` : ""}</div>
-      <h3>${txTx(r.subj || r.kind)}</h3>${r.party ? `<div class="tx-dp">${esc(r.party)}</div>` : ""}</header>
+      <h3>${txTx(r.subj || r.kind)}</h3>${r.party ? `<div class="tx-dp">${txTx(r.party)}</div>` : ""}</header>
     <dl class="tx-dl"><div><dt>تاريخ الورود</dt><dd>${r.at ? fmt(r.at) : "—"}</dd></div><div><dt>المسؤول</dt><dd>${esc(o || "غير محدد")}</dd></div>
       <div><dt>المهلة</dt><dd class="${r.late > 0 ? "tx-late" : ""}">${!r.due ? "—" : r.late > 0 ? `متأخرة ${arCount(r.late, "يوم", { acc:1 })}` : fmt(r.due)}</dd></div><div><dt>المرفقات</dt><dd>${r.natt || 0}</dd></div></dl>
     <section class="tx-next-box ${r.open ? (r.late > 0 ? "bad" : "warn") : "ok"}"><div><span class="tx-nl">الخطوة التالية</span><b>${esc(r.next_step || TX_NONE)}</b><span class="tx-why">${txTx(r.why || "")}</span></div>

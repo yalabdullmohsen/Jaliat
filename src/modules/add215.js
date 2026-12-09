@@ -8,8 +8,8 @@ function finExportGuard(scope){ if (canFinExport()) { try { sb.rpc("fin_export_l
 const ibMask = r => r && r.iban_last4 ? (r.iban_ok ? "•••• " : "×××× ") + r.iban_last4 : "";
 const _ibanOk215 = ibanOk;
 ibanOk = function(v){ const s = String(v || ""); if (s.startsWith("•••• ")) return true; if (s.startsWith("×××× ")) return false; return _ibanOk215(v); };
-async function rpcAll(fn, key){ const out = []; for (let from = 0; ; ) { const { data, error } = await sb.rpc(fn).order(key, { ascending:true }).range(from, from + 999); if (error) return { error };
-    out.push(...(data || [])); if (!data || !data.length) break; from += data.length; } return { data:out }; }
+/* v249: rpcAll يمر بـ rpcList (عدّ exact وترقيم وفحص اكتمال)؛ الجلب الناقص خطأ فلا يُعرض الآيبان الكامل لقائمة ناقصة */
+async function rpcAll(fn, key){ const r = await rpcList(fn, null, key); return r.error ? { error:r.error } : { data:r.data || [] }; }
 const RH_COLS = "id,month,cid,name,bank,count,amount,source,created_by,created_at,dept,iban_last4,iban_ok", KB_COLS = "cid,name,bank,updated_at,updated_by,issue,dept,iban_last4,iban_ok";
 rhLoad = async function(){
   const [a, b] = await Promise.all([sbAll("reward_history", { select:RH_COLS, order:[["month", false]] }), sbAll("khatib_bank", { select:KB_COLS, key:"cid" })]);
@@ -24,7 +24,7 @@ rhLoad = async function(){
 const FG = { list:[], loaded:false };
 const _vRewardHist215 = vRewardHist;
 vRewardHist = function(){ const h = _vRewardHist215();
-  if (!FG.loaded) { FG.loaded = true; sb.rpc("finance_gaps").then(({ data }) => { FG.list = data || []; if (FG.list.length && S.view === "rewards" && $("#drawer").hidden) render(); }); }
+  if (!FG.loaded) { FG.loaded = true; rpcList("finance_gaps", null, "ym").then(({ data }) => { FG.list = data || []; if (FG.list.length && S.view === "rewards" && $("#drawer").hidden) render(); }); }
   if (!FG.list.length) return h;
   return `<div class="check warn" style="margin-bottom:10px"><b>فجوات في سجل المكافآت (${FG.list.length})</b><span>${FG.list.map(g => `${esc(g.ym)}: ${esc(g.status)}${g.note ? ` (${esc(g.note)})` : ""}`).join(" · ")}</span></div>` + h; };
 /* DATA-08: قيد التسوية للمدير على شهر معتمد مقفل (reward_adjust): سبب إلزامي، والقيم قبل/بعد محفوظة، ولا يُطمس السجل */

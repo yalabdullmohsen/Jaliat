@@ -25,3 +25,9 @@ test("إرسال بيانات إنجاز إلى Copilot معلّق: كل الإ�
     assert.ok(!/postMessage\([^)]*cpData\(/.test(s) || f === "add245.js", `${f}: بيانات النظام تُرسل مباشرة`); }
   assert.match(fs.readFileSync(path.join(dir, "add245.js"), "utf8"), /const CP_SUSPENDED = true;/);
 });
+test("وثيقة الاسترجاع لا تطلب إعادة مفاتيح خدمات الذكاء الخارجية، والدوال الموقوفة تُنشر بنسخها الرافضة (v249)", () => {
+  const s = fs.readFileSync(path.join(ROOT, "docs/DISASTER_RECOVERY.md"), "utf8");
+  assert.ok(!/GEMINI_API_KEY|OPENAI_API_KEY|ANTHROPIC_API_KEY/.test(s), "وثيقة الاسترجاع تذكر إعادة مفتاح ذكاء خارجي");
+  assert.ok(!/أعد\s+(أسرار|مفاتيح|مفتاح)[^.\n]*(ذكاء|AI|Gemini|OpenAI)/i.test(s), "وثيقة الاسترجاع تطلب إعادة أسرار الذكاء");
+  assert.match(s, /لا تُعاد/); for (const fn of ["ai", "doc-read", "sermon-transcribe"]) assert.ok(s.includes("`" + fn + "`"), fn);
+});

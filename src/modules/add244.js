@@ -143,15 +143,15 @@ const TX_CLS = [["late", "متأخرة فعليًا"], ["hist", "تاريخية 
 TX.f.cls = TX.f.cls || "";
 txLoad = async function(){
   const my = ++TX.seq, f = TX.f, on = txFilterOn(f) || !!f.cls; TX.busy = true;
-  const call = p => sb.rpc(TX.fn || "tx_list_cls", { p_filter:p });
+  const call = p => rpcList(TX.fn || "tx_list_cls", { p_filter:p }, "ref");
   const fresh = TX.loaded && Date.now() - TX.at < 3e5;
   let all = fresh ? { data:TX.all, error:null } : await call({ closed:true });
-  if ((all.error || !Array.isArray(all.data)) && !TX.fn) { TX.fn = "tx_list"; all = await call({}); } /* الترحيل غير مطبّق بعد: السلوك السابق */
+  if (((all.error && !all.error.incomplete) || (!all.error && !Array.isArray(all.data))) && !TX.fn) { TX.fn = "tx_list"; all = await call({}); } /* الترحيل غير مطبّق بعد: السلوك السابق */
   const p = txPayload(f); if (f.cls) p.cls = f.cls;
   const flt = on ? await call(p) : null;
   if (my !== TX.seq) return;
   TX.busy = false; TX.loaded = true;
-  const e = all.error || flt?.error; TX.err = e ? "تعذّر تحميل المعاملات الآن، وبقية الصفحات تعمل كالمعتاد" : "";
+  const e = all.error || flt?.error; TX.err = e ? rpcErr(e, "تعذّر تحميل المعاملات الآن، وبقية الصفحات تعمل كالمعتاد") : "";
   if (!all.error) { if (all.data !== TX.all) TX.at = Date.now(); TX.all = all.data || []; }
   TX.list = on ? (flt?.data || []) : TX.all.filter(r => r.cls !== "closed");
   AK.at = 0;

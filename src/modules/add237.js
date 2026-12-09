@@ -11,8 +11,8 @@ const bkrReason = c => { if (!c) return ""; const m = /^طول (\d+)$/.exec(c); 
 const bkrN = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n >= 3 && n <= 10 ? `<span class="num">${n}</span> ${few}` : `<span class="num">${n}</span> ${many}`;
 const bkrOpenN = () => (BRV.list || []).filter(r => !r.closed).length;
 function bkrLoad(){ if (!canIbanView() || BRV.loading) return; BRV.loading = true;
-  /* استدعاء واحد (لا rpcAll) حتى لا تُسجَّل قراءتان في التدقيق؛ النتيجة صف لكل رقم مدني فيه خلل، أقل بكثير من حد 1000 */
-  return sb.rpc("iban_review").then(({ data, error }) => { BRV.loading = false; BRV.err = error ? "تعذر تحميل حالات المراجعة" : ""; BRV.list = error ? [] : data || [];
+  /* rpcList: نداء واحد بعدّ exact في الحالة الشائعة (أقل من 1000) فلا تُسجَّل قراءتان في التدقيق، وترقيم مع فحص اكتمال إن زادت */
+  return rpcList("iban_review", null, "cid").then(({ data, error }) => { BRV.loading = false; BRV.err = error ? rpcErr(error, "تعذر تحميل حالات المراجعة") : ""; BRV.list = error ? [] : data || [];
     if (S.view === "rewards" && $("#drawer").hidden) render(); else if ($("#drawer .bkr-list")) bkrDraw(); }); }
 const _vRewardHist237 = vRewardHist;
 vRewardHist = function(){ const h = _vRewardHist237();

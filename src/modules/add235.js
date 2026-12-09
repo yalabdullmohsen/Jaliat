@@ -30,13 +30,8 @@ function sxHighlight(text, toks, escf){
     if (i < s.length) buf += s[i]; }
   return out;
 }
-/* إخفاء الرقم المدني (12 رقمًا) والآيبان من أي نص معروض أو مصدَّر */
-function sxMask(v){
-  if (v == null) return v; let s = String(v);
-  s = s.replace(/\b([A-Za-z]{2}\d{2})[ ]?(?:[A-Za-z0-9][ ]?){10,30}/g, m => { const c = m.replace(/\s/g, ""); return c.length >= 15 ? c.slice(0, 2).toUpperCase() + "•• •••• " + c.slice(-4) : m; });
-  s = s.replace(/(^|[^0-9٠-٩۰-۹])([0-9٠-٩۰-۹]{12})(?![0-9٠-٩۰-۹])/g, (m, p) => p + "••••••••••••");
-  return s;
-}
+/* إخفاء الرقم المدني والآيبان من أي نص معروض أو مصدَّر: الدالة المركزية maskPII (add249) بكل الصيغ */
+function sxMask(v){ return maskPII(v); }
 const rbIso = d => `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
 const rbD = iso => { const [y, m, d] = String(iso).slice(0, 10).split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)); };
 const rbAdd = (iso, n) => { const d = rbD(iso); d.setUTCDate(d.getUTCDate() + n); return rbIso(d); };

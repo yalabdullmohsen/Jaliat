@@ -13,16 +13,16 @@ const rd2Who = id => id && typeof whoName === "function" ? whoName(id) || "" : "
 const rd2Day = iso => iso ? fmt(String(iso).slice(0, 10)) : "";
 /* التحميل: radar_sync (يكتب الحالة للمخوّل فقط)، وإن تعذّر يعود إلى radar_items كما في v220 */
 rdLoad = async function(){ if (RD.busy) return; RD.busy = true;
-  let { data, error } = await sb.rpc("radar_sync");
-  if (error) ({ data, error } = await sb.rpc("radar_items"));
+  let { data, error } = await rpcList("radar_sync", null, ["kind", "ref"]);
+  if (error && !error.incomplete) ({ data, error } = await rpcList("radar_items", null, ["kind", "ref"]));
   const st = error ? null : await sb.rpc("radar_stats");
   RD.busy = false; RD.loaded = true; RD.at = Date.now();
-  RD.err = error ? "تعذّر تحميل الرادار الآن، وبقية الصفحات تعمل كالمعتاد" : "";
+  RD.err = error ? rpcErr(error, "تعذّر تحميل الرادار الآن، وبقية الصفحات تعمل كالمعتاد") : "";
   if (error) return;
   RD2.all = (data || []).map(r => ({ st:"open", score:0, ...r })).sort((a, b) => (b.score || 0) - (a.score || 0) || rdRank(b) - rdRank(a) || String(a.due || "9").localeCompare(String(b.due || "9")));
   RD2.stats = st && !st.error ? (st.data || [])[0] || null : null;
   RD.list = RD2.all.filter(r => r.st === "open"); };
-async function rd2Board(force){ if (RD2.board && !force) return; const { data, error } = await sb.rpc("booking_board"); RD2.board = error ? [] : (data || []); }
+async function rd2Board(force){ if (RD2.board && !force) return; const { data, error } = await rpcList("booking_board", null, "id"); RD2.board = error ? [] : (data || []); }
 
 /* الإحاطة: الأهم بالترجيح (لا الأقدم) + مقياس «عولجت فعليًا» في رأسها */
 const _rdBrief218 = rdBrief;

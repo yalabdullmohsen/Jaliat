@@ -5,7 +5,8 @@ const fs = require("node:fs"), path = require("node:path");
 const ROOT = path.join(__dirname, "../..");
 const rd = (...p) => fs.readFileSync(path.join(ROOT, ...p), "utf8");
 const js = rd("src/modules/add235.js"), css = rd("src/modules/add235.css"), j97 = rd("src/modules/add97.js");
-const g = new Function(js.slice(js.indexOf("/* RB-PURE-START"), js.indexOf("/* RB-PURE-END")) + "; return { sxHighlight, sxMask, rbPeriod, rbCompute, rbPct, rbParseSaved, rbClean };")();
+const j249 = fs.readFileSync(path.join(__dirname, "../../src/modules/add249.js"), "utf8"), PII = j249.slice(j249.indexOf("/*PII-PURE*/"), j249.indexOf("/*PII-END*/"));
+const g = new Function(PII + js.slice(js.indexOf("/* RB-PURE-START"), js.indexOf("/* RB-PURE-END")) + "; return { sxHighlight, sxMask, rbPeriod, rbCompute, rbPct, rbParseSaved, rbClean };")();
 const n97 = new Function(j97.slice(j97.indexOf("const AR_DIG"), j97.indexOf("/* 2)")) + "; return { sNorm, sWords };")();
 
 test("التطبيع العربي: الهمزات والتاء المربوطة والياء والتشكيل والأرقام الهندية", () => {

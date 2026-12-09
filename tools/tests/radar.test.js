@@ -26,7 +26,7 @@ test("الوحدة add217 بعد add215 في البناء، بالأغلفة، �
   assert.match(b, /add217\.css/);
   for (const f of ["render", "vHome", "palAll"]) assert.match(js, new RegExp(`const _${f}217 = ${f};\\s*\\n?${f} = function`), f);
   assert.doesNotMatch(js, /<style/i);
-  assert.match(js, /sb\.rpc\("radar_items"\)/);
+  assert.match(js, /rpcList\("radar_items", null, \["kind", "ref"\]\)/); /* v249 */
   assert.match(js, /localStorage/, "آخر دخول في localStorage فقط");
   assert.match(js, /TITLES\.radar/);
 });
@@ -74,8 +74,8 @@ test("add218 مسجّلة بعد add217 بنمط الأغلفة وبلا <style>
   const b = rd("src/build.py");
   assert.match(b, /def _auto\(ext\)/); /* v227: add218+ تُضم تلقائيًا بترتيب رقمي بعد add217 */
   assert.doesNotMatch(js2, /<style/i);
-  assert.match(js2, /sb\.rpc\("radar_sync"\)/);
-  assert.match(js2, /sb\.rpc\("radar_items"\)/, "رجوع إلى v220 عند تعذّر المزامنة");
+  assert.match(js2, /rpcList\("radar_sync", null, \["kind", "ref"\]\)/); /* v249 */
+  assert.match(js2, /rpcList\("radar_items", null, \["kind", "ref"\]\)/, "رجوع إلى v220 عند تعذّر المزامنة");
   for (const f of ["radar_snooze", "radar_close", "booking_review_close", "booking_board", "radar_stats"]) assert.ok(js2.includes(`"${f}"`), f);
   assert.match(js2, /_rdBrief218 = rdBrief/);
   assert.match(css2, /\.rd2-ms/);

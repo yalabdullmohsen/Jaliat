@@ -20,6 +20,7 @@ function sandbox(perms){
     $:() => el, SR:{}, IB:{}, RH:{ kb:new Map(), loaded:true },
     sb:{ rpc:(n, a) => { calls.push(n); return Promise.resolve({ data:n === "iban_review" ? ROWS : null, error:null }); } },
     rpcAll:(fn) => { calls.push(fn); return Promise.resolve({ data:ROWS }); },
+    rpcList:(fn) => { calls.push(fn); return Promise.resolve({ data:fn === "iban_review" ? ROWS : null, error:null, complete:true }); }, rpcErr:(e, m) => m, /* v249 */
     document:{ addEventListener(){} } };
   vm.createContext(ctx); vm.runInContext(js + ";this.BRV=BRV;this.vRH=()=>vRewardHist();this.bkrOpen=bkrOpen;this.bkrBody=bkrBody;this.bkrReason=bkrReason;", ctx);
   return ctx;
@@ -29,7 +30,7 @@ test("الواجهة لا تطلب الآيبان الكامل ولا تعدّل
   assert.doesNotMatch(js, /reward_iban_full|bank_iban_full|bank_upsert/);
   assert.doesNotMatch(js, /from\("(khatib_bank|reward_history)"\)/);
   assert.doesNotMatch(js, /\.iban\b(?!_)/, "لا قراءة لحقل iban");
-  assert.match(js, /sb\.rpc\("iban_review"\)/);
+  assert.match(js, /rpcList\("iban_review", null, "cid"\)/); /* v249: عدّ exact وترقيم وفحص اكتمال */
   assert.match(js, /sb\.rpc\("iban_review_mark"/);
   assert.doesNotMatch(js, /<style/i);
   assert.match(js, /فشل الفحص الحسابي وحده لا يثبت خطأ الحساب؛ يُتحقق من البنك/);

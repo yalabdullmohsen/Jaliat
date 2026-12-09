@@ -17,8 +17,8 @@ function rdSince(){ if (RD.sinceSet || !S.me?.id) return RD.since;
   RD.sinceSet = true; try { RD.since = localStorage.getItem(rdLastKey()) || null; localStorage.setItem(rdLastKey(), new Date().toISOString()); } catch (e) { RD.since = null; }
   return RD.since; }
 async function rdLoad(){ if (RD.busy) return; RD.busy = true;
-  const { data, error } = await sb.rpc("radar_items"); RD.busy = false; RD.loaded = true; RD.at = Date.now();
-  RD.err = error ? "تعذّر تحميل الرادار الآن، وبقية الصفحات تعمل كالمعتاد" : ""; if (!error) RD.list = rdSort(data || []); }
+  const { data, error } = await rpcList("radar_items", null, ["kind", "ref"]); RD.busy = false; RD.loaded = true; RD.at = Date.now();
+  RD.err = error ? rpcErr(error, "تعذّر تحميل الرادار الآن، وبقية الصفحات تعمل كالمعتاد") : ""; if (!error) RD.list = rdSort(data || []); }
 function rdEnsure(){ if (RD.busy || (RD.loaded && Date.now() - RD.at < 3e5)) return;
   rdLoad().then(() => { if ((S.view === "home" || S.view === "radar") && $("#drawer").hidden) render(); }); }
 function rdOpen(r){ if (!r) return; const tok = RD_OPEN[r.kind] || (r.kind === "coord_request" && r.view === "inbox" ? "req" : "");

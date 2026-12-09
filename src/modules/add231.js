@@ -89,8 +89,8 @@ function vMyInbox(){
 const OB = { list:[], loaded:false, busy:false, err:"", at:0, fk:"" };
 const OB_K = { permit_expiry:"انتهاء التصاريح", approval_no_permit:"أنشطة معتمدة بلا تصريح", reward_month:"أشهر المكافآت", request_reply:"طلبات بلا رد", wq_no_follow:"كتب وثيقة بلا متابعة" };
 async function obLoad(){ if (OB.busy) return; OB.busy = true;
-  const { data, error } = await sb.rpc("obligations_list"); OB.busy = false; OB.loaded = true; OB.at = Date.now();
-  OB.err = error ? "تعذّر تحميل الالتزامات الآن، وبقية الصفحات تعمل كالمعتاد" : "";
+  const { data, error } = await rpcList("obligations_list", null, ["kind", "ref"]); OB.busy = false; OB.loaded = true; OB.at = Date.now();
+  OB.err = error ? rpcErr(error, "تعذّر تحميل الالتزامات الآن، وبقية الصفحات تعمل كالمعتاد") : "";
   if (!error) OB.list = [...(data || [])].sort((a, b) => String(a.due || "9").localeCompare(String(b.due || "9"))); }
 function obEnsure(){ if (OB.busy || !S.me || (OB.loaded && Date.now() - OB.at < 3e5)) return;
   obLoad().then(() => { ibBadges(true); if (S.view === "oblig" && $("#drawer").hidden) render(); }); }

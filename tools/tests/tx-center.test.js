@@ -35,7 +35,7 @@ test("الوحدة add221 بعد add217 في البناء، بالأغلفة، �
   for (const f of ["render", "palAll", "openLink", "afterRender"]) assert.match(js, new RegExp(`const _${f}221 = ${f};\\s*\\n?${f} = function`), f);
   assert.match(js, /afterRender = function\(v\)\{[^}]*_afterRender221\(v\)/, "afterRender يمرّر v");
   assert.doesNotMatch(js, /<style|createElement\("style"\)/i);
-  assert.match(js, /sb\.rpc\("tx_list", \{ p_filter/); assert.match(js, /sb\.rpc\("tx_timeline", \{ p_ref/);
+  assert.match(js, /rpcList\("tx_list", \{ p_filter/); /* v249 */ assert.match(js, /sb\.rpc\("tx_timeline", \{ p_ref/);
   assert.match(js, /TITLES\.txc/); assert.match(js, /data-nav="txc"/);
   assert.doesNotMatch(js, /sb\.from\([^)]*\)\.(insert|update|upsert|delete)/, "الواجهة لا تكتب شيئًا");
   assert.match(css, /@media \(max-width:760px\)/); assert.match(css, /data-m="detail"/);

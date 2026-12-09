@@ -24,7 +24,7 @@ test("الوحدة add231 بالأغلفة، وبلا <style> حرفي، ومد�
   for (const f of ["render", "afterRender", "palAll"]) assert.match(js, new RegExp(`const _${f}231 = ${f};\\s*\\n?${f} = function`), f);
   assert.match(js, /afterRender = function\(v\)\{[^}]*_afterRender231\(v\)/, "غلاف afterRender يمرّر v");
   assert.doesNotMatch(js, /<style/i);
-  assert.match(js, /sb\.rpc\("obligations_list"\)/);
+  assert.match(js, /rpcList\("obligations_list", null, \["kind", "ref"\]\)/); /* v249 */
   assert.match(js, /TITLES\.myinbox/); assert.match(js, /TITLES\.oblig/);
   assert.match(js, /data-nav="myinbox"/); assert.match(js, /data-nav="oblig"/);
   assert.match(js, /run:\(\) => go\("myinbox"\)/); assert.match(js, /run:\(\) => go\("oblig"\)/);

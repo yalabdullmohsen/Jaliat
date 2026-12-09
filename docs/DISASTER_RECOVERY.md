@@ -21,7 +21,7 @@
 6. المهام المجدولة: راجع `restore-cron.sql` (عدّل رابط المشروع إن تغيّر)، ثم `psql "$DB" -f restore-cron.sql`.
 7. أسرار Vault وجدول app_secrets: أعد إدخال القيم بالأسماء في `vault-secret-names.txt` (القيم ليست في النسخة لأسرار Vault).
 8. ملفات Storage: `SUPABASE_URL=https://<ref>.supabase.co python3 restore-storage.py storage` (يتحقق من بصمة كل ملف قبل رفعه).
-9. الدوال الطرفية: انشرها من المستودع ومن `edge-functions_*.tar.age` بأعلام `DEPLOY.tsv`، وأعد أسرارها (GEMINI_API_KEY، OPENAI_API_KEY).
+9. الدوال الطرفية: انشرها من المستودع ومن `edge-functions_*.tar.age` بأعلام `DEPLOY.tsv`. مفاتيح خدمات الذكاء الخارجية لا تُعاد (قرار أمني 10/12/2026): لا يُضاف سر لمزوّد ذكاء خارجي، والدوال `ai` و`doc-read` و`sermon-transcribe` تُنشر بنسخها الرافضة (410) الموجودة في المستودع كما هي.
 10. إعدادات Auth: الحد الأدنى لكلمة المرور 12، ومزوّد البريد، وروابط الموقع (URL Configuration).
 11. الواجهة: حدّث رابط المشروع والمفتاح العام في مستودع Jaliat.
 12. التحقق: شغّل استعلام البنية الموجود في `backup.sh` على المشروع الجديد وقارنه بـ `catalog.tsv`، وقارن الأعداد بـ `manifest.tsv`.
