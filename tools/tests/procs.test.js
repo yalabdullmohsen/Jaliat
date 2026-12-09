@@ -6,7 +6,10 @@ const ROOT = path.join(__dirname, "../..");
 const rd = (...p) => fs.readFileSync(path.join(ROOT, ...p), "utf8");
 const js = rd("src/modules/add238.js"), css = rd("src/modules/add238.css");
 const pure = js.slice(js.indexOf("/*PC-PURE*/"), js.indexOf("/*PC-PURE-END*/"));
-const G = new Function(pure + "; return { PROC_DEFS, procEval, procStateIn, pcCond, pcActivityCtx };")();
+/* v246: المهل من «إعدادات المهل» (slaGet في add246) بالقيم الاحتياطية المطابقة */
+const sla = rd("src/modules/add246.js"), slaPure = sla.slice(sla.indexOf("/*SLA-PURE*/"), sla.indexOf("/*SLA-PURE-END*/"));
+const a241 = rd("src/modules/add241.js"), arPure = a241.slice(a241.indexOf("/* AR-COUNT-START */"), a241.indexOf("/* AR-COUNT-END */"));
+const G = new Function(arPure + slaPure + pure + "; return { PROC_DEFS, procEval, procStateIn, pcCond, pcActivityCtx };")();
 const T = "2026-12-10";
 const env = o => ({ today: T, reqs: [], E: [], byId: new Map(), docBy: {}, permits: [], wq: [], exec: () => null, sc: [], rh: [], reviewed: [], sermons: () => null, ...o });
 const st = (k, e, o) => G.procStateIn(k, e, env(o));
@@ -16,7 +19,7 @@ test("التعريفات JSON خالص بلا دوال، وكل خطوة لها 
   assert.deepEqual(Object.keys(G.PROC_DEFS).sort(), ["activity", "booking", "rewards", "sc"]);
   for (const [k, D] of Object.entries(G.PROC_DEFS)) { assert.ok(D.title, k);
     for (const s of D.steps) { assert.ok(s.id && s.name && s.role && s.done && (s.open || []).length, `${k}.${s.id}`);
-      if (s.sla) assert.ok(typeof s.sla.from === "string" && Number.isInteger(s.sla.days), `${k}.${s.id} sla`); } }
+      if (s.sla) assert.ok((typeof s.sla.from === "string" || typeof s.sla.from === "object") && !("days" in s.sla), `${k}.${s.id} sla`); } }
   assert.deepEqual(G.PROC_DEFS.activity.steps.map(s => s.id), ["request", "letter", "approval", "permit", "exec"]);
   /* المالي بشري فقط */
   const ap = G.PROC_DEFS.rewards.steps.find(s => s.id === "approve"); assert.equal(ap.human, true); assert.deepEqual(ap.open, ["view:rewards"]);

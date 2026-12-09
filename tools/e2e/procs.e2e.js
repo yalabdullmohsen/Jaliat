@@ -7,8 +7,9 @@ const ROOT = path.join(__dirname, "..", ".."), OUT = process.argv[2] || "/tmp/pr
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/json" };
 fs.mkdirSync(OUT, { recursive: true });
 /* fake.js بلا تعديل في المستودع: يُضاف مدخل لتقليد rpc إضافية من D.rpcx */
-const FAKE = fs.readFileSync(path.join(__dirname, "fake.js"), "utf8").replace("const r = rpcs[n];", "const r = rpcs[n] || (D.rpcx || {})[n];");
-if (FAKE.indexOf("D.rpcx") < 0) throw new Error("نقطة الحقن في fake.js تغيّرت");
+/* fake.js يقرأ الدوال الإضافية من D.rpcFns، فيُربط بها D.rpcx (v246: نقطة الحقن القديمة أُزيلت من fake.js) */
+const FAKE = fs.readFileSync(path.join(__dirname, "fake.js"), "utf8");
+if (FAKE.indexOf("D.rpcFns") < 0) throw new Error("fake.js لا يدعم D.rpcFns");
 
 /* بيانات اصطناعية تُضاف فوق seed.js، والتواريخ نسبية لليوم */
 function extra(){
@@ -33,7 +34,7 @@ function extra(){
     R("task_overdue", "مهمة متأخرة", "تجاوزت موعدها بـ 9 يوم", "متوسط", "tasks", "1", { owner: "u5", score: 4 }),
     R("booking_urgent", "حجز قريب بلا بت", "الحجز غدًا وما زال مبدئيًا", "عالٍ", "halls", "41", { due: day(1), score: 8.5 })];
   D.rpcx = { radar_sync: () => items, radar_items: () => items, radar_stats: () => [{ resolved_7: 2, resolved_30: 9, avg_open_days: 4 }], booking_board: () => [],
-    act_exec: () => ({ a3: { n: 4, last: day(-2), src: ["checkin"] } }) };
+    act_exec: () => ({ a3: { n: 4, last: day(-2), src: ["checkin"] } }) }; D.rpcFns = D.rpcx;
 }
 
 (async () => {
@@ -78,7 +79,7 @@ function extra(){
     await p.click(".rd-card [data-pcrd='coord_request:r1']"); await p.waitForTimeout(500);
     f = await form(p); if (!f || f[0] !== "req" || f[1] !== "r1") fail.push(`${w}: طلب المنسق لم يفتح درج الطلب: ${f}`);
     const bar = await p.locator("#drawer .pc-bar").innerText().catch(() => "");
-    if (!/استلام طلب المنسق ومراجعته/.test(bar) || !/متأخرة/.test(bar)) fail.push(`${w}: شريط الطلب لا يبين الخطوة المتأخرة: ${bar.slice(0, 120)}`);
+    if (!/استلام طلب المنسق ومراجعته/.test(bar) || !/تجاوز المدة الاسترشادية/.test(bar)) fail.push(`${w}: شريط الطلب لا يبين الخطوة المتأخرة: ${bar.slice(0, 120)}`);
     await shot(p, `req-r1-${w}`);
     await p.evaluate(() => { closeDrawer(); go("radar"); }); await p.waitForTimeout(400);
     await p.click(".rd-card [data-pcrd='approval_no_permit:2611-77']"); await p.waitForTimeout(500);

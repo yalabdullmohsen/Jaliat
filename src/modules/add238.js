@@ -1,6 +1,6 @@
 /* ================= v238: محرك الإجراءات ومساعد إكمال المعاملة وربط الرادار (المسار D/E) =================
    - الإجراءات تعريفات بيانات (PROC_DEFS، JSON خالص بلا دوال): لكل خطوة الاسم والدور المسؤول والمهلة وشرط الاكتمال وموضع المعالجة.
-     الشرط لغة صغيرة تقرأ حقولًا من «سياق» الكيان: {f, in|nin|ok|gt|eq} و{all|any|not}. المهلة {from: حقل تاريخ, days}.
+     الشرط لغة صغيرة تقرأ حقولًا من «سياق» الكيان: {f, in|nin|ok|gt|eq} و{all|any|not}. المهلة {key: مفتاح قاعدة في «إعدادات المهل» (slaGet في add246), from: حقل تاريخ أو {نقطة بدء: حقل}}؛ بلا key = الموعد محسوب سلفًا في السياق.
      موضع المعالجة قائمة رموز يُؤخذ أول ما اكتملت حقوله: رموز openLink القائمة (req: act: permit: pact: wq: doc: bk:) و«sc» و«view:صفحة».
    - السياق يُبنى من الحقول الحقيقية فقط لكل كيان (pcCtx)، ولا يُكتب شيء: قراءة صرفة من S المحمّلة.
    - procState(kind, entity) يعيد الخطوات والحالية والمتأخر والتالي ونهاية المعاملة. مكشوف على window لغيره من الوحدات.
@@ -13,40 +13,40 @@ const PROC_DEFS = {
     ends: [ { when: { f: "req.status", in: ["مرفوض"] }, label: "رُفض الطلب، لا خطوات بعده" },
             { when: { f: "act.status", in: ["ملغى", "مؤجل"] }, label: "النشاط ملغى أو مؤجل، لا خطوات بعده" } ],
     steps: [
-      { id: "request", name: "استلام طلب المنسق ومراجعته", role: "موظف القسم (الوارد)", sla: { from: "req.created", days: 3 },
+      { id: "request", name: "استلام طلب المنسق ومراجعته", role: "موظف القسم (الوارد)", sla: { key: "req.reply", from: "req.created" },
         done: { any: [ { f: "req.status", nin: ["جديد"] }, { all: [ { f: "req", ok: false }, { f: "act.id", ok: true } ] } ] },
         open: ["req:{req.id}", "act:{act.id}"] },
-      { id: "letter", name: "كتاب وثيقة", role: "موظف القسم (المراسلات)", sla: { from: "req.created", days: 7 },
+      { id: "letter", name: "كتاب وثيقة", role: "موظف القسم (المراسلات)", sla: { key: "act.letter", from: "req.created" },
         done: { any: [ { f: "doc", ok: true }, { f: "wq.id", ok: true }, { f: "req.status", in: ["بانتظار الموافقة", "معتمد"] } ] },
         open: ["req:{req.id}", "act:{act.id}"] },
-      { id: "approval", name: "تسجيل الموافقة", role: "موظف القسم بعد رد الجهة المختصة", sla: { from: "req.created", days: 21 },
+      { id: "approval", name: "تسجيل الموافقة", role: "موظف القسم بعد رد الجهة المختصة", sla: { key: "act.approval", from: "req.created" },
         done: { any: [ { f: "docReg", ok: true }, { f: "req.status", in: ["معتمد"] } ] },
         open: ["wq:{wq.id}", "req:{req.id}", "doc:{doc}", "act:{act.id}"] },
-      { id: "permit", name: "إصدار التصريح", role: "مُصدر التصاريح", sla: { from: "permitDue", days: 0 },
+      { id: "permit", name: "إصدار التصريح", role: "مُصدر التصاريح", sla: { from: "permitDue" },
         done: { f: "permit.cover", ok: true },
         open: ["pact:{need.id}", "permit:{permit.id}", "permits"] },
-      { id: "exec", name: "التنفيذ وتأكيده", role: "منسق الجالية وإمام المسجد", sla: { from: "start", days: 14 },
+      { id: "exec", name: "التنفيذ وتأكيده", role: "منسق الجالية وإمام المسجد", sla: { key: "act.exec", from: { start: "start", end: "end" } },
         done: { f: "exec.n", gt: 0 },
         open: ["act:{act.id}", "act:{first.id}"] } ] },
   sc: { title: "طلب تصحيح سجل خطبة", fallback: "view:rewards",
     ends: [ { when: { f: "sc.status", in: ["rejected"] }, label: "رُفض الطلب وبقي السجل" } ],
     steps: [
       { id: "request", name: "طلب التصحيح بسبب مكتوب", role: "موظف الخطب", done: { f: "sc.id", ok: true }, open: ["sc"] },
-      { id: "decide", name: "قرار المدير", role: "المدير", human: true, sla: { from: "sc.requested", days: 3 },
+      { id: "decide", name: "قرار المدير", role: "المدير", human: true, sla: { key: "sc.decide", from: "sc.requested" },
         done: { f: "sc.status", in: ["approved", "rejected"] }, open: ["sc"] } ] },
   booking: { title: "حجز قاعة", fallback: "view:halls",
     ends: [ { when: { f: "bk.status", in: ["ملغى"] }, label: "الحجز ملغى" } ],
     steps: [
       { id: "request", name: "طلب الحجز", role: "موظف القسم", done: { f: "bk.id", ok: true }, open: ["bk:{bk.id}"] },
-      { id: "decide", name: "قرار الحجز (تأكيد أو إلغاء)", role: "مسؤول القاعات", sla: { from: "bk.day", days: -1 },
+      { id: "decide", name: "قرار الحجز (تأكيد أو إلغاء)", role: "مسؤول القاعات", sla: { key: "booking.decide", from: "bk.day" },
         done: { any: [ { f: "bk.status", in: ["مؤكد", "منتهٍ"] }, { f: "reviewed", ok: true } ] }, open: ["bk:{bk.id}"] } ] },
   rewards: { title: "اعتماد مكافآت شهر", fallback: "view:rewards",
     steps: [
-      { id: "sheet", name: "تسجيل خطب الشهر", role: "موظف الخطب", sla: { from: "ymEnd", days: 3 },
+      { id: "sheet", name: "تسجيل خطب الشهر", role: "موظف الخطب", sla: { key: "rewards.sheet", from: "ymEnd" },
         done: { any: [ { f: "approved", ok: true }, { f: "sermons", gt: 0 }, { f: "sermons", eq: null } ] }, open: ["view:rewards"] },
       { id: "corr", name: "حسم طلبات التصحيح", role: "المدير", human: true,
         done: { any: [ { f: "approved", ok: true }, { f: "pendingSC", eq: 0 } ] }, open: ["sc"] },
-      { id: "approve", name: "اعتماد الكشف (بشري فقط)", role: "المدير", human: true, sla: { from: "ymEnd", days: 10 },
+      { id: "approve", name: "اعتماد الكشف (بشري فقط)", role: "المدير", human: true, sla: { key: "rewards.approve", from: "ymEnd" },
         done: { f: "approved", ok: true }, open: ["view:rewards"] } ] } };
 const pcGet = (o, p) => String(p).split(".").reduce((v, k) => v == null ? undefined : v[k], o);
 function pcCond(c, x){
@@ -68,8 +68,11 @@ const pcFill = (t, x) => { let miss = false; const s = String(t).replace(/\{([\w
 function procEval(kind, x){
   const D = PROC_DEFS[kind]; if (!D || !x) return null;
   const today = x.today, end = (D.ends || []).find(e => pcCond(e.when, x));
-  const steps = D.steps.map((s, i) => { const base = s.sla ? pcGet(x, s.sla.from) : "", due = base ? pcDay(base, s.sla.days) : "";
-    return { i, id: s.id, name: s.name, role: s.role, human: !!s.human, done: pcCond(s.done, x), due, open: (s.open || []).map(t => pcFill(t, x)).find(Boolean) || D.fallback || "" }; });
+  const steps = D.steps.map((s, i) => { const R = s.sla && s.sla.key ? slaGet(s.sla.key) : null;
+    /* نقطة البدء من القاعدة إن كانت قابلة للاختيار (مثل بدء النشاط أو انتهائه) */
+    const from = !s.sla ? "" : typeof s.sla.from === "object" ? s.sla.from[R && R.start] || Object.values(s.sla.from)[0] : s.sla.from;
+    const base = from ? pcGet(x, from) : "", due = !base ? "" : R ? slaAddIn(R, base) : String(base).slice(0, 10);
+    return { i, id: s.id, name: s.name, role: s.role, human: !!s.human, sla: s.sla ? s.sla.key || "" : "", op: slaIsOp(R), done: pcCond(s.done, x), due, open: (s.open || []).map(t => pcFill(t, x)).find(Boolean) || D.fallback || "" }; });
   const ci = end ? -1 : steps.findIndex(s => !s.done), cur = ci < 0 ? null : steps[ci];
   for (const s of steps) { s.late = !end && ci >= 0 && s.i >= ci && !s.done && !!s.due && s.due < today; s.lateDays = s.late ? pcDiff(s.due, today) : 0; }
   return { kind, title: D.title, steps, cur, next: ci < 0 ? null : steps[ci + 1] || null, late: steps.filter(s => s.late),
@@ -85,18 +88,20 @@ function pcActivityCtx(ent, V){
   const acts = act ? [act] : doc ? V.E.filter(e => e.doc === doc) : [];
   const live = acts.filter(e => !PC_OFF.includes(e.status));
   const permsOf = e => V.permits.filter(p => p.act_id === e.id && !p.revoked);
-  /* التصريح يغطي النشاط: منتهٍ صدر له تصريح، أو تصريح ساري حتى نهايته أو 14 يومًا قادمة على الأقل (قاعدة الرادار) */
+  /* التصريح يغطي النشاط: منتهٍ صدر له تصريح، أو تصريح ساري حتى نهايته أو نافذة تنبيه التجديد القادمة على الأقل (قاعدة permit.renew كالرادار) */
+  const win = pcDay(today, slaWarn("permit.renew"));
   const cover = e => { const P = permsOf(e); if (!P.length) return false; if (e.end && e.end < today) return true;
-    const need = e.end && e.end < pcDay(today, 14) ? e.end : pcDay(today, 14); return P.some(p => p.until >= need); };
+    const need = e.end && e.end < win ? e.end : win; return P.some(p => p.until >= need); };
   const need = live.filter(e => !cover(e)), focus = act || live[0] || acts[0] || null;
   const P = focus ? permsOf(focus).sort((a, b) => String(b.until).localeCompare(String(a.until))) : [];
   const wq = doc ? (V.wq || []).find(w => w.no === doc || (w.refs || []).includes(doc)) || null : null;
   const reg = doc ? V.docBy[doc] : null;
   const ex = acts.map(e => V.exec(e.id)).filter(Boolean), start = (act && act.start) || acts.map(e => e.start).filter(Boolean).sort()[0] || (req && req.data && req.data.start) || "";
-  /* مهلة التصريح: قبل انتهاء التصريح الساري غير الكافي (تجديد)، وإلا 3 أيام من تاريخ الموافقة (مهلة الرادار) */
+  const end = (act && act.end) || acts.map(e => e.end).filter(Boolean).sort().pop() || (req && req.data && req.data.end) || "";
+  /* موعد التصريح: قبل انتهاء التصريح الساري غير الكافي (تجديد)، وإلا مدة permit.issue من تاريخ الموافقة (كالرادار) */
   const nf = need[0] ? permsOf(need[0]).filter(p => p.until >= today).sort((a, b) => String(b.until).localeCompare(String(a.until)))[0] : null;
-  const permitDue = nf ? nf.until : reg && reg.date ? pcDay(reg.date, 3) : "";
-  return { today, doc, docReg: !!reg, docDate: (reg && reg.date) || "", permitDue, start,
+  const permitDue = nf ? nf.until : reg && reg.date ? slaAdd("permit.issue", reg.date) : "";
+  return { today, doc, docReg: !!reg, docDate: (reg && reg.date) || "", permitDue, start, end,
     req: req ? { id: req.id, status: req.status || "جديد", created: String(req.created_at || "").slice(0, 10) } : null,
     act: act ? { id: act.id, status: act.status || "", st: act.st || "" } : null, first: focus ? { id: focus.id } : null,
     wq: wq ? { id: wq.id } : null, need: need[0] ? { id: need[0].id } : null,
@@ -129,7 +134,7 @@ function procOpen(kind, ent){ const st = procState(kind, ent); const t = st && (
 
 /* ---------- مساعد إكمال المعاملة: شريط الخطوات ---------- */
 const pcDays = n => n === 1 ? "يوم" : n === 2 ? "يومين" : n <= 10 ? `${n} أيام` : `${n} يومًا`;
-const pcDue = s => !s.due ? "" : s.late ? `<b class="pc-late">متأخرة ${pcDays(s.lateDays)}</b>` : `المهلة ${esc(fmt(s.due))}`;
+const pcDue = s => !s.due ? "" : s.late ? `<b class="pc-late">${esc(slaLate(s.sla || { kind: s.op ? "" : "رسمية" }, s.lateDays))}</b>` : `${esc(slaDueWord(s.sla || { kind: s.op ? "" : "رسمية" }))} ${esc(fmt(s.due))}`;
 function pcBar(st, here){
   if (!st) return "";
   const li = st.steps.map(s => { const c = s.done ? "done" : st.cur && s.i === st.cur.i ? (s.late ? "now late" : "now") : "wait";
@@ -179,7 +184,7 @@ const _rd2Card238 = rd2Card;
 rd2Card = function(r){ const h = _rd2Card238(r); if (r.kind === "booking_stale") return h;
   const k = esc(rdKey(r)), I = pcRdInfo(r);
   /* البطاقة تعرض اسم المسؤول في تفاصيلها إن وُجد، فالسطر يضيف دور الخطوة فقط بلا تكرار */
-  const line = I.cur ? `<div class="pc-rd"><span>الخطوة: <b>${esc(I.cur.name)}</b>${I.cur.late ? ` · <b class="pc-late">متأخرة ${pcDays(I.cur.lateDays)}</b>` : ""}</span><span>${I.name ? "الدور" : "المسؤول"}: <b>${esc(I.cur.role)}</b></span></div>` : "";
+  const line = I.cur ? `<div class="pc-rd"><span>الخطوة: <b>${esc(I.cur.name)}</b>${I.cur.late ? ` · <b class="pc-late">${esc(slaLate(I.cur.sla || { kind: I.cur.op ? "" : "رسمية" }, I.cur.lateDays))}</b>` : ""}</span><span>${I.name ? "الدور" : "المسؤول"}: <b>${esc(I.cur.role)}</b></span></div>` : "";
   return h.replace(new RegExp(`data-rdgo="${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}">(?:معالجة|عرض)</button>`), `data-pcrd="${k}">انتقل للمعالجة</button>`)
     .replace(/<div class="rd-act">/, line + `<div class="rd-act">`); };
 /* الإحاطة: كل سطر يمر بـ procState، ويعرض المسؤول والخطوة، ونص «انتقل للمعالجة» بدل السهم */

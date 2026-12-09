@@ -39,7 +39,7 @@ function rd2Card(r){
   const stLine = grp && r.st_reason ? `<div class="rd2-stl">${r.st === "snoozed" ? "سبب التأجيل" : "سبب الإغلاق"}: ${esc(r.st_reason)}${rd2Who(r.st_by) ? ` · ${esc(rd2Who(r.st_by))}` : ""}${r.st_at ? ` · ${esc(rd2Day(r.st_at))}` : ""}</div>` : "";
   const isBk = r.kind === "booking_stale";
   const btns = [`<button type="button" class="btn ${S.canWrite ? "btn-primary" : ""}" ${isBk ? "data-rd2bk" : `data-rdgo="${esc(rdKey(r))}"`}>${isBk ? (RD2.bkOpen ? "إخفاء المراجعة" : "مراجعة الحجوزات") : S.canWrite ? "معالجة" : "عرض"}</button>`,
-    S.canWrite && r.st === "open" && r.prio !== "حرج" && r.skey ? `<button type="button" class="btn btn-ghost" data-rd2f="snz" data-k="${esc(r.skey)}">تأجيل</button>` : "",
+    S.canWrite && (S.admin || !SLA_FIN_KINDS.includes(r.kind)) && r.st === "open" && r.prio !== "حرج" && r.skey ? `<button type="button" class="btn btn-ghost" data-rd2f="snz" data-k="${esc(r.skey)}">تأجيل</button>` : "",
     S.admin && r.st === "open" && r.prio !== "حرج" && r.skey ? `<button type="button" class="btn btn-ghost" data-rd2f="cls" data-k="${esc(r.skey)}">إغلاق</button>` : "",
     S.canWrite && grp && r.skey ? `<button type="button" class="btn btn-ghost" data-rd2reopen="${esc(r.skey)}">${r.st === "snoozed" ? "إلغاء التأجيل" : "إعادة فتح"}</button>` : ""].join("");
   const form = fk ? `<div class="rd2-form" data-k="${esc(r.skey)}">
@@ -76,7 +76,7 @@ function rd2BkPanel(){
 vRadar = function(){ rdEnsure();
   if (!RD.loaded) return `<div class="loading">جارٍ تحميل الرادار…</div>`;
   const pool = RD2.all.length || !RD.list.length ? RD2.all : RD.list;
-  const inSt = r => RD2.st === "active" ? (r.st || "open") === "open" : RD2.st === "snoozed" ? r.st === "snoozed" : r.st === "closed";
+  const inSt = r => RD2.st === "active" ? (r.st || "open") === "open" || slaKeepVisible(r) : RD2.st === "snoozed" ? r.st === "snoozed" : r.st === "closed";
   const base = pool.filter(inSt), cnt = p => base.filter(r => !p || r.prio === p).length, kinds = [...new Set(base.map(r => r.kind))];
   const L = base.filter(r => (!RD.fp || r.prio === RD.fp) && (!RD.fk || r.kind === RD.fk)), s = RD2.stats;
   const n = st => pool.filter(r => (r.st || "open") === st).length, esc_ = pool.filter(r => r.st === "open" && r.escalated).length, rep = pool.filter(r => r.st === "open" && r.returns > 0).length;

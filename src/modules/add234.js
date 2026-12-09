@@ -97,7 +97,7 @@ const AXK = {
     next:e => { const R = [];
       const miss = (e.issues || []).filter(i => i.t.startsWith("ناقص")); if (miss.length) R.push([`أكمل ${miss.map(i => i.t.replace("ناقص: ", "")).join("، ")} قبل أي إجراء آخر`, "قواعد التحقق في النظام"]);
       for (const c of e.cf || []) R.push([`راجع التعارض مع النشاط رقم ${c.o?.n ?? "—"} (${c.k === "lect" ? "المحاضر نفسه" : "المسجد نفسه"} في اليوم والوقت نفسه)`, "الأيام والوقت والفترة والمحاضر والمسجد"]);
-      const left = axLeft(e.end); if (e.live && left != null && left >= 0 && left <= 14) R.push([`ينتهي بعد ${arCount(left, "يوم", { acc:1 })}: إن كان سيستمر فجهّز طلب التجديد أو التمديد`, "النهاية"]);
+      const left = axLeft(e.end); if (e.live && left != null && left >= 0 && left <= slaWarn("act.renew")) R.push([`ينتهي بعد ${arCount(left, "يوم", { acc:1 })}: إن كان سيستمر فجهّز طلب التجديد أو التمديد`, "النهاية"]);
       if (e.st === "منتهٍ" && !["مكتمل","ملغى"].includes(e.status)) R.push(["انتهت فترته ولم تُسجّل حالته مكتملًا: تحقّق من تنفيذه ثم حدّث الحالة", "النهاية والحالة المسجلة"]);
       if (e.doc && !e.doc_) R.push([`الوثيقة ${e.doc} غير مسجلة في صفحة الوثائق: سجّلها ليُحسب السريان منها`, "رقم الوثيقة وصفحة الوثائق"]);
       const P = (S.permits || []).filter(p => String(p.act_id) === String(e.id) && !p.revoked && (!p.until || p.until >= TODAY));
@@ -109,13 +109,13 @@ const AXK = {
     next:k => [!k.bak && ["لا يوجد خطيب احتياط: أضف احتياطًا لتجنّب جمعة بلا خطيب", "الاحتياط"], !k.mosque && ["حدّد المسجد", "المسجد"]].filter(Boolean) },
   note: { label:"ملاحظة", tbl:"notes", get:id => S.notes?.get?.(id), head:n => `ملاحظة: ${n.title || ""}`,
     fields:[["title","العنوان"],["prio","الأولوية"],["status","الحالة"],["date","التاريخ",n => axD(n.date)]], core:["title","status"],
-    next:n => n.status && !/مغلق|منجز/.test(n.status) && n.date && axLeft(n.date) < -14 ? [[`مفتوحة منذ ${arCount(-axLeft(n.date), "يوم", { acc:1 })}: راجع إغلاقها أو تحويلها إلى مهمة`, "الحالة والتاريخ"]] : [] },
+    next:n => n.status && !/مغلق|منجز/.test(n.status) && n.date && -axLeft(n.date) > slaGet("note.close").days ? [[`مفتوحة منذ ${arCount(-axLeft(n.date), "يوم", { acc:1 })}: راجع إغلاقها أو تحويلها إلى مهمة`, "الحالة والتاريخ"]] : [] },
   task: { label:"مهمة", tbl:"tasks", get:id => (S.tasks || []).find(t => String(t.id) === String(id)), head:t => `مهمة${t.no ? " رقم " + t.no : ""}: ${t.title || ""}`,
     fields:[["title","العنوان"],["status","الحالة"],["assignee","المكلّف",t => axWho(t.assignee)],["assigner","المُسنِد",t => axWho(t.assigner)],["due","الموعد",t => axD(t.due)],["prio","الأولوية"],["done_at","تاريخ الإنجاز",t => axD(t.done_at)]],
     core:["title","assignee","due"],
     next:t => { const R = [], open = typeof TK_OPEN !== "undefined" ? TK_OPEN.includes(t.status) : !["منجزة","ملغاة"].includes(t.status), left = axLeft(t.due);
       if (open && left != null && left < 0) R.push([`متأخرة ${arCount(-left, "يوم", { acc:1 })}: تابِع مع المكلّف أو عدّل الموعد`, "الموعد والحالة"]);
-      if (open && left != null && left >= 0 && left <= 2) R.push([`موعدها بعد ${arCount(left, "يوم", { acc:1 })}: تأكّد من سير التنفيذ`, "الموعد"]);
+      if (open && left != null && left >= 0 && left <= slaWarn("task.due")) R.push([`موعدها بعد ${arCount(left, "يوم", { acc:1 })}: تأكّد من سير التنفيذ`, "الموعد"]);
       if (t.waiting === "mgr") R.push(["بانتظار رئيس القسم", "حالة الانتظار"]);
       if (open && !t.due) R.push(["لا موعد محدد: حدّد موعدًا لتظهر في المتابعة", "الموعد"]);
       return R; } },
@@ -124,13 +124,13 @@ const AXK = {
       ["issued_at","تاريخ الإصدار",p => axD(p.issued_at)],["until","ساري حتى",p => axD(p.until)],["revoked","الحالة",p => p.revoked ? "ملغى" : p.until && p.until < TODAY ? "منتهي" : "ساري"],["act_id","النشاط المرتبط",p => p.act_id ? "رقم " + (S.byId?.get?.(p.act_id)?.n ?? "—") : ""]],
     core:["sheikh","mosque","until","act_id"],
     next:p => { if (p.revoked) return []; const l = axLeft(p.until);
-      return [l != null && l < 0 && ["انتهى التصريح: إن استمر الدرس فيلزم تصريح جديد", "ساري حتى"], l != null && l >= 0 && l <= 7 && [`ينتهي بعد ${arCount(l, "يوم", { acc:1 })}: راجع حاجة التجديد`, "ساري حتى"], !p.act_id && ["غير مرتبط بنشاط مسجّل: اربطه لتسهل متابعته", "النشاط المرتبط"]].filter(Boolean); } },
+      return [l != null && l < 0 && ["انتهى التصريح: إن استمر الدرس فيلزم تصريح جديد", "ساري حتى"], l != null && l >= 0 && l <= slaWarn("permit.renew") && [`ينتهي بعد ${arCount(l, "يوم", { acc:1 })}: راجع حاجة التجديد`, "ساري حتى"], !p.act_id && ["غير مرتبط بنشاط مسجّل: اربطه لتسهل متابعته", "النشاط المرتبط"]].filter(Boolean); } },
   req: { label:"طلب وارد", tbl:"requests", get:id => (S.reqs || []).find(r => String(r.id) === String(id)), head:r => `طلب وارد: ${r.data?.subj || r.title || ""}`,
     fields:[["subj","الموضوع",r => r.data?.subj || r.subject],["comm","الجالية",r => r.data?.comm],["coord","المنسق",r => r.data?.coord],["org","الجهة",r => r.data?.org],["date","التاريخ",r => axD(r.data?.date)],
       ["status","الحالة"],["created_at","تاريخ الورود",r => axD(r.created_at)],["files","المرفقات",r => Array.isArray(r.files) ? r.files.length + " ملف" : ""]],
     core:["subj","comm","coord","status"],
     next:r => { const fin = ["معتمد","مرفوض","مكتمل"].includes(r.status), age = r.created_at ? -axLeft(r.created_at) : null;
-      return [!fin && age != null && age >= 3 && [`مضى ${arCount(age, "يوم")} دون بتّ: يحتاج دراسة ورفعًا لصاحب الصلاحية`, "الحالة وتاريخ الورود"], !fin && Array.isArray(r.data?.issues) && r.data.issues.length && ["فيه ملاحظات تحقق مسجلة: راجعها قبل الرفع", "ملاحظات التحقق"]].filter(Boolean); } },
+      return [!fin && age != null && age >= slaGet("req.reply").days && [`مضى ${arCount(age, "يوم")} دون بتّ، تجاوز المدة الاسترشادية: يحتاج دراسة ورفعًا لصاحب الصلاحية`, "الحالة وتاريخ الورود"], !fin && Array.isArray(r.data?.issues) && r.data.issues.length && ["فيه ملاحظات تحقق مسجلة: راجعها قبل الرفع", "ملاحظات التحقق"]].filter(Boolean); } },
   wq: { label:"كتاب وثيقة", tbl:"watheqa_docs", get:id => (S.wq || []).find(w => String(w.id) === String(id)), head:w => `كتاب وثيقة ${w.no || ""}`,
     fields:[["subj","الموضوع"],["dir","الاتجاه"],["doc_date","التاريخ",w => axD(w.doc_date)],["kind","النوع"],["status","الحالة"],["approval","الموافقة"],["sender","المرسل"],["to_whom","إلى"],["signer","الموقّع"]],
     core:["subj","doc_date","status"],
