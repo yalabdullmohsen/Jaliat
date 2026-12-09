@@ -171,8 +171,9 @@ const RB = { src:"acts", preset:"month", from:"", to:"", grp:"comm", comm:"", st
 const rbGrpLabel = (src, g) => g === "place" || g === "kind" || g === "who" ? (RB_SRC[src][g] || RB_GRP[g]) : RB_GRP[g];
 const rbGrps = src => Object.keys(RB_GRP).filter(g => !["place", "kind", "who"].includes(g) || RB_SRC[src][g]);
 const rbSavedKey = () => "jl-rb:" + (S.me?.id || "");
-const rbSaved = () => { try { return rbParseSaved(localStorage.getItem(rbSavedKey())); } catch (e) { return []; } };
-function rbStore(L){ try { localStorage.setItem(rbSavedKey(), JSON.stringify(L.map(rbClean).filter(Boolean).slice(0, 20))); return true; } catch (e) { console.warn("rb-save", e); return false; } }
+/* v248: مفتاح المستخدم والقسم عبر LSP (add248)، والقائمة القديمة jl-rb:<uid> تُتبنّى مرة واحدة */
+const rbSaved = () => { try { const v = LSP.get("p", "jl-rb", null, rbSavedKey()); return rbParseSaved(v == null ? null : typeof v === "string" ? v : JSON.stringify(v)); } catch (e) { return []; } };
+function rbStore(L){ try { return LSP.set("p", "jl-rb", L.map(rbClean).filter(Boolean).slice(0, 20)); } catch (e) { console.warn("rb-save", e); return false; } }
 /* الأعمدة المجلوبة صريحة: لا آيبان ولا رقم مدني ولا مبالغ ولا هواتف */
 const RB_Q = {
   acts:{ t:"acts", select:"id,data" },

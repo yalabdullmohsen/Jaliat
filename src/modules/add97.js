@@ -81,8 +81,8 @@ function editDist(a, b){ const m = a.length, n = b.length; if (!m || !n) return 
 
 /* 5) العرض: نتائج فورية بمهلة قصيرة، وآخر عمليات البحث، وشرح لكل نتيجة */
 const PAL_RECENT = "pal-recent";
-const palRecent = () => { try { return JSON.parse(localStorage.getItem(PAL_RECENT) || "[]"); } catch (e) { console.warn("pal-recent", e); return []; } };
-const palRemember = q => { q = String(q || "").trim(); if (q.length < 2) return; try { localStorage.setItem(PAL_RECENT, JSON.stringify([q, ...palRecent().filter(x => x !== q)].slice(0, 8))); } catch (e) { console.warn("pal-recent", e); } };
+const palRecent = () => { try { const L = LSP.get("p", PAL_RECENT, [], PAL_RECENT); return Array.isArray(L) ? L.filter(x => typeof x === "string" && !LSP.badValue(x)) : []; } catch (e) { console.warn("pal-recent", e); return []; } }; /* v248 */
+const palRemember = q => { q = String(q || "").trim(); if (q.length < 2 || LSP.badValue(q)) return; try { LSP.set("p", PAL_RECENT, [q, ...palRecent().filter(x => x !== q)].slice(0, 8)); } catch (e) { console.warn("pal-recent", e); } };
 let palT = 0;
 palRender = function(q){
   clearTimeout(palT); const L = $("#pal-l"); if (!L) return;

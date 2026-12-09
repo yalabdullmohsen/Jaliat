@@ -77,8 +77,8 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
 /* ================= v48: sidebar «الأكثر استخداماً»، the pages each employee opens most, one tap away ================= */
 const NAVF_SKIP = new Set(["home", "copilot"]);
 const _go48 = go;
-go = function(v, ...a){ if (v && !NAVF_SKIP.has(v)) { try { const f = JSON.parse(localStorage.getItem("navf") || "{}"); f[v] = (f[v] || 0) + 1; localStorage.setItem("navf", JSON.stringify(f)); } catch (_) {} } return _go48(v, ...a); };
-function navFav(){ const nav = $("#nav"); if (!nav) return; let f = {}; try { f = JSON.parse(localStorage.getItem("navf") || "{}"); } catch (_) {}
+go = function(v, ...a){ if (v && !NAVF_SKIP.has(v)) { try { const f = wsLS.get("navf", {}) || {}; f[v] = (f[v] || 0) + 1; wsLS.set("navf", f); } catch (_) {} /* v248: مفتاح المستخدم والقسم */ } return _go48(v, ...a); };
+function navFav(){ const nav = $("#nav"); if (!nav) return; let f = {}; try { f = wsLS.get("navf", {}) || {}; } catch (_) {}
   const top = Object.entries(f).filter(([k, n]) => n >= 2 && nav.querySelector(`.ng button[data-nav="${k}"]`)).sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]);
   const sig = top.join(","); let box = $("#nav-fav"); if (box && box.dataset.sig === sig) return markFav(); box?.remove(); if (!top.length) return;
   const html = top.map(k => { const b = nav.querySelector(`.ng button[data-nav="${k}"]`).cloneNode(true); b.querySelector(".nb")?.remove(); b.classList.add("fav"); return b.outerHTML; }).join("");

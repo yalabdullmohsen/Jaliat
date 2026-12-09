@@ -67,16 +67,22 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
   const P = "tx240:";
   /* مفتاح إيقاف طارئ على الجهاز: localStorage["tx240:off"]="1" */
   try { if (localStorage.getItem(P + "off") === "1") return; } catch (_) {}
-  const lsGet = (k, d) => { try { const v = localStorage.getItem(P + k); return v ? JSON.parse(v) : d; } catch (_) { return d; } };
-  const lsSet = (k, v) => { try { localStorage.setItem(P + k, JSON.stringify(v)); } catch (_) {} };
-  const lsDel = k => { try { localStorage.removeItem(P + k); } catch (_) {} };
+  /* v248: المسودات وإعدادات الجداول بمفاتيح المستخدم والقسم (add248: LSP)؛ لا شيء قبل الدخول */
+  const lsP = () => typeof LSP !== "undefined" && LSP.get ? LSP : null;
+  const lsSc = k => k.startsWith("d:") ? "d" : "p";
+  const lsGet = (k, d) => { const L = lsP(); return L ? L.get(lsSc(k), "tx240:" + k, d, k === "t" ? P + "t" : null) : d; };
+  const lsSet = (k, v) => { const L = lsP(); if (L) L.set(lsSc(k), "tx240:" + k, v); };
+  const lsDel = k => { const L = lsP(); if (L) L.del(lsSc(k), "tx240:" + k); };
   const say = m => { try { toast(m); } catch (_) {} };
   const narrowMQ = window.matchMedia ? window.matchMedia("(max-width:700px)") : { matches:false, addEventListener(){} };
   const CLICK_ROW = "tr[data-open],tr[data-user],tr[data-tkp],tr[data-khid],tr[data-fri],tr[data-comm],tr[data-id]";
   const SKIP_CLS = /(^|[\s-])(grid|mtx|cal|bk|sr-grid)([\s-]|$)/;
 
   /* ---------------- الجداول ---------------- */
-  let prefs = lsGet("t", {}); if (!prefs || typeof prefs !== "object" || Array.isArray(prefs)) prefs = {};
+  /* إعدادات الجداول تُقرأ لكل مستخدم وقسم عند أول حاجة (لا عند تحميل الملف قبل الدخول) */
+  let prefs0 = {}, prefsK = "";
+  const PF = () => { const k = (typeof lsKey === "function" && lsKey("p", "tx240:t")) || ""; if (k !== prefsK) { prefsK = k; prefs0 = k ? lsGet("t", {}) : {};
+      if (!prefs0 || typeof prefs0 !== "object" || Array.isArray(prefs0)) prefs0 = {}; } return prefs0; };
   const sortMem = new Map();             // مفتاح الجدول → {c, dir} (في الجلسة)
   const origOrder = new WeakMap();       // tbody → ترتيب الصفوف الأصلي (لإلغاء الترتيب)
   const info = new WeakMap();            // table → {key, heads, simple, sortable, cards}
@@ -101,7 +107,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
     const I = { key, heads, texts, simple, sortable: simple && !hasSpan && !editable && !ownSort && !!body, cards: simple && !hasSpan && !customMobile && heads.length >= 3, inView: !!t.closest("#view") };
     info.set(t, I);
     t.classList.add("tx"); t.dataset.tx = "1";
-    const pf = TX240.cleanPref(prefs[key]);
+    const pf = TX240.cleanPref(PF()[key]);
     if (pf.h.length && I.simple) t.dataset.txh = pf.h.join(" ");
     if (pf.d) t.classList.add("tx-compact");
     if (I.sortable) heads.forEach((h, i) => { if (!texts[i]) return; h.classList.add("tx-s"); h.tabIndex = 0; h.setAttribute("aria-sort", "none"); h.title = "رتّب حسب «" + texts[i] + "»"; });
@@ -154,7 +160,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
     const cur = sortMem.get(I.key); const dir = !cur || cur.c !== c ? "asc" : cur.dir === "asc" ? "desc" : "none";
     applySort(t, c, dir);
   }
-  function savePref(key, p){ prefs[key] = p; const ks = Object.keys(prefs); if (ks.length > 200) delete prefs[ks[0]]; lsSet("t", prefs); }
+  function savePref(key, p){ const prefs = PF(); prefs[key] = p; const ks = Object.keys(prefs); if (ks.length > 200) delete prefs[ks[0]]; lsSet("t", prefs); }
 
   /* زر «الأعمدة»: في شريط أدوات الشاشة إن سبق اللوحة مباشرة، وإلا شريط صغير فوق الجدول */
   function addColsBtn(t, I){
@@ -175,7 +181,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
   function openPop(btn){
     const t = btn._txTable; const I = t && info.get(t); if (!I || !t.isConnected) return;
     if (pop && pop._btn === btn) return closePop(); closePop();
-    const pf = TX240.cleanPref(prefs[I.key]); const so = sortMem.get(I.key);
+    const pf = TX240.cleanPref(PF()[I.key]); const so = sortMem.get(I.key);
     pop = document.createElement("div"); pop.className = "tx-pop"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "إعداد عرض الجدول"); pop._btn = btn;
     pop.innerHTML = `<b>الأعمدة الظاهرة</b><div class="tx-cols">${I.texts.map((x, i) => `<label><input type="checkbox" data-txc="${i + 1}"${pf.h.includes(i + 1) ? "" : " checked"}> ${x ? esc(x) : "عمود " + (i + 1)}</label>`).join("")}</div>
       <b>كثافة العرض</b><div class="tx-dens"><label><input type="radio" name="txd" value="0"${pf.d ? "" : " checked"}> مريحة</label><label><input type="radio" name="txd" value="1"${pf.d ? " checked" : ""}> مضغوطة</label></div>
@@ -189,7 +195,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
     pop.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left)) + "px";
     btn.setAttribute("aria-expanded", "true");
     pop.addEventListener("change", ev => {
-      const p = TX240.cleanPref(prefs[I.key]); const c = ev.target;
+      const p = TX240.cleanPref(PF()[I.key]); const c = ev.target;
       if (c.dataset.txc) { const n = +c.dataset.txc;
         if (!c.checked && p.h.length >= I.heads.length - 1) { c.checked = true; return say("يجب أن يبقى عمود واحد ظاهر على الأقل"); }
         p.h = c.checked ? p.h.filter(x => x !== n) : p.h.concat(n); }
@@ -328,10 +334,17 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
   function markDirty(el){
     const sc = scopeOf(el); if (!sc || sc.closest("[data-tx-off]") || !hasSaveBtn(sc)) return;
     const st = ensure(sc); if (!st) return; st.dirty = true;
-    if (st.long) { clearTimeout(st.t); st.t = setTimeout(() => { if (!sc.isConnected || !st.dirty) return; lsSet("d:" + st.key, { at:Date.now(), v:snap(sc) }); pruneDrafts(); }, 700); }
+    if (st.long) { clearTimeout(st.t); st.t = setTimeout(() => { if (!sc.isConnected || !st.dirty) return; const v = safeSnap(sc); if (v) lsSet("d:" + st.key, { at:Date.now(), v }); else lsDel("d:" + st.key); pruneDrafts(); }, 700); }
   }
-  function pruneDrafts(){ try { const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(P + "d:")) ks.push(k); }
-    const now = Date.now(); const items = ks.map(k => { let at = 0; try { at = +JSON.parse(localStorage.getItem(k)).at || 0; } catch (_) {} return [k, at]; });
+  /* v248: لا مسودة لنماذج المكافآت والبنوك والمستخدمين، ولا حقول محظورة (الآيبان، المدني، الهاتف، البريد، المبالغ، كلمات المرور) */
+  function safeSnap(sc){ if (typeof LSP === "undefined" || !LSP.scrubDraft) return null;
+    const lab = el => (el.labels?.[0]?.textContent || el.closest("label")?.textContent || el.getAttribute("aria-label") || el.placeholder || "").trim().slice(0, 80);
+    const fields = fieldsOf(sc).map(el => ({ k: el.id || el.name, type: el.type || "", ac: el.getAttribute("autocomplete") || "", im: el.getAttribute("inputmode") || "", label: lab(el) }));
+    const title = sc.id === "drawer" ? (sc.querySelector(".drawer-h h3")?.textContent || "") : (sc.getAttribute("aria-label") || sc.id || "");
+    return LSP.scrubDraft({ title, view: (typeof S !== "undefined" && S.view) || "", fields }, snap(sc)); }
+  function pruneDrafts(){ try { const pre = typeof LSP !== "undefined" && LSP.prefix ? LSP.prefix("d", "tx240:d:") : null; if (!pre) return;
+    const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(pre)) ks.push(k); }
+    const now = Date.now(); const items = ks.map(k => { let at = 0; try { const x = JSON.parse(localStorage.getItem(k)); at = +(x.v && x.v.at) || +x._t || 0; } catch (_) {} return [k, at]; });
     items.forEach(([k, at]) => { if (!(now - at < TX240.DRAFT_TTL)) localStorage.removeItem(k); });
     items.filter(([, at]) => now - at < TX240.DRAFT_TTL).sort((a, b) => b[1] - a[1]).slice(30).forEach(([k]) => localStorage.removeItem(k)); } catch (_) {} }
   pruneDrafts();

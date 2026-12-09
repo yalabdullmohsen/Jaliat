@@ -72,7 +72,7 @@ test("الوحدة: أغلفة، جلب كامل يرفض الناقص، لا أ
   assert.doesNotMatch(Q, /iban|pid|amount|civil|phone|\bname\b/i);
   assert.match(js, /loadXLSX\(\)/); assert.match(js, /printArea\("#rb-sheet"\)/);
   for (const p of ["وزارة الشؤون الإسلامية", "إدارة العلاقات الخارجية", "قسم الجاليات ورعاية المهتدين وطلبة البعوث"]) assert.ok(js.includes(p), p);
-  assert.match(js, /localStorage\.setItem\(rbSavedKey\(\)/);
+  assert.match(js, /LSP\.set\("p", "jl-rb"/);   /* v248: مفتاح المستخدم والقسم عبر سياسة التخزين */
   assert.doesNotMatch(js, /<style/i);
   assert.match(css, /var\(--gold\)/); assert.match(css, /@media \(max-width:700px\)/);
 });

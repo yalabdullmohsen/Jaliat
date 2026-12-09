@@ -1,12 +1,16 @@
-const C='jaliyat-v428';
+const C='jaliyat-v429';
 /* الصفحة تُفتح فوراً من نسخة الإصدار المحفوظة، وتُحدَّث بالخلفية؛ رفع رقم C عند كل نشر يُحمّل الإصدار الجديد ويعيد تحميل النوافذ المفتوحة (add17). */
 const PRE=['./','manifest.webmanifest','icon-v2-192.png','favicon-32.png','brand/brand.js','brand/ui.css'];
 /* مكتبات خارجية بإصدار ثابت وخطوط: لا تتغير، فتُقرأ من الكاش مباشرة */
 const FIXED=/^https:\/\/(cdn\.jsdelivr\.net\/npm\/[^/]+@\d|cdnjs\.cloudflare\.com\/ajax\/libs\/[^/]+\/\d|fonts\.gstatic\.com\/)/;
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(PRE.map(u=>fetch(new Request(u,{cache:'reload'})).then(r=>r.ok&&c.put(u,r)).catch(()=>{})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+/* v248: الكاش للأصول الثابتة فقط: لا تُخزَّن ردود البيانات (طلبات بترويسة تفويض، مسارات Supabase/REST، ملفات البيانات .gz، sw.js)،
+   ولا أي رد يمنع التخزين (no-store). Supabase نطاق خارجي لا يُعترض أصلًا (الفرع الخارجي يمرّر غير الثابت). */
+const NOCACHE=/\/(rest|auth|storage|functions|realtime|graphql)\/v1\/|\/api\/|\.gz$|\/sw\.js$/;
 self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!=='GET')return;
-  const put=(k,r)=>{if(r&&(r.ok||r.type==='opaque')){const cp=r.clone();caches.open(C).then(c=>c.put(k,cp))}return r};
+  if(q.headers.has('authorization')||q.headers.has('apikey')||NOCACHE.test(u.pathname))return;
+  const put=(k,r)=>{if(r&&(r.ok||r.type==='opaque')&&!/no-store/i.test(r.headers.get('cache-control')||'')){const cp=r.clone();caches.open(C).then(c=>c.put(k,cp))}return r};
   if(u.origin!==location.origin){
     if(FIXED.test(q.url))e.respondWith(caches.match(q).then(h=>h||fetch(q).then(r=>put(q,r))));
     else if(u.hostname==='fonts.googleapis.com')e.respondWith(caches.match(q).then(h=>{const n=fetch(q).then(r=>put(q,r)).catch(()=>h);return h||n}));
