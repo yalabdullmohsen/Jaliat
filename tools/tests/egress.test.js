@@ -18,12 +18,24 @@ test("لا اتصال بخدمات الذكاء المحظورة ولا استد
 test("الدوال الموقوفة منشورة بنسخة ترفض (410) بلا أي fetch", () => {
   for (const fn of CFG.disabled_functions) { const s = fs.readFileSync(path.join(ROOT, `supabase/functions/${fn}/index.ts`), "utf8"); assert.match(s, /status: 410/); assert.ok(!/fetch\(/.test(s), fn); }
 });
-test("إرسال بيانات إنجاز إلى Copilot معلّق: كل الإرسال يمر عبر cpSuspended والتعليق مفعّل", () => {
+test("Copilot معتمد (قرار 10/12/2026 2:07 ص) لكن الإرسال عبر الطبقة الوسيطة فقط: لا cpData كامل ولا إرسال مباشر (v254)", () => {
   const dir = path.join(ROOT, "src/modules");
   for (const f of fs.readdirSync(dir).filter(f => f.endsWith(".js"))) { const s = fs.readFileSync(path.join(dir, f), "utf8");
     assert.ok(!/contentWindow\.postMessage\(\s*\{\s*type:\s*"jaliyat-ask"/.test(s), `${f}: إرسال مباشر لـCopilot`);
     assert.ok(!/postMessage\([^)]*cpData\(/.test(s) || f === "add245.js", `${f}: بيانات النظام تُرسل مباشرة`); }
-  assert.match(fs.readFileSync(path.join(dir, "add245.js"), "utf8"), /const CP_SUSPENDED = true;/);
+  const g = fs.readFileSync(path.join(dir, "add245.js"), "utf8"), m = fs.readFileSync(path.join(dir, "add254.js"), "utf8");
+  assert.match(g, /const CP_SUSPENDED = false;/);
+  assert.match(g, /typeof cpGate === "function" \? cpGate\(msg\) : null/, "الجسر بلا حارس = منع");
+  assert.match(m, /function cpGate\(msg\)\{ return cpmGuardMsg\(msg, cpmO\(\)\); \}/);
+  assert.match(m, /if \(msg\.file\) return null;/, "لا ملفات عبر الجسر");
+  /* المسارات القديمة تُستبدل بالطبقة الوسيطة: cpData وcpCtx لا يعيدان بيانات فعلية */
+  assert.match(m, /cpData = function\(q\)\{[^\n]*dataOn:false/);
+  assert.match(m, /cpCtx = function\(q\)\{ return cpData\(q\); \}/);
+  /* النداء الوحيد لـCopilot Graph في الوحدة الجديدة يحمل سياق copilotContext، والويب مغلق، والمرفقات بعد التفعيل فقط */
+  assert.match(m, /additionalContext:cpmChunks\(ctx\.text\)/);
+  assert.match(m, /isWebEnabled:false/); assert.ok(!/isWebEnabled:true/.test(m));
+  assert.match(m, /const files = CPM\.dataOn \?/);
+  assert.ok(!/workiq/i.test(m), "Work IQ مدفوع بـCopilot Credits: لا يُستخدم");
 });
 test("وثيقة الاسترجاع لا تطلب إعادة مفاتيح خدمات الذكاء الخارجية، والدوال الموقوفة تُنشر بنسخها الرافضة (v249)", () => {
   const s = fs.readFileSync(path.join(ROOT, "docs/DISASTER_RECOVERY.md"), "utf8");

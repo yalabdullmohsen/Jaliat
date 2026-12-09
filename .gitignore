@@ -8,3 +8,6 @@ ENJAZ-*.md
 private/
 SECURITY-INCIDENT-*.md
 private-backups/
+
+# حزمة الترحيلات الأمنية الخاصة (لا تُنشر في المستودع العام)
+private-migrations/

@@ -33,13 +33,13 @@
   },
   {
    "host": "graph.microsoft.com",
-   "service": "OneDrive (حساب الوزارة)",
-   "data": "ملفات القسم — تكامل معتمد"
+   "service": "OneDrive + Microsoft 365 Copilot Chat API (حساب الوزارة، أذونات مفوّضة بتوكن الموظف)",
+   "data": "ملفات القسم — تكامل معتمد؛ وCopilot (/beta/copilot/conversations): السؤال المقنّع + سياق الطبقة الوسيطة add254 فقط (مقنّع، محدود بـ6000 حرف وبصلاحيات الموظف). قبل تفعيل copilot_data_enabled: سؤال وسياق وصفي بلا قيم ولا مرفقات. لا cpData كامل، ولا ويب (isWebEnabled=false). قرار المالك 10/12/2026 2:07 ص"
   },
   {
    "host": "login.microsoftonline.com",
-   "service": "OneDrive مصادقة",
-   "data": "مصادقة"
+   "service": "مصادقة Microsoft Entra ID (OneDrive وCopilot)",
+   "data": "مصادقة وموافقة المسؤول فقط"
   },
   {
    "host": "graph.facebook.com",
@@ -54,7 +54,7 @@
   {
    "host": "m365.cloud.microsoft",
    "service": "Microsoft 365 Copilot (حساب الوزارة)",
-   "data": "معلّق: لا تُرسل بيانات إنجاز (add245) حتى الاعتماد المؤسسي — فتح Copilot بلا بيانات فقط"
+   "data": "معتمد (قرار المالك 10/12/2026): فتح Copilot والجسر القديم عبر حارس cpGate فقط (لا ملفات ولا بيانات كاملة)؛ البديل اليدوي ينسخ سياق الطبقة الوسيطة نفسه"
   },
   {
    "host": "wa.me",
