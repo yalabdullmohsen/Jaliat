@@ -1,7 +1,7 @@
 /* v194: بطاقة «ما ينتظرك» في بوابة إنجاز */
 .pvx{padding:14px;display:grid;gap:8px;margin:10px 0}
-.pvx-h{display:flex;flex-direction:column;gap:2px}.pvx-h b{font-size:16px;display:flex;align-items:center;gap:8px}
-.pvx-t{background:var(--bad,#b3261e);color:#fff;border-radius:999px;padding:0 9px;font-size:13px;line-height:22px}
+.pvx-h{display:flex;flex-direction:column;gap:2px}.pvx-h b{font-size:var(--fs-lg);display:flex;align-items:center;gap:8px}
+.pvx-t{background:var(--bad,var(--pal-red-41));color:var(--pal-white);border-radius:var(--radius-pill);padding:0 9px;font-size:var(--fs-sm);line-height:22px}
 .pvx-r{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font:inherit;color:inherit;cursor:pointer}
 .pvx-r.on{border-color:var(--primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 18%,transparent)}
 .pvx-n{min-width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--primary) 12%,var(--surface));color:var(--primary);font-weight:800}

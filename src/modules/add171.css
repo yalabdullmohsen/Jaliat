@@ -22,7 +22,7 @@
 /* 5) بطاقة «تصاريح جاهزة للإرسال» مختصرة */
 .prs{gap:8px;padding:12px;border-color:var(--line);background:var(--surface)}
 .prs-h{font-size:1rem}
-.prs-c{gap:8px;padding:10px 12px;border-radius:12px}
+.prs-c{gap:8px;padding:10px 12px;border-radius:var(--radius-md)}
 .prs-top>b{font-weight:600;font-size:.95rem;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prs-co,.prs-co.warn{padding:0;border:0;background:none;gap:6px 10px}
 .prs-co>b{font-size:.95rem}

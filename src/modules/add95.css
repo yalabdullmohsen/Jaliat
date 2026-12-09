@@ -5,7 +5,7 @@
 .nc-grp[open]>summary{background:var(--surface-2)}
 .nc-gl{display:flex;flex-direction:column;gap:2px;padding-inline-start:16px;border-inline-start:2px solid color-mix(in srgb,var(--c,var(--primary)) 35%,transparent);margin-inline-start:26px}
 .nc-info>summary .nc-ic{color:var(--muted)}
-.nc-note{padding:2px 18px 6px;color:var(--muted);font-size:12px}
+.nc-note{padding:2px 18px 6px;color:var(--muted);font-size:var(--fs-xs)}
 .wqsy{font-weight:700}.wqsy.ok{color:var(--ok)}.wqsy.late{color:var(--bad)}
 .wqsy-card .panel-b{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
 .wqsy-card .panel-b>div:first-child{display:flex;flex-direction:column;gap:2px}

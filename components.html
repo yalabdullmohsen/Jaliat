@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
+<title>إنجاز — دليل المكوّنات</title>
+<!-- دليل مكوّنات داخلي (v221): يعرض مكوّنات «إنجاز» الحقيقية ببيانات اصطناعية.
+     يقرأ أنماط index.html نفسها وقت الفتح، فما تراه هنا هو ما يظهر في النظام. الرموز في src/modules/tokens.css.
+     ?theme=dark أو ?theme=light لفرض الوضع، و?both=1 لعرض الوضعين جنبًا إلى جنب. -->
+<style>
+  body{margin:0}
+  .dg{max-width:1180px;margin:0 auto;padding:24px 20px 64px;display:grid;gap:22px}
+  .dg-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .dg-top h1{font-size:var(--fs-2xl,22px)}
+  .dg-sec{display:grid;gap:12px}
+  .dg-sec>h2{font-size:var(--fs-xl,18px);border-bottom:1px solid var(--line);padding-bottom:6px}
+  .dg-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .dg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+  .dg-sw{border:1px solid var(--line);border-radius:var(--radius-md,12px);overflow:hidden;background:var(--surface)}
+  .dg-sw i{display:block;height:44px}
+  .dg-sw div{padding:6px 10px;font-size:var(--fs-xs,12px);color:var(--muted);direction:ltr;text-align:left}
+  .dg-sw b{display:block;color:var(--ink);font-weight:600}
+  .dg-frame{position:relative;height:340px;overflow:hidden;border:1px dashed var(--line);border-radius:var(--radius-md,12px);transform:translateZ(0)}
+  .dg-note{color:var(--muted);font-size:var(--fs-sm,13px);margin:0}
+  .dg-both{display:grid;grid-template-columns:1fr 1fr;gap:0;height:100vh}
+  .dg-both iframe{width:100%;height:100%;border:0}
+  .dg-sh{height:64px;border-radius:var(--radius-md,12px);background:var(--surface);display:grid;place-items:center;font-size:var(--fs-xs,12px);color:var(--muted);direction:ltr}
+  code{direction:ltr;unicode-bidi:embed;font-size:var(--fs-xs,12px);white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="root" class="dg"><p>جارٍ تحميل الأنماط…</p></div>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search);
+  const root = document.documentElement;
+  if (q.get("both")) {
+    document.body.innerHTML = '<div class="dg-both"><iframe title="الوضع الفاتح" src="components.html?theme=light"></iframe><iframe title="الوضع الداكن" src="components.html?theme=dark"></iframe></div>';
+    return;
+  }
+  const setTheme = t => {
+    if (t) root.dataset.theme = t; else delete root.dataset.theme;
+    const dark = t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches);
+    root.classList.toggle("side-lt", !dark); root.classList.toggle("side-dk", dark);   /* مثل add56.js */
+  };
+  setTheme(q.get("theme") || "");
+
+  // أنماط النظام نفسها من index.html (لا نسخة موازية)
+  fetch("index.html", { cache: "no-store" }).then(r => r.text()).then(html => {
+    const css = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]).join("\n");
+    const el = document.createElement("style"); el.textContent = css; document.head.prepend(el);
+    render();
+  }).catch(e => { document.getElementById("root").textContent = "تعذّر تحميل أنماط index.html: " + e.message; });
+
+  const T = (tag, cls, html) => `<${tag}${cls ? ` class="${cls}"` : ""}>${html}</${tag}>`;
+  const sec = (title, body, note) => `<section class="dg-sec"><h2>${title}</h2>${note ? `<p class="dg-note">${note}</p>` : ""}${body}</section>`;
+  const tokenNames = prefix => {
+    const out = new Set();
+    for (const sh of document.styleSheets) {
+      let rules; try { rules = sh.cssRules; } catch (_) { continue; }
+      const walk = rs => { for (const r of rs) { if (r.style) for (const n of r.style) if (n.startsWith(prefix)) out.add(n); if (r.cssRules) walk(r.cssRules); } };
+      walk(rules);
+    }
+    return [...out];
+  };
+  const val = n => getComputedStyle(root).getPropertyValue(n).trim();
+
+  function render() {
+    const rows = [
+      ["ن-001", "درس أسبوعي باللغة الأردية", "مسجد تجريبي ١", "الجالية التجريبية أ", ["ok", "معتمد"]],
+      ["ن-002", "محاضرة شهرية للمهتدين", "مسجد تجريبي ٢", "الجالية التجريبية ب", ["warn", "بانتظار التصريح"]],
+      ["ن-003", "حلقة تحفيظ للنساء", "مسجد تجريبي ٣", "الجالية التجريبية ج", ["bad", "متعارض"]],
+      ["ن-004", "دورة تعريفية بالإسلام", "قاعة تجريبية", "الجالية التجريبية د", ["gold", "قادم"]],
+    ];
+    const swatches = tokenNames("--color-").sort().map(n => `<div class="dg-sw"><i style="background:var(${n})"></i><div><b>${n}</b>${val(n)}</div></div>`).join("");
+    const pal = tokenNames("--pal-").sort().map(n => `<div class="dg-sw"><i style="background:var(${n})"></i><div><b>${n}</b>${val(n)}</div></div>`).join("");
+    const fsz = ["--fs-2xs", "--fs-xs", "--fs-sm", "--fs-md", "--fs-lg", "--fs-xl", "--fs-2xl"].map(n => `<div style="font-size:var(${n})">إنجاز لأنشطة الجاليات <code>${n} = ${val(n)}</code></div>`).join("");
+    const sp = [1, 2, 3, 4, 5, 6, 7].map(i => `<div class="dg-row"><code style="width:110px">--space-${i} = ${val("--space-" + i)}</code><i style="display:block;height:12px;width:var(--space-${i});background:var(--color-primary);border-radius:3px"></i></div>`).join("");
+    const rad = ["--radius-xs", "--radius-sm", "--radius-md", "--radius-lg", "--radius-xl", "--radius-pill"].map(n => `<div class="dg-sh" style="border:1px solid var(--line);border-radius:var(${n})">${n}</div>`).join("");
+    const sh = ["--shadow-xs", "--shadow-sm", "--shadow-md", "--shadow-hover", "--shadow-hairline", "--shadow-raised", "--shadow-raised-hover", "--focus-ring"].map(n => `<div class="dg-sh" style="box-shadow:var(${n})">${n}</div>`).join("");
+
+    document.getElementById("root").innerHTML = `
+      <div class="dg-top"><div><h1>دليل مكوّنات إنجاز</h1><p class="dg-note">بيانات اصطناعية فقط. المصدر الوحيد للرموز: <code>src/modules/tokens.css</code></p></div>
+        <div class="seg" style="min-width:280px"><button data-t="light" aria-pressed="${root.dataset.theme !== "dark"}">فاتح</button><button data-t="dark" aria-pressed="${root.dataset.theme === "dark"}">داكن</button><button data-both="1" aria-pressed="false">الاثنان</button></div></div>
+
+      ${sec("الألوان الدلالية", `<div class="dg-grid">${swatches}</div>`, "تتغيّر بين الفاتح والداكن. اكتب بها كل لون جديد: var(--color-…).")}
+      ${sec("الخطوط", `<div class="panel panel-b" style="display:grid;gap:8px">${fsz}</div>`)}
+      ${sec("المسافات والزوايا", `<div class="panel panel-b" style="display:grid;gap:8px">${sp}</div><div class="dg-grid">${rad}</div>`)}
+      ${sec("الظلال", `<div class="dg-grid">${sh}</div>`, "نظام واحد: --mac-sh و--sh-1 و--shadow أسماء مستعارة لها.")}
+
+      ${sec("الأزرار", `<div class="dg-row">
+          <button class="btn btn-primary">حفظ النشاط</button><button class="btn">إلغاء</button><button class="btn btn-ghost">تصدير</button>
+          <button class="btn btn-danger">حذف</button><button class="btn btn-primary btn-lg">إصدار التصريح</button>
+          <button class="btn" disabled>معطّل</button><button class="btn btn-primary"><span class="spin" style="display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%"></span>جارٍ الحفظ</button></div>`)}
+
+      ${sec("الحقول", `<div class="panel panel-b" style="display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+          <div class="fld"><label>عنوان النشاط</label><input class="f" value="درس أسبوعي"><span class="hint">يظهر في التصريح والتقويم</span></div>
+          <div class="fld"><label>المسجد</label><select class="f"><option>مسجد تجريبي ١</option><option>مسجد تجريبي ٢</option></select></div>
+          <div class="fld"><label>ملاحظات</label><textarea class="f" rows="2">بلا ملاحظات</textarea></div>
+          <div class="fld"><label>حقل فيه خطأ</label><input class="f" value="" placeholder="مطلوب" aria-invalid="true" style="border-color:var(--color-danger)"><span class="err">هذا الحقل مطلوب</span></div>
+          <div class="search"><input placeholder="ابحث عن مسجد أو محاضر…"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></g></svg></div></div>`)}
+
+      ${sec("الجداول", `<div class="panel"><div class="panel-h"><h3>الأنشطة</h3><span class="chip">${rows.length} أنشطة</span></div><div class="table-wrap"><table>
+          <thead><tr><th>الرقم</th><th>النشاط</th><th>المسجد</th><th>الجالية</th><th>الحالة</th></tr></thead>
+          <tbody>${rows.map(r => `<tr><td class="num">${r[0]}</td><td>${r[1]}<span class="s">كل أسبوع</span></td><td>${r[2]}</td><td>${r[3]}</td><td><span class="chip ${r[4][0]}">${r[4][1]}</span></td></tr>`).join("")}</tbody></table></div></div>`)}
+
+      ${sec("البطاقات والمؤشرات", `<div class="dg-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
+          <div class="kpi"><span>أنشطة سارية</span><b class="num">128</b></div>
+          <div class="kpi" style="--k:var(--color-warning)"><span>بانتظار التصريح</span><b class="num">7</b></div>
+          <div class="kpi" style="--k:var(--color-danger)"><span>تعارضات</span><b class="num">2</b></div>
+          <div class="panel"><div class="panel-h"><h3>بطاقة عادية</h3></div><div class="panel-b">محتوى البطاقة بنص ثانوي <span class="chip t1">تصنيف</span></div></div></div>`)}
+
+      ${sec("الشرائح", `<div class="dg-row"><span class="chip">افتراضي</span><span class="chip t1">درس</span><span class="chip t2">محاضرة</span><span class="chip t3">دورة</span>
+          <span class="chip ok">معتمد</span><span class="chip warn">بانتظار</span><span class="chip bad">مرفوض</span><span class="chip gold">قادم</span></div>`)}
+
+      ${sec("التبويبات", `<div class="seg" style="max-width:520px"><button aria-pressed="true">الكل</button><button aria-pressed="false">الحالية</button><button aria-pressed="false">المنتهية</button></div>
+          <div class="stabs" style="max-width:620px"><button aria-pressed="true">تحتاج تصريح</button><button aria-pressed="false">تم إصدارها</button><button aria-pressed="false">كل التصاريح</button></div>`)}
+
+      ${sec("التنبيهات", `<div style="display:grid;gap:10px"><div class="check ok"><b>تم الحفظ</b>حُفظ النشاط وأُرسل للمنسق.</div>
+          <div class="check warn"><b>تنبيه</b>التصريح ينتهي بعد ٣ أيام.</div><div class="check bad"><b>خطأ</b>المسجد محجوز في الوقت نفسه.</div>
+          <div class="dg-frame" style="height:80px"><div class="toast">رسالة عابرة (toast)</div></div></div>`)}
+
+      ${sec("الحالات: فارغ، تحميل، خطأ", `<div class="dg-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+          <div class="panel"><div class="empty">لا توجد أنشطة مطابقة</div></div>
+          <div class="panel"><div class="loading">جارٍ تحميل بيانات القسم…</div></div>
+          <div class="panel panel-b"><div class="check bad"><b>تعذّر التحميل</b>تحقق من الاتصال ثم أعد المحاولة.</div><div class="dg-row" style="margin-top:10px"><button class="btn">إعادة المحاولة</button></div></div></div>`)}
+
+      ${sec("الدرج (Drawer)", `<div class="dg-frame"><div class="scrim"></div><aside class="drawer" style="width:min(420px,100%)">
+          <div class="drawer-h"><h3>نشاط جديد</h3><button class="x" aria-label="إغلاق">×</button></div>
+          <div class="drawer-b"><div class="fld"><label>العنوان</label><input class="f" value="درس تجريبي"></div><div class="fld"><label>الجالية</label><select class="f"><option>الجالية التجريبية أ</option></select></div></div>
+          <div class="drawer-f"><button class="btn btn-primary">حفظ</button><button class="btn btn-ghost">إلغاء</button></div></aside></div>`, "يُعرض داخل إطار هنا؛ في النظام يفتح من اليسار فوق الصفحة.")}
+
+      ${sec("الألوان الأولية الثابتة", `<div class="dg-grid">${pal}</div>`, "قيم لا تتغيّر بين الوضعين، حلّت محل الألوان المكتوبة مباشرة. للمكوّنات الجديدة استعمل الدلالية.")}
+
+      ${sec("نقاط الكسر", `<div class="table-wrap"><table><thead><tr><th>الاسم</th><th>العرض</th><th>الاستعمال</th></tr></thead><tbody>
+          ${[["xs", "360", "جوال صغير جدًا"], ["sm", "560", "جوال"], ["md", "700", "حد وضع الجوال والشريط السفلي"], ["md+", "760", "شريط علوي مضغوط"], ["md++", "820", "جوال أفقي ولوحي صغير"], ["lg", "900", "لوحي"], ["xl", "1100", "حاسوب صغير"], ["2xl", "1280", "حاسوب"]]
+            .map(r => `<tr><td>${r[0]}</td><td class="num">${r[1]}px</td><td>${r[2]}</td></tr>`).join("")}</tbody></table></div>`)}`;
+
+    document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { setTheme(b.dataset.t); render(); });
+    document.querySelector("[data-both]").onclick = () => { location.search = "?both=1"; };
+  }
+})();
+</script>
+</body>
+</html>

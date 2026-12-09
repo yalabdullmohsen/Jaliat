@@ -1,16 +1,16 @@
 /* v223 JL-ACT-VIEWS: فلاتر حالة الأنشطة، والمنتهية باهتة بشارة واضحة، وتأكيد التنفيذ. رموز الهوية فقط. */
 .av-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-.av-f{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:13.5px;font-weight:600;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.av-f{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:13.5px;font-weight:600;padding:7px 14px;border-radius:var(--radius-pill);border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 .av-f b{font-weight:700;color:var(--muted);font-size:12.5px}
 .av-f:hover{border-color:var(--primary)}
-.av-f.on{background:var(--primary);border-color:var(--primary);color:#fff}.av-f.on b{color:#fff}
+.av-f.on{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}.av-f.on b{color:var(--pal-white)}
 .av-f.ok:not(.on) b{color:var(--ok)}.av-f.gold:not(.on) b{color:var(--gold)}
-@media (max-width:640px){.av-bar{gap:6px}.av-f{padding:6px 12px;font-size:13px}}
+@media (max-width:700px){.av-bar{gap:6px}.av-f{padding:6px 12px;font-size:var(--fs-sm)}}
 /* صفوف المنتهية والملغاة: باهتة مع بقاء الشارات واضحة */
 tr[data-avg="past"] td,tr[data-avg="off"] td{color:var(--muted)}
 tr[data-avg="past"] .chip:not(.av-x),tr[data-avg="off"] .chip{opacity:.85}
 .av-x{margin-inline-start:6px}
-.av-nx{display:inline-block;margin-inline-start:6px;font-size:12px;font-weight:600;color:var(--muted);border:1px dashed var(--line);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.av-nx{display:inline-block;margin-inline-start:6px;font-size:var(--fs-xs);font-weight:600;color:var(--muted);border:1px dashed var(--line);border-radius:var(--radius-pill);padding:2px 9px;white-space:nowrap}
 td .av-nx,td .av-x{margin-top:4px}
 /* التقويم الشهري: عدد المنتهية في اليوم، واليوم الذي كل أنشطته منتهية باهت */
 .cal .day .av-c{font-size:10.5px;font-weight:600;color:var(--muted);line-height:1.2}
@@ -21,12 +21,12 @@ td .av-nx,td .av-x{margin-top:4px}
 .li.av-past{background:var(--surface-2)}
 .li.av-past .t,.li.av-past .time{color:var(--muted)}
 .av-l{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
-.av-b{display:inline-block;font-size:11.5px;font-weight:700;color:var(--bad);background:var(--bads);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.av-b{display:inline-block;font-size:11.5px;font-weight:700;color:var(--bad);background:var(--bads);border-radius:var(--radius-pill);padding:2px 9px;white-space:nowrap}
 .av-l .av-x,.av-l .av-nx{margin:0}
 tr[data-avg="past"] .av-b{margin-inline-start:6px}
 /* نافذة النشاط: سطر حالة التنفيذ */
 .av-ex{display:grid;gap:3px;padding:10px 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface-2);margin:0 0 14px;font-size:13.5px}
-.av-ex b{font-size:13px}.av-ex span{color:var(--muted)}
+.av-ex b{font-size:var(--fs-sm)}.av-ex span{color:var(--muted)}
 .av-ex.ok{border-color:color-mix(in srgb,var(--ok) 40%,transparent);background:var(--oks)}.av-ex.ok span{color:var(--ink)}
 .av-ex.no{border-style:dashed}
 @media print{.av-bar{display:none}.li.av-past{background:none}}

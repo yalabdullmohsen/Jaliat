@@ -37,6 +37,7 @@ test("طي المجموعات على الجوال فقط وإبراز المجم
 });
 
 test("الخطوة التالية: مهامي المتأخرة قبل القريبة، والمعرّف الرقمي للمهمة يُمرَّر بنوعه", () => {
+  { const a = rd("src/modules/add241.js"); globalThis.arCount ??= new Function(a.slice(a.indexOf("/* AR-COUNT-START */"), a.indexOf("/* AR-COUNT-END */")) + "; return arCount;")(); } // v243: add230 يصوغ الأعداد بـ arCount
   const S = { me:{ id:"u" }, tasks:[{ id:7, no:7, title:"ب", assignee:"u", due:"2026-12-12", status:"جديدة", seen_at:"x" }, { id:8, no:8, title:"أ", assignee:"u", due:"2026-12-01", status:"جديدة", seen_at:"x" }, { id:9, title:"لغيري", assignee:"z", due:"2026-12-01", status:"جديدة" }] };
   const f = new Function("S", "TODAY", "TK_OPEN", "diffDays", "fmt", "pname", js.slice(js.indexOf("const WS_DAYS"), js.indexOf("function wsActions")).replace(/const wsLS[\s\S]*?\n  set\(k, v\)[^\n]*\n/, "").replace("const wsPinKey", "const _pk") + "; return wsTasks();");
   const dd = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);

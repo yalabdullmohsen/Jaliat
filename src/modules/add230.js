@@ -9,7 +9,7 @@ const wsLS = { get(k, d){ try { const v = localStorage.getItem(k); return v == n
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 const wsPinKey = () => "jl-pins230:" + (S.me?.id || "");
 const wsIn = (d, n) => !!d && d >= TODAY && diffDays(TODAY, d) <= n;
-const wsWhen = d => { const n = diffDays(TODAY, d); return n < 0 ? `متأخرة ${-n} يوم` : n === 0 ? "اليوم" : n === 1 ? "غدًا" : `بعد ${n} أيام · ${fmt(d)}`; };
+const wsWhen = d => { const n = diffDays(TODAY, d); return n < 0 ? `متأخرة ${arCount(-n, "يوم")}` : n === 0 ? "اليوم" : n === 1 ? "غدًا" : `بعد ${arCount(n, "يوم", { acc:1 })} · ${fmt(d)}`; };
 
 /* ---- البنود: { k: درجة اللون, t: العنوان, s: التفاصيل, nx: الخطوة التالية, open: رمز openLink أو rd: مفتاح الرادار, l: نص الزر } ---- */
 function wsTasks(){ const me = S.me?.id; if (!me || typeof TK_OPEN === "undefined") return [];
@@ -50,7 +50,7 @@ function wsCol(title, ic, L, empty, more){ const n = L.length;
 function wsToday(){ if (!S.me) return "";
   const T = wsTasks(), A = wsActions(), D = wsDates(), urgent = T.filter(x => x.k === "bad").length + A.filter(x => x.k === "bad").length;
   const first = (S.me.name || S.me.username || "").trim().split(" ")[0];
-  const sum = T.length + A.length + D.length ? `${T.length} مهمة · ${A.length} معاملة · ${D.length} موعد خلال ${WS_DAYS} أيام` : "لا شيء ينتظرك الآن";
+  const sum = T.length + A.length + D.length ? `${arCount(T.length, "مهمة")} · ${arCount(A.length, "معاملة")} · ${arCount(D.length, "موعد")} خلال ${arCount(WS_DAYS, "يوم", { acc:1 })}` : "لا شيء ينتظرك الآن";
   return `<section class="panel ws-today" aria-label="ماذا عليّ اليوم"><div class="ws-h"><div><h2>ماذا عليّ اليوم${first ? `، ${esc(first)}` : ""}</h2><span class="ws-sum">${esc(sum)}${urgent ? ` · <b class="ws-urg">${urgent} عاجل</b>` : ""}</span></div>
     <button type="button" class="btn btn-ghost ws-all" data-wsopen="tasks">كل المهام</button></div>
     <div class="ws-g">${wsCol("مهامي", "list", T, "لا مهام متأخرة أو قريبة", "tasks")}${wsCol("تحتاج تدخلي", "hand", A, "لا معاملات معلّقة عليك", S.canWrite ? "inbox" : "tasks")}${wsCol("مواعيد قريبة", "cal", D, "لا مواعيد خلال الأسبوع", "cal")}</div></section>`; }

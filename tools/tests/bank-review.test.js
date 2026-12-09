@@ -71,5 +71,5 @@ test("الترحيل: definer بتحقق الصلاحية، سجل يُلحق ب
   assert.match(sql, /char_length\(note\) between 3 and 300/);
   const ret = sql.slice(sql.indexOf("returns table"), sql.indexOf("language plpgsql"));
   assert.doesNotMatch(ret, /\biban text\b/, "لا يعيد الآيبان الكامل");
-  assert.match(css, /@media \(max-width:640px\)/);
+  assert.match(css, /@media \(max-width:700px\)/);
 });

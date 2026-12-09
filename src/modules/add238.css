@@ -3,9 +3,9 @@
 .pc-bar.is-late{border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
 .pc-h{display:flex;align-items:center;gap:8px}
 .pc-h b{flex:1;font-family:var(--f-display);font-size:14.5px;font-weight:700;color:var(--primary)}
-.pc-n{font-size:12px;font-weight:700;color:var(--primary);background:var(--primary-soft);border-radius:999px;padding:1px 9px}
+.pc-n{font-size:var(--fs-xs);font-weight:700;color:var(--primary);background:var(--primary-soft);border-radius:var(--radius-pill);padding:1px 9px}
 .pc-steps{list-style:none;margin:0;padding:0;display:flex;gap:4px;counter-reset:none}
-.pc-s{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;text-align:center;font-size:12px;color:var(--muted)}
+.pc-s{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;text-align:center;font-size:var(--fs-xs);color:var(--muted)}
 .pc-s::before{content:"";position:absolute;top:13px;inset-inline-start:calc(50% + 15px);inset-inline-end:calc(-50% + 15px);height:2px;background:var(--line)}
 .pc-s:last-child::before{display:none}
 .pc-s.done::before{background:var(--primary)}
@@ -16,26 +16,26 @@
 .pc-s.now>i{border-color:var(--gold);background:var(--gold-soft);color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 22%,transparent)}
 .pc-s.now>span{color:var(--ink);font-weight:700}
 .pc-s.late>i{border-color:var(--bad);background:var(--bads);color:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 18%,transparent)}
-.pc-info{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);padding-top:8px;border-top:1px dashed var(--line)}
+.pc-info{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;font-size:var(--fs-sm);color:var(--muted);padding-top:8px;border-top:1px dashed var(--line)}
 .pc-info b{color:var(--ink)}
 .pc-cur{color:var(--ink)}
 .pc-late{color:var(--bad)!important}
 .pc-ok{color:var(--ok);font-weight:700}.pc-end{color:var(--muted);font-weight:600}
-.pc-here{font-size:12px;color:var(--primary);background:var(--primary-soft);border-radius:999px;padding:1px 9px}
+.pc-here{font-size:var(--fs-xs);color:var(--primary);background:var(--primary-soft);border-radius:var(--radius-pill);padding:1px 9px}
 .pc-go{margin-inline-start:auto;padding:6px 14px;font-size:13.5px}
-.pc-hum{margin:0;font-size:12px;color:var(--gold);font-weight:600}
+.pc-hum{margin:0;font-size:var(--fs-xs);color:var(--gold);font-weight:600}
 /* الرادار: سطر الخطوة والمسؤول فوق الإجراء */
-.pc-rd{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12.5px;color:var(--muted);padding:6px 10px;border-radius:8px;background:var(--surface-2)}
+.pc-rd{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12.5px;color:var(--muted);padding:6px 10px;border-radius:var(--radius-sm);background:var(--surface-2)}
 .pc-rd b{color:var(--ink);font-weight:600}
 /* الإحاطة: المسؤول تحت السبب، و«انتقل للمعالجة» بدل السهم */
-.rd-tx .pc-bw{font-size:12px;color:var(--primary);white-space:normal;overflow-wrap:anywhere}
-.pc-goi{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--primary);white-space:nowrap}
+.rd-tx .pc-bw{font-size:var(--fs-xs);color:var(--primary);white-space:normal;overflow-wrap:anywhere}
+.pc-goi{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-xs);font-weight:600;color:var(--primary);white-space:nowrap}
 .rd-li:hover .pc-goi{text-decoration:underline}
-@media (max-width:640px){
+@media (max-width:700px){
   .pc-steps{gap:2px}
-  .pc-s{font-size:11px}
+  .pc-s{font-size:var(--fs-2xs)}
   .pc-s>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .pc-go{width:100%;margin:4px 0 0}
   .pc-goi>span{display:none}
-  .pc-goi{font-size:18px;color:var(--muted)}
+  .pc-goi{font-size:var(--fs-xl);color:var(--muted)}
 }

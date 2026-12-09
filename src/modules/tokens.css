@@ -1,0 +1,185 @@
+/* =====================================================================
+   رموز التصميم لمنظومة «إنجاز» (v221): المصدر الوحيد للحقيقة
+   الهوية: «العاجي الملكي» مع الأخضر المؤسسي والذهبي الهادئ (لا تُغيَّر، تُحسَّن فقط).
+
+   الطبقات:
+   1) الألوان الأولية (--pal-*): قيم ثابتة لا تتغيّر بين الفاتح والداكن، تُستعمل بدل الألوان المكتوبة مباشرة.
+   2) الألوان الدلالية (--color-*): تتغيّر بين الفاتح والداكن. اكتب بها كل لون جديد.
+   3) السلالم: الخطوط (--fs-*)، المسافات (--space-*)، الزوايا (--radius-*)، الظلال (--shadow-*).
+   4) أسماء مستعارة قديمة (--bg و--ink و--primary و--mac-sh ...) تشير إلى الجديد، كي لا ينكسر شيء.
+      لا تعرّف أي متغير على :root في ملف آخر: اختبار design-tokens يرفض ذلك.
+
+   نقاط الكسر الموحدة (المتغيرات لا تعمل داخل @media، فهذه هي القيم المعتمدة الوحيدة، وتفرضها tools/tests/design-tokens.test.js):
+     xs   360px   جوال صغير جدًا                 @media (max-width:360px)
+     sm   560px   جوال                           @media (max-width:560px)
+     md   700px   حد وضع الجوال (الشريط السفلي)  @media (max-width:700px)   ومقابلها (min-width:701px)   [JS: innerWidth < 700]
+     md+  760px   شريط علوي مضغوط                @media (max-width:760px)   ومقابلها (min-width:761px)
+     md++ 820px   جوال أفقي / لوحي صغير          @media (max-width:820px)   ومقابلها (min-width:821px)   [JS: innerWidth < 820]
+     lg   900px   لوحي (تختفي القائمة الجانبية)  @media (max-width:900px)   ومقابلها (min-width:901px)
+     xl   1100px  حاسوب صغير                     @media (max-width:1100px)  ومقابلها (min-width:1101px)
+     2xl  1280px  حاسوب                          @media (max-width:1280px)  و(min-width:1280px)
+     شاشات واسعة فقط: (min-width:1500px) و(min-width:2100px)
+   وُحّدت في v221 (كانت 15 قيمة مختلفة): 420 و520 إلى 560، و600 و640 إلى 700، و720 و767 إلى 760، و819 إلى 820،
+   و(min-width) 768 إلى 761 و900 إلى 901 و1100 إلى 1101. رُفعت للأعلى غالبًا كي تبقى تعديلات الجوال سارية.
+   ===================================================================== */
+
+/* ---------- 1) الألوان الأولية الثابتة (لا تتغيّر بين الفاتح والداكن) ---------- */
+:root{
+  --pal-white:#FFFFFF; --pal-white-a05:rgba(255,255,255,.05); --pal-white-a06:rgba(255,255,255,.06); --pal-white-a07:rgba(255,255,255,.07);
+  --pal-white-a08:rgba(255,255,255,.08); --pal-white-a09:rgba(255,255,255,.09); --pal-white-a10:rgba(255,255,255,.10); --pal-white-a12:rgba(255,255,255,.12);
+  --pal-white-a14:rgba(255,255,255,.14); --pal-white-a16:rgba(255,255,255,.16); --pal-white-a22:rgba(255,255,255,.22); --pal-white-a30:rgba(255,255,255,.3);
+  --pal-black:#000000; --pal-black-a08:rgba(0,0,0,.08); --pal-black-a12:rgba(0,0,0,.12); --pal-black-a15:rgba(0,0,0,.15);
+  --pal-black-a18:rgba(0,0,0,.18); --pal-black-a20:rgba(0,0,0,.2); --pal-black-a25:rgba(0,0,0,.25); --pal-black-a28:rgba(0,0,0,.28);
+  --pal-black-a30:rgba(0,0,0,.3); --pal-black-a35:rgba(0,0,0,.35); --pal-black-a60:rgba(0,0,0,.6);
+  --pal-gray-04-a35:rgba(5,15,10,.35); --pal-gray-06-a55:rgba(10,20,16,.55); --pal-gray-10-a25:rgba(20,32,27,.25); --pal-gray-11:#1B1B1B;
+  --pal-gray-12:#1A2420; --pal-gray-12-2:#1F1F1F; --pal-gray-12-3:#1A221E; --pal-gray-15:#222B26;
+  --pal-gray-33:#4D5A54; --pal-gray-33-2:#555555; --pal-gray-38:#6B6558; --pal-gray-39:#5C6A63;
+  --pal-gray-51:#8F8877; --pal-gray-60:#999999; --pal-gray-86:#D9DFD9; --pal-gray-87:#DDDDDD;
+  --pal-gray-90:#E4E8E4; --pal-gray-92:#E6EFEB; --pal-gray-95:#EEF7F1; --pal-gray-97:#F7F7F7;
+  --pal-gold-25:#6B5313; --pal-gold-33:#A87800; --pal-gold-36:#B98A00; --pal-gold-44:#E0A100;
+  --pal-gold-47:#C9A227; --pal-gold-54:#D7A93A; --pal-gold-61:#E2BE55; --pal-gold-64:#D9B66E;
+  --pal-gold-78:#F0D9A0; --pal-gold-84:#F6E7B8; --pal-gold-84-2:#E3DCCB; --pal-gold-86:#E7E1D2;
+  --pal-gold-88:#ECE5D6; --pal-gold-89:#ECE6D8;
+  --pal-orange-27:#8A5A00; --pal-orange-48:#8A806D; --pal-orange-51:#B8924A; --pal-orange-61:#F2B544;
+  --pal-red-10:#2A0F0B; --pal-red-32:#8A241A; --pal-red-41:#B3261E; --pal-red-62:#E0685A;
+  --pal-red-62-a85:rgba(224,104,90,.85); --pal-red-88:#F4D4CF;
+  --pal-blue-53:#1DA1F2; --pal-blue-57:#4F5BD5; --pal-blue-57-2:#466EDC;
+  --pal-green-10-a08:rgba(10,40,28,.08); --pal-green-14:#0A3C2D; --pal-green-15-a12:rgba(18,58,44,.12); --pal-green-15-a18:rgba(18,58,44,.18);
+  --pal-green-17:#0B4D39; --pal-green-18:#0E4D3A; --pal-green-18-a70:rgba(14,77,58,.7); --pal-green-19:#0F5440;
+  --pal-green-20:#0B5A30; --pal-green-21:#006C35; --pal-green-23:#33413A; --pal-green-24:#1E5B2E;
+  --pal-green-29:#2B6B43; --pal-green-30:#1E7D5E; --pal-green-31:#2E6F55; --pal-green-32:#1A8A62;
+  --pal-green-39:#1FA855; --pal-green-39-2:#1FA675; --pal-green-39-a10:rgba(31,166,117,.10); --pal-green-70:#9CC9AB;
+  --pal-green-84:#C9E2D4;
+}
+
+:root{
+  /* ---------- 2) الألوان الدلالية: الوضع الفاتح ---------- */
+  --color-bg:#F4F6F3;              /* خلفية الصفحة */
+  --color-surface:#FFFFFF;         /* البطاقات واللوحات */
+  --color-surface-2:#EEF2EE;       /* سطح ثانوي: حقول، أزرار هادئة */
+  --color-band:#F4EFE4;            /* شريط عاجي (رؤوس الجداول والأقسام) */
+  --color-text:#11241D;            /* النص الأساسي */
+  --color-text-muted:#56655E;      /* نص ثانوي */
+  --color-text-subtle:#67736C;     /* نص خافت (تلميحات)؛ v243: كان #8A968F (2.8:1) فصار 4.6:1 على الخلفية (AA) */
+  --color-border:#E3E8E3;          /* الحدود */
+  --color-border-subtle:#EEF2EE;   /* فواصل داخلية */
+  --color-card-border:#E5EAE4;     /* v243: حدّ البطاقات الموحّد (add63.css) */
+  --color-focus:#0E6B4E;           /* v243: حلقة تركيز لوحة المفاتيح (6.5:1) */
+  --color-primary:#0E6B4E;         /* الأخضر المؤسسي */
+  --color-primary-strong:#0A3C2D;
+  --color-on-primary:#FFFFFF;
+  --color-primary-soft:#E2F0E8;
+  --color-accent:#8C6410;          /* الذهبي الهادئ */
+  --color-accent-soft:#F6EDD5;
+  --color-success:#1B7A4B;  --color-success-soft:#E3F3EA;
+  --color-warning:#8A5A00;  --color-warning-soft:#FBF0D4;
+  --color-danger:#B02A1E;   --color-danger-soft:#FBE4E0;
+  --color-info:#1F5FA8;     --color-info-soft:#E3EEFA;
+  --color-cat-1:#1C6B5C;    --color-cat-1-soft:#E1F0EC;   /* تصنيفات الأنشطة */
+  --color-cat-2:#8C6410;    --color-cat-2-soft:#F6EDD5;
+  --color-cat-3:#4E5D57;    --color-cat-3-soft:#ECEFEC;
+  --color-nav-bg:#FFFFFF;          /* القائمة الجانبية */
+  --color-nav-bg-2:#FFFFFF;
+  --color-nav-active:#0E4D3A;
+  --color-nav-text:#1C1A15;
+  --color-nav-muted:#5E574A;
+  --color-nav-label:#736A58;        /* v243: عناوين مجموعات القائمة (كانت 3.6:1، صارت 5:1) */
+  --color-glass:rgba(250,247,240,.72);
+
+  /* ---------- 3) الظلال (نظام واحد) ---------- */
+  --shadow-xs:0 1px 2px rgba(40,30,10,.04);
+  --shadow-card:0 1px 2px rgba(17,36,29,.04),0 6px 18px -10px rgba(17,36,29,.12); /* v243: ظل البطاقات الموحّد الأنعم */
+  --shadow-sm:0 1px 2px rgba(17,36,29,.05),0 4px 16px rgba(17,36,29,.05);
+  --shadow-md:0 2px 4px rgba(17,36,29,.06),0 12px 32px rgba(17,36,29,.08);
+  --shadow-hover:0 2px 4px rgba(40,30,10,.05),0 22px 40px -26px rgba(40,30,10,.38);
+  --shadow-hairline:0 0 0 .5px rgba(40,30,10,.1);
+  --shadow-raised:0 0 0 .5px rgba(40,30,10,.08),0 1px 2px rgba(40,30,10,.04),0 10px 28px -14px rgba(40,30,10,.18);
+  --shadow-raised-hover:0 0 0 .5px rgba(40,30,10,.1),0 2px 4px rgba(40,30,10,.05),0 18px 40px -18px rgba(40,30,10,.26);
+  --focus-ring:0 0 0 3.5px color-mix(in srgb,var(--color-primary) 28%,transparent);
+  --focus-ring-soft:0 0 0 3px color-mix(in srgb,var(--color-primary) 22%,transparent);
+
+  /* ---------- 3) الخطوط ---------- */
+  --font-body:"Noto Kufi Arabic","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --font-display:"Noto Kufi Arabic","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --fs-2xs:11px;   /* شارات وتلميحات */
+  --fs-xs:12px;    /* تسميات صغيرة */
+  --fs-sm:13px;    /* نص ثانوي، جداول */
+  --fs-md:14px;    /* نص الواجهة */
+  --fs-lg:16px;    /* عناوين البطاقات، الحقول على الجوال */
+  --fs-xl:18px;    /* عناوين الأقسام */
+  --fs-2xl:22px;   /* عنوان الصفحة */
+  --fs-body:14.5px;  /* قديم خارج السلم: نص المتن (يُرحَّل لاحقًا إلى --fs-md) */
+  --fs-label:12.5px; /* قديم خارج السلم: تسميات الحقول (يُرحَّل لاحقًا إلى --fs-xs) */
+  --icon-size:16px;
+
+  /* ---------- 3) المسافات والزوايا ---------- */
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px; --space-6:32px; --space-7:48px;
+  --radius-xs:4px; --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-xl:20px; --radius-pill:999px;
+
+  /* ---------- 4) أسماء مستعارة قديمة (لا تضف قيمًا هنا، فقط var) ---------- */
+  --bg:var(--color-bg); --surface:var(--color-surface); --surface-2:var(--color-surface-2); --band:var(--color-band);
+  --ink:var(--color-text); --muted:var(--color-text-muted); --n1:var(--color-text-muted); --n2:var(--color-text-subtle);
+  --line:var(--color-border); --n3:var(--color-border); --line-2:var(--color-border-subtle);
+  --primary:var(--color-primary); --primary-2:var(--color-primary-strong); --primary-ink:var(--color-on-primary); --primary-soft:var(--color-primary-soft);
+  --gold:var(--color-accent); --gold-soft:var(--color-accent-soft);
+  --ok:var(--color-success); --oks:var(--color-success-soft); --warn:var(--color-warning); --warns:var(--color-warning-soft);
+  --bad:var(--color-danger); --bads:var(--color-danger-soft); --info:var(--color-info); --infos:var(--color-info-soft);
+  --t1:var(--color-cat-1); --t1s:var(--color-cat-1-soft); --t2:var(--color-cat-2); --t2s:var(--color-cat-2-soft); --t3:var(--color-cat-3); --t3s:var(--color-cat-3-soft);
+  --side:var(--color-nav-bg); --side-2:var(--color-nav-bg-2); --side-hi:var(--color-nav-active); --side-ink:var(--color-nav-text); --side-muted:var(--color-nav-muted);
+  --mac-glass:var(--color-glass);
+  --shadow-s:var(--shadow-xs); --shadow:var(--shadow-sm); --sh-1:var(--shadow-sm); --sh-2:var(--shadow-md); --shadow-h:var(--shadow-hover);
+  --mac-hair:var(--shadow-hairline); --mac-sh:var(--shadow-raised); --mac-sh-h:var(--shadow-raised-hover); --mac-focus:var(--focus-ring); --ring:var(--focus-ring-soft);
+  --f-body:var(--font-body); --f-display:var(--font-display);
+  --t-h1:var(--fs-2xl); --t-h2:var(--fs-xl); --t-h3:var(--fs-lg); --t-body:var(--fs-body); --t-label:var(--fs-label); --ic:var(--icon-size);
+  --s1:var(--space-1); --s2:var(--space-2); --s3:var(--space-3); --s4:var(--space-4); --s5:var(--space-5); --s6:var(--space-6);
+  --r-s:var(--radius-sm); --r:var(--radius-lg); --r-l:var(--radius-lg); --mac-r:var(--radius-md); --mac-rs:var(--radius-sm);
+}
+
+/* ---------- 2) الألوان الدلالية: الوضع الداكن (مختار يدويًا، أو من النظام ما لم يُختر الفاتح) ---------- */
+:root[data-theme="dark"]{
+  --color-bg:#0C1411; --color-surface:#131E19; --color-surface-2:#18261F; --color-band:#1C2420;
+  --color-text:#E5EEE9; --color-text-muted:#A3B5AB; --color-text-subtle:#7F938A;
+  --color-border:#24352C; --color-border-subtle:#1C2B24;
+  --color-card-border:#22332A; --color-focus:#6CCBA3;
+  --color-primary:#3DB487; --color-primary-strong:#5BB892; --color-on-primary:#06140E; --color-primary-soft:#163528;
+  --color-accent:#E0B858; --color-accent-soft:#33290F;
+  --color-success:#5CCB95; --color-success-soft:#14301F;
+  --color-warning:#E8B84A; --color-warning-soft:#33290F;
+  --color-danger:#F28B7D;  --color-danger-soft:#3A1A16;
+  --color-info:#8DB8F2;    --color-info-soft:#132A40;
+  --color-cat-1:#6CC7B0; --color-cat-1-soft:#12302A; --color-cat-2:#E0B858; --color-cat-2-soft:#33290F; --color-cat-3:#B7C4BD; --color-cat-3-soft:#1E2A25;
+  --color-nav-bg:#121815; --color-nav-bg-2:#121815; --color-nav-active:#0E4D3A; --color-nav-text:#ECE6D8; --color-nav-muted:#A39B88; --color-nav-label:#A39B88;
+  --color-glass:rgba(22,28,25,.7);
+  --shadow-xs:none;
+  --shadow-card:0 1px 2px rgba(0,0,0,.28),0 8px 22px -12px rgba(0,0,0,.5);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.22);
+  --shadow-md:0 2px 4px rgba(0,0,0,.35),0 12px 32px rgba(0,0,0,.35);
+  --shadow-hover:0 2px 4px rgba(0,0,0,.4),0 22px 40px -26px rgba(0,0,0,.7);
+  --shadow-hairline:0 0 0 .5px rgba(255,255,255,.08);
+  --shadow-raised:0 0 0 .5px rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.4),0 12px 30px -14px rgba(0,0,0,.6);
+  --shadow-raised-hover:0 0 0 .5px rgba(255,255,255,.1),0 2px 4px rgba(0,0,0,.45),0 20px 44px -18px rgba(0,0,0,.75);
+}
+/* الداكن من إعداد الجهاز: القيم نفسها (كان النظامان المتوازيان يعطيان ظلال الفاتح هنا، وُحّدت في v221) */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="dark"]){
+  --color-bg:#0C1411; --color-surface:#131E19; --color-surface-2:#18261F; --color-band:#1C2420;
+  --color-text:#E5EEE9; --color-text-muted:#A3B5AB; --color-text-subtle:#7F938A;
+  --color-border:#24352C; --color-border-subtle:#1C2B24;
+  --color-card-border:#22332A; --color-focus:#6CCBA3;
+  --color-primary:#3DB487; --color-primary-strong:#5BB892; --color-on-primary:#06140E; --color-primary-soft:#163528;
+  --color-accent:#E0B858; --color-accent-soft:#33290F;
+  --color-success:#5CCB95; --color-success-soft:#14301F;
+  --color-warning:#E8B84A; --color-warning-soft:#33290F;
+  --color-danger:#F28B7D;  --color-danger-soft:#3A1A16;
+  --color-info:#8DB8F2;    --color-info-soft:#132A40;
+  --color-cat-1:#6CC7B0; --color-cat-1-soft:#12302A; --color-cat-2:#E0B858; --color-cat-2-soft:#33290F; --color-cat-3:#B7C4BD; --color-cat-3-soft:#1E2A25;
+  --color-nav-bg:#121815; --color-nav-bg-2:#121815; --color-nav-active:#0E4D3A; --color-nav-text:#ECE6D8; --color-nav-muted:#A39B88; --color-nav-label:#A39B88;
+  --color-glass:rgba(22,28,25,.7);
+  --shadow-xs:none;
+  --shadow-card:0 1px 2px rgba(0,0,0,.28),0 8px 22px -12px rgba(0,0,0,.5);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.22);
+  --shadow-md:0 2px 4px rgba(0,0,0,.35),0 12px 32px rgba(0,0,0,.35);
+  --shadow-hover:0 2px 4px rgba(0,0,0,.4),0 22px 40px -26px rgba(0,0,0,.7);
+  --shadow-hairline:0 0 0 .5px rgba(255,255,255,.08);
+  --shadow-raised:0 0 0 .5px rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.4),0 12px 30px -14px rgba(0,0,0,.6);
+  --shadow-raised-hover:0 0 0 .5px rgba(255,255,255,.1),0 2px 4px rgba(0,0,0,.45),0 20px 44px -18px rgba(0,0,0,.75);
+}}

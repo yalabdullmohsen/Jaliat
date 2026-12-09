@@ -72,6 +72,6 @@ test("ترحيل kb_items: RLS بالقسم، إضافة وتعديل للمدي
   assert.match(sql, /'admin','editor'/); assert.doesNotMatch(sql, /for delete/i); assert.match(sql, /التراجع/); assert.match(sql, /drop table if exists public\.kb_items/);
   assert.match(sql, /revoke all on public\.kb_items from anon/);
   for (const f of ["render", "vComm", "khForm", "listForm", "actForm", "palAll"]) assert.match(js, new RegExp(`const _${f}232 = ${f};\\s*\\n?${f} = function`), f);
-  assert.doesNotMatch(js, /<style/i); assert.match(css, /@media \(max-width:640px\)/);
+  assert.doesNotMatch(js, /<style/i); assert.match(css, /@media \(max-width:700px\)/);
   assert.doesNotMatch(js, /\.delete\(/, "لا حذف");
 });

@@ -1,0 +1,89 @@
+/* ================= v243: طبقة المكوّنات المشتركة (النقلة البصرية) =================
+   آخر طبقة في الحزمة: قواعد عامة للمكوّنات المشتركة تسري على كل الشاشات، بالرموز من tokens.css وحدها.
+   الهوية «العاجي الملكي» (أخضر مؤسسي وذهبي هادئ) كما هي؛ التحسين في الهرمية والإيقاع والحالات وإمكانية الوصول. */
+
+/* ---------- 1) هرمية الطباعة ---------- */
+#title{font-family:var(--font-display);font-weight:800;letter-spacing:-.01em;color:var(--color-text)}
+@media (min-width:761px){#title{font-size:var(--fs-2xl);line-height:1.3}}
+:root .panel-h h3,:root .panel-h>b{font-size:var(--fs-lg);font-weight:700;color:var(--color-text);letter-spacing:-.005em;line-height:1.45}
+:root .panel-h .s,:root .panel-h small{color:var(--color-text-muted);font-weight:500}
+.panel-h{min-height:52px}
+#view h2{letter-spacing:-.01em}
+
+/* ---------- 2) البطاقات: الحدّ والظل والزاوية من رموز --color-card-border و--shadow-card و--radius-md (الطبقة المرجعية add63.css) ---------- */
+:root .panel>.list>.empty,:root .panel>.panel-b>.empty{margin:0}
+
+/* ---------- 3) الأزرار: أحجام وحالات موحّدة ---------- */
+:root .btn{min-height:38px;border-radius:var(--radius-sm);font-weight:600;gap:var(--space-2);
+  transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s,transform .08s}
+:root .btn:not(.btn-primary):not(.btn-ghost):not(.btn-danger){background:var(--color-surface);border-color:var(--color-border);color:var(--color-text)}
+:root .btn:not(.btn-primary):not(.btn-ghost):not(.btn-danger):hover{border-color:color-mix(in srgb,var(--color-primary) 45%,var(--color-border));background:var(--color-surface-2)}
+:root .btn-primary{background:var(--color-primary);border-color:var(--color-primary);color:var(--color-on-primary);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--pal-white) 14%,transparent),var(--shadow-xs)}
+:root .btn-primary:hover{border-color:var(--color-primary-strong);filter:none}
+:root .btn:not(:disabled):active{transform:translateY(1px)}
+:root .btn:disabled,:root .btn[disabled],:root .btn[aria-disabled="true"]{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none;filter:none}
+.top .btn{min-height:0}
+
+/* ---------- 4) الشرائح والشارات ---------- */
+:root .chip{font-size:var(--fs-xs);font-weight:600;line-height:1.55;padding:2px 9px;letter-spacing:0}
+:root .chip.ok{background:var(--color-success-soft);color:var(--color-success)}
+:root .chip.warn{background:var(--color-warning-soft);color:var(--color-warning)}
+:root .chip.bad{background:var(--color-danger-soft);color:var(--color-danger)}
+
+/* ---------- 5) بطاقات الحالة .check: ألوانها الدلالية (كانت محايدة بسبب طبقة الأسطح) ---------- */
+:root .check.ok,:root .check.warn,:root .check.bad{border:1px solid var(--chk-line);border-inline-start:3px solid var(--chk);background:var(--chk-soft)}
+:root .check.ok{--chk:var(--color-success);--chk-soft:var(--color-success-soft);--chk-line:color-mix(in srgb,var(--color-success) 22%,var(--color-border))}
+:root .check.warn{--chk:var(--color-warning);--chk-soft:var(--color-warning-soft);--chk-line:color-mix(in srgb,var(--color-warning) 22%,var(--color-border))}
+:root .check.bad{--chk:var(--color-danger);--chk-soft:var(--color-danger-soft);--chk-line:color-mix(in srgb,var(--color-danger) 22%,var(--color-border))}
+:root .check.ok>b,:root .check.warn>b,:root .check.bad>b{color:var(--chk)}
+:root .check.ok>span,:root .check.warn>span,:root .check.bad>span{color:var(--color-text)}
+
+/* ---------- 6) حالات الفراغ والتحميل والخطأ ---------- */
+:root .empty{color:var(--color-text-muted);font-size:var(--fs-sm);line-height:1.7}
+:root .panel>.empty:only-child,:root .card>.empty:only-child,:root .list>.empty:only-child,:root #view>.empty{padding:28px 18px}
+:root .panel>.empty:only-child::before,:root .card>.empty:only-child::before,:root .list>.empty:only-child::before,:root #view>.empty::before{
+  content:"";display:block;width:34px;height:34px;margin:0 auto 10px;border-radius:50%;
+  background:radial-gradient(circle,var(--color-surface) 0 5px,transparent 5.5px),var(--color-primary-soft)}
+.loading{display:flex;flex-direction:column;align-items:center;gap:12px}
+.loading::before{content:"";width:26px;height:26px;border-radius:50%;border:2.5px solid var(--color-primary-soft);border-top-color:var(--color-primary);animation:ld243 .8s linear infinite}
+@keyframes ld243{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.loading::before{animation-duration:2.4s}}
+div.err:not(:empty):not([hidden]),p.err:not(:empty):not([hidden]){background:var(--color-danger-soft);border:1px solid color-mix(in srgb,var(--color-danger) 25%,var(--color-border));border-radius:var(--radius-sm);padding:8px 12px;color:var(--color-danger)}
+
+/* ---------- 7) الجداول: رأس هادئ وتمييز الصف ---------- */
+:root tbody tr{transition:background-color .12s}
+:root tbody tr:hover>td{background:color-mix(in srgb,var(--color-primary-soft) 45%,transparent)}
+
+/* ---------- 8) تركيز لوحة المفاتيح ظاهر (إمكانية الوصول) ---------- */
+:root :focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+:root .f:focus-visible,:root input:focus-visible,:root select:focus-visible,:root textarea:focus-visible{outline:2px solid var(--color-focus);outline-offset:1px}
+:root summary:focus-visible{border-radius:var(--radius-sm)}
+
+/* ---------- 9) زر البحث في الشريط العلوي بين 561 و760: كان «حبة فارغة» ---------- */
+@media (max-width:760px){
+  .top .finder{width:auto;padding-inline:12px;justify-content:flex-start;gap:8px}
+  .top .finder>span:not(.kbd){display:block;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--fs-sm)}
+}
+@media (max-width:560px){:root .top .finder>span:not(.kbd){display:none}}
+
+/* ---------- 10) «المزيد من الرئيسية» (add243.js) ---------- */
+#view>details.hm{margin:0 0 14px;background:var(--color-surface);border:1px solid var(--color-card-border);border-radius:var(--radius-md);box-shadow:var(--shadow-card)}
+#view>details.hm[hidden]{display:none}
+.hm-s{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;list-style:none;border-radius:var(--radius-md)}
+.hm-s::-webkit-details-marker{display:none}
+.hm-s:hover{background:var(--color-surface-2)}
+.hm-t{flex:1;min-width:0;display:grid;gap:2px}
+.hm-t b{font-size:var(--fs-lg);font-weight:700;color:var(--color-text)}
+.hm-l{color:var(--color-text-muted);font-size:var(--fs-xs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-n{background:var(--color-accent-soft);color:var(--color-accent)}
+.hm-c{width:20px;height:20px;flex:none;color:var(--color-text-muted);transition:transform .2s}
+details.hm[open]>.hm-s .hm-c{transform:rotate(180deg)}
+details.hm[open]>.hm-s{border-bottom:1px solid var(--color-border-subtle);border-radius:var(--radius-md) var(--radius-md) 0 0}
+.hm-b{display:flex;flex-direction:column;gap:14px;padding:14px}
+#view .hm-b>*{margin:0}
+@media (max-width:700px){.hm-s{padding:12px 14px}.hm-b{padding:10px;gap:10px}}
+
+/* ---------- 11) إيقاع الرئيسية: مسافة واحدة بين الأقسام، ولا عمود فارغ في الشبكة ---------- */
+body[data-view="home"] #view>*{margin-block:0}
+.home-grid>.home-col:not(:has(>:not(.ht-hide))){display:none}
