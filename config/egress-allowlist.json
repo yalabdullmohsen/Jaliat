@@ -1,0 +1,114 @@
+{
+ "_doc": "الخدمات الخارجية المعتمدة لاتصال الواجهة ودوال الخادم. أي نطاق غير مدرج يُرفض في الاختبار (tools/tests/egress.test.js) وفي الواجهة (add242). التعديل بقرار المالك فقط.",
+ "approved": [
+  {
+   "host": "nybuospfwbbtejvjivhd.supabase.co",
+   "service": "Supabase (الخلفية)",
+   "data": "بيانات النظام وفق RLS"
+  },
+  {
+   "host": "cdnjs.cloudflare.com",
+   "service": "مكتبات واجهة (XLSX وغيرها)",
+   "data": "لا بيانات"
+  },
+  {
+   "host": "cdn.jsdelivr.net",
+   "service": "مكتبة supabase-js",
+   "data": "لا بيانات"
+  },
+  {
+   "host": "fonts.googleapis.com",
+   "service": "خطوط",
+   "data": "لا بيانات"
+  },
+  {
+   "host": "fonts.gstatic.com",
+   "service": "خطوط",
+   "data": "لا بيانات"
+  },
+  {
+   "host": "ipcsystem.org",
+   "service": "شريك الوزارة (ipc-forward)",
+   "data": "طلبات علمني الإسلام — تكامل معتمد"
+  },
+  {
+   "host": "graph.microsoft.com",
+   "service": "OneDrive (حساب الوزارة)",
+   "data": "ملفات القسم — تكامل معتمد"
+  },
+  {
+   "host": "login.microsoftonline.com",
+   "service": "OneDrive مصادقة",
+   "data": "مصادقة"
+  },
+  {
+   "host": "graph.facebook.com",
+   "service": "واتساب للأعمال",
+   "data": "رسائل القسم — تكامل معتمد"
+  },
+  {
+   "host": "nybuospfwbbtejvjivhd.storage.supabase.co",
+   "service": "Supabase التخزين",
+   "data": "ملفات النظام"
+  },
+  {
+   "host": "m365.cloud.microsoft",
+   "service": "Microsoft 365 Copilot (حساب الوزارة)",
+   "data": "يرسل نصوصًا يختارها الموظف — يحتاج تأكيد اعتماد المالك"
+  },
+  {
+   "host": "wa.me",
+   "service": "روابط واتساب (يفتحها الموظف)",
+   "data": "لا إرسال آلي"
+  },
+  {
+   "host": "web.whatsapp.com",
+   "service": "واتساب ويب (يفتحه الموظف)",
+   "data": "لا إرسال آلي"
+  },
+  {
+   "host": "watheqa.awqaf.gov.kw",
+   "service": "نظام وثيقة الحكومي",
+   "data": "روابط"
+  },
+  {
+   "host": "eservices-cp.awqaf.gov.kw",
+   "service": "الخدمات الإلكترونية للوزارة",
+   "data": "روابط"
+  },
+  {
+   "host": "yalabdullmohsen.github.io",
+   "service": "صفحات المشروع",
+   "data": "لا بيانات"
+  },
+  {
+   "host": "esm.sh",
+   "service": "حزم دوال الخادم",
+   "data": "لا بيانات"
+  },
+  {
+   "host": "www.w3.org",
+   "service": "مساحات أسماء SVG",
+   "data": "لا اتصال"
+  }
+ ],
+ "blocked": [
+  {
+   "host": "generativelanguage.googleapis.com",
+   "reason": "Gemini — موقوف بقرار أمني 10/12/2026"
+  },
+  {
+   "host": "api.openai.com",
+   "reason": "ذكاء خارجي غير معتمد"
+  },
+  {
+   "host": "api.anthropic.com",
+   "reason": "ذكاء خارجي غير معتمد"
+  }
+ ],
+ "disabled_functions": [
+  "ai",
+  "doc-read",
+  "sermon-transcribe"
+ ]
+}

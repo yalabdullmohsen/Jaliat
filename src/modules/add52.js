@@ -12,7 +12,7 @@ const b64of = f => new Promise((ok, no) => { const r = new FileReader(); r.onloa
 async function prSmall(f){ if (!f.type.startsWith("image/") || f.size < 4e5 || typeof compressImg !== "function") return f; try { const { blob } = await compressImg(f, 1600, .78); return new File([blob], f.name, { type:"image/jpeg" }); } catch (_) { return f; } }
 function prSt(t, cls){ const e = $("#pr-st"); if (!e) return; e.hidden = !t; e.className = "pr-st " + (cls || ""); e.innerHTML = t || ""; }
 async function prRead(body){ if (PR.busy) return; PR.busy = true; prSt(`<span class="spin"></span> يقرأ الذكاء الاصطناعي الكتاب… (ثوانٍ)`);
-  try { const { data, error } = await Promise.race([sb.functions.invoke("doc-read", { body }), new Promise((_, no) => setTimeout(() => no(new Error("تأخرت القراءة أكثر من دقيقة، أعد المحاولة أو عبّئ يدوياً")), 60000))]); if (error || data?.error) throw new Error(data?.error || (await error?.context?.json?.().catch(() => null))?.error || error?.message);
+  try { const { data, error } = await Promise.race([Promise.resolve({ data:null, error:{ message:"القراءة الآلية للمستندات موقوفة بقرار أمني (10/12/2026)؛ عبّئ الحقول يدويًا" } }) /* v242: كانت doc-read → Gemini */, new Promise((_, no) => setTimeout(() => no(new Error("تأخرت القراءة أكثر من دقيقة، أعد المحاولة أو عبّئ يدوياً")), 60000))]); if (error || data?.error) throw new Error(data?.error || (await error?.context?.json?.().catch(() => null))?.error || error?.message);
     PR.meta = data; PR.items = (data.items || []).filter(x => x && (x.sheikh || x.mosque));
     if (!PR.items.length) { prSt("لم أجد في الكتاب بيانات درس (شيخ أو مسجد). عبّئ الحقول يدوياً.", "warn"); return; }
     prFill(0); const box = $("#pr-items");

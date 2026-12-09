@@ -1,0 +1,20 @@
+/* ضابط الاتصالات الخارجية: أي نطاق غير معتمد في الواجهة أو دوال الخادم يُفشل البناء؛ ولا عودة لإرسال البيانات لذكاء خارجي */
+const test = require("node:test"), assert = require("node:assert"), fs = require("fs"), path = require("path");
+const ROOT = path.join(__dirname, "../.."), CFG = JSON.parse(fs.readFileSync(path.join(ROOT, "config/egress-allowlist.json"), "utf8"));
+const OK = new Set(CFG.approved.map(a => a.host)), BAD = CFG.blocked.map(b => b.host);
+const files = [...fs.readdirSync(path.join(ROOT, "src/modules")).filter(f => f.endsWith(".js")).map(f => "src/modules/" + f), "src/index.html",
+  ...fs.readdirSync(ROOT).filter(f => /^portal.*\.(js|html)$/.test(f)),
+  ...fs.readdirSync(path.join(ROOT, "supabase/functions")).filter(d => fs.existsSync(path.join(ROOT, "supabase/functions", d, "index.ts"))).map(d => `supabase/functions/${d}/index.ts`)];
+test("كل نطاق خارجي في المصدر معتمد في config/egress-allowlist.json", () => {
+  const bad = [];
+  for (const f of files) { const s = fs.readFileSync(path.join(ROOT, f), "utf8"); for (const m of s.matchAll(/https?:\/\/([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g)) if (!OK.has(m[1])) bad.push(`${f}: ${m[1]}`); }
+  assert.deepEqual([...new Set(bad)], [], "نطاقات غير معتمدة");
+});
+test("لا اتصال بخدمات الذكاء المحظورة ولا استدعاء للدوال الموقوفة", () => {
+  for (const f of files) { const s = fs.readFileSync(path.join(ROOT, f), "utf8");
+    for (const h of BAD) assert.ok(!s.includes(h), `${f} يتصل بـ ${h}`);
+    for (const fn of CFG.disabled_functions) assert.ok(!s.includes(`invoke("${fn}"`), `${f} يستدعي الدالة الموقوفة ${fn}`); }
+});
+test("الدوال الموقوفة منشورة بنسخة ترفض (410) بلا أي fetch", () => {
+  for (const fn of CFG.disabled_functions) { const s = fs.readFileSync(path.join(ROOT, `supabase/functions/${fn}/index.ts`), "utf8"); assert.match(s, /status: 410/); assert.ok(!/fetch\(/.test(s), fn); }
+});

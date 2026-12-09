@@ -3,9 +3,8 @@
    المخرج اقتراح فقط يعتمده الموظف، والفشل رسالة هادئة ولا يوقف شيئًا. */
 const AI_QUIET = "المساعد الذكي غير متاح الآن، والمنصة تعمل كالمعتاد.";
 async function aiCall(kind, input){
-  const { data, error } = await sb.functions.invoke("ai", { body:{ kind, input } });
-  if (error) { console.warn("ai", kind, error); return { ok:false, msg:AI_QUIET }; }
-  return data && typeof data === "object" ? data : { ok:false, msg:AI_QUIET };
+  /* v242: المساعد الخارجي (Gemini) موقوف بقرار أمني 10/12/2026 — لا اتصال بالشبكة؛ البديل المساعد المحلي (add234) */
+  return { ok:false, msg:"المساعد الخارجي موقوف بقرار أمني؛ استخدم زر «المساعد» المحلي (بلا إرسال بيانات)." };
 }
 // أيقونة المساعد (شرارة SVG) تُضاف دائمًا قبل التسمية النصية، والتسمية تُهرَّب وحدها
 const aiBtn = (attrs, label = "", title = "اقتراح من المساعد الذكي") => `<button type="button" class="btn btn-ghost ai-btn" ${attrs} title="${esc(title)}" aria-label="${esc(title)}">${ei("spark")}${esc(label)}</button>`;
