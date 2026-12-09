@@ -30,20 +30,20 @@ function vCopilot(){
 function brPrime(){
   if (BR.primed) return; BR.primed = true;
   const intro = "أنا موظف في قسم الجاليات ورعاية المهتدين وطلبة البعوث بوزارة الشؤون الإسلامية. هذه بيانات «نظام أنشطة الجاليات» المفتوح أمامي الآن (الأنشطة والمساجد والجاليات والمحاضرون والحالات والتعارضات). اعتمد عليها في كل إجاباتك القادمة في هذه المحادثة، وعندما أقول «النظام» أو أسأل عن نشاط أو جالية أو مسجد أو محاضر فأقصد هذه البيانات. لا تلخصها الآن، ورد فقط بعبارة: «تم استلام بيانات النظام ✓، اسألني ما تشاء».";
-  const f = $("#br-frame"); if (f) f.contentWindow.postMessage({ type:"jaliyat-ask", text:`${intro}\n\n${cpData("", 14000)}` }, "https://m365.cloud.microsoft");
+  const f = $("#br-frame"); if (f) cpSuspended(f, { type:"jaliyat-ask", text:`${intro}\n\n${cpData("", 14000)}` }, "https://m365.cloud.microsoft");
 }
 function brSend(q, withData){
   q = String(q || "").trim(); if (!q) return toast("اكتب سؤالك أولاً");
   const text = withData && !BR.primed ? `${q}\n\n${cpData(q)}` : q;
   const f = $("#br-frame"); if (!f) return;
   if (!BR.ready) { BR.queue.push(text); $("#br-st").textContent = "سيُرسل فور جاهزية Copilot…"; return; }
-  f.contentWindow.postMessage({ type:"jaliyat-ask", text }, "https://m365.cloud.microsoft");
+  cpSuspended(f, { type:"jaliyat-ask", text }, "https://m365.cloud.microsoft");
   const qi = $("#br-q"); if (qi) qi.value = "";
   $("#br-st").textContent = "أُرسل السؤال، الرد يظهر في Copilot";
 }
 window.addEventListener("message", e => {
   if (!/^https:\/\/m365\.cloud\.microsoft$/.test(e.origin)) return;
-  if (e.data?.type === "jaliyat-copilot-ready") { BR.ready = true; const st = $("#br-st"); if (st) st.textContent = "Copilot جاهز ويعرف بيانات النظام"; brPrime(); const f = $("#br-frame"); while (BR.queue.length && f) f.contentWindow.postMessage({ type:"jaliyat-ask", text:BR.queue.shift() }, "https://m365.cloud.microsoft"); }
+  if (e.data?.type === "jaliyat-copilot-ready") { BR.ready = true; const st = $("#br-st"); if (st) st.textContent = "Copilot جاهز ويعرف بيانات النظام"; brPrime(); const f = $("#br-frame"); while (BR.queue.length && f) cpSuspended(f, { type:"jaliyat-ask", text:BR.queue.shift() }, "https://m365.cloud.microsoft"); }
   if (e.data?.type === "jaliyat-copilot-error") { const st = $("#br-st"); if (st) st.textContent = "سجّل دخولك في Copilot داخل الإطار إن طُلب منك"; }
 });
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return;

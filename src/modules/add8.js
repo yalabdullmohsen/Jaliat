@@ -23,8 +23,8 @@ let PRIME_MSG = "مرفق ملف «بيانات نظام إنجاز» المفت
 brPrime = function(){
   if (BR.primed) return; BR.primed = true;
   const f = $("#br-frame"); if (!f) return;
-  if (brV() >= 1.1) f.contentWindow.postMessage({ type:"jaliyat-ask", text:PRIME_MSG, file:{ name:`بيانات-نظام-الجاليات-${TODAY}.md`, content:sysMarkdown(), type:"text/markdown" } }, "https://m365.cloud.microsoft");
-  else { const intro = PRIME_MSG.replace("مرفق ملف «بيانات نظام إنجاز»", "هذه بيانات «نظام أنشطة الجاليات»"); f.contentWindow.postMessage({ type:"jaliyat-ask", text:`${intro}\n\n${cpData("", 14000)}` }, "https://m365.cloud.microsoft"); }
+  if (brV() >= 1.1) cpSuspended(f, { type:"jaliyat-ask", text:PRIME_MSG, file:{ name:`بيانات-نظام-الجاليات-${TODAY}.md`, content:sysMarkdown(), type:"text/markdown" } }, "https://m365.cloud.microsoft");
+  else { const intro = PRIME_MSG.replace("مرفق ملف «بيانات نظام إنجاز»", "هذه بيانات «نظام أنشطة الجاليات»"); cpSuspended(f, { type:"jaliyat-ask", text:`${intro}\n\n${cpData("", 14000)}` }, "https://m365.cloud.microsoft"); }
   const st = $("#br-st"); if (st) st.textContent = brV() >= 1.1 ? "جارٍ إرفاق ملف بيانات النظام لـ Copilot…" : "جارٍ إرسال بيانات النظام…";
 };
 BR.last = "";
@@ -57,7 +57,7 @@ async function brSave(kind){
   if (BR.last) return send(BR.last);
   const f = $("#br-frame"); if (!f) return;
   const once = e => { if (e.origin === "https://m365.cloud.microsoft" && e.data?.type === "jaliyat-last") { window.removeEventListener("message", once); if (e.data.text) send(e.data.text); else toast("لا يوجد رد بعد"); } };
-  window.addEventListener("message", once); f.contentWindow.postMessage({ type:"jaliyat-get-last" }, "https://m365.cloud.microsoft");
+  window.addEventListener("message", once); cpSuspended(f, { type:"jaliyat-get-last" }, "https://m365.cloud.microsoft");
 }
 /* "ask Copilot about this" from any record */
 function askAbout(text){ BR.pending = text; if (S.view !== "copilot") { closeDrawer(); go("copilot"); } else { brSend(text, false); BR.pending = ""; } }

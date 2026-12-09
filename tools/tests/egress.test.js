@@ -18,3 +18,10 @@ test("لا اتصال بخدمات الذكاء المحظورة ولا استد
 test("الدوال الموقوفة منشورة بنسخة ترفض (410) بلا أي fetch", () => {
   for (const fn of CFG.disabled_functions) { const s = fs.readFileSync(path.join(ROOT, `supabase/functions/${fn}/index.ts`), "utf8"); assert.match(s, /status: 410/); assert.ok(!/fetch\(/.test(s), fn); }
 });
+test("إرسال بيانات إنجاز إلى Copilot معلّق: كل الإرسال يمر عبر cpSuspended والتعليق مفعّل", () => {
+  const dir = path.join(ROOT, "src/modules");
+  for (const f of fs.readdirSync(dir).filter(f => f.endsWith(".js"))) { const s = fs.readFileSync(path.join(dir, f), "utf8");
+    assert.ok(!/contentWindow\.postMessage\(\s*\{\s*type:\s*"jaliyat-ask"/.test(s), `${f}: إرسال مباشر لـCopilot`);
+    assert.ok(!/postMessage\([^)]*cpData\(/.test(s) || f === "add245.js", `${f}: بيانات النظام تُرسل مباشرة`); }
+  assert.match(fs.readFileSync(path.join(dir, "add245.js"), "utf8"), /const CP_SUSPENDED = true;/);
+});

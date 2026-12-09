@@ -48,7 +48,7 @@ function brPump(){
   const f = $("#br-frame"); if (!f || !BR.ready || BR.busy || !BR.q.length) return;
   BR.busy = true; const m = BR.q.shift();
   if (m.intake) { INTAKE.waiting = true; INTAKE.sent = true; }
-  f.contentWindow.postMessage(m, "https://m365.cloud.microsoft");
+  cpSuspended(f, m, "https://m365.cloud.microsoft");
   clearTimeout(BR.bt); BR.bt = setTimeout(() => { BR.busy = false; brPump(); }, 240000);
   const st = $("#br-st"); if (st) st.textContent = m.file ? "جارٍ إرفاق الملف لـ Copilot…" : "أُرسل، Copilot يكتب الرد…";
 }
