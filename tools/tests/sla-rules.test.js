@@ -19,13 +19,15 @@ function sqlCalls(src){ const out = []; const re = /sla_(days|warn|esc|add|span)
     const args = src.slice(i, j - 1), fb = +args.split(",").pop().trim(); out.push({ fn: m[1], key: m[2], fb }); } return out; }
 
 test("القيم الاحتياطية في الواجهة = بذور الجدول بقيمها الفعلية، ومعتمدة مبدئيًا كتشغيلية استرشادية", () => {
-  const S = seeds(); assert.equal(Object.keys(S).length, 21);
+  const S = seeds(); assert.equal(Object.keys(S).length, 23);
   assert.deepEqual(Object.keys(S).sort(), Object.keys(G.SLA_DEF).sort());
   for (const [k, v] of Object.entries(S)) { const d = G.SLA_DEF[k];
     assert.equal(d.days, v.days, k + " days"); assert.equal(d.warn, v.warn, k + " warn"); assert.equal(d.esc, v.esc, k + " esc"); assert.equal(d.start, v.start, k + " start");
     assert.equal(d.kind, "تشغيلية استرشادية"); assert.match(d.approval, /معتمدة مبدئيًا من المالك 10\/12\/2026/); }
   /* قرارات المالك */
   assert.equal(G.SLA_DEF["act.letter"].days, 7); assert.equal(G.SLA_DEF["act.approval"].days, 21); assert.equal(G.SLA_DEF["act.exec"].days, 14);
+  /* v246c: قرارات المالك 1:49 ص — المتابعة الأولية 14 يومًا من البداية، وتأكيد الاكتمال إجراء مستقل مرتبط بالانتهاء، ومتابعة دورية قابلة للضبط */
+  assert.match(G.SLA_DEF["act.exec"].label, /المتابعة الأولية/); assert.equal(G.SLA_DEF["act.complete"].start, "act_end"); assert.equal(G.SLA_DEF["act.periodic"].days, 30);
   assert.deepEqual(G.SLA_DEF["act.exec"].opts.map(o => o.v), ["start", "end"]); assert.equal(G.SLA_DEF["booking.decide"].days, -1); assert.equal(G.SLA_DEF["rewards.approve"].days, 10);
 });
 
@@ -86,6 +88,10 @@ test("التصنيف الموحد بسبع حالات: الأسبقية مطاب
   /* المالي لا يختفي بالإغلاق أو التأجيل */
   assert.ok(G.slaKeepVisible({ kind: "finance_gap", st: "snoozed" })); assert.ok(!G.slaKeepVisible({ kind: "task_overdue", st: "snoozed" }));
   assert.match(rd("src/modules/add218.js"), /slaKeepVisible\(r\)/); assert.match(mig2, /r\.src = ''approval''/); assert.match(mig2, /إغلاق الموافقات \(التزام حرج\) للمدير فقط/);
+  /* تصريح قائم لنشاط ملغى: تنبيه مراجعة بشرية، لا إلغاء تلقائي ولا تعديل للنشاط */
+  const rule = mig2.slice(mig2.indexOf("select ''permit_cancelled_act''"), mig2.indexOf("-- 8) فجوات المكافآت'))"));
+  assert.match(rule, /not coalesce\(p\.revoked, false\)/); assert.match(rule, /''ملغى''/); assert.doesNotMatch(rule, /\bupdate\b|\bdelete\b|revoked = true/i);
+  assert.match(js, /RD_OPEN\.permit_cancelled_act = "permit"/);
 });
 
 test("حدود بدء التتبع: مستقلة لكل نوع بدليل، ولا حد عام", () => {

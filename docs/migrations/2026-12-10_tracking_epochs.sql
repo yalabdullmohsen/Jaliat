@@ -13,7 +13,7 @@
 -- ب) tx_class(): تصنيف موحد بسبع حالات يعتمده الجميع (late/follow/hist/review/snoozed/closed/done)، ومقابله slaClass في الواجهة (add246).
 --    الإغلاق الإداري لا يعني اكتمال الإجراء. الموافقات (التزام حرج/اعتماد) والمكافآت لا تُخفى بالإغلاق أو التأجيل: تبقى ظاهرة بوسمها،
 --    ولا يغلقها أو يؤجلها إلا المدير بسبب.
--- ج) ترقيع الدوال (نصي متحقق، كل مقطع يجب أن يوجد): radar_items, obligations_list, tx_list_cls, exec_dashboard, tx_admin_close, radar_snooze.
+-- ج) ترقيع الدوال (نصي متحقق، كل مقطع يجب أن يوجد): radar_items (ومنه قاعدة عرض جديدة permit_cancelled_act: تصريح غير ملغى لنشاط ملغى، مراجعة بشرية بلا إلغاء تلقائي), obligations_list, tx_list_cls, exec_dashboard, tx_admin_close, radar_snooze.
 --    الموافقة السابقة لحد التتبع «بلا أنشطة مسجلة» صارت «تحتاج مراجعة» لا «تاريخية»: غياب السجل ليس دليلًا على الاكتمال ولا على التأخر.
 --
 -- التراجع (بالترتيب): نفّذ كتلة الترقيع (ج) بعد تغيير rev إلى true؛ ثم
@@ -108,7 +108,19 @@ begin
   P := jsonb_build_array(
     jsonb_build_array('public.radar_items()', jsonb_build_array(
       jsonb_build_array('epoch date := ' || E || ';', 'epoch date := trk_since(''approvals'', ' || E || ');'),
-      jsonb_build_array('from bookings b where b.status in (''مبدئي'', ''طلب بلا موافقة'') and b.day < t', 'from bookings b where b.status in (''مبدئي'', ''طلب بلا موافقة'') and b.day < t and b.day >= trk_since(''bookings'', date ''2026-10-20'')'))),
+      jsonb_build_array('from bookings b where b.status in (''مبدئي'', ''طلب بلا موافقة'') and b.day < t', 'from bookings b where b.status in (''مبدئي'', ''طلب بلا موافقة'') and b.day < t and b.day >= trk_since(''bookings'', date ''2026-10-20'')'),
+      jsonb_build_array('  -- 8) فجوات المكافآت', '  -- 6ب) تصريح قائم لنشاط ملغى: مراجعة بشرية فقط، لا إلغاء تلقائي للتصريح ولا تعديل للنشاط
+  return query
+  select ''permit_cancelled_act'', ''تصريح قائم لنشاط ملغى'',
+         ''النشاط ملغى والتصريح '' || coalesce(p.no, '''') || '' غير ملغى وساري حتى '' || p.until,
+         ''التصريح '' || coalesce(p.no, '''') || '' · النشاط '' || a.id || coalesce('' · '' || nullif(a.data->>''comm'', ''''), ''''),
+         ''عالٍ'', ''تصريح ساري لنشاط لا يُقام، يحتاج قرارًا بشريًا'', p.issued_by,
+         ''راجع مع المخوّل: ألغِ التصريح يدويًا إن أُلغي النشاط فعلًا، أو صحّح حالة النشاط'', ''permits'', p.id::text,
+         a.updated_at, p.until, false
+  from permits p join acts a on a.id = p.act_id
+  where not coalesce(p.revoked, false) and p.until >= t and a.data->>''status'' = ''ملغى'';
+
+  -- 8) فجوات المكافآت'))),
     jsonb_build_array('public.obligations_list()', jsonb_build_array(
       jsonb_build_array('epoch date := ' || E || ';', 'epoch date := trk_since(''approvals'', ' || E || ');'),
       jsonb_build_array('where w.dd >= date ''2026-10-01''', 'where w.dd >= trk_since(''correspondence'', date ''2026-10-01'')'),

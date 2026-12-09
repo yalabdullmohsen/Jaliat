@@ -48,7 +48,7 @@ function extra(){
     const txt = await p.locator("#view").innerText();
     if (!/تشغيلية استرشادية/.test(txt) || !/تجاوز المدة الاسترشادية/.test(txt)) fail.push(`${w}: الشاشة بلا الصياغة الاسترشادية`);
     if (/مخالفة/.test(txt)) fail.push(`${w}: كلمة «مخالفة» ظاهرة`);
-    if ((await p.locator(".sla-r").count()) !== 21) fail.push(`${w}: عدد القواعد ${await p.locator(".sla-r").count()}`);
+    if ((await p.locator(".sla-r").count()) !== 23) fail.push(`${w}: عدد القواعد ${await p.locator(".sla-r").count()}`);
     if (!(await p.locator("[data-slaed]").count())) fail.push(`${w}: لا زر تعديل للمدير`);
     if ((await p.locator(".sla-epi").count()) !== 7) fail.push(`${w}: حدود التتبع ليست 7`);
     await p.screenshot({ path: path.join(OUT, `sla-admin-${w}.png`), fullPage: true });

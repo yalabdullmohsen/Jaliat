@@ -16,7 +16,9 @@ const SLA_DEFAULTS = [
   ["permit.issue", "تصريح", "إصدار التصريح بعد تسجيل الموافقة", "approval_date", ["approval_date"], 3, null, 5, "المدير", "مُصدر التصاريح", "عالية"],
   ["permit.renew", "تصريح", "تجديد التصريح قبل انتهائه لنشاط مستمر", "permit_end", ["permit_end"], 0, 14, 3, "المدير", "مُصدر التصاريح", "عالية"],
   ["act.renew", "نشاط", "تجهيز طلب تجديد النشاط قبل انتهاء فترته", "act_end", ["act_end"], 0, 14, null, "", "موظف القسم", "متوسطة"],
-  ["act.exec", "معاملة نشاط", "تأكيد تنفيذ النشاط", "start", ["start", "end"], 14, null, null, "المدير", "منسق الجالية وإمام المسجد", "متوسطة"],
+  ["act.exec", "معاملة نشاط", "المتابعة الأولية لتنفيذ النشاط", "start", ["start", "end"], 14, null, null, "المدير", "منسق الجالية وإمام المسجد", "متوسطة"],
+  ["act.complete", "معاملة نشاط", "تأكيد اكتمال النشاط (إجراء مستقل مرتبط بانتهائه الفعلي)", "act_end", ["act_end"], 14, null, null, "المدير", "موظف القسم", "متوسطة"],
+  ["act.periodic", "معاملة نشاط", "متابعة دورية للأنشطة الممتدة (كل مدة قابلة للضبط)", "start", ["start"], 30, null, null, "", "موظف القسم", "منخفضة"],
   ["approval.acts", "موافقة", "تسجيل الأنشطة من الموافقة", "approval_date", ["approval_date"], 7, null, null, "", "موظف القسم", "متوسطة"],
   ["wq.in", "كتاب وثيقة", "متابعة الكتاب الوارد", "letter_date", ["letter_date"], 7, null, null, "", "موظف وثيقة في القسم", "متوسطة"],
   ["wq.out", "كتاب وثيقة", "متابعة الرد على الكتاب الصادر", "letter_date", ["letter_date"], 14, null, null, "", "موظف وثيقة في القسم", "متوسطة"],
@@ -273,4 +275,7 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-sl
   if (t.dataset.slaf !== undefined) { SLA.f = t.dataset.slaf; return render(); }
   if (t.dataset.slaed !== undefined) return slaForm(t.dataset.slaed);
   if (t.dataset.slasave !== undefined) return slaSave(t.dataset.slasave, t); });
+/* v246c: قاعدة الرادار الجديدة «تصريح قائم لنشاط ملغى» (permit_cancelled_act): تفتح التصريح للمراجعة البشرية، بلا إلغاء تلقائي */
+if (typeof RD_K === "object") RD_K.permit_cancelled_act = "تصاريح قائمة لأنشطة ملغاة";
+if (typeof RD_OPEN === "object") RD_OPEN.permit_cancelled_act = "permit";
 Object.assign(window, { slaGet, slaAdd, slaLate, slaLoad, slaClass, slaClassOf, slaClassLabel, trkSince, slaKeepVisible });
