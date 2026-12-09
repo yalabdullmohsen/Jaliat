@@ -18,3 +18,7 @@ test("كل وحدة addNNN في المجلد مضمومة في البناء مر
 });
 /* مطابقة المنشور للبناء يفحصها ci_check (البيئة تعيد البناء فلا يصح فحصها هنا) */
 test("مفاتيح سجل التحديثات فريدة وصالحة", () => { const raw = R("src/modules/chlog_ar.json"); const keys = [...raw.matchAll(/^\s*"([^"]+)":/gm)].map(m => m[1]); assert.equal(new Set(keys).size, keys.length, "مفتاح مكرر في chlog_ar.json"); JSON.parse(raw); });
+test("لا علامات تعارض دمج في أي ملف متتبع", () => {
+  const out = require("child_process").execSync("git grep -nE '^(<<<<<<<|>>>>>>>) ' -- . ':!tools/tests/integrity.test.js' || true", { cwd: path.join(__dirname, "../.."), encoding: "utf8" });
+  assert.equal(out.trim(), "", "علامات تعارض متروكة:\n" + out);
+});

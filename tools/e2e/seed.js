@@ -13,7 +13,6 @@ window.__DB = {
   audit: [{id:1,at:"2026-11-02T08:00:00Z",user_id:"u3",tbl:"dept_items",row_id:"i1",action:"UPDATE",summary:"منحة الكويت للدراسة",dept:"ext_aid"},{id:2,at:"2026-11-03T08:00:00Z",user_id:"u4",tbl:"dept_items",row_id:"i3",action:"INSERT",summary:"بحث سري للبحوث",dept:"ext_research"},{id:3,at:"2026-11-03T09:00:00Z",user_id:"u5",tbl:"acts",row_id:"a1",action:"INSERT",summary:"درس الجاليات",dept:"com_m"}],
   od_saves: [], dept_backups: [{id:1,dept:"ext_aid",at:"2026-11-08T21:05:00Z",data:{tables:{dept_items:[{id:"i1",dept:"ext_aid",title:"منحة",kind:"منح دراسية",status:"جديد",data:{a:1}}]}}}], feature_requests: [], tasks: [{id:1,title:"مهمة جاليات متأخرة",assignee:"u5",due:"2026-11-01",status:"جديدة",waiting:null,created_at:"2026-10-30T08:00:00Z"},{id:2,title:"طلب اعتماد رئيس القسم",assignee:"u5",due:"2026-12-01",status:"جديدة",waiting:"mgr",created_at:"2026-11-08T08:00:00Z"}], watheqa_outbox: [{id:1,subj:"كتاب منحة دراسية",to_whom:"وزارة الخارجية",status:"drafted",created_by:"u5",created_at:"2026-11-09T08:00:00Z"}], my_notes: [], acts: [], khatibs: [], refs: [{id:"mosques",data:{list:[]}},{id:"docs",data:{list:[]}},{id:"comms",data:{list:[]}},{id:"coords",data:{list:[]}}],
 };
-<<<<<<< HEAD
 
 // v225: معاملات اصطناعية لمركز المعاملات (tx_list / tx_timeline في fake.js) — أسماء وأرقام وهمية، بلا أرقام مدنية ولا هواتف
 {
@@ -48,7 +47,6 @@ window.__DB = {
     { at:"2026-11-26", title:"بداية سريان الموافقة", detail:"", src:"الموافقات", tok:"doc:2611-7001" },
     { at:"2027-05-24", title:"نهاية سريان الموافقة", detail:"", src:"الموافقات", tok:"doc:2611-7001", future:true }] };
 }
-=======
 /* v224: أعداد اصطناعية لـ exec_dashboard (لوحة القيادة التنفيذية) بالشكل الذي تعيده دالة الخادم: { n, src } لكل مؤشر */
 window.__DB.exec = (() => { const m = (n, src) => ({ n, src }), o = {
   req_new:m(4, "requests: status = جديد"), req_open:m(11, "requests: status ليست معتمد/مرفوض/مكتمل/ملغى"), req_done:m(57, "requests: status = معتمد أو مكتمل"), req_rej:m(6, "requests: status = مرفوض"),
@@ -68,4 +66,3 @@ window.__DB.exec = (() => { const m = (n, src) => ({ n, src }), o = {
   bottlenecks_src:"radar_items(): تجميع بالنوع، العدد وأقدم بداية (at أو due)",
   workload:[{ uid:"u5", open:5, late:2 }, { uid:"u3", open:3, late:0 }, { uid:"u4", open:1, late:0 }], workload_src:"tasks: مفتوحة مجمّعة حسب assignee",
   health_open:m(1, "health_events: status = مفتوح"), health_crit:m(0, "health_events: مفتوح و severity = حرج"), at:new Date().toISOString(), today:"2026-12-10", dept:"com_m" }; return o; })();
->>>>>>> bc28fef (v224: executive dashboard for the manager and section head, every number opens its records)
