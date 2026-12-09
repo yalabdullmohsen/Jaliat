@@ -1,0 +1,3 @@
+-- 2026-12-09 (ENJ-DATA-06): reward_history_versions + مشغّل reward_history_keep (قبل التعديل/الحذف) يحفظ النسخة السابقة ومن غيّرها ومتى.
+-- إضافي لا يغير سلوك الاعتماد (rhApprove upsert). القراءة للمدير ضمن قسمه.
+-- التراجع: drop trigger reward_history_keep on reward_history; drop function reward_history_keep(); (الجدول يُبقى للأثر)
