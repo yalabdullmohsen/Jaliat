@@ -45,8 +45,10 @@ async function rhApprove(){ const [y, m] = srMonth(), ym = ymOf(y, m); if (!RH.l
   const miss = sheet.filter(p => !RH.kb.get(String(p.pid))?.iban);
   if (miss.length && !confirm(`${miss.length} خطيب بلا آيبان مسجّل (${miss.slice(0, 4).map(p => p.name).join("، ")}${miss.length > 4 ? "…" : ""}). اعتماد الباقي الآن؟`)) return;
   const rows = sheet.filter(p => RH.kb.get(String(p.pid))?.iban).map(p => { const k = RH.kb.get(String(p.pid)); return { month:ym, cid:String(p.pid), name:k.name || p.name, bank:k.bank, iban:k.iban, count:p.n, amount:p.sum, source:"system" }; });
-  const { error } = await sb.from("reward_history").upsert(rows, { onConflict:"month,cid" }); if (error) return writeFail(error);
-  await rhLoad(); RH.m = ym; SR.tab = "hist"; render(); toast(`اعتُمد كشف ${monLabel(ym)}: ${rows.length} خطيب في كشوف البنوك ✓`); }
+  /* DATA-07: الاعتماد في الخادم (reward_approve): يتحقق من الآيبان مقابل سجل البنك، ويسجّل من اعتمد ومتى والنسخة، ويقفل الشهر، ويطابق مع الخطب */
+  const { data:res, error } = await sb.rpc("reward_approve", { p_month:ym, p_rows:rows.map(({ month, source, bank, ...x }) => x) }); if (error) return writeFail(error);
+  await rhLoad(); RH.m = ym; SR.tab = "hist"; render();
+  toast(`اعتُمد كشف ${monLabel(ym)}: ${res?.rows ?? rows.length} خطيب، الإجمالي ${res?.total ?? ""} د.ك، وأُقفل الشهر ✓${res?.recon ? ` · ${res.recon} فرق مع سجل الخطب للمراجعة` : ""}`); }
 
 const _vRewards38 = vRewards;
 vRewards = function(){ let h = _vRewards38();

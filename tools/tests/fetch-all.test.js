@@ -100,3 +100,11 @@ test("مواقع الجلب المالية والأساسية تستخدم sbAll
   assert.doesNotMatch(M("add38.js") + M("add9.js"), /from\("(reward_history|sermons)"\)\.select\([^)]*\)[^;]*\.limit\(/);
   assert.match(fs.readFileSync(path.join(__dirname, "../../src/base/index.html"), "utf8"), /sbAll\(t\)/);
 });
+
+test("DATA-07: اعتماد الكشف عبر دالة الخادم reward_approve لا بالكتابة المباشرة في reward_history", () => {
+  const t = fs.readFileSync(path.join(__dirname, "../../src/modules/add38.js"), "utf8");
+  assert.match(t, /sb\.rpc\("reward_approve"/);
+  assert.doesNotMatch(t, /from\("reward_history"\)\.(upsert|insert|update|delete)\(/);
+  const mig = fs.readFileSync(path.join(__dirname, "../../docs/migrations/2026-12-09_reward_approvals.sql"), "utf8");
+  for (const k of ["reward_approvals", "reward_history_lock", "reward_approve", "التراجع"]) assert.ok(mig.includes(k), k);
+});
