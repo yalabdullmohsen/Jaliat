@@ -6,7 +6,7 @@ const WQ_FROM = "2026-11-08";
 function wqOutcome(w){ if (wqDir(w) !== "in") return null; const t = (w.subj || "") + " " + (w.body || ""); if (!WQ_REL.test(t)) return null; if (w.approval) return "موافقة"; if (WQ_NO.test(w.body || "")) return "اعتذار"; return null; }
 const wqNeeds = w => wqDate(w) >= WQ_FROM && !!wqOutcome(w) && !S.wqn.has(w.id);
 const wqPendList = () => S.wq.filter(wqNeeds);
-async function wqnLoad(){ const { data } = await sb.from("wq_notify").select("*").order("sent_at", { ascending:true }).limit(3000); S.wqn = new Map((data || []).map(r => [r.wq_id, r])); }
+async function wqnLoad(){ const { data } = await sbAll("wq_notify", { order:[["sent_at", true]], max:3000 }); S.wqn = new Map((data || []).map(r => [r.wq_id, r])); }
 const _loadWq37 = loadWq;
 loadWq = async function(){ await Promise.all([_loadWq37(), wqnLoad()]); };
 

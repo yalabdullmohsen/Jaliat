@@ -12,7 +12,7 @@ function cmTarget(tbl, row){
 }
 const cmFor = (tbl, row) => S.cm.filter(c => c.tbl === tbl && c.row_id === row).sort((a, b) => a.created_at < b.created_at ? -1 : 1);
 const cmCount = (tbl, row) => S.cm.reduce((n, c) => n + (c.tbl === tbl && c.row_id === row ? 1 : 0), 0);
-async function loadComments(){ const { data, error } = await sb.from("comments").select("*").order("created_at", { ascending:false }).limit(3000); if (!error) S.cm = data || []; }
+async function loadComments(){ const { data, error } = await sbAll("comments", { order:[["created_at", false]], max:3000 }); if (!error) S.cm = data || []; }
 async function loadMine(){ const { data, error } = await sb.from("my_notes").select("*").order("updated_at", { ascending:false }); if (!error) S.mine = data || []; }
 let cmChannel = null;
 function liveComments(){

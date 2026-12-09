@@ -56,7 +56,7 @@ function wqState(w, reply){ if (wqDir(w) === "out") { const r = reply.get(w.id);
     const d = Math.round((dOf(TODAY) - dOf(wqDate(w))) / 864e5); return [d > 0 ? `بانتظار الرد · ${d} يوم` : "بانتظار الرد", d > 14 ? "warn" : "", null]; }
   const r = wqRes(w); return r === "ok" ? ["موافقة", "ok", null] : r === "no" ? ["اعتذار", "bad", null] : [w.action_state === "لم يُتخذ إجراء" ? "بانتظار إجراء" : "", w.action_state === "لم يُتخذ إجراء" ? "warn" : "", null]; }
 S.wqt = new Map();
-async function wqtLoad(){ const { data } = await sb.from("wq_track").select("*").limit(5000); S.wqt = new Map((data || []).map(r => [r.wq_id, r])); }
+async function wqtLoad(){ const { data } = await sbAll("wq_track", { key:"wq_id" }); S.wqt = new Map((data || []).map(r => [r.wq_id, r])); }
 const WQ_TRK = "2026-10-01";
 function wqStage(w, reply){ const tr = S.wqt.get(w.id); if (tr) return tr.state; if (wqDate(w) < WQ_TRK) return "";
   if (wqDir(w) === "out") { const r = reply.get(w.id); if (!r) return "follow"; return !wqIsJal(w) || S.wqn?.has(r.id) || S.wqn?.has(w.id) || (typeof wqNeeds === "function" && !wqNeeds(r)) ? "done" : "follow"; }

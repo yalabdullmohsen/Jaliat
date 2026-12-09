@@ -27,7 +27,7 @@ async function dpLoad(force){
   DP.loading = (async () => {
     const [d, i, f] = await Promise.all([
       sb.from("depts").select("*").order("ord"),
-      sb.from("dept_items").select("*").order("updated_at", { ascending:false }).limit(3000),
+      sbAll("dept_items", { order:[["updated_at", false]], max:3000 }),
       sb.from("feature_requests").select("*").order("created_at", { ascending:false }).limit(500)]);
     DP.depts = d.data || []; DP.items = i.data || []; DP.freq = f.data || []; DP.loaded = true;
     const vis = dpVisible(); if (!DP.cur && vis.length === 1) DP.cur = vis[0].code;

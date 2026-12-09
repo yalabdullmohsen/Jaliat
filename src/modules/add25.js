@@ -17,7 +17,7 @@ const chWhen = iso => { const d = kwDay(iso); return d === TODAY ? chClock(iso) 
 const chDayLabel = d => d === TODAY ? "اليوم" : d === addDays(TODAY, -1) ? "أمس" : `${DAYS[new Date(d + "T12:00").getDay()]} ${fmt(d)}`;
 
 async function loadChat(){
-  const [m, r] = await Promise.all([sb.from("chat_messages").select("*").order("created_at", { ascending:false }).limit(3000), sb.from("chat_reads").select("*")]);
+  const [m, r] = await Promise.all([sbAll("chat_messages", { order:[["created_at", false]], max:3000 }), sb.from("chat_reads").select("*")]);
   if (!m.error) S.chat = m.data || [];
   S.chatReads = {}; S.peerReads = {};
   for (const x of r.data || []) { if (x.user_id === S.me.id) S.chatReads[x.conv] = x.last_read; else S.peerReads[x.conv] = x.last_read; }

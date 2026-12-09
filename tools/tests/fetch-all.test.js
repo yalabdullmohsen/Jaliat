@@ -5,8 +5,8 @@ const fs = require("node:fs"), path = require("node:path");
 const src = fs.readFileSync(path.join(__dirname, "../../src/modules/add213.js"), "utf8");
 
 // خادم وهمي يحاكي PostgREST: حد أقصى للصفوف لكل طلب، count=exact، ترتيب، فلترة، وخطأ اختياري
-function fakeSb(rows, { maxRows = 1000, failAt = -1, lieCount = null } = {}) {
-  const calls = [];
+function fakeSb(rows, { maxRows = 1000, failAt = -1, failTimes = 1, lieCount = null, mutateAt = -1 } = {}) {
+  const calls = []; let fails = 0;
   return { calls, from(table) {
     const st = { table, count:false, ord:[], filt:[] };
     const q = {
@@ -15,7 +15,8 @@ function fakeSb(rows, { maxRows = 1000, failAt = -1, lieCount = null } = {}) {
       gte(c, v){ st.filt.push(r => r[c] >= v); return q; },
       async range(a, b){
         calls.push({ a, b, ord:st.ord.map(x => x[0]).join(",") });
-        if (failAt >= 0 && calls.length - 1 === failAt) return { data:null, error:{ message:"boom" } };
+        if (failAt >= 0 && calls.length - 1 >= failAt && fails < failTimes) { fails++; return { data:null, error:{ message:"boom" } }; }
+        if (mutateAt >= 0 && calls.length - 1 === mutateAt) rows.unshift({ id:0, month:"2027-01", amount:20 });
         let L = rows.filter(r => st.filt.every(f => f(r)));
         L = [...L].sort((x, y) => { for (const [c, asc] of st.ord) { if (x[c] !== y[c]) return (x[c] > y[c] ? 1 : -1) * (asc ? 1 : -1); } return 0; });
         const end = Math.min(b, a + maxRows - 1);
@@ -23,7 +24,8 @@ function fakeSb(rows, { maxRows = 1000, failAt = -1, lieCount = null } = {}) {
       } };
     return q; } };
 }
-const load = sb => new Function("sb", "logErr", "toast", "RH", src + "; return { sbAll, rhGuard };")(sb, () => {}, () => {}, { complete:undefined });
+const load0 = sb => new Function("sb", "logErr", "toast", "RH", src + "; return { sbAll, rhGuard };")(sb, () => {}, () => {}, { complete:undefined });
+const load = sb => { const m = load0(sb); const f = m.sbAll; m.sbAll = (t, o) => f(t, { delay:0, ...(o || {}) }); return m; };
 const mk = n => Array.from({ length:n }, (_, i) => ({ id:i + 1, month:"2026-" + String(1 + (i % 12)).padStart(2, "0"), amount:20 }));
 
 for (const n of [999, 1000, 1001, 5001, 10001]) {
@@ -47,9 +49,30 @@ test("العدد لا يطابق المجلوب = غير مكتمل", async () =
   assert.equal(r.complete, false);
 });
 
-test("خطأ في دفعة وسطى يعيد complete=false والخطأ", async () => {
-  const r = await load(fakeSb(mk(3000), { failAt:1 })).sbAll("reward_history");
+test("فشل اتصال عابر في دفعة وسطى: إعادة المحاولة تكمل الجلب", async () => {
+  const r = await load(fakeSb(mk(3000), { failAt:1, failTimes:2 })).sbAll("reward_history");
+  assert.equal(r.complete, true); assert.equal(r.data.length, 3000);
+});
+
+test("فشل اتصال مستمر: complete=false مع الخطأ ولا إجمالي", async () => {
+  const r = await load(fakeSb(mk(3000), { failAt:1, failTimes:99 })).sbAll("reward_history");
   assert.equal(r.complete, false); assert.ok(r.error);
+});
+
+test("تغيّر البيانات أثناء الترقيم (إضافة صف): يُكتشف ويُعاد الجلب فيكتمل بلا تكرار ولا فقد", async () => {
+  const rows = mk(2500); const r = await load(fakeSb(rows, { mutateAt:1 })).sbAll("reward_history", { order:[["month", false]] });
+  assert.equal(r.complete, true); assert.equal(r.data.length, 2501); assert.equal(new Set(r.data.map(x => x.id)).size, 2501);
+});
+
+test("CI: لا حد ثابت أكبر من 1000 في الوحدات (يُقتطع صامتًا)، والجلب الكبير عبر sbAll", () => {
+  const dir = path.join(__dirname, "../../src/modules"), bad = [];
+  for (const f of fs.readdirSync(dir).filter(f => f.endsWith(".js"))) {
+    const t = fs.readFileSync(path.join(dir, f), "utf8");
+    for (const m of t.matchAll(/\.limit\((\d+)\)/g)) if (+m[1] > 1000) bad.push(f + ": limit(" + m[1] + ")");
+  }
+  const base = fs.readFileSync(path.join(__dirname, "../../src/base/index.html"), "utf8");
+  for (const m of base.matchAll(/\.limit\((\d+)\)/g)) if (+m[1] > 1000) bad.push("index.html: limit(" + m[1] + ")");
+  assert.deepEqual(bad, []);
 });
 
 test("max يحترم الحد المقصود ويُعلَّم الناقص", async () => {
