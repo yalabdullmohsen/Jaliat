@@ -946,5 +946,10 @@
 "الحالية والقادمة": "Berjalan & akan datang",
 "المنتهية": "Berakhir",
 "الملغاة والمؤجلة": "Dibatalkan & ditunda",
-"الكل": "Semua"
+"الكل": "Semua",
+"نشاط واحد مسجّل لدى القسم": "1 kegiatan terdaftar di Bagian",
+"نشاطان مسجّلان لدى القسم": "2 kegiatan terdaftar di Bagian",
+"{0} أنشطة مسجّلة لدى القسم": "{0} kegiatan terdaftar di Bagian",
+"{0} نشاطًا مسجّلًا لدى القسم": "{0} kegiatan terdaftar di Bagian",
+"لا أنشطة مسجّلة لدى القسم": "Tidak ada kegiatan terdaftar di bagian"
 }

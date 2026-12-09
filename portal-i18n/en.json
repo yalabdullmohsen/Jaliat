@@ -946,5 +946,10 @@
 "الحالية والقادمة": "Current & upcoming",
 "المنتهية": "Ended",
 "الملغاة والمؤجلة": "Cancelled & postponed",
-"الكل": "All"
+"الكل": "All",
+"نشاط واحد مسجّل لدى القسم": "1 activity registered with the section",
+"نشاطان مسجّلان لدى القسم": "2 activities registered with the section",
+"{0} أنشطة مسجّلة لدى القسم": "{0} activities registered with the section",
+"{0} نشاطًا مسجّلًا لدى القسم": "{0} activities registered with the section",
+"لا أنشطة مسجّلة لدى القسم": "No activities registered with the section"
 }

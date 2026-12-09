@@ -45,8 +45,7 @@ test("الافتراضي «الحالية والقادمة» والفلاتر ا
   for (const k of ["active", "now", "next", "past", "off"]) assert.match(MOD, new RegExp(`\\b${k}:\\[`));
   for (const t of ["الحالية والقادمة", "الحالية", "القادمة", "المنتهية", "الملغاة والمؤجلة", "الكل"]) assert.ok(MOD.includes(`"${t}"`), t);
   assert.match(rd("src/modules/add.js"), /st:"active", \.\.\.o/, "F0 الافتراضي active");
-  assert.match(rd("src/build.py"), /"add217\.js", "add219\.js"/);
-  assert.match(rd("src/build.py"), /add219\.css/);
+  assert.match(rd("src/build.py"), /def _auto\(ext\)/, "add219 تُضم تلقائيًا (v227)");
   assert.ok(!/<style/i.test(MOD), "لا <style> داخل JS");
   assert.match(CSS, /\.av-bar/); assert.match(CSS, /tr\[data-avg="past"\]/); assert.match(CSS, /\.av-all/);
 });
@@ -90,4 +89,14 @@ test("البوابة: فلاتر أنشطتي، والمنتهي «لم يُؤك
   const langs = fs.readdirSync(path.join(ROOT, "portal-i18n")).filter(f => f.endsWith(".json"));
   for (const f of langs) { const d = JSON.parse(rd("portal-i18n/" + f));
     for (const k of ["الحالية والقادمة", "المنتهية", "الملغاة والمؤجلة", "الكل", "لم يُؤكد التنفيذ", "نُفّذ، {0} مرة مؤكدة", "تأكيد التنفيذ", "انتهت الموافقة في {0}", "{0} منتهٍ"]) assert.ok(d[k], f + ": " + k); }
+});
+
+test("v223b: شارة البوابة من الحالة المشتقة، والعدد من مصدر «الكل» بصيغة عربية، وخلية الموافقة تمتد بارتفاع الصف", () => {
+  assert.match(PORTAL, /g==="next"\?'<span class="pill nx">'\+_t\("قادم"\)/, "القادم «قادم» لا «تنتهي قريباً»");
+  assert.match(PORTAL, /const soon=a\.status\?a\.status==="ينتهي قريباً"/);
+  assert.match(PORTAL, /const tot=G\.now\.length\+G\.next\.length\+G\.past\.length\+G\.off\.length;/);
+  assert.ok(!PORTAL.includes('_t("{0} نشاط مسجّل لدى القسم",L.length)'));
+  for (const k of ["نشاط واحد مسجّل لدى القسم", "نشاطان مسجّلان لدى القسم", "{0} أنشطة مسجّلة لدى القسم", "{0} نشاطًا مسجّلًا لدى القسم", "لا أنشطة مسجّلة لدى القسم"]) assert.ok(PORTAL.includes(`_t("${k}"`), k);
+  assert.ok(!/\.ap-c\{[^}]*display:flex/.test(rd("src/modules/add66.css")), "td لا تكون flex");
+  assert.match(rd("src/modules/add73.js"), /<td class="ap-c"><div class="ap-w">/);
 });

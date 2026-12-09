@@ -946,5 +946,10 @@
 "الحالية والقادمة": "Kasalukuyan at paparating",
 "المنتهية": "Natapos",
 "الملغاة والمؤجلة": "Kinansela at ipinagpaliban",
-"الكل": "Lahat"
+"الكل": "Lahat",
+"نشاط واحد مسجّل لدى القسم": "1 aktibidad na nakarehistro sa Seksyon",
+"نشاطان مسجّلان لدى القسم": "2 aktibidad na nakarehistro sa Seksyon",
+"{0} أنشطة مسجّلة لدى القسم": "{0} aktibidad na nakarehistro sa Seksyon",
+"{0} نشاطًا مسجّلًا لدى القسم": "{0} aktibidad na nakarehistro sa Seksyon",
+"لا أنشطة مسجّلة لدى القسم": "Walang nakarehistrong gawain sa seksyon"
 }
