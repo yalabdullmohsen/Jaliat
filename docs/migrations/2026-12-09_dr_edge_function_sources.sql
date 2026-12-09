@@ -1,7 +1,7 @@
 -- 9/12/2026 (دردشة Supabase): مطبّقة على الإنتاج. لا تُعِد تطبيقها.
 -- نسخة من مصدر Edge Functions داخل القاعدة لتدخل كل نسخة احتياطية (انظر docs/DISASTER_RECOVERY.md).
 -- خاص: لا صلاحية لـ anon/authenticated، قراءة فقط لدور النسخ injaz_backup.
--- عُبّئت 11 دالة (sha256 مطابق للمنشور). ipc-forward وcounter-ingest لم تُعبّآ لأنهما تحويان مفتاحًا مضمّنًا.
+-- عُبّئت الدوال الـ13 (sha256 مطابق للمنشور)؛ ipc-forward وcounter-ingest بلا مفتاح الربط المضمّن.
 create table if not exists private.edge_function_sources(
   slug text primary key,
   version int not null,
