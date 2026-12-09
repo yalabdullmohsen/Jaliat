@@ -22,7 +22,13 @@ function kdbAll(){ const M = new Map(), rank = { pri:0, bak:1, res:2 };
 const kdbGroups = p => new Set([...p.comms].map(kdbGrp).filter(Boolean));
 /* المؤهلون خطيبًا مؤقتًا لمسجد: نفس الجالية، وليس أساسيًا في أي مسجد، وليس الأساسي نفسه */
 function kdbEligible(khId){ const k = S.khatibs.get(khId); if (!k) return []; const g = kdbGrp(k.comm);
-  return kdbAll().filter(p => p.cat !== "pri" && kdbGroups(p).has(g)).sort((a, b) => (a.cat === "bak" ? 0 : 1) - (b.cat === "bak" ? 0 : 1) || a.name.localeCompare(b.name, "ar")); }
+  /* (طلب يوسف 09/12/2026) المعتمدون بلا مسجد ولا جالية محددة يظهرون أيضًا في البحث، ويُربطون بجالية المسجد عند اختيارهم */
+  const ord = p => p.cat === "bak" ? 0 : p.comms.size ? 1 : 2;
+  return kdbAll().filter(p => p.cat !== "pri" && (kdbGroups(p).has(g) || (p.cat === "res" && !p.comms.size))).sort((a, b) => ord(a) - ord(b) || a.name.localeCompare(b.name, "ar")); }
+/* عند اختيار معتمد بلا جالية خطيبًا مؤقتًا: يُسجَّل معتمدًا لجالية هذا المسجد في القاعدة */
+async function kdbBind(p, khId){ if (p.cat !== "res" || p.comms.size || !S.canWrite) return; const k = S.khatibs.get(khId); if (!k?.comm) return;
+  const { data, error } = await sb.from("khatib_reserve").insert({ name:p.name, comm:k.comm, cid:p.cid || null, phone:p.phone || "" }).select().single();
+  if (!error && data) KS.reserve = (KS.reserve || []).concat(data); }
 function kdbCheck(khId, name, cid){ const k = S.khatibs.get(khId); if (!k) return ""; const p = kdbAll().find(x => x.key === kdbKey(cid, name) || (!cid && fsName(x.name) === fsName(name)));
   if (!p) return "ليس في قاعدة الخطباء"; if (p.cat === "pri") return "خطيب أساسي في مسجد آخر"; if (!kdbGroups(p).has(kdbGrp(k.comm))) return "من جالية أخرى"; return ""; }
 const kdbOk = () => RH.loaded && KS.loaded;
@@ -76,7 +82,7 @@ async function kdbSave(){ const F = S.form; if (F?.kind !== "kdb") return; const
 function kdbPick(khId, q, attr, excl){ const L = kdbEligible(khId).filter(p => !excl || fsName(p.name) !== excl), k = S.khatibs.get(khId) || {}, s = nkey(q || "");
   const R = L.filter(p => !s || nkey([p.name, p.cid, p.phone].join(" ")).includes(s)).slice(0, 8);
   if (!L.length) return `<div class="s kdb-none">لا يوجد خطيب مؤهل من جالية ${esc(kdbGrp(k.comm))}. أضفه من «قاعدة الخطباء» (احتياط أو معتمد بلا مسجد).</div>`;
-  return R.map((p, i) => `<button type="button" class="li kdb-pk" ${attr}="${esc(p.key)}"><span><b>${esc(p.name)}</b> <span class="chip ${KDB_CAT[p.cat][1]}">${KDB_CAT[p.cat][0]}</span><br><span class="s">${esc([p.roles.map(r => r.mosque).join("، "), p.cid].filter(Boolean).join(" · "))}</span></span></button>`).join("") || `<div class="s">لا نتيجة لهذا البحث</div>`; }
+  return R.map((p, i) => `<button type="button" class="li kdb-pk" ${attr}="${esc(p.key)}"><span><b>${esc(p.name)}</b> <span class="chip ${KDB_CAT[p.cat][1]}">${KDB_CAT[p.cat][0]}</span><br><span class="s">${esc([p.roles.map(r => r.mosque).join("، "), p.cat === "res" && !p.comms.size ? "جالية غير محددة، يُربط بجالية هذا المسجد عند اختياره" : "", p.cid].filter(Boolean).join(" · "))}</span></span></button>`).join("") || `<div class="s">لا نتيجة لهذا البحث</div>`; }
 /* تسجيل الخطب: «خطيب بديل» يُختار بالبحث */
 const _srPop207 = srPop;
 srPop = function(btn){ _srPop207(btn); const p = SR.pop; if (!p) return; const box = p.querySelector(".sr-other"); if (!box) return; if (!kdbEnsure()) return;
@@ -96,8 +102,8 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-kd
   if (D.kdbcat !== undefined) { KDB.cat = D.kdbcat; return render(); }
   if (D.kdbadd !== undefined) { ev.preventDefault(); return S.canWrite ? kdbForm(D.kdbadd) : 0; }
   if (D.kdbsave !== undefined) return kdbSave();
-  if (D.srpk) { ev.stopPropagation(); const key = SR.pop?.dataset.key; const p = kdbAll().find(x => x.key === D.srpk); if (!key || !p) return; srPopClose(); return srSet(key, "other", { name:p.name, pid:p.cid }); }
-  if (D.kspk) { const p = kdbAll().find(x => x.key === D.kspk); if (p) ksSave(p.name, p.phone); } }, true);
+  if (D.srpk) { ev.stopPropagation(); const key = SR.pop?.dataset.key; const p = kdbAll().find(x => x.key === D.srpk); if (!key || !p) return; srPopClose(); kdbBind(p, key.split("|")[1]); return srSet(key, "other", { name:p.name, pid:p.cid }); }
+  if (D.kspk) { const p = kdbAll().find(x => x.key === D.kspk); if (p) { kdbBind(p, S.form.id); ksSave(p.name, p.phone); } } }, true);
 document.addEventListener("input", ev => { const id = ev.target.id;
   if (id === "kdbq") { KDB.q = ev.target.value; S.focus = "kdbq"; clearTimeout(KDB.t); KDB.t = setTimeout(render, 200); }
   if (id === "sr-oq" && SR.pop) $("#sr-ores").innerHTML = kdbPick(SR.pop.dataset.key.split("|")[1], ev.target.value, "data-srpk");
