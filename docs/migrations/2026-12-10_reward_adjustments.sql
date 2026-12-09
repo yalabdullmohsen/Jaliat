@@ -1,0 +1,4 @@
+-- 2026-12-10: reward_adjustments + reward_adjust(month, cid, count, amount, reason): قيد تسوية للمدير على شهر معتمد مقفل، بسبب إلزامي (5 أحرف فأكثر)،
+-- يحفظ القيم قبل/بعد ومن عدّل ومتى، والنسخة السابقة في reward_history_versions (بلا آيبان كامل)، وقفل استشاري مشترك مع reward_approve.
+-- اختبار (rollback، شهر وهمي 2099): المحرر مرفوض، سبب قصير مرفوض، المدير ينجح، التعديل المباشر مرفوض، نسخة واحدة مقنعة، قيد واحد.
+-- التراجع: drop function reward_adjust(text,text,int,numeric,text); (يُبقى الجدول للأثر)
