@@ -1,0 +1,39 @@
+/* v244: وسوم المصادر الموحدة، وتصنيف مركز المعاملات، وصندوق الإغلاق الإداري — بمتغيرات الهوية (العاجي الملكي) */
+.ak-tags{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;margin-inline-start:6px;vertical-align:middle;font-size:11px;font-weight:600;line-height:1.4}
+.ak-l{color:var(--muted);font-weight:500}
+.ak-t{display:inline-block;padding:1px 7px;border-radius:999px;border:1px solid color-mix(in srgb,var(--primary) 30%,var(--line));background:var(--primary-soft);color:var(--primary);white-space:nowrap}
+.ak-t.ak-radar{border-color:color-mix(in srgb,var(--gold) 45%,var(--line));background:var(--gold-soft);color:color-mix(in srgb,var(--gold) 70%,var(--ink))}
+.ak-muted{display:block;line-height:1.7;margin:0 0 10px;padding:8px 12px;border:1px dashed var(--line);border-radius:10px;background:var(--surface-2);color:var(--muted);font-size:12.5px}
+.ak-muted svg{width:14px;height:14px;vertical-align:-2px;margin-inline-end:5px}
+.ak-muted .lnk{font-size:12.5px}
+.ak-dupn{font-size:12px;color:var(--muted);padding:2px 2px 6px}
+.ws-tx > b + .ak-tags{margin-inline-start:0;margin-top:2px;display:flex}
+.ib-top .ak-tags,.ob-top .ak-tags,.rd-top .ak-tags{margin-inline-start:2px}
+.ob-top{flex-wrap:wrap}
+
+/* مركز المعاملات */
+.tx-cls{display:flex;flex-wrap:wrap;gap:2px}
+.tx-cls button{flex:1 1 auto;white-space:nowrap;font-size:12px;padding:5px 8px}
+.tx-cls button[aria-pressed="true"]{background:var(--surface);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tx-cls .tx-c-late[aria-pressed="true"]{color:var(--bad)}
+.tx-cls .tx-c-hist[aria-pressed="true"]{color:color-mix(in srgb,var(--gold) 70%,var(--ink))}
+.tx-cls .tx-c-closed[aria-pressed="true"]{color:var(--primary)}
+.tx-row.tx-k-hist{border-inline-start-color:var(--gold)}
+.tx-row.tx-k-closed{opacity:.82}
+.tx-akr{display:block}
+.tx-akr .ak-tags{margin-inline-start:0}
+.tx-akd{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tx-akd .ak-tags{margin-inline-start:0}
+.tx-ac{margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-inline-start:3px solid var(--gold);border-radius:var(--r);background:var(--gold-soft)}
+.tx-ac.late{border-inline-start-color:var(--bad);background:var(--surface-2)}
+.tx-ac.closed{border-inline-start-color:var(--primary);background:var(--primary-soft)}
+.tx-ac h4{margin:0 0 4px;font-size:14px}
+.tx-acw{margin:0 0 8px;font-size:12.5px;color:var(--muted);line-height:1.7}
+.tx-acl{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600}
+.tx-acl textarea{width:100%;resize:vertical;min-height:54px;font:inherit;font-size:13px}
+.tx-ac .tx-acts{margin-top:8px}
+@media (max-width:760px){
+  .tx-cls button{flex:1 1 30%;font-size:11.5px;padding:5px 4px}
+  .ak-tags{font-size:10.5px}
+  .tx-ac{padding:10px 12px}
+}
