@@ -68,8 +68,11 @@ function extra(){
     await p.locator(".rd-brief").screenshot({ path: path.join(OUT, `brief-${w}.png`) });
     if (await p.locator(".rd-brief [data-rdgo]:not([data-rdgo^='booking_stale'])").count()) fail.push(`${w}: بقي سطر في الإحاطة لا يمر بمحرك الإجراءات`);
     /* سطر التصريح المنتهي في الإحاطة ← نموذج إصدار تصريح للنشاط a1 */
-    await p.click(".rd-brief [data-pcrd='permit_expiring:a1']"); await p.waitForTimeout(500);
-    let f = await form(p); if (!f || f[0] !== "permit" || f[1] !== "a1") fail.push(`${w}: الإحاطة (تصريح ينتهي) لم تفتح إصدار تصريح a1: ${f}`);
+    /* v251: الإحاطة لا تكرر ما ظهر في «ماذا عليّ اليوم» (المفتاح الموحد)؛ فإن غاب السطر منها يُختبر أول سطر بمحرك الإجراءات */
+    const pcSel = (await p.locator(".rd-brief [data-pcrd='permit_expiring:a1']").count()) ? ".rd-brief [data-pcrd='permit_expiring:a1']" : null;
+    if (pcSel) await p.click(pcSel); else { const any = p.locator(".rd-brief [data-pcrd]").first(); if (await any.count()) await any.click(); }
+    await p.waitForTimeout(500);
+    let f = await form(p); if (pcSel ? (!f || f[0] !== "permit" || f[1] !== "a1") : !f) fail.push(`${w}: الإحاطة لم تفتح موضع المعالجة: ${f}`);
     await back(p);
     /* الرادار */
     await p.evaluate(() => go("radar")); await p.waitForTimeout(700);
