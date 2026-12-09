@@ -1,7 +1,7 @@
 /* ================= v38: approved reward sheets per bank (history Apr 2026→) + IBAN register ================= */
 const RH = { rows:[], kb:new Map(), loaded:false, m:"", q:"" };
 const BANK_ORD = ["بيت التمويل الكويتي", "بنك الكويت الدولي", "بنك الكويت الوطني", "البنك التجاري", "بنك الخليج", "بنك برقان", "بنك وربة", "بنك بوبيان", "البنك الأهلي"];
-const ibanOk = i => { i = String(i || "").replace(/\s/g, "").toUpperCase(); if (!/^KW\d{2}[A-Z]{4}[A-Z0-9]{22}$/.test(i)) return false;
+let ibanOk = i => { i = String(i || "").replace(/\s/g, "").toUpperCase(); if (!/^KW\d{2}[A-Z]{4}[A-Z0-9]{22}$/.test(i)) return false;
   const r = (i.slice(4) + i.slice(0, 4)).replace(/[A-Z]/g, c => c.charCodeAt(0) - 55); let m = 0; for (const d of r) m = (m * 10 + +d) % 97; return m === 1; };
 async function rhLoad(){ const [a, b] = await Promise.all([sbAll("reward_history", { order:[["month", false]] }), sbAll("khatib_bank", { key:"cid" })]);
   RH.complete = a.error ? false : a.complete !== false && b.complete !== false; RH.rows = a.data || []; RH.kb = new Map((b.data || []).map(r => [r.cid, r])); RH.loaded = true; }
@@ -34,7 +34,7 @@ function rhPerson(cid){ const L = RH.rows.filter(r => r.cid === cid).sort((a, b)
   openDrawer(esc(k.name), `<div class="q-meta"><span>الرقم المدني: <b class="num">${esc(cid)}</b></span><span>${esc(k.bank || "")} · <span class="num" dir="ltr">${esc(k.iban || "")}</span>${ibanOk(k.iban) ? "" : ` <span class="chip warn">آيبان يحتاج تحقق</span>`}</span></div>
     <div class="kpis"><div class="kpi"><span>المكافآت</span><b class="num">${kd(sum)} د.ك</b></div><div class="kpi"><span>الخطب</span><b class="num">${cnt}</b></div><div class="kpi"><span>الأشهر</span><b class="num">${L.length}</b></div></div>
     <div class="list">${L.map(r => `<div class="li"><span class="t">${monLabel(r.month)}</span><span class="num">${r.count} خطب · ${kd(r.amount)} د.ك</span></div>`).join("")}</div>`, `<button class="btn btn-ghost" data-close>إغلاق</button>`); }
-async function rhXls(){ if (!rhGuard()) return; await loadXLSX(); const G = rhGroups(RH.m); const wb = XLSX.utils.book_new(); wb.Workbook = { Views:[{ RTL:true }] };
+async function rhXls(){ if (!rhGuard() || !finExportGuard()) return; await loadXLSX(); const G = rhGroups(RH.m); const wb = XLSX.utils.book_new(); wb.Workbook = { Views:[{ RTL:true }] };
   for (const [b, L] of G) { const A = [[`${b} - شهر ${+RH.m.slice(5)}/${RH.m.slice(0, 4)}`], ["م", "الاسم", "رقم الايبان", "الرقم المدني", "عدد الخطب", "المبلغ"], ...L.map((r, i) => [i + 1, r.name, r.iban, r.cid, r.count, +r.amount]), ["", "الإجمالي", "", "", L.reduce((s, r) => s + r.count, 0), L.reduce((s, r) => s + +r.amount, 0)], [], ["محاسب", "", "مدقق حسابات"]];
     const ws = XLSX.utils.aoa_to_sheet(A); ws["!cols"] = [{ wch:5 }, { wch:34 }, { wch:34 }, { wch:16 }, { wch:10 }, { wch:10 }]; XLSX.utils.book_append_sheet(wb, ws, b.slice(0, 30)); }
   XLSX.writeFile(wb, `كشوف-مكافآت-الخطباء-${RH.m}.xlsx`); }
@@ -46,7 +46,7 @@ async function rhApprove(){ const [y, m] = srMonth(), ym = ymOf(y, m); if (!RH.l
   if (miss.length && !confirm(`${miss.length} خطيب بلا آيبان مسجّل (${miss.slice(0, 4).map(p => p.name).join("، ")}${miss.length > 4 ? "…" : ""}). اعتماد الباقي الآن؟`)) return;
   const rows = sheet.filter(p => RH.kb.get(String(p.pid))?.iban).map(p => { const k = RH.kb.get(String(p.pid)); return { month:ym, cid:String(p.pid), name:k.name || p.name, bank:k.bank, iban:k.iban, count:p.n, amount:p.sum, source:"system" }; });
   /* DATA-07: الاعتماد في الخادم (reward_approve): يتحقق من الآيبان مقابل سجل البنك، ويسجّل من اعتمد ومتى والنسخة، ويقفل الشهر، ويطابق مع الخطب */
-  const { data:res, error } = await sb.rpc("reward_approve", { p_month:ym, p_rows:rows.map(({ month, source, bank, ...x }) => x) }); if (error) return writeFail(error);
+  const { data:res, error } = await sb.rpc("reward_approve", { p_month:ym, p_rows:rows.map(({ month, source, bank, iban, ...x }) => x) }); if (error) return writeFail(error);
   await rhLoad(); RH.m = ym; SR.tab = "hist"; render();
   toast(`اعتُمد كشف ${monLabel(ym)}: ${res?.rows ?? rows.length} خطيب، الإجمالي ${res?.total ?? ""} د.ك، وأُقفل الشهر ✓${res?.recon ? ` · ${res.recon} فرق مع سجل الخطب للمراجعة` : ""}`); }
 

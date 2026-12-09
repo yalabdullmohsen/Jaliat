@@ -116,3 +116,16 @@ test("قرار المالك: لا حذف مباشر لسجل خطبة من ال�
   assert.doesNotMatch(t, /from\("sermons"\)\.delete\(/);
   const b = fs.readFileSync(path.join(__dirname, "../../src/build.py"), "utf8"); assert.ok(b.indexOf("add214.js") > b.indexOf("add9.js"));
 });
+
+test("قرار المالك: الآيبان الكامل لا يُقرأ مباشرة؛ غير المخولين يرون آخر 4 أرقام، والتصدير المالي محروس", () => {
+  const dir = path.join(__dirname, "../../src/modules"), all = fs.readdirSync(dir).filter(f => f.endsWith(".js")).map(f => [f, fs.readFileSync(path.join(dir, f), "utf8")]);
+  for (const [f, t] of all) {
+    assert.doesNotMatch(t, /from\("(khatib_bank|reward_history)"\)\.(upsert|insert|update)\(/, f + ": كتابة مباشرة بدل bank_upsert/reward_approve");
+    for (const m of t.matchAll(/sbAll\("(khatib_bank|reward_history)"(, \{[^}]*\})?\)/g)) if (f !== "add38.js") assert.match(m[0], /select:/, f + ": قراءة بلا أعمدة صريحة");
+  }
+  const s = fs.readFileSync(path.join(dir, "add215.js"), "utf8");
+  const M = new Function("S", "sb", "toast", "sbAll", "ibanOk", "RH", "rhLoad", s + "; return { ibMask, ibanOk, finExportGuard, canIbanView };")({ perms:[] }, {}, () => {}, async () => ({}), v => /^KW\d{2}/.test(v), {}, null);
+  assert.equal(M.ibMask({ iban_last4:"1234", iban_ok:true }), "•••• 1234"); assert.equal(M.ibMask({ iban_last4:"1234", iban_ok:false }), "×××× 1234");
+  assert.equal(M.ibanOk("•••• 1234"), true); assert.equal(M.ibanOk("×××× 1234"), false); assert.equal(M.canIbanView(), false); assert.equal(M.finExportGuard(), false);
+  assert.match(fs.readFileSync(path.join(dir, "add38.js"), "utf8"), /finExportGuard\(\)/); assert.match(fs.readFileSync(path.join(dir, "add55.js"), "utf8"), /finExportGuard\(\)/);
+});

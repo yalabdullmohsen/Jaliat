@@ -43,7 +43,7 @@ async function ibSave(){ if (!canIban()) return toast(IB_ONLY); const cid = $("#
   if (!/^\d{12}$/.test(cid)) return toast("الرقم المدني 12 رقمًا");
   if (!name) return toast("اكتب الاسم");
   if (!ibanOk(iban)) return toast("الآيبان غير صحيح، تأكد من الخانات الثلاثين");
-  const { error } = await sb.from("khatib_bank").upsert({ cid, name, iban, bank:bank || null, issue:$("#ib-issue").value.trim() || null }, { onConflict:"cid" });
+  const { error } = await sb.rpc("bank_upsert", { p_rows:[{ cid, name, iban, bank:bank || null, issue:$("#ib-issue").value.trim() || null }] });
   if (error) return writeFail(error);
   await rhLoad(); closeDrawer?.(); render(); toast("حُفظ الآيبان ✓"); }
 
@@ -100,7 +100,7 @@ async function benSave(id){ const k = S.khatibs.get(id); if (!k) return; const v
   if (!v("mq") || !v("pn")) return toast("اكتب اسم المسجد والخطيب الأساسي");
   const body = { ...k, mosque:v("mq"), area:v("ar"), gov:v("gv") || k.gov || "", comm:v("cm") || k.comm || "", label:(v("cm") || k.comm) === k.comm && k.label ? k.label : (v("cm") || k.comm || ""), note:v("nt"), pri:v("pn"), pph:v("pp"), pid:v("pc").replace(/\D/g, "") || v("pc"), bak:v("bn"), bph:v("bp"), bid:v("bc").replace(/\D/g, "") || v("bc") };
   try { await T.put("khatibs", id, body);
-    if (bank.length) { const { error } = await sb.from("khatib_bank").upsert(bank, { onConflict:"cid" }); if (error) throw error; await rhLoad(); }
+    if (bank.length) { const { error } = await sb.rpc("bank_upsert", { p_rows:bank }); if (error) throw error; await rhLoad(); }
     closeDrawer(); render(); toast("حُفظت بيانات المستفيد ✓"); } catch (e) { writeFail(e); } }
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-khben],[data-bnsave]"); if (!t) return; ev.preventDefault(); ev.stopPropagation();
   if (t.dataset.bnsave) return benSave(t.dataset.bnsave); benForm(t.dataset.khben); }, true);
@@ -122,7 +122,7 @@ saveKh = async function(){ if (S.form?.kind !== "kh" || !$("#kb-pi") || !canIban
     if (!iban) continue; if (!ibanOk(iban)) return toast(`آيبان الخطيب ${t} غير صحيح`); if (!/^\d{12}$/.test(cid)) return toast(`اكتب الرقم المدني للخطيب ${t} (12 رقمًا) ليُحفظ آيبانه`);
     const old = RH.kb.get(cid) || {}, bk = v("kb-" + p + "b") || old.bank || null; if (old.iban === iban && (old.bank || null) === bk) continue;
     bank.push({ cid, name:v("k-" + (p === "p" ? "pri" : "bak")) || old.name || "", iban, bank:bk }); }
-  if (bank.length) { const { error } = await sb.from("khatib_bank").upsert(bank, { onConflict:"cid" }); if (error) return writeFail(error); await rhLoad(); }
+  if (bank.length) { const { error } = await sb.rpc("bank_upsert", { p_rows:bank }); if (error) return writeFail(error); await rhLoad(); }
   return _saveKh204(); };
 
 /* ================= v204ح (طلب يوسف 08/12/2026): «لم يظهر الحذف في قائمة المساجد… يظهر بسهولة لكن يحتاج تأكيد، لأن فيه خطيبين مع بعض».
