@@ -6,7 +6,7 @@ const MARKERS = {
   v213: ["sbAllOnce", "rhGuard"], v215: ["sermon_correction_request", "sermon_correction_decide"],
   v216: ["reward_iban_full", "bank_iban_full", "ibMask"], v217: ["reward_approve", "bank_upsert"],
   v218: ["health_summary", "finance_gaps", "reward_adjust"], v219: ["act_effective"], v220: ["radar_items"],
-  v222: ["radar_sync", "booking_review_close", "radar_snooze"], v223: ["act_exec"], v226: ["fin_export_log"], v233: ["control_room"],
+  v222: ["radar_sync", "booking_review_close", "radar_snooze"], v223: ["act_exec"], v226: ["fin_export_log"], v233: ["control_room"], v225: ["tx_list", "tx_timeline"], v234: ["محلي بلا إرسال"],
 };
 test("كل ميزات الإصدارات المنشورة موجودة في البناء (المصدر والمنشور)", () => {
   for (const [v, ms] of Object.entries(MARKERS)) for (const m of ms) { assert.ok(SRC.includes(m), `${v}: ${m} مفقود من src/app.js`); assert.ok(APP.includes(m), `${v}: ${m} مفقود من app.js المنشور`); }

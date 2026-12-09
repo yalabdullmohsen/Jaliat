@@ -2,6 +2,10 @@
 
 الإصدار الموحد = رقم كاش sw.js. أرقام vNNN أرقام ميزات محجوزة لكل مسار.
 
+## الإصدار 416 — 2026-12-10 (ee9a83c)
+- v233 — غرفة التحكم للمدير فوق صحة النظام (اتجاهات المهام، الحوادث المجمعة، النسخ، التكاملات، حجوم الجداول)
+- v233b — نشر غرفة التحكم وتحديث سجل الإصدارات
+
 ## الإصدار 415 — 2026-12-10 (c50bdcb)
 - v228 — سجل إصدارات آلي واختبار سلامة الدمج
 
@@ -182,6 +186,3 @@
 
 ## الإصدار 114 — 2026-10-21 (d37f030)
 - v63 — permit filled by AI from the attached letter or a Watheqa approval
-
-## الإصدار 113 — 2026-10-21 (d49e0f0)
-- v62 — guide for every page (on-screen tours, page guide button, ? marks, guide center) + one-press approve & notify
