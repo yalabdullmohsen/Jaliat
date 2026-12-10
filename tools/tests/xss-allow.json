@@ -1496,6 +1496,12 @@
   },
   "src/modules/add255.js": {
    "S.admin ? `<section class=\"cpm-gm agk\"><b>حزمة معرفة الوكيل (OneDrive)</b> <span>تولّد ملفات غير حساسة (الدليل، المهل الاسترشادية، خطوات الإجراءات، الحالات، مركز المعرفة غير المصنف، المصطلحات) وترفعها إلى مجلد «${AGT_DIR}» في OneDrive حسابك بإذن الرفع القائم.${CPM.dataOn ? \" يُضاف ملخص تشغيلي بأعداد مجمّعة فقط لأن إرسال البيانات مفعّل.\" : \" بلا أي بيانات تشغيلية (إرسال البيانات غير مفعّل).\"}</span> ${pk ? `<span class=\"agt-by\">آخر تحديث: ${esc(fmtTime(pk.at))} · عدد الملفات: ${esc(String(pk.n))}${pk.acct ? ` · <span dir=\"ltr\">${esc(pk.acct)}</span>` : \"\"}</span>` : `<span class=\"agt-by\">لم تُرفع بعد من هذا المتصفح.</span>`} ${AGT.err ? `<span class=\"cpm-note\">${esc(AGT.err)}</span>` : \"\"} <div class=\"agt-row\"><button type=\"button\" class=\"btn btn-primary\" data-agkrun ${AGT.busy ? \"disabled\" : \"\"}>${AGT.busy ? \"جارٍ الرفع…\" : \"تحديث حزمة معرفة الوكيل\"}</button>${pk?.url ? `<button type=\"button\" class=\"btn btn-ghost\" data-agkurl>نسخ رابط المجلد</button>` : \"\"}<button type=\"button\" class=\"btn btn-ghost\" data-agkdl>تنزيل الحزمة</button></div></section>` : \"\"": 1
+  },
+  "src/modules/add290.js": {
+   "a.cp ? iaCpHTML(a.cp, i) : \"\"": 1,
+   "a.draft ? iaDraftHTML(a.draft, i) : \"\"": 1,
+   "hit": 1,
+   "IA.side === \"hist\" ? iaHistHTML() : IA.side === \"set\" ? iaSetHTML() : IA.msgs.length ? IA.msgs.map(iaMsgHTML).join(\"\") : iaWelcome(c)": 1
   }
  }
 }
