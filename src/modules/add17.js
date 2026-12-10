@@ -55,6 +55,8 @@ function wqIndex(){ const by = new Map(); S.wq.forEach(w => w.no && by.set(wqKey
 function wqState(w, reply){ if (wqDir(w) === "out") { const r = reply.get(w.id); if (r) return wqRes(r) === "ok" ? ["تمت الموافقة", "ok", r] : wqRes(r) === "no" ? ["لم تتم الموافقة", "bad", r] : ["وصل الرد", "t1", r];
     const d = Math.round((dOf(TODAY) - dOf(wqDate(w))) / 864e5); return [d > 0 ? `بانتظار الرد · ${arCount(d, "يوم")}` : "بانتظار الرد", d > 14 ? "warn" : "", null]; }
   const r = wqRes(w); return r === "ok" ? ["موافقة", "ok", null] : r === "no" ? ["اعتذار", "bad", null] : [w.action_state === "لم يُتخذ إجراء" ? "بانتظار إجراء" : "", w.action_state === "لم يُتخذ إجراء" ? "warn" : "", null]; }
+/* v314: حالة العرض (القائمة وكتب القاعات) منفصلة عن wqState الذي يقرأ منه مسار الموافقات؛ add314 يبدّلها بالحكم الموحّد لنتيجة الرد */
+function wqStateView(w, reply){ return wqState(w, reply); }
 S.wqt = new Map();
 async function wqtLoad(){ const { data } = await sbAll("wq_track", { key:"wq_id" }); S.wqt = new Map((data || []).map(r => [r.wq_id, r])); }
 const WQ_TRK = "2026-10-01";
@@ -80,7 +82,7 @@ function vWatheqa(){
   const sy = S.wqSync || {}, last = sy.last || sy.last_try, login = sy.state === "login";
   const tiles = [["sent", "الكتب المرسلة", "منذ بداية أكتوبر", C.sent.length, ""], ["follow", "قيد المتابعة", `${C.wait.length} بانتظار الرد · والباقي وصل ردها وتحتاج إبلاغ المنسق`, C.follow.length, "warn"], ["done", "المنجزة", "وصل الرد وأُبلغ المنسق", C.done.length, "ok"], ["in", "الواردة", "كتب وصلتنا من الإدارات", C.in.length, "t1"]];
   const groups = []; for (const w of L.slice(0, 300)) { const m = wqDate(w).slice(0, 7); if (!groups.length || groups[groups.length - 1][0] !== m) groups.push([m, []]); groups[groups.length - 1][1].push(w); }
-  const card = w => { if (!ST.has(w.id)) ST.set(w.id, wqStage(w, reply)); const d = wqDir(w), [st, sc, r] = wqState(w, reply), cm = wqCommName(w), who = d === "out" ? wqClean(w.to_whom).replace(/^مدير\s+/, "") : wqFrom(w);
+  const card = w => { if (!ST.has(w.id)) ST.set(w.id, wqStage(w, reply)); const d = wqDir(w), [st, sc, r] = wqStateView(w, reply), cm = wqCommName(w), who = d === "out" ? wqClean(w.to_whom).replace(/^مدير\s+/, "") : wqFrom(w);
     return `<button type="button" class="wq-i wq2 ${d}" data-wq="${esc(w.id)}"><span class="wq-d"><i>${d === "out" ? "↖" : "↙"}</i><b>${d === "out" ? "صادر" : "وارد"}</b></span>
       <span class="wq-t"><b>${esc(w.subj || "—")}</b><span class="s">${d === "out" ? "إلى" : "من"}: ${esc(who || "—")}</span>${r ? `<span class="wq-r">↳ الرد ${esc(r.no || "")} · ${fmt(wqDate(r))}</span>` : ""}</span>
       <span class="wq-m">${cm ? `<span class="chip">${esc(cm)}</span>` : ""}${ST.get(w.id) ? `<span class="chip ${WQ_STG[ST.get(w.id)][1]}">${WQ_STG[ST.get(w.id)][0]}</span>` : ""}${st ? `<span class="chip ${sc} wn-c">${st}</span>` : ""}${d === "in" && typeof wqNeeds === "function" ? (S.wqn?.has(w.id) ? `<span class="chip ok">أُبلغ المنسق ✓</span>` : wqNeeds(w) ? `<span class="chip gold wnq" role="button" tabindex="0" data-wnq="${esc(w.id)}" title="افتح واتساب برسالة جاهزة">${ei("wa")}أبلغ المنسق</span><span class="chip ok wnq" role="button" tabindex="0" data-wnmk="${esc(w.id)}" title="علّم أنك أبلغته">✓ تم</span>` : "") : ""}<span class="s num">${esc(w.no || "")} · ${fmt(wqDate(w))}</span></span></button>`; };

@@ -1,0 +1,6 @@
+/* v314: صندوق «نتيجة الرد» في نافذة الكتاب الصادر */
+.wri{margin-bottom:12px}
+.wri .wri-n{opacity:.9}
+.wri .wri-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+/* شارة الحكم في القائمة قد تطول (الشرط أو السبب): تلتف ولا تخرج عن البطاقة */
+.wq-i .wq-m .chip.wn-c{white-space:normal;max-width:100%;text-align:start;line-height:1.5}
