@@ -44,7 +44,12 @@ fs.mkdirSync(OUT, { recursive: true });
     await steps(p, G);
     await ctx.close();
   };
-  const openCp = async p => { await p.click("#ax-fab"); await p.waitForTimeout(500); if (!(await p.locator("[data-cpmform]").count())) { await p.click('[data-cpmtab="cp"]'); await p.waitForTimeout(500); } };
+  /* v290: الزر العائم القديم ax-fab لم يعد نقطة دخول؛ إعدادات تكامل Copilot تُفتح من المساعد الموحد ← الإعدادات ← «إعدادات متقدمة» */
+  const openCp = async p => { if (!(await p.locator("#ia").isVisible().catch(() => false))) { await p.click("#ia-btn"); await p.waitForTimeout(250); }
+    if (!(await p.locator("[data-iacpset]").isVisible().catch(() => false))) { await p.click('[data-iaside="set"]'); await p.waitForTimeout(400); }
+    await p.click("[data-iacpset]"); await p.waitForTimeout(700);
+    if (await p.locator("[data-cpmback]").isVisible().catch(() => false)) { await p.click("[data-cpmback]"); await p.waitForTimeout(300); }
+    if (!(await p.locator("[data-cpmform]").count())) { await p.click('[data-cpmtab="cp"]'); await p.waitForTimeout(500); } };
   const signIn = p => p.evaluate(() => { MS.app = {}; MS.account = { username: "employee@example.gov.kw" }; msToken = async () => "h.e30.s"; });
 
   const PROJ = "https://copilot.cloud.microsoft/home/projects#/projects/ab%3Acd_ef_gh-ij%3Akl.mn";

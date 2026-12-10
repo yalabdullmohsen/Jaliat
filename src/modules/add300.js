@@ -72,13 +72,15 @@ async function wqxLoad(){ const my = ++WQX.seq; WQX.busy = true;
   if (await wqxProbe()) {
     const { data, error } = await sb.rpc("wqx_center", { p_box:WQX.box, p_q:WQX.q || null, p_limit:200, p_offset:0 });
     if (my !== WQX.seq) return; WQX.busy = false; WQX.at = Date.now();
-    if (error) { WQX.err = error.code === "42501" ? "حدّد القسم أولًا لعرض مراسلاته" : "تعذّر تحميل مركز المراسلات الآن، وبقية الصفحة تعمل"; return; }
+    if (error || !data || typeof data !== "object") { WQX.err = error?.code === "42501" ? "حدّد القسم أولًا لعرض مراسلاته" : "تعذّر تحميل مركز المراسلات الآن، وبقية الصفحة تعمل"; return; }
     WQX.err = ""; WQX.data = data; return; }
   if (my !== WQX.seq) return; WQX.busy = false; WQX.at = Date.now(); WQX.err = "";
   WQX.data = wqxLocal(wqxLocalRows(S.wq || [], [...(S.acts?.values?.() || [])].map(a => a?.doc)), WQX.box, WQX.q, TODAY, wqxOd()); }
-function wqxEnsure(){ if (WQX.busy || (WQX.data && Date.now() - WQX.at < 6e4)) return; wqxLoad().then(() => { if (S.view === "watheqa" && $("#drawer").hidden) render(); }); }
-async function wqxHealth(force){ if (!S.canWrite || WQX.hBusy || (!force && WQX.health && Date.now() - WQX.hAt < 6e4)) return;
-  WQX.hBusy = true; try { if (await wqxProbe()) { const { data, error } = await sb.rpc("wqx_health_info"); WQX.health = error ? { err:true } : data; } else WQX.health = { local:true }; }
+/* المهلة تُحسب من آخر محاولة (WQX.at/hAt) لا من وجود نتيجة: نتيجة فارغة (null) من الخادم كانت تعيد الرسم ثم الطلب ثم الرسم بلا توقف
+   (حلقة microtasks تجمّد الصفحة وتنهار بالذاكرة). الإبطال المقصود يصفّر at/hAt. */
+function wqxEnsure(){ if (WQX.busy || (WQX.at && Date.now() - WQX.at < 6e4)) return; wqxLoad().then(() => { if (S.view === "watheqa" && $("#drawer").hidden) render(); }); }
+async function wqxHealth(force){ if (!S.canWrite || WQX.hBusy || (!force && WQX.hAt && Date.now() - WQX.hAt < 6e4)) return;
+  WQX.hBusy = true; try { if (await wqxProbe()) { const { data, error } = await sb.rpc("wqx_health_info"); WQX.health = error || !data || typeof data !== "object" ? { err:true } : data; } else WQX.health = { local:true }; }
   finally { WQX.hBusy = false; WQX.hAt = Date.now(); } if (S.view === "watheqa" && $("#drawer").hidden) render(); }
 
 function wqxRow(r){ const sub = [wqxNo(r.no), r.doc_date ? fmt(wqxIso(r.doc_date)) : "", r.att ? `${ei("clip")}${r.att}` : "", r.replies ? `${arCount(r.replies, "رد", { acc:1 })}` : "",
