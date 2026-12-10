@@ -12,3 +12,4 @@ sermon-transcribe	false	المستودع
 backup-storage	false	المستودع
 ipc-forward	false	المستودع (x-token شخصي، وx-key القديم مرحلي)
 counter-ingest	false	المستودع (x-token شخصي، وx-key القديم مرحلي)
+wq-att-text	false	المستودع (جلسة محرر/مدير يُتحقق منها داخل الدالة، أو x-cron-key من app_secrets؛ B12)

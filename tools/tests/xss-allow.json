@@ -679,8 +679,8 @@
    "txTx(r.why || \"\")": 1
   },
   "src/modules/add23.js": {
-   "c": 2,
    "S.me?.dept !== \"all\" ? \"\" : fld(\"ar-dept2\", \"القسم\", `<select class=\"f\" id=\"ar-dept2\">${DEPT_LIST.map(([c, n]) => `<option value=\"${c}\"${(deptOfTitle(r.title) || \"com_m\") === c ? \" selected\" : \"\"}>${esc(n)}</option>`).join(\"\")}</select>`)": 1,
+   "c": 2,
    "fld(\"ar-role\", \"الصلاحية عند الموافقة\", `<select class=\"f\" id=\"ar-role\"><option value=\"editor\" selected>محرر، يضيف ويعدّل</option><option value=\"viewer\">مشاهد، عرض فقط</option><option value=\"admin\">مدير</option></select>`)": 1,
    "fld(\"pw-new\", \"كلمة المرور الجديدة\", `<input class=\"f\" id=\"pw-new\" type=\"password\" dir=\"ltr\" autocomplete=\"new-password\" placeholder=\"${PW_HINT}\" minlength=\"${PW_MIN}\">`)": 1,
    "fld(\"pw-new2\", \"أعد كتابة الجديدة\", `<input class=\"f\" id=\"pw-new2\" type=\"password\" dir=\"ltr\" autocomplete=\"new-password\">`)": 1,
@@ -893,6 +893,9 @@
    "s": 1,
    "tools": 1
   },
+  "src/modules/add255.js": {
+   "S.admin ? `<section class=\"cpm-gm agk\"><b>حزمة معرفة الوكيل (OneDrive)</b> <span>تولّد ملفات غير حساسة (الدليل، المهل الاسترشادية، خطوات الإجراءات، الحالات، مركز المعرفة غير المصنف، المصطلحات) وترفعها إلى مجلد «${AGT_DIR}» في OneDrive حسابك بإذن الرفع القائم.${CPM.dataOn ? \" يُضاف ملخص تشغيلي بأعداد مجمّعة فقط لأن إرسال البيانات مفعّل.\" : \" بلا أي بيانات تشغيلية (إرسال البيانات غير مفعّل).\"}</span> ${pk ? `<span class=\"agt-by\">آخر تحديث: ${esc(fmtTime(pk.at))} · عدد الملفات: ${esc(String(pk.n))}${pk.acct ? ` · <span dir=\"ltr\">${esc(pk.acct)}</span>` : \"\"}</span>` : `<span class=\"agt-by\">لم تُرفع بعد من هذا المتصفح.</span>`} ${AGT.err ? `<span class=\"cpm-note\">${esc(AGT.err)}</span>` : \"\"} <div class=\"agt-row\"><button type=\"button\" class=\"btn btn-primary\" data-agkrun ${AGT.busy ? \"disabled\" : \"\"}>${AGT.busy ? \"جارٍ الرفع…\" : \"تحديث حزمة معرفة الوكيل\"}</button>${pk?.url ? `<button type=\"button\" class=\"btn btn-ghost\" data-agkurl>نسخ رابط المجلد</button>` : \"\"}<button type=\"button\" class=\"btn btn-ghost\" data-agkdl>تنزيل الحزمة</button></div></section>` : \"\"": 1
+  },
   "src/modules/add26.js": {
    "new Date(c[1]).toLocaleTimeString(\"ar-KW-u-nu-latn\", { hour:\"numeric\", minute:\"2-digit\", hour12:true, timeZone:\"Asia/Kuwait\" })": 1
   },
@@ -920,6 +923,40 @@
   },
   "src/modules/add30.js": {
    "tkrHTML(id)": 1
+  },
+  "src/modules/add300.js": {
+   "({ thread:\"تسلسل وثيقة\", ref:\"رقم الكتاب والجهتان\", sim:\"تشابه (اقتراح)\", human:\"قرار موظف\" })[x.link.method] || esc(x.link.method)": 1,
+   "WQX.box === \"action\" ? wqxFillBox() : \"\"": 1,
+   "adm": 1,
+   "al": 1,
+   "d.official_no ? \"صدر برقم \" + wqxNo(d.official_no) : d.status === \"manual\" ? \"مسودة لم تصدر بعد\" : esc(d.status)": 1,
+   "dead": 1,
+   "dr": 1,
+   "ev": 1,
+   "o": 1,
+   "rev": 1,
+   "rows.join(\"\")": 1,
+   "s": 1,
+   "src": 1,
+   "stC": 1,
+   "stT": 1,
+   "sub": 1,
+   "t": 4,
+   "tiles.join(\"\")": 1,
+   "tone || \"\"": 1,
+   "wqxChip(r.confirmed || r.outcome, r.confidence, !!r.confirmed)": 1,
+   "wqxChip(x.confirmed || x.outcome, x.confidence, !!x.confirmed)": 1,
+   "wqxDirLbl(r.dir)": 1,
+   "wqxN(T.events.length)": 1,
+   "wqxN(d.n)": 1,
+   "wqxNo(o.no)": 1,
+   "wqxNo(q.no)": 1,
+   "wqxNo(x.no)": 1,
+   "wqxWhen(a.at)": 1,
+   "wqxWhen(e.at)": 1,
+   "wqxWhen(x.versions[x.versions.length - 1].at)": 1,
+   "x === focus ? wqxFieldHTML(x.fields) : \"\"": 1,
+   "x.role === \"request\" ? \"الطلب\" : wqxDirLbl(x.dir)": 1
   },
   "src/modules/add34.js": {
    "splitHTML()": 1
@@ -1493,9 +1530,6 @@
    "t": 2,
    "typeChip(e.type)": 2,
    "typeChip(x)": 1
-  },
-  "src/modules/add255.js": {
-   "S.admin ? `<section class=\"cpm-gm agk\"><b>حزمة معرفة الوكيل (OneDrive)</b> <span>تولّد ملفات غير حساسة (الدليل، المهل الاسترشادية، خطوات الإجراءات، الحالات، مركز المعرفة غير المصنف، المصطلحات) وترفعها إلى مجلد «${AGT_DIR}» في OneDrive حسابك بإذن الرفع القائم.${CPM.dataOn ? \" يُضاف ملخص تشغيلي بأعداد مجمّعة فقط لأن إرسال البيانات مفعّل.\" : \" بلا أي بيانات تشغيلية (إرسال البيانات غير مفعّل).\"}</span> ${pk ? `<span class=\"agt-by\">آخر تحديث: ${esc(fmtTime(pk.at))} · عدد الملفات: ${esc(String(pk.n))}${pk.acct ? ` · <span dir=\"ltr\">${esc(pk.acct)}</span>` : \"\"}</span>` : `<span class=\"agt-by\">لم تُرفع بعد من هذا المتصفح.</span>`} ${AGT.err ? `<span class=\"cpm-note\">${esc(AGT.err)}</span>` : \"\"} <div class=\"agt-row\"><button type=\"button\" class=\"btn btn-primary\" data-agkrun ${AGT.busy ? \"disabled\" : \"\"}>${AGT.busy ? \"جارٍ الرفع…\" : \"تحديث حزمة معرفة الوكيل\"}</button>${pk?.url ? `<button type=\"button\" class=\"btn btn-ghost\" data-agkurl>نسخ رابط المجلد</button>` : \"\"}<button type=\"button\" class=\"btn btn-ghost\" data-agkdl>تنزيل الحزمة</button></div></section>` : \"\"": 1
   }
  }
 }
