@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>نظام أنشطة الجاليات</title>
 <meta name="theme-color" content="#0B3A2B">
+<script>/* STAB-boot: ضبط الثيم قبل أول رسم لمنع وميض الإقلاع («شاشة بيضاء تظهر ثم تذهب» حين يخالف ثيم المستخدم المحفوظ إعداد الجهاز). مصدر المفتاح نفسه LS في add.js (jal9:theme)، والمنطق نفسه applyTheme. */
+(function(){try{var t=JSON.parse(localStorage.getItem("jal9:theme"));if(t==="dark"||t==="light"){document.documentElement.dataset.theme=t;}var dark=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches),m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?"#08120E":"#0B3A2B";}catch(e){/* التخزين المحلي غير متاح (تصفح خاص): نترك CSS يقرّر الثيم من إعداد الجهاز، بلا أثر */}})();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">

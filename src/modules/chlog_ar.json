@@ -1,4 +1,5 @@
 {
+ "v481: root-cause fix for white-screen flash on boot (theme applied before first paint)": "إصلاح جذري لوميض الشاشة البيضاء عند فتح الموقع: يُضبط الثيم المحفوظ قبل أول رسم، فلا تظهر ومضة بيضاء ثم تنقلب",
  "v480: smarter notifications (real priority, grouping duplicates, noise suppression, precise Watheqa alerts)": "تنبيهات أذكى: ترتيب بالأولوية الفعلية (العاجل أولًا)، تجميع المتكرر، منع الضجيج، وتنبيهات وثيقة دقيقة (تجاوز مدة الانتظار، رد يحتاج إجراء، موافقة مشروطة تحتاج مراجعة)؛ عرض واقتراح فقط",
  "v479: transaction path line (where the letter reached, which office, since when, its result) in letter window and transactions center": "سطر مسار المعاملة: أين وصلت، لدى أي جهة أو إدارة، منذ متى، ونتيجتها، في نافذة الكتاب ومركز المعاملات؛ للاطلاع فقط",
  "v478: role distribution panel for the department head (assign roles within the section, protected owner floor, audit log)": "لوحة توزيع الأدوار لرئيس القسم: يمنح كل موظف في قسمه دوره مع سجل تدقيق، وحساب المالك محمي لا يُقفل",
