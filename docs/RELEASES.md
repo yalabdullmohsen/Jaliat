@@ -2,6 +2,10 @@
 
 الإصدار الموحد = رقم كاش sw.js. أرقام vNNN أرقام ميزات محجوزة لكل مسار.
 
+## الإصدار 473 — 2026-12-10 (1d4efc4)
+- v315 — B20-direction: اتجاه الكتاب من dir (مصدر وثيقة) لا من كلمات النص؛ الداخلي داخلي وبلا dir غير محدد؛ حارس: تصحيح التصنيف ل
+- v473 — اتجاه الكتاب من وثيقة (dir-fix)، رفع الكاش
+
 ## الإصدار 472 — 2026-12-10 (db95edf)
 - v314 — reply-intel: حكم موحّد لنتيجة رد كل كتاب صادر (الإجراءات ثم نص الرد ثم المرفق ثم الكتب المضمّنة)، العرض عبر wqStateView 
 - v472 — قراءة نتيجة رد الكتب الصادرة (reply-intel)، رفع الكاش
@@ -224,6 +228,3 @@
 
 ## الإصدار 405 — 2026-12-09 (44f2480)
 - v215 — sermon records are cancelled by a reasoned request approved by the manager instead of direct deletion
-
-## الإصدار 404 — 2026-12-09 (8385be0)
-- v214 — reward sheet approval is verified and recorded on the server and the approved month is locked
