@@ -100,12 +100,19 @@ function dhKeyRow(s, k, eff){ const e = eff[k.key] || {}, can = !!k.can && !!s.m
         <small>${esc(k.effect)}</small>${extra ? `<div class="dh-tgs">${extra}</div>` : ""}${why ? `<small class="dh-why">${esc(why)}</small>` : ""}</div>
       <div class="dh-ka">${can && s.active ? `<button type="button" class="btn btn-ghost dh-tb" data-dh="temp" data-k="${esc(k.key)}">مؤقت</button>` : ""}
         <button type="button" class="ui-switch" role="switch" aria-checked="${on}" aria-label="${esc(k.label)}" ${can && (s.active || on) ? "" : "disabled"} data-dh="tog" data-k="${esc(k.key)}"><i></i></button></div></div>`; }
+/* B25: أزرار سريعة لضبط منطقة كاملة (إضافة/تعديل/حذف) دفعة واحدة. قاعدة عامة: تظهر لأي فئة مفاتيحها مفاتيح عمليات (op). */
+function dhAreaOps(cat){ return (DH.sp.keys || []).filter(k => k.category === cat && k.op && k.can); }
+function dhQset(s, cat){ const ks = dhAreaOps(cat); if (ks.length < 2 || !s.manageable || !s.active) return "";
+  const area = ks[0].area, has = o => ks.some(k => k.op === o);
+  const btn = (mode, label) => `<button type="button" class="btn btn-ghost dh-qb" data-dh="qset" data-area="${esc(area)}" data-mode="${esc(mode)}">${esc(label)}</button>`;
+  return `<div class="dh-qset" role="group" aria-label="ضبط سريع لـ${esc(cat)}"><span class="dh-ql">ضبط سريع:</span>
+      ${btn("all", "الكل")}${has("edit") ? btn("edit", "تعديل فقط") : ""}${has("add") ? btn("add", "إضافة فقط") : ""}${btn("none", "لا شيء")}</div>`; }
 function dhDetail(){ const s = dhStaff(DH.sel); if (!s) return `<div class="panel dh-det dh-hint">اختر موظفًا لعرض صلاحياته وتعديلها.</div>`;
   const eff = dhEff(s.perms), cats = [...new Set(DH.sp.keys.map(k => k.category))], ch = dhChanges(eff, DH.pend), tpls = DH.sp.templates || [];
   return `<section class="panel dh-det" aria-label="صلاحيات ${esc(s.name)}">
       <header class="dh-dh"><div><h3>${esc(s.name)}</h3><div class="dh-sc">${dhChip(s)}</div></div>
         ${s.manageable && s.active && tpls.length ? `<button type="button" class="btn btn-ghost" data-dh="tplapply">تطبيق مجموعة</button>` : ""}</header>
-      ${cats.map(c => `<div class="dh-cat"><h4>${esc(c)}</h4>${DH.sp.keys.filter(k => k.category === c).map(k => dhKeyRow(s, k, eff)).join("")}</div>`).join("")}
+      ${cats.map(c => `<div class="dh-cat"><h4>${esc(c)}</h4>${dhQset(s, c)}${DH.sp.keys.filter(k => k.category === c).map(k => dhKeyRow(s, k, eff)).join("")}</div>`).join("")}
       ${ch.length ? `<div class="dh-bar" role="status"><span>${arCount(ch.length, DH_N.chg)} ${ch.length > 2 ? "لم تُحفظ" : "لم يُحفظ"}</span><span class="dh-bb"><button type="button" class="btn btn-ghost" data-dh="undo">تراجع</button><button type="button" class="btn btn-primary" data-dh="save">معاينة وحفظ</button></span></div>` : ""}</section>`; }
 function dhCompare(){ const L = DH.cmp.map(dhStaff).filter(Boolean); if (L.length < 2) return `<div class="panel dh-det dh-hint">اختر موظفَين أو ثلاثة من القائمة للمقارنة.</div>`;
   const E = L.map(s => dhEff(s.perms));
@@ -330,6 +337,11 @@ document.addEventListener("click", ev => { const g = ev.target.closest("[data-dh
     render(); if (innerWidth <= 760) $("#dh-dp")?.scrollIntoView({ behavior:"smooth", block:"start" }); return; }
   if (a === "tog") { const s = dhStaff(DH.sel); if (!s) return; const cur = !!dhEff(s.perms)[D.k]?.perm, now = DH.pend[D.k] === undefined ? !cur : !DH.pend[D.k];
     if (now === cur) delete DH.pend[D.k]; else DH.pend[D.k] = now; return render(); }
+  if (a === "qset") { const s = dhStaff(DH.sel); if (!s) return; const eff = dhEff(s.perms);
+    for (const k of (DH.sp.keys || []).filter(x => x.area === D.area && x.op && x.can)) {
+      const on = D.mode === "all" ? true : D.mode === "none" ? false : k.op === D.mode, cur = !!eff[k.key]?.perm;
+      if (on === cur) delete DH.pend[k.key]; else DH.pend[k.key] = on; }
+    return render(); }
   if (a === "undo") { DH.pend = {}; return render(); }
   if (a === "save") return run(dhSave());
   if (a === "temp") return run(dhTemp(D.k));
