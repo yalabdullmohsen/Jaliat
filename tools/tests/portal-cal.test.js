@@ -18,7 +18,7 @@ test("المشترك: شبكة الشهر تبدأ بالسبت (5 أو 6 أسا
 
 test("إنجاز يستعمل المشترك نفسه بلا نسخة ثانية، والبناء يضمّنه أول الوحدات", () => {
   const a44 = rd("src/modules/add44.js"), b = rd("src/build.py"), base = rd("src/base/index.html"), a11 = rd("src/modules/add11.js");
-  assert.match(a44, /const \{ AREA_XY, GOV_XY, GOV_C, areaXY \} = KWMAP;/); assert.doesNotMatch(a44, /const AREA_XY = \{/); assert.match(a44, /KWMAP\.loadLeaflet\(lmapDraw\)/);
+  assert.match(a44, /const \{ AREA_XY, GOV_XY, GOV_C, areaXY \} = KWMAP;/); assert.doesNotMatch(a44, /const AREA_XY = \{/); assert.match(a44, /KWMAP\.loadMap\(lmapDraw\)/); /* v264: loadMap = Leaflet + بيانات خريطة الكويت المحلية */
   assert.match(base, /const cells = KWMAP\.monthCells\(y, m\)/); assert.match(a11, /return KWMAP\.weekStartSun\(dOf\(TODAY\), off\)/);
   assert.match(b, /'brand', 'cal-core\.js'/); assert.match(rd("app.js"), /KWMAP/);
   assert.match(rd("portal.html"), /<script src="brand\/cal-core\.js\?v=\d+"><\/script><script src="portal-cal\.js\?v=\d+"><\/script>/);

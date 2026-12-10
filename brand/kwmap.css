@@ -1,0 +1,56 @@
+/* v264: خريطة الكويت المحلية (مشتركة بين إنجاز والبوابة، يحمّلها KWMAP.loadMap). الألوان كلها من متغيرات التصميم فتتبع الفاتح والداكن. */
+.leaflet-container.kwmap{
+  --km-ink:var(--ink);--km-mu:var(--muted,var(--mu));--km-acc:var(--gold);
+  --km-sea:color-mix(in srgb,#2D6A9F 17%,var(--bg));
+  --km-nb:color-mix(in srgb,var(--km-ink) 6%,var(--bg));
+  --km-card:var(--card,var(--surface));--km-land:var(--km-card);
+  --km-edge:color-mix(in srgb,var(--km-ink) 34%,var(--km-land));
+  --km-urb:color-mix(in srgb,var(--km-ink) 9%,var(--km-land));
+  --km-road:color-mix(in srgb,var(--km-acc) 48%,var(--km-land));
+  background:var(--km-sea);font:inherit;color:var(--km-ink)}
+.kwmap path.km-nb{fill:var(--km-nb);fill-opacity:1;stroke:color-mix(in srgb,var(--km-ink) 16%,var(--km-nb));stroke-width:1;stroke-opacity:1}
+.kwmap path.km-gov{fill:color-mix(in srgb,var(--gc,var(--km-land)) 5%,var(--km-land));fill-opacity:1;stroke:var(--km-edge);stroke-width:1.1;stroke-opacity:1;stroke-linejoin:round}
+.kwmap path.km-urb{fill:var(--km-urb);fill-opacity:1;stroke:none}
+.kwmap path.km-area{fill:none;stroke:color-mix(in srgb,var(--km-ink) 15%,var(--km-land));stroke-width:.7;stroke-opacity:0}
+.kwmap.km-z11 path.km-area{stroke-opacity:1}
+.kwmap path.km-rd{fill:none;stroke:var(--km-road);stroke-opacity:1;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.1}
+.kwmap path.km-rd1{stroke-width:1.9}
+.kwmap.km-z12 path.km-rd{stroke-width:1.8}.kwmap.km-z12 path.km-rd1{stroke-width:3}
+/* الأسماء */
+.kwmap .leaflet-tooltip.km-lbl,.kwmap .leaflet-tooltip.lm-gov{background:transparent;border:0;box-shadow:none;padding:0;font:inherit;white-space:nowrap;pointer-events:none;text-shadow:0 0 3px var(--km-land),0 0 3px var(--km-land)}
+.kwmap .leaflet-tooltip.km-lbl::before,.kwmap .leaflet-tooltip.lm-gov::before{display:none}
+.kwmap .leaflet-tooltip.lm-gov{color:var(--km-ink);opacity:.82;font-weight:700;font-size:13px}
+.kwmap.km-z13 .leaflet-tooltip.lm-gov{display:none}
+.kwmap .km-nb.km-lbl{color:var(--km-mu);font-size:13px;font-weight:600;letter-spacing:0;text-shadow:none}
+.kwmap .km-sea.km-lbl{color:color-mix(in srgb,#2D6A9F 55%,var(--km-ink));font-size:13px;font-style:italic;text-shadow:none;opacity:.85}
+.kwmap .km-sea.km-s.km-lbl,.kwmap .km-isl.km-lbl{font-size:11px;display:none}
+.kwmap .km-isl.km-lbl{color:var(--km-mu)}
+.kwmap.km-z11 .km-s.km-lbl,.kwmap.km-z11 .km-isl.km-lbl{display:block}
+.kwmap .km-ar.km-lbl{display:none;color:var(--km-mu);font-size:11.5px;font-weight:500;margin-top:15px}
+.kwmap.km-z12 .km-ar.km-lbl{display:block}
+/* عناصر التحكم والنوافذ: بطاقة النظام لا أبيض Leaflet */
+.kwmap .leaflet-bar{border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 2px 10px -4px color-mix(in srgb,var(--km-ink) 30%,transparent)}
+.kwmap .leaflet-bar a,.kwmap .leaflet-bar a:hover{background:var(--km-card);color:var(--km-ink);border-bottom-color:var(--line)}
+.kwmap .leaflet-bar a.leaflet-disabled{background:var(--km-card);color:var(--km-mu);opacity:.55}
+.kwmap .leaflet-control-attribution{background:color-mix(in srgb,var(--km-card) 82%,transparent);color:var(--km-mu);font-size:10.5px;padding:1px 7px;border-start-start-radius:8px}
+.kwmap .leaflet-popup-content-wrapper,.kwmap .leaflet-popup-tip{background:var(--km-card);color:var(--km-ink);box-shadow:0 6px 22px -8px color-mix(in srgb,var(--km-ink) 45%,transparent)}
+.kwmap .leaflet-popup-content-wrapper{border-radius:12px;border:1px solid var(--line)}
+.kwmap .leaflet-popup-content{font:inherit;font-size:13px;line-height:1.7;margin:11px 14px}
+.kwmap .leaflet-container a.leaflet-popup-close-button,.kwmap a.leaflet-popup-close-button{color:var(--km-mu)}
+.kwmap .km-pop b{display:block}.kwmap .km-pop span{color:var(--km-mu);font-size:12px}
+.kwmap .km-m{color:var(--km-mu)}.kwmap .km-hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+/* البحث المحلي */
+.kwmap .km-search{background:var(--km-card);width:250px;max-width:calc(100vw - 96px)}
+.kwmap .km-search input{display:block;width:100%;box-sizing:border-box;border:0;outline:0;background:transparent;color:var(--km-ink);font:inherit;font-size:14px;padding:8px 12px;min-height:38px}
+.kwmap .km-search input::placeholder{color:var(--km-mu);opacity:.9}
+.kwmap .km-search:focus-within{border-color:var(--km-acc)}
+.kwmap .km-res{border-top:1px solid var(--line);max-height:264px;overflow:auto}
+.kwmap .km-res button{display:block;width:100%;text-align:start;background:transparent;border:0;border-bottom:1px solid var(--line);padding:7px 12px;font:inherit;font-size:13px;color:var(--km-ink);cursor:pointer;line-height:1.5}
+.kwmap .km-res button:last-child{border-bottom:0}
+.kwmap .km-res button:hover,.kwmap .km-res button:focus-visible{background:color-mix(in srgb,var(--km-acc) 12%,var(--km-card));outline:0}
+.kwmap .km-res b{display:block;font-weight:600}.kwmap .km-res span,.kwmap .km-none{color:var(--km-mu);font-size:11.5px}
+.kwmap .km-none{padding:9px 12px}
+@media (max-width:560px){.kwmap .km-search{width:210px}.kwmap .km-search input{font-size:16px}}
+/* الطرق من مصدر صغير المقياس (تقريبية): تخفت عند التكبير الشديد كي لا توحي بدقة الشوارع */
+.kwmap.km-z13 path.km-rd{stroke-opacity:.45}
+@media (max-width:560px){.kwmap .leaflet-control-attribution{font-size:9px;padding:1px 5px}}

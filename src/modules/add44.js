@@ -56,16 +56,18 @@ function vLmap(){ const comms = [...new Set(S.E.map(e => e.comm).filter(Boolean)
   return `<div class="toolbar"><select class="f" id="lm-c" style="max-width:320px"><option value="">كل الجاليات</option>${comms.map(c => `<option${S.f.lmc === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select><span class="s">مواقع تقريبية حسب المنطقة · ${Object.entries(GOV_C).map(([g, c]) => `<i class="lm-dot" style="background:${c}"></i>${g}`).join(" ")}</span></div><div id="lmap" class="lmap"></div><div id="lm-s" class="s" style="margin:8px 4px"></div>`; }
 function lmapDraw(){ const el = $("#lmap"); if (!el || !window.L) return; if (LMAP) { LMAP.remove(); LMAP = null; }
   LMAP = L.map(el, { zoomControl:true, attributionControl:true }).setView([29.25, 47.95], 10);
-  /* v258: أُوقف تحميل صور الخريطة الخارجية بقرار المالك (10/12/2026) إلى حين استضافة خريطة الكويت محليًا؛ تبقى العلامات وأسماء المحافظات بلا أي اتصال خارجي */
-  LMAP.attributionControl.setPrefix(false); Object.entries(GOV_XY || {}).forEach(([g, p]) => { if (Array.isArray(p)) L.tooltip({ permanent:true, direction:"center", className:"lm-gov", opacity:.9 }).setLatLng(p).setContent(esc(g)).addTo(LMAP); });
+  /* v258: أُوقف تحميل صور الخريطة الخارجية بقرار المالك (10/12/2026). v264: خريطة الكويت محلية متجهة (KWMAP.base في brand/cal-core.js، بيانات vendor/kuwait-map) بلا أي اتصال خارجي */
+  KWMAP.base(LMAP); const items = [];
   const live = S.E.filter(e => !["ملغى", "مكتمل"].includes(e.status) && (!S.f.lmc || e.comm === S.f.lmc)), by = {};
   live.forEach(e => { const m = e.mos || mosBy?.[e.mosque]; if (!m) return; (by[m.id || m.name] = by[m.id || m.name] || { m, L:[] }).L.push(e); });
   let n = 0, miss = 0;
   Object.values(by).forEach(({ m, L:ls }) => { const p = areaXY(m); if (!p) { miss++; return; } n++;
-    L.circleMarker(p, { radius:Math.min(16, 6 + ls.length * 1.5), color:"#fff", weight:1.5, fillColor:GOV_C[m.gov] || "#0F5440", fillOpacity:.85 }).addTo(LMAP)
-      .bindPopup(`<div dir="rtl" style="font-family:inherit;min-width:200px"><b>${esc(m.name)}</b><br><span style="color:#666">${esc(m.area || "")}، ${esc(m.gov || "")}</span><hr style="border:0;border-top:1px solid #eee;margin:6px 0">${ls.slice(0, 8).map(e => `<div style="margin:3px 0"><b>${esc(e.comm || "")}</b> · ${esc(e.type || "درس")}<br><span style="color:#666">${esc(daysText(e))} ${esc(e.time || "")}${e.lect ? " · " + esc(e.lect) : ""}</span></div>`).join("")}${ls.length > 8 ? `<div style="color:#666">و${ls.length - 8} أخرى</div>` : ""}</div>`); });
+    const mk = L.circleMarker(p, { radius:Math.min(16, 6 + ls.length * 1.5), color:"#fff", weight:1.5, fillColor:GOV_C[m.gov] || "#0F5440", fillOpacity:.85 }).addTo(LMAP)
+      .bindPopup(`<div dir="rtl" style="font-family:inherit;min-width:200px"><b>${esc(m.name)}</b><br><span class="km-m">${esc(m.area || "")}، ${esc(m.gov || "")}</span><hr class="km-hr">${ls.slice(0, 8).map(e => `<div style="margin:3px 0"><b>${esc(e.comm || "")}</b> · ${esc(e.type || "درس")}<br><span class="km-m">${esc(daysText(e))} ${esc(e.time || "")}${e.lect ? " · " + esc(e.lect) : ""}</span></div>`).join("")}${ls.length > 8 ? `<div class="km-m">و${ls.length - 8} أخرى</div>` : ""}</div>`);
+    items.push({ t:m.name, s:[m.area, m.gov].filter(Boolean).join("، "), p, mk }); });
+  KWMAP.search(LMAP, items);
   const s = $("#lm-s"); if (s) s.textContent = `${arCount(live.length, "نشاط", { adj:"جارٍ" })} في ${arCount(n, "مسجد", { acc:1 })}${miss ? `، و${arCount(miss, "مسجد")} بلا منطقة معروفة` : ""}.`; }
-function lmapLoad(){ KWMAP.loadLeaflet(lmapDraw); }
+function lmapLoad(){ KWMAP.loadMap(lmapDraw); }
 const _afterRender54 = afterRender;
 afterRender = function(v){ _afterRender54(v); if (S.view === "lmap") setTimeout(lmapLoad, 30); else if (LMAP) { LMAP.remove(); LMAP = null; } };
 

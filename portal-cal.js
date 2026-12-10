@@ -49,16 +49,18 @@ if (typeof window !== "undefined" && typeof vActs === "function" && typeof KWMAP
     return '<div class="pc-bar"><button type="button" class="btn ghost sm" data-pcw="-1" aria-label="' + e(_t("الأسبوع السابق")) + '">‹</button><b>' + e(D[0].toLocaleDateString(LOC(), { day: "numeric", month: "long" })) + ' – ' + e(D[6].toLocaleDateString(LOC(), { day: "numeric", month: "long" })) + '</b><button type="button" class="btn ghost sm" data-pcw="1" aria-label="' + e(_t("الأسبوع التالي")) + '">›</button><button type="button" class="btn ghost sm" data-pcw="0">' + _t("هذا الأسبوع") + '</button><span class="sub">' + _t("{0} موعد", tot) + '</span></div>' +
       D.map(d => { const L = PC.dayList(E, d); return '<h2 class="sec-h' + (PC.iso(d) === today() ? ' pc-now' : '') + '">' + e(fmtD(d)) + ' <span class="sub">(' + L.length + ')</span></h2>' + (L.length ? '<div class="card list">' + L.map(rowX).join("") + '</div>' : '<div class="card empty pc-e">' + _t("لا أنشطة") + '</div>'); }).join(""); }
   function vMap(E) { const P = PC.points(E, KWMAP, today()), G = [...new Set(P.pts.map(x => x.m.gov).filter(Boolean))];
-    setTimeout(() => KWMAP.loadLeaflet(mapDraw), 30);
+    setTimeout(() => KWMAP.loadMap(mapDraw), 30);
     return '<div class="card pc-map"><div id="pc-map" role="region" aria-label="' + e(_t("خريطة الأنشطة")) + '"></div></div><div class="pc-leg">' + G.map(g => '<span><i style="background:' + KWMAP.GOV_C[g] + '"></i>' + e(_t(g)) + '</span>').join("") + '</div>' +
       '<p class="note">' + _t("مواقع تقريبية حسب المنطقة: {0} مسجد", P.pts.length) + (P.miss.length ? ' · ' + _t("{0} مسجد بلا منطقة معروفة", P.miss.length) : '') + '</p>' +
       (P.pts.length ? '<div class="card list">' + P.pts.map(x => '<div class="row"><div class="tx"><b><i class="pc-dot" style="background:' + x.color + '"></i>' + e(x.m.name) + '</b><span class="sub">' + e([x.m.area, x.m.gov && _t(x.m.gov)].filter(Boolean).join("\u060C ")) + '</span></div><span class="pill mu">' + x.L.length + '</span></div>').join("") + '</div>' : ''); }
   function mapDraw() { const el = $("pc-map"); if (!el || !window.L) return; if (C.map) { C.map.remove(); C.map = null; }
     const P = PC.points(C.E, KWMAP, today()); C.map = L.map(el, { zoomControl: true, attributionControl: true }).setView([29.25, 47.95], 9);
-    C.map.attributionControl.setPrefix(false); Object.entries(KWMAP.GOV_XY || {}).forEach(([g, p]) => { if (Array.isArray(p)) L.tooltip({ permanent: true, direction: "center", className: "lm-gov", opacity: .9 }).setLatLng(p).setContent(e(_t(g))).addTo(C.map); });
-    P.pts.forEach(x => { const mk = L.circleMarker(x.p, { radius: Math.min(16, 7 + x.L.length * 1.5), color: "#fff", weight: 1.5, fillColor: x.color, fillOpacity: .9 }).addTo(C.map);
+    /* v264: خريطة الكويت المحلية المتجهة والبحث المحلي من القاعدة المشتركة (brand/cal-core.js) */
+    KWMAP.base(C.map, { t: _t }); const items = [];
+    P.pts.forEach(x => { items.push({ t: x.m.name, s: [x.m.area, x.m.gov && _t(x.m.gov)].filter(Boolean).join("\u060C "), p: x.p }); const mk = L.circleMarker(x.p, { radius: Math.min(16, 7 + x.L.length * 1.5), color: "#fff", weight: 1.5, fillColor: x.color, fillOpacity: .9 }).addTo(C.map);
       if (x.L.length === 1) mk.on("click", () => { location.hash = "#activity/" + encodeURIComponent(x.L[0].id); });
       else mk.bindPopup('<div dir="rtl" class="pc-pop"><b>' + e(x.m.name) + '</b>' + x.L.map(a => '<button type="button" class="link" data-rt="activity/' + e(a.id) + '">' + e(_t(a.type)) + (a.time ? ' · ' + e(_t(a.time)) : '') + '</button>').join("") + '</div>'); });
+    KWMAP.search(C.map, items, { t: _t });
     if (P.pts.length) C.map.fitBounds(P.pts.map(x => x.p), { padding: [30, 30], maxZoom: 12 }); }
 
   function vCal() { const E = load(), v = sub.calv || "month";

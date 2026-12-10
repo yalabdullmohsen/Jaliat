@@ -24,3 +24,11 @@
 - عامل الخدمة (sw.js) يخزّن أصول الموقع نفسه تلقائيًا (stale-while-revalidate)، والمسار يحمل الإصدار فلا يتقادم المحتوى.
 - سطر `sourceMappingURL` في jspdf أُبقي كما هو (الملف غير معدّل)؛ ملف الخريطة غير مستضاف، ولا أثر له إلا في أدوات المطوّر.
 - Leaflet: cdnjs كان يقدّم `leaflet.min.js` و`leaflet.min.css`؛ حزمة npm تشحن `dist/leaflet.js` (مضغوط أصلًا) و`dist/leaflet.css`، ومعها `images/` التي يشير إليها ملف الأنماط بمسار نسبي.
+
+## بيانات خريطة الكويت (v264، 10/12/2026)
+
+ليست مكتبة بل بيانات جغرافية متجهة مفتوحة (OpenStreetMap عبر geoBoundaries بترخيص ODbL، وNatural Earth ملك عام)، مبنية محليًا بـ `tools/build-kuwait-map.sh`. المصادر والبصمات وطريقة البناء في `kuwait-map/SOURCE.md`، والتراخيص في `kuwait-map/LICENSE`. تُجلب بـ `fetch` مع `integrity` (`GEO_SRI` في `brand/cal-core.js`).
+
+| الملف | SHA-384 |
+|---|---|
+| `kuwait-map/kuwait.topo.json` | `sha384-WlBOZoW2wKLx9spXcTOR9kBSUtYhEwBLZP2f5izurGU4Wu95Eqg3f3xhF+0ywDDg` |
