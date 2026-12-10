@@ -1,0 +1,46 @@
+/* ================= v282: شريط الفلاتر الموحّد + الأنشطة بوضعين ================= */
+/* ---------- شريط الأدوات: صف واحد نظيف ---------- */
+.toolbar.fx-bar{flex-wrap:nowrap;gap:var(--space-2)}
+.toolbar.fx-bar>.search{flex:1 1 220px;min-width:0}
+.toolbar.fx-bar>.count{margin-inline-start:auto;white-space:nowrap;color:var(--color-text-muted);font-size:var(--fs-sm)}
+.fx-btn{flex:none}
+.fx-btn>b{min-width:20px;height:20px;padding:0 6px;border-radius:var(--radius-pill);display:inline-grid;place-items:center;background:var(--color-primary);color:var(--color-on-primary);font-size:var(--fs-2xs)}
+.fx-btn>b[hidden]{display:none}
+:root .btn.fx-btn[aria-expanded="true"]{background:var(--color-primary-soft);border-color:color-mix(in srgb,var(--color-primary) 35%,var(--color-border));color:var(--color-primary)}
+.fx-panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--space-2);padding:var(--space-3);margin-top:var(--space-2);
+  background:var(--color-surface);border:1px solid var(--color-card-border);border-radius:var(--radius-md)}
+.fx-panel[hidden]{display:none}
+.fx-panel>select.f{width:100%;min-width:0}
+.fx-panel>select.f[hidden]{display:none}
+.fx-panel>.fx-ap{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0;padding-top:var(--space-2);border-top:1px solid var(--color-border-subtle)}
+/* ---------- الأنشطة: تبويبات الحالة في سطر واحد ---------- */
+body[data-view="acts"] #view>.av-bar{display:flex;flex-wrap:nowrap;gap:var(--space-2);overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+body[data-view="acts"] #view>.av-bar::-webkit-scrollbar{display:none}
+body[data-view="acts"] #view>.av-bar>.av-f{flex:none}
+.ax-sw{flex:none}
+#view.ax-simple>.toolbar .tx-colbtn{display:none}
+#view.ax-simple>.panel:has(table.tx){display:none}
+/* ---------- بطاقة النشاط ---------- */
+.ax-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--space-3)}
+.ax-list[hidden]{display:none}
+.ax-list>.empty{grid-column:1 / -1;padding:28px 18px;background:var(--color-surface);border:1px dashed var(--color-border);border-radius:var(--radius-md)}
+.ax-c{display:flex;flex-direction:column;gap:var(--space-2);padding:14px 16px;cursor:pointer;background:var(--color-surface);border:1px solid var(--color-card-border);border-radius:var(--radius-md);box-shadow:var(--shadow-card);transition:border-color .15s}
+.ax-c:hover{border-color:color-mix(in srgb,var(--color-primary) 40%,var(--color-border))}
+.ax-h{display:flex;align-items:center;gap:var(--space-2);min-width:0}
+.ax-h>b{flex:1;min-width:0;font-size:var(--fs-lg);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ax-b{display:grid;gap:4px}
+.ax-r{display:flex;align-items:center;gap:var(--space-2);color:var(--color-text-muted);font-size:var(--fs-sm);min-width:0}
+.ax-r>svg{width:15px;height:15px;flex:none;color:var(--color-text-subtle)}
+.ax-r>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ax-f{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);padding-top:var(--space-2);border-top:1px solid var(--color-border-subtle)}
+.ax-ok{color:var(--color-text-subtle);font-size:var(--fs-xs)}
+.ax-go{display:inline-flex;align-items:center;gap:2px;color:var(--color-primary);font-size:var(--fs-sm);font-weight:600}
+.ax-go>svg{width:14px;height:14px}
+@media (max-width:700px){
+  .toolbar.fx-bar{flex-wrap:wrap}
+  .toolbar.fx-bar>.search{flex:1 1 100%}
+  .toolbar.fx-bar>.btn[data-xf]{font-size:0;gap:0;padding-inline:11px}.toolbar.fx-bar>.btn[data-xf] svg{width:18px;height:18px}
+  .toolbar.fx-bar>.ax-sw{flex:1 1 auto}.toolbar.fx-bar>.ax-sw>button{flex:1}
+  .fx-panel{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ax-list{grid-template-columns:minmax(0,1fr)}
+}

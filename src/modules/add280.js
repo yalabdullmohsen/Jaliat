@@ -17,7 +17,7 @@ const ST280_RX = [
   ["live", /^جارٍ$|^جاري$|^جارية$|^نشط(ة)?$|^حالي(ة)?$/],
   ["soon", /^قريب(ًا|ة)?$|^ينتهي قريبًا$|^اليوم$|^غدًا$|^مجدول(ة)?$|^قادم(ة)?$|^خلال /],
   ["pending", /^معلّق(ة)?$|^معلق(ة)?$|^قيد |^جديد(ة)?$|^بانتظار|^مسودة$|^لم (يبدأ|تبدأ)/]];
-function stKind(v){ const s = String(v == null ? "" : v).replace(/\s+/g, " ").trim(); if (!s || s.length > 34) return "";
+function stKind(v){ const s = String(v == null ? "" : v).replace(/^[\u2713\u2714\u26A0\s]+/, "").replace(/\s+/g, " ").trim(); if (!s || s.length > 34) return "";
   for (const [k, rx] of ST280_RX) if (rx.test(s)) return k; return ""; }
 function stBadge(kind, label, o){ const k = ST280[kind] ? kind : stKind(label) || stKind(kind); const t = label != null && label !== "" ? label : ST280[k] || kind;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));

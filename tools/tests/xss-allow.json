@@ -1501,6 +1501,12 @@
    "stBadge(k)": 1,
    "line": 1,
    "tiles": 1
+  },
+  "src/modules/add282.js": {
+   "stBadge(\"\", st)": 1,
+   "row(\"dome\", [e.mosName, e.area].filter(Boolean).join(\" · \"))": 1,
+   "row(\"cal\", when)": 1,
+   "row(\"people\", e.lect)": 1
   }
  }
 }
