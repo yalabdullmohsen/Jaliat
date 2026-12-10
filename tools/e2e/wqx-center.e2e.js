@@ -39,7 +39,7 @@ const MOCK = `window.__DB.rpcFns = Object.assign(window.__DB.rpcFns || {}, {
   wqx_health_info: () => ({ mode:"shadow", state:"late", last_ok:"2026-12-09T10:18:50Z", last_via:"user", last_doc:{ no:"2612-2735", at:"2026-12-09T10:18:45Z" }, docs:710,
     latency:{ n:42, p50_min:96, p90_min:1310, max_min:7140 }, sync_latency:{ n:48, p50_h:26.8, max_h:119 }, sync_pending:{ n:6, oldest:"2026-12-09T10:19:27Z" },
     queue:{ done:708, retry:1, dead:1 }, dead:[{ reason:"P0001: مثال سبب فشل", n:1 }], unlinked:100, review:{ legacy_match:15, link:2 }, att:{ unread:710, with:0, text_pending:0 },
-    compare:{ n:3, fields:{ status:2, last_action:1 } }, key_age_days:12, alerts:[{ kind:"alert_sync_pending", at:"2026-12-10T03:30:00Z", msg:"6 طلب مزامنة بلا جهاز يلتقطه" }],
+    compare:{ n:3, fields:{ status:2, last_action:1 } }, key_age_days:12, sig:{ required:false, warn:"توقيع HMAC غير إلزامي: المسار بالرمز x-key يقبل طلبات بلا توقيع. فعّله بعد تحديث المرسل" }, can_mode:true, alerts:[{ kind:"alert_sync_pending", at:"2026-12-10T03:30:00Z", msg:"6 طلب مزامنة بلا جهاز يلتقطه" }],
     bridge_only:"قراءة الوارد وصفحات الكتب وبايتات المرفقات من وثيقة بجلسة الموظف وإرسالها خامًا إلى watheqa-ingest" })
 });`;
 

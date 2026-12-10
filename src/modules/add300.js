@@ -120,9 +120,9 @@ function wqxMonitor(){ if (!S.canWrite) return ""; wqxHealth(); const H = WQX.he
   const dead = (H.dead || []).length ? `<div class="wqx-m-l"><b>أسباب الفشل</b>${H.dead.map(d => `<span class="s">${esc(d.reason)} · ${wqxN(d.n)}</span>`).join("")}</div>` : "";
   const al = (H.alerts || []).length ? `<div class="wqx-m-l"><b>آخر التنبيهات</b>${H.alerts.slice(0, 5).map(a => `<span class="s">${wqxWhen(a.at)} · ${esc(a.msg || a.kind)}</span>`).join("")}</div>` : "";
   const adm = S.admin && !local ? `<div class="wqx-m-a">${(q.dead || 0) ? `<button type="button" class="btn btn-ghost" data-wqxadm="requeue">إعادة الفاشل للطابور</button>` : ""}
-      <button type="button" class="btn btn-ghost" data-wqxadm="${H.mode === "primary" ? "shadow" : "primary"}">${H.mode === "primary" ? "العودة إلى وضع المقارنة" : "اعتماد المحرك الجديد"}</button></div>` : "";
+      ${H.can_mode ? `<button type="button" class="btn btn-ghost" data-wqxadm="${H.mode === "primary" ? "shadow" : "primary"}">${H.mode === "primary" ? "العودة إلى وضع المقارنة" : "اعتماد المحرك الجديد"}</button>` : ""}</div>` : "";
   return `<details class="panel wqx-mon" ${st !== "ok" ? "open" : ""}><summary class="panel-b"><b>${ei("chart")}مراقبة تكامل وثيقة</b><span class="chip ${stC}">${stT}</span></summary><div class="panel-b">
-    <div class="wqx-kpis">${tiles.join("")}</div>${dead}${al}
+    ${!local && H.sig && !H.sig.required ? `<p class="s bad-t wqx-sig">${ei("shield")}${esc(H.sig.warn || "توقيع HMAC غير إلزامي بعد")}</p>` : ""}<div class="wqx-kpis">${tiles.join("")}</div>${dead}${al}
     <p class="s wqx-bridge">${local ? "محرك الخادم غير مفعّل بعد؛ الأرقام من بيانات الصفحة." : ""} الجزء الوحيد الباقي على جهاز الموظف: ${esc(H.bridge_only || "قراءة الوارد وصفحات الكتب ومرفقاتها من وثيقة بجلسة الموظف وإرسالها كما هي إلى الخادم")}. كل ما بعده (المعالجة، الربط، الاستخراج، الإشعارات، المراقبة) على الخادم.</p>${adm}
   </div></details>`; }
 
@@ -154,14 +154,16 @@ function wqxTimelineHTML(T){ const I = T.items || [], root = I.find(x => x.role 
       <select data-wqxoc="${esc(x.id)}" aria-label="نتيجة الرد">${WQX_OUTCOMES.map(o => `<option ${(x.confirmed || x.outcome) === o ? "selected" : ""}>${o}</option>`).join("")}</select>
       <button type="button" class="btn" data-wqxconf="${esc(x.id)}">تأكيد النتيجة</button></div>` : ""}</div>`;
   const rev = (T.review || []).length ? `<div class="wqx-rev"><b>يحتاج قرارك</b>${T.review.map(r => `<div class="wqx-fi"><span>${esc(r.reason)}${r.score != null ? ` <small class="num">${Math.round(r.score * 100)}٪</small>` : ""}</span>
-      ${S.canWrite ? `<button type="button" class="btn" data-wqxrev="${r.id}" data-ok="1">${r.kind === "official_no" ? "نعم هو" : "تأكيد الربط"}</button><button type="button" class="btn btn-ghost" data-wqxrev="${r.id}" data-ok="0">رفض</button>` : ""}</div>`).join("")}</div>` : "";
+      ${S.canWrite ? `<button type="button" class="btn" data-wqxrev="${r.id}" data-ok="1">${WQX_REV_OK[r.kind] || "تأكيد الربط"}</button>${r.kind === "bad_id" ? "" : `<button type="button" class="btn btn-ghost" data-wqxrev="${r.id}" data-ok="0">رفض</button>`}` : ""}</div>`).join("")}</div>` : "";
   const dr = (T.drafts || []).length ? `<div class="wqx-m-l"><b>مسودات إنجاز المرتبطة</b>${T.drafts.map(d => `<span class="s">${esc(d.subj)} · ${d.official_no ? "صدر برقم " + wqxNo(d.official_no) : d.status === "manual" ? "مسودة لم تصدر بعد" : esc(d.status)}</span>`).join("")}</div>` : "";
   const ev = (T.events || []).length ? `<details class="wqx-ev"><summary>سجل المتابعة (${wqxN(T.events.length)})</summary>${T.events.slice(-20).reverse().map(e => `<span class="s">${wqxWhen(e.at)} · ${esc(WQX_EV[e.kind] || e.kind)}${e.payload?.outcome ? " · " + esc(e.payload.outcome) : ""}</span>`).join("")}</details>` : "";
   return `<ol class="wqx-steps">${steps.map(([t, v, ok]) => `<li class="${ok ? "on" : ""}"><span>${t}</span><b>${v}</b></li>`).join("")}</ol>
     ${T.local ? `<p class="s">تسلسل من بيانات الصفحة؛ النتيجة المستخرجة ومصادرها تظهر بعد تفعيل محرك الخادم.</p>` : ""}
     ${rev}<div class="wqx-items">${I.map(card).join("")}</div>${(T.acts || []).length ? `<p class="s">مرتبط بـ ${arCount(T.acts.length, "نشاط", { acc:1 })}</p>` : ""}${dr}${ev}`; }
 const WQX_EV = { doc_new:"وصل الكتاب", approval:"موافقة", refusal:"عدم موافقة", conditional:"موافقة مشروطة", needs_completion:"طلب استكمال", needs_change:"طلب تعديل", cancelled:"إلغاء",
-  extension:"تمديد", referral:"إحالة", att_new:"مرفق جديد", status_change:"تغيّرت الحالة في وثيقة", expiring:"تقترب من الانتهاء", official_no:"صدر رقم رسمي" };
+  extension:"تمديد", referral:"إحالة", att_new:"مرفق جديد", status_change:"تغيّرت الحالة في وثيقة", expiring:"تقترب من الانتهاء", official_no:"صدر رقم رسمي", booking_suggested:"اقتراح على حجز قاعة (بانتظار قرار)" };
+// زر القبول لكل نوع مراجعة. booking_sync: اقتراح على الحجوزات من وثيقة لا يُطبَّق إلا بقرار محرر أو مدير القسم (B12 1.0.1)
+const WQX_REV_OK = { official_no:"نعم هو", booking_sync:"اعتماد التغيير على الحجز", bad_id:"اطّلعت", outcome:"تأكيد" };
 
 /* ---------- المسار العكسي: مسودة كتاب (الإرسال والتوقيع داخل وثيقة فقط) ---------- */
 function wqxDraftForm(origin){ const o = origin ? (S.wq || []).find(w => String(w.id) === String(origin)) : null;
