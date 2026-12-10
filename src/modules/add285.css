@@ -1,0 +1,28 @@
+/* ================= v285: تعميم النمط: جداول، نماذج، أدراج، حالات فارغة ================= */
+/* ---------- رؤوس الجداول: أوضح وأهدأ ---------- */
+:root table thead th{color:var(--color-text-muted);font-weight:700;letter-spacing:0;white-space:nowrap;padding-block:11px}
+:root table tbody td{padding-block:11px;vertical-align:middle}
+:root .table-wrap{border-radius:var(--radius-md)}
+/* ---------- زر أساسي واحد في المنطقة: الأساسي الثاني المجاور يصير ثانويًا ---------- */
+:root #view .toolbar>.btn-primary~.btn-primary,:root #view .panel-h .btn-primary~.btn-primary{background:var(--color-surface);border-color:var(--color-border);color:var(--color-primary);box-shadow:none}
+/* ---------- الحالات الفارغة بأسمائها المختلفة: شكل واحد ---------- */
+:root .rd-none,:root .ws-e,:root .tx-none,:root .ib-none{color:var(--color-text-muted);font-size:var(--fs-sm);text-align:center;padding:var(--space-4);border:1px dashed var(--color-border);border-radius:var(--radius-sm);background:transparent}
+/* ---------- النماذج: تسمية، حقل، تلميح، خطأ ---------- */
+:root #drawer label,:root #drawer .lbl{font-size:var(--fs-sm);font-weight:600;color:var(--color-text)}
+:root #drawer .f,:root #view .f{min-height:42px}
+:root #drawer textarea.f{min-height:88px;line-height:1.7}
+:root .f::placeholder{color:var(--color-text-subtle)}
+:root .f[aria-invalid="true"],:root .f.invalid{border-color:var(--color-danger);background:color-mix(in srgb,var(--color-danger-soft) 45%,var(--color-surface))}
+:root .fld-err,:root .tx-err{color:var(--color-danger);font-size:var(--fs-xs);font-weight:500;margin-top:3px}
+/* ---------- الدرج والنافذة: رأس ثابت وتذييل بأزرار موحّدة ---------- */
+:root #drawer .drawer-h{border-bottom:1px solid var(--color-border-subtle)}
+:root #drawer .drawer-h h3,:root #drawer .drawer-h b{font-size:var(--fs-lg);font-weight:700}
+:root #drawer .drawer-f{border-top:1px solid var(--color-border-subtle);gap:var(--space-2);background:var(--color-surface)}
+:root #drawer .drawer-f>.btn{min-height:44px;min-width:96px;justify-content:center}
+:root dialog{border:1px solid var(--color-card-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);background:var(--color-surface);color:var(--color-text)}
+/* ---------- التبويبات المقطّعة (.seg): مسار هادئ ونشط أبيض ---------- */
+:root .seg{background:var(--color-surface-2);border-radius:var(--radius-sm);border:1px solid var(--color-border-subtle)}
+:root .seg>button.on,:root .seg>button[aria-pressed="true"],:root .seg>button[aria-selected="true"]{background:var(--color-surface);color:var(--color-text);font-weight:700;box-shadow:var(--shadow-xs)}
+/* ---------- مؤشرات KPI: رقم بارز ووصف هادئ ---------- */
+:root .kpi b,:root .ws-k b,:root .rd2-m b{font-weight:800;letter-spacing:-.01em}
+:root .kpi span,:root .ws-k span,:root .rd2-m span{color:var(--color-text-muted);font-size:var(--fs-sm)}

@@ -1,0 +1,42 @@
+/* ================= v283: قوائم التنبيهات: مجموعات بالأولوية وبطاقات أقصر ================= */
+.al-list{display:flex;flex-direction:column;gap:var(--space-2)}
+:root #view .al-h{display:flex;align-items:center;gap:var(--space-2);margin:var(--space-3) 0 0;font-size:var(--fs-sm);font-weight:600;color:var(--color-text-muted)}
+:root #view .al-h:first-child{margin-top:0}
+.al-h[hidden],.al-more[hidden],.al-x{display:none}
+:root .al-list>.al-x{display:none}
+.al-h::after{content:"";flex:1;height:1px;background:var(--color-border-subtle)}
+:root .btn.al-more{align-self:flex-start;min-height:34px;font-size:var(--fs-sm)}
+/* شبكة الرادار تصير قائمة واحدة مقروءة */
+.rd-cards.al-list{display:flex}
+/* وسوم «أيضًا في»: عدد مختصر بدل صف وسوم */
+.ib-top .ak-tags,.rd-top .ak-tags,.ob-top .ak-tags{counter-reset:ak;gap:0;color:var(--color-text-subtle);font-weight:500}
+.ib-top .ak-tags .ak-l,.rd-top .ak-tags .ak-l,.ob-top .ak-tags .ak-l{display:none}
+:root .ib-top .ak-tags .ak-t,:root .rd-top .ak-tags .ak-t,:root .ob-top .ak-tags .ak-t{counter-increment:ak;font-size:0;padding:0;border:0;margin:0;min-width:0;background:none}
+.ib-top .ak-tags::after,.rd-top .ak-tags::after,.ob-top .ak-tags::after{content:"+" counter(ak);font-size:var(--fs-2xs);padding:1px 6px;border-radius:var(--radius-pill);background:var(--color-surface-2)}
+/* بطاقة التنبيه الموحّدة: حدّ جانبي بلون الأولوية، عنوان، سطر سبب، سطر مسؤول وخطوة، ثم الإجراء */
+:root .rd-card,:root .ob-card,:root .ib-row{border:1px solid var(--color-card-border);border-inline-start:3px solid var(--al,var(--color-border));border-radius:var(--radius-md);box-shadow:var(--shadow-card);background:var(--color-surface)}
+:root .rd-card{border-top:1px solid var(--color-card-border);padding:14px 16px;gap:var(--space-2)}
+:root .rd-card.bad,:root .ib-row.bad{--al:var(--color-danger)}
+:root .rd-card.warn,:root .ib-row.warn{--al:var(--color-warning)}
+:root .rd-card:not(.bad):not(.warn),:root .ib-row.gold{--al:var(--color-info)}
+:root .rd-card h4,:root .ob-card h4{font-size:var(--fs-md);line-height:1.5}
+:root .rd-dl{gap:2px var(--space-2);font-size:var(--fs-sm);color:var(--color-text)}
+:root .rd-dl dt{font-weight:500;color:var(--color-text-subtle)}
+.rd-dl [hidden]{display:none}
+:root .pc-rd{background:transparent;padding:0;gap:2px var(--space-4);font-size:var(--fs-sm)}
+:root .rd-act{border-top:0;padding-top:2px;gap:var(--space-2)}
+:root .rd-act .btn,:root .ib-acts .btn{min-height:36px;font-size:var(--fs-sm)}
+@media (min-width:901px){
+  .al-list>.rd-card{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--space-4);align-items:center}
+  .al-list>.rd-card>*{grid-column:1}
+  .al-list>.rd-card>.rd-act{grid-column:2;grid-row:1 / span 6;margin:0;flex-flow:row wrap;width:210px}
+  .al-list>.rd-card>.rd-act>.btn-primary{flex:1 1 100%}.al-list>.rd-card>.rd-act>.btn:not(.btn-primary){flex:1 1 0}
+  .al-list>.rd-card>.rd-act>span:empty{display:none}
+}
+@media (max-width:700px){
+  body[data-view="radar"] #view>.rd2-ms{display:flex;overflow-x:auto;scrollbar-width:none;gap:var(--space-2)}
+  body[data-view="radar"] #view>.rd2-ms>.rd2-m{flex:0 0 132px}
+  .ib-head .s{display:none}
+  :root #view .ib-acts .btn,:root #view .rd-act .btn{min-height:40px}
+  :root .ib-row{padding:12px}
+}

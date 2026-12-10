@@ -1,0 +1,38 @@
+/* ================= v284: القائمة الجانبية الهرمية والشريط السفلي ================= */
+/* ---------- المجموعات: الأساسي أولًا والبقية تحت «المزيد» ---------- */
+#side .nav .ng230>.ng-b{display:flex;flex-direction:column}
+#side .nav:not(.q-on) .ng230:not(.nv-open)>.ng-b>.nv-2:not([aria-current="page"]){display:none}
+#side .nav .ng-b>.nv-more{order:90;display:flex;align-items:center;gap:var(--space-2);min-height:34px;color:var(--color-nav-muted);font-size:var(--fs-xs);font-weight:500;background:transparent;border:0;cursor:pointer}
+#side .nav .ng-b>.nv-more[hidden],#side .nav.q-on .ng-b>.nv-more{display:none}
+#side .nav .ng-b>.nv-more:hover{color:var(--color-nav-text)}
+#side .nav .ng-b>.nv-more svg{width:14px;height:14px;transform:rotate(90deg);transition:transform .2s}
+#side .nav .ng-b>.nv-more[aria-expanded="true"] svg{transform:rotate(-90deg)}
+#side .nav .ng-b>.nv-more i{font-style:normal;font-size:var(--fs-2xs);padding:0 6px;border-radius:var(--radius-pill);background:var(--color-surface-2);color:var(--color-text-muted)}
+#side .nav .ng-b>.nv-more i[hidden]{display:none}
+.nv-none{margin:var(--space-2) var(--space-2) 0;padding:var(--space-3);border:1px dashed var(--color-border);border-radius:var(--radius-sm);color:var(--color-nav-muted);font-size:var(--fs-sm);line-height:1.7;text-align:center}
+.nv-none[hidden]{display:none}
+/* ---------- العدادات: الأحمر لما ينتظر المستخدم نفسه فقط ---------- */
+#side .nav button .nb{background:var(--color-neutral-soft);color:var(--color-neutral);box-shadow:none}
+#side .nav button[data-nav="myinbox"] .nb,#side .nav button[data-nav="tasks"] .nb,#side .nav button[data-nav="oblig"] .nb{background:var(--color-danger-soft);color:var(--color-danger)}
+/* ---------- عناوين المجموعات والعنصر النشط ---------- */
+#side .nav .ng230>.sep230{font-weight:700}
+#side .nav .ng-b>button[data-nav]{border-radius:var(--radius-sm)}
+/* ---------- القسم المعروض: أوضح وأهدأ ---------- */
+#side .jl-sw{background:var(--color-surface-2);border-color:var(--color-border)}
+#side .jl-sw.pkg-need{border-color:color-mix(in srgb,var(--color-warning) 45%,var(--color-border))}
+#side .jl-sw-b button{border-color:var(--color-border);background:var(--color-surface)}
+#side .jl-sw-b button.on,#side .jl-sw-b button[aria-pressed="true"]{background:var(--color-primary);border-color:var(--color-primary);color:var(--color-on-primary);font-weight:700}
+@media (max-width:900px){
+  #side .nav .ng230.c230>.ng-b{display:none}
+  #side .nav.q-on .ng230.c230>.ng-b{display:flex}
+}
+/* ---------- الشريط السفلي ---------- */
+@media (max-width:700px){
+  .tabbar button{position:relative;color:var(--color-text-muted);font-weight:500}
+  .tabbar button svg{width:23px;height:23px}
+  :root .tabbar button[aria-current="page"]{color:var(--color-primary);font-weight:700;background:transparent}
+  .tabbar button[aria-current="page"]::before{content:"";position:absolute;top:2px;inset-inline:30%;height:3px;border-radius:var(--radius-pill);background:var(--color-primary)}
+  .tabbar .add span.plus{border-radius:50%;box-shadow:var(--shadow-sm)}
+  .tabbar button .nb{position:absolute;top:4px;inset-inline-start:calc(50% + 6px);font-style:normal;padding:0 5px;border-radius:var(--radius-pill);background:var(--color-danger);color:var(--color-on-primary);line-height:18px}
+  .tabbar button .nb[hidden]{display:none}
+}
