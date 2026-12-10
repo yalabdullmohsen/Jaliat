@@ -2,7 +2,8 @@
 const WQ = { busy:null, cfg:null, t:0 };
 const WO_ST2 = { pending:["في الانتظار", "warn"], working:["جارٍ التنفيذ", "warn"], drafted:["حُفظت مسودة في وثيقة ✓", "ok"], sent:["أُرسل فعلًا ✓", "ok"], failed:["تعذّر", "bad"], cancelled:["أُلغي", ""] };
 Object.assign(WO_ST, WO_ST2);
-const wqBridge = () => { const d = document.documentElement.dataset; return d.copilotBridge === "ready" && parseFloat(d.copilotBridgeV || "0") >= 2.5 ? "ok" : d.copilotBridge ? "old" : "none"; };
+/* v311: الكتب لا تُرسل إلا لجسر 3.0 فأعلى (الإصدارات الأقدم كانت تضغط زر الإرسال/الحفظ بنفسها) */
+const wqBridge = () => { const d = document.documentElement.dataset; return d.copilotBridge === "ready" && parseFloat(d.copilotBridgeV || "0") >= 3 ? "ok" : d.copilotBridge ? "old" : "none"; };
 async function wqCfgLoad(){ if (WQ.cfg) return WQ.cfg; try { const { data } = await sb.from("settings").select("value").eq("key", "wq_cfg").maybeSingle(); WQ.cfg = data?.value || { draftFor:"", direct:[] }; } catch (_) { WQ.cfg = { draftFor:"", direct:[] }; } return WQ.cfg; }
 woLoad = async function(){ const { data } = await sb.from("watheqa_outbox").select("id,no,gov,to_whom,subj,status,result,created_by,created_at,done_at,src,mode,step,wq_ref,claimed_at").order("created_at", { ascending:false }).limit(60); S.wqOut = data || []; S.wqOutR = null; if (S.view === "watheqa") render(); wqTick(); };
 woQueue = async function(btn){ if (!S.letters?.length) return; const miss = woGate(S.ltSrc?.src); if (miss.length) return toast("أكمل أولًا: " + miss.join("، "));

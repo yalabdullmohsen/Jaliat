@@ -241,3 +241,14 @@ test("(4) wq.js: لا نقر آلي على حفظ أو إرسال أو اعتم�
   assert.equal(ctx.f(el({ text: "مدير إدارة مساجد حولي", inner: { type: "submit" } })), true, "عنصر يحوي زر إرسال");
   assert.equal(ctx.f(el({ text: "مدير إدارة مساجد حولي" })), false); assert.equal(ctx.f(el({ type: "button", form: {}, text: "للحفظ" })), false, "تأشيرة «للحفظ» ليست زر حفظ");
 });
+
+test("م1: لا تُرسل الكتب (jaliyat-wq-run) إلا لجسر 3.0 فأعلى — 2.5..2.9 تعدّ «قديمة»", () => {
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../../src/modules/add68.js"), "utf8");
+  const m = /const wqBridge = \(\) => \{([^\n]*)\};/.exec(src); assert.ok(m, "wqBridge");
+  const fn = new Function("document", "return (() => {" + m[1] + "})();");
+  const doc = v => ({ documentElement: { dataset: { copilotBridge: "ready", copilotBridgeV: v } } });
+  for (const v of ["2.5", "2.8.0", "2.9.0"]) assert.equal(fn(doc(v)), "old", v);
+  for (const v of ["3.0.0", "3.1"]) assert.equal(fn(doc(v)), "ok", v);
+  assert.equal((src.match(/jaliyat-wq-run/g) || []).length, 1, "مسار إرسال واحد فقط");
+  assert.ok(/wqBridge\(\) !== "ok"/.test(src), "wqTick محكوم بـ wqBridge");
+});
