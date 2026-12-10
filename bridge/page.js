@@ -30,3 +30,5 @@ window.addEventListener("message", e => {
   }
 });
 chrome.runtime.onMessage.addListener(m => { if (m?.type === "wq-sync-status") window.postMessage({ type: "jaliyat-wq-sync-status", ...m }, location.origin); });
+// v2.8 (B12): طلبات watheqa-ingest تحمل طابعًا ورقمًا فريدًا (حماية الإعادة على الخادم)
+document.documentElement.dataset.copilotBridgeV = "2.8";

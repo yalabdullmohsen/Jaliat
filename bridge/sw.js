@@ -82,6 +82,11 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
 // ===== v2.6 (JL-SYNC-2): «مزامنة الآن» على الجهاز الذي ضُغط منه =====
 // يفتح وثيقة في لسان خلفي بجلسة الموظف نفسه، يقرأ الكتب (wq.js)، ويرسلها إلى watheqa-ingest بجلسة المستخدم في «إنجاز» (لا مفتاح).
 const SYNCS = new Map(); // tabId -> { job, from, timer }
+// v2.8 (B12، م4): كل طلب إلى watheqa-ingest يحمل طابعًا زمنيًا (x-ts) ورقمًا فريدًا (x-nonce، 48 خانة عشرية)؛ الخادم يسجّل الرقم في wqx_nonce
+// ويرفض تكراره (409) وما خرج عن نافذة 5 دقائق. الهوية تبقى جلسة المستخدم في «إنجاز» (Bearer)؛ الجسر لا يحمل أي رمز مشترك ولا يرسل x-sig،
+// لأن x-sig يحوّل الطلب إلى مسار الرمز المشترك (جهاز الدوام) الذي يوقّعه tools/wq-signed-post.mjs.
+const wqNonce = () => [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(16).padStart(2, "0")).join("");
+const wqIngestHeaders = (token, anon, now = Date.now()) => ({ "Content-Type": "application/json", Authorization: `Bearer ${token}`, apikey: anon || "", "x-ts": String(now), "x-nonce": wqNonce() });
 const syncTell = (s, o) => { try { chrome.tabs.sendMessage(s.from, { type: "wq-sync-status", id: s.job.id, ...o }); } catch (_) {} };
 const syncEnd = (tabId, o) => { const s = SYNCS.get(tabId); if (!s) return; clearTimeout(s.timer); SYNCS.delete(tabId); syncTell(s, o); chrome.tabs.remove(tabId).catch(() => {}); };
 async function startSync(job, from) {
@@ -115,7 +120,10 @@ async function syncLoaded(tabId, tab) {
   try {
     let n = 0;
     for (let i = 0; i < res.docs.length || i === 0; i += 400) {
-      const r = await fetch(s.job.url, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${s.job.token}`, apikey: s.job.anon || "" }, body: JSON.stringify({ docs: res.docs.slice(i, i + 400) }) });
+      const payload = JSON.stringify({ docs: res.docs.slice(i, i + 400) });
+      let r = await fetch(s.job.url, { method: "POST", headers: wqIngestHeaders(s.job.token, s.job.anon), body: payload });
+      // 409 = ساعة الجهاز خارج نافذة الخادم (5 دقائق) أو رقم مكرر: إعادة واحدة بلا طابع (مسار الجلسة يقبلها كالإصدار 2.7) فلا تتوقف المزامنة
+      if (r.status === 409) { const h = wqIngestHeaders(s.job.token, s.job.anon); delete h["x-ts"]; delete h["x-nonce"]; r = await fetch(s.job.url, { method: "POST", headers: h, body: payload }); }
       const j = await r.json().catch(() => null);
       if (!r.ok || !j?.ok) return syncEnd(tabId, { state: "failed", error: j?.error || `رفض الخادم الكتب (${r.status})` });
       n += j.n || 0;
