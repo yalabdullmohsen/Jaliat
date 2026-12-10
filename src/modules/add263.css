@@ -5,3 +5,5 @@
 .agp-ok{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.6;margin-bottom:8px}
 .agp-ok input{margin-top:4px}
 .agp-done{margin-top:8px;font-size:13px;color:var(--color-primary);display:flex;gap:6px;align-items:center}
+.agp-row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.agp-row select{flex:1;min-width:140px}

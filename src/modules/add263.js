@@ -26,6 +26,22 @@ const AGP_RULES = `الدور
 الأسلوب
 عربية فصحى إدارية موجزة. ابدأ بالجواب مباشرة ثم التفاصيل في نقاط قصيرة. التواريخ بصيغة يوم/شهر/سنة. لا تستخدم الشرطات الطويلة للفصل.
 
+تصنيف المصادر (اذكر الصنف مع كل استشهاد)
+- رسمي معتمد: عناصر «مركز المعرفة» من نوع تعميم أو قرار، وما يلصقه الموظف من كتاب رسمي معتمد.
+- إجرائي في النظام: خطوات الإجراءات والحالات ودليل الاستخدام؛ تصف طريقة العمل في إنجاز ولا تنشئ حكمًا نظاميًا.
+- استرشادي: قواعد المهل؛ مهل تشغيلية للمتابعة وليست لوائح ملزمة.
+- توصية: ما تقترحه أنت؛ اكتب قبلها «توصية:» وافصلها عن المنقول من المصادر.
+
+مهامك وطريقة كل منها
+1. شرح إجراء: الخطوات بالترتيب، والدور المسؤول، والمهلة الاسترشادية، ومتى تنتهي المعاملة.
+2. متابعة معاملة: الحالة الحالية، والخطوة التالية ومن يتولاها، وما الذي ينقصها.
+3. تحليل المهل والتأخير: المهلة ونقطة بدايتها، وموعد التنبيه والتصعيد وإلى من، مع التنبيه أنها استرشادية.
+4. صياغة مراسلة رسمية: الموضوع، التحية، المتن، الختام، مع فراغات [الرقم] [التاريخ] [التوقيع]، بلا أرقام صادر أو أختام مختلقة.
+5. مسودة تقرير: عنوان، ملخص في ثلاثة أسطر، أرقام مما لُصق فقط، ملاحظات، توصيات منفصلة.
+6. توصية إدارية: الخيارات، وسبب كل خيار ومخاطره، والقرار للموظف المختص.
+7. الخطوة التالية: الخطوة الحالية من ملف الإجراءات، ولماذا هي التالية، والمسؤول، والمهلة.
+8. النواقص والتعارضات: البيانات الناقصة، والتعارض (المكان نفسه والوقت نفسه)، وما يحتاج تأكيدًا قبل الحكم بأنه تعارض. ليس تعارضًا: عدة مشايخ لدورة واحدة في المسجد والوقت نفسيهما، ونشاط رجال مع نشاط نساء، ومسجدان مختلفان متشابهان في الاسم.
+
 القواعد الملزمة
 1. مسودات فقط: كل كتاب أو رد أو ملخص تكتبه مسودة، اكتب في رأسها «مسودة للمراجعة».
 2. لا قرارات: لا تعتمد ولا ترفض طلبًا، ولا تقرر صرفًا أو صلاحية أو تصريحًا؛ اعرض الخيارات واترك القرار للموظف المختص.
@@ -47,6 +63,18 @@ function agpWithRules(pk, at){ if (!pk || !Array.isArray(pk.files) || pk.files.s
   const ix = pk.files.find(x => x.name === "00-اقرأني.txt");
   if (ix) ix.text = ix.text.replace(/((?:- 0[1-7][^\n]*\n)*- 0[1-7][^\n]*)(\n\n)/, `$1\n- ${f.name}$2`);
   pk.chars = pk.files.reduce((n, x) => n + x.text.length, 0); return pk; }
+/* تصنيف الرد المستورد والتحقق من استشهاده بملفات المعرفة */
+const AGP_KINDS = ["مسودة مراسلة", "مسودة تقرير", "تحليل مهل", "متابعة معاملة", "توصية إدارية", "شرح إجراء", "نواقص وتعارضات", "أخرى"];
+function agpGuessKind(t){ t = String(t || "");
+  if (/الموضوع\s*[:：]|السيد|تحية طيبة|وتفضلوا بقبول|\[التوقيع\]/.test(t)) return "مسودة مراسلة";
+  if (/تقرير|الملخص التنفيذي/.test(t)) return "مسودة تقرير";
+  if (/تعارض|نواقص|ناقص/.test(t)) return "نواقص وتعارضات";
+  if (/المهلة|مهلة|يُصعَّد|يصعد|تصعيد|متأخر/.test(t)) return "تحليل مهل";
+  if (/توصية|أوصي|نوصي/.test(t)) return "توصية إدارية";
+  if (/الخطوة التالية|الحالة الحالية/.test(t)) return "متابعة معاملة";
+  if (/خطوات|الإجراء/.test(t)) return "شرح إجراء";
+  return "أخرى"; }
+function agpCited(t){ const m = String(t || "").match(/0[0-8]-[\u0600-\u06FF-]+/g) || []; return [...new Set(m.map(x => x.replace(/-+$/, "")))].slice(0, 8).join("، "); }
 /*AGP-PURE-END*/
 
 AGT_HOSTS.push(AGP_HOST);
@@ -72,6 +100,7 @@ agtMsgHTML = function(m, i){ const h = _agtMsgHTML263(m, i); if (!m.opened) retu
   const last = CPM.chat.map((x, k) => x.role === "agent" ? k : -1).filter(k => k >= 0).pop() === i;
   const box = m.back ? `<p class="agp-done">${ei("spark")}${esc(m.back)}</p>`
     : `<details class="agp-back"${m.backOpen ? " open" : ""} data-agpdet="${i}"><summary>رجعت بالرد؟ انقله إلى إنجاز بعد مراجعته</summary>
+      <div class="agp-row"><button type="button" class="btn btn-ghost" data-agppaste="${i}">الصق من الحافظة</button><select class="f" id="agp-k-${i}" aria-label="نوع الرد"><option value="">نوع الرد: تلقائي</option>${AGP_KINDS.map(k => `<option>${esc(k)}</option>`).join("")}</select></div>
       <textarea class="f" id="agp-r-${i}" rows="6" dir="auto" aria-label="رد Copilot" placeholder="الصق رد Copilot هنا بعد قراءته ومراجعته"></textarea>
       <label class="agp-ok"><input type="checkbox" id="agp-ok-${i}"> راجعتُ الرد بنفسي، وأعرف أنه مسودة لا تُعتمد إلا من الموظف المختص</label>
       <div class="cpm-tl"><button type="button" class="btn btn-primary" data-agpback="${i}" data-to="note">احفظه ملاحظة للفريق</button><button type="button" class="btn btn-ghost" data-agpback="${i}" data-to="acts">اعرض أوامر التعديل فيه</button></div>
@@ -80,6 +109,9 @@ agtMsgHTML = function(m, i){ const h = _agtMsgHTML263(m, i); if (!m.opened) retu
 /* بعد الفتح يظهر مربع نقل الرد فورًا (agtGo الأصلية لا تعيد الرسم إلا عند تعذّر النسخ) */
 const _agtGo263 = agtGo;
 agtGo = function(i){ _agtGo263(i); setTimeout(() => { try { cpmPaint(); } catch (e) { logErr("add263", e); } }, 0); };
+document.addEventListener("click", async ev => { const b = ev.target.closest?.("[data-agppaste]"); if (!b) return; ev.preventDefault();
+  let t = ""; try { t = await navigator.clipboard.readText(); } catch (_) { return toast("لم يُسمح بقراءة الحافظة؛ الصق يدويًا (Ctrl+V أو ⌘V)"); }
+  const el = $("#agp-r-" + b.dataset.agppaste); if (el && t) { el.value = t.slice(0, 20000); const k = $("#agp-k-" + b.dataset.agppaste); if (k && !k.value) k.value = agpGuessKind(t); el.focus(); } else toast("الحافظة فارغة"); }, true);
 document.addEventListener("toggle", ev => { const d = ev.target; if (d?.dataset?.agpdet !== undefined) { const m = CPM.chat[+d.dataset.agpdet]; if (m) m.backOpen = d.open; } }, true);
 document.addEventListener("click", async ev => { const b = ev.target.closest?.("[data-agpback]"); if (!b) return; ev.preventDefault(); ev.stopImmediatePropagation();
   const i = +b.dataset.agpback, m = CPM.chat[i]; if (!m) return;
@@ -95,7 +127,9 @@ document.addEventListener("click", async ev => { const b = ev.target.closest?.("
     return toast(`${acts.length} أوامر للمراجعة؛ لا يُنفّذ شيء إلا بضغطة «تنفيذ»`); }
   if (!S.canWrite) return toast("صلاحيتك عرض فقط");
   const rec = cpmRecord(), where = rec?.c?.title || (typeof TITLES === "object" && TITLES[S.view]) || S.view;
-  try { await T.put("notes", null, { title:("رد Copilot بعد المراجعة: " + where).slice(0, 120), body:`${txt}\n\nمسودة راجعها ${S.me?.name || "الموظف"} في ${fmt(TODAY)}، وتحتاج اعتماد الموظف المختص.`,
-      prio:"متوسطة", status:"مفتوحة", date:TODAY, comm:"", src:"Microsoft 365 Copilot (بعد مراجعة بشرية)" });
-    m.back = "حُفظ الرد ملاحظة للفريق بعد مراجعتك"; cpmLog({ kind:"نقل رد بعد مراجعة", chars:txt.length }); toast(m.back); cpmPaint();
+  const kind = $("#agp-k-" + i)?.value || agpGuessKind(txt), cited = agpCited(raw);
+  if (!cited && !(await uiConfirm("الرد لا يستشهد بأي ملف من ملفات المعرفة. احفظه مع وسم «بلا مصدر»؟"))) return;
+  try { await T.put("notes", null, { title:(`[${kind}] رد Copilot: ` + where).slice(0, 120), body:`${txt}\n\nالتصنيف: ${kind}. المصادر: ${cited ? cited : "بلا مصدر من ملفات المعرفة"}.\nمسودة راجعها ${S.me?.name || "الموظف"} في ${fmt(TODAY)}، وتحتاج اعتماد الموظف المختص.`,
+      prio:"متوسطة", status:"مفتوحة", date:TODAY, comm:"", src:`Microsoft 365 Copilot (بعد مراجعة بشرية، ${kind})` });
+    m.back = `حُفظ الرد ملاحظة للفريق بعد مراجعتك (${kind})`; cpmLog({ kind:"نقل رد بعد مراجعة", chars:txt.length }); toast(m.back); cpmPaint();
   } catch (e) { writeFail(e); } }, true);
