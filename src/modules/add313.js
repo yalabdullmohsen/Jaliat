@@ -37,6 +37,12 @@ if (typeof window !== "undefined") {
   wqApprove = function(id){ const r = _wqApprove313.apply(this, arguments); const w = wqById(id), h = w && lowBox(w), b = $(".drawer-b");
     if (h && b && !b.querySelector(".wql-low")) b.insertAdjacentHTML("afterbegin", h); return r; };
   document.addEventListener("click", ev => { const b = ev.target.closest("[data-wqlok]"); if (!b || !S.canWrite) return; ev.preventDefault();
-    const id = b.dataset.wqlok; S.wqLinkOk.add(String(id)); toast("أُكّد الربط لهذه الجلسة؛ راجع الأنشطة قبل الاعتماد");
-    if (S.form?.kind === "wqap") wqApprove(id); else wqForm(id); });
+    const id = b.dataset.wqlok, w = wqById(id); b.disabled = true;
+    const done = msg => { toast(msg); if (S.form?.kind === "wqap") wqApprove(id); else wqForm(id); };
+    /* B18: الحفظ في القاعدة بقرار موظف (wq_link_confirm)؛ إن لم تتوفر الدالة يبقى التأكيد لهذه الجلسة */
+    sb.rpc("wq_link_confirm", { p_child:String(id), p_parent:String(w?.parent || "") }).then(({ data, error }) => {
+      if (!error && (data === "confirmed" || data === "unchanged")) { if (w) w.parent_by = "human"; done("حُفظ تأكيد الربط؛ راجع الأنشطة قبل الاعتماد"); }
+      else if (!error && data === "thread_locked") done("الربط ثابت من تسلسل وثيقة نفسه");
+      else { S.wqLinkOk.add(String(id)); done("أُكّد الربط لهذه الجلسة؛ راجع الأنشطة قبل الاعتماد"); }
+    }, () => { S.wqLinkOk.add(String(id)); done("أُكّد الربط لهذه الجلسة؛ راجع الأنشطة قبل الاعتماد"); }); });
 }

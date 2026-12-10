@@ -1,4 +1,5 @@
 {
+ "v471: reply link confirmation saved server-side (B18 wq_link_confirm) with session fallback": "حفظ تأكيد ربط الرد في قاعدة البيانات بقرار موظف مع سجل تدقيق، ويبقى للجلسة فقط إن لم تتوفر الدالة",
  "v470: B17 sync integrity, sync health panel, held review apply/reject, reply link confidence, bridge 3.0.1": "سلامة مزامنة وثيقة: لوحة صحة المزامنة، تطبيق أو رفض التغييرات المحجوزة للمراجعة، درجة ثقة لربط الردود، والجسر 3.0.1 بطابور المرفقات والمزامنة المجدولة",
  "v253: QA hardening, export preflight for reward sheets, unified in-app confirm dialog, XSS and silent-catch guards, SRI for CDN libraries, anon RPC whitelist check": "تحصين الجودة: فحص قبل تصدير كشف المكافآت يمنع التصدير عند مشكلات غير محسومة (مع مسودة موسومة للمدير بسبب مسجّل)، نافذة تأكيد موحدة بهوية النظام بدل نوافذ المتصفح، حماية من حقن HTML وتسجيل الأخطاء الصامتة، وبصمات تحقق للمكتبات الخارجية وقائمة بيضاء لصلاحيات البوابة العامة",
  "v250: security hardening P0, sensitive data and finance access narrowed with guarded server functions": "تشديد أمني: الأرقام المدنية والنسخ الاحتياطية ومبالغ المكافآت والإعدادات الحساسة لا تصل إلا لأصحاب الصلاحية، والتعديل المالي والإعدادات عبر دوال محروسة مسجّلة",

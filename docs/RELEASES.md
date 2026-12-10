@@ -2,6 +2,9 @@
 
 الإصدار الموحد = رقم كاش sw.js. أرقام vNNN أرقام ميزات محجوزة لكل مسار.
 
+## الإصدار 470 — 2026-12-10 (132498e)
+- v470 — B17 سلامة المزامنة ولوحة الصحة ودرجة ثقة الربط والجسر 3.0.1، رفع الكاش
+
 ## الإصدار 463 — 2026-12-10 (11ed0ba)
 - v310 — إصلاحان عامان للتخطيط من التحقق بعد النشر، رفع الكاش v463
 
@@ -224,6 +227,3 @@
 
 ## الإصدار 402 — 2026-12-09 (05203f6)
 - v212 — background linking jobs run from one browser at a time with server lock and run log; error reports are sanitized
-
-## الإصدار 401 — 2026-12-09 (87d6a22)
-- v211b — personal key for the Sahl script, sensitive-data scan and verified release path
