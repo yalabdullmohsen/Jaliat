@@ -181,3 +181,11 @@ test("sw.js: لا يعترض Supabase ولا ردود البيانات، ويخ�
   assert.equal(puts.length, n, "رد no-store لا يُخزَّن");
   assert.match(fs.readFileSync(path.join(ROOT, "sw.js"), "utf8"), /const C='jaliyat-v\d+'/, "رقم الكاش موجود");
 });
+
+test("v293: محادثات المساعد وسجله تُحذف عند الخروج وتبديل المستخدم", () => {
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../../src/modules/add248.js"), "utf8");
+  assert.ok(/\(\^\|:\)ia-\(h\|log\):/.test(src), "نمط ia-h/ia-log في LEG_PRIV");
+  const re = /(^|:)ia-(h|log):/;
+  for (const k of ["ia-h:u1", "ia-log:u1", "jl:p:u1:ia-h:u1"]) assert.ok(re.test(k), k);
+  assert.ok(!re.test("ia-w") && !re.test("ia-mic-ok"));
+});

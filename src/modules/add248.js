@@ -55,7 +55,7 @@ var LSP = (() => {
   /* المفاتيح القديمة */
   const LEG_DRAFT = [/^jal9:draft$/, /^tx240:d:/];
   const LEG_CACHE = [/^enjaz-c1-/];
-  const LEG_PRIV = [/^jal9:ms-acct:/, /^msal\./, /login\.windows\.net|login\.microsoftonline\.com|microsoftonline/i];
+  const LEG_PRIV = [/^jal9:ms-acct:/, /^msal\./, /(^|:)ia-(h|log):/, /* v293: محادثات «مساعد إنجاز» وسجله تُحذف عند الخروج وتبديل المستخدم */ /login\.windows\.net|login\.microsoftonline\.com|microsoftonline/i];
   const LEG_UIDS = [/^jl-pins230:(.*)$/, /^jl-rb:(.*)$/, /^jl-last-seen:(.*)$/, /^start91:(.*)$/, /^enjaz-c1-(.*)$/, /^jal9:ms-acct:(.*)$/];
   const LEG_SHARED = ["navf", "nav230", "pal-recent", "wa-seen", "tx240:t", "jal9:sort", "jal9:mini", "jal9:digest-day", "jal9:cpauto", "jal9:cpfull", "jal9:cp-mode", "jal9:draft"];
   const any = (L, k) => L.some(r => r.test(k));
