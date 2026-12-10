@@ -2,6 +2,9 @@
 
 الإصدار الموحد = رقم كاش sw.js. أرقام vNNN أرقام ميزات محجوزة لكل مسار.
 
+## الإصدار 471 — 2026-12-10 (74a3109)
+- v471 — حفظ تأكيد ربط الرد في القاعدة (B18 wq_link_confirm) مع بديل الجلسة، رفع الكاش
+
 ## الإصدار 470 — 2026-12-10 (132498e)
 - v470 — B17 سلامة المزامنة ولوحة الصحة ودرجة ثقة الربط والجسر 3.0.1، رفع الكاش
 
@@ -224,6 +227,3 @@
 ## الإصدار 403 — 2026-12-09 (d4fd2d3)
 - v213 — (local, not deployed): paginated complete fetch sbAll replaces fixed limits; financial guard blocks totals/approval/expo
 - v213 — complete paginated data loading (all reward months shown) and financial guard against incomplete data
-
-## الإصدار 402 — 2026-12-09 (05203f6)
-- v212 — background linking jobs run from one browser at a time with server lock and run log; error reports are sanitized
