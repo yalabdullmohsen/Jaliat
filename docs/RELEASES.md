@@ -2,6 +2,10 @@
 
 الإصدار الموحد = رقم كاش sw.js. أرقام vNNN أرقام ميزات محجوزة لكل مسار.
 
+## الإصدار 475 — 2026-12-10 (b6428b3)
+- v474 — إعادة بناء الملفات المنشورة
+- v475 — الجسر 3.0.2 مزامنة يومية daily_at أيام العمل فقط مع تعويض في اليوم نفسه، رفع الكاش
+
 ## الإصدار 474 — 2026-12-10 (1ec283a)
 - v474 — دمج محرك فهم المراسلات engine-v2 (add316) والفلاتر الذكية، رفع الكاش
 
@@ -225,6 +229,3 @@
 
 ## الإصدار 408 — 2026-12-10 (705a141)
 - v218 — system health center for the manager with hourly checks and alerts
-
-## الإصدار 407 — 2026-12-10 (bf167bf)
-- v217 — missing reward months are flagged with their review status, and cancelled sermons are archived instead of deleted

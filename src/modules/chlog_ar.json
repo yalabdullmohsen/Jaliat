@@ -1,4 +1,5 @@
 {
+ "v476: reply engine accuracy hardened (false approvals 0%, strict accuracy 85% on independent set)": "رفع دقة محرك فهم الردود بعد قياس مستقل على 120 حالة: صفر موافقات خاطئة، والموافقة المشروطة أو الجزئية لا تتحول إلى كاملة؛ تمييز أدق للرد بلا قرار والإحالة والاستكمال والتأجيل",
  "v475: bridge 3.0.2 daily sync at a fixed time on work days (daily_at)": "الجسر 3.0.2: مزامنة وثيقة مرة يوميًا في وقت محدد أيام العمل فقط، مع تعويض في اليوم نفسه إن كان الجهاز نائمًا",
  "v474: correspondence understanding engine v2 (15 states, structured terms, evidence, qualitative confidence, context linking) and smart filters": "محرك فهم المراسلات: 15 حالة، واستخراج البنود والشروط والاستثناءات والمدة والأماكن، ودليل لكل حكم بعبارته ومصدره، وثقة (مؤكد/مرجّح/ضعيف)، وربط بالسياق، وفلاتر ذكية؛ تحليل فقط بلا أي اعتماد",
  "v473: letter direction from Watheqa source (dir), internal letters shown as internal, reclassified letters need review": "اتجاه الكتاب من بيانات وثيقة لا من كلمات النص؛ الكتب الداخلية تظهر داخلية، وأي كتاب أُعيد تصنيفه يحتاج مراجعة ولا يُعتمد تلقائيًا",
