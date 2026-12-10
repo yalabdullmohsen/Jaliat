@@ -22,6 +22,34 @@ function canAmount(){ if (PKG.canAmt !== null) return PKG.canAmt;
 function needsDeptChoice(){ return !!S.me && S.me.dept === "all" && !JL_SECS.includes(S.me.view_dept); }
 const canAssignDepts = () => !!S.admin && S.me?.dept === "all";
 
+/*PKG-READ*/
+/* v260: قراءة sermons لا تعتمد على توقيت pkgProbe. select يعيد مسجِّلًا مؤجَّلًا: لا يُبنى الطلب إلا عند التنفيذ (then)،
+   فينتظر الفحص إن كان جاريًا، ثم يختار الأعمدة. وإن رُفضت القراءة بعمود amount (42501 بعد 09b، أو 42703/PGRST204 لعمود غائب)
+   والفحص لم يكتشف 09b (فحص غامض بانقطاع الشبكة، أو طُبّق 09b والجلسة مفتوحة) تُعاد بالأعمدة الآمنة ويُثبَّت p09b.
+   والعكس: إن رُفضت الأعمدة الآمنة لعمود غائب (قاعدة أقدم) يُرجع للأعمدة الأصلية. */
+const pkgColErr = e => !!e && (e.code === "42501" || e.code === "42703" || e.code === "PGRST204" || /permission denied|does not exist|Could not find the .* column/i.test(e.message || ""));
+function pkgLazyRead(mk, cols, opt, PKG){
+  const log = [];
+  const exec = c => { let q = mk().select(c, opt); for (const [m, a] of log) q = q[m](...a); return Promise.resolve(q); };
+  const run = async () => {
+    if (PKG.ready && !PKG.probed) { try { await PKG.ready; } catch (e) { /* الفحص الغامض يُعالَج بالإعادة أدناه */ } }
+    const raw = cols == null ? "*" : String(cols), safe = pkgSelCols(cols, true), first = pkgSelCols(cols, PKG.p09b);
+    const r = await exec(first); if (!r || !r.error || !pkgColErr(r.error)) return r;
+    const alt = first === safe ? raw : safe; if (alt === first) return r;
+    const r2 = await exec(alt); if (!r2 || r2.error) return r;
+    if (alt === safe) PKG.p09b = true;
+    return r2;
+  };
+  const P = new Proxy({}, { get(_, k){
+    if (k === "then") return (ok, no) => run().then(ok, no);
+    if (k === "catch") return no => run().catch(no);
+    if (k === "finally") return f => run().finally(f);
+    if (typeof k !== "string") return undefined;
+    return (...a) => { log.push([k, a]); return P; }; } });
+  return P;
+}
+/*/PKG-READ*/
+
 /* قاعدة عامة: كل قراءة/كتابة على sermons تمر من هنا؛ بعد 09b يُستبعد amount من الأعمدة والحمولات */
 (function(){
   if (typeof sb === "undefined" || sb.__pkg257) return; sb.__pkg257 = true;
@@ -30,7 +58,7 @@ const canAssignDepts = () => !!S.admin && S.me?.dept === "all";
   sb.from = function(t){
     const q = _from(t); if (t !== "sermons" || !q) return q;
     const sel = q.select && q.select.bind(q), up = q.upsert && q.upsert.bind(q), ins = q.insert && q.insert.bind(q), upd = q.update && q.update.bind(q);
-    if (sel) q.select = (c, o) => sel(pkgSelCols(c, PKG.p09b), o);
+    if (sel) q.select = (c, o) => pkgLazyRead(() => _from("sermons"), c, o, PKG);
     if (up) q.upsert = (r, o) => wrapSel(up(pkgStripAmt(r, PKG.p09b), o));
     if (ins) q.insert = (r, o) => wrapSel(ins(pkgStripAmt(r, PKG.p09b), o));
     if (upd) q.update = (r, o) => wrapSel(upd(pkgStripAmt(r, PKG.p09b), o));
@@ -38,17 +66,22 @@ const canAssignDepts = () => !!S.admin && S.me?.dept === "all";
   };
 })();
 
-async function pkgProbe(){
+function pkgProbe(){
   /* لا يُستنتج شيء من ردّ غامض: صلاحية المبالغ تُعتمد فقط من قيمة منطقية صريحة أو رفض صريح؛ و09b فقط من مصفوفة أو رفض 42501 */
-  try { const r = await sb.rpc("reward_can_amount"); PKG.canAmt = r.error ? (r.error.code === "42501" ? false : null) : (typeof r.data === "boolean" ? r.data : null); } catch (e) { PKG.canAmt = null; }
-  try { const r = await sb.rpc("sermon_amounts", { p_month:"1900-01" }); PKG.p09b = !!r && (Array.isArray(r.data) || r.error?.code === "42501"); } catch (e) { PKG.p09b = false; }
-  PKG.probed = true;
+  PKG.probed = false;
+  PKG.ready = (async () => {
+    try { const r = await sb.rpc("reward_can_amount"); PKG.canAmt = r.error ? (r.error.code === "42501" ? false : null) : (typeof r.data === "boolean" ? r.data : null); } catch (e) { PKG.canAmt = null; }
+    try { const r = await sb.rpc("sermon_amounts", { p_month:"1900-01" }); PKG.p09b = PKG.p09b || (!!r && (Array.isArray(r.data) || r.error?.code === "42501")); } catch (e) { logErr("pkgProbe", e); }
+    PKG.probed = true;
+  })();
+  return PKG.ready;
 }
 
 /* الخطب: المبالغ للمخولين فقط */
 const _srLoad257 = srLoad;
 srLoad = async function(){
-  await _srLoad257();
+  const was = PKG.p09b; await _srLoad257();
+  if (!was && PKG.p09b && PKG.canAmt === null) await pkgProbe();   /* v260: اكتُشف 09b من القراءة نفسها ⇒ تُحسم صلاحية المبالغ قبل العرض */
   SR.amtHidden = PKG.canAmt === false;
   if (!PKG.p09b || SR.amtHidden) return;
   const x = await rpcAll("sermon_amounts", "id");

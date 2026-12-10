@@ -88,5 +88,6 @@
  "v257a: OSM map tiles without referrer and single fixed host": "الخريطة: طلب صور الخريطة لم يعد يرسل عنوان صفحة إنجاز إلى مزوّد الخرائط، وصار من نطاق واحد ثابت",
  "v258: external map tiles stopped pending local Kuwait map": "الخريطة: أُوقف الاتصال بخوادم الخرائط الخارجية نهائيًا؛ تبقى علامات المساجد وأسماء المحافظات والتكبير والتنقل إلى حين إضافة خريطة الكويت المستضافة داخل النظام",
  "v252: functional review of all screens and portal, Kuwait-time central clock, date-aware sorting and Excel dates, no local WhatsApp phone fingerprints": "مراجعة وظيفية فعلية لكل الشاشات والبوابة بأربعة أدوار، و«اليوم» والمتأخر بتوقيت الكويت مهما كان توقيت الجهاز، وترتيب الجداول والتصدير إلى Excel بقيمة التاريخ الحقيقية، وحذف أي أثر لأرقام هواتف واتساب والمفاتيح القديمة الحساسة من المتصفح، ورسائل واضحة بدل الأزرار الصامتة",
- "v259: empty department backup downloads as a valid Excel file with a no-data sheet": "تنزيل نسخة القسم إلى Excel يعمل حتى لو كانت النسخة فارغة: ملف صالح بورقة «لا بيانات لهذا القسم» بدل التعطل"
+ "v259: empty department backup downloads as a valid Excel file with a no-data sheet": "تنزيل نسخة القسم إلى Excel يعمل حتى لو كانت النسخة فارغة: ملف صالح بورقة «لا بيانات لهذا القسم» بدل التعطل",
+ "v260: sermons reads no longer depend on security-probe timing (lazy self-healing columns)": "قراءة الخطب لا تتعطل بعد الحزمة الأمنية مهما كان توقيت فحص التوافق: تنتظر الفحص، وإن رُفض عمود المبلغ تُعاد بالأعمدة الآمنة تلقائيًا"
 }
