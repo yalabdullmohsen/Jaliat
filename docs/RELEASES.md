@@ -2,6 +2,10 @@
 
 الإصدار الموحد = رقم كاش sw.js. أرقام vNNN أرقام ميزات محجوزة لكل مسار.
 
+## الإصدار 472 — 2026-12-10 (db95edf)
+- v314 — reply-intel: حكم موحّد لنتيجة رد كل كتاب صادر (الإجراءات ثم نص الرد ثم المرفق ثم الكتب المضمّنة)، العرض عبر wqStateView 
+- v472 — قراءة نتيجة رد الكتب الصادرة (reply-intel)، رفع الكاش
+
 ## الإصدار 471 — 2026-12-10 (74a3109)
 - v471 — حفظ تأكيد ربط الرد في القاعدة (B18 wq_link_confirm) مع بديل الجلسة، رفع الكاش
 
@@ -223,7 +227,3 @@
 
 ## الإصدار 404 — 2026-12-09 (8385be0)
 - v214 — reward sheet approval is verified and recorded on the server and the approved month is locked
-
-## الإصدار 403 — 2026-12-09 (d4fd2d3)
-- v213 — (local, not deployed): paginated complete fetch sbAll replaces fixed limits; financial guard blocks totals/approval/expo
-- v213 — complete paginated data loading (all reward months shown) and financial guard against incomplete data
