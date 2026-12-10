@@ -83,3 +83,11 @@ test("watheqa-ingest v15: يكمل بالمسار القديم إن غابت B12
   assert.ok(!/new Response\(String\(e\)/.test(src), "لا يُعاد String(e) للمتصل");
   assert.ok(!/console\.(log|error)\([^)]*(body|subj|docs)\b/.test(src), "لا يُسجَّل محتوى كتاب");
 });
+
+test("wq-att-text: نص upload-check.js مضمَّن كوحدة مستوردة ومطابق للأصل (لا Deno.readTextFile)", () => {
+  const gen = fs.readFileSync(path.join(ROOT, "supabase/functions/_shared/upload_check_src.ts"), "utf8");
+  const src = JSON.parse(gen.slice(gen.indexOf("UPCHK_SRC = ") + 12, gen.lastIndexOf(";")));
+  assert.equal(src, fs.readFileSync(path.join(ROOT, "upload-check.js"), "utf8"));
+  const fn = fs.readFileSync(path.join(ROOT, "supabase/functions/wq-att-text/index.ts"), "utf8");
+  assert.ok(fn.includes('from "../_shared/upload_check_src.ts"') && !fn.includes("Deno.readTextFile"));
+});

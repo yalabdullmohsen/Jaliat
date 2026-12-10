@@ -8,11 +8,12 @@ import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { extractText, getDocumentProxy } from "npm:unpdf@0.12.1";
 import { docxText, xlsxText, pdfPagesText } from "../_shared/wq_text.ts";
 import { sha256Hex } from "../_shared/wq_sig.ts";
+import { UPCHK_SRC } from "../_shared/upload_check_src.ts"; // نص upload-check.js مضمَّن في النشر (لا قراءة من القرص)
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, authorization, apikey, x-cron-key", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 // upload-check.js نفسه (المتصفح والبوابة) بلا تعديل: يُحمَّل كنص ويُقيَّم في نطاق معزول
-const UPCHK = new Function(await Deno.readTextFile(new URL("../_shared/upload-check.js", import.meta.url)) + "\nreturn UPCHK;")();
+const UPCHK = new Function(UPCHK_SRC + "\nreturn UPCHK;")();
 
 async function who(req: Request): Promise<{ dept: string | null } | null> {
   const ck = req.headers.get("x-cron-key");
