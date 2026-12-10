@@ -992,5 +992,10 @@
 "الخليج العربي": "Arabian Gulf",
 "جون الكويت": "Kuwait Bay",
 "جزيرة بوبيان": "Bubiyan Island",
-"جزيرة فيلكا": "Failaka Island"
+"جزيرة فيلكا": "Failaka Island",
+"تعذّر تحميل فاحص المرفقات، أعد تحميل الصفحة": "The attachment checker could not be loaded. Please reload the page",
+"حجم الملف أكبر من المسموح: 10 ميغابايت للصور وملفات PDF، و50 للتسجيلات": "The file is larger than allowed: 10 MB for images and PDF files, 50 MB for recordings",
+"الملف يحتوي ماكرو، والمرفقات بماكرو مرفوضة": "The file contains macros; attachments with macros are not accepted",
+"الملف فارغ": "The file is empty",
+"محتوى الملف لا يطابق امتداده أو نوعه، فلم يُقبل": "The file's content does not match its extension or type, so it was not accepted"
 }

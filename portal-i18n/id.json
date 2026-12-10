@@ -992,5 +992,10 @@
 "الخليج العربي": "Teluk Arab",
 "جون الكويت": "Teluk Kuwait",
 "جزيرة بوبيان": "Pulau Bubiyan",
-"جزيرة فيلكا": "Pulau Failaka"
+"جزيرة فيلكا": "Pulau Failaka",
+"تعذّر تحميل فاحص المرفقات، أعد تحميل الصفحة": "Pemeriksa lampiran tidak dapat dimuat. Silakan muat ulang halaman",
+"حجم الملف أكبر من المسموح: 10 ميغابايت للصور وملفات PDF، و50 للتسجيلات": "Ukuran berkas melebihi batas: 10 MB untuk gambar dan PDF, 50 MB untuk rekaman",
+"الملف يحتوي ماكرو، والمرفقات بماكرو مرفوضة": "Berkas mengandung makro; lampiran bermakro tidak diterima",
+"الملف فارغ": "Berkas kosong",
+"محتوى الملف لا يطابق امتداده أو نوعه، فلم يُقبل": "Isi berkas tidak sesuai dengan ekstensi atau jenisnya, sehingga tidak diterima"
 }

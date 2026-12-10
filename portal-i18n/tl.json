@@ -992,5 +992,10 @@
 "الخليج العربي": "Golpo ng Arabia",
 "جون الكويت": "Look ng Kuwait",
 "جزيرة بوبيان": "Isla ng Bubiyan",
-"جزيرة فيلكا": "Isla ng Failaka"
+"جزيرة فيلكا": "Isla ng Failaka",
+"تعذّر تحميل فاحص المرفقات، أعد تحميل الصفحة": "Hindi ma-load ang tagasuri ng attachment. Paki-reload ang pahina",
+"حجم الملف أكبر من المسموح: 10 ميغابايت للصور وملفات PDF، و50 للتسجيلات": "Mas malaki ang file kaysa sa pinapayagan: 10 MB para sa mga larawan at PDF, 50 MB para sa mga recording",
+"الملف يحتوي ماكرو، والمرفقات بماكرو مرفوضة": "May macro ang file; hindi tinatanggap ang mga attachment na may macro",
+"الملف فارغ": "Walang laman ang file",
+"محتوى الملف لا يطابق امتداده أو نوعه، فلم يُقبل": "Hindi tugma ang nilalaman ng file sa extension o uri nito, kaya hindi ito tinanggap"
 }

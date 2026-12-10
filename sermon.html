@@ -38,7 +38,7 @@ const e=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;
 const LGS=[['ar','العربية',1],['en','English',0],['ur','اردو',1],['bn','বাংলা',0],['ml','മലയാളം',0],['ta','தமிழ்',0],['te','తెలుగు',0],['tl','Filipino',0],['id','Bahasa Indonesia',0],['fa','فارسی',1],['zh','中文',0],['am','አማርኛ',0],['si','සිංහල',0]];
 let D={},LG='ar',I=null;const T=(s,...a)=>{let r=D[s]||s;a.forEach((v,i)=>{r=r.split('{'+i+'}').join(v)});return r};
 const lsG=k=>{try{return localStorage.getItem(k)||''}catch(_){return''}},lsS=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(_){}};
-async function lang(c){const L=LGS.find(x=>x[0]===c)||LGS[0];D={};if(L[0]!=='ar'){try{const r=await fetch('portal-i18n/'+L[0]+'.json?v=39');if(!r.ok)throw 0;D=await r.json()}catch(_){return lang('ar')}}
+async function lang(c){const L=LGS.find(x=>x[0]===c)||LGS[0];D={};if(L[0]!=='ar'){try{const r=await fetch('portal-i18n/'+L[0]+'.json?v=40');if(!r.ok)throw 0;D=await r.json()}catch(_){return lang('ar')}}
  LG=L[0];document.documentElement.lang=LG;document.documentElement.dir=L[2]?'rtl':'ltr';document.title=T("تأكيد خطبة الجمعة")+' · '+T("قسم الجاليات");
  document.querySelectorAll('[data-t]').forEach(n=>{if(!n.dataset.t)n.dataset.t=n.textContent;n.textContent=T(n.dataset.t)})}
 function draw(){const a=document.getElementById('a');if(!I){a.innerHTML='<p class="msg">'+e(T("الرابط غير صالح، تواصل مع قسم الجاليات"))+'</p>';return}
