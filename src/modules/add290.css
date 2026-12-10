@@ -74,6 +74,8 @@ body.ia-wide .ia-wbtn svg{transform:none}
 .ia-err{border-color:var(--color-danger);background:var(--color-danger-soft)}
 
 .ia-tw{overflow:auto;max-height:360px;margin:var(--space-2) 0;border:1px solid var(--color-border-subtle);border-radius:var(--radius-md)}
+/* على الجوال تتحول الجداول إلى بطاقات (add240): لا إطار حول البطاقات حتى لا يظهر إطار داخل إطار */
+.ia-tw:has(>table.tx-cards){border:0;border-radius:0}
 .ia-t{width:100%;border-collapse:collapse;font-size:var(--fs-xs)}
 .ia-t th{position:sticky;top:0;background:var(--color-band);color:var(--color-text-muted);font-weight:700;text-align:start;padding:var(--space-2);white-space:nowrap}
 .ia-t td{padding:var(--space-2);border-top:1px solid var(--color-border-subtle);vertical-align:top}
@@ -143,5 +145,6 @@ body.ia-wide .ia-wbtn svg{transform:none}
   body.ia-printing .ia-body{overflow:visible}
   body.ia-printing .ia-tw{max-height:none;overflow:visible}
 }
-/* v290: زر المساعد في الشريط العلوي لا يدفع الجرس خارج الشاشة على الجوال الضيق */
-@media (max-width:430px){.top:has(#ia-btn) #guide-btn{display:none}}
+/* v290: زر المساعد في الشريط العلوي لا يدفع الجرس خارج الشاشة على الجوال (قيس: بلا هذا يخرج الجرس 11px على 390 و24px على 360).
+   على الجوال (نقطة 560 من السلم الموحد) يُخفى زر «شرح هذه الصفحة» حين يوجد زر المساعد: المساعد يجيب أسئلة «كيف»، والدليل في قائمة «الدليل». */
+@media (max-width:560px){.top:has(#ia-btn) #guide-btn{display:none}}
