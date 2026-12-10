@@ -353,7 +353,8 @@ const T = {
   async ref(r, list){ const { error } = await sb.from("refs").update({ data: { list } }).eq("id", jlRef(r)); if (error) throw error; },
 };
 const $ = s => document.querySelector(s);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* قاعدة عامة: أي كائن يُمرَّر خطأً للعرض (ككائن كتاب في منطقة الكتب المرتبطة/المضمّنة) يظهر عنوانه أو رقمه أو لا شيء، لا «[object Object]» */
+const esc = s => { let v = String(s ?? ""); if (v === "[object Object]" && s && typeof s === "object") v = String(s.subj ?? s.no ?? s.title ?? s.name ?? s.label ?? s.text ?? ""); return v.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); };
 const DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 const WEEK = [6,0,1,2,3,4,5]; // Saturday first
 const TYPES = ["درس ديني","دورة علمية","محاضرة دينية"];
