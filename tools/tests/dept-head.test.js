@@ -1,9 +1,9 @@
-// v281: منظومة صلاحيات رئيس القسم — منطق الوحدة add281 (الجزء الخالص) وضوابط الواجهة: معاينة قبل كل حفظ، رجوع آمن قبل B10، لا مقياس نقرات.
+// v291: منظومة صلاحيات رئيس القسم — منطق الوحدة add291 (الجزء الخالص) وضوابط الواجهة: معاينة قبل كل حفظ، رجوع آمن قبل B10، لا مقياس نقرات.
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const ROOT = path.join(__dirname, "../..");
-const js = fs.readFileSync(path.join(ROOT, "src/modules/add281.js"), "utf8"), css = fs.readFileSync(path.join(ROOT, "src/modules/add281.css"), "utf8");
+const js = fs.readFileSync(path.join(ROOT, "src/modules/add291.js"), "utf8"), css = fs.readFileSync(path.join(ROOT, "src/modules/add291.css"), "utf8");
 const pure = js.slice(js.indexOf("/*DH-PURE*/"), js.indexOf("/*DH-PURE-END*/"));
 const X = {}; vm.runInNewContext(pure + "\nObject.assign(out, { dhMissing, dhMsg, dhEff, dhChanges, dhTplChanges, dhFilter, dhUntilISO, dhStartISO, dhWhen, dhDayPlus, DH_ACT, DH_FILTERS });", { out: X, Intl, Date, Object, String, Set });
 const fn = name => { const i = js.indexOf("function " + name + "("); assert.ok(i >= 0, name); const j = js.indexOf("\nasync function ", i + 10), k = js.indexOf("\nfunction ", i + 10), e = Math.min(...[j, k].filter(v => v > 0)); return js.slice(i, e); };

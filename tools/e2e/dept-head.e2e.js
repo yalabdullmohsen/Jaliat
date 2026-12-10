@@ -1,4 +1,4 @@
-// v281 e2e: منظومة صلاحيات رئيس القسم في متصفح حقيقي ببيانات اصطناعية (seed.js + fake.js + تقليد دوال B10 بقواعدها).
+// v291 e2e: منظومة صلاحيات رئيس القسم في متصفح حقيقي ببيانات اصطناعية (seed.js + fake.js + تقليد دوال B10 بقواعدها).
 // الأدوار: رئيس القسم، محرر، مدير قسم آخر، مدير الإدارة العامة، وحالة «قبل تطبيق B10» (PGRST202).
 // يلتقط صورًا بعرض 1440 و390 ويتحقق: المدخل للمخوّل فقط، المعاينة قبل الحفظ، المفتاح المالي مقفل، لا أخطاء JS، لا تمرير أفقي.
 // التشغيل: node tools/e2e/dept-head.e2e.js [مجلد الصور، الافتراضي /tmp/dept-head-shots]
@@ -172,10 +172,7 @@ function b10(missing){
     await p.locator('[data-dh="tplnew"]').click(); await p.waitForTimeout(300);
     if (await p.locator('#dh-tf input[value="reward_approve"]').count()) fail.push(`${T}: المفتاح المالي في نموذج المجموعة`);
     await shot(p, `perm-${w}-tpl-form`, false); await p.locator("#drawer [data-close]").first().click(); await shot(p, `perm-${w}-tpl`);
-    await p.locator('[data-dh="tab"][data-k="deleg"]').click(); await p.waitForTimeout(300); await shot(p, `perm-${w}-deleg`);
-    await p.locator('[data-dh="dlnew"]').click(); await p.waitForSelector("#dh-df"); await p.locator("#dh-dfrom").selectOption("u7"); await p.waitForTimeout(600);
-    if (await p.locator("#dh-df input[data-task]").count() !== 2) fail.push(`${T}: مهام المفوِّض`);
-    await shot(p, `perm-${w}-deleg-form`, false); await p.locator("#drawer [data-close]").first().click();
+    if (await p.locator('[data-dh="tab"][data-k="deleg"]').count()) fail.push(`${T}: تبويب تفويض الإجازة ظاهر رغم إلغائه`);
     await p.locator('[data-dh="tab"][data-k="log"]').click(); await p.waitForTimeout(700);
     const lg = await p.locator(".dh-body").innerText(); if (!/تعيين رئيس القسم/.test(lg) || !/منح دائم/.test(lg) || !/تكليف بتحديث بيانات الجاليات/.test(lg)) fail.push(`${T}: السجل`);
     await shot(p, `perm-${w}-log`); await overflow(p, T + " (الصلاحيات)");

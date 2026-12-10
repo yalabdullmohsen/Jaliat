@@ -1,4 +1,4 @@
-/* ================= v281: منظومة صلاحيات رئيس القسم (واجهة الدفعة B10) =================
+/* ================= v291: منظومة صلاحيات رئيس القسم (واجهة الدفعة B10) =================
    صفحتان لرئيس القسم (ولمدير الإدارة العامة على قسم عرضه):
    - «الموظفون والصلاحيات»: موظفو القسم وحالتهم، مفاتيح كل موظف مصنّفة (تشغيل/إيقاف)، منح مؤقت بتاريخ انتهاء،
      مجموعات وظيفية، تفويض الإجازة، بحث وتصفية ومقارنة، سجل التغييرات، ومعاينة الأثر قبل كل حفظ.
@@ -6,7 +6,7 @@
    كل القواعد في الخادم (B10): الواجهة تعرض وتطلب فقط، والمعاينة من dept_perm_preview بالفاحص نفسه الذي يحكم الحفظ.
    قبل تطبيق B10 (الدالة غير موجودة، PGRST202) لا يظهر شيء من هذه الوحدة: لا مدخل في القائمة ولا خطأ.
    توزيع الأعباء = عدد المهام والمعاملات والالتزامات المسندة فقط؛ لا نقرات ولا نشاط تقني.
-   المكوّنان العامّان .ui-switch و.ui-tabs في add281.css قابلان للاستعمال في أي شاشة. */
+   المكوّنان العامّان .ui-switch و.ui-tabs في add291.css قابلان للاستعمال في أي شاشة. */
 TITLES.depthead = "لوحة رئيس القسم";
 TITLES.deptperm = "الموظفون والصلاحيات";
 
@@ -143,8 +143,8 @@ function vDeptPerm(){
   if (!dhOn()) return DH.ok === null && S.me?.role === "admin" ? `<div class="loading">جارٍ التحقق من الصلاحية…</div>` : dhGate("هذه الصفحة لرئيس القسم أو مدير الإدارة العامة فقط.");
   if (!DH.sp && !DH.spErr) { dhLoad().then(() => { if (S.view === "deptperm") render(); }); return `<div class="loading">جارٍ تحميل موظفي القسم…</div>`; }
   if (!DH.sp) return `<div class="panel dh-gate">${esc(DH.spErr)} <button type="button" class="btn btn-ghost" data-dh="ref">إعادة المحاولة</button></div>`;
-  const sp = DH.sp, tabs = [["staff", "الموظفون"], ["tpl", "المجموعات الوظيفية"], ["deleg", "تفويض الإجازة"], ["log", "سجل التغييرات"]];
-  const body = DH.tab === "tpl" ? dhTabTpl() : DH.tab === "deleg" ? dhTabDeleg() : DH.tab === "log" ? dhTabLog() : dhTabStaff();
+  const sp = DH.sp, tabs = [["staff", "الموظفون"], ["tpl", "المجموعات الوظيفية"], ["log", "سجل التغييرات"]];
+  const body = DH.tab === "tpl" ? dhTabTpl() : DH.tab === "log" ? dhTabLog() : dhTabStaff();
   return `<div class="dh">
     <div class="dh-top"><div class="dh-ttl"><span class="dh-kick">${esc(sp.dept_name || "")}</span>
         <span class="dh-sum">${esc(DH_CAP[sp.cap] || "")}${sp.cap === "director" ? " · قسم العرض" : ""} · ${sp.head ? `رئيس القسم: ${esc(sp.head.name)}` : "لا رئيس معيَّن لهذا القسم"} · ${arCount((sp.staff || []).length, "موظف")}${sp.expiring ? ` · <b class="num">${esc(String(sp.expiring))}</b> تنتهي خلال أسبوع` : ""}</span></div>
@@ -255,7 +255,7 @@ const dhT = (label, n, tone, goKey, sub) => `<button type="button" class="ex-t${
 const dhSec = (cls, title, note, body) => `<section class="ex-sec ${cls}" aria-label="${esc(title)}"><header class="ex-h"><h3>${esc(title)}</h3>${note ? `<span class="ex-note">${esc(note)}</span>` : ""}</header>${body}</section>`;
 const DH_GO = { txc:() => go("txc"), oblig:() => go("oblig"), tasks:() => go("tasks", { tkt:"team" }), inbox:() => go("inbox", { rqt:"بانتظار الموافقة" }), portal:() => go("portal"), rewards:() => go("rewards"),
   acts_up:() => go("acts", { st:"قادم", q:"", type:"", comm:"", gov:"", day:"" }), acts_soon:() => go("acts", { st:"ينتهي قريباً", q:"", type:"", comm:"", gov:"", day:"" }), fix:() => go("fix", { fxk:"" }),
-  perms:() => { DH.tab = "staff"; go("deptperm"); }, deleg:() => { DH.tab = "deleg"; go("deptperm"); }, exec:() => go("exec"), radar:() => go("radar") };
+  perms:() => { DH.tab = "staff"; go("deptperm"); }, exec:() => go("exec"), radar:() => go("radar") };
 function vDeptHead(){
   if (DH.ok === false) return dhGate("لوحة رئيس القسم تنتظر تفعيلها في قاعدة البيانات.");
   if (!dhOn()) return DH.ok === null && S.me?.role === "admin" ? `<div class="loading">جارٍ التحقق من الصلاحية…</div>` : dhGate("لوحة رئيس القسم لرئيس القسم أو مدير الإدارة العامة فقط.");
@@ -282,7 +282,7 @@ function vDeptHead(){
   const sWl = dhSec("ex-w12", "توزيع الأعباء", d.workload_note || "عدد المهام والمعاملات والالتزامات المسندة فقط", wl.length ? `<div class="dh-scroll"><table class="dh-tbl dh-wl"><thead><tr><th>الموظف</th><th>المهام</th><th>المعاملات</th><th>الالتزامات</th><th>المجموع</th></tr></thead><tbody>${wl.map(r => { const tot = r.tasks + r.tx + r.obl;
       return `<tr><td data-l="الموظف"><b>${esc(r.name)}</b></td><td data-l="المهام" class="num">${esc(String(r.tasks))}${r.tasks_late ? ` <span class="chip bad">${esc(String(r.tasks_late))} متأخرة</span>` : ""}</td><td data-l="المعاملات" class="num">${esc(String(r.tx))}${r.tx_late ? ` <span class="chip bad">${esc(String(r.tx_late))} متأخرة</span>` : ""}</td>
         <td data-l="الالتزامات" class="num">${esc(String(r.obl))}${r.obl_late ? ` <span class="chip bad">${esc(String(r.obl_late))} متأخرة</span>` : ""}</td><td data-l="المجموع"><span class="dh-wb"><i style="width:${(tot / maxW * 100).toFixed(1)}%"></i></span><b class="num">${tot}</b></td></tr>`; }).join("")}</tbody></table></div>` : `<div class="ex-none">لا موظفين في القسم</div>`);
-  const sPm = dhSec("ex-w6", "الصلاحيات", "", `<div class="ex-ts ex-ts3">${dhT("منح بتاريخ سارية", pm.temp_live || 0, "", "perms")}${dhT("تنتهي خلال أسبوع", pm.expiring || 0, "warn", "perms")}${dhT("تفويضات إجازة", pm.delegations || 0, "", "deleg")}</div>`);
+  const sPm = dhSec("ex-w6", "الصلاحيات", "", `<div class="ex-ts">${dhT("منح بتاريخ سارية", pm.temp_live || 0, "", "perms")}${dhT("تنتهي خلال أسبوع", pm.expiring || 0, "warn", "perms")}</div>`);
   const rec = d.recent || [], AA = { INSERT:"إضافة", UPDATE:"تعديل", DELETE:"حذف" };
   const sRec = dhSec("ex-w6", "آخر العمليات", "من سجل أعمال القسم", rec.length ? `<ul class="dh-rec">${rec.map(r => `<li><span class="num">${esc(dhWhen(r.at))}</span><b>${esc(whoName(r.by))}</b><span>${esc(AA[String(r.action || "").toUpperCase()] || r.action || "")}${r.summary ? ": " + esc(r.summary) : ""}</span></li>`).join("")}</ul>` : `<div class="ex-none">لا عمليات مسجّلة</div>`);
   return `<div class="ex dh-ex">${head}<div class="ex-grid">${sWait}${sTx}${sOb}${sRw}${sAct}${sWl}${sPm}${sRec}</div>
@@ -305,7 +305,7 @@ render = function(){ if (S.view !== "depthead" && S.view !== "deptperm") return 
 /* ARC-02: سجل hooks بدل غلاف على afterRender */
 hookOn("afterRender", v => {
   if (!DH.asked && S.me?.role === "admin") { DH.asked = true; dhCap().catch(e => logErr("dh:cap", e)); }
-  dhNav(v); }, "add281:nav");
+  dhNav(v); }, "add291:nav");
 const _palAll281 = palAll;
 palAll = function(){ const A = _palAll281().filter(x => x.t !== TITLES.depthead && x.t !== TITLES.deptperm); if (dhOn()) A.unshift(
     { g:"الصفحات", t:"لوحة رئيس القسم", s:"ما ينتظر قرارك ومؤشرات القسم", ic:"i-chart", run:() => go("depthead"), txt:"لوحة رئيس القسم مؤشرات اعتماد أعباء" },
