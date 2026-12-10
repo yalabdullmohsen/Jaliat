@@ -1,5 +1,6 @@
-// يعمل داخل وثيقة بجلسة الموظف نفسه: يعبّئ نموذج الكتاب ثم يحفظ مسودة أو يرسل، ويُبلغ إنجاز بكل خطوة.
-// لا كلمات سر ولا شيفرة بعيدة: كل ما يصله بيانات كتاب فقط.
+// يعمل داخل وثيقة بجلسة الموظف نفسه: يعبّئ نموذج الكتاب فقط، ويُبلغ إنجاز بكل خطوة.
+// v3.0: لا نقر آلي على «حفظ المسودّة» أو «إرسال» أو أي اعتماد: الحفظ والإرسال الرسمي بضغطة الموظف المخوّل داخل وثيقة،
+// والإضافة تراقب الضغطة الحقيقية (isTrusted) لتتحقق بعدها. لا كلمات سر ولا شيفرة بعيدة: كل ما يصله بيانات كتاب فقط.
 (function () {
   if (window.__wqLoaded) return; window.__wqLoaded = true;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -10,6 +11,10 @@
   const say = (step, extra) => { try { chrome.runtime.sendMessage({ type: "wq-progress", step, ...(extra || {}) }); } catch (_) {} };
   class Stop extends Error {}
   const fail = m => { throw new Stop(m); };
+  // v3.0: النقر مسموح لعناصر التعبئة فقط (المستلم، التأشيرة)، وأي زر حفظ أو إرسال أو اعتماد مرفوض قطعيًا
+  const FINAL = /^(?:حفظ|إرسال|ارسال|اعتماد|اعتمد|send|submit|save|approve)/i;
+  const isFinal = el => !!el && ((el.type === "submit" && !!el.form) || !!el.querySelector?.("[type=submit]") || FINAL.test(String(el.innerText || el.value || el.getAttribute?.("aria-label") || "").trim()));
+  const pick = el => { if (isFinal(el)) fail("رُفض نقر آلي على زر حفظ أو إرسال"); el.click(); };
 
   function guard(job) {
     const draftPage = /[?&]draftFor=/.test(location.search);
@@ -34,7 +39,7 @@
       return top.length === 1 ? top[0] : null;
     }, 12000);
     if (!hit) fail("لم أجد مستلماً واحداً مطابقاً لـ«" + (gov ? "مدير إدارة مساجد " + gov : job.to) + "»");
-    hit.click();
+    pick(hit);
     const ok = await waitFor(() => [...document.querySelectorAll(".wq-chip")].some(c => norm(c.innerText).includes(want)), 6000);
     if (!ok) fail("لم يثبت المستلم في الكتاب");
     if (document.querySelectorAll("#composeForm .wq-chip").length > 1) fail("في الكتاب أكثر من مستلم، راجعه");
@@ -63,12 +68,12 @@
     if (probe && !(((ta && ta.value) || ed.innerText || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")).includes(probe)) fail("تعذّر إدخال نص الكتاب");
   }
 
+  // v3.0: المرفق يُنزَّل عبر الإضافة دائمًا، فيُفحص بمحتواه (التوقيع، الحجم، الماكرو) قبل إرفاقه
   async function getFile(a) {
-    try { const r = await fetch(a.url); if (r.ok) return new File([await r.blob()], a.name || "attachment.pdf", { type: r.headers.get("content-type") || "application/pdf" }); } catch (_) {}
-    const r = await chrome.runtime.sendMessage({ type: "wq-fetch", url: a.url });
-    if (!r?.ok) fail("تعذّر تنزيل المرفق " + (a.name || ""));
+    const r = await chrome.runtime.sendMessage({ type: "wq-fetch", url: a.url, name: a.name || "" });
+    if (!r?.ok) fail("تعذّر تنزيل المرفق " + (a.name || "") + (r?.why ? " (رُفض: " + ({ type: "نوع غير مسموح", empty: "ملف فارغ", size: "حجم كبير", mismatch: "محتواه لا يطابق امتداده", macro: "يحوي ماكرو" }[r.why] || r.why) + ")" : ""));
     const bin = atob(r.b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-    return new File([u], a.name || "attachment.pdf", { type: r.type || "application/pdf" });
+    return new File([u], a.name || "attachment.pdf", { type: r.type });
   }
   async function attach(list) {
     const inp = document.getElementById("attachmentInput"); if (!inp) fail("خانة المرفقات غير موجودة");
@@ -82,10 +87,10 @@
 
   async function setVisa(txt) {
     const tr = document.getElementById("archiveTypeTrigger"); if (!tr) return;
-    tr.click(); await sleep(250);
-    const opt = [...document.querySelectorAll("#composeForm button")].find(b => vis(b) && b.innerText.trim() === txt);
+    pick(tr); await sleep(250);
+    const opt = [...document.querySelectorAll("#composeForm button")].find(b => vis(b) && b.type !== "submit" && b.innerText.trim() === txt);
     if (!opt) fail("تأشيرة «" + txt + "» غير موجودة");
-    opt.click(); await sleep(300);
+    pick(opt); await sleep(300);
   }
 
   async function fill(job) {
@@ -97,7 +102,7 @@
     say("اختيار المستلم"); const who = await pickRecipient(job);
     say("كتابة نص الكتاب"); await setBody(job.html || "");
     if ((job.attach || []).length) { say("رفع المرفقات"); await attach(job.attach); }
-    // تدقيق أخير قبل الحفظ
+    // تدقيق أخير قبل تسليم النموذج للموظف
     const fd = new FormData(document.getElementById("composeForm"));
     if (!String(fd.get("Subject") || "").trim()) fail("الموضوع فارغ");
     if (!String(fd.get("Message") || "").replace(/<[^>]+>/g, "").trim()) fail("نص الكتاب فارغ");
@@ -105,15 +110,21 @@
     return who;
   }
 
+  // ضغطة الموظف نفسه على «حفظ المسودّة» أو «إرسال» (isTrusted: لا تصدر عن شيفرة) تُبلَّغ للإضافة لتتحقق بعد انتقال الصفحة
+  const actionOf = b => /إرسال/.test(b.innerText || b.value || "") ? "send" : /حفظ\s*المسود/.test(b.innerText || b.value || "") ? "draft" : "";
+  function watchHuman() {
+    const form = document.getElementById("composeForm"); if (!form || form.__wqWatch) return; form.__wqWatch = true;
+    form.addEventListener("click", e => { if (!e.isTrusted) return; const b = e.target.closest('button[type=submit],input[type=submit]'); const a = b && actionOf(b); if (a) try { chrome.runtime.sendMessage({ type: "wq-human", action: a }); } catch (_) { /* الإضافة أُعيد تحميلها */ } }, true);
+  }
   async function run(job) {
     try {
       const who = await fill(job);
       if (job.dry) { say("جاهز (تجربة بلا حفظ)", { done: "dry", who }); return { ok: true, dry: true, who }; }
-      const btn = [...document.querySelectorAll('#composeForm button[type=submit]')].find(b => b.innerText.includes(job.mode === "send" ? "إرسال" : "حفظ المسودّة") || (job.mode === "draft" && b.innerText.includes("حفظ المسود")));
-      if (!btn) fail(job.mode === "send" ? "زر «إرسال» غير موجود" : "زر «حفظ المسودّة» غير موجود");
-      say(job.mode === "send" ? "جارٍ الإرسال" : "جارٍ حفظ المسودة", { submitting: true, who });
-      btn.click();
-      return { ok: true, submitted: true, who };
+      // لا نقر على أي زر حفظ أو إرسال أو اعتماد: الموظف يراجع ويضغط بنفسه
+      watchHuman();
+      try { document.getElementById("Subject")?.scrollIntoView({ block: "center" }); } catch (_) { /* عرض فقط */ }
+      say("جاهز: راجع الكتاب واضغط بنفسك «حفظ المسودّة» أو «إرسال»", { who });
+      return { ok: true, ready: true, who };
     } catch (e) { const m = e instanceof Stop ? e.message : "خطأ غير متوقع: " + (e && e.message); say("تعذّر", { error: m }); return { ok: false, error: m }; }
   }
 

@@ -1,40 +1,57 @@
-// مراجعة الجسر 2.9: الصلاحيات، مصدر الرسائل، منع التكرار، إعادة المحاولة، استعادة ما علِق، حماية المرفقات.
-// يشغّل bridge/sw.js في سياق معزول مع chrome وfetch وهميين (لا متصفح).
+// مراجعة الجسر 3.0.0: لا تعديل ترويسات ولا تضمين، أضيق صلاحيات، طلبات موقّعة دائمًا (409 بلا مسار بلا توقيع)،
+// تجهيز الكتب دون أي إرسال آلي، الاستئناف بعد إعادة تشغيل الخلفية، وفحص المرفقات بمحتواها (upload-check.js).
+// يشغّل bridge/sw.js في سياق معزول مع chrome وfetch وهميين (لا متصفح). التجربة في Chromium حقيقي: tools/e2e/bridge3.e2e.js
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const ROOT = path.join(__dirname, "..", "..");
 const SRC = f => fs.readFileSync(path.join(ROOT, "bridge", f), "utf8");
+const CODE = f => SRC(f).split("\n").filter(l => !/^\s*\/\//.test(l)).join("\n");
 const SB = "https://nybuospfwbbtejvjivhd.supabase.co", INGEST = SB + "/functions/v1/watheqa-ingest";
 const SYS = { tab: { id: 7 }, url: "https://injazkwt.com/#watheqa" }, WQS = id => ({ tab: { id }, url: "https://watheqa.awqaf.gov.kw/Inbox" });
 const tick = () => new Promise(r => setImmediate(r));
 const settle = async (n = 40) => { for (let i = 0; i < n; i++) { await tick(); await new Promise(r => setTimeout(r, 0)); } };
+const crxMod = () => import(path.join(ROOT, "tools/bridge-crx.mjs"));
+const b64 = b => Buffer.from(b).toString("base64");
+const CT = (main, ct) => `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/><Override PartName="/${main}" ContentType="${ct}"/></Types>`;
+async function ooxml({ macro = false } = {}) {
+  const { zip } = await crxMod();
+  const e = [{ name: "[Content_Types].xml", data: Buffer.from(CT("word/document.xml", "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml")) }, { name: "word/document.xml", data: Buffer.from("<w:document/>") }];
+  if (macro) e.push({ name: "word/vbaProject.bin", data: Buffer.from("VBA") });
+  return zip(e);
+}
+const PDF = Buffer.from("%PDF-1.7\n1 0 obj\n"), EXE = Buffer.from([0x4d, 0x5a, 0x90, 0, 3, 0, 0, 0]), HTML = Buffer.from("<html><script>alert(1)</script>"), OLE = Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
 
-function boot({ session = {}, fetchImpl, wq = {} } = {}) {
+function boot({ session = {}, fetchImpl, wq = {}, alive = () => true } = {}) {
   const L = { msg: [], upd: [], rem: [] }, sent = [], created = [], removed = [], fetches = [];
   let nextTab = 100; const store = JSON.parse(JSON.stringify(session));
   const ev = k => ({ addListener: f => L[k].push(f) });
   const chrome = {
     runtime: { onInstalled: ev("x"), onStartup: ev("x"), onMessage: ev("msg"), getPlatformInfo: () => Promise.resolve({}) },
-    declarativeNetRequest: { updateSessionRules: () => Promise.resolve(), updateDynamicRules: () => Promise.resolve() },
     storage: { session: { get: async k => (k in store ? { [k]: JSON.parse(JSON.stringify(store[k])) } : {}), set: async o => { Object.assign(store, JSON.parse(JSON.stringify(o))); } } },
     tabs: { onRemoved: ev("rem"), onUpdated: ev("upd"),
       create: async o => { const t = { id: nextTab++, url: o.url }; created.push(t); return t; },
+      get: async id => { if (alive(id)) return { id }; throw new Error("No tab"); },
       remove: async id => { removed.push(id); },
       sendMessage: async (id, m) => { if (id >= 100) { const h = wq[m.type]; if (m.type === "wq-ping") return { ok: true }; return h ? h(m) : undefined; } sent.push({ id, ...m }); } }
   };
   L.x = [];
-  const ctx = { chrome, crypto: globalThis.crypto, console, Uint8Array, Date, JSON, String, Math, Object, Array, Set, Map, Promise, Error, atob, btoa, encodeURIComponent,
+  const ctx = { chrome, crypto: globalThis.crypto, console, Uint8Array, Date, JSON, String, Number, Math, Object, Array, Set, Map, Promise, Error, TypeError, RegExp, atob, btoa, encodeURIComponent,
+    TextDecoder, DecompressionStream, Response, Blob,
     fetch: async (u, o) => { fetches.push({ u, o }); return fetchImpl(u, o, fetches); },
     setTimeout: (f, ms) => (ms >= 60000 ? 0 : setTimeout(f, 0)), clearTimeout: () => {}, setInterval: () => 0, clearInterval: () => {} };
+  ctx.importScripts = (...fs_) => fs_.forEach(f => vm.runInContext(SRC(f), ctx));
   vm.createContext(ctx); vm.runInContext(SRC("sw.js"), ctx);
   const send = (msg, sender) => new Promise(res => { let got = false; const r = v => { got = true; res(v === undefined ? v : JSON.parse(JSON.stringify(v))); };
     const out = L.msg.map(f => f(msg, sender, r)); if (!out.includes(true)) setImmediate(() => { if (!got) res(undefined); }); });
   const loaded = (id, url) => L.upd.forEach(f => f(id, { status: "complete" }, { id, url }));
-  return { send, loaded, sent, created, removed, fetches, store };
+  const closed = id => L.rem.forEach(f => f(id));
+  return { send, loaded, closed, sent, created, removed, fetches, store, ctx };
 }
-const ok = (body, status = 200) => ({ ok: status < 300, status, json: async () => body, headers: { get: () => null }, arrayBuffer: async () => new ArrayBuffer(4) });
+const ok = (body, status = 200, hdr = {}) => ({ ok: status < 300, status, json: async () => body, headers: { get: k => hdr[String(k).toLowerCase()] ?? null }, arrayBuffer: async () => new ArrayBuffer(4) });
+const bin = (buf, status = 200) => ({ ok: status < 300, status, headers: { get: () => "text/html" }, arrayBuffer: async () => Uint8Array.from(buf).buffer });
 const syncJob = (o = {}) => ({ type: "wq-sync", job: { id: "s1", url: INGEST, token: "JWT", anon: "ANON", since: "", max: 300, att_ids: [], ...o } });
+const lastStatus = (b, t = "wq-status") => b.sent.filter(m => m.type === t).pop();
 
 test("مصدر الرسائل: المزامنة والكتب والتسجيل من صفحات «إنجاز» فقط، والرمز لا يُرسل لغير watheqa-ingest في المشروع نفسه", async () => {
   const b = boot({ fetchImpl: () => ok({ ok: true, n: 0 }) });
@@ -42,45 +59,105 @@ test("مصدر الرسائل: المزامنة والكتب والتسجيل م
   assert.equal(await b.send(syncJob(), { tab: { id: 8 }, url: "https://evil.example/" }), undefined);
   assert.equal(await b.send(syncJob({ url: "https://otherproj.supabase.co/functions/v1/watheqa-ingest" }), SYS), undefined);
   assert.equal(await b.send({ type: "wq-run", job: { id: "x", mode: "send" } }, WQS(5)), undefined);
-  const reg = await new Promise(r => { b.send({ type: "jaliyat-register", hosts: [] }, { tab: { id: 9 }, url: "https://m365.cloud.microsoft/" }).then(r); });
-  assert.deepEqual(reg, { ok: false });
+  assert.deepEqual(await b.send({ type: "jaliyat-register" }, { tab: { id: 9 }, url: "https://m365.cloud.microsoft/" }), { ok: false });
+  assert.deepEqual(await b.send({ type: "jaliyat-register" }, SYS), { ok: true });
   assert.equal(b.created.length, 0, "لم يُفتح أي لسان");
 });
 
-test("wq-fetch: من صفحة وثيقة فقط، ولروابط موقّعة في مشروع «إنجاز» فقط", async () => {
-  const b = boot({ fetchImpl: () => ok({}) });
-  assert.equal(await b.send({ type: "wq-fetch", url: SB + "/storage/v1/object/sign/requests/a.pdf?token=t" }, SYS), undefined);
-  assert.equal(await b.send({ type: "wq-fetch", url: "https://otherproj.supabase.co/storage/v1/object/sign/x" }, WQS(101)), undefined);
-  assert.equal(await b.send({ type: "wq-fetch", url: SB + "/rest/v1/profiles" }, WQS(101)), undefined);
-  const r = await b.send({ type: "wq-fetch", url: SB + "/storage/v1/object/sign/requests/a.pdf?token=t" }, WQS(101));
-  assert.equal(r.ok, true); assert.equal(b.fetches[0].o.credentials, "omit");
+test("(1)(2) لا تعديل ترويسات ولا تضمين: لا declarativeNetRequest ولا Copilot ولا واتساب، وأضيق صلاحيات", () => {
+  const m = JSON.parse(SRC("manifest.json"));
+  assert.equal(m.version, "3.0.0"); assert.match(SRC("page.js"), /copilotBridgeV = "3\.0"/);
+  assert.deepEqual(m.permissions, ["storage"], "storage.session لحالة العمل الجاري فقط");
+  assert.deepEqual(m.host_permissions, ["https://watheqa.awqaf.gov.kw/*", SB + "/*"]);
+  assert.equal(m.optional_permissions, undefined); assert.equal(m.optional_host_permissions, undefined);
+  const scripts = m.content_scripts.flatMap(c => c.matches).sort();
+  assert.deepEqual(scripts, ["https://injazkwt.com/*", "https://watheqa.awqaf.gov.kw/*", "https://yalabdullmohsen.github.io/Jaliat/*"]);
+  assert.ok(m.content_scripts.every(c => !c.all_frames), "لا حقن داخل إطارات");
+  assert.ok(!fs.existsSync(path.join(ROOT, "bridge/copilot.js")), "copilot.js محذوف");
+  assert.equal(m.content_security_policy.extension_pages, "script-src 'self'; object-src 'self'");
+  for (const f of ["sw.js", "page.js", "wq.js"]) {
+    const s = CODE(f);
+    assert.doesNotMatch(s, /declarativeNetRequest|modifyHeaders|updateSessionRules|updateDynamicRules|webRequest|x-frame-options|content-security-policy|sec-fetch|cross-origin-(?:opener|embedder)/i, f + " بلا تعديل ترويسات");
+    assert.doesNotMatch(s, /microsoft|whatsapp|m365|office\.com|bing\.com|live\.com/i, f + " بلا خدمات Microsoft أو واتساب");
+    assert.doesNotMatch(s, /\beval\(|new Function|setTimeout\(\s*["'`]|chrome\.storage\.(?:local|sync)|localStorage|password|cookie/i, f);
+    assert.doesNotMatch(s, /[A-Za-z]:\\\\|\/Users\/|\/home\/|process\.platform|navigator\.platform/, f + " بلا مسارات أو سلوك خاص بنظام");
+  }
+  assert.match(CODE("sw.js"), /^importScripts\("upload-check\.js"\);/m, "الاستيراد الوحيد: فحص المرفقات المحلي");
+  assert.equal(SRC("upload-check.js"), fs.readFileSync(path.join(ROOT, "upload-check.js"), "utf8"), "نسخة مطابقة لـ upload-check.js في الجذر");
+  assert.match(SRC("sw.js"), /pendSet\("sync:" \+ tab\.id, \{ from, id: job\.id \}\)/, "لا رمز في storage.session");
+  assert.match(SRC("sw.js"), /s\.job\.token = ""/);
+  // الحالة تصل «إنجاز» بنوعها الصحيح (حتى 2.9 كان m.type يطغى على النوع بعد النشر فلا تصل الحالة)
+  assert.match(CODE("page.js"), /window\.postMessage\(\{ \.\.\.m, type: "jaliyat-wq-status" \}/); assert.match(CODE("page.js"), /window\.postMessage\(\{ \.\.\.m, type: "jaliyat-wq-sync-status" \}/);
 });
 
-test("المزامنة: واحدة في كل مرة، إعادة عند 503 برقم فريد جديد، والمرفق غير المسموح لا يُرفع، والرمز يُمحى بعد الانتهاء", async () => {
+test("(6) wq-fetch: من صفحة وثيقة فقط، ولروابط موقّعة في «إنجاز» فقط، ويُفحص المرفق بمحتواه", async () => {
+  const files = { "a.pdf": PDF, "evil.pdf": EXE, "page.pdf": HTML, "m.docx": await ooxml({ macro: true }), "ok.docx": await ooxml(), "old.doc": OLE };
+  const b = boot({ fetchImpl: u => bin(files[new URL(u).pathname.split("/").pop()] || PDF) });
+  const U = n => SB + "/storage/v1/object/sign/requests/" + n + "?token=t";
+  assert.equal(await b.send({ type: "wq-fetch", url: U("a.pdf"), name: "a.pdf" }, SYS), undefined);
+  assert.equal(await b.send({ type: "wq-fetch", url: "https://otherproj.supabase.co/storage/v1/object/sign/x", name: "a.pdf" }, WQS(101)), undefined);
+  assert.equal(await b.send({ type: "wq-fetch", url: SB + "/rest/v1/profiles", name: "a.pdf" }, WQS(101)), undefined);
+  const r = await b.send({ type: "wq-fetch", url: U("a.pdf"), name: "a.pdf" }, WQS(101));
+  assert.equal(r.ok, true); assert.equal(r.type, "application/pdf", "النوع من المحتوى لا من ترويسة الخادم (text/html)"); assert.equal(b.fetches[0].o.credentials, "omit");
+  assert.deepEqual(await b.send({ type: "wq-fetch", url: U("evil.pdf"), name: "evil.pdf" }, WQS(101)), { ok: false, why: "mismatch" }, "تنفيذي بامتداد pdf");
+  assert.deepEqual(await b.send({ type: "wq-fetch", url: U("page.pdf"), name: "page.pdf" }, WQS(101)), { ok: false, why: "mismatch" }, "HTML بامتداد pdf");
+  assert.deepEqual(await b.send({ type: "wq-fetch", url: U("m.docx"), name: "m.docx" }, WQS(101)), { ok: false, why: "macro" }, "vbaProject.bin داخل docx");
+  assert.deepEqual(await b.send({ type: "wq-fetch", url: U("old.doc"), name: "old.doc" }, WQS(101)), { ok: false, why: "type" }, "Office القديم (OLE) غير مسموح");
+  assert.equal((await b.send({ type: "wq-fetch", url: U("ok.docx"), name: "ok.docx" }, WQS(101))).ok, true, "docx سليم");
+});
+
+test("(6) المزامنة: يُرفع المرفق بعد فحص توقيعه فقط؛ التنفيذي والمضغوط والماكرو وغير المطابق لا يُرفع، والنوع من المحتوى", async () => {
   let ing = 0;
+  const att = async () => [
+    { path: "11/1.pdf", name: "كشف.pdf", type: "text/html", b64: b64(PDF) },
+    { path: "11/2.pdf", name: "برنامج.pdf", b64: b64(EXE) },
+    { path: "11/3.docx", name: "جدول.docx", b64: b64(await ooxml({ macro: true })) },
+    { path: "11/4.docx", name: "سليم.docx", b64: b64(await ooxml()) },
+    { path: "11/5.zip", name: "ملفات.zip", b64: b64(await ooxml()) },
+    { path: "11/6.xlsm", name: "ماكرو.xlsm", b64: b64(await ooxml()) },
+    { path: "11/7.jpg", name: "صورة.jpg", b64: b64(HTML) }];
+  const list = await att();
   const b = boot({
     fetchImpl: (u) => { if (u === INGEST) return ++ing === 1 ? ok({}, 503) : ok({ ok: true, n: 2 }); return ok({}); },
-    wq: { "wq-read": () => ({ ok: true, docs: [
-      { id: "11", att_files: [{ path: "11/1.pdf", name: "كشف.pdf", type: "text/html", b64: btoa("%PDF-1"), size: 6 }, { path: "11/2.html", name: "x.html", type: "text/html", b64: btoa("<script>") }] },
-      { id: "12", att_files: [{ path: "../12/1.pdf", name: "a", b64: btoa("x") }] }] }) }
+    wq: { "wq-read": () => ({ ok: true, docs: [{ id: "11", att_files: list }, { id: "12", att_files: [{ path: "../12/1.pdf", name: "a", b64: b64(PDF) }, { path: "11/1.pdf", name: "ليس له", b64: b64(PDF) }] }] }) }
   });
   assert.deepEqual(await b.send(syncJob(), SYS), { ok: true });
   assert.deepEqual(await b.send(syncJob({ id: "s2" }), SYS), { ok: false, busy: true });
-  assert.equal(b.created.length, 1);
-  b.loaded(100, "https://watheqa.awqaf.gov.kw/Inbox"); await settle(200);
+  b.loaded(100, "https://watheqa.awqaf.gov.kw/Inbox"); await settle(300);
   const ups = b.fetches.filter(f => f.u.startsWith(SB + "/storage/"));
-  assert.equal(ups.length, 1, "مرفق واحد مسموح فقط"); assert.equal(ups[0].u, SB + "/storage/v1/object/wq-att/11/1.pdf");
-  assert.equal(ups[0].o.headers["Content-Type"], "application/pdf", "النوع من الامتداد لا من الخادم");
+  assert.deepEqual(ups.map(u => u.u.split("/wq-att/")[1]), ["11/1.pdf", "11/4.docx"], "PDF وdocx السليمان فقط");
+  assert.equal(ups[0].o.headers["Content-Type"], "application/pdf"); assert.match(ups[1].o.headers["Content-Type"], /wordprocessingml\.document$/);
   const posts = b.fetches.filter(f => f.u === INGEST);
   assert.equal(posts.length, 2); assert.notEqual(posts[0].o.headers["x-nonce"], posts[1].o.headers["x-nonce"]);
-  const body = JSON.parse(posts[1].o.body); assert.ok(body.docs.every(d => !("att_files" in d))); assert.equal(body.docs[0].att[0].type, "application/pdf");
-  const end = b.sent.filter(m => m.type === "wq-sync-status").pop();
-  assert.equal(end.state, "done"); assert.equal(end.n, 2); assert.equal(end.att, 1); assert.equal(end.att_skipped, 2);
+  const body = JSON.parse(posts[1].o.body); assert.ok(body.docs.every(d => !("att_files" in d))); assert.equal(body.docs[0].att.length, 2);
+  const end = lastStatus(b, "wq-sync-status");
+  assert.equal(end.state, "done"); assert.equal(end.att, 2); assert.equal(end.att_skipped, 7);
+  assert.match(end.att_rejected, /يحوي ماكرو: 1/); assert.match(end.att_rejected, /محتواه لا يطابق امتداده: 2/); assert.match(end.att_rejected, /نوع غير مسموح: 4/);
   assert.ok(b.removed.includes(100)); assert.deepEqual(b.store.pend, {});
-  assert.deepEqual(await b.send(syncJob({ id: "s3" }), SYS), { ok: true }, "بعد الانتهاء تُقبل مزامنة جديدة");
 });
 
-test("المزامنة: انتهاء جلسة «إنجاز» (401) برسالة واضحة، وانقطاع الشبكة بعد 3 محاولات", async () => {
+test("(3) 409: إعادة واحدة بطابع مصحَّح بوقت الخادم ورقم فريد جديد؛ لا طلب بلا x-ts/x-nonce أبدًا", async () => {
+  const later = Date.now() + 10 * 60000; let ing = 0;
+  const b = boot({ fetchImpl: u => u === INGEST ? (++ing === 1 ? ok({ ok: false, error: "replay", now: later }, 409) : ok({ ok: true, n: 1 })) : ok({}),
+    wq: { "wq-read": () => ({ ok: true, docs: [{ id: "1" }] }) } });
+  await b.send(syncJob(), SYS); b.loaded(100, "https://watheqa.awqaf.gov.kw/Inbox"); await settle(150);
+  const p = b.fetches.filter(f => f.u === INGEST);
+  assert.equal(p.length, 2); assert.ok(p.every(x => /^\d{13}$/.test(x.o.headers["x-ts"]) && /^[0-9a-f]{48}$/.test(x.o.headers["x-nonce"])), "كل طلب موقّع");
+  assert.notEqual(p[0].o.headers["x-nonce"], p[1].o.headers["x-nonce"]);
+  assert.ok(Math.abs(+p[1].o.headers["x-ts"] - later) < 5000, "الطابع الثاني بوقت الخادم");
+  assert.equal(lastStatus(b, "wq-sync-status").state, "done");
+  // وقت الخادم من ترويسة Date إن غاب الحقل، ورفض ثانٍ = توقف وإبلاغ (طلبان فقط، كلاهما موقّع)
+  const c = boot({ fetchImpl: u => u === INGEST ? ok({ ok: false, error: "replay" }, 409, { date: new Date(Date.now() - 3600e3).toUTCString() }) : ok({}),
+    wq: { "wq-read": () => ({ ok: true, docs: [{ id: "1" }] }) } });
+  await c.send(syncJob(), SYS); c.loaded(100, "https://watheqa.awqaf.gov.kw/Inbox"); await settle(150);
+  const q = c.fetches.filter(f => f.u === INGEST);
+  assert.equal(q.length, 2); assert.ok(q.every(x => x.o.headers["x-ts"] && x.o.headers["x-nonce"]));
+  assert.ok(Math.abs(+q[1].o.headers["x-ts"] - (Date.now() - 3600e3)) < 5000);
+  const e = lastStatus(c, "wq-sync-status"); assert.equal(e.state, "failed"); assert.match(e.error, /ساعة هذا الجهاز/);
+  assert.doesNotMatch(CODE("sw.js"), /delete h\[|delete .*x-ts|delete .*x-nonce/, "لا حذف للتوقيع في أي مسار");
+});
+
+test("المزامنة: انتهاء جلسة «إنجاز» (401) برسالة واضحة، وانقطاع الشبكة بعد 3 محاولات، وجلسة وثيقة منتهية", async () => {
   const b = boot({ fetchImpl: () => ok({}, 401), wq: { "wq-read": () => ({ ok: true, docs: [{ id: "1" }] }) } });
   await b.send(syncJob(), SYS); b.loaded(100, "https://watheqa.awqaf.gov.kw/Inbox"); await settle(100);
   assert.match(b.sent.pop().error, /انتهت جلستك في «إنجاز»/);
@@ -92,63 +169,86 @@ test("المزامنة: انتهاء جلسة «إنجاز» (401) برسالة 
   assert.equal(d.sent.pop().error, "login", "انتهاء جلسة وثيقة");
 });
 
-test("الكتب: لا يُنفَّذ الكتاب نفسه مرتين (جارٍ، أو أُرسل في هذه الجلسة)", async () => {
-  let page = "fill";
-  const b = boot({ fetchImpl: () => ok({}), wq: { "wq-fill": () => ({ ok: true, submitted: true, who: "م" }), "wq-verify": () => ({ ok: true, ref: "كتاب 55" }) } });
+test("(4) الكتب: الجسر يعبّئ فقط ولا يرسل؛ لا «حُفظ» أو «أُرسل» إلا بعد ضغطة الموظف نفسه ثم التحقق", async () => {
+  const seen = [];
+  const b = boot({ fetchImpl: () => ok({}), wq: { "wq-fill": m => { seen.push(m.type); return { ok: true, ready: true, who: "م" }; }, "wq-verify": m => { seen.push(m.type + ":" + m.job.mode); return { ok: true, ref: "كتاب 55" }; } } });
   const job = { type: "wq-run", job: { id: "L1", mode: "send", subj: "s" } };
   assert.deepEqual(await b.send(job, SYS), { ok: true });
   assert.deepEqual(await b.send(job, SYS), { ok: true, dup: "running" });
-  assert.equal(b.created.length, 1);
   b.loaded(100, "https://watheqa.awqaf.gov.kw/Documents/Compose"); await settle();
+  const ready = lastStatus(b); assert.equal(ready.state, "working"); assert.equal(ready.ready, true); assert.match(ready.step, /اضغط بنفسك/);
+  assert.deepEqual(seen, ["wq-fill"], "الإضافة لم تطلب أي حفظ أو إرسال");
+  b.loaded(100, "https://watheqa.awqaf.gov.kw/Documents/Compose"); await settle();
+  assert.equal(lastStatus(b).state, "working", "إعادة تحميل النموذج لا تعني الحفظ");
+  // ضغطة غير بشرية لا تُقبل: الرسالة من صفحة غير وثيقة
+  await b.send({ type: "wq-human", action: "send" }, SYS);
   b.loaded(100, "https://watheqa.awqaf.gov.kw/Documents/View?id=55"); await settle();
-  assert.equal(b.sent.filter(m => m.type === "wq-status").pop().state, "sent");
-  assert.deepEqual(await b.send(job, SYS), { ok: true, dup: "done" }); await settle();
-  assert.equal(b.created.length, 1, "لا لسان جديد ولا كتاب مكرر");
-  const again = b.sent.pop(); assert.equal(again.state, "sent"); assert.equal(again.ref, "كتاب 55"); assert.equal(again.dup, true);
-  void page;
+  const f = lastStatus(b); assert.equal(f.state, "failed"); assert.match(f.error, /دون ضغطة/);
+  // مع ضغطة الموظف (يبلّغ بها wq.js من حدث isTrusted)
+  const c = boot({ fetchImpl: () => ok({}), wq: { "wq-fill": () => ({ ok: true, ready: true }), "wq-verify": m => ({ ok: true, ref: m.job.mode === "draft" ? "مسودة 9" : "كتاب 55" }) } });
+  await c.send({ type: "wq-run", job: { id: "L2", mode: "send", subj: "s" } }, SYS);
+  c.loaded(100, "https://watheqa.awqaf.gov.kw/Documents/Compose"); await settle();
+  await c.send({ type: "wq-human", action: "draft" }, WQS(100));
+  c.loaded(100, "https://watheqa.awqaf.gov.kw/Documents/Drafts"); await settle();
+  const d = lastStatus(c); assert.equal(d.state, "drafted", "الحالة بحسب ما ضغطه الموظف فعلًا"); assert.equal(d.ref, "مسودة 9");
+  // لا ذاكرة منع تكرار في الإضافة: منع التكرار على الخادم (wq_claim والفهرس الفريد B15)
+  assert.doesNotMatch(CODE("sw.js"), /doneGet|doneSet|"done"\]/);
 });
 
-test("الكتب: فشل بعد الضغط على الإرسال يُعلَّم «قد يكون حُفظ»", async () => {
-  const b = boot({ fetchImpl: () => ok({}), wq: { "wq-fill": () => ({ ok: true, submitted: true }), "wq-verify": () => ({ ok: false, error: "لم أجد" }) } });
-  await b.send({ type: "wq-run", job: { id: "L2", mode: "send" } }, SYS);
-  b.loaded(100, "https://watheqa.awqaf.gov.kw/Documents/Compose"); await settle();
-  b.loaded(100, "https://watheqa.awqaf.gov.kw/Documents/Sent"); await settle();
-  const m = b.sent.pop(); assert.equal(m.state, "failed"); assert.equal(m.maybe, true); assert.match(m.error, /تحقّق في وثيقة/);
+test("(4) الكتب: إغلاق النافذة قبل الحفظ، وفشل التحقق بعد الضغط يُعلَّم «قد يكون حُفظ»", async () => {
+  const b = boot({ fetchImpl: () => ok({}), wq: { "wq-fill": () => ({ ok: true, ready: true }) } });
+  await b.send({ type: "wq-run", job: { id: "L3", mode: "draft", draftFor: "5", subj: "s" } }, SYS);
+  b.loaded(100, "https://watheqa.awqaf.gov.kw/Documents/Compose?draftFor=5"); await settle();
+  b.closed(100); const m = lastStatus(b); assert.equal(m.state, "failed"); assert.equal(m.maybe, false); assert.match(m.error, /قبل الحفظ/);
+  const c = boot({ fetchImpl: () => ok({}), wq: { "wq-fill": () => ({ ok: true, ready: true }), "wq-verify": () => ({ ok: false, error: "لم أجد" }) } });
+  await c.send({ type: "wq-run", job: { id: "L4", mode: "send" } }, SYS);
+  c.loaded(100, "https://watheqa.awqaf.gov.kw/Documents/Compose"); await settle();
+  await c.send({ type: "wq-human", action: "send" }, WQS(100));
+  c.loaded(100, "https://watheqa.awqaf.gov.kw/Documents/Sent"); await settle();
+  const e = lastStatus(c); assert.equal(e.state, "failed"); assert.equal(e.maybe, true); assert.match(e.error, /تحقّق في وثيقة/);
 });
 
-test("الاستعادة: ما علِق قبل إعادة تشغيل الإضافة يُبلَّغ بالفشل وتُغلق ألسنة المزامنة اليتيمة فقط", async () => {
-  const b = boot({ fetchImpl: () => ok({}), session: { pend: { "sync:120": { from: 7, id: "s9" }, "run:121": { from: 7, id: "L9" } } } });
+test("الاستئناف: كتاب ينتظر ضغطة الموظف ولسانه مفتوح يُستأنف بعد إعادة تشغيل الخلفية؛ المزامنة اليتيمة تُغلق", async () => {
+  const b = boot({ fetchImpl: () => ok({}), alive: id => id === 121,
+    wq: { "wq-verify": () => ({ ok: true, ref: "كتاب 7" }) },
+    session: { pend: { "sync:120": { from: 7, id: "s9" }, "run:121": { from: 7, job: { id: "L9", mode: "send", subj: "s" }, phase: "await", action: "" }, "run:122": { from: 7, job: { id: "L8" }, phase: "await", action: "send" } } } });
   await settle();
-  const s = b.sent.find(m => m.type === "wq-sync-status"), r = b.sent.find(m => m.type === "wq-status");
-  assert.equal(s.id, "s9"); assert.equal(s.state, "failed"); assert.equal(r.id, "L9"); assert.equal(r.maybe, true);
-  assert.deepEqual(b.removed, [120]); assert.deepEqual(b.store.pend, {});
+  const s = b.sent.find(m => m.type === "wq-sync-status"); assert.equal(s.id, "s9"); assert.equal(s.state, "failed");
+  const dead = b.sent.find(m => m.type === "wq-status" && m.id === "L8"); assert.equal(dead.state, "failed"); assert.equal(dead.maybe, true);
+  assert.deepEqual(b.removed, [120]); assert.ok(b.store.pend["run:121"], "L9 مستأنف");
+  await b.send({ type: "wq-human", action: "send" }, { tab: { id: 121 }, url: "https://watheqa.awqaf.gov.kw/Documents/Compose" });
+  b.loaded(121, "https://watheqa.awqaf.gov.kw/Documents/View?id=7"); await settle();
+  const r = lastStatus(b); assert.equal(r.id, "L9"); assert.equal(r.state, "sent"); assert.equal(r.ref, "كتاب 7");
 });
 
-test("الصلاحيات والإعداد: أضيق نطاق، لا eval، CSP صريحة، لا تخزين لرموز أو كلمات مرور، لا مسارات خاصة بنظام", () => {
-  const m = JSON.parse(SRC("manifest.json"));
-  assert.equal(m.version, "2.9.0"); assert.match(SRC("page.js"), /copilotBridgeV = "2\.9"/);
-  assert.ok(!m.host_permissions.some(h => /\*\.supabase\.co|\*\.whatsapp\.(?:com|net)|<all_urls>|^\*:\/\//.test(h)), "لا نطاقات عامة لـ Supabase أو واتساب");
-  assert.ok(m.host_permissions.includes(SB + "/*") && m.host_permissions.includes("https://injazkwt.com/*"));
-  assert.deepEqual(m.permissions.sort(), ["declarativeNetRequest", "storage"]);
-  assert.equal(m.content_security_policy.extension_pages, "script-src 'self'; object-src 'self'");
-  for (const f of ["sw.js", "page.js", "wq.js", "copilot.js"]) {
-    const s = SRC(f).split("\n").filter(l => !/^\s*\/\//.test(l)).join("\n");
-    assert.doesNotMatch(s, /\beval\(|new Function|setTimeout\(\s*["'`]|importScripts|chrome\.storage\.(?:local|sync)|localStorage|password|cookie/i, f);
-    assert.doesNotMatch(s, /[A-Za-z]:\\\\|\/Users\/|\/home\/|process\.platform|navigator\.platform/, f + " بلا مسارات أو سلوك خاص بنظام");
-  }
-  // الرمز لا يُحفظ في storage.session: ما يُخزَّن هو from وid فقط
-  assert.match(SRC("sw.js"), /pendSet\("sync:" \+ tab\.id, \{ from, id: job\.id \}\)/);
-  assert.match(SRC("sw.js"), /s\.job\.token = ""/);
+test("(4) wq.js: لا نقر آلي على حفظ أو إرسال أو اعتماد، والمرفقات عبر الفحص دائمًا، والضغطة البشرية isTrusted فقط", () => {
+  const W = SRC("wq.js"), C = CODE("wq.js");
+  const run = C.slice(C.indexOf("async function run(job)"), C.indexOf("async function verify("));
+  assert.doesNotMatch(run, /\.click\(|requestSubmit|\.submit\(|dispatchEvent/, "run() لا يضغط ولا يرسل");
+  assert.doesNotMatch(C, /requestSubmit|\.submit\(\)|form\.submit|KeyboardEvent|"Enter"/);
+  assert.equal((C.match(/\.click\(\)/g) || []).length, 1, "نقرة واحدة فقط عبر pick() المحروسة");
+  assert.match(C, /const pick = el => \{ if \(isFinal\(el\)\) fail\(/);
+  assert.match(C, /if \(!e\.isTrusted\) return;/);
+  const gf = C.slice(C.indexOf("async function getFile(a)"), C.indexOf("async function attach("));
+  assert.doesNotMatch(gf, /fetch\(/, "المرفق الصادر لا يُنزَّل مباشرة بلا فحص"); assert.match(gf, /type: "wq-fetch", url: a\.url, name:/);
+  assert.match(W, /html = clean\(html\);/); assert.match(W, /n\.startsWith\("on"\)/);
+  // الحارس نفسه: زر إرسال أو حفظ (بالنوع أو النص) مرفوض، وعناصر التعبئة مقبولة
+  const src = C.split("\n").filter(l => /^\s*const (FINAL|isFinal) =/.test(l)).join("\n");
+  const ctx = {}; vm.createContext(ctx); vm.runInContext(src + "\nthis.f = isFinal;", ctx);
+  const el = (o = {}) => ({ type: o.type, form: o.form, innerText: o.text || "", querySelector: () => o.inner || null, getAttribute: () => null });
+  assert.equal(ctx.f(el({ type: "submit", form: {}, text: "x" })), true);
+  assert.equal(ctx.f(el({ text: "إرسال" })), true); assert.equal(ctx.f(el({ text: "حفظ المسودّة" })), true); assert.equal(ctx.f(el({ text: "اعتماد" })), true);
+  assert.equal(ctx.f(el({ text: "مدير إدارة مساجد حولي", inner: { type: "submit" } })), true, "عنصر يحوي زر إرسال");
+  assert.equal(ctx.f(el({ text: "مدير إدارة مساجد حولي" })), false); assert.equal(ctx.f(el({ type: "button", form: {}, text: "للحفظ" })), false, "تأشيرة «للحفظ» ليست زر حفظ");
 });
 
-test("حماية المحتوى: نص الكتاب يُنظَّف قبل innerHTML، وتوقيع الملفات يُعرف، وCopilot لا يعمل إلا داخل «إنجاز»", () => {
-  const W = SRC("wq.js");
-  assert.match(W, /html = clean\(html\);/); assert.match(W, /n\.startsWith\("on"\)/); assert.match(W, /script,iframe,frame,object,embed/);
-  const src = W.split("\n").filter(l => /^\s*const sniff =|^\s*: b\[0\] === 0xff/.test(l)).join("\n");
-  const ctx = {}; vm.createContext(ctx); vm.runInContext(src + "\nthis.f = sniff;", ctx);
-  assert.equal(ctx.f(Uint8Array.from([0x25, 0x50, 0x44, 0x46])), "pdf"); assert.equal(ctx.f(Uint8Array.from([0x89, 0x50, 0x4e, 0x47])), "png");
-  assert.equal(ctx.f(Uint8Array.from([0xff, 0xd8, 0xff, 0xe0])), "jpg"); assert.equal(ctx.f(Uint8Array.from([0x4d, 0x5a, 0, 0])), "", "ملف تنفيذي لا يُقبل");
-  const C = SRC("copilot.js");
-  assert.match(C, /if \(location\.ancestorOrigins && !\[\.\.\.location\.ancestorOrigins\]\.some\(o => ORIGINS\.includes\(o\)\)\) return;/);
-  assert.match(C, /e\.source !== window\.parent/);
+test("م1: لا تُرسل الكتب (jaliyat-wq-run) إلا لجسر 3.0 فأعلى — 2.5..2.9 تعدّ «قديمة»", () => {
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../../src/modules/add68.js"), "utf8");
+  const m = /const wqBridge = \(\) => \{([^\n]*)\};/.exec(src); assert.ok(m, "wqBridge");
+  const fn = new Function("document", "return (() => {" + m[1] + "})();");
+  const doc = v => ({ documentElement: { dataset: { copilotBridge: "ready", copilotBridgeV: v } } });
+  for (const v of ["2.5", "2.8.0", "2.9.0"]) assert.equal(fn(doc(v)), "old", v);
+  for (const v of ["3.0.0", "3.1"]) assert.equal(fn(doc(v)), "ok", v);
+  assert.equal((src.match(/jaliyat-wq-run/g) || []).length, 1, "مسار إرسال واحد فقط");
+  assert.ok(/wqBridge\(\) !== "ok"/.test(src), "wqTick محكوم بـ wqBridge");
 });

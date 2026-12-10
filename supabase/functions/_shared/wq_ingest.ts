@@ -1,4 +1,4 @@
-// منطق watheqa-ingest المفصول (v16، B12q): دوال نقية تعمل في Deno (Edge) وNode 22 (الاختبارات)، بلا وصول للشبكة أو القرص.
+// منطق watheqa-ingest المفصول (v16، B12q؛ v17: userSigOk وreplayBody لجسر 3.0): دوال نقية تعمل في Deno (Edge) وNode 22 (الاختبارات)، بلا وصول للشبكة أو القرص.
 //   userNonce: ترويسات الجسر 2.8 (x-ts + x-nonce مع Bearer) ← الرقم الفريد والطابع لتسجيلهما في wqx_nonce عبر wqx_ingest_raw.
 //   rawError:  تصنيف خطأ wqx_ingest_raw: غياب B12 (المسار القديم يكمل) / إعادة مرفوضة (409) / غيره (لا يوقف المسار القديم).
 //   runPrimary: معالجة فورية في وضع primary بميزانية وقت: دفعات صغيرة من wqx_process حتى تنفد الميزانية أو الطابور، والبقية لـ pg_cron
@@ -10,6 +10,14 @@ export function userNonce(h: { ts?: string | null; nonce?: string | null }): { n
   if (!n) return {};
   return { nonce: n, ts: new Date(/^\d+$/.test(h.ts!) ? +h.ts! : Date.parse(h.ts!)) };
 }
+
+// v17 (جسر 3.0): settings.wqx_cfg.require_user_sig = true يرفض مسار جلسة المستخدم بلا x-ts/x-nonce صالحين (403)،
+// فلا يبقى مسار بلا توقيع بعد ترقية كل الأجهزة إلى الجسر 3.0 (الذي لا يرسل بلا توقيع أبدًا). الافتراضي: مقبول كما في v16.
+export function userSigOk(cfg: Record<string, unknown> | null | undefined, n: { nonce?: string }): boolean {
+  return !(cfg && cfg.require_user_sig === true) || !!n.nonce;
+}
+// رد 409 يحمل وقت الخادم (ms) فيصحّح الجسر طابعه مرة واحدة برقم فريد جديد بدل الإرسال بلا توقيع
+export function replayBody(ref: string, now = Date.now()) { return { ok: false, error: "replay", ref, now }; }
 
 export type RawErr = "no_b12" | "replay" | "other";
 export function rawError(e: { code?: string; message?: string }): RawErr {

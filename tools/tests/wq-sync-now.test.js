@@ -50,3 +50,10 @@ test("JL-SYNC-2: نافذة القراءة يومان قبل آخر مزامنة
   assert.equal(W.since({ last: "2026-11-25T08:40:00Z" }), "2026-11-23T11:40");
   assert.equal(W.since({}), ""); assert.equal(W.since(null), "");
 });
+test("B15: انتهاء عقد الإيجار على الخادم = توقف الجهاز الذي التقطها، فتُتاح «مزامنة الآن» لاستئنافها", () => {
+  const req = { status: "running", requested_at: new Date(T0 - 60e3).toISOString(), claimed_at: new Date(T0 - 50e3).toISOString() };
+  assert.equal(W.state({ ...req, lease_until: new Date(T0 + 120e3).toISOString() }, {}, T0).phase, "running", "عقد سارٍ");
+  const s = W.state({ ...req, lease_until: new Date(T0 - 1e3).toISOString() }, {}, T0);
+  assert.equal(s.phase, "failed"); assert.match(s.text, /لاستئنافها/);
+  assert.equal(W.state(req, {}, T0).phase, "running", "قبل B15 (بلا عقد) كما كان");
+});
