@@ -25,18 +25,18 @@ test("الجسر: x-ts وx-nonce بصيغة يقبلها الخادم، بلا x
 test("الجسر: الرقم الفريد لا يتكرر (5000 طلب)", () => {
   const H = hdr(), seen = new Set(); for (let i = 0; i < 5000; i++) seen.add(H("t", "a")["x-nonce"]); assert.equal(seen.size, 5000);
 });
-test("الجسر: طلب الإرسال إلى watheqa-ingest يستعمل الترويسات الجديدة ويعالج 409", () => {
-  // 2.9: الإرسال عبر postRetry بترويسات جديدة لكل محاولة، وإلى INGEST الثابت (لا رابط من الصفحة)
-  assert.match(SW, /let r = await postRetry\(INGEST, \(\) => wqIngestHeaders\(s\.job\.token, s\.job\.anon\), payload\)/);
-  assert.match(SW, /if \(r\.status === 409\) \{ const h = wqIngestHeaders\(s\.job\.token, s\.job\.anon\); delete h\["x-ts"\]; delete h\["x-nonce"\]; r = await fetch\(INGEST/);
+test("الجسر: طلب الإرسال إلى watheqa-ingest يستعمل الترويسات الموقّعة دائمًا، و409 يعاد مرة واحدة بطابع مصحَّح لا بلا توقيع", () => {
+  // 3.0: الإرسال عبر ingestPost ← postRetry بترويسات جديدة لكل محاولة، وإلى INGEST الثابت (لا رابط من الصفحة)
+  assert.match(SW, /const r = await postRetry\(INGEST, \(\) => wqIngestHeaders\(s\.job\.token, s\.job\.anon, Date\.now\(\) \+ skew\), payload\);/);
+  assert.doesNotMatch(SW, /delete h\["x-ts"\]|delete h\["x-nonce"\]/, "لا إعادة بلا توقيع");
   assert.equal((SW.match(/Bearer \$\{s\.job\.token\}/g) || []).length, 1, "رفع المرفقات فقط؛ الكتب عبر wqIngestHeaders");
   assert.doesNotMatch(SW.split("\n").filter(l => !/^\s*\/\//.test(l)).join("\n"), /x-sig|x-key|watheqa_ingest/, "لا رمز مشترك في كود الجسر");
 });
-test("الإصدار 2.9.0 في manifest وpage.js، وZIP التوزيع يطابق مجلد bridge", () => {
-  assert.equal(JSON.parse(fs.readFileSync(path.join(ROOT, "bridge/manifest.json"), "utf8")).version, "2.9.0");
-  assert.match(fs.readFileSync(path.join(ROOT, "bridge/page.js"), "utf8"), /copilotBridgeV = "2\.9"/);
+test("الإصدار 3.0.0 في manifest وpage.js، وZIP التوزيع يطابق مجلد bridge", () => {
+  assert.equal(JSON.parse(fs.readFileSync(path.join(ROOT, "bridge/manifest.json"), "utf8")).version, "3.0.0");
+  assert.match(fs.readFileSync(path.join(ROOT, "bridge/page.js"), "utf8"), /copilotBridgeV = "3\.0"/);
   const z = fs.readFileSync(path.join(ROOT, "jaliyat-copilot.zip"));
-  for (const f of ["sw.js", "manifest.json", "page.js", "wq.js", "copilot.js"]) { // يقرأ مدخلات ZIP المحلية مباشرة
+  for (const f of ["sw.js", "manifest.json", "page.js", "wq.js", "upload-check.js"]) { // يقرأ مدخلات ZIP المحلية مباشرة
     const name = Buffer.from("jaliyat-copilot/" + f); let i = z.indexOf(name), found = false;
     while (i > 0) { if (z.readUInt32LE(i - 30) === 0x04034b50) { const h = i - 30, m = z.readUInt16LE(h + 8), cs = z.readUInt32LE(h + 18), nl = z.readUInt16LE(h + 26), xl = z.readUInt16LE(h + 28);
         const data = z.subarray(h + 30 + nl + xl, h + 30 + nl + xl + cs), out = m === 8 ? zlib.inflateRawSync(data) : data;
@@ -44,6 +44,7 @@ test("الإصدار 2.9.0 في manifest وpage.js، وZIP التوزيع يطا
       i = z.indexOf(name, i + 1); }
     assert.ok(found, f + " موجود في ZIP");
   }
+  assert.equal(z.indexOf(Buffer.from("jaliyat-copilot/copilot.js")), -1, "copilot.js ليس في ZIP");
 });
 test("مرسل الرمز المشترك: التوقيع يجتاز verifySig، ويُرفض بمفتاح أو جسم أو طابع مختلف", async () => {
   const S = await sig(), { signedHeaders } = await signer(), K = "KEY-0123456789abcdef", body = JSON.stringify({ docs: [{ id: "7820102" }] });

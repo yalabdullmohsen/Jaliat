@@ -80,3 +80,20 @@ test("watheqa-ingest: كل ملف تقرؤه الدالة مستورد (لا Den
   const imp = [...fs.readFileSync(path.join(dir, "watheqa-ingest/index.ts"), "utf8").matchAll(/from "\.\.\/_shared\/([^"]+)"/g)].map(m => m[1]).sort();
   assert.deepEqual(imp, ["wq_ingest.ts", "wq_sig.ts", "wq_text.ts"]);
 });
+
+// v17 (جسر 3.0): رد 409 بوقت الخادم، وrequire_user_sig يرفض مسار الجلسة بلا توقيع
+test("v17: userSigOk مقبول بلا علَم، ومرفوض بلا x-ts/x-nonce متى فُعّل require_user_sig", async () => {
+  const { userSigOk, userNonce } = await ING();
+  const signed = userNonce({ ts: String(Date.now()), nonce: "a".repeat(48) }), bare = userNonce({ ts: null, nonce: null });
+  assert.equal(userSigOk({}, bare), true); assert.equal(userSigOk(null, bare), true); assert.equal(userSigOk({ require_user_sig: "true" }, bare), true, "القيمة المنطقية true فقط");
+  assert.equal(userSigOk({ require_user_sig: true }, bare), false);
+  assert.equal(userSigOk({ require_user_sig: true }, userNonce({ ts: null, nonce: "a".repeat(48) })), false, "رقم بلا طابع = بلا توقيع");
+  assert.equal(userSigOk({ require_user_sig: true }, signed), true);
+});
+test("v17: رد 409 يحمل وقت الخادم ورمزًا عامًا بلا تفاصيل", async () => {
+  const { replayBody } = await ING();
+  const r = replayBody("abcd1234", 1765370000000);
+  assert.deepEqual(r, { ok: false, error: "replay", ref: "abcd1234", now: 1765370000000 });
+  const IDX = fs.readFileSync(path.join(ROOT, "supabase/functions/watheqa-ingest/index.ts"), "utf8");
+  assert.match(IDX, /if \(k === "replay"\) return json\(replayBody\(/); assert.match(IDX, /if \(!userSigOk\(await wqxCfg\(\), n\)\) return null;/);
+});

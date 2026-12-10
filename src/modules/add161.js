@@ -19,6 +19,9 @@ const WQNOW = {
       return (now - at) / 1e3 > WQNOW.CLAIM_S
         ? { phase:"failed", text:`✗ لم يلتقط الطلب أي جهاز متصل بوثيقة خلال دقيقتين. ثبّت جسر إنجاز ${WQNOW.BRIDGE_V} على هذا الجهاز وافتح وثيقة فيه، ثم أعد المحاولة` }
         : { phase:"pending", text:"جارٍ… بانتظار جهاز متصل بوثيقة" };
+    // B15-bridge: عقد إيجار على الخادم؛ انتهاؤه = الجهاز الذي التقط الطلب توقف (إغلاق المتصفح مثلًا)، فيُستأنف بضغطة جديدة من أي جهاز
+    if (req.status === "running" && req.lease_until && t(req.lease_until) < now)
+      return { phase:"failed", text:"✗ توقفت المزامنة على الجهاز الذي التقطها. اضغط «مزامنة الآن» لاستئنافها" };
     if (req.status === "running")
       return (now - (t(req.claimed_at) || at)) / 1e3 > WQNOW.RUN_S
         ? { phase:"failed", text:"✗ بدأت المزامنة ولم تكتمل خلال 10 دقائق" }
@@ -61,14 +64,23 @@ if (typeof window !== "undefined") {
   // الجسر يبلّغ بخطواته: «فتح وثيقة» ← «قراءة الكتب…» ← تمّ/تعذّر (الفشل يُسجَّل على الطلب ليراه الجميع)
   window.addEventListener("message", async e => {
     if (e.source !== window || e.data?.type !== "jaliyat-wq-sync-status" || !S.wqReq || String(S.wqReq.id) !== String(e.data.id)) return;
-    if (e.data.state === "working") { S.wqStep = String(e.data.step || ""); render(); return; }
-    if (e.data.state === "failed") await sb.rpc("wq_sync_fail_me", { p_id: S.wqReq.id, p_error: String(e.data.error || "") });
+    if (e.data.state === "working") { S.wqStep = String(e.data.step || ""); wqRenew(); render(); return; }
+    if (e.data.state === "failed") await sb.rpc("wq_sync_fail_me", S.wqLease ? { p_id: S.wqReq.id, p_error: String(e.data.error || ""), p_token: S.wqLease } : { p_id: S.wqReq.id, p_error: String(e.data.error || "") });
+    S.wqLease = null;
     if (e.data.state === "done") toast(`✓ تمت المزامنة: قُرئ ${arCount(e.data.read || 0, "كتاب")} وحُفظ ${e.data.n || 0} في إنجاز`);
     wqNowTick();
   });
+  // تجديد عقد الإيجار ما دام الجسر يبلّغ بخطوات (كل دقيقة على الأكثر)
+  let renewAt = 0;
+  async function wqRenew(){ if (!S.wqLease || Date.now() - renewAt < 60000) return; renewAt = Date.now();
+    const { error } = await sb.rpc("wq_sync_renew", { p_id: S.wqReq.id, p_token: S.wqLease }); if (error) logErr("add161:renew", error); }
   async function syncHere(req){
-    const { data: c } = await sb.rpc("wq_sync_claim_me", { p_id: req.id });
-    if (c) S.wqReq = c;
+    // B15-bridge: التقاط بعقد إيجار ومعرّف هذا الجهاز؛ لا يبدأ الجسر إلا إن التقطه هذا الجهاز فعلًا
+    let { data: c, error } = await sb.rpc("wq_sync_claim_me", { p_id: req.id, p_device: devId311() });
+    if (error?.code === "PGRST202") ({ data: c, error } = await sb.rpc("wq_sync_claim_me", { p_id: req.id })); // قبل تطبيق B15-bridge
+    if (error) { logErr("add161:claim", error); return; }
+    if (!c || (c.claim_device !== undefined && c.claim_device !== devId311())) { toast("المزامنة جارية على جهاز آخر، تُستأنف هنا إن توقف"); return; }
+    S.wqReq = c; S.wqLease = c.claim_token || null; renewAt = Date.now();
     const { data: { session } } = await sb.auth.getSession();
     if (!session?.access_token) return;
     S.wqStep = "فتح وثيقة على هذا الجهاز"; render();

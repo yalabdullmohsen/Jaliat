@@ -11,10 +11,12 @@
 //   * الأخطاء ترد برمز عام ومعرّف قصير بلا نص قاعدة البيانات، ولا يُسجَّل محتوى أي كتاب.
 // v16 (B12q، 10/12/2026): primary يعالج بدفعات صغيرة بميزانية وقت (runPrimary) بدل wqx_process(500) مرة واحدة، والبقية لـ pg_cron؛
 //   منطق ترويسات الجسر 2.8 وتصنيف خطأ السجل الخام مفصولان في _shared/wq_ingest.ts ومختبران في Node.
+// v17 (جسر 3.0، 10/12/2026): رد 409 يحمل وقت الخادم (now) فيعيد الجسر مرة واحدة بطابع مصحَّح ورقم فريد جديد (لا إعادة بلا توقيع)،
+//   وsettings.wqx_cfg.require_user_sig = true يرفض مسار الجلسة بلا x-ts/x-nonce (يُفعَّل بعد ترقية كل الأجهزة إلى 3.0).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { verifySig, sha256Hex } from "../_shared/wq_sig.ts";
 import { sanitizeProbe } from "../_shared/wq_text.ts";
-import { userNonce, rawError, runPrimary } from "../_shared/wq_ingest.ts";
+import { userNonce, userSigOk, replayBody, rawError, runPrimary } from "../_shared/wq_ingest.ts";
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, x-key, x-ts, x-nonce, x-sig, authorization, apikey", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const REL = /جالي|البنغال|الارد|الأرد|الاوردو|الأوردو|الفلبين|الهند|كيرل|مهتد|بعوث|علمني|البلاغ|النيبال|سيريلانك|الأفغان|الافغان|الصين|اندونيس|الاندونيس|الباكستان|التاميل|المالايالام|الفارسي|وافد|تحويل خطبة|غير الناطقين|ترجمة خطبة|خطبة الجمعة|حجز قاعة|حلقة|دروس|درس |التعريف بالإسلام|الإسلامي الكويتي|فصول/;
@@ -70,7 +72,9 @@ async function caller(req: Request, body: string): Promise<Who | null> {
   const { data: p } = await sb.from("profiles").select("role,active,dept").eq("id", u.user.id).maybeSingle();
   const dept = JL_SECS.includes(p?.dept) ? p.dept : "com_m";
   if (!(p?.active && ["admin", "editor"].includes(p.role))) return null;
-  return { via: "user", user: u.user.id, dept, ...userNonce(h) };
+  const n = userNonce(h);
+  if (!userSigOk(await wqxCfg(), n)) return null; // v17: مسار الجلسة بلا توقيع مرفوض متى فُعّل require_user_sig
+  return { via: "user", user: u.user.id, dept, ...n };
 }
 
 // ---------- المسار القديم (v13/v14) كما هو، يعمل في وضع shadow ----------
@@ -138,7 +142,7 @@ Deno.serve(async (req) => {
     const r1 = await sb.rpc("wqx_ingest_raw", { p_docs: clean, p_source: who.via, p_dept: who.dept, p_user: who.user ?? null, p_nonce: who.nonce ?? null, p_ts: who.ts?.toISOString() ?? null });
     if (r1.error) {
       const k = rawError(r1.error);
-      if (k === "replay") return fail(409, "replay");
+      if (k === "replay") return json(replayBody(crypto.randomUUID().slice(0, 8)), 409); // v17: بوقت الخادم لتصحيح طابع الجسر
       if (k === "other") console.error("wqx_ingest_raw", r1.error.code); // لا يوقف المسار القديم
       b12 = false;
     } else raw = r1.data;
