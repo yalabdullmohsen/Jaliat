@@ -72,7 +72,7 @@ export function toMergeRows(all: any[]): Record<string, unknown>[] {
     if (row) Object.assign(r, { status: row[4] || "", action_state: row[1] || "", created: row[6] || "", last_action: row[7] || "", sender: row[5] || "" });
     if (body) {
       r.refs = [...new Set((body.match(/\d{4}\s*-\s*\d{4}/g) || []).map((x) => x.replace(/\s+/g, "")).map((x) => { const [a, b] = x.split("-"); return +a < +b && b.startsWith("26") ? `${b}-${a}` : x; }))].slice(0, 20);
-      r.approval = WQ_OK.test(body) && !WQ_NO.test(body);
+      // v19: لا تُرسل approval؛ المشغّل wq_classify هو المصدر الوحيد لها (إرسالها يجعل الدمج يرى فرقًا وهميًا في كل مزامنة لـ98 كتابًا)
     }
     if (actions) { r.actions = actions; r.act_ok = WQ_ACT_OK.test(actions) && !WQ_NO.test(actions); }
     if (links.length) r.links = links;

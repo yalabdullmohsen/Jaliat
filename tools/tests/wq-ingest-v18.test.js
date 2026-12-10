@@ -29,10 +29,10 @@ test("toMergeRows: تنظيف الحقول، المراجع والموافقة �
   assert.equal(rows.length, 2, "معرّف غير رقمي يُسقط");
   const [a, b] = rows;
   assert.equal(a.no, "1234-2026"); assert.equal(a.to_whom, "مدير اداره مساجد محافظه حولي"); assert.equal(a.subj, "بشأن درس الجالية");
-  assert.deepEqual(a.refs, ["0456-2026"], "المسافات تُزال كما في v17"); assert.equal(a.approval, true); assert.equal(a.act_ok, true);
+  assert.deepEqual(a.refs, ["0456-2026"], "المسافات تُزال كما في v17"); assert.ok(!("approval" in a), "v19: approval من wq_classify وحدها"); assert.equal(a.act_ok, true);
   assert.equal(a.status, "جديد"); assert.equal(a.sender, "مدير الإدارة"); assert.equal(a.action_state, "لم يُتخذ إجراء");
   assert.deepEqual(a.links, ["159000"]); assert.deepEqual(a.att_meta, [{ path: "159001/1.pdf", name: "كشف", type: "application/pdf", size: 10 }]);
-  assert.equal(b.approval, false, "الاعتذار ليس موافقة"); assert.ok(!("att_meta" in b), "لا att_meta بلا قائمة من الجسر"); assert.ok(!("actions" in b));
+  assert.ok(!("approval" in b)); assert.ok(!("att_meta" in b), "لا att_meta بلا قائمة من الجسر"); assert.ok(!("actions" in b));
   assert.ok(!("dept" in a) && !("synced_at" in a), "القسم ووقت المزامنة تحددهما الدالة");
 });
 
