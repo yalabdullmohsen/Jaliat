@@ -2,6 +2,9 @@
 
 الإصدار الموحد = رقم كاش sw.js. أرقام vNNN أرقام ميزات محجوزة لكل مسار.
 
+## الإصدار 457 — 2026-12-10 (5efa551)
+- v292 — «صندوق عملي» بدل التقويم في الشريط السفلي (قرار المالك)، رفع الكاش v457
+
 ## الإصدار 454 — 2026-12-10 (9984a46)
 - v282 — شريط فلاتر موحّد قابل للطي لكل الشاشات، والأنشطة بوضعي عرض (مبسّط ببطاقات/تفصيلي بالجدول)
 - v283 — قوائم التنبيهات مجموعات بالأولوية مع تجميع المتشابه وبطاقات أقصر، وإصلاح تعارض اسم acNext وملخص حالة القسم
@@ -224,6 +227,3 @@
 
 ## الإصدار 399 — 2026-12-09 (66babad)
 - v210c — removed per-language reserve section from khatibs page and tidied the page header
-
-## الإصدار 398 — 2026-12-09 (0242b72)
-- v207d — stronger temporary khatib search (diacritics, hamza, Arabic digits, words in any order) and non-eligible matches shown w
