@@ -1560,7 +1560,12 @@
    "sWl": 1,
    "t": 1,
    "tone && +n > 0 ? \" \" + tone : \"\"": 1,
-   "wait": 1
+   "wait": 1,
+   "btn(\"all\", \"الكل\")": 1,
+   "has(\"edit\") ? btn(\"edit\", \"تعديل فقط\") : \"\"": 1,
+   "has(\"add\") ? btn(\"add\", \"إضافة فقط\") : \"\"": 1,
+   "btn(\"none\", \"لا شيء\")": 1,
+   "dhQset(s, c)": 1
   },
   "src/modules/add300.js": {
    "({ thread:\"تسلسل وثيقة\", ref:\"رقم الكتاب والجهتان\", sim:\"تشابه (اقتراح)\", human:\"قرار موظف\" })[x.link.method] || esc(x.link.method)": 1,
