@@ -30,7 +30,7 @@ test("CRX3: صيغة صحيحة، توقيع سليم، معرّف مشتق من
       if (name === "manifest.json") { const m = JSON.parse(data); assert.equal(m.update_url, "https://injazkwt.com/bridge-dist/updates.xml"); assert.equal(m.version, r.version); }
       else assert.deepEqual(data, fs.readFileSync(path.join(ROOT, "bridge", name)), name);
       i += 30 + nl + cs; }
-    assert.deepEqual(names.sort(), ["icon.png", "manifest.json", "page.js", "sw.js", "upload-check.js", "wq.js"]);
+    assert.deepEqual(names.sort(), ["icon.png", "manifest.json", "page.js", "sched.js", "sw.js", "upload-check.js", "wq.js"]);
     const x = fs.readFileSync(path.join(r.dir, "updates.xml"), "utf8");
     assert.match(x, new RegExp(`appid='${r.id}'`)); assert.match(x, /codebase='https:\/\/injazkwt\.com\/bridge-dist\/jaliyat-bridge\.crx'/); assert.match(x, new RegExp(`version='${r.version.replace(/\./g, "\\.")}'`));
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }

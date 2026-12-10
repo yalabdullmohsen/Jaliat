@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BRIDGE = path.join(ROOT, "bridge");
-const FILES = ["manifest.json", "sw.js", "page.js", "wq.js", "upload-check.js", "icon.png"]; // 3.0: بلا copilot.js، ومعه فحص المرفقات
+const FILES = ["manifest.json", "sw.js", "page.js", "wq.js", "upload-check.js", "sched.js", "icon.png"]; // 3.0: بلا copilot.js، ومعه فحص المرفقات؛ 3.0.1: sched.js (موعد المزامنة)
 
 // ===== ZIP (بلا مكتبات): أسماء بشرطة مائلة أمامية، وتاريخ ثابت ليكون الناتج متطابقًا على كل نظام =====
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();

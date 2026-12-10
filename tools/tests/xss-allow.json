@@ -1106,7 +1106,8 @@
   },
   "src/modules/add62.js": {
    "btn(p)": 1,
-   "title": 1
+   "title": 1,
+   "wqLinkChip(lc)": 1
   },
   "src/modules/add63.js": {
    "D ? pDoneList() : `<div class=\"empty\">لا يوجد شيء بعد. عند الضغط على «✓ تم الإصدار» في أي موافقة تظهر هنا.</div>`": 1,
@@ -1600,6 +1601,23 @@
    "a.draft ? iaDraftHTML(a.draft, i) : \"\"": 1,
    "hit": 1,
    "IA.side === \"hist\" ? iaHistHTML() : IA.side === \"set\" ? iaSetHTML() : IA.msgs.length ? IA.msgs.map(iaMsgHTML).join(\"\") : iaWelcome(c)": 1
+  },
+  "src/modules/add312.js": {
+   "[tile(\"آخر مزامنة\", c.last.at ? when(c.last.at) : \"—\", \"\", c.last.tone), tile(\"الوضع\", c.mode, c.mode === \"أساسي\" ? \"المحرك الجديد يكتب\" : \"المسار القديم يكتب والجديد يقارن\"), tile(\"الجدولة\", c.sched.on ? \"مفعّلة\" : \"معطّلة\", c.sched.on ? \"الموعد القادم \" + when(c.sched.next) : \"المزامنة بضغطة «مزامنة الآن»\", c.sched.on ? \"ok\" : \"\"), tile(\"الكتب\", String(c.docs), \"في القسم\"), tile(\"طلبات مفتوحة\", String(c.reqOpen), \"\", c.reqOpen ? \"warn\" : \"\"), ...(c.quar != null ? [tile(\"ملفات معزولة\", String(c.quar), \"بانتظار قرار الاحتفاظ\", c.quar ? \"warn\" : \"\")] : [])].join(\"\")": 1,
+   "br": 1,
+   "c.held": 1,
+   "c.last.at ? \"آخر مزامنة \" + when(c.last.at) : \"لم تُسجَّل مزامنة\"": 1,
+   "c.last.tone": 1,
+   "c.run.at ? when(c.run.at) : \"لم تُسجَّل دورة بعد\"": 1,
+   "pairs(c.excl)": 1,
+   "pairs(c.queue.filter(([, n]) => n).map(([t, n]) => [t, n]))": 1,
+   "pairs(c.req24)": 1,
+   "pairs(c.run.rows.filter(([, n]) => n).concat(c.run.held ? [[\"محجوز للمراجعة\", c.run.held]] : []))": 1,
+   "s": 1,
+   "t": 1,
+   "tone || \"\"": 1,
+   "when(h.at)": 1,
+   "wqsHoldsHTML(c)": 1
   }
  }
 }

@@ -10,7 +10,7 @@ export const MAX_ENTRY = 20 * 1024 * 1024; // حماية من قنابل الض�
 
 async function inflateRaw(data: Uint8Array, limit: number): Promise<Uint8Array> {
   const ds = new DecompressionStream("deflate-raw");
-  const w = ds.writable.getWriter(); w.write(data).catch(() => {}); w.close().catch(() => {});
+  const w = ds.writable.getWriter(); w.write(data as Uint8Array<ArrayBuffer>).catch(() => {}); w.close().catch(() => {});
   const r = ds.readable.getReader(); const parts: Uint8Array[] = []; let n = 0;
   for (;;) { const { done, value } = await r.read(); if (done) break; n += value.length; if (n > limit) { await r.cancel(); throw new Error("zip: entry too large"); } parts.push(value); }
   const out = new Uint8Array(n); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out;

@@ -1,8 +1,10 @@
-// جسر إنجاز 3.0.0 في Chromium حقيقي: تحميل الإضافة غير المضغوطة من bridge/ وتشغيلها على «إنجاز» (الملفات المحلية تحت https://injazkwt.com
+// جسر إنجاز 3.0.1 في Chromium حقيقي: تحميل الإضافة غير المضغوطة من bridge/ وتشغيلها على «إنجاز» (الملفات المحلية تحت https://injazkwt.com
 // عبر توجيه Playwright، وبيانات seed.js/fake.js بلا شبكة) وعلى صفحة وثيقة مقلَّدة (https://watheqa.awqaf.gov.kw). يتحقق من:
 // 1) الإضافة تُحمَّل بلا أخطاء، الإصدار 3.0.0، والصلاحيات storage فقط + المضيفان، ولا declarativeNetRequest في الخلفية.
 // 2) «إنجاز» يرى الجسر جاهزًا (3.0)؛ شاشة Copilot بلا iframe وتفتح https://m365.cloud.microsoft/chat/ في تبويب مستقل؛ واتساب بلا إطار.
 // 3) كتاب إلى وثيقة: الإضافة تعبّئ النموذج ولا ترسله (لا طلب إرسال للخادم)؛ بعد ضغطة الموظف الحقيقية «إرسال» يتحقق ويبلّغ «sent».
+// 4) 3.0.1: منبّه الجدولة، فتح وثيقة من الخلفية، وجولة مجدولة كاملة: سؤال صفحة «إنجاز» عن الجلسة ← wq_sync_now ← الالتقاط بعقد B15 ←
+//    قراءة الوارد بلا مرفقات ← watheqa-ingest برقم الطلب ← طابور المرفقات (wq_att_claim) ← رفع المجتاز للفحص ← wq_att_report، ولا رمز في التخزين.
 // التشغيل: node tools/e2e/bridge3.e2e.js
 const path = require("node:path"), fs = require("node:fs"), os = require("node:os");
 const { chromium } = require(process.env.PW || "/opt/npm-tools/node_modules/playwright");
@@ -20,6 +22,9 @@ document.getElementById("rp").addEventListener("input", e => { const ul = docume
 document.querySelector(".jodit-wysiwyg").addEventListener("input", e => { document.getElementById("Message").value = e.target.innerHTML; });
 document.getElementById("composeForm").addEventListener("submit", e => { window.top.document.title = "submitted:" + (e.submitter ? e.submitter.value : "?"); });
 </script></body></html>`;
+const INBOX = `<!doctype html><html><body><table><tbody><tr><td class="inbox-select"></td><td class="inbox-status-ic" title="جديد"></td><td class="inbox-subject"><span class="subject-line">بشأن دروس الجالية</span><button data-document-id="777"></button></td><td class="inbox-docno">2612-0777</td><td class="inbox-col-state">وارد</td><td class="inbox-sender">مدير إدارة مساجد حولي</td><td class="inbox-col-created">2026/12/10</td><td class="inbox-col-lastaction">2026/12/10 09:00</td><td class="inbox-col-actions"></td></tr></tbody></table></body></html>`;
+const VIEW777 = `<!doctype html><html><body><div class="letter-sheet"><div class="letter-dates">10/12/2026</div><div class="letter-intro">مدير إدارة العلاقات الخارجية</div><div class="letter-body-static">لا مانع، والكشف المرفق</div><a href="/Attachments/Download?id=1" download="كشف.pdf">كشف.pdf</a></div></body></html>`;
+const PDFB = Buffer.from("%PDF-1.7\n1 0 obj\n<<>>\nendobj\n%%EOF\n");
 const VIEW = `<!doctype html><html lang="ar" dir="rtl"><body><div class="letter-sheet">بشأن اختبار الجسر 3.0</div></body></html>`;
 (async () => {
   const errs = [], ok = [], views = [], opened = [];
@@ -29,6 +34,10 @@ const VIEW = `<!doctype html><html lang="ar" dir="rtl"><body><div class="letter-
   try {
     await ctx.route(u => u.hostname === "watheqa.awqaf.gov.kw", rt => { const u = new URL(rt.request().url());
       if (u.pathname === "/Documents/Compose") return rt.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: COMPOSE });
+      if (u.pathname === "/Inbox") return rt.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: INBOX });
+      if (u.pathname === "/Secretaries") return rt.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: "<html><body></body></html>" });
+      if (u.pathname === "/Attachments/Download") return rt.fulfill({ status: 200, contentType: "application/octet-stream", headers: { "content-disposition": "attachment; filename=\"kashf.pdf\"" }, body: PDFB });
+      if (u.pathname === "/Documents/View" && u.searchParams.get("id") === "777") return rt.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: VIEW777 });
       if (u.pathname === "/Documents/View") { views.push(u.search); return rt.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: VIEW }); }
       return rt.fulfill({ status: 404, body: "" }); });
     await ctx.route(u => u.hostname === "injazkwt.com", rt => { const u = new URL(rt.request().url()); const f = path.join(ROOT, decodeURIComponent(u.pathname).replace(/^\/+/, "") || "index.html");
@@ -39,9 +48,10 @@ const VIEW = `<!doctype html><html lang="ar" dir="rtl"><body><div class="letter-
       return rt.fulfill({ status: 200, contentType: /\.css(\?|$)|fonts\.googleapis/.test(u) ? "text/css" : "text/javascript", body: "" }); });
     // 1) الإضافة
     let sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent("serviceworker", { timeout: 15000 });
-    const info = await sw.evaluate(() => ({ v: chrome.runtime.getManifest().version, perms: chrome.runtime.getManifest().permissions, hosts: chrome.runtime.getManifest().host_permissions, dnr: typeof chrome.declarativeNetRequest, up: typeof UPCHK }));
-    if (info.v !== "3.0.0") errs.push("الإصدار " + info.v); else ok.push("الإضافة حُمّلت في Chromium: 3.0.0");
-    if (JSON.stringify(info.perms) !== '["storage"]' || info.hosts.length !== 2) errs.push("الصلاحيات " + JSON.stringify(info)); else ok.push("الصلاحيات: storage + watheqa + مشروع Supabase واحد");
+    const info = await sw.evaluate(async () => ({ alarm: (await chrome.alarms.get("wq-sched"))?.periodInMinutes, v: chrome.runtime.getManifest().version, perms: chrome.runtime.getManifest().permissions, hosts: chrome.runtime.getManifest().host_permissions, dnr: typeof chrome.declarativeNetRequest, up: typeof UPCHK }));
+    if (info.v !== "3.0.1") errs.push("الإصدار " + info.v); else ok.push("الإضافة حُمّلت في Chromium: 3.0.1");
+    if (JSON.stringify(info.perms) !== '["storage","alarms"]' || info.hosts.length !== 2) errs.push("الصلاحيات " + JSON.stringify(info)); else ok.push("الصلاحيات: storage + alarms + watheqa + مشروع Supabase واحد");
+    if (info.alarm !== 1) errs.push("منبّه الجدولة " + info.alarm); else ok.push("منبّه الجدولة wq-sched كل دقيقة");
     if (info.dnr !== "undefined") errs.push("declarativeNetRequest متاح"); else ok.push("لا declarativeNetRequest في الخلفية (لا تعديل ترويسات)");
     if (info.up !== "object") errs.push("upload-check.js لم يُحمَّل في الخلفية"); else ok.push("فحص المرفقات (UPCHK) محمَّل في الخلفية");
     // 2) «إنجاز» بالجسر الحقيقي
@@ -50,7 +60,7 @@ const VIEW = `<!doctype html><html lang="ar" dir="rtl"><body><div class="letter-
     const p = await ctx.newPage(); p.on("pageerror", e => errs.push("pageerror: " + e.message));
     await p.goto("https://injazkwt.com/index.html");
     await p.waitForFunction(() => document.documentElement.dataset.copilotBridge === "ready" && typeof go === "function", null, { timeout: 20000 });
-    const v = await p.evaluate(() => document.documentElement.dataset.copilotBridgeV); if (v !== "3.0") errs.push("copilotBridgeV=" + v); else ok.push("«إنجاز» يرى الجسر جاهزًا (3.0)");
+    const v = await p.evaluate(() => document.documentElement.dataset.copilotBridgeV); if (v !== "3.0.1") errs.push("copilotBridgeV=" + v); else ok.push("«إنجاز» يرى الجسر جاهزًا (3.0.1)");
     await p.waitForTimeout(800); await p.evaluate(() => { document.getElementById("tg")?.remove(); go("copilot"); }); await p.waitForTimeout(600);
     const any = await p.evaluate(() => [...document.querySelectorAll("iframe")].some(f => /microsoft|whatsapp/.test(f.src || f.dataset.src || "")));
     if (any) errs.push("إطار Microsoft/واتساب بعد فتح Copilot"); else ok.push("فتح Copilot (المساعد الموحّد v290) بلا أي إطار Microsoft");
@@ -80,6 +90,53 @@ const VIEW = `<!doctype html><html lang="ar" dir="rtl"><body><div class="letter-
     for (let i = 0; i < 60 && !st.some(m => ["sent", "failed"].includes(m.state)); i++) await p.waitForTimeout(250);
     const end = st.filter(m => ["sent", "failed", "drafted"].includes(m.state)).pop();
     if (end?.state !== "sent" || views.length !== 1) errs.push("بعد ضغطة الموظف: " + JSON.stringify({ end, views })); else ok.push(`بعد ضغطة الموظف «إرسال»: طلب إرسال واحد، والحالة sent (${end.ref})`);
+    await wq.close().catch(() => {});
+
+    // 4) 3.0.1: فتح وثيقة من الخلفية بنقرة رابط في «إنجاز» (لا window.open من الصفحة)
+    await p.evaluate(() => { const a = document.createElement("a"); a.id = "e2e-wq"; a.href = "https://watheqa.awqaf.gov.kw/Documents/View?id=880001"; a.target = "_blank"; a.textContent = "وثيقة"; document.body.appendChild(a); });
+    const navs = []; const onReq = r => { if (r.url() === "https://watheqa.awqaf.gov.kw/Documents/View?id=880001" && r.isNavigationRequest()) navs.push(r.frame().page()); }; ctx.on("request", onReq);
+    const [wqTab] = await Promise.all([ctx.waitForEvent("page", { timeout: 8000 }).catch(() => null), p.click("#e2e-wq")]);
+    for (let i = 0; i < 20 && !navs.length; i++) await p.waitForTimeout(150); ctx.off("request", onReq);
+    // اللسان الذي تنشئه الإضافة قد يبدأ تحميله قبل أن يربط Playwright اعتراضه (فيظهر chrome-error هنا)؛ المعتبر طلب التنقل نفسه ولسانه
+    if (!wqTab || navs.length !== 1 || navs[0] !== wqTab || !p.url().startsWith("https://injazkwt.com/")) errs.push("فتح وثيقة من الخلفية: " + JSON.stringify({ n: navs.length, same: navs[0] === wqTab, page: p.url() }));
+    else ok.push("رابط وثيقة في «إنجاز» يفتحه الجسر في لسان جديد (chrome.tabs.create)، والصفحة باقية بلا window.open");
+    if (wqTab) await wqTab.close();
+
+    // جولة مجدولة كاملة: الخادم مقلَّد على مستوى الشبكة (طلبات الخلفية تُعترض بـ PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS)
+    const sbCalls = [], ups = []; let claims = 0;
+    await ctx.route(u => u.hostname === "nybuospfwbbtejvjivhd.supabase.co", async rt => { const rq = rt.request(), u = new URL(rq.url()), fn = (/\/rpc\/(\w+)$/.exec(u.pathname) || [])[1];
+      const J = (o, st = 200) => rt.fulfill({ status: st, contentType: "application/json", body: JSON.stringify(o) });
+      const body = (() => { try { return JSON.parse(rq.postData() || "null"); } catch (_) { return null; } })();
+      if (fn) { sbCalls.push([fn, body, rq.headers().authorization]);
+        if (fn === "wq_sync_now") return J({ id: 61, status: "pending" });
+        if (fn === "wq_sync_claim_me") return J({ id: 61, status: "running", claim_device: body.p_device, claim_token: "11111111-2222-3333-4444-555555555555" });
+        if (fn === "wq_att_claim") return J(++claims === 1 ? [{ doc_id: "777" }] : []);
+        if (fn === "wq_att_report") return J(body.p_outcome);
+        return J({}); }
+      if (u.pathname === "/functions/v1/watheqa-ingest") { sbCalls.push(["ingest", body, rq.headers()["x-nonce"]]); return J({ ok: true, n: 1 }); }
+      if (u.pathname.startsWith("/storage/v1/object/wq-att/")) { ups.push([u.pathname.split("/wq-att/")[1], rq.headers()["content-type"], (rq.postDataBuffer() || Buffer.alloc(0)).length]); return J({ Key: "wq-att/x" }); }
+      return J({}); });
+    await p.evaluate(() => { sb.auth.getSession = async () => ({ data: { session: { access_token: "e2e.header.payload.signature-0001" } } });
+      window.__DB.settings = (window.__DB.settings || []).filter(x => !["wq_sync_schedule", "watheqa_sync"].includes(x.key)).concat([
+        { key: "wq_sync_schedule", value: { enabled: true, work_every_min: 15, off_every_min: 60, work_days: [0, 1, 2, 3, 4], work_from: "07:00", work_to: "14:30", tz: "Asia/Kuwait", att_batch: 5, att_max_per_hour: 60 } },
+        { key: "watheqa_sync", value: { last: new Date(Date.now() - 5 * 36e5).toISOString() } }]); });
+    const [syncPage] = await Promise.all([ctx.waitForEvent("page", { timeout: 15000 }).catch(() => null), sw.evaluate(() => schedTick("e2e"))]);
+    if (syncPage) { await syncPage.waitForLoadState().catch(() => {}); if (!/\/Inbox/.test(syncPage.url())) await syncPage.reload().catch(() => {}); } // انظر ملاحظة chrome-error أعلاه
+    for (let i = 0; i < 120 && !sbCalls.some(c => c[0] === "wq_att_report"); i++) await p.waitForTimeout(250);
+    const names = sbCalls.map(c => c[0]);
+    if (!names.length) ok.push("تنبيه: هذا Playwright لا يعترض طلبات خلفية الإضافة؛ الجولة الشبكية مغطاة باختبار Node (bridge-review) فقط");
+    else {
+      const want = ["wq_sync_now", "wq_sync_claim_me", "ingest", "wq_att_claim", "wq_att_report"];
+      if (want.some(n => !names.includes(n))) errs.push("الجولة المجدولة ناقصة: " + names.join(" ← ")); else ok.push("جولة مجدولة حقيقية: " + names.filter((n, i) => names.indexOf(n) === i).join(" ← "));
+      const ing = sbCalls.find(c => c[0] === "ingest"), rep = sbCalls.find(c => c[0] === "wq_att_report");
+      if (!ing || ing[1].request_id !== 61 || ing[1].docs.some(d => d.att || d.att_files) || !/^[0-9a-f]{48}$/.test(ing[2] || "")) errs.push("ingest: " + JSON.stringify(ing && { r: ing[1].request_id, n: ing[2] }));
+      else ok.push("watheqa-ingest: رقم الطلب 61، الكتب بلا ملفات، وموقّع x-nonce");
+      if (JSON.stringify(ups) !== JSON.stringify([["777/1.pdf", "application/pdf", PDFB.length]])) errs.push("الرفع: " + JSON.stringify(ups)); else ok.push("رُفع مرفق الطابور بعد الدمج فقط، ونوعه من محتواه (application/pdf)");
+      if (!rep || rep[1].p_outcome !== "complete" || rep[1].p_files[0]?.path !== "777/1.pdf" || rep[1].p_files[0]?.size !== PDFB.length) errs.push("التقرير: " + JSON.stringify(rep && rep[1])); else ok.push("wq_att_report: complete بالمسار والحجم");
+      const claim = sbCalls.find(c => c[0] === "wq_sync_claim_me"); if (!/^[a-z0-9]{16,40}$/.test(claim?.[1]?.p_device || "")) errs.push("معرّف الجهاز " + JSON.stringify(claim)); else ok.push("الالتقاط بعقد B15 بمعرّف الجهاز");
+      const store = await sw.evaluate(async () => JSON.stringify(await chrome.storage.session.get(null)));
+      if (/e2e\.header|Bearer/.test(store)) errs.push("رمز في storage.session"); else ok.push("لا رمز في تخزين الإضافة: " + store.slice(0, 80));
+    }
   } catch (e) { errs.push("استثناء: " + (e && e.stack || e)); }
   finally { await ctx.close(); fs.rmSync(dir, { recursive: true, force: true }); }
   for (const o of ok) console.log("PASS " + o);

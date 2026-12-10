@@ -38,7 +38,8 @@ test("الإشعارات: دورة لكل قسم، ومستلمو كل قسم و
 test("النسخة اليومية تحمل قسم كل صف، ووثيقة تنسب الكتاب الجديد لقسم المرسل", () => {
   assert.match(UP, /jsonb_build_object\(''id'',id,''data'',data,''dept'',dept\)/);
   const ing = rd("supabase/functions/watheqa-ingest/index.ts");
-  assert.match(ing, /if \(!known\.has\(String\(d\.id\)\)\) r\.dept = who\.dept;/);
+  // v18 (B17): الكتاب الجديد يُنسب لقسم المرسل داخل wq_docs_merge (p_dept)، لا بالكتابة المباشرة
+  assert.match(ing, /sb\.rpc\("wq_docs_merge", \{ p_rows: rows, p_dept: who\.dept,/);
   assert.match(ing, /\{ via: "key", dept: "com_m" \}/);
 });
 

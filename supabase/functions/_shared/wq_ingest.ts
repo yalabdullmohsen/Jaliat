@@ -52,3 +52,36 @@ export async function runPrimary(
   }
   return sum;
 }
+
+// ---------- v18 (B17): تحويل كتب الجسر إلى صفوف wq_docs_merge (نقي، بلا مرشّح صلة: الحكم لـ wq_is_jaliyat في القاعدة) ----------
+// الحقل الفارغ يُرسل فارغًا والدالة لا تمسح به قيمة سابقة؛ att_meta فقط إن أرسل الجسر قائمة (الجسر 3.0.1 لا يرسلها: المرفقات من الطابور).
+export const WQ_OK = /لا\s*مانع|لا يوجد تعارض|نفيدكم بالموافقة|تمت الموافقة|نوافق على|الموافقة على/;
+export const WQ_ACT_OK = /لا\s*مانع|لا يوجد (?:أي |اي )?تعارض|تمت الموافق[ةه]|تم الموافق[ةه]|نوافق|موافق مبدئياً?|مع الموافق[ةه]/;
+export const WQ_NO = /عدم الموافقة|نعتذر|يتعذر|نأسف|لا نوافق|لم يتم الموافق[ةه]/;
+const TO_CODES: Record<string, string> = { "#28105": "مدير اداره مساجد محافظه حولي" };
+export const fixTo = (t: string) => Object.entries(TO_CODES).reduce((x, [c, n]) => x.replace(c, n), t);
+// deno-lint-ignore no-explicit-any
+export function toMergeRows(all: any[]): Record<string, unknown>[] {
+  const s = (v: unknown, n = 300) => String(v ?? "").trim().slice(0, n);
+  return all.filter((d) => d && /^\d{1,12}$/.test(String(d.id))).map((d) => {
+    const body = s(d.body, 8000), actions = s(d.actions, 4000);
+    const links = Array.isArray(d.links) ? [...new Set(d.links.map((x: unknown) => String(x)).filter((x: string) => /^\d{4,}$/.test(x) && x !== String(d.id)))].slice(0, 30) : [];
+    let row = Array.isArray(d.row) ? d.row.map((x: unknown) => s(x, 300)) : null;
+    if (row && /^\d{4}\/\d{2}\/\d{2}/.test(row[5] || "")) row = null;
+    const r: Record<string, unknown> = { id: String(d.id), no: s(d.no, 20), doc_date: s(d.date, 20), to_whom: fixTo(s(d.to)), subj: s(d.subj, 500), body, signer: s(d.signer) };
+    if (row) Object.assign(r, { status: row[4] || "", action_state: row[1] || "", created: row[6] || "", last_action: row[7] || "", sender: row[5] || "" });
+    if (body) {
+      r.refs = [...new Set((body.match(/\d{4}\s*-\s*\d{4}/g) || []).map((x) => x.replace(/\s+/g, "")).map((x) => { const [a, b] = x.split("-"); return +a < +b && b.startsWith("26") ? `${b}-${a}` : x; }))].slice(0, 20);
+      r.approval = WQ_OK.test(body) && !WQ_NO.test(body);
+    }
+    if (actions) { r.actions = actions; r.act_ok = WQ_ACT_OK.test(actions) && !WQ_NO.test(actions); }
+    if (links.length) r.links = links;
+    if (Array.isArray(d.att)) {
+      r.att_meta = d.att.filter((a: { path?: unknown }) => a && /^\d+\/[\w.-]{1,120}$/.test(String(a.path || "")) && String(a.path).startsWith(String(d.id) + "/"))
+        .slice(0, 10).map((a: { path: string; name?: unknown; type?: unknown; size?: unknown }) => ({ path: a.path, name: s(a.name, 200), type: s(a.type, 80), size: +(a.size as number) || 0 }));
+    }
+    return r;
+  });
+}
+// رقم طلب «مزامنة الآن» من الجسم: عدد صحيح موجب فقط، وإلا null
+export const reqIdOf = (v: unknown): number | null => { const n = typeof v === "number" ? v : /^\d{1,12}$/.test(String(v ?? "")) ? +String(v) : NaN; return Number.isSafeInteger(n) && n > 0 ? n : null; };

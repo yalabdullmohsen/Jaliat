@@ -22,18 +22,19 @@ async function ooxml({ macro = false } = {}) {
 }
 const PDF = Buffer.from("%PDF-1.7\n1 0 obj\n"), EXE = Buffer.from([0x4d, 0x5a, 0x90, 0, 3, 0, 0, 0]), HTML = Buffer.from("<html><script>alert(1)</script>"), OLE = Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
 
-function boot({ session = {}, fetchImpl, wq = {}, alive = () => true } = {}) {
-  const L = { msg: [], upd: [], rem: [] }, sent = [], created = [], removed = [], fetches = [];
+function boot({ session = {}, fetchImpl, wq = {}, alive = () => true, sys = {} } = {}) {
+  const L = { msg: [], upd: [], rem: [], alarm: [], start: [] }, sent = [], created = [], removed = [], fetches = [], alarms = [];
   let nextTab = 100; const store = JSON.parse(JSON.stringify(session));
   const ev = k => ({ addListener: f => L[k].push(f) });
   const chrome = {
-    runtime: { onInstalled: ev("x"), onStartup: ev("x"), onMessage: ev("msg"), getPlatformInfo: () => Promise.resolve({}) },
+    runtime: { onInstalled: ev("x"), onStartup: ev("start"), onMessage: ev("msg"), getPlatformInfo: () => Promise.resolve({}) },
+    alarms: { get: async () => null, create: (n, o) => alarms.push({ n, ...o }), onAlarm: ev("alarm") },
     storage: { session: { get: async k => (k in store ? { [k]: JSON.parse(JSON.stringify(store[k])) } : {}), set: async o => { Object.assign(store, JSON.parse(JSON.stringify(o))); } } },
     tabs: { onRemoved: ev("rem"), onUpdated: ev("upd"),
       create: async o => { const t = { id: nextTab++, url: o.url }; created.push(t); return t; },
       get: async id => { if (alive(id)) return { id }; throw new Error("No tab"); },
       remove: async id => { removed.push(id); },
-      sendMessage: async (id, m) => { if (id >= 100) { const h = wq[m.type]; if (m.type === "wq-ping") return { ok: true }; return h ? h(m) : undefined; } sent.push({ id, ...m }); } }
+      sendMessage: async (id, m) => { if (sys[m.type] && id < 100) { sent.push({ id, ...m }); return sys[m.type](m, id); } if (id >= 100) { const h = wq[m.type]; if (m.type === "wq-ping") return { ok: true }; return h ? h(m) : undefined; } sent.push({ id, ...m }); } }
   };
   L.x = [];
   const ctx = { chrome, crypto: globalThis.crypto, console, Uint8Array, Date, JSON, String, Number, Math, Object, Array, Set, Map, Promise, Error, TypeError, RegExp, atob, btoa, encodeURIComponent,
@@ -46,12 +47,14 @@ function boot({ session = {}, fetchImpl, wq = {}, alive = () => true } = {}) {
     const out = L.msg.map(f => f(msg, sender, r)); if (!out.includes(true)) setImmediate(() => { if (!got) res(undefined); }); });
   const loaded = (id, url) => L.upd.forEach(f => f(id, { status: "complete" }, { id, url }));
   const closed = id => L.rem.forEach(f => f(id));
-  return { send, loaded, closed, sent, created, removed, fetches, store, ctx };
+  const alarm = () => L.alarm.forEach(f => f({ name: "wq-sched" })), startup = () => L.start.forEach(f => f());
+  return { send, loaded, closed, sent, created, removed, fetches, store, ctx, alarms, alarm, startup };
 }
 const ok = (body, status = 200, hdr = {}) => ({ ok: status < 300, status, json: async () => body, headers: { get: k => hdr[String(k).toLowerCase()] ?? null }, arrayBuffer: async () => new ArrayBuffer(4) });
 const bin = (buf, status = 200) => ({ ok: status < 300, status, headers: { get: () => "text/html" }, arrayBuffer: async () => Uint8Array.from(buf).buffer });
 const syncJob = (o = {}) => ({ type: "wq-sync", job: { id: "s1", url: INGEST, token: "JWT", anon: "ANON", since: "", max: 300, att_ids: [], ...o } });
 const lastStatus = (b, t = "wq-status") => b.sent.filter(m => m.type === t).pop();
+const UPCHK_DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
 test("مصدر الرسائل: المزامنة والكتب والتسجيل من صفحات «إنجاز» فقط، والرمز لا يُرسل لغير watheqa-ingest في المشروع نفسه", async () => {
   const b = boot({ fetchImpl: () => ok({ ok: true, n: 0 }) });
@@ -66,8 +69,8 @@ test("مصدر الرسائل: المزامنة والكتب والتسجيل م
 
 test("(1)(2) لا تعديل ترويسات ولا تضمين: لا declarativeNetRequest ولا Copilot ولا واتساب، وأضيق صلاحيات", () => {
   const m = JSON.parse(SRC("manifest.json"));
-  assert.equal(m.version, "3.0.0"); assert.match(SRC("page.js"), /copilotBridgeV = "3\.0"/);
-  assert.deepEqual(m.permissions, ["storage"], "storage.session لحالة العمل الجاري فقط");
+  assert.equal(m.version, "3.0.1"); assert.match(SRC("page.js"), /copilotBridgeV = "3\.0\.1"/);
+  assert.deepEqual(m.permissions, ["storage", "alarms"], "storage.session لحالة العمل الجاري فقط، وalarms للجدولة الذاتية (3.0.1)");
   assert.deepEqual(m.host_permissions, ["https://watheqa.awqaf.gov.kw/*", SB + "/*"]);
   assert.equal(m.optional_permissions, undefined); assert.equal(m.optional_host_permissions, undefined);
   const scripts = m.content_scripts.flatMap(c => c.matches).sort();
@@ -75,14 +78,14 @@ test("(1)(2) لا تعديل ترويسات ولا تضمين: لا declarativeN
   assert.ok(m.content_scripts.every(c => !c.all_frames), "لا حقن داخل إطارات");
   assert.ok(!fs.existsSync(path.join(ROOT, "bridge/copilot.js")), "copilot.js محذوف");
   assert.equal(m.content_security_policy.extension_pages, "script-src 'self'; object-src 'self'");
-  for (const f of ["sw.js", "page.js", "wq.js"]) {
+  for (const f of ["sw.js", "page.js", "wq.js", "sched.js"]) {
     const s = CODE(f);
     assert.doesNotMatch(s, /declarativeNetRequest|modifyHeaders|updateSessionRules|updateDynamicRules|webRequest|x-frame-options|content-security-policy|sec-fetch|cross-origin-(?:opener|embedder)/i, f + " بلا تعديل ترويسات");
     assert.doesNotMatch(s, /microsoft|whatsapp|m365|office\.com|bing\.com|live\.com/i, f + " بلا خدمات Microsoft أو واتساب");
     assert.doesNotMatch(s, /\beval\(|new Function|setTimeout\(\s*["'`]|chrome\.storage\.(?:local|sync)|localStorage|password|cookie/i, f);
     assert.doesNotMatch(s, /[A-Za-z]:\\\\|\/Users\/|\/home\/|process\.platform|navigator\.platform/, f + " بلا مسارات أو سلوك خاص بنظام");
   }
-  assert.match(CODE("sw.js"), /^importScripts\("upload-check\.js"\);/m, "الاستيراد الوحيد: فحص المرفقات المحلي");
+  assert.match(CODE("sw.js"), /^importScripts\("upload-check\.js", "sched\.js"\);/m, "الاستيراد الوحيد: فحص المرفقات وحساب الموعد المحليان");
   assert.equal(SRC("upload-check.js"), fs.readFileSync(path.join(ROOT, "upload-check.js"), "utf8"), "نسخة مطابقة لـ upload-check.js في الجذر");
   assert.match(SRC("sw.js"), /pendSet\("sync:" \+ tab\.id, \{ from, id: job\.id \}\)/, "لا رمز في storage.session");
   assert.match(SRC("sw.js"), /s\.job\.token = ""/);
@@ -106,34 +109,45 @@ test("(6) wq-fetch: من صفحة وثيقة فقط، ولروابط موقّع�
   assert.equal((await b.send({ type: "wq-fetch", url: U("ok.docx"), name: "ok.docx" }, WQS(101))).ok, true, "docx سليم");
 });
 
-test("(6) المزامنة: يُرفع المرفق بعد فحص توقيعه فقط؛ التنفيذي والمضغوط والماكرو وغير المطابق لا يُرفع، والنوع من المحتوى", async () => {
-  let ing = 0;
-  const att = async () => [
-    { path: "11/1.pdf", name: "كشف.pdf", type: "text/html", b64: b64(PDF) },
-    { path: "11/2.pdf", name: "برنامج.pdf", b64: b64(EXE) },
-    { path: "11/3.docx", name: "جدول.docx", b64: b64(await ooxml({ macro: true })) },
-    { path: "11/4.docx", name: "سليم.docx", b64: b64(await ooxml()) },
-    { path: "11/5.zip", name: "ملفات.zip", b64: b64(await ooxml()) },
-    { path: "11/6.xlsm", name: "ماكرو.xlsm", b64: b64(await ooxml()) },
-    { path: "11/7.jpg", name: "صورة.jpg", b64: b64(HTML) }];
-  const list = await att();
+test("(6) 3.0.1 المزامنة: الكتب بلا مرفقات، ثم الطابور: يُرفع المجتاز للفحص فقط، وكل فشل يُبلَّغ temp_fail بسببه، و«بلا مرفقات» بعد فتح الصفحة فقط", async () => {
+  let ing = 0, claims = 0; const reports = [];
+  const att = { "11": { ok: true, files: [{ path: "11/1.pdf", name: "كشف.pdf", type: "text/html", b64: b64(PDF) }, { path: "11/2.docx", name: "سليم.docx", b64: b64(await ooxml()) }] },
+    "12": { ok: true, files: [{ path: "12/1.pdf", name: "برنامج.pdf", b64: b64(EXE) }] }, "13": { ok: true, none: true }, "14": { ok: false, no_access: true },
+    "15": { ok: true, files: [{ path: "15/1.pdf", name: "a.pdf", b64: b64(PDF) }] }, "16": { ok: true, files: [{ path: "11/1.pdf", name: "ليس له", b64: b64(PDF) }] },
+    "17": { ok: true, files: [{ path: "17/1.docx", name: "ماكرو.docx", b64: b64(await ooxml({ macro: true })) }] }, "18": { ok: true, files: [{ path: "18/1.pdf", b64: b64(PDF) }], failed: 1 } };
   const b = boot({
-    fetchImpl: (u) => { if (u === INGEST) return ++ing === 1 ? ok({}, 503) : ok({ ok: true, n: 2 }); return ok({}); },
-    wq: { "wq-read": () => ({ ok: true, docs: [{ id: "11", att_files: list }, { id: "12", att_files: [{ path: "../12/1.pdf", name: "a", b64: b64(PDF) }, { path: "11/1.pdf", name: "ليس له", b64: b64(PDF) }] }] }) }
+    fetchImpl: (u, o) => {
+      if (u === INGEST) return ++ing === 1 ? ok({}, 503) : ok({ ok: true, n: 2 });
+      if (u.endsWith("/rpc/wq_att_claim")) return ok(++claims === 1 ? Object.keys(att).map(doc_id => ({ doc_id })) : []);
+      if (u.endsWith("/rpc/wq_att_report")) { const x = JSON.parse(o.body); reports.push(x); return ok(x.p_outcome === "no_access" ? "no_access" : x.p_outcome); }
+      if (u.includes("/wq-att/15/")) return ok({}, 500);
+      return ok({});
+    },
+    wq: { "wq-read": m => ({ ok: true, docs: [{ id: "11", noatt: m.job.noatt, att_files: [{ path: "11/9.pdf", b64: b64(PDF) }] }] }), "wq-att": m => att[m.id] }
   });
   assert.deepEqual(await b.send(syncJob(), SYS), { ok: true });
   assert.deepEqual(await b.send(syncJob({ id: "s2" }), SYS), { ok: false, busy: true });
-  b.loaded(100, "https://watheqa.awqaf.gov.kw/Inbox"); await settle(300);
-  const ups = b.fetches.filter(f => f.u.startsWith(SB + "/storage/"));
-  assert.deepEqual(ups.map(u => u.u.split("/wq-att/")[1]), ["11/1.pdf", "11/4.docx"], "PDF وdocx السليمان فقط");
-  assert.equal(ups[0].o.headers["Content-Type"], "application/pdf"); assert.match(ups[1].o.headers["Content-Type"], /wordprocessingml\.document$/);
+  b.loaded(100, "https://watheqa.awqaf.gov.kw/Inbox"); await settle(400);
   const posts = b.fetches.filter(f => f.u === INGEST);
   assert.equal(posts.length, 2); assert.notEqual(posts[0].o.headers["x-nonce"], posts[1].o.headers["x-nonce"]);
-  const body = JSON.parse(posts[1].o.body); assert.ok(body.docs.every(d => !("att_files" in d))); assert.equal(body.docs[0].att.length, 2);
+  const body = JSON.parse(posts[1].o.body); assert.ok(body.docs.every(d => !("att_files" in d) && !("att" in d)), "الكتب تُرسل بلا ملفات"); assert.equal(body.docs[0].noatt, true, "القراءة بلا مرفقات");
+  const ups = b.fetches.filter(f => f.u.startsWith(SB + "/storage/")).map(f => f.u.split("/wq-att/")[1]);
+  assert.deepEqual(ups, ["11/1.pdf", "11/2.docx", "15/1.pdf", "15/1.pdf", "18/1.pdf"], "لا رفع قبل الطابور، ولا رفع لملف لم يجتز الفحص أو بمسار كتاب آخر");
+  assert.ok(b.fetches.findIndex(f => f.u.startsWith(SB + "/storage/")) > b.fetches.findIndex(f => f.u === INGEST), "الرفع بعد حكم الدمج");
+  const by = Object.fromEntries(reports.map(r => [r.p_doc, r]));
+  assert.equal(by["11"].p_outcome, "complete"); assert.deepEqual(by["11"].p_files.map(f => [f.path, f.type]), [["11/1.pdf", "application/pdf"], ["11/2.docx", UPCHK_DOCX]]);
+  assert.deepEqual([by["12"].p_outcome, by["12"].p_error_code], ["temp_fail", "att_mismatch"]);
+  assert.equal(by["13"].p_outcome, "none_verified"); assert.equal(by["14"].p_outcome, "no_access");
+  assert.deepEqual([by["15"].p_outcome, by["15"].p_error_code], ["temp_fail", "upload_500"], "فشل الرفع مسجّل بحالته");
+  assert.deepEqual([by["16"].p_outcome, by["16"].p_error_code], ["temp_fail", "att_path"]);
+  assert.deepEqual([by["17"].p_outcome, by["17"].p_error_code], ["temp_fail", "att_macro"]);
+  assert.deepEqual([by["18"].p_outcome, by["18"].p_error_code], ["temp_fail", "att_download"], "رابط تعذّر تنزيله: لا «مكتمل» ناقص");
+  assert.ok(reports.every(r => r.p_outcome === "complete" || !r.p_files.length));
   const end = lastStatus(b, "wq-sync-status");
-  assert.equal(end.state, "done"); assert.equal(end.att, 2); assert.equal(end.att_skipped, 7);
-  assert.match(end.att_rejected, /يحوي ماكرو: 1/); assert.match(end.att_rejected, /محتواه لا يطابق امتداده: 2/); assert.match(end.att_rejected, /نوع غير مسموح: 4/);
+  assert.equal(end.state, "done"); assert.equal(end.att, 1); assert.equal(end.att_none, 1); assert.equal(end.att_failed, 6);
+  assert.match(end.att_rejected, /يحوي ماكرو: 1/); assert.match(end.att_rejected, /محتواه لا يطابق امتداده: 1/); assert.match(end.att_rejected, /upload_500: 1/);
   assert.ok(b.removed.includes(100)); assert.deepEqual(b.store.pend, {});
+  assert.equal(b.store.hr.n, 8, "حد المرفقات في الساعة يُحتسب");
 });
 
 test("(3) 409: إعادة واحدة بطابع مصحَّح بوقت الخادم ورقم فريد جديد؛ لا طلب بلا x-ts/x-nonce أبدًا", async () => {
@@ -251,4 +265,92 @@ test("م1: لا تُرسل الكتب (jaliyat-wq-run) إلا لجسر 3.0 فأ�
   for (const v of ["3.0.0", "3.1"]) assert.equal(fn(doc(v)), "ok", v);
   assert.equal((src.match(/jaliyat-wq-run/g) || []).length, 1, "مسار إرسال واحد فقط");
   assert.ok(/wqBridge\(\) !== "ok"/.test(src), "wqTick محكوم بـ wqBridge");
+});
+
+// ===================== 3.0.1: الجدولة الذاتية، الاستدراك، الإيقاف عند انتهاء الجلسة، فتح وثيقة من الخلفية =====================
+const SCHED = (o = {}) => ({ enabled: true, work_every_min: 15, off_every_min: 60, work_days: [0, 1, 2, 3, 4], work_from: "07:00", work_to: "14:30", tz: "Asia/Kuwait", lease_min: 3, att_batch: 5, att_max_per_hour: 60, ...o });
+const DEV = "abcdef0123456789abcdef01";
+const AUTHR = (o = {}) => ({ token: "JWT.header.payload.signature", anon: "ANON", dev: DEV, since: "", last: new Date(Date.now() - 3 * 36e5).toISOString(), sched: SCHED(), ...o });
+function schedEnv({ auth = AUTHR(), rpc = {}, wq = {}, session = {} } = {}) {
+  const calls = [];
+  const R = { wq_sync_now: () => ok({ id: 61, status: "pending" }), wq_sync_claim_me: b => ok({ id: 61, status: "running", claim_device: b.p_device, claim_token: "11111111-2222-3333-4444-555555555555" }),
+    wq_att_claim: () => ok([]), wq_sync_fail_me: () => ok({}), wq_sync_renew: () => ok({}), ...rpc };
+  const b = boot({ session: { tabs: [7], ...session }, sys: { "auth-req": () => auth },
+    fetchImpl: (u, o) => { const m = /\/rpc\/(\w+)$/.exec(u); if (m) { calls.push([m[1], JSON.parse(o.body)]); return (R[m[1]] || (() => ok({})))(JSON.parse(o.body)); } if (u === INGEST) { calls.push(["ingest", JSON.parse(o.body)]); return ok({ ok: true, n: 1 }); } return ok({}); },
+    wq: { "wq-read": () => ({ ok: true, docs: [{ id: "159001", subj: "s" }] }), ...wq } });
+  return { b, calls };
+}
+
+test("3.0.1 sched.js: الموعد من الجدولة بتوقيت الكويت، معطّلة ما لم تكن enabled، ونسخة add312 مطابقة", () => {
+  const W = require(path.join(ROOT, "bridge/sched.js")), P = require(path.join(ROOT, "src/modules/add312.js")).plan;
+  const at = s => Date.parse(s), sun10 = at("2026-12-13T07:00:00Z") /* الأحد 10:00 ص */, fri = at("2026-12-11T09:00:00Z") /* الجمعة */;
+  const cases = [
+    [null, "", sun10], [{ ...SCHED(), enabled: false }, "", sun10], [SCHED(), "", sun10],
+    [SCHED(), new Date(sun10 - 10 * 60000).toISOString(), sun10], [SCHED(), new Date(sun10 - 20 * 60000).toISOString(), sun10],
+    [SCHED(), new Date(fri - 30 * 60000).toISOString(), fri], [SCHED(), new Date(fri - 61 * 60000).toISOString(), fri],
+    [SCHED(), "2026-12-13T11:20:00Z" /* 14:20 */, at("2026-12-13T11:40:00Z")], [SCHED({ work_every_min: 1 }), new Date(sun10 - 4 * 60000).toISOString(), sun10]];
+  const out = cases.map(([s, l, n]) => W.plan(s, l, n));
+  assert.deepEqual(out.map(x => [x.enabled, x.due]), [[false, false], [false, false], [true, true], [true, false], [true, true], [true, false], [true, true], [true, false], [true, false]]);
+  assert.equal(out[3].next, sun10 + 5 * 60000, "في الدوام كل 15 دقيقة");
+  assert.equal(out[7].next, at("2026-12-13T12:20:00Z"), "بعد نهاية الدوام 14:30 تسري فترة خارج الدوام (60)");
+  assert.equal(out[8].next, sun10 + 60000, "الحد الأدنى 5 دقائق");
+  assert.deepEqual(cases.map(([s, l, n]) => P(s, l, n)), out, "add312 تحسب الموعد نفسه");
+});
+
+test("3.0.1 الجدولة: عند حلول الموعد wq_sync_now ثم الالتقاط بعقد B15 بمعرّف الجهاز، ثم المزامنة برقم الطلب وتجديد العقد", async () => {
+  const { b, calls } = schedEnv(); await settle(5);
+  assert.deepEqual(b.alarms, [{ n: "wq-sched", periodInMinutes: 1 }]);
+  b.alarm(); await settle(100);
+  assert.deepEqual(calls.slice(0, 2).map(c => c[0]), ["wq_sync_now", "wq_sync_claim_me"]); assert.deepEqual(calls[1][1], { p_id: 61, p_device: DEV });
+  assert.equal(b.created.length, 1); assert.match(b.created[0].url, /\/Inbox$/);
+  b.loaded(100, "https://watheqa.awqaf.gov.kw/Inbox"); await settle(200);
+  const ing = calls.find(c => c[0] === "ingest"); assert.equal(ing[1].request_id, 61, "الدورة مرتبطة بالطلب");
+  assert.ok(calls.some(c => c[0] === "wq_att_claim"), "الطابور بعد الدمج");
+  assert.equal(lastStatus(b, "wq-sync-status").state, "done"); assert.ok(!calls.some(c => c[0] === "wq_sync_fail_me"));
+  assert.ok(!JSON.stringify(b.store).includes("JWT."), "لا رمز في التخزين");
+});
+
+test("3.0.1 الجدولة: معطّلة أو لم يحن الموعد أو التقطها جهاز آخر أو لا صفحة «إنجاز» = لا شيء", async () => {
+  for (const auth of [AUTHR({ sched: SCHED({ enabled: false }) }), AUTHR({ last: new Date().toISOString() }), null, { token: "x" }]) {
+    const { b, calls } = schedEnv({ auth }); b.alarm(); await settle(60);
+    assert.equal(calls.length, 0, JSON.stringify(auth)); assert.equal(b.created.length, 0);
+  }
+  const { b, calls } = schedEnv({ rpc: { wq_sync_claim_me: () => ok(null) } }); b.alarm(); await settle(60);
+  assert.deepEqual(calls.map(c => c[0]), ["wq_sync_now", "wq_sync_claim_me"]); assert.equal(b.created.length, 0, "جهاز آخر يزامن");
+});
+
+test("3.0.1 الإيقاف: 401 من «إنجاز» يوقف الجدولة على الجهاز حتى دخول جديد؛ صفحة دخول وثيقة كذلك مع wq_sync_fail_me('login')", async () => {
+  const { b, calls } = schedEnv({ rpc: { wq_sync_now: () => ok({}, 401) } });
+  b.alarm(); await settle(60);
+  assert.ok(b.store.br.stop_enjaz > 0); const st = lastStatus(b, "wq-sync-status"); assert.equal(st.login, "enjaz");
+  calls.length = 0; b.alarm(); await settle(60);
+  assert.equal(calls.length, 0, "لا إعادة قبل دخول جديد"); assert.equal(b.sent.filter(m => m.type === "auth-req").pop().state, "login", "الحالة تصل «إنجاز»");
+  await b.send({ type: "wq-signed-in" }, WQS(5)); assert.ok(b.store.br.stop_enjaz > 0, "من غير «إنجاز» لا يُقبل");
+  await b.send({ type: "wq-signed-in" }, SYS); await settle(5); assert.equal(b.store.br.stop_enjaz, 0);
+  b.alarm(); await settle(60); assert.ok(calls.some(c => c[0] === "wq_sync_now"), "استؤنفت بعد الدخول");
+
+  const e = schedEnv(); e.b.alarm(); await settle(80);
+  e.b.loaded(100, "https://watheqa.awqaf.gov.kw/Account/Login?ReturnUrl=%2FInbox"); await settle(80);
+  const f = e.calls.find(c => c[0] === "wq_sync_fail_me"); assert.deepEqual(f[1], { p_id: 61, p_error: "login", p_token: "11111111-2222-3333-4444-555555555555" });
+  assert.ok(e.b.store.br.stop_wq > 0); assert.equal(lastStatus(e.b, "wq-sync-status").login, "wq");
+  await e.b.send({ type: "wq-session-ok" }, { tab: { id: 130 }, url: "https://watheqa.awqaf.gov.kw/Account/Login" }); await settle(5); assert.ok(e.b.store.br.stop_wq > 0, "صفحة الدخول ليست دخولًا");
+  await e.b.send({ type: "wq-session-ok" }, WQS(130)); await settle(5); assert.equal(e.b.store.br.stop_wq, 0);
+});
+
+test("3.0.1 الاستدراك: تشغيل المتصفح (onStartup) يزامن مرة واحدة إن فات موعد، وفشل الدورة المجدولة يُبلَّغ للطلب", async () => {
+  const { b, calls } = schedEnv({ wq: { "wq-read": () => ({ ok: false, error: "تعذّرت" }) } });
+  b.startup(); b.startup(); await settle(80);
+  assert.equal(calls.filter(c => c[0] === "wq_sync_now").length, 1, "مزامنة واحدة");
+  b.loaded(100, "https://watheqa.awqaf.gov.kw/Inbox"); await settle(80);
+  const f = calls.find(c => c[0] === "wq_sync_fail_me"); assert.equal(f[1].p_id, 61); assert.match(f[1].p_error, /تعذّرت/);
+  assert.match(SRC("sw.js"), /self\.addEventListener\("online", \(\) => \{ schedTick\("online"\); \}\)/, "الاستدراك عند عودة الشبكة");
+});
+
+test("3.0.1 فتح وثيقة من الخلفية: من «إنجاز» فقط وبمسار داخل وثيقة فقط", async () => {
+  const b = boot({ fetchImpl: () => ok({}) });
+  assert.deepEqual(await b.send({ type: "wq-open", path: "/Documents/View?id=159001" }, SYS), { ok: true });
+  assert.equal(b.created[0].url, "https://watheqa.awqaf.gov.kw/Documents/View?id=159001");
+  for (const path_ of ["//evil.example/x", "https://evil.example/", "/x\"><script>", "javascript:alert(1)"]) assert.equal(await b.send({ type: "wq-open", path: path_ }, SYS), undefined, path_);
+  assert.equal(await b.send({ type: "wq-open", path: "/Inbox" }, WQS(5)), undefined);
+  assert.equal(b.created.length, 1);
 });

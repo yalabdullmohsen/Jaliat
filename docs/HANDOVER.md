@@ -188,3 +188,14 @@ Playwright مثبّت. المنهج: خادم محلي (`python3 -m http.server`
 - **خلل قديم أُصلح:** `page.js` كان يمرر الحالة `{ type, ...m }` فيطغى `m.type` فلا تصل حالات الكتب والمزامنة إلى «إنجاز» (حتى 2.9).
 - الاختبارات: `tools/tests/bridge-review.test.js`، و`tools/e2e/bridge3.e2e.js` (Chromium حقيقي بالإضافة المحمّلة).
 
+
+## B17 سلامة المزامنة: watheqa-ingest v18 والجسر 3.0.1 ولوحة المراقبة (10/12/2026، غير منشور)
+- **ترتيب النشر:** B17 1.1.1 ← watheqa-ingest v18 (`private-migrations/EDGE/ENJAZ-EDGE-WQX-18.zip`، تفشل بـ500 قبل B17) ← الجسر 3.0.1 ← اللوحة ← تفعيل `wq_sync_schedule.enabled`.
+- **v18:** الحفظ عبر `wq_docs_merge` وحدها (لا upsert ولا مرشّح REL)؛ التحويل النقي `toMergeRows` في `_shared/wq_ingest.ts` (`tools/tests/wq-ingest-v18.test.js`)، و`request_id` في الجسم يربط الدورة بالطلب.
+- **الجسر 3.0.1:** القراءة بلا مرفقات، ثم طابور الخادم (`wq_att_claim`/`wq_att_report`): complete بالمسارات، none_verified فقط بعد فتح صفحة الكتاب فعلًا، no_access، وtemp_fail بسببه (upload_<HTTP>، att_<سبب الفحص>، att_download…).
+  الجدولة: `chrome.alarms` كل دقيقة ← يسأل لسان «إنجاز» مفتوحًا عن الجلسة (add312 يرد بالرمز للدورة فقط، لا يُخزَّن) ← `bridge/sched.js` يحسب الموعد ← `wq_sync_now` ← `wq_sync_claim_me(id, device)` ← تجديد/إفشال بالعقد.
+  401/403 أو صفحة دخول وثيقة ⇒ إيقاف على الجهاز (storage.session) حتى SIGNED_IN في «إنجاز» أو صفحة وثيقة غير صفحة الدخول. الاستدراك: onStartup وonline وتحميل صفحة «إنجاز».
+  **قيد:** الجدولة تعمل ما دام في المتصفح لسان «إنجاز» مفتوح بجلسة كاتب (لا رمز محفوظ في الإضافة عمدًا). روابط وثيقة في «إنجاز» تُفتح من خلفية الجسر (`jaliyat-wq-open`).
+- **الواجهة:** `add312` لوحة «سلامة مزامنة وثيقة» من `wq_sync_health` وحدها (تختفي قبل B17 أو عند الرفض)، والمحجوز للمراجعة بقرار `wq_review_release` للمالك ورئيس القسم (القائمة تحتاج `wq_review_list`).
+  `add313` درجة ثقة الربط: `wqParent`/`wqKids` (add62) لا تعيد إلا الربط الموثوق (تسلسل وثيقة، رقم مرجعي مطابق، قرار موظف)؛ التشابه وحده «بحاجة لمراجعة» وتأكيده في الجلسة فقط.
+- الاختبارات: `tools/tests/bridge-review.test.js`، `sync-health-312.test.js`، `tools/e2e/bridge3.e2e.js` (جولة مجدولة حقيقية في Chromium)، `tools/e2e/sync-health.e2e.js` (صور 390 و1440).

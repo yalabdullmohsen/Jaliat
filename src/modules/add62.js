@@ -4,11 +4,14 @@
    and activities are read from it when the approval letter itself has no table.
    Approval written only in the procedures («لا مانع») → shown as such, with «لا يوجد كتاب موافقة». */
 const wqById = id => S.wq.find(x => x.id === id);
-const wqParent = w => w?.parent ? wqById(w.parent) : null;
-const wqKids = o => S.wq.filter(x => x.parent === o.id);
+/* v313 (B17 البند 4): الربط بثقة. wqParent/wqKids لا تعيد إلا الروابط عالية الثقة (تسلسل وثيقة، رقم مرجعي مطابق، قرار موظف)،
+   فلا يُبنى عليها تسجيل موافقة أو تصاريح أو أنشطة تلقائيًا؛ والربط بالتشابه وحده يظهر «بحاجة لمراجعة» عبر wqParentAny (add313). */
+const wqParentAny = w => w?.parent ? wqById(w.parent) : null;
+const wqParent = w => { const p = wqParentAny(w); return p && wqLinkOk(w, p) ? p : null; };
+const wqKids = o => S.wq.filter(x => x.parent === o.id && wqLinkOk(x, o));
 const wqActSnip = w => { const t = String(w.actions || ""); const m = t.match(/[^\n]*(لا\s*مانع|لا يوجد تعارض|موافق)[^\n]*/); return (m ? m[0] : "").trim().slice(0, 160); };
 const _wqIndex82 = wqIndex;
-wqIndex = function(){ const reply = _wqIndex82(); for (const w of S.wq) if (w.parent && !reply.has(w.parent)) reply.set(w.parent, w); return reply; };
+wqIndex = function(){ const reply = _wqIndex82(); for (const w of S.wq) if (w.parent && !reply.has(w.parent) && wqParent(w)) reply.set(w.parent, w); return reply; };
 const _wqState82 = wqState;
 wqState = function(w, reply){ const r = _wqState82(w, reply); if (wqDir(w) === "out" && !r[2] && w.act_ok) return ["تمت الموافقة (بالإجراءات)", "ok", null]; return r; };
 function wqDocBox(o, title, open){ if (!o) return "";
@@ -24,8 +27,8 @@ wqApprove = function(id){ _wqApprove82(id); const P = S.form?.plan; if (P?.from)
 /* list: incoming replies show which letter they answer */
 const _vWatheqa82 = vWatheqa;
 vWatheqa = function(){ let h = _vWatheqa82();
-  for (const w of S.wq) if (w.parent && wqDir(w) === "in") { const p = wqParent(w); if (!p) continue;
-    h = h.replace(new RegExp(`(data-wq="${w.id}"[\\s\\S]*?<span class="wq-t"><b>[\\s\\S]*?</b>)`), `$1<span class="wq-r">↰ على كتابنا ${esc(p.no || "")} · ${fmt(wqDate(p))}</span>`); }
+  for (const w of S.wq) if (w.parent && wqDir(w) === "in") { const p = wqParentAny(w); if (!p) continue; const lc = wqLinkConf(w, p);
+    h = h.replace(new RegExp(`(data-wq="${w.id}"[\\s\\S]*?<span class="wq-t"><b>[\\s\\S]*?</b>)`), `$1<span class="wq-r">↰ على كتابنا ${esc(p.no || "")} · ${fmt(wqDate(p))}${wqLinkChip(lc)}</span>`); }
   return h; };
 /* approval documents in «الوثائق»: show the original letter and the approval letter of each other */
 const _listForm82 = listForm;

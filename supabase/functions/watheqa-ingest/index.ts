@@ -13,20 +13,16 @@
 //   منطق ترويسات الجسر 2.8 وتصنيف خطأ السجل الخام مفصولان في _shared/wq_ingest.ts ومختبران في Node.
 // v17 (جسر 3.0، 10/12/2026): رد 409 يحمل وقت الخادم (now) فيعيد الجسر مرة واحدة بطابع مصحَّح ورقم فريد جديد (لا إعادة بلا توقيع)،
 //   وsettings.wqx_cfg.require_user_sig = true يرفض مسار الجلسة بلا x-ts/x-nonce (يُفعَّل بعد ترقية كل الأجهزة إلى 3.0).
+// v18 (B17 1.1.1): legacy() يحفظ عبر wq_docs_merge (دمج آمن، مرشّح صلة واحد wq_is_jaliyat في القاعدة، أعداد حقيقية تشمل held_review)؛
+//   حُذف مرشّح REL/REL_W والـ upsert المباشر. التحويل النقي (toMergeRows) في _shared/wq_ingest.ts. request_id في الجسم يربط الدورة بطلب المزامنة.
+//   شرط النشر: تطبيق B17 أولًا (wq_docs_merge غير موجودة قبلها ⇒ 500).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { verifySig, sha256Hex } from "../_shared/wq_sig.ts";
 import { sanitizeProbe } from "../_shared/wq_text.ts";
-import { userNonce, userSigOk, replayBody, rawError, runPrimary } from "../_shared/wq_ingest.ts";
+import { userNonce, userSigOk, replayBody, rawError, runPrimary, toMergeRows, reqIdOf } from "../_shared/wq_ingest.ts";
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, x-key, x-ts, x-nonce, x-sig, authorization, apikey", "Access-Control-Allow-Methods": "POST, OPTIONS" };
-const REL = /جالي|البنغال|الارد|الأرد|الاوردو|الأوردو|الفلبين|الهند|كيرل|مهتد|بعوث|علمني|البلاغ|النيبال|سيريلانك|الأفغان|الافغان|الصين|اندونيس|الاندونيس|الباكستان|التاميل|المالايالام|الفارسي|وافد|تحويل خطبة|غير الناطقين|ترجمة خطبة|خطبة الجمعة|حجز قاعة|حلقة|دروس|درس |التعريف بالإسلام|الإسلامي الكويتي|فصول/;
-const REL_W = /التعريف بالإسلام|نسائ|نساء|مهتديات|داعيات|جالي/;
 const JL_SECS = ["com_m", "daw_w"];
-const OK = /لا\s*مانع|لا يوجد تعارض|نفيدكم بالموافقة|تمت الموافقة|نوافق على|الموافقة على/;
-const ACT_OK = /لا\s*مانع|لا يوجد (?:أي |اي )?تعارض|تمت الموافق[ةه]|تم الموافق[ةه]|نوافق|موافق مبدئياً?|مع الموافق[ةه]/;
-const NO = /عدم الموافقة|نعتذر|يتعذر|نأسف|لا نوافق|لم يتم الموافق[ةه]/;
-const TO_CODES: Record<string, string> = { "#28105": "مدير اداره مساجد محافظه حولي" };
-const fixTo = (t: string) => Object.entries(TO_CODES).reduce((x, [c, n]) => x.replace(c, n), t);
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 const fail = (status: number, code: string) => json({ ok: false, error: code, ref: crypto.randomUUID().slice(0, 8) }, status);
 
@@ -70,49 +66,22 @@ async function caller(req: Request, body: string): Promise<Who | null> {
   const { data: u } = await sb.auth.getUser(jwt);
   if (!u?.user) return null;
   const { data: p } = await sb.from("profiles").select("role,active,dept").eq("id", u.user.id).maybeSingle();
-  const dept = JL_SECS.includes(p?.dept) ? p.dept : "com_m";
+  const dept = p && JL_SECS.includes(p.dept) ? p.dept : "com_m";
   if (!(p?.active && ["admin", "editor"].includes(p.role))) return null;
   const n = userNonce(h);
   if (!userSigOk(await wqxCfg(), n)) return null; // v17: مسار الجلسة بلا توقيع مرفوض متى فُعّل require_user_sig
   return { via: "user", user: u.user.id, dept, ...n };
 }
 
-// ---------- المسار القديم (v13/v14) كما هو، يعمل في وضع shadow ----------
+// ---------- v18 (B17): الحفظ عبر wq_docs_merge — دمج آمن في قاعدة البيانات، مرشّح صلة واحد (wq_is_jaliyat)، أعداد حقيقية ----------
+// يبقى هنا التحويل فقط (تنظيف الحقول واشتقاق refs/approval)؛ لا upsert ولا مرشّح REL في الدالة (حالتا الاختلاف السابقتان).
 // deno-lint-ignore no-explicit-any
-async function legacy(who: Who, all: any[]) {
-  const s = (v: unknown, n = 300) => String(v ?? "").trim().slice(0, n);
-  const { data: have } = await sb.from("watheqa_docs").select("id,att_meta").in("id", all.map((d) => String(d.id)));
-  const known = new Set((have || []).map((x: { id: string }) => x.id));
-  const oldAtt = new Map((have || []).map((x: { id: string; att_meta: unknown }) => [x.id, JSON.stringify(x.att_meta ?? null)]));
-  const rel = (t: string) => REL.test(t) || (who.dept !== "com_m" && REL_W.test(t));
-  const rows = all.filter((d) => known.has(String(d.id)) || rel([d.subj, d.body, d.to, ...(Array.isArray(d.row) ? d.row : [])].join(" "))).map((d) => {
-    const body = s(d.body, 8000), actions = s(d.actions, 4000);
-    const links = Array.isArray(d.links) ? [...new Set(d.links.map((x: unknown) => String(x)).filter((x: string) => /^\d{4,}$/.test(x) && x !== String(d.id)))].slice(0, 30) : [];
-    let row = Array.isArray(d.row) ? d.row.map((x: unknown) => s(x, 300)) : null;
-    if (row && /^\d{4}\/\d{2}\/\d{2}/.test(row[5] || "")) row = null;
-    const r: Record<string, unknown> = { id: String(d.id), no: s(d.no, 20), doc_date: s(d.date, 20), to_whom: fixTo(s(d.to)), subj: s(d.subj, 500), body, signer: s(d.signer), synced_at: new Date().toISOString() };
-    if (row) { Object.assign(r, { status: row[4] || "", action_state: row[1] || "", created: row[6] || "", last_action: row[7] || "" }); if (!known.has(String(d.id))) r.sender = row[5] || ""; }
-    if (body) {
-      r.refs = [...new Set((body.match(/\d{4}\s*-\s*\d{4}/g) || []).map((x) => x.replace(/\s+/g, "")).map((x) => { const [a, b] = x.split("-"); return +a < +b && b.startsWith("26") ? `${b}-${a}` : x; }))].slice(0, 20);
-      r.approval = OK.test(body) && !NO.test(body);
-    }
-    if (actions) { r.actions = actions; r.act_ok = ACT_OK.test(actions) && !NO.test(actions); }
-    if (links.length) r.links = links;
-    if (Array.isArray(d.att)) {
-      const att = d.att.filter((a: { path?: unknown }) => a && /^\d+\/[\w.-]{1,120}$/.test(String(a.path || "")) && String(a.path).startsWith(String(d.id) + "/"))
-        .slice(0, 10).map((a: { path: string; name?: unknown; type?: unknown; size?: unknown }) => ({ path: a.path, name: s(a.name, 200), type: s(a.type, 80), size: +(a.size as number) || 0 }));
-      r.att_meta = att;
-      if (oldAtt.get(String(d.id)) !== JSON.stringify(att)) r.att_text = att.length ? null : "";
-    }
-    if (!known.has(String(d.id))) r.dept = who.dept;
-    for (const k of Object.keys(r)) if (r[k] === "" && k !== "id") delete r[k];
-    return r;
-  });
-  const groups = new Map<string, Record<string, unknown>[]>();
-  for (const r of rows) { const sig = Object.keys(r).sort().join(","); if (!groups.has(sig)) groups.set(sig, []); groups.get(sig)!.push(r); }
-  for (const g of groups.values()) { const { error } = await sb.from("watheqa_docs").upsert(g); if (error) throw error; }
+async function legacy(who: Who, all: any[], reqId: number | null) {
+  const rows = toMergeRows(all); // التحويل النقي في _shared/wq_ingest.ts (مختبر في Node: tools/tests/wq-ingest-v18.test.js)
+  const { data, error } = await sb.rpc("wq_docs_merge", { p_rows: rows, p_dept: who.dept, p_source: who.via, p_request: reqId });
+  if (error) throw error;
   const { data: linked } = await sb.rpc("wq_link_parents", { p_all: false });
-  return { n: rows.length, skipped: all.length - rows.length, linked };
+  return { counts: data, n: (data?.inserted || 0) + (data?.updated || 0), linked };
 }
 
 Deno.serve(async (req) => {
@@ -129,7 +98,7 @@ Deno.serve(async (req) => {
         if (!open) return json({ ok: false, paused: true, error: "المزامنة الدورية متوقفة مؤقتًا (settings.wq_sync_auto)" }, 423);
       }
     }
-    let parsed: { docs?: unknown };
+    let parsed: { docs?: unknown; request_id?: unknown };
     try { parsed = JSON.parse(body); } catch { return fail(400, "bad_json"); }
     const docs = parsed?.docs;
     if (!Array.isArray(docs) || docs.length > 500) return fail(400, "bad_batch");
@@ -155,7 +124,7 @@ Deno.serve(async (req) => {
       const run = await runPrimary(async (l) => await sb.rpc("wqx_process", { p_limit: l }));
       if (run.error) console.error("wqx_process", run.error);
       out = { n: all.length, run };
-    } else out = await legacy(who, all);
+    } else out = await legacy(who, all, reqIdOf(parsed.request_id));
 
     // 3) عيّنة مرفق لم يتعرف عليه الجسر: بنية بلا نصوص (ض14)
     // deno-lint-ignore no-explicit-any

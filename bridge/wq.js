@@ -167,6 +167,7 @@
     }
     return out.map(x => ({ ...x, viewAs }));
   }
+  let NOATT = false; // 3.0.1: «مزامنة الآن» تقرأ الكتب بلا مرفقات؛ المرفقات من طابور الخادم (wq-att) بعد حكم الدمج
   async function readView(d) {
     const { t } = await html(`/Documents/View?id=${encodeURIComponent(d.id)}${d.viewAs ? "&viewAs=" + encodeURIComponent(d.viewAs) : ""}`);
     const v = parseDoc(t); if (!v.querySelector(".letter-sheet")) return d;
@@ -174,7 +175,7 @@
     const actions = [...v.querySelectorAll("#docTimeline tbody tr")].map(tr => [...tr.children].map(td => txt(td)).filter(x => x && x !== "—").join(" ")).filter(Boolean).join(" | ");
     const links = [...v.querySelectorAll(".doc-switch-row[href]")].map(a => (/[?&]id=(\d+)/.exec(a.getAttribute("href")) || [])[1]).filter(Boolean);
     const body = txt(v.querySelector(".letter-body-static"));
-    return { ...d, date, to: txt(v.querySelector(".letter-intro")), body, signer: [txt(v.querySelector(".letter-sender-name")), txt(v.querySelector(".letter-sender-role"))].filter(Boolean).join("\n ") || txt(v.querySelector(".letter-sender")), actions, links, ...(await attOf(v, d.id, body)) };
+    return { ...d, date, to: txt(v.querySelector(".letter-intro")), body, signer: [txt(v.querySelector(".letter-sender-name")), txt(v.querySelector(".letter-sender-role"))].filter(Boolean).join("\n ") || txt(v.querySelector(".letter-sender")), actions, links, ...(NOATT ? {} : await attOf(v, d.id, body)) };
   }
   // ===== v2.7 (JL-ATT): مرفقات الكتاب. بيانات الأنشطة (الشيخ، المسجد، الأيام، الوقت) كثيرًا ما تكون في المرفق لا في نص الكتاب =====
   // تُنزَّل بجلسة الموظف نفسه وتُرسل للإضافة (sw.js) لترفعها إلى إنجاز؛ يقرأ نصها متصفح الموظف في إنجاز (pdf.js أو OCR).
@@ -223,7 +224,7 @@
   }
   async function read(job) {
     try {
-      const since = String(job.since || ""), max = Math.min(+job.max || 300, 1500);
+      const since = String(job.since || ""), max = Math.min(+job.max || 300, 1500); NOATT = !!job.noatt;
       say("قراءة الوارد");
       const sec = parseDoc((await html("/Secretaries")).t);
       const as = [...new Set([...sec.querySelectorAll('a[href*="/Inbox?viewAs="]')].map(a => (/viewAs=(\d+)/.exec(a.getAttribute("href")) || [])[1]).filter(Boolean))];
@@ -240,10 +241,46 @@
     } catch (e) { return { ok: false, error: e instanceof Stop ? e.message : "خطأ غير متوقع: " + (e && e.message) }; }
   }
 
+  // ===== 3.0.1: مرفقات كتاب واحد من طابور الخادم. «بلا مرفقات» (none) فقط إن فُتحت صفحة الكتاب فعلًا (.letter-sheet) ولا روابط مرفقات فيها؛
+  // صفحة لم تُفتح لهذا الموظف (ولا بالإنابة) = no_access؛ أي رابط تعذّر تنزيله أو نوعه غير معروف يُعدّ (failed) فلا يُبلَّغ «مكتمل» ناقصًا.
+  async function attOne(id) {
+    try {
+      if (!/^\d{1,12}$/.test(String(id))) return { ok: false, why: "bad_id" };
+      let v = null, http = 0;
+      const sec = parseDoc((await html("/Secretaries")).t);
+      const as = [...new Set([...sec.querySelectorAll('a[href*="/Inbox?viewAs="]')].map(a => (/viewAs=(\d+)/.exec(a.getAttribute("href")) || [])[1]).filter(Boolean))];
+      for (const who of ["", ...as]) {
+        const { r, t } = await html(`/Documents/View?id=${encodeURIComponent(id)}${who ? "&viewAs=" + encodeURIComponent(who) : ""}`);
+        if (!r.ok) { http = r.status; continue; }
+        const d = parseDoc(t); if (d.querySelector(".letter-sheet")) { v = d; break; }
+      }
+      if (!v) return http >= 500 ? { ok: false, why: "http_" + http } : { ok: false, no_access: true };
+      const L = attLinks(v); if (!L.length) return { ok: true, none: true };
+      ATT_BUDGET.left = 35e6;
+      const files = [];
+      for (const [i, a] of L.entries()) {
+        const r = await fetch(a.url, { credentials: "include" }).catch(() => null);
+        if (r && /\/Account\/Login/i.test(r.url)) return { ok: false, login: true };
+        if (!r || !r.ok) continue;
+        const type = (r.headers.get("content-type") || "").split(";")[0].trim(); if (/text\/html/i.test(type)) continue;
+        const blob = await r.blob(); if (!blob.size || blob.size > 12e6 || blob.size > ATT_BUDGET.left) continue;
+        const cd = r.headers.get("content-disposition") || "", nm = decodeURIComponent((/filename\*=UTF-8''([^;]+)/i.exec(cd) || /filename="?([^";]+)/i.exec(cd) || [])[1] || "") || a.name || "مرفق";
+        let ext = ((/\.([a-z0-9]{2,5})$/i.exec(nm) || /\.([a-z0-9]{2,5})(?:[?#]|$)/i.exec(a.url) || [])[1] || (/pdf/.test(type) ? "pdf" : /png/.test(type) ? "png" : /jpe?g/.test(type) ? "jpg" : "bin")).toLowerCase();
+        if (!ATT_EXT.test(ext)) { ext = sniff(new Uint8Array(await blob.slice(0, 8).arrayBuffer())); if (!ext) continue; }
+        ATT_BUDGET.left -= blob.size;
+        files.push({ path: `${id}/${i + 1}.${ext}`, name: nm.slice(0, 200), type: type || blob.type, size: blob.size, b64: await b64(blob) });
+      }
+      return files.length ? { ok: true, files, failed: L.length - files.length } : { ok: false, why: "att_download" };
+    } catch (e) { return e instanceof Stop && e.message === "login" ? { ok: false, login: true } : { ok: false, why: "read" }; }
+  }
+  // دخول وثيقة سارٍ (أي صفحة غير صفحة الدخول) يرفع إيقاف الجدولة على هذا الجهاز
+  if (!/\/Account\/Login/i.test(location.pathname)) try { chrome.runtime.sendMessage({ type: "wq-session-ok" }); } catch (_) { /* الإضافة أُعيد تحميلها */ }
+
   chrome.runtime.onMessage.addListener((msg, _s, reply) => {
     if (msg?.type === "wq-ping") { reply({ ok: true, path: location.pathname + location.search }); return; }
     if (msg?.type === "wq-fill") { run(msg.job).then(reply); return true; }
     if (msg?.type === "wq-verify") { verify(msg.job).then(reply); return true; }
     if (msg?.type === "wq-read") { read(msg.job || {}).then(reply); return true; }
+    if (msg?.type === "wq-att") { attOne(msg.id).then(reply); return true; }
   });
 })();
