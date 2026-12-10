@@ -306,7 +306,7 @@ const IA_B11_MAP = { renew:"renew", permits_late:"permits_late", conflicts:"conf
 async function iaData(intent, q){
   const fn = IA_B11_MAP[intent];
   if (fn) { const args = intent === "month" || intent === "kh_rank" ? (() => { const M = iaMonths(q, iaToday())[0]; return M ? { p_month:iaYm(M) } : {}; })() : {};
-    const r = await iaRpc(fn, args); if (r && Array.isArray(r.rows) && Array.isArray(r.cols)) return iaA(r.title || IA_INTENTS.find(x => x.id === intent)?.t || "", { lines:r.lines || [], table:r.rows.length ? { cols:r.cols, rows:r.rows } : null,
+    const r = await iaRpc(fn, args); if (r && Array.isArray(r.rows) && Array.isArray(r.cols)) return iaA(String(r.title || IA_INTENTS.find(x => x.id === intent)?.t || "").replace(/(20\d\d)-(\d\d)/, (m, y, mm) => IA_MON_AR[+mm - 1] + " " + y), { lines:r.lines || [], table:r.rows.length ? { cols:r.cols, rows:r.rows } : null,
       empty:r.rows.length ? "" : (r.empty || "لا نتائج."), src:(r.src || []).map(s => iaSrc(s.l, s.go)), b11:true }); }
   return IA_TOOLS[intent](q); }
 

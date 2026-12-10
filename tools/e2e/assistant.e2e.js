@@ -129,6 +129,22 @@ function extra(){
     if (ov) errs.push("محتوى خارج اللوحة على الحاسوب");
     await ctx.close(); }
 
+  /* ---- بعد تطبيق B11: الأدوات من دوال الخادم (assistant_*) وسجل التدقيق المختصر ---- */
+  { const { ctx, p } = await open(1440, 900, "mac-b11");
+    await p.evaluate(() => { const D = window.__DB; D.alog = []; D.rpcFns = Object.assign(D.rpcFns || {}, {
+      assistant_caps: () => ({ v:"1.0.0", audit:true, tools:["renew","permits_late","conflicts","comm_dist","khatib_rank","missing_data","head_wait","month_stats"] }),
+      assistant_conflicts: () => ({ title:"تعارض الأنشطة", lines:["1 تعارض بين الأنشطة القائمة."], cols:[["a","النشاط"],["b","يتعارض مع"],["k","السبب"],["time","الوقت"]], rows:[{ _tok:"act:a1", a:"#1", b:"#2", k:"المسجد نفسه", time:"بعد صلاة العشاء" }], empty:"", src:[{ l:"الأنشطة (acts)", go:"acts" }] }),
+      assistant_month_stats: a => { D.monthArg = a; return { title:"التقرير الشهري · " + (a.p_month || ""), lines:[], cols:[["label","المؤشر"],["n","العدد"]], rows:[{ label:"أنشطة قائمة خلال الشهر", n:7 }], src:[] }; },
+      assistant_log: a => { D.alog.push(a); return null; } }); });
+    await p.click("#ia-btn"); await p.waitForTimeout(200);
+    const r = await ask(p, "وين التعارضات؟ المحاضر 299999999990");
+    if (!/دالة خادم/.test(r.text)) errs.push("B11: الإجابة لم تأتِ من دالة الخادم");
+    const m = await ask(p, "تقرير شهر نوفمبر 2026"); if ((await p.evaluate(() => window.__DB.monthArg?.p_month)) !== "2026-11") errs.push("B11: الشهر لم يُمرَّر بصيغة yyyy-mm");
+    const L = await p.evaluate(() => window.__DB.alog);
+    if (!L.length || L.some(x => !["data","kb","copilot","draft","help","tool"].includes(x.p_route))) errs.push("B11: سجل التدقيق لم يُستدعَ بمسار صالح: " + JSON.stringify(L));
+    if (JSON.stringify(L).includes("299999999990") || JSON.stringify(L).includes("التعارضات؟")) errs.push("B11: سجل التدقيق يحمل نص السؤال");
+    await shot(p, "ia-mac-b11.png"); await ctx.close(); }
+
   /* ---- ماك 1440 داكن ---- */
   { const { ctx, p } = await open(1440, 900, "mac-dark", true);
     await p.click("#ia-btn"); await p.waitForTimeout(200); await shot(p, "ia-mac-dark-welcome.png");
