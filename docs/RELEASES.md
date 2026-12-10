@@ -2,6 +2,12 @@
 
 الإصدار الموحد = رقم كاش sw.js. أرقام vNNN أرقام ميزات محجوزة لكل مسار.
 
+## الإصدار 474 — 2026-12-10 (1ec283a)
+- v474 — دمج محرك فهم المراسلات engine-v2 (add316) والفلاتر الذكية، رفع الكاش
+
+## الإصدار 472 — 2026-12-10 (c6b22e9)
+- v315 — engine-v2: محرك فهم المراسلات (add315) دالة نقية بـ15 حالة واستخراج منظم ودليل وثقة نوعية وربط بالسياق؛ rxGuard تخفيف فق
+
 ## الإصدار 473 — 2026-12-10 (1d4efc4)
 - v315 — B20-direction: اتجاه الكتاب من dir (مصدر وثيقة) لا من كلمات النص؛ الداخلي داخلي وبلا dir غير محدد؛ حارس: تصحيح التصنيف ل
 - v473 — اتجاه الكتاب من وثيقة (dir-fix)، رفع الكاش
@@ -222,9 +228,3 @@
 
 ## الإصدار 407 — 2026-12-10 (bf167bf)
 - v217 — missing reward months are flagged with their review status, and cancelled sermons are archived instead of deleted
-
-## الإصدار 406 — 2026-12-10 (3dad413)
-- v216 — (prepared, not deployed): IBAN least privilege in UI (masked last four, full via authorised RPC, guarded financial expor
-
-## الإصدار 405 — 2026-12-09 (44f2480)
-- v215 — sermon records are cancelled by a reasoned request approved by the manager instead of direct deletion
