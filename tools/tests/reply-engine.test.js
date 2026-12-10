@@ -163,3 +163,60 @@ test("سكربت التقييم يقرأ المخطط ويطبع الجدول و
   const rep = JSON.parse(fs.readFileSync(path.join(d, "rep.json"), "utf8"));
   assert.equal(rep.strict_accuracy, 0.5); assert.equal(rep.conditions_recall, 1); assert.equal(rep.false_approvals, 0); fs.rmSync(d, { recursive:true });
 });
+
+/* ===== إصلاحات التقييم المستقل (holdout) — نصوص معاد صياغتها بلا بيانات حقيقية ===== */
+
+test("عودة الكتاب إلى منشئه بلا قرار = رد بلا قرار؛ والتوجيه الخارجي فقط = لم يصل الرد", () => {
+  /* الإجراءات تعود إلى منشئ الكتاب (مدير أول) بعد تداوله، بلا ملاحظة قرار */
+  const back = trail(["موظف ثان", ""], ["مدير أول", ""], ["رئيس القسم", ""]);
+  const R = run(out("2611-9101", { actions:back }));
+  assert.equal(R.status, "reply_no_decision"); assert.match(R.ambiguity.join(" "), /عاد الكتاب/);
+  /* تداول خارجي/هابط فقط دون عودة إلى المنشئ = لم يصل الرد */
+  assert.equal(run(out("2611-9102", { actions:tr("", "") })).status, "no_reply");
+});
+
+test("الكتاب الوارد علينا هو نفسه القرار: يُصنّف نصه", () => {
+  const inDoc = { id:"in1", no:"2611-9103", doc_date:"05/11/2026", dir:"in", refs:[], att_text:"",
+    body:"نعلمكم أنه لا مانع لدينا من تجديد الدروس، علمًا بأن التصريح صالح لمدة ستة أشهر ويعتبر ملغيًا إذا لم يُبدأ العمل به خلال شهرين" };
+  const R = E.rxAnalyze(inDoc, { all:[inDoc], today:TODAY });
+  assert.equal(R.status, "approved_conditional"); assert.ok(R.conditions.length || R.duration);
+  const part = { id:"in2", no:"2611-9104", doc_date:"05/11/2026", dir:"in", refs:[], att_text:"",
+    body:"لا مانع لدينا من إقامة النشاط، مع استثناء مسجد الوفاء لوجود حلقات تابعة للوزارة فيه" };
+  assert.equal(E.rxAnalyze(part, { all:[part], today:TODAY }).status, "approved_partial");
+});
+
+test("الموافقة مع متطلب إجرائي أو تعديل في التفاصيل = مشروطة لا كاملة (القاعدة الذهبية)", () => {
+  /* موافقة + تعبئة مرفقات = مشروطة */
+  assert.equal(run(out("2611-9105", { actions:tr("تمت الموافقة على الحجز، برجاء تعبئة المرفقات وإرسالها") })).status, "approved_conditional");
+  /* موافقة + تعديل اسم المسجد = مشروطة (لا كاملة) */
+  const R = run(out("2611-9106", { actions:tr("لا يوجد تعارض وتعديل اسم المسجد إلى مسجد الرحمة") }));
+  assert.equal(R.status, "approved_conditional");
+  /* موافقة + استثناء توقيتي (الدرس في وقته) = مشروطة لا جزئية */
+  assert.equal(run(out("2611-9107", { actions:tr("لا مانع من الدروس، جميعها بعد صلاة المغرب عدا الدرس الأخير في وقته المذكور") })).status, "approved_conditional");
+});
+
+test("ملاحظة إجرائية/سلبية من موظفينا تُحتسب قرارًا، بخلاف ملاحظة الموافقة منهم", () => {
+  /* ملاحظة استكمال كتبها منشئ الكتاب نفسه: إجراء القسم على الكتاب، تُحتسب */
+  const a = trail(["مدير أول", "يرجى إرفاق موافقة الجهة المالكة على حجز المسرح"]);
+  assert.equal(run(out("2611-9108", { actions:a })).status, "needs_completion");
+  /* ملاحظة اعتذار من منشئ الكتاب: تُحتسب */
+  const b = trail(["مدير أول", "نعتذر عن إقامة النشاط في الوقت الحالي نظرًا للظروف الراهنة"]);
+  assert.equal(run(out("2611-9109", { actions:b })).status, "apology");
+  /* ملاحظة موافقة من منشئ الكتاب تبقى بحاجة لمراجعة (لا تُعتمد موافقةً) */
+  const c = trail(["مدير أول", "تمت الموافقة على الطلب"]);
+  assert.equal(run(out("2611-9110", { actions:c })).status, "needs_review");
+});
+
+test("الإحالة: تحويل/إحالة إلى جهة أو قسم مختص إحالةٌ، أما التحويل للتنفيذ فليس إحالة", () => {
+  assert.equal(run(out("2611-9111", { actions:tr("برجاء إحالة الموضوع إلى إدارة التطوير الإداري للاختصاص") })).status, "referred");
+  assert.equal(run(out("2611-9112", { actions:tr("يرجى إعادة تحويل المخاطبة للموظف المختص") })).status, "referred");
+  /* تحويل الكتاب لموظف للصرف/التنفيذ: ليس إحالة لجهة أخرى */
+  assert.notEqual(run(out("2611-9113", { actions:tr("يرجى تحويل الكتاب للمهندس للصرف") })).status, "referred");
+});
+
+test("إشعار الإلغاء الصادر منا، ودراسة الطلب بصيغها المختلفة", () => {
+  assert.equal(run(out("2611-9114", { body:"نحيطكم علمًا بأنه تم إلغاء الزيارة المرتقبة" })).status, "cancelled");
+  assert.equal(run(out("2611-9115", { actions:tr("برجاء التواصل مع الإمام والمؤذن والتنسيق معهم بمدى إمكانية الموافقة") })).status, "under_study");
+  assert.equal(run(out("2611-9116", { actions:tr("طلب شراء رقم 100") })).status, "under_study");
+  assert.equal(run(out("2611-9117", { actions:tr("تم عمل تقرير مدى الحاجة") })).status, "under_study");
+});

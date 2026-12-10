@@ -54,17 +54,17 @@ const RX_P = {
   noconf:/(?:لا ?يوجد|ولا ?يوجد|عدم وجود|لعدم وجود|بدون|دون|اذ لا يوجد) (?:اي )?تعارض/g,
   ok:/(?:لا ?مانع|ليس لدي\S*\s?(?:اي )?مانع|لا ?يوجد (?:لدينا |لديها )?مانع|لا يمنع|(?:نفيدكم|بفيدكم|نحيطكم (?:علما )?|نعلمكم|نود ابلاغكم انه) ?(?:ب)?(?:ال)?موافقه|تمت? الموافقه|نوافق علي|الموافقه علي طلبكم|موافق(?:ه)? مبدئي|ابلاغ المنسق بالموافقه|الرد علي الكتاب (?:من قبل )?بالموافقه|تم الحجز|(?:تاريخ الحجز|التاريخ|الموعد|القاعه|المسرح)[^.،]{0,40}?(?<!غير) متاح|نفيدكم بامكانيه)/,
   deny:/(?:بعدم (?:ال)?موافق|عدم (?:ال)?موافق|لا نوافق|لم (?:يتم|تتم) (?:ال)?موافق|نرفض|رفض الطلب|تقرر رفض|غير موافق|لا يمكن (?:ال)?(?:موافق|سماح))/,
-  apology:/(?:نعتذر|ناسف|يتعذر|بتعذر|تعذر|عدم امكان|لا يمكن (?:ال)?(?:اقام|تنفيذ|حجز)|لا يوجد رصيد|غير متاح|غير متوفر|لعدم جاهزيه)/,
+  apology:/(?:نعتذر|تعتذر|ناسف|يتعذر|بتعذر|تعذر|عدم امكان|لا يمكن (?:ال)?(?:اقام|تنفيذ|حجز)|لا يوجد رصيد|غير متاح|غير متوفر|لعدم جاهزيه)/,
   conflict:/(?:يوجد تعارض|وجود تعارض|بسبب التعارض|لوجود (?:تعارض|مسابقه|نشاط|فعاليه|حجز|درس))/,
-  except:/(?:باستثناء|فيما عدا|ما ?عدا|عدا (?:الدرس|الدروس|مسجد|المسجد|يوم|صلاه)|الا (?:مسجد|الدرس|الدروس)|يسمح [^.،]{0,25}فقط)/,
-  cond:/(?:بشرط|شريطه|علي ان |علي الا |مع (?:ضروره|ضروروه|مراعاه)|مع الالتزام|والالتزام ب|بضروره الالتزام|بعد (?:التنسيق|تعديل)|بالتنسيق مع|وذلك بالتنسيق|يرجي الالتزام|يرجي التنبيه|موافق(?:ه)? مبدئي|يعتبر ملغيا اذا)/,
+  except:/(?:باستثناء|مع استثناء|واستثناء|استثناء (?:مسجد|المسجد|الدرس|الدروس|يوم|درس)|فيما عدا|ما ?عدا|عدا (?:الدرس|الدروس|مسجد|المسجد|يوم|صلاه)|الا (?:مسجد|الدرس|الدروس)|يسمح [^.،]{0,25}فقط)/,
+  cond:/(?:بشرط|شريطه|علي ان |علي الا |مع (?:ضروره|ضروروه|مراعاه)|مع الالتزام|والالتزام ب|بضروره الالتزام|بعد (?:التنسيق|تعديل)|بالتنسيق مع|وذلك بالتنسيق|يرجي الالتزام|يرجي التنبيه|موافق(?:ه)? مبدئي|يعتبر ملغيا اذا|تعديل (?:اسم )?(?:المسجد|مسجد |الموعد|المكان|التوقيت|الوقت|اليوم|التاريخ)|تغيير (?:المسجد|الموعد|المكان|التوقيت|الوقت|اليوم))/,
   proc:/(?:(?:برجاء|يرجي|نرجو) تعبئه|تعبئه (?:المرفقات|النموذج|الاستماره))/,
-  more:/(?:استكمال|تزويدنا|بموافاتنا|موافاتنا ب|(?:يرجي|نرجو|برجاء) ارفاق|ارفاق (?:موافقه|المستندات|كشف|صوره)|المستندات المطلوبه|النواقص|استيفاء)/,
-  refer:/(?:(?:يرجي|نرجو|برجاء) (?:اعاده )?مخاطبه|اعاده مخاطبه|ان يتم المخاطبات|عن طريق اداره|ليس من اختصاص|من اختصاص اداره|توجيه الكتاب (?:الي|ل)|احاله (?:الطلب|الكتاب) الي|تمت احالته)/,
-  edit:/(?:(?:يرجي|نرجو|برجاء) تعديل|لا ?يوجد مسجد بهذا الاسم|(?:المسجد|مسجد [^ .،]+(?: [^ .،]+)?) غير موجود|الاسم غير صحيح|تصحيح (?:البيانات|الاسم))/,
-  postpone:/(?:تاجيل|يؤجل|ارجاء|الي وقت لاحق|حتي اشعار اخر)/,
-  cancel:/(?:الغاء (?:الموافقه|التصريح|الحجز|الدرس|الدروس|النشاط)|تقرر الغاء|يعتبر (?:ملغيا|لاغيا)(?! اذا))/,
-  study:/(?:قيد الدراسه|جاري الدراسه|تحت الدراسه|للدراسه|لدراسه الطلب|الاتصال (?:علي|ب)[^.]{0,60}للتنسيق|جاري التنسيق|^تم التسجيل$|تم ادخال (?:الدروس|البيانات)|^للافاده$)/,
+  more:/(?:استكمال|تزويدنا|بموافاتنا|موافاتنا ب|(?:يرجي|نرجو|برجاء) ارفاق|ارفاق (?:موافقه|المستندات|كشف|صوره)|المستندات المطلوبه|النواقص|استيفاء|تحتاج الي (?:نموذج|مستند|كتاب)|مستوفي التوقيعات|نموذج نقل|طلب معلومات|معلومات تفصيليه|(?:ارسال|ارفاق)[^.،]{0,25}ورقي)/,
+  refer:/(?:(?:يرجي|نرجو|برجاء) اعاده مخاطبه|اعاده مخاطبه|ان يتم المخاطبات|عن طريق اداره|من اختصاص اداره|توجيه الكتاب (?:الي|ل)|احاله (?:الطلب|الكتاب|الموضوع|المعامله|المخاطبه) الي|تمت احالته|(?:اعاده )?تحويل (?:المخاطبه|الموضوع|المعامله|الكتاب|الطلب)[^.،]{0,40}(?:المختص|الاختصاص|للاختصاص|اداره|قسم|لجنه|جهه)|يوجه الي (?:اداره|قسم|لجنه))/,
+  edit:/(?:(?:يرجي|نرجو|برجاء) تعديل|لا ?يوجد مسجد بهذا الاسم|(?:المسجد|مسجد [^ .،]+(?: [^ .،]+)?) غير موجود|الاسم غير صحيح|تصحيح (?:البيانات|الاسم)|خطا في الكتاب|يوجد خطا)/,
+  postpone:/(?:تاجيل|يؤجل|ارجاء|الي وقت لاحق|حتي اشعار اخر|بعد افتتاح|سيتم[^.،]{0,20}بعد (?:افتتاح|انتهاء))/,
+  cancel:/(?:الغاء (?:الموافقه|التصريح|الحجز|الدرس|الدروس|النشاط|الزياره|الرحله|الزيارة)|تم الغاء|تقرر الغاء|يعتبر (?:ملغيا|لاغيا)(?! اذا))/,
+  study:/(?:قيد الدراسه|جاري الدراسه|تحت الدراسه|للدراسه|لدراسه الطلب|الاتصال (?:علي|ب)[^.]{0,60}للتنسيق|جاري التنسيق|^تم التسجيل$|تم ادخال (?:الدروس|البيانات)|^للافاده$|(?:التواصل|الاتصال) مع[^.،]{0,90}(?:الامام|المؤذن|امكانيه|بمدي امكانيه|المنظمه)|طلب شراء|تقرير (?:مدي )?الحاجه|الاطلاع علي اجراءات)/,
   fwd:/(?:(?:يرجي|نرجو|نامل) (?:من سيادتكم )?التكرم بالموافقه|للاطلاع والاعتماد|نرفع لكم)/,
   supersede:/(?:بدلا من|الغاء كتابنا|تعديل (?:علي )?(?:الموافقه|كتابنا)|اعاده النظر|يلغي ما سبق)/ };
 const RX_ROUTE = /^(?:(?:يرجي|نرجو) )?(?:التوجيه الي|للتوجيه|للاطلاع|للتفضل بالاطلاع|لعمل اللازم|للاحاطه|للافاده|للعلم)\b/;
@@ -103,8 +103,9 @@ function rxClassify(raw){ const src = rxNormMap(raw), t0 = src.t; const R = { st
   if (has("cancel") && !has("cond")) { R.status = "cancelled"; R.quote = q("cancel"); R.reason = R.quote; }
   else if (neg && !ok) { R.status = has("deny") ? "not_approved" : "apology"; R.quote = q(has("deny") ? "deny" : "apology", 200); R.reason = R.quote; }
   else if (neg && ok) { if (has("except") || has("conflict")) { R.status = "approved_partial"; R.quote = qp(); } else { R.status = "conflicting"; R.quote = q(has("deny") ? "deny" : "apology"); R.reason = "عبارة موافقة وعبارة رفض في النص نفسه"; } }
-  else if (ok) { if (has("except") || has("conflict") || has("edit")) { R.status = "approved_partial"; R.quote = qp(); }
-    else if (has("cond") || has("more")) { R.status = "approved_conditional"; R.quote = q(has("ok") ? "ok" : "cond", 200); }
+  else if (ok) { const exTiming = has("except") && /عدا [^.،]{0,45}(?:في وقت|بوقت|وقته|وقتها|موعده|موعدها)/.test(t0);
+    if ((has("except") && !exTiming) || has("conflict") || has("edit")) { R.status = "approved_partial"; R.quote = qp(); }
+    else if (has("cond") || has("more") || has("proc") || exTiming) { R.status = "approved_conditional"; R.quote = q(has("ok") ? "ok" : has("cond") ? "cond" : "proc", 200); }
     else { R.status = "approved_full"; R.quote = has("ok") ? q("ok", 160) : rxQuote(src, t0.search(/تعارض/) - 12 > 0 ? t0.search(/تعارض/) - 12 : 0, 120); R.weak = !has("ok"); } }
   else if (has("conflict")) { R.status = "not_approved"; R.quote = q("conflict"); R.reason = R.quote; }
   else if (has("more")) { R.status = "needs_completion"; R.quote = q("more", 200); }
@@ -187,17 +188,35 @@ function rxAnalyze(o, ctx){ ctx = ctx || {}; const ix = ctx.ix || rxIndex(ctx.al
   const fromActions = (doc, source, linkW) => { const rows = rxRows(doc.actions); if (!rows.length) return;
     const start = /^\s*(?:الحالةمنإلى|جديد\s)/.test(String(doc.actions)), creator = start ? rxAuthor(rows[0].head) : ""; const prev = [];
     rows.forEach((r, i) => { if (!r.note) return; const n = rxNorm(r.note);
-      const decisive = RX_P.ok.test(n) || RX_P.deny.test(n) || RX_P.apology.test(n);
-      if ((i === 0 && start && !decisive) || (RX_OWN_NOTE.test(n) && !decisive)) return;
-      if (i === 0 && start) ambiguity.push("عبارة قرار في أول صف من الإجراءات (صف الإنشاء، قد يكون من جهتنا)");
-      const au = rxAuthor(r.head); if (own.has(au) || (creator && au === creator)) { const ci = decisive ? rxClassify(r.note).status : null; ev.push({ status:null, internal:true, internalDec:RX_DEC.includes(ci) ? ci : null, quote:r.note.slice(0, 120), source, doc_id:String(doc.id), doc_no:doc.no || "", date:r.at, why:"ملاحظة من جهتنا (ليست قرار الجهة المختصة)" }); return; }
-      if (RX_ROUTE.test(n) && !RX_P.ok.test(n) && !RX_P.deny.test(n) && !RX_P.apology.test(n)) return;
-      const c = rxClassify(r.note); if (!c.status) return;
+      const c = rxClassify(r.note);
+      /* صف الإنشاء وملاحظات المنسق/المتابعة: تُهمَل ما لم تحمل حكمًا مصنّفًا */
+      if ((i === 0 && start) || RX_OWN_NOTE.test(n)) { if (!c.status) return; }
+      if (i === 0 && start && c.status) ambiguity.push("عبارة قرار في أول صف من الإجراءات (صف الإنشاء، قد يكون من جهتنا)");
+      const au = rxAuthor(r.head), mine = own.has(au) || (creator && au === creator);
+      /* ملاحظة موافقة من جهتنا (منشئ الكتاب أو موظفونا) ليست قرار الجهة المختصة: لا تُعتمد موافقةً.
+         أما الملاحظات غير الموافقة (رفض/اعتذار/إلغاء/استكمال/تعديل/إحالة/تأجيل/دراسة) فهي إجراء القسم نفسه على الكتاب ويُحتسب. */
+      if (mine && (!c.status || RX_POS.includes(c.status))) { ev.push({ status:null, internal:true, internalDec:RX_DEC.includes(c.status) ? c.status : null, quote:r.note.slice(0, 120), source, doc_id:String(doc.id), doc_no:doc.no || "", date:r.at, why:"ملاحظة من جهتنا (ليست قرار الجهة المختصة)" }); return; }
+      if (RX_ROUTE.test(n) && !c.status) return;
+      if (!c.status) return;
       const other = c.nos.filter(k => !myKeys.has(k)); if (other.length && !c.nos.some(k => myKeys.has(k))) { ambiguity.push(`ملاحظة تشير إلى كتاب آخر (${other[0]}) فلم تُحتسب`); return; }
       const copy = prev.find(p => p.n === n || (n.length > 20 && p.n.includes(n)) || (p.n.length > 20 && n.includes(p.n)));
       prev.push({ n }); if (copy) { const e = ev.find(e => e.n === copy.n); if (e) e.copies = (e.copies || 0) + 1; return; }
       ev.push({ ...c, n, source, doc_id:String(doc.id), doc_no:doc.no || "", doc_date:doc.doc_date || "", date:r.at, state:r.state, link:linkW, strength:linkW === "strong" && !(i === 0 && start) ? (c.weak ? "مرجّح" : "مؤكد") : "مرجّح" }); }); };
-  fromActions(o, "actions", "strong");
+  if (o.dir === "in") {
+    /* 1ب) الكتاب الوارد علينا هو نفسه الرد/القرار: صنّف نصه ثم مرفقه (لا إجراءاته، فهي مسار الجهة المرسِلة) */
+    const sb = o.body0 !== undefined ? o.body0 : o.body, cs = rxClassify(sb);
+    if (cs.status) ev.push({ ...cs, source:"reply_body", doc_id:String(o.id), doc_no:o.no || "", doc_date:o.doc_date || "", date:rxIso(o.doc_date), link:"strong", strength:cs.weak ? "مرجّح" : "مؤكد", self:true });
+    else { const ca = rxClassify(o.att_text); if (ca.status) ev.push({ ...ca, source:"reply_att", att:(/«([^»]{1,90})»/.exec(String(o.att_text)) || [])[1] || "مرفق", doc_id:String(o.id), doc_no:o.no || "", doc_date:o.doc_date || "", date:rxIso(o.doc_date), link:"strong", strength:"مرجّح", ocr:rxNoisy(o.att_text), self:true }); }
+  } else {
+    fromActions(o, "actions", "strong");
+    /* إشعار إلغاء صادر منا: نص كتابنا نفسه يحمل الإلغاء (ليس طلبًا بانتظار رد) */
+    const cb0 = rxClassify(o.body0 !== undefined ? o.body0 : o.body);
+    if (cb0.status === "cancelled") ev.push({ ...cb0, source:"reply_body", doc_id:String(o.id), doc_no:o.no || "", doc_date:o.doc_date || "", date:rxIso(o.doc_date), link:"strong", strength:"مؤكد", self:true });
+  }
+  /* هل عاد الكتاب الصادر إلى منشئه (اكتملت دورته بلا تدوين قرار)؟ عندها «رد بلا قرار» لا «لم يصل الرد» */
+  const retRows = o.dir === "out" ? rxRows(o.actions) : [], retStart = /^\s*(?:الحالةمنإلى|جديد\s)/.test(String(o.actions || ""));
+  const retCreator = retStart && retRows.length ? rxAuthor(retRows[0].head) : "";
+  const returned = !!retCreator && retRows.slice(1).some(r => rxNorm(r.head).includes(retCreator));
   /* 2) الردود الموثقة: النص ثم المرفق ثم الكتب المضمّنة. وكتب المتابعة منا: إجراءاتها */
   const replies = [], cands = [];
   for (const L of links) { const x = L.x;
@@ -237,6 +256,7 @@ function rxAnalyze(o, ctx){ ctx = ctx || {}; const ix = ctx.ix || rxIndex(ctx.al
   else if (replies.length) { status = "reply_no_decision"; basis = []; }
   else if (ev.some(e => e.internalDec)) { status = "needs_review"; ambiguity.push("القرار مذكور في ملاحظة من جهتنا فقط، لا من الجهة المختصة"); basis = []; }
   else if (cands.length) { status = "needs_review"; ambiguity.push(cands.length > 1 ? `${cands.length} ردود محتملة بالتشابه دون رقم كتابنا` : "رد محتمل بالتشابه دون رقم كتابنا"); }
+  else if (returned) { status = "reply_no_decision"; ambiguity.push("عاد الكتاب إلى منشئه بعد تداوله دون تدوين قرار"); basis = []; }
   else status = "no_reply";
   /* البنود: من أساس الحكم فقط */
   const uniq = a => [...new Set(a.filter(Boolean))];
