@@ -1,4 +1,5 @@
 {
+ "v478: role distribution panel for the department head (assign roles within the section, protected owner floor, audit log)": "لوحة توزيع الأدوار لرئيس القسم: يمنح كل موظف في قسمه دوره مع سجل تدقيق، وحساب المالك محمي لا يُقفل",
  "v477: approved design polish (semantic KPI colors, clearer selected tabs) across all screens": "تحسين تصميم معتمد يسري على كل الشاشات: ألوان دلالية لبطاقات المؤشرات (أحمر متأخر، أخضر منجز، ذهبي تنبيه) وتوضيح التبويب المختار، مع الحفاظ على الهوية العاجية الملكية",
  "v476: reply engine accuracy hardened (false approvals 0%, strict accuracy 85% on independent set)": "رفع دقة محرك فهم الردود بعد قياس مستقل على 120 حالة: صفر موافقات خاطئة، والموافقة المشروطة أو الجزئية لا تتحول إلى كاملة؛ تمييز أدق للرد بلا قرار والإحالة والاستكمال والتأجيل",
  "v475: bridge 3.0.2 daily sync at a fixed time on work days (daily_at)": "الجسر 3.0.2: مزامنة وثيقة مرة يوميًا في وقت محدد أيام العمل فقط، مع تعويض في اليوم نفسه إن كان الجهاز نائمًا",

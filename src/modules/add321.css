@@ -1,0 +1,16 @@
+/* v477: لوحة توزيع الأدوار (B23) — الهوية العاجية الملكية من tokens.css وحدها، بلا ألوان صريحة جديدة */
+.pm-legend{display:grid;gap:8px;font-size:var(--fs-sm)}
+.pm-note{display:flex;align-items:center;gap:6px;color:var(--muted);margin-top:2px}
+.pm-note svg{color:var(--gold, var(--primary));flex:none}
+.pm-h{margin:18px 0 8px;font-size:16px;font-weight:700;color:var(--ink)}
+.pm-tbl td{vertical-align:middle}
+.pm-act{min-width:300px}
+.pm-ed{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pm-ed .pm-sel{flex:0 0 auto;min-width:118px;font-size:var(--fs-sm);padding-block:6px}
+.pm-ed .pm-reason{flex:1 1 150px;min-width:0;font-size:var(--fs-sm);padding-block:6px}
+.pm-ed .pm-save{flex:none;padding:6px 14px}
+.pm-lock{color:var(--muted);font-size:var(--fs-sm);font-weight:600}
+.pm-locked{opacity:.85}
+.pm-own svg{vertical-align:-2px;margin-inline-end:2px}
+.pm-warn{display:block;margin-top:4px;color:var(--bad);font-size:var(--fs-xs);font-weight:600}
+@media (max-width:760px){ .pm-act{min-width:0} .pm-ed{flex-direction:column;align-items:stretch} .pm-ed .pm-save{width:100%} }
