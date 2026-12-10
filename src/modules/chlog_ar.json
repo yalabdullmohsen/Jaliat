@@ -90,5 +90,6 @@
  "v252: functional review of all screens and portal, Kuwait-time central clock, date-aware sorting and Excel dates, no local WhatsApp phone fingerprints": "مراجعة وظيفية فعلية لكل الشاشات والبوابة بأربعة أدوار، و«اليوم» والمتأخر بتوقيت الكويت مهما كان توقيت الجهاز، وترتيب الجداول والتصدير إلى Excel بقيمة التاريخ الحقيقية، وحذف أي أثر لأرقام هواتف واتساب والمفاتيح القديمة الحساسة من المتصفح، ورسائل واضحة بدل الأزرار الصامتة",
  "v259: empty department backup downloads as a valid Excel file with a no-data sheet": "تنزيل نسخة القسم إلى Excel يعمل حتى لو كانت النسخة فارغة: ملف صالح بورقة «لا بيانات لهذا القسم» بدل التعطل",
  "v260: sermons reads no longer depend on security-probe timing (lazy self-healing columns)": "قراءة الخطب لا تتعطل بعد الحزمة الأمنية مهما كان توقيت فحص التوافق: تنتظر الفحص، وإن رُفض عمود المبلغ تُعاد بالأعمدة الآمنة تلقائيًا",
- "v261: sermons writes retry once without the amount column when the security package rejects it": "حفظ الخطب لا يتعطل بعد الحزمة الأمنية: إن رُفض عمود المبلغ يُعاد الحفظ مرة واحدة بدونه تلقائيًا، وبقية الأخطاء تظهر كما هي"
+ "v261: sermons writes retry once without the amount column when the security package rejects it": "حفظ الخطب لا يتعطل بعد الحزمة الأمنية: إن رُفض عمود المبلغ يُعاد الحفظ مرة واحدة بدونه تلقائيًا، وبقية الأخطاء تظهر كما هي",
+ "v262: final rewards approval button only for the authorized, disabled until the month ends (Kuwait time)": "زر الاعتماد النهائي لكشف المكافآت يظهر للمخوّل فقط، ولا يُتاح للشهر الجاري قبل نهايته (الاعتماد بعد نهاية الشهر)، وغير المخوّل ممن يكتب يرى «مراجعة الكشف»"
 }
