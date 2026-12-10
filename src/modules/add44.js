@@ -40,7 +40,7 @@ function vLessonReqs(){ const comms = commNames.filter(c => S.portal.some(x => x
     return `<div class="pv-r"><div class="pv-n"><b>${esc(r.comm)}</b><span>${esc(r.label)}${r.due ? " · قبل " + fmt(r.due) : ""}</span></div>${r.status === "open" ? `<span class="chip warn">بانتظار التسجيل</span>` : `<span class="chip ok">وصل التسجيل</span>${rec ? `<div class="pv-b"><button type="button" class="btn btn-ghost" data-srtab="rec">عرضه</button></div>` : ""}`}</div>`; }).join("") || `<div class="empty">لا توجد طلبات تسجيل دروس.</div>`}</div>`; }
 
 /* ---------- (2)(3) the week's topic: upcoming Friday + translations status ---------- */
-function nextFri(){ const d = new Date(); d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7)); return isoOf(d); }
+function nextFri(){ const d = kwNow();   /* v252: يوم الكويت لا ساعة الجهاز */ d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7)); return isoOf(d); }
 const _ftCard54 = ftCard;
 ftCard = function(){ const nf = nextFri(); if (!S.f.ftfri) S.f.ftfri = nf;
   let h = _ftCard54(); const t = S.ftopics.find(x => x.fri === (S.f.ftfri || nf));

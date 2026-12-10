@@ -103,13 +103,16 @@ function dpBackupsView(){
   return `<div class="toolbar"><span class="count">نسخة تلقائية لبيانات القسم كل ليلة، وتُحفظ آخر 45 يومًا</span>${S.canWrite ? `<button class="btn btn-primary" type="button" data-dpbknow>نسخة احتياطية الآن</button>` : ""}</div>
     <div class="panel"><div class="list">${DPX.bk.map(b => `<div class="li"><span class="t num">${fmtTime(b.at)}</span><button type="button" class="btn" data-dpbkx="${b.id}">تنزيل إكسل</button></div>`).join("") || `<div class="empty">لا نسخ بعد</div>`}</div></div>`;
 }
+/* v259: نسخة قسم فارغة (لا جداول أو كلها بلا صفوف): ملف Excel صالح بورقة «لا بيانات لهذا القسم» بدل تعطل writeFile على مصنف بلا أوراق */
+function dpBkEnsureSheet(X, wb){ if (!wb.SheetNames || !wb.SheetNames.length) X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([["لا بيانات لهذا القسم"]]), "لا بيانات لهذا القسم"); return wb; }
 async function dpBkXlsx(id){
   const { data, error } = await sb.from("dept_backups").select("*").eq("id", id).single(); if (error) return toast("تعذّر التنزيل: " + error.message);
   await loadXLSX(); const wb = XLSX.utils.book_new(); wb.Workbook = { Views:[{ RTL:true }] };
   const NM = { dept_items:"السجلات", notes:"الملاحظات", feature_requests:"طلبات الإضافة" };
   const flat = r => { const o = {}; for (const [k, v] of Object.entries({ ...r, ...(r.data && typeof r.data === "object" ? r.data : {}) })) if (k !== "data") o[k] = v && typeof v === "object" ? JSON.stringify(v) : v; return o; };
-  for (const [t, rows] of Object.entries(data.data.tables || {})) if (rows?.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.map(flat)), NM[t] || t);
-  XLSX.writeFile(wb, `نسخة-${dpShort(data.dept)}-${data.at.slice(0, 10)}.xlsx`);
+  for (const [t, rows] of Object.entries(data?.data?.tables || {})) if (rows?.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.map(flat)), NM[t] || t);
+  dpBkEnsureSheet(XLSX, wb);
+  XLSX.writeFile(wb, `نسخة-${dpShort(data?.dept)}-${String(data?.at || TODAY).slice(0, 10)}.xlsx`);
 }
 DP_OWN.report = dpReportView; DP_OWN.stats = dpStatsView; DP_OWN.backups = dpBackupsView;
 

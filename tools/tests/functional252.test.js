@@ -23,11 +23,11 @@ test("اليوم بتوقيت الكويت مهما كانت منطقة الجه
 
 test("TODAY في src/base يُحسب من kwToday (لا من ساعة الجهاز)", () => {
   assert.match(base, /TODAY = kwToday\(\);/);
-  for (const f of ["add.js", "add12.js", "add43.js"]) assert.doesNotMatch(fs.readFileSync(path.join(ROOT, "src/modules", f), "utf8"), /isoOf\(new Date\(\)\)|new Date\(\)\.getHours\(\)|function (lastFri|nextFri)\([^)]*\)\{ const d = new Date\(\)/, f);
+  for (const f of ["add.js", "add12.js", "add43.js", "add44.js"]) assert.doesNotMatch(fs.readFileSync(path.join(ROOT, "src/modules", f), "utf8"), /isoOf\(new Date\(\)\)|new Date\(\)\.getHours\(\)|function (lastFri|nextFri)\([^)]*\)\{ const d = new Date\(\)/, f);
 });
 
-test("nextFri يُعاد تعريفها في add252 بيوم الكويت، وfmtTime والبوابة بتوقيت الكويت", () => {
-  assert.match(fs.readFileSync(path.join(ROOT, "src/modules/add252.js"), "utf8"), /nextFri = function\(\)\{ const d = kwNow\(\)/);
+test("nextFri في add44 بيوم الكويت، وfmtTime والبوابة بتوقيت الكويت", () => {
+  assert.match(fs.readFileSync(path.join(ROOT, "src/modules/add44.js"), "utf8"), /function nextFri\(\)\{ const d = kwNow\(\);/);
   assert.match(base, /const fmtTime = iso => [^\n]*kwNow\(t0\)/);
   const portal = fs.readFileSync(path.join(ROOT, "portal.html"), "utf8");
   assert.doesNotMatch(portal, /iso\(new Date\(\)\)/, "البوابة: اليوم من kwToday");

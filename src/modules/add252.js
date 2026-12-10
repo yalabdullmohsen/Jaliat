@@ -38,9 +38,6 @@ if (typeof txEnsure === "function" && typeof txLoad === "function" && typeof TX 
   txEnsure = function(){ if (TX.err && Date.now() - (TX.errAt || 0) < 6e4) return; return _txEnsure252.apply(this, arguments); };
 }
 
-/* 4) «الجمعة القادمة» (add44) بيوم الكويت لا بساعة الجهاز: يُعاد تعريفها هنا دون مسّ add44 */
-if (typeof nextFri === "function" && typeof kwNow === "function") nextFri = function(){ const d = kwNow(); d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7)); return isoOf(d); };
-
 /* 4) خريطة الأنشطة (Leaflet): مؤقت نهاية حركة التكبير يعمل بعد إزالة الخريطة (علّة معروفة في Leaflet 1.9) فيرمي _leaflet_pos؛
       يُتجاهل إن كانت الخريطة أُزيلت. وتُزال الخريطة قبل أي رسم جديد والحاوية ما زالت في الصفحة. */
 function lfFix252(){ const M = typeof window !== "undefined" && window.L && window.L.Map && window.L.Map.prototype; if (!M || M.__fix252) return; M.__fix252 = true;

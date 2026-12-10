@@ -81,8 +81,8 @@ dpBkXlsx = async function(id){
   const NM = { dept_items:"السجلات", notes:"الملاحظات", feature_requests:"طلبات الإضافة", audit:"سجل التعديلات" };
   const flat = x => { const o = {}; for (const [k, v] of Object.entries({ ...x, ...(x.data && typeof x.data === "object" ? x.data : {}) })) if (k !== "data") o[k] = v && typeof v === "object" ? JSON.stringify(v) : v; return o; };
   for (const [t, rows] of Object.entries(data?.data?.tables || {})) if (rows?.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.map(flat)), NM[t] || t);
-  if (!wb.SheetNames.length) return toast("النسخة فارغة");
-  XLSX.writeFile(wb, `نسخة-${dpShort(data.dept)}-${String(data.at).slice(0, 10)}.xlsx`);
+  dpBkEnsureSheet(XLSX, wb);   /* v259: نسخة فارغة = ملف صالح بورقة «لا بيانات لهذا القسم» */
+  XLSX.writeFile(wb, `نسخة-${dpShort(data?.dept)}-${String(data?.at || TODAY).slice(0, 10)}.xlsx`);
 };
 
 /* توزيع الموظفين: لمدير الإدارة العامة فقط، ولا يُمنح «كل الإدارة» من الواجهة */
