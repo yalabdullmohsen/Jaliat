@@ -78,8 +78,7 @@ const autoLinkRun = (() => { let busy = false, last = 0;
 setInterval(() => { try { autoLinkRun(); } catch (e) { logErr("add66:78", e); } }, 30000); setTimeout(() => { try { autoLinkRun(); } catch (e) { logErr("add66:78", e); } }, 9000);
 
 /* v93 — الكتب المرسلة تلقائيًا لوثيقة: تنبيه في الأولويات ما دام فيها شيء بانتظار الحفظ */
-const _prio93 = priorities;
-priorities = function(){ const P = _prio93(); const n = (S.wqOut || []).filter(o => o.status === "pending" || o.status === "working").length; if (S.canWrite && n) P.push({ w:80, k:"gold", t:`${arCount(n, "كتاب")} بانتظار الحفظ التلقائي في وثيقة`, s:"اتركه ليكمل أو ألغِ إرساله", act:{ go:"watheqa", l:"عرض" } }); return P.sort((a, b) => b.w - a.w); };
+hookOn("priorities", P0 => { const P = P0; const n = (S.wqOut || []).filter(o => o.status === "pending" || o.status === "working").length; if (S.canWrite && n) P.push({ w:80, k:"gold", t:`${arCount(n, "كتاب")} بانتظار الحفظ التلقائي في وثيقة`, s:"اتركه ليكمل أو ألغِ إرساله", act:{ go:"watheqa", l:"عرض" } }); return P.sort((a, b) => b.w - a.w); }, "add66:_prio93");
 
 /* v94 — صفحة المساجد: ترقيم تسلسلي للصفوف المعروضة (لا رقم المسجد في الكشف، حتى يطابق آخر رقم العدد) + فلتر نوع النشاط (درس، دورة، محاضرة، خطبة، تحفيظ) */
 const MQ_TYPES = [["", "كل الأنواع"], ["درس", "درس ديني"], ["دورة", "دورة علمية"], ["محاضرة", "محاضرة"], ["خطبة", "خطبة جمعة"], ["تحفيظ", "حلقات تحفيظ"]];

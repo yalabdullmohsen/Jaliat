@@ -13,8 +13,7 @@ const sWords = s => sNorm(s).split(" ").filter(Boolean).map(w => w.length > 3 &&
 const sDigits = s => sNorm(s).replace(/\D/g, "");
 
 /* 2) أنواع إضافية: التصاريح برقمها، كتب وثيقة، المحاضرون والمشايخ، حسابات البوابة وطلباتها (للموظف فقط) */
-const _palAll97 = palAll;
-palAll = function(){ const A = _palAll97(), E = S.E || [];
+hookOn("palAll", A0 => { const A = A0, E = S.E || [];
   const actsBy = (f) => E.filter(f).length;
   for (const x of A) {
     if (x.g === "المساجد") { const id = (S.mosques.find(m => "مسجد " + m.name === x.t) || {}).id; const n = id ? actsBy(e => e.mosque === id) : 0; x.s = ["مسجد", x.s, n ? `${arCount(n, "نشاط")}` : "بلا أنشطة"].filter(Boolean).join(" · "); }
@@ -40,7 +39,7 @@ palAll = function(){ const A = _palAll97(), E = S.E || [];
   for (const { n, c } of lect.values()) A.push({ g:"المشايخ والمحاضرون", t:n, s:`محاضر · ${arCount(c, "نشاط")}`, ic:"i-people", run:() => typeof lectForm === "function" ? lectForm(n) : (Object.assign(S.f, F0({ q:n })), go("acts")), txt:n });
   for (const a of S.pacc || []) A.push({ g:"حسابات البوابة", t:a.name || "حساب", s:["حساب بوابة", a.role, a.comm].filter(Boolean).join(" · "), ic:"i-badge", run:() => { S.f.pvt = "accs"; go("portal"); }, txt:[a.name, a.comm, a.phone].join(" "), ids:[a.civil, a.phone].map(sDigits).filter(v => v.length >= 7) });
   for (const g of S.psign || []) A.push({ g:"طلبات حسابات البوابة", t:g.name || "طلب حساب", s:["طلب حساب", g.status === "pending" ? "بانتظار القرار" : g.status, g.comm].filter(Boolean).join(" · "), ic:"i-badge", run:() => { S.f.pvt = "sign"; go("portal"); }, txt:[g.name, g.comm, g.dep_name].join(" "), ids:[g.civil, g.phone, g.dep_civil, g.dep_phone].map(sDigits).filter(v => v.length >= 7) });
-  return A; };
+  return A; }, "add97:_palAll97");
 
 /* 3) الترتيب: المطابقة التامة ثم بداية الكلمة ثم الجزئية، والمجموعة صاحبة أفضل نتيجة أولًا */
 const PAL_TIER = ["تطابق تام", "يبدأ بما كتبت", "يحتوي ما كتبت", "قريب مما كتبت"];

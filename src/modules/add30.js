@@ -29,10 +29,8 @@ document.addEventListener("click", ev => { const t = ev.target.closest("button")
   if (D.tkrq) { const i = $("#tkr-in"); if (i) { i.value = D.tkrq + ": "; i.focus(); } }
 });
 let tkrCh = null;
-const _boot9tkr30 = boot9;
-boot9 = function(){ _boot9tkr30(); if (tkrCh) sb.removeChannel(tkrCh);
-  tkrCh = sb.channel("tkr").on("postgres_changes", { event:"INSERT", schema:"public", table:"task_replies" }, p => { const r = p.new, L = S.tkr[r.task_id]; if (L && !L.some(x => x.id === r.id)) { L.push(r); tkrPaint(r.task_id); } }).subscribe(); };
+hookOn("boot9", () => { if (tkrCh) sb.removeChannel(tkrCh);
+  tkrCh = sb.channel("tkr").on("postgres_changes", { event:"INSERT", schema:"public", table:"task_replies" }, p => { const r = p.new, L = S.tkr[r.task_id]; if (L && !L.some(x => x.id === r.id)) { L.push(r); tkrPaint(r.task_id); } }).subscribe(); }, "add30:_boot9tkr30");
 const _taskCard30 = taskCard;
 taskCard = function(t, mgr){ const h = _taskCard30(t, mgr); return t.waiting === "mgr" && t.status !== "منجزة" ? h.replace('</div>\n    <b>', `<span class="chip warn">${ei("hand")}${mgr ? "يحتاج ردك" : "بانتظار رد الرئيس"}</span></div>\n    <b>`) : h; };
-const _prio30 = priorities;
-priorities = function(){ const P = _prio30(); if (S.admin) { const L = (S.tasks || []).filter(t => t.waiting === "mgr" && t.status !== "منجزة"); if (L.length) P.push({ w:96, k:"warn", t:`${arCount(L.length, "مهمة")} يحتاج فيها الموظف ردك لإكمالها`, s:L.slice(0, 3).map(t => `${pname(t.assignee)}: ${t.title}`).join("، "), act:{ go:"tasks", l:"افتح المهام" } }); } return P.sort((a, b) => b.w - a.w); };
+hookOn("priorities", P0 => { const P = P0; if (S.admin) { const L = (S.tasks || []).filter(t => t.waiting === "mgr" && t.status !== "منجزة"); if (L.length) P.push({ w:96, k:"warn", t:`${arCount(L.length, "مهمة")} يحتاج فيها الموظف ردك لإكمالها`, s:L.slice(0, 3).map(t => `${pname(t.assignee)}: ${t.title}`).join("، "), act:{ go:"tasks", l:"افتح المهام" } }); } return P.sort((a, b) => b.w - a.w); }, "add30:_prio30");

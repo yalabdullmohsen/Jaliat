@@ -44,4 +44,4 @@ const _openLink61 = openLink; openLink = function(h){ const s = String(h || "").
 /* a start button on the sermons page */
 const _vSermRec61 = vSermRec; vSermRec = function(){ return `<div class="tr-start"><span>جديد في الصفحة؟ جولة تشرح كل جزء على الشاشة نفسها.</span><button type="button" class="btn" data-tour="serm">▶ ابدأ الجولة التعليمية</button></div>` + _vSermRec61(); };
 /* opened from a link like …/#tour:serm */
-const _boot961 = boot9; boot9 = function(){ _boot961(); const m = location.hash.match(/^#tour:(\w+)/); if (m) setTimeout(() => tourStart(m[1]), 1500); };
+hookOn("boot9", () => { const m = location.hash.match(/^#tour:(\w+)/); if (m) setTimeout(() => tourStart(m[1]), 1500); }, "add50:_boot961");

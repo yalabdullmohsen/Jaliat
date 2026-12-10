@@ -41,5 +41,4 @@ vComms = function(){ const P = pendingComms(); const real = S.comms; S.comms = r
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return; const D = t.dataset;
   if (D.spk) return splitAssign(D.spk, D.spkey, D.spc, t);
   if (D.spGo !== undefined) { S.f.fixt = "split"; return go("fix"); } });
-const _prio34 = priorities;
-priorities = function(){ const P = _prio34(); const n = splitItems().length; if (n && S.canWrite) P.push({ w:95, k:"warn", t:`${arCount(n, "موافقة")} من الجاليات المشتركة ${arAgree(n, "تحتاج", "تحتاجان", "تحتاج")} تحديد منسقها`, s:"كل منسق صار جالية مستقلة", act:{ go:"fix", l:"وزّعها" } }); return P.sort((a, b) => b.w - a.w); };
+hookOn("priorities", P0 => { const P = P0; const n = splitItems().length; if (n && S.canWrite) P.push({ w:95, k:"warn", t:`${arCount(n, "موافقة")} من الجاليات المشتركة ${arAgree(n, "تحتاج", "تحتاجان", "تحتاج")} تحديد منسقها`, s:"كل منسق صار جالية مستقلة", act:{ go:"fix", l:"وزّعها" } }); return P.sort((a, b) => b.w - a.w); }, "add34:_prio34");

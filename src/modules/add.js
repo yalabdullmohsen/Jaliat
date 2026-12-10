@@ -245,7 +245,8 @@ saveAct = async function(){ const wasNew = !S.form?.id; await _saveAct(); if (wa
 
 /* ---------- command palette (Ctrl/⌘ + K) ---------- */
 const PAL = { open:false, items:[], sel:0, el:null };
-function palAll(){
+function palAll(){ return hookPipe("palAll", palBase); }   /* ARC-02 (B14): الأساس ثم التحويلات المسجّلة */
+function palBase(){
   const A = [];
   const act = (t, s, ic, run, kw = "") => A.push({ g:"إجراءات", t, s, ic, run, txt:t + " " + kw });
   if (S.canWrite) act("إضافة نشاط جديد", "اختصار: N", "i-plus", () => actForm(), "اضافه جديد نشاط درس دوره محاضره");
@@ -433,4 +434,4 @@ document.addEventListener("change", ev => {
 });
 
 /* ---------- after login ---------- */
-function boot9(){ S.ready = true; const o = $("#ocr-top"); if (o) o.hidden = !S.canWrite; }
+function boot9(){ S.ready = true; const o = $("#ocr-top"); if (o) o.hidden = !S.canWrite; hookRun("boot9"); }   /* ARC-02 (B14): السجل بدل الأغلفة */

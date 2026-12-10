@@ -53,7 +53,7 @@ test("كل نوع يفتح شاشة اعتماده القائمة", () => {
 });
 
 test("الرئيسية: عدد واحد لطلبات البوابة يحل محل البنود المتفرقة", () => {
-  assert.match(SRC, /_prio188\(\)\.filter\(p => p\.act\?\.go !== "portal"\)/);
+  assert.match(SRC, /hookOn\("priorities", P0 => \{ const P = P0\.filter\(p => p\.act\?\.go !== "portal"\)/);
   assert.match(SRC, /act:\{ go:"portal", f:\{ pvt:"inbox" \}/);
 });
 

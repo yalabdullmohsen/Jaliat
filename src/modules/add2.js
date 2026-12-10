@@ -144,14 +144,13 @@ aiContext = function(){
   return _aiContext2() + (pub.length ? `\n\n## تعليقات الفريق، على | الكاتب | التاريخ | التعليق\n` + pub.map(c => [cmTarget(c.tbl, c.row_id).l, whoName(c.user_id), fmtTime(c.created_at), c.body.replace(/\s+/g, " ").slice(0, 300)].join(" | ")).join("\n") : "");
 };
 /* palette entries */
-const _palAll2 = palAll;
-palAll = function(){
-  const A = _palAll2();
+hookOn("palAll", A0 => {
+  const A = A0;
   A.splice(1, 0, { g:"إجراءات", t:"ملاحظة خاصة جديدة", s:"تظهر لك وحدك", ic:"i-lock", run:() => mineForm(), txt:"ملاحظه خاصه جديده مذكره شخصيه" });
   for (const n of S.mine) A.push({ g:"ملاحظاتي الخاصة", t:n.title || "بدون عنوان", s:(n.body || "").slice(0, 80), ic:"i-lock", run:() => mineForm(n.id), txt:n.title + " " + n.body });
   for (const c of S.cm.slice(0, 400)) { const tg = cmTarget(c.tbl, c.row_id); if (tg.open) A.push({ g:"التعليقات", t:c.body.slice(0, 70), s:`${whoName(c.user_id)} · ${tg.l}`, ic:"i-chat", run:() => { const [k, id] = tg.open.split(":"); k === "act" ? actForm(id) : k === "kh" ? khForm(id) : k === "note" ? noteForm(id) : listForm(k, id); }, txt:c.body + " " + whoName(c.user_id) }); }
   return A;
-};
+}, "add2:_palAll2");
 
 /* ---------- events ---------- */
 document.addEventListener("click", ev => {
@@ -168,5 +167,4 @@ document.addEventListener("input", ev => {
   if (S.form?.kind === "mine" && (ev.target.id === "m-title" || ev.target.id === "m-body")) { S.form.dirty = true; clearTimeout(mineSave.t); mineSave.t = setTimeout(() => { if (S.form?.kind === "mine") { S.form.dirty = false; mineSave(false); } }, 800); }
 });
 document.addEventListener("keydown", ev => { if (ev.target.id === "cm-in" && ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); addComment(); } });
-const _boot9b = boot9;
-boot9 = function(){ _boot9b(); Promise.all([loadComments(), loadMine()]).then(() => { liveComments(); if ($("#drawer").hidden && S.view !== "ai") render(); }); };
+hookOn("boot9", () => { Promise.all([loadComments(), loadMine()]).then(() => { liveComments(); if ($("#drawer").hidden && S.view !== "ai") render(); }); }, "add2:_boot9b");

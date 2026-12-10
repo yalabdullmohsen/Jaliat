@@ -2,7 +2,7 @@
 Object.assign(TITLES, { lmap:"خريطة الدروس" });
 S.rreqs = []; S.awards = [];
 async function rrLoad(){ const [a, b] = await Promise.all([sb.from("rec_requests").select("*").order("created_at", { ascending:false }).limit(200), sb.from("awards").select("*").order("created_at", { ascending:false }).limit(200)]); S.rreqs = a.data || []; S.awards = b.data || []; }
-const _boot9s54 = boot9; boot9 = function(){ _boot9s54(); rrLoad().then(() => { if ($("#drawer").hidden && ["sermrec", "coordeval"].includes(S.view)) render(); }); };
+hookOn("boot9", () => { rrLoad().then(() => { if ($("#drawer").hidden && ["sermrec", "coordeval"].includes(S.view)) render(); }); }, "add44:_boot9s54");
 const SERM = () => S.srecs.filter(r => (r.kind || "sermon") === "sermon"), LESS = () => S.srecs.filter(r => r.kind === "lesson");
 const ym0 = () => TODAY.slice(0, 7);
 
@@ -101,6 +101,5 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
   if (D.awprint) { const a = S.awards.find(x => x.id === D.awprint); if (a) certOpen(a); } });
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-srtab-go]"); if (t) S.f.srtab = t.dataset.srtabGo; }, true);
 document.addEventListener("change", ev => { if (ev.target.id === "lr-c") { S.f.lrc = ev.target.value; render(); } if (ev.target.id === "lm-c") { S.f.lmc = ev.target.value; lmapDraw(); } });
-const _prio54 = priorities;
-priorities = function(){ const P = _prio54(), W = khWarned(); if (W.length) P.push({ w:72, k:"bad", t:`${arCount(W.length, "خطيب")} خرج عن موضوع الخطبة أكثر من مرة`, s:W.slice(0, 2).map(x => x.name).join(" · "), act:{ go:"sermrec", l:"السجل" } }); return P.sort((a, b) => b.w - a.w); };
+hookOn("priorities", P0 => { const P = P0, W = khWarned(); if (W.length) P.push({ w:72, k:"bad", t:`${arCount(W.length, "خطيب")} خرج عن موضوع الخطبة أكثر من مرة`, s:W.slice(0, 2).map(x => x.name).join(" · "), act:{ go:"sermrec", l:"السجل" } }); return P.sort((a, b) => b.w - a.w); }, "add44:_prio54");
 

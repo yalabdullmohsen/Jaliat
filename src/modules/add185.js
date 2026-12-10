@@ -29,7 +29,7 @@ if (typeof window !== "undefined") {
   function hrevTimeline(){ const T = HREV.timeline(S.bks, S.hrev, TODAY); if (!T.length) return "";
     const st = b => b.status === "مؤكد" ? `<span class="chip ok">مؤكد</span>` : b.status === "ملغى" ? `<span class="chip">ملغى</span>` : `<span class="chip warn">مبدئي</span>`;
     return `<details class="panel hl-w"><summary class="panel-b"><span class="hl-h"><b>${ei("mail")}حجوزات من موافقات وثيقة (من اليوم وقادمًا)</b><span class="chip">${T.length}</span></span></summary><div class="hl-l">${T.map(b => `<button type="button" class="hl-i" data-bk="${esc(b.id)}"><span class="hl-t"><b>${esc(fmt(b.day))} · ${esc(bkSpan(b))} · ${esc(hallName(b.hall))}</b><span class="s">${esc(b.data.title || "")} · ${esc((b.data.watheqa_docs || []).join("، "))}</span></span>${st(b)}${b.conflict ? `<span class="chip warn">تعارض</span>` : ""}</button>`).join("")}</div></details>`; }
-  const _boot9h185 = boot9; boot9 = function(){ _boot9h185(); hrevLoad().then(() => { if (S.view === "halls" && $("#drawer").hidden) render(); }); };
+  hookOn("boot9", () => { hrevLoad().then(() => { if (S.view === "halls" && $("#drawer").hidden) render(); }); }, "add185:_boot9h185");
   document.addEventListener("click", async ev => { const b = ev.target.closest("[data-hrev-x]"); if (!b) return; ev.preventDefault();
     const id = b.dataset.hrevX; const { error } = await sb.from("watheqa_hall_review").update({ dismissed:true, updated_at:new Date().toISOString() }).eq("doc_id", id);
     if (error) return writeFail(error);

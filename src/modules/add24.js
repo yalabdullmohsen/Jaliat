@@ -42,5 +42,4 @@ document.addEventListener("click", ev => { const t = ev.target.closest("button")
 const _vHome24 = vHome;
 vHome = function(){ return nfCard() + _vHome24(); };
 hookOn("afterRender", () => nfPaint(), "add24:nfPaint");   /* ARC-02 (v256): سجل hooks بدل الغلاف */
-const _boot9nf24 = boot9;
-boot9 = function(){ _boot9nf24(); loadSeen().catch(e => (logErr("add24", e))); };
+hookOn("boot9", () => { loadSeen().catch(e => (logErr("add24", e))); }, "add24:_boot9nf24");

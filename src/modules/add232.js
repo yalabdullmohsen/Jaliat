@@ -278,14 +278,13 @@ actForm = function(id, preset){ const r = _actForm232.apply(this, arguments); co
   $(".drawer-b")?.insertAdjacentHTML("beforeend", `<div id="sim-wrap-act" class="p3-entry p3-dr">${comm ? p3Btn("comm", e.comm, "الملف الشامل: " + e.comm) : ""}${mos ? p3Btn("mos", e.mosque, "الملف الشامل للمسجد") : ""}</div>${simBtn("act", id)}`); return r; };
 if (typeof wqForm === "function") { const _wqForm232 = wqForm;
   wqForm = function(id){ const r = _wqForm232.apply(this, arguments); if (S.form?.kind === "wq" && !$(".drawer-b [data-sim]") && !$("#sim-box")) $(".drawer-b")?.insertAdjacentHTML("beforeend", simBtn("wq", id)); return r; }; }
-const _palAll232 = palAll;
-palAll = function(){ const A = _palAll232();
+hookOn("palAll", A0 => { const A = A0;
   A.push({ g:"الصفحات", t:"مركز المعرفة", s:"التعاميم والقرارات والأدلة والكتب", ic:"i-doc", run:() => go("kb"), txt:"مركز المعرفه الذاكره المؤسسيه تعاميم تعميم قرارات ادله دليل اجراءات بحث" });
   (S.comms || []).forEach(c => A.push({ g:"الملف الشامل", t:"الملف الشامل: جالية " + c.name, s:"", ic:"i-users", run:() => p3Open("comm", c.name), txt:"ملف شامل 360 جاليه " + c.name }));
   (S.coords || []).forEach((c, i) => { if (c.status !== "سابق") A.push({ g:"الملف الشامل", t:"الملف الشامل: " + c.name, s:[c.role, c.comm].filter(Boolean).join(" · "), ic:"i-users", run:() => p3Open("co", i), txt:"ملف شامل 360 منسق " + c.name + " " + (c.comm || "") }); });
   if (p3Fri()) p3KhPeople().forEach(p => A.push({ g:"الملف الشامل", t:"الملف الشامل: " + p.name, s:"خطيب جمعة", ic:"i-mic", run:() => p3Open("kh", p.id), txt:"ملف شامل 360 خطيب " + p.name }));
   (S.mosques || []).forEach(m => A.push({ g:"الملف الشامل", t:"الملف الشامل: مسجد " + m.name, s:[m.area, m.gov].filter(Boolean).join(" · "), ic:"i-dome", run:() => p3Open("mos", m.id), txt:"ملف شامل 360 مسجد " + m.name }));
-  return A; };
+  return A; }, "add232:_palAll232");
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-p360],[data-p3tab],[data-p3fk],[data-p3more],[data-p3back],[data-kbnew],[data-kbopen],[data-kbdec],[data-kbsave],[data-sim]"); if (!t) return; const D = t.dataset;
   ev.preventDefault(); ev.stopPropagation();
   if (D.p360) return p3Open(D.p360, decodeURIComponent(D.p3id || ""));

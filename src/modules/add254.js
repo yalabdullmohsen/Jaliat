@@ -309,10 +309,9 @@ if (typeof msSend === "function") { const _msSend254 = msSend; msSend = function
 if (typeof cpAsk === "function") cpAsk = async function(q){ const m = cpmMask(q, cpmO()); const ok = await cpCopy(`${cpData(m.text)}\n\nسؤالي: ${m.text}`); window.open("https://m365.cloud.microsoft/chat/", "jaliyat-copilot", "noopener"); toast(ok ? "نُسخ السؤال (مقنّعًا) مع سياق وصفي؛ الصقه في Copilot" : "الصق سؤالك في Copilot"); };
 function cpGate(msg){ return cpmGuardMsg(msg, cpmO()); }
 
-const _palAll254 = palAll;
-palAll = function(){ const A = _palAll254();
+hookOn("palAll", A0 => { const A = A0;
   A.splice(1, 0, { g:"إجراءات", t:"مساعد إنجاز الذكي (Copilot)", s:"اسأل عن الشاشة والسجل المفتوح بصلاحياتك", ic:"i-spark", run:() => { CPM.tab = "cp"; CPM.pane = "chat"; axToggle(true); cpmOpen(); }, txt:"copilot كوبايلت مساعد ذكي اسأل" },
     { g:"إجراءات", t:"حالة تكامل Copilot", s:"المصادقة والترخيص والأذونات ومفتاح البيانات", ic:"i-spark", run:() => { CPM.tab = "cp"; CPM.pane = "status"; axToggle(true); cpmOpen(); }, txt:"copilot حالة تكامل ترخيص اذونات" });
-  return A; };
+  return A; }, "add254:_palAll254");
 const _axToggle254 = axToggle;
 axToggle = function(on){ _axToggle254(on); if (on && CPM.tab === "cp") cpmOpen(); };

@@ -626,8 +626,8 @@ hookOn("afterRender", v => { iaMount();
     const cp = nav.querySelector('[data-nav="copilot"]'); if (cp && !cp.dataset.ia) { cp.dataset.ia = "1"; cp.classList.add("ia-nav"); cp.setAttribute("aria-label", "مساعد إنجاز"); cp.innerHTML = `${IA_LOGO}<span>مساعد إنجاز</span>`; } }
   iaCtxPaint(); }, "add290:ia");
 if (typeof axToggle === "function") { const _axToggle290 = axToggle; axToggle = function(on){ if (on && !IA.legacy) return iaToggle(true); IA.legacy = false; return _axToggle290.apply(this, arguments); }; }
-if (typeof palAll === "function") { const _palAll290 = palAll; palAll = function(){ const A = _palAll290().filter(x => !/اسأل Copilot|المساعد الذكي|^Copilot$/.test(x.t || ""));
-  A.unshift({ g:"إجراءات", t:"مساعد إنجاز", s:"اسأل عن البيانات والإجراءات (Ctrl J)", ic:"i-spark", run:() => iaToggle(true), txt:"مساعد ذكي copilot كوبايلت اسأل سؤال" }); return A; }; }
+if (typeof palAll === "function") { hookOn("palAll", A0 => { const A = A0.filter(x => !/اسأل Copilot|المساعد الذكي|^Copilot$/.test(x.t || ""));
+  A.unshift({ g:"إجراءات", t:"مساعد إنجاز", s:"اسأل عن البيانات والإجراءات (Ctrl J)", ic:"i-spark", run:() => iaToggle(true), txt:"مساعد ذكي copilot كوبايلت اسأل سؤال" }); return A; }, "add290:_palAll290"); }
 /* فتح المساعد بسؤال جاهز من أي مكان: openLink("#ia:<سؤال>") */
 const _openLink290 = openLink;
 openLink = function(h){ const s = String(h || "").replace(/^#/, ""); if (s.startsWith("ia:")) return iaToggle(true, decodeURIComponent(s.slice(3))); return _openLink290(h); };

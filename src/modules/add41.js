@@ -4,7 +4,7 @@ Object.assign(TITLES, { coordeval:"تقييم المنسقين" });
 S.renewAns = new Map(); S.checkins = []; S.khLinks = [];
 async function loadSmart(){ const [a, b, c] = await Promise.all([sb.from("renew_answers").select("*"), sbAll("permit_checkins", { select:"id,permit_id,day,imam,phone,held,attend,note,at", filter:q => q.gte("day", addDays(TODAY, -120)) }), sb.from("khatib_links").select("*")]);
   S.renewAns = new Map((a.data || []).map(r => [r.doc_no, r])); S.checkins = b.data || []; S.khLinks = c.data || []; }
-const _boot9s49 = boot9; boot9 = function(){ _boot9s49(); loadSmart().then(() => { if ($("#drawer").hidden && ["home", "renew", "rewards", "permits", "coordeval", "report"].includes(S.view)) render(); }); };
+hookOn("boot9", () => { loadSmart().then(() => { if ($("#drawer").hidden && ["home", "renew", "rewards", "permits", "coordeval", "report"].includes(S.view)) render(); }); }, "add41:_boot9s49");
 
 /* ---------- (1) an approval from Watheqa registers itself: approval + its activities, one tap ---------- */
 function wqPlan(w){ const P = (() => { try { return parseActs(w.body || ""); } catch (_) { return { acts:[] }; } })();
@@ -61,8 +61,7 @@ vRewards = function(){ const h = _vRewards49(); if (SR.tab !== "grid") return h;
 
 /* ---------- (7) activities running without a valid approval ---------- */
 function actsNoDoc(){ return S.E.filter(e => !["ملغى", "مكتمل", "مؤجل", "منتهي"].includes(e.status) && (!e.doc || !docBy[e.doc] || (docBy[e.doc].end && docBy[e.doc].end < TODAY))); }
-const _prio49 = priorities;
-priorities = function(){ const P = _prio49(); const L = actsNoDoc(); if (L.length && S.canWrite) P.push({ w:93, k:"bad", t:`${arCount(L.length, "نشاط", { adj:"جارٍ" })} بلا موافقة سارية`, s:"انتهت موافقته أو لم تُسجَّل له موافقة، جدّد أو أوقف النشاط", act:{ open:"nodoc", l:"عرضها" } }); return P.sort((a, b) => b.w - a.w); };
+hookOn("priorities", P0 => { const P = P0; const L = actsNoDoc(); if (L.length && S.canWrite) P.push({ w:93, k:"bad", t:`${arCount(L.length, "نشاط", { adj:"جارٍ" })} بلا موافقة سارية`, s:"انتهت موافقته أو لم تُسجَّل له موافقة، جدّد أو أوقف النشاط", act:{ open:"nodoc", l:"عرضها" } }); return P.sort((a, b) => b.w - a.w); }, "add41:_prio49");
 function noDocOpen(){ const L = actsNoDoc(); openDrawer(`أنشطة بلا موافقة سارية (${L.length})`, `<div class="list">${L.map(e => { const d = docBy[e.doc]; return `<button type="button" class="li" data-prio-open="act:${e.id}"><span class="t"><b>${esc(e.comm || "")}</b> · ${esc(e.mosName || "")}<br><span class="s">${esc(e.type || "")} · ${esc(daysText(e))} · ${d ? `الموافقة ${esc(e.doc)} انتهت ${fmt(d.end)}` : e.doc ? `الموافقة ${esc(e.doc)} غير مسجلة` : "بلا رقم موافقة"}</span></span></button>`; }).join("") || `<div class="empty">لا يوجد ✓</div>`}</div>`, `<button class="btn btn-ghost" data-close>إغلاق</button>`); }
 
 /* ---------- (8) monthly report: a management summary on top ---------- */

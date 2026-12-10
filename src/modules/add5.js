@@ -70,8 +70,7 @@ document.addEventListener("change", ev => { if (ev.target.id === "cp-data") { CP
 document.addEventListener("keydown", ev => { if (ev.target.id === "cp-q" && ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); cpAsk(ev.target.value, cpNeedsData(ev.target.value)); } });
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender5) */
 hookOn("afterRender:chain", function(v){ const f = $("#cp-fab"); if (f) f.hidden = v === "copilot"; if (v === "copilot") { if (matchMedia("(min-width:901px)").matches) $("#cp-q")?.focus(); } }, "add5:ar1");
-const _palAll5 = palAll;
-palAll = function(){ const A = _palAll5(); A.splice(1, 0, { g:"إجراءات", t:"اسأل Copilot", s:"ملفاتك وبريدك واجتماعاتك + بيانات النظام", ic:"i-spark", run:() => go("copilot"), txt:"copilot كوبايلت مايكروسوفت ذكاء ملفات بريد" }); return A; };
+hookOn("palAll", A0 => { const A = A0; A.splice(1, 0, { g:"إجراءات", t:"اسأل Copilot", s:"ملفاتك وبريدك واجتماعاتك + بيانات النظام", ic:"i-spark", run:() => go("copilot"), txt:"copilot كوبايلت مايكروسوفت ذكاء ملفات بريد" }); return A; }, "add5:_palAll5");
 
 /* floating Copilot button on every page */
-const _boot9c = boot9; boot9 = function(){ _boot9c(); const f = $("#cp-fab"); if (f) f.hidden = S.view === "copilot"; };
+hookOn("boot9", () => { const f = $("#cp-fab"); if (f) f.hidden = S.view === "copilot"; }, "add5:_boot9c");

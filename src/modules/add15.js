@@ -38,7 +38,8 @@ const _actForm15 = actForm;
 actForm = function(id, preset){ _actForm15(id, preset); const e = id && S.byId.get(id); if (e?.cf?.length && S.form?.kind === "act") $(".drawer-b")?.insertAdjacentHTML("afterbegin", cfPanel(e)); };
 
 /* ---------- today's priorities: one ranked, actionable list ---------- */
-function priorities(){
+function priorities(){ return hookPipe("priorities", prioBase); }   /* ARC-02 (B14): الأساس ثم التحويلات المسجّلة */
+function prioBase(){
   const P = [], me = S.me?.id, td = dOf(TODAY).getDay();
   const pairs = typeof cfPairs === "function" ? cfPairs() : [];
   if (pairs.length) { const solvable = pairs.filter(p => altFixes(p.a, 1).length || altFixes(p.b, 1).length).length;
@@ -88,8 +89,7 @@ document.addEventListener("click", ev => {
 });
 const _letterOpen15 = letterOpen;
 letterOpen = function(src){ _letterOpen15(src); $(".drawer-f [data-close]")?.insertAdjacentHTML("beforebegin", `<button class="btn btn-primary" type="button" data-ext="${WATHEQA}">فتح نظام وثيقة</button>`); };
-const _palAll15 = palAll;
-palAll = function(){ const A = _palAll15(); A.unshift({ g:"إجراءات", t:"فتح نظام وثيقة", s:"watheqa.awqaf.gov.kw", ic:"i-doc", run:() => window.open(WATHEQA, "_blank", "noopener"), txt:"وثيقه watheqa كتب" }); return A; };
+hookOn("palAll", A0 => { const A = A0; A.unshift({ g:"إجراءات", t:"فتح نظام وثيقة", s:"watheqa.awqaf.gov.kw", ic:"i-doc", run:() => window.open(WATHEQA, "_blank", "noopener"), txt:"وثيقه watheqa كتب" }); return A; }, "add15:_palAll15");
 /* attendance was removed، stop loading it */
 loadAtt = async function(){ S.att = []; };
 
@@ -146,14 +146,11 @@ openLink = function(h){ const s = String(h || "").replace(/^#/, ""); if (s.start
 /* ask from any task */
 const _taskForm15 = taskForm;
 taskForm = function(id, preset){ _taskForm15(id, preset); const t = id && S.tasks.find(x => x.id === id); if (!t) return; const other = t.assignee === S.me.id ? t.assigner : t.assignee; if (other && other !== S.me.id) $(".drawer-f [data-close]")?.insertAdjacentHTML("beforebegin", `<button class="btn btn-ghost" type="button" data-qnew="${other}" data-qlink="#task:${t.id}">${ei("help")}اسأل ${esc(pname(other))}</button>`); };
-const _palAll15q = palAll;
-palAll = function(){ const A = _palAll15q(); A.unshift({ g:"إجراءات", t:"توجيه سؤال لموظف", s:"", ic:"i-chat", run:() => qForm(null), txt:"سؤال اسئله اسال موظف" }); return A; };
+hookOn("palAll", A0 => { const A = A0; A.unshift({ g:"إجراءات", t:"توجيه سؤال لموظف", s:"", ic:"i-chat", run:() => qForm(null), txt:"سؤال اسئله اسال موظف" }); return A; }, "add15:_palAll15q");
 const _alerts15 = alerts;
 alerts = function(){ const A = _alerts15(); const n = qOpen().length; if (n) A.unshift({ k:"gold", t:`${arCount(n, "سؤال", { adj:"موجّه" })} لك بانتظار إجابتك`, go:"questions" }); return A; };
-const _prio15 = priorities;
-priorities = function(){ const P = _prio15(); const n = qOpen().length; if (n) P.push({ w:88, k:"gold", t:`${arCount(n, "سؤال", { adj:"موجّه" })} لك بانتظار إجابتك`, s:qOpen().slice(0, 2).map(q => `${pname(q.from_id)}: ${q.body.slice(0, 50)}`).join(" · "), act:{ go:"questions", l:"الإجابة" } }); return P.sort((a, b) => b.w - a.w); };
-const _boot9q = boot9;
-boot9 = function(){ _boot9q(); loadQs().then(() => { liveQs(); qBadge(); if (S.view === "questions" && $("#drawer").hidden) render(); }); };
+hookOn("priorities", P0 => { const P = P0; const n = qOpen().length; if (n) P.push({ w:88, k:"gold", t:`${arCount(n, "سؤال", { adj:"موجّه" })} لك بانتظار إجابتك`, s:qOpen().slice(0, 2).map(q => `${pname(q.from_id)}: ${q.body.slice(0, 50)}`).join(" · "), act:{ go:"questions", l:"الإجابة" } }); return P.sort((a, b) => b.w - a.w); }, "add15:_prio15");
+hookOn("boot9", () => { loadQs().then(() => { liveQs(); qBadge(); if (S.view === "questions" && $("#drawer").hidden) render(); }); }, "add15:_boot9q");
 document.addEventListener("click", ev => {
   const t = ev.target.closest("button"); if (!t) return; const D = t.dataset;
   if (D.qt) { S.f.qt = D.qt; return render(); }

@@ -11,9 +11,8 @@ vHalls = function(){ const h = _vHalls39(); const L = hallLetters(); if (!L.leng
   const box = `<div class="panel hl-w"><div class="panel-b"><div class="hl-h"><b>${ei("mail")}كتب حجز القاعات</b><span class="chip ${wait.length ? "warn" : "ok"}">${wait.length ? `${wait.length} بانتظار الرد` : "كلها منجزة ✓"}</span></div>
     <div class="hl-l">${L.slice(0, 8).map(({ w, r, st }) => `<button type="button" class="hl-i" data-wq="${esc(w.id)}"><span class="hl-t"><b>${esc(w.subj)}</b><span class="s">إلى: ${esc(wqClean(w.to_whom).replace(/^مدير\s+/, ""))} · أُرسل ${fmt(wqDate(w))}</span></span><span class="chip ${r ? (wqRes(r) === "ok" ? "ok" : wqRes(r) === "no" ? "bad" : "t1") : st === "done" ? "ok" : "warn"}">${r ? (wqRes(r) === "ok" ? "تمت الموافقة" : wqRes(r) === "no" ? "لم تتم الموافقة" : "وصل الرد") : st === "done" ? "منجز" : `بانتظار الرد · ${arCount(Math.max(0, Math.round((dOf(TODAY) - dOf(wqDate(w))) / 864e5)), "يوم")}`}</span></button>`).join("")}</div></div></div>`;
   return box + h; };
-const _prio39 = priorities;
-priorities = function(){ const P = _prio39(); if (!S.wq?.length) return P; const reply = wqIndex(); const old = S.wq.filter(w => wqDir(w) === "out" && wqIsJal(w) && !reply.has(w.id) && !S.wqt.get(w.id) && wqDate(w) >= addDays(TODAY, -60) && wqDate(w) <= addDays(TODAY, -14));
-  if (old.length && S.canWrite) P.push({ w:70, k:"warn", t:`${arCount(old.length, "كتاب")} أرسلناه قبل أكثر من أسبوعين ولم يصل رده`, s:"تابعها مع الجهة أو سجّلها منجزة", act:{ go:"watheqa", l:"تابعها" } }); return P.sort((a, b) => b.w - a.w); };
+hookOn("priorities", P0 => { const P = P0; if (!S.wq?.length) return P; const reply = wqIndex(); const old = S.wq.filter(w => wqDir(w) === "out" && wqIsJal(w) && !reply.has(w.id) && !S.wqt.get(w.id) && wqDate(w) >= addDays(TODAY, -60) && wqDate(w) <= addDays(TODAY, -14));
+  if (old.length && S.canWrite) P.push({ w:70, k:"warn", t:`${arCount(old.length, "كتاب")} أرسلناه قبل أكثر من أسبوعين ولم يصل رده`, s:"تابعها مع الجهة أو سجّلها منجزة", act:{ go:"watheqa", l:"تابعها" } }); return P.sort((a, b) => b.w - a.w); }, "add39:_prio39");
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-wqts]"); if (!t) return; const [st, id] = t.dataset.wqts.split(":"); wqtSet(id, st); });
 
 /* ================= v40: sidebar search، type to find any page ================= */

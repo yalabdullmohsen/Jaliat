@@ -183,13 +183,10 @@ const _openLink25 = openLink;
 openLink = function(h){ const s = String(h || "").replace(/^#/, ""); if (s.startsWith("chat:")) return openChat(s.slice(5)); return _openLink25(h); };
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender25) */
 hookOn("afterRender:chain", function(v){ chatBadge(); if (S.view === "chat" && $("#ch-root")) { chMount(); if (S.chatPeer && !document.hidden) chatMarkRead(convOf(S.chatPeer)); } else document.body.classList.remove("ch-mode", "ch-open"); }, "add25:ar1");
-const _boot9c25 = boot9;
-boot9 = function(){ _boot9c25(); loadChat().then(() => { liveChat(); chatBadge(); if (S.view === "chat" && $("#ch-root")) { chList(); chMain(); } }); };
+hookOn("boot9", () => { loadChat().then(() => { liveChat(); chatBadge(); if (S.view === "chat" && $("#ch-root")) { chList(); chMain(); } }); }, "add25:_boot9c25");
 document.addEventListener("visibilitychange", () => { if (!document.hidden && S.view === "chat" && S.chatPeer && chNearBottom()) chatMarkRead(convOf(S.chatPeer)); });
-const _prio25 = priorities;
-priorities = function(){ const P = _prio25(); const n = chatUnreadAll(); if (n) P.push({ w:90, k:"t1", t:`${arCount(n, "رسالة", { adj:"غير مقروء" })} في المحادثات`, s:"من زملائك في القسم", act:{ go:"chat", l:"المحادثات" } }); return P.sort((a, b) => b.w - a.w); };
-const _palAll25 = palAll;
-palAll = function(){ const A = _palAll25(); for (const p of S.profiles.filter(p => p.active && p.id !== S.me.id)) A.push({ g:"المحادثات", t:`مراسلة ${p.name || p.username}`, s:p.title || "", ic:"i-chat", run:() => openChat(p.id), txt:"محادثة رسالة مراسلة " + (p.name || "") + " " + p.username }); return A; };
+hookOn("priorities", P0 => { const P = P0; const n = chatUnreadAll(); if (n) P.push({ w:90, k:"t1", t:`${arCount(n, "رسالة", { adj:"غير مقروء" })} في المحادثات`, s:"من زملائك في القسم", act:{ go:"chat", l:"المحادثات" } }); return P.sort((a, b) => b.w - a.w); }, "add25:_prio25");
+hookOn("palAll", A0 => { const A = A0; for (const p of S.profiles.filter(p => p.active && p.id !== S.me.id)) A.push({ g:"المحادثات", t:`مراسلة ${p.name || p.username}`, s:p.title || "", ic:"i-chat", run:() => openChat(p.id), txt:"محادثة رسالة مراسلة " + (p.name || "") + " " + p.username }); return A; }, "add25:_palAll25");
 document.addEventListener("submit", ev => { if (ev.target.id === "ch-form") { ev.preventDefault(); chatSend(); } });
 document.addEventListener("keydown", ev => { if (ev.target.id === "ch-in" && ev.key === "Enter" && !ev.shiftKey && !ev.isComposing && !matchMedia("(pointer:coarse)").matches) { ev.preventDefault(); chatSend(); } if (ev.key === "Escape" && S.view === "chat" && S.chatPeer && innerWidth < 820) { S.chatPeer = null; chMain(); chList(); chSize(); } });
 document.addEventListener("input", ev => { if (ev.target.id === "ch-in") { chFit(); chTyping(); } if (ev.target.id === "ch-q") chList(); });

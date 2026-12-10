@@ -33,7 +33,7 @@ if (typeof module !== "undefined") module.exports = SRP;
 if (typeof window !== "undefined") {
   S.srp = { m: TODAY.slice(0, 7), rows: [], expected: [], sup: false, ok: false };
   async function srpLoad(){ const { data, error } = await sb.rpc("staff_sreports", { p_month:S.srp.m }); if (error || !data) return; Object.assign(S.srp, { rows:data.rows || [], expected:data.expected || [], sup:!!data.sup, ok:true }); }
-  const _boot9s186 = boot9; boot9 = function(){ _boot9s186(); srpLoad().then(() => { if ($("#drawer").hidden && ["home", "portal"].includes(S.view)) render(); }); };
+  hookOn("boot9", () => { srpLoad().then(() => { if ($("#drawer").hidden && ["home", "portal"].includes(S.view)) render(); }); }, "add186:_boot9s186");
   const srpRow = id => S.srp.rows.find(r => String(r.id) === String(id));
   const srpSt = r => r.status === "معتمد" ? `<span class="chip ok">معتمد</span>` : r.status === "ملاحظة" ? `<span class="chip warn">ملاحظة</span>` : `<span class="chip gold">جديد</span>`;
   const HJ = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn", { day:"numeric", month:"long", year:"numeric" });
@@ -53,9 +53,8 @@ if (typeof window !== "undefined") {
   vPortal = function(){ if (S.f.pvt !== "sermr") return _vPortal186().replace(/(<button type="button" class="[^"]*" data-pvt="reps">[^<]*<span class="num">[\s\S]*?<\/button>)/, `$1<button type="button" class="" data-pvt="sermr">تقارير الخطب <span class="num">${S.srp.rows.length}</span></button>`);
     S.f.pvt = "__sermr"; let h; try { h = _vPortal186(); } finally { S.f.pvt = "sermr"; }
     return h.replace(/(<button type="button" class="[^"]*" data-pvt="reps">[^<]*<span class="num">[\s\S]*?<\/button>)/, `$1<button type="button" class="on" data-pvt="sermr">تقارير الخطب <span class="num">${S.srp.rows.length}</span></button>`) + srpBoard(); };
-  const _prio186 = priorities;
-  priorities = function(){ const P = _prio186(), n = S.srp.rows.filter(r => r.status === "جديد").length;
-    if (n && S.canWrite) P.push({ w:69, k:"gold", t:`${arCount(n, "تقرير", { tail:"خطبة" })} بانتظار رأي المشرف`, s:"من بوابة المنسقين", act:{ go:"portal", l:"مراجعتها" } }); return P.sort((a, b) => b.w - a.w); };
+  hookOn("priorities", P0 => { const P = P0, n = S.srp.rows.filter(r => r.status === "جديد").length;
+    if (n && S.canWrite) P.push({ w:69, k:"gold", t:`${arCount(n, "تقرير", { tail:"خطبة" })} بانتظار رأي المشرف`, s:"من بوابة المنسقين", act:{ go:"portal", l:"مراجعتها" } }); return P.sort((a, b) => b.w - a.w); }, "add186:_prio186");
 
   /* الورقة الرسمية: نفسها في العرض وفي PDF */
   function srpPaper(r){ const d = r.data || {}, fri = r.kind === "خطبة جمعة", day = String(r.day).slice(0, 10), rv = r.review || {};

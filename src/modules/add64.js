@@ -11,5 +11,4 @@ const pSoonMark = () => { if (!PERMIT_SOON) return; document.querySelectorAll(P_
 new MutationObserver(pSoonMark).observe(document.documentElement, { childList:true, subtree:true });
 const _vPermitsSoon = vPermits;
 vPermits = function(){ const h = _vPermitsSoon(); if (!PERMIT_SOON) return h; return `<div class="check warn p-pause"><b>إصدار التصاريح قريبًا</b><span>موقوف مؤقتًا لين ما نستكمل المشروع. الحين نبلّغ المنسق بالواتساب من «وثيقة» ← «إبلاغ المنسق».</span><button type="button" class="btn btn-ok" onclick="go('watheqa')">${ei("wa")}إبلاغ المنسقين</button></div>` + h; };
-const _prioSoon = priorities;
-priorities = function(){ const P = _prioSoon(); return PERMIT_SOON ? P.filter(x => x.w !== 86) : P; };
+hookOn("priorities", P0 => { const P = P0; return PERMIT_SOON ? P.filter(x => x.w !== 86) : P; }, "add64:_prioSoon");

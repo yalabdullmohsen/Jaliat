@@ -86,12 +86,11 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-pi
   else if (L.go) go(L.go);
   else if (L.pinset) paPinOpen(L.pinset, x.who); });
 /* الرئيسية: عدد واحد لطلبات البوابة بدل البنود المتفرقة (حسابات، تحديث بيانات، تقارير) */
-const _prio188 = priorities;
-priorities = function(){ const P = _prio188().filter(p => p.act?.go !== "portal"), L = S.pin || [];
+hookOn("priorities", P0 => { const P = P0.filter(p => p.act?.go !== "portal"), L = S.pin || [];
   if (L.length) { const c = PIN.counts(L), hot = PIN.rank(L, TODAY).filter(x => x.score >= 85).length;
     P.push({ w:hot ? 96 : 86, k:hot ? "bad" : "gold", t:`${arCount(L.length, "طلب")} من البوابة بانتظاركم${hot ? ` (${hot} عاجل)` : ""}`,
       s:Object.keys(c).map(k => `${c[k]} ${PIN.KIND[k]}`).join(" · "), act:{ go:"portal", f:{ pvt:"inbox" }, l:"فتح طلبات البوابة" } }); }
-  return P.sort((a, b) => b.w - a.w); };
+  return P.sort((a, b) => b.w - a.w); }, "add188:_prio188");
 /* تحديث حي: إشعارات البوابة للفريق، وأي تغيّر في الطلبات، ومزامنة دورية والصفحة ظاهرة */
 const PIN_NT = ["portal_signup", "portal_profile", "renew_answer", "sermon_report", "coord_report", "request_new", "sermon_rec", "portal_pin"];
 let pinCh = null, pinT = 0;
@@ -101,6 +100,6 @@ function pinLive(){ if (!S.me || pinCh) return;
     .on("postgres_changes", { event:"*", schema:"public", table:"requests" }, p => { if ((p.new || p.old)?.data?.src === "portal" || p.eventType === "DELETE") pinSoon(); }).subscribe(); }
 setInterval(() => { if (S.me && !document.hidden && Date.now() - S.pinAt > 85e3) pinSoon(); }, 30e3);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && S.me && Date.now() - S.pinAt > 20e3) pinSoon(); });
-const _boot9s188 = boot9; boot9 = function(){ _boot9s188(); pinLive(); };
+hookOn("boot9", () => { pinLive(); }, "add188:_boot9s188");
 /* ARC-02: سجل hooks بدل الغلاف (_after188) */ hookOn("afterRender:chain", function(v){ pinBadge(); }, "add188:ar1");
 }

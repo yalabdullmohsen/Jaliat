@@ -1,7 +1,7 @@
 /* ===== v50: full coordinator portal ↔ إنجاز ===== */
 S.creps = [];
 async function crLoad(){ const { data } = await sb.from("coord_reports").select("*").order("created_at", { ascending:false }).limit(500); S.creps = data || []; }
-const _boot9s50 = boot9; boot9 = function(){ _boot9s50(); crLoad().then(() => { if ($("#drawer").hidden && ["home", "portal"].includes(S.view)) render(); }); };
+hookOn("boot9", () => { crLoad().then(() => { if ($("#drawer").hidden && ["home", "portal"].includes(S.view)) render(); }); }, "add42:_boot9s50");
 const RQ_KC = { "تجديد":"ok", "تعديل":"warn", "إيقاف":"bad", "تحديث بيانات":"warn", "استفسار":"" };
 
 /* inbox: show request kind on each card */
@@ -26,9 +26,8 @@ rqRead = function(){ const f = _rqRead50(); const v = $("#rq-reply"); if (v) f.r
 /* portal page: monthly reports from coordinators */
 const PT_ONE = () => `${location.origin}${location.pathname.replace(/[^/]*$/, "")}portal.html${jlPortalQ()}`;
 document.addEventListener("click", ev => { if (!ev.target.closest("[data-ptone]")) return; const v = PT_ONE(), done = () => toast("نُسخ الرابط الموحّد"); if (navigator.clipboard?.writeText) navigator.clipboard.writeText(v).then(done, () => cpFallback(v, done)); else cpFallback(v, done); });
-const _prio50 = priorities;
-priorities = function(){ const P = _prio50(); const n = S.creps.filter(r => !r.seen_at).length;
-  if (n) P.push({ w:70, k:"gold", t:`${arCount(n, "تقرير", { adj:"شهري جديد" })} من المنسقين`, s:"وصل من بوابة إنجاز", act:{ go:"portal", l:"عرضها" } }); return P.sort((a, b) => b.w - a.w); };
+hookOn("priorities", P0 => { const P = P0; const n = S.creps.filter(r => !r.seen_at).length;
+  if (n) P.push({ w:70, k:"gold", t:`${arCount(n, "تقرير", { adj:"شهري جديد" })} من المنسقين`, s:"وصل من بوابة إنجاز", act:{ go:"portal", l:"عرضها" } }); return P.sort((a, b) => b.w - a.w); }, "add42:_prio50");
 
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-crseen]"); if (!t) return;
   const id = t.dataset.crseen; const { error } = await sb.from("coord_reports").update({ seen_by:S.me?.id, seen_at:new Date().toISOString() }).eq("id", id); if (error) return writeFail(error);
@@ -39,7 +38,7 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
 S.pacc = [];
 async function paLoad(){ const [a, b] = await Promise.all([sb.rpc("staff_portal_accounts"), sb.rpc("staff_portal_signups")]); S.pacc = a.data || []; S.psign = b.data || []; }
 S.psign = [];
-const _boot9s50b = boot9; boot9 = function(){ _boot9s50b(); paLoad().then(() => { if ($("#drawer").hidden && S.view === "portal") render(); }); };
+hookOn("boot9", () => { paLoad().then(() => { if ($("#drawer").hidden && S.view === "portal") render(); }); }, "add42:_boot9s50b");
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-pareset],[data-paoff]"); if (!t) return;
   if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.textContent = "اضغط للتأكيد"; return; }
   const { error } = await sb.rpc("staff_portal_reset", { p_id:t.dataset.pareset || t.dataset.paoff, p_off:!!t.dataset.paoff }); if (error) return writeFail(error);
@@ -106,6 +105,5 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
   await Promise.all([paLoad(), loadPortal(), sb.from("refs").select("*").eq("id", jlRef("coords")).maybeSingle().then(({ data }) => { if (data) { putRow("refs", data); derive(); } })]); render();
   if (ok && g) { g.comm = data?.comm || g.comm; g.status = "approved"; toast(g.kind === "sheikh" ? "اعتُمد الحساب، أبلغ الشيخ" : "اعتُمد الحساب، أبلغ المنسق"); waOpen(g.phone, sgMsg(g)); }
   else { toast("رُفض الطلب"); if (g?.kind === "sheikh" || g?.kind === "coord") waOpen(g.phone, sgMsg({ ...g, status:"rejected", reason:rsn })); } });
-const _prio50s = priorities;
-priorities = function(){ const P = _prio50s(); const n = (S.psign || []).filter(g => g.status === "pending").length;
-  if (n && S.canWrite) P.push({ w:88, k:"gold", t:`${arCount(n, "طلب", { tail:"حساب", adj:"جديد" })} في بوابة إنجاز`, s:"منسق أو شيخ/خطيب بانتظار موافقتك", act:{ go:"portal", l:"مراجعة" } }); return P.sort((a, b) => b.w - a.w); };
+hookOn("priorities", P0 => { const P = P0; const n = (S.psign || []).filter(g => g.status === "pending").length;
+  if (n && S.canWrite) P.push({ w:88, k:"gold", t:`${arCount(n, "طلب", { tail:"حساب", adj:"جديد" })} في بوابة إنجاز`, s:"منسق أو شيخ/خطيب بانتظار موافقتك", act:{ go:"portal", l:"مراجعة" } }); return P.sort((a, b) => b.w - a.w); }, "add42:_prio50s");

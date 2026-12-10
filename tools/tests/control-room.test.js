@@ -21,7 +21,7 @@ test("control_room للمدير فقط، قراءة فقط، بلا تعديل �
 
 test("الوحدة بالأغلفة وبلا <style> حرفي، والتنسيق بمتغيرات الهوية ومتجاوب", () => {
   assert.match(js, /const _healthOpen233 = healthOpen;\s*\nhealthOpen = async function/);
-  assert.match(js, /const _palAll233 = palAll;\s*\npalAll = function/);
+  assert.match(js, /hookOn\("palAll", A0 => \{[\s\S]*?\}, "add233:_palAll233"\)/);   /* ARC-02 (B14): السجل بدل الغلاف */
   assert.match(js, /sb\.rpc\("control_room"\)/);
   assert.doesNotMatch(js, /<style/i);
   assert.match(css, /var\(--primary\)/); assert.match(css, /var\(--gold\)/); assert.match(css, /@media \(max-width:760px\)/);

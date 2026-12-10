@@ -627,24 +627,21 @@ vCopilot = function(){
   h = h.replace('<button class="btn btn-primary" id="br-go" type="button">', `<div class="br-row"><button class="btn mic" id="br-mic" type="button" title="أمر صوتي">${icon("i-mic")}</button><button class="btn" type="button" data-intake title="أرفق صورة طلب ليحللها">${icon("i-cam")}</button></div><button class="btn btn-primary" id="br-go" type="button">`);
   return h;
 };
-const _palAll11 = palAll;
-palAll = function(){
-  const A = _palAll11(); const add = (t, s, ic, run, kw) => A.unshift({ g:"إجراءات", t, s, ic, run, txt:t + " " + (kw || "") });
+hookOn("palAll", A0 => {
+  const A = A0; const add = (t, s, ic, run, kw) => A.unshift({ g:"إجراءات", t, s, ic, run, txt:t + " " + (kw || "") });
   add("التقرير الشهري (Word)", "تقرير رسمي للشهر الحالي", "i-doc", () => reportDownload(), "تقرير شهري ورد word");
   add("الجدول الأسبوعي للطباعة", "", "i-cal", () => go("weekly"), "اسبوع جدول طباعه pdf");
   if (hasBridge()) add("أمر صوتي لـ Copilot", "تكلّم بالعربي وينفذ", "i-mic", () => { go("copilot"); setTimeout(() => voiceStart(), 800); }, "صوت مايك تكلم");
   if (S.canWrite) add("استقبال طلب من صور", "يحلل ويفرز ويدخل تلقائيًا", "i-cam", () => intakeOpen(), "طلب وارد صوره pdf");
   for (const r of S.reqs.slice(0, 200)) A.push({ g:"الطلبات", t:r.data?.org || r.data?.subj || "طلب", s:[r.status, r.data?.comm, r.data?.coord].filter(Boolean).join(" · "), ic:"i-inbox", run:() => reqForm(r.id), txt:[r.data?.org, r.data?.comm, r.data?.coord, r.data?.subj, r.status].join(" ") });
   return A;
-};
-const _boot9x = boot9;
-boot9 = function(){
-  _boot9x();
-  const top = $("#ocr-top"); if (top && !$("#bell")) top.insertAdjacentHTML("afterend", `<button class="btn bell" id="bell" type="button" title="التنبيهات" aria-label="التنبيهات">${icon("i-bell")}<span class="bn" hidden></span></button>`);
+}, "add11:_palAll11");
+hookOn("boot9", () => {
+    const top = $("#ocr-top"); if (top && !$("#bell")) top.insertAdjacentHTML("afterend", `<button class="btn bell" id="bell" type="button" title="التنبيهات" aria-label="التنبيهات">${icon("i-bell")}<span class="bn" hidden></span></button>`);
   if (top) top.querySelector("span").textContent = "استقبال طلب";
   Promise.all([loadReqs(), loadAtt()]).then(() => { live11(); bellRefresh(); dailyDigest(); if ($("#drawer").hidden && ["inbox", "attend", "home"].includes(S.view)) render(); });
   setInterval(bellRefresh, 60000);
-};
+}, "add11:_boot9x");
 const _onRemote11 = onRemote; onRemote = function(t, p){ _onRemote11(t, p); bellRefresh(); };
 
 document.addEventListener("click", async ev => {

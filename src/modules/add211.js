@@ -14,6 +14,5 @@ vBackups = function(){
   const h = _vBackups211();
   return S.admin ? `<div class="panel" style="margin-bottom:12px"><div class="toolbar" style="margin:0"><span class="count">مفتاح شخصي لسكربت سهل (عداد علمني الإسلام والإحالة للجنة).</span><button type="button" class="btn btn-ghost" data-edgetok>إصدار مفتاح</button></div></div>` + h : h;
 };
-const _palAll211 = palAll;
-palAll = function(){ const A = _palAll211(); if (S.admin) A.push({ g:"إجراءات", t:"مفتاح سكربت سهل", s:"إصدار مفتاح شخصي جديد", ic:"i-lock", run:edgeTokenIssue, txt:"مفتاح سكربت سهل علمني الاسلام عداد" }); return A; };
+hookOn("palAll", A0 => { const A = A0; if (S.admin) A.push({ g:"إجراءات", t:"مفتاح سكربت سهل", s:"إصدار مفتاح شخصي جديد", ic:"i-lock", run:edgeTokenIssue, txt:"مفتاح سكربت سهل علمني الاسلام عداد" }); return A; }, "add211:_palAll211");
 document.addEventListener("click", ev => { if (ev.target.closest("[data-edgetok]")) { ev.preventDefault(); edgeTokenIssue(); } });

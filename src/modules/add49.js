@@ -90,5 +90,5 @@ async function odxAuto(){ await odxLoad(); ODX.place = await odxGet("place");
 document.addEventListener("click", ev => { if (ev.target.closest("#odx-bar")) setTimeout(() => $("#odx-bar")?.remove(), 50); }, true);
 /* the old admin-only uploader now uses the same complete copy */
 odAuto = async function(){}; odRun = function(manual){ return odxSave(!!manual); };
-const _boot959 = boot9; boot9 = function(){ _boot959(); setTimeout(() => odxAuto().catch(e => console.warn("odx auto", e)), 5000); };
+hookOn("boot9", () => { setTimeout(() => odxAuto().catch(e => console.warn("odx auto", e)), 5000); }, "add49:_boot959");
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender59) */ hookOn("afterRender:chain", function(v){ odxBadge(); if (v === "odsave" && !ODX._l) { ODX._l = 1; Promise.all([odxLoad(), odxGet("place").then(p => ODX.place = p), odCfgLoad().catch(e => (logErr("add49", e)))]).then(() => { if (!ODX.last && OD.cfg?.last) ODX.last = OD.cfg.last; if (S.view === "odsave") render(); }); } }, "add49:ar1");

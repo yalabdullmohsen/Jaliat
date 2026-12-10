@@ -55,13 +55,11 @@ waOpen = function(phone, text){ if (!S.waCfg.on || !S.canWrite) return _waOpen19
   S.form = { kind:"wa", phone:k };
   openDrawer("إرسال واتساب من رقم القسم", `<div class="q-meta"><b>${esc(waWho(k) || "+" + k)}</b><span class="s" dir="ltr">+${k}</span></div>${fld("wa-txt", "الرسالة", `<textarea class="f" id="wa-txt" rows="9">${esc(text || "")}</textarea>`)}`,
     `<button class="btn btn-primary" data-wasend2="${k}">إرسال</button><button class="btn btn-ghost" data-waapp="${k}">${icon("i-wa")} فتح في واتساب بدلًا من ذلك</button><button class="btn btn-ghost" data-close>إلغاء</button>`); };
-const _boot9wa = boot9;
-boot9 = function(){ _boot9wa(); loadWa().then(() => { liveWa(); waBadge(); if (S.view === "whatsapp" && $("#drawer").hidden) { render(); waScroll(); } }); if (false) sb.rpc("wa_config_get").then(r => { if (!r.error) { S.waAdmin = r.data; if (S.view === "whatsapp" && $("#drawer").hidden) render(); } }); };
+hookOn("boot9", () => { loadWa().then(() => { liveWa(); waBadge(); if (S.view === "whatsapp" && $("#drawer").hidden) { render(); waScroll(); } }); if (false) sb.rpc("wa_config_get").then(r => { if (!r.error) { S.waAdmin = r.data; if (S.view === "whatsapp" && $("#drawer").hidden) render(); } }); }, "add19:_boot9wa");
 function waBadge(){ const b = $('#nav [data-nav="whatsapp"]'); if (!b) return; let i = b.querySelector(".nb"); const n = waUnread(); if (!n) { i?.remove(); return; } if (!i) { i = document.createElement("i"); i.className = "nb"; b.appendChild(i); } i.textContent = n; }
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender19) */
 hookOn("afterRender:chain", function(v){ waBadge(); if (S.view === "whatsapp") waScroll(); }, "add19:ar1");
-const _prio19 = priorities;
-priorities = function(){ const P = _prio19(); const n = waUnread(); if (n) P.push({ w:88, k:"t1", t:`${n} محادثة واتساب بانتظار الرد`, s:"رسائل المنسقين على رقم القسم", act:{ go:"whatsapp", l:"واتساب" } }); return P.sort((a, b) => b.w - a.w); };
+hookOn("priorities", P0 => { const P = P0; const n = waUnread(); if (n) P.push({ w:88, k:"t1", t:`${n} محادثة واتساب بانتظار الرد`, s:"رسائل المنسقين على رقم القسم", act:{ go:"whatsapp", l:"واتساب" } }); return P.sort((a, b) => b.w - a.w); }, "add19:_prio19");
 document.addEventListener("click", async ev => {
   const t = ev.target.closest("button"); if (!t) return; const D = t.dataset;
   if (D.wat) { S.f.wa = D.wat; render(); return waScroll(); }
@@ -112,7 +110,6 @@ vWhatsApp = function(){
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender20) */
 hookOn("afterRender:chain", function(v){ waEmbed(S.view === "whatsapp" && !S.waCfg.on && waEmbedOk()); }, "add19:ar2");
 // preload in the background once the system is ready, so opening it later is instant
-const _boot9w20 = boot9;
-boot9 = function(){ _boot9w20(); setTimeout(() => { if (waEmbedOk() && !isTouchDev() && !$("#wa-embed")) { waEmbed(true); waEmbed(S.view === "whatsapp"); } }, 4000); };
+hookOn("boot9", () => { setTimeout(() => { if (waEmbedOk() && !isTouchDev() && !$("#wa-embed")) { waEmbed(true); waEmbed(S.view === "whatsapp"); } }, 4000); }, "add19:_boot9w20");
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-waopen]"); if (t) openWaChats(); });
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-cpy]"); if (!t) return; try { await navigator.clipboard.writeText(t.dataset.cpy); toast("نُسخ، الصقه في شريط العنوان واضغط Enter"); } catch (_) { toast(t.dataset.cpy); } });

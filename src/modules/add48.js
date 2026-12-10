@@ -1,8 +1,8 @@
 /* ===== v58: removed from the system at Yousef's request: «القرارات»، «التوصيات»، «الزيارات الميدانية» (pages hidden, stored data kept untouched) ===== */
 const GONE58 = ["decisions", "recs", "visits"];
 const _go58 = go; go = function(v, ...a){ return _go58(GONE58.includes(v) ? "home" : v, ...a); };
-const _prio58 = priorities; priorities = function(){ return _prio58().filter(p => !/قرار جديد من رئيس القسم|توصية/.test(p.t || "")); };
-const _palAll58 = palAll; palAll = function(){ return _palAll58().filter(x => !/توصية|قرار|زيارة/.test((x.t || "") + " " + (x.txt || ""))); };
+hookOn("priorities", P0 => { return P0.filter(p => !/قرار جديد من رئيس القسم|توصية/.test(p.t || "")); }, "add48:_prio58");
+hookOn("palAll", A0 => { return A0.filter(x => !/توصية|قرار|زيارة/.test((x.t || "") + " " + (x.txt || ""))); }, "add48:_palAll58");
 /* «الأكثر استخدامًا» removed from the sidebar at Yousef's request */
 navFav = function(){ $("#nav-fav")?.remove(); };
 /* sidebar always open: every group expanded, no folding (Yousef's request) */

@@ -40,14 +40,11 @@ async function renewSend(no, i, copyOnly){
   if (data) { S.renewLog = [data, ...S.renewLog]; if (S.view === "renew" && $("#drawer").hidden) render(); }
 }
 let rnCh = null;
-const _boot9r28 = boot9;
-boot9 = function(){ _boot9r28(); loadRenew().then(() => { if (rnCh) sb.removeChannel(rnCh); rnCh = sb.channel("rn").on("postgres_changes", { event:"INSERT", schema:"public", table:"renew_reminders" }, p => { if (!S.renewLog.some(r => r.id === p.new.id)) S.renewLog = [p.new, ...S.renewLog]; if (S.view === "renew" && $("#drawer").hidden) render(); }).subscribe(); if (S.view === "renew") render(); }); };
-const _prio28 = priorities;
-priorities = function(){ const P = _prio28(); const L = renewList().filter(x => !renewSent(x.d.no) && x.left <= 14 && x.coords.length); if (L.length) P.push({ w:93, k:"warn", t:`${arCount(L.length, "موافقة")} تنتهي قريبًا ولم يُذكَّر منسقها`, s:L.slice(0, 3).map(x => x.comm).join("، "), act:{ go:"renew", l:"تذكير بالواتساب" } }); return P.sort((a, b) => b.w - a.w); };
+hookOn("boot9", () => { loadRenew().then(() => { if (rnCh) sb.removeChannel(rnCh); rnCh = sb.channel("rn").on("postgres_changes", { event:"INSERT", schema:"public", table:"renew_reminders" }, p => { if (!S.renewLog.some(r => r.id === p.new.id)) S.renewLog = [p.new, ...S.renewLog]; if (S.view === "renew" && $("#drawer").hidden) render(); }).subscribe(); if (S.view === "renew") render(); }); }, "add28:_boot9r28");
+hookOn("priorities", P0 => { const P = P0; const L = renewList().filter(x => !renewSent(x.d.no) && x.left <= 14 && x.coords.length); if (L.length) P.push({ w:93, k:"warn", t:`${arCount(L.length, "موافقة")} تنتهي قريبًا ولم يُذكَّر منسقها`, s:L.slice(0, 3).map(x => x.comm).join("، "), act:{ go:"renew", l:"تذكير بالواتساب" } }); return P.sort((a, b) => b.w - a.w); }, "add28:_prio28");
 const _answer28 = answer;
 answer = function(q){ const t = norm(q); if (/تجديد|تنتهي|ينتهي|انتهاء/.test(t) && /تذكير|منسق|ارسل|رساله|رسالة|واتس/.test(t)) { const L = renewList(); return { title:`موافقات تنتهي قريبًا (${L.length})`, items:L.map(x => ({ t:`${x.comm}، ${x.d.no}`, s:`تنتهي ${fmt(x.d.end)}${renewSent(x.d.no) ? " · ذُكِّر ✓" : " · لم يُذكَّر"}`, go:"renew" })), extra:"افتح «تذكير التجديد» وأرسل لكل منسق بضغطة." }; } return _answer28(q); };
-const _palAll28 = palAll;
-palAll = function(){ const A = _palAll28(); A.unshift({ g:"إجراءات", t:"تذكير المنسقين بانتهاء الموافقات (واتساب)", s:"", ic:"i-wa", run:() => go("renew"), txt:"تذكير تجديد انتهاء موافقة منسق واتساب" }); return A; };
+hookOn("palAll", A0 => { const A = A0; A.unshift({ g:"إجراءات", t:"تذكير المنسقين بانتهاء الموافقات (واتساب)", s:"", ic:"i-wa", run:() => go("renew"), txt:"تذكير تجديد انتهاء موافقة منسق واتساب" }); return A; }, "add28:_palAll28");
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t || S.view !== "renew") return; const D = t.dataset;
   if (D.rndays) { S.renewDays = +D.rndays; return render(); }
   if (D.rnsend) return renewSend(D.rnsend, D.rni);

@@ -26,7 +26,7 @@ function load(perms){
   const fn = function(){ return ""; };
   const ctx = { S, RH, SR, norm, nkey, TODAY:"2026-12-10", TITLES:{}, esc:s => String(s ?? ""), fmt:s => s, isoOf:d => d.toISOString().slice(0, 10), icon:() => "", opts:() => "",
     ibMask:r => r && r.iban_last4 ? "•••• " + r.iban_last4 : "", canIbanView:() => S.perms.includes("iban_view"), canFinExport:() => S.perms.includes("fin_export"), jlFri:() => true,
-    render:fn, vComm:fn, khForm:fn, listForm:fn, actForm:fn, wqForm:fn, palAll:() => [], toast:fn, go:fn, sb:{}, sbAll:async () => ({ data:[] }),
+    render:fn, vComm:fn, khForm:fn, listForm:fn, actForm:fn, wqForm:fn, palAll:() => [], hookOn:fn, toast:fn, go:fn, sb:{}, sbAll:async () => ({ data:[] }),
     $:() => null, document:{ addEventListener(){} }, innerWidth:1440, console };
   vm.createContext(ctx); vm.runInContext(AR + "\n" + js + "\n;this.__x = { p3Ent, p3Items, p3Probable, p3Nb, p3KhCanon, cidMask, simActs, kbN, P3 };", ctx);
   return ctx.__x;
@@ -72,7 +72,8 @@ test("ترحيل kb_items: RLS بالقسم، إضافة وتعديل للمدي
   assert.match(sql, /enable row level security/); assert.match(sql, /cur_dept\(\)/); assert.match(sql, /dept_ok/);
   assert.match(sql, /'admin','editor'/); assert.doesNotMatch(sql, /for delete/i); assert.match(sql, /التراجع/); assert.match(sql, /drop table if exists public\.kb_items/);
   assert.match(sql, /revoke all on public\.kb_items from anon/);
-  for (const f of ["render", "vComm", "khForm", "listForm", "actForm", "palAll"]) assert.match(js, new RegExp(`const _${f}232 = ${f};\\s*\\n?${f} = function`), f);
+  for (const f of ["render", "vComm", "khForm", "listForm", "actForm"]) assert.match(js, new RegExp(`const _${f}232 = ${f};\\s*\\n?${f} = function`), f);
+  assert.match(js, /hookOn\("palAll", A0? => \{[\s\S]*?\}, "add232:_palAll232"/, "palAll عبر السجل (ARC-02)");
   assert.doesNotMatch(js, /<style/i); assert.match(css, /@media \(max-width:700px\)/);
   assert.doesNotMatch(js, /\.delete\(/, "لا حذف");
 });

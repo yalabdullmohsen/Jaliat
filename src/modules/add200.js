@@ -9,7 +9,6 @@ render = function(){ if (!jlFri() && JL_FRI_VIEWS.has(S.view)) S.view = "home"; 
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender200) */
 hookOn("afterRender:chain", function(v){ jlFriNav(); }, "add200:ar1");
 const JL_FRI_RX = /خطب|خطيب|الجمعة|آيبان/;
-const _prio200 = priorities;
-priorities = function(){ const P = _prio200(); return jlFri() ? P : P.filter(p => !JL_FRI_RX.test(`${p.t || ""} ${p.s || ""}`)); };
+hookOn("priorities", P0 => { const P = P0; return jlFri() ? P : P.filter(p => !JL_FRI_RX.test(`${p.t || ""} ${p.s || ""}`)); }, "add200:_prio200");
 /* رابط البوابة: حسابات القسم النسائي تُطلب من رابط ?sec=daw_w (قائمة جالياته ومنسقيه، وبلا خطب) */
 function jlPortalQ(){ return typeof jlSec === "function" && jlSec() !== "com_m" ? "?sec=" + jlSec() : ""; }

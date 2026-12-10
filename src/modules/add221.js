@@ -122,8 +122,7 @@ const txRefilter = (wait) => { clearTimeout(txQT); txQT = setTimeout(() => { TX.
 const _render221 = render;
 render = function(){ if (S.view !== "txc") return _render221.apply(this, arguments);
   $("#title").textContent = TITLES.txc; const aa = $("#add-act"); if (aa) aa.hidden = true; $("#view").innerHTML = vTx(); if (typeof afterRender === "function") afterRender("txc"); };
-const _palAll221 = palAll;
-palAll = function(){ const A = _palAll221(); A.unshift({ g:"الصفحات", t:"مركز المعاملات", s:"كل كتاب وموافقة وطلب في مكان واحد", ic:"i-doc", run:() => go("txc"), txt:"مركز المعاملات معاملة معاملات كتاب كتب وثيقة موافقة طلب خط زمني متأخر ربط" }); return A; };
+hookOn("palAll", A0 => { const A = A0; A.unshift({ g:"الصفحات", t:"مركز المعاملات", s:"كل كتاب وموافقة وطلب في مكان واحد", ic:"i-doc", run:() => go("txc"), txt:"مركز المعاملات معاملة معاملات كتاب كتب وثيقة موافقة طلب خط زمني متأخر ربط" }); return A; }, "add221:_palAll221");
 const _openLink221 = openLink;
 openLink = function(h){ const s = String(h || "").replace(/^#/, ""); if (s.startsWith("tx:")) { if (S.view !== "txc") go("txc"); TX.sel = s.slice(3); TX.mob = "detail"; txTimeline(TX.sel); return txPaint(); } return _openLink221(h); };
 /* زر القائمة الجانبية بعد «الطلبات» (يُعاد إدراجه بعد أي إعادة بناء للقائمة) */

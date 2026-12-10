@@ -82,8 +82,7 @@ render = function(){ if (S.view !== "radar") return _render217.apply(this, argum
   $("#title").textContent = TITLES.radar; const aa = $("#add-act"); if (aa) aa.hidden = true; $("#view").innerHTML = vRadar(); if (typeof afterRender === "function") afterRender("radar"); };
 const _vHome217 = vHome;
 vHome = function(){ return rdBrief() + _vHome217(); };
-const _palAll217 = palAll;
-palAll = function(){ const A = _palAll217(); A.unshift({ g:"الصفحات", t:"الرادار الإداري", s:"حالات تحتاج تدخلًا", ic:"i-list", run:() => go("radar"), txt:"رادار الرادار حالات متأخر حرج تدخل احاطة إحاطة" }); return A; };
+hookOn("palAll", A0 => { const A = A0; A.unshift({ g:"الصفحات", t:"الرادار الإداري", s:"حالات تحتاج تدخلًا", ic:"i-list", run:() => go("radar"), txt:"رادار الرادار حالات متأخر حرج تدخل احاطة إحاطة" }); return A; }, "add217:_palAll217");
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-rdgo],[data-rdp],[data-rdref],[data-rdbk]"); if (!t) return; ev.preventDefault();
   if (t.dataset.rdgo !== undefined) return rdOpen(RD.list.find(r => rdKey(r) === t.dataset.rdgo));
   if (t.dataset.rdbk !== undefined) return openLink("bk:" + t.dataset.rdbk);

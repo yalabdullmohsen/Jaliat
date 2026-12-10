@@ -217,8 +217,7 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-pd
   if (t.dataset.pdone) return pDoneForm(t.dataset.pdone); if (t.dataset.pndone !== undefined) { S.f.pndone = S.f.pndone === "0" ? "" : "0"; return render(); }
   if (t.dataset.pdset) return pDoneSet(t.dataset.pid, t.dataset.pdset); if (t.dataset.pundo) return pDoneUndo(t.dataset.pundo); });
 document.addEventListener("click", ev => { if (!ev.target.closest("[data-pnall]")) return; S.f.pnall = S.f.pnall === "1" ? "" : "1"; render(); });
-const _prio85 = priorities;
-priorities = function(){ const P = _prio85(); if (canPermit()) { const n = permitNeeds().length; if (n) P.push({ w:86, k:"gold", t:`${arCount(n, "موافقة")} وصلت وتحتاج تصريح`, s:"البيانات جاهزة، راجع وأصدر التصريح مباشرة", act:{ go:"permits", l:"إصدار التصاريح" } }); } return P.sort((a, b) => b.w - a.w); };
+hookOn("priorities", P0 => { const P = P0; if (canPermit()) { const n = permitNeeds().length; if (n) P.push({ w:86, k:"gold", t:`${arCount(n, "موافقة")} وصلت وتحتاج تصريح`, s:"البيانات جاهزة، راجع وأصدر التصريح مباشرة", act:{ go:"permits", l:"إصدار التصاريح" } }); } return P.sort((a, b) => b.w - a.w); }, "add63:_prio85");
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-pact],[data-gact]"); if (!t) return; const id = t.dataset.pact || t.dataset.gact; closeDrawer();
   setTimeout(() => t.dataset.pact ? permitForm({ act_id:id }) : grantForm({ act_id:id }), 60); });
 

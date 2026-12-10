@@ -265,9 +265,8 @@ function slaNavBtn(){ const nav = $("#nav"); if (!nav) return; let b = nav.query
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender246) */
 hookOn("afterRender:pre", function(v){ slaNavBtn(); }, "add246:ar1:pre"), hookOn("afterRender:chain", function(v){ if (!SLA.loaded) slaLoad(); }, "add246:ar1");
 if (typeof NAV_KW === "object") NAV_KW.sla = "مهل مهلة مدد المدة الاسترشادية التصعيد إعدادات";
-const _palAll246 = palAll;
-palAll = function(){ const A = _palAll246().filter(x => !(x.g === "الصفحات" && x.t === TITLES.sla));
-  A.push({ g:"الصفحات", t:TITLES.sla, s:"المهل التشغيلية الاسترشادية وسجل تعديلاتها", ic:"i-log", run:() => go("sla"), txt:"مهل مهلة مدد المدة الاسترشادية التصعيد اعدادات إعدادات sla" }); return A; };
+hookOn("palAll", A0 => { const A = A0.filter(x => !(x.g === "الصفحات" && x.t === TITLES.sla));
+  A.push({ g:"الصفحات", t:TITLES.sla, s:"المهل التشغيلية الاسترشادية وسجل تعديلاتها", ic:"i-log", run:() => go("sla"), txt:"مهل مهلة مدد المدة الاسترشادية التصعيد اعدادات إعدادات sla" }); return A; }, "add246:_palAll246");
 
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-slaf],[data-slaed],[data-slasave],[data-slaep],[data-slaepsave]"); if (!t) return; ev.preventDefault();
   if (t.dataset.slaep !== undefined) return slaEpForm(t.dataset.slaep);

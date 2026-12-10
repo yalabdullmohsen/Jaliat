@@ -24,5 +24,4 @@ hookOn("afterRender:chain", function(v){ if (v !== "inbox") return; document.que
     const l = diffDays(TODAY, d.end), t = l < 0 ? `انتهت ${arAgoDays(-l)}` : l === 0 ? "تنتهي اليوم" : `تنتهي ${arIn(l)}`, c = l < 0 ? "bad" : l <= 14 ? "warn" : "ok";
     b.insertAdjacentHTML("beforeend", `<span class="rn-ref"><span class="chip ${c}">موافقة ${esc(no)} ${t}</span></span>`); }); }, "add67:ar1");
 /* الرئيسية: موافقات قريبة بلا طلب تجديد */
-const _prio97 = priorities;
-priorities = function(){ const P = _prio97(); const L = S.docs.filter(d => d.end && diffDays(TODAY, d.end) >= 0 && diffDays(TODAY, d.end) <= 14 && !rnReq(d.no)); if (S.admin && L.length) P.push({ w:78, k:"warn", t:`${arCount(L.length, "موافقة")} تنتهي خلال 14 يومًا ولم يصل لها طلب تجديد`, s:L.slice(0, 3).map(d => `${d.no} (${esc(d.comm || "")})`).join("، "), act:{ go:"renew", l:"تذكير المنسق" } }); return P.sort((a, b) => b.w - a.w); };
+hookOn("priorities", P0 => { const P = P0; const L = S.docs.filter(d => d.end && diffDays(TODAY, d.end) >= 0 && diffDays(TODAY, d.end) <= 14 && !rnReq(d.no)); if (S.admin && L.length) P.push({ w:78, k:"warn", t:`${arCount(L.length, "موافقة")} تنتهي خلال 14 يومًا ولم يصل لها طلب تجديد`, s:L.slice(0, 3).map(d => `${d.no} (${esc(d.comm || "")})`).join("، "), act:{ go:"renew", l:"تذكير المنسق" } }); return P.sort((a, b) => b.w - a.w); }, "add67:_prio97");

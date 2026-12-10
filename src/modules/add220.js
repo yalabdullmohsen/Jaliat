@@ -104,8 +104,7 @@ hookOn("afterRender:chain", function(v){ const nav = $("#nav"); if (!nav || !S.a
   b?.setAttribute("aria-current", v === "exec" ? "page" : "false"); }, "add220:ar1");
 const _vStats220 = vStats;
 vStats = function(){ const h = _vStats220(); return S.admin ? `<div class="panel ex-link"><span>لوحة القيادة التنفيذية: مؤشرات القسم كلها في صفحة واحدة، وكل رقم يفتح سجلاته.</span><button type="button" class="btn btn-primary" data-go="exec">فتح لوحة القيادة</button></div>` + h : h; };
-const _palAll220 = palAll;
-palAll = function(){ const A = _palAll220(); if (S.admin) A.unshift({ g:"الصفحات", t:"لوحة القيادة التنفيذية", s:"مؤشرات القسم للمدير", ic:"i-chart", run:() => go("exec"), txt:"لوحة القيادة التنفيذية مؤشرات المدير رئيس القسم ملخص اداء احصاءات" }); return A; };
+hookOn("palAll", A0 => { const A = A0; if (S.admin) A.unshift({ g:"الصفحات", t:"لوحة القيادة التنفيذية", s:"مؤشرات القسم للمدير", ic:"i-chart", run:() => go("exec"), txt:"لوحة القيادة التنفيذية مؤشرات المدير رئيس القسم ملخص اداء احصاءات" }); return A; }, "add220:_palAll220");
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-exgo],[data-exrd],[data-exref],[data-exsrc]"); if (!t) return; ev.preventDefault();
   if (t.dataset.exgo !== undefined) { const f = EX_GO[t.dataset.exgo]; return f && f(); }
   if (t.dataset.exrd !== undefined) return exRadar(t.dataset.exrd)();

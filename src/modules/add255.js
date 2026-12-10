@@ -230,8 +230,7 @@ document.addEventListener("click", ev => { const t = ev.target.closest?.("[data-
   if (d.agkurl !== undefined) { const pk = LS.get(agkKey(), null); return pk?.url && cpCopy(pk.url).then(ok => toast(ok ? "نُسخ رابط المجلد؛ الصقه في Knowledge داخل Agent Builder" : "تعذّر النسخ")); }
   if (d.agkdl !== undefined) return agkDownload(); });
 
-const _palAll255 = palAll;
-palAll = function(){ const A = _palAll255();
+hookOn("palAll", A0 => { const A = A0;
   A.splice(2, 0, { g:"إجراءات", t:"افتح في وكيل إنجاز", s:"جهّز سؤالك مع سياق الشاشة المصرّح وانسخه للوكيل", ic:"i-spark", run:() => { CPM.tab = "cp"; LS.set("cpm-tab", "cp"); CPM.pane = "chat"; axToggle(true); agtCfg().then(() => agtPrepare("")); }, txt:"وكيل انجاز agent copilot كوبايلت" },
     { g:"إجراءات", t:"إعداد رابط وكيل إنجاز", s:"الصق رابط الوكيل بعد إنشائه، وحزمة المعرفة", ic:"i-spark", run:() => { CPM.tab = "cp"; LS.set("cpm-tab", "cp"); CPM.pane = "status"; AGT.edit = false; axToggle(true); cpmOpen(); }, txt:"وكيل انجاز رابط اعداد agent builder معرفة onedrive" });
-  return A; };
+  return A; }, "add255:_palAll255");

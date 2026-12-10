@@ -6,9 +6,9 @@
    نقطة النداء: afterRender الأساسية في add.js تستدعي hookRun("afterRender", v) أولًا، ثم تعمل الأغلفة القديمة فوقها كما كانت.
    القاعدة من v256: لا أغلفة جديدة على afterRender (اختبار tools/tests/register-256.test.js يمنعها ويقفل العدد الحالي). */
 function hookStore(){ return hookOn.s || (hookOn.s = Object.create(null)); }
-function hookOn(name, fn, key){ if (typeof fn !== "function") throw new TypeError("hookOn: fn"); const L = hookStore()[name] || (hookStore()[name] = []);
+function hookOn(name, fn, key, opt){ if (typeof fn !== "function") throw new TypeError("hookOn: fn"); const L = hookStore()[name] || (hookStore()[name] = []);
   if (key) { const i = L.findIndex(h => h.key === key); if (i >= 0) L.splice(i, 1); }
-  const h = { fn, key:key || null }; L.push(h); return () => { const i = L.indexOf(h); if (i >= 0) L.splice(i, 1); }; }
+  const h = { fn, key:key || null, gate:opt && typeof opt.gate === "function" ? opt.gate : null }; L.push(h); return () => { const i = L.indexOf(h); if (i >= 0) L.splice(i, 1); }; }
 function hookRun(name, ...a){ const L = hookStore()[name]; if (!L || !L.length) return 0; let n = 0;
   for (const h of L.slice()) { try { h.fn(...a); n++; } catch (e) { try { logErr("hook:" + name + (h.key ? ":" + h.key : ""), e); } catch (_) { /* المسجّل نفسه غير متاح أثناء الإقلاع المبكر */ } } }
   return n; }
@@ -18,6 +18,17 @@ function hookRun(name, ...a){ const L = hookStore()[name]; if (!L || !L.length) 
 function hookRunRev(name, ...a){ const L = hookStore()[name]; if (!L || !L.length) return 0; let n = 0;
   for (const h of L.slice().reverse()) { try { h.fn(...a); n++; } catch (e) { try { logErr("hook:" + name + (h.key ? ":" + h.key : ""), e); } catch (_) { /* المسجّل نفسه غير متاح أثناء الإقلاع المبكر */ } } }
   return n; }
+/* ARC-02 (B14، 10/12/2026): بقية السلاسل. boot9 كلها «السابق ثم post» ⇒ hookRun("boot9") في آخر boot9 الأساسية (add.js).
+   priorities وpalAll كلها «A = السابق(); عدّل A؛ return A» ⇒ تحويلات متتابعة: hookPipe(name, base) تشغّل الأساس ثم كل hook بترتيب
+   التسجيل وتمرّر ناتجه للتالي، وهو ترتيب السلسلة القديمة حرفيًا (الأقدم أقرب للأساس). hook يرمي يُسجَّل ويُتجاوز ويبقى الناتج السابق.
+   البوابة (gate): غلاف التخزين المؤقت القديم في add235 كان يعيد نسخته المخزنة دون استدعاء ما تحته؛ hookOn(name, fn, key, { gate }) يحفظ ذلك:
+   تُقيَّم البوابات من الأحدث إلى الأقدم قبل الأساس، وأول بوابة تعيد قيمة تُستأنف السلسلة بعدها مباشرة (لا الأساس ولا ما قبلها). */
+function hookPipe(name, base){ const L = (hookStore()[name] || []).slice(); let i = 0, v, hit = false;
+  for (let g = L.length - 1; g >= 0 && !hit; g--) if (L[g].gate) { let c; try { c = L[g].gate(); } catch (e) { try { logErr("hook:" + name + ":gate", e); } catch (_) { /* المسجّل غير متاح */ } }
+    if (c !== undefined) { v = c; i = g + 1; hit = true; } }
+  if (!hit) v = base();
+  for (; i < L.length; i++) { const h = L[i]; try { v = h.fn(v); } catch (e) { try { logErr("hook:" + name + (h.key ? ":" + h.key : ""), e); } catch (_) { /* المسجّل نفسه غير متاح أثناء الإقلاع المبكر */ } } }
+  return v; }
 
 /* SEC-13 (جزء الواجهة): مرفقات الطلب تُفتح فقط إن كان مسارها من مجلد الطلب نفسه (أو مرفق بوابة/زيارة بالصيغة المعروفة)
    وكان الطلب في نطاق قسم المستخدم. الخادم هو الحكم النهائي (سياسة المخزن في الترحيل الخاص 30_sec13)، وهذا دفاع إضافي

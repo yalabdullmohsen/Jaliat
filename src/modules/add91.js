@@ -8,10 +8,9 @@ const _openLink91 = openLink;
 openLink = function(h){ const s = String(h || "").replace(/^#/, ""); if (s.startsWith("pact:")) { closeDrawer(); return setTimeout(() => permitForm({ act_id:s.slice(5) }), 60); } return _openLink91(h); };
 
 /* «المطلوب منك الآن»: موافقة واحدة تحتاج تصريحًا تفتح نموذجها مباشرة بدل صفحة التصاريح */
-const _prio91 = priorities;
-priorities = function(){ const P = _prio91(); if (!canPermit()) return P; const L = permitNeeds();
+hookOn("priorities", P0 => { const P = P0; if (!canPermit()) return P; const L = permitNeeds();
   if (L.length === 1) { const it = P.find(p => p.act?.go === "permits" && /تحتاج تصريح/.test(p.t)); if (it) { const e = L[0].e; it.s = `${e.lect || "—"} · ${e.mosName || ""}`; it.act = { open:"#pact:" + e.id, l:"إصدار التصريح" }; } }
-  return P; };
+  return P; }, "add91:_prio91");
 
 /* بطاقة النشاط: إن وصلت موافقته ولم يصدر تصريحه يظهر زر الإصدار أعلاها */
 const _actForm91 = actForm;

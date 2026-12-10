@@ -13,8 +13,7 @@ const _render26 = render;
 render = function(){ const r = _render26.apply(this, arguments); if (S.view === "changes" && S.seen) { const ks = (typeof CHANGELOG !== "undefined" ? CHANGELOG : []).map(c => "c-" + c[0]).filter(k => !S.seen.has(k)); if (ks.length) setTimeout(() => markSeen(ks), 1500); } return r; };
 const _nfCard26 = nfCard;
 nfCard = function(){ const h = _nfCard26(); return h ? h.replace('<button type="button" class="btn btn-ghost" data-nfall>', '<button type="button" class="btn btn-ghost" data-go="changes">كل التحديثات</button><button type="button" class="btn btn-ghost" data-nfall>') : h; };
-const _palAll26 = palAll;
-palAll = function(){ const A = _palAll26(); A.push({ g:"إجراءات", t:"سجل التحديثات", s:"كل ما أُضيف وعُدّل في النظام", ic:"i-log", run:() => go("changes"), txt:"تحديثات جديد ما الجديد سجل" }); return A; };
+hookOn("palAll", A0 => { const A = A0; A.push({ g:"إجراءات", t:"سجل التحديثات", s:"كل ما أُضيف وعُدّل في النظام", ic:"i-log", run:() => go("changes"), txt:"تحديثات جديد ما الجديد سجل" }); return A; }, "add26:_palAll26");
 /* assistant knows the newest parts too */
 const _answer26 = answer;
 answer = function(q){ const t = norm(q); const R = (title, items, extra) => ({ title, items:items || [], extra:extra || "" });

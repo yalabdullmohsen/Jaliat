@@ -19,10 +19,9 @@ vInbox = function(){ let h = _vInbox53();
   for (const r of S.reqs) { if (!OPEN_ST(r.status) || !r.created_at) continue; const d = rqAge(r);
     h = h.replace(`data-rq="${r.id}"><div class="rq-h">`, `data-rq="${r.id}"><div class="rq-h"><span class="chip ${d > 10 ? "bad" : d > 5 ? "warn" : ""}" title="منذ وصول الطلب">${arAgoDays(d)}</span>`); }
   return h; };
-const _prio53 = priorities;
-priorities = function(){ const P = _prio53(); const L = S.reqs.filter(r => OPEN_ST(r.status) && r.created_at && rqAge(r) > 5);
+hookOn("priorities", P0 => { const P = P0; const L = S.reqs.filter(r => OPEN_ST(r.status) && r.created_at && rqAge(r) > 5);
   if (L.length && S.canWrite) P.push({ w:91, k:"bad", t:`${arCount(L.length, "طلب", { tail:"منسق" })} تجاوز 5 أيام دون إنجاز`, s:L.slice(0, 2).map(r => (r.data?.comm || r.data?.org || "طلب") + " منذ " + arCount(rqAge(r), "يوم", { acc:1 })).join(" · "), act:{ go:"inbox", l:"الطلبات" } });
-  return P.sort((a, b) => b.w - a.w); };
+  return P.sort((a, b) => b.w - a.w); }, "add43:_prio53");
 
 /* ---------- analytics of coordinators' monthly reports ---------- */
 function crAnalytics(){
@@ -44,7 +43,7 @@ function crAnalytics(){
 /* ---------- sermon recordings (from the coordinators' portal) ---------- */
 S.srecs = []; S.ftopics = [];
 async function srecLoad(){ sb.from("friday_topics").select("*").order("fri", { ascending:false }).limit(30).then(({ data }) => { S.ftopics = data || []; if (S.view === "sermrec" && $("#drawer").hidden) render(); }); const { data } = await sb.from("sermon_recs").select("*").neq("comm", "__test__").order("created_at", { ascending:false }).limit(300); S.srecs = data || []; }
-const _boot9s53 = boot9; boot9 = function(){ _boot9s53(); srecLoad().then(() => { if ($("#drawer").hidden && ["sermrec", "home"].includes(S.view)) render(); }); };
+hookOn("boot9", () => { srecLoad().then(() => { if ($("#drawer").hidden && ["sermrec", "home"].includes(S.view)) render(); }); }, "add43:_boot9s53");
 const SREC_ST = { new:["بانتظار التفريغ", ""], working:["جارٍ التفريغ والترجمة", "warn"], done:["مترجمة", "ok"], error:["تعذّرت الترجمة", "bad"], waiting_key:["الترجمة غير مفعّلة", "warn"] };
 const kwT = d => d ? new Date(d).toLocaleTimeString("ar-KW-u-nu-latn", { hour:"numeric", minute:"2-digit", second:"2-digit", hour12:true, timeZone:"Asia/Kuwait" }) : "—";
 const kwD = d => d ? `${new Date(d).toLocaleDateString("ar-KW-u-nu-latn", { weekday:"long", timeZone:"Asia/Kuwait" })} ${fmt(new Date(d).toLocaleDateString("en-CA", { timeZone:"Asia/Kuwait" }))}` : "—";
@@ -109,9 +108,8 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
     return srPlay(data.signedUrl, r, $("#sra-" + r.id)); }
   if (D.srok) { const id = D.srok, note = $("#srn-" + id)?.value.trim() || null; const { error } = await sb.from("sermon_recs").update({ reviewed_by:S.me?.id, reviewed_at:new Date().toISOString(), review_note:note }).eq("id", id); if (error) return writeFail(error); await srecLoad(); render(); return toast("سُجّل الاطلاع"); }
   if (D.srretry) { const { error } = await sb.rpc("staff_sermon_retry", { p_id:D.srretry }); if (error) return writeFail(error); toast("أُعيد إرسالها للترجمة"); setTimeout(async () => { await srecLoad(); render(); }, 4000); } });
-const _prio53s = priorities;
-priorities = function(){ const P = _prio53s(); const n = S.srecs.filter(r => !r.reviewed_at).length;
-  if (n) P.push({ w:60, k:"gold", t:`${n} تسجيل خطبة لم يُطّلع عليه`, s:"من بوابة إنجاز، مع الترجمة العربية", act:{ go:"sermrec", l:"استماع" } }); return P.sort((a, b) => b.w - a.w); };
+hookOn("priorities", P0 => { const P = P0; const n = S.srecs.filter(r => !r.reviewed_at).length;
+  if (n) P.push({ w:60, k:"gold", t:`${n} تسجيل خطبة لم يُطّلع عليه`, s:"من بوابة إنجاز، مع الترجمة العربية", act:{ go:"sermrec", l:"استماع" } }); return P.sort((a, b) => b.w - a.w); }, "add43:_prio53s");
 
 
 /* the week's official sermon topic: sermons are compared against it automatically */

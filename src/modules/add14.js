@@ -193,8 +193,8 @@ runAction = async function(a){ if (a.op !== "add_task") return _runAction14(a);
 const _sysMd14 = sysMarkdown; sysMarkdown = function(){ let out = _sysMd14(); out += `\n\n## الموظفون (لإسناد المهام)\n${S.profiles.filter(p => p.active).map(p => `- ${p.name || p.username} (${p.role === "admin" ? "مدير" : p.role === "editor" ? "محرر" : "مشاهد"})`).join("\n")}`;
   const T = S.tasks.filter(t => TK_OPEN.includes(t.status)); if (T.length) out += `\n\n## المهام المفتوحة (${T.length})\n| الرقم | المهمة | المكلّف | الموعد | الحالة |\n|---|---|---|---|---|\n` + T.map(t => `| م-${t.no} | ${t.title.replace(/\|/g, "/")} | ${pname(t.assignee)} | ${t.due ? fmt(t.due) : "—"} | ${t.status}${late(t) ? " (متأخرة)" : ""} |`).join("\n"); return out; };
 const _alerts14 = alerts; alerts = function(){ const A = _alerts14(); const mine = S.tasks.filter(t => t.assignee === S.me?.id && TK_OPEN.includes(t.status)); if (mine.length) A.unshift({ k:mine.some(late) ? "bad" : "gold", t:`${arCount(mine.length, "مهمة", { adj:"مفتوح" })} عليك${mine.some(late) ? ` (${mine.filter(late).length} متأخرة)` : ""}`, go:"tasks" }); return A; };
-const _palAll14 = palAll; palAll = function(){ const A = _palAll14(); if (S.admin) A.unshift({ g:"إجراءات", t:"إسناد مهمة لموظف", s:"", ic:"i-plus", run:() => taskForm(), txt:"مهمه اسناد تكليف موظف" }); A.unshift({ g:"إجراءات", t:"مهامي وإنجازاتي", s:"", ic:"i-list", run:() => go("tasks"), txt:"مهامي انجازاتي مهام" });
-  for (const t of S.tasks.slice(0, 150)) A.push({ g:"المهام", t:`م-${t.no} ${t.title}`, s:[t.status, pname(t.assignee)].join(" · "), ic:"i-list", run:() => { go("tasks"); taskForm(t.id); }, txt:[t.title, t.details, pname(t.assignee), t.no].join(" ") }); return A; };
+hookOn("palAll", A0 => { const A = A0; if (S.admin) A.unshift({ g:"إجراءات", t:"إسناد مهمة لموظف", s:"", ic:"i-plus", run:() => taskForm(), txt:"مهمه اسناد تكليف موظف" }); A.unshift({ g:"إجراءات", t:"مهامي وإنجازاتي", s:"", ic:"i-list", run:() => go("tasks"), txt:"مهامي انجازاتي مهام" });
+  for (const t of S.tasks.slice(0, 150)) A.push({ g:"المهام", t:`م-${t.no} ${t.title}`, s:[t.status, pname(t.assignee)].join(" · "), ic:"i-list", run:() => { go("tasks"); taskForm(t.id); }, txt:[t.title, t.details, pname(t.assignee), t.no].join(" ") }); return A; }, "add14:_palAll14");
 
 /* =============== Copilot bridge card: only for devices that don't have it =============== */
 const isEdge = /Edg\//.test(navigator.userAgent), extUrl = isEdge ? "edge://extensions" : "chrome://extensions";
@@ -222,10 +222,8 @@ vCopilot = function(){
 };
 
 /* =============== wiring =============== */
-const _boot9n = boot9;
-boot9 = function(){ _boot9n();
-  Promise.all([loadNtf(), loadPrefs(), loadTasks(), pushSync(false)]).then(() => { liveNtf(); liveTasks(); bellRefresh(); navBadge(); if ($("#drawer").hidden && S.view === "tasks") render(); const h = location.hash.slice(1); if (h.includes(":")) setTimeout(() => openLink(h), 300); });
-};
+hookOn("boot9", () => {   Promise.all([loadNtf(), loadPrefs(), loadTasks(), pushSync(false)]).then(() => { liveNtf(); liveTasks(); bellRefresh(); navBadge(); if ($("#drawer").hidden && S.view === "tasks") render(); const h = location.hash.slice(1); if (h.includes(":")) setTimeout(() => openLink(h), 300); });
+}, "add14:_boot9n");
 document.addEventListener("click", async ev => {
   const t = ev.target.closest("button,[data-task],[data-tkp]"); if (!t) return; const D = t.dataset;
   if (D.btab) { S.bellTab = D.btab; $("#bell-pop")?.remove(); return bellOpen(); }

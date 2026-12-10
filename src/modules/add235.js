@@ -95,10 +95,8 @@ function sxSig(){
   const L = [S.E, S.permits, S.tasks, S.bks, S.wq, S.pacc, S.psign, S.reqs, S.coords, S.mosques, S.comms, S.docs, S.profiles];
   return L.map(o => sxId(o) + "." + (o?.length ?? "")).join("|") + "|" + [S.khatibs?.size, S.notes?.size, S.canWrite, S.admin, S.view, typeof isDark === "function" && isDark()].join("|");
 }
-const _palAll235 = palAll;
-palAll = function(){
-  const sig = sxSig(); if (SX.cache && SX.sig === sig) return SX.cache;
-  const A = _palAll235(); SX.builds++;
+/* ARC-02 (B14): بوابة التخزين المؤقت: التوقيع يُحسب قبل الأساس كما كان، وعند تطابقه تُعاد النسخة المخزنة وتُستأنف السلسلة بعدها */
+hookOn("palAll", A => { SX.builds++;
   /* المهام: كلها لا الأولى فقط، برقمها للفتح المباشر */
   const tSeen = new Set();
   for (const x of A) if (x.g === "المهام") { const t = (S.tasks || []).find(k => x.t.startsWith(`م-${k.no} `)); if (t) { tSeen.add(t.id); x.ids = [`م-${t.no}`, `م${t.no}`]; x.s = ["مهمة", x.s, t.due ? "الاستحقاق " + fmt(t.due) : ""].filter(Boolean).join(" · "); } }
@@ -111,8 +109,8 @@ palAll = function(){
     A.push({ g:"حجوزات القاعات", t:`${b.data?.title || "حجز"}، ${typeof hallName === "function" ? hallName(b.hall) : b.hall}`, s:["حجز", fmt(b.day), b.status].filter(Boolean).join(" · "), ic:"i-hall", run:() => openLink("bk:" + b.id), txt:[b.data?.title, b.data?.comm, b.data?.type, b.data?.watheqa_no, b.status, typeof hallName === "function" ? hallName(b.hall) : ""].join(" "), ids:[b.data?.watheqa_no].filter(Boolean) });
   /* لا رقم مدني ولا آيبان في أي نص معروض (المطابقة بالأرقام تبقى في ids غير المعروضة) */
   for (const x of A) { x.t = sxMask(x.t); if (x.s) x.s = sxMask(x.s); x._n = null; }
-  SX.cache = A; SX.sig = sig; return A;
-};
+  SX.cache = A; SX.sig = SX.sig1; return A;
+}, "add235:_palAll235", { gate:() => { const sig = SX.sig1 = sxSig(); return SX.cache && SX.sig === sig ? SX.cache : undefined; } });
 /* تطبيع كل عنصر مرة واحدة ويُحفظ معه */
 function sxPrep(x){
   const tw = sWords(x.t), all = sWords(x.t + " " + (x.txt || "") + " " + (x.s || ""));
@@ -322,5 +320,4 @@ document.addEventListener("click", ev => {
   if (D.rbload !== undefined) { const x = rbSaved()[+D.rbload]; if (!x) return; Object.assign(RB, { src:x.src, preset:x.preset, from:x.from, to:x.to, grp:x.grp, comm:x.comm, st:x.st, q:x.q, name:x.name }); RB.res = null; return rbRun(false); }
   if (D.rbdel !== undefined) { const L = rbSaved(); const x = L[+D.rbdel]; if (!x) return; uiConfirm(`حذف التقرير المحفوظ «${x.name}»؟ (الإعدادات فقط، لا تُحذف أي بيانات)`, { danger:true, ok:"حذف", title:"حذف تقرير محفوظ" }).then(ok => { if (!ok) return; L.splice(+D.rbdel, 1); rbStore(L); render(); }); }
 });
-const _palAll235b = palAll;
-palAll = function(){ const A = _palAll235b(); if (!A.some(x => x._rb)) A.unshift({ g:"إجراءات", t:"منشئ التقارير", s:"تقرير حسب الجالية أو الشهر أو الحالة مع مقارنة وتصدير", ic:"i-chart", run:() => go("rbuild"), txt:"منشئ التقارير تقرير مخصص مقارنه تصدير اكسل طباعه احصاء", _rb:true }); return A; };
+hookOn("palAll", A0 => { const A = A0; if (!A.some(x => x._rb)) A.unshift({ g:"إجراءات", t:"منشئ التقارير", s:"تقرير حسب الجالية أو الشهر أو الحالة مع مقارنة وتصدير", ic:"i-chart", run:() => go("rbuild"), txt:"منشئ التقارير تقرير مخصص مقارنه تصدير اكسل طباعه احصاء", _rb:true }); return A; }, "add235:_palAll235b");

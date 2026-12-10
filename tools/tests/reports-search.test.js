@@ -65,7 +65,8 @@ test("الحفظ آمن: إعدادات فقط، أنواع محددة، ونص 
 });
 
 test("الوحدة: أغلفة، جلب كامل يرفض الناقص، لا أعمدة مالية أو شخصية، وترويسة الجهة", () => {
-  for (const f of ["palAll", "render", "openLink", "openPal"]) assert.match(js, new RegExp(`const _${f}235b? = ${f};\\s*\\n?${f} = function`), f);
+  for (const f of ["render", "openLink", "openPal"]) assert.match(js, new RegExp(`const _${f}235b? = ${f};\\s*\\n?${f} = function`), f);
+  assert.match(js, /hookOn\("palAll", A => \{[\s\S]*?\}, "add235:_palAll235", \{ gate:/, "بوابة التخزين المؤقت عبر السجل (ARC-02)"); assert.match(js, /hookOn\("palAll", A0 => \{[\s\S]*?\}, "add235:_palAll235b"/);
   assert.match(js, /palScore = function/); assert.match(js, /palRender = function/);
   assert.match(js, /SX\.cache && SX\.sig === sig/, "الفهرس يُبنى مرة ويعاد عند التغير فقط");
   assert.match(js, /sbAll\(Q\.t/); assert.match(js, /r\.complete === false\) throw/);

@@ -71,12 +71,11 @@ async function ksResAdd(){ const comm = $("#ksr-c")?.value, name = $("#ksr-n")?.
 async function ksResDel(id){ const { error } = await sb.from("khatib_reserve").delete().eq("id", id); if (error) return writeFail(error); KS.reserve = KS.reserve.filter(r => r.id !== id); render(); toast("حُذف من الاحتياط"); }
 
 /* تنبيه عاجل: جمعة قادمة (خلال 7 أيام) فيها مسجد بلا خطيب بعد اعتذار */
-const _prio101 = priorities;
-priorities = function(){ const P = _prio101(); if (!S.canWrite) return P; const next = fsFris()[0]; if (!next || diffDays(TODAY, next) > 7) return P;
+hookOn("priorities", P0 => { const P = P0; if (!S.canWrite) return P; const next = fsFris()[0]; if (!next || diffDays(TODAY, next) > 7) return P;
   const L = [...KS.swaps.values()].filter(s => s.fri === next && !s.sub_name && !SR.rows.has(s.fri + "|" + s.kh_id));
   if (L.length) P.push({ w:99, k:"bad", t:`عاجل: ${arCount(L.length, "مسجد")} بلا خطيب في جمعة ${fmt(next)} بعد اعتذار`, s:L.map(s => S.khatibs.get(s.kh_id)?.mosque || "").filter(Boolean).join("، "), act:{ go:"fsched", l:"استبدال الآن" } });
-  return P.sort((a, b) => b.w - a.w); };
-const _boot9101 = boot9; boot9 = function(){ _boot9101(); ksLoad().then(() => { if ($("#drawer").hidden) render(); }); };
+  return P.sort((a, b) => b.w - a.w); }, "add101:_prio101");
+hookOn("boot9", () => { ksLoad().then(() => { if ($("#drawer").hidden) render(); }); }, "add101:_boot9101");
 /* ملف الخطيب: خطبه الملغاة بالاستبدال وسببها تبقى في سجله */
 const _personActs101 = personActs;
 personActs = function(o){ _personActs101(o); const me = lectNames(o.name || ""), L = [...KS.swaps.values()].filter(s => sameLect(lectNames(s.orig_name || ""), me)).sort((a, b) => b.fri.localeCompare(a.fri));

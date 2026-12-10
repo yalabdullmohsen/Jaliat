@@ -9,7 +9,7 @@ function attIcon(){ const sp = document.querySelector("svg symbol")?.parentEleme
   const b = document.getElementById("ocr-top"); if (!b) return; b.title = "إرفاق ملف أو صورة، يقرؤه Copilot ويضعه في مكانه"; b.setAttribute("aria-label", "إرفاق");
   b.innerHTML = `<svg><use href="#i-clip"/></svg><span>إرفاق</span>`; }
 attIcon();
-const _boot960 = boot9; boot9 = function(){ _boot960(); attIcon(); };
+hookOn("boot9", () => { attIcon(); }, "add60:_boot960");
 
 /* ===== ما تعلّمه Copilot: قواعد مشتركة لكل الموظفين ===== */
 const LRN = { list:null };

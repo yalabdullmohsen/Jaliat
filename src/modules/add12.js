@@ -142,11 +142,10 @@ const _alerts12 = alerts;
 alerts = function(){ const A = _alerts12(); const t = bkLive().filter(b => b.day === TODAY); const tent = bkLive().filter(b => b.status === "مبدئي" && b.day >= TODAY && b.day <= addDays(TODAY, 7));
   if (tent.length) A.splice(1, 0, { k:"warn", t:`${arCount(tent.length, "حجز", { tail:"قاعة", adj:"مبدئي" })} يحتاج تأكيد هذا الأسبوع`, go:"halls" });
   A.push({ k:"ok", t:`${arCount(t.length, "حجز", { tail:"قاعة" })} اليوم`, s:t.map(b => `${HALLS.find(h => h.id === b.hall)?.name} ${t12(b.t_from)}`).join("، "), go:"halls" }); return A; };
-const _palAll12 = palAll;
-palAll = function(){ const A = _palAll12(); if (S.canWrite) A.unshift({ g:"إجراءات", t:"حجز قاعة", s:"ثنيان الغانم · المسجد الكبير", ic:"i-hall", run:() => bkForm(), txt:"حجز قاعه مسرح ثنيان الغانم المسجد الكبير النساء الاداره" });
+hookOn("palAll", A0 => { const A = A0; if (S.canWrite) A.unshift({ g:"إجراءات", t:"حجز قاعة", s:"ثنيان الغانم · المسجد الكبير", ic:"i-hall", run:() => bkForm(), txt:"حجز قاعه مسرح ثنيان الغانم المسجد الكبير النساء الاداره" });
   for (const b of bkLive().filter(x => x.day >= TODAY).slice(0, 100)) A.push({ g:"حجوزات القاعات", t:`${b.data?.title || "حجز"}، ${HALLS.find(h => h.id === b.hall)?.name}`, s:`${fmt(b.day)} · ${bkSpan(b)}`, ic:"i-hall", run:() => bkForm(b.id), txt:[b.data?.title, b.data?.comm, b.data?.coord, hallName(b.hall)].join(" ") });
-  return A; };
-const _boot9h = boot9; boot9 = function(){ _boot9h(); loadBks().then(() => { liveBks(); bellRefresh(); if (S.view === "halls" && $("#drawer").hidden) render(); }); };
+  return A; }, "add12:_palAll12");
+hookOn("boot9", () => { loadBks().then(() => { liveBks(); bellRefresh(); if (S.view === "halls" && $("#drawer").hidden) render(); }); }, "add12:_boot9h");
 
 document.addEventListener("click", async ev => {
   const t = ev.target.closest("button"); if (!t) return; const D = t.dataset;

@@ -306,11 +306,10 @@ render = function(){ if (S.view !== "depthead" && S.view !== "deptperm") return 
 hookOn("afterRender", v => {
   if (!DH.asked && S.me?.role === "admin") { DH.asked = true; dhCap().catch(e => logErr("dh:cap", e)); }
   dhNav(v); }, "add291:nav");
-const _palAll281 = palAll;
-palAll = function(){ const A = _palAll281().filter(x => x.t !== TITLES.depthead && x.t !== TITLES.deptperm); if (dhOn()) A.unshift(
+hookOn("palAll", A0 => { const A = A0.filter(x => x.t !== TITLES.depthead && x.t !== TITLES.deptperm); if (dhOn()) A.unshift(
     { g:"الصفحات", t:"لوحة رئيس القسم", s:"ما ينتظر قرارك ومؤشرات القسم", ic:"i-chart", run:() => go("depthead"), txt:"لوحة رئيس القسم مؤشرات اعتماد أعباء" },
     { g:"الصفحات", t:"الموظفون والصلاحيات", s:"صلاحيات موظفي القسم والمنح المؤقت والتفويض", ic:"i-users", run:() => go("deptperm"), txt:"الموظفون الصلاحيات منح مؤقت تفويض إجازة مجموعات سجل" });
-  return A; };
+  return A; }, "add291:_palAll281");
 /* إعادة رسم جزء القائمة فقط عند البحث، فلا يفقد الحقل تركيزه */
 document.addEventListener("input", ev => { const t = ev.target;
   if (t.id === "dh-q") { DH.q = t.value; const lp = $("#dh-lp"); if (lp) lp.innerHTML = dhList(); } // xss-allow: dhList تهرّب كل قيمة

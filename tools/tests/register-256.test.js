@@ -78,3 +78,49 @@ test("ARC-02 (B13): التحويل إلى pre/chain يطابق ترتيب سلس
     const t = read(f); assert.ok(!/(^|[^.\w])afterRender\s*=(?!=)/.test(t.replace(/typeof afterRender === "function"/g, "")), `${f}: إعادة تعريف afterRender؛ استخدم hookOn("afterRender:chain", fn, key)`); }
 });
 
+
+/* ARC-02 (B14، 10/12/2026): بقية السلاسل boot9 وpriorities وpalAll (100 غلاف) صارت سجلًا. ترتيب السلسلة القديمة (من البناء قبل التحويل، 34eff6e)
+   مثبّت هنا، والبناء الحالي يجب أن يسجّل الحلقات بالترتيب نفسه حرفيًا. الإثبات الحي في المتصفح: tools/e2e/arc02-order.e2e.js */
+const LEGACY_ORDER = {
+  boot9: "_boot9b _boot9c _boot9s _boot9x _boot9h _boot9b13 _boot9n _boot9q _boot9w _boot9wa _boot9w20 _boot9xl22 _boot9a _boot9nf24 _boot9c25 _boot9r28 _boot9v29 _boot9tkr30 _boot9s49 _boot9s50 _boot9s50b _boot9s53 _boot9s54 _boot959 _boot961 _boot9s72 _boot9s73 _boot960 _boot70 _boot9101 _boot9h185 _boot9s186 _boot9s188 _boot9kt _boot9300",
+  priorities: "_prio15 _prio17 _prio18 _prio19 _prio23 _prio25 _prio28 _prio29 _prio30 _prio34 _prio37 _prio39 _prio49 _prio50 _prio50s _prio53 _prio53s _prio54 _prio58 _prio72 _prio85 _prioSoon _prio93 _prio97 _prio87 _prio91 _prio101 _prio186 _prio187 _prio188 _prio200",
+  palAll: "_palAll2 _palAll5 _palAll9 _palAll11 _palAll12 _palAll14 _palAll15 _palAll15q _palAll17 _palAll18 _palAll23 _palAll25 _palAll26 _palAll27 _palAll28 _palAll29 _palAll58 _palAll97 _palAll206 _palAll211 _palAll216 _palAll217 _palAll220 _palAll221 _palAll231 _palAll232 _palAll233 _palAll235 _palAll235b _palAll246 _palAll254 _palAll255 _palAll290 _palAll281" };
+
+test("ARC-02 (B14): لا غلاف ولا إعادة تعريف لـ boot9/priorities/palAll، والبناء يسجّل حلقاتها بترتيب السلسلة القديمة حرفيًا", () => {
+  for (const f of fs.readdirSync(MOD).filter(f => /^add\d*\.js$/.test(f))) { const t = read(f);
+    for (const n of ["boot9", "priorities", "palAll"]) {
+      assert.ok(!new RegExp(`(^|[^.\\w])${n}\\s*=(?!=)`).test(t), `${f}: إعادة تعريف ${n}؛ استخدم hookOn("${n}", fn, key)`);
+      assert.ok(!new RegExp(`=\\s*${n}\\s*;`).test(t), `${f}: حفظ ${n} لغلافها`); } }
+  assert.match(read("add.js"), /function boot9\(\)\{[^\n]*hookRun\("boot9"\); \}/);
+  assert.match(read("add.js"), /function palAll\(\)\{ return hookPipe\("palAll", palBase\); \}/);
+  assert.match(read("add15.js"), /function priorities\(\)\{ return hookPipe\("priorities", prioBase\); \}/);
+  const app = fs.readFileSync(path.join(ROOT, "app.js"), "utf8");
+  for (const [n, want] of Object.entries(LEGACY_ORDER)) {
+    const got = [...app.matchAll(new RegExp(`hookOn\\("${n}",[\\s\\S]*?"add\\d+:(_\\w+)"`, "g"))].map(m => m[1]).join(" ");
+    assert.equal(got, want, `ترتيب ${n} في app.js يخالف السلسلة القديمة`); }
+});
+
+test("ARC-02 (B14): hookPipe يطابق سلسلة أغلفة التحويل القديمة حرفيًا (الترتيب، الناتج، بوابة التخزين المؤقت)، وhook يرمي لا يكسر البقية", () => {
+  const run = code => { const L = [], c = ctx(); vm.runInContext(code, Object.assign(c, { L })); return { L, c }; };
+  /* القديم: أساس ثم أغلفة A = prev(); push؛ والثالث غلاف تخزين مؤقت يتجاوز ما تحته عند تطابق التوقيع */
+  const legacy = run(`let base = () => { L.push("base"); return ["b"]; }, pal = base, sig = 1; const C = { cache:null, sig:0 };
+    for (const i of [1, 2]) { const p = pal; pal = () => { const A = p(); L.push("h" + i); A.push(i); return A; }; }
+    { const p = pal; pal = () => { const s = sig; if (C.cache && C.sig === s) return C.cache; const A = p(); L.push("memo"); C.cache = A; C.sig = s; return A; }; }
+    for (const i of [4, 5]) { const p = pal; pal = () => { const A = p().filter(x => x !== 2); L.push("h" + i); A.push(i); return A; }; }
+    this.R = [pal(), pal()]; sig = 2; this.R.push(pal());`);
+  const now = run(`const C = { cache:null, sig:0 }; let sig = 1; const base = () => { L.push("base"); return ["b"]; };
+    for (const i of [1, 2]) hookOn("p", A => { L.push("h" + i); A.push(i); return A; }, "k" + i);
+    hookOn("p", A => { L.push("memo"); C.cache = A; C.sig = C.s1; return A; }, "m", { gate:() => { const s = C.s1 = sig; return C.cache && C.sig === s ? C.cache : undefined; } });
+    for (const i of [4, 5]) hookOn("p", A0 => { const A = A0.filter(x => x !== 2); L.push("h" + i); A.push(i); return A; }, "k" + i);
+    this.R = [hookPipe("p", base), hookPipe("p", base)]; sig = 2; this.R.push(hookPipe("p", base));`);
+  assert.deepEqual(now.L, legacy.L);
+  assert.deepEqual(JSON.parse(JSON.stringify(now.c.R)), JSON.parse(JSON.stringify(legacy.c.R)));
+  assert.deepEqual(legacy.L, ["base", "h1", "h2", "memo", "h4", "h5", "h4", "h5", "base", "h1", "h2", "memo", "h4", "h5"]);
+  /* boot9: أساس ثم post بترتيب التسجيل */
+  const b0 = run(`let b = () => L.push("base"); for (const i of [1, 2, 3]) { const p = b; b = () => { p(); L.push("p" + i); }; } b();`);
+  const b1 = run(`for (const i of [1, 2, 3]) hookOn("boot9", () => L.push("p" + i), "b" + i); L.push("base"); hookRun("boot9");`);
+  assert.deepEqual(b1.L, b0.L);
+  /* hook يرمي: يُسجَّل ويُتجاوز ويستمر الباقي على الناتج السابق */
+  const e = run(`hookOn("q", A => { A.push(1); return A; }, "a"); hookOn("q", () => { throw new Error("x"); }, "bad"); hookOn("q", A => { A.push(3); return A; }, "c"); this.R = hookPipe("q", () => []);`);
+  assert.deepEqual([...e.c.R], [1, 3]); assert.deepEqual(e.c.logged, ["hook:q:bad:x"]);
+});

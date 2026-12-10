@@ -82,13 +82,11 @@ async function arDecide(id, ok, btn){
   closeDrawer(); toast(ok ? "أُنشئ الحساب ✓، يقدر صاحبه يدخل الآن" : "رُفض الطلب"); if (/مسبقًا/.test("")) {}; if (ok) loadProfiles?.(); render();
 }
 let arCh = null;
-const _boot9a = boot9;
-boot9 = function(){ _boot9a(); if (!isOwner()) return; loadAcctReqs().then(() => { if ($("#drawer").hidden && ["users", "home"].includes(S.view)) render(); });
-  if (arCh) sb.removeChannel(arCh); arCh = sb.channel("acr").on("postgres_changes", { event:"*", schema:"public", table:"account_requests" }, () => loadAcctReqs().then(() => { if ($("#drawer").hidden && ["users", "home"].includes(S.view)) render(); })).subscribe(); };
+hookOn("boot9", () => { if (!isOwner()) return; loadAcctReqs().then(() => { if ($("#drawer").hidden && ["users", "home"].includes(S.view)) render(); });
+  if (arCh) sb.removeChannel(arCh); arCh = sb.channel("acr").on("postgres_changes", { event:"*", schema:"public", table:"account_requests" }, () => loadAcctReqs().then(() => { if ($("#drawer").hidden && ["users", "home"].includes(S.view)) render(); })).subscribe(); }, "add23:_boot9a");
 const _vUsers23 = vUsers;
 vUsers = function(){ return arPanel() + _vUsers23(); };
-const _prio23 = priorities;
-priorities = function(){ const P = _prio23(); const n = isOwner() ? arPending().length : 0; if (n) P.push({ w:97, k:"gold", t:`${arCount(n, "طلب", { tail:"إنشاء حساب" })} بانتظار موافقتك`, s:arPending().map(r => r.name).join("، "), act:{ go:"users", l:"مراجعة" } }); return P.sort((a, b) => b.w - a.w); };
+hookOn("priorities", P0 => { const P = P0; const n = isOwner() ? arPending().length : 0; if (n) P.push({ w:97, k:"gold", t:`${arCount(n, "طلب", { tail:"إنشاء حساب" })} بانتظار موافقتك`, s:arPending().map(r => r.name).join("، "), act:{ go:"users", l:"مراجعة" } }); return P.sort((a, b) => b.w - a.w); }, "add23:_prio23");
 const _openLink23 = openLink;
 openLink = function(h){ const s = String(h || "").replace(/^#/, ""); if (s.startsWith("acctreq:")) { const id = s.slice(8); return loadAcctReqs().then(() => { if (S.view !== "users") go("users"); arView(id); }); } return _openLink23(h); };
 
@@ -111,8 +109,7 @@ async function pwSave(btn){
   if (error) return toast(authMsg(error, "تعذّر التغيير"));
   closeDrawer(); toast("تغيّرت كلمة المرور ✓");
 }
-const _palAll23 = palAll;
-palAll = function(){ const A = _palAll23(); A.unshift({ g:"إجراءات", t:"تغيير كلمة المرور", s:"", ic:"i-lock", run:passForm, txt:"تغيير كلمة المرور باسورد" }); return A; };
+hookOn("palAll", A0 => { const A = A0; A.unshift({ g:"إجراءات", t:"تغيير كلمة المرور", s:"", ic:"i-lock", run:passForm, txt:"تغيير كلمة المرور باسورد" }); return A; }, "add23:_palAll23");
 
 document.addEventListener("input", ev => { if (ev.target.id !== "pw-new") return; const v = ev.target.value; const s = (v.length >= 8) + /\d/.test(v) + /[a-zA-Z]/.test(v) + /[^a-zA-Z0-9]/.test(v) + (v.length >= 12);
   const m = $("#pw-meter i"); if (m) { m.style.width = (s * 20) + "%"; m.style.background = s < 2 ? "var(--bad)" : s < 4 ? "var(--warn)" : "var(--ok)"; } const h = $("#pw-hint"); if (h) h.textContent = s < 2 ? "ضعيفة" : s < 4 ? "متوسطة" : "قوية ✓"; });

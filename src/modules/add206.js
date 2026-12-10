@@ -32,6 +32,5 @@ const _vBackups206 = vBackups;
 vBackups = function(){
   return `<div class="panel" style="margin-bottom:12px"><div class="toolbar" style="margin:0"><span class="count">احفظ على جهازك نسخة إكسل من كل البيانات المتاحة لحسابك (وفق صلاحياتك).</span><button class="btn btn-primary" type="button" data-myx>${icon("i-down")} حفظ نسخة من بياناتي</button></div></div>` + _vBackups206();
 };
-const _palAll206 = palAll;
-palAll = function(){ const A = _palAll206(); A.unshift({ g:"إجراءات", t:"حفظ نسخة من بياناتي (إكسل)", s:"كل البيانات المتاحة لحسابك", ic:"i-down", run:myExport, txt:"حفظ نسخه بياناتي تصدير اكسل excel تنزيل نسخ احتياطي" }); return A; };
+hookOn("palAll", A0 => { const A = A0; A.unshift({ g:"إجراءات", t:"حفظ نسخة من بياناتي (إكسل)", s:"كل البيانات المتاحة لحسابك", ic:"i-down", run:myExport, txt:"حفظ نسخه بياناتي تصدير اكسل excel تنزيل نسخ احتياطي" }); return A; }, "add206:_palAll206");
 document.addEventListener("click", ev => { if (ev.target.closest("[data-myx]")) { ev.preventDefault(); myExport(); } });

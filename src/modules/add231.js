@@ -135,11 +135,10 @@ render = function(){ if (S.view !== "myinbox" && S.view !== "oblig") return _ren
   $("#view").innerHTML = S.view === "myinbox" ? vMyInbox() : vOblig(); if (typeof afterRender === "function") afterRender(S.view); };
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender231) */
 hookOn("afterRender:pre", function(v){ ibNav(); }, "add231:ar1:pre"), hookOn("afterRender:chain", function(v){ obEnsure(); ibBadges(); }, "add231:ar1");
-const _palAll231 = palAll;
-palAll = function(){ const A = _palAll231().filter(x => !(x.g === "الصفحات" && ["صندوق عملي", "الالتزامات والاستحقاقات"].includes(x.t))); /* بدل المدخل التلقائي من القائمة: وصف وكلمات بحث */
+hookOn("palAll", A0 => { const A = A0.filter(x => !(x.g === "الصفحات" && ["صندوق عملي", "الالتزامات والاستحقاقات"].includes(x.t))); /* بدل المدخل التلقائي من القائمة: وصف وكلمات بحث */
   A.unshift({ g:"الصفحات", t:"صندوق عملي", s:"كل ما ينتظرك مرتبًا بالأولوية", ic:"i-inbox", run:() => go("myinbox"), txt:"صندوق عملي المطلوب مني مهامي ينتظرني وارد اجراء إجراء" },
     { g:"الصفحات", t:"الالتزامات والاستحقاقات", s:"المتأخر وهذا الأسبوع وهذا الشهر", ic:"i-hourglass", run:() => go("oblig"), txt:"التزامات استحقاقات مواعيد متأخر انتهاء تصاريح مكافآت مهلة" });
-  return A; };
+  return A; }, "add231:_palAll231");
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-ibq],[data-ibo],[data-ibf],[data-obo],[data-obref]"); if (!t) return; ev.preventDefault();
   const D = t.dataset, it = k => WB.list.find(x => x.key === k);
   if (D.ibq !== undefined) { const x = it(D.ibq); if (!x?.q) return; t.disabled = true; return Promise.resolve(x.q.run()).finally(() => { t.disabled = false; }); }

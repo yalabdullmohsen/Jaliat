@@ -96,5 +96,4 @@ answer = function(q){ const t = norm(q);
   }
   return _answer27(q); };
 SUGG.splice(1, 0, ["استعلام", "i-cal", "هل مسجد متاح اليوم بعد المغرب"]);
-const _palAll27 = palAll;
-palAll = function(){ const A = _palAll27(); A.unshift({ g:"إجراءات", t:"استعلام (فحص كتاب أو مسجد أو موعد)", s:"", ic:"i-cal", run:() => go("avail"), txt:"متاح تعارض فاضي مشغول موعد وقت مسجد" }); return A; };
+hookOn("palAll", A0 => { const A = A0; A.unshift({ g:"إجراءات", t:"استعلام (فحص كتاب أو مسجد أو موعد)", s:"", ic:"i-cal", run:() => go("avail"), txt:"متاح تعارض فاضي مشغول موعد وقت مسجد" }); return A; }, "add27:_palAll27");

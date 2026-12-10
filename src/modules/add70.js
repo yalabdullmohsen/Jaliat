@@ -6,7 +6,7 @@ function srecLive(){ try { if (srecCh) sb.removeChannel(srecCh);
     if (p.eventType === "DELETE") S.srecs = S.srecs.filter(x => x.id !== p.old?.id);
     else if (n?.id && n.comm !== "__test__") { const o = S.srecs.find(x => x.id === n.id); S.srecs = [{ ...(o || {}), ...n }, ...S.srecs.filter(x => x.id !== n.id)].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))); }
     if (S.view === "sermrec" && $("#drawer").hidden) render(); }).subscribe(); } catch (e) { logErr("add70:8", e); } }
-const _boot70 = boot9; boot9 = function(){ _boot70(); srecLive(); };
+hookOn("boot9", () => { srecLive(); }, "add70:_boot70");
 /* احتياط إن لم يُفعَّل البث الفوري على الجدول: تحديث كل دقيقة والصفحة مفتوحة */
 setInterval(() => { if (S.view === "sermrec" && !document.hidden && $("#drawer")?.hidden) srecLoad().then(() => { if (S.view === "sermrec" && $("#drawer").hidden) render(); }).catch(e => (logErr("add70", e))); }, 60000);
 

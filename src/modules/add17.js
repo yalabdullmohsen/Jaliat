@@ -204,15 +204,12 @@ SUGG.splice(4, 0, ["موافقات وثيقة الجديدة", "i-doc", "موا�
 const _sysMd17 = sysMarkdown;
 sysMarkdown = function(){ const L = S.wq.slice().sort((a, b) => wqDate(b).localeCompare(wqDate(a))).slice(0, 150);
   return _sysMd17() + (L.length ? `\n\n## كتب نظام وثيقة (آخر ${L.length})\n| رقم الكتاب | التاريخ | الموضوع | المرسل | الحالة | لا مانع | مسجّل في النظام |\n|---|---|---|---|---|---|---|\n` + L.map(w => `| ${w.no} | ${fmt(wqDate(w))} | ${(w.subj || "").replace(/\|/g, "/")} | ${w.sender || ""} | ${w.status || ""} | ${w.approval ? "نعم" : ""} | ${docBy[w.no] ? "نعم" : ""} |`).join("\n") : ""); };
-const _prio17 = priorities;
-priorities = function(){ const P = _prio17(); const n = S.wq.filter(w => w.approval && !docBy[w.no] && !(w.refs || []).some(r => docBy[r])).length; if (n) P.push({ w:78, k:"gold", t:`${arCount(n, "موافقة")} في وثيقة غير مسجّلة في النظام`, s:"سجّلها بضغطة لتظهر الأنشطة ومواعيد انتهائها", act:{ go:"watheqa", l:"وثيقة" } }); return P.sort((a, b) => b.w - a.w); };
-const _palAll17 = palAll;
-palAll = function(){ const A = _palAll17(); if (canPermit()) A.unshift({ g:"إجراءات", t:"إصدار تصريح نشاط (باركود)", s:"", ic:"i-badge", run:() => permitForm(), txt:"تصريح باركود درس شيخ" });
+hookOn("priorities", P0 => { const P = P0; const n = S.wq.filter(w => w.approval && !docBy[w.no] && !(w.refs || []).some(r => docBy[r])).length; if (n) P.push({ w:78, k:"gold", t:`${arCount(n, "موافقة")} في وثيقة غير مسجّلة في النظام`, s:"سجّلها بضغطة لتظهر الأنشطة ومواعيد انتهائها", act:{ go:"watheqa", l:"وثيقة" } }); return P.sort((a, b) => b.w - a.w); }, "add17:_prio17");
+hookOn("palAll", A0 => { const A = A0; if (canPermit()) A.unshift({ g:"إجراءات", t:"إصدار تصريح نشاط (باركود)", s:"", ic:"i-badge", run:() => permitForm(), txt:"تصريح باركود درس شيخ" });
   for (const w of S.wq.slice(0, 400)) A.push({ g:"وثيقة", t:`${w.no} ${w.subj}`, s:[fmt(wqDate(w)), w.sender].filter(Boolean).join(" · "), ic:"i-doc", run:() => { go("watheqa"); wqForm(w.id); }, txt:wqWho2(w).join(" ") + " " + [w.no, w.subj, w.sender].join(" ") });
   for (const p of S.permits.slice(0, 200)) A.push({ g:"التصاريح", t:`${p.no} ${p.data?.sheikh || ""}`, s:p.data?.mosque || "", ic:"i-badge", run:() => { go("permits"); permitView(p.id); }, txt:[p.no, p.data?.sheikh, p.data?.mosque].join(" ") });
-  return A; };
-const _boot9w = boot9;
-boot9 = function(){ _boot9w(); Promise.all([loadWq(), loadPermits(), wqtLoad()]).then(() => { liveWq(); if ($("#drawer").hidden && ["watheqa", "permits", "home"].includes(S.view)) render(); }); };
+  return A; }, "add17:_palAll17");
+hookOn("boot9", () => { Promise.all([loadWq(), loadPermits(), wqtLoad()]).then(() => { liveWq(); if ($("#drawer").hidden && ["watheqa", "permits", "home"].includes(S.view)) render(); }); }, "add17:_boot9w");
 document.addEventListener("click", async ev => {
   const t = ev.target.closest("button"); if (!t) return; const D = t.dataset;
   if (D.wqt) { S.f.wqt = D.wqt; return render(); }

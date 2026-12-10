@@ -18,7 +18,6 @@ async function healthOpen(){
 const _vBackups216 = vBackups;
 vBackups = function(){ const h = _vBackups216();
   return S.admin ? `<div class="panel" style="margin-bottom:12px"><div class="toolbar" style="margin:0"><span class="count">صحة النظام: المهام المجدولة والنسخ والأخطاء والتنبيهات.</span><button type="button" class="btn btn-ghost" data-health>فتح صحة النظام</button></div></div>` + h : h; };
-const _palAll216 = palAll;
-palAll = function(){ const A = _palAll216(); if (S.admin) A.push({ g:"إجراءات", t:"صحة النظام", s:"المهام المجدولة والتنبيهات", ic:"i-lock", run:healthOpen, txt:"صحة النظام مراقبة تنبيهات مهام مجدولة نسخ احتياطي اخطاء" }); return A; };
+hookOn("palAll", A0 => { const A = A0; if (S.admin) A.push({ g:"إجراءات", t:"صحة النظام", s:"المهام المجدولة والتنبيهات", ic:"i-lock", run:healthOpen, txt:"صحة النظام مراقبة تنبيهات مهام مجدولة نسخ احتياطي اخطاء" }); return A; }, "add216:_palAll216");
 document.addEventListener("click", ev => { if (ev.target.closest("[data-health]")) { ev.preventDefault(); healthOpen(); } });
 if (location.hash === "#health") setTimeout(() => { try { if (S.admin) healthOpen(); } catch (e) { logErr("add216:24", e); } }, 4000);
