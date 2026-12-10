@@ -65,6 +65,8 @@ function extra(){
     /* الإحاطة */
     const brief = await p.locator(".rd-brief").innerText().catch(() => "");
     if (!/انتقل للمعالجة|المسؤول/.test(brief) && w === 1440) fail.push(`${w}: الإحاطة بلا «انتقل للمعالجة»/المسؤول`);
+    /* v281: «إحاطة اليوم» مطوية افتراضيًا في الرئيسية المركّزة: تُفتح قبل تصويرها */
+    await p.evaluate(() => { const b = document.querySelector('.hf-fold[data-hf="brief"]'); if (b && b.getAttribute("aria-expanded") !== "true") b.click(); });
     await p.locator(".rd-brief").screenshot({ path: path.join(OUT, `brief-${w}.png`) });
     if (await p.locator(".rd-brief [data-rdgo]:not([data-rdgo^='booking_stale'])").count()) fail.push(`${w}: بقي سطر في الإحاطة لا يمر بمحرك الإجراءات`);
     /* سطر التصريح المنتهي في الإحاطة ← نموذج إصدار تصريح للنشاط a1 */

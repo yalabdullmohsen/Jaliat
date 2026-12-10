@@ -17,6 +17,7 @@ function hfTop(T, A, D, max){ const seen = new Set(), out = [];
 const hfHello = h => h < 12 ? "صباح الخير" : h < 17 ? "طاب يومك" : "مساء الخير";
 /*HF-PURE-END*/
 const HF_N = { one:"أمر واحد", two:"أمران", few:"أمور", many:"أمرًا", f:false };
+const HF_FLAG = { one:"مؤشر واحد يحتاج انتباهًا", two:"مؤشران يحتاجان انتباهًا", few:"مؤشرات تحتاج انتباهًا", many:"مؤشرًا يحتاج انتباهًا", f:false };
 const HF_FOLDS = [   /* [المفتاح، محدِّد القسم، العنوان] بترتيب الظهور */
   ["mine", ".ws-top > .ws-today", "كل ما عليّ"],
   ["brief", ".ws-top > .rd-brief", "إحاطة اليوم"],
@@ -51,7 +52,7 @@ vHome = function(){ const h = _vHome281.apply(this, arguments); let top = ""; tr
 
 function hfSum(key, el){ const t = s => (el.querySelector(s)?.textContent || "").replace(/\s+/g, " ").trim();
   if (key === "mine") return t(".ws-sum"); if (key === "brief") return t(".rd-sum");
-  if (key === "dept") { const k = [...el.querySelectorAll(".ws-k")].slice(0, 3).map(b => [...b.children].map(c => c.textContent.trim()).join(" ")); return k.join(" · "); }
+  if (key === "dept") { const n = el.querySelectorAll(".ws-k.bad, .ws-k.warn").length; return n ? arCount(n, HF_FLAG) : "كل المؤشرات سليمة"; }
   if (key === "wq") return t(".wqsy"); return ""; }
 function hfFoldBtn(key, title){ const b = document.createElement("button"); b.type = "button"; b.className = "hf-fold"; b.dataset.hf = key;
   b.setAttribute("aria-expanded", String(hfLS.get(key))); b.innerHTML = `<b>${esc(title)}</b><small></small>`; return b; }

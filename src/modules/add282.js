@@ -7,7 +7,7 @@
 /*FX-PURE*/
 const FX_MIN = 3;
 /* الإجراء التالي من حالة الموافقة والتصريح المعروضة في الصف */
-function axNext(labels){ const L = (labels || []).map(s => String(s || "").replace(/^[\u2713\u2714\u26A0\s]+/, "").replace(/\s+/g, " ").trim());
+function acNext(labels){ const L = (labels || []).map(s => String(s || "").replace(/^[\u2713\u2714\u26A0\s]+/, "").replace(/\s+/g, " ").trim());
   const rest = L.find(s => /^متبقي/.test(s)); if (rest) return { k:"action", t:rest.replace(/^متبقي\s*[:：]?\s*/, "") || "استكمال المتبقي" };
   if (L.some(s => /^لم تتم الموافقة/.test(s))) return { k:"action", t:"إبلاغ المنسق" };
   if (L.some(s => /بلا موافقة|تحتاج موافقة|انتهت الموافقة/.test(s))) return { k:"urgent", t:"تجديد الموافقة" };
@@ -19,7 +19,7 @@ const FX = { open:{} };
 function fxActive(panel){ return [...panel.querySelectorAll("select")].filter(s => !s.hidden && !s.closest("[hidden]") && s.selectedIndex > 0).length + panel.querySelectorAll(".ap-f.on,.ap-f[aria-pressed=true]").length; }
 function fxBar(tb){ const V = document.getElementById("view"); if (!V || !tb || tb.classList.contains("fx-skip")) return;
   const view = S.view, key = "fx282:" + view;
-  let panel = tb.nextElementSibling && tb.nextElementSibling.classList.contains("fx-panel") ? tb.nextElementSibling : null;
+  let panel = tb.parentNode.querySelector(":scope > .fx-panel");
   const sels = [...tb.querySelectorAll(":scope > select.f")];
   if (!panel) { if (sels.length < FX_MIN) { tb.classList.add("fx-skip"); return; }
     panel = document.createElement("div"); panel.className = "fx-panel"; panel.id = "fx-panel-" + view; tb.after(panel); }
@@ -36,7 +36,7 @@ function fxAll(){ const V = document.getElementById("view"); if (!V) return; V.q
 /* ---------- الأنشطة ---------- */
 const AX_KEY = "acts-mode282";
 function axCard(tr){ const id = String(tr.dataset.open || "").slice(4), e = S.byId && S.byId.get(id); if (!e) return "";
-  const chips = [...tr.querySelectorAll(".chip, .pill")].map(c => c.textContent), nx = axNext(chips);
+  const chips = [...tr.querySelectorAll(".chip, .pill")].map(c => c.textContent), nx = acNext(chips);
   const when = [typeof daysText === "function" ? daysText(e) : "", e.time].filter(x => x && x !== "—").join(" · ");
   const st = typeof arStatus === "function" ? arStatus(e.st) : e.st;
   const row = (ic, v) => v ? `<span class="ax-r">${ei(ic)}<span>${esc(v)}</span></span>` : "";
@@ -46,7 +46,7 @@ function axCard(tr){ const id = String(tr.dataset.open || "").slice(4), e = S.by
     <footer class="ax-f">${nx.t ? `<span class="ax-nx" data-st="${nx.k}">${esc(nx.t)}</span>` : `<span class="ax-ok">لا إجراء مطلوب</span>`}<span class="ax-go">فتح${ei("chev")}</span></footer></article>`; }
 function axLayout(){ const V = document.getElementById("view"); if (!V || S.view !== "acts") return;
   const tb = V.querySelector(":scope > .toolbar"), av = V.querySelector(":scope > .av-bar"), ap = V.querySelector(":scope > .ap-bar"), tbl = V.querySelector("table.cardify.tx, .panel table"); if (!tb) return;
-  const panel = tb.nextElementSibling && tb.nextElementSibling.classList.contains("fx-panel") ? tb.nextElementSibling : null;
+  const panel = tb.parentNode.querySelector(":scope > .fx-panel");
   if (panel) { if (ap) { ap.classList.add("fx-ap"); panel.appendChild(ap); }
     /* قائمة الحالة تكرر تبويبات الحالة أعلاه: تبقى في الصفحة مخفية (قيمتها مربوطة بالتبويبات) */
     if (av) panel.querySelectorAll('select[data-fk="st"]').forEach(s => { s.hidden = true; }); fxBar(tb); }

@@ -1507,6 +1507,9 @@
    "row(\"dome\", [e.mosName, e.area].filter(Boolean).join(\" · \"))": 1,
    "row(\"cal\", when)": 1,
    "row(\"people\", e.lect)": 1
+  },
+  "src/modules/add283.js": {
+   "stBadge(g.key, g.label)": 1
   }
  }
 }

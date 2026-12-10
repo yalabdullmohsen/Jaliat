@@ -4,13 +4,13 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path");
 const rd = (...p) => fs.readFileSync(path.join(__dirname, "../..", ...p), "utf8");
 const js = rd("src/modules/add282.js"), css = rd("src/modules/add282.css");
-const P = new Function(js.slice(js.indexOf("/*FX-PURE*/"), js.indexOf("/*FX-PURE-END*/")) + "; return { FX_MIN, axNext, axMode };")();
+const P = new Function(js.slice(js.indexOf("/*FX-PURE*/"), js.indexOf("/*FX-PURE-END*/")) + "; return { FX_MIN, acNext, axMode };")();
 
 test("الإجراء التالي يُشتق من حالة الموافقة والتصريح المعروضة", () => {
-  assert.deepEqual(P.axNext(["✓ تمت الموافقة", "متبقي: إصدار تصريح"]), { k:"action", t:"إصدار تصريح" });
-  assert.deepEqual(P.axNext(["لم تتم الموافقة · يرجى إبلاغ المنسق"]), { k:"action", t:"إبلاغ المنسق" });
-  assert.deepEqual(P.axNext(["✓ تمت الموافقة", "✓ صدر التصريح", "جارٍ"]), { k:"", t:"" });
-  assert.deepEqual(P.axNext([]), { k:"", t:"" });
+  assert.deepEqual(P.acNext(["✓ تمت الموافقة", "متبقي: إصدار تصريح"]), { k:"action", t:"إصدار تصريح" });
+  assert.deepEqual(P.acNext(["لم تتم الموافقة · يرجى إبلاغ المنسق"]), { k:"action", t:"إبلاغ المنسق" });
+  assert.deepEqual(P.acNext(["✓ تمت الموافقة", "✓ صدر التصريح", "جارٍ"]), { k:"", t:"" });
+  assert.deepEqual(P.acNext([]), { k:"", t:"" });
 });
 
 test("الوضع الافتراضي: مبسّط في الجوال وتفصيلي في الحاسوب، واختيار المستخدم يغلب", () => {
