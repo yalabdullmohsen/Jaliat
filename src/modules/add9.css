@@ -415,3 +415,6 @@ body:not([data-view="odsave"]) #odx-bar{display:none!important}
 .g-pin::after{content:"";position:absolute;inset:-11px}
 input.f[type=date],input.f[type=time]{min-width:128px}
 @media (max-width:700px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:var(--fs-lg)!important}}
+.lmap.leaflet-container{background:var(--bg-2,var(--card))}
+.leaflet-tooltip.lm-gov{background:transparent;border:0;box-shadow:none;color:var(--muted);font:inherit;font-weight:700;font-size:13px}
+.leaflet-tooltip.lm-gov::before{display:none}

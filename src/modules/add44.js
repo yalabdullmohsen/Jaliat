@@ -56,7 +56,8 @@ function vLmap(){ const comms = [...new Set(S.E.map(e => e.comm).filter(Boolean)
   return `<div class="toolbar"><select class="f" id="lm-c" style="max-width:320px"><option value="">كل الجاليات</option>${comms.map(c => `<option${S.f.lmc === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select><span class="s">مواقع تقريبية حسب المنطقة · ${Object.entries(GOV_C).map(([g, c]) => `<i class="lm-dot" style="background:${c}"></i>${g}`).join(" ")}</span></div><div id="lmap" class="lmap"></div><div id="lm-s" class="s" style="margin:8px 4px"></div>`; }
 function lmapDraw(){ const el = $("#lmap"); if (!el || !window.L) return; if (LMAP) { LMAP.remove(); LMAP = null; }
   LMAP = L.map(el, { zoomControl:true, attributionControl:true }).setView([29.25, 47.95], 10);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom:18, attribution:"© OpenStreetMap", referrerPolicy:"no-referrer", crossOrigin:"anonymous" }).addTo(LMAP);
+  /* v258: أُوقف تحميل صور الخريطة الخارجية بقرار المالك (10/12/2026) إلى حين استضافة خريطة الكويت محليًا؛ تبقى العلامات وأسماء المحافظات بلا أي اتصال خارجي */
+  LMAP.attributionControl.setPrefix(false); Object.entries(GOV_XY || {}).forEach(([g, p]) => { if (Array.isArray(p)) L.tooltip({ permanent:true, direction:"center", className:"lm-gov", opacity:.9 }).setLatLng(p).setContent(esc(g)).addTo(LMAP); });
   const live = S.E.filter(e => !["ملغى", "مكتمل"].includes(e.status) && (!S.f.lmc || e.comm === S.f.lmc)), by = {};
   live.forEach(e => { const m = e.mos || mosBy?.[e.mosque]; if (!m) return; (by[m.id || m.name] = by[m.id || m.name] || { m, L:[] }).L.push(e); });
   let n = 0, miss = 0;

@@ -24,3 +24,5 @@
 .pill.pc-nx{background:transparent;border:1px dashed var(--line);color:var(--mu)}
 .av-seg{margin:0 0 12px;overflow-x:auto;scrollbar-width:none;grid-auto-columns:minmax(max-content,1fr)}.av-seg::-webkit-scrollbar{display:none}.av-seg button{white-space:nowrap;flex:1 0 auto}.av-seg .sub{font-size:12px;color:var(--mu);margin-inline-start:4px}.av-seg .on .sub{color:inherit}
 .pill.nx{background:color-mix(in srgb,var(--gold) 14%,var(--card));color:var(--gold)}
+.leaflet-tooltip.lm-gov{background:transparent;border:0;box-shadow:none;color:inherit;opacity:.7;font:inherit;font-weight:700;font-size:13px}
+.leaflet-tooltip.lm-gov::before{display:none}
