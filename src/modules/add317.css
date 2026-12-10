@@ -1,0 +1,15 @@
+/* v317: سطر «مسار المعاملة» المشترك. ألوان الهوية من tokens.css وحدها (عاجي ملكي، تُحسَّن لا تُغيَّر). */
+.wqpath{border:1px solid var(--color-border-subtle);border-inline-start:3px solid var(--color-primary);border-radius:var(--radius-lg);
+  background:var(--color-surface-2);padding:var(--space-3);display:grid;gap:var(--space-2);margin-bottom:var(--space-3)}
+.wqpath .wqp-h{font-size:var(--fs-xs);font-weight:700;color:var(--color-primary);letter-spacing:.2px}
+.wqp-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-4)}
+.wqp-seg{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.wqp-seg .wqp-k{font-size:var(--fs-xs);color:var(--color-text-subtle);font-weight:600;white-space:nowrap}
+.wqp-seg .wqp-v{font-size:var(--fs-sm);color:var(--color-text);font-weight:600;overflow-wrap:anywhere}
+.wqp-seg .wqp-v.warn{color:var(--color-warning)}
+.wqp-seg .chip{font-size:var(--fs-xs)}
+.tx-dp-pane .wqpath,#tx-detail .wqpath{margin-top:var(--space-3)}
+@media (max-width:560px){
+  .wqpath{padding:var(--space-2) var(--space-3)}
+  .wqp-row{gap:var(--space-2)}
+}
