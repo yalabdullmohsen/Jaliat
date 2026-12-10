@@ -133,8 +133,8 @@ const _render231 = render;
 render = function(){ if (S.view !== "myinbox" && S.view !== "oblig") return _render231.apply(this, arguments);
   $("#title").textContent = TITLES[S.view]; const aa = $("#add-act"); if (aa) aa.hidden = true;
   $("#view").innerHTML = S.view === "myinbox" ? vMyInbox() : vOblig(); if (typeof afterRender === "function") afterRender(S.view); };
-const _afterRender231 = afterRender;
-afterRender = function(v){ ibNav(); _afterRender231(v); obEnsure(); ibBadges(); };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender231) */
+hookOn("afterRender:pre", function(v){ ibNav(); }, "add231:ar1:pre"), hookOn("afterRender:chain", function(v){ obEnsure(); ibBadges(); }, "add231:ar1");
 const _palAll231 = palAll;
 palAll = function(){ const A = _palAll231().filter(x => !(x.g === "الصفحات" && ["صندوق عملي", "الالتزامات والاستحقاقات"].includes(x.t))); /* بدل المدخل التلقائي من القائمة: وصف وكلمات بحث */
   A.unshift({ g:"الصفحات", t:"صندوق عملي", s:"كل ما ينتظرك مرتبًا بالأولوية", ic:"i-inbox", run:() => go("myinbox"), txt:"صندوق عملي المطلوب مني مهامي ينتظرني وارد اجراء إجراء" },

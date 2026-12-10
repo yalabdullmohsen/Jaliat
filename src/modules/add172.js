@@ -28,4 +28,4 @@ let HC_TIMER = 0;
 function hcSchedule(){ clearTimeout(HC_TIMER); const ms = 60000 - (Date.now() % 60000) + 50; HC_TIMER = setTimeout(() => { hcPaint(); hcSchedule(); }, ms); }
 hcMount(); hcSchedule();
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { hcMount(); hcPaint(); hcSchedule(); } });
-if (typeof afterRender === "function") { const _afterRender172 = afterRender; afterRender = function(v){ _afterRender172(v); hcMount(); }; }
+if (typeof afterRender === "function") { /* ARC-02: سجل hooks بدل الغلاف (_afterRender172) */ hookOn("afterRender:chain", function(v){ hcMount(); }, "add172:ar1"); }

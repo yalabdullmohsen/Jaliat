@@ -91,8 +91,8 @@ window.addEventListener("message", e => {
 });
 const _vCopilot10 = vCopilot;
 vCopilot = function(){ const h = _vCopilot10(); if (!hasBridge()) return h; return h.replace('<div id="br-last"', '<div id="cpx"></div><div id="br-last"'); };
-const _afterRender10 = afterRender;
-afterRender = function(v){ _afterRender10(v); if (v === "copilot") cpxRender(); };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender10) */
+hookOn("afterRender:chain", function(v){ if (v === "copilot") cpxRender(); }, "add10:ar1");
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return;
   if (t.dataset.cpxrun !== undefined) return cpxRun(+t.dataset.cpxrun);
   if (t.dataset.cpxall !== undefined) return cpxAll(false);

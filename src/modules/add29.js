@@ -62,8 +62,8 @@ vRenew = function(){ return _vRenew29().replace(/<button type="button" class="bt
 /* ---------- wiring ---------- */
 const _openLink29 = openLink;
 openLink = function(h){ const s = String(h || "").replace(/^#/, ""); if (["report", "fix", "portal", "renew", "avail", "permits"].includes(s)) return go(s); return _openLink29(h); };
-const _afterRender29 = afterRender;
-afterRender = function(v){ _afterRender29(v); if (S.view === "report") rpFill(); const b = $('#nav [data-nav="fix"]'); if (b) { let s = b.querySelector(".nb"); if (!s) { s = document.createElement("span"); s.className = "nb"; b.appendChild(s); } const n = fixCount(); s.textContent = n || ""; s.hidden = !n; } };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender29) */
+hookOn("afterRender:chain", function(v){ if (S.view === "report") rpFill(); const b = $('#nav [data-nav="fix"]'); if (b) { let s = b.querySelector(".nb"); if (!s) { s = document.createElement("span"); s.className = "nb"; b.appendChild(s); } const n = fixCount(); s.textContent = n || ""; s.hidden = !n; } }, "add29:ar1");
 const _boot9v29 = boot9;
 boot9 = function(){ _boot9v29(); Promise.all([loadPortal()]).then(() => { if (["portal", "renew"].includes(S.view) && $("#drawer").hidden) render(); }); };
 const _prio29 = priorities;
@@ -89,5 +89,5 @@ document.addEventListener("click", ev => { const b = ev.target.closest("#nav [da
   // accordion: opening a group folds the others (except the one holding the open page) so the list stays short
   if (!cl) document.querySelectorAll("#nav .ng").forEach(o => { if (o !== g && !o.querySelector('[aria-current="page"]')) { o.classList.add("cl"); o.querySelector(".sep")?.setAttribute("aria-expanded", "false"); st[o.dataset.g] = true; } });
   try { localStorage.setItem("ng", JSON.stringify(st)); } catch (_) {} ngApply(); }, true);
-const _afterRender29ng = afterRender;
-afterRender = function(v){ _afterRender29ng(v); ngApply(); };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender29ng) */
+hookOn("afterRender:chain", function(v){ ngApply(); }, "add29:ar2");

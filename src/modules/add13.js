@@ -39,5 +39,5 @@ vCopilot = function(){ let h = _vCopilot13b(); if (!hasBridge()) return h;
 function cpFull(on){ document.body.classList.toggle("cp-full", on); LS.set("cpfull", on); const b = $("#cp-full"); if (b) b.textContent = on ? "⤡ تصغير" : "⤢ ملء الشاشة"; }
 document.addEventListener("click", ev => { if (ev.target.closest("#cp-full")) cpFull(!document.body.classList.contains("cp-full")); });
 document.addEventListener("keydown", ev => { if (ev.key === "Escape" && document.body.classList.contains("cp-full") && $("#drawer").hidden) cpFull(false); });
-const _afterRender13 = afterRender;
-afterRender = function(v){ _afterRender13(v); if (v === "copilot" && hasBridge()) { if (LS.get("cpfull", false)) cpFull(true); } else document.body.classList.remove("cp-full"); };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender13) */
+hookOn("afterRender:chain", function(v){ if (v === "copilot" && hasBridge()) { if (LS.get("cpfull", false)) cpFull(true); } else document.body.classList.remove("cp-full"); }, "add13:ar1");

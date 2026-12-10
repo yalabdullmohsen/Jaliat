@@ -12,6 +12,12 @@ function hookOn(name, fn, key){ if (typeof fn !== "function") throw new TypeErro
 function hookRun(name, ...a){ const L = hookStore()[name]; if (!L || !L.length) return 0; let n = 0;
   for (const h of L.slice()) { try { h.fn(...a); n++; } catch (e) { try { logErr("hook:" + name + (h.key ? ":" + h.key : ""), e); } catch (_) { /* المسجّل نفسه غير متاح أثناء الإقلاع المبكر */ } } }
   return n; }
+/* ARC-02 (B13، 10/12/2026): حُوّلت أغلفة afterRender الـ63 كلها إلى السجل بمرحلتين تحفظان ترتيب السلسلة القديمة حرفيًا:
+   غلاف { pre; السابق(v); post } ⇒ hookOn("afterRender:pre", pre) وhookOn("afterRender:chain", post).
+   السلسلة القديمة كانت تنفّذ pre من الأحدث إلى الأقدم، ثم الأساس، ثم post من الأقدم إلى الأحدث؛ لذا pre تُشغَّل بترتيب عكسي (hookRunRev). */
+function hookRunRev(name, ...a){ const L = hookStore()[name]; if (!L || !L.length) return 0; let n = 0;
+  for (const h of L.slice().reverse()) { try { h.fn(...a); n++; } catch (e) { try { logErr("hook:" + name + (h.key ? ":" + h.key : ""), e); } catch (_) { /* المسجّل نفسه غير متاح أثناء الإقلاع المبكر */ } } }
+  return n; }
 
 /* SEC-13 (جزء الواجهة): مرفقات الطلب تُفتح فقط إن كان مسارها من مجلد الطلب نفسه (أو مرفق بوابة/زيارة بالصيغة المعروفة)
    وكان الطلب في نطاق قسم المستخدم. الخادم هو الحكم النهائي (سياسة المخزن في الترحيل الخاص 30_sec13)، وهذا دفاع إضافي

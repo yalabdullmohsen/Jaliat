@@ -41,8 +41,8 @@ function backBtn(){ let b = $("#back-btn"); if (!b) { const t = $("#title"); if 
 document.addEventListener("click", ev => { if (ev.target.closest("#back-btn")) goBack(); });
 document.addEventListener("keydown", ev => { if (ev.altKey && ev.key === "ArrowLeft") { ev.preventDefault(); goBack(); } });
 document.addEventListener("mouseup", ev => { if (ev.button === 3) { ev.preventDefault(); goBack(); } });
-const _afterRender43 = afterRender;
-afterRender = function(v){ _afterRender43(v); backBtn(); };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender43) */
+hookOn("afterRender:chain", function(v){ backBtn(); }, "add40:ar1");
 
 /* ================= v46: phones & installed apps pick up a new release on their own ================= */
 (function(){ let mine = null, busy = false;
@@ -55,7 +55,7 @@ afterRender = function(v){ _afterRender43(v); backBtn(); };
     if (!$("#upd-bar")) document.body.insertAdjacentHTML("beforeend", `<button type="button" id="upd-bar" class="upd-bar" onclick="location.reload()">⟳ يوجد تحديث جديد لـ«إنجاز»، اضغط للتحديث</button>`); }
   const badge = v => { if (!v) return; let e = $("#app-ver"); if (!e) { const a = $("#sugg-btn") || $("#side .side-foot"); if (!a) return; a.insertAdjacentHTML("afterend", `<div id="app-ver" class="app-ver"></div>`); e = $("#app-ver"); } e.textContent = `الإصدار ${v.replace("jaliyat-v", "")} · محدَّث ✓`; };
   ver().then(v => { mine = v; badge(v); });
-  const _ar46 = afterRender; afterRender = function(x){ _ar46(x); badge(mine); };
+  /* ARC-02: سجل hooks بدل الغلاف (_ar46) */ hookOn("afterRender:chain", function(x){ badge(mine); }, "add40:ar2");
   document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
   addEventListener("focus", check); setInterval(check, 5 * 60e3);
 })();
@@ -85,5 +85,5 @@ function navFav(){ const nav = $("#nav"); if (!nav) return; let f = {}; try { f 
   const after = nav.querySelector('button[data-nav="copilot"]') || nav.querySelector('button[data-nav="home"]');
   after?.insertAdjacentHTML("afterend", `<div id="nav-fav" data-sig="${sig}"><div class="fav-h">الأكثر استخدامًا</div>${html}</div>`); markFav(); }
 function markFav(){ document.querySelectorAll("#nav-fav button[data-nav]").forEach(b => b.setAttribute("aria-current", b.dataset.nav === S.view ? "page" : "false")); }
-const _afterRender48 = afterRender;
-afterRender = function(v){ _afterRender48(v); navFav(); };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender48) */
+hookOn("afterRender:chain", function(v){ navFav(); }, "add40:ar3");

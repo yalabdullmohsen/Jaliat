@@ -26,4 +26,4 @@ document.addEventListener("submit", async ev => { const f = ev.target; if (f.id 
   if (error) return writeFail(error);
   if (!data?.ok) return bad(data?.msg || "تعذّر الحفظ");
   closeDrawer(); toast("حُفظ الرقم السري الجديد، أبلغه لصاحب الحساب"); await paLoad(); render(); });
-const _after189 = afterRender; afterRender = function(v){ _after189(v); paPinBtns(); };
+/* ARC-02: سجل hooks بدل الغلاف (_after189) */ hookOn("afterRender:chain", function(v){ paPinBtns(); }, "add189:ar1");

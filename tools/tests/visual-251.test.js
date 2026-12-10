@@ -7,7 +7,7 @@ const rd = (...p) => fs.readFileSync(path.join(ROOT, ...p), "utf8");
 const js = rd("src/modules/add251.js"), css = rd("src/modules/add251.css"), portal = rd("portal.html"), tok = rd("src/modules/tokens.css");
 
 test("أغلفة فقط، بلا شبكة ولا <style> حرفي ولا حذف عناصر الواجهة", () => {
-  for (const f of ["wsActions", "wsDates", "wsDept", "afterRender"]) assert.match(js, new RegExp(`const _${f}251 = ${f};\\s*\\n${f} = function`), f);
+  for (const f of ["wsActions", "wsDates", "wsDept"]) assert.match(js, new RegExp(`const _${f}251 = ${f};\\s*\\n${f} = function`), f);
   assert.match(js, /homeMore = function\(\)\{ try \{ home251\(\); \}/, "استدعاءات add243 تذهب للترتيب الجديد");
   assert.doesNotMatch(js, /<style/i);
   assert.doesNotMatch(js, /sb\.(from|rpc)\(|sbAll\(|rpcAll\(|fetch\(/);

@@ -19,10 +19,10 @@ vDocs = function(){ let h = _vDocs97(); if (!S.wqOutR) rnLoad(); const live = d 
     if (d && live(d)) { const rq = rnReq(no), ou = rnOut(no); c = rq ? `<span class="chip ${RQC[rq.status] || "ok"}">وصل طلب تجديد</span>` : `<span class="chip warn">لا طلب تجديد</span>`; if (ou?.status === "drafted") c += ` <span class="chip ok">مسودة وثيقة</span>`; }
     return `<tr data-open="doc:${no}">${body}<td>${c}</td></tr>`; }); };
 /* طلبات المنسقين: بطاقة طلب التجديد تُظهر وضع الموافقة (كم بقي أو منذ متى انتهت) */
-const _after97 = afterRender;
-afterRender = function(v){ _after97(v); if (v !== "inbox") return; document.querySelectorAll(".rq-card[data-rq]").forEach(b => { if (b.querySelector(".rn-ref")) return; const r = S.reqs.find(x => x.id === b.dataset.rq), no = r?.data?.renew_of || (String(r?.data?.subj || "").match(/\d{4}-\d{4}/) || [])[0]; if (!no) return; const d = S.docs.find(x => x.no === no); if (!d?.end) return;
+/* ARC-02: سجل hooks بدل الغلاف (_after97) */
+hookOn("afterRender:chain", function(v){ if (v !== "inbox") return; document.querySelectorAll(".rq-card[data-rq]").forEach(b => { if (b.querySelector(".rn-ref")) return; const r = S.reqs.find(x => x.id === b.dataset.rq), no = r?.data?.renew_of || (String(r?.data?.subj || "").match(/\d{4}-\d{4}/) || [])[0]; if (!no) return; const d = S.docs.find(x => x.no === no); if (!d?.end) return;
     const l = diffDays(TODAY, d.end), t = l < 0 ? `انتهت ${arAgoDays(-l)}` : l === 0 ? "تنتهي اليوم" : `تنتهي ${arIn(l)}`, c = l < 0 ? "bad" : l <= 14 ? "warn" : "ok";
-    b.insertAdjacentHTML("beforeend", `<span class="rn-ref"><span class="chip ${c}">موافقة ${esc(no)} ${t}</span></span>`); }); };
+    b.insertAdjacentHTML("beforeend", `<span class="rn-ref"><span class="chip ${c}">موافقة ${esc(no)} ${t}</span></span>`); }); }, "add67:ar1");
 /* الرئيسية: موافقات قريبة بلا طلب تجديد */
 const _prio97 = priorities;
 priorities = function(){ const P = _prio97(); const L = S.docs.filter(d => d.end && diffDays(TODAY, d.end) >= 0 && diffDays(TODAY, d.end) <= 14 && !rnReq(d.no)); if (S.admin && L.length) P.push({ w:78, k:"warn", t:`${arCount(L.length, "موافقة")} تنتهي خلال 14 يومًا ولم يصل لها طلب تجديد`, s:L.slice(0, 3).map(d => `${d.no} (${esc(d.comm || "")})`).join("، "), act:{ go:"renew", l:"تذكير المنسق" } }); return P.sort((a, b) => b.w - a.w); };

@@ -13,5 +13,5 @@ function srGroup195(){ document.querySelectorAll("#view .sr-l").forEach(L => { i
     const b = d.querySelector(".sr-gb"); C.forEach(c => b.appendChild(c)); frag.appendChild(d); });
   L.appendChild(frag); L.dataset.grp = "1"; }); }
 document.addEventListener("toggle", ev => { const d = ev.target; if (!d?.classList?.contains("sr-g")) return; d.open ? S.srOpen.add(d.dataset.cm) : S.srOpen.delete(d.dataset.cm); }, true);
-const _afterRender195 = afterRender;
-afterRender = function(v){ _afterRender195(v); try { srGroup195(); } catch (e) { console.warn("sr group", e); } };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender195) */
+hookOn("afterRender:chain", function(v){ try { srGroup195(); } catch (e) { console.warn("sr group", e); } }, "add195:ar1");

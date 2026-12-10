@@ -78,7 +78,7 @@ function ccCards(){ if (S.view !== "coords" || !canCC()) return;
   const tb = $("#view .toolbar"); if (tb && !$("#view [data-cmnew]")) tb.insertAdjacentHTML("afterbegin", `<button class="btn btn-primary" data-cmnew>${icon("i-plus")}إضافة جالية</button>`);
   document.querySelectorAll("#view .cocard").forEach(card => { if (card.querySelector("[data-coadd]")) return; const h = card.querySelector(".coh"), name = h?.querySelector("h3")?.textContent.trim(); if (!name || !commNames.includes(name)) return;
     h.insertAdjacentHTML("beforeend", `<button type="button" class="btn btn-ghost cc-b" data-coadd="${esc(name)}">+ منسق</button><button type="button" class="btn btn-ghost cc-b" data-cmedit="${esc(name)}">تعديل</button>`); }); }
-const _afterRender73c = afterRender; afterRender = function(v){ _afterRender73c(v); try { ccCards(); } catch (_) {} };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender73c) */ hookOn("afterRender:chain", function(v){ try { ccCards(); } catch (_) {} }, "add73:ar1");
 function cmEditForm(name){ const c = S.comms.find(x => x.name === name); if (!c) return toast("الجالية غير موجودة"); const groups = [...new Set(S.comms.map(x => x.group).filter(Boolean))].sort();
   S.form = { kind:"cmedit", name };
   openDrawer("تعديل الجالية", `<div class="check"><b>${esc(name)}</b><span>الاسم ثابت لأن الأنشطة والكتب مرتبطة به. يُعدَّل هنا اللغة والمجموعة فقط، وللمنسقين اضغط على اسمه في البطاقة.</span></div>

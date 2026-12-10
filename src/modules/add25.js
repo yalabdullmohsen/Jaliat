@@ -181,8 +181,8 @@ function chMenu(id, btn){
 function chatBadge(){ const b = $('#nav [data-nav="chat"]'); if (!b) return; let s = b.querySelector(".nb"); if (!s) { s = document.createElement("span"); s.className = "nb"; b.appendChild(s); } const n = chatUnreadAll(); s.textContent = n > 99 ? "99+" : n || ""; s.hidden = !n; }
 const _openLink25 = openLink;
 openLink = function(h){ const s = String(h || "").replace(/^#/, ""); if (s.startsWith("chat:")) return openChat(s.slice(5)); return _openLink25(h); };
-const _afterRender25 = afterRender;
-afterRender = function(v){ _afterRender25(v); chatBadge(); if (S.view === "chat" && $("#ch-root")) { chMount(); if (S.chatPeer && !document.hidden) chatMarkRead(convOf(S.chatPeer)); } else document.body.classList.remove("ch-mode", "ch-open"); };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender25) */
+hookOn("afterRender:chain", function(v){ chatBadge(); if (S.view === "chat" && $("#ch-root")) { chMount(); if (S.chatPeer && !document.hidden) chatMarkRead(convOf(S.chatPeer)); } else document.body.classList.remove("ch-mode", "ch-open"); }, "add25:ar1");
 const _boot9c25 = boot9;
 boot9 = function(){ _boot9c25(); loadChat().then(() => { liveChat(); chatBadge(); if (S.view === "chat" && $("#ch-root")) { chList(); chMain(); } }); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden && S.view === "chat" && S.chatPeer && chNearBottom()) chatMarkRead(convOf(S.chatPeer)); });

@@ -2,8 +2,8 @@
 function khActsLeft(){ const t = document.querySelector("table.kh-t"); if (!t) return;
   const h = t.querySelector("thead tr.kh-h1 th.kh-bh"); if (h && h !== h.parentElement.lastElementChild) h.parentElement.appendChild(h);
   t.querySelectorAll("tbody tr").forEach(tr => { const c = tr.querySelector(":scope > td.kh-bc"); if (c && c !== tr.lastElementChild) tr.appendChild(c); }); }
-const _afterRender210 = afterRender;
-afterRender = function(v){ _afterRender210(v); if (v === "khatibs") khActsLeft(); };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender210) */
+hookOn("afterRender:chain", function(v){ if (v === "khatibs") khActsLeft(); }, "add210:ar1");
 { const st = document.createElement("style"); st.textContent = `.kt.kh-t td.kh-bc{border-inline-start:2px solid var(--kh-sep)!important}:root .kt.kh-t thead th.kh-bh{border-inline-start:2px solid rgba(255,255,255,.42)!important}`; document.head.appendChild(st); }
 
 /* ================= v210ج (طلب يوسف 09/12/2026): إلغاء قسم «خطباء الاحتياط لكل لغة» من صفحة الخطباء، وترتيب رأس الصفحة.
@@ -17,8 +17,8 @@ function khHeadTidy(){ const head = document.querySelector(".kh-head"); if (!hea
   if (top) [...top.children].forEach(c => row.appendChild(c)); if (cnt) row.appendChild(cnt);
   const sp = document.createElement("span"); sp.className = "sp"; row.appendChild(sp); if (pr) row.appendChild(pr); if (add) row.appendChild(add);
   bar.querySelector(".kh-only")?.remove(); top?.remove(); bar.after(row); }
-const _afterRender210c = afterRender;
-afterRender = function(v){ _afterRender210c(v); if (v === "khatibs") khHeadTidy(); };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender210c) */
+hookOn("afterRender:chain", function(v){ if (v === "khatibs") khHeadTidy(); }, "add210:ar2");
 { const st = document.createElement("style"); st.textContent = `
 .ks-res{display:none!important}
 .kh-head{gap:12px}

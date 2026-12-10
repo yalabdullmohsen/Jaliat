@@ -94,11 +94,10 @@ const START_TOURS = {
 for (const [r, steps] of Object.entries(START_TOURS)) TOURS["start-" + r] = { title:"جولة البداية", steps };
 const startKey = () => "start91:" + (S.me?.id || "");
 /* أول دخول لكل مستخدم على هذا الجهاز: تبدأ جولة دوره مرة واحدة (لا في مساحة الأقسام الأخرى، ولا فوق جولة جارية) */
-const _afterRender91 = afterRender;
-afterRender = function(v){ _afterRender91(v);
-  if (!S.me || document.body.classList.contains("dp-only") || $("#tr-card") || S.view !== "home") return;
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender91) */
+hookOn("afterRender:chain", function(v){ if (!S.me || document.body.classList.contains("dp-only") || $("#tr-card") || S.view !== "home") return;
   let seen = true; try { seen = localStorage.getItem(startKey()) === "1"; localStorage.setItem(startKey(), "1"); } catch (_) {}
-  if (!seen) setTimeout(() => tourStart("start-" + navRole()), 900); };
+  if (!seen) setTimeout(() => tourStart("start-" + navRole()), 900); }, "add91:ar1");
 /* صفحة «الدليل»: بطاقة جولة البداية أعلاها */
 const _vGuide91 = vGuide;
 vGuide = function(){ return `<div class="panel gd-start"><div class="panel-b"><b>جولة البداية لدورك</b><span>${arCount(START_TOURS[navRole()].length, "خطوة")} على ما تحتاجه يوميًا.</span><button type="button" class="btn btn-primary" data-tour="start-${navRole()}">ابدأ الجولة</button></div></div>` + _vGuide91(); };

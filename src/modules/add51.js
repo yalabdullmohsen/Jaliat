@@ -119,7 +119,7 @@ function guidePins(v){ document.querySelectorAll(".g-pin").forEach(p => p.remove
 document.addEventListener("click", ev => { const p = ev.target.closest("[data-gpin]"); if (p) { ev.preventDefault(); ev.stopPropagation(); const [k, i] = p.dataset.gpin.split(":"); return tourStartAt(k, +i); }
   if (ev.target.closest("#guide-btn")) { const k = tourKey(S.view); if (k) tourStartAt(k, 0); else go("guide"); }
   const gs = ev.target.closest("[data-gstart]"); if (gs) { const v = gs.dataset.gstart, k = tourKey(v); if (k) tourStartAt(k, 0); } }, true);
-const _afterRender62 = afterRender; afterRender = function(v){ _afterRender62(v); guideBtn(); setTimeout(() => guidePins(S.view), 60); };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender62) */ hookOn("afterRender:chain", function(v){ guideBtn(); setTimeout(() => guidePins(S.view), 60); }, "add51:ar1");
 const _tourEnd62 = tourEnd; tourEnd = function(d){ _tourEnd62(d); setTimeout(() => guidePins(S.view), 80); };
 
 /* guide center: every page, what it is for and how to do the work, with a «show me on the screen» button */

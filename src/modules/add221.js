@@ -130,8 +130,8 @@ openLink = function(h){ const s = String(h || "").replace(/^#/, ""); if (s.start
 function txNavBtn(){ const nav = $("#nav"); if (!nav || nav.querySelector('[data-nav="txc"]')) return; const a = nav.querySelector('button[data-nav="inbox"]'); if (!a) return;
   a.insertAdjacentHTML("afterend", `<button data-nav="txc"${a.hidden ? " hidden" : ""}><svg><use href="#i-doc"/></svg><span>مركز المعاملات</span></button>`);
   const b = nav.querySelector('[data-nav="txc"]'); if (b) b.setAttribute("aria-current", S.view === "txc" ? "page" : "false"); }
-const _afterRender221 = afterRender;
-afterRender = function(v){ txNavBtn(); _afterRender221(v); };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender221) */
+hookOn("afterRender:pre", function(v){ txNavBtn(); }, "add221:ar1:pre");
 if (typeof NAV_KW === "object") NAV_KW.txc = "معاملات كتب موافقات طلبات خط زمني";
 
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-txsel],[data-txsrc],[data-txlate],[data-txclear],[data-txlink],[data-txdo],[data-txback],[data-txmore]"); if (!t) return; ev.preventDefault();

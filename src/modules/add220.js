@@ -97,11 +97,11 @@ const _render220 = render;
 render = function(){ if (S.view !== "exec") return _render220.apply(this, arguments);
   $("#title").textContent = TITLES.exec; const aa = $("#add-act"); if (aa) aa.hidden = true; $("#view").innerHTML = vExec(); if (typeof afterRender === "function") afterRender("exec"); };
 /* مدخل القائمة للمدير بعد «الرئيسية» مباشرة، ولوحة الأوامر، ورابط من صفحة الإحصائيات */
-const _afterRender220 = afterRender;
-afterRender = function(v){ _afterRender220(v); const nav = $("#nav"); if (!nav || !S.admin) return;
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender220) */
+hookOn("afterRender:chain", function(v){ const nav = $("#nav"); if (!nav || !S.admin) return;
   let b = nav.querySelector('[data-nav="exec"]');
   if (!b) { nav.querySelector('button[data-nav="home"]')?.insertAdjacentHTML("afterend", `<button data-nav="exec"><svg><use href="#i-chart"/></svg><span>لوحة القيادة</span></button>`); b = nav.querySelector('[data-nav="exec"]'); }
-  b?.setAttribute("aria-current", v === "exec" ? "page" : "false"); };
+  b?.setAttribute("aria-current", v === "exec" ? "page" : "false"); }, "add220:ar1");
 const _vStats220 = vStats;
 vStats = function(){ const h = _vStats220(); return S.admin ? `<div class="panel ex-link"><span>لوحة القيادة التنفيذية: مؤشرات القسم كلها في صفحة واحدة، وكل رقم يفتح سجلاته.</span><button type="button" class="btn btn-primary" data-go="exec">فتح لوحة القيادة</button></div>` + h : h; };
 const _palAll220 = palAll;

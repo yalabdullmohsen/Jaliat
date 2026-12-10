@@ -79,8 +79,8 @@ vAvail = function(){ const L = (S.wq || []).filter(w => w.dir === "out" && w.bod
       ${L.length ? `<select class="f" id="inq-wq"><option value="">أو اختر كتابًا من وثيقة…</option>${L.map(w => `<option value="${esc(w.id)}">${esc(w.no || "مسودة")} · ${esc((w.subj || "").slice(0, 60))}</option>`).join("")}</select>` : ""}</div>
     <textarea class="f" id="inq-text" rows="3" placeholder="أو ألصق نص الكتاب هنا"></textarea><button type="button" class="btn" id="inq-go">استعلام عن النص</button></div>
     <div id="inq-out" class="inq-out"></div></div><h3 class="inq-sub">فحص سريع لموعد واحد</h3>${_vAvail78()}`; };
-const _afterRender78 = afterRender;
-afterRender = function(v){ _afterRender78(v); if (v === "avail") inqPaint(); };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender78) */
+hookOn("afterRender:chain", function(v){ if (v === "avail") inqPaint(); }, "add78:ar1");
 document.addEventListener("change", async ev => { const t = ev.target;
   if (t.id === "inq-file") { const all = [...t.files], fs = all.filter(f => f.size <= 10e6); if (!fs.length) { t.value = ""; return toast("الملف أكبر من 10 ميغا"); } if (fs.length < all.length) toast(`تجاوزت ${arCount(all.length - fs.length, "ملف", { acc:1 })} ${all.length - fs.length === 1 ? "لأنه أكبر" : "لأنها أكبر"} من 10 ميغا`); const B = []; for (const f of fs) { const g = await prSmall(f); B.push({ b64:await b64of(g), mime:g.type || "application/pdf" }); } t.value = ""; inqRun(B, fs.map(f => f.name).join("، ")); }
   if (t.id === "inq-wq" && t.value) { const w = S.wq.find(x => x.id === t.value); if (w) inqRun([{ text:`رقم الكتاب: ${w.no}\nالتاريخ: ${w.doc_date}\nالموضوع: ${w.subj}\nمن: ${w.signer}\n\n${w.body}` }], `${w.no || ""} ${w.subj || ""}`); } });

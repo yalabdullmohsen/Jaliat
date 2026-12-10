@@ -298,8 +298,8 @@ render = function(){
 /* زر في القائمة بجانب «الإحصائيات» (يُطوى في مجموعة «التقارير» وتظهر الصفحة تبويبًا فيها) */
 function rbNav(){ const nav = $("#nav"); if (!nav || nav.querySelector('[data-nav="rbuild"]')) return; const st = nav.querySelector('button[data-nav="stats"]'); if (!st) return;
   st.insertAdjacentHTML("afterend", `<button data-nav="rbuild">${icon("i-chart")}<span>منشئ التقارير</span></button>`); }
-const _afterRender235 = afterRender;
-afterRender = function(v){ rbNav(); return _afterRender235.apply(this, arguments); };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender235) */
+hookOn("afterRender:pre", function(v){ rbNav(); }, "add235:ar1:pre");
 const _openLink235 = openLink;
 openLink = function(h){ const s = String(h || "").replace(/^#/, ""); if (s === "rbuild") return go("rbuild"); return _openLink235(h); };
 document.addEventListener("change", ev => { const t = ev.target; if (!t.id || !t.id.startsWith("rb-") || S.view !== "rbuild") return;

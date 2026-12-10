@@ -72,8 +72,8 @@ window.addEventListener("message", e => {
   if (t === "jaliyat-copilot-ready") setTimeout(brPump, 300);
   if (t === "jaliyat-copilot-status" && e.data.s === "uploading") { const st = $("#br-st"); if (st) st.textContent = "جارٍ رفع الملف إلى Copilot…"; }
 });
-const _afterRender11 = afterRender;
-afterRender = function(v){ _afterRender11(v); if (v === "copilot") { BR.busy = false; BR.q = []; } };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender11) */
+hookOn("afterRender:chain", function(v){ if (v === "copilot") { BR.busy = false; BR.q = []; } }, "add11:ar1");
 
 /* ---------- Copilot knows the new tables + new commands ---------- */
 const _sysMd11 = sysMarkdown;

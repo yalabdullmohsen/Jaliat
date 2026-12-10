@@ -63,11 +63,11 @@ if (typeof GUIDES === "object" && GUIDES.permits && typeof TOURS === "object") {
     { go:"permits", sel:"[data-passets]", t:"٥. التوقيع والختم", x:"ارفع صورة التوقيع والختم مرة وحدة وتظهر على كل التصاريح." },
     { go:"permits", t:"خلصنا ✓", x:"تقدر ترجع للجولة أي وقت من زر «جولة التصاريح» أعلى هذي الصفحة، أو من زر «دليل الصفحة» فوق." } ] };
   const _tourEnd89 = tourEnd; tourEnd = function(d){ if (TR.k === "permits-new") { try { localStorage.setItem("tour-permits-new", "1"); } catch (_) {} } _tourEnd89(d); };
-  const _afterRender89 = afterRender;
-  afterRender = function(v){ _afterRender89(v); if (v !== "permits" || !canPermit()) return;
+  /* ARC-02: سجل hooks بدل الغلاف (_afterRender89) */
+  hookOn("afterRender:chain", function(v){ if (v !== "permits" || !canPermit()) return;
     const tb = $(".toolbar"); if (tb && !$("#pn-tour")) tb.insertAdjacentHTML("beforebegin", `<div class="check ok" id="pn-tour" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span style="flex:1;min-width:200px"><b>جولة التصاريح</b><br><span class="s">نمشي معك على الشاشة: كيف تصدر وتعدّل وترسل، وكيف تصدر لكتاب فيه أكثر من مسجد.</span></span><button class="btn btn-primary" type="button" data-tour="permits-new">ابدأ الجولة</button></div>`);
     let seen = false; try { seen = !!localStorage.getItem("tour-permits-new"); } catch (_) { seen = true; }
-    if (!seen && !TR.k && !window.__pnAuto && S.me?.username !== "yousef") { window.__pnAuto = true; setTimeout(() => { if (!TR.k && S.view === "permits") tourStart("permits-new"); }, 1200); } };
+    if (!seen && !TR.k && !window.__pnAuto && S.me?.username !== "yousef") { window.__pnAuto = true; setTimeout(() => { if (!TR.k && S.view === "permits") tourStart("permits-new"); }, 1200); } }, "add65:ar1");
 }
 
 /* v89 — أرقام الكتب والتصاريح (2610-6707 / JL-…) تُعرض دائمًا بالاتجاه الصحيح في كل الشاشات بدل ما تنعكس وسط العربي */

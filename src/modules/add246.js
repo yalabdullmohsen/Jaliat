@@ -262,8 +262,8 @@ function slaNavBtn(){ const nav = $("#nav"); if (!nav) return; let b = nav.query
   if (!b) { const a = nav.querySelector('button[data-nav="audit"]'); if (!a) return;
     a.insertAdjacentHTML("afterend", `<button data-nav="sla"><svg><use href="#i-log"/></svg>إعدادات المهل</button>`); b = nav.querySelector('[data-nav="sla"]'); }
   b.setAttribute("aria-current", S.view === "sla" ? "page" : "false"); }
-const _afterRender246 = afterRender;
-afterRender = function(v){ slaNavBtn(); _afterRender246(v); if (!SLA.loaded) slaLoad(); };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender246) */
+hookOn("afterRender:pre", function(v){ slaNavBtn(); }, "add246:ar1:pre"), hookOn("afterRender:chain", function(v){ if (!SLA.loaded) slaLoad(); }, "add246:ar1");
 if (typeof NAV_KW === "object") NAV_KW.sla = "مهل مهلة مدد المدة الاسترشادية التصعيد إعدادات";
 const _palAll246 = palAll;
 palAll = function(){ const A = _palAll246().filter(x => !(x.g === "الصفحات" && x.t === TITLES.sla));
