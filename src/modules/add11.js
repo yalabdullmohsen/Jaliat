@@ -188,21 +188,29 @@ function intakeReply(text){
 }
 /* on-device reading (fallback), stronger preprocessing + PDF text */
 /* SEC-09 (v253): بصمات SRI للمكتبات الخارجية المرقّمة بإصدار، محسوبة من الملف الفعلي في حزمة npm (jsdelivr /npm/ يقدّمه كما هو).
-   مكتبات cdnjs (xlsx وjspdf وmammoth وpdf.js وqrcode-generator) بلا بصمة: مصدرها غير قابل للتحقق من هذه البيئة، فلا تُخمَّن. */
+   v256: المكتبات الخمس التي كانت من cdnjs (xlsx وjspdf وmammoth وpdf.js وqrcode-generator) مستضافة محليًا في vendor/<الاسم>@<الإصدار>/
+   من سجل npm الرسمي بإصداراتها نفسها، وبصماتها هنا (vendor/MANIFEST.md). المفتاح مسار نسبي، ويُحل مقابل عنوان الصفحة. */
 const SRI_MAP = {
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js": "sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o",
   "https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.27.0/lib/msal-browser.min.js": "sha384-8zg7Eb13Jv4vByCkXozj1LKSUykPghS+Zp1Q9BA8lYkMDbushxoDjh+RQ+4r1DNd",
   "https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js": "sha384-QbVSYhU9faw2C7l92rI0Dmke8Yod6KaOixC1kkbO/dGnMDKtbWhwcxSSOkmHXWom",
   "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js": "sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F",
-  "https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js": "sha384-OUW9euuUyxyHcAhTqbhI+Iyb8LMssXt/cpz0yXhs9UWG2/R/uaWdakx/4cfww7Vb" };
-function sriApply(s){ const h = SRI_MAP[s.src]; if (h) { s.integrity = h; s.crossOrigin = "anonymous"; } return s; }
+  "https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js": "sha384-OUW9euuUyxyHcAhTqbhI+Iyb8LMssXt/cpz0yXhs9UWG2/R/uaWdakx/4cfww7Vb",
+  "vendor/xlsx@0.18.5/xlsx.full.min.js": "sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw",
+  "vendor/jspdf@2.5.1/jspdf.umd.min.js": "sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk",
+  "vendor/mammoth@1.6.0/mammoth.browser.min.js": "sha384-nFoSjZIoH3CCp8W639jJyQkuPHinJ2NHe7on1xvlUA7SuGfJAfvMldrsoAVm6ECz",
+  "vendor/pdfjs-dist@3.11.174/pdf.min.js": "sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e",
+  "vendor/qrcode-generator@1.4.4/qrcode.js": "sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" };
+/* مسار المكتبة المحلية المطلق (لتطابق document.scripts ومنع التحميل المكرر) */
+const vendorUrl = p => new URL(p, document.baseURI).href;
+function sriApply(s){ const h = SRI_MAP[s.src] || SRI_MAP[s.src.replace(vendorUrl("./"), "")]; if (h) { s.integrity = h; s.crossOrigin = "anonymous"; } return s; }
 /* نسخة كاش قديمة «معتمة» (حُمّلت قبل SRI بلا crossorigin) تُفشل فحص البصمة: تُحذف من الكاش وتُعاد المحاولة مرة من الشبكة بالبصمة نفسها (لا تجاوز للفحص) */
 const sriHeal = src => window.caches ? caches.keys().then(ks => Promise.all(ks.map(k => caches.open(k).then(c => c.delete(src))))).catch(e => logErr("sriHeal", e)) : Promise.resolve();
-function loadScript(src, again){ return new Promise((res, rej) => { if (!again && [...document.scripts].some(s => s.src === src)) return res(); const s = document.createElement("script"); s.src = src; sriApply(s); s.onload = res;
+function loadScript(src, again){ if (/^vendor\//.test(src)) src = vendorUrl(src); return new Promise((res, rej) => { if (!again && [...document.scripts].some(s => s.src === src)) return res(); const s = document.createElement("script"); s.src = src; sriApply(s); s.onload = res;
   s.onerror = () => { s.remove(); if (s.integrity && !again) return sriHeal(src).then(() => loadScript(src, true)).then(res, rej); rej(new Error("load")); }; document.head.appendChild(s); }); }
 async function pdfText(file){
-  await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
-  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  await loadScript("vendor/pdfjs-dist@3.11.174/pdf.min.js");
+  pdfjsLib.GlobalWorkerOptions.workerSrc = vendorUrl("vendor/pdfjs-dist@3.11.174/pdf.worker.min.js");
   const doc = await pdfjsLib.getDocument({ data:await file.arrayBuffer() }).promise; let txt = ""; const pages = [];
   for (let i = 1; i <= Math.min(doc.numPages, 6); i++) { const pg = await doc.getPage(i); const tc = await pg.getTextContent(); txt += tc.items.map(x => x.str).join(" ") + "\n";
     if (tc.items.length < 10) { const vp = pg.getViewport({ scale:2 }); const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height; await pg.render({ canvasContext:c.getContext("2d"), viewport:vp }).promise; pages.push(c); } }
@@ -281,8 +289,10 @@ async function reqForm(id){
     <div class="rq-tools"><button type="button" class="btn" data-letter="req">${icon("i-doc")} مسودة كتاب وثيقة</button><button type="button" class="btn" data-wa="req">${icon("i-wa")} واتساب للمنسق</button>${hasBridge() ? `<button type="button" class="btn cp-ask" data-rqcp>${icon("i-spark")} حلّل بـ Copilot</button>` : ""}<button type="button" class="btn btn-ghost bad-t" data-rqdel>حذف الطلب</button></div>`,
     `<button class="btn btn-primary" data-rqsave>حفظ</button><button class="btn btn-ok" data-rqapprove>${icon("i-plus")} اعتماد وإضافة الأنشطة للنظام</button><button class="btn btn-ghost" data-close>إغلاق</button>`);
   rqActsRender();
-  if ((r.files || []).length) { const box = $("#rq-files"); const urls = await Promise.all(r.files.map(p => sb.storage.from("requests").createSignedUrl(p, 3600).then(x => x.data?.signedUrl).catch(e => (logErr("add11", e), null))));
-    if (box && S.form?.id === id) box.innerHTML = r.files.map((p, i) => urls[i] ? (/\.pdf$/.test(p) ? `<a class="rq-pdf" href="${esc(urls[i])}" target="_blank" rel="noopener">PDF ${i + 1}</a>` : `<a href="${esc(urls[i])}" target="_blank" rel="noopener"><img src="${esc(urls[i])}" alt="مرفق ${i + 1}"></a>`) : "").join(""); }
+  if ((r.files || []).length) { const box = $("#rq-files"), F = r.files.filter(p => reqFileOk(r, p)), hid = r.files.length - F.length;   /* SEC-13 (v256) */
+    if (hid) logErr("add11.sec13", new Error(`مرفقات خارج نطاق الطلب أو القسم: ${hid}`));
+    const urls = await Promise.all(F.map(p => sb.storage.from("requests").createSignedUrl(p, 3600).then(x => x.data?.signedUrl).catch(e => (logErr("add11", e), null))));
+    if (box && S.form?.id === id) box.innerHTML = (hid ? `<p class="s rq-hid">${arCount(hid, "مرفق")} خارج نطاق قسمك لا يُعرض</p>` : "") + F.map((p, i) => urls[i] ? (/\.pdf$/.test(p) ? `<a class="rq-pdf" href="${esc(urls[i])}" target="_blank" rel="noopener">PDF ${i + 1}</a>` : `<a href="${esc(urls[i])}" target="_blank" rel="noopener"><img src="${esc(urls[i])}" alt="مرفق ${i + 1}"></a>`) : "").join(""); }
 }
 function rqActsRender(){
   const box = $("#rq-acts"); if (!box) return;

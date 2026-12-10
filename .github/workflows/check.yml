@@ -39,6 +39,25 @@ jobs:
       - name: فحص البيانات الحساسة والأسرار (tools/pii_scan.py)
         if: always()
         run: python3 tools/pii_scan.py
+  e2e:
+    # QA-02 (v256): اختبار متصفح حقيقي (Chromium عبر Playwright) ببيانات اصطناعية بلا شبكة ولا أسرار: كل شاشات الواجهة على 1440 و390
+    # (tools/e2e/ci-smoke.e2e.js). يفشل عند أي خطأ JavaScript أو شاشة ترمي أو فارغة أو طلب خارجي. الزمن المعتاد: دقيقة للتثبيت ودقيقة للفحص.
+    # أطلس الشاشات (QA-04) محليًا: ATLAS=/tmp/atlas node tools/e2e/ci-smoke.e2e.js
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: تثبيت Playwright بإصدار ثابت (1.63.0) ومتصفح Chromium واعتمادياته
+        run: |
+          npm install --prefix /tmp/pw --no-save --no-audit --no-fund playwright@1.63.0
+          cd /tmp/pw && npx --no-install playwright install --with-deps chromium
+      - name: كل الشاشات في متصفح حقيقي (1440 و390)
+        env:
+          PW: /tmp/pw/node_modules/playwright
+        run: node tools/e2e/ci-smoke.e2e.js
   live:
     # المواقع المنشورة تعمل فعلًا: إنجاز يرد 200 بنسخته الحالية، وخريطة zadigi.com غير فارغة وروابطها صفحات حية
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'

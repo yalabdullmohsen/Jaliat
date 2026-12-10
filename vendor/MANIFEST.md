@@ -1,0 +1,26 @@
+# المكتبات المستضافة محليًا (v256، 10/12/2026)
+
+قرار المالك 10/12/2026 2:40 ص: المكتبات الخمس التي كانت تُحمَّل من cdnjs (ومعها Leaflet للخريطة، وكانت سادستها من cdnjs في brand/cal-core.js) تُستضاف هنا بإصداراتها نفسها، من سجل npm الرسمي (`npm pack`)، وتطابق بصمة كل حزمة `dist.integrity` في السجل. الملفات منسوخة كما هي دون تعديل. البصمة SHA-384 هي قيمة `integrity` المستخدمة في `src/modules/add11.js` (SRI_MAP)، ويتحقق منها `tools/tests/vendor.test.js`.
+
+لا تُعدَّل الملفات؛ الترقية = مجلد جديد بإصدار جديد وبصمة جديدة.
+
+| المكتبة | الإصدار | المصدر (npm) | بصمة الحزمة في السجل | الترخيص | الملف | SHA-384 |
+|---|---|---|---|---|---|---|
+| xlsx | 0.18.5 | `xlsx@0.18.5` | `sha512-dmg3LCjBPHZnQp5/F/+nnTa+miPJxUXB6vtk42YjBBKayDNagxGEeIdWApkYPOf3Z3pm3k62Knjzp7lMeTEtFQ==` | Apache-2.0 | `xlsx@0.18.5/xlsx.full.min.js` | `sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw` |
+| jspdf | 2.5.1 | `jspdf@2.5.1` | `sha512-hXObxz7ZqoyhxET78+XR34Xu2qFGrJJ2I2bE5w4SM8eFaFEkW2xcGRVUss360fYelwRSid/jT078kbNvmoW0QA==` | MIT | `jspdf@2.5.1/jspdf.umd.min.js` | `sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk` |
+| mammoth | 1.6.0 | `mammoth@1.6.0` | `sha512-jOwbj6BwJzxCf6jr2l1zmSemniIkLnchvELXnDJCANlJawhzyIKObIq48B8kWEPLgUUh57k7FtEO3DHFQMnjMg==` | BSD-2-Clause | `mammoth@1.6.0/mammoth.browser.min.js` | `sha384-nFoSjZIoH3CCp8W639jJyQkuPHinJ2NHe7on1xvlUA7SuGfJAfvMldrsoAVm6ECz` |
+| pdf.js | 3.11.174 | `pdfjs-dist@3.11.174` | `sha512-TdTZPf1trZ8/UFu5Cx/GXB7GZM30LT+wWUNfsi6Bq8ePLnb+woNKtDymI2mxZYBpMbonNFqKmiz684DIfnd8dA==` | Apache-2.0 | `pdfjs-dist@3.11.174/pdf.min.js` | `sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e` |
+| pdf.js (العامل) | 3.11.174 | `pdfjs-dist@3.11.174` | `(نفس الحزمة)` | Apache-2.0 | `pdfjs-dist@3.11.174/pdf.worker.min.js` | `sha384-SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2` |
+| qrcode-generator | 1.4.4 | `qrcode-generator@1.4.4` | `sha512-HM7yY8O2ilqhmULxGMpcHSF1EhJJ9yBj8gvDEuZ6M+KGJ0YY2hKpnXvRD+hZPLrDVck3ExIGhmPtSdcjC+guuw==` | MIT | `qrcode-generator@1.4.4/qrcode.js` | `sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k` |
+| Leaflet | 1.9.4 | `leaflet@1.9.4` | `sha512-nxS1ynzJOmOlHp+iL3FyWqK89GtNL8U8rvlMOsQdTTssxZwCXh8N2NB3GDQOL+YR3XnWyZAxwQixURb+FA74PA==` | BSD-2-Clause | `leaflet@1.9.4/leaflet.js` | `sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH` |
+| Leaflet (الأنماط) | 1.9.4 | `leaflet@1.9.4` | `(نفس الحزمة)` | BSD-2-Clause | `leaflet@1.9.4/leaflet.css` | `sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H` |
+
+## ملاحظات
+
+- كل مجلد يحوي ملف الترخيص الأصلي من الحزمة (`LICENSE`). حزمة qrcode-generator لا تشحن ملف ترخيص مستقلًا؛ ترخيصها MIT مذكور في رأس `qrcode.js` نفسه، و`LICENSE` هنا نسخة حرفية من ذلك الرأس.
+- qrcode-generator: كان يُحمَّل `qrcode.min.js` من cdnjs؛ حزمة npm تشحن `qrcode.js` غير المضغوط (نفس الإصدار ونفس الواجهة `qrcode()`).
+- xlsx: إصدار npm الرسمي 0.18.5 (آخر إصدار في سجل npm)، وهو نفس الإصدار الذي كان يُحمَّل من cdnjs. حزمة xlsx-js-style@1.2.0 (للتصدير المنسّق) باقية على jsdelivr ببصمة SRI كما هي.
+- عامل pdf.js يُحمَّل عبر `GlobalWorkerOptions.workerSrc` (لا يدعم المتصفح integrity للعمّال)؛ أصله المحلي نفسه وبصمته مسجلة هنا ويتحقق منها الاختبار.
+- عامل الخدمة (sw.js) يخزّن أصول الموقع نفسه تلقائيًا (stale-while-revalidate)، والمسار يحمل الإصدار فلا يتقادم المحتوى.
+- سطر `sourceMappingURL` في jspdf أُبقي كما هو (الملف غير معدّل)؛ ملف الخريطة غير مستضاف، ولا أثر له إلا في أدوات المطوّر.
+- Leaflet: cdnjs كان يقدّم `leaflet.min.js` و`leaflet.min.css`؛ حزمة npm تشحن `dist/leaflet.js` (مضغوط أصلًا) و`dist/leaflet.css`، ومعها `images/` التي يشير إليها ملف الأنماط بمسار نسبي.

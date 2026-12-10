@@ -403,7 +403,7 @@ function md(src){
   return out.join("");
 }
 /* old Claude-API assistant page removed (v29)، «مساعد إنجاز» and Copilot replace it */
-function afterRender(v){}
+function afterRender(v){ hookRun("afterRender", v); }   /* ARC-02 (v256): نقطة سجل hooks (add256) */
 
 /* ---------- clicks ---------- */
 document.addEventListener("click", ev => {

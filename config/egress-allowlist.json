@@ -7,13 +7,8 @@
    "data": "بيانات النظام وفق RLS"
   },
   {
-   "host": "cdnjs.cloudflare.com",
-   "service": "مكتبات واجهة (XLSX وغيرها)",
-   "data": "لا بيانات"
-  },
-  {
    "host": "cdn.jsdelivr.net",
-   "service": "مكتبة supabase-js",
+   "service": "مكتبات واجهة بإصدار ثابت وبصمة SRI (supabase-js وmsal وhtml2canvas-pro وtesseract وxlsx-js-style)",
    "data": "لا بيانات"
   },
   {
@@ -110,5 +105,12 @@
   "ai",
   "doc-read",
   "sermon-transcribe"
+ ],
+ "removed": [
+  {
+   "host": "cdnjs.cloudflare.com",
+   "at": "2026-12-10",
+   "why": "v256: المكتبات الخمس (xlsx وjspdf وmammoth وpdf.js وqrcode-generator) مستضافة محليًا في vendor/ (قرار المالك 2:40 ص)"
+  }
  ]
 }

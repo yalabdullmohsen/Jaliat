@@ -1,0 +1,27 @@
+/* v256 — إغلاق بنود سجل التنفيذ المتبقية في الواجهة.
+   ARC-02: سجل hooks بدل سلاسل الأغلفة. بدل غلاف يحفظ afterRender القديمة ثم يعيد تعريفها ويستدعيها، تسجّل الوحدة:
+     hookOn("afterRender", v => x(), "مفتاح-فريد")
+   المزايا: خطأ في hook لا يكسر بقية السلسلة (يُسجَّل عبر logErr)، ولا تكرار عند إعادة التحميل (المفتاح)، والترتيب صريح، ويمكن إلغاء التسجيل.
+   الدوال تصريحات function (مرفوعة) والمخزن خاصية على hookOn، فيصح استدعاؤها من أي وحدة وفي أي لحظة من الإقلاع (لا منطقة TDZ).
+   نقطة النداء: afterRender الأساسية في add.js تستدعي hookRun("afterRender", v) أولًا، ثم تعمل الأغلفة القديمة فوقها كما كانت.
+   القاعدة من v256: لا أغلفة جديدة على afterRender (اختبار tools/tests/register-256.test.js يمنعها ويقفل العدد الحالي). */
+function hookStore(){ return hookOn.s || (hookOn.s = Object.create(null)); }
+function hookOn(name, fn, key){ if (typeof fn !== "function") throw new TypeError("hookOn: fn"); const L = hookStore()[name] || (hookStore()[name] = []);
+  if (key) { const i = L.findIndex(h => h.key === key); if (i >= 0) L.splice(i, 1); }
+  const h = { fn, key:key || null }; L.push(h); return () => { const i = L.indexOf(h); if (i >= 0) L.splice(i, 1); }; }
+function hookRun(name, ...a){ const L = hookStore()[name]; if (!L || !L.length) return 0; let n = 0;
+  for (const h of L.slice()) { try { h.fn(...a); n++; } catch (e) { try { logErr("hook:" + name + (h.key ? ":" + h.key : ""), e); } catch (_) { /* المسجّل نفسه غير متاح أثناء الإقلاع المبكر */ } } }
+  return n; }
+
+/* SEC-13 (جزء الواجهة): مرفقات الطلب تُفتح فقط إن كان مسارها من مجلد الطلب نفسه (أو مرفق بوابة/زيارة بالصيغة المعروفة)
+   وكان الطلب في نطاق قسم المستخدم. الخادم هو الحكم النهائي (سياسة المخزن في الترحيل الخاص 30_sec13)، وهذا دفاع إضافي
+   يمنع مصفوفة files معدّلة من الإشارة لملف طلب آخر، ولا يطلب روابط موقّعة لمسارات غريبة. */
+function reqFileOk(r, p){
+  if (!r || typeof p !== "string" || !p || p.length > 300 || /(^|\/)\.\.(\/|$)|^\/|\\|[\u0000-\u001f]/.test(p)) return false;
+  const own = p.startsWith(String(r.id) + "/") || /^portal\/[\w-]+\/[\w.-]+$/.test(p) || /^visits\/[\w./-]+$/.test(p);
+  if (!own) return false;
+  const me = S.me?.dept; if (!me || me === "all" || !r.dept || me === r.dept) return true;
+  if (!/^ctl_/.test(me)) return false;
+  const D = typeof DP === "object" && Array.isArray(DP.depts) ? DP.depts : [];
+  return D.length ? D.some(d => d.code === r.dept && d.parent === me) : true;   /* شجرة الأقسام لم تُحمَّل: الخادم يحكم */
+}

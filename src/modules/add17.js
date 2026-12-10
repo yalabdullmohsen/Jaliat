@@ -101,7 +101,7 @@ async function wqAdd(id){
 
 /* ---------- lesson permits with a verifiable barcode (issued by admins only) ---------- */
 const VERIFY = id => `${location.origin}${location.pathname.replace(/[^/]*$/, "")}verify.html#${id}`;
-function loadQR(){ return window.qrcode ? Promise.resolve() : loadScript("https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"); }
+function loadQR(){ return window.qrcode ? Promise.resolve() : loadScript("vendor/qrcode-generator@1.4.4/qrcode.js"); }
 const pStatus = p => p.revoked ? ["ملغى", "bad"] : p.until < TODAY ? ["منتهي", ""] : ["ساري", "ok"];
 function vPermits(){
   const q = nkey(S.f.pq || ""); const L = S.permits.filter(p => !q || nkey([p.no, p.data?.sheikh, p.data?.mosque, p.data?.topic].join(" ")).includes(q));

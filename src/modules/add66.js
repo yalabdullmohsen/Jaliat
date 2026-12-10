@@ -120,7 +120,7 @@ async function rqPdf(id){ const r = S.reqs.find(x => x.id === id); if (!r) retur
   ${acts.map((a, i) => `<table style="width:100%;border-collapse:collapse;margin-bottom:12px"><tr><td colspan="2" style="background:#006C35;color:#fff;padding:5px 8px;font-weight:700">النشاط ${i + 1}</td></tr>${row("النوع", a.type)}${row("عنوان الدرس", a.title)}${row("النبذة", a.summary)}${row("المسجد", a.mosRaw || a.mosque)}${row("المحافظة", a.gov)}${row("الأيام", (a.days || []).join("، "))}${row("الوقت", a.time)}${row("المحاضر", a.lect)}${row("اعتماد المحاضر", a.lectOk)}</table>`).join("")}
   ${d.notes ? `<p><b>ملاحظات:</b> ${esc(d.notes)}</p>` : ""}`;
   document.body.appendChild(box); toast("يجهّز PDF…");
-  try { await loadScript("https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js"); await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+  try { await loadScript("https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js"); await loadScript("vendor/jspdf@2.5.1/jspdf.umd.min.js");
     const cv = await html2canvas(box, { scale:2, backgroundColor:"#ffffff", logging:false }); const { jsPDF } = window.jspdf; const pdf = new jsPDF({ unit:"mm", format:"a4", compress:true });
     const W = 210, H = 297, m = 8, pw = W - 2 * m, ph = cv.height * pw / cv.width, pageH = H - 2 * m; let y = 0;
     while (y < ph) { if (y) pdf.addPage(); const sh = Math.min(pageH, ph - y), c2 = document.createElement("canvas"); c2.width = cv.width; c2.height = Math.ceil(sh * cv.width / pw); c2.getContext("2d").drawImage(cv, 0, Math.floor(y * cv.width / pw), cv.width, c2.height, 0, 0, cv.width, c2.height); pdf.addImage(c2.toDataURL("image/jpeg", .92), "JPEG", m, m, pw, sh); y += pageH; }

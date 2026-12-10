@@ -110,7 +110,7 @@ if (typeof window !== "undefined") {
       <div class="srp-title">الصور والمقاطع</div><div class="srp-sub">${esc(r.title)} · ${esc(r.mosque)} · ${fmt(String(r.day).slice(0, 10))}</div>
       <div class="srp-mg">${L.map(({ m, i, u }) => `<figure><div class="srp-mf" style="${u ? `background-image:url('${u}')` : ""}">${m.kind === "video" ? `<i class="srp-pl"></i>` : ""}${u ? "" : `<span>${m.kind === "video" ? "مقطع فيديو" : "تعذّر تحميل الصورة"}</span>`}</div><figcaption>${esc(SRP.caption(m, i))}</figcaption></figure>`).join("")}</div></div>`); }
   async function srpPdf(id){ const r = srpRow(id), src = $("#srp-paper"); if (!r || !src) return null;
-    await loadScript("https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js"); await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+    await loadScript("https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js"); await loadScript("vendor/jspdf@2.5.1/jspdf.umd.min.js");
     await Promise.all(['700 26px Amiri', '400 13px "IBM Plex Sans Arabic"', '700 13px "IBM Plex Sans Arabic"'].map(f => document.fonts.load(f, "تقرير"))).catch(() => {});
     const host = document.createElement("div"); host.style.cssText = "position:fixed;left:-10000px;top:0;width:794px;background:#fff;z-index:-1"; const el = src.cloneNode(true); el.removeAttribute("id"); el.classList.add("srp-a4"); host.appendChild(el); document.body.appendChild(host);
     const cv = await html2canvas(el, { scale:2, width:794, windowWidth:794, backgroundColor:"#ffffff", useCORS:true, logging:false }).finally(() => host.remove());

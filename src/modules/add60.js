@@ -63,9 +63,9 @@ intakeAdd = function(list){
 /* استخراج النص من الإكسل والوورد والنصوص */
 async function attText(f){ const k = attKind(f);
   if (k === "text" || (k === "sheet" && /\.csv$/i.test(f.name))) return await f.text();
-  if (k === "sheet") { if (!window.XLSX) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");
+  if (k === "sheet") { if (!window.XLSX) await loadScript("vendor/xlsx@0.18.5/xlsx.full.min.js");
     const wb = XLSX.read(await f.arrayBuffer(), { type:"array" }); return wb.SheetNames.slice(0, 6).map(n => `## ورقة: ${n}\n` + XLSX.utils.sheet_to_csv(wb.Sheets[n], { blankrows:false }).split("\n").slice(0, 500).join("\n")).join("\n\n"); }
-  if (k === "word") { if (!window.mammoth) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js");
+  if (k === "word") { if (!window.mammoth) await loadScript("vendor/mammoth@1.6.0/mammoth.browser.min.js");
     return (await mammoth.extractRawText({ arrayBuffer:await f.arrayBuffer() })).value; }
   return ""; }
 

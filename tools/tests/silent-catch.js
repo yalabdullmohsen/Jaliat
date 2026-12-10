@@ -21,7 +21,9 @@ function scan(s){ const out = [];
     const c = chain(s, at) + s.slice(at, m.index); if (isIO(c)) out.push({ at:m.index, kind:"promise", line:s.slice(0, m.index).split("\n").length, len:m[0].length }); }
   return out; }
 const ROOT = path.join(__dirname, "../..");
-function files(){ const M = path.join(ROOT, "src/modules"); return [...fs.readdirSync(M).filter(f => /\.js$/.test(f)).map(f => "src/modules/" + f), "src/base/index.html", ...fs.readdirSync(ROOT).filter(f => /^portal.*\.js$/.test(f))]; }
+/* ARC-03 (v256): تشمل الصفحات المستقلة (البوابة والتحقق والخطيب والدخول والبوابة المختصرة) لا الوحدات وحدها */
+const PAGES = ["portal.html", "sermon.html", "verify.html", "auth.html", "bawaba/index.html"];
+function files(){ const M = path.join(ROOT, "src/modules"); return [...fs.readdirSync(M).filter(f => /\.js$/.test(f)).map(f => "src/modules/" + f), "src/base/index.html", ...fs.readdirSync(ROOT).filter(f => /^portal.*\.js$/.test(f)), ...PAGES.filter(f => fs.existsSync(path.join(ROOT, f)))]; }
 function scanAll(){ const R = {}; for (const f of files()) { const L = scan(fs.readFileSync(path.join(ROOT, f), "utf8")); if (L.length) R[f] = L; } return R; }
 module.exports = { scan, scanAll, files, ROOT };
 if (require.main === module) { const R = scanAll(); let n = 0; for (const [f, L] of Object.entries(R)) for (const x of L) { n++; console.log(`${f}:${x.line} ${x.kind}`); } console.log("total", n); }

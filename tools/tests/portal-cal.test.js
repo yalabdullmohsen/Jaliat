@@ -22,7 +22,7 @@ test("إنجاز يستعمل المشترك نفسه بلا نسخة ثانية
   assert.match(base, /const cells = KWMAP\.monthCells\(y, m\)/); assert.match(a11, /return KWMAP\.weekStartSun\(dOf\(TODAY\), off\)/);
   assert.match(b, /'brand', 'cal-core\.js'/); assert.match(rd("app.js"), /KWMAP/);
   assert.match(rd("portal.html"), /<script src="brand\/cal-core\.js\?v=\d+"><\/script><script src="portal-cal\.js\?v=\d+"><\/script>/);
-  assert.equal((rd("brand/cal-core.js").match(/leaflet\/1\.9\.4/g) || []).length, 2, "Leaflet نفسها فقط");
+  assert.equal((rd("brand/cal-core.js").match(/vendor\/leaflet@1\.9\.4\/leaflet\.(?:js|css)"/g) || []).length, 2, "Leaflet نفسها فقط (مستضافة محليًا منذ v256)");
 });
 
 test("النشاط في اليوم: جارٍ، وضمن البداية والنهاية، وفي أيامه أو يومي؛ والملغى والمؤجل لا يظهران", () => {

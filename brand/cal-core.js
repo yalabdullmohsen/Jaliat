@@ -18,10 +18,11 @@ const AREA_XY = { "الشرق":[29.381,47.986],"القبلة":[29.372,47.972],"�
     return cells.slice(0, cells.slice(35).every(d => d.getMonth() !== m) ? 35 : 42); }
   /* أحد الأسبوع الذي فيه اليوم المرجعي، مزاحًا بعدد أسابيع */
   function weekStartSun(ref, off){ const d = new Date(ref); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - d.getDay() + 7 * (off || 0)); return d; }
-  /* Leaflet 1.9.4 نفسها المستعملة في إنجاز، تُحمَّل عند الحاجة مرة واحدة */
+  /* Leaflet 1.9.4 نفسها المستعملة في إنجاز، تُحمَّل عند الحاجة مرة واحدة.
+     v256: مستضافة محليًا (vendor/leaflet@1.9.4 من npm، ببصمة SRI؛ vendor/MANIFEST.md) بدل cdnjs */
   function loadLeaflet(cb){ if (typeof window === "undefined") return; if (window.L) return cb();
-    if (!document.querySelector("#lf-css")) { const l = document.createElement("link"); l.id = "lf-css"; l.rel = "stylesheet"; l.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.appendChild(l); }
-    let sc = document.querySelector("#lf-js"); if (!sc) { sc = document.createElement("script"); sc.id = "lf-js"; sc.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"; document.head.appendChild(sc); }
+    if (!document.querySelector("#lf-css")) { const l = document.createElement("link"); l.id = "lf-css"; l.rel = "stylesheet"; l.href = "vendor/leaflet@1.9.4/leaflet.css"; l.integrity = "sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H"; l.crossOrigin = "anonymous"; document.head.appendChild(l); }
+    let sc = document.querySelector("#lf-js"); if (!sc) { sc = document.createElement("script"); sc.id = "lf-js"; sc.src = "vendor/leaflet@1.9.4/leaflet.js"; sc.integrity = "sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH"; sc.crossOrigin = "anonymous"; document.head.appendChild(sc); }
     sc.addEventListener("load", () => cb(), { once:true }); }
   return { AREA_XY, GOV_XY, GOV_C, areaXY, monthCells, weekStartSun, loadLeaflet };
 })();
