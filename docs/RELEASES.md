@@ -3,8 +3,13 @@
 الإصدار الموحد = رقم كاش sw.js. أرقام vNNN أرقام ميزات محجوزة لكل مسار.
 
 ## الإصدار 448 — 2026-12-10 (c1c8b43)
-- v264 — خريطة الكويت محلية متجهة داخل إنجاز والبوابة بلا أي خادم خرائط خارجي، مع بحث محلي
 - v264 — خريطة الكويت محلية متجهية داخل إنجاز والبوابة (geoBoundaries/OSM ODbL وNatural Earth) بلا أي خادم خرائط خارجي — كاش v448
+
+## الإصدار 447 — 2026-12-10 (eaa3c36)
+- v264 — خريطة الكويت محلية متجهة داخل إنجاز والبوابة بلا أي خادم خرائط خارجي، مع بحث محلي
+
+## الإصدار 448 — 2026-12-10 (c39ec48)
+- v263 — مشروع «مساعد إنجاز» في Copilot Chat بديلًا عن Agent Builder المعطّل، ملف تعليمات في حزمة المعرفة، ونقل رد Copilot إلى إن
 
 ## الإصدار 447 — 2026-12-10 (d99a208)
 - v263 — الخادم يحسم اعتماد الشهر المعروض، وبطاقة «أشهر تحتاج مراجعة» للمديرين
@@ -217,9 +222,3 @@
 
 ## الإصدار 390 — 2026-12-09 (c908380)
 - v207b — approved khatibs without mosque or community appear in temporary khatib search and bind to the mosque community
-
-## الإصدار 389 — 2026-12-09 (45c7ca3)
-- v207 — khatib database tab (primary, backup, approved without mosque), temporary khatib chosen by search with eligibility rules
-
-## الإصدار 387 — 2026-12-09 (7ae747d)
-- v206 — password minimum 12 in all account and password forms, Arabic auth errors, forgot-password help, session-expiry notice
