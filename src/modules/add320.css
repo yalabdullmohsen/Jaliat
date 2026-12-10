@@ -1,0 +1,23 @@
+/* ============================================================
+   add320 (design-v2): طبقة توازن ووضوح عامة فوق المكوّنات المشتركة.
+   لا ألوان مكتوبة مباشرة ولا !important ولا نقاط كسر جديدة: رموز tokens.css وحدها.
+   تسري تلقائيًا على كل شاشة تستعمل هذه المكوّنات. الهوية (عاجي ملكي) تُحسَّن لا تُغيَّر.
+   ============================================================ */
+
+/* 1) شريط المؤشر العلوي الملوّن (إبراز المهم):
+   النواة صمّمت .kpi بشريط علوي بلون دلالي (--k)، لكن طبقة لاحقة (add63) حيّدت لونه
+   إلى حدّ البطاقة، فصارت كل المؤشرات رمادية بلا دلالة. نعيد الشريط عبر ::before (دون
+   منازعة !important): محايد افتراضيًا، وبلونه الدلالي حين يُحدَّد (متأخر=أحمر، منجز=أخضر،
+   تنبيه=ذهبي). يسري على الإحصائيات والمهام والتقارير ولوحات الأقسام. */
+:root .kpi{position:relative}
+:root .kpi::before{content:"";position:absolute;inset-block-start:0;inset-inline:0;height:3px;
+  background:var(--k,var(--color-border));border-start-start-radius:inherit;border-start-end-radius:inherit}
+:root[data-theme="dark"] .kpi::before{opacity:.92}
+
+/* 2) أشرطة التبويب المقسّمة (.seg): حالة «المختار» أوضح وأكثر ارتفاعًا، بلمسة لونية
+   هادئة للنص المختار، كي يميّزها الموظف غير التقني فورًا (الإحصائيات، الجاليات، التقويم،
+   التقارير، نوافذ الكتب). */
+:root .seg button.on,:root .seg button[aria-pressed="true"]{
+  color:var(--color-primary);border:1px solid var(--color-card-border);box-shadow:var(--shadow-xs)}
+:root[data-theme="dark"] .seg button.on,:root[data-theme="dark"] .seg button[aria-pressed="true"]{
+  border-color:var(--color-border)}
