@@ -511,7 +511,7 @@ function reportHTML(ym){
 <h2>الأنشطة حسب المحافظة</h2>${tbl(["المحافظة", "عدد الأنشطة"], GOVS.map(g => [g, act.filter(e => e.gov === g).length]))}
 ${nw.length ? `<h2>الأنشطة الجديدة</h2>${tbl(["#", "النوع", "الجالية", "المسجد", "الأيام", "الوقت", "المحاضر"], nw.map(e => [e.n, e.type, e.comm, e.mosName, daysText(e), e.time, e.lect]))}` : ""}
 ${docs.length ? `<h2>الموافقات الصادرة</h2>${tbl(["رقم الوثيقة", "الموضوع", "الجالية", "من", "إلى"], docs.map(d => [d.no, d.subj, d.comm, fmt(d.start), fmt(d.end)]))}` : ""}
-${serm.length ? `<h2>خطب الجمعة</h2>${tbl(["ألقاها الأساسي", "ألقاها الاحتياط", "بديل", "لم تُلقَ", "إجمالي المكافآت (د.ك)"], [[serm.filter(r => r.who === "pri").length, serm.filter(r => r.who === "bak").length, serm.filter(r => r.who === "other").length, serm.filter(r => r.who === "none").length, amt.toFixed(3)]])}` : ""}
+${serm.length ? `<h2>خطب الجمعة</h2>${tbl(["ألقاها الأساسي", "ألقاها الاحتياط", "بديل", "لم تُلقَ", "إجمالي المكافآت (د.ك)"], [[serm.filter(r => r.who === "pri").length, serm.filter(r => r.who === "bak").length, serm.filter(r => r.who === "other").length, serm.filter(r => r.who === "none").length, typeof SR !== "undefined" && SR.amtHidden ? "محجوب" : amt.toFixed(3)]])}` : ""}
 <br><table style="width:100%;margin-top:30px;font-size:13pt"><tr><td style="text-align:center">إعداد</td><td style="text-align:center">رئيس القسم</td><td style="text-align:center">مدير الإدارة</td></tr><tr><td style="height:60px"></td><td></td><td></td></tr></table>
 </body></html>`;
 }

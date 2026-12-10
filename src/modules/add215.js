@@ -16,7 +16,7 @@ rhLoad = async function(){
   const [a, b] = await Promise.all([sbAll("reward_history", { select:RH_COLS, order:[["month", false]] }), sbAll("khatib_bank", { select:KB_COLS, key:"cid" })]);
   RH.complete = a.error || b.error ? false : a.complete !== false && b.complete !== false;
   const A = a.data || [], B = b.data || []; RH.full = false; RH.amtHidden = true;
-  if (S.admin || canIbanView() || canFinExport()) { let x = await rpcAll("reward_amounts", "id");
+  if (typeof canAmount === "function" ? canAmount() : (S.admin || canIbanView() || canFinExport())) { let x = await rpcAll("reward_amounts", "id");
     if (p0Missing(x.error)) x = await sbAll("reward_history", { select:"id,amount", key:"id" });
     if (!x.error) { const mx = new Map((x.data || []).map(r => [r.id, r.amount])); A.forEach(r => r.amount = mx.has(r.id) ? mx.get(r.id) : null); RH.amtHidden = false; } }
   if (RH.amtHidden) A.forEach(r => r.amount = null);

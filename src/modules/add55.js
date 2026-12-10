@@ -8,7 +8,7 @@ srSheetHTML = function(sheet, y, m, sum, cnt){
   ${noIban ? `<div class="check warn"><b>${arCount(noIban, "خطيب")} بلا آيبان صحيح</b><span>أكمله من «كشوف البنوك المعتمدة» ← سجل الآيبان، ليظهر في الكشف.</span></div>` : ""}
   ${iss ? `<div class="check warn"><b>${iss} آيبان عليه ملاحظة</b><span>الملاحظة مكتوبة تحت الآيبان في الجدول، راجعها قبل الاعتماد.</span></div>` : ""}
   <div class="panel sr-sheet" id="sr-sheet"><div class="sr-h"><div><b>وزارة الشؤون الإسلامية</b><span>إدارة العلاقات الخارجية، قسم الجاليات ورعاية المهتدين وطلبة البعوث</span></div>
-    <h2>كشف مكافآت خطباء الجاليات عن شهر ${MONTHS[m]} ${y}</h2><span class="s">قيمة الخطبة الواحدة: ${SR.rate ? kd(SR.rate) + " د.ك" : "غير محددة"}</span></div>
+    <h2>كشف مكافآت خطباء الجاليات عن شهر ${MONTHS[m]} ${y}</h2><span class="s">قيمة الخطبة الواحدة: ${SR.amtHidden ? "محجوبة" : SR.rate ? kd(SR.rate) + " د.ك" : "غير محددة"}</span></div>
     <div class="table-wrap"><table class="stbl sr-tbl sr-tbl5"><thead><tr><th>م</th><th>الاسم</th><th>الرقم المدني</th><th>الآيبان</th><th class="c">عدد الخطب</th><th class="c">المبلغ (د.ك)</th></tr></thead><tbody>
     ${R.map((r, i) => `<tr><td class="n">${i + 1}</td><td class="nm">${esc(r.name || "—")}</td><td class="num">${esc(r.pid)}</td><td class="num iban${ibanOk(r.iban) && !r.issue ? "" : " bad-i"}" dir="ltr"${r.issue ? ` title="${esc(r.issue)}"` : ""}>${esc(r.iban || "—")}${r.issue ? `<small class="ib-iss" dir="rtl">${ei("warn")}${esc(r.issue)}</small>` : ""}</td><td class="c num"><b>${r.n}</b></td><td class="c num"><b>${SR.rate ? kd(r.sum) : "—"}</b></td></tr>`).join("") || `<tr><td colspan="6" class="empty">لا توجد خطب مسجلة لهذا الشهر، سجّلها من تبويب «تسجيل الخطب»</td></tr>`}
     </tbody><tfoot><tr><td></td><td class="nm">الإجمالي</td><td></td><td></td><td class="c num">${cnt}</td><td class="c num">${SR.rate ? kd(sum) : "—"}</td></tr></tfoot></table></div>
@@ -28,7 +28,7 @@ srXls = async function(){ if (!finExportGuard("sermon_rewards_xls")) return; toa
     [C("وزارة الشؤون الإسلامية", st({ font:{ bold:true, sz:14 } }))],
     [C("إدارة العلاقات الخارجية، قسم الجاليات ورعاية المهتدين وطلبة البعوث", st({ font:{ sz:12 } }))],
     [C(`كشف مكافآت خطباء الجاليات عن شهر ${MONTHS[m]} ${y}`, st({ font:{ bold:true, sz:16, color:{ rgb:"0F5440" } } }))],
-    [C(`قيمة الخطبة الواحدة: ${SR.rate ? kd(SR.rate) + " د.ك" : "غير محددة"}`, st({ font:{ sz:11, color:{ rgb:"5F6B65" } } }))],
+    [C(`قيمة الخطبة الواحدة: ${SR.amtHidden ? "محجوبة" : SR.rate ? kd(SR.rate) + " د.ك" : "غير محددة"}`, st({ font:{ sz:11, color:{ rgb:"5F6B65" } } }))],
     [],
     head.map(h => C(h, st({ font:{ bold:true, color:{ rgb:"FFFFFF" } }, fill:"0F5440", box:true }))),
     ...R.map((r, i) => { const z = i % 2 ? "F4F7F5" : "FFFFFF";

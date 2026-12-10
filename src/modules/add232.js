@@ -10,7 +10,7 @@
 const P3 = { kind:"", id:"", tab:"tl", fk:"", more:0, back:"", cm:new Map(), cmBusy:false };
 const P3_K = { kh:"خطيب", co:"منسق", comm:"جالية", mos:"مسجد" };
 const P3_IC = { kh:"i-mic", co:"i-users", comm:"i-users", mos:"i-dome" };
-const p3Money = () => !!(S.admin || (typeof canIbanView === "function" && canIbanView()) || (typeof canFinExport === "function" && canFinExport()));
+const p3Money = () => typeof canAmount === "function" ? canAmount() : !!(S.admin || (typeof canIbanView === "function" && canIbanView()) || (typeof canFinExport === "function" && canFinExport())); /* v257: صلاحية المبالغ المستقلة */
 const p3Digits = v => String(v ?? "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g, "");
 const cidMask = v => { const d = p3Digits(v); return d ? `•••• ${d.slice(-4)}` : ""; };
 const p3Fri = () => typeof jlFri !== "function" || jlFri();

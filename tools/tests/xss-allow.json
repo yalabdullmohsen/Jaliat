@@ -89,7 +89,7 @@
    "sel(\"wk-c\", commNames, S.f.wkc, \"كل الجاليات\")": 1,
    "sel(\"wk-g\", GOVS, S.f.wkg, \"كل المحافظات\")": 1,
    "tbl([\"#\", \"النوع\", \"الجالية\", \"المسجد\", \"الأيام\", \"الوقت\", \"المحاضر\"], nw.map(e => [e.n, e.type, e.comm, e.mosName, daysText(e), e.time, e.lect]))": 1,
-   "tbl([\"ألقاها الأساسي\", \"ألقاها الاحتياط\", \"بديل\", \"لم تُلقَ\", \"إجمالي المكافآت (د.ك)\"], [[serm.filter(r => r.who === \"pri\").length, serm.filter(r => r.who === \"bak\").length, serm.filter(r => r.who === \"other\").length, serm.filter(r => r.who === \"none\").length, amt.toFixed(3)]])": 1,
+   "tbl([\"ألقاها الأساسي\", \"ألقاها الاحتياط\", \"بديل\", \"لم تُلقَ\", \"إجمالي المكافآت (د.ك)\"], [[serm.filter(r => r.who === \"pri\").length, serm.filter(r => r.who === \"bak\").length, serm.filter(r => r.who === \"other\").length, serm.filter(r => r.who === \"none\").length, typeof SR !== \"undefined\" && SR.amtHidden ? \"محجوب\" : amt.toFixed(3)]])": 1,
    "tbl([\"الجالية\", \"الأنشطة الجارية\", \"الجديدة هذا الشهر\"], Object.entries(byC).sort((a, b) => b[1].a - a[1].a).map(([c, o]) => [c, o.a, o.n]))": 1,
    "tbl([\"المحافظة\", \"عدد الأنشطة\"], GOVS.map(g => [g, act.filter(e => e.gov === g).length]))": 1,
    "tbl([\"رقم الوثيقة\", \"الموضوع\", \"الجالية\", \"من\", \"إلى\"], docs.map(d => [d.no, d.subj, d.comm, fmt(d.start), fmt(d.end)]))": 1,
@@ -680,7 +680,7 @@
   },
   "src/modules/add23.js": {
    "c": 2,
-   "fld(\"ar-dept2\", \"القسم\", `<select class=\"f\" id=\"ar-dept2\">${DEPT_LIST.map(([c, n]) => `<option value=\"${c}\"${(deptOfTitle(r.title) || \"com_m\") === c ? \" selected\" : \"\"}>${esc(n)}</option>`).join(\"\")}<option value=\"all\">كل الإدارة (مدير الإدارة)</option></select>`)": 1,
+   "S.me?.dept !== \"all\" ? \"\" : fld(\"ar-dept2\", \"القسم\", `<select class=\"f\" id=\"ar-dept2\">${DEPT_LIST.map(([c, n]) => `<option value=\"${c}\"${(deptOfTitle(r.title) || \"com_m\") === c ? \" selected\" : \"\"}>${esc(n)}</option>`).join(\"\")}</select>`)": 1,
    "fld(\"ar-role\", \"الصلاحية عند الموافقة\", `<select class=\"f\" id=\"ar-role\"><option value=\"editor\" selected>محرر، يضيف ويعدّل</option><option value=\"viewer\">مشاهد، عرض فقط</option><option value=\"admin\">مدير</option></select>`)": 1,
    "fld(\"pw-new\", \"كلمة المرور الجديدة\", `<input class=\"f\" id=\"pw-new\" type=\"password\" dir=\"ltr\" autocomplete=\"new-password\" placeholder=\"${PW_HINT}\" minlength=\"${PW_MIN}\">`)": 1,
    "fld(\"pw-new2\", \"أعد كتابة الجديدة\", `<input class=\"f\" id=\"pw-new2\" type=\"password\" dir=\"ltr\" autocomplete=\"new-password\">`)": 1,

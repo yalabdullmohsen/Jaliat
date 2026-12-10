@@ -64,7 +64,7 @@ function arView(id){
   S.form = { kind:"acctreq", id };
   openDrawer("طلب إنشاء حساب", `<div class="q-meta"><b>${esc(r.name)}</b><span class="s">${esc(r.title || "")}</span><span class="s" dir="ltr">${esc(r.username)}${r.phone ? " · " + esc(r.phone) : ""}</span><span class="s">أُرسل ${ago(r.created_at)}</span></div>
     ${r.status !== "pending" ? `<div class="check ${r.status === "approved" ? "ok" : "warn"}"><b>${r.status === "approved" ? "تمت الموافقة" : "مرفوض"}</b>${r.decided_by ? `<span>بواسطة ${esc(pname(r.decided_by))}</span>` : ""}</div>` :
-    `${fld("ar-dept2", "القسم", `<select class="f" id="ar-dept2">${DEPT_LIST.map(([c, n]) => `<option value="${c}"${(deptOfTitle(r.title) || "com_m") === c ? " selected" : ""}>${esc(n)}</option>`).join("")}<option value="all">كل الإدارة (مدير الإدارة)</option></select>`)}
+    `${S.me?.dept !== "all" ? "" : fld("ar-dept2", "القسم", `<select class="f" id="ar-dept2">${DEPT_LIST.map(([c, n]) => `<option value="${c}"${(deptOfTitle(r.title) || "com_m") === c ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>`)}
     ${fld("ar-role", "الصلاحية عند الموافقة", `<select class="f" id="ar-role"><option value="editor" selected>محرر، يضيف ويعدّل</option><option value="viewer">مشاهد، عرض فقط</option><option value="admin">مدير</option></select>`)}
     <span class="hint">كلمة المرور اختارها صاحب الطلب ومحفوظة مشفّرة، لا يطّلع عليها أحد.</span>`}`,
     r.status === "pending" ? `<button class="btn btn-ok" data-arok="${r.id}">موافق</button><button class="btn btn-ghost bad-t" data-arno="${r.id}">غير موافق</button><button class="btn btn-ghost" data-close>لاحقًا</button>` : `<button class="btn btn-ghost" data-close>إغلاق</button>`);
