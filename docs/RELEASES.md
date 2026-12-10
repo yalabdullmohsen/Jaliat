@@ -2,6 +2,10 @@
 
 الإصدار الموحد = رقم كاش sw.js. أرقام vNNN أرقام ميزات محجوزة لكل مسار.
 
+## الإصدار 450 — 2026-12-10 (731bf6c)
+- v264 — فحص المرفقات قبل الرفع في كل مسارات النظام والبوابة (الحجم، المحتوى، منع الماكرو)، وقبول docx وxlsx
+- v265 — فحص المرفقات قبل الرفع في النظام والبوابة (الحجم، التوقيع الحقيقي، Word/Excel بلا ماكرو) — كاش v450
+
 ## الإصدار 448 — 2026-12-10 (c1c8b43)
 - v264 — خريطة الكويت محلية متجهية داخل إنجاز والبوابة (geoBoundaries/OSM ODbL وNatural Earth) بلا أي خادم خرائط خارجي — كاش v448
 
@@ -219,6 +223,3 @@
 
 ## الإصدار 391 — 2026-12-09 (5cc1d4c)
 - v208 — temporary khatib for a period per mosque, auto-ends, Fridays recorded to rewards automatically
-
-## الإصدار 390 — 2026-12-09 (c908380)
-- v207b — approved khatibs without mosque or community appear in temporary khatib search and bind to the mosque community
