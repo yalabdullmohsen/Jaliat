@@ -4,6 +4,8 @@
 (function () {
   if (window.top === window) return;
   const ORIGINS = ["https://injazkwt.com", "https://yalabdullmohsen.github.io"];
+  // v2.9: لا يعمل إلا إن كان «إنجاز» نفسه هو من يضمّ Copilot (لا يُستجاب لأي موقع آخر يحاول تضمينه)
+  if (location.ancestorOrigins && ![...location.ancestorOrigins].some(o => ORIGINS.includes(o))) return;
   const ORIGIN = (location.ancestorOrigins && [...location.ancestorOrigins].find(o => ORIGINS.includes(o))) || ORIGINS.find(o => document.referrer.startsWith(o)) || ORIGINS[0];
   const CFG = {
     editor: ["#m365-chat-editor-target-element", '[role="textbox"][contenteditable="true"]', 'textarea[placeholder]'],
@@ -52,7 +54,7 @@
   let started = false;
   async function start() { if (started) return; started = true; const ed = await waitFor(() => q1("editor"), 30000); post({ type: ed ? "jaliyat-copilot-ready" : "jaliyat-copilot-error", v: "2.0" }); }
   window.addEventListener("message", e => {
-    if (!ORIGINS.includes(e.origin)) return;
+    if (!ORIGINS.includes(e.origin) || e.source !== window.parent) return;
     const d = e.data || {};
     if (d.type === "jaliyat-config") { setCfg(d.cfg); start(); }
     if (d.type === "jaliyat-ask" && typeof d.text === "string") ask(d.text, d.file);

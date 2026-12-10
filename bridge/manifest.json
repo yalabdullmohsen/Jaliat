@@ -2,12 +2,15 @@
   "manifest_version": 3,
   "name": "جسر إنجاز (Copilot وواتساب)",
   "short_name": "Jaliyat Copilot",
-  "version": "2.8.0",
+  "version": "2.9.0",
+  "minimum_chrome_version": "110",
   "description": "يعرض Copilot وواتساب داخل «إنجاز»، وينفّذ كتب «إنجاز» داخل وثيقة بجلسة الموظف نفسه.",
   "permissions": [
-    "declarativeNetRequest"
+    "declarativeNetRequest",
+    "storage"
   ],
   "host_permissions": [
+    "https://injazkwt.com/*",
     "https://yalabdullmohsen.github.io/*",
     "https://*.cloud.microsoft/*",
     "https://*.microsoft.com/*",
@@ -23,11 +26,13 @@
     "https://*.bing.com/*",
     "https://*.msecnd.net/*",
     "https://*.azureedge.net/*",
-    "https://*.whatsapp.com/*",
-    "https://*.whatsapp.net/*",
     "https://watheqa.awqaf.gov.kw/*",
-    "https://*.supabase.co/*"
+    "https://web.whatsapp.com/*",
+    "https://nybuospfwbbtejvjivhd.supabase.co/*"
   ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  },
   "background": {
     "service_worker": "sw.js"
   },

@@ -24,7 +24,7 @@
    }
    ```
    البناء يستبدل الأسماء والمشروع في كل النظام تلقائياً.
-4. **البناء والنشر:** `cd src && python3 build.py && cp index.html ../index.html`، وعدّل مسار الموقع في `bridge/manifest.json` و`bridge/sw.js` (`yalabdullmohsen.github.io`) إلى نطاق النسخة الجديدة، ثم أعد ضغط `jaliyat-copilot.zip`.
+4. **البناء والنشر:** `cd src && python3 build.py && cp index.html ../index.html`، وعدّل مسار الموقع في `bridge/manifest.json` و`bridge/sw.js` (`yalabdullmohsen.github.io`) إلى نطاق النسخة الجديدة، ومعرّف مشروع Supabase (`nybuospfwbbtejvjivhd`) في `bridge/manifest.json` و`bridge/sw.js` و`bridge/page.js` إلى مشروع النسخة، ثم أعد ضغط `jaliyat-copilot.zip`.
 5. **أول حساب:** سجّل المستخدم الأول من Supabase Auth واجعل دوره `admin` في `profiles`، ثم يضيف هو الموظفين من «المستخدمون والصلاحيات».
 6. **البيانات المرجعية:** أدخل الجاليات/الجهات والمنسقين والمساجد من صفحاتها (أو استوردها إكسل)، فتعمل بقية الصفحات عليها.
 
