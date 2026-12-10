@@ -14,6 +14,7 @@ function from(t) {
   const q = { f: [], op: "select", lim: 1e9, ord: null, one: false, maybe: false, rows: null, patch: null };
   const run = () => {
     D.calls.push(["from", t, q.op]);   /* v252: كل استعلام جدول يُعدّ أثرًا (زر تحديث) */
+    if (D.missingTables && D.missingTables.includes(t)) return { data: null, error: { message: "Could not find the table", code: "PGRST205" } };   /* v263: جدول غير موجود بعد */
     if (D.failAll && q.op === "select") return { data: null, error: { message: "خطأ خادم اصطناعي", code: "500" } };   /* v252: حالة خطأ الخادم */
     const rows = D[t]; let out = rows.filter(r => vis(t, r) && q.f.every(fn => fn(r)));
     if (q.op === "select") {

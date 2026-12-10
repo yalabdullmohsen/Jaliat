@@ -1,0 +1,6 @@
+/* v263: بطاقة «أشهر تحتاج مراجعة» في شاشة المكافآت */
+.rmr{margin-top:14px}
+.rmr h3{margin:0;padding:12px 16px 6px}
+.rmr .li{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rmr .li .t{flex:1 1 240px;min-width:0}
+.rmr .li .btn{flex:0 0 auto;width:auto}
