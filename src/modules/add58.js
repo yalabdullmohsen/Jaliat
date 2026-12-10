@@ -8,7 +8,7 @@ listForm = function(kind, key){ if (kind === "co" && !S.admin && canCC()) { S.ad
 function ccBtns(){ const v = S.view, tb = $("#view .toolbar") || $("#view");
   if (v === "coords" && canCC() && !$("#view [data-new=co]")) tb?.insertAdjacentHTML("afterbegin", `<button class="btn btn-primary" data-new="co">${icon("i-plus")}إضافة منسق</button>`);
   if (v === "comms" && canCC() && !$("#view [data-cmnew]")) { const w = document.createElement("div"); w.className = "toolbar"; w.innerHTML = `<button class="btn btn-primary" data-cmnew>${icon("i-plus")}إضافة جالية</button><span class="count">جالية جديدة مع منسقها في خطوة واحدة</span>`; $("#view")?.prepend(w); } }
-/* ARC-02: سجل hooks بدل الغلاف (_afterRender73) */ hookOn("afterRender:chain", function(v){ try { ccBtns(); } catch (_) {} }, "add58:ar1");
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender73) */ hookOn("afterRender:chain", function(v){ try { ccBtns(); } catch (e) { logErr("add58:11", e); } }, "add58:ar1");
 function cmForm(){ const groups = [...new Set(S.comms.map(c => c.group).filter(Boolean))].sort();
   S.form = { kind:"cmnew" };
   openDrawer("إضافة جالية", `${fld("cm-g", "المجموعة", `<select class="f" id="cm-g"><option value="">اختر</option>${groups.map(g => `<option>${esc(g)}</option>`).join("")}<option value="__new">مجموعة جديدة…</option></select>`)}

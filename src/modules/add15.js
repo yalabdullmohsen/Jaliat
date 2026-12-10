@@ -83,7 +83,7 @@ bkAvail = function(){
 document.addEventListener("click", ev => {
   const t = ev.target.closest("button"); if (!t) return;
   if (t.dataset.ext) { window.open(t.dataset.ext, "_blank", "noopener"); return; }
-  if (t.dataset.cffix) { try { applyFix(JSON.parse(t.dataset.cffix)); } catch (_) {} return; }
+  if (t.dataset.cffix) { try { applyFix(JSON.parse(t.dataset.cffix)); } catch (_) { /* قيمة محفوظة تالفة: تبقى القيمة الافتراضية */ } return; }
   if (t.dataset.prioOpen) return openLink("#" + t.dataset.prioOpen);
 });
 const _letterOpen15 = letterOpen;

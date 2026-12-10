@@ -112,15 +112,15 @@ if (typeof window !== "undefined" && typeof draw === "function") {
   closeSheet = function () { const had = !!$("sh"); _cs(); if (!had || V.opening) return; const r = PN.parse(location.hash);
     if (r && r.kind) { if (V.pushed) { V.pushed = false; history.back(); } else history.replaceState(null, "", tab === "home" ? location.pathname : "#" + tab); } };
   function route() { const r = PN.parse(location.hash); if (!r) return;
-    if (!S_ || !I) { V.pend = r; V.pendH = location.hash; try { sessionStorage.setItem("pc-route", location.hash); } catch (_) {} return; }
+    if (!S_ || !I) { V.pend = r; V.pendH = location.hash; try { sessionStorage.setItem("pc-route", location.hash); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } return; }
     if (r.view) sub.calv = r.view;
     if (r.tab && (r.tab !== tab || (r.sub && sub[r.tab] !== r.sub) || r.view)) { tab = r.tab; if (r.sub) sub[r.tab] = r.sub; V.sup = 1; try { draw(); } finally { V.sup = 0; } }
     if (r.kind) openDetail(r); else if ($("sh")) { V.pushed = false; _cs(); } }
   addEventListener("hashchange", route);
-  { const r0 = PN.parse(location.hash); let s0 = null; try { s0 = sessionStorage.getItem("pc-route"); } catch (_) {}
+  { const r0 = PN.parse(location.hash); let s0 = null; try { s0 = sessionStorage.getItem("pc-route"); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ }
     V.pend = r0 && (r0.kind || r0.tab !== "home") ? r0 : s0 ? PN.parse(s0) : null; V.pendH = V.pend ? (r0 && V.pend === r0 ? location.hash : s0) : ""; }
   const _draw = draw;
-  draw = function (x) { if (V.pend && S_ && I && !x) { const r = V.pend; V.pend = null; try { sessionStorage.removeItem("pc-route"); } catch (_) {}
+  draw = function (x) { if (V.pend && S_ && I && !x) { const r = V.pend; V.pend = null; try { sessionStorage.removeItem("pc-route"); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ }
       if (r.tab) { tab = r.tab; if (r.sub) sub[r.tab] = r.sub; if (r.view) sub.calv = r.view; } const out = _draw.apply(this, arguments); history.replaceState(null, "", V.pendH || (r.tab === "home" ? location.pathname : "#" + r.tab)); V.pendH = "";
       if (r.kind) setTimeout(() => openDetail(r), 0); return out; }
     const out = _draw.apply(this, arguments);

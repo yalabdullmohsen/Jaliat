@@ -42,11 +42,14 @@ test("SEC-13: reqFileOk يقبل مجلد الطلب ومرفقات البواب
   assert.ok(!/r\.files\.map\(p => sb\.storage/.test(a11), "روابط موقّعة بلا فحص");
 });
 
-test("ARC-03: كاشف catch الصامت يشمل الصفحات المستقلة، وعدد catch الفارغة الكلي لا يزيد عن 152", () => {
+test("ARC-03: كاشف catch الصامت يشمل الصفحات المستقلة، ولا catch فارغة إطلاقًا (152 → 0): كل catch تسجّل الخطأ أو تعلّل التجاهل داخلها", () => {
   const X = require("./silent-catch.js");
   for (const p of ["portal.html", "sermon.html", "verify.html"]) assert.ok(X.files().includes(p), p);
   const files = [...X.files()], n = files.reduce((a, f) => a + (fs.readFileSync(path.join(ROOT, f), "utf8").match(/catch\s*(?:\(\s*[\w$]*\s*\))?\s*\{\s*\}/g) || []).length, 0);
-  assert.ok(n <= 152, `catch فارغة ${n} > 152 (قفل v256): سجّل الخطأ أو اكتب تعليلًا داخل الكتلة`);
+  assert.equal(n, 0, `catch فارغة ${n} (قفل ARC-03 = 0): سجّل الخطأ عبر logErr أو اكتب تعليلًا داخل الكتلة`);
+  const all = files.map(f => fs.readFileSync(path.join(ROOT, f), "utf8")).join("\n");
+  assert.ok((all.match(/logErr\("add\d+:\d+", e\)/g) || []).length >= 46, "مواضع منطق الواجهة تسجّل عبر logErr");
+  assert.ok(!/catch\s*(?:\(\s*[\w$]*\s*\))?\s*\{\s*\/\*\s*\*\/\s*\}/.test(all), "تعليق فارغ ليس تعليلًا");
 });
 
 test("QA-02 وQA-04: وظيفة e2e في CI بـPlaywright ثابت الإصدار، والسكربت يغطي كل الشاشات بعرضين ويولّد الأطلس", () => {

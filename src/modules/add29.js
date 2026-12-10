@@ -81,13 +81,13 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("bu
 });
 document.addEventListener("change", ev => { if (ev.target.id === "vs-photo") { const l = $("#vs-photo-l"); if (l) l.innerHTML = ei("cam") + (ev.target.files?.[0] ? "أُرفقت الصورة ✓" : "التقط صورة"); } });
 /* sidebar: collapsible groups (remembered), the current page's group always open */
-function ngApply(){ let st = {}; try { st = JSON.parse(localStorage.getItem("ng") || "{}"); } catch (_) {}
+function ngApply(){ let st = {}; try { st = JSON.parse(localStorage.getItem("ng") || "{}"); } catch (_) { /* قيمة محفوظة تالفة: تبقى القيمة الافتراضية */ }
   document.querySelectorAll("#nav .ng").forEach(g => { const cur = g.querySelector('[aria-current="page"]'); const cl = !cur && (st[g.dataset.g] === undefined ? true : !!st[g.dataset.g]); g.classList.toggle("cl", cl); g.querySelector(".sep")?.setAttribute("aria-expanded", String(!cl));
     const sp = g.querySelector(".sep"); if (sp) { const n = [...g.querySelectorAll(".ng-b .nb")].reduce((a, b) => a + (parseInt(b.textContent) || 0), 0); let d = sp.querySelector(".ng-n"); if (!d) { d = document.createElement("i"); d.className = "ng-n"; sp.appendChild(d); } d.textContent = n || ""; d.hidden = !n || !cl; } }); }
 document.addEventListener("click", ev => { const b = ev.target.closest("#nav [data-ng]"); if (!b) return; ev.stopPropagation(); const g = b.closest(".ng"); const cl = !g.classList.contains("cl");
-  g.classList.toggle("cl", cl); b.setAttribute("aria-expanded", String(!cl)); let st = {}; try { st = JSON.parse(localStorage.getItem("ng") || "{}"); } catch (_) {} st[g.dataset.g] = cl;
+  g.classList.toggle("cl", cl); b.setAttribute("aria-expanded", String(!cl)); let st = {}; try { st = JSON.parse(localStorage.getItem("ng") || "{}"); } catch (_) { /* قيمة محفوظة تالفة: تبقى القيمة الافتراضية */ } st[g.dataset.g] = cl;
   // accordion: opening a group folds the others (except the one holding the open page) so the list stays short
   if (!cl) document.querySelectorAll("#nav .ng").forEach(o => { if (o !== g && !o.querySelector('[aria-current="page"]')) { o.classList.add("cl"); o.querySelector(".sep")?.setAttribute("aria-expanded", "false"); st[o.dataset.g] = true; } });
-  try { localStorage.setItem("ng", JSON.stringify(st)); } catch (_) {} ngApply(); }, true);
+  try { localStorage.setItem("ng", JSON.stringify(st)); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } ngApply(); }, true);
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender29ng) */
 hookOn("afterRender:chain", function(v){ ngApply(); }, "add29:ar2");

@@ -46,7 +46,7 @@ const actFillSweep = (() => { const tried = new Set();
       if (tried.has(e.id) || !e.doc || ["ملغى", "مكتمل"].includes(e.status)) continue;
       const need = { lect:!e.lect, mosque:!e.mosque, time:!e.sl, days:!e.daily && !e.days.length }; if (!Object.values(need).some(Boolean)) continue;
       const w = S.wq.find(x => x.no === wqKeyNo(e.doc)); if (!w) continue; tried.add(e.id);
-      let a = null, src = null; for (const x of [w, wqParent(w)].filter(Boolean)) { let P = null; try { P = wqPlan(x); } catch (_) {} a = pick(e, P?.acts); if (a) { src = x; break; } }
+      let a = null, src = null; for (const x of [w, wqParent(w)].filter(Boolean)) { let P = null; try { P = wqPlan(x); } catch (e) { logErr("add201:49", e); } a = pick(e, P?.acts); if (a) { src = x; break; } }
       if (!a) continue;
       const cur = S.acts.get(e.id); if (!cur) continue; const p = {};
       if (need.lect && a.lect && sane(a.lect)) p.lect = a.lect;
@@ -64,5 +64,5 @@ async function actFillApply(id){ const q = ACT_FILL_Q.get(id), cur = S.acts.get(
   if (!Object.keys(p).length) { ACT_FILL_Q.delete(id); return false; }
   const body = { ...cur, ...p, notes:[cur.notes, `أُكمل ${q.done} من الكتاب ${q.no}${q.att ? " ومرفقاته" : ""} (اعتمده ${S.me?.name || "موظف"})`].filter(Boolean).join(" · ") };
   try { await T.put("acts", id, body); S.acts.set(id, body); ACT_FILL_Q.delete(id); derive(); return true; } catch (err) { logErr("act_fill", err); return false; } }
-setInterval(() => { try { wqAttSweep(); } catch (_) {} }, 15000); setTimeout(() => { try { wqAttSweep(); actFillSweep(); } catch (_) {} }, 9000);
-setInterval(() => { try { actFillSweep(); } catch (_) {} }, 120000);
+setInterval(() => { try { wqAttSweep(); } catch (e) { logErr("add201:67", e); } }, 15000); setTimeout(() => { try { wqAttSweep(); actFillSweep(); } catch (e) { logErr("add201:67", e); } }, 9000);
+setInterval(() => { try { actFillSweep(); } catch (e) { logErr("add201:68", e); } }, 120000);

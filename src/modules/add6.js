@@ -32,7 +32,7 @@ async function msToken(interactive, scopes){
 async function graph(path, body, method = "POST", scopes){
   const tk = await msToken(false, scopes);
   const r = await fetch("https://graph.microsoft.com" + path, { method, headers:{ Authorization:"Bearer " + tk, "Content-Type":"application/json" }, body:body ? JSON.stringify(body) : undefined });
-  const t = await r.text(); let d = {}; try { d = JSON.parse(t); } catch (_) {}
+  const t = await r.text(); let d = {}; try { d = JSON.parse(t); } catch (_) { /* قيمة محفوظة تالفة: تبقى القيمة الافتراضية */ }
   if (!r.ok) { const e = new Error(d?.error?.message || t.slice(0, 200) || String(r.status)); e.status = r.status; e.code = d?.error?.code; throw e; }
   return d;
 }
@@ -132,7 +132,7 @@ document.addEventListener("click", ev => {
   if (t.id === "ms-in") return msSignIn();
   if (t.id === "cp-legacy") { const q = prompt("اكتب سؤالك:"); if (q) cpAsk(q, cpNeedsData(q)); return; }
   if (t.id === "ms-consent-copy") { cpCopy(`السلام عليكم، أرجو الموافقة على ربط نظام أنشطة الجاليات مع Microsoft 365 Copilot عبر الرابط التالي (موافقة مدير مرة واحدة):\n${MS.consentUrl}`).then(ok => toast(ok ? "نُسخ رابط الموافقة، أرسله لتقنية المعلومات" : MS.consentUrl)); return; }
-  if (t.id === "ms-out") { (async () => { try { await msInit(); if (MS.account) await MS.app.clearCache({ account:MS.account }); } catch (_) {} MS.account = null; MS.conv = null; MS.chat = []; render(); })(); return; }
+  if (t.id === "ms-out") { (async () => { try { await msInit(); if (MS.account) await MS.app.clearCache({ account:MS.account }); } catch (e) { logErr("add6:135", e); } MS.account = null; MS.conv = null; MS.chat = []; render(); })(); return; }
   if (t.id === "ms-new") { MS.chat = []; MS.conv = null; return render(); }
   if (t.id === "ms-file") return msPick();
   if (t.dataset.msadd !== undefined) { const x = MS.found?.[+t.dataset.msadd]; if (x && !MS.files.some(f => f.url === x.webUrl)) MS.files.push({ name:x.name, url:x.webUrl }); return render(); }

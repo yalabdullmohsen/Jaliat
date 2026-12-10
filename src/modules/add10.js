@@ -25,7 +25,7 @@ function findActions(txt){
     let d = 0, inStr = false, esc2 = false;
     for (let j = i; j < txt.length; j++) { const c = txt[j];
       if (inStr) { if (esc2) esc2 = false; else if (c === "\\") esc2 = true; else if (c === '"') inStr = false; continue; }
-      if (c === '"') inStr = true; else if (c === "[") d++; else if (c === "]") { d--; if (!d) { try { const a = JSON.parse(txt.slice(i, j + 1)); if (Array.isArray(a) && a.every(x => x && x.op)) out.push(...a); } catch (_) {} i = j; break; } } }
+      if (c === '"') inStr = true; else if (c === "[") d++; else if (c === "]") { d--; if (!d) { try { const a = JSON.parse(txt.slice(i, j + 1)); if (Array.isArray(a) && a.every(x => x && x.op)) out.push(...a); } catch (_) { /* قيمة محفوظة تالفة: تبقى القيمة الافتراضية */ } i = j; break; } } }
   }
   return out;
 }
@@ -54,7 +54,7 @@ function describe(a){
     if (a.op === "update_khatib") return [`تعديل خطباء مسجد ${a.mosque}`, Object.entries(a.set || {}).map(([k, v]) => `${k}: ${v}`).join(" · "), "gold"];
     if (a.op === "add_note") return ["إضافة ملاحظة", a.data?.title || "", "ok"];
     if (a.op === "set_sermon") return [`تسجيل خطبة ${a.fri}`, `${a.mosque}، ${({ pri:"الأساسي", bak:"الاحتياط", none:"لم تُلقَ" })[a.who] || a.who}`, "t1"];
-  } catch (_) {}
+  } catch (e) { logErr("add10:57", e); }
   return [a.op, "", ""];
 }
 async function runAction(a){

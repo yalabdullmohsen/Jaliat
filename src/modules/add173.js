@@ -15,7 +15,7 @@ function vAiHub(){
 }
 const _render173 = render;
 render = function(){ if (S.view !== "aihub") return _render173.apply(this, arguments);
-  if (!aihubAllowed()) { S.view = "home"; try { history.replaceState(null, "", "#home"); } catch(e) {} return render(); }
+  if (!aihubAllowed()) { S.view = "home"; try { history.replaceState(null, "", "#home"); } catch (e) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ } return render(); }
   $("#title").textContent = TITLES.aihub; $("#add-act").hidden = true; $("#view").innerHTML = vAiHub(); if (typeof afterRender === "function") afterRender("aihub"); };
 /* عنصر القائمة: بعد «الرئيسية» بأيقونة الشرارة، لمن له الصلاحية فقط */
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender173) */

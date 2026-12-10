@@ -64,5 +64,5 @@ function sideFootTidy(){ const f = document.querySelector("#side .side-foot"); i
   if (ver || cp) { let M = f.querySelector(".sf-meta"); if (!M) { M = document.createElement("div"); M.className = "sf-meta"; }
     [ver, cp].forEach(x => { if (x && x.parentElement !== M) M.append(x); }); if (M.parentElement !== f || f.lastElementChild !== M) f.append(M); } }
 hookOn("afterRender", () => sideFootTidy(), "add202:sideFootTidy");   /* ARC-02 (v256): الخطأ يُسجَّل عبر hookRun بدل ابتلاعه */
-setTimeout(() => { try { renderOnline(); sideFootTidy(); } catch (_) {} }, 0);
-setTimeout(() => { try { sideFootTidy(); } catch (_) {} }, 2500); /* بعد سطر الحقوق (brand.js مؤجَّل) */
+setTimeout(() => { try { renderOnline(); sideFootTidy(); } catch (e) { logErr("add202:67", e); } }, 0);
+setTimeout(() => { try { sideFootTidy(); } catch (e) { logErr("add202:68", e); } }, 2500); /* بعد سطر الحقوق (brand.js مؤجَّل) */

@@ -180,7 +180,7 @@ if (typeof window !== "undefined" && typeof vMsg === "function") {
 
   async function loadCtx(force) { if (V.ld && !force) return; V.ld = true; const ck = "src:" + comm();
     try { const j = await rpc("portal_me_sreport_ctx", { p_s: S_ }); if (j && j.ok) { V.ctx = j; LS.s(ck, JSON.stringify(j)); } }
-    catch (_) { try { V.ctx = V.ctx || JSON.parse(LS.g(ck) || "null"); } catch (__) {} }
+    catch (_) { try { V.ctx = V.ctx || JSON.parse(LS.g(ck) || "null"); } catch (__) { /* قيمة محفوظة تالفة: تبقى القيمة الافتراضية */ } }
     if (((tab === "msg" && sub.msg === "rep" && V.mode === "sr") || tab === "home") && !document.activeElement?.closest?.(".sr")) redraw(); }
   function redraw() { const y = scrollY; draw(); scrollTo(0, y); }
   function vSR() { if (!V.R) V.R = SR.loadDraft(LS, comm()); if (!V.ctx) loadCtx(); return V.R ? wizard() : home(); }
@@ -234,7 +234,7 @@ if (typeof window !== "undefined" && typeof vMsg === "function") {
   async function putSimple(url, blob, type, onp) { const x = await xhr("PUT", url, blob, { "Content-Type": type }, onp); if (x.status >= 300) { const e2 = new Error("تعذّر رفع الملف"); if (x.status < 500) e2.hard = 1; throw e2; } }
   /* رفع قابل للاستئناف: يحفظ عنوان الرفع لكل ملف (بصمته)، فيُستأنف من آخر جزء وصل حتى بعد إعادة اختيار الملف */
   async function tusUp(file, sig, onp) { const H = { "Tus-Resumable": "1.0.0", apikey: K, "x-signature": sig.token }, fk = "tus:" + SR.fp(file);
-    let st = {}; try { st = JSON.parse(LS.g(fk) || "null") || {}; } catch (_) {}
+    let st = {}; try { st = JSON.parse(LS.g(fk) || "null") || {}; } catch (_) { /* قيمة محفوظة تالفة: تبقى القيمة الافتراضية */ }
     let url = st.path === sig.path ? st.url : null, off = 0;
     if (url) { const h = await xhr("HEAD", url, null, H); if (h.status === 200 || h.status === 204) off = +h.getResponseHeader("Upload-Offset") || 0; else url = null; }
     if (!url) { const c = await xhr("POST", MD_TUS, null, { ...H, "Upload-Length": String(file.size), "Upload-Metadata": SR.tusMeta({ bucketName: "requests", objectName: sig.path, contentType: file.type || "video/mp4", cacheControl: "3600" }) });
@@ -251,7 +251,7 @@ if (typeof window !== "undefined" && typeof vMsg === "function") {
     for (let a = 0; a < SR.RETRY.length; a++) {
       try { if (!navigator.onLine) { m.wait = 1; mdDraw(sc); await online(); m.wait = 0; } await sleep(SR.RETRY[a]);
         if (m.kind === "image") { const sg = await sign(m.file.type, m.file.size); await putSimple(sg.url, m.file, m.file.type, p => { m.p = p; mdProg(sc, m); }); m.path = sg.path; }
-        else { if (m.poster === undefined) { m.poster = ""; if (m.pblob) { try { const ps = await sign("image/jpeg", m.pblob.size); await putSimple(ps.url, m.pblob, "image/jpeg"); m.poster = ps.path; } catch (_) {} } }
+        else { if (m.poster === undefined) { m.poster = ""; if (m.pblob) { try { const ps = await sign("image/jpeg", m.pblob.size); await putSimple(ps.url, m.pblob, "image/jpeg"); m.poster = ps.path; } catch (e) { console.warn("sreport poster", e); /* الغلاف اختياري: يُرفع المقطع بلا غلاف */ } } }
           const fk = "tus:" + SR.fp(m.file), old = (() => { try { return JSON.parse(LS.g(fk) || "null"); } catch (_) { return null; } })();
           const sg = old && old.path ? { path: old.path, token: old.token } : await sign(m.file.type || "video/mp4", m.file.size);
           if (!old) LS.s(fk, JSON.stringify({ path: sg.path, token: sg.token }));

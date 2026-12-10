@@ -23,12 +23,12 @@ function myWorkCard(){ const W = myWork(); if (!W || !(W.now.length + W.rest.len
     <div class="mw-g">${col("now", "المطلوب منك الآن", "متأخر، أو اليوم، أو جديد", W.now, "لا يوجد شيء عاجل ✓")}${col("rest", "المتبقي", "مهام مفتوحة مواعيدها لاحقًا", W.rest, "لا توجد مهام متبقية")}${col("done", "أنجزته هذا الشهر", "تُحسب في سجل إنجازك", W.done, "لم تُنجز مهام هذا الشهر بعد")}</div></section>`; }
 
 /* bridge for every employee on a computer: one card until it is installed */
-function bridgeCard(){ if (isTouchDev() || waEmbedOk()) return ""; try { if (+localStorage.getItem("br-later") > Date.now()) return ""; } catch (_) {}
+function bridgeCard(){ if (isTouchDev() || waEmbedOk()) return ""; try { if (+localStorage.getItem("br-later") > Date.now()) return ""; } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ }
   return `<div class="check warn br-all"><b>ركّب «جسر إنجاز 2.3» على هذا الجهاز، مرة واحدة</b><span>يشغّل Copilot وواتساب القسم داخل «إنجاز»، وتُرسل كل الرسائل من داخل النظام.</span><div class="br-acts"><button type="button" class="btn btn-primary" data-go="whatsapp">خطوات التركيب (دقيقتان)</button><button type="button" class="btn btn-ghost" data-brlater>لاحقًا</button></div></div>`; }
 const _vHome42 = vHome;
 vHome = function(){ return bridgeCard() + myWorkCard() + _vHome42(); };
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return;
-  if (t.dataset.brlater !== undefined) { try { localStorage.setItem("br-later", Date.now() + 3 * 864e5); } catch (_) {} return render(); }
+  if (t.dataset.brlater !== undefined) { try { localStorage.setItem("br-later", Date.now() + 3 * 864e5); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } return render(); }
 });
 
 /* ================= v43: «رجوع»، back to the previous page (works in the installed app window too) ================= */
@@ -49,7 +49,7 @@ hookOn("afterRender:chain", function(v){ backBtn(); }, "add40:ar1");
   async function ver(){ try { const t = await (await fetch("sw.js?t=" + Date.now(), { cache:"no-store" })).text(); return (t.match(/jaliyat-v\d+/) || [])[0] || null; } catch (_) { return null; } }
   async function check(){ if (busy || document.hidden) return; busy = true; const v = await ver(); busy = false; if (!v) return; if (!mine) { mine = v; return; } if (v === mine) return;
     const idle = $("#drawer")?.hidden !== false && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName) && !S.waPop;
-    try { const r = await navigator.serviceWorker?.getRegistration(); await r?.update(); } catch (_) {}
+    try { const r = await navigator.serviceWorker?.getRegistration(); await r?.update(); } catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ }
     /* مع عامل الخدمة: التحديث يصل بـcontrollerchange (add17) ويعيد التحميل مرة واحدة؛ وهذه احتياط */
     if (idle) return setTimeout(() => location.reload(), navigator.serviceWorker?.controller ? 8000 : 0);
     if (!$("#upd-bar")) document.body.insertAdjacentHTML("beforeend", `<button type="button" id="upd-bar" class="upd-bar" onclick="location.reload()">⟳ يوجد تحديث جديد لـ«إنجاز»، اضغط للتحديث</button>`); }
@@ -63,7 +63,7 @@ hookOn("afterRender:chain", function(v){ backBtn(); }, "add40:ar1");
 /* ================= v47: notifications on EVERY device، a clear card until this device receives them ================= */
 const isIOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-function pushCard(){ try { if (+localStorage.getItem("push-later") > Date.now()) return ""; } catch (_) {}
+function pushCard(){ try { if (+localStorage.getItem("push-later") > Date.now()) return ""; } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ }
   if (S.push.on) return "";
   if (isIOS() && !isStandalone()) return `<div class="check pc"><b>لتصلك إشعارات «إنجاز» على الآيفون</b><span>اضغط زر المشاركة <b>${ei("share")}</b> في Safari ثم <b>«إضافة إلى الشاشة الرئيسية»</b>، وافتح «إنجاز» من أيقونته وفعّل الإشعارات، مرة واحدة.</span><div class="br-acts"><button type="button" class="btn btn-ghost" data-pushlater>لاحقًا</button></div></div>`;
   if (!S.push.sup) return "";
@@ -71,14 +71,14 @@ function pushCard(){ try { if (+localStorage.getItem("push-later") > Date.now())
   return `<div class="check pc"><b>فعّل الإشعارات على هذا الجهاز</b><span>تصلك المهام والقرارات وموافقات وثيقة فورًا، حتى و«إنجاز» مغلق.</span><div class="br-acts"><button type="button" class="btn btn-primary" data-pushon>تفعيل الإشعارات</button><button type="button" class="btn btn-ghost" data-pushlater>لاحقًا</button></div></div>`; }
 const _vHome47 = vHome;
 vHome = function(){ return pushCard() + _vHome47(); };
-document.addEventListener("click", async ev => { const t = ev.target.closest("[data-pushlater]"); if (t) { try { localStorage.setItem("push-later", Date.now() + 7 * 864e5); } catch (_) {} return render(); }
+document.addEventListener("click", async ev => { const t = ev.target.closest("[data-pushlater]"); if (t) { try { localStorage.setItem("push-later", Date.now() + 7 * 864e5); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } return render(); }
   if (ev.target.closest(".pc [data-pushon]")) { setTimeout(() => S.view === "home" && render(), 1500); } });
 
 /* ================= v48: sidebar «الأكثر استخدامًا»، the pages each employee opens most, one tap away ================= */
 const NAVF_SKIP = new Set(["home", "copilot"]);
 const _go48 = go;
-go = function(v, ...a){ if (v && !NAVF_SKIP.has(v)) { try { const f = wsLS.get("navf", {}) || {}; f[v] = (f[v] || 0) + 1; wsLS.set("navf", f); } catch (_) {} /* v248: مفتاح المستخدم والقسم */ } return _go48(v, ...a); };
-function navFav(){ const nav = $("#nav"); if (!nav) return; let f = {}; try { f = wsLS.get("navf", {}) || {}; } catch (_) {}
+go = function(v, ...a){ if (v && !NAVF_SKIP.has(v)) { try { const f = wsLS.get("navf", {}) || {}; f[v] = (f[v] || 0) + 1; wsLS.set("navf", f); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } /* v248: مفتاح المستخدم والقسم */ } return _go48(v, ...a); };
+function navFav(){ const nav = $("#nav"); if (!nav) return; let f = {}; try { f = wsLS.get("navf", {}) || {}; } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ }
   const top = Object.entries(f).filter(([k, n]) => n >= 2 && nav.querySelector(`.ng button[data-nav="${k}"]`)).sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]);
   const sig = top.join(","); let box = $("#nav-fav"); if (box && box.dataset.sig === sig) return markFav(); box?.remove(); if (!top.length) return;
   const html = top.map(k => { const b = nav.querySelector(`.ng button[data-nav="${k}"]`).cloneNode(true); b.querySelector(".nb")?.remove(); b.classList.add("fav"); return b.outerHTML; }).join("");

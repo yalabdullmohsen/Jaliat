@@ -7,7 +7,7 @@ const CP_SUSPENDED = false;
 function cpSuspended(frame, msg, origin){
   const ok = !CP_SUSPENDED && typeof cpGate === "function" ? cpGate(msg) : null;
   if (ok) return frame?.contentWindow?.postMessage(ok, origin);
-  try { toast(CP_SUSPENDED ? "إرسال بيانات إنجاز إلى Copilot معلّق بقرار أمني؛ استخدم «المساعد» المحلي" : "مُنع الإرسال: الملفات والبيانات الكاملة لا تُرسل إلى Copilot إلا عبر «مساعد إنجاز الذكي»"); } catch(e){}
-  try { if (typeof BR === "object" && BR) BR.busy = false; } catch(e){}
+  try { toast(CP_SUSPENDED ? "إرسال بيانات إنجاز إلى Copilot معلّق بقرار أمني؛ استخدم «المساعد» المحلي" : "مُنع الإرسال: الملفات والبيانات الكاملة لا تُرسل إلى Copilot إلا عبر «مساعد إنجاز الذكي»"); } catch (e) { /* لا يُسجَّل فشل الإبلاغ نفسه حتى لا يتكرر */ }
+  try { if (typeof BR === "object" && BR) BR.busy = false; } catch (e) { logErr("add245:11", e); }
   return false;
 }

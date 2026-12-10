@@ -324,7 +324,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <script>/* SEC-09: نسخة كاش معتمة قديمة لمكتبة supabase تُفشل فحص البصمة: تُحذف (إن وُجدت) وتُعاد الصفحة مرة واحدة فتُجلب من الشبكة بالبصمة نفسها */
 function sriRetry(el){ try { if (sessionStorage.getItem("sri-retry") || !window.caches) return; sessionStorage.setItem("sri-retry", "1"); var u = el.src;
   caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.open(k).then(function(c){ return c.delete(u); }); })); }).then(function(r){ if (r.indexOf(true) >= 0) location.reload(); }); } catch (e) { /* لا كاش */ } }</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous" onerror="sriRetry(this)" onload="try{sessionStorage.removeItem('sri-retry')}catch(e){}"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous" onerror="sriRetry(this)" onload="try{sessionStorage.removeItem('sri-retry')}catch (e) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ }"></script>
 <script>
 "use strict";
 const SB_URL = "https://nybuospfwbbtejvjivhd.supabase.co";
@@ -379,8 +379,8 @@ const kwIso = ts => { const t = Date.parse(ts); return isNaN(t) ? "" : isoOf(kwN
 const TODAY = isoOf(new Date());
 TODAY = kwToday();   /* v252: build.py يحوّل السطر السابق إلى let؛ القيمة الفعلية يوم الكويت */
 const diffDays = (a,b) => Math.round((dOf(b) - dOf(a)) / 864e5);
-let HIJ = null; try { HIJ = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"long",year:"numeric"}); } catch(e) {}
-let HIJD = null; try { HIJD = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn",{day:"numeric"}); } catch(e) {}
+let HIJ = null; try { HIJ = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"long",year:"numeric"}); } catch (e) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ }
+let HIJD = null; try { HIJD = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn",{day:"numeric"}); } catch (e) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ }
 const hijri = d => { try { return HIJ ? HIJ.format(d).replace(/\s?هـ$/,"") + " هـ" : ""; } catch(e) { return ""; } };
 const norm = s => String(s||"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ـ/g,"").replace(/\s+/g," ").trim();
 const nkey = s => norm(s).replace(/^(الشيخ|مولانا|الدكتور|د\.)\s*/,"").replace(/\s/g,"");
@@ -471,7 +471,7 @@ const TITLES = {home:"الرئيسية", khatibs:"خطباء الجاليات", 
 function go(v, opt){
   S.view = v; if (opt) Object.assign(S.f, opt);
   document.querySelectorAll("#nav button,#tabbar button[data-nav]").forEach(b => b.setAttribute("aria-current", b.dataset.nav === (v === "comm" ? "comms" : v) ? "page" : "false"));
-  try { history.replaceState(null, "", "#" + v); } catch(e) {}
+  try { history.replaceState(null, "", "#" + v); } catch (e) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ }
   $("#side").classList.remove("open");
   render(); window.scrollTo(0,0);
 }
@@ -482,7 +482,7 @@ function render(){
   if (!ready) { $("#view").innerHTML = `<div class="loading">جارٍ تحميل بيانات القسم…</div>`; return; }
   const fn = {home:vHome, khatibs:vKhatibs, acts:vActs, comms:vComms, comm:vComm, cal:vCal, stats:vStats, mosques:vMosques, docs:vDocs, coords:vCoords, notes:vNotes, users:vUsers, audit:vAudit}[v] || vHome;
   $("#view").innerHTML = fn();
-  const fo = document.getElementById(S.focus); if (fo) { fo.focus(); try { fo.setSelectionRange(fo.value.length, fo.value.length); } catch(e) {} }
+  const fo = document.getElementById(S.focus); if (fo) { fo.focus(); try { fo.setSelectionRange(fo.value.length, fo.value.length); } catch (e) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ } }
 }
 
 function actRow(e){
@@ -605,7 +605,7 @@ function vCal(){
   <div class="grid2"><div class="panel panel-b"><div class="cal">${WEEK.map(d => `<div class="hd">${DAYS[d]}</div>`).join("")}
     ${cells.slice(0, last).map(d => { const s = isoOf(d); const L = S.E.filter(e => (!ft || e.type === ft) && onDay(e, d));
       const c = TYPES.map(t => L.filter(e => e.type === t).length);
-      let hd = ""; try { hd = HIJD ? HIJD.format(d) : ""; } catch(e) {}
+      let hd = ""; try { hd = HIJD ? HIJD.format(d) : ""; } catch (e) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ }
       return `<button class="day${d.getMonth() !== m ? " out" : ""}${s === TODAY ? " today" : ""}${s === sel ? " sel" : ""}" data-day="${s}"><span class="d"><b>${d.getDate()}</b><small>${esc(hd)}</small></span>
         <span class="c">${L.length ? arCount(L.length, "نشاط") : ""}</span><span class="ds">${c.map((n,i) => n ? `<i class="dot t${i+1}"></i>`.repeat(Math.min(n,4)) : "").join("")}</span></button>`; }).join("")}
   </div></div>
@@ -871,7 +871,7 @@ document.addEventListener("click", ev => {
   if (t.id === "scrim") return;
   const ds = t.dataset;
   if (ds.nav) return go(ds.nav);
-  if (ds.go) { if (ds.f) { try { Object.assign(S.f, JSON.parse(ds.f)); } catch(e) {} } return go(ds.go); }
+  if (ds.go) { if (ds.f) { try { Object.assign(S.f, JSON.parse(ds.f)); } catch (e) { /* قيمة محفوظة تالفة: تبقى القيمة الافتراضية */ } } return go(ds.go); }
   if (ds.comm) { S.comm = ds.comm; return go("comm"); }
   if (ds.open) { const [k, id] = ds.open.split(":"); return k === "act" ? actForm(id) : k === "kh" ? khForm(id) : k === "note" ? noteForm(id) : listForm(k, k === "co" ? +id : id); }
   if (ds.new) return ds.new === "kh" ? khForm() : ds.new === "note" ? noteForm() : ds.new === "user" ? userForm() : listForm(ds.new);
@@ -951,7 +951,7 @@ async function loadAudit(){
 }
 async function callUsers(body){
   const { data, error } = await sb.functions.invoke("manage-users", { body });
-  if (error) { let m = "تعذّرت العملية"; try { m = (await error.context.json()).error || m; } catch (e) {} throw new Error(m); }
+  if (error) { let m = "تعذّرت العملية"; try { m = (await error.context.json()).error || m; } catch (e) { /* جسم الخطأ ليس JSON: تبقى الرسالة العامة */ } throw new Error(m); }
   if (data?.error) throw new Error(data.error);
   await loadProfiles();
 }

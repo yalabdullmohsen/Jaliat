@@ -21,7 +21,7 @@ function askSnapshot(){ const parts = [];
   try { const E = (S.E || []).map(e => ({ n:e.n, type:e.type, comm:e.comm, mosque:e.mosName || (S.mosques || []).find(m => m.id === e.mosque)?.name || e.mosque, gov:e.gov, area:e.area, lect:Array.isArray(e.lect) ? e.lect.join("، ") : (e.lect || (e.names || []).join("، ")), lang:e.lang,
       time:e.time, days:(e.days || []).map(d => ASK_DAYS[d]).join("،"), aud:e.aud || "رجال", start:e.start, end:e.end, status:e.st, doc:e.doc, title:e.title || e.topic,
       conflict:(e.cf || []).length ? (e.cf || []).map(c => (c.k === "lect" ? "نفس المحاضر مع " : "نفس المسجد مع ") + (c.o?.n ?? "")).join("، ") : "" }));
-    parts.push(askSection("الأنشطة", E, ["n","type","comm","mosque","gov","area","lect","lang","time","days","aud","start","end","status","doc","title","conflict"], 2500)); } catch (e) {}
+    parts.push(askSection("الأنشطة", E, ["n","type","comm","mosque","gov","area","lect","lang","time","days","aud","start","end","status","doc","title","conflict"], 2500)); } catch (e) { logErr("add190:24", e); }
   const safe = (t, f) => { try { const s = f(); if (s) parts.push(s); } catch (e) { console.warn("ask", t, e); } };
   safe("comms", () => askSection("الجاليات", S.comms));
   safe("coords", () => askSection("المنسقون", S.coords, ["comm","name","role","lang","gov"]));

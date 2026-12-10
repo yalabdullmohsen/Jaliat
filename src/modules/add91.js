@@ -60,10 +60,10 @@ async function piBulkRun(ids){ const L = ids.map(id => S.byId.get(id)).filter(Bo
   closeDrawer(); window.PBULK = rows;
   try { for (let i = 0; i < L.length; i++) { const e = L[i]; toast(`يصدر التصريح ${i + 1} من ${L.length}…`); permitForm({ act_id:e.id });
       await new Promise(r => setTimeout(r, 40)); const miss = piMissing(); if (miss.length) { fail.push(`${e.lect || "—"}: ناقص ${miss.map(x => x[1]).join("، ")}`); continue; }
-      const n = rows.length; try { await permitIssue(); } catch (_) {} if (rows.length === n) fail.push(`${e.lect || "—"}: ${(typeof pGate === "function" && pGate()[0]) || "تعذّر الإصدار"}`); } }
+      const n = rows.length; try { await permitIssue(); } catch (e) { logErr("add91:63", e); } if (rows.length === n) fail.push(`${e.lect || "—"}: ${(typeof pGate === "function" && pGate()[0]) || "تعذّر الإصدار"}`); } }
   finally { window.PBULK = null; }
   closeDrawer(); render();
-  for (let i = 0; i < rows.length; i++) { toast(`يجهّز ملف PDF ${i + 1} من ${rows.length}…`); try { await permitView(rows[i].id); await permitPdf(rows[i].id); } catch (_) {} }
+  for (let i = 0; i < rows.length; i++) { toast(`يجهّز ملف PDF ${i + 1} من ${rows.length}…`); try { await permitView(rows[i].id); await permitPdf(rows[i].id); } catch (e) { logErr("add91:66", e); } }
   pBulkSummary({ no:"" }, rows, fail.length);
   const h = $(".drawer-h h3"); if (h) h.textContent = `صدر ${arCount(rows.length, "تصريح")}`;
   if (fail.length) $(".drawer-b .check")?.insertAdjacentHTML("afterend", `<div class="check warn"><b>لم يصدر ${fail.length}</b><span>${fail.map(esc).join("<br>")}</span></div>`); }
@@ -96,7 +96,7 @@ const startKey = () => "start91:" + (S.me?.id || "");
 /* أول دخول لكل مستخدم على هذا الجهاز: تبدأ جولة دوره مرة واحدة (لا في مساحة الأقسام الأخرى، ولا فوق جولة جارية) */
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender91) */
 hookOn("afterRender:chain", function(v){ if (!S.me || document.body.classList.contains("dp-only") || $("#tr-card") || S.view !== "home") return;
-  let seen = true; try { seen = localStorage.getItem(startKey()) === "1"; localStorage.setItem(startKey(), "1"); } catch (_) {}
+  let seen = true; try { seen = localStorage.getItem(startKey()) === "1"; localStorage.setItem(startKey(), "1"); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ }
   if (!seen) setTimeout(() => tourStart("start-" + navRole()), 900); }, "add91:ar1");
 /* صفحة «الدليل»: بطاقة جولة البداية أعلاها */
 const _vGuide91 = vGuide;

@@ -31,7 +31,7 @@ async function cpPanelOpen(on){
   let p = $("#cppanel"); if (!p) { document.body.insertAdjacentHTML("beforeend", `<aside id="cppanel" class="cpp" hidden aria-label="Copilot"></aside>`); p = $("#cppanel"); }
   p.hidden = !on; document.documentElement.classList.toggle("cpp-on", on); if (!on) { p.innerHTML = ""; return; }
   cpPanelFill(true);
-  if (msReady() && !MS.app) { try { await msInit(); if (MS.account) await msCheckCopilot(); } catch (_) {} cpPanelFill(); }
+  if (msReady() && !MS.app) { try { await msInit(); if (MS.account) await msCheckCopilot(); } catch (e) { logErr("add72:34", e); } cpPanelFill(); }
 }
 function cpFab(){ if (S.view === "copilot" && $("#cppanel") && !$("#cppanel").hidden) cpPanelOpen(false); }
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender72) */

@@ -25,15 +25,15 @@ var PLS = (() => {
   /* خطة المسح (نقية): logout | switch | expire */
   function plan(keys, mode, who, get, now){ now = now || Date.now(); const out = [];
     for (const k of keys) { if (!k || !k.startsWith(P) || k === OWN || k === "pc-theme") continue; const m = /^pc-u:([^:]+):(.*)$/.exec(k), n = m ? m[2] : k.slice(P.length);
-      if (mode === "expire") { if (m && TMP.test(n)) { let t = 0; try { t = +JSON.parse(get(k))._t || 0; } catch (_) {} if (!(now - t < TTL)) out.push(k); } continue; }
+      if (mode === "expire") { if (m && TMP.test(n)) { let t = 0; try { t = +JSON.parse(get(k))._t || 0; } catch (_) { /* قيمة محفوظة تالفة: تبقى القيمة الافتراضية */ } if (!(now - t < TTL)) out.push(k); } continue; }
       if (BAN.test(n)) { out.push(k); continue; }
       if (mode === "logout") { if (n === "I" || n === "s" || TMP.test(n)) out.push(k); continue; }
       if (mode === "switch") { if (m ? m[1] !== who : (userKey(n) || n === "I")) out.push(k); } }
     return out; }
   /* مخزن البوابة فوق localStorage: نفس واجهة LS القديمة { g(k), s(k, v) } */
   function make(ls){
-    const raw = { g: k => { try { return ls.getItem(k); } catch (_) { return null; } }, s: (k, v) => { try { v == null ? ls.removeItem(k) : ls.setItem(k, v); } catch (_) {} },
-      keys: () => { const a = []; try { for (let i = 0; i < ls.length; i++) a.push(ls.key(i)); } catch (_) {} return a; } };
+    const raw = { g: k => { try { return ls.getItem(k); } catch (_) { return null; } }, s: (k, v) => { try { v == null ? ls.removeItem(k) : ls.setItem(k, v); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } },
+      keys: () => { const a = []; try { for (let i = 0; i < ls.length; i++) a.push(ls.key(i)); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } return a; } };
     let who = "";
     const drop = ks => ks.forEach(k => raw.s(k, null));
     const S = {
@@ -44,7 +44,7 @@ var PLS = (() => {
         if (TMP.test(k)) { try { const x = JSON.parse(v); if (!x || !(Date.now() - (+x._t || 0) < TTL)) { raw.s(K, null); return ""; } return x.v || ""; } catch (_) { return ""; } }
         return v; },
       s(k, v){ if (BAN.test(k)) { raw.s(P + k, null); return; }
-        if (DEV.test(k) || !userKey(k)) { if (k === "I" && v) { try { const o = JSON.parse(v); if (o && o.I && o.I.me) o.I.me = scrub(o.I.me) || {}; v = JSON.stringify(o); } catch (_) {} } v ? raw.s(P + k, v) : raw.s(P + k, null); return; }
+        if (DEV.test(k) || !userKey(k)) { if (k === "I" && v) { try { const o = JSON.parse(v); if (o && o.I && o.I.me) o.I.me = scrub(o.I.me) || {}; v = JSON.stringify(o); } catch (_) { /* قيمة محفوظة تالفة: تبقى القيمة الافتراضية */ } } v ? raw.s(P + k, v) : raw.s(P + k, null); return; }
         if (!who) return; const K = U + who + ":" + k; if (!v) { raw.s(K, null); return; }
         if (TMP.test(k)) { let o = v; if (/^(draft-|sr:)/.test(k)) { try { o = JSON.stringify(scrub(JSON.parse(v))); } catch (_) { return; } } raw.s(K, JSON.stringify({ _t: Date.now(), v: o })); return; }
         raw.s(K, v); },

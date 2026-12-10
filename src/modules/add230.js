@@ -6,7 +6,7 @@
 const WS = { edit:false, brief:"" };
 const WS_DAYS = 7, WS_MAX = 5;
 const wsLS = { get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } } };
 const wsPinKey = () => "jl-pins230:" + (S.me?.id || "");
 const wsIn = (d, n) => !!d && d >= TODAY && diffDays(TODAY, d) <= n;
 const wsWhen = d => { const n = diffDays(TODAY, d); return n < 0 ? `متأخرة ${arCount(-n, "يوم")}` : n === 0 ? "اليوم" : n === 1 ? "غدًا" : `بعد ${arCount(n, "يوم", { acc:1 })} · ${fmt(d)}`; };
@@ -168,5 +168,5 @@ document.addEventListener("click", ev => { const b = ev.target.closest("#nav [da
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender230) */
 hookOn("afterRender:chain", function(v){ try { nav230(); } catch (e) { console.warn("nav230", e); } }, "add230:ar1");
 const _ngApply230 = ngApply;
-ngApply = function(){ _ngApply230.apply(this, arguments); try { nav230State(); } catch (e) {} };
-matchMedia("(max-width:900px)").addEventListener?.("change", () => { try { nav230State(); } catch (e) {} });
+ngApply = function(){ _ngApply230.apply(this, arguments); try { nav230State(); } catch (e) { logErr("add230:171", e); } };
+matchMedia("(max-width:900px)").addEventListener?.("change", () => { try { nav230State(); } catch (e) { logErr("add230:172", e); } });

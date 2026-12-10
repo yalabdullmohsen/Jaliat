@@ -26,4 +26,4 @@ const permitActSweep = (() => { let busy = false; const failed = new Set();
     busy = true; let n = 0, ferr = null; try { for (const p of [...L].reverse()) { try { if (await linkOne(p)) n++; } catch (e) { failed.add(p.id); ferr = e; logErr("permit_act", e); } } } finally { busy = false; jobDone("permit_act", n, ferr); }
     if (n) { toast(n === 1 ? "دخل نشاط التصريح في «إنجاز» تلقائيًا" : `دخلت أنشطة ${arCount(n, "تصريح", { acc:1 })} في «إنجاز» تلقائيًا`); if ($("#drawer").hidden) render(); } };
 })();
-setInterval(() => { try { permitActSweep(); } catch (_) {} }, 10000); setTimeout(() => { try { permitActSweep(); } catch (_) {} }, 6000);
+setInterval(() => { try { permitActSweep(); } catch (e) { logErr("add77:29", e); } }, 10000); setTimeout(() => { try { permitActSweep(); } catch (e) { logErr("add77:29", e); } }, 6000);

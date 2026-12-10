@@ -14,4 +14,4 @@ reqForm = async function(id){ await _reqForm99(id); const r = S.reqs.find(x => x
   $("#rq-subj")?.closest("label, .fl, div")?.insertAdjacentElement("beforebegin", box); };
 
 /* تنظيف بقايا «بصمة إنجاز» المحذوفة من المتصفح */
-try { Object.keys(localStorage).filter(k => /basma|بصمة/i.test(k)).forEach(k => localStorage.removeItem(k)); } catch (_) {}
+try { Object.keys(localStorage).filter(k => /basma|بصمة/i.test(k)).forEach(k => localStorage.removeItem(k)); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ }

@@ -35,4 +35,4 @@ function c170Watheqa(view){ const head = view.querySelector(":scope>.wq-head"); 
   [":scope>.wqtodo", ":scope>.prs"].forEach(sel => { const x = view.querySelector(sel); if (x) { at.after(x); at = x; } }); }
 
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender171) */
-hookOn("afterRender:chain", function(v){ try { const view = $("#view"); if (v === "permits") c170Permits(view); if (v === "watheqa") c170Watheqa(view); c170Fold(view); c170Limit(view); } catch (_) {} }, "add171:ar1");
+hookOn("afterRender:chain", function(v){ try { const view = $("#view"); if (v === "permits") c170Permits(view); if (v === "watheqa") c170Watheqa(view); c170Fold(view); c170Limit(view); } catch (e) { logErr("add171:38", e); } }, "add171:ar1");

@@ -31,7 +31,7 @@ wsDates = function(){ const L = _wsDates251.apply(this, arguments);
       if (k && ((typeof WSK === "object" && WSK.seen.has(k)) || (typeof akMuted === "function" && akMuted(k)))) return;
       if (k && typeof WSK === "object") WSK.seen.add(k);
       L.push({ d:r.due, k:r.prio === "حرج" ? "bad" : "warn", t:String(r.title || ""), s:`${wsWhen(r.due)}${r.reason ? " · " + r.reason : ""}`, nx:String(r.action || ""), open:"rd251:" + rdKey(r), l:"معالجة", _ak:k }); });
-    L.sort((a, b) => String(a.d).localeCompare(String(b.d))); } catch (e) {}
+    L.sort((a, b) => String(a.d).localeCompare(String(b.d))); } catch (e) { logErr("add251:34", e); }
   return L; };
 
 /* «حالة القسم» للمدير: «تصريح ساري» (كان في «الأرقام» المكررة) */

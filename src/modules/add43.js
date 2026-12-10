@@ -51,7 +51,7 @@ const kwD = d => d ? `${new Date(d).toLocaleDateString("ar-KW-u-nu-latn", { week
 const mmss2 = n => `${Math.floor((n || 0) / 60)}:${String((n || 0) % 60).padStart(2, "0")}`;
 /* مشغّل التسجيلات: واجهته من النظام نفسه، فالعداد يعمل ولو لم يحفظ المتصفح مدة الملف، ويرفع الصوت الضعيف بلا تشويش */
 async function srPlay(url, r, box){
-  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (_) {}
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ }
   const noPlay = () => { box.innerHTML = `<p class="sr-nop">هذا التسجيل بصيغة لا يشغّلها هذا الجهاز. <a href="${url}" target="_blank" rel="noopener">تحميل التسجيل</a> أو افتحه من الكمبيوتر. التسجيلات الجديدة تعمل على كل الأجهزة.</p>`; };
   if (/\.webm$/i.test(r.path) && !document.createElement("audio").canPlayType("audio/webm; codecs=opus")) return noPlay();
   const ctx = (() => { try { return new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return null; } })(); ctx?.resume?.().catch(() => {});
@@ -60,7 +60,7 @@ async function srPlay(url, r, box){
   box.innerHTML = `<div class="sr-pl"><button type="button" class="btn btn-primary sr-pb" aria-label="تشغيل">${icon("i-play")}</button><span class="num sr-tc">0:00</span><input type="range" class="sr-rg" min="0" max="${r.secs || 1}" step="0.1" value="0" aria-label="التقديم"><span class="num sr-td">${mmss2(r.secs || 0)}</span><audio preload="auto" playsinline src="${src}" hidden></audio></div>`;
   const a = box.querySelector("audio"), pb = box.querySelector(".sr-pb"), tc = box.querySelector(".sr-tc"), td = box.querySelector(".sr-td"), rg = box.querySelector(".sr-rg"); let total = r.secs || 0, drag = false;
   a.addEventListener("error", noPlay);
-  if (ctx && src !== url) try { const n = ctx.createMediaElementSource(a), g = ctx.createGain(), c = ctx.createDynamicsCompressor(); g.gain.value = 4; c.threshold.value = -6; c.ratio.value = 12; n.connect(g); g.connect(c); c.connect(ctx.destination); } catch (_) {}
+  if (ctx && src !== url) try { const n = ctx.createMediaElementSource(a), g = ctx.createGain(), c = ctx.createDynamicsCompressor(); g.gain.value = 4; c.threshold.value = -6; c.ratio.value = 12; n.connect(g); g.connect(c); c.connect(ctx.destination); } catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ }
   const ui = () => { const t = Math.min(a.currentTime || 0, total || 1e9); tc.textContent = mmss2(Math.floor(t)); if (!drag) rg.value = t; pb.innerHTML = a.paused ? icon("i-play") : `<svg width="16" height="16" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>`; pb.setAttribute("aria-label", a.paused ? "تشغيل" : "إيقاف"); };
   const setTotal = () => { if (isFinite(a.duration) && a.duration > 0) { total = a.duration; rg.max = total; td.textContent = mmss2(Math.round(total)); } };
   ["timeupdate", "play", "pause", "seeked", "ended"].forEach(e => a.addEventListener(e, ui)); a.addEventListener("durationchange", setTotal);

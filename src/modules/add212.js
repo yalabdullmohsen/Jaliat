@@ -16,4 +16,4 @@ function ceClean(s){
 }
 const _ceLog212 = ceLog;
 ceLog = function(msg, stack){ return _ceLog212(ceClean(msg), ceClean(stack)); };
-function logErr(ctx, e){ try { console.warn(ctx, e?.message || e); ceLog(`[${ctx}] ${e?.message || e}`, e?.stack); } catch (_) {} }
+function logErr(ctx, e){ try { console.warn(ctx, e?.message || e); ceLog(`[${ctx}] ${e?.message || e}`, e?.stack); } catch (_) { /* لا يُسجَّل فشل الإبلاغ نفسه حتى لا يتكرر */ } }

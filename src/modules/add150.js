@@ -56,7 +56,7 @@ bellOpen = function(){
   const out = ev => { if (!document.body.contains(p)) return document.removeEventListener("mousedown", out, true); if (!p.contains(ev.target) && !ev.target.closest("#bell")) { p.remove(); $("#nc-scrim")?.remove(); document.removeEventListener("mousedown", out, true); } };
   setTimeout(() => document.addEventListener("mousedown", out, true));
 };
-document.addEventListener("click", ev => { const t = ev.target.closest("[data-ntpushx]"); if (!t) return; ev.stopPropagation(); try { localStorage.setItem("ntPushX", "1"); } catch (_) {} t.closest(".nt-push")?.remove(); }, true);
+document.addEventListener("click", ev => { const t = ev.target.closest("[data-ntpushx]"); if (!t) return; ev.stopPropagation(); try { localStorage.setItem("ntPushX", "1"); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } t.closest(".nt-push")?.remove(); }, true);
 /* سطر الشرح القديم ينتقل إلى الإعدادات */
 const _nSettings126 = nSettings;
 nSettings = function(){ _nSettings126(); document.querySelector("#drawer .drawer-b")?.insertAdjacentHTML("beforeend", `<span class="hint">المقروء والمنتهي يُؤرشف تلقائيًا بعد 7 أيام، و«للعلم» لا يُحسب في الشارة ويظهر في تصفية «للعلم».</span>`); };

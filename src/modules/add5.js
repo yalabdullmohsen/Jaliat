@@ -44,7 +44,7 @@ function cpDone(){
 }
 async function cpCopy(text){
   try { await navigator.clipboard.writeText(text); return true; }
-  catch (e) { const t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (_) {} t.remove(); return ok; }
+  catch (e) { const t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ } t.remove(); return ok; }
 }
 async function cpAsk(q, withData){
   q = String(q || "").trim(); if (!q) { toast("اكتب سؤالك أولًا"); $("#cp-q")?.focus(); return; }

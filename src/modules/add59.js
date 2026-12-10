@@ -32,7 +32,7 @@ function sdAch(id){ const r = (S.sd.rows || []).find(x => x.id === id); if (!r) 
     `<button class="btn btn-primary" data-sdsave>تسجيل الإنجاز</button><button class="btn btn-ghost" data-close>إلغاء</button>`); }
 async function sdSave(btn){ const F = S.form; const t = $("#sa-t").value.trim(); if (!t) return toast("اكتب عنوان الإنجاز"); btn.disabled = true;
   const { error } = await sb.from("tasks").insert({ title:t, details:$("#sa-d").value.trim(), assignee:F.id, assigner:S.me.id, due:S.sd.day, prio:"عالية", status:"منجزة", done_at:new Date().toISOString(), link:"", done_note:$("#sa-n").value.trim() || null });
-  if (error) { btn.disabled = false; return writeFail(error); } closeDrawer(); toast("سُجّل الإنجاز ✓"); try { loadTasks?.(); } catch (_) {} }
+  if (error) { btn.disabled = false; return writeFail(error); } closeDrawer(); toast("سُجّل الإنجاز ✓"); try { loadTasks?.(); } catch (e) { logErr("add59:35", e); } }
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return; const D = t.dataset;
   if (D.sdday) return sdLoad(D.sdday); if (D.sdach) return sdAch(D.sdach); if (D.sdsave !== undefined) return sdSave(t); });
 document.addEventListener("change", ev => { if (ev.target.id === "sd-d" && ev.target.value) sdLoad(ev.target.value); });

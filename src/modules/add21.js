@@ -36,8 +36,8 @@ bellOpen = function(){
 /* refresh button (top bar, every device): pick up the newest release, then reload */
 async function hardRefresh(btn){
   btn?.classList.add("spin");
-  try { const r = await navigator.serviceWorker?.getRegistration(); await r?.update(); if (r?.waiting) r.waiting.postMessage({ type:"skip" }); } catch (_) {}
-  try { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch (_) {}
+  try { const r = await navigator.serviceWorker?.getRegistration(); await r?.update(); if (r?.waiting) r.waiting.postMessage({ type:"skip" }); } catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ }
+  try { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ }
   location.reload();
 }
 function addRefreshBtn(){ if ($("#refresh-btn")) return; const anchor = $("#bell") || $("#ocr-top"); if (!anchor) return;

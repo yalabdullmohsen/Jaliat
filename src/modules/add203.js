@@ -26,7 +26,7 @@ permitForm = function(p, g){ const r = _permitForm203.apply(this, arguments);
   try { const e = S.form?.kind === "permit" && !S.form.edit && S.form.act ? S.byId.get(S.form.act) : null; if (!e) return r;
     const G = crsGroup(e).filter(o => o.id === e.id || !crsCovered(o)); if (G.length < 2) return r;
     const names = crsNames(G), f = $("#p-sheikh"); if (f && !f.readOnly && names.length > 1) { f.value = names.join(" و "); f.classList.add("pr-filled"); f.dispatchEvent(new Event("input", { bubbles:true })); }
-    f?.closest(".fld")?.insertAdjacentHTML("afterend", `<div class="check crs-note"><b>دورة واحدة: ${names.length} مشايخ في تصريح واحد</b><span>أنشطة الدورة نفسها (المسجد والوقت نفساهما${e.doc ? "، الموافقة " + esc(e.doc) : ""}): ${G.map(o => "#" + o.n).join("، ")}. ليست تعارضًا، وتُحسب كلها صدر لها تصريح.</span></div>`); } catch (_) {}
+    f?.closest(".fld")?.insertAdjacentHTML("afterend", `<div class="check crs-note"><b>دورة واحدة: ${names.length} مشايخ في تصريح واحد</b><span>أنشطة الدورة نفسها (المسجد والوقت نفساهما${e.doc ? "، الموافقة " + esc(e.doc) : ""}): ${G.map(o => "#" + o.n).join("، ")}. ليست تعارضًا، وتُحسب كلها صدر لها تصريح.</span></div>`); } catch (e) { logErr("add203:29", e); }
   return r; };
 const _permitNeeds203 = permitNeeds;
 permitNeeds = function(){ const L = _permitNeeds203.apply(this, arguments), seen = new Set();

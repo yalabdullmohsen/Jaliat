@@ -92,7 +92,7 @@ describe = function(a){
   if (a.op === "add_request") { const d = a.data || {}; return ["تسجيل طلب وارد", `${d.org || ""}، ${d.comm || ""}، ${arCount((d.acts || []).length, "نشاط")}${d.issues ? "، نواقص: " + d.issues : ""}`, "gold"]; }
   if (a.op === "log_attendance") return [`حضور النشاط #${a.n}`, `${fmt(a.day)}، الحضور ${a.cnt || 0}، مهتدون ${a.converts || 0}`, "ok"];
   const r = _describe11(a);
-  if (a.op === "add_act") { try { const m = actMatch(tolAct(a.data)); if (m) r[1] += `، مشابه للنشاط #${m.n}`; } catch (_) {} }
+  if (a.op === "add_act") { try { const m = actMatch(tolAct(a.data)); if (m) r[1] += `، مشابه للنشاط #${m.n}`; } catch (e) { logErr("add11:95", e); } }
   return r;
 };
 const _runAction11 = runAction;
@@ -467,7 +467,7 @@ function bellOpen(){
 }
 async function devNotify(title, body){
   if (!("Notification" in window) || Notification.permission !== "granted") return;
-  try { const reg = await navigator.serviceWorker?.getRegistration(); if (reg) reg.showNotification(title, { body, icon:"icon-v2-192.png", badge:"icon-v2-192.png", lang:"ar", dir:"rtl", tag:title }); else new Notification(title, { body, icon:"icon-v2-192.png" }); } catch (_) {}
+  try { const reg = await navigator.serviceWorker?.getRegistration(); if (reg) reg.showNotification(title, { body, icon:"icon-v2-192.png", badge:"icon-v2-192.png", lang:"ar", dir:"rtl", tag:title }); else new Notification(title, { body, icon:"icon-v2-192.png" }); } catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ }
 }
 function dailyDigest(){
   if (LS.get("digest-day", "") === TODAY) return; const A = alerts(); LS.set("digest-day", TODAY);

@@ -6,7 +6,7 @@ const ODX = { h:null, busy:false, err:"", last:null, saves:[], perm:"" };
 const ODX_DIR = "إنجاز - نسخة احتياطية", ODX_DAY = 20 * 36e5, odxOK = () => "showDirectoryPicker" in window;
 function odxDB(){ return new Promise((ok, no) => { const r = indexedDB.open("enjaz-od", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
 async function odxGet(k){ try { const db = await odxDB(); return await new Promise(ok => { const q = db.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); }); } catch (_) { return null; } }
-async function odxSet(k, v){ try { const db = await odxDB(); await new Promise(ok => { const t = db.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = ok; t.onerror = ok; }); } catch (_) {} }
+async function odxSet(k, v){ try { const db = await odxDB(); await new Promise(ok => { const t = db.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = ok; t.onerror = ok; }); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } }
 async function odxLoad(){ ODX.h = await odxGet("dir"); ODX.last = await odxGet("last");
   if (ODX.h) { try { ODX.perm = await ODX.h.queryPermission({ mode:"readwrite" }); } catch (_) { ODX.perm = "prompt"; } }
   const { data } = await sb.from("od_saves").select("*").order("at", { ascending:false }).limit(40); ODX.saves = data || []; }

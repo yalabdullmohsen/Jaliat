@@ -4,7 +4,7 @@ const isOwner = () => OWNERS_U.includes(S.me?.username) && S.admin;
 S.acctReqs = [];
 const ARK = "enjaz-acct-req";
 const arGet = () => { try { return JSON.parse(localStorage.getItem(ARK) || "null"); } catch (_) { return null; } };
-const arSet = v => { try { v ? localStorage.setItem(ARK, JSON.stringify(v)) : localStorage.removeItem(ARK); } catch (_) {} };
+const arSet = v => { try { v ? localStorage.setItem(ARK, JSON.stringify(v)) : localStorage.removeItem(ARK); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } };
 
 /* ---------- login screen: «طلب إنشاء حساب» ---------- */
 /* أقسام الإدارة (نسخة ثابتة لشاشة الدخول؛ المرجع جدول depts) */

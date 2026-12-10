@@ -38,7 +38,7 @@ function liveNtf(){
     const pop = $("#bell-pop"); if (pop) { pop.remove(); bellOpen(); }
   }).on("postgres_changes", { event:"UPDATE", schema:"public", table:"notifications", filter:`user_id=eq.${S.me.id}` }, p => { S.ntf = S.ntf.map(x => x.id === p.new.id ? p.new : x); bellRefresh(); }).subscribe();
 }
-async function localNote(n){ if (!("Notification" in window) || Notification.permission !== "granted") return; try { const reg = await navigator.serviceWorker?.getRegistration(); reg?.showNotification(n.title, { body:n.body, icon:"icon-v2-192.png", badge:"icon-v2-192.png", dir:"rtl", lang:"ar", tag:"n" + n.id, data:{ link:n.link } }); } catch (_) {} }
+async function localNote(n){ if (!("Notification" in window) || Notification.permission !== "granted") return; try { const reg = await navigator.serviceWorker?.getRegistration(); reg?.showNotification(n.title, { body:n.body, icon:"icon-v2-192.png", badge:"icon-v2-192.png", dir:"rtl", lang:"ar", tag:"n" + n.id, data:{ link:n.link } }); } catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ } }
 async function ntfRead(ids){ ids = ids.filter(Boolean); if (!ids.length) return; const now = new Date().toISOString(); S.ntf.forEach(x => { if (ids.includes(x.id)) x.read_at = now; }); bellRefresh(); await sb.from("notifications").update({ read_at:now }).in("id", ids); }
 const unread = () => S.ntf.filter(x => !x.read_at).length;
 
@@ -341,7 +341,7 @@ function brWatch(){
   if (hasBridge() || !LS.get("bridge-ok", 0)) return;
   let n = 0; const t = setInterval(() => {
     if (hasBridge()) { clearInterval(t); if (S.view === "copilot" && $("#drawer").hidden) render(); return; }
-    if (++n >= 8) { clearInterval(t); let done = false; try { done = sessionStorage.getItem("br-reload") === "1"; sessionStorage.setItem("br-reload", "1"); } catch (_) {} if (!done && S.view === "copilot") location.reload(); }
+    if (++n >= 8) { clearInterval(t); let done = false; try { done = sessionStorage.getItem("br-reload") === "1"; sessionStorage.setItem("br-reload", "1"); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } if (!done && S.view === "copilot") location.reload(); }
   }, 500);
 }
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender14c) */

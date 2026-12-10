@@ -148,7 +148,7 @@ function liveChat(){
   }).subscribe();
 }
 let chTyAt = 0;
-function chTyping(){ if (!S.chatPeer || Date.now() - chTyAt < 2500) return; chTyAt = Date.now(); try { chTyCh?.send?.({ type:"broadcast", event:"t", payload:{ conv:convOf(S.chatPeer), from:S.me.id } }); } catch (_) {} }
+function chTyping(){ if (!S.chatPeer || Date.now() - chTyAt < 2500) return; chTyAt = Date.now(); try { chTyCh?.send?.({ type:"broadcast", event:"t", payload:{ conv:convOf(S.chatPeer), from:S.me.id } }); } catch (e) { logErr("add25:151", e); } }
 
 /* ---------- actions ---------- */
 async function chatSend(){

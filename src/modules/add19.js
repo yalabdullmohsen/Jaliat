@@ -46,7 +46,7 @@ function waSetupCard(){
 }
 async function waSend(phone, text, extra){
   const { data, error } = await sb.functions.invoke("wa-send", { body:{ phone, text, ...(extra || {}) } });
-  if (error) { let msg = "تعذّر الإرسال"; try { const j = await error.context.json(); msg = j.error || msg; } catch (_) {} throw new Error(msg); }
+  if (error) { let msg = "تعذّر الإرسال"; try { const j = await error.context.json(); msg = j.error || msg; } catch (_) { /* جسم الخطأ ليس JSON: تبقى الرسالة العامة */ } throw new Error(msg); }
   return data;
 }
 // every «واتساب للمنسق» in the system now sends from the section's number when it is linked
@@ -81,7 +81,7 @@ const isTouchDev = () => /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) |
 let waWin = null;
 function openWaChats(){
   if (isTouchDev()) { location.href = "whatsapp://"; return; }
-  if (waWin && !waWin.closed) { try { waWin.focus(); return; } catch (_) {} }
+  if (waWin && !waWin.closed) { try { waWin.focus(); return; } catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ } }
   waWin = window.open("https://web.whatsapp.com/", "enjaz-whatsapp");
 }
 document.addEventListener("click", ev => { const b = ev.target.closest('#nav [data-nav="whatsapp"], #tabbar [data-nav="whatsapp"]'); if (!b || S.waCfg.on || waEmbedOk() || !isTouchDev()) return; ev.preventDefault(); ev.stopImmediatePropagation(); $("#side")?.classList.remove("open"); openWaChats(); }, true);

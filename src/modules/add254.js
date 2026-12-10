@@ -61,7 +61,7 @@ function cpmBuild(a, o){ o = o || {}; const max = a.max || CPM_MAX, hits = new S
 /* تقطيع السياق لحقل additionalContext */
 const cpmChunks = (t, size, cap) => { const P = []; for (let i = 0; i < t.length && P.length < (cap || 4); i += size || CPM_CHUNK) P.push({ text:t.slice(i, i + (size || CPM_CHUNK)) }); return P; };
 /* أحداث SSE من chatOverStream: كل حدث لقطة محادثة؛ يؤخذ آخر نص للرد */
-function cpmSSE(buf){ const ev = []; for (const blk of String(buf).split(/\r?\n\r?\n/)) { const d = blk.split(/\r?\n/).filter(l => l.startsWith("data:")).map(l => l.slice(5).trimStart()).join("\n"); if (!d) continue; try { ev.push(JSON.parse(d)); } catch (_) {} } return ev; }
+function cpmSSE(buf){ const ev = []; for (const blk of String(buf).split(/\r?\n\r?\n/)) { const d = blk.split(/\r?\n/).filter(l => l.startsWith("data:")).map(l => l.slice(5).trimStart()).join("\n"); if (!d) continue; try { ev.push(JSON.parse(d)); } catch (_) { /* قيمة محفوظة تالفة: تبقى القيمة الافتراضية */ } } return ev; }
 function cpmLastReply(conv, q){ const M = (conv && conv.messages || []).filter(m => m && m.text && (!/Request/i.test(m["@odata.type"] || "")) && m.text !== q); return M[M.length - 1] || null; }
 /* أذونات التوكن (scp) */
 function cpmScopes(tok){ try { const p = JSON.parse(decodeURIComponent(escape(atob(String(tok).split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))))); return String(p.scp || "").split(" ").filter(Boolean); } catch (_) { return []; } }
@@ -135,7 +135,7 @@ const CPM_G = "https://graph.microsoft.com/beta/copilot/conversations";
 async function cpmToken(interactive){ if (!msReady()) throw Object.assign(new Error("لا تسجيل تطبيق Microsoft"), { code:"noapp" });
   const t = await msToken(interactive, CPM_SCOPES); CPM.st.scopes = cpmScopes(t); CPM.st.auth = MS.account?.username || "متصل"; return t; }
 async function cpmFetch(url, body, tk, signal){ const r = await fetch(url, { method:"POST", headers:{ Authorization:"Bearer " + tk, "Content-Type":"application/json", Accept:"application/json, text/event-stream" }, body:JSON.stringify(body), signal });
-  if (!r.ok) { const t = await r.text().catch(() => ""); let d = {}; try { d = JSON.parse(t); } catch (_) {} const e = new Error(d?.error?.message || String(r.status)); e.status = r.status; e.code = d?.error?.code; throw e; }
+  if (!r.ok) { const t = await r.text().catch(() => ""); let d = {}; try { d = JSON.parse(t); } catch (_) { /* قيمة محفوظة تالفة: تبقى القيمة الافتراضية */ } const e = new Error(d?.error?.message || String(r.status)); e.status = r.status; e.code = d?.error?.code; throw e; }
   return r; }
 async function cpmConv(tk, signal){ if (CPM.conv) return CPM.conv; const r = await cpmFetch(CPM_G, {}, tk, signal); const d = await r.json(); CPM.conv = d.id; CPM.st.lic = "مؤكد: أُنشئت محادثة Copilot بحسابك"; return CPM.conv; }
 function cpmWhy(e){ const s = e?.status, c = String(e?.code || e?.errorCode || e?.message || "");
@@ -252,7 +252,7 @@ axPaint = function(){ const p = $("#ax-panel"); if (!p) return;
     <div class="ax-ctx"><span>الشاشة: <b>${esc(c.title)}</b></span><span>السجل: <b>${esc(cpmTx() ? "معاملة " + (cpmTx().no || cpmTx().ref) : axCtxLine(c))}</b></span></div>
     ${CPM.pane === "status" ? cpmStatusHTML() : cpmChatHTML()}`;
   const i = $("#cpm-q"); if (i) i.value = q; p.scrollTop = CPM.pane === "chat" && CPM.chat.length ? p.scrollHeight : 0; };
-async function cpmOpen(){ await cpmFlag(); if (msReady() && !MS.app) { try { await msInit(); } catch (_) {} } cpmPaint(); }
+async function cpmOpen(){ await cpmFlag(); if (msReady() && !MS.app) { try { await msInit(); } catch (e) { logErr("add254:255", e); } } cpmPaint(); }
 
 document.addEventListener("click", ev => {
   const t = ev.target.closest("[data-cpmtab],[data-cpmst],[data-cpmback],[data-cpmprobe],[data-cpmflag],[data-cpmconsent],[data-cpmin],[data-cpmnew],[data-cpmexp],[data-cpmstop],[data-cpmsug],[data-cpmact],[data-cpmcp],[data-cpmop],[data-cpmloc],[data-cpmref],[data-cpmfile],[data-cpmfx],[data-cpmadd]"); if (!t) return;
@@ -271,7 +271,7 @@ document.addEventListener("click", ev => {
   if (d.cpmact) { const a = CPM_ACTS.find(x => x[0] === d.cpmact); if (a) cpmSend(a[2], a[0]); return; }
   if (d.cpmcp !== undefined) { const m = CPM.chat[+d.cpmcp]; if (m) cpCopy(m.text).then(ok => toast(ok ? "نُسخ؛ راجعه قبل استعماله" : "تعذّر النسخ")); return; }
   if (d.cpmop !== undefined) return cpmCopyOpen(+d.cpmop);
-  if (d.cpmloc !== undefined) { CPM.tab = "local"; LS.set("cpm-tab", "local"); AX.tool = "sum"; try { AX.out = axSummary(axCtx()); } catch (_) {} return axPaint(); }
+  if (d.cpmloc !== undefined) { CPM.tab = "local"; LS.set("cpm-tab", "local"); AX.tool = "sum"; try { AX.out = axSummary(axCtx()); } catch (e) { logErr("add254:274", e); } return axPaint(); }
   if (d.cpmref) { const [i, n] = d.cpmref.split(":").map(Number), r = CPM.chat[i]?.refs?.find(x => x.n === n); if (!r) return; return cpmGoRef(r); }
   if (d.cpmfile !== undefined) return cpmFiles("");
   if (d.cpmfx !== undefined) { CPM.files.splice(+d.cpmfx, 1); return cpmPaint(); }
@@ -281,7 +281,7 @@ document.addEventListener("submit", ev => { if (!ev.target.matches?.("[data-cpmf
 document.addEventListener("keydown", ev => { if (ev.target.id === "cpm-q" && ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); ev.target.form?.requestSubmit(); }
   if (ev.target.id === "cpm-fq" && ev.key === "Enter") { ev.preventDefault(); cpmFiles(ev.target.value.trim()); } });
 
-function cpmGoRef(r){ if (r.view === "txc" && r.ref) { go("txc"); setTimeout(() => { try { txSelect(r.ref); } catch (_) {} }, 300); return; }
+function cpmGoRef(r){ if (r.view === "txc" && r.ref) { go("txc"); setTimeout(() => { try { txSelect(r.ref); } catch (e) { logErr("add254:284", e); } }, 300); return; }
   if (r.view && TITLES[r.view]) go(r.view); }
 function cpmExport(){ if (!S.canWrite) return toast("التصدير غير متاح لحسابك");
   const txt = [`مساعد إنجاز الذكي — ${TODAY} — مسودات للاطلاع، البيانات المصنفة محجوبة`, ""].concat(CPM.chat.filter(m => !m.wait).map(m => `${m.role === "user" ? "السؤال" : "الرد"}: ${m.text}`)).join("\n\n");

@@ -83,9 +83,9 @@ if (typeof module !== "undefined") module.exports = LSP;
 
 /* ---------------- الربط في المتصفح ---------------- */
 if (typeof window !== "undefined" && typeof localStorage !== "undefined" && typeof S !== "undefined") (() => {
-  const L = { keys(){ const a = []; try { for (let i = 0; i < localStorage.length; i++) a.push(localStorage.key(i)); } catch (_) {} return a; },
+  const L = { keys(){ const a = []; try { for (let i = 0; i < localStorage.length; i++) a.push(localStorage.key(i)); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } return a; },
     g(k){ try { return localStorage.getItem(k); } catch (_) { return null; } },
-    s(k, v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (_) {} } };
+    s(k, v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } } };
   const uid = () => S.me?.id || "";
   const dept = () => { try { return typeof jlSec === "function" && S.me ? jlSec() : (S.me?.dept || "-"); } catch (_) { return "-"; } };
   const owner = () => L.g(LSP.OWNER) || "";
@@ -104,10 +104,10 @@ if (typeof window !== "undefined" && typeof localStorage !== "undefined" && type
   /* بادئة مفاتيح نطاق للمستخدم والقسم الحاليين (لتقليم مسودات add240) */
   LSP.prefix = (scope, name) => { const k = lsKey(scope, name || ""); return k || null; };
   LSP.expire = () => drop(LSP.plan(L.keys(), { mode: "expire", get: L.g }));
-  LSP.onLogout = () => { drop(LSP.plan(L.keys(), { mode: "logout" })); try { sessionStorage.removeItem("jal9:chat"); } catch (_) {} };
+  LSP.onLogout = () => { drop(LSP.plan(L.keys(), { mode: "logout" })); try { sessionStorage.removeItem("jal9:chat"); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } };
   LSP.onLogin = id => { if (!id) return; const o = owner();
-    if (o && o !== id) { drop(LSP.plan(L.keys(), { mode: "switch", uid: id })); try { sessionStorage.removeItem("jal9:chat"); } catch (_) {}
-      try { indexedDB.deleteDatabase("enjaz-od"); } catch (_) {} }   /* مجلد OneDrive المختار يخص المستخدم السابق */
+    if (o && o !== id) { drop(LSP.plan(L.keys(), { mode: "switch", uid: id })); try { sessionStorage.removeItem("jal9:chat"); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ }
+      try { indexedDB.deleteDatabase("enjaz-od"); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } }   /* مجلد OneDrive المختار يخص المستخدم السابق */
     else if (!o) { L.keys().filter(k => /^jal9:draft$|^tx240:d:/.test(k)).forEach(k => L.s(k, null)); }   /* مسودات قديمة بلا صاحب معروف */
     L.s(LSP.OWNER, id); LSP.expire(); };
 
@@ -128,18 +128,18 @@ if (typeof window !== "undefined" && typeof localStorage !== "undefined" && type
 
   /* 3) الدخول والخروج */
   const _start = start; start = async function(session){ try { LSP.onLogin(session?.user?.id); } catch (e) { console.warn("ls248", e); } return _start.apply(this, arguments); };
-  const _show = showLogin; showLogin = function(msg){ try { LSP.onLogout(); } catch (_) {} return _show.apply(this, arguments); };
-  document.addEventListener("click", ev => { if (ev.target.closest?.("#logout")) { try { LSP.onLogout(); } catch (_) {} } }, true);
+  const _show = showLogin; showLogin = function(msg){ try { LSP.onLogout(); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } return _show.apply(this, arguments); };
+  document.addEventListener("click", ev => { if (ev.target.closest?.("#logout")) { try { LSP.onLogout(); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } } }, true);
   /* بعد الدخول: إعادة تطبيق إعدادات العرض الخاصة بهذا المستخدم (قُرئت قبل الدخول بقيم الجهاز) */
   const _render = render; let applied = "";
   render = function(){ const u = uid(); if (u && applied !== u) { applied = u;
-      try { const so = LS.get("sort", null); if (so && so.k) S.sort = so; document.getElementById("app")?.classList.toggle("mini", !!LS.get("mini", false)); if (typeof CPX !== "undefined") CPX.auto = !!LS.get("cpauto", false); } catch (_) {} }
+      try { const so = LS.get("sort", null); if (so && so.k) S.sort = so; document.getElementById("app")?.classList.toggle("mini", !!LS.get("mini", false)); if (typeof CPX !== "undefined") CPX.auto = !!LS.get("cpauto", false); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } }
     return _render.apply(this, arguments); };
   /* v252: الترحيل — المفاتيح القديمة الحساسة، وتنظيف البحث الأخير، وردود البيانات في CacheStorage إن وُجدت من إصدار قديم */
   LSP.migrateNow = async () => { drop(LSP.migrate(L.keys()));
     for (const k of L.keys().filter(k => /^jl8:p:[^:]*:[^:]*:pal-recent$/.test(k))) { let a; try { a = JSON.parse(L.g(k)); } catch (_) { a = null; }
       if (!Array.isArray(a)) { L.s(k, null); continue; } const b = a.filter(x => typeof x === "string" && !LSP.badValue(x) && LSP.redact(x) === x); if (b.length !== a.length) L.s(k, JSON.stringify(b)); }
     try { if (typeof caches !== "undefined") for (const n of await caches.keys()) { const c = await caches.open(n);
-      for (const r of await c.keys()) { let u; try { u = new URL(r.url); } catch (_) { continue; } if (LSP.NOCACHE.test(u.pathname)) await c.delete(r); } } } catch (_) {} };
+      for (const r of await c.keys()) { let u; try { u = new URL(r.url); } catch (_) { continue; } if (LSP.NOCACHE.test(u.pathname)) await c.delete(r); } } } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } };
   LSP.expire(); LSP.migrateNow();
 })();

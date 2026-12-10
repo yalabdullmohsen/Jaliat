@@ -8,7 +8,7 @@ function waGo(phone, text){ const n = waNum(phone);
 const msKey = () => "ms-acct:" + (S.me?.id || "");
 function msPick(){ if (!MS.app || !S.me?.id) return; const all = MS.app.getAllAccounts(); let want = LS.get(msKey(), "");
   if (!want && OD.cfg?.acct) { const a = all.find(x => x.username === OD.cfg.acct); if (a) { want = a.homeAccountId; LS.set(msKey(), want); } }
-  MS.account = (want && all.find(a => a.homeAccountId === want)) || null; try { MS.app.setActiveAccount(MS.account); } catch (_) {} }
+  MS.account = (want && all.find(a => a.homeAccountId === want)) || null; try { MS.app.setActiveAccount(MS.account); } catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ } }
 const _msInit35 = msInit;
 msInit = async function(){ const a = await _msInit35(); msPick(); return a; };
 const _msToken35 = msToken;

@@ -39,6 +39,6 @@ window.addEventListener("message", async e => { if (e.source !== window || e.ori
   else await sb.rpc("wq_report", { p_id:m.id, p_status:m.state === "working" ? "working" : m.state, p_step:m.step || null, p_result:m.error || null, p_ref:m.ref || null });
   if (done) { WQ.busy = null; clearTimeout(WQ.to); toast(m.state === "sent" ? "أُرسل الكتاب فعلًا في وثيقة ✓" : m.state === "drafted" ? "حُفظت المسودة في وثيقة ✓" : m.state === "dry" ? "التعبئة اكتملت (تجربة)" : "تعذّر تنفيذ كتاب: " + (m.error || "")); setTimeout(wqTick, 1500); }
   woLoad(); });
-setInterval(() => { try { wqTick(); } catch (_) {} }, 15000);
+setInterval(() => { try { wqTick(); } catch (e) { logErr("add68:42", e); } }, 15000);
 document.addEventListener("click", async ev => { const t = ev.target.closest("button[data-woretry]"); if (!t) return; t.disabled = true;
   const { error } = await sb.from("watheqa_outbox").update({ status:"pending", step:null, result:null }).eq("id", t.dataset.woretry); if (error) { t.disabled = false; return writeFail(error); } woLoad(); toast("أُعيد للانتظار"); });

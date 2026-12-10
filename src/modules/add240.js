@@ -69,14 +69,14 @@ if (typeof module !== "undefined") module.exports = TX240;
 if (typeof window !== "undefined" && typeof document !== "undefined" && typeof MutationObserver !== "undefined") (() => {
   const P = "tx240:";
   /* مفتاح إيقاف طارئ على الجهاز: localStorage["tx240:off"]="1" */
-  try { if (localStorage.getItem(P + "off") === "1") return; } catch (_) {}
+  try { if (localStorage.getItem(P + "off") === "1") return; } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ }
   /* v248: المسودات وإعدادات الجداول بمفاتيح المستخدم والقسم (add248: LSP)؛ لا شيء قبل الدخول */
   const lsP = () => typeof LSP !== "undefined" && LSP.get ? LSP : null;
   const lsSc = k => k.startsWith("d:") ? "d" : "p";
   const lsGet = (k, d) => { const L = lsP(); return L ? L.get(lsSc(k), "tx240:" + k, d, k === "t" ? P + "t" : null) : d; };
   const lsSet = (k, v) => { const L = lsP(); if (L) L.set(lsSc(k), "tx240:" + k, v); };
   const lsDel = k => { const L = lsP(); if (L) L.del(lsSc(k), "tx240:" + k); };
-  const say = m => { try { toast(m); } catch (_) {} };
+  const say = m => { try { toast(m); } catch (_) { /* لا يُسجَّل فشل الإبلاغ نفسه حتى لا يتكرر */ } };
   const narrowMQ = window.matchMedia ? window.matchMedia("(max-width:700px)") : { matches:false, addEventListener(){} };
   const CLICK_ROW = "tr[data-open],tr[data-user],tr[data-tkp],tr[data-khid],tr[data-fri],tr[data-comm],tr[data-id]";
   const SKIP_CLS = /(^|[\s-])(grid|mtx|cal|bk|sr-grid)([\s-]|$)/;
@@ -294,7 +294,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
     for (const el of sc.querySelectorAll(FIELD)) { if (!el.willValidate || !visible(el) || !constrained(el)) continue; touched.add(el); if (!showErr(el) && !first) first = el; }
     return first;
   }
-  function focusFirst(el){ try { el.scrollIntoView({ block:"center", behavior:"smooth" }); } catch (_) {} el.focus({ preventScroll:true }); say("يرجى تصحيح الحقول المظلّلة قبل الحفظ"); }
+  function focusFirst(el){ try { el.scrollIntoView({ block:"center", behavior:"smooth" }); } catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ } el.focus({ preventScroll:true }); say("يرجى تصحيح الحقول المظلّلة قبل الحفظ"); }
   document.addEventListener("focusout", ev => { const el = ev.target; if (el.matches?.(FIELD) && touched.has(el) && constrained(el)) showErr(el); }, true);
   document.addEventListener("input", ev => { const el = ev.target; if (!el.matches?.(FIELD)) return;
     if (ev.isTrusted) touched.add(el);
@@ -347,9 +347,9 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
     return LSP.scrubDraft({ title, view: (typeof S !== "undefined" && S.view) || "", fields }, snap(sc)); }
   function pruneDrafts(){ try { const pre = typeof LSP !== "undefined" && LSP.prefix ? LSP.prefix("d", "tx240:d:") : null; if (!pre) return;
     const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(pre)) ks.push(k); }
-    const now = Date.now(); const items = ks.map(k => { let at = 0; try { const x = JSON.parse(localStorage.getItem(k)); at = +(x.v && x.v.at) || +x._t || 0; } catch (_) {} return [k, at]; });
+    const now = Date.now(); const items = ks.map(k => { let at = 0; try { const x = JSON.parse(localStorage.getItem(k)); at = +(x.v && x.v.at) || +x._t || 0; } catch (_) { /* قيمة محفوظة تالفة: تبقى القيمة الافتراضية */ } return [k, at]; });
     items.forEach(([k, at]) => { if (!(now - at < TX240.DRAFT_TTL)) localStorage.removeItem(k); });
-    items.filter(([, at]) => now - at < TX240.DRAFT_TTL).sort((a, b) => b[1] - a[1]).slice(30).forEach(([k]) => localStorage.removeItem(k)); } catch (_) {} }
+    items.filter(([, at]) => now - at < TX240.DRAFT_TTL).sort((a, b) => b[1] - a[1]).slice(30).forEach(([k]) => localStorage.removeItem(k)); } catch (_) { /* قيمة محفوظة تالفة: تبقى القيمة الافتراضية */ } }
   pruneDrafts();
   /* عرض المسودة للاستعادة عند ظهور نموذج طويل له مسودة أحدث */
   function formScan(){

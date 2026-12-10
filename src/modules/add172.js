@@ -4,7 +4,7 @@
 const HC_TZ = "Asia/Kuwait";
 const HC_T = new Intl.DateTimeFormat("ar-KW-u-nu-latn", { hour:"numeric", minute:"2-digit", hour12:true, timeZone:HC_TZ });
 const HC_D = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { weekday:"long", day:"numeric", month:"long", timeZone:HC_TZ });
-let HC_H = null; try { HC_H = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn", { day:"numeric", month:"long", timeZone:HC_TZ }); } catch (_) {}
+let HC_H = null; try { HC_H = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn", { day:"numeric", month:"long", timeZone:HC_TZ }); } catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ }
 /* «9:41 م» ← ["9:41", "م"]: الرقم والصباح/المساء بعنصرين لتفاوت الحجم */
 function hcParts(d){
   const p = HC_T.formatToParts(d), num = p.filter(x => x.type === "hour" || x.type === "minute" || (x.type === "literal" && x.value.includes(":"))).map(x => x.value).join("");

@@ -79,8 +79,8 @@ function alertIndex(force){
   try {
     for (const r of akRadarAll()) { const k = akKey(r, "radar", c); put(k, "radar", r); const e = M.get(k); if (e && (!e.radar || r.st === "open")) e.radar = r; }
     for (const r of (typeof OB === "object" ? OB.all || OB.list || [] : [])) put(akKey(r, "oblig", c), "oblig", r);
-    try { for (const x of (typeof _ibCollect244 === "function" ? _ibCollect244() : [])) put(akKey(x, "inbox", c), "inbox", x); } catch (e) {}
-    try { for (const f of [_wsTasks244, _wsActions244, _wsDates244]) for (const x of f()) put(akKey(x, "home", c), "home", x); } catch (e) {}
+    try { for (const x of (typeof _ibCollect244 === "function" ? _ibCollect244() : [])) put(akKey(x, "inbox", c), "inbox", x); } catch (e) { logErr("add244:82", e); }
+    try { for (const f of [_wsTasks244, _wsActions244, _wsDates244]) for (const x of f()) put(akKey(x, "home", c), "home", x); } catch (e) { logErr("add244:83", e); }
     for (const r of (typeof TX === "object" ? TX.all || [] : [])) if (r.open || r.cls === "closed") put(akKey(r, "tx", c), "tx", r);
   } finally { AK.busy = false; }
   AK.idx = M; AK.at = Date.now(); return M; }

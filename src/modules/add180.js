@@ -17,7 +17,7 @@ waGo = (phone, text, next, name) => waInside(phone, text, next, name);
 /* أي رابط واتساب مكتوب داخل الصفحات (wa.me أو واتساب ويب) يفتح التطبيق مباشرة */
 document.addEventListener("click", ev => { const a = ev.target.closest('a[href*="wa.me/"],a[href*="web.whatsapp.com"],a[href*="api.whatsapp.com"]'); if (!a) return;
   try { const u = new URL(a.href); const n = (u.pathname.match(/\d{8,}/) || [])[0] || u.searchParams.get("phone") || ""; if (!n) return;
-    ev.preventDefault(); ev.stopPropagation(); waApp(n, u.searchParams.get("text") || ""); } catch (_) {} }, true);
+    ev.preventDefault(); ev.stopPropagation(); waApp(n, u.searchParams.get("text") || ""); } catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ } }, true);
 
 /* بطاقة «ركّب الجسر» في الرئيسية: أُلغيت */
 bridgeCard = () => "";
@@ -39,4 +39,4 @@ function br180Clean(root){
   root.querySelectorAll(".check,.wa-need,.bad-t,.hint,span.s,p,li,h3,small").forEach(e => { if (e.isConnected && BR180.test(br180T(e))) (e.closest(".check,.wa-need") || e).remove(); });
   root.querySelectorAll("button,a.btn").forEach(b => { if (b.isConnected && /جسر|الجسر/.test(b.textContent || "")) b.remove(); }); }
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender180) */
-hookOn("afterRender:chain", function(v){ try { br180Clean($("#view")); } catch (_) {} }, "add180:ar1");
+hookOn("afterRender:chain", function(v){ try { br180Clean($("#view")); } catch (e) { logErr("add180:42", e); } }, "add180:ar1");

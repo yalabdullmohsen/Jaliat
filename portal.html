@@ -3,11 +3,11 @@
 <script>/* JL-THEME (طلب يوسف 2026-11-29): مظهر البوابة نهاري (الافتراضي) أو ليلي أو حسب الجهاز، محفوظ على الجهاز (pc-theme).
 يُطبَّق هنا في الرأس قبل أي CSS أو رسم فلا وميض: data-theme على عنصر html وcolor-scheme ولون الشريط theme-color، و«حسب الجهاز» يتبع prefers-color-scheme حيًا. */
 (function(){var K="pc-theme",d=document.documentElement,m=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null,t="light";
-try{var v=localStorage.getItem(K);if(v==="dark"||v==="auto")t=v}catch(_){}
+try{var v=localStorage.getItem(K);if(v==="dark"||v==="auto")t=v}catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ }
 function eff(){return t==="auto"?(m&&m.matches?"dark":"light"):t}
 function apply(){var k=eff();d.setAttribute("data-theme",k);d.style.colorScheme=k;var c=document.querySelector('meta[name="theme-color"]');if(c)c.setAttribute("content",k==="dark"?"#121715":"#FFFFFF")}
 apply();if(m){var f=function(){if(t==="auto")apply()};m.addEventListener?m.addEventListener("change",f):m.addListener&&m.addListener(f)}
-window.PTHEME={get:function(){return t},eff:eff,set:function(v){t=v==="dark"||v==="auto"?v:"light";try{t==="light"?localStorage.removeItem(K):localStorage.setItem(K,t)}catch(_){}apply()}}})();
+window.PTHEME={get:function(){return t},eff:eff,set:function(v){t=v==="dark"||v==="auto"?v:"light";try{t==="light"?localStorage.removeItem(K):localStorage.setItem(K,t)}catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ }apply()}}})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -302,7 +302,7 @@ document.addEventListener("click",ev=>{if(!ev.target.closest("[data-stale]"))ret
 function nav(){$("tabs").innerHTML='<div class="tabs-in">'+(RO()?[]:SH()?TABS.filter(x=>["home","acts","me"].includes(x[0])):TABS).map(([k,t])=>'<button type="button" data-tab="'+k+'" class="'+(tab===k?"on":"")+'"><svg viewBox="0 0 24 24">'+IC[k]+'</svg>'+t+'</button>').join("")+'</div>'}
 const JR_D={in:"استلم القسم طلبك وسُجّل برقم.",study:"يراجع الموظف بيانات الطلب والمسجد والوقت والمحاضر.",letter:"يُرسل القسم كتابًا رسميًا لإدارة المساجد عبر نظام وثيقة.",approval:"تصدر إدارة المساجد الموافقة برقم ومدة سريانها.",permit:"يصدر تصريح الدرس مع الباركود ويصل للمسجد.",start:"يُقام أول درس ويؤكده إمام المسجد بمسح الباركود."};
 const JR_I=['<path d="M4 12l5 5L20 6"/>'];
-async function openJourney(no){const q=(I.requests||[]).find(x=>String(x.no)===String(no));$("app").innerHTML='<div class="spin">جارٍ التحميل…</div>';let j=null;try{j=await rpc("portal_me_journey",{p_s:S_,p_no:+no})}catch(_){}draw(vJourney(q,j));}
+async function openJourney(no){const q=(I.requests||[]).find(x=>String(x.no)===String(no));$("app").innerHTML='<div class="spin">جارٍ التحميل…</div>';let j=null;try{j=await rpc("portal_me_journey",{p_s:S_,p_no:+no})}catch(e){console.warn("portal_me_journey",e)/* تظهر للمستخدم «تعذّر عرض رحلة الطلب» */}draw(vJourney(q,j));}
 function vJourney(q,j){if(!j||!(j.stages||[]).length)return'<div class="card empty">تعذّر عرض رحلة الطلب.</div><button class="btn ghost" data-tab="home" style="margin-top:10px">رجوع</button>';
 const S=j.stages||[],cur=j.cur||0,pct=Math.round(cur/(S.length-1)*100),days=d=>{const n=Math.max(1,Math.round(+d||0));return n===1&&LG!=="ar"?_t("يوم واحد"):_t("{0} يوم",n)};
 let h='<div class="hello"><h1>'+_t("رحلة الطلب رقم {0}",e(q?.no||""))+'</h1><p>'+e(q?(_t(q.kind)+' · '+q.subj):"")+'</p></div>';
@@ -427,7 +427,7 @@ document.addEventListener("change",ev=>{if(ev.target.id==="tl"){LS.s("tl",ev.tar
 let WIN=null,WOFF=0,WTICK=null;
 let ANC=null;
 function ancSet(n){const m=+new Date(n);if(!m)return;ANC={srv:m,perf:performance.now()};LS.s("anc",JSON.stringify({srv:m,wall:Date.now()}))}
-function trueNow(){if(ANC)return ANC.srv+(performance.now()-ANC.perf);try{const a=JSON.parse(LS.g("anc")||"null");if(a&&Date.now()>=a.wall)return a.srv+(Date.now()-a.wall)}catch(_){}return Date.now()}
+function trueNow(){if(ANC)return ANC.srv+(performance.now()-ANC.perf);try{const a=JSON.parse(LS.g("anc")||"null");if(a&&Date.now()>=a.wall)return a.srv+(Date.now()-a.wall)}catch (_) { /* قيمة محفوظة تالفة: تبقى القيمة الافتراضية */ }return Date.now()}
 /* JL-AUDIT-WIN: طلب واحد في الطيران، وبعد الفشل مهلة 30 ثانية؛ كان الفشل يعيد الرسم فيعيد الطلب بلا توقف (آلاف الطلبات) */ let WINP=null,WINF=0; function loadWin(){if(WIN)return Promise.resolve(WIN);if(WINP)return WINP;if(Date.now()-WINF<30000)return Promise.resolve(null);WINP=rpc("portal_sermon_window",{p_s:S_}).then(w=>{if(w&&w.ok){WIN=w;WOFF=new Date(w.now)-Date.now();ancSet(w.now)}else console.warn("portal: sermon window not ok",w&&w.msg)},x=>console.warn("portal: sermon window failed",x)).then(()=>{if(!WIN)WINF=Date.now();WINP=null;return WIN});return WINP}
 const snow=()=>new Date(Date.now()+WOFF);
 const t12=d=>new Date(d).toLocaleTimeString(LOC(),{hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Asia/Kuwait"});
@@ -500,8 +500,8 @@ const _vSerm=vSerm;vSerm=function(){return qBox()+_vSerm()};
 addEventListener("online",()=>{syncQ()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncQ()});
 document.addEventListener("click",ev=>{const a=ev.target.closest("[data-qsync],[data-qdel]");if(!a)return;if(a.dataset.qdel){QD.del(a.dataset.qdel).then(qLoad).then(()=>{const y=scrollY;draw();scrollTo(0,y)})}else{QL.forEach(x=>{delete x.bad;QD.put(x)});syncQ()}},true);
 const REC_MAX=3600;let WL=null;
-async function wakeOn(){try{if("wakeLock" in navigator){WL=await navigator.wakeLock.request("screen");WL.addEventListener("release",()=>{WL=null})}}catch(_){}}
-function wakeOff(){try{WL&&WL.release()}catch(_){}WL=null}
+async function wakeOn(){try{if("wakeLock" in navigator){WL=await navigator.wakeLock.request("screen");WL.addEventListener("release",()=>{WL=null})}}catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ }}
+function wakeOff(){try{WL&&WL.release()}catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ }WL=null}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&REC&&REC.on&&!WL)wakeOn()});
 const mmss=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
 function recScreen(){let o=$("rec-ov");if(!REC||!REC.on){if(o)o.remove();return}if(!o){o=document.createElement("div");o.id="rec-ov";document.body.appendChild(o)}
@@ -509,12 +509,12 @@ function recScreen(){let o=$("rec-ov");if(!REC||!REC.on){if(o)o.remove();return}
 async function recToggle(){if(REC&&REC.on){REC.mr.stop();return}
  let OFF=!navigator.onLine,TK=null,SM="",SK="",LA="";const v=id=>($(id)?.value||"").trim();if(!LREQ&&SMODE==="lesson"){LA=v("la");SK=v("sk");if(!LA)return err("اختر الدرس أولًا","ers");if(!SK)return err("اكتب اسم المحاضر أولًا","ers");LS.s("la",LA);LS.s("sl",v("sl"));try{if(OFF)throw new TypeError("off");TK=await rpc("portal_lesson_start",{p_s:S_,p:{act:LA}})}catch(x){if(!isNet(x))return err(x.message||"تعذّر بدء التسجيل","ers");TK=null;OFF=true}if(!OFF&&(!TK||!TK.ok)){TK=null;OFF=true}if(!OFF){WOFF=new Date(TK.now)-Date.now();ancSet(TK.now);SM=TK.mosque||""}}else if(!LREQ){SM=v("sm");SK=v("sk");if(!SM)return err("اختر المسجد أولًا","ers");if(!(I.mosques||[]).some(m=>m.name===SM))return err("اختر المسجد من القائمة","ers");if(!SK)return err("اكتب اسم الخطيب أولًا","ers");LS.s("sm",SM);LS.s("sk",SK);LS.s("sl",v("sl"));
   try{if(OFF)throw new TypeError("off");TK=await rpc("portal_sermon_start",{p_s:S_,p:{mosque:SM}})}catch(x){if(!isNet(x))return err(x.message||"تعذّر بدء التسجيل","ers");TK=null;OFF=true}if(!OFF&&(!TK||!TK.ok)){TK=null;OFF=true}if(!OFF){WOFF=new Date(TK.now)-Date.now();ancSet(TK.now)}}
- try{try{if(navigator.audioSession)navigator.audioSession.type="play-and-record"}catch(_){}const st=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
+ try{try{if(navigator.audioSession)navigator.audioSession.type="play-and-record"}catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ }const st=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
   const mt=["audio/mp4;codecs=mp4a.40.2","audio/mp4","audio/webm;codecs=opus","audio/webm"].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||"";
   const mr=new MediaRecorder(st,mt?{mimeType:mt,audioBitsPerSecond:64000}:{audioBitsPerSecond:64000}),ch=[];REC={on:true,mr,secs:0,started:new Date(trueNow()).toISOString(),ticket:TK&&TK.ticket,closes:TK&&new Date(TK.closes),mosque:SM,khatib:SK,act:LA,kind:LA?"lesson":"sermon",offline:OFF&&!LREQ};const t0=Date.now();
   REC.tm=setInterval(()=>{REC.secs=Math.round((Date.now()-t0)/1000);const x=$("ov-t");if(x)x.textContent=mmss(REC.secs);if((REC.secs>=REC_MAX||(REC.closes&&snow()>=REC.closes))&&mr.state==="recording")mr.stop()},1000);
   mr.ondataavailable=ev=>{if(ev.data.size)ch.push(ev.data)};
-  mr.onstop=()=>{clearInterval(REC.tm);st.getTracks().forEach(t=>t.stop());try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(_){}wakeOff();const secs=Math.min(REC.secs,REC_MAX),started=REC.started;REC.on=false;recScreen();upAudio(new Blob(ch,{type:mr.mimeType||"audio/webm"}),secs,started)};
+  mr.onstop=()=>{clearInterval(REC.tm);st.getTracks().forEach(t=>t.stop());try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ }wakeOff();const secs=Math.min(REC.secs,REC_MAX),started=REC.started;REC.on=false;recScreen();upAudio(new Blob(ch,{type:mr.mimeType||"audio/webm"}),secs,started)};
   mr.start(30000);await wakeOn();recScreen();draw()}
  catch(x){REC=null;wakeOff();recScreen();say("لم يُسمح باستخدام الميكروفون. فعّله من إعدادات المتصفح.")}}
 document.addEventListener("click",ev=>{if(!ev.target.closest("[data-recclear]"))return;REC=null;draw()},true);
@@ -569,7 +569,7 @@ if(t.id==="tadd"){team.push({name:"",role:"نائب منسق",phone:""});return 
 if(D.depoff){if(D.sure!=="1"){D.sure="1";t.textContent=_t("تأكيد");return}t.disabled=true;try{await rpc("portal_me_deputy_off",{p_s:S_,p_id:D.depoff});await reload();draw()}catch(x){t.disabled=false;say(x.message)}}});
 document.addEventListener("change",ev=>{const t=ev.target;if(t.dataset&&t.dataset.lang!==undefined){setLang(t.value);return}if(t.id==="ren")ref=t.value;if(t.dataset.t!==undefined){team[+t.dataset.t][t.dataset.f]=t.value;return}const i=t.dataset.i;if(i===undefined||!t.dataset.k)return;acts[+i][t.dataset.k]=t.value;if(t.dataset.k==="gov"||t.dataset.k==="mosque"||t.dataset.k==="lectOk"){const y=window.scrollY;draw();window.scrollTo(0,y)}});
 document.addEventListener("input",ev=>{const t=ev.target,i=t.dataset.i;if(t.dataset.t!==undefined){team[+t.dataset.t][t.dataset.f]=t.value;return}if(i!==undefined&&t.dataset.k)acts[+i][t.dataset.k]=t.value});
-/* JL-DIGITS 06/12/2026: الأرقام العربية والفارسية تُحوَّل إلى 0-9 عند الكتابة وعند الإرسال، وإلا يُحذف الرقم المدني أو الرمز فيفشل الدخول وإنشاء الحساب */const toEn=t=>String(t||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));document.addEventListener("input",e=>{const t=e.target;if(t&&t.tagName==="INPUT"&&/[٠-٩۰-۹]/.test(t.value)){const p=t.selectionStart;t.value=toEn(t.value);try{t.setSelectionRange(p,p)}catch(_){}}},true);
+/* JL-DIGITS 06/12/2026: الأرقام العربية والفارسية تُحوَّل إلى 0-9 عند الكتابة وعند الإرسال، وإلا يُحذف الرقم المدني أو الرمز فيفشل الدخول وإنشاء الحساب */const toEn=t=>String(t||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));document.addEventListener("input",e=>{const t=e.target;if(t&&t.tagName==="INPUT"&&/[٠-٩۰-۹]/.test(t.value)){const p=t.selectionStart;t.value=toEn(t.value);try{t.setSelectionRange(p,p)}catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ }}},true);
 document.addEventListener("submit",async ev=>{ev.preventDefault();const f=ev.target,F=f.dataset.form,v=id=>toEn($(id)?.value||"").trim(),b=f.querySelector('button[type="submit"]');
 const busy=on=>{b.disabled=on;if(on){b.dataset.t=b.textContent;b.textContent=_t("جارٍ الإرسال…")}else if(b.dataset.t)b.textContent=b.dataset.t};
 const send=async(fn,p,ok,showNo,d,eid)=>{if(FILES.some(f=>!f.path))return err("انتظر اكتمال رفع المرفقات",eid);if(fn==="portal_me_submit")p.files=FILES.map(f=>f.path);busy(1);try{const r=await rpc(fn,{p_s:S_,p});done(showNo?r.no:null,ok,d)}catch(x){busy(0);err(x.message,eid)}};

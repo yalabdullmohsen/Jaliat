@@ -25,7 +25,7 @@ function homeMore(){
   if (!D) {
     D = document.createElement("details"); D.className = "hm"; D.open = hmOpen();
     D.innerHTML = `<summary class="hm-s"><span class="hm-t"><b>المزيد من الرئيسية</b><small class="hm-l"></small></span><span class="chip hm-n"></span><svg class="hm-c" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="hm-b"></div>`;
-    D.addEventListener("toggle", () => { try { localStorage.setItem(HM_KEY, D.open ? "1" : "0"); } catch (_) {} });
+    D.addEventListener("toggle", () => { try { localStorage.setItem(HM_KEY, D.open ? "1" : "0"); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } });
     if (H) V.insertBefore(D, H); else V.appendChild(D);
   }
   const B = D.querySelector(".hm-b");
@@ -43,4 +43,4 @@ function homeMore(){
 hookOn("afterRender:chain", function(v){ if (v !== "home") return;
   try { homeMore(); } catch (e) { console.warn("homeMore", e); }
   /* بعض بطاقات الرئيسية تُرسم بعد اكتمال التحميل: إعادة تطبيق آمنة (لا تكرر شيئًا) */
-  [400, 1500].forEach(ms => setTimeout(() => { if (document.body.dataset.view === "home") try { homeMore(); } catch (_) {} }, ms)); }, "add243:ar1");
+  [400, 1500].forEach(ms => setTimeout(() => { if (document.body.dataset.view === "home") try { homeMore(); } catch (e) { logErr("add243:46", e); } }, ms)); }, "add243:ar1");

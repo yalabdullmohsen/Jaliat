@@ -78,7 +78,7 @@ document.addEventListener("click", async ev => {
   if (D.asi) { const [i, j] = D.asi.split("|").map(Number); const x = AS.msgs[i]?.a.items[j]; if (!x) return;
     if (x.tel) return location.href = "tel:" + waNum(x.tel);
     if (x.open) return openLink("#" + x.open); if (x.go) return go(x.go, x.f); if (x.run) return x.run.run(); return; }
-  if (D.aspaste !== undefined) { let txt = ""; try { txt = await navigator.clipboard.readText(); } catch (_) {} if (!txt) { txt = prompt("الصق رد Copilot هنا") || ""; } const acts = findActions(txt); if (!acts.length) return toast("لا توجد أوامر تعديل في الرد، إجابة Copilot للعرض فقط"); CPX.list = acts.map(a => ({ a })); cpxRender(); $("#cpx")?.scrollIntoView({ behavior:"smooth", block:"center" }); }
+  if (D.aspaste !== undefined) { let txt = ""; try { txt = await navigator.clipboard.readText(); } catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ } if (!txt) { txt = prompt("الصق رد Copilot هنا") || ""; } const acts = findActions(txt); if (!acts.length) return toast("لا توجد أوامر تعديل في الرد، إجابة Copilot للعرض فقط"); CPX.list = acts.map(a => ({ a })); cpxRender(); $("#cpx")?.scrollIntoView({ behavior:"smooth", block:"center" }); }
 });
 /* voice → assistant input when no bridge */
 const _voiceStart16 = voiceStart;

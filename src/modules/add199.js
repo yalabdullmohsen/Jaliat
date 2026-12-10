@@ -30,7 +30,7 @@ async function jlSwitch(code){
   if (!jlCanSwitch()) return;
   const { error } = await sb.rpc("set_view_dept", { p: code });
   if (error) return toast("تعذّر التبديل: " + error.message);
-  try { Object.keys(localStorage).filter(k => k.startsWith("enjaz-c1-")).forEach(k => localStorage.removeItem(k)); } catch (_) {}
+  try { Object.keys(localStorage).filter(k => k.startsWith("enjaz-c1-")).forEach(k => localStorage.removeItem(k)); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ }
   toast("جارٍ فتح قسم " + JL_NAMES[code] + "…");
   location.hash = ""; location.reload();
 }

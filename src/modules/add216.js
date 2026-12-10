@@ -21,4 +21,4 @@ vBackups = function(){ const h = _vBackups216();
 const _palAll216 = palAll;
 palAll = function(){ const A = _palAll216(); if (S.admin) A.push({ g:"إجراءات", t:"صحة النظام", s:"المهام المجدولة والتنبيهات", ic:"i-lock", run:healthOpen, txt:"صحة النظام مراقبة تنبيهات مهام مجدولة نسخ احتياطي اخطاء" }); return A; };
 document.addEventListener("click", ev => { if (ev.target.closest("[data-health]")) { ev.preventDefault(); healthOpen(); } });
-if (location.hash === "#health") setTimeout(() => { try { if (S.admin) healthOpen(); } catch (_) {} }, 4000);
+if (location.hash === "#health") setTimeout(() => { try { if (S.admin) healthOpen(); } catch (e) { logErr("add216:24", e); } }, 4000);

@@ -89,7 +89,7 @@ function pFind(v){ const val = String(v || "").trim(); if (!val) return;
   const L = S.E.filter(e => rel.has(e.doc) && !["ملغى", "مكتمل"].includes(e.status));
   if (L.length === 1) { $("#p-act-pick")?.remove(); return pFill(L[0]); }
   if (L.length > 1) { pFill(L[0]); return pPick(L.map(e => ({ k:"a:" + e.id, l:`${e.lect || "—"} · ${e.mosName || ""} · ${daysText(e) || ""} ${e.time || ""}` })), `الكتاب ${no} فيه ${arCount(L.length, "نشاط")}، عبّيت الأول — غيّره إذا تبي غيره:`); }
-  const src = w ? [wqParent(w), w].filter(Boolean) : []; for (const x of src) { let P = null; try { P = wqPlan(x); } catch (_) {} if (P?.acts?.length) { PPLAN.set(x.no, { w:x, acts:P.acts });
+  const src = w ? [wqParent(w), w].filter(Boolean) : []; for (const x of src) { let P = null; try { P = wqPlan(x); } catch (e) { logErr("add63:92", e); } if (P?.acts?.length) { PPLAN.set(x.no, { w:x, acts:P.acts });
       if (P.acts.length === 1) { $("#p-act-pick")?.remove(); return pFillPlan(P.acts[0], x); }
       pFillPlan(P.acts[0], x); return pPick(P.acts.map((a, i) => ({ k:`w:${x.no}:${i}`, l:`${a.lect || "—"} · ${mosBy[a.mosque]?.name || a.mosRaw || ""} · ${daysText(a) || ""} ${a.time || ""}` })), `من الكتاب ${x.no} عبّيت الأول — غيّره إذا تبي غيره:`); } }
   if (w) return pFillLetter(w);
@@ -269,7 +269,7 @@ permitView = async function(id){ await _permitView87(id); { const pp = S.permits
 function pdfChip(f, url){ document.getElementById("pdf-chip")?.remove(); const c = document.createElement("div"); c.id = "pdf-chip";
   c.innerHTML = `<div class="pc-f" draggable="true" title="اسحب إلى المحادثة">${icon("i-doc")}<b dir="ltr">${esc(f.name)}</b></div><span>اسحب الملف إلى محادثة واتساب (نزل أيضًا في التنزيلات)</span><button type="button" aria-label="إغلاق">×</button>`;
   const close = () => { c.remove(); URL.revokeObjectURL(url); };
-  c.querySelector(".pc-f").addEventListener("dragstart", e => { e.dataTransfer.effectAllowed = "copy"; e.dataTransfer.setData("DownloadURL", `application/pdf:${f.name}:${url}`); try { e.dataTransfer.items.add(f); } catch (_) {} });
+  c.querySelector(".pc-f").addEventListener("dragstart", e => { e.dataTransfer.effectAllowed = "copy"; e.dataTransfer.setData("DownloadURL", `application/pdf:${f.name}:${url}`); try { e.dataTransfer.items.add(f); } catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ } });
   c.querySelector("button").addEventListener("click", close); document.body.appendChild(c); setTimeout(close, 180000); }
 /* محادثة مباشرة مع منسق: يُنسخ التصريح صورةً وينزل PDF وتظهر بطاقة السحب ويُفتح واتساب على محادثته والرسالة جاهزة؛ المتصفح لا يسمح بإرفاق الملف تلقائيًا فيبقى لصقه أو سحبه ثم «إرسال» */
 document.addEventListener("click", async ev => { const a = ev.target.closest("a[data-wapid]"); if (!a) return; ev.preventDefault(); ev.stopImmediatePropagation();
@@ -280,7 +280,7 @@ document.addEventListener("click", async ev => { const a = ev.target.closest("a[
   if (!touch && window.ClipboardItem && navigator.clipboard?.write) copied = navigator.clipboard.write([new ClipboardItem({ "image/png": permitPdf(id).then(() => PPNG.get(id)) })]).then(() => true, () => false);
   const old = a.innerHTML; a.style.pointerEvents = "none"; a.textContent = "يجهّز التصريح…";
   try { const f = await permitPdf(id); if (!f) throw new Error("no pdf");
-    if (touch && navigator.canShare && navigator.canShare({ files:[f], text:txt })) { try { await navigator.share({ files:[f], text:txt }); } catch (_) {} return; }
+    if (touch && navigator.canShare && navigator.canShare({ files:[f], text:txt })) { try { await navigator.share({ files:[f], text:txt }); } catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ } return; }
     const bu = URL.createObjectURL(f), dl = document.createElement("a"); dl.href = bu; dl.download = f.name; document.body.appendChild(dl); dl.click(); dl.remove(); pdfChip(f, bu); open();
     toast(await copied ? "فُتحت المحادثة: الصق التصريح (⌘V) أو اسحب الملف من البطاقة، ثم إرسال" : "فُتحت المحادثة: اسحب الملف من البطاقة إليها، ثم إرسال"); }
   catch (e) { toast("تعذّر تجهيز التصريح، استخدم «طباعة / PDF»"); open(); }

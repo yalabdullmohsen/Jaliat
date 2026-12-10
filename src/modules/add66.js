@@ -53,8 +53,8 @@ document.addEventListener("click", ev => { const t = ev.target.closest("button")
   if (D.rtsend) return rtSend(D.rtsend); if (D.rtdone) return rtSend(D.rtdone, false, true); if (D.rtcopy) return rtSend(D.rtcopy, true); });
 
 /* v91 — التفويض بضغطة: أول ما يفتح الموظف النظام وعنده تفويض يطلع له نموذج التصريح معبّأ مباشرة، يراجع ويضغط إصدار */
-(() => { const seen = (id) => { try { return sessionStorage.getItem("pg-auto-" + id); } catch (_) { return "1"; } }, mark = (id) => { try { sessionStorage.setItem("pg-auto-" + id, "1"); } catch (_) {} };
-  setInterval(() => { try { if (S.admin || !S.me?.id || !$("#drawer")?.hidden || document.hidden || typeof myGrants !== "function") return; const g = myGrants().find(x => !x.permit_id && !seen(x.id)); if (!g) return; mark(g.id); toast("فوّضك رئيس القسم بإصدار تصريح، البيانات جاهزة"); grantUse(g.id); } catch (_) {} }, 4000); })();
+(() => { const seen = (id) => { try { return sessionStorage.getItem("pg-auto-" + id); } catch (_) { return "1"; } }, mark = (id) => { try { sessionStorage.setItem("pg-auto-" + id, "1"); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } };
+  setInterval(() => { try { if (S.admin || !S.me?.id || !$("#drawer")?.hidden || document.hidden || typeof myGrants !== "function") return; const g = myGrants().find(x => !x.permit_id && !seen(x.id)); if (!g) return; mark(g.id); toast("فوّضك رئيس القسم بإصدار تصريح، البيانات جاهزة"); grantUse(g.id); } catch (e) { logErr("add66:57", e); } }, 4000); })();
 
 /* v92 — الربط التلقائي: أي بيانات تدخل تُربط ببعضها بدون طلب (للمدير ورئيس القسم): الجالية من الموافقة أو من محاضرها، الموافقة من أنشطتها، والتصريح بنشاطه */
 const autoLinkRun = (() => { let busy = false, last = 0;
@@ -73,9 +73,9 @@ const autoLinkRun = (() => { let busy = false, last = 0;
         const m = S.E.filter(e => !used.has(e.id) && !["ملغى", "مكتمل"].includes(e.status) && nk(one(e.lect)) === sh && e.mosName && (mo === nk(e.mosName) || mo === nk(e.mosName.replace(/^مسجد /, ""))));
         if (m.length === 1) { const { error } = await sb.from("permits").update({ act_id:m[0].id }).eq("id", p.id); if (!error) { p.act_id = m[0].id; used.add(m[0].id); done.push("تصريح " + p.no); } } }
     } catch (e) { lerr = e; logErr("auto_link", e); } finally { busy = false; jobDone("auto_link", done.length, lerr); }
-    if (done.length) { try { toast(`ربط تلقائي: ${arCount(done.length, "عنصر")}`); } catch (_) {} } };
+    if (done.length) { try { toast(`ربط تلقائي: ${arCount(done.length, "عنصر")}`); } catch (_) { /* لا يُسجَّل فشل الإبلاغ نفسه حتى لا يتكرر */ } } };
 })();
-setInterval(() => { try { autoLinkRun(); } catch (_) {} }, 30000); setTimeout(() => { try { autoLinkRun(); } catch (_) {} }, 9000);
+setInterval(() => { try { autoLinkRun(); } catch (e) { logErr("add66:78", e); } }, 30000); setTimeout(() => { try { autoLinkRun(); } catch (e) { logErr("add66:78", e); } }, 9000);
 
 /* v93 — الكتب المرسلة تلقائيًا لوثيقة: تنبيه في الأولويات ما دام فيها شيء بانتظار الحفظ */
 const _prio93 = priorities;

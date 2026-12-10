@@ -16,4 +16,4 @@ function inq182(){ const top = document.querySelector("#view .inq-top"); if (!to
   ["dragleave", "drop"].forEach(e => top.addEventListener(e, ev => { ev.preventDefault(); top.classList.remove("drag"); if (e === "drop") send(ev.dataTransfer?.files); }));
   ta.addEventListener("paste", ev => { const fs = [...(ev.clipboardData?.files || [])].filter(f => /pdf|image/.test(f.type)); if (fs.length) { ev.preventDefault(); send(fs); } }); }
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender182) */
-hookOn("afterRender:chain", function(v){ if (v === "avail") try { inq182(); } catch (_) {} }, "add182:ar1");
+hookOn("afterRender:chain", function(v){ if (v === "avail") try { inq182(); } catch (e) { logErr("add182:19", e); } }, "add182:ar1");
