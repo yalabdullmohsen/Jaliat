@@ -32,12 +32,12 @@ const wqComm = w => { const { M, N } = wqCommAll(w); if (N.length === 1) return 
 /* ---------- Watheqa page ---------- */
 /* ---------- Watheqa page (v39): clear, community letters first, request ↔ reply in one card ---------- */
 const WQ_JAL = /جالي|درس|دروس|محاضر|دورة|دورات|خطب|خطبة|تجديد|حلق|مهتد|تراويح|القيام|إفطار|افطار|صائم|جولات تعريفية/;
-function wqDir(w){ const b = String(w.body || "").slice(0, 320);
-  if (/العلاقات الخارجية/.test(w.to_whom || "") || /مدير\s+[إا]دارة\s+العلاقات\s+الخارجية|كتابكم/.test(b)) return "in";
-  if (/(تهدي|يهدي)\S*\s+(?:[إا]دارة|مكتب مدير [إا]دارة|مدير [إا]دارة)\s+العلاقات الخارجية/.test(b)) return "out";
-  if (/(تهدي|يهدي|يطيب)\S*/.test(b)) return "in";
-  if (/(نرجو|يرجى)\s+التكرم\s+بالموافقة\s+و\S*يعاز/.test(b)) return "out";
-  return "in"; }
+/* B20 (10/12/2026): اتجاه الكتاب من مصدر وثيقة فقط: عمود dir الذي يحسبه wq_classify من الموقّع والمخاطَب (wqx_dir).
+   لا يُستنتج الاتجاه من كلمات النص («كتابكم»، «يطيب»، «تهدي» ترد في كتبنا الصادرة أيضًا: 167 كتابًا صادرًا كانت تُعدّ واردة).
+   بلا dir: «غير محدد» (لا وارد ولا صادر)، فلا يدخل أي مسار اعتماد. */
+const WQ_DIRS = { in:"in", out:"out", internal:"internal" };
+function wqDir(w){ return WQ_DIRS[w && w.dir] || ""; }
+const wqDirLabel = d => ({ in:"وارد", out:"صادر", internal:"داخلي" })[d] || "غير محدد";
 const wqWho = w => [w.sender, w.status].find(x => x && !/^\d{4}\//.test(x) && !/^(جديد|قيد|مكتمل)/.test(x)) || "";
 const wqIsJal = w => WQ_JAL.test((w.subj || "") + " " + (w.body || "").slice(0, 400));
 const wqKeyNo = n => String(n || "").split("-").sort().join("-");
@@ -83,7 +83,7 @@ function vWatheqa(){
   const tiles = [["sent", "الكتب المرسلة", "منذ بداية أكتوبر", C.sent.length, ""], ["follow", "قيد المتابعة", `${C.wait.length} بانتظار الرد · والباقي وصل ردها وتحتاج إبلاغ المنسق`, C.follow.length, "warn"], ["done", "المنجزة", "وصل الرد وأُبلغ المنسق", C.done.length, "ok"], ["in", "الواردة", "كتب وصلتنا من الإدارات", C.in.length, "t1"]];
   const groups = []; for (const w of L.slice(0, 300)) { const m = wqDate(w).slice(0, 7); if (!groups.length || groups[groups.length - 1][0] !== m) groups.push([m, []]); groups[groups.length - 1][1].push(w); }
   const card = w => { if (!ST.has(w.id)) ST.set(w.id, wqStage(w, reply)); const d = wqDir(w), [st, sc, r] = wqStateView(w, reply), cm = wqCommName(w), who = d === "out" ? wqClean(w.to_whom).replace(/^مدير\s+/, "") : wqFrom(w);
-    return `<button type="button" class="wq-i wq2 ${d}" data-wq="${esc(w.id)}"><span class="wq-d"><i>${d === "out" ? "↖" : "↙"}</i><b>${d === "out" ? "صادر" : "وارد"}</b></span>
+    return `<button type="button" class="wq-i wq2 ${d}" data-wq="${esc(w.id)}"><span class="wq-d"><i>${d === "out" ? "↖" : d === "in" ? "↙" : "↔"}</i><b>${esc(wqDirLabel(d))}</b></span>
       <span class="wq-t"><b>${esc(w.subj || "—")}</b><span class="s">${d === "out" ? "إلى" : "من"}: ${esc(who || "—")}</span>${r ? `<span class="wq-r">↳ الرد ${esc(r.no || "")} · ${fmt(wqDate(r))}</span>` : ""}</span>
       <span class="wq-m">${cm ? `<span class="chip">${esc(cm)}</span>` : ""}${ST.get(w.id) ? `<span class="chip ${WQ_STG[ST.get(w.id)][1]}">${WQ_STG[ST.get(w.id)][0]}</span>` : ""}${st ? `<span class="chip ${sc} wn-c">${st}</span>` : ""}${d === "in" && typeof wqNeeds === "function" ? (S.wqn?.has(w.id) ? `<span class="chip ok">أُبلغ المنسق ✓</span>` : wqNeeds(w) ? `<span class="chip gold wnq" role="button" tabindex="0" data-wnq="${esc(w.id)}" title="افتح واتساب برسالة جاهزة">${ei("wa")}أبلغ المنسق</span><span class="chip ok wnq" role="button" tabindex="0" data-wnmk="${esc(w.id)}" title="علّم أنك أبلغته">✓ تم</span>` : "") : ""}<span class="s num">${esc(w.no || "")} · ${fmt(wqDate(w))}</span></span></button>`; };
   return `<div class="wq-head panel"><div class="panel-b"><div><b>وثيقة، ${jal ? "كتب الجاليات" : "كل الكتب"}</b><span class="s">${login ? "" + ei("warn") + "جلسة وثيقة منتهية، سجّل دخولك في وثيقة لتستمر المزامنة" : `آخر مزامنة: ${last ? esc(fmtTime(last)) : "لم تتم بعد"}`} · ${arCount(base.length, "كتاب")}</span></div>

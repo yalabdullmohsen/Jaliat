@@ -1,7 +1,6 @@
 /* ===== v57: Watheqa letters sorted by who wrote them: our requests to the mosque administrations vs their replies (approval / refusal) ===== */
 /* the database classifies every letter by its signer (trigger wq_classify): dir = out | in | internal, kind = طلب | صادر | موافقة | رفض | رد | وارد | داخلي */
-const _wqDir57 = wqDir;
-wqDir = function(w){ return w.dir === "out" ? "out" : w.dir ? "in" : _wqDir57(w); };
+/* B20: wqDir في add17 يقرأ dir وحده (الداخلي «داخلي» لا «وارد»، وبلا dir «غير محدد» لا تخمين من النص) */
 const WQK = { "طلب":["طلب منّا", "out"], "صادر":["صادر منّا", "out"], "موافقة":["موافقة", "ok"], "رفض":["رفض", "bad"], "رد":["رد", "t1"], "وارد":["وارد", "t1"], "داخلي":["داخلي", ""] };
 const WQK_TABS = [["", "الكل", null], ["req", "طلباتنا لإدارات المساجد", ["طلب"]], ["ok", "موافقات وصلتنا", ["موافقة"]], ["no", "رفض", ["رفض"]], ["rep", "ردود أخرى", ["رد"]]];
 const wqWhoTo = w => wqClean(w.to_whom).replace(/^مدير\s+/, "").replace(/^[إا]دار[ةه]\s+/, "");

@@ -29,12 +29,12 @@ hookOn("palAll", A0 => { const A = A0, E = S.E || [];
   const pSeen = new Set(), wSeen = new Set();
   for (const x of A) {
     if (x.g === "التصاريح") { const p = (S.permits || []).find(k => x.t.startsWith(k.no + " ")); if (p) { pSeen.add(p.id); x.ids = [p.no]; x.s = ["تصريح", p.data?.mosque, pStatus(p)[0]].filter(Boolean).join(" · "); } }
-    else if (x.g === "وثيقة") { x.g = "كتب وثيقة"; const w = (S.wq || []).find(k => x.t.startsWith((k.no || "") + " ")); if (w) { wSeen.add(w.id); x.ids = [w.no, w.id]; x.s = ["كتاب وثيقة", wqDir(w) === "out" ? "صادر" : "وارد", x.s].filter(Boolean).join(" · "); } }
+    else if (x.g === "وثيقة") { x.g = "كتب وثيقة"; const w = (S.wq || []).find(k => x.t.startsWith((k.no || "") + " ")); if (w) { wSeen.add(w.id); x.ids = [w.no, w.id]; x.s = ["كتاب وثيقة", wqDirLabel(wqDir(w)), x.s].filter(Boolean).join(" · "); } }
   }
   for (const p of (S.permits || []).filter(p => !pSeen.has(p.id)))
     A.push({ g:"التصاريح", t:`${p.no} ${p.data?.sheikh || ""}`, s:["تصريح", p.data?.mosque, arStatus(pStatus(p)[0])].filter(Boolean).join(" · "), ic:"i-badge", run:() => { go("permits"); permitView(p.id); }, txt:[p.no, p.data?.sheikh, p.data?.mosque].join(" "), ids:[p.no] });
   for (const w of (S.wq || []).filter(w => !wSeen.has(w.id)).slice(0, 2500))
-    A.push({ g:"كتب وثيقة", t:`${w.no || ""} ${w.subj || ""}`.trim(), s:["كتاب وثيقة", wqDir(w) === "out" ? "صادر" : "وارد", fmt(wqDate(w))].filter(Boolean).join(" · "), ic:"i-doc", run:() => { go("watheqa"); wqForm(w.id); }, txt:[w.no, w.subj, w.to_whom, w.sender].join(" "), ids:[w.no, w.id] });
+    A.push({ g:"كتب وثيقة", t:`${w.no || ""} ${w.subj || ""}`.trim(), s:["كتاب وثيقة", wqDirLabel(wqDir(w)), fmt(wqDate(w))].filter(Boolean).join(" · "), ic:"i-doc", run:() => { go("watheqa"); wqForm(w.id); }, txt:[w.no, w.subj, w.to_whom, w.sender].join(" "), ids:[w.no, w.id] });
   const lect = new Map(); E.forEach(e => (e.names || []).forEach(n => { const k = nkey(n); if (!lect.has(k)) lect.set(k, { n, c:0 }); lect.get(k).c++; }));
   for (const { n, c } of lect.values()) A.push({ g:"المشايخ والمحاضرون", t:n, s:`محاضر · ${arCount(c, "نشاط")}`, ic:"i-people", run:() => typeof lectForm === "function" ? lectForm(n) : (Object.assign(S.f, F0({ q:n })), go("acts")), txt:n });
   for (const a of S.pacc || []) A.push({ g:"حسابات البوابة", t:a.name || "حساب", s:["حساب بوابة", a.role, a.comm].filter(Boolean).join(" · "), ic:"i-badge", run:() => { S.f.pvt = "accs"; go("portal"); }, txt:[a.name, a.comm, a.phone].join(" "), ids:[a.civil, a.phone].map(sDigits).filter(v => v.length >= 7) });
