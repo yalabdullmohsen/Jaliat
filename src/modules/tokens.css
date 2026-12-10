@@ -54,27 +54,29 @@
 
 :root{
   /* ---------- 2) الألوان الدلالية: الوضع الفاتح ---------- */
-  --color-bg:#F4F6F3;              /* خلفية الصفحة */
+  --color-bg:#F7F6F2;              /* خلفية الصفحة (v280: عاجي محايد بدل الرمادي المخضر) */
   --color-surface:#FFFFFF;         /* البطاقات واللوحات */
-  --color-surface-2:#EEF2EE;       /* سطح ثانوي: حقول، أزرار هادئة */
-  --color-band:#F4EFE4;            /* شريط عاجي (رؤوس الجداول والأقسام) */
+  --color-surface-2:#F1F2EE;       /* سطح ثانوي: حقول، أزرار هادئة */
+  --color-band:#F6F2E9;            /* شريط عاجي (رؤوس الجداول والأقسام) */
   --color-text:#11241D;            /* النص الأساسي */
   --color-text-muted:#56655E;      /* نص ثانوي */
   --color-text-subtle:#67736C;     /* نص خافت (تلميحات)؛ v243: كان #8A968F (2.8:1) فصار 4.6:1 على الخلفية (AA) */
-  --color-border:#E3E8E3;          /* الحدود */
-  --color-border-subtle:#EEF2EE;   /* فواصل داخلية */
-  --color-card-border:#E5EAE4;     /* v243: حدّ البطاقات الموحّد (add63.css) */
+  --color-border:#E2E5E0;          /* الحدود */
+  --color-border-subtle:#EDEFEB;   /* فواصل داخلية */
+  --color-card-border:#E6E8E3;     /* v243: حدّ البطاقات الموحّد (add63.css) */
   --color-focus:#0E6B4E;           /* v243: حلقة تركيز لوحة المفاتيح (6.5:1) */
-  --color-primary:#0E6B4E;         /* الأخضر المؤسسي */
+  --color-primary:#156F54;         /* الأخضر المؤسسي (v280: أخف كثافة، 6:1 على الأبيض) */
   --color-primary-strong:#0A3C2D;
   --color-on-primary:#FFFFFF;
-  --color-primary-soft:#E2F0E8;
+  --color-primary-soft:#E8F3EE;
   --color-accent:#8C6410;          /* الذهبي الهادئ */
   --color-accent-soft:#F6EDD5;
   --color-success:#1B7A4B;  --color-success-soft:#E3F3EA;
   --color-warning:#8A5A00;  --color-warning-soft:#FBF0D4;
   --color-danger:#B02A1E;   --color-danger-soft:#FBE4E0;
   --color-info:#1F5FA8;     --color-info-soft:#E3EEFA;
+  --color-neutral:#55615B;  --color-neutral-soft:#EEF0ED;   /* v280: حالات محايدة (مؤجل، منتهٍ، تاريخي) */
+  --color-review:#66508F;   --color-review-soft:#F0EBF7;    /* v280: يحتاج مراجعة */
   --color-cat-1:#1C6B5C;    --color-cat-1-soft:#E1F0EC;   /* تصنيفات الأنشطة */
   --color-cat-2:#8C6410;    --color-cat-2-soft:#F6EDD5;
   --color-cat-3:#4E5D57;    --color-cat-3-soft:#ECEFEC;
@@ -88,7 +90,7 @@
 
   /* ---------- 3) الظلال (نظام واحد) ---------- */
   --shadow-xs:0 1px 2px rgba(40,30,10,.04);
-  --shadow-card:0 1px 2px rgba(17,36,29,.04),0 6px 18px -10px rgba(17,36,29,.12); /* v243: ظل البطاقات الموحّد الأنعم */
+  --shadow-card:0 1px 2px rgba(17,36,29,.04),0 4px 14px -10px rgba(17,36,29,.10); /* v243/v280: ظل البطاقات الموحّد الأنعم */
   --shadow-sm:0 1px 2px rgba(17,36,29,.05),0 4px 16px rgba(17,36,29,.05);
   --shadow-md:0 2px 4px rgba(17,36,29,.06),0 12px 32px rgba(17,36,29,.08);
   --shadow-hover:0 2px 4px rgba(40,30,10,.05),0 22px 40px -26px rgba(40,30,10,.38);
@@ -108,6 +110,7 @@
   --fs-lg:16px;    /* عناوين البطاقات، الحقول على الجوال */
   --fs-xl:18px;    /* عناوين الأقسام */
   --fs-2xl:22px;   /* عنوان الصفحة */
+  --fs-3xl:28px;   /* v280: الرقم البارز في بطاقات الملخص */
   --fs-body:14.5px;  /* قديم خارج السلم: نص المتن (يُرحَّل لاحقًا إلى --fs-md) */
   --fs-label:12.5px; /* قديم خارج السلم: تسميات الحقول (يُرحَّل لاحقًا إلى --fs-xs) */
   --icon-size:16px;
@@ -147,6 +150,7 @@
   --color-warning:#E8B84A; --color-warning-soft:#33290F;
   --color-danger:#F28B7D;  --color-danger-soft:#3A1A16;
   --color-info:#8DB8F2;    --color-info-soft:#132A40;
+  --color-neutral:#A9B6AF; --color-neutral-soft:#1D2924; --color-review:#C5B0EA; --color-review-soft:#261F38;
   --color-cat-1:#6CC7B0; --color-cat-1-soft:#12302A; --color-cat-2:#E0B858; --color-cat-2-soft:#33290F; --color-cat-3:#B7C4BD; --color-cat-3-soft:#1E2A25;
   --color-nav-bg:#121815; --color-nav-bg-2:#121815; --color-nav-active:#0E4D3A; --color-nav-text:#ECE6D8; --color-nav-muted:#A39B88; --color-nav-label:#A39B88;
   --color-glass:rgba(22,28,25,.7);
@@ -171,6 +175,7 @@
   --color-warning:#E8B84A; --color-warning-soft:#33290F;
   --color-danger:#F28B7D;  --color-danger-soft:#3A1A16;
   --color-info:#8DB8F2;    --color-info-soft:#132A40;
+  --color-neutral:#A9B6AF; --color-neutral-soft:#1D2924; --color-review:#C5B0EA; --color-review-soft:#261F38;
   --color-cat-1:#6CC7B0; --color-cat-1-soft:#12302A; --color-cat-2:#E0B858; --color-cat-2-soft:#33290F; --color-cat-3:#B7C4BD; --color-cat-3-soft:#1E2A25;
   --color-nav-bg:#121815; --color-nav-bg-2:#121815; --color-nav-active:#0E4D3A; --color-nav-text:#ECE6D8; --color-nav-muted:#A39B88; --color-nav-label:#A39B88;
   --color-glass:rgba(22,28,25,.7);
