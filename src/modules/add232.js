@@ -144,7 +144,7 @@ function p3Open(kind, id, opt){ if (kind === "kh") id = p3KhCanon(id);
   go("p360"); }
 const p360Open = p3Open;
 TITLES.p360 = "الملف الشامل";
-function p3Kpis(ent, I){ const y = new Date(); y.setFullYear(y.getFullYear() - 1); const yr = isoOf(y);
+function p3Kpis(ent, I){ const y = kwNow(); y.setFullYear(y.getFullYear() - 1); const yr = isoOf(y);
   const k = (l, v, c) => `<div class="kpi p3-k"${c ? ` style="--k:var(--${c})"` : ""}><span>${esc(l)}</span><b class="num">${v}</b></div>`;
   const A = p3Acts(ent), run = A.filter(e => e.st === "جارٍ" || e.st === "ينتهي قريباً").length, perm = I.filter(x => x.k === "permit" && !/ملغى|منتهٍ/.test(x.s)).length;
   const serm = I.filter(x => x.k === "sermon" && x.d >= yr).length, last = I.find(x => x.k === "sermon");

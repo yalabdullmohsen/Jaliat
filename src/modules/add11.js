@@ -600,7 +600,7 @@ async function odAuto(){
 function odCard(){
   const c = OD.cfg; if (!c) { odCfgLoad().then(() => S.view === "backups" && render()); return `<div class="panel"><div class="empty">جارٍ تحميل إعداد OneDrive…</div></div>`; }
   const last = c.last ? fmtTime(c.last) : "لم تُرفع بعد";
-  const f = OD_FREQ[c.freq] || OD_FREQ.off, next = c.last && f.d ? fmt(isoOf(new Date(new Date(c.last).getTime() + f.d * 864e5))) : "—";
+  const f = OD_FREQ[c.freq] || OD_FREQ.off, next = c.last && f.d ? fmt(kwIso(new Date(new Date(c.last).getTime() + f.d * 864e5).toISOString())) : "—";
   return `<div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 6px">${icon("i-doc")} نسخة النظام في OneDrive</h3>
   <p class="s" style="margin:0 0 10px">يرفع النظام كاملًا إلى مجلد «${OD.dir}» في OneDrive: آخر نسخة إكسل، ونسخة JSON كاملة لكل يوم، وملفات النظام نفسه. يتحدّث تلقائيًا حسب المدة عند فتح النظام من هذا المتصفح.</p>
   <div class="toolbar" style="flex-wrap:wrap;gap:8px">${Object.entries(OD_FREQ).map(([k, v]) => `<button type="button" class="btn ${c.freq === k ? "btn-primary" : ""}" data-odfreq="${k}">${v.t}</button>`).join("")}

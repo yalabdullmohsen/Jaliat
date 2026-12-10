@@ -13,12 +13,14 @@ function from(t) {
   D[t] ||= [];
   const q = { f: [], op: "select", lim: 1e9, ord: null, one: false, maybe: false, rows: null, patch: null };
   const run = () => {
+    D.calls.push(["from", t, q.op]);   /* v252: كل استعلام جدول يُعدّ أثرًا (زر تحديث) */
+    if (D.failAll && q.op === "select") return { data: null, error: { message: "خطأ خادم اصطناعي", code: "500" } };   /* v252: حالة خطأ الخادم */
     const rows = D[t]; let out = rows.filter(r => vis(t, r) && q.f.every(fn => fn(r)));
     if (q.op === "select") {
       if (q.ord) out = [...out].sort((a, b) => (a[q.ord.c] > b[q.ord.c] ? 1 : -1) * (q.ord.asc ? 1 : -1));
       const tot = out.length; out = out.slice(q.off || 0, (q.off || 0) + Math.min(q.lim, D.maxRows || 1000)); q.total = tot;
       if (q.one) return out.length ? { data: out[0], error: null } : (q.maybe ? { data: null, error: null } : { data: null, error: err("no rows") });
-      return { data: out, error: null, count: q.total ?? out.length };
+      return { data: out, error: null, count: (q.total ?? out.length) + (D.inflateCount || 0) };   /* v252: inflateCount يقلّد جلبًا ناقصًا */
     }
     if (q.op === "insert" || q.op === "upsert") {
       const res = [];
@@ -87,7 +89,7 @@ const rpcs = {
 const client = {
   /* rpc قابل للسلسلة (order/range) كما في supabase-js، وD.rpcFns لتقليد دوال إضافية من سكربت الاختبار */
   from, rpc: (n, a) => { D.calls.push(["rpc", n, a]); const r = rpcs[n] || (D.rpcFns && D.rpcFns[n]); let f = 0, t = 1e9;
-    const run = () => { if (!r) return { data: null, error: null }; const v = r(a || {}); return v && v.message ? { data: null, error: v } : { data: Array.isArray(v) ? v.slice(f, Math.min(t + 1, f + (D.maxRows || 1000))) : v, error: null, count: Array.isArray(v) ? v.length : null }; };
+    const run = () => { if (D.failAll && n !== "my_perms") return { data: null, error: { message: "خطأ خادم اصطناعي", code: "500" } }; if (!r) return { data: null, error: null }; const v = r(a || {}); return v && v.message ? { data: null, error: v } : { data: Array.isArray(v) ? v.slice(f, Math.min(t + 1, f + (D.maxRows || 1000))) : v, error: null, count: Array.isArray(v) ? v.length + (D.inflateCount || 0) : null }; };
     const b = { order() { return b; }, range(x, y) { f = x; t = y; return b; }, then(ok, no) { return Promise.resolve().then(run).then(ok, no); }, catch(no) { return b.then(x => x, no); } }; return b; },
   auth: { getSession: async () => ({ data: { session: uid ? { user: { id: uid }, access_token: "t" } : null } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signOut: async () => ({}), getUser: async () => ({ data: { user: { id: uid } } }), signInWithPassword: async () => ({ data: {}, error: null }), refreshSession: async () => ({ data: {}, error: null }) },
   channel: () => { const c = { on: () => c, subscribe: () => c, track: async () => {}, presenceState: () => ({}), send: async () => {} }; return c; }, removeChannel() {},

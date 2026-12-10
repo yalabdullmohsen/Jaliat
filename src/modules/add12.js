@@ -39,7 +39,7 @@ function bkFree(hall, day, len){ /* free windows 8:00–22:00 for a hall on a da
 /* ---------- page ---------- */
 function vHalls(){
   const s = weekStart(S.f.hwo), days = [...Array(7)].map((_, i) => { const d = new Date(s); d.setDate(s.getDate() + i); return isoOf(d); });
-  const nowM = new Date().getHours() * 60 + new Date().getMinutes();
+  const kn = kwNow(), nowM = kn.getHours() * 60 + kn.getMinutes();
   const card = h => { const today = bkLive().filter(b => b.hall === h.id && b.day === TODAY); const cur = today.find(b => hm(b.t_from) <= nowM && nowM < hm(b.t_to)); const next = today.find(b => hm(b.t_from) > nowM); const wk = bkLive().filter(b => b.hall === h.id && b.day >= days[0] && b.day <= days[6]).length;
     return `<button type="button" class="hall-c ${h.c}" data-bknew="${h.id}"><span class="s">${esc(h.venue)}</span><b>${esc(h.name)}</b>
       <span class="hall-st ${cur ? "busy" : ""}">${cur ? `محجوز الآن حتى ${t12(cur.t_to)}` : next ? `متاح، الحجز القادم ${t12(next.t_from)}` : "متاح اليوم"}</span><span class="s">${arCount(wk, "حجز")} هذا الأسبوع</span></button>`; };

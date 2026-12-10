@@ -12,7 +12,7 @@ const chIni = id => id === "team" ? "" : esc(((chProf(id)?.name || chProf(id)?.u
 const CH_COL = ["#168A63", "#2563EB", "#9333EA", "#C2410C", "#0891B2", "#B45309", "#DB2777", "#4F46E5"];
 const chCol = id => CH_COL[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % CH_COL.length];
 const kwDay = iso => new Date(new Date(iso).getTime() + 3 * 3600e3).toISOString().slice(0, 10);
-const chClock = iso => new Date(iso).toLocaleTimeString("ar-KW-u-nu-latn", { hour:"numeric", minute:"2-digit", hour12:true });
+const chClock = iso => new Date(iso).toLocaleTimeString("ar-KW-u-nu-latn", { hour:"numeric", minute:"2-digit", hour12:true, timeZone:"Asia/Kuwait" });
 const chWhen = iso => { const d = kwDay(iso); return d === TODAY ? chClock(iso) : d === addDays(TODAY, -1) ? "أمس" : d >= addDays(TODAY, -6) ? DAYS[new Date(d + "T12:00").getDay()] : fmt(d); };
 const chDayLabel = d => d === TODAY ? "اليوم" : d === addDays(TODAY, -1) ? "أمس" : `${DAYS[new Date(d + "T12:00").getDay()]} ${fmt(d)}`;
 

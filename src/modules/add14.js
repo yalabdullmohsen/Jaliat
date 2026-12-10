@@ -173,6 +173,7 @@ async function taskSave(done){
     if (S.form?.link) row.link = S.form.link;
     const { data, error } = await sb.from("tasks").insert(row).select(); if (error) return writeFail(error); S.tasks = [...(data || []), ...S.tasks]; closeDrawer(); render(); return toast(`أُسندت المهمة إلى ${pname(row.assignee)} ووصله إشعار`); }
   const t = S.tasks.find(x => x.id === id); const up = { status:typeof done === "string" ? done : done ? "منجزة" : v("tk-st") || t.status, done_note:$("#tk-note")?.value.trim() || "" };
+  if (S.admin && !v("tk-title")) { $("#tk-title")?.focus(); return toast("اكتب المهمة"); }   /* v252: لا تُحفظ مهمة قائمة بعنوان فارغ */
   if (S.admin) Object.assign(up, { title:v("tk-title"), details:v("tk-det"), assignee:v("tk-who"), due:v("tk-due") || null, prio:v("tk-prio") || t.prio });
   const { data, error } = await sb.from("tasks").update(up).eq("id", id).select(); if (error) return writeFail(error);
   if (data?.[0]) Object.assign(t, data[0]); if (up.status === "منجزة") ntfRead(S.ntf.filter(n => !n.read_at && n.link === `#task:${id}`).map(n => n.id)); closeDrawer(); render(); navBadge(); toast(up.status === "منجزة" && t.assignee === S.me.id ? "أحسنت! أُضيفت لسجل إنجازك ✓" : up.status === "تم الاستلام" ? "تم، وصل لرئيس القسم أنك استلمت المهمة" : up.status === "قيد التنفيذ" ? "تم، وصل لرئيس القسم أنك بدأت التنفيذ" : "حُفظت المهمة");

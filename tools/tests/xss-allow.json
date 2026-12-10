@@ -894,7 +894,7 @@
    "tools": 1
   },
   "src/modules/add26.js": {
-   "new Date(c[1]).toLocaleTimeString(\"ar-KW-u-nu-latn\", { hour:\"numeric\", minute:\"2-digit\", hour12:true })": 1
+   "new Date(c[1]).toLocaleTimeString(\"ar-KW-u-nu-latn\", { hour:\"numeric\", minute:\"2-digit\", hour12:true, timeZone:\"Asia/Kuwait\" })": 1
   },
   "src/modules/add27.js": {
    "alts": 1,

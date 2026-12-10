@@ -42,7 +42,7 @@ async function lang(c){const L=LGS.find(x=>x[0]===c)||LGS[0];D={};if(L[0]!=='ar'
  LG=L[0];document.documentElement.lang=LG;document.documentElement.dir=L[2]?'rtl':'ltr';document.title=T("تأكيد خطبة الجمعة")+' · '+T("قسم الجاليات");
  document.querySelectorAll('[data-t]').forEach(n=>{if(!n.dataset.t)n.dataset.t=n.textContent;n.textContent=T(n.dataset.t)})}
 function draw(){const a=document.getElementById('a');if(!I){a.innerHTML='<p class="msg">'+e(T("الرابط غير صالح، تواصل مع قسم الجاليات"))+'</p>';return}
- const dw=new Date().getDay(),open=dw===5||dw===6;
+ const dw=new Date(Date.now()+108e5).getUTCDay(),open=dw===5||dw===6;
  a.innerHTML='<div style="display:grid;gap:14px"><div class="who"><b><bdi>'+e(I.name)+'</bdi></b><span>'+T("مسجد {0}",'<bdi>'+e(I.mosque)+'</bdi>')+(I.area?' · <bdi>'+e(I.area)+'</bdi>':'')+'</span></div>'+(open?'<button class="go" id="go">'+e(T("أؤكد أنني ألقيت خطبة الجمعة اليوم"))+'</button>':'<p class="msg">'+e(T("التأكيد متاح يوم الجمعة بعد الخطبة، أو يوم السبت."))+'</p>')+'<p class="m" id="m" role="status"></p>'+(I.done&&I.done.length?'<p class="h">'+e(T("خطبك المسجّلة:"))+' <b dir="ltr">'+I.done.slice(0,6).map(f).join(" · ")+'</b></p>':'')+'</div>';
  const b=document.getElementById('go');if(b)b.onclick=async()=>{const lbl=T("أؤكد أنني ألقيت خطبة الجمعة اليوم");b.disabled=true;b.textContent=T("جارٍ التسجيل…");const m=document.getElementById('m');
   try{const r=await rpc("sermon_confirm",{p_token:TK});m.className="m "+(r.ok?"ok":"no");m.textContent=r.msg?T(r.msg):T("تم");if(r.ok){b.textContent='✓ '+T("تم التأكيد");b.classList.add('done')}else{b.disabled=false;b.textContent=lbl}}

@@ -45,7 +45,7 @@ qaBox = function(){ const L = S.askLog;
   <div class="ai-host" id="ai-qa-out"></div><span class="ai-note">الجواب من بيانات المنصة التي تراها بصلاحياتك، راجعه قبل الاعتماد.</span></div></div>`; };
 function askPaint(){ const box = $("#ask-log"); if (!box) return; box.innerHTML = S.askLog.map(askBubble).join("") + (S.askBusy ? `<div class="ask-m ask-a ask-wait"><span class="ask-who">${ei("spark")}المساعد</span><div class="ask-t">يفكّر…</div></div>` : "");
   box.scrollTop = box.scrollHeight; const hd = document.querySelector(".ask-card .ai-h"); if (hd && S.askLog.length && !hd.querySelector("[data-askclear]")) hd.insertAdjacentHTML("beforeend", `<button type="button" class="btn btn-ghost" data-askclear>محادثة جديدة</button>`); }
-qaAsk = async function(btn){ const inp = $("#ai-q"), q = (inp?.value || "").trim(); if (!q || S.askBusy) return;
+qaAsk = async function(btn){ const inp = $("#ai-q"), q = (inp?.value || "").trim(); if (!q) { inp?.focus(); return toast("اكتب سؤالك أولًا"); } if (S.askBusy) return;   /* v252: لا زر صامت عند خانة فارغة */
   const history = S.askLog.slice(-10); S.askLog.push({ r:"u", t:q }); inp.value = ""; S.askBusy = true; aiBusy(btn, true); askPaint();
   let r; try { r = await aiCall("ask", { q, history, view:TITLES[S.view] || S.view, guide:askGuide(), data:askSnapshot(),
       me:{ name:S.me?.name || "", title:S.me?.title || "", role:typeof roleName === "function" ? roleName() : "", today:TODAY, weekday:ASK_DAYS[new Date(TODAY + "T12:00:00").getDay()] } }); }

@@ -368,7 +368,16 @@ const pad = n => String(n).padStart(2,"0");
 const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const dOf = s => { if(!s) return null; const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
 const fmt = s => { if(!s) return "—"; const [y,m,d] = s.split("-"); return `${d}/${m}/${y}`; };
+/* v252: الساعة المركزية بتوقيت الكويت (Asia/Kuwait، UTC+3 بلا توقيت صيفي) لا بتوقيت الجهاز.
+   kwNow() يعيد Date حقولها المحلية (السنة والشهر واليوم والساعة ويوم الأسبوع) هي ساعة الكويت الآن، فيعمل معها isoOf وgetDay كما هي.
+   kwIso(ts) يوم الكويت لطابع زمني مخزّن (ISO). التخزين يبقى ISO القياسي دون تغيير. */
+const KW_OFF_MIN = 180;
+const kwNow = ms => { const t = ms == null ? Date.now() : +ms; const s = new Date(t + (KW_OFF_MIN + new Date(t).getTimezoneOffset()) * 6e4);
+  const fix = new Date(t).getTimezoneOffset() - s.getTimezoneOffset(); return fix ? new Date(s.getTime() - fix * 6e4) : s; };
+const kwToday = () => isoOf(kwNow());
+const kwIso = ts => { const t = Date.parse(ts); return isNaN(t) ? "" : isoOf(kwNow(t)); };
 const TODAY = isoOf(new Date());
+TODAY = kwToday();   /* v252: build.py يحوّل السطر السابق إلى let؛ القيمة الفعلية يوم الكويت */
 const diffDays = (a,b) => Math.round((dOf(b) - dOf(a)) / 864e5);
 let HIJ = null; try { HIJ = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"long",year:"numeric"}); } catch(e) {}
 let HIJD = null; try { HIJD = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn",{day:"numeric"}); } catch(e) {}
@@ -469,7 +478,7 @@ function go(v, opt){
 function render(){
   const v = S.view; const ready = S.got.size >= 7;
   if (v === "users" && !S.admin) { S.view = "home"; return render(); }
-  $("#title").innerHTML = esc(v === "comm" && S.comm ? S.comm : TITLES[v]) + (v === "home" ? `<span class="sub"><bdi>${esc(new Date().toLocaleDateString("ar-EG-u-nu-latn",{weekday:"long"}))} ${fmt(TODAY)} م</bdi> <i aria-hidden="true">·</i> <bdi>${esc(hijri(new Date()))}</bdi></span>` : "");
+  $("#title").innerHTML = esc(v === "comm" && S.comm ? S.comm : TITLES[v]) + (v === "home" ? `<span class="sub"><bdi>${esc(kwNow().toLocaleDateString("ar-EG-u-nu-latn",{weekday:"long"}))} ${fmt(TODAY)} م</bdi> <i aria-hidden="true">·</i> <bdi>${esc(hijri(kwNow()))}</bdi></span>` : "");
   if (!ready) { $("#view").innerHTML = `<div class="loading">جارٍ تحميل بيانات القسم…</div>`; return; }
   const fn = {home:vHome, khatibs:vKhatibs, acts:vActs, comms:vComms, comm:vComm, cal:vCal, stats:vStats, mosques:vMosques, docs:vDocs, coords:vCoords, notes:vNotes, users:vUsers, audit:vAudit}[v] || vHome;
   $("#view").innerHTML = fn();
@@ -482,7 +491,7 @@ function actRow(e){
     ${typeChip(e.type)}</button>`;
 }
 function vHome(){
-  const E = S.E, now = new Date();
+  const E = S.E, now = kwNow();
   const running = E.filter(e => e.st === "جارٍ" || e.st === "ينتهي قريباً").length;
   const soon = E.filter(e => e.st === "ينتهي قريباً").length;
   const cf = conflicts().length;
@@ -583,7 +592,7 @@ function vComm(){
 function vKhatibs(){ return khView(); } /* JL-KHT: الجدول والبحث والفرز والنقص في src/modules/add197.js */
 
 function vCal(){
-  if (!S.cal) { const n = new Date(); S.cal = {y:n.getFullYear(), m:n.getMonth(), sel:TODAY}; }
+  if (!S.cal) { const n = kwNow(); S.cal = {y:n.getFullYear(), m:n.getMonth(), sel:TODAY}; }
   const {y, m, sel} = S.cal;
   const first = new Date(y, m, 1); const off = (first.getDay() + 1) % 7; // Saturday first
   const cells = KWMAP.monthCells(y, m), last = cells.length; /* JL-PORTAL-CAL: الشبكة من brand/cal-core.js المشترك */
@@ -866,7 +875,7 @@ document.addEventListener("click", ev => {
   if (ds.comm) { S.comm = ds.comm; return go("comm"); }
   if (ds.open) { const [k, id] = ds.open.split(":"); return k === "act" ? actForm(id) : k === "kh" ? khForm(id) : k === "note" ? noteForm(id) : listForm(k, k === "co" ? +id : id); }
   if (ds.new) return ds.new === "kh" ? khForm() : ds.new === "note" ? noteForm() : ds.new === "user" ? userForm() : listForm(ds.new);
-  if (ds.cal !== undefined) { const c = S.cal; if (ds.cal === "0") { const n = new Date(); S.cal = {y:n.getFullYear(), m:n.getMonth(), sel:TODAY}; } else { const d = new Date(c.y, c.m + +ds.cal, 1); S.cal = {y:d.getFullYear(), m:d.getMonth(), sel:c.sel}; } return render(); }
+  if (ds.cal !== undefined) { const c = S.cal; if (ds.cal === "0") { const n = kwNow(); S.cal = {y:n.getFullYear(), m:n.getMonth(), sel:TODAY}; } else { const d = new Date(c.y, c.m + +ds.cal, 1); S.cal = {y:d.getFullYear(), m:d.getMonth(), sel:c.sel}; } return render(); }
   if (ds.day) { S.cal.sel = ds.day; return render(); }
   if (ds.close !== undefined) return closeDrawer();
   if (ds.save !== undefined) { const k = S.form?.kind; return k === "act" ? saveAct() : k === "kh" ? saveKh() : k === "note" ? saveNote() : k === "user" ? saveUser() : k === "pass" ? savePass() : saveList(); }
@@ -912,7 +921,7 @@ function applyRole(){
 const whoName = id => { const p = S.profiles.find(x => x.id === id); return p ? (p.name || p.username) : "—"; };
 const whoTitle = id => S.profiles.find(x => x.id === id)?.title || "";
 const TITLES_SUG = ["مدير إدارة العلاقات الخارجية","مدير إدارة","رئيس القسم","مراقب","باحث دراسات","باحث","منسق جاليات","موظف إداري","مدخل بيانات"];
-const fmtTime = iso => { if (!iso) return ""; const d = new Date(iso); return `${fmt(isoOf(d))} ${d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",hour12:true}).replace("AM","ص").replace("PM","م")}`; };
+const fmtTime = iso => { if (!iso) return ""; const t0 = new Date(iso).getTime(); if (isNaN(t0)) return ""; const d = kwNow(t0);   /* v252: التاريخ والساعة بتوقيت الكويت لا الجهاز */ return `${fmt(isoOf(d))} ${d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",hour12:true}).replace("AM","ص").replace("PM","م")}`; };
 function vUsers(){
   const rc = {admin:"gold", editor:"ok", viewer:""};
   return `<div class="toolbar"><button class="btn btn-primary" data-new="user"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة مستخدم</button><span class="count">${arCount(S.profiles.length, "مستخدم")}</span></div>

@@ -96,7 +96,7 @@ const XP_MARK = "مسودة غير معتمدة، لا تُستخدم للصرف
 function xpWrap(run){ const X = window.XLSX, _w = X.writeFile;
   X.writeFile = function(wb, name, o){
     try { for (const n of wb.SheetNames) { const ws = wb.Sheets[n], r = X.utils.decode_range(ws["!ref"] || "A1"); X.utils.sheet_add_aoa(ws, [[XP_MARK]], { origin:{ r:0, c:r.e.c + 2 } }); }
-      const A = [[XP_MARK], [`السبب: ${XP.why}`], [`صدّرها: ${S.me?.name || ""} · ${new Date().toLocaleString("ar-KW-u-nu-latn")}`], [], ["المشكلات غير المحسومة عند التصدير:"], ...(XP.issues || []).map(x => [x.t, x.d])];
+      const A = [[XP_MARK], [`السبب: ${XP.why}`], [`صدّرها: ${S.me?.name || ""} · ${fmtTime(new Date())}`], [], ["المشكلات غير المحسومة عند التصدير:"], ...(XP.issues || []).map(x => [x.t, x.d])];
       const ws = X.utils.aoa_to_sheet(A); ws["!cols"] = [{ wch:48 }, { wch:80 }]; ws["!views"] = [{ RTL:true }];
       wb.SheetNames.unshift("مسودة غير معتمدة"); wb.Sheets["مسودة غير معتمدة"] = ws; wb.Props = { ...(wb.Props || {}), Title:XP_MARK };
     } catch (e) { logErr("add253.xpWrap", e); }

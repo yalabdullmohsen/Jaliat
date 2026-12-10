@@ -7,7 +7,7 @@ function vChanges(){
   const L = (typeof CHANGELOG !== "undefined" ? CHANGELOG : []).filter(c => !/^(Merge|wip)/i.test(c[2]));
   const days = []; for (const c of L) { const d = chDate(c[1]); let g = days.find(x => x.d === d); if (!g) days.push(g = { d, items:[] }); g.items.push(c); }
   return `<div class="panel"><div class="panel-h"><h3>كل تحديثات «إنجاز»</h3><span class="s">${L.length} تحديث</span></div><div class="panel-b cl">${days.map(g => `<div class="cl-d"><b>${g.d === TODAY ? "اليوم" : g.d === addDays(TODAY, -1) ? "أمس" : fmt(g.d)}</b>${g.items.map(c => { const k = "c-" + c[0], fresh = S.seen && !S.seen.has(k) && chDate(c[1]) >= addDays(TODAY, -21);
-    return `<div class="cl-i"><i class="cl-dot"></i><span>${esc(c[2])}</span><time>${new Date(c[1]).toLocaleTimeString("ar-KW-u-nu-latn", { hour:"numeric", minute:"2-digit", hour12:true })}</time>${fresh ? `<span class="nf-b">جديد</span>` : ""}</div>`; }).join("")}</div>`).join("") || `<div class="empty">لا توجد تحديثات</div>`}</div></div>`;
+    return `<div class="cl-i"><i class="cl-dot"></i><span>${esc(c[2])}</span><time>${new Date(c[1]).toLocaleTimeString("ar-KW-u-nu-latn", { hour:"numeric", minute:"2-digit", hour12:true, timeZone:"Asia/Kuwait" })}</time>${fresh ? `<span class="nf-b">جديد</span>` : ""}</div>`; }).join("")}</div>`).join("") || `<div class="empty">لا توجد تحديثات</div>`}</div></div>`;
 }
 const _render26 = render;
 render = function(){ const r = _render26.apply(this, arguments); if (S.view === "changes" && S.seen) { const ks = (typeof CHANGELOG !== "undefined" ? CHANGELOG : []).map(c => "c-" + c[0]).filter(k => !S.seen.has(k)); if (ks.length) setTimeout(() => markSeen(ks), 1500); } return r; };

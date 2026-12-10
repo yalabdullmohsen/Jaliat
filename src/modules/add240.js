@@ -16,6 +16,10 @@ const TX240 = (() => {
   function sortKey(txt){
     const t = normDigits(String(txt ?? "").replace(/\s+/g, " ").trim());
     if (!t || t === "—" || t === "-") return { e:1, n:null, s:"" };
+    /* v252: التاريخ المعروض dd/mm/yyyy (مع وقت ص/م اختياري) يُرتَّب بقيمته الزمنية لا نصه، وكذلك ISO yyyy-mm-dd */
+    const dm = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s*م)?(?:[\s،,·]+(\d{1,2}):(\d{2})\s*(ص|م)?)?/) , im = !dm && t.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2}))?/);
+    if (dm || im) { const [y, mo, d] = dm ? [+dm[3], +dm[2], +dm[1]] : [+im[1], +im[2], +im[3]]; let h = +((dm || im)[4] || 0); const mi = +((dm || im)[5] || 0), ap = dm && dm[6];
+      if (ap === "م" && h < 12) h += 12; if (ap === "ص" && h === 12) h = 0; return { e:0, n:y * 1e4 + mo * 100 + d + (h * 60 + mi) / 1e4, s:t }; }
     const m = t.replace(/[,،٬]/g, "").match(/^([-+]?\d+(?:\.\d+)?)\s*(%|٪|د\.ك|يوم|أيام)?$/);
     return { e:0, n: m ? parseFloat(m[1]) : null, s:t };
   }
@@ -146,7 +150,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
     if (dir === "none") rows = origOrder.get(body);
     else { const all = [...body.rows];
       if (all.some(r => r.cells.length !== I.heads.length && !r.classList.contains("tx-empty"))) { if (!silent) say("هذا الجدول فيه صفوف مجمّعة فلا يُرتّب"); return; }
-      const ks = all.map((r, i) => [TX240.sortKey(r.cells[c]?.textContent), i, r]);
+      const ks = all.map((r, i) => { const cell = r.cells[c]; return [TX240.sortKey(cell?.dataset?.sort ?? cell?.querySelector?.("[data-sort]")?.dataset.sort ?? cell?.textContent), i, r]; });   /* v252: data-sort (ISO) يتقدّم على النص المعروض */
       ks.sort((a, b) => TX240.cmpKeys(a[0], b[0], dir) || a[1] - b[1]); rows = ks.map(x => x[2]); }
     const f = document.createDocumentFragment(); rows.forEach(r => f.appendChild(r)); body.appendChild(f);
     I.heads.forEach((h, i) => { if (h.classList.contains("tx-s")) h.setAttribute("aria-sort", i === c && dir !== "none" ? (dir === "asc" ? "ascending" : "descending") : "none"); });

@@ -7,7 +7,7 @@ const nKind = k => NKIND.find(([p]) => String(k || "").startsWith(p)) || ["", "i
 const nDay = iso => { const d = String(iso).slice(0, 10), t = new Date(iso); const kw = new Date(t.getTime() + 3 * 3600e3).toISOString().slice(0, 10);
   return kw === TODAY ? "اليوم" : kw === addDays(TODAY, -1) ? "أمس" : kw >= addDays(TODAY, -7) ? "هذا الأسبوع" : "أقدم"; };
 /* v247: الوقت النسبي من arAgo المركزية، وبعد يوم التاريخ بصيغة dd/mm/yyyy */
-const nTime = iso => Date.now() - new Date(iso) < 864e5 ? arAgo(iso) : fmt(isoOf(new Date(iso)));
+const nTime = iso => Date.now() - new Date(iso) < 864e5 ? arAgo(iso) : fmt(kwIso(iso));
 function nItem(n){ const [, ic, col, lab] = nKind(n.kind);
   return `<button type="button" class="nc-i${n.read_at ? "" : " new"}" data-nlink="${esc(n.link || "")}" data-nid="${n.id}" style="--c:var(${col})">
     <span class="nc-ic"><svg><use href="#${ic}"/></svg></span>

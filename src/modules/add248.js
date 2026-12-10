@@ -70,7 +70,14 @@ var LSP = (() => {
         for (const r of LEG_UIDS) { const m = r.exec(k); if (m) { if (m[1] !== uid) out.push(k); break; } }
       } }
     return out; }
-  return { PFX, OWNER, TTL, key, parse, wrap, unwrap, plan, fieldBlocked, formBlocked, scrubDraft, scrubObj, badValue, badName, redact, hash, LEG_SHARED };
+  /* v252: ترحيل لمرة واحدة عند كل تحميل (رخيص): مفاتيح قديمة حساسة تُحذف من أي جهاز مهما كان صاحبها —
+     wa-seen وwa-seen2 (أرقام هواتف أو بصمتها القابلة للعكس)، pal-recent القديم غير المعزول، مسودات tx240:d: وjal9:draft بلا صاحب،
+     pc-civ (رقم مدني من البوابة القديمة). وقائمة البحث الأخير المعزولة تُنظَّف من أي قيمة حساسة. */
+  const MIG = [/^wa-seen2?$/, /^jl8:[dcp]:[^:]*:[^:]*:wa-seen2?$/, /^pal-recent$/, /^tx240:d:/, /^jal9:draft$/, /^pc-civ$/, /^pc-u:[^:]+:(civ|civil|phone|mail|email)$/];
+  function migrate(keys){ return (keys || []).filter(k => k && MIG.some(r => r.test(k))); }
+  /* مسار رد بيانات لا يجوز أن يبقى في CacheStorage (نظير NOCACHE في sw.js) */
+  const NOCACHE = /\/(rest|auth|storage|functions|realtime|graphql)\/v1\/|\/api\/|\.gz$/;
+  return { PFX, OWNER, TTL, key, parse, migrate, NOCACHE, wrap, unwrap, plan, fieldBlocked, formBlocked, scrubDraft, scrubObj, badValue, badName, redact, hash, LEG_SHARED };
 })();
 if (typeof module !== "undefined") module.exports = LSP;
 
@@ -128,5 +135,11 @@ if (typeof window !== "undefined" && typeof localStorage !== "undefined" && type
   render = function(){ const u = uid(); if (u && applied !== u) { applied = u;
       try { const so = LS.get("sort", null); if (so && so.k) S.sort = so; document.getElementById("app")?.classList.toggle("mini", !!LS.get("mini", false)); if (typeof CPX !== "undefined") CPX.auto = !!LS.get("cpauto", false); } catch (_) {} }
     return _render.apply(this, arguments); };
-  LSP.expire();
+  /* v252: الترحيل — المفاتيح القديمة الحساسة، وتنظيف البحث الأخير، وردود البيانات في CacheStorage إن وُجدت من إصدار قديم */
+  LSP.migrateNow = async () => { drop(LSP.migrate(L.keys()));
+    for (const k of L.keys().filter(k => /^jl8:p:[^:]*:[^:]*:pal-recent$/.test(k))) { let a; try { a = JSON.parse(L.g(k)); } catch (_) { a = null; }
+      if (!Array.isArray(a)) { L.s(k, null); continue; } const b = a.filter(x => typeof x === "string" && !LSP.badValue(x) && LSP.redact(x) === x); if (b.length !== a.length) L.s(k, JSON.stringify(b)); }
+    try { if (typeof caches !== "undefined") for (const n of await caches.keys()) { const c = await caches.open(n);
+      for (const r of await c.keys()) { let u; try { u = new URL(r.url); } catch (_) { continue; } if (LSP.NOCACHE.test(u.pathname)) await c.delete(r); } } } catch (_) {} };
+  LSP.expire(); LSP.migrateNow();
 })();

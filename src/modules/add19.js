@@ -7,10 +7,13 @@ let waCh = null;
 function liveWa(){}
 const waThreads = () => { const m = new Map(); for (const x of S.waMsgs) { const k = waKey(x.phone); if (!m.has(k)) m.set(k, { phone:k, name:"", last:x, n:0, unread:0 }); const t = m.get(k); if (!t.name && x.name) t.name = x.name; t.n++; } return [...m.values()]; };
 const waWho = k => { const c = S.coords.find(c => waKey(c.phone) === k); return c ? `${c.name}${c.comm ? "، " + c.comm : ""}` : ""; };
-/* v248: «مقروء» لكل مستخدم وقسم، والهاتف لا يُخزَّن نصًا (بصمة مجزّأة) */
-const waH = k => "h" + LSP.hash(String(k || ""));
-const waSeen = () => { try { const o = LSP.get("p", "wa-seen2", {}); return o && typeof o === "object" ? o : {}; } catch (_) { return {}; } };
-function waMarkSeen(k){ try { const s = waSeen(); s[waH(k)] = new Date().toISOString(); const ks = Object.keys(s); if (ks.length > 300) delete s[ks[0]]; LSP.set("p", "wa-seen2", s); } catch (_) {} }
+/* v252 (قرار المالك): لا يُخزَّن أي أثر لأرقام الهواتف محليًا، ولا بصمتها (بصمة 8 أرقام قابلة للعكس بالتجربة).
+   لا ضرورة وظيفية للحفظ: Cloud API موقوف وS.waMsgs لا تُحمَّل من الخادم، فحالة «مقروء» في ذاكرة الجلسة فقط
+   ومفتاحها معرّف آخر رسالة داخلي (id) لا الهاتف. المفاتيح القديمة wa-seen وwa-seen2 يحذفها ترحيل add248. */
+const WA_SEEN = new Map();   /* المحادثة (في الذاكرة) → وقت القراءة */
+const waH = k => { const t = waThreads().find(x => x.phone === k); return t ? "m" + (t.last.id ?? t.last.created_at ?? "") : ""; };
+const waSeen = () => Object.fromEntries(WA_SEEN);
+function waMarkSeen(k){ const h = waH(k); if (h) WA_SEEN.set(h, new Date().toISOString()); }
 function waUnread(){ const s = waSeen(); return waThreads().filter(t => t.last.dir === "in" && (!s[waH(t.phone)] || s[waH(t.phone)] < t.last.created_at)).length; }
 const waTime = iso => fmtTime(iso);
 function waScroll(){ const b = $("#wa-thread"); if (b) b.scrollTop = b.scrollHeight; }

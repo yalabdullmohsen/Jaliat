@@ -8,11 +8,12 @@ const MS = {
 const msReady = () => !/^__/.test(MS.clientId);
 function loadMsal(){
   if (window.msal) return Promise.resolve();
-  return new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.27.0/lib/msal-browser.min.js"; sriApply(s); s.onload = res; s.onerror = () => rej(new Error("msal")); document.head.appendChild(s); });
+  return new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.27.0/lib/msal-browser.min.js"; sriApply(s); s.onload = () => window.msal ? res() : (s.remove(), rej(new Error("msal"))); s.onerror = () => { s.remove(); rej(new Error("msal")); };   /* v252: نص فارغ أو صفحة بوابة شبكة بدل المكتبة */ document.head.appendChild(s); });
 }
 async function msInit(){
   if (MS.app) return MS.app;
   await loadMsal();
+  if (!window.msal) throw new Error("msal");
   MS.app = new msal.PublicClientApplication({ auth:{ clientId:MS.clientId, authority:`https://login.microsoftonline.com/${MS.tenant}`, redirectUri:new URL("auth.html", location.href).href, navigateToLoginRequestUrl:false },
     cache:{ cacheLocation:"localStorage" } });
   await MS.app.initialize();
@@ -42,6 +43,7 @@ function msErr(e){
   if (/license|copilot/i.test(m) || e?.status === 403) return { t:"حسابك لا يملك ترخيص Microsoft 365 Copilot لهذه الخدمة، أو أن الوزارة لم تفعّلها." };
   if (/popup_window_error|empty_window|popup/i.test(m)) return { t:"المتصفح منع نافذة الدخول. اسمح بالنوافذ المنبثقة لهذا الموقع ثم حاول مجددًا." };
   if (/user_cancelled|cancel/i.test(m)) return { t:"أُغلقت نافذة الدخول قبل الإكمال." };
+  if (/^msal$|msal is not defined/i.test(m)) return { t:"تعذّر تحميل مكتبة الدخول من Microsoft. تحقق من الاتصال ثم أعد المحاولة." };   /* v252 */
   if (/fetch|network/i.test(m)) return { t:"لا يوجد اتصال بالإنترنت." };
   return { t:"تعذّر الاتصال بـ Copilot: " + m.slice(0, 180) };
 }

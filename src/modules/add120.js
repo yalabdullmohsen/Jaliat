@@ -31,4 +31,4 @@ function aiBriefCard(){
 const _vHome98 = vHome;
 vHome = function(){ return aiBriefCard() + _vHome98(); };
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-aibrief]"); if (!t) return;
-  aiBusy(t, true); S.aiBrief = await aiCall("home_brief", aiHomeFacts()); aiBusy(t, false); if (S.view === "home") render(); });
+  aiBusy(t, true); S.aiBrief = await aiCall("home_brief", aiHomeFacts()); aiBusy(t, false); if (S.aiBrief && !S.aiBrief.ok && S.aiBrief.msg) toast(S.aiBrief.msg); if (S.view === "home") render(); });   /* v252: لا زر صامت حين يتعذر المساعد */

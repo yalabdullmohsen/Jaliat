@@ -23,7 +23,7 @@ applyTheme(LS.get("theme", ""));
 if (LS.get("mini", false)) $("#app").classList.add("mini");
 
 /* ---------- automatic housekeeping ---------- */
-setInterval(() => { const t = isoOf(new Date()); if (t !== TODAY) { TODAY = t; schedule(); } }, 60000);
+setInterval(() => { const t = kwToday(); if (t !== TODAY) { TODAY = t; schedule(); } }, 60000);
 let hiddenAt = 0;
 document.addEventListener("visibilitychange", async () => {
   if (document.hidden) { hiddenAt = Date.now(); return; }
