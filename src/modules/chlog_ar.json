@@ -1,4 +1,5 @@
 {
+ "v483: no more [object Object] anywhere, and granular per-area permissions (add/edit/delete, edit-only, add-only) for the department head": "منع ظهور [object Object] نهائيًا في كل الشاشات، وصلاحيات دقيقة لرئيس القسم لكل منطقة (إضافة/تعديل/حذف، أو تعديل فقط، أو إضافة فقط) مع شريط ضبط سريع",
  "v482: unified single source for audit-action labels and Kuwait time (one edit applies everywhere)": "توحيد مصدر واحد لتسميات أفعال سجل التدقيق (توحّد «إنشاء» و«إضافة») وتوقيت الكويت، فيسري أي تعديل على كل مكان",
  "v481: root-cause fix for white-screen flash on boot (theme applied before first paint)": "إصلاح جذري لوميض الشاشة البيضاء عند فتح الموقع: يُضبط الثيم المحفوظ قبل أول رسم، فلا تظهر ومضة بيضاء ثم تنقلب",
  "v480: smarter notifications (real priority, grouping duplicates, noise suppression, precise Watheqa alerts)": "تنبيهات أذكى: ترتيب بالأولوية الفعلية (العاجل أولًا)، تجميع المتكرر، منع الضجيج، وتنبيهات وثيقة دقيقة (تجاوز مدة الانتظار، رد يحتاج إجراء، موافقة مشروطة تحتاج مراجعة)؛ عرض واقتراح فقط",
