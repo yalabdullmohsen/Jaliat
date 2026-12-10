@@ -43,6 +43,18 @@ test("التوجيه إلى Copilot والمعرفة والمسودات", () => 
   assert.equal(R("").route, "help");
   assert.equal(R("شيء غريب بلا معنى").intent, "fallback");
 });
+test("أسئلة مراسلات وثيقة (دوال B12) لا تتداخل مع غيرها", () => {
+  assert.equal(R("شنو وصل من وثيقة اليوم؟").intent, "wq_today");
+  assert.equal(R("الكتب اللي ما انرد عليها").intent, "wq_unanswered");
+  assert.equal(R("طلباتنا بلا رد").intent, "wq_unanswered");
+  assert.equal(R("الكتب المتأخرة").intent, "wq_overdue");
+  assert.equal(R("الردود اللي تطلب استكمال").intent, "wq_needs");
+  assert.equal(R("الموافقات اللي تنتهي قريب").intent, "wq_expiring");
+  assert.equal(R("شنو شروط هذه الموافقة؟").intent, "wq_cond");
+  assert.equal(R("التصاريح المتأخرة").intent, "permits_late", "التصاريح ليست مراسلات");
+  assert.equal(R("الأنشطة اللي قربت تخلص").intent, "renew", "تجديد الأنشطة ليس موافقات وثيقة");
+  assert.equal(R("شنو المطلوب مني اليوم").intent, "today");
+});
 test("التطبيع: تشكيل وهمزات وأرقام هندية", () => {
   assert.equal(M.iaNorm("الأنشِطَةُ ٢٠٢٦"), "الانشطه 2026");
   assert.equal(M.iaStem("للأنشطة"), M.iaStem("انشطه"));

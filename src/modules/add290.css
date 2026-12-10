@@ -77,6 +77,7 @@ body.ia-wide .ia-wbtn svg{transform:none}
 .ia-t{width:100%;border-collapse:collapse;font-size:var(--fs-xs)}
 .ia-t th{position:sticky;top:0;background:var(--color-band);color:var(--color-text-muted);font-weight:700;text-align:start;padding:var(--space-2);white-space:nowrap}
 .ia-t td{padding:var(--space-2);border-top:1px solid var(--color-border-subtle);vertical-align:top}
+.ia-t td:first-child{white-space:nowrap}
 .ia-t tr[data-iarow]{cursor:pointer}
 .ia-t tr[data-iarow]:hover td{background:var(--color-primary-soft)}
 .ia-more{margin-bottom:var(--space-2)}

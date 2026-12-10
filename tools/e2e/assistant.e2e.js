@@ -145,6 +145,28 @@ function extra(){
     if (JSON.stringify(L).includes("299999999990") || JSON.stringify(L).includes("التعارضات؟")) errs.push("B11: سجل التدقيق يحمل نص السؤال");
     await shot(p, "ia-mac-b11.png"); await ctx.close(); }
 
+  /* ---- مراسلات وثيقة: دوال B12 (قراءة فقط) خلف فحص التوفر، ولا تُرسل نتائجها إلى Copilot ---- */
+  { const { ctx, p } = await open(1440, 900, "mac-b12");
+    await p.click("#ia-btn"); await p.waitForTimeout(200);
+    const off = await ask(p, "الكتب اللي ما انرد عليها"); if (!/غير مفعّلة بعد/.test(off.text)) errs.push("B12 غير مطبّقة: لم يُذكر عدم التوفر صراحة");
+    await p.evaluate(() => { const D = window.__DB; D.rpcFns = Object.assign(D.rpcFns || {}, {
+      wqx_available: () => ({ v:"B12", mode:"read" }),
+      wqx_q_unanswered: a => { D.wqArg = a; return [{ id:"w7102", no:"2612-7102", subj:"طلب إفادة عن نشاط دعوي", date:"2026-12-01", days:9 }]; },
+      wqx_q_today: () => [{ id:"w7110", no:"2612-7110", subj:"رد على طلب دورة", dir:"وارد", outcome:"موافقة", confirmed:false }] }); });
+    await p.evaluate(() => { IA.wqx = undefined; });
+    const un = await ask(p, "الكتب اللي ما انرد عليها");
+    if (!un.rows || !/2612-7102/.test(un.text)) errs.push("B12: طلباتنا بلا رد لم تُعرض"); if ((await p.evaluate(() => window.__DB.wqArg?.p_days)) !== 7) errs.push("B12: p_days لم يُمرَّر");
+    const td = await ask(p, "شنو وصل من وثيقة اليوم؟");
+    if (!/غير مؤكد/.test(td.text) || !/استنتاج آلي/.test(td.text)) errs.push("B12: النتيجة غير المؤكدة بلا تنبيه أنها استنتاج آلي");
+    await shot(p, "ia-mac-b12.png");
+    await p.evaluate(() => document.querySelector("#ia .ia-a:last-of-type tr[data-iarow]")?.click()); await p.waitForTimeout(300);
+    await p.evaluate(() => { try { closeDrawer(); } catch (_) {} if (!IA.open) iaToggle(true); });
+    await ask(p, "صغ خطاب متابعة للجهة");
+    await p.locator("#ia .ia-a").last().locator("[data-iacpgo]").click(); await p.waitForTimeout(300);
+    const clip = await p.evaluate(() => window.__clip || "");
+    if (/2612-71|وثيقة اليوم|رد على طلب/.test(clip)) errs.push("B12: نتائج وثيقة وصلت إلى نص Copilot");
+    await ctx.close(); }
+
   /* ---- ماك 1440 داكن ---- */
   { const { ctx, p } = await open(1440, 900, "mac-dark", true);
     await p.click("#ia-btn"); await p.waitForTimeout(200); await shot(p, "ia-mac-dark-welcome.png");

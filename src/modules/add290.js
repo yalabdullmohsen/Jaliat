@@ -60,6 +60,13 @@ const IA_C = {
   remind:["ذكرني","تذكير","نبهني","فكرني"],
   assign:["اسند","سند","وزع","كلف","تكليف","اسناد"],
   msg:["مراسله","رساله","بلغ","ابلغ","راسل"],
+  wq:["وثيقه","كتاب","كتب","الكتب","مراسلات","المراسلات","الوارد","وارد","صادر","خطابات"],
+  reply:["رد","ردود","الرد","الردود","انرد","يرد","ردوا","جواب"],
+  noreply:["بلا رد","ما انرد","ما ردوا","لم يرد","بدون رد","ما جانا رد"],
+  cond:["شروط","شرط","الشروط"],
+  complete:["استكمال","يستكمل","استيفاء","نواقص الرد"],
+  approval:["موافقه","موافقات","الموافقه","الموافقات"],
+  arrived:["وصل","وصلت","ورد","وردت","جديد","الجديد","تحدث"],
 };
 const IA_CS = Object.fromEntries(Object.entries(IA_C).map(([k, L]) => [k, L.map(iaNorm)]));
 /* أي مفاهيم في النص (عبارات كاملة أو كلمات بعد التطبيع أو الجذع) */
@@ -80,6 +87,13 @@ const IA_INTENTS = [
   { id:"head_wait", t:"المعاملات التي تحتاج رئيس القسم", w:{ head:3, tx:2 }, min:3, ex:"المعاملات التي تحتاج رئيس القسم" },
   { id:"reward_gaps", t:"نواقص كشف المكافآت", w:{ reward:3, missing:2, khatib:1 }, min:4, ex:"نواقص كشف المكافآت" },
   { id:"missing", t:"البيانات الناقصة", w:{ missing:3, data:2, act:1 }, min:3, ex:"البيانات الناقصة" },
+  /* مراسلات وثيقة (دوال B12 للقراءة، خلف فحص توفر) */
+  { id:"wq_today", t:"ما وصل من وثيقة اليوم", w:{ wq:3, today:2, arrived:1 }, min:5, ex:"شنو وصل من وثيقة اليوم؟" },
+  { id:"wq_unanswered", t:"طلباتنا بلا رد", w:{ noreply:4, wq:2, reply:1 }, min:4, ex:"الكتب اللي ما انرد عليها" },
+  { id:"wq_overdue", t:"المراسلات المتأخرة", w:{ wq:3, late:2 }, min:5, ex:"الكتب المتأخرة" },
+  { id:"wq_needs", t:"ردود تطلب استكمالًا", w:{ complete:3, reply:1, wq:1 }, min:3, ex:"الردود اللي تطلب استكمال" },
+  { id:"wq_expiring", t:"موافقات تنتهي قريبًا", w:{ approval:3, renew:2 }, min:5, ex:"الموافقات اللي تنتهي قريب" },
+  { id:"wq_cond", t:"شروط الموافقة", w:{ cond:3, approval:1 }, min:3, ex:"شنو شروط هذه الموافقة؟" },
 ];
 const IA_ROUTES = { data:"بيانات إنجاز", kb:"قاعدة المعرفة", copilot:"Microsoft Copilot (انتقال)", draft:"مسودة إجراء", help:"مساعد إنجاز" };
 /* التوجيه: يعيد { route, intent, score, kind } */
@@ -302,6 +316,34 @@ const IA_TOOLS = {
 async function iaMonthData(){ if (!(typeof SR === "object" && SR.loaded) && typeof srLoad === "function") { try { await srLoad(); } catch (e) { logErr("ia:srLoad", e); } }
   return { E:S.E || [], permits:S.permits || [], reqs:S.reqs || [], tasks:S.tasks || [], sermons:typeof SR === "object" && SR.loaded ? [...SR.rows.values()] : null }; }
 /* أدوات B11 تحل محل المحلية عند توفرها (نفس الشكل)؛ المبالغ لا تأتي إلا لمن reward_can_amount (يفرضه الخادم) */
+/* ---- مراسلات وثيقة: دوال الدفعة B12 (قراءة فقط، معزولة بقسم المستخدم)؛ لا تُرسل نتائجها إلى Copilot أبدًا ---- */
+async function iaWqx(){ if (IA.wqx !== undefined && IA.wqx !== null) return IA.wqx;
+  try { const { data, error } = await sb.rpc("wqx_available"); IA.wqx = !error && data && data.v ? data : false; } catch (e) { logErr("ia:wqx", e); IA.wqx = false; }
+  return IA.wqx; }
+const IA_WQ_NOTE = "النتيجة غير المؤكدة استنتاج آلي من نص الرد، وليست قرارًا رسميًا.";
+const iaWqRow = r => ({ _tok:r.id ? "wq:" + r.id : "", no:r.no || "—", subj:r.subj || "—", d:r.date ? fmt(String(r.date).slice(0, 10)) : r.expires ? fmt(String(r.expires).slice(0, 10)) : "—",
+  days:r.days ?? "—", out:r.outcome ? r.outcome + (r.confirmed === false ? " (غير مؤكد)" : "") : "—", dir:r.dir || "—" });
+async function iaWqTool(intent, c){
+  const W = await iaWqx(), base = { noCp:true, src:[iaSrc("وثيقة (دوال القراءة B12)", "watheqa")] };
+  if (!W) return iaA(IA_INTENTS.find(x => x.id === intent)?.t || "مراسلات وثيقة", { ...base, empty:"أدوات استعلام وثيقة غير مفعّلة بعد على الخادم، فلا تتوفر هذه البيانات الآن. راجع صفحة وثيقة مباشرة." });
+  const call = async (fn, args) => { const { data, error } = await sb.rpc(fn, args || {}); if (error) { if (error.code === "42501") throw new Error("حسابك غير مخوّل أو لم يُحدد القسم"); throw error; } return data; };
+  const tbl = (L, cols, title, lines, empty) => { const rows = (Array.isArray(L) ? L : []).map(iaWqRow), unc = (L || []).some(r => r && r.confirmed === false);
+    return iaA(title, { ...base, lines:[...(lines || []), ...(unc ? [IA_WQ_NOTE] : [])], table:rows.length ? { cols, rows } : null, empty:rows.length ? "" : empty }); };
+  if (intent === "wq_today") { const L = await call("wqx_q_today"); return tbl(L, [["no","الرقم"],["subj","الموضوع"],["dir","الاتجاه"],["out","النتيجة"]], "ما وصل أو تحدّث في وثيقة اليوم", [`${arCount((L || []).length, "كتاب")} اليوم.`], "لم يصل شيء اليوم."); }
+  if (intent === "wq_unanswered") { const L = await call("wqx_q_unanswered", { p_days:7 }); return tbl(L, [["no","الرقم"],["subj","الموضوع"],["d","التاريخ"],["days","منذ (يوم)"]], "طلباتنا بلا رد منذ 7 أيام فأكثر", [`${arCount((L || []).length, "كتاب")} بلا رد.`], "لا طلبات بلا رد."); }
+  if (intent === "wq_overdue") { const L = await call("wqx_q_overdue"); return tbl(L, [["no","الرقم"],["subj","الموضوع"],["d","التاريخ"],["days","منذ (يوم)"]], "المراسلات المتأخرة", [`${arCount((L || []).length, "كتاب")} تجاوز حد المتأخرات.`], "لا مراسلات متأخرة."); }
+  if (intent === "wq_needs") { const L = await call("wqx_q_needs_completion"); return tbl(L, [["no","الرقم"],["subj","الموضوع"],["out","النتيجة"]], "ردود تطلب استكمالًا أو تعديلًا", [], "لا ردود تطلب استكمالًا."); }
+  if (intent === "wq_expiring") { const L = await call("wqx_q_expiring", { p_days:14 }); return tbl(L, [["no","الرقم"],["subj","الموضوع"],["d","تنتهي"]], "موافقات تنتهي خلال 14 يومًا", [], "لا موافقات تنتهي قريبًا."); }
+  if (intent === "wq_cond") { const id = c.ent && /^wq/.test(c.ent.kind || "") ? String(c.ent.id || "") : "";
+    if (!id) return iaA("شروط الموافقة", { ...base, empty:"افتح كتاب الموافقة في وثيقة ثم اسأل عن شروطه." });
+    const r = await call("wqx_q_conditions", { p_doc:id }) || {}, C = Array.isArray(r.conditions) ? r.conditions : [];
+    return iaA(`شروط الموافقة ${r.no || ""}`.trim(), { ...base, lines:[r.outcome ? "النتيجة: " + r.outcome : "", r.expires ? "تنتهي: " + fmt(String(r.expires).slice(0, 10)) : ""].filter(Boolean),
+      table:C.length ? { cols:[["text","الشرط"],["src","المصدر"],["page","الصفحة"]], rows:C.map(x => ({ _tok:"wq:" + id, text:x.text || "—", src:x.src || "—", page:x.page ?? "—" })) } : null, empty:C.length ? "" : "لا شروط مسجلة لهذه الموافقة." }); }
+  if (intent === "wq_act") { const r = await call("wqx_q_act_approval", { p_act:String(c.ent.id) }) || {}, R = Array.isArray(r.replies) ? r.replies : [];
+    const rows = R.map(x => ({ _tok:"wq:" + x.id, no:x.no || "—", d:x.date ? fmt(String(x.date).slice(0, 10)) : "—", out:(x.outcome || "—") + (x.confirmed === false ? " (غير مؤكد)" : "") }));
+    return iaA("هل وردت موافقة على هذا النشاط؟", { ...base, lines:[r.found ? (rows.length ? `وُجد كتاب الطلب ${r.doc?.no || ""} و${arCount(rows.length, "رد")}.` : `وُجد كتاب الطلب ${r.doc?.no || ""} ولم يرد عليه رد بعد.`) : "لم يُعثر على كتاب طلب مرتبط بهذا النشاط.", r.note || "", ...(R.some(x => x.confirmed === false) ? [IA_WQ_NOTE] : [])].filter(Boolean),
+      table:rows.length ? { cols:[["no","الرد"],["d","التاريخ"],["out","النتيجة"]], rows } : null }); }
+  return null; }
 const IA_B11_MAP = { renew:"renew", permits_late:"permits_late", conflicts:"conflicts", kh_rank:"khatib_rank", dist:"comm_dist", missing:"missing_data", head_wait:"head_wait", month:"month_stats" };
 async function iaData(intent, q){
   const fn = IA_B11_MAP[intent];
@@ -326,12 +368,15 @@ const IA_SUG = {
   comms:["توزيع الأنشطة على الجاليات"],
   fix:["البيانات الناقصة"],
   watheqa:["المعاملات التي تحتاج رئيس القسم", "كيف أرد على كتاب وثيقة؟"],
+  _wq:["شنو وصل من وثيقة اليوم؟", "الكتب اللي ما انرد عليها", "الموافقات اللي تنتهي قريب"],
 };
 function iaCtx(){ let c = { view:S.view, title:(typeof TITLES === "object" && TITLES[S.view]) || S.view || "", ent:null };
   try { if (typeof axCtx === "function") c = axCtx(); } catch (e) { logErr("ia:ctx", e); }
   const line = c.ent ? (c.ent.kind === "dom" ? (c.ent.title || "سجل مفتوح") : c.ent.spec?.head?.(c.ent.rec) || "") : "";
   return { ...c, line }; }
 function iaSuggest(c){ const L = [...(IA_SUG[c.view] || IA_SUG.home)];
+  if (IA.wqx && c.view === "watheqa") L.unshift(...IA_SUG._wq);
+  if (IA.wqx && c.ent?.kind === "act") L.unshift("هل وردت موافقة على هذا النشاط؟");
   if (c.ent) L.unshift("لخّص هذا السجل", "ما الخطوة التالية لهذا السجل؟");
   if (S.admin && !L.includes("المعاملات التي تحتاج رئيس القسم")) L.push("المعاملات التي تحتاج رئيس القسم");
   L.push("صغ خطاب شكر لمنسق الجالية");
@@ -355,7 +400,7 @@ async function iaCpCfg(){ if (Date.now() - IA.cp.at < 6e4) return IA.cp;
   IA.cp = { url:(typeof AGT === "object" && AGT.url) || (typeof AGT_CHAT === "string" ? AGT_CHAT : "https://m365.cloud.microsoft/chat/"), proj:typeof agpIsProj === "function" ? !!agpIsProj() : false, set:!!(typeof AGT === "object" && AGT.url), at:Date.now() };
   return IA.cp; }
 /* السياق المسموح: السؤال بعد المرشح + اسم الشاشة + نوع السجل فقط (بلا قيم) + آخر نتيجة داخلية كأعداد فقط */
-function iaCpPack(q, c){ const r = iaRed(q, false), last = [...IA.msgs].reverse().find(m => m.role === "a" && m.ans?.route === "data");
+function iaCpPack(q, c){ const r = iaRed(q, false), last = [...IA.msgs].reverse().find(m => m.role === "a" && m.ans?.route === "data" && !m.ans.noCp);
   const ctx = [`الشاشة الحالية في نظام إنجاز: ${c.title}`];
   if (c.ent) ctx.push(`السجل المفتوح: ${c.ent.kind === "dom" ? "سجل" : c.ent.spec?.label || "سجل"} (التفاصيل غير مرفقة لحمايتها)`);
   if (last?.ans?.table) ctx.push(`آخر نتيجة داخلية: «${last.ans.title}» بعدد ${arCount(last.ans.table.rows.length, "سجل")} (الأرقام فقط، بلا أسماء)`);
@@ -383,7 +428,9 @@ async function iaAnswer(q){ const c = iaCtx(), n = iaNorm(q);
   if (c.ent && /لخص|ملخص/.test(n) && /السجل|هذا|هذي|هذه/.test(n) && typeof axSummary === "function") return iaFromAx(axSummary(c));
   if (c.ent && /الخطوه|التاليه|بعدين|وش اسوي/.test(n) && typeof axNext === "function") return iaFromAx(axNext(c));
   if (IA.att && /ملف|المرفق|استخرج|حلل/.test(n)) return { route:"draft", title:"تحليل الملف داخل إنجاز", draft:{ kind:"file" }, lines:[`الملف «${IA.att.name}» يُحلل محليًا في جهازك (نص، PDF، صورة، Word، Excel) بأداة الاستخراج القائمة، ولا يُرسل لأي خدمة.`], src:[iaSrc("صندوق المرفقات")] };
+  if (c.ent && c.ent.kind === "act" && /موافق/.test(n) && /(ورد|وصل|جات|جت|هل|في)/.test(n)) return await iaWqTool("wq_act", c);
   const r = iaRoute(q, { today:iaToday() });
+  if (r.route === "data" && /^wq_/.test(r.intent)) return await iaWqTool(r.intent, c);
   if (r.route === "data") return await iaData(r.intent, q);
   if (r.route === "draft") return iaDraft(r.intent, q) || iaHelp();
   if (r.route === "copilot") { await iaCpCfg(); const p = iaCpPack(q, c); return { route:"copilot", title:"هذا السؤال يناسب Microsoft Copilot", cp:{ text:p.text, hits:p.hits, opened:false, reply:"" },
@@ -419,7 +466,7 @@ function iaMount(){ if ($("#ia")) return;
   document.body.classList.add("ia-on"); }
 function iaToggle(on, q){ iaMount(); IA.open = on == null ? !IA.open : !!on; const p = $("#ia"), b = $("#ia-btn"); if (!p) return;
   p.hidden = !IA.open; b?.setAttribute("aria-expanded", IA.open ? "true" : "false"); document.body.classList.toggle("ia-open", IA.open); document.body.classList.toggle("ia-wide", IA.open && IA.wide);
-  if (IA.open) { if (!IA.conv) IA.conv = "c" + Date.now().toString(36); iaPaint(); iaVV(); if (q) iaAsk(q); else if (!iaMobile()) setTimeout(() => $("#ia-q")?.focus(), 40); }
+  if (IA.open) { if (!IA.conv) IA.conv = "c" + Date.now().toString(36); if (IA.wqx === undefined) { IA.wqx = null; iaWqx().then(w => { if (w && IA.open && !IA.msgs.length && !IA.side) iaPaint(); }, e => logErr("ia:wqx", e)); } iaPaint(); iaVV(); if (q) iaAsk(q); else if (!iaMobile()) setTimeout(() => $("#ia-q")?.focus(), 40); }
   else { iaHistSave(); b?.focus(); } }
 function iaMsgHTML(m, i){
   if (m.role === "u") return `<div class="ia-m ia-u"><p>${esc(m.text)}</p></div>`;
