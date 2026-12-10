@@ -77,8 +77,8 @@ test("عيّنة HTML: لا يبقى أي نص ظاهر ولا قيمة حقل،
 test("upload-check.js في Edge نسخة مطابقة حرفيًا لملف المتصفح والبوابة (لا نسختان مختلفتان)", () => {
   assert.equal(fs.readFileSync(path.join(ROOT, "supabase/functions/_shared/upload-check.js"), "utf8"), fs.readFileSync(path.join(ROOT, "upload-check.js"), "utf8"));
 });
-test("watheqa-ingest v15: يكمل بالمسار القديم إن غابت B12، ولا يعيد نص خطأ قاعدة البيانات", () => {
-  const src = fs.readFileSync(path.join(ROOT, "supabase/functions/watheqa-ingest/index.ts"), "utf8");
+test("watheqa-ingest v15/v16: يكمل بالمسار القديم إن غابت B12، ولا يعيد نص خطأ قاعدة البيانات", () => {
+  const src = fs.readFileSync(path.join(ROOT, "supabase/functions/watheqa-ingest/index.ts"), "utf8") + fs.readFileSync(path.join(ROOT, "supabase/functions/_shared/wq_ingest.ts"), "utf8");
   assert.match(src, /PGRST202/); assert.match(src, /mode === "primary"/); assert.match(src, /sanitizeProbe/);
   assert.ok(!/new Response\(String\(e\)/.test(src), "لا يُعاد String(e) للمتصل");
   assert.ok(!/console\.(log|error)\([^)]*(body|subj|docs)\b/.test(src), "لا يُسجَّل محتوى كتاب");
