@@ -1,4 +1,4 @@
-// v314 (reply-intel): حكم «نتيجة الرد» لكل كتاب صادر في قائمة وثيقة ونافذة الكتاب، في Chromium حقيقي ببيانات اصطناعية (seed.js) وخادم وهمي (fake.js).
+// v314/v315 (reply-intel ثم محرك فهم المراسلات): حكم «نتيجة الرد» لكل كتاب صادر في قائمة وثيقة ونافذة الكتاب، في Chromium حقيقي ببيانات اصطناعية (seed.js) وخادم وهمي (fake.js).
 // صور 390×844 و1440×900 فاتح وداكن. التشغيل: node tools/e2e/reply-intel.e2e.js [مجلد الصور، الافتراضي /tmp/reply-intel-shots]
 const path = require("node:path"), http = require("node:http"), fs = require("node:fs");
 const { chromium } = require(process.env.PW || "/opt/npm-tools/node_modules/playwright");
@@ -16,7 +16,9 @@ const DOCS = "window.__DB.watheqa_docs = " + JSON.stringify([
   O("990004", "2611-9004", "17/11/2026", tr("نعتذر عن الحجز لوجود مسابقة في نفس التاريخ")),
   O("990005", "2611-9005", "18/11/2026", tr("يرجى إرفاق موافقة السيد الوكيل على حجز المسرح")),
   O("990006", "2611-9006", "19/11/2026", ""), I("990106", "2611-9006-02", "24/11/2026", "990006", "ref", "ردًا على كتابكم رقم (9006 - 2611) نفيدكم بأنه لا مانع من تجديد الدروس بشرط التنسيق مع إمام المسجد والالتزام بتعاميم الوزارة.", { refs:["2611-9006"], approval:true, kind:"موافقة" }),
-  O("990007", "2611-9007", "20/11/2026", "", { body:"نرجو التكرم بالموافقة على إقامة دروس دينية للجالية الفلبينية" }), I("990107", "2611-9907", "25/11/2026", "990007", "match", "نعتذر لعدم إمكانية حجز القاعة لعدم جاهزيتها.")
+  O("990007", "2611-9007", "20/11/2026", "", { body:"نرجو التكرم بالموافقة على إقامة دروس دينية للجالية الفلبينية" }), I("990107", "2611-9907", "25/11/2026", "990007", "match", "نعتذر لعدم إمكانية حجز القاعة لعدم جاهزيتها."),
+  O("990008", "2611-9008", "21/11/2026", tr("لا مانع من التجديد")), I("990108", "2611-9008-02", "28/11/2026", "990008", "thread", "ردًا على كتابكم رقم (9008 - 2611) نفيدكم بعدم موافقة الإدارة على طلبكم لعدم توفر المسجد.", { refs:["2611-9008"], kind:"رفض" }),
+  O("990009", "2611-9009", "22/11/2026", tr("يرجى تعديل اسم المسجد حيث لا يوجد مسجد بهذا الاسم"))
 ]) + ";";
 
 (async () => {
@@ -41,22 +43,28 @@ const DOCS = "window.__DB.watheqa_docs = " + JSON.stringify([
     await ctx.close();
   };
   const shot = async (p, f) => { const file = path.join(OUT, f); await p.screenshot({ path: file, fullPage: false }); shots.push(file); };
-  const WANT = { "990001":"لم يصل الرد", "990002":"وصل: موافقة", "990003":"موافقة جزئية", "990004":"اعتذار/رفض", "990005":"طلب استكمال", "990006":"موافقة مشروطة", "990007":"رد محتمل بالتشابه" };
+  const WANT = { "990001":"لم يصل الرد", "990002":"موافقة", "990003":"موافقة جزئية", "990004":"اعتذار", "990005":"مطلوب استكمال", "990006":"موافقة مشروطة", "990007":"بحاجة لمراجعة", "990008":"قرارات متعارضة", "990009":"مطلوب تعديل" };
   for (const [w, h] of [[1440, 900], [390, 844]]) for (const dark of [false, true]) await run(w, h, `ri-${w}`, "x", dark, async p => {
     const t = dark ? "dark" : "light";
     const got = await p.evaluate(ids => Object.fromEntries(ids.map(id => [id, wqStateView(wqById(id), wqIndex())[0]])), Object.keys(WANT));
     for (const [id, want] of Object.entries(WANT)) if (!String(got[id]).startsWith(want)) errs.push(`${w}: ${id} = «${got[id]}» والمتوقع «${want}…»`);
     /* مسار الموافقات: الجزئية والرفض لا تُعدّ موافقة تلقائية */
-    const wf = await p.evaluate(() => ["990002", "990003", "990004"].map(id => wqState(wqById(id), wqIndex())[1]));
-    if (wf[1] === "ok" || wf[2] === "ok") errs.push(`${w}: مسار الموافقات عدّ الجزئي أو الرفض موافقة ${wf}`);
+    const wf = await p.evaluate(() => ["990002", "990003", "990004", "990007", "990008"].map(id => wqState(wqById(id), wqIndex())[1]));
+    if (wf.slice(1).includes("ok")) errs.push(`${w}: مسار الموافقات عدّ الجزئي أو الرفض أو الغامض موافقة ${wf}`);
     const list = p.locator(".wq-list"); if (await list.count()) { await list.first().scrollIntoViewIfNeeded(); await p.waitForTimeout(300); await shot(p, `reply-list-${w}-${t}.png`);
-      const txt = await list.first().innerText(); for (const k of ["لم يصل الرد", "موافقة جزئية", "اعتذار/رفض", "طلب استكمال", "موافقة مشروطة"]) if (!txt.includes(k)) errs.push(`${w}: القائمة بلا «${k}»`); }
+      const txt = await list.first().innerText(); for (const k of ["لم يصل الرد", "موافقة جزئية", "اعتذار", "مطلوب استكمال", "موافقة مشروطة"]) if (!txt.includes(k)) errs.push(`${w}: القائمة بلا «${k}»`); }
     else errs.push(`${w}: لا قائمة كتب`);
-    for (const id of ["990003", "990006", "990007", "990001"]) { await p.evaluate(i => wqForm(i), id); await p.waitForTimeout(500);
-      const bx = p.locator(".drawer-b .wri"); if (!(await bx.count())) { errs.push(`${w}: لا صندوق نتيجة الرد في ${id}`); continue; }
-      if (!dark || id === "990003") await shot(p, `reply-drawer-${id}-${w}-${t}.png`);
-      const bt = await bx.innerText(); if (!bt.includes(WANT[id])) errs.push(`${w}: صندوق ${id}: ${bt.slice(0, 80)}`);
-      if (id === "990007" && !(await p.locator('.drawer-b .wri [data-wq="990107"]').count())) errs.push("لا زر للرد المحتمل");
+    /* الفلاتر الذكية في مركز المراسلات */
+    const fb = p.locator('.rx-filters [data-wqxbox="rx_part"]'); if (!(await fb.count())) errs.push(`${w}: لا فلاتر ذكية`);
+    else { await fb.click(); await p.waitForTimeout(600); const lt = await p.locator(".wqx-list").first().innerText().catch(() => ""); if (!lt.includes("طلب تصريح")) errs.push(`${w}: فلتر «جزئيًا» فارغ`);
+      await p.locator(".rx-filters").first().scrollIntoViewIfNeeded(); await shot(p, `reply-filters-${w}-${t}.png`); }
+    for (const id of ["990003", "990006", "990007", "990008", "990001"]) { await p.evaluate(i => wqForm(i), id); await p.waitForTimeout(500);
+      const bx = p.locator(".drawer-b .rx"); if (!(await bx.count())) { errs.push(`${w}: لا لوحة نتيجة الرد في ${id}`); continue; }
+      if (await p.locator(".drawer-b .wri").count()) errs.push(`${w}: صندوق قديم مكرر في ${id}`);
+      if (["990003", "990008"].includes(id)) { await p.locator(".drawer-b .rx-d summary").first().click().catch(() => {}); await p.waitForTimeout(200); }
+      if (!dark || ["990003", "990008"].includes(id)) await shot(p, `reply-drawer-${id}-${w}-${t}.png`);
+      const bt = await bx.innerText(); if (!bt.includes(WANT[id])) errs.push(`${w}: لوحة ${id}: ${bt.slice(0, 80)}`);
+      if (id === "990007" && !(await p.locator('.drawer-b .rx [data-wq="990107"]').count())) errs.push("لا زر للرد المحتمل");
       await p.evaluate(() => closeDrawer()); await p.waitForTimeout(200); }
     const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (over > 2) errs.push(`تمرير أفقي ${over}px (${w}, ${t})`);
   });
