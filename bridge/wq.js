@@ -41,7 +41,15 @@
     return [...document.querySelectorAll(".wq-chip-name")].map(x => x.innerText.trim()).join("، ");
   }
 
+  // v2.9: نص الكتاب يُنظَّف قبل إدراجه في محرر وثيقة: Jodit في سياق الصفحة لا تراه الإضافة فيُدرج بـ innerHTML،
+  // فتُزال الوسوم الفعّالة وسمات on* وروابط javascript: حتى لا ينفّذ نص كتاب شيفرة داخل وثيقة.
+  const clean = h => { const d = new DOMParser().parseFromString("<body>" + String(h || "") + "</body>", "text/html");
+    d.querySelectorAll("script,iframe,frame,object,embed,link,meta,base,form,input,button,textarea,select,style,svg,math,template").forEach(e => e.remove());
+    d.querySelectorAll("*").forEach(e => { for (const a of [...e.attributes]) { const n = a.name.toLowerCase(), v = a.value.replace(/[\s\u0000-\u001f]/g, "").toLowerCase();
+      if (n.startsWith("on") || n === "srcdoc" || n === "formaction" || (/^(?:href|src|xlink:href|action|background|poster)$/.test(n) && /^(?:javascript|vbscript|data):/.test(v) && !/^data:image\/(?:png|jpe?g|gif);/.test(v))) e.removeAttribute(a.name); } });
+    return d.body.innerHTML; };
   async function setBody(html) {
+    html = clean(html);
     const ed = await waitFor(() => document.querySelector(".jodit-wysiwyg"));
     if (!ed) fail("محرر النص لم يظهر");
     const ta = document.getElementById("Message");
@@ -161,6 +169,9 @@
   // تُنزَّل بجلسة الموظف نفسه وتُرسل للإضافة (sw.js) لترفعها إلى إنجاز؛ يقرأ نصها متصفح الموظف في إنجاز (pdf.js أو OCR).
   const ATT_RE = /attach|download|getfile|\/files?\/|handler=(?:file|att)|\.(?:pdf|jpe?g|png|gif|tiff?|bmp|webp|docx?|xlsx?)(?:[?#]|$)/i;
   const ATT_BUDGET = { left: 0 };
+  const ATT_EXT = /^(?:pdf|jpe?g|png|gif|webp|bmp|tiff?|docx?|xlsx?)$/;
+  const sniff = b => b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46 ? "pdf" : b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 ? "png"
+    : b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff ? "jpg" : b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46 ? "gif" : "";
   const b64 = blob => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(String(f.result).split(",")[1] || ""); f.onerror = rej; f.readAsDataURL(blob); });
   function attLinks(v) {
     const out = new Map(); const add = (u, name) => { if (!u || /^(?:javascript|mailto|#)/i.test(u)) return; let abs; try { abs = new URL(u, location.origin); } catch (_) { return; }
@@ -188,9 +199,12 @@
         const r = await fetch(a.url, { credentials: "include" }); if (!r.ok || /\/Account\/Login/i.test(r.url)) continue;
         const type = (r.headers.get("content-type") || "").split(";")[0].trim();
         if (/text\/html/i.test(type)) continue;
-        const blob = await r.blob(); if (!blob.size || blob.size > 12e6 || blob.size > ATT_BUDGET.left) continue; ATT_BUDGET.left -= blob.size;
+        const blob = await r.blob(); if (!blob.size || blob.size > 12e6 || blob.size > ATT_BUDGET.left) continue;
         const cd = r.headers.get("content-disposition") || "", nm = decodeURIComponent((/filename\*=UTF-8''([^;]+)/i.exec(cd) || /filename="?([^";]+)/i.exec(cd) || [])[1] || "") || a.name || "مرفق";
-        const ext = ((/\.([a-z0-9]{2,5})$/i.exec(nm) || /\.([a-z0-9]{2,5})(?:[?#]|$)/i.exec(a.url) || [])[1] || (/pdf/.test(type) ? "pdf" : /png/.test(type) ? "png" : /jpe?g/.test(type) ? "jpg" : "bin")).toLowerCase();
+        let ext = ((/\.([a-z0-9]{2,5})$/i.exec(nm) || /\.([a-z0-9]{2,5})(?:[?#]|$)/i.exec(a.url) || [])[1] || (/pdf/.test(type) ? "pdf" : /png/.test(type) ? "png" : /jpe?g/.test(type) ? "jpg" : "bin")).toLowerCase();
+        // v2.9: أنواع المستندات والصور فقط؛ ما لا يُعرف امتداده يُفحص بتوقيعه (PDF/PNG/JPEG/GIF)، وغيره لا يُنقل
+        if (!ATT_EXT.test(ext)) { ext = sniff(new Uint8Array(await blob.slice(0, 8).arrayBuffer())); if (!ext) continue; }
+        ATT_BUDGET.left -= blob.size;
         files.push({ path: `${id}/${i + 1}.${ext}`, name: nm.slice(0, 200), type: type || blob.type, size: blob.size, b64: await b64(blob) });
       } catch (_) {}
     }

@@ -26,14 +26,15 @@ test("الجسر: الرقم الفريد لا يتكرر (5000 طلب)", () => 
   const H = hdr(), seen = new Set(); for (let i = 0; i < 5000; i++) seen.add(H("t", "a")["x-nonce"]); assert.equal(seen.size, 5000);
 });
 test("الجسر: طلب الإرسال إلى watheqa-ingest يستعمل الترويسات الجديدة ويعالج 409", () => {
-  assert.match(SW, /let r = await fetch\(s\.job\.url, \{ method: "POST", headers: wqIngestHeaders\(s\.job\.token, s\.job\.anon\), body: payload \}\)/);
-  assert.match(SW, /if \(r\.status === 409\) \{ const h = wqIngestHeaders\(s\.job\.token, s\.job\.anon\); delete h\["x-ts"\]; delete h\["x-nonce"\]; r = await fetch/);
+  // 2.9: الإرسال عبر postRetry بترويسات جديدة لكل محاولة، وإلى INGEST الثابت (لا رابط من الصفحة)
+  assert.match(SW, /let r = await postRetry\(INGEST, \(\) => wqIngestHeaders\(s\.job\.token, s\.job\.anon\), payload\)/);
+  assert.match(SW, /if \(r\.status === 409\) \{ const h = wqIngestHeaders\(s\.job\.token, s\.job\.anon\); delete h\["x-ts"\]; delete h\["x-nonce"\]; r = await fetch\(INGEST/);
   assert.equal((SW.match(/Bearer \$\{s\.job\.token\}/g) || []).length, 1, "رفع المرفقات فقط؛ الكتب عبر wqIngestHeaders");
   assert.doesNotMatch(SW.split("\n").filter(l => !/^\s*\/\//.test(l)).join("\n"), /x-sig|x-key|watheqa_ingest/, "لا رمز مشترك في كود الجسر");
 });
-test("الإصدار 2.8.0 في manifest وpage.js، وZIP التوزيع يطابق مجلد bridge", () => {
-  assert.equal(JSON.parse(fs.readFileSync(path.join(ROOT, "bridge/manifest.json"), "utf8")).version, "2.8.0");
-  assert.match(fs.readFileSync(path.join(ROOT, "bridge/page.js"), "utf8"), /copilotBridgeV = "2\.8"/);
+test("الإصدار 2.9.0 في manifest وpage.js، وZIP التوزيع يطابق مجلد bridge", () => {
+  assert.equal(JSON.parse(fs.readFileSync(path.join(ROOT, "bridge/manifest.json"), "utf8")).version, "2.9.0");
+  assert.match(fs.readFileSync(path.join(ROOT, "bridge/page.js"), "utf8"), /copilotBridgeV = "2\.9"/);
   const z = fs.readFileSync(path.join(ROOT, "jaliyat-copilot.zip"));
   for (const f of ["sw.js", "manifest.json", "page.js", "wq.js", "copilot.js"]) { // يقرأ مدخلات ZIP المحلية مباشرة
     const name = Buffer.from("jaliyat-copilot/" + f); let i = z.indexOf(name), found = false;
