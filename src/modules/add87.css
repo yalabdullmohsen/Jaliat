@@ -3,7 +3,7 @@
 .wk-h{white-space:nowrap}
 @media (max-width:700px){.panel-h:has(.wk-h){flex-direction:column;align-items:flex-start}.wk-lg{flex-direction:row;flex-wrap:wrap;gap:4px 12px;margin:0!important}}
 /* بطاقات الأيام كاملة بلا قص: 4 ثم 3 على الجوال، 7 في صف واحد من 768 فأعلى */
-.week{overflow:visible!important}
+@media (min-width:761px){.week{overflow:visible!important}}
 @media (max-width:760px){.week{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 @media (min-width:761px){.week{grid-template-columns:repeat(7,minmax(0,1fr))!important}}
 .wd{min-width:0;padding:10px 8px!important}

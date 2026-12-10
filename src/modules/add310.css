@@ -1,0 +1,16 @@
+/* v310 (التحقق بعد النشر): قاعدتان عامتان للتخطيط
+   1) الشريط العلوي لا يتجاوز عرض الشاشة: حتى 1100px يتقلّص العنوان بنقاط (…) وزر «مساعد إنجاز» أيقونة فقط، فلا يُقصّ آخر زر
+      (كان زر «أضف مقترحًا» يُقصّ 11 إلى 17px في «المستخدمون والصلاحيات» و«الالتزامات» على 768). الحاسوب الواسع بلا تغيير.
+   2) شريط «الأيام السبعة القادمة» على الجوال يتمرر أفقيًا داخل لوحته (كان add87 يفرض overflow:visible فتُقصّ أربعة أيام بلا وصول؛
+      صار ذلك القيد للحاسوب فقط في add87.css). */
+:root body header.top>#title{min-width:0;max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:1100px){
+  :root body header.top>#title{flex:0 .2 auto;min-width:4em}
+  :root body header.top .ia-btn{width:36px;padding:0;justify-content:center}
+  :root body header.top .ia-btn span{display:none}
+}
+@media (max-width:760px){
+  :root body header.top>#title{flex-shrink:1}
+  .panel .week{overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
+  .panel .week>*{scroll-snap-align:start}
+}
