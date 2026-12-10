@@ -9,9 +9,12 @@
 //     settings.wqx_cfg.require_sig = true يرفض x-key بلا توقيع (بعد تحديث المرسل). nonce يُقبل في المسار بجلسة المستخدم أيضًا.
 //   * عيّنة المرفق المجهول (att_probe) تُنظَّف من كل نص ظاهر قبل حفظها (بنية الوسوم والأصناف والروابط فقط).
 //   * الأخطاء ترد برمز عام ومعرّف قصير بلا نص قاعدة البيانات، ولا يُسجَّل محتوى أي كتاب.
+// v16 (B12q، 10/12/2026): primary يعالج بدفعات صغيرة بميزانية وقت (runPrimary) بدل wqx_process(500) مرة واحدة، والبقية لـ pg_cron؛
+//   منطق ترويسات الجسر 2.8 وتصنيف خطأ السجل الخام مفصولان في _shared/wq_ingest.ts ومختبران في Node.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { verifySig, sha256Hex } from "../_shared/wq_sig.ts";
 import { sanitizeProbe } from "../_shared/wq_text.ts";
+import { userNonce, rawError, runPrimary } from "../_shared/wq_ingest.ts";
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, x-key, x-ts, x-nonce, x-sig, authorization, apikey", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const REL = /جالي|البنغال|الارد|الأرد|الاوردو|الأوردو|الفلبين|الهند|كيرل|مهتد|بعوث|علمني|البلاغ|النيبال|سيريلانك|الأفغان|الافغان|الصين|اندونيس|الاندونيس|الباكستان|التاميل|المالايالام|الفارسي|وافد|تحويل خطبة|غير الناطقين|ترجمة خطبة|خطبة الجمعة|حجز قاعة|حلقة|دروس|درس |التعريف بالإسلام|الإسلامي الكويتي|فصول/;
@@ -67,8 +70,7 @@ async function caller(req: Request, body: string): Promise<Who | null> {
   const { data: p } = await sb.from("profiles").select("role,active,dept").eq("id", u.user.id).maybeSingle();
   const dept = JL_SECS.includes(p?.dept) ? p.dept : "com_m";
   if (!(p?.active && ["admin", "editor"].includes(p.role))) return null;
-  const n = h.nonce && /^[A-Za-z0-9_-]{16,80}$/.test(h.nonce) && h.ts ? h.nonce : undefined;
-  return { via: "user", user: u.user.id, dept, nonce: n, ts: n ? new Date(/^\d+$/.test(h.ts!) ? +h.ts! : Date.parse(h.ts!)) : undefined };
+  return { via: "user", user: u.user.id, dept, ...userNonce(h) };
 }
 
 // ---------- المسار القديم (v13/v14) كما هو، يعمل في وضع shadow ----------
@@ -135,18 +137,20 @@ Deno.serve(async (req) => {
     const clean = all.map(({ att_files: _f, att_probe: _p, ...d }) => d);
     const r1 = await sb.rpc("wqx_ingest_raw", { p_docs: clean, p_source: who.via, p_dept: who.dept, p_user: who.user ?? null, p_nonce: who.nonce ?? null, p_ts: who.ts?.toISOString() ?? null });
     if (r1.error) {
-      if (r1.error.code === "PGRST202" || r1.error.code === "42883") b12 = false;
-      else if (r1.error.code === "22023" && /إعادة|nonce|طابع/.test(r1.error.message || "")) return fail(409, "replay");
-      else { console.error("wqx_ingest_raw", r1.error.code); b12 = false; } // لا يوقف المسار القديم
+      const k = rawError(r1.error);
+      if (k === "replay") return fail(409, "replay");
+      if (k === "other") console.error("wqx_ingest_raw", r1.error.code); // لا يوقف المسار القديم
+      b12 = false;
     } else raw = r1.data;
     const mode = b12 ? String((await wqxCfg()).mode || "shadow") : "legacy";
 
     // 2) المسار القديم (shadow/legacy) أو معالجة فورية بالطابور (primary)
     let out: Record<string, unknown>;
     if (mode === "primary") {
-      const { data: run, error } = await sb.rpc("wqx_process", { p_limit: 500 });
-      if (error) console.error("wqx_process", error.code); // سيعالجها pg_cron خلال دقيقة
-      out = { n: all.length, run: run ?? null };
+      // دفعات صغيرة بميزانية وقت؛ ما يتبقى (more) يعالجه pg_cron خلال دقيقة
+      const run = await runPrimary(async (l) => await sb.rpc("wqx_process", { p_limit: l }));
+      if (run.error) console.error("wqx_process", run.error);
+      out = { n: all.length, run };
     } else out = await legacy(who, all);
 
     // 3) عيّنة مرفق لم يتعرف عليه الجسر: بنية بلا نصوص (ض14)
