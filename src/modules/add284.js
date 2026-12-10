@@ -30,8 +30,8 @@ function nvLayout(){ const nav = document.getElementById("nav"); if (!nav || doc
   const any = q && [...nav.querySelectorAll("button[data-nav]")].some(b => !b.classList.contains("q-hide") && !b.hidden && !b.classList.contains("vg-off"));
   if (q && !any) { if (!none) { none = document.createElement("div"); none.className = "nv-none"; none.textContent = "لا نتائج في القائمة. جرّب كلمة أخرى أو البحث العام."; nav.querySelector(":scope > .nav-q")?.after(none); } none.hidden = false; } else if (none) none.hidden = true;
   /* الشريط السفلي: عدّاد «الطلبات» من عدّاد القائمة نفسه */
-  const tb = document.querySelector('#tabbar [data-nav="inbox"]'), src = nav.querySelector('button[data-nav="inbox"] .nb');
-  if (tb) { const v = src && !src.hidden ? (src.textContent || "").trim() : ""; let nb = tb.querySelector(".nb"); if (v) { if (!nb) { nb = document.createElement("i"); nb.className = "nb num"; tb.appendChild(nb); } if (nb.textContent !== v) nb.textContent = v; nb.hidden = false; } else if (nb) nb.hidden = true; } }
+  for (const k of ["inbox", "myinbox"]) { const tb = document.querySelector(`#tabbar [data-nav="${k}"]`), src = nav.querySelector(`button[data-nav="${k}"] .nb`);
+  if (tb) { const v = src && !src.hidden ? (src.textContent || "").trim() : ""; let nb = tb.querySelector(".nb"); if (v) { if (!nb) { nb = document.createElement("i"); nb.className = "nb num"; tb.appendChild(nb); } if (nb.textContent !== v) nb.textContent = v; nb.hidden = false; } else if (nb) nb.hidden = true; } } }
 document.addEventListener("click", ev => { const b = ev.target.closest("#nav .nv-more"); if (!b) return; ev.preventDefault(); ev.stopPropagation();
   const st = nvLS.get("nav284", {}) || {}; st[b.dataset.nvmore] = !st[b.dataset.nvmore]; nvLS.set("nav284", st); nvRun(); }, true);
 document.addEventListener("input", ev => { if (ev.target.id === "nav-q") setTimeout(nvRun, 0); });
