@@ -49,19 +49,44 @@ function pkgLazyRead(mk, cols, opt, PKG){
   return P;
 }
 /*/PKG-READ*/
+/*PKG-WRITE*/
+/* v261: الكتابة على sermons بالقاعدة نفسها. الطلب مؤجَّل حتى التنفيذ (ينتظر الفحص الجاري)؛ وإن رُفضت الكتابة بسبب العمود
+   (42501 لصلاحية العمود لا لسياسة الصفوف، أو 42703/PGRST204) وكانت الحمولة أو أعمدة الإرجاع تحمل amount تُعاد مرة واحدة فقط بلا amount
+   ويُثبَّت p09b عند نجاحها. الرفض لا يكتب شيئًا (العبارة ذرّية) فالإعادة آمنة. أي خطأ آخر يعود كما هو، وفشل الإعادة يعيد الخطأ الأصلي. */
+const pkgRlsErr = e => /row-level security/i.test(e?.message || "");
+function pkgLazyWrite(mk, op, rows, opt, PKG){
+  const log = [];
+  const exec = strip => { let q = mk()[op](pkgStripAmt(rows, strip), opt);
+    for (const [m, a] of log) q = m === "select" ? q.select(pkgSelCols(a[0], strip), a[1]) : q[m](...a); return Promise.resolve(q); };
+  const differs = () => JSON.stringify(pkgStripAmt(rows, true)) !== JSON.stringify(rows) || log.some(([m, a]) => m === "select" && pkgSelCols(a[0], true) !== (a[0] == null ? "*" : String(a[0])));
+  const run = async () => {
+    if (PKG.ready && !PKG.probed) { try { await PKG.ready; } catch (e) { /* الفحص الغامض يُعالَج بالإعادة أدناه */ } }
+    const strip = !!PKG.p09b, r = await exec(strip);
+    if (strip || !r || !r.error || !pkgColErr(r.error) || pkgRlsErr(r.error) || !differs()) return r;
+    const r2 = await exec(true); if (!r2 || r2.error) return r;
+    PKG.p09b = true; return r2;
+  };
+  const P = new Proxy({}, { get(_, k){
+    if (k === "then") return (ok, no) => run().then(ok, no);
+    if (k === "catch") return no => run().catch(no);
+    if (k === "finally") return f => run().finally(f);
+    if (typeof k !== "string") return undefined;
+    return (...a) => { log.push([k, a]); return P; }; } });
+  return P;
+}
+/*/PKG-WRITE*/
 
 /* قاعدة عامة: كل قراءة/كتابة على sermons تمر من هنا؛ بعد 09b يُستبعد amount من الأعمدة والحمولات */
 (function(){
   if (typeof sb === "undefined" || sb.__pkg257) return; sb.__pkg257 = true;
   const _from = sb.from.bind(sb);
-  const wrapSel = b => { if (b && typeof b.select === "function") { const s = b.select.bind(b); b.select = (c, o) => s(pkgSelCols(c, PKG.p09b), o); } return b; };
   sb.from = function(t){
     const q = _from(t); if (t !== "sermons" || !q) return q;
     const sel = q.select && q.select.bind(q), up = q.upsert && q.upsert.bind(q), ins = q.insert && q.insert.bind(q), upd = q.update && q.update.bind(q);
     if (sel) q.select = (c, o) => pkgLazyRead(() => _from("sermons"), c, o, PKG);
-    if (up) q.upsert = (r, o) => wrapSel(up(pkgStripAmt(r, PKG.p09b), o));
-    if (ins) q.insert = (r, o) => wrapSel(ins(pkgStripAmt(r, PKG.p09b), o));
-    if (upd) q.update = (r, o) => wrapSel(upd(pkgStripAmt(r, PKG.p09b), o));
+    if (up) q.upsert = (r, o) => pkgLazyWrite(() => _from("sermons"), "upsert", r, o, PKG);
+    if (ins) q.insert = (r, o) => pkgLazyWrite(() => _from("sermons"), "insert", r, o, PKG);
+    if (upd) q.update = (r, o) => pkgLazyWrite(() => _from("sermons"), "update", r, o, PKG);
     return q;
   };
 })();
