@@ -2,6 +2,9 @@
 
 الإصدار الموحد = رقم كاش sw.js. أرقام vNNN أرقام ميزات محجوزة لكل مسار.
 
+## الإصدار 463 — 2026-12-10 (11ed0ba)
+- v310 — إصلاحان عامان للتخطيط من التحقق بعد النشر، رفع الكاش v463
+
 ## الإصدار 460 — 2026-12-10 (b73d020)
 - v293 — حذف محادثات المساعد المحلية عند الخروج وتبديل المستخدم، رفع الكاش v460
 
@@ -224,6 +227,3 @@
 
 ## الإصدار 401 — 2026-12-09 (87d6a22)
 - v211b — personal key for the Sahl script, sensitive-data scan and verified release path
-
-## الإصدار 400 — 2026-12-09 (04aafc4)
-- v211 — temporary khatib Fridays are no longer recorded as delivered automatically; staff confirm them with the fill button
