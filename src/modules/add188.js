@@ -102,5 +102,5 @@ function pinLive(){ if (!S.me || pinCh) return;
 setInterval(() => { if (S.me && !document.hidden && Date.now() - S.pinAt > 85e3) pinSoon(); }, 30e3);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && S.me && Date.now() - S.pinAt > 20e3) pinSoon(); });
 const _boot9s188 = boot9; boot9 = function(){ _boot9s188(); pinLive(); };
-const _after188 = afterRender; afterRender = function(v){ _after188(v); pinBadge(); };
+/* ARC-02: سجل hooks بدل الغلاف (_after188) */ hookOn("afterRender:chain", function(v){ pinBadge(); }, "add188:ar1");
 }

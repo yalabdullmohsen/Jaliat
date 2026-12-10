@@ -146,11 +146,11 @@ document.addEventListener("keydown", ev => {
   if (ev.target.id === "ms-in-q" && ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); $("#ms-form").requestSubmit(); }
   if (ev.target.id === "ms-fq" && ev.key === "Enter") { ev.preventDefault(); msFiles(ev.target.value.trim()); }
 });
-const _afterRender6 = afterRender;
-afterRender = function(v){ _afterRender6(v); if (v !== "copilot") return;
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender6) */
+hookOn("afterRender:chain", function(v){ if (v !== "copilot") return;
   if (msReady() && !MS.app) msInit().then(async () => { if (MS.account) { await msCheckCopilot(); if (S.view === "copilot") render(); } }).catch(e => (logErr("add6", e)));
   const inp = $("#ms-in-q"); if (inp) { inp.addEventListener("input", () => { inp.style.height = "auto"; inp.style.height = Math.min(200, inp.scrollHeight) + "px"; }); if (matchMedia("(min-width:901px)").matches) inp.focus(); }
-  if (MS.chat.length) msScroll(); };
+  if (MS.chat.length) msScroll(); }, "add6:ar1");
 
 function msAdminBox(q){
   const box = $("#ms-pick"); if (!box) return;

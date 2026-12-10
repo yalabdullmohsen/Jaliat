@@ -38,5 +38,5 @@ render = function(){ if (VG_HIDDEN[S.view]) S.view = VG_HIDDEN[S.view];
   view.insertAdjacentHTML("afterbegin", `<div class="vg-bar" role="tablist" aria-label="${esc(g.title)}">${A.map(([k, l]) => `<button type="button" role="tab" aria-selected="${k === S.view}" class="${k === S.view ? "on" : ""}" data-vgtab="${k}">${esc(l)}</button>`).join("")}</div>`);
   const t = $("#title"); if (t && !t.querySelector(".sub")) t.textContent = g.title; return r; };
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-vgtab]"); if (!t) return; go(t.dataset.vgtab); });
-const _afterRender98 = afterRender;
-afterRender = function(v){ _afterRender98(v); vgNav(); };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender98) */
+hookOn("afterRender:chain", function(v){ vgNav(); }, "add98:ar1");

@@ -333,8 +333,8 @@ async function brArm(){
   if (de.dataset.copilotBridge !== "ready") { de.dataset.copilotBridge = "1"; if (st) st.innerHTML = `الجسر لم يستجب، افتح <code dir="ltr">edge://extensions</code> واضغط «Reload» على الجسر ثم <button type="button" class="btn btn-ghost" id="br-retry">أعد المحاولة</button>`; return; }
   if ($("#br-frame") === f) { f.src = f.dataset.src; if (st) st.textContent = "جارٍ تحميل Copilot…"; }
 }
-const _afterRender14 = afterRender;
-afterRender = function(v){ _afterRender14(v); if (v === "copilot" && hasBridge()) brArm(); };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender14) */
+hookOn("afterRender:chain", function(v){ if (v === "copilot" && hasBridge()) brArm(); }, "add14:ar1");
 document.addEventListener("click", ev => { if (ev.target.closest("#br-retry")) { BR.ready = false; BR.primed = false; BR.busy = false; const f = $("#br-frame"); if (f) { f.removeAttribute("src"); f.dataset.src = f.dataset.src || "https://m365.cloud.microsoft/chat/?auth=2"; } brArm(); } });
 /* the installed app can open before Edge has loaded its extensions: re-check, then reload once automatically */
 function brWatch(){
@@ -344,8 +344,8 @@ function brWatch(){
     if (++n >= 8) { clearInterval(t); let done = false; try { done = sessionStorage.getItem("br-reload") === "1"; sessionStorage.setItem("br-reload", "1"); } catch (_) {} if (!done && S.view === "copilot") location.reload(); }
   }, 500);
 }
-const _afterRender14c = afterRender;
-afterRender = function(v){ _afterRender14c(v); if (v === "copilot") brWatch(); };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender14c) */
+hookOn("afterRender:chain", function(v){ if (v === "copilot") brWatch(); }, "add14:ar2");
 
 /* installed-app window where Edge did not inject the bridge script: bridge 2.1+ still allows framing for the whole
    browser profile, so show Copilot directly (typing happens inside Copilot itself). */

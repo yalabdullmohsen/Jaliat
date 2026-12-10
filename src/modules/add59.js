@@ -67,13 +67,13 @@ function homeTidy(){
   if (grid) H.appendChild(grid);
   H.classList.add("ht");
 }
-const _afterRender60 = afterRender;
-afterRender = function(v){ _afterRender60(v); if (v === "home") try { homeTidy(); } catch (e) { console.warn("homeTidy", e); } };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender60) */
+hookOn("afterRender:chain", function(v){ if (v === "home") try { homeTidy(); } catch (e) { console.warn("homeTidy", e); } }, "add59:ar1");
 const HT_OPEN = { prio: false, nf: false };
 function htCut(box, sel, n, key, lbl){ if (!box) return; const it = [...box.querySelectorAll(sel)]; if (it.length <= n) return; it.forEach((e, i) => e.classList.toggle("ht-x", i >= n));
   const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-ghost ht-more"; b.dataset.httog = key; b.dataset.lbl = `${lbl} (${it.length})`; box.appendChild(b); htSet(box, b, HT_OPEN[key]); }
 function htSet(p, b, open){ p.classList.toggle("ht-cut", !open); b.textContent = open ? "عرض أقل" : b.dataset.lbl; }
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-httog]"); if (!t) return; const k = t.dataset.httog; HT_OPEN[k] = !HT_OPEN[k]; htSet(t.parentElement, t, HT_OPEN[k]); });
 /* زر OneDrive العائم يظهر في صفحة «الحفظ في OneDrive» فقط */
-const _afterRender61 = afterRender;
-afterRender = function(v){ _afterRender61(v); document.body.dataset.view = v; };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender61) */
+hookOn("afterRender:chain", function(v){ document.body.dataset.view = v; }, "add59:ar2");

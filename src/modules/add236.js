@@ -41,8 +41,8 @@ function actsMoreFix236(){ if (!actsCapped236()) return;
   document.querySelectorAll("#view .c170-more").forEach(b => { const prev = b.previousElementSibling, tb = prev?.querySelector?.("tbody") || (prev?.tagName === "TABLE" ? prev.tBodies[0] : null);
     if (!tb || !tb.querySelector('tr[data-open^="act:"]')) return;
     const shown = tb.querySelectorAll(':scope>tr:not(.c170-h)').length; b.textContent = `عرض المزيد (${actsCap236.total - shown})`; }); }
-const _afterRender236 = afterRender;
-afterRender = function(v){ const r = _afterRender236.apply(this, arguments); try { actsMoreFix236(); } catch (_) {} return r; };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender236) */
+hookOn("afterRender:chain", function(v){ try { actsMoreFix236(); } catch (_) {} }, "add236:ar1");
 document.addEventListener("click", ev => { if (!ev.target.closest?.(".c170-more") || !actsCapped236()) return;
   setTimeout(() => { if (actsCapped236() && c170Lim236() + 5 >= actsCap236.n) render(); else actsMoreFix236(); }); }, true);
 

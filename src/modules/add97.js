@@ -112,5 +112,5 @@ document.addEventListener("keydown", ev => { if (!PAL.open || ev.key !== "Enter"
 const _openPal97 = openPal;
 openPal = function(){ _openPal97(); if (S.canWrite && !S.pacc && typeof paLoad === "function") paLoad().then(() => { const inp = $("#pal-q"); if (PAL.open && inp?.value) palRender(inp.value); }).catch(e => console.warn("paLoad", e)); const inp = $("#pal-q"); if (inp) inp.placeholder = "ابحث عن جالية، منسق، شيخ، مسجد، نشاط، رقم موافقة أو تصريح، كتاب وثيقة، هاتف أو رقم مدني…"; };
 /* زر البحث في الترويسة اسمه واضح */
-const _afterRender97 = afterRender;
-afterRender = function(v){ _afterRender97(v); const f = $("#finder"); if (f && !f.dataset.j7) { f.dataset.j7 = "1"; f.title = "ابحث في كل شيء (Ctrl+K)"; f.setAttribute("aria-label", "ابحث في كل شيء"); } };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender97) */
+hookOn("afterRender:chain", function(v){ const f = $("#finder"); if (f && !f.dataset.j7) { f.dataset.j7 = "1"; f.title = "ابحث في كل شيء (Ctrl+K)"; f.setAttribute("aria-label", "ابحث في كل شيء"); } }, "add97:ar1");

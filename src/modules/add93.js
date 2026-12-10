@@ -56,9 +56,9 @@ const _render93 = render;
 render = function(){ if (S.view !== "fsched") return _render93.apply(this, arguments);
   $("#title").textContent = TITLES.fsched; $("#add-act").hidden = true; $("#view").innerHTML = vFsched(); if (typeof afterRender === "function") afterRender("fsched"); };
 /* زر الصفحة في القائمة تحت «خطباء الجاليات» */
-const _afterRender93 = afterRender;
-afterRender = function(v){ _afterRender93(v); const nav = $("#nav"); if (!nav || nav.querySelector('[data-nav="fsched"]')) return; const b = nav.querySelector('button[data-nav="khatibs"]');
-  b?.insertAdjacentHTML("afterend", `<button data-nav="fsched"${v === "fsched" ? ' aria-current="page"' : ""}><svg><use href="#i-cal"/></svg><span>جدول الجمعة</span></button>`); };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender93) */
+hookOn("afterRender:chain", function(v){ const nav = $("#nav"); if (!nav || nav.querySelector('[data-nav="fsched"]')) return; const b = nav.querySelector('button[data-nav="khatibs"]');
+  b?.insertAdjacentHTML("afterend", `<button data-nav="fsched"${v === "fsched" ? ' aria-current="page"' : ""}><svg><use href="#i-cal"/></svg><span>جدول الجمعة</span></button>`); }, "add93:ar1");
 
 /* الرئيسية: عدد يوم الجمعة في «الأيام السبعة القادمة» دروس فقط؛ تُضاف الخطب بجانبه رقمًا مستقلًا (كان السؤال: هل 119 تشمل الخطب؟ لا) */
 const _vHome93 = vHome;

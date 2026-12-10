@@ -68,8 +68,8 @@ function lmapDraw(){ const el = $("#lmap"); if (!el || !window.L) return; if (LM
   KWMAP.search(LMAP, items);
   const s = $("#lm-s"); if (s) s.textContent = `${arCount(live.length, "نشاط", { adj:"جارٍ" })} في ${arCount(n, "مسجد", { acc:1 })}${miss ? `، و${arCount(miss, "مسجد")} بلا منطقة معروفة` : ""}.`; }
 function lmapLoad(){ KWMAP.loadMap(lmapDraw); }
-const _afterRender54 = afterRender;
-afterRender = function(v){ _afterRender54(v); if (S.view === "lmap") setTimeout(lmapLoad, 30); else if (LMAP) { LMAP.remove(); LMAP = null; } };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender54) */
+hookOn("afterRender:chain", function(v){ if (S.view === "lmap") setTimeout(lmapLoad, 30); else if (LMAP) { LMAP.remove(); LMAP = null; } }, "add44:ar1");
 
 /* ---------- (6) certificates of appreciation ---------- */
 function certHTML(a){ const mName = new Date(a.month + "-01T00:00").toLocaleDateString("ar-KW-u-nu-latn", { month:"long", year:"numeric" });

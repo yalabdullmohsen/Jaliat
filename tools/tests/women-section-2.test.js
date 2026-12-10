@@ -45,7 +45,7 @@ test("النسخة اليومية تحمل قسم كل صف، ووثيقة تن�
 test("الواجهة: لا خطب في القسم النسائي، والبوابة بقسم الرابط", () => {
   const w = rd("src/modules/add200.js"), p = rd("portal.html");
   assert.match(w, /const JL_FRI_VIEWS = new Set\(\["khatibs", "rewards", "fsched", "sermrec"\]\);/);
-  assert.match(w, /afterRender = function\(v\)\{ _afterRender200\(v\); jlFriNav\(\); \};/);
+  assert.match(w, /hookOn\("afterRender:chain", function\(v\)\{ jlFriNav\(\); \}, "add200:ar1"\);/);
   assert.match(rd("src/base/index.html"), /\$\{jlFri\(\) \? `<div class="kpi" style="--k:var\(--gold\)"><span>مساجد خطبة الجمعة/);
   assert.match(p, /rpc\("portal_comms",\{p_sec:SEC\}\)/);
   assert.match(p, /pin,sec:SEC\}\}/);

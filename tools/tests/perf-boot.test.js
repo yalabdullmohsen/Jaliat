@@ -7,7 +7,7 @@ const MOD = path.join(__dirname, "..", "..", "src", "modules"), SRC = fs.readFil
 function sandbox(extra = {}){
   const listeners = [];
   const ctx = { S:{ E:undefined, view:"acts", f:{}, sort:{ k:"n", asc:true } }, Proxy, Map, JSON, Date, Promise, Error, Object, Array, Math, Infinity,
-    document:{ addEventListener:(t, f) => listeners.push(f) }, window:{}, localStorage:{}, afterRender(){}, render(){ ctx.renders++; }, renders:0, listeners, ...extra };
+    document:{ addEventListener:(t, f) => listeners.push(f) }, window:{}, localStorage:{}, afterRender(){}, hookOn(){}, hookRun(){}, render(){ ctx.renders++; }, renders:0, listeners, ...extra };
   vm.createContext(ctx); vm.runInContext(SRC, ctx); return ctx;
 }
 

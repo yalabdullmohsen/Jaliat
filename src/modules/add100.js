@@ -51,8 +51,8 @@ const khMsg = (k, fri, name) => `السلام عليكم ورحمة الله و�
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-khl],[data-khwa]"); if (!t) return; const id = t.dataset.khl || t.dataset.khwa, fri = t.dataset.fri, k = S.khatibs.get(id); if (!k) return;
   if (t.dataset.khl) return khLetter(id, fri); const name = fsCell(fri, id, k).name || k.pri; waOpen(k.pph, khMsg(k, fri, name)); });
 /* أزرار التكليف تُضاف لكل صف بعد الرسم (المعرّف من زر الاحتياط/التذكير أو التسجيل في الصف نفسه) */
-const _afterRender100 = afterRender;
-afterRender = function(v){ _afterRender100(v); if (v !== "fsched") return;
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender100) */
+hookOn("afterRender:chain", function(v){ if (v !== "fsched") return;
   document.querySelectorAll(".fs-tb tbody tr[data-khid]").forEach(tr => { const a = tr.querySelector(".fs-a"); if (!a || a.querySelector("[data-khl]")) return;
     const id = tr.dataset.khid, fri = tr.dataset.fri, k = S.khatibs.get(id); if (!k || !fsCell(fri, id, k).name) return;
-    a.insertAdjacentHTML("afterbegin", `<button type="button" class="btn btn-ghost" data-khl="${esc(id)}" data-fri="${fri}" title="تكليف خطيب للطباعة">${icon("i-doc")} تكليف</button>${k.pph ? `<button type="button" class="btn btn-ghost" data-khwa="${esc(id)}" data-fri="${fri}" title="إرسال التكليف">${icon("i-wa")} إرسال التكليف</button>` : ""}`); }); };
+    a.insertAdjacentHTML("afterbegin", `<button type="button" class="btn btn-ghost" data-khl="${esc(id)}" data-fri="${fri}" title="تكليف خطيب للطباعة">${icon("i-doc")} تكليف</button>${k.pph ? `<button type="button" class="btn btn-ghost" data-khwa="${esc(id)}" data-fri="${fri}" title="إرسال التكليف">${icon("i-wa")} إرسال التكليف</button>` : ""}`); }); }, "add100:ar1");

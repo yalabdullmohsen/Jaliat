@@ -6,8 +6,8 @@ function jlFri(){ return typeof jlSec !== "function" || jlSec() === "com_m"; }
 function jlFriNav(){ if (jlFri()) return; JL_FRI_VIEWS.forEach(v => document.querySelectorAll(`[data-nav="${v}"]`).forEach(b => b.remove())); }
 const _render200 = render;
 render = function(){ if (!jlFri() && JL_FRI_VIEWS.has(S.view)) S.view = "home"; const r = _render200.apply(this, arguments); jlFriNav(); return r; };
-const _afterRender200 = afterRender;
-afterRender = function(v){ _afterRender200(v); jlFriNav(); };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender200) */
+hookOn("afterRender:chain", function(v){ jlFriNav(); }, "add200:ar1");
 const JL_FRI_RX = /خطب|خطيب|الجمعة|آيبان/;
 const _prio200 = priorities;
 priorities = function(){ const P = _prio200(); return jlFri() ? P : P.filter(p => !JL_FRI_RX.test(`${p.t || ""} ${p.s || ""}`)); };

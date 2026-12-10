@@ -136,6 +136,6 @@ render = function(){ if (S.view !== "khdb") return _render207.apply(this, argume
 { const g = VGROUPS.find(x => x.title === "خطب الجمعة"); if (g && !g.tabs.some(t => t[0] === "khdb")) g.tabs.splice(1, 0, ["khdb", "قاعدة الخطباء"]); }
 function kdbNavBtn(){ const nav = $("#nav"); if (!nav || nav.querySelector('[data-nav="khdb"]')) return; const a = nav.querySelector('button[data-nav="khatibs"]'); if (!a) return;
   a.insertAdjacentHTML("afterend", `<button data-nav="khdb"${a.hidden ? " hidden" : ""}><svg><use href="#i-users"/></svg><span>قاعدة الخطباء</span></button>`); }
-const _afterRender207 = afterRender;
-afterRender = function(v){ kdbNavBtn(); _afterRender207(v); };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender207) */
+hookOn("afterRender:pre", function(v){ kdbNavBtn(); }, "add207:ar1:pre");
 { const st = document.createElement("style"); st.textContent = `.kdb-res{display:flex;flex-direction:column;gap:6px;margin-top:6px;max-height:260px;overflow:auto}.kdb-pk{text-align:start;width:100%}.kdb-box{display:block}.kdb-none{padding:8px;line-height:1.7}.sr-pop .kdb-res{max-height:200px}.drawer .kdb-res{max-height:55vh;border:1px solid var(--line);border-radius:12px;padding:6px}.kdb-gh{font-weight:700;font-size:13px;color:var(--primary);margin:8px 2px 2px;display:flex;align-items:center;gap:6px}.kdb-cnt{margin:2px}.kdb-off{opacity:.55;cursor:not-allowed;border-style:dashed!important}.kdb-t td:nth-child(4),.kdb-t td:nth-child(5){white-space:normal;min-width:110px;max-width:200px}.kdb-t td{white-space:normal}`; document.head.appendChild(st); }

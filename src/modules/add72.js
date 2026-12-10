@@ -34,8 +34,8 @@ async function cpPanelOpen(on){
   if (msReady() && !MS.app) { try { await msInit(); if (MS.account) await msCheckCopilot(); } catch (_) {} cpPanelFill(); }
 }
 function cpFab(){ if (S.view === "copilot" && $("#cppanel") && !$("#cppanel").hidden) cpPanelOpen(false); }
-const _afterRender72 = afterRender;
-afterRender = function(v){ _afterRender72(v); cpFab(); if (v !== "copilot") cpPanelFill(); };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender72) */
+hookOn("afterRender:chain", function(v){ cpFab(); if (v !== "copilot") cpPanelFill(); }, "add72:ar1");
 const _msSignIn72 = msSignIn;
 msSignIn = async function(){ await _msSignIn72(); cpPanelFill(); };
 document.addEventListener("click", ev => {

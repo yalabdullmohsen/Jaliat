@@ -38,5 +38,5 @@ function br180Clean(root){
     if (prev && /^H[1-6]$/.test(prev.tagName) && /جسر/.test(prev.textContent)) prev.remove(); box.remove(); });
   root.querySelectorAll(".check,.wa-need,.bad-t,.hint,span.s,p,li,h3,small").forEach(e => { if (e.isConnected && BR180.test(br180T(e))) (e.closest(".check,.wa-need") || e).remove(); });
   root.querySelectorAll("button,a.btn").forEach(b => { if (b.isConnected && /جسر|الجسر/.test(b.textContent || "")) b.remove(); }); }
-const _afterRender180 = afterRender;
-afterRender = function(v){ _afterRender180(v); try { br180Clean($("#view")); } catch (_) {} };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender180) */
+hookOn("afterRender:chain", function(v){ try { br180Clean($("#view")); } catch (_) {} }, "add180:ar1");

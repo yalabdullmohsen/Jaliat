@@ -18,11 +18,11 @@ render = function(){ if (S.view !== "aihub") return _render173.apply(this, argum
   if (!aihubAllowed()) { S.view = "home"; try { history.replaceState(null, "", "#home"); } catch(e) {} return render(); }
   $("#title").textContent = TITLES.aihub; $("#add-act").hidden = true; $("#view").innerHTML = vAiHub(); if (typeof afterRender === "function") afterRender("aihub"); };
 /* عنصر القائمة: بعد «الرئيسية» بأيقونة الشرارة، لمن له الصلاحية فقط */
-const _afterRender173 = afterRender;
-afterRender = function(v){ _afterRender173(v); const nav = $("#nav"); if (!nav) return; const old = nav.querySelector('[data-nav="aihub"]');
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender173) */
+hookOn("afterRender:chain", function(v){ const nav = $("#nav"); if (!nav) return; const old = nav.querySelector('[data-nav="aihub"]');
   if (!aihubAllowed()) { old?.remove(); return; }
   if (old) { if (v === "aihub") old.setAttribute("aria-current", "page"); else old.removeAttribute("aria-current"); return; }
-  nav.querySelector('button[data-nav="home"]')?.insertAdjacentHTML("afterend", `<button data-nav="aihub" class="aih-nav"${v === "aihub" ? ' aria-current="page"' : ""}><svg><use href="#i-spark"/></svg><span>المساعد الذكي</span></button>`); };
+  nav.querySelector('button[data-nav="home"]')?.insertAdjacentHTML("afterend", `<button data-nav="aihub" class="aih-nav"${v === "aihub" ? ' aria-current="page"' : ""}><svg><use href="#i-spark"/></svg><span>المساعد الذكي</span></button>`); }, "add173:ar1");
 /* ملخص اليوم في هذه الصفحة: نداء add120 نفسه يعيد الرسم في الرئيسية فقط، فنعيد رسم هذه الصفحة حين تصل النتيجة */
 document.addEventListener("click", ev => { if (S.view !== "aihub" || !ev.target.closest("[data-aibrief]")) return; const before = S.aiBrief; let n = 0;
   const w = setInterval(() => { if (S.aiBrief !== before || ++n > 240) { clearInterval(w); if (S.view === "aihub") render(); } }, 250); });

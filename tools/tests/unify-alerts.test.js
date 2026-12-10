@@ -34,7 +34,7 @@ test("بلا تكرار، والمؤجل أو المغلق في الرادار �
 
 test("الأغلفة على دوال الرسم فقط، ومكشوف window.alertKey، وبلا <style> حرفي ولا كتابة مباشرة", () => {
   for (const f of ["ibCollect", "vMyInbox", "vOblig", "obLoad", "wsCol", "vHome", "rd2Card", "txFilters", "txListHTML", "txDetailHTML", "axNext"]) assert.match(js, new RegExp(`const _${f}244 = ${f};`), f);
-  assert.match(js, /afterRender = function\(v\)\{ _afterRender244\(v\)/, "afterRender يمرّر v");
+  assert.match(js, /hookOn\("afterRender:(chain|pre)", function\(v\)\{[\s\S]*?"add244:ar1(:pre)?"\)/, "afterRender عبر سجل hooks (ARC-02)");
   assert.match(js, /Object\.assign\(window, \{ alertKey/);
   assert.match(js, /rpcList\(TX\.fn \|\| "tx_list_cls"/); /* v249 */ assert.match(js, /TX\.fn = "tx_list"/, "رجوع إلى tx_list إن لم يُطبّق الترحيل");
   assert.match(js, /"tx_admin_close" : "tx_admin_reopen"/); assert.match(js, /why\.length < 5/);

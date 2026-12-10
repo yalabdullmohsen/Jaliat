@@ -42,8 +42,8 @@ test("كل مؤشر في الخادم له انتقال إلى سجلاته في
 test("الوحدة add220 بعد add217 في البناء، بالأغلفة، وبلا <style> حرفي، وعبء العمل بلا تقييم", () => {
   const b = rd("src/build.py");
   assert.match(b, /def _auto\(ext\)/);
-  for (const f of ["render", "afterRender", "vStats", "palAll"]) assert.match(js, new RegExp(`const _${f}220 = ${f};\\s*\\n?${f} = function`), f);
-  assert.match(js, /afterRender = function\(v\)\{ _afterRender220\(v\)/, "حارس afterRender");
+  for (const f of ["render", "vStats", "palAll"]) assert.match(js, new RegExp(`const _${f}220 = ${f};\\s*\\n?${f} = function`), f);
+  assert.match(js, /hookOn\("afterRender:(chain|pre)", function\(v\)\{[\s\S]*?"add220:ar1(:pre)?"\)/, "afterRender عبر سجل hooks (ARC-02)");
   assert.doesNotMatch(js, /<style/i);
   assert.match(js, /sb\.rpc\("exec_dashboard"\)/);
   assert.doesNotMatch(js, /page_views|pvLog|navf/, "لا مقياس نقرات");

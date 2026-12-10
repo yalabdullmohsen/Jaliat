@@ -112,6 +112,5 @@ function pgHead251(v){ const V = document.getElementById("view"); if (!V) return
   if (v === "radar") V.querySelectorAll(":scope > .rd2-ms > .rd2-m").forEach(m => { if (/^(مفتوحة|مؤجلة)$/.test((m.querySelector("span")?.textContent || "").trim())) m.hidden = true; });
   document.body.classList.toggle("pgh251", !!d || ["exec", "myinbox"].includes(v));
 }
-const _afterRender251 = afterRender;
-afterRender = function(v){ _afterRender251.apply(this, arguments);
-  try { pgHead251(v); } catch (e) { console.warn("pgHead251", e); } };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender251) */
+hookOn("afterRender:chain", function(v){ try { pgHead251(v); } catch (e) { console.warn("pgHead251", e); } }, "add251:ar1");

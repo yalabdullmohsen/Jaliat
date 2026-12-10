@@ -21,8 +21,8 @@ test("obligations_list بصلاحيات المستدعي، خمس قواعد، �
 });
 
 test("الوحدة add231 بالأغلفة، وبلا <style> حرفي، ومدخلان في القائمة ولوحة الأوامر", () => {
-  for (const f of ["render", "afterRender", "palAll"]) assert.match(js, new RegExp(`const _${f}231 = ${f};\\s*\\n?${f} = function`), f);
-  assert.match(js, /afterRender = function\(v\)\{[^}]*_afterRender231\(v\)/, "غلاف afterRender يمرّر v");
+  for (const f of ["render", "palAll"]) assert.match(js, new RegExp(`const _${f}231 = ${f};\\s*\\n?${f} = function`), f);
+  assert.match(js, /hookOn\("afterRender:(chain|pre)", function\(v\)\{[\s\S]*?"add231:ar1(:pre)?"\)/, "afterRender عبر سجل hooks (ARC-02)");
   assert.doesNotMatch(js, /<style/i);
   assert.match(js, /rpcList\("obligations_list", null, \["kind", "ref"\]\)/); /* v249 */
   assert.match(js, /TITLES\.myinbox/); assert.match(js, /TITLES\.oblig/);

@@ -165,8 +165,8 @@ function nav230State(){ const nav = $("#nav"), G = nav?._g230; if (!G) return;
 document.addEventListener("click", ev => { const b = ev.target.closest("#nav [data-ng230]"); if (!b) return; ev.stopPropagation(); ev.preventDefault();
   if (!navMobile()) return; const g = b.dataset.ng230, el = b.closest(".ng230"); const st = wsLS.get("nav230", {}) || {};
   st[g] = !el.classList.contains("c230"); wsLS.set("nav230", st); nav230State(); }, true);
-const _afterRender230 = afterRender;
-afterRender = function(v){ _afterRender230.apply(this, arguments); try { nav230(); } catch (e) { console.warn("nav230", e); } };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender230) */
+hookOn("afterRender:chain", function(v){ try { nav230(); } catch (e) { console.warn("nav230", e); } }, "add230:ar1");
 const _ngApply230 = ngApply;
 ngApply = function(){ _ngApply230.apply(this, arguments); try { nav230State(); } catch (e) {} };
 matchMedia("(max-width:900px)").addEventListener?.("change", () => { try { nav230State(); } catch (e) {} });

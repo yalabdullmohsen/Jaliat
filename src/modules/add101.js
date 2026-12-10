@@ -52,12 +52,12 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-ks
   if (D.kswa) { const m = S.form?.msgs?.[D.kswa]; if (m?.[0]) waOpen(m[0], m[1]); return; }
   if (D.ksrdel) return ksResDel(D.ksrdel); if (D.ksradd !== undefined) return ksResAdd(); });
 /* زر «استبدال الخطيب» في كل صف من جدول الجمعة */
-const _afterRender101 = afterRender;
-afterRender = function(v){ _afterRender101(v); if (v !== "fsched" && v !== "khatibs") return; if (!KS.loaded) { ksLoad().then(() => { if (["fsched", "khatibs"].includes(S.view)) render(); }); return; }
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender101) */
+hookOn("afterRender:chain", function(v){ if (v !== "fsched" && v !== "khatibs") return; if (!KS.loaded) { ksLoad().then(() => { if (["fsched", "khatibs"].includes(S.view)) render(); }); return; }
   if (v !== "fsched" || !S.canWrite) return;
   document.querySelectorAll(".fs-tb tbody tr[data-khid]").forEach(tr => { const a = tr.querySelector(".fs-a"); if (!a || a.querySelector("[data-ksopen]")) return;
     const sw = KS.swaps.get(tr.dataset.fri + "|" + tr.dataset.khid);
-    a.insertAdjacentHTML("afterbegin", `<button type="button" class="btn btn-ghost ks-b" data-ksopen="${esc(tr.dataset.fri)}|${esc(tr.dataset.khid)}">استبدال الخطيب</button>${sw ? `<span class="chip gold" title="${esc(sw.orig_name)}">${esc(sw.reason)}</span>` : ""}`); }); };
+    a.insertAdjacentHTML("afterbegin", `<button type="button" class="btn btn-ghost ks-b" data-ksopen="${esc(tr.dataset.fri)}|${esc(tr.dataset.khid)}">استبدال الخطيب</button>${sw ? `<span class="chip gold" title="${esc(sw.orig_name)}">${esc(sw.reason)}</span>` : ""}`); }); }, "add101:ar1");
 
 /* قائمة خطباء الاحتياط لكل جالية في تبويب «الخطباء» */
 const _vKhatibs101 = vKhatibs;

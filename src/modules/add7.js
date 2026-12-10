@@ -51,5 +51,5 @@ document.addEventListener("click", ev => { const t = ev.target.closest("button")
   if (t.dataset.brp !== undefined) { const p = CP_PROMPTS[+t.dataset.brp]; return brSend(p[2], p[3]); }
 });
 document.addEventListener("keydown", ev => { if (ev.target.id === "br-q" && ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); const q = ev.target.value; brSend(q, cpNeedsData(q)); } });
-const _afterRender7 = afterRender;
-afterRender = function(v){ _afterRender7(v); if (v === "copilot" && hasBridge()) { BR.ready = false; BR.primed = false; } };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender7) */
+hookOn("afterRender:chain", function(v){ if (v === "copilot" && hasBridge()) { BR.ready = false; BR.primed = false; } }, "add7:ar1");

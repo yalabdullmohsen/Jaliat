@@ -39,11 +39,8 @@ function homeMore(){
   D.querySelector(".hm-n").textContent = String(B.children.length);
   D.hidden = !B.children.length;
 }
-const _afterRender243 = afterRender;
-afterRender = function(v){
-  _afterRender243.apply(this, arguments);
-  if (v !== "home") return;
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender243) */
+hookOn("afterRender:chain", function(v){ if (v !== "home") return;
   try { homeMore(); } catch (e) { console.warn("homeMore", e); }
   /* بعض بطاقات الرئيسية تُرسم بعد اكتمال التحميل: إعادة تطبيق آمنة (لا تكرر شيئًا) */
-  [400, 1500].forEach(ms => setTimeout(() => { if (document.body.dataset.view === "home") try { homeMore(); } catch (_) {} }, ms));
-};
+  [400, 1500].forEach(ms => setTimeout(() => { if (document.body.dataset.view === "home") try { homeMore(); } catch (_) {} }, ms)); }, "add243:ar1");

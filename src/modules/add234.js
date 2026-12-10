@@ -277,8 +277,8 @@ function axMount(){ if ($("#ax-fab")) return;
 function axSync(){ axMount(); const app = $("#app"), b = $("#ax-fab"); if (b) b.hidden = !app || app.hidden;
   const cp = $("#cpfab"); document.body.classList.toggle("ax-up", !!cp && !cp.hidden && getComputedStyle(cp).display !== "none");
   if (AX.open) { const c = axCtx(), line = $("#ax-panel .ax-ctx"); if (line) line.innerHTML = `<span>الشاشة: <b>${esc(c.title)}</b></span><span>السجل: <b>${esc(axCtxLine(c))}</b></span>`; } }
-const _afterRender234 = afterRender;
-afterRender = function(v){ _afterRender234(v); axSync(); };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender234) */
+hookOn("afterRender:chain", function(v){ axSync(); }, "add234:ar1");
 /* داخل الدرج: زر «المساعد» في رأسه بدل الزر العائم حتى لا يغطي أزرار الحفظ، ويتابع المساعد الكيان المفتوح */
 function axDrawer(){ const d = $("#drawer"), on = !!d && !d.hidden; document.body.classList.toggle("ax-dr", on);
   const h = d?.querySelector(".drawer-h"); if (on && h && !h.querySelector(".ax-dbtn")) h.querySelector("[data-close],.x")?.insertAdjacentHTML("beforebegin", `<button type="button" class="btn btn-ghost ax-dbtn" data-axd title="المساعد: ملخص هذا السجل ونواقصه">${ei("spark")}<span>المساعد</span></button>`);

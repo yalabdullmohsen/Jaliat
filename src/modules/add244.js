@@ -209,10 +209,9 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-tx
 document.addEventListener("click", ev => { if (ev.target.closest("[data-txclear]")) TX.f.cls = ""; }, true);
 
 /* ---------- الشاشات خارج الرئيسية تحتاج حالة الرادار لاحترام التأجيل/الإغلاق ---------- */
-const _afterRender244 = afterRender;
-afterRender = function(v){ _afterRender244(v);
-  if (["myinbox", "oblig", "txc"].includes(v) && typeof RD === "object" && !RD.loaded && !RD.busy && typeof rdLoad === "function")
-    rdLoad().then(() => { AK.at = 0; if (S.view === v && $("#drawer").hidden) { if (v === "txc") txPaint(); else render(); } }).catch(e => (logErr("add244", e))); };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender244) */
+hookOn("afterRender:chain", function(v){ if (["myinbox", "oblig", "txc"].includes(v) && typeof RD === "object" && !RD.loaded && !RD.busy && typeof rdLoad === "function")
+    rdLoad().then(() => { AK.at = 0; if (S.view === v && $("#drawer").hidden) { if (v === "txc") txPaint(); else render(); } }).catch(e => (logErr("add244", e))); }, "add244:ar1");
 
 /* ---------- المساعد المحلي: الحالة الموحدة + procState ---------- */
 const _axNext244 = axNext;

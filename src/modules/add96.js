@@ -17,8 +17,8 @@ const KDEF = {
 function kdefApply(root){ root.querySelectorAll(".kpi, .ls-i").forEach(k => { if (k.dataset.kdef) return; const l = k.querySelector("span")?.textContent.trim();
   const d = KDEF[l] || (/^تنتهي خلال/.test(l || "") ? "أنشطة سارية تنتهي قبل هذا الموعد" : ""); if (!d) return;
   k.dataset.kdef = "1"; k.title = d; k.setAttribute("aria-description", d); if (k.classList.contains("kpi")) k.insertAdjacentHTML("beforeend", `<small class="kdef">${esc(d)}</small>`); }); }
-const _afterRender96 = afterRender;
-afterRender = function(v){ _afterRender96(v); const r = $("#view"); if (r) kdefApply(r); };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender96) */
+hookOn("afterRender:chain", function(v){ const r = $("#view"); if (r) kdefApply(r); }, "add96:ar1");
 
 /* 2) نظرة عامة: كل رقم يفتح قائمته، ومقارنة بالشهر السابق، وتوزيعات قابلة للنقر، والأكثر نشاطًا */
 const mPrev = () => { const d = new Date(TODAY + "T12:00:00"); d.setMonth(d.getMonth() - 1); return isoOf(d).slice(0, 7); };

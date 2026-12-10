@@ -23,7 +23,7 @@ test("لا أي إرسال خارجي ولا كتابة في القاعدة من
   assert.doesNotMatch(js, /<style/i);
   assert.match(js, /مسودة — تحتاج مراجعة/);
   assert.match(js, /المصدر:/);
-  for (const f of ["afterRender", "openDrawer", "filterActs", "vActs"]) assert.match(js, new RegExp(`const _${f}234 = ${f};\\s*\\n?${f} = function`), f);
+  for (const f of ["openDrawer", "filterActs", "vActs"]) assert.match(js, new RegExp(`const _${f}234 = ${f};\\s*\\n?${f} = function`), f); assert.match(js, /hookOn\("afterRender:(chain|pre)", function\(v\)\{[\s\S]*?"add234:ar1(:pre)?"\)/, "afterRender عبر سجل hooks (ARC-02)");
   assert.match(css, /@media \(max-width:900px\)/);
 });
 

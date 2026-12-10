@@ -68,8 +68,8 @@ document.addEventListener("click", ev => {
 document.addEventListener("input", ev => { if (ev.target.id === "cp-q") { CP.q = ev.target.value; clearTimeout(cpSize.t); cpSize.t = setTimeout(cpSize, 300); } });
 document.addEventListener("change", ev => { if (ev.target.id === "cp-data") { CP.useData = ev.target.checked; cpSize(); } });
 document.addEventListener("keydown", ev => { if (ev.target.id === "cp-q" && ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); cpAsk(ev.target.value, cpNeedsData(ev.target.value)); } });
-const _afterRender5 = afterRender;
-afterRender = function(v){ _afterRender5(v); const f = $("#cp-fab"); if (f) f.hidden = v === "copilot"; if (v === "copilot") { if (matchMedia("(min-width:901px)").matches) $("#cp-q")?.focus(); } };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender5) */
+hookOn("afterRender:chain", function(v){ const f = $("#cp-fab"); if (f) f.hidden = v === "copilot"; if (v === "copilot") { if (matchMedia("(min-width:901px)").matches) $("#cp-q")?.focus(); } }, "add5:ar1");
 const _palAll5 = palAll;
 palAll = function(){ const A = _palAll5(); A.splice(1, 0, { g:"إجراءات", t:"اسأل Copilot", s:"ملفاتك وبريدك واجتماعاتك + بيانات النظام", ic:"i-spark", run:() => go("copilot"), txt:"copilot كوبايلت مايكروسوفت ذكاء ملفات بريد" }); return A; };
 

@@ -16,13 +16,13 @@ test("ARC-02: hookOn/hookRun — الترتيب، والمفتاح يمنع ال
 });
 
 test("ARC-02: نقطة النداء في afterRender الأساسية، والوحدتان المرحّلتان تستخدمان السجل، ولا أغلفة جديدة على afterRender", () => {
-  assert.match(read("add.js"), /function afterRender\(v\)\{ hookRun\("afterRender", v\); \}/);
+  assert.match(read("add.js"), /function afterRender\(v\)\{ hookRunRev\("afterRender:pre", v\); hookRun\("afterRender", v\); hookRun\("afterRender:chain", v\); \}/);
   assert.match(read("add24.js"), /hookOn\("afterRender", \(\) => nfPaint\(\), "add24:nfPaint"\)/); assert.ok(!/= afterRender;/.test(read("add24.js")));
   assert.match(read("add202.js"), /hookOn\("afterRender", \(\) => sideFootTidy\(\), "add202:sideFootTidy"\)/); assert.ok(!/_ar202/.test(read("add202.js")));
   const files = fs.readdirSync(MOD).filter(f => /^add\d*\.js$/.test(f)), wraps = {};
   for (const f of files) { const n = (read(f).match(/const _\w+ = afterRender;/g) || []).length; if (n) wraps[f] = n; }
   const total = Object.values(wraps).reduce((a, b) => a + b, 0);
-  assert.ok(total <= 64, `أغلفة afterRender ${total} > 64: استخدم hookOn("afterRender", fn, key) بدل الغلاف`);
+  assert.ok(total === 0, `أغلفة afterRender ${total} > 0 (B13: حُوّلت كلها إلى السجل): استخدم hookOn("afterRender", fn, key) بدل الغلاف`);
   for (const f of Object.keys(wraps)) assert.ok(+(f.match(/\d+/) || [0])[0] < 256, `${f}: غلاف afterRender جديد بعد v256؛ استخدم hookOn`);
 });
 
@@ -57,3 +57,21 @@ test("QA-02 وQA-04: وظيفة e2e في CI بـPlaywright ثابت الإصدا
   assert.match(s, /Object\.keys\(TITLES\)/); assert.match(s, /"1440,390"/); assert.match(s, /atlas\.json/); assert.match(s, /atlas\.html/);
   assert.match(s, /process\.env\.PW \|\|/); assert.match(s, /الشاشة فارغة/); assert.match(s, /طلبات شبكة خارجية/);
 });
+
+test("ARC-02 (B13): التحويل إلى pre/chain يطابق ترتيب سلسلة الأغلفة القديمة حرفيًا، ولا غلاف ولا إعادة تعريف لـ afterRender في أي وحدة", () => {
+  // سلسلة قديمة مُحاكاة: ثلاثة أغلفة {pre; prev; post} فوق أساس فيه hook أصلي
+  const legacy = [], c1 = ctx();
+  vm.runInContext(`hookOn("afterRender", v => L.push("native:" + v));
+    let ar = function(v){ hookRun("afterRender", v); };
+    for (const i of [1, 2, 3]) { const p = ar; ar = function(v){ L.push("pre" + i); p(v); L.push("post" + i); }; }
+    ar("x");`, Object.assign(c1, { L: legacy }));
+  const now = [], c2 = ctx();
+  vm.runInContext(`hookOn("afterRender", v => L.push("native:" + v));
+    for (const i of [1, 2, 3]) { hookOn("afterRender:pre", v => L.push("pre" + i), "k" + i + ":pre"); hookOn("afterRender:chain", v => L.push("post" + i), "k" + i); }
+    hookRunRev("afterRender:pre", "x"); hookRun("afterRender", "x"); hookRun("afterRender:chain", "x");`, Object.assign(c2, { L: now }));
+  assert.deepEqual(now, legacy);
+  assert.deepEqual(legacy, ["pre3", "pre2", "pre1", "native:x", "post1", "post2", "post3"]);
+  for (const f of fs.readdirSync(MOD).filter(f => /^add\d*\.js$/.test(f))) {
+    const t = read(f); assert.ok(!/(^|[^.\w])afterRender\s*=(?!=)/.test(t.replace(/typeof afterRender === "function"/g, "")), `${f}: إعادة تعريف afterRender؛ استخدم hookOn("afterRender:chain", fn, key)`); }
+});
+
