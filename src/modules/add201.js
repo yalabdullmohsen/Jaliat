@@ -33,12 +33,15 @@ const wqAttSweep = (() => { let busy = false; const failed = new Set();
     busy = true; let ok = 0, werr = null; try { if (await one(w)) { ok = 1; actFillSweep(true); if (S.view === "watheqa" && $("#drawer").hidden) render(); } } catch (e) { failed.add(w.id); werr = e; logErr("wq_att", e); } finally { busy = false; jobDone("wq_att", ok, werr); } };
 })();
 
-/* إكمال الأنشطة الناقصة من كتابها ومرفقاته: الحقل الفارغ وحده يُعبّأ، وتُسجَّل الملاحظة */
+/* إكمال الأنشطة الناقصة من كتابها ومرفقاته — v300 (B12، قاعدة المالك: «المستخرج من نص أو صورة ينتظر موظفًا مخوّلًا»):
+   لم يعد يكتب في الأنشطة تلقائيًا. يجمع اقتراحات في ACT_FILL_Q (الحقل الفارغ وحده، بمصدره)، ويعتمدها المحرر أو المدير بضغطة
+   (actFillApply) من «مركز المراسلات» ← «يحتاج إجراء»، فتُكتب مع الملاحظة نفسها. التجاهل لا يكتب شيئًا. */
+const ACT_FILL_Q = new Map();
 const actFillSweep = (() => { const tried = new Set();
   const pick = (e, acts) => { if (!acts?.length) return null; if (e.mosque) { const L = acts.filter(a => a.mosque === e.mosque); if (L.length === 1) return L[0];
       const sl = e.sl, M = L.filter(a => (a.days || []).some(d => e.days.includes(d)) || (sl && slot(a.time) && slot(a.time)[0] === sl[0])); return M.length === 1 ? M[0] : null; }
     return acts.length === 1 ? acts[0] : null; };
-  return async function(reset){ if (reset) tried.clear(); if (!S.canWrite || !S.E?.length || !(S.wq || []).length) return; let n = 0, leased = false;
+  return async function(reset){ if (reset) tried.clear(); if (!S.canWrite || !S.E?.length || !(S.wq || []).length) return; let n = 0;
     for (const e of S.E) {
       if (tried.has(e.id) || !e.doc || ["ملغى", "مكتمل"].includes(e.status)) continue;
       const need = { lect:!e.lect, mosque:!e.mosque, time:!e.sl, days:!e.daily && !e.days.length }; if (!Object.values(need).some(Boolean)) continue;
@@ -52,11 +55,14 @@ const actFillSweep = (() => { const tried = new Set();
       if (need.days && (a.daily || (a.days || []).length)) { p.days = a.days || []; if (a.daily) p.daily = true; }
       if (!Object.keys(p).length) continue;
       const done = Object.keys(p).filter(k => k !== "gov" && k !== "daily").map(k => ({ lect:"الشيخ", mosque:"المسجد", time:"الوقت", days:"الأيام" })[k]).join("، ");
-      if (!leased && !(leased = await jobLease("act_fill", 120))) return;
-      try { const body = { ...cur, ...p, notes:[cur.notes, `أُكمل ${done} من الكتاب ${src.no} ومرفقاته`].filter(Boolean).join(" · ") }; await T.put("acts", e.id, body); S.acts.set(e.id, body); n++; }
-      catch (err) { logErr("act_fill", err); } }
-    if (leased) jobDone("act_fill", n, null);
-    if (n) { derive(); toast(n === 1 ? "اكتملت بيانات نشاط من كتابه في وثيقة" : `اكتملت بيانات ${arCount(n, "نشاط", { acc:1 })} من كتبها في وثيقة`); if ($("#drawer").hidden) render(); } };
+      if (!ACT_FILL_Q.has(e.id)) { ACT_FILL_Q.set(e.id, { id:e.id, p, done, no:src.no, wq:src.id, att:!!src.att_text }); n++; } }
+    if (n && S.view === "watheqa" && $("#drawer").hidden) render(); };
 })();
+/* اعتماد اقتراح واحد بقرار الموظف: الحقول التي ما زالت فارغة فقط (لو عبّأها أحد في الأثناء لا تُمس) */
+async function actFillApply(id){ const q = ACT_FILL_Q.get(id), cur = S.acts.get(id); if (!q || !cur || !S.canWrite) return false;
+  const p = {}; for (const [k, v] of Object.entries(q.p)) if (k === "gov" || k === "daily" || (Array.isArray(cur[k]) ? !cur[k].length : !cur[k])) p[k] = v;
+  if (!Object.keys(p).length) { ACT_FILL_Q.delete(id); return false; }
+  const body = { ...cur, ...p, notes:[cur.notes, `أُكمل ${q.done} من الكتاب ${q.no}${q.att ? " ومرفقاته" : ""} (اعتمده ${S.me?.name || "موظف"})`].filter(Boolean).join(" · ") };
+  try { await T.put("acts", id, body); S.acts.set(id, body); ACT_FILL_Q.delete(id); derive(); return true; } catch (err) { logErr("act_fill", err); return false; } }
 setInterval(() => { try { wqAttSweep(); } catch (_) {} }, 15000); setTimeout(() => { try { wqAttSweep(); actFillSweep(); } catch (_) {} }, 9000);
 setInterval(() => { try { actFillSweep(); } catch (_) {} }, 120000);
