@@ -143,3 +143,5 @@ body.ia-wide .ia-wbtn svg{transform:none}
   body.ia-printing .ia-body{overflow:visible}
   body.ia-printing .ia-tw{max-height:none;overflow:visible}
 }
+/* v290: زر المساعد في الشريط العلوي لا يدفع الجرس خارج الشاشة على الجوال الضيق */
+@media (max-width:430px){.top:has(#ia-btn) #guide-btn{display:none}}
