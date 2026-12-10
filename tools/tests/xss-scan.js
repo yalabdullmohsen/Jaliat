@@ -54,7 +54,7 @@ function templates(src){
 /* دوال تُرجع نصًا آمنًا (تهريب أو أرقام أو وسوم ثابتة من داخل النظام) */
 const SAFE_FN = ["esc", "escA", "escH", "ei", "icon", "kd", "arCount", "fmt", "fmtD", "fmtDate", "dShort", "num", "pct", "nf", "Number", "Math\\.\\w+", "encodeURIComponent",
   "monLabel", "rhK", "hijri", "hj", "ago", "timeAgo", "relTime", "dur", "chip", "badge", "svgIcon", "spark", "bar", "pill", "ibMask", "isoOf", "dayName", "arNum", "toAr", "plural",
-  "fmtTime", "cpmEsc", "crNum", "crBytes", "arAgo", "arAgoDays", "arNoun", "arAgree", "arSpan", "JSON\\.stringify", "String\\(\\s*\\+", "parseInt", "parseFloat"];
+  "fmtTime", "kwClock", "axColor", "axLabel", "cpmEsc", "crNum", "crBytes", "arAgo", "arAgoDays", "arNoun", "arAgree", "arSpan", "JSON\\.stringify", "String\\(\\s*\\+", "parseInt", "parseFloat"];
 const SAFE_FN_RE = new RegExp(`^(?:${SAFE_FN.join("|")})\\s*\\(`);
 
 /* يقسم على مستوى الأعلى (خارج الأقواس والنصوص) */

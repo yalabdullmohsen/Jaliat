@@ -49,7 +49,7 @@ function vExec(){
   exEnsure();
   if (!EX.d && !EX.err) return `<div class="loading">جارٍ تجهيز لوحة القيادة…</div>`;
   if (!EX.d) return `<div class="panel ex-empty">${esc(EX.err)} <button type="button" class="btn btn-ghost" data-exref>إعادة المحاولة</button></div>`;
-  const d = EX.d, at = new Date(d.at || Date.now()), t = at.toLocaleTimeString("ar-KW-u-nu-latn", { hour:"numeric", minute:"2-digit", hour12:true, timeZone:"Asia/Kuwait" });
+  const d = EX.d, at = new Date(d.at || Date.now()), t = kwClock(at);   /* COH-1: مصدر وقت الكويت الموحّد (add400) */
   const dpt = (typeof DEPT_NAMES !== "undefined" && DEPT_NAMES[d.dept]) || (d.dept === "daw_w" ? "القسم النسائي" : "قسم الجاليات");
   const attn = ["req_late", "task_late", "pm_need", "pm_soon", "fri_next_miss", "rw_gaps", "rw_recon", "health_crit"].filter(k => exN(k) > 0).length;
   const run = exN("act_run"), up = exN("act_up"), end = exN("act_ended"), nod = exN("act_nodate");

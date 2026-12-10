@@ -2,15 +2,15 @@
 Object.assign(TITLES, { staffday:"نشاط الموظفين" });
 S.sd = { day:null, rows:null };
 const SD_T = { acts:"الأنشطة", khatibs:"خطب الجمعة (المساجد)", sermons:"سجل الخطب", refs:"الجاليات والمنسقين والوثائق", notes:"الملاحظات", tasks:"المهام", requests:"الطلبات الواردة", bookings:"حجوزات القاعات", permits:"التصاريح", docs:"الوثائق" };
-const SD_A = { INSERT:"إضافة", UPDATE:"تعديل", DELETE:"حذف" };
-const sdT = d => d ? new Date(d).toLocaleTimeString("ar-KW-u-nu-latn", { hour:"numeric", minute:"2-digit", hour12:true, timeZone:"Asia/Kuwait" }) : "—";
+/* COH-1: تسمية أفعال التدقيق من المصدر الموحّد (add400) عبر axLabel() بدل خريطة محلية */
+const sdT = d => d ? kwClock(d) : "—";   /* COH-1: مصدر وقت الكويت الموحّد (add400) */
 async function sdLoad(day){ if (S.sd.busy === day) return; S.sd.day = day; S.sd.rows = null; S.sd.busy = day; render();
   let rows; try { const { data, error } = await sb.rpc("staff_activity", { p_day:day }); rows = error ? [] : (data || []); } catch (_) { rows = []; }
   if (S.sd.busy !== day) return; /* وصل طلب أحدث (يوم آخر) فنتجاهل هذا الرد */
   S.sd.busy = null; S.sd.rows = rows; if (S.view === "staffday") render(); }
 function sdHours(r){ if (!r.first) return 0; return Math.max(0.1, (+new Date(r.last) - +new Date(r.first)) / 36e5); }
 function sdSummary(r){ const B = r.by || {}, L = [];
-  const g = {}; for (const [k, n] of Object.entries(B)) { const [t, a] = k.split(":"); (g[t] = g[t] || []).push(`${SD_A[a] || a} ${n}`); }
+  const g = {}; for (const [k, n] of Object.entries(B)) { const [t, a] = k.split(":"); (g[t] = g[t] || []).push(`${axLabel(a)} ${n}`); }
   for (const [t, v] of Object.entries(g)) L.push(`${SD_T[t] || t}: ${v.join("، ")}`);
   if (r.tasks_done) L.push(`أنجز ${arCount(r.tasks_done, "مهمة", { acc:1 })}`); if (r.questions) L.push(`${arCount(r.questions, "سؤال")} وإجابة`); if (r.chats) L.push(arCount(r.chats, "رسالة"));
   return L; }
@@ -22,7 +22,7 @@ function vStaffDay(){ if (!S.admin) return `<div class="empty">هذه الصفح
     return `<div class="panel sd-i"><div class="sd-h"><div><b>${esc(r.name)}</b><span class="s">${r.role === "admin" ? "مدير" : "موظف"}</span></div>
       <div class="sd-k"><div><span>من</span><b class="num">${sdT(r.first)}</b></div><div><span>إلى</span><b class="num">${sdT(r.last)}</b></div><div><span>المدة</span><b class="num">${h ? (h < 1 ? Math.round(h * 60) + " د" : h.toFixed(1) + " س") : "—"}</b></div><div><span>تعديلات</span><b class="num">${r.n}</b></div></div></div>
       <ul class="sd-s">${S2.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
-      ${(r.items || []).length ? `<details class="sd-d"><summary>التفاصيل (${r.items.length})</summary><div>${r.items.map(i => `<div><span class="num">${sdT(i.at)}</span> ${esc(SD_A[i.act] || i.act)} · ${esc(SD_T[i.tbl] || i.tbl)} · ${esc(i.s || "")}</div>`).join("")}</div></details>` : ""}
+      ${(r.items || []).length ? `<details class="sd-d"><summary>التفاصيل (${r.items.length})</summary><div>${r.items.map(i => `<div><span class="num">${sdT(i.at)}</span> ${esc(axLabel(i.act))} · ${esc(SD_T[i.tbl] || i.tbl)} · ${esc(i.s || "")}</div>`).join("")}</div></details>` : ""}
       <div class="sd-f"><button type="button" class="btn btn-primary" data-sdach="${r.id}"><svg class="ei" aria-hidden="true"><use href="#i-star"/></svg>سجّل إنجازًا له</button></div></div>`; }).join("") || `<div class="empty">لا يوجد نشاط مسجّل في هذا اليوم</div>`}</div>
   ${idle.length ? `<div class="panel" style="margin-top:12px"><div class="panel-h"><h3>بلا نشاط مسجّل</h3></div><div class="panel-b">${idle.map(r => `<div class="sd-idle"><b>${esc(r.name)}</b><span class="s">آخر دخول: ${r.last_login ? fmt(String(r.last_login).slice(0, 10)) + " " + sdT(r.last_login) : "لم يدخل بعد"}</span></div>`).join("")}</div></div>` : ""}`; }
 function sdAch(id){ const r = (S.sd.rows || []).find(x => x.id === id); if (!r) return; const h = sdHours(r);

@@ -120,7 +120,7 @@ function vHome(){
     <div class="home-col">
       <div class="panel"><div class="panel-h"><h3>المتصلون الآن</h3><span class="chip ok">${S.online.length}</span></div><div class="panel-b" style="display:grid;gap:8px">${onlineHTML() || `<span class="s">—</span>`}</div></div>
       <div class="panel"><div class="panel-h"><h3>آخر التعديلات</h3><button class="btn btn-ghost" data-go="audit">السجل الكامل</button></div><div class="list">
-        ${S.audit.slice(0, 6).map(x => `<div class="li"><span class="chip ${({ INSERT:"ok", UPDATE:"gold", DELETE:"bad" })[x.action]}">${({ INSERT:"إضافة", UPDATE:"تعديل", DELETE:"حذف" })[x.action] || ""}</span><span><span class="t">${esc(whoName(x.user_id))}</span><br><span class="s">${esc(x.summary || "")}</span></span><span class="s num">${fmtTime(x.at)}</span></div>`).join("") || `<div class="empty">لا تعديلات بعد</div>`}
+        ${S.audit.slice(0, 6).map(x => `<div class="li"><span class="chip ${axColor(x.action)}">${esc(axLabel(x.action))}</span><span><span class="t">${esc(whoName(x.user_id))}</span><br><span class="s">${esc(x.summary || "")}</span></span><span class="s num">${fmtTime(x.at)}</span></div>`).join("") || `<div class="empty">لا تعديلات بعد</div>`}
       </div></div>
       ${expDocs.length ? `<div class="panel"><div class="panel-h"><h3>وثائق تنتهي قريبًا</h3></div><div class="list">${expDocs.slice(0, 5).map(d => `<button class="li" data-open="doc:${esc(d.no)}"><span class="n">${esc(d.no)}</span><span class="s">${esc(d.subj)}</span><span class="chip warn">${arCount(diffDays(TODAY, d.end), "يوم")}</span></button>`).join("")}</div></div>` : ""}
     </div>
