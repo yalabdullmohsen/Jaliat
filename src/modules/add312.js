@@ -16,6 +16,16 @@ const WQS_PLAN = (() => {
     return Math.max(5, Math.min(1440, Math.round(+(work ? s.work_every_min : s.off_every_min)) || (work ? 15 : 60))); };
   return function plan(s, lastIso, now) {
     if (!s || typeof s !== "object" || s.enabled !== true) return { enabled: false, due: false, next: null };
+    // 3.0.2: daily_at «HH:MM» مرة واحدة في أيام العمل (work_days)، ولا شيء في غيرها؛ وتعويض في اليوم نفسه إن فات الموعد (الجهاز نائم)
+    const dm = hm(s.daily_at);
+    if (dm != null) {
+      const dn = Date.parse(lastIso || ""), lastOk = dn > 0 && dn <= now + 3600e3 ? dn : 0, off0 = offMin(s.tz || "Asia/Kuwait", now), L = new Date(now + off0 * 60000);
+      const days = (Array.isArray(s.work_days) ? s.work_days : []).map(Number), mid = k => Date.UTC(L.getUTCFullYear(), L.getUTCMonth(), L.getUTCDate() + k);
+      const slot = k => mid(k) - off0 * 60000 + dm * 60000, isDay = k => days.includes(new Date(mid(k)).getUTCDay());
+      const today = isDay(0) && slot(0) <= now ? slot(0) : null, due = today != null && lastOk < today;
+      let next = null; for (let k = 0; k < 8 && next == null; k++) if (isDay(k) && slot(k) > now) next = slot(k);
+      return { enabled: true, due, next: due ? now : next };
+    }
     const last = Date.parse(lastIso || "");
     if (!(last > 0) || last > now + 3600e3) return { enabled: true, due: true, next: now };
     const off = offMin(s.tz || "Asia/Kuwait", now), end = last + 2 * 864e5;

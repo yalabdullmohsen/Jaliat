@@ -32,9 +32,9 @@ test("الجسر: طلب الإرسال إلى watheqa-ingest يستعمل ال�
   assert.equal((SW.match(/Bearer \$\{s\.job\.token\}/g) || []).length, 1, "رفع المرفقات فقط؛ الكتب عبر wqIngestHeaders");
   assert.doesNotMatch(SW.split("\n").filter(l => !/^\s*\/\//.test(l)).join("\n"), /x-sig|x-key|watheqa_ingest/, "لا رمز مشترك في كود الجسر");
 });
-test("الإصدار 3.0.1 في manifest وpage.js، وZIP التوزيع يطابق مجلد bridge", () => {
-  assert.equal(JSON.parse(fs.readFileSync(path.join(ROOT, "bridge/manifest.json"), "utf8")).version, "3.0.1");
-  assert.match(fs.readFileSync(path.join(ROOT, "bridge/page.js"), "utf8"), /copilotBridgeV = "3\.0\.1"/);
+test("الإصدار 3.0.2 في manifest وpage.js، وZIP التوزيع يطابق مجلد bridge", () => {
+  assert.equal(JSON.parse(fs.readFileSync(path.join(ROOT, "bridge/manifest.json"), "utf8")).version, "3.0.2");
+  assert.match(fs.readFileSync(path.join(ROOT, "bridge/page.js"), "utf8"), /copilotBridgeV = "3\.0\.2"/);
   const z = fs.readFileSync(path.join(ROOT, "jaliyat-copilot.zip"));
   for (const f of ["sw.js", "manifest.json", "page.js", "wq.js", "upload-check.js", "sched.js"]) { // يقرأ مدخلات ZIP المحلية مباشرة
     const name = Buffer.from("jaliyat-copilot/" + f); let i = z.indexOf(name), found = false;

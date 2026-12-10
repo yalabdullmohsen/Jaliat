@@ -1,4 +1,5 @@
 {
+ "v475: bridge 3.0.2 daily sync at a fixed time on work days (daily_at)": "الجسر 3.0.2: مزامنة وثيقة مرة يوميًا في وقت محدد أيام العمل فقط، مع تعويض في اليوم نفسه إن كان الجهاز نائمًا",
  "v474: correspondence understanding engine v2 (15 states, structured terms, evidence, qualitative confidence, context linking) and smart filters": "محرك فهم المراسلات: 15 حالة، واستخراج البنود والشروط والاستثناءات والمدة والأماكن، ودليل لكل حكم بعبارته ومصدره، وثقة (مؤكد/مرجّح/ضعيف)، وربط بالسياق، وفلاتر ذكية؛ تحليل فقط بلا أي اعتماد",
  "v473: letter direction from Watheqa source (dir), internal letters shown as internal, reclassified letters need review": "اتجاه الكتاب من بيانات وثيقة لا من كلمات النص؛ الكتب الداخلية تظهر داخلية، وأي كتاب أُعيد تصنيفه يحتاج مراجعة ولا يُعتمد تلقائيًا",
  "v472: reply intelligence for outgoing Watheqa letters (actions, reply text, attachments, embedded letters)": "قراءة نتيجة رد كل كتاب صادر بذكاء: لم يصل الرد، موافقة، مشروطة بشرطها، جزئية، اعتذار بسببه، استكمال، تعديل، أو غير واضح بحاجة لمراجعة؛ من الإجراءات ونص الرد والمرفقات والكتب المضمّنة، بلا اعتماد تلقائي",

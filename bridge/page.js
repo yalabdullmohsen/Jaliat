@@ -35,5 +35,5 @@ chrome.runtime.onMessage.addListener((m, _s, reply) => {
   if (m?.type === "wq-sync-status") window.postMessage({ ...m, type: "jaliyat-wq-sync-status" }, location.origin);
 });
 // v3.0.1 (كقيود 3.0.0): بلا تعديل ترويسات ولا تضمين، أضيق صلاحيات، تجهيز الكتب دون إرسال آلي، طلبات موقّعة دائمًا، فحص المرفقات بمحتواها
-document.documentElement.dataset.copilotBridgeV = "3.0.1";
+document.documentElement.dataset.copilotBridgeV = "3.0.2";
 document.documentElement.dataset.copilotBridgeSched = "1"; // 3.0.1: جدولة ذاتية وطابور مرفقات وفتح وثيقة من الخلفية

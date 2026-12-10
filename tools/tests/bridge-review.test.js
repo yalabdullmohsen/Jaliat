@@ -69,7 +69,7 @@ test("مصدر الرسائل: المزامنة والكتب والتسجيل م
 
 test("(1)(2) لا تعديل ترويسات ولا تضمين: لا declarativeNetRequest ولا Copilot ولا واتساب، وأضيق صلاحيات", () => {
   const m = JSON.parse(SRC("manifest.json"));
-  assert.equal(m.version, "3.0.1"); assert.match(SRC("page.js"), /copilotBridgeV = "3\.0\.1"/);
+  assert.equal(m.version, "3.0.2"); assert.match(SRC("page.js"), /copilotBridgeV = "3\.0\.2"/);
   assert.deepEqual(m.permissions, ["storage", "alarms"], "storage.session لحالة العمل الجاري فقط، وalarms للجدولة الذاتية (3.0.1)");
   assert.deepEqual(m.host_permissions, ["https://watheqa.awqaf.gov.kw/*", SB + "/*"]);
   assert.equal(m.optional_permissions, undefined); assert.equal(m.optional_host_permissions, undefined);
@@ -353,4 +353,23 @@ test("3.0.1 فتح وثيقة من الخلفية: من «إنجاز» فقط و
   for (const path_ of ["//evil.example/x", "https://evil.example/", "/x\"><script>", "javascript:alert(1)"]) assert.equal(await b.send({ type: "wq-open", path: path_ }, SYS), undefined, path_);
   assert.equal(await b.send({ type: "wq-open", path: "/Inbox" }, WQS(5)), undefined);
   assert.equal(b.created.length, 1);
+});
+
+test("3.0.2 daily_at: مرة يوميًا 7:00 ص الأحد–الخميس فقط، وتعويض في اليوم نفسه، ولا شيء الجمعة والسبت، ونسخة add312 مطابقة", () => {
+  const W = require(path.join(ROOT, "bridge/sched.js")), P = require(path.join(ROOT, "src/modules/add312.js")).plan, at = x => Date.parse(x);
+  const S = { enabled: true, tz: "Asia/Kuwait", daily_at: "07:00", work_days: [0, 1, 2, 3, 4] };
+  const cases = [
+    [S, "2026-12-12T09:00:00Z", at("2026-12-13T03:59:00Z")], // الأحد 6:59 ص: لم يحن
+    [S, "2026-12-12T09:00:00Z", at("2026-12-13T04:00:00Z")], // الأحد 7:00 ص: يحين
+    [S, "2026-12-13T04:01:00Z", at("2026-12-13T09:00:00Z")], // الأحد 12 م بعد مزامنة اليوم: لا
+    [S, "2026-12-10T04:01:00Z", at("2026-12-13T10:00:00Z")], // الأحد 1 م والجهاز كان نائمًا 7: تعويض
+    [S, "2026-12-10T04:01:00Z", at("2026-12-11T06:00:00Z")], // الجمعة 9 ص: لا
+    [S, "2026-12-10T04:01:00Z", at("2026-12-12T06:00:00Z")], // السبت: لا
+    [S, "", at("2026-12-11T06:00:00Z")]];                     // بلا آخر مزامنة يوم الجمعة: لا
+  const out = cases.map(([s, l, n]) => W.plan(s, l, n));
+  assert.deepEqual(out.map(x => x.due), [false, true, false, true, false, false, false]);
+  assert.equal(out[0].next, at("2026-12-13T04:00:00Z"));
+  assert.equal(out[2].next, at("2026-12-14T04:00:00Z"), "التالي الإثنين 7:00 ص");
+  assert.equal(out[4].next, at("2026-12-13T04:00:00Z"), "من الجمعة إلى الأحد 7:00 ص");
+  assert.deepEqual(cases.map(([s, l, n]) => P(s, l, n)), out, "add312 تحسب الموعد نفسه");
 });
