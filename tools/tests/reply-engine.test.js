@@ -3,8 +3,8 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path"), cp = require("node:child_process"), os = require("node:os");
 const ROOT = path.join(__dirname, "..", "..");
-const E = require(path.join(ROOT, "src/modules/add315.js"));
-const SRC = fs.readFileSync(path.join(ROOT, "src/modules/add315.js"), "utf8");
+const E = require(path.join(ROOT, "src/modules/add316.js"));
+const SRC = fs.readFileSync(path.join(ROOT, "src/modules/add316.js"), "utf8");
 const TODAY = "2026-12-10";
 /* مسار إجراءات حقيقي الشكل: الصف الأول صف الإنشاء من جهتنا */
 const trail = (...rows) => "جديد مدير أول موظف ثان لعمل اللازم 2026/11/01 09:00 المنسق: فلان، هاتف 90000000 | " +

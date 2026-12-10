@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// تقييم محرك فهم المراسلات (src/modules/add315.js) على ملف حقيقة.
+// تقييم محرك فهم المراسلات (src/modules/add316.js) على ملف حقيقة.
 // الاستعمال:
 //   node tools/eval/reply-eval.mjs --truth truth.json --docs docs.json [--today 2026-12-10] [--own "اسم1,اسم2"] [--errors] [--out report.json]
 //   node tools/eval/reply-eval.mjs --truth truth.json --pred pred.json        (تنبؤات جاهزة بالمخطط نفسه)
@@ -12,7 +12,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 const require = createRequire(import.meta.url);
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const E = require(path.join(ROOT, "src/modules/add315.js"));
+const E = require(path.join(ROOT, "src/modules/add316.js"));
 
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i < 0 ? d : (process.argv[i + 1] && !process.argv[i + 1].startsWith("--") ? process.argv[i + 1] : true); };
 const load = f => { const j = JSON.parse(fs.readFileSync(f, "utf8")); return Array.isArray(j) ? j : j.docs || j.items || j.rows || []; };
