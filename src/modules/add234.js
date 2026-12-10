@@ -161,14 +161,14 @@ function axDomPairs(dr){ const P = [];
 /* ---------- القدرات ---------- */
 const axRow = (spec, rec) => spec.fields.map(([key, lab, f]) => [key, lab, axV(f ? f(rec) : rec[key] ?? rec.data?.[key])]);
 const axTimeline = (tbl, id) => (S.audit || []).filter(a => a.row_id != null && String(a.row_id) === String(id) && (!tbl || a.tbl === tbl || String(tbl).startsWith(a.tbl))).sort((a, b) => String(b.at).localeCompare(String(a.at)));
-const AX_ACT = { INSERT:"إنشاء", UPDATE:"تعديل", DELETE:"حذف" };
+/* COH-1: تسمية أفعال التدقيق من المصدر الموحّد (add400) عبر axLabel()؛ كانت خريطة محلية بـ«إنشاء» ووُحِّدت إلى «إضافة» */
 function axSummary(c){ const e = c.ent;
   if (!e) return { t:"الملخص", body:[`أنت في صفحة «${c.title}». افتح سجلًا (نشاطًا أو مهمة أو تصريحًا…) ليلخّصه المساعد من حقوله وسجل تعديلاته.`], src:["الشاشة الحالية"] };
   if (e.kind === "dom") { const F = e.pairs.filter(p => p[1]); return { t:"ملخص " + (e.title || "السجل المفتوح"), body:F.length ? F.slice(0, 14).map(([a, b]) => `${a}: ${b}`) : ["لا حقول مقروءة في هذا الدرج."], src:["حقول الدرج المعروضة (" + F.length + ")"] }; }
   const R = axRow(e.spec, e.rec), filled = R.filter(r => r[2]);
   const lines = [e.spec.head(e.rec)].concat(filled.map(([, l, v]) => `${l}: ${v}`));
   const T = axTimeline(e.spec.tbl, e.id);
-  if (T.length) lines.push(`الخط الزمني (${arCount(T.length, { one:"قيد", two:"قيدان", few:"قيود", many:"قيدًا" })}):`, ...T.slice(0, 5).map(a => `${fmtTime ? fmtTime(a.at) : a.at}، ${AX_ACT[a.action] || a.action}${axWho(a.user_id) ? " بواسطة " + axWho(a.user_id) : ""}`));
+  if (T.length) lines.push(`الخط الزمني (${arCount(T.length, { one:"قيد", two:"قيدان", few:"قيود", many:"قيدًا" })}):`, ...T.slice(0, 5).map(a => `${fmtTime ? fmtTime(a.at) : a.at}، ${axLabel(a.action)}${axWho(a.user_id) ? " بواسطة " + axWho(a.user_id) : ""}`));
   else lines.push("الخط الزمني: لا قيود له في آخر سجل تعديلات محمّل.");
   if (e.rec.created_at) lines.push("أُنشئ في " + axD(e.rec.created_at));
   return { t:"الملخص", body:lines, src:[`حقول ${e.spec.label}: ${filled.map(r => r[1]).join("، ")}`, `سجل التعديلات المحمّل (${(S.audit || []).length} قيد) للمعرّف نفسه`] }; }

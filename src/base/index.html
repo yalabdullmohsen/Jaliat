@@ -935,7 +935,7 @@ function vUsers(){
   </tbody></table></div></div>`;
 }
 function vAudit(){
-  const A = {INSERT:["إضافة","ok"], UPDATE:["تعديل","gold"], DELETE:["حذف","bad"]};
+  const A = AX_LABEL;   /* COH-1: أفعال التدقيق من المصدر الموحّد (add400) */
   const TB = {acts:"نشاط", khatibs:"خطيب", notes:"ملاحظة", refs:"سجل"};
   const RF = {mosques:"المساجد", docs:"الوثائق", comms:"الجاليات", coords:"المنسقون"};
   return `<div class="toolbar"><button class="btn btn-ghost" id="audit-reload">تحديث</button><span class="count">آخر ${arCount(S.audit.length, "عملية")}</span></div>
