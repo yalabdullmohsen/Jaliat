@@ -6,6 +6,10 @@ h = h.replace(/<style>([\s\S]*?)<\/style>/g, (m, css) => { try { return "<style>
 h = h.replace(/<script>([\s\S]*?)<\/script>/g, (m, js) => { if (js.trim().length < 2000) return m; const r = esbuild.transformSync(js, { minify:true, target:"es2020", charset:"utf8", legalComments:"none" }); return "<script>" + r.code + "</script>"; });
 /* PERF31-1 (طلب يوسف 2026-11-29): السكربت الكبير يخرج إلى app.js مؤجَّلًا (defer)، فتُرسم الصفحة قبل وصوله ويُخزَّن مستقلًا؛
    ?v=<hash> يغيّر عنوانه مع كل نشر فلا يُخدم قديم. supabase-js مؤجَّل أيضًا قبله، فترتيب التنفيذ نفسه (supabase ← app ← brand) قبل DOMContentLoaded. */
+/* v322: سجل التحديثات يُحقن بعد التصغير (علامة ثابتة أثناءه) فلا يتغيّر app.js المصغّر بتغيّر تاريخ git */
+const CL = process.argv[3] ? fs.readFileSync(process.argv[3], "utf8") : "[]";
+if ((h.match(/"__JL_CHANGELOG__"/g) || []).length !== 1) throw new Error("علامة سجل التحديثات مفقودة أو مكررة بعد التصغير");
+h = h.replace('"__JL_CHANGELOG__"', () => CL);
 const big = [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].filter(m => m[1].length > 100000);
 if (big.length === 1) {
   const js = big[0][1], v = require("crypto").createHash("sha256").update(js).digest("hex").slice(0, 10);
