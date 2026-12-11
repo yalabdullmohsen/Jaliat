@@ -1,0 +1,89 @@
+/* ================= v322: «مساعد إنجاز» صفحة أنظف وأرتب (رموز tokens.css فقط، الهوية العاجية الملكية كما هي) ================= */
+
+/* الرأس: العنوان وتحته سطر السياق (بدل الشريط المنفصل) */
+.ia-ht{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;margin:0 var(--space-1)}
+.ia-ht h2{margin:0;font-size:var(--fs-lg);font-weight:800;color:var(--color-text);line-height:1.3}
+.ia-h{align-items:center;padding-bottom:var(--space-3)}
+.ia-ht .ia-ctx{padding:0;border:0;background:none;font-size:var(--fs-2xs);color:var(--color-text-subtle);gap:var(--space-1);flex-wrap:nowrap;overflow:hidden}
+.ia-ht .ia-ctx span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ia-ht .ia-ctx .ia-cxl{flex:none}
+.ia-ht .ia-ctx span:not(.ia-cxl){color:var(--color-primary);font-weight:700}
+
+/* الترحيب */
+.ia-hello2{display:flex;flex-direction:column;gap:var(--space-4);padding:var(--space-1) 0}
+.ia-hi{display:flex;align-items:center;gap:var(--space-3)}
+.ia-hi .ia-logo{width:44px;height:44px}
+.ia-hi h3{margin:0;font-size:var(--fs-lg);color:var(--color-text)}
+.ia-hi p{margin:2px 0 0;font-size:var(--fs-xs);color:var(--color-text-muted);line-height:1.6}
+.ia-snap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-2)}
+.ia-st{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:var(--space-2) var(--space-3);border:1px solid var(--color-card-border);border-radius:var(--radius-md);
+  background:var(--color-surface);color:var(--color-text-muted);font:inherit;cursor:pointer;text-align:start;min-width:0}
+.ia-st b{font-size:var(--fs-xl);line-height:1.2;color:var(--color-text);font-variant-numeric:tabular-nums}
+.ia-st span{font-size:var(--fs-2xs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ia-st:hover{border-color:var(--color-primary);background:var(--color-primary-soft)}
+.ia-st:focus-visible,.ia-tb:focus-visible,.ia-grp button:focus-visible,.ia-all summary:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.ia-st-bad{border-color:var(--color-danger);background:var(--color-danger-soft)}
+.ia-st-bad b{color:var(--color-danger)}
+.ia-st-warn{border-color:var(--color-accent);background:var(--color-accent-soft)}
+.ia-st-warn b{color:var(--color-warning)}
+.ia-sec h4,.ia-all summary{margin:0 0 var(--space-2);font-size:var(--fs-xs);font-weight:700;color:var(--color-text-subtle)}
+.ia-sec .ia-sugs{justify-content:flex-start}
+.ia-all{border-top:1px solid var(--color-border-subtle);padding-top:var(--space-3)}
+.ia-all summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:var(--space-1);margin:0}
+.ia-all summary::-webkit-details-marker{display:none}
+.ia-all summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline-start:var(--space-1)}
+.ia-all[open] summary{margin-bottom:var(--space-3)}
+.ia-all[open] summary::after{transform:rotate(-135deg)}
+.ia-gw{display:grid;grid-template-columns:1fr;gap:var(--space-3)}
+.ia-grp h5{display:flex;align-items:center;gap:var(--space-1);margin:0 0 var(--space-1);font-size:var(--fs-xs);color:var(--color-primary)}
+.ia-grp h5 svg{width:15px;height:15px}
+.ia-grp ul{list-style:none;margin:0;padding:0;border:1px solid var(--color-border-subtle);border-radius:var(--radius-md);overflow:hidden}
+.ia-grp li+li{border-top:1px solid var(--color-border-subtle)}
+.ia-grp li button{display:block;width:100%;text-align:start;border:0;background:var(--color-surface);color:var(--color-text);font:inherit;font-size:var(--fs-sm);padding:var(--space-2) var(--space-3);cursor:pointer}
+.ia-grp li button:hover{background:var(--color-primary-soft);color:var(--color-primary)}
+body.ia-wide .ia-gw{grid-template-columns:1fr 1fr}
+
+/* بطاقة الإجابة: عنوان وعدد، وتذييل واحد للمصدر والأدوات */
+.ia-ah{flex-direction:row;flex-wrap:wrap;align-items:center;gap:var(--space-1) var(--space-2)}
+.ia-ah h4{flex-basis:100%;order:2}
+.ia-ah .ia-badge{order:0}
+.ia-cnt{order:1;font-size:var(--fs-2xs);color:var(--color-text-subtle);font-variant-numeric:tabular-nums}
+.ia-fol{order:3;flex-basis:100%;font-size:var(--fs-2xs);color:var(--color-text-subtle)}
+.ia-a>p{color:var(--color-text-muted)}
+.ia-src{border-top-style:solid}
+.ia-tools{display:inline-flex;gap:2px;margin-inline-start:auto}
+.ia-tb{display:inline-grid;place-items:center;width:30px;height:30px;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--color-text-muted);cursor:pointer}
+.ia-tb svg{width:16px;height:16px}
+.ia-tb:hover{background:var(--color-surface-2);color:var(--color-primary)}
+.ia-next{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1);margin-top:var(--space-2);font-size:var(--fs-2xs);color:var(--color-text-subtle)}
+.ia-chip-s{padding:var(--space-1) var(--space-2);font-size:var(--fs-xs)}
+.ia-tw{max-height:420px}
+.ia-t td.ia-nw{white-space:nowrap;direction:ltr;unicode-bidi:isolate;text-align:end}
+
+/* مربع الكتابة: تلميح لوحة المفاتيح بخط صغير */
+.ia-kh{margin:var(--space-1) 0 0;font-size:var(--fs-2xs);color:var(--color-text-subtle);text-align:center}
+
+/* الجوال: لقطة 2×2، وبطاقات صفوف أصغر وأكثف داخل المساعد */
+@media (max-width:700px){
+  .ia-snap{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #ia table.ia-t.tx-cards tbody tr{padding:var(--space-2) var(--space-3);margin:0 0 var(--space-2);box-shadow:none}
+  #ia table.ia-t.tx-cards td{font-size:var(--fs-sm);gap:var(--space-2)}
+  #ia table.ia-t.tx-cards td[data-label]::before{flex-basis:30%;max-width:30%}
+  .ia-hi .ia-logo{width:38px;height:38px}
+}
+
+/* عرض افتراضي أوسع قليلًا (460) وخلايا أكثف حتى تتسع الجداول ذات الأعمدة الخمسة دون تمرير أفقي */
+@media (min-width:1280px){.ia{width:var(--ia-w,460px)} body.ia-open:not(.ia-wide) .main{margin-inline-end:var(--ia-w,460px)}}
+.ia-t th,.ia-t td{padding:var(--space-2) var(--space-1)}
+.ia-t th:first-child,.ia-t td:first-child{padding-inline-start:var(--space-2)}
+
+/* الرمز الجديد: أيقونة تطبيق بألوان ثابتة في الفاتح والداكن (أخضر ملكي، ذهبي، عاجي) */
+.ia-logo .ia-lg-b{fill:var(--pal-green-19)}
+.ia-logo .ia-lg-s{fill:var(--pal-gold-61)}
+.ia-logo .ia-lg-c,.ia-logo .ia-lg-k{fill:var(--pal-gold-84)}
+:root[data-theme="dark"] .ia-logo .ia-lg-b{fill:var(--pal-green-30)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="dark"]) .ia-logo .ia-lg-b{fill:var(--pal-green-30)}}
+/* داخل الزر المفتوح (خلفية خضراء): الأيقونة معكوسة عاجية */
+.ia-btn[aria-expanded="true"] .ia-logo .ia-lg-b{fill:var(--pal-gold-84)}
+.ia-btn[aria-expanded="true"] .ia-logo .ia-lg-s{fill:var(--pal-gold-36)}
+.ia-btn[aria-expanded="true"] .ia-logo .ia-lg-c,.ia-btn[aria-expanded="true"] .ia-logo .ia-lg-k{fill:var(--pal-green-19)}

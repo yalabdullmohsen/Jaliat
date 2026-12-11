@@ -454,8 +454,8 @@ async function iaLoadConv(id){ const c = iaHist().find(x => x.id === id); if (!c
   for (const m of c.qs) await iaAsk(m.q, true); }
 
 /* ======================= 7) الواجهة ======================= */
-/* رمز «مساعد إنجاز»: فقاعة حوار مؤسسية بنجمة ثمانية (هوية إنجاز)، بالأخضر والعاجي والذهبي، واضحة من 16 إلى 64 بكسل */
-const IA_LOGO = `<svg class="ia-logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path class="ia-lg-b" d="M7 4.5h18A3.5 3.5 0 0 1 28.5 8v12.5A3.5 3.5 0 0 1 25 24H14.2l-5.6 4.4c-.6.5-1.6 0-1.6-.8V24A3.5 3.5 0 0 1 3.5 20.5V8A3.5 3.5 0 0 1 7 4.5z"/><g class="ia-lg-s"><rect x="11.6" y="9.9" width="8.8" height="8.8" rx=".6"/><rect x="11.6" y="9.9" width="8.8" height="8.8" rx=".6" transform="rotate(45 16 14.3)"/></g><circle class="ia-lg-c" cx="16" cy="14.3" r="1.9"/></svg>`;
+/* رمز «مساعد إنجاز» (v322): مربع أخضر ملكي بزوايا ناعمة، ونجمة ثمانية ذهبية بمركز عاجي (هوية إنجاز)، ولمعة عاجية للذكاء. ألوان ثابتة كأيقونة تطبيق، واضح من 16 إلى 96 بكسل */
+const IA_LOGO = `<svg class="ia-logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect class="ia-lg-b" x="1.5" y="1.5" width="29" height="29" rx="8.5"/><path class="ia-lg-s" d="M14.6 8.5l2.61 2.61h3.68v3.68l2.61 2.61-2.61 2.61v3.68h-3.68l-2.61 2.61-2.61-2.61H8.31v-3.68L5.7 17.4l2.61-2.61v-3.68h3.68z"/><circle class="ia-lg-c" cx="14.6" cy="17.4" r="2.7"/><path class="ia-lg-k" d="M24.2 3.2c.83 3.77.83 3.77 4.6 4.6-3.77.83-3.77.83-4.6 4.6-.83-3.77-.83-3.77-4.6-4.6 3.77-.83 3.77-.83 4.6-4.6z"/></svg>`;
 const IA_X = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
 const IA_BADGE = { data:["ia-b-data","بيانات إنجاز"], kb:["ia-b-kb","قاعدة المعرفة"], copilot:["ia-b-cp","Copilot · انتقال"], draft:["ia-b-dr","مسودة إجراء"], help:["ia-b-help","مساعد إنجاز"] };
 const iaMobile = () => innerWidth <= 700;
