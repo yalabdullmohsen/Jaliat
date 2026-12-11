@@ -470,3 +470,15 @@ function ia2RenSave(el, keep){ const id = el.dataset.ia2rid, v = String(el.value
   if (keep && v) LS.set(iaHKey(), iaHist().map(x => x.id === id ? { ...x, title:v, named:true } : x)); iaPaint(); }
 document.addEventListener("keydown", ev => { if (ev.target.id !== "ia2-rn") return; if (ev.key === "Enter") { ev.preventDefault(); ia2RenSave(ev.target, true); } else if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); ia2RenSave(ev.target, false); } }, true);
 document.addEventListener("focusout", ev => { if (ev.target.id === "ia2-rn" && IA.ren) ia2RenSave(ev.target, true); });
+
+/* ======================= 6) تصميم v323.2: ترحيب أنظف وبطاقات أخف (طلب المالك) ======================= */
+const IA3_CHEV = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+iaWelcome = function(c){ let snap = []; try { snap = iaSnap(); } catch (e) { logErr("ia3:snap", e); }
+  const nm = String(S.me?.name || "").trim().split(/\s+/)[0], hr = +new Date().toLocaleString("en-US", { hour:"numeric", hour12:false, timeZone:"Asia/Kuwait" });
+  const hi = hr < 12 ? "صباح الخير" : "مساء الخير", page = c.title || "الرئيسية";
+  const sug = [...new Set([...iaSuggest(c).filter(s => !/^صغ خطاب شكر/.test(s)).slice(0, 3), "كم عدد الكتب؟", "ملخص الوضع"])].slice(0, 5);
+  return `<div class="ia3-hello">
+    <div class="ia3-hero">${IA_LOGO}<div><h3>${esc(hi + (nm ? "، " + nm : ""))}</h3><p>اسألني عن أي شيء في إنجاز، وأجيبك من بياناتك مباشرة.</p></div></div>
+    ${snap.length ? `<div class="ia3-snap" role="list">${snap.map(x => `<button type="button" role="listitem" class="ia3-st${x.n ? " ia3-" + esc(x.tone) : " ia3-zero"}" data-iasug="${esc(x.q)}"><i aria-hidden="true"></i><b>${esc(x.n)}</b><span>${esc(x.k)}</span></button>`).join("")}</div>` : ""}
+    <section class="ia3-sec"><h4>ابدأ بسؤال · ${esc(page)}</h4><div class="ia3-sug">${sug.map(s => `<button type="button" data-iasug="${esc(s)}"><span>${esc(s)}</span>${IA3_CHEV}</button>`).join("")}</div></section>
+    <details class="ia-all"><summary>كل ما أستطيع مساعدتك فيه</summary><div class="ia-gw">${iaGroups().map(g => `<section class="ia-grp"><h5><svg aria-hidden="true"><use href="#${esc(g.ic)}"/></svg>${esc(g.t)}</h5><ul>${g.q.map(s => `<li><button type="button" data-iasug="${esc(s)}">${esc(s)}</button></li>`).join("")}</ul></section>`).join("")}</div></details></div>`; };

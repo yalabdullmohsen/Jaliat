@@ -62,7 +62,7 @@ function extra(){
   { const { ctx, p } = await open(1440, 900, "mac322");
     await shot(p, "ia322-mac-closed.png");
     await p.click("#ia-btn"); await p.waitForTimeout(300);
-    const w = await p.evaluate(() => ({ snap: document.querySelectorAll("#ia .ia-st").length, ctx: document.querySelector("#ia .ia-ht .ia-ctx")?.innerText || "", grp: document.querySelectorAll("#ia .ia-grp").length }));
+    const w = await p.evaluate(() => ({ snap: document.querySelectorAll("#ia .ia-st, #ia .ia3-st").length, ctx: document.querySelector("#ia .ia-ht .ia-ctx")?.innerText || "", grp: document.querySelectorAll("#ia .ia-grp").length }));
     if (w.snap !== 4) errs.push("الترحيب بلا اللقطة الحية: " + w.snap); if (!/تسأل من/.test(w.ctx)) errs.push("سطر السياق ليس تحت العنوان"); if (w.grp < 5) errs.push("أقسام القدرات ناقصة");
     await p.click("#ia .ia-all summary"); await p.waitForTimeout(150); await shot(p, "ia322-mac-welcome-all.png");
     const T = [

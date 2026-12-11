@@ -66,3 +66,60 @@
 .ia-row .ia-q:focus,.ia-row .ia-q:focus-visible{box-shadow:none;outline:none;border:0}
 /* قائمة أهم البنود: نمط خاص بها لا يرث أنماط القوائم العامة على الجوال */
 #ia .ia2-top li{background:none;border:0;border-radius:0;padding:0;margin:0;box-shadow:none}
+
+/* ================= v323.2: تصميم أنظف وأفخم للمساعد (الأخضر الملكي والعاجي ولمسات ذهبية؛ رموز tokens.css فقط) ================= */
+/* الرأس: أخف وأقصر */
+.ia-h{padding:var(--space-2) var(--space-3) var(--space-2) var(--space-2)}
+.ia-ht h2{font-size:var(--fs-md);font-weight:800;letter-spacing:-.1px}
+.ia-h .ia-logo{width:30px;height:30px}
+.ia-ib{width:34px;height:34px;border-radius:var(--radius-md)}
+.ia-ib.on{background:var(--color-primary-soft);color:var(--color-primary)}
+/* الترحيب */
+.ia3-hello{display:flex;flex-direction:column;gap:var(--space-4);padding:var(--space-1) 0 var(--space-3)}
+.ia3-hero{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-4);border-radius:var(--radius-lg);
+  background:linear-gradient(135deg,var(--color-primary-soft),var(--color-accent-soft));border:1px solid var(--color-border-subtle)}
+.ia3-hero .ia-logo{width:46px;height:46px;flex:none}
+.ia3-hero h3{margin:0;font-size:var(--fs-lg);font-weight:800;color:var(--color-text)}
+.ia3-hero p{margin:3px 0 0;font-size:var(--fs-xs);line-height:1.6;color:var(--color-text-muted)}
+.ia3-snap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-2)}
+.ia3-st{position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:var(--space-2);align-items:center;text-align:start;min-width:0;
+  padding:var(--space-2) var(--space-3);border:1px solid var(--color-border-subtle);border-radius:var(--radius-md);background:var(--color-surface);font:inherit;cursor:pointer;color:var(--color-text-muted)}
+.ia3-st i{grid-row:1/3;width:8px;height:8px;border-radius:50%;background:var(--color-text-subtle);opacity:.35}
+.ia3-st b{font-size:var(--fs-xl);line-height:1.15;font-weight:800;color:var(--color-text);font-variant-numeric:tabular-nums}
+.ia3-st span{font-size:var(--fs-2xs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ia3-st:hover{border-color:var(--color-primary);background:var(--color-primary-soft)}
+.ia3-st:focus-visible,.ia3-sug button:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.ia3-bad i{background:var(--color-danger);opacity:1}.ia3-bad b{color:var(--color-danger)}
+.ia3-warn i{background:var(--pal-gold-61);opacity:1}.ia3-warn b{color:var(--color-warning)}
+.ia3-zero b{color:var(--color-text-subtle)}
+.ia3-sec h4{margin:0 0 var(--space-2);font-size:var(--fs-2xs);font-weight:700;color:var(--color-text-subtle);letter-spacing:.2px}
+.ia3-sug{display:flex;flex-direction:column;border:1px solid var(--color-border-subtle);border-radius:var(--radius-lg);overflow:hidden;background:var(--color-surface)}
+.ia3-sug button{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);width:100%;border:0;background:transparent;font:inherit;font-size:var(--fs-sm);
+  color:var(--color-text);text-align:start;padding:var(--space-3);cursor:pointer}
+.ia3-sug button+button{border-top:1px solid var(--color-border-subtle)}
+.ia3-sug button svg{width:16px;height:16px;flex:none;color:var(--color-text-subtle)}
+.ia3-sug button:hover{background:var(--color-primary-soft);color:var(--color-primary)}
+.ia3-sug button:hover svg{color:var(--color-primary)}
+/* الرسائل: فقاعة السائل أنعم، وبطاقة الإجابة بلا ظل وبإطار هادئ */
+.ia-body{gap:var(--space-4);padding:var(--space-4) var(--space-3)}
+.ia-u{border-radius:var(--radius-lg);border-start-start-radius:var(--radius-sm);padding:var(--space-2) var(--space-3);box-shadow:none}
+.ia-a{border-color:var(--color-border-subtle);box-shadow:none;border-radius:var(--radius-lg);padding:var(--space-3) var(--space-4) var(--space-2)}
+.ia-ah h4{font-size:var(--fs-md);font-weight:800}
+.ia-badge{font-size:var(--fs-2xs);padding:1px var(--space-2)}
+.ia-tw{border-color:var(--color-border-subtle);border-radius:var(--radius-md)}
+.ia-t th{background:var(--color-surface-2);font-size:var(--fs-2xs)}
+.ia-next{border-top:1px dashed var(--color-border-subtle);padding-top:var(--space-2)}
+/* حقل الكتابة: كبسولة واضحة وزر إرسال دائري */
+.ia-form{padding:var(--space-2) var(--space-3) calc(var(--space-2) + env(safe-area-inset-bottom,0px));border-top-color:var(--color-border-subtle)}
+.ia-row{border-radius:var(--radius-lg);padding:5px 5px 5px var(--space-2);background:var(--color-surface);border-color:var(--color-border);box-shadow:var(--shadow-xs)}
+.ia-row:focus-within{border-color:var(--color-primary);box-shadow:0 0 0 3px var(--color-primary-soft)}
+.ia-send{width:38px;height:38px;border-radius:50%}
+.ia-kh{opacity:.8}
+/* مؤشر التحميل: سطر هادئ بنقاط */
+.ia-wait{border-style:dashed}
+@media (max-width:700px){
+  .ia3-snap{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ia3-hero{padding:var(--space-3)}
+  .ia-a{padding:var(--space-3)}
+}
+.ia3-st span{white-space:normal;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
