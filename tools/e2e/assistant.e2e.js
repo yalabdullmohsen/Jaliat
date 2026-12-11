@@ -148,7 +148,8 @@ function extra(){
   /* ---- مراسلات وثيقة: دوال B12 (قراءة فقط) خلف فحص التوفر، ولا تُرسل نتائجها إلى Copilot ---- */
   { const { ctx, p } = await open(1440, 900, "mac-b12");
     await p.click("#ia-btn"); await p.waitForTimeout(200);
-    const off = await ask(p, "الكتب اللي ما انرد عليها"); if (!/غير مفعّلة بعد/.test(off.text)) errs.push("B12 غير مطبّقة: لم يُذكر عدم التوفر صراحة");
+    /* v323: قبل تطبيق B12 يجيب المساعد من كتب وثيقة المحمّلة بصلاحيات الموظف بدل «غير مفعّلة» */
+    const off = await ask(p, "الكتب اللي ما انرد عليها"); if (!/كتب وثيقة/.test(off.title)) errs.push("B12 غير مطبّقة: لم يُجب من كتب وثيقة المحمّلة: " + off.title);
     await p.evaluate(() => { const D = window.__DB; D.rpcFns = Object.assign(D.rpcFns || {}, {
       wqx_available: () => ({ v:"B12", mode:"read" }),
       wqx_q_unanswered: a => { D.wqArg = a; return [{ id:"w7102", no:"2612-7102", subj:"طلب إفادة عن نشاط دعوي", date:"2026-12-01", days:9 }]; },

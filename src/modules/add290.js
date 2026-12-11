@@ -249,7 +249,7 @@ const IA_TOOLS = {
     const mine = (S.tasks || []).filter(t => t.assignee === me && (typeof TK_OPEN === "undefined" ? !["منجزة","ملغاة"].includes(t.status) : TK_OPEN.includes(t.status)));
     const rows = L.slice(0, 12).map(p => ({ _go:p.act?.go || "", _tok:p.act?.tok || p.act?.link || "", t:p.t, s:p.s || "", act:p.act?.l || "" }));
     const late = mine.filter(t => t.due && t.due < t0).length, due = mine.filter(t => t.due === t0).length;
-    return iaA("المطلوب منك اليوم", { lines:[`${arCount(mine.length, "مهمة")} مفتوحة لك، منها ${arCount(late, "مهمة", { adj:"متأخرة" })} و${arCount(due, "مهمة")} موعدها اليوم.`],
+    return iaA("المطلوب منك اليوم", { lines:[`${arCount(mine.length, "مهمة")} مفتوحة لك، منها ${arCount(late, "مهمة", { adj:"متأخر" })} و${arCount(due, "مهمة")} موعدها اليوم.`],
       table:rows.length ? { cols:[["t","البند"],["s","التفاصيل"],["act","الإجراء"]], rows } : null,
       empty:rows.length ? "" : "لا بنود في أولويات اليوم لحسابك.", src:[iaSrc("أولويات اليوم", "home"), iaSrc("المهام (tasks)", "tasks")] }); },
   async renew(){ const w = Math.max(iaWarn("act.renew"), 30), L = iaRenew(S.E || [], iaToday(), w);
