@@ -10,6 +10,7 @@
 - 2026-12-09 (دردشة Supabase): «حفظ نسخة من بياناتي» لكل الأدوار (admin/editor/viewer) في صفحة النسخ الاحتياطية والبحث الذكي: إكسل من `my_export()` (SECURITY INVOKER، 30 جدولًا تشغيليًا، RLS والأقسام كما هي). الدليل: اختبار Playwright بحساب viewer (نُزّل الملف وفيه الأوراق) وفحص الخادم بحسابي editor وviewer في معاملة مُلغاة. ومفتاح x-key لدالتي ipc-forward وcounter-ingest نُقل إلى Vault (`sahl_client_key` عبر `edge_client_key()` لـservice_role فقط)، واختُبرتا: مفتاح خاطئ 401، صحيح 200.
 
 - 2026-12-10 (نبض دردشة Supabase): النسخ الخارجي والداخلي واختبار الاسترجاع وcron سليمة. أُصلح search_path لأربع دوال جديدة (kw_iban_ok، sermons_cancelled_immutable، sla_at، sla_len) وفهرسان لمفتاحين أجنبيين (reward_month_status.baseline_id، sermons_cancelled.correction_id)؛ النتائج متطابقة قبل/بعد. ترحيل `docs/migrations/2026-12-10_maint_search_path_and_fk_indexes.sql`. للمتابعة دون تعديل: `obligations_list()` متوسطها ~1–1.4 ث (دالة لوحة متعددة الاستعلامات)، وثلاث سياسات RLS جديدة تعيد تقييم auth.uid() لكل صف (sc_editor_request، ect_own_read، fmr_admin_write).
+- 2026-12-11 (نبض دردشة Supabase): فشلت نسخة الماك الخارجية اليوم 3:20 ص (ملاحظة «storage fn») وآخر نسخة ناجحة 10/12 3:19 ص؛ اختبار الاسترجاع ناجح والنسخ الداخلي سليم؛ فشل عابر واحد «job startup timeout» لـsermon-watch وwqx-process الساعة 6:44 ص ثم نجحت كل التشغيلات. فهارس لستة مفاتيح أجنبية جديدة (`docs/migrations/2026-12-11_maint_fk_indexes.sql`). perm_maint مكشوفة لـauthenticated لكنها محروسة داخليًا (مقصود).
 
 ## ملاحظات اختبار
 
