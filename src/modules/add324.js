@@ -1,7 +1,7 @@
 /* ================= v324: ذكاء اصطناعي محلي داخل المتصفح لـ«مساعد إنجاز» (قرار المالك 12/12/2026 2:41 ص) =================
    الطلب: «خلّه AI وليس تعطيه بيانات ولا يفهم». الخيار المعتمد من ثلاثة (محلي / Claude عبر الخادم / Copilot مباشرة): ذكاء محلي.
    - نموذج لغوي (Qwen2.5 من Alibaba، ترخيص Apache-2.0) يعمل على معالج الرسوميات في جهاز الموظف عبر WebGPU بمكتبة WebLLM المستضافة محليًا
-     (vendor/web-llm@0.2.89). البيانات والأسئلة لا تغادر الجهاز إطلاقًا؛ الاتصال الخارجي الوحيد تنزيل ملفات أوزان النموذج مرة واحدة
+     (cdn.jsdelivr.net ببصمة SRI، وملفات wasm للنماذج في vendor/web-llm@0.2.89/libs). البيانات والأسئلة لا تغادر الجهاز إطلاقًا؛ الاتصال الخارجي الوحيد تنزيل ملفات أوزان النموذج مرة واحدة
      من huggingface.co (طلبات GET بلا أي بيانات)، ثم تُحفظ في ذاكرة المتصفح.
    - التفعيل اختياري لكل جهاز (تنزيل نحو 1 إلى 2 جيجابايت أول مرة). بلا WebGPU أو قبل التفعيل يعمل المحرك القائم كما هو.
    - أدوار النموذج: (1) يفهم السؤال الذي لم يحسمه المحرك القاعدي فيحوّله إلى خطة استعلام بمخطط JSON مقيّد، والأرقام يحسبها المنفّذ
@@ -73,6 +73,10 @@ const arCountSafe = n => typeof arCount === "function" ? arCount(n, "صف") : n 
 
 const IA4 = { st:LS.get("ia4-on", false) ? "idle" : "off", prog:0, txt:"", eng:null, model:"", err:"", q:Promise.resolve() };
 const IA4_V = "vendor/web-llm@0.2.89/";
+/* المكتبة من jsdelivr (نطاق معتمد) ببصمة SRI ثابتة = بصمة الحزمة الرسمية في npm؛ تُستورد من نسخة محققة في الذاكرة */
+const IA4_LIB = "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/lib/index.js", IA4_SRI = () => SRI_MAP[IA4_LIB];
+async function ia4Lib(){ if (IA4.lib) return IA4.lib; const r = await fetch(IA4_LIB, { integrity:IA4_SRI(), mode:"cors", credentials:"omit" }); if (!r.ok) throw new Error("تعذّر تنزيل مكتبة الذكاء");
+  const u = URL.createObjectURL(new Blob([await r.text()], { type:"text/javascript" })); try { IA4.lib = await import(u); } finally { URL.revokeObjectURL(u); } return IA4.lib; }
 const IA4_M = {
   s16:{ id:"Qwen2.5-1.5B-Instruct-q4f16_1-MLC", hf:"https://huggingface.co/mlc-ai/Qwen2.5-1.5B-Instruct-q4f16_1-MLC", lib:"Qwen2-1.5B-Instruct-q4f16_1_cs1k-webgpu.wasm", size:"نحو 1 جيجابايت", name:"Qwen2.5 · 1.5B" },
   s32:{ id:"Qwen2.5-1.5B-Instruct-q4f32_1-MLC", hf:"https://huggingface.co/mlc-ai/Qwen2.5-1.5B-Instruct-q4f32_1-MLC", lib:"Qwen2-1.5B-Instruct-q4f32_1_cs1k-webgpu.wasm", size:"نحو 1.3 جيجابايت", name:"Qwen2.5 · 1.5B" },
@@ -83,7 +87,7 @@ async function ia4Pick(){ if (!navigator.gpu) return null; let ad = null; try { 
   return !iaMobile() && (navigator.deviceMemory || 8) >= 8 ? "b16" : "s16"; }
 async function ia4Load(){ if (IA4.eng || IA4.st === "loading") return; IA4.st = "loading"; IA4.prog = 0; IA4.txt = "جارٍ التحقق من دعم الجهاز…"; ia4Paint();
   try { const k = await ia4Pick(); if (!k) { IA4.st = "unsupported"; IA4.err = "هذا المتصفح لا يدعم WebGPU"; return ia4Paint(); }
-    const M = IA4_M[k], W = await import(new URL(IA4_V + "index.js", location.href).href);
+    const M = IA4_M[k], W = await ia4Lib();
     const appConfig = { model_list:[{ model:M.hf, model_id:M.id, model_lib:new URL(IA4_V + "libs/" + M.lib, location.href).href, overrides:{ context_window_size:4096 } }] };
     IA4.eng = await W.CreateMLCEngine(M.id, { appConfig, initProgressCallback:p => { IA4.prog = Math.round((p.progress || 0) * 100); IA4.txt = /cache|ذاكرة/i.test(p.text || "") ? "يُحمّل من ذاكرة الجهاز…" : "تنزيل النموذج أول مرة… " + IA4.prog + "%"; ia4Paint(true); } });
     IA4.st = "ready"; IA4.model = M.name; LS.set("ia4-on", true); }

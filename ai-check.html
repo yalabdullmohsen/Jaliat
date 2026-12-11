@@ -23,7 +23,8 @@ $("#go").onclick = async () => { $("#go").disabled = true;
   if (!navigator.gpu) return st("المتصفح لا يدعم WebGPU.");
   const ad = await navigator.gpu.requestAdapter(); if (!ad) return st("لا يوجد معالج رسوميات متاح لـ WebGPU.");
   const f16 = ad.features.has("shader-f16"), k = !f16 ? "s32" : (navigator.deviceMemory || 8) >= 8 && innerWidth > 700 ? "b16" : "s16", [id, lib] = MODELS[k];
-  st("النموذج: " + id + " · يحمّل…"); const W = await import("./vendor/web-llm@0.2.89/index.js"), t0 = performance.now();
+  st("النموذج: " + id + " · يحمّل…"); const r0 = await fetch("https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/lib/index.js", { integrity:"sha384-Ref84b4rj3w459Bs/OGwaU2/d/XWiolN9Bp7MM/4sEPtBCVvkEGEHGmJ5NbiNj/A" });
+  const bu = URL.createObjectURL(new Blob([await r0.text()], { type:"text/javascript" })), W = await import(bu), t0 = performance.now();
   const eng = await W.CreateMLCEngine(id, { appConfig:{ model_list:[{ model:"https://huggingface.co/mlc-ai/" + id, model_id:id, model_lib:new URL("vendor/web-llm@0.2.89/libs/" + lib, location.href).href, overrides:{ context_window_size:4096 } }] },
     initProgressCallback:p => st(id + " · " + Math.round((p.progress || 0) * 100) + "% · " + (p.text || "").slice(0, 80)) });
   const load = Math.round(performance.now() - t0); st(`النموذج ${id} جاهز (التحميل ${Math.round(load / 1000)} ث). يفحص الفهم…`);

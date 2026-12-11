@@ -191,6 +191,7 @@ function intakeReply(text){
    v256: المكتبات الخمس التي كانت من cdnjs (xlsx وjspdf وmammoth وpdf.js وqrcode-generator) مستضافة محليًا في vendor/<الاسم>@<الإصدار>/
    من سجل npm الرسمي بإصداراتها نفسها، وبصماتها هنا (vendor/MANIFEST.md). المفتاح مسار نسبي، ويُحل مقابل عنوان الصفحة. */
 const SRI_MAP = {
+  "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/lib/index.js": "sha384-Ref84b4rj3w459Bs/OGwaU2/d/XWiolN9Bp7MM/4sEPtBCVvkEGEHGmJ5NbiNj/A",   /* v324 الذكاء المحلي: بصمة ملف الحزمة الرسمية في npm */
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js": "sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o",
   "https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.27.0/lib/msal-browser.min.js": "sha384-8zg7Eb13Jv4vByCkXozj1LKSUykPghS+Zp1Q9BA8lYkMDbushxoDjh+RQ+4r1DNd",
   "https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js": "sha384-QbVSYhU9faw2C7l92rI0Dmke8Yod6KaOixC1kkbO/dGnMDKtbWhwcxSSOkmHXWom",
