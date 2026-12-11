@@ -54,3 +54,15 @@
 .ia2-fold>summary::after{content:" ▾"}
 .ia2-fold[open]>summary::after{content:" ▴"}
 .ia2-fold>summary:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--radius-xs)}
+/* v323.1 (ملاحظة المالك من الآيفون): عند فتح لوحة المفاتيح تقصر اللوحة إلى المساحة المرئية، فكانت الصفحة الخلفية تظهر تحتها
+   خلف لوحة المفاتيح الشفافة. الحل العام: ظل مصمت بلون اللوحة يغطي كل ما حولها على الجوال، وقفل تمرير الصفحة الخلفية أثناء فتح المساعد. */
+@media (max-width:700px){
+  #ia.ia{box-shadow:0 0 0 100vmax var(--color-surface)}
+  body.ia-open{overflow:hidden;overscroll-behavior:none}
+}
+/* مربع الكتابة: إطار واحد فقط (إطار الصف)، بلا حلقة تركيز ثانية حول الحقل */
+/* حلقة التركيز العامة (add63) تأتي من المتغير --mac-focus؛ يُصفَّر على الحقل وحده فيبقى إطار الصف هو المؤشر، بلا !important */
+#ia-q{--mac-focus:0 0 0 0 transparent}
+.ia-row .ia-q:focus,.ia-row .ia-q:focus-visible{box-shadow:none;outline:none;border:0}
+/* قائمة أهم البنود: نمط خاص بها لا يرث أنماط القوائم العامة على الجوال */
+#ia .ia2-top li{background:none;border:0;border-radius:0;padding:0;margin:0;box-shadow:none}

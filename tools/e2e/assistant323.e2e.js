@@ -124,6 +124,11 @@ function extra2(){
     await shot(p, `ia323-${nm}-welcome.png`);
     await ask(p, "كم عدد الكتب؟"); await ask(p, "كم منها متأخر؟"); await shot(p, `ia323-${nm}-answer.png`);
     await ask(p, "ملخص الوضع"); await shot(p, `ia323-${nm}-summary.png`);
+    if (w < 500) { /* لوحة المفاتيح: لا تظهر الصفحة الخلفية تحت المساعد، والحقل بإطار واحد */
+      await p.evaluate(() => { const fake = Object.assign(new EventTarget(), { height:508, width:390, offsetTop:0, offsetLeft:0, scale:1 }); Object.defineProperty(window, "visualViewport", { value:fake, configurable:true }); iaVV(); document.getElementById("ia-q").focus(); });
+      await p.waitForTimeout(200); await shot(p, `ia323-${nm}-keyboard.png`);
+      const k = await p.evaluate(() => { const a = getComputedStyle(document.getElementById("ia")), q = getComputedStyle(document.getElementById("ia-q")); return { cover:/100vmax|\d{3,}px/.test(a.boxShadow) && a.boxShadow !== "none", ring:q.boxShadow, lock:getComputedStyle(document.body).overflow }; });
+      if (!k.cover) errs.push(nm + ": الصفحة الخلفية غير مغطاة تحت المساعد مع لوحة المفاتيح"); if (k.ring !== "none" && !/^(rgba\(0, 0, 0, 0\)|transparent) 0px 0px 0px 0px$/.test(k.ring)) errs.push(nm + ": حلقة تركيز ثانية حول الحقل " + k.ring); if (k.lock !== "hidden") errs.push(nm + ": تمرير الصفحة الخلفية غير مقفل"); }
     const ov = await p.evaluate(() => { const P = document.getElementById("ia").getBoundingClientRect(); return [...document.querySelectorAll("#ia *")].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > P.right + 1 || r.left < P.left - 1) && !e.closest(".ia-tw") && !e.classList.contains("ia-grip"); }).map(e => e.className).slice(0, 3); });
     if (ov.length) errs.push(nm + ": تجاوز أفقي " + ov.join(","));
     await ctx.close(); }
