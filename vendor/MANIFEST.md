@@ -32,3 +32,14 @@
 | الملف | SHA-384 |
 |---|---|
 | `kuwait-map/kuwait.topo.json` | `sha384-WlBOZoW2wKLx9spXcTOR9kBSUtYhEwBLZP2f5izurGU4Wu95Eqg3f3xhF+0ywDDg` |
+
+## web-llm 0.2.89 (v324، 12/12/2026): الذكاء الاصطناعي المحلي لمساعد إنجاز
+
+قرار المالك 12/12/2026 2:41 ص: ذكاء اصطناعي يعمل داخل المتصفح (WebGPU) بلا إرسال بيانات. المكتبة من `@mlc-ai/web-llm@0.2.89` (npm، بصمة الحزمة `sha512-DfWwDED9Lrdh3IspBvDiJypGqQ4KVrjz1FYNQc9fqNOyetpk8QvWj75mld8aEaGGWfU1/83yNZw5vFI6599Fxg==`، ترخيص Apache-2.0)، وملفات wasm للنماذج من `mlc-ai/binary-mlc-llm-libs` (الإصدار `v0_2_87/base`) كما هي. أوزان النموذج نفسها (Qwen2.5، Apache-2.0) تُنزَّل من huggingface.co/mlc-ai عند التفعيل فقط.
+
+| الملف | SHA-384 |
+|---|---|
+| `web-llm@0.2.89/index.js` | `sha384-Ref84b4rj3w459Bs/OGwaU2/d/XWiolN9Bp7MM/4sEPtBCVvkEGEHGmJ5NbiNj/A` |
+| `web-llm@0.2.89/libs/Qwen2-1.5B-Instruct-q4f16_1_cs1k-webgpu.wasm` | `sha384-LqpglGl7vUInmGS4OYNXTQAiqb9UGU2NrHr7CCy4vFqFiVPdk12p8FABkPSDvwRr` |
+| `web-llm@0.2.89/libs/Qwen2-1.5B-Instruct-q4f32_1_cs1k-webgpu.wasm` | `sha384-whU7/Bx5xEJ47pa1lMHbrCuwAxv7ep2zRqezLY5gKxeITrOM/Zx7hA1sFLK140sy` |
+| `web-llm@0.2.89/libs/Qwen2.5-3B-Instruct-q4f16_1_cs1k-webgpu.wasm` | `sha384-1/Mt5PIzT1kG9A/RFCxiTz1S/WFsGgupBoFfSiq/AQt6EOVyrkxLBbvthrlxZQUm` |

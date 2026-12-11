@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>فحص الذكاء المحلي · إنجاز</title>
+<style>body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;margin:0;padding:16px;background:#f7f4ec;color:#1b2a24;line-height:1.6}h1{font-size:20px;margin:0 0 4px}
+.c{background:#fff;border:1px solid #e3dccb;border-radius:12px;padding:12px 14px;margin:10px 0}button{font:inherit;padding:8px 14px;border-radius:10px;border:0;background:#156f54;color:#fff;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-top:1px solid #eee;padding:6px;text-align:start;vertical-align:top}.ok{color:#156f54;font-weight:700}.no{color:#b3261e;font-weight:700}pre{white-space:pre-wrap;font-size:12px}</style></head>
+<body><h1>فحص الذكاء الاصطناعي المحلي</h1><p>يتحقق أن جهازك يشغّل نموذج «مساعد إنجاز» داخل المتصفح، ويقيس فهمه لأسئلة تجريبية. لا يستعمل أي بيانات حقيقية ولا يرسل شيئًا؛ ينزّل ملفات النموذج فقط.</p>
+<div class="c" id="st">جاهز للفحص.</div><button id="go">ابدأ الفحص</button><div id="out"></div>
+<script type="module">
+const $ = s => document.querySelector(s), st = m => { $("#st").textContent = m; };
+const txt = async f => (await fetch(f, { cache:"no-store" })).text();
+const [a290, a323, a324] = await Promise.all(["src/modules/add290.js", "src/modules/add323.js", "src/modules/add324.js"].map(txt));
+const cut = (s, a, b) => s.slice(s.indexOf(a), s.indexOf(b));
+const M = new Function(cut(a290, "/*IA-PURE*/", "/*IA-PURE-END*/") + cut(a323, "/*IA2-PURE*/", "/*IA2-PURE-END*/") + cut(a324, "/*IA4-PURE*/", "/*IA4-PURE-END*/") +
+  "; return { ia4PlanMsgs, ia4ToR, ia4NumsOk, IA4_SCHEMA, ia2Period, ia2Name, ia2MainOp };")();
+const MODELS = { s16:["Qwen2.5-1.5B-Instruct-q4f16_1-MLC", "Qwen2-1.5B-Instruct-q4f16_1_cs1k-webgpu.wasm"], s32:["Qwen2.5-1.5B-Instruct-q4f32_1-MLC", "Qwen2-1.5B-Instruct-q4f32_1_cs1k-webgpu.wasm"], b16:["Qwen2.5-3B-Instruct-q4f16_1-MLC", "Qwen2.5-3B-Instruct-q4f16_1_cs1k-webgpu.wasm"] };
+/* أسئلة لم يحسمها المحرك القاعدي (صياغات حرة) مع الموضوع والعملية المتوقعين */
+const CASES = [["عندنا كم خطاب طالع من القسم الشهر اللي راح؟", "wq", "count"], ["ابي اعرف الدروس اللي محد جدد تصريحها", "acts", "late"], ["مين من الشباب مكدس عليه شغل؟", "tasks", "dist"],
+  ["فيه شي غلط بقائمة المساجد؟", "mosques", "errors"], ["طلبات المنسقين اللي ما احد رد عليها", "reqs", "late"], ["شكثر نشاط سويناه للفلبينيين؟", "acts", "count"],
+  ["what's overdue in my tasks", "tasks", "late"], ["المحاضرات اللي فيها نقص معلومات", "acts", "missing"], ["رتبلي التصاريح من الأهم للأقل", "permits", "sort"],
+  ["كم واحد من الخطباء ما عنده احتياط", "khatibs", "missing"], ["القاعات محجوزة كم مرة هالاسبوع", "bks", "count"], ["ليش المهام هذي متأخرة", "tasks", "why"]];
+$("#go").onclick = async () => { $("#go").disabled = true;
+  if (!navigator.gpu) return st("المتصفح لا يدعم WebGPU.");
+  const ad = await navigator.gpu.requestAdapter(); if (!ad) return st("لا يوجد معالج رسوميات متاح لـ WebGPU.");
+  const f16 = ad.features.has("shader-f16"), k = !f16 ? "s32" : (navigator.deviceMemory || 8) >= 8 && innerWidth > 700 ? "b16" : "s16", [id, lib] = MODELS[k];
+  st("النموذج: " + id + " · يحمّل…"); const W = await import("./vendor/web-llm@0.2.89/index.js"), t0 = performance.now();
+  const eng = await W.CreateMLCEngine(id, { appConfig:{ model_list:[{ model:"https://huggingface.co/mlc-ai/" + id, model_id:id, model_lib:new URL("vendor/web-llm@0.2.89/libs/" + lib, location.href).href, overrides:{ context_window_size:4096 } }] },
+    initProgressCallback:p => st(id + " · " + Math.round((p.progress || 0) * 100) + "% · " + (p.text || "").slice(0, 80)) });
+  const load = Math.round(performance.now() - t0); st(`النموذج ${id} جاهز (التحميل ${Math.round(load / 1000)} ث). يفحص الفهم…`);
+  const rows = []; let ok = 0, ms = 0;
+  for (const [q, dom, op] of CASES) { const t = performance.now(); let raw = "", plan = null;
+    try { const r = await eng.chat.completions.create({ messages:M.ia4PlanMsgs(q, ""), temperature:0, max_tokens:160, response_format:{ type:"json_object", schema:JSON.stringify(M.IA4_SCHEMA) } }); raw = r.choices[0].message.content; plan = JSON.parse(raw); } catch (e) { raw = String(e); }
+    const d = Math.round(performance.now() - t); ms += d; const R = plan && M.ia4ToR(plan, null, { comms:["الهندية","الفلبينية","البنغالية"], people:[] }, "2026-12-12", M.ia2Period, M.ia2Name);
+    const good = !!(R && R.dom === dom && (R.ops.includes(op) || M.ia2MainOp(R) === op)); ok += good ? 1 : 0;
+    rows.push(`<tr><td>${q}</td><td>${dom}/${op}</td><td>${R ? R.dom + "/" + R.ops.join("+") : "—"}</td><td class="${good ? "ok" : "no"}">${good ? "✓" : "✗"}</td><td>${d} م.ث</td></tr>`);
+    $("#out").innerHTML = `<div class="c"><table><tr><th>السؤال</th><th>المتوقع</th><th>فهم النموذج</th><th></th><th>الزمن</th></tr>${rows.join("")}</table></div>`; }
+  /* الصياغة الطبيعية فوق نتيجة محسوبة، مع حارس الأرقام */
+  const facts = "العنوان: كتب وثيقة المتأخرة\nالرقم: 3\nالجدول: الرقم | الموضوع | السبب\n- 2611-1002 | طلب تصريح محاضرة للجالية البنغالية | صادر منذ 31 يومًا بلا رد";
+  const t1 = performance.now(); const n = await eng.chat.completions.create({ messages:[{ role:"system", content:"أنت مساعد إنجاز. صغ إجابة عربية قصيرة من النتيجة فقط بلا أرقام جديدة." }, { role:"user", content:"السؤال: كم كتاب متأخر؟\n" + facts }], temperature:0.2, max_tokens:200 });
+  const say = n.choices[0].message.content, d1 = Math.round(performance.now() - t1);
+  $("#out").insertAdjacentHTML("beforeend", `<div class="c"><b>الفهم: ${ok}/${CASES.length}</b> · متوسط التخطيط ${Math.round(ms / CASES.length)} م.ث · التحميل ${Math.round(load / 1000)} ث<br><b>صياغة طبيعية (${d1} م.ث، حارس الأرقام: ${M.ia4NumsOk(say, facts) ? "سليم" : "أُسقطت"})</b><pre>${say.replace(/</g, "&lt;")}</pre></div>`);
+  st("انتهى الفحص · " + id); document.title = "AICHECK " + ok + "/" + CASES.length; };
+</script></body></html>

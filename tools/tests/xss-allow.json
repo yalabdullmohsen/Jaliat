@@ -1632,6 +1632,10 @@
    "srcs.replace(/<span class=\"ia-srv\">[^<]*<\\/span>/, \"\")": 1,
    "tools ? tools.replace(/(<button type=\"button\" class=\"ia-tb\" data-iacsv)/, `<button type=\"button\" class=\"ia-tb\" data-ia2doc=\"${i}\" title=\"تنزيل Word\" aria-label=\"تنزيل Word\">${IA2_IC.doc}</button><button type=\"button\" class=\"ia-tb\" data-ia2xls=\"${i}\" title=\"تنزيل Excel\" aria-label=\"تنزيل Excel\">${IA2_IC.xls}</button>$1`) : \"\"": 1,
    "row(r)": 1
+  },
+  "src/modules/add324.js": {
+   "J?.text ? ia4Fmt(J.text) : busy ? '<span class=\"ia-dots\" aria-hidden=\"true\"><i></i><i></i><i></i></span>' : \"\"": 1,
+   "J.text ? ia4Fmt(J.text) : \"\"": 1
   }
  }
 }
