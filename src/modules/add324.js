@@ -114,11 +114,11 @@ iaAnswer = async function(q){ if (IA4.st !== "ready" || ia2Split(q).length > 1) 
   if (unsure) { const plan = await ia4Plan(q);
     if (plan && plan.kind === "compose") return { route:"ai", intent:"ai:compose", title:"مسودة", ai:{ mode:"compose", q }, lines:[], src:[] };
     if (plan && plan.kind === "data") { const r = ia4ToR(plan, IA.frame, N, ia2T(), ia2Period, ia2Name);
-      if (r && IA2_DS[r.dom]) { const A = ia2Exec(r); if (A) { IA.frame = { dom:r.dom, f:r.f, by:r.by, ops:r.ops, ids:A.ids || null, title:A.title }; A.noCp = true; A.ai = { mode:"narrate", q, planned:true }; return A; } }
-      if (r && IA2_TOOLMAP[r.dom]) { const a = await _iaAnswer324(q); if (a && a.route === "data") a.ai = { mode:"narrate", q }; return a; } }
+      if (r && IA2_DS[r.dom]) { const A = ia2Exec(r); if (A) { IA.frame = { dom:r.dom, f:r.f, by:r.by, ops:r.ops, ids:A.ids || null, title:A.title }; A.noCp = true; A.scope = (A.scope ? A.scope + " · " : "") + "فهم الذكاء المحلي"; return A; } }
+      if (r && IA2_TOOLMAP[r.dom]) return _iaAnswer324(q); }
     if (!plan || plan.kind === "chat" || plan.kind === "howto") return { route:"ai", intent:"ai:" + (plan?.kind || "chat"), title:"", ai:{ mode:plan?.kind === "howto" ? "howto" : "chat", q }, lines:[], src:[] }; }
   const a = await _iaAnswer324(q);
-  if (a && a.route === "data" && !a.multi && !a.ai) a.ai = { mode:"narrate", q };
+  /* القياس الفعلي على ماك M5 (12/12/2026): صياغة النموذج 3B لإجابات البيانات ضعيفة العربية، فتُعرض النتيجة المحسوبة وحدها */
   if (a && a.route === "kb") a.ai = { mode:"howto", q };
   if (a && a.route === "copilot") return { route:"ai", intent:"ai:compose", title:"مسودة", ai:{ mode:"compose", q }, lines:[], src:[] };
   return a; };
