@@ -1,0 +1,465 @@
+{
+ "openapi": "3.0.1",
+ "info": {
+  "title": "Injaz Copilot API",
+  "version": "1.0.0",
+  "description": "واجهة قراءة فقط لنظام إنجاز (قسم الجاليات)"
+ },
+ "servers": [
+  {
+   "url": "https://nybuospfwbbtejvjivhd.supabase.co/functions/v1/copilot-api"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "entra": {
+    "type": "oauth2",
+    "flows": {
+     "authorizationCode": {
+      "authorizationUrl": "https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/authorize",
+      "tokenUrl": "https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/token",
+      "scopes": {
+       "api://{API_APP_ID}/access_as_user": "قراءة بيانات إنجاز باسم الموظف"
+      }
+     }
+    }
+   }
+  }
+ },
+ "security": [
+  {
+   "entra": [
+    "api://{API_APP_ID}/access_as_user"
+   ]
+  }
+ ],
+ "paths": {
+  "/month-stats": {
+   "get": {
+    "operationId": "getMonthStats",
+    "summary": "إحصاءات شهر: الأنشطة القائمة والتصاريح والكتب",
+    "description": "إحصاءات شهر: الأنشطة القائمة والتصاريح والكتب (قراءة فقط، حسب صلاحية الموظف في إنجاز)",
+    "parameters": [
+     {
+      "name": "month",
+      "in": "query",
+      "required": false,
+      "description": "الشهر بصيغة YYYY-MM؛ يُترك للشهر الحالي",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "نتيجة",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "source": {
+           "type": "string"
+          },
+          "tool": {
+           "type": "string"
+          },
+          "data": {}
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/late-permits": {
+   "get": {
+    "operationId": "getLatePermits",
+    "summary": "تصاريح الأنشطة المتأخرة",
+    "description": "تصاريح الأنشطة المتأخرة (قراءة فقط، حسب صلاحية الموظف في إنجاز)",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "نتيجة",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "source": {
+           "type": "string"
+          },
+          "tool": {
+           "type": "string"
+          },
+          "data": {}
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/renewals": {
+   "get": {
+    "operationId": "getRenewals",
+    "summary": "أنشطة تنتهي قريبًا وتحتاج تجديدًا",
+    "description": "أنشطة تنتهي قريبًا وتحتاج تجديدًا (قراءة فقط، حسب صلاحية الموظف في إنجاز)",
+    "parameters": [
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "description": "عدد الأيام القادمة (1 إلى 90)",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "نتيجة",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "source": {
+           "type": "string"
+          },
+          "tool": {
+           "type": "string"
+          },
+          "data": {}
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/conflicts": {
+   "get": {
+    "operationId": "getConflicts",
+    "summary": "تعارضات المواعيد والقاعات",
+    "description": "تعارضات المواعيد والقاعات (قراءة فقط، حسب صلاحية الموظف في إنجاز)",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "نتيجة",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "source": {
+           "type": "string"
+          },
+          "tool": {
+           "type": "string"
+          },
+          "data": {}
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/communities": {
+   "get": {
+    "operationId": "getCommunities",
+    "summary": "توزيع الأنشطة حسب الجالية",
+    "description": "توزيع الأنشطة حسب الجالية (قراءة فقط، حسب صلاحية الموظف في إنجاز)",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "نتيجة",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "source": {
+           "type": "string"
+          },
+          "tool": {
+           "type": "string"
+          },
+          "data": {}
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/khatib-rank": {
+   "get": {
+    "operationId": "getKhatibRank",
+    "summary": "ترتيب الخطباء والمحاضرين في شهر",
+    "description": "ترتيب الخطباء والمحاضرين في شهر (قراءة فقط، حسب صلاحية الموظف في إنجاز)",
+    "parameters": [
+     {
+      "name": "month",
+      "in": "query",
+      "required": false,
+      "description": "الشهر بصيغة YYYY-MM",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "نتيجة",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "source": {
+           "type": "string"
+          },
+          "tool": {
+           "type": "string"
+          },
+          "data": {}
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/missing-data": {
+   "get": {
+    "operationId": "getMissingData",
+    "summary": "السجلات الناقصة البيانات",
+    "description": "السجلات الناقصة البيانات (قراءة فقط، حسب صلاحية الموظف في إنجاز)",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "نتيجة",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "source": {
+           "type": "string"
+          },
+          "tool": {
+           "type": "string"
+          },
+          "data": {}
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/pending-head": {
+   "get": {
+    "operationId": "getPendingHead",
+    "summary": "ما ينتظر اعتماد رئيس القسم",
+    "description": "ما ينتظر اعتماد رئيس القسم (قراءة فقط، حسب صلاحية الموظف في إنجاز)",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "نتيجة",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "source": {
+           "type": "string"
+          },
+          "tool": {
+           "type": "string"
+          },
+          "data": {}
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/watheqa-overdue": {
+   "get": {
+    "operationId": "getWatheqaOverdue",
+    "summary": "كتب وثيقة المتأخرة بلا رد",
+    "description": "كتب وثيقة المتأخرة بلا رد (قراءة فقط، حسب صلاحية الموظف في إنجاز)",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "نتيجة",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "source": {
+           "type": "string"
+          },
+          "tool": {
+           "type": "string"
+          },
+          "data": {}
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/watheqa-unanswered": {
+   "get": {
+    "operationId": "getWatheqaUnanswered",
+    "summary": "كتب وثيقة بلا رد منذ عدد أيام",
+    "description": "كتب وثيقة بلا رد منذ عدد أيام (قراءة فقط، حسب صلاحية الموظف في إنجاز)",
+    "parameters": [
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "description": "عدد الأيام (1 إلى 90)",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "نتيجة",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "source": {
+           "type": "string"
+          },
+          "tool": {
+           "type": "string"
+          },
+          "data": {}
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/watheqa-today": {
+   "get": {
+    "operationId": "getWatheqaToday",
+    "summary": "كتب وثيقة اليوم",
+    "description": "كتب وثيقة اليوم (قراءة فقط، حسب صلاحية الموظف في إنجاز)",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "نتيجة",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "source": {
+           "type": "string"
+          },
+          "tool": {
+           "type": "string"
+          },
+          "data": {}
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/watheqa-expiring": {
+   "get": {
+    "operationId": "getWatheqaExpiring",
+    "summary": "موافقات وثيقة تنتهي قريبًا",
+    "description": "موافقات وثيقة تنتهي قريبًا (قراءة فقط، حسب صلاحية الموظف في إنجاز)",
+    "parameters": [
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "description": "عدد الأيام (1 إلى 90)",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "نتيجة",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "source": {
+           "type": "string"
+          },
+          "tool": {
+           "type": "string"
+          },
+          "data": {}
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/watheqa-incomplete": {
+   "get": {
+    "operationId": "getWatheqaIncomplete",
+    "summary": "كتب وثيقة تحتاج استكمالًا",
+    "description": "كتب وثيقة تحتاج استكمالًا (قراءة فقط، حسب صلاحية الموظف في إنجاز)",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "نتيجة",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "source": {
+           "type": "string"
+          },
+          "tool": {
+           "type": "string"
+          },
+          "data": {}
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

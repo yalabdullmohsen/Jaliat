@@ -1,0 +1,88 @@
+{
+ "$schema": "https://developer.microsoft.com/json-schemas/copilot/plugin/v2.3/schema.json",
+ "schema_version": "v2.3",
+ "name_for_human": "إنجاز",
+ "description_for_human": "بيانات قسم الجاليات من نظام إنجاز (قراءة فقط)",
+ "description_for_model": "Read-only data from Injaz, the Communities Section system of the Kuwait Ministry of Islamic Affairs: activities, permits, renewals, conflicts, communities, khatibs, missing data, approvals pending the head, and Watheqa official letters. Use only these functions for Injaz numbers; never invent figures.",
+ "functions": [
+  {
+   "name": "getMonthStats",
+   "description": "إحصاءات شهر: الأنشطة القائمة والتصاريح والكتب"
+  },
+  {
+   "name": "getLatePermits",
+   "description": "تصاريح الأنشطة المتأخرة"
+  },
+  {
+   "name": "getRenewals",
+   "description": "أنشطة تنتهي قريبًا وتحتاج تجديدًا"
+  },
+  {
+   "name": "getConflicts",
+   "description": "تعارضات المواعيد والقاعات"
+  },
+  {
+   "name": "getCommunities",
+   "description": "توزيع الأنشطة حسب الجالية"
+  },
+  {
+   "name": "getKhatibRank",
+   "description": "ترتيب الخطباء والمحاضرين في شهر"
+  },
+  {
+   "name": "getMissingData",
+   "description": "السجلات الناقصة البيانات"
+  },
+  {
+   "name": "getPendingHead",
+   "description": "ما ينتظر اعتماد رئيس القسم"
+  },
+  {
+   "name": "getWatheqaOverdue",
+   "description": "كتب وثيقة المتأخرة بلا رد"
+  },
+  {
+   "name": "getWatheqaUnanswered",
+   "description": "كتب وثيقة بلا رد منذ عدد أيام"
+  },
+  {
+   "name": "getWatheqaToday",
+   "description": "كتب وثيقة اليوم"
+  },
+  {
+   "name": "getWatheqaExpiring",
+   "description": "موافقات وثيقة تنتهي قريبًا"
+  },
+  {
+   "name": "getWatheqaIncomplete",
+   "description": "كتب وثيقة تحتاج استكمالًا"
+  }
+ ],
+ "runtimes": [
+  {
+   "type": "OpenApi",
+   "auth": {
+    "type": "OAuthPluginVault",
+    "reference_id": "{SSO_REGISTRATION_ID}"
+   },
+   "spec": {
+    "url": "openapi.json"
+   },
+   "run_for_functions": [
+    "getMonthStats",
+    "getLatePermits",
+    "getRenewals",
+    "getConflicts",
+    "getCommunities",
+    "getKhatibRank",
+    "getMissingData",
+    "getPendingHead",
+    "getWatheqaOverdue",
+    "getWatheqaUnanswered",
+    "getWatheqaToday",
+    "getWatheqaExpiring",
+    "getWatheqaIncomplete"
+   ]
+  }
+ ]
+}

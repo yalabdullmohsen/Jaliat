@@ -13,3 +13,4 @@ backup-storage	false	المستودع
 ipc-forward	false	المستودع (x-token شخصي، وx-key القديم مرحلي)
 counter-ingest	false	المستودع (x-token شخصي، وx-key القديم مرحلي)
 wq-att-text	false	المستودع (جلسة محرر/مدير يُتحقق منها داخل الدالة، أو x-cron-key من app_secrets؛ B12)
+copilot-api	false	المستودع (رمز Microsoft Entra من مستأجر الوزارة يُتحقق منه داخل الدالة؛ مقفلة بـ settings.copilot_api)
