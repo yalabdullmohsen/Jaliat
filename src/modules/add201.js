@@ -7,6 +7,10 @@
    3) نص المرفقات يُلحق بنص الكتاب (wqAttJoin) فتقرؤه كل أدوات الاستخراج: اعتماد الموافقة، تعبئة التصريح، الاستعلام.
    4) أي نشاط ناقص (الشيخ، المسجد، الأيام، الوقت) يُكمَل تلقائيًا من كتابه ومرفقاته، والحقول المعبّأة لا تُمسّ. ================= */
 const WQ_ATT_TAG = "\n\n[نص المرفقات]\n";
+/* v325: نص صالح للحفظ في Postgres: بلا NUL ولا محارف تحكم ولا نصف حرف، ومقصوص على 20000 محرف كامل */
+function wqAttClean(s){ s = String(s || "").replace(/\u0000/g, "").replace(/[\u0001-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, " ")
+  .replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "");
+  return Array.from(s).slice(0, 20000).join(""); }
 function wqAttJoin(w){ if (!w) return w; if (w.body0 === undefined) w.body0 = w.body || ""; w.body = w.att_text ? w.body0 + WQ_ATT_TAG + w.att_text : w.body0; return w; }
 const _loadWq201 = loadWq;
 loadWq = async function(){ await _loadWq201(); (S.wq || []).forEach(wqAttJoin); };
@@ -25,8 +29,10 @@ const wqAttSweep = (() => { let busy = false; const failed = new Set();
       const { data:blob, error } = await sb.storage.from("wq-att").download(a.path); if (error || !blob) throw error || new Error("download");
       const t = digits(String(await textOf(blob, a) || "")).replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n").trim();
       if (t) out += (out ? "\n\n" : "") + `«${a.name || "مرفق"}»\n` + t; }
-    const { data:ok, error } = await sb.rpc("wq_set_att_text", { p_id:w.id, p_text:out.slice(0, 20000) }); if (error || !ok) throw error || new Error("save");
-    w.att_text = out.slice(0, 20000); wqAttJoin(w); return !!out; }
+    /* v325: نص PDF قد يحوي محرف NUL أو نصف حرف (قص 20000 وسط زوج UTF-16) فيرفضه الخادم «unsupported Unicode escape sequence»؛ يُنظَّف قبل الحفظ */
+    out = wqAttClean(out);
+    const { data:ok, error } = await sb.rpc("wq_set_att_text", { p_id:w.id, p_text:out }); if (error || !ok) throw error || new Error("save");
+    w.att_text = out; wqAttJoin(w); return !!out; }
   return async function(){ if (busy || !S.canWrite || !(S.wq || []).length) return;
     const w = S.wq.find(x => Array.isArray(x.att_meta) && x.att_meta.length && (x.att_text === null || x.att_text === undefined) && !failed.has(x.id)); if (!w) return;
     if (!(await jobLease("wq_att", 300))) return;
