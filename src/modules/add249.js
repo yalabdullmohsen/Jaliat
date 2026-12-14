@@ -8,18 +8,19 @@
 /*PII-PURE*/
 const PII_D = "[0-9٠-٩۰-۹]";
 const PII_SEP = "(?:\\s?[-‐-―.,_/،٫٬]?\\s?)";
-const PII_CID = new RegExp(`(?<!${PII_D}${PII_SEP})${PII_D}(?:${PII_SEP}${PII_D}){11}(?!${PII_SEP}${PII_D})`, "g");
-const PII_IBAN = new RegExp(`(?<![A-Za-z0-9٠-٩۰-۹])[A-Za-z]{2}(?:${PII_SEP}${PII_D}){2}(?:${PII_SEP}[A-Za-z0-9٠-٩۰-۹]){11,30}`, "g");
+/* v342: بلا lookbehind (يكسر iOS أقدم من 16.4): سلسلة الأرقام المتصلة كاملة، وتُخفى إن كانت 12 رقمًا بالضبط */
+const PII_CID = new RegExp(`${PII_D}(?:${PII_SEP}${PII_D})*`, "g");
+const PII_IBAN = new RegExp(`(^|[^A-Za-z0-9٠-٩۰-۹])[A-Za-z]{2}(?:${PII_SEP}${PII_D}){2}(?:${PII_SEP}[A-Za-z0-9٠-٩۰-۹]){11,30}`, "g");
 const piiLat = s => String(s).replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x0660).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 0x06F0);
 function maskPII(v){
   if (v == null) return v; let s = String(v);
-  s = s.replace(PII_IBAN, m => {
+  s = s.replace(PII_IBAN, (m0, pre) => { const m = m0.slice(pre.length);
     const cc = m.slice(0, 2).toUpperCase(), max = cc === "KW" ? 30 : 34; let n = 0, cut = m.length;
     for (let i = 0; i < m.length; i++) if (/[A-Za-z0-9٠-٩۰-۹]/.test(m[i]) && ++n === max) { cut = i + 1; break; }
     const head = m.slice(0, cut), rest = m.slice(cut), c = piiLat(head).replace(/[^A-Za-z0-9]/g, "");
-    if (c.length < 15) return m;
-    return cc + "•• •••• " + c.slice(-4).toUpperCase() + rest; });
-  s = s.replace(PII_CID, "••••••••••••");
+    if (c.length < 15) return m0;
+    return pre + cc + "•• •••• " + c.slice(-4).toUpperCase() + rest; });
+  s = s.replace(PII_CID, m => (m.match(/[0-9٠-٩۰-۹]/g) || []).length === 12 ? "••••••••••••" : m);
   return s;
 }
 /*PII-END*/

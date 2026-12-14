@@ -23,8 +23,8 @@ var LSP = (() => {
   function badValue(v){ const s = AR(v).replace(/\s/g, ""); if (!s) return false;
     return V_IBAN.test(s) || V_CID.test(s) || V_MAIL.test(String(v).trim()) || V_TEL.test(s) || /\b(KW\d{2}[A-Z]{4})/i.test(s); }
   /* داخل النص الحر: تُستبدل الأرقام المدنية والآيبانات والهواتف والبريد بـ ••• */
-  const RED = [/\b[A-Z]{2}\d{2}[A-Z0-9]{10,30}\b/gi, /[^\s@]+@[^\s@]+\.[^\s@]+/g, /(?<!\d)[1-3]\d{11}(?!\d)/g, /(?<![\d+])(?:\+?965|00965)?[2569]\d{7}(?!\d)/g];
-  function redact(v){ if (typeof v !== "string") return v; let a = AR(v), hit = false; for (const r of RED) a = a.replace(r, () => { hit = true; return "•••"; }); return hit ? a : v; }
+  const RED = [/\b[A-Z]{2}\d{2}[A-Z0-9]{10,30}\b/gi, /[^\s@]+@[^\s@]+\.[^\s@]+/g, /(^|\D)[1-3]\d{11}(?!\d)/g, /(^|[^\d+])(?:\+?965|00965)?[2569]\d{7}(?!\d)/g]; /* v342: بلا lookbehind (يكسر iOS أقدم من 16.4)؛ البادئة تُعاد كما هي */
+  function redact(v){ if (typeof v !== "string") return v; let a = AR(v), hit = false; for (const r of RED) a = a.replace(r, (m, p) => { hit = true; return (typeof p === "string" ? p : "") + "•••"; }); return hit ? a : v; }
   function badName(k){ const s = String(k || ""); return BAD_TOK.test(s.replace(/([a-z])([A-Z])/g, "$1-$2")) || BAD_AR.test(s); }
   /* حقل واحد: { k, type, ac, im, label, value } */
   function fieldBlocked(f){ f = f || {};

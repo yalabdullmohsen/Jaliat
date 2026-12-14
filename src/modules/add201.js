@@ -9,7 +9,7 @@
 const WQ_ATT_TAG = "\n\n[نص المرفقات]\n";
 /* v325: نص صالح للحفظ في Postgres: بلا NUL ولا محارف تحكم ولا نصف حرف، ومقصوص على 20000 محرف كامل */
 function wqAttClean(s){ s = String(s || "").replace(/\u0000/g, "").replace(/[\u0001-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, " ")
-  .replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "");
+  .replace(/([\uD800-\uDBFF][\uDC00-\uDFFF])|[\uD800-\uDFFF]/g, "$1");
   return Array.from(s).slice(0, 20000).join(""); }
 function wqAttJoin(w){ if (!w) return w; if (w.body0 === undefined) w.body0 = w.body || ""; w.body = w.att_text ? w.body0 + WQ_ATT_TAG + w.att_text : w.body0; return w; }
 const _loadWq201 = loadWq;

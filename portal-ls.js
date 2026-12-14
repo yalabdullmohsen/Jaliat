@@ -13,8 +13,8 @@ var PLS = (() => {
   function badValue(v){ const s = AR(v).replace(/\s/g, ""); if (!s) return false;
     return /^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/i.test(s) || /^[1-3]\d{11}$/.test(s) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v).trim()) || /^(\+?965|00965)?[2569]\d{7}$/.test(s); }
   /* داخل النص الحر: تُستبدل الأرقام المدنية والآيبانات والهواتف والبريد بـ ••• */
-  const RED = [/\b[A-Z]{2}\d{2}[A-Z0-9]{10,30}\b/gi, /[^\s@]+@[^\s@]+\.[^\s@]+/g, /(?<!\d)[1-3]\d{11}(?!\d)/g, /(?<![\d+])(?:\+?965|00965)?[2569]\d{7}(?!\d)/g];
-  function redact(v){ if (typeof v !== "string") return v; let a = AR(v), hit = false; for (const r of RED) a = a.replace(r, () => { hit = true; return "•••"; }); return hit ? a : v; }
+  const RED = [/\b[A-Z]{2}\d{2}[A-Z0-9]{10,30}\b/gi, /[^\s@]+@[^\s@]+\.[^\s@]+/g, /(^|\D)[1-3]\d{11}(?!\d)/g, /(^|[^\d+])(?:\+?965|00965)?[2569]\d{7}(?!\d)/g]; /* v342: بلا lookbehind (يكسر iOS أقدم من 16.4)؛ البادئة تُعاد كما هي */
+  function redact(v){ if (typeof v !== "string") return v; let a = AR(v), hit = false; for (const r of RED) a = a.replace(r, (m, p) => { hit = true; return (typeof p === "string" ? p : "") + "•••"; }); return hit ? a : v; }
   function scrub(x, d){ d = d || 0; if (d > 6) return undefined;
     if (Array.isArray(x)) return x.map(y => scrub(y, d + 1)).filter(y => y !== undefined);
     if (x && typeof x === "object") { const o = {}; for (const [k, v] of Object.entries(x)) { if (BADK.test(k)) continue; const y = scrub(v, d + 1); if (y !== undefined) o[k] = y; } return o; }

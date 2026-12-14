@@ -10,8 +10,8 @@ function ceClean(s){
     .replace(/eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*/g, "<jwt>")
     .replace(/\b(inz|sb_secret|sb_publishable)_[A-Za-z0-9_-]{8,}/g, "<key>")
     .replace(/\bKW\d{2}[A-Z0-9]{4}[A-Z0-9]{10,22}\b/gi, "<iban>")
-    .replace(/(?<!\d)[1-3]\d{11}(?!\d)/g, "<cid>")
-    .replace(/(?<!\d)(\+?965)?[124569]\d{7}(?!\d)/g, "<tel>")
+    .replace(/(^|\D)[1-3]\d{11}(?!\d)/g, "$1<cid>")
+    .replace(/(^|\D)(\+?965)?[124569]\d{7}(?!\d)/g, "$1<tel>")
     .replace(/([?&](token|p_s|code|key|access_token|refresh_token)=)[^&\s"]+/gi, "$1<redacted>");
 }
 const _ceLog212 = ceLog;
