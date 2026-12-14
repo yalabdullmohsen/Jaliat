@@ -1668,6 +1668,26 @@
   },
   "src/modules/add336.js": {
    "rqDqBtn(r)": 1
+  },
+  "src/modules/add339.js": {
+   "lt339St.th": 1,
+   "i % 2 ? lt339St.tz : lt339St.td": 1,
+   "b": 1,
+   "row(\"القاعة\", h.name)": 1,
+   "row(\"النشاط\", [h.title, h.type].filter(Boolean).join(\"، \"))": 1,
+   "row(\"التاريخ\", h.day ? fmt(h.day) : \"\")": 1,
+   "row(\"الوقت\", h.from ? `من ${t12(h.from)} إلى ${t12(h.to)}` : \"\")": 1,
+   "row(\"الحضور المتوقع\", String(h.people || \"\"))": 1,
+   "row(\"نوع الطلب\", k)": 1,
+   "row(\"الجالية\", lt339Comm(d.comm))": 1,
+   "row(\"المنسق\", d.coord)": 1,
+   "row(\"الهاتف\", d.phone)": 1,
+   "row(\"الجهة المنظمة\", d.org)": 1,
+   "row(\"تاريخ الطلب\", d.date ? fmt(d.date) : \"\")": 1,
+   "row(\"الحالة\", r.status)": 1,
+   "row(\"الموضوع\", d.subj)": 1,
+   "hall": 1,
+   "at": 1
   }
  }
 }

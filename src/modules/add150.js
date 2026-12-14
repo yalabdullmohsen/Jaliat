@@ -33,15 +33,15 @@ function ntGroup(G, col){ if (G.length === 1) return ntCard(G[0], col); const u 
 const ntPushOff = () => { try { return localStorage.getItem("ntPushX") === "1"; } catch (_) { return false; } };
 bellOpen = function(){
   const old = $("#bell-pop"); if (old) { old.remove(); $("#nc-scrim")?.remove(); return; }
-  const f = ["all", "urgent", "action", "info", "now"].includes(S.ncF) ? S.ncF : "all", A = alerts(), u = ntfUnread();
+  const f = ["all", "urgent", "info"].includes(S.ncF) ? S.ncF : "all", A = alerts(), u = ntfUnread(); /* v350: ثلاثة فقط: الكل، عاجل، للعلم */
   const T = { urgent:[], action:[], info:[] }; S.ntf.forEach(n => T[nTier(n)].push(n));
   const cnt = k => ntMerge(T[k]).length;
-  const chips = [["all", "الكل", ""], ["urgent", "عاجل", cnt("urgent")], ["action", "يحتاج إجراء", cnt("action")], ["info", "للعلم", ""], ["now", "ملخص اليوم", A.length]];
+  const chips = [["all", "الكل", ""], ["urgent", "عاجل", cnt("urgent")], ["info", "للعلم", ""]];
   const sec = ([k, l, col], head) => { const G = ntMerge(T[k]); if (!G.length) return "";
     return `${head ? `<div class="nt-h">${l} <span>${G.length}</span></div>` : ""}<div class="nt-l">${G.map(g => ntGroup(g, col)).join("")}</div>`; };
   let body;
-  if (f === "now") body = A.length ? `<div class="nt-l nt-now">${A.map(aItem).join("")}</div>` : "";
-  else if (f === "all") body = NT_TIERS.map(t => sec(t, true)).join("");
+  /* v350: «الكل» يضم ما يحتاجك اليوم (نفس ما في الرئيسية) ثم الإشعارات، فلا تظهر «لا شيء يحتاجك» والرئيسية فيها أمور */
+  if (f === "all") body = (A.length ? `<div class="nt-h">يحتاجك اليوم <span>${A.length}</span></div><div class="nt-l nt-now">${A.map(aItem).join("")}</div>` : "") + NT_TIERS.map(t => sec(t, true)).join("");
   else body = sec(NT_TIERS.find(t => t[0] === f), false);
   const p = document.createElement("div"); p.id = "bell-pop"; p.className = "nc nt"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "الإشعارات");
   p.innerHTML = `<div class="nt-top"><b>الإشعارات</b>${u ? `<span class="nt-n">${u > 99 ? "99+" : u}</span>` : ""}<span class="nt-sp"></span>

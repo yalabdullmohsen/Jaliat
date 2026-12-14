@@ -1,0 +1,9 @@
+/* v350: «الأكثر استخدامًا» أعلى القائمة، وأزرار أعلى الطلب، وطباعة عربية سليمة */
+.ng.ng339{margin-bottom:6px;order:-1}
+#nav .nav-q{order:-2}
+.ng339-h{display:flex;align-items:center;padding:6px 12px 4px;font-size:var(--fs-2xs);font-weight:700;color:var(--color-nav-label);pointer-events:none}
+.ng339-b{display:flex;flex-direction:column}
+#side #nav .ng.ng339-empty{display:none}
+#side #nav [data-nav].nv339-off{display:none}
+.rq339{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;padding:10px;border:1px solid var(--color-border-subtle);border-radius:12px;background:var(--color-surface)}
+.rq339 .btn{flex:1 1 auto}
