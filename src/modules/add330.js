@@ -41,6 +41,7 @@ const rqKind = r => r.data?.kind || "جديد";
 function rqStep(r){ const d = r.data || {}, k = rqKind(r), F = RQ_FLOW[k] || RQ_FLOW["جديد"]; if (["معتمد", "مرفوض", "مكتمل", "ملغى"].includes(r.status)) return -1;
   if (k === "حجز قاعة") return 0 + (bkOfReq(r)?.status && bkOfReq(r).status !== "طلب بلا موافقة" ? 1 : 0);
   if (!d.ack) return 0;
+  if (d.done) { const j = F.findIndex(x => /^اعتماد|^بعد الموافقة/.test(x)); if (j >= 0) return j; }
   if (k === "جديد") return d.doc ? 3 : r.status === "بانتظار الموافقة" ? 2 : 1;
   if (k === "تجديد") return r.status === "بانتظار الموافقة" || d.doc ? 2 : 1;
   if (k === "استفسار") return d.reply ? 1 : 0;
