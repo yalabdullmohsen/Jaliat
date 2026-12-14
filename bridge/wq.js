@@ -169,13 +169,18 @@
   }
   let NOATT = false; // 3.0.1: «مزامنة الآن» تقرأ الكتب بلا مرفقات؛ المرفقات من طابور الخادم (wq-att) بعد حكم الدمج
   async function readView(d) {
-    const { t } = await html(`/Documents/View?id=${encodeURIComponent(d.id)}${d.viewAs ? "&viewAs=" + encodeURIComponent(d.viewAs) : ""}`);
+    const { t } = await html(`/Documents/View?id=${encodeURIComponent(d.id)}${d.archive ? "&archive=" + encodeURIComponent(d.archive) : ""}${d.viewAs ? "&viewAs=" + encodeURIComponent(d.viewAs) : ""}`);
     const v = parseDoc(t); if (!v.querySelector(".letter-sheet")) return d;
     const date = (/(\d{2}\/\d{2}\/\d{4})/.exec(txt(v.querySelector(".letter-dates"))) || [])[1] || "";
     const actions = [...v.querySelectorAll("#docTimeline tbody tr")].map(tr => [...tr.children].map(td => txt(td)).filter(x => x && x !== "—").join(" ")).filter(Boolean).join(" | ");
     const links = [...v.querySelectorAll(".doc-switch-row[href]")].map(a => (/[?&]id=(\d+)/.exec(a.getAttribute("href")) || [])[1]).filter(Boolean);
+    // الكتاب الفرعي (مثل 2612-0358-02، وفيه الموافقة) يُفتح بمعرّف النسخة archive= ولا يظهر في القائمة؛ نقرأه ككتاب مستقل مرتبط بأصله
+    const subs = d.archive ? [] : [...v.querySelectorAll("a.doc-switch-row[href]")].map(a => { const h = a.getAttribute("href") || ""; const ar = (/[?&]archive=(\d+)/.exec(h) || [])[1]; const sid = (/[?&]id=(\d+)/.exec(h) || [])[1];
+      return ar && sid === String(d.id) && !a.classList.contains("is-current") ? { archive: ar, no: txt(a.querySelector(".doc-switch-no")) } : null; }).filter(Boolean);
     const body = txt(v.querySelector(".letter-body-static"));
-    return { ...d, date, to: txt(v.querySelector(".letter-intro")), body, signer: [txt(v.querySelector(".letter-sender-name")), txt(v.querySelector(".letter-sender-role"))].filter(Boolean).join("\n ") || txt(v.querySelector(".letter-sender")), actions, links, ...(NOATT ? {} : await attOf(v, d.id, body)) };
+    const rec = { ...d, date, to: txt(v.querySelector(".letter-intro")), body, signer: [txt(v.querySelector(".letter-sender-name")), txt(v.querySelector(".letter-sender-role"))].filter(Boolean).join("\n ") || txt(v.querySelector(".letter-sender")), actions, links, ...(NOATT ? {} : await attOf(v, d.id, body)) };
+    if (subs.length) rec.subs = subs;
+    return rec;
   }
   // ===== v2.7 (JL-ATT): مرفقات الكتاب. بيانات الأنشطة (الشيخ، المسجد، الأيام، الوقت) كثيرًا ما تكون في المرفق لا في نص الكتاب =====
   // تُنزَّل بجلسة الموظف نفسه وتُرسل للإضافة (sw.js) لترفعها إلى إنجاز؛ يقرأ نصها متصفح الموظف في إنجاز (pdf.js أو OCR).
@@ -237,6 +242,12 @@
       for (const id of (Array.isArray(job.att_ids) ? job.att_ids : []).map(String).filter(x => /^\d+$/.test(x)).slice(0, 80)) if (!ids.has(id)) { ids.add(id); fresh.push(seen.get(id) || { id }); }
       for (let i = 0; i < fresh.length; i += 4) { say(`قراءة الكتب ومرفقاتها ${Math.min(i + 4, fresh.length)} من ${fresh.length}`);
         const got = await Promise.all(fresh.slice(i, i + 4).map(d => readView(d).catch(() => d))); got.forEach(g => seen.set(g.id, g)); }
+      // الكتب الفرعية: كل نسخة فرعية تُقرأ بمعرّفها (archive) وتُسجَّل ككتاب مستقل يشير إلى أصله
+      for (const g of [...seen.values()]) for (const s of (g.subs || [])) {
+        if (seen.has(s.archive)) continue;
+        try { const sub = await readView({ id: g.id, archive: s.archive, viewAs: g.viewAs }); if (sub.body || sub.date) seen.set(s.archive, { ...sub, id: s.archive, no: s.no || sub.no, subj: g.subj, links: [g.id], parent_id: g.id, viewAs: undefined }); } catch (_) { /* كتاب فرعي غير مقروء: يبقى الأصل كما هو */ }
+      }
+      for (const g of seen.values()) delete g.subs;
       return { ok: true, docs: [...seen.values()].map(({ viewAs, ...d }) => d), sources: 1 + as.length };
     } catch (e) { return { ok: false, error: e instanceof Stop ? e.message : "خطأ غير متوقع: " + (e && e.message) }; }
   }

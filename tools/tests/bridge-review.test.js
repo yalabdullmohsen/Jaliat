@@ -69,7 +69,7 @@ test("مصدر الرسائل: المزامنة والكتب والتسجيل م
 
 test("(1)(2) لا تعديل ترويسات ولا تضمين: لا declarativeNetRequest ولا Copilot ولا واتساب، وأضيق صلاحيات", () => {
   const m = JSON.parse(SRC("manifest.json"));
-  assert.equal(m.version, "3.0.2"); assert.match(SRC("page.js"), /copilotBridgeV = "3\.0\.2"/);
+  assert.equal(m.version, "3.0.3"); assert.match(SRC("page.js"), /copilotBridgeV = "3\.0\.3"/);
   assert.deepEqual(m.permissions, ["storage", "alarms"], "storage.session لحالة العمل الجاري فقط، وalarms للجدولة الذاتية (3.0.1)");
   assert.deepEqual(m.host_permissions, ["https://watheqa.awqaf.gov.kw/*", SB + "/*"]);
   assert.equal(m.optional_permissions, undefined); assert.equal(m.optional_host_permissions, undefined);
@@ -355,7 +355,7 @@ test("3.0.1 فتح وثيقة من الخلفية: من «إنجاز» فقط و
   assert.equal(b.created.length, 1);
 });
 
-test("3.0.2 daily_at: مرة يوميًا 7:00 ص الأحد–الخميس فقط، وتعويض في اليوم نفسه، ولا شيء الجمعة والسبت، ونسخة add312 مطابقة", () => {
+test("3.0.3 daily_at: مرة يوميًا 7:00 ص الأحد–الخميس فقط، وتعويض في اليوم نفسه، ولا شيء الجمعة والسبت، ونسخة add312 مطابقة", () => {
   const W = require(path.join(ROOT, "bridge/sched.js")), P = require(path.join(ROOT, "src/modules/add312.js")).plan, at = x => Date.parse(x);
   const S = { enabled: true, tz: "Asia/Kuwait", daily_at: "07:00", work_days: [0, 1, 2, 3, 4] };
   const cases = [
