@@ -12,7 +12,7 @@ const rtNo = no => (S.renewAns.get(no) || {}).answer === "لا";
   if (!L.length) return h;
   const rows = L.map(r => { const d = docBy.get(r.doc_no); return `<div class="rt-nr"><div><b>${esc(r.comm || d.comm || "—")}</b><span>موافقة <bdi dir="ltr">${esc(r.doc_no)}</bdi> · ${d.end < TODAY ? "انتهت" : "تنتهي"} ${fmt(d.end)}</span>${r.note ? `<small>${esc(String(r.note).split("\n")[0])}</small>` : ""}</div><button type="button" class="btn btn-ghost" data-rtundo="${esc(r.doc_no)}">تراجع</button></div>`; }).join("");
   return h + `<details class="rt-nolist"><summary>لن تُجدَّد (${L.length}) · لا تذكير لها</summary>${rows}</details>`; }; }
-document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-rtno],[data-rtundo]"); if (!t || S.view !== "renew") return;
+document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("button[data-rtno],button[data-rtundo]"); if (!t || S.view !== "renew") return; /* v352: الزر فقط (البطاقة تحمل data-rtno أيضًا) */
   if (!t.dataset.armed) { t.dataset.armed = "1"; t.dataset.txt = t.textContent; t.textContent = "اضغط مرة ثانية للتأكيد"; t.classList.add("rt-arm"); setTimeout(() => { if (t.isConnected) { delete t.dataset.armed; t.textContent = t.dataset.txt; t.classList.remove("rt-arm"); } }, 4000); return; }
   t.disabled = true;
   if (t.dataset.rtno) { const no = t.dataset.rtno, d = S.docs.find(x => x.no === no) || {};
