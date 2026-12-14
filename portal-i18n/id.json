@@ -1044,5 +1044,12 @@
 "اختر عدد الحضور المتوقع للنشاط {0}": "Pilih perkiraan hadirin untuk kegiatan {0}",
 "درس قائم لا يظهر في القائمة؟": "Ada kajian berjalan yang tidak tercantum?",
 "أضفه ببياناته، ويعتمده القسم فيظهر هنا مفعّلًا.": "Tambahkan datanya; setelah disetujui Seksi, kajian akan tampil di sini sebagai aktif.",
-"إضافة درس قائم": "Tambah kajian berjalan"
+"إضافة درس قائم": "Tambah kajian berjalan",
+"رابط تسجيل للخطيب": "Tautan rekaman untuk khatib",
+"ادخل برقمك المدني ورمزك السري.": "Masuk dengan nomor sipil dan PIN Anda.",
+"أدخل رقمك المدني وهاتفك المسجّل لدى القسم، ثم اختر رمزًا سريًا.": "Masukkan nomor sipil dan telepon yang terdaftar di bagian, lalu pilih PIN.",
+"نسيت الرمز السري؟": "Lupa PIN?",
+"منسق جالية": "Koordinator komunitas",
+"شيخ أو خطيب": "Syekh atau khatib",
+"تفعيل حساب (للنائب أو بعد إعادة الرمز)": "Aktifkan akun (untuk wakil atau setelah PIN direset)"
 }

@@ -91,11 +91,14 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
   /* ===== (14/12/2026) خدمات البوابة: كل المعاملات في مكان واحد، بضغطة تفتح المعاملة نفسها ===== */
   function svcCard() {
     const S = [["new", "", "جديد", "نشاط جديد"], ["new", "", "تجديد", "تجديد موافقة"], NOFRI() ? null : ["new", "", "استبدال", "استبدال خطيب"], ["new", "", "نشاط غير مسجل", "تسجيل نشاط غير مسجل"], ["new", "", "قاعة", "حجز قاعة"],
-      ["acts", "", "", "تعديل أو إيقاف نشاط"], NOFRI() ? null : ["msg", "serm", "", "تسجيل خطبة أو درس"], ["msg", "rep", "", "التقرير الشهري"], ["msg", "ask", "", "مراسلة القسم"], ["me", "", "", "تحديث بياناتي"]].filter(Boolean);
+      ["acts", "", "", "تعديل أو إيقاف نشاط"], NOFRI() ? null : ["msg", "serm", "", "تسجيل خطبة أو درس"], ["me", "acc", "#rl", "رابط تسجيل للخطيب"], ["msg", "rep", "", "التقرير الشهري"], ["msg", "ask", "", "مراسلة القسم"], ["me", "", "", "تحديث بياناتي"]].filter(Boolean);
     return '<section class="card ph-svc" aria-labelledby="ph-svc-h"><div class="ph-hd"><h2 id="ph-svc-h">' + _t("خدمات البوابة") + '</h2></div><div class="ph-svc-g">' +
-      S.map(([tb, sb, k, t]) => '<button type="button" class="ph-svc-b" data-tab="' + tb + '"' + (sb ? ' data-sub="' + sb + '"' : '') + (k ? ' data-svk="' + e(k) + '"' : '') + '>' + _t(t) + '</button>').join("") + '</div></section>';
+      S.map(([tb, sb, k, t]) => '<button type="button" class="ph-svc-b" data-tab="' + tb + '"' + (sb ? ' data-sub="' + sb + '"' : '') + (k === "#rl" ? ' data-rlgo="1"' : k ? ' data-svk="' + e(k) + '"' : '') + '>' + _t(t) + '</button>').join("") + '</div></section>';
   }
   document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-svk]"); if (b) kind = b.dataset.svk; }, true);
+  /* v343: «رابط تسجيل للخطيب» يفتح نموذج الرابط مباشرة في «حسابي» */
+  document.addEventListener("click", ev => { if (!(ev.target.closest && ev.target.closest("[data-rlgo]"))) return; RLO = true;
+    const go = () => { const d = document.querySelector("[data-rldet]"); if (d) { d.open = true; const sec = d.previousElementSibling || d; scrollTo(0, sec.getBoundingClientRect().top + scrollY - 70); } }; setTimeout(go, 150); setTimeout(go, 700); }, true);
   const _vHome = vHome;
   vHome = function () {
     let h = _vHome(); if (SH() || RO() || !I) return h;

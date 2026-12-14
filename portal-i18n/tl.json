@@ -1044,5 +1044,12 @@
 "اختر عدد الحضور المتوقع للنشاط {0}": "Piliin ang inaasahang dadalo sa aktibidad {0}",
 "درس قائم لا يظهر في القائمة؟": "May kasalukuyang aralin na wala sa listahan?",
 "أضفه ببياناته، ويعتمده القسم فيظهر هنا مفعّلًا.": "Idagdag ang detalye nito; kapag inaprubahan ng Seksyon, lalabas ito rito bilang aktibo.",
-"إضافة درس قائم": "Idagdag ang kasalukuyang aralin"
+"إضافة درس قائم": "Idagdag ang kasalukuyang aralin",
+"رابط تسجيل للخطيب": "Link sa pag-record para sa khatib",
+"ادخل برقمك المدني ورمزك السري.": "Mag-sign in gamit ang iyong Civil ID number at PIN.",
+"أدخل رقمك المدني وهاتفك المسجّل لدى القسم، ثم اختر رمزًا سريًا.": "Ilagay ang iyong Civil ID number at ang teleponong nakarehistro sa seksyon, saka pumili ng PIN.",
+"نسيت الرمز السري؟": "Nakalimutan ang PIN?",
+"منسق جالية": "Koordinador ng komunidad",
+"شيخ أو خطيب": "Sheikh o khatib",
+"تفعيل حساب (للنائب أو بعد إعادة الرمز)": "I-activate ang account (para sa deputy o pagkatapos ma-reset ang PIN)"
 }

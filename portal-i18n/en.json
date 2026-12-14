@@ -1044,5 +1044,12 @@
 "اختر عدد الحضور المتوقع للنشاط {0}": "Choose the expected attendance for activity {0}",
 "درس قائم لا يظهر في القائمة؟": "An existing lesson isn't listed?",
 "أضفه ببياناته، ويعتمده القسم فيظهر هنا مفعّلًا.": "Add its details; once the Section approves it, it appears here as active.",
-"إضافة درس قائم": "Add existing lesson"
+"إضافة درس قائم": "Add existing lesson",
+"رابط تسجيل للخطيب": "Recording link for a khatib",
+"ادخل برقمك المدني ورمزك السري.": "Sign in with your Civil ID number and PIN.",
+"أدخل رقمك المدني وهاتفك المسجّل لدى القسم، ثم اختر رمزًا سريًا.": "Enter your Civil ID number and the phone registered with the section, then choose a PIN.",
+"نسيت الرمز السري؟": "Forgot your PIN?",
+"منسق جالية": "Community coordinator",
+"شيخ أو خطيب": "Sheikh or khatib",
+"تفعيل حساب (للنائب أو بعد إعادة الرمز)": "Activate account (deputies, or after a PIN reset)"
 }
