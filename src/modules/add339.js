@@ -118,7 +118,7 @@ document.addEventListener("click", ev => { const t = ev.target.closest && ev.tar
 
 /* ---- 4) حجز القاعة: تم الاستلام وجاري عمل اللازم ---- */
 const _hallBlock339 = hallBlock;
-hallBlock = function(r){ let h = _hallBlock339(r); if (!S.canWrite || r.data?.ack339) return h;
+hallBlock = function(r){ let h = _hallBlock339(r); /* v351: الاستلام صار في «مسار الطلب» أعلى الطلب (add340)، فلا زر مكرر هنا */ return h;
   return h.replace(/(<button type="button" class="btn btn-ok" data-hlok=)/, `<button type="button" class="btn" data-hlack="${esc(r.id)}">تم استلام الطلب وجاري عمل اللازم</button>$1`); };
 async function hall339Ack(id){ const r = S.reqs.find(x => x.id === id); if (!r) return; const now = new Date().toISOString();
   const data = { ...r.data, reply:"تم استلام طلبكم، وجاري عمل اللازم لحجز القاعة. سيصلكم تأكيد الحجز أو الاعتذار.", ack:r.data?.ack || { at:now, by:S.me.id, via:"hall" }, ack339:{ at:now, by:S.me.id } };

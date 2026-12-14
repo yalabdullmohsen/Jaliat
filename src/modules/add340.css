@@ -1,0 +1,25 @@
+/* v351: مسار الطلب ومقارنة الفريق */
+.rf340{border:1px solid var(--color-border-subtle);border-radius:14px;background:var(--color-surface);padding:12px 14px;margin:0 0 12px}
+.rf340 .rf-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.rf340 ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rf340 .rf-s{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
+.rf340 .rf-s>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.rf340 .rf-s>div>b{flex-basis:100%}
+.rf340 .rf-n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--color-surface-2);color:var(--color-text-muted);border:1px solid var(--color-border-subtle)}
+.rf340 .rf-s.ok .rf-n{background:var(--color-primary-soft);color:var(--color-primary-strong);border-color:transparent}
+.rf340 .rf-m{color:var(--color-text-muted);font-size:var(--fs-sm)}
+.rf340 .rf-a select{min-width:180px}
+.tc340{border:1px solid var(--color-border-subtle);border-radius:14px;background:var(--color-surface);padding:12px 14px;margin:12px 0}
+.tc340 .tc-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin-bottom:8px}
+.tc340 .tc-sum{color:var(--color-text-muted);font-size:var(--fs-sm)}
+.tc340 .tc-w{overflow-x:auto}
+.tc340 .tc-t{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
+.tc340 .tc-t th,.tc340 .tc-t td{padding:7px 8px;border-bottom:1px solid var(--color-border-subtle);text-align:start;white-space:nowrap}
+.tc340 .tc-t td:last-child{white-space:normal}
+.tc340 .tc-t th{color:var(--color-text-muted);font-weight:600}
+.tc340 .tc-b{display:inline-block;padding:2px 8px;border-radius:999px;font-size:var(--fs-2xs);font-weight:700;background:var(--color-surface-2);color:var(--color-text-muted)}
+.tc340 .tc-new .tc-b{background:var(--color-primary-soft);color:var(--color-primary-strong)}
+.tc340 .tc-chg .tc-b,.tc340 .tc-warn .tc-b{background:var(--color-warning-soft);color:var(--color-warning)}
+.tc340 .tc-dup .tc-b,.tc340 .tc-miss .tc-b{background:var(--color-danger-soft);color:var(--color-danger)}
+.tc340 .tc-n{margin:8px 0;color:var(--color-text-muted);font-size:var(--fs-sm)}
+.rq-own{background:var(--color-primary-soft);color:var(--color-primary-strong)}

@@ -25,7 +25,8 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-pf
 /* 4) لوحة التفعيل: تبويب «التفعيل» في بوابة المنسقين: من فعّل ومن لم يفعّل، وإرسال جماعي متتابع برابط البوابة */
 const actMsg = a => `السلام عليكم ورحمة الله وبركاته\nالأخ الفاضل / ${a.name}\n\nحسابكم في بوابة إنجاز (${a.comm}) جاهز للتفعيل.\nادخلوا من الرابط، واختاروا «إنشاء حساب»، واكتبوا رقمكم المدني وهاتفكم واختاروا رمزًا سريًا:\n${PT_ONE()}`;
 const _vPortal100 = vPortal;
-vPortal = function(){ const A = (S.pacc || []), wait = A.filter(a => !a.ready), on = S.f.pvt === "act";
+vPortal = function(){ /* v351: أُلغي تبويب «التفعيل» بطلب المالك (حسابات بلا رمز يجهّزها القسم) */ if (S.f.pvt === "act") S.f.pvt = ""; return _vPortal100();
+  const A = (S.pacc || []), wait = A.filter(a => !a.ready), on = false;
   let h = _vPortal100().replace(/(<div class="seg">)/, `$1<button type="button" class="${on ? "on" : ""}" data-pvt="act">التفعيل <span class="num">${wait.length}</span></button>`);
   if (!on) return h;
   const body = `<div class="panel act-p"><div class="panel-h"><h3>تفعيل حسابات البوابة</h3><span class="s">${A.length - wait.length} مفعّل من ${A.length} · ${wait.length} لم يفعّل</span>
