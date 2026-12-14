@@ -1639,6 +1639,18 @@
   },
   "src/modules/add326.js": {
    "extra || \"\"": 1
+  },
+  "src/modules/add330.js": {
+   "l": 1,
+   "acts": 1,
+   "team": 1,
+   "row(\"الجالية\", esc(d.comm || \"\"))": 1,
+   "row(\"المرسل\", esc([d.by?.name || d.coord, d.by?.role].filter(Boolean).join(\"، \")))": 1,
+   "row(\"الهاتف\", d.phone && d.phone !== \"-\" ? `<bdi dir=\"ltr\">${esc(d.phone)}</bdi>` : \"\")": 1,
+   "row(\"تاريخ الطلب\", fmt(d.date || r.created_at?.slice(0, 10)))": 1,
+   "row(\"الموضوع\", esc(d.subj || \"\"))": 1,
+   "row(\"الجهة المنظمة\", esc(d.org || \"\"))": 1,
+   "row(\"تجديد الموافقة\", esc(d.renew_of || \"\"))": 1
   }
  }
 }
