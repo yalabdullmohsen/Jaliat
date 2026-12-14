@@ -237,6 +237,12 @@
       for (const id of (Array.isArray(job.att_ids) ? job.att_ids : []).map(String).filter(x => /^\d+$/.test(x)).slice(0, 80)) if (!ids.has(id)) { ids.add(id); fresh.push(seen.get(id) || { id }); }
       for (let i = 0; i < fresh.length; i += 4) { say(`قراءة الكتب ومرفقاتها ${Math.min(i + 4, fresh.length)} من ${fresh.length}`);
         const got = await Promise.all(fresh.slice(i, i + 4).map(d => readView(d).catch(() => d))); got.forEach(g => seen.set(g.id, g)); }
+      // 3.0.3 (طلب يوسف 14/12/2026): الكتب الفرعية في سلسلة كل كتاب (روابط «.doc-switch-row») تُقرأ أيضًا ولو لم تكن في الوارد،
+      // بصلاحية من فتح الكتاب الأصلي نفسه. الخادم يقرر صلتها (wq_is_jaliyat: كلماتها، أو ذكرها رقم كتاب للجاليات).
+      const done = new Set(fresh.map(d => d.id)), subs = [];
+      for (const d of fresh) { const g = seen.get(d.id) || d; for (const id of (g.links || [])) if (!done.has(id) && subs.length < 80) { done.add(id); subs.push({ id, viewAs: g.viewAs || d.viewAs || "" }); } }
+      for (let i = 0; i < subs.length; i += 4) { say(`قراءة الكتب الفرعية ${Math.min(i + 4, subs.length)} من ${subs.length}`);
+        const got = await Promise.all(subs.slice(i, i + 4).map(d => readView(d).catch(() => null))); got.forEach(g => { if (g && g.body) seen.set(g.id, g); }); }
       return { ok: true, docs: [...seen.values()].map(({ viewAs, ...d }) => d), sources: 1 + as.length };
     } catch (e) { return { ok: false, error: e instanceof Stop ? e.message : "خطأ غير متوقع: " + (e && e.message) }; }
   }
