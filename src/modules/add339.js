@@ -5,7 +5,7 @@
       المحافظة، اليوم، الوقت)، ويُختم «وتفضلوا بقبول فائق الاحترام والتقدير،،،». وكتاب حجز القاعة بصيغة كتب الحجز.
       زرّا «نسخ نص الكتاب» و«نسخ الموضوع» في أعلى الطلب مباشرة: يُنسخ بتنسيقه (جدول) فيُلصق في وثيقة.
    3) «طباعة الطلب»: ورقة A4 رسمية بخط عربي سليم (لا تباعد حروف ولا انعكاس).
-   4) حجز القاعة: زر «تم استلام الطلب وجاري عمل اللازم» بجانب «تأكيد الحجز» و«اعتذار»؛ يصل المنسق الرد، ثم يُؤكَّد الحجز أو يُعتذر عنه. */
+   (الاستلام صار في «مسار الطلب» أعلى كل طلب، add340.) */
 
 /* ---- 1) القائمة الجانبية ---- */
 const NAV339_TOP = ["home", "inbox", "portal", "permits", "acts", "watheqa", "docs", "khatibs"];
@@ -116,19 +116,8 @@ reqForm = async function(id){ await _reqForm339(id); const r = S.reqs.find(x => 
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-rqpdf]"); if (!t) return; ev.preventDefault(); ev.stopImmediatePropagation();
   const r = S.reqs.find(x => String(x.id) === String(t.dataset.rqpdf)); if (r) rq339Print(r); }, true);
 
-/* ---- 4) حجز القاعة: تم الاستلام وجاري عمل اللازم ---- */
-const _hallBlock339 = hallBlock;
-hallBlock = function(r){ let h = _hallBlock339(r); /* v351: الاستلام صار في «مسار الطلب» أعلى الطلب (add340)، فلا زر مكرر هنا */ return h;
-  return h.replace(/(<button type="button" class="btn btn-ok" data-hlok=)/, `<button type="button" class="btn" data-hlack="${esc(r.id)}">تم استلام الطلب وجاري عمل اللازم</button>$1`); };
-async function hall339Ack(id){ const r = S.reqs.find(x => x.id === id); if (!r) return; const now = new Date().toISOString();
-  const data = { ...r.data, reply:"تم استلام طلبكم، وجاري عمل اللازم لحجز القاعة. سيصلكم تأكيد الحجز أو الاعتذار.", ack:r.data?.ack || { at:now, by:S.me.id, via:"hall" }, ack339:{ at:now, by:S.me.id } };
-  const { error } = await sb.from("requests").update({ data, status:"قيد المراجعة", updated_at:now }).eq("id", r.id); if (error) return writeFail(error);
-  Object.assign(r, { data, status:"قيد المراجعة" }); toast("✓ وصل المنسق: تم استلام الطلب وجاري عمل اللازم"); reqForm(r.id); render(); }
-
-document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-lt339],[data-hlack]"); if (!t) return;
-  if (t.dataset.hlack) { t.disabled = true; return hall339Ack(t.dataset.hlack); }
+document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-lt339]"); if (!t) return;
   const r = S.reqs.find(x => x.id === S.form?.id); if (!r) return; const m = t.dataset.lt339;
-  if (m === "print") return rq339Print(r);
   const L = lt339For(r); if (!L.length) return toast("لا توجد أنشطة في الطلب");
   if (m === "subj") { const ok = await cpCopy(L.map(x => x.subj).join("\n")); return toast(ok ? "نُسخ الموضوع" : "تعذّر النسخ"); }
   if (L.length > 1) return letterOpen("req"); /* أكثر من محافظة: كتاب لكل محافظة في شاشة المسودة */

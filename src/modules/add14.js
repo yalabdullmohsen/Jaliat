@@ -292,8 +292,8 @@ actForm = function(id, preset){ _actForm14(id, preset); const e = id && S.byId.g
   if (e.cf.length) $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<div class="check bad"><b>هذا النشاط عليه ${e.cf.length} تعارض</b><span class="br-acts"><button type="button" class="btn btn-primary" data-tkfrom="cf|${esc(id)}">إسناد مهمة لحل التعارض</button></span></div>`); };
 const _listForm14 = listForm;
 listForm = function(kind, key){ _listForm14(kind, key); if (kind === "doc" && S.admin && docBy[key]) $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost" type="button" data-tkfrom="doc|${esc(key)}">إسناد مهمة تجديد</button>`); };
-const _reqForm14b = reqForm;
-reqForm = async function(id){ await _reqForm14b(id); if (S.admin && S.form?.id === id) $(".rq-tools")?.insertAdjacentHTML("afterbegin", `<button type="button" class="btn" data-tkfrom="req|${esc(id)}">إسناد مهمة متابعة</button>`); };
+
+/* v353: إسناد الطلب صار من «مسار الطلب» (المسؤول عن الطلب، add340)، فلا زر «إسناد مهمة متابعة» مكرر هنا. */
 const _vTasks14 = vTasks;
 vTasks = function(){ let h = _vTasks14(); if (S.admin) { const n = cfPairs().filter(x => !cfTasked(x.key)).length; h = h.replace(`${icon("i-plus")} إسناد مهمة</button>`, `${icon("i-plus")} إسناد مهمة</button><button class="btn" type="button" data-tkcf>${ei("warn")}إسناد التعارضات${n ? ` <span class="chip bad">${n}</span>` : ""}</button>`); } return h; };
 /* the head of section can route anything to the concerned employee */

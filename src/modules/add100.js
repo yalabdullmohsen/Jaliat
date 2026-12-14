@@ -22,21 +22,7 @@ personActs = function(o){ _personActs100(o); const b = $("#drawer .drawer-b"); i
     ${K.length || done ? `<h4 class="pa-h">خطب الجمعة <span class="chip">${arCount(K.length, "مسجد")}</span></h4><div class="pa-l">${K.map(k => `<div class="li">${esc(k.mosque || "")} · ${sameLect(lectNames(k.pri || ""), me) ? "خطيب أساسي" : "احتياط"}</div>`).join("")}${done ? `<div class="li s">${arCount(done, "خطبة", { adj:"مسجّل" })} في سجل الخطب</div>` : ""}</div>` : ""}`); };
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-pfwa]"); if (t) waOpen(t.dataset.pfwa, "السلام عليكم ورحمة الله وبركاته"); });
 
-/* 4) لوحة التفعيل: تبويب «التفعيل» في بوابة المنسقين: من فعّل ومن لم يفعّل، وإرسال جماعي متتابع برابط البوابة */
-const actMsg = a => `السلام عليكم ورحمة الله وبركاته\nالأخ الفاضل / ${a.name}\n\nحسابكم في بوابة إنجاز (${a.comm}) جاهز للتفعيل.\nادخلوا من الرابط، واختاروا «إنشاء حساب»، واكتبوا رقمكم المدني وهاتفكم واختاروا رمزًا سريًا:\n${PT_ONE()}`;
-const _vPortal100 = vPortal;
-vPortal = function(){ /* v351: أُلغي تبويب «التفعيل» بطلب المالك (حسابات بلا رمز يجهّزها القسم) */ if (S.f.pvt === "act") S.f.pvt = ""; return _vPortal100();
-  const A = (S.pacc || []), wait = A.filter(a => !a.ready), on = false;
-  let h = _vPortal100().replace(/(<div class="seg">)/, `$1<button type="button" class="${on ? "on" : ""}" data-pvt="act">التفعيل <span class="num">${wait.length}</span></button>`);
-  if (!on) return h;
-  const body = `<div class="panel act-p"><div class="panel-h"><h3>تفعيل حسابات البوابة</h3><span class="s">${A.length - wait.length} مفعّل من ${A.length} · ${wait.length} لم يفعّل</span>
-    ${wait.length && S.canWrite ? `<button type="button" class="btn btn-primary" data-actall>${icon("i-wa")} إرسال رابط التفعيل للكل (${wait.length})</button>` : ""}</div>
-    <div class="pv-list">${wait.map(a => `<div class="pv-r"><div class="pv-n"><b>${esc(a.name)}</b><span>${a.role === "شيخ" ? "شيخ/خطيب" : a.role === "نائب" ? "نائب منسق" : "منسق"} · ${esc(a.comm)}${a.phone ? ` · <bdi dir="ltr">${esc(a.phone)}</bdi>` : ""}</span></div>
-      ${a.phone && S.canWrite ? `<div class="pv-b"><button type="button" class="btn btn-ghost" data-act1="${esc(a.id)}">${icon("i-wa")} إرسال</button></div>` : `<span class="chip warn">بلا هاتف</span>`}</div>`).join("") || `<div class="empty">كل الحسابات مفعّلة ✓</div>`}</div></div>`;
-  return h.replace(/<div class="pv-list">[\s\S]*$|<div class="empty">[\s\S]*$/, "") + body; };
-document.addEventListener("click", ev => { const t = ev.target.closest("[data-actall],[data-act1]"); if (!t) return; const A = (S.pacc || []).filter(a => !a.ready && a.phone);
-  if (t.dataset.act1) { const a = A.find(x => x.id === t.dataset.act1); if (a) waOpen(a.phone, actMsg(a)); return; }
-  let i = 0; const next = () => { const a = A[i++]; if (a) waGo(a.phone, actMsg(a), i < A.length ? next : null, a.name); }; next(); });
+/* 4) لوحة التفعيل: أُزيلت في v351 بطلب المالك (لا تفعيل؛ الحسابات بلا رمز يجهّزها القسم). */
 
 /* 5) تكليف خطيب الجمعة: وثيقة تُطبع وتُرسل (ليست تصريحًا رسميًا)، من صف المسجد في «جدول الجمعة» */
 function khLetter(id, fri){ const k = S.khatibs.get(id); if (!k) return; const name = (typeof fsCell === "function" ? fsCell(fri, id, k).name : k.pri) || k.pri || "";
