@@ -1028,5 +1028,8 @@
 "اكتب التاريخ والوقت": "Enter the date and time",
 "الحجز متاح لستة أشهر قادمة فقط": "Booking is open for the next six months only",
 "الوقت بين 7 صباحًا و11:30 مساءً": "Time must be between 7:00 AM and 11:30 PM",
-"القاعة محجوزة في هذا الوقت، اختر وقتًا أو يومًا آخر": "The hall is booked at this time. Choose another time or day"
+"القاعة محجوزة في هذا الوقت، اختر وقتًا أو يومًا آخر": "The hall is booked at this time. Choose another time or day",
+"خدمات البوابة": "Portal services",
+"تعديل أو إيقاف نشاط": "Edit or stop an activity",
+"قاعة": "Hall"
 }

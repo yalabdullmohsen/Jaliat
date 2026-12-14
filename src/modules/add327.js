@@ -16,3 +16,9 @@ splitItems = function(){ const out = [];
     const kh = [...S.khatibs.entries()].filter(([, k]) => k.comm === g.name).map(([id, k]) => ({ kind:"kh", key:id, g, title:`خطبة جمعة، ${k.mosque || k.label || ""}`, sub:k.area || "", acts:[] }));
     out.push(...docs, ...loose, ...kh);
   } return out; };
+/* حرية التوزيع (طلب يوسف 14/12/2026): بجانب أزرار المنسقين المقترحين، قائمة بكل الجاليات المعتمدة لاختيار أي جالية */
+hookOn("afterRender:chain", function(){ if (!S.canWrite) return;
+  document.querySelectorAll(".sp-b,.sp2-q").forEach(box => { if (box.querySelector(".sp-any")) return; const b0 = box.querySelector("[data-spk]"); if (!b0) return;
+    const names = (S.comms || []).filter(c => !c.pending && c.name).map(c => c.name).sort((a, b) => a.localeCompare(b, "ar"));
+    box.insertAdjacentHTML("beforeend", `<span class="sp-any"><select class="f" aria-label="اختر أي جالية معتمدة"><option value="">جالية أخرى…</option>${names.map(n => `<option>${esc(n)}</option>`).join("")}</select><button type="button" class="btn btn-primary" data-spk="${esc(b0.dataset.spk)}" data-spkey="${esc(b0.dataset.spkey)}" data-spc="" disabled>نقل</button></span>`); }); }, "add327:any");
+document.addEventListener("change", ev => { const s = ev.target.closest && ev.target.closest(".sp-any select"); if (!s) return; const b = s.parentElement.querySelector("[data-spk]"); b.dataset.spc = s.value; b.disabled = !s.value; });

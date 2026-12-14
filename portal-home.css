@@ -76,3 +76,8 @@
 .hl-note{margin-top:10px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--gold) 14%,transparent);line-height:1.8}
 /* خمسة أنواع طلبات: شبكة من ثلاثة أعمدة بدل صف مضغوط */
 form .seg:has(> [data-kind]){display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+/* خدمات البوابة: شبكة أزرار لكل المعاملات */
+.ph-svc{padding:14px}
+.ph-svc-g{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.ph-svc-b{min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;text-align:center;cursor:pointer}
+.ph-svc-b:hover{border-color:var(--g);background:var(--gs)}

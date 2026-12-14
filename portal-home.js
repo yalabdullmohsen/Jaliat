@@ -88,13 +88,21 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
     return '<section class="card ph-todo" aria-labelledby="ph-h"><div class="ph-hd"><h2 id="ph-h">' + _t("ما ينتظرك") + '</h2>' + (T.wait ? '<span class="ph-n">' + T.wait + '</span>' : '') + '</div>' + (T.wait ? '<div class="ph-chips">' + chips(L) + '</div>' : '') +
       '<div class="ph-list">' + L.slice(0, 8).map(row).join("") + '</div>' + (L.some(x => x.k === "renew") ? '<p class="note ph-foot">' + _t("عند اختيار «تجديد» يُعِدّ القسم كتاب التجديد ويرسله لإدارة المساجد.") + '</p>' : '') + '</section>';
   }
+  /* ===== (14/12/2026) خدمات البوابة: كل المعاملات في مكان واحد، بضغطة تفتح المعاملة نفسها ===== */
+  function svcCard() {
+    const S = [["new", "", "جديد", "نشاط جديد"], ["new", "", "تجديد", "تجديد موافقة"], NOFRI() ? null : ["new", "", "استبدال", "استبدال خطيب"], ["new", "", "نشاط غير مسجل", "تسجيل نشاط غير مسجل"], ["new", "", "قاعة", "حجز قاعة"],
+      ["acts", "", "", "تعديل أو إيقاف نشاط"], NOFRI() ? null : ["msg", "serm", "", "تسجيل خطبة أو درس"], ["msg", "rep", "", "التقرير الشهري"], ["msg", "ask", "", "مراسلة القسم"], ["me", "", "", "تحديث بياناتي"]].filter(Boolean);
+    return '<section class="card ph-svc" aria-labelledby="ph-svc-h"><div class="ph-hd"><h2 id="ph-svc-h">' + _t("خدمات البوابة") + '</h2></div><div class="ph-svc-g">' +
+      S.map(([tb, sb, k, t]) => '<button type="button" class="ph-svc-b" data-tab="' + tb + '"' + (sb ? ' data-sub="' + sb + '"' : '') + (k ? ' data-svk="' + e(k) + '"' : '') + '>' + _t(t) + '</button>').join("") + '</div></section>';
+  }
+  document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-svk]"); if (b) kind = b.dataset.svk; }, true);
   const _vHome = vHome;
   vHome = function () {
     let h = _vHome(); if (SH() || RO() || !I) return h;
     const a = h.indexOf('<div class="sec"><h2>أنشطة تقترب نهاية موافقتها</h2></div>');
     if (a >= 0) { const n = h.indexOf('عند اختيار «تجديد»', a), z = n >= 0 ? h.indexOf("</p>", n) + 4 : -1; if (z > a) h = h.slice(0, a) + h.slice(z); }
     h = h.replace(/<div class="card note-card pn-soon"[\s\S]*?data-rt="permits">[^<]*<\/button><\/div>/, "");
-    const i = h.indexOf('<div class="stats">'); return i < 0 ? todoCard() + h : h.slice(0, i) + todoCard() + h.slice(i);
+    const i = h.indexOf('<div class="stats">'); return i < 0 ? todoCard() + svcCard() + h : h.slice(0, i) + todoCard() + svcCard() + h.slice(i);
   };
 
   /* ===== 2) طلب جديد: مسودة، ونسخ من نشاط سابق، وتحقق فوري ===== */
