@@ -39,6 +39,8 @@ const DOCS = "window.__DB.watheqa_docs = " + JSON.stringify([
     p.on("console", m => { if (m.type() === "error" && /TypeError|ReferenceError|SyntaxError|Assignment to constant/.test(m.text())) errs.push(`${name}: ${m.text()}`); });
     await p.goto(`${base}/index.html`); await p.waitForTimeout(1800);
     await p.evaluate(d => { document.getElementById("tg")?.remove(); if (d) document.documentElement.dataset.theme = "dark"; go("watheqa"); }, dark); await p.waitForTimeout(2500);
+    /* v347: الأقسام في تبويبات «وثيقة»: افتح تبويب القسم المطلوب */
+    await p.evaluate(sel => { const el = document.querySelector(sel), v = document.getElementById("view"); const top = el && v && [...v.children].find(c => c.contains(el)); const k = top && top.dataset.wqt; const b = k && document.querySelector('[data-wqtab="' + k + '"]'); if (b) b.click(); }, ".rx-filters"); await p.waitForTimeout(300);
     await steps(p);
     await ctx.close();
   };
@@ -51,10 +53,12 @@ const DOCS = "window.__DB.watheqa_docs = " + JSON.stringify([
     /* مسار الموافقات: الجزئية والرفض لا تُعدّ موافقة تلقائية */
     const wf = await p.evaluate(() => ["990002", "990003", "990004", "990007", "990008"].map(id => wqState(wqById(id), wqIndex())[1]));
     if (wf.slice(1).includes("ok")) errs.push(`${w}: مسار الموافقات عدّ الجزئي أو الرفض أو الغامض موافقة ${wf}`);
+    if (await p.locator("[data-wqtab=list]").count()) { await p.click("[data-wqtab=list]"); await p.waitForTimeout(300); }
     const list = p.locator(".wq-list"); if (await list.count()) { await list.first().scrollIntoViewIfNeeded(); await p.waitForTimeout(300); await shot(p, `reply-list-${w}-${t}.png`);
       const txt = await list.first().innerText(); for (const k of ["لم يصل الرد", "موافقة جزئية", "اعتذار", "مطلوب استكمال", "موافقة مشروطة"]) if (!txt.includes(k)) errs.push(`${w}: القائمة بلا «${k}»`); }
     else errs.push(`${w}: لا قائمة كتب`);
     /* الفلاتر الذكية في مركز المراسلات */
+    if (await p.locator("[data-wqtab=follow]").count()) { await p.click("[data-wqtab=follow]"); await p.waitForTimeout(300); }
     const fb = p.locator('.rx-filters [data-wqxbox="rx_part"]'); if (!(await fb.count())) errs.push(`${w}: لا فلاتر ذكية`);
     else { await fb.click(); await p.waitForTimeout(600); const lt = await p.locator(".wqx-list").first().innerText().catch(() => ""); if (!lt.includes("طلب تصريح")) errs.push(`${w}: فلتر «جزئيًا» فارغ`);
       await p.locator(".rx-filters").first().scrollIntoViewIfNeeded(); await shot(p, `reply-filters-${w}-${t}.png`); }

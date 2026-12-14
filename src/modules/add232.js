@@ -212,9 +212,10 @@ function vKb(){ if (!KB.loaded) { kbLoad().then(() => S.view === "kb" && render(
     ${canAdd ? `<button type="button" class="btn btn-primary" data-kbnew>${icon("i-plus")} إضافة تعميم أو دليل</button>` : ""}<span class="count">${L.length}</span></div>
   ${KB.err ? `<div class="check warn">${esc(KB.err)}</div>` : ""}
   ${!KB.rows.length && !KB.dec.length ? `<div class="check">لا توجد تعاميم أو قرارات أو أدلة مسجلة بعد في القسم${canAdd ? "، وتُضاف من زر «إضافة تعميم أو دليل»" : ""}. يعرض المركز الآن الكتب والموافقات الموجودة فعلًا.</div>` : ""}
-  <div class="panel"><div class="p3-tl kb-list">${L.slice(0, 150).map(x => { const inner = `<span class="p3-dt num">${x.d ? esc(fmt(p3D(x.d))) : "—"}</span><span class="chip p3-c kb-${esc(x.src)}">${esc(x.sl)}</span><span class="p3-tx"><b>${esc(x.t)}</b>${x.s ? `<span>${esc(x.s)}</span>` : ""}${snip(x)}</span>`;
+  <div class="panel"><div class="p3-tl kb-list">${L.slice(0, KB.n || 30).map(x => { const inner = `<span class="p3-dt num">${x.d ? esc(fmt(p3D(x.d))) : "—"}</span><span class="chip p3-c kb-${esc(x.src)}">${esc(x.sl)}</span><span class="p3-tx"><b>${esc(x.t)}</b>${x.s ? `<span>${esc(x.s)}</span>` : ""}${snip(x)}</span>`;
     return x.open ? `<button type="button" class="p3-li" data-open="${esc(x.open)}">${inner}</button>` : x.kb ? `<button type="button" class="p3-li" data-kbopen="${esc(x.kb)}">${inner}</button>` : x.dec ? `<button type="button" class="p3-li" data-kbdec="${esc(x.dec)}">${inner}</button>` : `<div class="p3-li">${inner}</div>`; }).join("") || `<div class="empty">لا نتائج${KB.q ? " لهذا البحث" : ""}.</div>`}</div>
-    ${L.length > 150 ? `<div class="p3-note" style="padding:8px 14px">يظهر أحدث 150، ضيّق البحث للمزيد.</div>` : ""}</div>`; }
+    ${L.length > (KB.n || 30) ? `<div style="padding:10px 14px;text-align:center"><button type="button" class="btn btn-ghost" data-kbmore>عرض المزيد (${L.length - (KB.n || 30)})</button></div>` : ""}</div>`; } /* v347: 30 في الصفحة بدل 150 دفعة واحدة */
+document.addEventListener("click", ev => { if (ev.target.closest && ev.target.closest("[data-kbmore]")) { KB.n = (KB.n || 30) + 30; render(); } });
 function kbForm(id){ const r = id ? KB.rows.find(x => x.id === id) : null, canEdit = !!S.canWrite;
   if (!canEdit) { if (!r) return; return openDrawer(r.title, `<div class="kb-view"><p class="s">${esc(r.kind)}${r.ref_no ? " · رقم " + esc(r.ref_no) : ""}${r.issued_on ? " · " + fmt(r.issued_on) : ""}</p><div class="kb-body">${esc(r.body || "")}</div></div>`, ""); }
   S.form = { kind:"kb", id:r?.id || null };

@@ -61,6 +61,8 @@ const MOCK = `window.__DB.rpcFns = Object.assign(window.__DB.rpcFns || {}, {
     p.on("console", m => { if (m.type() === "error" && /TypeError|ReferenceError|SyntaxError|Assignment to constant/.test(m.text())) errs.push(`${name}: ${m.text()}`); });
     await p.goto(`${base}/index.html`); await p.waitForTimeout(1800);
     await p.evaluate(d => { document.getElementById("tg")?.remove(); if (d) document.documentElement.dataset.theme = "dark"; go("watheqa"); }, dark); await p.waitForTimeout(3600);
+    /* v347: «مركز المراسلات» في تبويب «المتابعة» */
+    if (await p.locator("[data-wqtab=follow]").count()) { await p.click("[data-wqtab=follow]"); await p.waitForTimeout(300); }
     await p.evaluate(() => document.querySelector(".wqx-mon, .wqx")?.scrollIntoView({ block: "start" })); await p.waitForTimeout(300);
     await steps(p);
     calls.push(...await p.evaluate(() => window.__DB.calls.filter(c => c[0] === "rpc").map(c => c[1])));

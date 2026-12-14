@@ -41,6 +41,8 @@ window.__DB.rpcFns = Object.assign(window.__DB.rpcFns || {}, {
     p.on("console", m => { if (m.type() === "error" && /TypeError|ReferenceError|SyntaxError|Assignment to constant/.test(m.text())) errs.push(`${name}: ${m.text()}`); });
     await p.goto(`${base}/index.html`); await p.waitForTimeout(1800);
     await p.evaluate(d => { document.getElementById("tg")?.remove(); if (d) document.documentElement.dataset.theme = "dark"; go("watheqa"); }, dark); await p.waitForTimeout(2500);
+    /* v347: الأقسام في تبويبات «وثيقة»: افتح تبويب القسم المطلوب */
+    await p.evaluate(sel => { const el = document.querySelector(sel), v = document.getElementById("view"); const top = el && v && [...v.children].find(c => c.contains(el)); const k = top && top.dataset.wqt; const b = k && document.querySelector('[data-wqtab="' + k + '"]'); if (b) b.click(); }, "details.wqs"); await p.waitForTimeout(300);
     await steps(p);
     await ctx.close();
   };
