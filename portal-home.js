@@ -161,3 +161,11 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
   const _vJ = vJourney;
   vJourney = function (q, j) { return _vJ(q, j).replace(/class="jr-s ([^"]*\bcur\b[^"]*)"/, 'class="jr-s $1 open" aria-current="step"'); };
 }
+
+/* ===== (14/12/2026) «أنشطتي»: درس قائم لا يظهر هنا؟ يضيفه المنسق بنفسه، ويعتمده القسم فيُفعَّل ===== */
+if (typeof window !== "undefined" && typeof vActs === "function") {
+  const _vActsX = vActs;
+  vActs = function () { const h = _vActsX(); if (typeof RO === "function" && RO()) return h;
+    return '<div class="card pad ph-unreg"><div class="tx"><b>' + _t("درس قائم لا يظهر في القائمة؟") + '</b><span class="sub">' + _t("أضفه ببياناته، ويعتمده القسم فيظهر هنا مفعّلًا.") + '</span></div>' +
+      '<button type="button" class="btn p" data-tab="new" data-svk="نشاط غير مسجل">+ ' + _t("إضافة درس قائم") + '</button></div>' + h; };
+}

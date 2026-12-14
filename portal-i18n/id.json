@@ -1041,5 +1041,8 @@
 "من 20 إلى 50": "20 sampai 50",
 "من 50 إلى 100": "50 sampai 100",
 "أكثر من 100": "Lebih dari 100",
-"اختر عدد الحضور المتوقع للنشاط {0}": "Pilih perkiraan hadirin untuk kegiatan {0}"
+"اختر عدد الحضور المتوقع للنشاط {0}": "Pilih perkiraan hadirin untuk kegiatan {0}",
+"درس قائم لا يظهر في القائمة؟": "Ada kajian berjalan yang tidak tercantum?",
+"أضفه ببياناته، ويعتمده القسم فيظهر هنا مفعّلًا.": "Tambahkan datanya; setelah disetujui Seksi, kajian akan tampil di sini sebagai aktif.",
+"إضافة درس قائم": "Tambah kajian berjalan"
 }

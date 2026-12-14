@@ -84,3 +84,5 @@ form .seg:has(> [data-kind]){display:grid;grid-template-columns:repeat(3,1fr);ga
 .ph-det{display:block;margin-top:4px;padding:2px 0;border:0;background:none;color:var(--g);font:inherit;font-weight:700;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 /* طلب معتمد: التصريح تحته مباشرة */
 .rq-pm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 14px 12px;font-size:13px}
+.ph-unreg{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px;border:1px dashed var(--g)}
+.ph-unreg .tx{display:grid;gap:2px}

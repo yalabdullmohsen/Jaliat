@@ -1041,5 +1041,8 @@
 "من 20 إلى 50": "20 to 50",
 "من 50 إلى 100": "50 to 100",
 "أكثر من 100": "More than 100",
-"اختر عدد الحضور المتوقع للنشاط {0}": "Choose the expected attendance for activity {0}"
+"اختر عدد الحضور المتوقع للنشاط {0}": "Choose the expected attendance for activity {0}",
+"درس قائم لا يظهر في القائمة؟": "An existing lesson isn't listed?",
+"أضفه ببياناته، ويعتمده القسم فيظهر هنا مفعّلًا.": "Add its details; once the Section approves it, it appears here as active.",
+"إضافة درس قائم": "Add existing lesson"
 }

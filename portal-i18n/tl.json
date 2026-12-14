@@ -1041,5 +1041,8 @@
 "من 20 إلى 50": "20 hanggang 50",
 "من 50 إلى 100": "50 hanggang 100",
 "أكثر من 100": "Higit sa 100",
-"اختر عدد الحضور المتوقع للنشاط {0}": "Piliin ang inaasahang dadalo sa aktibidad {0}"
+"اختر عدد الحضور المتوقع للنشاط {0}": "Piliin ang inaasahang dadalo sa aktibidad {0}",
+"درس قائم لا يظهر في القائمة؟": "May kasalukuyang aralin na wala sa listahan?",
+"أضفه ببياناته، ويعتمده القسم فيظهر هنا مفعّلًا.": "Idagdag ang detalye nito; kapag inaprubahan ng Seksyon, lalabas ito rito bilang aktibo.",
+"إضافة درس قائم": "Idagdag ang kasalukuyang aralin"
 }
