@@ -1035,5 +1035,11 @@
 "التفاصيل": "Details",
 "تمت الموافقة": "Approved",
 "جارٍ اتخاذ اللازم، بانتظار الموافقة": "In progress, awaiting approval",
-"✓ صدر التصريح": "✓ Permit issued"
+"✓ صدر التصريح": "✓ Permit issued",
+"اختر العدد": "Choose",
+"أقل من 20": "Fewer than 20",
+"من 20 إلى 50": "20 to 50",
+"من 50 إلى 100": "50 to 100",
+"أكثر من 100": "More than 100",
+"اختر عدد الحضور المتوقع للنشاط {0}": "Choose the expected attendance for activity {0}"
 }

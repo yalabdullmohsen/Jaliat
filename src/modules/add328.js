@@ -12,7 +12,7 @@ function rnLetters(no){ const x = rnDates(no); if (!x) return [];
   const acts = S.E.filter(e => e.doc === no && !["ملغى", "مكتمل"].includes(e.status)), comm = commBase(x.d.comm) || x.d.comm || "";
   const by = {}; for (const e of acts) { const g = e.gov || mosBy[e.mosque]?.gov || "غير محددة"; (by[g] = by[g] || []).push(e); }
   return Object.entries(by).map(([g, L]) => { const types = [...new Set(L.map(e => e.type).filter(Boolean))].join(" و") || "الأنشطة الدينية";
-    const lines = L.map((e, i) => `${i + 1}. مسجد ${String(e.mosName || "—").replace(/^مسجد\s+/, "")}${mosBy[e.mosque]?.area ? ` (${mosBy[e.mosque].area})` : ""}، ${e.daily ? "يوميًا" : (e.days || []).map(d => DAYS[d]).join(" و")}، ${e.time || "—"}، المحاضر: ${e.lect || "—"}، ${e.type || ""}`);
+    const lines = L.map((e, i) => `${i + 1}. مسجد ${String(e.mosName || "—").replace(/^مسجد\s+/, "")}${mosBy[e.mosque]?.area ? ` (${mosBy[e.mosque].area})` : ""}، ${e.daily ? "يوميًا" : (e.days || []).map(d => DAYS[d]).join(" و")}، ${e.time || "—"}، المحاضر: ${e.lect || "—"}، ${e.type || ""}${e.people ? `، الحضور المتوقع: ${e.people}` : ""}`);
     return { g, n:L.length, subj:`طلب تجديد الموافقة على إقامة ${types}، الجالية ${comm}، محافظة ${g}`, to:`مدير إدارة مساجد محافظة ${g}`,
       text:`يرجى التكرم بالموافقة على تجديد إقامة ${types} للجالية ${comm} في مساجد محافظة ${g}، وذلك من ${fmt(x.start)} م إلى ${fmt(x.end)} م، تجديدًا للموافقة رقم ${no}${x.d.end ? ` المنتهية في ${fmt(x.d.end)} م` : ""}، وفق البيانات التالية:\n${lines.join("\n")}\n\nوتفضلوا بقبول فائق التقدير والاحترام` }; }); }
 function rnBlock(no){ const x = rnDates(no);
