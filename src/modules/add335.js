@@ -23,3 +23,22 @@ document.addEventListener("click", async ev => { const t = ev.target.closest && 
   else { const no = t.dataset.rtundo, { error } = await sb.from("renew_answers").delete().eq("doc_no", no);
     if (error) { t.disabled = false; return toast("تعذّر التراجع"); } S.renewAns.delete(no); toast("أُعيدت إلى التذكيرات"); }
   if ($("#drawer").hidden) render(); });
+/* «طلبات البوابة»: على كل «تجديد موافقة» زر «لا يرغب بالتجديد» (ضغطتان)؛ يسجّل الرد «لا» فيختفي الصف فورًا،
+   ولا تظهر الموافقة في التذكيرات ولا عند المنسق. وعلى طلب «تجديد» من البوابة يُغلق الطلب «ملغى» بالسبب نفسه. */
+hookOn("afterRender:chain", function(){
+  document.querySelectorAll('[data-pin^="renew|"],[data-pin^="request|"]').forEach(el => { const box = el.parentElement; if (!box || box.querySelector("[data-pinno]")) return;
+    const [k, id] = el.dataset.pin.split("|"); if (k === "request") { const r = S.reqs.find(x => x.id === id); if (!r || r.data?.kind !== "تجديد" || !S.canWrite) return; }
+    box.insertAdjacentHTML("beforeend", `<button type="button" class="btn btn-ghost rt-no" data-pinno="${esc(k)}|${esc(id)}">لا يرغب بالتجديد</button>`); }); }, "add335:pinno");
+document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-pinno]"); if (!t) return;
+  if (!t.dataset.armed) { t.dataset.armed = "1"; t.textContent = "اضغط مرة ثانية للتأكيد"; t.classList.add("rt-arm"); setTimeout(() => { if (t.isConnected && !t.disabled) { delete t.dataset.armed; t.textContent = "لا يرغب بالتجديد"; t.classList.remove("rt-arm"); } }, 4000); return; }
+  t.disabled = true; const [k, id] = t.dataset.pinno.split("|"), note = `سجّله الموظف ${pname(S.me.id) || ""}: المنسق لا يرغب بالتجديد`;
+  let no = id, comm = "";
+  if (k === "request") { const r = S.reqs.find(x => x.id === id); if (!r) return; no = r.data?.renew_of || r.data?.doc || ""; comm = r.data?.comm || "";
+    const data = { ...r.data, reply:"تم إلغاء طلب التجديد بناءً على رغبتكم بعدم التجديد." };
+    const { error } = await sb.from("requests").update({ status:"ملغى", data, updated_at:new Date().toISOString() }).eq("id", id); if (error) { t.disabled = false; return writeFail(error); }
+    Object.assign(r, { status:"ملغى", data }); }
+  else comm = (S.pin.find(x => x.k === "renew" && String(x.id) === id) || {}).comm || "";
+  if (no) { const { data, error } = await sb.from("renew_answers").upsert({ doc_no:no, comm, answer:"لا", note, at:new Date().toISOString() }).select().single();
+    if (error) { t.disabled = false; return toast("تعذّر التسجيل، حاول مرة أخرى"); } S.renewAns.set(no, data); }
+  S.pin = (S.pin || []).filter(x => !(x.k === k && String(x.id) === id)); t.closest(".pin-r")?.remove(); if (typeof pinBadge === "function") pinBadge();
+  toast("سُجّل: لا يرغب بالتجديد، لن يظهر مرة أخرى"); });
