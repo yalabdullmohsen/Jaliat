@@ -1,0 +1,10 @@
+/* v326: أنشطة المنسق والخطيب والمحاضر */
+.pa-seg{margin-bottom:12px;max-width:340px}
+.pa-b{cursor:pointer;margin-inline-start:auto;white-space:nowrap}
+.corow .pa-b{margin-inline-start:8px}
+.pa-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;color:var(--color-text-muted)}
+.pa-l{display:grid;gap:8px}
+.pa-i{display:flex;gap:10px;align-items:center;justify-content:space-between;text-align:start;width:100%;padding:10px 12px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface);cursor:pointer;font:inherit;color:inherit}
+.pa-i:hover{border-color:var(--color-primary)}
+.pa-t{display:grid;gap:2px;min-width:0}
+.pa-k{display:grid;gap:4px;margin-bottom:12px;padding:10px 12px;border-radius:12px;background:var(--color-surface-2)}

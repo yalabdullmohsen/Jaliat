@@ -64,3 +64,15 @@
 
 /* الشريط العلوي على الجوال: اسم لغة طويل (Bahasa Indonesia) لا يزاحم عنوان البوابة */
 @media (max-width:420px){#lgb.named span{max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+
+/* حجز قاعة (14/12/2026): خيارات القاعة كبطاقات اختيار */
+.hl-seg{display:grid;gap:8px;margin-top:6px;background:none;padding:0}
+.hl-o{display:flex;gap:10px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;font-weight:600}
+.hl-o input{accent-color:var(--g);width:18px;height:18px;margin:0}
+.hl-o:has(input:checked){border-color:var(--g);background:var(--gs)}
+#hb:not(:empty){padding:8px 12px;border-radius:10px;background:var(--gs)}
+/* بند الموافقة في «ما ينتظرك» قابل للضغط */
+.ph-r.apd{cursor:pointer}
+.hl-note{margin-top:10px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--gold) 14%,transparent);line-height:1.8}
+/* خمسة أنواع طلبات: شبكة من ثلاثة أعمدة بدل صف مضغوط */
+form .seg:has(> [data-kind]){display:grid;grid-template-columns:repeat(3,1fr);gap:4px}

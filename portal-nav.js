@@ -142,6 +142,8 @@ if (typeof window !== "undefined" && typeof draw === "function") {
     if (D.pnsearch !== undefined) return searchSheet();
     if (D.rt) { const [k, ...r] = D.rt.split("/"); return go(r.length ? PN.href(k, r.join("/")) : "#" + k); }
     if (D.goto) return go("#" + D.goto);
+    /* (14/12/2026) بند موافقة تحتاج تجديدًا: نشاط واحد ← تفاصيله، وأكثر ← قائمة الأنشطة (عرض الكتاب أُلغي في JL-BOOKS) */
+    if (D.apd) { const L = (I.acts || []).filter(x => String(x.doc || "") === String(D.apd)); return go(L.length === 1 ? PN.href("activity", L[0].id) : PN.href("approval", D.apd)); }
     if (D.pmd) return go(PN.href("permit", D.pmd)); if (D.actd) return go(PN.href("activity", D.actd)); };
   document.addEventListener("click", ev => { const t = target(ev.target); if (!t) return; const inner = ev.target.closest("button,a,select,input,textarea");
     if (inner && inner !== t) return; ev.stopPropagation(); ev.preventDefault(); act(t); }, true);
