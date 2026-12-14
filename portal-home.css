@@ -82,3 +82,5 @@ form .seg:has(> [data-kind]){display:grid;grid-template-columns:repeat(3,1fr);ga
 .ph-svc-b{min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;text-align:center;cursor:pointer}
 .ph-svc-b:hover{border-color:var(--g);background:var(--gs)}
 .ph-det{display:block;margin-top:4px;padding:2px 0;border:0;background:none;color:var(--g);font:inherit;font-weight:700;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+/* طلب معتمد: التصريح تحته مباشرة */
+.rq-pm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 14px 12px;font-size:13px}
