@@ -76,7 +76,7 @@ const LANGS = (process.env.LANGS || "ar,en,id,ur").split(",");
       await p.fill('[data-i="0"][data-k="summary"]', ""); await p.locator('form[data-form="req"] button[type="submit"]').click(); await p.waitForTimeout(300);
       if (!(await p.locator('.f.inv [data-k="summary"], .f.inv .ph-e').count())) fail.push(lang + ": الإرسال الناقص لم يعلّم الحقول");
       await shot(p, `new-${lang}-${w}`);
-      await p.fill('[data-i="0"][data-k="summary"]', "نبذة تجريبية"); await p.selectOption('[data-i="0"][data-k="lectOk"]', "معتمد");
+      await p.fill('[data-i="0"][data-k="summary"]', "نبذة تجريبية"); await p.selectOption('[data-i="0"][data-k="lectOk"]', "معتمد");  await p.selectOption('[data-i="0"][data-k="people"]', { index: 2 });
       await p.locator('form[data-form="req"] button[type="submit"]').click(); await p.waitForTimeout(800);
       const left = await p.evaluate(() => Object.keys(localStorage).filter(k => /^pc-(u:[^:]+:)?draft-/.test(k)) /* v248: مفتاح بهوية المنسق */.length);
       if (left) fail.push(lang + ": المسودة لم تُمسح بعد الإرسال الناجح");
