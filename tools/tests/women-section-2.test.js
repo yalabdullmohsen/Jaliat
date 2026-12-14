@@ -50,7 +50,7 @@ test("الواجهة: لا خطب في القسم النسائي، والبوا�
   assert.match(rd("src/base/index.html"), /\$\{jlFri\(\) \? `<div class="kpi" style="--k:var\(--gold\)"><span>مساجد خطبة الجمعة/);
   assert.match(p, /rpc\("portal_comms",\{p_sec:SEC\}\)/);
   assert.match(p, /pin,sec:SEC\}\}/);
-  assert.match(p, /\(NOFRI\(\)\?"":RTILES\)/);
+  assert.match(p, /if\(!NOFRI\(\)\)\{const sh=smHero\(\)/); // v344: بطاقة الخطبة في الرئيسية للقسم الرجالي فقط
   assert.match(p, /\.filter\(\(\[k\]\)=>k!=="serm"\|\|!NOFRI\(\)\)/);
   assert.match(rd("src/build.py"), /"add199\.js", "add200\.js"/);
   assert.ok(rd("app.js").includes("jlFriNav"));

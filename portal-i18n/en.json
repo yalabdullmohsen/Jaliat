@@ -1051,5 +1051,15 @@
 "نسيت الرمز السري؟": "Forgot your PIN?",
 "منسق جالية": "Community coordinator",
 "شيخ أو خطيب": "Sheikh or khatib",
-"تفعيل حساب (للنائب أو بعد إعادة الرمز)": "Activate account (deputies, or after a PIN reset)"
+"تفعيل حساب (للنائب أو بعد إعادة الرمز)": "Activate account (deputies, or after a PIN reset)",
+"ارفعه، ويكفي بعدها كتابة اسم المسجد لكل نشاط.": "Upload it, then just enter the mosque name for each activity.",
+"الإعدادات": "Settings",
+"بعد الإضافة يفتح النائب البوابة ويضغط «تفعيل حساب» برقمه المدني وهاتفه.": "After adding, the deputy opens the portal and taps «Activate account» with their Civil ID and phone.",
+"عندك الطلب في ملف PDF أو صورة؟": "Have the request as a PDF or photo?",
+"قبل الإرسال": "Before sending",
+"نوع الطلب": "Request type",
+"يصل الطلب إلى القسم، وتتابع حالته من الرئيسية.": "The request goes to the section; follow its status from Home.",
+"• أرفق السيرة الذاتية للمحاضر غير المعتمد من الوزارة.": "• Attach the CV of a lecturer not accredited by the ministry.",
+"• أضف عنوان الدرس ونبذة قصيرة عنه.": "• Add the lesson title and a short summary.",
+"• اكتب اسم المسجد كما هو.": "• Write the mosque name exactly as it is."
 }

@@ -1051,5 +1051,15 @@
 "نسيت الرمز السري؟": "Nakalimutan ang PIN?",
 "منسق جالية": "Koordinador ng komunidad",
 "شيخ أو خطيب": "Sheikh o khatib",
-"تفعيل حساب (للنائب أو بعد إعادة الرمز)": "I-activate ang account (para sa deputy o pagkatapos ma-reset ang PIN)"
+"تفعيل حساب (للنائب أو بعد إعادة الرمز)": "I-activate ang account (para sa deputy o pagkatapos ma-reset ang PIN)",
+"ارفعه، ويكفي بعدها كتابة اسم المسجد لكل نشاط.": "I-upload ito, saka isulat lang ang pangalan ng masjid para sa bawat aktibidad.",
+"الإعدادات": "Mga setting",
+"بعد الإضافة يفتح النائب البوابة ويضغط «تفعيل حساب» برقمه المدني وهاتفه.": "Pagkatapos idagdag, bubuksan ng deputy ang portal at pipindutin ang «I-activate ang account» gamit ang Civil ID at telepono.",
+"عندك الطلب في ملف PDF أو صورة؟": "Nasa PDF o larawan ba ang kahilingan?",
+"قبل الإرسال": "Bago ipadala",
+"نوع الطلب": "Uri ng kahilingan",
+"يصل الطلب إلى القسم، وتتابع حالته من الرئيسية.": "Mapupunta ang kahilingan sa seksyon; sundan ang status nito mula sa Home.",
+"• أرفق السيرة الذاتية للمحاضر غير المعتمد من الوزارة.": "• Ilakip ang CV ng lecturer na hindi accredited ng ministeryo.",
+"• أضف عنوان الدرس ونبذة قصيرة عنه.": "• Idagdag ang pamagat ng aralin at maikling buod.",
+"• اكتب اسم المسجد كما هو.": "• Isulat nang eksakto ang pangalan ng masjid."
 }
