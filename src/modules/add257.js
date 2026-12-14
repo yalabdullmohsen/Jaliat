@@ -174,7 +174,7 @@ function pkgDeptBanner(){
   const sw = $("#jl-sw"); if (!sw || !needsDeptChoice()) return;
   sw.classList.add("pkg-need");
   sw.querySelectorAll("button.on").forEach(b => { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); });
-  if (!$("#pkg-need-n")) sw.insertAdjacentHTML("beforeend", `<p id="pkg-need-n" class="pkg-need-n">اختر القسم قبل المكافآت والنسخ والآيبان</p>`);
+  if (!$("#pkg-need-n")) sw.insertAdjacentHTML("beforeend", `<p id="pkg-need-n" class="pkg-need-n">اختر القسم أولًا</p>`);
 }
 const _writeFail257 = writeFail;
 writeFail = function(err){ if (pkgDeptErr(err)) { pkgDeptPrompt(); return; } return _writeFail257(err); };
