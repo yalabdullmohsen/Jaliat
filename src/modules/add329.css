@@ -1,0 +1,5 @@
+/* v329: «تم الإبلاغ» واضح بعد فتح واتساب */
+.nt-done{font-weight:700;min-width:140px}
+.nt-pulse{box-shadow:0 0 0 0 var(--color-primary);animation:ntp 1.4s ease-out 3}
+@keyframes ntp{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--color-primary) 55%,transparent)}100%{box-shadow:0 0 0 14px color-mix(in srgb,var(--color-primary) 0%,transparent)}}
+@media (prefers-reduced-motion:reduce){.nt-pulse{animation:none}}
