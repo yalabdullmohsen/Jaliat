@@ -139,7 +139,7 @@ const _cpmChatHTML255 = cpmChatHTML;
 cpmChatHTML = function(){ let h = _cpmChatHTML255(); const r = agtRoute();
   const k = h.indexOf("</div>"); if (k > 0) h = h.slice(0, k + 6) + agtRouteHTML() + h.slice(k + 6);
   if (r === "agent") {
-    h = h.replace('<p>سجّل الدخول بحساب الوزارة (Microsoft 365) لتصل إلى Copilot بصلاحياتك أنت فقط.</p><button type="button" class="btn btn-primary" data-cpmin>', '<p>اختياري: سجّل الدخول لتجربة الرد داخل إنجاز عبر Copilot Chat API (أذوناته قد تحتاج موافقة مسؤول). المسار الافتراضي يعمل دونه.</p><button type="button" class="btn btn-ghost" data-cpmin>')
+    h = h.replace('<p>سجّل الدخول بحساب الوزارة (Microsoft 365) لتصل إلى Copilot بصلاحياتك أنت فقط.</p><button type="button" class="btn btn-primary" data-cpmin>', '<p>اختياري: سجّل الدخول ليظهر رد Copilot داخل إنجاز (قد يحتاج موافقة تقنية المعلومات). المساعد يعمل بدونه.</p><button type="button" class="btn btn-ghost" data-cpmin>')
       .replace('<button type="submit" class="btn btn-primary">إرسال</button>', `<button type="submit" class="btn btn-primary">جهّز ${esc(agtFor())}</button>`)
       .replace('placeholder="اسأل مساعد إنجاز الذكي…"', `placeholder="اكتب سؤالك ليُجهَّز مع السياق ${esc(agtFor())}…"`); }
   return h; };

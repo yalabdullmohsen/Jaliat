@@ -25,7 +25,7 @@ brSend = function(q, withData){ q = String(q || "").trim(); if (!q) return toast
 function vCopilotTab311(){
   return `<div class="cp cp-tab311"><div class="panel"><div class="panel-b" style="display:grid;gap:12px">
     <span class="cp-badge">${icon("i-spark", 16)} Microsoft 365 Copilot</span>
-    <span class="s">يفتح Copilot في تبويب مستقل بحسابك في الوزارة (الرابط الرسمي). اكتب سؤالك هنا فيُنسخ لتلصقه هناك، أو افتح Copilot مباشرة.</span>
+    <span class="s">اكتب سؤالك هنا فيُنسخ، ثم يفتح Copilot بحسابك في الوزارة لتلصقه هناك.</span>
     <textarea class="f" id="br-q" rows="3" placeholder="اكتب سؤالك… يُنسخ ويُفتح Copilot في تبويب مستقل"></textarea>
     <div class="br-acts"><button class="btn btn-primary" id="br-go" type="button">${icon("i-spark")} اسأل Copilot في تبويب مستقل</button>
       <button class="btn" type="button" data-cptab311>فتح Copilot</button></div>

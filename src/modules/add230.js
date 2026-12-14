@@ -71,9 +71,9 @@ function wsShortcuts(){ if (!S.me) return "";
   const all = WS.edit ? [...new Set([...document.querySelectorAll("#nav button[data-nav]")].map(b => b.dataset.nav))].filter(k => !WS_SKIP.has(k) && wsOk(k)) : [];
   return `<section class="panel ws-sc-p" aria-label="اختصاراتي"><div class="ws-h"><div><h3>اختصاراتي</h3><span class="ws-sum">ثبّت الصفحات التي تفتحها كثيرًا لتصلها بضغطة</span></div>
     <button type="button" class="btn btn-ghost" data-wsedit aria-pressed="${WS.edit}">${WS.edit ? "تم" : "تخصيص"}</button></div>
-    <div class="ws-scg"><div class="ws-row"><span class="ws-rl">المثبتة</span><div class="ws-chips">${pins.map(k => wsChip(k, true)).join("") || `<span class="ws-hint">لا اختصارات مثبتة بعد، اضغط «تخصيص» أو النجمة بجانب أي صفحة</span>`}</div></div>
+    ${!pins.length && !top.length && !WS.edit ? "" : `<div class="ws-scg"><div class="ws-row"><span class="ws-rl">المثبتة</span><div class="ws-chips">${pins.map(k => wsChip(k, true)).join("") || `<span class="ws-hint">اضغط «تخصيص» لتثبيت صفحاتك المفضلة</span>`}</div></div>
     ${top.length ? `<div class="ws-row"><span class="ws-rl">الأكثر استخدامًا</span><div class="ws-chips">${top.map(k => wsChip(k, false)).join("")}</div></div>` : ""}
-    ${WS.edit ? `<div class="ws-row ws-pick"><span class="ws-rl">كل الصفحات</span><div class="ws-chips">${all.map(k => wsChip(k, pins.includes(k))).join("")}</div></div>` : ""}</div></section>`; }
+    ${WS.edit ? `<div class="ws-row ws-pick"><span class="ws-rl">كل الصفحات</span><div class="ws-chips">${all.map(k => wsChip(k, pins.includes(k))).join("")}</div></div>` : ""}</div>`}</section>`; } /* v345: بلا صفوف فارغة حين لا اختصارات */
 function wsTogglePin(k){ if (!wsOk(k)) return; const p = wsPins(); const i = p.indexOf(k); if (i >= 0) p.splice(i, 1); else p.push(k); wsLS.set(wsPinKey(), p.slice(0, 16)); render(); }
 
 /* ---- للمدير: ملخص حالة القسم من البيانات المحمّلة ---- */

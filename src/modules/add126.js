@@ -27,7 +27,7 @@ function prCard(g){ const c = g.c, subj = g.w?.subj || g.ps[0]?.data?.topic || "
 function prsBox(){ if (!S.canWrite) return ""; const G = prGroups(), todo = G.filter(g => !g.sent), done = G.filter(g => g.sent);
   if (!G.length) return "";
   return `<div class="prs" id="prs"><div class="prs-h"><b>تصاريح جاهزة للإرسال</b><span class="chip warn">${arCount(todo.length, "كتاب")} · ${arCount(todo.reduce((n, g) => n + g.ps.length, 0), "تصريح")}</span></div>
-    <span class="s">كل كتاب في بطاقة مع منسقه. اضغط «إرسال الكل PDF»، وأرسل الملفات في واتساب لنفس الرقم المكتوب بالبطاقة، ثم اضغط «✓ تم الإبلاغ».</span>
+    <span class="s">اضغط «إرسال الكل PDF»، وأرسل كل ملف بواتساب للرقم المكتوب في بطاقته، ثم اضغط «✓ تم الإبلاغ».</span>
     ${todo.map(prCard).join("") || `<div class="check ok"><b>كل التصاريح أُبلغ بها المنسقون ✓</b></div>`}
     ${done.length ? `<details class="prs-old"><summary>أُبلغ بها (${done.length})</summary>${done.map(prCard).join("")}</details>` : ""}</div>`; }
 

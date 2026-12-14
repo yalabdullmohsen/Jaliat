@@ -217,7 +217,7 @@ vCopilot = function(){
       <li>فعّل <b>وضع المطوّر</b> (أسفل يمين الصفحة).</li>
       <li>اضغط <b>«تحميل ملحق لم يتم فك حزمته»</b> واختر مجلد <b dir="ltr">jaliyat-copilot</b> المستخرج.</li>
       <li>ارجع هنا واضغط <button type="button" class="btn btn-ghost" onclick="location.reload()">تحديث الصفحة</button>، يظهر Copilot داخل النظام بحساب الوزارة.</li></ol>
-    <span class="hint">بعد التثبيت تختفي هذه الخطوات، وكل التحديثات القادمة تصل تلقائيًا. يعمل على Microsoft Edge أو Google Chrome على الكمبيوتر.</span>
+    <span class="hint">يعمل على Edge أو Chrome في الكمبيوتر، وتصل التحديثات بعده تلقائيًا.</span>
   </div></div><details class="cp-alt"><summary>بدون تثبيت: تسجيل الدخول بمايكروسوفت والبحث في ملفاتك</summary>${vCopilotMS()}</details></div>`;
 };
 

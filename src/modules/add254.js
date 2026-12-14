@@ -219,13 +219,13 @@ function cpmChatHTML(){ const rec = cpmRecord(), sug = CPM_SUG[S.view] || CPM_SU
   return `<div class="cpm-bar">${cpmStatusChip()}${CPM.chat.length ? `<button type="button" class="btn btn-ghost" data-cpmnew>محادثة جديدة</button>${S.canWrite ? `<button type="button" class="btn btn-ghost" data-cpmexp>تصدير</button>` : ""}` : ""}</div>
     ${!CPM.dataOn ? `<p class="cpm-gate">إرسال بيانات إنجاز الفعلية غير مفعّل بعد: يُرسل سؤالك (بعد حجب المصنّف) ووصف الشاشة فقط، بلا قيم ولا مرفقات.</p>` : ""}
     ${!MS.account ? `<div class="cpm-sign"><p>سجّل الدخول بحساب الوزارة (Microsoft 365) لتصل إلى Copilot بصلاحياتك أنت فقط.</p><button type="button" class="btn btn-primary" data-cpmin>تسجيل الدخول بحساب الوزارة</button></div>` : ""}
-    <div class="cpm-log" id="cpm-log" aria-live="polite">${CPM.chat.length ? CPM.chat.map(cpmMsg).join("") : `<p class="ax-hint">اسأل عن هذه الشاشة أو السجل المفتوح. ترسل الطبقة الوسيطة ما يرتبط بالسؤال فقط بعد التحقق من صلاحيتك وحجب البيانات المصنفة.</p>`}</div>
+    <div class="cpm-log" id="cpm-log" aria-live="polite">${CPM.chat.length ? CPM.chat.map(cpmMsg).join("") : `<p class="ax-hint">اسأل عن هذه الشاشة أو السجل المفتوح. يُرسل ما يخص سؤالك فقط، بعد التحقق من صلاحيتك وإخفاء البيانات الحساسة.</p>`}</div>
     ${hasRec ? `<div class="cpm-acts" role="group" aria-label="إجراءات على السجل">${CPM_ACTS.map(([k, l]) => `<button type="button" class="btn btn-ghost" data-cpmact="${k}">${l}</button>`).join("")}</div>` : ""}
     <div class="cpm-sug">${sug.map((s, i) => `<button type="button" data-cpmsug="${i}">${esc(s)}</button>`).join("")}</div>
     ${CPM.dataOn ? `<div class="cpm-files">${CPM.files.map((f, i) => `<span class="cpm-file">${esc(f.name)}<button type="button" data-cpmfx="${i}" aria-label="إزالة">×</button></span>`).join("")}<button type="button" class="btn btn-ghost" data-cpmfile>إرفاق ملف من OneDrive</button></div><div id="cpm-pick"></div>` : ""}
     <form class="cpm-form" data-cpmform><textarea class="f" id="cpm-q" rows="2" placeholder="اسأل مساعد إنجاز الذكي…" aria-label="سؤال لمساعد إنجاز الذكي"></textarea>
       ${CPM.busy ? `<button type="button" class="btn" data-cpmstop>إيقاف</button>` : `<button type="submit" class="btn btn-primary">إرسال</button>`}</form>
-    <p class="ax-foot">مدعوم من Microsoft 365 Copilot بحسابك المؤسسي. الإجابات مسودات للاطلاع: لا يرسل المساعد ولا يعتمد ولا يعدّل صلاحيات أو بيانات.</p>`; }
+    <p class="ax-foot">يعمل عبر Copilot بحسابك في الوزارة. إجاباته للاطلاع فقط: لا يرسل ولا يعتمد ولا يعدّل شيئًا.</p>`; }
 function cpmStatusHTML(){ const st = CPM.st, have = new Set(st.scopes.map(s => s.toLowerCase())), L = cpmLogGet(), f = CPM.flag || {};
   const row = (k, v, cls) => `<dt>${k}</dt><dd${cls ? ` class="${cls}"` : ""}>${v}</dd>`;
   return `<div class="cpm-bar"><button type="button" class="btn btn-ghost" data-cpmback>رجوع للمحادثة</button><button type="button" class="btn" data-cpmprobe>فحص الآن</button></div>

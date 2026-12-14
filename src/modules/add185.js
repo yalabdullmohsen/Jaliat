@@ -24,7 +24,7 @@ if (typeof window !== "undefined") {
       <span class="br-acts"><button type="button" class="btn btn-ghost" data-wq="${esc(r.doc_id)}">الكتاب</button>${(r.conflict_ids || []).map((id, i, all) => `<button type="button" class="btn btn-ghost" data-bk="${esc(id)}">الحجز المتعارض${all.length > 1 ? " " + (i + 1) : ""}</button>`).join("")}<button type="button" class="btn btn-ghost" data-hrev-x="${esc(r.doc_id)}">تجاهل</button></span></div>`;
     const nConf = L.filter(HREV.isConflict).length;
     return `<div class="panel hl-w hrev"><div class="panel-b"><div class="hl-h"><b>${ei("mail")}من وثيقة: يحتاج مراجعة</b><span class="chip warn">${L.length}${nConf ? ` · ${nConf} تعارض` : ""}</span></div>
-      <span class="s">موافقات وردت ولم يُسجَّل منها حجز تلقائيًا لأن وقتها أو قاعتها أو تاريخها ناقص، أو لأنها تتعارض مع حجز مؤكد. سجّلها يدويًا أو تجاهلها.</span>
+      <span class="s">موافقات لم يُسجَّل حجزها تلقائيًا لنقص في الوقت أو القاعة أو التاريخ، أو لتعارضها مع حجز مؤكد. سجّلها يدويًا أو تجاهلها.</span>
       <div class="hl-l">${L.slice(0, 12).map(row).join("")}</div></div></div>` + hrevTimeline() + h; };
   function hrevTimeline(){ const T = HREV.timeline(S.bks, S.hrev, TODAY); if (!T.length) return "";
     const st = b => b.status === "مؤكد" ? `<span class="chip ok">مؤكد</span>` : b.status === "ملغى" ? `<span class="chip">ملغى</span>` : `<span class="chip warn">مبدئي</span>`;
