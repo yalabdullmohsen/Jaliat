@@ -1,0 +1,17 @@
+/* v332: مسار التجديد الهادئ: منجز أخضر، الحالي مميز، القادم رمادي */
+.rn2-path{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;counter-reset:none}
+.rn2-s{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;border:1px solid var(--color-border-subtle);background:var(--color-surface-2);color:var(--color-text-muted)}
+.rn2-s[data-rq]{cursor:pointer}
+.rn2-n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--color-surface);border:1px solid var(--color-border)}
+.rn2-x{display:grid;gap:1px;min-width:0}
+.rn2-x b{font-size:13px;color:var(--color-text)}
+.rn2-x small{font-size:12px}
+.rn2-x em{font-style:normal;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--color-accent-soft);color:var(--color-text);margin-inline-start:4px}
+.rn2-s.ok{background:var(--color-primary-soft);border-color:transparent}
+.rn2-s.ok .rn2-n{background:var(--color-primary);color:var(--color-surface);border-color:transparent}
+.rn2-s.cur{background:var(--color-surface);border-color:var(--color-accent);box-shadow:0 0 0 1px var(--color-accent)}
+.rn2-s.cur .rn2-n{background:var(--color-accent-soft);border-color:var(--color-accent)}
+.rn2-now{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--color-accent-soft);font-size:13.5px;line-height:1.7}
+.rt-c.rt-focus{outline:3px solid var(--color-accent);outline-offset:3px}
+.rt-c .rt-p .rt-send:not(.btn-primary){background:var(--color-surface);border-color:var(--color-border)}
+@media (max-width:560px){.rn2-path{grid-template-columns:1fr}}
