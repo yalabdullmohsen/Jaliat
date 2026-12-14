@@ -12,7 +12,7 @@ const PH_ = {
   /* ما ينتظر المنسق: [{k, ...}] الأهم أولًا، وwait = عدد ما يحتاج منه إجراء */
   todo(I, today, seen) {
     const S = new Set(seen || []), out = [];
-    (I.approvals || []).forEach(a => { const d = PH_.days(a.end, today); if (d <= 45 && d >= -30) out.push({ k: a.answer ? "ans" : "renew", d, a }); });
+    (I.approvals || []).forEach(a => { const d = PH_.days(a.end, today); if (d <= 45 && d >= -90 && a.answer !== "لا") out.push({ k: a.answer ? "ans" : "renew", d, a }); });
     (I.requests || []).forEach(q => {
       if (q.kind === "استفسار") { if (q.reply && !S.has(String(q.no))) out.push({ k: "msg", q }); return; }
       if (q.reply && !q.done && !PH_.FINAL.includes(q.status)) out.push({ k: "reply", q });
