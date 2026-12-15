@@ -3,7 +3,7 @@
    كل جدول جاليات عليه عمود dept وسياسة dept_jl = القسم الحالي فقط (cur_dept)، فموظف الجاليات لا يقرأ صف نساء ولا العكس.
    القسم الحالي: قسم الموظف إن كان com_m أو daw_w، وإلا (المدير العام ومراقبة الجاليات) اختياره في المبدّل (profiles.view_dept).
    القوائم المرجعية (refs) للقسم النسائي بمعرّفات مسبوقة (daw_w:comms)، وتُقرأ هنا بأسمائها المعتادة. ================= */
-const JL_NAMES = { com_m:"الجاليات (رجال)", daw_w:"التعريف بالإسلام للنساء", com_w:"الجاليات (نساء)" };
+const JL_NAMES = { com_m:"الجاليات ورعاية المهتدين وطلبة البعوث (رجال)", daw_w:"التعريف بالإسلام للنساء", com_w:"الجاليات (نساء)" };
 function jlSec(){ const p = S.me || {}; return JL_SECS.includes(p.dept) ? p.dept : JL_SECS.includes(p.view_dept) ? p.view_dept : "com_m"; }
 function jlRef(r){ return jlSec() === "com_m" ? r : jlSec() + ":" + r; }
 const jlCanSwitch = () => !!S.me && (S.me.dept === "all" || S.me.dept === "ctl_com");
