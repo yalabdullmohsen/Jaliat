@@ -40,7 +40,7 @@ function arForm(){
     <button class="btn btn-primary btn-lg" type="submit" id="ar-go">إرسال الطلب</button><button type="button" class="lnk" data-arback>رجوع لتسجيل الدخول</button></form>`);
   $("#ar-name").focus();
 }
-function arBack(){ $("#ar-form")?.remove(); $("#lg-form").hidden = false; lgFine().hidden = false; document.querySelectorAll("#lg-new,.lg-new-s").forEach(e => { e.hidden = false; }); arStatusLine(); }
+function arBack(){ $("#lg-err")?.classList.remove("ok"); $("#ar-form")?.remove(); $("#lg-form").hidden = false; lgFine().hidden = false; document.querySelectorAll("#lg-new,.lg-new-s").forEach(e => { e.hidden = false; }); arStatusLine(); }
 document.addEventListener("submit", async ev => {
   if (ev.target.id !== "ar-form") return; ev.preventDefault();
   const v = id => $("#" + id).value.trim(), err = m => { const e = $("#ar-err"); e.textContent = m; e.hidden = !m; };
@@ -52,7 +52,14 @@ document.addEventListener("submit", async ev => {
   const { data, error } = await sb.rpc("request_account", { p_name:v("ar-name"), p_username:v("ar-user"), p_phone:v("ar-phone"), p_title:[v("ar-title"), DEPT_LIST.find(([c]) => c === v("ar-dept"))[1]].filter(Boolean).join(" — "), p_password:$("#ar-pass").value });
   b.disabled = false; b.textContent = "إرسال الطلب";
   if (error) return err(/fetch|network/i.test(error.message) ? "لا يوجد اتصال بالإنترنت" : authMsg(error, error.message));
-  arSet({ id:data.id, u:v("ar-user").toLowerCase() }); arBack();
+  arSet({ id:data.id, u:v("ar-user").toLowerCase() });
+  /* v364 (بتفويض يوسف): حسابات قسم التعريف بالإسلام - نساء تُفتح فورًا بلا مراجعة (manage-users: self_approve) */
+  if (v("ar-dept") === "daw_w") { b.disabled = true; b.textContent = "جارٍ فتح الحساب…";
+    const r = await sb.functions.invoke("manage-users", { body:{ action:"self_approve", id:data.id, username:v("ar-user") } }).catch(e => ({ error:e }));
+    b.disabled = false; b.textContent = "إرسال الطلب";
+    if (r?.data?.ok) { const u = v("ar-user").toLowerCase(); arSet(null); arBack(); $("#lg-user").value = u; $("#lg-pass").focus();
+      const e2 = $("#lg-err"); if (e2) { e2.textContent = "فُتح حسابك ✓ ادخل الآن بكلمة المرور التي اخترتها"; e2.hidden = false; e2.classList.add("ok"); } return; } }
+  arBack();
 });
 
 /* ---------- owner: approve / reject ---------- */

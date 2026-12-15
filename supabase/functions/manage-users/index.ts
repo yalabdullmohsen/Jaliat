@@ -1,4 +1,6 @@
-// manage-users (الإصدار 10، 9/12/2026): الحد الأدنى لكلمة المرور 12 حرفًا عند إنشاء حساب أو تغيير كلمته (كان 6). الحسابات الحالية لا تتأثر.
+// manage-users (الإصدار 11، 15/12/2026، بتفويض يوسف): «self_approve»: طلب حساب لقسم التعريف بالإسلام - نساء (daw_w)
+//   يُفتح تلقائيًا بلا مراجعة بعد إرساله مباشرة (القسم من طلب الحساب نفسه في الخادم، acct_req_dept). بقية الأقسام كما هي بموافقة المالك.
+// (الإصدار 10، 9/12/2026): الحد الأدنى لكلمة المرور 12 حرفًا عند إنشاء حساب أو تغيير كلمته (كان 6). الحسابات الحالية لا تتأثر.
 // (الإصدار 8): مدير القسم يدير حسابات قسمه فقط، وحساب dept='all' (yousef وsat) يدير الكل.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
@@ -20,6 +22,28 @@ Deno.serve(async (req) => {
   try {
     const url = Deno.env.get("SUPABASE_URL")!;
     const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+    const body = await req.json();
+    const act = body.action;
+    if (act === "self_approve") {
+      const AUTO = ["daw_w"]; // أقسام تُفتح حساباتها بلا مراجعة (قرار يوسف 15/12/2026)
+      const { data: r } = await admin.from("account_requests").select("*").eq("id", body.id).single();
+      if (!r || String(r.username).toLowerCase() !== String(body.username || "").toLowerCase()) return json({ error: "الطلب غير موجود" }, 404);
+      if (r.status !== "pending") return json({ ok: r.status === "approved", status: r.status });
+      const { data: dept } = await admin.rpc("acct_req_dept", { p_title: r.title || "" });
+      if (!AUTO.includes(String(dept))) return json({ ok: false, status: "pending" });
+      if (Date.now() - new Date(r.created_at).getTime() > 3600e3) return json({ ok: false, status: "pending" });
+      const { data: claimed } = await admin.from("account_requests").update({ status: "approved", decided_at: new Date().toISOString(), note: "فُتح تلقائيًا (قسم التعريف بالإسلام - نساء، بتفويض يوسف)" }).eq("id", r.id).eq("status", "pending").select("id");
+      if (!claimed?.length) return json({ ok: false, status: "pending" });
+      const undo = async () => { await admin.from("account_requests").update({ status: "pending", decided_at: null, note: null }).eq("id", r.id); };
+      const { data: c, error } = await admin.auth.admin.createUser({ email: `${r.username}@${DOMAIN}`, password: rnd(), email_confirm: true });
+      if (error) { await undo(); return json({ error: /already|registered|exists/i.test(error.message) ? "اسم المستخدم مستخدم من قبل" : error.message }, 400); }
+      const { error: he } = await admin.rpc("set_user_hash", { p_uid: c.user!.id, p_hash: r.pass_hash });
+      if (he) { await admin.auth.admin.deleteUser(c.user!.id); await undo(); return json({ error: he.message }, 400); }
+      const { error: pe } = await admin.from("profiles").insert({ id: c.user!.id, username: r.username, name: r.name, title: r.title || "", role: "editor", dept });
+      if (pe) { await admin.auth.admin.deleteUser(c.user!.id); await undo(); return json({ error: pe.message }, 400); }
+      await admin.from("account_requests").update({ pass_hash: null, role: "editor" }).eq("id", r.id);
+      return json({ ok: true, status: "approved" });
+    }
     const token = (req.headers.get("Authorization") || "").replace("Bearer ", "");
     const { data: u, error: ue } = await admin.auth.getUser(token);
     if (ue || !u?.user) return json({ error: "يلزم تسجيل الدخول" }, 401);
@@ -37,8 +61,6 @@ Deno.serve(async (req) => {
       return !!t && inScope(t.dept);
     };
 
-    const body = await req.json();
-    const act = body.action;
     if (act === "approve_request" || act === "reject_request") {
       if (!OWNERS.includes(me.username)) return json({ error: "الموافقة على الحسابات ليوسف وفايز فقط" }, 403);
       const { data: r } = await admin.from("account_requests").select("*").eq("id", body.id).single();
