@@ -1070,5 +1070,6 @@
 "أُلغي التسجيل، ولم يُرسل شيء": "Recording cancelled. Nothing was sent",
 "جاري عمل اللازم": "In progress",
 "تم استلام طلبكم، وجاري عمل اللازم": "Your request was received and is in progress",
-"تم تأكيد الطلب، وجاري عمل اللازم": "Request confirmed and in progress"
+"تم تأكيد الطلب، وجاري عمل اللازم": "Request confirmed and in progress",
+"أرفق صورة الطلب أو ملف PDF، والسيرة الذاتية للمحاضر، وأي مستند يخص الطلب.": "Attach a photo or PDF of the request, the lecturer's CV, and any document related to the request."
 }
