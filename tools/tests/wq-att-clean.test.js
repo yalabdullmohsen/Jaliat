@@ -7,8 +7,8 @@ test("لا NUL ولا محارف تحكم ولا أنصاف حروف، والأ�
   assert.equal(r, "كتاب رقم  1\nسطر\t2 "); assert.doesNotThrow(() => JSON.parse(JSON.stringify({ t:r })));
   assert.ok(!/[\u0000\uD800-\uDFFF]/.test(r.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, "")));
 });
-test("القص على 20000 لا يقسم حرفًا مركبًا", () => {
-  const r = wqAttClean("أ".repeat(19999) + "😀😀");
-  assert.equal(Array.from(r).length, 20000); assert.ok(r.endsWith("😀"));
+test("القص على 60000 لا يقسم حرفًا مركبًا", () => {
+  const r = wqAttClean("أ".repeat(59999) + "😀😀");
+  assert.equal(Array.from(r).length, 60000); assert.ok(r.endsWith("😀"));
 });
 test("الحفظ يمر عبر التنظيف", () => { assert.match(src, /out = wqAttClean\(out\);\s*const \{ data:ok, error \} = await sb\.rpc\("wq_set_att_text", \{ p_id:w\.id, p_text:out \}\)/); });

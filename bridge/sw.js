@@ -224,7 +224,7 @@ async function runQueue(s, tabId) {
           catch (_) { err = "upload_net"; break; }
           if (r.status === 401 || r.status === 403) throw AUTH;
           if (!r.ok) { err = "upload_" + r.status; break; }
-          files.push({ path: f.path, name: String(f.name || "").slice(0, 200), type: ck.type, size: bin.length });
+          files.push({ path: f.path, name: String(f.name || "").slice(0, 200), type: ck.type, size: bin.length, md5: String(f.md5 || ""), ref: String(f.ref || "") });
         }
         if (!err && res.failed) err = "att_download";
         if (err) out = "temp_fail";
@@ -235,8 +235,23 @@ async function runQueue(s, tabId) {
       if (rep.data === "complete") q.ok++; else if (rep.data === "none_verified") q.none++; else { q.fail++; if (rep.data === "temp_fail" && out === "complete") bump("file_verify"); }
     }
   }
-  await hourAdd(q.ok + q.none + q.fail);
+  q.verified = await runVerify(s, tabId, Math.max(0, cap - (q.ok + q.none + q.fail)));
+  await hourAdd(q.ok + q.none + q.fail + q.verified);
   return q;
+}
+// 3.1.0 (B26): ملفات سُحبت قبل حساب البصمة: يُفتح الكتاب في وثيقة وتُقارن بصمة كل مرفق بالمخزّن، فلا تُحذف نسخة مؤقتة إلا وأصلها ثابت الوجود.
+// لا رفع ولا كتابة في وثيقة. الخادم قبل B26 يرد 404 فيُتخطى بلا خطأ.
+async function runVerify(s, tabId, cap) {
+  const t0 = Date.now(); let n = 0;
+  while (n < cap && Date.now() - t0 < 90000) {
+    const c = await rest(s.job, "wq_att_verify_claim", { p_limit: Math.min(5, cap - n) }); if (!c.ok) break;
+    const ids = (Array.isArray(c.data) ? c.data : []).map(x => String(x && typeof x === "object" ? x.doc_id : x)).filter(x => /^\d{1,12}$/.test(x)); if (!ids.length) break;
+    for (const id of ids) { n++; syncTell(s, { state: "working", step: `التحقق من أصول المرفقات: ${n}` }); leaseRenew(s);
+      const res = await chrome.tabs.sendMessage(tabId, { type: "wq-att", id, probe: true }).catch(() => null); if (res?.login) throw LOGIN;
+      const note = !res ? "page_no_reply" : res.no_access ? "no_access" : res.none ? "no_attachments" : res.ok ? null : String(res.why || "read").slice(0, 30);
+      await rest(s.job, "wq_att_verify_report", { p_doc: id, p_files: res?.ok && Array.isArray(res.files) ? res.files : [], p_note: note }); }
+  }
+  return n;
 }
 chrome.tabs.onUpdated.addListener((tabId, info, tab) => { if (info.status === "complete") syncLoaded(tabId, tab).catch(e => syncEnd(tabId, { state: "failed", error: "خطأ غير متوقع: " + String(e?.message || e).slice(0, 120) })); });
 chrome.tabs.onRemoved.addListener(tabId => { if (SYNCS.has(tabId)) syncEnd(tabId, { state: "failed", error: "أُغلقت نافذة وثيقة قبل الاكتمال" }); });

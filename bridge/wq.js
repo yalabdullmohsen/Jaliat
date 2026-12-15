@@ -193,7 +193,26 @@
     v.querySelectorAll("[data-url],[data-href],[data-src],[data-file-url],[data-download-url]").forEach(e => add(e.dataset.url || e.dataset.href || e.dataset.src || e.dataset.fileUrl || e.dataset.downloadUrl, e.getAttribute("title") || txt(e)));
     v.querySelectorAll("iframe[src],embed[src],object[data]").forEach(e => add(e.getAttribute("src") || e.getAttribute("data"), ""));
     v.querySelectorAll("img[src]").forEach(e => { const u = e.getAttribute("src") || ""; if (/attach|getfile|\/files?\//i.test(u)) add(u, e.getAttribute("alt") || ""); });
-    return [...out].slice(0, 6).map(([url, name]) => ({ url, name }));
+    // 3.1.0 (B26): صفحة وثيقة تعرض لكل مرفق رابطين (inline=true للعرض وinline=false للتنزيل) فكان كل ملف يُنزَّل ويُخزَّن مرتين،
+    // ويضيع ما بعد المرفق الثالث. المفتاح الآن هو المرفق نفسه (رقمه في وثيقة)، والحد 12 مرفقًا.
+    const uniq = new Map();
+    for (const [url, name] of out) { const k = attKey(url), p = uniq.get(k); if (!p) uniq.set(k, { url, name, ref: attRef(url) }); else if (!p.name && name) p.name = name; }
+    return [...uniq.values()].slice(0, 12);
+  }
+  const attRef = u => (/\/attachments\/(\d{1,12})(?:\/|$)/i.exec(new URL(u, location.origin).pathname) || [])[1] || "";
+  const attKey = u => { const x = new URL(u, location.origin); const r = attRef(u); if (r) return "att:" + r; for (const k of ["inline", "download", "disposition"]) x.searchParams.delete(k); x.hash = ""; return x.href; };
+  // MD5 للبايتات كما نزلت من وثيقة: يقارنها الخادم ببصمة النسخة المخزّنة ليثبت أن الأصل موجود وقابل للاسترجاع قبل حذف النسخة المؤقتة
+  function md5(b) {
+    const K = new Int32Array(64).map((_, i) => Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296) | 0), S = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21];
+    const n = b.length, len = ((n + 8) >> 6) * 64 + 64, u = new Uint8Array(len); u.set(b); u[n] = 128; const d = new DataView(u.buffer); d.setUint32(len - 8, (n << 3) >>> 0, true); d.setUint32(len - 4, Math.floor(n / 536870912), true);
+    let a0 = 1732584193, b0 = -271733879, c0 = -1732584194, d0 = 271733878; const M = new Int32Array(16);
+    for (let o = 0; o < len; o += 64) { for (let i = 0; i < 16; i++) M[i] = d.getInt32(o + i * 4, true);
+      let A = a0, B = b0, C = c0, D = d0;
+      for (let i = 0; i < 64; i++) { let F, g; const q = i >> 4;
+        if (q === 0) { F = (B & C) | (~B & D); g = i; } else if (q === 1) { F = (D & B) | (~D & C); g = (5 * i + 1) & 15; } else if (q === 2) { F = B ^ C ^ D; g = (3 * i + 5) & 15; } else { F = C ^ (B | ~D); g = (7 * i) & 15; }
+        F = (F + A + K[i] + M[g]) | 0; A = D; D = C; C = B; const s = S[q * 4 + (i & 3)]; B = (B + ((F << s) | (F >>> (32 - s)))) | 0; }
+      a0 = (a0 + A) | 0; b0 = (b0 + B) | 0; c0 = (c0 + C) | 0; d0 = (d0 + D) | 0; }
+    return [a0, b0, c0, d0].map(x => { const h = new DataView(new ArrayBuffer(4)); h.setInt32(0, x, true); return [0, 1, 2, 3].map(i => h.getUint8(i).toString(16).padStart(2, "0")).join(""); }).join("");
   }
   async function attOf(v, id, body) {
     const L = attLinks(v);
@@ -249,7 +268,8 @@
 
   // ===== 3.0.1: مرفقات كتاب واحد من طابور الخادم. «بلا مرفقات» (none) فقط إن فُتحت صفحة الكتاب فعلًا (.letter-sheet) ولا روابط مرفقات فيها؛
   // صفحة لم تُفتح لهذا الموظف (ولا بالإنابة) = no_access؛ أي رابط تعذّر تنزيله أو نوعه غير معروف يُعدّ (failed) فلا يُبلَّغ «مكتمل» ناقصًا.
-  async function attOne(id) {
+  // probe (3.1.0): تحقق من الأصل فقط: يعيد البصمة والحجم لكل مرفق بلا نقل بايتاته
+  async function attOne(id, probe) {
     try {
       if (!/^\d{1,12}$/.test(String(id))) return { ok: false, why: "bad_id" };
       let v = null, http = 0;
@@ -263,20 +283,24 @@
       if (!v) return http >= 500 ? { ok: false, why: "http_" + http } : { ok: false, no_access: true };
       const L = attLinks(v); if (!L.length) return { ok: true, none: true };
       ATT_BUDGET.left = 35e6;
-      const files = [];
+      const files = []; let same = 0;
       for (const [i, a] of L.entries()) {
         const r = await fetch(a.url, { credentials: "include" }).catch(() => null);
         if (r && /\/Account\/Login/i.test(r.url)) return { ok: false, login: true };
         if (!r || !r.ok) continue;
         const type = (r.headers.get("content-type") || "").split(";")[0].trim(); if (/text\/html/i.test(type)) continue;
-        const blob = await r.blob(); if (!blob.size || blob.size > 12e6 || blob.size > ATT_BUDGET.left) continue;
+        const blob = await r.blob(); if (!blob.size || blob.size > 12e6 || (!probe && blob.size > ATT_BUDGET.left)) continue;
+        const sum = md5(new Uint8Array(await blob.arrayBuffer()));
+        if (probe) { files.push({ md5: sum, size: blob.size, ref: a.ref }); continue; }
+        if (files.some(f => f.md5 === sum && f.size === blob.size)) { same++; continue; } // الملف نفسه مرفق مرتين في الكتاب
         const cd = r.headers.get("content-disposition") || "", nm = decodeURIComponent((/filename\*=UTF-8''([^;]+)/i.exec(cd) || /filename="?([^";]+)/i.exec(cd) || [])[1] || "") || a.name || "مرفق";
         let ext = ((/\.([a-z0-9]{2,5})$/i.exec(nm) || /\.([a-z0-9]{2,5})(?:[?#]|$)/i.exec(a.url) || [])[1] || (/pdf/.test(type) ? "pdf" : /png/.test(type) ? "png" : /jpe?g/.test(type) ? "jpg" : "bin")).toLowerCase();
         if (!ATT_EXT.test(ext)) { ext = sniff(new Uint8Array(await blob.slice(0, 8).arrayBuffer())); if (!ext) continue; }
         ATT_BUDGET.left -= blob.size;
-        files.push({ path: `${id}/${i + 1}.${ext}`, name: nm.slice(0, 200), type: type || blob.type, size: blob.size, b64: await b64(blob) });
+        files.push({ path: `${id}/${i + 1}.${ext}`, name: nm.slice(0, 200), type: type || blob.type, size: blob.size, md5: sum, ref: a.ref, b64: await b64(blob) });
       }
-      return files.length ? { ok: true, files, failed: L.length - files.length } : { ok: false, why: "att_download" };
+      if (probe) return { ok: true, files };
+      return files.length ? { ok: true, files, failed: L.length - files.length - same } : { ok: false, why: "att_download" };
     } catch (e) { return e instanceof Stop && e.message === "login" ? { ok: false, login: true } : { ok: false, why: "read" }; }
   }
   // دخول وثيقة سارٍ (أي صفحة غير صفحة الدخول) يرفع إيقاف الجدولة على هذا الجهاز
@@ -287,6 +311,6 @@
     if (msg?.type === "wq-fill") { run(msg.job).then(reply); return true; }
     if (msg?.type === "wq-verify") { verify(msg.job).then(reply); return true; }
     if (msg?.type === "wq-read") { read(msg.job || {}).then(reply); return true; }
-    if (msg?.type === "wq-att") { attOne(msg.id).then(reply); return true; }
+    if (msg?.type === "wq-att") { attOne(msg.id, msg.probe === true).then(reply); return true; }
   });
 })();
