@@ -1,0 +1,4 @@
+/* add345: زر إنشاء حساب الموظفين في شاشة الدخول */
+.lg-new{width:100%;margin-top:10px;background:var(--surface);border:1.5px solid var(--primary);color:var(--primary);font-weight:700}
+.lg-new-s{margin:6px 0 0;text-align:center;font-size:.85rem;color:var(--color-text-muted)}
+.lg-new[hidden],.lg-new-s[hidden]{display:none}
