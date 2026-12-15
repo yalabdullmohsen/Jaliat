@@ -6,7 +6,7 @@ const RRM = { marks:{} };
 const rrmHas = k => !!RRM.marks[k];
 const _putRow341 = putRow;
 putRow = function(tbl, row){ if (tbl === "notes" && row && row.id === RRM_ID) { RRM.marks = { ...(row.data?.marks || {}) }; S.notes.delete(RRM_ID); return; } return _putRow341.apply(this, arguments); };
-const rrmBtn = (k, label) => `<button type="button" class="btn btn-ghost rrm-b" data-rrm="${esc(k)}" data-rrmc="${esc(label || "")}">تم طلب التجديد</button>`;
+const rrmBtn = (k, label) => `<button type="button" class="btn btn-ghost rrm-b" data-rrm="${esc(k)}" data-rrmc="${esc(label || "")}" title="تم تأكيد الطلب، بانتظار موافقة إدارة المساجد">تم تأكيد الطلب</button>`;
 /* kind: سبب إخفاء البند (الافتراضي «تم طلب التجديد»، وadd343 يستعمل «حذف من القائمة») */
 async function rrmMark(k, comm, kind){
   const marks = { ...RRM.marks, [k]:{ at:new Date().toISOString(), by:S.me?.id || null, comm:comm || "", ...(kind ? { kind } : {}) } };
@@ -27,9 +27,9 @@ hookOn("afterRender:chain", function(){
   if (S.pin && Object.keys(RRM.marks).length) { const n = S.pin.length; S.pin = S.pin.filter(x => !rrmHas(rrmKey(x.k, String(x.id)) || "_")); if (S.pin.length !== n && typeof pinBadge === "function") pinBadge(); }
 }, "add341:rrm");
 document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-rrm]"); if (!t) return; ev.stopImmediatePropagation(); ev.preventDefault();
-  if (!t.dataset.armed) { t.dataset.armed = "1"; t.textContent = "اضغط مرة ثانية للتأكيد"; t.classList.add("rt-arm"); setTimeout(() => { if (t.isConnected && !t.disabled) { delete t.dataset.armed; t.textContent = "تم طلب التجديد"; t.classList.remove("rt-arm"); } }, 4000); return; }
+  if (!t.dataset.armed) { t.dataset.armed = "1"; t.textContent = "اضغط مرة ثانية للتأكيد"; t.classList.add("rt-arm"); setTimeout(() => { if (t.isConnected && !t.disabled) { delete t.dataset.armed; t.textContent = "تم تأكيد الطلب"; t.classList.remove("rt-arm"); } }, 4000); return; }
   t.disabled = true; const key = t.dataset.rrm;
   try { await rrmMark(key, t.dataset.rrmc); } catch (e) { t.disabled = false; return writeFail(e); }
   t.closest(".pin-r")?.remove(); t.closest(".rt-c")?.remove();
   if (S.pin) { S.pin = S.pin.filter(x => rrmKey(x.k, String(x.id)) !== key); if (typeof pinBadge === "function") pinBadge(); }
-  toast("سُجّل: تم طلب التجديد (للموظفين فقط، لا يصل المنسق)"); if ($("#drawer").hidden) render(); }, true);
+  toast("تم تأكيد الطلب: انتقل إلى «المعاملات المرسلة»، ويظهر للمنسق «جاري عمل اللازم»"); if ($("#drawer").hidden) render(); }, true);

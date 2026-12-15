@@ -14,6 +14,7 @@ const PR_ = {
     return [x.k, null];
   },
   pill(x) {
+    if (x.k === "renew" && x.answer === "نعم" && x.staff && !x.no) return ["جاري عمل اللازم", null, "w"];
     if (x.st === "w") return [x.k === "creport" ? "بانتظار اطّلاع القسم" : "قيد المراجعة", null, "w"];
     if (x.st === "no") return ["مرفوض", null, "no"];
     if (x.st === "note") return ["ملاحظة من القسم", null, "w"];

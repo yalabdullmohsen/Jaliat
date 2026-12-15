@@ -32,7 +32,7 @@ test("التحميل: الفشل يظهر شريط «غير محدّث» ولا 
   const S = rd("portal-reqs.js");
   assert.match(S, /catch \(x\) \{ staleSet\("reqs", x/);
   assert.match(S, /setInterval\(\(\) => \{ if \(S_ && !document\.hidden && tab === "home"\) load\(true\); \}, 60e3\)/);
-  assert.match(rd("portal.html"), /<script src="portal-reqs\.js\?v=2"><\/script>/);
+  assert.match(rd("portal.html"), /<script src="portal-reqs\.js\?v=3"><\/script>/);
   assert.match(rd("tools/check-portal-i18n.py"), /'portal-reqs\.js'/);
 });
 
@@ -44,4 +44,9 @@ test("الشارة «قيد المراجعة» (.pill.w) لا ترث حشو حا
 
 test("صف الطلب القابل للضغط (.rowb) بعرض البطاقة كاملًا", () => {
   assert.match(rd("portal.html"), /\.rowb\{all:unset;display:block;width:100%;box-sizing:border-box;cursor:pointer\}/);
+});
+
+test("التجديد: إذا أكّد الموظف الطلب يرى المنسق «جاري عمل اللازم»، وقبله «قيد المراجعة»", () => {
+  assert.equal(PR.pill({ k: "renew", answer: "نعم", st: "w", staff: "جاري عمل اللازم" })[0], "جاري عمل اللازم");
+  assert.equal(PR.pill({ k: "renew", answer: "نعم", st: "w" })[0], "قيد المراجعة");
 });
