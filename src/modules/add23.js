@@ -14,7 +14,9 @@ const deptOfTitle = t => (DEPT_LIST.find(([, n]) => String(t || "").includes("�
 function lgFine(){ return $("#login .fine"); }
 async function arStatusLine(){
   const r = arGet(), f = lgFine(); if (!f) return;
-  f.innerHTML = `النظام خاص بموظفي الإدارة. <button type="button" class="lnk" data-arnew>طلب إنشاء حساب</button> · <button type="button" class="lnk" data-forgot>نسيت كلمة المرور؟</button>`;
+  /* v358: زر واضح لإنشاء حساب الموظفين والموظفات (اسم مستخدم وكلمة مرور، بلا رقم مدني) */
+  const lf = $("#lg-form"); if (lf && !$("#lg-new")) lf.insertAdjacentHTML("afterend", `<button type="button" class="btn btn-lg lg-new" id="lg-new" data-arnew>موظف أو موظفة جديدة؟ أنشئ حسابك</button><p class="lg-new-s">باسم مستخدم وكلمة مرور تختارها بنفسك، بلا رقم مدني. يُفعَّل بعد موافقة مدير النظام.</p>`);
+  f.innerHTML = `النظام خاص بموظفي الإدارة. <button type="button" class="lnk" data-forgot>نسيت كلمة المرور؟</button>`;
   if (!r) return;
   const { data } = await sb.rpc("account_request_status", { p_id:r.id, p_username:r.u }).catch(() => ({}));
   const m = { pending:["warn", "طلبك بانتظار موافقة مدير النظام"], approved:["ok", `تمت الموافقة على حسابك ✓، ادخل باسم المستخدم «${r.u}» وكلمة المرور التي اخترتها`], rejected:["bad", "لم تتم الموافقة على طلب الحساب"] }[data];
@@ -24,9 +26,9 @@ async function arStatusLine(){
 }
 function arForm(){
   const card = $("#login .login-card"); if (!card) return; $("#ar-st")?.remove();
-  $("#lg-form").hidden = true; lgFine().hidden = true;
+  $("#lg-form").hidden = true; lgFine().hidden = true; document.querySelectorAll("#lg-new,.lg-new-s").forEach(e => { e.hidden = true; });
   card.insertAdjacentHTML("beforeend", `<form class="lg-form" id="ar-form" novalidate>
-    <h2 class="ar-h">طلب إنشاء حساب</h2><p class="ar-s">يصل طلبك لمدير النظام، ولا يُفعَّل الحساب إلا بعد موافقته.</p>
+    <h2 class="ar-h">طلب إنشاء حساب</h2><p class="ar-s">سجّل باسم مستخدم وكلمة مرور تختارها بنفسك، بلا رقم مدني. يصل طلبك لمدير النظام ويُفعَّل الحساب بعد موافقته.</p>
     <div class="fld"><label for="ar-name">الاسم الكامل</label><input class="f" id="ar-name" autocomplete="name"></div>
     <div class="fld"><label for="ar-dept">القسم</label><select class="f" id="ar-dept"><option value="">اختر قسمك</option>${DEPT_LIST.map(([c, n]) => `<option value="${c}">${esc(n)}</option>`).join("")}</select></div>
     <div class="fld"><label for="ar-title">المسمى الوظيفي</label><input class="f" id="ar-title"></div>
@@ -38,7 +40,7 @@ function arForm(){
     <button class="btn btn-primary btn-lg" type="submit" id="ar-go">إرسال الطلب</button><button type="button" class="lnk" data-arback>رجوع لتسجيل الدخول</button></form>`);
   $("#ar-name").focus();
 }
-function arBack(){ $("#ar-form")?.remove(); $("#lg-form").hidden = false; lgFine().hidden = false; arStatusLine(); }
+function arBack(){ $("#ar-form")?.remove(); $("#lg-form").hidden = false; lgFine().hidden = false; document.querySelectorAll("#lg-new,.lg-new-s").forEach(e => { e.hidden = false; }); arStatusLine(); }
 document.addEventListener("submit", async ev => {
   if (ev.target.id !== "ar-form") return; ev.preventDefault();
   const v = id => $("#" + id).value.trim(), err = m => { const e = $("#ar-err"); e.textContent = m; e.hidden = !m; };

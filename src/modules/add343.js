@@ -15,11 +15,6 @@ function rn343Src(no, reqRow){
   return { yes:false, t:"تذكير من القسم لأن الموافقة تنتهي، والمنسق لم يرسل طلب تجديد بعد" };
 }
 const rn343Line = s => `<span class="rn343-src ${s.yes ? "yes" : "sug"}">${s.yes ? "طلب من المنسق" : "اقتراح منا"}: ${esc(s.t)}</span>`;
-async function rn343Mark(key, comm){
-  const marks = { ...RRM.marks, [key]:{ at:new Date().toISOString(), by:S.me?.id || null, comm:comm || "", kind:"حذف من القائمة" } };
-  await T.put("notes", RRM_ID, { title:"سجل داخلي: تم طلب التجديد (للموظفين فقط)", status:"مغلقة", sys:true, marks });
-  RRM.marks = marks; S.notes.delete(RRM_ID);
-}
 /* تذكيرات المنسقين */
 { const _card = rtCard; rtCard = function(kind, x){ let h = _card(kind, x); if (kind === "update" || !x.d) return h;
   h = h.replace(/(<div class="rt-t">[\s\S]*?<\/div>)/, m => m + rn343Line(rn343Src(x.d.no)));
@@ -38,7 +33,7 @@ document.addEventListener("click", async ev => { const t = ev.target.closest && 
   const lab = t.querySelector("span");
   if (!t.dataset.armed) { t.dataset.armed = "1"; lab.textContent = "اضغط مرة ثانية للحذف"; t.classList.add("rt-arm"); setTimeout(() => { if (t.isConnected && !t.disabled) { delete t.dataset.armed; lab.textContent = "حذف"; t.classList.remove("rt-arm"); } }, 4000); return; }
   t.disabled = true; const key = t.dataset.rndel;
-  try { await rn343Mark(key, t.dataset.rndelc); } catch (e) { t.disabled = false; return writeFail(e); }
+  try { await rrmMark(key, t.dataset.rndelc, "حذف من القائمة"); } catch (e) { t.disabled = false; return writeFail(e); }
   t.closest(".pin-r")?.remove(); t.closest(".rt-c")?.remove();
   if (S.pin) { S.pin = S.pin.filter(x => rrmKey(x.k, String(x.id)) !== key); if (typeof pinBadge === "function") pinBadge(); }
   toast("حُذف من القائمة (الكتاب والموافقة لم يُحذفا)"); if ($("#drawer").hidden) render(); }, true);

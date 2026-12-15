@@ -533,19 +533,11 @@ function vBackups(){
   if (!S.bk) { bkLoad(); return `<div class="empty">جارٍ التحميل…</div>`; }
   return odCard() + `<div class="toolbar"><span class="count">نسخة احتياطية تلقائية كل ليلة الساعة 3:00 ص، وتُحفظ آخر 45 يومًا</span><button class="btn btn-primary" type="button" data-bknow>نسخة احتياطية الآن</button></div>
   ${S.bkErr ? `<div class="check warn"><b>${esc(S.bkErr)}</b></div>` : !S.bkCan ? `<div class="check"><b>تنزيل محتوى النسخ لمدير الإدارة العامة فقط</b><span>لأن النسخ تحوي بيانات شخصية؛ هنا حالتها وتواريخها.</span></div>` : ""}
-  <div class="panel"><div class="list">${S.bk.map(b => `<div class="li"><span><span class="t num">${fmtTime(b.at)}</span></span>${S.bkCan ? `<button type="button" class="btn" data-bkxl="${b.id}">${icon("i-down")} تنزيل إكسل</button>` : `<span class="chip">محفوظة</span>`}</div>`).join("") || `<div class="empty">${S.bkErr ? "—" : "لا توجد نسخ بعد"}</div>`}</div></div>`;
+  <div class="panel"><div class="list">${S.bk.map(b => `<div class="li"><span><span class="t num">${fmtTime(b.at)}</span>${b.bytes ? ` <span class="muted bk342-sz">${esc(bk342Size(b.bytes))}</span>` : ""}</span>${S.bkCan ? `<span class="bk342-acts"><button type="button" class="btn" data-bkxl="${+b.id}">${icon("i-down")} إكسل مرتّب</button><button type="button" class="btn btn-ghost" data-bkjs="${+b.id}">JSON كامل</button></span>` : `<span class="chip">محفوظة</span>`}</div>`).join("") || `<div class="empty">${S.bkErr ? "—" : "لا توجد نسخ بعد"}</div>`}</div></div>`;
 }
-function bkBook(D){
-  const wb = XLSX.utils.book_new(); wb.Workbook = { Views:[{ RTL:true }] };
-  const flat = L => (L || []).map(r => { const o = { id:r.id }; const src = r.data && typeof r.data === "object" && !Array.isArray(r.data) ? r.data : r; for (const [k, v] of Object.entries(src)) o[k] = typeof v === "object" ? JSON.stringify(v) : v; return o; });
-  for (const k of ["acts", "khatibs", "notes", "sermons", "requests", "attendance"]) if ((D[k] || []).length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(flat(D[k])), k);
-  for (const r of D.refs || []) if (r.data?.list?.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(r.data.list.map(x => typeof x === "object" ? x : { v:x })), String(r.id).slice(0, 30));
-  return wb;
-}
-async function bkXlsx(id){
-  const { data, error } = await bkGet(id); if (error) return writeFail(error);
-  XLSX.writeFile(bkBook(data.data), `نسخة-احتياطية-${data.at.slice(0, 10)}.xlsx`);
-}
+/* v355: الملف المنسّق (فهرس وأوراق وأعمدة عربية) في add342؛ هنا الواجهة نفسها للتنزيل ولـ OneDrive */
+function bkBook(D){ return bk342Book(D, D?._meta?.at).wb; }
+async function bkXlsx(id){ return bk342Xlsx(id); }
 
 /* =============== 10b) OneDrive: نسخة النظام كاملة تلقائيًا (يومًا / يومين / أسبوع) =============== */
 // يرفع إلى OneDrive (حساب الوزارة للمدير الذي ربطه) مجلد «إنجاز»: آخر نسخة إكسل + JSON كامل + ملفات النظام نفسه.

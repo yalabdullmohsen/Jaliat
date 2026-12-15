@@ -56,9 +56,10 @@ vRewards = function(){ let h = _vRewards204();
 /* البحث في الكشوف المعتمدة: إن لم يجد، يعرض من سجل الآيبان */
 const _vRewardHist204 = vRewardHist;
 vRewardHist = function(){ let h = _vRewardHist204(); if (!RH.loaded || !RH.q.trim()) return h;
-  const inSheet = RH.rows.some(r => r.month === RH.m && qhas(r.name + " " + r.cid + " " + (r.iban || ""), nkey(RH.q)));
-  if (inSheet) return h; const L = ibMatch(ibRows(), RH.q);
-  return h + `<div class="panel"><div class="check"><b>غير موجود في كشف ${monLabel(RH.m)} المعتمد${L.length ? "، ووُجد في سجل الآيبان:" : ""}</b><span>${L.length ? "الكشوف المعتمدة فيها من صُرفت لهم مكافأة ذلك الشهر فقط." : "ولا في سجل الآيبان."}</span></div>${L.length ? ibTable(L) : ""}</div>`; };
+  /* v357: البحث يشمل كل الأشهر (add344)؛ سجل الآيبان يظهر فقط إذا لم يوجد في أي كشف معتمد */
+  const inAny = RH.rows.some(r => qhas([r.name, r.cid, r.iban, r.bank].join(" "), RH.q));
+  if (inAny) return h; const L = ibMatch(ibRows(), RH.q);
+  return h + `<div class="panel"><div class="check"><b>غير موجود في أي كشف معتمد${L.length ? "، ووُجد في سجل الآيبان:" : ""}</b><span>${L.length ? "الكشوف المعتمدة فيها من صُرفت لهم مكافأة فقط." : "ولا في سجل الآيبان."}</span></div>${L.length ? ibTable(L) : ""}</div>`; };
 
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-ibed],[data-ibsave]"); if (!t) return; ev.preventDefault();
   if (t.dataset.ibsave !== undefined) return ibSave(); if (!canIban()) return toast(IB_ONLY); ibForm(t.dataset.ibed); });

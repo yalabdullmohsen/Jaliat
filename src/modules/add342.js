@@ -139,16 +139,15 @@ function bk342Book(D, at){
 }
 const bk342Name = (at, ext) => `إنجاز - نسخة احتياطية - ${String(at || TODAY).slice(0, 10)}.${ext}`;
 async function bk342Styled(){ if (!window.XLSX?.__styled) { await loadScript(BK342_STYLE); window.XLSX.__styled = true; } }
-/* يستبدل الملف الخام القديم بالملف المنسّق، في التنزيل وفي OneDrive معًا */
-bkBook = function(D){ return bk342Book(D, D?._meta?.at).wb; };
-bkXlsx = async function(id){
+/* تنزيل نسخة إكسل مرتّبة (يستدعيه bkXlsx في add11؛ وbkBook يبني الملف نفسه لـ OneDrive) */
+async function bk342Xlsx(id){
   toast("جارٍ تجهيز ملف النسخة…");
   try { await bk342Styled(); } catch (_) { return toast("تعذّر تحميل مكتبة الإكسل، أعد المحاولة"); }
   const { data, error } = await bkGet(id); if (error) return writeFail(error);
   const r = bk342Book(data.data, data.at);
   window.XLSX.writeFile(r.wb, bk342Name(data.at, "xlsx"));
   toast(`نُزّلت النسخة: ${arCount(r.sheets, { one:"ورقة واحدة", two:"ورقتان", few:"أوراق", many:"ورقة", f:1 })}، ${arCount(r.total, { one:"سجل واحد", two:"سجلان", few:"سجلات", many:"سجلًا" })}`);
-};
+}
 async function bk342Json(id){
   const { data, error } = await bkGet(id); if (error) return writeFail(error);
   const D = data.data || {}, counts = {};
@@ -170,8 +169,6 @@ vBackups = function(){
     <div class="bk342-in"><b>تشمل كل بيانات العمل:</b> ${BK342_IN.map(x => `<span class="chip">${x}</span>`).join("")}</div>
     <p class="bk342-out">لا تشمل كلمات المرور ولا الأرقام السرية ولا الجلسات. ملف الإكسل مرتّب بفهرس وأوراق بأسماء عربية، وملف JSON للاسترجاع الكامل.</p></div>`;
   h = h.replace(`<div class="toolbar"><span class="count">نسخة احتياطية تلقائية`, card + `<div class="toolbar"><span class="count">نسخة احتياطية تلقائية`);
-  h = h.replace(/(<button type="button" class="btn" data-bkxl="(\d+)">)[\s\S]*?<\/button>/g, (m, a, id) => `<span class="bk342-acts"><button type="button" class="btn" data-bkxl="${+id}">${icon("i-down")} إكسل مرتّب</button><button type="button" class="btn btn-ghost" data-bkjs="${+id}">JSON كامل</button></span>`);
-  h = h.replace(/(<span class="t num">)([^<]*)(<\/span>)/g, (m, a, t, c) => { const b = L.find(x => fmtTime(x.at) === t); return b?.bytes ? `<span class="t num">${esc(t)}</span> <span class="muted bk342-sz">${esc(bk342Size(b.bytes))}</span>` : m; });
   /* الترتيب: الحالة والنسخ أولًا، والأدوات الإضافية (OneDrive، نسختي، المفاتيح، صحة النظام) في قسم مطوي تحتها */
   const t = document.createElement("div"); t.innerHTML = h;
   const c342 = t.querySelector(".bk342"); if (!c342) return h;
