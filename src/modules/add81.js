@@ -14,7 +14,7 @@ const dpName = c => DP.depts.find(d => d.code === c)?.name || c;
 const dpShort = c => dpName(c).replace(/^قسم\s+/, "").replace("الجاليات ورعاية المهتدين وطلبة البعوث", "الجاليات");
 const dpOpen = x => x.status !== "منجز" && x.status !== "ملغى";
 const dpLate = x => dpOpen(x) && x.data?.due && x.data.due < TODAY;
-const dpOwner = () => ["yousef", "fayez", "esraa"].includes(S.me?.username);
+const dpOwner = () => ["yousef"].includes(S.me?.username);
 /* الأقسام التي يراها المستخدم (أقسام فعلية فقط، بلا المراقبات) */
 function dpVisible(){
   const me = dpMe(), leaf = DP.depts.filter(d => d.parent && d.parent !== "all");

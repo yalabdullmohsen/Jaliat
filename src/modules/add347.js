@@ -1,7 +1,7 @@
 /* add347 (v367، طلب يوسف 15/12/2026): «حسابي»: كل موظف يغيّر اسمه الظاهر واسم المستخدم الذي يدخل به بنفسه
    (manage-users: rename_self). يظهر في أعلى نافذة كلمة المرور (زر الحساب في الشريط الجانبي) وفي لوحة الأوامر.
    اسم مستخدم مديري النظام ثابت لأن صلاحياتهم مربوطة به. */
-const MY347_FIXED = ["yousef", "fayez", "esraa"];
+const MY347_FIXED = ["yousef", "fayez"];
 function my347Box(){ const me = S.me || {}, fixed = MY347_FIXED.includes(me.username);
   return `<div class="panel my347"><h3>الاسم واسم المستخدم</h3>
     ${fld("my-name", "الاسم الكامل", `<input class="f" id="my-name" value="${esc(me.name || "")}" autocomplete="name">`)}

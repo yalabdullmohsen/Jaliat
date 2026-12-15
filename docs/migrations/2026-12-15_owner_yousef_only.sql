@@ -1,0 +1,5 @@
+-- v370 (طُبّق 15/12/2026، طلب يوسف): يوسف وحده مدير النظام بالكامل؛ فايز مدير قسم الجاليات (رجال) فقط.
+-- is_owner() = yousef فقط. is_com_owner() = yousef أو fayez (قسم com_m) لدوال وثيقة ومراجعتها: wqx_health_info, wqx_admin, wq_review_release, wq_sync_health, wq_review_list.
+-- request_account: إشعار الطلب ليوسف، ولفايز إن كان الطلب لقسم com_m. سياسة «dept admin reads own dept account requests» لمدير القسم.
+-- إسراء رجعت: role=viewer، dept=all، can_permit=false، title=مراقبة، وأُزيلت من مفاتيح settings.perms.
+-- manage-users الإصدار 14: OWNERS=[yousef]؛ مدير القسم يوافق على طلبات قسمه فقط ولا يمنح دور مدير.

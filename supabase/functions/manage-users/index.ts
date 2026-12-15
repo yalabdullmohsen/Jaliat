@@ -1,3 +1,4 @@
+// (الإصدار 14، 15/12/2026): يوسف وحده مالك النظام؛ مدير القسم يوافق على حسابات قسمه فقط ولا يمنح صلاحية مدير.
 // (الإصدار 13، 15/12/2026): «rename_self»: كل موظف يغيّر اسم المستخدم واسمه الظاهر لحسابه هو من «حسابي» (طلب يوسف).
 // manage-users (الإصدار 11، 15/12/2026، بتفويض يوسف): «self_approve»: طلب حساب لقسم التعريف بالإسلام - نساء (daw_w)
 //   يُفتح تلقائيًا بلا مراجعة بعد إرساله مباشرة (القسم من طلب الحساب نفسه في الخادم، acct_req_dept). بقية الأقسام كما هي بموافقة المالك.
@@ -13,7 +14,7 @@ const cors = {
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 const DOMAIN = "jaliyat.local";
 const ROLES = ["admin", "editor", "viewer"];
-const OWNERS = ["yousef", "fayez", "esraa"]; // only these accounts approve new-account requests (esraa: مديرة النظام 15/12/2026)
+const OWNERS = ["yousef"]; // v370: يوسف وحده مدير النظام بالكامل؛ مدير القسم (فايز لقسم الجاليات رجال) يوافق على طلبات قسمه فقط
 const PW_MIN = 12;
 const PW_MSG = `كلمة المرور ${PW_MIN} حرفًا على الأقل`;
 const rnd = () => crypto.randomUUID() + crypto.randomUUID();
@@ -56,7 +57,7 @@ Deno.serve(async (req) => {
       if (body.username !== undefined) {
         const nu = String(body.username).trim().toLowerCase();
         if (nu !== me.username) {
-          if (OWNERS.includes(me.username)) return json({ error: "اسم مستخدم مديري النظام ثابت لأن الصلاحيات مربوطة به" }, 400);
+          if (["yousef", "fayez"].includes(me.username)) return json({ error: "اسم مستخدم مدير النظام ومدير القسم ثابت لأن الصلاحيات مربوطة به" }, 400);
           if (!/^[a-z0-9._-]{3,30}$/.test(nu)) return json({ error: "اسم المستخدم بحروف إنجليزية أو أرقام (3 أحرف على الأقل)" }, 400);
           const { data: dup } = await admin.from("profiles").select("id").eq("username", nu).neq("id", u.user.id).maybeSingle();
           const { data: dupR } = await admin.from("account_requests").select("id").eq("username", nu).eq("status", "pending").maybeSingle();
@@ -83,9 +84,10 @@ Deno.serve(async (req) => {
     };
 
     if (act === "approve_request" || act === "reject_request") {
-      if (!OWNERS.includes(me.username)) return json({ error: "الموافقة على الحسابات ليوسف وفايز فقط" }, 403);
       const { data: r } = await admin.from("account_requests").select("*").eq("id", body.id).single();
       if (!r) return json({ error: "الطلب غير موجود" }, 404);
+      const { data: rDept } = await admin.rpc("acct_req_dept", { p_title: r.title || "" });
+      if (!OWNERS.includes(me.username) && !(rDept && myDept === rDept)) return json({ error: "الموافقة على هذا الطلب لمدير النظام أو مدير قسمه" }, 403);
       if (r.status !== "pending") return json({ error: "تم البت في هذا الطلب مسبقاً" }, 400);
       if (act === "reject_request") {
         await admin.from("account_requests").update({ status: "rejected", pass_hash: null, decided_by: u.user.id, decided_at: new Date().toISOString(), note: String(body.note || "") }).eq("id", r.id).eq("status", "pending");
@@ -99,7 +101,7 @@ Deno.serve(async (req) => {
       if (error) { await undo(); return json({ error: /already|registered|exists/i.test(error.message) ? "اسم المستخدم مستخدم من قبل" : error.message }, 400); }
       const { error: he } = await admin.rpc("set_user_hash", { p_uid: c.user!.id, p_hash: r.pass_hash });
       if (he) { await admin.auth.admin.deleteUser(c.user!.id); await undo(); return json({ error: he.message }, 400); }
-      const { error: pe } = await admin.from("profiles").insert({ id: c.user!.id, username: r.username, name: r.name, title: r.title || "", role });
+      const { error: pe } = await admin.from("profiles").insert({ id: c.user!.id, username: r.username, name: r.name, title: r.title || "", role: OWNERS.includes(me.username) ? role : (role === "admin" ? "editor" : role) });
       if (pe) { await admin.auth.admin.deleteUser(c.user!.id); await undo(); return json({ error: pe.message }, 400); }
       await admin.from("account_requests").update({ pass_hash: null, role }).eq("id", r.id);
       return json({ ok: true });

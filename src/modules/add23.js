@@ -1,5 +1,5 @@
 /* ================= v23: account requests approved by Yousef only + safer password change ================= */
-const OWNERS_U = ["yousef", "fayez", "esraa"]; /* v366: إسراء مديرة النظام */
+const OWNERS_U = ["yousef", "fayez"]; /* v370: يوسف مدير النظام كله، وفايز لطلبات قسم الجاليات رجال فقط (الخادم يفرض ذلك) */
 const isOwner = () => OWNERS_U.includes(S.me?.username) && S.admin;
 S.acctReqs = [];
 const ARK = "enjaz-acct-req";
@@ -72,7 +72,7 @@ function arPanel(){ const L = arPending(); if (!isOwner() || !L.length) return "
   return `<div class="panel ar-panel"><div class="panel-h"><h3>طلبات إنشاء حساب بانتظار موافقتك</h3><span class="chip gold">${L.length}</span></div><div class="panel-b wq-list">${L.map(r => `<button type="button" class="wq-i" data-arview="${r.id}"><span class="wa-av">${esc(r.name.trim().charAt(0))}</span><span class="wq-t"><b>${esc(r.name)}</b><span class="s" dir="ltr">${esc(r.username)}${r.phone ? " · " + esc(r.phone) : ""}</span></span><span class="wq-m"><span class="s">${esc(r.title || "")}</span><span class="s">${ago(r.created_at)}</span></span></button>`).join("")}</div></div>`; }
 function arView(id){
   const r = S.acctReqs.find(x => x.id === id); if (!r) { go("users"); return toast("الطلب غير موجود أو تم البت فيه"); }
-  if (!isOwner()) return toast("الموافقة على الحسابات ليوسف وفايز فقط");
+  if (!isOwner()) return toast("الموافقة على الحسابات لمدير النظام، ولمدير القسم على طلبات قسمه");
   S.form = { kind:"acctreq", id };
   openDrawer("طلب إنشاء حساب", `<div class="q-meta"><b>${esc(r.name)}</b><span class="s">${esc(r.title || "")}</span><span class="s" dir="ltr">${esc(r.username)}${r.phone ? " · " + esc(r.phone) : ""}</span><span class="s">أُرسل ${ago(r.created_at)}</span></div>
     ${r.status !== "pending" ? `<div class="check ${r.status === "approved" ? "ok" : "warn"}"><b>${r.status === "approved" ? "تمت الموافقة" : "مرفوض"}</b>${r.decided_by ? `<span>بواسطة ${esc(pname(r.decided_by))}</span>` : ""}</div>` :
