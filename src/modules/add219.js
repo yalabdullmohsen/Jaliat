@@ -24,7 +24,7 @@ const AV_SRC = { checkin:"تحقق إمام المسجد عبر التصريح",
 function actExecLocal(id){
   const P = new Set((S.permits || []).filter(p => p.act_id === id).map(p => p.id)), days = new Set(), src = new Set();
   for (const c of S.checkins || []) if (c.held !== false && P.has(c.permit_id) && c.day) { days.add(String(c.day).slice(0, 10)); src.add("checkin"); }
-  for (const r of S.srecs || []) if (r.kind === "lesson" && r.act_id === id && (r.status === "done" || (r.secs || 0) > 0)) { const d = String(r.recorded_at || r.fri || "").slice(0, 10); if (d) { days.add(d); src.add("rec"); } }
+  for (const r of S.srecs || []) if (r.kind === "lesson" && r.act_id === id && r.proof?.check !== "low" && (r.status === "done" || (r.secs || 0) > 0)) { const d = String(r.recorded_at || r.fri || "").slice(0, 10); if (d) { days.add(d); src.add("rec"); } }
   return days.size ? { n:days.size, last:[...days].sort().pop(), src:[...src] } : null;
 }
 function actExec(id){ const s = S.aexec && S.aexec[id]; const l = actExecLocal(id); return s && s.n >= (l?.n || 0) ? s : l; }
