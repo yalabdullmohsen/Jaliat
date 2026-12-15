@@ -62,6 +62,7 @@ function vHalls(){
 function bkForm(id, preset){
   const b = id ? S.bks.find(x => x.id === id) : null; const d = { ...(b?.data || {}), ...(preset?.data || {}) };
   const v = { hall:b?.hall || preset?.hall || HALLS[0].id, day:b?.day || preset?.day || TODAY, t_from:(b?.t_from || preset?.t_from || "18:00").slice(0, 5), t_to:(b?.t_to || preset?.t_to || "20:00").slice(0, 5), status:b?.status || "مؤكد" };
+  d.count ||= d.people || ""; d.coord ||= d.contact || "";   /* حجوزات البوابة تحفظهما باسمي people وcontact */
   S.form = { kind:"bk", id:id || null };
   const ro = S.canWrite ? "" : " disabled";
   const opt = `${[...new Set(HALLS.map(h => h.venue))].map(vn => `<optgroup label="${esc(vn)}">${HALLS.filter(h => h.venue === vn).map(h => `<option value="${h.id}"${h.id === v.hall ? " selected" : ""}>${esc(h.name)}</option>`).join("")}</optgroup>`).join("")}`;
@@ -77,8 +78,10 @@ function bkForm(id, preset){
     ${!id ? fld("bk-rep", "تكرار أسبوعي", `<select class="f" id="bk-rep">${[1, 2, 3, 4, 6, 8, 12].map(n => `<option value="${n}">${n === 1 ? "مرة واحدة" : `${arCount(n, "أسبوع")} (نفس اليوم والوقت)`}</option>`).join("")}</select>`) : ""}
     ${fld("bk-notes", "ملاحظات", `<textarea class="f" id="bk-notes" rows="2"${ro}>${esc(d.notes || "")}</textarea>`)}
     ${id && b?.created_by ? `<span class="hint">أُنشئ بواسطة ${esc(whoName(b.created_by))}، ${fmtTime(b.created_at)}</span>` : ""}
-    ${id ? `<div class="rq-tools"><button type="button" class="btn" data-bkwa>${icon("i-wa")} واتساب تأكيد الحجز</button>${S.canWrite ? `<button type="button" class="btn" data-bkdup>نسخ كحجز جديد</button><button type="button" class="btn btn-ghost bad-t" data-bkdel>حذف</button>` : ""}</div>` : ""}`,
+    ${id ? `<div class="rq-tools">${BK_OFF.includes(v.status) ? "" : `<button type="button" class="btn" data-bkwa>${icon("i-wa")} واتساب تأكيد الحجز</button>`}${S.canWrite ? `<button type="button" class="btn" data-bkdup>نسخ كحجز جديد</button><button type="button" class="btn btn-ghost bad-t" data-bkdel>حذف</button>` : ""}</div>` : ""}`,
     S.canWrite ? `<button class="btn btn-primary" data-bksave>${id ? "حفظ" : "تأكيد الحجز"}</button><button class="btn btn-ghost" data-close>إلغاء</button>` : `<button class="btn btn-ghost" data-close>إغلاق</button>`);
+  /* v382: حالة لا تضمها القائمة (طلب بلا موافقة، منتهٍ) تُعرض كما هي؛ كانت القائمة تقع على «مؤكد» فيؤكد الحفظ حجزًا بلا قرار */
+  const st = $("#bk-st"); if (st && st.value !== v.status) st.prepend(new Option(v.status, v.status, true, true));
   bkAvail();
 }
 function bkRead(){
@@ -103,9 +106,11 @@ async function bkSave(){
   const f = bkRead(); if (!f.day || !f.t_from || !f.t_to) return toast("حدّد التاريخ والوقت"); if (hm(f.t_to) <= hm(f.t_from)) return toast("وقت النهاية قبل البداية");
   if (!f.data.title && !f.data.comm) return toast("اكتب عنوان الفعالية أو اختر الجالية");
   const id = S.form?.id;
-  if (id) { if (f.status !== "ملغى" && bkClash(f.hall, f.day, f.t_from, f.t_to, id).length) return toast("القاعة محجوزة في هذا الوقت");
+  /* v382: ما لا يعرضه النموذج (ربط الطلب والمصدر ورقم وثيقة) يبقى، وكان الحفظ يمسحه */
+  if (id) { f.data = { ...(S.bks.find(x => x.id === id)?.data || {}), ...f.data };
+    if (!BK_OFF.includes(f.status) && bkClash(f.hall, f.day, f.t_from, f.t_to, id).length) return toast("القاعة محجوزة في هذا الوقت");
     const { error } = await sb.from("bookings").update({ ...f, updated_at:new Date().toISOString() }).eq("id", id); if (error) return bkErr(error);
-    const o = S.bks.find(x => x.id === id); if (o) Object.assign(o, f); closeDrawer(); render(); return toast("حُفظ الحجز"); }
+    const o = S.bks.find(x => x.id === id); const was = o?.status; if (o) Object.assign(o, f); if (was !== f.status) await bkReqSync(o); closeDrawer(); render(); return toast("حُفظ الحجز"); }
   const rep = +($("#bk-rep")?.value || 1); const rows = [], skipped = [];
   for (let i = 0; i < rep; i++) { const day = addDays(f.day, 7 * i); if (f.status !== "ملغى" && (bkClash(f.hall, day, f.t_from, f.t_to).length)) { skipped.push(day); continue; } rows.push({ ...f, day }); }
   if (!rows.length) return toast("القاعة محجوزة في هذا الوقت");

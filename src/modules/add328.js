@@ -28,23 +28,36 @@ function rnBlock(no){ const x = rnDates(no);
 const bkOfReq = r => (S.bks || []).find(b => b.data?.src === "portal" && String(b.data?.req) === String(r.no));
 function hallBlock(r){ const h = r.data?.hall || {}, b = bkOfReq(r), st = b?.status || "طلب بلا موافقة";
   const clash = b && (S.bks || []).filter(x => x.id !== b.id && x.hall === b.hall && x.day === b.day && ["مؤكد", "مبدئي"].includes(x.status) && hm(x.t_from) < hm(b.t_to) && hm(x.t_to) > hm(b.t_from));
-  return `<div class="rn2"><div class="rn2-h"><b>طلب حجز قاعة: ${esc(h.name || "")}</b><span class="chip ${st === "مؤكد" ? "ok" : st === "ملغى" ? "bad" : "warn"}">${esc(st === "طلب بلا موافقة" ? "بانتظار قرارك" : st)}</span></div>
-    <div class="rn2-m"><span><b>النشاط:</b> ${esc(h.title || "")} (${esc(h.type || "")})</span><span><b>الموعد:</b> ${fmt(h.day)}، من ${esc(t12(h.from))} إلى ${esc(t12(h.to))}</span>${h.people ? `<span><b>الحضور المتوقع:</b> ${esc(String(h.people))}</span>` : ""}</div>
-    ${clash?.length ? `<div class="check warn"><b>تعارض</b><span>القاعة مؤكدة لحجز آخر في الوقت نفسه</span></div>` : ""}
-    ${b && S.canWrite && st === "طلب بلا موافقة" ? `<div class="br-acts"><button type="button" class="btn btn-ok" data-hlok="${esc(r.id)}">تأكيد الحجز</button><button type="button" class="btn btn-ghost" data-hlno="${esc(r.id)}">اعتذار</button></div>` : !b ? `<span class="s">لم يُعثر على سجل الحجز</span>` : ""}</div>`; }
+  const d = r.data || {}, open = b && st === "طلب بلا موافقة", dt = h.day ? DAYS[dOf(h.day).getDay()] + " " + fmt(h.day) : "—";
+  /* ما كتبه المنسق من تجهيزات، بلا الأسطر التي تكرر العنوان والموعد والعدد */
+  const need = String(d.notes || "").split("\n").map(x => x.trim()).filter(x => x && !x.startsWith(`${h.title} (`) && !x.startsWith(`${h.day} من`) && !x.startsWith("الحضور المتوقع"));
+  const rows = [["مقدم الطلب", d.coord || d.by?.name], ["الجالية", d.comm], ["القاعة", h.name], ["الموعد", dt], ["الوقت", h.from ? `من ${t12(h.from)} إلى ${t12(h.to)}` : ""], ["نوع النشاط", h.type], ["الحضور المتوقع", h.people ? arCount(h.people, "شخص") : ""], ["الهاتف", d.phone === "-" ? "" : d.phone]].filter(x => x[1]);
+  return `<div class="rn2 rn2-hall"><div class="rn2-h"><b>طلب حجز قاعة: ${esc(h.title || "")}</b><span class="chip ${st === "مؤكد" ? "ok" : st === "ملغى" ? "bad" : "warn"}">${esc(open ? "بانتظار قرارك" : st)}</span></div>
+    <dl class="rn2-dl">${rows.map(x => `<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join("")}</dl>
+    ${need.length ? `<div class="rn2-need"><b>التجهيزات التي طلبها</b><ul>${need.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+    ${open && RQ340_DONE.includes(r.status) ? `<div class="check warn"><b>سبق تسجيل الطلب «${esc(r.status)}»، والقاعة لم يُحسم أمرها</b><span>قرارك هنا هو النهائي، ويصل إلى المنسق</span></div>` : ""}
+    ${clash?.length ? `<div class="check warn"><b>تعارض</b><span>القاعة محجوزة لنشاط آخر في الوقت نفسه</span></div>` : open ? `<div class="check ok"><b>القاعة متاحة في هذا الوقت</b></div>` : ""}
+    ${open && S.canWrite ? `<div class="rn2-act"><button type="button" class="btn btn-ok" data-hlok="${esc(r.id)}">تأكيد الحجز</button><button type="button" class="btn btn-ghost bad-t" data-hlno="${esc(r.id)}">إلغاء الحجز والاعتذار</button></div><span class="s">التأكيد يحجز القاعة ويبلغ المنسق بالموافقة. الإلغاء يترك القاعة متاحة ويبلغه بالاعتذار.</span>` : !b ? `<span class="s">لم يُعثر على سجل الحجز</span>` : ""}</div>`; }
 const _reqForm328 = reqForm;
 reqForm = async function(id){ await _reqForm328(id); const r = S.reqs.find(x => x.id === id); if (!r || S.form?.id !== id) return; const d = r.data || {};
   if (d.kind === "حجز قاعة" && !bkOfReq(r)) { const { data } = await sb.from("bookings").select("*").eq("data->>req", String(r.no)).limit(1); if (data?.[0]) { S.bks = [...(S.bks || []).filter(x => x.id !== data[0].id), data[0]]; } if (S.form?.id !== id) return; }
   const html = d.kind === "تجديد" && d.renew_of ? rnBlock(d.renew_of) : d.kind === "حجز قاعة" ? hallBlock(r) : ""; if (!html) return;
   const b = $(".drawer-b"); if (b) b.insertAdjacentHTML("afterbegin", html); };
+/* v382: القرار يُكتب على الطلب مرة واحدة (الحالة والرد)، والخادم (hall_req_sync) يطبّقه على الحجز في العملية نفسها؛
+   فلا يبقى حجز معلّق لطلب مرفوض، ولا يُعتمد طلب لقاعة مشغولة (قيد bookings_no_overlap يرد الحفظ كله) */
 async function hallDecide(id, ok){ const r = S.reqs.find(x => x.id === id), b = r && bkOfReq(r); if (!b) return;
   const h = r.data?.hall || {};
-  const { error } = await sb.from("bookings").update({ status:ok ? "مؤكد" : "ملغى", updated_at:new Date().toISOString() }).eq("id", b.id); if (error) return writeFail(error);
-  b.status = ok ? "مؤكد" : "ملغى";
   const reply = ok ? `تم تأكيد حجز ${h.name} بتاريخ ${fmt(h.day)} من ${t12(h.from)} إلى ${t12(h.to)}.` : `نعتذر عن حجز ${h.name} في الموعد المطلوب. يمكنكم اختيار موعد آخر.`;
-  const data = { ...r.data, reply }, status = ok ? "معتمد" : "مرفوض";
-  const { error:e2 } = await sb.from("requests").update({ data, status, updated_at:new Date().toISOString() }).eq("id", r.id); if (e2) return writeFail(e2);
-  Object.assign(r, { data, status }); toast(ok ? "✓ أُكّد الحجز وأُبلغ المنسق في البوابة" : "سُجّل الاعتذار وأُبلغ المنسق"); closeDrawer(); render(); }
+  const data = { ...r.data, reply }, status = ok ? "معتمد" : "مرفوض", now = new Date().toISOString();
+  const { error } = await sb.from("requests").update({ data, status, updated_at:now }).eq("id", r.id); if (error) return bkErr(error);
+  const { error:e2 } = await sb.from("bookings").update({ status:ok ? "مؤكد" : "ملغى", updated_at:now }).eq("id", b.id); if (e2) return bkErr(e2);
+  Object.assign(r, { data, status }); b.status = ok ? "مؤكد" : "ملغى"; toast(ok ? "✓ أُكّد الحجز وأُبلغ المنسق في البوابة" : "سُجّل الاعتذار وأُبلغ المنسق"); closeDrawer(); render(); }
+/* بعد تغيير الحالة من نموذج الحجز: الخادم يحدّث الطلب، فنقرأه هنا */
+async function bkReqSync(b){ const r = b?.data?.src === "portal" && (S.reqs || []).find(x => String(x.no) === String(b.data.req)); if (!r) return;
+  const { data } = await sb.from("requests").select("*").eq("id", r.id).limit(1); if (data?.[0]) Object.assign(r, data[0]); }
+const _bkForm328 = bkForm;
+bkForm = function(id, preset){ const out = _bkForm328(id, preset), b = id && (S.bks || []).find(x => x.id === id), r = b?.status === "طلب بلا موافقة" && b.data?.src === "portal" && (S.reqs || []).find(x => String(x.no) === String(b.data.req));
+  if (r && S.form?.kind === "bk" && S.form.id === id) { const bar = $(".drawer-b > .pc-bar"); if (bar) bar.insertAdjacentHTML("afterend", hallBlock(r)); else $(".drawer-b")?.insertAdjacentHTML("afterbegin", hallBlock(r)); } return out; };
 async function rn2Copy(text){ const done = () => toast("نُسخ ✓"); if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, () => cpFallback(text, done)); else cpFallback(text, done); }
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-rn2c],[data-rn2s],[data-hlok],[data-hlno],[data-rn2no]"); if (!t) return; const D = t.dataset;
   if (D.rn2c) return rn2Copy($("#" + D.rn2c)?.value || "");

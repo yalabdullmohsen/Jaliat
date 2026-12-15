@@ -12,7 +12,9 @@ body[data-view] #view>[hidden]{display:none}
 .pg-h{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap;margin:0 0 var(--space-4);padding:0 2px}
 .pg-d{margin:0;color:var(--color-text-muted);font-size:var(--fs-md);line-height:1.7;max-width:72ch}
 /* الرؤوس القائمة تأخذ اللغة نفسها: بلا تدرج ولا إطار ولا ظل، والعنوان بحجم عنوان القسم */
-:root .ex-top,:root .ib-head{background:none;border:0;box-shadow:none;border-radius:0;padding:0 2px var(--space-3);border-bottom:1px solid var(--color-border-subtle)}
+:root .ex-top{background:none;border:0;box-shadow:none;border-radius:0;padding:0 2px var(--space-3);border-bottom:1px solid var(--color-border-subtle)}
+/* v382: بطاقة رأس الصندوق لها حدّ من .panel، فلها حشوته أيضًا */
+:root .ib-head{background:var(--color-surface);padding:var(--space-3) var(--space-4)}
 :root .ex-kick,:root .ib-head h2,:root .ib-head h3{font-size:var(--fs-xl);color:var(--color-text);font-weight:700}
 :root .ex-sum,:root .ib-head .s,:root .ib-head p{color:var(--color-text-muted);font-size:var(--fs-sm)}
 

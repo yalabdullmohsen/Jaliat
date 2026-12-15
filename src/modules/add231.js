@@ -17,7 +17,7 @@ const obBucket = (due, today) => { if (!due) return "month"; const d = ibDays(to
 const OB_B = [["late", "متأخر", "bad"], ["week", "هذا الأسبوع", "warn"], ["month", "هذا الشهر", "gold"]];
 /* ---------- نهاية الدوال النقية ---------- */
 
-const IB_K = { task:"مهمة", req:"طلب منسق", pupd:"تحديث بيانات", sc:"إلغاء سجل خطبة", permit:"تصريح ينتظر الإصدار", bk:"حجز بلا قرار", mention:"إشارة إليك" };
+const IB_K = { task:"مهمة", req:"طلب منسق", pupd:"تحديث بيانات", sc:"إلغاء سجل خطبة", permit:"تصريح ينتظر الإصدار", bk:"طلب حجز قاعة", mention:"إشارة إليك" };
 const WB = { list:[], f:"", tried:{} };
 const ibAdd3 = d => d ? new Date(Date.parse(String(d).slice(0, 10)) + 3 * 864e5).toISOString().slice(0, 10) : "";
 /* تحميل لمرة واحدة لما لا يُحمَّل عند الدخول (طلبات التحديث وطلبات إلغاء الخطب) ثم إعادة الرسم إن كانت الصفحة مفتوحة */
@@ -55,8 +55,10 @@ function ibCollect(){
     for (const x of W) add({ k:"permit", id:"wq" + x.w.id, t:String(x.w.subj || "").replace(/^بشأن\s*:?\s*/, "").slice(0, 90) || "موافقة بلا تصريح", s:[x.comm || "", x.w.no || "", "موافقة مسجلة بلا تصريح"], due:ibAdd3(wqDate(x.w)), at:wqDate(x.w),
       open:() => openLink("wq:" + x.w.id), qh:x.btn }); }
   /* 6) حجوزات قادمة بلا قرار (مبدئي / طلب بلا موافقة): نموذج الحجز نفسه للتأكيد أو الإلغاء */
-  if (S.canWrite) for (const b of S.bks || []) if (["مبدئي", "طلب بلا موافقة"].includes(b.status) && b.day >= TODAY && (S.admin || b.created_by === me))
-    add({ k:"bk", id:b.id, t:b.data?.title || "حجز قاعة", s:[b.status, ((h => h ? `${h.venue} · ${h.name}` : "")(typeof HALLS !== "undefined" ? HALLS.find(h => h.id === b.hall) : null)), b.t_from ? t12(b.t_from) : ""], due:b.day, at:b.created_at, open:() => openLink("bk:" + b.id), q:{ l:"قرار الحجز", run:() => openLink("bk:" + b.id) } });
+  if (S.canWrite) for (const b of S.bks || []) if (["مبدئي", "طلب بلا موافقة"].includes(b.status) && b.day >= TODAY && (S.admin || b.created_by === me)) {
+    /* v382: حجز البوابة يُحسم من طلبه (تفاصيل المنسق وزرّا التأكيد والاعتذار)، وغيره من نموذج الحجز */
+    const rq = b.data?.src === "portal" && (S.reqs || []).find(r => String(r.no) === String(b.data.req)), run = () => openLink(rq ? "req:" + rq.id : "bk:" + b.id);
+    add({ k:"bk", id:b.id, t:b.data?.title ? `حجز قاعة: ${b.data.title}` : "حجز قاعة", dl:"الموعد", one:true, s:[rq ? rqNo(rq) : "", b.data?.comm || "", rq?.data?.hall?.name || ((h => h ? `${h.venue} · ${h.name}` : "")(typeof HALLS !== "undefined" ? HALLS.find(h => h.id === b.hall) : null)), b.t_from ? `من ${t12(b.t_from)} إلى ${t12(b.t_to)}` : ""], due:b.day, at:b.created_at, open:run, q:{ l:"قرار الحجز", run } }); }
   /* 7) إشارات إليّ في التعليقات (إشعارات mention غير مقروءة) */
   for (const n of S.ntf || []) if (n.kind === "mention" && !n.read_at && !n.archived_at)
     add({ k:"mention", id:n.id, t:n.title || "ذكرك أحد الزملاء في تعليق", s:[(n.body || "").slice(0, 80)], due:"", at:n.created_at,
@@ -78,8 +80,8 @@ function vMyInbox(){
   const row = x => `<article class="ib-row ${ibCls(x.due, TODAY)}">
       <div class="ib-main"><div class="ib-top"><span class="ib-kind">${esc(IB_K[x.k])}</span>${x.due ? `<span class="chip ${ibCls(x.due, TODAY)} ib-due">${esc(ibDue(x.due, TODAY))}</span>` : ""}</div>
         <button type="button" class="ib-t" data-ibo="${esc(x.key)}">${esc(x.t)}</button>
-        <span class="ib-s">${x.s.filter(Boolean).map(esc).join(" · ")}${x.due ? ` · المهلة ${esc(fmt(x.due))}` : ""}</span></div>
-      <div class="ib-acts">${x.qh ? x.qh : x.q && S.canWrite ? `<button type="button" class="btn btn-primary" data-ibq="${esc(x.key)}">${esc(x.q.l)}</button>` : ""}<button type="button" class="btn btn-ghost" data-ibo="${esc(x.key)}">فتح</button></div></article>`;
+        <span class="ib-s">${x.s.filter(Boolean).map(esc).join(" · ")}${x.due ? ` · ${esc(x.dl || "المهلة")} ${esc(fmt(x.due))}` : ""}</span></div>
+      <div class="ib-acts">${x.qh ? x.qh : x.q && S.canWrite ? `<button type="button" class="btn btn-primary" data-ibq="${esc(x.key)}">${esc(x.q.l)}</button>` : ""}${x.one && x.q && S.canWrite ? "" : `<button type="button" class="btn btn-ghost" data-ibo="${esc(x.key)}">فتح</button>`}</div></article>`;
   return `<div class="ib-head panel"><div><b>${all.length ? `${arCount(all.length, "بند")} ${arAgree(all.length, "ينتظرك", "ينتظرانك", "تنتظرك")}` : "لا شيء ينتظرك الآن"}</b>${late ? ` <span class="chip bad">${late} متأخر</span>` : ""}<span class="s">مرتبة بالأولوية ثم المهلة. الإجراء السريع ينفّذ الخطوة نفسها التي في صفحتها.</span></div>
       <button type="button" class="btn btn-ghost" data-go="oblig">${ei("hourglass")}الالتزامات والاستحقاقات</button></div>
     ${kinds.length > 1 ? `<div class="toolbar ib-bar"><div class="seg" style="flex:none"><button type="button" data-ibf="" aria-pressed="${!WB.f}">الكل <span class="num">${all.length}</span></button>${kinds.map(k => `<button type="button" data-ibf="${k}" aria-pressed="${WB.f === k}">${esc(IB_K[k])} <span class="num">${all.filter(x => x.k === k).length}</span></button>`).join("")}</div></div>` : ""}

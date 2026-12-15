@@ -6,3 +6,9 @@
 .rn2-t{width:100%;font-size:14px;line-height:1.8;background:var(--color-surface);resize:vertical}
 .sp-any{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
 .sp-any select.f{min-width:200px}
+
+/* v382: بطاقة قرار القاعة: بيانات الطلب كاملة ثم زرّا القرار بعرض البطاقة */
+.rn2-dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 18px}
+.rn2-dl>div{display:flex;gap:8px;min-width:0}.rn2-dl dt{flex:0 0 104px;color:var(--color-text-muted);font-size:var(--fs-sm)}.rn2-dl dd{margin:0;flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.rn2-need{border-top:1px solid var(--color-border-subtle);padding-top:10px}.rn2-need ul{margin:6px 0 0;padding-inline-start:20px;line-height:1.8}
+.rn2-act{display:flex;gap:8px;flex-wrap:wrap}.rn2-act .btn{flex:1 1 160px;justify-content:center}
