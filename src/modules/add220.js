@@ -4,10 +4,13 @@
    تربط بالموجود ولا تكرره: الرادار (RD وradar_items) للاختناقات، المكافآت (SR/RH وfinance_gaps)، مركز الصحة (healthOpen).
    عبء العمل = عدد المهام المفتوحة لكل موظف فقط، بلا تقييم أداء ولا أي مقياس نقرات. إضافة مؤشر: مفتاح في الدالة + سطر في EX_GO + بطاقة في exSec. */
 TITLES.exec = "لوحة القيادة";
+/* v379: المراقبة ومدير الإدارة بصفة اطلاع يتابعون اللوحة بلا تعديل (is_observer في الخادم)؛ وصحة النظام للمدير فقط */
+function isObserver(){ return S.me?.role === "viewer" && (S.me.dept === "all" || String(S.me.dept || "").startsWith("ctl_")); }
+const exCan = () => !!S.admin || isObserver();
 const EX = { d:null, busy:false, err:"", at:0, src:false };
 async function exLoad(){ if (EX.busy) return; EX.busy = true;
   const { data, error } = await sb.rpc("exec_dashboard"); EX.busy = false; EX.at = Date.now();
-  EX.err = error ? (error.code === "42501" ? "لوحة القيادة للمدير ورئيس القسم فقط" : "تعذّر تحميل لوحة القيادة الآن، وبقية الصفحات تعمل كالمعتاد") : "";
+  EX.err = error ? (error.code === "42501" ? "لوحة القيادة للمدير ورئيس القسم والمراقبة فقط" : "تعذّر تحميل لوحة القيادة الآن، وبقية الصفحات تعمل كالمعتاد") : "";
   if (!error) EX.d = data || {}; }
 /* مرة كل 3 دقائق على الأكثر، نجح التحميل أو فشل (لا حلقة تحميل عند الخطأ) */
 function exEnsure(){ if (EX.busy || (EX.at && Date.now() - EX.at < 18e4)) return; exLoad().then(() => { if (S.view === "exec" && $("#drawer").hidden) render(); }); }
@@ -45,13 +48,15 @@ const exMeter = (a, b) => { const p = b ? Math.round(a / b * 100) : 0; return `<
 const exMon = ym => ym ? monLabel(ym) : "—";
 
 function vExec(){
-  if (!S.admin) return `<div class="panel ex-empty">لوحة القيادة للمدير ورئيس القسم فقط</div>`;
+  if (!exCan()) return `<div class="panel ex-empty">لوحة القيادة للمدير ورئيس القسم والمراقبة فقط</div>`;
   exEnsure();
   if (!EX.d && !EX.err) return `<div class="loading">جارٍ تجهيز لوحة القيادة…</div>`;
   if (!EX.d) return `<div class="panel ex-empty">${esc(EX.err)} <button type="button" class="btn btn-ghost" data-exref>إعادة المحاولة</button></div>`;
   const d = EX.d, at = new Date(d.at || Date.now()), t = kwClock(at);   /* COH-1: مصدر وقت الكويت الموحّد (add400) */
-  const dpt = (typeof DEPT_NAMES !== "undefined" && DEPT_NAMES[d.dept]) || (d.dept === "daw_w" ? "قسم التعريف بالإسلام للنساء" : d.dept === "com_w" ? "قسم الجاليات للنساء" : "قسم الجاليات");
-  const attn = ["req_late", "task_late", "pm_need", "pm_soon", "fri_next_miss", "rw_gaps", "rw_recon", "health_crit"].filter(k => exN(k) > 0).length;
+  /* v379: كل قسم يرى بطاقات عمله فقط: الخطب والمكافآت لقسم الرجال، والمنسقون والطلبات لا وجود لها في التعريف بالإسلام */
+  const sec = typeof jlSec === "function" ? jlSec() : "com_m", noFri = sec !== "com_m", noCo = sec === "daw_w";
+  const dpt = "قسم " + (JL_NAMES[d.dept] || JL_NAMES[sec]);
+  const attn = ["req_late", "task_late", "pm_need", "pm_soon", "fri_next_miss", "rw_gaps", "rw_recon", "health_crit"].filter(k => exN(k) > 0 && !(noFri && /^(fri|rw)_/.test(k)) && !(noCo && k === "req_late") && !(k === "health_crit" && !S.admin)).length;
   const run = exN("act_run"), up = exN("act_up"), end = exN("act_ended"), nod = exN("act_nodate");
   const slots = exN("fri_slots"), nOk = exN("fri_next_ok"), pRec = exN("fri_prev_rec");
   const bn = (d.bottlenecks || []).slice(0, 6), maxB = Math.max(1, ...bn.map(b => b.n));
@@ -62,7 +67,7 @@ function vExec(){
   const reqs = exSec("ex-w6", "الطلبات والمعاملات", "طلبات المنسقين وطلبات البوابة", `<div class="ex-ts">
       ${exT("req_new", "طلبات جديدة", "gold")}${exT("req_open", "طلبات مفتوحة", "")}${exT("req_late", "متأخرة أكثر من 3 أيام", "bad")}${exT("req_done", "معتمدة", "ok")}${exT("req_rej", "مرفوضة", "")}
       ${exT("req_wait", "بانتظار الموافقة", "warn")}${exT("portal_pending", "طلبات البوابة المعلّقة", "warn")}</div>`);
-  const perm = exSec("ex-w6", "الموافقات والتصاريح", "", `<div class="ex-ts">
+  const perm = exSec(noCo ? "ex-w12" : "ex-w6", "الموافقات والتصاريح", "", `<div class="ex-ts">
       ${exT("ap_valid", "موافقات سارية", "")}${exT("ap_soon", "موافقات تنتهي خلال 30 يومًا", "warn")}${exT("pm_need", "أنشطة تنتظر تصريحًا", "bad")}
       ${exT("pm_valid", "تصاريح سارية", "")}${exT("pm_soon", "تصاريح تنتهي خلال 14 يومًا", "warn")}</div>`);
   const acts = exSec("ex-w12", "الأنشطة", "بالحالة الفعلية المشتقة من التواريخ والموافقة", `${exBar([["قادمة", up, "t1"], ["جارية", run - exN("act_soon"), "ok"], ["تنتهي قريبًا", exN("act_soon"), "warn"], ["منتهية", end, "mute"], ["بلا تاريخ", nod, "bad"]])}
@@ -89,8 +94,9 @@ function vExec(){
   const work = exSec("ex-w6", "المهام وتوزيع عبء العمل", "المهام المفتوحة لكل موظف (عدد فقط)", tk + (wl.length ? `<div class="ex-rows">${wl.map(w => `<button type="button" class="ex-r" data-exgo="task_open">
       <span class="ex-rl">${esc(whoName(w.uid))}</span><span class="ex-rb"><i style="width:${(w.open / maxW * 100).toFixed(1)}%"></i></span><b class="num">${w.open}</b><span class="ex-ro">${w.late ? `<span class="chip bad">${w.late} متأخرة</span>` : ""}</span></button>`).join("")}</div>
       ${exSrc(d.workload_src, " ex-srcb")}` : `<div class="ex-none">لا مهام مفتوحة على الفريق</div>`));
-  const hl = exSec("ex-w12 ex-hl", "صحة النظام", "", `<div class="ex-ts ex-ts2">${exT("health_open", "أحداث مفتوحة", "warn")}${exT("health_crit", "أحداث حرجة", "bad")}</div>`);
-  return `<div class="ex${EX.src ? " ex-show-src" : ""}">${head}<div class="ex-grid">${reqs}${perm}${acts}${fri}${comms}${bot}${work}${rew}${dq}${hl}</div>
+  const hl = !S.admin ? "" : exSec("ex-w12 ex-hl", "صحة النظام", "", `<div class="ex-ts ex-ts2">${exT("health_open", "أحداث مفتوحة", "warn")}${exT("health_crit", "أحداث حرجة", "bad")}</div>`);
+  const cards = [noCo ? "" : reqs, perm, acts, noFri ? "" : fri, noCo ? "" : comms, bot, work, noFri ? "" : rew, dq, hl];
+  return `<div class="ex${EX.src ? " ex-show-src" : ""}">${head}<div class="ex-grid">` + cards.join("") + `</div>
     <p class="ex-foot">كل رقم يُحسب في الخادم على كل السجلات وفق صلاحياتك وقسمك الحالي، واضغط أي رقم لفتح السجلات التي تكوّنه.</p></div>`; }
 
 const _render220 = render;
@@ -98,13 +104,13 @@ render = function(){ if (S.view !== "exec") return _render220.apply(this, argume
   $("#title").textContent = TITLES.exec; const aa = $("#add-act"); if (aa) aa.hidden = true; $("#view").innerHTML = vExec(); if (typeof afterRender === "function") afterRender("exec"); };
 /* مدخل القائمة للمدير بعد «الرئيسية» مباشرة، ولوحة الأوامر، ورابط من صفحة الإحصائيات */
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender220) */
-hookOn("afterRender:chain", function(v){ const nav = $("#nav"); if (!nav || !S.admin) return;
+hookOn("afterRender:chain", function(v){ const nav = $("#nav"); if (!nav || !exCan()) return;
   let b = nav.querySelector('[data-nav="exec"]');
   if (!b) { nav.querySelector('button[data-nav="home"]')?.insertAdjacentHTML("afterend", `<button data-nav="exec"><svg><use href="#i-chart"/></svg><span>لوحة القيادة</span></button>`); b = nav.querySelector('[data-nav="exec"]'); }
   b?.setAttribute("aria-current", v === "exec" ? "page" : "false"); }, "add220:ar1");
 const _vStats220 = vStats;
-vStats = function(){ const h = _vStats220(); return S.admin ? `<div class="panel ex-link"><span>لوحة القيادة التنفيذية: مؤشرات القسم كلها في صفحة واحدة، وكل رقم يفتح سجلاته.</span><button type="button" class="btn btn-primary" data-go="exec">فتح لوحة القيادة</button></div>` + h : h; };
-hookOn("palAll", A0 => { const A = A0; if (S.admin) A.unshift({ g:"الصفحات", t:"لوحة القيادة التنفيذية", s:"مؤشرات القسم للمدير", ic:"i-chart", run:() => go("exec"), txt:"لوحة القيادة التنفيذية مؤشرات المدير رئيس القسم ملخص اداء احصاءات" }); return A; }, "add220:_palAll220");
+vStats = function(){ const h = _vStats220(); return exCan() ? `<div class="panel ex-link"><span>لوحة القيادة التنفيذية: مؤشرات القسم كلها في صفحة واحدة، وكل رقم يفتح سجلاته.</span><button type="button" class="btn btn-primary" data-go="exec">فتح لوحة القيادة</button></div>` + h : h; };
+hookOn("palAll", A0 => { const A = A0; if (exCan()) A.unshift({ g:"الصفحات", t:"لوحة القيادة التنفيذية", s:"مؤشرات القسم للمدير", ic:"i-chart", run:() => go("exec"), txt:"لوحة القيادة التنفيذية مؤشرات المدير رئيس القسم ملخص اداء احصاءات" }); return A; }, "add220:_palAll220");
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-exgo],[data-exrd],[data-exref],[data-exsrc]"); if (!t) return; ev.preventDefault();
   if (t.dataset.exgo !== undefined) { const f = EX_GO[t.dataset.exgo]; return f && f(); }
   if (t.dataset.exrd !== undefined) return exRadar(t.dataset.exrd)();

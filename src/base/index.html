@@ -920,7 +920,7 @@ document.addEventListener("change", ev => {
 });
 $("#menu").addEventListener("click", () => $("#side").classList.toggle("open"));
 $("#add-act").addEventListener("click", () => actForm());
-$("#tab-add").addEventListener("click", () => S.canWrite ? actForm() : toast("صلاحيتك عرض فقط"));
+$("#tab-add").addEventListener("click", () => S.canWrite ? actForm() : tkMgr() ? taskForm() : toast("صلاحيتك عرض فقط"));
 document.querySelector(".main").addEventListener("click", ev => { if ($("#side").classList.contains("open") && !ev.target.closest("#menu")) $("#side").classList.remove("open"); });
 $("#export").addEventListener("click", exportXlsx);
 

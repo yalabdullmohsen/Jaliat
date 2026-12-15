@@ -46,5 +46,5 @@ test("الواجهة: القسم النسائي بصفحات الجاليات ا
   assert.match(w, /S\.me\.dept === "all" \|\| S\.me\.dept === "ctl_com"/);
   assert.match(rd("src/modules/add82.js"), /want = dpOnly\(\) \? dpMe\(\) : jlSec\(\);/);
   assert.match(rd("src/build.py"), /"add199\.js"/);
-  const app = rd("app.js"); assert.ok(app.includes("set_view_dept") && app.includes("التعريف بالإسلام للنساء"));
+  const app = rd("app.js"); assert.ok(app.includes("set_view_dept") && app.includes("التعريف بالإسلام (نساء)"));
 });

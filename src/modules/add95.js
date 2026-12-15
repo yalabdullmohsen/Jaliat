@@ -81,15 +81,18 @@ myWork = function(){ const W = _myWork95(); if (!W) return W; const wait = new S
 
 /* 5) حالة مزامنة وثيقة: آخر مزامنة بالوقت الدقيق، وتحذير بسببه إن تأخرت */
 const WQ_LATE_H = 24;
-function wqSyncInfo(){ const sy = S.wqSync || {}, last = sy.last || null, h = last ? (Date.now() - new Date(last)) / 36e5 : Infinity;
+/* v379: إعداد المزامنة لقسم الجاليات (رجال) وحده؛ بقية الأقسام تُقرأ حالتها من كتبها هي، ولا تحذير بتأخر مزامنة لم تبدأ */
+function wqSyncInfo(){ const other = typeof jlSec === "function" && jlSec() !== "com_m", own = other ? (S.wq || []).reduce((a, w) => (w.synced_at || "") > a ? w.synced_at : a, "") : "";
+  if (other && !own) return { none:true, last:null, late:false, since:"", why:"تظهر كتب القسم هنا بعد ربطه بوثيقة." };
+  const sy = other ? { last:own } : S.wqSync || {}, last = sy.last || null, h = last ? (Date.now() - new Date(last)) / 36e5 : Infinity;
   const late = h > WQ_LATE_H, login = sy.state === "login";
   const since = !last ? "" : h < 1 ? `قبل ${arCount(Math.max(1, Math.round(h * 60)), "دقيقة", { acc:1 })}` : h < 48 ? `قبل ${arCount(Math.round(h), "ساعة", { acc:1 })}` : `قبل ${arCount(Math.floor(h / 24), "يوم", { acc:1 })}`;
   const why = login ? "جلسة وثيقة منتهية: سجّل دخولك في وثيقة ثم اضغط «مزامنة الآن»."
     : !last ? "لم تصل أي بيانات من وثيقة بعد." : late ? "لم تصل بيانات من وثيقة: افتح وثيقة على هذا الجهاز أو أي جهاز عليه جسر إنجاز، ثم اضغط «مزامنة الآن»." : "";
   return { last, late:late || login, since, why }; }
-function wqSyncLine(){ const I = wqSyncInfo();
+function wqSyncLine(){ const I = wqSyncInfo(); if (I.none) return `<span class="wqsy">وثيقة غير مربوطة بهذا القسم بعد</span>`;
   return `<span class="wqsy ${I.late ? "late" : "ok"}">${I.late ? "⚠ لم تتم المزامنة" : "✓ آخر مزامنة"}${I.last ? `: ${I.since} (${esc(fmtTime(I.last))})` : ""}</span>`; }
-function wqSyncCard(){ if (!S.canWrite) return ""; const I = wqSyncInfo();
+function wqSyncCard(){ if (!S.canWrite) return ""; const I = wqSyncInfo(); if (I.none) return "";
   return `<div class="panel wqsy-card ${I.late ? "late" : ""}"><div class="panel-b"><div><b>وثيقة</b> ${wqSyncLine()}${I.why ? `<span class="s">${esc(I.why)}</span>` : ""}</div>
     <div class="br-acts">${I.late ? `<button type="button" class="btn" data-ext="${WATHEQA}">فتح وثيقة</button>` : ""}<button type="button" class="btn btn-ghost" data-go="watheqa">صفحة وثيقة</button></div></div></div>`; }
 const _vHome95 = vHome;

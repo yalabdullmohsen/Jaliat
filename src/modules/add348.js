@@ -15,10 +15,13 @@ function sec348Mount(){
   }
   const top = $("header.top"); if (!top) return;
   let chip = $("#sec348"); if (!chip) { top.querySelector("#title")?.insertAdjacentHTML("afterend", `<span id="sec348" class="sec348"></span>`); chip = $("#sec348"); }
-  if (chip && chip.dataset.sec !== sec) { chip.dataset.sec = sec; chip.textContent = JL_NAMES[sec]; chip.title = SEC348_HINT[sec] || ""; }
+  if (chip && chip.dataset.sec !== sec) { chip.dataset.sec = sec; chip.textContent = S.canWrite ? JL_NAMES[sec] : JL_NAMES[sec].replace(" ورعاية المهتدين وطلبة البعوث", "") + " · عرض فقط"; chip.title = SEC348_HINT[sec] || ""; }
+  const ro = $("#ro"); if (ro) ro.hidden = true;   /* «عرض فقط» صارت في شريحة القسم وشريطه */
   /* للجوال: شريط تحت الرأس بعرض الشاشة (الشريحة في الرأس تضيق) */
   let bar = $("#sec348m"); if (!bar) { top.insertAdjacentHTML("afterend", `<div id="sec348m" class="sec348m"></div>`); bar = $("#sec348m"); }
-  if (bar && bar.dataset.sec !== sec) { bar.dataset.sec = sec; bar.innerHTML = `<i aria-hidden="true"></i>أنت في: <b>${esc(SEC348_HINT[sec] || JL_NAMES[sec])}</b>`; }
+  if (bar && bar.dataset.sec !== sec) { bar.dataset.sec = sec; bar.innerHTML = `<i aria-hidden="true"></i>أنت في: <b>${esc(SEC348_HINT[sec] || JL_NAMES[sec])}</b>${S.canWrite ? "" : `<em>عرض فقط</em>`}`; }
+  /* v379: لا زر «إضافة» في شريط الجوال لمن لا يكتب؛ ومن يسند المهام يفتح له إسناد مهمة */
+  const add = $("#tab-add"); if (add && !S.canWrite) { const mgr = typeof tkMgr === "function" && tkMgr(); add.hidden = !mgr; const n = [...add.childNodes].find(x => x.nodeType === 3 && x.textContent.trim()); if (mgr && n) n.textContent = "إسناد مهمة"; }
 }
 hookOn("afterRender:pre", function(){ sec348Mount(); }, "add348:sec");
 const _start348 = start;

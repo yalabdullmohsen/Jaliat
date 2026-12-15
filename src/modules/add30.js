@@ -10,10 +10,10 @@ const _taskForm30 = taskForm;
 taskForm = function(id, preset){ _taskForm30(id, preset); const t = id && S.tasks.find(x => x.id === id); if (!t) return;
   const mine = t.assignee === S.me.id;
   $(".drawer-b")?.insertAdjacentHTML("beforeend", `<div class="rq-sec tkr"><b>${ei("chat")}الردود على المهمة</b>
-    ${t.waiting === "mgr" ? `<div class="check warn"><b>${ei("hand")}${mine ? "طلبك وصل لرئيس القسم، بانتظار رده" : `${esc(pname(t.assignee))} يحتاج منك شيئًا لإكمال المهمة`}</b></div>` : ""}
+    ${t.waiting === "mgr" ? `<div class="check warn"><b>${ei("hand")}${mine ? `طلبك وصل إلى ${esc(pname(t.assigner))}، بانتظار الرد` : `${esc(pname(t.assignee))} يحتاج منك شيئًا لإكمال المهمة`}</b></div>` : ""}
     <div class="tkr-l" id="tkr-l">${tkrHTML(id)}</div>
     ${mine ? `<div class="tkr-q">${TKR_Q.map(q => `<button type="button" class="chip" data-tkrq="${esc(q)}">${esc(q)}</button>`).join("")}</div>` : ""}
-    <textarea class="f" id="tkr-in" rows="2" placeholder="${mine ? "اكتب ردك، أو ما تحتاجه من رئيس القسم لإكمال المهمة…" : "اكتب ردك على الموظف…"}"></textarea>
+    <textarea class="f" id="tkr-in" rows="2" placeholder="${mine ? "اكتب ردك، أو ما تحتاجه ممن أسندها لإكمال المهمة…" : "اكتب ردك على الموظف…"}"></textarea>
     <div class="br-acts">${mine ? `<button type="button" class="btn btn-primary" data-tkrsend="need">${ei("hand")}أحتاج هذا لإكمال المهمة</button><button type="button" class="btn" data-tkrsend="reply">إرسال رد</button>` : `<button type="button" class="btn btn-primary" data-tkrsend="reply">إرسال الرد</button>`}</div></div>`);
   tkrLoad(id);
 };
@@ -22,7 +22,7 @@ async function tkrSend(kind){ const id = S.form?.id, i = $("#tkr-in"), body = i?
   const { data, error } = await sb.from("task_replies").insert({ task_id:id, kind, body }).select().single(); b.forEach(x => x.disabled = false);
   if (error) return writeFail(error); i.value = ""; (S.tkr[id] = S.tkr[id] || []).some(r => r.id === data.id) || S.tkr[id].push(data); tkrPaint(id);
   const t = S.tasks.find(x => x.id === id); if (t) t.waiting = kind === "need" ? "mgr" : t.assignee === S.me.id ? t.waiting : null;
-  toast(kind === "need" ? "وصل طلبك لرئيس القسم مع إشعار" : `وصل ردك لـ ${pname(t?.assignee === S.me.id ? t.assigner : t?.assignee)}`);
+  toast(kind === "need" ? `وصل طلبك إلى ${pname(t?.assigner)} مع إشعار` : `وصل ردك لـ ${pname(t?.assignee === S.me.id ? t.assigner : t?.assignee)}`);
 }
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return; const D = t.dataset;
   if (D.tkrsend) return tkrSend(D.tkrsend);
@@ -32,5 +32,5 @@ let tkrCh = null;
 hookOn("boot9", () => { if (tkrCh) sb.removeChannel(tkrCh);
   tkrCh = sb.channel("tkr").on("postgres_changes", { event:"INSERT", schema:"public", table:"task_replies" }, p => { const r = p.new, L = S.tkr[r.task_id]; if (L && !L.some(x => x.id === r.id)) { L.push(r); tkrPaint(r.task_id); } }).subscribe(); }, "add30:_boot9tkr30");
 const _taskCard30 = taskCard;
-taskCard = function(t, mgr){ const h = _taskCard30(t, mgr); return t.waiting === "mgr" && t.status !== "منجزة" ? h.replace('</div>\n    <b>', `<span class="chip warn">${ei("hand")}${mgr ? "يحتاج ردك" : "بانتظار رد الرئيس"}</span></div>\n    <b>`) : h; };
-hookOn("priorities", P0 => { const P = P0; if (S.admin) { const L = (S.tasks || []).filter(t => t.waiting === "mgr" && t.status !== "منجزة"); if (L.length) P.push({ w:96, k:"warn", t:`${arCount(L.length, "مهمة")} يحتاج فيها الموظف ردك لإكمالها`, s:L.slice(0, 3).map(t => `${pname(t.assignee)}: ${t.title}`).join("، "), act:{ go:"tasks", l:"افتح المهام" } }); } return P.sort((a, b) => b.w - a.w); }, "add30:_prio30");
+taskCard = function(t, mgr){ const h = _taskCard30(t, mgr); return t.waiting === "mgr" && t.status !== "منجزة" ? h.replace('</div>\n    <b>', `<span class="chip warn">${ei("hand")}${mgr ? "يحتاج ردك" : "بانتظار الرد"}</span></div>\n    <b>`) : h; };
+hookOn("priorities", P0 => { const P = P0; if (tkMgr()) { const L = (S.tasks || []).filter(t => t.waiting === "mgr" && t.status !== "منجزة"); if (L.length) P.push({ w:96, k:"warn", t:`${arCount(L.length, "مهمة")} يحتاج فيها الموظف ردك لإكمالها`, s:L.slice(0, 3).map(t => `${pname(t.assignee)}: ${t.title}`).join("، "), act:{ go:"tasks", l:"افتح المهام" } }); } return P.sort((a, b) => b.w - a.w); }, "add30:_prio30");

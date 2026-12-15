@@ -126,17 +126,22 @@ function taskCard(t, mgr){
     <b>${esc(t.title)}</b>${t.details ? `<span class="s">${esc(t.details.slice(0, 120))}</span>` : ""}
     ${tkTrack(t, true)}<span class="s">${mgr ? `${icon("i-users", 13)} ${esc(pname(t.assignee))} · ` : `من ${esc(pname(t.assigner))} · `}${t.due ? `الموعد ${fmt(t.due)}` : "بدون موعد"}${t.done_at ? ` · أُنجزت ${fmt(t.done_at.slice(0, 10))}` : ""}</span></button>`;
 }
+/* v379 (قرار يوسف 15/12/2026): يسند المهام ويتابعها رئيس القسم ومن مُنح «إضافة مهمة» (المراقبة)؛ والموظف ينفّذ. الخادم يفرض ذلك (task_can).
+   المكلّفون موظفو القسم المفتوح فقط، لأن مهمة قسم آخر لا تظهر لموظفها (tasks_assign_guard). */
+function tkMgr(op){ return !!S.admin || (S.perms || []).includes(op || "task_add"); }
+function tkPeople(keep){ const sec = typeof jlSec === "function" ? jlSec() : "com_m", wide = S.me?.dept === "all" || String(S.me?.dept || "").startsWith("ctl_");
+  return S.profiles.filter(p => p.id === keep || (p.active && !p._ext && p.role !== "viewer" && (!wide || (p.dept || "com_m") === sec || (sec === "com_m" && p.dept === "all" && p.role === "admin")))); }
 function vTasks(){
-  const me = S.me.id, tab = S.f.tkt || (S.admin ? "team" : "mine");
+  const me = S.me.id, tab = S.f.tkt || (tkMgr() ? "team" : "mine");
   const mine = S.tasks.filter(t => t.assignee === me), open = mine.filter(t => TK_OPEN.includes(t.status)), done = mine.filter(t => t.status === "منجزة").sort((a, b) => (b.done_at || "").localeCompare(a.done_at || ""));
   const seg = `<div class="seg">${S.me ? `<button type="button" data-tkt="team" class="${tab === "team" ? "on" : ""}">مهام الفريق</button><button type="button" data-tkt="ach" class="${tab === "ach" ? "on" : ""}">سجل إنجاز الموظفين</button>` : ""}<button type="button" data-tkt="mine" class="${tab === "mine" ? "on" : ""}">مهامي <span class="num">${open.length}</span></button><button type="button" data-tkt="mydone" class="${tab === "mydone" ? "on" : ""}">إنجازاتي <span class="num">${done.length}</span></button></div>`;
-  const bar = `<div class="toolbar">${seg}${S.admin ? `<button class="btn btn-primary" type="button" data-tknew>${icon("i-plus")} إسناد مهمة</button>` : ""}</div>`;
+  const bar = `<div class="toolbar">${seg}${tkMgr() ? `<button class="btn btn-primary" type="button" data-tknew>${icon("i-plus")} إسناد مهمة</button>` : ""}</div>`;
   if (tab === "mine") return bar + `<div class="kpis"><div class="kpi"><span>مهام مفتوحة</span><b>${open.length}</b></div><div class="kpi" style="--k:var(--bad)"><span>متأخرة</span><b>${open.filter(late).length}</b></div><div class="kpi" style="--k:var(--ok)"><span>منجزة هذا الشهر</span><b>${done.filter(t => (t.done_at || "").slice(0, 7) === TODAY.slice(0, 7)).length}</b></div><div class="kpi"><span>نسبة الإنجاز في الموعد</span><b>${done.length ? Math.round(done.filter(onTime).length * 100 / done.length) : 0}%</b></div></div>
     <div class="tk-grid">${open.sort((a, b) => (a.due || "9").localeCompare(b.due || "9")).map(t => taskCard(t)).join("") || `<div class="empty">لا توجد مهام مفتوحة عليك ✓</div>`}</div>`;
   if (tab === "mydone") return bar + achList(done, false);
-  const team = S.profiles.filter(p => p.active);
+  const team = tkPeople();
   if (tab === "team") { const L = S.tasks.filter(t => !["منجزة", "ملغاة"].includes(t.status));
-    return bar + `<div class="tk-cols">${team.map(p => { const T = L.filter(t => t.assignee === p.id); return `<div class="panel tk-col"><div class="panel-h"><h3>${esc(p.name || p.username)}</h3><span class="chip">${T.length}</span>${T.some(late) ? `<span class="chip bad">${T.filter(late).length} متأخرة</span>` : ""}<button type="button" class="btn btn-ghost" data-tknew="${p.id}" title="إسناد مهمة">${icon("i-plus")}</button></div><div class="tk-list">${T.map(t => taskCard(t, false)).join("") || `<div class="empty s">لا توجد مهام مفتوحة</div>`}</div></div>`; }).join("")}</div>${tkDoneSec()}`; }
+    return bar + `<div class="tk-cols">${team.map(p => { const T = L.filter(t => t.assignee === p.id); return `<div class="panel tk-col"><div class="panel-h"><h3>${esc(p.name || p.username)}</h3><span class="chip">${T.length}</span>${T.some(late) ? `<span class="chip bad">${T.filter(late).length} متأخرة</span>` : ""}${tkMgr() ? `<button type="button" class="btn btn-ghost" data-tknew="${p.id}" title="إسناد مهمة" aria-label="إسناد مهمة إلى ${esc(p.name || p.username)}">${icon("i-plus")}</button>` : ""}</div><div class="tk-list">${T.map(t => taskCard(t, false)).join("") || `<div class="empty s">لا توجد مهام مفتوحة</div>`}</div></div>`; }).join("")}</div>${tkDoneSec()}`; }
   /* achievements for the head of section */
   const ym = S.f.tkm || ""; const rows = team.map(p => { const T = S.tasks.filter(t => t.assignee === p.id && (!ym || (t.created_at || "").startsWith(ym) || (t.done_at || "").startsWith(ym))); const D = T.filter(t => t.status === "منجزة");
     return { p, all:T.length, done:D.length, ontime:D.filter(onTime).length, open:T.filter(t => TK_OPEN.includes(t.status)).length, late:T.filter(late).length }; });
@@ -153,8 +158,9 @@ function achList(L, mgr, who){
 }
 function taskForm(id, preset){
   const t = id ? S.tasks.find(x => x.id === id) : null; if (id && !t) return toast("المهمة غير متاحة لك");
-  const mgr = S.admin, mine = t && t.assignee === S.me.id; S.form = { kind:"task", id:id || null, link:preset?.link || "" };
-  const people = S.profiles.filter(p => p.active);
+  const mgr = t ? tkMgr("task_edit") || (tkMgr() && t.assigner === S.me.id) : tkMgr(), mine = t && t.assignee === S.me.id; S.form = { kind:"task", id:id || null, link:preset?.link || "" };
+  if (!t && !mgr) return toast("إسناد المهام لرئيس القسم أو المراقبة");
+  const people = tkPeople(t?.assignee);
   const ro = mgr ? "" : " disabled";
   openDrawer(t ? `المهمة م-${t.no}` : "إسناد مهمة جديدة", `
     ${fld("tk-title", "المهمة", `<input class="f" id="tk-title" value="${esc(t?.title || preset?.title || "")}" placeholder="مثال: مراجعة موافقات الجالية الفلبينية"${ro}>`)}
@@ -165,7 +171,7 @@ function taskForm(id, preset){
       ${mgr ? fld("tk-st", "الحالة", `<select class="f" id="tk-st">${TK_ST.map(s => `<option${s === t.status ? " selected" : ""}>${s}</option>`).join("")}</select>`) : `<input type="hidden" id="tk-st" value="${esc(t.status)}">`}
       ${fld("tk-note", "ملاحظة الإنجاز", `<textarea class="f" id="tk-note" rows="2" placeholder="ماذا تم؟"${mine || mgr ? "" : " disabled"}>${esc(t.done_note || "")}</textarea>`)}
       <span class="hint">أسندها ${esc(pname(t.assigner))}، ${fmtTime(t.created_at)}</span></div>` : ""}`,
-    `${t && (mine || mgr) && !["منجزة", "ملغاة"].includes(t.status) ? `<button class="btn btn-done" data-tkdone>${ei("check")}تم الإنجاز</button>` : ""}${t && t.status === "منجزة" ? `<b class="tk-isdone">${ei("check")}منجزة${t.done_at ? " · " + fmt(t.done_at.slice(0, 10)) : ""}</b>` : ""}${t && mine && t.status === "جديدة" ? `<button class="btn btn-primary" data-tkstep="تم الاستلام">${ei("inbox")}استلمت المهمة</button>` : ""}${t && mine && ["جديدة", "تم الاستلام"].includes(t.status) ? `<button class="btn" data-tkstep="قيد التنفيذ">${ei("hourglass")}بدأت التنفيذ</button>` : ""}${mgr || (mine && t?.status === "منجزة") ? `<button class="btn ${t ? "" : "btn-primary"}" data-tksave>${t ? "حفظ" : "إسناد المهمة"}</button>` : ""}${t && mgr ? `<button class="btn btn-ghost bad-t" data-tkdel>حذف</button>` : ""}<button class="btn btn-ghost" data-close>إغلاق</button>`);
+    `${t && (mine || mgr) && !["منجزة", "ملغاة"].includes(t.status) ? `<button class="btn btn-done" data-tkdone>${ei("check")}تم الإنجاز</button>` : ""}${t && t.status === "منجزة" ? `<b class="tk-isdone">${ei("check")}منجزة${t.done_at ? " · " + fmt(t.done_at.slice(0, 10)) : ""}</b>` : ""}${t && mine && t.status === "جديدة" ? `<button class="btn btn-primary" data-tkstep="تم الاستلام">${ei("inbox")}استلمت المهمة</button>` : ""}${t && mine && ["جديدة", "تم الاستلام"].includes(t.status) ? `<button class="btn" data-tkstep="قيد التنفيذ">${ei("hourglass")}بدأت التنفيذ</button>` : ""}${mgr || (mine && t?.status === "منجزة") ? `<button class="btn ${t ? "" : "btn-primary"}" data-tksave>${t ? "حفظ" : "إسناد المهمة"}</button>` : ""}${t && tkMgr("task_del") ? `<button class="btn btn-ghost bad-t" data-tkdel>حذف</button>` : ""}<button class="btn btn-ghost" data-close>إغلاق</button>`);
   if (t && mine && !t.seen_at) { t.seen_at = new Date().toISOString(); sb.from("tasks").update({ seen_at:t.seen_at }).eq("id", t.id).then(() => {}); }
 }
 async function taskSave(done){
@@ -174,10 +180,11 @@ async function taskSave(done){
     if (S.form?.link) row.link = S.form.link;
     const { data, error } = await sb.from("tasks").insert(row).select(); if (error) return writeFail(error); S.tasks = [...(data || []), ...S.tasks]; closeDrawer(); render(); return toast(`أُسندت المهمة إلى ${pname(row.assignee)} ووصله إشعار`); }
   const t = S.tasks.find(x => x.id === id); const up = { status:typeof done === "string" ? done : done ? "منجزة" : v("tk-st") || t.status, done_note:$("#tk-note")?.value.trim() || "" };
-  if (S.admin && !v("tk-title")) { $("#tk-title")?.focus(); return toast("اكتب المهمة"); }   /* v252: لا تُحفظ مهمة قائمة بعنوان فارغ */
-  if (S.admin) Object.assign(up, { title:v("tk-title"), details:v("tk-det"), assignee:v("tk-who"), due:v("tk-due") || null, prio:v("tk-prio") || t.prio });
+  const ed = tkMgr("task_edit") || (tkMgr() && t.assigner === S.me.id);
+  if (ed && !v("tk-title")) { $("#tk-title")?.focus(); return toast("اكتب المهمة"); }   /* v252: لا تُحفظ مهمة قائمة بعنوان فارغ */
+  if (ed) Object.assign(up, { title:v("tk-title"), details:v("tk-det"), assignee:v("tk-who"), due:v("tk-due") || null, prio:v("tk-prio") || t.prio });
   const { data, error } = await sb.from("tasks").update(up).eq("id", id).select(); if (error) return writeFail(error);
-  if (data?.[0]) Object.assign(t, data[0]); if (up.status === "منجزة") ntfRead(S.ntf.filter(n => !n.read_at && n.link === `#task:${id}`).map(n => n.id)); closeDrawer(); render(); navBadge(); toast(up.status === "منجزة" && t.assignee === S.me.id ? "أحسنت! أُضيفت لسجل إنجازك ✓" : up.status === "تم الاستلام" ? "تم، وصل لرئيس القسم أنك استلمت المهمة" : up.status === "قيد التنفيذ" ? "تم، وصل لرئيس القسم أنك بدأت التنفيذ" : "حُفظت المهمة");
+  if (data?.[0]) Object.assign(t, data[0]); if (up.status === "منجزة") ntfRead(S.ntf.filter(n => !n.read_at && n.link === `#task:${id}`).map(n => n.id)); closeDrawer(); render(); navBadge(); toast(up.status === "منجزة" && t.assignee === S.me.id ? "أحسنت! أُضيفت لسجل إنجازك ✓" : up.status === "تم الاستلام" ? `تم، وصل إلى ${pname(t.assigner)} أنك استلمت المهمة` : up.status === "قيد التنفيذ" ? `تم، وصل إلى ${pname(t.assigner)} أنك بدأت التنفيذ` : "حُفظت المهمة");
 }
 function tkXlsx(){ if (!window.XLSX) return toast("مكتبة إكسل لم تُحمّل");
   const rows = S.tasks.map(t => ({ "الرقم":"م-" + t.no, "المهمة":t.title, "المكلّف":pname(t.assignee), "أسندها":pname(t.assigner), "الأولوية":t.prio, "الحالة":t.status, "الموعد":t.due || "", "تاريخ الإسناد":(t.created_at || "").slice(0, 10), "تاريخ الإنجاز":(t.done_at || "").slice(0, 10), "في الموعد":t.status === "منجزة" ? (onTime(t) ? "نعم" : "لا") : "", "ملاحظة الإنجاز":t.done_note || "" }));
@@ -189,12 +196,12 @@ PRIME_MSG = PRIME_MSG.replace("مثال:", `- {"op":"add_task","to":"اسم ال
 const _describe14 = describe; describe = function(a){ if (a.op === "add_task") return ["إسناد مهمة", `${a.to || ""}، ${a.title || ""}${a.due ? "، " + fmt(a.due) : ""}`, "gold"]; return _describe14(a); };
 const _runAction14 = runAction;
 runAction = async function(a){ if (a.op !== "add_task") return _runAction14(a);
-  if (!S.admin) throw new Error("إسناد المهام لرئيس القسم فقط"); const k = nkey(a.to || ""); const p = S.profiles.find(x => nkey(x.name || "") === k || nkey(x.username || "") === k) || S.profiles.find(x => k && (nkey(x.name || "").includes(k) || k.includes(nkey(x.name || "x"))));
+  if (!tkMgr()) throw new Error("إسناد المهام لرئيس القسم أو المراقبة"); const k = nkey(a.to || ""); const p = S.profiles.find(x => nkey(x.name || "") === k || nkey(x.username || "") === k) || S.profiles.find(x => k && (nkey(x.name || "").includes(k) || k.includes(nkey(x.name || "x"))));
   if (!p) throw new Error(`الموظف «${a.to}» غير موجود`); const { data, error } = await sb.from("tasks").insert({ title:a.title || "مهمة", details:a.details || "", assignee:p.id, due:a.due || null, prio:PRIO.includes(a.prio) ? a.prio : "متوسطة" }).select(); if (error) throw error; S.tasks = [...(data || []), ...S.tasks]; return `أُسندت المهمة إلى ${p.name || p.username}`; };
 const _sysMd14 = sysMarkdown; sysMarkdown = function(){ let out = _sysMd14(); out += `\n\n## الموظفون (لإسناد المهام)\n${S.profiles.filter(p => p.active).map(p => `- ${p.name || p.username} (${p.role === "admin" ? "مدير" : p.role === "editor" ? "محرر" : "مشاهد"})`).join("\n")}`;
   const T = S.tasks.filter(t => TK_OPEN.includes(t.status)); if (T.length) out += `\n\n## المهام المفتوحة (${T.length})\n| الرقم | المهمة | المكلّف | الموعد | الحالة |\n|---|---|---|---|---|\n` + T.map(t => `| م-${t.no} | ${t.title.replace(/\|/g, "/")} | ${pname(t.assignee)} | ${t.due ? fmt(t.due) : "—"} | ${t.status}${late(t) ? " (متأخرة)" : ""} |`).join("\n"); return out; };
 const _alerts14 = alerts; alerts = function(){ const A = _alerts14(); const mine = S.tasks.filter(t => t.assignee === S.me?.id && TK_OPEN.includes(t.status)); if (mine.length) A.unshift({ k:mine.some(late) ? "bad" : "gold", t:`${arCount(mine.length, "مهمة", { adj:"مفتوح" })} عليك${mine.some(late) ? ` (${mine.filter(late).length} متأخرة)` : ""}`, go:"tasks" }); return A; };
-hookOn("palAll", A0 => { const A = A0; if (S.admin) A.unshift({ g:"إجراءات", t:"إسناد مهمة لموظف", s:"", ic:"i-plus", run:() => taskForm(), txt:"مهمه اسناد تكليف موظف" }); A.unshift({ g:"إجراءات", t:"مهامي وإنجازاتي", s:"", ic:"i-list", run:() => go("tasks"), txt:"مهامي انجازاتي مهام" });
+hookOn("palAll", A0 => { const A = A0; if (tkMgr()) A.unshift({ g:"إجراءات", t:"إسناد مهمة لموظف", s:"", ic:"i-plus", run:() => taskForm(), txt:"مهمه اسناد تكليف موظف" }); A.unshift({ g:"إجراءات", t:"مهامي وإنجازاتي", s:"", ic:"i-list", run:() => go("tasks"), txt:"مهامي انجازاتي مهام" });
   for (const t of S.tasks.slice(0, 150)) A.push({ g:"المهام", t:`م-${t.no} ${t.title}`, s:[t.status, pname(t.assignee)].join(" · "), ic:"i-list", run:() => { go("tasks"); taskForm(t.id); }, txt:[t.title, t.details, pname(t.assignee), t.no].join(" ") }); return A; }, "add14:_palAll14");
 
 /* =============== Copilot bridge card: only for devices that don't have it =============== */
@@ -263,7 +270,7 @@ function linkBtn(l){ const k = String(l).replace(/^#/, "").split(":")[0]; return
 
 /* ---------- create tasks from problems (conflicts, approvals, requests) ---------- */
 function taskFrom(kind, id){
-  if (!S.admin) return toast("إسناد المهام لرئيس القسم");
+  if (!tkMgr()) return toast("إسناد المهام لرئيس القسم أو المراقبة");
   if (kind === "cf") { const e = S.byId.get(id); if (!e) return; const others = e.cf.map(c => `#${c.o.n} (${c.k === "lect" ? "نفس المحاضر" : "نفس المسجد"}، ${c.o.mosName}، ${daysText(c.o)} ${c.o.time || ""})`).join("، ");
     return taskForm(null, { title:`حل تعارض النشاط #${e.n} مع ${e.cf.map(c => "#" + c.o.n).join("، ")}`, details:`النشاط #${e.n}: ${e.comm}، ${e.mosName}، ${daysText(e)} ${e.time || ""}، ${e.lect || ""}\nيتعارض مع: ${others}\nالمطلوب: التنسيق مع المنسق وتعديل الوقت أو المكان أو المحاضر.`, due:addDays(TODAY, 3), link:`#act:${id}` }); }
   if (kind === "doc") { const d = docBy[id]; if (!d) return; return taskForm(null, { title:`تجديد الموافقة ${d.no}، ${d.comm || ""}`, details:`الموافقة تنتهي ${fmt(d.end)} وعليها ${arCount(S.E.filter(e => e.doc === d.no && e.live).length, "نشاط")}.\nالمطلوب: إعداد كتاب التجديد في وثيقة ومتابعته.`, due:d.end && d.end > TODAY ? addDays(d.end, -3) : addDays(TODAY, 2), link:`#doc:${d.no}` }); }
@@ -273,7 +280,7 @@ function cfPairs(){ const seen = new Set(), out = []; for (const e of S.E) for (
 const cfTasked = key => S.tasks.some(t => TK_OPEN.includes(t.status) && new RegExp(`#${key.split("-")[0]}\\b`).test(t.title) && new RegExp(`#${key.split("-")[1]}\\b`).test(t.title));
 function cfBulk(){
   const P = cfPairs(); S.form = { kind:"cfbulk" };
-  const people = S.profiles.filter(p => p.active);
+  const people = tkPeople();
   openDrawer(`إسناد مهام حل التعارضات (${P.length})`, `
     <div class="g2">${fld("cf-who", "إسناد إلى", `<select class="f" id="cf-who">${people.map(p => `<option value="${p.id}">${esc(p.name || p.username)}</option>`).join("")}</select>`)}${fld("cf-due", "الموعد", `<input class="f" type="date" id="cf-due" value="${addDays(TODAY, 3)}">`)}</div>
     <div class="list ocr-list">${P.map((x, i) => { const done = cfTasked(x.key); return `<label class="li"><input type="checkbox" data-cfi="${i}"${done ? "" : " checked"}><span><b>#${x.a.n} ↔ #${x.b.n}</b>، ${x.k === "lect" ? "نفس المحاضر" : "نفس المسجد"}<br><span class="s">${esc([x.a.mosName, daysText(x.a), x.a.time].join(" · "))} / ${esc([x.b.mosName, daysText(x.b), x.b.time].join(" · "))}</span></span>${done ? `<span class="chip ok">عليه مهمة</span>` : ""}</label>`; }).join("") || `<div class="empty">لا توجد تعارضات جارية ✓</div>`}</div>`,
@@ -289,19 +296,19 @@ async function cfCreate(){
 }
 /* buttons on activity / approval / request forms */
 const _actForm14 = actForm;
-actForm = function(id, preset){ _actForm14(id, preset); const e = id && S.byId.get(id); if (!e || !S.admin || S.form?.kind !== "act") return;
+actForm = function(id, preset){ _actForm14(id, preset); const e = id && S.byId.get(id); if (!e || !tkMgr() || S.form?.kind !== "act") return;
   if (e.cf.length) $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<div class="check bad"><b>هذا النشاط عليه ${e.cf.length} تعارض</b><span class="br-acts"><button type="button" class="btn btn-primary" data-tkfrom="cf|${esc(id)}">إسناد مهمة لحل التعارض</button></span></div>`); };
 const _listForm14 = listForm;
-listForm = function(kind, key){ _listForm14(kind, key); if (kind === "doc" && S.admin && docBy[key]) $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost" type="button" data-tkfrom="doc|${esc(key)}">إسناد مهمة تجديد</button>`); };
+listForm = function(kind, key){ _listForm14(kind, key); if (kind === "doc" && tkMgr() && docBy[key]) $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost" type="button" data-tkfrom="doc|${esc(key)}">إسناد مهمة تجديد</button>`); };
 
 /* v353: إسناد الطلب صار من «مسار الطلب» (المسؤول عن الطلب، add340)، فلا زر «إسناد مهمة متابعة» مكرر هنا. */
 const _vTasks14 = vTasks;
-vTasks = function(){ let h = _vTasks14(); if (S.admin) { const n = cfPairs().filter(x => !cfTasked(x.key)).length; h = h.replace(`${icon("i-plus")} إسناد مهمة</button>`, `${icon("i-plus")} إسناد مهمة</button><button class="btn" type="button" data-tkcf>${ei("warn")}إسناد التعارضات${n ? ` <span class="chip bad">${n}</span>` : ""}</button>`); } return h; };
+vTasks = function(){ let h = _vTasks14(); if (tkMgr()) { const n = cfPairs().filter(x => !cfTasked(x.key)).length; if (n) h = h.replace(`${icon("i-plus")} إسناد مهمة</button>`, `${icon("i-plus")} إسناد مهمة</button><button class="btn" type="button" data-tkcf>${ei("warn")}إسناد التعارضات<span class="chip bad">${esc(n)}</span></button>`); } return h; };
 /* the head of section can route anything to the concerned employee */
 const linkedTask = l => S.tasks.find(t => t.link === l && TK_OPEN.includes(t.status));
 const _taskFrom2 = taskFrom;
 taskFrom = function(kind, id){
-  if (!S.admin) return toast("إسناد المهام لرئيس القسم");
+  if (!tkMgr()) return toast("إسناد المهام لرئيس القسم أو المراقبة");
   if (kind === "act") { const e = S.byId.get(id); if (!e) return; return taskForm(null, { title:`متابعة النشاط #${e.n}، ${e.comm || ""}`, details:`${e.type}، ${e.mosName}، ${daysText(e)} ${e.time || ""}، ${e.lect || ""}\nالمطلوب: `, due:addDays(TODAY, 3), link:`#act:${id}` }); }
   if (kind === "bk") { const b = S.bks.find(x => x.id === id); if (!b) return; return taskForm(null, { title:`تجهيز ${hallName(b.hall)}، ${fmt(b.day)}`, details:`${b.data?.title || ""}، من ${t12(b.t_from)} إلى ${t12(b.t_to)}${(b.data?.equip || []).length ? "\nالتجهيزات: " + b.data.equip.join("، ") : ""}`, due:addDays(b.day, -1) < TODAY ? TODAY : addDays(b.day, -1), link:`#bk:${id}` }); }
   if (kind === "note") { const n = S.notes.get(id); if (!n) return; return taskForm(null, { title:n.title || "متابعة ملاحظة", details:n.body || "", due:addDays(TODAY, 3), link:`#note:${id}` }); }
@@ -309,12 +316,12 @@ taskFrom = function(kind, id){
 };
 const assignedChip = l => { const t = linkedTask(l); return t ? `<span class="chip t1">مسندة إلى ${esc(pname(t.assignee))}</span>` : ""; };
 const _actForm14c = actForm;
-actForm = function(id, preset){ _actForm14c(id, preset); if (!id || !S.admin || S.form?.kind !== "act") return; const t = linkedTask(`#act:${id}`);
+actForm = function(id, preset){ _actForm14c(id, preset); if (!id || !tkMgr() || S.form?.kind !== "act") return; const t = linkedTask(`#act:${id}`);
   $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", t ? `<button class="btn btn-ghost" type="button" data-task="${t.id}">مسندة إلى ${esc(pname(t.assignee))}</button>` : `<button class="btn btn-ghost" type="button" data-tkfrom="act|${esc(id)}">${icon("i-users")} إسناد</button>`); };
 const _bkForm14 = bkForm;
-bkForm = function(id, preset){ _bkForm14(id, preset); if (!id || !S.admin) return; const t = linkedTask(`#bk:${id}`); $(".rq-tools")?.insertAdjacentHTML("afterbegin", t ? `<button type="button" class="btn" data-task="${t.id}">مسندة إلى ${esc(pname(t.assignee))}</button>` : `<button type="button" class="btn" data-tkfrom="bk|${esc(id)}">إسناد مهمة تجهيز</button>`); };
+bkForm = function(id, preset){ _bkForm14(id, preset); if (!id || !tkMgr()) return; const t = linkedTask(`#bk:${id}`); $(".rq-tools")?.insertAdjacentHTML("afterbegin", t ? `<button type="button" class="btn" data-task="${t.id}">مسندة إلى ${esc(pname(t.assignee))}</button>` : `<button type="button" class="btn" data-tkfrom="bk|${esc(id)}">إسناد مهمة تجهيز</button>`); };
 const _noteForm14 = noteForm;
-noteForm = function(id){ _noteForm14(id); if (!id || !S.admin) return; $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost" type="button" data-tkfrom="note|${esc(id)}">${icon("i-users")} إسناد كمهمة</button>`); };
+noteForm = function(id){ _noteForm14(id); if (!id || !tkMgr()) return; $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost" type="button" data-tkfrom="note|${esc(id)}">${icon("i-users")} إسناد كمهمة</button>`); };
 const _vInbox14b = vInbox;
 vInbox = function(){ let h = _vInbox14b(); for (const r of S.reqs) { const c = assignedChip(`#req:${r.id}`); if (c) h = h.replace(`data-rq="${r.id}"><div class="rq-h">`, `data-rq="${r.id}"><div class="rq-h">${c}`); } return h; };
 const _reqForm14c = reqForm;

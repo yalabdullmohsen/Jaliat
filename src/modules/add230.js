@@ -21,7 +21,7 @@ function wsTasks(){ const me = S.me?.id; if (!me || typeof TK_OPEN === "undefine
     ...soon.map(t => ({ k:t.due === TODAY ? "warn" : "gold", t:t.title, s:`م-${t.no ?? t.id} · ${wsWhen(t.due)}`, nx:t.due === TODAY ? "ابدأ بها اليوم" : "خطّط لها قبل موعدها", open:`task:${t.id}`, l:"فتح المهمة" })),
     ...fresh.map(t => ({ k:"gold", t:t.title, s:`م-${t.no ?? t.id} · جديدة${t.assigner ? " من " + pname(t.assigner) : ""}`, nx:"اطّلع عليها وحدد موعدًا", open:`task:${t.id}`, l:"فتح المهمة" }))]; }
 function wsActions(){ const L = [];
-  if (S.admin) (S.tasks || []).filter(t => t.waiting === "mgr" && t.status !== "منجزة").forEach(t => L.push({ k:"warn", t:t.title, s:`م-${t.no ?? t.id} · ${pname(t.assignee)} ينتظر ردك`, nx:"ردّ على الموظف ليكمل المهمة", open:`task:${t.id}`, l:"الرد" }));
+  if (tkMgr()) (S.tasks || []).filter(t => t.waiting === "mgr" && t.status !== "منجزة").forEach(t => L.push({ k:"warn", t:t.title, s:`م-${t.no ?? t.id} · ${pname(t.assignee)} ينتظر ردك`, nx:"ردّ على الموظف ليكمل المهمة", open:`task:${t.id}`, l:"الرد" }));
   if (S.canWrite) { const R = (S.reqs || []).filter(r => !["معتمد", "مرفوض"].includes(r.status));
     R.filter(r => S.admin && r.status === "بانتظار الموافقة").forEach(r => L.push({ k:"warn", t:r.data?.org || r.data?.subj || "طلب منسق", s:[r.data?.comm, "بانتظار الموافقة"].filter(Boolean).join(" · "), nx:"اعتمد الطلب أو ارفضه", open:`req:${r.id}`, l:"فتح الطلب" }));
     R.filter(r => !r.data?.ack && !(S.admin && r.status === "بانتظار الموافقة")).forEach(r => L.push({ k:"gold", t:r.data?.org || r.data?.subj || "طلب منسق", s:[r.data?.comm, r.status].filter(Boolean).join(" · "), nx:"أكّد استلام الطلب للمنسق برقمه", open:`req:${r.id}`, l:"فتح الطلب" }));
@@ -77,7 +77,7 @@ function wsShortcuts(){ if (!S.me) return "";
 function wsTogglePin(k){ if (!wsOk(k)) return; const p = wsPins(); const i = p.indexOf(k); if (i >= 0) p.splice(i, 1); else p.push(k); wsLS.set(wsPinKey(), p.slice(0, 16)); render(); }
 
 /* ---- للمدير: ملخص حالة القسم من البيانات المحمّلة ---- */
-function wsDept(){ if (!S.admin) return "";
+function wsDept(){ if (!S.admin && !isObserver()) return "";
   const E = S.E || [], run = E.filter(typeof RUN === "function" ? RUN : e => e.live).length;
   const open = (S.tasks || []).filter(t => typeof TK_OPEN !== "undefined" && TK_OPEN.includes(t.status)), late = open.filter(t => t.due && t.due < TODAY);
   const reqs = (S.reqs || []).filter(r => !["معتمد", "مرفوض"].includes(r.status)).length;

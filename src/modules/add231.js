@@ -32,7 +32,7 @@ function ibCollect(){
       const nx = t.status === "جديدة" ? ["تم الاستلام", "استلمت"] : t.status === "تم الاستلام" ? ["قيد التنفيذ", "بدأت التنفيذ"] : [true, "تم الإنجاز"];
       add({ k:"task", id:t.id, t:t.title, s:[t.no ? `م-${t.no}` : "", t.status, t.assigner && t.assigner !== me ? `من ${pname(t.assigner)}` : ""], due:t.due, at:t.created_at,
         base:IB_BASE.task + (t.prio === "عالية" ? 1 : 0), open:() => taskForm(t.id), q:{ l:nx[1], run:() => ibTask(t.id, nx[0]) } });
-    } else if (S.admin && t.waiting === "mgr" && TK_OPEN.includes(t.status) && t.assignee !== me)
+    } else if (tkMgr() && t.waiting === "mgr" && TK_OPEN.includes(t.status) && t.assignee !== me)
       add({ k:"task", id:t.id, t:t.title, s:[t.no ? `م-${t.no}` : "", "بانتظار ردك", pname(t.assignee)], due:t.due, at:t.updated_at || t.created_at, base:3, open:() => taskForm(t.id), q:{ l:"الرد", run:() => taskForm(t.id) } });
   }
   /* 2) طلبات المنسقين الجديدة (القسم الحالي بحسب RLS): تأكيد الاستلام بدالة rqAck */

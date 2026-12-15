@@ -4,7 +4,10 @@ const depts = D.depts, parentOf = c => depts.find(d => d.code === c)?.parent;
 const deptOk = d => { const m = me()?.dept; return !!m && (m === "all" || m === d || parentOf(d) === m); };
 const SCOPED = ["dept_items", "notes", "audit", "od_saves", "dept_backups", "feature_requests"];
 const COMM = ["acts", "khatibs", "refs", "requests", "tasks", "questions", "chat_messages", "backups", "bookings", "attendance", "sermons", "watheqa_docs", "wq_track", "watheqa_outbox"];
-const vis = (t, r) => SCOPED.includes(t) ? (t === "feature_requests" ? (r.uid === uid || deptOk(r.dept)) : deptOk(r.dept)) : COMM.includes(t) ? deptOk("com_m") : t === "my_notes" ? r.user_id === uid : true;
+const vis = (t, r) => SCOPED.includes(t) ? (t === "feature_requests" ? (r.uid === uid || deptOk(r.dept)) : deptOk(r.dept)) : COMM.includes(t) ? (r.dept || "com_m") === sec() && deptOk(sec()) : t === "my_notes" ? r.user_id === uid : true;
+const JL = ["com_m", "daw_w", "com_w"];
+/* v379: القسم المفتوح كما في cur_dept(): قسم الموظف، وإلا اختياره في المبدّل */
+function sec(){ const p = me() || {}; return JL.includes(p.dept) ? p.dept : JL.includes(p.view_dept) ? p.view_dept : "com_m"; }
 const uuid = () => crypto.randomUUID(), now = () => new Date().toISOString();
 const err = m => ({ message: m, code: "42501" });
 D.calls = []; D.errors = [];
@@ -72,7 +75,8 @@ const rpcs = {
   tx_timeline: a => { const r = (D.tx || []).find(x => x.ref === a.p_ref); if (!r) return null; const ev = ((D.tx_events || {})[r.ref] || [{ at:r.at, title:"تاريخ الورود", detail:r.subj, src:"وثيقة", tok:r.wid ? "wq:" + r.wid : null }])
       .map(e => ({ who:null, tok:null, future:false, ...e })).sort((x, y) => x.at.localeCompare(y.at));
     const { links, ...tx } = r; return { tx, links, events: ev, next: { step:r.next_step, tok:r.next_tok, why:r.why, due:r.due, late:r.late } }; },
-  exec_dashboard: () => me()?.role === "admin" ? D.exec || {} : err("لوحة القيادة للمدير ورئيس القسم فقط"),
+  exec_dashboard: () => me()?.role === "admin" || (me()?.role === "viewer" && me().dept === "all") ? D.exec || {} : err("لوحة القيادة للمدير ورئيس القسم فقط"),
+  set_view_dept: a => { me().view_dept = a.p; return a.p; },
   set_user_dept: a => { D.profiles.find(p => p.id === a.p_uid).dept = a.p_dept; return null; },
   // v250 (P0): تقليد الدوال المحروسة بنفس قواعد الخادم (docs/migrations/2026-12-10_p0_*.sql)
   backup_status: () => me()?.role !== "admin" ? err("حالة النسخ للمدير فقط") : { list: (D.backups || []).map(b => ({ id: b.id, at: b.at, bytes: 1000 })), kept: (D.backups || []).length, can_download: me().dept === "all" },

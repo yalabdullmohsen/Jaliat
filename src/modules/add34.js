@@ -35,7 +35,7 @@ vFix = function(){ const n = splitItems().length;
 // communities page: shared old groups are not communities any more، one banner leads to the distribution
 const _vComms34 = vComms;
 vComms = function(){ const P = pendingComms(); const real = S.comms; S.comms = real.filter(c => !c.pending);
-  let h; try { h = _vComms34(); } finally { S.comms = real; }
+  let h; try { h = S.comms.length ? _vComms34() : `<div class="empty">لا توجد جاليات مسجّلة في هذا القسم بعد.</div>`; } finally { S.comms = real; }
   const n = splitItems().length;
   return (n ? `<div class="check warn sp-ban"><b>${arCount(n, "عنصر")} (موافقة أو خطبة) من الجاليات المشتركة القديمة ${arAgree(n, "يحتاج", "يحتاجان", "تحتاج")} تحديد منسقها</b><span>${esc(P.map(c => c.name).join("، "))}</span><button type="button" class="btn btn-primary" data-sp-go>وزّعها الآن</button></div>` : "") + h; };
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return; const D = t.dataset;

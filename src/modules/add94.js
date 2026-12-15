@@ -16,6 +16,7 @@ vDocs = function(){ const h = _vDocs94(), G = apGroups(), tab = ["valid", "soon"
     `<button type="button" class="${tab === k ? "on" : ""}" data-aptab="${k}">${l} <span class="num">${G[k].length}</span></button>`).join("")}</div></div>`;
   if (tab === "expired") return h.replace(/<div class="panel"><div class="table-wrap">[\s\S]*$/, "") + tabs + apExpired(G);
   /* السارية والقريبة: الجدول نفسه (بعمود التجديد) مقصورًا على القسم المختار */
+  if (!G[tab].length) return h.replace(/<div class="panel"><div class="table-wrap">[\s\S]*$/, "") + tabs + `<div class="empty">${tab === "soon" ? "لا موافقات تنتهي قريبًا ✓" : "لا موافقات سارية في هذا القسم بعد."}</div>`;
   const keep = new Set(G[tab].map(d => d.no));
   return h.replace(/(<div class="panel"><div class="table-wrap">)/, tabs + "$1").replace(/<tr data-open="doc:([^"]*)">[\s\S]*?<\/tr>/g, (m, no) => keep.has(no.replace(/&quot;/g, '"')) ? m : ""); };
 function apExpired(G){ if (!G.expired.length) return `<div class="empty">لا موافقات منتهية غير مجدَّدة ✓${G.renewed ? ` (${G.renewed} منتهية جُدِّدت بموافقة أحدث)` : ""}</div>`;

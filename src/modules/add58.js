@@ -1,7 +1,7 @@
 /* ===== v73: extra permissions per employee: «إضافة جالية» and «إضافة منسق» (settings.perms → my_perms) ===== */
 S.perms = [];
 const canCC = () => S.admin || (S.perms || []).includes("comms_coords");
-hookOn("boot9", () => { sb.rpc("my_perms").then(({ data }) => { S.perms = data || []; if (["coords", "comms"].includes(S.view)) render(); }); }, "add58:_boot9s73");
+hookOn("boot9", () => { sb.rpc("my_perms").then(({ data }) => { S.perms = data || []; if (["coords", "comms", "tasks"].includes(S.view) && $("#drawer").hidden) render(); }); }, "add58:_boot9s73");
 /* coordinators: the admin-only form opens for a granted employee too */
 const _listForm73 = listForm;
 listForm = function(kind, key){ if (kind === "co" && !S.admin && canCC()) { S.admin = true; try { return _listForm73(kind, key); } finally { S.admin = false; } } return _listForm73(kind, key); };

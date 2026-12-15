@@ -54,7 +54,7 @@ fs.mkdirSync(OUT, { recursive: true });
   }
   { const { ctx, p, errs } = await open(1440, 900, "u5", false);   // موظف: لا مدخل، والصفحة ترفض
     if (await p.locator('#nav [data-nav="exec"]').count()) fail.push("الموظف يرى مدخل لوحة القيادة");
-    const t = await p.locator("#view").innerText(); if (!/للمدير ورئيس القسم فقط/.test(t)) fail.push("الموظف لم يُرفض");
+    const t = await p.locator("#view").innerText(); if (!/للمدير ورئيس القسم والمراقبة فقط/.test(t)) fail.push("الموظف لم يُرفض");
     if (errs.length) fail.push("موظف: أخطاء JS: " + errs.join(" | ")); await ctx.close(); }
   await b.close(); srv.close();
   if (fail.length) { console.error("فشل:\n- " + fail.join("\n- ")); process.exit(1); }

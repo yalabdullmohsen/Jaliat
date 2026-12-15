@@ -1,0 +1,22 @@
+/* v379: ترتيب القائمة */
+#side .nav>.no351-b{display:flex;align-items:center;gap:var(--space-2);width:100%;min-height:40px;margin-top:8px;padding-inline:12px;border:0;border-top:1px solid var(--pal-white-a08);background:transparent;color:var(--color-nav-muted);font:inherit;font-size:var(--fs-xs);cursor:pointer}
+#side .nav>.no351-b:hover{color:var(--color-nav-text)}
+#side .nav>.no351-b svg{width:16px;height:16px;flex:none}
+#side .nav.q-on>.no351-b,#app.mini #side .nav>.no351-b span{display:none}
+.no351-g{margin-top:14px;border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden;background:var(--color-surface)}
+.no351-gh{display:flex;align-items:center;gap:4px;padding:6px 12px;background:var(--color-surface-2);min-height:44px}
+.no351-gh h3{margin:0;font-size:var(--fs-sm);flex:1}
+.no351-l{list-style:none;margin:0;padding:0}
+.no351-r{display:flex;align-items:center;gap:6px;min-height:48px;padding-inline:4px 8px;border-top:1px solid var(--line);background:var(--color-surface)}
+.no351-r.drag{background:var(--color-surface-2);box-shadow:0 4px 14px rgba(0,0,0,.14);position:relative;z-index:1}
+.no351-n{flex:1;min-width:0;font-size:var(--fs-sm)}
+.no351-i{width:18px;height:18px;flex:none;color:var(--color-text-muted)}
+.no351-h,.no351-m,.no351-s{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--color-text-muted);cursor:pointer}
+.no351-h{cursor:grab;touch-action:none}
+.no351-h svg,.no351-m svg{width:16px;height:16px}
+.no351-m .up{transform:rotate(-90deg)}.no351-m .dn{transform:rotate(90deg)}
+.no351-m:disabled{opacity:.25;cursor:default}
+.no351-m:not(:disabled):hover,.no351-s:hover,.no351-h:hover{background:var(--color-surface-2);color:var(--ink)}
+.no351-s svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.no351-s.on{color:var(--gold)}.no351-s.on svg{fill:currentColor}
+.no351-e{padding:14px;color:var(--color-text-muted);font-size:var(--fs-xs)}
