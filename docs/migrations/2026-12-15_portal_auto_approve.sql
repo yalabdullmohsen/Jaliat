@@ -31,7 +31,7 @@ begin
       cm := cms[1];
     end if;
     if not exists (select 1 from coord_links where comm = cm and active) then return 'لا بوابة لهذه الجالية'; end if;
-    if cm <> k.cm and position(trim(split_part(cm, ' - ', 1)) in k.cm) = 0 then return 'الجالية لا توافق كشف الخطباء'; end if;
+    if cm <> k.cm and position(trim(split_part(cm, ' - ', 1)) in k.cm) = 0 and not (cm ~ 'مالايالم|مليبار|كيرلا' and k.cm ~ 'مالايالم|مليبار|كيرلا') then return 'الجالية لا توافق كشف الخطباء'; end if;
     rl := 'شيخ'; nm := k.nm;
   elsif g.kind = 'coord' then
     cm := g.comm; nm := g.name;
@@ -90,3 +90,4 @@ begin
 revoke all on function public.portal_auto_sweep() from public, anon, authenticated;
 select cron.schedule('jaliyat-portal-auto-approve', '7 * * * *', 'select public.portal_auto_sweep()');
 -- التراجع: select cron.unschedule('jaliyat-portal-auto-approve'); وأعد portal_coord_signup وportal_self_signup بلا portal_auto_after.
+-- portal_auto_malayalam_synonym: مالايالم والمليبارية والكيرلاوية لغة واحدة في المطابقة.
