@@ -75,3 +75,10 @@ test("الخادم: الصندوق للموظف فقط، وطلباتي لجلس
   for (const d of ["drop trigger if exists pa_person_sync", "drop trigger if exists sr_notify", "drop function if exists public.staff_portal_inbox()", "drop function if exists public.portal_me_requests(text)"]) assert.ok(DOWN.includes(d), d);
   assert.doesNotMatch(DOWN, /drop table|drop column|delete from/i);
 });
+
+test("التكرار واضح: تجديد موافقتين مختلفتين للجالية نفسها ليس تكرارًا، والموافقة نفسها مرتين تكرار بنص مفهوم", () => {
+  const a = it("renew", "2026-11-29", { sum: { doc: "2605-4218" } }), b = it("renew", "2026-11-30", { sum: { doc: "2605-4217" } });
+  assert.ok(PIN.rank([a, b], T).every(x => !x.dup));
+  const L = PIN.rank([a, it("renew", "2026-11-30", { sum: { doc: "2605-4218" } })], T);
+  assert.ok(L.every(x => /مكرر: .+ تجديد للموافقة 2605-4218 نفسها/.test(x.dup)));
+});

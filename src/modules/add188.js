@@ -23,11 +23,18 @@ const PIN = {
   },
   /* التكرار: أكثر من طلب معلّق من النوع نفسه للشخص نفسه (أو الجالية نفسها لنوع الطلب نفسه).
      التعارض: طلب حساب وتحديث بيانات للشخص نفسه، أو طلبان عامّان متضادّان من الجالية نفسها، أو «نستمر» مع طلب «إيقاف». */
+  /* نص التكرار واضح: ماذا تكرّر وكم مرة (لا «مكرر» مجرّدة) */
+  dupTx(x, n) { const s = x.sum || {}, c = typeof arCount === "function" ? arCount(n, { one:"طلب واحد", two:"طلبان", few:"طلبات", many:"طلبًا" }) : String(n);
+    if (x.k === "renew") return `مكرر: ${c} تجديد للموافقة ${s.doc || ""} نفسها، يكفي معالجة واحد منها`;
+    if (x.k === "request") return `مكرر: ${c} «${s.kind || "طلب"}» من الجالية نفسها بانتظار المعالجة، راجعها معًا`;
+    if (x.k === "signup") return `مكرر: ${c} تسجيل للشخص نفسه، اعتمد واحدًا وارفض الباقي`;
+    if (x.k === "profile") return `مكرر: ${c} تحديث بيانات للشخص نفسه، راجع الأحدث`;
+    return `مكرر: ${c} من النوع نفسه للشخص نفسه`; },
   flags(L) {
     const out = new Map(L.map(x => [x, { dup:false, clash:"" }]));
-    const key = x => x.k === "request" ? `${x.k}|${x.comm}|${x.sum?.kind || ""}` : `${x.k}|${x.pk}`;
+    const key = x => x.k === "request" ? `${x.k}|${x.comm}|${x.sum?.kind || ""}` : x.k === "renew" ? `${x.k}|${x.sum?.doc || x.pk}` : `${x.k}|${x.pk}`;
     const by = {}; for (const x of L) (by[key(x)] = by[key(x)] || []).push(x);
-    for (const g of Object.values(by)) if (g.length > 1 && !["sreport", "creport"].includes(g[0].k)) g.forEach(x => { out.get(x).dup = true; });
+    for (const g of Object.values(by)) if (g.length > 1 && !["sreport", "creport"].includes(g[0].k)) g.forEach(x => { out.get(x).dup = PIN.dupTx(x, g.length); });
     for (const x of L) for (const y of L) { if (x === y) continue;
       if (x.k === "signup" && y.k === "profile" && x.pk === y.pk) { out.get(x).clash = out.get(y).clash = "طلب حساب وتحديث بيانات للشخص نفسه"; }
       if (x.k === "request" && y.k === "request" && x.comm === y.comm && PIN.CLASH.some(([a, b]) => x.sum?.kind === a && y.sum?.kind === b)) { out.get(x).clash = out.get(y).clash = `«${x.sum.kind}» و«${y.sum.kind}» من الجالية نفسها`; }
@@ -67,7 +74,7 @@ function pinBody(){ const L = PIN.rank(S.pin || [], TODAY);
     return `<div class="pv-r pin-r${hot ? " pv-new" : ""}"><div class="pv-n"><b><span class="chip ${hot ? "bad" : x.score >= 60 ? "warn" : ""}">${PIN.KIND[x.k] || esc(x.k)}</span> ${esc(x.comm || "")}${x.who ? ` · ${esc(x.who)}` : ""}${x.no ? ` · <span class="num">ط-${esc(x.no)}</span>` : ""}</b>
       ${w ? `<span dir="auto">${esc(w)}</span>` : ""}
       <span class="s">${PIN.ageTx(x.age)}${x.k === "renew" && x.due ? ` · ${PIN.days(TODAY, x.due) < 0 ? "انتهت الموافقة" : `بقي ${arCount(PIN.days(TODAY, x.due), "يوم")}`}` : ""}</span>
-      ${x.dup ? `<span class="chip warn">مكرر: أكثر من طلب معلّق</span>` : ""}${x.clash ? `<span class="chip bad">متعارض: ${esc(x.clash)}</span>` : ""}</div>
+      ${x.dup ? `<span class="chip warn">${esc(x.dup)}</span>` : ""}${x.clash ? `<span class="chip bad">متعارض: ${esc(x.clash)}</span>` : ""}</div>
       <div class="pv-b"><button type="button" class="btn btn-primary" data-pin="${esc(x.k)}|${esc(x.id)}">فتح</button></div></div>`; }).join("")}</div>`; }
 const _vPortal188 = vPortal;
 vPortal = function(){ const n = (S.pin || []).length;
