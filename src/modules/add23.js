@@ -52,7 +52,7 @@ document.addEventListener("submit", async ev => {
   const { data, error } = await sb.rpc("request_account", { p_name:v("ar-name"), p_username:v("ar-user"), p_phone:v("ar-phone"), p_title:[v("ar-title"), DEPT_LIST.find(([c]) => c === v("ar-dept"))[1]].filter(Boolean).join(" — "), p_password:$("#ar-pass").value });
   b.disabled = false; b.textContent = "إرسال الطلب";
   /* v365: الحساب مفتوح أصلًا: رجوع لتسجيل الدخول واسم المستخدم مكتوب */
-  if (error && /مفتوح/.test(error.message || "")) { const u = v("ar-user").toLowerCase(); arSet(null); arBack(); $("#lg-user").value = u; $("#lg-pass").focus();
+  if (error && /مفتوح/.test(error.message || "")) { const u = ((error.message || "").match(/«([^»]+)»/) || [])[1] || v("ar-user").toLowerCase(); arSet(null); arBack(); $("#lg-user").value = u; $("#lg-pass").focus();
     const e2 = $("#lg-err"); if (e2) { e2.textContent = `حسابك «${u}» مفتوح ✓ ادخل بكلمة المرور التي اخترتها`; e2.hidden = false; e2.classList.add("ok"); } return; }
   if (error) return err(/fetch|network/i.test(error.message) ? "لا يوجد اتصال بالإنترنت" : authMsg(error, error.message));
   arSet({ id:data.id, u:v("ar-user").toLowerCase() });

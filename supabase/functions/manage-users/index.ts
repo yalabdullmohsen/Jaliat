@@ -1,3 +1,4 @@
+// (الإصدار 13، 15/12/2026): «rename_self»: كل موظف يغيّر اسم المستخدم واسمه الظاهر لحسابه هو من «حسابي» (طلب يوسف).
 // manage-users (الإصدار 11، 15/12/2026، بتفويض يوسف): «self_approve»: طلب حساب لقسم التعريف بالإسلام - نساء (daw_w)
 //   يُفتح تلقائيًا بلا مراجعة بعد إرساله مباشرة (القسم من طلب الحساب نفسه في الخادم، acct_req_dept). بقية الأقسام كما هي بموافقة المالك.
 // (الإصدار 10، 9/12/2026): الحد الأدنى لكلمة المرور 12 حرفًا عند إنشاء حساب أو تغيير كلمته (كان 6). الحسابات الحالية لا تتأثر.
@@ -48,6 +49,26 @@ Deno.serve(async (req) => {
     const { data: u, error: ue } = await admin.auth.getUser(token);
     if (ue || !u?.user) return json({ error: "يلزم تسجيل الدخول" }, 401);
     const { data: me } = await admin.from("profiles").select("role,active,username,dept").eq("id", u.user.id).single();
+    if (act === "rename_self") {
+      if (!me || !me.active) return json({ error: "الحساب غير مفعّل" }, 403);
+      const patch: Record<string, unknown> = {};
+      if (body.name !== undefined) { const n = String(body.name).trim().replace(/\s+/g, " "); if (n.length < 3 || n.length > 80) return json({ error: "اكتب الاسم الكامل (3 أحرف على الأقل)" }, 400); patch.name = n; }
+      if (body.username !== undefined) {
+        const nu = String(body.username).trim().toLowerCase();
+        if (nu !== me.username) {
+          if (OWNERS.includes(me.username)) return json({ error: "اسم مستخدم مديري النظام ثابت لأن الصلاحيات مربوطة به" }, 400);
+          if (!/^[a-z0-9._-]{3,30}$/.test(nu)) return json({ error: "اسم المستخدم بحروف إنجليزية أو أرقام (3 أحرف على الأقل)" }, 400);
+          const { data: dup } = await admin.from("profiles").select("id").eq("username", nu).neq("id", u.user.id).maybeSingle();
+          const { data: dupR } = await admin.from("account_requests").select("id").eq("username", nu).eq("status", "pending").maybeSingle();
+          if (dup || dupR) return json({ error: "اسم المستخدم مستخدم من قبل، اختر غيره" }, 400);
+          const { error: ee } = await admin.auth.admin.updateUserById(u.user.id, { email: `${nu}@${DOMAIN}`, email_confirm: true });
+          if (ee) return json({ error: /already|registered|exists/i.test(ee.message) ? "اسم المستخدم مستخدم من قبل، اختر غيره" : ee.message }, 400);
+          patch.username = nu;
+        }
+      }
+      if (Object.keys(patch).length) { const { error } = await admin.from("profiles").update(patch).eq("id", u.user.id); if (error) return json({ error: error.message }, 400); }
+      return json({ ok: true, ...patch });
+    }
     if (!me || me.role !== "admin" || !me.active) return json({ error: "هذه العملية لمدير القسم أو مدير النظام فقط" }, 403);
 
     const myDept: string = me.dept || "com_m";
