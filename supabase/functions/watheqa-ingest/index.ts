@@ -23,7 +23,7 @@ import { sanitizeProbe } from "../_shared/wq_text.ts";
 import { userNonce, userSigOk, replayBody, rawError, runPrimary, toMergeRows, reqIdOf } from "../_shared/wq_ingest.ts";
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, x-key, x-ts, x-nonce, x-sig, authorization, apikey", "Access-Control-Allow-Methods": "POST, OPTIONS" };
-const JL_SECS = ["com_m", "daw_w"];
+const JL_SECS = ["com_m", "daw_w", "com_w"]; // v20 (v377): الجاليات نساء
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 const fail = (status: number, code: string) => json({ ok: false, error: code, ref: crypto.randomUUID().slice(0, 8) }, status);
 
@@ -67,7 +67,9 @@ async function caller(req: Request, body: string): Promise<Who | null> {
   const { data: u } = await sb.auth.getUser(jwt);
   if (!u?.user) return null;
   const { data: p } = await sb.from("profiles").select("role,active,dept").eq("id", u.user.id).maybeSingle();
-  const dept = p && JL_SECS.includes(p.dept) ? p.dept : "com_m";
+  // v377 (فصل الأقسام): موظف قسم يُحفظ لقسمه فقط؛ الإدارة العامة والمراقبة للجاليات رجال كما كان؛ وأي قسم آخر مرفوض (كان يسقط إلى الجاليات رجال)
+  const dept = !p ? null : JL_SECS.includes(p.dept) ? p.dept : ["all", "ctl_com"].includes(p.dept) ? "com_m" : null;
+  if (!dept) return null;
   if (!(p?.active && ["admin", "editor"].includes(p.role))) return null;
   const n = userNonce(h);
   if (!userSigOk(await wqxCfg(), n)) return null; // v17: مسار الجلسة بلا توقيع مرفوض متى فُعّل require_user_sig

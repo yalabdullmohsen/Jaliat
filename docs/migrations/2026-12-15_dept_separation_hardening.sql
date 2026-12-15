@@ -1,0 +1,8 @@
+-- v377 (15/12/2026) إحكام فصل الأقسام — مطبّقة على الإنتاج (migration dept_separation_hardening)
+-- 1) chat_messages.dept (افتراضي cur_dept()) + سياستان مقيِّدتان: محادثة الفريق (conv='team') لكل قسم وحده قراءةً وإرسالًا.
+-- 2) wq_set_att_text: لا يكتب نص مرفق كتاب إلا من نطاق قسم الكتاب (dept_ok(dept)).
+-- 3) watheqa_hall_review / watheqa_sync_requests: القراءة لنطاق الجاليات رجال (dept_ok('com_m')).
+-- 4) dept_sep_audit(): يفحص كل جدول فيه dept بلا سياسة فصل مقيِّدة مع قراءة مفتوحة، وكل جدول بلا RLS.
+--    dept_sep_watch() يوميًا (cron jaliyat-dept-sep-watch 27 5 * * *) يفتح حدثًا حرجًا «dept_sep» في health_events عند أي خلل ويغلقه عند السلامة.
+-- watheqa-ingest v20: موظف قسم يُحفظ لقسمه فقط (أُضيف com_w)، والإدارة العامة/المراقبة للجاليات رجال، وأي قسم آخر مرفوض (كان يسقط إلى com_m).
+-- نتيجة الفحص بعد التطبيق: {"ok": true, "tables": []}
