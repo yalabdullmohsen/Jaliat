@@ -1,5 +1,5 @@
 /* ================= v23: account requests approved by Yousef only + safer password change ================= */
-const OWNERS_U = ["yousef", "fayez"];
+const OWNERS_U = ["yousef", "fayez", "esraa"]; /* v366: إسراء مديرة النظام */
 const isOwner = () => OWNERS_U.includes(S.me?.username) && S.admin;
 S.acctReqs = [];
 const ARK = "enjaz-acct-req";
@@ -56,8 +56,8 @@ document.addEventListener("submit", async ev => {
     const e2 = $("#lg-err"); if (e2) { e2.textContent = `حسابك «${u}» مفتوح ✓ ادخل بكلمة المرور التي اخترتها`; e2.hidden = false; e2.classList.add("ok"); } return; }
   if (error) return err(/fetch|network/i.test(error.message) ? "لا يوجد اتصال بالإنترنت" : authMsg(error, error.message));
   arSet({ id:data.id, u:v("ar-user").toLowerCase() });
-  /* v364 (بتفويض يوسف): حسابات قسم التعريف بالإسلام - نساء تُفتح فورًا بلا مراجعة (manage-users: self_approve) */
-  if (v("ar-dept") === "daw_w") { b.disabled = true; b.textContent = "جارٍ فتح الحساب…";
+  /* v364/v366 (بتفويض يوسف): حسابات الأقسام النسائية (التعريف بالإسلام والجاليات) تُفتح فورًا بلا مراجعة (manage-users: self_approve) */
+  if (["daw_w", "com_w"].includes(v("ar-dept"))) { b.disabled = true; b.textContent = "جارٍ فتح الحساب…";
     const r = await sb.functions.invoke("manage-users", { body:{ action:"self_approve", id:data.id, username:v("ar-user") } }).catch(e => ({ error:e }));
     b.disabled = false; b.textContent = "إرسال الطلب";
     if (r?.data?.ok) { const u = v("ar-user").toLowerCase(); arSet(null); arBack(); $("#lg-user").value = u; $("#lg-pass").focus();

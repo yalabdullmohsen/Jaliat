@@ -12,7 +12,7 @@ const cors = {
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 const DOMAIN = "jaliyat.local";
 const ROLES = ["admin", "editor", "viewer"];
-const OWNERS = ["yousef", "fayez"]; // only these accounts approve new-account requests
+const OWNERS = ["yousef", "fayez", "esraa"]; // only these accounts approve new-account requests (esraa: مديرة النظام 15/12/2026)
 const PW_MIN = 12;
 const PW_MSG = `كلمة المرور ${PW_MIN} حرفًا على الأقل`;
 const rnd = () => crypto.randomUUID() + crypto.randomUUID();
@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const act = body.action;
     if (act === "self_approve") {
-      const AUTO = ["daw_w"]; // أقسام تُفتح حساباتها بلا مراجعة (قرار يوسف 15/12/2026)
+      const AUTO = ["daw_w", "com_w"]; // أقسام تُفتح حساباتها بلا مراجعة (قرار يوسف 15/12/2026)
       const { data: r } = await admin.from("account_requests").select("*").eq("id", body.id).single();
       if (!r || String(r.username).toLowerCase() !== String(body.username || "").toLowerCase()) return json({ error: "الطلب غير موجود" }, 404);
       if (r.status !== "pending") return json({ ok: r.status === "approved", status: r.status });
