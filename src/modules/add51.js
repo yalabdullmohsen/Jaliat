@@ -127,7 +127,7 @@ function vGuide(){ const groups = [...new Set(Object.values(GUIDES).map(x => x.g
   const steps = k => { const T = TOURS[tourKey(k)]; return T ? T.steps.slice(GUIDES[k].tour ? 0 : 1) : []; };
   return `<div class="gd-h panel"><div class="panel-b"><b>دليل استخدام إنجاز</b><span>لكل صفحة: ما فائدتها، وكيف تُنجز العمل فيها خطوة بخطوة. زر <b>«اشرح لي على الشاشة»</b> يفتح الصفحة ويقف عند كل جزء بأسهم ويشرحه. وفي أعلى كل صفحة زر <b>«دليل الصفحة»</b>، وبجانب كل جزء علامة <b>«؟»</b> تشرحه وحده.</span>
     <div class="search" style="margin-top:10px"><svg><use href="#i-search"/></svg><input class="f" data-fk="gq" placeholder="ابحث: تصريح، موافقة، مكافأة، تذكير…" value="${esc(S.f.gq || "")}"></div></div></div>
-    ${groups.map(g => { const ks = Object.keys(GUIDES).filter(k => GUIDES[k].g === g && $(`#nav [data-nav="${k}"]`) && (!q || nkey(TITLES[k] + " " + GUIDES[k].d + " " + steps(k).map(s => s.t + " " + s.x).join(" ")).includes(q))); if (!ks.length) return "";
+    ${groups.map(g => { const ks = Object.keys(GUIDES).filter(k => GUIDES[k].g === g && $(`#nav [data-nav="${k}"]`) && (!q || qhas(TITLES[k] + " " + GUIDES[k].d + " " + steps(k).map(s => s.t + " " + s.x).join(" "), q))); if (!ks.length) return "";
       return `<div class="gd-g"><h3>${esc(g)}</h3>${ks.map(k => `<details class="gd-i panel"${q ? " open" : ""}><summary><b>${esc(TITLES[k] || k)}</b><span>${esc(GUIDES[k].d)}</span></summary>
         <ol>${steps(k).map(s => `<li><b>${esc(s.t)}</b><span>${s.x}</span></li>`).join("")}</ol>
         <div class="gd-a"><button type="button" class="btn btn-primary" data-gstart="${k}">▶ اشرح لي على الشاشة</button><button type="button" class="btn btn-ghost" data-go="${k}">فتح الصفحة</button></div></details>`).join("")}</div>`; }).join("")}`; }

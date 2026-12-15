@@ -106,7 +106,7 @@ const VERIFY = id => `${location.origin}${location.pathname.replace(/[^/]*$/, ""
 function loadQR(){ return window.qrcode ? Promise.resolve() : loadScript("vendor/qrcode-generator@1.4.4/qrcode.js"); }
 const pStatus = p => p.revoked ? ["ملغى", "bad"] : p.until < TODAY ? ["منتهي", ""] : ["ساري", "ok"];
 function vPermits(){
-  const q = nkey(S.f.pq || ""); const L = S.permits.filter(p => !q || nkey([p.no, p.data?.sheikh, p.data?.mosque, p.data?.topic].join(" ")).includes(q));
+  const q = nkey(S.f.pq || ""); const L = S.permits.filter(p => !q || qhas([p.no, p.data?.sheikh, p.data?.mosque, p.data?.topic].join(" "), q));
   return `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input class="f" id="pq" data-fk="pq" placeholder="ابحث برقم التصريح أو اسم الشيخ أو المسجد…" value="${esc(S.f.pq || "")}"></div>
     ${canPermit() ? `<button class="btn btn-primary" type="button" data-pnew>${icon("i-plus")} إصدار تصريح</button>${S.admin ? `<button class="btn" type="button" data-pgnew>تفويض موظف بتصريح</button><button class="btn btn-ghost" type="button" data-passets>التوقيع والختم</button>` : ""}` : ""}<span class="count">${S.permits.filter(p => pStatus(p)[0] === "ساري").length} ساري · ${S.permits.length} إجمالي</span></div>
     ${grantsPanel()}${!canPermit() && !myGrants().length ? `<div class="check"><b>إصدار التصاريح لرئيس القسم ومدير النظام</b><span>أو لمن يفوّضه رئيس القسم بتصريح محدد، ويظهر لك هنا عند التفويض.</span></div>` : ""}

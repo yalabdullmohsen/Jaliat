@@ -40,7 +40,7 @@ function vKhdb(){ if (!kdbEnsure() || !SR.loaded) { if (!SR.loaded) srLoad().the
   const [y, m] = srMonth(), FR = new Set(fridays(y, m)), all = kdbAll();
   const month = [...SR.rows.values()].filter(r => FR.has(r.fri) && r.who !== "none");
   const cnt = new Map(); for (const r of month) { const k = S.khatibs.get(r.kh_id) || {}, per = r.who === "other" ? { name:r.name, cid:r.pid } : r.who === "pri" ? { name:k.pri, cid:k.pid } : { name:k.bak, cid:k.bid }; const key = kdbKey(per.cid, per.name); cnt.set(key, (cnt.get(key) || 0) + 1); }
-  const q = nkey(KDB.q), L = all.filter(p => (!KDB.cat || p.cat === KDB.cat) && (!KDB.comm || kdbGroups(p).has(KDB.comm)) && (!q || nkey([p.name, p.cid, p.phone, ...p.comms, ...p.roles.map(r => r.mosque)].join(" ")).includes(q)))
+  const q = nkey(KDB.q), L = all.filter(p => (!KDB.cat || p.cat === KDB.cat) && (!KDB.comm || kdbGroups(p).has(KDB.comm)) && (!q || qhas([p.name, p.cid, p.phone, ...p.comms, ...p.roles.map(r => r.mosque)].join(" "), q)))
     .sort((a, b) => ({ pri:0, bak:1, res:2 })[a.cat] - ({ pri:0, bak:1, res:2 })[b.cat] || a.name.localeCompare(b.name, "ar"));
   const n = c => all.filter(p => p.cat === c).length, groups = [...new Set(all.flatMap(p => [...kdbGroups(p)]))].sort((a, b) => a.localeCompare(b, "ar"));
   const temps = month.filter(r => r.who === "other").sort((a, b) => a.fri.localeCompare(b.fri));

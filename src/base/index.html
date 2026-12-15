@@ -388,6 +388,18 @@ let HIJD = null; try { HIJD = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqu
 const hijri = d => { try { return HIJ ? HIJ.format(d).replace(/\s?هـ$/,"") + " هـ" : ""; } catch(e) { return ""; } };
 const norm = s => String(s||"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ـ/g,"").replace(/\s+/g," ").trim();
 const nkey = s => norm(s).replace(/^(الشيخ|مولانا|الدكتور|د\.)\s*/,"").replace(/\s/g,"");
+/* v357 (طلب يوسف 15/12/2026): بحث متساهل في كل شاشات إنجاز. يتجاهل التشكيل والهمزات والتاء المربوطة والألف المقصورة
+   و«ال» والمسافات والرموز، ويقبل الأرقام العربية والهندية، ويسامح خطأ حرف واحد في الكلمات من 4 أحرف فأكثر. */
+const QH_DIG = "٠١٢٣٤٥٦٧٨٩", QH_DIG2 = "۰۱۲۳۴۵۶۷۸۹";
+const qn = s => norm(s).replace(/[ً-ٰٟۖ-ۭ]/g, "").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/ٱ/g, "ا")
+  .replace(/[٠-٩۰-۹]/g, d => String(Math.max(QH_DIG.indexOf(d), QH_DIG2.indexOf(d)))).toLowerCase().replace(/[^\p{L}\p{N}]/gu, "").replace(/ال/g, "");
+function qhLev1(a, b){ if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, e = 0;
+  while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++e > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
+  return e + (a.length - i) + (b.length - j) <= 1; }
+function qhas(hay, q){ const Q = qn(q); if (!Q) return true; const H = qn(hay); if (H.includes(Q)) return true;
+  if (Q.length < 4 || /^\d+$/.test(Q)) return false;
+  for (let i = 0; i + Q.length - 1 <= H.length; i++) for (const L of [Q.length - 1, Q.length, Q.length + 1]) if (i + L <= H.length && qhLev1(H.substr(i, L), Q)) return true;
+  return false; }
 const lectNames = s => String(s||"").split(/[\/،؛]/).map(nkey).filter(x => x.length > 3);
 function slot(t){
   t = t || ""; const h = w => t.includes(w);
@@ -540,7 +552,7 @@ function filterActs(E, f){
   return E.filter(e => (!f.type || e.type === f.type) && (!f.comm || e.comm === f.comm) && (!f.gov || e.gov === f.gov)
     && (f.day === "" || f.day === undefined || e.days.includes(+f.day))
     && (!f.st || (f.st === "run" ? (e.st === "جارٍ" || e.st === "ينتهي قريباً") : f.st === "cf" ? e.cf.length : f.st === "miss" ? e.issues.some(i => i.t.startsWith("ناقص")) : e.st === f.st))
-    && (!q || nkey([e.mosName, e.area, e.lect, e.comm, e.doc, e.title, e.notes, e.n].join(" ")).includes(q)));
+    && (!q || qhas([e.mosName, e.area, e.lect, e.comm, e.doc, e.title, e.notes, e.n].join(" "), q)));
 }
 function actsTable(list, showComm = true){
   if (!list.length) return `<div class="empty">لا توجد أنشطة مطابقة</div>`;
@@ -647,7 +659,7 @@ function vStats(){
 function vMosques(){
   const f = S.f; const q = nkey(f.mq || "");
   const cnt = {}; S.E.forEach(e => { if (e.mosque) cnt[e.mosque] = (cnt[e.mosque]||0) + 1; });
-  const rows = S.mosques.filter(m => (!f.mgov || m.gov === f.mgov) && (!q || nkey(m.name + m.area).includes(q)));
+  const rows = S.mosques.filter(m => (!f.mgov || m.gov === f.mgov) && (!q || qhas(m.name + m.area, q)));
   return `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input id="mq" class="f" placeholder="ابحث باسم المسجد أو المنطقة…" value="${esc(f.mq||"")}" data-fk="mq"></div>
     <select class="f" data-fk="mgov">${opts(GOVS, f.mgov, "كل المحافظات")}</select>${S.canWrite ? `<button class="btn btn-primary" data-new="mos"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة مسجد</button>` : ""}<span class="count">${arCount(rows.length, "مسجد")}</span></div>
   <div class="panel"><div class="table-wrap"><table><thead><tr><th>المسجد</th><th>المنطقة</th><th>المحافظة</th><th>الأنشطة</th></tr></thead><tbody>

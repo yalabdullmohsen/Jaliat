@@ -8,7 +8,7 @@ async function rhLoad(){ const [a, b] = await Promise.all([sbAll("reward_history
 const rhMonths = () => [...new Set(RH.rows.map(r => r.month))].sort().reverse();
 const ymOf = (y, m) => `${y}-${String(m + 1).padStart(2, "0")}`;
 const monLabel = ym => { const [y, m] = ym.split("-"); return `${MONTHS[+m - 1]} ${y}`; };
-function rhGroups(ym){ const q = nkey(RH.q); const L = RH.rows.filter(r => r.month === ym && (!q || nkey(r.name + " " + r.cid + " " + (r.iban || "")).includes(q)));
+function rhGroups(ym){ const q = nkey(RH.q); const L = RH.rows.filter(r => r.month === ym && (!q || qhas(r.name + " " + r.cid + " " + (r.iban || ""), q)));
   const G = new Map(); for (const r of L) { const b = r.bank || "بنك غير محدد"; if (!G.has(b)) G.set(b, []); G.get(b).push(r); }
   for (const l of G.values()) l.sort((a, b) => a.name.localeCompare(b.name, "ar"));
   return [...G.entries()].sort((a, b) => (BANK_ORD.indexOf(a[0]) + 1 || 99) - (BANK_ORD.indexOf(b[0]) + 1 || 99)); }

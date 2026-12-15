@@ -51,7 +51,7 @@ function vStatsComms(){
 function vStatsMos(){
   const q = nkey(S.f.smq || ""); const all = !!S.f.small; const KM = khMos();
   const use = {}; S.E.forEach(e => { if (!e.mosque) return; (use[e.mosque] = use[e.mosque] || []).push(e); });
-  const rows = S.mosques.map(m => ({ m, L:use[m.id] || [], kh:KM.has(nkey(m.name)) })).filter(r => (all || r.L.length || r.kh) && (!q || nkey(m_txt(r.m)).includes(q)));
+  const rows = S.mosques.map(m => ({ m, L:use[m.id] || [], kh:KM.has(nkey(m.name)) })).filter(r => (all || r.L.length || r.kh) && (!q || qhas(m_txt(r.m), q)));
   function m_txt(m){ return m.name + " " + m.area + " " + m.gov; }
   const groups = GOVS.concat([""]).map(g => [g, rows.filter(r => (r.m.gov || "") === g).sort((a, b) => b.L.length - a.L.length || a.m.area.localeCompare(b.m.area, "ar"))]).filter(([, L]) => L.length);
   return `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input id="smq" class="f" placeholder="ابحث عن مسجد أو منطقة…" value="${esc(S.f.smq || "")}" data-fk="smq"></div>
@@ -85,7 +85,7 @@ function vStats(){
 /* ---------- coordinators grouped by community ---------- */
 function vCoords(){
   const q = nkey(S.f.coq || "");
-  const idx = S.coords.map((c, i) => ({ ...c, i })).filter(c => !q || nkey([c.name, c.comm, c.lang, c.phone].join(" ")).includes(q));
+  const idx = S.coords.map((c, i) => ({ ...c, i })).filter(c => !q || qhas([c.name, c.comm, c.lang, c.phone].join(" "), q));
   const groups = commNames.map(cn => [cn, idx.filter(c => c.comm === cn)]).filter(([, L]) => L.length);
   const other = idx.filter(c => !commNames.includes(c.comm)); if (other.length) groups.push(["جالية غير محددة", other]);
   const nC = idx.filter(c => c.role === "منسق").length;

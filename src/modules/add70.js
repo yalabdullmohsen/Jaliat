@@ -36,7 +36,7 @@ function srFiltered(){ const f = S.f, q = nkey(f.srq || ""), cut = f.srpd === "w
     if (f.srcm && r.comm !== f.srcm) return false;
     if (f.srst) { const g = r.status === "done" ? "done" : r.status === "error" ? "error" : "pending"; if (g !== f.srst) return false; }
     if (cut && (r.fri || String(r.created_at).slice(0, 10)) < cut) return false;
-    if (q && !nkey([r.khatib, r.comm, r.mosque, r.summary, r.translation, r.flags, r.proof?.by, (cn[r.comm] || []).join(" ")].filter(Boolean).join(" ")).includes(q)) return false;
+    if (q && !qhas([r.khatib, r.comm, r.mosque, r.summary, r.translation, r.flags, r.proof?.by, (cn[r.comm] || []).join(" ")].filter(Boolean).join(" "), q)) return false;
     return true; }); }
 const srActive = () => !!(S.f.srq || S.f.srk || S.f.srcm || S.f.srst || S.f.srpd);
 function srBar(n){ const f = S.f, comms = [...new Set([...commNames, ...S.srecs.map(r => r.comm).filter(c => c && c !== "__test__")])];

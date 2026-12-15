@@ -44,7 +44,7 @@ function chRows(){
   const last = c => S.chat.find(m => m.conv === c);
   const q = nkey($("#ch-q")?.value || "");
   return [{ id:"team" }, ...people.map(p => ({ id:p.id }))].map(x => ({ ...x, conv:convOf(x.id), last:last(convOf(x.id)), un:chatUnread(convOf(x.id)) }))
-    .filter(r => !q || nkey(chatName(r.id) + " " + (chProf(r.id)?.title || "")).includes(q))
+    .filter(r => !q || qhas(chatName(r.id) + " " + (chProf(r.id)?.title || ""), q))
     .sort((a, b) => (a.id === "team" ? -1 : b.id === "team" ? 1 : 0) || (b.last?.created_at || "").localeCompare(a.last?.created_at || "") || chatName(a.id).localeCompare(chatName(b.id), "ar"));
 }
 function chAv(id, cls = ""){ return id === "team" ? `<span class="ch-av team ${cls}"><svg><use href="#i-users"/></svg></span>` : `<span class="ch-av ${cls}" style="--av:${chCol(id)}">${chIni(id)}${chOnline(id) ? `<i class="ch-on"></i>` : ""}</span>`; }

@@ -17,7 +17,7 @@ function fsRows(fri){ const f = S.f, q = nkey(f.fsq || "");
   const cnt = new Map(); L.forEach(x => { const n = fsName(x.c.name); if (n) cnt.set(n, (cnt.get(n) || 0) + 1); });
   L.forEach(x => { if (x.c.name && cnt.get(fsName(x.c.name)) > 1) x.c.st = "dup"; });
   return L.filter(({ k, c }) => (!f.fsgov || k.gov === f.fsgov) && (!f.fsarea || k.area === f.fsarea) && (!f.fscomm || k.comm === f.fscomm) && (!f.fsst || c.st === f.fsst)
-      && (!q || nkey([k.mosque, k.area, k.gov, k.comm, c.name, k.bak].join(" ")).includes(q)))
+      && (!q || qhas([k.mosque, k.area, k.gov, k.comm, c.name, k.bak].join(" "), q)))
     .sort((a, b) => (a.c.st === "ok") - (b.c.st === "ok") || String(a.k.gov || "").localeCompare(String(b.k.gov || ""), "ar") || String(a.k.mosque || "").localeCompare(String(b.k.mosque || ""), "ar")); }
 function vFsched(){ if (!SR.loaded) { srLoad().then(() => { SR.loaded = true; if (S.view === "fsched") render(); }); }
   const F = fsFris(), fri = FS.fri && F.includes(FS.fri) ? FS.fri : F[0], f = S.f, all = [...S.khatibs.values()];

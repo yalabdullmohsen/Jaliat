@@ -16,7 +16,7 @@ function ibRows(){ const K = ibKhMap(), out = [];
   for (const [cid, b] of RH.kb) out.push({ cid, name:b.name || K.get(cid)?.name || "", iban:b.iban || "", bank:b.bank || "", issue:b.issue || "", roles:K.get(cid)?.roles || [], has:true });
   for (const [cid, k] of K) if (!RH.kb.has(cid)) out.push({ cid, name:k.name, iban:"", bank:"", issue:"", roles:k.roles, has:false });
   return out; }
-function ibMatch(L, q){ q = nkey(q); return !q ? L : L.filter(r => nkey([r.name, r.cid, r.iban, r.bank, ...r.roles.map(x => x.mosque + " " + x.comm)].join(" ")).includes(q)); }
+function ibMatch(L, q){ q = nkey(q); return !q ? L : L.filter(r => qhas([r.name, r.cid, r.iban, r.bank, ...r.roles.map(x => x.mosque + " " + x.comm)].join(" "), q)); }
 function ibTable(L){ return `<div class="table-wrap"><table class="stbl rh-t"><thead><tr><th>م</th><th>اسم الخطيب</th><th>آيبان</th><th>الرقم المدني</th><th>البنك</th><th>المسجد</th></tr></thead><tbody>
   ${L.map((r, i) => `<tr><td class="n">${i + 1}</td><td class="nm">${canIban() ? `<button type="button" class="lnk" data-ibed="${esc(r.cid)}">${esc(r.name || "—")}</button>` : esc(r.name || "—")}</td>
     <td class="num iban${r.iban && ibanOk(r.iban) ? "" : " bad-i"}" dir="ltr">${r.iban ? esc(r.iban) : `<span class="chip warn">بلا آيبان</span>`}${r.issue ? `<br><span class="s">${esc(r.issue)}</span>` : ""}</td>
@@ -56,7 +56,7 @@ vRewards = function(){ let h = _vRewards204();
 /* البحث في الكشوف المعتمدة: إن لم يجد، يعرض من سجل الآيبان */
 const _vRewardHist204 = vRewardHist;
 vRewardHist = function(){ let h = _vRewardHist204(); if (!RH.loaded || !RH.q.trim()) return h;
-  const inSheet = RH.rows.some(r => r.month === RH.m && nkey(r.name + " " + r.cid + " " + (r.iban || "")).includes(nkey(RH.q)));
+  const inSheet = RH.rows.some(r => r.month === RH.m && qhas(r.name + " " + r.cid + " " + (r.iban || ""), nkey(RH.q)));
   if (inSheet) return h; const L = ibMatch(ibRows(), RH.q);
   return h + `<div class="panel"><div class="check"><b>غير موجود في كشف ${monLabel(RH.m)} المعتمد${L.length ? "، ووُجد في سجل الآيبان:" : ""}</b><span>${L.length ? "الكشوف المعتمدة فيها من صُرفت لهم مكافأة ذلك الشهر فقط." : "ولا في سجل الآيبان."}</span></div>${L.length ? ibTable(L) : ""}</div>`; };
 

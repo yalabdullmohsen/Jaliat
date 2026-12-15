@@ -88,7 +88,7 @@ vMosques = function(){ const f = S.f, q = nkey(f.mq || ""), ty = f.mtype || ""; 
   const khL = typeof mosLink === "function" ? mosLink().ids : null; /* مساجد الخطب من ربط الخطباء بالكشف نفسه (mosLink)، حتى يطابق عدد «مساجد الجاليات» */
   const has = m => !ty ? true : ty === "خطبة" ? (khL ? khL.has(m.id) : khM.has(nkey(m.name))) : (byT[m.id] || []).some(t => t.includes(ty));
   const num = m => +(String(m.id).match(/\d+/) || [0])[0];
-  const rows = S.mosques.filter(m => (!f.mgov || m.gov === f.mgov) && (!q || nkey(m.name + m.area).includes(q)) && has(m)).sort((a, b) => num(a) - num(b));
+  const rows = S.mosques.filter(m => (!f.mgov || m.gov === f.mgov) && (!q || qhas(m.name + m.area, q)) && has(m)).sort((a, b) => num(a) - num(b));
   return `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input id="mq" class="f" placeholder="ابحث باسم المسجد أو المنطقة…" value="${esc(f.mq || "")}" data-fk="mq"></div>
     <select class="f" data-fk="mgov">${opts(GOVS, f.mgov, "كل المحافظات")}</select>
     <select class="f" data-fk="mtype">${MQ_TYPES.map(([v, l]) => `<option value="${v}"${v === ty ? " selected" : ""}>${l}</option>`).join("")}</select>${S.canWrite ? `<button class="btn btn-primary" data-new="mos"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة مسجد</button>` : ""}<span class="count">${arCount(rows.length, "مسجد")}</span></div>
