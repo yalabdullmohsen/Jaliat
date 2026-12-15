@@ -1068,5 +1068,7 @@
 "اضغط مرة ثانية للحذف": "Tap again to delete",
 "إلغاء التسجيل (أخطأت)": "Cancel recording (mistake)",
 "أُلغي التسجيل، ولم يُرسل شيء": "Recording cancelled. Nothing was sent",
-"جاري عمل اللازم": "In progress"
+"جاري عمل اللازم": "In progress",
+"تم استلام طلبكم، وجاري عمل اللازم": "Your request was received and is in progress",
+"تم تأكيد الطلب، وجاري عمل اللازم": "Request confirmed and in progress"
 }

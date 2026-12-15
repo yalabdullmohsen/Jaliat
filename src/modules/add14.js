@@ -95,7 +95,8 @@ async function rqAck(via){
   const r = await rqSave(true); if (!r) return;
   if (via === "wa") { const f = rqRead(); const list = f.phone ? [{ name:f.coord, phone:f.phone }] : coFor(f.comm); if (!list.length) { const ok = await cpCopy(receiptText(r)); toast(ok ? "لا يوجد رقم، نُسخ نص التأكيد" : "لا يوجد رقم هاتف"); } else waPick(list, () => receiptText(r)); }
   const ack = { at:new Date().toISOString(), by:S.me.id, via };
-  const data = { ...r.data, ack }; const st = r.status === "جديد" ? "قيد المراجعة" : r.status;
+  /* v371: يصل المنسق في «طلباتي» ردّ القسم «تم استلام طلبكم، وجاري عمل اللازم» (ما لم يُكتب ردّ قبله) */
+  const data = { ...r.data, ack, ...(r.data?.reply ? {} : { reply:"تم استلام طلبكم، وجاري عمل اللازم." }) }; const st = r.status === "جديد" ? "قيد المراجعة" : r.status;
   const { error } = await sb.from("requests").update({ data, status:st }).eq("id", r.id); if (error) return writeFail(error);
   Object.assign(r, { data, status:st }); toast(`أُكّد استلام الطلب ${rqNo(r)}`); reqForm(r.id);
 }

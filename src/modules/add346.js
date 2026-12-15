@@ -12,10 +12,22 @@ async function sent346Coord(key, on){ if (!key.startsWith("doc:")) return;
   if (error) logErr("add346", error); }
 const _rrmMark346 = rrmMark;
 rrmMark = async function(k, comm, kind){ await _rrmMark346.apply(this, arguments); if (!kind) await sent346Coord(k, true); };
+/* v371: الطلبات المؤكدة من «طلبات المنسقين»: استُلمت (تم الاستلام) أو «بانتظار الموافقة» ولم تُنجز بعد */
+const SENT346_REQ = r => !["معتمد", "مرفوض", "مكتمل", "ملغى"].includes(r.status) && (r.status === "بانتظار الموافقة" || !!r.data?.ack);
+function sent346Reqs(){ const L = (S.reqs || []).filter(SENT346_REQ).sort((a, b) => String(b.updated_at || b.created_at || "").localeCompare(String(a.updated_at || a.created_at || "")));
+  if (!L.length) return "";
+  return `<div class="panel"><div class="panel-h"><h3>طلبات المنسقين المؤكدة</h3><span class="s">المنسق يرى «جاري عمل اللازم»</span></div><div class="table-wrap"><table class="stbl"><thead><tr><th>م</th><th>الجالية</th><th>الطلب</th><th>الحالة عند الموظفين</th><th>يراها المنسق</th><th>أكّده</th><th></th></tr></thead><tbody>
+    ${L.map((r, i) => { const wait = r.status === "بانتظار الموافقة", a = r.data?.ack || {};
+      return `<tr><td class="n">${i + 1}</td><td>${esc(r.data?.comm || "—")}</td><td>${esc(r.data?.kind || "طلب")} <span class="num">ط-${esc(r.no ?? "")}</span><br><span class="s">${esc(r.data?.subj || "")}</span></td>
+        <td><span class="chip warn">${wait ? SENT346_STAFF : "تم الاستلام، وجاري العمل"}</span></td><td><span class="chip">${wait ? "تم تأكيد الطلب، وجاري عمل اللازم" : "تم استلام طلبكم، وجاري عمل اللازم"}</span></td>
+        <td>${esc(pname(a.by) || "—")}<br><span class="s">${a.at ? esc(fmtTime(a.at)) : ""}</span></td>
+        <td><button type="button" class="btn btn-ghost" data-sent346open="${esc(r.id)}">فتح</button></td></tr>`; }).join("")}
+    </tbody></table></div></div>`; }
 /* التبويب */
-function sent346Body(){ const L = sent346();
-  if (!L.length) return `<div class="empty">لا توجد معاملات مرسلة بعد. عند الضغط على «تم تأكيد الطلب» تنتقل المعاملة إلى هنا.</div>`;
-  return `<div class="panel"><div class="table-wrap"><table class="stbl"><thead><tr><th>م</th><th>الجالية</th><th>المعاملة</th><th>الحالة عند الموظفين</th><th>يراها المنسق</th><th>أكّدها</th><th></th></tr></thead><tbody>
+function sent346Body(){ return sent346Reqs() + sent346Renew(); }
+function sent346Renew(){ const L = sent346();
+  if (!L.length) return (S.reqs || []).some(SENT346_REQ) ? "" : `<div class="empty">لا توجد معاملات مؤكدة بعد. عند «تم الاستلام» أو «تم تأكيد الطلب» تنتقل المعاملة إلى هنا ويرى المنسق «جاري عمل اللازم».</div>`;
+  return `<div class="panel"><div class="panel-h"><h3>طلبات التجديد المؤكدة</h3></div><div class="table-wrap"><table class="stbl"><thead><tr><th>م</th><th>الجالية</th><th>المعاملة</th><th>الحالة عند الموظفين</th><th>يراها المنسق</th><th>أكّدها</th><th></th></tr></thead><tbody>
     ${L.map(([k, m], i) => { const doc = k.startsWith("doc:") ? k.slice(4) : "", r = k.startsWith("req:") ? (S.reqs || []).find(x => x.id === k.slice(4)) : null;
       return `<tr><td class="n">${i + 1}</td><td>${esc(m.comm || r?.data?.comm || "—")}</td><td>${doc ? `تجديد الموافقة <bdi dir="ltr">${esc(doc)}</bdi>` : r ? `طلب ${esc(r.data?.kind || "")} <span class="num">ط-${esc(r.no ?? "")}</span>` : "طلب تجديد"}</td>
         <td><span class="chip warn">${SENT346_STAFF}</span></td><td><span class="chip">${SENT346_COORD}</span></td>
@@ -23,7 +35,7 @@ function sent346Body(){ const L = sent346();
         <td>${S.canWrite ? `<button type="button" class="btn btn-ghost" data-sent346back="${esc(k)}">إرجاع</button>` : ""}</td></tr>`; }).join("")}
     </tbody></table></div></div>`; }
 const _vPortal346 = vPortal;
-vPortal = function(){ const on = S.f.pvt === "sent", n = sent346().length; let h = _vPortal346();
+vPortal = function(){ const on = S.f.pvt === "sent", n = sent346().length + (S.reqs || []).filter(SENT346_REQ).length; let h = _vPortal346();
   h = h.replace(/(<button type="button" class="[^"]*" data-pvt="inbox">[\s\S]*?<\/button>)/, `$1<button type="button" class="${on ? "on" : ""}" data-pvt="sent">المعاملات المرسلة <span class="num">${n}</span></button>`);
   return on ? h + sent346Body() : h; };
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-sent346back]"); if (!t) return; ev.preventDefault();
@@ -32,3 +44,16 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
   try { await T.put("notes", RRM_ID, { title:"سجل داخلي: تم طلب التجديد (للموظفين فقط)", status:"مغلقة", sys:true, marks }); RRM.marks = marks; S.notes.delete(RRM_ID); await sent346Coord(key, false); }
   catch (e) { t.disabled = false; return writeFail(e); }
   toast("أُرجعت إلى «طلبات البوابة»"); if (typeof pinLoad === "function") await pinLoad(); render(); });
+
+/* v371: أيقونة مستقلة في القائمة الجانبية «المعاملات المؤكدة» تحت «بوابة المنسقين» */
+TITLES.sent = "المعاملات المؤكدة";
+if (typeof NAV339_TOP !== "undefined" && !NAV339_TOP.includes("sent")) NAV339_TOP.splice(NAV339_TOP.indexOf("portal") + 1, 0, "sent");
+function sent346Nav(){ const nav = $("#nav"); if (!nav || nav.querySelector('[data-nav="sent"]')) return; const a = nav.querySelector('button[data-nav="portal"]'); if (!a) return;
+  a.insertAdjacentHTML("afterend", `<button data-nav="sent"${a.hidden ? " hidden" : ""}><svg><use href="#i-badge"/></svg><span>المعاملات المؤكدة</span></button>`); }
+hookOn("afterRender:pre", function(){ sent346Nav(); }, "add346:nav");
+const _render346 = render;
+render = function(){ if (S.view !== "sent") return _render346.apply(this, arguments);
+  $("#title").textContent = TITLES.sent; $("#add-act").hidden = true;
+  $("#view").innerHTML = `<div class="check"><b>المعاملات اللي أكّدها الموظفون وما زالت قيد العمل</b><span>المنسق يرى في البوابة «جاري عمل اللازم». عند الإنجاز تخرج من هنا تلقائيًا.</span></div>` + sent346Body();
+  if (typeof afterRender === "function") afterRender("sent"); };
+document.addEventListener("click", ev => { const t = ev.target.closest("[data-sent346open]"); if (!t) return; ev.preventDefault(); openLink("#req:" + t.dataset.sent346open); });

@@ -1068,5 +1068,7 @@
 "اضغط مرة ثانية للحذف": "Tekan lagi untuk menghapus",
 "إلغاء التسجيل (أخطأت)": "Batalkan rekaman (salah)",
 "أُلغي التسجيل، ولم يُرسل شيء": "Rekaman dibatalkan. Tidak ada yang dikirim",
-"جاري عمل اللازم": "Sedang diproses"
+"جاري عمل اللازم": "Sedang diproses",
+"تم استلام طلبكم، وجاري عمل اللازم": "Permintaan Anda diterima dan sedang diproses",
+"تم تأكيد الطلب، وجاري عمل اللازم": "Permintaan dikonfirmasi dan sedang diproses"
 }
