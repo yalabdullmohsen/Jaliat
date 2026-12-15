@@ -1,0 +1,3 @@
+-- v378 (15/12/2026) فصل حسابات المستخدمين — مطبّقة على الإنتاج (migration accounts_separation)
+-- profile_names(): أسماء موظفي نطاقي فقط + الإدارة العامة والمراقبة (كانت تعيد أسماء كل الأقسام لكل موظف).
+-- profiles_title_clean (BEFORE INSERT OR UPDATE OF title): المسمى بلا لاحقة « — قسم …» (القسم في dept)، وتنظيف القائم.

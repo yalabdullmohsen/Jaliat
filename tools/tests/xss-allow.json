@@ -1705,6 +1705,9 @@
   "src/modules/add347.js": {
    "fld(\"my-name\", \"الاسم الكامل\", `<input class=\"f\" id=\"my-name\" value=\"${esc(me.name || \"\")}\" autocomplete=\"name\">`)": 1,
    "fld(\"my-user\", \"اسم المستخدم للدخول (بالإنجليزي)\", `<input class=\"f\" id=\"my-user\" dir=\"ltr\" autocapitalize=\"none\" spellcheck=\"false\" value=\"${esc(me.username || \"\")}\"${fixed ? \" disabled\" : \"\"}>`)": 1
+  },
+  "src/modules/add350.js": {
+   "tabs": 1
   }
  }
 }

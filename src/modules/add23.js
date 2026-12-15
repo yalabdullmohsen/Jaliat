@@ -8,6 +8,8 @@ const arSet = v => { try { v ? localStorage.setItem(ARK, JSON.stringify(v)) : lo
 
 /* ---------- login screen: «طلب إنشاء حساب» ---------- */
 /* أقسام الإدارة (نسخة ثابتة لشاشة الدخول؛ المرجع جدول depts) */
+/* v378: مسميات شائعة للاختيار عند إنشاء الحساب (يبقى الكتابة الحرة متاحة) */
+const AR_TITLES = ["باحث دراسات إسلامية", "باحث أول دراسات إسلامية", "اختصاصي دراسات إسلامية", "كبير اختصاصي دراسات إسلامية", "مترجم", "مترجم أول", "اختصاصي ترجمة", "كبير اختصاصي ترجمة", "منسق إداري", "منسق إداري أول", "منسق علاقات عامة", "سكرتير", "سكرتير أول", "باحث نفسي", "مراقب", "رئيس القسم", "موظف"];
 const DEPT_LIST = [["ext_research", "قسم البحوث والمنظمات الدولية"], ["ext_aid", "قسم المعونات والمنح الدراسية"], ["ext_deleg", "قسم الوفود والدعم الثقافي"], ["ext_envoys", "قسم المبعوثين"],
   ["com_m", "قسم الجاليات ورعاية المهتدين وطلبة البعوث - رجال"], ["com_w", "قسم الجاليات ورعاية المهتدين وطلبة البعوث - نساء"], ["daw_m", "قسم التعريف بالإسلام - رجال"], ["daw_w", "قسم التعريف بالإسلام - نساء"]];
 const deptOfTitle = t => (DEPT_LIST.find(([, n]) => String(t || "").includes("— " + n)) || [])[0] || "";
@@ -31,7 +33,7 @@ function arForm(){
     <h2 class="ar-h">طلب إنشاء حساب</h2><p class="ar-s">سجّل باسم مستخدم وكلمة مرور تختارها بنفسك، بلا رقم مدني. يصل طلبك لمدير النظام ويُفعَّل الحساب بعد موافقته.</p>
     <div class="fld"><label for="ar-name">الاسم الكامل</label><input class="f" id="ar-name" autocomplete="name"></div>
     <div class="fld"><label for="ar-dept">القسم</label><select class="f" id="ar-dept"><option value="">اختر قسمك</option>${DEPT_LIST.map(([c, n]) => `<option value="${c}">${esc(n)}</option>`).join("")}</select></div>
-    <div class="fld"><label for="ar-title">المسمى الوظيفي</label><input class="f" id="ar-title"></div>
+    <div class="fld"><label for="ar-title">المسمى الوظيفي</label><input class="f" id="ar-title" list="dl-ar-titles" placeholder="اختر من القائمة أو اكتب مسماك"><datalist id="dl-ar-titles">${AR_TITLES.map(x => `<option value="${esc(x)}">`).join("")}</datalist></div>
     <div class="fld"><label for="ar-phone">رقم الهاتف</label><input class="f" id="ar-phone" inputmode="tel" dir="ltr"></div>
     <div class="fld"><label for="ar-user">اسم المستخدم (بالإنجليزي)</label><input class="f" id="ar-user" dir="ltr" autocapitalize="none" spellcheck="false" autocomplete="username" placeholder="مثال: ahmad"></div>
     <div class="fld"><label for="ar-pass">كلمة المرور</label><input class="f" id="ar-pass" type="password" dir="ltr" autocomplete="new-password" placeholder="${PW_HINT}" minlength="${PW_MIN}"></div>

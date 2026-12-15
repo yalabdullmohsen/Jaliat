@@ -1,0 +1,11 @@
+/* v378: صفحة المستخدمين بطاقات مرتبة (تصلح للآيفون) */
+.ac350-tabs{margin-bottom:10px;flex-wrap:wrap}
+.ac350-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.ac350-c{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:12px 14px;display:grid;gap:6px;cursor:default}
+.ac350-c[data-user]{cursor:pointer}
+.ac350-c[data-user]:hover{border-color:var(--color-primary)}
+.ac350-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ac350-h b{flex:1;min-width:0;font-size:var(--fs-sm)}
+.ac350-m{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:var(--fs-xs);color:var(--color-text-muted)}
+.ac350-f{display:flex;gap:6px;flex-wrap:wrap}
+@media (max-width:560px){.ac350-g{grid-template-columns:1fr}.ac350-tabs{display:flex;overflow-x:auto;flex-wrap:nowrap}.ac350-tabs button{white-space:nowrap}}
