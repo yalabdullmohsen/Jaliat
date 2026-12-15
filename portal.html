@@ -494,7 +494,7 @@ function vSermL(){if(SERMS===null){SERMS=[];rpc("portal_me_sermons",{p_s:S_}).th
  (SERMS.length?'<div class="sec"><h2>خطب أرسلتها</h2></div><div class="card list">'+SERMS.map(x=>'<div class="row"><div class="tx"><b>'+e(x.khatib)+'</b><span class="sub">'+_t(x.kind==="lesson"?"درس":"خطبة")+" · "+fd(x.fri)+(x.mosque?' · '+e(x.mosque):'')+(x.started?' · '+t12(x.started)+(x.secs?' – '+t12(new Date(+new Date(x.started)+x.secs*1000)):''):'')+'</span>'+(x.note?'<div class="rep"><b>ملاحظة القسم</b>'+e(x.note)+'</div>':'')+'</div><span class="pill '+(x.reviewed?"":"mu")+'">'+(x.reviewed?"اطّلع القسم":"وصلت")+'</span></div>').join("")+'</div>':'')}
 async function upAudio(blob,secs,started){const o=REC||{};REC={url:URL.createObjectURL(blob),secs:secs||0,started,ticket:o.ticket,closes:o.closes,mosque:o.mosque,khatib:o.khatib,act:o.act,kind:o.kind,offline:o.offline};if(o.offline||!navigator.onLine)return qKeep(blob,REC);draw();
  try{const type=(blob.type||"audio/webm").split(";")[0];const r=await fetch(FN,{method:"POST",headers:{"Content-Type":"application/json",apikey:K,Authorization:"Bearer "+K},body:JSON.stringify({s:S_,type,size:blob.size})}).then(r=>r.json());if(!r.ok)throw new Error(r.msg);
-  const up=await fetch(r.url,{method:"PUT",headers:{"Content-Type":type},body:blob});if(!up.ok)throw new Error("تعذّر رفع التسجيل");REC.path=r.path}catch(x){if(x instanceof TypeError||!navigator.onLine)return qKeep(blob,REC);REC=null;say(x.message||"تعذّر رفع التسجيل")}if(tab==="msg"){const y=scrollY;draw();scrollTo(0,y)}}
+  const up=await fetch(r.url,{method:"PUT",headers:{"Content-Type":type},body:await blob.arrayBuffer()});if(!up.ok)throw new Error("تعذّر رفع التسجيل");REC.path=r.path}catch(x){if(x instanceof TypeError||!navigator.onLine)return qKeep(blob,REC);REC=null;say(x.message||"تعذّر رفع التسجيل")}if(tab==="msg"){const y=scrollY;draw();scrollTo(0,y)}}
 
 const isNet=x=>x instanceof TypeError||!navigator.onLine;
 const QD=(()=>{let db;const o=()=>db||(db=new Promise((ok,no)=>{const q=indexedDB.open("pcq",1);q.onupgradeneeded=()=>q.result.createObjectStore("q",{keyPath:"id"});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}));
@@ -504,13 +504,16 @@ let QL=[],QBUSY=false;
 const qWho=()=>String((I&&I.me&&(I.me.id||I.me.civil||I.me.name))||"");
 async function qLoad(){try{QL=(await QD.all()).filter(x=>x.who===qWho())}catch(_){QL=[]}}
 async function qKeep(blob,r){const v=id=>($(id)?.value||"").trim();
- const e={id:Date.now()+"-"+Math.random().toString(36).slice(2,8),who:qWho(),blob,type:(blob.type||"audio/webm").split(";")[0],secs:r.secs||0,started:r.started,kind:LREQ?"lesson":(r.kind||"sermon"),req_id:LREQ?LREQ.id:null,mosque:r.mosque||v("sm"),act:r.act||"",khatib:r.khatib||v("sk")||(I.me||{}).name||"",lang:v("sl")||LS.g("sl")||"",fri:LREQ?kwToday():"",net:navigator.onLine};
+ let buf=null;try{buf=await blob.arrayBuffer()}catch(_){/* تعذّرت القراءة: يُحفظ الملف نفسه */buf=null}
+ const e={id:Date.now()+"-"+Math.random().toString(36).slice(2,8),who:qWho(),blob:buf?null:blob,buf,size:blob.size,type:(blob.type||"audio/webm").split(";")[0],secs:r.secs||0,started:r.started,kind:LREQ?"lesson":(r.kind||"sermon"),req_id:LREQ?LREQ.id:null,mosque:r.mosque||v("sm"),act:r.act||"",khatib:r.khatib||v("sk")||(I.me||{}).name||"",lang:v("sl")||LS.g("sl")||"",fri:LREQ?kwToday():"",net:navigator.onLine};
  try{await QD.put(e)}catch(_){REC=null;say("تعذّر حفظ التسجيل على الجوال. أعد المحاولة بعد عودة الإنترنت");draw();return}
  REC=null;LREQ=null;await qLoad();draw();say("حُفظ التسجيل على جوالك دون إنترنت، وسيُرسل تلقائيًا عند عودة الاتصال");syncQ()}
 async function syncQ(){if(QBUSY||!S_||!navigator.onLine)return;QBUSY=true;let n=0;
  try{await qLoad();for(const e of QL){if(e.bad)continue;
-  try{const r=await fetch(FN,{method:"POST",headers:{"Content-Type":"application/json",apikey:K,Authorization:"Bearer "+K},body:JSON.stringify({s:S_,type:e.type,size:e.blob.size})}).then(r=>r.json());if(!r.ok)throw new Error(r.msg);
-   const up=await fetch(r.url,{method:"PUT",headers:{"Content-Type":e.type},body:e.blob});if(!up.ok)throw new Error("تعذّر رفع التسجيل");
+  /* سفاري قد يفقد محتوى الملف المحفوظ في الجوال: نقرأ البايتات أولًا، وإن تعذّر فالتسجيل تالف (لا يُعاد إلى ما لا نهاية) */
+  let body=e.buf;if(!body){try{body=await e.blob.arrayBuffer()}catch(_){e.bad="تلف التسجيل المحفوظ على الجوال، سجّل الخطبة مرة أخرى";await QD.put(e);continue}}
+  try{const r=await fetch(FN,{method:"POST",headers:{"Content-Type":"application/json",apikey:K,Authorization:"Bearer "+K},body:JSON.stringify({s:S_,type:e.type,size:body.byteLength})}).then(r=>r.json());if(!r.ok)throw new Error(r.msg);
+   const up=await fetch(r.url,{method:"PUT",headers:{"Content-Type":e.type},body});if(!up.ok)throw new Error("تعذّر رفع التسجيل");
    const j=await rpc("portal_me_sermon",{p_s:S_,p:{offline:"1",online:e.net?"1":"",path:r.path,kind:e.kind,req_id:e.req_id,act:e.act||null,recorded_at:e.started,secs:e.secs,khatib:e.khatib,mosque:e.mosque,fri:e.fri||null,lang:e.lang}});
    if(j.ok===false){e.bad=j.msg||"رُفض التسجيل";await QD.put(e)}else{await QD.del(e.id);n++}
   }catch(x){if(isNet(x))break;e.bad=x.message||"تعذّر الإرسال";await QD.put(e)}}
