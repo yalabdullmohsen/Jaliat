@@ -13,8 +13,9 @@ async function sent346Coord(key, on){ if (!key.startsWith("doc:")) return;
 const _rrmMark346 = rrmMark;
 rrmMark = async function(k, comm, kind){ await _rrmMark346.apply(this, arguments); if (!kind) await sent346Coord(k, true); };
 /* v371: الطلبات المؤكدة من «طلبات المنسقين»: استُلمت (تم الاستلام) أو «بانتظار الموافقة» ولم تُنجز بعد */
+const SENT346_MINE = r => (r.data?.ack?.by || "") === S.me?.id;
 const SENT346_REQ = r => !["معتمد", "مرفوض", "مكتمل", "ملغى"].includes(r.status) && (r.status === "بانتظار الموافقة" || !!r.data?.ack);
-function sent346Reqs(){ const L = (S.reqs || []).filter(r => SENT346_REQ(r) && (S.f.snt !== "m" || (r.data?.ack?.by || "") === S.me?.id)).sort((a, b) => String(b.updated_at || b.created_at || "").localeCompare(String(a.updated_at || a.created_at || "")));
+function sent346Reqs(){ const L = (S.reqs || []).filter(r => SENT346_REQ(r) && (S.f.snt !== "m" || SENT346_MINE(r))).sort((a, b) => String(b.updated_at || b.created_at || "").localeCompare(String(a.updated_at || a.created_at || "")));
   if (!L.length) return "";
   return `<div class="panel"><div class="panel-h"><h3>طلبات المنسقين المؤكدة</h3><span class="s">المنسق يرى «جاري عمل اللازم»</span></div><div class="table-wrap"><table class="stbl"><thead><tr><th>م</th><th>الجالية</th><th>الطلب</th><th>الحالة عند الموظفين</th><th>يراها المنسق</th><th>أكّده</th><th></th></tr></thead><tbody>
     ${L.map((r, i) => { const wait = r.status === "بانتظار الموافقة", a = r.data?.ack || {};
@@ -54,13 +55,12 @@ hookOn("afterRender:pre", function(){ sent346Nav(); }, "add346:nav");
 const _render346 = render;
 render = function(){ if (S.view !== "sent") return _render346.apply(this, arguments);
   $("#title").textContent = TITLES.sent; $("#add-act").hidden = true;
-  const nM = (S.reqs || []).filter(r => SENT346_REQ(r) && (r.data?.ack?.by || "") === S.me?.id).length;
+  const nM = (S.reqs || []).filter(r => SENT346_REQ(r) && SENT346_MINE(r)).length;
   $("#view").innerHTML = `<div class="seg rq346"><button type="button" data-snt="" class="${S.f.snt === "m" ? "" : "on"}">كل المؤكدة</button><button type="button" data-snt="m" class="${S.f.snt === "m" ? "on" : ""}">أكّدتها أنا <span class="num">${esc(nM)}</span></button></div><div class="check"><b>المعاملات اللي أكّدها الموظفون وما زالت قيد العمل</b><span>المنسق يرى في البوابة «جاري عمل اللازم». عند الإنجاز تخرج من هنا تلقائيًا.</span></div>` + sent346Body();
   if (typeof afterRender === "function") afterRender("sent"); };
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-sent346open]"); if (!t) return; ev.preventDefault(); openLink("#req:" + t.dataset.sent346open); });
 /* v373: خانة «المؤكدة» في «طلبات المنسقين» + «أكّدتها أنا»، وعلامة «مؤكد» على كل طلب مؤكد */
-function sent346By(r){ const a = r.data?.ack || {}; const nm = (r.data?.ack?.by || "") === S.me?.id ? "أنا" : String(pname(a.by) || "").replace(/^—$/, ""); return nm ? " · " + nm : ""; }
-const SENT346_MINE = r => (r.data?.ack?.by || "") === S.me?.id;
+function sent346By(r){ const a = r.data?.ack || {}; const nm = SENT346_MINE(r) ? "أنا" : String(pname(a.by) || "").replace(/^—$/, ""); return nm ? " · " + nm : ""; }
 const _vInbox346 = vInbox;
 vInbox = function(){ const all = S.reqs || [], f = S.f.rqc || "";
   if (f) S.reqs = all.filter(r => SENT346_REQ(r) && (f === "c" || SENT346_MINE(r)));
