@@ -7,7 +7,7 @@ const vm = require("node:vm");
 const html = fs.readFileSync(require.resolve("../../portal.html"), "utf8");
 const ARN = new Function(html.slice(html.indexOf("/* JL-ARN-START"), html.indexOf("/* JL-ARN-END */")) + ";return ARN")(); /* v247: صياغة العدد العربية في _t */
 const code = html.slice(html.indexOf("/* JL-APD (طلب يوسف"), html.indexOf("</script><script src=\"portal-sreport.js"));
-const REN = html.slice(html.indexOf("const apDue="), html.indexOf("function vHome(){")); /* v391: حالة التجديد من التصاريح */
+const REN = html.slice(html.indexOf("/* v395: نشاط ليوم واحد"), html.indexOf("function vHome(){")); /* v391: حالة التجديد من التصاريح */
 
 function load(approvals, today = "2026-11-29") {
   const L = {}, ctx = {
@@ -66,4 +66,9 @@ test("v391: التجديد مرتبط بالتصاريح: المغطّى لا ي
   assert.deepEqual([...ctx.apActs(b)].map(x => x.mosque), ["ب"]);
   assert.equal(ctx.apDue({ end: "2027-01-01" }), true, "خادم قديم بلا due: الحساب من تاريخ الموافقة"); assert.equal(ctx.apDue({ end: "2027-06-01" }), false);
   assert.match(html, /\(I\.approvals\|\|\[\]\)\.filter\(apDue\)\.map/, "قائمة التجديد لما حان وقته فقط");
+});
+test("v395: محاضرة ليوم واحد انتهت وموافقتها سارية: تظهر في التفاصيل ولا يُطلب تجديدها", () => {
+  const { ctx, shown } = load([{ no: "9", end: "2027-01-01", due: true, rend: "2027-01-01", acts: [{ id: "x1", type: "محاضرة دينية", mosque: "عبيد", due: true }] }]);
+  ctx.I.acts = [{ id: "x1", grp: "past" }]; assert.equal(ctx.apDue(ctx.I.approvals[0]), false); ctx.apDetails("9"); assert.match(shown[0].b, /عبيد/);
+  ctx.I.acts = [{ id: "x1", grp: "now" }]; assert.equal(ctx.apDue(ctx.I.approvals[0]), true);
 });
