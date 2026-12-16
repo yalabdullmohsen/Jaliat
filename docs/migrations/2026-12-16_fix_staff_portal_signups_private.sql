@@ -1,4 +1,4 @@
--- مقترح غير مطبّق وغير مختبر (نبض 2026-12-16): ينتظر موافقة يوسف. يُختبر بدور موظف داخل معاملة مُلغاة قبل التطبيق.
+-- مطبّق على الإنتاج 16/12/2026 بعد اختباره بدور موظف داخل معاملة ملغاة (قبل: permission denied، بعد: 54 طلبًا).
 -- العطل: ترحيل act_edit_apply (v384) أضاف استدعاء private.signup_comm_guess داخل jlm_staff_portal_signups،
 -- ومالكها jl_portal بلا صلاحية على مخطط private، فصار كل استدعاء يفشل: permission denied for schema private.
 -- الحل: نقل التخمين إلى الغلاف staff_portal_signups (مالكه postgres)، بلا منح jl_portal أي صلاحية على private.
@@ -18,4 +18,6 @@ begin
                  then private.signup_comm_guess(e->>'civil') end) order by o), '[]'::jsonb)
           from jsonb_array_elements(public.jlm_staff_portal_signups()) with ordinality t(e, o));
 end $function$;
+revoke all on function public.staff_portal_signups() from public, anon;
+grant execute on function public.staff_portal_signups() to authenticated, jl_portal;
 commit;
