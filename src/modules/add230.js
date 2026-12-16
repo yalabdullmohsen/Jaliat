@@ -114,7 +114,7 @@ const NAV230 = [
   ["work", "العمل اليومي", ["home", "aihub", "tasks", "fix", "notes", "mine", "copilot", "guide", "changes"]],
   ["acts", "الأنشطة والتصاريح", ["acts", "permits", "docs", "cal", "weekly", "lmap", "avail", "halls", "comms", "coords", "mosques"]],
   ["msgs", "المراسلات والمعاملات", ["inbox", "watheqa", "portal", "whatsapp", "chat", "renew", "questions"]],
-  ["khat", "الخطباء والمكافآت", ["khatibs", "fsched", "khdb", "rewards", "sermrec", "coordeval"]],
+  ["khat", "الخطباء والمكافآت", ["khatibs", "fsched", "swaps", "khdb", "rewards", "sermrec", "coordeval"]],
   ["reps", "التقارير", ["stats", "report", "odsave"]],
   ["adm", "الإدارة", ["dept", "freq", "staffday", "users", "backups", "audit"]]];
 const NAV230_OF = Object.fromEntries(NAV230.flatMap(([g, , ks]) => ks.map(k => [k, g])));

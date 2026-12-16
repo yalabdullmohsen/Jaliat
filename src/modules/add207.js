@@ -118,7 +118,7 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-kd
   if (D.kdbadd !== undefined) { ev.preventDefault(); return S.canWrite ? kdbForm(D.kdbadd) : 0; }
   if (D.kdbsave !== undefined) return kdbSave();
   if (D.srpk) { ev.stopPropagation(); const key = SR.pop?.dataset.key; const p = kdbAll().find(x => x.key === D.srpk); if (!key || !p) return; srPopClose(); kdbBind(p, key.split("|")[1]); return srSet(key, "other", { name:p.name, pid:p.cid }); }
-  if (D.kspk) { const p = kdbAll().find(x => x.key === D.kspk); if (p) { kdbBind(p, S.form.id); ksSave(p.name, p.phone); } } }, true);
+  if (D.kspk) { const p = kdbAll().find(x => x.key === D.kspk); if (p) { kdbBind(p, S.form.id); ksSave(p.name, p.phone, p.cid); } } }, true);
 document.addEventListener("input", ev => { const id = ev.target.id;
   if (id === "kdbq") { KDB.q = ev.target.value; S.focus = "kdbq"; clearTimeout(KDB.t); KDB.t = setTimeout(render, 200); }
   if (id === "sr-oq" && SR.pop) $("#sr-ores").innerHTML = kdbPick(SR.pop.dataset.key.split("|")[1], ev.target.value, "data-srpk");

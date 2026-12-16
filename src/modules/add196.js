@@ -22,7 +22,7 @@ const _vComm196 = vComm;
 vComm = function(){ const h = _vComm196(), c = S.comm; if (!c) return h; const hub = commHub196(c);
   const i = h.indexOf("</div>"); return i > 0 ? h.slice(0, i + 6) + hub + h.slice(i + 6) : hub + h; };
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-chgo]"); if (!b) return; const c = S.comm, k = b.dataset.chgo;
-  if (k === "srec") { S.f.srtab = "rec"; S.f.srcm = c; return go("sermrec"); }
+  if (k === "srec") { S.f.srtab = "all"; S.f.srcm = c; return go("sermrec"); }
   if (k === "portal") { S.f.pvt = "accs"; const q = c; go("portal"); setTimeout(() => { const i = $("#pv-q"); if (i) { i.value = q; i.dispatchEvent(new Event("input", { bubbles:true })); } }, 60); return; }
   if (k === "acts") { const el = document.querySelector("#view .acts-list, #view table, #view .alist"); return el ? el.scrollIntoView({ behavior:"smooth", block:"start" }) : null; }
   const q = c, nav = { docs:"docs", permits:"permits", khatibs:"khatibs", reqs:"inbox" }[k]; if (!nav) return;

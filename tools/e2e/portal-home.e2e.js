@@ -81,6 +81,13 @@ const LANGS = (process.env.LANGS || "ar,en,id,ur").split(",");
       const left = await p.evaluate(() => Object.keys(localStorage).filter(k => /^pc-(u:[^:]+:)?draft-/.test(k)) /* v248: مفتاح بهوية المنسق */.length);
       if (left) fail.push(lang + ": المسودة لم تُمسح بعد الإرسال الناجح");
       if (!calls.includes("portal_me_submit")) fail.push(lang + ": لم يُرسل الطلب");
+      // v384: تعديل نشاط: يُرسل ما تغيّر فقط
+      { await tab(p, "acts"); await p.locator("[data-chg]").first().click(); await p.waitForTimeout(400); await shot(p, `chg-${lang}-${w}`);
+        let q0 = null; const h = q => { if (/portal_me_submit/.test(q.url())) q0 = q.postData(); }; p.on("request", h); const go1 = () => p.locator('form[data-form="chg"] button[type="submit"]').click();
+        await go1(); await p.waitForTimeout(300); if (q0) fail.push(lang + ": أُرسل تعديل بلا تغيير");
+        await p.fill("#ch-l", "محاضر آخر"); await p.locator('[data-chd="5"]').click(); await go1(); await p.waitForTimeout(700);
+        const d = JSON.parse(q0 || "{}").p || {}, a0 = (d.acts || [])[0] || {}; if (a0.ed !== "edit" || a0.lect !== "محاضر آخر" || !a0.days?.includes(5) || a0.time || a0.mosque || !/المحاضر: محاضر آخر/.test(d.notes || "")) fail.push(lang + ": بيانات التعديل: " + JSON.stringify(a0) + (d.notes || ""));
+        await tab(p, "acts"); await p.locator("[data-chg]").first().click(); await p.selectOption("#ch-ed", "notmine"); if (await p.locator("#ch-l").isVisible()) fail.push(lang + ": الحقول ظاهرة مع «ليس تابعًا لي»"); q0 = null; await go1(); await p.waitForTimeout(600); if (!/"ed":"notmine"/.test(q0 || "")) fail.push(lang + ": «ليس تابعًا لي» لم يُرسل"); p.off("request", h); }
       // v383: استبدال الخطيب: الرقم المدني للبديل إلزامي ويُرسل مع الطلب ولا يبقى في الجهاز
       await tab(p, "new"); await p.locator('[data-kind="استبدال"]').click(); await p.waitForTimeout(400);
       await p.fill("#sb-m", "مسجد الاختبار الأول"); await p.fill("#sb-n", "بديل تجريبي"); await p.locator("[data-fri]").first().click(); await shot(p, `subst-${lang}-${w}`);

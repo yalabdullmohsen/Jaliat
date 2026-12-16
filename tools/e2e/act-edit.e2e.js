@@ -1,0 +1,56 @@
+// v384: طلب تعديل النشاط يُطبَّق باعتماد واحد، وصفحة التسجيلات بثلاثة تبويبات وبحث بلا «إرسال طلب تسجيل»، وطلب الحساب بلا جالية لا يُرسل قبل اختيارها.
+// التشغيل: node tools/e2e/act-edit.e2e.js   |   SHOTS=/tmp/shots node tools/e2e/act-edit.e2e.js
+const path = require("node:path"), http = require("node:http"), fs = require("node:fs");
+const { chromium } = require(process.env.PW || "/opt/npm-tools/node_modules/playwright");
+const ROOT = path.join(__dirname, "..", ".."), SHOTS = process.env.SHOTS || "", errs = [], ok = (c, m) => { if (!c) errs.push(m); };
+const TYPES = { ".html":"text/html", ".js":"text/javascript", ".css":"text/css", ".json":"application/json", ".png":"image/png", ".svg":"image/svg+xml", ".woff2":"font/woff2" };
+if (SHOTS) fs.mkdirSync(SHOTS, { recursive:true });
+const seed = () => { const D = window.__DB, at = new Date().toISOString(), b = { src:"portal", kind:"تعديل", comm:"جالية أ", coord:"منسق أ", phone:"-", date:at.slice(0, 10), acts:[], act_ref:"ax1", ack:{ at, by:"u1" } };
+  const R = (id, no, d) => ({ id, no, dept:"com_m", status:"قيد المراجعة", files:[], created_at:at, updated_at:at, data:{ ...b, ...d } });
+  D.requests = [R("e1", 50, { subj:"تعديل درس", edit:{ ed:"edit" }, notes:"الوقت: بعد صلاة العصر" }), R("e2", 51, { subj:"ليس لي", edit:{ ed:"notmine" } }), R("e3", 52, { subj:"تعديل قديم", notes:"نص حر" })];
+  D.acts = [{ id:"ax1", dept:"com_m", data:{ n:900, type:"درس ديني", lect:"محاضر قديم", time:"بعد صلاة المغرب", days:[1], comm:"جالية أ", status:"مجدول", mosque:"" } }]; D.refs = D.refs.filter(r => r.id !== "comms").concat({ id:"comms", dept:"com_m", data:{ list:[{ name:"جالية أ" }, { name:"جالية ب" }] } });
+  const M = { act:"ax1", n:"900", type:"درس ديني", lect:"محاضر قديم", mosque:"مسجد الاختبار", comm:"جالية أ", permits:0, need_mosque:false };
+  const S0 = (id, kind, khatib) => ({ id, kind, khatib, comm:"جالية أ", mosque:"مسجد", status:"done", created_at:at, fri:at.slice(0, 10), translation:"نص" });
+  D.sermon_recs = [S0("r1", "sermon", "خطيب واحد"), S0("r2", "sermon", "خطيب اثنان"), S0("r3", "lesson", "محاضر ثلاثة")];
+  D.rpcFns = Object.assign(D.rpcFns || {}, { act_edit_preview:a => a.p_req === "e1" ? { ...M, ed:"edit", need_comm:false, issues:[], changes:[{ k:"الوقت", from:"بعد صلاة المغرب", to:"بعد صلاة العصر" }, { k:"الأيام", days:true, from:"[1]", to:"[2, 4]" }], permits:1 } : a.p_req === "e2" ? { ...M, ed:"notmine", need_comm:true, issues:["اختر المنسق الذي يتبع له النشاط"], changes:[{ k:"المنسق", from:"جالية أ", to:"؟" }] } : null,
+    act_edit_approve:a => { const r = D.requests.find(x => x.id === a.p_req), x = D.acts[0]; r.status = "معتمد"; x.data = { ...x.data, ...(a.p_comm ? { comm:a.p_comm } : { time:"بعد صلاة العصر" }) }; return { req:{ ...r }, act:x }; },
+    staff_portal_signups:() => [{ id:"g1", kind:"sheikh", name:"شيخ بلا جالية", civil:"0", phone:"0", status:"pending", at }, { id:"g2", kind:"sheikh", name:"شيخ مقترح", civil:"0", phone:"0", status:"pending", at, guess:"جالية ب" }], staff_portal_accounts:() => [], staff_portal_decide:a => { D.decided = a; return { ok:true }; } }); };
+(async () => {
+  const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]).replace(/^\/+/, "") || "index.html"); if (!f.startsWith(ROOT)) { r.writeHead(403); return r.end(); }
+    fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type":TYPES[path.extname(f)] || "application/octet-stream" }); r.end(/index\.html$/.test(f) ? String(b).replace(/ integrity="[^"]*"/g, "") : b); }); }).listen(0);
+  await new Promise(r => srv.on("listening", r)); const base = `http://127.0.0.1:${srv.address().port}`, b = await chromium.launch();
+  for (const w of [395, 1280]) {
+    const ctx = await b.newContext({ viewport:{ width:w, height:w > 600 ? 900 : 858 }, deviceScaleFactor:w > 600 ? 1 : 2, serviceWorkers:"block", locale:"ar", timezoneId:"Asia/Kuwait", hasTouch:w < 600 });
+    await ctx.route(u => !u.href.startsWith(base), rt => rt.fulfill({ status:200, contentType:/\.css|fonts\.g/.test(rt.request().url()) ? "text/css" : "text/javascript", body:"" }));
+    await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); localStorage.setItem("vd", "com_m"); localStorage.setItem("start91:u1", "1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); sessionStorage.setItem("sri-retry", "1"); });
+    await ctx.addInitScript({ path:path.join(__dirname, "seed.js") }); await ctx.addInitScript(seed); await ctx.addInitScript({ path:path.join(__dirname, "fake.js") });
+    const p = await ctx.newPage(); p.on("pageerror", e => errs.push(`${w}: ${e.message}`));
+    const shot = n => SHOTS && p.screenshot({ path:path.join(SHOTS, `edit-${n}-${w}.png`) }), T = s => p.waitForTimeout(s || 350);
+    await p.goto(`${base}/index.html`); await p.waitForFunction(() => typeof S === "object" && S.me && document.querySelector("#nav .ng230"), null, { timeout:20000 }); await T(900);
+    await p.evaluate(() => { document.getElementById("tg")?.remove(); go("inbox"); }); await T(600); await shot("list");
+    await p.evaluate(() => reqForm("e1")); await T(500); await shot("card"); let x = await p.evaluate(() => ({ f:document.querySelector(".drawer-b").firstElementChild.matches(".ae354"), t:document.querySelector(".ae354-t").innerText, a:document.querySelector("[data-rqapprove]")?.offsetParent }));
+    ok(x.f && /بعد صلاة العصر/.test(x.t) && /الثلاثاء، الخميس/.test(x.t), `${w}: بطاقة التعديل: ${JSON.stringify(x)}`); ok(!x.a, `${w}: زر إضافة أنشطة ظاهر في طلب تعديل`);
+    await p.click('[data-ae354="ok"]'); await T(500); ok(await p.evaluate(() => S.reqs.find(r => r.id === "e1").status === "معتمد" && S.E.find(e => e.id === "ax1")?.time === "بعد صلاة العصر"), `${w}: النشاط لم يتحدث في الشاشة`);
+    await p.evaluate(() => reqForm("e2")); await T(500); await shot("notmine"); await p.click('[data-ae354="ok"]'); await T(); ok(await p.evaluate(() => S.reqs.find(r => r.id === "e2").status) !== "معتمد", `${w}: اعتُمد بلا منسق`);
+    await p.selectOption("#ae354-c", "جالية ب"); await p.click('[data-ae354="ok"]'); await T(500); ok(await p.evaluate(() => S.E.find(e => e.id === "ax1")?.comm) === "جالية ب", `${w}: لم يُنقل النشاط`);
+    await p.evaluate(() => reqForm("e3")); await T(400); ok(!await p.$(".ae354") && await p.$(".rq-done:not([hidden])"), `${w}: الطلب القديم بالنص الحر تغيّر`); await p.evaluate(() => closeDrawer());
+    /* التسجيلات */
+    await p.evaluate(() => { S.f.srtab = undefined; go("sermrec"); }); await T(700); await shot("recs"); x = await p.evaluate(() => ({ tabs:[...document.querySelectorAll("[data-srtab]")].map(b => b.childNodes[0].textContent.trim()), n:document.querySelectorAll(".sr-i").length, sel:document.querySelectorAll("#view .sr-fl select, #view [data-srf], #view [data-lrsend]").length, t:document.getElementById("view").innerText }));
+    ok(JSON.stringify(x.tabs) === JSON.stringify(["تسجيل الخطب", "تسجيل الدروس", "الكل"]) && x.n === 3 && !x.sel && !/طلب تسجيل|حسب المنسق/.test(x.t), `${w}: صفحة التسجيلات: ${JSON.stringify(x).slice(0, 300)}`);
+    await p.click('[data-srtab="lesson"]'); await T(); ok(await p.$$eval(".sr-i", L => L.length) === 1, `${w}: تبويب الدروس`); await p.click('[data-srtab="sermon"]'); await T(); await p.fill("#sr-q", "اثنان"); await T(700); ok(await p.$$eval(".sr-i", L => L.length) === 1, `${w}: البحث`);
+    /* كشف المكافآت: إشارة زرقاء على البديل وحده */
+    await p.evaluate(() => { const f = "2026-11-06"; S.khatibs.set("kz", { mosque:"مسجد الكشف", pri:"خطيب أساسي", pid:"1".repeat(12) }); S.khatibs.set("ky", { mosque:"مسجد ثانٍ", pri:"غيره", pid:"3".repeat(12) }); SR.loaded = true; SR.rate = 1; SR.tab = "sheet"; SR.y = 2026; SR.m = 10; SR.rows.clear();
+      SR.rows.set(f + "|kz", { fri:f, kh_id:"kz", who:"pri", amount:1 }); SR.rows.set(f + "|ky", { fri:f, kh_id:"ky", who:"other", name:"خطيب بديل", pid:"2".repeat(12), amount:1, src:"swap" }); RH.loaded = true; go("rewards"); }); await T(600); await shot("sheet");
+    x = await p.$$eval("#sr-sheet tbody tr", L => L.map(r => [r.querySelector(".nm").innerText.includes("خطيب بديل"), !!r.querySelector(".sub-mk")])); ok(x.length === 2 && x.every(v => v[0] === v[1]), `${w}: إشارة البديل: ${JSON.stringify(x)}`);
+    ok(await p.$eval(".sub-mk", e => getComputedStyle(e).borderRadius !== "0px"), `${w}: الإشارة الزرقاء بلا تنسيق`);
+    /* صفحة الاستبدالات */
+    await p.evaluate(() => { const sw = (fri, kh, sub) => KS.swaps.set(fri + "|" + kh, { fri, kh_id:kh, orig_name:"خطيب أساسي", sub_name:sub, reason:"سفر" }); KS.loaded = KT.loaded = true; sw(addDays(nextFri(), 7), "kz", "بديل قادم"); sw("2026-11-06", "ky", "خطيب بديل");
+      S.reqs.push({ id:"sx", no:60, status:"جديد", created_at:new Date().toISOString(), data:{ kind:"استبدال خطيب", coord:"منسق أ", acts:[{ mosque:"مسجد الكشف", sub:"بديل معلق", fridays:["2026-12-18"], reason:"مرض" }] } }); go("swaps"); }); await T(600); await shot("swaps");
+    x = await p.evaluate(() => ({ n:document.querySelectorAll(".sw-r").length, tab:document.querySelector(".vg-bar .on")?.textContent, t:document.getElementById("view").innerText })); ok(x.n === 3 && x.tab === "الاستبدالات" && /بديل معلق/.test(x.t) && /بديل قادم/.test(x.t) && /في كشف المكافآت/.test(x.t), `${w}: صفحة الاستبدالات: ${JSON.stringify(x).slice(0, 400)}`);
+    await p.selectOption("#sw355-m", "ky"); await p.click("[data-sw355new]"); await T(500); ok(await p.evaluate(() => S.form?.kind === "kswap" && S.form.id === "ky"), `${w}: استبدال جديد لا يفتح`); await p.evaluate(() => closeDrawer());
+    /* طلبات الحسابات */
+    await p.evaluate(async () => { await paLoad(); S.f.pvt = "sign"; go("portal"); }); await T(600); await p.click('[data-sgok="g1"]'); await T(); ok(await p.$eval('[data-sgok="g1"]', b => b.textContent) === "موافقة" && await p.$("#sg-c-g1.sg-need"), `${w}: طلب بلا جالية تجاوز الاختيار`); await shot("sign");
+    ok(await p.$eval("#sg-c-g2", e => e.value) === "جالية ب", `${w}: الجالية المقترحة غير مختارة`); await p.evaluate(() => { waOpen = () => {}; }); await p.click('[data-sgok="g2"]'); await p.click('[data-sgok="g2"]'); await T(); ok(await p.evaluate(() => __DB.decided?.p_comm) === "جالية ب", `${w}: لم يُرسل القرار`);
+    await ctx.close(); }
+  await b.close(); srv.close(); if (errs.length) { console.error("FAIL act-edit\n" + errs.join("\n")); process.exit(1); } console.log("PASS act-edit: تعديل النشاط والتسجيلات وطلبات الحسابات");
+})().catch(e => { console.error(e); process.exit(1); });

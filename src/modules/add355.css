@@ -1,0 +1,6 @@
+/* v384: صفحة الاستبدالات */
+.sw-new .f{flex:1 1 220px;min-width:0}.sw-s{overflow:hidden}
+.sw-r{display:flex;align-items:center;gap:14px;padding:12px 16px;border-top:1px solid var(--color-border-subtle)}
+.sw-d{flex:0 0 92px;color:var(--color-primary)}.sw-m{flex:1;min-width:0;display:grid;gap:4px}.sw-p{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sw-a{display:flex;align-items:center;gap:8px;flex:none}
+@media (max-width:700px){.sw-r{flex-wrap:wrap;gap:8px 12px}.sw-d{flex-basis:100%}.sw-m{flex-basis:100%}.sw-a{flex:1 1 100%}.sw-a .btn{flex:1;justify-content:center}}

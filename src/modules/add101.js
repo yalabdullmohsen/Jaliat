@@ -32,8 +32,8 @@ function ksForm(fri, id){ if (!KS.ok) return toast("الاستبدال يحتا�
     <span class="hint">الضغط على بديل يستبدل فورًا. «بلا بديل الآن» يسجّل الاعتذار ويُبقي الجمعة في التنبيه العاجل.</span>`,
     `<button class="btn btn-primary" data-ksgo>استبدال بالاسم المكتوب</button><button class="btn" data-ksnone>بلا بديل الآن</button><button class="btn btn-ghost" data-close>إلغاء</button>`);
   S.form.cands = C; }
-async function ksSave(sub, phone){ const f = S.form; if (f?.kind !== "kswap") return; const k = S.khatibs.get(f.id), reason = $(".ks-r .on")?.dataset.ksr || "اعتذار";
-  const row = { fri:f.fri, kh_id:f.id, orig_name:k.pri || "", sub_name:sub || "", sub_phone:phone || "", reason };
+async function ksSave(sub, phone, cid){ const f = S.form; if (f?.kind !== "kswap") return; const k = S.khatibs.get(f.id), reason = $(".ks-r .on")?.dataset.ksr || "اعتذار";
+  const row = { fri:f.fri, kh_id:f.id, orig_name:k.pri || "", sub_name:sub || "", sub_phone:phone || "", reason, sub_cid:/^\d{12}$/.test(cid || "") ? cid : null, req_id:null, note:"" };   /* v384: لا يبقى رقم بديل سابق على سطر تغيّر بديله */
   const { data, error } = await sb.from("khatib_swaps").upsert(row, { onConflict:"fri,kh_id" }).select().single(); if (error) return writeFail(error);
   KS.swaps.set(f.fri + "|" + f.id, data || row); closeDrawer(); render(); if (sub) ksAfter(f.fri, f.id, sub, phone, reason); else toast("سُجّل الاعتذار، والجمعة في التنبيه العاجل حتى يُكلَّف بديل"); }
 /* بعد الاستبدال: رسالتان جاهزتان (البديل، منسق الجالية)، ووثيقة التكليف تُحدَّث تلقائيًا لأنها تقرأ الخطيب من fsCell */

@@ -1,7 +1,7 @@
 /* ================= v200 (JL-WOMEN-2): القسم النسائي بلا خطب الجمعة (قرار يوسف 02/12/2026: «النساء ما عندهم خطب الجمعة») =================
    لا صفحة ولا عنصر قائمة ولا مؤشر ولا أولوية للخطب في daw_w. المنع الحقيقي في قاعدة البيانات (سياسة jl_friday_men على جداول الخطب)،
    ودوال الخطب ترجع فارغة للقسم النسائي بلا رسالة خطأ. قسم الجاليات (رجال) كما هو تمامًا. ================= */
-const JL_FRI_VIEWS = new Set(["khatibs", "rewards", "fsched", "sermrec"]);
+const JL_FRI_VIEWS = new Set(["khatibs", "rewards", "fsched", "swaps", "sermrec"]);
 function jlFri(){ return typeof jlSec !== "function" || jlSec() === "com_m"; }
 function jlFriNav(){ if (jlFri()) return; JL_FRI_VIEWS.forEach(v => document.querySelectorAll(`[data-nav="${v}"]`).forEach(b => b.remove())); }
 const _render200 = render;

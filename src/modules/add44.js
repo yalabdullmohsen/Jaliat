@@ -21,24 +21,7 @@ const _vRewards54 = vRewards;
 vRewards = function(){ const h = _vRewards54(), W = khWarned(); if (!W.length) return h;
   return `<div class="check"><b>تنبيه قبل صرف المكافآت: ${arCount(W.length, "خطيب")} خرج عن موضوع الخطبة أكثر من مرة</b><span>${W.map(x => `${esc(x.name)} (${esc(x.comm)}، ${arCount(x.offRecent, "مرة")})`).join("، ")}</span><button type="button" class="btn" data-go="sermrec" data-srtab-go="kh">عرض سجل الخطباء</button></div>` + h; };
 
-/* sermons page: tabs (recordings · khatib record · lesson requests) */
-const _vSermRec54 = vSermRec;
-vSermRec = function(){ const t = S.f.srtab || "rec", open = S.rreqs.filter(r => r.status === "open").length;
-  const tabs = `<div class="toolbar"><div class="seg">${[["rec", "كل التسجيلات", S.srecs.length], ["kh", "سجل الخطباء", khRecord().length], ["les", "طلبات تسجيل الدروس", open]].map(([k, l, n]) => `<button type="button" class="${t === k ? "on" : ""}" data-srtab="${k}">${l} <span class="num">${n}</span></button>`).join("")}</div></div>`;
-  if (t === "kh") return tabs + vKhRecord();
-  if (t === "les") return tabs + vLessonReqs();
-  return tabs + _vSermRec54(); };
-
-/* ---------- (4) lesson recording requests ---------- */
-function vLessonReqs(){ const comms = commNames.filter(c => S.portal.some(x => x.comm === c && x.active)), c0 = S.f.lrc || "";
-  const acts = c0 ? S.E.filter(e => e.comm === c0 && !["ملغى", "مكتمل"].includes(e.status)) : [];
-  return `${S.canWrite ? `<div class="panel ft"><div class="ft-h"><div><b>طلب تسجيل درس من منسق</b><span class="s">يصل المنسق تنبيه في البوابة، فيسجّل الدرس مباشرة من المسجد، ويصلكم مترجمًا مع الملخص والملاحظات.</span></div></div>
-    <div class="ft-f"><div class="g2"><select class="f" id="lr-c"><option value="">اختر الجالية</option>${comms.map(c => `<option${c === c0 ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>
-    <select class="f" id="lr-a"><option value="">${c0 ? "اختر الدرس" : "اختر الجالية أولًا"}</option>${acts.map(e => `<option value="${esc(e.id)}">${esc((e.type || "درس") + " · " + (e.mosName || "") + " · " + daysText(e) + " " + (e.time || ""))}</option>`).join("")}</select></div>
-    <div class="g2"><input class="f" type="date" id="lr-d" value="${addDays(TODAY, 7)}"><button type="button" class="btn btn-primary" data-lrsend>إرسال الطلب للمنسق</button></div></div></div>` : ""}
-  <div class="pv-list">${S.rreqs.map(r => { const rec = S.srecs.find(x => x.id === r.rec_id);
-    return `<div class="pv-r"><div class="pv-n"><b>${esc(r.comm)}</b><span>${esc(r.label)}${r.due ? " · قبل " + fmt(r.due) : ""}</span></div>${r.status === "open" ? `<span class="chip warn">بانتظار التسجيل</span>` : `<span class="chip ok">وصل التسجيل</span>${rec ? `<div class="pv-b"><button type="button" class="btn btn-ghost" data-srtab="rec">عرضه</button></div>` : ""}`}</div>`; }).join("") || `<div class="empty">لا توجد طلبات تسجيل دروس.</div>`}</div>`; }
-
+/* v384 (طلب يوسف 16/12/2026): حُذف «إرسال طلب تسجيل» وتبويباته؛ تبويبات الصفحة في add70 */
 /* ---------- (2)(3) the week's topic: upcoming Friday + translations status ---------- */
 function nextFri(){ const d = kwNow();   /* v252: يوم الكويت لا ساعة الجهاز */ d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7)); return isoOf(d); }
 const _ftCard54 = ftCard;
@@ -93,13 +76,11 @@ vReport = function(){ const h = _vReport54(), ym = S.repMonth || ym0(), x = serm
     ${x.off.length ? `<div class="pv-list">${x.off.map(r => `<div class="pv-r"><div class="pv-n"><b>${esc(r.khatib || "")} · ${esc(r.comm)}</b><span>${fmt(r.fri)} · ${esc(r.adherence)}${r.adherence_score != null ? " " + r.adherence_score + "%" : ""}</span>${r.adherence_note ? `<span class="s">${esc(r.adherence_note)}</span>` : ""}</div></div>`).join("")}</div>` : ""}</div>$1`); };
 
 /* ---------- events ---------- */
-document.addEventListener("click", async ev => { const t = ev.target.closest("[data-srtab],[data-srtab-go],[data-lrsend],[data-awmk],[data-awprint]"); if (!t) return; const D = t.dataset;
+document.addEventListener("click", async ev => { const t = ev.target.closest("[data-srtab],[data-srtab-go],[data-awmk],[data-awprint]"); if (!t) return; const D = t.dataset;
   if (D.srtab) { S.f.srtab = D.srtab; return render(); }
-  if (D.lrsend !== undefined) { const c = $("#lr-c")?.value, sel = $("#lr-a"), a = sel?.value; if (!c || !a) return toast("اختر الجالية والدرس");
-    const { error } = await sb.from("rec_requests").insert({ comm:c, act_id:a, label:sel.options[sel.selectedIndex].text, due:$("#lr-d")?.value || null, created_by:S.me?.id }); if (error) return writeFail(error); await rrLoad(); render(); return toast("وصل الطلب للمنسق"); }
   if (D.awmk) { const [kind, comm, person, reason] = D.awmk.split("|"); const { data, error } = await sb.from("awards").insert({ month:ym0(), kind, comm, person, reason, created_by:S.me?.id }).select().single(); if (error) return writeFail(error); await rrLoad(); render(); toast("صدرت الشهادة ووصلت للمنسق في البوابة"); return certOpen(data); }
   if (D.awprint) { const a = S.awards.find(x => x.id === D.awprint); if (a) certOpen(a); } });
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-srtab-go]"); if (t) S.f.srtab = t.dataset.srtabGo; }, true);
-document.addEventListener("change", ev => { if (ev.target.id === "lr-c") { S.f.lrc = ev.target.value; render(); } if (ev.target.id === "lm-c") { S.f.lmc = ev.target.value; lmapDraw(); } });
+document.addEventListener("change", ev => { if (ev.target.id === "lm-c") { S.f.lmc = ev.target.value; lmapDraw(); } });
 hookOn("priorities", P0 => { const P = P0, W = khWarned(); if (W.length) P.push({ w:72, k:"bad", t:`${arCount(W.length, "خطيب")} خرج عن موضوع الخطبة أكثر من مرة`, s:W.slice(0, 2).map(x => x.name).join(" · "), act:{ go:"sermrec", l:"السجل" } }); return P.sort((a, b) => b.w - a.w); }, "add44:_prio54");
 

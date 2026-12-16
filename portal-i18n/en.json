@@ -1074,5 +1074,12 @@
 "أرفق صورة الطلب أو ملف PDF، والسيرة الذاتية للمحاضر، وأي مستند يخص الطلب.": "Attach a photo or PDF of the request, the lecturer's CV, and any document related to the request.",
 "لا يصل صوت من الميكروفون. أبقِ هذه الشاشة مفتوحة، وإن استمر فأوقف التسجيل وابدأ من جديد": "No sound is reaching the microphone. Keep this screen open; if it continues, stop the recording and start again",
 "توقف الميكروفون أثناء التسجيل، فحُفظ ما سُجّل فقط. أبقِ شاشة التسجيل مفتوحة حتى النهاية": "The microphone stopped during recording, so only the captured part was saved. Keep the recording screen open until the end",
-"الرقم المدني للبديل": "Substitute khateeb's Civil ID number"
+"الرقم المدني للبديل": "Substitute khateeb's Civil ID number",
+"ما المطلوب؟": "What is needed?",
+"تعديل بيانات النشاط": "Change the activity's details",
+"النشاط ليس تابعًا لي": "This activity is not mine",
+"النشاط تابع لي": "This activity is mine",
+"غيّر ما تريد تعديله فقط، ويُطبَّق بعد موافقة القسم.": "Change only what you want corrected. It takes effect once the Section approves.",
+"غيّر بيانًا واحدًا على الأقل": "Change at least one detail",
+"مسجل باسم الجالية دون منسق محدد. من «طلب تعديل» حدّد إن كان تابعًا لك.": "Registered under the community with no specific coordinator. Use “Request change” to say whether it is yours."
 }

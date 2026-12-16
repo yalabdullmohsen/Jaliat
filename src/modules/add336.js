@@ -1,7 +1,7 @@
 /* v341 (طلب يوسف 14/12/2026): «✓ تم عمل اللازم» مباشرة من قائمة «طلبات المنسقين» و«صندوق البوابة» بلا فتح الطلب.
    طلب يحتاج موافقة (جديد، تجديد، نشاط غير مسجل، استبدال خطيب) → «بانتظار الموافقة» والمنسق يرى «جارٍ اتخاذ اللازم، بانتظار الموافقة».
    غيره → «معتمد» والمنسق يرى «تم». حجز القاعات له قراره الخاص فلا يظهر عليه. ضغطتان للتأكيد. */
-const rqDqOk = r => r && S.canWrite && !r.data?.done && (r.data?.kind || "جديد") !== "حجز قاعة" && !["معتمد", "مرفوض", "مكتمل", "ملغى", "بانتظار الموافقة"].includes(r.status);
+const rqDqOk = r => r && S.canWrite && !r.data?.done && !r.data?.edit /* v384: له بطاقة اعتماد تطبّقه */ && r.data?.kind !== "إيقاف" && (r.data?.kind || "جديد") !== "حجز قاعة" && !["معتمد", "مرفوض", "مكتمل", "ملغى", "بانتظار الموافقة"].includes(r.status);
 const rqDqBtn = r => `<span class="rq-dq" role="button" tabindex="0" data-rqdq="${esc(r.id)}">✓ تم عمل اللازم</span>`;
 { const _v = vInbox; vInbox = function(){ let h = _v(); for (const r of S.reqs) if (rqDqOk(r)) h = h.replace(`data-rq="${r.id}"><div class="rq-h">`, `data-rq="${r.id}"><div class="rq-h">${rqDqBtn(r)}`); return h; }; }
 hookOn("afterRender:chain", function(){ document.querySelectorAll('[data-pin^="request|"]').forEach(b => { const row = b.closest(".pin-r"); if (!row || row.querySelector(".rq-dq")) return;
