@@ -111,7 +111,7 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-ws
 
 /* ================= القائمة الرئيسية: ست مجموعات واضحة ================= */
 const NAV230 = [
-  ["work", "العمل اليومي", ["home", "aihub", "tasks", "fix", "notes", "mine", "copilot", "guide", "changes"]],
+  ["work", "العمل اليومي", ["home", "circ", "aihub", "tasks", "fix", "notes", "mine", "copilot", "guide", "changes"]],
   ["acts", "الأنشطة والتصاريح", ["acts", "permits", "docs", "cal", "weekly", "lmap", "avail", "halls", "comms", "coords", "mosques"]],
   ["msgs", "المراسلات والمعاملات", ["inbox", "watheqa", "portal", "whatsapp", "chat", "renew", "questions"]],
   ["khat", "الخطباء والمكافآت", ["khatibs", "fsched", "swaps", "khdb", "rewards", "sermrec", "coordeval"]],

@@ -19,7 +19,7 @@ const ME = { ok: true, comm: "الإندونيسية", dept: "com_m", me: { name
   requests: [{ no: 501, kind: "جديد", subj: "طلب درس ديني", status: "قيد المراجعة", stage: "دراسة الطلب", date: D(-3), reply: "يرجى إرفاق السيرة الذاتية للمحاضر." },
     { no: 502, kind: "استفسار", subj: "سؤال عن موعد الخطبة", status: "مكتمل", stage: "مكتمل", date: D(-1), reply: "الموعد يوم الجمعة القادم." },
     { no: 503, kind: "تجديد", subj: "تجديد الموافقة 8800", status: "معتمد", stage: "معتمد", date: D(-20), done: true, doc: "8800" }],
-  team: [], news: [], circulars: [], accounts: [] };
+  team: [], news: [], circulars: [{ no: 7, kind: "تعميم", title: "مواعيد الدروس في الشتاء", body: "نص تجريبي", at: "2026-12-16T07:05:00Z" }], accounts: [] };
 const JOURNEY = { stages: [{ k: "in", t: "استلام الطلب", at: D(-3) }, { k: "study", t: "دراسة الطلب", at: D(-2) }, { k: "letter", t: "الكتاب الرسمي", typ: 3 }, { k: "approval", t: "الموافقة", typ: 7 }, { k: "permit", t: "التصريح", typ: 2 }, { k: "start", t: "بدء النشاط", typ: 3 }], cur: 1, eta: D(15), est: true };
 const PERMIT = { found: true, valid: true, revoked: false, started: true, day_ok: true, no: "77-1", sheikh: "الشيخ تجريبي أ", mosque: "مسجد الاختبار الأول", topic: "أحكام الصلاة", issued: D(-30), date: D(-30), time: "بعد صلاة المغرب", until: D(6), head: "رئيس القسم", prayer: "", days: [] };
 const LANGS = (process.env.LANGS || "ar,en,id,ur").split(",");

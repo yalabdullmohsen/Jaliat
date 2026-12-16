@@ -67,9 +67,9 @@ listForm = function(kind, key){ _listForm96(kind, key); if (kind !== "mos" || ke
   const kh = [...S.khatibs.entries()].filter(([, k]) => nkey(k.mosque || "").includes(nm));
   const pm = (S.permits || []).filter(p => pStatus(p)[0] === "ساري" && (L.some(e => e.id === p.act_id) || nkey(p.data?.mosque || "").includes(nm)));
   const cf = L.filter(e => e.cf.length);
-  const html = lkPanel("أنشطة هذا المسجد", L.sort((a, b) => (RUN(b) - RUN(a))).slice(0, 15).map(actLk))
+  const html = lkPanel("خطباء الجمعة", kh.map(([id, k]) => lkRow("i-mic", k.pri || "خطيب", [k.comm, k.bak ? "الاحتياط: " + k.bak : ""].filter(Boolean).join(" · "), `kh:${id}`, S.canWrite ? `<span class="chip gold">تعديل</span>` : "")))
+    + lkPanel("أنشطة هذا المسجد", L.sort((a, b) => (RUN(b) - RUN(a))).slice(0, 15).map(actLk))
     + lkPanel("الجاليات فيه", [...new Set(L.map(e => e.comm).filter(Boolean))].map(c => `<button type="button" class="lk-i" data-comm="${esc(c)}"><svg><use href="#i-users"/></svg><span class="lk-t"><b>${esc(c)}</b></span></button>`))
-    + lkPanel("خطباء الجمعة", kh.map(([id, k]) => lkRow("i-mic", k.pri || "خطيب", [k.comm, k.bak ? "الاحتياط: " + k.bak : ""].filter(Boolean).join(" · "), `kh:${id}`)))
     + lkPanel("تصاريح سارية", pm.slice(0, 8).map(pmRow)) + (cf.length ? lkPanel("أنشطة متعارضة", cf.map(actLk)) : "");
   $("#drawer .drawer-b")?.insertAdjacentHTML("beforeend", html); };
 function lectForm(name){ const k = nkey(name), L = S.E.filter(e => e.names.some(n => nkey(n) === k));

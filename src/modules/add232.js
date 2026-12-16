@@ -187,14 +187,14 @@ function vP360(){ const ent = p3Ent(P3.kind, P3.id);
 /* ---------- الذاكرة المؤسسية: مركز المعرفة ---------- */
 const KB = { rows:[], dec:[], loaded:false, busy:false, err:"", q:"", src:"" };
 const kbN = s => norm(String(s || "")).replace(/[ً-ْٰ]/g, "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").toLowerCase().trim();
-const KB_KINDS = ["تعميم", "قرار", "دليل", "إجراء"];
+const KB_KINDS = ["قرار", "دليل", "إجراء"];
 async function kbLoad(){ if (KB.busy) return; KB.busy = true;
   const [a, b] = await Promise.all([sbAll("kb_items", { order:[["issued_on", false]] }), sbAll("decisions", { order:[["issued_at", false]] })]);
   KB.busy = false; KB.loaded = true; KB.err = a.error ? "تعذّر تحميل التعاميم والأدلة الآن" : "";
   KB.rows = a.data || []; KB.dec = b.error ? [] : b.data || []; }
 function kbAll(){ const out = [];
   KB.rows.forEach(r => out.push({ src:"kb", sl:r.kind, d:r.issued_on || p3D(r.created_at), t:r.title, s:[r.ref_no && "رقم " + r.ref_no, (r.tags || []).join("، ")].filter(Boolean).join(" · "), body:r.body, kb:r.id }));
-  KB.dec.forEach(r => out.push({ src:"dec", sl:"قرار", d:p3D(r.issued_at), t:`قرار ${r.no || ""}: ${r.title || ""}`, s:r.cancelled ? "ملغى" : "", body:r.body, dec:r.id }));
+  KB.dec.forEach(r => out.push({ src:"dec", sl:r.kind === "تعميم" ? "تعميم" : "قرار", d:p3D(r.issued_at), t:`${r.kind === "تعميم" ? "تعميم" : "قرار"} ${r.no || ""}: ${r.title || ""}`, s:r.cancelled ? "ملغى" : "", body:r.body, dec:r.id }));
   (S.wq || []).forEach(w => out.push({ src:"wq", sl:"كتاب " + (w.kind || ""), d:p3D(w.doc_date) || p3D(w.synced_at), t:`${w.no || ""} ${w.subj || ""}`.trim(), s:[w.sender, w.to_whom].filter(Boolean).join(" ← "), body:"", open:"wq:" + w.id }));
   (S.docs || []).forEach(d => out.push({ src:"doc", sl:"موافقة", d:d.date || d.start, t:`${d.no || ""} ${d.subj || ""}`.trim(), s:d.comm || "", body:d.notes || "", open:"doc:" + d.no }));
   if (p3Fri()) (S.ftopics || []).forEach(f => out.push({ src:"topic", sl:"موضوع خطبة", d:f.fri, t:f.title || "", s:"", body:f.points || "" }));
@@ -209,9 +209,9 @@ function vKb(){ if (!KB.loaded) { kbLoad().then(() => S.view === "kb" && render(
   const snip = x => { if (!Q.length || !x.body) return ""; const b = String(x.body), nb = kbN(b), i = nb.indexOf(Q[0]); if (i < 0) return ""; const st = Math.max(0, Math.round(i * b.length / Math.max(nb.length, 1)) - 40); return `<span class="kb-sn">…${esc(b.slice(st, st + 160))}…</span>`; };
   return `<div class="toolbar kb-bar"><div class="search"><svg><use href="#i-search"/></svg><input id="kbq" class="f" placeholder="ابحث في التعاميم والقرارات والكتب…" title="بحث بلا اعتبار للهمزات والتشكيل وأل التعريف" value="${esc(KB.q)}" autocomplete="off"></div>
     <select class="f" id="kbsrc" aria-label="المصدر"><option value="">كل المصادر (${all.length})</option>${Object.entries(KB_SRC).filter(([k]) => k !== "topic" || p3Fri()).map(([k, l]) => `<option value="${k}"${KB.src === k ? " selected" : ""}>${l} (${cnt(k)})</option>`).join("")}</select>
-    ${canAdd ? `<button type="button" class="btn btn-primary" data-kbnew>${icon("i-plus")} إضافة تعميم أو دليل</button>` : ""}<span class="count">${L.length}</span></div>
+    ${canAdd ? `<button type="button" class="btn btn-primary" data-kbnew>${icon("i-plus")} إضافة قرار أو دليل</button>` : ""}<span class="count">${L.length}</span></div>
   ${KB.err ? `<div class="check warn">${esc(KB.err)}</div>` : ""}
-  ${!KB.rows.length && !KB.dec.length ? `<div class="check">لا توجد تعاميم أو قرارات أو أدلة مسجلة بعد في القسم${canAdd ? "، وتُضاف من زر «إضافة تعميم أو دليل»" : ""}. يعرض المركز الآن الكتب والموافقات الموجودة فعلًا.</div>` : ""}
+  ${!KB.rows.length && !KB.dec.length ? `<div class="check">لا توجد تعاميم أو قرارات أو أدلة مسجلة بعد في القسم${canAdd ? "، وتُضاف من زر «إضافة قرار أو دليل»" : ""}. يعرض المركز الآن الكتب والموافقات الموجودة فعلًا.</div>` : ""}
   <div class="panel"><div class="p3-tl kb-list">${L.slice(0, KB.n || 30).map(x => { const inner = `<span class="p3-dt num">${x.d ? esc(fmt(p3D(x.d))) : "—"}</span><span class="chip p3-c kb-${esc(x.src)}">${esc(x.sl)}</span><span class="p3-tx"><b>${esc(x.t)}</b>${x.s ? `<span>${esc(x.s)}</span>` : ""}${snip(x)}</span>`;
     return x.open ? `<button type="button" class="p3-li" data-open="${esc(x.open)}">${inner}</button>` : x.kb ? `<button type="button" class="p3-li" data-kbopen="${esc(x.kb)}">${inner}</button>` : x.dec ? `<button type="button" class="p3-li" data-kbdec="${esc(x.dec)}">${inner}</button>` : `<div class="p3-li">${inner}</div>`; }).join("") || `<div class="empty">لا نتائج${KB.q ? " لهذا البحث" : ""}.</div>`}</div>
     ${L.length > (KB.n || 30) ? `<div style="padding:10px 14px;text-align:center"><button type="button" class="btn btn-ghost" data-kbmore>عرض المزيد (${L.length - (KB.n || 30)})</button></div>` : ""}</div>`; } /* v347: 30 في الصفحة بدل 150 دفعة واحدة */
@@ -219,8 +219,8 @@ document.addEventListener("click", ev => { if (ev.target.closest && ev.target.cl
 function kbForm(id){ const r = id ? KB.rows.find(x => x.id === id) : null, canEdit = !!S.canWrite;
   if (!canEdit) { if (!r) return; return openDrawer(r.title, `<div class="kb-view"><p class="s">${esc(r.kind)}${r.ref_no ? " · رقم " + esc(r.ref_no) : ""}${r.issued_on ? " · " + fmt(r.issued_on) : ""}</p><div class="kb-body">${esc(r.body || "")}</div></div>`, ""); }
   S.form = { kind:"kb", id:r?.id || null };
-  openDrawer(r ? "تعديل " + r.kind : "إضافة تعميم أو قرار أو دليل", `<div class="form kb-form">
-    <label class="fld"><span class="lbl">النوع</span><select class="f" id="kb-kind">${opts(KB_KINDS, r?.kind || "تعميم")}</select></label>
+  openDrawer(r ? "تعديل " + r.kind : "إضافة قرار أو دليل", `<div class="form kb-form">
+    <label class="fld"><span class="lbl">النوع</span><select class="f" id="kb-kind">` + opts(KB_KINDS, r?.kind || "قرار") + `</select></label>
     <label class="fld"><span class="lbl">العنوان</span><input class="f" id="kb-title" maxlength="300" value="${esc(r?.title || "")}"></label>
     <div class="kb-2"><label class="fld"><span class="lbl">الرقم المرجعي (اختياري)</span><input class="f" id="kb-ref" maxlength="60" value="${esc(r?.ref_no || "")}"></label>
     <label class="fld"><span class="lbl">تاريخ الإصدار</span><input class="f" type="date" id="kb-date" value="${esc(r?.issued_on || "")}"></label></div>
