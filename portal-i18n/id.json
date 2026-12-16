@@ -1133,5 +1133,12 @@
 "اكتب سبب طلب فتح التسجيل": "Tulis alasan membuka perekaman",
 "طلبك السابق لهذا الدرس ما زال قائمًا": "Permintaan Anda sebelumnya untuk kajian ini masih diproses",
 "اطّلع القسم على التسجيل، ولا يمكن التراجع عنه": "Bagian sudah meninjau rekaman, jadi tidak dapat dibatalkan",
-"دروس أرسلتها": "Kajian yang Anda kirim"
+"دروس أرسلتها": "Kajian yang Anda kirim",
+"استُعيد بعد إغلاق الصفحة": "Dipulihkan setelah halaman ditutup",
+"الموقع غير مسموح. فعّله للمتصفح من إعدادات الجوال.": "Lokasi tidak diizinkan. Aktifkan untuk peramban di pengaturan ponsel.",
+"تحديد الموقع": "Tentukan lokasi",
+"جارٍ تحديد موقعك… يعمل في وضع الطيران أيضًا، وقد يتأخر داخل المسجد.": "Mencari lokasi Anda… Tetap berfungsi dalam mode pesawat dan bisa lebih lama di dalam masjid.",
+"حُدد موقعك التقريبي، بدقة {0} مترًا": "Perkiraan lokasi ditemukan, akurasi {0} m",
+"متصفحك لا يدعم تحديد الموقع.": "Peramban Anda tidak mendukung lokasi.",
+"يصل موقعك التقريبي للقسم مع التسجيل.": "Perkiraan lokasi Anda dikirim ke bagian bersama rekaman."
 }

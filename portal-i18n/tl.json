@@ -1133,5 +1133,12 @@
 "اكتب سبب طلب فتح التسجيل": "Isulat ang dahilan ng pagbubukas ng pagre-record",
 "طلبك السابق لهذا الدرس ما زال قائمًا": "Nakabinbin pa ang nauna mong hiling para sa araling ito",
 "اطّلع القسم على التسجيل، ولا يمكن التراجع عنه": "Nasuri na ng seksyon ang recording kaya hindi na ito mababawi",
-"دروس أرسلتها": "Mga araling ipinadala mo"
+"دروس أرسلتها": "Mga araling ipinadala mo",
+"استُعيد بعد إغلاق الصفحة": "Nabawi matapos magsara ang pahina",
+"الموقع غير مسموح. فعّله للمتصفح من إعدادات الجوال.": "Hindi pinapayagan ang lokasyon. I-on ito para sa browser sa settings ng telepono.",
+"تحديد الموقع": "Kunin ang lokasyon",
+"جارٍ تحديد موقعك… يعمل في وضع الطيران أيضًا، وقد يتأخر داخل المسجد.": "Hinahanap ang lokasyon mo… Gumagana rin ito sa airplane mode at maaaring matagalan sa loob ng masjid.",
+"حُدد موقعك التقريبي، بدقة {0} مترًا": "Nakita ang tinatayang lokasyon mo, eksakto sa {0} m",
+"متصفحك لا يدعم تحديد الموقع.": "Hindi sinusuportahan ng browser mo ang lokasyon.",
+"يصل موقعك التقريبي للقسم مع التسجيل.": "Ipinapadala sa seksyon ang tinatayang lokasyon mo kasama ng recording."
 }

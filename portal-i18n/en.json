@@ -1133,5 +1133,12 @@
 "اكتب سبب طلب فتح التسجيل": "Write the reason for opening recording",
 "طلبك السابق لهذا الدرس ما زال قائمًا": "Your earlier request for this lesson is still pending",
 "اطّلع القسم على التسجيل، ولا يمكن التراجع عنه": "The section has reviewed the recording, so it cannot be undone",
-"دروس أرسلتها": "Lessons you sent"
+"دروس أرسلتها": "Lessons you sent",
+"استُعيد بعد إغلاق الصفحة": "Recovered after the page closed",
+"الموقع غير مسموح. فعّله للمتصفح من إعدادات الجوال.": "Location is not allowed. Enable it for the browser in your phone settings.",
+"تحديد الموقع": "Get location",
+"جارٍ تحديد موقعك… يعمل في وضع الطيران أيضًا، وقد يتأخر داخل المسجد.": "Finding your location… It also works in airplane mode and may take longer inside the mosque.",
+"حُدد موقعك التقريبي، بدقة {0} مترًا": "Approximate location found, accurate to {0} m",
+"متصفحك لا يدعم تحديد الموقع.": "Your browser does not support location.",
+"يصل موقعك التقريبي للقسم مع التسجيل.": "Your approximate location is sent to the section with the recording."
 }

@@ -25,7 +25,7 @@ def js_strings(t):
             i = j + 1; continue
         i += 1
     return out
-for f in ('portal-sreport.js', 'portal-nav.js', 'portal-khat.js', 'portal-cal.js', 'portal-profile.js', 'portal-reqs.js', 'portal-reclink.js', 'portal-home.js', 'sermon.html'):
+for f in ('portal-sreport.js', 'portal-nav.js', 'portal-khat.js', 'portal-geo.js', 'portal-cal.js', 'portal-profile.js', 'portal-reqs.js', 'portal-reclink.js', 'portal-home.js', 'sermon.html'):
     t = open(f, encoding='utf8').read(); t = t[t.index('<script>'):] if f.endswith('.html') else t  # صفحة تأكيد الخطبة: سكربتها فقط
     keys |= set(x.strip() for x in js_strings(t) if ar.search(x))
 # نصوص شهادة الشكر الرسمية تبقى بالعربية
