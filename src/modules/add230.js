@@ -36,7 +36,7 @@ function wsDates(){ const L = [], E = S.E || [], until = TODAY;
   const byAct = new Map(); (S.permits || []).filter(p => !p.revoked && p.act_id && p.until).forEach(p => { const o = byAct.get(p.act_id); if (!o || p.until > o.until) byAct.set(p.act_id, p); });
   byAct.forEach(p => { const e = S.byId?.get(p.act_id); if (!e || !e.live || !wsIn(p.until, WS_DAYS) || (e.end && e.end <= p.until)) return;
     L.push({ d:p.until, k:diffDays(TODAY, p.until) <= 3 ? "bad" : "warn", t:`ينتهي التصريح ${p.no || ""}`.trim(), s:`${wsWhen(p.until)}${e.mosName ? " · " + e.mosName : ""}`, nx:"جدّد الموافقة أو أصدر تصريحًا جديدًا", open:`act:${e.id}`, l:"فتح النشاط" }); });
-  (S.docs || []).filter(d => d.no && wsIn(d.end, WS_DAYS) && E.some(e => e.doc === d.no && e.live))
+  (S.docs || []).filter(d => d.no && wsIn(d.end, WS_DAYS) && E.some(e => e.doc === d.no && e.live && !lcOn(e)))
     .forEach(d => L.push({ d:d.end, k:"warn", t:`تنتهي الموافقة ${d.no}`, s:wsWhen(d.end), nx:"اطلب التجديد قبل الانتهاء", open:`doc:${d.no}`, l:"فتح الموافقة" }));
   const off = typeof BK_OFF !== "undefined" ? BK_OFF : ["ملغى"];
   (S.bks || []).filter(b => !off.includes(b.status) && wsIn(b.day, WS_DAYS)).forEach(b => { const h = typeof hallBy !== "undefined" ? hallBy[b.hall] : null;
@@ -81,7 +81,7 @@ function wsDept(){ if (!S.admin && !isObserver()) return "";
   const E = S.E || [], run = E.filter(typeof RUN === "function" ? RUN : e => e.live).length;
   const open = (S.tasks || []).filter(t => typeof TK_OPEN !== "undefined" && TK_OPEN.includes(t.status)), late = open.filter(t => t.due && t.due < TODAY);
   const reqs = (S.reqs || []).filter(r => !["معتمد", "مرفوض"].includes(r.status)).length;
-  const docs = (S.docs || []).filter(d => d.no && wsIn(d.end, 30) && E.some(e => e.doc === d.no && e.live)).length;
+  const docs = (S.docs || []).filter(d => d.no && wsIn(d.end, 30) && E.some(e => e.doc === d.no && e.live && !lcOn(e))).length;
   const crit = (typeof RD !== "undefined" && RD.loaded ? RD.list.filter(r => r.prio === "حرج").length : null);
   const by = {}; late.forEach(t => { by[t.assignee] = (by[t.assignee] || 0) + 1; });
   const who = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 3);

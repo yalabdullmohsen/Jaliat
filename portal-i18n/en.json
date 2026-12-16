@@ -1140,5 +1140,9 @@
 "جارٍ تحديد موقعك… يعمل في وضع الطيران أيضًا، وقد يتأخر داخل المسجد.": "Finding your location… It also works in airplane mode and may take longer inside the mosque.",
 "حُدد موقعك التقريبي، بدقة {0} مترًا": "Approximate location found, accurate to {0} m",
 "متصفحك لا يدعم تحديد الموقع.": "Your browser does not support location.",
-"يصل موقعك التقريبي للقسم مع التسجيل.": "Your approximate location is sent to the section with the recording."
+"يصل موقعك التقريبي للقسم مع التسجيل.": "Your approximate location is sent to the section with the recording.",
+"تظهر هنا الدروس التي حان تجديدها فقط. ما تصريحه ساري يُفتح طلب تجديده قبل نهايته بـ45 يومًا.": "Only lessons due for renewal appear here. If a permit is still valid, renewal opens 45 days before it ends.",
+"لا دروس تحتاج تجديدًا الآن، فالتصاريح والموافقات سارية. يُفتح طلب التجديد قبل النهاية بـ45 يومًا.": "No lessons need renewal now; permits and approvals are valid. Renewal opens 45 days before the end date.",
+"جُدِّدت": "Renewed",
+"جُدِّد": "Renewed"
 }

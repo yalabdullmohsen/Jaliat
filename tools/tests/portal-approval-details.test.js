@@ -7,6 +7,7 @@ const vm = require("node:vm");
 const html = fs.readFileSync(require.resolve("../../portal.html"), "utf8");
 const ARN = new Function(html.slice(html.indexOf("/* JL-ARN-START"), html.indexOf("/* JL-ARN-END */")) + ";return ARN")(); /* v247: صياغة العدد العربية في _t */
 const code = html.slice(html.indexOf("/* JL-APD (طلب يوسف"), html.indexOf("</script><script src=\"portal-sreport.js"));
+const REN = html.slice(html.indexOf("const apDue="), html.indexOf("function vHome(){")); /* v391: حالة التجديد من التصاريح */
 
 function load(approvals, today = "2026-11-29") {
   const L = {}, ctx = {
@@ -16,7 +17,7 @@ function load(approvals, today = "2026-11-29") {
     daysTxt: a => (a.days || []).map(d => ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"][d]).join("، "),
     $: () => null, document: { addEventListener: (t, f) => (L[t] = L[t] || []).push(f) },
   };
-  vm.runInNewContext(code + ";this.apState = apState;", ctx); const shown = []; ctx.sheet = (t, b) => shown.push({ t, b });
+  vm.runInNewContext(REN + code + ";this.apState = apState;this.apDue = apDue;this.apActs = apActs;", ctx); const shown = []; ctx.sheet = (t, b) => shown.push({ t, b });
   return { ctx, shown, L };
 }
 const A = [{ no: "2611-6148", subj: "درس أسبوعي للجالية", start: "2026-06-01", end: "2026-12-04", answer: null,
@@ -51,8 +52,18 @@ test("الضغط: البطاقة تفتح التفاصيل، وزرا «تجدي
 // JL-BOOKS (06/12/2026): لا كتب للمنسق؛ بطاقة الرئيسية تعرض مساجد الأنشطة بلا رقم الكتاب ولا تفتح الكتاب، وتبويب «الموافقات» أُلغي
 test("المواضع: لا يُفتح الكتاب من الرئيسية ولا يوجد تبويب «الموافقات»، وأزرار التجديد كما هي", () => {
   assert.doesNotMatch(html, /<h2>موافقات تقترب من نهايتها<\/h2>/);
-  assert.match(html, /<h2>أنشطة تقترب نهاية موافقتها<\/h2><\/div><div class="card list">'\+soon\.map\(a=>\{const d=left\(a\.end\);return'<div class="row"><div class="tx">/);
+  assert.match(html, /<h2>أنشطة تقترب نهاية موافقتها<\/h2><\/div><div class="card list">'\+soon\.map\(a=>\{const d=left\(apEnd\(a\)\);return'<div class="row"><div class="tx">/);
   assert.doesNotMatch(html, /\["ap","الموافقات"\]/);
   assert.match(html, /data-ra="نعم"|data-ra=/); assert.match(html, /if\(D\.ra\)\{t\.disabled=true;try\{await rpc\("portal_me_renew"/);
   assert.match(html, /ev\.target\.closest\("button,a,select,input,textarea"\)\)return;apDetails/);
+});
+
+test("v391: التجديد مرتبط بالتصاريح: المغطّى لا يُطلب تجديده، والجزئي يعرض ما حان تجديده وحده", () => {
+  const { ctx, shown } = load([{ no: "7", end: "2026-12-01", due: false, rend: "2027-06-01", acts: [{ type: "درس ديني", mosque: "أ", until: "2027-06-01", due: false, pno: "T-1", pu: "2027-06-01", by: "n1" }] }]);
+  const a = ctx.I.approvals[0]; assert.equal(ctx.apDue(a), false); assert.equal(ctx.apState(a), "جُدِّدت");
+  ctx.apDetails("7"); assert.match(shown[0].b, /جُدِّد · تصريح <bdi dir="ltr">T-1<\/bdi> · حتى 2027-06-01/);
+  const b = { end: "2026-12-01", due: true, rend: "2026-12-01", acts: [{ mosque: "أ", due: false }, { mosque: "ب", due: true }] };
+  assert.deepEqual([...ctx.apActs(b)].map(x => x.mosque), ["ب"]);
+  assert.equal(ctx.apDue({ end: "2027-01-01" }), true, "خادم قديم بلا due: الحساب من تاريخ الموافقة"); assert.equal(ctx.apDue({ end: "2027-06-01" }), false);
+  assert.match(html, /\(I\.approvals\|\|\[\]\)\.filter\(apDue\)\.map/, "قائمة التجديد لما حان وقته فقط");
 });

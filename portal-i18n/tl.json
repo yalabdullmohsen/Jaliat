@@ -1140,5 +1140,9 @@
 "جارٍ تحديد موقعك… يعمل في وضع الطيران أيضًا، وقد يتأخر داخل المسجد.": "Hinahanap ang lokasyon mo… Gumagana rin ito sa airplane mode at maaaring matagalan sa loob ng masjid.",
 "حُدد موقعك التقريبي، بدقة {0} مترًا": "Nakita ang tinatayang lokasyon mo, eksakto sa {0} m",
 "متصفحك لا يدعم تحديد الموقع.": "Hindi sinusuportahan ng browser mo ang lokasyon.",
-"يصل موقعك التقريبي للقسم مع التسجيل.": "Ipinapadala sa seksyon ang tinatayang lokasyon mo kasama ng recording."
+"يصل موقعك التقريبي للقسم مع التسجيل.": "Ipinapadala sa seksyon ang tinatayang lokasyon mo kasama ng recording.",
+"تظهر هنا الدروس التي حان تجديدها فقط. ما تصريحه ساري يُفتح طلب تجديده قبل نهايته بـ45 يومًا.": "Ang mga aralin lang na dapat nang i-renew ang makikita rito. Kung may bisa pa ang permit, magbubukas ang renewal 45 araw bago ito matapos.",
+"لا دروس تحتاج تجديدًا الآن، فالتصاريح والموافقات سارية. يُفتح طلب التجديد قبل النهاية بـ45 يومًا.": "Walang araling kailangang i-renew ngayon; may bisa ang mga permit at pahintulot. Magbubukas ang renewal 45 araw bago matapos.",
+"جُدِّدت": "Na-renew na",
+"جُدِّد": "Na-renew"
 }

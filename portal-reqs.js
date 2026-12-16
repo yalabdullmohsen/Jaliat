@@ -13,7 +13,10 @@ const PR_ = {
     if (x.k === "creport") return ["التقرير الشهري {0}", x.period || ""];
     return [x.k, null];
   },
+  /* v391: رد «نعم» على موافقة جُدِّدت دروسها بتصريح أحدث: لا تبقى «قيد المراجعة» */
+  covered(no) { const L = typeof I !== "undefined" && I && I.approvals || [], a = L.find(y => String(y.no) === String(no)); return !!a && a.due === false; },
   pill(x) {
+    if (x.k === "renew" && x.answer === "نعم" && PR_.covered(x.id)) return ["جُدِّدت", null, ""];
     if (x.k === "renew" && x.answer === "نعم" && x.staff && !x.no) return ["جاري عمل اللازم", null, "w"];
     if (x.st === "w") return [x.k === "creport" ? "بانتظار اطّلاع القسم" : "قيد المراجعة", null, "w"];
     if (x.st === "no") return ["مرفوض", null, "no"];
