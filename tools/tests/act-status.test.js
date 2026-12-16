@@ -105,3 +105,10 @@ test("تقويم البوابة: نشاط منتهٍ بالنهاية الفعل
   assert.equal(PC.onDay(before, today), true);
   assert.equal(PC.onDay(after, today), false);
 });
+
+/* v388: النتائج من act_effective_core بعد ترحيل 2026-12-16_act_ends_with_approval */
+test("النشاط لا يبقى جاريًا بعد انتهاء موافقته ولو كُتبت له نهاية أبعد", () => {
+  const f = loadEffAct("2026-12-16", [{ no:"X1", start:"2026-06-01", end:"2026-12-10" }, { no:"X2", start:"2026-06-01", end:"2027-12-10" }]);
+  const a = f("a", { status:"مجدول", doc:"X1", end:"2027-06-01" }), b = f("b", { status:"مجدول", doc:"X2", end:"2026-12-01" }), c = f("c", { status:"مجدول", doc:"X2" });
+  assert.deepEqual([a.st, a.end, a.now], ["منتهٍ", "2026-12-10", false]); assert.deepEqual([b.st, b.now], ["منتهٍ", false]); assert.deepEqual([c.st, c.now], ["جارٍ", true]);
+});

@@ -13,7 +13,7 @@ const QA = [
   { id:"expiring_approvals", d:"الموافقات التي تنتهي خلال الشهر القادم ولها أنشطة",
     run:() => { const L = S.docs.filter(d => d.end && d.end >= TODAY && diffDays(TODAY, d.end) <= 30); return { t:`${arCount(L.length, "موافقة")} تنتهي خلال 30 يومًا`, s:L.slice(0, 6).map(d => `${d.no} (${d.comm || "—"}) ${fmt(d.end)}`).join("، "), go:"docs" }; } },
   { id:"conflicts", d:"الأنشطة المتعارضة حاليًا",
-    run:() => { const L = S.E.filter(e => e.live && e.cf.length); return { t:`${arCount(L.length, "نشاط")} في تعارض`, go:"acts", f:F0({ st:"cf" }) }; } },
+    run:() => { const L = S.E.filter(e => e.now && e.cf.length); return { t:`${arCount(L.length, "نشاط")} في تعارض`, go:"acts", f:F0({ st:"cf" }) }; } },
   { id:"top_mosques", d:"أكثر المساجد نشاطًا", run:() => { const m = new Map(); S.E.filter(RUN).forEach(e => e.mosque && m.set(e.mosque, (m.get(e.mosque) || 0) + 1));
     const L = [...m].sort((a, b) => b[1] - a[1]).slice(0, 5); return { t:"أكثر المساجد نشاطًا", s:L.map(([id, n]) => `${mosBy[id]?.name || id} (${n})`).join("، "), go:"stats", f:{ stab:"mos" } }; } },
   { id:"top_lecturers", d:"أكثر المحاضرين نشاطًا", run:() => { const m = new Map(); S.E.filter(RUN).forEach(e => (e.names || []).forEach(n => m.set(n, (m.get(n) || 0) + 1)));

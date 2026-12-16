@@ -14,10 +14,10 @@ const aiBusy = (btn, on) => { if (!btn) return; btn.disabled = on; btn.classList
 /* ملخص الرئيسية: ثلاثة أسطر لأهم ما اليوم (الحقائق من بيانات الصفحة، والصياغة من المساعد) */
 S.aiBrief = null;
 function aiHomeFacts(){ const E = S.E || [], me = S.me?.id;
-  const today = E.filter(e => e.live && e.days?.includes(new Date(TODAY + "T12:00:00").getDay()));
+  const today = E.filter(e => e.now && e.start <= TODAY && e.days?.includes(new Date(TODAY + "T12:00:00").getDay()));
   const exp = (S.docs || []).filter(d => d.end && d.end >= TODAY && diffDays(TODAY, d.end) <= 7).map(d => ({ no:d.no, comm:d.comm, days:diffDays(TODAY, d.end) }));
   const tasks = (S.tasks || []).filter(t => t.assignee === me && TK_OPEN.includes(t.status));
-  return { date:TODAY, activities_today:today.length, conflicts:E.filter(e => e.live && e.cf.length).length,
+  return { date:TODAY, activities_today:today.length, conflicts:E.filter(e => e.now && e.cf.length).length,
     approvals_expiring_7d:exp.slice(0, 8), my_open_tasks:tasks.length, my_late_tasks:tasks.filter(t => t.due && t.due < TODAY).length,
     open_requests:(S.reqs || []).filter(r => !["معتمد", "مرفوض", "مكتمل"].includes(r.status)).length,
     watheqa_replies_to_forward:typeof wqPendList === "function" && S.canWrite ? wqPendList().length : 0,

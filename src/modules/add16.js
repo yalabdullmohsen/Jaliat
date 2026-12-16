@@ -36,9 +36,9 @@ function answer(q){
   if (comm) { const L = S.E.filter(e => e.comm === comm && RUN(e)); return R(`${comm}: ${arCount(L.length, "نشاط", { adj:"جارٍ" })}`, L.map(actItem), `${arCount(S.coords.filter(c => c.comm === comm).length, "منسق")} · اسأل «منسق ${comm}» لأرقامهم.`); }
   const mos = S.mosques.filter(m => nkey(m.name).length > 3 && k.includes(nkey(m.name))).sort((a, b) => b.name.length - a.name.length)[0];
   if (mos && has("خطيب", "خطبه", "خطبة", "جمعه")) { const kh = khByMosque(mos.name); if (kh) return R(`خطبة الجمعة، مسجد ${kh[1].mosque}`, [{ t:`الأساسي: ${kh[1].pri || "—"}`, s:kh[1].pph || "", tel:kh[1].pph }, { t:`الاحتياط: ${kh[1].bak || "—"}`, s:kh[1].bph || "", tel:kh[1].bph }, { t:"فتح بطاقة المسجد", s:"", open:`kh:${kh[0]}` }]); }
-  if (mos) { const L = S.E.filter(e => e.mosque === mos.id && e.live); return R(`مسجد ${mos.name}${mos.area ? "، " + mos.area : ""}: ${arCount(L.length, "نشاط")}`, L.map(actItem)); }
+  if (mos) { const L = S.E.filter(e => e.mosque === mos.id && e.now); return R(`مسجد ${mos.name}${mos.area ? "، " + mos.area : ""}: ${arCount(L.length, "نشاط")}`, L.map(actItem)); }
   const lect = [...new Set(S.E.flatMap(e => (e.lect || "").split(" / ")).filter(Boolean))].filter(l => nkey(l).length > 5 && k.includes(nkey(l)))[0];
-  if (lect) { const L = S.E.filter(e => (e.lect || "").includes(lect) && e.live); return R(`${lect}: ${arCount(L.length, "نشاط")}`, L.map(actItem)); }
+  if (lect) { const L = S.E.filter(e => (e.lect || "").includes(lect) && e.now); return R(`${lect}: ${arCount(L.length, "نشاط")}`, L.map(actItem)); }
   const hits = palSearch(q).filter(x => !["إجراءات", "الصفحات"].includes(x.g)).slice(0, 8);
   return R(hits.length ? "أقرب النتائج في النظام" : "لم أجد إجابة مباشرة في بيانات النظام", hits.map(x => ({ t:x.t, s:x.s, run:x })), "لتحليل أعمق أو للبحث في بريدك وملفاتك: اسأل Copilot.");
 }

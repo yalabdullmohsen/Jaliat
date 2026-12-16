@@ -442,7 +442,7 @@ function derive(){
 }
 function effAct(id, a){
   const d = docBy[a.doc], m = mosBy[a.mosque];
-  const start = a.start || d?.start || "", end = a.end || d?.end || "";
+  const start = a.start || d?.start || "", own = a.end || "", lim = d?.end || "", end = own && lim ? (own < lim ? own : lim) : own || lim;   /* v388: النشاط ينتهي بانتهاء موافقته ولو كُتبت له نهاية أبعد */
   let st;
   if (["ملغى","مؤجل","مكتمل"].includes(a.status)) st = a.status;
   else if (!start || !end) st = "بلا تاريخ";
@@ -452,7 +452,7 @@ function effAct(id, a){
   else st = "جارٍ";
   const live = !["ملغى","مؤجل"].includes(a.status) && start && end && end >= start;
   const days = a.daily ? [0,1,2,3,4,5,6] : (a.days||[]);
-  return { ...a, id, start, end, st, live, days, doc_: d, mos: m, mosName: m ? "مسجد " + m.name : "", area: m?.area || "", gov: a.gov || m?.gov || "",
+  return { ...a, id, start, end, st, live, now: !!live && end >= TODAY && st !== "مكتمل", days, doc_: d, mos: m, mosName: m ? "مسجد " + m.name : "", area: m?.area || "", gov: a.gov || m?.gov || "",
            sl: slot(a.time), names: lectNames(a.lect), cf: [] };
 }
 function sameLect(A, B){ for (const x of A) for (const y of B) { if (x === y) return true; if (x.length > 7 && y.length > 7 && (x.includes(y) || y.includes(x))) return true; } return false; }
@@ -639,7 +639,7 @@ function vStats(){
   const byComm = commNames.map(c => { const L = E.filter(e => e.comm === c); return [c, L.length, TYPES.map(t => L.filter(e => e.type === t).length)]; }).filter(r => r[1]).sort((a,b) => b[1]-a[1]);
   const noComm = E.filter(e => !e.comm).length; if (noComm) byComm.push(["غير محددة", noComm]);
   const byGov = GOVS.map(g => [g, E.filter(e => e.gov === g).length]).filter(r => r[1]).sort((a,b) => b[1]-a[1]);
-  const byDay = WEEK.map(d => [DAYS[d], E.filter(e => e.live && e.days.includes(d)).length]);
+  const byDay = WEEK.map(d => [DAYS[d], E.filter(e => e.now && e.days.includes(d)).length]);
   const maxD = Math.max(1, ...byDay.map(r => r[1]));
   const slots = ["الفجر","الصباح","الجمعة","العصر","المغرب","العشاء","غير محدد"].map(s => [s, E.filter(e => slotName(e.time) === s).length]).filter(r => r[1]);
   const sts = ["جارٍ","ينتهي قريباً","قادم","منتهٍ","بلا تاريخ","مكتمل","مؤجل","ملغى"].map(s => [s, E.filter(e => e.st === s).length]).filter(r => r[1]);

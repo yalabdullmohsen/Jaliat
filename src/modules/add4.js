@@ -22,7 +22,7 @@ function vStatsAll(){
   const activeC = new Set(E.map(e => e.comm).filter(Boolean)).size;
   const byType = TYPES.map(t => [t, E.filter(e => e.type === t).length]);
   const byGov = GOVS.map(g => [g, E.filter(e => e.gov === g).length]).sort((a, b) => b[1] - a[1]);
-  const byDay = WEEK.map(d => [DAYS[d], E.filter(e => e.live && e.days.includes(d)).length]); const maxD = Math.max(1, ...byDay.map(r => r[1]));
+  const byDay = WEEK.map(d => [DAYS[d], E.filter(e => e.now && e.days.includes(d)).length]); const maxD = Math.max(1, ...byDay.map(r => r[1]));
   const slots = ["الفجر", "الصباح", "الجمعة", "العصر", "المغرب", "العشاء", "غير محدد"].map(s => [s, E.filter(e => slotName(e.time) === s).length]).filter(r => r[1]);
   const sts = ["جارٍ", "ينتهي قريباً", "قادم", "منتهٍ", "بلا تاريخ", "مكتمل", "مؤجل", "ملغى"].map(s => [s, E.filter(e => e.st === s).length]).filter(r => r[1]);
   return `<div class="kpis k6">${kp("كل الأنشطة", E.length)}${kp("الجارية الآن", run, "ok", pct(run, E.length) + "%")}${kp("المساجد المستخدمة", mos, "gold", `من ${arCount(S.mosques.length, "مسجد", { acc:1 })}`)}

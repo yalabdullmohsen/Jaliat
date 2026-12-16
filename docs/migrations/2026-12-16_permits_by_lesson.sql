@@ -84,57 +84,20 @@ begin
 end $function$
 ;
 
-CREATE OR REPLACE FUNCTION public.req_file_ok(p_name text, p_owner text DEFAULT NULL::text, p_write boolean DEFAULT false)
- RETURNS boolean
- LANGUAGE plpgsql
- STABLE SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public'
-AS $function$
-declare me uuid := auth.uid(); r text; s1 text; s2 text; linked boolean := false; ok boolean := false; d text;
+-- req_file_ok: فرعان جديدان (تعديل موضعي، والصلاحيات كما هي)
+do $do$ declare s text; a text;
 begin
-  if me is null or p_name is null then return false; end if;
-  r := public.my_role();
-  if r is null then return false; end if;
-  s1 := split_part(p_name, '/', 1); s2 := split_part(p_name, '/', 2);
-  -- (1) مجلد طلب قائم
-  for d in select q.dept from public.requests q where q.id::text = s1 loop
-    linked := true; ok := ok or public.dept_ok(d); end loop;
-  if p_write then
-    -- B9_10: الرفع مقصور على مسار مرتبط بسجل من نطاق قسم الرافع، أو مجلد طلب جديد بصيغة الواجهة. كل مسار آخر مرفوض.
-    -- (1) مجلد طلب قائم: مدير/محرر والطلب في نطاقه
-    if linked then return r in ('admin', 'editor') and ok; end if;
-    -- v387 (7) تصريح جاهز يُرفق على نشاط من قسم الرافع
+  s := pg_get_functiondef('public.req_file_ok(text,text,boolean)'::regprocedure);
+  if position('-- v387' in s) = 0 then
+    a := '    -- (6) مجلد حساب بوابة'; if position(a in s) = 0 then raise exception 'req_file_ok write'; end if;
+    s := overlay(s placing $q$    -- v387 (7) تصريح جاهز يُرفق على نشاط من قسم الرافع
     if s1 = 'permits' then return r in ('admin', 'editor') and p_name ~ '^permits/[A-Za-z0-9_-]{1,60}/[0-9a-f-]{36}\.(pdf|jpg|jpeg|png|webp)$' and exists (select 1 from public.acts x where regexp_replace(x.id, '[^A-Za-z0-9_-]', '', 'g') = s2 and x.dept = public.cur_dept() and public.dept_ok(x.dept)); end if;
-    -- (6) مجلد حساب بوابة: الحساب موجود ومن نطاقه (كان مفتوحًا لأي محرر، ومنها حسابات قسم آخر)
-    if s1 = 'portal' then
-      return r in ('admin', 'editor') and exists (select 1 from public.portal_accounts a where a.id::text = s2 and public.dept_ok(a.dept));
-    end if;
-    -- (2)(3)(4)(5) مسار يذكره سجل قائم (مرفقات طلب، تسجيل خطبة، صورة زيارة، وسائط واتساب): يجب أن يكون السجل من نطاقه
-    for d in select q.dept from public.requests q where jsonb_typeof(q.files) = 'array' and q.files ? p_name
-             union all select x.dept from public.sermon_recs x where x.path = p_name
-             union all select v.dept from public.visits v where v.photo = p_name
-             union all select m.dept from public.wa_messages m where jsonb_typeof(m.media) = 'array' and m.media @> jsonb_build_array(jsonb_build_object('path', p_name)) loop
-      linked := true; ok := ok or public.dept_ok(d); end loop;
-    if linked then return ok and (r in ('admin', 'editor') or s1 = 'visits'); end if;
-    -- صورة زيارة جديدة (سياسة «members upload visit photos»: أي عضو فعّال)؛ الصيغة مقيّدة
-    if s1 = 'visits' then return p_name ~ '^visits/[A-Za-z0-9_.-]{1,120}(/[A-Za-z0-9_.-]{1,120}){0,2}$' and p_name !~ '\.\.'; end if;
-    -- مجلد طلب جديد: الواجهة ترفع <uuid جديد>/<رقم>.<امتداد> ثم تنشئ الطلب بالمعرّف نفسه في قسم الرافع.
-    -- إلى أن يُنشأ الطلب لا يقرأ الملف إلا رافعه أو مدير الإدارة العامة (فرع القراءة أدناه).
-    return r in ('admin', 'editor') and p_name ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9]{1,3}\.[a-z0-9]{1,8}$';
-  end if;
-  -- (2) مذكور في مرفقات طلب  (3) تسجيل خطبة  (4) صورة زيارة  (5) وسائط واتساب  (6) مرفق حساب بوابة
-  for d in select q.dept from public.requests q where jsonb_typeof(q.files) = 'array' and q.files ? p_name
-           union all select x.dept from public.sermon_recs x where x.path = p_name
-           union all select v.dept from public.visits v where v.photo = p_name
-           union all select m.dept from public.wa_messages m where jsonb_typeof(m.media) = 'array' and m.media @> jsonb_build_array(jsonb_build_object('path', p_name))
-           union all select pm.dept from public.permits pm where s1 = 'permits' and pm.data->>'ext_path' = p_name
-           union all select a.dept from public.portal_accounts a where s1 = 'portal' and a.id::text = s2 loop
-    linked := true; ok := ok or public.dept_ok(d); end loop;
-  if linked then return ok; end if;
-  -- غير مرتبط بسجل: رافعه أو مدير الإدارة العامة فقط
-  return (p_owner is not null and p_owner = me::text) or (r = 'admin' and public.my_dept() = 'all');
-end $function$
-;
+$q$ || a from position(a in s) for length(a));
+    a := $q$           union all select a.dept from public.portal_accounts a where s1 = 'portal' and a.id::text = s2 loop$q$; if position(a in s) = 0 then raise exception 'req_file_ok read'; end if;
+    s := replace(s, a, $q$           union all select pm.dept from public.permits pm where s1 = 'permits' and pm.data->>'ext_path' = p_name
+$q$ || a);
+    execute s; end if;
+end $do$;
 
 CREATE OR REPLACE FUNCTION public.req_portal_push_trg()
  RETURNS trigger
