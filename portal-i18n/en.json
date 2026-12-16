@@ -1073,5 +1073,6 @@
 "تم تأكيد الطلب، وجاري عمل اللازم": "Request confirmed and in progress",
 "أرفق صورة الطلب أو ملف PDF، والسيرة الذاتية للمحاضر، وأي مستند يخص الطلب.": "Attach a photo or PDF of the request, the lecturer's CV, and any document related to the request.",
 "لا يصل صوت من الميكروفون. أبقِ هذه الشاشة مفتوحة، وإن استمر فأوقف التسجيل وابدأ من جديد": "No sound is reaching the microphone. Keep this screen open; if it continues, stop the recording and start again",
-"توقف الميكروفون أثناء التسجيل، فحُفظ ما سُجّل فقط. أبقِ شاشة التسجيل مفتوحة حتى النهاية": "The microphone stopped during recording, so only the captured part was saved. Keep the recording screen open until the end"
+"توقف الميكروفون أثناء التسجيل، فحُفظ ما سُجّل فقط. أبقِ شاشة التسجيل مفتوحة حتى النهاية": "The microphone stopped during recording, so only the captured part was saved. Keep the recording screen open until the end",
+"الرقم المدني للبديل": "Substitute khateeb's Civil ID number"
 }

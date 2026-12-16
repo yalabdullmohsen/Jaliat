@@ -1,6 +1,6 @@
 /* ================= v101: استبدال خطيب الجمعة بضغطة (طلب يوسف «سهل عملية استبدال الخطيب بخطيب احتياط او بديل») ================= */
 /* الجداول: khatib_swaps (البديل وسببه لكل مسجد وجمعة) وkhatib_reserve (احتياط كل جالية)، في 2026-11-25_khatib_swaps.sql.
-   الاستبدال لا يكتب في سجل الخطب والمكافآت؛ يُسجَّل الإلقاء الفعلي بعد الجمعة كما هو. */
+   v383 (طلب يوسف 16/12/2026): بعد كل جمعة يسجّل الخادم الخطبة للبديل تلقائيًا (subst_sermons_sync)، وما سجّله الموظف بيده يغلب. */
 const KS = { swaps:new Map(), reserve:[], loaded:false, ok:true };
 const KS_REASONS = ["مرض", "سفر", "اعتذار", "غيره"];
 async function ksLoad(){ const [a, b] = await Promise.all([sb.from("khatib_swaps").select("*").gte("fri", addDays(TODAY, -120)), sb.from("khatib_reserve").select("*").order("comm")]);

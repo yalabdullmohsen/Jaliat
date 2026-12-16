@@ -105,7 +105,7 @@ function srPop(btn){
 function srPopClose(){ SR.pop?.remove(); SR.pop = null; }
 async function srAuto(){
   const [y, m] = srMonth(); const FR = fridays(y, m).filter(f => f <= TODAY);
-  const rows = []; for (const [id, k] of srFilter(khList())) for (const f of FR) if (!SR.rows.has(f + "|" + id) && k.pri) rows.push({ fri:f, kh_id:id, who:"pri", name:k.pri || "", pid:k.pid || "", amount:SR.rate, note:"", src:"auto" });
+  const rows = []; for (const [id, k] of srFilter(khList())) for (const f of FR) if (!SR.rows.has(f + "|" + id) && k.pri && !KS.swaps.has(f + "|" + id)) /* v383: جمعة لها بديل أو اعتذار لا تُحسب للأساسي */ rows.push({ fri:f, kh_id:id, who:"pri", name:k.pri || "", pid:k.pid || "", amount:SR.rate, note:"", src:"auto" });
   if (!rows.length) return toast("لا توجد جُمع فارغة حتى اليوم في هذا الشهر");
   for (let i = 0; i < rows.length; i += 200) { const { data, error } = await sb.from("sermons").upsert(rows.slice(i, i + 200), { onConflict:"fri,kh_id" }).select(); if (error) return writeFail(error); (data || []).forEach(r => SR.rows.set(r.fri + "|" + r.kh_id, r)); }
   toast(`سُجّلت ${arCount(rows.length, "خطبة")} للخطيب الأساسي، عدّل الاستثناءات`); render();

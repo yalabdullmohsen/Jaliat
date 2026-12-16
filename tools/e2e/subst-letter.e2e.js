@@ -1,0 +1,45 @@
+// v383: «نسخ نص الكتاب» ظاهر دائمًا (القائمة، وثابت أعلى الطلب)، واستبدال الخطيب من البوابة يُعتمد ببطاقة واحدة، والتعبئة لا تحسب الأساسي في جمعة لها بديل.
+// التشغيل: node tools/e2e/subst-letter.e2e.js   |   SHOTS=/tmp/shots node tools/e2e/subst-letter.e2e.js
+const path = require("node:path"), http = require("node:http"), fs = require("node:fs");
+const { chromium } = require(process.env.PW || "/opt/npm-tools/node_modules/playwright");
+const ROOT = path.join(__dirname, "..", ".."), SHOTS = process.env.SHOTS || "", errs = [], ok = (c, m) => { if (!c) errs.push(m); };
+const TYPES = { ".html":"text/html", ".js":"text/javascript", ".css":"text/css", ".json":"application/json", ".png":"image/png", ".svg":"image/svg+xml", ".woff2":"font/woff2" };
+if (SHOTS) fs.mkdirSync(SHOTS, { recursive:true });
+const seed = () => { const D = window.__DB, at = new Date().toISOString(), b = { src:"portal", comm:"جالية الاختبار", coord:"منسق الاختبار", phone:"-", date:at.slice(0, 10), ack:{ at, by:"u1" } };
+  const R = (id, no, d) => ({ id, no, dept:"com_m", status:"قيد المراجعة", files:[], created_at:at, updated_at:at, data:{ ...b, ...d } });
+  D.requests = [R("n1", 40, { kind:"جديد", subj:"طلب درس ديني", acts:[{ gov:"الفروانية", days:[5], lect:"محاضر الاختبار", time:"بعد صلاة الفجر", type:"درس ديني", title:"تعليم القرآن", mosRaw:"مسجد الاختبار", mosque:"", people:"من 20 إلى 50" }] }),
+    R("s1", 41, { kind:"استبدال خطيب", subj:"استبدال خطيب مؤقت", acts:[{ type:"استبدال خطيب", mosque:"مسجد الجمعة", sub:"بديل الاختبار", subPhone:"50000000", reason:"سفر", fridays:["2026-12-18", "2026-12-25"] }] }), R("s2", 42, { kind:"استبدال خطيب", subj:"استبدال ناقص", acts:[{ type:"استبدال خطيب", mosque:"مسجد مجهول", sub:"مجهول", fridays:["2026-12-18"] }] })];
+  D.khatibs = [{ id:"k1", dept:"com_m", data:{ mosque:"مسجد الجمعة", area:"السالمية", gov:"حولي", pri:"الأساسي", pid:"111111111111", comm:"جالية الاختبار" } }];
+  D.rpcFns = Object.assign(D.rpcFns || {}, { subst_preview:a => a.p_req === "s1" ? { kh_id:"k1", mosque:"مسجد الجمعة", area:"السالمية", pri:"الأساسي", cid4:"4321", known:true, bank:true, fridays:["2026-12-18", "2026-12-25"], issues:[], need_kh:false, need_cid:false } : { mosque:null, known:false, bank:false, fridays:["2026-12-18"], need_kh:true, need_cid:true, issues:["المسجد غير مطابق لكشف الخطباء، اختر المسجد", "البديل غير موجود في قاعدة الخطباء، اكتب رقمه المدني"] },
+    subst_approve:a => { const r = D.requests.find(x => x.id === a.p_req); r.status = "معتمد"; return { ...r }; } });
+  window.__copied = []; const keep = t => { window.__copied.push(t); return Promise.resolve(); };
+  Object.defineProperty(navigator, "clipboard", { value:{ writeText:keep, write:async L => keep(await (await L[0].getType("text/plain")).text()) } }); };
+(async () => {
+  const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]).replace(/^\/+/, "") || "index.html"); if (!f.startsWith(ROOT)) { r.writeHead(403); return r.end(); }
+    fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type":TYPES[path.extname(f)] || "application/octet-stream" }); r.end(/index\.html$/.test(f) ? String(b).replace(/ integrity="[^"]*"/g, "") : b); }); }).listen(0);
+  await new Promise(r => srv.on("listening", r)); const base = `http://127.0.0.1:${srv.address().port}`, b = await chromium.launch();
+  for (const w of [395, 1280]) {
+    const ctx = await b.newContext({ viewport:{ width:w, height:w > 600 ? 900 : 858 }, deviceScaleFactor:w > 600 ? 1 : 2, serviceWorkers:"block", locale:"ar", timezoneId:"Asia/Kuwait", hasTouch:w < 600 });
+    await ctx.route(u => !u.href.startsWith(base), rt => rt.fulfill({ status:200, contentType:/\.css|fonts\.g/.test(rt.request().url()) ? "text/css" : "text/javascript", body:"" }));
+    await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); localStorage.setItem("vd", "com_m"); localStorage.setItem("start91:u1", "1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); sessionStorage.setItem("sri-retry", "1"); });
+    await ctx.addInitScript({ path:path.join(__dirname, "seed.js") }); await ctx.addInitScript(seed); await ctx.addInitScript({ path:path.join(__dirname, "fake.js") });
+    const p = await ctx.newPage(); p.on("pageerror", e => errs.push(`${w}: ${e.message}`));
+    const shot = n => SHOTS && p.screenshot({ path:path.join(SHOTS, `subst-${n}-${w}.png`) }), T = s => p.waitForTimeout(s || 350);
+    await p.goto(`${base}/index.html`); await p.waitForFunction(() => typeof S === "object" && S.me && document.querySelector("#nav .ng230"), null, { timeout:20000 }); await T(900);
+    await p.evaluate(() => { document.getElementById("tg")?.remove(); go("inbox"); }); await T(600); await shot("list");
+    /* القائمة: نسخ بلا فتح الطلب */
+    ok(await p.$$eval("[data-lt353]", L => L.map(x => x.dataset.lt353).join()) === "n1", `${w}: زر النسخ ليس على الطلب الجديد وحده`);
+    await p.click('[data-lt353="n1"]'); await T(); let c = await p.evaluate(() => __copied.pop() || ""); ok(/بالإشارة إلى الموضوع أعلاه/.test(c) && /محاضر الاختبار/.test(c) && /مسجد الاختبار/.test(c), `${w}: نص الكتاب من القائمة: ${c.slice(0, 120)}`); ok(await p.$eval("#drawer", d => d.hidden), `${w}: فُتح الطلب مع النسخ`);
+    /* الطلب: الزر ظاهر بعد التمرير للأسفل */
+    await p.evaluate(() => reqForm("n1")); await T(500); await p.evaluate(() => { const b = document.querySelector(".drawer-b"); b.scrollTop = b.scrollHeight; }); await T(); await shot("sticky");
+    ok(await p.evaluate(() => { const t = document.querySelector('.rq339 [data-lt339="copy"]'), r = t.getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!e && t.contains(e); }), `${w}: زر النسخ يغيب عند التمرير`);
+    await p.click('.rq339 [data-lt339="copy"]'); await T(); c = await p.evaluate(() => __copied.pop() || ""); ok(/محاضر الاختبار/.test(c), `${w}: النسخ من داخل الطلب لا يعمل`);
+    /* استبدال الخطيب */
+    await p.evaluate(() => reqForm("s2")); await T(500); await shot("fix"); ok(await p.$("#sb353-kh") && await p.$("#sb353-cid"), `${w}: لا حقول لإكمال الناقص`); await p.click('[data-sb353="ok"]'); await T(); ok(await p.evaluate(() => __DB.requests.find(r => r.id === "s2").status) !== "معتمد", `${w}: اعتُمد طلب ناقص`);
+    await p.evaluate(() => reqForm("s1")); await T(500); await shot("card"); ok(await p.evaluate(() => document.querySelector(".drawer-b").firstElementChild.matches(".sb353")), `${w}: البطاقة ليست أولًا`);
+    await p.click('[data-sb353="ok"]'); await T(500); ok(await p.evaluate(() => S.reqs.find(r => r.id === "s1").status) === "معتمد", `${w}: لم يُعتمد`);
+    /* التعبئة التلقائية تتخطى جمعة البديل */
+    const a = await p.evaluate(async () => { const f = addDays(TODAY, -((new Date(TODAY + "T12:00").getDay() + 2) % 7)); SR.y = +f.slice(0, 4); SR.m = +f.slice(5, 7) - 1; KS.loaded = true; KS.swaps.set(f + "|k1", { fri:f, kh_id:"k1", sub_name:"بديل" }); await srAuto(); return [SR.rows.has(f + "|k1"), f]; }); ok(!a[0], `${w}: التعبئة حسبت الأساسي في جمعة البديل ${a[1]}`);
+    await ctx.close(); }
+  await b.close(); srv.close(); if (errs.length) { console.error("FAIL subst-letter\n" + errs.join("\n")); process.exit(1); } console.log("PASS subst-letter: نسخ الكتاب واستبدال الخطيب");
+})().catch(e => { console.error(e); process.exit(1); });

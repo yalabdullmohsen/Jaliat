@@ -59,7 +59,12 @@ letterHTML = function(L, gov, acts){
 };
 function lt339Subj(L, gov, acts){ const types = [...new Set((acts || []).map(a => a.type).filter(Boolean))].join(" و") || "الأنشطة الدينية";
   return `${LT339.kind === "تجديد" ? "طلب تجديد" : "طلب الموافقة على إقامة"} ${types} للجالية ${lt339Comm(L.comm)} في محافظة ${gov}`; }
-function lt339Groups(){ const L = letterData("req"); if (!L || !L.acts.length) return [];
+/* بيانات الكتاب من الطلب المحفوظ نفسه (بلا نموذج مفتوح). التجديد: المدة الجديدة من الموافقة السابقة، وأنشطتها إن لم يكتبها المنسق */
+function lt339Data(r){ const d = r.data || {}, L = { comm:d.comm || "", coord:d.coord || "", org:d.org || "", start:d.start || "", end:d.end || "", acts:(d.acts || []).map(a => ({ ...a, comm:d.comm })) }; return lt339Renew(r, L); }
+function lt339Renew(r, L){ if (r?.data?.kind !== "تجديد" || !r.data.renew_of) return L; const x = rnDates(r.data.renew_of); if (!x) return L;
+  const acts = L.acts.length ? L.acts : S.E.filter(e => e.doc === r.data.renew_of && !["ملغى", "مكتمل"].includes(e.status)).map(e => ({ ...e, mosRaw:e.mosName || "" }));
+  return { ...L, start:L.start || x.start, end:L.end || x.end, acts }; }
+function lt339Groups(r, L0){ const L = L0 || lt339Renew(r, letterData("req")); if (!L || !L.acts.length) return [];
   const by = {}; L.acts.forEach(a => { const g = a.gov || mosBy[a.mosque]?.gov || "غير محددة"; (by[g] = by[g] || []).push(a); });
   return Object.entries(by).map(([g, A]) => ({ g, to:ISNAD_TO, subj:lt339Subj(L, g, A), html:letterHTML(L, g, A) })); }
 /* مسودة كتاب وثيقة (الشاشة القائمة): المرسل إليه والموضوع بصيغة الإسناد */
@@ -74,8 +79,8 @@ function lt339Hall(r){ const h = r.data?.hall || {}, comm = lt339Comm(r.data?.co
   const html = LT339_WRAP(`<p style="margin:0 0 8px">بالإشارة إلى الموضوع أعلاه، يرجى التكرم بالموافقة والإيعاز لمن يلزم نحو حجز ${esc(h.name || "القاعة")}، وذلك لإقامة ${esc(h.title || h.type || "نشاط ديني")}${h.type && h.title && h.type !== h.title ? ` (${esc(h.type)})` : ""} للجالية ${esc(comm)}، وذلك حسب البيان التالي:</p>`
     + lt339Table(["م", "اليوم", "التاريخ", "الوقت", "عدد الحضور"], [["1", day, h.day ? fmt(h.day) : "", h.from ? `من الساعة ${t12(h.from)} حتى الساعة ${t12(h.to)}` : "", String(h.people || "")]]) + LT339_END);
   return [{ g:"", to:"", subj:`طلب حجز ${h.name || "قاعة"} للجالية ${comm}`, html }]; }
-function lt339For(r){ const k = r?.data?.kind || "جديد"; if (k === "حجز قاعة") return lt339Hall(r);
-  if (!["جديد", "تجديد", "نشاط غير مسجل"].includes(k)) return []; LT339.kind = k; return lt339Groups(); }
+function lt339For(r, L){ const k = r?.data?.kind || "جديد"; if (k === "حجز قاعة") return lt339Hall(r);
+  if (!["جديد", "تجديد", "نشاط غير مسجل"].includes(k)) return []; LT339.kind = k; return lt339Groups(r, L); }
 async function lt339Copy(html, text){ const ok = await copyRich(html, text); toast(ok ? "نُسخ نص الكتاب بتنسيقه، الصقه في وثيقة" : "تعذّر النسخ"); }
 const lt339Plain = html => { const t = document.createElement("div"); t.style.cssText = "position:fixed;left:-10000px;top:0;width:800px"; t.innerHTML = html; document.body.appendChild(t); const x = t.innerText; t.remove(); return x; };
 

@@ -44,6 +44,7 @@ function rqStep(r){ const d = r.data || {}, k = rqKind(r), F = RQ_FLOW[k] || RQ_
   if (d.done) { const j = F.findIndex(x => /^اعتماد|^بعد الموافقة/.test(x)); if (j >= 0) return j; }
   if (k === "جديد") return d.doc ? 3 : r.status === "بانتظار الموافقة" ? 2 : 1;
   if (k === "تجديد") return r.status === "بانتظار الموافقة" || d.doc ? 2 : 1;
+  if (k === "استبدال خطيب") return 2;
   if (k === "استفسار") return d.reply ? 1 : 0;
   return d.reply ? F.length - 1 : 1; }
 const _vInbox330 = vInbox;

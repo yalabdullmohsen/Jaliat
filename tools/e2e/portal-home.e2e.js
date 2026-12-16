@@ -81,6 +81,13 @@ const LANGS = (process.env.LANGS || "ar,en,id,ur").split(",");
       const left = await p.evaluate(() => Object.keys(localStorage).filter(k => /^pc-(u:[^:]+:)?draft-/.test(k)) /* v248: مفتاح بهوية المنسق */.length);
       if (left) fail.push(lang + ": المسودة لم تُمسح بعد الإرسال الناجح");
       if (!calls.includes("portal_me_submit")) fail.push(lang + ": لم يُرسل الطلب");
+      // v383: استبدال الخطيب: الرقم المدني للبديل إلزامي ويُرسل مع الطلب ولا يبقى في الجهاز
+      await tab(p, "new"); await p.locator('[data-kind="استبدال"]').click(); await p.waitForTimeout(400);
+      await p.fill("#sb-m", "مسجد الاختبار الأول"); await p.fill("#sb-n", "بديل تجريبي"); await p.locator("[data-fri]").first().click(); await shot(p, `subst-${lang}-${w}`);
+      let sent = null; const on = q => { if (/portal_me_submit/.test(q.url())) sent = q.postData(); }; p.on("request", on);
+      await p.locator('form[data-form="subst"] button[type="submit"]').click(); await p.waitForTimeout(400); if (sent) fail.push(lang + ": أُرسل الاستبدال بلا رقم مدني");
+      await p.fill("#sb-c", "1".repeat(12)); await p.locator('form[data-form="subst"] button[type="submit"]').click(); await p.waitForTimeout(700);
+      if (!/"subCid":"1{12}"/.test(sent || "")) fail.push(lang + ": الرقم المدني للبديل لم يُرسل"); if (await p.evaluate(() => Object.values(localStorage).join().includes("1".repeat(12)))) fail.push(lang + ": الرقم المدني بقي في الجهاز"); p.off("request", on);
     } else await shot(p, `new-${lang}-${w}`);
     await p.evaluate(() => openJourney(501)); await p.waitForTimeout(700); await shot(p, `journey-${lang}-${w}`);
     if (!ONLY && w === 390 && !(await p.locator(".jr-s.cur.open").count())) fail.push(lang + ": المرحلة الحالية لا تُفتح تلقائيًا في رحلة الطلب");

@@ -28,7 +28,7 @@ async function ktSync(){ if (ktSyncing || !S.canWrite || !KT.loaded || !SR.loade
   try { for (let i = 0; i < rows.length; i += 200) { const { data, error } = await sb.from("sermons").upsert(rows.slice(i, i + 200), { onConflict:"fri,kh_id", ignoreDuplicates:true }).select(); if (error) { console.info("مزامنة الخطيب المؤقت:", error.message); break; } (data || []).forEach(r => SR.rows.set(r.fri + "|" + r.kh_id, r)); } }
   finally { ktSyncing = false; } return rows.length; }
 const _srAuto208 = srAuto;
-srAuto = async function(){ await ktSync(); return _srAuto208(); };
+srAuto = async function(){ if (!KS.loaded) await ksLoad(); await ktSync(); return _srAuto208(); };
 hookOn("boot9", () => { ktLoad().then(async () => { if (!SR.loaded) await srLoad(); if (!KS.loaded) await ksLoad().catch(e => (logErr("add208", e))); if ($("#drawer").hidden) render(); }).catch(e => (logErr("add208", e))); }, "add208:_boot9kt");
 
 /* زر «خطيب مؤقت وملاحظات» في جدول الخطباء */
