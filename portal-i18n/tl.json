@@ -1144,5 +1144,19 @@
 "تظهر هنا الدروس التي حان تجديدها فقط. ما تصريحه ساري يُفتح طلب تجديده قبل نهايته بـ45 يومًا.": "Ang mga aralin lang na dapat nang i-renew ang makikita rito. Kung may bisa pa ang permit, magbubukas ang renewal 45 araw bago ito matapos.",
 "لا دروس تحتاج تجديدًا الآن، فالتصاريح والموافقات سارية. يُفتح طلب التجديد قبل النهاية بـ45 يومًا.": "Walang araling kailangang i-renew ngayon; may bisa ang mga permit at pahintulot. Magbubukas ang renewal 45 araw bago matapos.",
 "جُدِّدت": "Na-renew na",
-"جُدِّد": "Na-renew"
+"جُدِّد": "Na-renew",
+"تسجيل الخطب والدروس": "Pagre-record ng khutbah at aralin",
+"أنشئ حسابك مرة واحدة، ثم سجّل خطبة الجمعة أو درسك من هذا الرابط في أي وقت.": "Gumawa ng account nang isang beses, saka i-record ang khutbah ng Biyernes o ang iyong aralin mula sa link na ito anumang oras.",
+"ابحث عن الجالية": "Hanapin ang komunidad",
+"لدي حساب": "May account na ako",
+"تسجيل خطبة أو درس فقط": "Mag-record lang ng khutbah o aralin",
+"هذا الحساب للتسجيل فقط، ويصل تسجيلك للقسم باسمك.": "Para sa pagre-record lang ang account na ito. Makakarating sa Seksyon ang recording mo sa iyong pangalan.",
+"نسيت الرمز؟ راسل القسم ليعيد تعيينه.": "Nakalimutan ang PIN? Mag-message sa Seksyon para ma-reset ito.",
+"لا دروس مفتوحة للتسجيل في جاليتك الآن": "Walang araling bukas para i-record sa iyong komunidad ngayon",
+"الرابط العام للتسجيل": "Pampublikong link sa pagre-record",
+"أرسله لأي خطيب أو محاضر. ينشئ حسابه بنفسه ويسجّل في أي وقت، ولا ينتهي الرابط.": "Ipadala ito sa sinumang khateeb o tagapagturo. Siya mismo ang gagawa ng account at makakapag-record anumang oras; hindi nag-e-expire ang link.",
+"لهذا الرقم حساب، ادخل برمزك السري": "May account na ang numerong ito. Mag-sign in gamit ang iyong PIN",
+"رقم الهاتف أو الرمز غير صحيح": "Mali ang numero ng telepono o PIN",
+"لا يوجد حساب تسجيل بهذا الرقم، أنشئ حسابك أولًا": "Walang recording account ang numerong ito. Gumawa muna ng account",
+"وصلت إلى حد التسجيلات اليوم، حاول غدًا": "Naabot mo na ang limitasyon ng recording ngayong araw. Subukan bukas"
 }

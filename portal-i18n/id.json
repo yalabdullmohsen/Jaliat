@@ -1144,5 +1144,19 @@
 "تظهر هنا الدروس التي حان تجديدها فقط. ما تصريحه ساري يُفتح طلب تجديده قبل نهايته بـ45 يومًا.": "Hanya pelajaran yang sudah waktunya diperpanjang yang tampil di sini. Jika izin masih berlaku, perpanjangan dibuka 45 hari sebelum berakhir.",
 "لا دروس تحتاج تجديدًا الآن، فالتصاريح والموافقات سارية. يُفتح طلب التجديد قبل النهاية بـ45 يومًا.": "Tidak ada pelajaran yang perlu diperpanjang sekarang; izin dan persetujuan masih berlaku. Perpanjangan dibuka 45 hari sebelum berakhir.",
 "جُدِّدت": "Sudah diperpanjang",
-"جُدِّد": "Diperpanjang"
+"جُدِّد": "Diperpanjang",
+"تسجيل الخطب والدروس": "Rekam khutbah dan pelajaran",
+"أنشئ حسابك مرة واحدة، ثم سجّل خطبة الجمعة أو درسك من هذا الرابط في أي وقت.": "Buat akun sekali saja, lalu rekam khutbah Jumat atau pelajaran Anda dari tautan ini kapan saja.",
+"ابحث عن الجالية": "Cari komunitas",
+"لدي حساب": "Saya sudah punya akun",
+"تسجيل خطبة أو درس فقط": "Hanya merekam khutbah atau pelajaran",
+"هذا الحساب للتسجيل فقط، ويصل تسجيلك للقسم باسمك.": "Akun ini hanya untuk merekam. Rekaman Anda sampai ke Bagian atas nama Anda.",
+"نسيت الرمز؟ راسل القسم ليعيد تعيينه.": "Lupa PIN? Hubungi Bagian untuk mengatur ulang.",
+"لا دروس مفتوحة للتسجيل في جاليتك الآن": "Saat ini tidak ada pelajaran yang terbuka untuk direkam di komunitas Anda",
+"الرابط العام للتسجيل": "Tautan umum untuk merekam",
+"أرسله لأي خطيب أو محاضر. ينشئ حسابه بنفسه ويسجّل في أي وقت، ولا ينتهي الرابط.": "Kirimkan kepada khatib atau pengajar mana pun. Mereka membuat akun sendiri dan merekam kapan saja; tautan tidak kedaluwarsa.",
+"لهذا الرقم حساب، ادخل برمزك السري": "Nomor ini sudah punya akun. Masuk dengan PIN Anda",
+"رقم الهاتف أو الرمز غير صحيح": "Nomor telepon atau PIN salah",
+"لا يوجد حساب تسجيل بهذا الرقم، أنشئ حسابك أولًا": "Belum ada akun rekaman untuk nomor ini. Buat akun terlebih dahulu",
+"وصلت إلى حد التسجيلات اليوم، حاول غدًا": "Anda sudah mencapai batas rekaman hari ini. Coba lagi besok"
 }

@@ -1144,5 +1144,19 @@
 "تظهر هنا الدروس التي حان تجديدها فقط. ما تصريحه ساري يُفتح طلب تجديده قبل نهايته بـ45 يومًا.": "Only lessons due for renewal appear here. If a permit is still valid, renewal opens 45 days before it ends.",
 "لا دروس تحتاج تجديدًا الآن، فالتصاريح والموافقات سارية. يُفتح طلب التجديد قبل النهاية بـ45 يومًا.": "No lessons need renewal now; permits and approvals are valid. Renewal opens 45 days before the end date.",
 "جُدِّدت": "Renewed",
-"جُدِّد": "Renewed"
+"جُدِّد": "Renewed",
+"تسجيل الخطب والدروس": "Record sermons and lessons",
+"أنشئ حسابك مرة واحدة، ثم سجّل خطبة الجمعة أو درسك من هذا الرابط في أي وقت.": "Create your account once, then record the Friday sermon or your lesson from this link at any time.",
+"ابحث عن الجالية": "Search for the community",
+"لدي حساب": "I have an account",
+"تسجيل خطبة أو درس فقط": "Record a sermon or lesson only",
+"هذا الحساب للتسجيل فقط، ويصل تسجيلك للقسم باسمك.": "This account is for recording only. Your recording reaches the Section under your name.",
+"نسيت الرمز؟ راسل القسم ليعيد تعيينه.": "Forgot your PIN? Message the Section to reset it.",
+"لا دروس مفتوحة للتسجيل في جاليتك الآن": "No lessons are open for recording in your community now",
+"الرابط العام للتسجيل": "Public recording link",
+"أرسله لأي خطيب أو محاضر. ينشئ حسابه بنفسه ويسجّل في أي وقت، ولا ينتهي الرابط.": "Send it to any khateeb or lecturer. They create their own account and record at any time; the link does not expire.",
+"لهذا الرقم حساب، ادخل برمزك السري": "This number already has an account. Sign in with your PIN",
+"رقم الهاتف أو الرمز غير صحيح": "Incorrect phone number or PIN",
+"لا يوجد حساب تسجيل بهذا الرقم، أنشئ حسابك أولًا": "No recording account for this number. Create your account first",
+"وصلت إلى حد التسجيلات اليوم، حاول غدًا": "You have reached today's recording limit. Try again tomorrow"
 }

@@ -1,7 +1,7 @@
 // portal-upload: رابط رفع موقَّع لمرفقات بوابة المنسقين في bucket «requests» (portal/<الحساب>/<uuid>.<امتداد>).
 // المصدر كما نُشر (الإصدار 4) مع إضافة JL-SREPORT-PHOTOS: مقاطع الفيديو mp4/mov من الجوال.
 // الحدود: الصورة وPDF 10 م.ب، والصوت والفيديو 50 م.ب = حد الملف الواحد في خطة Supabase المجانية (الأعلى منه يرفضه التخزين أصلًا).
-// غير منشورة بعد: تُنشر بعد المراجعة (supabase functions deploy portal-upload). الرمز token يصلح أيضًا للرفع القابل للاستئناف (TUS، الترويسة x-signature).
+// الرمز token يصلح أيضًا للرفع القابل للاستئناف (TUS، الترويسة x-signature).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const J = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
@@ -22,8 +22,14 @@ Deno.serve(async (req) => {
     const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data: ses } = await sb.from("portal_sessions").select("account_id, expires").eq("token", s).maybeSingle();
     if (!ses || new Date(ses.expires) < new Date()) return J({ ok: false, msg: "انتهت الجلسة، سجّل الدخول من جديد" }, 401);
-    const { data: acc } = await sb.from("portal_accounts").select("id, active").eq("id", ses.account_id).maybeSingle();
+    const { data: acc } = await sb.from("portal_accounts").select("id, active, role").eq("id", ses.account_id).maybeSingle();
     if (!acc?.active) return J({ ok: false, msg: "الحساب موقوف" }, 403);
+    /* v392: حساب التسجيل المفتوح يرفع صوتًا فقط، وبحد يومي */
+    if (acc.role === "مسجّل") {
+      if (!AUD[t]) return J({ ok: false, msg: "هذا الحساب لتسجيل الصوت فقط" }, 403);
+      const { data: stop } = await sb.rpc("rec_upload_gate", { p_acc: acc.id });
+      if (stop) return J({ ok: false, msg: stop }, 429);
+    }
     const path = `portal/${acc.id}/${crypto.randomUUID()}.${ext}`;
     const { data, error } = await sb.storage.from("requests").createSignedUploadUrl(path);
     if (error) return J({ ok: false, msg: "تعذّر تجهيز الرفع" }, 500);
