@@ -18,7 +18,10 @@ const PH_ = {
       if (q.reply && !q.done && !PH_.FINAL.includes(q.status)) out.push({ k: "reply", q });
     });
     (I.permits || []).forEach(p => { const d = PH_.days(p.until, today); if (d >= 0 && d <= 14) out.push({ k: "permit", d, p }); });
-    const R = { renew: 0, reply: 1, msg: 2, permit: 3, ans: 4 };
+    /* v393 (قرار يوسف): التقرير الشهري إلزامي: تقرير الشهر السابق ابتداءً من ديسمبر 2026 */
+    const ym = (y => { const d = new Date(y + "-01T12:00:00"); d.setMonth(d.getMonth() - 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); })(String(today).slice(0, 7));
+    if (Array.isArray(I.reports) && ym >= "2026-12" && !I.reports.some(r => r.period === ym)) out.push({ k: "report", ym });
+    const R = { renew: 0, report: 0, reply: 1, msg: 2, permit: 3, ans: 4 };
     out.sort((x, y) => R[x.k] - R[y.k] || (x.d ?? 0) - (y.d ?? 0));
     return { items: out, wait: out.filter(x => x.k !== "ans").length };
   },
@@ -64,7 +67,7 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
     const L = seen(); if (!L.includes(b.dataset.jr)) { L.push(b.dataset.jr); LS.s("seen", JSON.stringify(L.slice(-200))); } }, true);
 
   /* ===== 1) ما ينتظرك ===== */
-  const DOT = { renew: "w", reply: "w", msg: "i", permit: "w", ans: "" };
+  const DOT = { renew: "w", report: "w", reply: "w", msg: "i", permit: "w", ans: "" };
   const where = a => e([...new Set(apActs(a).map(x => x.mosque).filter(Boolean))].join(SEP()) || _t("موافقة نشاط"));
   function row(x) {
     let t = "", s = "", act = "";
@@ -73,6 +76,7 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
         : '<button type="button" class="btn p sm" data-ra="نعم" data-no="' + e(a.no) + '">' + _t("تجديد") + '</button><button type="button" class="btn ghost sm" data-ra="لا" data-no="' + e(a.no) + '">' + _t("لا") + '</button>'; }
     else if (x.k === "reply" || x.k === "msg") { const q = x.q; t = x.k === "msg" ? _t("رسالة جديدة من القسم") : _t("ردّ القسم على طلبك"); s = _t("طلب رقم {0}", rqn(q.no)) + " · <bdi>" + e(q.subj || "") + "</bdi>";
       act = '<button type="button" class="btn ' + (x.k === "msg" ? "s" : "p") + ' sm" data-jr="' + e(q.no) + '">' + (x.k === "msg" ? _t("قراءة") : _t("متابعة الطلب")) + '</button>'; }
+    else if (x.k === "report") { t = _t("التقرير الشهري {0}", x.ym); s = _t("ملخص نشاط الجالية خلال الشهر، يساعد القسم في المتابعة والدعم."); act = '<button type="button" class="btn p sm" data-tab="msg" data-sub="rep">' + _t("إرسال التقرير") + '</button>'; }
     else { const p = x.p; t = _t("التصريح {0}", '<bdi dir="ltr">' + e(p.no) + '</bdi>'); s = e(p.mosque || "") + " · " + _t("حتى {0}", fd(p.until)); act = '<button type="button" class="btn ghost sm" data-pmd="' + e(p.id) + '">' + _t("عرض") + '</button>'; }
     /* (طلب يوسف 14/12/2026) بند الموافقة التي تحتاج تجديدًا يُضغط فيفتح تفاصيلها وأنشطتها (نافذة apDetails نفسها) */
     const ap = (x.k === "renew" || x.k === "ans") && x.a && x.a.no ? ' apd" data-apd="' + e(x.a.no) + '" role="button" tabindex="0" title="' + e(_t("عرض الأنشطة")) : "";

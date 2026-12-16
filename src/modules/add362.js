@@ -19,10 +19,10 @@ async function glLoad(){ const { data, error } = await sb.rpc("mosque_geo_list")
 { const _l = srecLoad; srecLoad = async function(){ await Promise.all([_l.apply(this, arguments), glLoad()]); }; }
 hookOn("boot9", () => { glLoad().then(() => { if ($("#drawer").hidden && S.view === "sermrec") render(); }).catch(e => logErr("add362:load", e)); }, "add362:boot");
 hookOn("afterRender:chain", function(){ if (S.view !== "sermrec") return; for (const r of S.srecs) { const a = document.getElementById("sra-" + r.id), x = a && !a.parentElement.querySelector(".gl-b") && glState(r); if (!x) continue;
-  const map = x.g ? `<button type="button" class="btn btn-ghost" data-glcp="${esc(x.g.lat + "," + x.g.lng)}">نسخ الموقع</button>` : "", can = S.canWrite && x.g && r.mosque && (x.g.acc || 9999) <= 200 && (!x.ref || x.c === "bad");
+  const map = x.g ? `<button type="button" class="btn btn-ghost" data-glcp="${esc(x.g.lat + "," + x.g.lng)}">نسخ الموقع</button><a class="btn btn-ghost" target="_blank" rel="noopener noreferrer" href="${esc("https://www.google.com/maps?q=" + x.g.lat + "," + x.g.lng)}">فتح في الخرائط</a>` : "", can = S.canWrite && x.g && r.mosque && (x.g.acc || 9999) <= 200 && (!x.ref || x.c === "bad");
   a.insertAdjacentHTML("beforebegin", `<div class="gl-b"><span class="${esc("chip " + x.c)}">${esc(x.t)}</span><span class="s">${esc(x.d)}</span><span class="gl-a">` + map + (can ? `<button type="button" class="btn btn-ghost" data-glset="${esc(r.id)}">اعتماده موقعًا للمسجد</button>` : "") + `</span></div>`); } }, "add362:geo");
 document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-glset],[data-glcp]"); if (!t || t.disabled) return;
-  /* نسخ لا رابط: فتح خرائط خارجية يحتاج قرار المالك في config/egress-allowlist.json */
+  /* v393: فتح خرائط Google بقرار المالك (س4، 16/12/2026)، يفتحها الموظف بضغطة */
   if (t.dataset.glcp) { try { await navigator.clipboard.writeText(t.dataset.glcp); toast("نُسخ الموقع، الصقه في تطبيق الخرائط"); } catch (_) { toast(t.dataset.glcp); } return; }
   const r = S.srecs.find(x => x.id === t.dataset.glset); if (!r) return;
   if (!(await uiDialog({ title:"موقع المسجد", msg:`يُعتمد موقع هذا التسجيل موقعًا لمسجد «${r.mosque}»، وتُقارن به كل تسجيلاته. اعتمده فقط إن تأكدت أن التسجيل من داخل المسجد.`, ok:"اعتماد" }))) return;
