@@ -18,7 +18,7 @@ function puBody(){ const L = S.pupd || [];
       <span>${esc(q.comm || "")} · <span dir="ltr">${esc(q.phone || "")}</span> · مدني <span dir="ltr">${esc(q.civil || "")}</span></span>
       ${Object.keys(n).map(k => `<span><b>${PU_LB[k] || esc(k)}:</b> <span dir="${k === "name" ? "auto" : "ltr"}" class="s">${esc(o[k] || "—")}</span> ← <b dir="${k === "name" ? "auto" : "ltr"}">${esc(n[k])}</b></span>`).join("")}
       ${q.reason ? `<span class="s">سبب الرفض: ${esc(q.reason)}</span>` : ""}<span class="s">${fmt(String(q.at).slice(0, 10))}</span>
-      ${pend && puCan() ? `<div class="pv-dec"><input class="f" id="pu-r-${q.id}" placeholder="سبب الرفض (عند الرفض)"></div>` : ""}</div>
+      ${pend && puCan() ? `<div class="pv-dec"><input class="f" id="pu-r-${q.id}" placeholder="سبب الرفض (عند الرفض)"></div><div id="pu-p-${q.id}"></div>` : apDone("profile", q.id)}</div>
       ${pend ? (puCan() ? `<div class="pv-b pv-bv"><button type="button" class="btn btn-primary" data-puok="${q.id}">موافقة وتطبيق</button><button type="button" class="btn btn-ghost bad-t" data-puno="${q.id}">رفض</button></div>` : `<span class="chip warn">بانتظار الموافقة</span>`)
         : `<span class="chip ${st[0]}">${st[1]}</span>`}</div>`; }).join("")}</div>`; }
 const _vPortal187 = vPortal;

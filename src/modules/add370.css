@@ -1,0 +1,24 @@
+/* v403: قواعد عامة لكل شاشات إنجاز على الجوال */
+/* القوائم المنسدلة: لا ارتفاع ثابت يقصّ النص، وسهم واحد، والنص الطويل ينتهي بنقاط */
+:root select.f,:root .wqx-conf select,:root .toolbar select{-webkit-appearance:none;appearance:none;height:auto;min-height:46px;line-height:1.6;padding-block:8px;padding-inline:14px 36px;max-width:100%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-size:6px 6px,6px 6px;background-repeat:no-repeat;background-position:left 14px center,left 20px center}
+:root[dir="ltr"] select.f{background-position:right 20px center,right 14px center}
+:root input.f{height:auto;line-height:1.6}:root textarea.f{height:auto;line-height:1.7}
+/* الشريط السفلي لا يغطي آخر القائمة، والعلوي لا يزدحم */
+@media (max-width:900px){:root .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}:root #view{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:360px){:root .tabbar button{font-size:9.5px;letter-spacing:0}:root header.top #title{font-size:var(--fs-md)}}
+@media (max-width:560px){:root #hclock{display:none}:root header.top #title{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+/* طلبات الحسابات */
+.sg-tabs{display:flex;width:100%;margin:4px 0 12px}.sg-tabs button{flex:1 1 0;min-width:0;min-height:44px;white-space:normal;line-height:1.4}
+.sg-list{display:grid;gap:12px}.sg-c{padding:16px;display:grid;gap:14px;min-width:0}.sg-c>*{min-width:0}
+.sg-h{display:grid;gap:6px}.sg-h h3{margin:0;display:flex;align-items:center;gap:8px;font-size:var(--fs-lg);line-height:1.5;overflow-wrap:anywhere}.sg-tags{display:flex;flex-wrap:wrap;gap:6px}.sg-tags .chip,.sg-bh .chip{white-space:normal;height:auto}
+.sg-d{margin:0;display:grid}.sg-row{display:grid;grid-template-columns:minmax(84px,auto) minmax(0,1fr);gap:4px 12px;padding:10px 0;border-top:1px solid var(--line);align-items:start}.sg-row dt{color:var(--muted);line-height:1.6}.sg-row dd{margin:0;display:grid;gap:4px;min-width:0;line-height:1.6}
+.sg-v{display:flex;align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere;font-weight:600}.sg-num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.sg-m{flex:none;width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;color:var(--muted);background:var(--surface-2)}.sg-m svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.sg-m.ok{background:var(--ok);color:var(--pal-white)}.sg-m.diff{color:var(--warn);background:none}.sg-m.diff svg{width:20px;height:20px;stroke-width:2}
+.sg-our{color:var(--warn);font-size:var(--fs-sm)}.sg-our.ok,.sg-our.no{color:var(--muted)}
+.sg-why2,.sg-cl{margin:0}.sg-why2 .btn{justify-self:start;margin-top:6px}.sg-box{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:grid;gap:8px}.sg-box p,.sg-rs{margin:0;overflow-wrap:anywhere;line-height:1.7}.sg-bh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.sg-df{list-style:none;margin:0;padding:0;display:grid;gap:10px}.sg-df li{display:grid;gap:2px;overflow-wrap:anywhere;line-height:1.7}.sg-df .was{color:var(--muted)}.sg-df .now{font-weight:600;color:var(--ok)}
+.sg-log{border-top:1px solid var(--line);padding-top:8px}.sg-log summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600}.sg-log ol{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:12px}.sg-log li{display:grid;gap:4px}
+.sg-plan,.rqp{display:grid;gap:12px}.rqp:empty{display:none}.sg-plan:empty{display:none}.sg-act{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}.sg-l{font-weight:600}.sg-act .f{width:100%}.sg-b{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sg-b .btn,.sg-tell{min-height:48px;justify-content:center;width:100%}
+.sg-q{display:flex;flex-wrap:wrap;gap:8px}.sg-q .chip{min-height:40px;padding:0 14px;border:1px solid var(--line);cursor:pointer;font:inherit}
+@media (max-width:900px){body.sg-on .pv-hd,body.sg-on .pvx{display:none}}
+@media (min-width:901px){.sg-list,.sg-tabs{max-width:820px}}

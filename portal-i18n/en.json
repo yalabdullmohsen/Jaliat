@@ -1177,5 +1177,9 @@
 "يفتح التجديد في {0}": "Renewal opens on {0}",
 "تصاريح دروسك السارية": "Your valid lesson permits",
 "كل درس وتصريحه الساري": "Each lesson and its valid permit",
-"لا توجد تصاريح سارية الآن.": "There are no valid permits now."
+"لا توجد تصاريح سارية الآن.": "There are no valid permits now.",
+"مسجد آخر، اكتب اسمه": "Another mosque, type its name",
+"العودة إلى القائمة": "Back to the list",
+"يمكنك طلب أي مسجد، ولو لم يكن في القائمة: اكتب اسمه ومنطقته.": "You can request any mosque, even if it is not on the list: type its name and area.",
+"وصل طلبك، ويراجعه القسم": "Your request has arrived, and the Section will review it"
 }

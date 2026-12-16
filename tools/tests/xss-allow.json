@@ -9,8 +9,6 @@
  },
  "files": {
   "src/modules/add.js": {
-   "({ INSERT:\"ok\", UPDATE:\"gold\", DELETE:\"bad\" })[x.action]": 1,
-   "({ INSERT:\"إضافة\", UPDATE:\"تعديل\", DELETE:\"حذف\" })[x.action] || \"\"": 1,
    "actsTable(list)": 1,
    "go": 1,
    "goAttrs(x)": 1,
@@ -63,12 +61,8 @@
    "r": 2
   },
   "src/modules/add11.js": {
-   "URL.createObjectURL(f)": 1,
-   "a.go": 1,
-   "conv": 1,
    "cv": 1,
    "dis()": 1,
-   "dur": 1,
    "fld(\"rq-comm\", \"الجالية\", sel(\"rq-comm\", commNames, d.comm))": 1,
    "fld(\"rq-coord\", \"المنسق / الموقّع\", `<input class=\"f\" id=\"rq-coord\" value=\"${esc(d.coord || \"\")}\" list=\"rq-cl\"><datalist id=\"rq-cl\">${coords.map(c => `<option value=\"${esc(c.name)}\">`).join(\"\")}</datalist>`)": 1,
    "fld(\"rq-date\", \"تاريخ الطلب\", `<input class=\"f\" type=\"date\" id=\"rq-date\" value=\"${esc(d.date || \"\")}\">`)": 1,
@@ -82,10 +76,7 @@
    "fld(\"rq-subj\", \"الموضوع\", `<input class=\"f\" id=\"rq-subj\" value=\"${esc(d.subj || \"\")}\">`)": 1,
    "jlFri() ? tbl([\"الأنشطة الجارية\", \"أنشطة جديدة\", \"موافقات جديدة\", \"طلبات واردة\", \"خطب الجمعة المسجلة\"], [[act.length, nw.length, docs.length, reqs.length, serm.filter(r => r.who !== \"none\").length]]) : tbl([\"الأنشطة الجارية\", \"أنشطة جديدة\", \"موافقات جديدة\", \"طلبات واردة\"], [[act.length, nw.length, docs.length, reqs.length]])": 1,
    "lastRun(e)": 1,
-   "o.c": 1,
-   "o.s": 1,
    "ph || \"—\"": 1,
-   "rows": 1,
    "sel(\"wk-c\", commNames, S.f.wkc, \"كل الجاليات\")": 1,
    "sel(\"wk-g\", GOVS, S.f.wkg, \"كل المحافظات\")": 1,
    "tbl([\"#\", \"النوع\", \"الجالية\", \"المسجد\", \"الأيام\", \"الوقت\", \"المحاضر\"], nw.map(e => [e.n, e.type, e.comm, e.mosName, daysText(e), e.time, e.lect]))": 1,
@@ -94,11 +85,10 @@
    "tbl([\"المحافظة\", \"عدد الأنشطة\"], GOVS.map(g => [g, act.filter(e => e.gov === g).length]))": 1,
    "tbl([\"رقم الوثيقة\", \"الموضوع\", \"الجالية\", \"من\", \"إلى\"], docs.map(d => [d.no, d.subj, d.comm, fmt(d.start), fmt(d.end)]))": 1,
    "td": 1,
-   "th": 8,
+   "th": 1,
    "v.t": 1,
    "x.converts": 1,
-   "x.html": 1,
-   "x.split(\"-\").reverse().join(\"/\")": 1
+   "x.html": 1
   },
   "src/modules/add12.js": {
    "!id ? fld(\"bk-rep\", \"تكرار أسبوعي\", `<select class=\"f\" id=\"bk-rep\">${[1, 2, 3, 4, 6, 8, 12].map(n => `<option value=\"${n}\">${n === 1 ? \"مرة واحدة\" : `${arCount(n, \"أسبوع\")} (نفس اليوم والوقت)`}</option>`).join(\"\")}</select>`) : \"\"": 1,
@@ -157,10 +147,8 @@
   },
   "src/modules/add14.js": {
    "S.f.tkp ? `<h3 style=\"margin:18px 0 8px\">إنجازات ${esc(pname(S.f.tkp))}</h3>` + achList(S.tasks.filter(t => t.assignee === S.f.tkp && t.status === \"منجزة\" && (!ym || (t.done_at || \"\").startsWith(ym))), true) : `<p class=\"hint\">اضغط على اسم الموظف لعرض سجل إنجازه.</p>`": 1,
-   "a.go": 1,
    "achList(sh, true, true)": 1,
    "addDays(TODAY, 3)": 1,
-   "c": 1,
    "fld(\"cf-due\", \"الموعد\", `<input class=\"f\" type=\"date\" id=\"cf-due\" value=\"${addDays(TODAY, 3)}\">`)": 1,
    "fld(\"cf-who\", \"إسناد إلى\", `<select class=\"f\" id=\"cf-who\">${people.map(p => `<option value=\"${p.id}\">${esc(p.name || p.username)}</option>`).join(\"\")}</select>`)": 1,
    "fld(\"tk-det\", \"التفاصيل\", `<textarea class=\"f\" id=\"tk-det\" rows=\"3\"${ro}>${esc(t?.details || preset?.details || \"\")}</textarea>`)": 1,
@@ -176,7 +164,7 @@
    "r.all": 1,
    "r.ontime": 1,
    "ro": 4,
-   "rqNo(r)": 2,
+   "rqNo(r)": 1,
    "s": 1,
    "seg": 1,
    "sel(\"tk-m\", months, ym, \"كل الفترات\")": 1,
@@ -185,7 +173,6 @@
    "tkDoneSec()": 1,
    "tkTrack(t, false)": 1,
    "tkTrack(t, true)": 1,
-   "unread()": 1,
    "vCopilotMS()": 2
   },
   "src/modules/add15.js": {
@@ -319,6 +306,7 @@
    "tiles": 1
   },
   "src/modules/add187.js": {
+   "pend && puCan() ? `<div class=\"pv-dec\"><input class=\"f\" id=\"pu-r-${q.id}\" placeholder=\"سبب الرفض (عند الرفض)\"></div><div id=\"pu-p-${q.id}\"></div>` : apDone(\"profile\", q.id)": 1,
    "pend || L.length": 1,
    "pend": 1,
    "st[0]": 1,
@@ -336,7 +324,6 @@
    "fld(\"wa-pid\", \"Phone number ID\", `<input class=\"f\" id=\"wa-pid\" dir=\"ltr\" value=\"${esc(c.phone_id || \"\")}\">`)": 1,
    "fld(\"wa-sec\", `App secret ${c.has_secret ? \"✓ محفوظ\" : \"\"}`, `<input class=\"f\" id=\"wa-sec\" dir=\"ltr\" type=\"password\" placeholder=\"${c.has_secret ? \"اتركه فارغًا للإبقاء\" : \"\"}\">`)": 1,
    "fld(\"wa-tok\", `Access token دائم ${c.has_token ? \"✓ محفوظ\" : \"\"}`, `<input class=\"f\" id=\"wa-tok\" dir=\"ltr\" type=\"password\" placeholder=\"${c.has_token ? \"اتركه فارغًا للإبقاء\" : \"EAA…\"}\">`)": 1,
-   "fld(\"wa-txt\", \"الرسالة\", `<textarea class=\"f\" id=\"wa-txt\" rows=\"9\">${esc(text || \"\")}</textarea>`)": 1,
    "fld(\"wa-waba\", \"WhatsApp Business Account ID\", `<input class=\"f\" id=\"wa-waba\" dir=\"ltr\" value=\"${esc(c.waba_id || \"\")}\">`)": 1,
    "m.dir": 1,
    "r.no": 1,
@@ -498,11 +485,7 @@
   },
   "src/modules/add21.js": {
    "a.go": 1,
-   "col": 2,
-   "ic": 1,
-   "lab": 1,
-   "nTime(n.created_at)": 1,
-   "u": 1
+   "col": 1
   },
   "src/modules/add214.js": {
    "rows || `<tr><td colspan=\"7\">لا طلبات معلّقة</td></tr>`": 1
@@ -517,18 +500,14 @@
    "sev(e.severity)": 1
   },
   "src/modules/add217.js": {
-   "(RD_P[r.prio] || [0, \"\"])[1]": 3,
+   "(RD_P[r.prio] || [0, \"\"])[1]": 2,
    "S.admin ? colR(\"قرارات تحتاجك\", mgr, \"لا قرارات معلّقة\") : mgr.length ? `<div class=\"rd-col\"><div class=\"rd-ch\"><span>بانتظار قرار المدير</span><b class=\"num\">${mgr.length}</b></div></div>` : \"\"": 1,
-   "cnt(p)": 1,
    "crit": 1,
    "dup === L.length ? (dup > 1 ? \"كلها\" : \"مذكورة\") : \"و\" + dup": 1,
    "empty": 1,
-   "l": 1,
-   "p": 1,
-   "rdChip(r)": 2,
+   "rdChip(r)": 1,
    "rdTx(meta)": 1,
-   "rdTx(r.evidence)": 1,
-   "rdTx(r.reason)": 2,
+   "rdTx(r.reason)": 1,
    "since ? colR(\"الجديد منذ آخر دخول\", fresh, \"لا جديد منذ آخر دخول\") : `<div class=\"rd-col\"><div class=\"rd-ch\"><span>الجديد منذ آخر دخول</span></div><div class=\"rd-none\">أول دخول من هذا الجهاز، يظهر الجديد من الدخول القادم</div></div>`": 1,
    "soonCol": 1
   },
@@ -588,14 +567,10 @@
    "x && inner.includes(chip) ? inner.replace(chip, chip + x) : inner": 1
   },
   "src/modules/add220.js": {
-   "acts": 1,
    "attn": 1,
    "b.crit": 1,
    "body": 1,
-   "bot": 1,
    "cls": 2,
-   "comms": 1,
-   "dq": 1,
    "exBar([[\"قادمة\", up, \"t1\"], [\"جارية\", run - exN(\"act_soon\"), \"ok\"], [\"تنتهي قريبًا\", exN(\"act_soon\"), \"warn\"], [\"منتهية\", end, \"mute\"], [\"بلا تاريخ\", nod, \"bad\"]])": 1,
    "exMeter(nOk, slots)": 1,
    "exMeter(pRec, slots)": 1,
@@ -641,18 +616,12 @@
    "exT(\"task_late\", \"متأخرة\", \"bad\")": 1,
    "exT(\"task_mgr\", \"تنتظر المدير\", \"gold\")": 1,
    "exT(\"task_open\", \"مهام مفتوحة\", \"\")": 1,
-   "fri": 1,
    "head": 1,
-   "hl": 1,
    "note": 1,
    "on": 1,
    "p": 2,
    "p[1]": 1,
-   "p[2]": 1,
-   "perm": 1,
-   "reqs": 1,
-   "rew": 1,
-   "work": 1
+   "p[2]": 1
   },
   "src/modules/add221.js": {
    "act": 1,
@@ -679,8 +648,8 @@
    "txTx(r.why || \"\")": 1
   },
   "src/modules/add23.js": {
-   "c": 2,
    "S.me?.dept !== \"all\" ? \"\" : fld(\"ar-dept2\", \"القسم\", `<select class=\"f\" id=\"ar-dept2\">${DEPT_LIST.map(([c, n]) => `<option value=\"${c}\"${(deptOfTitle(r.title) || \"com_m\") === c ? \" selected\" : \"\"}>${esc(n)}</option>`).join(\"\")}</select>`)": 1,
+   "c": 2,
    "fld(\"ar-role\", \"الصلاحية عند الموافقة\", `<select class=\"f\" id=\"ar-role\"><option value=\"editor\" selected>محرر، يضيف ويعدّل</option><option value=\"viewer\">مشاهد، عرض فقط</option><option value=\"admin\">مدير</option></select>`)": 1,
    "fld(\"pw-new\", \"كلمة المرور الجديدة\", `<input class=\"f\" id=\"pw-new\" type=\"password\" dir=\"ltr\" autocomplete=\"new-password\" placeholder=\"${PW_HINT}\" minlength=\"${PW_MIN}\">`)": 1,
    "fld(\"pw-new2\", \"أعد كتابة الجديدة\", `<input class=\"f\" id=\"pw-new2\" type=\"password\" dir=\"ltr\" autocomplete=\"new-password\">`)": 1,
@@ -725,7 +694,6 @@
    "l": 1,
    "m ? p3Btn(\"mos\", m.id, \"الملف الشامل للمسجد\") : \"\"": 1,
    "mos ? p3Btn(\"mos\", e.mosque, \"الملف الشامل للمسجد\") : \"\"": 1,
-   "opts(KB_KINDS, r?.kind || \"تعميم\")": 1,
    "p3Attr(k, id)": 1,
    "p3Attr(n.k, n.id)": 1,
    "p3Attr(x.p3[0], x.p3[1])": 1,
@@ -893,8 +861,8 @@
    "s": 1,
    "tools": 1
   },
-  "src/modules/add26.js": {
-   "new Date(c[1]).toLocaleTimeString(\"ar-KW-u-nu-latn\", { hour:\"numeric\", minute:\"2-digit\", hour12:true, timeZone:\"Asia/Kuwait\" })": 1
+  "src/modules/add255.js": {
+   "S.admin ? `<section class=\"cpm-gm agk\"><b>حزمة معرفة الوكيل (OneDrive)</b> <span>تولّد ملفات غير حساسة (الدليل، المهل الاسترشادية، خطوات الإجراءات، الحالات، مركز المعرفة غير المصنف، المصطلحات) وترفعها إلى مجلد «${AGT_DIR}» في OneDrive حسابك بإذن الرفع القائم.${CPM.dataOn ? \" يُضاف ملخص تشغيلي بأعداد مجمّعة فقط لأن إرسال البيانات مفعّل.\" : \" بلا أي بيانات تشغيلية (إرسال البيانات غير مفعّل).\"}</span> ${pk ? `<span class=\"agt-by\">آخر تحديث: ${esc(fmtTime(pk.at))} · عدد الملفات: ${esc(String(pk.n))}${pk.acct ? ` · <span dir=\"ltr\">${esc(pk.acct)}</span>` : \"\"}</span>` : `<span class=\"agt-by\">لم تُرفع بعد من هذا المتصفح.</span>`} ${AGT.err ? `<span class=\"cpm-note\">${esc(AGT.err)}</span>` : \"\"} <div class=\"agt-row\"><button type=\"button\" class=\"btn btn-primary\" data-agkrun ${AGT.busy ? \"disabled\" : \"\"}>${AGT.busy ? \"جارٍ الرفع…\" : \"تحديث حزمة معرفة الوكيل\"}</button>${pk?.url ? `<button type=\"button\" class=\"btn btn-ghost\" data-agkurl>نسخ رابط المجلد</button>` : \"\"}<button type=\"button\" class=\"btn btn-ghost\" data-agkdl>تنزيل الحزمة</button></div></section>` : \"\"": 1
   },
   "src/modules/add27.js": {
    "alts": 1,
@@ -904,15 +872,82 @@
    "dd": 1,
    "l": 1
   },
-  "src/modules/add28.js": {
-   "l": 1,
-   "urg": 1
+  "src/modules/add281.js": {
+   "line": 1,
+   "stBadge(k)": 1,
+   "tiles": 1
+  },
+  "src/modules/add282.js": {
+   "row(\"cal\", when)": 1,
+   "row(\"dome\", [e.mosName, e.area].filter(Boolean).join(\" · \"))": 1,
+   "row(\"people\", e.lect)": 1,
+   "stBadge(\"\", st)": 1
+  },
+  "src/modules/add283.js": {
+   "stBadge(g.key, g.label)": 1
   },
   "src/modules/add29.js": {
    "MN(m)": 1,
-   "l": 1,
-   "m": 2,
-   "no": 1
+   "m": 1
+  },
+  "src/modules/add290.js": {
+   "IA.side === \"hist\" ? iaHistHTML() : IA.side === \"set\" ? iaSetHTML() : IA.msgs.length ? IA.msgs.map(iaMsgHTML).join(\"\") : iaWelcome(c)": 1,
+   "a.cp ? iaCpHTML(a.cp, i) : \"\"": 1,
+   "a.draft ? iaDraftHTML(a.draft, i) : \"\"": 1,
+   "hit": 1
+  },
+  "src/modules/add291.js": {
+   "DH.cmpOn ? dhCompare() : dhDetail()": 1,
+   "L.length ? `<div class=\"dh-scroll\"><table class=\"dh-tbl\"><thead><tr><th>الوقت</th><th>من</th><th>لمن</th><th>الإجراء</th><th>الصلاحية</th><th>حتى</th><th>السبب</th></tr></thead><tbody>${L.map(r => `<tr> <td data-l=\"الوقت\" class=\"num\">${esc(dhWhen(r.at))}</td><td data-l=\"من\">${r.actor ? esc(whoName(r.actor)) : esc(DH_CAP[r.actor_cap] || \"تلقائي\")}<small> ${esc(r.actor ? (DH_CAP[r.actor_cap] || \"\") : \"\")}</small></td> <td data-l=\"لمن\">${r.target ? esc(dhName(r.target)) : \"—\"}</td><td data-l=\"الإجراء\">${esc(DH_ACT[r.action] || r.action)}</td> <td data-l=\"الصلاحية\">${r.perm ? esc(dhKeyLabel(r.perm)) : (r.after?.name ? esc(r.after.name) : \"—\")}</td><td data-l=\"حتى\" class=\"num\">${r.expires_at ? esc(dhWhen(r.expires_at, true)) : \"—\"}</td> <td data-l=\"السبب\">${esc(r.reason || \"—\")}</td></tr>`).join(\"\")}</tbody></table></div>` : dhEmpty(\"لا تغييرات مسجّلة تطابق البحث.\")": 1,
+   "T.length ? `<div class=\"dh-cards\">${T.map(t => `<article class=\"panel dh-card\"><header><h4>${esc(t.name)}</h4><span class=\"dh-bb\"><button type=\"button\" class=\"btn btn-ghost\" data-dh=\"tpledit\" data-id=\"${esc(String(t.id))}\">تعديل</button><button type=\"button\" class=\"btn btn-ghost\" data-dh=\"tplarch\" data-id=\"${esc(String(t.id))}\">أرشفة</button></span></header> <div class=\"dh-sc\">${t.perms.map(k => `<span class=\"chip\" data-st-no>${esc(dhKeyLabel(k))}</span>`).join(\"\")}</div>${t.note ? `<p>${esc(t.note)}</p>` : \"\"}</article>`).join(\"\")}</div>` : dhEmpty(\"لا مجموعات بعد. أنشئ أول مجموعة لوظيفة تتكرر في القسم.\")": 1,
+   "body": 2,
+   "btn(\"all\", \"الكل\")": 1,
+   "btn(\"none\", \"لا شيء\")": 1,
+   "c": 1,
+   "cls": 2,
+   "dhChip(s)": 2,
+   "dhKeyChecks([], held)": 1,
+   "dhKeyChecks(t.perms)": 1,
+   "dhList()": 1,
+   "dhQset(s, c)": 1,
+   "dhT(\"الجمعة القادمة بلا خطيب\", n(\"fri_next_miss\"), \"bad\", \"radar\")": 1,
+   "dhT(\"بلا تاريخ\", n(\"act_nodate\"), \"bad\", \"fix\")": 1,
+   "dhT(\"تستحق هذا الأسبوع\", ob.week || 0, \"warn\", \"oblig\")": 1,
+   "dhT(\"تنتهي خلال 14 يومًا\", n(\"act_soon\"), \"warn\", \"acts_soon\")": 1,
+   "dhT(\"تنتهي خلال أسبوع\", pm.expiring || 0, \"warn\", \"perms\")": 1,
+   "dhT(\"طلبات البوابة المعلّقة\", w.portal || 0, \"warn\", \"portal\")": 1,
+   "dhT(\"طلبات بانتظار الموافقة\", w.requests || 0, \"gold\", \"inbox\")": 1,
+   "dhT(\"قادمة\", n(\"act_up\"), \"\", \"acts_up\")": 1,
+   "dhT(\"كشوف معادة لم تُستكمل\", w.reward_returns || 0, \"warn\", \"rewards\")": 1,
+   "dhT(\"كشوف مكافآت جاهزة للاعتماد\", w.reward_sheets || 0, \"gold\", \"rewards\")": 1,
+   "dhT(\"كل الالتزامات\", ob.total || 0, \"\", \"oblig\")": 1,
+   "dhT(\"كل المعاملات\", tx.total || 0, \"\", \"txc\")": 1,
+   "dhT(\"متأخرة\", ob.late || 0, \"bad\", \"oblig\")": 1,
+   "dhT(\"متأخرة\", tx.late || 0, \"bad\", \"txc\")": 1,
+   "dhT(\"مفتوحة\", tx.open || 0, \"\", \"txc\")": 1,
+   "dhT(\"منح بتاريخ سارية\", pm.temp_live || 0, \"\", \"perms\")": 1,
+   "dhT(\"مهام تنتظر المدير\", w.tasks_mgr || 0, \"gold\", \"tasks\")": 1,
+   "dhT(\"ناقصة البيانات\", n(\"dq_total\"), \"warn\", \"fix\")": 1,
+   "extra": 1,
+   "has(\"add\") ? btn(\"add\", \"إضافة فقط\") : \"\"": 1,
+   "has(\"edit\") ? btn(\"edit\", \"تعديل فقط\") : \"\"": 1,
+   "head": 1,
+   "li(p.gains, \"gain\", g => `<li><b>${esc(g.label)}</b>${g.until ? ` <span class=\"chip warn\" data-st-no>حتى ${esc(dhWhen(g.until, true))}</span>` : \"\"}<small>${esc(g.effect)}</small></li>`)": 1,
+   "li(p.loses, \"lose\", g => `<li><b>${esc(g.label)}</b><small>${esc(g.effect)}</small></li>`)": 1,
+   "li(p.refused, \"ref\", g => `<li><b>${esc(g.label)}</b><small>${esc(g.why)}</small></li>`)": 1,
+   "on": 1,
+   "p.notes.length ? li(p.notes, \"note\", n => `<li><small>${esc(n)}</small></li>`) : \"\"": 1,
+   "sAct": 1,
+   "sOb": 1,
+   "sPm": 1,
+   "sRec": 1,
+   "sRw": 1,
+   "sTx": 1,
+   "sWait": 1,
+   "sWl": 1,
+   "t": 1,
+   "tone && +n > 0 ? \" \" + tone : \"\"": 1,
+   "wait": 1
   },
   "src/modules/add3.js": {
    "miss.join(\"، \")": 1,
@@ -921,8 +956,130 @@
   "src/modules/add30.js": {
    "tkrHTML(id)": 1
   },
-  "src/modules/add34.js": {
-   "splitHTML()": 1
+  "src/modules/add300.js": {
+   "({ thread:\"تسلسل وثيقة\", ref:\"رقم الكتاب والجهتان\", sim:\"تشابه (اقتراح)\", human:\"قرار موظف\" })[x.link.method] || esc(x.link.method)": 1,
+   "WQX.box === \"action\" ? wqxFillBox() : \"\"": 1,
+   "adm": 1,
+   "al": 1,
+   "d.official_no ? \"صدر برقم \" + wqxNo(d.official_no) : d.status === \"manual\" ? \"مسودة لم تصدر بعد\" : esc(d.status)": 1,
+   "dead": 1,
+   "dr": 1,
+   "ev": 1,
+   "o": 1,
+   "rev": 1,
+   "rows.join(\"\")": 1,
+   "s": 1,
+   "src": 1,
+   "stC": 1,
+   "stT": 1,
+   "sub": 1,
+   "t": 4,
+   "tiles.join(\"\")": 1,
+   "tone || \"\"": 1,
+   "wqxChip(r.confirmed || r.outcome, r.confidence, !!r.confirmed)": 1,
+   "wqxChip(x.confirmed || x.outcome, x.confidence, !!x.confirmed)": 1,
+   "wqxDirLbl(r.dir)": 1,
+   "wqxN(T.events.length)": 1,
+   "wqxN(d.n)": 1,
+   "wqxNo(o.no)": 1,
+   "wqxNo(q.no)": 1,
+   "wqxNo(x.no)": 1,
+   "wqxWhen(a.at)": 1,
+   "wqxWhen(e.at)": 1,
+   "wqxWhen(x.versions[x.versions.length - 1].at)": 1,
+   "x === focus ? wqxFieldHTML(x.fields) : \"\"": 1,
+   "x.role === \"request\" ? \"الطلب\" : wqxDirLbl(x.dir)": 1
+  },
+  "src/modules/add312.js": {
+   "[tile(\"آخر مزامنة\", c.last.at ? when(c.last.at) : \"—\", \"\", c.last.tone), tile(\"الوضع\", c.mode, c.mode === \"أساسي\" ? \"المحرك الجديد يكتب\" : \"المسار القديم يكتب والجديد يقارن\"), tile(\"الجدولة\", c.sched.on ? \"مفعّلة\" : \"معطّلة\", c.sched.on ? \"الموعد القادم \" + when(c.sched.next) : \"المزامنة بضغطة «مزامنة الآن»\", c.sched.on ? \"ok\" : \"\"), tile(\"الكتب\", String(c.docs), \"في القسم\"), tile(\"طلبات مفتوحة\", String(c.reqOpen), \"\", c.reqOpen ? \"warn\" : \"\"), ...(c.quar != null ? [tile(\"ملفات معزولة\", String(c.quar), \"بانتظار قرار الاحتفاظ\", c.quar ? \"warn\" : \"\")] : [])].join(\"\")": 1,
+   "br": 1,
+   "c.held": 1,
+   "c.last.at ? \"آخر مزامنة \" + when(c.last.at) : \"لم تُسجَّل مزامنة\"": 1,
+   "c.last.tone": 1,
+   "c.run.at ? when(c.run.at) : \"لم تُسجَّل دورة بعد\"": 1,
+   "pairs(c.excl)": 1,
+   "pairs(c.queue.filter(([, n]) => n).map(([t, n]) => [t, n]))": 1,
+   "pairs(c.req24)": 1,
+   "pairs(c.run.rows.filter(([, n]) => n).concat(c.run.held ? [[\"محجوز للمراجعة\", c.run.held]] : []))": 1,
+   "s": 1,
+   "t": 1,
+   "tone || \"\"": 1,
+   "when(h.at)": 1,
+   "wqsHoldsHTML(c)": 1
+  },
+  "src/modules/add322.js": {
+   "tools": 2
+  },
+  "src/modules/add323.js": {
+   "inner": 1,
+   "row(r)": 1,
+   "srcs.replace(/<span class=\"ia-srv\">[^<]*<\\/span>/, \"\")": 1,
+   "tools ? tools.replace(/(<button type=\"button\" class=\"ia-tb\" data-iacsv)/, `<button type=\"button\" class=\"ia-tb\" data-ia2doc=\"${i}\" title=\"تنزيل Word\" aria-label=\"تنزيل Word\">${IA2_IC.doc}</button><button type=\"button\" class=\"ia-tb\" data-ia2xls=\"${i}\" title=\"تنزيل Excel\" aria-label=\"تنزيل Excel\">${IA2_IC.xls}</button>$1`) : \"\"": 1
+  },
+  "src/modules/add324.js": {
+   "J.text ? ia4Fmt(J.text) : \"\"": 1,
+   "J?.text ? ia4Fmt(J.text) : busy ? '<span class=\"ia-dots\" aria-hidden=\"true\"><i></i><i></i><i></i></span>' : \"\"": 1
+  },
+  "src/modules/add326.js": {
+   "extra || \"\"": 1
+  },
+  "src/modules/add330.js": {
+   "acts": 1,
+   "l": 1,
+   "row(\"الجالية\", esc(d.comm || \"\"))": 1,
+   "row(\"الجهة المنظمة\", esc(d.org || \"\"))": 1,
+   "row(\"المرسل\", esc([d.by?.name || d.coord, d.by?.role].filter(Boolean).join(\"، \")))": 1,
+   "row(\"الموضوع\", esc(d.subj || \"\"))": 1,
+   "row(\"الهاتف\", d.phone && d.phone !== \"-\" ? `<bdi dir=\"ltr\">${esc(d.phone)}</bdi>` : \"\")": 1,
+   "row(\"تجديد الموافقة\", esc(d.renew_of || \"\"))": 1,
+   "row(\"وقت الطلب\", esc(rqAt(r)))": 1,
+   "team": 1
+  },
+  "src/modules/add331.js": {
+   "attr": 1,
+   "st": 1
+  },
+  "src/modules/add334.js": {
+   "wqxHtml(v.body)": 1
+  },
+  "src/modules/add335.js": {
+   "rows": 1
+  },
+  "src/modules/add339.js": {
+   "at": 1,
+   "b": 1,
+   "hall": 1,
+   "lt339St.th": 1,
+   "row(\"التاريخ\", h.day ? fmt(h.day) : \"\")": 1,
+   "row(\"الجالية\", lt339Comm(d.comm))": 1,
+   "row(\"الجهة المنظمة\", d.org)": 1,
+   "row(\"الحالة\", r.status)": 1,
+   "row(\"الحضور المتوقع\", String(h.people || \"\"))": 1,
+   "row(\"القاعة\", h.name)": 1,
+   "row(\"المنسق\", d.coord)": 1,
+   "row(\"الموضوع\", d.subj)": 1,
+   "row(\"النشاط\", [h.title, h.type].filter(Boolean).join(\"، \"))": 1,
+   "row(\"الهاتف\", d.phone)": 1,
+   "row(\"الوقت\", h.from ? `من ${t12(h.from)} إلى ${t12(h.to)}` : \"\")": 1,
+   "row(\"نوع الطلب\", k)": 1,
+   "row(\"وقت الطلب\", rqAt(r))": 1
+  },
+  "src/modules/add340.js": {
+   "body": 1,
+   "c": 1,
+   "s1": 1,
+   "s2": 1,
+   "s3": 1,
+   "t": 1,
+   "who(own.id)": 1
+  },
+  "src/modules/add344.js": {
+   "c": 1,
+   "rows": 1
+  },
+  "src/modules/add347.js": {
+   "fld(\"my-name\", \"الاسم الكامل\", `<input class=\"f\" id=\"my-name\" value=\"${esc(me.name || \"\")}\" autocomplete=\"name\">`)": 1,
+   "fld(\"my-user\", \"اسم المستخدم للدخول (بالإنجليزي)\", `<input class=\"f\" id=\"my-user\" dir=\"ltr\" autocapitalize=\"none\" spellcheck=\"false\" value=\"${esc(me.username || \"\")}\"${fixed ? \" disabled\" : \"\"}>`)": 1
   },
   "src/modules/add35.js": {
    "P.length ? why : \"\"": 1,
@@ -930,10 +1087,27 @@
    "st[0]": 1,
    "st[1]": 1
   },
+  "src/modules/add350.js": {
+   "tabs": 1
+  },
   "src/modules/add37.js": {
    "fld(\"wn-c\", \"المنسق\", `<select class=\"f\" id=\"wn-c\">${L.sure ? \"\" : `<option value=\"\" selected>— اختر المنسق (لم يتضح من الكتاب) —</option>`}${L.map((c, i) => `<option value=\"${i}\"${L.sure && !i ? \" selected\" : \"\"}>${i < L.hit ? \"\" : \"\"}${esc(c.name)}، ${esc(c.comm || c.lang || \"\")}${c.role && c.role !== \"منسق\" ? \" (\" + esc(c.role) + \")\" : \"\"}</option>`).join(\"\")}</select>`)": 1,
    "fld(\"wn-t\", \"نص الرسالة\", `<textarea class=\"f\" id=\"wn-t\" rows=\"9\">${esc(wqMsg(w, oc, L.sure ? L[0] : null))}</textarea>`)": 1,
    "fld(\"wn-why\", \"السبب / الملاحظات (اختياري)\", `<textarea class=\"f\" id=\"wn-why\" rows=\"2\"></textarea>`)": 1
+  },
+  "src/modules/add370.js": {
+   "all ? sgMark(\"ok\").replace(\"مطابق لسجلاتنا\", \"كل بياناته مطابقة لسجلاتنا\") : \"\"": 1,
+   "c ? sgMark(s) : \"\"": 1,
+   "our": 1,
+   "sgNum(String(f.phone?.ours || g.phone).split(\"،\")[0])": 1,
+   "sgV(/^[\\d،\\s]+$/.test(c.ours) ? \"phone\" : \"\", c.ours)": 1,
+   "sgV(/^[\\d،\\s]+$/.test(x.was || \"\") ? \"phone\" : \"\", x.was || \"بلا\")": 1,
+   "sgV(/^\\d+$/.test(x.now || \"\") ? \"phone\" : \"\", x.now)": 1,
+   "sgV(k, a[k])": 1,
+   "sgV(k, b[k])": 1,
+   "sgV(k, v)": 1,
+   "t.v[0]": 1,
+   "v[0]": 1
   },
   "src/modules/add38.js": {
    "a": 1,
@@ -968,18 +1142,6 @@
    "s": 1,
    "sub": 1
   },
-  "src/modules/add40.js": {
-   "cls": 1,
-   "col(\"done\", \"أنجزته هذا الشهر\", \"تُحسب في سجل إنجازك\", W.done, \"لم تُنجز مهام هذا الشهر بعد\")": 1,
-   "col(\"now\", \"المطلوب منك الآن\", \"متأخر، أو اليوم، أو جديد\", W.now, \"لا يوجد شيء عاجل ✓\")": 1,
-   "col(\"rest\", \"المتبقي\", \"مهام مفتوحة مواعيدها لاحقًا\", W.rest, \"لا توجد مهام متبقية\")": 1,
-   "empty": 1,
-   "html": 1,
-   "sig": 1,
-   "sub": 1,
-   "title": 1,
-   "x.a": 1
-  },
   "src/modules/add41.js": {
    "a": 1,
    "b": 1,
@@ -1002,13 +1164,11 @@
   "src/modules/add43.js": {
    "S.canWrite ? `<div class=\"sr-f\">${!r.reviewed_at ? `<input class=\"f\" id=\"srn-${r.id}\" placeholder=\"ملاحظة القسم (اختياري)\"><button type=\"button\" class=\"btn btn-primary\" data-srok=\"${r.id}\">اطّلعت</button>` : r.review_note ? `<span class=\"s\">ملاحظة القسم: ${esc(r.review_note)}</span>` : \"\"}${[\"error\", \"waiting_key\"].includes(r.status) ? `<button type=\"button\" class=\"btn\" data-srretry=\"${r.id}\">إعادة الترجمة</button>` : \"\"}${r.translation && r.fri && S.ftopics.some(t => t.fri === r.fri) ? `<button type=\"button\" class=\"btn\" data-srcmp=\"${r.id}\">${r.adherence ? \"إعادة المقارنة\" : \"مقارنة بموضوع الخطبة\"}</button>` : \"\"}</div>` : \"\"": 1,
    "down": 1,
-   "f": 1,
    "ftCard()": 1,
    "kwD(st)": 1,
    "kwT(en)": 1,
    "kwT(p.sent || r.created_at)": 1,
    "kwT(st)": 1,
-   "l": 1,
    "mName(last)": 4,
    "mName(p)": 1,
    "miss": 1,
@@ -1036,17 +1196,11 @@
    "when": 1
   },
   "src/modules/add44.js": {
-   "addDays(TODAY, 7)": 1,
    "c": 1,
    "g": 1,
-   "l": 1,
    "mName": 1,
-   "nf": 1,
    "r.adherence_score != null ? \" \" + r.adherence_score + \"%\" : \"\"": 1,
    "x.off": 1
-  },
-  "src/modules/add46.js": {
-   "a": 1
   },
   "src/modules/add47.js": {
    "cnt(t)": 1,
@@ -1110,7 +1264,6 @@
    "wqLinkChip(lc)": 1
   },
   "src/modules/add63.js": {
-   "pmMissHtml(e)": 1,
    "D ? pDoneList() : `<div class=\"empty\">لا يوجد شيء بعد. عند الضغط على «✓ تم الإصدار» في أي موافقة تظهر هنا.</div>`": 1,
    "N(e.doc)": 1,
    "cards": 1,
@@ -1123,6 +1276,7 @@
    "l": 3,
    "p": 1,
    "pNeedBtns(e, delegated)": 1,
+   "pmMissHtml(e)": 1,
    "via": 1,
    "waNum(c.phone)": 1
   },
@@ -1132,7 +1286,7 @@
   "src/modules/add66.js": {
    "cnt[m.id] || \"\"": 1,
    "kind": 3,
-   "l": 2,
+   "l": 1,
    "opts(GOVS, f.mgov, \"كل المحافظات\")": 1,
    "row(\"اعتماد المحاضر\", a.lectOk)": 1,
    "row(\"الأيام\", (a.days || []).join(\"، \"))": 1,
@@ -1155,15 +1309,9 @@
    "x.left === 0 ? \"تنتهي اليوم\" : arIn(x.left)": 1
   },
   "src/modules/add67.js": {
-   "attr ? \"button type=\\\"button\\\" \" + attr : \"span\"": 1,
    "body": 1,
-   "c": 2,
-   "no": 1,
-   "rq ? step(true, \"٢ طلب المنسق\", `وصل · ${esc(rq.status)}`, `data-rq=\"${esc(rq.id)}\"`) : step(false, \"٢ طلب المنسق\", \"لم يصل بعد\")": 1,
-   "s": 1,
-   "step(!!rm, \"١ تذكير المنسق\", rm ? \"أُرسل \" + ago(rm.sent_at) : \"لم يُرسل\")": 1,
-   "step(dr[1], \"٣ كتاب وثيقة\", dr[0])": 1,
-   "t": 2
+   "c": 1,
+   "no": 1
   },
   "src/modules/add68.js": {
    "act": 1,
@@ -1185,15 +1333,8 @@
   "src/modules/add70.js": {
    "String(esc(m.id)).replace(/[.*+?^${}()|[\\]\\\\]/g, \"\\\\$&\")": 2,
    "cell(m.id)": 1,
-   "got": 1,
    "i.ids.length ? rew(i.ids) : \"\"": 1,
-   "l": 2,
-   "rows || `<div class=\"empty\">لم يصل منها تسجيل بعد</div>`": 1,
-   "secs": 1,
-   "sel(\"sr-cm\", f.srcm, [[\"\", \"كل الجاليات\"], ...comms.map(c => [c, c])])": 1,
-   "sel(\"sr-k\", f.srk, [[\"\", \"خطب ودروس\"], [\"sermon\", \"الخطب فقط\"], [\"lesson\", \"الدروس فقط\"]])": 1,
-   "sel(\"sr-pd\", f.srpd, [[\"\", \"كل الفترات\"], [\"w\", \"آخر 7 أيام\"], [\"m\", \"آخر 30 يومًا\"]])": 1,
-   "sel(\"sr-st\", f.srst, [[\"\", \"كل الحالات\"], [\"done\", \"مترجمة\"], [\"pending\", \"بانتظار الترجمة\"], [\"error\", \"تعذّرت الترجمة\"]])": 1
+   "l": 1
   },
   "src/modules/add72.js": {
    "vCopilotMS()": 2
@@ -1208,9 +1349,6 @@
    "fld(\"ce-l\", \"اللغة\", `<input class=\"f\" id=\"ce-l\" value=\"${esc(c.lang || \"\")}\">`)": 1,
    "inner.replace(/<td>(?:(?!<td>)[\\s\\S])*<\\/td>\\s*$/, t => `<td class=\"ap-c\"><div class=\"ap-w\">${apBadge(e, c)}</div></td>` + t)": 1,
    "t": 1
-  },
-  "src/modules/add74.js": {
-   "r.go": 1
   },
   "src/modules/add76.js": {
    "dis()": 1,
@@ -1264,7 +1402,6 @@
    "b(\"staffday\", \"i-users\")": 1,
    "b(\"stats\", \"i-chart\")": 1,
    "b(\"users\", \"i-users\")": 1,
-   "c": 1,
    "c.wait": 1,
    "code": 2,
    "dpBaseNav()": 1,
@@ -1347,12 +1484,7 @@
    "l": 1
   },
   "src/modules/add95.js": {
-   "col": 1,
-   "ic": 1,
-   "nTime(n0.created_at)": 1,
    "o.no": 2,
-   "title": 2,
-   "u": 1,
    "woWait(o)": 1,
    "wqSyncLine()": 1
   },
@@ -1382,10 +1514,6 @@
    "lkPanel(\"المساجد\", [...new Set(L.map(e => e.mosque).filter(Boolean))].map(id => lkRow(\"i-dome\", \"مسجد \" + (mosBy[id]?.name || id), mosBy[id]?.area || \"\", `mos:${id}`)))": 1,
    "lkPanel(\"تصاريحه\", pm.slice(0, 10).map(pmRow))": 1,
    "n / mx * 100": 1
-  },
-  "src/modules/add97.js": {
-   "tier": 1,
-   "x._tier": 1
   },
   "src/modules/add99.js": {
    "IDEA_BTN(\"btn-primary\")": 1,
@@ -1495,220 +1623,6 @@
    "t": 2,
    "typeChip(e.type)": 2,
    "typeChip(x)": 1
-  },
-  "src/modules/add255.js": {
-   "S.admin ? `<section class=\"cpm-gm agk\"><b>حزمة معرفة الوكيل (OneDrive)</b> <span>تولّد ملفات غير حساسة (الدليل، المهل الاسترشادية، خطوات الإجراءات، الحالات، مركز المعرفة غير المصنف، المصطلحات) وترفعها إلى مجلد «${AGT_DIR}» في OneDrive حسابك بإذن الرفع القائم.${CPM.dataOn ? \" يُضاف ملخص تشغيلي بأعداد مجمّعة فقط لأن إرسال البيانات مفعّل.\" : \" بلا أي بيانات تشغيلية (إرسال البيانات غير مفعّل).\"}</span> ${pk ? `<span class=\"agt-by\">آخر تحديث: ${esc(fmtTime(pk.at))} · عدد الملفات: ${esc(String(pk.n))}${pk.acct ? ` · <span dir=\"ltr\">${esc(pk.acct)}</span>` : \"\"}</span>` : `<span class=\"agt-by\">لم تُرفع بعد من هذا المتصفح.</span>`} ${AGT.err ? `<span class=\"cpm-note\">${esc(AGT.err)}</span>` : \"\"} <div class=\"agt-row\"><button type=\"button\" class=\"btn btn-primary\" data-agkrun ${AGT.busy ? \"disabled\" : \"\"}>${AGT.busy ? \"جارٍ الرفع…\" : \"تحديث حزمة معرفة الوكيل\"}</button>${pk?.url ? `<button type=\"button\" class=\"btn btn-ghost\" data-agkurl>نسخ رابط المجلد</button>` : \"\"}<button type=\"button\" class=\"btn btn-ghost\" data-agkdl>تنزيل الحزمة</button></div></section>` : \"\"": 1
-  },
-  "src/modules/add281.js": {
-   "stBadge(k)": 1,
-   "line": 1,
-   "tiles": 1
-  },
-  "src/modules/add282.js": {
-   "stBadge(\"\", st)": 1,
-   "row(\"dome\", [e.mosName, e.area].filter(Boolean).join(\" · \"))": 1,
-   "row(\"cal\", when)": 1,
-   "row(\"people\", e.lect)": 1
-  },
-  "src/modules/add283.js": {
-   "stBadge(g.key, g.label)": 1
-  },
-  "src/modules/add291.js": {
-   "DH.cmpOn ? dhCompare() : dhDetail()": 1,
-   "L.length ? `<div class=\"dh-scroll\"><table class=\"dh-tbl\"><thead><tr><th>الوقت</th><th>من</th><th>لمن</th><th>الإجراء</th><th>الصلاحية</th><th>حتى</th><th>السبب</th></tr></thead><tbody>${L.map(r => `<tr> <td data-l=\"الوقت\" class=\"num\">${esc(dhWhen(r.at))}</td><td data-l=\"من\">${r.actor ? esc(whoName(r.actor)) : esc(DH_CAP[r.actor_cap] || \"تلقائي\")}<small> ${esc(r.actor ? (DH_CAP[r.actor_cap] || \"\") : \"\")}</small></td> <td data-l=\"لمن\">${r.target ? esc(dhName(r.target)) : \"—\"}</td><td data-l=\"الإجراء\">${esc(DH_ACT[r.action] || r.action)}</td> <td data-l=\"الصلاحية\">${r.perm ? esc(dhKeyLabel(r.perm)) : (r.after?.name ? esc(r.after.name) : \"—\")}</td><td data-l=\"حتى\" class=\"num\">${r.expires_at ? esc(dhWhen(r.expires_at, true)) : \"—\"}</td> <td data-l=\"السبب\">${esc(r.reason || \"—\")}</td></tr>`).join(\"\")}</tbody></table></div>` : dhEmpty(\"لا تغييرات مسجّلة تطابق البحث.\")": 1,
-   "L.length ? `<div class=\"dh-scroll\"><table class=\"dh-tbl\"><thead><tr><th>من</th><th>إلى</th><th>الصلاحيات</th><th>المهام</th><th>من تاريخ</th><th>إلى تاريخ</th><th>الحالة</th><th></th></tr></thead><tbody>${L.map(d => `<tr> <td data-l=\"من\">${esc(dhName(d.from))}</td><td data-l=\"إلى\">${esc(dhName(d.to))}</td><td data-l=\"الصلاحيات\">${d.perms.length ? d.perms.map(k => `<span class=\"chip\" data-st-no>${esc(dhKeyLabel(k))}</span>`).join(\" \") : \"—\"}</td> <td data-l=\"المهام\" class=\"num\">${esc(String(d.tasks || 0))}</td><td data-l=\"من تاريخ\" class=\"num\">${esc(dhWhen(d.starts_at, true))}</td><td data-l=\"إلى تاريخ\" class=\"num\">${esc(dhWhen(d.ends_at, true))}</td> <td data-l=\"الحالة\"><span class=\"chip\">${esc(DH_DSTATE[d.state] || d.state)}</span></td> <td>${[\"scheduled\", \"active\"].includes(d.state) ? `<button type=\"button\" class=\"btn btn-ghost\" data-dh=\"dlcancel\" data-id=\"${esc(String(d.id))}\">إلغاء</button>` : \"\"}</td></tr>`).join(\"\")}</tbody></table></div>` : dhEmpty(\"لا تفويضات جارية أو حديثة.\")": 1,
-   "T.length ? `<div class=\"dh-cards\">${T.map(t => `<article class=\"panel dh-card\"><header><h4>${esc(t.name)}</h4><span class=\"dh-bb\"><button type=\"button\" class=\"btn btn-ghost\" data-dh=\"tpledit\" data-id=\"${esc(String(t.id))}\">تعديل</button><button type=\"button\" class=\"btn btn-ghost\" data-dh=\"tplarch\" data-id=\"${esc(String(t.id))}\">أرشفة</button></span></header> <div class=\"dh-sc\">${t.perms.map(k => `<span class=\"chip\" data-st-no>${esc(dhKeyLabel(k))}</span>`).join(\"\")}</div>${t.note ? `<p>${esc(t.note)}</p>` : \"\"}</article>`).join(\"\")}</div>` : dhEmpty(\"لا مجموعات بعد. أنشئ أول مجموعة لوظيفة تتكرر في القسم.\")": 1,
-   "body": 2,
-   "c": 1,
-   "cls": 2,
-   "dhChip(s)": 2,
-   "dhKeyChecks([], held)": 1,
-   "dhKeyChecks(t.perms)": 1,
-   "dhList()": 1,
-   "dhT(\"الجمعة القادمة بلا خطيب\", n(\"fri_next_miss\"), \"bad\", \"radar\")": 1,
-   "dhT(\"بلا تاريخ\", n(\"act_nodate\"), \"bad\", \"fix\")": 1,
-   "dhT(\"تستحق هذا الأسبوع\", ob.week || 0, \"warn\", \"oblig\")": 1,
-   "dhT(\"تفويضات إجازة\", pm.delegations || 0, \"\", \"deleg\")": 1,
-   "dhT(\"تنتهي خلال 14 يومًا\", n(\"act_soon\"), \"warn\", \"acts_soon\")": 1,
-   "dhT(\"تنتهي خلال أسبوع\", pm.expiring || 0, \"warn\", \"perms\")": 1,
-   "dhT(\"طلبات البوابة المعلّقة\", w.portal || 0, \"warn\", \"portal\")": 1,
-   "dhT(\"طلبات بانتظار الموافقة\", w.requests || 0, \"gold\", \"inbox\")": 1,
-   "dhT(\"قادمة\", n(\"act_up\"), \"\", \"acts_up\")": 1,
-   "dhT(\"كشوف معادة لم تُستكمل\", w.reward_returns || 0, \"warn\", \"rewards\")": 1,
-   "dhT(\"كشوف مكافآت جاهزة للاعتماد\", w.reward_sheets || 0, \"gold\", \"rewards\")": 1,
-   "dhT(\"كل الالتزامات\", ob.total || 0, \"\", \"oblig\")": 1,
-   "dhT(\"كل المعاملات\", tx.total || 0, \"\", \"txc\")": 1,
-   "dhT(\"متأخرة\", ob.late || 0, \"bad\", \"oblig\")": 1,
-   "dhT(\"متأخرة\", tx.late || 0, \"bad\", \"txc\")": 1,
-   "dhT(\"مفتوحة\", tx.open || 0, \"\", \"txc\")": 1,
-   "dhT(\"منح بتاريخ سارية\", pm.temp_live || 0, \"\", \"perms\")": 1,
-   "dhT(\"مهام تنتظر المدير\", w.tasks_mgr || 0, \"gold\", \"tasks\")": 1,
-   "dhT(\"ناقصة البيانات\", n(\"dq_total\"), \"warn\", \"fix\")": 1,
-   "extra": 1,
-   "head": 1,
-   "li(p.gains, \"gain\", g => `<li><b>${esc(g.label)}</b>${g.until ? ` <span class=\"chip warn\" data-st-no>حتى ${esc(dhWhen(g.until, true))}</span>` : \"\"}<small>${esc(g.effect)}</small></li>`)": 1,
-   "li(p.loses, \"lose\", g => `<li><b>${esc(g.label)}</b><small>${esc(g.effect)}</small></li>`)": 1,
-   "li(p.refused, \"ref\", g => `<li><b>${esc(g.label)}</b><small>${esc(g.why)}</small></li>`)": 1,
-   "on": 1,
-   "p.notes.length ? li(p.notes, \"note\", n => `<li><small>${esc(n)}</small></li>`) : \"\"": 1,
-   "sAct": 1,
-   "sOb": 1,
-   "sPm": 1,
-   "sRec": 1,
-   "sRw": 1,
-   "sTx": 1,
-   "sWait": 1,
-   "sWl": 1,
-   "t": 1,
-   "tone && +n > 0 ? \" \" + tone : \"\"": 1,
-   "wait": 1,
-   "btn(\"all\", \"الكل\")": 1,
-   "has(\"edit\") ? btn(\"edit\", \"تعديل فقط\") : \"\"": 1,
-   "has(\"add\") ? btn(\"add\", \"إضافة فقط\") : \"\"": 1,
-   "btn(\"none\", \"لا شيء\")": 1,
-   "dhQset(s, c)": 1
-  },
-  "src/modules/add300.js": {
-   "({ thread:\"تسلسل وثيقة\", ref:\"رقم الكتاب والجهتان\", sim:\"تشابه (اقتراح)\", human:\"قرار موظف\" })[x.link.method] || esc(x.link.method)": 1,
-   "WQX.box === \"action\" ? wqxFillBox() : \"\"": 1,
-   "adm": 1,
-   "al": 1,
-   "d.official_no ? \"صدر برقم \" + wqxNo(d.official_no) : d.status === \"manual\" ? \"مسودة لم تصدر بعد\" : esc(d.status)": 1,
-   "dead": 1,
-   "dr": 1,
-   "ev": 1,
-   "o": 1,
-   "rev": 1,
-   "rows.join(\"\")": 1,
-   "s": 1,
-   "src": 1,
-   "stC": 1,
-   "stT": 1,
-   "sub": 1,
-   "t": 4,
-   "tiles.join(\"\")": 1,
-   "tone || \"\"": 1,
-   "wqxChip(r.confirmed || r.outcome, r.confidence, !!r.confirmed)": 1,
-   "wqxChip(x.confirmed || x.outcome, x.confidence, !!x.confirmed)": 1,
-   "wqxDirLbl(r.dir)": 1,
-   "wqxN(T.events.length)": 1,
-   "wqxN(d.n)": 1,
-   "wqxNo(o.no)": 1,
-   "wqxNo(q.no)": 1,
-   "wqxNo(x.no)": 1,
-   "wqxWhen(a.at)": 1,
-   "wqxWhen(e.at)": 1,
-   "wqxWhen(x.versions[x.versions.length - 1].at)": 1,
-   "x === focus ? wqxFieldHTML(x.fields) : \"\"": 1,
-   "x.role === \"request\" ? \"الطلب\" : wqxDirLbl(x.dir)": 1
-  },
-  "src/modules/add290.js": {
-   "a.cp ? iaCpHTML(a.cp, i) : \"\"": 1,
-   "a.draft ? iaDraftHTML(a.draft, i) : \"\"": 1,
-   "hit": 1,
-   "IA.side === \"hist\" ? iaHistHTML() : IA.side === \"set\" ? iaSetHTML() : IA.msgs.length ? IA.msgs.map(iaMsgHTML).join(\"\") : iaWelcome(c)": 1
-  },
-  "src/modules/add312.js": {
-   "[tile(\"آخر مزامنة\", c.last.at ? when(c.last.at) : \"—\", \"\", c.last.tone), tile(\"الوضع\", c.mode, c.mode === \"أساسي\" ? \"المحرك الجديد يكتب\" : \"المسار القديم يكتب والجديد يقارن\"), tile(\"الجدولة\", c.sched.on ? \"مفعّلة\" : \"معطّلة\", c.sched.on ? \"الموعد القادم \" + when(c.sched.next) : \"المزامنة بضغطة «مزامنة الآن»\", c.sched.on ? \"ok\" : \"\"), tile(\"الكتب\", String(c.docs), \"في القسم\"), tile(\"طلبات مفتوحة\", String(c.reqOpen), \"\", c.reqOpen ? \"warn\" : \"\"), ...(c.quar != null ? [tile(\"ملفات معزولة\", String(c.quar), \"بانتظار قرار الاحتفاظ\", c.quar ? \"warn\" : \"\")] : [])].join(\"\")": 1,
-   "br": 1,
-   "c.held": 1,
-   "c.last.at ? \"آخر مزامنة \" + when(c.last.at) : \"لم تُسجَّل مزامنة\"": 1,
-   "c.last.tone": 1,
-   "c.run.at ? when(c.run.at) : \"لم تُسجَّل دورة بعد\"": 1,
-   "pairs(c.excl)": 1,
-   "pairs(c.queue.filter(([, n]) => n).map(([t, n]) => [t, n]))": 1,
-   "pairs(c.req24)": 1,
-   "pairs(c.run.rows.filter(([, n]) => n).concat(c.run.held ? [[\"محجوز للمراجعة\", c.run.held]] : []))": 1,
-   "s": 1,
-   "t": 1,
-   "tone || \"\"": 1,
-   "when(h.at)": 1,
-   "wqsHoldsHTML(c)": 1
-  },
-  "src/modules/add322.js": {
-   "tools": 2
-  },
-  "src/modules/add323.js": {
-   "inner": 1,
-   "srcs.replace(/<span class=\"ia-srv\">[^<]*<\\/span>/, \"\")": 1,
-   "tools ? tools.replace(/(<button type=\"button\" class=\"ia-tb\" data-iacsv)/, `<button type=\"button\" class=\"ia-tb\" data-ia2doc=\"${i}\" title=\"تنزيل Word\" aria-label=\"تنزيل Word\">${IA2_IC.doc}</button><button type=\"button\" class=\"ia-tb\" data-ia2xls=\"${i}\" title=\"تنزيل Excel\" aria-label=\"تنزيل Excel\">${IA2_IC.xls}</button>$1`) : \"\"": 1,
-   "row(r)": 1
-  },
-  "src/modules/add324.js": {
-   "J?.text ? ia4Fmt(J.text) : busy ? '<span class=\"ia-dots\" aria-hidden=\"true\"><i></i><i></i><i></i></span>' : \"\"": 1,
-   "J.text ? ia4Fmt(J.text) : \"\"": 1
-  },
-  "src/modules/add326.js": {
-   "extra || \"\"": 1
-  },
-  "src/modules/add330.js": {
-   "l": 1,
-   "acts": 1,
-   "team": 1,
-   "row(\"الجالية\", esc(d.comm || \"\"))": 1,
-   "row(\"المرسل\", esc([d.by?.name || d.coord, d.by?.role].filter(Boolean).join(\"، \")))": 1,
-   "row(\"الهاتف\", d.phone && d.phone !== \"-\" ? `<bdi dir=\"ltr\">${esc(d.phone)}</bdi>` : \"\")": 1,
-   "row(\"وقت الطلب\", esc(rqAt(r)))": 1,
-   "row(\"الموضوع\", esc(d.subj || \"\"))": 1,
-   "row(\"الجهة المنظمة\", esc(d.org || \"\"))": 1,
-   "row(\"تجديد الموافقة\", esc(d.renew_of || \"\"))": 1
-  },
-  "src/modules/add331.js": {
-   "st": 1,
-   "attr": 1
-  },
-  "src/modules/add332.js": {
-   "th": 1,
-   "td": 1
-  },
-  "src/modules/add334.js": {
-   "wqxHtml(v.body)": 1
-  },
-  "src/modules/add335.js": {
-   "rows": 1
-  },
-  "src/modules/add336.js": {
-   "rqDqBtn(r)": 1
-  },
-  "src/modules/add339.js": {
-   "lt339St.th": 1,
-   "i % 2 ? lt339St.tz : lt339St.td": 1,
-   "b": 1,
-   "row(\"القاعة\", h.name)": 1,
-   "row(\"النشاط\", [h.title, h.type].filter(Boolean).join(\"، \"))": 1,
-   "row(\"التاريخ\", h.day ? fmt(h.day) : \"\")": 1,
-   "row(\"الوقت\", h.from ? `من ${t12(h.from)} إلى ${t12(h.to)}` : \"\")": 1,
-   "row(\"الحضور المتوقع\", String(h.people || \"\"))": 1,
-   "row(\"نوع الطلب\", k)": 1,
-   "row(\"الجالية\", lt339Comm(d.comm))": 1,
-   "row(\"المنسق\", d.coord)": 1,
-   "row(\"الهاتف\", d.phone)": 1,
-   "row(\"الجهة المنظمة\", d.org)": 1,
-   "row(\"وقت الطلب\", rqAt(r))": 1,
-   "row(\"الحالة\", r.status)": 1,
-   "row(\"الموضوع\", d.subj)": 1,
-   "hall": 1,
-   "at": 1
-  },
-  "src/modules/add340.js": {
-   "t": 1,
-   "body": 1,
-   "who(own.id)": 1,
-   "s1": 1,
-   "s2": 1,
-   "s3": 1,
-   "c": 1
-  },
-  "src/modules/add344.js": {
-   "c": 1,
-   "rows": 1
-  },
-  "src/modules/add347.js": {
-   "fld(\"my-name\", \"الاسم الكامل\", `<input class=\"f\" id=\"my-name\" value=\"${esc(me.name || \"\")}\" autocomplete=\"name\">`)": 1,
-   "fld(\"my-user\", \"اسم المستخدم للدخول (بالإنجليزي)\", `<input class=\"f\" id=\"my-user\" dir=\"ltr\" autocapitalize=\"none\" spellcheck=\"false\" value=\"${esc(me.username || \"\")}\"${fixed ? \" disabled\" : \"\"}>`)": 1
-  },
-  "src/modules/add350.js": {
-   "tabs": 1
   }
  }
 }
