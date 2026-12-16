@@ -4,8 +4,7 @@
    كل الإصدار يمر بالمسار نفسه (permitForm ثم permitIssue) فتبقى التعبئة التلقائية من الموافقة ووثيقة وحرّاسها كما هي. */
 
 /* رابط عميق لنموذج تصريح نشاط معيّن: #pact:<id> */
-const _openLink91 = openLink;
-openLink = function(h){ const s = String(h || "").replace(/^#/, ""); if (s.startsWith("pact:")) { closeDrawer(); return setTimeout(() => permitForm({ act_id:s.slice(5) }), 60); } return _openLink91(h); };
+linkOn("pact", id => { closeDrawer(); return setTimeout(() => permitForm({ act_id:id }), 60); });
 
 /* «المطلوب منك الآن»: موافقة واحدة تحتاج تصريحًا تفتح نموذجها مباشرة بدل صفحة التصاريح */
 hookOn("priorities", P0 => { const P = P0; if (!canPermit()) return P; const L = permitNeeds();

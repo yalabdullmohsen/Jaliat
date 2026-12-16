@@ -37,7 +37,7 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-tr
     if (k === "end") return tourEnd(false); if (k === "prev") { TR.i = Math.max(0, TR.i - 1); return tourShow(); } TR.i++; return tourShow(); }
   const s = ev.target.closest("[data-tour]"); if (s) { ev.preventDefault(); tourStart(s.dataset.tour); } }, true);
 document.addEventListener("keydown", ev => { if (!TR.k) return; if (ev.key === "Escape") tourEnd(false); if (ev.key === "ArrowLeft") { TR.i++; tourShow(); } if (ev.key === "ArrowRight" && TR.i) { TR.i--; tourShow(); } });
-const _openLink61 = openLink; openLink = function(h){ const s = String(h || "").replace(/^#/, ""); if (s.startsWith("tour:")) return tourStart(s.slice(5)); return _openLink61(h); };
+linkOn("tour", id => tourStart(id));
 /* a start button on the sermons page */
 const _vSermRec61 = vSermRec; vSermRec = function(){ return `<div class="tr-start"><span>جديد في الصفحة؟ جولة تشرح كل جزء على الشاشة نفسها.</span><button type="button" class="btn" data-tour="serm">▶ ابدأ الجولة التعليمية</button></div>` + _vSermRec61(); };
 /* opened from a link like …/#tour:serm */

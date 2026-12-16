@@ -1160,5 +1160,22 @@
 "لا يوجد حساب تسجيل بهذا الرقم، أنشئ حسابك أولًا": "Belum ada akun rekaman untuk nomor ini. Buat akun terlebih dahulu",
 "وصلت إلى حد التسجيلات اليوم، حاول غدًا": "Anda sudah mencapai batas rekaman hari ini. Coba lagi besok",
 "مراسلة": "Pesan",
-"التسجيل": "Rekaman"
+"التسجيل": "Rekaman",
+"طلب حسابك يحتاج تعديلًا": "Permohonan akun Anda perlu diperbaiki",
+"تعديل البيانات وإعادة الإرسال": "Perbaiki data dan kirim ulang",
+"اعتُمد حسابك، سجّل الدخول": "Akun Anda telah disetujui, silakan masuk",
+"بيانات ناقصة، يرجى تعديلها وإرسالها مرة أخرى": "Data belum lengkap, mohon perbaiki dan kirim ulang",
+"يرجى اختيار الجالية الصحيحة وإعادة الإرسال": "Mohon pilih komunitas yang benar dan kirim ulang",
+"يرجى كتابة الاسم كاملًا وإعادة الإرسال": "Mohon tulis nama lengkap dan kirim ulang",
+"الرقم المدني غير صحيح، يرجى تصحيحه وإعادة الإرسال": "Nomor identitas sipil salah, mohon perbaiki dan kirim ulang",
+"رقم الهاتف لا يطابق المسجل لدى القسم، يرجى تصحيحه وإعادة الإرسال": "Nomor telepon tidak cocok dengan data Bagian, mohon perbaiki dan kirim ulang",
+"شهادة شكر": "Piagam Penghargaan",
+"سارية، طلبك مسجّل": "Berlaku, permohonan Anda tercatat",
+"انتهت هذه الموافقة أو لم تعد ضمن أنشطتكم.": "Persetujuan ini telah berakhir atau tidak lagi termasuk kegiatan Anda.",
+"جُدِّدت، والتصاريح الجديدة أدناه.": "Sudah diperpanjang. Izin baru ada di bawah.",
+"اخترتم عدم تجديدها، وتبقى سارية حتى {0}.": "Anda memilih tidak memperpanjang. Tetap berlaku hingga {0}.",
+"التصاريح الحالية سارية حتى {0}. طلب التجديد مسجّل لدى القسم، ويبدأ العمل عليه قبل انتهائها بأسبوعين.": "Izin saat ini berlaku hingga {0}. Permohonan perpanjangan tercatat dan mulai diproses dua minggu sebelum berakhir.",
+"طلب التجديد لدى القسم، وجارٍ عمل اللازم. تنتهي في {0}.": "Bagian sedang memproses permohonan perpanjangan. Berakhir pada {0}.",
+"الدروس وتصاريحها": "Pelajaran dan izinnya",
+"لا تصريح لهذا الدرس بعد.": "Belum ada izin untuk pelajaran ini."
 }

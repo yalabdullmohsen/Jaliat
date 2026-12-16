@@ -3,7 +3,7 @@
 // التشغيل: node tools/e2e/vendor.e2e.js [مجلد الصور] (H2C=مسار html2canvas-pro.min.js المحلي من npm لخدمة طلب jsdelivr دون شبكة)
 const path = require("node:path"), http = require("node:http"), fs = require("node:fs");
 const { chromium } = require(process.env.PW || "/opt/npm-tools/node_modules/playwright");
-const ROOT = path.join(__dirname, "..", ".."), OUT = process.argv[2] || "/tmp/vendor-e2e", H2C = process.env.H2C || "/tmp/vendor-dl/x/h2c/package/dist/html2canvas-pro.min.js";
+const ROOT = path.join(__dirname, "..", ".."), OUT = process.argv[2] || "/tmp/vendor-e2e", H2C = process.env.H2C || path.join(__dirname, "..", "..", "vendor/html2canvas-pro@1.5.8/html2canvas-pro.min.js");
 const DOCX = process.env.DOCX || path.join(OUT, "t.docx");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/json" };
 fs.mkdirSync(OUT, { recursive: true });

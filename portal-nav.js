@@ -31,6 +31,7 @@ const PN = {
     if (k === "approvals" && !id) return { tab: "acts", sub: "list" }; /* JL-BOOKS: صفحة الموافقات أُلغيت */
     if (k === "activity" && id) return { tab: "acts", kind: "activity", id };
     if (k === "permit" && id) return { tab: "permits", kind: "permit", id };
+    if (k === "renew" && id) return { tab: "home", kind: "renew", id };
     if (k === "approval" && id) return { tab: "acts", sub: "list" }; /* JL-BOOKS: لا عرض للكتاب */
     return null; },
   href(kind, id) { return "#" + kind + (id != null && id !== "" ? "/" + encodeURIComponent(id) : ""); },
@@ -61,7 +62,7 @@ if (typeof window !== "undefined" && typeof draw === "function") {
 
   /* ===== التصاريح ===== */
   const pmFallback = () => (I.permits || []).map(p => { const a = (I.acts || []).find(x => x.id === p.act); return { id: p.id, no: p.no, act: p.act, kind: (a && a.type) || "درس ديني", place: p.mosque, topic: p.topic, sheikh: p.sheikh, date: p.date, time: p.time, until: p.until }; });
-  function pmLoad() { if (V.pm) return; V.pm = pmFallback(); rpc("portal_me_permits", { p_s: S_ }).then(j => { if (j && j.ok) { V.pm = j.permits || []; V.pmPend = j.pending || []; V.pmFull = true; staleOk("permits"); if (tab === "permits" || tab === "home") redraw(); } else staleSet("permits", j && j.msg, () => { V.pm = null; }); }).catch(x => staleSet("permits", x, () => { V.pm = null; })); }
+  function pmLoad() { if (V.pm) return; V.pm = pmFallback(); rpc("portal_me_permits", { p_s: S_ }).then(j => { if (j && j.ok) { V.pm = j.permits || []; V.pmPend = j.pending || []; V.pmFull = true; staleOk("permits"); if (tab === "permits" || tab === "home") redraw(); const c = PN.parse(location.hash); if (c && c.kind === "renew" && $("sh")) openDetail(c); } else staleSet("permits", j && j.msg, () => { V.pm = null; }); }).catch(x => staleSet("permits", x, () => { V.pm = null; })); }
   const pmList = () => { pmLoad(); return V.pm || []; };
   const pmPill = s => s.st === "ساري" ? (s.soon ? '<span class="pill w">' + _t("ينتهي قريبًا") + '</span>' : '<span class="pill">' + _t("ساري") + '</span>') : s.st === "ملغى" ? '<span class="pill no">' + _t("ملغى") + '</span>' : '<span class="pill mu">' + _t("منتهٍ") + '</span>';
   function soonCard(L) { const S = L.filter(p => PN.pstate(p, today()).soon); if (!S.length) return "";
@@ -121,7 +122,14 @@ if (typeof window !== "undefined" && typeof draw === "function") {
       b.appendChild(x); };
     if (V.ap[no]) return fill(V.ap[no]);
     rpc("portal_me_approval", { p_s: S_, p_no: no }).then(j => { if (j && j.ok) V.ap[no] = j; fill(j && j.ok ? j : null); }).catch(() => fill(null)); }
-  function openDetail(r) { V.opening = 1; try { r.kind === "approval" ? apSheet(r.id) : r.kind === "permit" ? permitSheet(r.id) : actSheet(r.id); } finally { V.opening = 0; } }
+  /* v401 (طلب يوسف 16/12/2026): «تجديد الموافقة» يُفتح من أي مكان: أين وصل الطلب، وتصريح كل درس فيها للعرض والتنزيل */
+  function renewSheet(no) { const a = PR_.find(no), doc = String(no), A = (a && a.acts && a.acts.length ? a.acts : (I.acts || []).concat(I.acts_off || []).filter(x => String(x.doc) === doc)), end = a && (a.due ? a.rend || a.end : a.end);
+    const say = !a ? _t("انتهت هذه الموافقة أو لم تعد ضمن أنشطتكم.") : PR_.renewed(a) ? _t("جُدِّدت، والتصاريح الجديدة أدناه.") : a.answer === "لا" ? _t("اخترتم عدم تجديدها، وتبقى سارية حتى {0}.", fd(end)) : a.due === false ? _t("التصاريح الحالية سارية حتى {0}. طلب التجديد مسجّل لدى القسم، ويبدأ العمل عليه قبل انتهائها بأسبوعين.", fd(end)) : _t("طلب التجديد لدى القسم، وجارٍ عمل اللازم. تنتهي في {0}.", fd(end));
+    sheet(_t("تجديد الموافقة {0}", '<bdi dir="ltr">' + e(doc) + '</bdi>'), '<p class="rn-s">' + say + '</p>' + (A.length ? '<h3 class="sec-h">' + _t("الدروس وتصاريحها") + ' <span class="sub">(' + A.length + ')</span></h3><div class="pl-l">' + A.map(x => { const P = pmList().filter(p => p.act === x.id || (x.pno && p.no === x.pno)).sort((p, q) => String(q.until).localeCompare(String(p.until)))[0];
+      return plCard({ type: x.type, title: plTopic(x.type, x.title), lect: x.lect, mos: x.mosque ? (/^(مسجد|جامع)/.test(x.mosque) ? x.mosque : "مسجد " + x.mosque) : "", area: x.area || "", days: x.days, daily: x.daily, time: x.time, live: true, P: P ? [P] : [] }) .replace("</article>", P ? "</article>" : '<p class="note">' + _t("لا تصريح لهذا الدرس بعد.") + '</p></article>'); }).join("") + '</div>' : '')); V.rnw = doc; }
+  /* عرض ملف التصريح مباشرة من أي شاشة */
+  function fileOpen(id) { const p = pmList().find(x => String(x.id) === String(id)); if (p && p.code) return pvOpen(_t("التصريح"), "verify.html#" + encodeURIComponent(p.id + "." + p.code)); go("#permit/" + encodeURIComponent(id)); }
+  function openDetail(r) { V.opening = 1; try { r.kind === "approval" ? apSheet(r.id) : r.kind === "permit" ? permitSheet(r.id) : r.kind === "renew" ? renewSheet(r.id) : actSheet(r.id); } finally { V.opening = 0; } }
 
   /* ===== الروابط والرجوع ===== */
   const go = h => { if (location.hash === h) return route(); V.pushed = true; location.hash = h; };
@@ -143,7 +151,26 @@ if (typeof window !== "undefined" && typeof draw === "function") {
     const out = _draw.apply(this, arguments);
     if (!V.sup && S_ && I && !x) { const cur = PN.parse(location.hash); if (cur && !cur.kind && (cur.tab || "home") !== tab) history.pushState(null, "", tab === "home" ? location.pathname : "#" + tab); }
     return out; };
-  function redraw() { const y = scrollY; V.sup = 1; try { draw(); } finally { V.sup = 0; } scrollTo(0, y); }
+  /* v401 (طلب يوسف 16/12/2026): خانة رجوع واحدة في أعلى الصفحة لكل شاشة داخلية، وزر رجوع الجوال يعمل مثلها.
+     التصريح والشهادة يُفتحان داخل البوابة (pvOpen) بدل نافذة جديدة بلا رجوع كانت تُلزم بإغلاق التطبيق. */
+  const BK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><span>', st = k => !!(history.state && history.state[k]);
+  const bkShow = on => { const b = $("bk"); if (!b) return; b.hidden = !on; b.innerHTML = BK + e(_t("رجوع")) + '</span>'; document.querySelector(".bar-in").classList.toggle("has-bk", on); };
+  const inner = () => { V.inner = false; const y = V.y || 0; V.sup = 1; try { draw(); } finally { V.sup = 0; } scrollTo(0, y); };
+  { const d0 = draw; draw = function (x) { const was = V.inner, y = scrollY, end = /class="card ok-box"/.test(String(x || "").slice(0, 80)); if (x && !was) V.y = y; V.inner = !!x;
+      const out = d0.apply(this, arguments); if (x) { if (!st("pi")) history.pushState({ pi: 1 }, "", location.href); } else if (st("pi")) history.replaceState(null, "", location.href);
+      bkShow(x ? !end : tab === "me"); return out; };
+    const l0 = login; login = function () { V.inner = false; bkShow(false); return l0.apply(this, arguments); }; }
+  const pvClose = () => { const o = $("pv"); if (!o) return false; o.remove(); document.body.classList.remove("pv-on"); if (V.pvF && V.pvF.isConnected) V.pvF.focus(); return true; };
+  window.pvOpen = function (title, url, doc) { pvClose(); V.pvF = document.activeElement; const o = document.createElement("div"); o.id = "pv"; o.className = "pv"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", title);
+    o.innerHTML = '<div class="pv-b"><button type="button" class="bk" data-pvx>' + BK + e(_t("رجوع")) + '</span></button><b>' + e(title) + '</b></div><iframe allow="web-share" title="' + e(title) + '"></iframe>';
+    const f = o.querySelector("iframe"); if (doc) f.srcdoc = doc; else f.src = url; document.body.appendChild(o); document.body.classList.add("pv-on"); history.pushState({ pv: 1 }, "", location.href); o.querySelector("[data-pvx]").focus(); };
+  addEventListener("popstate", () => { if (!st("pv") && pvClose()) return; if (V.inner && !st("pi")) inner(); });
+  document.addEventListener("click", ev => { const a = ev.target.closest && ev.target.closest('a[href^="verify.html#"]'); if (a && !ev.ctrlKey && !ev.metaKey) { ev.preventDefault(); return pvOpen(_t("التصريح"), a.getAttribute("href")); }
+    { const f = ev.target.closest("[data-pmf]"); if (f) { ev.preventDefault(); ev.stopPropagation(); return fileOpen(f.dataset.pmf); } }
+    if (ev.target.closest("[data-pvx]")) return st("pv") ? history.back() : pvClose();
+    if (ev.target.closest("#bk")) { if (V.inner) return st("pi") ? history.back() : inner(); tab = "home"; draw(); } });
+  document.addEventListener("keydown", ev => { if (ev.key === "Escape" && $("pv")) { ev.stopImmediatePropagation(); st("pv") ? history.back() : pvClose(); } }, true);
+  function redraw() { if (V.inner) return; const y = scrollY; V.sup = 1; try { draw(); } finally { V.sup = 0; } scrollTo(0, y); }
   if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", ev => { const d = ev.data || {}; if (d.type === "open" && /#/.test(d.link || "")) { const h = "#" + String(d.link).split("#")[1]; if (h !== location.hash) location.hash = h; else route(); } });
 
   /* ===== البحث السريع ===== */

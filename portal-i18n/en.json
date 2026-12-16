@@ -1160,5 +1160,22 @@
 "لا يوجد حساب تسجيل بهذا الرقم، أنشئ حسابك أولًا": "No recording account for this number. Create your account first",
 "وصلت إلى حد التسجيلات اليوم، حاول غدًا": "You have reached today's recording limit. Try again tomorrow",
 "مراسلة": "Message",
-"التسجيل": "Recording"
+"التسجيل": "Recording",
+"طلب حسابك يحتاج تعديلًا": "Your account request needs changes",
+"تعديل البيانات وإعادة الإرسال": "Edit details and resend",
+"اعتُمد حسابك، سجّل الدخول": "Your account has been approved; please sign in",
+"بيانات ناقصة، يرجى تعديلها وإرسالها مرة أخرى": "Some details are missing. Please correct them and resend",
+"يرجى اختيار الجالية الصحيحة وإعادة الإرسال": "Please choose the correct community and resend",
+"يرجى كتابة الاسم كاملًا وإعادة الإرسال": "Please enter your full name and resend",
+"الرقم المدني غير صحيح، يرجى تصحيحه وإعادة الإرسال": "The Civil ID number is incorrect. Please correct it and resend",
+"رقم الهاتف لا يطابق المسجل لدى القسم، يرجى تصحيحه وإعادة الإرسال": "The phone number does not match the Section's records. Please correct it and resend",
+"شهادة شكر": "Certificate of Appreciation",
+"سارية، طلبك مسجّل": "Valid, your request is recorded",
+"انتهت هذه الموافقة أو لم تعد ضمن أنشطتكم.": "This approval has ended or is no longer among your activities.",
+"جُدِّدت، والتصاريح الجديدة أدناه.": "Renewed. The new permits are below.",
+"اخترتم عدم تجديدها، وتبقى سارية حتى {0}.": "You chose not to renew it. It remains valid until {0}.",
+"التصاريح الحالية سارية حتى {0}. طلب التجديد مسجّل لدى القسم، ويبدأ العمل عليه قبل انتهائها بأسبوعين.": "The current permits are valid until {0}. Your renewal request is recorded, and the Section starts on it two weeks before they expire.",
+"طلب التجديد لدى القسم، وجارٍ عمل اللازم. تنتهي في {0}.": "The Section is working on your renewal request. It ends on {0}.",
+"الدروس وتصاريحها": "Lessons and their permits",
+"لا تصريح لهذا الدرس بعد.": "No permit for this lesson yet."
 }

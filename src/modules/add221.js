@@ -123,8 +123,7 @@ const _render221 = render;
 render = function(){ if (S.view !== "txc") return _render221.apply(this, arguments);
   $("#title").textContent = TITLES.txc; const aa = $("#add-act"); if (aa) aa.hidden = true; $("#view").innerHTML = vTx(); if (typeof afterRender === "function") afterRender("txc"); };
 hookOn("palAll", A0 => { const A = A0; A.unshift({ g:"الصفحات", t:"مركز المعاملات", s:"كل كتاب وموافقة وطلب في مكان واحد", ic:"i-doc", run:() => go("txc"), txt:"مركز المعاملات معاملة معاملات كتاب كتب وثيقة موافقة طلب خط زمني متأخر ربط" }); return A; }, "add221:_palAll221");
-const _openLink221 = openLink;
-openLink = function(h){ const s = String(h || "").replace(/^#/, ""); if (s.startsWith("tx:")) { if (S.view !== "txc") go("txc"); TX.sel = s.slice(3); TX.mob = "detail"; txTimeline(TX.sel); return txPaint(); } return _openLink221(h); };
+linkOn("tx", id => { if (S.view !== "txc") go("txc"); TX.sel = id; TX.mob = "detail"; txTimeline(TX.sel); return txPaint(); });
 /* زر القائمة الجانبية بعد «الطلبات» (يُعاد إدراجه بعد أي إعادة بناء للقائمة) */
 function txNavBtn(){ const nav = $("#nav"); if (!nav || nav.querySelector('[data-nav="txc"]')) return; const a = nav.querySelector('button[data-nav="inbox"]'); if (!a) return;
   a.insertAdjacentHTML("afterend", `<button data-nav="txc"${a.hidden ? " hidden" : ""}><svg><use href="#i-doc"/></svg><span>مركز المعاملات</span></button>`);

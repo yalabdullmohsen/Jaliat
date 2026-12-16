@@ -628,8 +628,7 @@ if (typeof axToggle === "function") { const _axToggle290 = axToggle; axToggle = 
 if (typeof palAll === "function") { hookOn("palAll", A0 => { const A = A0.filter(x => !/اسأل Copilot|المساعد الذكي|^Copilot$/.test(x.t || ""));
   A.unshift({ g:"إجراءات", t:"مساعد إنجاز", s:"اسأل عن البيانات والإجراءات (Ctrl J)", ic:"i-spark", run:() => iaToggle(true), txt:"مساعد ذكي copilot كوبايلت اسأل سؤال" }); return A; }, "add290:_palAll290"); }
 /* فتح المساعد بسؤال جاهز من أي مكان: openLink("#ia:<سؤال>") */
-const _openLink290 = openLink;
-openLink = function(h){ const s = String(h || "").replace(/^#/, ""); if (s.startsWith("ia:")) return iaToggle(true, decodeURIComponent(s.slice(3))); return _openLink290(h); };
+linkOn("ia", id => iaToggle(true, decodeURIComponent(id)));
 /* مدير السياق: فتح سجل أو إغلاقه (الدرج) يحدّث سطر السياق والأسئلة المقترحة دون إعادة رسم الصفحة */
 function iaCtxPaint(){ if (!IA.open) return; const c = iaCtx(), el = $(".ia-ctx"); if (el) el.innerHTML = `<span>${esc(c.title)}</span>${c.line ? `<span>· ${esc(c.line)}</span>` : ""}`; if (!IA.msgs.length && !IA.side) iaPaint(); }
 (function(){ const d = $("#drawer"); if (d && typeof MutationObserver !== "undefined") new MutationObserver(() => setTimeout(iaCtxPaint, 0)).observe(d, { attributes:true, attributeFilter:["hidden"], childList:true }); })();

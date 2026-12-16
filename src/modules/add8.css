@@ -164,3 +164,5 @@ table tbody tr:hover{background:color-mix(in srgb,var(--primary-soft) 45%,transp
 @media (max-width:560px){#refresh-btn{display:none}.top .btn,.top button{min-width:0}#title{font-size:var(--fs-lg);flex:1 1 auto}
 .toolbar .seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}.toolbar .seg::-webkit-scrollbar{display:none}.toolbar .seg button{white-space:nowrap;flex:none}}
 @media (max-width:560px){.toolbar{min-width:0;max-width:100%}.toolbar .seg{min-width:0;flex:1 1 100%;width:100%}.pv-t{grid-template-columns:repeat(2,1fr)}.pv-t .wq-tile span{font-size:var(--fs-sm)}}
+
+.pv-dec .sg-r{grid-column:1/-1;height:auto;min-height:60px;line-height:1.6;padding:8px 12px}.sg-q{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}.sg-q .chip{min-height:36px;padding:0 12px;border:1px solid var(--line);cursor:pointer;font:inherit;font-size:var(--fs-sm)}.sg-why b{color:var(--bad)!important}

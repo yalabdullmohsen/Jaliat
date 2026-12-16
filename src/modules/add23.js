@@ -103,8 +103,7 @@ hookOn("boot9", () => { if (!isOwner()) return; loadAcctReqs().then(() => { if (
 const _vUsers23 = vUsers;
 vUsers = function(){ return arPanel() + _vUsers23(); };
 hookOn("priorities", P0 => { const P = P0; const n = isOwner() ? arPending().length : 0; if (n) P.push({ w:97, k:"gold", t:`${arCount(n, "طلب", { tail:"إنشاء حساب" })} بانتظار موافقتك`, s:arPending().map(r => r.name).join("، "), act:{ go:"users", l:"مراجعة" } }); return P.sort((a, b) => b.w - a.w); }, "add23:_prio23");
-const _openLink23 = openLink;
-openLink = function(h){ const s = String(h || "").replace(/^#/, ""); if (s.startsWith("acctreq:")) { const id = s.slice(8); return loadAcctReqs().then(() => { if (S.view !== "users") go("users"); arView(id); }); } return _openLink23(h); };
+linkOn("acctreq", id => loadAcctReqs().then(() => { if (S.view !== "users") go("users"); arView(id); }));
 
 /* ---------- password change: confirm the current password first ---------- */
 passForm = function(){

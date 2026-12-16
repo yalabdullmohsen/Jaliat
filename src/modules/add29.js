@@ -53,8 +53,7 @@ const _vRenew29 = vRenew;
 vRenew = function(){ return _vRenew29().replace(/<button type="button" class="btn btn-ghost" data-rncopy="([^"]+)" data-rni="0">نسخ<\/button>/g, (m, no) => m + `<button type="button" class="btn btn-ghost" data-letter="renew:${no}">${icon("i-doc")} كتاب التجديد</button>`); };
 
 /* ---------- wiring ---------- */
-const _openLink29 = openLink;
-openLink = function(h){ const s = String(h || "").replace(/^#/, ""); if (["report", "fix", "portal", "renew", "avail", "permits"].includes(s)) return go(s); return _openLink29(h); };
+for (const v of ["report", "fix", "portal", "renew", "avail", "permits"]) linkOn(v, null);
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender29) */
 hookOn("afterRender:chain", function(v){ if (S.view === "report") rpFill(); const b = $('#nav [data-nav="fix"]'); if (b) { let s = b.querySelector(".nb"); if (!s) { s = document.createElement("span"); s.className = "nb"; b.appendChild(s); } const n = fixCount(); s.textContent = n || ""; s.hidden = !n; } }, "add29:ar1");
 hookOn("boot9", () => { Promise.all([loadPortal()]).then(() => { if (["portal", "renew"].includes(S.view) && $("#drawer").hidden) render(); }); }, "add29:_boot9v29");

@@ -1,0 +1,20 @@
+// v401: صفحة التحقق من التصريح: فاتحة دائمًا، وعناوين الجدول مقروءة (تباين 4.5 فأكثر) حتى والجوال على الوضع الداكن
+// التشغيل: node tools/e2e/verify-look.e2e.js   |   SHOTS=/tmp/shots node …
+const path = require("node:path"), http = require("node:http"), fs = require("node:fs");
+const { chromium } = require(process.env.PW || "/opt/npm-tools/node_modules/playwright");
+const ROOT = path.join(__dirname, "..", ".."), SHOTS = process.env.SHOTS || "", errs = [], T = { ".html":"text/html", ".css":"text/css", ".png":"image/png", ".js":"text/javascript", ".woff2":"font/woff2" };
+if (SHOTS) fs.mkdirSync(SHOTS, { recursive:true });
+const B = { found:true, no:"JL-20260925-004", sheikh:"محاضر تجريبي", mosque:"مسجد الاختبار الأول، الفروانية، محافظة الفروانية", topic:"دورة علمية", kind:"دورة علمية", lang:"المليبارية", date:"2026-09-25", time:"كل جمعة، بعد صلاة المغرب", prayer:"بعد صلاة المغرب", days:[5], until:"2027-03-22", revoked:false, started:true, day_ok:false, valid:true, head:"رئيس القسم", issued:"2026-12-16T15:00:00Z", now:"2026-12-16T18:42:00" };
+const C = { notday:B, ok:{ ...B, day_ok:true, now:"2026-12-18T17:20:00" }, revoked:{ ...B, revoked:true, valid:false } };
+(async () => { const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, q.url.split("?")[0]), (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type":T[path.extname(q.url.split("?")[0])] || "application/octet-stream" }); r.end(b); })).listen(0); await new Promise(r => srv.on("listening", r));
+  const b = await chromium.launch();
+  for (const cs of ["dark", "light"]) for (const [k, d] of Object.entries(C)) { const ctx = await b.newContext({ viewport:{ width:395, height:858 }, deviceScaleFactor:2, colorScheme:cs, locale:"ar" }), p = await ctx.newPage(); p.on("pageerror", e => errs.push(e.message));
+    await p.route(/googleapis|gstatic/, r => r.fulfill({ status:200, body:"" })); await p.route(/supabase\.co/, r => r.fulfill({ status:200, contentType:"application/json", body:JSON.stringify(d) }));
+    await p.goto(`http://localhost:${srv.address().port}/verify.html#a.b`); await p.waitForSelector("dl"); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300); if (!await p.evaluate(() => document.fonts.check("700 16px Cairo", "تصريح") && /Cairo/.test(getComputedStyle(document.querySelector("dd")).fontFamily))) errs.push(k + ": خط القاهرة"); if (k !== "revoked" && !await p.locator(".qr svg").count()) errs.push(k + ": الباركود");
+    const bad = await p.evaluate(() => { const P = c => c.match(/[\d.]+/g).map(Number), L = c => { const v = P(c).slice(0, 3).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+      const bg = el => { for (; el; el = el.parentElement) { const c = getComputedStyle(el).backgroundColor, a = P(c); if (a.length < 4 || a[3] > .99) return c; } return "rgb(255,255,255)"; };
+      return [...document.querySelectorAll("dt,dd,.st b,.st span,.st small,.lead,.lead strong,.meta span,.vl span,.nt,.ap span,.pt h1,.pt span,.org span,.org strong,.sub,.ft,.im label,.im h3")].map(x => { const a = L(getComputedStyle(x).color), c = L(bg(x)); return [x.textContent.slice(0, 20), +((Math.max(a, c) + .05) / (Math.min(a, c) + .05)).toFixed(2)]; }).filter(x => x[1] < 4.5); });
+    if (bad.length) errs.push(`${k}-${cs}: ${JSON.stringify(bad)}`); if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errs.push(`${k}: تمرير أفقي`);
+    const t = await p.locator("#r").innerText(); if (k === "notday" && !/تصريح صحيح/.test(t)) errs.push("لا سطر صحة التصريح"); if (k !== "notday" && /تصريح صحيح/.test(t)) errs.push(k + ": سطر الصحة في غير موضعه");
+    if (SHOTS) await p.screenshot({ path:path.join(SHOTS, `vf-${k}-${cs}.png`), fullPage:true }); await ctx.close(); }
+  await b.close(); srv.close(); if (errs.length) { console.error("FAIL verify-look\n" + errs.join("\n")); process.exit(1); } console.log("PASS verify-look"); })().catch(e => { console.error(e); process.exit(1); });

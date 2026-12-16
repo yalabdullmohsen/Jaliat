@@ -12,6 +12,7 @@
 | pdf.js | 3.11.174 | `pdfjs-dist@3.11.174` | `sha512-TdTZPf1trZ8/UFu5Cx/GXB7GZM30LT+wWUNfsi6Bq8ePLnb+woNKtDymI2mxZYBpMbonNFqKmiz684DIfnd8dA==` | Apache-2.0 | `pdfjs-dist@3.11.174/pdf.min.js` | `sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e` |
 | pdf.js (العامل) | 3.11.174 | `pdfjs-dist@3.11.174` | `(نفس الحزمة)` | Apache-2.0 | `pdfjs-dist@3.11.174/pdf.worker.min.js` | `sha384-SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2` |
 | qrcode-generator | 1.4.4 | `qrcode-generator@1.4.4` | `sha512-HM7yY8O2ilqhmULxGMpcHSF1EhJJ9yBj8gvDEuZ6M+KGJ0YY2hKpnXvRD+hZPLrDVck3ExIGhmPtSdcjC+guuw==` | MIT | `qrcode-generator@1.4.4/qrcode.js` | `sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k` |
+| html2canvas-pro | 1.5.8 | `html2canvas-pro@1.5.8` | `sha512-bVGAU7IvhBwBlRAmX6QhekX8lsaxmYoF6zIwf/HNlHscjx+KN8jw/U4PQRYqeEVm9+m13hcS1l5ChJB9/e29Lw==` | MIT | `html2canvas-pro@1.5.8/html2canvas-pro.min.js` | `sha384-QbVSYhU9faw2C7l92rI0Dmke8Yod6KaOixC1kkbO/dGnMDKtbWhwcxSSOkmHXWom` |
 | Leaflet | 1.9.4 | `leaflet@1.9.4` | `sha512-nxS1ynzJOmOlHp+iL3FyWqK89GtNL8U8rvlMOsQdTTssxZwCXh8N2NB3GDQOL+YR3XnWyZAxwQixURb+FA74PA==` | BSD-2-Clause | `leaflet@1.9.4/leaflet.js` | `sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH` |
 | Leaflet (الأنماط) | 1.9.4 | `leaflet@1.9.4` | `(نفس الحزمة)` | BSD-2-Clause | `leaflet@1.9.4/leaflet.css` | `sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H` |
 

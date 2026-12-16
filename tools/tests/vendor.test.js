@@ -3,7 +3,7 @@ const test = require("node:test"), assert = require("node:assert"), fs = require
 const ROOT = path.join(__dirname, "../.."), MOD = path.join(ROOT, "src/modules"), V = path.join(ROOT, "vendor");
 const read = f => fs.readFileSync(path.join(MOD, f), "utf8");
 const sri = f => "sha384-" + crypto.createHash("sha384").update(fs.readFileSync(path.join(V, f))).digest("base64");
-const FILES = ["xlsx@0.18.5/xlsx.full.min.js", "jspdf@2.5.1/jspdf.umd.min.js", "mammoth@1.6.0/mammoth.browser.min.js", "pdfjs-dist@3.11.174/pdf.min.js", "pdfjs-dist@3.11.174/pdf.worker.min.js", "qrcode-generator@1.4.4/qrcode.js", "leaflet@1.9.4/leaflet.js", "leaflet@1.9.4/leaflet.css"];
+const FILES = ["xlsx@0.18.5/xlsx.full.min.js", "jspdf@2.5.1/jspdf.umd.min.js", "mammoth@1.6.0/mammoth.browser.min.js", "pdfjs-dist@3.11.174/pdf.min.js", "pdfjs-dist@3.11.174/pdf.worker.min.js", "qrcode-generator@1.4.4/qrcode.js", "html2canvas-pro@1.5.8/html2canvas-pro.min.js", "leaflet@1.9.4/leaflet.js", "leaflet@1.9.4/leaflet.css"];
 
 test("كل ملف مكتبة موجود مع ترخيصه الأصلي، وبصمته في MANIFEST.md", () => {
   const man = fs.readFileSync(path.join(V, "MANIFEST.md"), "utf8");
@@ -20,7 +20,7 @@ test("كل ملف مكتبة موجود مع ترخيصه الأصلي، وبص�
 test("بصمات SRI_MAP للمكتبات المحلية تطابق الملفات (والعامل بلا integrity لكن مسجّل)", () => {
   const a11 = read("add11.js");
   const map = Object.fromEntries([...a11.matchAll(/"(vendor\/[^"]+)": "(sha384-[A-Za-z0-9+/]{64})"/g)].map(m => [m[1], m[2]]));
-  for (const f of FILES.filter(f => !/worker|leaflet/.test(f))) assert.equal(map["vendor/" + f], sri(f), f);
+  for (const f of FILES.filter(f => !/worker|leaflet|html2canvas/.test(f))) assert.equal(map["vendor/" + f], sri(f), f);
   const cal = fs.readFileSync(path.join(ROOT, "brand/cal-core.js"), "utf8");
   for (const f of ["leaflet@1.9.4/leaflet.js", "leaflet@1.9.4/leaflet.css"]) assert.ok(cal.includes(`"vendor/${f}"; `) && cal.includes(`"${sri(f)}"`), "بصمة Leaflet: " + f);
   for (const i of ["marker-icon.png", "marker-icon-2x.png", "marker-shadow.png", "layers.png", "layers-2x.png"]) assert.ok(fs.existsSync(path.join(V, "leaflet@1.9.4/images", i)), "صورة Leaflet: " + i);

@@ -14,9 +14,12 @@ const PR_ = {
     return [x.k, null];
   },
   /* v391: رد «نعم» على موافقة جُدِّدت دروسها بتصريح أحدث: لا تبقى «قيد المراجعة» */
-  covered(no) { const L = typeof I !== "undefined" && I && I.approvals || [], a = L.find(y => String(y.no) === String(no)); return !!a && a.due === false; },
+  find(no) { return (typeof I !== "undefined" && I && I.approvals || []).find(y => String(y.no) === String(no)); },
+  covered(no) { const a = PR_.find(no); return !!a && a.due === false; },
+  /* v401: «جُدِّدت» فقط إن وُجد تصريح يمتد بعد نهاية الموافقة. كانت تظهر أيضًا لموافقة سارية لم يحن تجديدها (بعد قاعدة الأسبوعين) فيظنها المنسق جُدِّدت */
+  renewed(a) { return !!a && a.due === false && ((a.acts || []).some(x => x.by) || !!(a.rend && a.end && String(a.rend) > String(a.end))); },
   pill(x) {
-    if (x.k === "renew" && x.answer === "نعم" && PR_.covered(x.id)) return ["جُدِّدت", null, ""];
+    if (x.k === "renew" && x.answer === "نعم" && PR_.covered(x.id)) return PR_.renewed(PR_.find(x.id)) ? ["جُدِّدت", null, ""] : ["سارية، طلبك مسجّل", null, ""];
     if (x.k === "renew" && x.answer === "نعم" && x.staff && !x.no) return ["جاري عمل اللازم", null, "w"];
     if (x.st === "w") return [x.k === "creport" ? "بانتظار اطّلاع القسم" : "قيد المراجعة", null, "w"];
     if (x.st === "no") return ["مرفوض", null, "no"];
@@ -43,6 +46,7 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
     const t = PR_.title(x), p = PR_.pill(x), extra = (t[2] || []).map(v => e(_t(v))).join(" · ");
     const inner = '<div class="row"><div class="tx"><b>' + tx(t) + (extra ? ' · <bdi>' + extra + '</bdi>' : "") + '</b><span class="sub">' + fd(String(x.at).slice(0, 10)) + '</span>' +
       (x.reason ? '<div class="rep"><b>' + _t("ردّ القسم") + '</b>' + e(x.reason) + '</div>' : "") + '</div><span class="pill ' + p[2] + '">' + tx(p) + '</span></div>';
+    if (x.k === "renew") return '<button type="button" class="rowb" data-rt="renew/' + e(String(x.id)) + '">' + inner + '</button>';
     return x.k === "profile" ? '<button type="button" class="rowb" data-tab="me">' + inner + '</button>' : inner; }
   function fill() { const L = PR_.merge(I.requests, M.items || []);
     const c = $("mr-card"); if (c && L.length) c.innerHTML = L.map(row).join("");

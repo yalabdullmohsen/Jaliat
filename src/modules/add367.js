@@ -32,8 +32,7 @@ hookOn("afterRender:pre", function(){ const nav = $("#nav"), a = nav?.querySelec
   a.insertAdjacentHTML("afterend", `<button data-nav="circ"><svg><use href="#i-doc"/></svg><span>التعاميم</span></button>`); }, "add367:nav");
 hookOn("palAll", A => { A.push({ g:"الصفحات", t:"التعاميم", s:"تعاميم رئيس القسم", ic:"i-doc", run:() => go("circ"), txt:"تعاميم تعميم رساله رئيس القسم" }); return A; }, "add367:pal");
 const circShow = async id => { CIRC.loaded = false; await circLoad(); go("circ"); setTimeout(() => document.getElementById("circ-" + id)?.scrollIntoView({ block:"start" }), 200); };
-const _openLink367 = openLink;
-openLink = function(h){ const s = String(h || "").replace(/^#/, ""); if (s.startsWith("circ:")) return circShow(s.slice(5)); return _openLink367.apply(this, arguments); };
+linkOn("circ", id => circShow(id));
 document.addEventListener("click", async ev => { const t = ev.target.closest?.("[data-crnew],[data-crsend],[data-crdel],[data-cropen]"); if (!t) return; const D = t.dataset;
   if (D.cropen) return circShow(D.cropen); if (D.crnew !== undefined) return circForm(); if (D.crsend !== undefined) return circSend(t);
   if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.textContent = "اضغط مرة ثانية للسحب"; return; }

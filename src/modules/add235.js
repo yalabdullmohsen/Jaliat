@@ -298,8 +298,7 @@ function rbNav(){ const nav = $("#nav"); if (!nav || nav.querySelector('[data-na
   st.insertAdjacentHTML("afterend", `<button data-nav="rbuild">${icon("i-chart")}<span>منشئ التقارير</span></button>`); }
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender235) */
 hookOn("afterRender:pre", function(v){ rbNav(); }, "add235:ar1:pre");
-const _openLink235 = openLink;
-openLink = function(h){ const s = String(h || "").replace(/^#/, ""); if (s === "rbuild") return go("rbuild"); return _openLink235(h); };
+linkOn("rbuild", null);
 document.addEventListener("change", ev => { const t = ev.target; if (!t.id || !t.id.startsWith("rb-") || S.view !== "rbuild") return;
   const k = { "rb-src":"src", "rb-pre":"preset", "rb-from":"from", "rb-to":"to", "rb-grp":"grp", "rb-comm":"comm", "rb-st":"st" }[t.id]; if (!k) return;
   RB[k] = t.value; if (k === "src") { RB.st = ""; RB.res = null; RB.err = ""; RB.name = ""; if (!rbGrps(RB.src).includes(RB.grp)) RB.grp = "comm"; }

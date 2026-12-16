@@ -123,6 +123,7 @@ function qForm(id, preset){
       ${preset?.link ? `<span class="hint">مرتبط بـ ${esc(linkName(preset.link))}</span>` : ""}<span class="hint">يصله إشعار فورًا، وتعرف متى قرأه ومتى أجاب.</span>`,
       `<button class="btn btn-primary" data-qsend>إرسال السؤال</button><button class="btn btn-ghost" data-close>إلغاء</button>`); }
   const toMe = q.to_id === S.me.id;
+  if (Array.isArray(q.opts)) return qDecForm(q, toMe);
   openDrawer(`السؤال س-${q.no}`, `<div class="q-meta"><span>من <b>${esc(pname(q.from_id))}</b> إلى <b>${esc(pname(q.to_id))}</b></span><span class="s">${fmtTime(q.created_at)}${q.seen_at ? ` · قُرئ ${fmtTime(q.seen_at)}` : " · لم يُقرأ بعد"}</span></div>
     <div class="q-body">${esc(q.body).replace(/\n/g, "<br>")}</div>
     ${q.link ? linkBtn(q.link) : ""}
@@ -130,6 +131,18 @@ function qForm(id, preset){
     `${toMe || S.admin ? `<button class="btn btn-primary" data-qans>${q.answer ? "تعديل الإجابة" : "إرسال الإجابة"}</button>` : ""}${q.from_id === S.me.id && !q.answer ? `<button class="btn btn-ghost" data-qnew="${q.to_id}">سؤال آخر لنفس الشخص</button>` : ""}<button class="btn btn-ghost" data-close>إغلاق</button>`);
   if (toMe && !q.seen_at) { q.seen_at = new Date().toISOString(); sb.from("questions").update({ seen_at:q.seen_at }).eq("id", q.id).then(() => {}); }
 }
+/* v401: سؤال قرار بخيارات جاهزة؛ يُعتمد بعد إجابة كل من وُجّه إليهم، وعند الاختلاف يُعتمد جواب رئيس القسم (الخادم: private.q_decide) */
+function qDecForm(q, toMe){ const can = toMe && !q.outcome, P = q.body.split("\n");
+  openDrawer(`قرار مطلوب، س-${q.no}`, `<div class="q-meta"><span>إلى <b>${esc(pname(q.to_id))}</b></span><span class="s">${esc(fmtTime(q.created_at))}</span></div>
+    <div class="q-body"><b>${esc(P[0])}</b>${P.slice(1).map(x => `<p>${esc(x)}</p>`).join("")}</div>
+    <div class="qd-l" role="radiogroup" aria-label="الخيارات">${q.opts.map((o, i) => `<button type="button" role="radio" class="qd-o${q.answer === o.t ? " on" : ""}" aria-checked="${q.answer === o.t}" data-qdo="${i}"${can ? "" : " disabled"}><i></i><span>${esc(o.t)}</span></button>`).join("")}</div>
+    ${q.outcome ? `<div class="check ok"><b>القرار المعتمد</b><span>${esc(q.outcome)}</span></div>` : `<span class="hint">${esc(q.answer ? "سُجّلت الإجابة، ويُعتمد القرار بعد إجابة الجميع." : "يُعتمد القرار بعد إجابة الجميع، وعند الاختلاف يُعتمد جواب رئيس القسم.")}</span>`}`,
+    `${can ? `<button class="btn btn-primary" data-qdsave disabled>${q.answer ? "تغيير الإجابة" : "اعتماد الإجابة"}</button>` : ""}<button class="btn btn-ghost" data-close>إغلاق</button>`);
+  if (toMe && !q.seen_at) { q.seen_at = new Date().toISOString(); sb.from("questions").update({ seen_at:q.seen_at }).eq("id", q.id).then(() => {}); } }
+document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-qdo],[data-qdsave]"); if (!t || t.disabled) return; const q = S.qs.find(x => x.id === S.form?.id); if (!q?.opts) return;
+  if (t.dataset.qdo !== undefined) { S.form.opt = +t.dataset.qdo; document.querySelectorAll("[data-qdo]").forEach(b => { const on = b === t; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); }); const b = $("[data-qdsave]"); if (b) b.disabled = false; return; }
+  const o = q.opts[S.form.opt]; if (!o) return; t.disabled = true; const { data, error } = await sb.from("questions").update({ answer:o.t }).eq("id", q.id).select(); if (error) { t.disabled = false; return writeFail(error); }
+  Object.assign(q, data?.[0] || { answer:o.t }); qBadge(); closeDrawer(); toast("✓ سُجّلت إجابتك"); await loadQs(); if (S.view === "questions") render(); });
 async function qSend(){
   const body = $("#q-body").value.trim(); if (!body) return toast("اكتب السؤال");
   const row = { to_id:$("#q-to").value, body, link:S.form?.link || "" };
@@ -141,8 +154,7 @@ async function qAnswer(){
   const { data, error } = await sb.from("questions").update({ answer }).eq("id", id).select(); if (error) return writeFail(error);
   const q = S.qs.find(x => x.id === id); if (q && data?.[0]) Object.assign(q, data[0]); closeDrawer(); qBadge(); toast("أُرسلت الإجابة"); if (S.view === "questions") render();
 }
-const _openLink15 = openLink;
-openLink = function(h){ const s = String(h || "").replace(/^#/, ""); if (s.startsWith("q:")) { if (S.view !== "questions") go("questions"); return qForm(s.slice(2)); } return _openLink15(h); };
+linkOn("q", id => { if (S.view !== "questions") go("questions"); return qForm(id); });
 /* ask from any task */
 const _taskForm15 = taskForm;
 taskForm = function(id, preset){ _taskForm15(id, preset); const t = id && S.tasks.find(x => x.id === id); if (!t) return; const other = t.assignee === S.me.id ? t.assigner : t.assignee; if (other && other !== S.me.id) $(".drawer-f [data-close]")?.insertAdjacentHTML("beforebegin", `<button class="btn btn-ghost" type="button" data-qnew="${other}" data-qlink="#task:${t.id}">${ei("help")}اسأل ${esc(pname(other))}</button>`); };

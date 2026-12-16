@@ -225,7 +225,7 @@ const IA2_DS = {
   permits:{ g:"m", t:"التصاريح", one:"تصريح", src:["تصاريح الدروس", "permits"], cols:[["no","التصريح"],["n","النشاط"],["comm","الجالية"],["ul","حتى"],["st","الحالة"]],
     rows(){ const T0 = ia2T(), byId = S.byId || new Map(); return (S.permits || []).map(p => { const e = byId.get(p.act_id) || {}, live = typeof IA_LIVE !== "undefined" ? IA_LIVE.includes(e.st) : false, exp = p.until && p.until < T0;
         const iss = []; if (!p.no) iss.push({ lv:"gap", t:"بلا رقم" }); if (!p.until) iss.push({ lv:"gap", t:"بلا تاريخ انتهاء" }); if (p.until && p.issued_at && p.until < String(p.issued_at).slice(0, 10)) iss.push({ lv:"bad", t:"الانتهاء قبل الإصدار" });
-        if (p.until && p.issued_at && ia2Days(String(p.issued_at).slice(0, 10), p.until) > 186) iss.push({ lv:"bad", t:"مدته أطول من 6 أشهر" });
+        if (p.until && p.issued_at && ia2Days(String(p.issued_at).slice(0, 10), p.until) > 186 && !(docBy[S.byId?.get(p.act_id)?.doc]?.end >= p.until)) iss.push({ lv:"bad", t:"مدته أطول من 6 أشهر" });
         return { id:p.id, tok:"act:" + p.act_id, no:p.no || "—", n:e.n ?? "—", t:"تصريح " + (p.no || ""), comm:p.data?.comm || e.comm || "", mos:p.data?.mosque || "", person:p.data?.sheikh || "", d:String(p.issued_at || "").slice(0, 10), ul:ia2Fmt(p.until),
           st:p.revoked ? "ملغى" : exp ? "منتهٍ" : "ساري", open:!p.revoked && !exp, late:!!(exp && live && !p.revoked), lateD:exp ? ia2Days(p.until, T0) : 0, why:exp && live ? "انتهى والنشاط مستمر" : "", iss, prio:(exp && live ? 60 : 0) + iss.length * 10 }; }); } },
   tasks:{ g:"f", t:"المهام", one:"مهمة", src:["المهام", "tasks"], cols:[["t","المهمة"],["person","المكلّف"],["dl","الموعد"],["st","الحالة"]],

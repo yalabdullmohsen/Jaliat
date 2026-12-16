@@ -1160,5 +1160,22 @@
 "لا يوجد حساب تسجيل بهذا الرقم، أنشئ حسابك أولًا": "Walang recording account ang numerong ito. Gumawa muna ng account",
 "وصلت إلى حد التسجيلات اليوم، حاول غدًا": "Naabot mo na ang limitasyon ng recording ngayong araw. Subukan bukas",
 "مراسلة": "Mensahe",
-"التسجيل": "Recording"
+"التسجيل": "Recording",
+"طلب حسابك يحتاج تعديلًا": "Kailangang itama ang inyong kahilingan para sa account",
+"تعديل البيانات وإعادة الإرسال": "Itama ang detalye at ipadala muli",
+"اعتُمد حسابك، سجّل الدخول": "Naaprubahan na ang inyong account, mag-sign in",
+"بيانات ناقصة، يرجى تعديلها وإرسالها مرة أخرى": "Kulang ang detalye. Pakitama at ipadala muli",
+"يرجى اختيار الجالية الصحيحة وإعادة الإرسال": "Pakipili ang tamang komunidad at ipadala muli",
+"يرجى كتابة الاسم كاملًا وإعادة الإرسال": "Pakisulat ang buong pangalan at ipadala muli",
+"الرقم المدني غير صحيح، يرجى تصحيحه وإعادة الإرسال": "Mali ang Civil ID number. Pakitama at ipadala muli",
+"رقم الهاتف لا يطابق المسجل لدى القسم، يرجى تصحيحه وإعادة الإرسال": "Hindi tugma ang numero ng telepono sa rekord ng Seksyon. Pakitama at ipadala muli",
+"شهادة شكر": "Sertipiko ng Pasasalamat",
+"سارية، طلبك مسجّل": "May bisa, naitala ang inyong kahilingan",
+"انتهت هذه الموافقة أو لم تعد ضمن أنشطتكم.": "Tapos na ang pag-apruba na ito o wala na sa inyong mga aktibidad.",
+"جُدِّدت، والتصاريح الجديدة أدناه.": "Na-renew na. Nasa ibaba ang mga bagong permit.",
+"اخترتم عدم تجديدها، وتبقى سارية حتى {0}.": "Pinili ninyong huwag i-renew. May bisa hanggang {0}.",
+"التصاريح الحالية سارية حتى {0}. طلب التجديد مسجّل لدى القسم، ويبدأ العمل عليه قبل انتهائها بأسبوعين.": "May bisa ang kasalukuyang permit hanggang {0}. Naitala ang kahilingan sa renewal at sisimulan ito dalawang linggo bago mag-expire.",
+"طلب التجديد لدى القسم، وجارٍ عمل اللازم. تنتهي في {0}.": "Inaasikaso na ng Seksyon ang kahilingan sa renewal. Magtatapos sa {0}.",
+"الدروس وتصاريحها": "Mga aralin at permit",
+"لا تصريح لهذا الدرس بعد.": "Wala pang permit para sa araling ito."
 }

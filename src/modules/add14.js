@@ -11,9 +11,12 @@ const NK = [
 const ago = iso => arAgo(iso);
 
 /* ---------- deep links (#req:id, #act:id, #task:id, #bk:id, #doc:no, #view) ---------- */
+/* v401: سجل روابط واحد بدل 13 غلافًا. linkOn("wq", id => …) لرابط «wq:رقم»، وlinkOn("rbuild", null) لرابط صفحة بلا رقم */
+function linkOn(k, fn){ (linkOn.s || (linkOn.s = new Map())).set(k, fn); }
 function openLink(h){
   h = String(h || "").replace(/^#/, ""); if (!h) return;
-  const [k, ...r] = h.split(":"); const id = r.join(":");
+  const [k, ...r] = h.split(":"); const id = r.join(":"), L = linkOn.s;
+  if (L && L.has(k)) { const fn = L.get(k); if (fn && h !== k) return fn(id); if (!fn && h === k) return go(k); }
   if (!id) { if (TITLES[k]) go(k); return; }
   if (k === "req") { if (S.view !== "inbox") go("inbox"); return reqForm(id); }
   if (k === "act") return S.byId.get(id) ? actForm(id) : toast("النشاط غير موجود");
@@ -96,9 +99,10 @@ async function rqAck(via){
   if (via === "wa") { const f = rqRead(); const list = f.phone ? [{ name:f.coord, phone:f.phone }] : coFor(f.comm); if (!list.length) { const ok = await cpCopy(receiptText(r)); toast(ok ? "لا يوجد رقم، نُسخ نص التأكيد" : "لا يوجد رقم هاتف"); } else waPick(list, () => receiptText(r)); }
   const ack = { at:new Date().toISOString(), by:S.me.id, via };
   /* v371: يصل المنسق في «طلباتي» ردّ القسم «تم استلام طلبكم، وجاري عمل اللازم» (ما لم يُكتب ردّ قبله) */
-  const data = { ...r.data, ack, ...(r.data?.reply ? {} : { reply:"تم استلام طلبكم، وجاري عمل اللازم." }) }; const st = r.status === "جديد" ? "قيد المراجعة" : r.status;
+  /* v401: من يستلم الطلب يصير مسؤوله (والخادم يثبّته) */
+  const data = { ...r.data, ack, ...(r.data?.owner?.id ? {} : { owner:{ id:ack.by, by:ack.by, at:ack.at } }), ...(r.data?.reply ? {} : { reply:"تم استلام طلبكم، وجاري عمل اللازم." }) }; const st = r.status === "جديد" ? "قيد المراجعة" : r.status;
   const { error } = await sb.from("requests").update({ data, status:st }).eq("id", r.id); if (error) return writeFail(error);
-  Object.assign(r, { data, status:st }); toast(`أُكّد استلام الطلب ${rqNo(r)}`); reqForm(r.id);
+  Object.assign(r, { data, status:st }); toast(`أُكّد استلام الطلب ${rqNo(r)}، المسؤول: ${pname(data.owner.id)}`); reqForm(r.id);
 }
 const _reqForm14 = reqForm;
 reqForm = async function(id){
