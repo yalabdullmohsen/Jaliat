@@ -258,21 +258,8 @@ async function intakeLocal(rid, files){
   await sb.from("requests").update({ data }).eq("id", rid); await loadReqs();
   closeDrawer(); reqForm(rid); toast(acts.length ? `تعرّفتُ على ${arCount(acts.length, "نشاط", { acc:1 })}، راجعها` : "لم أتعرّف على أنشطة واضحة، أكمل يدويًا");
 }
-ocrPick = function(){ intakeOpen(); };
-ocrRun = function(file){ intakeOpen([file]); };
 
-/* =============== 2) Inbox page + request form =============== */
-function vInbox(){
-  const tab = S.f.rqt || "open";
-  const L = S.reqs.filter(r => tab === "all" ? true : tab === "open" ? !["معتمد", "مرفوض"].includes(r.status) : r.status === tab);
-  const cnt = s => S.reqs.filter(r => r.status === s).length;
-  return `<div class="iz iz-top" id="iz-drop" role="button" tabindex="0">${icon("i-cam", 26)}<span><b>استقبال طلب جديد</b><br><span class="s">اسحب صور الطلب أو ملف PDF هنا، أو اضغط، يُحلَّل ويُفرز ويُدخل تلقائيًا</span></span></div>
-  <div class="toolbar"><div class="seg">${[["open", "المفتوحة", S.reqs.filter(r => !["معتمد", "مرفوض"].includes(r.status)).length], ...RQ_ST.map(s => [s, s, cnt(s)]), ["all", "الكل", S.reqs.length]].map(([k, l, n]) => `<button type="button" class="${tab === k ? "on" : ""}" data-rqt="${esc(k)}">${esc(l)} <span class="num">${n}</span></button>`).join("")}</div>${S.canWrite && tab === "open" && L.length ? `<button type="button" class="btn btn-danger" data-rqcancelall>إلغاء كل الطلبات المفتوحة (${L.length})</button>` : ""}</div>
-  <div class="rq-grid">${L.map(r => { const d = r.data || {}; const acts = d.acts || []; const done = acts.filter(a => actMatch(a)).length;
-    return `<button type="button" class="rq-card" data-rq="${r.id}"><div class="rq-h"><span class="chip ${RQ_C[r.status] || ""}">${esc(r.status)}</span><span class="s rq-at">${esc(rqAt(r))}</span>${(r.files || []).length ? `<span class="s">${icon("i-cam", 14)} ${r.files.length}</span>` : ""}</div>
-      <b>${esc(d.org || d.subj || "طلب بدون عنوان")}</b><span class="s">${esc([d.comm, d.coord].filter(Boolean).join(" · ") || "—")}</span>
-      <span class="s">${arCount(acts.length, "نشاط")}${done ? ` · ${done} مسجّل` : ""}${d.issues ? ` · <span class="warn-t">نواقص</span>` : ""}</span></button>`; }).join("") || `<div class="empty">لا توجد طلبات هنا</div>`}</div>`;
-}
+/* =============== 2) Request form (القائمة في add359) =============== */
 const sel = (id, opts, v, ph) => `<select class="f" id="${id}"><option value="">${ph || "—"}</option>${opts.map(o => `<option${o === v ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
 async function reqForm(id){
   const r = S.reqs.find(x => x.id === id); if (!r) return;
@@ -619,7 +606,7 @@ vStats = function(){ return `<div class="toolbar" style="margin-bottom:10px"><bu
 const _vCopilot11 = vCopilot;
 vCopilot = function(){
   let h = _vCopilot11(); if (!hasBridge()) return h;
-  h = h.replace('<button class="btn btn-primary" id="br-go" type="button">', `<div class="br-row"><button class="btn mic" id="br-mic" type="button" title="أمر صوتي">${icon("i-mic")}</button><button class="btn" type="button" data-intake title="أرفق صورة طلب ليحللها">${icon("i-cam")}</button></div><button class="btn btn-primary" id="br-go" type="button">`);
+  h = h.replace('<button class="btn btn-primary" id="br-go" type="button">', `<div class="br-row"><button class="btn mic" id="br-mic" type="button" title="أمر صوتي">${icon("i-mic")}</button><span data-attslot></span></div><button class="btn btn-primary" id="br-go" type="button">`);
   return h;
 };
 hookOn("palAll", A0 => {
@@ -627,7 +614,6 @@ hookOn("palAll", A0 => {
   add("التقرير الشهري (Word)", "تقرير رسمي للشهر الحالي", "i-doc", () => reportDownload(), "تقرير شهري ورد word");
   add("الجدول الأسبوعي للطباعة", "", "i-cal", () => go("weekly"), "اسبوع جدول طباعه pdf");
   if (hasBridge()) add("أمر صوتي لـ Copilot", "تكلّم بالعربي وينفذ", "i-mic", () => { go("copilot"); setTimeout(() => voiceStart(), 800); }, "صوت مايك تكلم");
-  if (S.canWrite) add("استقبال طلب من صور", "يحلل ويفرز ويدخل تلقائيًا", "i-cam", () => intakeOpen(), "طلب وارد صوره pdf");
   for (const r of S.reqs.slice(0, 200)) A.push({ g:"الطلبات", t:r.data?.org || r.data?.subj || "طلب", s:[r.status, r.data?.comm, r.data?.coord].filter(Boolean).join(" · "), ic:"i-inbox", run:() => reqForm(r.id), txt:[r.data?.org, r.data?.comm, r.data?.coord, r.data?.subj, r.status].join(" ") });
   return A;
 }, "add11:_palAll11");
@@ -640,11 +626,10 @@ hookOn("boot9", () => {
 const _onRemote11 = onRemote; onRemote = function(t, p){ _onRemote11(t, p); bellRefresh(); };
 
 document.addEventListener("click", async ev => {
-  const t = ev.target.closest("button,[data-rq],#iz-drop"); if (!t) return;
+  const t = ev.target.closest("button,[data-rq]"); if (!t) return;
   const D = t.dataset;
   if (t.id === "bell") return bellOpen();
   if (D.notif !== undefined) { const p = await Notification.requestPermission(); toast(p === "granted" ? "فُعّلت الإشعارات على هذا الجهاز" : "لم تُفعّل الإشعارات"); if (p === "granted") devNotify("تم التفعيل", "ستصلك تنبيهات نظام الجاليات على هذا الجهاز"); return; }
-  if (t.id === "iz-drop" || D.intake !== undefined) return intakeOpen();
   if (t.id === "iz-go") return intakeGo();
   if (D.izrm !== undefined) { INTAKE.files.splice(+D.izrm, 1); return intakeAdd([]); }
   if (D.rqt) { S.f.rqt = D.rqt; return render(); }
@@ -687,11 +672,4 @@ document.addEventListener("change", ev => {
   if (id === "wk-g") { S.f.wkg = ev.target.value; return render(); }
   if (id === "rq-comm") { S.rqActs.forEach(a => a.comm = ev.target.value); return rqActsRender(); }
 });
-/* drag & drop anywhere + paste inside the intake drawer */
-let dragN = 0;
-document.addEventListener("dragenter", ev => { if (!S.ready || !S.canWrite || ![...(ev.dataTransfer?.types || [])].includes("Files")) return; dragN++; document.body.classList.add("dropping"); });
-document.addEventListener("dragleave", () => { if (--dragN <= 0) { dragN = 0; document.body.classList.remove("dropping"); } });
-document.addEventListener("dragover", ev => { if ([...(ev.dataTransfer?.types || [])].includes("Files")) ev.preventDefault(); });
-document.addEventListener("drop", ev => { const fs = [...(ev.dataTransfer?.files || [])]; dragN = 0; document.body.classList.remove("dropping"); if (!fs.length || !S.canWrite) return; ev.preventDefault(); if (S.form?.kind === "intake") intakeAdd(fs); else intakeOpen(fs); });
 document.addEventListener("paste", ev => { if (S.form?.kind !== "intake") return; const fs = [...(ev.clipboardData?.items || [])].filter(x => x.kind === "file").map(x => x.getAsFile()).filter(Boolean); if (fs.length) { ev.preventDefault(); ev.stopImmediatePropagation(); intakeAdd(fs); } }, true);
-document.addEventListener("keydown", ev => { if (ev.target.closest?.("#iz-drop") && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); intakeOpen(); } });

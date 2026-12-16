@@ -2,10 +2,10 @@
 :root body header.top{max-width:100%;min-width:0}
 :root body header.top>.sec348{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :root body header.top>#hclock{flex:0 0 auto}
-@media (min-width:701px){:root body header.top{gap:8px}:root body header.top>.finder{flex:0 1 200px;min-width:38px}:root body header.top>#title{flex:0 .3 auto;min-width:3em}
+@media (min-width:701px){:root body header.top{gap:8px}:root body header.top>.finder{flex:0 1 200px;min-width:38px}:root body header.top>#title{flex:0 0 auto;max-width:46%}:root body header.top>#hclock{display:none}
   :root body header.top>.sec348{display:block;flex:0 4 auto}:root body header.top>.sec348::before{display:inline-block;margin-inline-end:6px}
   :root body header.top .ia-btn{width:38px;min-width:38px;padding:0;justify-content:center}:root body header.top .ia-btn>span:not(:has(svg,img)){display:none}:root body header.top .idea-t{display:none}}
-@media (min-width:1500px){:root body header.top>.finder{flex:0 1 380px}:root body header.top .ia-btn{width:auto;padding:0 12px}:root body header.top .ia-btn>span:not(:has(svg,img)){display:inline}}
-@media (min-width:701px) and (max-width:1280px){:root body header.top>#hclock{display:none}}
+@media (min-width:1500px){:root body header.top>#hclock{display:flex}:root body header.top>.finder{flex:0 1 380px}:root body header.top .ia-btn{width:auto;padding:0 12px}:root body header.top .ia-btn>span:not(:has(svg,img)){display:inline}}
+
 @media (min-width:701px) and (max-width:1100px){:root body header.top>#guide-btn{display:none}:root body header.top>.finder{flex:0 0 38px;width:38px;padding:0;justify-content:center}:root body header.top>.finder span{display:none}}
 :root .lt-b table{font-size:var(--fs-sm)}:root .lt-b{line-height:1.9}

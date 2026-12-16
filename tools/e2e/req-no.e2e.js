@@ -27,8 +27,8 @@ const seed = () => { const D = window.__DB, at = new Date().toISOString(), d0 = 
     const shot = n => SHOTS && p.screenshot({ path:path.join(SHOTS, `reqno-${n}-${w}.png`) }), T = s => p.waitForTimeout(s || 350);
     await p.goto(`${base}/index.html`); await p.waitForFunction(() => typeof S === "object" && S.me && document.querySelector("#nav .ng230"), null, { timeout:20000 }); await T(900);
     await p.evaluate(() => { document.getElementById("tg")?.remove(); go("inbox"); }); await T(600); await shot("inbox");
-    ok(await p.$$eval(".rq-card", L => L.length && L.every(c => { const R = c.getBoundingClientRect(); return [...c.querySelectorAll("*")].every(e => { const r = e.getBoundingClientRect(); return !r.width || (r.left >= R.left - 1 && r.right <= R.right + 1); }); })), `${w}: نص يخرج عن بطاقة الطلب`);
-    for (const [q, n] of [["ط-31", "n2"], ["٣١", "n2"], ["30", "n1"], ["مسجد غير مسجل", "n1"]]) { await p.fill("#rqq", q); await T(500); ok(await p.$$eval(".rq-card", L => L.map(x => x.dataset.rq).join()) === n, `${w}: البحث «${q}»`); }
+    ok(await p.$$eval(".rx-r", L => L.length && L.every(c => { const R = c.getBoundingClientRect(); return [...c.querySelectorAll("*")].every(e => { const r = e.getBoundingClientRect(); return !r.width || (r.left >= R.left - 1 && r.right <= R.right + 1); }); })), `${w}: نص يخرج عن بطاقة الطلب`);
+    for (const [q, n] of [["ط-31", "n2"], ["٣١", "n2"], ["30", "n1"], ["مسجد غير مسجل", "n1"]]) { await p.fill("#rqq", q); await T(500); ok(await p.$$eval(".rx-r", L => L.map(x => x.dataset.rq).join()) === n, `${w}: البحث «${q}»`); }
     await p.fill("#rqq", ""); await T(500);
     await p.evaluate(() => reqForm("n1")); await T(600); ok(await p.$("#rq-pms"), `${w}: لا خانة إرفاق تصريح`);
     if (await p.$("#rq-pms")) { await p.selectOption("#rq-pms", "p1"); await p.click("[data-rqpma]"); await T(); ok(await p.$('[data-rqpmo="p1"]'), `${w}: التصريح لم يُرفق`); await p.$eval(".rq-pm", e => e.scrollIntoView({ block:"center" })); await shot("permit"); ok(await p.evaluate(() => permitReq(S.permits[0])?.no) === 30, `${w}: التصريح لا يدل على طلبه`); }

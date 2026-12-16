@@ -26,8 +26,4 @@ listForm = function(kind, key){ const r = _listForm92.apply(this, arguments);
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-paco]"); if (!t) return; const c = (S.coords || [])[+t.dataset.paco]; if (!c) return;
   personActs({ name:c.name, comm:c.comm, role:/^نائب/.test(c.role || "") ? "نائب" : "منسق" }); });
 
-/* صفحة «الطلبات»: طلبات الحسابات المعلّقة تظهر أعلاها أيضًا (لا في البوابة وحدها) */
-const _vInbox92 = vInbox;
-vInbox = function(){ const h = _vInbox92(), n = (S.psign || []).filter(g => g.status === "pending").length; if (!n || !S.canWrite) return h;
-  return `<div class="check warn pa-sg"><b>${arCount(n, "طلب", { tail:"حساب", adj:"جديد" })} في بوابة إنجاز بانتظار موافقتك</b><span>شيخ أو منسق أنشأ حسابه بنفسه، ولا يرى أي بيانات قبل موافقتك.</span><button type="button" class="btn btn-primary" data-go="portal" data-pvt-go="sign">مراجعة الطلبات</button></div>` + h; };
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-pvt-go]"); if (t) S.f.pvt = t.dataset.pvtGo; }, true);

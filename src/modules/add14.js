@@ -107,10 +107,6 @@ reqForm = async function(id){
   $(".drawer-b")?.insertAdjacentHTML("afterbegin", ack ? `<div class="check ok"><b>✓ تم تأكيد استلام الطلب للمنسق</b><span>${fmtTime(ack.at)}، بواسطة ${esc(whoName(ack.by))}${ack.via === "wa" ? " عبر واتساب" : ""}</span></div>`
     : `<div class="check warn rq-ack"><b>لم يُؤكد استلام الطلب للمنسق بعد</b><span>أرسل له رسالة تأكيد برقم الطلب ${rqNo(r)}</span><span class="br-acts"><button type="button" class="btn btn-primary" data-rqack="wa">${icon("i-wa")} تأكيد الاستلام عبر واتساب</button><button type="button" class="btn" data-rqack="other">أُكّد بطريقة أخرى</button></span></div>`);
 };
-const _vInbox14 = vInbox;
-vInbox = function(){ let h = _vInbox14();
-  for (const r of S.reqs) h = h.replace(`data-rq="${r.id}"><div class="rq-h">`, `data-rq="${r.id}"><div class="rq-h"><b class="num rq-no">${rqNo(r)}</b>${r.data?.ack ? `<span class="chip ok">✓ استلام</span>` : `<span class="chip warn">بانتظار تأكيد الاستلام</span>`}`);
-  return h; };
 
 /* =============== tasks & achievements =============== */
 const TK_ST = ["جديدة", "تم الاستلام", "قيد التنفيذ", "منجزة", "ملغاة"], TK_OPEN = ["جديدة", "تم الاستلام", "قيد التنفيذ"], TK_C = { "جديدة":"gold", "تم الاستلام":"t2", "قيد التنفيذ":"t1", "منجزة":"ok", "ملغاة":"" }, PRIO = ["عالية", "متوسطة", "منخفضة"];
@@ -322,8 +318,6 @@ const _bkForm14 = bkForm;
 bkForm = function(id, preset){ _bkForm14(id, preset); if (!id || !tkMgr()) return; const t = linkedTask(`#bk:${id}`); $(".rq-tools")?.insertAdjacentHTML("afterbegin", t ? `<button type="button" class="btn" data-task="${t.id}">مسندة إلى ${esc(pname(t.assignee))}</button>` : `<button type="button" class="btn" data-tkfrom="bk|${esc(id)}">إسناد مهمة تجهيز</button>`); };
 const _noteForm14 = noteForm;
 noteForm = function(id){ _noteForm14(id); if (!id || !tkMgr()) return; $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost" type="button" data-tkfrom="note|${esc(id)}">${icon("i-users")} إسناد كمهمة</button>`); };
-const _vInbox14b = vInbox;
-vInbox = function(){ let h = _vInbox14b(); for (const r of S.reqs) { const c = assignedChip(`#req:${r.id}`); if (c) h = h.replace(`data-rq="${r.id}"><div class="rq-h">`, `data-rq="${r.id}"><div class="rq-h">${c}`); } return h; };
 const _reqForm14c = reqForm;
 reqForm = async function(id){ await _reqForm14c(id); const t = linkedTask(`#req:${id}`); if (t && S.form?.id === id) { const b = document.querySelector(`[data-tkfrom="req|${id}"]`); if (b) b.outerHTML = `<button type="button" class="btn" data-task="${t.id}">مسندة إلى ${esc(pname(t.assignee))}</button>`; } };
 

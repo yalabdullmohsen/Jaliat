@@ -6,7 +6,7 @@
 .warn-t{color:var(--warn);font-weight:700}.bad-t{color:var(--bad)}.btn-ok{background:var(--ok);color:var(--pal-white);border-color:var(--ok)}
 .iz{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border:2px dashed color-mix(in srgb,var(--primary) 45%,var(--line));background:color-mix(in srgb,var(--primary) 5%,var(--surface));border-radius:var(--radius-lg);padding:22px;cursor:pointer;color:var(--ink);transition:background .15s}
 .iz:hover{background:color-mix(in srgb,var(--primary) 10%,var(--surface))}.iz svg{color:var(--primary)}.iz .s{color:var(--muted);font-size:var(--fs-sm)}
-.iz.iz-top{flex-direction:row;justify-content:flex-start;text-align:start;gap:14px;padding:16px 20px;margin-bottom:16px}
+
 .iz-files{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
 .iz-f{position:relative;display:grid;gap:4px;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--surface)}
 .iz-f img{width:100%;height:90px;object-fit:cover;border-radius:6px}.iz-f .pdf{height:90px;display:grid;place-items:center;background:var(--bads);color:var(--bad);font-weight:800;border-radius:6px}
@@ -38,7 +38,7 @@
 .att-l{display:grid;gap:3px;font-size:var(--fs-sm)}
 .br-row{display:flex;gap:6px}.br-row .btn{flex:1}.btn.mic.rec{background:var(--bad);color:var(--pal-white);border-color:var(--bad);animation:pulse 1s infinite}
 @keyframes pulse{50%{opacity:.6}}
-body.dropping::after{content:"أفلت الصور أو الملف هنا لاستقبال الطلب";position:fixed;inset:12px;z-index:80;border:3px dashed var(--primary);border-radius:var(--radius-xl);background:color-mix(in srgb,var(--primary) 12%,transparent);display:grid;place-items:center;font-size:24px;font-weight:800;color:var(--primary);pointer-events:none;backdrop-filter:blur(2px)}
+
 @media print{
   body.print-any *{visibility:hidden}
   body.print-any .print-area.on,body.print-any .print-area.on *{visibility:visible}

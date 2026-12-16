@@ -35,7 +35,7 @@ const seed = () => { const D = window.__DB, day = new Date(Date.now() + 17 * 864
     ok(x.status === "طلب بلا موافقة" && x.data.req === 28 && x.data.src === "portal", `${w}: الحفظ غيّر القرار أو قطع الربط: ${JSON.stringify(x)}`);
     /* زر «قرار الحجز» يفتح الطلب وفيه تأكيد واعتذار، والقرار يُكتب على الطلب */
     await p.evaluate(() => go("myinbox")); await T(); await p.click(`[data-ibq="bk:bk2"]`); await T(600); await shot("decide");
-    ok(await p.evaluate(() => document.querySelector(".drawer-b").firstElementChild.matches(".rn2-hall") && [...document.querySelectorAll(".rn2-need li")].map(x => x.textContent).join() === "طاولة وثلاثة كراسٍ"), `${w}: بيانات الطلب ليست أولًا أو التجهيزات ناقصة`);
+    ok(await p.evaluate(() => document.querySelector(".rd5>.rd5-go").firstElementChild.matches(".rn2-hall") && [...document.querySelectorAll(".rn2-need li")].map(x => x.textContent).join() === "طاولة وثلاثة كراسٍ"), `${w}: بيانات الطلب ليست أولًا أو التجهيزات ناقصة`);
     ok(await p.$("[data-hlok]") && await p.$("[data-hlno]"), `${w}: لا زر قرار`); await p.click("[data-hlok]"); await T();
     x = await p.evaluate(() => ({ r:__DB.requests.find(r => r.id === "rq2"), l:S.bks.find(b => b.id === "bk2").status, n:ibCollect().some(o => o.key === "bk:bk2") }));
     ok(x.r.status === "معتمد" && /تم تأكيد حجز/.test(x.r.data.reply) && x.l === "مؤكد" && !x.n, `${w}: القرار لم يُسجل: ${JSON.stringify(x)}`);

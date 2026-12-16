@@ -28,7 +28,7 @@ const seed = () => { const D = window.__DB, at = new Date().toISOString(), b = {
     const shot = n => SHOTS && p.screenshot({ path:path.join(SHOTS, `edit-${n}-${w}.png`) }), T = s => p.waitForTimeout(s || 350);
     await p.goto(`${base}/index.html`); await p.waitForFunction(() => typeof S === "object" && S.me && document.querySelector("#nav .ng230"), null, { timeout:20000 }); await T(900);
     await p.evaluate(() => { document.getElementById("tg")?.remove(); go("inbox"); }); await T(600); await shot("list");
-    await p.evaluate(() => reqForm("e1")); await T(500); await shot("card"); let x = await p.evaluate(() => ({ f:document.querySelector(".drawer-b").firstElementChild.matches(".ae354"), t:document.querySelector(".ae354-t").innerText, a:document.querySelector("[data-rqapprove]")?.offsetParent }));
+    await p.evaluate(() => reqForm("e1")); await T(500); await shot("card"); let x = await p.evaluate(() => ({ f:document.querySelector(".rd5>.rd5-go").firstElementChild.matches(".ae354"), t:document.querySelector(".ae354-t").innerText, a:document.querySelector("[data-rqapprove]")?.offsetParent }));
     ok(x.f && /بعد صلاة العصر/.test(x.t) && /الثلاثاء، الخميس/.test(x.t), `${w}: بطاقة التعديل: ${JSON.stringify(x)}`); ok(!x.a, `${w}: زر إضافة أنشطة ظاهر في طلب تعديل`);
     await p.click('[data-ae354="ok"]'); await T(500); ok(await p.evaluate(() => S.reqs.find(r => r.id === "e1").status === "معتمد" && S.E.find(e => e.id === "ax1")?.time === "بعد صلاة العصر"), `${w}: النشاط لم يتحدث في الشاشة`);
     await p.evaluate(() => reqForm("e2")); await T(500); await shot("notmine"); await p.click('[data-ae354="ok"]'); await T(); ok(await p.evaluate(() => S.reqs.find(r => r.id === "e2").status) !== "معتمد", `${w}: اعتُمد بلا منسق`);
