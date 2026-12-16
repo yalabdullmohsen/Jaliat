@@ -47,15 +47,6 @@ function rqStep(r){ const d = r.data || {}, k = rqKind(r), F = RQ_FLOW[k] || RQ_
   if (["استبدال خطيب", "تعديل", "إيقاف"].includes(k)) return 2;
   if (k === "استفسار") return d.reply ? 1 : 0;
   return d.reply ? F.length - 1 : 1; }
-const _vInbox330 = vInbox;
-vInbox = function(){ const all = S.reqs, k = S.f.rqk || "", kinds = [...new Set(all.map(rqKind))];
-  if (k) S.reqs = all.filter(r => rqKind(r) === k);
-  let h; try { h = _vInbox330(); } finally { S.reqs = all; }
-  for (const r of all) { const i = rqStep(r), F = RQ_FLOW[rqKind(r)] || RQ_FLOW["جديد"]; if (i < 0 || !F[i]) continue;
-    h = h.replace(`data-rq="${r.id}"><div class="rq-h">`, `data-rq="${r.id}"><div class="rq-h"><span class="chip rq-next" title="الخطوة التالية">التالي: ${esc(F[i])}</span>`); }
-  const bar = kinds.length > 1 ? `<div class="seg rq-kinds"><button type="button" data-rqk="" class="${k ? "" : "on"}">كل الأنواع</button>${kinds.map(x => `<button type="button" data-rqk="${esc(x)}" class="${k === x ? "on" : ""}">${esc(x)} <span class="num">${all.filter(r => rqKind(r) === x && !["معتمد", "مرفوض"].includes(r.status)).length}</span></button>`).join("")}</div>` : "";
-  const j = h.indexOf('<div class="toolbar">'); return j < 0 ? bar + h : h.slice(0, j) + bar + h.slice(j); };
-document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-rqk]"); if (!t) return; S.f.rqk = t.dataset.rqk; render(); });
 /* داخل الطلب: الإجراءات الصحيحة بالترتيب، والحالية مميزة */
 const _reqForm330b = reqForm;
 reqForm = async function(id){ await _reqForm330b(id); const r = S.reqs.find(x => x.id === id); if (!r || S.form?.id !== id) return;

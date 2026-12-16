@@ -15,7 +15,6 @@ const DH_ACT = { grant:"منح دائم", revoke:"سحب", temp_grant:"منح م
   deleg_cancel:"إلغاء تفويض", deleg_end:"انتهاء تفويض", task_move:"نقل مهام بالتفويض", tpl_save:"حفظ مجموعة", tpl_archive:"أرشفة مجموعة", tpl_apply:"تطبيق مجموعة",
   head_assign:"تعيين رئيس القسم", head_end:"إنهاء رئاسة القسم" };
 const DH_CAP = { head:"رئيس القسم", director:"مدير الإدارة العامة", owner:"قرار المالك", system:"تلقائي" };
-const DH_DSTATE = { scheduled:"مجدول", active:"جارٍ", ended:"منتهٍ", cancelled:"ملغى" };
 const DH_FILTERS = [["all", "الكل"], ["active", "فعّال"], ["off", "موقوف"], ["temp", "لديه مؤقت أو تفويض"], ["none", "بلا صلاحيات"]];
 /* الدالة غير موجودة في الخادم بعد (قبل تطبيق B10) */
 function dhMissing(e){ return !!e && (e.code === "PGRST202" || e.status === 404 || /Could not find the function|does not exist/i.test(e.message || "")); }
@@ -128,13 +127,6 @@ function dhTabTpl(){ const T = DH.sp.templates || [];
   return `<div class="dh-tools"><span class="dh-lead">مجموعة صلاحيات باسم وظيفي تُطبَّق على الموظف دفعة واحدة، دائمة أو بتاريخ انتهاء.</span><button type="button" class="btn btn-primary" data-dh="tplnew">مجموعة جديدة</button></div>
     ${T.length ? `<div class="dh-cards">${T.map(t => `<article class="panel dh-card"><header><h4>${esc(t.name)}</h4><span class="dh-bb"><button type="button" class="btn btn-ghost" data-dh="tpledit" data-id="${esc(String(t.id))}">تعديل</button><button type="button" class="btn btn-ghost" data-dh="tplarch" data-id="${esc(String(t.id))}">أرشفة</button></span></header>
       <div class="dh-sc">${t.perms.map(k => `<span class="chip" data-st-no>${esc(dhKeyLabel(k))}</span>`).join("")}</div>${t.note ? `<p>${esc(t.note)}</p>` : ""}</article>`).join("")}</div>` : dhEmpty("لا مجموعات بعد. أنشئ أول مجموعة لوظيفة تتكرر في القسم.")}`; }
-function dhTabDeleg(){ const L = DH.sp.delegations || [];
-  return `<div class="dh-tools"><span class="dh-lead">أثناء الإجازة: صلاحيات ومهام محددة تنتقل لزميل في القسم بتاريخ بدء وانتهاء، ثم تعود تلقائيًا.</span><button type="button" class="btn btn-primary" data-dh="dlnew">تفويض جديد</button></div>
-    ${L.length ? `<div class="dh-scroll"><table class="dh-tbl"><thead><tr><th>من</th><th>إلى</th><th>الصلاحيات</th><th>المهام</th><th>من تاريخ</th><th>إلى تاريخ</th><th>الحالة</th><th></th></tr></thead><tbody>${L.map(d => `<tr>
-      <td data-l="من">${esc(dhName(d.from))}</td><td data-l="إلى">${esc(dhName(d.to))}</td><td data-l="الصلاحيات">${d.perms.length ? d.perms.map(k => `<span class="chip" data-st-no>${esc(dhKeyLabel(k))}</span>`).join(" ") : "—"}</td>
-      <td data-l="المهام" class="num">${esc(String(d.tasks || 0))}</td><td data-l="من تاريخ" class="num">${esc(dhWhen(d.starts_at, true))}</td><td data-l="إلى تاريخ" class="num">${esc(dhWhen(d.ends_at, true))}</td>
-      <td data-l="الحالة"><span class="chip">${esc(DH_DSTATE[d.state] || d.state)}</span></td>
-      <td>${["scheduled", "active"].includes(d.state) ? `<button type="button" class="btn btn-ghost" data-dh="dlcancel" data-id="${esc(String(d.id))}">إلغاء</button>` : ""}</td></tr>`).join("")}</tbody></table></div>` : dhEmpty("لا تفويضات جارية أو حديثة.")}`; }
 function dhTabLog(){ if (!DH.log) return `<div class="loading">جارٍ تحميل السجل…</div>`;
   const W = dhNz(DH.logQ).split(/\s+/).filter(Boolean);
   const L = DH.log.filter(r => { const hay = dhNz([dhName(r.target), whoName(r.actor), DH_ACT[r.action], dhKeyLabel(r.perm || ""), r.reason].join(" ")); return W.every(w => hay.includes(w)); });

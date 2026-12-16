@@ -1,7 +1,6 @@
 /* ================= v9.1: comments & private notes ================= */
 TITLES.mine = "ملاحظاتي الخاصة";
 S.cm = []; S.mine = [];
-const CM_T = { act:"acts", kh:"khatibs", note:"notes", mos:"mosques", doc:"docs" };
 function cmTarget(tbl, row){
   if (tbl === "acts") { const e = S.byId.get(row); return { l:e ? `النشاط رقم ${e.n}` : "نشاط محذوف", open:e ? `act:${row}` : "" }; }
   if (tbl === "khatibs") { const k = S.khatibs.get(row); return { l:k ? `خطيب ${k.mosque || ""}` : "خطيب محذوف", open:k ? `kh:${row}` : "" }; }

@@ -1,8 +1,6 @@
 /* ================= v27: «هل الوقت متاح؟»، instant availability check for any date / time / mosque / lecturer ================= */
 Object.assign(TITLES, { avail:"هل الوقت متاح؟" });
 S.av = { date:TODAY, time:"بعد صلاة المغرب", from:"", to:"", mos:"", lect:"", comm:"", weeks:"1" }; // a single date، no repetition
-const AV_SLOTS = [...SLOTS.filter(s => s !== "بين المغرب والعشاء"), "وقت محدد…"];
-const mmToT = m => `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`;
 const avSlot = () => S.av.time === "وقت محدد…" ? (S.av.from && S.av.to ? (() => { const [a, b] = [S.av.from, S.av.to].map(t => +t.slice(0, 2) * 60 + +t.slice(3, 5)); return b > a ? [a, b] : null; })() : null) : slot(S.av.time);
 const mosLabel = m => `مسجد ${m.name}${m.area ? "، " + m.area : ""}`;
 const avMosAll = () => { const q = nkey(S.av.mos); if (!q) return []; const ex = S.mosques.filter(m => nkey(mosLabel(m)) === q); if (ex.length) return ex;

@@ -43,7 +43,6 @@ document.addEventListener("click", ev => { const t = ev.target.closest && ev.tar
 /* ---- نسخ الكتاب من القائمة بلا فتح الطلب ---- */
 const LT353 = ["جديد", "تجديد", "نشاط غير مسجل"];
 const lt353Ok = r => LT353.includes(r?.data?.kind || "جديد") && !["معتمد", "مرفوض", "مكتمل", "ملغى"].includes(r.status);
-{ const _v = vInbox; vInbox = function(){ let h = _v(); for (const r of S.reqs) if (lt353Ok(r)) h = h.replace(`data-rq="${r.id}"><div class="rq-h">`, `data-rq="${r.id}"><div class="rq-h"><span class="rq-dq lt353" role="button" tabindex="0" data-lt353="${esc(r.id)}">نسخ الكتاب</span>`); return h; }; }
 const lt353Hit = ev => { const t = ev.target.closest && ev.target.closest("[data-lt353]"); if (!t) return; ev.preventDefault(); ev.stopPropagation();
   const r = S.reqs.find(x => x.id === t.dataset.lt353), L = r ? lt339For(r, lt339Data(r)) : [];
   if (!L.length) return toast("لا أنشطة في الطلب، افتحه وأضف النشاط أولًا");

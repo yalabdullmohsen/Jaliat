@@ -152,12 +152,6 @@ hookOn("afterRender:chain", function(v){ if (v !== "copilot") return;
   const inp = $("#ms-in-q"); if (inp) { inp.addEventListener("input", () => { inp.style.height = "auto"; inp.style.height = Math.min(200, inp.scrollHeight) + "px"; }); if (matchMedia("(min-width:901px)").matches) inp.focus(); }
   if (MS.chat.length) msScroll(); }, "add6:ar1");
 
-function msAdminBox(q){
-  const box = $("#ms-pick"); if (!box) return;
-  box.innerHTML = `<div class="check warn" style="display:grid;gap:10px"><b>الرد داخل النظام بانتظار موافقة تقنية المعلومات (مرة واحدة)</b>
-    <span>دخولك بحساب Microsoft 365 وملفاتك تعمل الآن داخل النظام. أما إجابات Copilot نفسها فتشترط مايكروسوفت أن يوافق مدير الوزارة عليها مرة واحدة. حتى ذلك الحين أرسل سؤالك لـ Copilot بضغطة:</span>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-primary" id="ms-fallback">${icon("i-spark")} أرسل السؤال إلى Copilot</button><button type="button" class="btn" id="ms-consent-copy">نسخ رابط موافقة المدير</button></div></div>`;
-}
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return;
   if (t.id === "ms-fallback") { let q = MS.pendingQ || $("#ms-in-q")?.value || ""; if (MS.files.length) q += "\n\nاستخدم هذه الملفات:\n" + MS.files.map(f => f.url).join("\n"); cpAsk(q, cpNeedsData(q)); }
 });

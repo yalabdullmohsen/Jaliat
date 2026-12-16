@@ -5,12 +5,6 @@ const UNREG_KIND = "نشاط غير مسجل";
 const isUnreg = r => r?.data?.kind === UNREG_KIND;
 RQ_KC[UNREG_KIND] = "warn";
 
-const _vInbox86 = vInbox;
-vInbox = function(){ let h = _vInbox86();
-  for (const r of S.reqs) { if (!isUnreg(r)) continue;
-    // وسم add42 العام («نشاط غير مسجل») داخل بطاقة هذا الطلب نفسها يصير وسمًا صريحًا
-    h = h.replace(new RegExp(`(data-rq="${r.id}">[\\s\\S]*?)<span class="chip warn">${UNREG_KIND}</span>`), `$1<span class="chip warn" title="نشاط قائم في المسجد غير مسجل في النظام">قائم · ${esc(UNREG_KIND)}</span>`); }
-  return h; };
 
 const _reqForm86 = reqForm;
 reqForm = async function(id){ await _reqForm86(id); const r = S.reqs.find(x => x.id === id); if (!isUnreg(r)) return;

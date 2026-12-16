@@ -34,11 +34,6 @@ ibCollect = function(...a){ const L = _ibCollect356(...a); if (!RCD.head || !Arr
 
 /* ---------- رقم الطلب: بحث ---------- */
 const rqQ = v => String(v || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).trim(), rqQn = v => (/^(?:ط|طلب)?\s*[-–]?\s*(\d{1,6})$/.exec(rqQ(v)) || [])[1] || "";
-const _vInbox356 = vInbox;
-vInbox = function(){ const q = S.f.rqq || "", bar = `<div class="toolbar rq-q"><input class="f" id="rqq" type="search" autocomplete="off" placeholder="ابحث برقم الطلب (ط-30) أو المنسق أو المسجد" aria-label="بحث في الطلبات" value="${esc(q)}"></div>`; if (!q.trim()) return bar + _vInbox356();
-  const n = rqQn(q), k = nkey(q), keep = S.reqs, t = S.f.rqt, g = S.f.rqk, c = S.f.rqc;
-  S.reqs = keep.filter(r => n ? String(r.no) === n : qhas([rqNo(r), r.data?.subj, r.data?.comm, r.data?.coord, r.data?.org, r.data?.phone, r.data?.doc, r.data?.kind, ...(r.data?.acts || []).flatMap(a => [a.mosRaw, mosBy[a.mosque]?.name, a.mosque, a.lect, a.sub, a.title])].filter(Boolean).join(" "), k)); S.f.rqt = "all"; S.f.rqk = ""; S.f.rqc = "";
-  try { return bar + _vInbox356(); } finally { S.reqs = keep; S.f.rqt = t; S.f.rqk = g; S.f.rqc = c; } };
 document.addEventListener("input", ev => { if (ev.target.id !== "rqq") return; S.f.rqq = ev.target.value; clearTimeout(window.__rqqT); window.__rqqT = setTimeout(() => { render(); const e = $("#rqq"); if (e) { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } }, 250); });
 document.addEventListener("keydown", ev => { if (ev.key !== "Enter" || ev.target.id !== "rqq") return; const n = rqQn(ev.target.value), r = n && (S.reqs || []).find(x => String(x.no) === n); if (r) { ev.preventDefault(); reqForm(r.id); } });
 

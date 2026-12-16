@@ -14,11 +14,6 @@ reqForm = async function(id){ await _reqForm53(id); const { data } = await sb.rp
 /* ---------- delay indicator on incoming requests ---------- */
 const OPEN_ST = s => !["معتمد", "مرفوض", "مكتمل", "ملغى"].includes(s);
 const rqAge = r => Math.floor((Date.now() - new Date(r.created_at)) / 864e5);
-const _vInbox53 = vInbox;
-vInbox = function(){ let h = _vInbox53();
-  for (const r of S.reqs) { if (!OPEN_ST(r.status) || !r.created_at) continue; const d = rqAge(r);
-    h = h.replace(`data-rq="${r.id}"><div class="rq-h">`, `data-rq="${r.id}"><div class="rq-h"><span class="chip ${d > 10 ? "bad" : d > 5 ? "warn" : ""}" title="منذ وصول الطلب">${arAgoDays(d)}</span>`); }
-  return h; };
 hookOn("priorities", P0 => { const P = P0; const L = S.reqs.filter(r => OPEN_ST(r.status) && r.created_at && rqAge(r) > 5);
   if (L.length && S.canWrite) P.push({ w:91, k:"bad", t:`${arCount(L.length, "طلب", { tail:"منسق" })} تجاوز 5 أيام دون إنجاز`, s:L.slice(0, 2).map(r => (r.data?.comm || r.data?.org || "طلب") + " منذ " + arCount(rqAge(r), "يوم", { acc:1 })).join(" · "), act:{ go:"inbox", l:"الطلبات" } });
   return P.sort((a, b) => b.w - a.w); }, "add43:_prio53");

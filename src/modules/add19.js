@@ -3,7 +3,6 @@ Object.assign(TITLES, { whatsapp:"واتساب القسم" });
 S.waMsgs = []; S.waCfg = { on:false }; S.waAdmin = null;
 const waKey = p => String(p || "").replace(/[^\d]/g, "").replace(/^00/, "").replace(/^(\d{8})$/, "965$1");
 async function loadWa(){ S.waCfg = { on:false }; } /* Cloud API set aside: WhatsApp Web inside «إنجاز» replaces it، no server round-trip */
-let waCh = null;
 function liveWa(){}
 const waThreads = () => { const m = new Map(); for (const x of S.waMsgs) { const k = waKey(x.phone); if (!m.has(k)) m.set(k, { phone:k, name:"", last:x, n:0, unread:0 }); const t = m.get(k); if (!t.name && x.name) t.name = x.name; t.n++; } return [...m.values()]; };
 const waWho = k => { const c = S.coords.find(c => waKey(c.phone) === k); return c ? `${c.name}${c.comm ? "، " + c.comm : ""}` : ""; };

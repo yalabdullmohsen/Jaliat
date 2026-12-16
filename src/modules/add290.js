@@ -95,7 +95,6 @@ const IA_INTENTS = [
   { id:"wq_expiring", t:"موافقات تنتهي قريبًا", w:{ approval:3, renew:2 }, min:5, ex:"الموافقات اللي تنتهي قريب" },
   { id:"wq_cond", t:"شروط الموافقة", w:{ cond:3, approval:1 }, min:3, ex:"شنو شروط هذه الموافقة؟" },
 ];
-const IA_ROUTES = { data:"بيانات إنجاز", kb:"قاعدة المعرفة", copilot:"Microsoft Copilot (انتقال)", draft:"مسودة إجراء", help:"مساعد إنجاز" };
 /* التوجيه: يعيد { route, intent, score, kind } */
 function iaRoute(text, o){ o = o || {}; const c = iaConcepts(text), n = iaNorm(text);
   if (!n) return { route:"help", intent:"", score:0 };

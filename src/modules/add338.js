@@ -15,10 +15,6 @@ function wqtKind(el){
   if (c.contains("wq-list") || (c.contains("toolbar") && c.contains("fx-skip"))) return "list";
   return "";
 }
-function wqtCount(view, k){
-  if (k === "list") { const n = view.querySelectorAll(".wq-list [data-wqid], .wq-list .wq-it, .wq-list article").length; return n || ""; }
-  return "";
-}
 function wqtApply(){
   const view = $("#view"); if (!view || S.view !== "watheqa") return;
   [...view.children].forEach(el => { const k = wqtKind(el); if (k) el.dataset.wqt = k; });

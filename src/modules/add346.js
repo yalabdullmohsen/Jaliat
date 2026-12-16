@@ -59,17 +59,4 @@ render = function(){ if (S.view !== "sent") return _render346.apply(this, argume
   $("#view").innerHTML = `<div class="seg rq346"><button type="button" data-snt="" class="${S.f.snt === "m" ? "" : "on"}">كل المؤكدة</button><button type="button" data-snt="m" class="${S.f.snt === "m" ? "on" : ""}">أكّدتها أنا <span class="num">${esc(nM)}</span></button></div><div class="check"><b>المعاملات اللي أكّدها الموظفون وما زالت قيد العمل</b><span>المنسق يرى في البوابة «جاري عمل اللازم». عند الإنجاز تخرج من هنا تلقائيًا.</span></div>` + sent346Body();
   if (typeof afterRender === "function") afterRender("sent"); };
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-sent346open]"); if (!t) return; ev.preventDefault(); openLink("#req:" + t.dataset.sent346open); });
-/* v373: خانة «المؤكدة» في «طلبات المنسقين» + «أكّدتها أنا»، وعلامة «مؤكد» على كل طلب مؤكد */
-function sent346By(r){ const a = r.data?.ack || {}; const nm = SENT346_MINE(r) ? "أنا" : String(pname(a.by) || "").replace(/^—$/, ""); return nm ? " · " + nm : ""; }
-const _vInbox346 = vInbox;
-vInbox = function(){ const all = S.reqs || [], f = S.f.rqc || "";
-  if (f) S.reqs = all.filter(r => SENT346_REQ(r) && (f === "c" || SENT346_MINE(r)));
-  let h; try { h = _vInbox346(); } finally { S.reqs = all; }
-  for (const r of all) { if (!SENT346_REQ(r)) continue; const a = r.data?.ack || {};
-    h = h.replace(`data-rq="${r.id}"><div class="rq-h">`, `data-rq="${r.id}"><div class="rq-h"><span class="chip ok" title="${esc(a.at ? fmtTime(a.at) : "")}">✓ مؤكد${esc(sent346By(r))}</span>`); }
-  const nC = all.filter(SENT346_REQ).length, nM = all.filter(r => SENT346_REQ(r) && SENT346_MINE(r)).length;
-  const bar = `<div class="seg rq346"><button type="button" data-rqc="" class="${f ? "" : "on"}">كل الطلبات</button><button type="button" data-rqc="c" class="${f === "c" ? "on" : ""}">المؤكدة <span class="num">${esc(nC)}</span></button><button type="button" data-rqc="m" class="${f === "m" ? "on" : ""}">أكّدتها أنا <span class="num">${esc(nM)}</span></button></div>`
-    + (f && !(f === "c" ? nC : nM) ? `<div class="empty">لا توجد طلبات ${f === "m" ? "أكّدتها أنت" : "مؤكدة"} قيد العمل.</div>` : "");
-  const j = h.indexOf('<div class="toolbar">'); return j < 0 ? bar + h : h.slice(0, j) + bar + h.slice(j); };
-document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-rqc]"); if (!t) return; S.f.rqc = t.dataset.rqc; render(); });
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-snt]"); if (!t) return; S.f.snt = t.dataset.snt; render(); });

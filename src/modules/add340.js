@@ -66,10 +66,6 @@ document.addEventListener("click", async ev => { const t = ev.target.closest && 
   if (t.dataset.rf340 === "ack") { t.disabled = true; await rqAck(""); } });
 document.addEventListener("change", ev => { const s = ev.target.closest && ev.target.closest("[data-rf340own]"); if (!s || !s.value || !S.form?.id) return; rq340SetOwner(S.form.id, s.value); });
 
-/* بطاقات الطلبات: المسؤول عن كل طلب */
-const _vInbox340 = vInbox;
-vInbox = function(){ let h = _vInbox340(); for (const r of S.reqs || []) { const o = rq340Owner(r); if (!o) continue;
-  h = h.replace(`data-rq="${r.id}"><div class="rq-h">`, `data-rq="${r.id}"><div class="rq-h"><span class="chip rq-own">المسؤول: ${esc(pname(o.id) || "")}</span>`); } return h; };
 
 /* صندوق عملي: الطلبات المسندة إليّ */
 if (typeof ibCollect === "function") {

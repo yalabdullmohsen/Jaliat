@@ -4,12 +4,6 @@ async function crLoad(){ const { data } = await sb.from("coord_reports").select(
 hookOn("boot9", () => { crLoad().then(() => { if ($("#drawer").hidden && ["home", "portal"].includes(S.view)) render(); }); }, "add42:_boot9s50");
 const RQ_KC = { "تجديد":"ok", "تعديل":"warn", "إيقاف":"bad", "تحديث بيانات":"warn", "استفسار":"" };
 
-/* inbox: show request kind on each card */
-const _vInbox50 = vInbox;
-vInbox = function(){ let h = _vInbox50();
-  for (const r of S.reqs) { const k = r.data?.kind; if (!k || k === "جديد") continue;
-    h = h.replace(`data-rq="${r.id}"><div class="rq-h">`, `data-rq="${r.id}"><div class="rq-h"><span class="chip ${RQ_KC[k] ?? ""}">${esc(k)}</span>`); }
-  return h; };
 
 /* request drawer: kind, linked activity, team update, and a reply that the coordinator sees in the portal */
 const _reqForm50 = reqForm;
@@ -48,8 +42,6 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
 const _reqForm50b = reqForm;
 reqForm = async function(id){ await _reqForm50b(id); const r = S.reqs.find(x => x.id === id), b = r?.data?.by; if (!b) return; const h = $("#rq-org")?.closest(".g2");
   if (h) h.insertAdjacentHTML("beforebegin", `<div class="check"><b>قدّمه عبر البوابة: ${esc(b.name)}</b><span>${b.role === "نائب" ? "نائب المنسق" : "المنسق"}</span></div>`); };
-const _vInbox50b = vInbox;
-vInbox = function(){ let h = _vInbox50b(); for (const r of S.reqs) { const b = r.data?.by; if (b?.role === "نائب") h = h.replace(`data-rq="${r.id}"><div class="rq-h">`, `data-rq="${r.id}"><div class="rq-h"><span class="chip">النائب</span>`); } return h; };
 
 
 /* staff open any community's portal directly (no coordinator account needed) */

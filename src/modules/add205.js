@@ -16,7 +16,6 @@ effAct = function(id, a){
   const e = _effAct205(id, a); if (isHallMos(a.mosque)) { const h = hallBy[hallOfMos(a.mosque)]; if (h) { e.mosName = hallName(h.id); e.area = h.venue; } }
   return e; };
 
-const ndHM = m => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 function ndToggle(){ const nd = S.form?.kind === "act" && S.form.type === NADWA;
   const mosRow = $("#f-mos")?.closest(".two"), box = $("#f-nd"); if (!mosRow || !box) return;
   mosRow.hidden = nd; box.hidden = !nd; const nm = $("#newmos"); if (nm && nd) nm.hidden = true;

@@ -1,6 +1,5 @@
 /* ================= v34: one community per coordinator، distribute the old shared groups in one tap per approval ================= */
 const pendingComms = () => S.comms.filter(c => c.pending);
-const isPending = name => S.comms.some(c => c.pending && c.name === name);
 function splitItems(){ const out = [];
   for (const g of pendingComms()) {
     const docs = S.docs.filter(d => d.comm === g.name).map(d => ({ kind:"doc", key:d.no, g, title:`موافقة ${d.no}`, sub:d.subj || "", acts:S.E.filter(e => e.doc === d.no) }));
