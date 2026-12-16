@@ -1,0 +1,6 @@
+/* v398: خطباء المنسق، واقتراح المنسق */
+.cf-all{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid var(--color-border-subtle)}
+.cf-s{display:grid;gap:6px}.cf-s .btn{display:grid;gap:2px;height:auto;min-height:44px;padding:8px 12px;text-align:start;white-space:normal;justify-items:start;justify-content:start}
+.ca-r{align-content:start}
+.cf-w{grid-column:2/-1;display:flex;gap:6px;flex-wrap:wrap}.corow .cf-w .pa-b{margin:0;min-height:32px;padding:4px 12px}
+.cf-x{cursor:default}
