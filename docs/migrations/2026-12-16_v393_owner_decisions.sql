@@ -1,4 +1,4 @@
--- PROPOSED: لم يُطبَّق على الإنتاج بعد (16/12/2026). توقف التطبيق بانتظار تأكيد يوسف في أداة Supabase. دالة rec-audio-clean منشورة ولا يستدعيها شيء حتى يُطبَّق.
+-- طُبّق على الإنتاج 16/12/2026 بموافقة يوسف (12:46).
 -- v393 (16/12/2026): قرارات يوسف على أسئلة الدليل (26 قرارًا). هنا ما يحتاج القاعدة؛ والبقية في الواجهة أو قائمة من قبل.
 
 /* س8: انتهت الموافقة ولم تصل الجديدة: رئيس القسم يقرر الاستمرار المؤقت حتى تاريخ، أو الإيقاف. القرار في data.ext ولا يكتبه غيره */
@@ -23,14 +23,13 @@ begin
   if new.data->'ext' is distinct from o and coalesce(current_setting('app.ext_ok', true), '') <> '1' then
     new.data := case when o is null then new.data - 'ext' else jsonb_set(new.data, '{ext}', o) end; end if;
   return new; end $f$;
-drop trigger if exists a_ext_guard on public.acts;
-create trigger a_ext_guard before insert or update of data on public.acts for each row execute function private.acts_ext_guard();
+create or replace trigger a_ext_guard before insert or update of data on public.acts for each row execute function private.acts_ext_guard();
 create or replace function public.act_ext_set(p_acts text[], p_until date, p_note text default null) returns jsonb language plpgsql security definer set search_path to 'pg_catalog', 'public' as $f$
 declare r acts; n int := 0; t date := (now() at time zone 'Asia/Kuwait')::date; cm text; ds text := public.cur_dept();
 begin
   if not (coalesce(public.is_dept_head(ds), false) or coalesce(public.is_owner(), false)) then raise exception 'القرار لرئيس القسم' using errcode = '42501'; end if;
   if p_until is not null and (p_until < t or p_until > t + 92) then raise exception 'اختر تاريخًا خلال ثلاثة أشهر من اليوم'; end if;
-  if cardinality(p_acts) not between 1 and 60 then raise exception 'اختر الأنشطة'; end if;
+  if coalesce(cardinality(p_acts), 0) not between 1 and 60 then raise exception 'اختر الأنشطة'; end if;
   perform set_config('app.ext_ok', '1', true);
   for r in select * from acts where id = any(p_acts) and dept = ds and coalesce(data->>'status', '') not in ('ملغى', 'مؤجل') for update loop
     update acts set data = data || jsonb_build_object('ext', jsonb_strip_nulls(jsonb_build_object('until', p_until, 'stop', case when p_until is null then true end, 'by', auth.uid(), 'at', now(), 'note', nullif(left(btrim(coalesce(p_note, '')), 300), '')))) where id = r.id;
@@ -76,13 +75,7 @@ select private.fn_patch('public.subst_approve(uuid,text,text)', $a$  if r.status
 /* س20: التنبيه عند التأخر لرئيس القسم (المدد تبقى استرشادية: س19) */
 update public.sla_rules set esc_to = 'رئيس القسم' where esc_to = 'المدير';
 
-/* س22: التقرير الشهري إلزامي مع تذكير تلقائي: أيام 1 و5 و10 لمن لم يرسل تقرير الشهر السابق، ابتداءً من ديسمبر 2026 */
-create or replace function public.portal_creport_remind() returns jsonb language plpgsql security definer set search_path to 'pg_catalog', 'public' as $f$
-declare ym text := to_char((now() at time zone 'Asia/Kuwait')::date - interval '1 month', 'YYYY-MM'); c text; n int := 0;
-begin if ym < '2026-12' then return jsonb_build_object('skip', ym); end if;
-  for c in select distinct a.comm from portal_accounts a where a.active and a.role in ('منسق', 'نائب') and a.dept = 'com_m' and not exists (select 1 from coord_reports r where r.comm = a.comm and r.period = ym) loop
-    perform public.portal_notify(c, 'التقرير الشهري مطلوب', 'لم يصل تقرير شهر ' || substr(ym, 6, 2) || '/' || substr(ym, 1, 4) || '. أرسله من «المراسلات» ثم «التقرير».'); n := n + 1; end loop;
-  return jsonb_build_object('month', ym, 'comms', n); end $f$;
+/* س22: أُلغي التقرير الشهري للمنسقين بأمر يوسف 12:46، فلا تذكير */
 
 /* س16: يُحذف ملف الصوت بعد 6 أشهر من التسجيل، ويبقى السجل والترجمة والملخص */
 create or replace function public.rec_audio_due(p_limit int default 100) returns table(path text) language sql stable security definer set search_path to 'pg_catalog', 'public' as $f$
@@ -94,8 +87,7 @@ declare n int; begin update sermon_recs r set proof = coalesce(r.proof, '{}') ||
 create or replace function private.rec_audio_tick() returns int language plpgsql security definer set search_path to 'pg_catalog', 'public' as $f$
 declare n int; begin select count(*) into n from public.rec_audio_due(100); if n > 0 then perform net.http_post(url := 'https://nybuospfwbbtejvjivhd.supabase.co/functions/v1/rec-audio-clean', body := '{}'::jsonb, headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-key', (select v from public.app_secrets where k = 'wq_att_cron')), timeout_milliseconds := 60000); end if; return n; end $f$;
 
-revoke all on function public.act_ext_set(text[], date, text), public.rec_ref_decide(uuid, boolean, text), public.portal_creport_remind(), public.rec_audio_due(int), public.rec_audio_done(text[]) from public, anon, authenticated;
+revoke all on function public.act_ext_set(text[], date, text), public.rec_ref_decide(uuid, boolean, text), public.rec_audio_due(int), public.rec_audio_done(text[]) from public, anon, authenticated;
 grant execute on function public.act_ext_set(text[], date, text), public.rec_ref_decide(uuid, boolean, text) to authenticated;
 grant execute on function public.rec_audio_due(int), public.rec_audio_done(text[]) to service_role;
-select cron.schedule('portal-creport-remind', '10 6 1,5,10 * *', 'select public.portal_creport_remind()');
 select cron.schedule('jaliyat-rec-audio', '25 1 * * *', 'select private.rec_audio_tick()');

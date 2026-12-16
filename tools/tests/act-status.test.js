@@ -112,3 +112,10 @@ test("النشاط لا يبقى جاريًا بعد انتهاء موافقته
   const a = f("a", { status:"مجدول", doc:"X1", end:"2027-06-01" }), b = f("b", { status:"مجدول", doc:"X2", end:"2026-12-01" }), c = f("c", { status:"مجدول", doc:"X2" });
   assert.deepEqual([a.st, a.end, a.now], ["منتهٍ", "2026-12-10", false]); assert.deepEqual([b.st, b.now], ["منتهٍ", false]); assert.deepEqual([c.st, c.now], ["جارٍ", true]);
 });
+
+/* v396: قرار رئيس القسم بالاستمرار المؤقت؛ يطابق act_effective_core بعد ترحيل v393_owner_decisions */
+test("الاستمرار المؤقت ext.until يمد النشاط بعد نهاية موافقته، والإيقاف لا يغيّر النهاية", () => {
+  const src = cut(base, "function effAct(id, a){", "function sameLect("), f = a => new Function("docBy", "mosBy", "TODAY", "WARN_DAYS", "diffDays", "slot", "lectNames", src + "; return effAct;")({ D:{ start:"2026-06-01", end:"2026-12-01" } }, {}, "2026-12-16", 30, (x, y) => Math.round((new Date(y) - new Date(x)) / 864e5), () => null, () => [])("i", a);
+  assert.equal(f({ doc:"D", status:"مجدول" }).st, "منتهٍ"); assert.equal(f({ doc:"D", status:"مجدول", ext:{ until:"2027-01-10" } }).st, "ينتهي قريباً"); assert.equal(f({ doc:"D", status:"مجدول", ext:{ stop:true } }).st, "منتهٍ");
+});
+

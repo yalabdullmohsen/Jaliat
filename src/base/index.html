@@ -442,7 +442,7 @@ function derive(){
 }
 function effAct(id, a){
   const d = docBy[a.doc], m = mosBy[a.mosque];
-  const start = a.start || d?.start || "", own = a.end || "", lim = d?.end || "", end = own && lim ? (own < lim ? own : lim) : own || lim;   /* v388: النشاط ينتهي بانتهاء موافقته ولو كُتبت له نهاية أبعد */
+  const start = a.start || d?.start || "", own = a.end || "", lim = d?.end || "", end0 = own && lim ? (own < lim ? own : lim) : own || lim, ext = a.ext?.until || "", end = ext > end0 ? ext : end0;   /* v388: النشاط ينتهي بانتهاء موافقته ولو كُتبت له نهاية أبعد */
   let st;
   if (["ملغى","مؤجل","مكتمل"].includes(a.status)) st = a.status;
   else if (!start || !end) st = "بلا تاريخ";

@@ -27,6 +27,8 @@ const DAY = n => new Date(Date.now() + n * 864e5 + 108e5).toISOString().slice(0,
     await p.goto(`${base}/portal.html#s=11111111-1111-1111-1111-111111111111`); await T(1500); await p.evaluate(() => { document.getElementById("tg")?.remove(); tab = "home"; draw(); }); await T(600); await shot("home");
     const R = await p.$$eval('[data-ra="نعم"]', L => L.map(x => x.dataset.no)); ok(R.join() === "3", `${tag}: أزرار التجديد: ${R}`);
     const tx = await p.$eval(".ph-todo", x => x.innerText); ok(/مسجد النور/.test(tx) && !/مسجد (مغطى|مجدد)/.test(tx), `${tag}: «ما ينتظرك» فيه درس مغطى: ${tx}`);
+    ok(!(await p.evaluate(() => [...document.querySelectorAll("button,h2,b")].some(x => /التقرير الشهري/.test(x.textContent)))), `${tag}: التقرير الشهري ظاهر`);
+    await p.evaluate(() => { tab = "msg"; sub.msg = "rep"; draw(); }); await T(600); await shot("rep"); ok(await p.evaluate(() => !document.querySelector('[data-form="rep"],[data-srmode]') && !document.getElementById("rep") && !!document.querySelector("[data-srstart],.sr")), `${tag}: تقرير الخطبة لا يظهر`);
     await p.evaluate(() => { tab = "new"; kind = "تجديد"; draw(); }); await T(); ok((await p.$$eval("#ren option", L => L.map(x => x.value))).join() === ",3", `${tag}: قائمة التجديد`);
     await p.selectOption("#ren", "3"); await T(); ok((await p.$$eval('[data-k="mosRaw"]', L => L.map(x => x.value))).join() === "مسجد النور" && await p.$eval('[data-k="lect"]', x => x.value) === "محاضر أول" && await p.$eval("#ren", x => x.value) === "3", `${tag}: التعبئة من الموافقة`); await shot("new");
     ok(await p.$eval("#ren-n", x => getComputedStyle(x).display !== "none" && x.innerText.length > 20), `${tag}: الشرح مخفي`);

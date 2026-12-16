@@ -1158,5 +1158,7 @@
 "لهذا الرقم حساب، ادخل برمزك السري": "This number already has an account. Sign in with your PIN",
 "رقم الهاتف أو الرمز غير صحيح": "Incorrect phone number or PIN",
 "لا يوجد حساب تسجيل بهذا الرقم، أنشئ حسابك أولًا": "No recording account for this number. Create your account first",
-"وصلت إلى حد التسجيلات اليوم، حاول غدًا": "You have reached today's recording limit. Try again tomorrow"
+"وصلت إلى حد التسجيلات اليوم، حاول غدًا": "You have reached today's recording limit. Try again tomorrow",
+"مراسلة": "Message",
+"التسجيل": "Recording"
 }

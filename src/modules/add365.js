@@ -19,3 +19,36 @@ document.addEventListener("click", ev => { const t = ev.target.closest && ev.tar
   const _s = saveList; saveList = async function(){ if (S.form?.conf?.ref !== "coords") return _s(); const i = S.form.i, o = i >= 0 ? S.coords[i] : {}, v = k => ($("#l-" + k)?.value || "").trim(), doc = v("doc");
     const ch = i < 0 || ["name", "comm", "role"].some(k => v(k) !== String(o[k] || "").trim()); if (ch && (!doc || (i >= 0 && doc === (o.doc || "")))) { toast(i < 0 ? "اكتب رقم كتاب تعيين المنسق" : "اكتب رقم كتاب التغيير الجديد"); return void $("#l-doc")?.focus(); }
     const C = S.form.conf; if (!C.fields.some(f => f[0] === "doc")) C.fields.push(["doc", "رقم الكتاب"]); return _s(); }; }
+
+/* ================= v396: بقية القرارات (القاعدة: 2026-12-16_v393_owner_decisions) ================= */
+const dcHead = () => RCD.head || isOwner();
+const dcErr = (e, t) => toast(/[؀-ۿ]/.test(e?.message || "") ? e.message : t);
+/* س8: انتهت الموافقة ولم تصل الجديدة: رئيس القسم يقرر الاستمرار المؤقت أو الإيقاف */
+const extTx = e => e.ext?.until ? `يستمر مؤقتًا حتى ${fmt(e.ext.until)} بقرار رئيس القسم` : e.ext?.stop ? "موقوف بقرار رئيس القسم حتى تصل الموافقة" : "";
+{ const _c = rtCard; rtCard = function(kind, x){ const h = _c(kind, x); if (kind !== "expired" || !x.acts.length) return h; const no = x.d.no, now = [...new Set(x.acts.map(extTx))].join("، ");
+  return h.replace('<div class="rt-more">', `<div class="check dc-x"><b>${esc(now || "بانتظار قرار رئيس القسم")}</b>` + (dcHead() ? `<div class="dc-a"><input type="date" class="f" id="${esc("dc-" + no)}" aria-label="يستمر حتى" min="${esc(TODAY)}" max="${esc(addDays(TODAY, 92))}" value="${esc(addDays(TODAY, 30))}"><button type="button" class="btn btn-ok" data-dcext="${esc(no)}">يستمر مؤقتًا</button><button type="button" class="btn btn-ghost bad-t" data-dcstop="${esc(no)}">إيقاف</button></div>` : "") + `</div><div class="rt-more">`); }; }
+/* س13 وس14: تسجيل خارج المسجد أو متكرر بلا موقع */
+const refPend = () => S.srecs.filter(r => r.proof?.ref && !r.proof.ref_dec && !r.proof.withdrawn);
+const refTx = p => p.ref === "out" ? `خارج المسجد، يبعد نحو ${glTx(p.ref_m || 0)}` : `التسجيل رقم ${p.ref_n || 3} بلا موقع خلال 90 يومًا`;
+{ const _v = vSermRec; vSermRec = function(){ const L = refPend(); if (!L.length) return _v();
+  return `<section class="panel dc-r"><div class="panel-h"><h3>تسجيلات أُحيلت إلى رئيس القسم</h3><span class="chip warn">${esc(String(L.length))}</span></div>` + L.map(r => `<article class="sw-r"><div class="sw-m"><b>${esc([r.khatib, r.mosque].filter(Boolean).join(" · "))}</b><span>${esc(refTx(r.proof))}</span><span class="s">${esc([r.kind === "lesson" ? "درس" : "خطبة", fmt(r.fri), r.comm].filter(Boolean).join(" · "))}</span></div>` +
+    (dcHead() ? `<div class="sw-a"><button type="button" class="btn btn-ok" data-dcok="${esc(r.id)}">يُحتسب</button><button type="button" class="btn btn-ghost bad-t" data-dcno="${esc(r.id)}">لا يُحتسب</button></div>` : `<div class="sw-a"><span class="chip warn">بانتظار رئيس القسم</span></div>`) + `</article>`).join("") + `</section>` + _v(); }; }
+IB_K.recref = "تسجيل مُحال"; { const _i = ibCollect; ibCollect = function(...a){ const L = _i(...a); if (!RCD.head || !Array.isArray(L)) return L;
+  for (const r of refPend()) L.push({ base:2, k:"recref", id:r.id, key:"recref:" + r.id, t:`تسجيل يحتاج قرارك: ${r.khatib || ""}`, s:[refTx(r.proof), r.mosque || ""], due:"", at:r.created_at, one:true, open:() => go("sermrec"), q:{ l:"مراجعة وقرار", run:() => go("sermrec") } }); return L; }; }
+hookOn("afterRender:chain", function(v){ if (v !== "sermrec") return; for (const r of S.srecs) { const p = r.proof || {}, b = document.getElementById("sra-" + r.id); if (!b) continue;
+  if (p.audio_gone) b.innerHTML = `<span class="s">${esc("حُذف ملف الصوت بعد 6 أشهر، وبقي السجل والترجمة")}</span>`;
+  if (p.ref_dec && !b.querySelector(".dc-c")) b.insertAdjacentHTML("beforeend", `<span class="chip dc-c ${p.ref_dec.ok ? "ok" : "bad"}">${p.ref_dec.ok ? "احتسبه رئيس القسم" : "لم يحتسبه رئيس القسم"}</span>`); } }, "add365:recs");
+document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-dcext],[data-dcstop],[data-dcok],[data-dcno]"); if (!t || t.disabled) return; const D = t.dataset, no = D.dcext || D.dcstop, rec = D.dcok || D.dcno;
+  if (!t.dataset.sure) { t.dataset.sure = "1"; t.textContent = "اضغط مرة ثانية للتأكيد"; return; } t.disabled = true;
+  if (no) { const x = rtItems("expired").find(y => y.d.no === no), until = D.dcext ? document.getElementById("dc-" + no)?.value || null : null; if (!x || (D.dcext && !until)) { t.disabled = false; return toast("اختر التاريخ"); }
+    const { error } = await sb.rpc("act_ext_set", { p_acts:x.acts.map(e => e.id), p_until:until }); if (error) { t.disabled = false; return dcErr(error, "تعذّر حفظ القرار، حاول مرة أخرى"); }
+    for (const e of x.acts) { const a = S.acts.get(e.id); if (a) S.acts.set(e.id, { ...a, ext:until ? { until } : { stop:true } }); } derive(); render(); return toast(until ? "✓ يستمر النشاط مؤقتًا وأُبلغ المنسق" : "✓ أُوقف النشاط وأُبلغ المنسق"); }
+  const { error } = await sb.rpc("rec_ref_decide", { p_rec:rec, p_ok:!!D.dcok }); if (error) { t.disabled = false; return dcErr(error, "تعذّر حفظ القرار، حاول مرة أخرى"); } await srecLoad(); render(); toast("✓ حُفظ القرار وأُبلغ المنسق"); });
+/* س15: خطبة مسجلة في الكشف بلا تسجيل صوتي: تُراجع قبل الاعتماد، ابتداءً من الجمعة 18/12/2026. لا حذف ولا خصم تلقائي */
+const RM = { ym:"", L:[] };
+async function rmLoad(ym, a, z){ RM.ym = ym; RM.L = null; const { data, error } = await sb.from("sermon_recs").select("fri,mosque,proof").eq("kind", "sermon").gte("fri", a).lte("fri", z).limit(1000); if (error) return logErr("add365:rm", error); RM.L = data || []; if (S.view === "rewards" && $("#drawer").hidden) render(); }
+{ const _v = vRewards; vRewards = function(){ const h = _v(); if (!SR.loaded) return h; const [y, m] = srMonth(), F = fridays(y, m).filter(f => f >= "2026-12-18" && f < TODAY); if (!F.length) return h; const ym = F[0].slice(0, 7); if (RM.ym !== ym) { rmLoad(ym, F[0], F[F.length - 1]); return h; } if (!RM.L) return h;
+  const k = s => nkey(String(s || "").replace(/^مسجد\s+/, "")), ok = new Set(RM.L.filter(r => !r.proof?.withdrawn && r.proof?.ref_dec?.ok !== false).map(r => r.fri + "|" + k(r.mosque))), L = []; for (const [id, kh] of khList()) for (const f of F) if (SR.rows.has(f + "|" + id) && !ok.has(f + "|" + k(kh.mosque))) L.push([f, kh]);
+  if (!L.length) return h; return h + `<details class="panel dc-m"><summary><b>خطب في الكشف بلا تسجيل</b><span class="chip warn">${esc(String(L.length))}</span><span class="s">راجع مكافأتها قبل الاعتماد</span></summary>` + L.map(x => `<div class="sw-r"><div class="sw-m"><b>${esc(x[1].mosque || "")}</b><span class="s">${esc([x[1].pri, fmt(x[0])].filter(Boolean).join(" · "))}</span></div></div>`).join("") + `</details>`; }; }
+/* أُلغي التقرير الشهري للمنسقين (أمر يوسف 16/12/2026): لا تبويب ولا عدّاد له عند الموظف؛ أي تقرير قديم يبقى في القاعدة */
+{ const _v = vPortal; vPortal = function(){ if (["reps", "ana"].includes(S.f.pvt)) S.f.pvt = ""; return _v().replace(/<button type="button" class="[^"]*" data-pvt="(?:reps|ana)">[\s\S]*?<\/button>/g, ""); }; }

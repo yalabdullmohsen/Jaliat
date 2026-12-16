@@ -98,7 +98,7 @@ const SR = {
 if (typeof module !== "undefined") module.exports = SR;
 
 if (typeof window !== "undefined" && typeof vMsg === "function") {
-  const V = { mode: "sr", ctx: null, R: null, E: {}, busy: false, ld: false, msg: "" };
+  const V = { ctx: null, R: null, E: {}, busy: false, ld: false, msg: "" };
   const today = () => SR.iso(new Date());
   const comm = () => (I && I.comm) || "";
   const save = () => { if (V.R) SR.saveDraft(LS, comm(), V.R); };
@@ -181,7 +181,7 @@ if (typeof window !== "undefined" && typeof vMsg === "function") {
   async function loadCtx(force) { if (V.ld && !force) return; V.ld = true; const ck = "src:" + comm();
     try { const j = await rpc("portal_me_sreport_ctx", { p_s: S_ }); if (j && j.ok) { V.ctx = j; LS.s(ck, JSON.stringify(j)); } }
     catch (_) { try { V.ctx = V.ctx || JSON.parse(LS.g(ck) || "null"); } catch (__) { /* قيمة محفوظة تالفة: تبقى القيمة الافتراضية */ } }
-    if (((tab === "msg" && sub.msg === "rep" && V.mode === "sr") || tab === "home") && !document.activeElement?.closest?.(".sr")) redraw(); }
+    if (((tab === "msg" && sub.msg === "rep") || tab === "home") && !document.activeElement?.closest?.(".sr")) redraw(); }
   function redraw() { const y = scrollY; draw(); scrollTo(0, y); }
   function vSR() { if (!V.R) V.R = SR.loadDraft(LS, comm()); if (!V.ctx) loadCtx(); return V.R ? wizard() : home(); }
 
@@ -302,9 +302,7 @@ if (typeof window !== "undefined" && typeof vMsg === "function") {
     if (D.sraddsave) return addSave(D.sraddsave, b); }, true);
 
   const _vMsg = vMsg;
-  vMsg = function () { const h = _vMsg(); if (SH() || sub.msg !== "rep") return h; const i = h.indexOf('<form data-form="rep"'); if (i < 0) return h;
-    const top = h.slice(0, i), inner = '<div class="seg sr-mode">' + [["sr", _t("تقرير الخطبة")], ["mo", _t("التقرير الشهري")]].map(([k, t]) => '<button type="button" data-srmode="' + k + '" class="' + (V.mode === k ? "on" : "") + '">' + t + '</button>').join("") + '</div>';
-    return top + inner + (V.mode === "mo" ? h.slice(i) : vSR()); };
+  vMsg = function () { const h = _vMsg(); if (SH() || sub.msg !== "rep") return h; return h.replace('<div id="rep"></div>', () => vSR()); };
   const _vHome = vHome;
   vHome = function () { const h = _vHome(); if (SH()) return h + shMine(); const d = new Date().getDay(); if (d !== 5 && d !== 6) return h; if (!V.ctx) { loadCtx(); return h; }
     return SR.remindDue(today(), V.ctx.reports) && !V.R ? remindCard() + h : h; };
@@ -323,8 +321,7 @@ if (typeof window !== "undefined" && typeof vMsg === "function") {
     catch (x) { V.busy = false; V.msg = isNet(x) ? "تعذّر الاتصال. التقرير محفوظ مسودة على جهازك، أعد الإرسال عند عودة الشبكة." : (x.message || "تعذّر الإرسال"); redraw(); showErrs(false); } }
 
   document.addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b || !b.closest("#app")) return; const D = b.dataset;
-    if (D.srmode) { V.mode = D.srmode; return draw(); }
-    if (D.srstart !== undefined) { if (tab !== "msg" || sub.msg !== "rep") { tab = "msg"; sub.msg = "rep"; } V.mode = "sr"; V.R = V.R || SR.loadDraft(LS, comm()) || SR.blank(today()); save(); return draw(); }
+    if (D.srstart !== undefined) { if (tab !== "msg" || sub.msg !== "rep") { tab = "msg"; sub.msg = "rep"; } V.R = V.R || SR.loadDraft(LS, comm()) || SR.blank(today()); save(); return draw(); }
     if (D.srcopy) { const p = ((V.ctx && V.ctx.reports) || []).find(r => String(r.id) === D.srcopy); if (!p) return; V.R = SR.fromPrev(p, today()); V.E = {}; save(); return draw(); }
     if (!V.R || !b.closest(".sr")) return;
     if (D.srreset !== undefined) { if (D.sure !== "1") { D.sure = "1"; b.textContent = _t("اضغط للتأكيد: تُحذف المسودة"); return; } SR.clearDraft(LS, comm()); V.R = null; V.E = {}; V.msg = ""; FILES = []; return draw(); }
