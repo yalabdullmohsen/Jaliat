@@ -13,7 +13,7 @@
 :root #drawer textarea.f{min-height:88px;line-height:1.7}
 :root .f::placeholder{color:var(--color-text-subtle)}
 :root .f[aria-invalid="true"],:root .f.invalid{border-color:var(--color-danger);background:color-mix(in srgb,var(--color-danger-soft) 45%,var(--color-surface))}
-:root .fld-err,:root .tx-err{color:var(--color-danger);font-size:var(--fs-xs);font-weight:500;margin-top:3px}
+
 /* ---------- الدرج والنافذة: رأس ثابت وتذييل بأزرار موحّدة ---------- */
 :root #drawer .drawer-h{border-bottom:1px solid var(--color-border-subtle)}
 :root #drawer .drawer-h h3,:root #drawer .drawer-h b{font-size:var(--fs-lg);font-weight:700}

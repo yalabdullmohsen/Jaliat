@@ -22,4 +22,4 @@
 .tc340 .tc-chg .tc-b,.tc340 .tc-warn .tc-b{background:var(--color-warning-soft);color:var(--color-warning)}
 .tc340 .tc-dup .tc-b,.tc340 .tc-miss .tc-b{background:var(--color-danger-soft);color:var(--color-danger)}
 .tc340 .tc-n{margin:8px 0;color:var(--color-text-muted);font-size:var(--fs-sm)}
-.rq-own{background:var(--color-primary-soft);color:var(--color-primary-strong)}
+

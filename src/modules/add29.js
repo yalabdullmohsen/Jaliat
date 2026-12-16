@@ -21,7 +21,6 @@ function vFix(){
       : (K.map(({ c, i }) => `<button type="button" class="fx-i" data-fixco="${i}"><span class="fx-n">${ei("phone")}</span><span class="fx-t"><b>${esc(c.name)}</b><span>${esc(c.comm || "")} · ${esc(c.role || "")}</span></span><span class="fx-m"><i>رقم الهاتف</i></span></button>`).join("") || `<div class="fx-ok">✓ كل المنسقين لهم أرقام</div>`)}</div></div>`;
 }
 
-
 /* ---------- 4) renewal letter (Watheqa format) from «تذكير التجديد» ---------- */
 const _letterData29 = letterData;
 letterData = function(src){ if (String(src).startsWith("renew:")) { const no = src.slice(6), d = S.docs.find(x => x.no === no); if (!d) return null;
@@ -45,19 +44,13 @@ function rpPrint(){ const f = $("#rp-frame"); try { f.contentWindow.focus(); f.c
 S.portal = [];
 async function loadPortal(){ const { data } = await sb.from("coord_links").select("*"); S.portal = data || []; }
 const portalURL = comm => { const l = S.portal.find(x => x.comm === comm && x.active); return l ? `${location.origin}${location.pathname.replace(/[^/]*$/, "")}portal.html${jlPortalQ()}` : ""; };
-function vPortal(){
-  return `<div class="check"><b>بوابة إنجاز</b><span>لكل جالية رابط خاص. أرسله للمنسق، فيقدّم طلب درس جديد أو تجديد بنفسه من جواله، ويصلكم مرتبًا في «الطلبات الواردة» برقم ط-.</span></div>
-    <div class="pt-l">${commNames.map(c => { const u = portalURL(c), co = S.coords.find(k => k.comm === c && k.phone && k.status !== "سابق");
-      return `<div class="pt-i"><div><b>${esc(c)}</b><span>${co ? esc(co.name) + " · " + esc(co.phone) : "لا يوجد منسق برقم"}</span></div>
-        <div class="pt-a">${u ? `<button type="button" class="btn btn-primary" data-ptopen="${esc(c)}">فتح بوابتهم</button><button type="button" class="btn" data-ptcopy="${esc(c)}">نسخ الرابط</button>${co ? `<button type="button" class="btn rn-send" data-ptwa="${esc(c)}">${icon("i-wa")} إرسال للمنسق</button>` : ""}` : `<span class="s">—</span>`}</div></div>`; }).join("")}</div>`;
-}
+
 const portalMsg = (c, co) => `السلام عليكم ورحمة الله وبركاته\n${co ? `الأخ الفاضل / ${co.name}` : `منسق الجالية ${commBase(c)}`}\n\nيسرّنا أن نرسل لكم رابط بوابة إنجاز، ومن خلالها تقدّمون طلبات الدروس الجديدة والتجديد والتعديل والإيقاف، وتتابعون طلباتكم وردود القسم، وترسلون التقرير الشهري، وتضيفون نائبكم:\n${portalURL(c)}\n\nأول مرة: اختاروا «طلب حساب جديد» وأدخلوا بيانات المنسق ونائب المنسق، ويعتمده القسم ثم تدخلون برقمكم المدني والرمز السري.\nللاستفسار واتساب: 97512995\n\nوجزاكم الله خيرًا${SIGN}`;
 // renewal reminders now carry the portal link so the coordinator can renew in one tap
 const _renewMsg29 = renewMsg;
 renewMsg = function(x, c){ const m = _renewMsg29(x, c), u = portalURL(x.comm); return u ? m.replace(/\n\nوجزاكم الله خيرًا/, `\n\nلتقديم طلب التجديد مباشرة:\n${u}\n\nوجزاكم الله خيرًا`) : m; };
 const _vRenew29 = vRenew;
 vRenew = function(){ return _vRenew29().replace(/<button type="button" class="btn btn-ghost" data-rncopy="([^"]+)" data-rni="0">نسخ<\/button>/g, (m, no) => m + `<button type="button" class="btn btn-ghost" data-letter="renew:${no}">${icon("i-doc")} كتاب التجديد</button>`); };
-
 
 /* ---------- wiring ---------- */
 const _openLink29 = openLink;

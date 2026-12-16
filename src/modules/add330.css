@@ -8,7 +8,6 @@
 .rqd-n{margin-top:10px;display:grid;gap:4px}
 .rqd-n p{margin:0;white-space:pre-wrap;line-height:1.8}
 .rqd-n ol,.rqd-n ul{margin:0;padding-inline-start:20px;display:grid;gap:4px;line-height:1.7}
-.rq-kinds{margin-bottom:10px;flex-wrap:wrap}
-.rq-next{background:var(--color-primary-soft);color:var(--color-primary);font-weight:700}
+
 .rq-flow li.done{color:var(--color-text-muted);text-decoration:line-through}
 .rq-flow li.cur{font-weight:700;color:var(--color-text)}

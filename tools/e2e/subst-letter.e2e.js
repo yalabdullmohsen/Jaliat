@@ -26,7 +26,7 @@ const seed = () => { const D = window.__DB, at = new Date().toISOString(), b = {
     const p = await ctx.newPage(); p.on("pageerror", e => errs.push(`${w}: ${e.message}`));
     const shot = n => SHOTS && p.screenshot({ path:path.join(SHOTS, `subst-${n}-${w}.png`) }), T = s => p.waitForTimeout(s || 350);
     await p.goto(`${base}/index.html`); await p.waitForFunction(() => typeof S === "object" && S.me && document.querySelector("#nav .ng230"), null, { timeout:20000 }); await T(900);
-    await p.evaluate(() => { document.getElementById("tg")?.remove(); go("inbox"); }); await T(600); await shot("list");
+    await p.evaluate(() => { document.getElementById("tg")?.remove(); go("inbox", { rqt:"open" }); }); await T(600); await shot("list");
     /* القائمة: نسخ بلا فتح الطلب */
     ok(await p.$$eval("[data-lt353]", L => L.map(x => x.dataset.lt353).join()) === "n1", `${w}: زر النسخ ليس على الطلب الجديد وحده`);
     await p.click('[data-lt353="n1"]'); await T(); let c = await p.evaluate(() => __copied.pop() || ""); ok(/بالإشارة إلى الموضوع أعلاه/.test(c) && /محاضر الاختبار/.test(c) && /الاختبار/.test(c), `${w}: نص الكتاب من القائمة: ${c.slice(0, 120)}`); ok(await p.$eval("#drawer", d => d.hidden), `${w}: فُتح الطلب مع النسخ`);

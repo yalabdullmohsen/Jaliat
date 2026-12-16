@@ -38,7 +38,6 @@ R('''    schedule(); loadAuditSoon();
 R('''    go(S.view);
   } catch (e)''', '''    go(S.view);
     if (typeof boot9 === "function") boot9();
-    odAuto(); setInterval(odAuto, 36e5);
   } catch (e)''')
 
 # --- icons ---

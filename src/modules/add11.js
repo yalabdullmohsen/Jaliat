@@ -3,7 +3,7 @@ Object.assign(TITLES, { inbox:"طلبات المنسقين", weekly:"الجدو�
 S.reqs = []; S.att = [];
 const RQ_ST = ["جديد", "قيد المراجعة", "بانتظار الموافقة", "معتمد", "مرفوض"];
 const RQ_C = { "جديد":"gold", "قيد المراجعة":"t1", "بانتظار الموافقة":"warn", "معتمد":"ok", "مرفوض":"bad" };
-const cm1 = (y, m) => `${y}-${pad(m + 1)}`;
+
 const addDays = (iso, n) => { const d = dOf(iso); d.setDate(d.getDate() + n); return isoOf(d); };
 const addMonths = (iso, n) => { const d = dOf(iso); d.setMonth(d.getMonth() + n); return isoOf(d); };
 const DEPT = "إدارة العلاقات الخارجية، قسم الجاليات ورعاية المهتدين وطلبة البعوث";
@@ -416,20 +416,7 @@ function attBlock(e){
     ${S.canWrite ? `<div class="att-f"><input class="f" type="date" id="att-d" value="${lastRun(e)}"><input class="f num" type="number" min="0" id="att-c" placeholder="الحضور"><input class="f num" type="number" min="0" id="att-v" placeholder="مهتدون جدد"><input class="f" id="att-n" placeholder="ملاحظة"><button type="button" class="btn btn-primary" data-attsave="${e.id}">تسجيل</button></div>` : ""}
     ${L.length ? `<div class="att-l">${L.slice(0, 8).map(x => `<span><b class="num">${fmt(x.day)}</b> · ${x.cnt} حاضر${x.converts ? ` · <span class="ok-t">${x.converts} مهتدٍ</span>` : ""}${x.note ? ` · ${esc(x.note)}` : ""}</span>`).join("")}</div>` : ""}</div>`;
 }
-function vAttend(){
-  const ym = S.f.atm || TODAY.slice(0, 7); const [y, m] = ym.split("-").map(Number);
-  const L = S.att.filter(x => x.day.startsWith(ym)); const by = {};
-  for (const x of L) { const e = S.byId.get(x.act_id); const c = e?.comm || "غير معروف"; const o = by[c] = by[c] || { s:0, c:0, v:0, acts:new Set() }; o.s++; o.c += x.cnt; o.v += x.converts; o.acts.add(x.act_id); }
-  const sum = L.reduce((s, x) => s + x.cnt, 0), conv = L.reduce((s, x) => s + x.converts, 0);
-  const due = S.E.filter(e => RUN(e)).map(e => ({ e, d:lastRun(e) })).filter(x => x.d >= addDays(TODAY, -7) && x.d <= TODAY && !S.att.some(a => a.act_id === x.e.id && a.day === x.d));
-  const mo = [-2, -1, 0, 1].map(k => { const d = new Date(y, m - 1 + k, 1); return cm1(d.getFullYear(), d.getMonth()); });
-  return `<div class="toolbar"><div class="seg">${mo.map(x => `<button type="button" class="${x === ym ? "on" : ""}" data-atm="${x}">${x.split("-").reverse().join("/")}</button>`).join("")}</div><button class="btn" type="button" data-attxl>${icon("i-down")} إكسل</button></div>
-  <div class="kpis"><div class="kpi"><span>جلسات مسجلة</span><b>${L.length}</b></div><div class="kpi"><span>إجمالي الحضور</span><b>${sum}</b></div><div class="kpi" style="--k:var(--ok)"><span>مهتدون جدد</span><b>${conv}</b></div><div class="kpi"><span>متوسط الحضور</span><b>${L.length ? Math.round(sum / L.length) : 0}</b></div></div>
-  <div class="g2" style="margin-top:16px;align-items:start">
-    <div class="panel"><div class="panel-h"><h3>حسب الجالية</h3></div><div class="table-wrap"><table class="tbl"><thead><tr><th>الجالية</th><th>أنشطة</th><th>جلسات</th><th>الحضور</th><th>المهتدون</th></tr></thead><tbody>${Object.entries(by).sort((a, b) => b[1].c - a[1].c).map(([c, o]) => `<tr><td>${esc(c)}</td><td class="num">${o.acts.size}</td><td class="num">${o.s}</td><td class="num">${o.c}</td><td class="num">${o.v}</td></tr>`).join("") || `<tr><td colspan="5" class="empty">لا توجد سجلات في هذا الشهر</td></tr>`}</tbody></table></div></div>
-    <div class="panel"><div class="panel-h"><h3>بانتظار تسجيل الحضور (آخر 7 أيام)</h3><span class="chip warn">${due.length}</span></div><div class="list">${due.slice(0, 40).map(x => `<button class="li" data-open="act:${x.e.id}"><span><span class="t">#${x.e.n} · ${esc(x.e.mosName)}</span><br><span class="s">${esc([x.e.comm, fmt(x.d), x.e.time].join(" · "))}</span></span></button>`).join("") || `<div class="empty">كل الحضور مسجل ✓</div>`}</div></div>
-  </div>`;
-}
+
 function attXlsx(){
   if (!window.XLSX) return toast("مكتبة إكسل لم تُحمّل");
   const rows = S.att.map(x => { const e = S.byId.get(x.act_id); return { "التاريخ":x.day, "النشاط":e?.n, "الجالية":e?.comm, "المسجد":e?.mosName, "المحافظة":e?.gov, "المحاضر":e?.lect, "الحضور":x.cnt, "المهتدون الجدد":x.converts, "ملاحظة":x.note }; });
@@ -571,14 +558,7 @@ async function odRun(manual){
   } catch (e) { OD.err = msErr(e)?.t || String(e?.message || e); if (manual) toast(OD.err); console.warn("onedrive", e); }
   finally { OD.busy = false; if (S.view === "backups") render(); }
 }
-async function odAuto(){
-  if (!S.admin || !msReady()) return;
-  try { const c = await odCfgLoad(); const f = OD_FREQ[c.freq]; if (!f || !f.d) return;
-    if (c.last && Date.now() - new Date(c.last).getTime() < f.d * 864e5 - 36e5) return;
-    await msInit(); if (!MS.account) return;
-    await odRun(false);
-  } catch (e) { console.warn("onedrive auto", e); }
-}
+
 function odCard(){
   const c = OD.cfg; if (!c) { odCfgLoad().then(() => S.view === "backups" && render()); return `<div class="panel"><div class="empty">جارٍ تحميل إعداد OneDrive…</div></div>`; }
   const last = c.last ? fmtTime(c.last) : "لم تُرفع بعد";

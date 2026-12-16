@@ -51,7 +51,7 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
   const u = PT_ONE() + "#s=" + data.s; if (w) w.location = u; else location.href = u; });
 
 /* ---------- portal page: one clean layout (link · numbers · tabs) ---------- */
-vPortal = function(){
+function vPortal(){
   const G = S.psign || [], pend = G.filter(g => g.status === "pending").length; const tab = S.f.pvt || (pend ? "sign" : "comms"), A = S.pacc, R = S.creps, nw = R.filter(r => !r.seen_at).length, ready = A.filter(a => a.ready).length;
   const open = S.reqs.filter(r => r.data?.src === "portal" && !["معتمد", "مرفوض", "مكتمل"].includes(r.status)).length;
   const accBy = {}; A.forEach(a => (accBy[a.comm] = accBy[a.comm] || []).push(a));

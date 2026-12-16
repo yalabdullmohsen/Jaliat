@@ -6,7 +6,7 @@
    كانت مكرَّرة في النواة (vAudit)، والرئيسية (add)، وملخص التدقيق (add59)، والخط الزمني (add234)
    باختلاف في التسمية (INSERT: «إضافة» مقابل «إنشاء»)؛ وُحِّدت هنا. */
 const AX_LABEL = { INSERT: ["إضافة", "ok"], UPDATE: ["تعديل", "gold"], DELETE: ["حذف", "bad"] };
-const AX_TXT = Object.fromEntries(Object.entries(AX_LABEL).map(([k, v]) => [k, v[0]]));
+
 const axLabel = a => (AX_LABEL[a] || [a, ""])[0];
 const axColor = a => (AX_LABEL[a] || ["", ""])[1];
 

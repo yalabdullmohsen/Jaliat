@@ -26,7 +26,7 @@ async function rd5Build(r){ const b = $(".drawer-b"), take = q => [...b.querySel
   box.className = "rd5"; box.innerHTML = rd5Head(r);
   const go = document.createElement("div"); go.className = "rd5-go"; put(go, take(".sb353,.rn2,.ae354")); put(go, take(".rq-done")); const cp = take(".rq339"); box.append(...cp); if (go.children.length) box.appendChild(go);
   const who = rd5Sec("who", "مقدم الطلب"); who.insertAdjacentHTML("beforeend", rq5Dl(rd5Who(r))); who.classList.add("two"); box.appendChild(who);
-  const A = (d.acts || []).length, what = rd5Sec("what", k === "استفسار" ? "نص الاستفسار" : "ما يطلبه المنسق", A > 1 ? A : 0); what.insertAdjacentHTML("beforeend", `<div class="rd5-acts">` + rq5Acts(r) + `</div>` + rd5Cmp(r)); if (d.notes) what.insertAdjacentHTML("beforeend", `<p class="rx-note"><b>ملاحظات المنسق</b><span dir="auto">${esc(d.notes)}</span></p>`);
+  const A = (d.acts || []).length, what = rd5Sec("what", k === "استفسار" ? "نص الاستفسار" : "ما يطلبه المنسق", A > 1 ? A : 0); what.insertAdjacentHTML("beforeend", `<div class="rd5-acts">` + rq5Acts(r) + `</div>` + rd5Cmp(r)); if (d.notes) what.insertAdjacentHTML("beforeend", `<p class="rk-note"><b>ملاحظات المنسق</b><span dir="auto">${esc(d.notes)}</span></p>`);
   if (d.act_ref && S.byId?.get(d.act_ref)) what.insertAdjacentHTML("beforeend", `<button type="button" class="btn btn-ghost" data-prio-open="act:${esc(d.act_ref)}">فتح النشاط المسجل</button>`); put(what, take(".tc340")); if (what.children.length > 1 && what.textContent.trim().length > 20) box.appendChild(what);
   const F = r.files || []; if (F.length) { const s = rd5Sec("files", "المرفقات", F.length); put(s, take("#rq-files")); box.appendChild(s); }
   const pm = take(".rq-pm"); if (pm.length) box.append(...pm);

@@ -1,5 +1,5 @@
 /* JL-SREPORT: تقرير الخطبة في البوابة. نفس رموز الهوية (--g/--gs/--line…) فيتبع الفاتح والداكن تلقائيًا */
-.sr-mode{margin-bottom:12px}
+
 .sr-ic{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .sr{gap:16px}
 .sr-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.sr-top b{font-size:16.5px}

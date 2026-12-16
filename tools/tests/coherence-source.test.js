@@ -8,12 +8,11 @@ const read = f => fs.readFileSync(path.join(M, f), "utf8");
 
 const A = (() => {
   const src = read("add400.js");
-  return new Function(src + "; return { AX_LABEL, AX_TXT, axLabel, axColor, kwClock };")();
+  return new Function(src + "; return { AX_LABEL, axLabel, axColor, kwClock };")();
 })();
 
 test("أفعال التدقيق: تسمية ولون موحّدان من مصدر واحد", () => {
   assert.deepEqual(A.AX_LABEL, { INSERT: ["إضافة", "ok"], UPDATE: ["تعديل", "gold"], DELETE: ["حذف", "bad"] });
-  assert.deepEqual(A.AX_TXT, { INSERT: "إضافة", UPDATE: "تعديل", DELETE: "حذف" });
   assert.equal(A.axLabel("INSERT"), "إضافة");
   assert.equal(A.axColor("DELETE"), "bad");
   assert.equal(A.axLabel("X"), "X");   // قيمة غير معروفة تُعرض كما هي
