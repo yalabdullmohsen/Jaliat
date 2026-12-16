@@ -10,7 +10,7 @@ const SHOTS = process.env.SHOTS || "", ONLY = !!process.env.ONLY_SHOTS;
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".webmanifest": "application/json" };
 const D = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 const ME = { ok: true, comm: "الإندونيسية", dept: "com_m", me: { name: "عبدالله المنسق التجريبي", role: "منسق", civil: "", phone: "" },
-  mosques: [{ name: "مسجد الاختبار الأول", gov: "العاصمة" }, { name: "مسجد الاختبار الثاني", gov: "حولي" }],
+  mosques: [{ name: "مسجد الاختبار الأول", gov: "العاصمة", area: "المرقاب" }, { name: "مسجد الاختبار الثاني", gov: "حولي", area: "السالمية" }],
   acts: [{ id: "a1", type: "درس ديني", title: "أحكام الصلاة", mosque: "مسجد الاختبار الأول", days: [1, 3], time: "بعد صلاة المغرب", lect: "الشيخ تجريبي أ", status: "قائم", grp: "now" },
     { id: "a2", type: "حلقة تحفيظ", title: "تحفيظ جزء عم", mosque: "مسجد الاختبار الثاني", days: [5], time: "بعد صلاة العصر", lect: "الشيخ تجريبي ب", status: "قائم", grp: "now" }],
   approvals: [{ no: "9001", end: D(20), answer: null, acts: [{ type: "درس ديني", mosque: "مسجد الاختبار الأول", days: [1], time: "بعد صلاة المغرب" }] },
@@ -62,6 +62,9 @@ const LANGS = (process.env.LANGS || "ar,en,id,ur").split(",");
       // النسخ من نشاط سابق يعبّئ النشاط الأول
       await p.locator("[data-phcp]").first().click(); await p.waitForTimeout(400);
       const mos = await p.inputValue('[data-i="0"][data-k="mosRaw"]'); if (mos !== "مسجد الاختبار الأول") fail.push(lang + ": النسخ من نشاط سابق لم يعبّئ المسجد: " + mos);
+      // v385: المنطقة تُعبّأ من المسجد المسجل
+      if (!(await p.locator('[data-i="0"][data-k="area"]').count())) fail.push(lang + ": لا حقل للمنطقة");
+      const ar = await p.inputValue('[data-i="0"][data-k="area"]'); if (ar !== "المرقاب") fail.push(lang + ": المنطقة لم تُعبّأ: " + ar);
       // التحقق الفوري: مسح العنوان ثم مغادرته يُظهر رسالة تحت الحقل
       await p.fill('[data-i="0"][data-k="title"]', ""); await p.locator('[data-i="0"][data-k="title"]').blur(); await p.waitForTimeout(200);
       if (!(await p.locator(".f.inv .ph-e").count())) fail.push(lang + ": لم تظهر رسالة التحقق تحت الحقل الفارغ");
@@ -70,6 +73,7 @@ const LANGS = (process.env.LANGS || "ar,en,id,ur").split(",");
       if (!/عنوان تجريبي/.test(dr) || !/جهة تجريبية/.test(dr)) fail.push(lang + ": المسودة لم تُحفظ في localStorage");
       await p.reload(); await p.waitForTimeout(1800); await tab(p, "new");
       const t2 = await p.inputValue('[data-i="0"][data-k="title"]').catch(() => ""), o2 = await p.inputValue("#org").catch(() => "");
+      if ((await p.inputValue('[data-i="0"][data-k="area"]')) !== "المرقاب") fail.push(lang + ": المنطقة لم تُستعد من المسودة");
       if (t2 !== "عنوان تجريبي" || o2 !== "جهة تجريبية") fail.push(lang + ": المسودة لم تُستعد بعد إعادة التحميل: " + t2 + " | " + o2);
       if (!(await p.locator(".ph-draft").count())) fail.push(lang + ": لا يظهر شريط «استُعيدت مسودتك»");
       // إرسال ناقص: رسائل تحت كل حقل ناقص

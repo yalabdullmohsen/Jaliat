@@ -32,4 +32,4 @@ document.addEventListener("click", async ev => { const t = ev.target.closest && 
   try { await rrmMark(key, t.dataset.rrmc); } catch (e) { t.disabled = false; return writeFail(e); }
   t.closest(".pin-r")?.remove(); t.closest(".rt-c")?.remove();
   if (S.pin) { S.pin = S.pin.filter(x => rrmKey(x.k, String(x.id)) !== key); if (typeof pinBadge === "function") pinBadge(); }
-  toast("تم تأكيد الطلب: انتقل إلى «المعاملات المرسلة»، ويظهر للمنسق «جاري عمل اللازم»"); if ($("#drawer").hidden) render(); }, true);
+  toast("تم تأكيد الطلب: انتقل إلى «المعاملات المؤكدة»، ويظهر للمنسق «جاري عمل اللازم»"); if ($("#drawer").hidden) render(); }, true);

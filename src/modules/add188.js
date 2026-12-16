@@ -63,7 +63,8 @@ if (typeof module !== "undefined") module.exports = PIN;
 if (typeof window !== "undefined" && typeof vPortal === "function") {
 S.pin = []; S.pinAt = 0;
 async function pinLoad(){ const { data, error } = await sb.rpc("staff_portal_inbox");
-  if (error) { S.pin = []; if (!/غير مصرح/.test(error.message || "")) writeFail(error); return; } S.pin = data || []; S.pinAt = Date.now(); pinBadge(); }
+  if (error) { S.pin = []; if (!/غير مصرح/.test(error.message || "")) writeFail(error); return; } /* v385: ما رُفع وينتظر الموافقة لا ينتظر الموظف: مكانه «المعاملات المؤكدة» وحدها */
+  S.pin = (data || []).filter(x => !(x.k === "request" && x.sum?.status === "بانتظار الموافقة")); S.pinAt = Date.now(); pinBadge(); }
 const _paLoad188 = paLoad;
 paLoad = async function(){ await Promise.all([_paLoad188(), pinLoad()]); };
 function pinBadge(){ const b = document.querySelector('#nav [data-nav="portal"]'); if (!b) return; const n = (S.pin || []).length;

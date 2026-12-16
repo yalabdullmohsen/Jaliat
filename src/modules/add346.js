@@ -1,7 +1,7 @@
 /* add346 (v362، طلب يوسف 15/12/2026):
    1) زر «تم تأكيد الطلب» (add341، كان «تم طلب التجديد»): البند يخرج من «طلبات البوابة» ويُحفظ في السجل الداخلي، وحالته عند الموظفين
       «تم تأكيد الطلب، بانتظار موافقة إدارة المساجد»، وعند المنسق في البوابة «جاري عمل اللازم» (renew_answers.staff_state).
-   2) تبويب «المعاملات المرسلة» في بوابة المنسقين (للموظفين): كل ما أُكّد، مع الجالية والموافقة ومن أكّده ومتى، وما يراه المنسق،
+   2) تبويب «المعاملات المؤكدة» في بوابة المنسقين (للموظفين): كل ما أُكّد، مع الجالية والموافقة ومن أكّده ومتى، وما يراه المنسق،
       وزر «إرجاع» يعيده إلى «طلبات البوابة». البنود المحذوفة من القائمة (add343) لا تظهر هنا. */
 const SENT346_STAFF = "تم تأكيد الطلب، بانتظار موافقة إدارة المساجد";
 const SENT346_COORD = "جاري عمل اللازم";
@@ -37,7 +37,7 @@ function sent346Renew(){ const L = sent346();
     </tbody></table></div></div>`; }
 const _vPortal346 = vPortal;
 vPortal = function(){ const on = S.f.pvt === "sent", n = sent346().length + (S.reqs || []).filter(SENT346_REQ).length; let h = _vPortal346();
-  h = h.replace(/(<button type="button" class="[^"]*" data-pvt="inbox">[\s\S]*?<\/button>)/, `$1<button type="button" class="${on ? "on" : ""}" data-pvt="sent">المعاملات المرسلة <span class="num">${n}</span></button>`);
+  h = h.replace(/(<button type="button" class="(?:on)?" data-pvt="inbox">[\s\S]*?<\/button>)/, `$1<button type="button" class="${on ? "on" : ""}" data-pvt="sent">المعاملات المؤكدة <span class="num">${n}</span></button>`);
   return on ? h + sent346Body() : h; };
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-sent346back]"); if (!t) return; ev.preventDefault();
   if (!t.dataset.armed) { t.dataset.armed = "1"; t.textContent = "اضغط مرة ثانية"; setTimeout(() => { if (t.isConnected && !t.disabled) { delete t.dataset.armed; t.textContent = "إرجاع"; } }, 4000); return; }

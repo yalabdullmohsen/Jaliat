@@ -47,13 +47,13 @@ letterHTML = function(L, gov, acts){
   acts = acts || []; const comm = lt339Comm(L.comm), renew = LT339.kind === "تجديد";
   const types = [...new Set(acts.map(a => a.type).filter(Boolean))].join(" و") || "الأنشطة الدينية";
   const mos = [...new Set(acts.map(a => mosBy[a.mosque]?.name || a.mosRaw || a.mosque || "").filter(Boolean))];
-  const area = mos.length === 1 ? (mosBy[acts[0].mosque]?.area || "") : "";
+  const area = mos.length === 1 ? (mosBy[acts[0].mosque]?.area || acts[0].area || "") : "";
   const place = mos.length === 1 ? `في مسجد ${String(mos[0]).replace(/^مسجد\s+/, "")}${area ? ` بمنطقة ${area}` : ""} بمحافظة ${gov}` : `في مساجد محافظة ${gov}`;
   let dur = "لمدة 6 أشهر"; if (L.start) { const end = L.end && L.end <= addMonths(L.start, 6) ? L.end : addMonths(L.start, 6); dur = `من ${fmt(L.start)}م إلى ${fmt(end)}م`; }
   const ppl = lt339People(acts);
   const rows = acts.map((a, i) => { const m = mosBy[a.mosque];
     return [String(i + 1), a.lect || "—", a.title ? `${a.type || ""}: ${a.title}` : (a.type || ""), m ? `مسجد ${String(m.name).replace(/^مسجد\s+/, "")}` : a.mosRaw || a.mosque || "—",
-      m?.area || "", a.gov || m?.gov || gov || "", a.daily ? "يوميًا" : (a.days || []).map(d => DAYS[d]).join("، "), a.time || ""]; });
+      m?.area || a.area || "", a.gov || m?.gov || gov || "", a.daily ? "يوميًا" : (a.days || []).map(d => DAYS[d]).join("، "), a.time || ""]; });
   return LT339_WRAP(`<p style="margin:0 0 8px">بالإشارة إلى الموضوع أعلاه، يرجى التكرم بالموافقة على ${renew ? "تجديد" : "إقامة"} ${esc(types)} للجالية ${esc(comm)} ${esc(place)}، ${esc(dur)}، تحت إشراف مراقبة الجاليات والتعريف بالإسلام، وفقاً للجدول الآتي${ppl ? `، علماً بأن عدد الحضور التقريبي ${esc(ppl)} شخصاً` : ""}:</p>`
     + lt339Table(["م", "اسم الشيخ", "البرنامج", "المسجد", "المنطقة", "المحافظة", "اليوم", "الوقت"], rows) + LT339_END);
 };

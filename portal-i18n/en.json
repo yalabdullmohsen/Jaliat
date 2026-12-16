@@ -1081,5 +1081,8 @@
 "النشاط تابع لي": "This activity is mine",
 "غيّر ما تريد تعديله فقط، ويُطبَّق بعد موافقة القسم.": "Change only what you want corrected. It takes effect once the Section approves.",
 "غيّر بيانًا واحدًا على الأقل": "Change at least one detail",
-"مسجل باسم الجالية دون منسق محدد. من «طلب تعديل» حدّد إن كان تابعًا لك.": "Registered under the community with no specific coordinator. Use “Request change” to say whether it is yours."
+"مسجل باسم الجالية دون منسق محدد. من «طلب تعديل» حدّد إن كان تابعًا لك.": "Registered under the community with no specific coordinator. Use “Request change” to say whether it is yours.",
+"اكتب المنطقة للنشاط {0}": "Enter the area for activity {0}",
+"رقم الطلب أو التصريح، أو اسم المسجد أو المحاضر": "Request or permit number, or mosque or lecturer name",
+"يبحث في الطلبات والأنشطة والتصاريح.": "Searches requests, activities and permits."
 }

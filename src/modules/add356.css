@@ -1,0 +1,10 @@
+/* v385: حذف التسجيلات، والبحث برقم الطلب، وإرفاق التصريح */
+.rq-q{margin:0}.rq-q .f{flex:1 1 320px;max-width:560px}
+.rq-pm,.rd-del{overflow:hidden}.rq-pma{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--color-border-subtle)}.rq-pma .f{flex:1 1 240px;min-width:0}
+/* بطاقات الطلبات: لا نص يخرج عن إطار البطاقة، وشرائح التصفية بقدر محتواها */
+.rq-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.rq-card{grid-template-columns:minmax(0,1fr);align-content:start;min-width:0;white-space:normal}.rq-card>*{min-width:0;overflow-wrap:anywhere}
+.rq-card .rq-h>*{max-width:100%}.rq-card .rq-h .chip,.pin-r .rq-dn{white-space:normal;overflow-wrap:anywhere;line-height:1.6;text-align:start}
+.pin-r .rq-dn{justify-self:start;max-width:100%;width:auto}
+.rq-kinds,.seg.rq346,.toolbar>.seg{width:fit-content;max-width:100%}.rq-kinds>button,.seg.rq346>button{flex:0 0 auto}
+.pin-r{min-width:0}.pin-r .pv-n>*{max-width:100%;min-width:0}.pin-r .pv-n>.chip{white-space:normal;overflow-wrap:anywhere;text-align:start;justify-self:start}.pin-r .pv-b{flex-wrap:wrap;max-width:100%;min-width:0}

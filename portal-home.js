@@ -49,7 +49,7 @@ const PH_ = {
   },
   /* المسودة: ما يستحق الحفظ فقط، وفارغة = null */
   pack(st) {
-    const acts = (st.acts || []).map(a => { const o = {}; for (const k of ["type", "gov", "mosRaw", "title", "summary", "days", "time", "lect", "lectOk", "docNo", "start", "end"]) if (a[k] != null && a[k] !== "" && !(Array.isArray(a[k]) && !a[k].length)) o[k] = a[k]; return o; });
+    const acts = (st.acts || []).map(a => { const o = {}; for (const k of ["type", "gov", "mosRaw", "area", "title", "summary", "days", "time", "lect", "lectOk", "docNo", "start", "end"]) if (a[k] != null && a[k] !== "" && !(Array.isArray(a[k]) && !a[k].length)) o[k] = a[k]; return o; });
     const has = acts.some(a => Object.keys(a).some(k => k !== "type")) || (st.org || "").trim() || (st.nt || "").trim();
     return has ? { v: 1, at: st.at || new Date().toISOString(), kind: st.kind, ref: st.ref || "", org: st.org || "", nt: st.nt || "", acts: acts.length ? acts : [{}] } : null;
   },
@@ -71,7 +71,7 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
     if (x.k === "renew" || x.k === "ans") { const a = x.a; t = where(a); s = (x.d < 0 ? _t("انتهت في {0}", fd(a.end)) : _t("تنتهي في {0}", fd(a.end)) + " · " + _t("بعد {0} يومًا", x.d)); s += '<button type="button" class="ph-det" data-apd="' + e(a.no) + '">' + _t("التفاصيل") + ' ‹</button>';
       act = x.k === "ans" ? '<span class="pill ' + (a.answer === "لا" ? "mu" : "") + '">' + (a.answer === "نعم" ? _t("طلبت التجديد") : _t("لن تُجدَّد")) + '</span><button type="button" class="btn ghost sm" data-rc="1" data-no="' + e(a.no) + '">' + _t("إلغاء") + '</button>'
         : '<button type="button" class="btn p sm" data-ra="نعم" data-no="' + e(a.no) + '">' + _t("تجديد") + '</button><button type="button" class="btn ghost sm" data-ra="لا" data-no="' + e(a.no) + '">' + _t("لا") + '</button>'; }
-    else if (x.k === "reply" || x.k === "msg") { const q = x.q; t = x.k === "msg" ? _t("رسالة جديدة من القسم") : _t("ردّ القسم على طلبك"); s = _t("طلب رقم {0}", e(q.no)) + " · <bdi>" + e(q.subj || "") + "</bdi>";
+    else if (x.k === "reply" || x.k === "msg") { const q = x.q; t = x.k === "msg" ? _t("رسالة جديدة من القسم") : _t("ردّ القسم على طلبك"); s = _t("طلب رقم {0}", rqn(q.no)) + " · <bdi>" + e(q.subj || "") + "</bdi>";
       act = '<button type="button" class="btn ' + (x.k === "msg" ? "s" : "p") + ' sm" data-jr="' + e(q.no) + '">' + (x.k === "msg" ? _t("قراءة") : _t("متابعة الطلب")) + '</button>'; }
     else { const p = x.p; t = _t("التصريح {0}", '<bdi dir="ltr">' + e(p.no) + '</bdi>'); s = e(p.mosque || "") + " · " + _t("حتى {0}", fd(p.until)); act = '<button type="button" class="btn ghost sm" data-pmd="' + e(p.id) + '">' + _t("عرض") + '</button>'; }
     /* (طلب يوسف 14/12/2026) بند الموافقة التي تحتاج تجديدًا يُضغط فيفتح تفاصيلها وأنشطتها (نافذة apDetails نفسها) */
@@ -154,7 +154,7 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
     if (D.phclr !== undefined) { clearDraft(); kind = "جديد"; ref = ""; acts = [{}]; FILES = []; DR.loaded = true; draw(); return; }
     if (D.phcp !== undefined) { const a = PH_.recent(I, TYPES, TIMES)[+D.phcp]; if (!a) return; const c = { ...a, days: a.days.slice() };
       const i = acts.findIndex(x => !String(x.mosRaw || "").trim() && !String(x.title || "").trim()); if (i >= 0) acts[i] = { ...acts[i], ...c }; else acts.push(c);
-      const n = i >= 0 ? i : acts.length - 1; draw(); save(); const el = document.querySelector('[data-i="' + n + '"][data-k="mosRaw"]'); if (el) el.closest(".card").scrollIntoView({ block: "start", behavior: "smooth" }); } });
+      const n = i >= 0 ? i : acts.length - 1; if (typeof areaFill === "function") areaFill(n); draw(); save(); const el = document.querySelector('[data-i="' + n + '"][data-k="mosRaw"]'); if (el) el.closest(".card").scrollIntoView({ block: "start", behavior: "smooth" }); } });
   /* قبل معالج الإرسال: تعليم كل الحقول الناقصة، وتذكّر النموذج لمسح المسودة بعد نجاحه */
   document.addEventListener("submit", ev => { const F = ev.target && ev.target.dataset && ev.target.dataset.form; DR.last = F || ""; if (F === "req") { save(); DR.tried = true; marks(); } }, true);
   const _done = done;

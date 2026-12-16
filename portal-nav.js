@@ -19,6 +19,8 @@ const PN = {
     for (const a of (D.acts || [])) add("activity", a.id, "", [a.type, a.title].filter(Boolean).join(" · "), [a.mosque, a.lect].filter(Boolean).join(" · "), [a.id, a.area, a.doc].join(" "));
     /* JL-BOOKS 06/12/2026 (طلب يوسف): لا كتب ولا موافقات في بحث المنسق، الأنشطة والتصاريح فقط */
     for (const p of (D.permits || [])) add("permit", p.id, p.no, p.kind || "", [p.place || p.mosque, p.sheikh].filter(Boolean).join(" · "), p.topic || "");
+    /* v385: الطلبات برقمها (30 أو ط-30) أو موضوعها */
+    for (const r of (D.requests || [])) { const no = 'ط-' + r.no; add("request", r.no, no, r.kind || "", r.subj || "", String(r.no)); const l = out[out.length - 1]; if (l && l.kind === "request" && l.id === r.no && nq.replace(/^ط/, "") === String(r.no)) l.exact = true; }
     return out.sort((a, b) => b.exact - a.exact).slice(0, n); },
   /* الروابط: #<tab> أو #activity/<id> أو #approval/<no> أو #permit/<id>؛ غيرها (ومنها #s= للجلسة) = null */
   parse(h) { h = String(h || "").replace(/^#/, ""); if (!h) return { tab: "home" }; if (/^(s|r)=/.test(h)) return null;
@@ -130,9 +132,9 @@ if (typeof window !== "undefined" && typeof draw === "function") {
   if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", ev => { const d = ev.data || {}; if (d.type === "open" && /#/.test(d.link || "")) { const h = "#" + String(d.link).split("#")[1]; if (h !== location.hash) location.hash = h; else route(); } });
 
   /* ===== البحث السريع ===== */
-  const kindName = k => k === "activity" ? _t("نشاط") : k === "approval" ? _t("موافقة") : _t("تصريح");
-  function searchSheet() { sheet(_t("بحث"), '<input id="pn-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="' + e(_t("رقم الموافقة أو التصريح، أو اسم المسجد أو المحاضر")) + '" aria-label="' + e(_t("بحث")) + '"><div id="pn-r" class="pn-r" role="listbox"></div><p class="note">' + _t("يبحث في الأنشطة والموافقات والتصاريح.") + '</p>');
-    const q = $("pn-q"); q.focus(); q.addEventListener("input", () => { const R = PN.search(q.value, { acts: I.acts, approvals: I.approvals, permits: pmList() });
+  const kindName = k => k === "activity" ? _t("نشاط") : k === "approval" ? _t("موافقة") : k === "request" ? _t("طلب") : _t("تصريح");
+  function searchSheet() { sheet(_t("بحث"), '<input id="pn-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="' + e(_t("رقم الطلب أو التصريح، أو اسم المسجد أو المحاضر")) + '" aria-label="' + e(_t("بحث")) + '"><div id="pn-r" class="pn-r" role="listbox"></div><p class="note">' + _t("يبحث في الطلبات والأنشطة والتصاريح.") + '</p>');
+    const q = $("pn-q"); q.focus(); q.addEventListener("input", () => { const R = PN.search(q.value, { acts: I.acts, approvals: I.approvals, permits: pmList(), requests: I.requests });
       $("pn-r").innerHTML = PN.norm(q.value).length < 2 ? '' : R.length ? R.map(r => '<button type="button" role="option" class="pn-ri" data-rt="' + e(r.kind + "/" + r.id) + '">' + svg(r.kind === "activity" ? "act" : r.kind === "approval" ? "ap" : "permits") + '<span><b>' + kindName(r.kind) + (r.no ? ' <bdi dir="ltr">' + e(r.no) + '</bdi>' : '') + '</b><small>' + e([r.title, r.sub].filter(Boolean).join(" · ")) + '</small></span></button>').join("") : '<p class="empty">' + _t("لا نتائج.") + '</p>'; });
     q.addEventListener("keydown", ev => { if (ev.key === "Enter") { const f = $("pn-r").querySelector("[data-rt]"); if (f) f.click(); } }); }
 
@@ -140,7 +142,7 @@ if (typeof window !== "undefined" && typeof draw === "function") {
   const target = el => el.closest("[data-rt],[data-apd],[data-pmd],[data-actd],[data-goto],[data-pnsearch]");
   const act = t => { const D = t.dataset;
     if (D.pnsearch !== undefined) return searchSheet();
-    if (D.rt) { const [k, ...r] = D.rt.split("/"); return go(r.length ? PN.href(k, r.join("/")) : "#" + k); }
+    if (D.rt) { const [k, ...r] = D.rt.split("/"); if (k === "request") { document.querySelector(".sh-x,[data-shx]")?.click(); return openJourney(r[0]); } return go(r.length ? PN.href(k, r.join("/")) : "#" + k); }
     if (D.goto) return go("#" + D.goto);
     /* (14/12/2026) بند موافقة في «ما ينتظرك»: يفتح تفاصيلها وكل أنشطتها (النوع والمسجد والأيام والوقت والمحاضر) قبل قرار التجديد؛ بلا نص الكتاب (JL-BOOKS) */
     if (D.apd) return apDetails(D.apd);
