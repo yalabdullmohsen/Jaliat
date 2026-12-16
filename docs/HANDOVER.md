@@ -39,9 +39,7 @@
    فحص كل زر في شاشات بعينها: `SKIP_EXTRA=1 ONLY=home,circ,inbox ROLES=u1,u6 node tools/e2e/functional.e2e.js` (كل الشاشات معًا تتجاوز 15 دقيقة).
 4. صور: `SHOTS=/tmp/x node tools/e2e/<اسم>.e2e.js` ثم افتحها وافحصها.
 5. سطر واحد هنا في القسم 8، وملف ترحيل إن تغيّرت القاعدة.
-6. تأكد أن main المنشور سلف لعملك، ثم commit، ثم:
-   `git -c push.negotiate=true push -q https://github.com/yalabdullmohsen/Jaliat.git HEAD:release`
-7. `gh run list -R yalabdullmohsen/Jaliat -b release -L 1` حتى success (نحو دقيقتين)، والبوابة تنقلها إلى main.
+6. commit ثم `bash tools/publish.sh`: يدفع إلى release وينتظر نتيجة **هذه النسخة نفسها** ويؤكد وصولها إلى main. لا تقل «نُشر» قبل سطر «نُشر:».
 
 **فخاخ:**
 - كل الوحدات في نطاق واحد: اسم مكرر يكسر البناء. أغلفة الدوال: `const _x = f; f = function(){…}`، وغلاف `afterRender` يمرّر `v`.
