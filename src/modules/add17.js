@@ -73,7 +73,7 @@ function wqWho2(w){ const d = docBy[w.no] || (w.refs || []).map(r => docBy[r]).f
   return out; }
 function wqKey(w){ let k = _wqK.get(w); if (!k) { k = nkey([w.no, w.subj, w.sender, w.to_whom, w.body, ...wqWho2(w)].join(" ")); _wqK.set(w, k); } return k; }
 function vWatheqa(){
-  const reply = wqIndex(), q = nkey(S.f.wqq || ""), tab = S.f.wqt || "all", jal = S.f.wqall !== "1";
+  const reply = wqIndex(), q = nkey(S.f.wqq || ""), tab = S.f.wqt || "all", jal = true;   /* v387 (طلب يوسف 16/12/2026): الكتب الإدارية لا تُعرض، كتب الجاليات فقط */
   const base = S.wq.filter(w => !jal || wqIsJal(w));
   const ST = new Map(base.map(w => [w.id, wqStage(w, reply)]));
   const C = { sent:base.filter(w => wqDir(w) === "out" && wqDate(w) >= WQ_TRK), follow:base.filter(w => ST.get(w.id) === "follow"), done:base.filter(w => ST.get(w.id) === "done"), in:base.filter(w => wqDir(w) === "in"), wait:base.filter(w => wqDir(w) === "out" && !reply.has(w.id) && ST.get(w.id) === "follow") };
@@ -86,14 +86,13 @@ function vWatheqa(){
     return `<button type="button" class="wq-i wq2 ${d}" data-wq="${esc(w.id)}"><span class="wq-d"><i>${d === "out" ? "↖" : d === "in" ? "↙" : "↔"}</i><b>${esc(wqDirLabel(d))}</b></span>
       <span class="wq-t"><b>${esc(w.subj || "—")}</b><span class="s">${d === "out" ? "إلى" : "من"}: ${esc(who || "—")}</span>${r ? `<span class="wq-r">↳ الرد ${esc(r.no || "")} · ${fmt(wqDate(r))}</span>` : ""}</span>
       <span class="wq-m">${cm ? `<span class="chip">${esc(cm)}</span>` : ""}${ST.get(w.id) ? `<span class="chip ${WQ_STG[ST.get(w.id)][1]}">${WQ_STG[ST.get(w.id)][0]}</span>` : ""}${st ? `<span class="chip ${sc} wn-c">${st}</span>` : ""}${d === "in" && typeof wqNeeds === "function" ? (S.wqn?.has(w.id) ? `<span class="chip ok">أُبلغ المنسق ✓</span>` : wqNeeds(w) ? `<span class="chip gold wnq" role="button" tabindex="0" data-wnq="${esc(w.id)}" title="افتح واتساب برسالة جاهزة">${ei("wa")}أبلغ المنسق</span><span class="chip ok wnq" role="button" tabindex="0" data-wnmk="${esc(w.id)}" title="علّم أنك أبلغته">✓ تم</span>` : "") : ""}<span class="s num">${esc(w.no || "")} · ${fmt(wqDate(w))}</span></span></button>`; };
-  return `<div class="wq-head panel"><div class="panel-b"><div><b>وثيقة، ${jal ? "كتب الجاليات" : "كل الكتب"}</b><span class="s">${login ? "" + ei("warn") + "جلسة وثيقة منتهية، سجّل دخولك في وثيقة لتستمر المزامنة" : `آخر مزامنة: ${last ? esc(fmtTime(last)) : "لم تتم بعد"}`} · ${arCount(base.length, "كتاب")}</span></div>
-      <div class="br-acts"><button type="button" class="btn btn-ghost" data-wqall>${jal ? "عرض كل الكتب (الإدارية أيضًا)" : "كتب الجاليات فقط"}</button><button type="button" class="btn" data-ext="${WATHEQA}">فتح وثيقة</button></div></div></div>
+  return `<div class="wq-head panel"><div class="panel-b"><div><b>وثيقة، كتب الجاليات</b><span class="s">${login ? "" + ei("warn") + "جلسة وثيقة منتهية، سجّل دخولك في وثيقة لتستمر المزامنة" : `آخر مزامنة: ${last ? esc(fmtTime(last)) : "لم تتم بعد"}`} · ${arCount(base.length, "كتاب")}</span></div>
+      <div class="br-acts"><button type="button" class="btn" data-ext="${WATHEQA}">فتح وثيقة</button></div></div></div>
     <div class="wq-tiles">${tiles.map(([k, t, s, n, c]) => `<button type="button" class="wq-tile ${c}${tab === k ? " on" : ""}" data-wqt="${tab === k ? "all" : k}"><b class="num">${n}</b><span>${t}</span><small>${s}</small></button>`).join("")}</div>
     <div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input class="f" id="wqq" data-fk="wqq" placeholder="ابحث برقم الكتاب أو الجالية أو اسم المنسق أو المسجد…" value="${esc(S.f.wqq || "")}"></div>
       ${tab !== "all" ? `<button type="button" class="btn btn-ghost" data-wqt="all">عرض الكل (${base.length})</button>` : ""}</div>
     <div class="wq-list">${groups.map(([m, G]) => `<div class="wq-mh">${m ? monLabel(m) : "بدون تاريخ"} <span class="num">${G.length}</span></div>${G.map(card).join("")}`).join("") || `<div class="empty">لا توجد كتب في هذا التصنيف</div>`}</div>`;
 }
-document.addEventListener("click", ev => { const t = ev.target.closest("[data-wqall]"); if (t) { S.f.wqall = S.f.wqall === "1" ? "" : "1"; S.f.wqt = "all"; render(); } });
 async function wqAdd(id){
   const w = S.wq.find(x => x.id === id); if (!w) return; const no = w.no; if (!no) return toast("لا يوجد رقم للكتاب");
   if (docBy[no]) return toast("الوثيقة مسجلة مسبقًا");

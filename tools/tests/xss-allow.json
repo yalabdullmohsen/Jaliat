@@ -1110,6 +1110,7 @@
    "wqLinkChip(lc)": 1
   },
   "src/modules/add63.js": {
+   "pmMissHtml(e)": 1,
    "D ? pDoneList() : `<div class=\"empty\">لا يوجد شيء بعد. عند الضغط على «✓ تم الإصدار» في أي موافقة تظهر هنا.</div>`": 1,
    "N(e.doc)": 1,
    "cards": 1,

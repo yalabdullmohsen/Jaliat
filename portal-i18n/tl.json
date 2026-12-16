@@ -1086,5 +1086,15 @@
 "رقم الطلب أو التصريح، أو اسم المسجد أو المحاضر": "Numero ng kahilingan o permit, o pangalan ng mosque o tagapagsalita",
 "يبحث في الطلبات والأنشطة والتصاريح.": "Naghahanap sa mga kahilingan, aktibidad at permit.",
 "أُرسل": "Ipinadala",
-"بعد صلاة الظهر": "Pagkatapos ng salah na Dhuhr"
+"بعد صلاة الظهر": "Pagkatapos ng salah na Dhuhr",
+"عرض التصريح": "Tingnan ang permit",
+"الموعد": "Iskedyul",
+"تمت الموافقة، التصريح قيد الإصدار": "Naaprubahan, inihahanda ang permit",
+"يظهر هنا مع ملفه فور صدوره.": "Lalabas dito kasama ang file kapag nailabas na.",
+"تصاريح سابقة لهذا الدرس ({0})": "Mga naunang permit ng araling ito ({0})",
+"تصاريح دروسك في آخر سنة": "Mga permit ng iyong mga aralin sa nakaraang taon",
+"كل درس وتصريحه في آخر سنة": "Bawat aralin at permit nito sa nakaraang taon",
+"الجديدة": "Bago",
+"السارية حسب المسجد": "May bisa, ayon sa mosque",
+"المنتهية والملغاة": "Paso at kinansela"
 }

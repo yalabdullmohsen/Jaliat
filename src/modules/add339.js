@@ -36,16 +36,18 @@ const LT339 = { kind:"جديد" };
 const ISNAD_TO = "السيد الفاضل مدير إدارة الإسناد المحترم";
 const lt339Comm = c => commBase(String(c || "").replace(/^الجالية\s*/, ""));
 /* v386 (طلب يوسف 16/12/2026): صيغة واحدة لكل كتاب يُنسخ، كالكتاب المرسل في وثيقة: يبدأ «السلام عليكم ورحمة الله وبركاته»، ثم المتن، ثم الجدول
-   (رأس وعمود الرقم أخضر غامق، واسم الشيخ عريض، وصفوف أبيض ثم أخضر باهت)، ثم الخاتمة عريضة في الوسط. أنماط inline لأن محرر وثيقة يحتفظ بها، وبلا نوع خط فيأخذ خط الكتاب. */
-const LT339_G = "background:#1d4d3a;color:#ffffff;font-weight:bold;text-align:center;border:1px solid #0f2a1f;";
-const lt339St = { th:LT339_G + "padding:9px 4px", no:LT339_G + "padding:7px 4px", td:"background:#ffffff;color:#0f2a1f;padding:7px 4px;text-align:center;border:1px solid #0f2a1f", tz:"background:#dfe9e3;color:#0f2a1f;padding:7px 4px;text-align:center;border:1px solid #0f2a1f" };
+   (رأس وعمود الرقم أخضر غامق، واسم الشيخ عريض، وصفوف أبيض ثم أخضر باهت)، ثم الخاتمة عريضة في الوسط. أنماط inline لأن محرر وثيقة يحتفظ بها، بخط القاهرة. */
+/* خط الكتب «القاهرة» (طلب يوسف 16/12/2026)، على كل عنصر لأن محرر وثيقة قد يحذف الغلاف */
+const LT339_F = "font-family:Cairo,'Segoe UI',Tahoma,Arial,sans-serif";
+const LT339_G = LT339_F + ";background:#1d4d3a;color:#ffffff;font-weight:bold;text-align:center;border:1px solid #0f2a1f;";
+const lt339St = { th:LT339_G + "padding:9px 4px", no:LT339_G + "padding:7px 4px", td:LT339_F + ";background:#ffffff;color:#0f2a1f;padding:7px 4px;text-align:center;border:1px solid #0f2a1f", tz:LT339_F + ";background:#dfe9e3;color:#0f2a1f;padding:7px 4px;text-align:center;border:1px solid #0f2a1f" };
 /* bold: رقم العمود العريض (اسم الشيخ)، وعمود «م» أخضر دائمًا */
 function lt339Table(head, rows, bold = 1){
   return `<table dir="rtl" style="width:100%;border-collapse:collapse;border:1px solid #0f2a1f"><thead><tr>${head.map(h => `<th style="${lt339St.th}">${esc(h)}</th>`).join("")}</tr></thead><tbody>${
     rows.map((r, i) => `<tr>${r.map((c, k) => `<td style="${esc((k === 0 ? lt339St.no : i % 2 ? lt339St.tz : lt339St.td) + (k === bold ? ";font-weight:bold" : ""))}">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`; }
-const LT339_HI = `<p dir="rtl" style="text-align:right">السلام عليكم ورحمة الله وبركاته،،،</p><p dir="rtl"><br></p>`;
-const LT339_WRAP = b => `<div dir="rtl" style="text-align:right">${LT339_HI}${b}</div>`;
-const LT339_END = `<p dir="rtl" style="text-align:center"><strong>وتفضلوا بقبول فائق الاحترام والتقدير،،،</strong></p>`;
+const LT339_HI = `<p dir="rtl" style="${LT339_F};text-align:right">السلام عليكم ورحمة الله وبركاته،،،</p><p dir="rtl"><br></p>`;
+const LT339_WRAP = b => `<div dir="rtl" style="${LT339_F};text-align:right">${LT339_HI}${b}</div>`;
+const LT339_END = `<p dir="rtl" style="${LT339_F};text-align:center"><strong>وتفضلوا بقبول فائق الاحترام والتقدير،،،</strong></p>`;
 /* الحضور: ما كتبه المنسق إن اتفقت الأنشطة عليه، وإلا العبارة المعتمدة في كتب القسم */
 function lt339People(acts){ const P = [...new Set(acts.map(a => String(a.people || "").trim()).filter(Boolean))], p = P.length === 1 ? P[0] : "من 20 إلى 50"; return /^\d+\s*(إلى|-)\s*\d+$/.test(p) ? "من " + p.replace("-", "إلى") : p; }
 const lt339Mos = n => String(n || "").replace(/^مسجد\s+/, "") || "—";
@@ -56,7 +58,7 @@ letterHTML = function(L, gov, acts){
   const old = L.renewOf ? `، تجديداً للموافقة رقم ${L.renewOf}${L.renewEnd ? ` المنتهية في ${fmt(L.renewEnd)} م` : ""}` : "";
   const rows = acts.map((a, i) => { const m = mosBy[a.mosque];
     return [String(i + 1), a.lect || "—", a.type || "", lt339Mos(m?.name || a.mosRaw || a.mosName || a.mosque), m?.area || a.area || "", a.gov || m?.gov || gov || "", a.daily ? "يوميًا" : (a.days || []).map(d => DAYS[d]).join("، "), a.time || ""]; });
-  return LT339_WRAP(`<p dir="rtl" style="text-align:right">${esc(`بالإشارة إلى الموضوع أعلاه، يرجى التكرم بالموافقة على ${renew ? "تجديد إقامة" : "إقامة"} ${lt339Types(acts)} للجالية ${comm} في مساجد محافظة ${gov}، ${dur}${old}، تحت إشراف مراقبة الجاليات والتعريف بالإسلام، وفقاً للجدول الآتي، علماً بأن عدد الحضور التقريبي ${lt339People(acts)} شخصاً:`)}</p>`
+  return LT339_WRAP(`<p dir="rtl" style="${LT339_F};text-align:right">${esc(`بالإشارة إلى الموضوع أعلاه، يرجى التكرم بالموافقة على ${renew ? "تجديد إقامة" : "إقامة"} ${lt339Types(acts)} للجالية ${comm} في مساجد محافظة ${gov}، ${dur}${old}، تحت إشراف مراقبة الجاليات والتعريف بالإسلام، وفقاً للجدول الآتي، علماً بأن عدد الحضور التقريبي ${lt339People(acts)} شخصاً:`)}</p>`
     + lt339Table(["م", "اسم الشيخ", "البرنامج", "المسجد", "المنطقة", "المحافظة", "اليوم", "الوقت"], rows) + LT339_END);
 };
 function lt339Subj(L, gov, acts){ return `${L.renewOf || LT339.kind === "تجديد" ? "طلب تجديد الموافقة على إقامة" : "طلب الموافقة على إقامة"} ${lt339Types(acts)}، الجالية ${lt339Comm(L.comm)}، محافظة ${gov}${L.renewOf ? ` (تجديد ${L.renewOf})` : ""}`; }
@@ -78,7 +80,7 @@ letterOpen = function(src){ const r = src === "req" ? S.reqs.find(x => x.id === 
 /* كتاب حجز القاعة */
 function lt339Hall(r){ const h = r.data?.hall || {}, comm = lt339Comm(r.data?.comm), day = h.day ? DAYS[new Date(h.day + "T12:00:00").getDay()] : "";
   const what = `${h.title || h.type || "نشاط ديني"}${h.type && h.title && h.type !== h.title ? ` (${h.type})` : ""}`;
-  const html = LT339_WRAP(`<p dir="rtl" style="text-align:right">${esc(`بالإشارة إلى الموضوع أعلاه، يرجى التكرم بالموافقة والإيعاز لمن يلزم نحو حجز ${h.name || "القاعة"}، وذلك لإقامة ${what} للجالية ${comm}، تحت إشراف مراقبة الجاليات والتعريف بالإسلام، وفقاً للجدول الآتي${h.people ? `، علماً بأن عدد الحضور التقريبي ${h.people} شخصاً` : ""}:`)}</p>`
+  const html = LT339_WRAP(`<p dir="rtl" style="${LT339_F};text-align:right">${esc(`بالإشارة إلى الموضوع أعلاه، يرجى التكرم بالموافقة والإيعاز لمن يلزم نحو حجز ${h.name || "القاعة"}، وذلك لإقامة ${what} للجالية ${comm}، تحت إشراف مراقبة الجاليات والتعريف بالإسلام، وفقاً للجدول الآتي${h.people ? `، علماً بأن عدد الحضور التقريبي ${h.people} شخصاً` : ""}:`)}</p>`
     + lt339Table(["م", "المكان", "البرنامج", "التاريخ", "اليوم", "الوقت", "عدد الحضور"], [["1", h.name || "القاعة", h.type || h.title || "", h.day ? fmt(h.day) : "", day, h.from ? `من ${t12(h.from)} إلى ${t12(h.to)}` : "", String(h.people || "")]]) + LT339_END);
   return [{ g:"", to:"", subj:`طلب حجز ${h.name || "قاعة"} للجالية ${comm}`, html }]; }
 function lt339For(r, L){ const k = r?.data?.kind || "جديد"; if (k === "حجز قاعة") return lt339Hall(r);

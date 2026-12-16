@@ -24,3 +24,11 @@ p.note,.sec>.note{display:none}
 
 /* صفوف أهدأ */
 .card.list>.row,.card.list>.rowb>.row{padding-block:10px}
+
+/* v387: التصاريح حسب الدرس */
+.pl-l{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));align-items:start}
+.pl-c{padding:14px 16px;margin:0;display:grid;gap:10px;min-width:0}.pl-c h3{margin:0;font-size:16px;line-height:1.5}.pl-c.off{opacity:.82}.pl-c.wait{border-inline-start:3px solid var(--w)}
+.pl-d{margin:0;display:grid;gap:4px}.pl-d>div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;font-size:14px}.pl-d dt{color:var(--mu)}.pl-d dd{margin:0;overflow-wrap:anywhere}
+.pl-w{background:var(--ws);color:var(--w);border-radius:10px;padding:9px 12px;display:grid;gap:2px;font-size:13.5px}
+.pl-pm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:10px}.pl-pm .tx{flex:1 1 150px;min-width:0;display:grid;font-size:13.5px}.pl-pm a.btn{text-decoration:none}.pl-pm .btn{flex:0 0 auto;width:auto;min-height:40px}
+.pl-old>summary,.pl-off>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px}.pl-old>summary{font-size:13.5px;color:var(--mu)}.pl-old .pl-pm{padding-block:8px}.pl-m{font-size:14px;color:var(--mu);margin:14px 4px 8px;font-weight:600}

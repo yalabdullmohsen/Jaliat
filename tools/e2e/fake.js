@@ -99,7 +99,7 @@ const client = {
   auth: { getSession: async () => ({ data: { session: uid ? { user: { id: uid }, access_token: "t" } : null } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signOut: async () => ({}), getUser: async () => ({ data: { user: { id: uid } } }), signInWithPassword: async () => ({ data: {}, error: null }), refreshSession: async () => ({ data: {}, error: null }) },
   channel: () => { const c = { on: () => c, subscribe: () => c, track: async () => {}, presenceState: () => ({}), send: async () => {} }; return c; }, removeChannel() {},
   functions: { invoke: async (n, o) => { D.calls.push(["fn", n, o?.body]); return { data: { ok: true }, error: null }; } },
-  storage: { from: () => ({ upload: async () => ({}), getPublicUrl: () => ({ data: { publicUrl: "" } }), createSignedUrl: async () => ({ data: {} }) }) },
+  storage: { from: () => ({ upload: async () => ({}), getPublicUrl: () => ({ data: { publicUrl: "" } }), createSignedUrl: async p => ({ data: D.signed ? { signedUrl: D.signed + p } : {} }) }) },
 };
 window.supabase = { createClient: () => client };
 })();

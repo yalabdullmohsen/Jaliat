@@ -11,7 +11,7 @@ function wqDayHTML(base){
   return `<div class="wqk-day"><div class="wqk-h"><b>اليوم في وثيقة</b><span>أرسلنا ${arCount(out.length, "طلب", { acc:1 })} لإدارات المساجد · وصلنا ${arCount(ok, "موافقة", { acc:1 })} و${no} رفض${rep.length - ok - no ? ` و${arCount(rep.length - ok - no, "رد", { acc:1, adj:"آخر" })}` : ""}</span></div>
     ${out.length + rep.length ? `<div class="wqk-l">${[...rep, ...out].map(row).join("")}</div>` : `<span class="s">لا جديد اليوم.</span>`}</div>`; }
 const _vWatheqa57 = vWatheqa;
-vWatheqa = function(){ const all = S.wq, base = S.f.wqall === "1" ? all : all.filter(wqIsJal), k = WQK_TABS.find(t => t[0] === (S.f.wqk || "")) || WQK_TABS[0];
+vWatheqa = function(){ const all = S.wq, base = all.filter(wqIsJal), k = WQK_TABS.find(t => t[0] === (S.f.wqk || "")) || WQK_TABS[0];
   const cnt = t => t[2] ? base.filter(w => t[2].includes(w.kind)).length : base.length;
   if (k[2]) S.wq = all.filter(w => k[2].includes(w.kind));
   let h; try { h = _vWatheqa57(); } finally { S.wq = all; }

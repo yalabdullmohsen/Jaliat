@@ -1086,5 +1086,15 @@
 "رقم الطلب أو التصريح، أو اسم المسجد أو المحاضر": "Request or permit number, or mosque or lecturer name",
 "يبحث في الطلبات والأنشطة والتصاريح.": "Searches requests, activities and permits.",
 "أُرسل": "Sent",
-"بعد صلاة الظهر": "After Dhuhr prayer"
+"بعد صلاة الظهر": "After Dhuhr prayer",
+"عرض التصريح": "View permit",
+"الموعد": "Schedule",
+"تمت الموافقة، التصريح قيد الإصدار": "Approved, permit being issued",
+"يظهر هنا مع ملفه فور صدوره.": "It appears here with its file once issued.",
+"تصاريح سابقة لهذا الدرس ({0})": "Previous permits for this lesson ({0})",
+"تصاريح دروسك في آخر سنة": "Permits for your lessons in the past year",
+"كل درس وتصريحه في آخر سنة": "Each lesson and its permit, past year",
+"الجديدة": "New",
+"السارية حسب المسجد": "Valid, by mosque",
+"المنتهية والملغاة": "Expired and cancelled"
 }
