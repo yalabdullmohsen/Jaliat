@@ -62,6 +62,6 @@ document.addEventListener("click", ev => { const t = ev.target.closest("button")
   if (D.rhp) return rhPerson(D.rhp);
   if (D.rhxls !== undefined) return rhXls().catch(writeFail);
   if (D.rhapprove !== undefined) return rhApprove();
-  if (D.rhprint !== undefined) { document.body.classList.add("print-sheet"); setTimeout(() => { window.print(); setTimeout(() => document.body.classList.remove("print-sheet"), 500); }, 50); }
+  if (D.rhprint !== undefined) { printSheet(); }
 });
 document.addEventListener("input", ev => { if (ev.target.id === "rhq") { RH.q = ev.target.value; const p = ev.target.selectionStart; render(); const i = $("#rhq"); if (i) { i.focus(); i.setSelectionRange(p, p); } } });

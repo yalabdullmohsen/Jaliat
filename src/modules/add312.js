@@ -77,13 +77,11 @@ if (typeof window !== "undefined") {
     const { data, error } = await sb.rpc("wq_review_list", { p_dept:null });
     if (error) { WQS.hOff = true; WQS.holds = null; return; }
     WQS.holds = (Array.isArray(data) ? data : []).filter(x => x && x.id != null).slice(0, 50); }
-  const when = iso => { if (!iso) return "—"; const d = new Date(iso); if (isNaN(d)) return "—"; const kw = new Date(d.getTime() + 3 * 36e5).toISOString(); return `${fmt(kw.slice(0, 10))} · ${t12(kw.slice(11, 16))}`; };
-  const tile = (t, v, s, tone) => `<div class="wqx-k ${tone || ""}"><span>${t}</span><b>${v}</b>${s ? `<small>${s}</small>` : ""}</div>`;
   const pairs = L => L.length ? `<div class="wqs-l">${L.map(([t, n]) => `<span class="chip">${esc(t)} <b class="num">${n}</b></span>`).join("")}</div>` : `<span class="s">لا شيء</span>`;
   function wqsHoldsHTML(c){ if (!c.held) return "";
     const boss = c.quar != null, L = WQS.holds;
     const row = h => { const w = (S.wq || []).find(x => String(x.id) === String(h.doc_id)), no = w?.no || h.doc_id;
-      return `<div class="wqx-fi"><span><b>الكتاب <bdi dir="ltr" class="num">${esc(no)}</bdi></b><span class="s">«الموافقة»: ${h.approval_from ? "نعم" : "لا"} ← ${h.approval_to ? "نعم" : "لا"} · ${when(h.at)}</span></span>
+      return `<div class="wqx-fi"><span><b>الكتاب <bdi dir="ltr" class="num">${esc(no)}</bdi></b><span class="s">«الموافقة»: ${h.approval_from ? "نعم" : "لا"} ← ${h.approval_to ? "نعم" : "لا"} · ${wqxWhen(h.at)}</span></span>
         ${w ? `<button type="button" class="btn btn-ghost" data-wq="${esc(w.id)}">فتح الكتاب</button>` : ""}
         <button type="button" class="btn" data-wqshold="${esc(h.id)}" data-ok="1">تطبيق التغيير</button><button type="button" class="btn btn-ghost" data-wqshold="${esc(h.id)}" data-ok="0">رفض</button></div>`; };
     return `<div class="wqs-hold"><b>${ei("shield")}بحاجة لمراجعة: تغيّر «الموافقة» في كتب موجودة <span class="num">${c.held}</span></b>
@@ -92,12 +90,12 @@ if (typeof window !== "undefined") {
   function wqsPanel(){ if (!S.canWrite || WQS.off) return ""; wqsLoad(); const c = wqsCards(WQS.h, WQS.sched, Date.now()); if (!c) return "";
     const bad = c.last.tone === "bad" || c.qBad > 0 || c.held > 0 || c.run.rows[6][1] > 0;
     const br = S.brSched?.state === "login" ? `<p class="s bad-t">${ei("warn")}الجدولة متوقفة على هذا الجهاز حتى تسجّل الدخول من جديد (في إنجاز أو وثيقة).</p>` : "";
-    return `<details class="panel wqx-mon wqs" ${bad ? "open" : ""}><summary class="panel-b"><b>${ei("chart")}سلامة مزامنة وثيقة</b><span class="chip ${c.last.tone}">${c.last.at ? "آخر مزامنة " + when(c.last.at) : "لم تُسجَّل مزامنة"}</span></summary><div class="panel-b">${br}
-      <div class="wqx-kpis">${[tile("آخر مزامنة", c.last.at ? when(c.last.at) : "—", "", c.last.tone), tile("الوضع", c.mode, c.mode === "أساسي" ? "المحرك الجديد يكتب" : "المسار القديم يكتب والجديد يقارن"),
-        tile("الجدولة", c.sched.on ? "مفعّلة" : "معطّلة", c.sched.on ? "الموعد القادم " + when(c.sched.next) : "المزامنة بضغطة «مزامنة الآن»", c.sched.on ? "ok" : ""),
-        tile("الكتب", String(c.docs), "في القسم"), tile("طلبات مفتوحة", String(c.reqOpen), "", c.reqOpen ? "warn" : ""),
-        ...(c.quar != null ? [tile("ملفات معزولة", String(c.quar), "بانتظار قرار الاحتفاظ", c.quar ? "warn" : "")] : [])].join("")}</div>
-      <div class="wqs-g"><b>آخر دورة</b><span class="s">${c.run.at ? when(c.run.at) : "لم تُسجَّل دورة بعد"}</span>${pairs(c.run.rows.filter(([, n]) => n).concat(c.run.held ? [["محجوز للمراجعة", c.run.held]] : []))}</div>
+    return `<details class="panel wqx-mon wqs" ${bad ? "open" : ""}><summary class="panel-b"><b>${ei("chart")}سلامة مزامنة وثيقة</b><span class="chip ${c.last.tone}">${c.last.at ? "آخر مزامنة " + wqxWhen(c.last.at) : "لم تُسجَّل مزامنة"}</span></summary><div class="panel-b">${br}
+      <div class="wqx-kpis">${[wqxTile("آخر مزامنة", c.last.at ? wqxWhen(c.last.at) : "—", "", c.last.tone), wqxTile("الوضع", c.mode, c.mode === "أساسي" ? "المحرك الجديد يكتب" : "المسار القديم يكتب والجديد يقارن"),
+        wqxTile("الجدولة", c.sched.on ? "مفعّلة" : "معطّلة", c.sched.on ? "الموعد القادم " + wqxWhen(c.sched.next) : "المزامنة بضغطة «مزامنة الآن»", c.sched.on ? "ok" : ""),
+        wqxTile("الكتب", String(c.docs), "في القسم"), wqxTile("طلبات مفتوحة", String(c.reqOpen), "", c.reqOpen ? "warn" : ""),
+        ...(c.quar != null ? [wqxTile("ملفات معزولة", String(c.quar), "بانتظار قرار الاحتفاظ", c.quar ? "warn" : "")] : [])].join("")}</div>
+      <div class="wqs-g"><b>آخر دورة</b><span class="s">${c.run.at ? wqxWhen(c.run.at) : "لم تُسجَّل دورة بعد"}</span>${pairs(c.run.rows.filter(([, n]) => n).concat(c.run.held ? [["محجوز للمراجعة", c.run.held]] : []))}</div>
       <div class="wqs-g"><b>المستبعد خلال 24 ساعة</b>${pairs(c.excl)}</div>
       <div class="wqs-g"><b>طابور المرفقات</b>${pairs(c.queue.filter(([, n]) => n).map(([t, n]) => [t, n]))}</div>
       <div class="wqs-g"><b>طلبات المزامنة خلال 24 ساعة</b>${pairs(c.req24)}</div>

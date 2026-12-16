@@ -48,7 +48,6 @@ function sideFootTidy(){ const f = document.querySelector("#side .side-foot"); i
   if (me && pw && lo && pw.parentElement !== me) { const row = pw.parentElement;
     if (!pw.querySelector("svg")) pw.insertAdjacentHTML("afterbegin", `<svg><use href="#i-lock"/></svg>`);
     if (!lo.querySelector("svg")) lo.insertAdjacentHTML("afterbegin", `<svg><use href="#i-ext"/></svg>`);
-    [pw, lo].forEach(b => [...b.childNodes].forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) { const sp = document.createElement("span"); sp.textContent = n.textContent.trim(); n.replaceWith(sp); } }));
     pw.className = lo.className = "btn sf-ib"; pw.style.flex = lo.style.flex = ""; pw.title = "تغيير كلمة المرور"; lo.title = "خروج";
     me.append(pw, lo); if (row && !row.children.length) row.remove(); }
   [pw, lo].forEach(b => b && b.classList.contains("sf-ib") && [...b.childNodes].forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) { const sp = document.createElement("span"); sp.textContent = n.textContent.trim(); n.replaceWith(sp); } }));

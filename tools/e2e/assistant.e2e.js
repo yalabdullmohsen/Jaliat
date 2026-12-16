@@ -2,10 +2,10 @@
 // يتحقق من: نقطة دخول واحدة (الأزرار العائمة القديمة مخفية، وصفحتا Copilot والمساعد الذكي تفتحان المساعد)، الأسئلة الإلزامية الإحدى عشرة
 // تُجاب بشارة مصدر وبلا أخطاء، مسار Copilot (انتقال وعودة) بلا رقم مدني ولا أسماء، حفظ الرد ملاحظة «من Copilot — غير متحقق»،
 // المسودة لا تُنفذ إلا بضغطة، السجل المحلي بلا بيانات حساسة، لوحة المفاتيح على الجوال (visualViewport). صور: آيفون، تابلت، ماك فاتح وداكن.
-// التشغيل: node tools/e2e/assistant.e2e.js [مجلد الصور، الافتراضي /tmp/wt-ai/shots-ai]
+// التشغيل: node tools/e2e/assistant.e2e.js [مجلد الصور، الافتراضي /tmp/shots-ai]
 const path = require("node:path"), http = require("node:http"), fs = require("node:fs");
 const { chromium } = require(process.env.PW || "/opt/npm-tools/node_modules/playwright");
-const ROOT = path.join(__dirname, "..", ".."), OUT = process.argv[2] || path.join(ROOT, "shots-ai");
+const ROOT = path.join(__dirname, "..", ".."), OUT = process.argv[2] || "/tmp/shots-ai";
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/json" };
 const CID = "299999999990";
 fs.mkdirSync(OUT, { recursive: true });

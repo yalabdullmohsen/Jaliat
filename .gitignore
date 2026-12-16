@@ -14,3 +14,4 @@ private-migrations/
 
 # مفتاح توقيع الجسر الخاص لا يُحفظ في المستودع أبدًا (tools/bridge-crx.mjs)
 *.pem
+shots-ai/

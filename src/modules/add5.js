@@ -12,15 +12,7 @@ const CP_PROMPTS = [
   ["ملفات Excel", "جداول الأنشطة في ملفاتي", "ابحث في ملفاتي عن جداول Excel الخاصة بأنشطة الجاليات أو خطباء الجمعة، ولخّص محتواها.", false],
 ];
 var cpData;
-function vCopilot(){
-  return `<div class="cp cp-simple">
-    <div class="cp-box"><span class="cp-badge">${icon("i-spark", 16)} Microsoft 365 Copilot</span>
-      <h3>اسأل Copilot عن أي شيء</h3>
-      <textarea class="f" id="cp-q" rows="3" placeholder="مثال: ابحث في ملفاتي عن موافقة الجالية الباكستانية">${esc(CP.q)}</textarea>
-      <button class="btn btn-primary btn-lg" id="cp-go" type="button">${icon("i-spark", 18)} اسأل Copilot</button>
-      <div class="ai-chips">${CP_PROMPTS.slice(0, 6).map((p, i) => `<button type="button" data-cpp="${i}"><b>${esc(p[0])}</b></button>`).join("")}</div>
-    </div></div>`;
-}
+
 function cpDone(){
   document.getElementById("cp-ok")?.remove();
   const d = document.createElement("div"); d.id = "cp-ok"; d.className = "cp-ok";

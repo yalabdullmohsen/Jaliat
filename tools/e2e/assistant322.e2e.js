@@ -18,7 +18,7 @@ function extra(){
   ref("docs", [{ no:"2611-50", date:day(-40), subj:"موافقة دروس", comm:"الهندية", start:day(-38), end:day(140) }]);
   const A = (id, n, o) => ({ id, dept:"com_m", data:{ n, type:"درس ديني", comm:"الهندية", mosque:"m1", lect:"الشيخ أحمد سالم", time:"بعد صلاة العشاء", days:[1, 3], status:"مجدول", start:day(-30), end:day(90), ...o } });
   D.acts.push(A("a1", 1, { doc:"2611-50" }), A("a2", 2, { comm:"الفلبينية", lect:"الشيخ يوسف حمد" }), A("a3", 3, { type:"محاضرة دينية", comm:"البنغالية", mosque:"m3", end:day(8), lect:"الشيخ محمد" }),
-    A("a4", 4, { comm:"الفلبينية", mosque:"m2", end:day(20), lect:"" }), A("a5", 5, { comm:"الهندية", mosque:"m2", time:"بعد صلاة المغرب", days:[5] }));
+    A("a4", 4, { comm:"الفلبينية", mosque:"m2", end:day(12), lect:"" }), A("a5", 5, { comm:"الهندية", mosque:"m2", time:"بعد صلاة المغرب", days:[5] }));
   D.khatibs.push({ id:"k1", data:{ mosque:"عبدالله المبارك", pri:"خطيب أول", bak:"خطيب احتياط", comm:"الهندية" } }, { id:"k2", data:{ mosque:"النور", pri:"خطيب ثان", comm:"البنغالية" } });
   const fr = []; { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); while (fr.length < 8) { if (d.getDay() === 5 && iso(d) <= day(0)) fr.push(iso(d)); d.setDate(d.getDate() + 1); if (iso(d) > day(0)) break; } }
   D.sermons = fr.flatMap((f, i) => [{ id:"s1" + i, fri:f, kh_id:"k1", who:i % 3 ? "pri" : "bak" }, { id:"s2" + i, fri:f, kh_id:"k2", who:i === 1 ? "none" : "pri" }]);

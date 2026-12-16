@@ -98,7 +98,7 @@ test("مواقع الجلب المالية والأساسية تستخدم sbAll
   assert.match(M("add215.js"), /sbAll\("reward_history"/); assert.match(M("add38.js"), /rhGuard\(\)/);
   assert.match(M("add9.js"), /sbAll\("sermons"\)/);
   assert.doesNotMatch(M("add38.js") + M("add215.js") + M("add9.js"), /from\("(reward_history|sermons)"\)\.select\([^)]*\)[^;]*\.limit\(/);
-  assert.match(fs.readFileSync(path.join(__dirname, "../../src/base/index.html"), "utf8"), /sbAll\(t\)/);
+  assert.match(M("add22.js"), /LC_TABS\.map\(t => sbAll\(t\)\)/);
 });
 
 test("DATA-07: اعتماد الكشف عبر دالة الخادم reward_approve لا بالكتابة المباشرة في reward_history", () => {

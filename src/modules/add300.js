@@ -58,6 +58,7 @@ function wqxNextLocal(chain){ const reply = chain.slice(1).find(w => ["مواف�
 
 const wqxOd = () => 14;
 const wqxN = n => String(n ?? 0);
+const wqxTile = (t, v, s, tone) => `<div class="wqx-k ${tone || ""}"><span>${t}</span><b>${v}</b>${s ? `<small>${s}</small>` : ""}</div>`;
 const wqxWhen = iso => { if (!iso) return "—"; const d = new Date(iso); if (isNaN(d)) return "—"; const kw = new Date(d.getTime() + 3 * 36e5).toISOString();
   return `${fmt(kw.slice(0, 10))} · ${t12(kw.slice(11, 16))}`; };
 const wqxNo = no => no ? `<bdi dir="ltr" class="num">${esc(no)}</bdi>` : "";
@@ -106,19 +107,18 @@ function wqxPanel(){ wqxEnsure(); const D = WQX.data, C = D?.counts || {}, L = D
 
 function wqxMonitor(){ if (!S.canWrite) return ""; wqxHealth(); const H = WQX.health; if (!H) return "";
   const sy = S.wqSync || {}, local = H.local || H.err, last = local ? (sy.last || null) : H.last_ok, st = local ? wqxConn(last, Date.now(), 6) : H.state, [stT, stC] = WQX_CONN[st] || WQX_CONN.unknown;
-  const tile = (t, v, s, tone) => `<div class="wqx-k ${tone || ""}"><span>${t}</span><b>${v}</b>${s ? `<small>${s}</small>` : ""}</div>`;
   const q = H.queue || {}, lat = H.latency || {}, sl = H.sync_latency || {}, sp = H.sync_pending || {};
-  const tiles = local ? [tile("حالة الاتصال", stT, last ? "آخر مزامنة " + wqxWhen(last) : "لم تُسجل مزامنة", stC), tile("الكتب", wqxN(S.wq?.length || 0), "في إنجاز")]
-    : [tile("حالة الاتصال", stT, H.last_via === "user" ? "عبر جهاز موظف" : H.last_via === "key" ? "عبر المهمة الدورية" : "", stC),
-       tile("آخر اتصال ناجح", wqxWhen(H.last_ok), ""), tile("آخر كتاب", H.last_doc ? wqxNo(H.last_doc.no) : "—", H.last_doc ? wqxWhen(H.last_doc.at) : ""),
-       tile("زمن الوصول", lat.n ? `${wqxN(lat.p50_min)} د` : "—", lat.n ? `الوسيط من ${wqxN(lat.n)} · 90٪ خلال ${wqxN(lat.p90_min)} د` : "يُقاس من آخر إجراء في وثيقة حتى وصوله"),
-       tile("تلبية «مزامنة الآن»", sl.n ? `${wqxN(sl.p50_h)} س` : "—", sl.n ? `الوسيط · الأقصى ${wqxN(sl.max_h)} س` : "", sl.p50_h > 6 ? "warn" : ""),
-       tile("طلبات مزامنة معلقة", wqxN(sp.n || 0), sp.n ? "أقدمها " + wqxWhen(sp.oldest) : "", sp.n ? "warn" : ""),
-       tile("الكتب", wqxN(H.docs || 0), `في الطابور ${wqxN((q.new || 0) + (q.retry || 0))}`), tile("الفاشل", wqxN(q.dead || 0), "", q.dead ? "bad" : ""),
-       tile("غير المرتبط", wqxN(H.unlinked || 0), "ردود بلا طلب مؤكد"), tile("للمراجعة", wqxN(Object.values(H.review || {}).reduce((a, b) => a + b, 0)), "قرار موظف", ""),
-       tile("المرفقات", wqxN(H.att?.with || 0), `لم تُقرأ صفحاتها ${wqxN(H.att?.unread || 0)} · نص منتظر ${wqxN(H.att?.text_pending || 0)}`),
-       tile("الوضع", H.mode === "primary" ? "أساسي" : "مقارنة", H.mode === "primary" ? "المحرك الجديد يكتب" : `فروقات المقارنة ${wqxN(H.compare?.n || 0)}`),
-       tile("عمر رمز المزامنة", H.key_age_days != null ? arCount(H.key_age_days, "يوم", { acc:1 }) : "—", H.key_age_days != null ? "التدوير كل 90 يومًا" : "لم يُسجل التدوير", H.key_age_days > 80 ? "warn" : "")];
+  const tiles = local ? [wqxTile("حالة الاتصال", stT, last ? "آخر مزامنة " + wqxWhen(last) : "لم تُسجل مزامنة", stC), wqxTile("الكتب", wqxN(S.wq?.length || 0), "في إنجاز")]
+    : [wqxTile("حالة الاتصال", stT, H.last_via === "user" ? "عبر جهاز موظف" : H.last_via === "key" ? "عبر المهمة الدورية" : "", stC),
+       wqxTile("آخر اتصال ناجح", wqxWhen(H.last_ok), ""), wqxTile("آخر كتاب", H.last_doc ? wqxNo(H.last_doc.no) : "—", H.last_doc ? wqxWhen(H.last_doc.at) : ""),
+       wqxTile("زمن الوصول", lat.n ? `${wqxN(lat.p50_min)} د` : "—", lat.n ? `الوسيط من ${wqxN(lat.n)} · 90٪ خلال ${wqxN(lat.p90_min)} د` : "يُقاس من آخر إجراء في وثيقة حتى وصوله"),
+       wqxTile("تلبية «مزامنة الآن»", sl.n ? `${wqxN(sl.p50_h)} س` : "—", sl.n ? `الوسيط · الأقصى ${wqxN(sl.max_h)} س` : "", sl.p50_h > 6 ? "warn" : ""),
+       wqxTile("طلبات مزامنة معلقة", wqxN(sp.n || 0), sp.n ? "أقدمها " + wqxWhen(sp.oldest) : "", sp.n ? "warn" : ""),
+       wqxTile("الكتب", wqxN(H.docs || 0), `في الطابور ${wqxN((q.new || 0) + (q.retry || 0))}`), wqxTile("الفاشل", wqxN(q.dead || 0), "", q.dead ? "bad" : ""),
+       wqxTile("غير المرتبط", wqxN(H.unlinked || 0), "ردود بلا طلب مؤكد"), wqxTile("للمراجعة", wqxN(Object.values(H.review || {}).reduce((a, b) => a + b, 0)), "قرار موظف", ""),
+       wqxTile("المرفقات", wqxN(H.att?.with || 0), `لم تُقرأ صفحاتها ${wqxN(H.att?.unread || 0)} · نص منتظر ${wqxN(H.att?.text_pending || 0)}`),
+       wqxTile("الوضع", H.mode === "primary" ? "أساسي" : "مقارنة", H.mode === "primary" ? "المحرك الجديد يكتب" : `فروقات المقارنة ${wqxN(H.compare?.n || 0)}`),
+       wqxTile("عمر رمز المزامنة", H.key_age_days != null ? arCount(H.key_age_days, "يوم", { acc:1 }) : "—", H.key_age_days != null ? "التدوير كل 90 يومًا" : "لم يُسجل التدوير", H.key_age_days > 80 ? "warn" : "")];
   const dead = (H.dead || []).length ? `<div class="wqx-m-l"><b>أسباب الفشل</b>${H.dead.map(d => `<span class="s">${esc(d.reason)} · ${wqxN(d.n)}</span>`).join("")}</div>` : "";
   const al = (H.alerts || []).length ? `<div class="wqx-m-l"><b>آخر التنبيهات</b>${H.alerts.slice(0, 5).map(a => `<span class="s">${wqxWhen(a.at)} · ${esc(a.msg || a.kind)}</span>`).join("")}</div>` : "";
   const adm = S.admin && !local ? `<div class="wqx-m-a">${(q.dead || 0) ? `<button type="button" class="btn btn-ghost" data-wqxadm="requeue">إعادة الفاشل للطابور</button>` : ""}

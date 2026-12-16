@@ -141,10 +141,12 @@ document.addEventListener("click", ev => {
   if (t.dataset.srrate !== undefined) return srRate();
   if (t.dataset.srratesave !== undefined) return srRateSave();
   if (t.dataset.srxls !== undefined) return srXls();
-  if (t.dataset.srprint !== undefined) { document.body.classList.add("print-sheet"); setTimeout(() => { window.print(); setTimeout(() => document.body.classList.remove("print-sheet"), 500); }, 50); return; }
+  if (t.dataset.srprint !== undefined) { printSheet(); return; }
 });
 document.addEventListener("input", ev => { if (ev.target.id === "srq") { SR.q = ev.target.value; S.focus = "srq"; clearTimeout(SR.t); SR.t = setTimeout(render, 200); } });
 document.addEventListener("change", ev => { if (ev.target.id === "srgov") { SR.gov = ev.target.value; render(); } });
 document.addEventListener("keydown", ev => { if (ev.key === "Escape" && SR.pop) srPopClose(); });
 hookOn("palAll", A0 => { const A = A0; A.splice(2, 0, { g:"إجراءات", t:"كشف مكافآت الخطباء", s:"تسجيل خطب الجمعة والكشف الشهري", ic:"i-mic", run:() => go("rewards"), txt:"مكافات مكافآت خطباء خطبة جمعة كشف رواتب" }); return A; }, "add9:_palAll9");
 hookOn("boot9", () => { srLoad().then(srLive).catch(e => (logErr("add9", e))); }, "add9:_boot9s");
+/* طباعة الورقة وحدها بلا القوائم */
+const printSheet = () => { document.body.classList.add("print-sheet"); setTimeout(() => { window.print(); setTimeout(() => document.body.classList.remove("print-sheet"), 500); }, 50); };

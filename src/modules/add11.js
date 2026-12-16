@@ -215,7 +215,7 @@ prepImage = function(file){ /* Otsu threshold + upscale small images */
 async function intakeLocal(rid, files){
   openDrawer("قراءة الطلب على الجهاز", `<div class="ocr-wait"><b id="ocr-st">جارٍ التجهيز…</b><div class="ocr-bar"><i id="ocr-p" style="width:3%"></i></div><span class="hint">القراءة تتم داخل جهازك. أول مرة تحتاج دقيقة لتحميل أداة القراءة العربية.</span></div>`, `<button class="btn btn-ghost" data-close>إخفاء</button>`);
   S.form = { kind:"ocr" };
-  const set = (t, p) => { const a = $("#ocr-st"), b = $("#ocr-p"); if (a) a.textContent = t; if (b && p !== undefined) b.style.width = Math.max(3, Math.round(p * 100)) + "%"; };
+  const set = ocrStep;
   let text = "";
   try {
     const items = [];

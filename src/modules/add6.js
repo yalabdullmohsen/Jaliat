@@ -110,11 +110,7 @@ async function msSend(q){
   if (!$("#ms-new")) $("#ms-send")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost" type="button" id="ms-new">جديدة</button>`);
   msScroll();
 }
-async function msPick(){
-  const box = $("#ms-pick"); if (!box) return;
-  box.innerHTML = `<div class="panel"><div class="panel-b" style="display:grid;gap:10px"><div class="search"><svg><use href="#i-search"/></svg><input class="f" id="ms-fq" placeholder="ابحث باسم الملف ثم Enter…"></div><div class="list" id="ms-fl"></div></div></div>`;
-  $("#ms-fq").focus(); msFiles("");
-}
+
 async function msFiles(q){
   const fl = $("#ms-fl"); if (!fl) return; fl.innerHTML = `<div class="s" style="padding:8px">جارٍ البحث…</div>`;
   try {

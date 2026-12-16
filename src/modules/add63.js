@@ -27,7 +27,7 @@ permitIssue = async function(){ const v = id => $("#" + id)?.value.trim() || "",
     time_mode:mode, prayer, days, rep, ...(rep in PNTH ? { nth:PNTH[rep] } : {}), ...(rep === "once" ? { once:true } : {}), time, dur:rep === "once" ? `يوم ${permitKind({ act_id:S.form?.act }).noun} فقط` : dur[1], kind:permitKind({ act_id:S.form?.act }).type, head:v("p-head"), note:v("p-note"), ...pBookD() };
   if (S.form?.edit) { if (!S.admin) return toast("تعديل التصريح لرئيس القسم أو مدير النظام"); const eid = S.form.edit; const { data:er, error:ee } = await sb.from("permits").update({ data, until }).eq("id", eid).select().single(); if (ee) return writeFail(ee);
     S.permits = S.permits.map(x => x.id === eid ? er : x); closeDrawer(); toast(`تعدّل التصريح ${er.no}، نفس الرقم والباركود`); render(); return permitView(er.id); }
-  { const act = S.form?.act || "", live = x => !x.revoked && (!x.until || x.until >= TODAY), nk = t => String(t || "").replace(/\s+/g, " ").trim();
+  { const act = S.form?.act || "", nk = t => String(t || "").replace(/\s+/g, " ").trim();
     const dup = S.permits.find(x => !x.revoked && (nk(x.data?.sheikh) === nk(data.sheikh) && nk(String(x.data?.mosque || "").split("،")[0]) === nk(String(data.mosque || "").split("،")[0]) && x.data?.date === data.date && nk(x.data?.time) === nk(data.time)));
     if (dup) { if (!window.PBULK) { toast(`يوجد تصريح مطابق تمامًا (${dup.no})، ما يتكرر`); render(); } return null; } }
   const { data:row, error } = await sb.from("permits").insert({ data, until, act_id:S.form?.act || "", ...(S.form?.grant ? { grant_id:S.form.grant } : {}) }).select().single(); if (error) return writeFail(error);
@@ -56,7 +56,7 @@ grantSave = async function(){ const v = id => $("#" + id)?.value.trim() || "", d
   S.grants = [g, ...S.grants.filter(x => x.id !== g.id)]; closeDrawer(); render(); toast(`فُوِّض ${pname(g.grantee)} بإصدار التصريح ووصله إشعار`); };
 /* auto-fill: pick the activity (or its approval) and every field is filled — the head only reviews and issues/sends */
 const pActLabel = e => `#${e.n} · ${e.lect || "—"} · ${e.mosName || ""}${e.area ? "، " + e.area : ""} · ${daysText(e) || ""} ${e.time || ""}${e.doc ? " · موافقة " + e.doc : ""}`;
-function pNextDate(days){ const t = dOf(TODAY); if (!days?.length) return TODAY; for (let i = 0; i < 8; i++) { const d = new Date(t); d.setDate(t.getDate() + i); if (days.includes(d.getDay())) return addDays(TODAY, i); } return TODAY; }
+
 function pActBox(){ const L = S.E.filter(e => !["ملغى", "مكتمل"].includes(e.status)).sort((a, b) => (b.n || 0) - (a.n || 0));
   return `<div class="p-auto">${fld("p-act", "" + ei("spark") + "اكتب رقم الكتاب أو اختر النشاط، وتتعبّأ البيانات تلقائيًا", `<input class="f" id="p-act" list="p-acts" placeholder="اكتب رقم الكتاب (مثل 2610-6416) أو اسم الشيخ أو المسجد…"><datalist id="p-acts">${L.slice(0, 600).map(e => `<option value="${esc(pActLabel(e))}">`).join("")}</datalist>`)}<span class="hint">بعد التعبئة راجع البيانات وعدّل اللي تبيه، ثم ${S.form?.kind === "permit" ? "«إصدار التصريح»" : "«تفويض وإرسال المهمة»"}.</span></div>`; }
 const pMos = (name, area, gov) => [name, area, gov ? (/^محافظة/.test(gov) ? gov : "محافظة " + gov) : ""].filter((x, i, a) => x && a.indexOf(x) === i).join("، ");

@@ -6,6 +6,8 @@ function loadTesseract(){
   OCR.loading = new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"; sriApply(s); s.onload = res; s.onerror = () => { OCR.loading = null; rej(new Error("load")); }; document.head.appendChild(s); });
   return OCR.loading;
 }
+/* سطر حالة القراءة وشريطها، لكل قارئات الصور والملفات */
+const ocrStep = (t, p) => { const a = $("#ocr-st"), b = $("#ocr-p"); if (a) a.textContent = t; if (b && p !== undefined) b.style.width = Math.max(3, Math.round(p * 100)) + "%"; };
 async function getWorker(progress){
   await loadTesseract();
   OCR.progress = progress;
@@ -94,7 +96,7 @@ async function ocrRun(file){
     const { canvas, preview } = await prepImage(file);
     if (S.form?.kind !== "ocr") return;
     $("#ocr-prev").innerHTML = `<img src="${preview}" alt="">`;
-    const set = (t, p) => { const a = $("#ocr-st"), b = $("#ocr-p"); if (a) a.textContent = t; if (b && p !== undefined) b.style.width = Math.max(3, Math.round(p * 100)) + "%"; };
+    const set = ocrStep;
     set("جارٍ تحميل أداة القراءة…", .05);
     const w = await getWorker(m => { if (m.status === "recognizing text") set("جارٍ قراءة النص من الصورة…", .35 + m.progress * .65); else if (/load|initializ/.test(m.status)) set("جارٍ تحميل أداة القراءة العربية…", .05 + (m.progress || 0) * .3); });
     const { data } = await w.recognize(canvas);

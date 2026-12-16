@@ -456,15 +456,7 @@ function effAct(id, a){
            sl: slot(a.time), names: lectNames(a.lect), cf: [] };
 }
 function sameLect(A, B){ for (const x of A) for (const y of B) { if (x === y) return true; if (x.length > 7 && y.length > 7 && (x.includes(y) || y.includes(x))) return true; } return false; }
-function clash(a, b){
-  if (!a.live || !b.live || !a.sl || !b.sl) return null;
-  if (a.start > b.end || b.start > a.end) return null;
-  if (!a.days.some(d => b.days.includes(d))) return null;
-  if (!(a.sl[0] < b.sl[1] && b.sl[0] < a.sl[1])) return null;
-  if (a.names.length && b.names.length && sameLect(a.names, b.names)) return "lect";
-  if (a.mosque && a.mosque === b.mosque) return "mos";
-  return null;
-}
+var clash;
 function issues(e){
   const out = [];
   const miss = [!e.type && "النوع", !e.comm && "الجالية", !e.mosque && "المسجد", (!e.start || !e.end) && "التاريخ", (!e.daily && !e.days.length) && "اليوم"].filter(Boolean);
@@ -501,50 +493,7 @@ function render(){
   const fo = document.getElementById(S.focus); if (fo) { fo.focus(); try { fo.setSelectionRange(fo.value.length, fo.value.length); } catch (e) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ } }
 }
 
-function actRow(e){
-  return `<button class="li" data-open="act:${esc(e.id)}"><span class="time">${esc(e.time || "—")}</span>
-    <span><span class="t">${esc(e.mosName || "مسجد غير محدد")}</span> <span class="s">· ${esc(e.area)}</span><br><span class="s">${esc(e.comm || "جالية غير محددة")}${e.lect ? " · " + esc(e.lect) : ""}</span></span>
-    ${typeChip(e.type)}</button>`;
-}
-function vHome(){
-  const E = S.E, now = kwNow();
-  const running = E.filter(e => e.st === "جارٍ" || e.st === "ينتهي قريباً").length;
-  const soon = E.filter(e => e.st === "ينتهي قريباً").length;
-  const cf = conflicts().length;
-  const today = E.filter(e => onDay(e, now)).sort((a,b) => (a.sl?.[0] ?? 9999) - (b.sl?.[0] ?? 9999));
-  const miss = E.filter(e => e.issues.some(i => i.t.startsWith("ناقص"))).length;
-  const expDocs = S.docs.filter(d => d.end && d.end >= TODAY && diffDays(TODAY, d.end) <= WARN_DAYS).sort((a,b) => a.end < b.end ? -1 : 1);
-  const t = TYPES.map(x => [x, E.filter(e => e.type === x).length]);
-  return `
-  <div class="kpis">
-    <button class="kpi" data-go="acts" data-f='{"q":"","type":"","st":""}'><span>كل الأنشطة</span><b>${E.length}</b></button>
-    <button class="kpi" style="--k:var(--ok)" data-go="acts" data-f='{"st":"run"}'><span>الجارية الآن</span><b>${running}</b></button>
-    <button class="kpi" style="--k:var(--warn)" data-go="acts" data-f='{"st":"ينتهي قريباً"}'><span>تنتهي خلال ${arCount(WARN_DAYS, "يوم", { acc:1 })}</span><b>${soon}</b></button>
-    <button class="kpi" style="--k:var(--bad)" data-go="acts" data-f='{"st":"cf"}'><span>تعارضات</span><b>${cf}</b></button>
-  </div>
-  <div class="grid2">
-    <div class="panel"><div class="panel-h"><h3>أنشطة اليوم</h3><span class="chip">${today.length}</span><button class="btn btn-ghost" data-go="cal">التقويم</button></div>
-      <div class="list">${today.length ? today.slice(0,12).map(actRow).join("") : `<div class="empty">لا توجد أنشطة اليوم</div>`}</div>
-      ${today.length > 12 ? `<div class="panel-b"><button class="btn btn-ghost" data-go="cal">عرض الكل (${today.length})</button></div>` : ""}</div>
-    <div style="display:grid;gap:20px;align-content:start">
-      <div class="panel"><div class="panel-h"><h3>يحتاج انتباهك</h3></div><div class="list">
-        <button class="li" data-go="acts" data-f='{"st":"cf"}'><span class="dot" style="background:var(--bad)"></span><span>تعارض في المحاضر أو المسجد</span><b class="num">${cf}</b></button>
-        <button class="li" data-go="acts" data-f='{"st":"miss"}'><span class="dot" style="background:var(--bad)"></span><span>أنشطة بياناتها ناقصة</span><b class="num">${miss}</b></button>
-        <button class="li" data-go="acts" data-f='{"st":"ينتهي قريباً"}'><span class="dot" style="background:var(--warn)"></span><span>موافقات تنتهي قريبًا</span><b class="num">${soon}</b></button>
-        <button class="li" data-go="notes"><span class="dot" style="background:var(--gold)"></span><span>ملاحظات مفتوحة</span><b class="num">${[...S.notes.values()].filter(n => n.status !== "مغلقة").length}</b></button>
-      </div></div>
-      <div class="panel"><div class="panel-h"><h3>حسب النوع</h3></div><div class="panel-b bars">
-        ${t.map(([x,n]) => `<div class="bar"><span>${typeChip(x)}</span><span class="track"><i style="width:${E.length ? n/E.length*100 : 0}%;background:var(--${TK[x]})"></i></span><span class="v">${n}</span></div>`).join("")}
-      </div></div>
-      <div class="panel"><div class="panel-h"><h3>المتصلون الآن</h3><span class="chip ok">${S.online.length}</span></div><div class="panel-b" style="display:grid;gap:8px">${onlineHTML() || `<span class="s">—</span>`}</div></div>
-      <div class="panel"><div class="panel-h"><h3>آخر التعديلات</h3><button class="btn btn-ghost" data-go="audit">السجل الكامل</button></div><div class="list">
-        ${S.audit.slice(0,6).map(x => `<div class="li"><span class="chip ${({INSERT:"ok",UPDATE:"gold",DELETE:"bad"})[x.action]}">${({INSERT:"إضافة",UPDATE:"تعديل",DELETE:"حذف"})[x.action] || ""}</span><span><span class="t">${esc(whoName(x.user_id))}</span><br><span class="s">${esc(x.summary || "")}</span></span><span class="s num">${fmtTime(x.at)}</span></div>`).join("") || `<div class="empty">لا تعديلات بعد</div>`}
-      </div></div>
-      ${expDocs.length ? `<div class="panel"><div class="panel-h"><h3>وثائق تنتهي قريبًا</h3></div><div class="list">${expDocs.slice(0,5).map(d => `<button class="li" data-open="doc:${esc(d.no)}"><span class="n">${esc(d.no)}</span><span class="s">${esc(d.subj)}</span><span class="chip warn">${arCount(diffDays(TODAY,d.end), "يوم")}</span></button>`).join("")}</div></div>` : ""}
-    </div>
-  </div>
-`;
-}
+var actRow;
 
 function opts(list, sel, all){ return (all !== undefined ? `<option value="">${esc(all)}</option>` : "") + list.map(x => { const [v,l] = Array.isArray(x) ? x : [x,x]; return `<option value="${esc(v)}"${v === sel ? " selected" : ""}>${esc(l)}</option>`; }).join(""); }
 function filterActs(E, f){
@@ -553,29 +502,6 @@ function filterActs(E, f){
     && (f.day === "" || f.day === undefined || e.days.includes(+f.day))
     && (!f.st || (f.st === "run" ? (e.st === "جارٍ" || e.st === "ينتهي قريباً") : f.st === "cf" ? e.cf.length : f.st === "miss" ? e.issues.some(i => i.t.startsWith("ناقص")) : e.st === f.st))
     && (!q || qhas([e.mosName, e.area, e.lect, e.comm, e.doc, e.title, e.notes, e.n].join(" "), q)));
-}
-function actsTable(list, showComm = true){
-  if (!list.length) return `<div class="empty">لا توجد أنشطة مطابقة</div>`;
-  return `<div class="table-wrap"><table class="cardify"><thead><tr><th>#</th><th>النوع</th>${showComm ? "<th>الجالية</th>" : ""}<th>المسجد</th><th>اليوم والوقت</th><th>المحاضر</th><th>الفترة</th><th>الحالة / آخر تعديل</th><th></th></tr></thead><tbody>
-  ${list.map(e => `<tr data-open="act:${esc(e.id)}"><td class="n">${e.n}</td><td>${typeChip(e.type)}</td>${showComm ? `<td class="wide">${esc(e.comm || "—")}</td>` : ""}
-    <td class="wide">${esc(e.mosName || "—")}<span class="s">${esc([e.area, e.gov].filter(Boolean).join(" · "))}</span></td>
-    <td class="wide">${esc(daysText(e))} · ${esc(e.time || "—")}</td><td class="wide">${esc(e.lect || "—")}</td>
-    <td class="num hide-m" style="white-space:nowrap;font-size:13px">${fmt(e.start)}<span class="s">${fmt(e.end)}</span></td><td>${stChip(e.st)}${S.meta.get("acts:" + e.id)?.by ? `<span class="s">${esc(whoName(S.meta.get("acts:" + e.id).by))}</span>` : ""}</td>
-    <td>${hasBad(e) ? `<span class="flag" title="${esc(e.issues.filter(i => i.lv === "bad").map(i => i.t).join(" | "))}">!</span>` : ""}</td></tr>`).join("")}
-  </tbody></table></div>`;
-}
-function vActs(){
-  const f = S.f; const list = filterActs(S.E, f);
-  return `<div class="toolbar">
-    <div class="search"><svg><use href="#i-search"/></svg><input id="q" class="f" placeholder="ابحث: مسجد، محاضر، رقم وثيقة…" value="${esc(f.q||"")}" data-fk="q"></div>
-    <select class="f" data-fk="type">${opts(TYPES, f.type, "كل الأنواع")}</select>
-    <select class="f" data-fk="comm">${opts(commNames, f.comm, "كل الجاليات")}</select>
-    <select class="f" data-fk="gov">${opts(GOVS, f.gov, "كل المحافظات")}</select>
-    <select class="f" data-fk="day">${opts(WEEK.map(d => [String(d), DAYS[d]]), f.day, "كل الأيام")}</select>
-    <select class="f" data-fk="st">${opts([["run","الجارية"],["ينتهي قريباً","تنتهي قريبًا"],["قادم","القادمة"],["منتهٍ","المنتهية"],["cf","فيها تعارض"],["miss","بياناتها ناقصة"]], f.st, "كل الحالات")}</select>
-    <span class="count">${list.length} من ${S.E.length}</span>
-  </div>
-  <div class="panel">${actsTable(list)}</div>`;
 }
 
 function commStats(c){ const L = S.E.filter(e => e.comm === c); return { n:L.length, t:TYPES.map(x => L.filter(e => e.type === x).length), run:L.filter(e => e.st === "جارٍ" || e.st === "ينتهي قريباً").length, cf:L.filter(e => e.cf.length).length, kh:[...S.khatibs.values()].filter(k => k.comm === c).length }; }
@@ -634,37 +560,8 @@ function barList(rows, total, colorFn){
   const max = Math.max(1, ...rows.map(r => r[1]));
   return `<div class="bars">${rows.map(([k, n, parts]) => `<div class="bar"><span>${esc(arStatus(k))}</span><span class="track">${parts ? parts.map((p,i) => `<i style="width:${p/max*100}%;background:var(--t${i+1})"></i>`).join("") : `<i style="width:${n/max*100}%;background:${colorFn ? colorFn(k) : "var(--primary)"}"></i>`}</span><span class="v">${n}</span></div>`).join("")}</div>`;
 }
-function vStats(){
-  const E = S.E;
-  const byComm = commNames.map(c => { const L = E.filter(e => e.comm === c); return [c, L.length, TYPES.map(t => L.filter(e => e.type === t).length)]; }).filter(r => r[1]).sort((a,b) => b[1]-a[1]);
-  const noComm = E.filter(e => !e.comm).length; if (noComm) byComm.push(["غير محددة", noComm]);
-  const byGov = GOVS.map(g => [g, E.filter(e => e.gov === g).length]).filter(r => r[1]).sort((a,b) => b[1]-a[1]);
-  const byDay = WEEK.map(d => [DAYS[d], E.filter(e => e.now && e.days.includes(d)).length]);
-  const maxD = Math.max(1, ...byDay.map(r => r[1]));
-  const slots = ["الفجر","الصباح","الجمعة","العصر","المغرب","العشاء","غير محدد"].map(s => [s, E.filter(e => slotName(e.time) === s).length]).filter(r => r[1]);
-  const sts = ["جارٍ","ينتهي قريباً","قادم","منتهٍ","بلا تاريخ","مكتمل","مؤجل","ملغى"].map(s => [s, E.filter(e => e.st === s).length]).filter(r => r[1]);
-  const lects = new Set(E.flatMap(e => e.names)).size; const mos = new Set(E.map(e => e.mosque).filter(Boolean)).size;
-  return `<div class="kpis"><div class="kpi"><span>الأنشطة</span><b>${E.length}</b></div><div class="kpi" style="--k:var(--gold)"><span>المساجد المستخدمة</span><b>${mos}</b></div>
-    <div class="kpi" style="--k:var(--t1)"><span>المحاضرون</span><b>${lects}</b></div><div class="kpi" style="--k:var(--t3)"><span>الجاليات النشطة</span><b>${byComm.filter(r => r[0] !== "غير محددة").length}</b></div></div>
-  <div class="grid2"><div class="panel"><div class="panel-h"><h3>الأنشطة حسب الجالية</h3><span class="legend">${TYPES.map(t => `<span><i class="dot ${TK[t]}"></i>${esc(t)}</span>`).join("")}</span></div><div class="panel-b">${barList(byComm)}</div></div>
-  <div style="display:grid;gap:20px;align-content:start">
-    <div class="panel"><div class="panel-h"><h3>حسب المحافظة</h3></div><div class="panel-b">${barList(byGov)}</div></div>
-    <div class="panel"><div class="panel-h"><h3>حسب وقت الصلاة</h3></div><div class="panel-b">${barList(slots, 0, () => "var(--gold)")}</div></div>
-    <div class="panel"><div class="panel-h"><h3>حسب الحالة</h3></div><div class="panel-b">${barList(sts, 0, k => ({"جارٍ":"var(--ok)","ينتهي قريباً":"var(--warn)","منتهٍ":"var(--bad)","بلا تاريخ":"var(--bad)"}[k] || "var(--muted)"))}</div></div>
-  </div></div>
-  <div class="panel"><div class="panel-h"><h3>الأنشطة الجارية حسب أيام الأسبوع</h3></div><div class="panel-b"><div class="vbars">
-    ${byDay.map(([d,n]) => `<div class="vbar"><span class="num">${n}</span><span class="col" style="height:${n/maxD*100}%"></span><span>${esc(d)}</span></div>`).join("")}</div></div></div>`;
-}
 
-function vMosques(){
-  const f = S.f; const q = nkey(f.mq || "");
-  const cnt = {}; S.E.forEach(e => { if (e.mosque) cnt[e.mosque] = (cnt[e.mosque]||0) + 1; });
-  const rows = S.mosques.filter(m => (!f.mgov || m.gov === f.mgov) && (!q || qhas(m.name + m.area, q)));
-  return `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input id="mq" class="f" placeholder="ابحث باسم المسجد أو المنطقة…" value="${esc(f.mq||"")}" data-fk="mq"></div>
-    <select class="f" data-fk="mgov">${opts(GOVS, f.mgov, "كل المحافظات")}</select>${S.canWrite ? `<button class="btn btn-primary" data-new="mos"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة مسجد</button>` : ""}<span class="count">${arCount(rows.length, "مسجد")}</span></div>
-  <div class="panel"><div class="table-wrap"><table><thead><tr><th>المسجد</th><th>المنطقة</th><th>المحافظة</th><th>الأنشطة</th></tr></thead><tbody>
-  ${rows.map(m => `<tr data-open="mos:${esc(m.id)}"><td>مسجد ${esc(m.name)}</td><td>${esc(m.area)}</td><td>${esc(m.gov || "—")}</td><td class="num">${cnt[m.id] || ""}</td></tr>`).join("")}</tbody></table></div></div>`;
-}
+var vMosques;
 function vDocs(){
   const cnt = {}; S.E.forEach(e => { if (e.doc) cnt[e.doc] = (cnt[e.doc]||0) + 1; });
   const st = d => !d.end ? ["—",""] : d.end < TODAY ? ["منتهية","bad"] : d.start > TODAY ? ["لم تبدأ","gold"] : diffDays(TODAY, d.end) <= WARN_DAYS ? ["تنتهي قريبًا","warn"] : ["سارية","ok"];
@@ -674,11 +571,7 @@ function vDocs(){
   ${rows.map(d => { const [s,c] = st(d); return `<tr data-open="doc:${esc(d.no)}"><td class="num">${esc(d.no)}</td><td>${esc(d.subj)}<span class="s">${esc(d.notes||"")}</span></td><td class="num">${fmt(d.start)}</td><td class="num">${fmt(d.end)}</td>
     <td class="num">${d.end && d.end >= TODAY ? arCount(diffDays(TODAY, d.end), "يوم") : ""}</td><td><span class="chip ${c}">${s}</span></td><td class="num">${cnt[d.no]||""}</td></tr>`; }).join("")}</tbody></table></div></div>`;
 }
-function vCoords(){
-  return `<div class="toolbar">${S.admin ? `<button class="btn btn-primary" data-new="co"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة منسق</button>` : ""}<span class="count">${arCount(S.coords.length, "سجل")} · حسب كشف المنسقين المعتمد</span></div>
-  <div class="panel"><div class="table-wrap"><table><thead><tr><th>الاسم</th><th>الصفة</th><th>الجالية</th><th>اللغة</th><th>الهاتف</th><th>الحالة</th></tr></thead><tbody>
-  ${S.coords.map((c,i) => `<tr data-open="co:${i}"><td style="font-weight:${c.role === "منسق" ? 600 : 400}">${esc(c.name)}</td><td>${c.role === "منسق" ? `<span class="chip ok">منسق</span>` : `<span class="chip">نائب منسق</span>`}</td><td>${esc(c.comm)}</td><td>${esc(c.lang)}</td><td class="num">${esc(c.phone)}</td><td>${esc(c.status)}</td></tr>`).join("")}</tbody></table></div></div>`;
-}
+
 function vNotes(){
   const f = S.f; const rows = [...S.notes.entries()].filter(([,n]) => !f.nst || (f.nst === "open" ? n.status !== "مغلقة" : n.status === f.nst)).sort((a,b) => (a[1].date||"") < (b[1].date||"") ? 1 : -1);
   const pc = {"عالية":"bad","متوسطة":"warn","منخفضة":"ok"};
@@ -938,18 +831,7 @@ const whoName = id => { const p = S.profiles.find(x => x.id === id); return p ? 
 const whoTitle = id => S.profiles.find(x => x.id === id)?.title || "";
 const TITLES_SUG = ["مدير إدارة العلاقات الخارجية","مدير إدارة","رئيس القسم","مراقب","باحث دراسات","باحث","منسق جاليات","موظف إداري","مدخل بيانات"];
 const fmtTime = iso => { if (!iso) return ""; const t0 = new Date(iso).getTime(); if (isNaN(t0)) return ""; const d = kwNow(t0);   /* v252: التاريخ والساعة بتوقيت الكويت لا الجهاز */ return `${fmt(isoOf(d))} ${d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",hour12:true}).replace("AM","ص").replace("PM","م")}`; };
-function vUsers(){
-  const rc = {admin:"gold", editor:"ok", viewer:""};
-  return `<div class="toolbar"><button class="btn btn-primary" data-new="user"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة مستخدم</button><span class="count">${arCount(S.profiles.length, "مستخدم")}</span></div>
-  <div class="panel"><div class="panel-b" style="display:grid;gap:6px;font-size:14px">
-    <span><span class="chip gold">مدير النظام</span> كل الصلاحيات: الإضافة والتعديل والحذف، وإدارة المستخدمين، وسجل التعديلات، وكشف المنسقين.</span>
-    <span><span class="chip ok">مدخل بيانات</span> يضيف ويعدّل الأنشطة والخطباء والمساجد والوثائق والملاحظات، ولا يحذف.</span>
-    <span><span class="chip">اطلاع فقط</span> يشاهد كل شيء ويصدّر إلى إكسل، ولا يعدّل.</span></div></div>
-  <div class="panel"><div class="table-wrap"><table><thead><tr><th>الاسم</th><th>المنصب</th><th>اسم المستخدم</th><th>الصلاحية</th><th>الحالة</th><th>متصل</th></tr></thead><tbody>
-  ${S.profiles.map(p => `<tr data-user="${esc(p.id)}"><td style="font-weight:600">${esc(p.name)}${p.id === S.me.id ? ` <span class="chip">أنت</span>` : ""}</td><td>${esc(p.title || "—")}</td><td class="num" dir="ltr" style="text-align:right">${esc(p.username)}</td>
-    <td><span class="chip ${rc[p.role]}">${esc(ROLE_AR[p.role])}</span></td><td>${p.active ? `<span class="chip ok">فعّال</span>` : `<span class="chip bad">موقوف</span>`}</td><td>${S.online.includes(p.id) ? `<span class="chip ok">الآن</span>` : ""}</td></tr>`).join("")}
-  </tbody></table></div></div>`;
-}
+var vUsers;
 function vAudit(){
   const A = AX_LABEL;   /* COH-1: أفعال التدقيق من المصدر الموحّد (add400) */
   const TB = {acts:"نشاط", khatibs:"خطيب", notes:"ملاحظة", refs:"سجل"};
@@ -987,7 +869,7 @@ function joinPresence(){
 function onlineHTML(){
   return S.online.map(id => `<span class="ou"><i></i>${esc(whoName(id))}${whoTitle(id) ? ` <small>${esc(whoTitle(id))}</small>` : ""}</span>`).join("");
 }
-function renderOnline(){ const el = $("#online"); if (el) el.innerHTML = `<small>المتصلون الآن: ${S.online.length}</small>${onlineHTML()}`; }
+var renderOnline;
 function userForm(id){
   const u = id ? S.profiles.find(p => p.id === id) : { role:"editor", active:true };
   if (!u) return; S.form = { kind:"user", id };
@@ -1041,15 +923,7 @@ function putRow(tbl, row){
   if (tbl === "refs") { S[row.id] = row.data?.list || []; S.got.add(row.id); return; }
   S[tbl].set(row.id, row.data); S.meta.set(tbl + ":" + row.id, { by: row.updated_by, at: row.updated_at, dept: row.dept });
 }
-async function loadAll(){
-  const tabs = ["acts","khatibs","notes","refs"];
-  const res = await Promise.all(tabs.map(t => sbAll(t)));
-  const err = res.find(r => r.error); if (err) throw err.error;
-  S.acts.clear(); S.khatibs.clear(); S.notes.clear();
-  tabs.forEach((t, i) => { res[i].data.forEach(r => putRow(t, r)); if (t !== "refs") S.got.add(t); });
-  ["mosques","docs","comms","coords"].forEach(r => S.got.add(r));
-  return res[3].data.length === 0;
-}
+var loadAll;
 let channel = null;
 function live(){
   if (channel) sb.removeChannel(channel);

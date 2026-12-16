@@ -38,7 +38,7 @@ function extra2(){
     { id:"w3", no:"2612-1003", doc_date:dmy(-5), dir:"out", kind:"طلب", subj:"طلب الموافقة على دورة علمية للجالية الفلبينية", body:"نرجو التكرم", dept:"com_m", refs:[], actions:"" },
     { id:"w4", no:"2612-1004", doc_date:dmy(-20), dir:"in", kind:"رد", subj:"الرد على طلب درس للجالية الهندية", body:"نفيدكم بالموافقة على طلبكم رقم 2611-1001", dept:"com_m", refs:["2611-1001"], actions:"" },
     { id:"w5", no:"2612-1005", doc_date:dmy(-3), dir:"in", kind:"وارد", subj:"تعميم بشأن مواعيد الدروس", body:"يرجى الالتزام", dept:"com_m", refs:[], actions:"" },
-    { id:"w6", no:"2612-1006", doc_date:dmy(-1), dir:"in", kind:"وارد", subj:"", body:"", dept:"com_m", refs:[], actions:"" } ];
+    { id:"w6", no:"2612-1006", doc_date:dmy(-1), dir:"in", kind:"وارد", subj:"", body:"بشأن دروس الجالية الهندية", dept:"com_m", refs:[], actions:"" } ];
   D.tasks.push({ id:"00000000-0000-4000-8000-100000000078", no:78, title:"متابعة كشف الحضور", assignee:"u5", assigner:"u1", due:day(-6), status:"قيد التنفيذ", created_at:day(-12) + "T08:00:00Z" },
     { id:"00000000-0000-4000-8000-100000000079", no:79, title:"تحديث بيانات المنسقين", assignee:"u1", assigner:"u1", due:day(3), status:"جديدة", created_at:day(-2) + "T08:00:00Z" });
 }
