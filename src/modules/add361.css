@@ -1,0 +1,4 @@
+/* v389: تحديد منسق المساجد والأنشطة، وطلبات فتح التسجيل */
+.ca-p{margin-bottom:14px;padding:0}.ca-p>summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px;min-height:48px;cursor:pointer}.ca-p>section{padding:4px 16px 16px;border-top:1px solid var(--color-border-subtle)}.ca-p h4{margin:10px 0 8px}
+.ca-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:8px}.ca-r{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--color-border-subtle);border-radius:var(--r);min-width:0}.ca-r>span{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+.ca-all{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.ca-all .f{width:auto;flex:0 1 320px;min-width:0}.ca-o{margin-bottom:14px;overflow:hidden}.ca-o .sw-a{flex-wrap:wrap}.ca-o .sw-a .f{width:150px}

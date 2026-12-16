@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 src/build.py)",
+      "Bash(python3 tools/ci_check.py)",
+      "Bash(python3 tools/check-portal-i18n.py)",
+      "Bash(node --test tools/tests/*)",
+      "Bash(node tools/e2e/*)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git fetch *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(gh run list *)",
+      "Bash(gh run view *)"
+    ],
+    "ask": [
+      "mcp__Supabase__apply_migration",
+      "mcp__Supabase__deploy_edge_function"
+    ],
+    "deny": [
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "mcp__Supabase__delete_branch",
+      "mcp__Supabase__pause_project"
+    ]
+  }
+}
