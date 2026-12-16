@@ -23,3 +23,5 @@ drop policy if exists circ_drafts_read on public.circ_drafts;
 create policy circ_drafts_read on public.circ_drafts for select to authenticated using ((select my_role()) is not null and dept = (select cur_dept()) and (by = (select auth.uid()) or (select is_section_head())));
 -- الدوال: circ_propose(title, body, aud) للموظف، circ_decide(id, ok, reason, title, body, aud) لرئيس القسم وحده والرفض بسبب، circ_withdraw(id) للكاتب. ممنوحة لـauthenticated فقط
 -- سؤال المكافآت 11 لعبد الكريم وحده، و14 مغلق بعبارة التحويل (أمر يوسف 16/12/2026)
+revoke all on function public.doc_renew_why(text, text) from public, anon;
+revoke all on function public.jln_portal_expiry_push() from public, anon;
