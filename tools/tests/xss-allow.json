@@ -1647,7 +1647,7 @@
    "row(\"الجالية\", esc(d.comm || \"\"))": 1,
    "row(\"المرسل\", esc([d.by?.name || d.coord, d.by?.role].filter(Boolean).join(\"، \")))": 1,
    "row(\"الهاتف\", d.phone && d.phone !== \"-\" ? `<bdi dir=\"ltr\">${esc(d.phone)}</bdi>` : \"\")": 1,
-   "row(\"تاريخ الطلب\", fmt(d.date || r.created_at?.slice(0, 10)))": 1,
+   "row(\"وقت الطلب\", esc(rqAt(r)))": 1,
    "row(\"الموضوع\", esc(d.subj || \"\"))": 1,
    "row(\"الجهة المنظمة\", esc(d.org || \"\"))": 1,
    "row(\"تجديد الموافقة\", esc(d.renew_of || \"\"))": 1
@@ -1683,7 +1683,7 @@
    "row(\"المنسق\", d.coord)": 1,
    "row(\"الهاتف\", d.phone)": 1,
    "row(\"الجهة المنظمة\", d.org)": 1,
-   "row(\"تاريخ الطلب\", d.date ? fmt(d.date) : \"\")": 1,
+   "row(\"وقت الطلب\", rqAt(r))": 1,
    "row(\"الحالة\", r.status)": 1,
    "row(\"الموضوع\", d.subj)": 1,
    "hall": 1,

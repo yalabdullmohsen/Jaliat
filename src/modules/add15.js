@@ -1,5 +1,5 @@
 /* ================= v14: smart conflict analysis & fixes, today's priorities, cross-checks, Watheqa ================= */
-const SLOTS = ["بعد صلاة الفجر", "بعد صلاة العصر", "بعد صلاة المغرب", "بين المغرب والعشاء", "بعد صلاة العشاء"];
+const SLOTS = ["بعد صلاة الفجر", "بعد صلاة الظهر", "بعد صلاة العصر", "بعد صلاة المغرب", "بين المغرب والعشاء", "بعد صلاة العشاء"];
 const WATHEQA = "https://watheqa.awqaf.gov.kw/Account/Login?ReturnUrl=%2F";
 const freeWith = (cand, skipId) => !S.E.some(o => o.id !== skipId && clash(cand, o));
 function altFixes(e, max = 4){

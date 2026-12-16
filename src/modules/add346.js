@@ -19,7 +19,7 @@ function sent346Reqs(){ const L = (S.reqs || []).filter(r => SENT346_REQ(r) && (
   if (!L.length) return "";
   return `<div class="panel"><div class="panel-h"><h3>طلبات المنسقين المؤكدة</h3><span class="s">المنسق يرى «جاري عمل اللازم»</span></div><div class="table-wrap"><table class="stbl"><thead><tr><th>م</th><th>الجالية</th><th>الطلب</th><th>الحالة عند الموظفين</th><th>يراها المنسق</th><th>أكّده</th><th></th></tr></thead><tbody>
     ${L.map((r, i) => { const wait = r.status === "بانتظار الموافقة", a = r.data?.ack || {};
-      return `<tr><td class="n">${i + 1}</td><td>${esc(r.data?.comm || "—")}</td><td>${esc(r.data?.kind || "طلب")} <span class="num">ط-${esc(r.no ?? "")}</span><br><span class="s">${esc(r.data?.subj || "")}</span></td>
+      return `<tr><td class="n">${i + 1}</td><td>${esc(r.data?.comm || "—")}</td><td>${esc(r.data?.kind || "طلب")} <span class="num">ط-${esc(r.no ?? "")}</span><br><span class="s">${esc(r.data?.subj || "")}</span><br><span class="s">${esc(rqAt(r))}</span></td>
         <td><span class="chip warn">${wait ? SENT346_STAFF : "تم الاستلام، وجاري العمل"}</span></td><td><span class="chip">${wait ? "تم تأكيد الطلب، وجاري عمل اللازم" : "تم استلام طلبكم، وجاري عمل اللازم"}</span></td>
         <td>${esc(pname(a.by) || "—")}<br><span class="s">${a.at ? esc(fmtTime(a.at)) : ""}</span></td>
         <td><button type="button" class="btn btn-ghost" data-sent346open="${esc(r.id)}">فتح</button></td></tr>`; }).join("")}

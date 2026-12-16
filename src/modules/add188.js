@@ -74,7 +74,7 @@ function pinBody(){ const L = PIN.rank(S.pin || [], TODAY);
   return `<div class="pv-list pin-list">${L.map(x => { const w = PIN.what(x), hot = x.score >= 85;
     return `<div class="pv-r pin-r${hot ? " pv-new" : ""}"><div class="pv-n"><b><span class="chip ${hot ? "bad" : x.score >= 60 ? "warn" : ""}">${PIN.KIND[x.k] || esc(x.k)}</span> ${esc(x.comm || "")}${x.who ? ` · ${esc(x.who)}` : ""}${x.no ? ` · <span class="num">ط-${esc(x.no)}</span>` : ""}</b>
       ${w ? `<span dir="auto">${esc(w)}</span>` : ""}
-      <span class="s">${PIN.ageTx(x.age)}${x.k === "renew" && x.due ? ` · ${PIN.days(TODAY, x.due) < 0 ? "انتهت الموافقة" : `بقي ${arCount(PIN.days(TODAY, x.due), "يوم")}`}` : ""}</span>
+      <span class="s">${esc(x.k !== "renew" && x.at && String(x.at).length > 10 ? `أُرسل ${fmtTime(x.at)} · ` : "")}${PIN.ageTx(x.age)}${x.k === "renew" && x.due ? ` · ${PIN.days(TODAY, x.due) < 0 ? "انتهت الموافقة" : `بقي ${arCount(PIN.days(TODAY, x.due), "يوم")}`}` : ""}</span>
       ${x.dup ? `<span class="chip warn">${esc(x.dup)}</span>` : ""}${x.clash ? `<span class="chip bad">متعارض: ${esc(x.clash)}</span>` : ""}</div>
       <div class="pv-b"><button type="button" class="btn btn-primary" data-pin="${esc(x.k)}|${esc(x.id)}">فتح</button></div></div>`; }).join("")}</div>`; }
 const _vPortal188 = vPortal;

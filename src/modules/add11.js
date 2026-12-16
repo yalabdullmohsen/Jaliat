@@ -9,6 +9,8 @@ const addMonths = (iso, n) => { const d = dOf(iso); d.setMonth(d.getMonth() + n)
 const DEPT = "إدارة العلاقات الخارجية، قسم الجاليات ورعاية المهتدين وطلبة البعوث";
 
 /* ---------- data ---------- */
+/* v386: متى أُرسل الطلب بالضبط (بوابة المنسق)، أو متى سُجّل إن أدخله الموظف */
+const rqAt = r => r?.created_at ? `${r.data?.src === "portal" ? "أُرسل" : "سُجّل"} ${fmtTime(r.created_at)}` : fmt(r?.data?.date || "");
 async function loadReqs(){ const { data, error } = await sbAll("requests", { order:[["created_at", false]] }); if (!error) S.reqs = data || []; }
 async function loadAtt(){ const { data, error } = await sbAll("attendance", { order:[["day", false]] }); if (!error) S.att = data || []; }
 let x11Channel = null;
@@ -267,7 +269,7 @@ function vInbox(){
   return `<div class="iz iz-top" id="iz-drop" role="button" tabindex="0">${icon("i-cam", 26)}<span><b>استقبال طلب جديد</b><br><span class="s">اسحب صور الطلب أو ملف PDF هنا، أو اضغط، يُحلَّل ويُفرز ويُدخل تلقائيًا</span></span></div>
   <div class="toolbar"><div class="seg">${[["open", "المفتوحة", S.reqs.filter(r => !["معتمد", "مرفوض"].includes(r.status)).length], ...RQ_ST.map(s => [s, s, cnt(s)]), ["all", "الكل", S.reqs.length]].map(([k, l, n]) => `<button type="button" class="${tab === k ? "on" : ""}" data-rqt="${esc(k)}">${esc(l)} <span class="num">${n}</span></button>`).join("")}</div>${S.canWrite && tab === "open" && L.length ? `<button type="button" class="btn btn-danger" data-rqcancelall>إلغاء كل الطلبات المفتوحة (${L.length})</button>` : ""}</div>
   <div class="rq-grid">${L.map(r => { const d = r.data || {}; const acts = d.acts || []; const done = acts.filter(a => actMatch(a)).length;
-    return `<button type="button" class="rq-card" data-rq="${r.id}"><div class="rq-h"><span class="chip ${RQ_C[r.status] || ""}">${esc(r.status)}</span><span class="s">${fmt(d.date || r.created_at?.slice(0, 10))}</span>${(r.files || []).length ? `<span class="s">${icon("i-cam", 14)} ${r.files.length}</span>` : ""}</div>
+    return `<button type="button" class="rq-card" data-rq="${r.id}"><div class="rq-h"><span class="chip ${RQ_C[r.status] || ""}">${esc(r.status)}</span><span class="s rq-at">${esc(rqAt(r))}</span>${(r.files || []).length ? `<span class="s">${icon("i-cam", 14)} ${r.files.length}</span>` : ""}</div>
       <b>${esc(d.org || d.subj || "طلب بدون عنوان")}</b><span class="s">${esc([d.comm, d.coord].filter(Boolean).join(" · ") || "—")}</span>
       <span class="s">${arCount(acts.length, "نشاط")}${done ? ` · ${done} مسجّل` : ""}${d.issues ? ` · <span class="warn-t">نواقص</span>` : ""}</span></button>`; }).join("") || `<div class="empty">لا توجد طلبات هنا</div>`}</div>`;
 }

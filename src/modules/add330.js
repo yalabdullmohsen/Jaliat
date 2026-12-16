@@ -16,7 +16,7 @@ reqForm = async function(id){
   const team = (d.team || []).map(t => `<li>${esc([t.name, t.role, t.phone].filter(Boolean).join(" · "))}</li>`).join("");
   const html = `<details class="rqd" open><summary><b>تفاصيل الطلب ${esc(rqNo(r))}</b><span class="chip">النوع: ${esc(d.kind || "جديد")}</span><span class="chip ${RQ_C[r.status] || ""}">${esc(r.status || "")}</span></summary>
     <div class="rqd-g">${row("الجالية", esc(d.comm || ""))}${row("المرسل", esc([d.by?.name || d.coord, d.by?.role].filter(Boolean).join("، ")))}${row("الهاتف", d.phone && d.phone !== "-" ? `<bdi dir="ltr">${esc(d.phone)}</bdi>` : "")}
-      ${row("تاريخ الطلب", fmt(d.date || r.created_at?.slice(0, 10)))}${row("الموضوع", esc(d.subj || ""))}${row("الجهة المنظمة", esc(d.org || ""))}${row("تجديد الموافقة", esc(d.renew_of || ""))}</div>
+      ${row("وقت الطلب", esc(rqAt(r)))}${row("الموضوع", esc(d.subj || ""))}${row("الجهة المنظمة", esc(d.org || ""))}${row("تجديد الموافقة", esc(d.renew_of || ""))}</div>
     ${d.notes ? `<div class="rqd-n"><span>الملاحظات والتفاصيل</span><p>${esc(d.notes)}</p></div>` : ""}
     ${acts ? `<div class="rqd-n"><span>الأنشطة المطلوبة (${(d.acts || []).length})</span><ol>${acts}</ol></div>` : ""}
     ${team ? `<div class="rqd-n"><span>بيانات الفريق المرسلة</span><ul>${team}</ul></div>` : ""}

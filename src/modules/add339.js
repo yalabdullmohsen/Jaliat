@@ -35,49 +35,51 @@ hookOn("afterRender:chain", function(){ try { nav339(); } catch (e) { logErr("ad
 const LT339 = { kind:"جديد" };
 const ISNAD_TO = "السيد الفاضل مدير إدارة الإسناد المحترم";
 const lt339Comm = c => commBase(String(c || "").replace(/^الجالية\s*/, ""));
-const lt339St = { th:"border:1px solid #1d4d3a;padding:6px 8px;background:#1d4d3a;color:#fff;font-weight:700;text-align:center",
-  td:"border:1px solid #9bb5a8;padding:6px 8px;text-align:center", tz:"border:1px solid #9bb5a8;padding:6px 8px;text-align:center;background:#f1f6f3" };
-function lt339Table(head, rows){
-  return `<table dir="rtl" style="border-collapse:collapse;width:100%;font-size:13pt;margin:8px 0 14px"><thead><tr>${head.map(h => `<th style="${lt339St.th}">${esc(h)}</th>`).join("")}</tr></thead><tbody>${
-    rows.map((r, i) => `<tr>${r.map(c => `<td style="${i % 2 ? lt339St.tz : lt339St.td}">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`; }
-const LT339_WRAP = b => `<div dir="rtl" style="font-family:'Traditional Arabic','Simplified Arabic',Arial;font-size:16pt;line-height:1.9;color:#111">${b}</div>`;
-const LT339_END = `<p style="margin:14px 0 0">وتفضلوا بقبول فائق الاحترام والتقدير،،،</p>`;
-function lt339People(acts){ const P = [...new Set(acts.map(a => String(a.people || "").trim()).filter(Boolean))]; return P.length === 1 ? P[0] : ""; }
+/* v386 (طلب يوسف 16/12/2026): صيغة واحدة لكل كتاب يُنسخ، كالكتاب المرسل في وثيقة: يبدأ «السلام عليكم ورحمة الله وبركاته»، ثم المتن، ثم الجدول
+   (رأس وعمود الرقم أخضر غامق، واسم الشيخ عريض، وصفوف أبيض ثم أخضر باهت)، ثم الخاتمة عريضة في الوسط. أنماط inline لأن محرر وثيقة يحتفظ بها، وبلا نوع خط فيأخذ خط الكتاب. */
+const LT339_G = "background:#1d4d3a;color:#ffffff;font-weight:bold;text-align:center;border:1px solid #0f2a1f;";
+const lt339St = { th:LT339_G + "padding:9px 4px", no:LT339_G + "padding:7px 4px", td:"background:#ffffff;color:#0f2a1f;padding:7px 4px;text-align:center;border:1px solid #0f2a1f", tz:"background:#dfe9e3;color:#0f2a1f;padding:7px 4px;text-align:center;border:1px solid #0f2a1f" };
+/* bold: رقم العمود العريض (اسم الشيخ)، وعمود «م» أخضر دائمًا */
+function lt339Table(head, rows, bold = 1){
+  return `<table dir="rtl" style="width:100%;border-collapse:collapse;border:1px solid #0f2a1f"><thead><tr>${head.map(h => `<th style="${lt339St.th}">${esc(h)}</th>`).join("")}</tr></thead><tbody>${
+    rows.map((r, i) => `<tr>${r.map((c, k) => `<td style="${esc((k === 0 ? lt339St.no : i % 2 ? lt339St.tz : lt339St.td) + (k === bold ? ";font-weight:bold" : ""))}">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`; }
+const LT339_HI = `<p dir="rtl" style="text-align:right">السلام عليكم ورحمة الله وبركاته،،،</p><p dir="rtl"><br></p>`;
+const LT339_WRAP = b => `<div dir="rtl" style="text-align:right">${LT339_HI}${b}</div>`;
+const LT339_END = `<p dir="rtl" style="text-align:center"><strong>وتفضلوا بقبول فائق الاحترام والتقدير،،،</strong></p>`;
+/* الحضور: ما كتبه المنسق إن اتفقت الأنشطة عليه، وإلا العبارة المعتمدة في كتب القسم */
+function lt339People(acts){ const P = [...new Set(acts.map(a => String(a.people || "").trim()).filter(Boolean))], p = P.length === 1 ? P[0] : "من 20 إلى 50"; return /^\d+\s*(إلى|-)\s*\d+$/.test(p) ? "من " + p.replace("-", "إلى") : p; }
+const lt339Mos = n => String(n || "").replace(/^مسجد\s+/, "") || "—";
+const lt339Types = acts => [...new Set((acts || []).map(a => a.type).filter(Boolean))].join(" و") || "الأنشطة الدينية";
 letterHTML = function(L, gov, acts){
-  acts = acts || []; const comm = lt339Comm(L.comm), renew = LT339.kind === "تجديد";
-  const types = [...new Set(acts.map(a => a.type).filter(Boolean))].join(" و") || "الأنشطة الدينية";
-  const mos = [...new Set(acts.map(a => mosBy[a.mosque]?.name || a.mosRaw || a.mosque || "").filter(Boolean))];
-  const area = mos.length === 1 ? (mosBy[acts[0].mosque]?.area || acts[0].area || "") : "";
-  const place = mos.length === 1 ? `في مسجد ${String(mos[0]).replace(/^مسجد\s+/, "")}${area ? ` بمنطقة ${area}` : ""} بمحافظة ${gov}` : `في مساجد محافظة ${gov}`;
-  let dur = "لمدة 6 أشهر"; if (L.start) { const end = L.end && L.end <= addMonths(L.start, 6) ? L.end : addMonths(L.start, 6); dur = `من ${fmt(L.start)}م إلى ${fmt(end)}م`; }
-  const ppl = lt339People(acts);
+  acts = acts || []; const comm = lt339Comm(L.comm), renew = !!L.renewOf || LT339.kind === "تجديد";
+  let dur = "وذلك لمدة 6 أشهر"; if (L.start) { const max = addDays(addMonths(L.start, 6), -1), end = L.end && L.end <= max ? L.end : max; dur = `وذلك من ${fmt(L.start)} م إلى ${fmt(end)} م`; }
+  const old = L.renewOf ? `، تجديداً للموافقة رقم ${L.renewOf}${L.renewEnd ? ` المنتهية في ${fmt(L.renewEnd)} م` : ""}` : "";
   const rows = acts.map((a, i) => { const m = mosBy[a.mosque];
-    return [String(i + 1), a.lect || "—", a.title ? `${a.type || ""}: ${a.title}` : (a.type || ""), m ? `مسجد ${String(m.name).replace(/^مسجد\s+/, "")}` : a.mosRaw || a.mosque || "—",
-      m?.area || a.area || "", a.gov || m?.gov || gov || "", a.daily ? "يوميًا" : (a.days || []).map(d => DAYS[d]).join("، "), a.time || ""]; });
-  return LT339_WRAP(`<p style="margin:0 0 8px">بالإشارة إلى الموضوع أعلاه، يرجى التكرم بالموافقة على ${renew ? "تجديد" : "إقامة"} ${esc(types)} للجالية ${esc(comm)} ${esc(place)}، ${esc(dur)}، تحت إشراف مراقبة الجاليات والتعريف بالإسلام، وفقاً للجدول الآتي${ppl ? `، علماً بأن عدد الحضور التقريبي ${esc(ppl)} شخصاً` : ""}:</p>`
+    return [String(i + 1), a.lect || "—", a.type || "", lt339Mos(m?.name || a.mosRaw || a.mosName || a.mosque), m?.area || a.area || "", a.gov || m?.gov || gov || "", a.daily ? "يوميًا" : (a.days || []).map(d => DAYS[d]).join("، "), a.time || ""]; });
+  return LT339_WRAP(`<p dir="rtl" style="text-align:right">${esc(`بالإشارة إلى الموضوع أعلاه، يرجى التكرم بالموافقة على ${renew ? "تجديد إقامة" : "إقامة"} ${lt339Types(acts)} للجالية ${comm} في مساجد محافظة ${gov}، ${dur}${old}، تحت إشراف مراقبة الجاليات والتعريف بالإسلام، وفقاً للجدول الآتي، علماً بأن عدد الحضور التقريبي ${lt339People(acts)} شخصاً:`)}</p>`
     + lt339Table(["م", "اسم الشيخ", "البرنامج", "المسجد", "المنطقة", "المحافظة", "اليوم", "الوقت"], rows) + LT339_END);
 };
-function lt339Subj(L, gov, acts){ const types = [...new Set((acts || []).map(a => a.type).filter(Boolean))].join(" و") || "الأنشطة الدينية";
-  return `${LT339.kind === "تجديد" ? "طلب تجديد" : "طلب الموافقة على إقامة"} ${types} للجالية ${lt339Comm(L.comm)} في محافظة ${gov}`; }
+function lt339Subj(L, gov, acts){ return `${L.renewOf || LT339.kind === "تجديد" ? "طلب تجديد الموافقة على إقامة" : "طلب الموافقة على إقامة"} ${lt339Types(acts)}، الجالية ${lt339Comm(L.comm)}، محافظة ${gov}${L.renewOf ? ` (تجديد ${L.renewOf})` : ""}`; }
 /* بيانات الكتاب من الطلب المحفوظ نفسه (بلا نموذج مفتوح). التجديد: المدة الجديدة من الموافقة السابقة، وأنشطتها إن لم يكتبها المنسق */
 function lt339Data(r){ const d = r.data || {}, L = { comm:d.comm || "", coord:d.coord || "", org:d.org || "", start:d.start || "", end:d.end || "", acts:(d.acts || []).map(a => ({ ...a, comm:d.comm })) }; return lt339Renew(r, L); }
 function lt339Renew(r, L){ if (r?.data?.kind !== "تجديد" || !r.data.renew_of) return L; const x = rnDates(r.data.renew_of); if (!x) return L;
   const acts = L.acts.length ? L.acts : S.E.filter(e => e.doc === r.data.renew_of && !["ملغى", "مكتمل"].includes(e.status)).map(e => ({ ...e, mosRaw:e.mosName || "" }));
-  return { ...L, start:L.start || x.start, end:L.end || x.end, acts }; }
+  return { ...L, start:L.start || x.start, end:L.end || x.end, acts, renewOf:r.data.renew_of, renewEnd:x.d.end || "" }; }
 function lt339Groups(r, L0){ const L = L0 || lt339Renew(r, letterData("req")); if (!L || !L.acts.length) return [];
   const by = {}; L.acts.forEach(a => { const g = a.gov || mosBy[a.mosque]?.gov || "غير محددة"; (by[g] = by[g] || []).push(a); });
   return Object.entries(by).map(([g, A]) => ({ g, to:ISNAD_TO, subj:lt339Subj(L, g, A), html:letterHTML(L, g, A) })); }
 /* مسودة كتاب وثيقة (الشاشة القائمة): المرسل إليه والموضوع بصيغة الإسناد */
 const _letterOpen339 = letterOpen;
-letterOpen = function(src){ const r = src === "req" ? S.reqs.find(x => x.id === S.form?.id) : null; LT339.kind = r?.data?.kind || "جديد";
-  const out = _letterOpen339(src); const L = letterData(src);
-  if (S.letters && L) S.letters.forEach((x, i) => { const A = L.acts.filter(a => (a.gov || mosBy[a.mosque]?.gov || "غير محددة") === x.g); x.to = ISNAD_TO; x.subj = lt339Subj(L, x.g, A);
-    const el = document.querySelectorAll(".drawer-b .lt")[i]; if (el) { const h = el.querySelector(".lt-h b"); if (h) h.textContent = x.to; const s = el.querySelector(".lt-m span"); if (s) s.innerHTML = `<b>الموضوع:</b> ${esc(x.subj)}`; } });
+letterOpen = function(src){ const r = src === "req" ? S.reqs.find(x => x.id === S.form?.id) : null; LT339.kind = String(src).startsWith("renew:") ? "تجديد" : r?.data?.kind || "جديد";
+  const out = _letterOpen339(src); const L = src === "req" ? lt339Renew(r, letterData(src)) : letterData(src);
+  if (S.letters && L) S.letters.forEach((x, i) => { const A = L.acts.filter(a => (a.gov || mosBy[a.mosque]?.gov || "غير محددة") === x.g); x.to = ISNAD_TO; x.subj = lt339Subj(L, x.g, A); x.html = letterHTML(L, x.g, A);
+    const el = document.querySelectorAll(".drawer-b .lt")[i]; if (el) { const h = el.querySelector(".lt-h b"); if (h) h.textContent = x.to; const s = el.querySelector(".lt-m span"); if (s) s.innerHTML = `<b>الموضوع:</b> ${esc(x.subj)}`; const bx = el.querySelector(".lt-b"); if (bx) bx.innerHTML = x.html; } });
   return out; };
 /* كتاب حجز القاعة */
 function lt339Hall(r){ const h = r.data?.hall || {}, comm = lt339Comm(r.data?.comm), day = h.day ? DAYS[new Date(h.day + "T12:00:00").getDay()] : "";
-  const html = LT339_WRAP(`<p style="margin:0 0 8px">بالإشارة إلى الموضوع أعلاه، يرجى التكرم بالموافقة والإيعاز لمن يلزم نحو حجز ${esc(h.name || "القاعة")}، وذلك لإقامة ${esc(h.title || h.type || "نشاط ديني")}${h.type && h.title && h.type !== h.title ? ` (${esc(h.type)})` : ""} للجالية ${esc(comm)}، وذلك حسب البيان التالي:</p>`
-    + lt339Table(["م", "اليوم", "التاريخ", "الوقت", "عدد الحضور"], [["1", day, h.day ? fmt(h.day) : "", h.from ? `من الساعة ${t12(h.from)} حتى الساعة ${t12(h.to)}` : "", String(h.people || "")]]) + LT339_END);
+  const what = `${h.title || h.type || "نشاط ديني"}${h.type && h.title && h.type !== h.title ? ` (${h.type})` : ""}`;
+  const html = LT339_WRAP(`<p dir="rtl" style="text-align:right">${esc(`بالإشارة إلى الموضوع أعلاه، يرجى التكرم بالموافقة والإيعاز لمن يلزم نحو حجز ${h.name || "القاعة"}، وذلك لإقامة ${what} للجالية ${comm}، تحت إشراف مراقبة الجاليات والتعريف بالإسلام، وفقاً للجدول الآتي${h.people ? `، علماً بأن عدد الحضور التقريبي ${h.people} شخصاً` : ""}:`)}</p>`
+    + lt339Table(["م", "المكان", "البرنامج", "التاريخ", "اليوم", "الوقت", "عدد الحضور"], [["1", h.name || "القاعة", h.type || h.title || "", h.day ? fmt(h.day) : "", day, h.from ? `من ${t12(h.from)} إلى ${t12(h.to)}` : "", String(h.people || "")]]) + LT339_END);
   return [{ g:"", to:"", subj:`طلب حجز ${h.name || "قاعة"} للجالية ${comm}`, html }]; }
 function lt339For(r, L){ const k = r?.data?.kind || "جديد"; if (k === "حجز قاعة") return lt339Hall(r);
   if (!["جديد", "تجديد", "نشاط غير مسجل"].includes(k)) return []; LT339.kind = k; return lt339Groups(r, L); }
@@ -104,7 +106,7 @@ function rq339Print(r){ const d = r.data || {}, k = d.kind || "جديد", h = d.
     .ft{margin-top:22px;font-size:10pt;color:#555;text-align:center}</${"st" + "yle"}></head><body>
     <div class="hd"><img src="${esc(logo)}" alt=""><div><b>وزارة الشؤون الإسلامية</b><span>إدارة العلاقات الخارجية</span><span>قسم الجاليات ورعاية المهتدين وطلبة البعوث</span></div></div>
     <h1>طلب منسق${r.no ? ` رقم ط-${esc(String(r.no))}` : ""}</h1>
-    <table class="kv">${row("نوع الطلب", k)}${row("الجالية", lt339Comm(d.comm))}${row("المنسق", d.coord)}${row("الهاتف", d.phone)}${row("الجهة المنظمة", d.org)}${row("تاريخ الطلب", d.date ? fmt(d.date) : "")}${row("الحالة", r.status)}${row("الموضوع", d.subj)}</table>
+    <table class="kv">${row("نوع الطلب", k)}${row("الجالية", lt339Comm(d.comm))}${row("المنسق", d.coord)}${row("الهاتف", d.phone)}${row("الجهة المنظمة", d.org)}${row("وقت الطلب", rqAt(r))}${row("الحالة", r.status)}${row("الموضوع", d.subj)}</table>
     ${hall}${at}${d.notes ? `<h2>ملاحظات</h2><p>${esc(d.notes)}</p>` : ""}${d.reply ? `<h2>رد القسم</h2><p>${esc(d.reply)}</p>` : ""}
     <p class="ft">طُبع من نظام إنجاز في ${esc(fmt(TODAY))}</p>
 </body></html>`);

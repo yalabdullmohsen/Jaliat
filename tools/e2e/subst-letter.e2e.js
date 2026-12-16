@@ -29,11 +29,18 @@ const seed = () => { const D = window.__DB, at = new Date().toISOString(), b = {
     await p.evaluate(() => { document.getElementById("tg")?.remove(); go("inbox"); }); await T(600); await shot("list");
     /* القائمة: نسخ بلا فتح الطلب */
     ok(await p.$$eval("[data-lt353]", L => L.map(x => x.dataset.lt353).join()) === "n1", `${w}: زر النسخ ليس على الطلب الجديد وحده`);
-    await p.click('[data-lt353="n1"]'); await T(); let c = await p.evaluate(() => __copied.pop() || ""); ok(/بالإشارة إلى الموضوع أعلاه/.test(c) && /محاضر الاختبار/.test(c) && /مسجد الاختبار/.test(c), `${w}: نص الكتاب من القائمة: ${c.slice(0, 120)}`); ok(await p.$eval("#drawer", d => d.hidden), `${w}: فُتح الطلب مع النسخ`);
+    await p.click('[data-lt353="n1"]'); await T(); let c = await p.evaluate(() => __copied.pop() || ""); ok(/بالإشارة إلى الموضوع أعلاه/.test(c) && /محاضر الاختبار/.test(c) && /الاختبار/.test(c), `${w}: نص الكتاب من القائمة: ${c.slice(0, 120)}`); ok(await p.$eval("#drawer", d => d.hidden), `${w}: فُتح الطلب مع النسخ`);
     /* الطلب: الزر ظاهر بعد التمرير للأسفل */
     await p.evaluate(() => reqForm("n1")); await T(500); await p.evaluate(() => { const b = document.querySelector(".drawer-b"); b.scrollTop = b.scrollHeight; }); await T(); await shot("sticky");
     ok(await p.evaluate(() => { const t = document.querySelector('.rq339 [data-lt339="copy"]'), r = t.getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!e && t.contains(e); }), `${w}: زر النسخ يغيب عند التمرير`);
     await p.click('.rq339 [data-lt339="copy"]'); await T(); c = await p.evaluate(() => __copied.pop() || ""); ok(/محاضر الاختبار/.test(c), `${w}: النسخ من داخل الطلب لا يعمل`);
+    /* v386: الصيغة الموحدة: السلام أولًا، والخاتمة، والتجديد برقمه ونهايته، وكل الأزرار تنسخ الصيغة نفسها */
+    const okL = (t, m) => { ok(/^\s*السلام عليكم ورحمة الله وبركاته/.test(t), `${w}: ${m}: لا يبدأ بالسلام`); ok(/وتفضلوا بقبول فائق الاحترام والتقدير،،،\s*$/.test(t), `${w}: ${m}: الخاتمة`); ok(/وفقاً للجدول الآتي/.test(t) && /تحت إشراف مراقبة الجاليات والتعريف بالإسلام/.test(t), `${w}: ${m}: المتن`); };
+    okL(c, "طلب جديد");
+    const rn = await p.evaluate(() => { const d = { no:"2600-0001", comm:"جالية الاختبار", end:addDays(TODAY, 40) }; S.docs.push(d); const e = { id:"zz1", doc:d.no, comm:d.comm, gov:"الفروانية", type:"درس ديني", lect:"شيخ أ", mosName:"مسجد الاختبار", days:[6], time:"بعد صلاة المغرب", status:"قائم" }; S.E.push(e, { ...e, id:"zz2", lect:"شيخ ب", days:[5], time:"بعد صلاة الفجر" });
+      const L = rnLetters(d.no); document.body.insertAdjacentHTML("beforeend", `<div id="ltshot" class="lt-b" style="position:fixed;inset:0;z-index:99999;background:#f7f3ea;padding:24px;overflow:auto;font-size:18px">${L[0].html}</div>`); return { t:lt339Plain(L[0].html), s:L[0].subj, n:L.length }; });
+    await shot("letter"); await p.evaluate(() => document.getElementById("ltshot").remove()); okL(rn.t, "تجديد"); ok(/تجديداً للموافقة رقم 2600-0001 المنتهية في/.test(rn.t) && /\(تجديد 2600-0001\)$/.test(rn.s), `${w}: كتاب التجديد بلا رقم الموافقة: ${rn.s}`);
+    ok(await p.$$eval(".rq-at", L => L.length && L.every(x => /أُرسل .*\d+:\d\d (ص|م)/.test(x.textContent))), `${w}: وقت الإرسال لا يظهر على الطلب`);
     /* استبدال الخطيب */
     await p.evaluate(() => reqForm("s2")); await T(500); await shot("fix"); ok(await p.$("#sb353-kh") && await p.$("#sb353-cid"), `${w}: لا حقول لإكمال الناقص`); await p.click('[data-sb353="ok"]'); await T(); ok(await p.evaluate(() => __DB.requests.find(r => r.id === "s2").status) !== "معتمد", `${w}: اعتُمد طلب ناقص`);
     await p.evaluate(() => reqForm("s1")); await T(500); await shot("card"); ok(await p.evaluate(() => document.querySelector(".drawer-b").firstElementChild.matches(".sb353")), `${w}: البطاقة ليست أولًا`);

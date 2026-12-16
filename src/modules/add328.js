@@ -7,21 +7,19 @@ function rnDates(no){ const d = S.docs.find(x => x.no === no); if (!d) return nu
   let start = d.end ? addDays(d.end, 1) : TODAY; if (start < TODAY) start = TODAY;
   return { d, start, end:addDays(addMonths(start, 6), -1) }; }
 const _letterData328 = letterData;
-letterData = function(src){ const L = _letterData328(src); if (L && String(src).startsWith("renew:")) { const x = rnDates(src.slice(6)); if (x) { L.start = x.start; L.end = x.end; } } return L; };
+letterData = function(src){ const L = _letterData328(src); if (L && String(src).startsWith("renew:")) { const x = rnDates(src.slice(6)); if (x) { L.start = x.start; L.end = x.end; L.renewOf = x.d.no; L.renewEnd = x.d.end || ""; } } return L; };
 function rnLetters(no){ const x = rnDates(no); if (!x) return [];
   const acts = S.E.filter(e => e.doc === no && !["ملغى", "مكتمل"].includes(e.status)), comm = commBase(x.d.comm) || x.d.comm || "";
   const by = {}; for (const e of acts) { const g = e.gov || mosBy[e.mosque]?.gov || "غير محددة"; (by[g] = by[g] || []).push(e); }
-  return Object.entries(by).map(([g, L]) => { const types = [...new Set(L.map(e => e.type).filter(Boolean))].join(" و") || "الأنشطة الدينية";
-    const lines = L.map((e, i) => `${i + 1}. مسجد ${String(e.mosName || "—").replace(/^مسجد\s+/, "")}${mosBy[e.mosque]?.area ? ` (${mosBy[e.mosque].area})` : ""}، ${e.daily ? "يوميًا" : (e.days || []).map(d => DAYS[d]).join(" و")}، ${e.time || "—"}، المحاضر: ${e.lect || "—"}، ${e.type || ""}${e.people ? `، الحضور المتوقع: ${e.people}` : ""}`);
-    return { g, n:L.length, subj:`طلب تجديد الموافقة على إقامة ${types}، الجالية ${comm}، محافظة ${g}`, to:`مدير إدارة مساجد محافظة ${g}`,
-      text:`يرجى التكرم بالموافقة على تجديد إقامة ${types} للجالية ${comm} في مساجد محافظة ${g}، وذلك من ${fmt(x.start)} م إلى ${fmt(x.end)} م، تجديدًا للموافقة رقم ${no}${x.d.end ? ` المنتهية في ${fmt(x.d.end)} م` : ""}، وفق البيانات التالية:\n${lines.join("\n")}\n\nوتفضلوا بقبول فائق التقدير والاحترام` }; }); }
+  const D = { comm, start:x.start, end:x.end, renewOf:no, renewEnd:x.d.end || "" };   /* v386: صيغة كتب وثيقة نفسها (add339) */
+  return Object.entries(by).map(([g, L]) => ({ g, n:L.length, to:ISNAD_TO, subj:lt339Subj(D, g, L), html:letterHTML(D, g, L) })); }
 function rnBlock(no){ const x = rnDates(no);
   if (!x) return `<div class="check warn"><b>طلب تجديد الموافقة ${esc(no || "")}</b><span>الموافقة غير مسجلة في «الموافقات»؛ سجّلها أولًا ليُجهَّز كتاب التجديد.</span></div>`;
   const L = rnLetters(no);
   return `<div class="rn2"><div class="rn2-h"><b>كتاب التجديد جاهز للنسخ</b><span class="s">الموافقة ${esc(no)} · المدة الجديدة من ${fmt(x.start)} إلى ${fmt(x.end)}</span></div>
     ${L.length ? L.map((t, i) => `<div class="rn2-l"><div class="rn2-m"><span><b>إلى:</b> ${esc(t.to)}</span><span><b>الموضوع:</b> ${esc(t.subj)}</span></div>
-      <textarea class="f rn2-t" id="rn2-t${i}" rows="${Math.min(12, 4 + t.n)}" readonly>${esc(t.text)}</textarea>
-      <div class="br-acts"><button type="button" class="btn btn-primary" data-rn2c="rn2-t${i}">نسخ نص الكتاب</button><button type="button" class="btn" data-rn2s="${esc(t.subj)}">نسخ الموضوع</button></div></div>`).join("")
+      <div class="lt-b" data-rn2v="${i}"></div>
+      <div class="br-acts"><button type="button" class="btn btn-primary" data-rn2c="${i}" data-rn2d="${esc(no)}">نسخ نص الكتاب</button><button type="button" class="btn" data-rn2s="${esc(t.subj)}">نسخ الموضوع</button></div></div>`).join("")
       : `<div class="s">لا أنشطة جارية على هذه الموافقة؛ راجع أنشطتها قبل التجديد.</div>`}
     <button type="button" class="btn btn-ghost" data-letter="renew:${esc(no)}">${icon("i-doc")} مسودة كتاب وثيقة منسّقة</button></div>`; }
 /* حجز قاعة من البوابة */
@@ -31,7 +29,7 @@ function hallBlock(r){ const h = r.data?.hall || {}, b = bkOfReq(r), st = b?.sta
   const d = r.data || {}, open = b && st === "طلب بلا موافقة", dt = h.day ? DAYS[dOf(h.day).getDay()] + " " + fmt(h.day) : "—";
   /* ما كتبه المنسق من تجهيزات، بلا الأسطر التي تكرر العنوان والموعد والعدد */
   const need = String(d.notes || "").split("\n").map(x => x.trim()).filter(x => x && !x.startsWith(`${h.title} (`) && !x.startsWith(`${h.day} من`) && !x.startsWith("الحضور المتوقع"));
-  const rows = [["مقدم الطلب", d.coord || d.by?.name], ["الجالية", d.comm], ["القاعة", h.name], ["الموعد", dt], ["الوقت", h.from ? `من ${t12(h.from)} إلى ${t12(h.to)}` : ""], ["نوع النشاط", h.type], ["الحضور المتوقع", h.people ? arCount(h.people, "شخص") : ""], ["الهاتف", d.phone === "-" ? "" : d.phone]].filter(x => x[1]);
+  const rows = [["وقت الطلب", rqAt(r)], ["مقدم الطلب", d.coord || d.by?.name], ["الجالية", d.comm], ["القاعة", h.name], ["الموعد", dt], ["الوقت", h.from ? `من ${t12(h.from)} إلى ${t12(h.to)}` : ""], ["نوع النشاط", h.type], ["الحضور المتوقع", h.people ? arCount(h.people, "شخص") : ""], ["الهاتف", d.phone === "-" ? "" : d.phone]].filter(x => x[1]);
   return `<div class="rn2 rn2-hall"><div class="rn2-h"><b>طلب حجز قاعة: ${esc(h.title || "")}</b><span class="chip ${st === "مؤكد" ? "ok" : st === "ملغى" ? "bad" : "warn"}">${esc(open ? "بانتظار قرارك" : st)}</span></div>
     <dl class="rn2-dl">${rows.map(x => `<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join("")}</dl>
     ${need.length ? `<div class="rn2-need"><b>التجهيزات التي طلبها</b><ul>${need.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
@@ -42,7 +40,7 @@ const _reqForm328 = reqForm;
 reqForm = async function(id){ await _reqForm328(id); const r = S.reqs.find(x => x.id === id); if (!r || S.form?.id !== id) return; const d = r.data || {};
   if (d.kind === "حجز قاعة" && !bkOfReq(r)) { const { data } = await sb.from("bookings").select("*").eq("data->>req", String(r.no)).limit(1); if (data?.[0]) { S.bks = [...(S.bks || []).filter(x => x.id !== data[0].id), data[0]]; } if (S.form?.id !== id) return; }
   const html = d.kind === "تجديد" && d.renew_of ? rnBlock(d.renew_of) : d.kind === "حجز قاعة" ? hallBlock(r) : ""; if (!html) return;
-  const b = $(".drawer-b"); if (b) b.insertAdjacentHTML("afterbegin", html); };
+  const b = $(".drawer-b"); if (b) b.insertAdjacentHTML("afterbegin", html); if (d.kind === "تجديد") { const L = rnLetters(d.renew_of); b?.querySelectorAll("[data-rn2v]").forEach((x, i) => { if (L[i]) x.innerHTML = L[i].html; }); } };
 /* v382: القرار يُكتب على الطلب مرة واحدة (الحالة والرد)، والخادم (hall_req_sync) يطبّقه على الحجز في العملية نفسها؛
    فلا يبقى حجز معلّق لطلب مرفوض، ولا يُعتمد طلب لقاعة مشغولة (قيد bookings_no_overlap يرد الحفظ كله) */
 async function hallDecide(id, ok){ const r = S.reqs.find(x => x.id === id), b = r && bkOfReq(r); if (!b) return;
@@ -60,9 +58,9 @@ bkForm = function(id, preset){ const out = _bkForm328(id, preset), b = id && (S.
   if (r && S.form?.kind === "bk" && S.form.id === id) { const bar = $(".drawer-b > .pc-bar"); if (bar) bar.insertAdjacentHTML("afterend", hallBlock(r)); else $(".drawer-b")?.insertAdjacentHTML("afterbegin", hallBlock(r)); } return out; };
 async function rn2Copy(text){ const done = () => toast("نُسخ ✓"); if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, () => cpFallback(text, done)); else cpFallback(text, done); }
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-rn2c],[data-rn2s],[data-hlok],[data-hlno],[data-rn2no]"); if (!t) return; const D = t.dataset;
-  if (D.rn2c) return rn2Copy($("#" + D.rn2c)?.value || "");
+  if (D.rn2c) { const x = rnLetters(D.rn2d)[+D.rn2c]; return x ? void lt339Copy(x.html, lt339Plain(x.html)) : toast("تعذّر النسخ"); }
   if (D.rn2s) return rn2Copy(D.rn2s);
-  if (D.rn2no) { const L = rnLetters(D.rn2no); if (!L.length) return toast("الموافقة غير مسجلة أو بلا أنشطة جارية"); return rn2Copy(L.map(x => `إلى: ${x.to}\nالموضوع: ${x.subj}\n\n${x.text}`).join("\n\n────────\n\n")); }
+  if (D.rn2no) { const L = rnLetters(D.rn2no); if (!L.length) return toast("الموافقة غير مسجلة أو بلا أنشطة جارية"); return L.length > 1 ? void letterOpen("renew:" + D.rn2no) : void lt339Copy(L[0].html, lt339Plain(L[0].html)); }
   if (t.disabled) return; t.disabled = true;
   if (D.hlok) return hallDecide(D.hlok, true); if (D.hlno) return hallDecide(D.hlno, false); });
 /* صندوق البوابة: نسخ كتاب التجديد مباشرة لموافقة ردّ منسقها «نعم» */
