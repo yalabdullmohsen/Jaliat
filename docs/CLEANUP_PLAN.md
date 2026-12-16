@@ -17,7 +17,7 @@
 
 ## القاعدة: دوال بلا مستدعٍ (جرد 17/12/2026)
 تحليل 706 دوال مقابل الواجهة والبوابة والجسر والدوال الخادمية والسياسات والمشغّلات والجدولة: 48 بلا مستدعٍ.
-- **تُحذف (19):** `migrations/2026-12-17_v404_dead_functions.sql` ومعه ملف استرجاع، بانتظار تأكيد يوسف.
+- **حُذفت (19) في 17/12/2026:** `migrations/2026-12-17_v404_dead_functions.sql` ومعه ملف استرجاع، بموافقة يوسف.
 - **تبقى، حسابات الموظفين والبوابة (مالكتها ن3):** portal_activate، portal_register، portal_login، staff_portal_activation_code، portal_coord_names (ونسخها الداخلية)، dept_head_set، dept_head_end، b10_head_assign.
 - **تبقى، أدوات صيانة واسترجاع وفحص:** fn_patch، enjaz_patch، enjaz_count، take_rls_snapshot، arc01_ready، arc01_agreement، person_sync، person_hmac، settings_state، jl_men_only.
 - **تبقى، مزايا مالية أو وثيقة لها بيانات ولا شاشة تستدعيها:** finance_totals، reward_month_sha، reward_sheet_return_resolve، person_lookup، wqx_drafts، wqx_review_list، wq_kind_review.
