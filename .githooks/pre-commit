@@ -1,0 +1,3 @@
+#!/bin/bash
+# يمنع حفظ أرقام مدنية أو هواتف أو آيبانات أو أسرار أو ملفات بيانات. التفعيل: git config core.hooksPath .githooks
+python3 "$(git rev-parse --show-toplevel)/tools/pii_scan.py" --staged || { echo "أُوقف الحفظ: أزل البيانات الحساسة أولًا"; exit 1; }

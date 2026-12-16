@@ -39,6 +39,12 @@ jobs:
       - name: فحص البيانات الحساسة والأسرار (tools/pii_scan.py)
         if: always()
         run: python3 tools/pii_scan.py
+      - name: فحص كل commit جديد لا آخر نسخة وحدها
+        if: always() && (github.event_name == 'push' || github.event_name == 'pull_request')
+        env:
+          BASE: ${{ github.event.before || github.event.pull_request.base.sha }}
+        run: |
+          if git cat-file -e "$BASE^{commit}" 2>/dev/null; then python3 tools/pii_scan.py --commits HEAD --not "$BASE"; else python3 tools/pii_scan.py --commits -1 HEAD; fi
   e2e:
     # QA-02 (v256): اختبار متصفح حقيقي (Chromium عبر Playwright) ببيانات اصطناعية بلا شبكة ولا أسرار: كل شاشات الواجهة على 1440 و390
     # (tools/e2e/ci-smoke.e2e.js). يفشل عند أي خطأ JavaScript أو شاشة ترمي أو فارغة أو طلب خارجي. الزمن المعتاد: دقيقة للتثبيت ودقيقة للفحص.
