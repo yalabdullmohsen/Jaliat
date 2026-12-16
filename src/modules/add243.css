@@ -70,19 +70,6 @@ div.err:not(:empty):not([hidden]),p.err:not(:empty):not([hidden]){background:var
 /* ---------- 10) «المزيد من الرئيسية» (add243.js) ---------- */
 #view>details.hm{margin:0 0 14px;background:var(--color-surface);border:1px solid var(--color-card-border);border-radius:var(--radius-md);box-shadow:var(--shadow-card)}
 #view>details.hm[hidden]{display:none}
-.hm-s{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;list-style:none;border-radius:var(--radius-md)}
-.hm-s::-webkit-details-marker{display:none}
-.hm-s:hover{background:var(--color-surface-2)}
-.hm-t{flex:1;min-width:0;display:grid;gap:2px}
-.hm-t b{font-size:var(--fs-lg);font-weight:700;color:var(--color-text)}
-.hm-l{color:var(--color-text-muted);font-size:var(--fs-xs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hm-n{background:var(--color-accent-soft);color:var(--color-accent)}
-.hm-c{width:20px;height:20px;flex:none;color:var(--color-text-muted);transition:transform .2s}
-details.hm[open]>.hm-s .hm-c{transform:rotate(180deg)}
-details.hm[open]>.hm-s{border-bottom:1px solid var(--color-border-subtle);border-radius:var(--radius-md) var(--radius-md) 0 0}
-.hm-b{display:flex;flex-direction:column;gap:14px;padding:14px}
-#view .hm-b>*{margin:0}
-@media (max-width:700px){.hm-s{padding:12px 14px}.hm-b{padding:10px;gap:10px}}
 
 /* ---------- 11) إيقاع الرئيسية: مسافة واحدة بين الأقسام، ولا عمود فارغ في الشبكة ---------- */
 body[data-view="home"] #view>*{margin-block:0}

@@ -161,14 +161,6 @@ function iaGroups(){ const cm = iaComms()[0], G = [
   if (IA.wqx) G.push({ t:"مراسلات وثيقة", ic:"i-doc", q:["شنو وصل من وثيقة اليوم؟", "الكتب اللي ما انرد عليها", "الموافقات اللي تنتهي قريب"] });
   G.push({ t:"الإجراءات والصياغة", ic:"i-note", q:["كيف أصدر تصريح درس؟", "صغ خطاب شكر لمنسق الجالية", "ذكرني باجر أراجع الموافقات"] });
   return G; }
-const _iaWelcome322 = iaWelcome;
-iaWelcome = function(c){ let snap; try { snap = iaSnap(); } catch (e) { logErr("ia:welcome", e); return _iaWelcome322(c); }
-  const nm = String(S.me?.name || "").trim().split(/\s+/)[0], hr = +new Date().toLocaleString("en-US", { hour:"numeric", hour12:false, timeZone:"Asia/Kuwait" }), hi = hr < 12 ? "صباح الخير" : "مساء الخير";
-  const sug = iaSuggest(c).filter(s => !/^صغ خطاب شكر/.test(s)).slice(0, 4);
-  return `<div class="ia-hello2"><div class="ia-hi">${IA_LOGO}<div><h3>${esc(hi + (nm ? "، " + nm : ""))}</h3><p>أجيب من بيانات إنجاز بصلاحياتك، وأبحث بالجالية والمسجد ورقم النشاط أو التصريح.</p></div></div>
-    <div class="ia-snap" role="list">${snap.map(x => `<button type="button" role="listitem" class="ia-st${x.n ? " ia-st-" + esc(x.tone) : ""}" data-iasug="${esc(x.q)}"><b>${x.n}</b><span>${esc(x.k)}</span></button>`).join("")}</div>
-    ${sug.length ? `<section class="ia-sec"><h4>مقترحة لصفحة «${esc(c.title || "الرئيسية")}»</h4><div class="ia-sugs">${sug.map(s => `<button type="button" class="ia-chip" data-iasug="${esc(s)}">${esc(s)}</button>`).join("")}</div></section>` : ""}
-    <details class="ia-all"><summary>كل ما أستطيع مساعدتك فيه</summary><div class="ia-gw">${iaGroups().map(g => `<section class="ia-grp"><h5><svg aria-hidden="true"><use href="#${esc(g.ic)}"/></svg>${esc(g.t)}</h5><ul>${g.q.map(s => `<li><button type="button" data-iasug="${esc(s)}">${esc(s)}</button></li>`).join("")}</ul></section>`).join("")}</div></details></div>`; };
 
 /* 7) الرسم: رأس بعنوان وسطر سياق، ومربع كتابة بتلميح قصير */
 const _iaPaint322 = iaPaint;

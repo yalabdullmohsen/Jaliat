@@ -30,7 +30,7 @@ window.addEventListener("hashchange", () => { const h = location.hash.slice(1); 
 navigator.serviceWorker?.addEventListener("message", e => { if (e.data?.type === "open") openLink(e.data.link); });
 
 /* ---------- notifications data ---------- */
-async function loadNtf(){ const { data, error } = await sb.from("notifications").select("*").eq("user_id", S.me.id).order("created_at", { ascending:false }).limit(80); if (!error) S.ntf = data || []; }
+var loadNtf;
 async function loadPrefs(){ const { data } = await sb.from("notif_prefs").select("*").eq("user_id", S.me.id).maybeSingle(); S.prefs = data || { off:[] }; }
 let ntfCh = null;
 function liveNtf(){
@@ -61,19 +61,7 @@ async function pushSync(ask){
 devNotify = function(){}; dailyDigest = function(){}; /* the server sends these now, per person */
 
 /* ---------- bell: personal notifications + live summary ---------- */
-bellRefresh = function(){ const b = $("#bell"); if (!b) return; const n = unread(); const bn = b.querySelector(".bn"); bn.textContent = n > 99 ? "99+" : n || ""; bn.hidden = !n; b.classList.toggle("off", !S.push.on && S.push.sup); };
-bellOpen = function(){
-  const old = $("#bell-pop"); if (old) return old.remove();
-  const tab = S.bellTab || "mine"; const A = alerts();
-  const p = document.createElement("div"); p.id = "bell-pop"; p.className = "bell-pop wide";
-  p.innerHTML = `<div class="bell-h"><div class="seg"><button type="button" class="${tab === "mine" ? "on" : ""}" data-btab="mine">إشعاراتي${unread() ? ` <span class="num">${unread()}</span>` : ""}</button><button type="button" class="${tab === "now" ? "on" : ""}" data-btab="now">ملخص الآن</button></div><button type="button" class="btn btn-ghost" data-nset title="إعدادات الإشعارات">${ei("gear")}</button></div>
-    ${!S.push.on && S.push.sup ? `<button type="button" class="bell-on" data-pushon>${icon("i-bell")} <span><b>فعّل الإشعارات على هذا الجهاز</b><br><span class="s">لتصلك التنبيهات حتى والنظام مغلق</span></span></button>` : ""}
-    <div class="bell-l">${tab === "mine" ? (S.ntf.length ? S.ntf.slice(0, 40).map(n => `<button type="button" class="bell-i ${n.read_at ? "" : "new"}" data-nlink="${esc(n.link || "")}" data-nid="${n.id}"><i></i><span><b>${esc(n.title)}</b>${n.body ? `<br><span class="s">${esc(n.body)}</span>` : ""}<br><span class="s num">${ago(n.created_at)}</span></span></button>`).join("") : `<div class="empty s">لا توجد إشعارات بعد</div>`)
-      : A.map(a => `<button type="button" class="bell-i ${a.k}" data-go="${a.go}"${a.f ? ` data-f="${esc(JSON.stringify(F0(a.f)))}"` : ""}><i></i><span><b>${esc(a.t)}</b>${a.s ? `<br><span class="s">${esc(a.s)}</span>` : ""}</span></button>`).join("")}</div>
-    ${tab === "mine" && unread() ? `<button type="button" class="btn btn-ghost" data-nall>تحديد الكل كمقروء</button>` : ""}`;
-  document.body.appendChild(p);
-  const out = ev => { if (!p.contains(ev.target) && !ev.target.closest("#bell")) { p.remove(); document.removeEventListener("mousedown", out, true); } }; setTimeout(() => document.addEventListener("mousedown", out, true));
-};
+
 function nSettings(){
   $("#bell-pop")?.remove(); S.form = { kind:"nset" };
   const off = new Set(S.prefs.off || []);

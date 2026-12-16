@@ -43,17 +43,7 @@ hookOn("palAll", A0 => { const A = A0, E = S.E || [];
 
 /* 3) الترتيب: المطابقة التامة ثم بداية الكلمة ثم الجزئية، والمجموعة صاحبة أفضل نتيجة أولًا */
 const PAL_TIER = ["تطابق تام", "يبدأ بما كتبت", "يحتوي ما كتبت", "قريب مما كتبت"];
-function palScore(x, q, toks, dq){
-  const t = sNorm(x.t), all = sWords(x.t + " " + x.txt + " " + (x.s || "")), hay = " " + all.join(" ") + " ";
-  if ((x.ids || []).some(v => v && (sNorm(v) === q || (dq.length >= 4 && sDigits(v) === dq && /^[\d\s+-]+$/.test(q))))) return [1000, 0];
-  if (x.n !== undefined && String(x.n) === q) return [900, 0];
-  const core = sWords(x.t).filter(w => !/^(مسجد|جامع|شيخ|تصريح|موافقه|نشاط)$/.test(w)).join(" ");
-  if (t === q || sWords(x.t).join(" ") === toks.join(" ") || core === toks.join(" ")) return [500, 0];
-  if (toks.every(k => hay.includes(" " + k))) return [300 + (sWords(x.t).some(w => w.startsWith(toks[0])) ? 20 : 0), 1];
-  if (toks.every(k => hay.includes(k))) return [100, 2];
-  const fz = toks.every(k => k.length >= 3 && (subseq(hay, k) || all.some(w => w.length >= 3 && lev1(w, k))));
-  return fz ? [20, 3] : [0, -1];
-}
+var palScore;
 function lev1(a, b){ if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, e = 0; /* خطأ حرف واحد */
   while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++e > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
   return e + (a.length - i) + (b.length - j) <= 1; }
@@ -83,21 +73,7 @@ const PAL_RECENT = "pal-recent";
 const palRecent = () => { try { const L = LSP.get("p", PAL_RECENT, [], PAL_RECENT); return Array.isArray(L) ? L.filter(x => typeof x === "string" && !LSP.badValue(x)) : []; } catch (e) { console.warn("pal-recent", e); return []; } }; /* v248 */
 const palRemember = q => { q = String(q || "").trim(); if (q.length < 2 || LSP.badValue(q)) return; try { LSP.set("p", PAL_RECENT, [q, ...palRecent().filter(x => x !== q)].slice(0, 8)); } catch (e) { console.warn("pal-recent", e); } };
 let palT = 0;
-palRender = function(q){
-  clearTimeout(palT); const L = $("#pal-l"); if (!L) return;
-  const draw = () => {
-    PAL.dym = null; PAL.direct = null; PAL.items = palSearch(q); PAL.sel = 0; PAL.q = q;
-    const rec = !String(q || "").trim() ? palRecent() : [];
-    let g = "", h = rec.length ? `<div class="pal-g">آخر عمليات البحث</div><div class="pal-rec">${rec.map(r => `<button type="button" class="chip" data-palq="${esc(r)}">${esc(r)}</button>`).join("")}</div>` : "";
-    if (PAL.direct) h += `<div class="pal-g">فتح مباشر</div>`;
-    h += PAL.items.map((x, i) => { const head = x.g !== g && !(PAL.direct && i === 0) ? `<div class="pal-g">${esc(g = x.g)}</div>` : (PAL.direct && i === 0 ? (g = "", "") : "");
-      const tier = x._tier >= 0 && String(q || "").trim() ? `<span class="pal-tier t${x._tier}">${PAL_TIER[x._tier]}</span>` : "";
-      return head + `<button class="pal-i" role="option" data-pi="${i}" aria-selected="${i === 0}"><span class="ic">${icon(x.ic)}</span><span style="min-width:0"><span class="t">${esc(x.t)}</span>${x.s ? `<span class="s">${esc(x.s)}</span>` : ""}</span>${tier}${i === 0 ? `<span class="kbd">Enter</span>` : ""}</button>`; }).join("");
-    if (!PAL.items.length) h += `<div class="empty">لا نتائج لـ«${esc(q)}»${PAL.dym ? `<br><button type="button" class="btn btn-ghost" data-palq="${esc(PAL.dym.t)}">هل تقصد: ${esc(PAL.dym.t)}؟</button>` : `<br><span class="s">جرّب كلمة أقصر، أو رقم الموافقة أو التصريح أو الهاتف.</span>`}</div>`;
-    L.innerHTML = h; };
-  if (!String(q || "").trim()) return draw();
-  palT = setTimeout(draw, 120);
-};
+
 if (PAL.direct === undefined) PAL.direct = null;
 /* ترتيب المباشر أولًا في القائمة */
 const _palSearch97b = palSearch;

@@ -32,10 +32,6 @@ splitHTML = function(){ const L = splitItems(); if (!L.length) return `<div clas
           return `<button type="button" class="sp2-c${c === s ? " sug" : ""}" data-spk="${esc(x.kind)}" data-spkey="${esc(x.key)}" data-spc="${esc(c)}"${S.canWrite ? "" : " disabled"}><b>${esc(shortCo(c))}</b>${co ? `<span dir="ltr">${esc(co.phone)}</span>` : ""}${c === s ? `<i>مقترح</i>` : ""}</button>`; }).join("")}</div></div>`; }).join("")}</div>`; };
 
 /* ---------- missing-data tabs: clearer rows with a direct action ---------- */
-const _vFix56 = vFix;
-vFix = function(){ return _vFix56()
-  .replace('<div class="fx-head"><b>إكمال البيانات</b><span>كل نقص يمنع كشف التعارضات أو التذكير، اضغط أي سطر وأكمله.</span></div>', `<div class="fx-head"><b>إكمال البيانات</b><span>هنا كل ما ينقص النظام ليعمل بدقة: توزيع الموافقات القديمة على المنسقين، والأنشطة الناقصة، والجاليات بلا منسق. ابدأ بالتبويب الأول، وكل ما تُكمله يختفي من القائمة.</span></div>`)
-  .replace(/<span class="fx-m">([\s\S]*?)<\/span><\/button>/g, (m, a) => `<span class="fx-m">${a}</span><span class="fx-go">إكمال</span></button>`); };
 
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-spg],[data-spopen],[data-spall]"); if (!t) return; const D = t.dataset;
   if (D.spg) { S.f.spg = D.spg; return render(); }

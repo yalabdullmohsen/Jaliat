@@ -11,15 +11,7 @@ const fixActs = () => S.E.filter(e => !["ملغى", "مكتمل"].includes(e.sta
 const fixComms = () => commNames.filter(c => !S.coords.some(k => k.comm === c && k.phone && k.status !== "سابق"));
 const fixCoords = () => S.coords.map((c, i) => ({ c, i })).filter(x => x.c.status !== "سابق" && !x.c.phone);
 let fixCount = () => fixActs().filter(x => x.miss.some(m => m !== "المحاضر")).length + fixComms().length + fixCoords().length;
-function vFix(){
-  const A = fixActs(), C = fixComms(), K = fixCoords(), tab = S.f.fixt || "acts";
-  const tabs = [["acts", "أنشطة ناقصة", A.length], ["comms", "جاليات بلا منسق", C.length], ["coords", "منسقون بلا رقم", K.length]];
-  return `<div class="fx"><div class="fx-head"><b>إكمال البيانات</b><span>كل نقص يمنع كشف التعارضات أو التذكير، اضغط أي سطر وأكمله.</span></div>
-    <div class="rn-seg fx-tabs">${tabs.map(([k, l, n]) => `<button type="button" class="${tab === k ? "on" : ""}" data-fixt="${k}">${l} <span class="num">${n}</span></button>`).join("")}</div>
-    <div class="fx-l">${tab === "acts" ? (A.map(({ e, miss }) => `<button type="button" class="fx-i" data-prio-open="act:${e.id}"><span class="fx-n">#${e.n}</span><span class="fx-t"><b>${esc(e.type || "نشاط")} · ${esc(e.comm || "—")}</b><span>${esc(e.mosName || "—")} · ${esc(e.time || "—")}</span></span><span class="fx-m">${miss.map(m => `<i>${m}</i>`).join("")}</span></button>`).join("") || `<div class="fx-ok">✓ كل الأنشطة مكتملة</div>`)
-      : tab === "comms" ? (C.map(c => `<button type="button" class="fx-i" data-go="coords"><span class="fx-n">!</span><span class="fx-t"><b>${esc(c)}</b><span>لا يوجد منسق برقم هاتف، أضفه من «المنسقون»</span></span><span class="fx-m"><i>المنسق</i></span></button>`).join("") || `<div class="fx-ok">✓ كل الجاليات لها منسق</div>`)
-      : (K.map(({ c, i }) => `<button type="button" class="fx-i" data-fixco="${i}"><span class="fx-n">${ei("phone")}</span><span class="fx-t"><b>${esc(c.name)}</b><span>${esc(c.comm || "")} · ${esc(c.role || "")}</span></span><span class="fx-m"><i>رقم الهاتف</i></span></button>`).join("") || `<div class="fx-ok">✓ كل المنسقين لهم أرقام</div>`)}</div></div>`;
-}
+var vFix;
 
 /* ---------- 4) renewal letter (Watheqa format) from «تذكير التجديد» ---------- */
 const _letterData29 = letterData;
@@ -49,8 +41,6 @@ const portalMsg = (c, co) => `السلام عليكم ورحمة الله وبر
 // renewal reminders now carry the portal link so the coordinator can renew in one tap
 const _renewMsg29 = renewMsg;
 renewMsg = function(x, c){ const m = _renewMsg29(x, c), u = portalURL(x.comm); return u ? m.replace(/\n\nوجزاكم الله خيرًا/, `\n\nلتقديم طلب التجديد مباشرة:\n${u}\n\nوجزاكم الله خيرًا`) : m; };
-const _vRenew29 = vRenew;
-vRenew = function(){ return _vRenew29().replace(/<button type="button" class="btn btn-ghost" data-rncopy="([^"]+)" data-rni="0">نسخ<\/button>/g, (m, no) => m + `<button type="button" class="btn btn-ghost" data-letter="renew:${no}">${icon("i-doc")} كتاب التجديد</button>`); };
 
 /* ---------- wiring ---------- */
 for (const v of ["report", "fix", "portal", "renew", "avail", "permits"]) linkOn(v, null);
@@ -70,9 +60,7 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("bu
 });
 document.addEventListener("change", ev => { if (ev.target.id === "vs-photo") { const l = $("#vs-photo-l"); if (l) l.innerHTML = ei("cam") + (ev.target.files?.[0] ? "أُرفقت الصورة ✓" : "التقط صورة"); } });
 /* sidebar: collapsible groups (remembered), the current page's group always open */
-function ngApply(){ let st = {}; try { st = JSON.parse(localStorage.getItem("ng") || "{}"); } catch (_) { /* قيمة محفوظة تالفة: تبقى القيمة الافتراضية */ }
-  document.querySelectorAll("#nav .ng").forEach(g => { const cur = g.querySelector('[aria-current="page"]'); const cl = !cur && (st[g.dataset.g] === undefined ? true : !!st[g.dataset.g]); g.classList.toggle("cl", cl); g.querySelector(".sep")?.setAttribute("aria-expanded", String(!cl));
-    const sp = g.querySelector(".sep"); if (sp) { const n = [...g.querySelectorAll(".ng-b .nb")].reduce((a, b) => a + (parseInt(b.textContent) || 0), 0); let d = sp.querySelector(".ng-n"); if (!d) { d = document.createElement("i"); d.className = "ng-n"; sp.appendChild(d); } d.textContent = n || ""; d.hidden = !n || !cl; } }); }
+var ngApply;
 document.addEventListener("click", ev => { const b = ev.target.closest("#nav [data-ng]"); if (!b) return; ev.stopPropagation(); const g = b.closest(".ng"); const cl = !g.classList.contains("cl");
   g.classList.toggle("cl", cl); b.setAttribute("aria-expanded", String(!cl)); let st = {}; try { st = JSON.parse(localStorage.getItem("ng") || "{}"); } catch (_) { /* قيمة محفوظة تالفة: تبقى القيمة الافتراضية */ } st[g.dataset.g] = cl;
   // accordion: opening a group folds the others (except the one holding the open page) so the list stays short

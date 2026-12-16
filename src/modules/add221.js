@@ -22,20 +22,7 @@ const txTx = v => esc(typeof maskPII === "function" ? maskPII(String(v ?? "")) :
 const txNo = no => `<b class="tx-no num" dir="${/^[\d\-\/]+$/.test(no || "") ? "ltr" : "rtl"}">${esc(no || "")}</b>`;
 const txDue = r => !r.due ? "" : r.late > 0 ? `متأخرة ${arCount(r.late, "يوم", { acc:1 })}` : diffDays(TODAY, r.due) === 0 ? "المهلة اليوم" : `المهلة ${fmt(r.due)}`;
 
-async function txLoad(){
-  const my = ++TX.seq, on = txFilterOn(TX.f); TX.busy = true;
-  const [all, flt] = await Promise.all([
-    TX.loaded && Date.now() - TX.at < 3e5 ? Promise.resolve({ data:TX.all, error:null }) : rpcList("tx_list", { p_filter:{} }, "ref"),
-    on ? rpcList("tx_list", { p_filter:txPayload(TX.f) }, "ref") : Promise.resolve(null)]);
-  if (my !== TX.seq) return; /* نتيجة بحث أقدم وصلت بعد الأحدث */
-  TX.busy = false; TX.loaded = true;
-  const e = all.error || flt?.error; TX.err = e ? rpcErr(e, "تعذّر تحميل المعاملات الآن، وبقية الصفحات تعمل كالمعتاد") : "";
-  if (!all.error) { if (all.data !== TX.all) TX.at = Date.now(); TX.all = all.data || []; }
-  TX.list = on ? (flt?.data || []) : TX.all;
-  /* الشاشة الواسعة: المحدد دائمًا من القائمة الظاهرة (أول معاملة بعد أي تصفية) */
-  if (matchMedia("(min-width: 761px)").matches && !TX.list.some(r => r.ref === TX.sel)) TX.sel = TX.list[0]?.ref || "";
-  if (TX.sel) txTimeline(TX.sel);
-}
+var txLoad;
 function txEnsure(){ if (TX.busy || (TX.loaded && Date.now() - TX.at < 3e5)) return; txLoad().then(() => { if (S.view === "txc") render(); }); }
 async function txTimeline(ref, force){
   if (!ref || TX.tlBusy === ref || (TX.tl[ref] && !force)) return;

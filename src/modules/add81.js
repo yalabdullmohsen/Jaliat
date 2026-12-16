@@ -106,14 +106,7 @@ function dpRow(x){
     <span class="s">${esc(x.kind)}${d.ref ? ` · كتاب ${esc(d.ref)}` : ""}${d.party ? ` · ${esc(d.party)}` : ""}${d.owner ? ` · ${esc(whoName(d.owner))}` : ""}${d.due ? ` · <span class="${dpLate(x) ? "bad-t" : ""}">الموعد ${fmt(d.due)}</span>` : ""}</span></button>`;
 }
 /* توزيع الموظفين على الأقسام: للمدير ومالك النظام */
-function dpPeople(){
-  if (dpMe() !== "all") return "";
-  /* حسابان فقط يدخلان كل الأقسام: مدير النظام ومدير الإدارة؛ وكل حساب آخر يدخل قسمه فقط */
-  const opts = [...DP.depts.filter(d => d.parent && d.parent !== "all").map(d => [d.code, d.name]), ["all", "كل الإدارة (مدير النظام / مدير الإدارة)"]];
-  return `<details class="dp-people"><summary>${icon("i-users")} توزيع الموظفين على الأقسام</summary>
-    ${(S.profiles || []).filter(p => p.active).map(p => `<div class="dp-pr"><span>${esc(p.name || p.username)} <small class="s">${esc(p.title || "")}</small></span>
-      <select class="f" data-dpuser="${p.id}">${opts.map(([c, n]) => `<option value="${c}"${(p.dept || DP_LEGACY) === c ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></div>`).join("")}</details>`;
-}
+var dpPeople;
 
 /* ---------- نافذة السجل ---------- */
 function dpDlg(html){

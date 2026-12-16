@@ -14,15 +14,7 @@ permitForm = function(preset, grant){ _permitForm66(preset, grant); if (S.form?.
 const pdGet = () => [...document.querySelectorAll("#pd-days .pd-d.on")].map(b => +b.dataset.pdd);
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-pdd]"); if (!b) return; b.classList.toggle("on"); });
 /* issue: store the days and show them with the prayer period («كل ثلاثاء وخميس، بعد صلاة المغرب») */
-const _permitIssue66 = permitIssue;
-permitIssue = async function(){ const p = $("#p-pray")?.value; if (!p) return _permitIssue66(); prPraySync();
-  const v = id => $("#" + id)?.value.trim() || "", days = pdGet();
-  if (!v("p-sheikh") || !v("p-mosque") || !v("p-date")) return toast("أكمل اسم الشيخ والمسجد والتاريخ"); if (!days.length) return toast("اختر يوم الدرس");
-  if (p === "بعد صلاة الجمعة" && !days.every(x => x === 5)) return toast("«بعد صلاة الجمعة» يكون يوم الجمعة فقط");
-  const dur = DUR.find(x => x[0] === v("p-dur")) || DUR.find(x => x[0] === "180"); const until = addDays(v("p-date"), dur[2] - 1);
-  const data = { sheikh:v("p-sheikh"), mosque:v("p-mosque"), topic:v("p-topic"), lang:v("p-lang"), date:v("p-date"), t_from:v("p-from"), t_to:v("p-to"), prayer:p, days, time:`${pdText(days)}، ${p}`, dur:dur[1], head:v("p-head"), note:v("p-note"), ...pBookD() };
-  const { data:row, error } = await sb.from("permits").insert({ data, until, act_id:S.form?.act || "", ...(S.form?.grant ? { grant_id:S.form.grant } : {}) }).select().single(); if (error) return writeFail(error);
-  S.permits = [row, ...S.permits]; if (row.grant_id) { const g = S.grants.find(x => x.id === row.grant_id); if (g) g.permit_id = row.id; } closeDrawer(); toast(`صدر التصريح ${row.no}`); permitView(row.id); };
+
 /* AI reading fills the days and the validity from the letter */
 if (typeof prFill === "function") { const _prFill66 = prFill; prFill = function(i){ _prFill66(i); const x = PR.items[i]; const d = daysOfText(x?.days);
   if (d.length) document.querySelectorAll("#pd-days .pd-d").forEach(b => b.classList.toggle("on", d.includes(+b.dataset.pdd)));

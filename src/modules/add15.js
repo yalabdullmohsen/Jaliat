@@ -21,14 +21,7 @@ function cfWhy(e, c){
   root.push(`فترة التداخل: من ${fmt(from)} إلى ${fmt(to)}`);
   return { why, root };
 }
-function cfPanel(e){
-  if (!e?.cf?.length) return "";
-  const fixes = [...altFixes(e), ...e.cf.flatMap(c => altFixes(c.o, 2))].slice(0, 7);
-  return `<div class="ai-an"><b>${ei("spark")}تحليل التعارض والحلول المقترحة</b>
-    ${e.cf.map(c => { const w = cfWhy(e, c); return `<div class="ai-why"><span>${esc(w.why)}</span><ul>${w.root.map(r => `<li>${esc(r)}</li>`).join("")}</ul></div>`; }).join("")}
-    ${fixes.length ? `<span class="s">حلول خالية من أي تعارض (تم فحصها مع كل الأنشطة):</span><div class="ai-fix">${fixes.map(f => `<button type="button" class="btn" data-cffix="${esc(JSON.stringify(f))}">✓ ${esc(f.label)}</button>`).join("")}</div>` : `<span class="s">لا يوجد وقت أو يوم بديل خالٍ، الحل: تغيير المحاضر أو المسجد.</span>`}
-    ${S.admin ? `<button type="button" class="btn btn-ghost" data-tkfrom="cf|${esc(e.id)}">أو أسند حل التعارض لموظف</button>` : ""}</div>`;
-}
+var cfPanel;
 async function applyFix(f){
   if (!S.canWrite) return toast("صلاحيتك عرض فقط");
   const a = S.acts.get(f.id); if (!a) return;
@@ -54,7 +47,7 @@ function prioBase(){
   if (exp.length) P.push({ w:80, k:"warn", t:`${arCount(exp.length, "موافقة")} تنتهي خلال 10 أيام بلا مهمة تجديد`, s:exp.slice(0, 3).map(d => `${d.no} (${fmt(d.end)})`).join("، "), act:S.admin ? { tkfrom:`doc|${exp[0].no}`, l:"إسناد تجديد" } : { open:`doc:${exp[0].no}`, l:"فتح" } });
   const tent = (S.bks || []).filter(b => b.status === "مبدئي" && b.day >= TODAY && b.day <= addDays(TODAY, 3));
   if (tent.length) P.push({ w:70, k:"warn", t:`${arCount(tent.length, "حجز", { tail:"قاعة", adj:"مبدئي" })} خلال 3 أيام يحتاج تأكيد`, s:"", act:{ go:"halls", l:"الحجوزات" } });
-  if ((td === 6 || td === 0) && typeof SR !== "undefined") { const d = dOf(TODAY); d.setDate(d.getDate() - ((d.getDay() + 2) % 7)); const fri = isoOf(d); const miss = [...S.khatibs.keys()].filter(k => !SR.rows.has(fri + "|" + k)).length; if (miss && S.khatibs.size) P.push({ w:65, k:"t1", t:`سجّل خطب جمعة ${fmt(fri)} (${miss} غير مسجلة)`, s:"زر «تعبئة تلقائية» يسجّل الخطيب الأساسي لكل مسجد", act:{ go:"rewards", l:"المكافآت" } }); }
+  if (TODAY > SERM_SINCE && (td === 6 || td === 0) && typeof SR !== "undefined") { const d = dOf(TODAY); d.setDate(d.getDate() - ((d.getDay() + 2) % 7)); const fri = isoOf(d); const miss = [...S.khatibs.keys()].filter(k => !SR.rows.has(fri + "|" + k)).length; if (miss && S.khatibs.size) P.push({ w:65, k:"t1", t:`سجّل خطب جمعة ${fmt(fri)} (${miss} غير مسجلة)`, s:"زر «تعبئة تلقائية» يسجّل الخطيب الأساسي لكل مسجد", act:{ go:"rewards", l:"المكافآت" } }); }
   const miss = fixRows().length;
   if (miss) P.push({ w:50, k:"", t:`${arCount(miss, "سجل")} بياناته ناقصة`, s:"البيانات الناقصة تُخفي التعارضات وتضعف الإحصاءات", act:{ go:"fix", l:"إكمالها" } });
   const run = S.E.filter(RUN); const lc = {}; run.forEach(e => (e.lect || "").split(" / ").filter(Boolean).forEach(l => { (lc[l] = lc[l] || new Set()).add(e.days.join()); }));

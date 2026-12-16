@@ -765,7 +765,6 @@
 "رقم الموافقة أو التصريح، أو اسم المسجد أو المحاضر": "Approval or permit number, or mosque or lecturer name",
 "ساري": "Valid",
 "كتاب الموافقة {0}": "Approval letter {0}",
-"لا توجد تصاريح في آخر سنة.": "No permits in the past year.",
 "لا مرفقات محفوظة لهذا الكتاب في النظام.": "No attachments are saved for this letter in the system.",
 "لا نتائج.": "No results.",
 "ملغاة": "Cancelled",
@@ -1091,12 +1090,8 @@
 "الموعد": "Schedule",
 "تمت الموافقة، التصريح قيد الإصدار": "Approved, permit being issued",
 "يظهر هنا مع ملفه فور صدوره.": "It appears here with its file once issued.",
-"تصاريح سابقة لهذا الدرس ({0})": "Previous permits for this lesson ({0})",
-"تصاريح دروسك في آخر سنة": "Permits for your lessons in the past year",
-"كل درس وتصريحه في آخر سنة": "Each lesson and its permit, past year",
 "الجديدة": "New",
 "السارية حسب المسجد": "Valid, by mosque",
-"المنتهية والملغاة": "Expired and cancelled",
 "أرسلت طلب فتح التسجيل، وبانتظار موافقة القسم.": "You requested to open recording. Awaiting the section's approval.",
 "أكمل التسجيل الحالي أولًا": "Finish the current recording first",
 "استبدال معتمد": "Approved replacement",
@@ -1177,5 +1172,10 @@
 "التصاريح الحالية سارية حتى {0}. طلب التجديد مسجّل لدى القسم، ويبدأ العمل عليه قبل انتهائها بأسبوعين.": "The current permits are valid until {0}. Your renewal request is recorded, and the Section starts on it two weeks before they expire.",
 "طلب التجديد لدى القسم، وجارٍ عمل اللازم. تنتهي في {0}.": "The Section is working on your renewal request. It ends on {0}.",
 "الدروس وتصاريحها": "Lessons and their permits",
-"لا تصريح لهذا الدرس بعد.": "No permit for this lesson yet."
+"لا تصريح لهذا الدرس بعد.": "No permit for this lesson yet.",
+"موافقتك سارية حتى {0}. يفتح التجديد في {1}، قبل انتهائها بأسبوعين.": "Your approval is valid until {0}. Renewal opens on {1}, two weeks before it ends.",
+"يفتح التجديد في {0}": "Renewal opens on {0}",
+"تصاريح دروسك السارية": "Your valid lesson permits",
+"كل درس وتصريحه الساري": "Each lesson and its valid permit",
+"لا توجد تصاريح سارية الآن.": "There are no valid permits now."
 }

@@ -1,7 +1,5 @@
 /* ================= v35: WhatsApp helpers (send to a coordinator) ================= */
-function waGo(phone, text){ const n = waNum(phone);
-  if (isTouchDev()) return window.open(`https://wa.me/${n}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
-  window.open(`https://web.whatsapp.com/send?phone=${n}&text=${encodeURIComponent(text)}`, "enjaz-whatsapp"); }
+var waGo;
 
 /* ================= v35b: Microsoft account (OneDrive backups) belongs to each «إنجاز» user, never shared ================= */
 // MSAL keeps signed-in Microsoft accounts per browser; pick only the one this user linked himself.
@@ -28,7 +26,7 @@ S.wqOut = null;
 const _letterData36 = letterData;
 letterData = function(src){ const L = _letterData36(src); if (L && !L.coord) { const c = S.comms.find(x => x.name === L.comm); L.coord = c?.coord || S.coords.find(x => x.comm === L.comm && (x.role || "منسق") === "منسق")?.name || ""; } return L; };
 const WO_ST = { pending:["بانتظار وثيقة", "warn"], working:["جارٍ الحفظ", "warn"], drafted:["حُفظت مسودة في وثيقة ✓", "ok"], failed:["تعذّر، راجعه", "bad"], cancelled:["أُلغي", ""] };
-async function woLoad(){ const { data } = await sb.from("watheqa_outbox").select("id,no,gov,to_whom,subj,status,result,created_by,created_at,done_at,src").order("created_at", { ascending:false }).limit(60); S.wqOut = data || []; if (S.view === "watheqa") render(); }
+var woLoad;
 function woGate(src){ const L = letterData(src); if (!L) return ["لا توجد بيانات"]; const m = [];
   if (!L.coord) m.push("اسم المنسق"); if (L.acts.some(a => !a.mosque)) m.push("مسجد غير مسجل في النظام"); if (L.acts.some(a => !a.time)) m.push("وقت النشاط"); if (L.acts.some(a => !a.daily && !(a.days || []).length)) m.push("أيام النشاط"); if (L.acts.some(a => !(a.gov || mosBy[a.mosque]?.gov))) m.push("المحافظة"); return m; }
 const _letterOpen36 = letterOpen;
@@ -36,12 +34,7 @@ letterOpen = function(src){ const req = src === "req" ? S.reqs?.find(r => r.id =
   _letterOpen36(src); if (!S.letters?.length || !S.canWrite) return;
   const miss = woGate(src);
   $(".drawer-f [data-close]")?.insertAdjacentHTML("beforebegin", miss.length ? `<button class="btn" type="button" disabled title="أكمل: ${esc(miss.join("، "))}">${ei("send")}إرسال إلى وثيقة، ينقص: ${esc(miss.join("، "))}</button>` : `<button class="btn btn-ok" type="button" data-ltq>${ei("send")}إرسال إلى وثيقة تلقائيًا (${S.letters.length})</button>`); };
-async function woQueue(btn){ if (!S.letters?.length) return; const miss = woGate(S.ltSrc?.src); if (miss.length) return toast("أكمل أولًا: " + miss.join("، "));
-  btn.disabled = true; btn.textContent = "جارٍ الإرسال…";
-  const attach = []; for (const p of S.ltSrc?.files || []) { const { data } = await sb.storage.from("requests").createSignedUrl(p, 7 * 864e5 / 1000); if (data?.signedUrl) attach.push({ name:p.split("/").pop(), url:data.signedUrl }); }
-  const rows = S.letters.map(x => ({ src:S.ltSrc?.src === "req" ? "req" : S.ltSrc?.src, req_id:S.ltSrc?.reqId, gov:x.g, to_whom:x.to, subj:x.subj, note:x.note || null, html:x.html, attach }));
-  const { error } = await sb.from("watheqa_outbox").insert(rows); if (error) { btn.disabled = false; return writeFail(error); }
-  closeDrawer(); woLoad(); toast(`أُرسل ${arCount(rows.length, "كتاب")} إلى وثيقة، تُحفظ مسودة في السكرتارية خلال ساعتين، ويصلك إشعار`); }
+var woQueue;
 S.wqSync = S.wqSync || null;
 async function woSyncLoad(){ try { const { data } = await sb.from("settings").select("value").eq("key", "watheqa_sync").maybeSingle(); S.wqSync = data?.value || null; } catch (e) { logErr("add35", e); } }
 function woPanel(){ if (!S.wqOut) { woLoad(); woSyncLoad(); return ""; }

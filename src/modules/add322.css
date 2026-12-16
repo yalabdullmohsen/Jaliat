@@ -10,24 +10,11 @@
 .ia-ht .ia-ctx span:not(.ia-cxl){color:var(--color-primary);font-weight:700}
 
 /* الترحيب */
-.ia-hello2{display:flex;flex-direction:column;gap:var(--space-4);padding:var(--space-1) 0}
-.ia-hi{display:flex;align-items:center;gap:var(--space-3)}
-.ia-hi .ia-logo{width:44px;height:44px}
-.ia-hi h3{margin:0;font-size:var(--fs-lg);color:var(--color-text)}
-.ia-hi p{margin:2px 0 0;font-size:var(--fs-xs);color:var(--color-text-muted);line-height:1.6}
-.ia-snap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-2)}
-.ia-st{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:var(--space-2) var(--space-3);border:1px solid var(--color-card-border);border-radius:var(--radius-md);
-  background:var(--color-surface);color:var(--color-text-muted);font:inherit;cursor:pointer;text-align:start;min-width:0}
-.ia-st b{font-size:var(--fs-xl);line-height:1.2;color:var(--color-text);font-variant-numeric:tabular-nums}
-.ia-st span{font-size:var(--fs-2xs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.ia-st:hover{border-color:var(--color-primary);background:var(--color-primary-soft)}
+
 .ia-st:focus-visible,.ia-tb:focus-visible,.ia-grp button:focus-visible,.ia-all summary:focus-visible{outline:none;box-shadow:var(--focus-ring)}
-.ia-st-bad{border-color:var(--color-danger);background:var(--color-danger-soft)}
-.ia-st-bad b{color:var(--color-danger)}
-.ia-st-warn{border-color:var(--color-accent);background:var(--color-accent-soft)}
-.ia-st-warn b{color:var(--color-warning)}
+
 .ia-sec h4,.ia-all summary{margin:0 0 var(--space-2);font-size:var(--fs-xs);font-weight:700;color:var(--color-text-subtle)}
-.ia-sec .ia-sugs{justify-content:flex-start}
+
 .ia-all{border-top:1px solid var(--color-border-subtle);padding-top:var(--space-3)}
 .ia-all summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:var(--space-1);margin:0}
 .ia-all summary::-webkit-details-marker{display:none}
@@ -65,11 +52,11 @@ body.ia-wide .ia-gw{grid-template-columns:1fr 1fr}
 
 /* الجوال: لقطة 2×2، وبطاقات صفوف أصغر وأكثف داخل المساعد */
 @media (max-width:700px){
-  .ia-snap{grid-template-columns:repeat(2,minmax(0,1fr))}
+
   #ia table.ia-t.tx-cards tbody tr{padding:var(--space-2) var(--space-3);margin:0 0 var(--space-2);box-shadow:none}
   #ia table.ia-t.tx-cards td{font-size:var(--fs-sm);gap:var(--space-2)}
   #ia table.ia-t.tx-cards td[data-label]::before{flex-basis:30%;max-width:30%}
-  .ia-hi .ia-logo{width:38px;height:38px}
+
 }
 
 /* عرض افتراضي أوسع قليلًا (460) وخلايا أكثف حتى تتسع الجداول ذات الأعمدة الخمسة دون تمرير أفقي */

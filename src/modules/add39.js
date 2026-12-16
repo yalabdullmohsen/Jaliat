@@ -33,14 +33,8 @@ document.addEventListener("click", ev => { if (ev.target.closest("#nav button[da
 /* ================= v41: every WhatsApp message is sent from «واتساب القسم» inside «إنجاز» (full page, no going outside) ================= */
 S.waPop = null;
 function waBack(){ const b = S.waPop?.back; S.waPop = null; document.body.classList.remove("wa-q"); go(b && b !== "whatsapp" ? b : "home"); }
-function waInside(phone, text, next, name){ const n = waNum(phone); if (n.length < 10) return toast("لا يوجد رقم هاتف صحيح");
-  if (!waEmbedOk() || isTouchDev()) { if (isTouchDev()) return window.open(`https://wa.me/${n}?text=${encodeURIComponent(text)}`, "_blank", "noopener"); toast("ركّب «جسر إنجاز» 2.3 ليُرسل من واتساب داخل النظام، من صفحة «واتساب القسم»"); return window.open(`https://web.whatsapp.com/send?phone=${n}&text=${encodeURIComponent(text)}`, "enjaz-whatsapp"); }
-  const back = S.waPop?.back || (S.view !== "whatsapp" ? S.view : "home");
-  S.waPop = { next, name, back, n }; if (!$("#drawer").hidden) closeDrawer(); document.body.classList.add("wa-q");
-  if (S.view !== "whatsapp") go("whatsapp"); else render();
-  const fr = $("#wa-embed iframe"); if (fr) fr.src = `https://web.whatsapp.com/send?phone=${n}&text=${encodeURIComponent(text)}`; }
-waOpen = (phone, text) => waInside(phone, text);
-waGo = (phone, text, next, name) => waInside(phone, text, next, name);
+var waInside;
+
 const _vWhatsApp41 = vWhatsApp;
 vWhatsApp = function(){ if (!S.waPop || !waEmbedOk() || S.waCfg.on) return _vWhatsApp41();
   return `<div class="wa-qbar"><span class="wa-qi">${ei("wa")}</span><div><b>الرسالة جاهزة${S.waPop.name ? ` إلى ${esc(S.waPop.name)}` : ""}</b><span>تُفتح المحادثة خلال ثوانٍ، اضغط زر الإرسال ➤ داخل واتساب</span></div>${S.waPop.next ? `<button type="button" class="btn btn-primary" data-wapnext>التالي ›</button>` : ""}<button type="button" class="btn btn-ghost" data-wapback>↩ رجوع</button></div>`; };

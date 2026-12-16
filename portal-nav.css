@@ -30,3 +30,12 @@
 .pv-b{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--card);border-bottom:1px solid var(--line)}.pv-b b{font-size:16px}
 .pv iframe{flex:1;width:100%;border:0;background:#FAF7F0}
 .rn-s{margin:0 0 12px;padding:12px 14px;border-radius:12px;background:var(--gs);color:var(--g);font-weight:600;line-height:1.8}.pmf{margin-top:8px;justify-self:start}
+
+/* v402: التجديد: متاح، أو غير متاح ومعه السبب */
+.rn-x{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.rn-x .btn{flex:none}.rn-x .sub{flex:1 1 180px;min-width:0;line-height:1.7}.rn-x [aria-disabled=true]{opacity:.55}.sh-g+.rn-x{margin-bottom:12px}
+/* v402: الكلمات الطويلة في اللغات الأخرى تلتف داخل خانتها بدل أن توسّع الصفحة (320) */
+.stats>*,.stat,.stat span{min-width:0;overflow-wrap:anywhere}
+main.w,main.w>*,.card{min-width:0}.card{max-width:100%}.tabs-in{grid-template-columns:repeat(5,minmax(0,1fr))}.tabs button{min-width:0;overflow-wrap:anywhere}
+.seg{display:flex;flex-wrap:wrap}.seg button,.seg a{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+/* v402: الجوال الضيق: أيقونة اللغة وحدها ليظهر اسم البوابة والجالية كاملين */
+@media (max-width:374px){#lgb{font-size:0;gap:0;padding:0;width:42px;height:42px;justify-content:center;flex:none}.bar-in{gap:8px}html:not([lang="ar"]) .tabs button{font-size:10.5px;line-height:1.35}}

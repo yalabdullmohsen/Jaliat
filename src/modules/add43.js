@@ -107,10 +107,6 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
 hookOn("priorities", P0 => { const P = P0; const n = S.srecs.filter(r => !r.reviewed_at).length;
   if (n) P.push({ w:60, k:"gold", t:`${n} تسجيل خطبة لم يُطّلع عليه`, s:"من بوابة إنجاز، مع الترجمة العربية", act:{ go:"sermrec", l:"استماع" } }); return P.sort((a, b) => b.w - a.w); }, "add43:_prio53s");
 
-
 /* the week's official sermon topic: sermons are compared against it automatically */
 function lastFri(off = 0){ const d = kwNow(); d.setDate(d.getDate() - ((d.getDay() + 2) % 7) - 7 * off); return isoOf(d); }
-function ftCard(){ const fris = [lastFri(0), lastFri(1), lastFri(2)], cur = S.f.ftfri || fris[0], t = S.ftopics.find(x => x.fri === cur);
-  return `<div class="panel ft"><div class="ft-h"><div><b>موضوع خطبة الجمعة المعتمد</b><span class="s">تُقارَن كل خطبة تصل بهذا الموضوع تلقائيًا، ويظهر هل التزم الخطيب أو خرج عنه.</span></div>
-    <div class="seg">${fris.map(f => `<button type="button" class="${f === cur ? "on" : ""}" data-ftfri="${f}">${fmt(f)}${S.ftopics.some(x => x.fri === f) ? " ✓" : ""}</button>`).join("")}</div></div>
-    ${S.canWrite ? `<div class="ft-f"><input class="f" id="ft-t" placeholder="عنوان الخطبة الموحدة" value="${esc(t?.title || "")}"><textarea class="f" id="ft-p" rows="3" placeholder="الصق نص الخطبة المعتمدة أو أهم نقاطها (كلما كان أدق كانت المقارنة أدق)">${esc(t?.points || "")}</textarea><button type="button" class="btn btn-primary" data-ftsave>${t ? "تحديث الموضوع" : "حفظ الموضوع"}</button></div>` : t ? `<p><b>${esc(t.title)}</b></p>` : `<span class="s">لم يُسجَّل موضوع لهذه الجمعة.</span>`}</div>`; }
+var ftCard;

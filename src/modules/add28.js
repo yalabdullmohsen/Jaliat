@@ -17,21 +17,7 @@ function renewMsg(x, c){
   const when = x.left < 0 ? `انتهت بتاريخ ${fmt(x.d.end)}` : x.left === 0 ? `تنتهي اليوم ${fmt(x.d.end)}` : `تنتهي بتاريخ ${fmt(x.d.end)} (${arIn(x.left)})`;
   return `السلام عليكم ورحمة الله وبركاته\n${c ? `الأخ الفاضل / ${c.name}${c.role ? "، " + c.role : ""} الجالية ${commBase(x.comm)}` : `منسق الجالية ${commBase(x.comm)}`}\n\nنود إفادتكم بأن موافقة الأنشطة الدينية رقم (${x.d.no}) ${when}${x.acts.length ? `، وتشمل:\n${actsTxt}` : "."}\n\nللاستمرار في إقامة الأنشطة دون انقطاع، نأمل التكرم بإرسال طلب التجديد قبل تاريخ الانتهاء، مع بيان أي تعديل على المساجد أو المحاضرين أو الأوقات.\n\nوجزاكم الله خيرًا${SIGN}`;
 }
-function vRenew(){
-  const L = renewList(), pending = L.filter(x => !renewSent(x.d.no));
-  return `<div class="rn">
-    <div class="rn-head"><div><b>تذكير التجديد</b><span>موافقات تنتهي ${arSpan("خلال", S.renewDays)}، رسالة جاهزة لمنسق كل جالية تُرسل بضغطة واتساب.</span></div>
-      </div>
-    <div class="rn-sum"><span>${arCount(L.length, "موافقة", { num:v => `<b>${v}</b>` })}</span><span><b>${pending.length}</b> لم يُذكَّر منسقها</span><span>${arCount(L.reduce((n, x) => n + x.acts.length, 0), "نشاط", { adj:"مرتبط", num:v => `<b>${v}</b>` })}</span></div>
-    ${L.map(x => { const s = renewSent(x.d.no), urg = x.left <= 7 ? "bad" : x.left <= 14 ? "warn" : "ok";
-      return `<div class="rn-c${s ? " sent" : ""}"><div class="rn-ct"><span class="rn-left ${urg}">${x.left < 0 ? "انتهت" : x.left === 0 ? "اليوم" : arCount(x.left, "يوم")}</span><div><b>${esc(x.comm || "—")}</b><span>موافقة ${esc(x.d.no)} · تنتهي ${fmt(x.d.end)} · ${arCount(x.acts.length, "نشاط")}</span></div>
-          ${s ? `<span class="rn-ok">✓ ذُكِّر ${ago(s.sent_at)}، ${esc(pname(s.sent_by) || "")}</span>` : ""}</div>
-        ${new Set(x.coords.map(c => c.comm)).size > 1 ? `<div class="rn-none">تنبيه: «${esc(x.comm)}» تضم ${arCount(new Set(x.coords.map(c => c.comm)).size, "جالية", { acc:1 })} ولم يتحدد صاحب الموافقة، تأكد من المنسق قبل الإرسال.</div>` : ""}${x.coords.length ? `<div class="rn-co">${x.coords.map((c, i) => `<div class="rn-p"><span class="rn-av">${esc((c.name || "؟").trim().charAt(0))}</span><div><b>${esc(c.name)}</b><span>${esc(c.role || "منسق")} · <bdi dir="ltr">${esc(c.phone)}</bdi></span></div>
-            <button type="button" class="btn btn-primary rn-send" data-rnsend="${esc(x.d.no)}" data-rni="${i}">${icon("i-wa")} إرسال تذكير</button><button type="button" class="btn btn-ghost" data-rncopy="${esc(x.d.no)}" data-rni="${i}">نسخ</button></div>`).join("")}</div>`
-        : `<div class="rn-none">لا يوجد رقم منسق لهذه الجالية، <button type="button" class="lnk" data-go="coords">أضف المنسق</button></div>`}
-        <details class="rn-pre"><summary>معاينة الرسالة</summary><pre>${esc(renewMsg(x, x.coords[0]))}</pre></details></div>`; }).join("") || `<div class="rn-empty"><b>لا توجد موافقات تنتهي خلال ${arCount(S.renewDays, "يوم", { acc:1 })} ✓</b></div>`}
-  </div>`;
-}
+var vRenew;
 async function renewSend(no, i, copyOnly){
   const x = renewList().find(y => y.d.no === no); if (!x) return; const c = x.coords[+i]; const msg = renewMsg(x, c);
   if (copyOnly) { const ok = await cpCopy(msg); return toast(ok ? "نُسخت الرسالة" : "تعذّر النسخ"); }

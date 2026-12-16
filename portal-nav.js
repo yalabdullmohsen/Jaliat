@@ -60,14 +60,18 @@ if (typeof window !== "undefined" && typeof draw === "function") {
     const ps = $("pn-s"); ps.setAttribute("aria-label", _t("بحث")); ps.querySelector("span").textContent = _t("ابحث برقم أو اسم"); ps.hidden = !S_; };
   const _vMe = vMe; vMe = function () { return tab === "permits" ? vPermits() : _vMe(); };
 
+  /* زر «تجديد» غير المتاح: الضغط يعرض السبب كاملًا مكانه */
+  document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-rnw]");if(!b)return;ev.preventDefault();ev.stopPropagation();const a=rnA(b.dataset.rnw),s=b.parentNode.querySelector(".sub");if(a&&s)s.textContent=rnWhy(a)},true);
   /* ===== التصاريح ===== */
   const pmFallback = () => (I.permits || []).map(p => { const a = (I.acts || []).find(x => x.id === p.act); return { id: p.id, no: p.no, act: p.act, kind: (a && a.type) || "درس ديني", place: p.mosque, topic: p.topic, sheikh: p.sheikh, date: p.date, time: p.time, until: p.until }; });
   function pmLoad() { if (V.pm) return; V.pm = pmFallback(); rpc("portal_me_permits", { p_s: S_ }).then(j => { if (j && j.ok) { V.pm = j.permits || []; V.pmPend = j.pending || []; V.pmFull = true; staleOk("permits"); if (tab === "permits" || tab === "home") redraw(); const c = PN.parse(location.hash); if (c && c.kind === "renew" && $("sh")) openDetail(c); } else staleSet("permits", j && j.msg, () => { V.pm = null; }); }).catch(x => staleSet("permits", x, () => { V.pm = null; })); }
-  const pmList = () => { pmLoad(); return V.pm || []; };
+  /* v402: ما انتهى لا يُعرض، ولو كان في نسخة محفوظة أو بقيت الصفحة مفتوحة بعد منتصف الليل */
+  const pmList = () => { pmLoad(); const T = today(); return (V.pm || []).filter(p => !p.until || String(p.until) >= T); };
+  const docOf = id => { const a = (I.acts || []).find(x => x.id === id); return a ? a.doc : ""; };
   const pmPill = s => s.st === "ساري" ? (s.soon ? '<span class="pill w">' + _t("ينتهي قريبًا") + '</span>' : '<span class="pill">' + _t("ساري") + '</span>') : s.st === "ملغى" ? '<span class="pill no">' + _t("ملغى") + '</span>' : '<span class="pill mu">' + _t("منتهٍ") + '</span>';
   function soonCard(L) { const S = L.filter(p => PN.pstate(p, today()).soon); if (!S.length) return "";
     return '<div class="card note-card pn-soon" role="status">' + svg("bell") + '<div class="tx"><b>' + _t("تصاريح تنتهي خلال 14 يومًا: {0}", S.length) + '</b><span>' + S.slice(0, 3).map(p => '<bdi dir="ltr">' + e(p.no) + '</bdi> · ' + fd(p.until)).join("\u060C ") + '</span></div><button type="button" class="btn ghost sm" data-rt="permits">' + _t("عرض") + '</button></div>'; }
-  /* v387: التصاريح حسب الدرس: الجديد أولًا (ومنه «تمت الموافقة، التصريح قيد الإصدار»)، ثم السارية حسب المسجد، ثم المنتهية والملغاة. الساري ظاهر وما قبله تحته. */
+  /* v387: التصاريح حسب الدرس: الجديد أولًا (ومنه «تمت الموافقة، التصريح قيد الإصدار»)، ثم السارية حسب المسجد. المنتهي والملغى لا يُعرضان (أمر يوسف 16/12/2026) */
   const plMos = p => { const x = String(p.place || "").split("\u060C").map(t => t.trim()).filter(Boolean); return { mos: x[0] || "", area: x[1] || "" }; };
   const plTopic = (k, t) => { t = String(t || "").trim(); return t && t !== String(k || "").trim() && !["درس ديني", "درس", "محاضرة"].includes(t) ? t : ""; };
   function plList() { const M = new Map(), T = today(), st = p => PN.pstate(p, T).st;
@@ -78,19 +82,18 @@ if (typeof window !== "undefined" && typeof draw === "function") {
   /* ملف أرفقه القسم: رابط موقّع من التخزين نفسه ينتهي بانتهاء التصريح */
   const plUrl = p => p.ext && /^https:\/\/nybuospfwbbtejvjivhd\.supabase\.co\/storage\//.test(p.url || "") ? p.url : "";
   const plFile = p => p.ext ? (plUrl(p) ? '<a class="btn p sm" target="_blank" rel="noopener noreferrer" href="' + e(plUrl(p)) + '">' + _t("عرض التصريح") + '</a>' : '') : p.code ? '<a class="btn p sm" target="_blank" rel="noopener" href="verify.html#' + encodeURIComponent(p.id + "." + p.code) + '">' + _t("عرض التصريح") + '</a>' : '<button type="button" class="btn p sm" data-pmd="' + e(p.id) + '">' + _t("عرض التصريح") + '</button>';
-  const plPm = (p, old) => { const s = PN.pstate(p, today()); return '<div class="pl-pm' + (old ? ' old' : '') + '"><div class="tx"><span>' + _t("التصريح {0}", '<bdi dir="ltr">' + e(p.no || "") + '</bdi>') + '</span><span class="sub">' + (s.st === "ساري" ? _t("ينتهي في {0}", fd(p.until)) : _t("حتى {0}", fd(p.until))) + '</span></div>' + pmPill(s) + plFile(p) + '</div>'; };
-  const plCard = l => { const when = [daysTxt(l), l.time ? _t(l.time) : ""].filter(Boolean).join(" · "), old = l.P.slice(1);
+  const plPm = p => { const s = PN.pstate(p, today()); return '<div class="pl-pm"><div class="tx"><span>' + _t("التصريح {0}", '<bdi dir="ltr">' + e(p.no || "") + '</bdi>') + '</span><span class="sub">' + (s.st === "ساري" ? _t("ينتهي في {0}", fd(p.until)) : _t("حتى {0}", fd(p.until))) + '</span></div>' + pmPill(s) + plFile(p) + '</div>'; };
+  const plCard = l => { const when = [daysTxt(l), l.time ? _t(l.time) : ""].filter(Boolean).join(" · ");
     return '<article class="card pl-c' + (l.pend ? ' wait' : l.live ? '' : ' off') + '"><h3>' + e(_t(l.type || "درس ديني")) + (l.title ? ' · <bdi>' + e(l.title) + '</bdi>' : '') + '</h3><dl class="pl-d">' +
       (l.lect ? '<div><dt>' + _t("المحاضر") + '</dt><dd><bdi>' + e(l.lect) + '</bdi></dd></div>' : '') + '<div><dt>' + _t("المسجد") + '</dt><dd><bdi>' + e([l.mos, l.area].filter(Boolean).join("\u060C ") || "—") + '</bdi></dd></div>' + (when ? '<div><dt>' + _t("الموعد") + '</dt><dd>' + e(when) + '</dd></div>' : '') + '</dl>' +
-      (l.pend ? '<div class="pl-w" role="status"><b>' + _t("تمت الموافقة، التصريح قيد الإصدار") + '</b><span>' + _t("يظهر هنا مع ملفه فور صدوره.") + '</span></div>' : '') + (l.P[0] && !l.pend ? plPm(l.P[0]) : '') +
-      ((l.pend ? l.P : old).length ? '<details class="pl-old"><summary>' + _t("تصاريح سابقة لهذا الدرس ({0})", (l.pend ? l.P : old).length) + '</summary>' + (l.pend ? l.P : old).map(p => plPm(p, 1)).join("") + '</details>' : '') + '</article>'; };
-  function vPermits() { const L = plList(), news = L.filter(l => l.fresh).sort((a, b) => !!b.pend - !!a.pend || String(b.fresh).localeCompare(String(a.fresh))), now = L.filter(l => !l.fresh && l.live), off = L.filter(l => !l.fresh && !l.live).sort((a, b) => String(b.P[0].until).localeCompare(String(a.P[0].until))), G = new Map();
+      (l.pend ? '<div class="pl-w" role="status"><b>' + _t("تمت الموافقة، التصريح قيد الإصدار") + '</b><span>' + _t("يظهر هنا مع ملفه فور صدوره.") + '</span></div>' : '') + l.P.map(plPm).join("") + (l.rn !== false && l.P[0] && l.P[0].act ? rnBox(docOf(l.P[0].act), 1) : '') +
+      '</article>'; };
+  function vPermits() { const L = plList(), news = L.filter(l => l.fresh).sort((a, b) => !!b.pend - !!a.pend || String(b.fresh).localeCompare(String(a.fresh))), now = L.filter(l => !l.fresh && l.live), G = new Map();
     now.sort((a, b) => String(a.mos).localeCompare(String(b.mos), "ar") || String(a.P[0].until).localeCompare(String(b.P[0].until))).forEach(l => { const k = [l.mos, l.area].filter(Boolean).join("\u060C ") || "—"; if (!G.has(k)) G.set(k, []); G.get(k).push(l); });
     const h2 = (t, n) => '<h2 class="sec-h">' + _t(t) + ' <span class="sub">(' + n + ')</span></h2>';
-    return '<div class="hello"><h1>' + _t("التصاريح") + '</h1><p>' + (SH() ? _t("تصاريح دروسك في آخر سنة") : _t("كل درس وتصريحه في آخر سنة")) + '</p></div>' + soonCard(pmList()) + (L.length ?
+    return '<div class="hello"><h1>' + _t("التصاريح") + '</h1><p>' + (SH() ? _t("تصاريح دروسك السارية") : _t("كل درس وتصريحه الساري")) + '</p></div>' + soonCard(pmList()) + (L.length ?
       (news.length ? h2("الجديدة", news.length) + '<div class="pl-l">' + news.map(plCard).join("") + '</div>' : '') +
-      (now.length ? h2("السارية حسب المسجد", now.length) + [...G].map(([m, A]) => '<h3 class="pl-m"><bdi>' + e(m) + '</bdi>' + (A.length > 1 ? ' <span class="sub">(' + A.length + ')</span>' : '') + '</h3><div class="pl-l">' + A.map(plCard).join("") + '</div>').join("") : '') +
-      (off.length ? '<details class="pl-off"><summary class="sec-h">' + _t("المنتهية والملغاة") + ' <span class="sub">(' + off.length + ')</span></summary><div class="pl-l">' + off.map(plCard).join("") + '</div></details>' : '') : '<div class="card empty">' + _t("لا توجد تصاريح في آخر سنة.") + '</div>'); }
+      (now.length ? h2("السارية حسب المسجد", now.length) + [...G].map(([m, A]) => '<h3 class="pl-m"><bdi>' + e(m) + '</bdi>' + (A.length > 1 ? ' <span class="sub">(' + A.length + ')</span>' : '') + '</h3><div class="pl-l">' + A.map(plCard).join("") + '</div>').join("") : '') : '<div class="card empty">' + _t("لا توجد تصاريح سارية الآن.") + '</div>'); }
   /* ===== التفاصيل في النافذة الواحدة (sheet) ===== */
   const fld = (l, v, full) => '<div class="sh-f' + (full ? ' full' : '') + '"><span>' + l + '</span><b>' + (v || "—") + '</b></div>';
   const lnk = (kind, id, t) => '<button type="button" class="link" data-rt="' + e(kind + "/" + id) + '">' + t + '</button>';
@@ -99,7 +102,7 @@ if (typeof window !== "undefined" && typeof draw === "function") {
     sheet(e(_t(PN.kindTitle(p.kind))) + ' <bdi dir="ltr">' + e(p.no || "") + '</bdi>', (p.ext ? (plUrl(p) ? '<a class="btn p" style="margin-bottom:12px" target="_blank" rel="noopener noreferrer" href="' + e(plUrl(p)) + '">' + _t("ملف التصريح") + '</a>' : '') : p.code ? '<a class="btn p" style="margin-bottom:12px" target="_blank" rel="noopener" href="verify.html#' + encodeURIComponent(p.id + "." + p.code) + '">' + _t("ملف التصريح") + '</a>' : '') + '<div class="sh-g">' + fld(_t("رقم التصريح"), '<bdi dir="ltr">' + e(p.no || "") + '</bdi>') + fld(_t("الحالة"), pmPill(s)) +
       fld(_t("النوع"), e(_t(p.kind || "درس ديني"))) + fld(_t("المكان"), e(p.place || "")) + (p.topic ? fld(_t("الموضوع"), e(p.topic), 1) : '') + (p.sheikh ? fld(_t("المحاضر"), e(p.sheikh)) : '') + (p.lang ? fld(_t("اللغة"), e(p.lang)) : '') +
       (p.date ? fld(_t("التاريخ"), fd(p.date)) : '') + (dd ? fld(_t("الأيام"), dd) : '') + (p.time ? fld(_t("الوقت"), e(_t(p.time))) : '') + (p.dur ? fld(_t("المدة"), e(p.dur)) : '') + (p.issued ? fld(_t("تاريخ الإصدار"), fd(p.issued)) : '') +
-      fld(_t("تاريخ الانتهاء"), fd(p.until) + (s.st === "ساري" ? ' · ' + _t("بعد {0} يومًا", s.d) : '')) + '</div>' +
+      fld(_t("تاريخ الانتهاء"), fd(p.until) + (s.st === "ساري" ? ' · ' + _t("بعد {0} يومًا", s.d) : '')) + '</div>' + (p.act ? rnBox(docOf(p.act)) : '') +
       (p.act ? '<div class="pn-links">' + (p.act && (I.acts || []).some(a => a.id === p.act) ? lnk("activity", p.act, _t("النشاط المرتبط")) : '') + '</div>' : '')); }
   function actSheet(id) { const a = (I.acts || []).concat(I.acts_off || []).find(x => String(x.id) === String(id)); if (!a) return sheet(_t("النشاط"), '<p class="note">' + _t("النشاط غير موجود ضمن أنشطة الجالية.") + '</p>');
     const P = pmList().filter(p => p.act === a.id).sort((x, y) => String(y.until).localeCompare(String(x.until)));
@@ -107,7 +110,7 @@ if (typeof window !== "undefined" && typeof draw === "function") {
       /* v223: انتهاء الموعد ليس دليل تنفيذ؛ التأكيد من الخادم (exec) وحده */
       ((a.grp || (a.end && a.end < today() ? "past" : "")) === "past" ? fld(_t("تأكيد التنفيذ"), a.exec && a.exec.n ? e(_t("نُفّذ، {0} مرة مؤكدة", a.exec.n)) : e(_t("لم يُؤكد التنفيذ"))) : "") +
       fld(_t("المسجد"), e(a.mosque || "") + (a.area ? ' · ' + e(a.area) : ''), 1) + fld(_t("الأيام"), e(daysTxt(a) || "")) + fld(_t("الوقت"), e(_t(a.time || ""))) + (a.lect ? fld(_t("المحاضر"), e(a.lect), 1) : '') +
-      fld(_t("الموافقة"), a.doc ? '<bdi dir="ltr">' + e(a.doc) + '</bdi>' : _t("لا توجد موافقة مسجّلة")) + fld(_t("حتى"), a.end ? fd(a.end) : "") + '</div>' +
+      fld(_t("الموافقة"), a.doc ? '<bdi dir="ltr">' + e(a.doc) + '</bdi>' : _t("لا توجد موافقة مسجّلة")) + fld(_t("حتى"), a.end ? fd(a.end) : "") + '</div>' + (a.doc ? rnBox(a.doc) : '') +
       '<div class="pn-links">' + P.slice(0, 3).map(p => lnk("permit", p.id, _t("التصريح {0}", '<bdi dir="ltr">' + e(p.no) + '</bdi>'))).join("") + '</div>'); }
   /* الموافقة: نافذة #54 (من portal_me) ثم الجهة ونص الكتاب والكتب المرتبطة من portal_me_approval؛ والموافقة المنتهية أو غير المعروضة من الخادم وحده */
   function apSheet(no) { const has = (I.approvals || []).some(a => String(a.no) === String(no));
@@ -125,8 +128,8 @@ if (typeof window !== "undefined" && typeof draw === "function") {
   /* v401 (طلب يوسف 16/12/2026): «تجديد الموافقة» يُفتح من أي مكان: أين وصل الطلب، وتصريح كل درس فيها للعرض والتنزيل */
   function renewSheet(no) { const a = PR_.find(no), doc = String(no), A = (a && a.acts && a.acts.length ? a.acts : (I.acts || []).concat(I.acts_off || []).filter(x => String(x.doc) === doc)), end = a && (a.due ? a.rend || a.end : a.end);
     const say = !a ? _t("انتهت هذه الموافقة أو لم تعد ضمن أنشطتكم.") : PR_.renewed(a) ? _t("جُدِّدت، والتصاريح الجديدة أدناه.") : a.answer === "لا" ? _t("اخترتم عدم تجديدها، وتبقى سارية حتى {0}.", fd(end)) : a.due === false ? _t("التصاريح الحالية سارية حتى {0}. طلب التجديد مسجّل لدى القسم، ويبدأ العمل عليه قبل انتهائها بأسبوعين.", fd(end)) : _t("طلب التجديد لدى القسم، وجارٍ عمل اللازم. تنتهي في {0}.", fd(end));
-    sheet(_t("تجديد الموافقة {0}", '<bdi dir="ltr">' + e(doc) + '</bdi>'), '<p class="rn-s">' + say + '</p>' + (A.length ? '<h3 class="sec-h">' + _t("الدروس وتصاريحها") + ' <span class="sub">(' + A.length + ')</span></h3><div class="pl-l">' + A.map(x => { const P = pmList().filter(p => p.act === x.id || (x.pno && p.no === x.pno)).sort((p, q) => String(q.until).localeCompare(String(p.until)))[0];
-      return plCard({ type: x.type, title: plTopic(x.type, x.title), lect: x.lect, mos: x.mosque ? (/^(مسجد|جامع)/.test(x.mosque) ? x.mosque : "مسجد " + x.mosque) : "", area: x.area || "", days: x.days, daily: x.daily, time: x.time, live: true, P: P ? [P] : [] }) .replace("</article>", P ? "</article>" : '<p class="note">' + _t("لا تصريح لهذا الدرس بعد.") + '</p></article>'); }).join("") + '</div>' : '')); V.rnw = doc; }
+    sheet(_t("تجديد الموافقة {0}", '<bdi dir="ltr">' + e(doc) + '</bdi>'), '<p class="rn-s">' + say + '</p>' + (a && !a.answer ? rnBox(doc) : '') + (A.length ? '<h3 class="sec-h">' + _t("الدروس وتصاريحها") + ' <span class="sub">(' + A.length + ')</span></h3><div class="pl-l">' + A.map(x => { const P = pmList().filter(p => p.act === x.id || (x.pno && p.no === x.pno)).sort((p, q) => String(q.until).localeCompare(String(p.until)))[0];
+      return plCard({ type: x.type, title: plTopic(x.type, x.title), lect: x.lect, mos: x.mosque ? (/^(مسجد|جامع)/.test(x.mosque) ? x.mosque : "مسجد " + x.mosque) : "", area: x.area || "", days: x.days, daily: x.daily, time: x.time, live: true, rn: false, P: P ? [P] : [] }) .replace("</article>", P ? "</article>" : '<p class="note">' + _t("لا تصريح لهذا الدرس بعد.") + '</p></article>'); }).join("") + '</div>' : '')); V.rnw = doc; }
   /* عرض ملف التصريح مباشرة من أي شاشة */
   function fileOpen(id) { const p = pmList().find(x => String(x.id) === String(id)); if (p && p.code) return pvOpen(_t("التصريح"), "verify.html#" + encodeURIComponent(p.id + "." + p.code)); go("#permit/" + encodeURIComponent(id)); }
   function openDetail(r) { V.opening = 1; try { r.kind === "approval" ? apSheet(r.id) : r.kind === "permit" ? permitSheet(r.id) : r.kind === "renew" ? renewSheet(r.id) : actSheet(r.id); } finally { V.opening = 0; } }

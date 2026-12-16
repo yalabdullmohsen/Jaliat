@@ -19,13 +19,4 @@ document.addEventListener("click", ev => {
   if (!ev.target.closest("[data-cpa-x]")) return;
   CPA.file = null; if (S.view === "copilot") render();
 });
-const _brSend80 = brSend;
-brSend = function(q, withData){
-  const f = CPA.file; if (!f) return _brSend80(q, withData);
-  q = String(q || "").trim() || "اقرأ الملف المرفق ولخّصه لي.";
-  CPA.file = null;
-  brPost({ type:"jaliyat-ask", text:q, file:{ name:f.name, content:f, type:f.type || "application/octet-stream" } });
-  const qi = $("#br-q"); if (qi) qi.value = "";
-  const n = $("#br-attn"); if (n) n.innerHTML = "";
-  const st = $("#br-st"); if (st) st.textContent = BR.ready ? "أُرسل الملف لـ Copilot…" : "سيُرسل فور جاهزية Copilot…";
-};
+

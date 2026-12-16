@@ -11,22 +11,7 @@ const CP_PROMPTS = [
   ["اجتماعاتي", "ما نوقش بخصوص الجاليات", "ما أبرز ما نوقش في اجتماعاتي ومحادثات Teams الأخيرة بخصوص الجاليات والأنشطة الدينية؟", false],
   ["ملفات Excel", "جداول الأنشطة في ملفاتي", "ابحث في ملفاتي عن جداول Excel الخاصة بأنشطة الجاليات أو خطباء الجمعة، ولخّص محتواها.", false],
 ];
-function cpData(q, max){
-  max = max || CP.max;
-  const cl = x => String(x ?? "").replace(/\s+/g, " ").trim();
-  const nq = nkey(q || "");
-  const hit = e => !nq || [e.comm, e.mosName, e.area, e.gov, e.lect, e.doc, e.type].some(v => { const k = nkey(v || ""); return k.length > 3 && nq.includes(k.replace(/^ال/, "").slice(0, 8)); });
-  let L = S.E.filter(hit); if (L.length < 3) L = S.E;
-  L = [...L].sort((a, b) => (RUN(b) - RUN(a)) || (b.cf.length - a.cf.length) || (a.n - b.n));
-  const head = [`[بيانات من نظام أنشطة الجاليات، قسم الجاليات ورعاية المهتدين وطلبة البعوث، بتاريخ ${fmt(TODAY)}]`,
-    `الإجمالي: ${arCount(S.E.length, "نشاط")} (${S.E.filter(RUN).length} جارٍ، ${conflicts().length} فيها تعارض)، ${arCount(S.khatibs.size, "مسجد", { tail:"خطبة جمعة" })}، ${arCount(commNames.length, "جالية")}.`,
-    `حسب الجالية: ${commRows().filter(r => r.L.length).map(r => `${r.c} ${r.L.length}`).join("، ")}.`,
-    `الأنشطة (الرقم | النوع | الجالية | المسجد، المنطقة | الأيام والوقت | المحاضر | من–إلى | الحالة | الوثيقة | تعارض):`];
-  const rows = []; let size = head.join("\n").length;
-  for (const e of L) { const r = [`#${e.n}`, e.type, e.comm, [e.mosName, e.area].filter(Boolean).join("، "), daysText(e) + " " + (e.time || ""), e.lect, `${fmt(e.start)}–${fmt(e.end)}`, e.st, e.doc, e.cf.map(c => "#" + c.o.n).join("،")].map(cl).join(" | ");
-    if (size + r.length > max) { rows.push(`… و${arCount(L.length - rows.length, "نشاط", { adj:"آخر" })} (الكل في النظام)`); break; } rows.push(r); size += r.length + 1; }
-  return head.concat(rows).join("\n");
-}
+var cpData;
 function vCopilot(){
   return `<div class="cp cp-simple">
     <div class="cp-box"><span class="cp-badge">${icon("i-spark", 16)} Microsoft 365 Copilot</span>

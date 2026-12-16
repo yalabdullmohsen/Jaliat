@@ -765,7 +765,6 @@
 "رقم الموافقة أو التصريح، أو اسم المسجد أو المحاضر": "Nomor persetujuan atau izin, atau nama masjid atau pemateri",
 "ساري": "Berlaku",
 "كتاب الموافقة {0}": "Surat persetujuan {0}",
-"لا توجد تصاريح في آخر سنة.": "Tidak ada izin dalam setahun terakhir.",
 "لا مرفقات محفوظة لهذا الكتاب في النظام.": "Tidak ada lampiran tersimpan untuk surat ini di sistem.",
 "لا نتائج.": "Tidak ada hasil.",
 "ملغاة": "Dibatalkan",
@@ -1091,12 +1090,8 @@
 "الموعد": "Jadwal",
 "تمت الموافقة، التصريح قيد الإصدار": "Disetujui, izin sedang diterbitkan",
 "يظهر هنا مع ملفه فور صدوره.": "Muncul di sini beserta berkasnya setelah terbit.",
-"تصاريح سابقة لهذا الدرس ({0})": "Izin sebelumnya untuk kajian ini ({0})",
-"تصاريح دروسك في آخر سنة": "Izin kajian Anda setahun terakhir",
-"كل درس وتصريحه في آخر سنة": "Setiap kajian dan izinnya, setahun terakhir",
 "الجديدة": "Baru",
 "السارية حسب المسجد": "Berlaku, per masjid",
-"المنتهية والملغاة": "Kedaluwarsa dan dibatalkan",
 "أرسلت طلب فتح التسجيل، وبانتظار موافقة القسم.": "Permintaan membuka perekaman sudah dikirim, menunggu persetujuan bagian.",
 "أكمل التسجيل الحالي أولًا": "Selesaikan rekaman saat ini dahulu",
 "استبدال معتمد": "Penggantian disetujui",
@@ -1177,5 +1172,10 @@
 "التصاريح الحالية سارية حتى {0}. طلب التجديد مسجّل لدى القسم، ويبدأ العمل عليه قبل انتهائها بأسبوعين.": "Izin saat ini berlaku hingga {0}. Permohonan perpanjangan tercatat dan mulai diproses dua minggu sebelum berakhir.",
 "طلب التجديد لدى القسم، وجارٍ عمل اللازم. تنتهي في {0}.": "Bagian sedang memproses permohonan perpanjangan. Berakhir pada {0}.",
 "الدروس وتصاريحها": "Pelajaran dan izinnya",
-"لا تصريح لهذا الدرس بعد.": "Belum ada izin untuk pelajaran ini."
+"لا تصريح لهذا الدرس بعد.": "Belum ada izin untuk pelajaran ini.",
+"موافقتك سارية حتى {0}. يفتح التجديد في {1}، قبل انتهائها بأسبوعين.": "Persetujuan Anda berlaku hingga {0}. Perpanjangan dibuka pada {1}, dua minggu sebelum berakhir.",
+"يفتح التجديد في {0}": "Perpanjangan dibuka {0}",
+"تصاريح دروسك السارية": "Izin pelajaran Anda yang berlaku",
+"كل درس وتصريحه الساري": "Setiap pelajaran dan izinnya yang berlaku",
+"لا توجد تصاريح سارية الآن.": "Saat ini tidak ada izin yang berlaku."
 }

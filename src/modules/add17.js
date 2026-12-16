@@ -127,14 +127,7 @@ function permitForm(preset, grant){
     <span class="hint">يُولَّد رقم التصريح ورمز التحقق تلقائيًا. الباركود يفتح صفحة تحقق رسمية تبيّن للإمام صلاحية التصريح الآن.</span>`,
     `<button class="btn btn-primary" data-pissue>إصدار التصريح</button><button class="btn btn-ghost" data-close>إلغاء</button>`);
 }
-async function permitIssue(){
-  const v = id => $("#" + id)?.value.trim() || "";
-  if (!v("p-sheikh") || !v("p-mosque") || !v("p-date")) return toast("أكمل اسم الشيخ والمسجد والتاريخ");
-  const dur = DUR.find(x => x[0] === v("p-dur")) || DUR[0]; const until = addDays(v("p-date"), dur[2] - 1);
-  const data = { sheikh:v("p-sheikh"), mosque:v("p-mosque"), topic:v("p-topic"), lang:v("p-lang"), date:v("p-date"), t_from:v("p-from"), t_to:v("p-to"), time:`من ${t12(v("p-from"))} إلى ${t12(v("p-to"))}`, dur:dur[1], head:v("p-head"), note:v("p-note"), ...pBookD() };
-  const { data:row, error } = await sb.from("permits").insert({ data, until, act_id:S.form?.act || "", ...(S.form?.grant ? { grant_id:S.form.grant } : {}) }).select().single(); if (error) return writeFail(error);
-  S.permits = [row, ...S.permits]; if (row.grant_id) { const g = S.grants.find(x => x.id === row.grant_id); if (g) g.permit_id = row.id; } closeDrawer(); toast(`صدر التصريح ${row.no}`); permitView(row.id);
-}
+var permitIssue;
 /* صلاحية إصدار التصريح: رئيس القسم ومدير النظام ومن مُنح الصلاحية (profiles.can_permit) دون تفويض لكل تصريح */
 const canPermit = () => !!(S.admin || S.me?.can_permit);
 /* عنوان الدرس: يُستبعد ما ليس عنوانًا (موضوع الكتاب أو نوع النشاط) ويُكتب «درس ديني» عند غياب العنوان */

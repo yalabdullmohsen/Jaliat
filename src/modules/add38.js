@@ -3,8 +3,7 @@ const RH = { rows:[], kb:new Map(), loaded:false, m:"", q:"" };
 const BANK_ORD = ["بيت التمويل الكويتي", "بنك الكويت الدولي", "بنك الكويت الوطني", "البنك التجاري", "بنك الخليج", "بنك برقان", "بنك وربة", "بنك بوبيان", "البنك الأهلي"];
 let ibanOk = i => { i = String(i || "").replace(/\s/g, "").toUpperCase(); if (!/^KW\d{2}[A-Z]{4}[A-Z0-9]{22}$/.test(i)) return false;
   const r = (i.slice(4) + i.slice(0, 4)).replace(/[A-Z]/g, c => c.charCodeAt(0) - 55); let m = 0; for (const d of r) m = (m * 10 + +d) % 97; return m === 1; };
-async function rhLoad(){ const [a, b] = await Promise.all([sbAll("reward_history", { order:[["month", false]] }), sbAll("khatib_bank", { key:"cid" })]);
-  RH.complete = a.error ? false : a.complete !== false && b.complete !== false; RH.rows = a.data || []; RH.kb = new Map((b.data || []).map(r => [r.cid, r])); RH.loaded = true; }
+var rhLoad;
 const rhMonths = () => [...new Set(RH.rows.map(r => r.month))].sort().reverse();
 const ymOf = (y, m) => `${y}-${String(m + 1).padStart(2, "0")}`;
 const monLabel = ym => { const [y, m] = ym.split("-"); return `${MONTHS[+m - 1]} ${y}`; };

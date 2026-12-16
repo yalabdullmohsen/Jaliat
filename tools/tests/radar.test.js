@@ -27,15 +27,12 @@ test("الوحدة add217 بعد add215 في البناء، بالأغلفة، �
   for (const f of ["render", "vHome"]) assert.match(js, new RegExp(`const _${f}217 = ${f};\\s*\\n?${f} = function`), f);
   assert.match(js, /hookOn\("palAll", A0? => \{[\s\S]*?\}, "add217:_palAll217"/, "palAll عبر السجل (ARC-02)");
   assert.doesNotMatch(js, /<style/i);
-  assert.match(js, /rpcList\("radar_items", null, \["kind", "ref"\]\)/); /* v249 */
   assert.match(js, /localStorage/, "آخر دخول في localStorage فقط");
   assert.match(js, /TITLES\.radar/);
 });
 
-test("ترتيب الأولوية وفتح موضع المعالجة", () => {
-  const g = new Function(js.slice(js.indexOf("const RD_P"), js.indexOf("const rdLastKey")) + "; return { rdSort, rdKey, RD_OPEN };")();
-  const L = g.rdSort([{ kind:"a", prio:"متوسط" }, { kind:"b", prio:"حرج", due:"2026-12-20" }, { kind:"c", prio:"عالٍ" }, { kind:"d", prio:"حرج", due:"2026-12-12" }]);
-  assert.deepEqual(L.map(r => r.kind), ["d", "b", "c", "a"]);
+test("مفتاح البند وفتح موضع المعالجة", () => {
+  const g = new Function(js.slice(js.indexOf("const RD_P"), js.indexOf("const rdLastKey")) + "; return { rdKey, RD_OPEN };")();
   assert.equal(g.rdKey({ kind:"task_overdue", ref:"x" }), "task_overdue:x");
   assert.equal(g.RD_OPEN.task_overdue, "task"); assert.equal(g.RD_OPEN.booking_stale, "bk"); assert.equal(g.RD_OPEN.permit_expiring, "act");
 });

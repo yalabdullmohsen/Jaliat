@@ -446,8 +446,7 @@ function iaHelp(){ return { route:"help", title:"لم أجد إجابة مؤكد
 /* ======================= السجل المحلي (على الجهاز فقط، بلا بيانات حساسة) ======================= */
 const iaHKey = () => "ia-h:" + iaUid();
 function iaHist(){ const L = LS.get(iaHKey(), []) || [], lim = Date.now() - IA_KEEP_DAYS * 864e5; return (Array.isArray(L) ? L : []).filter(c => c && c.at > lim).slice(0, IA_MAX_CONV); }
-function iaHistSave(){ if (!IA.conv) return; const qs = IA.msgs.filter(m => m.role === "u").map(m => ({ q:iaRed(m.text, false).text.slice(0, 300) })).slice(-IA_MAX_MSG); if (!qs.length) return;
-  const L = iaHist().filter(c => c.id !== IA.conv); L.unshift({ id:IA.conv, at:Date.now(), title:qs[0].q.slice(0, 60), qs }); LS.set(iaHKey(), L.slice(0, IA_MAX_CONV)); }
+var iaHistSave;
 function iaNew(){ IA.msgs = []; IA.conv = "c" + Date.now().toString(36); IA.side = ""; iaPaint(); setTimeout(() => $("#ia-q")?.focus(), 30); }
 async function iaLoadConv(id){ const c = iaHist().find(x => x.id === id); if (!c) return; IA.conv = id; IA.msgs = []; IA.side = ""; iaPaint();
   for (const m of c.qs) await iaAsk(m.q, true); }
@@ -497,12 +496,8 @@ function iaDraftHTML(d, i){
   if (d.kind === "file") return `<div class="ia-draft"><button type="button" class="btn btn-primary" data-iadraft="${i}">تحليل الملف</button></div>`;
   if (d.kind === "message") return `<div class="ia-draft"><textarea class="f" id="ia-msg-${i}" rows="4">${esc(d.text || "")}</textarea><button type="button" class="btn btn-primary" data-iadraft="${i}">نسخ المسودة</button></div>`;
   return ""; }
-function iaWelcome(c){ const S_ = iaSuggest(c);
-  return `<div class="ia-hello">${IA_LOGO}<h3>كيف أساعدك؟</h3><p>أجيب من بيانات إنجاز بصلاحياتك، ومن قاعدة المعرفة، وأنقل الصياغة المتقدمة إلى Copilot المؤسسي.</p>
-    <div class="ia-sugs">${S_.map(s => `<button type="button" class="ia-chip" data-iasug="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>`; }
-function iaHistHTML(){ const L = iaHist();
-  return `<div class="ia-panel"><div class="ia-ph"><b>المحادثات السابقة</b><span class="ia-hint">على هذا الجهاز فقط، ${arCount(IA_KEEP_DAYS, "يوم")} حدًا أقصى، ويُحفظ السؤال بعد حجب البيانات الحساسة.</span></div>
-    ${L.length ? `<ul class="ia-hl">${L.map(c => `<li><button type="button" data-iaconv="${esc(c.id)}"><b>${esc(c.title || "محادثة")}</b><span>${esc(fmtTime(new Date(c.at).toISOString()))} · ${arCount(c.qs.length, "سؤال")}</span></button></li>`).join("")}</ul><button type="button" class="btn btn-ghost" data-iaclear>مسح السجل</button>` : `<p class="ia-empty">لا محادثات محفوظة.</p>`}</div>`; }
+var iaWelcome;
+var iaHistHTML;
 function iaSetHTML(){ const cp = IA.cp, K = IA.kb;
   return `<div class="ia-panel"><div class="ia-ph"><b>إعدادات متقدمة</b></div>
     <dl class="ia-dl"><dt>Copilot</dt><dd>${esc(cp.set ? (cp.proj ? "مشروع «مساعد إنجاز» مضبوط" : "وكيل إنجاز مضبوط") : "غير مضبوط: يُفتح Copilot Chat العام")}</dd>
@@ -526,11 +521,7 @@ function iaPaint(){ const box = $("#ia-in"); if (!box) return; const c = iaCtx()
       <button type="submit" class="ia-send" aria-label="إرسال"${IA.busy ? " disabled" : ""}><svg><use href="#i-send"/></svg></button></div></form>`;
   const b = $("#ia-body"); if (b && !IA.side) b.scrollTop = b.scrollHeight; iaGrow(); }
 function iaGrow(){ const t = $("#ia-q"); if (!t) return; t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 140) + "px"; }
-async function iaAsk(q, quiet){ q = String(q || "").trim(); if (!q || IA.busy) return; IA.side = ""; IA.busy = true;
-  IA.msgs.push({ role:"u", text:q }, { role:"w" }); if (!quiet) { const t = $("#ia-q"); if (t) t.value = ""; } iaPaint();
-  let a; try { a = await iaAnswer(q); IA.msgs.pop(); IA.msgs.push({ role:"a", ans:a, q }); }
-  catch (e) { logErr("ia:answer", e); IA.msgs.pop(); IA.msgs.push({ role:"e", text:"حدث خطأ أثناء قراءة البيانات. تحقق من الاتصال ثم أعد المحاولة.", q }); }
-  IA.busy = false; iaAudit(a); iaPaint(); iaHistSave(); }
+var iaAsk;
 /* تدقيق مختصر: نوع المسار والنية فقط، بلا نص السؤال (دالة B11 إن طُبّقت، وإلا عدّاد محلي) */
 function iaAudit(a){ if (!a) return; const k = { route:a.route, intent:a.intent || a.title?.slice(0, 40) || "" };
   if (IA.b11 && IA.b11.audit) sb.rpc("assistant_log", { p_route:k.route, p_intent:k.intent }).then(r => { if (r.error) logErr("ia:audit", r.error); }, e => logErr("ia:audit", e));

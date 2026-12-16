@@ -95,9 +95,9 @@ test("الحارس المالي يمنع الاعتماد والتصدير عل�
 
 test("مواقع الجلب المالية والأساسية تستخدم sbAll لا limit ثابتًا", () => {
   const M = f => fs.readFileSync(path.join(__dirname, "../../src/modules", f), "utf8");
-  assert.match(M("add38.js"), /sbAll\("reward_history"/); assert.match(M("add38.js"), /rhGuard\(\)/);
+  assert.match(M("add215.js"), /sbAll\("reward_history"/); assert.match(M("add38.js"), /rhGuard\(\)/);
   assert.match(M("add9.js"), /sbAll\("sermons"\)/);
-  assert.doesNotMatch(M("add38.js") + M("add9.js"), /from\("(reward_history|sermons)"\)\.select\([^)]*\)[^;]*\.limit\(/);
+  assert.doesNotMatch(M("add38.js") + M("add215.js") + M("add9.js"), /from\("(reward_history|sermons)"\)\.select\([^)]*\)[^;]*\.limit\(/);
   assert.match(fs.readFileSync(path.join(__dirname, "../../src/base/index.html"), "utf8"), /sbAll\(t\)/);
 });
 

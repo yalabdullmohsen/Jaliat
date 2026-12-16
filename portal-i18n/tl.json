@@ -765,7 +765,6 @@
 "رقم الموافقة أو التصريح، أو اسم المسجد أو المحاضر": "Numero ng pag-apruba o pahintulot, o pangalan ng masjid o tagapagturo",
 "ساري": "Balido",
 "كتاب الموافقة {0}": "Liham ng pag-apruba {0}",
-"لا توجد تصاريح في آخر سنة.": "Walang pahintulot sa nakaraang taon.",
 "لا مرفقات محفوظة لهذا الكتاب في النظام.": "Walang naka-save na kalakip para sa liham na ito sa sistema.",
 "لا نتائج.": "Walang resulta.",
 "ملغاة": "Kinansela",
@@ -1091,12 +1090,8 @@
 "الموعد": "Iskedyul",
 "تمت الموافقة، التصريح قيد الإصدار": "Naaprubahan, inihahanda ang permit",
 "يظهر هنا مع ملفه فور صدوره.": "Lalabas dito kasama ang file kapag nailabas na.",
-"تصاريح سابقة لهذا الدرس ({0})": "Mga naunang permit ng araling ito ({0})",
-"تصاريح دروسك في آخر سنة": "Mga permit ng iyong mga aralin sa nakaraang taon",
-"كل درس وتصريحه في آخر سنة": "Bawat aralin at permit nito sa nakaraang taon",
 "الجديدة": "Bago",
 "السارية حسب المسجد": "May bisa, ayon sa mosque",
-"المنتهية والملغاة": "Paso at kinansela",
 "أرسلت طلب فتح التسجيل، وبانتظار موافقة القسم.": "Naipadala mo na ang hiling na buksan ang pagre-record. Hinihintay ang pag-apruba ng seksyon.",
 "أكمل التسجيل الحالي أولًا": "Tapusin muna ang kasalukuyang recording",
 "استبدال معتمد": "Aprubadong kapalit",
@@ -1177,5 +1172,10 @@
 "التصاريح الحالية سارية حتى {0}. طلب التجديد مسجّل لدى القسم، ويبدأ العمل عليه قبل انتهائها بأسبوعين.": "May bisa ang kasalukuyang permit hanggang {0}. Naitala ang kahilingan sa renewal at sisimulan ito dalawang linggo bago mag-expire.",
 "طلب التجديد لدى القسم، وجارٍ عمل اللازم. تنتهي في {0}.": "Inaasikaso na ng Seksyon ang kahilingan sa renewal. Magtatapos sa {0}.",
 "الدروس وتصاريحها": "Mga aralin at permit",
-"لا تصريح لهذا الدرس بعد.": "Wala pang permit para sa araling ito."
+"لا تصريح لهذا الدرس بعد.": "Wala pang permit para sa araling ito.",
+"موافقتك سارية حتى {0}. يفتح التجديد في {1}، قبل انتهائها بأسبوعين.": "May bisa ang iyong pahintulot hanggang {0}. Magbubukas ang pag-renew sa {1}, dalawang linggo bago ito matapos.",
+"يفتح التجديد في {0}": "Magbubukas ang pag-renew sa {0}",
+"تصاريح دروسك السارية": "Mga may-bisang permit ng iyong aralin",
+"كل درس وتصريحه الساري": "Bawat aralin at ang may-bisang permit nito",
+"لا توجد تصاريح سارية الآن.": "Walang may-bisang permit ngayon."
 }

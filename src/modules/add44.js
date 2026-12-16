@@ -24,13 +24,6 @@ vRewards = function(){ const h = _vRewards54(), W = khWarned(); if (!W.length) r
 /* v384 (طلب يوسف 16/12/2026): حُذف «إرسال طلب تسجيل» وتبويباته؛ تبويبات الصفحة في add70 */
 /* ---------- (2)(3) the week's topic: upcoming Friday + translations status ---------- */
 function nextFri(){ const d = kwNow();   /* v252: يوم الكويت لا ساعة الجهاز */ d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7)); return isoOf(d); }
-const _ftCard54 = ftCard;
-ftCard = function(){ const nf = nextFri(); if (!S.f.ftfri) S.f.ftfri = nf;
-  let h = _ftCard54(); const t = S.ftopics.find(x => x.fri === (S.f.ftfri || nf));
-  if (nf !== lastFri(0)) h = h.replace(`<div class="seg">`, `<div class="seg"><button type="button" class="${S.f.ftfri === nf ? "on" : ""}" data-ftfri="${nf}">القادمة ${fmt(nf)}${S.ftopics.some(x => x.fri === nf) ? " ✓" : ""}</button>`);
-  const n = t ? Object.keys(t.translations || {}).length : 0;
-  const st = t ? `<div class="ft-tr"><span class="chip ${t.tr_status === "done" ? "ok" : "warn"}">${t.tr_status === "done" ? `مترجم إلى ${arCount(n, "لغة", { acc:1 })}` : `جارٍ الترجمة (${n} من 11)`}</span><span class="s">يصل الموضوع مترجمًا لكل منسق في البوابة، مع تنبيه صباح الخميس.</span></div>` : "";
-  return h.replace(/<\/div>$/, st + "</div>"); };
 
 /* ---------- (5) lessons map ---------- */
 const { AREA_XY, GOV_XY, GOV_C, areaXY } = KWMAP; /* JL-PORTAL-CAL: نُقلت إلى brand/cal-core.js المشترك مع البوابة */

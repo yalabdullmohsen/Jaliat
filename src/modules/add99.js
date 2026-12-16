@@ -2,13 +2,7 @@
 
 /* ج) كل زر واتساب في النظام يفتح واتساب مباشرة برابط wa.me والرسالة جاهزة (لا الجسر ولا الإطار).
    الإرسال المتتابع (next) يظهر شريطًا صغيرًا بزر «التالي» لأن المتصفح يمنع فتح عدة نوافذ دون ضغطة. */
-waInside = function(phone, text, next, name){ const n = waNum(phone); if (n.length < 10) return toast("لا يوجد رقم هاتف صحيح");
-  window.open(`https://wa.me/${n}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
-  $("#wa-next")?.remove(); if (typeof next !== "function") return;
-  document.body.insertAdjacentHTML("beforeend", `<div id="wa-next" class="wa-next" role="status"><span>فُتح واتساب${name ? ` إلى ${esc(name)}` : ""}. بعد الإرسال:</span><button type="button" class="btn btn-primary" data-wanext>التالي</button><button type="button" class="btn btn-ghost" data-wastop>إنهاء</button></div>`);
-  window.__waNext = next; };
-waOpen = (phone, text) => waInside(phone, text);
-waGo = (phone, text, next, name) => waInside(phone, text, next, name);
+
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-wanext],[data-wastop]"); if (!t) return; const f = window.__waNext; window.__waNext = null; $("#wa-next")?.remove(); if (t.dataset.wanext !== undefined && typeof f === "function") f(); });
 
 /* د) «لديك فكرة لتحسين إنجاز؟» بأيقونة 💡 في الترويسة وأعلى الدليل، بدل صفحة «طلبات الميزات» (النموذج نفسه dpFreqForm) */

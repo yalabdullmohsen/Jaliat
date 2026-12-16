@@ -24,5 +24,4 @@ loadProfiles = async function(){
     for (const p of data) if (!have.has(p.id)) { S.profiles.push({ id:p.id, name:p.name || "", active:!!p.active, role:null, title:"", _ext:true }); n++; }
     if (n) renderOnline();
   } catch (e) { logErr("add250", e); } };
-const _vUsers250 = vUsers;
-vUsers = function(){ const all = S.profiles; S.profiles = (all || []).filter(p => !p._ext); try { return _vUsers250(); } finally { S.profiles = all; } };
+

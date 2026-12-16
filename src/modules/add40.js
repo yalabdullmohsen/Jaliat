@@ -14,17 +14,10 @@ function myWork(){ const me = S.me?.id; if (!me) return null;
     ...waitMgr.map(t => ({ t:`بانتظار رئيس القسم: ${t.title}`, s:`م-${t.no}`, a:`data-task="${t.id}"` }))];
   const done = doneM.sort((a, b) => (b.done_at || "").localeCompare(a.done_at || "")).map(t => ({ t:t.title, s:`م-${t.no} · ${fmt(t.done_at.slice(0, 10))}`, a:`data-task="${t.id}"` }));
   return { now, rest, done, openN:open.length, doneN:doneM.length, totalM:T.filter(t => (t.created_at || "").startsWith(monthNow())).length }; }
-function myWorkCard(){ const W = myWork(); if (!W || !(W.now.length + W.rest.length + W.done.length)) return "";
-  const col = (cls, title, sub, L, empty) => `<div class="mw-c ${cls}"><div class="mw-h"><b>${title}</b><span class="num">${L.length}</span></div><small>${sub}</small>
-    <div class="mw-l">${L.slice(0, 6).map(x => `<button type="button" class="mw-i ${x.k || ""}" ${x.a}><b>${esc(x.t)}</b><span>${esc(x.s)}</span></button>`).join("") || `<div class="mw-e">${empty}</div>`}${L.length > 6 ? `<button type="button" class="lnk" data-go="tasks">+ ${L.length - 6} أخرى</button>` : ""}</div></div>`;
-  const pct = W.doneN + W.openN ? Math.round(W.doneN / (W.doneN + W.openN) * 100) : 100;
-  return `<section class="mw panel"><div class="mw-top"><div><h2>لوحتي، ${esc((S.me.name || S.me.username || "").split(" ")[0])}</h2><span class="s">ما المطلوب منك الآن، وما المتبقي، وما أنجزته هذا الشهر</span></div>
-    <div class="mw-p"><div class="mw-ring" style="--p:${pct}"><b class="num">${pct}%</b></div><span>إنجاز الشهر</span></div></div>
-    <div class="mw-g">${col("now", "المطلوب منك الآن", "متأخر، أو اليوم، أو جديد", W.now, "لا يوجد شيء عاجل ✓")}${col("rest", "المتبقي", "مهام مفتوحة مواعيدها لاحقًا", W.rest, "لا توجد مهام متبقية")}${col("done", "أنجزته هذا الشهر", "تُحسب في سجل إنجازك", W.done, "لم تُنجز مهام هذا الشهر بعد")}</div></section>`; }
+var myWorkCard;
 
 /* bridge for every employee on a computer: one card until it is installed */
-function bridgeCard(){ if (isTouchDev() || waEmbedOk()) return ""; try { if (+localStorage.getItem("br-later") > Date.now()) return ""; } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ }
-  return `<div class="check warn br-all"><b>ركّب «جسر إنجاز 2.3» على هذا الجهاز، مرة واحدة</b><span>يشغّل Copilot وواتساب القسم داخل «إنجاز»، وتُرسل كل الرسائل من داخل النظام.</span><div class="br-acts"><button type="button" class="btn btn-primary" data-go="whatsapp">خطوات التركيب (دقيقتان)</button><button type="button" class="btn btn-ghost" data-brlater>لاحقًا</button></div></div>`; }
+var bridgeCard;
 const _vHome42 = vHome;
 vHome = function(){ return bridgeCard() + myWorkCard() + _vHome42(); };
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return;
@@ -78,12 +71,7 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
 const NAVF_SKIP = new Set(["home", "copilot"]);
 const _go48 = go;
 go = function(v, ...a){ if (v && !NAVF_SKIP.has(v)) { try { const f = wsLS.get("navf", {}) || {}; f[v] = (f[v] || 0) + 1; wsLS.set("navf", f); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } /* v248: مفتاح المستخدم والقسم */ } return _go48(v, ...a); };
-function navFav(){ const nav = $("#nav"); if (!nav) return; let f = {}; try { f = wsLS.get("navf", {}) || {}; } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ }
-  const top = Object.entries(f).filter(([k, n]) => n >= 2 && nav.querySelector(`.ng button[data-nav="${k}"]`)).sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]);
-  const sig = top.join(","); let box = $("#nav-fav"); if (box && box.dataset.sig === sig) return markFav(); box?.remove(); if (!top.length) return;
-  const html = top.map(k => { const b = nav.querySelector(`.ng button[data-nav="${k}"]`).cloneNode(true); b.querySelector(".nb")?.remove(); b.classList.add("fav"); return b.outerHTML; }).join("");
-  const after = nav.querySelector('button[data-nav="copilot"]') || nav.querySelector('button[data-nav="home"]');
-  after?.insertAdjacentHTML("afterend", `<div id="nav-fav" data-sig="${sig}"><div class="fav-h">الأكثر استخدامًا</div>${html}</div>`); markFav(); }
-function markFav(){ document.querySelectorAll("#nav-fav button[data-nav]").forEach(b => b.setAttribute("aria-current", b.dataset.nav === S.view ? "page" : "false")); }
+var navFav;
+
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender48) */
 hookOn("afterRender:chain", function(v){ navFav(); }, "add40:ar3");

@@ -11,14 +11,12 @@ const RD_K = { permit_expiring:"تصاريح تنتهي قريبًا", approval_
 const RD_OPEN = { permit_expiring:"act", task_overdue:"task", booking_stale:"bk" };
 const rdKey = r => `${r.kind}:${r.ref || ""}`;
 const rdRank = r => (RD_P[r.prio] || [0])[0];
-const rdSort = L => [...L].sort((a, b) => rdRank(b) - rdRank(a) || String(a.due || "9").localeCompare(String(b.due || "9")) || String(a.at || "").localeCompare(String(b.at || "")));
+
 const rdLastKey = () => "jl-last-seen:" + (S.me?.id || "");
 function rdSince(){ if (RD.sinceSet || !S.me?.id) return RD.since;
   RD.sinceSet = true; try { RD.since = localStorage.getItem(rdLastKey()) || null; localStorage.setItem(rdLastKey(), new Date().toISOString()); } catch (e) { RD.since = null; }
   return RD.since; }
-async function rdLoad(){ if (RD.busy) return; RD.busy = true;
-  const { data, error } = await rpcList("radar_items", null, ["kind", "ref"]); RD.busy = false; RD.loaded = true; RD.at = Date.now();
-  RD.err = error ? rpcErr(error, "تعذّر تحميل الرادار الآن، وبقية الصفحات تعمل كالمعتاد") : ""; if (!error) RD.list = rdSort(data || []); }
+var rdLoad;
 function rdEnsure(){ if (RD.busy || (RD.loaded && Date.now() - RD.at < 3e5)) return;
   rdLoad().then(() => { if ((S.view === "home" || S.view === "radar") && $("#drawer").hidden) render(); }); }
 function rdOpen(r){ if (!r) return; const tok = RD_OPEN[r.kind] || (r.kind === "coord_request" && r.view === "inbox" ? "req" : "");
@@ -60,22 +58,7 @@ function rdBrief(){
       </div></div></section>`; }
 
 TITLES.radar = "الرادار الإداري";
-function vRadar(){ rdEnsure();
-  if (!RD.loaded) return `<div class="loading">جارٍ تحميل الرادار…</div>`;
-  const cnt = p => RD.list.filter(r => !p || r.prio === p).length, kinds = [...new Set(RD.list.map(r => r.kind))];
-  const L = RD.list.filter(r => (!RD.fp || r.prio === RD.fp) && (!RD.fk || r.kind === RD.fk));
-  const card = r => { const o = rdOwner(r); return `<article class="rd-card ${(RD_P[r.prio] || [0, ""])[1]}">
-      <div class="rd-top">${rdChip(r)}<span class="rd-kind">${esc(RD_K[r.kind] || r.kind)}</span>${r.due ? `<span class="rd-due num">${esc(rdDue(r.due))}</span>` : ""}</div>
-      <h4>${esc(r.title)}</h4>
-      <dl class="rd-dl"><dt>السبب</dt><dd>${rdTx(r.reason)}</dd><dt>الدليل</dt><dd>${rdTx(r.evidence)}</dd><dt>الأثر</dt><dd>${esc(r.impact || "")}</dd>${o ? `<dt>المسؤول</dt><dd>${esc(o)}</dd>` : ""}</dl>
-      <div class="rd-act"><span>${esc(r.action || "")}</span><button type="button" class="btn ${S.canWrite ? "btn-primary" : ""}" data-rdgo="${esc(rdKey(r))}">${S.canWrite ? "معالجة" : "عرض"}</button></div></article>`; };
-  return `<div class="toolbar rd-bar">
-      <div class="seg" style="flex:none">${[["", "الكل"], ["حرج", "حرج"], ["عالٍ", "عالٍ"], ["متوسط", "متوسط"]].map(([p, l]) => `<button type="button" data-rdp="${p}" aria-pressed="${RD.fp === p}">${l} <span class="num">${cnt(p)}</span></button>`).join("")}</div>
-      <select class="f" id="rdk" aria-label="نوع الحالة" style="max-width:220px"><option value="">كل الأنواع</option>${kinds.map(k => `<option value="${esc(k)}"${RD.fk === k ? " selected" : ""}>${esc(RD_K[k] || k)} (${RD.list.filter(r => r.kind === k).length})</option>`).join("")}</select>
-      <button type="button" class="btn btn-ghost" data-rdref>تحديث</button><span class="count">${L.length}</span></div>
-    ${RD.err ? `<div class="check warn">${esc(RD.err)}</div>` : ""}
-    <div class="rd-cards">${L.map(card).join("") || `<div class="panel rd-empty">لا حالات ${RD.fp || RD.fk ? "بهذا التصفية" : "تحتاج تدخلًا"} ✓</div>`}</div>
-    <p class="rd-note">القواعد ثابتة وقابلة للتفسير: تصاريح تنتهي خلال 14 يومًا، موافقات بلا تصريح بعد 3 أيام، طلبات منسقين بلا بت أكثر من 3 أيام، مهام متأخرة، حجوزات مضى تاريخها دون بت، طلبات إلغاء الخطب، الجمعة القادمة بلا خطيب، فجوات المكافآت، والبيانات الناقصة الجوهرية.</p>`; }
+var vRadar;
 
 const _render217 = render;
 render = function(){ if (S.view !== "radar") return _render217.apply(this, arguments);

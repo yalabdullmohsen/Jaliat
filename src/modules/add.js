@@ -267,32 +267,12 @@ function palBase(){
   S.coords.forEach((c, i) => A.push({ g:"المنسقون", t:c.name, s:[c.role, c.comm, c.phone].filter(Boolean).join(" · "), ic:"i-badge", run:() => listForm("co", i), txt:[c.name, c.role, c.comm, c.lang, c.phone].join(" ") }));
   return A;
 }
-const lnorm = s => norm(s).toLowerCase();
+
 function subseq(n, t){ /* letters of t in order inside one word-span of n, allowing a couple of extra letters */
   for (let s0 = n.indexOf(t[0]); s0 >= 0; s0 = n.indexOf(t[0], s0 + 1)) { let j = 1, k = s0 + 1; while (j < t.length && k < n.length && k - s0 <= t.length + 2) { if (n[k] === t[j]) j++; k++; } if (j === t.length) return 0.5; }
   return 0;
 }
-function palSearch(q){
-  const nq = lnorm(q).replace(/^#/, ""); const toks = nq.split(" ").filter(Boolean);
-  const all = palAll();
-  if (!toks.length) return all.filter(x => x.g === "إجراءات" || x.g === "الصفحات");
-  const scored = [];
-  for (const x of all) {
-    const n = lnorm(x.txt); let sc = 0, ok = true;
-    for (const t of toks) { const i = n.indexOf(t); if (i >= 0) { sc += i === 0 ? 4 : n[i - 1] === " " ? 3 : 1; continue; } const f = t.length >= 3 && subseq(n, t); if (!f) { ok = false; break; } sc += f; }
-    if (!ok) continue;
-    if (x.n !== undefined && String(x.n) === nq) sc += 50;
-    if (lnorm(x.t).startsWith(toks[0])) sc += 3;
-    if (x.g === "الصفحات" || x.g === "إجراءات") sc += 2;
-    scored.push([sc, x]);
-  }
-  scored.sort((a, b) => b[0] - a[0]);
-  const per = {}, out = [];
-  for (const [, x] of scored) { per[x.g] = (per[x.g] || 0) + 1; if (per[x.g] <= 7) out.push(x); if (out.length >= 45) break; }
-  const order = ["إجراءات", "الصفحات", "الأنشطة", "خطباء الجمعة", "الجاليات", "المساجد", "الوثائق", "الملاحظات", "المنسقون"];
-  out.sort((a, b) => order.indexOf(a.g) - order.indexOf(b.g));
-  return out;
-}
+var palSearch;
 function openPal(){
   if (!S.me || PAL.open) return;
   PAL.open = true;
@@ -306,12 +286,7 @@ function openPal(){
   palRender(""); inp.focus();
 }
 function closePal(){ if (!PAL.open) return; PAL.open = false; PAL.el?.remove(); PAL.el = null; }
-function palRender(q){
-  PAL.items = palSearch(q); PAL.sel = 0;
-  let g = ""; const L = $("#pal-l");
-  L.innerHTML = PAL.items.map((x, i) => { const head = x.g !== g ? `<div class="pal-g">${esc(g = x.g)}</div>` : "";
-    return head + `<button class="pal-i" role="option" data-pi="${i}" aria-selected="${i === 0}"><span class="ic">${icon(x.ic)}</span><span style="min-width:0"><span class="t">${esc(x.t)}</span>${x.s ? `<span class="s">${esc(x.s)}</span>` : ""}</span>${i === 0 ? `<span class="kbd">Enter</span>` : ""}</button>`; }).join("") || `<div class="empty">لا نتائج</div>`;
-}
+var palRender;
 function palMove(d){
   const n = PAL.items.length; if (!n) return;
   PAL.sel = (PAL.sel + d + n) % n;

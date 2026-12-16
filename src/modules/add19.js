@@ -50,10 +50,7 @@ async function waSend(phone, text, extra){
 }
 // every «واتساب للمنسق» in the system now sends from the section's number when it is linked
 const _waOpen19 = waOpen;
-waOpen = function(phone, text){ if (!S.waCfg.on || !S.canWrite) return _waOpen19(phone, text); const k = waKey(phone); if (k.length < 10) return toast("لا يوجد رقم هاتف صحيح");
-  S.form = { kind:"wa", phone:k };
-  openDrawer("إرسال واتساب من رقم القسم", `<div class="q-meta"><b>${esc(waWho(k) || "+" + k)}</b><span class="s" dir="ltr">+${k}</span></div>${fld("wa-txt", "الرسالة", `<textarea class="f" id="wa-txt" rows="9">${esc(text || "")}</textarea>`)}`,
-    `<button class="btn btn-primary" data-wasend2="${k}">إرسال</button><button class="btn btn-ghost" data-waapp="${k}">${icon("i-wa")} فتح في واتساب بدلًا من ذلك</button><button class="btn btn-ghost" data-close>إلغاء</button>`); };
+
 hookOn("boot9", () => { loadWa().then(() => { liveWa(); waBadge(); if (S.view === "whatsapp" && $("#drawer").hidden) { render(); waScroll(); } }); if (false) sb.rpc("wa_config_get").then(r => { if (!r.error) { S.waAdmin = r.data; if (S.view === "whatsapp" && $("#drawer").hidden) render(); } }); }, "add19:_boot9wa");
 function waBadge(){ const b = $('#nav [data-nav="whatsapp"]'); if (!b) return; let i = b.querySelector(".nb"); const n = waUnread(); if (!n) { i?.remove(); return; } if (!i) { i = document.createElement("i"); i.className = "nb"; b.appendChild(i); } i.textContent = n; }
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender19) */
@@ -85,12 +82,7 @@ document.addEventListener("click", ev => { const b = ev.target.closest('#nav [da
 
 /* ---------- v19: WhatsApp Web shown INSIDE «إنجاز» (bridge 2.2 removes the frame block for the system only) ---------- */
 const waEmbedOk = () => hasBridge() && parseFloat(document.documentElement.dataset.copilotBridgeV || "0") >= 2.3;
-function waEmbed(show){
-  let box = $("#wa-embed");
-  if (show && !box) { box = document.createElement("div"); box.id = "wa-embed"; box.innerHTML = `<iframe src="https://web.whatsapp.com/" title="واتساب القسم" allow="clipboard-read; clipboard-write; microphone; camera; autoplay; notifications"></iframe>`; $("#view").after(box); }
-  if (box) box.hidden = !show;
-  document.body.classList.toggle("wa-on", !!show);
-}
+var waEmbed;
 const _vWhatsApp20 = vWhatsApp;
 vWhatsApp = function(){
   if (S.waCfg.on) return _vWhatsApp20();

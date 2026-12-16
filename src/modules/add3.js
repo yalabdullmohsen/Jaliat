@@ -12,21 +12,7 @@ async function getWorker(progress){
   if (!OCR.worker) OCR.worker = await Tesseract.createWorker(["ara", "eng"], 1, { logger:m => OCR.progress && OCR.progress(m) });
   return OCR.worker;
 }
-function prepImage(file){
-  return new Promise((res, rej) => {
-    const url = URL.createObjectURL(file); const img = new Image();
-    img.onload = () => {
-      const sc = Math.min(1, 2200 / Math.max(img.width, img.height)), up = Math.max(img.width, img.height) < 1200 ? 1.6 : 1;
-      const c = document.createElement("canvas"); c.width = Math.round(img.width * sc * up); c.height = Math.round(img.height * sc * up);
-      const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(img, 0, 0, c.width, c.height);
-      const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
-      for (let i = 0; i < p.length; i += 4) { let y = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2]; y = y > 185 ? 255 : y < 90 ? 0 : (y - 90) * 255 / 95; p[i] = p[i + 1] = p[i + 2] = y; }
-      g.putImageData(d, 0, 0); URL.revokeObjectURL(url); res({ canvas:c, preview:c.toDataURL("image/jpeg", .6) });
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("img")); };
-    img.src = url;
-  });
-}
+var prepImage;
 const digits = s => String(s || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
 const DAYN = DAYS.map(norm);
 /* رأس جدول مسطَّح داخل نص الكتاب («الشيخ المسجد المنطقة اليوم التوقيت») ليس اسم شيخ: يُحذف قبل القراءة، وكلمات الرأس لا تُقبل اسمًا أبدًا */

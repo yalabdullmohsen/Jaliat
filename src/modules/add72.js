@@ -3,17 +3,8 @@
    - كل سؤال يحمل تلقائيًا: ما على الشاشة الآن + بيانات النظام المتعلقة بالسؤال + (أول رسالة) تعليمات تنفيذ الأوامر.
    - زر Copilot عائم في كل صفحة يفتح لوحة جانبية بنفس المحادثة. */
 const cpMode = () => LS.get("cp-mode", "ms");
-const cpTxt = el => el ? String(el.innerText || "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim() : "";
-function pageCtx(){
-  const v = S.view === "copilot" ? "" : cpTxt($("#view")).slice(0, 5000), dr = $("#drawer"), d = dr && !dr.hidden ? cpTxt(dr).slice(0, 3000) : "";
-  if (!v && !d) return "";
-  return `## الشاشة المفتوحة الآن في إنجاز: ${TITLES[S.view] || S.view}\n${v}${d ? `\n\n## النافذة المفتوحة فوقها\n${d}` : ""}`;
-}
-function cpCtx(q, first){
-  const who = `المستخدم: ${S.me?.name || ""}${S.admin ? " (مدير النظام)" : ""}، اليوم ${TODAY} (توقيت الكويت).`;
-  const ins = first ? String(PRIME_MSG || "").replace(/لا تلخص الملف الآن[^\n]*/g, "").trim() + "\n\n" : "";
-  return `${ins}${who}\n\n${pageCtx()}\n\n## بيانات النظام المتعلقة بالسؤال\n${cpData(q, 12000)}`.slice(0, 22800);
-}
+
+var cpCtx;
 function msScroll(){ const l = $("#ms-log"); if (l && l.closest("#cppanel")) l.scrollTop = l.scrollHeight; else window.scrollTo(0, document.body.scrollHeight); }
 
 /* صفحة Copilot: الوضع الرسمي أولًا، والجسر لمن يختاره */

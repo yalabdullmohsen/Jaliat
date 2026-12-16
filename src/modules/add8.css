@@ -87,11 +87,9 @@ table tbody tr:hover{background:color-mix(in srgb,var(--primary-soft) 45%,transp
 /* motion: gentle */
 @media (prefers-reduced-motion:no-preference){.panel,.btn,.chip{transition:background .15s,border-color .15s,color .15s}}
 /* renewal reminders: rows instead of grey slabs, soft actions */
-.rn-c{border-radius:14px;box-shadow:none}
-.rn-p{background:transparent!important;border:1px solid var(--line);grid-template-columns:40px minmax(0,1fr) auto auto auto!important}
+
 .rn-p .btn.rn-send,.btn.rn-send,#view .rn-send{background:var(--primary-soft)!important;color:var(--primary)!important;border-color:transparent!important;box-shadow:none!important}
-.rn-p [data-letter]{font-size:var(--fs-sm);padding:6px 10px;white-space:nowrap}
-.rn-av{background:var(--surface-2);color:var(--muted)}
+
 /* community cards: tidy chip row, no stretched pills */
 .ccard{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:none;display:flex;flex-direction:column;justify-content:space-between;gap:12px;text-align:right}
 .ccard:hover{border-color:color-mix(in srgb,var(--primary) 35%,var(--line))}
@@ -120,8 +118,7 @@ table tbody tr:hover{background:color-mix(in srgb,var(--primary-soft) 45%,transp
 #side .nav .ng-b{padding-inline-start:6px;border-inline-start:1px solid var(--pal-white-a07);margin-inline-start:14px;margin-bottom:6px}
 #side .nav button[data-nav]{min-height:38px}
 #nav-fav{margin:6px 0 8px;padding:6px 0;border-top:1px solid var(--pal-white-a06);border-bottom:1px solid var(--pal-white-a06)}
-#nav-fav .fav-h{font-size:11.5px;color:rgba(214,232,224,.5);padding:2px 12px 4px}
-.shell.mini #nav-fav .fav-h{display:none}
+
 .nav-q input{height:38px}
 /* phones: lighter header and a compact «لوحتي» */
 @media (max-width:700px){
@@ -133,7 +130,7 @@ table tbody tr:hover{background:color-mix(in srgb,var(--primary-soft) 45%,transp
 }
 /* v49 smart pack */
 .ap-a{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:13.5px;cursor:pointer}.ap-a input{margin-top:4px}
-.ra-p{margin-bottom:12px}.ra-p .li{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ra-p .li .t{flex:1;min-width:200px}
+
 .imr{display:grid;gap:8px;margin-bottom:12px}.imr-i{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13.5px}.imr-i>span:nth-child(2){flex:1}
 .kh-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
 .ms{margin-bottom:14px}.ms-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}

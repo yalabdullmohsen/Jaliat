@@ -100,8 +100,7 @@ async function arDecide(id, ok, btn){
 let arCh = null;
 hookOn("boot9", () => { if (!isOwner()) return; loadAcctReqs().then(() => { if ($("#drawer").hidden && ["users", "home"].includes(S.view)) render(); });
   if (arCh) sb.removeChannel(arCh); arCh = sb.channel("acr").on("postgres_changes", { event:"*", schema:"public", table:"account_requests" }, () => loadAcctReqs().then(() => { if ($("#drawer").hidden && ["users", "home"].includes(S.view)) render(); })).subscribe(); }, "add23:_boot9a");
-const _vUsers23 = vUsers;
-vUsers = function(){ return arPanel() + _vUsers23(); };
+
 hookOn("priorities", P0 => { const P = P0; const n = isOwner() ? arPending().length : 0; if (n) P.push({ w:97, k:"gold", t:`${arCount(n, "طلب", { tail:"إنشاء حساب" })} بانتظار موافقتك`, s:arPending().map(r => r.name).join("، "), act:{ go:"users", l:"مراجعة" } }); return P.sort((a, b) => b.w - a.w); }, "add23:_prio23");
 linkOn("acctreq", id => loadAcctReqs().then(() => { if (S.view !== "users") go("users"); arView(id); }));
 

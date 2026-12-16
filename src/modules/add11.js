@@ -12,7 +12,7 @@ const DEPT = "إدارة العلاقات الخارجية، قسم الجالي
 /* v386: متى أُرسل الطلب بالضبط (بوابة المنسق)، أو متى سُجّل إن أدخله الموظف */
 const rqAt = r => r?.created_at ? `${r.data?.src === "portal" ? "أُرسل" : "سُجّل"} ${fmtTime(r.created_at)}` : fmt(r?.data?.date || "");
 async function loadReqs(){ const { data, error } = await sbAll("requests", { order:[["created_at", false]] }); if (!error) S.reqs = data || []; }
-async function loadAtt(){ const { data, error } = await sbAll("attendance", { order:[["day", false]] }); if (!error) S.att = data || []; }
+var loadAtt;
 let x11Channel = null;
 function live11(){
   if (x11Channel) sb.removeChannel(x11Channel);
@@ -45,28 +45,9 @@ function actMatch(a){
 
 /* ---------- Copilot send queue (one message at a time, waits for each reply) ---------- */
 BR.q = []; BR.busy = false;
-function brPost(m){ BR.q.push(m); brPump(); }
-function brPump(){
-  const f = $("#br-frame"); if (!f || !BR.ready || BR.busy || !BR.q.length) return;
-  BR.busy = true; const m = BR.q.shift();
-  if (m.intake) { INTAKE.waiting = true; INTAKE.sent = true; }
-  cpSuspended(f, m, "https://m365.cloud.microsoft");
-  clearTimeout(BR.bt); BR.bt = setTimeout(() => { BR.busy = false; brPump(); }, 240000);
-  const st = $("#br-st"); if (st) st.textContent = m.file ? "جارٍ إرفاق الملف لـ Copilot…" : "أُرسل، Copilot يكتب الرد…";
-}
-brPrime = function(){
-  if (BR.primed) return; BR.primed = true;
-  if (brV() >= 1.1) brPost({ type:"jaliyat-ask", text:PRIME_MSG, file:{ name:`بيانات-نظام-الجاليات-${TODAY}.md`, content:sysMarkdown(), type:"text/markdown" } });
-  else brPost({ type:"jaliyat-ask", text:`${PRIME_MSG.replace("مرفق ملف «بيانات نظام أنشطة الجاليات»", "هذه بيانات «نظام أنشطة الجاليات»")}\n\n${cpData("", 14000)}` });
-  if (BR.pending) { const t = BR.pending; BR.pending = ""; brPost({ type:"jaliyat-ask", text:t }); }
-  if (INTAKE.msg) { brPost(INTAKE.msg); INTAKE.msg = null; }
-};
-brSend = function(q, withData){
-  q = String(q || "").trim(); if (!q) return toast("اكتب سؤالك أولًا");
-  brPost({ type:"jaliyat-ask", text:withData && !BR.primed ? `${q}\n\n${cpData(q)}` : q });
-  const qi = $("#br-q"); if (qi) qi.value = "";
-  if (!BR.ready) { const st = $("#br-st"); if (st) st.textContent = "سيُرسل فور جاهزية Copilot…"; }
-};
+var brPost;
+var brPump;
+
 window.addEventListener("message", e => {
   if (!/^https:\/\/m365\.cloud\.microsoft$/.test(e.origin)) return;
   const t = e.data?.type;
@@ -122,12 +103,7 @@ function intakeOpen(files){
     `<button class="btn btn-primary" id="iz-go" disabled>${icon("i-spark")} تحليل وإدخال تلقائي</button><button class="btn btn-ghost" data-close>إلغاء</button>`);
   if (files?.length) intakeAdd(files);
 }
-function intakeAdd(list){
-  for (const f of list) { if (!(isImg(f) || isPdf(f))) continue; if (INTAKE.files.length >= 8) break; INTAKE.files.push(f); }
-  const box = $("#iz-files"); if (!box) return;
-  box.innerHTML = INTAKE.files.map((f, i) => `<div class="iz-f">${isImg(f) ? `<img src="${URL.createObjectURL(f)}" alt="">` : `<span class="pdf">PDF</span>`}<span class="s">${esc(f.name.slice(0, 26))}</span><button type="button" class="x" data-izrm="${i}" aria-label="حذف">×</button></div>`).join("");
-  const b = $("#iz-go"); if (b) b.disabled = !INTAKE.files.length;
-}
+var intakeAdd;
 function compressImg(file, max = 2000, q = .88){
   return new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image();
     im.onload = () => { const sc = Math.min(1, max / Math.max(im.width, im.height)); const c = document.createElement("canvas"); c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc); const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => res({ blob:b, canvas:c }), "image/jpeg", q); };
@@ -321,16 +297,7 @@ function letterData(src){
   const e = S.byId.get(src); if (!e) return null;
   return { comm:e.comm, coord:"", org:"", start:e.start, end:e.end, acts:[{ ...S.acts.get(e.id), mosque:e.mosque, gov:e.gov }] };
 }
-function letterHTML(L, gov, acts){
-  const types = [...new Set(acts.map(a => a.type))].join(" و");
-  let dur = "لمدة 6 أشهر"; if (L.start) { const end = L.end && L.end <= addMonths(L.start, 6) ? L.end : addMonths(L.start, 6); dur = `من ${fmt(L.start)} م إلى ${fmt(end)} م`; }
-  const th = "border:1px solid #1d4d3a;padding:7px 9px;background:#1d4d3a;color:#fff;font-weight:700;text-align:center", td = "border:1px solid #9bb5a8;padding:7px 9px;text-align:center", tdz = td + ";background:#f1f6f3";
-  const rows = acts.map((a, i) => { const m = mosBy[a.mosque]; const z = i % 2 ? tdz : td; return `<tr><td style="${z}">${i + 1}</td><td style="${z}">${esc(m ? "مسجد " + m.name : a.mosRaw ? "مسجد " + a.mosRaw : "—")}</td><td style="${z}">${esc(m?.area || "")}</td><td style="${z}">${esc(a.daily ? "يوميًا" : (a.days || []).map(d => DAYS[d]).join("، "))}</td><td style="${z}">${esc(a.time || "")}</td><td style="${z}">${esc(a.lect || "")}</td><td style="${z}">${esc(a.type || "")}</td></tr>`; }).join("");
-  return `<div dir="rtl" style="font-family:'Traditional Arabic','Simplified Arabic',Arial;font-size:16pt;line-height:1.9;color:#111">
-<p style="margin:0 0 10px">يرجى التكرم بالموافقة على إقامة ${esc(types)} للجالية ${esc((L.comm || "").replace(/^الجالية\s*/, ""))}${L.org ? ` بطلب من ${esc(L.org)}` : ""} في مساجد محافظة ${esc(gov)}، وذلك ${dur}، وفق البيانات الموضحة في الجدول التالي:</p>
-<table dir="rtl" style="border-collapse:collapse;width:100%;font-size:13pt;margin:6px 0 14px"><thead><tr><th style="${th}">م</th><th style="${th}">المسجد</th><th style="${th}">المنطقة</th><th style="${th}">اليوم</th><th style="${th}">الوقت</th><th style="${th}">المحاضر</th><th style="${th}">النوع</th></tr></thead><tbody>${rows}</tbody></table>
-<p style="text-align:center;font-weight:700;margin:16px 0 0">وتفضلوا بقبول فائق التقدير والاحترام</p></div>`;
-}
+var letterHTML;
 function letterOpen(src){
   const L = letterData(src); if (!L) return;
   if (!L.acts.length) return toast("لا توجد أنشطة في الطلب");
@@ -433,23 +400,10 @@ function alerts(){
   const today = S.E.filter(e => e.live && e.start <= TODAY && e.end >= TODAY && e.days.includes(dOf(TODAY).getDay())).length; A.push({ k:"ok", t:`${arCount(today, "نشاط")} اليوم`, go:"weekly" });
   return A;
 }
-function bellRefresh(){ const b = $("#bell"); if (!b) return; const n = alerts().filter(a => a.k && a.k !== "ok").length; b.querySelector(".bn").textContent = n || ""; b.querySelector(".bn").hidden = !n; }
-function bellOpen(){
-  const old = $("#bell-pop"); if (old) return old.remove();
-  const A = alerts(); const p = document.createElement("div"); p.id = "bell-pop"; p.className = "bell-pop";
-  p.innerHTML = `<div class="bell-h"><b>التنبيهات</b>${"Notification" in window && Notification.permission !== "granted" ? `<button type="button" class="btn btn-ghost" data-notif>تفعيل إشعارات الجهاز</button>` : ""}</div>${A.map(a => `<button type="button" class="bell-i ${a.k}" data-go="${a.go}"${a.f ? ` data-f="${esc(JSON.stringify(F0(a.f)))}"` : ""}><i></i><span><b>${esc(a.t)}</b>${a.s ? `<br><span class="s">${esc(a.s)}</span>` : ""}</span></button>`).join("")}`;
-  document.body.appendChild(p);
-  const out = ev => { if (!p.contains(ev.target) && !ev.target.closest("#bell")) { p.remove(); document.removeEventListener("mousedown", out, true); } }; setTimeout(() => document.addEventListener("mousedown", out, true));
-  p.addEventListener("click", ev => { if (ev.target.closest("[data-go]")) p.remove(); });
-}
-async function devNotify(title, body){
-  if (!("Notification" in window) || Notification.permission !== "granted") return;
-  try { const reg = await navigator.serviceWorker?.getRegistration(); if (reg) reg.showNotification(title, { body, icon:"icon-v2-192.png", badge:"icon-v2-192.png", lang:"ar", dir:"rtl", tag:title }); else new Notification(title, { body, icon:"icon-v2-192.png" }); } catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ }
-}
-function dailyDigest(){
-  if (LS.get("digest-day", "") === TODAY) return; const A = alerts(); LS.set("digest-day", TODAY);
-  devNotify("ملخص اليوم، نظام الجاليات", A.map(a => a.t).join(" · "));
-}
+var bellRefresh;
+var bellOpen;
+var devNotify;
+var dailyDigest;
 
 /* =============== 8) Voice commands (Arabic speech → Copilot) =============== */
 const SR_API = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -520,8 +474,8 @@ async function bkXlsx(id){ return bk342Xlsx(id); }
 // يعمل تلقائيًا عند فتح النظام وكل ساعة ما دام مفتوحًا إذا حان الموعد. الإعداد مشترك في جدول settings (المفتاح onedrive).
 const OD = { scope:["Files.ReadWrite"], dir:"إنجاز", busy:false, cfg:null, err:"" };
 const OD_FREQ = { off:{ t:"متوقف", d:0 }, d1:{ t:"كل يوم", d:1 }, d2:{ t:"كل يومين", d:2 }, w1:{ t:"كل أسبوع", d:7 } };
-async function odCfgLoad(){ const { data } = await sb.from("settings").select("*").eq("key", "onedrive").maybeSingle(); OD.cfg = data?.value || { freq:"off", last:null, by:"", files:0 }; return OD.cfg; }
-async function odCfgSave(v){ OD.cfg = { ...(OD.cfg || {}), ...v }; const { error } = await setSave("onedrive", OD.cfg); if (error) throw error; }
+var odCfgLoad;
+var odCfgSave;
 async function odPut(path, body, type){
   const tk = await msToken(false, OD.scope);
   const url = "https://graph.microsoft.com/v1.0/me/drive/root:/" + path.split("/").map(encodeURIComponent).join("/");
@@ -535,29 +489,7 @@ async function odPut(path, body, type){
   const { uploadUrl } = await s.json(); const blob = new Blob([body]); const CH = 5 * 327680;
   for (let i = 0; i < size; i += CH) { const part = blob.slice(i, Math.min(i + CH, size)); const r = await fetch(uploadUrl, { method:"PUT", headers:{ "Content-Range":`bytes ${i}-${i + part.size - 1}/${size}` }, body:part }); if (!r.ok && r.status !== 202) throw new Error("upload " + r.status); }
 }
-async function odRun(manual){
-  if (OD.busy) return; OD.busy = true; OD.err = ""; if (S.view === "backups") render();
-  try {
-    if (manual) await msToken(true, OD.scope);
-    if (!window.XLSX) throw new Error("مكتبة إكسل لم تُحمّل");
-    await sb.rpc("backup_now").then(() => {}, e => (logErr("add11", e)));
-    const { data, error } = await bkGet(null); if (error) throw error;
-    const day = TODAY, dir = OD.dir;
-    const xl = XLSX.write(bkBook(data.data), { type:"array", bookType:"xlsx" }), XT = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-    const js = new TextEncoder().encode(JSON.stringify({ at:data.at, system:"إنجاز", data:data.data }));
-    await odPut(`${dir}/النسخ/إنجاز-${day}.xlsx`, xl, XT);
-    await odPut(`${dir}/النسخ/إنجاز-${day}.json`, js, "application/json");
-    await odPut(`${dir}/آخر نسخة.xlsx`, xl, XT);
-    let n = 3;
-    for (const f of ["index.html", "auth.html", "manifest.webmanifest", "sw.js", "icon-v2-512.png", "jaliyat-copilot.zip"]) {
-      try { const r = await fetch(f, { cache:"no-store" }); if (!r.ok) continue; await odPut(`${dir}/النظام/${f}`, await r.arrayBuffer(), r.headers.get("content-type") || "application/octet-stream"); n++; } catch (e) { logErr("add11", e); }
-    }
-    await odPut(`${dir}/اقرأني.txt`, new TextEncoder().encode(`نظام «إنجاز»، نسخة تلقائية من ${location.href.split("#")[0]}\nآخر تحديث: ${fmtTime(new Date())}\nالنسخ: مجلد «النسخ» (إكسل وJSON لكل يوم)، وملفات النظام في «النظام».\n`), "text/plain; charset=utf-8");
-    await odCfgSave({ last:new Date().toISOString(), by:S.me?.name || S.me?.username || "", files:n + 1, acct:MS.account?.username || "" });
-    if (manual) toast("حُدّثت نسخة إنجاز في OneDrive");
-  } catch (e) { OD.err = msErr(e)?.t || String(e?.message || e); if (manual) toast(OD.err); console.warn("onedrive", e); }
-  finally { OD.busy = false; if (S.view === "backups") render(); }
-}
+var odRun;
 
 function odCard(){
   const c = OD.cfg; if (!c) { odCfgLoad().then(() => S.view === "backups" && render()); return `<div class="panel"><div class="empty">جارٍ تحميل إعداد OneDrive…</div></div>`; }

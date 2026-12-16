@@ -3,11 +3,8 @@ const RQC = { "جديد":"gold", "قيد المراجعة":"warn", "معتمد":
 const rnReq = no => S.reqs.filter(r => r.status !== "مرفوض" && ((r.data?.renew_of || "") === no || (r.data?.kind === "تجديد" && String(r.data?.subj || "").includes(no)))).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0];
 const rnOut = no => (S.wqOutR || []).filter(o => o.src === "renew:" + no && o.status !== "cancelled").sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0];
 async function rnLoad(){ if (S.wqOutR || S.wqOutRBusy) return; S.wqOutRBusy = true; try { const { data } = await sb.from("watheqa_outbox").select("id,no,status,src,created_at").order("created_at", { ascending:false }).limit(150); S.wqOutR = data || []; } catch (_) { S.wqOutR = []; } S.wqOutRBusy = false; if (["renew", "docs", "inbox"].includes(S.view) && $("#drawer")?.hidden !== false) render(); }
-const rnLeft = d => d?.end ? diffDays(TODAY, d.end) : null;
-function rnStrip(no){ const rq = rnReq(no), ou = rnOut(no), rm = S.renewLog.find(r => r.doc_no === no && (r.kind || "renew") !== "cancelled"), d = S.docs.find(x => x.no === no), l = rnLeft(d);
-  const step = (ok, t, s, attr) => `<${attr ? "button type=\"button\" " + attr : "span"} class="rn-st ${ok === true ? "ok" : ok === false ? "no" : "mid"}"><b>${t}</b><small>${s}</small></${attr ? "button" : "span"}>`;
-  const dr = ou ? (ou.status === "drafted" ? ["حُفظت مسودة ✓", true] : ou.status === "failed" ? ["تعذّر", false] : ["بانتظار الحفظ", null]) : ["لم يُرسل", false];
-  return `<div class="rn-path">${step(!!rm, "١ تذكير المنسق", rm ? "أُرسل " + ago(rm.sent_at) : "لم يُرسل")}${rq ? step(true, "٢ طلب المنسق", `وصل · ${esc(rq.status)}`, `data-rq="${esc(rq.id)}"`) : step(false, "٢ طلب المنسق", "لم يصل بعد")}${step(dr[1], "٣ كتاب وثيقة", dr[0])}</div>`; }
+
+var rnStrip;
 /* بطاقات التذكير: مسار التجديد تحت العنوان */
 const _rtCard97 = rtCard;
 rtCard = function(kind, x){ const h = _rtCard97(kind, x); if (kind === "update" || !x.d) return h; if (!S.wqOutR) rnLoad(); return h.replace(/(<div class="rt-t">.*?<\/div>)/s, `$1${rnStrip(x.d.no)}`); };

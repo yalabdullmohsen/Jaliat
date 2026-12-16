@@ -20,13 +20,7 @@ function sysMarkdown(){
   return out.join("\n");
 }
 let PRIME_MSG = "مرفق ملف «بيانات نظام إنجاز» المفتوح أمامي الآن (الأنشطة والمساجد والجاليات والمحاضرون والخطباء والمنسقون والوثائق والملاحظات). اعتمد عليه كمصدر رئيسي في كل إجاباتك في هذه المحادثة، وعندما أقول «النظام» أو أسأل عن نشاط أو جالية أو مسجد أو خطيب أو منسق أو وثيقة فأقصد هذا الملف، ويمكنك أيضًا البحث في ملفاتي وبريدي عند الحاجة. أجب بالعربية بدقة واذكر أرقام الأنشطة والوثائق. لا تلخص الملف الآن، ورد فقط بعبارة: «تم استلام بيانات النظام ✓، اسألني ما تشاء».";
-brPrime = function(){
-  if (BR.primed) return; BR.primed = true;
-  const f = $("#br-frame"); if (!f) return;
-  if (brV() >= 1.1) cpSuspended(f, { type:"jaliyat-ask", text:PRIME_MSG, file:{ name:`بيانات-نظام-الجاليات-${TODAY}.md`, content:sysMarkdown(), type:"text/markdown" } }, "https://m365.cloud.microsoft");
-  else { const intro = PRIME_MSG.replace("مرفق ملف «بيانات نظام إنجاز»", "هذه بيانات «نظام أنشطة الجاليات»"); cpSuspended(f, { type:"jaliyat-ask", text:`${intro}\n\n${cpData("", 14000)}` }, "https://m365.cloud.microsoft"); }
-  const st = $("#br-st"); if (st) st.textContent = brV() >= 1.1 ? "جارٍ إرفاق ملف بيانات النظام لـ Copilot…" : "جارٍ إرسال بيانات النظام…";
-};
+
 BR.last = "";
 window.addEventListener("message", e => {
   if (!/^https:\/\/m365\.cloud\.microsoft$/.test(e.origin)) return;
@@ -61,8 +55,7 @@ async function brSave(kind){
 }
 /* "ask Copilot about this" from any record */
 function askAbout(text){ BR.pending = text; if (S.view !== "copilot") { closeDrawer(); go("copilot"); } else { brSend(text, false); BR.pending = ""; } }
-const _brPrime8 = brPrime;
-brPrime = function(){ _brPrime8(); if (BR.pending) { const t = BR.pending; BR.pending = ""; setTimeout(() => brSend(t, false), 1500); } };
+
 function actQuestion(e){ return `حلّل النشاط رقم ${e.n} في النظام: ${e.type} للجالية ${e.comm || "—"} في ${e.mosName || "مسجد غير محدد"} (${[e.area, e.gov].filter(Boolean).join("، ")}) يوم ${daysText(e)} ${e.time || ""}، المحاضر: ${e.lect || "—"}، الوثيقة: ${e.doc || "—"} (${fmt(e.start)} إلى ${fmt(e.end)})، الحالة: ${arStatus(e.st)}. تحقق من: صحة الموافقة وسريانها، أي تعارض مع أنشطة أخرى، ابحث في ملفاتي وبريدي عن كتاب الموافقة رقم ${e.doc || "—"}، واقترح ما يلزم.`; }
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return;
   if (t.dataset.brsave) return brSave(t.dataset.brsave);

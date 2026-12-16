@@ -21,9 +21,4 @@ async function rqDone(mode){ const r = S.reqs.find(x => x.id === S.form?.id); if
   Object.assign(saved, { data, status }); toast(mode === "wait" ? "✓ وصل المنسق: جارٍ اتخاذ اللازم" : "✓ أُغلق الطلب وأُبلغ المنسق"); reqForm(saved.id); render(); }
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-rqdone]"); if (!t) return; t.disabled = true; rqDone(t.dataset.rqdone); });
 /* (14/12/2026) عمود «الحضور المتوقع» في مسودة كتاب وثيقة متى كتبه المنسق في طلبه */
-const _letterHTML332 = letterHTML;
-letterHTML = function(L, gov, acts){ let h = _letterHTML332(L, gov, acts); if (!(acts || []).some(a => a.people)) return h;
-  const th = (/<th style="([^"]*)">/.exec(h) || [])[1] || "", td = (/<td style="([^"]*)">/.exec(h) || [])[1] || "";
-  h = h.replace(/(<th style="[^"]*">النوع<\/th>)/, `$1<th style="${th}">الحضور المتوقع</th>`);
-  let i = 0; h = h.replace(/<\/tr>/g, (m, off) => { if (h.lastIndexOf("<thead>", off) > h.lastIndexOf("</thead>", off)) return m; const a = acts[i++]; return `<td style="${td}">${esc(a?.people || "")}</td>` + m; });
-  return h; };
+

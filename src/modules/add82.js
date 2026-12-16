@@ -5,7 +5,7 @@
 const DPX = { bk:null, rep:"" };
 const dpOnly = () => document.body.classList.contains("dp-only");
 const noteDept = id => S.meta.get("notes:" + id)?.dept || DP_LEGACY;
-const dpInScope = p => { const me = dpMe(), c = p.dept || DP_LEGACY; return me === "all" || me === c || DP.depts.some(d => d.code === c && d.parent === me); };
+
 const dpMyItems = () => DP.items.filter(x => x.dept === dpMe());
 const dpDoneAt = x => x.data?.done_at || (x.status === "منجز" ? (x.updated_at || "").slice(0, 10) : "");
 const dpDays = (a, b) => Math.max(0, Math.round((new Date(b) - new Date(a)) / 864e5));
@@ -37,8 +37,6 @@ vNotes = function(){
 };
 
 /* المستخدمون: حسابات قسمك فقط (والتحقق في الخادم manage-users) */
-const _vUsers82 = vUsers;
-vUsers = function(){ const all = S.profiles; S.profiles = all.filter(dpInScope); try { return _vUsers82(); } finally { S.profiles = all; } };
 
 /* سجل التعديلات: القاعدة تعيد تعديلات قسمك فقط؛ سجلات الأقسام تُسمّى «سجل قسم» */
 const _vAudit82 = vAudit;

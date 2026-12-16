@@ -69,7 +69,7 @@ test("rpcList: حد خادم أصغر من الصفحة يُستكمل بالت�
   assert.match(rpcErr(x.error, "عام"), /لم تكتمل/); assert.equal(rpcErr({ message:"x" }, "عام"), "عام");
 });
 test("مواضع العرض ترفض القائمة الناقصة برسالة صريحة، ولا تنتقل لدالة بديلة عند عدم الاكتمال", () => {
-  for (const f of ["add217.js", "add218.js", "add221.js", "add231.js", "add237.js", "add244.js"]) assert.match(rd("src/modules", f), /rpcErr\(/, f);
+  for (const f of ["add218.js", "add231.js", "add237.js", "add244.js"]) assert.match(rd("src/modules", f), /rpcErr\(/, f);
   assert.match(rd("src/modules/add244.js"), /all\.error && !all\.error\.incomplete/); assert.match(rd("src/modules/add218.js"), /error && !error\.incomplete/);
   assert.match(rd("src/modules/add215.js"), /async function rpcAll\(fn, key\)\{ const r = await rpcList\(fn, null, key\)/);
 });

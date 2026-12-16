@@ -1,25 +1,38 @@
-/* ================= v397 (أمر يوسف 16/12/2026): «التعاميم» تظهر لكل الموظفين، ورئيس القسم وحده يعمم، للقسم أو للبوابة أو لهما، بتاريخ الرسالة ووقتها.
+/* ================= v397 (أمر يوسف 16/12/2026): «التعاميم» تظهر لكل الموظفين، وللقسم أو للبوابة أو لهما، بتاريخ الرسالة ووقتها.
+   v402 (أمره 16/12/2026): يكتب أي موظف تعميمًا، ولا يصل لأحد حتى يعتمده رئيس القسم أو يرفضه بسبب (circ_drafts: circ_propose، circ_decide، circ_withdraw).
    الجدول decisions (kind=تعميم، aud=all|staff|portal). الكتابة عبر circ_add وcirc_cancel فقط، والقاعدة ترفض غير رئيس القسم. */
 TITLES.circ = "التعاميم";
-const CIRC = { L:[], loaded:false, busy:false, err:false };
+const CIRC = { L:[], D:[], loaded:false, busy:false, err:false };
 const CIRC_AUD = { all:"القسم والبوابة", staff:"القسم فقط", portal:"البوابة فقط" };
 async function circLoad(){ if (CIRC.busy) return; CIRC.busy = true;
-  const { data, error } = await sb.from("decisions").select("*").order("issued_at", { ascending:false }).limit(200);
+  const [{ data, error }, dr] = await Promise.all([sb.from("decisions").select("*").order("issued_at", { ascending:false }).limit(200), sb.from("circ_drafts").select("*").order("at", { ascending:false }).limit(60)]);
   CIRC.busy = false; CIRC.loaded = true; CIRC.err = !!error; if (error) return logErr("add367:load", error);
+  if (dr.error) logErr("add367:drafts", dr.error); CIRC.D = (dr.data || []).filter(d => d.status === "بانتظار" || d.by === S.me?.id && d.status === "مرفوض" && Date.now() - new Date(d.decided_at).getTime() < 30 * 864e5);
   CIRC.L = (data || []).filter(r => r.kind === "تعميم" && !r.cancelled); }
 const circMeta = r => [fmtTime(r.issued_at), whoName(r.issued_by)].filter(Boolean).join(" · ");
 const circCard = r => `<article class="panel cr-i" id="circ-${esc(r.id)}"><div class="cr-h"><h3>${esc(r.title)}</h3><span class="chip">${esc(CIRC_AUD[r.aud] || CIRC_AUD.all)}</span></div>
   <time class="s" datetime="${esc(r.issued_at)}">${esc(circMeta(r))}</time><p class="cr-b">${esc(r.body || "")}</p>` + (isHead() ? `<button type="button" class="btn btn-ghost" data-crdel="${esc(r.id)}">سحب التعميم</button>` : "") + `</article>`;
-const circNew = () => isHead() ? `<button type="button" class="btn btn-primary" data-crnew>تعميم جديد</button>` : "";
+const circCan = () => isHead() || !!S.canWrite, circWait = () => CIRC.D.filter(d => d.status === "بانتظار");
+const circNew = () => circCan() ? `<button type="button" class="btn btn-primary" data-crnew>تعميم جديد</button>` : "";
+/* المسودة: يراها كاتبها ورئيس القسم وحدهما */
+const circDraft = d => `<article class="panel cr-i cr-d" id="circd-${esc(d.id)}"><div class="cr-h"><h3>${esc(d.title)}</h3><span class="chip ${d.status === "مرفوض" ? "bad" : "warn"}">${esc(d.status === "مرفوض" ? "لم يُعتمد" : "بانتظار اعتماد رئيس القسم")}</span></div>
+  <span class="s">${esc([whoName(d.by), fmtTime(d.at), "يصل إلى: " + (CIRC_AUD[d.aud] || "")].filter(Boolean).join(" · "))}</span><p class="cr-b">${esc(d.body)}</p>` + (d.status === "مرفوض" ? `<div class="check warn"><b>سبب عدم الاعتماد</b><span>${esc(d.reason || "")}</span></div><button type="button" class="btn btn-ghost" data-crre="${esc(d.id)}">تعديل وإعادة الإرسال</button>`
+  : isHead() ? `<div class="cr-a"><button type="button" class="btn btn-ok" data-crok="${esc(d.id)}">اعتماد وإرسال</button><button type="button" class="btn btn-ghost" data-cred="${esc(d.id)}">تعديل ثم اعتماد</button><button type="button" class="btn btn-ghost bad-t" data-crno="${esc(d.id)}">رفض</button></div>`
+  : d.by === S.me?.id ? `<button type="button" class="btn btn-ghost" data-crwd="${esc(d.id)}">سحب الطلب</button>` : "") + `</article>`;
 function vCirc(){ if (!CIRC.loaded) { circLoad().then(() => S.view === "circ" && render()); return `<div class="loading">جارٍ تحميل التعاميم…</div>`; }
-  return (isHead() ? `<div class="toolbar">` + circNew() + `</div>` : "") + (CIRC.err ? `<div class="check warn">تعذّر تحميل التعاميم الآن، حدّث الصفحة</div>` : "") + (CIRC.L.map(circCard).join("") || `<div class="panel empty">لا توجد تعاميم حتى الآن</div>`); }
-function circForm(){ if (!isHead()) return toast("التعميم لرئيس القسم فقط"); S.form = { kind:"circ" };
-  openDrawer("تعميم جديد", fld("cr-t", "العنوان", `<input class="f" id="cr-t" maxlength="200">`) + fld("cr-x", "نص التعميم", `<textarea class="f" id="cr-x" rows="8" maxlength="6000"></textarea>`)
-    + fld("cr-a", "يصل إلى", `<select class="f" id="cr-a">${Object.entries(CIRC_AUD).map(([k, l]) => `<option value="${esc(k)}">${esc(l)}</option>`).join("")}</select>`, "يُرسل فورًا، ويظهر تاريخه ووقته تلقائيًا"),
-    `<button type="button" class="btn btn-primary" data-crsend>إرسال التعميم</button><button type="button" class="btn btn-ghost" data-close>إلغاء</button>`); }
+  return (circCan() ? `<div class="toolbar">` + circNew() + `</div>` : "") + (CIRC.err ? `<div class="check warn">تعذّر تحميل التعاميم الآن، حدّث الصفحة</div>` : "") + CIRC.D.map(circDraft).join("") + (CIRC.L.map(circCard).join("") || `<div class="panel empty">لا توجد تعاميم حتى الآن</div>`); }
+function circForm(d, ed){ if (!circCan()) return toast("كتابة التعميم لموظفي القسم"); S.form = { kind:"circ", draft:ed ? d.id : "" }; const H = isHead();
+  openDrawer(ed ? "تعديل ثم اعتماد" : "تعميم جديد", fld("cr-t", "العنوان", `<input class="f" id="cr-t" maxlength="200" value="${esc(d?.title || "")}">`) + fld("cr-x", "نص التعميم", `<textarea class="f" id="cr-x" rows="8" maxlength="6000">${esc(d?.body || "")}</textarea>`)
+    + fld("cr-a", "يصل إلى", `<select class="f" id="cr-a">${Object.entries(CIRC_AUD).map(([k, l]) => `<option value="${esc(k)}"${d?.aud === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`, H ? "يُرسل فورًا، ويظهر تاريخه ووقته تلقائيًا" : "يُرسل إلى رئيس القسم أولًا، ولا يصل لأحد قبل اعتماده"),
+    `<button type="button" class="btn btn-primary" data-crsend>${ed ? "اعتماد وإرسال" : H ? "إرسال التعميم" : "إرسال لاعتماد رئيس القسم"}</button><button type="button" class="btn btn-ghost" data-close>إلغاء</button>`); }
 async function circSend(b){ const v = i => ($("#" + i)?.value || "").trim(), t = v("cr-t"), x = v("cr-x"); if (t.length < 2) { $("#cr-t")?.focus(); return toast("اكتب عنوان التعميم"); } if (x.length < 2) { $("#cr-x")?.focus(); return toast("اكتب نص التعميم"); }
-  b.disabled = true; const { error } = await sb.rpc("circ_add", { p_title:t, p_body:x, p_aud:v("cr-a") || "all" }); if (error) { b.disabled = false; return writeFail(error); }
-  closeDrawer(); await circLoad(); go("circ"); toast("✓ أُرسل التعميم"); }
+  const id = S.form?.draft, H = isHead(), a = v("cr-a") || "all"; b.disabled = true;
+  const { error } = id ? await sb.rpc("circ_decide", { p_id:id, p_ok:true, p_title:t, p_body:x, p_aud:a }) : await sb.rpc(H ? "circ_add" : "circ_propose", { p_title:t, p_body:x, p_aud:a }); if (error) { b.disabled = false; return writeFail(error); }
+  closeDrawer(); await circLoad(); go("circ"); toast(H ? "✓ أُرسل التعميم" : "✓ وصل رئيس القسم، ويُرسل بعد اعتماده"); }
+function circNo(id){ const d = CIRC.D.find(x => x.id === id); if (!d) return; S.form = { kind:"circ", draft:id };
+  openDrawer("رفض التعميم", `<div class="check warn"><b>${esc(d.title)}</b><span>${esc("كتبه " + whoName(d.by))}</span></div>` + fld("cr-r", "سبب الرفض", `<textarea class="f" id="cr-r" rows="4" maxlength="600"></textarea>`, "يصل السبب لكاتب التعميم فيعدّله ويعيد إرساله"),
+    `<button type="button" class="btn btn-primary" data-crnos>إرسال السبب</button><button type="button" class="btn btn-ghost" data-close>إلغاء</button>`); }
+async function circAct(b, fn, arg, msg){ b.disabled = true; const { error } = await sb.rpc(fn, arg); if (error) { b.disabled = false; return writeFail(error); } closeDrawer(); await circLoad(); S.view === "circ" ? render() : go("circ"); toast(msg); }
 const _render367 = render;
 render = function(){ if (S.view !== "circ") return _render367.apply(this, arguments);
   const a = $("#add-act"); if (a) a.hidden = true; $("#title").textContent = TITLES.circ; $("#view").innerHTML = vCirc(); if (typeof afterRender === "function") afterRender("circ"); };
@@ -33,7 +46,14 @@ hookOn("afterRender:pre", function(){ const nav = $("#nav"), a = nav?.querySelec
 hookOn("palAll", A => { A.push({ g:"الصفحات", t:"التعاميم", s:"تعاميم رئيس القسم", ic:"i-doc", run:() => go("circ"), txt:"تعاميم تعميم رساله رئيس القسم" }); return A; }, "add367:pal");
 const circShow = async id => { CIRC.loaded = false; await circLoad(); go("circ"); setTimeout(() => document.getElementById("circ-" + id)?.scrollIntoView({ block:"start" }), 200); };
 linkOn("circ", id => circShow(id));
-document.addEventListener("click", async ev => { const t = ev.target.closest?.("[data-crnew],[data-crsend],[data-crdel],[data-cropen]"); if (!t) return; const D = t.dataset;
+linkOn("circd", async id => { CIRC.loaded = false; await circLoad(); go("circ"); setTimeout(() => document.getElementById("circd-" + id)?.scrollIntoView({ block:"start" }), 200); });
+IB_K.circ = "تعميم للاعتماد"; { const _i = ibCollect; ibCollect = function(...a){ const L = _i(...a); if (!Array.isArray(L) || !isHead()) return L; if (!CIRC.loaded) { circLoad().then(() => circWait().length && render()); return L; }
+  for (const d of circWait()) L.push({ base:2, k:"circ", id:d.id, key:"circ:" + d.id, t:"تعميم بانتظار اعتمادك: " + d.title, s:[whoName(d.by), CIRC_AUD[d.aud] || ""], due:"", at:d.at, one:true, open:() => go("circ"), q:{ l:"مراجعة وقرار", run:() => go("circ") } }); return L; }; }
+document.addEventListener("click", async ev => { const t = ev.target.closest?.("[data-crnew],[data-crsend],[data-crdel],[data-cropen],[data-crok],[data-cred],[data-crno],[data-crnos],[data-crwd],[data-crre]"); if (!t) return; const D = t.dataset;
   if (D.cropen) return circShow(D.cropen); if (D.crnew !== undefined) return circForm(); if (D.crsend !== undefined) return circSend(t);
+  const dr = id => CIRC.D.find(x => x.id === id); if (D.cred) return circForm(dr(D.cred), true); if (D.crre) return circForm(dr(D.crre)); if (D.crno) return circNo(D.crno);
+  if (D.crnos !== undefined) { const x = ($("#cr-r")?.value || "").trim(); if (x.length < 3) { $("#cr-r")?.focus(); return toast("اكتب سبب الرفض"); } return circAct(t, "circ_decide", { p_id:S.form.draft, p_ok:false, p_reason:x }, "✓ وصل السبب لكاتب التعميم"); }
+  if (D.crok) { if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.textContent = "اضغط مرة ثانية للإرسال"; return; } return circAct(t, "circ_decide", { p_id:D.crok, p_ok:true }, "✓ اعتُمد التعميم وأُرسل"); }
+  if (D.crwd) { if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.textContent = "اضغط مرة ثانية للسحب"; return; } return circAct(t, "circ_withdraw", { p_id:D.crwd }, "سُحب الطلب"); }
   if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.textContent = "اضغط مرة ثانية للسحب"; return; }
   t.disabled = true; const { error } = await sb.rpc("circ_cancel", { p_id:D.crdel }); if (error) { t.disabled = false; return writeFail(error); } await circLoad(); render(); toast("سُحب التعميم"); });

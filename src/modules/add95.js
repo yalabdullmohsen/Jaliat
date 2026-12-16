@@ -28,33 +28,7 @@ async function ntfReadAll(){ const now = new Date().toISOString(); S.ntf.forEach
   const { error } = await sb.from("notifications").update({ read_at:now }).eq("user_id", S.me.id).is("read_at", null); if (error) return writeFail(error); toast("عُلّمت كل الإشعارات مقروءة"); }
 
 /* 2) تجميع المتشابه: نفس النوع في نفس اليوم (3 فأكثر) صف واحد يتوسّع */
-function ntfGroups(L){ const out = [], by = new Map();
-  for (const n of L) { const k = n.kind + "|" + nDay(n.created_at); if (!by.has(k)) { const G = { k, items:[] }; by.set(k, G); out.push(G); } by.get(k).items.push(n); }
-  return out; }
-function ntfGroupHtml(G){ if (G.items.length < 3) return G.items.map(nItem).join("");
-  const n0 = G.items[0], [, ic, col, lab] = nKind(n0.kind), u = G.items.filter(x => !x.read_at).length;
-  return `<details class="nc-grp" style="--c:var(${col})"><summary class="nc-i${u ? " new" : ""}"><span class="nc-ic"><svg><use href="#${ic}"/></svg></span>
-    <span class="nc-b"><span class="nc-top"><b>${arCount(G.items.length, "إشعار")}: ${esc(lab)}</b><time>${nTime(n0.created_at)}</time></span><span class="nc-tx">${esc(n0.title)}${G.items.length > 1 ? " وغيرها" : ""}</span></span>${u ? `<button type="button" class="nc-btn" data-ngread="${G.items.filter(x => !x.read_at).map(x => x.id).join(",")}">قراءة ${u}</button>` : ""}</summary>
-    <div class="nc-gl">${G.items.map(nItem).join("")}</div></details>`; }
-function ntfTierHtml(tier, title, L){ if (!L.length) return "";
-  if (tier === "info") { const days = []; for (const n of L) { const d = nDay(n.created_at); let D = days.find(x => x.d === d); if (!D) days.push(D = { d, items:[] }); D.items.push(n); }
-    return `<div class="nc-g">${title}</div>${days.map(D => { const cnt = new Map(); D.items.forEach(n => { const l = nKind(n.kind)[3]; cnt.set(l, (cnt.get(l) || 0) + 1); });
-      return `<details class="nc-grp nc-info"><summary class="nc-i"><span class="nc-ic"><svg><use href="#i-spark"/></svg></span><span class="nc-b"><span class="nc-top"><b>ملخص ${D.d}</b><time>${D.items.length}</time></span><span class="nc-tx">${[...cnt].map(([l, c]) => `${c} ${esc(l)}`).join("، ")}</span></span></summary><div class="nc-gl">${D.items.map(nItem).join("")}</div></details>`; }).join("")}`; }
-  return `<div class="nc-g">${title}${tier === "urgent" ? ` <span class="chip bad">${L.filter(x => !x.read_at).length || ""}</span>` : ""}</div>${ntfGroups(L).map(ntfGroupHtml).join("")}`; }
 
-const _bellOpen95 = bellOpen;
-bellOpen = function(){
-  const tab = S.bellTab || "mine", f = S.ncF || "all";
-  _bellOpen95(); const p = $("#bell-pop"); if (!p || tab !== "mine") return;
-  let L = S.ntf; if (f === "new") L = L.filter(n => !n.read_at);
-  const T = { urgent:[], action:[], info:[] }; L.forEach(n => T[nTier(n)].push(n));
-  const box = p.querySelector(".nc-l"); if (!box) return;
-  if (L.length) box.innerHTML = ntfTierHtml("urgent", "عاجل", T.urgent) + ntfTierHtml("action", "يحتاج إجراء", T.action) + ntfTierHtml("info", "للعلم", T.info);
-  const nf = p.querySelector('[data-ncf="new"]'); if (nf) nf.textContent = "غير المقروءة";
-  const all = p.querySelector("[data-nall]"); if (all) all.textContent = "✓ تعليم الكل مقروءًا";
-  const n = p.querySelector(".nc-n"), u = ntfUnread(); if (n) n.textContent = u ? `${u} يحتاج انتباهك` : "";
-  p.querySelector(".nc-f")?.insertAdjacentHTML("afterend", `<div class="nc-note s">المقروء والمنتهي يُؤرشف تلقائيًا بعد 7 أيام، و«للعلم» لا يُحسب في الشارة.</div>`);
-};
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return;
   if (t.dataset.nall !== undefined) { ev.stopImmediatePropagation(); ev.preventDefault(); ntfReadAll().then(() => { $("#bell-pop")?.remove(); bellOpen(); }); return; }
   if (t.dataset.ngread) { ev.stopImmediatePropagation(); ev.preventDefault(); ntfRead(t.dataset.ngread.split(",").map(Number)).then(() => { $("#bell-pop")?.remove(); bellOpen(); }); }

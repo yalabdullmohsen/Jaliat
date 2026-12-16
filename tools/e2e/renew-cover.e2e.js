@@ -29,13 +29,13 @@ const DAY = n => new Date(Date.now() + n * 864e5 + 108e5).toISOString().slice(0,
     const tx = await p.$eval(".ph-todo", x => x.innerText); ok(/مسجد النور/.test(tx) && !/مسجد (مغطى|مجدد)/.test(tx), `${tag}: «ما ينتظرك» فيه درس مغطى: ${tx}`);
     ok(!(await p.evaluate(() => [...document.querySelectorAll("button,h2,b")].some(x => /التقرير الشهري/.test(x.textContent)))), `${tag}: التقرير الشهري ظاهر`);
     await p.evaluate(() => { tab = "msg"; sub.msg = "rep"; draw(); }); await T(600); await shot("rep"); ok(await p.evaluate(() => !document.querySelector('[data-form="rep"],[data-srmode]') && !document.getElementById("rep") && !!document.querySelector("[data-srstart],.sr")), `${tag}: تقرير الخطبة لا يظهر`);
-    await p.evaluate(() => { tab = "new"; kind = "تجديد"; draw(); }); await T(); ok((await p.$$eval("#ren option", L => L.map(x => x.value))).join() === ",3", `${tag}: قائمة التجديد`);
+    await p.evaluate(() => { tab = "new"; kind = "تجديد"; draw(); }); await T(); ok((await p.$$eval("#ren option", L => L.filter(x => !x.disabled).map(x => x.value))).join() === ",3", `${tag}: قائمة التجديد`);
     await p.selectOption("#ren", "3"); await T(); ok((await p.$$eval('[data-k="mosRaw"]', L => L.map(x => x.value))).join() === "مسجد النور" && await p.$eval('[data-k="lect"]', x => x.value) === "محاضر أول" && await p.$eval("#ren", x => x.value) === "3", `${tag}: التعبئة من الموافقة`); await shot("new");
     ok(await p.$eval("#ren-n", x => getComputedStyle(x).display !== "none" && x.innerText.length > 20), `${tag}: الشرح مخفي`);
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${tag}: تمرير أفقي`);
     await p.evaluate(() => { tab = "acts"; sub.acts = "list"; AVF = "past"; draw(); }); await T(500); await shot("acts"); ok(/JL-T-1/.test(await p.evaluate(() => document.body.innerText)), `${tag}: الدرس المجدد بلا تصريحه`);
     if (lang !== "ar") ok(!/جُدِّد|تظهر هنا/.test(await p.evaluate(() => document.body.innerText)), `${tag}: نص بلا ترجمة`);
-    await p.evaluate(() => { I.approvals.forEach(a => a.due = false); tab = "new"; kind = "تجديد"; ref = ""; acts = [{}]; draw(); }); await T(); ok(await p.$$eval("#ren option", L => L.length) === 1, `${tag}: لا شيء يحتاج تجديدًا`); await shot("none"); await ctx.close(); }
+    await p.evaluate(() => { I.approvals.forEach(a => a.due = false); tab = "new"; kind = "تجديد"; ref = ""; acts = [{}]; draw(); }); await T(); ok(await p.$$eval("#ren option", L => L.filter(x => !x.disabled).length) === 1, `${tag}: لا شيء يحتاج تجديدًا`); await shot("none"); await ctx.close(); }
   /* الموظف */
   for (const w of [395, 1280]) { const ctx = await b.newContext({ viewport:{ width:w, height:w > 600 ? 900 : 858 }, deviceScaleFactor:w > 600 ? 1 : 2, serviceWorkers:"block", locale:"ar", timezoneId:"Asia/Kuwait", hasTouch:w < 600 });
     await ctx.route(u => !u.href.startsWith(base), rt => rt.fulfill({ status:200, contentType:/\.css|fonts\.g/.test(rt.request().url()) ? "text/css" : "text/javascript", body:"" }));

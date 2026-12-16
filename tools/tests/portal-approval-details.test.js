@@ -15,7 +15,7 @@ function load(approvals, today = "2026-11-29") {
     _t: (s, ...a) => { const r = a.reduce((r, v, i) => r.split("{" + i + "}").join(v), String(s)); return a.length ? ARN(r) : r; }, fd: d => d ? String(d) : "",
     left: d => Math.round((new Date(String(d).slice(0, 10)) - new Date(today)) / 864e5),
     daysTxt: a => (a.days || []).map(d => ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"][d]).join("، "),
-    $: () => null, document: { addEventListener: (t, f) => (L[t] = L[t] || []).push(f) },
+    kwYmd: ms => new Date(ms + 108e5).toISOString().slice(0, 10), $: () => null, document: { addEventListener: (t, f) => (L[t] = L[t] || []).push(f) },
   };
   vm.runInNewContext(REN + code + ";this.apState = apState;this.apDue = apDue;this.apActs = apActs;", ctx); const shown = []; ctx.sheet = (t, b) => shown.push({ t, b });
   return { ctx, shown, L };
@@ -65,7 +65,7 @@ test("v391: التجديد مرتبط بالتصاريح: المغطّى لا ي
   const b = { end: "2026-12-01", due: true, rend: "2026-12-01", acts: [{ mosque: "أ", due: false }, { mosque: "ب", due: true }] };
   assert.deepEqual([...ctx.apActs(b)].map(x => x.mosque), ["ب"]);
   assert.equal(ctx.apDue({ end: "2026-12-13" }), true, "v399: أسبوعان قبل النهاية"); assert.equal(ctx.apDue({ end: "2026-12-14" }), false, "v399: لا أكثر من أسبوعين"); assert.equal(ctx.apDue({ end: "2027-06-01" }), false);
-  assert.match(html, /\(I\.approvals\|\|\[\]\)\.filter\(apDue\)\.map/, "قائمة التجديد لما حان وقته فقط");
+  assert.match(html, /\(apDue\(a\)\?"":" disabled"\)/, "v402: ما لم يحن تجديده في القائمة غير قابل للاختيار");
 });
 test("v395: محاضرة ليوم واحد انتهت وموافقتها سارية: تظهر في التفاصيل ولا يُطلب تجديدها", () => {
   const { ctx, shown } = load([{ no: "9", end: "2027-01-01", due: true, rend: "2027-01-01", acts: [{ id: "x1", type: "محاضرة دينية", mosque: "عبيد", due: true }] }]);

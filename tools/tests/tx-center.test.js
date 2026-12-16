@@ -36,7 +36,7 @@ test("الوحدة add221 بعد add217 في البناء، بالأغلفة، �
   assert.match(js, /hookOn\("palAll", A0? => \{[\s\S]*?\}, "add221:_palAll221"/, "palAll عبر السجل (ARC-02)");
   assert.match(js, /hookOn\("afterRender:(chain|pre)", function\(v\)\{[\s\S]*?"add221:ar1(:pre)?"\)/, "afterRender عبر سجل hooks (ARC-02)");
   assert.doesNotMatch(js, /<style|createElement\("style"\)/i);
-  assert.match(js, /rpcList\("tx_list", \{ p_filter/); /* v249 */ assert.match(js, /sb\.rpc\("tx_timeline", \{ p_ref/);
+  assert.match(rd("src/modules/add244.js"), /"tx_list"/); /* v402: الجلب في add244 */ assert.match(js, /sb\.rpc\("tx_timeline", \{ p_ref/);
   assert.match(js, /TITLES\.txc/); assert.match(js, /data-nav="txc"/);
   assert.doesNotMatch(js, /sb\.from\([^)]*\)\.(insert|update|upsert|delete)/, "الواجهة لا تكتب شيئًا");
   assert.match(css, /@media \(max-width:760px\)/); assert.match(css, /data-m="detail"/);
@@ -45,7 +45,7 @@ test("الوحدة add221 بعد add217 في البناء، بالأغلفة، �
 
 test("أدوات العرض: الرقم المرجعي والتواريخ والتصفية", () => {
   const S = { canWrite:true }, esc = s => String(s), fmt = s => { const [y, m, d] = s.split("-"); return `${d}/${m}/${y}`; }, t12 = t => t;
-  const g = new Function("S", "esc", "fmt", "t12", js.slice(js.indexOf("const TX_SRC"), js.indexOf("async function txLoad")) + "; return { txTone, txFilterOn, txPayload, txWhen, txTx, txNo };")(S, esc, fmt, t12);
+  const g = new Function("S", "esc", "fmt", "t12", js.slice(js.indexOf("const TX_SRC"), js.indexOf("var txLoad;")) + "; return { txTone, txFilterOn, txPayload, txWhen, txTx, txNo };")(S, esc, fmt, t12);
   assert.equal(g.txTone({ late:2, open:true }), "bad"); assert.equal(g.txTone({ late:0, open:true }), "warn"); assert.equal(g.txTone({ late:0, open:false, status:"سارية" }), "ok");
   assert.equal(g.txFilterOn({ src:"", status:"", late:false, owner:"", q:"  " }), false);
   assert.deepEqual(g.txPayload({ src:"wq", status:"", late:true, owner:"me", q:" الهنديه " }), { src:"wq", owner:"me", late:true, q:"الهنديه" });

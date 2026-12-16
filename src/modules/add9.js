@@ -41,7 +41,7 @@ function srSheet(){
   }
   return [...P.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, "ar"));
 }
-const srRoles = p => ["pri", "bak", "other"].filter(w => p.roles.has(w)).map(w => WHO[w][0]).join("، ");
+
 function srMissing(sheet){
   const [y, m] = srMonth(); const F = new Set(fridays(y, m)); const have = new Set(), slots = new Set();
   sheet.forEach(p => { if (p.pid) have.add(p.pid); have.add(nkey(p.name)); });
@@ -71,15 +71,7 @@ function vRewards(){
     return `<tr><td class="n">${i + 1}</td><td class="nm">${esc(k.mosque)}<span class="s">${esc([k.area, k.gov].filter(Boolean).join(" · "))}</span></td><td>${esc(k.pri || "—")}</td><td>${esc(k.bak || "—")}</td>${cells}<td class="c num"><b>${n}</b>${SR.rate && n ? `<span class="s">${kd(n * SR.rate)}</span>` : ""}</td></tr>`; }).join("")}
   </tbody></table></div></div>`;
 }
-function srSheetHTML(sheet, y, m, sum, cnt){
-  return `<div class="toolbar"><button class="btn btn-primary" data-srprint>${icon("i-doc")} طباعة الكشف</button><button class="btn btn-ghost" data-srxls>${icon("i-down")} تصدير إكسل</button><span class="count">${arCount(sheet.length, "خطيب")} · ${arCount(cnt, "خطبة")}</span></div>
-  <div class="panel sr-sheet" id="sr-sheet"><div class="sr-h"><div><b>وزارة الشؤون الإسلامية</b><span>إدارة العلاقات الخارجية، قسم الجاليات ورعاية المهتدين وطلبة البعوث</span></div>
-    <h2>كشف مكافآت خطباء الجاليات عن شهر ${MONTHS[m]} ${y}</h2><span class="s">قيمة الخطبة الواحدة: ${SR.amtHidden ? "محجوبة" : SR.rate ? kd(SR.rate) + " د.ك" : "غير محددة"}</span></div>
-    <div class="table-wrap"><table class="stbl sr-tbl"><thead><tr><th>م</th><th>اسم الخطيب</th><th>الرقم المدني</th><th>الهاتف</th><th>الصفة</th><th>المسجد</th><th class="c">عدد الخطب</th><th>تواريخ الخطب</th><th class="c">المبلغ (د.ك)</th></tr></thead><tbody>
-    ${sheet.map((p, i) => `<tr><td class="n">${i + 1}</td><td class="nm">${esc(p.name || "—")}</td><td class="num">${esc(p.pid || "")}</td><td class="num">${esc(p.ph || "")}</td><td class="s2">${esc(srRoles(p))}</td><td class="s2">${esc([...p.mos].filter(Boolean).join("، "))}</td><td class="c num"><b>${p.n}</b></td><td class="s2 num">${p.fr.sort().map(f => fmt(f).slice(0, 5)).join("، ")}</td><td class="c num"><b>${SR.rate ? kd(p.sum) : "—"}</b></td></tr>`).join("") || `<tr><td colspan="9" class="empty">لا توجد خطب مسجلة لهذا الشهر، سجّلها من تبويب «تسجيل الخطب»</td></tr>`}
-    </tbody><tfoot><tr><td></td><td class="nm">الإجمالي</td><td></td><td></td><td></td><td></td><td class="c num">${cnt}</td><td></td><td class="c num">${SR.rate ? kd(sum) : "—"}</td></tr></tfoot></table></div>
-    <div class="sr-sign"><div><span>إعداد</span><i></i></div><div><span>رئيس القسم</span><i></i></div><div><span>مدير الإدارة</span><i></i></div></div></div>`;
-}
+var srSheetHTML;
 async function srSet(key, who, other){
   const [fri, kh] = key.split("|"); const k = S.khatibs.get(kh) || {};
   if (!who) { const r = SR.rows.get(key); if (!r) return; const { error } = await sb.from("sermons").delete().eq("id", r.id); if (error) return writeFail(error); SR.rows.delete(key); return render(); }
@@ -120,11 +112,7 @@ function srAutoRows(){ const [y, m] = srMonth(), FR = new Set(fridays(y, m)), id
   const L = [...SR.rows.values()].filter(r => FR.has(r.fri) && ids.has(r.kh_id));
   const batch = new Map(); for (const r of L) if (!r.src && r.who === "pri" && !r.note && r.updated_at) batch.set(r.updated_at, (batch.get(r.updated_at) || 0) + 1);
   return L.filter(r => r.src === "auto" || (r.updated_at && !r.src && r.who === "pri" && !r.note && batch.get(r.updated_at) >= 3)); }
-async function srUnAuto(){ const L = srAutoRows(); if (!L.length) return toast("لا توجد تعبئة تلقائية في هذا الشهر");
-  const ids = L.map(r => r.id).filter(Boolean);
-  for (let i = 0; i < ids.length; i += 200) { const { error } = await sb.from("sermons").delete().in("id", ids.slice(i, i + 200)); if (error) return writeFail(error); }
-  for (const r of L) SR.rows.delete(r.fri + "|" + r.kh_id);
-  toast(`أُلغيت التعبئة التلقائية: حُذفت ${arCount(L.length, "خطبة")}، وبقي المسجّل يدويًا كما هو`); render(); }
+var srUnAuto;
 function srRate(){
   S.form = { kind:"srrate" };
   openDrawer("قيمة مكافأة الخطبة", `${fld("sr-rate", "قيمة الخطبة الواحدة (دينار كويتي)", `<input class="f" id="sr-rate" type="number" step="0.001" min="0" dir="ltr" value="${SR.rate || ""}">`, "تُطبّق على الخطب الجديدة وعلى الخطب المسجلة بدون قيمة.")}
@@ -140,18 +128,7 @@ async function srRateSave(){
     upd.forEach(r => SR.rows.set(r.fri + "|" + r.kh_id, r)); }
   closeDrawer(); toast("حُفظت قيمة الخطبة"); render();
 }
-function srXls(){
-  if (!window.XLSX) return toast("مكتبة إكسل لم تُحمّل بعد");
-  const [y, m] = srMonth(); const sheet = srSheet();
-  const rows = sheet.map((p, i) => ({ "م":i + 1, "اسم الخطيب":p.name, "الرقم المدني":p.pid, "الهاتف":p.ph, "الصفة":srRoles(p), "المسجد":[...p.mos].join("، "), "عدد الخطب":p.n, "تواريخ الخطب":p.fr.sort().map(fmt).join("، "), "المبلغ (د.ك)":SR.rate ? +p.sum.toFixed(3) : "" }));
-  rows.push({ "م":"", "اسم الخطيب":"الإجمالي", "عدد الخطب":sheet.reduce((s, p) => s + p.n, 0), "المبلغ (د.ك)":SR.rate ? +sheet.reduce((s, p) => s + p.sum, 0).toFixed(3) : "" });
-  const wb = XLSX.utils.book_new(); wb.Workbook = { Views:[{ RTL:true }] };
-  const ws = XLSX.utils.aoa_to_sheet([["وزارة الشؤون الإسلامية، إدارة العلاقات الخارجية، قسم الجاليات ورعاية المهتدين وطلبة البعوث"], [`كشف مكافآت خطباء الجاليات عن شهر ${MONTHS[m]} ${y}`], [`قيمة الخطبة: ${SR.amtHidden ? "محجوبة" : SR.rate ? kd(SR.rate) + " د.ك" : "غير محددة"}`], []]);
-  XLSX.utils.sheet_add_json(ws, rows, { origin:"A5" }); ws["!cols"] = [6, 28, 16, 12, 30, 10, 36, 14].map(w => ({ wch:w }));
-  XLSX.utils.book_append_sheet(wb, ws, "الكشف");
-  const data = XLSX.write(wb, { type:"array", bookType:"xlsx" }); const url = URL.createObjectURL(new Blob([data], { type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
-  const a = document.createElement("a"); a.href = url; a.download = `كشف-مكافآت-الخطباء-${y}-${pad(m + 1)}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
-}
+var srXls;
 document.addEventListener("click", ev => {
   if (SR.pop && !ev.target.closest(".sr-pop") && !ev.target.closest("[data-src]")) srPopClose();
   const t = ev.target.closest("button"); if (!t) return;
