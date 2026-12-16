@@ -251,7 +251,7 @@ const IA_TOOLS = {
     return iaA("المطلوب منك اليوم", { lines:[`${arCount(mine.length, "مهمة")} مفتوحة لك، منها ${arCount(late, "مهمة", { adj:"متأخر" })} و${arCount(due, "مهمة")} موعدها اليوم.`],
       table:rows.length ? { cols:[["t","البند"],["s","التفاصيل"],["act","الإجراء"]], rows } : null,
       empty:rows.length ? "" : "لا بنود في أولويات اليوم لحسابك.", src:[iaSrc("أولويات اليوم", "home"), iaSrc("المهام (tasks)", "tasks")] }); },
-  async renew(){ const w = Math.max(iaWarn("act.renew"), 30), L = iaRenew(S.E || [], iaToday(), w);
+  async renew(){ const w = iaWarn("act.renew") || 14, L = iaRenew(S.E || [], iaToday(), w);
     return iaA("الأنشطة التي تحتاج تجديدًا", { lines:[`${arCount(L.length, "نشاط")} ينتهي خلال ${arCount(w, "يوم")} القادمة.`],
       table:L.length ? { cols:[["n","رقم"],["type","النوع"],["comm","الجالية"],["mos","المسجد"],["end","ينتهي"],["left","باقٍ (يوم)"]], rows:L.map(e => ({ ...iaActRow(e), left:e.left })) } : null,
       empty:L.length ? "" : "لا أنشطة تنتهي خلال المهلة.", src:[iaSrc("الأنشطة (acts): تاريخ النهاية", "acts"), iaSrc("قاعدة المهلة act.renew", "sla")] }); },

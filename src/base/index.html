@@ -363,7 +363,7 @@ const TPL = {"درس ديني":"دروس دينية","دورة علمية":"دو
 const GOVS = ["العاصمة","حولي","الفروانية","الأحمدي","الجهراء","مبارك الكبير"];
 const TIMES = ["بعد صلاة الفجر","صباحًا","بعد صلاة الظهر","بعد صلاة الجمعة","بعد صلاة العصر","بعد صلاة المغرب","بين المغرب والعشاء","بعد صلاة العشاء"];
 const STATUS_IN = ["مجدول","مكتمل","مؤجل","ملغى"];
-const WARN_DAYS = 30;
+const WARN_DAYS = 14; /* v399: التجديد قبل النهاية بأسبوعين لا أكثر */
 const S = { acts:new Map(), khatibs:new Map(), notes:new Map(), mosques:[], docs:[], comms:[], coords:[], got:new Set(),
   db:null, user:null, me:null, canWrite:false, admin:false, owner:false, meta:new Map(), profiles:[], audit:[], view:"home", f:{}, cal:null, comm:null, E:[], byId:new Map() };
 

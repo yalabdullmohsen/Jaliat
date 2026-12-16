@@ -64,7 +64,7 @@ test("v391: التجديد مرتبط بالتصاريح: المغطّى لا ي
   ctx.apDetails("7"); assert.match(shown[0].b, /جُدِّد · تصريح <bdi dir="ltr">T-1<\/bdi> · حتى 2027-06-01/);
   const b = { end: "2026-12-01", due: true, rend: "2026-12-01", acts: [{ mosque: "أ", due: false }, { mosque: "ب", due: true }] };
   assert.deepEqual([...ctx.apActs(b)].map(x => x.mosque), ["ب"]);
-  assert.equal(ctx.apDue({ end: "2027-01-01" }), true, "خادم قديم بلا due: الحساب من تاريخ الموافقة"); assert.equal(ctx.apDue({ end: "2027-06-01" }), false);
+  assert.equal(ctx.apDue({ end: "2026-12-13" }), true, "v399: أسبوعان قبل النهاية"); assert.equal(ctx.apDue({ end: "2026-12-14" }), false, "v399: لا أكثر من أسبوعين"); assert.equal(ctx.apDue({ end: "2027-06-01" }), false);
   assert.match(html, /\(I\.approvals\|\|\[\]\)\.filter\(apDue\)\.map/, "قائمة التجديد لما حان وقته فقط");
 });
 test("v395: محاضرة ليوم واحد انتهت وموافقتها سارية: تظهر في التفاصيل ولا يُطلب تجديدها", () => {

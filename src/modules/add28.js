@@ -1,6 +1,6 @@
 /* ================= v28: «تذكير التجديد»، approvals ending soon → the coordinator, a ready WhatsApp message, one tap ================= */
 Object.assign(TITLES, { renew:"تذكير التجديد" });
-S.renewLog = []; S.renewDays = 30;
+S.renewLog = []; S.renewDays = WARN_DAYS;
 async function loadRenew(){ const { data } = await sbAll("renew_reminders", { order:[["sent_at", false]] }); S.renewLog = data || []; }
 const renewSent = no => S.renewLog.find(r => r.doc_no === no);
 function renewList(){
@@ -21,7 +21,7 @@ function vRenew(){
   const L = renewList(), pending = L.filter(x => !renewSent(x.d.no));
   return `<div class="rn">
     <div class="rn-head"><div><b>تذكير التجديد</b><span>موافقات تنتهي ${arSpan("خلال", S.renewDays)}، رسالة جاهزة لمنسق كل جالية تُرسل بضغطة واتساب.</span></div>
-      <div class="rn-seg">${[[14, "١٤ يومًا"], [30, "٣٠ يومًا"], [60, "٦٠ يومًا"]].map(([n, l]) => `<button type="button" class="${+S.renewDays === n ? "on" : ""}" data-rndays="${n}">${l}</button>`).join("")}</div></div>
+      </div>
     <div class="rn-sum"><span>${arCount(L.length, "موافقة", { num:v => `<b>${v}</b>` })}</span><span><b>${pending.length}</b> لم يُذكَّر منسقها</span><span>${arCount(L.reduce((n, x) => n + x.acts.length, 0), "نشاط", { adj:"مرتبط", num:v => `<b>${v}</b>` })}</span></div>
     ${L.map(x => { const s = renewSent(x.d.no), urg = x.left <= 7 ? "bad" : x.left <= 14 ? "warn" : "ok";
       return `<div class="rn-c${s ? " sent" : ""}"><div class="rn-ct"><span class="rn-left ${urg}">${x.left < 0 ? "انتهت" : x.left === 0 ? "اليوم" : arCount(x.left, "يوم")}</span><div><b>${esc(x.comm || "—")}</b><span>موافقة ${esc(x.d.no)} · تنتهي ${fmt(x.d.end)} · ${arCount(x.acts.length, "نشاط")}</span></div>

@@ -11,7 +11,7 @@ const QA = [
   { id:"acts_count", d:"عدد الأنشطة (الجارية افتراضيًا، أو all للكل) مع تصفية اختيارية بالجالية أو المسجد أو المحافظة أو النوع أو المحاضر",
     run:p => { const r = qaActs(p); return { t:`${arCount(r.L.length, "نشاط", p.status === "all" ? {} : { adj:"جارٍ" })}${r.scope ? " · " + r.scope : ""}`, go:"acts", f:r.f }; } },
   { id:"expiring_approvals", d:"الموافقات التي تنتهي خلال الشهر القادم ولها أنشطة",
-    run:() => { const L = S.docs.filter(d => d.end && d.end >= TODAY && diffDays(TODAY, d.end) <= 30); return { t:`${arCount(L.length, "موافقة")} تنتهي خلال 30 يومًا`, s:L.slice(0, 6).map(d => `${d.no} (${d.comm || "—"}) ${fmt(d.end)}`).join("، "), go:"docs" }; } },
+    run:() => { const L = S.docs.filter(d => d.end && d.end >= TODAY && diffDays(TODAY, d.end) <= WARN_DAYS); return { t:`${arCount(L.length, "موافقة")} تنتهي خلال ${arCount(WARN_DAYS, "يوم", { acc:1 })}`, s:L.slice(0, 6).map(d => `${d.no} (${d.comm || "—"}) ${fmt(d.end)}`).join("، "), go:"docs" }; } },
   { id:"conflicts", d:"الأنشطة المتعارضة حاليًا",
     run:() => { const L = S.E.filter(e => e.now && e.cf.length); return { t:`${arCount(L.length, "نشاط")} في تعارض`, go:"acts", f:F0({ st:"cf" }) }; } },
   { id:"top_mosques", d:"أكثر المساجد نشاطًا", run:() => { const m = new Map(); S.E.filter(RUN).forEach(e => e.mosque && m.set(e.mosque, (m.get(e.mosque) || 0) + 1));

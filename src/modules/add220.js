@@ -68,10 +68,10 @@ function vExec(){
       ${exT("req_new", "طلبات جديدة", "gold")}${exT("req_open", "طلبات مفتوحة", "")}${exT("req_late", "متأخرة أكثر من 3 أيام", "bad")}${exT("req_done", "معتمدة", "ok")}${exT("req_rej", "مرفوضة", "")}
       ${exT("req_wait", "بانتظار الموافقة", "warn")}${exT("portal_pending", "طلبات البوابة المعلّقة", "warn")}</div>`);
   const perm = exSec(noCo ? "ex-w12" : "ex-w6", "الموافقات والتصاريح", "", `<div class="ex-ts">
-      ${exT("ap_valid", "موافقات سارية", "")}${exT("ap_soon", "موافقات تنتهي خلال 30 يومًا", "warn")}${exT("pm_need", "أنشطة تنتظر تصريحًا", "bad")}
+      ${exT("ap_valid", "موافقات سارية", "")}${exT("ap_soon", "موافقات تنتهي خلال 14 يومًا", "warn")}${exT("pm_need", "أنشطة تنتظر تصريحًا", "bad")}
       ${exT("pm_valid", "تصاريح سارية", "")}${exT("pm_soon", "تصاريح تنتهي خلال 14 يومًا", "warn")}</div>`);
   const acts = exSec("ex-w12", "الأنشطة", "بالحالة الفعلية المشتقة من التواريخ والموافقة", `${exBar([["قادمة", up, "t1"], ["جارية", run - exN("act_soon"), "ok"], ["تنتهي قريبًا", exN("act_soon"), "warn"], ["منتهية", end, "mute"], ["بلا تاريخ", nod, "bad"]])}
-      <div class="ex-ts ex-ts5">${exT("act_up", "قادمة", "")}${exT("act_run", "جارية", "")}${exT("act_soon", "تنتهي خلال 30 يومًا", "warn")}${exT("act_ended", "منتهية", "")}${exT("act_nodate", "بلا تاريخ", "bad")}</div>`);
+      <div class="ex-ts ex-ts5">${exT("act_up", "قادمة", "")}${exT("act_run", "جارية", "")}${exT("act_soon", "تنتهي خلال 14 يومًا", "warn")}${exT("act_ended", "منتهية", "")}${exT("act_nodate", "بلا تاريخ", "bad")}</div>`);
   const comms = exSec("ex-w6", "الجاليات والمنسقون", "", `<div class="ex-ts">
       ${exT("comm_n", "الجاليات", "")}${exT("comm_live", "جاليات لها نشاط جارٍ", "")}${exT("coord_active", "منسقون نشطون", "")}
       ${exT("comm_norep", "جاليات بلا تقرير منذ 60 يومًا", "warn")}${exT("rep_unseen", "تقارير لم تُقرأ", "gold")}</div>`);

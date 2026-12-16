@@ -24,6 +24,6 @@ rtCard = function(kind, x){ let h = _rtCard331(kind, x);
     .replace(/<summary>معاينة الرسالة<\/summary>/, () => { const k = kind === "update" ? rtKey(kind, x) : x.d.no; return `<summary>معاينة الرسالة ونسخها</summary><button type="button" class="btn btn-ghost" data-rtcopy="${esc(kind)}|${esc(k)}|0">نسخ نص الرسالة</button>`; });
   return h; };
 /* الدخول من «صندوق البوابة» أو إشعار تجديد: افتح البطاقة نفسها */
-document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest('[data-pin^="renew|"]'); if (t) { S.rtFocus = t.dataset.pin.split("|")[1]; const d = S.docs.find(x => x.no === S.rtFocus); if (d?.end && d.end < TODAY) S.rtTab = "expired"; else { S.rtTab = "soon"; const l = diffDays(TODAY, d?.end || TODAY); if (l > +S.renewDays) S.renewDays = l <= 30 ? 30 : 60; } } }, true);
+document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest('[data-pin^="renew|"]'); if (t) { S.rtFocus = t.dataset.pin.split("|")[1]; const d = S.docs.find(x => x.no === S.rtFocus); if (d?.end && d.end < TODAY) S.rtTab = "expired"; else S.rtTab = "soon"; } }, true);
 hookOn("afterRender:chain", function(v){ if (v !== "renew" || !S.rtFocus) return; const el = document.querySelector(`[data-rtno="${CSS.escape(S.rtFocus)}"]`); if (!el) return;
   el.scrollIntoView({ block:"center" }); setTimeout(() => { S.rtFocus = ""; el.classList.remove("rt-focus"); }, 6000); }, "add331:focus");

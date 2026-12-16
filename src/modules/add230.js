@@ -81,13 +81,13 @@ function wsDept(){ if (!S.admin && !isObserver()) return "";
   const E = S.E || [], run = E.filter(typeof RUN === "function" ? RUN : e => e.live).length;
   const open = (S.tasks || []).filter(t => typeof TK_OPEN !== "undefined" && TK_OPEN.includes(t.status)), late = open.filter(t => t.due && t.due < TODAY);
   const reqs = (S.reqs || []).filter(r => !["معتمد", "مرفوض"].includes(r.status)).length;
-  const docs = (S.docs || []).filter(d => d.no && wsIn(d.end, 30) && E.some(e => e.doc === d.no && e.live && !lcOn(e))).length;
+  const docs = (S.docs || []).filter(d => d.no && wsIn(d.end, WARN_DAYS) && E.some(e => e.doc === d.no && e.live && !lcOn(e))).length;
   const crit = (typeof RD !== "undefined" && RD.loaded ? RD.list.filter(r => r.prio === "حرج").length : null);
   const by = {}; late.forEach(t => { by[t.assignee] = (by[t.assignee] || 0) + 1; });
   const who = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 3);
   const kp = (n, l, go, k) => `<button type="button" class="ws-k ${k || ""}" data-wsopen="${go}"><b class="num">${n}</b><span>${l}</span></button>`;
   return `<section class="panel ws-dept" aria-label="حالة القسم"><div class="ws-h"><div><h3>حالة القسم</h3><span class="ws-sum">صورة سريعة لما يجري في القسم الآن</span></div></div>
-    <div class="ws-kg">${kp(run, "نشاط جارٍ", "acts")}${kp(open.length, "مهمة مفتوحة", "tasks")}${kp(late.length, "مهمة متأخرة", "tasks", late.length ? "bad" : "")}${kp(reqs, "طلب منسق مفتوح", "inbox", reqs ? "warn" : "")}${kp(docs, "موافقة تنتهي خلال 30 يومًا", "docs", docs ? "warn" : "")}${crit == null ? "" : kp(crit, "حالة حرجة في الرادار", "radar", crit ? "bad" : "")}</div>
+    <div class="ws-kg">${kp(run, "نشاط جارٍ", "acts")}${kp(open.length, "مهمة مفتوحة", "tasks")}${kp(late.length, "مهمة متأخرة", "tasks", late.length ? "bad" : "")}${kp(reqs, "طلب منسق مفتوح", "inbox", reqs ? "warn" : "")}${kp(docs, "موافقة تنتهي خلال 14 يومًا", "docs", docs ? "warn" : "")}${crit == null ? "" : kp(crit, "حالة حرجة في الرادار", "radar", crit ? "bad" : "")}</div>
     ${who.length ? `<div class="ws-who"><span class="ws-rl">أكثر التأخير لدى</span>${who.map(([u, n]) => `<span class="chip">${esc(pname(u))} <b class="num">${n}</b></span>`).join("")}</div>` : ""}</section>`; }
 
 /* ---- ترتيب الرئيسية: ماذا عليّ اليوم ← إحاطة اليوم ← الاختصارات ← حالة القسم ← بقية الرئيسية كما هي ---- */
