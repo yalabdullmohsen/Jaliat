@@ -17,7 +17,7 @@ function load(approvals, today = "2026-11-29") {
     daysTxt: a => (a.days || []).map(d => ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"][d]).join("، "),
     kwYmd: ms => new Date(ms + 108e5).toISOString().slice(0, 10), $: () => null, document: { addEventListener: (t, f) => (L[t] = L[t] || []).push(f) },
   };
-  vm.runInNewContext(REN + code + ";this.apState = apState;this.apDue = apDue;this.apActs = apActs;", ctx); const shown = []; ctx.sheet = (t, b) => shown.push({ t, b });
+  vm.runInNewContext(REN + code + ";this.apState = apState;this.apDue = apDue;this.apActs = apActs;this.rnAny = rnAny;", ctx); const shown = []; ctx.sheet = (t, b) => shown.push({ t, b });
   return { ctx, shown, L };
 }
 const A = [{ no: "2611-6148", subj: "درس أسبوعي للجالية", start: "2026-06-01", end: "2026-12-04", answer: null,
@@ -65,7 +65,9 @@ test("v391: التجديد مرتبط بالتصاريح: المغطّى لا ي
   const b = { end: "2026-12-01", due: true, rend: "2026-12-01", acts: [{ mosque: "أ", due: false }, { mosque: "ب", due: true }] };
   assert.deepEqual([...ctx.apActs(b)].map(x => x.mosque), ["ب"]);
   assert.equal(ctx.apDue({ end: "2026-12-13" }), true, "v399: أسبوعان قبل النهاية"); assert.equal(ctx.apDue({ end: "2026-12-14" }), false, "v399: لا أكثر من أسبوعين"); assert.equal(ctx.apDue({ end: "2027-06-01" }), false);
-  assert.match(html, /\(apDue\(a\)\?"":" disabled"\)/, "v402: ما لم يحن تجديده في القائمة غير قابل للاختيار");
+  assert.match(html, /\(I\.approvals\|\|\[\]\)\.filter\(apDue\)\.sort/, "v407: القائمة لما حان تجديده وحده"); assert.doesNotMatch(html, /data-rnw/, "v407: لا زر تجديد معطّلًا قبل الموعد");
+  ctx.I.approvals = [{ no: "8", end: "2026-12-14", answer: null, acts: [] }]; assert.equal(ctx.rnBox("8"), "", "v407: بقي 15 يومًا: لا يظهر شيء"); assert.equal(ctx.rnAny(), false);
+  ctx.I.approvals[0].end = "2026-12-13"; assert.match(ctx.rnBox("8"), /data-ra="نعم"/, "v407: بقي 14 يومًا: يظهر"); assert.equal(ctx.rnAny(), true);
 });
 test("v395: محاضرة ليوم واحد انتهت وموافقتها سارية: تظهر في التفاصيل ولا يُطلب تجديدها", () => {
   const { ctx, shown } = load([{ no: "9", end: "2027-01-01", due: true, rend: "2027-01-01", acts: [{ id: "x1", type: "محاضرة دينية", mosque: "عبيد", due: true }] }]);

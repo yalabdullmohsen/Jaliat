@@ -60,8 +60,6 @@ if (typeof window !== "undefined" && typeof draw === "function") {
     const ps = $("pn-s"); ps.setAttribute("aria-label", _t("بحث")); ps.querySelector("span").textContent = _t("ابحث برقم أو اسم"); ps.hidden = !S_; };
   const _vMe = vMe; vMe = function () { return tab === "permits" ? vPermits() : _vMe(); };
 
-  /* زر «تجديد» غير المتاح: الضغط يعرض السبب كاملًا مكانه */
-  document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-rnw]");if(!b)return;ev.preventDefault();ev.stopPropagation();const a=rnA(b.dataset.rnw),s=b.parentNode.querySelector(".sub");if(a&&s)s.textContent=rnWhy(a)},true);
   /* ===== التصاريح ===== */
   const pmFallback = () => (I.permits || []).map(p => { const a = (I.acts || []).find(x => x.id === p.act); return { id: p.id, no: p.no, act: p.act, kind: (a && a.type) || "درس ديني", place: p.mosque, topic: p.topic, sheikh: p.sheikh, date: p.date, time: p.time, until: p.until }; });
   function pmLoad() { if (V.pm) return; V.pm = pmFallback(); rpc("portal_me_permits", { p_s: S_ }).then(j => { if (j && j.ok) { V.pm = j.permits || []; V.pmPend = j.pending || []; V.pmFull = true; staleOk("permits"); if (tab === "permits" || tab === "home") redraw(); const c = PN.parse(location.hash); if (c && c.kind === "renew" && $("sh")) openDetail(c); } else staleSet("permits", j && j.msg, () => { V.pm = null; }); }).catch(x => staleSet("permits", x, () => { V.pm = null; })); }
