@@ -91,3 +91,13 @@ test("الربط: النظام (ثلاث طبقات) والبوابة يمران
     for (const l of fs.readdirSync(path.join(ROOT, "portal-i18n"))) assert.ok(JSON.parse(fs.readFileSync(path.join(ROOT, "portal-i18n", l), "utf8"))[k], l + ": " + k); }
   assert.doesNotMatch(lib.replace(/\/\*[\s\S]*?\*\//g, ""), /https?:\/\/(?!schemas\.)|import\s|require\(/, "لا مكتبة ولا عنوان خارجي");
 });
+
+// Missing input must return the documented empty-file result, not throw TypeError.
+test("missing attachment is rejected consistently", async () => {
+  for (const file of [null, undefined]) {
+    const r = await U.check(file, { strict:true });
+    assert.equal(r.ok, false); assert.equal(r.code, "empty");
+    const batch = await U.checkAll([file], { strict:true });
+    assert.equal(batch.ok.length, 0); assert.equal(batch.bad.length, 1);
+  }
+});
