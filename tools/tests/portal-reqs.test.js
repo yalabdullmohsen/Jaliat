@@ -16,7 +16,6 @@ test("الحالة الموحّدة لكل نوع", () => {
   assert.deepEqual(PR.pill({ k: "profile", st: "w" }), ["قيد المراجعة", null, "w"]);
   assert.deepEqual(PR.pill({ k: "creport", st: "w" }), ["بانتظار اطّلاع القسم", null, "w"]);
   assert.deepEqual(PR.pill({ k: "renew", st: "ok", no: 41 }), ["أُحيل إلى الطلب {0}", 41, ""]);
-  assert.deepEqual(PR.pill({ k: "sreport", st: "note" }), ["ملاحظة من القسم", null, "w"]);
   assert.deepEqual(PR.pill({ k: "profile", st: "no" }), ["مرفوض", null, "no"]);
   assert.deepEqual(PR.pill({ k: "profile", st: "mu" }), ["ملغى", null, "mu"]);
   assert.equal(PR.pending([{ st: "w" }, { st: "ok" }, { st: "w" }]), 2);
@@ -32,7 +31,7 @@ test("التحميل: الفشل يظهر شريط «غير محدّث» ولا 
   const S = rd("portal-reqs.js");
   assert.match(S, /catch \(x\) \{ staleSet\("reqs", x/);
   assert.match(S, /setInterval\(\(\) => \{ if \(S_ && !document\.hidden && tab === "home"\) load\(true\); \}, 60e3\)/);
-  assert.match(rd("portal.html"), /<script src="portal-reqs\.js\?v=5"><\/script>/);
+  assert.match(rd("portal.html"), /<script src="portal-reqs\.js\?v=6"><\/script>/);
   assert.match(rd("tools/check-portal-i18n.py"), /'portal-reqs\.js'/);
 });
 

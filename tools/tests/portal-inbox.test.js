@@ -12,20 +12,20 @@ const it = (k, at, o = {}) => ({ k, id: k + at + (o.pk || ""), at: at + "T08:00:
 
 test("الترتيب: الموافقة المنتهية أو القريبة أولًا، ثم الأقدم انتظارًا، والتقارير بعد الطلبات", () => {
   const L = PIN.rank([
-    it("sreport", "2026-11-01"),
+    it("creport", "2026-11-01"),
     it("signup", "2026-11-30"),
     it("renew", "2026-11-28", { due: "2026-12-05" }),
     it("profile", "2026-11-20", { pk: "p2" }),
   ], T);
-  assert.deepEqual(L.map(x => x.k), ["renew", "profile", "sreport", "signup"]);
+  assert.deepEqual(L.map(x => x.k), ["renew", "profile", "creport", "signup"]);
   assert.equal(L[0].score, 92, "تنتهي بعد 4 أيام");
   assert.equal(L[1].age, 11);
 });
 
 test("التكرار: طلبان معلّقان من النوع نفسه للشخص نفسه، والتقارير لا تُعد تكرارًا", () => {
-  const L = PIN.rank([it("profile", "2026-11-29"), it("profile", "2026-11-30"), it("sreport", "2026-11-29"), it("sreport", "2026-11-30")], T);
+  const L = PIN.rank([it("profile", "2026-11-29"), it("profile", "2026-11-30"), it("creport", "2026-11-29"), it("creport", "2026-11-30")], T);
   assert.equal(L.filter(x => x.k === "profile" && x.dup).length, 2);
-  assert.equal(L.filter(x => x.k === "sreport" && x.dup).length, 0);
+  assert.equal(L.filter(x => x.k === "creport" && x.dup).length, 0);
 });
 
 test("التعارض: حساب وتحديث للشخص نفسه، و«تجديد» مع «إيقاف» من الجالية نفسها", () => {
@@ -48,7 +48,7 @@ test("كل نوع يفتح شاشة اعتماده القائمة", () => {
   assert.deepEqual(PIN.link({ k: "profile" }), { pvt: "upd" });
   assert.deepEqual(PIN.link({ k: "request", id: "u1" }), { open: "#req:u1" });
   assert.deepEqual(PIN.link({ k: "renew" }), { go: "renew" });
-  assert.deepEqual(PIN.link({ k: "sreport" }), { pvt: "sermr" });
+  assert.deepEqual(PIN.link({ k: "creport" }), { pvt: "reps" });
   assert.deepEqual(PIN.link({ k: "creport" }), { pvt: "reps" });
 });
 

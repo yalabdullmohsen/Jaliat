@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 const html = fs.readFileSync(require.resolve("../../portal.html"), "utf8");
 const ARN = new Function(html.slice(html.indexOf("/* JL-ARN-START"), html.indexOf("/* JL-ARN-END */")) + ";return ARN")(); /* v247: صياغة العدد العربية في _t */
-const code = html.slice(html.indexOf("/* JL-APD (طلب يوسف"), html.indexOf("</script><script src=\"portal-sreport.js"));
+const code = html.slice(html.indexOf("/* JL-APD (طلب يوسف"), html.indexOf("</script><script src=\"portal-nav.js"));
 const REN = html.slice(html.indexOf("/* v395: نشاط ليوم واحد"), html.indexOf("function vHome(){")); /* v391: حالة التجديد من التصاريح */
 
 function load(approvals, today = "2026-11-29") {

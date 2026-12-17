@@ -4,6 +4,7 @@
   "description": "بوابة المنسقين والخطباء — منظومة إنجاز",
   "lang": "ar",
   "dir": "rtl",
+  "id": "/portal.html",
   "start_url": "portal.html",
   "scope": "./",
   "display": "standalone",

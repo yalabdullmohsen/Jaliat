@@ -7,7 +7,6 @@ const pvInbox194 = () => { const n = (f, d) => { try { return f() || 0; } catch 
     { k:"sign", ic:"i-users", t:"طلبات حساب جديد", s:"منسق أو شيخ طلب دخول البوابة، وافق أو ارفض", n:n(() => (S.psign || []).filter(g => g.status === "pending").length) },
     { k:"upd", ic:"i-edit", t:"طلبات تحديث بيانات", s:"المنسق عدّل بيانات جاليته أو فريقه، راجع ووافق", n:n(() => (S.pupd || []).filter(q => q.status === "pending").length) },
     { k:"srec", ic:"i-mic", t:"تسجيلات خطب ودروس جديدة", s:"استمع واطّلع، والترجمة العربية جاهزة", n:n(() => (S.srecs || []).filter(r => !r.reviewed_at).length) },
-    { k:"sermr", ic:"i-doc", t:"تقارير خطب جديدة", s:"تقرير المنسق عن خطبة الجمعة، أبدِ رأيك", n:n(() => (S.srp?.rows || []).filter(r => r.status === "جديد").length) },
     { k:"reps", ic:"i-doc", t:"تقارير المنسقين الشهرية", s:"تقارير لم تُقرأ بعد", n:n(() => (S.creps || []).filter(r => !r.seen_at).length) },
   ]; };
 const pvInboxCard194 = L => { const P = L.filter(x => x.n > 0), tot = P.reduce((a, x) => a + x.n, 0);

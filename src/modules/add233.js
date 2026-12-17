@@ -6,7 +6,7 @@ const CR_JOBS = { "jaliyat-daily-backup":"النسخة الاحتياطية ال
   "jaliyat-notif-maintain":"صيانة الإشعارات", "jaliyat-ops-retention":"احتفاظ سجلات التشغيل", "jaliyat-ops-summary":"ملخص التشغيل اليومي",
   "jaliyat-section-alert":"تنبيه الأقسام", "jaliyat-tasks-daily":"متابعة المهام اليومية", "jaliyat-weekly-digest":"الموجز الأسبوعي",
   "jaliyat-ai-retention":"تنظيف ذاكرة المساعد", "jaliyat-client-errors-retention":"تنظيف أخطاء المتصفح", "monthly-report":"التقرير الشهري",
-  "portal-expiry-push":"تنبيه انتهاء التصاريح", "portal-sermon-window-push":"نافذة رفع الخطب", "portal-sreport-remind":"تذكير تقارير الخطب",
+  "portal-expiry-push":"تنبيه انتهاء التصاريح", "portal-sermon-window-push":"نافذة رفع الخطب",
   "portal-topic-push":"موضوع الخطبة الأسبوعي", "sermon-watch":"مراقبة الخطب" };
 const CR_INTEG = { "counter-ingest":{ t:"استقبال الكاونتر", h:72 }, "ipc-forward":{ t:"التحويل للجنة التعريف (IPC)", h:72 }, "watheqa-sync":{ t:"مزامنة وثيقة", h:48 } };
 const crJob = n => CR_JOBS[n] || n || "—";

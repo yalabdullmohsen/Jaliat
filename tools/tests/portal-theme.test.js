@@ -45,7 +45,7 @@ test("التطبيق قبل الرسم: السكربت في الرأس قبل ك
   assert.equal((html.match(/<meta name="theme-color"/g) || []).length, 1);
   assert.doesNotMatch(html, /prefers-color-scheme:\s*dark\)\s*\{\s*:root\{/, "لا @media داكن مباشر في البوابة");
   assert.match(html, /:root\[data-theme="dark"\]\{--bg:#0C1411/, "v251: مطابقة --color-bg الداكن في tokens.css");
-  for (const f of ["portal-sreport.css", "brand/portal-clean.css"]) assert.doesNotMatch(fs.readFileSync(require.resolve("../../" + f), "utf8"), /prefers-color-scheme/, f);
+  for (const f of ["brand/portal-clean.css"]) assert.doesNotMatch(fs.readFileSync(require.resolve("../../" + f), "utf8"), /prefers-color-scheme/, f);
   const ui = fs.readFileSync(require.resolve("../../brand/ui.css"), "utf8");
   assert.match(ui, /@media \(prefers-color-scheme:dark\)\{:root:not\(\[data-theme="light"\]\)\{/, "النهاري المختار يمنع داكن الجهاز");
   assert.match(ui, /:root\[data-theme="dark"\]\{/, "الليلي المختار يُفرض على جهاز نهاري");

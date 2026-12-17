@@ -3,7 +3,7 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const rd = p => fs.readFileSync(require.resolve("../../" + p), "utf8");
-const HTML = rd("portal.html"), CAL = rd("portal-cal.js"), NAV = rd("portal-nav.js"), SR = rd("portal-sreport.js");
+const HTML = rd("portal.html"), CAL = rd("portal-cal.js"), NAV = rd("portal-nav.js");
 const MSG = "تعذّر تحديث بعض البيانات، والمعروض آخر نسخة وصلتك.";
 
 function helpers(S_ = "token") {
@@ -34,13 +34,13 @@ test("فشل التحديث يُسجَّل ويظهر شريط مترجم مع �
 });
 
 test("لا تحديث في الخلفية يبتلع الخطأ: التقويم والتصاريح وتقاريري والتسجيلات والرئيسية وportal_me", () => {
-  for (const [f, s] of [["portal-cal.js", CAL], ["portal-nav.js", NAV], ["portal-sreport.js", SR]]) {
+  for (const [f, s] of [["portal-cal.js", CAL], ["portal-nav.js", NAV]]) {
     assert.doesNotMatch(s, /\.catch\(\(\) => \{\}\)/, f);
     assert.match(s, /staleSet\("/, f);
   }
   assert.doesNotMatch(HTML, /portal_me_sermons[^\n]*?\.catch\(\(\)=>\{\}\)/);
   assert.doesNotMatch(HTML, /catch\(_\)\{SERMS=\[\]\}|catch\(_\)\{HX=|rpc\("portal_me",\{p_s:S_\}\);if\(j\.ok\)I=j\}catch\(_\)\{\}/);
-  for (const k of ['"cal"', '"permits"', '"sreports"', '"serm"', '"home"', '"me"']) assert.ok((HTML + CAL + NAV + SR).includes("staleSet(" + k), k);
+  for (const k of ['"cal"', '"permits"', '"serm"', '"home"', '"me"']) assert.ok((HTML + CAL + NAV).includes("staleSet(" + k), k);
   assert.match(HTML, /staleShow\(\);window\.scrollTo\(0,0\)\}/, "الشريط يبقى بعد إعادة الرسم");
 });
 

@@ -7,7 +7,7 @@
    المنطق الصرف بين العلامتين يُختبر في tools/tests/portal-inbox.test.js */
 /*PIN>*/
 const PIN = {
-  KIND: { signup:"طلب حساب", profile:"تحديث بيانات", request:"طلب", renew:"تجديد موافقة", sreport:"تقرير خطبة", creport:"تقرير شهري", pin:"نسيت الرقم السري", tell:"قرار لم يُبلَّغ صاحبه" },
+  KIND: { signup:"طلب حساب", profile:"تحديث بيانات", request:"طلب", renew:"تجديد موافقة", creport:"تقرير شهري", pin:"نسيت الرقم السري", tell:"قرار لم يُبلَّغ صاحبه" },
   FIELD: { name:"الاسم", phone:"الهاتف", civil:"الرقم المدني", iban:"الآيبان" },
   /* أنواع الطلبات العامة المتعارضة إذا جاءت من الجالية نفسها معًا */
   CLASH: [["تجديد", "إيقاف"], ["تعديل", "إيقاف"], ["جديد", "إيقاف"]],
@@ -19,7 +19,7 @@ const PIN = {
     if (x.k === "renew") { const d = x.due ? PIN.days(today, x.due) : 99; return d <= 0 ? 100 : d <= 14 ? 92 : d <= 30 ? 75 : 45; }
     if (x.k === "pin") return 90;   /* صاحبه لا يستطيع الدخول حتى يصله الرقم */
     const a = PIN.age(x, today);
-    if (x.k === "sreport" || x.k === "creport") return Math.min(55, 20 + a * 2);
+    if (x.k === "creport") return Math.min(55, 20 + a * 2);
     return a >= 7 ? 85 : a >= 3 ? 65 : 35 + a * 8;
   },
   /* التكرار: أكثر من طلب معلّق من النوع نفسه للشخص نفسه (أو الجالية نفسها لنوع الطلب نفسه).
@@ -35,7 +35,7 @@ const PIN = {
     const out = new Map(L.map(x => [x, { dup:false, clash:"" }]));
     const key = x => x.k === "request" ? `${x.k}|${x.comm}|${x.sum?.kind || ""}` : x.k === "renew" ? `${x.k}|${x.sum?.doc || x.pk}` : `${x.k}|${x.pk}`;
     const by = {}; for (const x of L) (by[key(x)] = by[key(x)] || []).push(x);
-    for (const g of Object.values(by)) if (g.length > 1 && !["sreport", "creport"].includes(g[0].k)) g.forEach(x => { out.get(x).dup = PIN.dupTx(x, g.length); });
+    for (const g of Object.values(by)) if (g.length > 1 && g[0].k !== "creport") g.forEach(x => { out.get(x).dup = PIN.dupTx(x, g.length); });
     for (const x of L) for (const y of L) { if (x === y) continue;
       if (x.k === "signup" && y.k === "profile" && x.pk === y.pk) { out.get(x).clash = out.get(y).clash = "طلب حساب وتحديث بيانات للشخص نفسه"; }
       if (x.k === "request" && y.k === "request" && x.comm === y.comm && PIN.CLASH.some(([a, b]) => x.sum?.kind === a && y.sum?.kind === b)) { out.get(x).clash = out.get(y).clash = `«${x.sum.kind}» و«${y.sum.kind}» من الجالية نفسها`; }
@@ -50,12 +50,11 @@ const PIN = {
     if (x.k === "signup") return s.kind === "sheikh" ? "شيخ/خطيب" + (s.lang ? ` · ${s.lang}` : "") : s.kind === "coord" ? "منسق مسجّل لدى القسم" : "منسق ونائبه" + (s.new_comm ? " · جالية جديدة" : "");
     if (x.k === "request") return [s.kind, s.subj, s.status].filter(Boolean).join(" · ");
     if (x.k === "renew") return `الموافقة ${s.doc}` + (s.end ? ` · تنتهي ${fmt(s.end)}` : "");
-    if (x.k === "sreport") return [s.kind, s.khatib, s.mosque, s.day].filter(Boolean).join(" · ");
     if (x.k === "creport") return `الفترة ${s.period || ""}`;
     if (x.k === "pin") return (s.role === "شيخ" ? "شيخ/خطيب" : s.role === "نائب" ? "نائب المنسق" : "منسق") + (s.ready ? " · يطلب رقمًا سريًا جديدًا" : " · لم يفعّل حسابه بعد");
     return ""; },
   /* إلى شاشة الاعتماد القائمة */
-  link(x) { return { signup:{ pvt:"sign" }, profile:{ pvt:"upd" }, sreport:{ pvt:"sermr" }, creport:{ pvt:"reps" }, request:{ open:"#req:" + x.id }, renew:{ go:"renew" }, pin:{ pinset:x.aid } }[x.k] || {}; },
+  link(x) { return { signup:{ pvt:"sign" }, profile:{ pvt:"upd" }, creport:{ pvt:"reps" }, request:{ open:"#req:" + x.id }, renew:{ go:"renew" }, pin:{ pinset:x.aid } }[x.k] || {}; },
   counts(L) { const c = {}; for (const x of L || []) c[x.k] = (c[x.k] || 0) + 1; return c; },
 };
 if (typeof module !== "undefined") module.exports = PIN;

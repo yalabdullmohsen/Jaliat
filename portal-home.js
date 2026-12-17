@@ -90,22 +90,35 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
   }
   /* ===== (14/12/2026) خدمات البوابة: كل المعاملات في مكان واحد، بضغطة تفتح المعاملة نفسها ===== */
   function svcCard() {
-    const S = [["new", "", "جديد", "نشاط جديد"], rnAny() ? ["new", "", "تجديد", "تجديد موافقة"] : null, NOFRI() ? null : ["new", "", "استبدال", "استبدال خطيب"], ["new", "", "نشاط غير مسجل", "تسجيل نشاط غير مسجل"], ["new", "", "قاعة", "حجز قاعة"],
-      ["acts", "", "", "تعديل أو إيقاف نشاط"], NOFRI() ? null : ["msg", "serm", "", "تسجيل خطبة أو درس"], ["me", "acc", "#rl", "رابط تسجيل للخطيب"], NOFRI() ? null : ["msg", "rep", "", "تقرير الخطبة"], ["msg", "ask", "", "مراسلة القسم"], ["me", "", "", "تحديث بياناتي"]].filter(Boolean);
+    const S = SH() ? [["msg", "serm", "", "تسجيل خطبة أو درس"], ["permits", "", "", "تصاريحي"], ["acts", "", "", "أنشطتي"], ["me", "", "", "تحديث بياناتي"]].filter(Boolean) : [["new", "", "جديد", "نشاط جديد"], rnAny() ? ["new", "", "تجديد", "تجديد موافقة"] : null, NOFRI() ? null : ["new", "", "استبدال", "استبدال خطيب"], ["new", "", "نشاط غير مسجل", "تسجيل نشاط غير مسجل"], ["new", "", "قاعة", "حجز قاعة"],
+      ["acts", "", "", "تعديل أو إيقاف نشاط"], NOFRI() ? null : ["msg", "serm", "", "تسجيل خطبة أو درس"], ["me", "acc", "#rl", "رابط تسجيل للخطيب"], ["msg", "ask", "", "مراسلة القسم"], ["me", "", "", "تحديث بياناتي"]].filter(Boolean);
     return '<section class="card ph-svc" aria-labelledby="ph-svc-h"><div class="ph-hd"><h2 id="ph-svc-h">' + _t("خدمات البوابة") + '</h2></div><div class="ph-svc-g">' +
-      S.map(([tb, sb, k, t]) => '<button type="button" class="ph-svc-b" data-tab="' + tb + '"' + (sb ? ' data-sub="' + sb + '"' : '') + (k === "#rl" ? ' data-rlgo="1"' : k ? ' data-svk="' + e(k) + '"' : '') + '>' + _t(t) + '</button>').join("") + '</div></section>';
+      S.map(([tb, sb, k, t]) => '<button type="button" class="ph-svc-b" data-tab="' + tb + '"' + (sb ? ' data-sub="' + sb + '"' : '') + (k === "#rl" ? ' data-rlgo="1"' : k ? ' data-svk="' + e(k) + '"' : '') + '>' + _t(t) + '</button>').join("") + (standalone ? "" : '<button type="button" class="ph-svc-b" data-inst>' + _t("تثبيت البوابة كتطبيق") + '</button>') + '</div></section>';
   }
+  /* ===== v409: تثبيت البوابة تطبيقًا مستقلًا: أندرويد بضغطة، وآيفون بخطوات سفاري (أبل لا تسمح بالتثبيت من الزر) ===== */
+  let INST = null;
+  addEventListener("beforeinstallprompt", ev => { ev.preventDefault(); INST = ev; }); addEventListener("appinstalled", () => { INST = null; LS.s("inst", "1"); document.querySelectorAll(".ph-inst").forEach(x => x.remove()); });
+  const instT = () => _t(SH() ? "تثبيت البوابة كتطبيق" : "ثبّت البوابة على جوالك وفعّل الإشعارات");
+  /* من ثبّتها يرى بعدها بطاقة تفعيل الإشعارات في المكان نفسه (الإشعارات للمنسق ونائبه، لا للخطيب) */
+  const instCard = () => standalone || LS.g("inst") === "1" ? SH() || !pushCard() ? "" : '<div style="margin-bottom:14px">' + pushCard() + '</div>' : '<div class="card note-card ph-inst"><img src="brand/bawaba-192.png" alt="" width="40" height="40"><div class="tx"><b>' + instT() + '</b><span>' + _t("أيقونة على شاشة جوالك تفتح البوابة مباشرة.") + '</span></div><button type="button" class="btn p sm" data-inst>' + _t("تثبيت") + '</button><button type="button" class="ph-ix" data-instx aria-label="' + e(_t("إغلاق")) + '">×</button></div>';
+  document.addEventListener("click", async ev => { const c = ev.target.closest && ev.target.closest("[data-inst],[data-instx]"); if (!c) return;
+    if (c.dataset.instx !== undefined) { LS.s("inst", "1"); return c.closest(".ph-inst").remove(); }
+    if (INST) { const p = INST; INST = null; await p.prompt(); return; }
+    const H = iOS ? HLP_I : /Android/.test(navigator.userAgent) ? HLP_A : HLP_I + HLP_A;
+    sheet(instT(), '<div class="hcard">' + (SH() ? H.replace(/<li>(?:(?!<li>)[\s\S])*<\/li><\/ol>/g, "</ol>") : H + HLP_N) + '</div>'); });
   document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-svk]"); if (b) kind = b.dataset.svk; }, true);
   /* v343: «رابط تسجيل للخطيب» يفتح نموذج الرابط مباشرة في «حسابي» */
   document.addEventListener("click", ev => { if (!(ev.target.closest && ev.target.closest("[data-rlgo]"))) return; RLO = true;
     const go = () => { const d = document.querySelector("[data-rldet]"); if (d) { d.open = true; const sec = d.previousElementSibling || d; scrollTo(0, sec.getBoundingClientRect().top + scrollY - 70); } }; setTimeout(go, 150); setTimeout(go, 700); }, true);
   const _vHome = vHome;
   vHome = function () {
-    let h = _vHome(); if (SH() || RO() || !I) return h;
+    let h = _vHome(); if (RO() || !I) return h;
+    /* v409 (طلب منسق عبر يوسف 17/12/2026): خدمات البوابة للخطباء والمشايخ أيضًا */
+    if (SH()) { const i = h.indexOf('<div class="sec"><h2>تصاريحي</h2></div>'); return i < 0 ? h + svcCard() : h.slice(0, i) + instCard() + svcCard() + h.slice(i); }
     const a = h.indexOf('<div class="sec"><h2>أنشطة تقترب نهاية موافقتها</h2></div>');
     if (a >= 0) { const n = h.indexOf('عند اختيار «تجديد»', a), z = n >= 0 ? h.indexOf("</p>", n) + 4 : -1; if (z > a) h = h.slice(0, a) + h.slice(z); }
     h = h.replace(/<div class="card note-card pn-soon"[\s\S]*?data-rt="permits">[^<]*<\/button><\/div>/, "");
-    const i = h.indexOf('<div class="stats">'); return i < 0 ? todoCard() + svcCard() + h : h.slice(0, i) + todoCard() + svcCard() + h.slice(i);
+    const i = h.indexOf('<div class="stats">'); return i < 0 ? todoCard() + instCard() + svcCard() + h : h.slice(0, i) + todoCard() + instCard() + svcCard() + h.slice(i);
   };
 
   /* ===== 2) طلب جديد: مسودة، ونسخ من نشاط سابق، وتحقق فوري ===== */
