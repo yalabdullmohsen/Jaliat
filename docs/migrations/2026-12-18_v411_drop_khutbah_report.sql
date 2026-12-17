@@ -1,3 +1,4 @@
+-- الحالة: طُبّق في 18/12/2026 بموافقة يوسف.
 -- حذف تقرير الخطبة الملغى من القاعدة: الجدول الفارغ sermon_reports و20 دالة. بموافقة يوسف الصريحة 18/12/2026.
 -- بلا CASCADE: يتوقف الحذف إن وُجد فيه صف أو اعتمد عليه شيء. الاسترجاع: 2026-12-18_v411_drop_khutbah_report.down.sql
 do $chk$ begin if exists (select 1 from public.sermon_reports) then raise exception 'الجدول ليس فارغًا'; end if; end $chk$;

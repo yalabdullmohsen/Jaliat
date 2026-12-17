@@ -8,7 +8,6 @@
 | تحديث بياناتي | `portal_profile_requests` ← `staff_profile_decide` | نعم: الآن عبر المحفّز `pa_person_sync` | `portal_profile` |
 | طلب عبر البوابة (جديد، تجديد، إيقاف…) | `requests` (`data.src = portal`، `data.by`) | نعم، والحالة ورحلة الطلب تعود للبوابة (`portal_me`، `portal_me_journey`) | `request_new` + realtime على `requests` |
 | رد التجديد (نستمر / لا) | `renew_answers` (سطر لكل موافقة) | يظهر في «التجديد»، ويُعدّ منجزًا متى وُجد له طلب `renew_of` | `renew_answer` |
-| تقرير خطبة/نشاط | `sermon_reports` ← `staff_sreport_review` | نعم، الحالة والملاحظة | كان بلا إشعار؛ الآن `sermon_report` |
 | التقرير الشهري | `coord_reports` (`seen_at`) | الاطلاع فقط | `coord_report` |
 | التصاريح والموافقات | `permits` و`refs.docs` و`watheqa_docs` (قراءة للبوابة) | من القسم إلى البوابة فقط | — |
 | الخطباء والآيبان | `khatibs.data` (pid/pri/pph، bid/bak/bph) و`khatib_bank` (cid/name/iban) | — | — |
