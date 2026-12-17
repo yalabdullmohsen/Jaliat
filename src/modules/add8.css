@@ -16,11 +16,11 @@ b,strong{font-weight:600}
 /* top bar: quiet, one strong action */
 .top{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.2) blur(8px);border-bottom:1px solid var(--line);box-shadow:none}
 .top .btn:not(.btn-primary),.top .finder{background:var(--surface);border:1px solid var(--line);box-shadow:none}
-.top .ocr-btn,.top .btn.ocr-btn{background:var(--surface);color:var(--ink)}
+
 .finder{border-radius:10px}
 
 /* surfaces */
-.panel,.kpi,.card,.mw,.wq-tile,.wo-i,.hl-i,.ws-i,.mw-c,.mw-i,.wq-i,.tk,.rq,.dc,.rc,.lt,.hall-c,.sp-i,.wf-s{box-shadow:none!important;border-color:var(--line)}
+.panel,.kpi,.card,.mw,.wq-tile,.wo-i,.hl-i,.ws-i,.mw-c,.mw-i,.wq-i,.tk,.rq,.dc,.rc,.lt,.hall-c{box-shadow:none!important;border-color:var(--line)}
 .panel{border-radius:14px}
 .panel-h{border-bottom:1px solid var(--line)}
 .kpi{border-top:0;border-inline-start:3px solid var(--k,var(--primary));padding:14px 16px}

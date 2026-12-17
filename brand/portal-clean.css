@@ -11,7 +11,7 @@ h1,h2,.sec h2,.sec-h,.bar-t b{font-weight:700;letter-spacing:-.005em}
 
 /* البطاقات والأزرار */
 .card{border-radius:18px}
-.btn.p,.btn.primary{box-shadow:0 8px 18px -10px color-mix(in srgb,var(--g) 70%,transparent)!important}
+.btn.p{box-shadow:0 8px 18px -10px color-mix(in srgb,var(--g) 70%,transparent)!important}
 
 /* أقل شرح: الملاحظات الإرشادية الطويلة تُخفى أو تُختصر لسطر */
 p.note,.sec>.note{display:none}
@@ -31,4 +31,4 @@ p.note,.sec>.note{display:none}
 .pl-d{margin:0;display:grid;gap:4px}.pl-d>div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;font-size:14px}.pl-d dt{color:var(--mu)}.pl-d dd{margin:0;overflow-wrap:anywhere}
 .pl-w{background:var(--ws);color:var(--w);border-radius:10px;padding:9px 12px;display:grid;gap:2px;font-size:13.5px}
 .pl-pm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:10px}.pl-pm .tx{flex:1 1 150px;min-width:0;display:grid;font-size:13.5px}.pl-pm a.btn{text-decoration:none}.pl-pm .btn{flex:0 0 auto;width:auto;min-height:40px}
-.pl-old>summary,.pl-off>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px}.pl-old>summary{font-size:13.5px;color:var(--mu)}.pl-old .pl-pm{padding-block:8px}.pl-m{font-size:14px;color:var(--mu);margin:14px 4px 8px;font-weight:600}
+.pl-old>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px}.pl-old>summary{font-size:13.5px;color:var(--mu)}.pl-old .pl-pm{padding-block:8px}.pl-m{font-size:14px;color:var(--mu);margin:14px 4px 8px;font-weight:600}

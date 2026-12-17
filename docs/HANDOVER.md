@@ -1,6 +1,6 @@
 # تسليم «إنجاز»: ملف واحد يكفي لبدء دردشة جديدة
 
-آخر تحديث: 16/12/2026. **المنشور الآن: v405، ‏sw.js = jaliyat-v571، ترجمات البوابة ‎?v=60.** التالي: v406 وsw v572.
+آخر تحديث: 17/12/2026. **المنشور الآن: v406، ‏sw.js = jaliyat-v572، ترجمات البوابة ‎?v=61.** التالي: v407 وsw v573.
 السجل الكامل القديم (للبحث فقط، لا يُقرأ كاملًا): `docs/archive/HANDOVER-full-2026-12-16.md`.
 
 ## 1. المشروع
@@ -34,7 +34,7 @@
 
 ## 4. النشر خطوة بخطوة
 1. `python3 tools/where.py <دالة أو نص عربي>` لمعرفة المكان، ثم عدّل الوحدة. وحدة جديدة = رقم تالٍ (الآن `add371`)، وتُضاف للبناء تلقائيًا.
-2. `bash tools/rel.sh 572 60` (رقم sw ثم رقم الترجمة): بناء، وفحص، وكل اختبارات node (665 ناجحًا). يحتاج esbuild مرة واحدة: `mkdir -p /tmp/eb && cd /tmp/eb && npm i esbuild`.
+2. `bash tools/rel.sh 573 61` (رقم sw ثم رقم الترجمة): بناء، وفحص، وكل اختبارات node (665 ناجحًا). يحتاج esbuild مرة واحدة: `mkdir -p /tmp/eb && cd /tmp/eb && npm i esbuild`.
 3. اختبارات المتصفح: `bash tools/e2e.sh <إضافي…>` بالخلفية (8 إلى 12 دقيقة). الأساسية مضمّنة، والإضافي حسب التعديل: `khat-portal rec-air rec-account renew-cover owner-decisions req-board khatib-sync circulars`.
    فحص كل زر في شاشات بعينها: `SKIP_EXTRA=1 ONLY=home,circ,inbox ROLES=u1,u6 node tools/e2e/functional.e2e.js` (كل الشاشات معًا تتجاوز 15 دقيقة).
 4. صور: `SHOTS=/tmp/x node tools/e2e/<اسم>.e2e.js` ثم افتحها وافحصها.

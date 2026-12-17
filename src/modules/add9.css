@@ -12,7 +12,7 @@ b,strong{font-weight:600}
 ::selection{background:color-mix(in srgb,var(--primary) 22%,transparent)}
 
 /* ---------- no coloured edge stripes anywhere: status rides on dots and numbers ---------- */
-.kpi,.wq-tile,.check:not(.ok):not(.warn):not(.bad),.prio-i,.tk,.as-i,.avx-act,.ls-i,.mw-i,.mw-i.bad,.mw-i.warn,.mw-i.gold,.mw-i.t1,.pv-new,.cr-l .rq-act.cr-new{border-inline-start-width:1px!important;border-inline-start-color:var(--line)!important;box-shadow:none}
+.kpi,.wq-tile,.check:not(.ok):not(.warn):not(.bad),.prio-i,.tk,.as-i,.avx-act,.ls-i,.mw-i,.mw-i.bad,.mw-i.warn,.mw-i.gold,.mw-i.t1,.pv-new{border-inline-start-width:1px!important;border-inline-start-color:var(--line)!important;box-shadow:none}
 .prio-i,.mw-i,.ls-i,.tk,.as-i{border-inline-start-width:0!important}
 .mw-c{border-top-width:1px!important;border-top-color:var(--line)!important}
 .pv-new{background:color-mix(in srgb,var(--gold-soft) 55%,var(--surface))}
@@ -39,7 +39,7 @@ b,strong{font-weight:600}
 .nav-q input::placeholder{color:var(--side-muted)}
 
 /* ---------- surfaces ---------- */
-.panel,.card,.mw,.pv-list,.pv-hd,.wq-tile,.kpi,.check,.wo-i,.hl-i,.ws-i,.wq-i,.rq-card,.dc,.rc,.lt,.hall-c,.sp-i,.iz{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow)!important}
+.panel,.card,.mw,.pv-list,.pv-hd,.wq-tile,.kpi,.check,.wo-i,.hl-i,.ws-i,.wq-i,.dc,.rc,.lt,.hall-c,.iz{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow)!important}
 .panel-h{border-bottom:1px solid var(--line-2);padding-block:14px}
 .panel-h h3,.panel-h b{font-size:15px;font-weight:700}
 .check{padding:14px 16px;gap:6px}
@@ -96,7 +96,7 @@ tbody td{border-bottom:1px solid var(--line-2)}
 @media (max-width:760px){
   .top{gap:6px;padding-inline:12px;padding-bottom:10px}
   .top .btn,.top .menu-btn,.top .back-btn,.top .finder{width:38px;height:38px;min-width:38px;padding:0;justify-content:center}
-  .top .finder span,.top .back-btn span,.top .ocr-btn span{display:none}
+  .top .finder span,.top .back-btn span{display:none}
   #title{font-size:17px;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #title .sub{display:none}
   .tabbar{background:var(--surface);backdrop-filter:none;border-top:1px solid var(--line);box-shadow:0 -8px 24px -18px var(--pal-gray-10-a25)}
@@ -153,9 +153,9 @@ tbody td{border-bottom:1px solid var(--line-2)}
 @keyframes fx-drawer{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
 .scrim:not([hidden]){animation:fx-in .2s ease both}
 .toast{transition:transform .25s cubic-bezier(.2,.7,.2,1),opacity .25s}
-.btn,.seg button,.nav button,.chip,.wq-tile,.pv-r,.rq-card,.li,.prio-i{transition:background-color .18s,border-color .18s,color .18s,box-shadow .2s,transform .18s}
+.btn,.seg button,.nav button,.chip,.wq-tile,.pv-r,.li,.prio-i{transition:background-color .18s,border-color .18s,color .18s,box-shadow .2s,transform .18s}
 .btn:active,.seg button:active,.nav button:active{transform:scale(.97)}
-.wq-tile:hover,.rq-card:hover{transform:translateY(-2px);box-shadow:0 1px 2px rgba(20,32,27,.05),0 16px 32px -16px rgba(20,32,27,.18)!important}
+.wq-tile:hover{transform:translateY(-2px);box-shadow:0 1px 2px rgba(20,32,27,.05),0 16px 32px -16px rgba(20,32,27,.18)!important}
 .pv-r:hover,.prio-i:hover{background:color-mix(in srgb,var(--primary-soft) 40%,transparent)}
 .nav button:hover svg{transform:translateX(-2px)}.nav button svg{transition:transform .18s}
 .ng-b{transition:opacity .2s}

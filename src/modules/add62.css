@@ -51,6 +51,6 @@ thead th{letter-spacing:.01em}
 
 /* mobile bottom bar: lighter divider, centred add button with gold ring */
 @media (max-width:700px){
-  .tabbar,.bnav,#bnav{border-top:1px solid var(--line);box-shadow:0 -10px 24px -18px rgba(40,30,10,.25)!important}
+  .tabbar,#bnav{border-top:1px solid var(--line);box-shadow:0 -10px 24px -18px rgba(40,30,10,.25)!important}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

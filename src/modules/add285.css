@@ -6,7 +6,7 @@
 /* ---------- زر أساسي واحد في المنطقة: الأساسي الثاني المجاور يصير ثانويًا ---------- */
 :root #view .toolbar>.btn-primary~.btn-primary,:root #view .panel-h .btn-primary~.btn-primary{background:var(--color-surface);border-color:var(--color-border);color:var(--color-primary);box-shadow:none}
 /* ---------- الحالات الفارغة بأسمائها المختلفة: شكل واحد ---------- */
-:root .rd-none,:root .ws-e,:root .tx-none,:root .ib-none{color:var(--color-text-muted);font-size:var(--fs-sm);text-align:center;padding:var(--space-4);border:1px dashed var(--color-border);border-radius:var(--radius-sm);background:transparent}
+:root .rd-none,:root .ws-e,:root .tx-none{color:var(--color-text-muted);font-size:var(--fs-sm);text-align:center;padding:var(--space-4);border:1px dashed var(--color-border);border-radius:var(--radius-sm);background:transparent}
 /* ---------- النماذج: تسمية، حقل، تلميح، خطأ ---------- */
 :root #drawer label,:root #drawer .lbl{font-size:var(--fs-sm);font-weight:600;color:var(--color-text)}
 :root #drawer .f,:root #view .f{min-height:42px}

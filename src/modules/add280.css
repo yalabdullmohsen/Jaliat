@@ -21,7 +21,7 @@
 :root .btn.btn-ghost:hover{background:var(--color-primary-soft);border-color:transparent}
 :root .btn.btn-danger{background:var(--color-surface);border-color:color-mix(in srgb,var(--color-danger) 32%,var(--color-border));color:var(--color-danger);box-shadow:none}
 :root .btn.btn-danger:hover{background:var(--color-danger-soft)}
-:root .btn.sm,:root .btn.btn-sm{min-height:32px;font-size:var(--fs-sm);padding-inline:10px}
+:root .btn.sm{min-height:32px;font-size:var(--fs-sm);padding-inline:10px}
 @media (max-width:700px){:root #view .btn:not(.sm):not(.btn-sm),:root #drawer .btn:not(.sm):not(.btn-sm){min-height:42px}}
 
 /* ---------- 4) الشرائح والعدادات: محايدة افتراضًا، واللون للدلالة فقط ---------- */

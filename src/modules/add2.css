@@ -28,8 +28,8 @@
 .cards.mine .ccard{min-height:150px;align-content:start}
 #m-body{width:100%;resize:vertical;min-height:260px;line-height:1.8}
 /* photo */
-.top .ocr-btn{background:var(--primary-soft);color:var(--primary)}
-.top .ocr-btn svg{width:18px;height:18px}
+
+
 .ocr-cta{display:flex;align-items:center;gap:12px;width:100%;text-align:right;border:1.5px dashed color-mix(in srgb,var(--primary) 55%,var(--line));background:var(--primary-soft);border-radius:var(--radius-md);padding:12px 14px;color:var(--ink)}
 .ocr-cta svg{color:var(--primary);flex:none}
 .ocr-cta:hover{border-style:solid}
@@ -44,4 +44,4 @@
 .ocr-src pre{white-space:pre-wrap;font-family:inherit;font-size:var(--fs-sm);color:var(--muted);max-height:220px;overflow:auto;margin:8px 0 0}
 .ocr-list .li{grid-template-columns:auto 1fr auto;cursor:pointer}
 .ocr-list input{width:18px;height:18px;accent-color:var(--primary)}
-@media (max-width:900px){.top .ocr-btn span{display:none}}
+

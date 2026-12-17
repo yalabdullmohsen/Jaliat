@@ -11,9 +11,9 @@
 
 /* الترحيب */
 
-.ia-st:focus-visible,.ia-tb:focus-visible,.ia-grp button:focus-visible,.ia-all summary:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.ia-tb:focus-visible,.ia-grp button:focus-visible,.ia-all summary:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 
-.ia-sec h4,.ia-all summary{margin:0 0 var(--space-2);font-size:var(--fs-xs);font-weight:700;color:var(--color-text-subtle)}
+.ia-all summary{margin:0 0 var(--space-2);font-size:var(--fs-xs);font-weight:700;color:var(--color-text-subtle)}
 
 .ia-all{border-top:1px solid var(--color-border-subtle);padding-top:var(--space-3)}
 .ia-all summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:var(--space-1);margin:0}
