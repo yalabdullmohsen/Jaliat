@@ -91,9 +91,9 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
   /* ===== (14/12/2026) خدمات البوابة: كل المعاملات في مكان واحد، بضغطة تفتح المعاملة نفسها ===== */
   function svcCard() {
     const S = SH() ? [["msg", "serm", "", "تسجيل خطبة أو درس"], ["permits", "", "", "تصاريحي"], ["acts", "", "", "أنشطتي"], ["me", "", "", "تحديث بياناتي"]].filter(Boolean) : [["new", "", "جديد", "نشاط جديد"], rnAny() ? ["new", "", "تجديد", "تجديد موافقة"] : null, NOFRI() ? null : ["new", "", "استبدال", "استبدال خطيب"], ["new", "", "نشاط غير مسجل", "تسجيل نشاط غير مسجل"], ["new", "", "قاعة", "حجز قاعة"],
-      ["acts", "", "", "تعديل أو إيقاف نشاط"], NOFRI() ? null : ["msg", "serm", "", "تسجيل خطبة أو درس"], ["me", "acc", "#rl", "رابط تسجيل للخطيب"], ["msg", "ask", "", "مراسلة القسم"], ["me", "", "", "تحديث بياناتي"]].filter(Boolean);
+      ["acts", "", "#mos", "مساجدي"], ["acts", "", "", "تعديل أو إيقاف نشاط"], NOFRI() ? null : ["msg", "serm", "", "تسجيل خطبة أو درس"], ["me", "acc", "#rl", "رابط تسجيل للخطيب"], ["msg", "ask", "", "مراسلة القسم"], ["me", "", "", "تحديث بياناتي"]].filter(Boolean);
     return '<section class="card ph-svc" aria-labelledby="ph-svc-h"><div class="ph-hd"><h2 id="ph-svc-h">' + _t("خدمات البوابة") + '</h2></div><div class="ph-svc-g">' +
-      S.map(([tb, sb, k, t]) => '<button type="button" class="ph-svc-b" data-tab="' + tb + '"' + (sb ? ' data-sub="' + sb + '"' : '') + (k === "#rl" ? ' data-rlgo="1"' : k ? ' data-svk="' + e(k) + '"' : '') + '>' + _t(t) + '</button>').join("") + (standalone ? "" : '<button type="button" class="ph-svc-b" data-inst>' + _t("تثبيت البوابة كتطبيق") + '</button>') + '</div></section>';
+      S.map(([tb, sb, k, t]) => '<button type="button" class="ph-svc-b" data-tab="' + tb + '"' + (sb ? ' data-sub="' + sb + '"' : '') + (k === "#rl" ? ' data-rlgo="1"' : k === "#mos" ? ' data-mosgo="1"' : k ? ' data-svk="' + e(k) + '"' : '') + '>' + _t(t) + '</button>').join("") + (standalone ? "" : '<button type="button" class="ph-svc-b" data-inst>' + _t("تثبيت البوابة كتطبيق") + '</button>') + '</div></section>';
   }
   /* ===== v409: تثبيت البوابة تطبيقًا مستقلًا: أندرويد بضغطة، وآيفون بخطوات سفاري (أبل لا تسمح بالتثبيت من الزر) ===== */
   let INST = null;

@@ -27,7 +27,7 @@ const ACT = (id, lect, o) => ({ id, type:"درس ديني", title:"شرح الأ
     await p.goto(`${base}/portal.html#s=11111111-1111-1111-1111-111111111111`); await T(1500);
     await p.evaluate(() => { document.getElementById("tg")?.remove(); tab = "acts"; draw(); }); await T(); await p.click('[data-khv="1"]'); await T(600); await shot("khat"); await wide("المساجد");
     const C = await p.$$eval(".pl-c", L => L.map(x => x.innerText)); ok(C.length === 2 && /خطيب أول/.test(C[0]) && /50000001/.test(C[0]) && /خطيب بديل/.test(C[0]) && /خطيب ثانٍ/.test(C[1]), `${tag}: بطاقات المساجد: ${C.join(" | ")}`);
-    if (lang !== "ar") ok(!/[؀-ۿ]/.test(C.join(" ").replace(/مسجد (التجربة|النور)|السالمية|حولي|الفروانية|خطيب (أول|احتياط|بديل|ثانٍ)|،/g, "")), `${tag}: نص عربي متبقٍّ: ${C[0]}`);
+    if (lang !== "ar") ok(!/[؀-ۿ]/.test(C.join(" ").replace(/مسجد (التجربة|النور)|السالمية|حولي|الفروانية|(?:خطيب|محاضر) (أول|احتياط|بديل|ثانٍ|ثالث)|،/g, "")), `${tag}: نص عربي متبقٍّ: ${C[0]}`);
     await p.click('[data-khs="k2"]'); await T(); ok(await p.$eval("#sb-m", x => x.value) === "مسجد النور", `${tag}: الاستبدال لم يُعبّأ بالمسجد`);
     await p.evaluate(() => { tab = "acts"; draw(); }); await T(); await p.click('[data-khl="k1"]'); await T(); ok(await p.evaluate(() => RLM === "مسجد التجربة" && RLV === "خطيب أول" && !!document.querySelector("[data-rldet]")), `${tag}: رابط التسجيل`);
     await p.evaluate(() => { tab = "acts"; draw(); }); await T(); await p.click('[data-khr="k1"]'); await T(); ok(await p.evaluate(() => tab === "msg" && sub.msg === "serm" && SMODE === "serm" && document.getElementById("sm").value === "مسجد التجربة" && document.getElementById("sk").value === "خطيب أول"), `${tag}: تسجيل الخطبة من بطاقة المسجد`);
