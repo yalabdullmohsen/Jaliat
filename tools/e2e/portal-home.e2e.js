@@ -35,7 +35,7 @@ const LANGS = (process.env.LANGS || "ar,en,id,ur").split(",");
     await ctx.route(/supabase\.co|jsdelivr|cdnjs|googleapis|gstatic/, async rt => { const u = rt.request().url(), fn = (/\/rpc\/([\w]+)/.exec(u) || [])[1]; if (fn) calls.push(fn);
       const body = fn === "portal_me" ? ME : fn === "portal_me_journey" ? JOURNEY : fn === "verify_permit" ? PERMIT : fn === "sermon_info" ? { ok: true, name: "الشيخ تجريبي أ", mosque: "مسجد الاختبار الأول", area: "العاصمة", done: [D(-7), D(-14)] }
         : fn === "portal_me_submit" ? { ok: true, no: 601 } : fn === "portal_me_requests" ? { ok: true, items: [] } : fn === "portal_me_permits" ? { ok: true, permits: ME.permits }
-        : fn && /comms|sermons|permits|reclinks|awards|recreqs|sreports_mine|_inbox|signups|accounts|calendar/.test(fn) ? [] : fn === "portal_me_topic" ? null : fn ? { ok: true } : {};
+        : fn && /comms|sermons|permits|reclinks|awards|recreqs|_inbox|signups|accounts|calendar/.test(fn) ? [] : fn === "portal_me_topic" ? null : fn ? { ok: true } : {};
       await rt.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) }); });
     const p = await ctx.newPage();
     p.on("pageerror", x => errs.push(lang + " " + w + ": " + x.message));

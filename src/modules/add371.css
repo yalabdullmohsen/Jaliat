@@ -1,0 +1,47 @@
+/* الجوال بلا قص (v408، طلب يوسف 17/12/2026: «لا يوجد فيها قص»). قواعد عامة لكل الشاشات، ويفحصها tools/e2e/fit.e2e.js */
+
+/* 1) كل المقاسات: أي صندوق يتقلص إلى عرض الشاشة ولا يمدّها نص طويل. أولوية صفر، فلا تغلب أي تنسيق مقصود */
+:where(#view,#drawer,.drawer) :where(div,section,article,aside,details,ul,ol,li,form,dl,dd,fieldset,nav,header,footer,p,h2,h3,h4){min-width:0}
+:where(#view,#drawer,.drawer) :where(b,strong,p,span,small,h2,h3,h4,li,dd,td,a){overflow-wrap:break-word}
+:where(#view,#drawer) :where(bdi[dir="ltr"],.num){flex-shrink:0}
+:where(#view,#drawer) :where(.li,.li>:not(.chip,.btn,.time,.num,svg),.check>*,.grid2>*,.list>*,.cards>*,.ccard,.toolbar){min-width:0;max-width:100%}
+.li-m .s{display:block}.check>.btn{white-space:normal;justify-self:start}
+.coh{flex-wrap:wrap}.coh>h3{flex:1 1 auto;min-width:min(100%,10em)}
+.bk342{padding:16px 20px}
+
+/* 2) حتى 760: الوسوم والأزرار، وبطاقة «تصاريح جاهزة للإرسال» */
+@media (max-width:760px){
+:root td .chip{white-space:normal;max-width:100%;height:auto}.fs-a{flex-wrap:wrap}.fs-a .btn{flex:1 1 auto;min-width:0}
+.prs-top>b{order:3;flex:1 1 100%;min-width:0}.prs-top>.chip:last-child{margin-inline-start:auto}.prs-i{flex-wrap:wrap}.prs-i b{white-space:normal}.prs-i .s{flex:1 1 100%;white-space:normal}.prs-l{padding:0;list-style:none}.prs-f .btn{flex:1 1 auto}}
+
+/* 3) حتى 700: الجداول العريضة (data-cards: الخطباء، تسجيل الخطب، حجز القاعات) بطاقات بدل السحب الجانبي */
+@media screen and (max-width:700px){
+:root table.tx-cards[data-cards]{min-width:0}:root table.tx-cards[data-cards] td{border:0!important;text-align:start;white-space:normal;min-width:0}:root table.tx-cards[data-cards] td.n{display:none}
+:root .kh-wrap:has(>.tx-cards){max-height:none;min-height:0}:root table.tx-cards.kh-t td.kh-x{white-space:normal;min-width:0}:root table.tx-cards.kh-t tbody tr>td{background:none!important}
+:root table.tx-cards.sr-grid tbody tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:4px 8px}:root table.tx-cards.sr-grid td:not(.c){grid-column:1/-1}:root table.tx-cards.sr-grid .sr-cell{width:100%;min-width:0;padding-inline:2px}
+:root table.tx-cards.sr-grid td.c,:root table.tx-cards.bk-grid td:not([colspan]){flex-direction:column;align-items:stretch;gap:2px}:root table.tx-cards.sr-grid td.c::before,:root table.tx-cards.bk-grid td::before{max-width:none;flex:none}
+:root table.tx-cards.bk-grid tbody tr{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;min-width:0}:root table.tx-cards.bk-grid :is(th,td[colspan]){display:block;grid-column:1/-1;position:static;min-width:0;width:auto;text-align:start}:root table.tx-cards.bk-grid td{height:auto;min-height:0}:root table.tx-cards.bk-grid td[colspan]::before{display:none}
+:root .hl-i:has(>.chip){flex-wrap:wrap;justify-content:flex-start}:root .hl-i>.hl-t{flex:1 1 100%}}
+
+/* 4) حتى 560 */
+@media (max-width:560px){
+/* العناوين كاملة */
+:root body header.top>#title{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.3;font-size:var(--fs-lg)}
+:root :is(.wq-t,.lk-t,.fx-t,.hf-t)>:is(b,span){white-space:normal;overflow:visible;text-overflow:clip}:root .hl-w :is(b,.t){white-space:normal}:root .pc-s>span{-webkit-line-clamp:4}:root .ex-r>.ex-rl{white-space:normal;overflow:visible}
+/* أشرطة التبويب تلتف ولا يختفي آخرها خلف الحافة */
+:root #view :is(.seg,.stabs,.rn-seg){flex-wrap:wrap;overflow:visible;flex-shrink:1}:root body #view>.av-bar,:root .rx-filters,:root .wq-tabs{flex-wrap:wrap;overflow:visible}
+/* البطاقات والصفوف */
+:root #view .cards{grid-template-columns:minmax(0,1fr)!important}.ax-h{flex-wrap:wrap}.ax-h>b{order:3;flex:1 1 100%;white-space:normal}.ax-h>.chip:last-child{margin-inline-start:auto}.ax-r>span{white-space:normal}
+:root #view .li:has(>.time){display:flex;flex-wrap:wrap;gap:6px 8px;justify-content:space-between}:root #view .li:has(>.time)>.li-m{order:3;flex:1 1 100%}.li .s{white-space:normal}.li .nw{display:none}
+.check>.btn{height:auto;min-height:40px;padding-block:8px}:root .wqstep{grid-template-columns:30px minmax(0,1fr)}:root .wqstep>.btn{grid-column:1/-1}:root #view .sw-new .f{flex:1 1 100%;max-width:none}
+.sd-h>div:first-child{flex:1 1 100%}.sd-k{flex:1 1 100%;justify-content:space-between}.kb-list .p3-tx{grid-column:1/-1;order:3}.kb-list .p3-li .p3-dt{grid-column:auto;order:2;text-align:end}
+.cl-i{grid-template-columns:14px minmax(0,1fr) auto}.cl-i>span:not(.nf-b,.cl-dot){grid-column:2/-1}.cl-i time{grid-column:2;grid-row:2}.cl-i .nf-b{grid-column:3;grid-row:2}
+/* الجداول */
+:root table.tx-cards,:root table.tx-cards :is(tbody,tr){min-width:0;max-width:100%}:root table.tx-cards td>*{min-width:0;max-width:100%}:root .tx-cards td .s{white-space:normal;overflow:visible;flex:1 1 100%}:root .tx-cards td:has(>br+.s){flex-wrap:wrap}:root .tx-cards td br{display:none}
+:root table.cardify tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}:root table.cardify td{width:auto;min-width:0;padding:0!important;background:none!important}:root table.cardify :is(td:empty,td.hide-m){display:none}:root table.cardify td.wide{flex:1 1 100%}:root table.cardify td .chip{white-space:nowrap}
+/* التقويم والأيام السبعة */
+.cal .day{padding-inline:3px}.cal .day .c{font-size:10px;letter-spacing:0;white-space:normal;line-height:1.3;text-align:center}.cal .day .av-c{font-size:9.5px;text-align:center}
+:root .panel .week,:root .hf-week .week{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr))!important;gap:6px;overflow:visible}:root .week>*{min-width:0;padding-inline:6px}}
+
+/* 5) أصغر الجوالات */
+@media (max-width:360px){:root .tabbar{padding-inline:4px}:root .tabbar button{padding-inline:0;font-size:9px;letter-spacing:0;overflow:visible}:root body header.top>#title{font-size:var(--fs-sm);letter-spacing:0}}

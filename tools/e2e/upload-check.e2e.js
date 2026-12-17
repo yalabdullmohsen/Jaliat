@@ -48,7 +48,7 @@ const FILES = [
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", locale: "ar-KW" }); const ups = [];
     await ctx.route(/supabase\.co|jsdelivr|cdnjs|googleapis|gstatic|unpkg/, async rt => { const u = rt.request().url(), fn = (/\/rpc\/([\w]+)/.exec(u) || [])[1];
       if (/functions\/v1\/portal-upload/.test(u)) { ups.push(JSON.parse(rt.request().postData() || "{}").type); return rt.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, path: "portal/x/1", url: base + "/__put" }) }); }
-      const body = fn === "portal_me" ? ME : fn && /comms|sermons|requests|permits|reclinks|awards|recreqs|sreports|journey|_inbox|signups|accounts|news|acts|team/.test(fn) ? [] : fn ? { ok: true } : {};
+      const body = fn === "portal_me" ? ME : fn && /comms|sermons|requests|permits|reclinks|awards|recreqs|journey|_inbox|signups|accounts|news|acts|team/.test(fn) ? [] : fn ? { ok: true } : {};
       await rt.fulfill({ status: 200, contentType: fn ? "application/json" : "text/javascript", body: fn ? JSON.stringify(body) : "" }); });
     await ctx.route(/__put/, rt => rt.fulfill({ status: 200, body: "" }));
     const p = await ctx.newPage(), errs = [], says = []; p.on("pageerror", e => errs.push(e.message)); p.on("dialog", d => { says.push(d.message()); d.dismiss().catch(() => {}); });

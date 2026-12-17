@@ -270,7 +270,7 @@ async function explore(view, cap){
   const ME = { ok: true, comm: "الهندية", dept: "com_m", me: { name: "منسق تجريبي", civil: "", phone: "", role: "منسق" }, mosques: [{ id: "m1", name: "النور", gov: "حولي" }], acts: [], team: [], permits: [], sermons: [], requests: [], news: [] };
   for (const [w, hh] of [[1440, 900], [390, 844]]) { const ctx = await b.newContext({ viewport: { width: w, height: hh }, locale: "ar-KW", serviceWorkers: "block" });
     await ctx.route(/supabase\.co|jsdelivr|cdnjs|googleapis|gstatic|unpkg/, async rt => { const fn = (/\/rpc\/([\w]+)/.exec(rt.request().url()) || [])[1];
-      const body = fn === "portal_me" ? ME : fn === "portal_signin" ? { ok: false, msg: "الرقم المدني أو الرمز غير صحيح" } : fn && /comms|sermons|requests|permits|reclinks|awards|recreqs|sreports|journey|_inbox|signups|accounts|news|acts|team/.test(fn) ? [] : fn ? { ok: true } : {};
+      const body = fn === "portal_me" ? ME : fn === "portal_signin" ? { ok: false, msg: "الرقم المدني أو الرمز غير صحيح" } : fn && /comms|sermons|requests|permits|reclinks|awards|recreqs|journey|_inbox|signups|accounts|news|acts|team/.test(fn) ? [] : fn ? { ok: true } : {};
       await rt.fulfill({ status: 200, contentType: fn ? "application/json" : "text/javascript", body: fn ? JSON.stringify(body) : "" }); });
     const p = await ctx.newPage(), errs = []; p.on("pageerror", e => errs.push(e.message));
     p.on("dialog", d => d.dismiss().catch(() => {}));

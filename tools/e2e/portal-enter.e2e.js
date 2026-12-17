@@ -19,7 +19,7 @@ const ME = { ok: true, comm: "الهندية", dept: "com_m", me: { name: "من�
   const bodies = {};
   await ctx.route(/supabase\.co|jsdelivr|cdnjs|googleapis|gstatic/, async rt => { const u = rt.request().url(), fn = (/\/rpc\/([\w]+)/.exec(u) || [])[1];
     if (fn) { calls.push(fn); bodies[fn] = rt.request().postData(); }
-    const body = fn === "portal_me" ? ME : fn === "portal_coord_signup" ? { ok: true, count: 1, pending: true } : fn === "portal_signin" ? { ok: false, msg: "الرقم المدني أو الرمز غير صحيح" } : fn && /comms|sermons|requests|permits|reclinks|awards|recreqs|sreports_mine|journey|_inbox|signups|accounts/.test(fn) ? [] : fn ? { ok: true } : {};
+    const body = fn === "portal_me" ? ME : fn === "portal_coord_signup" ? { ok: true, count: 1, pending: true } : fn === "portal_signin" ? { ok: false, msg: "الرقم المدني أو الرمز غير صحيح" } : fn && /comms|sermons|requests|permits|reclinks|awards|recreqs|journey|_inbox|signups|accounts/.test(fn) ? [] : fn ? { ok: true } : {};
     await rt.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) }); });
   await p.goto(`${base}/portal.html#s=11111111-1111-1111-1111-111111111111`);
   await p.waitForTimeout(2500);
