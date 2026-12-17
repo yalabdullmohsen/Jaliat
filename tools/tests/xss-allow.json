@@ -306,18 +306,23 @@
    "tiles": 1
   },
   "src/modules/add187.js": {
-   "pend && puCan() ? `<div class=\"pv-dec\"><input class=\"f\" id=\"pu-r-${q.id}\" placeholder=\"سبب الرفض (عند الرفض)\"></div><div id=\"pu-p-${q.id}\"></div>` : apDone(\"profile\", q.id)": 1,
+   "pend && puCan() ? `<div class=\"pv-dec\"><input class=\"f\" id=\"pu-r-${q.id}\" placeholder=\"سبب الرفض (عند الرفض)\"></div><div id=\"pu-p-${q.id}\"></div>` : apDone(\"profile\", q.id) + pfMark(\"profile\", q.id)": 1,
    "pend || L.length": 1,
    "pend": 1,
    "st[0]": 1,
    "st[1]": 1
   },
   "src/modules/add188.js": {
+   "(k === \"done\") === done": 1,
    "PIN.ageTx(x.age)": 1
   },
   "src/modules/add189.js": {
    "fld(\"pp-1\", \"الرقم السري الجديد\", `<input class=\"f\" id=\"pp-1\" type=\"password\" inputmode=\"numeric\" dir=\"ltr\" maxlength=\"8\" autocomplete=\"new-password\" placeholder=\"من 4 إلى 8 أرقام\">`)": 1,
-   "fld(\"pp-2\", \"تأكيد الرقم السري\", `<input class=\"f\" id=\"pp-2\" type=\"password\" inputmode=\"numeric\" dir=\"ltr\" maxlength=\"8\" autocomplete=\"new-password\">`)": 1
+   "fld(\"pp-2\", \"تأكيد الرقم السري\", `<input class=\"f\" id=\"pp-2\" type=\"password\" inputmode=\"numeric\" dir=\"ltr\" maxlength=\"8\" autocomplete=\"new-password\">`)": 1,
+   "key": 2,
+   "pfHead(x)": 2,
+   "sgNum(x.phone)": 1,
+   "st[0]": 1
   },
   "src/modules/add19.js": {
    "fld(\"wa-disp\", \"رقم القسم (للعرض)\", `<input class=\"f\" id=\"wa-disp\" dir=\"ltr\" placeholder=\"+965…\" value=\"${esc(S.waCfg.display || \"\")}\">`)": 1,

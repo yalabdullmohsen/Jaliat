@@ -7,7 +7,7 @@
    المنطق الصرف بين العلامتين يُختبر في tools/tests/portal-inbox.test.js */
 /*PIN>*/
 const PIN = {
-  KIND: { signup:"طلب حساب", profile:"تحديث بيانات", request:"طلب", renew:"تجديد موافقة", sreport:"تقرير خطبة", creport:"تقرير شهري", pin:"نسيت الرقم السري" },
+  KIND: { signup:"طلب حساب", profile:"تحديث بيانات", request:"طلب", renew:"تجديد موافقة", sreport:"تقرير خطبة", creport:"تقرير شهري", pin:"نسيت الرقم السري", tell:"قرار لم يُبلَّغ صاحبه" },
   FIELD: { name:"الاسم", phone:"الهاتف", civil:"الرقم المدني", iban:"الآيبان" },
   /* أنواع الطلبات العامة المتعارضة إذا جاءت من الجالية نفسها معًا */
   CLASH: [["تجديد", "إيقاف"], ["تعديل", "إيقاف"], ["جديد", "إيقاف"]],
@@ -17,6 +17,7 @@ const PIN = {
   /* درجة الإلحاح 0..100: التجديد بقرب انتهاء الموافقة، والباقي بعمر الانتظار؛ التقارير أخف من الطلبات التي تنتظر قرارًا */
   score(x, today) {
     if (x.k === "renew") { const d = x.due ? PIN.days(today, x.due) : 99; return d <= 0 ? 100 : d <= 14 ? 92 : d <= 30 ? 75 : 45; }
+    if (x.k === "pin") return 90;   /* صاحبه لا يستطيع الدخول حتى يصله الرقم */
     const a = PIN.age(x, today);
     if (x.k === "sreport" || x.k === "creport") return Math.min(55, 20 + a * 2);
     return a >= 7 ? 85 : a >= 3 ? 65 : 35 + a * 8;
@@ -62,16 +63,22 @@ if (typeof module !== "undefined") module.exports = PIN;
 
 if (typeof window !== "undefined" && typeof vPortal === "function") {
 S.pin = []; S.pinAt = 0;
-async function pinLoad(){ const { data, error } = await sb.rpc("staff_portal_inbox");
+S.pfu = [];
+async function pinLoad(){ const [{ data, error }, F] = await Promise.all([sb.rpc("staff_portal_inbox"), sb.rpc("staff_portal_followup")]);
   if (error) { S.pin = []; if (!/غير مصرح/.test(error.message || "")) writeFail(error); return; } /* v385: ما رُفع وينتظر الموافقة لا ينتظر الموظف: مكانه «المعاملات المؤكدة» وحدها */
-  S.pin = (data || []).filter(x => !(x.k === "request" && x.sum?.status === "بانتظار الموافقة")); S.pinAt = Date.now(); pinBadge(); }
+  S.pin = (data || []).filter(x => !(x.k === "request" && x.sum?.status === "بانتظار الموافقة"));
+  /* v405: نسيت الرقم وما لم يُبلَّغ صاحبه من مصدر المتابعة، ولا يخرج من العدّاد حتى يُعلَّم */
+  if (F.error) logErr("add188:followup", F.error); else { S.pfu = Array.isArray(F.data) ? F.data : []; S.pin = S.pin.filter(x => x.k !== "pin").concat(S.pfu.filter(x => x.stage !== "sent").map(x => ({ ...x, pk:x.aid || x.id }))); } S.pinAt = Date.now(); pinBadge(); }
 const _paLoad188 = paLoad;
 paLoad = async function(){ await Promise.all([_paLoad188(), pinLoad()]); };
 function pinBadge(){ const b = document.querySelector('#nav [data-nav="portal"]'); if (!b) return; const n = (S.pin || []).length;
   let s = b.querySelector(".nb"); if (!s) { s = document.createElement("span"); s.className = "nb"; b.appendChild(s); } s.textContent = n || ""; s.hidden = !n; }
-function pinBody(){ const L = PIN.rank(S.pin || [], TODAY);
-  if (!L.length) return `<div class="empty">لا طلبات معلّقة من البوابة. كل جديد يظهر هنا فورًا.</div>`;
-  return `<div class="pv-list pin-list">${L.map(x => { const w = PIN.what(x), hot = x.score >= 85;
+function pinBody(){ const A = PIN.rank(S.pin || [], TODAY), C = A.filter(x => x.stage), L = A.filter(x => !x.stage), D = (S.pfu || []).filter(x => x.stage === "sent").sort((a, b) => String(b.sat).localeCompare(String(a.sat))), done = S.f.pft === "done";
+  const tabs = `<div class="seg sg-tabs" role="tablist">${[["open", "تحتاج إجراء", A.length], ["done", "المنجزة", D.length]].map(([k, l, n]) => `<button type="button" role="tab" aria-selected="${(k === "done") === done}" class="${(k === "done") === done ? "on" : ""}" data-pft="${k}">${esc(l)} <span class="num">${n}</span></button>`).join("")}</div>`;
+  if (done) return tabs + `<div class="sg-list">${D.map(pfCard).join("") || `<div class="panel empty">لا شيء هنا بعد. يظهر ما عُلِّم أنه أُرسل أو أُبلغ خلال 90 يومًا.</div>`}</div>`;
+  const top = tabs + (C.length ? `<div class="sg-list pf-l">${C.map(pfCard).join("")}</div>` : "");
+  if (!L.length) return C.length ? top : top + `<div class="empty">لا طلبات معلّقة من البوابة. كل جديد يظهر هنا فورًا.</div>`;
+  return top + `<div class="pv-list pin-list">${L.map(x => { const w = PIN.what(x), hot = x.score >= 85;
     return `<div class="pv-r pin-r${hot ? " pv-new" : ""}"><div class="pv-n"><b><span class="chip ${hot ? "bad" : x.score >= 60 ? "warn" : ""}">${PIN.KIND[x.k] || esc(x.k)}</span> ${esc(x.comm || "")}${x.who ? ` · ${esc(x.who)}` : ""}${x.no ? ` · <span class="num">ط-${esc(x.no)}</span>` : ""}</b>
       ${w ? `<span dir="auto">${esc(w)}</span>` : ""}
       <span class="s">${esc(x.k !== "renew" && x.at && String(x.at).length > 10 ? `أُرسل ${fmtTime(x.at)} · ` : "")}${PIN.ageTx(x.age)}${x.k === "renew" && x.due ? ` · ${PIN.days(TODAY, x.due) < 0 ? "انتهت الموافقة" : `بقي ${arCount(PIN.days(TODAY, x.due), "يوم")}`}` : ""}</span>

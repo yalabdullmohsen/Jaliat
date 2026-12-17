@@ -22,3 +22,8 @@
 .sg-q{display:flex;flex-wrap:wrap;gap:8px}.sg-q .chip{min-height:40px;padding:0 14px;border:1px solid var(--line);cursor:pointer;font:inherit}
 @media (max-width:900px){body.sg-on .pv-hd,body.sg-on .pvx{display:none}}
 @media (min-width:901px){.sg-list,.sg-tabs{max-width:820px}}
+/* v405: متابعة الرقم السري والإبلاغ */
+.pf-t{white-space:nowrap}
+.pf,.pf-a{display:grid;gap:12px}.pf p{margin:0;line-height:1.7}.pf .btn,.pf-a .btn{min-height:48px;width:100%;justify-content:center;white-space:normal}.pf form{display:grid;gap:12px;margin-top:8px}
+.pf-n{display:grid;gap:4px;justify-items:center;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2)}.pf-n b{font-size:var(--fs-3xl,34px);letter-spacing:6px;user-select:all}.pf-l{margin-bottom:12px}
+@media (min-width:901px){.pf-a{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}}

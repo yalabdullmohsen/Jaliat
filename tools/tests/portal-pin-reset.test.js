@@ -29,7 +29,7 @@ test("الموظف: الدالة لكل موظفي القسم بفحص الصن�
   assert.match(f, /insert into audit/);
   assert.doesNotMatch(f, /'pin', |\|\| n\b|\|\| p_pin|, n\)|, p_pin\)/, "لا يُعاد الرقم ولا يُسجَّل");
   assert.match(MIG, /revoke all on function public\.staff_portal_set_pin\(uuid, text\) from public, anon;/);
-  assert.match(UI, /sb\.rpc\("staff_portal_set_pin", \{ p_id:f\.dataset\.ppid, p_pin:p1 \}\)/);
+  assert.match(UI, /sb\.rpc\("staff_portal_set_pin", \{ p_id:id, p_pin:n \}\)/);
   assert.match(UI, /\^\\d\{4,8\}\$/);
   assert.match(UI, /p1 !== p2/);
   assert.match(UI, />تغيير الرقم السري</);
