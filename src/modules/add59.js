@@ -19,7 +19,7 @@ function vStaffDay(){ if (!S.admin) return `<div class="empty">هذه الصفح
   const R = S.sd.rows.filter(r => r.n || r.tasks_done || r.questions || r.chats), idle = S.sd.rows.filter(r => !(r.n || r.tasks_done || r.questions || r.chats));
   return `<div class="toolbar"><button type="button" class="btn" data-sdday="${addDays(day, -1)}">› اليوم السابق</button><input type="date" class="f" id="sd-d" value="${day}" style="max-width:170px"><button type="button" class="btn" data-sdday="${addDays(day, 1)}"${day >= TODAY ? " disabled" : ""}>اليوم التالي ‹</button><span class="count">${arCount(R.length, "موظف")} ${arAgree(R.length, "عمل", "عملا", "عملوا")} · ${idle.length} بلا نشاط مسجّل</span></div>
   <div class="sd-l">${R.map(r => { const h = sdHours(r), S2 = sdSummary(r);
-    return `<div class="panel sd-i"><div class="sd-h"><div><b>${esc(r.name)}</b><span class="s">${r.role === "admin" ? "مدير" : "موظف"}</span></div>
+    return `<div class="panel sd-i"><div class="sd-h"><div><b>${esc(r.name)}</b> <span class="s">${r.role === "admin" ? "مدير" : "موظف"}</span></div>
       <div class="sd-k"><div><span>من</span><b class="num">${sdT(r.first)}</b></div><div><span>إلى</span><b class="num">${sdT(r.last)}</b></div><div><span>المدة</span><b class="num">${h ? (h < 1 ? Math.round(h * 60) + " د" : h.toFixed(1) + " س") : "—"}</b></div><div><span>تعديلات</span><b class="num">${r.n}</b></div></div></div>
       <ul class="sd-s">${S2.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
       ${(r.items || []).length ? `<details class="sd-d"><summary>التفاصيل (${r.items.length})</summary><div>${r.items.map(i => `<div><span class="num">${sdT(i.at)}</span> ${esc(axLabel(i.act))} · ${esc(SD_T[i.tbl] || i.tbl)} · ${esc(i.s || "")}</div>`).join("")}</div></details>` : ""}

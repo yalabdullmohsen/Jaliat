@@ -38,16 +38,16 @@ if (typeof window !== "undefined") {
     if (dir === "internal") return { text: "داخلي", tone: "" };
     if (w.approval === true) return { text: "موافقة واردة", tone: "ok" };
     return { text: w.kind || wqPathClean(w.status) || "وارد", tone: "" }; };
-  window.wqPath = w => wqPathParts(w, { today: typeof TODAY === "string" ? TODAY : "", clean: typeof wqClean === "function" ? wqClean : wqPathClean });
+  window.wqPathInfo = w => wqPathParts(w, { today: typeof TODAY === "string" ? TODAY : "", clean: typeof wqClean === "function" ? wqClean : wqPathClean });
   /* السطر المشترك: أين وصلت · الإدارة · منذ متى · الحالة · النتيجة. كل إدراج عبر esc() أو تفرّع نصّي ثابت. */
-  window.wqPathLine = function(w){ if (!w) return ""; const P = wqPath(w), oc = wqPathOutcome(w), dir = typeof wqDir === "function" ? wqDir(w) : w.dir;
+  window.wqPathLine = function(w){ if (!w) return ""; const P = wqPathInfo(w), oc = wqPathOutcome(w), dir = typeof wqDir === "function" ? wqDir(w) : w.dir;
     const whereLbl = dir === "out" ? "لدى الجهة" : "الحائز";
     const hn = pnorm(P.holder), an = pnorm(P.admin);
     const where = P.holder ? (P.admin && an !== hn && !hn.includes(an) && !an.includes(hn) ? P.holder + " — " + P.admin : P.holder) : P.admin;
     const since = P.sinceDays == null ? "" : sinceTxt(P.sinceDays);
     const warn = P.sinceDays != null && dir === "out" && P.sinceDays >= (typeof wqxOd === "function" ? wqxOd() : 14);
     if (!where && !P.state && !since && !oc.text) return "";
-    return `<section class="wqpath" aria-label="مسار المعاملة"><span class="wqp-h">مسار المعاملة</span><div class="wqp-row">${
+    return `<section class="wqpath wqpath-l" aria-label="مسار المعاملة"><span class="wqp-h">مسار المعاملة</span><div class="wqp-row">${
       where ? `<div class="wqp-seg"><span class="wqp-k">${esc(whereLbl)}</span><span class="wqp-v">${esc(where)}</span></div>` : ""}${
       P.state ? `<div class="wqp-seg"><span class="wqp-k">حالة الإجراء</span><span class="wqp-v">${esc(P.state)}</span></div>` : ""}${
       since ? `<div class="wqp-seg"><span class="wqp-k">منذ</span><span class="wqp-v ${warn ? "warn" : ""}">${esc(since)}</span></div>` : ""}${
@@ -56,7 +56,7 @@ if (typeof window !== "undefined") {
   /* نافذة الكتاب: قاعدة عامة لكل الكتب (وارد/صادر/داخلي)، فوق لوحة «نتيجة الرد» */
   const _wqForm317 = wqForm;
   wqForm = function(id){ const r = _wqForm317.apply(this, arguments); try { const w = wqById(id), b = $(".drawer-b");
-    if (w && b) { b.querySelector(".wqpath")?.remove(); const h = wqPathLine(w); if (h) b.insertAdjacentHTML("afterbegin", h); } } catch (e) { /* سطر المسار عرض ثانوي: لا يُفشل فتح نافذة الكتاب */ } return r; };
+    if (w && b) { b.querySelector(".wqpath-l")?.remove(); const h = wqPathLine(w); if (h) b.insertAdjacentHTML("afterbegin", h); } } catch (e) { /* سطر المسار عرض ثانوي: لا يُفشل فتح نافذة الكتاب */ } return r; };
 
   /* مركز المعاملات (add221): السطر نفسه داخل تفاصيل معاملة الكتاب */
   if (typeof txDetailHTML === "function") { const _txDetail317 = txDetailHTML;

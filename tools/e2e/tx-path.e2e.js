@@ -43,7 +43,7 @@ const DOCS = "window.__DB.watheqa_docs = " + JSON.stringify([
     // نافذة الكتاب: صادر ثم وارد
     for (const id of ["w7110", "w6500"]) {
       await p.evaluate(i => wqForm(i), id); await p.waitForTimeout(500);
-      const box = p.locator(".drawer-b .wqpath");
+      const box = p.locator(".drawer-b .wqpath-l");
       if (!(await box.count())) { errs.push(`${w}-${t}: لا سطر مسار في نافذة الكتاب ${id}`); }
       else { const txt = await box.first().innerText();
         if (!txt.includes("مسار المعاملة")) errs.push(`${w}-${t}: عنوان المسار مفقود ${id}`);

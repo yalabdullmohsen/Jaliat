@@ -14,8 +14,9 @@ function mosCards198(h){ const t = document.createElement("template"); t.innerHT
     return `<button type="button" class="mq-card" data-open="${esc(tr.dataset.open)}" aria-label="${esc([name, loc, acts + " " + (acts === 1 ? "نشاط" : "أنشطة")].filter(Boolean).join("، "))}">${no ? `<span class="mq-no num">${esc(no)}</span>` : ""}
       <span class="mq-body"><span class="mq-name">${esc(name)}</span><span class="mq-loc">${esc(loc || "بلا منطقة")}</span>${coord ? `<span class="mq-coord"><svg><use href="#i-users"/></svg><span>${coord}</span></span>` : ""}</span>
       <span class="mq-side"><span class="mq-acts${acts ? "" : " none"}"><b class="num">${acts}</b><small>${acts === 1 ? "نشاط" : "أنشطة"}</small></span>${rew && rew !== "—" ? `<span class="mq-rew">${esc(rew)}</span>` : ""}</span></button>`; });
-  wrap.closest(".panel").outerHTML = cards.length ? `<div class="mq-grid">${cards.join("")}</div>` : `<div class="empty">لا توجد مساجد مطابقة</div>`;
-  return t.innerHTML; }
+  /* سفاري يرفض outerHTML لعنصر أبوه template، فكانت صفحة المساجد لا تفتح على الآيفون */
+  const out = document.createElement("template"); out.innerHTML = cards.length ? `<div class="mq-grid">${cards.join("")}</div>` : `<div class="empty">لا توجد مساجد مطابقة</div>`;
+  wrap.closest(".panel").replaceWith(out.content); return t.innerHTML; }
 vMosques = function(){ return mosCards198(_vMosques198()); };
 
 const _listForm198 = listForm;

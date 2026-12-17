@@ -58,7 +58,7 @@ function p3Ent(kind, id){
 
 /* ---------- الخط الزمني: عناصر موحدة { d, k, t, s, open, prob } ---------- */
 const P3_TK = { act:"نشاط", doc:"موافقة", permit:"تصريح", sermon:"خطبة", reward:"مكافأة", wq:"كتاب", task:"مهمة", cmt:"تعليق", req:"طلب", rec:"تسجيل", rec0:"سجل" };
-const p3D = v => String(v || "").slice(0, 10);
+const p3D = v => String(v || "").slice(0, 10).replace(/^(\d\d)\/(\d\d)\/(\d{4})$/, "$3-$2-$1").replace(/\//g, "-"); /* تاريخ وثيقة يأتي 30/10/2026 */
 function p3Acts(ent){ const E = S.E || [];
   if (ent.kind === "comm") return E.filter(e => e.comm === ent.id);
   if (ent.kind === "co") return E.filter(e => e.comm === ent.c.comm);

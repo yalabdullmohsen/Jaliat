@@ -94,6 +94,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
   function headRow(t){ const th = t.tHead; if (th && th.rows.length) return th.rows[th.rows.length - 1]; const r = t.rows[0]; return r && r.cells.length && [...r.cells].every(c => c.tagName === "TH") ? r : null; }
   function eligible(t){
     if (t.closest("[data-tx-off]") || t.parentElement?.closest("table")) return false;
+    if (t.dataset.cards) return !!t.tHead;   /* v408: جدول عريض مركّب الرأس يعطي تسميات أعمدته بنفسه فيصير بطاقات على الجوال */
     if (SKIP_CLS.test(t.className || "") || t.closest(".cal,.cal-grid,#tr-card")) return false;
     return !!headRow(t);
   }
@@ -108,6 +109,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
     const key = TX240.hash((t.closest("#drawer") ? "drawer" : viewName()) + "|" + (t.className || "") + "|" + texts.join("|"));
     const customMobile = t.classList.contains("cardify") || !!t.querySelector("td[data-l],td[data-label]");
     const I = { key, heads, texts, simple, sortable: simple && !hasSpan && !editable && !ownSort && !!body, cards: simple && !hasSpan && !customMobile && heads.length >= 3, inView: !!t.closest("#view") };
+    if (t.dataset.cards) Object.assign(I, { texts:t.dataset.cards.split("|"), simple:false, sortable:false, cards:true });
     info.set(t, I);
     t.classList.add("tx"); t.dataset.tx = "1";
     const pf = TX240.cleanPref(PF()[key]);

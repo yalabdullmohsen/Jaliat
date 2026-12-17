@@ -9,7 +9,7 @@ function wqtKind(el){
   if (c.contains("wq-tabs")) return "";
   if (c.contains("wqsy-card") || c.contains("wq-head") || c.contains("wqtodo")) return "top";
   if (c.contains("wqx-mon")) return "link";
-  if (c.contains("wqx")) return "follow";
+  if (c.contains("wqx") || c.contains("prs")) return "follow";
   if (c.contains("wqk") || c.contains("wq-tiles")) return "sum";
   if (c.contains("wo") || c.contains("wo-p")) return "out";
   if (c.contains("wq-list") || (c.contains("toolbar") && c.contains("fx-skip"))) return "list";
