@@ -1,135 +1,139 @@
 {
- "_doc": "الخدمات الخارجية المعتمدة لاتصال الواجهة ودوال الخادم. أي نطاق غير مدرج يُرفض في الاختبار (tools/tests/egress.test.js) وفي الواجهة (add242). التعديل بقرار المالك فقط.",
- "approved": [
-  {
-   "host": "nybuospfwbbtejvjivhd.supabase.co",
-   "service": "Supabase (الخلفية)",
-   "data": "بيانات النظام وفق RLS"
-  },
-  {
-   "host": "cdn.jsdelivr.net",
-   "service": "مكتبات واجهة بإصدار ثابت وبصمة SRI (supabase-js وmsal وhtml2canvas-pro وtesseract وxlsx-js-style)",
-   "data": "لا بيانات"
-  },
-  {
-   "host": "fonts.googleapis.com",
-   "service": "خطوط",
-   "data": "لا بيانات"
-  },
-  {
-   "host": "fonts.gstatic.com",
-   "service": "خطوط",
-   "data": "لا بيانات"
-  },
-  {
-   "host": "ipcsystem.org",
-   "service": "شريك الوزارة (ipc-forward)",
-   "data": "طلبات علمني الإسلام — تكامل معتمد"
-  },
-  {
-   "host": "graph.microsoft.com",
-   "service": "OneDrive + Microsoft 365 Copilot Chat API (حساب الوزارة، أذونات مفوّضة بتوكن الموظف)",
-   "data": "ملفات القسم — تكامل معتمد؛ وCopilot (/beta/copilot/conversations): السؤال المقنّع + سياق الطبقة الوسيطة add254 فقط (مقنّع، محدود بـ6000 حرف وبصلاحيات الموظف). قبل تفعيل copilot_data_enabled: سؤال وسياق وصفي بلا قيم ولا مرفقات. لا cpData كامل، ولا ويب (isWebEnabled=false). قرار المالك 10/12/2026 2:07 ص"
-  },
-  {
-   "host": "login.microsoftonline.com",
-   "service": "مصادقة Microsoft Entra ID (OneDrive وCopilot)",
-   "data": "مصادقة وموافقة المسؤول فقط"
-  },
-  {
-   "host": "graph.facebook.com",
-   "service": "واتساب للأعمال",
-   "data": "رسائل القسم — تكامل معتمد"
-  },
-  {
-   "host": "nybuospfwbbtejvjivhd.storage.supabase.co",
-   "service": "Supabase التخزين",
-   "data": "ملفات النظام"
-  },
-  {
-   "host": "m365.cloud.microsoft",
-   "service": "Microsoft 365 Copilot (حساب الوزارة)",
-   "data": "معتمد (قرار المالك 10/12/2026): فتح Copilot والجسر القديم عبر حارس cpGate فقط (لا ملفات ولا بيانات كاملة)؛ البديل اليدوي ينسخ سياق الطبقة الوسيطة نفسه. v255: فتح رابط «وكيل إنجاز» (Agent Builder، ‎/chat/?titleId=…) يفتحه الموظف بنفسه، والنص يُنسخ للحافظة من copilotContext (لا إرسال آلي ولا معلمة ملء مسبق)"
-  },
-  {
-   "host": "wa.me",
-   "service": "روابط واتساب (يفتحها الموظف)",
-   "data": "لا إرسال آلي"
-  },
-  {
-   "host": "web.whatsapp.com",
-   "service": "واتساب ويب (يفتحه الموظف)",
-   "data": "لا إرسال آلي"
-  },
-  {
-   "host": "watheqa.awqaf.gov.kw",
-   "service": "نظام وثيقة الحكومي",
-   "data": "روابط"
-  },
-  {
-   "host": "eservices-cp.awqaf.gov.kw",
-   "service": "الخدمات الإلكترونية للوزارة",
-   "data": "روابط"
-  },
-  {
-   "host": "yalabdullmohsen.github.io",
-   "service": "صفحات المشروع",
-   "data": "لا بيانات"
-  },
-  {
-   "host": "esm.sh",
-   "service": "حزم دوال الخادم",
-   "data": "لا بيانات"
-  },
-  {
-   "host": "www.w3.org",
-   "service": "مساحات أسماء SVG",
-   "data": "لا اتصال"
-  },
-  {
-   "host": "huggingface.co",
-   "service": "ملفات أوزان نموذج الذكاء الاصطناعي المحلي (Qwen2.5، mlc-ai) لمساعد إنجاز v324",
-   "data": "لا بيانات: تنزيل ملفات النموذج مرة واحدة (GET) ثم يعمل النموذج على جهاز الموظف؛ الأسئلة والبيانات لا تغادر الجهاز. قرار المالك 12/12/2026 2:41 ص (ذكاء محلي في المتصفح)"
-  },
-  {
-   "host": "injazkwt.com",
-   "service": "نطاق إنجاز نفسه (روابط معاينة المشاركة og:image وog:url)",
-   "data": "لا بيانات، صور عامة فقط"
-  },
-  {
-   "host": "www.google.com",
-   "service": "خرائط Google (يفتحها الموظف من تسجيل الخطبة أو الدرس)",
-   "data": "إحداثيات موقع التسجيل مقرّبة فقط، بضغطة الموظف. قرار المالك 16/12/2026"
-  }
- ],
- "blocked": [
-  {
-   "host": "generativelanguage.googleapis.com",
-   "reason": "Gemini — موقوف بقرار أمني 10/12/2026"
-  },
-  {
-   "host": "api.openai.com",
-   "reason": "ذكاء خارجي غير معتمد"
-  },
-  {
-   "host": "api.anthropic.com",
-   "reason": "ذكاء خارجي غير معتمد"
-  },
-  {
-   "host": "tile.openstreetmap.org",
-   "reason": "خرائط خارجية — أُوقفت بقرار المالك 10/12/2026 إلى حين الاستضافة المحلية"
-  }
- ],
- "disabled_functions": [
-  "ai",
-  "doc-read",
-  "sermon-transcribe"
- ],
- "removed": [
-  {
-   "host": "cdnjs.cloudflare.com",
-   "at": "2026-12-10",
-   "why": "v256: المكتبات الخمس (xlsx وjspdf وmammoth وpdf.js وqrcode-generator) مستضافة محليًا في vendor/ (قرار المالك 2:40 ص)"
-  }
- ]
+  "_doc": "الخدمات الخارجية المعتمدة لاتصال الواجهة ودوال الخادم. أي نطاق غير مدرج يُرفض في الاختبار (tools/tests/egress.test.js) وفي الواجهة (add242). التعديل بقرار المالك فقط.",
+  "approved": [
+    {
+      "host": "nybuospfwbbtejvjivhd.supabase.co",
+      "service": "Supabase (الخلفية)",
+      "data": "بيانات النظام وفق RLS"
+    },
+    {
+      "host": "cdn.jsdelivr.net",
+      "service": "مكتبات واجهة بإصدار ثابت وبصمة SRI (supabase-js وmsal وhtml2canvas-pro وtesseract وxlsx-js-style)",
+      "data": "لا بيانات"
+    },
+    {
+      "host": "fonts.googleapis.com",
+      "service": "خطوط",
+      "data": "لا بيانات"
+    },
+    {
+      "host": "fonts.gstatic.com",
+      "service": "خطوط",
+      "data": "لا بيانات"
+    },
+    {
+      "host": "ipcsystem.org",
+      "service": "شريك الوزارة (ipc-forward)",
+      "data": "طلبات علمني الإسلام — تكامل معتمد"
+    },
+    {
+      "host": "graph.microsoft.com",
+      "service": "OneDrive + Microsoft 365 Copilot Chat API (حساب الوزارة، أذونات مفوّضة بتوكن الموظف)",
+      "data": "ملفات القسم — تكامل معتمد؛ وCopilot (/beta/copilot/conversations): السؤال المقنّع + سياق الطبقة الوسيطة add254 فقط (مقنّع، محدود بـ6000 حرف وبصلاحيات الموظف). قبل تفعيل copilot_data_enabled: سؤال وسياق وصفي بلا قيم ولا مرفقات. لا cpData كامل، ولا ويب (isWebEnabled=false). قرار المالك 10/12/2026 2:07 ص"
+    },
+    {
+      "host": "login.microsoftonline.com",
+      "service": "مصادقة Microsoft Entra ID (OneDrive وCopilot)",
+      "data": "مصادقة وموافقة المسؤول فقط"
+    },
+    {
+      "host": "graph.facebook.com",
+      "service": "واتساب للأعمال",
+      "data": "رسائل القسم — تكامل معتمد"
+    },
+    {
+      "host": "nybuospfwbbtejvjivhd.storage.supabase.co",
+      "service": "Supabase التخزين",
+      "data": "ملفات النظام"
+    },
+    {
+      "host": "m365.cloud.microsoft",
+      "service": "Microsoft 365 Copilot (حساب الوزارة)",
+      "data": "معتمد (قرار المالك 10/12/2026): فتح Copilot والجسر القديم عبر حارس cpGate فقط (لا ملفات ولا بيانات كاملة)؛ البديل اليدوي ينسخ سياق الطبقة الوسيطة نفسه. v255: فتح رابط «وكيل إنجاز» (Agent Builder، ‎/chat/?titleId=…) يفتحه الموظف بنفسه، والنص يُنسخ للحافظة من copilotContext (لا إرسال آلي ولا معلمة ملء مسبق)"
+    },
+    {
+      "host": "wa.me",
+      "service": "روابط واتساب (يفتحها الموظف)",
+      "data": "لا إرسال آلي"
+    },
+    {
+      "host": "web.whatsapp.com",
+      "service": "واتساب ويب (يفتحه الموظف)",
+      "data": "لا إرسال آلي"
+    },
+    {
+      "host": "watheqa.awqaf.gov.kw",
+      "service": "نظام وثيقة الحكومي",
+      "data": "روابط"
+    },
+    {
+      "host": "eservices-cp.awqaf.gov.kw",
+      "service": "الخدمات الإلكترونية للوزارة",
+      "data": "روابط"
+    },
+    {
+      "host": "yalabdullmohsen.github.io",
+      "service": "صفحات المشروع",
+      "data": "لا بيانات"
+    },
+    {
+      "host": "esm.sh",
+      "service": "حزم دوال الخادم",
+      "data": "لا بيانات"
+    },
+    {
+      "host": "www.w3.org",
+      "service": "مساحات أسماء SVG",
+      "data": "لا اتصال"
+    },
+    {
+      "host": "huggingface.co",
+      "service": "ملفات أوزان نموذج الذكاء الاصطناعي المحلي (Qwen2.5، mlc-ai) لمساعد إنجاز v324",
+      "data": "لا بيانات: تنزيل ملفات النموذج مرة واحدة (GET) ثم يعمل النموذج على جهاز الموظف؛ الأسئلة والبيانات لا تغادر الجهاز. قرار المالك 12/12/2026 2:41 ص (ذكاء محلي في المتصفح)"
+    },
+    {
+      "host": "injazkwt.com",
+      "service": "نطاق إنجاز نفسه (روابط معاينة المشاركة og:image وog:url)",
+      "data": "لا بيانات، صور عامة فقط"
+    },
+    {
+      "host": "www.google.com",
+      "service": "خرائط Google (يفتحها الموظف من تسجيل الخطبة أو الدرس)",
+      "data": "إحداثيات موقع التسجيل مقرّبة فقط، بضغطة الموظف. قرار المالك 16/12/2026"
+    }
+  ],
+  "blocked": [
+    {
+      "host": "api.openai.com",
+      "reason": "ذكاء خارجي غير معتمد"
+    },
+    {
+      "host": "api.anthropic.com",
+      "reason": "ذكاء خارجي غير معتمد"
+    },
+    {
+      "host": "tile.openstreetmap.org",
+      "reason": "خرائط خارجية — أُوقفت بقرار المالك 10/12/2026 إلى حين الاستضافة المحلية"
+    }
+  ],
+  "disabled_functions": [
+    "ai",
+    "doc-read"
+  ],
+  "removed": [
+    {
+      "host": "cdnjs.cloudflare.com",
+      "at": "2026-12-10",
+      "why": "v256: المكتبات الخمس (xlsx وjspdf وmammoth وpdf.js وqrcode-generator) مستضافة محليًا في vendor/ (قرار المالك 2:40 ص)"
+    }
+  ],
+  "scoped": [
+    {
+      "host": "generativelanguage.googleapis.com",
+      "only": [
+        "supabase/functions/sermon-transcribe/index.ts"
+      ],
+      "reason": "Gemini لتفريغ تسجيلات الخطب والدروس وترجمتها وحدها، بموافقة يوسف 18/12/2026 (v412). ممنوع في أي ملف آخر"
+    }
+  ]
 }
