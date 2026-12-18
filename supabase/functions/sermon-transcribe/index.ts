@@ -115,7 +115,7 @@ Deno.serve(async (req) => {
           }
         }
         // ترجمة ناقصة أو بقيت بلغة المتحدث (حروف أردية مثل ے ہ ک ں) تُرفض وتُجرَّب نماذج أخرى، ولا تُحفظ
-        const badTr = (o: { transcript?: string; translation?: string }) => !!o.transcript && (!o.translation || o.translation.length < 0.35 * o.transcript.length || (o.translation.match(/[ےۓہھکگںٹڈڑ]/g) || []).length > 15);
+        const badTr = (o: { transcript?: string; translation?: string }) => !!o.transcript && (!o.translation || o.translation.length < 0.35 * o.transcript.length || (o.translation.match(/[ےۓہھکگںٹڈڑ]/g) || []).length > Math.max(15, 0.02 * o.translation.length));
         if (badTr(out)) {
           const tried = MODEL; let fixed = false;
           for (const m of (await audioModels()).filter((x) => x !== tried)) {
