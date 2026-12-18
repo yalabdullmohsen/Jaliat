@@ -84,12 +84,12 @@ Deno.serve(async (req) => {
     const h = await hook(); if (req.headers.get("x-hook") !== h) return new Response("forbidden", { status: 403 });
     const body = await req.json(); id = body.id || "";
     if (body.ping) { if (!GEM) return new Response(JSON.stringify({ ok: false, why: "no key" })); try { const t = await gem([{ text: "أجب بكلمة واحدة: تم" }], false, 25000); return new Response(JSON.stringify({ ok: true, t, model: MODEL, models: MODELS, all: ALL, trace: TRACE })); } catch (e) { return new Response(JSON.stringify({ ok: false, why: String((e as Error).message), models: MODELS, all: ALL, trace: TRACE })); } }
-    if (body.topic) return new Response("topic translation disabled");
+    if (body.topic) return new Response("topic translation disabled");   // jlm_staff_topic_save ما زال يرسلها؛ ترجمة المواضيع خارج الموافقة
     if (body.compare) { if (!GEM) return new Response("no key"); try { await compare(id); } catch (e) { await sb.from("sermon_recs").update({ adherence_note: "تعذّرت المقارنة: " + String((e as Error).message).slice(0, 200) }).eq("id", id); } return new Response("compared"); }
     const { data: r } = await sb.from("sermon_recs").select("*").eq("id", id).maybeSingle();
     if (!r) return new Response("not found", { status: 404 });
     // تشغيلان متزامنان لنفس التسجيل كانا يمسحان ترجمة منتهية (18/12): المنتهي لا يُعاد إلا بزر «إعادة الترجمة» (يغيّر الحالة إلى new)
-    if (r.status === "done" && !body.force) return new Response("already done");
+    if (r.status === "done") return new Response("already done");
     if (!GEM) { await sb.from("sermon_recs").update({ status: "waiting_key" }).eq("id", id); return new Response("waiting key"); }
     const ext = (r.path.split(".").pop() || "webm").toLowerCase(), mime = MIME[ext] || "audio/webm";
 
@@ -110,7 +110,6 @@ Deno.serve(async (req) => {
           `هذا تسجيل ${r.kind === "lesson" ? "درس ديني" : "خطبة جمعة"} لجالية مسلمة في الكويت${r.lang ? ` (اللغة المتوقعة: ${r.lang})` : ""}.\nاستمع فقط للمقطع من ${mm(from)} إلى ${mm(to)} من التسجيل، من أوله إلى آخر كلمة فيه.\nأعد JSON بالمفاتيح:\nlanguage: اسم لغة الكلام بالعربية.\ntranscript: كل كلمة منطوقة حرفياً وبالترتيب، بلغة المتحدث الأصلية وبخطها الأصلي (مثلاً التلغو بالخط التلغوي)، ولا تُكتب بالعربية إلا الجمل المنطوقة بالعربية فعلاً. ممنوع التلخيص والحذف ووضع نقاط (...). إن لم تتضح كلمة فاكتب [غير واضح] وأكمل ما بعدها.\ntranslation: ترجمة عربية فصحى أمينة لكل جملة في transcript دون تلخيص، والآيات والأحاديث بنصها العربي المعروف.\nend: true إذا انتهى التسجيل قبل ${mm(to)} أو لم يبق كلام بعد هذا المقطع.\nإن كان المقطع صامتاً أو خارج مدة التسجيل فأعد نصوصاً فارغة و end=true.` }];
         await sb.from("sermon_recs").update({ touched_at: new Date().toISOString() }).eq("id", id);   // نبض: لا يبدأ sermon_watch نسخة ثانية أثناء العمل
         let out = await gem(parts, true, 100000, await audioModels());
-        // «لا كلام» في تسجيل طويل لا يُصدَّق من نموذج واحد: نجرّب نموذجين آخرين قبل اعتماده
         // لا نص في مقطع فيه كلام متوقع: تُجرَّب النماذج الأخرى، ولا تُعتمد خطبة فارغة أبدًا (18/12: خطبتان «مترجمتان» بلا نص)
         if (!out.transcript && (r.secs || 0) - from >= 20) {
           const tried = MODEL;
