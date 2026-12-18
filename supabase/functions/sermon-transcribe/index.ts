@@ -114,8 +114,19 @@ Deno.serve(async (req) => {
             try { const o2 = await gem(parts, true, 60000, [m]); if (o2.transcript) { out = o2; break; } } catch (e) { if (e instanceof Busy) throw e; }
           }
         }
+        // ترجمة ناقصة أو بقيت بلغة المتحدث (حروف أردية مثل ے ہ ک ں) تُرفض وتُجرَّب نماذج أخرى، ولا تُحفظ
+        const badTr = (o: { transcript?: string; translation?: string }) => !!o.transcript && (!o.translation || o.translation.length < 0.35 * o.transcript.length || (o.translation.match(/[ےۓہھکگںٹڈڑ]/g) || []).length > 15);
+        if (badTr(out)) {
+          const tried = MODEL; let fixed = false;
+          for (const m of (await audioModels()).filter((x) => x !== tried)) {
+            try { const o2 = await gem(parts, true, 60000, [m]); if (!badTr(o2)) { out = o2; fixed = true; break; } } catch (e) { if (e instanceof Busy) throw e; }
+          }
+          if (!fixed) throw new Busy("ترجمة ناقصة من خدمة الترجمة، وستُعاد المحاولة");
+        }
         const tr = [r.transcript, out.transcript].filter(Boolean).join("\n\n"); ar = [r.translation, out.translation].filter(Boolean).join("\n\n");
-        const done = out.end === true || (r.segs && seg + 1 >= r.segs) || seg >= 6;
+        // «انتهى» من النموذج لا يُصدَّق إلا إذا غطّى النص مدة التسجيل (5 أحرف للثانية على الأقل)؛ خطبة 18/12 تُرجم أولها فقط.
+        // وإن غطّى المقطع الأول التسجيل كله (يفعلها النموذج غالبًا) فلا مقطع ثانٍ حتى لا يتكرر النص
+        const done = seg >= 6 || (r.secs ? to >= r.secs - 20 || (out.end === true && tr.length >= 5 * r.secs) : out.end === true);
         await sb.from("sermon_recs").update({ transcript: tr || null, translation: ar || null, seg: seg + 1, segs: done ? seg + 1 : r.segs, lang: r.lang || out.language || null, tries: 0, err: null, provider: "gemini:" + MODEL, touched_at: new Date().toISOString() }).eq("id", id);
         if (!done) { next(id, h); return new Response("part " + (seg + 1)); }
         if (left() < 30000) { next(id, h); return new Response("final next"); }
