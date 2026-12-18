@@ -1,0 +1,7 @@
+-- v413 (18/12/2026): من قرّر الطلب ومتى، وما الذي يغيّره طلب «تحديث بيانات».
+-- 1) request_log.by_uid/by_name، و private.req_actor() (الموظف، أو «المنسق من البوابة»، أو «النظام تلقائيًا»).
+-- 2) مشغّل req_decided_stamp (BEFORE UPDATE على requests): يكتب data.decided {status, at, by, name} عند تغيّر الحالة، ويحفظه من الحفظ بنسخة قديمة.
+-- 3) القرارات السابقة: data.decided بالوقت من request_log و old=true (الفاعل لم يكن يُسجَّل).
+-- 4) public.req_changes(uuid): المطبَّق من approval_changes، أو team_plan للمفتوح والمرفوض. محصور بقسم الموظف.
+-- التراجع: drop trigger req_decided_stamp on requests; drop function private.req_decided_stamp(), public.req_changes(uuid), private.req_actor(); وإعادة req_log_trg بلا by_*.
+-- النص الكامل طُبّق بترحيلات Supabase: v412_request_decided_by، v412_request_decided_keep، v412_req_changes.

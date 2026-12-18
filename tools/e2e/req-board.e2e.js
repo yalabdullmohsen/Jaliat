@@ -16,13 +16,13 @@ const seed = () => { const D = window.__DB, H = n => new Date(Date.now() - n * 3
     R("k4", 48, 170, "قيد المراجعة", { kind:"تجديد", subj:"تجديد الموافقة 2606-0001", renew_of:"2606-0001", ack:{ at:H(100), by:"u1" }, owner:{ id:"u1", by:"u1", at:H(90) }, acts:[act({ title:"العقيدة" })] }),
     R("k5", 47, 60, "بانتظار الموافقة", { kind:"جديد", subj:"طلب محاضرة", ack:{ at:H(50), by:"u1" }, done:{ at:H(40), by:"u1" }, acts:[act({ type:"محاضرة دينية", title:"آداب الصيام" })] }),
     R("k6", 46, 300, "معتمد", { kind:"تعديل", subj:"تعديل نشاط", notes:"تغيير الوقت", act_ref:"a1", acts:[], reply:"تم التعديل" }),
-    R("k7", 45, 400, "مرفوض", { kind:"تحديث بيانات", subj:"تحديث الفريق", acts:[], team:[{ name:"عضو أول", role:"نائب", phone:"50000003" }], reply:"سبق التحديث" }),
+    R("k7", 45, 400, "مرفوض", { kind:"تحديث بيانات", subj:"تحديث الفريق", acts:[], team:[{ name:"عضو أول", role:"نائب", phone:"50000003" }], reply:"سبق التحديث", decided:{ status:"مرفوض", at:H(390), by:"u1", name:"موظف تجريبي" } }),
     R("k8", 44, 5, "جديد", { kind:"استفسار", subj:"سؤال عن موعد", notes:"متى يصدر التصريح؟", acts:[] }),
     R("k9", 43, 8, "جديد", { kind:"نشاط غير مسجل", subj:"نشاط قائم", acts:[act({ docNo:"2605-0009", start:DY(-90), end:DY(60) })] }) ];
   for (let i = 0; i < 30; i++) D.requests.push(R("z" + i, 10 + i, 900 + i, "معتمد", { kind:"جديد", subj:"طلب سابق " + i, acts:[act({ title:"درس سابق " + i })] }));
   D.request_log = [{ id:1, req_id:"k4", status:"جديد", at:H(170), dept:"com_m" }, { id:2, req_id:"k4", status:"قيد المراجعة", at:H(100), dept:"com_m" }];
   D.bookings = [{ id:"bk1", dept:"com_m", hall:"jal", day:DY(12), t_from:"17:00", t_to:"19:00", status:"طلب بلا موافقة", data:{ src:"portal", req:49, title:"ورشة تجريبية" } }]; D.signed = location.origin + "/brand/kw-logo.png?";
-  D.rpcFns = Object.assign(D.rpcFns || {}, { subst_preview:() => ({ kh_id:"k1", mosque:"مسجد الجمعة", area:"السالمية", pri:"خطيب أساسي", cid4:"4321", known:true, bank:true, fridays:[DY(3), DY(10)], issues:[] }), staff_portal_inbox:() => [], rec_del_list:() => ({ head:false, items:[] }) }); };
+  D.rpcFns = Object.assign(D.rpcFns || {}, { subst_preview:() => ({ kh_id:"k1", mosque:"مسجد الجمعة", area:"السالمية", pri:"خطيب أساسي", cid4:"4321", known:true, bank:true, fridays:[DY(3), DY(10)], issues:[] }), staff_portal_inbox:() => [], rec_del_list:() => ({ head:false, items:[] }), req_changes:() => ({ mode:"rejected", items:[{ f:"team", l:"عضو أول", was:"الهاتف القديم", now:"الهاتف: 50000003" }] }) }); };
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]).replace(/^\/+/, "") || "index.html"); if (!f.startsWith(ROOT)) { r.writeHead(403); return r.end(); }
     fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type":TYPES[path.extname(f)] || "application/octet-stream" }); r.end(/index\.html$/.test(f) ? String(b).replace(/ integrity="[^"]*"/g, "") : b); }); }).listen(0);
@@ -51,6 +51,10 @@ const seed = () => { const D = window.__DB, H = n => new Date(Date.now() - n * 3
     await p.evaluate(() => { go("permits"); }); await T(); await p.evaluate(() => go("inbox")); await T(); ok((await ids()).join() === "k3", `${w}: التصفية لا تبقى بعد العودة`); await p.click("[data-rxclr]"); await T();
     await p.selectOption('[data-rxf="rxs"]', "old"); await T(); ok((await ids())[0] === "z29", `${w}: الترتيب التصاعدي`); await p.selectOption('[data-rxf="rxs"]', "new"); await p.selectOption('[data-rxf="rxd"]', "1"); await T(); ok(!(await ids()).some(x => /^z|k6|k7/.test(x)), `${w}: تصفية التاريخ`); await p.click("[data-rxclr]"); await T();
     await p.fill("#rqq", "خطيب بديل"); await T(500); ok((await ids()).join() === "k2", `${w}: البحث باسم البديل`); await p.fill("#rqq", "لا شيء كهذا"); await T(500); ok(/لا طلبات تطابق/.test(await txt(".rk-0")), `${w}: الحالة الفارغة`); await p.click("[data-rxclr]"); await T();
+    const prv = await p.evaluate(() => { const o = { t:S.f.rqt, x:S.rxx }; S.f.rqt = "all"; S.rxx = "k7"; render(); return o; }); await T(); await T();   /* v413: من رفض ومتى، وما كان سيتغيّر */
+    { const m = await txt(".rk-more"); ok(/رُفض بواسطة موظف تجريبي/.test(m), `${w}: لا يظهر من رفض الطلب`); ok(/ما كان سيتغيّر لو اعتُمد/.test(m) && /كان: الهاتف القديم/.test(m) && /أصبح: الهاتف: 50000003/.test(m), `${w}: لا تظهر تفاصيل تحديث البيانات`);
+      if (process.env.SHOTS) await (await p.$('article[data-rq="k7"]')).screenshot({ path:path.join(process.env.SHOTS, `rq-decided-${w}.png`) }); }
+    await p.evaluate(o => { S.f.rqt = o.t; S.rxx = o.x; render(); }, prv); await T();
     await p.click('[data-rxx="k1"]'); await T(); ok(/نبذة تجريبية/.test(await txt(".rk-more")) && /النشاط 2 من 2/.test(await txt(".rk-more")) && !(await p.evaluate(() => !$("#drawer").hidden)), `${w}: التوسع في القائمة`); await shot("expand"); await p.click('[data-rxx="k1"]'); await T();
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${w}: تمرير أفقي في القائمة`);
     /* التفاصيل: لا حقل يضيع، والترتيب ثابت */
