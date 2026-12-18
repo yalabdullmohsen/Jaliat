@@ -129,7 +129,8 @@ Deno.serve(async (req) => {
   } catch (e) {
     const msg = String((e as Error).message || e).slice(0, 300);
     if (id && e instanceof NoKey) { await sb.from("sermon_recs").update({ status: "waiting_key", err: null, seg: 0, tries: 0 }).eq("id", id); return new Response("waiting key", { status: 503 }); }
-    if (id && (e instanceof Busy || (e as Error).name === "TimeoutError")) { const { data: t } = await sb.from("sermon_recs").select("tries").eq("id", id).maybeSingle(); await sb.from("sermon_recs").update({ err: msg, tries: Math.max(0, (t?.tries || 1) - 1) }).eq("id", id);   /* ازدحام مؤقت (الحد المجاني أو مهلة) لا يُحسب من المحاولات */ return new Response(msg, { status: 503 }); }
+    if (id && (e instanceof Busy || (e as Error).name === "TimeoutError")) { const { data: t } = await sb.from("sermon_recs").select("tries").eq("id", id).maybeSingle(); const quota = /الحد المجاني/.test(msg);   /* الحد اليومي لكل النماذج: كل محاولة تستهلك الحصة نفسها، فالمحاولة التالية بعد 45 دقيقة */
+      await sb.from("sermon_recs").update({ err: msg, tries: Math.max(0, (t?.tries || 1) - 1), ...(quota ? { touched_at: new Date(Date.now() + 45 * 60000).toISOString() } : {}) }).eq("id", id);   /* ازدحام مؤقت (الحد المجاني أو مهلة) لا يُحسب من المحاولات */ return new Response(msg, { status: 503 }); }
     if (id) await sb.from("sermon_recs").update({ status: "error", err: msg, seg: 0 }).eq("id", id);
     return new Response(String(e), { status: 500 });
   }
