@@ -88,6 +88,8 @@ Deno.serve(async (req) => {
     if (body.compare) { if (!GEM) return new Response("no key"); try { await compare(id); } catch (e) { await sb.from("sermon_recs").update({ adherence_note: "تعذّرت المقارنة: " + String((e as Error).message).slice(0, 200) }).eq("id", id); } return new Response("compared"); }
     const { data: r } = await sb.from("sermon_recs").select("*").eq("id", id).maybeSingle();
     if (!r) return new Response("not found", { status: 404 });
+    // تشغيلان متزامنان لنفس التسجيل كانا يمسحان ترجمة منتهية (18/12): المنتهي لا يُعاد إلا بزر «إعادة الترجمة» (يغيّر الحالة إلى new)
+    if (r.status === "done" && !body.force) return new Response("already done");
     if (!GEM) { await sb.from("sermon_recs").update({ status: "waiting_key" }).eq("id", id); return new Response("waiting key"); }
     const ext = (r.path.split(".").pop() || "webm").toLowerCase(), mime = MIME[ext] || "audio/webm";
 
@@ -106,6 +108,7 @@ Deno.serve(async (req) => {
         const from = seg * SEG, to = from + SEG;
         const parts = [{ file_data: { mime_type: mime, file_uri: uri } }, { text:
           `هذا تسجيل ${r.kind === "lesson" ? "درس ديني" : "خطبة جمعة"} لجالية مسلمة في الكويت${r.lang ? ` (اللغة المتوقعة: ${r.lang})` : ""}.\nاستمع فقط للمقطع من ${mm(from)} إلى ${mm(to)} من التسجيل، من أوله إلى آخر كلمة فيه.\nأعد JSON بالمفاتيح:\nlanguage: اسم لغة الكلام بالعربية.\ntranscript: كل كلمة منطوقة حرفياً وبالترتيب، بلغة المتحدث الأصلية وبخطها الأصلي (مثلاً التلغو بالخط التلغوي)، ولا تُكتب بالعربية إلا الجمل المنطوقة بالعربية فعلاً. ممنوع التلخيص والحذف ووضع نقاط (...). إن لم تتضح كلمة فاكتب [غير واضح] وأكمل ما بعدها.\ntranslation: ترجمة عربية فصحى أمينة لكل جملة في transcript دون تلخيص، والآيات والأحاديث بنصها العربي المعروف.\nend: true إذا انتهى التسجيل قبل ${mm(to)} أو لم يبق كلام بعد هذا المقطع.\nإن كان المقطع صامتاً أو خارج مدة التسجيل فأعد نصوصاً فارغة و end=true.` }];
+        await sb.from("sermon_recs").update({ touched_at: new Date().toISOString() }).eq("id", id);   // نبض: لا يبدأ sermon_watch نسخة ثانية أثناء العمل
         let out = await gem(parts, true, 100000, await audioModels());
         // «لا كلام» في تسجيل طويل لا يُصدَّق من نموذج واحد: نجرّب نموذجين آخرين قبل اعتماده
         // لا نص في مقطع فيه كلام متوقع: تُجرَّب النماذج الأخرى، ولا تُعتمد خطبة فارغة أبدًا (18/12: خطبتان «مترجمتان» بلا نص)
