@@ -6,7 +6,7 @@ const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 // المفتاح في app_secrets (gemini_key، محمي: لا قراءة لـanon ولا authenticated) أولًا، ثم سر الدالة GEMINI_API_KEY
 let GEM = Deno.env.get("GEMINI_API_KEY");
 const SELF = Deno.env.get("SUPABASE_URL") + "/functions/v1/sermon-transcribe";
-const SEG = 600, G = "https://generativelanguage.googleapis.com", BUDGET = 130000;
+const SEG = 1500, G = "https://generativelanguage.googleapis.com", BUDGET = 130000;
 const mm = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 const MIME: Record<string, string> = { webm: "audio/webm", ogg: "audio/ogg", m4a: "audio/mp4", mp4: "audio/mp4", aac: "audio/aac", mp3: "audio/mpeg", wav: "audio/wav" };
 // deno-lint-ignore no-explicit-any
@@ -49,7 +49,7 @@ async function models() {
 async function gem(parts: unknown[], json = true, per = 55000, list?: string[]) {
   let last = "", busy = false;
   for (const m of list || await models()) for (let k = 0; k < 2; k++) {
-    const cfg: Record<string, unknown> = { temperature: 0.2, maxOutputTokens: 30000, ...(json ? { responseMimeType: "application/json" } : {}) };
+    const cfg: Record<string, unknown> = { temperature: 0.2, maxOutputTokens: 60000, ...(json ? { responseMimeType: "application/json" } : {}) };
     const t0 = Date.now(); let r;
     try {
       r = await tf(`${G}/v1beta/models/${m}:generateContent?key=${GEM}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: cfg }) }, per).then((x) => x.json());
@@ -106,20 +106,22 @@ Deno.serve(async (req) => {
         const from = seg * SEG, to = from + SEG;
         const parts = [{ file_data: { mime_type: mime, file_uri: uri } }, { text:
           `هذا تسجيل ${r.kind === "lesson" ? "درس ديني" : "خطبة جمعة"} لجالية مسلمة في الكويت${r.lang ? ` (اللغة المتوقعة: ${r.lang})` : ""}.\nاستمع فقط للمقطع من ${mm(from)} إلى ${mm(to)} من التسجيل، من أوله إلى آخر كلمة فيه.\nأعد JSON بالمفاتيح:\nlanguage: اسم لغة الكلام بالعربية.\ntranscript: كل كلمة منطوقة حرفياً وبالترتيب، بلغة المتحدث الأصلية وبخطها الأصلي (مثلاً التلغو بالخط التلغوي)، ولا تُكتب بالعربية إلا الجمل المنطوقة بالعربية فعلاً. ممنوع التلخيص والحذف ووضع نقاط (...). إن لم تتضح كلمة فاكتب [غير واضح] وأكمل ما بعدها.\ntranslation: ترجمة عربية فصحى أمينة لكل جملة في transcript دون تلخيص، والآيات والأحاديث بنصها العربي المعروف.\nend: true إذا انتهى التسجيل قبل ${mm(to)} أو لم يبق كلام بعد هذا المقطع.\nإن كان المقطع صامتاً أو خارج مدة التسجيل فأعد نصوصاً فارغة و end=true.` }];
-        let out = await gem(parts, true, 60000, await audioModels());
+        let out = await gem(parts, true, 100000, await audioModels());
         // «لا كلام» في تسجيل طويل لا يُصدَّق من نموذج واحد: نجرّب نموذجين آخرين قبل اعتماده
-        if (!out.transcript && seg === 0 && (r.secs || 0) >= 20) {
+        // لا نص في مقطع فيه كلام متوقع: تُجرَّب النماذج الأخرى، ولا تُعتمد خطبة فارغة أبدًا (18/12: خطبتان «مترجمتان» بلا نص)
+        if (!out.transcript && (r.secs || 0) - from >= 20) {
           const tried = MODEL;
-          for (const m of (await audioModels()).filter((x) => x !== tried).slice(0, 2)) {
-            try { const o2 = await gem(parts, true, 60000, [m]); if (o2.transcript) { out = o2; break; } } catch (e) { if (e instanceof Busy) throw e; }
+          for (const m of (await audioModels()).filter((x) => x !== tried)) {
+            try { const o2 = await gem(parts, true, 100000, [m]); if (o2.transcript) { out = o2; break; } } catch (e) { if (e instanceof Busy) throw e; }
           }
+          if (!out.transcript && seg === 0) throw new Error("لم يُلتقط كلام في التسجيل؛ استمعوا إليه ثم اضغطوا «إعادة الترجمة»");
         }
         // ترجمة ناقصة أو بقيت بلغة المتحدث (حروف أردية مثل ے ہ ک ں) تُرفض وتُجرَّب نماذج أخرى، ولا تُحفظ
         const badTr = (o: { transcript?: string; translation?: string }) => !!o.transcript && (!o.translation || o.translation.length < 0.35 * o.transcript.length || (o.translation.match(/[ےۓہھکگںٹڈڑ]/g) || []).length > Math.max(15, 0.02 * o.translation.length));
         if (badTr(out)) {
           const tried = MODEL; let fixed = false;
           for (const m of (await audioModels()).filter((x) => x !== tried)) {
-            try { const o2 = await gem(parts, true, 60000, [m]); if (!badTr(o2)) { out = o2; fixed = true; break; } } catch (e) { if (e instanceof Busy) throw e; }
+            try { const o2 = await gem(parts, true, 100000, [m]); if (!badTr(o2)) { out = o2; fixed = true; break; } } catch (e) { if (e instanceof Busy) throw e; }
           }
           if (!fixed) throw new Busy("ترجمة ناقصة من خدمة الترجمة، وستُعاد المحاولة");
         }
