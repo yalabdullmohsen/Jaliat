@@ -119,14 +119,21 @@ Deno.serve(async (req) => {
           }
           if (!out.transcript && seg === 0) throw new Error("لم يُلتقط كلام في التسجيل؛ استمعوا إليه ثم اضغطوا «إعادة الترجمة»");
         }
-        // ترجمة ناقصة أو بقيت بلغة المتحدث (حروف أردية مثل ے ہ ک ں) تُرفض وتُجرَّب نماذج أخرى، ولا تُحفظ
-        const badTr = (o: { transcript?: string; translation?: string }) => !!o.transcript && (!o.translation || o.translation.length < 0.35 * o.transcript.length || (o.translation.match(/[ےۓہھکگںٹڈڑ]/g) || []).length > Math.max(15, 0.02 * o.translation.length));
-        if (badTr(out)) {
-          const tried = MODEL; let fixed = false;
+        // ترجمة ناقصة: أقصر من 35% من النص، أو بقيت بلغة المتحدث (حروف أردية مثل ے ہ ک ں)، أو النص أقصر من مدة المقطع (أقل من 3 أحرف للثانية).
+        // تُجرَّب النماذج الأخرى ويُعتمد أطول نتيجة سليمة الترجمة؛ وإن لم تسلم ترجمة أي نتيجة يُعاد لاحقًا
+        const spoken = Math.max(0, Math.min(r.secs || 0, to) - from);
+        const trBad = (o: { transcript?: string; translation?: string }) => !!o.transcript && (!o.translation || o.translation.length < 0.35 * o.transcript.length || (o.translation.match(/[ےۓہھکگںٹڈڑ]/g) || []).length > Math.max(15, 0.02 * o.translation.length));
+        const short = (o: { transcript?: string }) => spoken >= 120 && String(o.transcript || "").length < 3 * spoken;
+        if (trBad(out) || short(out)) {
+          const tried = MODEL; let best = trBad(out) ? null : out, bestM = trBad(out) ? "" : tried;
           for (const m of (await audioModels()).filter((x) => x !== tried)) {
-            try { const o2 = await gem(parts, true, 100000, [m]); if (!badTr(o2)) { out = o2; fixed = true; break; } } catch (e) { if (e instanceof Busy) throw e; }
+            try { const o2 = await gem(parts, true, 100000, [m]);
+              if (!trBad(o2) && o2.transcript && (!best || String(o2.transcript).length > String(best.transcript || "").length)) { best = o2; bestM = m; }
+              if (best && !short(best)) break;
+            } catch (e) { if (e instanceof Busy) throw e; }
           }
-          if (!fixed) throw new Busy("ترجمة ناقصة من خدمة الترجمة، وستُعاد المحاولة");
+          if (!best) throw new Busy("ترجمة ناقصة من خدمة الترجمة، وستُعاد المحاولة");
+          out = best; MODEL = bestM;
         }
         const tr = [r.transcript, out.transcript].filter(Boolean).join("\n\n"); ar = [r.translation, out.translation].filter(Boolean).join("\n\n");
         // «انتهى» من النموذج لا يُصدَّق إلا إذا غطّى النص مدة التسجيل (5 أحرف للثانية على الأقل)؛ خطبة 18/12 تُرجم أولها فقط.
