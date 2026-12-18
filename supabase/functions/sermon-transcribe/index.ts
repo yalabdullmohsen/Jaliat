@@ -3,7 +3,8 @@
 // لا OpenAI ولا ترجمة لمواضيع الجمعة. كل اتصال خارجي بمهلة، وsermon_watch يعيد المحاولة.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-const GEM = Deno.env.get("GEMINI_API_KEY");
+// المفتاح في app_secrets (gemini_key، محمي: لا قراءة لـanon ولا authenticated) أولًا، ثم سر الدالة GEMINI_API_KEY
+let GEM = Deno.env.get("GEMINI_API_KEY");
 const SELF = Deno.env.get("SUPABASE_URL") + "/functions/v1/sermon-transcribe";
 const SEG = 600, G = "https://generativelanguage.googleapis.com", BUDGET = 130000;
 const mm = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
@@ -79,6 +80,7 @@ async function compare(id: string) {
 Deno.serve(async (req) => {
   let id = ""; T0 = Date.now(); TRACE.length = 0;
   try {
+    { const { data: gk } = await sb.from("app_secrets").select("v").eq("k", "gemini_key").maybeSingle(); if (gk?.v) GEM = gk.v as string; }
     const h = await hook(); if (req.headers.get("x-hook") !== h) return new Response("forbidden", { status: 403 });
     const body = await req.json(); id = body.id || "";
     if (body.ping) { if (!GEM) return new Response(JSON.stringify({ ok: false, why: "no key" })); try { const t = await gem([{ text: "أجب بكلمة واحدة: تم" }], false, 25000); return new Response(JSON.stringify({ ok: true, t, model: MODEL, models: MODELS, all: ALL, trace: TRACE })); } catch (e) { return new Response(JSON.stringify({ ok: false, why: String((e as Error).message), models: MODELS, all: ALL, trace: TRACE })); } }
