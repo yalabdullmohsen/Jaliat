@@ -136,6 +136,10 @@ Deno.serve(async (req) => {
         if (!done) { next(id, h); return new Response("part " + (seg + 1)); }
         if (left() < 30000) { next(id, h); return new Response("final next"); }
       }
+      // حارس أخير: لا «مترجمة» بلا ترجمة محفوظة فعلًا (18/12: خطب اعتُمدت فارغة). تُعاد للطابور، وsermon_watch يوقفها بعد 12 محاولة
+      { const { data: cur } = await sb.from("sermon_recs").select("translation").eq("id", id).maybeSingle();
+        if (!cur?.translation && (r.secs || 0) >= 20) { await sb.from("sermon_recs").update({ status: "new", seg: 0, file_uri: null, err: "لم تكتمل الترجمة، وستُعاد تلقائياً" }).eq("id", id); return new Response("empty, requeued", { status: 503 }); }
+        ar = cur?.translation || ar; }
       const fin = ar ? await gem([{ text: `هذه ترجمة عربية ${r.kind === "lesson" ? "لدرس ديني أُلقي" : "لخطبة جمعة ألقيت"} في جالية مسلمة بالكويت:\n\n${ar}\n\nأعد JSON بالمفاتيح: summary (ملخص عربي في 3 إلى 5 أسطر)، flags (ملاحظات تستحق انتباه قسم الجاليات في وزارة الشؤون الإسلامية إن وجدت: خروج عن الموضوع، مضامين سياسية أو تحريضية، أخطاء شرعية ظاهرة، تجاوز للوقت؛ وإن لم يوجد فاكتب "لا ملاحظات").` }]) : { summary: "", flags: "لم يُلتقط كلام في التسجيل" };
       await sb.from("sermon_recs").update({ status: "done", summary: fin.summary || null, flags: fin.flags || null, err: null }).eq("id", id);
       try { if (left() > 20000) await compare(id); } catch (_) { /* comparison can be retried from enjaz */ }
