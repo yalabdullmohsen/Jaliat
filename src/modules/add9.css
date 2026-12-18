@@ -129,7 +129,7 @@ tbody td{border-bottom:1px solid var(--line-2)}
 /* sermon recordings */
 .sr-l{display:grid;gap:12px;margin-top:10px}.sr-i{padding:14px 16px;display:grid;gap:10px}
 .sr-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.sr-h>div:first-child{display:grid}.sr-h b{font-size:15px}.sr-c{display:flex;gap:6px;flex-wrap:wrap}
-.sr-s{background:var(--surface-2);border-radius:var(--radius-md);padding:10px 12px}.sr-s p{margin:4px 0 0;line-height:1.9}
+
 .sr-d summary{cursor:pointer;font-weight:600;color:var(--primary);font-size:13.5px}.sr-d p{line-height:2;margin:8px 0 0;font-size:var(--fs-md)}
 .sr-f{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sr-f .f{flex:1;min-width:180px}
 @media (max-width:560px){.jr2-s b{font-size:10px}.jr2-s span{display:none}}
