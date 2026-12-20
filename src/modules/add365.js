@@ -45,10 +45,13 @@ document.addEventListener("click", async ev => { const t = ev.target.closest && 
     for (const e of x.acts) { const a = S.acts.get(e.id); if (a) S.acts.set(e.id, { ...a, ext:until ? { until } : { stop:true } }); } derive(); render(); return toast(until ? "✓ يستمر النشاط مؤقتًا وأُبلغ المنسق" : "✓ أُوقف النشاط وأُبلغ المنسق"); }
   const { error } = await sb.rpc("rec_ref_decide", { p_rec:rec, p_ok:!!D.dcok }); if (error) { t.disabled = false; return dcErr(error, "تعذّر حفظ القرار، حاول مرة أخرى"); } await srecLoad(); render(); toast("✓ حُفظ القرار وأُبلغ المنسق"); });
 /* س15: خطبة مسجلة في الكشف بلا تسجيل صوتي: تُراجع قبل الاعتماد، ابتداءً من 1/1/2027 (أمر يوسف 16/12/2026). لا حذف ولا خصم تلقائي */
-const RM = { ym:"", L:[] };
-async function rmLoad(ym, a, z){ RM.ym = ym; RM.L = null; const { data, error } = await sb.from("sermon_recs").select("fri,mosque,proof").eq("kind", "sermon").gte("fri", a).lte("fri", z).limit(1000); if (error) return logErr("add365:rm", error); RM.L = data || []; if (S.view === "rewards" && $("#drawer").hidden) render(); }
-{ const _v = vRewards; vRewards = function(){ const h = _v(); if (!SR.loaded) return h; const [y, m] = srMonth(), F = fridays(y, m).filter(f => f >= SERM_SINCE && f < TODAY); if (!F.length) return h; const ym = F[0].slice(0, 7); if (RM.ym !== ym) { rmLoad(ym, F[0], F[F.length - 1]); return h; } if (!RM.L) return h;
-  const k = s => nkey(String(s || "").replace(/^مسجد\s+/, "")), ok = new Set(RM.L.filter(r => !r.proof?.withdrawn && r.proof?.ref_dec?.ok !== false).map(r => r.fri + "|" + k(r.mosque))), L = []; for (const [id, kh] of khList()) for (const f of F) if (SR.rows.has(f + "|" + id) && !ok.has(f + "|" + k(kh.mosque))) L.push([f, kh]);
-  if (!L.length) return h; return h + `<details class="panel dc-m"><summary><b>خطب في الكشف بلا تسجيل</b><span class="chip warn">${esc(String(L.length))}</span><span class="s">راجع مكافأتها قبل الاعتماد</span></summary>` + L.map(x => `<div class="sw-r"><div class="sw-m"><b>${esc(x[1].mosque || "")}</b><span class="s">${esc([x[1].pri, fmt(x[0])].filter(Boolean).join(" · "))}</span></div></div>`).join("") + `</details>`; }; }
+{ const _v = vRewards; vRewards = function(){
+  const h = _v(); if (!srReady() || SR.tab === "hist") return h;
+  const [y,m] = srMonth(), F = fridays(y,m).filter(f => f >= SERM_SINCE && f <= TODAY);
+  if (!F.length || SR_REC.loading) return h;
+  const L = srReviewRows(y,m);
+  if (!L.length) return h;
+  return h + `<details class="panel dc-m"><summary><b>تسجيلات تحتاج مراجعة</b><span class="chip warn">${esc(String(L.length))}</span><span class="s">راجع الإلقاء المسجّل قبل الاعتماد</span></summary>${L.map(x => `<div class="sw-r"><div class="sw-m"><b>${esc(S.khatibs.get(x.row.kh_id)?.mosque || "مسجد غير محدد")}</b><span class="s">${esc([x.row.name || "خطيب غير محدد", fmt(x.row.fri), x.label].join(" · "))}</span></div></div>`).join("")}</details>`;
+}; }
 /* أُلغي التقرير الشهري للمنسقين (أمر يوسف 16/12/2026): لا تبويب ولا عدّاد له عند الموظف؛ أي تقرير قديم يبقى في القاعدة */
 { const _v = vPortal; vPortal = function(){ if (["reps", "ana"].includes(S.f.pvt)) S.f.pvt = ""; return _v().replace(/<button type="button" class="[^"]*" data-pvt="(?:reps|ana)">[\s\S]*?<\/button>/g, ""); }; }

@@ -15,7 +15,8 @@ function rhPeriod(ym){ const [y, m] = ym.split("-").map(Number); const F = frida
 /* v250: المبالغ محجوبة لغير المخولين (RH.amtHidden) */
 const rhK = v => RH.amtHidden ? "محجوب" : kd(v);
 function vRewardHist(){
-  if (!RH.loaded) { rhLoad().then(() => S.view === "rewards" && render()); return `<div class="loading">جارٍ التحميل…</div>`; }
+  if (!RH.loaded || RH.scope !== srDataScope()) { rhLoad().then(() => S.view === "rewards" && render()); return `<div class="loading">جارٍ التحميل…</div>`; }
+  if (RH.complete !== true) return `<div class="check warn"><b>لم يكتمل تحميل كشف المكافآت</b><span>لا تُعرض بيانات أو إجماليات ناقصة.</span><button type="button" class="btn" data-rhretry>إعادة التحميل</button></div>`;
   const M = rhMonths(); if (!RH.m || !M.includes(RH.m)) RH.m = M[0] || ""; if (!RH.m) return `<div class="empty">لا توجد كشوفات معتمدة بعد</div>`;
   const G = rhGroups(RH.m), all = G.flatMap(g => g[1]), sum = all.reduce((s, r) => s + +r.amount, 0), cnt = all.reduce((s, r) => s + r.count, 0), bad = all.filter(r => !ibanOk(r.iban)).length;
   const prev = M[M.indexOf(RH.m) + 1], pr = prev ? RH.rows.filter(r => r.month === prev).reduce((s, r) => s + +r.amount, 0) : null;
@@ -35,21 +36,34 @@ function rhPerson(cid){ const L = RH.rows.filter(r => r.cid === cid).sort((a, b)
   openDrawer(esc(k.name), `<div class="q-meta"><span>الرقم المدني: <b class="num">${esc(cid)}</b></span><span>${esc(k.bank || "")} · <span class="num" dir="ltr">${esc(k.iban || "")}</span>${ibanOk(k.iban) ? "" : ` <span class="chip warn">آيبان يحتاج تحقق</span>`}</span></div>
     <div class="kpis"><div class="kpi"><span>المكافآت</span><b class="num">${RH.amtHidden ? "محجوب" : kd(sum) + " د.ك"}</b></div><div class="kpi"><span>الخطب</span><b class="num">${cnt}</b></div><div class="kpi"><span>الأشهر</span><b class="num">${L.length}</b></div></div>
     <div class="list">${L.map(r => `<div class="li"><span class="t">${monLabel(r.month)}</span><span class="num">${arCount(r.count, "خطبة")} · ${RH.amtHidden ? "المبلغ محجوب" : kd(r.amount) + " د.ك"}</span></div>`).join("")}</div>`, `<button class="btn btn-ghost" data-close>إغلاق</button>`); }
-async function rhXls(){ if (!rhGuard() || !finExportGuard("reward_history_xls")) return; await loadXLSX(); const G = rhGroups(RH.m); const wb = XLSX.utils.book_new(); wb.Workbook = { Views:[{ RTL:true }] };
+async function rhXls(){ if (!rhGuard() || RH.amtHidden || !RH.full || !finExportGuard("reward_history_xls", false)) return; const scope = srDataScope(), ym = RH.m; await loadXLSX(); if (scope !== srDataScope() || ym !== RH.m || !RH.complete || RH.amtHidden || !RH.full || !canFinExport()) return; const G = rhGroups(RH.m), snapshot = JSON.stringify(G), version = RH.generation;
+  if (!await finExportVerified("reward_history_xls", G.reduce((n, [,L]) => n + L.length, 0), scope)) return;
+  if (scope !== srDataScope() || ym !== RH.m || version !== RH.generation || !RH.complete || RH.amtHidden || !RH.full || JSON.stringify(rhGroups(RH.m)) !== snapshot) return toast("تغيّر الكشف أثناء التصدير؛ أعد المحاولة.");
+  const wb = XLSX.utils.book_new(); wb.Workbook = { Views:[{ RTL:true }] };
   for (const [b, L] of G) { const A = [[`${b} - شهر ${+RH.m.slice(5)}/${RH.m.slice(0, 4)}`], ["م", "الاسم", "رقم الايبان", "الرقم المدني", "عدد الخطب", "المبلغ"], ...L.map((r, i) => [i + 1, r.name, r.iban, r.cid, r.count, +r.amount]), ["", "الإجمالي", "", "", L.reduce((s, r) => s + r.count, 0), L.reduce((s, r) => s + +r.amount, 0)], [], ["محاسب", "", "مدقق حسابات"]];
     const ws = XLSX.utils.aoa_to_sheet(A); ws["!cols"] = [{ wch:5 }, { wch:34 }, { wch:34 }, { wch:16 }, { wch:10 }, { wch:10 }]; XLSX.utils.book_append_sheet(wb, ws, b.slice(0, 30)); }
   XLSX.writeFile(wb, `كشوف-مكافآت-الخطباء-${RH.m}.xlsx`); }
 
 /* current month: approve the live sheet into the bank sheets (adds IBAN/bank from the register) */
-async function rhApprove(){ if(!aprHeadCurrent())return toast("الاعتماد النهائي لرئيس القسم المعيّن أو مدير النظام فقط."); const scope=aprScope(),[y,m]=srMonth(),ym=ymOf(y,m); if (!RH.loaded) await rhLoad(); if (!rhGuard()) return; const sheet = srSheet().filter(p => p.pid);
-  if (!sheet.length) return toast("لا توجد خطب مسجّلة بأرقام مدنية لهذا الشهر");
-  const miss = sheet.filter(p => !RH.kb.get(String(p.pid))?.iban);
-  if (miss.length && !(await uiConfirm(`${arCount(miss.length, "خطيب")} بلا آيبان مسجّل (${miss.slice(0, 4).map(p => p.name).join("، ")}${miss.length > 4 ? "…" : ""}).`, { title:"اعتماد الباقي الآن؟", ok:"اعتماد الباقي", tone:"warn" }))) return;
-  const rows = sheet.filter(p => RH.kb.get(String(p.pid))?.iban).map(p => { const k = RH.kb.get(String(p.pid)); return { month:ym, cid:String(p.pid), name:k.name || p.name, bank:k.bank, iban:k.iban, count:p.n, amount:p.sum, source:"system" }; });
+async function rhApprove(){ if(!aprHeadCurrent())return toast("الاعتماد النهائي لرئيس القسم المعيّن أو مدير النظام فقط."); const scope=aprScope(),[y,m]=srMonth(),ym=ymOf(y,m); if (!srReady()) await srLoad(); if (!RH.loaded || RH.complete !== true) await rhLoad();
+  if (scope !== aprScope() || ym !== ymOf(...srMonth()) || !rhGuard()) return;
+  const sheet = srSheet();
+  if (!sheet.length) return toast("لا توجد خطب مسجّلة لهذا الشهر");
+  if (!srValidSheet(sheet)) return toast("راجع اكتمال السجل والأرقام المدنية وقيمة كل خطبة (20 د.ك) قبل الاعتماد.");
+  const miss = sheet.filter(p => { const k = RH.kb.get(String(p.pid)); return !k || !(k.iban_ok === true || ibanOk(k.iban)) || k.issue; });
+  if (miss.length) return toast("لا يُعتمد جزء من الكشف؛ راجع جميع بيانات الآيبان أولًا.");
+  const rows = sheet.map(p => ({ cid:String(p.pid), name:RH.kb.get(String(p.pid)).name || p.name, count:p.n, amount:p.sum }));
+  // ملاحظة التحقق لا تختار مستحقًا أو تحذف قيدًا؛ يبقى القرار البشري.
+  if (typeof srReviewRecordings === "function") {
+    const review = await srReviewRecordings(y,m);
+    if (scope !== aprScope() || ym !== ymOf(...srMonth())) return;
+    if (review.length && !(await uiConfirm("توجد تسجيلات غير مطابقة أو لم يثبت التحقق منها. راجع التسجيلات وتأكد ممن ألقى الخطبة قبل الاعتماد؛ لا يُغلق الشهر تلقائيًا.", { title:"هل تحققت يدويًا من التسجيلات؟", ok:"تحققت وأريد المتابعة", tone:"warn" }))) return;
+  }
   /* DATA-07: الاعتماد في الخادم (reward_approve): يتحقق من الآيبان مقابل سجل البنك، ويسجّل من اعتمد ومتى والنسخة، ويقفل الشهر، ويطابق مع الخطب */
-  if(scope!==aprScope()||ym!==ymOf(...srMonth())||!aprHeadCurrent())return;
+  if(scope!==aprScope()||ym!==ymOf(...srMonth())||!aprHeadCurrent()||!srValidSheet(srSheet())||!RH.complete)return;
   if(!rows.length)return toast("لا يوجد مستحق مؤهل في الكشف.");
-  const { data:res, error } = await sb.rpc("reward_approve", { p_month:ym, p_rows:rows.map(({ month, source, bank, iban, ...x }) => x) }); if(error)return toast(error.code==="42501"?"الاعتماد النهائي لرئيس القسم المعيّن أو مدير النظام فقط.":"تعذّر اعتماد الكشف.");
+  if (JSON.stringify(rows.map(p => [p.cid,p.count,p.amount])) !== JSON.stringify(srSheet().map(p => [p.pid,p.n,p.sum]))) return toast("تغيّر الكشف أثناء المراجعة؛ أعد فتحه واعتمده من جديد.");
+  const { data:res, error } = await sb.rpc("reward_approve", { p_month:ym, p_rows:rows }); if(error)return toast(error.code==="42501"?"الاعتماد النهائي لرئيس القسم المعيّن أو مدير النظام فقط.":"تعذّر اعتماد الكشف.");
   if(!res || !(Number(res.rows)>0))return toast("لم يؤكد الخادم إقفال الكشف.");
   if(scope!==aprScope())return;
   await rhLoad(); if(scope!==aprScope())return; RH.m = ym; SR.tab = "hist"; render();
@@ -66,6 +80,7 @@ document.addEventListener("click", ev => { const t = ev.target.closest("button")
   if (D.rhp) return rhPerson(D.rhp);
   if (D.rhxls !== undefined) return rhXls().catch(writeFail);
   if (D.rhapprove !== undefined) return rhApprove();
-  if (D.rhprint !== undefined) { printSheet(); }
+  if (D.rhretry !== undefined) { t.disabled = true; return rhLoad().then(render); }
+  if (D.rhprint !== undefined) { if (rhGuard()) printSheet(); }
 });
 document.addEventListener("input", ev => { if (ev.target.id === "rhq") { RH.q = ev.target.value; const p = ev.target.selectionStart; render(); const i = $("#rhq"); if (i) { i.focus(); i.setSelectionRange(p, p); } } });

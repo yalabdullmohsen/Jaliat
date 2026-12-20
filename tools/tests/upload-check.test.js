@@ -86,7 +86,9 @@ test("الربط: النظام (ثلاث طبقات) والبوابة يمران
   assert.match(m, /sb\.storage\.from = function\(bucket\)[\s\S]*UPCHK\.check\(body, \{ name:String\(path \|\| ""\), type:\(opt && opt\.contentType\) \|\| body\.type \|\| "", strict:true \}\)/);
   assert.match(m, /if \(!\(await upReady\(\)\)\) \{ toast\(UP_OFF\); return \{ data:null, error:/, "تعذّر الفاحص ⇒ لا رفع");
   assert.ok(p.indexOf('src="upload-check.js') > 0 && p.indexOf('src="upload-check.js') < p.indexOf("UPCHK.check(f0,{strict:true})"));
-  assert.ok(p.indexOf("UPCHK.check(f0,{strict:true})") < p.indexOf("FILES.push(it)"), "الفحص قبل الإضافة والرفع");
+  const add = p.slice(p.indexOf("async function addFiles"), p.indexOf('document.addEventListener("change"'));
+  const validated = add.indexOf("UPCHK.check(f0,{strict:true})"), added = add.indexOf("files.push(it)"), sent = add.indexOf("fetch(FN");
+  assert.ok(validated >= 0 && validated < added && added < sent, "الفحص قبل الإضافة والرفع");
   for (const k of ["تعذّر تحميل فاحص المرفقات، أعد تحميل الصفحة", "الملف يحتوي ماكرو، والمرفقات بماكرو مرفوضة", "محتوى الملف لا يطابق امتداده أو نوعه، فلم يُقبل", "الملف فارغ"]) { assert.ok(p.includes(`say("${k}")`), k);
     for (const l of fs.readdirSync(path.join(ROOT, "portal-i18n"))) assert.ok(JSON.parse(fs.readFileSync(path.join(ROOT, "portal-i18n", l), "utf8"))[k], l + ": " + k); }
   assert.doesNotMatch(lib.replace(/\/\*[\s\S]*?\*\//g, ""), /https?:\/\/(?!schemas\.)|import\s|require\(/, "لا مكتبة ولا عنوان خارجي");

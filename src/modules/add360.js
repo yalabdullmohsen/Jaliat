@@ -20,8 +20,30 @@ function rd5Log(r, L){ const d = r.data || {}, E = [[r.created_at, d.src === "po
   if (d.reply_at && PIN.hasReply(r)) E.push([d.reply_at, "حُفظ الرد في البوابة", ""]);
   (L || []).filter(x => x.status !== "جديد").forEach(x => E.push([x.at, `الحالة: ${x.status}`, ""]));
   return `<ol class="rd5-l">${E.filter(x => x[0]).sort((a, b) => String(a[0]).localeCompare(String(b[0]))).map(x => `<li><b>${esc(x[1])}</b><span>${esc([x[2], fmtTime(x[0])].filter(Boolean).join(" · "))}</span></li>`).join("")}</ol>`; }
-async function rd5Build(r){ const b = $(".drawer-b"), take = q => [...b.querySelectorAll(q)].filter(e => !e.closest(".rd5")), drop = q => take(q).forEach(e => e.remove()), box = document.createElement("div"), put = (s, els) => { els.forEach(e => { e.removeAttribute("hidden"); s.appendChild(e); }); return s; }, open = rq5Open(r), d = r.data || {}, k = rqKind(r);
-  const { data:log } = await sb.from("request_log").select("status,at").eq("req_id", r.id).order("at", { ascending:true }); if (S.form?.id !== r.id || !b.isConnected) return;
+/* The request can be reviewed while its server history loads. Never replace the
+   drawer or expose raw database errors when just the history request fails. */
+const rd5HistoryAttempt = new WeakMap();
+function rd5HistoryStatus(el, status, retry = false) {
+  el.innerHTML = `<p class="s" role="status">${esc(status)}</p>${retry ? '<button type="button" class="btn btn-ghost" data-rd5="retry-log">إعادة تحميل السجل</button>' : ""}`;
+}
+async function rd5LoadHistory(r, el) {
+  const attempt = {};
+  rd5HistoryAttempt.set(el, attempt);
+  rd5HistoryStatus(el, "جارٍ تحميل سجل الحالة…");
+  const actor = S.me?.id, dept = jlSec();
+  const current = () => el.isConnected && S.form?.id === r.id && S.me?.id === actor && jlSec() === dept && rd5HistoryAttempt.get(el) === attempt;
+  try {
+    const { data, error, complete } = await sbAll("request_log", { select:"id,status,at", key:"id", order:[["at",true]], filter:q => q.eq("req_id", r.id).eq("dept", dept) });
+    if (!current()) return;
+    if (error || complete !== true || !Array.isArray(data)) return rd5HistoryStatus(el, "تعذّر تحميل سجل الحالة كاملًا. المعلومات التالية من الطلب نفسه فقط.", true);
+    el.innerHTML = "";
+    el.nextElementSibling.innerHTML = rd5Log(r, data);
+  } catch {
+    if (current()) rd5HistoryStatus(el, "تعذّر تحميل سجل الحالة. المعلومات التالية من الطلب نفسه فقط.", true);
+  }
+}
+function rd5Build(r){ const b = $(".drawer-b"), take = q => [...b.querySelectorAll(q)].filter(e => !e.closest(".rd5")), drop = q => take(q).forEach(e => e.remove()), box = document.createElement("div"), put = (s, els) => { els.forEach(e => { e.removeAttribute("hidden"); s.appendChild(e); }); return s; }, open = rq5Open(r), d = r.data || {}, k = rqKind(r);
+  if (S.form?.id !== r.id || !b?.isConnected) return;
   /* ما تكرر في صناديق قديمة: يُعرض مرة واحدة في الأقسام */
   drop(".rqd,.sb-box"); [...b.querySelectorAll(".check")].filter(e => /^(نوع الطلب:|قدّمه عبر البوابة:|✓ تم تأكيد استلام)/.test(e.textContent.trim())).forEach(e => e.remove()); [...b.querySelectorAll(".rq-sec")].filter(e => /^(نشاط قائم غير مسجل|بيانات المنسقين المرسلة)/.test(e.textContent.trim())).forEach(e => e.remove());
   box.className = "rd5"; box.innerHTML = rd5Head(r);
@@ -32,13 +54,14 @@ async function rd5Build(r){ const b = $(".drawer-b"), take = q => [...b.querySel
   const F = r.files || []; if (F.length) { const s = rd5Sec("files", "المرفقات", F.length); put(s, take("#rq-files")); box.appendChild(s); }
   const pm = take(".rq-pm"); if (pm.length) box.append(...pm);
   const rp = $("#rq-reply")?.closest(".fld, label, .fl"); if (rp) { const s = rd5Sec("reply", "الرد على المنسق"); s.appendChild(rp); if (open && S.canWrite) s.insertAdjacentHTML("beforeend", `<div class="br-acts"><button type="button" class="btn" data-rd5="send">${d.src === "portal" && k === "استفسار" ? "إرسال الرد وإكمال الاستفسار" : "إرسال الرد"}</button>${rq5Miss(r).length ? `<button type="button" class="btn btn-ghost" data-rd5="need">كتابة النواقص في الرد</button>` : ""}${["حجز قاعة", "استبدال خطيب", "إيقاف"].includes(k) || d.edit ? "" : `<button type="button" class="btn btn-ghost bad-t" data-rd5="no">رفض الطلب</button>`}</div>`); box.appendChild(s); }
-  const lg = rd5Sec("log", "سجل المعاملة"); put(lg, take(".rf340")); lg.insertAdjacentHTML("beforeend", rd5Log(r, log)); put(lg, take(".jr2,.pc-bar")); box.appendChild(lg);
-  const ed = document.createElement("details"); ed.className = "rd5-s rd5-e"; ed.open = r.status === "بانتظار الموافقة"; ed.innerHTML = `<summary>${esc(open ? "تسجيل الموافقة وتعديل بيانات الطلب" : "بيانات الطلب المسجلة")}</summary>`; [...b.children].forEach(e => ed.appendChild(e)); b.replaceChildren(box); box.appendChild(ed); b.scrollTop = 0; }
+  const lg = rd5Sec("log", "سجل المعاملة"), hs = document.createElement("div"), hr = document.createElement("div"); put(lg, take(".rf340")); hs.dataset.rd5History = ""; hr.innerHTML = rd5Log(r, []); lg.append(hs, hr); put(lg, take(".jr2,.pc-bar")); box.appendChild(lg);
+  const ed = document.createElement("details"); ed.className = "rd5-s rd5-e"; ed.open = r.status === "بانتظار الموافقة"; ed.innerHTML = `<summary>${esc(open ? "تسجيل الموافقة وتعديل بيانات الطلب" : "بيانات الطلب المسجلة")}</summary>`; [...b.children].forEach(e => ed.appendChild(e)); b.replaceChildren(box); box.appendChild(ed); b.scrollTop = 0; void rd5LoadHistory(r, hs); }
 const _reqForm360 = reqForm;
-reqForm = async function(id){ const D = $("#drawer"); D?.classList.add("rd5-on", "rd5-w"); try { await _reqForm360(id); const r = S.reqs.find(x => x.id === id); if (r && S.form?.id === id) await rd5Build(r); } catch (e) { logErr("add360:build", e); } finally { D?.classList.remove("rd5-w"); } };
+reqForm = async function(id){ const D = $("#drawer"); D?.classList.add("rd5-on", "rd5-w"); try { await _reqForm360(id); const r = S.reqs.find(x => x.id === id); if (r && S.form?.id === id) rd5Build(r); } catch (e) { logErr("add360:build", e); } finally { D?.classList.remove("rd5-w"); } };
 { const _o = openDrawer; openDrawer = function(){ const D = $("#drawer"); if (!D?.classList.contains("rd5-w")) D?.classList.remove("rd5-on"); return _o.apply(this, arguments); }; }
 /* جواب الاستفسار ينهي الإجراء. ردّ على طلب تشغيلي لا يمنح الموافقة أو ينهي العمل. */
 async function rd5Reply(t){ const r = S.reqs.find(x => x.id === S.form?.id), v = $("#rq-reply")?.value.trim() || "", m = t.dataset.rd5; if (!r) return;
+  if (m === "retry-log") { const h = t.closest("[data-rd5-history]"); if (h) { h.tabIndex = -1; h.focus(); await rd5LoadHistory(r, h); } return; }
   if (m === "need") { const L = rq5Miss(r), el = $("#rq-reply"); if (el) { el.value = `نرجو استكمال البيانات التالية في طلبكم ${rqNo(r)}:\n${L.map(x => "• " + x).join("\n")}`; el.focus(); } return toast("راجع النص ثم اضغط «إرسال الرد»"); }
   if (v.length < 3) { $("#rq-reply")?.focus(); return toast(m === "no" ? "اكتب سبب الرفض في الرد أولًا" : "اكتب الرد أولًا"); }
   if (m === "no" && t.dataset.sure !== "1") { t.dataset.sure = "1"; t.textContent = "اضغط مرة أخرى لتأكيد الرفض"; return; }

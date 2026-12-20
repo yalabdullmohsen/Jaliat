@@ -30,22 +30,32 @@ const RPC_PAGE = 1000;
 const RPC_INCOMPLETE = "البيانات لم تكتمل في الجلب؛ لا تُعرض قائمة ناقصة. أعد المحاولة بعد قليل";
 async function rpcList(fn, args, key){
   const q0 = () => sb.rpc(fn, args || {}, { count:"exact" });
-  const pg = (q, a, b) => q && typeof q.range === "function" ? q.range(a, b) : q; /* بديل اختبار بلا range: نتيجة واحدة */
+  const pg = (q, a, b) => q && typeof q.range === "function" ? q.range(a, b) : q;
+  const fail = () => ({ data:null, error:{ message:RPC_INCOMPLETE, incomplete:true }, complete:false });
   const first = q0(), ranged = !!first && typeof first.range === "function", r0 = await pg(first, 0, RPC_PAGE - 1);
   if (r0.error) return { data:null, error:r0.error, complete:false };
-  const d0 = r0.data, n0 = typeof r0.count === "number" ? r0.count : null;
+  const d0 = r0.data, n0 = r0.count;
   if (!Array.isArray(d0) || !ranged) return { data:d0, error:null, complete:true };
-  if (n0 == null ? d0.length < RPC_PAGE : d0.length >= n0) return { data:d0, error:null, complete:true };
-  /* أكثر من صفحة: ترتيب ثابت بالمفتاح حتى لا تتكرر الصفوف أو تسقط بين الصفحات */
-  const out = [], page = Math.max(1, Math.min(RPC_PAGE, d0.length || RPC_PAGE)); let total = n0;
-  for (let from = 0; from < 500000; ) {
-    let q = q0(); for (const k of [].concat(key || [])) if (typeof q.order === "function") q = q.order(k, { ascending:true });
-    const r = await pg(q, from, from + page - 1);
+  // لا يمكن استنتاج الاكتمال من صغر الصفحة: قد تكون للقاعدة عتبة أقل من 1000.
+  if (!Number.isSafeInteger(n0) || n0 < 0 || d0.length > n0 || n0 > 500000) return fail();
+  if (d0.length === n0) return { data:d0, error:null, complete:true };
+  const keys = [].concat(key || []), out = [], seen = new Set();
+  if (!keys.length || !d0.length) return fail();
+  const page = Math.min(RPC_PAGE, d0.length);
+  for (let from = 0; from < n0; ) {
+    let q = q0(); for (const k of keys) { if (typeof q.order !== "function") return fail(); q = q.order(k, { ascending:true }); }
+    const r = await pg(q, from, Math.min(n0, from + page) - 1);
     if (r.error) return { data:null, error:r.error, complete:false };
-    const d = r.data || []; out.push(...d); if (typeof r.count === "number") total = r.count;
-    if (d.length < page || (total != null && out.length >= total)) break; from += d.length; }
-  if (total != null && out.length < total) return { data:null, error:{ message:RPC_INCOMPLETE, incomplete:true }, complete:false };
-  return { data:out, error:null, complete:true };
+    if (r.count !== n0 || !Array.isArray(r.data) || !r.data.length || from + r.data.length > n0) return fail();
+    for (const row of r.data) {
+      if (!row || keys.some(k => row[k] == null)) return fail();
+      const id = JSON.stringify(keys.map(k => row[k]));
+      if (seen.has(id)) return fail();
+      seen.add(id); out.push(row);
+    }
+    from += r.data.length;
+  }
+  return out.length === n0 ? { data:out, error:null, complete:true } : fail();
 }
 const rpcErr = (e, msg) => e && e.incomplete ? RPC_INCOMPLETE : msg;
 

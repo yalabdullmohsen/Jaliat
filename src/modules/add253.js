@@ -39,17 +39,15 @@ const uiConfirm = (msg, o = {}) => uiDialog({ ...o, msg }).then(v => v === "ok")
 /* ---------- DATA-05: فحص ما قبل تصدير كشف المكافآت ---------- */
 const XP = { draft:null };
 const N_ISSUE = { one:"مشكلة واحدة", two:"مشكلتان", few:"مشكلات", many:"مشكلة", f:1 }, N_FRI = { one:"جمعة واحدة", two:"جمعتان", few:"جُمع", many:"جمعة", f:1 };
-/* تتبع اكتمال جلب سجلات الخطب (srLoad لا يحفظ complete) */
-const _sbAll253 = sbAll;
-sbAll = async function(table, opt){ const r = await _sbAll253(table, opt); if (table === "sermons") SR.complete = !r.error && r.complete !== false; return r; };
+/* حالة اكتمال الخطب تُحسم بعد اكتمال srLoad والتحقق من نطاقها، لا عند أي نداء sbAll. */
 const xpUnresolved = s => !s || /غير محسوم|لم يُستورد|يحتاج/.test(String(s));
 /* يعيد قائمة المشكلات [{t, d}] لشهر ym؛ kind: "rh" (كشوف البنوك المعتمدة) أو "sr" (كشف الشهر الحي) */
 async function xpCheck(kind, ym){
   const I = [];
   if (!RH.loaded) await rhLoad();
   /* 1) جلب ناقص */
-  if (RH.complete === false) I.push({ t:"جلب ناقص لبيانات المكافآت أو سجل الآيبان", d:"لم يكتمل تحميل كل الصفوف من الخادم. أعد تحميل الصفحة ثم أعد المحاولة." });
-  if (kind === "sr" && (SR.complete === false || !SR.loaded)) I.push({ t:"جلب ناقص لسجلات الخطب", d:"سجلات الخطب لهذا الشهر لم تُحمَّل كاملة؛ الإجماليات قد تكون ناقصة." });
+  if (RH.complete !== true) I.push({ t:"جلب ناقص لبيانات المكافآت أو سجل الآيبان", d:"لم يكتمل تحميل كل الصفوف من الخادم. أعد تحميل الصفحة ثم أعد المحاولة." });
+  if (kind === "sr" && (SR.complete !== true || !SR.loaded)) I.push({ t:"جلب ناقص لسجلات الخطب", d:"سجلات الخطب لهذا الشهر لم تُحمَّل كاملة؛ الإجماليات قد تكون ناقصة." });
   /* 2) آيبان غير صالح في السجل الحالي لمن في الكشف */
   const people = kind === "rh" ? RH.rows.filter(r => r.month === ym).map(r => ({ cid:String(r.cid), name:r.name }))
     : srSheet().map(p => ({ cid:String(p.pid || ""), name:p.name }));
@@ -58,7 +56,7 @@ async function xpCheck(kind, ym){
   if (badIb.length) I.push({ t:`${arCount(badIb.length, "خطيب")} بلا آيبان صالح في السجل الحالي`, d:badIb.slice(0, 5).map(p => p.name || p.cid || "بلا رقم مدني").join("، ") + (badIb.length > 5 ? "…" : "") + ". صحّحه من سجل الآيبان." });
   /* 3) طلبات تصحيح خطب معلّقة لهذا الشهر */
   const sc = await sbAll("sermon_corrections", { filter:q => q.eq("status", "pending") });
-  if (sc.error || sc.complete === false) I.push({ t:"تعذّر التحقق من طلبات تصحيح الخطب", d:"لم يكتمل جلب طلبات الإلغاء المعلّقة؛ أعد المحاولة." });
+  if (sc.error || sc.complete !== true) I.push({ t:"تعذّر التحقق من طلبات تصحيح الخطب", d:"لم يكتمل جلب طلبات الإلغاء المعلّقة؛ أعد المحاولة." });
   else { const n = (sc.data || []).filter(c => String(c.snapshot?.fri || "").startsWith(ym)).length;
     if (n) I.push({ t:`${arCount(n, "طلب", { tail:"تصحيح خطب", adj:"معلق" })} لهذا الشهر`, d:"اعتمدها أو ارفضها من «طلبات إلغاء سجلات الخطب» قبل التصدير؛ قد تغيّر عدد الخطب والمبالغ." }); }
   /* 4) فجوة الشهر: أشهر سابقة غير محسومة في سجل المكافآت، وجُمَع مضت في الشهر بلا أي تسجيل */
@@ -67,7 +65,8 @@ async function xpCheck(kind, ym){
   else { const L = (g.data || []).filter(x => x.ym < ym && xpUnresolved(x.status)); FG.list = g.data || [];
     if (L.length) I.push({ t:`فجوة في سجل المكافآت قبل هذا الشهر (${arCount(L.length, "شهر")})`, d:L.slice(0, 4).map(x => `${monLabel(x.ym)}: ${x.status}`).join("، ") + ". احسمها من مراجعة الأشهر المالية." }); }
   if (kind === "sr") { const [y, m] = ym.split("-").map(Number), F = fridays(y, m - 1).filter(f => f <= TODAY);
-    const seen = new Set([...SR.rows.values()].map(r => r.fri)), miss = F.filter(f => !seen.has(f));
+    if (!SR.amtHidden && typeof srRewardMismatch === "function") { const n = srRewardMismatch(SR.rows.values(), F); if (n) I.push({ t:"مبالغ خطب تحتاج مراجعة", d:"لا يطابق مبلغ بعض الخطب القيمة المقررة 20 د.ك؛ راجع القيود يدويًا." }); }
+    const seen = new Set([...SR.rows.values()].filter(r => !["auto","temp","swap","khatib"].includes(r.src)).map(r => r.fri)), miss = F.filter(f => !seen.has(f));
     if (miss.length) I.push({ t:`جُمع مضت بلا أي تسجيل خطب (${arCount(miss.length, N_FRI)})`, d:miss.map(f => fmt(f)).join("، ") + ". سجّل خطب هذه الجمع أو أكّد عدم إقامتها." }); }
   return I;
 }
@@ -76,7 +75,7 @@ const xpCanDraft = () => !!(S.admin && canFinExport());
 async function xpGate(kind, ym, label){
   let I; try { I = await xpCheck(kind, ym); } catch (e) { logErr("add253.xpCheck", e); I = [{ t:"تعذّر إكمال فحص ما قبل التصدير", d:String(e?.message || e) }]; }
   if (!I.length) return "ok";
-  const can = xpCanDraft() && !(kind === "rh" && RH.complete === false);   /* كشوف البنوك على جلب ناقص لا تُصدَّر ولو مسودة (rhGuard) */
+  const can = xpCanDraft() && RH.complete === true && (kind !== "sr" || SR.complete === true);   /* كشوف البنوك على جلب ناقص لا تُصدَّر ولو مسودة (rhGuard) */
   const html = `<ul class="xp-l">${I.map(x => `<li><b>${esc(x.t)}</b><span>${esc(x.d)}</span></li>`).join("")}</ul>
     ${can ? `<div class="xp-d"><label for="xp-why">تصدير مسودة موسومة «غير معتمدة» (للمدير المخوّل فقط)</label><textarea class="f" id="xp-why" maxlength="60" placeholder="سبب التصدير رغم المشكلات (إلزامي، 5 أحرف على الأقل)"></textarea><span class="xp-err" id="xp-err" role="alert"></span><span class="s">يُسجَّل السبب باسمك في سجل التصدير المالي، ويحمل الملف وسم «مسودة غير معتمدة، لا تُستخدم للصرف».</span></div>`
       : `<p class="xp-ok">صحّح ما سبق ثم صدّر الكشف. تصدير المسودة متاح لمدير القسم المخوّل بالتصدير المالي فقط.</p>`}`;
@@ -99,16 +98,22 @@ function xpWrap(run){ const X = window.XLSX, _w = X.writeFile;
       const A = [[XP_MARK], [`السبب: ${XP.why}`], [`صدّرها: ${S.me?.name || ""} · ${fmtTime(new Date())}`], [], ["المشكلات غير المحسومة عند التصدير:"], ...(XP.issues || []).map(x => [x.t, x.d])];
       const ws = X.utils.aoa_to_sheet(A); ws["!cols"] = [{ wch:48 }, { wch:80 }]; ws["!views"] = [{ RTL:true }];
       wb.SheetNames.unshift("مسودة غير معتمدة"); wb.Sheets["مسودة غير معتمدة"] = ws; wb.Props = { ...(wb.Props || {}), Title:XP_MARK };
-    } catch (e) { logErr("add253.xpWrap", e); }
+    } catch (e) { logErr("add253.xpWrap", e); throw e; }
     return _w.call(this, wb, "مسودة غير معتمدة - " + name, o); };
   return Promise.resolve().then(run).finally(() => { X.writeFile = _w; }); }
+let xpWorking = false;
 async function xpExport(kind, ym, label, scope, orig){
+  if (xpWorking) return; xpWorking = true; const actor = srDataScope();
+  const current = () => actor === srDataScope() && ym === (kind === "rh" ? RH.m : ymOf(...srMonth())) && canFinExport();
+  try {
   if (!canFinExport()) return orig();                                         /* الحارس الأصلي يرد برسالة الصلاحية */
-  const g = await xpGate(kind, ym, label); if (g === "cancel") return;
+  const g = await xpGate(kind, ym, label); if (g === "cancel" || !current()) return;
   if (g === "ok") return orig();
   if (!(await xpLogDraft(scope))) return;
   if (kind === "rh") await loadXLSX(); else if (!window.XLSX?.__styled) { try { await loadScript(XLSX_STYLE); window.XLSX.__styled = true; } catch (e) { logErr("add253", e); return toast("تعذّر تحميل مكتبة الإكسل، أعد المحاولة"); } }
-  await xpWrap(orig); toast("صُدّرت مسودة موسومة «غير معتمدة» وسُجّل السبب باسمك"); }
+  if (!current()) return;
+  await xpWrap(orig);
+  } finally { xpWorking = false; XP.why = ""; XP.issues = []; } }
 const _rhXls253 = rhXls;
 rhXls = function(){ return xpExport("rh", RH.m, "كشوف البنوك المعتمدة", "rh", _rhXls253); };
 const _srXls253 = srXls;

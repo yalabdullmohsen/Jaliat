@@ -35,4 +35,4 @@ async function sbAll(table, opt){
   return r;
 }
 /* حارس مالي: لا إجمالي ولا اعتماد ولا تصدير لكشوف المكافآت إن كان الجلب ناقصًا */
-function rhGuard(){ if (RH.complete === false) { toast("بيانات المكافآت لم تكتمل في الجلب؛ لا يمكن الاحتساب أو الاعتماد أو التصدير. أعد التحميل"); return false; } return true; }
+function rhGuard(){ if (RH.complete !== true) { toast("بيانات المكافآت لم تكتمل في الجلب؛ لا يمكن الاحتساب أو الاعتماد أو التصدير. أعد التحميل"); return false; } return true; }

@@ -225,17 +225,27 @@ const attList=()=>FILES.map((f,i)=>'<div class="att-i'+(f.path?'':' up')+'"'+(f.
 const attBox=aud=>'<div class="att"><div class="att-r"><label class="att-b"><svg viewBox="0 0 24 24"><path d="M21 12.5l-8.4 8.4a5.5 5.5 0 01-7.8-7.8l8.8-8.8a3.7 3.7 0 015.2 5.2l-8.8 8.8a1.8 1.8 0 01-2.6-2.6l8.1-8.1"/></svg>إرفاق ملف<input type="file" id="att-in" multiple accept="'+(aud==2?'application/pdf,audio/*" data-aud="2':'image/*,application/pdf'+(aud?',audio/*" data-aud="1':''))+'"></label>'+(aud==2?'':'<label class="att-b"><svg viewBox="0 0 24 24"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>التقاط صورة<input type="file" id="att-cam" accept="image/*" capture="environment"></label>')+'</div><div class="att-l" id="att-l">'+attList()+'</div></div>';
 function shrink(file){return new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b?new File([b],"img.jpg",{type:"image/jpeg"}):file),"image/jpeg",.82)};img.onerror=()=>{URL.revokeObjectURL(u);res(file)};img.src=u})}
 const attDraw=()=>{const l=$("att-l");if(l)l.innerHTML=attList();document.dispatchEvent(new Event("pc-att"))};
-async function addFiles(list,aud){for(const f0 of list){const isImg=/^image\//.test(f0.type),isPdf=f0.type==="application/pdf",isAud=aud&&/^audio\//.test(f0.type);if(aud==2&&isImg){say("الصور في قسم «صور ومقاطع من الخطبة أو النشاط»");continue}if(!isImg&&!isPdf&&!isAud){say(aud?"المسموح صور أو ملفات PDF أو تسجيلات صوتية":"المسموح صور أو ملفات PDF فقط");continue}
+async function addFiles(list,aud){
+ const files=FILES,session=S_,same=()=>!!session&&FILES===files&&S_===session;
+ for(const f0 of list){if(!same())return;const isImg=/^image\//.test(f0.type),isPdf=f0.type==="application/pdf",isAud=aud&&/^audio\//.test(f0.type);if(aud==2&&isImg){say("الصور في قسم «صور ومقاطع من الخطبة أو النشاط»");continue}if(!isImg&&!isPdf&&!isAud){say(aud?"المسموح صور أو ملفات PDF أو تسجيلات صوتية":"المسموح صور أو ملفات PDF فقط");continue}
  /* v264: فحص المحتوى والحجم والتوقيع قبل الرفع (upload-check.js)؛ عند تعذّر الفاحص لا يُرفع شيء */
  if(typeof UPCHK==="undefined"){say("تعذّر تحميل فاحص المرفقات، أعد تحميل الصفحة");continue}
- {const c=await UPCHK.check(f0,{strict:true}).catch(()=>({ok:false,code:"x"}));if(!c.ok){const k=c.code;
+ {const c=await UPCHK.check(f0,{strict:true}).catch(()=>({ok:false,code:"x"}));if(!same())return;if(!c.ok){const k=c.code;
   if(k==="size")say("حجم الملف أكبر من المسموح: 10 ميغابايت للصور وملفات PDF، و50 للتسجيلات");else if(k==="macro")say("الملف يحتوي ماكرو، والمرفقات بماكرو مرفوضة");
   else if(k==="empty")say("الملف فارغ");else if(k==="type")say(aud?"المسموح صور أو ملفات PDF أو تسجيلات صوتية":"المسموح صور أو ملفات PDF فقط");
   else say("محتوى الملف لا يطابق امتداده أو نوعه، فلم يُقبل");continue}}
- const f=isImg?await shrink(f0):f0,it={thumb:isImg?URL.createObjectURL(f):"",path:"",t:f.type};FILES.push(it);attDraw();
- try{const r=await fetch(FN,{method:"POST",headers:{"Content-Type":"application/json",apikey:K,Authorization:"Bearer "+K},body:JSON.stringify({s:S_,type:f.type,size:f.size})}).then(r=>r.json());if(!r.ok)throw new Error(r.msg);
-  const up=await fetch(r.url,{method:"PUT",headers:{"Content-Type":f.type},body:f});if(!up.ok)throw new Error("تعذّر رفع الملف، أعد المحاولة");it.path=r.path}
- catch(x){const i=FILES.indexOf(it);if(i>=0)FILES.splice(i,1);say(x.message||"تعذّر رفع الملف")}attDraw()}}
+ const f=isImg?await shrink(f0):f0;if(!same())return;
+ const it={thumb:isImg?URL.createObjectURL(f):"",path:"",t:f.type};
+ const keep=()=>same()&&files.includes(it);
+ const dropPreview=()=>{if(it.thumb){URL.revokeObjectURL(it.thumb);it.thumb=""}};
+ files.push(it);attDraw();
+ try{const r=await fetch(FN,{method:"POST",headers:{"Content-Type":"application/json",apikey:K,Authorization:"Bearer "+K},body:JSON.stringify({s:session,type:f.type,size:f.size})}).then(r=>r.json());
+  if(!keep()){dropPreview();return}if(!r.ok)throw new Error(r.msg);
+  const up=await fetch(r.url,{method:"PUT",headers:{"Content-Type":f.type},body:f});if(!keep()){dropPreview();return}
+  if(!up.ok)throw new Error("تعذّر رفع الملف، أعد المحاولة");it.path=r.path;
+ }catch(x){if(keep()){files.splice(files.indexOf(it),1);say(x.message||"تعذّر رفع الملف")}dropPreview()}
+ finally{if(same())attDraw()}
+ }}
 document.addEventListener("change",ev=>{if(ev.target.id==="rg-comm"){$("rg-newb").hidden=ev.target.value!=="__new";return}if(ev.target.id==="att-in"||ev.target.id==="att-cam"){addFiles([...ev.target.files],ev.target.dataset.aud);ev.target.value=""}},true);
 const netT=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new TypeError("timeout")),ms))]);
 const rpc=(f,b)=>fetch(U+f,{method:"POST",headers:{"Content-Type":"application/json",apikey:K,Authorization:"Bearer "+K},body:JSON.stringify(b)}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok){if(/الجلسة/.test(j.message||"")&&b?.p_s){const t=b.p_s;setTimeout(()=>{if(S_===t)logout()},50)}throw new Error(j.message||"تعذّر الاتصال، أعد المحاولة")}return j});

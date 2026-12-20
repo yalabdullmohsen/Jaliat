@@ -1,24 +1,57 @@
 /* ================= v9.8: Friday sermon rewards (record each sermon, monthly reward sheets) ================= */
 TITLES.rewards = "مكافآت الخطباء";
-const SR = { rows:new Map(), rate:0, y:null, m:null, tab:"grid", q:"", gov:"", loaded:false, pop:null };
+const SR_REWARD_KWD = 20;
+const SR = { rows:new Map(), rate:0, y:null, m:null, tab:"grid", q:"", gov:"", loaded:false, complete:false, amtHidden:true, scope:"", generation:0, busy:null, pop:null };
 const WHO = { pri:["أساسي", "ok", "✓"], bak:["احتياط", "gold", "✓"], other:["بديل", "t1", "✓"], none:["لم تُلقَ", "bad", "✗"] };
 const kd = n => (Math.round((+n || 0) * 1000) / 1000).toLocaleString("en", { minimumFractionDigits:3, maximumFractionDigits:3 });
 const MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 function srMonth(){ if (SR.y === null) { const t = dOf(TODAY); SR.y = t.getFullYear(); SR.m = t.getMonth(); } return [SR.y, SR.m]; }
 function fridays(y, m){ const out = []; const d = new Date(y, m, 1); while (d.getMonth() === m) { if (d.getDay() === 5) out.push(isoOf(d)); d.setDate(d.getDate() + 1); } return out; }
-async function srLoad(){
-  const [a, b] = await Promise.all([sbAll("sermons"), sb.from("settings").select("*").eq("key", "sermon_rate").maybeSingle()]);
-  if (!a.error) { SR.rows.clear(); (a.data || []).forEach(r => SR.rows.set(r.fri + "|" + r.kh_id, r)); }
-  if (!b.error && b.data) SR.rate = +b.data.value?.kd || 0;
-  SR.loaded = true;
+const srDataScope = () => S.me?.id ? String(S.me.id) + "|" + jlSec() : "";
+function srResetData(){
+  ++SR.generation; SR.scope = ""; SR.rows.clear(); SR.loaded = false; SR.complete = false; SR.amtHidden = true; SR.rate = 0; SR.busy = null;
+  if (srCh) { sb.removeChannel(srCh); srCh = null; }
+  clearTimeout(srLiveTimer); srLiveTimer = null;
+  srInvalidateSubstitutes(); ++SR_REC.gen; SR_REC.key = ""; SR_REC.data = []; SR_REC.loading = false; SR_REC.err = false;
+  srPopClose();
 }
-let srCh = null;
+async function srLoad(){
+  const scope = srDataScope();
+  if (!scope) return false;
+  if (SR.scope !== scope) { srResetData(); SR.scope = scope; }
+  if (SR.busy) return SR.busy;
+  const gen = SR.generation, current = () => gen === SR.generation && scope === srDataScope() && scope === SR.scope;
+  SR.complete = false; SR.amtHidden = true; SR.rate = 0;
+  const pending = Promise.resolve().then(async () => {
+    const [a, b] = await Promise.all([sbAll("sermons"), sb.from("settings").select("*").eq("key", "sermon_rate").maybeSingle()]);
+    if (!current()) return false;
+    if (a.error || a.complete !== true || !Array.isArray(a.data)) throw new Error("Incomplete sermon records");
+    const rows = a.data.map(r => ({ ...r }));
+    if (rows.some(r => !r.fri || !r.kh_id || r.dept !== jlSec()) || new Set(rows.map(r => r.fri + "|" + r.kh_id)).size !== rows.length) throw new Error("Invalid sermon scope or duplicate slot");
+    const amt = typeof srReadAmounts === "function" ? await srReadAmounts(rows) : { hidden:true };
+    if (!current()) return false;
+    SR.rows = new Map(rows.map(r => [r.fri + "|" + r.kh_id, r]));
+    SR.rate = !b.error && b.data ? +b.data.value?.kd || 0 : 0;
+    SR.amtHidden = amt.hidden;
+    if (SR.amtHidden) for (const r of SR.rows.values()) delete r.amount;
+    SR.loaded = true; SR.complete = true;
+    return true;
+  }).catch(e => {
+    if (current()) { SR.rows.clear(); SR.loaded = true; SR.complete = false; logErr("rewards:load", e); }
+    return false;
+  }).finally(() => { if (SR.busy === pending) SR.busy = null; });
+  SR.busy = pending; return pending;
+}
+let srCh = null, srLiveTimer = null;
 function srLive(){
   if (srCh) sb.removeChannel(srCh);
-  srCh = sb.channel("sermons").on("postgres_changes", { event:"*", schema:"public", table:"sermons" }, p => {
-    if (p.eventType === "DELETE") { for (const [k, r] of SR.rows) if (r.id === p.old?.id) SR.rows.delete(k); }
-    else SR.rows.set(p.new.fri + "|" + p.new.kh_id, p.new);
-    if (S.view === "rewards" && $("#drawer").hidden && !SR.pop) render();
+  const scope = srDataScope(); if (!scope) return;
+  srCh = sb.channel("sermons").on("postgres_changes", { event:"*", schema:"public", table:"sermons" }, () => {
+    if (scope !== srDataScope() || SR.scope !== scope) return;
+    // لا نعتمد حمولة البث الحي كإثبات صلاحية المبالغ أو اكتمال القائمة.
+    ++SR.generation; SR.busy = null; SR.complete = false; SR.amtHidden = true;
+    clearTimeout(srLiveTimer);
+    srLiveTimer = setTimeout(async () => { if (scope !== srDataScope()) return; await srLoad(); if (scope === srDataScope() && S.view === "rewards" && $("#drawer").hidden && !SR.pop) render(); }, 180);
   }).subscribe();
 }
 const khList = () => [...S.khatibs.entries()].sort((a, b) => (a[1].n || 0) - (b[1].n || 0));
@@ -26,42 +59,67 @@ function srFilter(L){ const q = nkey(SR.q); return L.filter(([, k]) => (!SR.gov 
 function srPerson(k, who, row){ /* v397: من ألقى الخطبة هو المسجل في سطرها؛ استبدال خطيب المسجد لا ينقل خطب السابق إلى الجديد */
   const cur = String((who === "pri" ? k.pid : who === "bak" ? k.bid : "") || "").trim(); if (who !== "other" && row?.pid && cur && String(row.pid).trim() !== cur) return { name:row.name || "", pid:row.pid, ph:"" };
   if (who === "pri") return { name:k.pri || "", pid:k.pid || "", ph:k.pph || "" }; if (who === "bak") return { name:k.bak || "", pid:k.bid || "", ph:k.bph || "" }; if (who === "other") return { name:row?.name || "", pid:row?.pid || "", ph:"" }; return { name:"", pid:"", ph:"" }; }
-function srSheet(){
-  const [y, m] = srMonth(); const F = new Set(fridays(y, m));
+function srSheet(month){
+  const [y, m] = month || srMonth(); const F = new Set(fridays(y, m));
   const P = new Map();
   for (const r of SR.rows.values()) {
     if (!F.has(r.fri) || r.who === "none" || srPendingReward(r)) continue;
     const k = S.khatibs.get(r.kh_id) || {};
-    const per = r.who === "other" ? { name:r.name, pid:r.pid, ph:"" } : srPerson(k, r.who, r);
-    const key = (per.pid || nkey(per.name || r.name)) || r.kh_id + r.who;
-    const it = P.get(key) || { name:per.name || r.name, pid:per.pid || r.pid, ph:per.ph, mos:new Set(), roles:new Set(), n:0, sum:0, fr:[], sub:[] };
-    if (r.who === "other" || r.src === "swap") it.sub.push(`${fmt(r.fri)}${k.mosque ? " " + k.mosque : ""}`);   /* v384: خطب ألقاها بديلًا */
-    it.roles.add(r.who); it.n++; it.sum += +r.amount > 0 ? +r.amount : SR.rate; it.mos.add(k.mosque || ""); it.fr.push(r.fri);
+    const pid = String(r.pid || "").trim(), name = String(r.name || "").trim();
+    // لا ندمج أسماء متشابهة بلا رقم مدني، ولا ننقل إلقاءً سابقًا إلى الخطيب الحالي.
+    const key = /^[0-9]{12}$/.test(pid) ? "cid:" + pid : "slot:" + r.kh_id + "|" + r.fri;
+    const it = P.get(key) || { name:name || "—", pid, ph:"", mos:new Set(), roles:new Set(), n:0, sum:0, fr:[], sub:[] };
+    if (r.who === "other") it.sub.push(`${fmt(r.fri)}${k.mosque ? " " + k.mosque : ""}`);
+    const amount = r.amount == null || r.amount === "" ? NaN : Number(r.amount);
+    it.roles.add(r.who); it.n++;
+    it.sum = SR.amtHidden || it.sum === null || !Number.isFinite(amount) || amount < 0 ? null : it.sum + amount;
+    it.mos.add(k.mosque || ""); it.fr.push(r.fri);
     P.set(key, it);
   }
   return [...P.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, "ar"));
 }
 
-function srMissing(sheet){
-  const [y, m] = srMonth(); const F = new Set(fridays(y, m)); const have = new Set(), slots = new Set();
-  sheet.forEach(p => { if (p.pid) have.add(p.pid); have.add(nkey(p.name)); });
+const srTotal = sheet => sheet.some(r => r.sum === null) ? null : sheet.reduce((n, r) => n + r.sum, 0);
+const srMoney = v => SR.amtHidden ? "محجوب" : v === null ? "يحتاج مراجعة" : kd(v);
+function srReady(){ return SR.scope === srDataScope() && !!SR.scope && SR.loaded && SR.complete === true; }
+function srValidSheet(sheet){ return srReady() && !SR.amtHidden && SR.rate === SR_REWARD_KWD &&
+  srRewardMismatch(SR.rows.values(), fridays(...srMonth())) === 0 && !srDuplicateSlots(srMonth()) &&
+  sheet.every(p => /^[0-9]{12}$/.test(p.pid) && Number.isFinite(p.sum) && p.sum === p.n * SR_REWARD_KWD); }
+/* استعراض فقط: لا تصحّح مبالغ مسجلة تلقائيًا ولا تكشفها لمن حُجبت عنه. */
+function srDuplicateSlots(month){
+  const dates = new Set(fridays(...month)), seen = new Set();
+  for (const row of SR.rows.values()) {
+    if (!dates.has(row.fri) || row.who === "none" || srPendingReward(row)) continue;
+    const key = row.fri + "|" + row.pid;
+    if (seen.has(key)) return true;
+    seen.add(key);
+  }
+  return false;
+}
+function srRewardMismatch(rows, fridaysOfMonth){
+  const dates = new Set(fridaysOfMonth);
+  return [...rows].filter(r => dates.has(r.fri) && !srPendingReward(r) && (r.amount == null || r.amount === "" || Number(r.amount) !== (r.who === "none" ? 0 : SR_REWARD_KWD))).length;
+}
+function srMissing(sheet, month){
+  const [y, m] = month || srMonth(); const F = new Set(fridays(y, m)); const have = new Set(), slots = new Set();
+  sheet.forEach(p => { if (srCivil(p.pid)) have.add(srCivil(p.pid)); });
   for (const r of SR.rows.values()) if (F.has(r.fri) && r.who !== "none" && !srPendingReward(r)) slots.add(r.kh_id);
-  return khList().filter(([id, k]) => !slots.has(id) && !(k.pid && have.has(k.pid)) && !have.has(nkey(k.pri))).map(([, k]) => k);
+  return khList().filter(([id, k]) => !slots.has(id) && !(srCivil(k.pid) && have.has(srCivil(k.pid)))).map(([, k]) => k);
 }
 /* اقتراح من الجدول ليس إلقاءً؛ لا يكتب هذا العرض سجلات ولا يدخل في الحساب. */
 const srPendingReward = row => ["swap", "temp", "auto", "khatib"].includes(row?.src);
 const srLegacyProposal = row => srPendingReward(row) && row.src !== "khatib";
 const srRecordingKey = (fri, mosque) => fri + "|" + nkey(String(mosque || "").replace(/^مسجد\s+/, ""));
 const SR_REC = { key:"", data:[], loading:false, err:false, gen:0 };
-async function srLoadRecordings(FR){
+async function srLoadRecordings(FR, force = false){
   const a = FR[0], z = FR.at(-1), dept = jlSec(), scope = String(S.me?.id || "") + "|" + dept + "|" + a;
-  if (SR_REC.key === scope) return;
+  if (SR_REC.key === scope && !force) return;
   const gen = ++SR_REC.gen; SR_REC.key = scope; SR_REC.data = []; SR_REC.loading = true; SR_REC.err = false;
   try {
     const r = await sbAll("sermon_recs", { select:"id,fri,mosque,khatib,comm,proof,dept,path,secs", filter:q => q.eq("kind", "sermon").eq("dept", dept).gte("fri", a).lte("fri", z), order:[["id",true]] });
-    if (SR_REC.gen !== gen) return;
-    SR_REC.err = !!r.error || r.complete === false;
-    SR_REC.data = (r.data || []).filter(x => x.mosque && x.khatib && !x.proof?.withdrawn && x.proof?.ref_dec?.ok !== false);
+    if (SR_REC.gen !== gen || scope !== srScopes(jlSec()) + a) return;
+    SR_REC.err = !!r.error || r.complete !== true || !Array.isArray(r.data);
+    SR_REC.data = (SR_REC.err ? [] : r.data).filter(x => x.mosque && x.khatib && !x.proof?.withdrawn && x.proof?.ref_dec?.ok !== false);
   } catch (_) { if (SR_REC.gen === gen) SR_REC.err = true; }
   finally { if (SR_REC.gen === gen) { SR_REC.loading = false; srRefreshPopEvidence(); if (S.view === "rewards" && $("#drawer").hidden && !SR.pop) render(); } }
 }
@@ -96,7 +154,7 @@ async function srLoadSubstitutes(FR){
   if (SR_SUB.key === scope) return;
   const gen = ++SR_SUB.gen; SR_SUB.key = scope; SR_SUB.rows = new Map(); SR_SUB.loading = true; SR_SUB.err = false;
   const get = (table, select, filter) => sbAll(table, { select, filter });
-  const rows = r => { if (r.error || r.complete === false) throw r.error || new Error("Incomplete substitutions"); return r.data || []; };
+  const rows = r => { if (r.error || r.complete !== true || !Array.isArray(r.data)) throw r.error || new Error("Incomplete substitutions"); return r.data || []; };
   try {
     const current = rows(await get("khatib_swaps", srSubSelect, q => q.eq("dept", dept).gte("fri", a).lte("fri", z).not("req_id", "is", null)));
     const ids = [...new Set(current.map(x => x.req_id).filter(Boolean))], all = [], approved = [];
@@ -113,17 +171,24 @@ async function srLoadSubstitutes(FR){
   finally { if (SR_SUB.gen === gen) { SR_SUB.loading = false; srRefreshPopEvidence(); } }
 }
 function srAudioStatus(fri, id, who, sub) {
-  const dept = jlSec(), k = S.khatibs.get(id) || {};
+  const k = S.khatibs.get(id) || {};
   const roles = { pri:[k.pri, srCivil(k.pid)], bak:[k.bak, srCivil(k.bid)], approved:[sub?.sub_name, srCivil(sub?.sub_cid)] };
-  const [name, cid] = roles[who], person = fsName(name || "");
+  const [name, cid] = roles[who] || [];
+  return srEvidenceStatus(fri, id, name, cid);
+}
+function srRecordedAudioStatus(row){
+  return srEvidenceStatus(row.fri, row.kh_id, row.name, srCivil(row.pid));
+}
+function srEvidenceStatus(fri, id, name, cid){
+  const dept = jlSec(), k = S.khatibs.get(id) || {}, person = fsName(name || "");
   if (!person || /^[-—]+$/.test(person)) return ["na", "لا يوجد اسم محدد"];
-  if (!SR_REC.key.startsWith(srScopes(dept)) || SR_REC.loading) return ["unknown", "جارٍ التحقق من التسجيل"];
-  if (SR_REC.err) return ["unknown", "تعذّر التحقق من التسجيل"];
   if (fri > TODAY) return ["na", "الجمعة لم تحن بعد"];
+  const scope = srScopes(dept);
+  if (!SR_REC.key.startsWith(scope) || SR_REC.key.slice(scope.length, scope.length + 7) !== fri.slice(0, 7) || SR_REC.loading) return ["unknown", "جارٍ التحقق من التسجيل"];
+  if (SR_REC.err) return ["unknown", "تعذّر التحقق من التسجيل"];
   const key = srRecordingKey(fri, k.mosque);
   if (!srRecordingKey("", k.mosque).slice(1)) return ["unknown", "اسم المسجد غير محدد"];
   const peers = [...S.khatibs].filter(([, o]) => srRecordingKey(fri, o.mosque) === key);
-  const others = Object.values(roles).filter(([n]) => fsName(n || "") === person);
   let uncertain = false, review = false, audioGone = false;
   for (const r of SR_REC.data) {
     const proof = r.proof || {};
@@ -137,12 +202,25 @@ function srAudioStatus(fri, id, who, sub) {
     if (recComm && ourComm && recComm !== ourComm) continue;
     if (peers.length > 1 && (!recComm || !ourComm || peers.filter(([, o]) => nkey(o.comm || "") === recComm).length !== 1)) { uncertain = true; continue; }
     const recCid = srCivil(proof.civil);
-    if ((cid && recCid && cid !== recCid) || (others.length > 1 && (!cid || cid !== recCid))) { uncertain = true; continue; }
-    if ((proof.ref || proof.check) && proof.ref_dec?.ok !== true) { review = true; continue; }
+    if (cid && recCid && cid !== recCid) { uncertain = true; continue; }
     if (proof.audio_gone) { audioGone = true; continue; }
-    return ["yes", "سُجّل الصوت"];
+    if ((proof.ref || proof.check) && proof.ref_dec?.ok !== true) { review = true; continue; }
+    // بيانات تسجيل قديمة بلا رقم مدني لا تثبت هوية الخطيب؛ تظل للمراجعة اليدوية.
+    if (!cid || !recCid) { review = true; continue; }
+    return ["yes", "تسجيل مطابق في السجل"];
   }
-  return audioGone ? ["yes", "سُجّل الصوت؛ الملف غير متاح"] : review ? ["review", "وصل التسجيل؛ يحتاج مراجعة"] : uncertain ? ["unknown", "يوجد تسجيل ولم تتأكد مطابقته"] : ["no", "لا يوجد تسجيل صوتي مطابق"];
+  return review ? ["review", "وصل التسجيل؛ يحتاج مراجعة"] : uncertain ? ["unknown", "يوجد تسجيل ولم تتأكد مطابقته"] : audioGone ? ["no", "التسجيل غير متاح؛ لا يعتمد عليه للمكافأة"] : ["no", "لا يوجد تسجيل صوتي مطابق"];
+}
+function srReviewRows(y, m){
+  const F = new Set(fridays(y, m).filter(f => f >= SERM_SINCE && f <= TODAY));
+  return [...SR.rows.values()].filter(r => F.has(r.fri) && r.who !== "none" && !srPendingReward(r))
+    .map(row => { const [state,label] = srRecordedAudioStatus(row); return { row,state,label }; }).filter(r => r.state !== "yes");
+}
+async function srReviewRecordings(y,m){
+  const F = fridays(y,m);
+  if (!F.some(f => f >= SERM_SINCE && f <= TODAY)) return [];
+  await srLoadRecordings(F,true);
+  return srReviewRows(y,m);
 }
 function srAudioBadge(fri, id, who, sub){
   const [state, label] = srAudioStatus(fri, id, who, sub);
@@ -225,39 +303,46 @@ function srProposalPanel(FR, L){
   return `<details class="panel sr-proposals"><summary class="panel-h"><b>مقترحات الخطباء ومكان الإلقاء</b><span class="chip">${esc(String(list.length))}</span></summary><div class="sr-h"><span class="s">المقترحات لا تملأ خانة المكافأة. تُحتسب الخطبة فقط بعد أن يسجّل الموظف من ألقاها.</span>${SR_REC.loading ? '<span class="s">جارٍ تحميل بيانات التسجيلات…</span>' : SR_REC.err ? '<span class="s">لم يكتمل تحميل التسجيلات. أعد تحميل الصفحة للمراجعة.</span>' : ""}</div>${list.length ? `<div class="table-wrap"><table class="stbl"><thead><tr><th>الجمعة</th><th>المسجد</th><th>الخطيب المقترح</th><th>حالة الإلقاء</th></tr></thead><tbody>${list.map(x => `<tr><td>${esc(fmt(x.fri))}</td><td>${esc(x.mosque || "—")}</td><td>${esc(x.text || "—")}</td><td>${esc(x.status)}${S.canWrite && x.key && x.fri <= TODAY ? ` <button type="button" class="btn btn-ghost" data-src="${esc(x.key)}">مراجعة الإلقاء</button>` : ""}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">لا مقترحات في هذا العرض</div>`}</details>`;
 }
 function vRewards(){
-  if (!SR.loaded) { srLoad().then(() => { srLive(); if (S.view === "rewards") render(); }); return `<div class="loading">جارٍ تحميل سجل الخطب…</div>`; }
+  if (!SR.loaded || SR.scope !== srDataScope()) { srLoad().then(() => { if (srReady()) srLive(); if (S.view === "rewards" && S.me) render(); }); return `<div class="loading">جارٍ تحميل سجل الخطب…</div>`; }
+  if (!SR.complete) return `<div class="toolbar sr-bar"><div class="seg" style="flex:none"><button type="button" data-srtab="grid" aria-pressed="${SR.tab === "grid"}">سجل الخطب</button><button type="button" data-srtab="sheet" aria-pressed="${SR.tab === "sheet"}">كشف المكافآت</button></div></div><div class="check warn"><b>لم يكتمل تحميل سجل الخطب</b><span>لا تُعرض إجماليات أو تُجرى تعديلات قبل اكتمال البيانات.</span><button type="button" class="btn" data-srloadretry>إعادة التحميل</button></div>`;
   const [y, m] = srMonth(); const FR = fridays(y, m); const L = srFilter(khList());
   const done = L.reduce((n, [id]) => n + FR.filter(f => SR.rows.has(f + "|" + id) && !srPendingReward(SR.rows.get(f + "|" + id))).length, 0), total = L.length * FR.length;
   if (FR.length && (SR.tab === "grid" || SR.tab === "sheet")) { void srLoadRecordings(FR); void srLoadSubstitutes(FR); }
   const proposals = srProposalPanel(FR, SR.tab === "sheet" ? khList() : L);
-  const sheet = srSheet(); const sum = sheet.reduce((s, p) => s + p.sum, 0), cnt = sheet.reduce((s, p) => s + p.n, 0);
+  const sheet = srSheet(); const sum = srTotal(sheet), cnt = sheet.reduce((s, p) => s + p.n, 0);
   const head = `<div class="toolbar sr-bar">
     <div class="seg" style="flex:none"><button type="button" data-srtab="grid" aria-pressed="${SR.tab === "grid"}">تسجيل الخطب</button><button type="button" data-srtab="sheet" aria-pressed="${SR.tab === "sheet"}">كشف المكافآت</button></div>
     <button class="btn btn-ghost" data-srm="1">‹ السابق</button><h3 class="sr-month">${MONTHS[m]} ${y}</h3><button class="btn btn-ghost" data-srm="-1">التالي ›</button><button class="btn btn-ghost" data-srm="0">الشهر الحالي</button>
     <span class="sr-rate">قيمة الخطبة: <b class="num">${SR.amtHidden ? "محجوبة" : SR.rate ? kd(SR.rate) + " د.ك" : "غير محددة"}</b>${S.admin ? ` <button class="btn btn-ghost" data-srrate>تعديل</button>` : ""}</span></div>`;
-  const kpis = `<div class="kpis">${[["خطب الشهر", FR.length + " جمعة"], ["المسجّل", `${done} / ${total}`], ["خطب مستحقة", cnt], ["إجمالي المكافآت", SR.amtHidden ? "محجوب" : SR.rate ? kd(sum) + " د.ك" : "—"]].map(([a, b], i) => `<div class="kpi"${i === 3 ? ' style="--k:var(--gold)"' : ""}><span>${a}</span><b class="num" style="font-size:26px">${b}</b></div>`).join("")}</div>`;
-  const warn = !SR.rate && !SR.amtHidden ? `<div class="check warn"><b>حدّد قيمة مكافأة الخطبة</b><span>${S.admin ? "اضغط «تعديل» بجانب «قيمة الخطبة» لإدخال المبلغ بالدينار الكويتي." : "يحدّدها مدير النظام."} إلى ذلك الحين يظهر عدد الخطب فقط.</span></div>` : "";
+  const kpis = `<div class="kpis">${[["خطب الشهر", FR.length + " جمعة"], ["المسجّل", `${done} / ${total}`], ["خطب مستحقة", cnt], ["إجمالي المكافآت", SR.amtHidden ? "محجوب" : sum === null ? "يحتاج مراجعة" : kd(sum) + " د.ك"]].map(([a, b], i) => `<div class="kpi"${i === 3 ? ' style="--k:var(--gold)"' : ""}><span>${a}</span><b class="num" style="font-size:26px">${b}</b></div>`).join("")}</div>`;
+  const warn = !SR.amtHidden && SR.rate !== SR_REWARD_KWD ? `<div class="check warn"><b>قيمة الخطبة المعتمدة 20 د.ك</b><span>القيمة المحفوظة في الإعدادات لا تطابق القرار. يراجعها المدير قبل إدراج المكافآت؛ لم يُعدّل أي مبلغ سابق.</span></div>` : "";
+  const mismatches = SR.amtHidden ? 0 : srRewardMismatch(SR.rows.values(), FR);
+  const amountWarn = mismatches ? `<div class="check warn"><b>${esc(arCount(mismatches, "خطبة"))} تحتاج مراجعة القيمة</b><span>يوجد فرق أو مبلغ غير محمّل مقارنة بقيمة الخطبة المعتمدة (20 د.ك). راجع السجل قبل رفع الكشف؛ لا تُعدّل القيم السابقة تلقائيًا.</span></div>` : "";
   if (SR.tab === "sheet") { const miss = srMissing(sheet);
-    return head + kpis + warn + proposals + srSheetHTML(sheet, y, m, sum, cnt) + (miss.length ? `<div class="panel sr-miss"><div class="sr-h"><b>لم يسلّموا تقرير الشهر (${miss.length})</b><span class="s">خطباء مسجّلون ليس لهم أي خطبة في هذا الشهر</span></div><div class="table-wrap"><table class="stbl"><thead><tr><th>م</th><th>الخطيب</th><th>المسجد</th><th>الهاتف</th></tr></thead><tbody>${miss.map((k, i) => `<tr><td class="n">${i + 1}</td><td class="nm">${esc(k.pri || "—")}</td><td class="s2">${esc(k.mosque || "")}</td><td class="num">${esc(k.pph || "")}</td></tr>`).join("")}</tbody></table></div></div>` : ""); }
-  return head + kpis + warn + proposals + `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input id="srq" class="f" placeholder="ابحث بالمسجد أو الخطيب…" value="${esc(SR.q)}"></div>
+    return head + kpis + warn + amountWarn + proposals + srSheetHTML(sheet, y, m, sum, cnt) + (miss.length ? `<div class="panel sr-miss"><div class="sr-h"><b>خطباء بلا إلقاء مسجّل (${miss.length})</b><span class="s">لا يوجد إلقاء مدرج في هذا الشهر؛ التقرير المكتوب ليس شرطًا للمكافأة</span></div><div class="table-wrap"><table class="stbl"><thead><tr><th>م</th><th>الخطيب</th><th>المسجد</th><th>الهاتف</th></tr></thead><tbody>${miss.map((k, i) => `<tr><td class="n">${i + 1}</td><td class="nm">${esc(k.pri || "—")}</td><td class="s2">${esc(k.mosque || "")}</td><td class="num">${esc(k.pph || "")}</td></tr>`).join("")}</tbody></table></div></div>` : ""); }
+  return head + kpis + warn + amountWarn + proposals + `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input id="srq" class="f" placeholder="ابحث بالمسجد أو الخطيب…" value="${esc(SR.q)}"></div>
     <select class="f" id="srgov">${opts(GOVS, SR.gov, "كل المحافظات")}</select>
     ${S.canWrite ? `${srAutoRows().length ? `<button class="btn btn-ghost" data-srunauto>${icon("i-ban")} إلغاء التعبئة التلقائية (${srAutoRows().length})</button>` : ""}` : ""}
     <span class="legend">${Object.entries(WHO).map(([k, [l, c]]) => `<span><i class="dot" style="background:var(--${c === "t1" ? "t1" : c})"></i>${l}</span>`).join("")}</span></div>
   <div class="panel"><div class="table-wrap"><table class="sr-grid" data-cards="م|المسجد|الأساسي|الاحتياط|${FR.map(f => fmt(f).slice(0, 5)).join("|")}|المستحق"><thead><tr><th>م</th><th>المسجد</th><th>الخطيب الأساسي</th><th>الاحتياط</th>${FR.map(f => `<th class="c">الجمعة<br><span class="num">${fmt(f).slice(0, 5)}</span></th>`).join("")}<th class="c">المستحق</th></tr></thead><tbody>
   ${L.map(([id, k], i) => { let n = 0; const cells = FR.map(f => { const raw = SR.rows.get(f + "|" + id), r = srPendingReward(raw) ? null : raw; if (r && r.who !== "none") n++;
       const w = r ? WHO[r.who] : null; return `<td class="c"><button type="button" class="sr-cell ${w ? w[1] : ""}" data-src="${f}|${esc(id)}" title="${r ? esc(w[0] + (r.name ? "، " + r.name : "")) : srPendingReward(raw) ? "مقترح فقط؛ خانة المكافأة فارغة" : "غير مسجل"}"${S.canWrite ? "" : " disabled"}>${w ? w[2] + " " + w[0] : "—"}</button></td>`; }).join("");
-    return `<tr><td class="n">${i + 1}</td><td class="nm">${esc(k.mosque)}<span class="s">${esc([k.area, k.gov].filter(Boolean).join(" · "))}</span></td><td>${esc(k.pri || "—")}</td><td>${esc(k.bak || "—")}</td>${cells}<td class="c num"><b>${n}</b>${SR.rate && n ? `<span class="s">${kd(n * SR.rate)}</span>` : ""}</td></tr>`; }).join("")}
+    return `<tr><td class="n">${i + 1}</td><td class="nm">${esc(k.mosque)}<span class="s">${esc([k.area, k.gov].filter(Boolean).join(" · "))}</span></td><td>${esc(k.pri || "—")}</td><td>${esc(k.bak || "—")}</td>${cells}<td class="c num"><b>${n}</b></td></tr>`; }).join("")}
   </tbody></table></div></div>`;
 }
 var srSheetHTML;
 async function srSet(key, who, other){
   const [fri, kh] = key.split("|"); const k = S.khatibs.get(kh) || {};
-  if (!who) { const r = SR.rows.get(key); if (!r) return; const { error } = await sb.from("sermons").delete().eq("id", r.id); if (error) return writeFail(error); SR.rows.delete(key); return render(); }
+  if (!who || !S.canWrite || !srReady()) return toast("أعد تحميل السجل أو راجع إجراء الإلغاء المعتمد.");
+  if (!WHO[who] || fri > TODAY || !S.khatibs.has(kh)) return toast("اختيار الخطبة غير صالح أو لم يحن موعدها.");
+  const scope = srDataScope();
+  if (who !== "none" && SR.rate !== SR_REWARD_KWD) return toast("راجع إعداد قيمة الخطبة؛ القيمة المعتمدة 20 د.ك.");
   const per = who === "other" ? { name:other?.name || "", pid:other?.pid || "" } : srPerson(k, who);
   const row = { fri, kh_id:kh, who, name:per.name, pid:per.pid, amount:who === "none" ? 0 : SR.rate, note:"", src:null }; /* تعديل يدوي: لم تعد تعبئة تلقائية */
   const { data, error } = await sb.from("sermons").upsert(row, { onConflict:"fri,kh_id" }).select().single();
   if (error) return writeFail(error);
-  SR.rows.set(key, data || row); render();
+  if (scope !== srDataScope()) return;
+  ++SR.generation; SR.busy = null; await srLoad(); if (scope === srDataScope()) render();
 }
 function srPop(btn){
   srPopClose();
@@ -265,6 +350,7 @@ function srPop(btn){
   const sub = srApprovedSub(key);
   const p = document.createElement("div"); p.className = "sr-pop"; SR.pop = p;
   p.innerHTML = `<b>${esc(k.mosque || "")}، ${fmt(key.split("|")[0])}</b>
+    <p class="s">راجع التسجيل وتأكد ممن ألقى الخطبة، ثم سجّل المستحق يدويًا. مؤشر التسجيل لا يثبت قابلية تشغيل الملف.</p>
     <button type="button" data-srw="pri" class="ok">ألقاها الأساسي: ${esc(k.pri || "—")} ${srAudioBadge(fri, id, "pri", sub)}</button>
     <button type="button" data-srw="bak" class="gold">ألقاها الاحتياط: ${esc(k.bak || "—")} ${srAudioBadge(fri, id, "bak", sub)}</button>
     <div class="sr-approved" data-sr-approved><b class="s">خيار البديل من طلب المنسق</b><div data-sr-approved-choice>${srSubOption(fri, id)}</div></div>
@@ -288,23 +374,20 @@ function srAutoRows(){ const [y, m] = srMonth(), FR = new Set(fridays(y, m)), id
 var srUnAuto;
 function srRate(){
   S.form = { kind:"srrate" };
-  openDrawer("قيمة مكافأة الخطبة", `${fld("sr-rate", "قيمة الخطبة الواحدة (دينار كويتي)", `<input class="f" id="sr-rate" type="number" step="0.001" min="0" dir="ltr" value="${SR.rate || ""}">`, "تُطبّق على الخطب الجديدة وعلى الخطب المسجلة بدون قيمة.")}
-    <label class="pv-t"><input type="checkbox" id="sr-apply"> طبّقها أيضًا على كل خطب الشهر المعروض</label>`,
+  openDrawer("قيمة مكافأة الخطبة", fld("sr-rate", "قيمة الخطبة الواحدة (دينار كويتي)", `<input class="f" id="sr-rate" type="number" step="0.001" min="20" max="20" dir="ltr" value="${esc(SR_REWARD_KWD)}" readonly>`, "تُطبّق على الإدخالات اليدوية الجديدة فقط. السجلات السابقة لا تتغير؛ أي فرق يُراجع وفق إجراءات التسوية."),
     `<button class="btn btn-primary" data-srratesave>حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>`);
 }
 async function srRateSave(){
-  const v = +$("#sr-rate").value; if (!(v >= 0)) return toast("أدخل قيمة صحيحة");
+  const v = +$("#sr-rate").value; if (v !== SR_REWARD_KWD) return toast("قيمة الخطبة المعتمدة 20 د.ك فقط");
   const { error } = await setSave("sermon_rate", { kd:v }); if (error) return writeFail(error);
   SR.rate = v;
-  if ($("#sr-apply").checked) { const [y, m] = srMonth(); const F = fridays(y, m); const upd = [...SR.rows.values()].filter(r => F.includes(r.fri) && r.who !== "none").map(r => ({ ...r, amount:v }));
-    for (let i = 0; i < upd.length; i += 200) { const { error:e2 } = await sb.from("sermons").upsert(upd.slice(i, i + 200).map(({ id, updated_at, updated_by, ...x }) => x), { onConflict:"fri,kh_id" }); if (e2) return writeFail(e2); }
-    upd.forEach(r => SR.rows.set(r.fri + "|" + r.kh_id, r)); }
   closeDrawer(); toast("حُفظت قيمة الخطبة"); render();
 }
 var srXls;
 document.addEventListener("click", ev => {
   if (SR.pop && !ev.target.closest(".sr-pop") && !ev.target.closest("[data-src]")) srPopClose();
   const t = ev.target.closest("button"); if (!t) return;
+  if (t.dataset.srloadretry !== undefined) { t.disabled = true; return srLoad().then(() => { if (srReady()) srLive(); render(); }); }
   if (t.dataset.srtab) { SR.tab = t.dataset.srtab; return render(); }
   if (t.dataset.srm !== undefined) { const [y, m] = srMonth(); if (t.dataset.srm === "0") { SR.y = null; srMonth(); } else { const d = new Date(y, m - +t.dataset.srm, 1); SR.y = d.getFullYear(); SR.m = d.getMonth(); } return render(); }
   if (t.dataset.src) { if (S.canWrite) srPop(t); return; }
@@ -313,7 +396,7 @@ document.addEventListener("click", ev => {
   if (t.dataset.srrate !== undefined) return srRate();
   if (t.dataset.srratesave !== undefined) return srRateSave();
   if (t.dataset.srxls !== undefined) return srXls();
-  if (t.dataset.srprint !== undefined) { printSheet(); return; }
+  if (t.dataset.srprint !== undefined) { if (srReady()) printSheet(); return; }
 });
 document.addEventListener("input", ev => { if (ev.target.id === "srq") { SR.q = ev.target.value; S.focus = "srq"; clearTimeout(SR.t); SR.t = setTimeout(render, 200); } });
 document.addEventListener("change", ev => { if (ev.target.id === "srgov") { SR.gov = ev.target.value; render(); } });

@@ -2,12 +2,12 @@
    تعمل قبل تطبيق الحزمة وبعده، وتكتشف وجود كل دالة بالنداء نفسه (PGRST202 = غير موجودة ⇒ المسار القديم):
    - المبالغ: صلاحية مستقلة (reward_can_amount: مدير القسم أو reward_amount_view). من لا يملكها يرى «محجوب»؛ قبل الحزمة: القاعدة القديمة.
    - الخطب بعد 09b: لا قراءة لعمود amount ولا إرساله في الكتابة (الخادم يضع المبلغ)، والمبالغ للمخولين عبر sermon_amounts،
-     وتطبيق قيمة الخطبة على الشهر عبر sermon_rate_apply. قاعدة عامة في sb.from("sermons") لا إصلاح لكل موضع.
+     ولا إعادة تسعير جماعية للسجلات؛ فروق القيم تحتاج مراجعة. قاعدة عامة في sb.from("sermons") لا إصلاح لكل موضع.
    - نسخ القسم: التنزيل عبر dept_backup_get (للمدير، مسجَّل)، وإلا المسار القديم.
    - مدير الإدارة العامة بلا قسم عرض: لا قسم افتراضي في المسارات الحساسة ⇒ تنبيه واضح واختيار القسم، وأي رفض «حدّد القسم» يفتح الاختيار.
    - توزيع الموظفين على الأقسام: لمدير الإدارة العامة (admin + all) فقط، بلا خيار «كل الإدارة» (يُمنح بقرار المالك مباشرة).
    - backup_status/backup_get وsettings_set/settings_del عبر add250 (مع رجوعها للمسار القديم). ================= */
-const PKG = { canAmt:null, p09b:false, probed:false }; window.__pkg257 = PKG;
+const PKG = { canAmt:null, p09b:false, probed:false, legacy:false, generation:0 }; window.__pkg257 = PKG;
 const pkgMissing = e => !!e && (e.code === "PGRST202" || e.status === 404 || /Could not find the function/i.test(e.message || ""));
 const SR_COLS = "id,fri,kh_id,who,name,pid,note,updated_at,updated_by,src,dept";
 /*PKG-PURE*/
@@ -17,7 +17,8 @@ function pkgSelCols(c, on){ if (!on) return c; if (c == null || String(c).trim()
   const k = String(c).split(",").map(s => s.trim()).filter(s => s && s !== "amount"); return k.length ? k.join(",") : SR_COLS; }
 function pkgDeptErr(e){ return /حدّد القسم|حدد القسم/.test(String(e?.message || e || "")); }
 /*/PKG-PURE*/
-function canAmount(){ if (!PKG.probed&&PKG.ready) return false; if (PKG.canAmt !== null) return PKG.canAmt;
+function canAmount(){ if (!PKG.probed || !S.me) return false; if (PKG.canAmt !== null) return PKG.canAmt;
+  if (!PKG.legacy || PKG.p09b) return false;
   return !!(S.admin || (typeof canIbanView === "function" && canIbanView()) || (typeof canFinExport === "function" && canFinExport())); }
 function needsDeptChoice(){ return !!S.me && S.me.dept === "all" && !JL_SECS.includes(S.me.view_dept); }
 const canAssignDepts = () => !!S.admin && S.me?.dept === "all";
@@ -93,10 +94,12 @@ function pkgLazyWrite(mk, op, rows, opt, PKG){
 
 function pkgProbe(){
   if(PKG.ready&&!PKG.probed)return PKG.ready;
-  PKG.probed=false; PKG.canAmt=null;
+  const gen = PKG.generation; PKG.probed=false; PKG.canAmt=null; PKG.legacy=false;
   const execute=(fn,args)=>Promise.resolve().then(()=>sb.rpc(fn,args));
   PKG.ready=Promise.allSettled([execute("reward_can_amount"),execute("sermon_amounts",{p_month:"1900-01"})]).then(([a,b])=>{
     const r=a.status==="fulfilled"?a.value:null, s=b.status==="fulfilled"?b.value:null;
+    if (gen !== PKG.generation) return;
+    PKG.legacy = r?.error?.code === "PGRST202" && s?.error?.code === "PGRST202";
     PKG.canAmt=r?.error?(r.error.code==="42501"?false:null):(typeof r?.data==="boolean"?r.data:null);
     PKG.p09b=PKG.p09b||!!s&&(Array.isArray(s.data)||s.error?.code==="42501");
     PKG.probed=true;
@@ -105,24 +108,22 @@ function pkgProbe(){
 }
 
 /* الخطب: المبالغ للمخولين فقط */
-const _srLoad257 = srLoad;
-srLoad = async function(){
-  const was = PKG.p09b; await _srLoad257();
-  if (!was && PKG.p09b && PKG.canAmt === null) await pkgProbe();   /* v260: اكتُشف 09b من القراءة نفسها ⇒ تُحسم صلاحية المبالغ قبل العرض */
-  SR.amtHidden = PKG.canAmt === false;
-  if (!PKG.p09b || SR.amtHidden) return;
+async function srReadAmounts(rows){
+  if (!PKG.probed || (PKG.p09b && PKG.canAmt === null)) await pkgProbe();
+  if (!canAmount()) return { hidden:true };
+  if (!PKG.p09b) return { hidden:false };
   const x = await rpcAll("sermon_amounts", "id");
-  if (x.error) { SR.amtHidden = true; return; }
+  if (x.error || !canAmount()) return { hidden:true };
   const m = new Map((x.data || []).map(r => [r.id, r.amount]));
-  for (const r of SR.rows.values()) if (m.has(r.id)) r.amount = m.get(r.id);
-};
+  for (const r of rows) r.amount = m.has(r.id) ? m.get(r.id) : null;
+  return { hidden:false };
+}
 const _srRateSave257 = srRateSave;
 srRateSave = async function(){
   if (!PKG.p09b) return _srRateSave257();
-  const v = +$("#sr-rate").value; if (!(v >= 0)) return toast("أدخل قيمة صحيحة");
+  const v = +$("#sr-rate").value; if (v !== SR_REWARD_KWD) return toast("قيمة الخطبة المعتمدة 20 د.ك فقط");
   const { error } = await setSave("sermon_rate", { kd:v }); if (error) return writeFail(error);
   SR.rate = v;
-  if ($("#sr-apply")?.checked) { const [y, m] = srMonth(); const r = await sb.rpc("sermon_rate_apply", { p_month:ymOf(y, m), p_rate:v }); if (r.error) return writeFail(r.error); }
   closeDrawer(); toast("حُفظت قيمة الخطبة"); await srLoad(); render();
 };
 
@@ -182,4 +183,10 @@ const _writeFail257 = writeFail;
 writeFail = function(err){ if (pkgDeptErr(err)) { pkgDeptPrompt(); return; } return _writeFail257(err); };
 
 const _start257 = start;
-start = async function(session){ void pkgProbe(); await _start257(session); pkgDeptBanner(); };
+function pkgResetFinance(){
+  ++PKG.generation; PKG.ready = null; PKG.probed = false; PKG.canAmt = null; PKG.legacy = false;
+  srResetData(); RH.generation = (RH.generation || 0) + 1; RH.scope = ""; RH.busy = null; RH.rows = []; RH.kb.clear(); RH.loaded = false; RH.complete = false; RH.amtHidden = true; RH.full = false;
+}
+const _showLogin257 = showLogin;
+showLogin = function(msg){ pkgResetFinance(); S.me = null; S.admin = S.owner = S.canWrite = false; S.perms = []; return _showLogin257(msg); };
+start = async function(session){ pkgResetFinance(); if (S.me?.id !== session?.user?.id) { S.me = null; S.admin = S.owner = S.canWrite = false; S.perms = []; } void pkgProbe(); await _start257.apply(this, arguments); pkgDeptBanner(); };

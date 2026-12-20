@@ -33,7 +33,7 @@ test("المسارات الجديدة ترجع للقديمة عند غياب ا
   for (const fn of ["reward_can_amount", "sermon_amounts", "dept_backup_get"]) assert.match(M, new RegExp(`"${fn}"`), fn);
   assert.match(M, /pkgMissing\(r\.error\)\) return _dpBkXlsx257\(id\)/);
   assert.match(M, /if \(!PKG\.p09b\) return _srRateSave257\(\)/);
-  assert.match(M, /sermon_rate_apply/);
+  assert.doesNotMatch(M, /sb\.rpc\("sermon_rate_apply"/);
 });
 
 test("المبالغ بصلاحية مستقلة في كل الواجهة", () => {

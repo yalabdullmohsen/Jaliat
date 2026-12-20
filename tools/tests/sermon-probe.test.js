@@ -67,5 +67,6 @@ test("خطأ غير متعلق بالأعمدة لا يُعاد، والفشل �
 test("الربط: sb.from(\"sermons\").select يمر بالقراءة المؤجلة، وpkgProbe يعرّض وعده PKG.ready", () => {
   assert.match(M, /if \(sel\) q\.select = \(c, o\) => pkgLazyRead\(\(\) => _from\("sermons"\), c, o, PKG\);/);
   assert.match(M, /PKG\.ready=Promise\.allSettled\(/);
-  assert.match(M, /start = async function\(session\)\{ void pkgProbe\(\); await _start257\(session\)/);
+  assert.match(M, /start = async function\(session\)\{ pkgResetFinance\(\);.*void pkgProbe\(\); await _start257\.apply\(this, arguments\)/);
+  assert.match(M, /showLogin = function\(msg\)\{ pkgResetFinance\(\); S.me = null;/);
 });

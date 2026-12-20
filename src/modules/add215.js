@@ -4,27 +4,65 @@
 const PERM = p => (S.perms || []).includes(p);
 const canIbanView = () => PERM("iban_view"); /* v226: صلاحيات مستقلة: iban_view / iban_edit / fin_export */
 const canFinExport = () => PERM("fin_export");
-function finExportGuard(scope){ if (canFinExport()) { try { sb.rpc("fin_export_log", { p_scope: String(scope || (typeof location!=="undefined" ? location.hash : "") || "export"), p_rows: 0 }).then(()=>{}, e => (logErr("add215", e))); } catch (e) { logErr("add215", e); } return true; } toast("تصدير الكشوف المالية بالآيبان الكامل لأصحاب صلاحية التصدير المالي فقط"); return false; }
+function finExportGuard(scope, record = true){ if (canFinExport()) { if (!record) return true; try { sb.rpc("fin_export_log", { p_scope: String(scope || (typeof location!=="undefined" ? location.hash : "") || "export"), p_rows: 0 }).then(()=>{}, e => (logErr("add215", e))); } catch (e) { logErr("add215", e); } return true; } toast("تصدير الكشوف المالية بالآيبان الكامل لأصحاب صلاحية التصدير المالي فقط"); return false; }
 const ibMask = r => r && r.iban_last4 ? (r.iban_ok ? "•••• " : "×××× ") + r.iban_last4 : "";
 const _ibanOk215 = ibanOk;
 ibanOk = function(v){ const s = String(v || ""); if (s.startsWith("•••• ")) return true; if (s.startsWith("×××× ")) return false; return _ibanOk215(v); };
+// التصدير المالي لا يكتب الملف قبل أن يؤكد الخادم تسجيل العملية.
+async function finExportVerified(scope, rows, actor){
+  if (!canFinExport() || !canIbanView() || actor !== srDataScope()) return false;
+  try {
+    const r = await sb.rpc("fin_export_log", { p_scope:scope, p_rows:rows });
+    if (!r?.error && r && actor === srDataScope() && canFinExport() && canIbanView()) return true;
+  } catch (e) { logErr("finance:export", e); }
+  toast("تعذّر التحقق من تسجيل التصدير؛ لم يُنشأ الملف."); return false;
+}
 /* v249: rpcAll يمر بـ rpcList (عدّ exact وترقيم وفحص اكتمال)؛ الجلب الناقص خطأ فلا يُعرض الآيبان الكامل لقائمة ناقصة */
 async function rpcAll(fn, key){ const r = await rpcList(fn, null, key); return r.error ? { error:r.error } : { data:r.data || [] }; }
 /* v250: المبلغ لا يُقرأ مباشرة؛ يأتي من reward_amounts للمخولين (fin_export أو iban_view أو مدير القسم) */
 const RH_COLS = "id,month,cid,name,bank,count,source,created_by,created_at,dept,iban_last4,iban_ok", KB_COLS = "cid,name,bank,updated_at,updated_by,issue,dept,iban_last4,iban_ok";
 rhLoad = async function(){
-  const [a, b] = await Promise.all([sbAll("reward_history", { select:RH_COLS, order:[["month", false]] }), sbAll("khatib_bank", { select:KB_COLS, key:"cid" })]);
-  RH.complete = a.error || b.error ? false : a.complete !== false && b.complete !== false;
-  const A = a.data || [], B = b.data || []; RH.full = false; RH.amtHidden = true;
-  if (typeof canAmount === "function" ? canAmount() : (S.admin || canIbanView() || canFinExport())) { let x = await rpcAll("reward_amounts", "id");
-    if (p0Missing(x.error)) x = await sbAll("reward_history", { select:"id,amount", key:"id" });
-    if (!x.error) { const mx = new Map((x.data || []).map(r => [r.id, r.amount])); A.forEach(r => r.amount = mx.has(r.id) ? mx.get(r.id) : null); RH.amtHidden = false; } }
-  if (RH.amtHidden) A.forEach(r => r.amount = null);
-  if (canIbanView()) { const [x, y] = await Promise.all([rpcAll("reward_iban_full", "id"), rpcAll("bank_iban_full", "cid")]);
-    if (!x.error && !y.error) { const mx = new Map(x.data.map(r => [r.id, r.iban])), my = new Map(y.data.map(r => [r.cid, r.iban]));
-      A.forEach(r => r.iban = mx.get(r.id) || ""); B.forEach(r => r.iban = my.get(r.cid) || ""); RH.full = true; } }
-  if (!RH.full) { A.forEach(r => r.iban = ibMask(r)); B.forEach(r => r.iban = ibMask(r)); }
-  RH.rows = A; RH.kb = new Map(B.map(r => [r.cid, r])); RH.loaded = true; };
+  const scope = srDataScope(), seq = RH.generation || 0;
+  if (!scope) return false;
+  if (RH.busy && RH.scope === scope) return RH.busy;
+  RH.scope = scope; RH.complete = false; RH.amtHidden = true; RH.full = false;
+  const current = () => scope === srDataScope() && scope === RH.scope && seq === (RH.generation || 0);
+  const pending = Promise.resolve().then(async () => {
+    const [a, b] = await Promise.all([sbAll("reward_history", { select:RH_COLS, order:[["month", false]] }), sbAll("khatib_bank", { select:KB_COLS, key:"cid" })]);
+    if (!current()) return false;
+    if (a.error || b.error || a.complete !== true || b.complete !== true || !Array.isArray(a.data) || !Array.isArray(b.data)) throw new Error("Incomplete financial register");
+    const A = a.data.map(r => ({ ...r })), B = b.data.map(r => ({ ...r }));
+    if ([...A,...B].some(r => r.dept !== jlSec())) throw new Error("Invalid financial scope");
+    let hidden = true, full = false;
+    if (typeof PKG !== "undefined" && PKG.ready && !PKG.probed) await PKG.ready;
+    if (!current()) return false;
+    if (typeof canAmount === "function" ? canAmount() : (S.admin || canIbanView() || canFinExport())) {
+      let x = await rpcAll("reward_amounts", "id");
+      if (p0Missing(x.error)) { x = await sbAll("reward_history", { select:"id,amount", key:"id" }); if (x.complete !== true) x = { error:true }; }
+      if (!current()) return false;
+      if (!x.error && (typeof canAmount !== "function" || canAmount())) {
+        const mx = new Map((x.data || []).map(r => [r.id, r.amount]));
+        A.forEach(r => r.amount = mx.has(r.id) ? mx.get(r.id) : null);
+        hidden = A.some(r => r.amount == null || r.amount === "" || !Number.isFinite(Number(r.amount)));
+      }
+    }
+    if (hidden) A.forEach(r => r.amount = null);
+    if (canIbanView()) {
+      const [x,y] = await Promise.all([rpcAll("reward_iban_full", "id"), rpcAll("bank_iban_full", "cid")]);
+      if (!current()) return false;
+      if (!x.error && !y.error && canIbanView()) {
+        const mx = new Map(x.data.map(r => [r.id, r.iban])), my = new Map(y.data.map(r => [r.cid, r.iban]));
+        A.forEach(r => r.iban = mx.get(r.id) || ""); B.forEach(r => r.iban = my.get(r.cid) || ""); full = true;
+      }
+    }
+    if (!current()) return false;
+    if (!full) { A.forEach(r => r.iban = ibMask(r)); B.forEach(r => r.iban = ibMask(r)); }
+    RH.rows = A; RH.kb = new Map(B.map(r => [r.cid, r])); RH.loaded = true; RH.complete = true; RH.amtHidden = hidden; RH.full = full;
+    return true;
+  }).catch(e => { if (current()) { RH.rows = []; RH.kb.clear(); RH.loaded = true; RH.complete = false; logErr("rewards:history",e); } return false; })
+    .finally(() => { if (RH.busy === pending) RH.busy = null; });
+  RH.busy = pending; return pending;
+};
 /* الفجوات المالية (10/12/2026): الأشهر الغائبة من سجل المكافآت بحالة التحقق (finance_gaps)؛ لا بيانات افتراضية ولا افتراض عدم الاستحقاق */
 const FG = { list:[], loaded:false };
 const _vRewardHist215 = vRewardHist;

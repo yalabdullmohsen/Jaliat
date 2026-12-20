@@ -112,9 +112,9 @@ async function cpmSource(k, q, rec){ const W = cpmWords(q);
       return { label:"الخط الزمني للمعاملة", rows:(data.events || []).slice(-10).map(ev => ({ label:ev.title, view:"txc", ref, text:`${String(ev.at || "").slice(0, 10)} · ${ev.title || ""}${ev.detail ? ": " + ev.detail : ""}${ev.src ? " (" + ev.src + ")" : ""}` })) }; }
     if (k === "tx") { let L = typeof TX === "object" && TX.loaded ? TX.all : null; if (!L) { const r = await rpcList("tx_list", { p_filter:{} }, "ref"); if (r.error) return null; L = r.data || []; }
       return { label:"المعاملات", rows:cpmTop(L, W, r => [r.no, r.kind, r.party, r.subj, r.status].join(" ")).map(r => ({ label:`معاملة ${r.no || r.ref}`, view:"txc", ref:r.ref, text:`${r.no || ""} · ${r.kind || ""} · ${r.party || ""} · ${r.subj || ""} · ${r.status || ""}${r.late > 0 ? ` · متأخرة ${arCount(r.late, "يوم", { acc:1 })}` : ""} · التالي: ${r.next_step || "—"}` })) }; }
-    if (k === "obl") { const r = await rpcList("obligations_list", {}, "ref"); if (r.error) return null;
+    if (k === "obl") { const r = await rpcList("obligations_list", {}, ["kind", "ref"]); if (r.error) return null;
       return { label:"الالتزامات والمهل", rows:cpmTop(r.data || [], W, x => [x.title, x.reason, x.kind].join(" ")).map(x => ({ label:x.title, view:x.view || "inbox", ref:x.ref, text:`${x.kind || ""} · ${x.title || ""} · ${x.reason || ""}${x.due ? " · الاستحقاق " + x.due : ""} · الإجراء: ${x.action || "—"}` })) }; }
-    if (k === "radar") { const r = await rpcList("radar_items", {}, "ref"); if (r.error) return null;
+    if (k === "radar") { const r = await rpcList("radar_items", {}, ["kind", "ref"]); if (r.error) return null;
       return { label:"الرادار", rows:cpmTop(r.data || [], W, x => [x.title, x.reason, x.evidence].join(" ")).map(x => ({ label:x.title, view:x.view || "radar", ref:x.ref, text:`${x.prio || ""} · ${x.title || ""} · ${x.reason || ""} · الدليل: ${x.evidence || "—"} · الإجراء: ${x.action || "—"}` })) }; }
     if (k === "exec") { const { data, error } = await sb.rpc("exec_dashboard"); if (error || !data) return null;
       const flat = Object.entries(data).filter(([, v]) => typeof v === "number" || typeof v === "string").slice(0, 20).map(([a, v]) => `${a}: ${v}`);

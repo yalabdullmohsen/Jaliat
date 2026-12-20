@@ -13,16 +13,11 @@ def R(a, b, n=1):
     global s
     assert s.count(a) == n, (a[:90], s.count(a)); s = s.replace(a, b)
 
-# --- live deltas (GitHub Pages sub-path + private seed) ---
+# --- GitHub Pages relative paths ---
 R('<link rel="manifest" href="/manifest.webmanifest">', '<link rel="manifest" href="manifest.webmanifest">')
 R('<link rel="apple-touch-icon" href="/icon-180.png">', '<link rel="apple-touch-icon" href="icon-v2-180.png">')
 R('<link rel="icon" href="/icon-192.png">', '<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">\n<link rel="icon" type="image/png" sizes="96x96" href="favicon-96.png?v=2">\n<link rel="shortcut icon" href="favicon.ico?v=2">')
 R('navigator.serviceWorker.register("/sw.js")', 'navigator.serviceWorker.register("sw.js")')
-R('''  const r = await fetch("/seed.gz", { cache:"no-store" });
-  const txt = await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).text();''',
-'''  const { data: sd, error: se } = await sb.from("private_seed").select("b64").eq("id", 1).single(); if (se) throw se; const b = Uint8Array.from(atob(sd.b64), c => c.charCodeAt(0));
-  const txt = (b[0] === 0x1f && b[1] === 0x8b) ? await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text() : new TextDecoder().decode(b);''')
-
 # --- hooks into the core ---
 R('const TODAY = isoOf(new Date());', 'let TODAY = isoOf(new Date());')
 R('users:vUsers, audit:vAudit}[v] || vHome;', 'users:vUsers, audit:vAudit, mine:vMine, copilot:vCopilot, rewards:vRewards, inbox:vInbox, weekly:vWeekly, backups:vBackups, datacenter:vDataCenter, odsave:vOdSave, guide:vGuide, staffday:vStaffDay, halls:vHalls, tasks:vTasks, questions:vQuestions, watheqa:vWatheqa, permits:vPermits, whatsapp:vWhatsApp, chat:vChat, changes:vChanges, avail:vAvail, renew:vRenew, fix:vFix, report:vReport, portal:vPortal, coordeval:vCoordEval, sermrec:vSermRec, lmap:vLmap}[v] || vHome;')

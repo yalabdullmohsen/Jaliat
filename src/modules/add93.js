@@ -8,7 +8,7 @@ const fsFris = () => { const out = [], d = dOf(TODAY); while (d.getDay() !== 5) 
 const fsName = s => nkey(String(s || "").replace(/^(الشيخ|الأخ|د\.?)\s+/, "")).replace(/\s+/g, " ").trim();
 /* الخطيب في جمعة معيّنة: المسجَّل في سجل الخطب إن وُجد، وإلا الأساسي (مخطَّط) */
 function fsCell(fri, id, k){ const r = SR.rows.get(fri + "|" + id);
-  if (r) return { name:r.who === "none" ? "" : (r.name || (r.who === "bak" ? k.bak : k.pri) || ""), st:r.who === "none" ? "none" : "ok", who:r.who };
+  if (r) { const pending = srPendingReward(r); return { name:r.who === "none" ? "" : (r.name || ""), st:r.who === "none" ? "none" : pending ? "plan" : "ok", who:r.who }; }
   return { name:k.pri || "", st:k.pri ? "plan" : "gap", who:"pri" }; }
 const FS_ST = { ok:["مؤكد (مسجّل)", "ok"], plan:["بانتظار التأكيد", "gold"], gap:["بلا خطيب", "bad"], none:["لم تُلقَ", "bad"], dup:["خطيب على مسجدين", "bad"] };
 function fsRows(fri){ const f = S.f, q = nkey(f.fsq || "");
@@ -19,7 +19,8 @@ function fsRows(fri){ const f = S.f, q = nkey(f.fsq || "");
   return L.filter(({ k, c }) => (!f.fsgov || k.gov === f.fsgov) && (!f.fsarea || k.area === f.fsarea) && (!f.fscomm || k.comm === f.fscomm) && (!f.fsst || c.st === f.fsst)
       && (!q || qhas([k.mosque, k.area, k.gov, k.comm, c.name, k.bak].join(" "), q)))
     .sort((a, b) => (a.c.st === "ok") - (b.c.st === "ok") || String(a.k.gov || "").localeCompare(String(b.k.gov || ""), "ar") || String(a.k.mosque || "").localeCompare(String(b.k.mosque || ""), "ar")); }
-function vFsched(){ if (!SR.loaded) { srLoad().then(() => { SR.loaded = true; if (S.view === "fsched") render(); }); }
+function vFsched(){ if (!SR.loaded || SR.scope !== srDataScope()) { srLoad().then(() => { if (S.view === "fsched" && S.me) render(); }); return `<div class="loading">جارٍ تحميل سجل الخطب…</div>`; }
+  if (!srReady()) return `<div class="check warn"><b>لم يكتمل تحميل سجل الخطب</b><span>لا يمكن تأكيد الجدول من بيانات ناقصة.</span><button type="button" class="btn" data-srloadretry>إعادة التحميل</button></div>`;
   const F = fsFris(), fri = FS.fri && F.includes(FS.fri) ? FS.fri : F[0], f = S.f, all = [...S.khatibs.values()];
   const areas = [...new Set(all.filter(k => !f.fsgov || k.gov === f.fsgov).map(k => k.area).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ar"));
   const R = fsRows(fri), n = s => R.filter(x => x.c.st === s).length;

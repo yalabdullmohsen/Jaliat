@@ -33,4 +33,4 @@ jobs:
       - name: طلب بناء Pages (دفع GITHUB_TOKEN لا يطلق البناء دائمًا)
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api -X POST repos/${{ github.repository }}/pages/builds || echo "تعذّر طلب البناء؛ راجع Pages"
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds

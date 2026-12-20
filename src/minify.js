@@ -1,6 +1,17 @@
 // Post-build: minify the inline script and styles of index.html (smaller download, faster start).
 // esbuild 0.28.2 (CI يثبّت النسخة نفسها في .github/workflows/check.yml)
-const fs = require("fs"); const esbuild = require(process.env.ESBUILD_PATH || "/opt/npm-tools/node_modules/esbuild");
+const fs = require("fs");
+// Honor the CI override, then standard local installs, then the legacy build image.
+// Never silently skip minification when the dependency is unavailable.
+function loadEsbuild() {
+  const locations = [process.env.ESBUILD_PATH, "esbuild", "/opt/npm-tools/node_modules/esbuild"].filter(Boolean);
+  for (const location of locations) {
+    try { return require(location); }
+    catch (error) { if (error.code !== "MODULE_NOT_FOUND" || error.message.indexOf(location) === -1) throw error; }
+  }
+  throw new Error("esbuild غير متاح. ثبّت إصدار المشروع أو حدّد ESBUILD_PATH قبل البناء.");
+}
+const esbuild = loadEsbuild();
 const f = process.argv[2]; let h = fs.readFileSync(f, "utf8"); const before = h.length;
 h = h.replace(/<style>([\s\S]*?)<\/style>/g, (m, css) => { try { return "<style>" + esbuild.transformSync(css, { loader:"css", minify:true, charset:"utf8" }).code + "</style>"; } catch (e) { return m; } });
 h = h.replace(/<script>([\s\S]*?)<\/script>/g, (m, js) => { if (js.trim().length < 2000) return m; const r = esbuild.transformSync(js, { minify:true, target:"es2020", charset:"utf8", legalComments:"none" }); return "<script>" + r.code + "</script>"; });

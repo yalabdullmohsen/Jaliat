@@ -42,7 +42,7 @@ test("إثبات الصوت مستقل عن الحضور؛ بيانات الصو
   X.SR_REC.data=[rec(),rec(name.bak,id.bak,{dept:"daw_w"}),rec(name.sub,id.sub,{proof:{},secs:55})];
   assert.equal(X.srAudioStatus(friday,"kh","pri",sub)[0],"yes");
   assert.equal(X.srAudioStatus(friday,"kh","bak",sub)[0],"no");
-  assert.equal(X.srAudioStatus(friday,"kh","approved",sub)[0],"yes");
+  assert.equal(X.srAudioStatus(friday,"kh","approved",sub)[0],"review");
   X.SR_REC.data=[rec(name.pri,id.pri,{proof:{uploaded:"2026-03-06",bytes:100,civil:id.pri,ref:"out"}})];
   assert.equal(X.srAudioStatus(friday,"kh","pri",sub)[0],"review");
   X.SR_REC.data=[rec()];
@@ -68,4 +68,14 @@ test("لا حفظ إذا أُلغي الاعتماد أو تبدل البديل 
   X.SR_SUB.rows=X.srSubRows([s],[s],[req()],dept);
   await X.srConfirmApproved(friday+"|kh",{disabled:false,blur(){}});
   assert.equal(writes.length,0); assert.match(toast[0],/تغيّر اعتماد/);
+});
+
+test("ملف مفقود وهوية غير مؤكدة وشهر سابق لا تظهر كإثبات مطابق",()=>{
+  const {X}=fixture(), sub=swap(friday);
+  X.SR_REC.data=[rec(name.pri,id.pri,{proof:{uploaded:"2026-03-06",bytes:100,civil:id.pri,audio_gone:true}})];
+  assert.equal(X.srAudioStatus(friday,"kh","pri",sub)[0],"no");
+  X.SR_REC.data=[rec(name.pri,id.pri,{proof:{uploaded:"2026-03-06",bytes:100}})];
+  assert.equal(X.srAudioStatus(friday,"kh","pri",sub)[0],"review");
+  X.SR_REC.data=[rec()]; X.SR_REC.key="staff|com_m|2026-02-06";
+  assert.equal(X.srAudioStatus(friday,"kh","pri",sub)[0],"unknown");
 });

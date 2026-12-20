@@ -269,7 +269,8 @@ const IA_TOOLS = {
       empty:L.length ? "" : "لا تعارضات بين الأنشطة.", src:[iaSrc("الأنشطة (acts): الأيام والوقت والمسجد", "acts"), iaSrc("قاعدة التعارض")] }); },
   async kh_rank(q){ const M = iaMonths(q, iaToday()), r = M[0] ? iaMonRange(M[0]) : [null, null];
     if (!(typeof SR === "object" && SR.loaded) && typeof srLoad === "function") { try { await srLoad(); } catch (e) { logErr("ia:srLoad", e); } }
-    const rows = typeof SR === "object" && SR.rows ? [...SR.rows.values()] : [];
+    if (typeof srReady === "function" && !srReady()) return iaA("ترتيب الخطباء", { empty:"لم يكتمل تحميل سجل الخطب؛ لا يمكن حساب الترتيب الآن.", src:[iaSrc("مكافآت الخطباء", "rewards")] });
+    const rows = typeof SR === "object" && SR.rows ? [...SR.rows.values()].filter(r => !["auto","khatib","swap","temp"].includes(r.src)) : [];
     if (!rows.length) return iaA("ترتيب الخطباء", { empty:"لا سجلات خطب متاحة لحسابك (sermons).", src:[iaSrc("مكافآت الخطباء", "rewards")] });
     const L = iaKhRank(rows, id => S.khatibs?.get?.(id), r[0], r[1]);
     return iaA("ترتيب الخطباء بعدد الخطب" + (M[0] ? " · " + iaMonLabel(M[0]) : ""), { lines:[`${arCount(L.length, "خطيب")}، مجموع ${arCount(L.reduce((s, x) => s + x.n, 0), "خطبة")}.`],
@@ -297,15 +298,16 @@ const IA_TOOLS = {
       empty:rows.length ? "" : "لا معاملات بانتظار رئيس القسم.", src:[iaSrc("المهام (waiting = mgr)", "tasks"), iaSrc("طلبات المنسقين", "inbox"), ...(tx ? [iaSrc("مركز المعاملات", "txc")] : [])] }); },
   async reward_gaps(q){ if (!(typeof SR === "object" && SR.loaded) && typeof srLoad === "function") { try { await srLoad(); } catch (e) { logErr("ia:srLoad", e); } }
     if (typeof srSheet !== "function" || typeof SR !== "object") return iaA("نواقص كشف المكافآت", { empty:"شاشة المكافآت غير متاحة لحسابك.", src:[iaSrc("مكافآت الخطباء", "rewards")] });
-    const M = iaMonths(q, iaToday())[0]; if (M) { SR.y = M.y; SR.m = M.m; } const [y, m] = srMonth(), sheet = srSheet();
-    let bank = null; try { const r = await sbAll("khatib_bank", { select:"cid,name,bank,issue,iban_ok", key:"cid" }); if (!r.error) bank = new Map((r.data || []).map(b => [String(b.cid), b])); } catch (e) { logErr("ia:khatib_bank", e); }
+    if (typeof srReady === "function" && !srReady()) return iaA("نواقص كشف المكافآت", { empty:"لم يكتمل تحميل سجل الخطب؛ أعد المحاولة.", src:[iaSrc("مكافآت الخطباء", "rewards")] });
+    const M = iaMonths(q, iaToday())[0], [y,m] = M ? [M.y,M.m] : srMonth(), sheet = srSheet([y,m]);
+    let bank = null; try { const r = await sbAll("khatib_bank", { select:"cid,name,bank,issue,iban_ok", key:"cid" }); if (!r.error && r.complete === true) bank = new Map((r.data || []).map(b => [String(b.cid), b])); } catch (e) { logErr("ia:khatib_bank", e); }
     const rows = [];
     for (const p of sheet) { const b = p.pid && bank ? bank.get(String(p.pid)) : null;
       const why = !p.pid ? "لا رقم مدني مسجل للخطيب" : bank && !b ? "لا بيانات بنكية" : b && b.issue ? "ملاحظة على البيانات البنكية" : b && b.iban_ok === false ? "الآيبان غير صالح" : "";
-      if (why) rows.push({ _go:"rewards", name:p.name || "—", n:p.n, why, ...(iaCanAmt() ? { amt:kd(p.sum) } : {}) }); }
-    let miss = []; try { miss = typeof srMissing === "function" ? srMissing(sheet) || [] : []; } catch (e) { logErr("ia:srMissing", e); }
-    const cols = [["name","الخطيب"],["n","الخطب"],["why","النقص"], ...(iaCanAmt() ? [["amt","المبلغ"]] : [])];
-    return iaA(`نواقص كشف المكافآت · ${IA_MON_AR[m]} ${y}`, { lines:[`${arCount(rows.length, "خطيب")} في الكشف بنقص يمنع الصرف` + (Array.isArray(miss) && miss.length ? `، و${arCount(miss.length, "جمعة")} بلا تسجيل خطبة.` : ".") + (bank ? "" : " (تعذّرت قراءة البيانات البنكية بصلاحيتك).")],
+      if (why) rows.push({ _go:"rewards", name:p.name || "—", n:p.n, why, ...(iaCanAmt() && !SR.amtHidden ? { amt:p.sum === null ? "يحتاج مراجعة" : kd(p.sum) } : {}) }); }
+    let miss = []; try { miss = typeof srMissing === "function" ? srMissing(sheet,[y,m]) || [] : []; } catch (e) { logErr("ia:srMissing", e); }
+    const cols = [["name","الخطيب"],["n","الخطب"],["why","النقص"], ...(iaCanAmt() && !SR.amtHidden ? [["amt","المبلغ"]] : [])];
+    return iaA(`نواقص كشف المكافآت · ${IA_MON_AR[m]} ${y}`, { lines:[`${arCount(rows.length, "خطيب")} في الكشف بنقص يمنع الصرف` + (Array.isArray(miss) && miss.length ? `، و${arCount(miss.length, "خطيب")} بلا إلقاء مسجّل.` : ".") + (bank ? "" : " (تعذّرت قراءة البيانات البنكية بصلاحيتك).")],
       table:rows.length ? { cols, rows } : null, empty:rows.length ? "" : "لا نواقص في كشف الشهر.", src:[iaSrc("مكافآت الخطباء (sermons)", "rewards"), iaSrc("سجل البنوك (khatib_bank) بلا آيبان")] }); },
   async missing(){ const L = iaMissing(S.E || []);
     return iaA("البيانات الناقصة", { lines:[`${arCount(L.length, "نشاط")} ينقصه حقل جوهري.`], table:L.length ? { cols:[["n","رقم"],["type","النوع"],["comm","الجالية"],["miss","الناقص"]], rows:L.map(e => ({ ...iaActRow(e), miss:e.miss })) } : null,
@@ -313,7 +315,7 @@ const IA_TOOLS = {
 };
 /* بيانات التقرير الشهري: ما حمّلته الصفحة + سجل الخطب إن أمكن (قراءة RLS) */
 async function iaMonthData(){ if (!(typeof SR === "object" && SR.loaded) && typeof srLoad === "function") { try { await srLoad(); } catch (e) { logErr("ia:srLoad", e); } }
-  return { E:S.E || [], permits:S.permits || [], reqs:S.reqs || [], tasks:S.tasks || [], sermons:typeof SR === "object" && SR.loaded ? [...SR.rows.values()] : null }; }
+  return { E:S.E || [], permits:S.permits || [], reqs:S.reqs || [], tasks:S.tasks || [], sermons:typeof SR === "object" && SR.loaded && (typeof srReady !== "function" || srReady()) ? [...SR.rows.values()].filter(r => !["auto","khatib","swap","temp"].includes(r.src)) : null }; }
 /* أدوات B11 تحل محل المحلية عند توفرها (نفس الشكل)؛ المبالغ لا تأتي إلا لمن reward_can_amount (يفرضه الخادم) */
 /* ---- مراسلات وثيقة: دوال الدفعة B12 (قراءة فقط، معزولة بقسم المستخدم)؛ لا تُرسل نتائجها إلى Copilot أبدًا ---- */
 async function iaWqx(){ if (IA.wqx !== undefined && IA.wqx !== null) return IA.wqx;
