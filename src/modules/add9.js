@@ -52,18 +52,137 @@ function srMissing(sheet){
 const srPendingReward = row => ["swap", "temp", "auto", "khatib"].includes(row?.src);
 const srLegacyProposal = row => srPendingReward(row) && row.src !== "khatib";
 const srRecordingKey = (fri, mosque) => fri + "|" + nkey(String(mosque || "").replace(/^مسجد\s+/, ""));
-const SR_REC = { key:"", data:[], loading:false, err:false };
+const SR_REC = { key:"", data:[], loading:false, err:false, gen:0 };
 async function srLoadRecordings(FR){
-  const a = FR[0], z = FR.at(-1), scope = String(S.me?.id || "") + "|" + a;
+  const a = FR[0], z = FR.at(-1), dept = jlSec(), scope = String(S.me?.id || "") + "|" + dept + "|" + a;
   if (SR_REC.key === scope) return;
-  SR_REC.key = scope; SR_REC.data = []; SR_REC.loading = true; SR_REC.err = false;
+  const gen = ++SR_REC.gen; SR_REC.key = scope; SR_REC.data = []; SR_REC.loading = true; SR_REC.err = false;
   try {
-    const r = await sbAll("sermon_recs", { select:"id,fri,mosque,khatib,proof,dept", filter:q => q.eq("kind", "sermon").eq("dept", "com_m").gte("fri", a).lte("fri", z), order:[["id",true]] });
-    if (SR_REC.key !== scope) return;
+    const r = await sbAll("sermon_recs", { select:"id,fri,mosque,khatib,comm,proof,dept,path,secs", filter:q => q.eq("kind", "sermon").eq("dept", dept).gte("fri", a).lte("fri", z), order:[["id",true]] });
+    if (SR_REC.gen !== gen) return;
     SR_REC.err = !!r.error || r.complete === false;
     SR_REC.data = (r.data || []).filter(x => x.mosque && x.khatib && !x.proof?.withdrawn && x.proof?.ref_dec?.ok !== false);
-  } catch (_) { if (SR_REC.key === scope) SR_REC.err = true; }
-  finally { if (SR_REC.key === scope) { SR_REC.loading = false; if (S.view === "rewards" && $("#drawer").hidden && !SR.pop) render(); } }
+  } catch (_) { if (SR_REC.gen === gen) SR_REC.err = true; }
+  finally { if (SR_REC.gen === gen) { SR_REC.loading = false; srRefreshPopEvidence(); if (S.view === "rewards" && $("#drawer").hidden && !SR.pop) render(); } }
+}
+/* البديل المعتمد اختيار يدوي فقط. التواريخ من صفوف الجمع المعتمدة، لا من سجل المكافآت أو التسجيلات. */
+const SR_SUB = { key:"", rows:new Map(), loading:false, err:false, gen:0 };
+function srInvalidateSubstitutes(){ ++SR_SUB.gen; SR_SUB.key = ""; SR_SUB.rows.clear(); }
+const srSubSelect = "id,req_id,dept,kh_id,fri,sub_name,sub_cid";
+const srApproveSelect = "id,status,source:data->>src,kind:data->>kind";
+const srCivil = s => /^[0-9]{12}$/.test(String(s || "").trim()) ? String(s).trim() : "";
+const srPortalApproved = r => r?.status === "معتمد" && (r.source ?? r.data?.src) === "portal" && (r.kind ?? r.data?.kind) === "استبدال خطيب";
+const srScopes = dept => String(S.me?.id || "") + "|" + dept + "|";
+function srApprovedSub(key){
+  return SR_SUB.key.startsWith(srScopes(jlSec())) ? SR_SUB.rows.get(key) || null : null;
+}
+function srSubRows(current, all, approved, dept){
+  const groups = new Map(), result = new Map(), reqs = new Map(approved.filter(srPortalApproved).map(r => [r.id, r]));
+  const gid = x => JSON.stringify([x.req_id, x.kh_id, srCivil(x.sub_cid)]);
+  for (const x of all) {
+    if (x.dept !== dept || !reqs.has(x.req_id) || !srCivil(x.sub_cid) || !x.sub_name?.trim()) continue;
+    const id = gid(x);
+    if (!groups.has(id)) groups.set(id, new Set());
+    groups.get(id).add(x.fri);
+  }
+  for (const x of current) {
+    const F = [...(groups.get(gid(x)) || [])].sort(), i = F.indexOf(x.fri);
+    if (x.dept === dept && i >= 0 && x.sub_name?.trim()) result.set(x.fri + "|" + x.kh_id, { ...x, count:F.length, index:i + 1, from:F[0], until:F.at(-1) });
+  }
+  return result;
+}
+async function srLoadSubstitutes(FR){
+  const a = FR[0], z = FR.at(-1), dept = jlSec(), scope = srScopes(dept) + a;
+  if (SR_SUB.key === scope) return;
+  const gen = ++SR_SUB.gen; SR_SUB.key = scope; SR_SUB.rows = new Map(); SR_SUB.loading = true; SR_SUB.err = false;
+  const get = (table, select, filter) => sbAll(table, { select, filter });
+  const rows = r => { if (r.error || r.complete === false) throw r.error || new Error("Incomplete substitutions"); return r.data || []; };
+  try {
+    const current = rows(await get("khatib_swaps", srSubSelect, q => q.eq("dept", dept).gte("fri", a).lte("fri", z).not("req_id", "is", null)));
+    const ids = [...new Set(current.map(x => x.req_id).filter(Boolean))], all = [], approved = [];
+    for (let i=0; i<ids.length; i+=40) {
+      const batch = ids.slice(i, i + 40);
+      const [x, y] = await Promise.all([
+        get("khatib_swaps", srSubSelect, q => q.eq("dept", dept).in("req_id", batch)),
+        get("requests", srApproveSelect, q => q.eq("dept", dept).eq("status", "معتمد").in("id", batch))
+      ]);
+      all.push(...rows(x)); approved.push(...rows(y));
+    }
+    if (SR_SUB.gen === gen) SR_SUB.rows = srSubRows(current, all, approved, dept);
+  } catch (e) { if (SR_SUB.gen === gen) { SR_SUB.err = true; logErr("rewards:substitution", e); } }
+  finally { if (SR_SUB.gen === gen) { SR_SUB.loading = false; srRefreshPopEvidence(); } }
+}
+function srAudioStatus(fri, id, who, sub) {
+  const dept = jlSec(), k = S.khatibs.get(id) || {};
+  const roles = { pri:[k.pri, srCivil(k.pid)], bak:[k.bak, srCivil(k.bid)], approved:[sub?.sub_name, srCivil(sub?.sub_cid)] };
+  const [name, cid] = roles[who], person = fsName(name || "");
+  if (!person || /^[-—]+$/.test(person)) return ["na", "لا يوجد اسم محدد"];
+  if (!SR_REC.key.startsWith(srScopes(dept)) || SR_REC.loading) return ["unknown", "جارٍ التحقق من التسجيل"];
+  if (SR_REC.err) return ["unknown", "تعذّر التحقق من التسجيل"];
+  if (fri > TODAY) return ["na", "الجمعة لم تحن بعد"];
+  const key = srRecordingKey(fri, k.mosque);
+  if (!srRecordingKey("", k.mosque).slice(1)) return ["unknown", "اسم المسجد غير محدد"];
+  const peers = [...S.khatibs].filter(([, o]) => srRecordingKey(fri, o.mosque) === key);
+  const others = Object.values(roles).filter(([n]) => fsName(n || "") === person);
+  let uncertain = false, review = false, audioGone = false;
+  for (const r of SR_REC.data) {
+    const proof = r.proof || {};
+    if (r.dept !== dept || srRecordingKey(r.fri, r.mosque) !== key || fsName(r.khatib) !== person || !r.path ||
+      proof.withdrawn || proof.ref_dec?.ok === false) continue;
+    // قبل إثبات الرفع بالعقد الحالي، سجّل مسجل البوابة القديم مسار ملف فعلي ومدة موجبة.
+    const received = proof.uploaded && Number(proof.bytes) > 0;
+    const legacy = !proof.uploaded && /^portal\/[^/]+\/.+/.test(r.path) && Number(r.secs) > 0;
+    if (!received && !legacy) { uncertain = true; continue; }
+    const recComm = nkey(r.comm || ""), ourComm = nkey(k.comm || "");
+    if (recComm && ourComm && recComm !== ourComm) continue;
+    if (peers.length > 1 && (!recComm || !ourComm || peers.filter(([, o]) => nkey(o.comm || "") === recComm).length !== 1)) { uncertain = true; continue; }
+    const recCid = srCivil(proof.civil);
+    if ((cid && recCid && cid !== recCid) || (others.length > 1 && (!cid || cid !== recCid))) { uncertain = true; continue; }
+    if ((proof.ref || proof.check) && proof.ref_dec?.ok !== true) { review = true; continue; }
+    if (proof.audio_gone) { audioGone = true; continue; }
+    return ["yes", "سُجّل الصوت"];
+  }
+  return audioGone ? ["yes", "سُجّل الصوت؛ الملف غير متاح"] : review ? ["review", "وصل التسجيل؛ يحتاج مراجعة"] : uncertain ? ["unknown", "يوجد تسجيل ولم تتأكد مطابقته"] : ["no", "لا يوجد تسجيل صوتي مطابق"];
+}
+function srAudioBadge(fri, id, who, sub){
+  const [state, label] = srAudioStatus(fri, id, who, sub);
+  return `<span class="sr-audio sr-audio-${esc(state)}" data-sr-audio="${esc(who)}" title="${esc(label)}"><span aria-hidden="true">${icon(state === "yes" ? "i-mic" : state === "no" ? "i-ban" : "i-help")}</span> ${esc(label)}</span>`;
+}
+function srSubOption(fri, id){
+  const s = srApprovedSub(fri + "|" + id);
+  if (!s) return `<div class="s">${SR_SUB.loading ? "جارٍ تحميل البديل المعتمد…" : SR_SUB.err ? "تعذّر تحميل البديل المعتمد؛ أعد تحميل الصفحة." : "لا يوجد بديل معتمد لهذه الجمعة."}</div>`;
+  const end = s.until < TODAY ? " · انتهت المدة" : "";
+  return `<button type="button" data-srw="approved" class="t1"${fri > TODAY ? " disabled" : ""}>ألقاها البديل المعتمد: ${esc(s.sub_name)} ${srAudioBadge(fri, id, "approved", s)}</button>
+    <span class="s">اعتماده لهذه الجمعة (${Number(s.index)} من ${Number(s.count)}) · من ${fmt(s.from)} إلى ${fmt(s.until)}${esc(end)}</span>`;
+}
+function srRefreshPopEvidence(){
+  if (!SR.pop) return;
+  const [fri, id] = SR.pop.dataset.key.split("|");
+  for (const who of ["pri", "bak"]) {
+    const badge = SR.pop.querySelector(`[data-sr-audio="${who}"]`);
+    if (badge) badge.outerHTML = srAudioBadge(fri, id, who, srApprovedSub(fri + "|" + id));
+  }
+  const option = SR.pop.querySelector("[data-sr-approved-choice]");
+  if (option && !option.contains(document.activeElement)) option.innerHTML = srSubOption(fri, id);
+}
+async function srConfirmApproved(key, node){
+  const s = srApprovedSub(key);
+  if (!S.canWrite || !s || s.fri > TODAY) return toast("لا يوجد بديل معتمد قابل للتسجيل لهذه الجمعة");
+  node.disabled = true;
+  const dept = jlSec(), uid = S.me?.id, sameScope = () => S.me?.id === uid && jlSec() === dept && S.canWrite;
+  try {
+    const [swap, req] = await Promise.all([
+      sb.from("khatib_swaps").select(srSubSelect).eq("id", s.id).eq("dept", dept).eq("fri", s.fri).eq("kh_id", s.kh_id).eq("req_id", s.req_id).maybeSingle(),
+      sb.from("requests").select(srApproveSelect).eq("id", s.req_id).eq("dept", dept).maybeSingle()
+    ]);
+    if (!sameScope() || SR.pop?.dataset.key !== key) return;
+    if (swap.error || req.error) return writeFail(swap.error || req.error);
+    if (!srPortalApproved(req.data) || !swap.data || srCivil(swap.data.sub_cid) !== srCivil(s.sub_cid) || swap.data.sub_name !== s.sub_name) {
+      SR_SUB.rows.delete(key); node.blur(); srRefreshPopEvidence(); return toast("تغيّر اعتماد البديل. راجع الطلب قبل تسجيل الخطبة.");
+    }
+    srPopClose(); await srSet(key, "other", { name:s.sub_name, pid:srCivil(s.sub_cid) });
+  } catch (e) { if (sameScope()) writeFail(e); }
+  finally { node.disabled = false; }
 }
 function srProposal(fri, id){
   const w = KS.swaps.get(fri + "|" + id);
@@ -109,7 +228,7 @@ function vRewards(){
   if (!SR.loaded) { srLoad().then(() => { srLive(); if (S.view === "rewards") render(); }); return `<div class="loading">جارٍ تحميل سجل الخطب…</div>`; }
   const [y, m] = srMonth(); const FR = fridays(y, m); const L = srFilter(khList());
   const done = L.reduce((n, [id]) => n + FR.filter(f => SR.rows.has(f + "|" + id) && !srPendingReward(SR.rows.get(f + "|" + id))).length, 0), total = L.length * FR.length;
-  if (FR.length && (SR.tab === "grid" || SR.tab === "sheet")) void srLoadRecordings(FR);
+  if (FR.length && (SR.tab === "grid" || SR.tab === "sheet")) { void srLoadRecordings(FR); void srLoadSubstitutes(FR); }
   const proposals = srProposalPanel(FR, SR.tab === "sheet" ? khList() : L);
   const sheet = srSheet(); const sum = sheet.reduce((s, p) => s + p.sum, 0), cnt = sheet.reduce((s, p) => s + p.n, 0);
   const head = `<div class="toolbar sr-bar">
@@ -142,11 +261,13 @@ async function srSet(key, who, other){
 }
 function srPop(btn){
   srPopClose();
-  const key = btn.dataset.src; const r = SR.rows.get(key); const k = S.khatibs.get(key.split("|")[1]) || {};
+  const key = btn.dataset.src, [fri, id] = key.split("|"); const r = SR.rows.get(key); const k = S.khatibs.get(id) || {};
+  const sub = srApprovedSub(key);
   const p = document.createElement("div"); p.className = "sr-pop"; SR.pop = p;
   p.innerHTML = `<b>${esc(k.mosque || "")}، ${fmt(key.split("|")[0])}</b>
-    <button type="button" data-srw="pri" class="ok">✓ ألقاها الأساسي: ${esc(k.pri || "—")}</button>
-    <button type="button" data-srw="bak" class="gold">✓ ألقاها الاحتياط: ${esc(k.bak || "—")}</button>
+    <button type="button" data-srw="pri" class="ok">ألقاها الأساسي: ${esc(k.pri || "—")} ${srAudioBadge(fri, id, "pri", sub)}</button>
+    <button type="button" data-srw="bak" class="gold">ألقاها الاحتياط: ${esc(k.bak || "—")} ${srAudioBadge(fri, id, "bak", sub)}</button>
+    <div class="sr-approved" data-sr-approved><b class="s">خيار البديل من طلب المنسق</b><div data-sr-approved-choice>${srSubOption(fri, id)}</div></div>
     <div class="sr-other"><input class="f" id="sr-oname" placeholder="خطيب بديل: الاسم" value="${esc(r?.who === "other" ? r.name : "")}"><input class="f" id="sr-opid" placeholder="الرقم المدني" inputmode="numeric" value="${esc(r?.who === "other" ? r.pid : "")}"><button type="button" data-srw="other" class="t1">حفظ البديل</button></div>
     <button type="button" data-srw="none" class="bad">✗ لم تُلقَ خطبة</button>
     ${r ? `<button type="button" data-srw="" class="clr">مسح التسجيل</button>` : ""}`;
@@ -187,7 +308,7 @@ document.addEventListener("click", ev => {
   if (t.dataset.srtab) { SR.tab = t.dataset.srtab; return render(); }
   if (t.dataset.srm !== undefined) { const [y, m] = srMonth(); if (t.dataset.srm === "0") { SR.y = null; srMonth(); } else { const d = new Date(y, m - +t.dataset.srm, 1); SR.y = d.getFullYear(); SR.m = d.getMonth(); } return render(); }
   if (t.dataset.src) { if (S.canWrite) srPop(t); return; }
-  if (t.dataset.srw !== undefined && SR.pop) { const key = SR.pop.dataset.key; const w = t.dataset.srw; const other = w === "other" ? { name:$("#sr-oname").value.trim(), pid:$("#sr-opid").value.trim() } : null; if (w === "other" && !other.name) return toast("اكتب اسم الخطيب البديل"); srPopClose(); return srSet(key, w, other); }
+  if (t.dataset.srw !== undefined && SR.pop) { const key = SR.pop.dataset.key; const w = t.dataset.srw; if (w === "approved") return void srConfirmApproved(key, t); const other = w === "other" ? { name:$("#sr-oname").value.trim(), pid:$("#sr-opid").value.trim() } : null; if (w === "other" && !other.name) return toast("اكتب اسم الخطيب البديل"); srPopClose(); return srSet(key, w, other); }
   if (t.dataset.srunauto !== undefined) return srUnAuto();
   if (t.dataset.srrate !== undefined) return srRate();
   if (t.dataset.srratesave !== undefined) return srRateSave();

@@ -31,7 +31,7 @@ async function sb353Ok(r, t){ const kh = $("#sb353-kh"), c = $("#sb353-cid"), ci
   if (kh && !kh.value) return toast("اختر المسجد من كشف الخطباء"); if (c && !/^\d{12}$/.test(cid)) return toast("اكتب الرقم المدني للبديل (12 رقمًا)");
   t.disabled = true; const { data, error } = await sb.rpc("subst_approve", { p_req:r.id, p_kh:kh?.value || null, p_cid:cid || null });
   if (error) { t.disabled = false; return toast(/[\u0600-\u06FF]/.test(error.message || "") ? error.message : "تعذّر اعتماد الاستبدال، حاول مرة أخرى"); }
-  Object.assign(r, data || { status:"معتمد" }); await Promise.all([ksLoad(), srLoad()]).catch(e => logErr("add353:reload", e));
+  Object.assign(r, data || { status:"معتمد" }); srInvalidateSubstitutes(); await Promise.all([ksLoad(), srLoad()]).catch(e => logErr("add353:reload", e));
   closeDrawer(); render(); toast("✓ اعتُمد الاستبدال وأُبلغ المنسق. يظهر البديل كمقترح في المكافآت"); }
 async function sb353No(r, t){ if (!t.dataset.sure) { t.dataset.sure = "1"; t.textContent = "اضغط مرة أخرى لتأكيد الرفض"; return; } t.disabled = true;
   const data = { ...r.data, reply:"نعتذر عن اعتماد استبدال الخطيب المطلوب، ويمكنكم تقديم طلب ببديل آخر." };

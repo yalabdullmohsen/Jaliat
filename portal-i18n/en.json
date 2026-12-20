@@ -1050,5 +1050,8 @@
 "تم الإرسال": "Sent",
 "تم عمل اللازم": "Action completed",
 "تم عمل اللازم، بانتظار الموافقة": "Action taken; awaiting approval",
-"بانتظار الموافقة": "Awaiting approval"
+"بانتظار الموافقة": "Awaiting approval",
+"تنبيهات الاستبدال": "Substitution notices",
+"انتهت مدة استبدال الخطيب": "The substitute preacher’s assignment has ended",
+"عدد الخطب المجدولة: {0}": "Scheduled sermons: {0}"
 }

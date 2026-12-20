@@ -1405,6 +1405,10 @@
    "x.a": 1
   },
   "src/modules/add9.js": {
+   "srAudioBadge(fri, id, \"approved\", s)": 1,
+   "srAudioBadge(fri, id, \"pri\", sub)": 1,
+   "srAudioBadge(fri, id, \"bak\", sub)": 1,
+   "srSubOption(fri, id)": 1,
    "a": 1,
    "b": 1,
    "c === \"t1\" ? \"t1\" : c": 1,
