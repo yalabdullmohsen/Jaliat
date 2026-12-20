@@ -9,7 +9,7 @@ const deptPaths=["jaliyat-men","jaliyat-women","introducing-islam"];
 test("خريطة إنجاز تحصر الفهرسة في الصفحات التعريفية العامة",()=>{
  const sitemap=read("about/sitemap.xml"),about=read("about/index.html"),en=read("about/en/index.html");
  assert.deepEqual([...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]),[canonical+"sitemap.xml"]);
- assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]),[canonical,english,...deptPaths.map(p=>canonical+p+"/")]);
+ assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]),[canonical,english,...deptPaths.map(p=>canonical+p+"/"),...deptPaths.map(p=>english+p+"/")]);
  assert.match(sitemap,/xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9"/);
  assert.match(read("robots.txt"),/^Sitemap: https:\/\/injazkwt\.com\/sitemap\.xml$/m);
  assert.ok(about.includes('rel="canonical" href="'+canonical+'"'));
@@ -48,11 +48,35 @@ test("لكل قسم عنوان فريد ورابط عام، والبوابة ا�
   assert.ok(p.includes("<h1>"+labels[i]+"</h1>"));
   assert.ok(p.includes('rel="canonical" href="'+canonical+d+'/"'));
   assert.ok(read("about/index.html").includes('href="/'+path+'"'));
-  assert.ok(read("about/en/index.html").includes('href="/'+path+'"'));
+  assert.ok(read("about/en/index.html").includes('href="/about/en/'+d+'/"'));
   assert.match(p,/href="\/bawaba\/">فتح بوابة المنسقين/);
   const ld=schema(p);assert.equal(ld.url,canonical+d+"/");
   assert.equal(ld.breadcrumb["@type"],"BreadcrumbList");
   assert.deepEqual(ld.breadcrumb.itemListElement.map(x=>x.item),[canonical,canonical+d+"/"]);
   assert.doesNotMatch(htmlWithoutSchema(p),/<script|<form|iframe|noindex|supabase/i);
+ }
+});
+
+test("تتطابق روابط اللغة بين صفحتي كل قسم دون تغيير عنوانهما الأساسي",()=>{
+ const enHome=read("about/en/index.html"), sitemap=read("about/sitemap.xml");
+ for(const dept of deptPaths){
+  const arPath="/about/"+dept+"/", enPath="/about/en/"+dept+"/", host="https://injazkwt.com";
+  const ar=read(arPath.slice(1)+"index.html"), en=read(enPath.slice(1)+"index.html");
+  assert.ok(enHome.includes('href="'+enPath+'"'));
+  for(const [html,path,lang,other] of [[ar,arPath,"ar-KW",enPath],[en,enPath,"en-KW",arPath]]){
+   assert.ok(html.includes('rel="canonical" href="'+host+path+'"'));
+   assert.ok(html.includes('property="og:url" content="'+host+path+'"'));
+   assert.ok(html.includes('href="'+other+'" lang='));
+   assert.ok(sitemap.includes("<loc>"+host+path+"</loc>"));
+   for(const [locale,alt] of [["ar-KW",arPath],["en-KW",enPath],["x-default",arPath]]){
+    assert.ok(html.includes('rel="alternate" hreflang="'+locale+'" href="'+host+alt+'"'));
+   }
+   const ld=schema(html); assert.equal(ld.url,host+path); assert.equal(ld.inLanguage,lang);
+   assert.doesNotMatch(htmlWithoutSchema(html),/<script|<form|iframe|noindex|supabase/i);
+  }
+  assert.deepEqual(schema(en).breadcrumb.itemListElement.map(x=>x.item),[english,host+enPath]);
+  assert.match(en,/<html lang="en-KW" dir="ltr">/);
+  assert.ok(en.includes('href="/bawaba/">Open the coordinators portal'));
+  for(const other of deptPaths.filter(x=>x!==dept))assert.ok(en.includes('href="/about/en/'+other+'/"'));
  }
 });
