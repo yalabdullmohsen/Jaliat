@@ -76,7 +76,8 @@ const _vKhatibs204 = vKhatibs;
 vKhatibs = function(){ let h = _vKhatibs204(); if (!S.canWrite) return h;
   h = h.replace('<tr class="kh-h1"><th rowspan="2" class="kh-i">م</th>', '<tr class="kh-h1"><th rowspan="2" class="kh-i">م</th><th rowspan="2" class="kh-bh">تعديل</th>');
   return h.replace(/(<tr data-open="kh:([^"]+)"[^>]*><td class="n kh-i">\d+<\/td>)/g, (m, a, id) => `${a}<td class="kh-bc"><button type="button" class="kh-ben" data-khben="${id}" title="تعديل بيانات المستفيد" aria-label="تعديل بيانات المستفيد">${icon("i-users")}</button></td>`); };
-async function benForm(id){ const k = S.khatibs.get(id); if (!k) return; if (!RH.loaded) await rhLoad();
+async function benForm(id){ const k=S.khatibs.get(id), rev=S.meta.get("khatibs:"+id)?.at, uid=S.me?.id, dept=jlSec(); if (!k) return; if (!RH.loaded) await rhLoad();
+  if(uid!==S.me?.id || dept!==jlSec() || S.khatibs.get(id)!==k) return;
   const sec = (p, t, nm, ph, ci) => { const b = RH.kb.get(String(k[ci] || "").trim()) || {};
     return `<div class="bn-sec"><h4>${t}</h4>
       ${fld(`bn-${p}n`, "الاسم", `<input class="f" id="bn-${p}n" value="${esc(k[nm] || "")}">`)}
@@ -84,7 +85,7 @@ async function benForm(id){ const k = S.khatibs.get(id); if (!k) return; if (!RH
       ${fld(`bn-${p}c`, "الرقم المدني", `<input class="f num" id="bn-${p}c" inputmode="numeric" value="${esc(k[ci] || "")}">`)}
       ${fld(`bn-${p}i`, "الآيبان", `<input class="f num" id="bn-${p}i" dir="ltr" placeholder="KW.." value="${esc(b.iban || "")}"${canIban() ? "" : " disabled"}>`, canIban() ? "30 خانة تبدأ بـ KW" : IB_ONLY)}
       ${fld(`bn-${p}b`, "البنك", `<select class="f" id="bn-${p}b"${canIban() ? "" : " disabled"}><option value="">اختر</option>${[...new Set([...BANK_ORD, b.bank].filter(Boolean))].map(x => `<option${x === b.bank ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>`)}</div>`; };
-  S.form = { kind:"kh", id }; /* «kh» ليعمل زر الحذف المعتاد (doDelete) بتأكيده */
+  S.form = { kind:"kh", id, rev }; /* «kh» ليعمل زر الحذف المعتاد (doDelete) بتأكيده */
   const mos = `<div class="bn-sec"><h4>المسجد</h4>
       ${fld("bn-mq", "اسم المسجد", `<input class="f" id="bn-mq" list="bn-dl" value="${esc(k.mosque || "")}">`)}
       <div class="two">${fld("bn-ar", "المنطقة", `<input class="f" id="bn-ar" value="${esc(k.area || "")}">`)}${fld("bn-gv", "المحافظة", `<select class="f" id="bn-gv">${opts(GOVS, k.gov, "اختر")}</select>`)}</div>
@@ -93,16 +94,74 @@ async function benForm(id){ const k = S.khatibs.get(id); if (!k) return; if (!RH
       <datalist id="bn-dl">${(S.mosques || []).map(m => `<option value="${esc(m.name)}">${esc(m.area || "")}</option>`).join("")}</datalist></div>`;
   openDrawer("تعديل بيانات المستفيد · " + (k.mosque || ""), mos + sec("p", "الخطيب الأساسي", "pri", "pph", "pid") + sec("b", "الخطيب الاحتياط", "bak", "bph", "bid"),
     `<button class="btn btn-primary" data-bnsave="${esc(id)}">حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>${S.admin || (S.perms || []).includes("kh_delete") ? `<span style="margin-inline-start:auto" id="delwrap"><button class="btn btn-danger" data-del>حذف</button></span>` : ""}`); }
-async function benSave(id){ const k = S.khatibs.get(id); if (!k) return; const v = x => ($("#bn-" + x)?.value || "").trim(), bank = [];
-  for (const p of ["p", "b"]) { const t = p === "p" ? "الأساسي" : "الاحتياط", cid = v(p + "c").replace(/\D/g, ""), iban = v(p + "i").replace(/\s/g, "").toUpperCase();
-    if (/\d/.test(v(p + "c")) && !/^\d{12}$/.test(cid)) return toast(`الرقم المدني للخطيب ${t} 12 رقمًا`);
-    if (iban && canIban()) { if (!ibanOk(iban)) return toast(`آيبان الخطيب ${t} غير صحيح`); if (!cid) return toast(`اكتب الرقم المدني للخطيب ${t} ليُحفظ آيبانه`);
-      bank.push({ cid, name:v(p + "n") || RH.kb.get(cid)?.name || "", iban, bank:v(p + "b") || null }); } }
-  if (!v("mq") || !v("pn")) return toast("اكتب اسم المسجد والخطيب الأساسي");
-  const body = { ...k, mosque:v("mq"), area:v("ar"), gov:v("gv") || k.gov || "", comm:v("cm") || k.comm || "", label:(v("cm") || k.comm) === k.comm && k.label ? k.label : (v("cm") || k.comm || ""), note:v("nt"), pri:v("pn"), pph:v("pp"), pid:v("pc").replace(/\D/g, "") || v("pc"), bak:v("bn"), bph:v("bp"), bid:v("bc").replace(/\D/g, "") || v("bc") };
-  try { await T.put("khatibs", id, body);
-    if (bank.length) { const { error } = await sb.rpc("bank_upsert", { p_rows:bank }); if (error) throw error; await rhLoad(); }
-    closeDrawer(); render(); toast("حُفظت بيانات المستفيد ✓"); } catch (e) { writeFail(e); } }
+const khCivil204 = s => String(s ?? "").replace(/[٠-٩۰-۹]/g, c => String(c.charCodeAt(0) % 16)).replace(/\s/g, "");
+const khIban204 = s => String(s ?? "").replace(/\s/g, "").toUpperCase();
+function khBankEdit204(iban, bank){
+  if (!canIban() || !iban || iban.disabled) return null;
+  const value = khIban204(iban.value), original = khIban204(iban.defaultValue);
+  const banks = Array.from(bank?.options || []), selected = bank?.value || "";
+  const defaultBank = banks.find(o => o.defaultSelected)?.value ?? banks[0]?.value ?? "";
+  return value !== original || selected !== defaultBank ? { iban:value, bank:selected || null } : null;
+}
+function khError204(e){
+  const c = e?.code || "", m = e?.message || "";
+  if (c === "23505" || c === "KH409") return "الرقم المدني مرتبط ببيانات أخرى. راجع هوية الخطيب قبل الحفظ.";
+  if (c === "42501") return "لا تملك صلاحية حفظ هذه البيانات. راجع مدير القسم.";
+  if (c === "23514" || c === "22023") return "راجع الرقم المدني وبيانات الخطيب قبل الحفظ.";
+  if (c === "40001" || c === "40P01" || c === "P0002") return "تغيّر سجل الخطيب أو لم يعد متاحًا. أعد فتحه بعد تحديث الصفحة.";
+  if (!c && /network|fetch/i.test(m)) return "انقطع الاتصال قبل تأكيد الحفظ. تحقق من السجل بعد استعادة الاتصال.";
+  return "لم يتأكد حفظ بيانات الخطيب. أعد فتح السجل للتحقق.";
+}
+async function khRefresh204(dept,same){
+  if (typeof sbAll!=="function") return;
+  const r=await sbAll("khatibs",{select:"id,data,dept,updated_at,updated_by",filter:q=>q.eq("dept",dept)});
+  if (!same() || r.error || r.complete===false) return;
+  for(const row of r.data || []){
+    const known=S.meta.get("khatibs:"+row.id)?.at;
+    if (row.dept===dept && (!known || String(row.updated_at || "")>=String(known))) putRow("khatibs",row);
+  }
+}
+async function khSave204(id, body, entries, button){
+  const form=S.form, uid=S.me?.id, dept=jlSec();
+  if (!form || !S.canWrite || button?.disabled) return;
+  if (!body.mosque || !body.pri) return toast("اكتب اسم المسجد والخطيب الأساسي");
+  const bank=[];
+  for (const [key, name, label, field, iban, bn] of entries){
+    const cid=khCivil204(field?.value);
+    if (field?.value.trim() && !/^\d{12}$/.test(cid)) { field.focus(); return toast("الرقم المدني للخطيب " + label + " يجب أن يتكوّن من 12 رقمًا"); }
+    body[key]=cid;
+    const edit=khBankEdit204(iban,bn);
+    if (!edit) continue;
+    if (!edit.iban) { iban.focus(); return toast("لحذف الآيبان، استخدم إجراء حذف الآيبان المخصص."); }
+    if (!ibanOk(edit.iban) || !cid || !body[name]) { iban.focus(); return toast("راجع اسم الخطيب " + label + " ورقمه المدني والآيبان."); }
+    bank.push({cid,name:body[name],...edit});
+  }
+  if (button) button.disabled=true;
+  const same=()=>uid===S.me?.id && dept===jlSec();
+  let confirmed=false;
+  try {
+    const {data,error}=await sb.rpc("kh_staff_save",{p_id:id || null,p_data:body,p_bank:bank,p_rev:id ? form.rev || null : null});
+    if (!same()) return;
+    if (error) return toast(khError204(error));
+    if (!data?.id || (id && data.id!==id) || data.dept!==dept || !data.data) return toast(khError204(null));
+    confirmed=true;
+    putRow("khatibs",data);
+    if (typeof srInvalidateSubstitutes==="function") srInvalidateSubstitutes();
+    await Promise.allSettled([khRefresh204(dept,same),rhLoad(),ksLoad(),srLoad()]);
+    if (same()) { if (S.form===form) closeDrawer(); if (typeof schedule==="function") schedule(); else render(); toast(data.link_review ? "حُفظت البيانات. حساب منفصل يحتاج مراجعة الربط ولم يتغيّر." : "حُفظت بيانات الخطيب"); }
+  } catch (e) { if (same()) toast(confirmed ? "حُفظت بيانات الخطيب؛ أعد تحديث الصفحة إن بقي عرض قديم" : khError204(e)); }
+  finally { if (button?.isConnected) button.disabled=false; }
+}
+async function benSave(id){
+  const k=S.khatibs.get(id); if (!k) return;
+  const e=x=>$("#bn-"+x), v=x=>(e(x)?.value || "").trim();
+  const comm=v("cm") || k.comm || "";
+  const body={...k,mosque:v("mq"),area:v("ar"),gov:v("gv") || k.gov || "",comm,label:comm===k.comm && k.label ? k.label : comm,note:v("nt"),pri:v("pn"),pph:v("pp"),bak:v("bn"),bph:v("bp")};
+  return khSave204(id,body,[
+    ["pid","pri","الأساسي",e("pc"),e("pi"),e("pb")],
+    ["bid","bak","الاحتياط",e("bc"),e("bi"),e("bb")]
+  ],$("#drawer [data-bnsave]"));
+}
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-khben],[data-bnsave]"); if (!t) return; ev.preventDefault(); ev.stopPropagation();
   if (t.dataset.bnsave) return benSave(t.dataset.bnsave); benForm(t.dataset.khben); }, true);
 
@@ -111,20 +170,24 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-kh
    ويُحفظان في سجل الآيبان مع حفظ الخطيب. */
 const _khForm204 = khForm;
 khForm = function(id){ _khForm204(id); if (S.form?.kind !== "kh") return;
-  const add = async () => { if (!RH.loaded) await rhLoad(); const k = id ? S.khatibs.get(id) || {} : {};
+  const f=S.form, k=id ? S.khatibs.get(id) || {} : {}, uid=S.me?.id, dept=jlSec();
+  if (id) f.rev=S.meta.get("khatibs:"+id)?.at;
+  const add = async () => { if (!RH.loaded) await rhLoad(); if(S.form!==f || uid!==S.me?.id || dept!==jlSec()) return;
     for (const [p, ci, t] of [["p", "pid", "الأساسي"], ["b", "bid", "الاحتياط"]]) { const at = $("#k-" + ci)?.closest(".fld"); if (!at || $("#kb-" + p + "i")) continue;
       const b = RH.kb.get(String(k[ci] || "").trim()) || {};
       at.insertAdjacentHTML("afterend", `<div class="two">${fld(`kb-${p}i`, "آيبان " + t, `<input class="f num" id="kb-${p}i" dir="ltr" placeholder="KW.." value="${esc(b.iban || "")}"${canIban() ? "" : " disabled"}>`, canIban() ? "" : IB_ONLY)}${fld(`kb-${p}b`, "بنك " + t, `<select class="f" id="kb-${p}b"${canIban() ? "" : " disabled"}><option value="">اختر</option>${[...new Set([...BANK_ORD, b.bank].filter(Boolean))].map(x => `<option${x === b.bank ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>`)}</div>`); } };
   add(); };
-const _saveKh204 = saveKh;
-saveKh = async function(){ if (S.form?.kind !== "kh" || !$("#kb-pi") || !canIban() || !($("#k-mosque")?.value.trim() && $("#k-pri")?.value.trim())) return _saveKh204();
-  const v = x => ($("#" + x)?.value || "").trim(), bank = [];
-  for (const [p, ci, t] of [["p", "pid", "الأساسي"], ["b", "bid", "الاحتياط"]]) { const iban = v("kb-" + p + "i").replace(/\s/g, "").toUpperCase(), cid = v("k-" + ci).replace(/\D/g, "");
-    if (!iban) continue; if (!ibanOk(iban)) return toast(`آيبان الخطيب ${t} غير صحيح`); if (!/^\d{12}$/.test(cid)) return toast(`اكتب الرقم المدني للخطيب ${t} (12 رقمًا) ليُحفظ آيبانه`);
-    const old = RH.kb.get(cid) || {}, bk = v("kb-" + p + "b") || old.bank || null; if (old.iban === iban && (old.bank || null) === bk) continue;
-    bank.push({ cid, name:v("k-" + (p === "p" ? "pri" : "bak")) || old.name || "", iban, bank:bk }); }
-  if (bank.length) { const { error } = await sb.rpc("bank_upsert", { p_rows:bank }); if (error) return writeFail(error); await rhLoad(); }
-  return _saveKh204(); };
+saveKh=async function(){
+  const f=S.form, e=x=>$("#k-"+x), v=x=>(e(x)?.value || "").trim(); if(f?.kind!=="kh" || !e("mosque")) return;
+  const k=f.id ? S.khatibs.get(f.id) : {}; if(!k) return;
+  const comm=v("comm"), body={...k,n:k.n || Math.max(0,...[...S.khatibs.values()].map(x=>x.n || 0))+1,
+    pri:v("pri"),pph:v("pph"),bak:v("bak"),bph:v("bph"),label:k.comm===comm && k.label ? k.label : comm,
+    comm,mosque:v("mosque"),gov:v("gov"),area:v("area"),note:v("note")};
+  return khSave204(f.id,body,[
+    ["pid","pri","الأساسي",e("pid"),$("#kb-pi"),$("#kb-pb")],
+    ["bid","bak","الاحتياط",e("bid"),$("#kb-bi"),$("#kb-bb")]
+  ],$("#drawer [data-save]"));
+};
 
 /* ================= v204ح (طلب يوسف 08/12/2026): «لم يظهر الحذف في قائمة المساجد… يظهر بسهولة لكن يحتاج تأكيد، لأن فيه خطيبين مع بعض».
    زر حذف في كل صف من جدول خطباء الجاليات (لمن له الحذف: المدراء وصلاحية kh_delete) يفتح نافذة تأكيد صغيرة فيها ثلاثة خيارات:
