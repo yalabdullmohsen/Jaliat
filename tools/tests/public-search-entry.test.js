@@ -27,6 +27,9 @@ test("خريطة إنجاز تحصر الفهرسة في الصفحة التعر
   }
  }
  assert.match(about,/<meta name="google-site-verification" content=/);
+ assert.match(about,/<title>إنجاز الجاليات \| إدارة العلاقات الخارجية – وزارة الشؤون الإسلامية<\/title>/);
+ assert.match(about,/<p class="eyebrow">إدارة العلاقات الخارجية – وزارة الشؤون الإسلامية<\/p>/);
+ assert.match(en,/<p class="eyebrow">External Relations Department – Ministry of Islamic Affairs<\/p>/);
 });
 test("صفحات الدخول والعمل والتسجيلات لا تُعرض في نتائج البحث",()=>{
  for(const p of ["src/base/index.html","index.html","auth.html","bawaba/index.html","portal.html","sermon.html","verify.html","ai-check.html","components.html"]){
