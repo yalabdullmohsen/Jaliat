@@ -54,7 +54,7 @@ test("الرسالة مترجمة في كل اللغات", () => {
 test("قائمة الجاليات في شاشة الدخول (portal_comms): الفشل يظهر الشريط، وإعادة المحاولة لا ترسم الصفحة الرئيسية", () => {
   assert.doesNotMatch(HTML, /rpc\("portal_comms",\{p_sec:SEC\}\)[^\n]*?\.catch\(\(\)=>\{\}\)/);
   assert.match(HTML, /function cmLoad\(\)\{rpc\("portal_comms",\{p_sec:SEC\}\)[^\n]*\.catch\(x=>staleSet\("comms",x,cmLoad\)\)\}/);
-  assert.match(HTML, /function enter\(t\)\{staleOk\("comms"\);/, "يزول الشريط بعد الدخول");
+  assert.match(HTML, /function enter\(t,restoring=false\)\{[\s\S]{0,140}staleOk\("comms"\);/, "يزول الشريط بعد الدخول");
   const h = helpers("");
   let n = 0; h.staleSet("comms", new Error("network"), () => { n++; });
   assert.ok(h.app.kid.innerHTML.includes(MSG));

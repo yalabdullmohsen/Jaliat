@@ -12,14 +12,17 @@ const ME = { ok: true, comm: "الهندية", dept: "com_m", me: { name: "من�
   const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]).replace(/^\/+/, "") || "portal.html");
     fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); r.end(/index\.html$/.test(f) ? String(b).replace(/ integrity="[^"]*"/g, "") : b); }); }).listen(0);
   const base = `http://127.0.0.1:${srv.address().port}`;
-  const b = await chromium.launch(); const ctx = await b.newContext(); const p = await ctx.newPage();
+  const b = await chromium.launch(process.env.CHROMIUM_EXEC ? { executablePath:process.env.CHROMIUM_EXEC } : {}); const ctx = await b.newContext(); const p = await ctx.newPage();
   const errs = [], calls = [];
   p.on("pageerror", e => errs.push(e.message));
   p.on("console", m => { if (m.type() === "error" && /Assignment to constant|TypeError|ReferenceError|SyntaxError/.test(m.text())) errs.push(m.text()); });
   const bodies = {};
+  const recToken = "a".repeat(48), coordinatorToken = "b".repeat(48);
+  let testSavedRecorder = false;
+  const REC_ME = { ...ME, me:{ name:"مسجل تجريبي", role:"مسجّل" }, rec_only:true, rec:{kind:"any"} };
   await ctx.route(/supabase\.co|jsdelivr|cdnjs|googleapis|gstatic/, async rt => { const u = rt.request().url(), fn = (/\/rpc\/([\w]+)/.exec(u) || [])[1];
     if (fn) { calls.push(fn); bodies[fn] = rt.request().postData(); }
-    const body = fn === "portal_me" ? ME : fn === "portal_coord_signup" ? { ok: true, count: 1, pending: true } : fn === "portal_signin" ? { ok: false, msg: "الرقم المدني أو الرمز غير صحيح" } : fn && /comms|sermons|requests|permits|reclinks|awards|recreqs|journey|_inbox|signups|accounts/.test(fn) ? [] : fn ? { ok: true } : {};
+    const body = fn === "portal_me" ? (JSON.parse(bodies[fn] || "{}").p_s === recToken ? REC_ME : ME) : fn === "portal_coord_signup" ? { ok: true, count: 1, pending: true } : fn === "portal_signin" ? (testSavedRecorder ? { ok:true, list:[{s:coordinatorToken, role:"منسق",comm:"الهندية"}] } : { ok: false, msg: "الرقم المدني أو الرمز غير صحيح" }) : fn && /comms|sermons|requests|permits|reclinks|awards|recreqs|journey|_inbox|signups|accounts/.test(fn) ? [] : fn ? { ok: true } : {};
     await rt.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) }); });
   await p.goto(`${base}/portal.html#s=11111111-1111-1111-1111-111111111111`);
   await p.waitForTimeout(2500);
@@ -40,6 +43,21 @@ const ME = { ok: true, comm: "الهندية", dept: "com_m", me: { name: "من�
   const regOpen = await p.locator("#rg-c").isVisible().catch(() => false);
   if (regOpen) { await p.fill("#rg-c", "299999999999"); await p.fill("#rg-p", "51234567"); await p.fill("#rg-k", "4829"); await p.fill("#rg-k2", "4829");
     await p.locator("#rg-k2").press("Enter"); await p.waitForTimeout(800); }
+  // حالة جهاز مشترك: الجلسة المحفوظة تخص مسجّلًا، ثم يدخل المنسق بحسابه.
+  testSavedRecorder = true;
+  await p.evaluate(t => { localStorage.setItem("pc-s", t); localStorage.removeItem("pc-I"); }, recToken);
+  await p.goto(`${base}/portal.html`);
+  const resume = p.getByRole("button", {name:"متابعة بحساب التسجيل"});
+  await resume.waitFor({timeout:10000});
+  if (await p.locator("[data-rec]").count() || await p.locator("#pc-switch").isVisible()) errs.push("فتحت جلسة التسجيل دون موافقة");
+  if (process.env.SHOTS) await p.screenshot({path:process.env.SHOTS+"/account-choice.png"});
+  await resume.click();
+  await p.getByRole("button", {name:"تبديل الحساب"}).click();
+  await p.locator("#lc").waitFor();
+  await p.fill("#lc", "299999999990"); await p.fill("#lk", "13579"); await p.locator("#lk").press("Enter");
+  await p.waitForFunction(() => document.getElementById("cm").textContent.includes("منسق تجريبي"), null, {timeout:10000});
+  if ((await p.locator("#cm").textContent()).includes("مسجل تجريبي")) errs.push("ظهر الحساب السابق بعد دخول المنسق");
+  if ((await p.evaluate(()=>localStorage.getItem("pc-s"))) !== coordinatorToken) errs.push("لم تُحفظ جلسة المنسق");
   await b.close(); srv.close();
   if (!regOpen) errs.push("نموذج «إنشاء حساب» لم يُفتح");
   if (regOpen && !calls.includes("portal_coord_signup")) errs.push("«إنشاء حساب» لم يُرسل الطلب للخادم");

@@ -151,7 +151,7 @@ test("فحص القيم الحساسة متطابق في النظام والبو
 test("البوابة تحمّل السياسة قبل سكربتها، وتستدعيها عند الدخول والخروج", () => {
   const h = fs.readFileSync(path.join(ROOT, "portal.html"), "utf8");
   assert.ok(h.indexOf('src="portal-ls.js') > 0 && h.indexOf('src="portal-ls.js') < h.indexOf("const LS=PLS.make(localStorage)"));
-  assert.match(h, /LS\.who\(I\)/); assert.match(h, /function logout\(\)\{[^}]*LS\.out\(\)/);
+  assert.match(h, /LS\.who\(j\)/); assert.match(h, /function logout\(switching=false\)\{[^}]*LS\.out\(\)/);
   assert.doesNotMatch(h, /localStorage\.getItem\("pc-"\+k\)/, "لا وصول مباشر قديم");
 });
 

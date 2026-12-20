@@ -201,7 +201,7 @@ html[dir=ltr] body{font-family:"Cairo","Segoe UI",system-ui,-apple-system,Roboto
 .sh-a{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px}.sh-a b{font-size:14px}.sh-a span{font-size:12.5px;color:var(--mu)}
 @keyframes shf{from{opacity:0}}@keyframes shu{from{transform:translateY(24px);opacity:.6}}@media (prefers-reduced-motion:reduce){.sh,.sh-c{animation:none}}
 .lnew{display:flex;align-items:center;gap:10px;margin-top:6px;color:var(--mu);font-size:14px}.lnew::before,.lnew::after{content:"";flex:1;height:1px;background:var(--line)}.lnew-b{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.kg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.kg button{min-height:48px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;line-height:1.4}.kg button.on{border-color:var(--g);background:var(--gs);color:var(--g);box-shadow:inset 0 0 0 1px var(--g)}.kg button:last-child:nth-child(odd){grid-column:1/-1}.att-opt>summary{cursor:pointer;font-weight:700;color:var(--ink)}.att-opt .opt{font-weight:400;color:var(--mu)}button.stat{font:inherit;color:inherit;cursor:pointer;text-align:inherit;width:100%}</style><link rel="stylesheet" href="brand/ui.css?v=3"><link rel="stylesheet" href="brand/portal-clean.css?v=3"><link rel="stylesheet" href="portal-nav.css?v=3"><link rel="stylesheet" href="portal-cal.css?v=4"><link rel="stylesheet" href="portal-home.css?v=8"></head><body>
-<header class="bar"><div class="bar-in"><button type="button" class="bk" id="bk" hidden></button><img class="mark" src="brand/bawaba-192.png" alt="" width="38" height="38" style="object-fit:cover"><div class="bar-t"><b>بوابة إنجاز</b><small id="cm">قسم الجاليات ورعاية المهتدين وطلبة البعوث</small></div><button type="button" class="lg" id="lgb" data-lgsheet aria-label="Language"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg></button><button type="button" class="av" id="av" hidden data-tab="me"></button></div></header>
+<header class="bar"><div class="bar-in"><button type="button" class="bk" id="bk" hidden></button><img class="mark" src="brand/bawaba-192.png" alt="" width="38" height="38" style="object-fit:cover"><div class="bar-t"><b>بوابة إنجاز</b><small id="cm">قسم الجاليات ورعاية المهتدين وطلبة البعوث</small></div><button type="button" class="lg" id="lgb" data-lgsheet aria-label="Language"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg></button><button type="button" class="av" id="av" hidden data-tab="me"></button><button type="button" class="btn ghost sm" id="pc-switch" data-account-switch hidden></button></div></header>
 <main class="w" id="app"><div class="spin">جارٍ التحميل…</div></main>
 <nav class="tabs" id="tabs"></nav>
 <script src="portal-ls.js?v=2"></script><script src="upload-check.js?v=1"></script><script>
@@ -237,7 +237,7 @@ async function addFiles(list,aud){for(const f0 of list){const isImg=/^image\//.t
  catch(x){const i=FILES.indexOf(it);if(i>=0)FILES.splice(i,1);say(x.message||"تعذّر رفع الملف")}attDraw()}}
 document.addEventListener("change",ev=>{if(ev.target.id==="rg-comm"){$("rg-newb").hidden=ev.target.value!=="__new";return}if(ev.target.id==="att-in"||ev.target.id==="att-cam"){addFiles([...ev.target.files],ev.target.dataset.aud);ev.target.value=""}},true);
 const netT=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new TypeError("timeout")),ms))]);
-const rpc=(f,b)=>fetch(U+f,{method:"POST",headers:{"Content-Type":"application/json",apikey:K,Authorization:"Bearer "+K},body:JSON.stringify(b)}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok){if(/الجلسة/.test(j.message||""))setTimeout(logout,50);throw new Error(j.message||"تعذّر الاتصال، أعد المحاولة")}return j});
+const rpc=(f,b)=>fetch(U+f,{method:"POST",headers:{"Content-Type":"application/json",apikey:K,Authorization:"Bearer "+K},body:JSON.stringify(b)}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok){if(/الجلسة/.test(j.message||"")&&b?.p_s){const t=b.p_s;setTimeout(()=>{if(S_===t)logout()},50)}throw new Error(j.message||"تعذّر الاتصال، أعد المحاولة")}return j});
 const $=id=>document.getElementById(id),e=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* v252: يوم الكويت مركزيًا: kwDay لطابع زمني مخزّن (ISO) وkwToday لليوم (بساعة الخادم إن عُرفت)، لا بتوقيت الجهاز */
 const kwYmd=ms=>{const x=new Date(ms+108e5),p=n=>String(n).padStart(2,"0");return x.getUTCFullYear()+"-"+p(x.getUTCMonth()+1)+"-"+p(x.getUTCDate())};
@@ -266,7 +266,7 @@ return t=>String(t).replace(re,(all,pre,num,w,adj,off,str)=>{const[s,two,pl,fem]
 /* JL-ARN-END */
 function _t(s,...a){s=String(s??"");if(!a.length&&s.startsWith("موافقتك سارية حتى")){const m=/^موافقتك سارية حتى (\S+)\. يفتح التجديد في ([\d/]+)/.exec(s);if(m)return _t(RN_WHY,m[1],m[2])}let r=(LG!=="ar"&&DICT[s])||s;a.forEach((v,i)=>{r=r.split("{"+i+"}").join(v)});return LG==="ar"&&a.length?ARN(r):r}
 const SEP=()=>LGI()[3]?"، ":", ";
-async function langLoad(c){if(c==="ar"){DICT={};return true}try{const r=await fetch("portal-i18n/"+c+".json?v=64");if(!r.ok)throw 0;DICT=await r.json();return true}catch(_){DICT={};return false}}
+async function langLoad(c){if(c==="ar"){DICT={};return true}try{const r=await fetch("portal-i18n/"+c+".json?v=65");if(!r.ok)throw 0;DICT=await r.json();return true}catch(_){DICT={};return false}}
 function langApply(){const L=LGI(),h=document.documentElement;h.lang=L[0];h.dir=L[3]?"rtl":"ltr";const bt=document.querySelector(".bar-t b");if(bt)bt.textContent=_t("بوابة إنجاز");document.title=_t("بوابة إنجاز")+" · "+_t("قسم الجاليات");const lb=$("lgb");if(lb){let n=lb.querySelector("span");if(!n){n=document.createElement("span");n.setAttribute("data-notr","");lb.appendChild(n)}n.textContent=L[1];lb.classList.add("named")}if(!S_){const cm=$("cm");if(cm)cm.textContent=_t("قسم الجاليات ورعاية المهتدين وطلبة البعوث")}}
 async function langInit(){const c=LS.g("lang");if(c&&c!=="ar"&&UI_LANGS.some(x=>x[0]===c)){if(await langLoad(c))LG=c}langApply();trObserve()}
 async function setLang(c){const sh0=$("lg-sh");if(sh0)sh0.remove();if(c===LG)return;document.body.style.cursor="progress";const ok=await langLoad(c);LG=ok?c:"ar";LS.s("lang",LG==="ar"?"":LG);document.body.style.cursor="";langApply();if(S_&&I){draw()}else if(S_){}else login()}
@@ -638,6 +638,8 @@ async function reload(){try{const j=await rpc("portal_me",{p_s:S_});if(j.ok)I=li
 
 document.addEventListener("click",async ev=>{const t=ev.target.closest("button");if(!t)return;const D=t.dataset;
 if(D.lgsheet!==undefined)return langSheet();if(D.setlang)return setLang(D.setlang);
+if(D.accountSwitch!==undefined){if(REC&&(REC.on||REC.url))return say("أوقف التسجيل أولًا");return logout(true)}
+if(D.resumeRecorder!==undefined){const t=RESUME_REC?.token;RESUME_REC=null;if(t)return enter(t);return login()}
 if(D.tk)return enter(D.tk);if(D.mode){mode=D.mode;return login()}if(D.rcn!==undefined){RCN=D.rcn==="1";const ph=$("rc-p")&&$("rc-p").value;return login("",{phone:ph})}if(D.out!==undefined)return logout();
 if(D.attrm!==undefined){FILES.splice(+D.attrm,1);attDraw();return}
 if(D.jr)return openJourney(D.jr);
@@ -702,7 +704,7 @@ const FP_MSG="إن كانت البيانات مطابقة لحساب مسجّل 
 /* v401: طلب حساب رُفض لنقص: يرى صاحبه ملاحظة القسم، ويعدّل بياناته ويعيد الإرسال. المتابعة برقم سري للطلب محفوظ في جهازه (بلا رقم مدني) */
 let FIX=null,SGQ=0;const sgKeep=r=>{FIX=null;SGQ=1;LS.s("sg",r.ref||"")};
 async function sgCheck(){SGQ=1;try{const r=await rpc("portal_signup_status",{p_ref:LS.g("sg")});if(!r.ok||r.status==="approved")LS.s("sg","");if(mode!=="in"||S_)return;if(r.status==="rejected"&&r.fix){FIX=r.fix;mode="fix";login()}else if(r.status==="approved")err("اعتُمد حسابك، سجّل الدخول");else if(r.status==="pending")err("طلب حسابك قيد المراجعة لدى القسم، ونبلغك عند اعتماده")}catch(_){/* بلا اتصال: تُفحص الحالة في الفتح التالي */}}
-function login(m,pre){$("tabs").innerHTML="";$("av").hidden=true;$("cm").textContent="قسم الجاليات";pre=pre||{};
+function login(m,pre){$("tabs").innerHTML="";$("pc-switch").hidden=true;$("av").hidden=true;$("cm").textContent="قسم الجاليات";pre=pre||{};
 const foot='<div style="margin-top:14px">'+waCard()+'</div><p class="org">وزارة الشؤون الإسلامية · إدارة العلاقات الخارجية<br>قسم الجاليات ورعاية المهتدين وطلبة البعوث</p>';
 if(mode==="in"&&LS.g("sg")&&!SGQ)sgCheck();
 const msg='<p class="err" id="er"'+(m?'':' hidden')+'>'+e(_t(m||""))+'</p>';
@@ -742,9 +744,36 @@ field("الرقم المدني",'<input id="lc" inputmode="numeric" dir="ltr" ma
 field("الرمز السري",'<input id="lk" type="password" inputmode="numeric" dir="ltr" maxlength="8" autocomplete="current-password" placeholder="من 4 إلى 8 أرقام">')+
 msg+'<button class="btn p" type="submit">دخول</button><button type="button" class="link" data-mode="fp" style="justify-self:center">نسيت الرقم السري؟</button><div class="lnew"><span>ليس لديك حساب؟</span></div><div class="lnew-b"><button type="button" class="btn s" data-mode="reg">منسق جالية</button>'+(NOFRI()?'':'<button type="button" class="btn s" data-mode="sh">شيخ أو خطيب</button>')+'</div>'+(NOFRI()?'':'<button type="button" class="btn ghost" data-mode="rec">'+_t("تسجيل خطبة أو درس فقط")+'</button>')+'</form><div id="pick"></div>'+helpCard()+foot+'<p class="org" style="margin-top:6px">موظفو القسم: <a class="link" href="./#portal">ادخل من إنجاز ثم «فتح بوابتهم»</a></p></div>'}
 function pick(L){$("pick").innerHTML='<div class="sec"><h2>اختر الجالية</h2></div><div class="card list">'+L.map(x=>'<div class="row"><div class="tx"><b>'+e(x.comm)+'</b><span class="sub">'+e(roleTx(x.role))+'</span></div><button type="button" class="btn p sm" data-tk="'+e(x.s)+'">دخول</button></div>').join("")+'</div>'}
-async function enter(t){staleOk("comms");S_=t;LS.s("s",t);tab="home";WIN=null;WINF=0;team=[];acts=[{}];SERMS=null;HX=null;LREQ=null;$("app").innerHTML='<div class="spin">جارٍ التحميل…</div>';
-try{try{I=await rpc("portal_me",{p_s:S_});if(I.ok)LS.s("I",JSON.stringify({t:S_,I}))}catch(x){const c=isNet(x)?JSON.parse(LS.g("I")||"null"):null;if(c&&c.t===S_)I=c.I;else throw x}I=liveI(I);if(!I.ok)throw new Error("");LS.who(I);$("cm").textContent=((I.me&&I.me.name&&!RO())?I.me.name+" · ":"")+I.comm;const a=$("av");a.hidden=RO();if(RO()){tab="msg";sub.msg="serm";SMODE=I.rec&&I.rec.kind==="lesson"?"lesson":"serm";if(I.rec&&I.rec.act)LS.s("la",I.rec.act)}a.textContent=((I.me||{}).name||"؟").trim()[0];await qLoad();draw();syncQ()}catch(x){S_="";LS.s("s","");const rec=mode==="rec"||recH;if(!isNet(x))LS.out();mode=rec?"rec":"in";login(x.message)}}
-function logout(){const t=S_,ra=RA();S_="";LS.s("s","");LS.out();if(t)rpc("portal_logout",{p_s:t}).catch(()=>{});mode=ra?"rec":"in";if(ra)RCN=false;I=null;login()}
+/* لا تفتح جلسة التسجيل المحفوظة باسم مختلف بصمت. الرابط الصريح أو الدخول اليدوي يبقيان كما هما. */
+let RESUME_REC=null,ENTER_SEQ=0;
+const recorderOnly=j=>j?.rec_only===true||j?.me?.role==="مسجّل";
+function chooseSavedRecorder(t,j){
+  RESUME_REC={token:t};
+  S_="";I=null;mode="in";login();
+  const box=$("pick");
+  if(box){box.parentElement.prepend(box);box.innerHTML='<div class="card pad"><div class="tx"><b><bdi>'+e(j.me?.name||"")+'</bdi></b><span class="sub">'+_t("هذا الحساب للتسجيل فقط، ويصل تسجيلك للقسم باسمك.")+'</span></div><button type="button" class="btn s" data-resume-recorder>'+_t("متابعة بحساب التسجيل")+'</button></div>';}
+}
+async function enter(t,restoring=false){
+ const seq=++ENTER_SEQ;RESUME_REC=null;staleOk("comms");S_=t;I=null;tab="home";WIN=null;WINF=0;team=[];acts=[{}];SERMS=null;HX=null;LREQ=null;
+ $("av").hidden=true;$("pc-switch").hidden=true;$("cm").textContent="قسم الجاليات";$("tabs").innerHTML="";$("app").innerHTML='<div class="spin">جارٍ التحميل…</div>';
+ try{
+  let j;
+  try{j=await rpc("portal_me",{p_s:t})}catch(x){const c=isNet(x)?JSON.parse(LS.g("I")||"null"):null;if(c&&c.t===t)j=c.I;else throw x}
+  if(seq!==ENTER_SEQ||S_!==t)return;
+  if(!j?.ok)throw new Error("");
+  LS.who(j);LS.s("s",t);LS.s("I",JSON.stringify({t,I:j}));
+  if(restoring&&recorderOnly(j)){chooseSavedRecorder(t,j);return}
+  I=liveI(j);$("cm").textContent=((I.me&&I.me.name)?I.me.name+" · ":"")+I.comm;
+  const a=$("av"),sw=$("pc-switch");a.hidden=RO();sw.hidden=false;sw.textContent=_t("تبديل الحساب");
+  if(RO()){tab="msg";sub.msg="serm";SMODE=I.rec&&I.rec.kind==="lesson"?"lesson":"serm";if(I.rec&&I.rec.act)LS.s("la",I.rec.act)}
+  a.textContent=((I.me||{}).name||"؟").trim()[0];await qLoad();if(seq!==ENTER_SEQ||S_!==t)return;draw();syncQ();
+ }catch(x){if(seq!==ENTER_SEQ)return;S_="";I=null;LS.s("s","");const rec=mode==="rec"||recH;if(!isNet(x))LS.out();mode=rec?"rec":"in";login(x.message)}
+}
+function logout(switching=false){
+ const t=S_||RESUME_REC?.token,ra=RA();++ENTER_SEQ;RESUME_REC=null;S_="";LS.s("s","");LS.out();
+ if(t)rpc("portal_logout",{p_s:t}).catch(()=>{});
+ mode=ra&&!switching?"rec":"in";if(ra)RCN=false;I=null;login();
+}
 
 /* الجولة التعليمية: تتحرك وحدها خطوة خطوة أول مرة، ويمكن إعادتها */
 let TGON=false;
@@ -773,7 +802,7 @@ document.addEventListener("click",ev=>{if(ev.target.closest("[data-tgh]")){tgHom
 const hs=(location.hash.match(/^#s=([0-9a-f]+)/)||[])[1],oldR=/^#r=/.test(location.hash);if(hs||oldR)history.replaceState(null,"",location.pathname);
 document.addEventListener("loadedmetadata",ev=>{const a=ev.target;if(a.tagName==="AUDIO"&&a.duration===Infinity&&!a.dataset.df){a.dataset.df="1";a.currentTime=1e7;a.addEventListener("timeupdate",function f(){a.removeEventListener("timeupdate",f);a.currentTime=0})}},true);
 /* #rec: من سبق دخوله بحساب تسجيل يدخل مباشرة، وغيره يرى شاشة الحساب */const recS=()=>{try{return JSON.parse(LS.g("I")||"null").I.rec_only===true}catch(_){return false}};
-const t0=hs||(recH&&!recS()?"":LS.g("s"));langInit().then(()=>{if(recH&&!t0){mode="rec";login()}else if(oldR){mode="in";login(_t("أُوقف رابط تسجيل الخطباء القديم. الشيخ أو الخطيب يطلب حسابه من زر «أنا شيخ أو خطيب، طلب حساب»"))}else if(t0)enter(t0);else login()});
+const t0=hs||(recH&&!recS()?"":LS.g("s"));langInit().then(()=>{if(recH&&!t0){mode="rec";login()}else if(oldR){mode="in";login(_t("أُوقف رابط تسجيل الخطباء القديم. الشيخ أو الخطيب يطلب حسابه من زر «أنا شيخ أو خطيب، طلب حساب»"))}else if(t0)enter(t0,!hs);else login()});
 document.addEventListener("change",ev=>{if(ev.target&&ev.target.id==="la"&&!(REC&&(REC.on||REC.url))){LS.s("la",ev.target.value);const y=scrollY;draw();scrollTo(0,y)}});
 
 /* تحديث 28/11/2026: القوائم الطويلة تعرض أول 6، والباقي بزر «عرض الكل» (نفس قاعدة إنجاز) */
