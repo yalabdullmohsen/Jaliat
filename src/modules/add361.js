@@ -37,3 +37,125 @@ document.addEventListener("click", async ev => { const t = ev.target.closest && 
   t.disabled = true; const { error } = await sb.rpc("rec_open_decide", { p_id:id, p_ok:ok, p_due:document.getElementById("ca-d-" + id)?.value || null }); if (error) { t.disabled = false; return toast(/[؀-ۿ]/.test(error.message || "") ? error.message : "تعذّر حفظ القرار، حاول مرة أخرى"); }
   await caLoad(); render(); toast(ok ? "✓ فُتح التسجيل وأُبلغ المنسق" : "رُفض الطلب وأُبلغ المنسق"); });
 hookOn("afterRender:chain", function(){ if (S.view !== "sermrec") return; for (const r of S.srecs) if (r.proof?.withdrawn) { const b = document.getElementById("sra-" + r.id); if (b && !b.querySelector(".ca-w")) { b.insertAdjacentHTML("beforeend", `<span class="chip bad ca-w">${esc("تراجع عنه المنسق " + fmtTime(r.proof.withdrawn))}</span>`); b.closest(".sr-i")?.classList.remove("sr-new"); } } }, "add361:wd");
+
+
+/* لا نَستنتج الربط من تشابه الأسماء أو من نشاط عابر؛ القراءة والكتابة من مرجع ربط المسجد نفسه. */
+function mc361Node(tag, value, cls){
+  const el=document.createElement(tag); if(value) el.textContent=value; if(cls) el.className=cls; return el;
+}
+function mc361Err(err){
+  if (err?.code==="42501") return "لا تملك صلاحية تغيير ربط هذا المسجد.";
+  if (err?.code==="40001") return "تغيّر الربط أثناء عملك؛ افتح المسجد من جديد قبل التعديل.";
+  if (err?.code==="23514" || err?.code==="22023") return "تعذّر التحقق من الجالية المختارة. راجع قائمة الجاليات.";
+  return "تعذّر تأكيد ربط هذا المسجد. أعد فتحه للتحقق.";
+}
+const MC361={scope:"",rows:new Map(),pending:null,gen:0};
+const mc361Scope=()=>String(S.me?.id || "")+"|"+jlSec();
+async function mc361Load(force=false){
+  const scope=mc361Scope();
+  if(MC361.scope!==scope){++MC361.gen;MC361.scope=scope; MC361.rows=new Map(); MC361.pending=null; MC361.loaded=false;}
+  if(MC361.pending) return MC361.pending;
+  if(MC361.loaded && !force) return {data:MC361.rows};
+  const gen=MC361.gen, job=(async()=>{
+    const r=await sb.rpc("mosque_comm_list");
+    if(MC361.gen!==gen || MC361.scope!==scope || mc361Scope()!==scope) return {error:true};
+    if(r.error || !Array.isArray(r.data)) return {error:r.error || true};
+    MC361.rows=new Map(r.data.filter(x=>x?.id).map(x=>[String(x.id),x]));
+    MC361.loaded=true; return {data:MC361.rows};
+  })();
+  MC361.pending=job;
+  try{return await job;}catch(_){return {error:true};}finally{if(MC361.pending===job) MC361.pending=null;}
+}
+function mc361Paint(){
+  if(MC361.scope!==mc361Scope()) return;
+  if(S.view==="mosques") for(const row of document.querySelectorAll('#view tr[data-open^="mos:"], #view .mq-card[data-open^="mos:"]')){
+    row.querySelector("[data-mc361-badge]")?.remove();
+    const link=MC361.rows.get(row.dataset.open.slice(4));
+    if(link?.comm){ const el=mc361Node("span","الجالية الرئيسية: "+link.comm,"chip ok");el.dataset.mc361Badge="";(row.querySelector(".mq-body") || row.cells?.[1])?.append(el); }
+  }
+  if(S.view==="p360"&&typeof P3!=="undefined"&&P3.kind==="mos"){
+    const head=$("#view .p3-nm"); if(!head)return;
+    head.querySelector("[data-mc361-profile]")?.remove();
+    const link=MC361.rows.get(String(P3.id));
+    if(link?.comm){
+      const b=mc361Node("button","الجالية الرئيسية: "+link.comm,"btn btn-ghost");b.type="button";b.dataset.mc361Profile="";
+      b.dataset.p360="comm";b.dataset.p3id=encodeURIComponent(link.comm);head.append(b);
+    }
+  }
+  if(S.view==="comm"||(S.view==="p360"&&typeof P3!=="undefined"&&P3.kind==="comm")){
+    const comm=S.view==="comm"?S.comm:P3.id;
+    const view=$("#view"); if(!view)return;
+    view.querySelector("[data-mc361-list]")?.remove();
+    const rows=[...MC361.rows.values()].filter(x=>x.comm===comm);
+    if(!rows.length)return;
+    const panel=mc361Node("section","","panel");panel.dataset.mc361List="";
+    panel.append(mc361Node("h3","المساجد التي عُيّنت لها هذه الجالية رئيسية","panel-h"));
+    const list=mc361Node("div","","panel-b");
+    for (const x of rows){
+      const m=S.mosques.find(y=>String(y.id)===String(x.id)); if(!m)continue;
+      const btn=mc361Node("button",m.name+(m.area?" · "+m.area:""),"btn btn-ghost");btn.type="button";btn.dataset.open="mos:"+m.id;list.append(btn);
+    }
+    if(list.childElementCount){panel.append(list);view.append(panel);}
+  }
+}
+let mc361LastView="";
+hookOn("afterRender:chain", v=>{
+  const fresh=mc361LastView!==v; mc361LastView=v;
+  if(!["mosques","comm","p360"].includes(v))return;
+  mc361Paint(); void mc361Load(fresh).then(r=>{if(r.data)mc361Paint();});
+},"add361:mosqueCommunity");
+document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden && ["mosques","comm","p360"].includes(S.view)) void mc361Load(true).then(r=>{if(r.data)mc361Paint();});
+});
+async function mc361Open(id, form){
+  const viewer=S.me?.id, dept=jlSec(), host=$("#drawer .drawer-b");
+  if (!host) return;
+  const panel=mc361Node("section", "", "bn-sec"), title=mc361Node("h4", "", "lk-i");
+  const iconEl=document.createElementNS("http://www.w3.org/2000/svg","svg"), use=document.createElementNS("http://www.w3.org/2000/svg","use");
+  use.setAttribute("href","#i-users"); iconEl.setAttribute("aria-hidden","true"); iconEl.append(use);
+  title.append(iconEl,document.createTextNode(" الجالية الرئيسية للمسجد"));
+  const status=mc361Node("p","جارٍ تحميل الربط…","s"); status.setAttribute("role","status"); panel.append(title,status);
+  host.prepend(panel);
+  const same=()=>S.form===form && jlSec()===dept && S.me?.id===viewer && panel.isConnected;
+  let result;
+  try { result=await mc361Load(true); }
+  catch (_) { if(same()) status.textContent=mc361Err(); return; }
+  if (!same()) return;
+  if (result.error || !result.data) { status.textContent=mc361Err(result.error); return; }
+  let link=result.data.get(String(id)), current=String(link?.comm || "");
+  const summary=()=>{ status.textContent=current ? "الجالية الرئيسية حاليًا: " + current : "لم تُعيَّن جالية رئيسية لهذا المسجد."; };
+  summary(); if (!S.canWrite) return;
+  const label=mc361Node("label","","fld"); label.append(mc361Node("span","الجالية"));
+  const choice=mc361Node("select","","f"); choice.setAttribute("aria-label","الجالية الرئيسية للمسجد");
+  const fill=()=>{ choice.replaceChildren(); choice.append(new Option("اختر الجالية",""));
+    const approved=(S.comms || []).filter(c=>!c.pending).map(c=>c.name);
+    for (const n of [...new Set([current,...approved].filter(Boolean))]) choice.append(new Option(n,n,false,n===current));
+    if(current) choice.append(new Option("إزالة الربط","__unlink"));
+    choice.value=current;
+  };
+  fill(); label.append(choice); const save=mc361Node("button","حفظ ربط الجالية","btn btn-primary"); save.type="button"; save.disabled=true;
+  choice.addEventListener("change",()=>{save.disabled=!choice.value || choice.value===current;});
+  save.addEventListener("click",async()=>{
+    const selected=choice.value; if (!same() || !selected || selected===current || save.disabled) return;
+    save.disabled=true; choice.disabled=true;
+    try {
+      const comm=selected==="__unlink" ? null : selected;
+      if(comm===null && !await uiDialog({title:"إزالة الربط",msg:"تُزال الجالية الرئيسية من دليل المسجد فقط. لن تتغيّر الأنشطة أو صلاحية الوصول.",ok:"إزالة الربط"})) return;
+      if(!same())return;
+      const {data,error}=await sb.rpc("mosque_comm_set",{p_mosque:String(id),p_comm:comm,p_expected:link?.rev || null});
+      if (error || !data || String(data.id)!==String(id) || data.comm!==comm || !data.rev) { if(same())toast(mc361Err(error)); return; }
+      if(MC361.scope===viewer+"|"+dept && mc361Scope()===MC361.scope){++MC361.gen;MC361.pending=null;MC361.rows.set(String(id),data);mc361Paint();}
+      if(!same())return;
+      link=data; current=data.comm || ""; summary(); fill();
+      toast(comm===null ? "أُزيل الربط من دليل المسجد." : "حُفظ ربط المسجد بالجالية.");
+    } catch (_) { if(same()) toast(mc361Err()); }
+    finally { if(same()){ choice.disabled=false; save.disabled=!choice.value || choice.value===current; } }
+  });
+  panel.append(label,save,mc361Node("p","حفظ الربط لا يغيّر جاليات الأنشطة أو الخطباء المسجلة مسبقًا، ولا يمنح صلاحيات.","hint"));
+}
+const _listForm361mc=listForm;
+listForm=function(kind,id){
+  const ret=_listForm361mc.apply(this,arguments);
+  if(kind==="mos" && id!==undefined && S.form?.kind==="list" && S.form.i>=0) void mc361Open(id,S.form);
+  return ret;
+};
