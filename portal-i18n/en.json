@@ -1028,5 +1028,13 @@
 "مساجد أنشطتك": "Mosques of your activities",
 "مساجدي": "My mosques",
 "تبديل الحساب": "Switch account",
-"متابعة بحساب التسجيل": "Continue with the recording account"
+"متابعة بحساب التسجيل": "Continue with the recording account",
+"حفظ في الملفات": "Save to Files",
+"مشاركة الصوت": "Share audio",
+"تجهيز فيديو للألبوم": "Prepare video for Photos",
+"جارٍ تجهيز الفيديو…": "Preparing video…",
+"حفظ الفيديو في الألبوم": "Save video to Photos",
+"تنزيل الفيديو": "Download video",
+"من قائمة المشاركة اختر حفظ الفيديو.": "Choose Save Video in the share menu.",
+"تعذّر تجهيز الفيديو. احفظ الصوت في الملفات.": "Video could not be prepared. Save the audio to Files."
 }

@@ -200,7 +200,7 @@ html[dir=ltr] body{font-family:"Cairo","Segoe UI",system-ui,-apple-system,Roboto
 .sh-f{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;gap:1px;min-width:0}.sh-f span{font-size:11.5px;color:var(--mu)}.sh-f b{font-size:14px;font-weight:600;overflow-wrap:anywhere}.sh-f.full{grid-column:1/-1}
 .sh-a{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px}.sh-a b{font-size:14px}.sh-a span{font-size:12.5px;color:var(--mu)}
 @keyframes shf{from{opacity:0}}@keyframes shu{from{transform:translateY(24px);opacity:.6}}@media (prefers-reduced-motion:reduce){.sh,.sh-c{animation:none}}
-.lnew{display:flex;align-items:center;gap:10px;margin-top:6px;color:var(--mu);font-size:14px}.lnew::before,.lnew::after{content:"";flex:1;height:1px;background:var(--line)}.lnew-b{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.kg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.kg button{min-height:48px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;line-height:1.4}.kg button.on{border-color:var(--g);background:var(--gs);color:var(--g);box-shadow:inset 0 0 0 1px var(--g)}.kg button:last-child:nth-child(odd){grid-column:1/-1}.att-opt>summary{cursor:pointer;font-weight:700;color:var(--ink)}.att-opt .opt{font-weight:400;color:var(--mu)}button.stat{font:inherit;color:inherit;cursor:pointer;text-align:inherit;width:100%}</style><link rel="stylesheet" href="brand/ui.css?v=3"><link rel="stylesheet" href="brand/portal-clean.css?v=3"><link rel="stylesheet" href="portal-nav.css?v=3"><link rel="stylesheet" href="portal-cal.css?v=4"><link rel="stylesheet" href="portal-home.css?v=8"></head><body>
+.lnew{display:flex;align-items:center;gap:10px;margin-top:6px;color:var(--mu);font-size:14px}.lnew::before,.lnew::after{content:"";flex:1;height:1px;background:var(--line)}.lnew-b{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.kg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.kg button{min-height:48px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;line-height:1.4}.kg button.on{border-color:var(--g);background:var(--gs);color:var(--g);box-shadow:inset 0 0 0 1px var(--g)}.kg button:last-child:nth-child(odd){grid-column:1/-1}.att-opt>summary{cursor:pointer;font-weight:700;color:var(--ink)}.att-opt .opt{font-weight:400;color:var(--mu)}.rec-copy{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding-block:8px}.rec-copy small{display:block;flex-basis:100%;text-align:center}.rec-copy .btn{max-width:100%;height:auto;min-height:42px;white-space:normal}button.stat{font:inherit;color:inherit;cursor:pointer;text-align:inherit;width:100%}</style><link rel="stylesheet" href="brand/ui.css?v=3"><link rel="stylesheet" href="brand/portal-clean.css?v=3"><link rel="stylesheet" href="portal-nav.css?v=3"><link rel="stylesheet" href="portal-cal.css?v=4"><link rel="stylesheet" href="portal-home.css?v=8"></head><body>
 <header class="bar"><div class="bar-in"><button type="button" class="bk" id="bk" hidden></button><img class="mark" src="brand/bawaba-192.png" alt="" width="38" height="38" style="object-fit:cover"><div class="bar-t"><b>بوابة إنجاز</b><small id="cm">قسم الجاليات ورعاية المهتدين وطلبة البعوث</small></div><button type="button" class="lg" id="lgb" data-lgsheet aria-label="Language"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg></button><button type="button" class="av" id="av" hidden data-tab="me"></button><button type="button" class="btn ghost sm" id="pc-switch" data-account-switch hidden></button></div></header>
 <main class="w" id="app"><div class="spin">جارٍ التحميل…</div></main>
 <nav class="tabs" id="tabs"></nav>
@@ -266,7 +266,7 @@ return t=>String(t).replace(re,(all,pre,num,w,adj,off,str)=>{const[s,two,pl,fem]
 /* JL-ARN-END */
 function _t(s,...a){s=String(s??"");if(!a.length&&s.startsWith("موافقتك سارية حتى")){const m=/^موافقتك سارية حتى (\S+)\. يفتح التجديد في ([\d/]+)/.exec(s);if(m)return _t(RN_WHY,m[1],m[2])}let r=(LG!=="ar"&&DICT[s])||s;a.forEach((v,i)=>{r=r.split("{"+i+"}").join(v)});return LG==="ar"&&a.length?ARN(r):r}
 const SEP=()=>LGI()[3]?"، ":", ";
-async function langLoad(c){if(c==="ar"){DICT={};return true}try{const r=await fetch("portal-i18n/"+c+".json?v=65");if(!r.ok)throw 0;DICT=await r.json();return true}catch(_){DICT={};return false}}
+async function langLoad(c){if(c==="ar"){DICT={};return true}try{const r=await fetch("portal-i18n/"+c+".json?v=66");if(!r.ok)throw 0;DICT=await r.json();return true}catch(_){DICT={};return false}}
 function langApply(){const L=LGI(),h=document.documentElement;h.lang=L[0];h.dir=L[3]?"rtl":"ltr";const bt=document.querySelector(".bar-t b");if(bt)bt.textContent=_t("بوابة إنجاز");document.title=_t("بوابة إنجاز")+" · "+_t("قسم الجاليات");const lb=$("lgb");if(lb){let n=lb.querySelector("span");if(!n){n=document.createElement("span");n.setAttribute("data-notr","");lb.appendChild(n)}n.textContent=L[1];lb.classList.add("named")}if(!S_){const cm=$("cm");if(cm)cm.textContent=_t("قسم الجاليات ورعاية المهتدين وطلبة البعوث")}}
 async function langInit(){const c=LS.g("lang");if(c&&c!=="ar"&&UI_LANGS.some(x=>x[0]===c)){if(await langLoad(c))LG=c}langApply();trObserve()}
 async function setLang(c){const sh0=$("lg-sh");if(sh0)sh0.remove();if(c===LG)return;document.body.style.cursor="progress";const ok=await langLoad(c);LG=ok?c:"ar";LS.s("lang",LG==="ar"?"":LG);document.body.style.cursor="";langApply();if(S_&&I){draw()}else if(S_){}else login()}
@@ -531,7 +531,7 @@ function vSermL(){sermLoad();
  field(LREQ?"اسم المحاضر":"اسم الخطيب",'<input id="sk" value="'+e(LREQ?"":LS.g("sk"))+'">')+'<div class="g2">'+field("المسجد",'<input id="sm" data-pkl="sm" autocomplete="off" placeholder="'+e(_t("ابحث عن المسجد"))+'">'+pickL("sm",(I.mosques||[]).map(m=>m.name),"",1))+(LREQ?'<input type="hidden" id="sf" value="'+kwToday()+'">':field("الجمعة",'<select id="sf">'+fridays().map(d=>'<option value="'+iso(d)+'">'+fd(iso(d))+'</option>').join("")+'</select>'))+'</div>'+
  field(LREQ?"لغة الدرس":"لغة الخطبة",'<select id="sl">'+LANGS.map(l=>'<option'+(LS.g("sl")===l?" selected":"")+'>'+l+'</option>').join("")+'</select>')+errBox("ers")+'<button class="btn p" type="submit">'+(LREQ?"إرسال الدرس للقسم":"إرسال الخطبة للقسم")+'</button></form>'+
  sermSent()}
-async function upAudio(blob,secs,started){const o=REC||{};REC={url:URL.createObjectURL(blob),secs:secs||0,started,ticket:o.ticket,closes:o.closes,mosque:o.mosque,khatib:o.khatib,act:o.act,kind:o.kind,offline:o.offline,wall:o.wall,geo:o.geo,live:o.live,blob};if(o.offline||!navigator.onLine)return qKeep(blob,REC);draw();
+async function upAudio(blob,secs,started){const o=REC||{};if(S_&&blob.size)REC_COPY={session:S_,blob,started,video:null,busy:false};REC={url:URL.createObjectURL(blob),secs:secs||0,started,ticket:o.ticket,closes:o.closes,mosque:o.mosque,khatib:o.khatib,act:o.act,kind:o.kind,offline:o.offline,wall:o.wall,geo:o.geo,live:o.live,blob};if(o.offline||!navigator.onLine)return qKeep(blob,REC);draw();
  try{const type=(blob.type||"audio/webm").split(";")[0];const r=await netT(fetch(FN,{method:"POST",headers:{"Content-Type":"application/json",apikey:K,Authorization:"Bearer "+K},body:JSON.stringify({s:S_,type,size:blob.size})}).then(r=>r.json()),20000);if(!r.ok)throw new Error(r.msg);
   const up=await fetch(r.url,{method:"PUT",headers:{"Content-Type":type},body:await blob.arrayBuffer()});if(!up.ok)throw new Error("تعذّر رفع التسجيل");REC.path=r.path}catch(x){if(x instanceof TypeError||!navigator.onLine)return qKeep(blob,REC);REC=null;say(x.message||"تعذّر رفع التسجيل")}if(tab==="msg"){const y=scrollY;draw();scrollTo(0,y)}}
 
@@ -561,7 +561,7 @@ async function syncQ(){if(QBUSY||!S_||!navigator.onLine)return;QBUSY=true;let n=
 function qBox(){const offB=navigator.onLine?"":'<div class="wbox off" style="margin-bottom:10px"><div><b>'+_t("أنت دون اتصال بالإنترنت")+'</b><span>'+_t("يمكنك التسجيل، ويُحفظ مع وقته ويُرسل تلقائيًا عند عودة الاتصال. لا يمكن إرفاق ملفات.")+'</span></div></div>';if(!QL.length)return offB+'<p class="note" style="margin:0 0 10px">'+_t("لا يوجد إنترنت؟ سجّل كالمعتاد، ويُحفظ التسجيل على جوالك ويُرسل تلقائيًا عند عودة الاتصال.")+'</p>';
  const ok=QL.filter(x=>!x.bad);return offB+'<div class="card pad" style="margin-bottom:12px">'+(ok.length?'<div class="tx" style="display:flex;flex-direction:column;gap:4px"><b>'+_t("{0} تسجيل محفوظ على جوالك بانتظار الإنترنت",ok.length)+'</b><span>'+_t("يُرسل تلقائيًا عند عودة الاتصال. لا تمسح بيانات المتصفح.")+'</span>'+ok.map(x=>'<span class="sub qrow">'+_t(x.kind==="lesson"?"درس":"خطبة")+" · "+fd(x.started)+" · "+t12(x.started)+" · "+mmss(x.secs||0)+(x.hold?' · '+_t("استُعيد بعد إغلاق الصفحة"):'')+' <button type="button" class="link" data-qplay="'+e(x.id)+'">'+_t("استماع")+'</button> <button type="button" class="link dz" data-qdel="'+e(x.id)+'">'+_t("حذف")+'</button></span>').join("")+'</div><button type="button" class="btn s" data-qsync style="margin-top:8px">'+_t("إرسال الآن")+'</button>':'')+
  QL.filter(x=>x.bad).map(x=>'<div class="rep" style="margin-top:8px"><b>'+e(x.khatib)+' · '+e(x.mosque||"")+'</b><span>'+e(_t(x.bad))+'</span><div class="rep-a"><button type="button" class="link" data-qsync>'+_t("إعادة المحاولة")+'</button><button type="button" class="link dz" data-qdel="'+e(x.id)+'">'+_t("حذف")+'</button></div></div>').join("")+'</div>'}
-const _vSerm=vSerm;vSerm=function(){return qBox()+_vSerm()};
+const _vSerm=vSerm;vSerm=function(){return qBox()+(!REC?.url?recSavePanel():"")+_vSerm()};
 addEventListener("online",()=>{syncQ()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncQ()});
 /* إلغاء التسجيل أثناءه أو حذف تسجيل محفوظ: ضغطتان للتأكيد، ولا يُرسل شيء للقسم */
 const arm2=(a,txt)=>{if(a.dataset.armed)return true;a.dataset.armed="1";const o=a.textContent;a.textContent=txt;setTimeout(()=>{if(a.isConnected){delete a.dataset.armed;a.textContent=o}},4000);return false};
@@ -583,7 +583,7 @@ async function recToggle(){if(REC&&REC.on){REC.mr.stop();return}
   try{if(OFF)throw new TypeError("off");TK=await netT(rpc("portal_sermon_start",{p_s:S_,p:{mosque:SM}}),9000)}catch(x){if(!isNet(x))return err(x.message||"تعذّر بدء التسجيل","ers");TK=null;OFF=true}if(!OFF&&(!TK||!TK.ok)){TK=null;OFF=true}if(!OFF){WOFF=new Date(TK.now)-Date.now();ancSet(TK.now)}}
  try{try{if(navigator.audioSession)navigator.audioSession.type="play-and-record"}catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ }const st=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
   const mt=["audio/mp4;codecs=mp4a.40.2","audio/mp4","audio/webm;codecs=opus","audio/webm"].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||"";
-  const mr=new MediaRecorder(st,mt?{mimeType:mt,audioBitsPerSecond:64000}:{audioBitsPerSecond:64000}),ch=[];REC={on:true,mr,secs:0,started:new Date(trueNow()).toISOString(),ticket:TK&&TK.ticket,closes:TK&&new Date(TK.closes),mosque:SM,khatib:SK,act:LA,kind:LA?"lesson":"sermon",offline:OFF&&!LREQ};const t0=Date.now();
+  const mr=new MediaRecorder(st,mt?{mimeType:mt,audioBitsPerSecond:64000}:{audioBitsPerSecond:64000}),ch=[];REC_COPY=null;REC={on:true,mr,secs:0,started:new Date(trueNow()).toISOString(),ticket:TK&&TK.ticket,closes:TK&&new Date(TK.closes),mosque:SM,khatib:SK,act:LA,kind:LA?"lesson":"sermon",offline:OFF&&!LREQ};const t0=Date.now();
   REC.tm=setInterval(()=>{REC.secs=Math.round((Date.now()-t0)/1000);const x=$("ov-t");if(x)x.textContent=mmss(REC.secs);if((REC.secs>=REC_MAX||(REC.closes&&snow()>=REC.closes))&&mr.state==="recording")mr.stop()},1000);
   const tr=st.getAudioTracks()[0];let lastB=0,lowN=0;if(tr){tr.onmute=()=>recWarn(true);tr.onunmute=()=>recWarn(false);tr.onended=()=>{if(mr.state==="recording")mr.stop()}}
   mr.ondataavailable=ev=>{if(ev.data.size){ch.push(ev.data);liveAdd(ev.data,REC?REC.secs:0,mr.mimeType)}if(mr.state!=="recording")return;const n=Date.now(),dt=(n-(lastB||t0))/1000;lastB=n;if(dt>3){lowN=ev.data.size<dt*200?lowN+1:0;recWarn(!!(tr&&tr.muted)||lowN>1)}};
@@ -591,8 +591,55 @@ async function recToggle(){if(REC&&REC.on){REC.mr.stop();return}
   REC.live=liveStart(REC);geoStart();mr.start(5000);await wakeOn();recScreen();draw()}
  catch(x){REC=null;wakeOff();recScreen();say("لم يُسمح باستخدام الميكروفون. فعّله من إعدادات المتصفح.")}}
 /* v389: بعد الإيقاف يستمع لتسجيله ويتراجع عنه قبل الإرسال؛ لا يصل القسم شيء قبل «إرسال» */
-const recUndo=()=>'<span class="note">'+_t("استمع إليه أولًا. لم يصل القسم بعد.")+'</span><button type="button" class="btn ghost sm" data-recclear>'+_t("تراجع وسجّل من جديد")+'</button>';
-document.addEventListener("click",ev=>{const a=ev.target.closest("[data-recclear]");if(!a)return;ev.preventDefault();ev.stopPropagation();if(!arm2(a,_t("اضغط مرة ثانية للتراجع")))return;if(REC&&REC.url)URL.revokeObjectURL(REC.url);if(REC)liveDrop(REC.live);REC=null;const y=scrollY;draw();scrollTo(0,y)},true);
+/* نسخة من الميكروفون لهذه الجلسة؛ لا قراءة من الألبوم ولا تغيير في إرسال التسجيل. */
+let REC_COPY=null;
+function recCopyCurrent(){return S_&&REC_COPY?.session===S_?REC_COPY:null}
+function recSavePanel(){
+ const c=recCopyCurrent();if(!c||REC?.on)return "";
+ const shares=typeof navigator.share==="function"&&typeof navigator.canShare==="function";
+ const mp4=c.blob.type.split(";")[0]==="audio/mp4", b=(a,k,disabled=false)=>'<button type="button" class="btn s sm" data-rec-copy="'+a+'"'+(disabled?' disabled':'')+'>'+_t(k)+'</button>';
+ return '<div class="rec-copy" aria-label="'+e(_t("حفظ في الملفات"))+'">'+b("file","حفظ في الملفات")+(shares?b("share","مشاركة الصوت"):"")+(mp4?c.video?b("album",shares?"حفظ الفيديو في الألبوم":"تنزيل الفيديو"):b("prepare",c.busy?"جارٍ تجهيز الفيديو…":"تجهيز فيديو للألبوم",c.busy):"")+(c.video&&shares?'<small class="sub">'+_t("من قائمة المشاركة اختر حفظ الفيديو.")+'</small>':"")+'</div>';
+}
+function recCopyFile(c,video){
+ const t=c.blob.type.split(";")[0]||"audio/webm",isMp4=t==="audio/mp4", dt=Date.parse(c.started);
+ const time=new Date(Number.isFinite(dt)?dt:Date.now()).toISOString().slice(0,19).replace(/[:T]/g,"-");
+ return new File([video?c.video:c.blob],"injaz-"+time+"."+(video?"mp4":isMp4?"m4a":"webm"),{type:video?"video/mp4":t});
+}
+function recDownload(f){
+ const href=URL.createObjectURL(f), a=document.createElement("a");
+ a.href=href;a.download=f.name;a.hidden=true;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(href),60000);
+}
+function recRefreshPanel(){
+ const panel=document.querySelector(".rec-copy");
+ if(panel&&recCopyCurrent())panel.outerHTML=recSavePanel();
+}
+async function recCopyAction(action){
+ const c=recCopyCurrent();if(!c||REC?.on)return;
+ if(action==="prepare"){
+  if(c.busy||c.video||c.blob.type.split(";")[0]!=="audio/mp4")return;
+  c.busy=true;recRefreshPanel();
+  try{
+   const {forAlbum}=await import("./brand/recording-export/album.mjs?v=1");
+   const f=await forAlbum(c.blob,()=>recCopyCurrent()===c);
+   if(recCopyCurrent()===c)c.video=f;
+  }catch(_){if(recCopyCurrent()===c)say("تعذّر تجهيز الفيديو. احفظ الصوت في الملفات.")}
+  finally{c.busy=false;if(recCopyCurrent()===c){recRefreshPanel();document.querySelector('[data-rec-copy="album"]')?.focus()}}
+  return;
+ }
+ if(action==="album"&&!c.video)return;
+ const f=recCopyFile(c,action==="album"), data={files:[f]};
+ if(action!=="file")try{
+  if(typeof navigator.share==="function"&&navigator.canShare?.(data)){await navigator.share(data);return}
+ }catch(x){if(x?.name==="AbortError"||recCopyCurrent()!==c)return}
+ if(recCopyCurrent()===c)recDownload(f);
+}
+document.addEventListener("click",ev=>{
+ const b=ev.target.closest("[data-rec-copy]");if(!b)return;
+ ev.preventDefault();ev.stopPropagation();void recCopyAction(b.dataset.recCopy);
+},true);
+const recUndo=()=>recSavePanel()+'<span class="note">'+_t("استمع إليه أولًا. لم يصل القسم بعد.")+'</span><button type="button" class="btn ghost sm" data-recclear>'+_t("تراجع وسجّل من جديد")+'</button>';
+document.addEventListener("click",ev=>{const a=ev.target.closest("[data-recclear]");if(!a)return;ev.preventDefault();ev.stopPropagation();if(!arm2(a,_t("اضغط مرة ثانية للتراجع")))return;if(REC&&REC.url)URL.revokeObjectURL(REC.url);if(REC)liveDrop(REC.live);REC=null;REC_COPY=null;const y=scrollY;draw();scrollTo(0,y)},true);
 function vMsg(){if(RO())return roBanner()+vSerm();if(SH())return vSerm();if(sub.msg==="rep")sub.msg="ask";/* v409: تقرير الخطبة أُلغي بأمر يوسف 17/12/2026 */if(NOFRI()&&sub.msg==="serm")sub.msg="ask";const s=sub.msg,R=(I.requests||[]).filter(q=>q.kind==="استفسار");
 let h='<div class="seg" style="margin-bottom:14px">'+[["ask","مراسلة"],["serm","التسجيل"],["circ","التعاميم"]].filter(([k])=>k!=="serm"||!NOFRI()).map(([k,t])=>'<button type="button" data-sub="'+k+'" class="'+(s===k?"on":"")+'">'+t+'</button>').join("")+'</div>';
 if(s==="ask")h+='<form data-form="ask" class="card pad">'+field("رسالتك",'<textarea id="nt" rows="4" placeholder="استفسار أو طلب، ويصلك الرد هنا"></textarea>')+attBox()+errBox("er")+'<button class="btn p" type="submit">إرسال</button></form>'+(R.length?'<div class="sec"><h2>رسائلي وردود القسم</h2></div><div class="card list">'+R.map(reqRow).join("")+'</div>':'')+'<div style="height:12px"></div>'+waCard();
@@ -631,7 +678,7 @@ if(s==="ap"){const P=I.approvals||[];h+=P.length?'<div class="card list">'+P.map
 return h}
 
 let FXK="";function draw(x){nav();const app=$("app");const k=tab+"|"+(x?String(x).slice(0,60):sub[tab]||"");if(k!==FXK){FXK=k;app.classList.remove("fx");void app.offsetWidth;app.classList.add("fx");clearTimeout(app._fx);app._fx=setTimeout(()=>app.classList.remove("fx"),700)}app.innerHTML=x||(RO()?vMsg():tab==="home"?vHome():tab==="new"?vNew():tab==="acts"?vActs():tab==="msg"?vMsg():vMe());staleShow();window.scrollTo(0,0)}
-function done(no,t,d){FILES=[];draw('<div class="card ok-box">'+okIc+'<h2>'+t+'</h2>'+(no?'<span class="no">'+_t("رقم الطلب {0}",rqn(no))+'</span>':'')+'<p>'+(d||"تتابع حالة الطلب وردّ القسم من الرئيسية.")+'</p><button class="btn s" data-tab="home" style="max-width:220px">العودة للرئيسية</button></div>');reload()}
+function done(no,t,d,saveLocal=false){FILES=[];draw('<div class="card ok-box">'+okIc+'<h2>'+t+'</h2>'+(no?'<span class="no">'+_t("رقم الطلب {0}",rqn(no))+'</span>':'')+'<p>'+(d||"تتابع حالة الطلب وردّ القسم من الرئيسية.")+'</p>'+(saveLocal?recSavePanel():"")+'<button class="btn s" data-tab="home" style="max-width:220px">العودة للرئيسية</button></div>');reload()}
 /* نسخة محفوظة في الجهاز (بلا إنترنت) لا تعرض تصريحًا انتهى بعد حفظها */
 function liveI(j){if(!j)return j;const t=kwToday(),ok=p=>!p.until||String(p.until)>=t;if(Array.isArray(j.permits))j.permits=j.permits.filter(ok);(j.requests||[]).forEach(q=>{if(Array.isArray(q.permits))q.permits=q.permits.filter(ok)});return j}
 async function reload(){try{const j=await rpc("portal_me",{p_s:S_});if(j.ok)I=liveI(j);staleOk("me")}catch(x){staleSet("me",x,()=>{reload().then(()=>{const y=scrollY;draw();scrollTo(0,y)})})}}
@@ -680,7 +727,7 @@ if(F==="sh"){const c=v("sh-c").replace(/\D/g,""),pin=v("sh-k");$("er").hidden=tr
  busy(1);try{const r=await rpc("portal_self_signup",{p:{kind:"sheikh",name:v("sh-n"),comm:v("sh-m"),lang:v("sh-l"),civil:c,phone:v("sh-p"),pin}});if(!r.ok){busy(0);return err(r.msg,"er2")}LS.s("civ",c);/* v381: من تطابق بياناته سجل القسم يُفتح حسابه فورًا فيدخل مباشرة */if(r.pending===false){const s=await rpc("portal_signin",{p_civil:c,p_pin:pin});if(s&&s.ok&&s.list&&s.list.length===1)return enter(s.list[0].s);mode="in";return login("تم إنشاء حسابك، سجّل الدخول",{civil:c})}sgKeep(r);mode="shok";login()}catch(x){busy(0);err(x.message,"er2")}return}
 if(F==="email"){busy(1);try{const r=await rpc("portal_me_email",{p_s:S_,p_email:v("em")});if(r.ok===false){busy(0);return err(r.msg,"ere")}I.me.email=v("em").toLowerCase();done(null,"حُفظ البريد الإلكتروني","سيصلك عليه ما يرسله القسم مستقبلًا.")}catch(x){busy(0);err(x.message,"ere")}return}
 if(F==="serm"){if(REC&&REC.on)return err("أوقف التسجيل أولًا","ers");if(!REC||!REC.path)return err("سجّل الخطبة أولًا","ers");if(!LREQ&&!REC.ticket)return err(SMODE==="lesson"?"سجّل الدرس في يومه":"سجّل الخطبة وقت الصلاة","ers");if(!v("sk"))return err(LREQ||SMODE==="lesson"?"اكتب اسم المحاضر":"اكتب اسم الخطيب","ers");LS.s("sk",v("sk"));LS.s("sl",v("sl"));busy(1);
- try{const r=await rpc("portal_me_sermon",{p_s:S_,p:{ticket:REC.ticket||null,path:REC.path,live:"1",kind:LREQ?"lesson":(REC.kind||"sermon"),req_id:LREQ?LREQ.id:null,recorded_at:REC.started,secs:REC.secs||null,wall:REC.wall||REC.secs||null,khatib:v("sk"),mosque:REC.mosque||v("sm"),fri:LREQ?v("sf"):(WIN&&WIN.fri)||v("sf"),lang:v("sl"),geo:geoFor(REC)}});if(r.ok===false){busy(0);return err(r.msg,"ers")}const wasL=!!LREQ||(REC&&REC.kind==="lesson");if(REC)liveDrop(REC.live);REC=null;SERMS=null;WIN=null;LREQ=null;HX=null;done(null,wasL?"وصل تسجيل الدرس للقسم":"وصلت الخطبة للقسم","جزاك الله خيرًا. يطّلع عليها القسم مترجمة.")}catch(x){busy(0);if(isNet(x)&&REC&&REC.blob){REC.khatib=v("sk")||REC.khatib;return qKeep(REC.blob,REC)}err(x.message,"ers")}return}
+ try{const r=await rpc("portal_me_sermon",{p_s:S_,p:{ticket:REC.ticket||null,path:REC.path,live:"1",kind:LREQ?"lesson":(REC.kind||"sermon"),req_id:LREQ?LREQ.id:null,recorded_at:REC.started,secs:REC.secs||null,wall:REC.wall||REC.secs||null,khatib:v("sk"),mosque:REC.mosque||v("sm"),fri:LREQ?v("sf"):(WIN&&WIN.fri)||v("sf"),lang:v("sl"),geo:geoFor(REC)}});if(r.ok===false){busy(0);return err(r.msg,"ers")}const wasL=!!LREQ||(REC&&REC.kind==="lesson");if(REC)liveDrop(REC.live);REC=null;SERMS=null;WIN=null;LREQ=null;HX=null;done(null,wasL?"وصل تسجيل الدرس للقسم":"وصلت الخطبة للقسم","جزاك الله خيرًا. يطّلع عليها القسم مترجمة.",true)}catch(x){busy(0);if(isNet(x)&&REC&&REC.blob){REC.khatib=v("sk")||REC.khatib;return qKeep(REC.blob,REC)}err(x.message,"ers")}return}
 if(F==="dep"){busy(1);try{const r=await rpc("portal_me_deputy",{p_s:S_,p_name:v("dn"),p_civil:v("dc"),p_phone:v("dp")});if(r.ok===false){busy(0);return err(r.msg,"erd")}await reload();draw()}catch(x){busy(0);err(x.message,"erd")}return}
 if(F==="pin"){if(v("pn").length<4)return err("الرمز السري من 4 إلى 8 أرقام","erp");if(pinWeak(v("pn")))return err("هذا الرقم سهل التخمين، اختر رقمًا آخر","erp");busy(1);try{const r=await rpc("portal_me_pin",{p_s:S_,p_old:v("po"),p_new:v("pn")});if(r.ok===false){busy(0);return err(r.msg,"erp")}done(null,"تم تغيير الرمز السري","استخدم الرمز الجديد في الدخول القادم.")}catch(x){busy(0);err(x.message,"erp")}return}
 if(F==="hall"){const h=(document.querySelector('input[name="hl"]:checked')||{}).value,d=v("hd"),f=v("hf"),t=v("ht"),n=v("hn");if(!d)return err("اختر التاريخ","erh");if(d<hallMin())return err("قدّم الطلب قبل موعد النشاط بيومين على الأقل","erh");if(!f||!t||t<=f)return err("وقت النهاية بعد وقت البداية","erh");if(!n)return err("اكتب عنوان النشاط","erh");return send("portal_me_hall",{hall:h,day:d,from:f,to:t,title:n,type:v("hy"),people:v("hp"),notes:v("nt")},"تم إرسال طلب الحجز",1,"يراجع القسم الطلب ويرد عليك. لا تُحجز القاعة إلا بعد التأكيد.","erh")}
@@ -754,7 +801,7 @@ function chooseSavedRecorder(t,j){
   if(box){box.parentElement.prepend(box);box.innerHTML='<div class="card pad"><div class="tx"><b><bdi>'+e(j.me?.name||"")+'</bdi></b><span class="sub">'+_t("هذا الحساب للتسجيل فقط، ويصل تسجيلك للقسم باسمك.")+'</span></div><button type="button" class="btn s" data-resume-recorder>'+_t("متابعة بحساب التسجيل")+'</button></div>';}
 }
 async function enter(t,restoring=false){
- const seq=++ENTER_SEQ;RESUME_REC=null;staleOk("comms");S_=t;I=null;tab="home";WIN=null;WINF=0;team=[];acts=[{}];SERMS=null;HX=null;LREQ=null;
+ const seq=++ENTER_SEQ;RESUME_REC=null;REC_COPY=null;staleOk("comms");S_=t;I=null;tab="home";WIN=null;WINF=0;team=[];acts=[{}];SERMS=null;HX=null;LREQ=null;
  $("av").hidden=true;$("pc-switch").hidden=true;$("cm").textContent="قسم الجاليات";$("tabs").innerHTML="";$("app").innerHTML='<div class="spin">جارٍ التحميل…</div>';
  try{
   let j;
@@ -770,7 +817,7 @@ async function enter(t,restoring=false){
  }catch(x){if(seq!==ENTER_SEQ)return;S_="";I=null;LS.s("s","");const rec=mode==="rec"||recH;if(!isNet(x))LS.out();mode=rec?"rec":"in";login(x.message)}
 }
 function logout(switching=false){
- const t=S_||RESUME_REC?.token,ra=RA();++ENTER_SEQ;RESUME_REC=null;S_="";LS.s("s","");LS.out();
+ const t=S_||RESUME_REC?.token,ra=RA();++ENTER_SEQ;RESUME_REC=null;REC_COPY=null;S_="";LS.s("s","");LS.out();
  if(t)rpc("portal_logout",{p_s:t}).catch(()=>{});
  mode=ra&&!switching?"rec":"in";if(ra)RCN=false;I=null;login();
 }

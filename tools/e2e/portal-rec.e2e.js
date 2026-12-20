@@ -3,12 +3,12 @@
 const path = require("node:path"), http = require("node:http"), fs = require("node:fs");
 const { chromium } = require(process.env.PW || "/opt/npm-tools/node_modules/playwright");
 const ROOT = path.join(__dirname, "..", ".."), SHOTS = process.env.SHOTS || ""; if (SHOTS) fs.mkdirSync(SHOTS, { recursive:true });
-const TYPES = { ".html":"text/html", ".js":"text/javascript", ".css":"text/css", ".json":"application/json", ".png":"image/png" };
+const TYPES = { ".html":"text/html", ".js":"text/javascript", ".mjs":"text/javascript", ".css":"text/css", ".json":"application/json", ".png":"image/png" };
 const ME = { ok:true, comm:"الهندية", dept:"com_m", me:{ id:"a1", name:"خطيب تجريبي", role:"شيخ", civil:"", phone:"" }, mosques:[{ name:"مسجد الاختبار" }], acts:[], team:[], permits:[], sermons:[], requests:[], news:[] };
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]).replace(/^\/+/, "") || "portal.html"); fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type":TYPES[path.extname(f)] || "application/octet-stream" }); r.end(b); }); }).listen(0);
   await new Promise(r => srv.on("listening", r)); const base = `http://localhost:${srv.address().port}`, fail = [], sent = [], ups = [];
-  const b = await chromium.launch({ args:["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
+  const b = await chromium.launch({ ...(process.env.CHROMIUM_EXEC ? {executablePath:process.env.CHROMIUM_EXEC} : {}), args:["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
   const ctx = await b.newContext({ viewport:{ width:390, height:844 }, permissions:["microphone"], locale:"ar", serviceWorkers:"block" }), p = await ctx.newPage();
   p.on("pageerror", e => fail.push("JS: " + e.message)); const says = []; p.on("dialog", d => { says.push(d.message()); d.accept(); });
   await ctx.route(/supabase\.co|jsdelivr|cdnjs|googleapis|gstatic/, async rt => { const q = rt.request(), u = q.url(), fn = (/\/rpc\/(\w+)/.exec(u) || [])[1]; let body = {};
@@ -37,5 +37,26 @@ const ME = { ok:true, comm:"الهندية", dept:"com_m", me:{ id:"a1", name:"�
   /* 3) انقطاع الصوت: ملف صغير مقابل عدّاد طويل ⇒ المدة الحقيقية تُرسل مع مدة العدّاد */
   await show(); await fill(); await p.evaluate(() => recToggle()); await p.waitForTimeout(2300); await p.evaluate(() => { REC.mr.pause(); clearInterval(REC.tm); REC.secs = 120; }); await p.evaluate(() => recToggle()); await p.waitForTimeout(5000);
   const rc = await p.evaluate(() => REC && ({ secs:REC.secs, wall:REC.wall, path:REC.path })); if (!rc || rc.wall !== 120 || !(rc.secs >= 1 && rc.secs <= 5) || !rc.path) fail.push("المدة الحقيقية لم تُحسب: " + JSON.stringify(rc)); if (!says.some(x => /توقف الميكروفون/.test(x))) fail.push("لم يُنبَّه الخطيب لانقطاع الميكروفون");
+  /* النسخة المحلية لا تضيف رفعًا أو إرسالًا، وبعد تبديل الجلسة لا يظهر زرها. */
+  const [orig, d0, u0] = [await p.evaluate(()=>REC_COPY?.blob?.size||0),sent.length,ups.length];
+  if (orig > 0) {
+    const [d] = await Promise.all([p.waitForEvent("download"),p.locator('[data-rec-copy="file"]').click()]);
+    if (fs.statSync(await d.path()).size !== orig || !d.suggestedFilename().startsWith("injaz-")) fail.push("نسخة الصوت ليست التسجيل الأصلي");
+  } else fail.push("لا نسخة شخصية بعد التسجيل");
+  const fixture = fs.readFileSync(path.join(__dirname,"synthetic-voice.m4a")).toString("base64");
+  await p.evaluate(data => {
+    REC_COPY.blob=new Blob([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],{type:"audio/mp4"});
+    Object.defineProperty(navigator,"canShare",{configurable:true,value:()=>true});
+    Object.defineProperty(navigator,"share",{configurable:true,value:async (d)=>{window.__shared=d.files.map(f=>[f.name,f.type,f.size]);}});
+    recRefreshPanel();
+  }, fixture);
+  if(SHOTS) await p.locator(".rec-copy").screenshot({path:path.join(SHOTS,"save.png")});
+  await p.locator('[data-rec-copy="prepare"]').click();
+  await p.locator('[data-rec-copy="album"]').click();
+  if(!await p.evaluate(()=>window.__shared?.[0]?.[1]==="video/mp4"&&window.__shared[0][2]>0))fail.push("لم تُشارك نسخة الفيديو المحلية");
+  if(sent.length!==d0||ups.length!==u0)fail.push("حفظ النسخة أرسل بيانات إلى الخادم");
+  if(await p.locator('[data-form="serm"] input[type="file"]').count())fail.push("النموذج يقبل ملفات من الجهاز");
+  await p.evaluate(()=>{REC=null; logout(true);});
+  if(await p.locator("[data-rec-copy]").count())fail.push("بقيت النسخة بعد الخروج");
   await b.close(); srv.close(); if (fail.length) { console.error("FAIL portal-rec\n" + fail.join("\n")); process.exit(1); } console.log("PASS portal-rec: إعادة الإرسال، والتسجيل دون اتصال، وتنبيه انقطاع الميكروفون");
 })().catch(e => { console.error(e); process.exit(1); });
