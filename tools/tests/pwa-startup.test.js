@@ -1,8 +1,9 @@
 const {test}=require("node:test"),a=require("node:assert/strict"),vm=require("node:vm");
 const fs=require("node:fs"),crypto=require("node:crypto"),read=p=>fs.readFileSync(p,"utf8");
-const origin="https://enjaz.example", root=origin+"/", version="jaliyat-v598";
+const origin="https://enjaz.example",root=origin+"/",version=read("sw.js").match(/const C='(jaliyat-v\d+)'/)[1];
+const v=Number(version.slice(9)),older="jaliyat-v"+(v-2),previous="jaliyat-v"+(v-1);
 function worker({broken=false}={}){
- const H={},bins=new Map([["unrelated-app",new Map()],["jaliyat-v596",new Map()],["jaliyat-v597",new Map()]]),
+ const H={},bins=new Map([["unrelated-app",new Map()],[older,new Map()],[previous,new Map()]]),
    sw=read("sw.js"),calls=[], deleted=[]; let claims=0, skips=0;
  const key=k=>typeof k==="string"?k:k.url;
  const content=(body,ok=true)=>({ok,type:"basic",headers:{get:()=>""},clone(){return content(body,ok)},async text(){return body;}});
@@ -31,7 +32,7 @@ test("إقلاع التطبيق من نسخة كاملة، ولا يحل أي م
  a.match(await w.nav(root+"index.html"),/app\.js\?v=abc123/);
  a.equal(w.calls.filter(x=>x===root).length,1);
  await w.emit("activate");
- a.deepEqual(w.deleted,["jaliyat-v596"]); a.ok(w.bins.has("unrelated-app"));
+ a.deepEqual(w.deleted,[older]); a.ok(w.bins.has("unrelated-app"));
  a.equal(w.count().claims,1);
  await w.emit("message",{data:{type:"ACTIVATE_APP_UPDATE"},source:{url:root+"about/"}});
  a.equal(w.count().skips,0);

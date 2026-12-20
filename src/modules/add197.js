@@ -65,7 +65,7 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-ks
   if (D.ksort) { if (f.ksort === D.ksort) f.kdir = f.kdir < 0 ? 1 : -1; else { f.ksort = D.ksort; f.kdir = 1; } return render(); }
   if (D.kmiss !== undefined) { f.kmiss = f.kmiss ? "" : "1"; return render(); }
   if (D.kclr !== undefined) { f.kq = ""; S.focus = "kq"; return render(); }
-  if (D.kprint !== undefined) return printArea("#kh-sheet"); });
+  if (D.kprint !== undefined) return khOpenTablePdf(); });
 /* «البيانات الناقصة»: صف لكل مسجد جمعة ينقصه شيء، ويفتح «تعديل» نموذج الخطيب على الحقل الناقص */
 KH_REQ.forEach(c => { FX_K["kh_" + c] = { l:`${KH_L[c]} ناقص (خطب الجمعة)`, s:`${KH_L[c]} ناقص`, f:"k-" + c }; });
 const _fixRows197 = fixRows;
