@@ -41,7 +41,7 @@ async function rhXls(){ if (!rhGuard() || !finExportGuard("reward_history_xls"))
   XLSX.writeFile(wb, `كشوف-مكافآت-الخطباء-${RH.m}.xlsx`); }
 
 /* current month: approve the live sheet into the bank sheets (adds IBAN/bank from the register) */
-async function rhApprove(){ if(!aprHeadCurrent())return toast("الاعتماد النهائي لرئيس القسم المعيّن فقط."); const scope=aprScope(),[y,m]=srMonth(),ym=ymOf(y,m); if (!RH.loaded) await rhLoad(); if (!rhGuard()) return; const sheet = srSheet().filter(p => p.pid);
+async function rhApprove(){ if(!aprHeadCurrent())return toast("الاعتماد النهائي لرئيس القسم المعيّن أو مدير النظام فقط."); const scope=aprScope(),[y,m]=srMonth(),ym=ymOf(y,m); if (!RH.loaded) await rhLoad(); if (!rhGuard()) return; const sheet = srSheet().filter(p => p.pid);
   if (!sheet.length) return toast("لا توجد خطب مسجّلة بأرقام مدنية لهذا الشهر");
   const miss = sheet.filter(p => !RH.kb.get(String(p.pid))?.iban);
   if (miss.length && !(await uiConfirm(`${arCount(miss.length, "خطيب")} بلا آيبان مسجّل (${miss.slice(0, 4).map(p => p.name).join("، ")}${miss.length > 4 ? "…" : ""}).`, { title:"اعتماد الباقي الآن؟", ok:"اعتماد الباقي", tone:"warn" }))) return;
@@ -49,7 +49,7 @@ async function rhApprove(){ if(!aprHeadCurrent())return toast("الاعتماد 
   /* DATA-07: الاعتماد في الخادم (reward_approve): يتحقق من الآيبان مقابل سجل البنك، ويسجّل من اعتمد ومتى والنسخة، ويقفل الشهر، ويطابق مع الخطب */
   if(scope!==aprScope()||ym!==ymOf(...srMonth())||!aprHeadCurrent())return;
   if(!rows.length)return toast("لا يوجد مستحق مؤهل في الكشف.");
-  const { data:res, error } = await sb.rpc("reward_approve", { p_month:ym, p_rows:rows.map(({ month, source, bank, iban, ...x }) => x) }); if(error)return toast(error.code==="42501"?"الاعتماد النهائي لرئيس القسم المعيّن فقط.":"تعذّر اعتماد الكشف.");
+  const { data:res, error } = await sb.rpc("reward_approve", { p_month:ym, p_rows:rows.map(({ month, source, bank, iban, ...x }) => x) }); if(error)return toast(error.code==="42501"?"الاعتماد النهائي لرئيس القسم المعيّن أو مدير النظام فقط.":"تعذّر اعتماد الكشف.");
   if(!res || !(Number(res.rows)>0))return toast("لم يؤكد الخادم إقفال الكشف.");
   if(scope!==aprScope())return;
   await rhLoad(); if(scope!==aprScope())return; RH.m = ym; SR.tab = "hist"; render();

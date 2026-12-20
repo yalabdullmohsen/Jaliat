@@ -14,7 +14,7 @@ function ae354Html(r, m){
     ${open && !ok ? `<div class="check warn"><b>يلزم قبل الاعتماد</b><span>${esc(m.issues.join("؛ "))}</span></div>` : ""}<div class="sb353-fix"></div>
     ${open && warnDoc ? `<div class="check warn"><b>راجع المنسق</b><span>${esc("الموافقة " + m.doc + " مسجلة باسم: " + m.doc_comm)}</span></div>` : ""}
     ${open && m.permits ? `<div class="check warn"><b>للنشاط تصريح سارٍ بالبيانات الحالية</b><span>بعد الاعتماد راجع التصريح وأصدر بديلًا إن لزم</span></div>` : ""}
-    ${open && S.canWrite ? `<div class="rn2-act"><button type="button" class="btn btn-ok" data-ae354="ok">${m.ed === "stop" ? "اعتماد الإيقاف" : "اعتماد وتطبيق"}</button><button type="button" class="btn btn-ghost bad-t" data-ae354="no">رفض الطلب</button></div><span class="s">الاعتماد يطبّق المطلوب على النشاط في النظام مباشرة ويبلغ المنسق.</span>` : ""}</div>`; }
+    ${open && S.canWrite ? `<div class="rn2-act"><button type="button" class="btn btn-ok" data-ae354="ok" disabled>${m.ed === "stop" ? "اعتماد الإيقاف" : "اعتماد وتطبيق"}</button><button type="button" class="btn btn-ghost bad-t" data-ae354="no">رفض الطلب</button></div><span class="s">الاعتماد يطبّق المطلوب على النشاط في النظام مباشرة ويبلغ المنسق.</span>` : ""}</div>`; }
 function ae354Fix(r, m){ if (!SB353.open(r.status) || !S.canWrite) return "";
   const opt = (id, lab, L) => `<label class="fld"><span>${esc(lab)}</span><select class="f" id="${esc(id)}"><option value="">اختر</option>${L.map(x => `<option value="${esc(x[0])}">${esc(x[1])}</option>`).join("")}</select></label>`;
   if (m.need_comm) return opt("ae354-c", "المنسق الذي يتبع له النشاط", commNames.filter(c => c !== r.data?.comm).map(c => [c, c]));
@@ -25,11 +25,18 @@ const _reqForm354 = reqForm;
 reqForm = async function(id){ await _reqForm354(id); const r = S.reqs.find(x => x.id === id); if (S.form?.id !== id || !isEdit354(r)) return;
   const { data:m, error } = await sb.rpc("act_edit_preview", { p_req:id }); if (S.form?.id !== id) return; if (error || !m) return void logErr("add354:preview", error || new Error("بلا نتيجة"));
   const b = $(".drawer-b"); if (!b) return; b.querySelector(".ae354")?.remove(); b.insertAdjacentHTML("afterbegin", ae354Html(r, m)); b.querySelector(".ae354 .sb353-fix").innerHTML = ae354Fix(r, m); b.scrollTop = 0;
-  b.querySelector(".rq-done")?.setAttribute("hidden", ""); $("[data-rqapprove]")?.setAttribute("hidden", ""); };
-async function ae354Ok(r, t){ const c = $("#ae354-c"), m = $("#ae354-m"); if (c && !c.value) return toast("اختر المنسق الذي يتبع له النشاط"); if (m && !m.value) return toast("اختر المسجد من النظام");
+  b.querySelector(".rq-done")?.setAttribute("hidden", ""); $("[data-rqapprove]")?.setAttribute("hidden", "");
+  const t = b.querySelector('[data-ae354="ok"]');
+  if (t) try {
+    const p = await rqApprovalPolicy(r);
+    if (!t.isConnected || S.form?.id !== id) return;
+    t.disabled = p?.can_approve !== true;
+  } catch (e) { logErr("ae354:approval-policy", e); } };
+async function ae354Ok(r, t){ if (!(await rqApprovalAllowed(r)) || !t.isConnected || S.form?.id !== r.id) return; const c = $("#ae354-c"), m = $("#ae354-m"); if (c && !c.value) return toast("اختر المنسق الذي يتبع له النشاط"); if (m && !m.value) return toast("اختر المسجد من النظام");
   t.disabled = true; const { data, error } = await sb.rpc("act_edit_approve", { p_req:r.id, p_mosque:m?.value || null, p_comm:c?.value || null });
   if (error) { t.disabled = false; return toast(/[؀-ۿ]/.test(error.message || "") ? error.message : "تعذّر تطبيق التعديل، حاول مرة أخرى"); }
-  Object.assign(r, data?.req || { status:"معتمد" }); if (data?.act) { S.acts.set(data.act.id, data.act.data); derive(); }
+  if (!data?.req) { t.disabled = false; return toast("لم يُرجع الخادم حالة الطلب. أعد فتحه للتحقق."); }
+  Object.assign(r, data.req); if (data?.act) { S.acts.set(data.act.id, data.act.data); derive(); }
   closeDrawer(); render(); toast("✓ طُبّق على النشاط في النظام وأُبلغ المنسق"); }
 async function ae354No(r, t){ if (!t.dataset.sure) { t.dataset.sure = "1"; t.textContent = "اضغط مرة أخرى لتأكيد الرفض"; return; } t.disabled = true;
   const data = { ...r.data, reply:"نعتذر عن تنفيذ التعديل المطلوب على النشاط. للاستفسار راسلوا القسم من البوابة." };

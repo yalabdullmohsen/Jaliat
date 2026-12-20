@@ -32,7 +32,7 @@ const PROC_DEFS = {
     ends: [ { when: { f: "sc.status", in: ["rejected"] }, label: "رُفض الطلب وبقي السجل" } ],
     steps: [
       { id: "request", name: "طلب التصحيح بسبب مكتوب", role: "موظف الخطب", done: { f: "sc.id", ok: true }, open: ["sc"] },
-      { id: "decide", name: "قرار المدير", role: "المدير", human: true, sla: { key: "sc.decide", from: "sc.requested" },
+      { id: "decide", name: "قرار الاعتماد", role: "رئيس القسم أو مدير النظام", human: true, sla: { key: "sc.decide", from: "sc.requested" },
         done: { f: "sc.status", in: ["approved", "rejected"] }, open: ["sc"] } ] },
   booking: { title: "حجز قاعة", fallback: "view:halls",
     ends: [ { when: { f: "bk.status", in: ["ملغى"] }, label: "الحجز ملغى" } ],
@@ -44,9 +44,9 @@ const PROC_DEFS = {
     steps: [
       { id: "sheet", name: "تسجيل خطب الشهر", role: "موظف الخطب", sla: { key: "rewards.sheet", from: "ymEnd" },
         done: { any: [ { f: "approved", ok: true }, { f: "sermons", gt: 0 }, { f: "sermons", eq: null } ] }, open: ["view:rewards"] },
-      { id: "corr", name: "حسم طلبات التصحيح", role: "رئيس القسم", human: true,
+      { id: "corr", name: "حسم طلبات التصحيح", role: "رئيس القسم أو مدير النظام", human: true,
         done: { any: [ { f: "approved", ok: true }, { f: "pendingSC", eq: 0 } ] }, open: ["sc"] },
-      { id: "approve", name: "اعتماد الكشف (بشري فقط)", role: "رئيس القسم", human: true, sla: { key: "rewards.approve", from: "ymEnd" },
+      { id: "approve", name: "اعتماد الكشف (بشري فقط)", role: "رئيس القسم أو مدير النظام", human: true, sla: { key: "rewards.approve", from: "ymEnd" },
         done: { f: "approved", ok: true }, open: ["view:rewards"] } ] } };
 const pcGet = (o, p) => String(p).split(".").reduce((v, k) => v == null ? undefined : v[k], o);
 function pcCond(c, x){

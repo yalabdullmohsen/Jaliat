@@ -1,4 +1,4 @@
-/* اعتماد كشوف المكافآت النهائية لرئيس القسم المعين فقط. الخادم يحسم الصفة والشهر، بلا مسار مدير احتياطي. */
+/* اعتماد كشوف المكافآت برئيس القسم المعيّن أو مدير النظام؛ يكفي قرار واحد، والخادم يتحقق من الصفة والشهر. */
 /*APR-PURE*/
 function aprState(o){
   if (!o.loaded) return "none";
@@ -8,10 +8,10 @@ function aprState(o){
   return o.mon === true ? "approve" : "none";
 }
 function aprBtn(st){
-  if (st === "approve") return '<button class="btn btn-ok" type="button" data-rhapprove>اعتماد رئيس القسم وإقفال الكشف</button>';
+  if (st === "approve") return '<button class="btn btn-ok" type="button" data-rhapprove>اعتماد وإقفال الكشف</button>';
   if (st === "wait") return '<button class="btn" type="button" disabled aria-disabled="true" data-aprwait title="يُعتمد الكشف بعد انتهاء الشهر؛ الإعداد والمراجعة متاحان">الاعتماد بعد نهاية الشهر</button>';
   if (st === "closed") return '<span class="chip" data-aprclosed>لا اعتماد جديد لهذا الشهر (معتمد سابقًا أو تاريخي)</span>';
-  if (st === "review") return '<span class="chip" data-aprreview title="الاعتماد النهائي لرئيس القسم المعيّن">مراجعة الكشف</span>';
+  if (st === "review") return '<span class="chip" data-aprreview title="الاعتماد النهائي لرئيس القسم المعيّن أو مدير النظام">مراجعة الكشف</span>';
   return "";
 }
 const aprFrom = r => !r?.error && r?.data === true;
@@ -67,7 +67,7 @@ rhApprove = async function(){
   aprWorking=true;const scope=aprReset(),[y,m]=srMonth(),ym=ymOf(y,m);
   try{
     await aprLoad(true); if(scope!==aprScope()||ym!==ymOf(...srMonth()))return;
-    if (!aprHeadCurrent())return toast("الاعتماد النهائي لرئيس القسم المعيّن فقط.");
+    if (!aprHeadCurrent())return toast("الاعتماد النهائي لرئيس القسم المعيّن أو مدير النظام فقط.");
     if(ym>=TODAY.slice(0,7))return toast("الاعتماد بعد نهاية الشهر");
     await aprMonLoad(ym,true); if(scope!==aprScope()||ym!==ymOf(...srMonth()))return;
     if(aprNow()==="closed")return toast("لا اعتماد جديد لهذا الشهر: معتمد سابقًا أو تاريخي");

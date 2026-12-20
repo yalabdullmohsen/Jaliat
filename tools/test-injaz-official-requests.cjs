@@ -1,0 +1,47 @@
+const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const vm=require('node:vm');
+const {PGlite}=require(process.env.PGLITE_MODULE || '@electric-sql/pglite');
+const root=path.resolve(__dirname,'..');
+const migration=fs.readFileSync(path.join(root,'docs','migrations','2026-12-20_injaz_official_requests.sql'),'utf8');
+for (const name of ['add11','add332','add336','add353','add354']) new vm.Script(fs.readFileSync(path.join(root,'src','modules',name+'.js'),'utf8'),{filename:name+'.js'});
+(async()=>{const db=new PGlite(); await db.exec(`
+create schema private; create schema auth; create role anon; create role authenticated;
+create table requests(id uuid primary key, dept text not null, status text, data jsonb default '{}', updated_at timestamptz);
+create table acts(id text primary key, dept text, data jsonb); create table refs(id text primary key,data jsonb);
+create table private.act_edit_log(req_id uuid,act_id text,before jsonb,after jsonb,doc_before text,by uuid);
+create table private.subst_civil(req_id uuid primary key,cid text,by_staff boolean,at timestamptz);
+create function auth.uid() returns uuid language sql as 'select ''aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa''::uuid';
+create function public.cur_dept() returns text language sql as 'select current_setting(''x.dept'',true)';
+create function public.dept_ok(text) returns boolean language sql as 'select $1=public.cur_dept()';
+create function public.perm_area_can(text,text) returns boolean language sql as 'select current_setting(''x.actor'',true) <> ''noedit'' and not ($1=''acts'' and current_setting(''x.actor'',true)=''noacts'') and not ($1=''sermons'' and current_setting(''x.actor'',true)=''nosermons'')';
+create function public.pa_family(text) returns text language sql as 'select $1';
+create function private.injaz_can_officially_approve(text) returns boolean language sql as 'select public.dept_ok($1) and (current_setting(''x.actor'',true) = ''owner'' or ($1=''com_m'' and current_setting(''x.actor'',true) in (''head'',''noacts'',''nosermons'')))';
+create function private.req_staff(uuid,text[]) returns requests language sql as 'select r from requests r where r.id=$1';
+create function private.subst_staff(uuid) returns requests language sql as 'select r from requests r where r.id=$1';
+create function private.act_edit_match(requests) returns jsonb language sql as 'select jsonb_build_object(''act'',$1.data->>''act_ref'',''patch'',''{"status":"ملغى"}''::jsonb,''issues'',''[]''::jsonb)';
+insert into acts values ('a','nohead','{"status":"مجدول"}'),('b','com_m','{"status":"مجدول"}'),('c','nohead','{"status":"مجدول"}');
+insert into requests select c, dept,'جديد',jsonb_build_object('kind','إيقاف','act_ref',a,'src','portal'),null from (values ('00000000-0000-0000-0000-000000000001'::uuid,'nohead','a'),('00000000-0000-0000-0000-000000000002'::uuid,'com_m','b'),('00000000-0000-0000-0000-000000000003'::uuid,'nohead','c'),('00000000-0000-0000-0000-000000000004'::uuid,'nohead','b')) r(c,dept,a);
+`);await db.exec(migration);
+
+const id=n=>"'00000000-0000-0000-0000-00000000000"+n+"'";
+const rpc=n=>"select act_edit_approve("+id(n)+")";
+const approve=n=>"update requests set status='معتمد' where id="+id(n);
+const denied={code:'42501'};
+await db.exec("set x.dept='nohead';set x.actor='editor'");await assert.rejects(db.exec(rpc(1)),denied);
+await assert.rejects(db.exec(approve(1)),denied);
+await db.exec("update requests set status='مكتمل' where id="+id(3));
+await db.exec("set x.actor='owner'");await db.exec(rpc(1));
+await assert.rejects(db.exec(rpc(2)),denied);
+await db.exec("set x.dept='com_m';set x.actor='director'");
+await assert.rejects(db.exec(rpc(2)),denied);await assert.rejects(db.exec(approve(2)),denied);
+await db.exec("set x.actor='noacts'");await assert.rejects(db.exec(approve(2)),e=>e.code==='42501' && /تعديل الأنشطة/.test(e.message));
+await db.exec("set x.actor='head'");await db.exec(rpc(2));
+assert.deepEqual((await db.query("select status from requests order by id")).rows.map(r=>r.status),['معتمد','معتمد','مكتمل','جديد']);
+await db.exec("set x.actor='director';insert into requests(id,dept,status,data) values ("+id(5)+",'com_m','جديد','{\"kind\":\"استبدال خطيب\"}'),("+id(6)+",'com_m','جديد','{\"kind\":\"حجز قاعة\",\"src\":\"portal\"}'),("+id(7)+",'com_m','جديد','{\"kind\":\"حجز قاعة\"}')");
+await db.exec("set x.actor='nosermons'");await assert.rejects(db.exec(approve(5)),e=>e.code==='42501' && /اعتماد الاستبدال/.test(e.message));
+await db.exec("set x.actor='director'");await assert.rejects(db.exec(approve(7)),denied);
+await assert.rejects(db.exec("update requests set status='معتمد',data='{\"kind\":\"حجز قاعة\",\"src\":\"portal\"}' where id="+id(5)),denied);
+await db.exec(approve(6)); // delegated to booking guard in combined production patch, not installed in this fixture
+await db.exec("set x.actor='owner'");await db.exec(approve(5));
+await db.exec("set x.actor='director'; update requests set data = data||'{\"note\":1}' where id="+id(5));
+console.log("Official requests tests passed: scoped head OR owner, ordinary completion, historical edits, operation-specific permissions, narrow booking delegation.");
+await db.close();})().catch(e=>{console.error(e); process.exitCode=1;});

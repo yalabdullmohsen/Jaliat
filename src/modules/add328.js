@@ -24,6 +24,16 @@ function rnBlock(no){ const x = rnDates(no);
     <button type="button" class="btn btn-ghost" data-letter="renew:${esc(no)}">${icon("i-doc")} مسودة كتاب وثيقة منسّقة</button></div>`; }
 /* حجز قاعة من البوابة */
 const bkOfReq = r => (S.bks || []).find(b => b.data?.src === "portal" && String(b.data?.req) === String(r.no));
+let hall328Policy = null;
+async function hall328ReadPolicy(){
+  const { data, error } = await sb.rpc("injaz_approval_policy");
+  hall328Policy = !error && data && typeof data.can_approve === "boolean" ? data : null;
+  return hall328Policy;
+}
+hookOn("boot9", () => hall328ReadPolicy(), "add328:approvalPolicy");
+function hall328CanConfirm(r) {
+  return !!hall328Policy && hall328Policy.dept === (r.dept || bkOfReq(r)?.dept) && hall328Policy.can_approve === true;
+}
 function hallBlock(r){ const h = r.data?.hall || {}, b = bkOfReq(r), st = b?.status || "طلب بلا موافقة";
   const clash = b && (S.bks || []).filter(x => x.id !== b.id && x.hall === b.hall && x.day === b.day && ["مؤكد", "مبدئي"].includes(x.status) && hm(x.t_from) < hm(b.t_to) && hm(x.t_to) > hm(b.t_from));
   const d = r.data || {}, open = b && st === "طلب بلا موافقة", paused = bkPaused(b?.hall || h.id), dt = h.day ? DAYS[dOf(h.day).getDay()] + " " + fmt(h.day) : "—";
@@ -35,22 +45,23 @@ function hallBlock(r){ const h = r.data?.hall || {}, b = bkOfReq(r), st = b?.sta
     ${need.length ? `<div class="rn2-need"><b>التجهيزات التي طلبها</b><ul>${need.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
     ${open && RQ340_DONE.includes(r.status) ? `<div class="check warn"><b>سبق تسجيل الطلب «${esc(r.status)}»، والقاعة لم يُحسم أمرها</b><span>قرارك هنا هو النهائي، ويصل إلى المنسق</span></div>` : ""}
     ${paused ? `<div class="check warn"><b>${esc(BK_PAUSE)}</b></div>` : clash?.length ? `<div class="check warn"><b>تعارض</b><span>القاعة محجوزة لنشاط آخر في الوقت نفسه</span></div>` : open ? `<div class="check ok"><b>القاعة متاحة في هذا الوقت</b></div>` : ""}
-    ${open && S.canWrite ? `<div class="rn2-act">${paused ? "" : `<button type="button" class="btn btn-ok" data-hlok="${esc(r.id)}">تأكيد الحجز</button>`}<button type="button" class="btn btn-ghost bad-t" data-hlno="${esc(r.id)}">إلغاء الحجز والاعتذار</button></div><span class="s">التأكيد يحجز القاعة ويبلغ المنسق بالموافقة. الإلغاء يترك القاعة متاحة ويبلغه بالاعتذار.</span>` : !b ? `<span class="s">لم يُعثر على سجل الحجز</span>` : ""}</div>`; }
+    ${d.hall_approval_stage && st === "مؤكد" ? `<span class="s">مرحلة الاعتماد: ${esc(d.hall_approval_stage)}</span>` : ""}
+    ${open && S.canWrite ? `<div class="rn2-act">${!paused && hall328CanConfirm(r) ? `<button type="button" class="btn btn-ok" data-hlok="${esc(r.id)}">اعتماد وتأكيد الحجز</button>` : ""}<button type="button" class="btn btn-ghost bad-t" data-hlno="${esc(r.id)}">إلغاء الحجز والاعتذار</button></div><span class="s">${!paused && (!hall328Policy || hall328Policy.dept !== (r.dept || b?.dept)) ? "تعذّر التحقق من صلاحية التأكيد. أعد فتح الطلب." : !paused && !hall328CanConfirm(r) ? "اعتماد الحجز لرئيس القسم المعيّن أو مدير النظام فقط." : !paused ? "تأكيد الحجز يعتمد الطلب ويبلّغ المنسق." : "الإلغاء يترك القاعة متاحة ويبلّغ المنسق بالاعتذار."}</span>` : !b ? `<span class="s">لم يُعثر على سجل الحجز</span>` : ""}</div>`; }
 const _reqForm328 = reqForm;
 reqForm = async function(id){ await _reqForm328(id); const r = S.reqs.find(x => x.id === id); if (!r || S.form?.id !== id) return; const d = r.data || {};
   if (d.kind === "حجز قاعة" && !bkOfReq(r)) { const { data } = await sb.from("bookings").select("*").eq("data->>req", String(r.no)).limit(1); if (data?.[0]) { S.bks = [...(S.bks || []).filter(x => x.id !== data[0].id), data[0]]; } if (S.form?.id !== id) return; }
+  if (d.kind === "حجز قاعة" && S.canWrite) { await hall328ReadPolicy(); if (S.form?.id !== id) return; }
   const html = d.kind === "تجديد" && d.renew_of ? rnBlock(d.renew_of) : d.kind === "حجز قاعة" ? hallBlock(r) : ""; if (!html) return;
   const b = $(".drawer-b"); if (b) b.insertAdjacentHTML("afterbegin", html); if (d.kind === "تجديد") { const L = rnLetters(d.renew_of); b?.querySelectorAll("[data-rn2v]").forEach((x, i) => { if (L[i]) x.innerHTML = L[i].html; }); } };
-/* v382: القرار يُكتب على الطلب مرة واحدة (الحالة والرد)، والخادم (hall_req_sync) يطبّقه على الحجز في العملية نفسها؛
-   فلا يبقى حجز معلّق لطلب مرفوض، ولا يُعتمد طلب لقاعة مشغولة (قيد bookings_no_overlap يرد الحفظ كله) */
+/* طلب البوابة ينتظر الحجز الفعلي. يُكتب القرار مرة واحدة على سجل القاعة، ويحدّث الخادم الطلب في نفس المعاملة. */
 async function hallDecide(id, ok){ const r = S.reqs.find(x => x.id === id), b = r && bkOfReq(r); if (!b) return;
-  const h = r.data?.hall || {};
-  if (ok && bkPaused(b.hall || h.id)) return toast(BK_PAUSE);
-  const reply = ok ? `تم تأكيد حجز ${h.name} بتاريخ ${fmt(h.day)} من ${t12(h.from)} إلى ${t12(h.to)}.` : `نعتذر عن حجز ${h.name} في الموعد المطلوب. يمكنكم اختيار موعد آخر.`;
-  const data = { ...r.data, reply }, status = ok ? "معتمد" : "مرفوض", now = new Date().toISOString();
-  const { error } = await sb.from("requests").update({ data, status, updated_at:now }).eq("id", r.id); if (error) return bkErr(error);
-  const { error:e2 } = await sb.from("bookings").update({ status:ok ? "مؤكد" : "ملغى", updated_at:now }).eq("id", b.id); if (e2) return bkErr(e2);
-  Object.assign(r, { data, status }); b.status = ok ? "مؤكد" : "ملغى"; toast(ok ? "✓ أُكّد الحجز وأُبلغ المنسق في البوابة" : "سُجّل الاعتذار وأُبلغ المنسق"); closeDrawer(); render(); }
+  if (ok && bkPaused(b.hall || r.data?.hall?.id)) return toast(BK_PAUSE);
+  if (ok && !hall328CanConfirm(r)) return toast("تأكيد الحجز يتطلب الصلاحية المحددة للقسم");
+  const { data, error } = await sb.from("bookings").update({ status:ok ? "مؤكد" : "ملغى", updated_at:new Date().toISOString() })
+    .eq("id", b.id).eq("status", "طلب بلا موافقة").select("status").maybeSingle();
+  if (error) return bkErr(error);
+  if (!data) return toast("تغيّرت حالة الحجز. أعد فتح الطلب للاطلاع.");
+  b.status = data.status; await bkReqSync(b); toast(ok ? "✓ أُكّد الحجز وأُبلغ المنسق في البوابة" : "سُجّل الاعتذار وأُبلغ المنسق"); closeDrawer(); render(); }
 /* بعد تغيير الحالة من نموذج الحجز: الخادم يحدّث الطلب، فنقرأه هنا */
 async function bkReqSync(b){ const r = b?.data?.src === "portal" && (S.reqs || []).find(x => String(x.no) === String(b.data.req)); if (!r) return;
   const { data } = await sb.from("requests").select("*").eq("id", r.id).limit(1); if (data?.[0]) Object.assign(r, data[0]); }

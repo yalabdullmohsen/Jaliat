@@ -162,7 +162,7 @@ function intakeReply(text){
   sb.from("requests").update({ data:{ ...(r?.data || {}), ai:text.slice(0, 20000) } }).eq("id", rid).then(() => loadReqs());
   const acts = findActions(text);
   if (!acts.some(a => a.op === "add_request")) setTimeout(() => { if (INTAKE.reqId === rid && !acts.length) { INTAKE.reqId = null; toast("لم يُرجع Copilot أوامر، راجع الطلب يدويًا"); } }, 100);
-  if (acts.length && !acts.some(a => a.op === "add_request")) { /* approval letter → mark the request done once applied */ const t = S.reqs.find(x => x.id === rid); if (t) sb.from("requests").update({ status:"معتمد" }).eq("id", rid); INTAKE.reqId = null; }
+  if (acts.length && !acts.some(a => a.op === "add_request")) { /* Reading a letter prepares evidence; never approves a request. */ INTAKE.reqId = null; }
 }
 /* on-device reading (fallback), stronger preprocessing + PDF text */
 /* SEC-09 (v253): بصمات SRI للمكتبات الخارجية المرقّمة بإصدار، محسوبة من الملف الفعلي في حزمة npm (jsdelivr /npm/ يقدّمه كما هو).
@@ -255,6 +255,7 @@ async function reqForm(id){
     <div class="rq-tools"><button type="button" class="btn" data-letter="req">${icon("i-doc")} مسودة كتاب وثيقة</button><button type="button" class="btn" data-wa="req">${icon("i-wa")} واتساب للمنسق</button>${hasBridge() ? `<button type="button" class="btn cp-ask" data-rqcp>${icon("i-spark")} حلّل بـ Copilot</button>` : ""}<button type="button" class="btn btn-ghost bad-t" data-rqdel>حذف الطلب</button></div>`,
     `<button class="btn btn-primary" data-rqsave>حفظ</button><button class="btn btn-ok" data-rqapprove>${icon("i-plus")} اعتماد وإضافة الأنشطة للنظام</button><button class="btn btn-ghost" data-close>إغلاق</button>`);
   rqActsRender();
+  if (S.canWrite && !(d.kind === "حجز قاعة" && d.src === "portal")) void rqApprovalUi(r);
   if ((r.files || []).length) { const box = $("#rq-files"), F = r.files.filter(p => reqFileOk(r, p)), hid = r.files.length - F.length;   /* SEC-13 (v256) */
     if (hid) logErr("add11.sec13", new Error(`مرفقات خارج نطاق الطلب أو القسم: ${hid}`));
     const urls = await Promise.all(F.map(p => sb.storage.from("requests").createSignedUrl(p, 3600).then(x => x.data?.signedUrl).catch(e => (logErr("add11", e), null))));
@@ -271,9 +272,37 @@ function rqRead(){
   let start = v("rq-s"), end = v("rq-e"); if (start && end && end > addMonths(start, 6)) { end = addMonths(start, 6); toast("عُدّلت المدة إلى 6 أشهر"); }
   return { org:v("rq-org"), comm:v("rq-comm"), coord:v("rq-coord"), phone:v("rq-phone"), date:v("rq-date"), subj:v("rq-subj"), doc:v("rq-doc"), start, end, notes:v("rq-notes"), status:v("rq-st") || "جديد" };
 }
+async function rqApprovalPolicy(r){
+  const { data, error } = await sb.rpc("injaz_approval_policy");
+  if (error || !data || typeof data.can_approve !== "boolean" || (r.dept && r.dept !== data.dept)) return null;
+  return data;
+}
+async function rqApprovalAllowed(r){
+  try {
+    const p = await rqApprovalPolicy(r);
+    if (p?.can_approve === true) return true;
+    toast(!p ? "تعذّر التحقق من صلاحية الاعتماد" : "الاعتماد الرسمي لرئيس القسم المكلّف أو مدير النظام");
+  } catch (e) { logErr("rqApprovalPolicy", e); toast("تعذّر التحقق من صلاحية الاعتماد"); }
+  return false;
+}
+async function rqApprovalUi(r){
+  const id = r.id, button = $("[data-rqapprove]");
+  if (button) button.disabled = true;
+  try {
+    const p = await rqApprovalPolicy(r);
+    if (S.form?.id !== id || !(button?.isConnected)) return;
+    if (p?.can_approve === true) { button.disabled = false; return; }
+    button.hidden = true;
+    const select = $("#rq-st");
+    if (r.status !== "معتمد" && select) [...select.options].find(x => x.value === "معتمد")?.remove();
+    button.insertAdjacentHTML("beforebegin", `<span class="s rq-head-policy">${!p ? "تعذّر التحقق من صلاحية الاعتماد" : "الاعتماد الرسمي لرئيس القسم المكلّف أو مدير النظام"}</span>`);
+  } catch (e) { logErr("rqApprovalPolicy", e); }
+}
 async function rqSave(quiet){
   const r = S.reqs.find(x => x.id === S.form?.id); if (!r) return;
   const { status, ...f } = rqRead(); const data = { ...r.data, ...f, acts:S.rqActs };
+  if (status === "معتمد" && r.status !== "معتمد" && !(r.data?.kind === "حجز قاعة" && r.data?.src === "portal")
+      && (!(await rqApprovalAllowed(r)) || S.form?.id !== r.id)) return;
   let q = sb.from("requests").update({ data, status, updated_at:new Date().toISOString() }).eq("id", r.id).eq("status",r.status);
   if (r.updated_at) q = q.eq("updated_at",r.updated_at);
   const { data:saved, error } = await q.select("id,data,status,updated_at").maybeSingle();
@@ -282,6 +311,8 @@ async function rqSave(quiet){
   Object.assign(S.reqs.find(x => x.id === saved.id) || r, saved); Object.assign(r,saved); if (!quiet) { toast("حُفظ الطلب"); closeDrawer(); render(); } return r;
 }
 async function rqApprove(){
+  const r = S.reqs.find(x => x.id === S.form?.id);
+  if (!r || !S.canWrite || !(await rqApprovalAllowed(r)) || S.form?.id !== r.id) return;
   const f = rqRead(); if (!f.comm) return toast("اختر الجالية أولًا");
   if (!f.doc) return toast("اكتب رقم الوثيقة (الموافقة) أولًا");
   if (!docBy[f.doc] && !(f.start && f.end)) return toast("الوثيقة غير مسجلة، حدّد تاريخ البداية والنهاية");

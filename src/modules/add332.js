@@ -2,7 +2,7 @@
    مسار الطلب كما يراه المنسق: وصل القسم ← «جارٍ اتخاذ اللازم، بانتظار الموافقة» ← «تمت الموافقة» مع التصريح.
    - طلبات تحتاج موافقة (نشاط جديد، تجديد، نشاط غير مسجل، استبدال خطيب): زر «✓ تم عمل اللازم» يجعل الحالة «بانتظار الموافقة»،
      فيصل المنسق إشعار «جارٍ اتخاذ اللازم». وبعد صدور الموافقة: «اعتماد وإضافة الأنشطة للنظام» يجعلها «معتمد»، فيصله «تمت الموافقة» مع التصريح.
-   - طلبات لا تحتاج موافقة (تعديل، إيقاف، تحديث بيانات، استفسار): زر «✓ تم عمل اللازم وإغلاق الطلب» يعتمدها مباشرة. */
+   - طلبات لا تحتاج موافقة (تعديل، إيقاف، تحديث بيانات، استفسار): زر «✓ تم عمل اللازم وإغلاق الطلب» يغلقها بلا اعتماد رسمي. */
 const RQ_NEEDS_OK = new Set(["جديد", "تجديد", "نشاط غير مسجل", "استبدال خطيب"]);
 const _reqForm332 = reqForm;
 reqForm = async function(id){ await _reqForm332(id); const r = S.reqs.find(x => x.id === id); if (!r || S.form?.id !== id || !S.canWrite) return;
@@ -21,7 +21,7 @@ async function rqDone(btn){ const r = S.reqs.find(x => x.id === S.form?.id); if 
     const saved = await rqSave(true); if (!saved) return;
     const now = new Date().toISOString(), data = { ...saved.data, done:{ at:now, by:S.me.id }, ack:saved.data?.ack || { at:now, by:S.me.id, via:"done" } };
     if (!String(data.reply || "").trim()) data.reply = mode === "wait" ? "تم اتخاذ اللازم ورُفع طلبكم للموافقة، وسيصلكم إشعار عند صدورها." : "تم عمل اللازم لطلبكم، وجزاكم الله خيرًا.";
-    const status = mode === "wait" ? "بانتظار الموافقة" : "معتمد";
+    const status = mode === "wait" ? "بانتظار الموافقة" : "مكتمل";
     let q = sb.from("requests").update({ data, status, updated_at:now }).eq("id", saved.id).eq("status",saved.status);
     if (saved.updated_at) q = q.eq("updated_at",saved.updated_at);
     const { data:result, error } = await q.select("id,data,status,updated_at").maybeSingle();

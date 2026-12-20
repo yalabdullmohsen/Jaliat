@@ -20,14 +20,21 @@ function sb353Html(r, m, a, rows, open, ok){
     ${open && !ok ? `<div class="check warn"><b>يلزم قبل الاعتماد</b><span>${esc((m.issues || []).join("؛ "))}</span></div>` : ""}<div class="sb353-fix"></div>
     ${open && ok ? `<div class="check ok"><b>البيانات مطابقة وجاهزة للاعتماد</b></div>` : ""}
     ${m.cid4 && !m.bank ? `<div class="check warn"><b>لا حساب بنكي مسجل للبديل</b><span>إذا تأكّد إلقاؤه وسُجّل، يلزم إضافة حسابه قبل اعتماد كشف الشهر</span></div>` : ""}
-    ${open && S.canWrite ? `<div class="rn2-act"><button type="button" class="btn btn-ok" data-sb353="ok">اعتماد الاستبدال</button><button type="button" class="btn btn-ghost bad-t" data-sb353="no">رفض الطلب</button></div>` : ""}
+    ${open && S.canWrite ? `<div class="rn2-act"><button type="button" class="btn btn-ok" data-sb353="ok" disabled>اعتماد الاستبدال</button><button type="button" class="btn btn-ghost bad-t" data-sb353="no">رفض الطلب</button></div>` : ""}
     <span class="s">بعد الاعتماد يظهر البديل في جدول الجمعة وكمقترح في المكافآت فقط. سجّل من خطب فعليًا بعد التحقق.</span></div>`; }
 async function sb353Show(id){ const r = S.reqs.find(x => x.id === id); if (!isSubst(r)) return;
   const { data, error } = await sb.rpc("subst_preview", { p_req:id }); if (S.form?.id !== id) return; if (error || !data) return void logErr("add353:preview", error || new Error("بلا نتيجة"));
-  const b = $(".drawer-b"); if (!b) return; b.querySelector(".sb353")?.remove(); const C = sb353Card(r, data); b.insertAdjacentHTML("afterbegin", C.html); b.querySelector(".sb353-fix").innerHTML = C.fix; b.querySelector(".sb-box")?.setAttribute("hidden", ""); b.scrollTop = 0; }
+  const b = $(".drawer-b"); if (!b) return; b.querySelector(".sb353")?.remove(); const C = sb353Card(r, data); b.insertAdjacentHTML("afterbegin", C.html); b.querySelector(".sb353-fix").innerHTML = C.fix; b.querySelector(".sb-box")?.setAttribute("hidden", ""); b.scrollTop = 0;
+  b.querySelector(".rq-done")?.setAttribute("hidden", ""); $("[data-rqapprove]")?.setAttribute("hidden", "");
+  const t = b.querySelector('[data-sb353="ok"]');
+  if (t) try {
+    const p = await rqApprovalPolicy(r);
+    if (!t.isConnected || S.form?.id !== id) return;
+    t.disabled = p?.can_approve !== true;
+  } catch (e) { logErr("sb353:approval-policy", e); } }
 const _reqForm353 = reqForm;
 reqForm = async function(id){ await _reqForm353(id); if (S.form?.id === id) await sb353Show(id); };
-async function sb353Ok(r, t){ const kh = $("#sb353-kh"), c = $("#sb353-cid"), cid = (c?.value || "").replace(/\s/g, "");
+async function sb353Ok(r, t){ if (!(await rqApprovalAllowed(r)) || !t.isConnected || S.form?.id !== r.id) return; const kh = $("#sb353-kh"), c = $("#sb353-cid"), cid = (c?.value || "").replace(/\s/g, "");
   if (kh && !kh.value) return toast("اختر المسجد من كشف الخطباء"); if (c && !/^\d{12}$/.test(cid)) return toast("اكتب الرقم المدني للبديل (12 رقمًا)");
   t.disabled = true; const { data, error } = await sb.rpc("subst_approve", { p_req:r.id, p_kh:kh?.value || null, p_cid:cid || null });
   if (error) { t.disabled = false; return toast(/[\u0600-\u06FF]/.test(error.message || "") ? error.message : "تعذّر اعتماد الاستبدال، حاول مرة أخرى"); }

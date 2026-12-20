@@ -1,5 +1,5 @@
 /* ===== v67: rewards sheet = الاسم، الرقم المدني، الآيبان، عدد الخطب، المبلغ · preparer and section-head signature lines · a properly formatted Excel ===== */
-const SR_SIGN = ["إعداد الموظف", "اعتماد رئيس القسم"];
+const SR_SIGN = ["إعداد الموظف", "اعتماد رئيس القسم أو مدير النظام"];
 function srRows(sheet){ return sheet.map(p => { const k = RH.kb.get(String(p.pid || "")) || {}; return { name:k.name || p.name || "", pid:String(p.pid || ""), iban:k.iban || "", bank:k.bank || "", issue:k.issue || "", n:p.n, sum:p.sum, sub:p.sub || [] }; }); }
 srSheetHTML = function(sheet, y, m, sum, cnt){
   if (!RH.loaded) { rhLoad().then(() => { if (S.view === "rewards") render(); }); }
