@@ -41,22 +41,83 @@ document.addEventListener("click",async ev=>{const b=ev.target.closest("[data-rl
  const st=document.createElement("style");st.textContent="body.ro #tabs,body.ro #pn-q,body.ro #pn-r,body.ro #av{display:none!important}body.ro{padding-bottom:0}";document.head.appendChild(st)})();
 (function(){const st=document.createElement("style");st.textContent=".rl-st{display:block;font-size:14px;margin-bottom:6px}.rl-ch{display:flex;flex-wrap:wrap;gap:8px}.rl-ch.rl-col{flex-direction:column}.rl-c{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;color:inherit;cursor:pointer;text-align:start}.rl-c small{color:var(--mu);font-size:12px}.rl-c.on{border-color:var(--pri,#1f6b4f);box-shadow:0 0 0 2px color-mix(in srgb,var(--pri,#1f6b4f) 22%,transparent);background:color-mix(in srgb,var(--pri,#1f6b4f) 7%,var(--card))}.rl-sum{font-size:13px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--pri,#1f6b4f) 7%,var(--card))}";document.head.appendChild(st)})();
 
-/* JL-REQ-CANCEL (1/12/2026): المنسق أو نائبه يلغي طلبه من «رحلة الطلب» ما دام القسم لم يبدأ تنفيذه (جديد أو قيد المراجعة). */
-(function(){const _vj=vJourney;vJourney=function(q,j){let h=_vj(q,j);if(!q)return h;const me=(I&&I.me)||{},can=["منسق","نائب"].includes(me.role)&&["جديد","قيد المراجعة",""].includes(q.status||"");
- let box="";if(q.status==="ملغى")box='<div class="card pad rq-x"><b>'+_t("أُلغي هذا الطلب")+'</b></div>';
- else if(can)box='<details class="card pad rq-x"><summary>'+_t("إلغاء الطلب")+'</summary><div style="display:grid;gap:10px;margin-top:10px"><p class="note">'+_t("يمكن إلغاء الطلب قبل أن يبدأ القسم تنفيذه. يصل للقسم إشعار بالإلغاء.")+'</p>'+field("سبب الإلغاء",'<input id="rq-r">',1)+'<button type="button" class="btn dz-b" data-rqx="'+e(q.no)+'">'+_t("تأكيد إلغاء الطلب")+'</button></div></details>';
- return box?h.replace('<div class="card jr-top">',box+'<div class="card jr-top">'):h};
- document.addEventListener("click",async ev=>{const b=ev.target.closest("[data-rqx]");if(!b)return;b.disabled=true;
-  try{const x=await rpc("portal_me_request_cancel",{p_s:S_,p_no:+b.dataset.rqx,p_reason:($("rq-r")||{}).value||""});if(!x.ok)throw new Error(x.msg);const q=(I.requests||[]).find(r=>String(r.no)===b.dataset.rqx);if(q)q.status="ملغى";await reload();tab="home";draw()}catch(x){b.disabled=false;alert(_t(x.message||"تعذّر التنفيذ"))}});
- const st=document.createElement("style");st.textContent=".rq-x{margin-bottom:10px}.rq-x summary{color:var(--bad,#b3261e);font-weight:700;cursor:pointer}.dz-b{background:var(--bad,#b3261e);color:#fff;border:0}";document.head.appendChild(st)})();
+/* تعديل الوصف أو سحب الطلب في رحلته. الخادم وحده يقرر الملكية وبدء التنفيذ. */
+(function(){
+ const pending=new WeakMap();
+ const _vj=vJourney;
+ vJourney=function(q,j){
+   const h=_vj(q,j); if(!q)return h;
+   const possible=["منسق","نائب"].includes(I?.me?.role)&&q.status==="جديد"&&!q.done&&!q.reply;
+   const box=q.status==="ملغى"?'<div class="card pad rq-x"><b>'+_t("أُلغي هذا الطلب")+'</b></div>':
+     possible?'<div data-rq-self="'+e(q.no)+'"></div>':"";
+   if(possible)setTimeout(()=>fill(String(q.no),S_),0);
+   return box?(h.includes('<div class="card jr-top">')?h.replace('<div class="card jr-top">',box+'<div class="card jr-top">'):h+box):h;
+ };
+ async function fill(no,session){
+   const box=document.querySelector("[data-rq-self]");
+   if(!box||box.dataset.rqSelf!==no||session!==S_)return;
+   try{
+     const x=await rpc("portal_me_request_draft",{p_s:session,p_no:no});
+     if(!box.isConnected||session!==S_||!x?.ok)return;
+     pending.set(box,{...x,session,no});
+     const areas=(x.acts||[]).map((a,i)=>
+       '<fieldset data-rq-act><legend>'+_t("النشاط {0}",i+1)+'</legend>'+
+       field("عنوان النشاط",'<input name="title" maxlength="200" value="'+e(a.title)+'"'+(a.title?" required":"")+'>')+
+       field("نبذة عن النشاط",'<textarea name="summary" maxlength="4000" rows="3"'+(a.summary?" required":"")+'>'+e(a.summary)+'</textarea>')+'</fieldset>').join("");
+     box.innerHTML='<details class="card pad rq-x"><summary>'+_t("تعديل الطلب")+'</summary>'+
+       '<div class="rq-fields"><p class="note">'+_t("يمكن تعديل الوصف فقط قبل أن يبدأ القسم العمل على الطلب.")+'</p>'+areas+
+       field(x.notes_required?"الرسالة":"ملاحظات",'<textarea name="notes" maxlength="3000" rows="4"'+(x.notes_required?" required":"")+'>'+e(x.notes)+'</textarea>')+
+       '<button type="button" class="btn p" data-rq-save>'+_t("حفظ")+'</button></div></details>'+
+       '<details class="card pad rq-x"><summary>'+_t("إلغاء الطلب")+'</summary>'+
+       '<div class="rq-fields"><p class="note">'+_t("يمكن إلغاء الطلب قبل أن يبدأ القسم تنفيذه. يصل للقسم إشعار بالإلغاء.")+'</p>'+
+       field("سبب الإلغاء",'<input name="reason" maxlength="500">',1)+
+       '<button type="button" class="btn dz-b" data-rq-cancel>'+_t("تأكيد إلغاء الطلب")+'</button></div></details>'+
+       '<p class="note" role="status" data-rq-message></p>';
+   }catch(_){ /* لا تظهر أدوات التعديل قبل التحقق من الخادم. */ }
+ }
+ document.addEventListener("click",async ev=>{
+   const b=ev.target.closest("[data-rq-save],[data-rq-cancel]"); if(!b)return;
+   const box=b.closest("[data-rq-self]"), m=pending.get(box); if(!m||m.busy||m.session!==S_)return;
+   const save=b.hasAttribute("data-rq-save"), notes=box.querySelector('[name="notes"]'), msg=box.querySelector("[data-rq-message]");
+   const shown=[...box.querySelectorAll("[data-rq-act]")];
+   const fields=shown.flatMap(el=>[el.querySelector('[name="title"]'),el.querySelector('[name="summary"]')]);
+   if(save&&![notes,...fields].every(el=>el.reportValidity()))return;
+   const args={p_s:m.session,p_no:m.no};
+   if(save){
+     args.p_rev=m.rev;args.p={notes:notes.value};
+     if(shown.length)args.p.acts=shown.map((el,i)=>{
+       const a={}; for(const k of ["title","summary"]){const val=el.querySelector('[name="'+k+'"]').value;if(val!==m.acts[i][k])a[k]=val;}return a;
+     });
+   }else args.p_reason=box.querySelector('[name="reason"]').value;
+   const controls=[...box.querySelectorAll("button,input,textarea")];
+   m.busy=true; controls.forEach(x=>x.disabled=true); msg.textContent="";
+   try{
+     const r=await rpc(save?"portal_me_request_update":"portal_me_request_cancel",args);
+     if(!r?.ok)throw new Error(r?.msg||"تعذّر التنفيذ");
+     if(m.session!==S_||!box.isConnected)return;
+     await reload();
+     if(m.session!==S_||!box.isConnected)return;
+     await openJourney(m.no);
+     if(m.session===S_){
+       const ch=$("app").querySelector(".hello");
+       if(ch){const st=document.createElement("p");st.className="note";st.setAttribute("role","status");st.textContent=_t(save?"حُفظت التعديلات":"أُلغي هذا الطلب");ch.append(st);}
+     }
+   }catch(x){if(box.isConnected&&m.session===S_)msg.textContent=_t(x.message||"تعذّر التنفيذ");}
+   finally{m.busy=false;controls.forEach(x=>x.disabled=false);}
+ });
+ const st=document.createElement("style");st.textContent=".rq-x{margin-bottom:10px}.rq-x summary{font-weight:700;cursor:pointer}.rq-fields{display:grid;gap:10px;margin-top:10px}.rq-fields fieldset{display:grid;gap:8px;min-width:0;border:1px solid var(--line);border-radius:10px}.dz-b{background:var(--bad,#b3261e);color:#fff;border:0}";document.head.appendChild(st);
+})();
 
 /* JL-REQ-SIMPLE (1/12/2026): حالة الطلب بلغة بسيطة للمنسق: «تم الاستلام، جاري التنفيذ» ثم «تم التنفيذ» عند صدور الموافقة، مع التصريح وملفه. */
-const RQ_ST=q=>q.status==="ملغى"?["ملغى","mu"]:q.status==="مرفوض"?["لم يُعتمد","no"]:q.done?["تم التنفيذ",""]:["تم الاستلام، جاري التنفيذ","w"];
+const RQ_ST=q=>q.status==="ملغى"?["ملغى","mu"]:q.status==="مرفوض"?["لم يُعتمد","no"]:
+ q.status==="بانتظار الموافقة"?["تم عمل اللازم، بانتظار الموافقة","w"]:
+ (q.done||q.status==="مكتمل"||q.status==="معتمد")?["تم عمل اللازم",""]:
+ q.status==="قيد المراجعة"?["قيد المراجعة","w"]:["تم الإرسال","mu"];
 const pmFile=p=>"verify.html#"+encodeURIComponent(p.id+"."+p.code);
 (function(){reqRow=function(q){const s=RQ_ST(q),P=(q.permits||[]).filter(p=>p.code);
  return'<button type="button" class="rowb" data-jr="'+e(q.no)+'"><div class="row"><div class="tx"><b>'+e(_t(q.kind))+' · <bdi>'+e(q.subj)+'</bdi></b><span class="sub">'+_t("طلب رقم {0}", rqn(q.no))+' · '+rqw(q)+(q.by?' · '+e(q.by.name)+(q.by.role==="نائب"?' ('+_t("النائب")+')':''):'')+'</span>'+(q.done&&q.doc?'<span class="sub">'+_t("الموافقة {0}",'<bdi dir="ltr">'+e(q.doc)+'</bdi>')+(P.length?' · '+_t("{0} تصريح",P.length):'')+'</span>':'')+(q.reply?'<div class="rep"><b>ردّ القسم</b>'+e(q.reply)+'</div>':'')+'</div><span class="pill '+s[1]+'">'+e(_t(s[0]))+'</span><span class="go">‹</span></div></button>'};
  const _vj2=vJourney;vJourney=function(q,j){let h=_vj2(q,j);if(!q)return h;const s=RQ_ST(q),P=(q.permits||[]).filter(p=>p.code);
-  let top='<div class="card pad rq-s '+(s[1]||"ok")+'"><b>'+e(_t(s[0]))+'</b>'+(q.done&&q.doc?'<span class="note">'+_t("صدرت الموافقة {0}",'<bdi dir="ltr">'+e(q.doc)+'</bdi>')+'</span>':s[1]==="w"?'<span class="note">'+_t("وصل طلبك للقسم ويُتابع الآن، وتظهر هنا الموافقة والتصريح فور صدورهما.")+'</span>':'')+
+  let top='<div class="card pad rq-s '+(s[1]||"ok")+'"><b>'+e(_t(s[0]))+'</b>'+(q.done&&q.doc?'<span class="note">'+_t("صدرت الموافقة {0}",'<bdi dir="ltr">'+e(q.doc)+'</bdi>')+'</span>':q.status==="بانتظار الموافقة"?'<span class="note">'+_t("وصل طلبك للقسم ويُتابع الآن، وتظهر هنا الموافقة والتصريح فور صدورهما.")+'</span>':'')+
    (P.length?'<div class="card list" style="margin-top:8px">'+P.map(p=>'<div class="rq-p"><div class="tx"><b>'+_t("التصريح {0}",'<bdi dir="ltr">'+e(p.no)+'</bdi>')+'</b><span class="sub">'+[p.mosque,p.sheikh,p.until?_t("حتى {0}",fd(p.until)):""].filter(Boolean).map(e).join(" · ")+'</span></div><a class="btn s" target="_blank" rel="noopener" href="'+pmFile(p)+'">'+_t("ملف التصريح")+'</a></div>').join("")+'</div>':(q.done?'<span class="note">'+_t("يظهر التصريح هنا فور إصداره من القسم.")+'</span>':''))+'</div>';
   const i=h.search(/<(details|div) class="card pad rq-x"|<div class="card jr-top">/);return i<0?top+h:h.slice(0,i)+top+h.slice(i)};
  const st=document.createElement("style");st.textContent=".rq-s{margin-bottom:10px;gap:6px}.rq-s>b{font-size:17px}.rq-s.ok>b{color:var(--pri,#1f6b4f)}.rq-s.w>b{color:var(--w,#8a6a00)}.rq-s.no>b{color:var(--bad,#b3261e)}.rq-p{display:flex;flex-direction:column;gap:8px;padding:12px}.rq-p+.rq-p{border-top:1px solid var(--line)}.rq-p .tx{display:flex;flex-direction:column;gap:2px}.rq-p .btn{align-self:flex-start;width:auto;padding:8px 16px}";document.head.appendChild(st)})();
