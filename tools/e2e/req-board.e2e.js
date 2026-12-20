@@ -26,7 +26,7 @@ const seed = () => { const D = window.__DB, H = n => new Date(Date.now() - n * 3
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]).replace(/^\/+/, "") || "index.html"); if (!f.startsWith(ROOT)) { r.writeHead(403); return r.end(); }
     fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type":TYPES[path.extname(f)] || "application/octet-stream" }); r.end(/index\.html$/.test(f) ? String(b).replace(/ integrity="[^"]*"/g, "") : b); }); }).listen(0);
-  await new Promise(r => srv.on("listening", r)); const base = `http://127.0.0.1:${srv.address().port}`, b = await chromium.launch();
+  await new Promise(r => srv.on("listening", r)); const base = `http://127.0.0.1:${srv.address().port}`, b = await chromium.launch(process.env.CHROMIUM_EXEC ? {executablePath:process.env.CHROMIUM_EXEC} : {});
   for (const w of (process.env.WS || "395,820,1440").split(",").map(Number)) {
     const ctx = await b.newContext({ viewport:{ width:w, height:w > 600 ? 900 : 858 }, deviceScaleFactor:w > 600 ? 1 : 2, serviceWorkers:"block", locale:"ar", timezoneId:"Asia/Kuwait", hasTouch:w < 600 });
     await ctx.route(u => !u.href.startsWith(base), rt => rt.fulfill({ status:200, contentType:/\.css|fonts\.g/.test(rt.request().url()) ? "text/css" : "text/javascript", body:"" }));
@@ -66,6 +66,24 @@ const seed = () => { const D = window.__DB, H = n => new Date(Date.now() - n * 3
     await open("k1"); ok(await p.$("#rq-files a"), `${w}: المرفق بلا رابط`); await p.click('[data-rd5="need"]'); ok(/النشاط 2: الوقت، المحاضر/.test(await p.inputValue("#rq-reply")), `${w}: نص طلب الاستكمال`); await p.click('[data-rd5="send"]'); await T(900); ok(await p.evaluate(() => { const r = S.reqs.find(x => x.id === "k1"); return r.status === "جديد" && /نرجو استكمال/.test(r.data.reply) && r.data.acts.length === 2; }), `${w}: طلب الاستكمال غيّر الحالة أو لم يُحفظ`);
     await p.click('.rd5-n [data-rf340="ack"]'); await T(900); ok(await p.evaluate(() => !!S.reqs.find(x => x.id === "k1").data.ack), `${w}: تأكيد الاستلام`); await close();
     await open("k8"); await p.fill("#rq-reply", ""); await p.click('[data-rd5="no"]'); await T(); ok(await p.evaluate(() => S.reqs.find(x => x.id === "k8").status) === "جديد", `${w}: رُفض بلا سبب`); await p.fill("#rq-reply", "خارج الاختصاص"); await p.click('[data-rd5="no"]'); await T(); ok(await p.evaluate(() => S.reqs.find(x => x.id === "k8").status) === "جديد", `${w}: رُفض بضغطة واحدة`); await p.click('[data-rd5="no"]'); await T(700); ok(await p.evaluate(() => { const r = S.reqs.find(x => x.id === "k8"); return r.status === "مرفوض" && r.data.reply === "خارج الاختصاص"; }), `${w}: الرفض بسبب`);
+    await p.evaluate(async()=>{
+      const t = new Date().toISOString(), d={src:"portal",kind:"استفسار",comm:"جالية التجربة",coord:"منسق التجربة",subj:"استفسار غير مجاب"};
+      const fresh={id:"reply-q",no:84,dept:"com_m",created_at:t,updated_at:t,data:d,status:"جديد",files:[]};
+      __DB.requests.push(JSON.parse(JSON.stringify(fresh))); S.reqs.push(fresh);
+      __DB.rpcFns.staff_portal_inbox=()=>__DB.requests.filter(r=>r.data.src==="portal"&&!["مكتمل","معتمد","مرفوض","ملغى"].includes(r.status)).map(r=>({k:"request",id:r.id,no:r.no,at:r.created_at,sum:{status:r.status,kind:r.data.kind}}));
+      S.f.pvt="inbox";S.f.pft="";go("portal");render();
+    });
+    await p.locator("[data-pvt=inbox]").click(); await p.locator('[data-pin="request|reply-q"]').waitFor();
+    ok((await p.locator('[data-pin="request|reply-q"]').count()) === 1, `${w}: السؤال غير المجاب ليس في قائمة الإجراء`);
+    await p.locator('[data-pin="request|reply-q"]').click();
+    await p.fill("#rq-reply","هذا رد تجريبي ظاهر في البوابة");
+    await p.locator('[data-rd5="send"]').click();
+    await p.waitForFunction(()=>S.reqs.find(x=>x.id==="reply-q")?.status==="مكتمل");
+    ok((await p.locator('[data-pin="request|reply-q"]').count()) === 0, `${w}: بقي السؤال المجاب في قائمة الإجراء`);
+    await p.locator('[data-pft="done"]').click();
+    ok((await p.locator('[data-pin="request|reply-q"]').count()) === 1, `${w}: السؤال لم ينتقل للمنجزة`);
+    ok(await p.getByText("رُفع الطلب · بانتظار الموافقة",{exact:true}).count() >= 1, `${w}: الإجراء المرفوع بلا تمييز عن القرار النهائي`);
+    if(SHOTS) await p.locator('[data-pin="request|reply-q"]').locator("xpath=../..").screenshot({path:path.join(SHOTS,`rb-done-${w}.png`)});
     await ctx.close(); }
   await b.close(); srv.close(); if (errs.length) { console.error("FAIL req-board\n" + errs.join("\n")); process.exit(1); } console.log("PASS req-board");
 })().catch(e => { console.error(errs.join("\n"), String(e).slice(0, 200)); process.exit(1); });

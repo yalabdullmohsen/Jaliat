@@ -3,8 +3,8 @@
    بحث برقم الطلب أو المنسق أو المسجد يشمل كل الحالات، والتصفية خلف زرها. لا حالة ولا صلاحية جديدة.
    الأصناف هنا تبدأ بـ rk- لأن rx- للوحة «نتيجة الرد» (add316). */
 const RX_DONE = ["معتمد", "مكتمل"], RX_NO = ["مرفوض", "ملغى"];
-const rq5Group = r => RX_DONE.includes(r.status) ? "معتمد" : RX_NO.includes(r.status) ? "مرفوض" : r.status || "جديد";
-const rq5Open = r => !RX_DONE.includes(r.status) && !RX_NO.includes(r.status), rq5Act = r => rq5Open(r) && r.status !== "بانتظار الموافقة", rq5Late = r => rq5Act(r) && rqAge(r) > 5;
+const rq5Group = r => (RX_DONE.includes(r.status) || (PIN.inquiryAnswered(r) && !RX_NO.includes(r.status))) ? "معتمد" : RX_NO.includes(r.status) ? "مرفوض" : r.status || "جديد";
+const rq5Open = r => !RX_DONE.includes(r.status) && !RX_NO.includes(r.status) && !PIN.inquiryAnswered(r), rq5Act = r => rq5Open(r) && r.status !== "بانتظار الموافقة", rq5Late = r => rq5Act(r) && rqAge(r) > 5;
 const RX_T = [["act", "تحتاج إجراء", "hand", "act"], ["open", "المفتوحة", "inbox", ""], ["جديد", "جديدة", "mail", "new"], ["قيد المراجعة", "قيد المعالجة", "refresh", "work"], ["بانتظار الموافقة", "بانتظار الموافقة", "hourglass", "wait"], ["معتمد", "مكتملة", "checksq", "ok"], ["مرفوض", "مرفوضة", "ban", "no"], ["all", "الكل", "list", ""]];
 const RX_KI = { "جديد":"plus", "تجديد":"refresh", "استبدال خطيب":"users", "حجز قاعة":"hall", "تعديل":"note", "إيقاف":"ban", "نشاط غير مسجل":"clipb", "تحديث بيانات":"doc", "استفسار":"chat" };
 const RX_KIND = { "جديد":"نشاط جديد", "تجديد":"تجديد موافقة", "استبدال خطيب":"استبدال خطيب", "حجز قاعة":"حجز قاعة", "تعديل":"تعديل نشاط", "إيقاف":"إيقاف نشاط", "نشاط غير مسجل":"نشاط غير مسجل", "تحديث بيانات":"تحديث بيانات", "استفسار":"استفسار" };
@@ -49,7 +49,7 @@ function rq5Row(r){ const w = rq5What(r), own = rq5Owner(r), ms = rq5Open(r) ? r
   return `<article class="rk-r${rq5Late(r) ? " late" : rq5Act(r) ? " act" : ""}" data-rq="${esc(r.id)}"><span class="rk-i" aria-hidden="true">` + ei(RX_KI[k] || "note") + `</span>
     <div class="rk-m"><span class="rk-n"><b class="num">${esc(rqNo(r))}</b> · ${esc(rq5Kind(r))}</span><button type="button" class="rk-tt" data-rq="${esc(r.id)}">${esc(w.t)}</button>${sub ? `<span class="rk-sub">${esc(sub)}</span>` : ""}${ms.length ? `<span class="rk-miss">${esc("ينقصه: " + ms[0] + (ms.length > 1 ? " وغيره" : ""))}</span>` : ""}
       <span class="rk-by">${esc(who)} · <span class="rq-at">${esc((d.src === "portal" ? "أُرسل " : "سُجّل ") + rq5When(r.created_at))}</span></span></div>
-    <div class="rk-s"><span class="chip ${esc(RQ_C[r.status] || "")}">${esc(r.status)}</span>${rq5Late(r) ? `<span class="chip bad">${esc("متأخر، " + arAgoDays(rqAge(r)))}</span>` : ""}${own ? `<span class="s">${esc("المسؤول: " + own)}</span>` : ""}` + (as || "") + `</div>
+    <div class="rk-s"><span class="chip ${esc(RQ_C[r.status] || "")}">${esc(PIN.inquiryAnswered(r)&&rq5Group(r)==="معتمد"&&r.status!=="معتمد"?"مكتمل":r.status)}</span>${d.src === "portal" && PIN.hasReply(r) ? `<span class="chip ok" title="${esc(PIN.requestState(r))}">تم الرد</span>` : ""}${rq5Late(r) ? `<span class="chip bad">${esc("متأخر، " + arAgoDays(rqAge(r)))}</span>` : ""}${own ? `<span class="s">${esc("المسؤول: " + own)}</span>` : ""}` + (as || "") + `</div>
     <div class="rk-b">${lt353Ok(r) ? `<button type="button" class="btn" data-lt353="${esc(r.id)}">نسخ الكتاب</button>` : ""}<button type="button" class="btn rk-x${X ? " on" : ""}" data-rxx="${esc(r.id)}" aria-expanded="${X ? "true" : "false"}" aria-label="${X ? "إخفاء التفاصيل" : "عرض التفاصيل"}" title="${X ? "إخفاء التفاصيل" : "عرض التفاصيل"}">` + ei("chev") + `</button></div>
     ${X ? `<div class="rk-more">` + rq5Facts(r) + rq5Acts(r) + (d.notes ? `<p class="rk-note"><b>ملاحظات المنسق</b><span>${esc(d.notes)}</span></p>` : "") + `</div>` : ""}</article>`; }
 /* متابعة الطلب: الإجراء التالي وآخر تحديث والمرفقات */

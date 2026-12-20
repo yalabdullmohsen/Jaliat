@@ -274,8 +274,12 @@ function rqRead(){
 async function rqSave(quiet){
   const r = S.reqs.find(x => x.id === S.form?.id); if (!r) return;
   const { status, ...f } = rqRead(); const data = { ...r.data, ...f, acts:S.rqActs };
-  const { error } = await sb.from("requests").update({ data, status, updated_at:new Date().toISOString() }).eq("id", r.id); if (error) return writeFail(error);
-  Object.assign(r, { data, status }); if (!quiet) { toast("حُفظ الطلب"); closeDrawer(); render(); } return r;
+  let q = sb.from("requests").update({ data, status, updated_at:new Date().toISOString() }).eq("id", r.id).eq("status",r.status);
+  if (r.updated_at) q = q.eq("updated_at",r.updated_at);
+  const { data:saved, error } = await q.select("id,data,status,updated_at").maybeSingle();
+  if (error) { writeFail(error); return; }
+  if (!saved) { toast("تغيّر الطلب أو تعذّر حفظه. أعد فتحه."); return; }
+  Object.assign(S.reqs.find(x => x.id === saved.id) || r, saved); Object.assign(r,saved); if (!quiet) { toast("حُفظ الطلب"); closeDrawer(); render(); } return r;
 }
 async function rqApprove(){
   const f = rqRead(); if (!f.comm) return toast("اختر الجالية أولًا");
@@ -287,7 +291,7 @@ async function rqApprove(){
     if (!docBy[f.doc]) await T.ref("docs", [...S.docs, { no:f.doc, date:f.date || f.start, subj:f.subj || `موافقة ${todo[0]?.type || "نشاط"}، ${f.comm}`, comm:f.comm, start:f.start, end:f.end, notes:f.coord ? "المنسق: " + f.coord : "" }]);
     let n = Math.max(0, ...[...S.acts.values()].map(a => a.n || 0));
     for (const a of todo) { n++; const { mosRaw, ...x } = a; await T.put("acts", null, { ...x, comm:f.comm, doc:f.doc, start:"", end:"", status:"مجدول", n }); }
-    $("#rq-st").value = "معتمد"; await rqSave(true); closeDrawer(); toast(`اعتُمد الطلب وأُضيف ${arCount(todo.length, "نشاط")}`); render();
+    $("#rq-st").value = "معتمد"; if (!(await rqSave(true))) return; closeDrawer(); toast(`اعتُمد الطلب وأُضيف ${arCount(todo.length, "نشاط")}`); render();
   } catch (e) { writeFail(e); }
 }
 

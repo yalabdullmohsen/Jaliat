@@ -55,6 +55,33 @@ const PIN = {
     return ""; },
   /* إلى شاشة الاعتماد القائمة */
   link(x) { return { signup:{ pvt:"sign" }, profile:{ pvt:"upd" }, creport:{ pvt:"reps" }, request:{ open:"#req:" + x.id }, renew:{ go:"renew" }, pin:{ pinset:x.aid } }[x.k] || {}; },
+  hasReply(r) {
+    const d=r?.data, v=typeof d?.reply==="string"?d.reply.trim():"";
+    if (!v) return false;
+    if (d.reply_at) return true;
+    return !["تم استلام طلبكم، وجاري عمل اللازم.","تم اتخاذ اللازم ورُفع طلبكم للموافقة، وسيصلكم إشعار عند صدورها.","تم عمل اللازم لطلبكم، وجزاكم الله خيرًا."].includes(v);
+  },
+  inquiryAnswered(r) { return r?.data?.src === "portal" && r.data.kind === "استفسار" && PIN.hasReply(r); },
+  requestDone(r) {
+    return r?.data?.src === "portal" && (["معتمد", "مكتمل", "مرفوض", "ملغى"].includes(r.status) || PIN.inquiryAnswered(r));
+  },
+  sentForApproval(r) { return r?.data?.src === "portal" && r.status === "بانتظار الموافقة" && !!r.data.done?.at; },
+  requestState(r) {
+    if (PIN.sentForApproval(r)) return PIN.hasReply(r) ? "تم الرد ورفع الطلب · بانتظار الموافقة" : "رُفع الطلب · بانتظار الموافقة";
+    if (PIN.requestDone(r)) return PIN.hasReply(r) ? "تم الرد" : "انتهى الإجراء · لا رد نصّي";
+    return PIN.hasReply(r) ? "تم الرد · الإجراء لم يكتمل" : "لم يُسجّل رد بعد";
+  },
+  partition(box, follow, reqs, dept, since) {
+    const scoped = (reqs || []).filter(r => r.dept === dept && r.data?.src === "portal");
+    const R = new Map(scoped.map(r => [String(r.id), r]));
+    const open = (box || []).filter(x => {
+      if (x.k !== "request") return true;
+      const r = R.get(String(x.id));
+      return r ? !PIN.requestDone(r) && r.status !== "بانتظار الموافقة" : x.sum?.status !== "بانتظار الموافقة";
+    });
+    const done = scoped.filter(r => (PIN.requestDone(r) || PIN.sentForApproval(r)) && String(r.updated_at || r.created_at || "").slice(0,10) >= since);
+    return { open, done, followDone:(follow || []).filter(x => x.stage === "sent"), R };
+  },
   counts(L) { const c = {}; for (const x of L || []) c[x.k] = (c[x.k] || 0) + 1; return c; },
 };
 if (typeof module !== "undefined") module.exports = PIN;
@@ -70,21 +97,28 @@ async function pinLoad(){ const [{ data, error }, F] = await Promise.all([sb.rpc
   if (F.error) logErr("add188:followup", F.error); else { S.pfu = Array.isArray(F.data) ? F.data : []; S.pin = S.pin.filter(x => x.k !== "pin").concat(S.pfu.filter(x => x.stage !== "sent").map(x => ({ ...x, pk:x.aid || x.id }))); } S.pinAt = Date.now(); pinBadge(); }
 const _paLoad188 = paLoad;
 paLoad = async function(){ await Promise.all([_paLoad188(), pinLoad()]); };
-function pinBadge(){ const b = document.querySelector('#nav [data-nav="portal"]'); if (!b) return; const n = (S.pin || []).length;
+const pinView = () => {
+  return PIN.partition(S.pin, S.pfu, S.reqs, S.me ? jlSec() : "", addDays(TODAY,-90));
+};
+function pinDoneRequest(r){
+  const d=r.data||{}, state=PIN.requestState(r), status=(r.status==="مرفوض"||r.status==="ملغى")?r.status:PIN.inquiryAnswered(r)&&!["معتمد","مكتمل"].includes(r.status)?"مكتمل":r.status;
+  return `<article class="pv-r"><div class="pv-n"><b><span class="num">${esc(rqNo(r))}</span> · ${esc(rq5Kind(r))} · ${esc(d.by?.name || d.coord || "")}</b><span>${esc(d.subj || d.comm || "")}</span><span><span class="chip ${PIN.hasReply(r) ? "ok" : ""}">${esc(state)}</span> · ${esc(status)} · ${esc(fmtTime(r.updated_at || r.created_at))}</span></div><div class="pv-b"><button type="button" class="btn btn-ghost" data-pin="request|${esc(r.id)}">عرض الطلب</button></div></article>`;
+}
+function pinBadge(){ const b = document.querySelector('#nav [data-nav="portal"]'); if (!b) return; const n = pinView().open.length;
   let s = b.querySelector(".nb"); if (!s) { s = document.createElement("span"); s.className = "nb"; b.appendChild(s); } s.textContent = n || ""; s.hidden = !n; }
-function pinBody(){ const A = PIN.rank(S.pin || [], TODAY), C = A.filter(x => x.stage), L = A.filter(x => !x.stage), D = (S.pfu || []).filter(x => x.stage === "sent").sort((a, b) => String(b.sat).localeCompare(String(a.sat))), done = S.f.pft === "done";
-  const tabs = `<div class="seg sg-tabs" role="tablist">${[["open", "تحتاج إجراء", A.length], ["done", "المنجزة", D.length]].map(([k, l, n]) => `<button type="button" role="tab" aria-selected="${(k === "done") === done}" class="${(k === "done") === done ? "on" : ""}" data-pft="${k}">${esc(l)} <span class="num">${n}</span></button>`).join("")}</div>`;
-  if (done) return tabs + `<div class="sg-list">${D.map(pfCard).join("") || `<div class="panel empty">لا شيء هنا بعد. يظهر ما عُلِّم أنه أُرسل أو أُبلغ خلال 90 يومًا.</div>`}</div>`;
+function pinBody(){ const v = pinView(), A = PIN.rank(v.open, TODAY), C = A.filter(x => x.stage), L = A.filter(x => !x.stage), D = v.followDone.concat(v.done.map(r => ({request:r,sat:r.updated_at || r.created_at}))).sort((a, b) => String(b.sat).localeCompare(String(a.sat))), done = S.f.pft === "done";
+  const tabs = `<div class="seg sg-tabs" role="tablist">${[["open", "تحتاج إجراء", A.length], ["done", "الإجراءات المنجزة", D.length]].map(([k, l, n]) => `<button type="button" role="tab" aria-selected="${(k === "done") === done}" class="${(k === "done") === done ? "on" : ""}" data-pft="${k}">${esc(l)} <span class="num">${n}</span></button>`).join("")}</div>`;
+  if (done) return tabs + `<div class="sg-list">${D.map(x => x.request ? pinDoneRequest(x.request) : pfCard(x)).join("") || `<div class="panel empty">لا إجراءات منجزة في آخر 90 يومًا.</div>`}</div>`;
   const top = tabs + (C.length ? `<div class="sg-list pf-l">${C.map(pfCard).join("")}</div>` : "");
   if (!L.length) return C.length ? top : top + `<div class="empty">لا طلبات معلّقة من البوابة. كل جديد يظهر هنا فورًا.</div>`;
-  return top + `<div class="pv-list pin-list">${L.map(x => { const w = PIN.what(x), hot = x.score >= 85;
+  return top + `<div class="pv-list pin-list">${L.map(x => { const w = PIN.what(x), hot = x.score >= 85, r = x.k === "request" ? v.R.get(String(x.id)) : null;
     return `<div class="pv-r pin-r${hot ? " pv-new" : ""}"><div class="pv-n"><b><span class="chip ${hot ? "bad" : x.score >= 60 ? "warn" : ""}">${PIN.KIND[x.k] || esc(x.k)}</span> ${esc(x.comm || "")}${x.who ? ` · ${esc(x.who)}` : ""}${x.no ? ` · <span class="num">ط-${esc(x.no)}</span>` : ""}</b>
-      ${w ? `<span dir="auto">${esc(w)}</span>` : ""}
+      ${w ? `<span dir="auto">${esc(w)}</span>` : ""}${r ? `<span class="chip ${PIN.hasReply(r) ? "ok" : "warn"}">${esc(PIN.requestState(r))}</span>` : ""}
       <span class="s">${esc(x.k !== "renew" && x.at && String(x.at).length > 10 ? `أُرسل ${fmtTime(x.at)} · ` : "")}${PIN.ageTx(x.age)}${x.k === "renew" && x.due ? ` · ${PIN.days(TODAY, x.due) < 0 ? "انتهت الموافقة" : `بقي ${arCount(PIN.days(TODAY, x.due), "يوم")}`}` : ""}</span>
       ${x.dup ? `<span class="chip warn">${esc(x.dup)}</span>` : ""}${x.clash ? `<span class="chip bad">متعارض: ${esc(x.clash)}</span>` : ""}</div>
       <div class="pv-b"><button type="button" class="btn btn-primary" data-pin="${esc(x.k)}|${esc(x.id)}">فتح</button></div></div>`; }).join("")}</div>`; }
 const _vPortal188 = vPortal;
-vPortal = function(){ const n = (S.pin || []).length;
+vPortal = function(){ const n = pinView().open.length;
   if (!S.f.pvt && n) S.f.pvt = "inbox";
   const on = S.f.pvt === "inbox";
   let h = _vPortal188();
@@ -93,14 +127,15 @@ vPortal = function(){ const n = (S.pin || []).length;
   return on ? h + pinBody() : h; };
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-pin],[data-pvt='inbox']"); if (!t) return;
   if (t.dataset.pvt) { pinLoad().then(() => { if (S.view === "portal" && S.f.pvt === "inbox") render(); }); return; }
-  const [k, ...r] = t.dataset.pin.split("|"), x = (S.pin || []).find(y => y.k === k && String(y.id) === r.join("|")); if (!x) return;
+  const [k, ...r] = t.dataset.pin.split("|"), x = [...pinView().open, ...pinView().done.map(q => ({k:"request",id:q.id}))].find(y => y.k === k && String(y.id) === r.join("|")); if (!x) return;
   const L = PIN.link(x);
+  if (k === "request" && S.view === "portal" && S.reqs.some(q => String(q.id) === String(x.id))) return reqForm(x.id);
   if (L.pvt) { S.f.pvt = L.pvt; render(); window.scrollTo(0, 0); }
   else if (L.open) openLink(L.open);
   else if (L.go) go(L.go);
   else if (L.pinset) paPinOpen(L.pinset, x.who); });
 /* الرئيسية: عدد واحد لطلبات البوابة بدل البنود المتفرقة (حسابات، تحديث بيانات، تقارير) */
-hookOn("priorities", P0 => { const P = P0.filter(p => p.act?.go !== "portal"), L = S.pin || [];
+hookOn("priorities", P0 => { const P = P0.filter(p => p.act?.go !== "portal"), L = pinView().open;
   if (L.length) { const c = PIN.counts(L), hot = PIN.rank(L, TODAY).filter(x => x.score >= 85).length;
     P.push({ w:hot ? 96 : 86, k:hot ? "bad" : "gold", t:`${arCount(L.length, "طلب")} من البوابة بانتظاركم${hot ? ` (${hot} عاجل)` : ""}`,
       s:Object.keys(c).map(k => `${c[k]} ${PIN.KIND[k]}`).join(" · "), act:{ go:"portal", f:{ pvt:"inbox" }, l:"فتح طلبات البوابة" } }); }

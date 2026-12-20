@@ -8,6 +8,10 @@ const HALLS = [
   // JL-HALLS-3: من كتب الحجز نفسها (2607-4734)، في مبنى مسرح ثنيان الغانم؛ القائمة نفسها في جدول halls بقاعدة البيانات
   { id:"tic-omar", venue:"مبنى تدريب الأئمة والمؤذنين", name:"قاعة عمر بن الخطاب", c:"t1" },
   { id:"tic-othman", venue:"مبنى تدريب الأئمة والمؤذنين", name:"قاعة عثمان بن عفان", c:"t2" }];
+const BK_PAUSE = "حجز قاعات المسجد الكبير موقوف مؤقتًا حتى إشعار آخر.";
+const bkPaused = id => ["gm-women","gm-hall","gm-admin"].includes(id);
+const bkPausedChange = (f,b) => bkPaused(f.hall) && f.day >= TODAY && !["ملغى","منتهٍ"].includes(f.status) &&
+  (!b || f.hall !== b.hall || f.day !== b.day || hm(f.t_from) !== hm(b.t_from) || hm(f.t_to) !== hm(b.t_to) || f.status !== b.status);
 const hallBy = Object.fromEntries(HALLS.map(h => [h.id, h]));
 const hallName = id => { const h = hallBy[id]; return h ? `${h.name}، ${h.venue}` : id; };
 const BK_TYPES = ["محاضرة", "دورة", "ندوة", "حفل", "اجتماع", "مسابقة", "أخرى"];
@@ -40,12 +44,12 @@ function bkFree(hall, day, len){ /* free windows 8:00–22:00 for a hall on a da
 function vHalls(){
   const s = weekStart(S.f.hwo), days = [...Array(7)].map((_, i) => { const d = new Date(s); d.setDate(s.getDate() + i); return isoOf(d); });
   const kn = kwNow(), nowM = kn.getHours() * 60 + kn.getMinutes();
-  const card = h => { const today = bkLive().filter(b => b.hall === h.id && b.day === TODAY); const cur = today.find(b => hm(b.t_from) <= nowM && nowM < hm(b.t_to)); const next = today.find(b => hm(b.t_from) > nowM); const wk = bkLive().filter(b => b.hall === h.id && b.day >= days[0] && b.day <= days[6]).length;
-    return `<button type="button" class="hall-c ${h.c}" data-bknew="${h.id}"><span class="s">${esc(h.venue)}</span><b>${esc(h.name)}</b>
-      <span class="hall-st ${cur ? "busy" : ""}">${cur ? `محجوز الآن حتى ${t12(cur.t_to)}` : next ? `متاح، الحجز القادم ${t12(next.t_from)}` : "متاح اليوم"}</span><span class="s">${arCount(wk, "حجز")} هذا الأسبوع</span></button>`; };
+  const card = h => { const paused = bkPaused(h.id), today = bkLive().filter(b => b.hall === h.id && b.day === TODAY); const cur = today.find(b => hm(b.t_from) <= nowM && nowM < hm(b.t_to)); const next = today.find(b => hm(b.t_from) > nowM); const wk = bkLive().filter(b => b.hall === h.id && b.day >= days[0] && b.day <= days[6]).length;
+    return `<button type="button" class="hall-c ${h.c}" data-bknew="${h.id}"${paused ? " disabled" : ""}><span class="s">${esc(h.venue)}</span><b>${esc(h.name)}</b>
+      <span class="hall-st ${cur ? "busy" : ""}">${paused ? "الحجز موقوف مؤقتًا" : cur ? `محجوز الآن حتى ${t12(cur.t_to)}` : next ? `متاح، الحجز القادم ${t12(next.t_from)}` : "متاح اليوم"}</span><span class="s">${arCount(wk, "حجز")} هذا الأسبوع</span></button>`; };
   const venues = [...new Set(HALLS.map(h => h.venue))];
   const up = bkLive().filter(b => b.day >= TODAY && b.day <= addDays(TODAY, 30));
-  return `<div class="hall-cards">${HALLS.map(card).join("")}</div>
+  return `<div class="check warn" role="status"><b>${esc(BK_PAUSE)}</b><span>الحجوزات القائمة تبقى مسجّلة، وبقية القاعات متاحة حسب جدولها.</span></div><div class="hall-cards">${HALLS.map(card).join("")}</div>
   <div class="toolbar"><div class="seg"><button type="button" data-hwo="-1">‹ السابق</button><button type="button" data-hwo="0" class="${!S.f.hwo ? "on" : ""}">هذا الأسبوع</button><button type="button" data-hwo="1">التالي ›</button></div>
     <span class="count">من ${fmt(days[0])} إلى ${fmt(days[6])}</span>
     ${S.canWrite ? `<button class="btn btn-primary" type="button" data-bknew="">${icon("i-plus")} حجز جديد</button>` : ""}<button class="btn" type="button" data-bkprint>${icon("i-down")} طباعة</button></div>
@@ -53,19 +57,20 @@ function vHalls(){
     <div class="sr-h only-print"><div><b>وزارة الشؤون الإسلامية</b><span>${DEPT}</span></div><div style="text-align:end"><h2>جدول حجز القاعات</h2><span>من ${fmt(days[0])} إلى ${fmt(days[6])} م</span></div></div>
     <div class="table-wrap"><table class="bk-grid" data-cards="القاعة|${days.map(d => `${DAYS[dOf(d).getDay()]} ${fmt(d).slice(0, 5)}`).join("|")}"><thead><tr><th>القاعة</th>${days.map(d => `<th class="${d === TODAY ? "today" : ""}">${DAYS[dOf(d).getDay()]}<br><span class="num">${fmt(d).slice(0, 5)}</span></th>`).join("")}</tr></thead>
     <tbody>${venues.map(v => `<tr class="bk-v"><td colspan="8">${esc(v)}</td></tr>` + HALLS.filter(h => h.venue === v).map(h => `<tr><th class="${h.c}">${esc(h.name)}</th>${days.map(d => { const L = bkLive().filter(b => b.hall === h.id && b.day === d);
-      return `<td class="${d === TODAY ? "today" : ""}${d < TODAY ? " past" : ""}">${L.map(b => `<button type="button" class="bk-chip ${h.c}${b.status === "مبدئي" ? " tent" : ""}" data-bk="${b.id}"><b class="num">${bkSpan(b)}</b><span>${esc(b.data?.title || b.data?.comm || "حجز")}</span></button>`).join("")}${S.canWrite && d >= TODAY ? `<button type="button" class="bk-add" data-bknew="${h.id}" data-bkday="${d}" aria-label="حجز">+</button>` : ""}</td>`; }).join("")}</tr>`).join("")).join("")}</tbody></table></div>
+      return `<td class="${d === TODAY ? "today" : ""}${d < TODAY ? " past" : ""}">${L.map(b => `<button type="button" class="bk-chip ${h.c}${b.status === "مبدئي" ? " tent" : ""}" data-bk="${b.id}"><b class="num">${bkSpan(b)}</b><span>${esc(b.data?.title || b.data?.comm || "حجز")}</span></button>`).join("")}${S.canWrite && d >= TODAY && !bkPaused(h.id) ? `<button type="button" class="bk-add" data-bknew="${h.id}" data-bkday="${d}" aria-label="حجز">+</button>` : ""}</td>`; }).join("")}</tr>`).join("")).join("")}</tbody></table></div>
   </div></div>
   <div class="panel" style="margin-top:16px"><div class="panel-h"><h3>الحجوزات القادمة (30 يومًا)</h3><span class="chip">${up.length}</span></div><div class="list">${up.map(b => `<button class="li" data-bk="${b.id}"><span><span class="t">${esc(b.data?.title || "حجز")}، ${esc(hallName(b.hall))}</span><br><span class="s">${esc([DAYS[dOf(b.day).getDay()] + " " + fmt(b.day), bkSpan(b), b.data?.comm, b.data?.coord].filter(Boolean).join(" · "))}</span></span>${b.status === "مبدئي" ? `<span class="chip warn">مبدئي</span>` : `<span class="chip ok">مؤكد</span>`}</button>`).join("") || `<div class="empty">لا توجد حجوزات قادمة</div>`}</div></div>`;
 }
 
 /* ---------- form ---------- */
 function bkForm(id, preset){
+  if (!id && bkPaused(preset?.hall)) return toast(BK_PAUSE);
   const b = id ? S.bks.find(x => x.id === id) : null; const d = { ...(b?.data || {}), ...(preset?.data || {}) };
   const v = { hall:b?.hall || preset?.hall || HALLS[0].id, day:b?.day || preset?.day || TODAY, t_from:(b?.t_from || preset?.t_from || "18:00").slice(0, 5), t_to:(b?.t_to || preset?.t_to || "20:00").slice(0, 5), status:b?.status || "مؤكد" };
   d.count ||= d.people || ""; d.coord ||= d.contact || "";   /* حجوزات البوابة تحفظهما باسمي people وcontact */
   S.form = { kind:"bk", id:id || null };
   const ro = S.canWrite ? "" : " disabled";
-  const opt = `${[...new Set(HALLS.map(h => h.venue))].map(vn => `<optgroup label="${esc(vn)}">${HALLS.filter(h => h.venue === vn).map(h => `<option value="${h.id}"${h.id === v.hall ? " selected" : ""}>${esc(h.name)}</option>`).join("")}</optgroup>`).join("")}`;
+  const opt = `${[...new Set(HALLS.map(h => h.venue))].map(vn => `<optgroup label="${esc(vn)}">${HALLS.filter(h => h.venue === vn).map(h => `<option value="${h.id}"${h.id === v.hall ? " selected" : ""}${bkPaused(h.id) && h.id !== b?.hall ? " disabled" : ""}>${esc(h.name + (bkPaused(h.id) ? " · موقوف مؤقتًا" : ""))}</option>`).join("")}</optgroup>`).join("")}`;
   openDrawer(id ? "تفاصيل الحجز" : "حجز قاعة", `
     <div class="g2">${fld("bk-hall", "القاعة", `<select class="f" id="bk-hall"${ro}>${opt}</select>`)}${fld("bk-day", "التاريخ", `<input class="f" type="date" id="bk-day" value="${v.day}"${ro}>`)}</div>
     <div class="g3">${fld("bk-from", "من الساعة", `<input class="f" type="time" id="bk-from" value="${esc(v.t_from)}" step="900"${ro}>`)}${fld("bk-to", "إلى الساعة", `<input class="f" type="time" id="bk-to" value="${esc(v.t_to)}" step="900"${ro}>`)}${fld("bk-st", "الحالة", sel("bk-st", ["مؤكد", "مبدئي", "ملغى"], v.status).replace("<option value=\"\">—</option>", ""))}</div>
@@ -91,13 +96,16 @@ function bkRead(){
 }
 function bkAvail(){
   const box = $("#bk-av"); if (!box) return; const f = bkRead();
+  const old = S.bks.find(b => b.id === S.form?.id), blocked = bkPausedChange(f,old), save = document.querySelector("[data-bksave]");
+  if (save) save.disabled = blocked;
+  if (bkPaused(f.hall)) return box.innerHTML = `<div class="check warn"><b>${esc(BK_PAUSE)}</b></div>`;
   if (!f.day || !f.t_from || !f.t_to) return box.innerHTML = "";
   if (hm(f.t_to) <= hm(f.t_from)) return box.innerHTML = `<div class="check bad"><b>الوقت غير صحيح</b><span>وقت النهاية يجب أن يكون بعد وقت البداية</span></div>`;
   const c = bkClash(f.hall, f.day, f.t_from, f.t_to, S.form?.id);
   const len = hm(f.t_to) - hm(f.t_from);
   if (!c.length) return box.innerHTML = `<div class="check ok"><b>القاعة متاحة ✓</b><span>${esc(hallName(f.hall))}، ${DAYS[dOf(f.day).getDay()]} ${fmt(f.day)}، ${t12(f.t_from)} إلى ${t12(f.t_to)}</span></div>`;
   const free = bkFree(f.hall, f.day, len);
-  const other = HALLS.filter(h => h.id !== f.hall && !bkClash(h.id, f.day, f.t_from, f.t_to).length);
+  const other = HALLS.filter(h => h.id !== f.hall && !bkPaused(h.id) && !bkClash(h.id, f.day, f.t_from, f.t_to).length);
   box.innerHTML = `<div class="check bad"><b>القاعة محجوزة في هذا الوقت</b><span>${c.map(b => `${esc(b.data?.title || "حجز")} (${bkSpan(b)})`).join("، ")}</span>
     ${free.length ? `<span>أوقات متاحة في نفس اليوم: ${free.map(([a, z]) => `<button type="button" class="chip ok" data-bkslot="${a}|${z}">${t12(a)}، ${t12(z)}</button>`).join(" ")}</span>` : ""}
     ${other.length ? `<span>قاعات متاحة في نفس الوقت: ${other.map(h => `<button type="button" class="chip" data-bkhall="${h.id}">${esc(h.name)}، ${esc(h.venue)}</button>`).join(" ")}</span>` : ""}</div>`;
@@ -106,6 +114,7 @@ async function bkSave(){
   const f = bkRead(); if (!f.day || !f.t_from || !f.t_to) return toast("حدّد التاريخ والوقت"); if (hm(f.t_to) <= hm(f.t_from)) return toast("وقت النهاية قبل البداية");
   if (!f.data.title && !f.data.comm) return toast("اكتب عنوان الفعالية أو اختر الجالية");
   const id = S.form?.id;
+  if (bkPausedChange(f,S.bks.find(b => b.id === id)) || (!id && bkPaused(f.hall))) return toast(BK_PAUSE);
   /* v382: ما لا يعرضه النموذج (ربط الطلب والمصدر ورقم وثيقة) يبقى، وكان الحفظ يمسحه */
   if (id) { f.data = { ...(S.bks.find(x => x.id === id)?.data || {}), ...f.data };
     if (!BK_OFF.includes(f.status) && bkClash(f.hall, f.day, f.t_from, f.t_to, id).length) return toast("القاعة محجوزة في هذا الوقت");
@@ -118,7 +127,7 @@ async function bkSave(){
   S.bks = [...S.bks, ...(data || rows)].sort((a, b) => (a.day + a.t_from).localeCompare(b.day + b.t_from));
   closeDrawer(); render(); toast(rows.length > 1 ? `تم ${arCount(rows.length, "حجز")}${skipped.length ? `، تُخطّي ${skipped.length} لوجود تعارض (${skipped.map(fmt).join("، ")})` : ""}` : "تم الحجز ✓");
 }
-function bkErr(e){ if (e?.code === "23P01" || /overlap/.test(e?.message || "")) { toast("القاعة محجوزة في هذا الوقت، حدّث الصفحة"); loadBks().then(() => { render(); bkAvail(); }); } else writeFail(e); }
+function bkErr(e){ if (/المسجد الكبير موقوف/.test(e?.message || "")) return toast(BK_PAUSE); if (e?.code === "23P01" || /overlap/.test(e?.message || "")) { toast("القاعة محجوزة في هذا الوقت، حدّث الصفحة"); loadBks().then(() => { render(); bkAvail(); }); } else writeFail(e); }
 function bkWaText(b){ const d = b.data || {};
   return `السلام عليكم ورحمة الله وبركاته\n${d.coord ? `الأخ الفاضل/ ${d.coord} حفظه الله\n` : ""}\nنفيدكم بتأكيد حجز ${hallName(b.hall)}${d.title ? ` لـ«${d.title}»` : ""}:\n• اليوم: ${DAYS[dOf(b.day).getDay()]} ${fmt(b.day)}\n• الوقت: من ${t12(b.t_from)} إلى ${t12(b.t_to)}${d.count ? `\n• العدد المتوقع: ${d.count}` : ""}${(d.equip || []).length ? `\n• التجهيزات: ${d.equip.join("، ")}` : ""}\n\nنرجو الالتزام بالموعد وترك المكان كما كان، وجزاكم الله خيرًا.${SIGN}`; }
 

@@ -9,11 +9,11 @@ const seed = () => { const D = window.__DB, day = new Date(Date.now() + 17 * 864
   const R = (id, no, t, status) => ({ id, no, dept:"com_m", status, files:[], created_at:at, updated_at:at, data:{ src:"portal", kind:"حجز قاعة", comm:"جالية الاختبار", coord:"منسق الاختبار", phone:"-", acts:[], date:at.slice(0, 10), subj:"حجز قاعة: " + t, hall:H(t), notes:`${t} (محاضرة)\n${day} من 14:00 إلى 20:00\nالحضور المتوقع: 80\nطاولة وثلاثة كراسٍ` } });
   const B = (id, no, t) => ({ id, dept:"com_m", hall:"gm-women", day, t_from:"14:00:00", t_to:"20:00:00", status:"طلب بلا موافقة", created_by:null, created_at:at, updated_at:at, data:{ req:no, src:"portal", comm:"جالية الاختبار", type:"محاضرة", title:t, people:80, contact:"منسق الاختبار" } });
   D.requests = [R("rq1", 28, "ورشة الاختبار", "مرفوض"), R("rq2", 29, "لقاء الاختبار", "قيد المراجعة"), { ...R("rq3", 30, "درس", "جديد"), data:{ src:"portal", kind:"جديد", comm:"جالية الاختبار", coord:"منسق الاختبار", acts:[], subj:"طلب درس ديني" } }];
-  D.bookings = [B("bk1", 28, "ورشة الاختبار"), B("bk2", 29, "لقاء الاختبار")]; };
+  D.bookings = [B("bk1", 28, "ورشة الاختبار"), { ...B("bk2", 29, "لقاء الاختبار"), hall:"thunayan" }]; D.requests[1].data.hall={...D.requests[1].data.hall,id:"thunayan",name:"مسرح ثنيان الغانم"}; };
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]).replace(/^\/+/, "") || "index.html"); if (!f.startsWith(ROOT)) { r.writeHead(403); return r.end(); }
     fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type":TYPES[path.extname(f)] || "application/octet-stream" }); r.end(/index\.html$/.test(f) ? String(b).replace(/ integrity="[^"]*"/g, "") : b); }); }).listen(0);
-  await new Promise(r => srv.on("listening", r)); const base = `http://127.0.0.1:${srv.address().port}`, b = await chromium.launch();
+  await new Promise(r => srv.on("listening", r)); const base = `http://127.0.0.1:${srv.address().port}`, b = await chromium.launch(process.env.CHROMIUM_EXEC ? {executablePath:process.env.CHROMIUM_EXEC} : {});
   for (const w of [395, 1280]) {
     const ctx = await b.newContext({ viewport:{ width:w, height:w > 600 ? 900 : 858 }, deviceScaleFactor:w > 600 ? 1 : 2, serviceWorkers:"block", locale:"ar", timezoneId:"Asia/Kuwait", hasTouch:w < 600 });
     await ctx.route(u => !u.href.startsWith(base), rt => rt.fulfill({ status:200, contentType:/\.css|fonts\.g/.test(rt.request().url()) ? "text/css" : "text/javascript", body:"" }));
@@ -29,6 +29,7 @@ const seed = () => { const D = window.__DB, day = new Date(Date.now() + 17 * 864
     ok(!g.card || g.pad >= 10, `${w}: عنوان البطاقة ملتصق بحافتها (${g.pad})`); ok(g.cut <= 1, `${w}: عنوان الصفحة مقصوص (${g.cut})`);
     /* نموذج الحجز المعلّق: الحالة كما هي، والحفظ لا يؤكد ولا يحذف ربط الطلب */
     await p.evaluate(() => bkForm("bk1")); await T(); await shot("form");
+    ok(!await p.$("[data-hlok]") && /موقوف مؤقتًا/.test(await p.locator(".drawer-b").innerText()), `${w}: قاعة المسجد الكبير تظهر متاحة`);
     ok(await p.$eval("#bk-st", e => e.value) === "طلب بلا موافقة", `${w}: نموذج الحجز المعلّق يعرض حالة أخرى`); ok(!await p.$("[data-bkwa]"), `${w}: رسالة تأكيد لحجز بلا قرار`);
     ok(await p.$eval("#bk-cnt", e => e.value) === "80" && await p.$eval("#bk-coord", e => e.value) === "منسق الاختبار", `${w}: العدد أو المنسق غير ظاهر`);
     await p.click("[data-bksave]"); await T(); let x = await p.evaluate(() => __DB.bookings.find(b => b.id === "bk1"));
@@ -39,6 +40,9 @@ const seed = () => { const D = window.__DB, day = new Date(Date.now() + 17 * 864
     ok(await p.$("[data-hlok]") && await p.$("[data-hlno]"), `${w}: لا زر قرار`); await p.click("[data-hlok]"); await T();
     x = await p.evaluate(() => ({ r:__DB.requests.find(r => r.id === "rq2"), l:S.bks.find(b => b.id === "bk2").status, n:ibCollect().some(o => o.key === "bk:bk2") }));
     ok(x.r.status === "معتمد" && /تم تأكيد حجز/.test(x.r.data.reply) && x.l === "مؤكد" && !x.n, `${w}: القرار لم يُسجل: ${JSON.stringify(x)}`);
-    await ctx.close(); }
+    await p.evaluate(()=>go("halls")); await T();
+    ok(await p.locator('button.hall-c[data-bknew^="gm-"][disabled]').count()===3,`${w}: إحدى قاعات المسجد الكبير لا تزال متاحة`);
+    ok(await p.locator('button.hall-c[data-bknew="thunayan"]:not([disabled])').count()===1,`${w}: توقفت قاعة ثنيان خطأً`);
+    await shot("pause"); await ctx.close(); }
   await b.close(); srv.close(); if (errs.length) { console.error("FAIL hall-decide\n" + errs.join("\n")); process.exit(1); } console.log("PASS hall-decide: قرار الحجز ونموذجه وشاشة الصندوق");
 })().catch(e => { console.error(e); process.exit(1); });

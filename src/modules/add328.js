@@ -26,7 +26,7 @@ function rnBlock(no){ const x = rnDates(no);
 const bkOfReq = r => (S.bks || []).find(b => b.data?.src === "portal" && String(b.data?.req) === String(r.no));
 function hallBlock(r){ const h = r.data?.hall || {}, b = bkOfReq(r), st = b?.status || "طلب بلا موافقة";
   const clash = b && (S.bks || []).filter(x => x.id !== b.id && x.hall === b.hall && x.day === b.day && ["مؤكد", "مبدئي"].includes(x.status) && hm(x.t_from) < hm(b.t_to) && hm(x.t_to) > hm(b.t_from));
-  const d = r.data || {}, open = b && st === "طلب بلا موافقة", dt = h.day ? DAYS[dOf(h.day).getDay()] + " " + fmt(h.day) : "—";
+  const d = r.data || {}, open = b && st === "طلب بلا موافقة", paused = bkPaused(b?.hall || h.id), dt = h.day ? DAYS[dOf(h.day).getDay()] + " " + fmt(h.day) : "—";
   /* ما كتبه المنسق من تجهيزات، بلا الأسطر التي تكرر العنوان والموعد والعدد */
   const need = String(d.notes || "").split("\n").map(x => x.trim()).filter(x => x && !x.startsWith(`${h.title} (`) && !x.startsWith(`${h.day} من`) && !x.startsWith("الحضور المتوقع"));
   const rows = [["وقت الطلب", rqAt(r)], ["مقدم الطلب", d.coord || d.by?.name], ["الجالية", d.comm], ["القاعة", h.name], ["الموعد", dt], ["الوقت", h.from ? `من ${t12(h.from)} إلى ${t12(h.to)}` : ""], ["نوع النشاط", h.type], ["الحضور المتوقع", h.people ? arCount(h.people, "شخص") : ""], ["الهاتف", d.phone === "-" ? "" : d.phone]].filter(x => x[1]);
@@ -34,8 +34,8 @@ function hallBlock(r){ const h = r.data?.hall || {}, b = bkOfReq(r), st = b?.sta
     <dl class="rn2-dl">${rows.map(x => `<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join("")}</dl>
     ${need.length ? `<div class="rn2-need"><b>التجهيزات التي طلبها</b><ul>${need.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
     ${open && RQ340_DONE.includes(r.status) ? `<div class="check warn"><b>سبق تسجيل الطلب «${esc(r.status)}»، والقاعة لم يُحسم أمرها</b><span>قرارك هنا هو النهائي، ويصل إلى المنسق</span></div>` : ""}
-    ${clash?.length ? `<div class="check warn"><b>تعارض</b><span>القاعة محجوزة لنشاط آخر في الوقت نفسه</span></div>` : open ? `<div class="check ok"><b>القاعة متاحة في هذا الوقت</b></div>` : ""}
-    ${open && S.canWrite ? `<div class="rn2-act"><button type="button" class="btn btn-ok" data-hlok="${esc(r.id)}">تأكيد الحجز</button><button type="button" class="btn btn-ghost bad-t" data-hlno="${esc(r.id)}">إلغاء الحجز والاعتذار</button></div><span class="s">التأكيد يحجز القاعة ويبلغ المنسق بالموافقة. الإلغاء يترك القاعة متاحة ويبلغه بالاعتذار.</span>` : !b ? `<span class="s">لم يُعثر على سجل الحجز</span>` : ""}</div>`; }
+    ${paused ? `<div class="check warn"><b>${esc(BK_PAUSE)}</b></div>` : clash?.length ? `<div class="check warn"><b>تعارض</b><span>القاعة محجوزة لنشاط آخر في الوقت نفسه</span></div>` : open ? `<div class="check ok"><b>القاعة متاحة في هذا الوقت</b></div>` : ""}
+    ${open && S.canWrite ? `<div class="rn2-act">${paused ? "" : `<button type="button" class="btn btn-ok" data-hlok="${esc(r.id)}">تأكيد الحجز</button>`}<button type="button" class="btn btn-ghost bad-t" data-hlno="${esc(r.id)}">إلغاء الحجز والاعتذار</button></div><span class="s">التأكيد يحجز القاعة ويبلغ المنسق بالموافقة. الإلغاء يترك القاعة متاحة ويبلغه بالاعتذار.</span>` : !b ? `<span class="s">لم يُعثر على سجل الحجز</span>` : ""}</div>`; }
 const _reqForm328 = reqForm;
 reqForm = async function(id){ await _reqForm328(id); const r = S.reqs.find(x => x.id === id); if (!r || S.form?.id !== id) return; const d = r.data || {};
   if (d.kind === "حجز قاعة" && !bkOfReq(r)) { const { data } = await sb.from("bookings").select("*").eq("data->>req", String(r.no)).limit(1); if (data?.[0]) { S.bks = [...(S.bks || []).filter(x => x.id !== data[0].id), data[0]]; } if (S.form?.id !== id) return; }
@@ -45,6 +45,7 @@ reqForm = async function(id){ await _reqForm328(id); const r = S.reqs.find(x => 
    فلا يبقى حجز معلّق لطلب مرفوض، ولا يُعتمد طلب لقاعة مشغولة (قيد bookings_no_overlap يرد الحفظ كله) */
 async function hallDecide(id, ok){ const r = S.reqs.find(x => x.id === id), b = r && bkOfReq(r); if (!b) return;
   const h = r.data?.hall || {};
+  if (ok && bkPaused(b.hall || h.id)) return toast(BK_PAUSE);
   const reply = ok ? `تم تأكيد حجز ${h.name} بتاريخ ${fmt(h.day)} من ${t12(h.from)} إلى ${t12(h.to)}.` : `نعتذر عن حجز ${h.name} في الموعد المطلوب. يمكنكم اختيار موعد آخر.`;
   const data = { ...r.data, reply }, status = ok ? "معتمد" : "مرفوض", now = new Date().toISOString();
   const { error } = await sb.from("requests").update({ data, status, updated_at:now }).eq("id", r.id); if (error) return bkErr(error);

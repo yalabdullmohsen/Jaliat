@@ -82,3 +82,36 @@ test("التكرار واضح: تجديد موافقتين مختلفتين لل
   const L = PIN.rank([a, it("renew", "2026-11-30", { sum: { doc: "2605-4218" } })], T);
   assert.ok(L.every(x => /مكرر: .+ تجديد للموافقة 2605-4218 نفسها/.test(x.dup)));
 });
+
+test("المنجزة تتبع الحفظ الفعلي؛ تحفظ التفريق بين الرد والموافقة", () => {
+  const r=(id,status,kind,reply,done,dept="com_m",src="portal",at="2026-12-18")=>({id,dept,status,updated_at:at,data:{src,kind,reply,done}});
+  const requests=[
+     r("no-answer","جديد","استفسار","  "),
+     r("legacy","جديد","استفسار","جواب مرئي بالبوابة"),
+     r("completed","مكتمل","استفسار","جواب جديد"),
+     r("waiting","بانتظار الموافقة","جديد","رُفع",( {at:"2026-12-18"} )),
+     r("pending","جديد","حجز قاعة","نراجع مع الجهة"),
+     r("rejected","مرفوض","حجز قاعة",""),
+     r("cross-dept","مكتمل","استفسار","لا يظهر",null,"com_w"),
+     r("staff-only","مكتمل","استفسار","لا يظهر",null,"com_m","staff"),
+     r("old","مكتمل","استفسار","أقدم من العرض",null,"com_m","portal","2026-08-01"),
+  ];
+  const box=requests.filter(x=>x.dept==="com_m"&&x.data.src==="portal").map(x=>({k:"request",id:x.id,sum:{status:x.status}}));
+  box.push({k:"pin",id:"other",stage:"set"});
+  const v=PIN.partition(box,[{id:"sent",stage:"sent"},{id:"not-sent",stage:"tell"}],requests,"com_m","2026-09-21");
+  assert.deepEqual(v.open.map(x=>x.id),["no-answer","pending","other"]);
+  assert.deepEqual(v.done.map(x=>x.id),["legacy","completed","waiting","rejected"]);
+  assert.deepEqual(v.followDone.map(x=>x.id),["sent"]);
+  assert.match(PIN.requestState(requests[0]), /لم يُسجّل/);
+  assert.match(PIN.requestState(requests[3]), /بانتظار الموافقة/);
+  assert.match(PIN.requestState(requests[4]), /الإجراء لم يكتمل/);
+  assert.match(PIN.requestState(requests[5]), /لا رد نصّي/);
+});
+
+test("تنبيه الاستلام ورسالة الرفع الآلية لا تُعدّان ردًا على الاستفسار",()=>{
+ const r={status:"قيد المراجعة",data:{src:"portal",kind:"استفسار",reply:"تم استلام طلبكم، وجاري عمل اللازم."}};
+ assert.equal(PIN.hasReply(r),false);
+ assert.equal(PIN.requestDone(r),false);
+ r.data.reply="رد كتبه الموظف";
+ assert.equal(PIN.requestDone(r),true);
+});
