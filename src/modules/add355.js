@@ -16,7 +16,7 @@ function vSwaps(){
     `<button type="button" class="btn btn-primary" data-sw355req="${esc(r.id)}">${W ? "مراجعة واعتماد" : "عرض"}</button>`); }).join("");
   const upH = up.map(s => sw355Row(fmt(s.fri), sw355Mos(s.kh_id), s.orig_name, s.sub_name, [s.reason, no(s.req_id)].filter(Boolean).join(" · "), null, W ? `<button type="button" class="btn btn-ghost" data-ksopen="${esc(s.fri)}|${esc(s.kh_id)}">تغيير</button>` : "")).join("")
     + tmp.map(t => sw355Row(fmt(t.d_from), sw355Mos(t.kh_id), S.khatibs.get(t.kh_id)?.pri || "", t.name, [`فترة حتى ${fmt(t.d_to)}`, t.note].filter(Boolean).join(" · "), null, W ? `<button type="button" class="btn btn-ghost" data-ktopen="${esc(t.kh_id)}">الفترة</button>` : "")).join("");
-  const oldH = old.map(s => { const x = SR.rows.get(s.fri + "|" + s.kh_id), chip = !s.sub_name ? ["بلا بديل", "bad"] : !x ? ["لم تُسجَّل الخطبة بعد", "warn"] : x.who === "none" ? ["لم تُلقَ", "bad"] : x.who === "pri" ? ["سُجّلت للأساسي", "warn"] : ["في كشف المكافآت", "ok"];
+  const oldH = old.map(s => { const x = SR.rows.get(s.fri + "|" + s.kh_id), chip = !s.sub_name ? ["بلا بديل", "bad"] : !x ? ["مقترح؛ لم تُسجَّل الخطبة", "warn"] : srPendingReward(x) ? ["مقترح؛ يحتاج مراجعة", "warn"] : x.who === "none" ? ["لم تُلقَ", "bad"] : x.who === "pri" ? ["سُجّلت للأساسي", "warn"] : ["في كشف المكافآت", "ok"];
     return sw355Row(fmt(s.fri), sw355Mos(s.kh_id), s.orig_name, s.sub_name, [s.reason, no(s.req_id)].filter(Boolean).join(" · "), chip, ""); }).join("");
   const fr = []; for (let d = nextFri(), i = 0; i < 12; i++, d = addDays(d, 7)) fr.push(d);
   const opt = (v, l, on) => `<option value="${esc(v)}"${on ? " selected" : ""}>${esc(l)}</option>`;

@@ -1,12 +1,12 @@
 /* ================= v208 (JL-KTEMP، طلب يوسف 09/12/2026): «أيقونة ملاحظات في الخطباء نحدد فيها الخطيب المؤقت لفترة،
-   وتنتهي إذا انتهت الفترة، وتُشبَك تلقائيًا على المكافآت: اللي يخطب ياخذ المكافأة».
+   وتنتهي إذا انتهت الفترة، وتظهر كمقترح في المكافآت».
    - زر «خطيب مؤقت وملاحظات» في كل صف من جدول خطباء الجاليات: فترات الخطيب المؤقت للمسجد (من، إلى) مع ملاحظة.
    - الخطيب المؤقت يُختار بالبحث من «قاعدة الخطباء» بنفس الشرط: من نفس الجالية وليس أساسيًا في مسجد.
-   - داخل الفترة: يظهر في جدول الجمعة خطيبًا للمسجد بدل الأساسي، وتُسجَّل له كل جمعة مضت تلقائيًا في سجل الخطب (بديل) فيأخذ المكافأة.
+   - داخل الفترة: يظهر في جدول الجمعة خطيبًا للمسجد بدل الأساسي، ويظهر كمقترح في المكافآت بلا تسجيل تلقائي.
    - بعد نهاية الفترة يرجع الأساسي تلقائيًا بلا أي إجراء. الاستبدال ليوم واحد (khatib_swaps) يغلب الفترة، والمسجَّل فعليًا يغلب الكل.
    الجدول: khatib_temp (docs/migrations/2026-12-09_khatib_temp.sql). */
-const KT = { list:[], loaded:false };
-async function ktLoad(){ const { data, error } = await sb.from("khatib_temp").select("*").order("d_from"); if (!error) KT.list = data || []; KT.loaded = true; }
+const KT = { list:[], loaded:false, ok:null };
+async function ktLoad(){ const { data, error } = await sb.from("khatib_temp").select("*").order("d_from"); KT.ok = !error; if (!error) KT.list = data || []; KT.loaded = true; }
 const ktFor = id => KT.list.filter(t => t.kh_id === id);
 const ktActive = (id, day) => ktFor(id).filter(t => t.d_from <= day && t.d_to >= day).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0] || null;
 const ktState = t => t.d_to < TODAY ? ["انتهت", ""] : t.d_from > TODAY ? ["قادمة", "gold"] : ["سارية", "ok"];
@@ -16,19 +16,6 @@ FS_ST.temp = ["خطيب مؤقت", "t1"];
 const _fsCell208 = fsCell;
 fsCell = function(fri, id, k){ const c = _fsCell208(fri, id, k); if (c.st !== "plan" && c.st !== "gap") return c; const t = ktActive(id, fri); return t ? { name:t.name, st:"temp", who:"other", kt:t } : c; };
 
-/* المكافآت: جُمع فترة الخطيب المؤقت لا تُسجَّل خطبًا مُلقاة إلا بإجراء الموظف (زر «تعبئة تلقائية» في سجل الخطب)؛ الفتح والحفظ لا يكتبان شيئًا (ENJ-DATA: الجدولة ليست تنفيذًا) */
-function ktDue(){ const out = []; for (const t of KT.list) { const k = S.khatibs.get(t.kh_id); if (!k) continue;
-    const d = dOf(t.d_from > addDays(TODAY, -62) ? t.d_from : addDays(TODAY, -62)); while (d.getDay() !== 5) d.setDate(d.getDate() + 1);
-    for (; isoOf(d) <= t.d_to && isoOf(d) <= TODAY; d.setDate(d.getDate() + 7)) { const f = isoOf(d), key = f + "|" + t.kh_id;
-      if (SR.rows.has(key) || KS.swaps?.has?.(key) || ktActive(t.kh_id, f)?.id !== t.id) continue;
-      out.push({ fri:f, kh_id:t.kh_id, who:"other", name:t.name, pid:t.cid || "", amount:SR.rate, note:"خطيب مؤقت", src:"temp" }); } }
-  return out; }
-let ktSyncing = false;
-async function ktSync(){ if (ktSyncing || !S.canWrite || !KT.loaded || !SR.loaded) return 0; const rows = ktDue(); if (!rows.length) return 0; ktSyncing = true;
-  try { for (let i = 0; i < rows.length; i += 200) { const { data, error } = await sb.from("sermons").upsert(rows.slice(i, i + 200), { onConflict:"fri,kh_id", ignoreDuplicates:true }).select(); if (error) { console.info("مزامنة الخطيب المؤقت:", error.message); break; } (data || []).forEach(r => SR.rows.set(r.fri + "|" + r.kh_id, r)); } }
-  finally { ktSyncing = false; } return rows.length; }
-const _srAuto208 = srAuto;
-srAuto = async function(){ if (!KS.loaded) await ksLoad(); await ktSync(); return _srAuto208(); };
 hookOn("boot9", () => { ktLoad().then(async () => { if (!SR.loaded) await srLoad(); if (!KS.loaded) await ksLoad().catch(e => (logErr("add208", e))); if ($("#drawer").hidden) render(); }).catch(e => (logErr("add208", e))); }, "add208:_boot9kt");
 
 /* زر «خطيب مؤقت وملاحظات» في جدول الخطباء */
@@ -50,13 +37,13 @@ function ktForm(id){ const k = S.khatibs.get(id); if (!k) return; if (!kdbOk() |
     ${fld("kt-q", "الخطيب المؤقت", `<input class="f" id="kt-q" placeholder="ابحث بالاسم أو الرقم المدني" autocomplete="off"><div id="kt-sel" class="s"></div><div class="kdb-res" id="kt-res">${kdbPick(id, "", "data-ktpk", fsName(k.pri))}</div>`, "من نفس الجالية، وليس خطيبًا أساسيًا في مسجد")}
     <div class="two">${fld("kt-f", "من تاريخ", `<input class="f" id="kt-f" type="date" value="${sun}">`)}${fld("kt-t", "إلى تاريخ", `<input class="f" id="kt-t" type="date">`)}</div>
     ${fld("kt-n", "ملاحظة", `<textarea class="f" id="kt-n" rows="2" placeholder="سبب الفترة، مثل: إجازة الخطيب الأساسي"></textarea>`)}
-    <span class="hint">داخل الفترة يظهر خطيبًا للمسجد في جدول الجمعة، وتُسجَّل له كل جمعة تمضي في سجل الخطب فيأخذ مكافأتها. بعد نهايتها يرجع الأساسي تلقائيًا.</span>`,
+    <span class="hint">داخل الفترة يظهر خطيبًا للمسجد في جدول الجمعة، ويظهر كمقترح في المكافآت حتى يُؤكّد الموظف الإلقاء. بعد نهايتها يرجع الأساسي تلقائيًا.</span>`,
     `<button class="btn btn-primary" data-ktsave>حفظ الفترة</button><button class="btn btn-ghost" data-close>إغلاق</button>`); }
 async function ktSave(){ const F = S.form; if (F?.kind !== "ktemp") return; const p = F.pick, f = $("#kt-f").value, t = $("#kt-t").value;
   if (!p) return toast("اختر الخطيب المؤقت من نتائج البحث"); if (!f || !t) return toast("حدّد بداية الفترة ونهايتها"); if (t < f) return toast("نهاية الفترة قبل بدايتها");
   const clash = ktFor(F.id).find(x => x.d_from <= t && x.d_to >= f); if (clash) return toast(`تتداخل مع فترة ${clash.name} (${fmt(clash.d_from)} إلى ${fmt(clash.d_to)})`);
   const { data, error } = await sb.from("khatib_temp").insert({ kh_id:F.id, name:p.name, cid:p.cid || null, phone:p.phone || "", d_from:f, d_to:t, note:$("#kt-n").value.trim() }).select().single(); if (error) return writeFail(error);
-  KT.list.push(data); kdbBind(p, F.id); const n = ktDue().length; closeDrawer(); render(); toast(`حُفظت الفترة ✓${n ? `، وله ${n} جمعة مضت تُسجَّل بزر «تعبئة تلقائية» في سجل الخطب بعد التأكد` : ""}`); }
+  KT.list.push(data); kdbBind(p, F.id); closeDrawer(); render(); toast("حُفظت الفترة وتظهر كمقترح في المكافآت دون تسجيل تلقائي"); }
 async function ktEnd(tid){ const t = KT.list.find(x => x.id === tid); if (!t) return; const y = addDays(TODAY, -1);
   const q = t.d_from > TODAY || y < t.d_from ? sb.from("khatib_temp").delete().eq("id", tid) : sb.from("khatib_temp").update({ d_to:y }).eq("id", tid);
   const { error } = await q; if (error) return writeFail(error); if (t.d_from > TODAY || y < t.d_from) KT.list = KT.list.filter(x => x.id !== tid); else t.d_to = y; ktForm(S.form.id); render(); toast("انتهت الفترة، ويرجع الأساسي من اليوم"); }

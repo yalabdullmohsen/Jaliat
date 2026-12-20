@@ -30,7 +30,7 @@ function srSheet(){
   const [y, m] = srMonth(); const F = new Set(fridays(y, m));
   const P = new Map();
   for (const r of SR.rows.values()) {
-    if (!F.has(r.fri) || r.who === "none") continue;
+    if (!F.has(r.fri) || r.who === "none" || srPendingReward(r)) continue;
     const k = S.khatibs.get(r.kh_id) || {};
     const per = r.who === "other" ? { name:r.name, pid:r.pid, ph:"" } : srPerson(k, r.who, r);
     const key = (per.pid || nkey(per.name || r.name)) || r.kh_id + r.who;
@@ -45,13 +45,72 @@ function srSheet(){
 function srMissing(sheet){
   const [y, m] = srMonth(); const F = new Set(fridays(y, m)); const have = new Set(), slots = new Set();
   sheet.forEach(p => { if (p.pid) have.add(p.pid); have.add(nkey(p.name)); });
-  for (const r of SR.rows.values()) if (F.has(r.fri) && r.who !== "none") slots.add(r.kh_id);
+  for (const r of SR.rows.values()) if (F.has(r.fri) && r.who !== "none" && !srPendingReward(r)) slots.add(r.kh_id);
   return khList().filter(([id, k]) => !slots.has(id) && !(k.pid && have.has(k.pid)) && !have.has(nkey(k.pri))).map(([, k]) => k);
+}
+/* اقتراح من الجدول ليس إلقاءً؛ لا يكتب هذا العرض سجلات ولا يدخل في الحساب. */
+const srPendingReward = row => ["swap", "temp", "auto", "khatib"].includes(row?.src);
+const srLegacyProposal = row => srPendingReward(row) && row.src !== "khatib";
+const srRecordingKey = (fri, mosque) => fri + "|" + nkey(String(mosque || "").replace(/^مسجد\s+/, ""));
+const SR_REC = { key:"", data:[], loading:false, err:false };
+async function srLoadRecordings(FR){
+  const a = FR[0], z = FR.at(-1), scope = String(S.me?.id || "") + "|" + a;
+  if (SR_REC.key === scope) return;
+  SR_REC.key = scope; SR_REC.data = []; SR_REC.loading = true; SR_REC.err = false;
+  try {
+    const r = await sbAll("sermon_recs", { select:"id,fri,mosque,khatib,proof,dept", filter:q => q.eq("kind", "sermon").eq("dept", "com_m").gte("fri", a).lte("fri", z), order:[["id",true]] });
+    if (SR_REC.key !== scope) return;
+    SR_REC.err = !!r.error || r.complete === false;
+    SR_REC.data = (r.data || []).filter(x => x.mosque && x.khatib && !x.proof?.withdrawn && x.proof?.ref_dec?.ok !== false);
+  } catch (_) { if (SR_REC.key === scope) SR_REC.err = true; }
+  finally { if (SR_REC.key === scope) { SR_REC.loading = false; if (S.view === "rewards" && $("#drawer").hidden && !SR.pop) render(); } }
+}
+function srProposal(fri, id){
+  const w = KS.swaps.get(fri + "|" + id);
+  if (w) return { name:w.sub_name || "", source:"جدول الاستبدال" };
+  const t = ktActive(id, fri);
+  return t ? { name:t.name || "", source:"جدول الخطيب المؤقت" } : null;
+}
+function srDeliveryStatus(r){
+  if (!r) return "لم يؤكّد الموظف الإلقاء";
+  if (r.src === "khatib") return "إفادة الخطيب؛ بانتظار تأكيد الموظف" + (r.name ? " (" + r.name + ")" : "");
+  if (srLegacyProposal(r)) return "سجل آلي سابق؛ يحتاج تحققًا" + (r.name ? " (" + r.name + ")" : "");
+  if (r.who === "none") return "سُجّل أنها لم تُلقَ";
+  const name = r.name || "";
+  return name ? "المسجّل أنه خطب: " + name : "الإلقاء مسجّل بلا اسم؛ يحتاج مراجعة";
+}
+function srProposalPanel(FR, L){
+  if (!KS.loaded || !KT.loaded) return "";
+  if (!KS.ok || !KT.ok) return `<p class="s" role="status">تعذّر تحميل بعض المقترحات. أعد تحميل الصفحة قبل المراجعة.</p>`;
+  const list = [], byMosque = new Map(), consumed = new Set(), recordings = new Map();
+  for (const [, k] of khList()) { const m = srRecordingKey("", k.mosque); byMosque.set(m, (byMosque.get(m) || 0) + 1); }
+  for (const x of SR_REC.data) {
+    const key = srRecordingKey(x.fri, x.mosque);
+    if (!recordings.has(key)) recordings.set(key, new Set());
+    recordings.get(key).add(x.khatib);
+  }
+  for (const [id, k] of L) for (const fri of FR) {
+    const key = fri + "|" + id, r = SR.rows.get(key), p = srProposal(fri, id);
+    const mk = srRecordingKey(fri, k.mosque);
+    const names = byMosque.get(srRecordingKey("", k.mosque)) === 1 ? recordings.get(mk) : null;
+    if (names) consumed.add(mk);
+    if (!p && !names && !srPendingReward(r) && r?.who !== "other" && r?.who !== "bak") continue;
+    const draft = [names && "التسجيل: " + [...names].join("، "), p && (p.name || "لم يُحدد بديل") + " · " + p.source, srPendingReward(r) && r.name && "سجل سابق: " + r.name].filter(Boolean);
+    list.push({ fri, mosque:k.mosque, text:draft.join(" | "), status:srDeliveryStatus(r), key });
+  }
+  if (L.length === byMosque.size || SR.tab === "sheet") for (const x of SR_REC.data) {
+    const mk = srRecordingKey(x.fri, x.mosque);
+    if (consumed.has(mk) || !FR.includes(x.fri)) continue; consumed.add(mk);
+    list.push({ fri:x.fri, mosque:x.mosque, text:"التسجيل: " + [...recordings.get(mk)].join("، "), status:"اسم المسجد غير مطابق بشكل فريد؛ يحتاج مراجعة", key:"" });
+  }
+  return `<details class="panel sr-proposals"><summary class="panel-h"><b>مقترحات الخطباء ومكان الإلقاء</b><span class="chip">${esc(String(list.length))}</span></summary><div class="sr-h"><span class="s">المقترحات لا تملأ خانة المكافأة. تُحتسب الخطبة فقط بعد أن يسجّل الموظف من ألقاها.</span>${SR_REC.loading ? '<span class="s">جارٍ تحميل بيانات التسجيلات…</span>' : SR_REC.err ? '<span class="s">لم يكتمل تحميل التسجيلات. أعد تحميل الصفحة للمراجعة.</span>' : ""}</div>${list.length ? `<div class="table-wrap"><table class="stbl"><thead><tr><th>الجمعة</th><th>المسجد</th><th>الخطيب المقترح</th><th>حالة الإلقاء</th></tr></thead><tbody>${list.map(x => `<tr><td>${esc(fmt(x.fri))}</td><td>${esc(x.mosque || "—")}</td><td>${esc(x.text || "—")}</td><td>${esc(x.status)}${S.canWrite && x.key && x.fri <= TODAY ? ` <button type="button" class="btn btn-ghost" data-src="${esc(x.key)}">مراجعة الإلقاء</button>` : ""}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">لا مقترحات في هذا العرض</div>`}</details>`;
 }
 function vRewards(){
   if (!SR.loaded) { srLoad().then(() => { srLive(); if (S.view === "rewards") render(); }); return `<div class="loading">جارٍ تحميل سجل الخطب…</div>`; }
   const [y, m] = srMonth(); const FR = fridays(y, m); const L = srFilter(khList());
-  const done = L.reduce((n, [id]) => n + FR.filter(f => SR.rows.has(f + "|" + id)).length, 0), total = L.length * FR.length;
+  const done = L.reduce((n, [id]) => n + FR.filter(f => SR.rows.has(f + "|" + id) && !srPendingReward(SR.rows.get(f + "|" + id))).length, 0), total = L.length * FR.length;
+  if (FR.length && (SR.tab === "grid" || SR.tab === "sheet")) void srLoadRecordings(FR);
+  const proposals = srProposalPanel(FR, SR.tab === "sheet" ? khList() : L);
   const sheet = srSheet(); const sum = sheet.reduce((s, p) => s + p.sum, 0), cnt = sheet.reduce((s, p) => s + p.n, 0);
   const head = `<div class="toolbar sr-bar">
     <div class="seg" style="flex:none"><button type="button" data-srtab="grid" aria-pressed="${SR.tab === "grid"}">تسجيل الخطب</button><button type="button" data-srtab="sheet" aria-pressed="${SR.tab === "sheet"}">كشف المكافآت</button></div>
@@ -60,14 +119,14 @@ function vRewards(){
   const kpis = `<div class="kpis">${[["خطب الشهر", FR.length + " جمعة"], ["المسجّل", `${done} / ${total}`], ["خطب مستحقة", cnt], ["إجمالي المكافآت", SR.amtHidden ? "محجوب" : SR.rate ? kd(sum) + " د.ك" : "—"]].map(([a, b], i) => `<div class="kpi"${i === 3 ? ' style="--k:var(--gold)"' : ""}><span>${a}</span><b class="num" style="font-size:26px">${b}</b></div>`).join("")}</div>`;
   const warn = !SR.rate && !SR.amtHidden ? `<div class="check warn"><b>حدّد قيمة مكافأة الخطبة</b><span>${S.admin ? "اضغط «تعديل» بجانب «قيمة الخطبة» لإدخال المبلغ بالدينار الكويتي." : "يحدّدها مدير النظام."} إلى ذلك الحين يظهر عدد الخطب فقط.</span></div>` : "";
   if (SR.tab === "sheet") { const miss = srMissing(sheet);
-    return head + kpis + warn + srSheetHTML(sheet, y, m, sum, cnt) + (miss.length ? `<div class="panel sr-miss"><div class="sr-h"><b>لم يسلّموا تقرير الشهر (${miss.length})</b><span class="s">خطباء مسجّلون ليس لهم أي خطبة في هذا الشهر</span></div><div class="table-wrap"><table class="stbl"><thead><tr><th>م</th><th>الخطيب</th><th>المسجد</th><th>الهاتف</th></tr></thead><tbody>${miss.map((k, i) => `<tr><td class="n">${i + 1}</td><td class="nm">${esc(k.pri || "—")}</td><td class="s2">${esc(k.mosque || "")}</td><td class="num">${esc(k.pph || "")}</td></tr>`).join("")}</tbody></table></div></div>` : ""); }
-  return head + kpis + warn + `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input id="srq" class="f" placeholder="ابحث بالمسجد أو الخطيب…" value="${esc(SR.q)}"></div>
+    return head + kpis + warn + proposals + srSheetHTML(sheet, y, m, sum, cnt) + (miss.length ? `<div class="panel sr-miss"><div class="sr-h"><b>لم يسلّموا تقرير الشهر (${miss.length})</b><span class="s">خطباء مسجّلون ليس لهم أي خطبة في هذا الشهر</span></div><div class="table-wrap"><table class="stbl"><thead><tr><th>م</th><th>الخطيب</th><th>المسجد</th><th>الهاتف</th></tr></thead><tbody>${miss.map((k, i) => `<tr><td class="n">${i + 1}</td><td class="nm">${esc(k.pri || "—")}</td><td class="s2">${esc(k.mosque || "")}</td><td class="num">${esc(k.pph || "")}</td></tr>`).join("")}</tbody></table></div></div>` : ""); }
+  return head + kpis + warn + proposals + `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input id="srq" class="f" placeholder="ابحث بالمسجد أو الخطيب…" value="${esc(SR.q)}"></div>
     <select class="f" id="srgov">${opts(GOVS, SR.gov, "كل المحافظات")}</select>
-    ${S.canWrite ? `<button class="btn btn-primary" data-srauto>${icon("i-spark")} تعبئة تلقائية: الأساسي لكل الجُمع الفارغة</button>${srAutoRows().length ? `<button class="btn btn-ghost" data-srunauto>${icon("i-ban")} إلغاء التعبئة التلقائية (${srAutoRows().length})</button>` : ""}` : ""}
+    ${S.canWrite ? `${srAutoRows().length ? `<button class="btn btn-ghost" data-srunauto>${icon("i-ban")} إلغاء التعبئة التلقائية (${srAutoRows().length})</button>` : ""}` : ""}
     <span class="legend">${Object.entries(WHO).map(([k, [l, c]]) => `<span><i class="dot" style="background:var(--${c === "t1" ? "t1" : c})"></i>${l}</span>`).join("")}</span></div>
   <div class="panel"><div class="table-wrap"><table class="sr-grid" data-cards="م|المسجد|الأساسي|الاحتياط|${FR.map(f => fmt(f).slice(0, 5)).join("|")}|المستحق"><thead><tr><th>م</th><th>المسجد</th><th>الخطيب الأساسي</th><th>الاحتياط</th>${FR.map(f => `<th class="c">الجمعة<br><span class="num">${fmt(f).slice(0, 5)}</span></th>`).join("")}<th class="c">المستحق</th></tr></thead><tbody>
-  ${L.map(([id, k], i) => { let n = 0; const cells = FR.map(f => { const r = SR.rows.get(f + "|" + id); if (r && r.who !== "none") n++;
-      const w = r ? WHO[r.who] : null; return `<td class="c"><button type="button" class="sr-cell ${w ? w[1] : ""}" data-src="${f}|${esc(id)}" title="${r ? esc(w[0] + (r.name ? "، " + r.name : "")) : "غير مسجل"}"${S.canWrite ? "" : " disabled"}>${w ? w[2] + " " + w[0] : "—"}</button></td>`; }).join("");
+  ${L.map(([id, k], i) => { let n = 0; const cells = FR.map(f => { const raw = SR.rows.get(f + "|" + id), r = srPendingReward(raw) ? null : raw; if (r && r.who !== "none") n++;
+      const w = r ? WHO[r.who] : null; return `<td class="c"><button type="button" class="sr-cell ${w ? w[1] : ""}" data-src="${f}|${esc(id)}" title="${r ? esc(w[0] + (r.name ? "، " + r.name : "")) : srPendingReward(raw) ? "مقترح فقط؛ خانة المكافأة فارغة" : "غير مسجل"}"${S.canWrite ? "" : " disabled"}>${w ? w[2] + " " + w[0] : "—"}</button></td>`; }).join("");
     return `<tr><td class="n">${i + 1}</td><td class="nm">${esc(k.mosque)}<span class="s">${esc([k.area, k.gov].filter(Boolean).join(" · "))}</span></td><td>${esc(k.pri || "—")}</td><td>${esc(k.bak || "—")}</td>${cells}<td class="c num"><b>${n}</b>${SR.rate && n ? `<span class="s">${kd(n * SR.rate)}</span>` : ""}</td></tr>`; }).join("")}
   </tbody></table></div></div>`;
 }
@@ -98,13 +157,6 @@ function srPop(btn){
   p.dataset.key = key;
 }
 function srPopClose(){ SR.pop?.remove(); SR.pop = null; }
-async function srAuto(){
-  const [y, m] = srMonth(); const FR = fridays(y, m).filter(f => f <= TODAY);
-  const rows = []; for (const [id, k] of srFilter(khList())) for (const f of FR) if (!SR.rows.has(f + "|" + id) && k.pri && !KS.swaps.has(f + "|" + id)) /* v383: جمعة لها بديل أو اعتذار لا تُحسب للأساسي */ rows.push({ fri:f, kh_id:id, who:"pri", name:k.pri || "", pid:k.pid || "", amount:SR.rate, note:"", src:"auto" });
-  if (!rows.length) return toast("لا توجد جُمع فارغة حتى اليوم في هذا الشهر");
-  for (let i = 0; i < rows.length; i += 200) { const { data, error } = await sb.from("sermons").upsert(rows.slice(i, i + 200), { onConflict:"fri,kh_id" }).select(); if (error) return writeFail(error); (data || []).forEach(r => SR.rows.set(r.fri + "|" + r.kh_id, r)); }
-  toast(`سُجّلت ${arCount(rows.length, "خطبة")} للخطيب الأساسي، عدّل الاستثناءات`); render();
-}
 /* JL-SR-UNAUTO (طلب يوسف 06/12/2026): «إلغاء التعبئة التلقائية» بجانبها في السجل والمكافآت.
    يلغي التعبئة التلقائية بالكامل في الشهر المعروض (وبحسب البحث والمحافظة): يحذف كل خطبها، ولا يمسّ ما سُجّل أو عُدّل يدويًا.
    المعبّأ تلقائيًا: src = "auto"، وما عُبّئ قبل هذه العلامة يُعرف بأنه دفعة: 3 خطب فأكثر للأساسي بلا ملاحظة بنفس لحظة الحفظ. */
@@ -136,7 +188,6 @@ document.addEventListener("click", ev => {
   if (t.dataset.srm !== undefined) { const [y, m] = srMonth(); if (t.dataset.srm === "0") { SR.y = null; srMonth(); } else { const d = new Date(y, m - +t.dataset.srm, 1); SR.y = d.getFullYear(); SR.m = d.getMonth(); } return render(); }
   if (t.dataset.src) { if (S.canWrite) srPop(t); return; }
   if (t.dataset.srw !== undefined && SR.pop) { const key = SR.pop.dataset.key; const w = t.dataset.srw; const other = w === "other" ? { name:$("#sr-oname").value.trim(), pid:$("#sr-opid").value.trim() } : null; if (w === "other" && !other.name) return toast("اكتب اسم الخطيب البديل"); srPopClose(); return srSet(key, w, other); }
-  if (t.dataset.srauto !== undefined) return srAuto();
   if (t.dataset.srunauto !== undefined) return srUnAuto();
   if (t.dataset.srrate !== undefined) return srRate();
   if (t.dataset.srratesave !== undefined) return srRateSave();

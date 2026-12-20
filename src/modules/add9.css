@@ -415,3 +415,8 @@ input.f[type=date],input.f[type=time]{min-width:128px}
 .lmap.leaflet-container{background:var(--bg-2,var(--card))}
 .leaflet-tooltip.lm-gov{background:transparent;border:0;box-shadow:none;color:var(--muted);font:inherit;font-weight:700;font-size:13px}
 .leaflet-tooltip.lm-gov::before{display:none}
+
+.sr-proposals{margin-block:12px}
+.sr-proposals summary{cursor:pointer;gap:8px}
+.sr-proposals .sr-h{padding:8px 14px}
+.sr-proposals .stbl td{white-space:normal}

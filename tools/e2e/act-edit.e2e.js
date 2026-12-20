@@ -18,7 +18,7 @@ const seed = () => { const D = window.__DB, at = new Date().toISOString(), b = {
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]).replace(/^\/+/, "") || "index.html"); if (!f.startsWith(ROOT)) { r.writeHead(403); return r.end(); }
     fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type":TYPES[path.extname(f)] || "application/octet-stream" }); r.end(/index\.html$/.test(f) ? String(b).replace(/ integrity="[^"]*"/g, "") : b); }); }).listen(0);
-  await new Promise(r => srv.on("listening", r)); const base = `http://127.0.0.1:${srv.address().port}`, b = await chromium.launch();
+  await new Promise(r => srv.on("listening", r)); const base = `http://127.0.0.1:${srv.address().port}`, b = await chromium.launch(process.env.CHROMIUM_EXEC ? { executablePath:process.env.CHROMIUM_EXEC } : {});
   for (const w of [395, 1280]) {
     const ctx = await b.newContext({ viewport:{ width:w, height:w > 600 ? 900 : 858 }, deviceScaleFactor:w > 600 ? 1 : 2, serviceWorkers:"block", locale:"ar", timezoneId:"Asia/Kuwait", hasTouch:w < 600 });
     await ctx.route(u => !u.href.startsWith(base), rt => rt.fulfill({ status:200, contentType:/\.css|fonts\.g/.test(rt.request().url()) ? "text/css" : "text/javascript", body:"" }));
@@ -41,12 +41,23 @@ const seed = () => { const D = window.__DB, at = new Date().toISOString(), b = {
     /* كشف المكافآت: إشارة زرقاء على البديل وحده */
     await p.evaluate(() => { const f = "2026-11-06"; S.khatibs.set("kz", { mosque:"مسجد الكشف", pri:"خطيب أساسي", pid:"1".repeat(12) }); S.khatibs.set("ky", { mosque:"مسجد ثانٍ", pri:"غيره", pid:"3".repeat(12) }); SR.loaded = true; SR.rate = 1; SR.tab = "sheet"; SR.y = 2026; SR.m = 10; SR.rows.clear();
       SR.rows.set(f + "|kz", { fri:f, kh_id:"kz", who:"pri", amount:1 }); SR.rows.set(f + "|ky", { fri:f, kh_id:"ky", who:"other", name:"خطيب بديل", pid:"2".repeat(12), amount:1, src:"swap" }); RH.loaded = true; go("rewards"); }); await T(600); await shot("sheet");
-    x = await p.$$eval("#sr-sheet tbody tr", L => L.map(r => [r.querySelector(".nm").innerText.includes("خطيب بديل"), !!r.querySelector(".sub-mk")])); ok(x.length === 2 && x.every(v => v[0] === v[1]), `${w}: إشارة البديل: ${JSON.stringify(x)}`);
-    ok(await p.$eval(".sub-mk", e => getComputedStyle(e).borderRadius !== "0px"), `${w}: الإشارة الزرقاء بلا تنسيق`);
+    x = await p.$$eval("#sr-sheet tbody tr", L => L.map(r => [r.querySelector(".nm").innerText.includes("خطيب بديل"), !!r.querySelector(".sub-mk")])); ok(x.length === 1 && x.every(v => !v[0] && !v[1]), `${w}: إشارة البديل: ${JSON.stringify(x)}`);
+    await p.evaluate(() => {
+      const f = "2026-11-06";
+      KS.loaded = KT.loaded = KS.ok = KT.ok = true;
+      KS.swaps.set(f + "|kz", { fri:f, kh_id:"kz", sub_name:"خطيب مقترح غير مسجّل" });
+      SR.rows.set(f + "|kz", { fri:f, kh_id:"kz", who:"pri", name:"الخطيب الذي ألقى", amount:1 });
+      render();
+    });
+    await p.click(".sr-proposals summary"); await shot("proposals");
+    const proposals = await p.locator(".sr-proposals").innerText();
+    ok(/مسجد الكشف/.test(proposals) && /خطيب مقترح غير مسجّل/.test(proposals) && /المسجّل أنه خطب: الخطيب الذي ألقى/.test(proposals) && /سجل آلي سابق؛ يحتاج تحققًا/.test(proposals), `${w}: فصل المقترح عن الإلقاء المسجّل`);
+    ok(await p.locator("#sr-sheet tbody tr").count() === 1, `${w}: فتح المقترحات لا يضيف صفًا إلى الكشف`);
+    await p.evaluate(() => KS.swaps.delete("2026-11-06|kz"));
     /* صفحة الاستبدالات */
     await p.evaluate(() => { const sw = (fri, kh, sub) => KS.swaps.set(fri + "|" + kh, { fri, kh_id:kh, orig_name:"خطيب أساسي", sub_name:sub, reason:"سفر" }); KS.loaded = KT.loaded = true; sw(addDays(nextFri(), 7), "kz", "بديل قادم"); sw("2026-11-06", "ky", "خطيب بديل");
       S.reqs.push({ id:"sx", no:60, status:"جديد", created_at:new Date().toISOString(), data:{ kind:"استبدال خطيب", coord:"منسق أ", acts:[{ mosque:"مسجد الكشف", sub:"بديل معلق", fridays:["2026-12-18"], reason:"مرض" }] } }); go("swaps"); }); await T(600); await shot("swaps");
-    x = await p.evaluate(() => ({ n:document.querySelectorAll(".sw-r").length, tab:document.querySelector(".vg-bar .on")?.textContent, t:document.getElementById("view").innerText })); ok(x.n === 3 && x.tab === "الاستبدالات" && /بديل معلق/.test(x.t) && /بديل قادم/.test(x.t) && /في كشف المكافآت/.test(x.t), `${w}: صفحة الاستبدالات: ${JSON.stringify(x).slice(0, 400)}`);
+    x = await p.evaluate(() => ({ n:document.querySelectorAll(".sw-r").length, tab:document.querySelector(".vg-bar .on")?.textContent, t:document.getElementById("view").innerText })); ok(x.n === 3 && x.tab === "الاستبدالات" && /بديل معلق/.test(x.t) && /بديل قادم/.test(x.t) && /مقترح؛ يحتاج مراجعة/.test(x.t), `${w}: صفحة الاستبدالات: ${JSON.stringify(x).slice(0, 400)}`);
     await p.selectOption("#sw355-m", "ky"); await p.click("[data-sw355new]"); await T(500); ok(await p.evaluate(() => S.form?.kind === "kswap" && S.form.id === "ky"), `${w}: استبدال جديد لا يفتح`); await p.evaluate(() => closeDrawer());
     /* طلبات الحسابات */
     await p.evaluate(async () => { await paLoad(); S.f.pvt = "sign"; go("portal"); }); await T(600); await p.click('[data-sgok="g1"]'); await T(); ok(await p.$eval('[data-sgok="g1"]', b => b.textContent) === "موافقة" && await p.$("#sg-c-g1.sg-need"), `${w}: طلب بلا جالية تجاوز الاختيار`); await shot("sign");
