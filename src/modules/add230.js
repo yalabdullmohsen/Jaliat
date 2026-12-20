@@ -111,12 +111,12 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-ws
 
 /* ================= القائمة الرئيسية: ست مجموعات واضحة ================= */
 const NAV230 = [
-  ["work", "العمل اليومي", ["home", "circ", "aihub", "tasks", "fix", "notes", "mine", "copilot", "guide", "changes"]],
+  ["work", "العمل اليومي", ["home", "circ", "aihub", "tasks", "fix", "notes", "mine", "datacenter", "copilot", "guide", "changes"]],
   ["acts", "الأنشطة والتصاريح", ["acts", "permits", "docs", "cal", "weekly", "lmap", "avail", "halls", "comms", "coords", "mosques"]],
   ["msgs", "المراسلات والمعاملات", ["inbox", "watheqa", "portal", "whatsapp", "chat", "renew", "questions"]],
   ["khat", "الخطباء والمكافآت", ["khatibs", "fsched", "swaps", "khdb", "rewards", "sermrec", "coordeval"]],
   ["reps", "التقارير", ["stats", "report", "odsave"]],
-  ["adm", "الإدارة", ["dept", "freq", "staffday", "users", "datacenter", "backups", "audit"]]];
+  ["adm", "الإدارة", ["dept", "freq", "staffday", "users", "backups", "audit"]]];
 const NAV230_OF = Object.fromEntries(NAV230.flatMap(([g, , ks]) => ks.map(k => [k, g])));
 const navMobile = () => matchMedia("(max-width:900px)").matches;
 function nav230(){ const nav = $("#nav"); if (!nav || document.body.classList.contains("dp-only")) return;

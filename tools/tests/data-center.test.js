@@ -9,7 +9,7 @@ const src = load("src/modules/add442.js");
 function fake(role = "admin", dept = "all", rpc, scripts) {
   const downloads = [], calls = [], toasts = [];
   const ctx = vm.createContext({
-    TITLES:{}, S:{ me:{ role, dept, id:"fixture-id", civil_id:"secret-fixture-person-id" }, admin:role === "admin", view:"datacenter", privateData:"fixture-private-text" },
+    TITLES:{}, S:{ me:{ role, dept, active:true, id:"fixture-id", civil_id:"secret-fixture-person-id" }, admin:role === "admin", view:"datacenter", privateData:"fixture-private-text" },
     URL:{ createObjectURL(blob){ downloads.push(blob); return "blob:fixture"; }, revokeObjectURL(){} }, Blob,
     toast:text=>toasts.push(text), setTimeout(){},
     sb:{rpc:function(name, args){ calls.push({name, args}); return rpc?.() || Promise.resolve({data:{at:"2026-12-20T07:00:00Z",data:{khatibs:[{civil_id:"fixture-id-retained-only-in-backup"}]}}}); }},
@@ -54,9 +54,28 @@ test("النسخة الداخلية تتطلب المدير بقسم all وتح�
   assert.equal(body.at,"2026-12-20T07:00:00Z");
   assert.equal(body.counts.khatibs,1);
 });
-test("زر البيانات معروض في قائمة الإدارة ويستخدم مسار العرض الداخلي",()=>{
-  const build=load("src/build.py");
+test("التشخيص لكل موظف مفعّل ولا يكشف صلاحية النسخة الداخلية", async()=>{
+  for (const [role,dept] of [["viewer","com_m"],["editor","com_w"],["admin","daw_w"],["admin","all"]]) {
+    const f=fake(role,dept);
+    assert.match(f.run("vDataCenter()"),/data-dc-diagnose/);
+    f.click("data-dc-diagnose");
+    assert.equal(f.downloads.length,1);
+    assert.equal(f.calls.length,0);
+    assert.doesNotMatch(await f.downloads[0].text(),/fixture|civil_id|privateData/);
+  }
+  for (const person of [null,{id:"inactive",role:"admin",dept:"all",active:false}]) {
+    const f=fake(); f.ctx.S.me=person;
+    assert.doesNotMatch(f.run("vDataCenter()"),/data-dc-diagnose/);
+    f.click("data-dc-diagnose"); await f.ctx.dcLatestBackup(f.button);
+    assert.equal(f.downloads.length,0);
+    assert.equal(f.calls.length,0);
+  }
+});
+test("البيانات ظاهرة في قائمة العمل للجميع وليست ضمن الإدارة",()=>{
+  const build=load("src/build.py"), nav=load("src/modules/add230.js"), compact=load("src/modules/add284.js");
   assert.match(build,/datacenter:vDataCenter/);
-  assert.match(build,/data-nav="datacenter" class="admin-only" hidden/);
-  assert.match(load("src/modules/add230.js"),/"users", "datacenter", "backups"/);
+  assert.match(build,/data-nav="datacenter">/);
+  assert.doesNotMatch(build,/data-nav="datacenter" class="admin-only"/);
+  assert.match(nav,/"work", "العمل اليومي", [^\n]+"datacenter"/);
+  assert.match(compact,/work:\[[^\]]+"datacenter"/);
 });

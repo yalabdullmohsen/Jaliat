@@ -1,7 +1,7 @@
 /* صفحة البيانات: حزمة تشخيص محلية ببيانات اصطناعية؛ النسخة الرسمية منفصلة ويحميها الخادم. */
 TITLES.datacenter = "البيانات";
-const dcAdmin = () => !!S.admin && S.me?.role === "admin";
-const dcBackupAllowed = () => dcAdmin() && S.me?.dept === "all";
+const dcStaff = () => !!S.me?.id && S.me.active === true;
+const dcBackupAllowed = () => dcStaff() && !!S.admin && S.me.role === "admin" && S.me.dept === "all";
 let dcBackupBusy = false;
 function dcBuildInfo(){
   for (const s of document.scripts) {
@@ -59,7 +59,7 @@ async function dcLatestBackup(button){
   finally { dcBackupBusy = false; button.disabled = false; button.removeAttribute("aria-busy"); }
 }
 function vDataCenter(){
-  if (!dcAdmin()) return '<div class="empty">هذه الصفحة متاحة للمدير فقط.</div>';
+  if (!dcStaff()) return '<div class="empty">سجّل الدخول بحساب موظف مفعّل لفتح هذه الصفحة.</div>';
   return `<section class="panel"><div class="panel-h"><h3>حزمة تشخيص آمنة</h3></div>
   <div class="panel-b"><p>ملف JSON واحد: معرّف النسخة التي تعمل عندك، فحوص تقنية، مخططات مبسّطة وأمثلة اصطناعية. لا يحتوي أرقامًا مدنية، أسماء أشخاص، سجلات حقيقية، سجلات أخطاء خام، مفاتيح أو مرفقات.</p>
   <button class="btn btn-primary" type="button" data-dc-diagnose>تنزيل حزمة التشخيص</button></div></section>
@@ -69,7 +69,7 @@ function vDataCenter(){
 }
 document.addEventListener("click", ev => {
   const control = ev.target.closest?.("[data-dc-diagnose],[data-dc-backup],[data-dc-backups]");
-  if (!control || !dcAdmin() || S.view !== "datacenter") return;
+  if (!control || !dcStaff() || S.view !== "datacenter") return;
   if (control.hasAttribute("data-dc-backups")) { if (dcBackupAllowed()) go("backups"); return; }
   if (control.hasAttribute("data-dc-backup")) { void dcLatestBackup(control); return; }
   try {
