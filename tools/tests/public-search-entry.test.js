@@ -2,6 +2,8 @@ const {test}=require("node:test");
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const read=(p)=>fs.readFileSync(p,"utf8");
+const htmlWithoutSchema=p=>p.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g,"");
+const schema=p=>JSON.parse(p.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
 const canonical="https://injazkwt.com/about/", english=canonical+"en/";
 const deptPaths=["jaliyat-men","jaliyat-women","introducing-islam"];
 test("خريطة إنجاز تحصر الفهرسة في الصفحات التعريفية العامة",()=>{
@@ -22,7 +24,8 @@ test("خريطة إنجاز تحصر الفهرسة في الصفحات التع
  for (const [page,url] of [[about,canonical],[en,english]]){
   assert.ok(page.includes('rel="canonical" href="'+url+'"'));
   assert.ok(page.includes('property="og:url" content="'+url+'"'));
-  assert.doesNotMatch(page,/<script|<form|<iframe|noindex|supabase/i);
+  const ld=schema(page);assert.equal(ld["@type"],"WebPage");assert.equal(ld.url,url);
+  assert.doesNotMatch(htmlWithoutSchema(page),/<script|<form|<iframe|noindex|supabase/i);
   for(const [locale,alt] of [["ar-KW",canonical],["en-KW",english],["x-default",canonical]]){
    assert.ok(page.includes('rel="alternate" hreflang="'+locale+'" href="'+alt+'"'),locale);
   }
@@ -47,6 +50,9 @@ test("لكل قسم عنوان فريد ورابط عام، والبوابة ا�
   assert.ok(read("about/index.html").includes('href="/'+path+'"'));
   assert.ok(read("about/en/index.html").includes('href="/'+path+'"'));
   assert.match(p,/href="\/bawaba\/">فتح بوابة المنسقين/);
-  assert.doesNotMatch(p,/<script|<form|iframe|noindex|supabase/i);
+  const ld=schema(p);assert.equal(ld.url,canonical+d+"/");
+  assert.equal(ld.breadcrumb["@type"],"BreadcrumbList");
+  assert.deepEqual(ld.breadcrumb.itemListElement.map(x=>x.item),[canonical,canonical+d+"/"]);
+  assert.doesNotMatch(htmlWithoutSchema(p),/<script|<form|iframe|noindex|supabase/i);
  }
 });
