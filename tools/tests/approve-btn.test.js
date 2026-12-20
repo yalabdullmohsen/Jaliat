@@ -3,13 +3,13 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path");
 const M = fs.readFileSync(path.join(__dirname, "../../src/modules/add262.js"), "utf8");
-const A = new Function(M.slice(M.indexOf("/*APR-PURE*/"), M.indexOf("/*/APR-PURE*/")) + "; return { aprState, aprBtn, aprFrom, aprMissing, aprMonFrom, rmrNoteErr, rmrRows, RMR_ST };")();
+const A = new Function(M.slice(M.indexOf("/*APR-PURE*/"), M.indexOf("/*/APR-PURE*/")) + "; return { aprState, aprBtn, aprFrom, aprMonFrom, rmrNoteErr, rmrRows, RMR_ST };")();
 const MISS = { error:{ code:"PGRST202", message:"Could not find the function" } }, DENY = { error:{ code:"42501", message:"permission denied for function" } };
 const st = o => A.aprState({ loaded:true, today:"2026-12-10", ym:"2026-11", ...o });
 
-test("المخوّل (مدير مخوّل أو مفوَّض) يرى الاعتماد لشهر منتهٍ", () => {
-  assert.equal(st({ cap:true, canWrite:true }), "approve");
-  assert.equal(st({ cap:true, canWrite:true, mgr:false }), "approve", "مفوَّض بالمفتاح (محرر) بحكم الخادم");
+test("رئيس القسم المخوّل يرى الاعتماد لشهر حسمه الخادم", () => {
+  assert.equal(st({ cap:true, canWrite:true,mon:true }), "approve");
+  assert.equal(st({ cap:true, canWrite:true, mgr:false,mon:true }), "approve", "الصفة من الخادم لا من كون المستخدم مديرًا");
   assert.match(A.aprBtn("approve"), /data-rhapprove/);
 });
 
@@ -25,7 +25,7 @@ test("الشهر الجاري أو القادم بتوقيت الكويت: مع�
   assert.equal(st({ cap:true, canWrite:true, ym:"2026-12" }), "wait");
   assert.equal(st({ cap:true, canWrite:true, ym:"2027-01" }), "wait");
   assert.equal(st({ cap:true, canWrite:true, ym:"2026-12", today:"2026-12-31" }), "wait", "آخر يوم من الشهر ما زال قبل نهايته");
-  assert.equal(st({ cap:true, canWrite:true, ym:"2026-12", today:"2027-01-01" }), "approve", "أول يوم من الشهر التالي بتوقيت الكويت");
+  assert.equal(st({ cap:true, canWrite:true, ym:"2026-12", today:"2027-01-01",mon:true }), "approve", "أول يوم من الشهر التالي بتوقيت الكويت");
   const h = A.aprBtn("wait"); assert.match(h, /disabled/); assert.match(h, /الاعتماد بعد نهاية الشهر/); assert.doesNotMatch(h, /data-rhapprove/);
   assert.equal(st({ cap:null, canWrite:true, ym:"2026-12" }), "review", "غير المخوّل لا يرى حتى الزر المعطّل");
 });
@@ -34,34 +34,34 @@ test("قبل اكتمال سؤال الخادم لا يظهر الاعتماد �
   assert.equal(st({ cap:undefined, canWrite:true, mgr:true, loaded:false }), "none");
 });
 
-test("حسم الصفة من reward_can_approve، وقبل B2 (PGRST202) قاعدة المالك: المدير فقط والمحرر «مراجعة الكشف»", () => {
+test("الخادم يحسم صفة رئيس القسم بلا أي مسار احتياطي للمدير", () => {
   assert.equal(A.aprFrom({ data:true, error:null }), true);
-  assert.equal(A.aprFrom({ data:false, error:null }), null);
-  assert.equal(A.aprFrom({ data:null, error:null }), null);
-  assert.equal(A.aprFrom(MISS), undefined, "قبل B2");
-  assert.equal(A.aprFrom(DENY), null, "رفض غير محسوم ⇒ حجب");
-  assert.equal(A.aprFrom({ error:{ message:"Failed to fetch" } }), null, "انقطاع ⇒ حجب لا إظهار");
-  assert.equal(st({ cap:undefined, canWrite:true, mgr:true }), "approve", "قبل B2: المدير يعتمد شهرًا منتهيًا");
-  assert.equal(st({ cap:undefined, canWrite:true, mgr:true, ym:"2026-12" }), "wait");
-  assert.equal(st({ cap:undefined, canWrite:true, mgr:false }), "review", "قبل B2: المحرر يرى مراجعة الكشف");
+  assert.equal(A.aprFrom({ data:false, error:null }), false);
+  assert.equal(A.aprFrom({ data:null, error:null }), false);
+  assert.equal(A.aprFrom(MISS), false, "غياب الدالة لا يجيز الاعتماد");
+  assert.equal(A.aprFrom(DENY), false, "رفض غير محسوم ⇒ حجب");
+  assert.equal(A.aprFrom({ error:{ message:"Failed to fetch" } }), false, "انقطاع ⇒ حجب لا إظهار");
+  assert.equal(st({ cap:undefined, canWrite:true, mgr:true }), "review", "لا اعتماد للمدير عند غياب الرد");
+  assert.equal(st({ cap:undefined, canWrite:true, mgr:true, ym:"2026-12" }), "review");
+  assert.equal(st({ cap:undefined, canWrite:true, mgr:false }), "review", "المحرر يرى مراجعة الكشف");
   assert.equal(st({ cap:undefined, canWrite:false, mgr:false }), "none");
 });
 
-test("v263: الخادم يحسم الشهر المعروض؛ المقفل أو التاريخي بلا زر، والرجوع عند غياب الدالة بالمعامل", () => {
+test("الخادم يحسم الشهر المعروض؛ المقفل أو التاريخي أو الغائب لا يظهر له زر", () => {
   assert.equal(A.aprMonFrom({ data:true, error:null }), true);
   assert.equal(A.aprMonFrom({ data:false, error:null }), false);
-  assert.equal(A.aprMonFrom(MISS), undefined, "النسخة بالمعامل غائبة ⇒ الصفة وحدها");
-  assert.equal(A.aprMonFrom(DENY), false); assert.equal(A.aprMonFrom({ error:{ message:"Failed to fetch" } }), false, "غير محسوم ⇒ حجب");
+  assert.equal(A.aprMonFrom(MISS), null, "غياب الرد لا يسمح بالاعتماد");
+  assert.equal(A.aprMonFrom(DENY), null); assert.equal(A.aprMonFrom({ error:{ message:"Failed to fetch" } }), null, "غير محسوم ⇒ حجب");
   assert.equal(st({ cap:true, canWrite:true, mon:true }), "approve");
   assert.equal(st({ cap:true, canWrite:true, mon:false }), "closed");
   assert.equal(st({ cap:true, canWrite:true, mon:"pending" }), "none", "لا زر قبل رد الخادم عن الشهر");
-  assert.equal(st({ cap:true, canWrite:true, mon:undefined }), "approve", "B2 الأقدم: الصفة تكفي");
+  assert.equal(st({ cap:true, canWrite:true, mon:undefined }), "none", "غياب رد الشهر يمنع الاعتماد");
   assert.equal(st({ cap:true, canWrite:true, mon:true, ym:"2026-12" }), "wait", "منع الشهر الجاري في الواجهة باقٍ مهما ردّ الخادم");
   assert.equal(st({ cap:null, canWrite:true, mon:true }), "review", "غير المخوّل لا يعتمد مهما كان رد الشهر");
-  assert.equal(st({ cap:undefined, canWrite:true, mgr:true, mon:false }), "approve", "قبل B2 لا يُسأل الخادم عن الشهر: قاعدة المدير");
-  const h = A.aprBtn("closed"); assert.match(h, /مقفل أو تاريخي/); assert.doesNotMatch(h, /data-rhapprove|<button/);
+  assert.equal(st({ cap:undefined, canWrite:true, mgr:true, mon:false }), "review", "صفة المدير لا تمنح اعتمادًا");
+  const h = A.aprBtn("closed"); assert.match(h, /معتمد سابقًا أو تاريخي/); assert.doesNotMatch(h, /data-rhapprove|<button/);
   assert.match(M, /const aprMonNeeded = ym => APR\.loaded && APR\.cap === true && ym < TODAY\.slice\(0, 7\);/, "لا نداء لغير المخوّل ولا للشهر الجاري");
-  assert.match(M, /sb\.rpc\("reward_can_approve", \{ p_month:ym \}\)/);
+  assert.match(M, /sb\.rpc\("reward_can_approve",\s*\{\s*p_month:ym\s*\}\)/);
 });
 
 test("v263: بطاقة «أشهر تحتاج مراجعة»: للمدير فقط، تختفي بصمت بلا جدول، والتحديث عبر الدالة المحروسة فقط", () => {
@@ -78,8 +78,8 @@ test("v263: بطاقة «أشهر تحتاج مراجعة»: للمدير فقط
 });
 
 test("الربط: الزر يُستبدل في vRewards، وrhApprove نفسها محروسة، والشهر من TODAY (يوم الكويت)", () => {
-  assert.match(M, /h\.replace\(\/<button class="btn btn-ok" type="button" data-rhapprove>\[\^<\]\*<\\\/button>\/, \(\) => aprBtn\(aprNow\(\)\)\)/);
-  assert.match(M, /rhApprove = async function\(\)\{[\s\S]*if \(st !== "approve"\) return toast/);
+  assert.match(M, /_vRewards262\(\)\.replace\(\/<button class="btn btn-ok" type="button" data-rhapprove>\[\^<\]\*<\\\/button>\/,\s*\(\)=>aprBtn\(aprNow\(\)\)\)/);
+  assert.match(M, /rhApprove = async function\(\)\{[\s\S]*if\(aprNow\(\)!=="approve"\)return toast/);
   assert.match(M, /today:TODAY/);
   assert.match(M, /const aprMgr = \(\) => !!S\.admin && !\(typeof needsDeptChoice === "function" && needsDeptChoice\(\)\);/);
   assert.doesNotMatch(M, /rpc\("reward_approve_capacity"\)/, "لا نداء مرفوض: reward_can_approve مباشرة");

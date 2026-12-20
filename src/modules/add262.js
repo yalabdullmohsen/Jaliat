@@ -1,85 +1,79 @@
-/* ================= v262: زر الاعتماد النهائي للمكافآت للمخوّل فقط (طلب المالك). الحماية الفعلية تبقى في الخادم (reward_approve) =================
-   - المخوّل يُسأل عنه الخادم: reward_can_approve (مدير مخوّل، أو حامل مفتاح reward_approve بدور مدير/محرر). عند غياب الدالة (PGRST202، قبل B2)
-     تُطبَّق قاعدة المالك في الواجهة: المدير فقط (مدير القسم، أو المدير العام بقسم عرض محدد)، والمحرر يرى «مراجعة الكشف».
-   - الشهر الجاري أو القادم بتوقيت الكويت: الزر معطّل بنص «الاعتماد بعد نهاية الشهر»؛ إعداد الكشف ومراجعته متاحان كما هما.
-   - v263: بعد B2 الجديدة يُسأل الخادم عن الشهر المعروض reward_can_approve({p_month}) (false للجاري والتاريخي والمقفل)، مع الرجوع للنسخة بلا معامل
-     ثم لقاعدة المدير عند PGRST202. وبطاقة «أشهر تحتاج مراجعة» للمديرين من reward_month_review.
-   - من يكتب ولا يملك الاعتماد (المحرر) يرى «مراجعة الكشف» لا «اعتماد»؛ والمطّلع لا يرى شيئًا (كما كان). */
+/* اعتماد كشوف المكافآت النهائية لرئيس القسم المعين فقط. الخادم يحسم الصفة والشهر، بلا مسار مدير احتياطي. */
 /*APR-PURE*/
-const aprMissing = e => !!e && (e.code === "PGRST202" || e.status === 404 || /Could not find the function/i.test(e.message || ""));
-/* cap: undefined = الخادم بلا الدالة (قاعدة الواجهة: المدير mgr فقط)، null/false = غير مخوّل، true = مخوّل. today = يوم الكويت yyyy-mm-dd */
 function aprState(o){
-  const can = o.cap === undefined ? !!o.mgr : !!o.cap;
-  if (!can) return o.canWrite ? "review" : "none";
   if (!o.loaded) return "none";
+  if (o.cap !== true) return o.canWrite ? "review" : "none";
   if (String(o.ym) >= String(o.today).slice(0, 7)) return "wait";
-  /* v263: بعد B2 الجديدة يحسم الخادم الشهر نفسه (reward_can_approve(p_month)): mon = true يُعتمد، false مقفل أو تاريخي،
-     "pending" لم يصل الرد بعد، undefined الدالة بالمعامل غائبة (الصفة وحدها تكفي) */
-  if (o.cap !== undefined && o.mon === "pending") return "none";
-  if (o.cap !== undefined && o.mon === false) return "closed";
-  return "approve";
+  if (o.mon === false) return "closed";
+  return o.mon === true ? "approve" : "none";
 }
 function aprBtn(st){
-  if (st === "approve") return `<button class="btn btn-ok" type="button" data-rhapprove>✓ اعتماد الكشف وتوزيعه على البنوك</button>`;
-  if (st === "wait") return `<button class="btn" type="button" disabled aria-disabled="true" data-aprwait title="يُعتمد الكشف بعد انتهاء الشهر؛ إعداد الكشف ومراجعته متاحان الآن">الاعتماد بعد نهاية الشهر</button>`;
-  if (st === "closed") return `<span class="chip" data-aprclosed title="الخادم لا يقبل اعتماد هذا الشهر: مقفل (معتمد سابقًا) أو تاريخي">لا اعتماد لهذا الشهر (مقفل أو تاريخي)</span>`;
-  if (st === "review") return `<span class="chip" data-aprreview title="الاعتماد النهائي للمدير المخوّل">مراجعة الكشف</span>`;
+  if (st === "approve") return '<button class="btn btn-ok" type="button" data-rhapprove>اعتماد رئيس القسم وإقفال الكشف</button>';
+  if (st === "wait") return '<button class="btn" type="button" disabled aria-disabled="true" data-aprwait title="يُعتمد الكشف بعد انتهاء الشهر؛ الإعداد والمراجعة متاحان">الاعتماد بعد نهاية الشهر</button>';
+  if (st === "closed") return '<span class="chip" data-aprclosed>لا اعتماد جديد لهذا الشهر (معتمد سابقًا أو تاريخي)</span>';
+  if (st === "review") return '<span class="chip" data-aprreview title="الاعتماد النهائي لرئيس القسم المعيّن">مراجعة الكشف</span>';
   return "";
 }
-/* يحسم الصفة من رد reward_can_approve: cap = undefined عند غياب الدالة */
-function aprFrom(r){
-  if (r && !r.error) return r.data === true ? true : null;
-  if (r && aprMissing(r.error)) return undefined;
-  return null;   /* رفض أو خطأ غير محسوم: لا يُعرض الاعتماد (الأصل الحجب) */
-}
-/* رد الشهر: true/false من الخادم، undefined عند غياب الدالة بالمعامل (PGRST202)، وأي خطأ آخر = false (حجب) */
-function aprMonFrom(r){
-  if (r && !r.error) return r.data === true;
-  if (r && aprMissing(r.error)) return undefined;
-  return false;
-}
+const aprFrom = r => !r?.error && r?.data === true;
+const aprMonFrom = r => r?.error ? null : typeof r?.data === "boolean" ? r.data : null;
 /* سجل «أشهر تحتاج مراجعة» (reward_month_review): حالات وتسميات، وتحقق الملاحظة كما في الخادم (5 إلى 1000 حرف) */
 const RMR_ST = { missing:["مفقود", "bad"], under_review:["قيد المراجعة", "warn"], reviewed:["تمت المراجعة", "ok"] };
 function rmrNoteErr(note){ const n = String(note ?? ""); return n.trim().length < 5 ? "اكتب ملاحظة المراجعة (5 أحرف على الأقل)" : n.length > 1000 ? "الملاحظة أطول من 1000 حرف" : ""; }
 function rmrRows(data){ return (Array.isArray(data) ? data : []).filter(r => r && /^\d{4}-(0[1-9]|1[0-2])$/.test(r.month) && RMR_ST[r.status]).sort((a, b) => a.month < b.month ? -1 : 1); }
 /*/APR-PURE*/
-const APR = { cap:undefined, loaded:false, busy:null, mon:new Map(), monBusy:new Set() };
-function aprLoad(){
-  if (APR.busy) return APR.busy;
-  APR.busy = (async () => {
-    let r = null;
-    try { r = await sb.rpc("reward_can_approve"); } catch (e) { r = { error:e }; }
-    APR.cap = aprFrom(r); APR.loaded = true; APR.busy = null;
-    if (S.view === "rewards" && $("#drawer").hidden) render();
-  })();
-  return APR.busy;
+const APR = { scope:"",cap:false,loaded:false,busy:null,mon:new Map(),monBusy:new Map(),stamp:0 };
+const aprScope = () => String(S.me?.id || "") + "|" + jlSec();
+function aprReset(){
+  const scope=aprScope();
+  if(APR.scope!==scope){ Object.assign(APR,{scope,cap:false,loaded:false,busy:null,mon:new Map(),monBusy:new Map(),stamp:0}); }
+  return scope;
 }
-/* الشهر المعروض: يُسأل الخادم فقط لمن له الصفة ولشهر منتهٍ (لا نداء لغير المخوّل ولا للشهر الجاري) */
-async function aprMonLoad(ym){
-  if (APR.mon.has(ym) || APR.monBusy.has(ym)) return; APR.monBusy.add(ym);
-  let r = null; try { r = await sb.rpc("reward_can_approve", { p_month:ym }); } catch (e) { r = { error:e }; }
-  APR.mon.set(ym, aprMonFrom(r)); APR.monBusy.delete(ym);
-  if (S.view === "rewards" && $("#drawer").hidden) render();
+function aprLoad(force=false){
+  const scope=aprReset();
+  if(APR.busy)return APR.busy;
+  if(!force && APR.loaded && Date.now()-APR.stamp<60000)return Promise.resolve();
+  const p=Promise.resolve().then(()=>sb.rpc("reward_can_approve")).catch(()=>{logErr("rewards:head-gate",new Error("approver check failed"));return null;}).then(r=>{
+    if(APR.scope!==scope||aprScope()!==scope||APR.busy!==p)return;
+    APR.cap=aprFrom(r);APR.loaded=true;APR.stamp=Date.now();APR.busy=null;
+    if((S.view==="rewards"||S.view==="depthead")&&$("#drawer").hidden)render();
+  });
+  APR.busy=p;return p;
+}
+async function aprMonLoad(ym,force=false){
+  const scope=aprReset();if(!force&&APR.mon.has(ym))return;
+  if(APR.monBusy.has(ym))return APR.monBusy.get(ym);
+  const p=Promise.resolve().then(()=>sb.rpc("reward_can_approve",{p_month:ym})).catch(()=>{logErr("rewards:month-gate",new Error("month approval check failed"));return null;}).then(r=>{
+    if(APR.scope!==scope||aprScope()!==scope||APR.monBusy.get(ym)!==p)return;
+    APR.mon.set(ym,aprMonFrom(r));APR.monBusy.delete(ym);
+    if(S.view==="rewards"&&$("#drawer").hidden)render();
+  });
+  APR.monBusy.set(ym,p);return p;
 }
 const aprMonNeeded = ym => APR.loaded && APR.cap === true && ym < TODAY.slice(0, 7);
-/* قبل B2: المدير فقط، والمدير العام (كل الإدارة) بشرط قسم عرض محدد */
+/* مراجعة اتجاهات الأشهر عملية منفصلة غير مالية، ما زالت تخضع لدالتها وصلاحيتها الأصلية. */
 const aprMgr = () => !!S.admin && !(typeof needsDeptChoice === "function" && needsDeptChoice());
-const aprNow = () => { const [y, m] = srMonth(), ym = ymOf(y, m);
-  return aprState({ cap:APR.cap, loaded:APR.loaded, canWrite:S.canWrite, mgr:aprMgr(), ym, today:TODAY, mon:aprMonNeeded(ym) ? (APR.mon.has(ym) ? APR.mon.get(ym) : "pending") : undefined }); };
+function aprHeadCurrent(){return APR.scope===aprScope()&&APR.loaded&&APR.cap===true;}
+const aprNow = () => { const [y,m]=srMonth(),ym=ymOf(y,m);return aprState({cap:aprHeadCurrent(),loaded:APR.loaded,canWrite:S.canWrite,ym,today:TODAY,mon:APR.mon.get(ym)}); };
 const _vRewards262 = vRewards;
-vRewards = function(){ let h = _vRewards262();
-  if (!APR.loaded && !APR.busy) aprLoad();
-  const [y, m] = srMonth(), ym = ymOf(y, m); if (aprMonNeeded(ym) && !APR.mon.has(ym)) aprMonLoad(ym);
-  return h.replace(/<button class="btn btn-ok" type="button" data-rhapprove>[^<]*<\/button>/, () => aprBtn(aprNow())) + rmrCard(); };
+vRewards = function(){
+  aprReset();void aprLoad();
+  const [y,m]=srMonth(),ym=ymOf(y,m);if(aprMonNeeded(ym)&&!APR.mon.has(ym))void aprMonLoad(ym);
+  return _vRewards262().replace(/<button class="btn btn-ok" type="button" data-rhapprove>[^<]*<\/button>/,()=>aprBtn(aprNow()))+rmrCard();
+};
 const _rhApprove262 = rhApprove;
+let aprWorking=false;
 rhApprove = async function(){
-  if (!APR.loaded) await aprLoad();
-  const [y, m] = srMonth(), ym = ymOf(y, m); if (aprMonNeeded(ym) && !APR.mon.has(ym)) await aprMonLoad(ym);
-  const st = aprNow();
-  if (st === "wait") return toast("الاعتماد بعد نهاية الشهر");
-  if (st === "closed") return toast("لا اعتماد لهذا الشهر: مقفل أو تاريخي");
-  if (st !== "approve") return toast("الاعتماد النهائي للمدير المخوّل");
-  try { return await _rhApprove262.apply(this, arguments); } finally { APR.mon.delete(ym); }   /* بعد الاعتماد يُقفل الشهر: يُسأل الخادم من جديد */
+  if(aprWorking)return;
+  aprWorking=true;const scope=aprReset(),[y,m]=srMonth(),ym=ymOf(y,m);
+  try{
+    await aprLoad(true); if(scope!==aprScope()||ym!==ymOf(...srMonth()))return;
+    if (!aprHeadCurrent())return toast("الاعتماد النهائي لرئيس القسم المعيّن فقط.");
+    if(ym>=TODAY.slice(0,7))return toast("الاعتماد بعد نهاية الشهر");
+    await aprMonLoad(ym,true); if(scope!==aprScope()||ym!==ymOf(...srMonth()))return;
+    if(aprNow()==="closed")return toast("لا اعتماد جديد لهذا الشهر: معتمد سابقًا أو تاريخي");
+    if(aprNow()!=="approve")return toast("تعذّر التحقق من أهلية هذا الشهر للاعتماد.");
+    return await _rhApprove262.apply(this,arguments);
+  }finally{aprWorking=false;APR.mon.delete(ym);if(scope===aprScope()&&S.view==="rewards"&&$("#drawer").hidden)render();}
 };
 
 /* ---------- v263: بطاقة «أشهر تحتاج مراجعة» للمديرين فقط (قراءة reward_month_review، وتحديث الحالة والملاحظة عبر reward_month_review_set) ----------

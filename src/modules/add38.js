@@ -41,21 +41,25 @@ async function rhXls(){ if (!rhGuard() || !finExportGuard("reward_history_xls"))
   XLSX.writeFile(wb, `كشوف-مكافآت-الخطباء-${RH.m}.xlsx`); }
 
 /* current month: approve the live sheet into the bank sheets (adds IBAN/bank from the register) */
-async function rhApprove(){ const [y, m] = srMonth(), ym = ymOf(y, m); if (!RH.loaded) await rhLoad(); if (!rhGuard()) return; const sheet = srSheet().filter(p => p.pid);
+async function rhApprove(){ if(!aprHeadCurrent())return toast("الاعتماد النهائي لرئيس القسم المعيّن فقط."); const scope=aprScope(),[y,m]=srMonth(),ym=ymOf(y,m); if (!RH.loaded) await rhLoad(); if (!rhGuard()) return; const sheet = srSheet().filter(p => p.pid);
   if (!sheet.length) return toast("لا توجد خطب مسجّلة بأرقام مدنية لهذا الشهر");
   const miss = sheet.filter(p => !RH.kb.get(String(p.pid))?.iban);
   if (miss.length && !(await uiConfirm(`${arCount(miss.length, "خطيب")} بلا آيبان مسجّل (${miss.slice(0, 4).map(p => p.name).join("، ")}${miss.length > 4 ? "…" : ""}).`, { title:"اعتماد الباقي الآن؟", ok:"اعتماد الباقي", tone:"warn" }))) return;
   const rows = sheet.filter(p => RH.kb.get(String(p.pid))?.iban).map(p => { const k = RH.kb.get(String(p.pid)); return { month:ym, cid:String(p.pid), name:k.name || p.name, bank:k.bank, iban:k.iban, count:p.n, amount:p.sum, source:"system" }; });
   /* DATA-07: الاعتماد في الخادم (reward_approve): يتحقق من الآيبان مقابل سجل البنك، ويسجّل من اعتمد ومتى والنسخة، ويقفل الشهر، ويطابق مع الخطب */
-  const { data:res, error } = await sb.rpc("reward_approve", { p_month:ym, p_rows:rows.map(({ month, source, bank, iban, ...x }) => x) }); if (error) return writeFail(error);
-  await rhLoad(); RH.m = ym; SR.tab = "hist"; render();
+  if(scope!==aprScope()||ym!==ymOf(...srMonth())||!aprHeadCurrent())return;
+  if(!rows.length)return toast("لا يوجد مستحق مؤهل في الكشف.");
+  const { data:res, error } = await sb.rpc("reward_approve", { p_month:ym, p_rows:rows.map(({ month, source, bank, iban, ...x }) => x) }); if(error)return toast(error.code==="42501"?"الاعتماد النهائي لرئيس القسم المعيّن فقط.":"تعذّر اعتماد الكشف.");
+  if(!res || !(Number(res.rows)>0))return toast("لم يؤكد الخادم إقفال الكشف.");
+  if(scope!==aprScope())return;
+  await rhLoad(); if(scope!==aprScope())return; RH.m = ym; SR.tab = "hist"; render();
   toast(`اعتُمد كشف ${monLabel(ym)}: ${arCount(res?.rows ?? rows.length, "خطيب")}، الإجمالي ${res?.total ?? ""} د.ك، وأُقفل الشهر ✓${res?.recon ? ` · ${res.recon} فرق مع سجل الخطب للمراجعة` : ""}`); }
 
 const _vRewards38 = vRewards;
 vRewards = function(){ let h = _vRewards38();
   h = h.replace('data-srtab="sheet" aria-pressed="' + (SR.tab === "sheet") + '">كشف المكافآت</button>', `data-srtab="sheet" aria-pressed="${SR.tab === "sheet"}">كشف المكافآت</button><button type="button" data-srtab="hist" aria-pressed="${SR.tab === "hist"}">كشوف البنوك المعتمدة</button>`);
   if (SR.tab === "hist") { const seg = (h.match(/<div class="seg" style="flex:none">[\s\S]*?<\/div>/) || [""])[0]; return `<div class="toolbar sr-bar">${seg}</div>` + vRewardHist(); }
-  if (SR.tab === "sheet" && S.canWrite) h = h.replace('<span class="count">', `<button class="btn btn-ok" type="button" data-rhapprove>✓ اعتماد الكشف وتوزيعه على البنوك</button><span class="count">`);
+  if (SR.tab === "sheet") h = h.replace('<span class="count">', `<button class="btn btn-ok" type="button" data-rhapprove>✓ اعتماد الكشف وتوزيعه على البنوك</button><span class="count">`);
   return h; };
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return; const D = t.dataset;
   if (D.rhm) { RH.m = D.rhm; return render(); }
