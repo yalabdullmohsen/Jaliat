@@ -8,9 +8,47 @@ async function scRequest(ids, reasonDefault){
   if (reason.length < 3) return toast("لم يُرسل الطلب: اكتب سببًا واضحًا");
   const { data, error } = await sb.rpc("sermon_correction_request", { p_ids:ids, p_reason:reason }); if (error) return writeFail(error);
   await scLoad(); render(); toast(data ? `أُرسل طلب إلغاء ${arCount(data, "سجل", { acc:1 })} لصاحب صلاحية الاعتماد ✓ (يبقى السجل حتى الاعتماد)` : "يوجد طلب معلّق لهذا السجل"); }
+/*SC-DIRECT-PURE*/
+const scDirectEligible = (r, dept) => !r?.error && dept==="com_m" && r?.data?.dept===dept && r.data.approver_role==="system_admin" && r.data.can_approve===true;
+function scClearProblem(e){
+  switch(e?.code){
+    case "42501": return "مسح قيد الخطبة مباشرة لمدير النظام ضمن قسم الخطب فقط. لم يُمسح شيء.";
+    case "55000": return /مقفل/.test(e.message||"") ? "كشف الشهر مقفل. استخدم التسوية بدل مسح القيد." : "يوجد أكثر من طلب إلغاء لهذا القيد. راجع الطلبات أولًا.";
+    case "40001": return "تغيّر قيد الخطبة. حدّث الصفحة ثم أعد المحاولة.";
+    case "P0002": return "قيد الخطبة غير موجود في قسمك.";
+    case "22023": return "اكتب سببًا واضحًا من 3 إلى 600 حرف.";
+    default: return "تعذّر مسح قيد الخطبة. حدّث الصفحة وتأكد من حالته قبل المحاولة.";
+  }
+}
+/*/SC-DIRECT-PURE*/
+const scBusy = new Set();
+async function scClearOne(key, r){
+  const scope=aprScope(), dept=jlSec(), busy=scope+"|"+key;
+  if(scBusy.has(busy))return;
+  scBusy.add(busy);
+  try{
+    const check=await sb.rpc("injaz_approval_policy");
+    if(scope!==aprScope()||SR.rows.get(key)?.id!==r.id)return;
+    if(check.error||!check.data||check.data.dept!==dept) return toast("تعذّر التحقق من الصلاحية. حدّث الصفحة قبل المحاولة.");
+    if(!scDirectEligible(check,dept))return await scRequest([r.id],"");
+    const input=prompt("سبب مسح قيد الخطبة (يُحفظ في السجل، ولا يتطلب اعتمادًا إضافيًا):","");
+    if(input===null)return;
+    const reason=input.trim();
+    if(reason.length<3||reason.length>600)return toast(scClearProblem({code:"22023"}));
+    if(scope!==aprScope()||SR.rows.get(key)?.id!==r.id)return;
+    const {data,error}=await sb.rpc("sermon_clear_now",{p_id:r.id,p_expected_updated_at:r.updated_at??null,p_reason:reason});
+    if(scope!==aprScope())return;
+    if(error||data?.cleared!==true)return toast(scClearProblem(error));
+    SR.rows.delete(key);
+    srPopClose(); render();
+    toast(data.already?"قيد الخطبة ممسوح سابقًا.":"مُسح قيد الخطبة وحُفظ أصله وسبب المسح.");
+    await scLoad();
+  }catch(_){if(scope===aprScope())toast(scClearProblem(null));}
+  finally{scBusy.delete(busy);}
+}
 const _srSet214 = srSet;
 srSet = async function(key, who, other){
-  if (!who) { const r = SR.rows.get(key); if (!r) return; return scRequest([r.id], ""); }
+  if (!who) { const r = SR.rows.get(key); if (!r) return; return scClearOne(key,r); }
   return _srSet214(key, who, other); };
 srUnAuto = async function(){ const L = srAutoRows(); if (!L.length) return toast("لا توجد تعبئة تلقائية في هذا الشهر");
   return scRequest(L.map(r => r.id).filter(Boolean), "إلغاء تعبئة تلقائية"); };
