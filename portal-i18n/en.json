@@ -1037,5 +1037,18 @@
 "تنزيل الفيديو": "Download video",
 "من قائمة المشاركة اختر حفظ الفيديو.": "Choose Save Video in the share menu.",
 "تعذّر تجهيز الفيديو. احفظ الصوت في الملفات.": "Video could not be prepared. Save the audio to Files.",
-"حجز قاعة المسجد الكبير موقوف مؤقتًا حتى إشعار آخر.": "Booking the Grand Mosque hall is paused until further notice."
+"حجز قاعة المسجد الكبير موقوف مؤقتًا حتى إشعار آخر.": "Booking the Grand Mosque hall is paused until further notice.",
+"الرسالة": "Message",
+"تعديل الطلب": "Edit request",
+"حُفظت التعديلات": "Changes saved",
+"نبذة عن النشاط": "Activity summary",
+"يمكن تعديل الوصف فقط قبل أن يبدأ القسم العمل على الطلب.": "You can only edit the description before the department starts work.",
+"تعذّر حفظ التعديلات": "Could not save changes",
+"لم يعد الطلب قابلًا للتعديل أو الإلغاء": "This request can no longer be edited or withdrawn",
+"تغيّر الطلب. افتحه من جديد.": "The request changed. Open it again.",
+"تعذّر إلغاء الطلب": "Could not withdraw the request",
+"تم الإرسال": "Sent",
+"تم عمل اللازم": "Action completed",
+"تم عمل اللازم، بانتظار الموافقة": "Action taken; awaiting approval",
+"بانتظار الموافقة": "Awaiting approval"
 }
