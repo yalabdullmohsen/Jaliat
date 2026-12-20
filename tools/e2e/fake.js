@@ -101,5 +101,8 @@ const client = {
   functions: { invoke: async (n, o) => { D.calls.push(["fn", n, o?.body]); return { data: { ok: true }, error: null }; } },
   storage: { from: () => ({ upload: async () => ({}), getPublicUrl: () => ({ data: { publicUrl: "" } }), createSignedUrl: async p => ({ data: D.signed ? { signedUrl: D.signed + p } : {} }) }) },
 };
-window.supabase = { createClient: () => client };
+let scopedSupabaseFixture={createClient:()=>client};
+// The same-origin UMD first assigns a blank namespace; only fixture-overrides
+// carrying a complete client factory may replace the synthetic browser client.
+Object.defineProperty(window,"supabase",{configurable:true,get:()=>scopedSupabaseFixture,set:v=>{if(typeof v?.createClient==="function")scopedSupabaseFixture=v;}});
 })();

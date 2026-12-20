@@ -43,3 +43,7 @@
 | `web-llm@0.2.89/libs/Qwen2-1.5B-Instruct-q4f16_1_cs1k-webgpu.wasm` | `sha384-LqpglGl7vUInmGS4OYNXTQAiqb9UGU2NrHr7CCy4vFqFiVPdk12p8FABkPSDvwRr` |
 | `web-llm@0.2.89/libs/Qwen2-1.5B-Instruct-q4f32_1_cs1k-webgpu.wasm` | `sha384-whU7/Bx5xEJ47pa1lMHbrCuwAxv7ep2zRqezLY5gKxeITrOM/Zx7hA1sFLK140sy` |
 | `web-llm@0.2.89/libs/Qwen2.5-3B-Instruct-q4f16_1_cs1k-webgpu.wasm` | `sha384-1/Mt5PIzT1kG9A/RFCxiTz1S/WFsGgupBoFfSiq/AQt6EOVyrkxLBbvthrlxZQUm` |
+
+### Supabase JS لتشغيل إنجاز
+
+`supabase-js@2.45.4/supabase.js` هو ملف `dist/umd/supabase.js` من حزمة npm الرسمية `@supabase/supabase-js@2.45.4`، مع الترخيص الأصلي. نفس النسخة ونفس بصمة الملف الذي كانت تستعمله صفحة الموظفين من CDN: `sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o`.

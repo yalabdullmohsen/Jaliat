@@ -225,14 +225,58 @@ document.addEventListener("click", async ev => {
   if (D.prevoke) { if (D.sure !== "1") { D.sure = "1"; t.textContent = "اضغط مرة أخرى للتأكيد"; return; } const { error } = await sb.from("permits").update({ revoked:true }).eq("id", D.prevoke); if (error) return writeFail(error); const p = S.permits.find(x => x.id === D.prevoke); if (p) p.revoked = true; toast("أُلغي التصريح، يظهر للإمام «ملغى» عند المسح"); return permitView(D.prevoke); }
 });
 
-/* ---------- auto-update: an open or installed app picks up every new release by itself ---------- */
+/* PWA updates finish downloading without interrupting any open view. */
 if ("serviceWorker" in navigator) {
-  const hadCtrl = !!navigator.serviceWorker.controller; let reloading = false;
-  const apply = () => { if (reloading) return; reloading = true; location.reload(); };
-  navigator.serviceWorker.addEventListener("controllerchange", () => { if (!hadCtrl) return;
-    if ($("#drawer")?.hidden !== false) return apply();
-    toast("وصل تحديث جديد لإنجاز، سيُطبَّق عند إغلاق النافذة"); const t = setInterval(() => { if ($("#drawer").hidden) { clearInterval(t); apply(); } }, 1500); });
-  const up = () => navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) up(); });
-  window.addEventListener("focus", up); setInterval(up, 5 * 60 * 1000); setTimeout(up, 3000);
+  const worker = navigator.serviceWorker;
+  let requested=false, working=false, lastCheck=0, waitTimer=null, hasUpdate=false;
+  const editing=()=>$("#drawer")?.hidden===false || !!S.waPop ||
+    (!!document.activeElement && !!document.activeElement.closest?.("input,textarea,select,[contenteditable=true]"));
+  const notify=()=>{
+    hasUpdate=true;
+    if($("#upd-bar"))return;
+    const b=document.createElement("button"); b.type="button";b.id="upd-bar";b.className="upd-bar";
+    b.textContent="يتوفر تحديث لإنجاز · اضغط لتطبيقه";
+    b.addEventListener("click",async ()=>{
+      if(working||requested)return;
+      if(editing())return toast("احفظ التغييرات وأغلق النموذج قبل التحديث.");
+      working=true;
+      try{
+        const r=await worker.getRegistration();
+        if(editing())return toast("احفظ التغييرات وأغلق النموذج قبل التحديث.");
+        if(r?.waiting){
+          requested=true;r.waiting.postMessage({type:"ACTIVATE_APP_UPDATE"});
+          waitTimer=setTimeout(()=>{requested=false;toast("التحديث جاهز. جرّب مرة أخرى بعد لحظات.");},9000);
+        }else if(hasUpdate)location.reload();
+      }catch(_){toast("تعذّر تطبيق التحديث الآن.");}
+      finally{working=false;}
+    });
+    document.body.appendChild(b);
+  };
+  // First-install claim and background activation must never reload this document.
+  const hadController=!!worker.controller;
+  worker.addEventListener("controllerchange",()=>{
+    if(!requested){if(hadController)notify();return;}
+    requested=false;clearTimeout(waitTimer);
+    if(editing()){notify();return;}
+    location.reload();
+  });
+  const check=async ()=>{
+    if(document.hidden||Date.now()-lastCheck<90_000)return;
+    lastCheck=Date.now();
+    try{
+      const r=await worker.getRegistration();
+      if(!r)return;
+      if(r.waiting)notify();
+      r.addEventListener("updatefound",()=>{
+        const w=r.installing;
+        if(!w)return;
+        w.addEventListener("statechange",()=>{if(w.state==="installed"&&worker.controller)notify();});
+      },{once:true});
+      await r.update();
+      if(r.waiting)notify();
+    }catch(_){ /* opening the app does not depend on the update request */ }
+  };
+  setTimeout(check,12000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)void check();});
+  setInterval(check,10*60*1000);
 }

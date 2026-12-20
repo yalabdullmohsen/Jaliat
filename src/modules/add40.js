@@ -37,22 +37,6 @@ document.addEventListener("mouseup", ev => { if (ev.button === 3) { ev.preventDe
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender43) */
 hookOn("afterRender:chain", function(v){ backBtn(); }, "add40:ar1");
 
-/* ================= v46: phones & installed apps pick up a new release on their own ================= */
-(function(){ let mine = null, busy = false;
-  async function ver(){ try { const t = await (await fetch("sw.js?t=" + Date.now(), { cache:"no-store" })).text(); return (t.match(/jaliyat-v\d+/) || [])[0] || null; } catch (_) { return null; } }
-  async function check(){ if (busy || document.hidden) return; busy = true; const v = await ver(); busy = false; if (!v) return; if (!mine) { mine = v; return; } if (v === mine) return;
-    const idle = $("#drawer")?.hidden !== false && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName) && !S.waPop;
-    try { const r = await navigator.serviceWorker?.getRegistration(); await r?.update(); } catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ }
-    /* مع عامل الخدمة: التحديث يصل بـcontrollerchange (add17) ويعيد التحميل مرة واحدة؛ وهذه احتياط */
-    if (idle) return setTimeout(() => location.reload(), navigator.serviceWorker?.controller ? 8000 : 0);
-    if (!$("#upd-bar")) document.body.insertAdjacentHTML("beforeend", `<button type="button" id="upd-bar" class="upd-bar" onclick="location.reload()">⟳ يوجد تحديث جديد لـ«إنجاز»، اضغط للتحديث</button>`); }
-  const badge = v => { if (!v) return; let e = $("#app-ver"); if (!e) { const a = $("#sugg-btn") || $("#side .side-foot"); if (!a) return; a.insertAdjacentHTML("afterend", `<div id="app-ver" class="app-ver"></div>`); e = $("#app-ver"); } e.textContent = `الإصدار ${v.replace("jaliyat-v", "")} · محدَّث ✓`; };
-  ver().then(v => { mine = v; badge(v); });
-  /* ARC-02: سجل hooks بدل الغلاف (_ar46) */ hookOn("afterRender:chain", function(x){ badge(mine); }, "add40:ar2");
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
-  addEventListener("focus", check); setInterval(check, 5 * 60e3);
-})();
-
 /* ================= v47: notifications on EVERY device، a clear card until this device receives them ================= */
 const isIOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;

@@ -324,10 +324,17 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <aside id="drawer" class="drawer" hidden role="dialog" aria-modal="true"></aside>
 <div id="toast" class="toast" hidden></div>
 
-<script>/* SEC-09: نسخة كاش معتمة قديمة لمكتبة supabase تُفشل فحص البصمة: تُحذف (إن وُجدت) وتُعاد الصفحة مرة واحدة فتُجلب من الشبكة بالبصمة نفسها */
-function sriRetry(el){ try { if (sessionStorage.getItem("sri-retry") || !window.caches) return; sessionStorage.setItem("sri-retry", "1"); var u = el.src;
-  caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.open(k).then(function(c){ return c.delete(u); }); })); }).then(function(r){ if (r.indexOf(true) >= 0) location.reload(); }); } catch (e) { /* لا كاش */ } }</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous" onerror="sriRetry(this)" onload="try{sessionStorage.removeItem('sri-retry')}catch (e) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ }"></script>
+<script>
+function showStartupAssetError(message,retry){ try {
+ if(document.getElementById("startup-asset-error"))return;
+ const d=document.createElement("div"); d.id="startup-asset-error";d.setAttribute("role","alert");
+ d.style.cssText="position:fixed;inset:0;z-index:99999;display:grid;align-content:center;justify-items:center;gap:12px;background:#f5f4f0;color:#1e3a31;padding:22px;text-align:center";
+ const p=document.createElement("p");p.textContent=typeof message==="string"?message:"تعذّر تحميل ملفات إنجاز. تأكد من الاتصال ثم جرّب مجددًا.";
+ const b=document.createElement("button");b.type="button";b.textContent="إعادة المحاولة";b.addEventListener("click",()=>{if(typeof retry==="function"){d.remove();retry();}else location.reload();});
+ d.append(p,b);document.body.appendChild(d);
+ }catch(_){ /* the early overlay itself is best effort; never reload in a loop */ } }
+</script>
+<script src="/vendor/supabase-js@2.45.4/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous" onerror="showStartupAssetError()"></script>
 <script>
 "use strict";
 const SB_URL = "https://nybuospfwbbtejvjivhd.supabase.co";
@@ -948,8 +955,9 @@ async function importSeed(){
 }
 
 /* ---------------- session ---------------- */
-async function start(session){
-  const { data: prof } = await sb.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
+async function start(session, profileResult){
+  const {data:prof,error}=profileResult||await sb.from("profiles").select("*").eq("id",session.user.id).maybeSingle();
+  if(error){showStartupAssetError("تعذّر التحقق من الحساب. تأكد من الاتصال ثم جرّب مجددًا.",()=>void start(session));return;}
   if (!prof || !prof.active) { await sb.auth.signOut(); showLogin("هذا الحساب موقوف أو غير مفعّل. راجع مدير النظام."); return; }
   S.me = prof; S.admin = prof.role === "admin"; S.owner = S.admin; S.canWrite = prof.role !== "viewer";
   $("#me-name").textContent = prof.name || prof.username; $("#me-av").textContent = (prof.name || prof.username).trim().charAt(0);
@@ -997,10 +1005,19 @@ $("#install").addEventListener("click", async () => {
 });
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 
+let startupAuthWatch=false;
 (async function boot(){
-  const { data } = await sb.auth.getSession();
-  if (data.session) start(data.session); else showLogin();
-  sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") showLogin(S.me ? "انتهت الجلسة، سجّل الدخول من جديد" : ""); });
+  if(!startupAuthWatch){
+    startupAuthWatch=true;
+    sb.auth.onAuthStateChange((ev)=>{if(ev==="SIGNED_OUT")showLogin(S.me?"انتهت الجلسة، سجّل الدخول من جديد":"");});
+  }
+  try{
+    const {data,error}=await sb.auth.getSession();
+    if(error)throw error;
+    if(data?.session) await start(data.session); else showLogin();
+  }catch(_){
+    showStartupAssetError("تعذّر فتح إنجاز بسبب الاتصال. جرّب مجددًا دون فقد جلسة الدخول.",()=>void boot());
+  }
 })();
 
 </script>

@@ -17,7 +17,7 @@ function pkgSelCols(c, on){ if (!on) return c; if (c == null || String(c).trim()
   const k = String(c).split(",").map(s => s.trim()).filter(s => s && s !== "amount"); return k.length ? k.join(",") : SR_COLS; }
 function pkgDeptErr(e){ return /حدّد القسم|حدد القسم/.test(String(e?.message || e || "")); }
 /*/PKG-PURE*/
-function canAmount(){ if (PKG.canAmt !== null) return PKG.canAmt;
+function canAmount(){ if (!PKG.probed&&PKG.ready) return false; if (PKG.canAmt !== null) return PKG.canAmt;
   return !!(S.admin || (typeof canIbanView === "function" && canIbanView()) || (typeof canFinExport === "function" && canFinExport())); }
 function needsDeptChoice(){ return !!S.me && S.me.dept === "all" && !JL_SECS.includes(S.me.view_dept); }
 const canAssignDepts = () => !!S.admin && S.me?.dept === "all";
@@ -92,13 +92,15 @@ function pkgLazyWrite(mk, op, rows, opt, PKG){
 })();
 
 function pkgProbe(){
-  /* لا يُستنتج شيء من ردّ غامض: صلاحية المبالغ تُعتمد فقط من قيمة منطقية صريحة أو رفض صريح؛ و09b فقط من مصفوفة أو رفض 42501 */
-  PKG.probed = false;
-  PKG.ready = (async () => {
-    try { const r = await sb.rpc("reward_can_amount"); PKG.canAmt = r.error ? (r.error.code === "42501" ? false : null) : (typeof r.data === "boolean" ? r.data : null); } catch (e) { PKG.canAmt = null; }
-    try { const r = await sb.rpc("sermon_amounts", { p_month:"1900-01" }); PKG.p09b = PKG.p09b || (!!r && (Array.isArray(r.data) || r.error?.code === "42501")); } catch (e) { logErr("pkgProbe", e); }
-    PKG.probed = true;
-  })();
+  if(PKG.ready&&!PKG.probed)return PKG.ready;
+  PKG.probed=false; PKG.canAmt=null;
+  const execute=(fn,args)=>Promise.resolve().then(()=>sb.rpc(fn,args));
+  PKG.ready=Promise.allSettled([execute("reward_can_amount"),execute("sermon_amounts",{p_month:"1900-01"})]).then(([a,b])=>{
+    const r=a.status==="fulfilled"?a.value:null, s=b.status==="fulfilled"?b.value:null;
+    PKG.canAmt=r?.error?(r.error.code==="42501"?false:null):(typeof r?.data==="boolean"?r.data:null);
+    PKG.p09b=PKG.p09b||!!s&&(Array.isArray(s.data)||s.error?.code==="42501");
+    PKG.probed=true;
+  });
   return PKG.ready;
 }
 
@@ -180,4 +182,4 @@ const _writeFail257 = writeFail;
 writeFail = function(err){ if (pkgDeptErr(err)) { pkgDeptPrompt(); return; } return _writeFail257(err); };
 
 const _start257 = start;
-start = async function(session){ await pkgProbe(); await _start257(session); pkgDeptBanner(); };
+start = async function(session){ void pkgProbe(); await _start257(session); pkgDeptBanner(); };
