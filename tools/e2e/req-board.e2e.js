@@ -67,19 +67,26 @@ const seed = () => { const D = window.__DB, H = n => new Date(Date.now() - n * 3
     await p.click('.rd5-n [data-rf340="ack"]'); await T(900); ok(await p.evaluate(() => !!S.reqs.find(x => x.id === "k1").data.ack), `${w}: تأكيد الاستلام`); await close();
     await open("k8"); await p.fill("#rq-reply", ""); await p.click('[data-rd5="no"]'); await T(); ok(await p.evaluate(() => S.reqs.find(x => x.id === "k8").status) === "جديد", `${w}: رُفض بلا سبب`); await p.fill("#rq-reply", "خارج الاختصاص"); await p.click('[data-rd5="no"]'); await T(); ok(await p.evaluate(() => S.reqs.find(x => x.id === "k8").status) === "جديد", `${w}: رُفض بضغطة واحدة`); await p.click('[data-rd5="no"]'); await T(700); ok(await p.evaluate(() => { const r = S.reqs.find(x => x.id === "k8"); return r.status === "مرفوض" && r.data.reply === "خارج الاختصاص"; }), `${w}: الرفض بسبب`);
     await p.evaluate(async()=>{
-      const t = new Date().toISOString(), d={src:"portal",kind:"استفسار",comm:"جالية التجربة",coord:"منسق التجربة",subj:"استفسار غير مجاب"};
+      const t = new Date().toISOString(), d={src:"portal",kind:"استفسار",comm:"جالية التجربة",coord:"منسق التجربة",subj:"استفسار تجريبي"};
       const fresh={id:"reply-q",no:84,dept:"com_m",created_at:t,updated_at:t,data:d,status:"جديد",files:[]};
-      __DB.requests.push(JSON.parse(JSON.stringify(fresh))); S.reqs.push(fresh);
-      __DB.rpcFns.staff_portal_inbox=()=>__DB.requests.filter(r=>r.data.src==="portal"&&!["مكتمل","معتمد","مرفوض","ملغى"].includes(r.status)).map(r=>({k:"request",id:r.id,no:r.no,at:r.created_at,sum:{status:r.status,kind:r.data.kind}}));
+      const later = { ...fresh, id:"reply-q2", no:85 };
+      __DB.requests.push(...JSON.parse(JSON.stringify([fresh, later]))); S.reqs.push(fresh, later);
+      __DB.rpcFns.staff_portal_inbox=()=>__DB.requests.filter(r=>r.data.src==="portal"&&!["مكتمل","معتمد","مرفوض","ملغى"].includes(r.status)).map(r=>({k:"request",id:r.id,no:r.no,at:r.created_at,comm:r.data.comm,sum:{status:r.status,kind:r.data.kind,subj:r.data.subj}}));
       S.f.pvt="inbox";S.f.pft="";go("portal");render();
     });
     await p.locator("[data-pvt=inbox]").click(); await p.locator('[data-pin="request|reply-q"]').waitFor();
     ok((await p.locator('[data-pin="request|reply-q"]').count()) === 1, `${w}: السؤال غير المجاب ليس في قائمة الإجراء`);
+    for (const [id, no] of [["reply-q", "84"], ["reply-q2", "85"]]) {
+      const card = p.locator(`[data-pin="request|${id}"]`).locator("xpath=../..");
+      const content = await card.innerText();
+      ok(content.includes("ط-" + no) && content.includes("استفسار تجريبي") && !content.includes("مكرر"), `${w}: لم يظهر الطلب ${id} مستقلًا: ${content}`);
+    }
     await p.locator('[data-pin="request|reply-q"]').click();
     await p.fill("#rq-reply","هذا رد تجريبي ظاهر في البوابة");
     await p.locator('[data-rd5="send"]').click();
     await p.waitForFunction(()=>S.reqs.find(x=>x.id==="reply-q")?.status==="مكتمل");
     ok((await p.locator('[data-pin="request|reply-q"]').count()) === 0, `${w}: بقي السؤال المجاب في قائمة الإجراء`);
+    ok((await p.locator('[data-pin="request|reply-q2"]').count()) === 1, `${w}: اختفى الطلب الآخر بعد الرد على الأول`);
     await p.locator('[data-pft="done"]').click();
     ok((await p.locator('[data-pin="request|reply-q"]').count()) === 1, `${w}: السؤال لم ينتقل للمنجزة`);
     ok(await p.getByText("رُفع الطلب · بانتظار الموافقة",{exact:true}).count() >= 1, `${w}: الإجراء المرفوع بلا تمييز عن القرار النهائي`);

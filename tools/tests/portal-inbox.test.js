@@ -76,11 +76,19 @@ test("الخادم: الصندوق للموظف فقط، وطلباتي لجلس
   assert.doesNotMatch(DOWN, /drop table|drop column|delete from/i);
 });
 
-test("التكرار واضح: تجديد موافقتين مختلفتين للجالية نفسها ليس تكرارًا، والموافقة نفسها مرتين تكرار بنص مفهوم", () => {
-  const a = it("renew", "2026-11-29", { sum: { doc: "2605-4218" } }), b = it("renew", "2026-11-30", { sum: { doc: "2605-4217" } });
-  assert.ok(PIN.rank([a, b], T).every(x => !x.dup));
-  const L = PIN.rank([a, it("renew", "2026-11-30", { sum: { doc: "2605-4218" } })], T);
-  assert.ok(L.every(x => /مكرر: .+ تجديد للموافقة 2605-4218 نفسها/.test(x.dup)));
+test("كل طلب منسق مستقل حتى مع تطابق الجالية والنوع والموضوع أو مرجع التجديد", () => {
+  const req = { sum: { kind:"جديد", subj:"درس ديني" } };
+  const ren = { sum: { doc:"2605-4218" } };
+  const original = [
+    it("request", "2026-11-29", { ...req, id:"lesson-1", no:51 }),
+    it("request", "2026-11-30", { ...req, id:"lesson-2", no:52 }),
+    it("renew", "2026-11-29", { ...ren, id:"renew-1" }),
+    it("renew", "2026-11-30", { ...ren, id:"renew-2" }),
+  ];
+  const L = PIN.rank(original, T);
+  assert.equal(L.length, 4);
+  assert.ok(L.every(x => !x.dup));
+  assert.deepEqual(L.filter(x => x.k === "request").map(x => [x.no, PIN.link(x).open]), [[51, "#req:lesson-1"], [52, "#req:lesson-2"]]);
 });
 
 test("المنجزة تتبع الحفظ الفعلي؛ تحفظ التفريق بين الرد والموافقة", () => {

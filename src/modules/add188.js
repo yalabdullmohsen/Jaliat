@@ -1,7 +1,7 @@
 /* ===== v188 JL-LINK (طلب يوسف 2026-12-01 «خل الربط مركزي وذكي»): «طلبات البوابة» صندوق واحد =====
    كل طلبات البوابة المعلّقة في مكان واحد (تبويب أول في صفحة البوابة): طلب حساب، تحديث بيانات، طلب عبر البوابة،
    رد تجديد «نستمر»، تقرير خطبة، تقرير شهري. البيانات من staff_portal_inbox (docs/migrations/2026-12-01_central_link.sql).
-   الترتيب بالأولوية (الموافقة الأقرب انتهاءً ثم الأقدم انتظارًا)، ووسم المكرر والمتعارض من الشخص نفسه، وملخص «ما الذي تغيّر».
+   الترتيب بالأولوية (الموافقة الأقرب انتهاءً ثم الأقدم انتظارًا)، وتنبيهات تكرار الحسابات وتعارض الإجراءات، وملخص «ما الذي تغيّر».
    «فتح» يذهب إلى شاشة الاعتماد القائمة لكل نوع (لا منطق اعتماد مكرر هنا). عدد واحد في الرئيسية بدل بنود البوابة المتفرقة،
    وشارة على زر «البوابة»، وتحديث حي: إشعارات الفريق وتغيّر الطلبات عبر realtime، ومزامنة كل 90 ثانية والصفحة ظاهرة.
    المنطق الصرف بين العلامتين يُختبر في tools/tests/portal-inbox.test.js */
@@ -22,20 +22,23 @@ const PIN = {
     if (x.k === "creport") return Math.min(55, 20 + a * 2);
     return a >= 7 ? 85 : a >= 3 ? 65 : 35 + a * 8;
   },
-  /* التكرار: أكثر من طلب معلّق من النوع نفسه للشخص نفسه (أو الجالية نفسها لنوع الطلب نفسه).
+  /* التكرار يُراجع في الحسابات وتحديثات الملف؛ الطلبات التشغيلية مستقلة حتى عند تطابق النوع أو مرجع الموافقة.
      التعارض: طلب حساب وتحديث بيانات للشخص نفسه، أو طلبان عامّان متضادّان من الجالية نفسها، أو «نستمر» مع طلب «إيقاف». */
   /* نص التكرار واضح: ماذا تكرّر وكم مرة (لا «مكرر» مجرّدة) */
   dupTx(x, n) { const s = x.sum || {}, c = typeof arCount === "function" ? arCount(n, { one:"طلب واحد", two:"طلبان", few:"طلبات", many:"طلبًا" }) : String(n);
-    if (x.k === "renew") return `مكرر: ${c} تجديد للموافقة ${s.doc || ""} نفسها، يكفي معالجة واحد منها`;
-    if (x.k === "request") return `مكرر: ${c} «${s.kind || "طلب"}» من الجالية نفسها بانتظار المعالجة، راجعها معًا`;
     if (x.k === "signup") return `مكرر: ${c} تسجيل للشخص نفسه، اعتمد واحدًا وارفض الباقي`;
     if (x.k === "profile") return `مكرر: ${c} تحديث بيانات للشخص نفسه، راجع الأحدث`;
     return `مكرر: ${c} من النوع نفسه للشخص نفسه`; },
   flags(L) {
     const out = new Map(L.map(x => [x, { dup:false, clash:"" }]));
-    const key = x => x.k === "request" ? `${x.k}|${x.comm}|${x.sum?.kind || ""}` : x.k === "renew" ? `${x.k}|${x.sum?.doc || x.pk}` : `${x.k}|${x.pk}`;
-    const by = {}; for (const x of L) (by[key(x)] = by[key(x)] || []).push(x);
-    for (const g of Object.values(by)) if (g.length > 1 && g[0].k !== "creport") g.forEach(x => { out.get(x).dup = PIN.dupTx(x, g.length); });
+    const by = new Map();
+    for (const x of L) {
+      if (x.k === "request" || x.k === "renew" || x.k === "creport") continue;
+      const key = `${x.k}|${x.pk}`;
+      if (!by.has(key)) by.set(key, []);
+      by.get(key).push(x);
+    }
+    for (const g of by.values()) if (g.length > 1) g.forEach(x => { out.get(x).dup = PIN.dupTx(x, g.length); });
     for (const x of L) for (const y of L) { if (x === y) continue;
       if (x.k === "signup" && y.k === "profile" && x.pk === y.pk) { out.get(x).clash = out.get(y).clash = "طلب حساب وتحديث بيانات للشخص نفسه"; }
       if (x.k === "request" && y.k === "request" && x.comm === y.comm && PIN.CLASH.some(([a, b]) => x.sum?.kind === a && y.sum?.kind === b)) { out.get(x).clash = out.get(y).clash = `«${x.sum.kind}» و«${y.sum.kind}» من الجالية نفسها`; }
