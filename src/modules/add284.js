@@ -4,7 +4,7 @@
    2) عدادات مهمة فقط: الأحمر لما ينتظر المستخدم نفسه (صندوق عملي، المهام، الالتزامات)، وبقية العدادات محايدة هادئة.
    3) البحث في القائمة: رسالة «لا نتائج» عند عدم التطابق. 4) الشريط السفلي: عدّاد على «الطلبات» ونشط أوضح (التنسيق في add284.css). */
 /*NV-PURE*/
-const NV_TOP = { work:["home", "myinbox", "tasks", "txc", "oblig", "aihub"], acts:["acts", "permits", "cal", "docs"], msgs:["inbox", "watheqa", "portal"], khat:["khatibs"], reps:["stats"], adm:["dept", "users", "audit"] };
+const NV_TOP = { work:["home", "myinbox", "tasks", "txc", "oblig", "aihub"], acts:["acts", "permits", "cal", "docs"], msgs:["inbox", "watheqa", "portal"], khat:["khatibs"], reps:["stats"], adm:["dept", "users", "datacenter", "audit"] };
 const NV_USED = 8, NV_MIN_FOLD = 2;
 /* يقسم مفاتيح المجموعة الظاهرة إلى أساسية (بترتيبها) وثانوية؛ لا طي إن لم يبق أساسي أو قلّ الثانوي عن حدّه */
 function nvSplit(g, keys, used){ const top = NV_TOP[g] || [], u = used || {};

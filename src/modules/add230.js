@@ -116,7 +116,7 @@ const NAV230 = [
   ["msgs", "المراسلات والمعاملات", ["inbox", "watheqa", "portal", "whatsapp", "chat", "renew", "questions"]],
   ["khat", "الخطباء والمكافآت", ["khatibs", "fsched", "swaps", "khdb", "rewards", "sermrec", "coordeval"]],
   ["reps", "التقارير", ["stats", "report", "odsave"]],
-  ["adm", "الإدارة", ["dept", "freq", "staffday", "users", "backups", "audit"]]];
+  ["adm", "الإدارة", ["dept", "freq", "staffday", "users", "datacenter", "backups", "audit"]]];
 const NAV230_OF = Object.fromEntries(NAV230.flatMap(([g, , ks]) => ks.map(k => [k, g])));
 const navMobile = () => matchMedia("(max-width:900px)").matches;
 function nav230(){ const nav = $("#nav"); if (!nav || document.body.classList.contains("dp-only")) return;

@@ -1,6 +1,6 @@
 /* v87 — تعديل التصريح الصادر: رئيس القسم ومدير النظام يعدّلون البيانات، ويبقى نفس الرقم ورمز التحقق والباركود */
 const _pvEdit65 = permitView;
-permitView = async function(id){ await _pvEdit65(id); const p = S.permits.find(x => x.id === id); if (!p || !S.admin || p.revoked) return;
+permitView = async function(id){ await _pvEdit65(id); if (!permitDrawerIsOpen(id)) return; const p = S.permits.find(x => x.id === id); if (!p || !S.admin || p.revoked) return;
   const f = $(".drawer-f"); if (!f || f.querySelector("[data-pedit]")) return;
   const at = f.querySelector("[data-prevoke]") || f.querySelector("[data-close]");
   at?.insertAdjacentHTML("beforebegin", `<button class="btn" type="button" data-pedit="${esc(p.id)}">تعديل التصريح</button>`); };
@@ -32,7 +32,7 @@ async function pBulk(wid){ const w = wqById(wid); if (!w) return; const items = 
   pBulkSummary(w, rows, fail.length); }
 function pBulkSummary(w, rows, failed){ S.form = { kind:"pbulk", ids:rows.map(r => r.id) };
   openDrawer(`تصاريح الكتاب ${w.no}`, `<div class="check ${failed ? "warn" : "ok"}"><b>صدر ${arCount(rows.length, "تصريح")}${failed ? ` · تعذّر ${failed}، أصدره من نفس الكتاب` : ""}</b><span>لكل نشاط تصريح مستقل برقمه وباركوده وملف PDF خاص.</span></div>
-    <div class="wq-list">${rows.map(p => `<div class="ps-row"><button type="button" class="btn btn-ok ps-one" data-pone="${p.id}">${icon("i-wa")} إرسال</button><button type="button" class="wq-i" data-permit="${p.id}"><span class="num wq-no">${esc(p.no)}</span><span class="wq-t"><b>${esc(p.data?.sheikh || "—")}</b><span class="s">${esc(p.data?.mosque || "")} · ${esc(p.data?.time || "")}</span></span><span class="wq-m"><span class="s">حتى ${fmt(p.until)}</span></span></button></div>`).join("")}</div>`,
+    <div class="wq-list">${rows.map(p => permitListRow(p, `<button type="button" class="btn btn-ok" data-pone="${esc(p.id)}">${icon("i-wa")} إرسال</button>`)).join("")}</div>`,
     `${rows.length ? `<button class="btn btn-primary" type="button" data-pball>${icon("i-wa")} إرسال الكل PDF</button>` : ""}<button class="btn btn-ghost" data-close>إغلاق</button>`); }
 document.addEventListener("click", async ev => { const o = ev.target.closest("[data-pone]"); if (o) { ev.preventDefault(); ev.stopImmediatePropagation();
     const f = await (PPDF.get(o.dataset.pone) || Promise.resolve(null)).catch(() => null); if (!f) return toast("ملف هذا التصريح ما جهز، افتحه من القائمة وأرسله");
@@ -86,7 +86,7 @@ if (typeof GUIDES === "object" && GUIDES.permits && typeof TOURS === "object") {
 
 /* v90 — تعديل التصريح على الصورة نفسها: اضغط أي معلومة في التصريح وعدّلها، تنحفظ تلقائيًا وتتحدث البيانات والقائمة */
 const _pvInline90 = permitView;
-permitView = async function(id){ await _pvInline90(id); const p = S.permits.find(x => x.id === id); const paper = $("#permit-paper"); if (!p || !paper || !S.admin || p.revoked) return;
+permitView = async function(id){ await _pvInline90(id); if (!permitDrawerIsOpen(id)) return; const p = S.permits.find(x => x.id === id); const paper = $("#permit-paper"); if (!p || !paper || !S.admin || p.revoked) return;
   window.pFixNums?.(paper); paper.classList.add("editing");
   paper.querySelectorAll("[data-pf]").forEach(n => { try { n.contentEditable = "plaintext-only"; if (n.contentEditable !== "plaintext-only") n.contentEditable = "true"; } catch (_) { n.contentEditable = "true"; } n.setAttribute("spellcheck", "false"); });
   if (!$(".pf-st")) paper.closest(".permit-wrap")?.insertAdjacentHTML("beforebegin", `<div class="pf-st" id="pf-st"><span>✎ اضغط على أي معلومة في التصريح لتعدّلها، وتنحفظ تلقائيًا.</span></div>`); };

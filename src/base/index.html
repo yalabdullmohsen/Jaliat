@@ -152,6 +152,10 @@ td .s{display:block;font-size:12.5px;color:var(--muted)}
 .ccard h3{font-size:var(--fs-lg);font-weight:600}
 .ccard .s{font-size:var(--fs-sm);color:var(--muted)}
 .ccard .row{display:flex;gap:6px;flex-wrap:wrap}
+.notes-toolbar label{display:grid;gap:4px;min-width:0;max-width:100%}.notes-toolbar label:first-child{width:min(100%,20rem)}.notes-toolbar .f{width:100%;min-width:0}
+.notes-toolbar .btn,.notes-open{min-height:44px!important}.notes-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr))}
+.notes-card{min-width:0;overflow-wrap:anywhere}.notes-card h3{font-size:15px}.notes-preview{white-space:pre-line;margin:0}.notes-date{margin-inline-start:auto}
+.notes-open{justify-self:start}.notes-open:focus-visible,.notes-toolbar .btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}.notes-empty{grid-column:1/-1}
 /* calendar */
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .cal .hd{text-align:center;font-size:12.5px;color:var(--muted);font-weight:600;padding:4px 0}
@@ -580,14 +584,29 @@ function vDocs(){
 }
 
 function vNotes(){
-  const f = S.f; const rows = [...S.notes.entries()].filter(([,n]) => !f.nst || (f.nst === "open" ? n.status !== "مغلقة" : n.status === f.nst)).sort((a,b) => (a[1].date||"") < (b[1].date||"") ? 1 : -1);
+  const f = S.f;
+  const status = n => n.status || "مفتوحة";
+  const query = qn(f.nq || "");
+  const rows = [...S.notes.entries()]
+    .filter(([, n]) => !f.nst || (f.nst === "open" ? status(n) !== "مغلقة" : status(n) === f.nst))
+    .filter(([, n]) => !query || qn([n.title, n.body, n.src, n.comm].filter(Boolean).join(" ")).includes(query))
+    .sort((a,b) => (b[1].date || "").localeCompare(a[1].date || ""));
   const pc = {"عالية":"bad","متوسطة":"warn","منخفضة":"ok"};
-  return `<div class="toolbar"><select class="f" data-fk="nst">${opts([["open","المفتوحة"],["مغلقة","المغلقة"]], f.nst, "كل الملاحظات")}</select>
-    ${S.canWrite ? `<button class="btn btn-primary" data-new="note"><svg width="16" height="16"><use href="#i-plus"/></svg>ملاحظة جديدة</button>` : ""}<span class="count">${arCount(rows.length, "ملاحظة")}</span></div>
-  <div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">${rows.map(([id,n]) => `<button class="ccard" data-open="note:${esc(id)}">
-    <div class="row"><span class="chip ${pc[n.prio]||""}">${esc(n.prio||"—")}</span><span class="chip">${esc(n.status||"")}</span><span class="s num" style="margin-inline-start:auto">${fmt(n.date)}</span></div>
-    <h3 style="font-size:15px">${esc(n.title)}</h3><span class="s" style="white-space:pre-line">${esc((n.body||"").slice(0,220))}${(n.body||"").length > 220 ? "…" : ""}</span>
-    ${n.src ? `<span class="s" style="font-size:12px">المصدر: ${esc(n.src)}</span>` : ""}</button>`).join("") || `<div class="empty">لا توجد ملاحظات</div>`}</div>`;
+  const empty = f.nst || query ? "لا توجد ملاحظات تطابق البحث أو الحالة المختارة." : "لا توجد ملاحظات عامة بعد.";
+  return `<div class="toolbar notes-toolbar">
+    <label for="notes-search">بحث في الملاحظات<input type="search" class="f" id="notes-search" data-fk="nq" value="${esc(f.nq || "")}" placeholder="العنوان أو التفاصيل أو الجالية"></label>
+    <label for="notes-status">الحالة<select class="f" id="notes-status" data-fk="nst">${opts([["open","غير المغلقة"],["مفتوحة","المفتوحة"],["قيد المتابعة","قيد المتابعة"],["مغلقة","المغلقة"]], f.nst, "كل الملاحظات")}</select></label>
+    ${S.canWrite ? `<button type="button" class="btn btn-primary" data-new="note"><svg width="16" height="16" aria-hidden="true"><use href="#i-plus"/></svg>ملاحظة جديدة</button>` : ""}
+    <span class="count">${arCount(rows.length, "ملاحظة")}</span></div>
+  <div class="cards notes-grid">${rows.map(([id,n]) => {
+    const title = n.title || "ملاحظة بلا عنوان", body = n.body || "";
+    return `<article class="ccard notes-card"><div class="row"><span class="chip ${esc(pc[n.prio] || "")}">${esc(n.prio || "—")}</span><span class="chip">${esc(status(n))}</span><span class="s num notes-date">${esc(fmt(n.date))}</span></div>
+      <h3>${esc(title)}</h3><p class="s notes-preview">${esc(body.slice(0,220))}${body.length > 220 ? "…" : ""}</p>
+      ${n.comm ? `<span class="s">الجالية: ${esc(n.comm)}</span>` : ""}
+      ${n.src ? `<span class="s">المصدر: ${esc(n.src)}</span>` : ""}
+      <button type="button" class="btn btn-ghost notes-open" data-open="note:${esc(id)}" aria-label="عرض الملاحظة: ${esc(title)}">عرض الملاحظة</button>
+    </article>`;
+  }).join("") || `<div class="empty notes-empty">${esc(empty)}</div>`}</div>`;
 }
 
 /* ---------------- drawer & forms ---------------- */
@@ -748,10 +767,25 @@ function noteForm(id){
     ${id && S.meta.get("notes:" + id)?.at ? `<div class="hint">آخر تعديل: ${esc(whoName(S.meta.get("notes:" + id).by))} - ${fmtTime(S.meta.get("notes:" + id).at)}</div>` : ""}`, footSave(!!id));
 }
 async function saveNote(){
-  const g = k => $("#n-" + k).value.trim(); const F = S.form; const old = F.id ? S.notes.get(F.id) : {};
+  const F = S.form;
+  if (F?.kind !== "note" || !S.canWrite || F.saving) return;
+  const g = k => $("#n-" + k).value.trim();
+  const old = F.id ? S.notes.get(F.id) : {};
   const body = { ...old, title:g("title"), body:g("body"), prio:g("prio"), status:g("status"), comm:g("comm"), date:g("date") };
-  if (!body.title) { toast("اكتب العنوان"); return; }
-  try { await T.put("notes", F.id, body); closeDrawer(); toast("حُفظت الملاحظة"); } catch (e) { writeFail(e); }
+  if (!body.title) { toast("اكتب عنوان الملاحظة"); $("#n-title").focus(); return; }
+  const button = $("#drawer [data-save]");
+  F.saving = true;
+  if (button) { button.disabled = true; button.textContent = "جارٍ الحفظ…"; }
+  try {
+    await T.put("notes", F.id, body);
+    if (S.form === F) closeDrawer();
+    toast("حُفظت الملاحظة");
+  } catch (e) {
+    writeFail(e);
+  } finally {
+    F.saving = false;
+    if (button && S.form === F) { button.disabled = false; button.textContent = "حفظ"; }
+  }
 }
 async function doDelete(){
   const F = S.form; if (!F) return;

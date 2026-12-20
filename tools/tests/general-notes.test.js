@@ -1,0 +1,51 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const path = require("node:path");
+const src = readFileSync(path.join(__dirname, "../../src/base/index.html"), "utf8");
+function sourceFunction(name){
+ const block=src.match(new RegExp("(?:async )?function "+name+"\\([^)]*\\)\\{[\\s\\S]*?\\n\\}"));
+ assert.ok(block, name);
+ return block[0];
+}
+const esc = s=>String(s).replace(/[&<>"]/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[x]);
+test("general note cards expose clear buttons and distinguish status, search, and no results",()=>{
+ const notes = new Map([["draft",{title:"مراجعة التقرير",body:"النص",date:"2026-12-20",status:"قيد المتابعة",comm:"أردو"}],["other",{title:"<img>",body:"تفاصيل",date:"2026-12-19",status:"مغلقة"}]]);
+ const S = {notes, f:{}, canWrite:false};
+ const qn=s=>s.replace(/[أإآ]/g,"ا").replace(/\s/g,"").toLowerCase();
+ const opts=(v)=>v.map(([,l])=>l).join("|");
+ const render = new Function("S","esc","qn","opts","arCount","fmt", sourceFunction("vNotes")+"; return vNotes;")(S,esc,qn,opts,String,v=>v||"—");
+ assert.match(render(),/<button[^>]*data-open="note:draft"[^>]*>عرض الملاحظة<\/button>/);
+ assert.match(render(),/الجالية: أردو/);
+ assert.match(render(),/&lt;img&gt;/);
+ assert.doesNotMatch(render(),/data-new="note"/);
+ S.canWrite = true;
+ S.f = {nst:"قيد المتابعة",nq:"اردو"};
+ assert.match(render(),/data-new="note"/);
+ assert.match(render(),/data-open="note:draft"/);
+ assert.doesNotMatch(render(),/data-open="note:other"/);
+ S.f.nq = "غير موجود";
+ assert.match(render(),/لا توجد ملاحظات تطابق/);
+ assert.match(src,/minmax\(min\(100%,19rem\),1fr\)/);
+ assert.match(src,/if \(ds\.open\).*k === "note" \? noteForm\(id\)/);
+});
+test("a pending save cannot duplicate a write or close a different drawer",async()=>{
+ const form={kind:"note",id:null}, S={form,notes:new Map(),canWrite:true};
+ const button={disabled:false,textContent:"حفظ"};
+ const fields={"#n-title":{value:"ملاحظة"},"#drawer [data-save]":button};
+ const $=selector=>fields[selector]||{value:""};
+ let writes=0, closes=0, resolveWrite;
+ const T={put(table,id,row){assert.equal(table,"notes");assert.equal(row.title,"ملاحظة");writes++;return new Promise(r=>resolveWrite=r);}};
+ const save=new Function("S","$","T","toast","writeFail","closeDrawer",sourceFunction("saveNote")+"; return saveNote;")(S,$,T,()=>{},e=>{throw e;},()=>{closes++;});
+ const first=save();
+ await save();
+ assert.equal(writes,1);
+ assert.equal(button.disabled,true);
+ S.form={kind:"note",id:"other"};
+ resolveWrite();
+ await first;
+ assert.equal(closes,0);
+ S.canWrite=false;
+ await save();
+ assert.equal(writes,1);
+});

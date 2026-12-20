@@ -8,11 +8,9 @@ function psBar(){ const n = S.psel.size;
     <div class="ps-ctl"><select class="f" id="ps-comm"><option value="">تحديد حسب الجالية / المنسق…</option>${cs.map(c => `<option>${esc(c)}</option>`).join("")}</select>
     <button type="button" class="btn btn-ghost" data-psclr${n ? "" : " disabled"}>مسح التحديد</button>
     <button type="button" class="btn btn-primary" data-pssend${n ? "" : " disabled"}>${icon("i-wa")} إرسال المحدد PDF <b id="ps-n">(${n})</b></button></div></div>`; }
-const _vPermits85s = vPermits;
-vPermits = function(){ const h = _vPermits85s(); if (!canPermit() || !/class="wq-i" data-permit=/.test(h)) return h;
-  const ids = new Set(S.permits.map(p => p.id));
-  const rows = h.replace(/<button type="button" class="wq-i" data-permit="([^"]+)">[\s\S]*?<\/button>/g, (m, id) => ids.has(id) ? `<div class="ps-row"><label class="ps-c"><input type="checkbox" data-psel="${esc(id)}"${S.psel.has(id) ? " checked" : ""} aria-label="تحديد التصريح"></label>${m}</div>` : m);
-  return rows.replace(/<div class="wq-list">/, psBar() + '<div class="wq-list">'); };
+function permitSelection(p){
+  return `<label class="ps-c"><input type="checkbox" data-psel="${esc(p.id)}"${S.psel.has(p.id) ? " checked" : ""} aria-label="تحديد التصريح ${esc(p.no)}"></label>`;
+}
 function psCount(){ const n = S.psel.size, b = document.querySelector("[data-pssend]"), c = document.querySelector("[data-psclr]"), t = $("#ps-n"); if (t) t.textContent = `(${n})`; if (b) b.disabled = !n; if (c) c.disabled = !n; }
 document.addEventListener("change", ev => { const t = ev.target;
   if (t.matches?.("[data-psel]")) { t.checked ? S.psel.add(t.dataset.psel) : S.psel.delete(t.dataset.psel); return psCount(); }

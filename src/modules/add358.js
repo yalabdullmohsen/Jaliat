@@ -32,12 +32,43 @@ async function pmAttachSave(t){ const f = $("#pa-f")?.files?.[0], s = $("#pa-s")
   const secs = Math.max(3600, Math.round((new Date(u + "T23:59:59+03:00") - Date.now()) / 1000)), sg = await B.createSignedUrl(path, secs); if (sg.error || !sg.data?.signedUrl) return bad(sg.error, "تعذّر تجهيز رابط الملف، حاول مرة أخرى");
   const { data, error } = await sb.rpc("permit_attach", { p_act:id, p_path:path, p_no:$("#pa-n")?.value.trim() || "", p_from:s, p_until:u, p_url:sg.data.signedUrl }); if (error) return bad(error, "تعذّر حفظ التصريح، حاول مرة أخرى");
   S.permits = [data, ...S.permits.filter(x => x.id !== data.id)]; closeDrawer(); render(); toast("✓ أُرفق التصريح ويظهر الآن عند المنسق"); }
-document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-pmat],[data-pmatgo],[data-plopen],[data-pmfile]"); if (!t || t.disabled) return; const D = t.dataset; if (D.pmat) return pmAttachForm(D.pmat); if (D.pmatgo !== undefined) return void pmAttachSave(t); if (D.plopen) return void permitView(D.plopen);
-  t.disabled = true; sb.storage.from("requests").createSignedUrl(D.pmfile, 600).then(r => { t.disabled = false; r.data?.signedUrl ? window.open(r.data.signedUrl, "_blank", "noopener") : toast("تعذّر فتح الملف"); }); });
+document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-pmat],[data-pmatgo],[data-pmfile]"); if (!t || t.disabled) return; const D = t.dataset; if (D.pmat) return pmAttachForm(D.pmat); if (D.pmatgo !== undefined) return void pmAttachSave(t);
+  void openPermitAttachment(t, D.pmfile);
+});
+async function openPermitAttachment(button, path){
+  // Open during the actual tap; Safari can block a new tab opened after awaiting the URL.
+  let tab = null;
+  try { tab = window.open("about:blank", "_blank"); if (tab) tab.opener = null; } catch (_) { /* فتح تبويب غير مسموح: يظهر رابط بديل داخل النافذة نفسها. */ if (tab && !tab.closed) tab.close(); tab = null; }
+  button.disabled = true;
+  const previous = button.textContent;
+  button.textContent = "جارٍ فتح الملف…";
+  try {
+    const { data, error } = await sb.storage.from("requests").createSignedUrl(path, 600);
+    if (error || !data?.signedUrl) throw new Error("attachment unavailable");
+    const url = new URL(data.signedUrl);
+    if (url.protocol !== "https:") throw new Error("invalid attachment URL");
+    if (tab && !tab.closed) { tab.location.replace(url.href); return; }
+    if (!button.isConnected) return;
+    const link = document.createElement("a");
+    link.className = "btn btn-primary permit-view-btn";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.href = url.href;
+    link.textContent = "افتح ملف التصريح الآن";
+    button.replaceWith(link);
+    link.focus();
+  } catch (_) {
+    if (tab && !tab.closed) tab.close();
+    toast("تعذّر فتح الملف. حاول مرة أخرى.");
+  } finally {
+    button.disabled = false;
+    button.textContent = previous;
+  }
+}
 /* التصريح المرفق: يُعرض ملفه نفسه، لا ورقة تصريح من النظام */
 { const _pv = permitView; permitView = async function(id){ const p = (S.permits || []).find(x => x.id === id); if (!p?.data?.ext_path) return _pv(id); const d = p.data, st = pStatus(p); S.form = { kind:"permitv", id };
   openDrawer("تصريح مرفق", `<div class="check ${st[1] === "ok" ? "ok" : "warn"}"><b>${esc(arStatus(st[0]) + " حتى " + fmt(p.until))}</b><span>${esc("رقم التصريح " + p.no)}</span></div><dl class="pl-dl">${[["المحاضر", d.sheikh], ["المسجد", d.mosque], ["الوقت", d.time], ["أرفقه", pname(p.issued_by)], ["تاريخ الإرفاق", fmtTime(p.issued_at)]].filter(x => x[1]).map(x => `<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join("")}</dl>`,
-    `<button class="btn btn-primary" data-pmfile="${esc(d.ext_path)}">عرض الملف</button>${S.admin && !p.revoked ? `<button class="btn btn-ghost bad-t" data-prevoke="${esc(p.id)}">إلغاء التصريح</button>` : ""}<button class="btn btn-ghost" data-close>إغلاق</button>`); }; }
+    `<button type="button" class="btn btn-primary permit-view-btn" data-pmfile="${esc(d.ext_path)}">عرض ملف التصريح</button>${S.admin && !p.revoked ? `<button class="btn btn-ghost bad-t" data-prevoke="${esc(p.id)}">إلغاء التصريح</button>` : ""}<button class="btn btn-ghost" data-close>إغلاق</button>`); }; }
 
 /* ---------- قائمة الدروس وتصاريحها ---------- */
 const plMosOf = p => String(p.data?.mosque || "").split("،").map(x => x.trim());
@@ -48,7 +79,7 @@ function plLessons(){ const M = new Map(), put = (k, v) => { if (!M.has(k)) M.se
   for (const l of M.values()) { l.P.sort((a, b) => (pStatus(b)[0] === "ساري") - (pStatus(a)[0] === "ساري") || String(b.until).localeCompare(String(a.until))); const c = l.P[0], s = c ? pStatus(c)[0] : ""; l.st = l.need ? "need" : s === "ساري" ? (c.until <= addDays(TODAY, WARN_DAYS) ? "soon" : "ok") : "off"; l.fresh = l.need || (s === "ساري" && String(c.issued_at || "").slice(0, 10) >= addDays(TODAY, -14)) ? (l.need || c.issued_at.slice(0, 10)) : ""; }
   return [...M.values()]; }
 const PL_F = [["", "الكل"], ["need", "تحتاج تصريح"], ["ok", "سارية"], ["soon", "تنتهي خلال 14 يومًا"], ["off", "منتهية وملغاة"]];
-const plPermit = (p, old) => { const s = pStatus(p); return `<div class="pl-p${old ? " old" : ""}"><span class="chip ${esc(s[1])}">${esc(arStatus(s[0]))}</span><bdi dir="ltr" class="num">${esc(p.no)}</bdi><span class="s">${esc("حتى " + fmt(p.until))}</span><button type="button" class="btn ${old ? "btn-ghost" : ""}" data-plopen="${esc(p.id)}">عرض التصريح</button></div>`; };
+const plPermit = (p, old) => { const s = pStatus(p); return `<div class="pl-p${old ? " old" : ""}"><span class="chip ${esc(s[1])}">${esc(arStatus(s[0]))}</span><bdi dir="ltr" class="num">${esc(p.no)}</bdi><span class="s">${esc("حتى " + fmt(p.until))}</span>${permitOpenButton(p)}</div>`; };
 const plRow = l => { const old = l.need ? l.P : l.P.slice(1); return `<article class="pl-i"><div class="pl-h"><b>${esc([l.type, l.title].filter(Boolean).join(" · "))}</b>${l.fresh && !l.need ? `<span class="chip gold">جديد</span>` : ""}</div><span>${esc(l.lect || "المحاضر غير مسجل")}</span><span class="s">${esc([l.mos, l.area].filter(Boolean).join("، "))}</span>${l.when ? `<span class="s">${esc(l.when)}</span>` : ""}
 `
     + (l.need ? `<div class="pl-n"><span class="chip warn">تمت الموافقة، التصريح قيد الإصدار</span>` + pmMissHtml(l.e) + `</div><div class="pl-a">` + (canPermit() ? `<button type="button" class="btn btn-primary" data-pact="${esc(l.e.id)}">إصدار تصريح</button>` : "") + pmAttachBtn(l.e) + `</div>` : plPermit(l.P[0]))

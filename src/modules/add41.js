@@ -34,7 +34,7 @@ renewMsg = function(x, c){ const t = _renewMsg49(x, c), u = typeof portalURL ===
 /* ---------- (5) lessons confirmed by the imam's scan ---------- */
 const chkFor = id => S.checkins.filter(c => c.permit_id === id);
 const _permitView49 = permitView;
-permitView = async function(id){ await _permitView49(id); const L = chkFor(id).sort((a, b) => b.day.localeCompare(a.day)); const b = $(".drawer-b"); if (!b) return;
+permitView = async function(id){ await _permitView49(id); if (!permitDrawerIsOpen(id)) return; const L = chkFor(id).sort((a, b) => b.day.localeCompare(a.day)); const b = $(".drawer-b"); if (!b) return;
   b.insertAdjacentHTML("afterbegin", `<div class="rq-sec imr"><b>تقارير إمام المسجد (${L.length})</b>${L.length ? L.slice(0, 8).map(r => `<div class="imr-i"><span class="chip ${r.held === false ? "bad" : "ok"}">${r.held === false ? "لم يُقم" : "أُقيم"}</span><span><b>${fmt(r.day)}</b>${r.attend ? ` · الحضور ${r.attend}` : ""}<br><span class="s">${esc(r.imam || "")}${r.phone ? ` · <span class="num">${esc(r.phone)}</span>` : ""}</span>${r.note ? `<br>${esc(r.note)}` : ""}</span>${r.phone ? `<button type="button" class="btn btn-ghost" data-imwa="${esc(r.phone)}|${esc(r.imam || "")}">تواصل</button>` : ""}</div>`).join("") : `<span class="s">لم يصل تقرير بعد، إمام المسجد يمسح الباركود ويكتب تقريره (أُقيم الدرس أم لا، الحضور، الملاحظات).</span>`}</div>`); };
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-imwa]"); if (!t) return; const [ph, nm] = t.dataset.imwa.split("|"); waOpen(ph, `السلام عليكم ورحمة الله وبركاته\nالأخ الفاضل/ ${nm} حفظه الله\n\n`); });
 

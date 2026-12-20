@@ -232,7 +232,12 @@
    "s": 1,
    "sc": 1,
    "st": 1,
-   "t": 1
+   "t": 1,
+   "permitOpenButton(p)": 1,
+   "action": 1,
+   "permitSelection(p)": 1,
+   "permitListRow(p)": 1,
+   "L.length && canPermit() ? psBar() : \"\"": 1
   },
   "src/modules/add173.js": {
    "aiBriefCard()": 1,
@@ -1552,7 +1557,11 @@
    "s.cf": 2,
    "s.kh": 1,
    "s.run": 1,
-   "t": 2
+   "t": 2,
+   "opts([[\"open\",\"غير المغلقة\"],[\"مفتوحة\",\"المفتوحة\"],[\"قيد المتابعة\",\"قيد المتابعة\"],[\"مغلقة\",\"المغلقة\"]], f.nst, \"كل الملاحظات\")": 1
+  },
+  "src/modules/add358.js": {
+   "permitOpenButton(p)": 1
   }
  }
 }

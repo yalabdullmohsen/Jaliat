@@ -36,7 +36,7 @@ const _actForm18 = actForm;
 actForm = function(id, preset){ _actForm18(id, preset); const b = $(".drawer-f [data-pfrom]"); if (b && S.admin) b.insertAdjacentHTML("afterend", `<button class="btn btn-ghost" type="button" data-pgfrom="1" data-pd='${esc(b.dataset.pd)}'>تفويض تصريح</button>`); };
 // show «صدر بتفويض» on a delegated permit
 const _permitView18 = permitView;
-permitView = async function(id){ await _permitView18(id); const p = S.permits.find(x => x.id === id); if (!p?.grant_id) return; const g = S.grants.find(x => x.id === p.grant_id);
+permitView = async function(id){ await _permitView18(id); if (!permitDrawerIsOpen(id)) return; const p = S.permits.find(x => x.id === id); if (!p?.grant_id) return; const g = S.grants.find(x => x.id === p.grant_id);
   $("#drawer .check")?.insertAdjacentHTML("afterend", `<div class="check"><b>صدر بتفويض</b><span>من ${esc(pname(g?.granted_by))} إلى ${esc(pname(p.issued_by))}</span></div>`); };
 document.addEventListener("click", async ev => {
   const t = ev.target.closest("button"); if (!t) return; const D = t.dataset;

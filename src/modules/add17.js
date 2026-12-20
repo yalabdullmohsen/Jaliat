@@ -104,12 +104,25 @@ async function wqAdd(id){
 const VERIFY = id => `${location.origin}${location.pathname.replace(/[^/]*$/, "")}verify.html#${id}`;
 function loadQR(){ return window.qrcode ? Promise.resolve() : loadScript("vendor/qrcode-generator@1.4.4/qrcode.js"); }
 const pStatus = p => p.revoked ? ["ملغى", "bad"] : p.until < TODAY ? ["منتهي", ""] : ["ساري", "ok"];
+/* All permit rows use one explicit control; selection and sending stay separate actions. */
+function permitDrawerIsOpen(id){ return S.form?.kind === "permitv" && S.form.id === id && !!$("#drawer:not([hidden])"); }
+function permitOpenButton(p){
+  return `<button type="button" class="btn btn-primary permit-view-btn" data-permit="${esc(p.id)}" aria-label="عرض التصريح ${esc(p.no)}">${icon("i-eye")} عرض التصريح</button>`;
+}
+function permitListRow(p, action = ""){
+  const [status, tone] = pStatus(p), d = p.data || {};
+  const details = [d.mosque, d.date ? fmt(d.date) : "", d.time].filter(Boolean).join(" · ");
+  return `<article class="wq-i permit-list-row"><bdi dir="ltr" class="num wq-no">${esc(p.no)}</bdi><span class="wq-t"><b>${esc(d.sheikh || "—")}</b>${details ? `<span class="s">${esc(details)}</span>` : ""}</span><span class="wq-m"><span class="chip ${esc(tone)}">${esc(arStatus(status))}</span><span class="s">حتى ${fmt(p.until)}</span></span><div class="permit-list-actions">${permitOpenButton(p)}${action}</div></article>`;
+}
 function vPermits(){
   const q = nkey(S.f.pq || ""); const L = S.permits.filter(p => !q || qhas([p.no, p.data?.sheikh, p.data?.mosque, p.data?.topic].join(" "), q));
   return `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input class="f" id="pq" data-fk="pq" placeholder="ابحث برقم التصريح أو اسم الشيخ أو المسجد…" value="${esc(S.f.pq || "")}"></div>
     ${canPermit() ? `<button class="btn btn-primary" type="button" data-pnew>${icon("i-plus")} إصدار تصريح</button>${S.admin ? `<button class="btn" type="button" data-pgnew>تفويض موظف بتصريح</button><button class="btn btn-ghost" type="button" data-passets>التوقيع والختم</button>` : ""}` : ""}<span class="count">${S.permits.filter(p => pStatus(p)[0] === "ساري").length} ساري · ${S.permits.length} إجمالي</span></div>
     ${grantsPanel()}${!canPermit() && !myGrants().length ? `<div class="check"><b>إصدار التصاريح لرئيس القسم ومدير النظام</b><span>أو لمن يفوّضه رئيس القسم بتصريح محدد، ويظهر لك هنا عند التفويض.</span></div>` : ""}
-    <div class="wq-list">${L.map(p => { const [st, c] = pStatus(p); return `<button type="button" class="wq-i" data-permit="${p.id}"><span class="num wq-no">${esc(p.no)}</span><span class="wq-t"><b>${esc(p.data?.sheikh || "—")}</b><span class="s">${esc(p.data?.mosque || "")} · ${esc(p.data?.date ? fmt(p.data.date) : "")} · ${esc(p.data?.time || "")}</span></span><span class="wq-m"><span class="chip ${c}">${arStatus(st)}</span><span class="s">حتى ${fmt(p.until)}</span></span></button>`; }).join("") || `<div class="empty">لا توجد تصاريح بعد</div>`}</div>`;
+    ${L.length && canPermit() ? psBar() : ""}
+    <div class="wq-list">${L.map(p => canPermit()
+      ? `<div class="ps-row">${permitSelection(p)}${permitListRow(p)}</div>`
+      : permitListRow(p)).join("") || `<div class="empty">${q ? "لا توجد تصاريح تطابق البحث" : "لا توجد تصاريح بعد"}</div>`}</div>`;
 }
 const DUR = [["day", "يوم الدرس فقط", 1], ["3", "3 أيام", 3], ["7", "أسبوع", 7], ["30", "شهر", 30], ["90", "3 أشهر", 90], ["180", "6 أشهر", 180]];
 function permitForm(preset, grant){
@@ -142,9 +155,8 @@ function pmFit(el){ if (!el) return; const c = el.cloneNode(true); c.style.cssTe
 function fitPermit(){ const el = $("#permit-paper"); if (!el || el.closest("#permit-print")) return; const b = el.closest(".drawer-b") || el.parentElement, cs = getComputedStyle(b), w = b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 24; el.style.zoom = w > 0 ? Math.min(1, w / 794).toFixed(3) : 1; }
 window.addEventListener("resize", () => { try { fitPermit(); } catch (e) { logErr("add17:149", e); } });
 async function permitView(id){
-  const p = S.permits.find(x => x.id === id); if (!p) return; await loadQR().catch(e => (logErr("add17", e)));
+  const p = S.permits.find(x => x.id === id); if (!p) return toast("هذا التصريح غير متاح في القائمة الحالية");
   const d = p.data || {}, [st, c] = pStatus(p), url = VERIFY(`${p.id}.${p.code}`);
-  let qr = ""; try { const q = qrcode(0, "M"); q.addData(url); q.make(); const n = q.getModuleCount(), z = 4; let d = ""; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + z} ${r + z}h1v1h-1z`; qr = `<svg class="pm-qrsvg" viewBox="0 0 ${n + 2 * z} ${n + 2 * z}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="باركود التحقق"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`; } catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ }
   const H = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn", { day:"numeric", month:"long", year:"numeric" });
   S.form = { kind:"permitv", id };
   openDrawer(`التصريح \u2066${p.no}\u2069`, `<div class="check ${c === "ok" ? "ok" : "warn"}"><b>${arStatus(st)}</b><span>حتى ${fmt(p.until)} · رمز التحقق ${p.code.slice(0, 4)}-${p.code.slice(4)}</span></div>
@@ -159,10 +171,19 @@ async function permitView(id){
       <p class="pm-note">يُعدّ هذا التصريح رسميًا ونافذًا خلال مدته فقط ويُلغى تلقائيًا بانتهائها. على إمام المسجد مسح الباركود للتحقق الفوري من صحته وصلاحيته عبر نظام «إنجاز».</p>
       <div class="pm-bottom"><div class="pm-appr"><span>اعتماد رئيس قسم الجاليات ورعاية المهتدين وطلبة البعوث</span><b data-pf="head">${esc(d.head || "")}</b>
         <div class="pm-sig"><div><i>${S.pAssets.sig ? `<img src="${S.pAssets.sig}" alt="">` : "موضع التوقيع"}</i></div><div><i class="r">${S.pAssets.stamp ? `<img src="${S.pAssets.stamp}" alt="">` : "موضع الختم"}</i></div></div></div>
-        <div class="pm-qr">${qr}<span>امسح للتحقق</span><b dir="ltr">${p.code.slice(0, 4)}-${p.code.slice(4)}</b></div></div>
+        <div class="pm-qr"><span data-permit-qr aria-live="polite">جارٍ تجهيز الباركود…</span><span>امسح للتحقق</span><b dir="ltr">${p.code.slice(0, 4)}-${p.code.slice(4)}</b></div></div>
       <div class="pm-bar"></div>
     </div></div>`,
-    `<button class="btn btn-primary" data-pprint>طباعة / PDF</button><button class="btn" data-pwa="${p.id}">${icon("i-wa")} إرسال</button>${S.admin && !p.revoked ? `<button class="btn btn-ghost bad-t" data-prevoke="${p.id}">إلغاء التصريح</button>` : ""}<button class="btn btn-ghost" data-close>إغلاق</button>`);
+    `<button class="btn btn-primary" data-pprint disabled>طباعة / PDF</button><button class="btn" data-pwa="${p.id}">${icon("i-wa")} إرسال</button>${S.admin && !p.revoked ? `<button class="btn btn-ghost bad-t" data-prevoke="${p.id}">إلغاء التصريح</button>` : ""}<button class="btn btn-ghost" data-close>إغلاق</button>`);
+  fitPermit();
+  const paper = $("#permit-paper");
+  await loadQR().catch(e => logErr("add17:permit-qr", e));
+  if (!paper?.isConnected || !permitDrawerIsOpen(id) || $("#permit-paper") !== paper) return;
+  let qr = ""; try { const q = qrcode(0, "M"); q.addData(url); q.make(); const n = q.getModuleCount(), z = 4; let d = ""; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + z} ${r + z}h1v1h-1z`; qr = `<svg class="pm-qrsvg" viewBox="0 0 ${n + 2 * z} ${n + 2 * z}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="باركود التحقق"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`; } catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ }
+  const slot = paper.querySelector("[data-permit-qr]");
+  if (slot) { if (qr) slot.outerHTML = qr; else slot.textContent = "تعذّر تجهيز الباركود"; }
+  const printButton = paper.closest(".drawer")?.querySelector("[data-pprint]") || document.querySelector("[data-pprint]");
+  if (printButton) printButton.disabled = false;
   fitPermit();
 }
 function assetsForm(){
