@@ -1055,5 +1055,10 @@
 "انتهت مدة استبدال الخطيب": "Tapos na ang takdang panahon ng kapalit na khatib",
 "عدد الخطب المجدولة: {0}": "Bilang ng mga nakatakdang khutbah: {0}",
   "المساجد المرتبطة بجاليتك": "Mga mosque na nakaugnay sa inyong komunidad",
-  "طلبات الأنشطة الجديدة بعد صلاة العشاء في محافظة حولي موقوفة مؤقتًا. اختر وقتًا آخر.": "Pansamantalang itinigil ang mga bagong aktibidad pagkatapos ng dasal na Isha sa Hawalli. Pumili ng ibang oras."
+  "طلبات الأنشطة الجديدة بعد صلاة العشاء في محافظة حولي موقوفة مؤقتًا. اختر وقتًا آخر.": "Pansamantalang itinigil ang mga bagong aktibidad pagkatapos ng dasal na Isha sa Hawalli. Pumili ng ibang oras.",
+  "تنبيهات التعاميم غير المقروءة": "Mga hindi pa nababasang abiso ng sirkular",
+  "تحديد كمقروء": "Markahan bilang nabasa",
+  "تعذّر تحميل تنبيهات التعاميم. أعد المحاولة.": "Hindi ma-load ang mga abiso. Subukan muli.",
+  "لم تتأكد قراءة التعميم. حاول مرة أخرى.": "Hindi nakumpirma na nabasa ang sirkular. Subukan muli.",
+  "يصلك إشعار عند نشر تعميم لك أو ردّ القسم أو اعتماد الطلب أو قرب انتهاء الموافقة.": "Makatanggap ng abiso tungkol sa bagong sirkular, sagot ng departamento, pag-apruba, at nalalapit na pag-expire."
 }

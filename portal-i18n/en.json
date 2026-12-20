@@ -1055,5 +1055,10 @@
 "انتهت مدة استبدال الخطيب": "The substitute preacher’s assignment has ended",
 "عدد الخطب المجدولة: {0}": "Scheduled sermons: {0}",
   "المساجد المرتبطة بجاليتك": "Mosques linked to your community",
-  "طلبات الأنشطة الجديدة بعد صلاة العشاء في محافظة حولي موقوفة مؤقتًا. اختر وقتًا آخر.": "New activities after Isha prayer are temporarily paused in Hawalli Governorate. Choose another time."
+  "طلبات الأنشطة الجديدة بعد صلاة العشاء في محافظة حولي موقوفة مؤقتًا. اختر وقتًا آخر.": "New activities after Isha prayer are temporarily paused in Hawalli Governorate. Choose another time.",
+  "تنبيهات التعاميم غير المقروءة": "Unread circular alerts",
+  "تحديد كمقروء": "Mark as read",
+  "تعذّر تحميل تنبيهات التعاميم. أعد المحاولة.": "Couldn't load circular alerts. Try again.",
+  "لم تتأكد قراءة التعميم. حاول مرة أخرى.": "Couldn't confirm that the circular was read. Try again.",
+  "يصلك إشعار عند نشر تعميم لك أو ردّ القسم أو اعتماد الطلب أو قرب انتهاء الموافقة.": "Get notified about new circulars, department replies, request approvals, and approvals nearing expiry."
 }

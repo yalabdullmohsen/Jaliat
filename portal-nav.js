@@ -27,6 +27,7 @@ const PN = {
     const [k, ...rest] = h.split("/"), id = rest.length ? decodeURIComponent(rest.join("/")) : "";
     if (k === "acts" && !id) return { tab: "acts", sub: "list" };
     if (k === "calendar") return ["", "month", "week", "map"].includes(id) ? { tab: "acts", sub: "cal", view: id || "month" } : null;
+    if (k === "msg" && id === "circ") return { tab: "msg", sub: "circ" };
     if (["home", "new", "permits", "msg", "me"].includes(k) && !id) return { tab: k };
     if (k === "approvals" && !id) return { tab: "acts", sub: "list" }; /* JL-BOOKS: صفحة الموافقات أُلغيت */
     if (k === "activity" && id) return { tab: "acts", kind: "activity", id };
@@ -141,6 +142,7 @@ if (typeof window !== "undefined" && typeof draw === "function") {
     if (!S_ || !I) { V.pend = r; V.pendH = location.hash; try { sessionStorage.setItem("pc-route", location.hash); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } return; }
     if (r.view) sub.calv = r.view;
     if (r.tab && (r.tab !== tab || (r.sub && sub[r.tab] !== r.sub) || r.view)) { tab = r.tab; if (r.sub) sub[r.tab] = r.sub; V.sup = 1; try { draw(); } finally { V.sup = 0; } }
+    if (r.tab==="msg"&&r.sub==="circ"&&typeof pcShow==="function") void pcShow(true);
     if (r.kind) openDetail(r); else if ($("sh")) { V.pushed = false; _cs(); } }
   addEventListener("hashchange", route);
   { const r0 = PN.parse(location.hash); let s0 = null; try { s0 = sessionStorage.getItem("pc-route"); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ }

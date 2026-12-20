@@ -1055,5 +1055,10 @@
 "انتهت مدة استبدال الخطيب": "Masa penugasan khatib pengganti telah berakhir",
 "عدد الخطب المجدولة: {0}": "Jumlah khotbah terjadwal: {0}",
   "المساجد المرتبطة بجاليتك": "Masjid yang terhubung dengan komunitas Anda",
-  "طلبات الأنشطة الجديدة بعد صلاة العشاء في محافظة حولي موقوفة مؤقتًا. اختر وقتًا آخر.": "Permohonan kegiatan baru setelah salat Isya di Hawalli ditangguhkan sementara. Pilih waktu lain."
+  "طلبات الأنشطة الجديدة بعد صلاة العشاء في محافظة حولي موقوفة مؤقتًا. اختر وقتًا آخر.": "Permohonan kegiatan baru setelah salat Isya di Hawalli ditangguhkan sementara. Pilih waktu lain.",
+  "تنبيهات التعاميم غير المقروءة": "Notifikasi surat edaran yang belum dibaca",
+  "تحديد كمقروء": "Tandai sudah dibaca",
+  "تعذّر تحميل تنبيهات التعاميم. أعد المحاولة.": "Notifikasi surat edaran gagal dimuat. Coba lagi.",
+  "لم تتأكد قراءة التعميم. حاول مرة أخرى.": "Status sudah dibaca belum terkonfirmasi. Coba lagi.",
+  "يصلك إشعار عند نشر تعميم لك أو ردّ القسم أو اعتماد الطلب أو قرب انتهاء الموافقة.": "Dapatkan notifikasi surat edaran baru, balasan bagian, persetujuan permohonan, dan persetujuan yang hampir kedaluwarsa."
 }
