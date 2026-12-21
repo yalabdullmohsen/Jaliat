@@ -29,7 +29,7 @@ test("الدرس المطلوب من القسم: زر الإرسال ورسال�
 });
 
 test("رحلة الطلب بلا مراحل تعرض رسالة بدل الانهيار", () => {
-  const src = js.match(/function vJourney\(q,j\)\{[^\n]*/)[0];
+  const src = js.slice(js.indexOf("function vJourney("), js.indexOf("function reqRow("));
   assert.match(src, /if\(!j\|\|!\(j\.stages\|\|\[\]\)\.length\)return/);
 });
 

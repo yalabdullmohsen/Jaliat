@@ -11,6 +11,7 @@ function rd5Head(r){ const d = r.data || {}, w = rq5What(r), ms = rq5Open(r) ? r
     ${ms.length ? `<p class="rd5-m"><b>بيانات ناقصة</b><span class="rd5-ml">${esc(ms.join("\n"))}</span></p>` : ""}</header>`; }
 function rd5Who(r){ const d = r.data || {}, ph = d.phone && d.phone !== "-" ? d.phone : coFor(d.comm).find(c => c.name === (d.by?.name || d.coord))?.phone || "";
   return [["الاسم", d.by?.name || d.coord], ["الصفة", d.by?.role === "نائب" ? "نائب المنسق" : d.by?.role || (d.src === "portal" ? "المنسق" : "")], ["الجالية", d.comm], ["الجهة المنظمة", d.org], ["الهاتف", ph], ["وقت الطلب", rqAt(r)], ["الموضوع", d.subj]].filter(x => x[1]); }
+const rd5WhoList = fields => `<dl class="rd5-who-list">${fields.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd><bdi${label === "الهاتف" ? ' dir="ltr" class="rd5-who-tel"' : ' dir="auto"'}>${esc(value)}</bdi></dd></div>`).join("")}</dl>`;
 /* التجديد: الموافقة السابقة مقابل المطلوب */
 function rd5Cmp(r){ const d = r.data || {}; if (rqKind(r) !== "تجديد" || !d.renew_of) return ""; const x = rnDates(d.renew_of), o = x?.d; if (!o) return `<p class="s">${esc(`الموافقة ${d.renew_of} غير مسجلة في «الموافقات»`)}</p>`;
   const old = S.E.filter(e => e.doc === d.renew_of && e.status !== "ملغى"), R = [["الرقم", d.renew_of, "يصدر بعد الموافقة"], ["البداية", o.start ? fmt(o.start) : "—", fmt(x.start)], ["النهاية", o.end ? fmt(o.end) : "—", fmt(x.end)], ["الأنشطة", String(old.length), String((d.acts || []).length || old.length)]];
@@ -26,13 +27,13 @@ async function rd5Build(r){ const b = $(".drawer-b"), take = q => [...b.querySel
   drop(".rqd,.sb-box"); [...b.querySelectorAll(".check")].filter(e => /^(نوع الطلب:|قدّمه عبر البوابة:|✓ تم تأكيد استلام)/.test(e.textContent.trim())).forEach(e => e.remove()); [...b.querySelectorAll(".rq-sec")].filter(e => /^(نشاط قائم غير مسجل|بيانات المنسقين المرسلة)/.test(e.textContent.trim())).forEach(e => e.remove());
   box.className = "rd5"; box.innerHTML = rd5Head(r);
   const go = document.createElement("div"); go.className = "rd5-go"; put(go, take(".sb353,.rn2,.ae354")); put(go, take(".rq-done")); const cp = take(".rq339"); box.append(...cp); if (go.children.length) box.appendChild(go);
-  const who = rd5Sec("who", "مقدم الطلب"); who.insertAdjacentHTML("beforeend", rq5Dl(rd5Who(r))); who.classList.add("two"); box.appendChild(who);
+  const who = rd5Sec("who", "مقدم الطلب"); who.insertAdjacentHTML("beforeend", rd5WhoList(rd5Who(r))); box.appendChild(who);
   const A = (d.acts || []).length, what = rd5Sec("what", k === "استفسار" ? "نص الاستفسار" : "ما يطلبه المنسق", A > 1 ? A : 0); what.insertAdjacentHTML("beforeend", `<div class="rd5-acts">` + rq5Acts(r) + `</div>` + rd5Cmp(r)); if (d.notes) what.insertAdjacentHTML("beforeend", `<p class="rk-note"><b>ملاحظات المنسق</b><span dir="auto">${esc(d.notes)}</span></p>`);
   if (d.act_ref && S.byId?.get(d.act_ref)) what.insertAdjacentHTML("beforeend", `<button type="button" class="btn btn-ghost" data-prio-open="act:${esc(d.act_ref)}">فتح النشاط المسجل</button>`); put(what, take(".tc340")); if (what.children.length > 1 && what.textContent.trim().length > 20) box.appendChild(what);
   const F = r.files || []; if (F.length) { const s = rd5Sec("files", "المرفقات", F.length); put(s, take("#rq-files")); box.appendChild(s); }
   const pm = take(".rq-pm"); if (pm.length) box.append(...pm);
-  const rp = $("#rq-reply")?.closest(".fld, label, .fl"); if (rp) { const s = rd5Sec("reply", "الرد على المنسق"); s.appendChild(rp); if (open && S.canWrite) s.insertAdjacentHTML("beforeend", `<div class="br-acts"><button type="button" class="btn" data-rd5="send">${d.src === "portal" && k === "استفسار" ? "إرسال الرد وإكمال الاستفسار" : "إرسال الرد"}</button>${rq5Miss(r).length ? `<button type="button" class="btn btn-ghost" data-rd5="need">كتابة النواقص في الرد</button>` : ""}${["حجز قاعة", "استبدال خطيب", "إيقاف"].includes(k) || d.edit ? "" : `<button type="button" class="btn btn-ghost bad-t" data-rd5="no">رفض الطلب</button>`}</div>`); box.appendChild(s); }
-  const lg = rd5Sec("log", "سجل المعاملة"); put(lg, take(".rf340")); lg.insertAdjacentHTML("beforeend", rd5Log(r, log)); put(lg, take(".jr2,.pc-bar")); box.appendChild(lg);
+  const rp = $("#rq-reply")?.closest(".fld, label, .fl"); if (rp) { const s = rd5Sec("reply", "الرد على المنسق"); s.appendChild(rp); if (open && S.canWrite) s.insertAdjacentHTML("beforeend", `<div class="br-acts"><button type="button" class="btn" data-rd5="send">${d.src === "portal" && k === "استفسار" ? "إرسال الرد وإكمال الاستفسار" : "إرسال الرد"}</button>${rq5Miss(r).length ? `<button type="button" class="btn btn-ghost" data-rd5="need">كتابة النواقص في الرد</button>` : ""}${["حجز قاعة", "استبدال خطيب", "إيقاف"].includes(k) || d.edit ? "" : `<button type="button" class="btn btn-ghost bad-t" data-rd5="no">رفض الطلب وإرسال السبب</button>`}</div>`); box.appendChild(s); }
+  const lg = rd5Sec("log", "سجل المعاملة"); put(lg, take(".rf340")); lg.insertAdjacentHTML("beforeend", rd5Log(r, log)); if (staffReqHasJourney(r)) put(lg, take(".jr2,.pc-bar")); else drop(".jr2,.pc-bar"); box.appendChild(lg);
   const ed = document.createElement("details"); ed.className = "rd5-s rd5-e"; ed.open = r.status === "بانتظار الموافقة"; ed.innerHTML = `<summary>${esc(open ? "تسجيل الموافقة وتعديل بيانات الطلب" : "بيانات الطلب المسجلة")}</summary>`; [...b.children].forEach(e => ed.appendChild(e)); b.replaceChildren(box); box.appendChild(ed); b.scrollTop = 0; }
 const _reqForm360 = reqForm;
 reqForm = async function(id){ const D = $("#drawer"); D?.classList.add("rd5-on", "rd5-w"); try { await _reqForm360(id); const r = S.reqs.find(x => x.id === id); if (r && S.form?.id === id) await rd5Build(r); } catch (e) { logErr("add360:build", e); } finally { D?.classList.remove("rd5-w"); } };
@@ -41,23 +42,25 @@ reqForm = async function(id){ const D = $("#drawer"); D?.classList.add("rd5-on",
 async function rd5Reply(t){ const r = S.reqs.find(x => x.id === S.form?.id), v = $("#rq-reply")?.value.trim() || "", m = t.dataset.rd5; if (!r) return;
   if (m === "need") { const L = rq5Miss(r), el = $("#rq-reply"); if (el) { el.value = `نرجو استكمال البيانات التالية في طلبكم ${rqNo(r)}:\n${L.map(x => "• " + x).join("\n")}`; el.focus(); } return toast("راجع النص ثم اضغط «إرسال الرد»"); }
   if (v.length < 3) { $("#rq-reply")?.focus(); return toast(m === "no" ? "اكتب سبب الرفض في الرد أولًا" : "اكتب الرد أولًا"); }
-  if (m === "no" && t.dataset.sure !== "1") { t.dataset.sure = "1"; t.textContent = "اضغط مرة أخرى لتأكيد الرفض"; return; }
-  if (!S.canWrite || !rq5Open(r)) return;
-  t.disabled = true;
+  if (!S.canWrite || !rq5Open(r) || (m === "no" && (["حجز قاعة", "استبدال خطيب", "إيقاف"].includes(rqKind(r)) || r.data?.edit))) return;
+  const controls = [...(t.closest(".br-acts")?.querySelectorAll("button[data-rd5]") || [t])];
+  const restore = controls.filter(b => !b.disabled);
+  restore.forEach(b => { b.disabled = true; });
+  const unlock = () => restore.forEach(b => { b.disabled = false; });
   const now = new Date().toISOString(), completes = r.data?.src === "portal" && rqKind(r) === "استفسار";
   const data = { ...r.data, reply:v, reply_at:now }, u = { data, updated_at:now, ...(m === "no" ? { status:"مرفوض" } : completes ? { status:"مكتمل" } : {}) };
   try {
     let q = sb.from("requests").update(u).eq("id", r.id).eq("status", r.status);
     if (r.updated_at) q = q.eq("updated_at", r.updated_at);
     const { data:saved, error } = await q.select("id,data,status,updated_at").maybeSingle();
-    if (error) { t.disabled = false; return writeFail(error); }
-    if (!saved) { t.disabled = false; return toast("تغيّر الطلب أو تعذّر حفظ الرد. أعد فتحه أولًا."); }
+    if (error) { unlock(); return writeFail(error); }
+    if (!saved) { unlock(); return toast("تغيّر الطلب أو تعذّر حفظ الرد. أعد فتحه أولًا."); }
     const item = S.reqs.find(x => x.id === saved.id); if (item) Object.assign(item,saved);
     if (m === "no" || completes) {
       if (S.form?.id === r.id) closeDrawer(); render();
       return toast(m === "no" ? "رُفض الطلب وحُفظ السبب في البوابة" : "حُفظ الرد وانتقل الاستفسار إلى الإجراءات المنجزة");
     }
     render(); toast("حُفظ الرد في البوابة. الإجراء المتبقي لا يزال مفتوحًا."); if (S.form?.id === r.id) reqForm(r.id);
-  } catch(e) { t.disabled = false; writeFail(e); }
+  } catch(e) { unlock(); writeFail(e); }
 }
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-rd5]"); if (t && t.tagName === "BUTTON" && !t.disabled) void rd5Reply(t); });

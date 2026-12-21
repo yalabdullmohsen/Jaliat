@@ -201,7 +201,9 @@ html[dir=ltr] body{font-family:"Cairo","Segoe UI",system-ui,-apple-system,Roboto
 .sh-f{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;gap:1px;min-width:0}.sh-f span{font-size:11.5px;color:var(--mu)}.sh-f b{font-size:14px;font-weight:600;overflow-wrap:anywhere}.sh-f.full{grid-column:1/-1}
 .sh-a{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px}.sh-a b{font-size:14px}.sh-a span{font-size:12.5px;color:var(--mu)}
 @keyframes shf{from{opacity:0}}@keyframes shu{from{transform:translateY(24px);opacity:.6}}@media (prefers-reduced-motion:reduce){.sh,.sh-c{animation:none}}
-.lnew{display:flex;align-items:center;gap:10px;margin-top:6px;color:var(--mu);font-size:14px}.lnew::before,.lnew::after{content:"";flex:1;height:1px;background:var(--line)}.lnew-b{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.kg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.kg button{min-height:48px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;line-height:1.4}.kg button.on{border-color:var(--g);background:var(--gs);color:var(--g);box-shadow:inset 0 0 0 1px var(--g)}.kg button:last-child:nth-child(odd){grid-column:1/-1}.att-opt>summary{cursor:pointer;font-weight:700;color:var(--ink)}.att-opt .opt{font-weight:400;color:var(--mu)}.rec-copy{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding-block:8px}.rec-copy small{display:block;flex-basis:100%;text-align:center}.rec-copy .btn{max-width:100%;height:auto;min-height:42px;white-space:normal}button.stat{font:inherit;color:inherit;cursor:pointer;text-align:inherit;width:100%}</style><link rel="stylesheet" href="brand/ui.css?v=3"><link rel="stylesheet" href="brand/portal-clean.css?v=3"><link rel="stylesheet" href="portal-nav.css?v=3"><link rel="stylesheet" href="portal-cal.css?v=4"><link rel="stylesheet" href="portal-home.css?v=8"></head><body>
+.lnew{display:flex;align-items:center;gap:10px;margin-top:6px;color:var(--mu);font-size:14px}.lnew::before,.lnew::after{content:"";flex:1;height:1px;background:var(--line)}.lnew-b{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.kg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.kg button{min-height:48px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;line-height:1.4}.kg button.on{border-color:var(--g);background:var(--gs);color:var(--g);box-shadow:inset 0 0 0 1px var(--g)}.kg button:last-child:nth-child(odd){grid-column:1/-1}.att-opt>summary{cursor:pointer;font-weight:700;color:var(--ink)}.att-opt .opt{font-weight:400;color:var(--mu)}.rec-copy{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding-block:8px}.rec-copy small{display:block;flex-basis:100%;text-align:center}.rec-copy .btn{max-width:100%;height:auto;min-height:42px;white-space:normal}button.stat{font:inherit;color:inherit;cursor:pointer;text-align:inherit;width:100%}
+.rq-context{display:block;overflow-wrap:anywhere;line-height:1.55;margin-block:3px}.hello .rq-context{font-size:14px;color:var(--mu)}
+</style><link rel="stylesheet" href="brand/ui.css?v=3"><link rel="stylesheet" href="brand/portal-clean.css?v=3"><link rel="stylesheet" href="portal-nav.css?v=3"><link rel="stylesheet" href="portal-cal.css?v=4"><link rel="stylesheet" href="portal-home.css?v=8"></head><body>
 <header class="bar"><div class="bar-in"><button type="button" class="bk" id="bk" hidden></button><img class="mark" src="brand/bawaba-192.png" alt="" width="38" height="38" style="object-fit:cover"><div class="bar-t"><b>بوابة إنجاز</b><small id="cm">قسم الجاليات ورعاية المهتدين وطلبة البعوث</small></div><button type="button" class="lg" id="lgb" data-lgsheet aria-label="Language"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg></button><button type="button" class="av" id="av" hidden data-tab="me"></button><button type="button" class="btn ghost sm" id="pc-switch" data-account-switch hidden></button></div></header>
 <main class="w" id="app"><div class="spin">جارٍ التحميل…</div></main>
 <nav class="tabs" id="tabs"></nav>
@@ -304,18 +306,51 @@ function nav(){$("tabs").innerHTML='<div class="tabs-in">'+(RO()?[]:SH()?TABS.fi
 const JR_D={in:"استلم القسم طلبك وسُجّل برقم.",study:"يراجع الموظف بيانات الطلب والمسجد والوقت والمحاضر.",letter:"يُرسل القسم كتابًا رسميًا لإدارة المساجد عبر نظام وثيقة.",approval:"تصدر إدارة المساجد الموافقة برقم ومدة سريانها.",permit:"يصدر تصريح الدرس مع الباركود ويصل للمسجد.",start:"يُقام أول درس ويؤكده إمام المسجد بمسح الباركود."};
 const JR_I=['<path d="M4 12l5 5L20 6"/>'];
 /* v385: رقم الطلب بالصيغة نفسها عند القسم والمنسق */const rqn=n=>n==null||n===""?"":'<bdi>\u0637-'+e(n)+'</bdi>';
+/* سياق الملاحظة من أنشطة الطلب نفسه، مع إبقاء كل مسجد مقترنًا بمحاضره. */
+function reqContext(q){
+ const rows=Array.isArray(q?.activity_context)?q.activity_context:[];
+ const s=v=>typeof v==="string"?v.trim():"";
+ return rows.map(a=>{
+   if(!a||typeof a!=="object")return "";
+   const field=(label,value)=>'<span>'+e(_t(label))+': <bdi data-notr>'+e(s(value)||"—")+'</bdi></span>';
+   return '<span class="sub rq-context">'+field("اسم المسجد",a.mosque)+' · '+field("اسم المحاضر",a.lecturer)+(s(a.title)?' · <bdi data-notr>'+e(s(a.title))+'</bdi>':'')+'</span>';
+ }).join("");
+}
+const reqReply=q=>q?.reply?'<div class="rep"><b>'+e(_t("ردّ القسم"))+'</b><span dir="auto">'+e(q.reply)+'</span></div>':"";
 /* v386: متى أُرسل الطلب بالضبط */const rqw=q=>q&&q.at&&String(q.at).length>10?fd(q.at)+' · <bdi>'+e(t12(q.at))+'</bdi>':fd(q&&(q.date||q.at));
-async function openJourney(no){const q=(I.requests||[]).find(x=>String(x.no)===String(no));$("app").innerHTML='<div class="spin">جارٍ التحميل…</div>';let j=null;try{j=await rpc("portal_me_journey",{p_s:S_,p_no:+no})}catch(e){console.warn("portal_me_journey",e)/* تظهر للمستخدم «تعذّر عرض رحلة الطلب» */}draw(vJourney(q,j));}
-function vJourney(q,j){if(!j||!(j.stages||[]).length)return'<div class="card empty">تعذّر عرض رحلة الطلب.</div>';
+function reqHasJourney(q){return !["استفسار","حجز قاعة","استبدال خطيب"].includes(q?.kind);}
+function reqIdentity(q,useJourney){
+ if(!q)return "";
+ const headline=useJourney?_t("رحلة الطلب رقم {0}",rqn(q.no)):_t("طلب رقم {0}",rqn(q.no));
+ return '<div class="hello"><h1>'+headline+'</h1><p>'+e(_t(q.kind)+' · '+q.subj)+'</p><p class="note">'+_t("أُرسل")+' '+rqw(q)+'</p>'+reqContext(q)+'</div>';
+}
+function vSimpleRequest(q){
+ const state=q.status?'<div class="card pad"><b>'+e(_t("الحالة"))+'</b><span>'+e(_t(q.status))+'</span></div>':"";
+ return reqIdentity(q,false)+state+reqReply(q);
+}
+async function openJourney(no){
+ const q=(I.requests||[]).find(x=>String(x.no)===String(no));if(!q)return;
+ if(!reqHasJourney(q))return draw(vSimpleRequest(q));
+ const session=S_,app=$("app");app.innerHTML='<div class="spin">جارٍ التحميل…</div>';
+ const slot=app.firstElementChild;
+ let j=null;
+ try{j=await rpc("portal_me_journey",{p_s:session,p_no:+no})}catch(e){console.warn("portal_me_journey",e)}
+ if(S_!==session||$("app")!==app||app.firstElementChild!==slot)return;
+ draw(vJourney(q,j));
+}
+function vJourney(q,j){
+ if(q&&!reqHasJourney(q))return vSimpleRequest(q);
+ const identity=reqIdentity(q,true)+reqReply(q);
+ if(!j||!(j.stages||[]).length)return identity+'<div class="card empty">تعذّر عرض رحلة الطلب.</div>';
 const S=j.stages||[],cur=j.cur||0,pct=Math.round(cur/(S.length-1)*100),days=d=>{const n=Math.max(1,Math.round(+d||0));return n===1&&LG!=="ar"?_t("يوم واحد"):_t("{0} يوم",n)};
-let h='<div class="hello"><h1>'+_t("رحلة الطلب رقم {0}",rqn(q?.no))+'</h1><p>'+e(q?(_t(q.kind)+' · '+q.subj):"")+'</p>'+(q?'<p class="note">'+_t("أُرسل")+' '+rqw(q)+'</p>':'')+'</div>';
-h+='<div class="card jr-top">'+(j.rejected?'<h2 style="color:var(--bad)">لم يُعتمد الطلب</h2>'+(q&&q.reply?'<div class="rep"><b>ردّ القسم</b>'+e(q.reply)+'</div>':''):'<small>الطلب الآن في مرحلة</small><h2>'+e(_t(S[cur].t))+'</h2><div class="jr-bar"><i style="width:'+Math.max(6,pct)+'%"></i></div><div class="jr-eta"><span>'+_t("{0} من {1} مراحل",cur+1,S.length)+'</span>'+(j.eta?'<span>الاكتمال المتوقع <b>'+fd(j.eta)+'</b></span>':'<b>اكتملت الرحلة</b>')+'</div>'+(j.est&&j.eta?'<p class="note">التوقيت تقديري حسب المدد المعتادة لطلبات القسم، ويزداد دقةً مع الوقت.</p>':''))+'</div>';
+let h=identity;
+h+='<div class="card jr-top">'+(j.rejected?'<h2 style="color:var(--bad)">لم يُعتمد الطلب</h2>':'<small>الطلب الآن في مرحلة</small><h2>'+e(_t(S[cur].t))+'</h2><div class="jr-bar"><i style="width:'+Math.max(6,pct)+'%"></i></div><div class="jr-eta"><span>'+_t("{0} من {1} مراحل",cur+1,S.length)+'</span>'+(j.eta?'<span>الاكتمال المتوقع <b>'+fd(j.eta)+'</b></span>':'<b>اكتملت الرحلة</b>')+'</div>'+(j.est&&j.eta?'<p class="note">التوقيت تقديري حسب المدد المعتادة لطلبات القسم، ويزداد دقةً مع الوقت.</p>':''))+'</div>';
 h+='<div class="sec"><h2>مسار الطلب</h2><span class="note">اضغط أي مرحلة لعرض تفاصيلها</span></div><div class="card jr">'+S.map((s,i)=>{const done=i<cur||(i===cur&&i===S.length-1)||(!!s.at&&i<cur),c=i===cur&&!j.rejected&&i<S.length-1,cls=(s.at&&i<=cur?"done":"")+(c?" cur":"")+(!s.at&&i>cur?" next":"");
  const sub=s.at?fd(s.at):(i>cur?_t("عادةً {0} بعد المرحلة السابقة",days(s.typ)):"");
  return'<button type="button" class="jr-s '+cls+'" data-jrs><span class="jr-n">'+(s.at&&!c?'<svg viewBox="0 0 24 24">'+JR_I[0]+'</svg>':(i+1))+'</span><span class="jr-t"><b>'+e(_t(s.t))+'</b><span>'+e(sub)+(s.k==="approval"&&s.doc?' · '+_t("رقم")+' <bdi dir="ltr">'+e(s.doc)+'</bdi>':'')+'</span></span><span class="jr-d">'+e(_t(JR_D[s.k]||""))+(c?' '+e(_t("هذه هي المرحلة الحالية.")):'')+'</span></button>'}).join("")+'</div>';
 return h+'<div style="margin-top:12px">'+waCard()+'</div>'}
 function reqRow(q){const st=q.status==="مرفوض"?"no":["معتمد","مكتمل"].includes(q.status)?"":"w";
-return'<button type="button" class="rowb" data-jr="'+e(q.no)+'"><div class="row"><div class="tx"><b>'+e(_t(q.kind))+' · <bdi>'+e(q.subj)+'</bdi></b><span class="sub">'+_t("طلب رقم {0}",rqn(q.no))+' · '+rqw(q)+(q.by?' · '+e(q.by.name)+(q.by.role==="نائب"?' ('+_t("النائب")+')':''):'')+'</span>'+(q.reply?'<div class="rep"><b>ردّ القسم</b>'+e(q.reply)+'</div>':'')+'</div><span class="pill '+st+'">'+e(_t(q.stage))+'</span><span class="go">‹</span></div></button>'+((q.status==="معتمد"&&(q.permits||[]).length)?'<div class="rq-pm"><b>'+_t("✓ صدر التصريح")+'</b>'+q.permits.map(p=>'<button type="button" class="btn s sm" data-pmd="'+e(p.id)+'">'+_t("التصريح {0}",'<bdi dir="ltr">'+e(p.no)+'</bdi>')+'</button>').join("")+'</div>':'')}
+return'<button type="button" class="rowb" data-jr="'+e(q.no)+'"><div class="row"><div class="tx"><b>'+e(_t(q.kind))+' · <bdi>'+e(q.subj)+'</bdi></b><span class="sub">'+_t("طلب رقم {0}",rqn(q.no))+' · '+rqw(q)+(q.by?' · '+e(q.by.name)+(q.by.role==="نائب"?' ('+_t("النائب")+')':''):'')+'</span>'+reqContext(q)+reqReply(q)+'</div><span class="pill '+st+'">'+e(_t(reqHasJourney(q)?q.stage:q.status))+'</span><span class="go">‹</span></div></button>'+((q.status==="معتمد"&&(q.permits||[]).length)?'<div class="rq-pm"><b>'+_t("✓ صدر التصريح")+'</b>'+q.permits.map(p=>'<button type="button" class="btn s sm" data-pmd="'+e(p.id)+'">'+_t("التصريح {0}",'<bdi dir="ltr">'+e(p.no)+'</bdi>')+'</button>').join("")+'</div>':'')}
 
 /* الرئيسية */
 function aLine(a){return[_t(a.type),a.title?"«"+a.title+"»":"",a.mosque,(a.days||[]).map(x=>_t(DAYS[x])).join(SEP()),_t(a.time),a.lect].filter(Boolean).map(e).join(" · ")}
@@ -959,4 +994,4 @@ function apDetails(no){const a=(I&&I.approvals||[]).find(x=>String(x.no)===Strin
   '<b style="font-size:14px">'+_t("الأنشطة المشمولة ({0})",L.length)+'</b>'+(L.length?L.map(x=>'<div class="sh-a"><b>'+e(_t(x.type||"نشاط"))+(x.title?' · <bdi>'+e(x.title)+'</bdi>':'')+'</b><span>'+e(x.mosque||"")+'</span><span>'+[daysTxt(x),x.time?_t(x.time):""].filter(Boolean).join(" · ")+'</span>'+(x.lect?'<span>'+_t("المحاضر: {0}",e(x.lect))+'</span>':'')+(x.pno?'<span>'+(x.by?_t("جُدِّد")+' · ':'')+pmTx(x)+'</span>':'')+'</div>').join(""):'<p class="sub">'+_t("لا أنشطة مسجّلة على هذه الموافقة بعد.")+'</p>'))}
 document.addEventListener("click",ev=>{if(ev.target.closest("[data-shx]")||ev.target.id==="sh")return closeSheet();const r=ev.target.closest("[data-apd]");if(!r||ev.target.closest("button,a,select,input,textarea"))return;apDetails(r.dataset.apd)});
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&$("sh")){closeSheet();return}const r=ev.target.closest&&ev.target.closest("[data-apd]");if(r&&ev.target===r&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();apDetails(r.dataset.apd)}});
-</script><script src="portal-nav.js?v=15"></script><script src="brand/cal-core.js?v=3"></script><script src="portal-cal.js?v=4"></script><script src="portal-profile.js?v=2"></script><script src="portal-reqs.js?v=6"></script><script src="portal-reclink.js?v=10"></script><script src="portal-home.js?v=17"></script><script src="portal-khat.js?v=2"></script><script src="portal-geo.js?v=1"></script></body></html>
+</script><script src="portal-nav.js?v=16"></script><script src="brand/cal-core.js?v=3"></script><script src="portal-cal.js?v=4"></script><script src="portal-profile.js?v=2"></script><script src="portal-reqs.js?v=6"></script><script src="portal-reclink.js?v=10"></script><script src="portal-home.js?v=18"></script><script src="portal-khat.js?v=2"></script><script src="portal-geo.js?v=1"></script></body></html>
