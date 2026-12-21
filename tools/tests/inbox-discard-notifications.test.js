@@ -15,9 +15,11 @@ function discard({confirmed=true, response={id}, write=true}={}){
 }
 test('الحذف السريع لا يشمل إجراءً قائمًا أو حجزًا أو نشاطًا، ويطلب تأكيدًا', async()=>{
  const m=discard({confirmed:false});assert.equal(m.c.ibCanDiscard(candidate),true);
- for(const f of [{src:'staff'},{kind:'جديد'},{kind:'حجز قاعة'},{doc:'ref'},{act_ref:'ref'},{reply:'تم الرد'},{acts:[{}]},{permits:['id']}])assert.equal(m.c.ibCanDiscard({...candidate,data:{...candidate.data,...f}}),false);
+ for(const f of [{src:'staff'},{kind:'جديد'},{kind:'حجز قاعة'},{doc:'ref'},{act_ref:'ref'},{acts:[{}]},{permits:['id']}])assert.equal(m.c.ibCanDiscard({...candidate,data:{...candidate.data,...f}}),false);
  for(const status of ['معتمد','مكتمل','بانتظار الموافقة','مرفوض'])assert.equal(m.c.ibCanDiscard({...candidate,status}),false);
  await m.c.ibDiscardRequest(id,m.t);assert.deepEqual(m.calls,[]);
+ assert.equal(m.c.ibCanDiscard({...candidate,data:{...candidate.data,reply:"رد سابق"}}),true);
+ assert.equal(m.c.ibCanDiscard({...candidate,files:["fixture.pdf"]}),false);
  const v=discard({write:false});await v.c.ibDiscardRequest(id,v.t);assert.deepEqual(v.calls,[]);
 });
 test('يحذف السجل المحدد فقط بعد عودة تأكيد الخادم ويزيله من قوائم العمل',async()=>{

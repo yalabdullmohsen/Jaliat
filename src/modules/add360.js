@@ -34,6 +34,11 @@ async function rd5Build(r){ const b = $(".drawer-b"), take = q => [...b.querySel
     if (F.length) put(s, take("#rq-files")); else s.insertAdjacentHTML("beforeend", `<p class="s">لا توجد ملفات مسجّلة مع هذا الطلب.</p>`);
     box.appendChild(s); }
   const pm = take(".rq-pm"); if (pm.length) box.append(...pm);
+  if (ibCanDiscardNow(r)) {
+    const discard = rd5Sec("discard", "استفسار لا يحتاج إجراء");
+    discard.insertAdjacentHTML("beforeend", `<div class="br-acts"><button type="button" class="btn btn-ghost bad-t" data-ibdiscard="${esc(r.id)}">حذف الاستفسار</button></div>`);
+    box.appendChild(discard);
+  }
   const rp = $("#rq-reply")?.closest(".fld, label, .fl"); if (rp) { const s = rd5Sec("reply", "الرد على المنسق"); s.appendChild(rp); if (open && S.canWrite) s.insertAdjacentHTML("beforeend", `<div class="br-acts"><button type="button" class="btn" data-rd5="send">${d.src === "portal" && k === "استفسار" ? "إرسال الرد وإكمال الاستفسار" : "إرسال الرد"}</button>${rq5Miss(r).length ? `<button type="button" class="btn btn-ghost" data-rd5="need">كتابة النواقص في الرد</button>` : ""}${["حجز قاعة", "استبدال خطيب", "إيقاف"].includes(k) || d.edit ? "" : `<button type="button" class="btn btn-ghost bad-t" data-rd5="no">رفض الطلب وإرسال السبب</button>`}</div>`); box.appendChild(s); }
   const lg = rd5Sec("log", "سجل المعاملة"); put(lg, take(".rf340")); lg.insertAdjacentHTML("beforeend", rd5Log(r, log)); if (staffReqHasJourney(r)) put(lg, take(".jr2,.pc-bar")); else drop(".jr2,.pc-bar"); box.appendChild(lg);
   const ed = document.createElement("details"); ed.className = "rd5-s rd5-e"; ed.open = r.status === "بانتظار الموافقة"; ed.innerHTML = `<summary>${esc(open ? "تسجيل الموافقة وتعديل بيانات الطلب" : "بيانات الطلب المسجلة")}</summary>`; [...b.children].forEach(e => ed.appendChild(e)); b.replaceChildren(box); box.appendChild(ed); b.scrollTop = 0; }

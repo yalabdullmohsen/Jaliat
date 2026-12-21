@@ -74,7 +74,7 @@ function ibCanDiscard(r){
   const d=r?.data;
   return !!(r?.id && d && d.src === "portal" && d.kind === "استفسار" && ["جديد","قيد المراجعة"].includes(r.status)
     && !d.doc && !d.act_ref && !d.renew_of && !d.done && !d.edit && !d.hall
-    && !String(d.reply || "").trim() && !(d.acts || []).length && !(d.permits || []).length);
+    && !(d.acts || []).length && !(d.permits || []).length && !(r.files || []).length);
 }
 function ibCanDiscardNow(r){ return S.canWrite && !!S.me?.id && ibCanDiscard(r); }
 function ibDiscardCaches(r){
@@ -96,7 +96,7 @@ async function ibDiscardRequest(id,t){
   const scope=reqAccountScope();
   IB_DISCARD_BUSY.add(id);t.disabled=true;
   try{
-    if(!(await uiConfirm("يحذف هذا الاستفسار من الطلبات وقوائم العمل. استخدمه للدعوة أو الرسالة التي لا تحتاج إجراء.", {title:"حذف الاستفسار "+rqNo(r)+" نهائيًا؟",ok:"حذف نهائي",danger:true})))return;
+    if(!(await uiConfirm("يحذف هذا الاستفسار من الطلبات وقوائم العمل." + (String(r.data?.reply || "").trim() ? " وسيُحذف الرد المسجّل معه." : "") + " استخدمه فقط للدعوة أو الرسالة التي لا تحتاج إجراء.", {title:"حذف الاستفسار "+rqNo(r)+" نهائيًا؟",ok:"حذف نهائي",danger:true})))return;
     if(reqAccountScope()!==scope || !(S.reqs||[]).some(x=>x===r) || !ibCanDiscardNow(r))return;
     const {data,error}=await rqDeleteInquiry(r);
     if(reqAccountScope()!==scope)return;
