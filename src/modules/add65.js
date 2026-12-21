@@ -16,15 +16,18 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-pe
     $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<span class="hint">يبقى نفس الرقم والباركود، ويظهر للإمام بالبيانات الجديدة عند المسح.</span>`); }, 60); });
 
 /* v88 — كتاب موافقة فيه أكثر من مسجد/شيخ/موعد: تصريح مستقل لكل نشاط بضغطة وحدة (ملف PDF لكل تصريح) */
-function pWqItems(w){ const par = wqParent(w), nos = new Set([w.no, par?.no, ...wqKids(w).map(k => k.no)].filter(Boolean));
-  const allE = S.E.filter(e => nos.has(e.doc) && !["ملغى", "مكتمل"].includes(e.status));
-  if (allE.length) { const has = new Set(S.permits.filter(p => !p.revoked).map(p => p.act_id).filter(Boolean)); return allE.filter(e => !has.has(e.id)).map(e => ({ e })); }
+/* كتاب التجديد (أو رده): أنشطته أنشطة الموافقة التي يجددها، وتصريحها يُعدّ صادرًا إن صدر بهذا الكتاب نفسه لا بالموافقة القديمة */
+const pRenOf = x => x ? pNo(((`${x.subj || ""} ${x.body || ""}`).match(RN443) || [])[1]) : "";
+function pWqItems(w){ const par = wqParent(w), top = par || w, nos = new Set([w.no, par?.no, ...wqKids(top).map(k => k.no)].filter(Boolean)), ren = pRenOf(top);
+  const forThis = p => nos.has(p.data?.book?.no) || [...nos].some(n => String(p.data?.note || "").includes(n));
+  const allE = S.E.filter(e => (nos.has(e.doc) || (ren && e.doc === ren)) && !["ملغى", "مكتمل"].includes(e.status));
+  if (allE.length) { const has = new Set(S.permits.filter(p => !p.revoked && p.act_id && (!ren || forThis(p))).map(p => p.act_id)); return allE.filter(e => !has.has(e.id)).map(e => ({ e, top:ren ? top : null })); }
   const out = []; for (const x of [par, w].filter(Boolean)) { let P = null; try { P = wqPlan(x); } catch (e) { logErr("add65:22", e); } for (const a of (P?.acts || [])) out.push({ a, w:x }); }
-  return out.filter(it => !S.permits.some(p => !p.revoked && p.data?.sheikh === (it.a.lect || "").split(" / ")[0] && String(p.data?.note || "").includes("كتاب " + it.w.no))); }
+  return out.filter(it => !S.permits.some(p => !p.revoked && p.data?.sheikh === (it.a.lect || "").split(" / ")[0] && (forThis(p) || String(p.data?.note || "").includes("كتاب " + it.w.no)))); }
 async function pBulk(wid){ const w = wqById(wid); if (!w) return; const items = pWqItems(w); if (!items.length) return toast("كل أنشطة هذا الكتاب صدرت لها تصاريح");
   closeDrawer(); const rows = [], fail = []; window.PBULK = rows;
   try { for (let i = 0; i < items.length; i++) { const it = items[i]; toast(`يصدر التصريح ${i + 1} من ${items.length}…`);
-      if (it.e) permitForm({ act_id:it.e.id }); else { permitForm({}); pFillPlan(it.a, it.w); }
+      if (it.e && it.top) { permitForm({}); pFind(it.top.no); $("#p-act-pick")?.remove(); pFill(it.e); } else if (it.e) permitForm({ act_id:it.e.id }); else { permitForm({}); pFillPlan(it.a, it.w); }
       await new Promise(r => setTimeout(r, 40)); const n = rows.length; try { await permitIssue(); } catch (e) { logErr("add65:28", e); } if (rows.length === n) fail.push(it); } }
   finally { window.PBULK = null; }
   closeDrawer(); render();

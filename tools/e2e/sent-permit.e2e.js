@@ -34,6 +34,12 @@ const setup = () => { const at = new Date().toISOString(); S.me = S.me || { id:"
     ok(f.sh === "محاضر أول" && f.doc === "2612-0901" && f.nd === "2027-07-29" && f.d >= "2027-01-30" && f.e === "2027-07-29", `${w}: النموذج: ${JSON.stringify(f)}`);
     await p.evaluate(() => { const d = $("#p-date"); d.value = "2027-02-06"; d.dispatchEvent(new Event("change", { bubbles:true })); }); await T();
     ok(await p.evaluate(() => $("#p-date2").value) === "2027-07-29", `${w}: النهاية تحركت مع البداية`);
+    const bulk = await p.evaluate(() => { closeDrawer(); const P = o => ({ id:o, no:o, act_id:"R1", revoked:false, data:{ book:{ no:o === "old" ? "2606-0001" : "2612-0901" } } });
+      S.permits = [P("old")]; const a = pWqItems(wqById("902")); S.permits = [P("old"), P("new")]; const b = pWqItems(wqById("902")); S.permits = []; return [a.length, !!a[0]?.top, b.length]; });
+    await p.evaluate(() => { S.permits = [{ id:"pp", no:"JL-20270130-001", act_id:"R1", revoked:false, until:"2027-07-29", issued_by:"u1", issued_at:"2026-12-21T09:10:04Z", code:"AAAABBBB", dept:"com_m", data:{ sheikh:"محاضر أول", mosque:"مسجد التجربة، السالمية", date:"2027-01-30", time:"كل سبت، بعد صلاة المغرب", book:{ no:"2612-0901" } } }]; $("#view").innerHTML = `<div class="wq-list"><div class="ps-row">` + permitSelection(S.permits[0]) + permitListRow(S.permits[0]) + `</div></div>`; }); await T(500);
+    const by = await p.$$eval(".pl-by", L => L.map(x => x.innerText.replace(/\s+/g, " ")).join("|")); await shot("permits");
+    ok(/(أصدره .+|أُصدر) 21\/12\/2026 12:10 م/.test(by), `${w}: من أصدر التصريح ومتى: ${by}`); await p.evaluate(() => { S.permits = []; });
+    ok(bulk.join() === "1,true,0", `${w}: أنشطة كتاب التجديد للإصدار الجماعي: ${bulk}`);
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${w}: تمرير أفقي`);
     await ctx.close(); }
   await b.close(); srv.close(); if (errs.length) { console.error("FAIL sent-permit\n" + errs.join("\n")); process.exit(1); } console.log("PASS sent-permit");

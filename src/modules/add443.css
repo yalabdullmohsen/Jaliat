@@ -1,3 +1,6 @@
 /* add443: خانة «الكتاب والموافقة» في المعاملات المؤكدة: عمودية على الجوال والحاسوب */
 .snt443 { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .snt443 .btn { white-space: nowrap; }
+/* من أصدر التصريح ومتى: سطر مستقل تحت «حتى» في كل قوائم التصاريح */
+.wq-m .pl-by { flex-basis: 100%; text-align: end; line-height: 1.5; }
+@media (max-width:700px){ .wq-m .pl-by { text-align: start; } }

@@ -112,7 +112,7 @@ function permitOpenButton(p){
 function permitListRow(p, action = ""){
   const [status, tone] = pStatus(p), d = p.data || {};
   const details = [d.mosque, d.date ? fmt(d.date) : "", d.time].filter(Boolean).join(" · ");
-  return `<article class="wq-i permit-list-row"><bdi dir="ltr" class="num wq-no">${esc(p.no)}</bdi><span class="wq-t"><b>${esc(d.sheikh || "—")}</b>${details ? `<span class="s">${esc(details)}</span>` : ""}</span><span class="wq-m"><span class="chip ${esc(tone)}">${esc(arStatus(status))}</span><span class="s">حتى ${fmt(p.until)}</span></span><div class="permit-list-actions">${permitOpenButton(p)}${action}</div></article>`;
+  return `<article class="wq-i permit-list-row"><bdi dir="ltr" class="num wq-no">${esc(p.no)}</bdi><span class="wq-t"><b>${esc(d.sheikh || "—")}</b>${details ? `<span class="s">${esc(details)}</span>` : ""}</span><span class="wq-m"><span class="chip ${esc(tone)}">${esc(arStatus(status))}</span><span class="s">حتى ${fmt(p.until)}</span>${p.issued_at ? `<span class="s pl-by">${pname(p.issued_by) ? `أصدره ${esc(pname(p.issued_by))}` : "أُصدر"}<br>${esc(fmtTime(p.issued_at))}</span>` : ""}</span><div class="permit-list-actions">${permitOpenButton(p)}${action}</div></article>`;
 }
 function vPermits(){
   const q = nkey(S.f.pq || ""); const L = S.permits.filter(p => !q || qhas([p.no, p.data?.sheikh, p.data?.mosque, p.data?.topic].join(" "), q));
