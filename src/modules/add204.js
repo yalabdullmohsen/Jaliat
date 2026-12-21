@@ -92,8 +92,23 @@ async function benForm(id){ const k=S.khatibs.get(id), rev=S.meta.get("khatibs:"
       ${fld("bn-cm", "الجالية", `<select class="f" id="bn-cm">${opts([...new Set([...commNames, k.comm].filter(Boolean))], k.comm, "اختر")}</select>`)}
       ${fld("bn-nt", "ملاحظات", `<textarea class="f" id="bn-nt" rows="2">${esc(k.note || "")}</textarea>`)}
       <datalist id="bn-dl">${(S.mosques || []).map(m => `<option value="${esc(m.name)}">${esc(m.area || "")}</option>`).join("")}</datalist></div>`;
-  openDrawer("تعديل بيانات المستفيد · " + (k.mosque || ""), mos + sec("p", "الخطيب الأساسي", "pri", "pph", "pid") + sec("b", "الخطيب الاحتياط", "bak", "bph", "bid"),
-    `<button class="btn btn-primary" data-bnsave="${esc(id)}">حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>${S.admin || (S.perms || []).includes("kh_delete") ? `<span style="margin-inline-start:auto" id="delwrap"><button class="btn btn-danger" data-del>حذف</button></span>` : ""}`); }
+  openDrawer("تعديل بيانات المستفيد · " + (k.mosque || ""), mos + sec("p", "الخطيب الأساسي", "pri", "pph", "pid") + sec("b", "الخطيب الاحتياط (اختياري)", "bak", "bph", "bid"),
+    `<button class="btn btn-primary" data-bnsave="${esc(id)}">حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>${S.admin || (S.perms || []).includes("kh_delete") ? `<span style="margin-inline-start:auto" id="delwrap"><button class="btn btn-danger" data-del>حذف</button></span>` : ""}`);
+  khBlankBackupFields204(["bn-bn", "bn-bp", "bn-bc"], "bn-bi", "bn-bb");
+}
+const khOptionalBackup204 = value => {
+  const text = String(value ?? "").trim();
+  return /^(?:لا\s*يوجد|لا\s*يوجد\s*احتياط|[-–—]+)$/.test(text) ? "" : text;
+};
+function khBlankBackupFields204(ids, iban, bank){
+  for (const id of ids) {
+    const input = $("#"+id);
+    if (input?.value && !khOptionalBackup204(input.value)) input.defaultValue = input.value = "";
+  }
+  $("#"+iban)?.removeAttribute("placeholder");
+  const empty = $("#"+bank)?.querySelector('option[value=""]');
+  if (empty) empty.textContent = "";
+}
 const khCivil204 = s => String(s ?? "").replace(/[٠-٩۰-۹]/g, c => String(c.charCodeAt(0) % 16)).replace(/\s/g, "");
 const khIban204 = s => String(s ?? "").replace(/\s/g, "").toUpperCase();
 function khBankEdit204(iban, bank){
@@ -127,8 +142,11 @@ async function khSave204(id, body, entries, button){
   if (!body.mosque || !body.pri) return toast("اكتب اسم المسجد والخطيب الأساسي");
   const bank=[];
   for (const [key, name, label, field, iban, bn] of entries){
-    const cid=khCivil204(field?.value);
-    if (field?.value.trim() && !/^\d{12}$/.test(cid)) { field.focus(); return toast("الرقم المدني للخطيب " + label + " يجب أن يتكوّن من 12 رقمًا"); }
+    const backup=key==="bid";
+    const raw=backup ? khOptionalBackup204(field?.value) : String(field?.value ?? "").trim();
+    if (backup) { body.bak=khOptionalBackup204(body.bak); body.bph=khOptionalBackup204(body.bph); }
+    const cid=khCivil204(raw);
+    if (raw && !/^\d{12}$/.test(cid)) { field.focus(); return toast("الرقم المدني للخطيب " + label + " يجب أن يتكوّن من 12 رقمًا"); }
     body[key]=cid;
     const edit=khBankEdit204(iban,bn);
     if (!edit) continue;
@@ -177,7 +195,8 @@ khForm = function(id){ _khForm204(id); if (S.form?.kind !== "kh") return;
   const add = async () => { if (!RH.loaded) await rhLoad(); if(S.form!==f || uid!==S.me?.id || dept!==jlSec()) return;
     for (const [p, ci, t] of [["p", "pid", "الأساسي"], ["b", "bid", "الاحتياط"]]) { const at = $("#k-" + ci)?.closest(".fld"); if (!at || $("#kb-" + p + "i")) continue;
       const b = RH.kb.get(String(k[ci] || "").trim()) || {};
-      at.insertAdjacentHTML("afterend", `<div class="two">${fld(`kb-${p}i`, "آيبان " + t, `<input class="f num" id="kb-${p}i" dir="ltr" placeholder="KW.." value="${esc(b.iban || "")}"${canIban() ? "" : " disabled"}>`, canIban() ? "" : IB_ONLY)}${fld(`kb-${p}b`, "بنك " + t, `<select class="f" id="kb-${p}b"${canIban() ? "" : " disabled"}><option value="">اختر</option>${[...new Set([...BANK_ORD, b.bank].filter(Boolean))].map(x => `<option${x === b.bank ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>`)}</div>`); } };
+      at.insertAdjacentHTML("afterend", `<div class="two">${fld(`kb-${p}i`, "آيبان " + t, `<input class="f num" id="kb-${p}i" dir="ltr" placeholder="KW.." value="${esc(b.iban || "")}"${canIban() ? "" : " disabled"}>`, canIban() ? "" : IB_ONLY)}${fld(`kb-${p}b`, "بنك " + t, `<select class="f" id="kb-${p}b"${canIban() ? "" : " disabled"}><option value="">اختر</option>${[...new Set([...BANK_ORD, b.bank].filter(Boolean))].map(x => `<option${x === b.bank ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>`)}</div>`); }
+    khBlankBackupFields204([], "kb-bi", "kb-bb"); };
   add(); };
 saveKh=async function(){
   const f=S.form, e=x=>$("#k-"+x), v=x=>(e(x)?.value || "").trim(); if(f?.kind!=="kh" || !e("mosque")) return;

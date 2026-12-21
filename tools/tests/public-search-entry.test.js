@@ -15,12 +15,12 @@ test("خريطة إنجاز تحصر الفهرسة في الصفحات التع
  assert.ok(about.includes('rel="canonical" href="'+canonical+'"'));
  assert.ok(about.includes('property="og:url" content="'+canonical+'"'));
  assert.match(about,/<h1>منظومة إنجاز الجاليات<\/h1>/);
- assert.match(about,/href="\/portal\.html">دخول المنسقين مباشرة<\/a>/);
+ assert.match(about,/<a class="access-card" href="\/portal\.html"><strong>دخول المنسقين<\/strong>/);
  assert.match(en,/<html lang="en-KW" dir="ltr">/);
  assert.match(about,/<html lang="ar-KW" dir="rtl">/);
  assert.match(about,/href="\/about\/en\/" lang="en"/);
  assert.match(en,/href="\/about\/" lang="ar"/);
- assert.match(en,/href="\/portal\.html">Sign in as a coordinator<\/a>/);
+ assert.match(en,/<a class="access-card" href="\/portal\.html"><strong>Coordinator sign-in<\/strong>/);
  for (const [page,url] of [[about,canonical],[en,english]]){
   assert.ok(page.includes('rel="canonical" href="'+url+'"'));
   assert.ok(page.includes('property="og:url" content="'+url+'"'));
@@ -32,8 +32,8 @@ test("خريطة إنجاز تحصر الفهرسة في الصفحات التع
  }
  assert.match(about,/<meta name="google-site-verification" content=/);
  assert.match(about,/<title>إنجاز الجاليات \| إدارة العلاقات الخارجية – وزارة الشؤون الإسلامية<\/title>/);
- assert.match(about,/<p class="eyebrow">إدارة العلاقات الخارجية – وزارة الشؤون الإسلامية<\/p>/);
- assert.match(en,/<p class="eyebrow">External Relations Department – Ministry of Islamic Affairs<\/p>/);
+ assert.match(about,/<p class="eyebrow">إدارة العلاقات الخارجية · وزارة الشؤون الإسلامية<\/p>/);
+ assert.match(en,/<p class="eyebrow">External Relations Department · Ministry of Islamic Affairs<\/p>/);
 });
 test("صفحات الدخول والعمل والتسجيلات لا تُعرض في نتائج البحث",()=>{
  for(const p of ["src/base/index.html","index.html","auth.html","bawaba/index.html","portal.html","sermon.html","verify.html","ai-check.html","components.html"]){
@@ -87,10 +87,10 @@ test("هوية إنجاز ثنائية اللغة وزر الدخول ينتقل
   const entity=schema(html).mainEntity;
   assert.equal(entity["@id"],canonical+"#injaz-jaliyat");
   assert.equal(entity["@type"],"WebApplication");
-  assert.match(html,/<header class="hero">[\s\S]*?<a class="cta" href="\/portal\.html">/);
-  assert.ok(html.indexOf('aria-labelledby="departments"')<html.indexOf('aria-labelledby="services"'));
+  assert.deepEqual([...html.matchAll(/<a class="access-card" href="([^"]+)"/g)].map(x=>x[1]),["/","/portal.html"]);
+  assert.ok(html.indexOf('class="access-grid"')<html.indexOf('aria-labelledby="departments"'));
  }
  assert.match(ar,/إنجاز الكويت/);
  assert.match(en,/INJAZ Kuwait youth training/);
- assert.match(read("about/site.css"),/min-height:48px/);
+ assert.match(read("about/site.css"),/\.access-hub \.access-card\{[^\n]*min-height:70px/);
 });

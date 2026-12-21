@@ -9,6 +9,7 @@ function fridays(y, m){ const out = []; const d = new Date(y, m, 1); while (d.ge
 async function srLoad(){
   const was = PKG.p09b;
   const [a, b] = await Promise.all([sbAll("sermons"), sb.from("settings").select("*").eq("key", "sermon_rate").maybeSingle()]);
+  SR.ok = !a.error && a.complete !== false;
   if (!a.error) { SR.rows.clear(); (a.data || []).forEach(r => SR.rows.set(r.fri + "|" + r.kh_id, r)); }
   if (!b.error && b.data) SR.rate = +b.data.value?.kd || 0;
   SR.loaded = true;

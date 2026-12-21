@@ -65,3 +65,8 @@ button.p3-li{cursor:pointer}button.p3-li:hover{border-color:var(--primary);backg
   .kb-2{grid-template-columns:1fr}
   .p3-nm h2{font-size:var(--fs-xl)}
 }
+
+.p3-dr{min-width:0}
+#drawer .p3-dr .p3-open.btn{display:inline-flex;align-items:center;min-width:0;max-width:100%;min-height:44px;height:auto;white-space:normal;text-align:start;line-height:1.5;padding-block:8px}
+.p3-dr .p3-open svg{flex:none}
+.p3-dr .p3-open-label{min-width:0;overflow-wrap:anywhere}

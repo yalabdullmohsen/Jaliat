@@ -116,18 +116,89 @@ async function ibSc(id){ await scOpen(); const cb = document.querySelector(`[dat
 const ibDue = (d, today) => { if (!d) return ""; const n = ibDays(today, d); return n < 0 ? `متأخر ${arCount(-n, "يوم", { acc:1 })}` : n === 0 ? "اليوم" : n === 1 ? "غدًا" : `خلال ${arCount(n, "يوم", { acc:1 })}`; };
 const ibCls = (d, today) => { const u = ibUrg(d, today); return u === 3 ? "bad" : u === 2 ? "warn" : u === 1 ? "gold" : ""; };
 TITLES.myinbox = "صندوق عملي";
+const IB_PRIVATE = {scope:"", rows:new Set(), loaded:false, busy:false, error:false, changed:false, version:0, writes:new Set(), finished:false};
+const ibFollowupKey = r => JSON.stringify([String(r.id),String(r.data?.owner?.at || "")]);
+function ibPrivateLists(assigned, tasks, user, rows){
+  const pending=[], finished=[];
+  for (const r of assigned) (rows.has(ibFollowupKey(r)) ? finished : pending).push(r);
+  return {pending, finished, tasks:tasks.filter(t=>t.assignee===user && TK_OPEN.includes(t.status))};
+}
+function ibPrivateScope(){
+  const scope=reqAccountScope();
+  if (scope===IB_PRIVATE.scope) return scope;
+  Object.assign(IB_PRIVATE,{scope, rows:new Set(), loaded:false, busy:false, error:false, changed:false, finished:false});
+  IB_PRIVATE.version++;
+  return scope;
+}
+function ibPrivateEnsure(force=false){
+  const scope=ibPrivateScope();
+  if (!scope || IB_PRIVATE.busy || IB_PRIVATE.loaded && !force) return;
+  const user=S.me.id, dept=jlSec(), version=IB_PRIVATE.version;
+  IB_PRIVATE.busy=true;
+  sbAll("personal_work_followup",{select:"request_key",key:"request_key",filter:q=>q.eq("user_id",user).eq("dept",dept)})
+    .then(r=>{
+      if (reqAccountScope()!==scope || version!==IB_PRIVATE.version) return;
+      IB_PRIVATE.error=!!r.error || r.complete===false;
+      if(!IB_PRIVATE.error&&!IB_PRIVATE.changed)IB_PRIVATE.rows=new Set((r.data||[]).map(x=>x.request_key));
+    })
+    .catch(()=>{ if(reqAccountScope()===scope && version===IB_PRIVATE.version)IB_PRIVATE.error=true; })
+    .finally(()=>{
+      if(reqAccountScope()!==scope || version!==IB_PRIVATE.version)return;
+      IB_PRIVATE.busy=false; IB_PRIVATE.loaded=true;
+      ibBadges(true);
+      if(S.view==="myinbox" && $("#drawer").hidden)render();
+    });
+}
+function ibPrivateNow(){
+  ibPrivateScope();
+  return ibPrivateLists(rq340Tasks(),S.tasks||[],S.me?.id,IB_PRIVATE.rows);
+}
+async function ibPrivateFinish(id,undo,button){
+  const scope=ibPrivateScope(), user=S.me?.id, dept=jlSec();
+  const request=rq340Tasks().find(r=>String(r.id)===id);
+  if (!scope || !request || !IB_PRIVATE.loaded || IB_PRIVATE.error) return toast("تعذّر تحديد المتابعة الشخصية. حدّث صندوقك.");
+  const key=ibFollowupKey(request), busy=scope+key;
+  if (IB_PRIVATE.writes.has(busy) || IB_PRIVATE.rows.has(key)!==undo) return;
+  IB_PRIVATE.writes.add(busy); button.disabled=true;
+  try{
+    const result=await ibSaveFollowup(user,dept,key,undo);
+    if(reqAccountScope()!==scope || IB_PRIVATE.scope!==scope)return;
+    if(result.error)return toast("تعذّر حفظ المتابعة. الطلب لم يتغير.");
+    if(undo)IB_PRIVATE.rows.delete(key);else IB_PRIVATE.rows.add(key);
+    IB_PRIVATE.changed=true;
+    toast(undo ? "أُعيد إلى صندوقك" : "تم عمل اللازم في صندوقك فقط");
+    ibBadges(true); if(S.view==="myinbox")render();
+  }catch(e){ if(reqAccountScope()===scope)toast("تعذّر حفظ المتابعة. الطلب لم يتغير."); }
+  finally{IB_PRIVATE.writes.delete(busy);if(button.isConnected)button.disabled=false;}
+}
+const ibPrivateReqCard = (r,done,available) => `<article class="ib-row">
+  <div class="ib-main"><div class="ib-top"><span class="ib-kind">${esc(r.data?.kind || "طلب مسند")}</span><span class="chip">${esc(rqNo(r))}</span></div>
+    <b>${esc(r.data?.subj || "متابعة طلب منسق")}</b></div>
+  <div class="ib-acts"><button type="button" class="btn btn-ghost" data-ibprivateopen="${esc(String(r.id))}">فتح الطلب</button>
+  ${available ? (done ? `<button type="button" class="btn btn-ghost" data-ibprivateundo="${esc(String(r.id))}">إعادة إلى صندوقي</button>`
+    : `<button type="button" class="btn btn-primary" data-ibprivatefinish="${esc(String(r.id))}">تم عمل اللازم</button>`) : ""}</div></article>`;
 function vMyInbox(){
-  const all = ibCollect(); WB.list = all; const L = all.filter(x => !WB.f || x.k === WB.f);
-  const kinds = Object.keys(IB_K).filter(k => all.some(x => x.k === k)), late = all.filter(x => x.due && ibDays(TODAY, x.due) < 0).length;
-  const row = x => `<article class="ib-row ${ibCls(x.due, TODAY)}">
-      <div class="ib-main"><div class="ib-top"><span class="ib-kind">${esc(IB_K[x.k])}</span>${x.due ? `<span class="chip ${ibCls(x.due, TODAY)} ib-due">${esc(ibDue(x.due, TODAY))}</span>` : ""}</div>
-        <button type="button" class="ib-t" data-ibo="${esc(x.key)}">${esc(x.t)}</button>
-        <span class="ib-s">${x.s.filter(Boolean).map(esc).join(" · ")}${x.due ? ` · ${esc(x.dl || "المهلة")} ${esc(fmt(x.due))}` : ""}</span></div>
-      <div class="ib-acts">${x.k === "req" && ibCanDiscardNow((S.reqs || []).find(r => r.id === x.id)) ? `<button type="button" class="btn btn-ghost bad-t" data-ibdiscard="${esc(x.id)}">حذف</button>` : ""}${x.qh ? x.qh : x.q && S.canWrite ? `<button type="button" class="btn btn-primary" data-ibq="${esc(x.key)}">${esc(x.q.l)}</button>` : ""}${x.one && x.q && S.canWrite ? "" : `<button type="button" class="btn btn-ghost" data-ibo="${esc(x.key)}">فتح</button>`}</div></article>`;
-  return `<div class="ib-head panel"><div><b>${all.length ? `${arCount(all.length, "بند")} ${arAgree(all.length, "ينتظرك", "ينتظرانك", "تنتظرك")}` : "لا شيء ينتظرك الآن"}</b>${late ? ` <span class="chip bad">${late} متأخر</span>` : ""}<span class="s">مرتبة بالأولوية ثم المهلة. الإجراء السريع ينفّذ الخطوة نفسها التي في صفحتها.</span></div>
-      <button type="button" class="btn btn-ghost" data-go="oblig">${ei("hourglass")}الالتزامات والاستحقاقات</button></div>
-    ${kinds.length > 1 ? `<div class="toolbar ib-bar"><div class="seg" style="flex:none"><button type="button" data-ibf="" aria-pressed="${!WB.f}">الكل <span class="num">${all.length}</span></button>${kinds.map(k => `<button type="button" data-ibf="${k}" aria-pressed="${WB.f === k}">${esc(IB_K[k])} <span class="num">${all.filter(x => x.k === k).length}</span></button>`).join("")}</div></div>` : ""}
-    <div class="ib-list">${L.map(row).join("") || `<div class="panel ib-empty">${ei("check")}لا بنود ${WB.f ? "من هذا النوع" : "تنتظرك"} ✓</div>`}</div>`; }
+  ibPrivateEnsure();
+  const L=ibPrivateNow(), count=L.pending.length+L.tasks.length, done=IB_PRIVATE.finished, can=IB_PRIVATE.loaded && !IB_PRIVATE.error;
+  const requestCards=(done ? L.finished : L.pending).map(r=>ibPrivateReqCard(r,done,can)).join("");
+  const taskCards=done ? "" : L.tasks.map(t=>taskCard(t,false)).join("");
+  const intro=`<div class="ib-head panel ib-private-head"><div><b>صندوق عملي · ${esc(String(count))} مفتوحة</b><span class="s">مهامك والطلبات المسندة إليك فقط. «تم عمل اللازم» ينهي متابعتك هنا، ولا يغلق الطلب أو يعتمد الحجز.</span></div>
+    <button type="button" class="btn btn-ghost" data-go="portal">طلبات المنسقين</button></div>
+    <div class="seg"><button type="button" data-ibprivatetab="open" aria-pressed="${!done}" class="${done ? "" : "on"}">تحتاج مني إجراء</button><button type="button" data-ibprivatetab="done" aria-pressed="${done}" class="${done ? "on" : ""}">أنهيته في صندوقي</button><button type="button" data-ibprivateref class="btn btn-ghost">تحديث</button></div>`;
+  const note=IB_PRIVATE.error ? '<p class="err">تعذّر تحميل سجل المتابعة الشخصية؛ فتح الطلبات متاح.</p>' : IB_PRIVATE.busy ? '<p class="s">جارٍ تحميل المتابعة الشخصية…</p>' : "";
+  const empty=done ? "لا متابعات منتهية في صندوقك" : "ما عندك مهام أو طلبات مسندة تحتاج إجراء";
+  return intro + note + (requestCards || taskCards ? (taskCards ? '<h3>مهامي الوظيفية</h3><div class="ib-list">'+taskCards+'</div>' : "") +
+    (requestCards ? '<h3>الطلبات المسندة إليّ</h3><div class="ib-list">'+requestCards+'</div>' : "") : '<div class="panel ib-empty">'+esc(empty)+'</div>');
+}
+document.addEventListener("click",ev=>{
+  const t=ev.target.closest?.("[data-ibprivateopen],[data-ibprivatefinish],[data-ibprivateundo],[data-ibprivatetab],[data-ibprivateref]");
+  if(!t || S.view!=="myinbox")return;
+  const D=t.dataset;
+  if(D.ibprivateref!==undefined){ IB_PRIVATE.changed=false; ibPrivateEnsure(true); return render(); }
+  if(D.ibprivatetab){ IB_PRIVATE.finished=D.ibprivatetab==="done"; return render(); }
+  if(D.ibprivateopen && rq340Tasks().some(r=>String(r.id)===D.ibprivateopen))return openNoticeRequest(D.ibprivateopen);
+  if(D.ibprivatefinish || D.ibprivateundo)return ibPrivateFinish(D.ibprivatefinish || D.ibprivateundo,!!D.ibprivateundo,t);
+});
 
 /* ---------- مركز الالتزامات ---------- */
 const OB = { list:[], loaded:false, busy:false, err:"", at:0, fk:"" };
@@ -171,7 +242,7 @@ function ibBadge(v, n, title){ const b = document.querySelector(`#nav [data-nav=
   if (!n) { s?.remove(); return; } if (!s) { s = document.createElement("span"); s.className = "nb"; b.appendChild(s); } s.textContent = n; s.title = title; }
 /* العدّاد يُحسب من البيانات المحمّلة؛ مرة كل 5 ثوانٍ على الأكثر خارج صفحة الصندوق حتى لا يثقل الرسم */
 function ibBadges(force){ if (!S.me) return; const now = Date.now(); if (!force && S.view !== "myinbox" && now - (WB.bAt || 0) < 5e3) return; WB.bAt = now;
-  let n = 0; try { n = (S.view === "myinbox" ? WB.list : ibCollect()).length; } catch (e) { n = 0; }
+  let n = 0; try { const L=ibPrivateNow(); n=L.pending.length+L.tasks.length; } catch (e) { n = 0; }
   ibBadge("myinbox", n, "بنود تنتظرك"); ibBadge("oblig", OB.list.filter(r => r.due && ibDays(TODAY, r.due) < 0).length, "التزامات متأخرة"); }
 
 const _render231 = render;
@@ -179,7 +250,7 @@ render = function(){ if (S.view !== "myinbox" && S.view !== "oblig") return _ren
   $("#title").textContent = TITLES[S.view]; const aa = $("#add-act"); if (aa) aa.hidden = true;
   $("#view").innerHTML = S.view === "myinbox" ? vMyInbox() : vOblig(); if (typeof afterRender === "function") afterRender(S.view); };
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender231) */
-hookOn("afterRender:pre", function(v){ ibNav(); }, "add231:ar1:pre"), hookOn("afterRender:chain", function(v){ obEnsure(); ibBadges(); }, "add231:ar1");
+hookOn("afterRender:pre", function(v){ ibNav(); }, "add231:ar1:pre"), hookOn("afterRender:chain", function(v){ if(S.me && S.reqLoadedScope===reqAccountScope())ibPrivateEnsure(); obEnsure(); ibBadges(); }, "add231:ar1");
 hookOn("palAll", A0 => { const A = A0.filter(x => !(x.g === "الصفحات" && ["صندوق عملي", "الالتزامات والاستحقاقات"].includes(x.t))); /* بدل المدخل التلقائي من القائمة: وصف وكلمات بحث */
   A.unshift({ g:"الصفحات", t:"صندوق عملي", s:"كل ما ينتظرك مرتبًا بالأولوية", ic:"i-inbox", run:() => go("myinbox"), txt:"صندوق عملي المطلوب مني مهامي ينتظرني وارد اجراء إجراء" },
     { g:"الصفحات", t:"الالتزامات والاستحقاقات", s:"المتأخر وهذا الأسبوع وهذا الشهر", ic:"i-hourglass", run:() => go("oblig"), txt:"التزامات استحقاقات مواعيد متأخر انتهاء تصاريح مكافآت مهلة" });

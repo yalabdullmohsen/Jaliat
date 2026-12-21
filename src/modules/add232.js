@@ -17,7 +17,7 @@ const p3Fri = () => typeof jlFri !== "function" || jlFri();
 const p3Mos = name => { if (!name) return null; const k = typeof lnkN === "function" ? lnkN(name) : nkey(name); return (S.mosques || []).find(m => (typeof lnkN === "function" ? lnkN(m.name) : nkey(m.name)) === k) || null; };
 const p3NameEq = (a, b) => { const x = nkey(a || ""), y = nkey(b || ""); return !!x && !!y && (x === y || (Math.min(x.length, y.length) >= 6 && (x.includes(y) || y.includes(x)))); };
 const p3Attr = (k, id) => `data-p360="${esc(k)}" data-p3id="${esc(encodeURIComponent(String(id)))}"`;
-const p3Btn = (k, id, lbl, cls) => `<button type="button" class="btn ${cls || "btn-ghost"} p3-open" ${p3Attr(k, id)}>${icon("i-users", 15)} ${esc(lbl || "الملف الشامل")}</button>`;
+const p3Btn = (k, id, lbl, cls) => `<button type="button" class="btn ${cls || "btn-ghost"} p3-open" ${p3Attr(k, id)}>${icon("i-users", 15)} <span class="p3-open-label">${esc(lbl || "الملف الشامل")}</span></button>`;
 
 /* ---------- الخطيب: الشخص = مجموعة (صف، دور) بنفس الرقم المدني ---------- */
 function p3KhSlot(id){ const [row, role] = String(id).split(":"), k = S.khatibs.get(row); if (!k || !["pri", "bak"].includes(role)) return null;
@@ -267,7 +267,7 @@ const _vComm232 = vComm;
 vComm = function(){ const h = _vComm232.apply(this, arguments); return S.comm && (S.comms || []).some(c => c.name === S.comm) ? `<div class="p3-entry">${p3Btn("comm", S.comm, "الملف الشامل للجالية", "btn-primary")}</div>` + h : h; };
 const _khForm232 = khForm;
 khForm = function(id){ const r = _khForm232.apply(this, arguments); const k = id && S.khatibs.get(id); if (!k || S.form?.kind !== "kh" || !p3Fri()) return r;
-  const b = [["pri", k.pri, "الخطيب الأساسي"], ["bak", k.bak, "الخطيب الاحتياط"]].filter(([, n]) => String(n || "").trim()).map(([role, n, l]) => p3Btn("kh", id + ":" + role, `الملف الشامل: ${n} (${l})`)).join("");
+  const b = [["pri", k.pri, "الخطيب الأساسي"], ["bak", khOptionalBackup204(k.bak), "الخطيب الاحتياط"]].filter(([, n]) => String(n || "").trim()).map(([role, n, l]) => p3Btn("kh", id + ":" + role, `الملف الشامل: ${n} (${l})`)).join("");
   const m = p3Mos(k.mosque); if (b || m) $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<div class="p3-entry p3-dr">${b}${m ? p3Btn("mos", m.id, "الملف الشامل للمسجد") : ""}</div>`); return r; };
 const _listForm232 = listForm;
 listForm = function(kind, key){ const r = _listForm232.apply(this, arguments); if (S.form?.kind !== "list" || !(S.form.i >= 0)) return r;

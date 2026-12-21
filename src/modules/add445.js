@@ -15,7 +15,7 @@ function rq445(b){ const box = b.querySelector(".rd5"); if (!box) return; const 
       const p = document.createElement("p"); p.className = "rq445-n" + (ok ? " ok" : x.classList.contains("bad") ? " bad" : " warn"); p.textContent = t; if (/^يلزم قبل الاعتماد/.test(t)) p.dataset.must = "1"; x.replaceWith(p); });
     /* بطاقة الاستبدال فيها المسجد والبديل وهاتفه والسبب: لا تتكرر في «ما يطلبه المنسق» (تبقى ملاحظاته) */
     if (dec.matches(".sb353")) { const w = box.querySelector('[data-rd5="what"]'); w?.querySelector(".rd5-acts")?.remove(); if (w && !w.querySelector(".rk-note,.btn,.tc340")) w.remove(); } }
-  const ack = head?.querySelector('[data-rf340="ack"]'); if (ack) ack.textContent = "إبلاغ المنسق بالاستلام";
+  const ack = head?.querySelector('[data-rf340="ack"]'); if (ack) ack.textContent = "إبلاغ المنسق داخل إنجاز";
   if (dec?.matches(".sb353")) sb445(box, dec, head, ack);
   /* قسم المرفقات الفارغ لا يُعرض */
   const fs = box.querySelector('[data-rd5="files"]'); if (fs && !fs.querySelector("a,button,img,#rq-files")) fs.remove();
