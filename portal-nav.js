@@ -20,7 +20,15 @@ const PN = {
     /* JL-BOOKS 06/12/2026 (طلب يوسف): لا كتب ولا موافقات في بحث المنسق، الأنشطة والتصاريح فقط */
     for (const p of (D.permits || [])) add("permit", p.id, p.no, p.kind || "", [p.place || p.mosque, p.sheikh].filter(Boolean).join(" · "), p.topic || "");
     /* v385: الطلبات برقمها (30 أو ط-30) أو موضوعها */
-    for (const r of (D.requests || [])) { const no = 'ط-' + r.no; add("request", r.no, no, r.kind || "", r.subj || "", String(r.no)); const l = out[out.length - 1]; if (l && l.kind === "request" && l.id === r.no && nq.replace(/^ط/, "") === String(r.no)) l.exact = true; }
+    for (const r of (D.requests || [])) {
+      const no = 'ط-' + r.no, title = r.kind || "", sub = r.subj || "";
+      const rows = (Array.isArray(r.activity_context) ? r.activity_context : []).filter(x => x && typeof x === "object");
+      const label = x => [x.mosque, x.lecturer, x.title].filter(Boolean).join(" · ");
+      const hit = rows.find(x => label(x) && PN.match(q, [no, title, sub, label(x), r.no].join(" ")));
+      add("request", r.no, no, title, [sub, hit ? label(hit) : ""].filter(Boolean).join(" · "), String(r.no));
+      const l = out[out.length - 1];
+      if (l && l.kind === "request" && l.id === r.no && nq.replace(/^ط/, "") === String(r.no)) l.exact = true;
+    }
     return out.sort((a, b) => b.exact - a.exact).slice(0, n); },
   /* الروابط: #<tab> أو #activity/<id> أو #approval/<no> أو #permit/<id>؛ غيرها (ومنها #s= للجلسة) = null */
   parse(h) { h = String(h || "").replace(/^#/, ""); if (!h) return { tab: "home" }; if (/^(s|r)=/.test(h)) return null;
