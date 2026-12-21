@@ -8,6 +8,61 @@ const RQ340_DONE = ["معتمد", "مرفوض", "مكتمل", "ملغى"];
 const ph340 = p => String(p || "").replace(/\D/g, "").slice(-8);
 const nm340 = s => String(s || "").replace(/[ً-ٰٟ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").trim();
 function rq340Owner(r){ const o = r.data?.owner; return o?.id ? o : null; }
+/* The request is the source of truth; these are not additional tasks or database writes. */
+function rq340TaskRows(rows, user, dept){
+  if (!user || !dept) return [];
+  const open = new Map();
+  for (const r of rows || []) {
+    const owner = rq340Owner(r);
+    if (!r.id || !owner || String(owner.id) !== String(user) || r.dept && r.dept !== dept) continue;
+    if (RQ340_DONE.includes(r.status) || r.data?.done || r.data?.deleted_at) continue;
+    open.set(String(r.id), r);
+  }
+  return [...open.values()].sort((a,b)=>String(b.data.owner.at || "").localeCompare(String(a.data.owner.at || "")));
+}
+function rq340Tasks(user=S.me?.id){
+  if (!S.me?.id || S.reqLoadedScope !== reqAccountScope()) return [];
+  return rq340TaskRows(S.reqs,user,jlSec());
+}
+function rq340TaskCards(rows){
+  return rows.map(r=>`<button type="button" class="tk" data-jl-assigned-open="${esc(String(r.id))}">
+    <span class="tk-h"><span class="chip">${esc(rqNo(r))}</span><span class="chip warn">طلب مسند · يحتاج إجراء</span></span>
+    <b>${esc(r.data?.subj || r.data?.kind || "متابعة طلب منسق")}</b><span class="s">فتح الطلب</span></button>`).join("");
+}
+const rq340NoticeKey = r => JSON.stringify([String(r.id),r.data.owner.id,r.data.owner.at || ""]);
+function rq340NoticeRead(rows){
+  const scope=reqAccountScope(); if(!scope)return;
+  const k="jl-req-assignment-seen:"+scope;
+  try {
+    const prior=new Set(JSON.parse(localStorage.getItem(k) || "[]"));
+    for (const r of rows) prior.add(rq340NoticeKey(r));
+    localStorage.setItem(k,JSON.stringify([...prior].slice(-300)));
+  } catch (_) { /* badge can still follow the outstanding request */ }
+}
+function rq340Notices(){
+  let seen;
+  try { seen=new Set(JSON.parse(localStorage.getItem("jl-req-assignment-seen:"+reqAccountScope()) || "[]")); }
+  catch (_) { seen=new Set(); }
+  return rq340Tasks().map(r=>({ r, unread:!seen.has(rq340NoticeKey(r)) }));
+}
+function rq340NoticeHtml(heading){
+  const rows=rq340Notices();
+  if(!rows.length)return "";
+  const head=heading ? '<div class="nt-h">طلبات مسندة إليّ</div>' : "";
+  return head + '<div class="nt-l">' + rows.map(({r,unread})=>`<button type="button" class="nt-i${unread ? " new" : ""}" data-jl-assigned-notice="${esc(String(r.id))}">
+    <span class="nt-b"><span class="nt-t">أُسند إليك الطلب ${esc(rqNo(r))}</span><span class="nt-d">${esc(r.data?.kind || "طلب منسق")}</span><span class="nt-cta">فتح الطلب ‹</span></span></button>`).join("") + '</div>';
+}
+document.addEventListener("click", ev=>{
+  const b=ev.target.closest?.("[data-jl-assigned-open],[data-jl-assigned-notice]");
+  if (!b) return;
+  const personal=b.dataset.jlAssignedNotice !== undefined;
+  const id=b.dataset.jlAssignedNotice || b.dataset.jlAssignedOpen;
+  const rows=personal ? rq340Tasks() : (S.f.tkt || (tkMgr() ? "team" : "mine")) === "team" ? tkPeople().flatMap(p=>rq340Tasks(p.id)) : rq340Tasks();
+  const r=rows.find(x=>String(x.id)===id);
+  if (!r) return toast("هذا الطلب غير مسند حاليًا أو أُنجز.");
+  if (personal) { rq340NoticeRead([r]); $("#bell-pop")?.remove(); $("#nc-scrim")?.remove(); bellRefresh(); }
+  return openNoticeRequest(id);
+});
 function rq340Flow(r){
   const d = r.data || {}, ack = d.ack, own = rq340Owner(r), done = RQ340_DONE.includes(r.status) || d.done, k = d.kind || "جديد";
   const st = (n, on, t, body) => `<li class="rf-s ${on ? "ok" : ""}"><span class="rf-n">${on ? "✓" : n}</span><div><b>${t}</b>${body}</div></li>`;
@@ -61,7 +116,7 @@ reqForm = async function(id){ await _reqForm340(id); const r = S.reqs.find(x => 
 async function rq340SetOwner(id, uid){ const r = S.reqs.find(x => x.id === id); if (!r) return; const now = new Date().toISOString();
   const data = { ...r.data, owner:uid ? { id:uid, by:S.me.id, at:now } : null };
   const { error } = await sb.from("requests").update({ data, updated_at:now }).eq("id", r.id); if (error) return writeFail(error);
-  Object.assign(r, { data }); toast(uid ? `أُسند الطلب إلى ${pname(uid)}، ويظهر في «صندوق عملي» عنده` : "أُلغي الإسناد"); reqForm(r.id); render(); }
+  Object.assign(r, { data }); bellRefresh(); toast(uid ? `أُسند الطلب إلى ${pname(uid)}، ويظهر في «صندوق عملي» عنده` : "أُلغي الإسناد"); reqForm(r.id); render(); }
 document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-rf340]"); if (!t) return;
   if (t.dataset.rf340 === "ack") { t.disabled = true; await rqAck(""); } });
 document.addEventListener("change", ev => { const s = ev.target.closest && ev.target.closest("[data-rf340own]"); if (!s || !s.value || !S.form?.id) return; rq340SetOwner(S.form.id, s.value); });

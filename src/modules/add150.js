@@ -42,7 +42,7 @@ bellOpen = function(){
   const old = $("#bell-pop"); if (old) { old.remove(); $("#nc-scrim")?.remove(); return; }
   const f = ["all", "urgent", "action", "info"].includes(S.ncF) ? S.ncF : "all", A = alerts().filter(a => !/^[٠0]\s/.test(String(a.t || ""))), u = ntfUnread();
   const T = { urgent:[], action:[], info:[] }; S.ntf.filter(ntVisible).forEach(n => (T[nTier(n)] || T.info).push(n));
-  const cnt = k => ntMerge(T[k]).length;
+  const cnt = k => ntMerge(T[k]).length + (k === "action" ? rq340Notices().length : 0);
   const chips = [["all", "الكل", ""], ["urgent", "عاجل", cnt("urgent")], ["action", "يحتاج إجراء", cnt("action")], ["info", "للعلم", ""]];
   const sec = ([k, l, col], head) => { const G = ntMerge(T[k]); if (!G.length) return "";
     return `${head ? `<div class="nt-h">${l} <span>${G.length}</span></div>` : ""}<div class="nt-l">${G.map(g => ntGroup(g, col)).join("")}</div>`; };
@@ -50,6 +50,7 @@ bellOpen = function(){
   /* v350: «الكل» يضم ما يحتاجك اليوم (نفس ما في الرئيسية) ثم الإشعارات، فلا تظهر «لا شيء يحتاجك» والرئيسية فيها أمور */
   if (f === "all") body = NT_TIERS.map(t => sec(t, true)).join("") + (A.length ? `<div class="nt-h">ملخص العمل</div><div class="nt-l nt-now">${A.map(aItem).join("")}</div>` : "");
   else body = sec(NT_TIERS.find(t => t[0] === f), false);
+  if (f === "all" || f === "action") body = rq340NoticeHtml(f === "all") + body;
   const p = document.createElement("div"); p.id = "bell-pop"; p.className = "nc nt"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "الإشعارات");
   p.innerHTML = `<div class="nt-top"><b>الإشعارات</b>${u ? `<span class="nt-n">${u > 99 ? "99+" : u}</span>` : ""}<span class="nt-sp"></span>
       ${u ? `<button type="button" class="nt-ib" data-nall title="تعليم الكل مقروءًا" aria-label="تعليم الكل مقروءًا"><svg viewBox="0 0 24 24"><path d="M4 12.5l4.5 4.5L20 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : ""}
