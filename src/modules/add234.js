@@ -246,8 +246,6 @@ function axRun(text){
 const _filterActs234 = filterActs;
 filterActs = function(L, f){ const R = _filterActs234(L, f); return f && f.axf && f.axt ? R.filter(e => axInRange(e, f.axf, f.axt)) : R; };
 const axChip = (lab, key) => `<div class="ax-fchip"><span>${esc(lab)}</span><button type="button" class="btn btn-ghost" data-axclr="${key}" aria-label="إزالة الفلتر">إزالة</button></div>`;
-const _vActs234 = vActs;
-vActs = function(){ const h = _vActs234(); return S.f.axf ? axChip(`فلتر المساعد: من ${fmt(S.f.axf)} إلى ${fmt(S.f.axt)}`, "act") + h : h; };
 const axPermits = () => (S.permits || []).filter(p => !S.f.axps || pStatus(p)[0] === S.f.axps);
 if (typeof vPermits === "function") { const _vPermits234 = vPermits;
   vPermits = function(){ if (!S.f.axps || S.f.ptab === "need") return _vPermits234(); const all = S.permits; S.permits = axPermits(); let h; try { h = _vPermits234(); } finally { S.permits = all; }

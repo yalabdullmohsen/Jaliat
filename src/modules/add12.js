@@ -135,16 +135,6 @@ function bkWaText(b){ const d = b.data || {};
 const hallByText = t => { const k = nkey(t || ""); return HALLS.find(h => k && (nkey(h.name + h.venue).includes(k) || k.includes(nkey(h.name)))) || (/ثنيان|الغانم/.test(t) ? HALLS[0] : null); };
 PRIME_MSG = PRIME_MSG.replace("مثال:", `- {"op":"add_booking","hall":"مسرح ثنيان الغانم | مسرح النساء | القاعة الكبرى | مسرح الإدارة","day":"YYYY-MM-DD","from":"18:00","to":"20:00","title":"","comm":"","coord":"","phone":"","count":0,"status":"مؤكد|مبدئي"}  ← حجز قاعة (ثنيان الغانم: مسرح واحد؛ المسجد الكبير: مسرح النساء والقاعة الكبرى ومسرح الإدارة). تحقق من جدول الحجوزات في الملف قبل الحجز.
 مثال:`);
-const _runAction12 = runAction;
-runAction = async function(a){
-  if (a.op !== "add_booking") return _runAction12(a);
-  const h = hallByText(a.hall); if (!h) throw new Error(`القاعة «${a.hall}» غير معروفة`);
-  if (!a.day || !a.from || !a.to || hm(a.to) <= hm(a.from)) throw new Error("التاريخ أو الوقت غير صحيح");
-  const c = bkClash(h.id, a.day, a.from, a.to); if (c.length) throw new Error(`${h.name} محجوزة (${c.map(bkSpan).join("، ")})`);
-  const row = { hall:h.id, day:a.day, t_from:a.from, t_to:a.to, status:a.status === "مبدئي" ? "مبدئي" : "مؤكد", data:{ title:a.title || "", comm:commByName(a.comm) || a.comm || "", coord:a.coord || "", phone:a.phone || "", count:String(a.count || ""), src:"Copilot" } };
-  const { data, error } = await sb.from("bookings").insert(row).select(); if (error) { if (error.code === "23P01") throw new Error("القاعة محجوزة"); throw error; }
-  S.bks.push((data && data[0]) || row); return `تم حجز ${hallName(h.id)} ${fmt(a.day)}`;
-};
 hookOn("palAll", A0 => { const A = A0; if (S.canWrite) A.unshift({ g:"إجراءات", t:"حجز قاعة", s:"ثنيان الغانم · المسجد الكبير", ic:"i-hall", run:() => bkForm(), txt:"حجز قاعه مسرح ثنيان الغانم المسجد الكبير النساء الاداره" });
   for (const b of bkLive().filter(x => x.day >= TODAY).slice(0, 100)) A.push({ g:"حجوزات القاعات", t:`${b.data?.title || "حجز"}، ${HALLS.find(h => h.id === b.hall)?.name}`, s:`${fmt(b.day)} · ${bkSpan(b)}`, ic:"i-hall", run:() => bkForm(b.id), txt:[b.data?.title, b.data?.comm, b.data?.coord, hallName(b.hall)].join(" ") });
   return A; }, "add12:_palAll12");

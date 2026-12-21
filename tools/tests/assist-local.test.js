@@ -23,7 +23,9 @@ test("لا أي إرسال خارجي ولا كتابة في القاعدة من
   assert.doesNotMatch(js, /<style/i);
   assert.match(js, /مسودة — تحتاج مراجعة/);
   assert.match(js, /المصدر:/);
-  for (const f of ["openDrawer", "filterActs", "vActs"]) assert.match(js, new RegExp(`const _${f}234 = ${f};\\s*\\n?${f} = function`), f); assert.match(js, /hookOn\("afterRender:(chain|pre)", function\(v\)\{[\s\S]*?"add234:ar1(:pre)?"\)/, "afterRender عبر سجل hooks (ARC-02)");
+  /* غلاف vActs دُمج في add219 (D-02): يُتحقق منه هناك */
+  assert.match(fs.readFileSync(path.join(ROOT, "src/modules/add219.js"), "utf8"), /S\.f\.axf \? axChip\(/, "فلتر المساعد في vActs");
+  for (const f of ["openDrawer", "filterActs"]) assert.match(js, new RegExp(`const _${f}234 = ${f};\\s*\\n?${f} = function`), f); assert.match(js, /hookOn\("afterRender:(chain|pre)", function\(v\)\{[\s\S]*?"add234:ar1(:pre)?"\)/, "afterRender عبر سجل hooks (ARC-02)");
   assert.match(css, /@media \(max-width:900px\)/);
 });
 

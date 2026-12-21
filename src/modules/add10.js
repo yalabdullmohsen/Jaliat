@@ -63,6 +63,25 @@ function describe(a){
   return [a.op, "", ""];
 }
 async function runAction(a){
+  /* دُمجت أغلفة add265 وadd14 وadd12 وadd11 بترتيب استدعائها الأصلي */
+  if (a && CPX_BLOCK[a.op]) throw new Error(`${CPX_BLOCK[a.op]} لا يُنفَّذ من رد Copilot؛ نفّذه من شاشته بصلاحياتك`);
+  if (a.op === "add_task") {
+  if (!tkMgr()) throw new Error("إسناد المهام لرئيس القسم أو المراقبة"); const k = nkey(a.to || ""); const p = S.profiles.find(x => nkey(x.name || "") === k || nkey(x.username || "") === k) || S.profiles.find(x => k && (nkey(x.name || "").includes(k) || k.includes(nkey(x.name || "x"))));
+  if (!p) throw new Error(`الموظف «${a.to}» غير موجود`); const { data, error } = await sb.from("tasks").insert({ title:a.title || "مهمة", details:a.details || "", assignee:p.id, due:a.due || null, prio:PRIO.includes(a.prio) ? a.prio : "متوسطة" }).select(); if (error) throw error; S.tasks = [...(data || []), ...S.tasks]; return `أُسندت المهمة إلى ${p.name || p.username}`;
+  }
+  if (a.op === "add_booking") {
+  const h = hallByText(a.hall); if (!h) throw new Error(`القاعة «${a.hall}» غير معروفة`);
+  if (!a.day || !a.from || !a.to || hm(a.to) <= hm(a.from)) throw new Error("التاريخ أو الوقت غير صحيح");
+  const c = bkClash(h.id, a.day, a.from, a.to); if (c.length) throw new Error(`${h.name} محجوزة (${c.map(bkSpan).join("، ")})`);
+  const row = { hall:h.id, day:a.day, t_from:a.from, t_to:a.to, status:a.status === "مبدئي" ? "مبدئي" : "مؤكد", data:{ title:a.title || "", comm:commByName(a.comm) || a.comm || "", coord:a.coord || "", phone:a.phone || "", count:String(a.count || ""), src:"Copilot" } };
+  const { data, error } = await sb.from("bookings").insert(row).select(); if (error) { if (error.code === "23P01") throw new Error("القاعة محجوزة"); throw error; }
+  S.bks.push((data && data[0]) || row); return `تم حجز ${hallName(h.id)} ${fmt(a.day)}`;
+  }
+  if (a.op === "add_request") { const d = a.data || {}; const body = { org:d.org || "", comm:commByName(d.comm) || d.comm || "", coord:d.coord || "", phone:d.phone || "", date:d.date || TODAY, subj:d.subj || "", notes:d.notes || "", issues:d.issues || "", acts:(d.acts || []).map(x => tolAct(x, { comm:commByName(d.comm) || "" })), src:"copilot" };
+    if (INTAKE.reqId) { const cur = S.reqs.find(r => r.id === INTAKE.reqId); const { error } = await sb.from("requests").update({ data:{ ...(cur?.data || {}), ...body }, updated_at:new Date().toISOString() }).eq("id", INTAKE.reqId); if (error) throw error; const id = INTAKE.reqId; INTAKE.reqId = null; await loadReqs(); setTimeout(() => toast("سُجّل الطلب، افتحه من «طلبات المنسقين»"), 50); return `سُجّل الطلب (${arCount(body.acts.length, "نشاط")}) في طلبات المنسقين`; }
+    const { error } = await sb.from("requests").insert({ data:body, status:"جديد" }); if (error) throw error; await loadReqs(); return "سُجّل الطلب في طلبات المنسقين"; }
+  if (a.op === "log_attendance") { const e = S.E.find(x => x.n === +a.n); if (!e) throw new Error(`النشاط #${a.n} غير موجود`); await attSave(e.id, a.day || TODAY, a.cnt, a.converts, a.note); return `سُجّل حضور النشاط #${a.n}`; }
+  if (a.op === "add_act" && !a.force) { const m = actMatch(tolAct(a.data)); if (m) throw new Error(`يوجد نشاط مشابه مسجل (#${m.n})، لم يُكرر`); }
   if (!S.canWrite) throw new Error("صلاحيتك عرض فقط");
   if (a.op === "add_act") { const v = normActFields(a.data, { type:"درس ديني", days:[], daily:false, status:"مجدول", time:"", lect:"", title:"", doc:"", start:"", end:"", notes:"", gov:"" }); if (!v.comm) throw new Error("الجالية مطلوبة"); const n = Math.max(0, ...[...S.acts.values()].map(x => x.n || 0)) + 1; await T.put("acts", null, { ...v, n }); return `أُضيف النشاط #${n}`; }
   if (a.op === "update_act") { const e = S.E.find(x => x.n === +a.n); if (!e) throw new Error(`النشاط #${a.n} غير موجود`); const v = normActFields(a.set, S.acts.get(e.id)); await T.put("acts", e.id, v); return `عُدّل النشاط #${a.n}`; }

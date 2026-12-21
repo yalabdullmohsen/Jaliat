@@ -5,8 +5,6 @@
 S.pupd = [];
 async function puLoad(){ const { data, error } = await sb.rpc("staff_profile_requests");
   if (error) { S.pupd = []; if (!/غير مصرح/.test(error.message || "")) writeFail(error); return; } S.pupd = data || []; }
-const _paLoad187 = paLoad;
-paLoad = async function(){ await Promise.all([_paLoad187(), puLoad()]); };
 /* قرار يوسف 2026-12-01 «جميع الموظفون»: كل موظف في قسم الجاليات يعتمد أو يرفض (الخادم: my_role() و dept_ok('com_m')) */
 const puCan = () => !!S.me;
 const PU_LB = { name:"الاسم", phone:"الهاتف", civil:"الرقم المدني", iban:"الآيبان" };

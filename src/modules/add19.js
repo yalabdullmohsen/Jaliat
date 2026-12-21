@@ -83,21 +83,6 @@ document.addEventListener("click", ev => { const b = ev.target.closest('#nav [da
 /* ---------- v19: WhatsApp Web shown INSIDE «إنجاز» (bridge 2.2 removes the frame block for the system only) ---------- */
 const waEmbedOk = () => hasBridge() && parseFloat(document.documentElement.dataset.copilotBridgeV || "0") >= 2.3;
 var waEmbed;
-const _vWhatsApp20 = vWhatsApp;
-vWhatsApp = function(){
-  if (S.waCfg.on) return _vWhatsApp20();
-  if (waEmbedOk()) return "";
-  if (isTouchDev()) return `<div class="wa-need panel"><div class="panel-b"><b>واتساب على الجوال والآيباد يفتح في تطبيق واتساب</b><span class="s">آبل لا تسمح بعرض واتساب داخل صفحة أخرى على الآيفون والآيباد.</span><div class="br-acts"><button type="button" class="btn btn-primary" data-waopen>فتح واتساب</button></div></div></div>`;
-  const has = hasBridge();
-  return `<div class="wa-need panel"><div class="panel-b"><b>${has ? "حدّث الجسر لنسخة 2.3 ليظهر واتساب هنا" : "ركّب «جسر إنجاز» مرة واحدة على هذا الجهاز ليظهر واتساب هنا"}</b>
-    <ol class="wa-steps">
-      <li><a href="jaliyat-copilot.zip" download class="btn btn-primary"><svg class="ei" aria-hidden="true"><use href="#i-dl"/></svg>نزّل الجسر</a> ثم افتح الملف من التنزيلات واضغط <b>«استخراج الكل»</b>${has ? " فوق مجلد <b>jaliyat-copilot</b> القديم" : ""}.</li>
-      <li>انسخ هذا العنوان والصقه في شريط عنوان Edge: <button type="button" class="btn btn-ghost" data-cpy="edge://extensions"><svg class="ei" aria-hidden="true"><use href="#i-clipb"/></svg>edge://extensions</button></li>
-      <li>فعّل <b>«وضع المطوّر»</b> (أسفل يسار الصفحة)، ثم اضغط ${has ? "<b>«إعادة تحميل»</b> على «جسر إنجاز»" : "<b>«تحميل غير المضغوط»</b> واختر مجلد <b>jaliyat-copilot</b> المستخرج"}.</li>
-      <li>ارجع لـ «إنجاز» واضغط <b>F5</b>، ثم «واتساب القسم» وامسح الكود من جوال القسم (الإعدادات ← الأجهزة المرتبطة)، أول مرة فقط.</li>
-    </ol>
-    <div class="br-acts"><button type="button" class="btn btn-ghost" data-waopen>افتح واتساب ويب مؤقتًا</button></div></div></div>`;
-};
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender20) */
 hookOn("afterRender:chain", function(v){ waEmbed(S.view === "whatsapp" && !S.waCfg.on && waEmbedOk()); }, "add19:ar2");
 // preload in the background once the system is ready, so opening it later is instant

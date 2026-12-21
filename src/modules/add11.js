@@ -83,15 +83,6 @@ sysMarkdown = function(){
 PRIME_MSG = PRIME_MSG.replace("مثال:", `- {"op":"add_request","data":{"org":"الجهة الطالبة","comm":"الجالية","coord":"اسم المنسق أو الموقّع","phone":"","date":"تاريخ الطلب","subj":"موضوع الطلب","acts":[ نفس حقول add_act لكل نشاط مطلوب ],"notes":"","issues":"النواقص أو الملاحظات على الطلب"}}  ← للطلبات الواردة التي لم تصدر لها موافقة بعد
 مثال:`);
 
-const _runAction11 = runAction;
-runAction = async function(a){
-  if (a.op === "add_request") { const d = a.data || {}; const body = { org:d.org || "", comm:commByName(d.comm) || d.comm || "", coord:d.coord || "", phone:d.phone || "", date:d.date || TODAY, subj:d.subj || "", notes:d.notes || "", issues:d.issues || "", acts:(d.acts || []).map(x => tolAct(x, { comm:commByName(d.comm) || "" })), src:"copilot" };
-    if (INTAKE.reqId) { const cur = S.reqs.find(r => r.id === INTAKE.reqId); const { error } = await sb.from("requests").update({ data:{ ...(cur?.data || {}), ...body }, updated_at:new Date().toISOString() }).eq("id", INTAKE.reqId); if (error) throw error; const id = INTAKE.reqId; INTAKE.reqId = null; await loadReqs(); setTimeout(() => toast("سُجّل الطلب، افتحه من «طلبات المنسقين»"), 50); return `سُجّل الطلب (${arCount(body.acts.length, "نشاط")}) في طلبات المنسقين`; }
-    const { error } = await sb.from("requests").insert({ data:body, status:"جديد" }); if (error) throw error; await loadReqs(); return "سُجّل الطلب في طلبات المنسقين"; }
-  if (a.op === "log_attendance") { const e = S.E.find(x => x.n === +a.n); if (!e) throw new Error(`النشاط #${a.n} غير موجود`); await attSave(e.id, a.day || TODAY, a.cnt, a.converts, a.note); return `سُجّل حضور النشاط #${a.n}`; }
-  if (a.op === "add_act" && !a.force) { const m = actMatch(tolAct(a.data)); if (m) throw new Error(`يوجد نشاط مشابه مسجل (#${m.n})، لم يُكرر`); }
-  return _runAction11(a);
-};
 
 /* =============== 1) Intake: requests from photos / PDFs =============== */
 const INTAKE = { files:[], waiting:false, reqId:null, msg:null, timer:null };

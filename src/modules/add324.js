@@ -150,14 +150,46 @@ function ia4Fmt(s){ return esc(String(s || "")).replace(/\*\*([^*]+)\*\*/g, "<b>
   ? "<ul>" + p.split(/\n/).filter(x => x.trim()).map(x => "<li>" + x.replace(/^\s*([-•*]|\d+[.)])\s*/, "") + "</li>").join("") + "</ul>" : "<p>" + p.replace(/\n/g, "<br>") + "</p>").join(""); }
 
 /* العرض: بطاقة «ذكاء إنجاز» للحوار والصياغة، وفقرة ذكية أعلى إجابات البيانات */
-const _iaMsgHTML324 = iaMsgHTML;
-iaMsgHTML = function(m, i){ if (m.role !== "a" || !m.ans) return _iaMsgHTML324(m, i); const a = m.ans, J = a.ai;
+const _iaMsgHTML324 = iaMsgHTML; /* D-02: أغلفة add322 وadd323 وadd324 دُمجت هنا بالترتيب نفسه */
+iaMsgHTML = function(m, i){ if (m.role !== "a" || !m.ans) { if (m.role === "u") return `<div class="ia-m ia-u"><p>${esc(m.text)}</p><button type="button" class="ia2-edit" data-ia2edit="${i}" title="تعديل السؤال" aria-label="تعديل السؤال">${IA2_IC.edit}</button></div>`;
+    return _iaMsgHTML324(m, i); }
+  const a = m.ans, J = a.ai;
   if (a.route === "ai") { const busy = J && !J.done;
     return `<article class="ia-m ia-a ia4-a" data-iam="${i}"><header class="ia-ah"><span class="ia-badge ia4-b">ذكاء إنجاز · على جهازك</span>${a.title ? `<h4>${esc(a.title)}</h4>` : ""}</header>
       <div class="ia4-say on">${J?.text ? ia4Fmt(J.text) : busy ? '<span class="ia-dots" aria-hidden="true"><i></i><i></i><i></i></span>' : ""}${busy && J?.text ? '<i class="ia4-cur" aria-hidden="true"></i>' : ""}</div>
       ${J?.done && J.text ? `<div class="ia-acts"><button type="button" class="btn btn-ghost" data-iacopy="${i}">نسخ</button></div>` : ""}</article>`; }
   let h = _iaMsgHTML324(m, i);
+  { const T = a.table; /* add322 */
+  /* عدد النتائج بجانب العنوان، وسطر «متابعة على» */
+  h = h.replace(/<\/h4><\/header>/, `</h4>${T ? `<span class="ia-cnt">${esc(arCount(T.rows.length, "نتيجة"))}</span>` : ""}${a.follow ? `<span class="ia-fol">متابعة على: ${esc(a.follow)}</span>` : ""}</header>`);
+  /* الأرقام والرموز والتواريخ لا تنكسر على سطرين (P-2611-001، 08/12/2026) */
+  h = h.replace(/<td>([A-Za-z0-9][A-Za-z0-9\/.+-]{4,})<\/td>/g, '<td class="ia-nw">$1</td>');
+  /* تذييل واحد: المصدر ثم أدوات صغيرة (نسخ، CSV، طباعة) بدل صف أزرار كبيرة */
+  const tools = a.route === "data" || a.route === "kb" ? `<span class="ia-tools"><button type="button" class="ia-tb" data-iacopy="${i}" title="نسخ الإجابة" aria-label="نسخ الإجابة">${IA_IC.copy}</button>${T ? `<button type="button" class="ia-tb" data-iacsv="${i}" title="تنزيل CSV" aria-label="تنزيل CSV">${IA_IC.dl}</button><button type="button" class="ia-tb" data-iaprint="${i}" title="طباعة" aria-label="طباعة">${IA_IC.pr}</button>` : ""}</span>` : "";
+  h = h.replace(/\n\s*<div class="ia-acts"><button type="button" class="btn btn-ghost" data-iacopy=[\s\S]*?<\/div>(?=\n\s*<\/article>)/, "");
+  if (tools) h = /<footer class="ia-src">/.test(h) ? h.replace(/(<footer class="ia-src">[\s\S]*?)<\/footer>/, `$1${tools}</footer>`) : h.replace(/<\/article>$/, `<footer class="ia-src">${tools}</footer></article>`);
+  const last = IA.msgs.length - 1 === i; if (last) h = h.replace(/<\/article>$/, iaNextHTML(m) + "</article>");
+  }
+  { /* add323 */
+  /* الرقم أولًا، ونطاق البيانات، و«متابعة على» */
+  const head = `${a.big != null ? `<div class="ia2-big"><b>${esc(a.big)}</b></div>` : ""}${a.scope ? `<p class="ia2-scope" title="نطاق البيانات"><span>النطاق:</span> ${esc(a.scope)}</p>` : ""}`;
+  if (head) h = h.replace(/<\/header>/, "</header>" + head);
+  const extra = `${a.chart && a.chart.length > 1 ? ia2Chart(a.chart) : ""}${a.top && a.top.length ? `<ol class="ia2-top">${a.top.map(t => `<li>${t.tok || t.go ? `<button type="button" data-ia2open="${esc(t.tok || "")}" data-ia2go="${esc(t.go || "")}">${esc(t.t)}</button>` : esc(t.t)}<span>${esc(t.why)}</span></li>`).join("")}</ol>` : ""}${a.note ? `<p class="ia2-note">${esc(a.note)}</p>` : ""}`;
+  /* العدّ: جدول السجلات مطوي تحت «عرض السجلات» حتى لا يغرق المحادثة */
+  if (a.fold && a.table) h = h.replace(/<div class="ia-tw">([\s\S]*?<\/table><\/div>)/, (all, inner) => `<details class="ia2-fold"><summary>عرض السجلات (${esc(a.table.rows.length)})</summary><div class="ia-tw">${inner}</details>`);
+  if (extra) h = /<details class="ia2-fold">/.test(h) ? h.replace(/<details class="ia2-fold">/, extra + '<details class="ia2-fold">') : /<div class="ia-tw">/.test(h) ? h.replace(/<div class="ia-tw">/, extra + '<div class="ia-tw">') : h.replace(/(<footer class="ia-src">)/, extra + "$1");
+  /* المصادر والتفاصيل الفنية في مساحة صغيرة قابلة للتوسيع؛ الأدوات بجانبها */
+  h = h.replace(/<footer class="ia-src"><span>المصدر:<\/span>([\s\S]*?)(<span class="ia-tools">[\s\S]*?<\/span>)?<\/footer>/, (all, srcs, tools) =>
+    `<footer class="ia-src"><details class="ia2-srcd"><summary>المصدر${/ia-srv/.test(srcs) ? " · دالة خادم" : ""}</summary><div>${srcs.replace(/<span class="ia-srv">[^<]*<\/span>/, "")}</div></details>${tools ? tools.replace(/(<button type="button" class="ia-tb" data-iacsv)/, `<button type="button" class="ia-tb" data-ia2doc="${i}" title="تنزيل Word" aria-label="تنزيل Word">${IA2_IC.doc}</button><button type="button" class="ia-tb" data-ia2xls="${i}" title="تنزيل Excel" aria-label="تنزيل Excel">${IA2_IC.xls}</button>$1`) : ""}</footer>`);
+  /* إجابة قاعدة المعرفة: بلا أسماء ملفات */
+  h = h.replace(/<span class="ia-kbf">[^<]*<\/span>/g, "").replace(/>من قاعدة المعرفة</, ">من دليل الإجراءات<");
+  /* الاقتراحات التالية: من موضوع الإجابة، وعلى آخر إجابة فقط */
+  const nx = IA.msgs.length - 1 === i ? ia2Next(a) : null;
+  if (nx) { h = h.replace(/<div class="ia-next">[\s\S]*?<\/div>(?=<\/article>$)/, ""); h = h.replace(/<\/article>$/, `<div class="ia-next"><span>تابع:</span>${nx.map(s => `<button type="button" class="ia-chip ia-chip-s" data-iasug="${esc(s)}">${esc(s)}</button>`).join("")}</div></article>`); }
+  }
+  { /* add324 */
   if (J && !J.dropped && !J.err) h = h.replace(/<\/header>/, `</header><div class="ia4-say${J.text ? " on" : ""}" aria-live="polite">${J.text ? ia4Fmt(J.text) : ""}${J.done ? "" : '<i class="ia4-cur" aria-hidden="true"></i>'}</div>`);
+  }
   return h; };
 
 /* حالة الذكاء: شارة في الرأس، وبطاقة تفعيل في الترحيب، وقسم في الإعدادات */

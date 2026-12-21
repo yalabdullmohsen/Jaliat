@@ -1,9 +1,14 @@
 /* v87 — تعديل التصريح الصادر: رئيس القسم ومدير النظام يعدّلون البيانات، ويبقى نفس الرقم ورمز التحقق والباركود */
 const _pvEdit65 = permitView;
 permitView = async function(id){ await _pvEdit65(id); if (!permitDrawerIsOpen(id)) return; const p = S.permits.find(x => x.id === id); if (!p || !S.admin || p.revoked) return;
-  const f = $(".drawer-f"); if (!f || f.querySelector("[data-pedit]")) return;
-  const at = f.querySelector("[data-prevoke]") || f.querySelector("[data-close]");
-  at?.insertAdjacentHTML("beforebegin", `<button class="btn" type="button" data-pedit="${esc(p.id)}">تعديل التصريح</button>`); };
+  const f = $(".drawer-f");
+  if (f && !f.querySelector("[data-pedit]")) { const at = f.querySelector("[data-prevoke]") || f.querySelector("[data-close]");
+    at?.insertAdjacentHTML("beforebegin", `<button class="btn" type="button" data-pedit="${esc(p.id)}">تعديل التصريح</button>`); }
+  /* v90: تعديل التصريح على الصورة نفسها (دُمج هنا بدل غلاف ثانٍ) */
+  const paper = $("#permit-paper"); if (!paper) return;
+  window.pFixNums?.(paper); paper.classList.add("editing");
+  paper.querySelectorAll("[data-pf]").forEach(n => { try { n.contentEditable = "plaintext-only"; if (n.contentEditable !== "plaintext-only") n.contentEditable = "true"; } catch (_) { n.contentEditable = "true"; } n.setAttribute("spellcheck", "false"); });
+  if (!$(".pf-st")) paper.closest(".permit-wrap")?.insertAdjacentHTML("beforebegin", `<div class="pf-st" id="pf-st"><span>✎ اضغط على أي معلومة في التصريح لتعدّلها، وتنحفظ تلقائيًا.</span></div>`); };
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-pedit]"); if (!t) return; if (!S.admin) return toast("تعديل التصريح لرئيس القسم أو مدير النظام");
   const p = S.permits.find(x => x.id === t.dataset.pedit); if (!p || p.revoked) return; const d = p.data || {}; closeDrawer();
   setTimeout(() => { const keep = { ...d, act_id:p.act_id || "", _edit:true }; if (d.days?.length) keep.days = d.days; permitForm(keep); if (S.form?.kind !== "permit") return;
@@ -87,12 +92,7 @@ if (typeof GUIDES === "object" && GUIDES.permits && typeof TOURS === "object") {
     if (q || !pend.size) return; q = true; requestAnimationFrame(() => { const L = [...pend]; pend.clear(); q = false; for (const n of L) if (document.contains(n)) fix(n); }); }).observe(document.body, { childList:true, subtree:true });
   document.addEventListener("DOMContentLoaded", () => fix(document.body)); setTimeout(() => fix(document.body), 1500); })();
 
-/* v90 — تعديل التصريح على الصورة نفسها: اضغط أي معلومة في التصريح وعدّلها، تنحفظ تلقائيًا وتتحدث البيانات والقائمة */
-const _pvInline90 = permitView;
-permitView = async function(id){ await _pvInline90(id); if (!permitDrawerIsOpen(id)) return; const p = S.permits.find(x => x.id === id); const paper = $("#permit-paper"); if (!p || !paper || !S.admin || p.revoked) return;
-  window.pFixNums?.(paper); paper.classList.add("editing");
-  paper.querySelectorAll("[data-pf]").forEach(n => { try { n.contentEditable = "plaintext-only"; if (n.contentEditable !== "plaintext-only") n.contentEditable = "true"; } catch (_) { n.contentEditable = "true"; } n.setAttribute("spellcheck", "false"); });
-  if (!$(".pf-st")) paper.closest(".permit-wrap")?.insertAdjacentHTML("beforebegin", `<div class="pf-st" id="pf-st"><span>✎ اضغط على أي معلومة في التصريح لتعدّلها، وتنحفظ تلقائيًا.</span></div>`); };
+/* v90 — تعديل التصريح على الصورة نفسها: اضغط أي معلومة في التصريح وعدّلها، تنحفظ تلقائيًا وتتحدث البيانات والقائمة (منطقه داخل permitView أعلاه) */
 const pfSt = (t, bad) => { const e = $("#pf-st"); if (!e) return; e.className = "pf-st" + (bad ? " bad" : ""); e.innerHTML = `<b>${t}</b>`; };
 async function pfSave(id, patch, until){ const p = S.permits.find(x => x.id === id); if (!p) return; const upd = { data:{ ...(p.data || {}), ...patch } }; if (until) upd.until = until;
   pfSt("جاري الحفظ…"); const { data:row, error } = await sb.from("permits").update(upd).eq("id", id).select().single();

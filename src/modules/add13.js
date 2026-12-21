@@ -25,15 +25,13 @@ vCopilot = function(){
   let h = _vCopilot13(); if (!hasBridge()) return h;
   h = h.replace(/<div class="check warn" style="font-size:13px"><b>تحديث الجسر متاح \(1\.1\)<\/b>[\s\S]*?<\/span><\/div>/, "");
   if (bridgeOld()) h = h.replace('<div class="cp-chips">', BR_UPD() + '<div class="cp-chips">');
-  if (brV() >= 2) h = h.replace('<button type="button" class="btn btn-ghost" id="br-reprime"', `<button type="button" class="btn btn-ghost" id="br-new">${icon("i-plus")} محادثة جديدة مع Copilot</button><button type="button" class="btn btn-ghost" id="br-reprime"`);
+  if (brV() >= 2) h = h.replace('<button type="button" class="btn btn-ghost" id="br-reprime"',`<button type="button" class="btn btn-ghost" id="br-new">${icon("i-plus")} محادثة جديدة مع Copilot</button><button type="button" class="btn btn-ghost" id="br-reprime"`);
+  h = h.replace('<span class="cp-badge">', `<button type="button" class="btn" id="cp-full" title="ملء الشاشة (Esc للخروج)">${document.body.classList.contains("cp-full") ? "⤡ تصغير" : "⤢ ملء الشاشة"}</button><span class="cp-badge">`); /* ملء الشاشة (دُمج هنا بدل غلاف ثانٍ) */
   return h;
 };
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (t?.id === "br-new") { const f = $("#br-frame"); if (f) f.contentWindow.postMessage({ type:"jaliyat-new" }, "https://m365.cloud.microsoft"); } });
 hookOn("boot9", () => { bridgeHosts(); setTimeout(bridgeHosts, 1500); }, "add13:_boot9b13");
 /* full-screen Copilot (desktop) */
-const _vCopilot13b = vCopilot;
-vCopilot = function(){ let h = _vCopilot13b(); if (!hasBridge()) return h;
-  return h.replace('<span class="cp-badge">', `<button type="button" class="btn" id="cp-full" title="ملء الشاشة (Esc للخروج)">${document.body.classList.contains("cp-full") ? "⤡ تصغير" : "⤢ ملء الشاشة"}</button><span class="cp-badge">`); };
 function cpFull(on){ document.body.classList.toggle("cp-full", on); LS.set("cpfull", on); const b = $("#cp-full"); if (b) b.textContent = on ? "⤡ تصغير" : "⤢ ملء الشاشة"; }
 document.addEventListener("click", ev => { if (ev.target.closest("#cp-full")) cpFull(!document.body.classList.contains("cp-full")); });
 document.addEventListener("keydown", ev => { if (ev.key === "Escape" && document.body.classList.contains("cp-full") && $("#drawer").hidden) cpFull(false); });

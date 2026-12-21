@@ -9,10 +9,5 @@ async function edgeTokenIssue(){
     <div class="toolbar" style="margin-top:10px"><button type="button" class="btn" data-cpy="${esc(data)}">نسخ المفتاح</button></div>
     <p class="s">بعد أول استخدام ناجح للمفتاح يتوقف المفتاح المشترك القديم تلقائيًا.</p></div>`);
 }
-const _vBackups211 = vBackups;
-vBackups = function(){
-  const h = _vBackups211();
-  return S.admin ? `<div class="panel" style="margin-bottom:12px"><div class="toolbar" style="margin:0"><span class="count">مفتاح شخصي لسكربت سهل (عداد علمني الإسلام والإحالة للجنة).</span><button type="button" class="btn btn-ghost" data-edgetok>إصدار مفتاح</button></div></div>` + h : h;
-};
 hookOn("palAll", A0 => { const A = A0; if (S.admin) A.push({ g:"إجراءات", t:"مفتاح سكربت سهل", s:"إصدار مفتاح شخصي جديد", ic:"i-lock", run:edgeTokenIssue, txt:"مفتاح سكربت سهل علمني الاسلام عداد" }); return A; }, "add211:_palAll211");
 document.addEventListener("click", ev => { if (ev.target.closest("[data-edgetok]")) { ev.preventDefault(); edgeTokenIssue(); } });

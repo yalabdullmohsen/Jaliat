@@ -28,7 +28,7 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
 
 /* ---------- coordinator accounts (civil id + PIN) on the portal page ---------- */
 S.pacc = [];
-async function paLoad(){ const [a, b] = await Promise.all([sb.rpc("staff_portal_accounts"), sb.rpc("staff_portal_signups")]); S.pacc = a.data || []; S.psign = b.data || []; }
+async function paLoad(){ await Promise.all([(async () => { const [a, b] = await Promise.all([sb.rpc("staff_portal_accounts"), sb.rpc("staff_portal_signups")]); S.pacc = a.data || []; S.psign = b.data || []; })(), puLoad(), typeof pinLoad === "function" ? pinLoad() : null]); }
 S.psign = [];
 hookOn("boot9", () => { paLoad().then(() => { if ($("#drawer").hidden && S.view === "portal") render(); }); }, "add42:_boot9s50b");
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-pareset],[data-paoff]"); if (!t) return;

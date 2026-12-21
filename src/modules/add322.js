@@ -131,19 +131,6 @@ function iaNextHTML(m){ const a = m.ans; if (!a || a.route !== "data") return ""
 const IA_IC = { copy:`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 15V6a2 2 0 0 1 2-2h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
   dl:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   pr:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>` };
-const _iaMsgHTML322 = iaMsgHTML;
-iaMsgHTML = function(m, i){ if (m.role !== "a" || !m.ans) return _iaMsgHTML322(m, i);
-  let h = _iaMsgHTML322(m, i); const a = m.ans, T = a.table;
-  /* عدد النتائج بجانب العنوان، وسطر «متابعة على» */
-  h = h.replace(/<\/h4><\/header>/, `</h4>${T ? `<span class="ia-cnt">${esc(arCount(T.rows.length, "نتيجة"))}</span>` : ""}${a.follow ? `<span class="ia-fol">متابعة على: ${esc(a.follow)}</span>` : ""}</header>`);
-  /* الأرقام والرموز والتواريخ لا تنكسر على سطرين (P-2611-001، 08/12/2026) */
-  h = h.replace(/<td>([A-Za-z0-9][A-Za-z0-9\/.+-]{4,})<\/td>/g, '<td class="ia-nw">$1</td>');
-  /* تذييل واحد: المصدر ثم أدوات صغيرة (نسخ، CSV، طباعة) بدل صف أزرار كبيرة */
-  const tools = a.route === "data" || a.route === "kb" ? `<span class="ia-tools"><button type="button" class="ia-tb" data-iacopy="${i}" title="نسخ الإجابة" aria-label="نسخ الإجابة">${IA_IC.copy}</button>${T ? `<button type="button" class="ia-tb" data-iacsv="${i}" title="تنزيل CSV" aria-label="تنزيل CSV">${IA_IC.dl}</button><button type="button" class="ia-tb" data-iaprint="${i}" title="طباعة" aria-label="طباعة">${IA_IC.pr}</button>` : ""}</span>` : "";
-  h = h.replace(/\n\s*<div class="ia-acts"><button type="button" class="btn btn-ghost" data-iacopy=[\s\S]*?<\/div>(?=\n\s*<\/article>)/, "");
-  if (tools) h = /<footer class="ia-src">/.test(h) ? h.replace(/(<footer class="ia-src">[\s\S]*?)<\/footer>/, `$1${tools}</footer>`) : h.replace(/<\/article>$/, `<footer class="ia-src">${tools}</footer></article>`);
-  const last = IA.msgs.length - 1 === i; if (last) h = h.replace(/<\/article>$/, iaNextHTML(m) + "</article>");
-  return h; };
 
 /* 6) الترحيب: لقطة حية + مقترحات الصفحة + كل القدرات */
 function iaSnap(){ const t0 = iaToday(), E = S.E || [], byId = S.byId || new Map(), safe = f => { try { return f(); } catch (e) { logErr("ia:snap", e); return 0; } };

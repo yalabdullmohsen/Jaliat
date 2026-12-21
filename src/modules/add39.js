@@ -35,9 +35,6 @@ S.waPop = null;
 function waBack(){ const b = S.waPop?.back; S.waPop = null; document.body.classList.remove("wa-q"); go(b && b !== "whatsapp" ? b : "home"); }
 var waInside;
 
-const _vWhatsApp41 = vWhatsApp;
-vWhatsApp = function(){ if (!S.waPop || !waEmbedOk() || S.waCfg.on) return _vWhatsApp41();
-  return `<div class="wa-qbar"><span class="wa-qi">${ei("wa")}</span><div><b>الرسالة جاهزة${S.waPop.name ? ` إلى ${esc(S.waPop.name)}` : ""}</b><span>تُفتح المحادثة خلال ثوانٍ، اضغط زر الإرسال ➤ داخل واتساب</span></div>${S.waPop.next ? `<button type="button" class="btn btn-primary" data-wapnext>التالي ›</button>` : ""}<button type="button" class="btn btn-ghost" data-wapback>↩ رجوع</button></div>`; };
 const _go41 = go;
 go = function(v, ...a){ if (v !== "whatsapp" && S.waPop && !S.waPop._leaving) { S.waPop = null; document.body.classList.remove("wa-q"); } return _go41(v, ...a); };
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-wapback],[data-wapnext]"); if (!t) return; if (t.dataset.wapnext !== undefined) { const nx = S.waPop?.next; if (nx) nx(); return; } waBack(); });

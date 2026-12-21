@@ -98,8 +98,6 @@ async function pinLoad(){ const [{ data, error }, F] = await Promise.all([sb.rpc
   S.pin = (data || []).filter(x => !(x.k === "request" && x.sum?.status === "بانتظار الموافقة"));
   /* v405: نسيت الرقم وما لم يُبلَّغ صاحبه من مصدر المتابعة، ولا يخرج من العدّاد حتى يُعلَّم */
   if (F.error) logErr("add188:followup", F.error); else { S.pfu = Array.isArray(F.data) ? F.data : []; S.pin = S.pin.filter(x => x.k !== "pin").concat(S.pfu.filter(x => x.stage !== "sent").map(x => ({ ...x, pk:x.aid || x.id }))); } S.pinAt = Date.now(); pinBadge(); }
-const _paLoad188 = paLoad;
-paLoad = async function(){ await Promise.all([_paLoad188(), pinLoad()]); };
 const pinView = () => {
   return PIN.partition(S.pin, S.pfu, S.reqs, S.me ? jlSec() : "", addDays(TODAY,-90));
 };

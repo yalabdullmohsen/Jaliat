@@ -61,7 +61,8 @@ vActs = function(){
   const cur = S.f.st !== undefined ? S.f.st : "active", h = _vActs219();
   const base = _filterActs219(S.E, { ...S.f, st:"" });
   const sel = `<select class="f" data-fk="st">${opts(AV_OPTS, cur, "كل الحالات")}`;
-  return avBar(base, cur, "st") + h.replace(/<select class="f" data-fk="st">[\s\S]*?(?=<option value="cf")/, sel);
+  const out = avBar(base, cur, "st") + h.replace(/<select class="f" data-fk="st">[\s\S]*?(?=<option value="cf")/, sel);
+  return S.f.axf ? axChip(`فلتر المساعد: من ${fmt(S.f.axf)} إلى ${fmt(S.f.axt)}`, "act") + out : out; /* add234 دُمج هنا */
 };
 const _vComm219 = vComm;
 vComm = function(){

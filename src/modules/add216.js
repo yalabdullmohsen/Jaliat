@@ -15,9 +15,6 @@ async function healthOpen(){
     <h3>الأحداث</h3><div style="overflow:auto"><table class="tbl"><thead><tr><th>الخطورة</th><th>المصدر</th><th>الحدث والإجراء</th><th>الحالة</th><th>التكرار</th><th>آخر ظهور</th></tr></thead><tbody>${evRows || `<tr><td colspan="6">لا أحداث</td></tr>`}</tbody></table></div>
     <h3>المهام المجدولة</h3><div style="overflow:auto"><table class="tbl"><thead><tr><th>المهمة</th><th>الجدولة</th><th>آخر نجاح</th><th>آخر فشل</th><th>المدة (م.ث)</th></tr></thead><tbody>${jobRows}</tbody></table></div>
     <h3>المهام الدورية في المتصفح</h3><div style="overflow:auto"><table class="tbl"><thead><tr><th>المهمة</th><th>آخر نجاح</th><th>آخر خطأ</th><th>التشغيلات</th></tr></thead><tbody>${lsRows || `<tr><td colspan="4">لا بيانات</td></tr>`}</tbody></table></div></div>`); }
-const _vBackups216 = vBackups;
-vBackups = function(){ const h = _vBackups216();
-  return S.admin ? `<div class="panel" style="margin-bottom:12px"><div class="toolbar" style="margin:0"><span class="count">صحة النظام: المهام المجدولة والنسخ والأخطاء والتنبيهات.</span><button type="button" class="btn btn-ghost" data-health>فتح صحة النظام</button></div></div>` + h : h; };
 hookOn("palAll", A0 => { const A = A0; if (S.admin) A.push({ g:"إجراءات", t:"صحة النظام", s:"المهام المجدولة والتنبيهات", ic:"i-lock", run:healthOpen, txt:"صحة النظام مراقبة تنبيهات مهام مجدولة نسخ احتياطي اخطاء" }); return A; }, "add216:_palAll216");
 document.addEventListener("click", ev => { if (ev.target.closest("[data-health]")) { ev.preventDefault(); healthOpen(); } });
 if (location.hash === "#health") setTimeout(() => { try { if (S.admin) healthOpen(); } catch (e) { logErr("add216:24", e); } }, 4000);

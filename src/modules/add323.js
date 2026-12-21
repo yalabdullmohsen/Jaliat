@@ -398,26 +398,6 @@ function ia2Next(a){ const m = String(a.intent || "").match(/^sem:([a-z]+):(.+)$
   if (ops.includes("sort")) L.push("ملخص الوضع");
   if (ops.includes("dist")) L.push("كم منها متأخر؟", "قارن هذا الشهر بالشهر الماضي");
   return [...new Set(L)].slice(0, 4); }
-const _iaMsgHTML323 = iaMsgHTML;
-iaMsgHTML = function(m, i){ if (m.role === "u") return `<div class="ia-m ia-u"><p>${esc(m.text)}</p><button type="button" class="ia2-edit" data-ia2edit="${i}" title="تعديل السؤال" aria-label="تعديل السؤال">${IA2_IC.edit}</button></div>`;
-  if (m.role !== "a" || !m.ans) return _iaMsgHTML323(m, i);
-  const a = m.ans; let h = _iaMsgHTML323(m, i);
-  /* الرقم أولًا، ونطاق البيانات، و«متابعة على» */
-  const head = `${a.big != null ? `<div class="ia2-big"><b>${esc(a.big)}</b></div>` : ""}${a.scope ? `<p class="ia2-scope" title="نطاق البيانات"><span>النطاق:</span> ${esc(a.scope)}</p>` : ""}`;
-  if (head) h = h.replace(/<\/header>/, "</header>" + head);
-  const extra = `${a.chart && a.chart.length > 1 ? ia2Chart(a.chart) : ""}${a.top && a.top.length ? `<ol class="ia2-top">${a.top.map(t => `<li>${t.tok || t.go ? `<button type="button" data-ia2open="${esc(t.tok || "")}" data-ia2go="${esc(t.go || "")}">${esc(t.t)}</button>` : esc(t.t)}<span>${esc(t.why)}</span></li>`).join("")}</ol>` : ""}${a.note ? `<p class="ia2-note">${esc(a.note)}</p>` : ""}`;
-  /* العدّ: جدول السجلات مطوي تحت «عرض السجلات» حتى لا يغرق المحادثة */
-  if (a.fold && a.table) h = h.replace(/<div class="ia-tw">([\s\S]*?<\/table><\/div>)/, (all, inner) => `<details class="ia2-fold"><summary>عرض السجلات (${esc(a.table.rows.length)})</summary><div class="ia-tw">${inner}</details>`);
-  if (extra) h = /<details class="ia2-fold">/.test(h) ? h.replace(/<details class="ia2-fold">/, extra + '<details class="ia2-fold">') : /<div class="ia-tw">/.test(h) ? h.replace(/<div class="ia-tw">/, extra + '<div class="ia-tw">') : h.replace(/(<footer class="ia-src">)/, extra + "$1");
-  /* المصادر والتفاصيل الفنية في مساحة صغيرة قابلة للتوسيع؛ الأدوات بجانبها */
-  h = h.replace(/<footer class="ia-src"><span>المصدر:<\/span>([\s\S]*?)(<span class="ia-tools">[\s\S]*?<\/span>)?<\/footer>/, (all, srcs, tools) =>
-    `<footer class="ia-src"><details class="ia2-srcd"><summary>المصدر${/ia-srv/.test(srcs) ? " · دالة خادم" : ""}</summary><div>${srcs.replace(/<span class="ia-srv">[^<]*<\/span>/, "")}</div></details>${tools ? tools.replace(/(<button type="button" class="ia-tb" data-iacsv)/, `<button type="button" class="ia-tb" data-ia2doc="${i}" title="تنزيل Word" aria-label="تنزيل Word">${IA2_IC.doc}</button><button type="button" class="ia-tb" data-ia2xls="${i}" title="تنزيل Excel" aria-label="تنزيل Excel">${IA2_IC.xls}</button>$1`) : ""}</footer>`);
-  /* إجابة قاعدة المعرفة: بلا أسماء ملفات */
-  h = h.replace(/<span class="ia-kbf">[^<]*<\/span>/g, "").replace(/>من قاعدة المعرفة</, ">من دليل الإجراءات<");
-  /* الاقتراحات التالية: من موضوع الإجابة، وعلى آخر إجابة فقط */
-  const nx = IA.msgs.length - 1 === i ? ia2Next(a) : null;
-  if (nx) { h = h.replace(/<div class="ia-next">[\s\S]*?<\/div>(?=<\/article>$)/, ""); h = h.replace(/<\/article>$/, `<div class="ia-next"><span>تابع:</span>${nx.map(s => `<button type="button" class="ia-chip ia-chip-s" data-iasug="${esc(s)}">${esc(s)}</button>`).join("")}</div></article>`); }
-  return h; };
 
 /* السؤال: إيقاف، وتعديل، والأسئلة المركّبة تُعرض إجابات متتابعة */
 iaAsk = async function(q, quiet){ q = String(q || "").trim(); if (!q || IA.busy) return; IA.side = ""; IA.busy = true; IA.stop = false; const t0 = performance.now();

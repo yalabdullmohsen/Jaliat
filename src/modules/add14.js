@@ -205,10 +205,6 @@ function tkXlsx(){ if (!window.XLSX) return toast("مكتبة إكسل لم تُ
 /* Copilot can assign tasks (head of section) */
 PRIME_MSG = PRIME_MSG.replace("مثال:", `- {"op":"add_task","to":"اسم الموظف","title":"","details":"","due":"YYYY-MM-DD","prio":"عالية|متوسطة|منخفضة"}  ← إسناد مهمة لموظف (لرئيس القسم/المدير فقط)
 مثال:`);
-const _runAction14 = runAction;
-runAction = async function(a){ if (a.op !== "add_task") return _runAction14(a);
-  if (!tkMgr()) throw new Error("إسناد المهام لرئيس القسم أو المراقبة"); const k = nkey(a.to || ""); const p = S.profiles.find(x => nkey(x.name || "") === k || nkey(x.username || "") === k) || S.profiles.find(x => k && (nkey(x.name || "").includes(k) || k.includes(nkey(x.name || "x"))));
-  if (!p) throw new Error(`الموظف «${a.to}» غير موجود`); const { data, error } = await sb.from("tasks").insert({ title:a.title || "مهمة", details:a.details || "", assignee:p.id, due:a.due || null, prio:PRIO.includes(a.prio) ? a.prio : "متوسطة" }).select(); if (error) throw error; S.tasks = [...(data || []), ...S.tasks]; return `أُسندت المهمة إلى ${p.name || p.username}`; };
 hookOn("palAll", A0 => { const A = A0; if (tkMgr()) A.unshift({ g:"إجراءات", t:"إسناد مهمة لموظف", s:"", ic:"i-plus", run:() => taskForm(), txt:"مهمه اسناد تكليف موظف" }); A.unshift({ g:"إجراءات", t:"مهامي وإنجازاتي", s:"", ic:"i-list", run:() => go("tasks"), txt:"مهامي انجازاتي مهام" });
   for (const t of S.tasks.slice(0, 150)) A.push({ g:"المهام", t:`م-${t.no} ${t.title}`, s:[t.status, pname(t.assignee)].join(" · "), ic:"i-list", run:() => { go("tasks"); taskForm(t.id); }, txt:[t.title, t.details, pname(t.assignee), t.no].join(" ") }); return A; }, "add14:_palAll14");
 
