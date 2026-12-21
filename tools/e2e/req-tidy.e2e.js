@@ -45,6 +45,11 @@ const setup = () => { S.me = S.me || { id:"u1", role:"admin", name:"موظف ا�
     const pin = await p.evaluate(() => { closeDrawer(); S.pfu = []; S.pin = [{ k:"request", id:"q67", no:67, comm:"الأوردية", who:"محمد مصطفى محمد علي", at:"2026-12-21T10:26:00Z", age:0, score:50 }, { k:"request", id:"q58", no:58, comm:"الأوردية", who:"محمد مصطفى محمد علي", at:"2026-12-20T07:15:00Z", age:1, score:40 }];
       S.reqs[2].status = "جديد"; S.reqs.splice(1, 1); S.f.pft = ""; S.f.pvt = "inbox"; S.pinAt = Date.now(); ["a","b","c","d","e","f","g","h"].forEach(k => S.got.add("t" + k)); const _l = window.pinLoad; go("portal"); return new Promise(res => setTimeout(() => { const r = [...document.querySelectorAll(".pin-r")]; res(JSON.stringify(r.map(x => [x.dataset.pin, x.querySelector(".chip")?.textContent]))); }, 900)); });
     await T(300); await shot("inbox"); ok(/request\|q67","استبدال خطيب/.test(pin), `${w}: صف «تحتاج إجراء»: ${pin}`);
+    /* البحث: الخانة نفسها تبقى مع كل حرف (لا تُغلق لوحة المفاتيح)، والنتائج تتحدث، وEnter يبحث */
+    await p.evaluate(() => { S.khatibs = S.khatibs || new Map(); S.khatibs.set("kx1", { mosque:"مسجد التجربة", pri:"جافيد اقبال", comm:"الباكستانية" }); S.khatibs.set("kx2", { mosque:"مسجد آخر", pri:"خطيب آخر", comm:"الأفغانية" }); S.f.kq = ""; go("khatibs"); }); await T(700);
+    const hasKq = await p.$("#kq"); if (hasKq) { await p.click("#kq"); await p.evaluate(() => { window.__kq = $("#kq"); }); await p.keyboard.type("جاف", { delay:260 }); await T(500);
+      const k = await p.evaluate(() => ({ same:$("#kq") === window.__kq, foc:document.activeElement === window.__kq, v:$("#kq").value, f:S.f.kq }));
+      ok(k.same && k.foc && k.v === "جاف" && k.f === "جاف", `${w}: خانة البحث تُستبدل أثناء الكتابة: ${JSON.stringify(k)}`); await shot("search"); }
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${w}: تمرير أفقي`);
     await ctx.close(); }
   await b.close(); srv.close(); if (errs.length) { console.error("FAIL req-tidy\n" + errs.join("\n")); process.exit(1); } console.log("PASS req-tidy");

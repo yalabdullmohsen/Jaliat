@@ -12,7 +12,7 @@ function rq445(b){ const box = b.querySelector(".rd5"); if (!box) return; const 
     dec.querySelectorAll(".rn2-dl > div").forEach(x => { if (/^(المنسق|الحالة)$/.test(x.querySelector("dt")?.textContent.trim() || "")) x.remove(); });
     dec.querySelectorAll(":scope > .check").forEach(x => { const t = [x.querySelector("b")?.textContent, x.querySelector("span")?.textContent].filter(Boolean).join(": "), ok = x.classList.contains("ok");
       if (ok && !x.querySelector("span")) { dec.querySelector(".rn2-h")?.insertAdjacentHTML("beforeend", `<span class="chip ok">${esc(x.textContent.trim())}</span>`); x.remove(); return; }
-      const p = document.createElement("p"); p.className = "rq445-n" + (ok ? " ok" : x.classList.contains("bad") ? " bad" : " warn"); p.textContent = t; x.replaceWith(p); });
+      const p = document.createElement("p"); p.className = "rq445-n" + (ok ? " ok" : x.classList.contains("bad") ? " bad" : " warn"); p.textContent = t; if (/^يلزم قبل الاعتماد/.test(t)) p.dataset.must = "1"; x.replaceWith(p); });
     /* بطاقة الاستبدال فيها المسجد والبديل وهاتفه والسبب: لا تتكرر في «ما يطلبه المنسق» (تبقى ملاحظاته) */
     if (dec.matches(".sb353")) { const w = box.querySelector('[data-rd5="what"]'); w?.querySelector(".rd5-acts")?.remove(); if (w && !w.querySelector(".rk-note,.btn,.tc340")) w.remove(); } }
   const ack = head?.querySelector('[data-rf340="ack"]'); if (ack) ack.textContent = "إبلاغ المنسق بالاستلام";
@@ -29,8 +29,9 @@ function rq445(b){ const box = b.querySelector(".rd5"); if (!box) return; const 
    غير مطابقة ← خانات «أكمل قبل الاعتماد» ظاهرة، وبجانب الرفض زر الاستلام وحده لإبلاغ المنسق أن طلبه قيد المراجعة. */
 function sb445(box, dec, head, ack){ head?.querySelector(".rd5-n")?.remove(); dec.querySelector(".rn2-h .chip:not(.ok)")?.remove();
   const h = dec.querySelector(".rn2-h b"); if (h) h.textContent = "قرار الاستبدال";
-  const fix = dec.querySelector(".sb353-fix"), need = !!fix?.querySelector("select,input"), ok = dec.querySelector('[data-sb353="ok"]'), act = dec.querySelector(".rn2-act");
-  if (need) { const n = dec.querySelector(".rq445-n.warn"); fix.insertAdjacentHTML("beforebegin", `<p class="rq445-t">أكمل هذه الخانات ثم اعتمد</p>`); if (n && /^يلزم قبل الاعتماد/.test(n.textContent)) n.textContent = n.textContent.replace(/^يلزم قبل الاعتماد:\s*/, "السبب: "); }
+  const fix = dec.querySelector(".sb353-fix"), fields = !!fix?.querySelector("select,input"), must = dec.querySelector("[data-must]"), need = fields || !!must, ok = dec.querySelector('[data-sb353="ok"]'), act = dec.querySelector(".rn2-act");
+  if (must) must.textContent = must.textContent.replace(/^يلزم قبل الاعتماد:\s*/, fields ? "السبب: " : "ملاحظة قبل القرار: ");
+  if (fields) fix.insertAdjacentHTML("beforebegin", `<p class="rq445-t">أكمل هذه الخانات ثم اعتمد</p>`);
   if (ok) ok.textContent = need ? "اعتماد الاستبدال" : "استلام واعتماد الاستبدال";
   box.querySelectorAll('[data-rf340="ack"]').forEach(x => { if (x !== ack) x.remove(); });   // زر الاستلام المكرر في مسار الطلب
   if (ack && need && act) { ack.classList.replace("btn-primary", "btn-ghost"); act.appendChild(ack); } else ack?.remove();
