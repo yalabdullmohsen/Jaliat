@@ -46,10 +46,6 @@ async function scClearOne(key, r){
   }catch(_){if(scope===aprScope())toast(scClearProblem(null));}
   finally{scBusy.delete(busy);}
 }
-const _srSet214 = srSet;
-srSet = async function(key, who, other){
-  if (!who) { const r = SR.rows.get(key); if (!r) return; return scClearOne(key,r); }
-  return _srSet214(key, who, other); };
 srUnAuto = async function(){ const L = srAutoRows(); if (!L.length) return toast("لا توجد تعبئة تلقائية في هذا الشهر");
   return scRequest(L.map(r => r.id).filter(Boolean), "إلغاء تعبئة تلقائية"); };
 function scView(){

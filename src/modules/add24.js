@@ -20,6 +20,8 @@ function nfCard(){ const L = nfUnseen(); if (!L.length) return "";
   return `<div class="panel nf-card"><div class="panel-h"><h3>${ei("spark")}ما الجديد في «إنجاز»</h3><span class="s">تحديثات ${L.length}</span><button type="button" class="btn btn-ghost" data-nfall>تم، إخفاء</button></div>
     <div class="panel-b nf-list">${L.map(f => `<button type="button" class="nf-i" ${f[1].startsWith("nav:") ? `data-nfgo="${f[1].slice(4)}"` : ""} data-nfk="${f[0]}"><span class="nf-b">جديد</span><span class="nf-t"><b>${esc(f[2])}</b><span>${esc(f[3])}</span></span></button>`).join("")}</div></div>`; }
 function nfTip(f, el){
+  const L = String(f[3] || "").split("\n");
+  if (L.length > 6) f = [f[0], f[1], f[2], L.slice(0, 6).join("\n") + `\n… و${L.length - 6} غيرها في «سجل التحديثات»`];
   document.querySelector(".nf-tip")?.remove(); const r = el.getBoundingClientRect();
   const t = document.createElement("div"); t.className = "nf-tip"; t.innerHTML = `<b>${esc(f[2])}</b><span>${esc(f[3])}</span><button type="button" class="btn btn-primary" data-nftipok>فهمت</button>`;
   document.body.appendChild(t); const w = t.offsetWidth, mob = innerWidth < 700;

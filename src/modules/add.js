@@ -164,7 +164,10 @@ function vActs(){
   </div>
   <div class="panel">${actsTable(list)}</div>`;
 }
-function actsSheetRows(list){ return list.map(e => ({ "م":e.n, "رقم الوثيقة":e.doc, "النوع":e.type, "الجالية":e.comm, "المحافظة":e.gov, "المسجد":e.mosName, "المنطقة":e.area, "اليوم":daysText(e), "الوقت":e.time, "المحاضر":e.lect, "العنوان":e.title, "من":fmt(e.start), "إلى":fmt(e.end), "الحالة":e.st, "التنبيه":e.issues.map(i => i.t).join(" | "), "ملاحظات":e.notes })); }
+function actsSheetRows(list){ const R = list.map(e => ({ "م":e.n, "رقم الوثيقة":e.doc, "النوع":e.type, "الجالية":e.comm, "المحافظة":e.gov, "المسجد":e.mosName, "المنطقة":e.area, "اليوم":daysText(e), "الوقت":e.time, "المحاضر":e.lect, "العنوان":e.title, "من":fmt(e.start), "إلى":fmt(e.end), "الحالة":e.st, "التنبيه":e.issues.map(i => i.t).join(" | "), "ملاحظات":e.notes }));
+  return R.map((r, i) => { const e = list[i]; if (!e) return r; const o = {};
+    for (const [k, v] of Object.entries(r)) { o[k] = v; if (k === "الحالة") { o["التصنيف"] = ACT_GRP[e.grp] || ""; o["تأكيد التنفيذ"] = e.grp === "past" ? avExecTxt(actExec(e.id)) : ""; } }
+    return o; }); }
 function exportFiltered(){
   if (!window.XLSX) { toast("مكتبة إكسل لم تُحمّل بعد"); return; }
   const list = sortList(filterActs(S.E, S.f)); if (!list.length) return toast("لا توجد نتائج للتصدير");
@@ -293,7 +296,7 @@ function palMove(d){
   document.querySelectorAll("#pal-l .pal-i").forEach(b => b.setAttribute("aria-selected", +b.dataset.pi === PAL.sel));
   document.querySelector(`#pal-l [data-pi="${PAL.sel}"]`)?.scrollIntoView({ block:"nearest" });
 }
-function palRun(i){ const x = PAL.items[i]; if (!x) return; closePal(); if (!$("#drawer").hidden && !/^(i-list|i-mic|i-note|i-dome|i-doc|i-badge|i-plus|i-users)$/.test(x.ic)) closeDrawer(); x.run(); }
+function palRun(i){ if (PAL.q) palRemember(PAL.q); const x = PAL.items[i]; if (!x) return; closePal(); if (!$("#drawer").hidden && !/^(i-list|i-mic|i-note|i-dome|i-doc|i-badge|i-plus|i-users)$/.test(x.ic)) closeDrawer(); x.run(); }
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-pi]"); if (b && PAL.open) { ev.stopPropagation(); palRun(+b.dataset.pi); } }, true);
 document.addEventListener("mousemove", ev => { const b = ev.target.closest?.("[data-pi]"); if (b && PAL.open && +b.dataset.pi !== PAL.sel) { PAL.sel = +b.dataset.pi; document.querySelectorAll("#pal-l .pal-i").forEach(x => x.setAttribute("aria-selected", x === b)); } });
 

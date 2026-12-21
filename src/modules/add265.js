@@ -100,13 +100,3 @@ const CPX_BLOCK = { delete_act:"الحذف", set_sermon:"تسجيل الخطب (
 const _runAction265 = runAction;
 runAction = async function(a){ if (a && CPX_BLOCK[a.op]) throw new Error(`${CPX_BLOCK[a.op]} لا يُنفَّذ من رد Copilot؛ نفّذه من شاشته بصلاحياتك`);
   return _runAction265(a); };
-const _cpxRender265 = cpxRender;
-cpxRender = function(){ _cpxRender265(); const box = $("#cpx"); if (!box || !CPX.list.length) return;
-  box.querySelector("#cpx-auto")?.closest("label")?.remove();
-  const b = box.querySelector(".cpx > b"); if (b && !box.querySelector(".cpx-safe")) b.insertAdjacentHTML("afterend", `<p class="cpx-safe">راجع كل أمر قبل تنفيذه. لا يُنفَّذ شيء تلقائيًا، ويُنفَّذ بصلاحياتك على الخادم. الحذف وتسجيل الخطب وتعديل الخطباء من شاشاتها فقط.</p>`);
-  CPX.list.forEach((x, k) => { if (!x.st && CPX_BLOCK[x.a?.op]) { const r = box.querySelector(`[data-cpxrun="${k}"]`); if (r) { r.disabled = true; r.textContent = "من شاشته فقط"; } } }); };
-const _cpxAll265 = cpxAll;
-cpxAll = async function(skip){ const n = CPX.list.filter(x => !x.st && !CPX_BLOCK[x.a?.op]).length; if (!n) return toast("لا أوامر قابلة للتنفيذ هنا");
-  if (!(await uiConfirm(`تنفيذ ${n} أمر من رد Copilot بصلاحياتك؟ راجعتها كلها؟`))) return;
-  CPX.list.forEach(x => { if (!x.st && CPX_BLOCK[x.a?.op]) { x.st = "err"; x.msg = `${CPX_BLOCK[x.a.op]} من شاشته فقط`; } });
-  return _cpxAll265(true); };

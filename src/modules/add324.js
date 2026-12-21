@@ -159,8 +159,6 @@ iaMsgHTML = function(m, i){ if (m.role !== "a" || !m.ans) return _iaMsgHTML324(m
   let h = _iaMsgHTML324(m, i);
   if (J && !J.dropped && !J.err) h = h.replace(/<\/header>/, `</header><div class="ia4-say${J.text ? " on" : ""}" aria-live="polite">${J.text ? ia4Fmt(J.text) : ""}${J.done ? "" : '<i class="ia4-cur" aria-hidden="true"></i>'}</div>`);
   return h; };
-const _iaPaint324 = iaPaint;
-iaPaint = function(){ _iaPaint324(); ia4Chip(); if (!IA.msgs.length && !IA.side) { const b = $("#ia-body"); if (b) b.scrollTop = 0; } if (IA4.st === "ready") IA.msgs.forEach((m, i) => { if (m.ans?.ai && !m.ans.ai.done && !m.ans.ai.run) ia4Run(i); }); };
 
 /* حالة الذكاء: شارة في الرأس، وبطاقة تفعيل في الترحيب، وقسم في الإعدادات */
 function ia4Chip(){ const t = $("#ia .ia-ht"); if (!t) return; let c = t.querySelector(".ia4-chip"); if (!c) { t.insertAdjacentHTML("beforeend", `<button type="button" class="ia4-chip" data-ia4set></button>`); c = t.querySelector(".ia4-chip"); }

@@ -17,7 +17,7 @@ loadAll = async function(){
 };
 // a signed-out device keeps nothing behind
 const _showLogin22 = showLogin;
-showLogin = function(msg){ try { Object.keys(localStorage).filter(k => k.startsWith("enjaz-c1-")).forEach(k => localStorage.removeItem(k)); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } return _showLogin22(msg); };
+showLogin = function(msg){ try { Object.keys(localStorage).filter(k => k.startsWith("enjaz-c1-")).forEach(k => localStorage.removeItem(k)); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } const r = _showLogin22(msg); arStatusLine(); return r; };
 
 /* Excel library: loaded only when it is needed (it was ~900 KB on every start) */
 let xlsxP = null;

@@ -1,9 +1,4 @@
 /* ===== v75: تعديل اسم الجالية وإلغاؤها (المدير ورئيس القسم وكل من عنده صلاحية الجاليات والمنسقين) ===== */
-const _cmEditForm75 = cmEditForm;
-cmEditForm = function(name){ _cmEditForm75(name); if (S.form?.kind !== "cmedit") return;
-  const chk = $(".drawer-b .check"); if (chk) chk.innerHTML = `<b>تغيير الاسم يشمل كل الأنشطة والكتب والتصاريح والحسابات</b><span>يُحدَّث الاسم في كل مكان تلقائيًا. تقدر أيضًا تغيّر اللغة والمجموعة.</span>`;
-  $(".drawer-b")?.insertAdjacentHTML("afterbegin", fld("ce-n", "اسم الجالية", `<input class="f" id="ce-n" value="${esc(name)}">`));
-  $(".drawer-f")?.insertAdjacentHTML("beforeend", `<span style="margin-inline-start:auto"><button class="btn btn-danger" data-cmdrop="${esc(name)}">إلغاء الجالية</button></span>`); };
 document.addEventListener("click", async ev => { const b = ev.target.closest("[data-cesave]"); if (!b) return;
   const old = S.form?.name, nn = ($("#ce-n")?.value || "").trim(); if (!old || !nn || nn === old) return;
   ev.stopImmediatePropagation(); if (S.comms.some(x => x.name === nn)) return toast("هذا الاسم موجود لجالية أخرى");

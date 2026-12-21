@@ -252,7 +252,7 @@ function vRewards(){
 var srSheetHTML;
 async function srSet(key, who, other){
   const [fri, kh] = key.split("|"); const k = S.khatibs.get(kh) || {};
-  if (!who) { const r = SR.rows.get(key); if (!r) return; const { error } = await sb.from("sermons").delete().eq("id", r.id); if (error) return writeFail(error); SR.rows.delete(key); return render(); }
+  if (!who) { const r = SR.rows.get(key); if (!r) return; return scClearOne(key,r); }
   const per = who === "other" ? { name:other?.name || "", pid:other?.pid || "" } : srPerson(k, who);
   const row = { fri, kh_id:kh, who, name:per.name, pid:per.pid, amount:who === "none" ? 0 : SR.rate, note:"", src:null }; /* تعديل يدوي: لم تعد تعبئة تلقائية */
   const { data, error } = await sb.from("sermons").upsert(row, { onConflict:"fri,kh_id" }).select().single();
@@ -277,7 +277,7 @@ function srPop(btn){
   p.style.left = Math.max(10, Math.min(window.innerWidth - w - 10, b.left + b.width / 2 - w / 2)) + "px";
   p.dataset.key = key;
 }
-function srPopClose(){ SR.pop?.remove(); SR.pop = null; }
+function srPopClose(){ SR.pop?.remove(); SR.pop = null; const ov = document.getElementById("srp-ov"); if (ov) ov.hidden = true; }
 /* JL-SR-UNAUTO (طلب يوسف 06/12/2026): «إلغاء التعبئة التلقائية» بجانبها في السجل والمكافآت.
    يلغي التعبئة التلقائية بالكامل في الشهر المعروض (وبحسب البحث والمحافظة): يحذف كل خطبها، ولا يمسّ ما سُجّل أو عُدّل يدويًا.
    المعبّأ تلقائيًا: src = "auto"، وما عُبّئ قبل هذه العلامة يُعرف بأنه دفعة: 3 خطب فأكثر للأساسي بلا ملاحظة بنفس لحظة الحفظ. */

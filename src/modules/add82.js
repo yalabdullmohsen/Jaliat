@@ -43,11 +43,6 @@ const _vAudit82 = vAudit;
 vAudit = function(){ return _vAudit82().replaceAll(">dept_items<", ">سجل قسم<"); };
 
 /* الحفظ في OneDrive: الصفحة نفسها، وteam_backup في القاعدة تعيد بيانات القسم فقط */
-const _vOdSave82 = vOdSave;
-vOdSave = function(){
-  const h = _vOdSave82();
-  return dpOnly() ? h.replace(/<details class="odx-d">[\s\S]*?<\/details>/, `<details class="odx-d"><summary>ماذا يُحفظ؟</summary><span>سجلات قسمك وملاحظاته وطلبات الإضافة وسجل تعديلاته، في ملفي إكسل وJSON.</span></details>`) : h;
-};
 
 /* ---------- التقرير الشهري من سجلات القسم ---------- */
 const dpMonths = () => { let [y, m] = TODAY.slice(0, 7).split("-").map(Number); const o = []; for (let i = 0; i < 12; i++) { o.push(`${y}-${String(m).padStart(2, "0")}`); if (--m === 0) { m = 12; y--; } } return o; };

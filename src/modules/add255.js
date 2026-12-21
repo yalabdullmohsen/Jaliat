@@ -29,7 +29,7 @@ function agtParse(raw){ const s = String(raw == null ? "" : raw).trim();
     warn:titleId ? "" : "لا يظهر معرّف الوكيل (titleId) في الرابط؛ تأكد أنه «رابط المحادثة» من زر المشاركة" }; }
 /* النص الذي يُلصق في الوكيل: سياق الطبقة الوسيطة كما هو ثم السؤال (مقنّعًا مسبقًا) */
 function agtPayload(ctxText, q){ q = String(q || "").trim().slice(0, AGT_QMAX);
-  return `من نظام إنجاز (للصق في محادثة «وكيل إنجاز»):\n\n${String(ctxText || "").trim()}\n\nسؤالي: ${q}`; }
+  const t = `من نظام إنجاز (للصق في محادثة «وكيل إنجاز»):\n\n${String(ctxText || "").trim()}\n\nسؤالي: ${q}`; return agpIsProj() ? AGP_HEAD + t : t; }
 
 /* ---------- حزمة المعرفة: نص خالص من مصادر غير حساسة ---------- */
 const agkStrip = h => String(h == null ? "" : h).replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&amp;/g, "&").replace(/[ \t]+/g, " ").trim();
@@ -122,16 +122,22 @@ function agtGo(i){ const m = CPM.chat[i]; if (!m || m.role !== "agent") return; 
 
 /* ---------- الواجهة ---------- */
 function agtMsgHTML(m, i){ const tg = m.target || agtTarget();
-  return `<div class="cpm-m agt-m"><span class="cpm-who">${ei("spark")}جاهز للصق في ${esc(tg)}${m.act === "draft" ? ` <span class="cpm-tag">مسودة، تحتاج مراجعة</span>` : ""}</span>
+  const h = `<div class="cpm-m agt-m"><span class="cpm-who">${ei("spark")}جاهز للصق في ${esc(tg)}${m.act === "draft" ? ` <span class="cpm-tag">مسودة، تحتاج مراجعة</span>` : ""}</span>
     <p class="agt-s"><span>عدد الأحرف: ${esc(String(m.chars))}</span><span>${esc(m.mode || "")}</span>${m.hits?.length ? `<span class="agt-h">حُجب: ${esc(m.hits.join("، "))}</span>` : ""}${m.inj ? `<span class="agt-h">أُزيل نص يشبه تعليمات</span>` : ""}</p>
     <ol class="agt-steps"><li>اضغط «انسخ وافتح ${esc(tg)}»</li><li>الصق في المحادثة (Ctrl+V أو ⌘V) ثم أرسل</li><li>راجع الرد قبل استعماله، فهو مسودة</li></ol>
     <div class="cpm-tl"><button type="button" class="btn btn-primary" data-agtgo="${i}">${m.opened ? "انسخ وافتح مرة أخرى" : "انسخ وافتح " + esc(tg)}</button><button type="button" class="btn btn-ghost" data-cpmcp="${i}">نسخ فقط</button></div>
     ${m.manual ? `<textarea class="f agt-man" readonly rows="6" aria-label="النص للنسخ اليدوي">${esc(m.text)}</textarea>` : `<details class="agt-pv"><summary>ما الذي سيُلصق؟</summary><pre dir="auto">${esc(m.text)}</pre></details>`}
-    ${!AGT.url ? `<p class="cpm-note">لم يُضبط رابط وكيل إنجاز بعد، فيُفتح Copilot Chat العام بالسياق نفسه.${cpmGM() ? " اضبطه من «حالة تكامل Copilot»." : ""}</p>` : ""}</div>`; }
-const _cpmMsg255 = cpmMsg;
-cpmMsg = function(m, i){ if (m.role === "agent") return agtMsgHTML(m, i); let h = _cpmMsg255(m, i);
-  if (m.fallback) h = h.replace('<button type="button" class="btn btn-ghost" data-cpmop=', `<button type="button" class="btn btn-primary" data-agtask="${i}">افتح في ${esc(agtTarget())}</button><button type="button" class="btn btn-ghost" data-cpmop=`);
-  return h; };
+    ${!AGT.url ? `<p class="cpm-note">لم يُضبط رابط وكيل إنجاز بعد، فيُفتح Copilot Chat العام بالسياق نفسه.${cpmGM() ? " اضبطه من «حالة تكامل Copilot»." : ""}</p>` : ""}</div>`;
+  if (!m.opened) return h;
+  const last = CPM.chat.map((x, k) => x.role === "agent" ? k : -1).filter(k => k >= 0).pop() === i;
+  const box = m.back ? `<p class="agp-done">${ei("spark")}${esc(m.back)}</p>`
+    : `<details class="agp-back"${m.backOpen ? " open" : ""} data-agpdet="${i}"><summary>رجعت بالرد؟ انقله إلى إنجاز بعد مراجعته</summary>
+      <div class="agp-row"><button type="button" class="btn btn-ghost" data-agppaste="${i}">الصق من الحافظة</button><select class="f" id="agp-k-${i}" aria-label="نوع الرد"><option value="">نوع الرد: تلقائي</option>${AGP_KINDS.map(k => `<option>${esc(k)}</option>`).join("")}</select></div>
+      <textarea class="f" id="agp-r-${i}" rows="6" dir="auto" aria-label="رد Copilot" placeholder="الصق رد Copilot هنا بعد قراءته ومراجعته"></textarea>
+      <label class="agp-ok"><input type="checkbox" id="agp-ok-${i}"> راجعتُ الرد بنفسي، وأعرف أنه مسودة لا تُعتمد إلا من الموظف المختص</label>
+      <div class="cpm-tl"><button type="button" class="btn btn-primary" data-agpback="${i}" data-to="note">احفظه ملاحظة للفريق</button><button type="button" class="btn btn-ghost" data-agpback="${i}" data-to="acts">اعرض أوامر التعديل فيه</button></div>
+      ${last ? `<div id="cpx"></div>` : ""}</details>`;
+  return h.replace(/<\/div>\s*$/, box + "</div>"); }
 function agtRouteHTML(){ const r = agtRoute();
   if (r === "agent") return `<div class="agt-route"><b>${ei("spark")}المسار الحالي: ${esc(agtTarget())}</b><span>يُجهَّز سؤالك مع السياق المصرّح (بعد الحجب)، ثم تنسخه وتفتح ${AGT.url ? "الوكيل" : "Copilot Chat"} بضغطة وتلصقه. لا يحتاج موافقة مسؤول.${AGT.apiFail ? " مسار الرد داخل إنجاز غير متاح الآن: " + esc(AGT.apiFail) + "." : ""}</span></div>`;
   return `<div class="agt-route api"><span>الرد داخل إنجاز عبر Copilot Chat API، ويمكنك دائمًا فتح السؤال في ${esc(agtTarget())}.</span><button type="button" class="btn btn-ghost" data-agtask="bar">افتح في ${esc(agtTarget())}</button></div>`; }
@@ -169,8 +175,6 @@ const _cpmWhy255 = cpmWhy;
 cpmWhy = function(e){ const r = _cpmWhy255(e); if ([401, 403, 404].includes(e?.status) || e?.code === "noapp" || /موافقة مسؤول|ترخيص|غير مهيأ/.test(r)) AGT.apiFail = r; return r; };
 const _cpmProbe255 = cpmProbe;
 cpmProbe = async function(){ AGT.apiFail = ""; await agtCfg(true); return _cpmProbe255(); };
-const _cpmOpen255 = cpmOpen;
-cpmOpen = async function(){ await agtCfg(); return _cpmOpen255(); };
 
 /* ---------- جمع مصادر الحزمة (قراءة فقط بصلاحيات الموظف) ---------- */
 const AGT_TERMS = [["إنجاز", "نظام قسم الجاليات لإدارة الأنشطة والمعاملات والتصاريح والمراسلات"], ["الجالية", "مجتمع مقيمين بلغة مشتركة تُنظَّم له أنشطة دعوية وتعليمية"],

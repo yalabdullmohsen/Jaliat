@@ -46,12 +46,6 @@ nSettings = function(){ _nSettings95(); const m = S.prefs.push_mode || "all";
     <label><input type="radio" name="npm" value="all"${m === "all" ? " checked" : ""}> كل ما يحتاج إجراء والعاجل</label>
     <label><input type="radio" name="npm" value="urgent"${m === "urgent" ? " checked" : ""}> العاجل فقط (والباقي يبقى في الجرس)</label>
     <span class="hint">«للعلم» لا يصل فوريًا أبدًا، ويظهر في ملخص يومي داخل الجرس.</span></div>`); };
-const _nSave95 = nSave;
-nSave = async function(){ const v = document.querySelector('input[name="npm"]:checked')?.value;
-  if (v && v !== (S.prefs.push_mode || "all")) { const { error } = await sb.from("notif_prefs").upsert({ user_id:S.me.id, off:S.prefs.off || [], push_mode:v }, { onConflict:"user_id" });
-    if (error) return /push_mode/.test(error.message || "") ? toast("إعداد الإشعار الفوري يعمل بعد تحديث قاعدة البيانات") : writeFail(error);
-    S.prefs.push_mode = v; }
-  return _nSave95(); };
 
 /* 4) «المطلوب منك الآن»: يخرج منه ما ينتظر قرار رئيس القسم (المنجز والملغى خارج أصلًا) */
 const _myWork95 = myWork;

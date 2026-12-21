@@ -100,8 +100,6 @@ vMyInbox = function(){ const h = _vMyInbox244.apply(this, arguments), by = new M
     .replace(`<div class="ib-list">`, akMutedNote(WB.muted, "صندوق عملي") + `<div class="ib-list">`); };
 
 /* ---------- الالتزامات: القائمة الخام OB.all، والظاهر OB.list بلا تكرار ولا مكتوم (الفهرس والعدّاد يقرآن الظاهر نفسه) ---------- */
-const _obLoad244 = obLoad;
-obLoad = async function(){ await _obLoad244.apply(this, arguments); OB.all = (OB.list || []).slice(); akObFilter(); };
 function akObFilter(){ if (!OB.all) OB.all = (OB.list || []).slice(); const c = akCtx(), r = akDedupe(OB.all, x => (x._ak = akKey(x, "oblig", c)), akMuted); OB.list = r.list; OB.muted = r.hidden; }
 const _vOblig244 = vOblig;
 vOblig = function(){ if (OB.loaded) akObFilter(); const h = _vOblig244.apply(this, arguments);
@@ -116,10 +114,6 @@ const akWs = orig => function(){ const c = akCtx(), out = [];
   for (const x of orig.apply(this, arguments)) { const k = x._ak = akKey(x, "home", c); if (akMuted(k)) { WSK.muted++; continue; } if (WSK.seen.has(k)) continue; WSK.seen.add(k); out.push(x); }
   return out; };
 wsTasks = akWs(_wsTasks244); wsActions = akWs(_wsActions244); wsDates = akWs(_wsDates244);
-const _wsCol244 = wsCol;
-wsCol = function(title, ic, L){ const h = _wsCol244.apply(this, arguments); let i = 0;
-  return h.replace(/<li class="ws-i([^"]*)">([\s\S]*?)<\/li>/g, (m, cl, inner) => { const x = (L || [])[i++]; if (!x || !x._ak) return m;
-    return `<li class="ws-i${cl}" data-ak="${esc(x._ak)}">${inner.replace(/(<b>[\s\S]*?<\/b>)/, `$1${akTags(x._ak, "home")}`)}</li>`; }); };
 const _vHome244 = vHome;
 vHome = function(){ WSK.seen = new Set(); WSK.muted = 0; AK.at = 0;
   let h = _vHome244.apply(this, arguments);
@@ -181,15 +175,6 @@ function txAcBox(r){
     <p class="tx-acw">${r.cls === "hist" ? "معاملة سابقة لبدء التتبع في النظام. إن تحققت أنها لا تحتاج إجراءً الآن فأغلقها إداريًا بسبب واضح، وإن كان النشاط قائمًا فنفّذ خطوتها أعلاه." : "قرار بشري فقط: لا يُصدر تصريحًا ولا يغيّر الكتاب أو الموافقة، بل يخرج المعاملة من المتأخر مع سببك."}</p>
     <label class="tx-acl">السبب (5 أحرف على الأقل)<textarea class="f" id="tx-acr" rows="2" maxlength="400" placeholder="مثال: النشاط انتهى قبل بدء نظام التصاريح، والتصريح صدر ورقيًا"></textarea></label>
     <div class="tx-acts"><button type="button" class="btn" data-txac="${esc(r.ref)}">إغلاق إداري</button></div></section>`; }
-const _txDetailHTML244 = txDetailHTML;
-txDetailHTML = function(){ const h = _txDetailHTML244.apply(this, arguments), r = txFind(TX.sel); if (!r) return h;
-  const k = alertKey(r, "tx"), t = r.open ? akTags(k, "tx") : "", st = r.open ? alertState(k) : null;
-  const rd = st?.radar && st.radar.st !== "open" ? `<span class="chip">${st.radar.st === "snoozed" ? "مؤجلة في الرادار" : "مغلقة في الرادار"}</span>` : "";
-  let o = h.replace(/(<\/header>)/, `${t || rd ? `<div class="tx-akd">${t}${rd}</div>` : ""}$1`).replace(/(<section class="tx-sec">)/, txAcBox(r) + "$1");
-  /* التاريخية: الزر الأساسي ينقل لنموذج الإغلاق، والخطوة الأصلية (مثل إصدار التصريح) زر ثانوي بعد التحقق */
-  if (r.cls === "hist" && r.next_tok && txCanClose()) o = o.replace(/<button type="button" class="btn btn-primary" data-txdo="([^"]*)">[^<]*<\/button>/,
-    (m, tok) => `<button type="button" class="btn btn-primary" data-txfocus>مراجعة وإغلاق إداري</button><button type="button" class="btn btn-ghost" data-txdo="${tok}">${/^pact:/.test(r.next_tok) ? "إصدار التصريح بعد التحقق" : "فتح الخطوة الأصلية"}</button>`);
-  return o; };
 async function txAdminAct(kind, ref){
   const el = $(kind === "close" ? "#tx-acr" : "#tx-ror"), why = String(el?.value || "").trim();
   if (why.length < 5) { el?.focus(); return toast(kind === "close" ? "اكتب سبب الإغلاق (5 أحرف على الأقل)" : "اكتب سبب إعادة الفتح (5 أحرف على الأقل)"); }

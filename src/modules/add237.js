@@ -59,8 +59,6 @@ function bkrFix(cid){ if (!canIban()) return toast(IB_ONLY); const r = (BRV.list
   const show = () => { if (RH.kb.has(cid)) ibForm(cid); else { ibForm(""); $("#ib-cid").value = cid; $("#ib-name").value = r?.name || ""; } };
   RH.loaded ? show() : rhLoad().then(() => { render(); show(); }); }
 /* بعد حفظ الآيبان من الشاشة القائمة: تُعاد قراءة الحالات (قد تُغلق تلقائيًا) */
-const _ibSave237 = ibSave;
-ibSave = async function(){ if (canIbanView()) BRV.list = null; return _ibSave237(); };
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-bkropen],[data-bkrmark],[data-bkrsave],[data-bkrfix]"); if (!t) return; ev.preventDefault(); const D = t.dataset;
   if (D.bkropen !== undefined) return bkrOpen();
   if (D.bkrmark !== undefined) { BRV.form = D.bkrmark; bkrDraw(); const n = $("#bkr-n"); if (n) n.focus(); return; }

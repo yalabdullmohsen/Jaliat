@@ -60,6 +60,7 @@ function tableRows(text, ctx){
   return out;
 }
 function parseActs(raw){
+  raw = String(raw || ""); for (const x of LRN.list || []) if (x.from && x.to && x.from.length > 3) raw = raw.split(x.from).join(x.to);
   const text = digits(raw); const n = norm(text);
   const ctx = { lects:[...new Set(S.E.flatMap(e => (e.lect || "").split(" / ")).filter(Boolean))].map(name => ({ name, k:nkey(name) })) };
   const base = {};

@@ -10,8 +10,6 @@ const sent346 = () => Object.entries(RRM.marks || {}).filter(([, m]) => m && m.k
 async function sent346Coord(key, on){ if (!key.startsWith("doc:")) return;
   const { error } = await sb.from("renew_answers").update(on ? { staff_state:SENT346_COORD, staff_at:new Date().toISOString() } : { staff_state:null, staff_at:null }).eq("doc_no", key.slice(4)).eq("answer", "نعم");
   if (error) logErr("add346", error); }
-const _rrmMark346 = rrmMark;
-rrmMark = async function(k, comm, kind){ await _rrmMark346.apply(this, arguments); if (!kind) await sent346Coord(k, true); };
 /* v371: الطلبات المؤكدة من «طلبات المنسقين»: استُلمت (تم الاستلام) أو «بانتظار الموافقة» ولم تُنجز بعد */
 const SENT346_MINE = r => (r.data?.ack?.by || "") === S.me?.id;
 const SENT346_REQ = r => !["معتمد", "مرفوض", "مكتمل", "ملغى"].includes(r.status) && (r.status === "بانتظار الموافقة" || !!r.data?.ack);

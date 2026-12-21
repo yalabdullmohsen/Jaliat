@@ -81,8 +81,6 @@ AGT_HOSTS.push(AGP_HOST);
 const _agtParse263 = agtParse;
 agtParse = function(raw){ return agpKind(_agtParse263(raw)); };
 const agpIsProj = () => { const p = agtParse(AGT.cfg?.url); return !!(p && p.ok && p.kind === "project"); };
-const _agtPayload263 = agtPayload;
-agtPayload = function(ctx, q){ const t = _agtPayload263(ctx, q); return agpIsProj() ? AGP_HEAD + t : t; };
 const _agkBuild263 = agkBuild;
 agkBuild = function(src, o){ return agpWithRules(_agkBuild263(src, o), src && src.at); };
 
@@ -95,17 +93,6 @@ agtPathsHTML = function(){ let h = _agtPathsHTML263();
   return h; };
 
 /* نقل الرد بعد المراجعة البشرية */
-const _agtMsgHTML263 = agtMsgHTML;
-agtMsgHTML = function(m, i){ const h = _agtMsgHTML263(m, i); if (!m.opened) return h;
-  const last = CPM.chat.map((x, k) => x.role === "agent" ? k : -1).filter(k => k >= 0).pop() === i;
-  const box = m.back ? `<p class="agp-done">${ei("spark")}${esc(m.back)}</p>`
-    : `<details class="agp-back"${m.backOpen ? " open" : ""} data-agpdet="${i}"><summary>رجعت بالرد؟ انقله إلى إنجاز بعد مراجعته</summary>
-      <div class="agp-row"><button type="button" class="btn btn-ghost" data-agppaste="${i}">الصق من الحافظة</button><select class="f" id="agp-k-${i}" aria-label="نوع الرد"><option value="">نوع الرد: تلقائي</option>${AGP_KINDS.map(k => `<option>${esc(k)}</option>`).join("")}</select></div>
-      <textarea class="f" id="agp-r-${i}" rows="6" dir="auto" aria-label="رد Copilot" placeholder="الصق رد Copilot هنا بعد قراءته ومراجعته"></textarea>
-      <label class="agp-ok"><input type="checkbox" id="agp-ok-${i}"> راجعتُ الرد بنفسي، وأعرف أنه مسودة لا تُعتمد إلا من الموظف المختص</label>
-      <div class="cpm-tl"><button type="button" class="btn btn-primary" data-agpback="${i}" data-to="note">احفظه ملاحظة للفريق</button><button type="button" class="btn btn-ghost" data-agpback="${i}" data-to="acts">اعرض أوامر التعديل فيه</button></div>
-      ${last ? `<div id="cpx"></div>` : ""}</details>`;
-  return h.replace(/<\/div>\s*$/, box + "</div>"); };
 /* بعد الفتح يظهر مربع نقل الرد فورًا (agtGo الأصلية لا تعيد الرسم إلا عند تعذّر النسخ) */
 const _agtGo263 = agtGo;
 agtGo = function(i){ _agtGo263(i); setTimeout(() => { try { cpmPaint(); } catch (e) { logErr("add263", e); } }, 0); };

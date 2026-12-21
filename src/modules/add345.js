@@ -5,11 +5,3 @@ const arDaw = r => /^daw_/.test(deptOfTitle(r?.title));
 const arYousef = () => S.me?.username === "yousef"; /* v370: يوسف وحده */
 const _loadAcctReqs345 = loadAcctReqs;
 loadAcctReqs = async function(){ await _loadAcctReqs345.apply(this, arguments); if (!arYousef()) S.acctReqs = (S.acctReqs || []).filter(r => !arDaw(r)); };
-const _arView345 = arView;
-arView = function(id){ const r = (S.acctReqs || []).find(x => x.id === id);
-  if (r && arDaw(r) && !arYousef()) return toast("طلبات قسم التعريف بالإسلام يوافق عليها يوسف فقط");
-  const out = _arView345.apply(this, arguments);
-  if (r && arDaw(r)) { const d = deptOfTitle(r.title), sel = $("#ar-dept2");
-    if (sel) { [...sel.options].forEach(o => { if (o.value !== d) o.remove(); }); sel.value = d; sel.disabled = true; }
-    $(".q-meta")?.insertAdjacentHTML("afterend", `<div class="check"><b>حساب لقسم التعريف بالإسلام</b><span>يُنشأ في قسمه فقط، ولا يرى بيانات قسم الجاليات.</span></div>`); }
-  return out; };

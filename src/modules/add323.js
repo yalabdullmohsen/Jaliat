@@ -429,9 +429,6 @@ iaAsk = async function(q, quiet){ q = String(q || "").trim(); if (!q || IA.busy)
   catch (e) { logErr("ia:answer", e); IA.msgs.pop(); IA.msgs.push({ role:"e", text:"حدث خطأ أثناء قراءة البيانات. تحقق من الاتصال ثم أعد المحاولة.", q }); }
   IA.ms = Math.round(performance.now() - t0); IA.busy = false; iaAudit(a && !a.multi ? a : (a?.multi?.[0]?.a || a)); iaPaint(); iaHistSave(); };
 /* زر الإيقاف مكان زر الإرسال أثناء الانشغال */
-const _iaPaint323 = iaPaint;
-iaPaint = function(){ _iaPaint323(); const s = $("#ia .ia-send"); if (s && IA.busy) { s.disabled = false; s.classList.add("ia2-stop"); s.type = "button"; s.dataset.ia2stop = "1"; s.setAttribute("aria-label", "إيقاف"); s.innerHTML = IA2_IC.stop; }
-  const w = $("#ia .ia-wait span:last-child"); if (w) w.textContent = "أحلل بياناتك…"; };
 
 /* سجل المحادثات: بحث، وتثبيت، وإعادة تسمية (على الجهاز فقط) */
 iaHistSave = function(){ if (!IA.conv) return; const qs = IA.msgs.filter(m => m.role === "u" && !m.sub).map(m => ({ q:iaRed(m.text, false).text.slice(0, 300) })).slice(-IA_MAX_MSG); if (!qs.length) return;

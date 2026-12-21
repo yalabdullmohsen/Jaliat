@@ -11,7 +11,7 @@ const rrmBtn = (k, label) => `<button type="button" class="btn btn-ghost rrm-b" 
 async function rrmMark(k, comm, kind){
   const marks = { ...RRM.marks, [k]:{ at:new Date().toISOString(), by:S.me?.id || null, comm:comm || "", ...(kind ? { kind } : {}) } };
   const body = { title:"سجل داخلي: تم طلب التجديد (للموظفين فقط)", status:"مغلقة", sys:true, marks };
-  await T.put("notes", RRM_ID, body); RRM.marks = marks; S.notes.delete(RRM_ID); }
+  await T.put("notes", RRM_ID, body); RRM.marks = marks; S.notes.delete(RRM_ID); if (!kind) await sent346Coord(k, true); }
 /* تذكيرات المنسقين */
 { const _items = rtItems; rtItems = function(kind){ const L = _items(kind); return kind === "update" ? L : L.filter(x => !rrmHas("doc:" + x.d.no)); }; }
 { const _card = rtCard; rtCard = function(kind, x){ const h = _card(kind, x); if (kind === "update" || !S.canWrite) return h;

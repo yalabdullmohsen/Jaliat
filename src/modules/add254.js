@@ -207,13 +207,16 @@ const CPM_ACTS = [["an", "حلّل هذا السجل", "حلّل هذا السج
   ["next", "ما الخطوة التالية؟", "ما الخطوة التالية في هذا السجل ومن المسؤول عنها؟"]];
 const cpmEsc = s => esc(s).replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/\[ر(\d+)\]/g, '<span class="cpm-rn">[ر$1]</span>').replace(/\n/g, "<br>");
 function cpmMsg(m, i){
+  if (m.role === "agent") return agtMsgHTML(m, i);
   if (m.role === "user") return `<div class="cpm-m u"><span class="cpm-who">أنت</span><div>${esc(m.text)}</div></div>`;
   const tools = m.wait ? "" : `<div class="cpm-tl">${m.text && !m.err ? `<button type="button" class="btn btn-ghost" data-cpmcp="${i}">نسخ</button>` : ""}${m.fallback ? `<button type="button" class="btn btn-ghost" data-cpmop="${i}">نسخ وفتح Copilot (بديل غير متكامل)</button><button type="button" class="btn btn-ghost" data-cpmloc>المساعد المحلي</button>` : ""}</div>`;
-  return `<div class="cpm-m a${m.err ? " err" : ""}"><span class="cpm-who">${ei("spark")}مساعد إنجاز الذكي${m.act === "draft" ? ` <span class="cpm-tag">مسودة — تحتاج مراجعة</span>` : ""}</span>
+  let h = `<div class="cpm-m a${m.err ? " err" : ""}"><span class="cpm-who">${ei("spark")}مساعد إنجاز الذكي${m.act === "draft" ? ` <span class="cpm-tag">مسودة — تحتاج مراجعة</span>` : ""}</span>
     <div class="cpm-t">${m.wait && !m.text ? `<span class="cpm-dots" aria-label="جارٍ الرد"><i></i><i></i><i></i></span>` : cpmEsc(m.text)}</div>
     ${m.note ? `<p class="cpm-note">${esc(m.note)}</p>` : ""}
     ${m.refs?.length ? `<div class="cpm-refs"><b>من سجلات إنجاز:</b>${m.refs.map(r => `<button type="button" class="cpm-ref" data-cpmref="${i}:${r.n}">ر${r.n} · ${esc(r.label)}</button>`).join("")}</div>` : ""}
-    ${m.cites?.length ? `<div class="cpm-refs"><b>مصادر Microsoft 365:</b>${m.cites.map(c => `<a class="cpm-ref" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.title || "مصدر")}</a>`).join("")}</div>` : ""}${tools}</div>`; }
+    ${m.cites?.length ? `<div class="cpm-refs"><b>مصادر Microsoft 365:</b>${m.cites.map(c => `<a class="cpm-ref" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.title || "مصدر")}</a>`).join("")}</div>` : ""}${tools}</div>`;
+  if (m.fallback) h = h.replace('<button type="button" class="btn btn-ghost" data-cpmop=', `<button type="button" class="btn btn-primary" data-agtask="${i}">افتح في ${esc(agtTarget())}</button><button type="button" class="btn btn-ghost" data-cpmop=`);
+  return h; }
 function cpmStatusChip(){ const on = !!MS.account; return `<button type="button" class="cpm-chip ${CPM.dataOn ? "ok" : "off"}" data-cpmst title="حالة تكامل Copilot">${on ? "متصل" : "غير متصل"} · ${CPM.dataOn ? "البيانات مفعّلة" : "سياق وصفي فقط"}</button>`; }
 function cpmChatHTML(){ const rec = cpmRecord(), sug = CPM_SUG[S.view] || CPM_SUG._, hasRec = rec.rows.length > 0;
   return `<div class="cpm-bar">${cpmStatusChip()}${CPM.chat.length ? `<button type="button" class="btn btn-ghost" data-cpmnew>محادثة جديدة</button>${S.canWrite ? `<button type="button" class="btn btn-ghost" data-cpmexp>تصدير</button>` : ""}` : ""}</div>
@@ -252,7 +255,7 @@ axPaint = function(){ const p = $("#ax-panel"); if (!p) return;
     <div class="ax-ctx"><span>الشاشة: <b>${esc(c.title)}</b></span><span>السجل: <b>${esc(cpmTx() ? "معاملة " + (cpmTx().no || cpmTx().ref) : axCtxLine(c))}</b></span></div>
     ${CPM.pane === "status" ? cpmStatusHTML() : cpmChatHTML()}`;
   const i = $("#cpm-q"); if (i) i.value = q; p.scrollTop = CPM.pane === "chat" && CPM.chat.length ? p.scrollHeight : 0; };
-async function cpmOpen(){ await cpmFlag(); if (msReady() && !MS.app) { try { await msInit(); } catch (e) { logErr("add254:255", e); } } cpmPaint(); }
+async function cpmOpen(){ await agtCfg(); await cpmFlag(); if (msReady() && !MS.app) { try { await msInit(); } catch (e) { logErr("add254:255", e); } } cpmPaint(); }
 
 document.addEventListener("click", ev => {
   const t = ev.target.closest("[data-cpmtab],[data-cpmst],[data-cpmback],[data-cpmprobe],[data-cpmflag],[data-cpmconsent],[data-cpmin],[data-cpmnew],[data-cpmexp],[data-cpmstop],[data-cpmsug],[data-cpmact],[data-cpmcp],[data-cpmop],[data-cpmloc],[data-cpmref],[data-cpmfile],[data-cpmfx],[data-cpmadd]"); if (!t) return;

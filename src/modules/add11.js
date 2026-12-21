@@ -422,7 +422,9 @@ function vWeekly(){
     <div class="sr-h"><div><b>وزارة الشؤون الإسلامية</b><span>${DEPT}</span></div><div style="text-align:end"><h2>الجدول الأسبوعي للأنشطة${S.f.wkc ? "، " + esc(S.f.wkc) : ""}${S.f.wkg ? "، محافظة " + esc(S.f.wkg) : ""}</h2><span>من الأحد ${fmt(isoOf(s))} إلى السبت ${fmt(isoOf(e))} م</span></div></div>
     ${W.map(x => `<div class="wk-day"><div class="wk-dh"><b>${DAYS[x.d.getDay()]}</b><span class="num">${fmt(x.iso)}</span><span class="chip">${x.L.length}</span></div>
       ${x.L.length ? `<div class="table-wrap"><table class="tbl sr-tbl"><thead><tr><th>#</th><th>الوقت</th><th>الجالية</th><th>المسجد</th><th>المنطقة</th><th>المحاضر</th><th>النوع</th></tr></thead><tbody>${x.L.map(a => `<tr data-open="act:${a.id}"><td class="num">${a.n}</td><td>${esc(a.time || "")}</td><td>${esc(a.comm || "")}</td><td>${esc(a.mosName)}</td><td>${esc(a.area)}</td><td>${esc(a.lect || "")}</td><td>${esc(a.type)}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty s">لا توجد أنشطة</div>`}</div>`).join("")}
-  </div></div>`;
+  </div></div>`.replace(/<tr data-open="act:([^"]+)">([\s\S]*?)<\/td><\/tr>/g, (m, id, inner) => { const e = S.byId?.get(id); if (!e || e.grp !== "past") return m;
+    /* الشارة في عمود الرقم (يبقى ظاهرًا على الجوال)، وتأكيد التنفيذ في آخر عمود */
+    return `<tr data-open="act:${id}" data-avg="past">${inner.replace(/^(<td class="num">[^<]*)<\/td>/, `$1<span class="av-b av-bn">${esc(e.st === "مكتمل" ? "مكتمل" : "منتهٍ")}</span></td>`)} ${avExecChip(e)}</td></tr>`; });
 }
 function weekText(){
   const W = weekRows();

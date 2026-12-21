@@ -77,7 +77,7 @@ function txDetailHTML(){
   const tl = !T ? `<div class="tx-empty">جارٍ تحميل الخط الزمني…</div>` : T.err ? `<div class="tx-empty">تعذّر تحميل الخط الزمني</div>` : !ev.length ? `<div class="tx-empty">لا أحداث مسجلة</div>`
     : `<ol class="tx-tl">${ev.map(e => { const w = e.who ? txOwner(e.who) : "", tag = e.tok ? "button" : "div";
         return `<li class="${e.future ? "fut" : ""}"><${tag}${e.tok ? ` type="button" data-txdo="${esc(e.tok)}"` : ""} class="tx-ev"><span class="tx-evd num">${esc(txWhen(e.at))}${e.future ? ` <em>قادم</em>` : ""}</span><b>${txTx(e.title)}</b>${e.detail ? `<span class="tx-evx">${txTx(e.detail)}</span>` : ""}<span class="tx-evs"><span class="chip">${esc(e.src)}</span>${w ? `<span>${esc(w)}</span>` : ""}</span></${tag}></li>`; }).join("")}</ol>`;
-  return `<article class="tx-d" aria-label="تفاصيل المعاملة">
+  const html = `<article class="tx-d" aria-label="تفاصيل المعاملة">
     <button type="button" class="btn btn-ghost tx-back" data-txback>‹ رجوع إلى القائمة</button>
     <header class="tx-dh"><div class="tx-dk"><span class="tx-kind">${esc(r.kind)}</span>${txNo(r.no)}<span class="chip ${txTone(r)}">${esc(r.status)}</span>${r.late > 0 ? `<span class="chip bad">متأخرة ${arCount(r.late, "يوم", { acc:1 })}</span>` : ""}</div>
       <h3>${txTx(r.subj || r.kind)}</h3>${r.party ? `<div class="tx-dp">${txTx(r.party)}</div>` : ""}</header>
@@ -87,7 +87,14 @@ function txDetailHTML(){
       <div class="tx-acts">${act}${open2}${open3}</div></section>
     <section class="tx-sec"><h4>الكيانات المرتبطة <span class="num">${conf.length}</span></h4>${conf.length ? `<div class="tx-links">${conf.map(txLinkBtn).join("")}</div>` : `<div class="tx-none">لا ربط مؤكد في البيانات</div>`}
       ${sug.length ? `<h5>ربط مقترح <span class="tx-hint">تخمين من النص، غير محفوظ ولا يُعتمد قبل التحقق</span></h5><div class="tx-links">${sug.map(txLinkBtn).join("")}</div>` : ""}</section>
-    <section class="tx-sec"><h4>الخط الزمني <span class="num">${ev.length || ""}</span></h4>${tl}</section></article>`; }
+    <section class="tx-sec"><h4>الخط الزمني <span class="num">${ev.length || ""}</span></h4>${tl}</section></article>`;
+  { const k = alertKey(r, "tx"), t = r.open ? akTags(k, "tx") : "", st = r.open ? alertState(k) : null;
+    const rd = st?.radar && st.radar.st !== "open" ? `<span class="chip">${st.radar.st === "snoozed" ? "مؤجلة في الرادار" : "مغلقة في الرادار"}</span>` : "";
+    let o2 = html.replace(/(<\/header>)/, `${t || rd ? `<div class="tx-akd">${t}${rd}</div>` : ""}$1`).replace(/(<section class="tx-sec">)/, txAcBox(r) + "$1");
+    /* التاريخية: الزر الأساسي ينقل لنموذج الإغلاق، والخطوة الأصلية (مثل إصدار التصريح) زر ثانوي بعد التحقق */
+    if (r.cls === "hist" && r.next_tok && txCanClose()) o2 = o2.replace(/<button type="button" class="btn btn-primary" data-txdo="([^"]*)">[^<]*<\/button>/,
+      (m, tok) => `<button type="button" class="btn btn-primary" data-txfocus>مراجعة وإغلاق إداري</button><button type="button" class="btn btn-ghost" data-txdo="${tok}">${/^pact:/.test(r.next_tok) ? "إصدار التصريح بعد التحقق" : "فتح الخطوة الأصلية"}</button>`);
+    return o2; } }
 
 /* ---------- الصفحة ---------- */
 TITLES.txc = "مركز المعاملات";

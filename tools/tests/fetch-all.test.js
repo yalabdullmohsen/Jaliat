@@ -110,9 +110,9 @@ test("DATA-07: اعتماد الكشف عبر دالة الخادم reward_appro
 });
 
 test("قرار المالك: لا حذف مباشر لسجل خطبة من الواجهة؛ طلب إلغاء بسبب يعتمده المدير", () => {
-  const t = fs.readFileSync(path.join(__dirname, "../../src/modules/add214.js"), "utf8");
+  const t = fs.readFileSync(path.join(__dirname, "../../src/modules/add214.js"), "utf8") + fs.readFileSync(path.join(__dirname, "../../src/modules/add9.js"), "utf8");
   assert.match(t, /sermon_correction_request/); assert.match(t, /sermon_correction_decide/);
-  assert.match(t, /srSet = async function/); assert.match(t, /srUnAuto = async function/);
+  assert.match(t, /async function srSet/); assert.match(t, /srUnAuto = async function/);
   assert.doesNotMatch(t, /from\("sermons"\)\.delete\(/);
   const b = fs.readFileSync(path.join(__dirname, "../../src/build.py"), "utf8"); assert.ok(b.indexOf("add214.js") > b.indexOf("add9.js"));
 });

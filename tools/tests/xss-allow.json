@@ -61,6 +61,7 @@
    "r": 2
   },
   "src/modules/add11.js": {
+   "avExecChip(e)": 1,
    "cv": 1,
    "dis()": 1,
    "fld(\"rq-comm\", \"الجالية\", sel(\"rq-comm\", commNames, d.comm))": 1,
@@ -74,6 +75,7 @@
    "fld(\"rq-s\", \"من\", `<input class=\"f\" type=\"date\" id=\"rq-s\" value=\"${esc(d.start || \"\")}\">`)": 1,
    "fld(\"rq-st\", \"الحالة\", sel(\"rq-st\", RQ_ST, r.status))": 1,
    "fld(\"rq-subj\", \"الموضوع\", `<input class=\"f\" id=\"rq-subj\" value=\"${esc(d.subj || \"\")}\">`)": 1,
+   "inner.replace(/^(<td class=\"num\">[^<]*)<\\/td>/, `$1<span class=\"av-b av-bn\">${esc(e.st === \"مكتمل\" ? \"مكتمل\" : \"منتهٍ\")}</span></td>`)": 1,
    "jlFri() ? tbl([\"الأنشطة الجارية\", \"أنشطة جديدة\", \"موافقات جديدة\", \"طلبات واردة\", \"خطب الجمعة المسجلة\"], [[act.length, nw.length, docs.length, reqs.length, serm.filter(r => r.who !== \"none\").length]]) : tbl([\"الأنشطة الجارية\", \"أنشطة جديدة\", \"موافقات جديدة\", \"طلبات واردة\"], [[act.length, nw.length, docs.length, reqs.length]])": 1,
    "lastRun(e)": 1,
    "ph || \"—\"": 1,
@@ -149,6 +151,7 @@
    "S.f.tkp ? `<h3 style=\"margin:18px 0 8px\">إنجازات ${esc(pname(S.f.tkp))}</h3>` + achList(S.tasks.filter(t => t.assignee === S.f.tkp && t.status === \"منجزة\" && (!ym || (t.done_at || \"\").startsWith(ym))), true) : `<p class=\"hint\">اضغط على اسم الموظف لعرض سجل إنجازه.</p>`": 1,
    "achList(sh, true, true)": 1,
    "addDays(TODAY, 3)": 1,
+   "cm ? coPhones(cm) : `<div class=\"pn-co none\">لا يوجد رقم منسق لهذه الجالية</div>`": 1,
    "fld(\"cf-due\", \"الموعد\", `<input class=\"f\" type=\"date\" id=\"cf-due\" value=\"${addDays(TODAY, 3)}\">`)": 1,
    "fld(\"cf-who\", \"إسناد إلى\", `<select class=\"f\" id=\"cf-who\">${people.map(p => `<option value=\"${p.id}\">${esc(p.name || p.username)}</option>`).join(\"\")}</select>`)": 1,
    "fld(\"tk-det\", \"التفاصيل\", `<textarea class=\"f\" id=\"tk-det\" rows=\"3\"${ro}>${esc(t?.details || preset?.details || \"\")}</textarea>`)": 1,
@@ -204,8 +207,10 @@
   },
   "src/modules/add17.js": {
    "((sd) => `${DAYS[dOf(sd).getDay()]} ${fmt(sd)}، ${esc(H.format(dOf(sd)))}`)(d.date || p.issued_at.slice(0, 10))": 1,
-   "arStatus(st)": 2,
-   "c": 2,
+   "L.length && canPermit() ? psBar() : \"\"": 1,
+   "action": 1,
+   "arStatus(st)": 1,
+   "c": 1,
    "d": 2,
    "fld(\"p-date\", \"تاريخ الدرس\", `<input class=\"f\" type=\"date\" id=\"p-date\" value=\"${esc(d.date)}\">`)": 1,
    "fld(\"p-dur\", \"مدة التصريح\", `<select class=\"f\" id=\"p-dur\">${DUR.map(([k, l]) => `<option value=\"${k}\"${k === d.dur ? \" selected\" : \"\"}>${l}</option>`).join(\"\")}</select>`)": 1,
@@ -228,16 +233,13 @@
    "permitKind(p).noun": 3,
    "permitKind(p).title": 1,
    "permitKind(p).verb": 1,
-   "qr": 1,
+   "permitListRow(p)": 1,
+   "permitOpenButton(p)": 1,
+   "permitSelection(p)": 1,
    "s": 1,
    "sc": 1,
    "st": 1,
-   "t": 1,
-   "permitOpenButton(p)": 1,
-   "action": 1,
-   "permitSelection(p)": 1,
-   "permitListRow(p)": 1,
-   "L.length && canPermit() ? psBar() : \"\"": 1
+   "t": 1
   },
   "src/modules/add173.js": {
    "aiBriefCard()": 1,
@@ -515,7 +517,7 @@
   },
   "src/modules/add219.js": {
    "avBadge(e)": 1,
-   "avExecChip(e)": 2,
+   "avExecChip(e)": 1,
    "b(\"\", \"الكل\")": 1,
    "b(\"active\", \"الحالية والقادمة\")": 1,
    "b(\"next\", \"القادمة\", \"gold\")": 1,
@@ -525,7 +527,6 @@
    "cls ? \" \" + cls : \"\"": 1,
    "cls": 1,
    "inner": 1,
-   "inner.replace(/^(<td class=\"num\">[^<]*)<\\/td>/, `$1<span class=\"av-b av-bn\">${esc(e.st === \"مكتمل\" ? \"مكتمل\" : \"منتهٍ\")}</span></td>`)": 1,
    "key": 1,
    "n(k)": 1,
    "opts(AV_OPTS, cur, \"كل الحالات\")": 1,
@@ -599,8 +600,11 @@
    "open2": 1,
    "open3": 1,
    "r.natt || 0": 1,
+   "rd": 1,
+   "t": 1,
    "tag": 2,
    "tl": 1,
+   "tok": 1,
    "txDetailHTML()": 1,
    "txFilters()": 1,
    "txListHTML()": 1,
@@ -626,8 +630,10 @@
   },
   "src/modules/add230.js": {
    "brief": 1,
+   "cl": 1,
    "crit == null ? \"\" : kp(crit, \"حالة حرجة في الرادار\", \"radar\", crit ? \"bad\" : \"\")": 1,
    "go": 1,
+   "inner.replace(/(<b>[\\s\\S]*?<\\/b>)/, `$1${akTags(x._ak, \"home\")}`)": 1,
    "kp(docs, \"موافقة تنتهي خلال 14 يومًا\", \"docs\", docs ? \"warn\" : \"\")": 1,
    "kp(late.length, \"مهمة متأخرة\", \"tasks\", late.length ? \"bad\" : \"\")": 1,
    "kp(open.length, \"مهمة مفتوحة\", \"tasks\")": 1,
@@ -746,22 +752,19 @@
    "a1": 1,
    "a2": 1,
    "attr": 1,
-   "cl": 3,
+   "cl": 2,
    "inner": 1,
-   "inner.replace(/(<b>[\\s\\S]*?<\\/b>)/, `$1${akTags(x._ak, \"home\")}`)": 1,
    "inner.replace(/(<span class=\"ib-kind\">[\\s\\S]*?<\\/span>)/, `$1${akTags(x._ak, \"inbox\")}`)": 1,
    "inner.replace(/(<span class=\"ob-kind\">[\\s\\S]*?<\\/span>)/, `$1${akTags(x._ak, \"oblig\")}`)": 1,
    "l": 1,
    "n(k)": 1,
    "r.cls": 1,
-   "rd": 1,
    "ref": 1,
    "rest": 1,
    "s": 1,
    "sm || \"\"": 1,
    "t ? inner.replace(/(<span class=\"tx-subj\">)/, `<span class=\"tx-akr\">${t}</span>$1`) : inner": 1,
-   "t": 2,
-   "tok": 1
+   "t": 1
   },
   "src/modules/add246.js": {
    "c": 1,
@@ -1049,6 +1052,9 @@
   "src/modules/add350.js": {
    "tabs": 1
   },
+  "src/modules/add358.js": {
+   "permitOpenButton(p)": 1
+  },
   "src/modules/add37.js": {
    "fld(\"wn-c\", \"المنسق\", `<select class=\"f\" id=\"wn-c\">${L.sure ? \"\" : `<option value=\"\" selected>— اختر المنسق (لم يتضح من الكتاب) —</option>`}${L.map((c, i) => `<option value=\"${i}\"${L.sure && !i ? \" selected\" : \"\"}>${i < L.hit ? \"\" : \"\"}${esc(c.name)}، ${esc(c.comm || c.lang || \"\")}${c.role && c.role !== \"منسق\" ? \" (\" + esc(c.role) + \")\" : \"\"}</option>`).join(\"\")}</select>`)": 1,
    "fld(\"wn-t\", \"نص الرسالة\", `<textarea class=\"f\" id=\"wn-t\" rows=\"9\">${esc(wqMsg(w, oc, L.sure ? L[0] : null))}</textarea>`)": 1,
@@ -1176,6 +1182,10 @@
   "src/modules/add50.js": {
    "txt": 1
   },
+  "src/modules/add51.js": {
+   "IDEA_BTN(\"btn-primary\")": 1,
+   "navRole()": 1
+  },
   "src/modules/add53.js": {
    "fld(\"p-pray\", \"الوقت\", `<select class=\"f\" id=\"p-pray\">${PRAYERS.map(p => `<option${p === cur ? \" selected\" : \"\"}>${p}</option>`).join(\"\")}</select>`)": 1,
    "p": 1
@@ -1301,7 +1311,6 @@
   "src/modules/add73.js": {
    "apBadge(e, c)": 1,
    "cls": 1,
-   "cm ? coPhones(cm) : `<div class=\"pn-co none\">لا يوجد رقم منسق لهذه الجالية</div>`": 1,
    "coPhones(cm)": 1,
    "fld(\"ce-g\", \"المجموعة\", `<select class=\"f\" id=\"ce-g\">${groups.map(g => `<option${g === c.group ? \" selected\" : \"\"}>${esc(g)}</option>`).join(\"\")}<option value=\"__new\">مجموعة جديدة…</option></select>`)": 1,
    "fld(\"ce-gn\", \"اسم المجموعة الجديدة\", `<input class=\"f\" id=\"ce-gn\">`)": 1,
@@ -1382,9 +1391,6 @@
    "dpBars(kinds.map(k => [k, L.filter(x => x.kind === k).length]))": 1,
    "m.ontime === null ? \"—\" : m.ontime + \"٪\"": 1
   },
-  "src/modules/add85.js": {
-   "m": 1
-  },
   "src/modules/add87.js": {
    "S.admin ? col(\"pm-others\", \"تصاريح غيري هذا الشهر\", \"باسم من أصدرها\", W.permOthers.map(p => ({ t:permLine(p), s:`أصدره ${pname(p.issued_by)} · ${dAr(p.issued_at)}`, a:`data-permit=\"${esc(p.id)}\"` })), \"لا تصاريح من غيرك هذا الشهر\") : \"\"": 1,
    "[\"يناير\",\"فبراير\",\"مارس\",\"أبريل\",\"مايو\",\"يونيو\",\"يوليو\",\"أغسطس\",\"سبتمبر\",\"أكتوبر\",\"نوفمبر\",\"ديسمبر\"][+mo - 1]": 1,
@@ -1410,10 +1416,6 @@
    "x.a": 1
   },
   "src/modules/add9.js": {
-   "srAudioBadge(fri, id, \"approved\", s)": 1,
-   "srAudioBadge(fri, id, \"pri\", sub)": 1,
-   "srAudioBadge(fri, id, \"bak\", sub)": 1,
-   "srSubOption(fri, id)": 1,
    "a": 1,
    "b": 1,
    "c === \"t1\" ? \"t1\" : c": 1,
@@ -1422,13 +1424,16 @@
    "fld(\"sr-rate\", \"قيمة الخطبة الواحدة (دينار كويتي)\", `<input class=\"f\" id=\"sr-rate\" type=\"number\" step=\"0.001\" min=\"0\" dir=\"ltr\" value=\"${SR.rate || \"\"}\">`, \"تُطبّق على الخطب الجديدة وعلى الخطب المسجلة بدون قيمة.\")": 1,
    "l": 1,
    "opts(GOVS, SR.gov, \"كل المحافظات\")": 1,
+   "srAudioBadge(fri, id, \"approved\", s)": 1,
+   "srAudioBadge(fri, id, \"bak\", sub)": 1,
+   "srAudioBadge(fri, id, \"pri\", sub)": 1,
+   "srSubOption(fri, id)": 1,
    "w ? w[1] : \"\"": 1,
    "w ? w[2] + \" \" + w[0] : \"—\"": 1
   },
   "src/modules/add91.js": {
    "cls": 1,
-   "fail.map(esc).join(\"<br>\")": 1,
-   "navRole()": 1
+   "fail.map(esc).join(\"<br>\")": 1
   },
   "src/modules/add92.js": {
    "t": 1,
@@ -1479,7 +1484,6 @@
    "n / mx * 100": 1
   },
   "src/modules/add99.js": {
-   "IDEA_BTN(\"btn-primary\")": 1,
    "cls": 1
   },
   "src/base/index.html": {
@@ -1545,23 +1549,18 @@
    "opts(WEEK.map(d => [String(d), DAYS[d]]), f.cday, \"كل الأيام\")": 1,
    "opts([\"عالية\",\"متوسطة\",\"منخفضة\"], n.prio)": 1,
    "opts([\"مفتوحة\",\"قيد المتابعة\",\"مغلقة\"], n.status)": 1,
-   "opts([[\"open\",\"المفتوحة\"],[\"مغلقة\",\"المغلقة\"]], f.nst, \"كل الملاحظات\")": 1,
+   "opts([[\"open\",\"غير المغلقة\"],[\"مفتوحة\",\"المفتوحة\"],[\"قيد المتابعة\",\"قيد المتابعة\"],[\"مغلقة\",\"المغلقة\"]], f.nst, \"كل الملاحظات\")": 1,
    "opts(commNames, a.comm, \"اختر الجالية\")": 1,
    "opts(commNames, k.comm, \"اختر\")": 1,
    "opts(commNames, n.comm, \"عامة\")": 1,
    "opts(t, it[k], \"اختر\")": 1,
    "p/max*100": 1,
-   "pc[n.prio]||\"\"": 1,
    "r": 1,
    "s": 2,
    "s.cf": 2,
    "s.kh": 1,
    "s.run": 1,
-   "t": 2,
-   "opts([[\"open\",\"غير المغلقة\"],[\"مفتوحة\",\"المفتوحة\"],[\"قيد المتابعة\",\"قيد المتابعة\"],[\"مغلقة\",\"المغلقة\"]], f.nst, \"كل الملاحظات\")": 1
-  },
-  "src/modules/add358.js": {
-   "permitOpenButton(p)": 1
+   "t": 2
   }
  }
 }

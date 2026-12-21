@@ -8,6 +8,7 @@ function grantsPanel(){
   if (mine.length) h += `<div class="panel"><div class="panel-h"><h3>تفويضات بانتظارك (${mine.length})</h3><span class="s">صلاحية إصدار هذه التصاريح فقط</span></div><div class="panel-b wq-list">${mine.map(g => row(g, `<span class="s">من ${esc(pname(g.granted_by))} · حتى ${fmt(g.expires)}</span><button type="button" class="btn btn-primary" data-pguse="${g.id}">إصدار التصريح</button>`)).join("")}</div></div>`;
   const others = open.filter(g => g.grantee !== S.me?.id);
   if (others.length) h += `<div class="panel"><div class="panel-h"><h3>تفويضات لم تُنفَّذ بعد (${others.length})</h3></div><div class="panel-b wq-list">${others.map(g => row(g, `<span class="chip t2">${esc(pname(g.grantee))}</span><span class="s">حتى ${fmt(g.expires)}</span><button type="button" class="btn btn-ghost bad-t" data-pgrevoke="${g.id}">سحب التفويض</button>`)).join("")}</div></div>`;
+  if (S.admin) for (const g of S.grants.filter(gOpen).filter(g => g.grantee !== S.me?.id)) h = h.replace(`<button type="button" class="btn btn-ghost bad-t" data-pgrevoke="${g.id}">`, `<button type="button" class="btn btn-primary" data-pgself="${g.id}">إصدار بنفسي</button><button type="button" class="btn btn-ghost bad-t" data-pgrevoke="${g.id}">`);
   return h;
 }
 function grantForm(preset){

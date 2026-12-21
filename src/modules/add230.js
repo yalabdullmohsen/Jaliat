@@ -45,8 +45,10 @@ function wsDates(){ const L = [], E = S.E || [], until = TODAY;
 
 const wsItem = x => `<li class="ws-i ${x.k || ""}"><span class="ws-dot" aria-hidden="true"></span><span class="ws-tx"><b>${esc(x.t)}</b><span class="ws-s">${esc(x.s || "")}</span>${x.nx ? `<span class="ws-nx">${ei("chev")}${esc(x.nx)}</span>` : ""}</span><button type="button" class="btn ws-go" data-wsopen="${esc(x.open)}">${esc(x.l || "فتح")}</button></li>`;
 function wsCol(title, ic, L, empty, more){ const n = L.length;
-  return `<section class="ws-col" aria-label="${esc(title)}"><h4>${ei(ic)}<span>${esc(title)}</span><b class="num">${n}</b></h4>
-    ${n ? `<ul class="ws-l">${L.slice(0, WS_MAX).map(wsItem).join("")}</ul>${n > WS_MAX ? `<button type="button" class="lnk ws-more" data-wsopen="${more}">+ ${n - WS_MAX} أخرى</button>` : ""}` : `<div class="ws-e">${ei("check")}${esc(empty)}</div>`}</section>`; }
+  const h = `<section class="ws-col" aria-label="${esc(title)}"><h4>${ei(ic)}<span>${esc(title)}</span><b class="num">${n}</b></h4>
+    ${n ? `<ul class="ws-l">${L.slice(0, WS_MAX).map(wsItem).join("")}</ul>${n > WS_MAX ? `<button type="button" class="lnk ws-more" data-wsopen="${more}">+ ${n - WS_MAX} أخرى</button>` : ""}` : `<div class="ws-e">${ei("check")}${esc(empty)}</div>`}</section>`; let i = 0;
+  return h.replace(/<li class="ws-i([^"]*)">([\s\S]*?)<\/li>/g, (m, cl, inner) => { const x = (L || [])[i++]; if (!x || !x._ak) return m;
+    return `<li class="ws-i${cl}" data-ak="${esc(x._ak)}">${inner.replace(/(<b>[\s\S]*?<\/b>)/, `$1${akTags(x._ak, "home")}`)}</li>`; }); }
 function wsToday(){ if (!S.me) return "";
   const T = wsTasks(), A = wsActions(), D = wsDates(), urgent = T.filter(x => x.k === "bad").length + A.filter(x => x.k === "bad").length;
   const first = (S.me.name || S.me.username || "").trim().split(" ")[0];

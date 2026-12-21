@@ -505,7 +505,7 @@ function iaSetHTML(){ const cp = IA.cp, K = IA.kb;
     <dt>المعرفة</dt><dd>${esc(K ? (K.ver ? `الإصدار ${K.ver}` : "بلا إصدار منشور") + ` · ${arCount(K.secs.length, "قسم")}` : "لم تُحمّل بعد")}</dd>
     <dt>أدوات الخادم</dt><dd>${esc(IA.b11 ? "دوال المساعد (B11) مفعّلة" : "القراءات القائمة (دوال B11 غير مطبقة بعد)")}</dd></dl>
     <button type="button" class="btn btn-ghost" data-iacpset>إعدادات تكامل Copilot وحزمة المعرفة</button></div>`; }
-function iaPaint(){ const box = $("#ia-in"); if (!box) return; const c = iaCtx(), keep = $("#ia-q")?.value || "";
+function iaPaint(){ const box = $("#ia-in"); if (box) { const c = iaCtx(), keep = $("#ia-q")?.value || "";
   box.innerHTML = `<header class="ia-h">${IA_LOGO}<h2 id="ia-ttl">مساعد إنجاز</h2>
       <button type="button" class="ia-ib" data-ianew title="محادثة جديدة" aria-label="محادثة جديدة"><svg><use href="#i-plus"/></svg></button>
       <button type="button" class="ia-ib${IA.side === "hist" ? " on" : ""}" data-iaside="hist" title="السجل" aria-label="سجل المحادثات"><svg><use href="#i-log"/></svg></button>
@@ -519,7 +519,17 @@ function iaPaint(){ const box = $("#ia-in"); if (!box) return; const c = iaCtx()
       <textarea id="ia-q" class="ia-q" rows="1" placeholder="اسأل عن بيانات إنجاز أو الإجراءات…" aria-label="سؤالك لمساعد إنجاز" enterkeyhint="send">${esc(keep)}</textarea>
       ${iaVoiceOk() ? `<button type="button" class="ia-ib${IA.voice ? " on" : ""}" data-iamic title="إملاء صوتي" aria-label="إملاء صوتي"><svg><use href="#i-mic"/></svg></button>` : ""}
       <button type="submit" class="ia-send" aria-label="إرسال"${IA.busy ? " disabled" : ""}><svg><use href="#i-send"/></svg></button></div></form>`;
-  const b = $("#ia-body"); if (b && !IA.side) b.scrollTop = b.scrollHeight; iaGrow(); }
+  const b = $("#ia-body"); if (b && !IA.side) b.scrollTop = b.scrollHeight; iaGrow();
+  { const h = box.querySelector(".ia-h"), cx = box.querySelector(".ia-ctx"), t = box.querySelector("#ia-ttl");
+    if (h && cx && t && !h.querySelector(".ia-ht")) { const w = document.createElement("div"); w.className = "ia-ht"; t.replaceWith(w); w.append(t, cx); cx.insertAdjacentHTML("afterbegin", `<span class="ia-cxl">تسأل من:</span>`); }
+    const q = $("#ia-q"); if (q) q.placeholder = "اسأل أي شيء عن إنجاز…";
+    const f = box.querySelector(".ia-form"); if (f && !iaMobile() && !f.querySelector(".ia-kh")) f.insertAdjacentHTML("beforeend", `<p class="ia-kh">Enter للإرسال · Shift+Enter لسطر جديد · Ctrl+J لفتح المساعد وإغلاقه</p>`);
+    /* 8) الإجابة الطويلة تُعرض من أولها */
+    const b = $("#ia-body"); if (b && !IA.side && IA.msgs.length) { const us = b.querySelectorAll(".ia-u"), lu = us[us.length - 1], la = b.lastElementChild;
+      if (lu && la && la !== lu && la.offsetHeight > b.clientHeight * 0.55) b.scrollTop = Math.max(0, lu.offsetTop - b.offsetTop - 8); } } }
+  { const s = $("#ia .ia-send"); if (s && IA.busy) { s.disabled = false; s.classList.add("ia2-stop"); s.type = "button"; s.dataset.ia2stop = "1"; s.setAttribute("aria-label", "إيقاف"); s.innerHTML = IA2_IC.stop; }
+    const w = $("#ia .ia-wait span:last-child"); if (w) w.textContent = "أحلل بياناتك…"; }
+  ia4Chip(); if (!IA.msgs.length && !IA.side) { const b = $("#ia-body"); if (b) b.scrollTop = 0; } if (IA4.st === "ready") IA.msgs.forEach((m, i) => { if (m.ans?.ai && !m.ans.ai.done && !m.ans.ai.run) ia4Run(i); }); }
 function iaGrow(){ const t = $("#ia-q"); if (!t) return; t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 140) + "px"; }
 var iaAsk;
 /* تدقيق مختصر: نوع المسار والنية فقط، بلا نص السؤال (دالة B11 إن طُبّقت، وإلا عدّاد محلي) */

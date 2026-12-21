@@ -32,19 +32,14 @@ document.addEventListener("input", ev => { if (ev.target.closest?.("#p-sheikh,#p
 document.addEventListener("change", ev => { if (ev.target.closest?.("#p-sheikh,#p-lang,#p-mosque")) pfCoSync(); });
 
 /* المهمة المرتبطة بتفويض إصدار تصريح: رقم منسق الجالية ظاهر بجانب زر «إصدار التصريح الآن» */
-const _linkBtn73 = linkBtn;
 function grantComm(id){ const g = (S.grants || []).find(x => x.id === id), p = g?.preset || {}, sh = String(p.sheikh || "").trim();
   return S.byId?.get(p.act_id)?.comm || (sh && S.E.find(e => e.lect && e.lect.split(" / ").includes(sh))?.comm) || p.lang || ""; }
-linkBtn = function(l){ const [k, id] = String(l).replace(/^#/, "").split(":"), b = _linkBtn73(l); if (k !== "pgrant") return b;
-  const cm = grantComm(id); return b + `<div class="fld pf-co-t"><label>${cm ? "منسق الجالية: " + esc(cm) : "منسق الجالية"}</label>${cm ? coPhones(cm) : `<div class="pn-co none">لا يوجد رقم منسق لهذه الجالية</div>`}</div>`; };
 
 /* تفويض انتهى أو سُحب أو صدر تصريحه: مهمته تختفي من مهام الفريق ومن مهام الموظف (وتُلغى في القاعدة عند المدير). المنجزة تبقى في سجل الإنجاز */
 const tkDead = t => { if (!t || !TK_OPEN.includes(t.status)) return false; const m = /^#?pgrant:(.+)$/.exec(t.link || ""); if (!m) return false; const g = (S.grants || []).find(x => x.id === m[1]); return !!g && !gOpen(g); };
 function tkPrune(){ const dead = (S.tasks || []).filter(tkDead); if (!dead.length) return;
   S.tasks = S.tasks.filter(t => !dead.includes(t));
   if (S.admin) dead.forEach(async t => { const r = await sb.from("tasks").update({ status:"ملغاة" }).eq("id", t.id); if (r?.error) console.warn("tkPrune", r.error.message); }); }
-const _loadTasks73 = loadTasks;
-loadTasks = async function(){ await _loadTasks73(); tkPrune(); };
 const _vTasks73 = vTasks;
 vTasks = function(){ tkPrune(); return _vTasks73(); };
 
@@ -87,7 +82,11 @@ function cmEditForm(name){ const c = S.comms.find(x => x.name === name); if (!c)
     ${fld("ce-g", "المجموعة", `<select class="f" id="ce-g">${groups.map(g => `<option${g === c.group ? " selected" : ""}>${esc(g)}</option>`).join("")}<option value="__new">مجموعة جديدة…</option></select>`)}
     <div id="ce-gn-w" hidden>${fld("ce-gn", "اسم المجموعة الجديدة", `<input class="f" id="ce-gn">`)}</div>
     ${fld("ce-l", "اللغة", `<input class="f" id="ce-l" value="${esc(c.lang || "")}">`)}`,
-    `<button class="btn btn-primary" data-cesave>حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>`); }
+    `<button class="btn btn-primary" data-cesave>حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>`);
+  if (S.form?.kind !== "cmedit") return;
+  const chk = $(".drawer-b .check"); if (chk) chk.innerHTML = `<b>تغيير الاسم يشمل كل الأنشطة والكتب والتصاريح والحسابات</b><span>يُحدَّث الاسم في كل مكان تلقائيًا. تقدر أيضًا تغيّر اللغة والمجموعة.</span>`;
+  $(".drawer-b")?.insertAdjacentHTML("afterbegin", fld("ce-n", "اسم الجالية", `<input class="f" id="ce-n" value="${esc(name)}">`));
+  $(".drawer-f")?.insertAdjacentHTML("beforeend", `<span style="margin-inline-start:auto"><button class="btn btn-danger" data-cmdrop="${esc(name)}">إلغاء الجالية</button></span>`); }
 async function cmEditSave(btn){ const c = S.comms.find(x => x.name === S.form?.name); if (!c) return; const g0 = $("#ce-g").value, grp = g0 === "__new" ? $("#ce-gn").value.trim() : g0, lang = $("#ce-l").value.trim();
   if (!grp || !lang) return toast("اكتب المجموعة واللغة"); btn.disabled = true;
   const C = S.comms.map(x => x.name === c.name ? { ...x, group:grp, lang } : x), K = S.coords.map(x => x.comm === c.name ? { ...x, lang } : x);

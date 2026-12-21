@@ -76,13 +76,19 @@ function cpxRender(){
     ${CPX.list.map((x, i) => { const [t, s, c] = describe(x.a); return `<div class="cpx-i ${x.st || ""}"><span class="chip ${c}">${esc(t)}</span><span class="s">${esc(s)}</span>${x.msg ? `<span class="${x.st === "err" ? "err" : "ok-t"}">${esc(x.msg)}</span>` : ""}${!x.st ? `<button type="button" class="btn" data-cpxrun="${i}">تنفيذ</button>` : ""}</div>`; }).join("")}
     <div class="br-acts">${CPX.list.some(x => !x.st) ? `<button type="button" class="btn btn-primary" data-cpxall>تنفيذ الكل</button><button type="button" class="btn" data-cpxno>تجاهل</button>` : `<button type="button" class="btn" data-cpxno>إغلاق</button>`}</div>
     <label class="pv-t"><input type="checkbox" id="cpx-auto"${CPX.auto ? " checked" : ""}> نفّذ أوامر Copilot تلقائيًا (ما عدا الحذف)</label></div>`;
+  box.querySelector("#cpx-auto")?.closest("label")?.remove();
+  const b = box.querySelector(".cpx > b"); if (b && !box.querySelector(".cpx-safe")) b.insertAdjacentHTML("afterend", `<p class="cpx-safe">راجع كل أمر قبل تنفيذه. لا يُنفَّذ شيء تلقائيًا، ويُنفَّذ بصلاحياتك على الخادم. الحذف وتسجيل الخطب وتعديل الخطباء من شاشاتها فقط.</p>`);
+  CPX.list.forEach((x, k) => { if (!x.st && CPX_BLOCK[x.a?.op]) { const r = box.querySelector(`[data-cpxrun="${k}"]`); if (r) { r.disabled = true; r.textContent = "من شاشته فقط"; } } });
 }
 async function cpxRun(i){
   const x = CPX.list[i]; if (!x || x.st) return;
   try { x.msg = await runAction(x.a); x.st = "done"; } catch (e) { x.msg = e?.message || "تعذّر التنفيذ"; x.st = "err"; if (e?.code) writeFail(e); }
   cpxRender();
 }
-async function cpxAll(skipDelete){ for (let i = 0; i < CPX.list.length; i++) if (!CPX.list[i].st && !(skipDelete && CPX.list[i].a.op === "delete_act")) await cpxRun(i); const n = CPX.list.filter(x => x.st === "done").length; if (n) toast(`نُفّذ ${n} تغيير بأمر Copilot`); }
+async function cpxAll(){ const nx = CPX.list.filter(x => !x.st && !CPX_BLOCK[x.a?.op]).length; if (!nx) return toast("لا أوامر قابلة للتنفيذ هنا");
+  if (!(await uiConfirm(`تنفيذ الأوامر (${nx}) من رد Copilot بصلاحياتك؟ راجعتها كلها؟`))) return;
+  CPX.list.forEach(x => { if (!x.st && CPX_BLOCK[x.a?.op]) { x.st = "err"; x.msg = `${CPX_BLOCK[x.a.op]} من شاشته فقط`; } });
+  for (let i = 0; i < CPX.list.length; i++) if (!CPX.list[i].st && CPX.list[i].a.op !== "delete_act") await cpxRun(i); const n = CPX.list.filter(x => x.st === "done").length; if (n) toast(`نُفّذ ${n} تغيير بأمر Copilot`); }
 window.addEventListener("message", e => {
   if (!/^https:\/\/m365\.cloud\.microsoft$/.test(e.origin) || e.data?.type !== "jaliyat-reply") return;
   const acts = findActions(String(e.data.text || "")); if (!acts.length) return;

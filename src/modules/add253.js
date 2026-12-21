@@ -40,8 +40,6 @@ const uiConfirm = (msg, o = {}) => uiDialog({ ...o, msg }).then(v => v === "ok")
 const XP = { draft:null };
 const N_ISSUE = { one:"مشكلة واحدة", two:"مشكلتان", few:"مشكلات", many:"مشكلة", f:1 }, N_FRI = { one:"جمعة واحدة", two:"جمعتان", few:"جُمع", many:"جمعة", f:1 };
 /* تتبع اكتمال جلب سجلات الخطب (srLoad لا يحفظ complete) */
-const _sbAll253 = sbAll;
-sbAll = async function(table, opt){ const r = await _sbAll253(table, opt); if (table === "sermons") SR.complete = !r.error && r.complete !== false; return r; };
 const xpUnresolved = s => !s || /غير محسوم|لم يُستورد|يحتاج/.test(String(s));
 /* يعيد قائمة المشكلات [{t, d}] لشهر ym؛ kind: "rh" (كشوف البنوك المعتمدة) أو "sr" (كشف الشهر الحي) */
 async function xpCheck(kind, ym){

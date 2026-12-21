@@ -77,8 +77,6 @@ let palT = 0;
 
 if (PAL.direct === undefined) PAL.direct = null;
 /* ترتيب المباشر أولًا في القائمة */
-const _palRun97 = palRun;
-palRun = function(i){ if (PAL.q) palRemember(PAL.q); return _palRun97(i); };
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-palq]"); if (!b || !PAL.open) return; ev.stopPropagation(); const inp = $("#pal-q"); inp.value = b.dataset.palq; palRender(inp.value); inp.focus(); }, true);
 /* Enter قبل انتهاء المهلة: يحسب النتائج فورًا ثم يفتح */
 document.addEventListener("keydown", ev => { if (!PAL.open || ev.key !== "Enter" || ev.isComposing) return; const inp = $("#pal-q"); if (inp && inp.value !== (PAL.q ?? "")) { clearTimeout(palT); PAL.items = palSearch(inp.value); PAL.q = inp.value; PAL.sel = 0; } }, true);

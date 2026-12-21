@@ -3,8 +3,12 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path");
 const src = fs.readFileSync(path.join(__dirname, "../../src/modules/add212.js"), "utf8");
+const src84 = fs.readFileSync(path.join(__dirname, "../../src/modules/add84.js"), "utf8");
 const sent = [];
-const M = new Function("sb", "ceLog", src + "; return { ceClean, ceLog, logErr };")({ rpc: () => Promise.resolve({}) }, (m, s) => sent.push([m, s]));
+/* ceLog صار تعريفًا واحدًا في add84 ويستدعي ceClean من add212 (دُمج الغلاف في D-02) */
+const sbStub = { rpc: () => Promise.resolve({}), from: () => ({ insert: r => { sent.push([r.msg, r.stack]); return { then() {} }; } }) };
+const win = { addEventListener() {} };
+const M = new Function("sb", "window", "S", src84 + "\n" + src + "; return { ceClean, ceLog, logErr };")(sbStub, win, { me: 1, view: "x" });
 
 test("يخفي الرقم المدني والآيبان والهاتف والرموز", () => {
   const s = M.ceClean("cid 299999999990 iban KW00TEST0000000000000000000000 tel 50000000 +96560000000 jwt eyJhbGciOiJIUzI1.eyJyb2xlIjoiYW5v.abcDEF123 key inz_0123456789abcdef url /x?p_s=abc&n=1");

@@ -29,13 +29,15 @@ vFix = function(){
   const order = Object.keys(FX_K).filter(k => cnt[k]);
   /* v252: المطّلع يرى «عرض» لا «تعديل»، ونقص «بلا منسق» لا يُعرض عليه زر إضافة منسق لا يملكه */
   const btn = r => r.kind === "comm" ? (S.admin || (typeof canCC === "function" && canCC()) ? "إضافة منسق" : "") : S.canWrite ? "تعديل" : "عرض";
-  return `<div class="fx"><div class="fx-head"><b>البيانات الناقصة</b><span>${R.length ? `عدد السجلات الناقصة: ${R.length}. كل صف يذكر ما ينقص بالضبط، واضغط «تعديل» يفتح السجل على الحقل الناقص.` : "لا توجد بيانات ناقصة."}</span></div>
+  let h = `<div class="fx"><div class="fx-head"><b>البيانات الناقصة</b><span>${R.length ? `عدد السجلات الناقصة: ${R.length}. كل صف يذكر ما ينقص بالضبط، واضغط «تعديل» يفتح السجل على الحقل الناقص.` : "لا توجد بيانات ناقصة."}</span></div>
     ${R.length ? `<div class="fx2-cs">${chip("", "الكل", R.length)}${order.map(k => chip(k, FX_K[k].s || FX_K[k].l, cnt[k])).join("")}</div>` : ""}
     <div class="fx-l">${L.map(r => `<div class="fx2-r"><div class="fx2-t"><b>${esc(r.name)}</b><span>${esc(r.sub)}</span>
         <ul class="fx2-m">${r.k.map(k => `<li${k === sel ? ' class="on"' : ""}>${esc(FX_K[k].l)}</li>`).join("")}</ul></div>
       ${btn(r) ? `<button type="button" class="btn ${S.canWrite ? "btn-primary" : ""} fx2-e" data-fxe="${esc(r.kind)}" data-fxkey="${esc(String(r.key))}" data-fxf="${FX_K[(sel && r.k.includes(sel)) ? sel : r.k[0]].f}">${btn(r)}</button>` : ""}</div>`).join("") || `<div class="fx-ok">✓ كل البيانات مكتملة</div>`}</div>
     ${nSplit ? `<button type="button" class="fx-i fx2-sp" data-fixt="split"><span class="fx-n">${nSplit}</span><span class="fx-t"><b>موافقات وخطب قديمة باسم جالية مشتركة</b><span>ليست نقصًا في البيانات، لكن تحتاج تحديد منسقها</span></span><span class="fx-go">توزيعها</span></button>` : ""}
-    ${fxAudit()}</div>`; };
+    ${fxAudit()}</div>`; if (!S.canWrite) return h;
+  const need = new Set(fixRows().filter(r => r.kind === "act" && r.k.includes("comm")).map(r => String(r.key)));
+  return h.replace(/<button type="button" class="btn[^"]*fx2-e" data-fxe="act" data-fxkey="([^"]+)"/g, (m, id) => need.has(id.replace(/&quot;/g, '"')) ? fxCommSel(id) + m : m); };
 /* ملاحظات التدقيق الأخرى (تذكيرات لغير صاحبها، موافقات منتهية، أرقام مكررة…) مطوية أسفل الصفحة، والمكرر منها مع الصفوف أعلاه لا يُعاد */
 function fxAudit(){ const A = (typeof auditRun === "function" ? auditRun() : []).filter(r => r.go !== "fix"); if (!A.length) return "";
   return `<details class="fx2-au"><summary>ملاحظات تدقيق أخرى <b class="num">${A.length}</b></summary><div class="fx-l">${A.map(r => `<button type="button" class="fx-i" data-go="${r.go}"><span class="fx-n">${r.sev === "bad" ? "!!" : "!"}</span><span class="fx-t"><b>${esc(r.t)}</b><span>${esc(r.area)}${r.d ? " · " + esc(r.d) : ""}</span></span></button>`).join("")}</div></details>`; }

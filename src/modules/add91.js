@@ -97,5 +97,3 @@ hookOn("afterRender:chain", function(v){ if (!S.me || document.body.classList.co
   let seen = true; try { seen = localStorage.getItem(startKey()) === "1"; localStorage.setItem(startKey(), "1"); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ }
   if (!seen) setTimeout(() => tourStart("start-" + navRole()), 900); }, "add91:ar1");
 /* صفحة «الدليل»: بطاقة جولة البداية أعلاها */
-const _vGuide91 = vGuide;
-vGuide = function(){ return `<div class="panel gd-start"><div class="panel-b"><b>جولة البداية لدورك</b><span>${arCount(START_TOURS[navRole()].length, "خطوة")} على ما تحتاجه يوميًا.</span><button type="button" class="btn btn-primary" data-tour="start-${navRole()}">ابدأ الجولة</button></div></div>` + _vGuide91(); };

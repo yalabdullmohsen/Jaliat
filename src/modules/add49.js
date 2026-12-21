@@ -72,13 +72,14 @@ const odxFmt = d => fmtTime(d);
 function vOdSave(){ const acct = MS.account?.username || OD.cfg?.acct || "", ok = !odxDue();
   const st = ODX.busy ? ["جارٍ حفظ نسخة كاملة في OneDrive…", ""] : ODX.err ? ["لم يكتمل آخر حفظ", "bad"] : ok ? ["محفوظ ✓ ويتحدّث وحده كل يوم عند فتح إنجاز", "ok"] : ["لم تُحفظ نسخة اليوم بعد، اضغط «احفظ الآن»", "warn"];
   const ppl = new Map(); for (const s of ODX.saves) if (s.user_id && !ppl.has(s.user_id)) ppl.set(s.user_id, s);
-  return `<div class="odx panel"><div class="panel-b">
+  const h = `<div class="odx panel"><div class="panel-b">
     <div class="odx-h"><div class="odx-i ${st[1]}">${ODX.busy ? `<span class="spin"></span>` : st[1] === "ok" ? "✓" : "!"}</div><div><b>نسخة كاملة من إنجاز في OneDrive</b><span>${esc(st[0])}</span></div></div>
     <div class="odx-g"><div><small>آخر حفظ</small><b>${ODX.last ? esc(odxFmt(ODX.last)) : "لم تحفظ بعد"}</b></div><div><small>مكان الحفظ</small><b>${esc(ODX.place || (acct ? "OneDrive: " + acct : "OneDrive حساب الوزارة"))} ← مجلد «${esc(ODX.place?.startsWith("مجلد") ? ODX_DIR : OD.dir)}»</b></div></div>
     <div class="odx-a"><button type="button" class="btn btn-primary" data-odx="save" ${ODX.busy ? "disabled" : ""}>احفظ الآن</button></div>
     ${ODX.err ? `<div class="check bad"><b>لم يكتمل الحفظ</b><span>${esc(ODX.err)}</span>${odxOK() ? `<button type="button" class="btn" data-odx="folder" style="margin-top:8px">احفظ في مجلد OneDrive على هذا الجهاز بدلًا من ذلك</button>` : `<button type="button" class="btn" data-odx="dl" style="margin-top:8px">تنزيل النسخة لجهازك</button>`}</div>` : ""}
     <details class="odx-d"><summary>ماذا يُحفظ؟</summary><span>كل جداول النظام (الأنشطة، الخطباء، المنسقون، الجاليات، المساجد، الطلبات، كتب وثيقة، التصاريح، الخطب، المهام، البوابة والمزيد) في ملف إكسل كل جدول بورقة، ونسخة JSON كاملة للاسترجاع، ونسخة لكل يوم في «نسخ يومية»، وملفات الموقع وبوابة إنجاز في «ملفات النظام»، وملف «آخر حفظ.txt» بوقت آخر نسخة. لا تُحفظ الرموز السرية وكلمات المرور.</span></details></div></div>
-    <div class="panel"><div class="panel-b"><b>آخر حفظ لكل موظف</b><div class="list" style="margin-top:8px">${[...ppl.values()].map(s => `<div class="li"><span class="t">${esc(pname(s.user_id))}</span><span class="num">${s.at ? esc(odxFmt(s.at)) : ""} · ${arCount(s.files, "ملف")}</span></div>`).join("") || `<div class="empty">لم يحفظ أحد بعد</div>`}</div></div></div>`; }
+    <div class="panel"><div class="panel-b"><b>آخر حفظ لكل موظف</b><div class="list" style="margin-top:8px">${[...ppl.values()].map(s => `<div class="li"><span class="t">${esc(pname(s.user_id))}</span><span class="num">${s.at ? esc(odxFmt(s.at)) : ""} · ${arCount(s.files, "ملف")}</span></div>`).join("") || `<div class="empty">لم يحفظ أحد بعد</div>`}</div></div></div>`;
+  return dpOnly() ? h.replace(/<details class="odx-d">[\s\S]*?<\/details>/, `<details class="odx-d"><summary>ماذا يُحفظ؟</summary><span>سجلات قسمك وملاحظاته وطلبات الإضافة وسجل تعديلاته، في ملفي إكسل وJSON.</span></details>`) : h; }
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-odx]"); if (!t) return; const k = t.dataset.odx;
   if (k === "dl") return odxDownload(); if (k === "folder") return odxSave(true, "folder"); odxSave(true); });
 /* automatic: once a day for every employee when إنجاز opens (silent); if the sign-in expired, a single button appears */

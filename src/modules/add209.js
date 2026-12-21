@@ -17,8 +17,6 @@ srPop = function(btn){ _srPop209(btn); const p = SR.pop; if (!p) return;
   p.classList.add("srp-lg"); p.style.top = ""; p.style.left = "";
   let ov = document.getElementById("srp-ov"); if (!ov) { ov = document.createElement("div"); ov.id = "srp-ov"; document.body.appendChild(ov); }
   ov.hidden = false; setTimeout(() => p.querySelector("#sr-oq")?.focus({ preventScroll:true }), 50); };
-const _srPopClose209 = srPopClose;
-srPopClose = function(){ _srPopClose209(); const ov = document.getElementById("srp-ov"); if (ov) ov.hidden = true; };
 document.addEventListener("click", ev => { const kb = ev.target.closest("[data-srpkt]"); if (kb) { ev.preventDefault(); ev.stopPropagation(); const id = kb.dataset.srpkt, f = kb.dataset.fri; srPopClose(); ktForm(id); setTimeout(() => { const i = $("#kt-f"); if (i && f) i.value = f; }, 400); return; }
   if (ev.target.closest("[data-srpx]") || ev.target.id === "srp-ov") { ev.preventDefault(); srPopClose(); } }, true);
 { const st = document.createElement("style"); st.textContent = `

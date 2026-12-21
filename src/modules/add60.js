@@ -21,8 +21,6 @@ async function lrnAdd(items){ await lrnLoad(); let n = 0;
 async function lrnDel(i){ await lrnLoad(); LRN.list.splice(i, 1); await setSave("ai_lessons", { list:LRN.list }); }
 const lrnText = () => (LRN.list || []).slice(0, 60).map(x => "- " + x.t).join("\n");
 /* القراءة على الجهاز تستفيد أيضًا: «كذا» يعني «كذا» يُستبدل قبل الفرز */
-const _parseActs60 = parseActs;
-parseActs = function(text){ let t = String(text || ""); for (const x of LRN.list || []) if (x.from && x.to && x.from.length > 3) t = t.split(x.from).join(x.to); return _parseActs60(t); };
 /* تعلّم تلقائي: كل تصحيح يدوي لطلب قرأه Copilot أو الجهاز يصير قاعدة */
 const _rqSave60 = rqSave;
 rqSave = async function(quiet){ const r = S.reqs.find(x => x.id === S.form?.id); const before = r ? JSON.parse(JSON.stringify(r.data || {})) : null;

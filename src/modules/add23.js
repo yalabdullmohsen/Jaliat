@@ -76,6 +76,7 @@ function arPanel(){ const L = arPending(); if (!isOwner() || !L.length) return "
   return `<div class="panel ar-panel"><div class="panel-h"><h3>طلبات إنشاء حساب بانتظار موافقتك</h3><span class="chip gold">${L.length}</span></div><div class="panel-b wq-list">${L.map(r => `<button type="button" class="wq-i" data-arview="${r.id}"><span class="wa-av">${esc(r.name.trim().charAt(0))}</span><span class="wq-t"><b>${esc(r.name)}</b><span class="s" dir="ltr">${esc(r.username)}${r.phone ? " · " + esc(r.phone) : ""}</span></span><span class="wq-m"><span class="s">${esc(r.title || "")}</span><span class="s">${ago(r.created_at)}</span></span></button>`).join("")}</div></div>`; }
 function arView(id){
   const r = S.acctReqs.find(x => x.id === id); if (!r) { go("users"); return toast("الطلب غير موجود أو تم البت فيه"); }
+  if (arDaw(r) && !arYousef()) return toast("طلبات قسم التعريف بالإسلام يوافق عليها يوسف فقط");
   if (!isOwner()) return toast("الموافقة على الحسابات لمدير النظام، ولمدير القسم على طلبات قسمه");
   S.form = { kind:"acctreq", id };
   openDrawer("طلب إنشاء حساب", `<div class="q-meta"><b>${esc(r.name)}</b><span class="s">${esc(r.title || "")}</span><span class="s" dir="ltr">${esc(r.username)}${r.phone ? " · " + esc(r.phone) : ""}</span><span class="s">أُرسل ${ago(r.created_at)}</span></div>
@@ -84,6 +85,9 @@ function arView(id){
     ${fld("ar-role", "الصلاحية عند الموافقة", `<select class="f" id="ar-role"><option value="editor" selected>محرر، يضيف ويعدّل</option><option value="viewer">مشاهد، عرض فقط</option><option value="admin">مدير</option></select>`)}
     <span class="hint">كلمة المرور اختارها صاحب الطلب ومحفوظة مشفّرة، لا يطّلع عليها أحد.</span>`}`,
     r.status === "pending" ? `<button class="btn btn-ok" data-arok="${r.id}">موافق</button><button class="btn btn-ghost bad-t" data-arno="${r.id}">غير موافق</button><button class="btn btn-ghost" data-close>لاحقًا</button>` : `<button class="btn btn-ghost" data-close>إغلاق</button>`);
+  if (r && arDaw(r)) { const d = deptOfTitle(r.title), sel = $("#ar-dept2");
+    if (sel) { [...sel.options].forEach(o => { if (o.value !== d) o.remove(); }); sel.value = d; sel.disabled = true; }
+    $(".q-meta")?.insertAdjacentHTML("afterend", `<div class="check"><b>حساب لقسم التعريف بالإسلام</b><span>يُنشأ في قسمه فقط، ولا يرى بيانات قسم الجاليات.</span></div>`); }
 }
 async function arDecide(id, ok, btn){
   btn.disabled = true;
@@ -134,8 +138,6 @@ document.addEventListener("click", ev => { const t = ev.target.closest("button")
   if (D.pwsave !== undefined) return pwSave(t);
 });
 // show the request link / status whenever the login screen is shown
-const _showLogin23 = showLogin;
-showLogin = function(msg){ const r = _showLogin23(msg); arStatusLine(); return r; };
 if (!$("#login")?.hidden) arStatusLine();
 const mp = $("#mypass"); if (mp) mp.textContent = "تغيير كلمة المرور";
 document.addEventListener("click", e => { if (e.target.closest("#mypass")) { e.stopImmediatePropagation(); e.preventDefault(); passForm(); } }, true);

@@ -27,8 +27,6 @@ async function cpPanelOpen(on){
 function cpFab(){ if (S.view === "copilot" && $("#cppanel") && !$("#cppanel").hidden) cpPanelOpen(false); }
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender72) */
 hookOn("afterRender:chain", function(v){ cpFab(); if (v !== "copilot") cpPanelFill(); }, "add72:ar1");
-const _msSignIn72 = msSignIn;
-msSignIn = async function(){ await _msSignIn72(); cpPanelFill(); };
 document.addEventListener("click", ev => {
   if (ev.target.closest("#cpfab")) return cpPanelOpen($("#cppanel")?.hidden !== false);
   if (ev.target.closest("[data-cppx]")) return cpPanelOpen(false);

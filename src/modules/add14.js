@@ -84,7 +84,11 @@ function nSettings(){
     `<button class="btn btn-primary" data-nsave>حفظ</button><button class="btn btn-ghost" data-close>إغلاق</button>`);
 }
 async function nSave(){
-  const off = [...document.querySelectorAll("[data-nk]")].filter(x => !x.checked).map(x => x.dataset.nk);
+  const v = document.querySelector('input[name="npm"]:checked')?.value;
+  if (v && v !== (S.prefs.push_mode || "all")) { const { error } = await sb.from("notif_prefs").upsert({ user_id:S.me.id, off:S.prefs.off || [], push_mode:v }, { onConflict:"user_id" });
+    if (error) return /push_mode/.test(error.message || "") ? toast("إعداد الإشعار الفوري يعمل بعد تحديث قاعدة البيانات") : writeFail(error);
+    S.prefs.push_mode = v; }
+  const off =[...document.querySelectorAll("[data-nk]")].filter(x => !x.checked).map(x => x.dataset.nk);
   const { error } = await sb.from("notif_prefs").upsert({ user_id:S.me.id, off }, { onConflict:"user_id" }); if (error) return writeFail(error);
   S.prefs.off = off; closeDrawer(); toast("حُفظت إعدادات الإشعارات");
 }
@@ -113,7 +117,7 @@ reqForm = async function(id){
 
 /* =============== tasks & achievements =============== */
 const TK_ST = ["جديدة", "تم الاستلام", "قيد التنفيذ", "منجزة", "ملغاة"], TK_OPEN = ["جديدة", "تم الاستلام", "قيد التنفيذ"], TK_C = { "جديدة":"gold", "تم الاستلام":"t2", "قيد التنفيذ":"t1", "منجزة":"ok", "ملغاة":"" }, PRIO = ["عالية", "متوسطة", "منخفضة"];
-async function loadTasks(){ const { data, error } = await sbAll("tasks", { order:[["created_at", false]] }); if (!error) S.tasks = data || []; }
+async function loadTasks(){ const { data, error } = await sbAll("tasks", { order:[["created_at", false]] }); if (!error) S.tasks = data || []; tkPrune(); }
 let tkCh = null;
 function liveTasks(){ if (tkCh) sb.removeChannel(tkCh); tkCh = sb.channel("tk").on("postgres_changes", { event:"*", schema:"public", table:"tasks" }, p => { S.tasks = p.eventType === "DELETE" ? S.tasks.filter(x => x.id !== p.old?.id) : [p.new, ...S.tasks.filter(x => x.id !== p.new.id)]; navBadge(); if (S.view === "tasks" && $("#drawer").hidden) render(); }).subscribe(); }
 const late = t => t.due && t.due < TODAY && TK_OPEN.includes(t.status);
@@ -265,7 +269,8 @@ function tkTrack(t, mini){
   return `<ol class="tk-track">${steps.map(([l, at]) => `<li class="${at ? "on" : ""}"><b>${l}</b><span class="s">${at ? fmtTime(at) : "—"}</span></li>`).join("")}</ol>`;
 }
 function linkName(l){ const [k, id] = String(l).replace(/^#/, "").split(":"); if (k === "act") { const e = S.byId.get(id); return e ? `النشاط #${e.n}` : "النشاط"; } if (k === "req") { const r = S.reqs.find(x => x.id === id); return r ? `الطلب ${rqNo(r)}` : "الطلب"; } if (k === "doc") return `الوثيقة ${id}`; if (k === "bk") return "الحجز"; const N = { permit:"التصريح", pgrant:"التصريح", wq:"كتاب وثيقة", q:"السؤال", kh:"بيانات الخطيب", note:"الملاحظة", task:"المهمة", acctreq:"طلب الحساب", renew:"التجديد" }; return N[k] || "المرتبط"; }
-function linkBtn(l){ const k = String(l).replace(/^#/, "").split(":")[0]; return `<button type="button" class="btn btn-primary tk-open" data-tklink="${esc(l)}">${k === "pgrant" ? "" + ei("doc") + "إصدار التصريح الآن" : "↗ فتح " + esc(linkName(l))}</button>`; }
+function linkBtn(l){ const [k, id] = String(l).replace(/^#/, "").split(":"), b = `<button type="button" class="btn btn-primary tk-open" data-tklink="${esc(l)}">${k === "pgrant" ? "" + ei("doc") + "إصدار التصريح الآن" : "↗ فتح " + esc(linkName(l))}</button>`; if (k !== "pgrant") return b;
+  const cm = grantComm(id); return b + `<div class="fld pf-co-t"><label>${cm ? "منسق الجالية: " + esc(cm) : "منسق الجالية"}</label>${cm ? coPhones(cm) : `<div class="pn-co none">لا يوجد رقم منسق لهذه الجالية</div>`}</div>`; }
 
 /* ---------- create tasks from problems (conflicts, approvals, requests) ---------- */
 function taskFrom(kind, id){

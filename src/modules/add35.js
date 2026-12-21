@@ -7,10 +7,6 @@ const msKey = () => "ms-acct:" + (S.me?.id || "");
 function msPick(){ if (!MS.app || !S.me?.id) return; const all = MS.app.getAllAccounts(); let want = LS.get(msKey(), "");
   if (!want && OD.cfg?.acct) { const a = all.find(x => x.username === OD.cfg.acct); if (a) { want = a.homeAccountId; LS.set(msKey(), want); } }
   MS.account = (want && all.find(a => a.homeAccountId === want)) || null; try { MS.app.setActiveAccount(MS.account); } catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ } }
-const _msInit35 = msInit;
-msInit = async function(){ const a = await _msInit35(); msPick(); return a; };
-const _msToken35 = msToken;
-msToken = async function(interactive, scopes){ await msInit(); const t = await _msToken35(interactive, scopes); if (MS.account) LS.set(msKey(), MS.account.homeAccountId); return t; };
 // OneDrive backup settings: one per user (his own OneDrive, his own schedule)
 const odKey = () => "onedrive:" + (S.me?.id || "");
 odCfgLoad = async function(){ const { data } = await sb.from("settings").select("*").eq("key", odKey()).maybeSingle(); if (data?.value) return OD.cfg = data.value;

@@ -11,7 +11,7 @@ function loadMsal(){
   return new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.27.0/lib/msal-browser.min.js"; sriApply(s); s.onload = () => window.msal ? res() : (s.remove(), rej(new Error("msal"))); s.onerror = () => { s.remove(); rej(new Error("msal")); };   /* v252: نص فارغ أو صفحة بوابة شبكة بدل المكتبة */ document.head.appendChild(s); });
 }
 async function msInit(){
-  if (MS.app) return MS.app;
+  if (MS.app) { msPick(); return MS.app; }
   await loadMsal();
   if (!window.msal) throw new Error("msal");
   MS.app = new msal.PublicClientApplication({ auth:{ clientId:MS.clientId, authority:`https://login.microsoftonline.com/${MS.tenant}`, redirectUri:new URL("auth.html", location.href).href, navigateToLoginRequestUrl:false },
@@ -19,15 +19,16 @@ async function msInit(){
   await MS.app.initialize();
   MS.account = MS.app.getActiveAccount() || MS.app.getAllAccounts()[0] || null;
   MS.consentUrl = `https://login.microsoftonline.com/${MS.tenant}/v2.0/adminconsent?client_id=${MS.clientId}&scope=${encodeURIComponent(MS.scopes.map(x => "https://graph.microsoft.com/" + x).join(" "))}&redirect_uri=${encodeURIComponent(new URL("auth.html", location.href).href)}`;
+  msPick();
   return MS.app;
 }
 async function msToken(interactive, scopes){
   scopes = scopes || MS.base;
   await msInit();
-  if (MS.account) { try { return (await MS.app.acquireTokenSilent({ scopes, account:MS.account })).accessToken; } catch (e) { if (!interactive) throw e; } }
+  if (MS.account) { let t0; try { t0 = (await MS.app.acquireTokenSilent({ scopes, account:MS.account })).accessToken; } catch (e) { if (!interactive) throw e; } if (t0 !== undefined) { LS.set(msKey(), MS.account.homeAccountId); return t0; } }
   else if (!interactive) throw new Error("signin");
   const r = await MS.app.acquireTokenPopup({ scopes, prompt:MS.account ? undefined : "select_account", loginHint:MS.account?.username });
-  MS.account = r.account; MS.app.setActiveAccount(r.account); return r.accessToken;
+  MS.account = r.account; MS.app.setActiveAccount(r.account); LS.set(msKey(), MS.account.homeAccountId); return r.accessToken;
 }
 async function graph(path, body, method = "POST", scopes){
   const tk = await msToken(false, scopes);
@@ -78,6 +79,7 @@ async function msSignIn(){
   try { MS.err = ""; MS.errConsent = false; await msToken(true); await msCheckCopilot(); toast("تم تسجيل الدخول بحساب Microsoft 365"); }
   catch (e) { console.error(e); const x = msErr(e); MS.err = x.t; MS.errConsent = !!x.consent; }
   if (S.view === "copilot") render();
+  cpPanelFill();
 }
 async function msSend(q){
   q = String(q || "").trim(); if (!q || MS.busy) return;

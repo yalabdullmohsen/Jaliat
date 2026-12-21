@@ -163,14 +163,5 @@ function iaGroups(){ const cm = iaComms()[0], G = [
   return G; }
 
 /* 7) الرسم: رأس بعنوان وسطر سياق، ومربع كتابة بتلميح قصير */
-const _iaPaint322 = iaPaint;
-iaPaint = function(){ _iaPaint322(); const box = $("#ia-in"); if (!box) return;
-  const h = box.querySelector(".ia-h"), cx = box.querySelector(".ia-ctx"), t = box.querySelector("#ia-ttl");
-  if (h && cx && t && !h.querySelector(".ia-ht")) { const w = document.createElement("div"); w.className = "ia-ht"; t.replaceWith(w); w.append(t, cx); cx.insertAdjacentHTML("afterbegin", `<span class="ia-cxl">تسأل من:</span>`); }
-  const q = $("#ia-q"); if (q) q.placeholder = "اسأل أي شيء عن إنجاز…";
-  const f = box.querySelector(".ia-form"); if (f && !iaMobile() && !f.querySelector(".ia-kh")) f.insertAdjacentHTML("beforeend", `<p class="ia-kh">Enter للإرسال · Shift+Enter لسطر جديد · Ctrl+J لفتح المساعد وإغلاقه</p>`);
-  /* 8) الإجابة الطويلة تُعرض من أولها */
-  const b = $("#ia-body"); if (!b || IA.side || !IA.msgs.length) return; const us = b.querySelectorAll(".ia-u"), lu = us[us.length - 1], la = b.lastElementChild;
-  if (lu && la && la !== lu && la.offsetHeight > b.clientHeight * 0.55) b.scrollTop = Math.max(0, lu.offsetTop - b.offsetTop - 8); };
 const _iaCtxPaint322 = iaCtxPaint;
 iaCtxPaint = function(){ _iaCtxPaint322(); const el = $(".ia-ctx"); if (el && !el.querySelector(".ia-cxl")) el.insertAdjacentHTML("afterbegin", `<span class="ia-cxl">تسأل من:</span>`); };

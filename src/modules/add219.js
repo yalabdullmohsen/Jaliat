@@ -82,11 +82,6 @@ actsTable = function(list, showComm){
     return `<tr data-open="act:${id}" data-avg="${esc(e.grp)}">${x && inner.includes(chip) ? inner.replace(chip, chip + x) : inner}</tr>`; });
 };
 /* التصدير: المجموعة وتأكيد التنفيذ بجانب الحالة */
-const _actsSheetRows219 = actsSheetRows;
-actsSheetRows = function(list){ const R = _actsSheetRows219(list);
-  return R.map((r, i) => { const e = list[i]; if (!e) return r; const o = {};
-    for (const [k, v] of Object.entries(r)) { o[k] = v; if (k === "الحالة") { o["التصنيف"] = ACT_GRP[e.grp] || ""; o["تأكيد التنفيذ"] = e.grp === "past" ? avExecTxt(actExec(e.id)) : ""; } }
-    return o; }); };
 
 /* ---------- التقويم: المنتهية في أيامها الأصلية بتمييز واضح ---------- */
 const avBadge = e => e.grp === "past" ? `<span class="av-b">${esc(e.st === "مكتمل" ? "مكتمل" : "منتهٍ")}</span>${avExecChip(e)}` : "";
@@ -100,12 +95,6 @@ vCal = function(){
   return h.replace(/<button class="day([^"]*)" data-day="(\d{4}-\d{2}-\d{2})">([\s\S]*?)<\/button>/g, (m, cls, s, inner) => {
     const L = S.E.filter(e => (!ft || e.type === ft) && onDay(e, dOf(s))), p = L.filter(e => e.grp === "past").length; if (!p) return m;
     return `<button class="day${cls}${p === L.length ? " av-all" : ""}" data-day="${s}" title="${p} منتهٍ من ${L.length}">${inner}<span class="av-c">${p} منتهٍ</span></button>`; });
-};
-const _vWeekly219 = vWeekly;
-vWeekly = function(){
-  return _vWeekly219().replace(/<tr data-open="act:([^"]+)">([\s\S]*?)<\/td><\/tr>/g, (m, id, inner) => { const e = S.byId?.get(id); if (!e || e.grp !== "past") return m;
-    /* الشارة في عمود الرقم (يبقى ظاهرًا على الجوال)، وتأكيد التنفيذ في آخر عمود */
-    return `<tr data-open="act:${id}" data-avg="past">${inner.replace(/^(<td class="num">[^<]*)<\/td>/, `$1<span class="av-b av-bn">${esc(e.st === "مكتمل" ? "مكتمل" : "منتهٍ")}</span></td>`)} ${avExecChip(e)}</td></tr>`; });
 };
 
 /* ---------- نافذة النشاط: سطر حالة التنفيذ ---------- */

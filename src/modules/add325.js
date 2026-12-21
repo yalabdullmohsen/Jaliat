@@ -5,10 +5,6 @@
      (pending) لا تظهر إلا إن كانت قيمة السجل الحالية، حتى لا يُعاد التسجيل عليها. */
 const fxApproved = () => (S.comms || []).filter(c => !c.pending && c.name).map(c => c.name);
 const fxCommSel = (id) => `<span class="fx2-q"><select class="f" data-fxc="${esc(id)}" aria-label="اختر الجالية المعتمدة"><option value="">اختر الجالية المعتمدة</option>${fxApproved().map(n => `<option>${esc(n)}</option>`).join("")}</select><button type="button" class="btn btn-primary" data-fxcs="${esc(id)}" disabled>حفظ</button></span>`;
-const _vFix325 = vFix;
-vFix = function(){ let h = _vFix325(); if (!S.canWrite || S.f.fixt === "split") return h;
-  const need = new Set(fixRows().filter(r => r.kind === "act" && r.k.includes("comm")).map(r => String(r.key)));
-  return h.replace(/<button type="button" class="btn[^"]*fx2-e" data-fxe="act" data-fxkey="([^"]+)"/g, (m, id) => need.has(id.replace(/&quot;/g, '"')) ? fxCommSel(id) + m : m); };
 document.addEventListener("change", ev => { const s = ev.target.closest && ev.target.closest("[data-fxc]"); if (!s) return;
   const b = s.parentElement.querySelector("[data-fxcs]"); if (b) b.disabled = !s.value; });
 document.addEventListener("click", async ev => { const b = ev.target.closest && ev.target.closest("[data-fxcs]"); if (!b) return;
