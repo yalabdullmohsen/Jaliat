@@ -48,7 +48,11 @@ if (ATLAS) fs.mkdirSync(ATLAS, { recursive: true });
       const st = await p.evaluate(v => { const el = document.getElementById("view"), r = el?.getBoundingClientRect(), lg = document.getElementById("login"), app = document.getElementById("app");
         return { n: el ? el.querySelectorAll("*").length : 0, txt: (el?.innerText || "").trim().length, title: document.getElementById("title")?.innerText || "", shown: !!r && r.width > 0 && r.height > 0 && getComputedStyle(el).display !== "none",
           login: !!lg && !lg.hidden && getComputedStyle(lg).display !== "none", appHidden: !app || app.hidden, view: typeof S !== "undefined" ? S.view : null,
-          acts: el ? el.querySelectorAll("button,a[href],[data-go],[data-act],input,select,textarea").length : 0, err: /تعذّر تحميل البيانات|خطأ خادم/.test(el?.innerText || ""), ovf: document.documentElement.scrollWidth > document.documentElement.clientWidth + 2 }; }, v);
+          acts: el ? el.querySelectorAll("button,a[href],[data-go],[data-act],input,select,textarea").length : 0, err: /تعذّر تحميل البيانات|خطأ خادم/.test(el?.innerText || ""), ovf: document.documentElement.scrollWidth > document.documentElement.clientWidth + 2,
+          /* إمكانية الوصول (تقرير): عناصر تحكم بلا اسم، ومساحات لمس أصغر من 32px */
+          unnamed: el ? [...el.querySelectorAll("button,a[href],[role=button],input:not([type=hidden]),select,textarea")].filter(b => b.getClientRects().length && !((b.textContent || b.value || "").trim() || b.getAttribute("aria-label") || b.getAttribute("title") || b.getAttribute("placeholder") || (b.id && document.querySelector(`label[for="${b.id}"]`)) || b.closest("label"))).length : 0,
+          small: el ? [...el.querySelectorAll("button,a[href],[role=button]")].filter(b => { const r = b.getBoundingClientRect(); return r.width > 0 && (r.height < 32 || r.width < 32); }).length : 0,
+          smallWho: el ? [...el.querySelectorAll("button,a[href],[role=button]")].filter(b => { const r = b.getBoundingClientRect(); return r.width > 0 && (r.height < 32 || r.width < 32); }).slice(0, 3).map(b => (b.className || b.tagName) + ":" + Math.round(b.getBoundingClientRect().width) + "x" + Math.round(b.getBoundingClientRect().height)) : [] }; }, v);
       if (!st.n && !st.txt) errs.push(`${w}/${v}: الشاشة فارغة`);
       if (st.login) errs.push(`${w}/${v}: شاشة الدخول ظاهرة`);
       if (st.appHidden) errs.push(`${w}/${v}: واجهة التطبيق مخفية`);
@@ -58,7 +62,7 @@ if (ATLAS) fs.mkdirSync(ATLAS, { recursive: true });
       if (st.txt < 8) errs.push(`${w}/${v}: محتوى الشاشة شبه فارغ (${st.txt} حرفًا)`);
       if (st.err) errs.push(`${w}/${v}: رسالة خطأ تحميل ظاهرة`);
       if (st.ovf) errs.push(`${w}/${v}: تمرير أفقي`);
-      if (ATLAS) { const file = `${v}-${w}.png`; await p.screenshot({ path: path.join(ATLAS, file) }); atlas.push({ view: v, title: st.title.split("\n")[0], width: w, file, nodes: st.n, actions: st.acts, chars: st.txt, ms: Date.now() - s }); }
+      if (ATLAS) { const file = `${v}-${w}.png`; await p.screenshot({ path: path.join(ATLAS, file) }); atlas.push({ view: v, title: st.title.split("\n")[0], width: w, file, nodes: st.n, actions: st.acts, chars: st.txt, unnamed: st.unnamed, small: st.small, smallWho: st.smallWho, ms: Date.now() - s }); }
     }
     await ctx.close();
   }
