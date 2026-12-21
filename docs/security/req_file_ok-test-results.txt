@@ -1,0 +1,93 @@
+== قبل الترحيل (الوضع الحالي)
+--- anon: قراءة الكل (تشمل مجلدًا عامًا وطلبات)
+ bucket_id |   name   
+-----------+----------
+ pub       | logo.png
+(1 row)
+
+--- anon: قراءة المجلد العام فقط
+   name   
+----------
+ logo.png
+(1 row)
+
+--- anon: قراءة مجلد requests
+ name 
+------
+(0 rows)
+
+--- authenticated محرر: قراءة مرفق الطلب
+                    name                    
+--------------------------------------------
+ aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/1.pdf
+ visits/x.jpg
+(2 rows)
+
+--- authenticated محرر: رفع صورة زيارة
+--- authenticated محرر: رفع مرفق طلب جديد
+--- authenticated قارئ: رفع مرفق (يجب الرفض)
+psql:/home/claude/inj2/jl/tools/sql-tests/req_file_ok_local/03_checks.sql:16: ERROR:  new row violates row-level security policy for table "objects"
+--- anon: رفع (يجب الرفض)
+psql:/home/claude/inj2/jl/tools/sql-tests/req_file_ok_local/03_checks.sql:18: ERROR:  new row violates row-level security policy for table "objects"
+== بعد الترحيل
+--- anon: قراءة الكل (تشمل مجلدًا عامًا وطلبات)
+ bucket_id |   name   
+-----------+----------
+ pub       | logo.png
+(1 row)
+
+--- anon: قراءة المجلد العام فقط
+   name   
+----------
+ logo.png
+(1 row)
+
+--- anon: قراءة مجلد requests
+ name 
+------
+(0 rows)
+
+--- authenticated محرر: قراءة مرفق الطلب
+                    name                    
+--------------------------------------------
+ aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/1.pdf
+ visits/x.jpg
+(2 rows)
+
+--- authenticated محرر: رفع صورة زيارة
+--- authenticated محرر: رفع مرفق طلب جديد
+--- authenticated قارئ: رفع مرفق (يجب الرفض)
+psql:/home/claude/inj2/jl/tools/sql-tests/req_file_ok_local/03_checks.sql:16: ERROR:  new row violates row-level security policy for table "objects"
+--- anon: رفع (يجب الرفض)
+psql:/home/claude/inj2/jl/tools/sql-tests/req_file_ok_local/03_checks.sql:18: ERROR:  new row violates row-level security policy for table "objects"
+== بعد التراجع
+--- anon: قراءة الكل (تشمل مجلدًا عامًا وطلبات)
+ bucket_id |   name   
+-----------+----------
+ pub       | logo.png
+(1 row)
+
+--- anon: قراءة المجلد العام فقط
+   name   
+----------
+ logo.png
+(1 row)
+
+--- anon: قراءة مجلد requests
+ name 
+------
+(0 rows)
+
+--- authenticated محرر: قراءة مرفق الطلب
+                    name                    
+--------------------------------------------
+ aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/1.pdf
+ visits/x.jpg
+(2 rows)
+
+--- authenticated محرر: رفع صورة زيارة
+--- authenticated محرر: رفع مرفق طلب جديد
+--- authenticated قارئ: رفع مرفق (يجب الرفض)
+psql:/home/claude/inj2/jl/tools/sql-tests/req_file_ok_local/03_checks.sql:16: ERROR:  new row violates row-level security policy for table "objects"
+--- anon: رفع (يجب الرفض)
+psql:/home/claude/inj2/jl/tools/sql-tests/req_file_ok_local/03_checks.sql:18: ERROR:  new row violates row-level security policy for table "objects"

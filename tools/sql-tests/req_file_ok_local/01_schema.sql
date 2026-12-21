@@ -1,0 +1,18 @@
+create role anon nologin; create role authenticated nologin;
+create schema auth; create schema storage;
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid',true),'')::uuid $$;
+create table public.profiles(id uuid primary key, role text, dept text);
+create function public.my_role() returns text language sql stable security definer as $$ select role from public.profiles where id=auth.uid() $$;
+create function public.my_dept() returns text language sql stable security definer as $$ select dept from public.profiles where id=auth.uid() $$;
+create function public.cur_dept() returns text language sql stable as $$ select public.my_dept() $$;
+create function public.dept_ok(d text) returns boolean language sql stable security definer as $$ select d = public.my_dept() or public.my_dept()='all' $$;
+create table public.requests(id uuid primary key, dept text, files jsonb);
+create table public.sermon_recs(path text, dept text);
+create table public.visits(photo text, dept text);
+create table public.wa_messages(media jsonb, dept text);
+create table public.permits(data jsonb, dept text);
+create table public.portal_accounts(id uuid, dept text);
+create table public.acts(id text, dept text);
+create table storage.buckets(id text primary key, public boolean);
+create table storage.objects(id serial primary key, bucket_id text, name text, owner uuid, owner_id text);
+alter table storage.objects enable row level security;

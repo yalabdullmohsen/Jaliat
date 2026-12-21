@@ -29,6 +29,9 @@ async function sendText(S: Record<string, string>, to: string, body: string, req
   await sb.from("wa_messages").insert({ phone: to, dir: "out", kind: "text", body, wa_id: j?.messages?.[0]?.id || null, req_id: reqId, status: r.ok ? "sent" : "failed" });
 }
 Deno.serve(async (req) => {
+  // مفتاح إيقاف: إعداد settings.whatsapp.on (الحالي false). لا يُقرأ سر ولا يُكتب شيء ما دام معطّلًا.
+  const { data: cfg } = await sb.from("settings").select("value").eq("key", "whatsapp").maybeSingle();
+  if (!(cfg?.value as { on?: boolean } | null)?.on) return new Response("disabled", { status: 503 });
   const S = await secrets();
   const u = new URL(req.url);
   if (req.method === "GET") {

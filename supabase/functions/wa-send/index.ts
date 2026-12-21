@@ -8,6 +8,9 @@ const norm = (p: string) => { let d = String(p || "").replace(/[^\d]/g, "").repl
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
+    // مفتاح إيقاف: إعداد settings.whatsapp.on (الحالي false). يُعاد تشغيل الدالة بقلبه إلى true دون إعادة نشر.
+    const { data: cfg } = await sb.from("settings").select("value").eq("key", "whatsapp").maybeSingle();
+    if (!(cfg?.value as { on?: boolean } | null)?.on) return J({ error: "واتساب القسم معطّل", code: "disabled" }, 503);
     const auth = req.headers.get("Authorization") || "";
     const user = createClient(URL_, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } }, auth: { persistSession: false } });
     const { data: u } = await user.auth.getUser(); if (!u?.user) return J({ error: "غير مسجّل دخول" }, 401);
