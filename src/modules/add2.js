@@ -145,7 +145,7 @@ hookOn("palAll", A0 => {
   const A = A0;
   A.splice(1, 0, { g:"إجراءات", t:"ملاحظة خاصة جديدة", s:"تظهر لك وحدك", ic:"i-lock", run:() => mineForm(), txt:"ملاحظه خاصه جديده مذكره شخصيه" });
   for (const n of S.mine) A.push({ g:"ملاحظاتي الخاصة", t:n.title || "بدون عنوان", s:(n.body || "").slice(0, 80), ic:"i-lock", run:() => mineForm(n.id), txt:n.title + " " + n.body });
-  for (const c of S.cm.slice(0, 400)) { const tg = cmTarget(c.tbl, c.row_id); if (tg.open) A.push({ g:"التعليقات", t:c.body.slice(0, 70), s:`${whoName(c.user_id)} · ${tg.l}`, ic:"i-chat", run:() => { const [k, id] = tg.open.split(":"); k === "act" ? actForm(id) : k === "kh" ? khForm(id) : k === "note" ? noteForm(id) : listForm(k, id); }, txt:c.body + " " + whoName(c.user_id) }); }
+  for (const c of S.cm.slice(0, 400)) { const tg = cmTarget(c.tbl, c.row_id); if (tg.open) A.push({ g:"التعليقات", t:c.body.slice(0, 70), s:`${whoName(c.user_id)} · ${tg.l}`, ic:"i-chat", run:() => { const [k, id] = tg.open.split(":"); k === "act" ? actForm(id) : k === "kh" ? khForm(id) : k === "note" ? noteForm(id) : ["mos","doc","co"].includes(k) ? listForm(k, k === "co" ? +id : id) : openLink(tg.open); }, txt:c.body + " " + whoName(c.user_id) }); }
   return A;
 }, "add2:_palAll2");
 

@@ -820,7 +820,7 @@ document.addEventListener("click", ev => {
   if (ds.nav) return go(ds.nav);
   if (ds.go) { if (ds.f) { try { Object.assign(S.f, JSON.parse(ds.f)); } catch (e) { /* قيمة محفوظة تالفة: تبقى القيمة الافتراضية */ } } return go(ds.go); }
   if (ds.comm) { S.comm = ds.comm; return go("comm"); }
-  if (ds.open) { const [k, id] = ds.open.split(":"); return k === "act" ? actForm(id) : k === "kh" ? khForm(id) : k === "note" ? noteForm(id) : listForm(k, k === "co" ? +id : id); }
+  if (ds.open) { const [k, id] = ds.open.split(":"); return k === "act" ? actForm(id) : k === "kh" ? khForm(id) : k === "note" ? noteForm(id) : ["mos","doc","co"].includes(k) ? listForm(k, k === "co" ? +id : id) : openLink(ds.open); }
   if (ds.new) return ds.new === "kh" ? khForm() : ds.new === "note" ? noteForm() : ds.new === "user" ? userForm() : listForm(ds.new);
   if (ds.cal !== undefined) { const c = S.cal; if (ds.cal === "0") { const n = kwNow(); S.cal = {y:n.getFullYear(), m:n.getMonth(), sel:TODAY}; } else { const d = new Date(c.y, c.m + +ds.cal, 1); S.cal = {y:d.getFullYear(), m:d.getMonth(), sel:c.sel}; } return render(); }
   if (ds.day) { S.cal.sel = ds.day; return render(); }
