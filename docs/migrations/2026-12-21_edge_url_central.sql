@@ -1,5 +1,6 @@
+-- طُبّق على الإنتاج 22/12/2026 باسم: d09_edge_url_central (بتحويل النص الحي نفسه، النتيجة واحدة)
 -- D-09: توحيد عنوان المشروع: بدل تضمينه في 6 دوال، تقرؤه private.edge_fn_url من app_secrets (المفتاح edge_base)، فيتغيّر العنوان في مكان واحد.
--- مختبر: tools/sql-tests/edge_url_local (يتحقق أن كل دالة تنتج العنوان نفسه قبل الاستبدال). لم يُطبَّق على الإنتاج.
+-- مختبر: tools/sql-tests/edge_url_local (يتحقق أن كل دالة تنتج العنوان نفسه قبل الاستبدال).
 -- التراجع: .down.sql (يعيد النص الأصلي للدوال الست).
 insert into public.app_secrets(k,v) values ('edge_base','https://nybuospfwbbtejvjivhd.supabase.co/functions/v1') on conflict (k) do nothing;
 create or replace function private.edge_fn_url(slug text) returns text language sql stable security definer set search_path = pg_catalog, public as

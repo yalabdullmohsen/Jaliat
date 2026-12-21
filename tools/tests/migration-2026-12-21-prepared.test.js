@@ -1,4 +1,4 @@
-// الترحيلات المجهّزة (لم تُطبَّق على الإنتاج): D-09 وD-17. كل ترحيل له تراجع، وD-09 يزيل التضمين من الدوال الست ويعيده التراجع.
+// ترحيلات D-09 وD-17 (طُبّقت 22/12/2026). كل ترحيل له تراجع، وD-09 يزيل التضمين من الدوال الست ويعيده التراجع.
 const { test } = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
 const R = f => fs.readFileSync(path.join(__dirname, "..", "..", "docs", "migrations", f), "utf8");
 test("D-09: لا عنوان مضمّن في دوال الترحيل، وست دوال تستعمل edge_fn_url", () => { const up = R("2026-12-21_edge_url_central.sql"), body = up.slice(up.indexOf("create or replace function public.") > 0 ? up.indexOf("create or replace function public.") : 0);

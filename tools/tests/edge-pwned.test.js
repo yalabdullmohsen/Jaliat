@@ -10,4 +10,9 @@ test("يرسل أول 5 خانات فقط ويقرأ العدد", async () => { 
 test("كلمة غير مسرّبة = 0، وتعذّر الاتصال = null (مفتوح)", async () => {
   assert.equal(await pwned("x9$Zq!viable-unique-phrase", async () => ({ ok: true, text: async () => "ABCDE:3" })), 0);
   assert.equal(await pwned("a", async () => { throw new Error("net"); }), null); assert.equal(await pwned("a", async () => ({ ok: false })), null); });
-test("manage-users يفحص في الإنشاء والتعديل", () => { const s = R("manage-users/index.ts"); assert.equal((s.match(/pwnedCount\(/g) || []).length, 2); assert.match(s, /_shared\/pwned\.ts/); });
+test("manage-users يفحص في الإنشاء والتعديل، قبل أي كتابة", () => { const s = R("manage-users/index.ts"); assert.match(s, /_shared\/pwned\.ts/);
+  assert.equal((s.match(/await leaked\(body\.password\)\) return json\(\{ error: PWNED_MSG \}, 400\)/g) || []).length, 2);
+  assert.ok(s.indexOf("await leaked(") < s.indexOf("password: body.password, email_confirm")); });
+/* قرار يوسف 16/12/2026: لا حساب يُفتح آليًا. كانت نسخة المستودع (14) أقدم من الحية (15) وفيها الفتح التلقائي؛ نشرها كان سيلغي القرار */
+test("self_approve يعيد الحالة فقط ولا ينشئ حسابًا", () => { const s = R("manage-users/index.ts"), a = s.indexOf('if (act === "self_approve")'), b = s.slice(a, s.indexOf("const token =", a));
+  assert.ok(a > 0); assert.doesNotMatch(b, /createUser|\.insert\(|\.update\(|AUTO/); assert.match(s, /const canApprove = async/); });
