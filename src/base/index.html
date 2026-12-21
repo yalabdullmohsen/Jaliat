@@ -727,15 +727,7 @@ function khForm(id){
     ${id && S.meta.get("khatibs:" + id)?.at ? `<div class="hint">آخر تعديل: ${esc(whoName(S.meta.get("khatibs:" + id).by))} - ${fmtTime(S.meta.get("khatibs:" + id).at)}</div>` : ""}
     <datalist id="dl-mos">${S.mosques.map(m => `<option value="${esc(m.name)}">${esc(m.area)}</option>`).join("")}</datalist>`, footSave(!!id));
 }
-async function saveKh(){
-  const g = k => $("#k-" + k).value.trim(); const F = S.form;
-  const old = F.id ? S.khatibs.get(F.id) : {};
-  const comm = g("comm");
-  const body = { n: old.n || Math.max(0, ...[...S.khatibs.values()].map(x => x.n||0)) + 1, pri:g("pri"), pph:g("pph"), pid:g("pid"), bak:g("bak"), bph:g("bph"), bid:g("bid"),
-    label: old.comm === comm && old.label ? old.label : comm, comm, mosque:g("mosque"), gov:g("gov"), area:g("area"), note:g("note") };
-  if (!body.mosque || !body.pri) { toast("اكتب المسجد والخطيب الأساسي"); return; }
-  try { await T.put("khatibs", F.id, body); closeDrawer(); toast("حُفظ"); } catch (e) { writeFail(e); }
-}
+var saveKh; // التعريف التنفيذي الوحيد في add204.js
 function listForm(kind, key){
   const conf = {
     mos: {title:"مسجد", ref:"mosques", find:L => L.findIndex(m => m.id === key), fields:[["name","اسم المسجد (بدون كلمة مسجد)"],["area","المنطقة"],["gov","المحافظة",GOVS]]},

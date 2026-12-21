@@ -1,0 +1,49 @@
+name: مراجعة دفعة الإصلاح
+on:
+  push:
+    branches: [audit/injaz-20261221-p0-p1]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: أدوات البناء والتحليل
+        run: npm install --prefix /tmp/eb --no-save --no-audit --no-fund esbuild@0.28.2 acorn@8.15.0 acorn-walk@8.3.4
+      - name: إعادة البناء والفحوص الإلزامية
+        run: bash tools/rel.sh 608 72
+      - name: اختبار سبب العطل وعدم تخطيه
+        env:
+          NPM_TOOLS: /tmp/eb
+        run: |
+          set -euo pipefail
+          node --test tools/tests/deadlayers.test.js
+          cp src/base/index.html /tmp/injaz-base-fixed.html
+          git show d5e224e074f0f3090234243d4806bf6254a063a6:src/base/index.html > src/base/index.html
+          if node --test tools/tests/deadlayers.test.js > /tmp/injaz-negative.log 2>&1; then
+            cp /tmp/injaz-base-fixed.html src/base/index.html
+            echo "Regression test failed to reject original defect"; exit 1
+          fi
+          cp /tmp/injaz-base-fixed.html src/base/index.html
+          grep -F 'saveKh base' /tmp/injaz-negative.log
+      - name: حفظ ناتج البناء في فرع المراجعة فقط
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html app.js sw.js portal.html
+          git commit -m "إنجاز: بناء الدفعة 608"
+          python3 tools/release_manifest.py
+          git add docs/RELEASES.md
+          git rm .github/workflows/audit-20261221.yml
+          git commit -m "إنجاز: تحديث سجل الإصدارات المرشحة"
+          python3 tools/pii_scan.py
+          python3 tools/pii_scan.py --commits HEAD --not d5e224e074f0f3090234243d4806bf6254a063a6
+          git push origin HEAD:refs/heads/audit/injaz-20261221-p0-p1

@@ -1,6 +1,5 @@
 name: فحص إنجاز
-# فحص في الخلفية فقط، لا يؤخر النشر ولا يمنعه: النشر مباشر من main عبر GitHub Pages (قرار يوسف 9/12/2026).
-# عند الفشل يرسل GitHub بريدًا للمالك فيُصلح فورًا، والتراجع السريع: git revert للـcommit ثم دفع.
+# واجب قبل تقديم release إلى main؛ فحص دوري مستقل بعد النشر.
 on:
   push:
     branches: [main]
@@ -26,8 +25,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
-      - name: esbuild بنفس نسخة البناء (0.28.2) لتطابق الناتج
-        run: npm install --prefix /tmp/eb --no-save --ignore-scripts=false esbuild@0.28.2
+      - name: تثبيت أدوات البناء وتحليل الطبقات بإصدارات ثابتة
+        run: npm install --prefix /tmp/eb --no-save --no-audit --no-fund esbuild@0.28.2 acorn@8.15.0 acorn-walk@8.3.4
       - name: البناء والملفات المنشورة والصياغة والترجمات وكاش sw.js
         env:
           ESBUILD_PATH: /tmp/eb/node_modules/esbuild
@@ -35,6 +34,8 @@ jobs:
         run: python3 tools/ci_check.py
       - name: الاختبارات الآلية (tools/tests، ENJ-QA-01)
         if: always()
+        env:
+          NPM_TOOLS: /tmp/eb
         run: node --test tools/tests/*.test.js
       - name: فحص البيانات الحساسة والأسرار (tools/pii_scan.py)
         if: always()
