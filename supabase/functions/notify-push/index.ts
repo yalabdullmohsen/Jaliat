@@ -1,3 +1,4 @@
+import { safeEq } from "../_shared/safe_eq.ts";
 // Delivers a notification row to every device the user subscribed (Web Push). Called only by the database trigger.
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
@@ -16,7 +17,7 @@ async function secrets() {
 Deno.serve(async (req) => {
   try {
     const k = await secrets();
-    if (req.headers.get("x-hook") !== k.hook) return new Response("forbidden", { status: 403 });
+    if (!(await safeEq(req.headers.get("x-hook"), k.hook))) return new Response("forbidden", { status: 403 });
     const n = await req.json();
     const { data: subs } = await sb.from("push_subs").select("*").eq("user_id", n.user_id);
     const payload = JSON.stringify({ title: n.title, body: n.body || "", link: n.link || "", tag: `${n.kind}-${n.id}`, id: n.id });

@@ -1,3 +1,4 @@
+import { safeEq } from "../_shared/safe_eq.ts";
 // تفريغ تسجيلات الخطب والدروس وترجمتها إلى العربية عبر Gemini فقط، ومقارنتها بموضوع الأسبوع.
 // أُعيد تشغيلها بموافقة يوسف 18/12/2026 (v412) للتسجيلات وحدها؛ بقية بيانات إنجاز ممنوعة على الذكاء الخارجي (ai وdoc-read موقوفتان).
 // لا OpenAI ولا ترجمة لمواضيع الجمعة. كل اتصال خارجي بمهلة، وsermon_watch يعيد المحاولة.
@@ -81,7 +82,7 @@ Deno.serve(async (req) => {
   let id = ""; T0 = Date.now(); TRACE.length = 0;
   try {
     { const { data: gk } = await sb.from("app_secrets").select("v").eq("k", "gemini_key").maybeSingle(); if (gk?.v) GEM = gk.v as string; }
-    const h = await hook(); if (req.headers.get("x-hook") !== h) return new Response("forbidden", { status: 403 });
+    const h = await hook(); if (!(await safeEq(req.headers.get("x-hook"), h))) return new Response("forbidden", { status: 403 });
     const body = await req.json(); id = body.id || "";
     if (body.ping) { if (!GEM) return new Response(JSON.stringify({ ok: false, why: "no key" })); try { const t = await gem([{ text: "أجب بكلمة واحدة: تم" }], false, 25000); return new Response(JSON.stringify({ ok: true, t, model: MODEL, models: MODELS, all: ALL, trace: TRACE })); } catch (e) { return new Response(JSON.stringify({ ok: false, why: String((e as Error).message), models: MODELS, all: ALL, trace: TRACE })); } }
     if (body.topic) return new Response("topic translation disabled");   // jlm_staff_topic_save ما زال يرسلها؛ ترجمة المواضيع خارج الموافقة

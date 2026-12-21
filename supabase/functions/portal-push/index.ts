@@ -1,3 +1,4 @@
+import { safeEq } from "../_shared/safe_eq.ts";
 // Only the database hook can request push. Circulars derive their audience from the published database row.
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
@@ -37,7 +38,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("method not allowed", { status: 405 });
   try {
     const k = await secrets();
-    if (!k.hook || req.headers.get("x-hook") !== k.hook) return new Response("forbidden", { status: 403 });
+    if (!(await safeEq(req.headers.get("x-hook"), k.hook))) return new Response("forbidden", { status: 403 });
     let n;
     try { n = await req.json(); } catch { return new Response("invalid payload", { status: 400 }); }
     if (!n || typeof n !== "object" || Array.isArray(n)) return new Response("invalid payload", { status: 400 });
