@@ -33,12 +33,23 @@ const PR_ = {
     return [...(R || []).map(q => ({ k: "request", at: String(q.at || q.date || ""), q })), ...(items || []).map(x => ({ ...x, at: String(x.at || "") }))]
       .sort((a, b) => b.at.localeCompare(a.at)).slice(0, n || 8);
   },
+  hasReply(x) { return String((x.k === "request" ? x.q?.reply : x.reason) ?? "").trim().length > 0; },
+  list(R, items, { replies = false, all = false } = {}) {
+    const full = PR_.merge(R, items, Infinity), withReply = full.filter(PR_.hasReply);
+    return { total: full.length, replies: withReply.length, rows: replies ? withReply : all ? full : full.slice(0, 8) };
+  },
   pending(items) { return (items || []).filter(x => x.st === "w").length; },
 };
 if (typeof module !== "undefined") module.exports = PR_;
 
 if (typeof window !== "undefined" && typeof vHome === "function") {
-  const M = { items: null, s: null, at: 0, busy: false };
+  let M = null;
+  function current() {
+    if (!S_) { M = null; return null; }
+    if (M?.s !== S_) M = { items: null, s: S_, at: 0, busy: false, all: false, replies: false };
+    return M;
+  }
+  const active = state => M === state && S_ === state.s;
   const tx = ([k, a]) => a == null ? _t(k) : _t(k, e(String(a)));
   function row(x) {
     if (x.k === "request") return reqRow(x.q);
@@ -47,19 +58,56 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
       (x.reason ? '<div class="rep"><b>' + _t("ردّ القسم") + '</b>' + e(x.reason) + '</div>' : "") + '</div><span class="pill ' + p[2] + '">' + tx(p) + '</span></div>';
     if (x.k === "renew") return '<button type="button" class="rowb" data-rt="renew/' + e(String(x.id)) + '">' + inner + '</button>';
     return x.k === "profile" ? '<button type="button" class="rowb" data-tab="me">' + inner + '</button>' : inner; }
-  function fill() { const L = PR_.merge(I.requests, M.items || []);
-    const c = $("mr-card"); if (c && L.length) c.innerHTML = L.map(row).join("");
-    const s = $("mr-sh"); if (s) { const X = (M.items || []).slice(0, 8);
-      s.innerHTML = X.length ? '<div class="sec"><h2>' + _t("طلباتي") + '</h2></div><div class="card list">' + X.map(row).join("") + '</div>' : ""; } }
-  async function load(force) { if (M.s !== S_) { M.s = S_; M.items = null; } if (M.busy || (!force && M.items && Date.now() - M.at < 55e3)) return fill();
-    M.busy = true;
-    try { const j = await rpc("portal_me_requests", { p_s: S_ }); if (!j || j.ok === false) throw new Error((j && j.msg) || "portal_me_requests: unexpected response");
-      M.items = j.items || []; M.at = Date.now(); staleOk("reqs"); }
-    catch (x) { staleSet("reqs", x, () => { M.at = 0; }); }
-    finally { M.busy = false; } fill(); }
-  const MARK = '<div class="sec"><h2>طلباتي</h2><span class="note">اضغط الطلب لمتابعة رحلته</span></div><div class="card list">';
+  function fill(state) {
+    if (!state || !active(state) || !I) return;
+    const L = PR_.list(I.requests, state.items || [], state);
+    const c = $("mr-card"), filters = $("mr-tools");
+    if (c) {
+      c.innerHTML = L.rows.map(row).join("") || (state.replies
+        ? '<div class="empty">' + _t("لا نتائج.") + '</div>'
+        : '<div class="empty">' + _t("لم تقدّم طلبات بعد.") + '<br><button type="button" class="link" data-tab="new">' + _t("تقديم طلب جديد") + '</button></div>');
+      if (filters) {
+        const all = filters.querySelector('[data-mr-filter="all"]'), replies = filters.querySelector('[data-mr-filter="replies"]');
+        filters.hidden = L.total <= 8 && !L.replies && !state.replies;
+        all.hidden = L.total <= 8 || state.replies;
+        all.setAttribute("aria-pressed", String(state.all));
+        replies.hidden = !L.replies && !state.replies;
+        replies.setAttribute("aria-pressed", String(state.replies));
+        replies.textContent = _t("ردّ القسم") + " (" + L.replies + ")";
+      }
+    }
+    const s = $("mr-sh"); if (s) { const X = (state.items || []).slice(0, 8);
+      s.innerHTML = X.length ? '<div class="sec"><h2>' + _t("طلباتي") + '</h2></div><div class="card list">' + X.map(row).join("") + '</div>' : ""; }
+  }
+  async function load(force) {
+    const state = current();
+    if (!state || (!$("mr-card") && !$("mr-sh"))) return;
+    if (state.busy || (!force && state.items && Date.now() - state.at < 55e3)) return fill(state);
+    fill(state);
+    state.busy = true;
+    try {
+      const j = await rpc("portal_me_requests", { p_s: state.s });
+      if (!active(state)) return;
+      if (!j || j.ok === false || !Array.isArray(j.items)) throw new Error((j && j.msg) || "portal_me_requests: unexpected response");
+      state.items = j.items;
+      state.at = Date.now();
+      staleOk("reqs");
+    } catch (x) {
+      if (active(state)) staleSet("reqs", x, () => { if (active(state)) state.at = 0; });
+    } finally { state.busy = false; }
+    fill(state);
+  }
+  document.addEventListener("click", ev => {
+    const button = ev.target.closest?.("[data-mr-filter]");
+    if (!button) return;
+    const state = current();
+    if (!state) return;
+    const key = button.dataset.mrFilter;
+    if (key === "all" || key === "replies") state[key] = !state[key];
+    fill(state);
+  });
   const _vHome = vHome;
-  vHome = function () { const h = _vHome(); if (SH()) return h; setTimeout(load, 0); return h.replace(MARK, MARK.replace('<div class="card list">', '<div class="card list" id="mr-card">')); };
+  vHome = function () { const h = _vHome(); if (!SH()) setTimeout(load, 0); return h; };
   const _vHomeSh = vHomeSh;
   vHomeSh = function () { setTimeout(load, 0); const h = _vHomeSh(), k = '<div class="sec"><h2>تواصل معنا</h2>'; return h.includes(k) ? h.replace(k, '<div id="mr-sh"></div>' + k) : h + '<div id="mr-sh"></div>'; };
   setInterval(() => { if (S_ && !document.hidden && tab === "home") load(true); }, 60e3);
