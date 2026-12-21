@@ -64,7 +64,3 @@ document.addEventListener("click", ev => { const t = ev.target.closest("button")
   if (t.dataset.askdoc) { const d = docBy[t.dataset.askdoc]; if (d) askAbout(`ابحث في ملفاتي وبريدي عن الكتاب رقم ${d.no} (${d.subj}) وأعطني تفاصيله، وقارنه بالأنشطة المسجلة عليه في النظام (${S.E.filter(e => e.doc === d.no).map(e => "#" + e.n).join("، ") || "لا يوجد"}). هل الموافقة بكتاب رسمي أم «لا مانع»؟ وما مدة سريانها؟`); return; }
 });
 /* buttons inside forms */
-const _actForm8 = actForm;
-actForm = function(id, preset){ _actForm8(id, preset); if (id && S.form?.kind === "act") $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost cp-ask" type="button" data-askact="${esc(id)}">${icon("i-spark")} اسأل Copilot</button>`); };
-const _listForm8 = listForm;
-listForm = function(kind, key){ _listForm8(kind, key); if (kind === "doc" && key !== undefined && docBy[key]) $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost cp-ask" type="button" data-askdoc="${esc(key)}">${icon("i-spark")} ابحث بـ Copilot</button>`); };

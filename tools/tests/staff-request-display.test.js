@@ -39,7 +39,7 @@ test('حقول مقدم الطلب أسطر مستقلة، والهاتف معز
 });
 test('لوحة الموظف لا تطلب مسار إدارة المساجد للأنواع الثلاثة',()=>{
  const h=read('add43.js');const c=vm.createContext({});
- const src=h.slice(h.indexOf('const staffReqHasJourney'),h.indexOf('reqForm = async function(id)',h.indexOf('const staffReqHasJourney')));
+ const src=h.slice(h.indexOf('const staffReqHasJourney'),h.indexOf('reqFormHook(async function(id)',h.indexOf('const staffReqHasJourney')));
  new vm.Script(src+'\nthis.check=staffReqHasJourney;').runInContext(c);
  for (const kind of ['استفسار','حجز قاعة','استبدال خطيب'])assert.equal(c.check({data:{kind}}),false);
  assert.equal(c.check({data:{kind:'جديد'}}),true);

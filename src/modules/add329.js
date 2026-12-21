@@ -3,12 +3,11 @@
    1) زر الإبلاغ يفتح واتساب برسالة جاهزة ولا يعلّم شيئًا وحده.
    2) يظهر بعده زر واضح «✓ تم الإبلاغ»؛ الضغط عليه يسجّل الإبلاغ، ويختفي الصندوق نهائيًا ولا يظهر بعدها. */
 /* 1) تأكيد استلام طلب البوابة */
-const _reqForm329 = reqForm;
-reqForm = async function(id){ await _reqForm329(id); const r = S.reqs.find(x => x.id === id); if (!r || S.form?.id !== id) return;
+reqFormHook(async function(id){ const r = S.reqs.find(x => x.id === id); if (!r || S.form?.id !== id) return;
   const box = document.querySelector(".drawer-b .rq-ack"), done = [...document.querySelectorAll(".drawer-b .check.ok")].find(x => /تم تأكيد استلام الطلب/.test(x.textContent));
   if (r.data?.ack) { done?.remove(); return; }
   if (box) box.innerHTML = `<b>بلّغ المنسق باستلام طلبه ${esc(rqNo(r))}</b><span>اضغط «إبلاغ المنسق» فتفتح رسالة واتساب جاهزة، وبعد الإرسال اضغط «تم الإبلاغ».</span>
-    <span class="br-acts"><button type="button" class="btn btn-ok" data-rq2wa>${icon("i-wa")} إبلاغ المنسق</button><button type="button" class="btn btn-primary nt-done" data-rq2done hidden>✓ تم الإبلاغ</button><button type="button" class="btn btn-ghost" data-rq2done="other">أُبلغ بطريقة أخرى</button></span>`; };
+    <span class="br-acts"><button type="button" class="btn btn-ok" data-rq2wa>${icon("i-wa")} إبلاغ المنسق</button><button type="button" class="btn btn-primary nt-done" data-rq2done hidden>✓ تم الإبلاغ</button><button type="button" class="btn btn-ghost" data-rq2done="other">أُبلغ بطريقة أخرى</button></span>`; });
 async function rq2Wa(){ const r = await rqSave(true); if (!r) return; const f = rqRead(), list = f.phone ? [{ name:f.coord, phone:f.phone }] : coFor(f.comm);
   const reachable = list.filter(x => waNum(x.phone));
   if (!reachable.length) { const ok = await cpCopy(receiptText(r)); toast(ok ? "تعذّر فتح واتساب؛ نُسخ نص الإبلاغ" : "تعذّر فتح واتساب؛ أبْلغ المنسق داخل إنجاز"); return; }

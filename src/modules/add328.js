@@ -47,12 +47,11 @@ function hallBlock(r){ const h = r.data?.hall || {}, b = bkOfReq(r), st = b?.sta
     ${paused ? `<div class="check warn"><b>${esc(BK_PAUSE)}</b></div>` : clash?.length ? `<div class="check warn"><b>تعارض</b><span>القاعة محجوزة لنشاط آخر في الوقت نفسه</span></div>` : open ? `<div class="check ok"><b>القاعة متاحة في هذا الوقت</b></div>` : ""}
     ${d.hall_approval_stage && st === "مؤكد" ? `<span class="s">مرحلة الاعتماد: ${esc(d.hall_approval_stage)}</span>` : ""}
     ${open && S.canWrite ? `<div class="rn2-act">${!paused && hall328CanConfirm(r) ? `<button type="button" class="btn btn-ok" data-hlok="${esc(r.id)}">اعتماد وتأكيد الحجز</button>` : ""}<button type="button" class="btn btn-ghost bad-t" data-hlno="${esc(r.id)}">إلغاء الحجز والاعتذار</button></div><span class="s">${!paused && (!hall328Policy || hall328Policy.dept !== (r.dept || b?.dept)) ? "تعذّر التحقق من صلاحية التأكيد. أعد فتح الطلب." : !paused && !hall328CanConfirm(r) ? "اعتماد الحجز لرئيس القسم المعيّن أو مدير النظام فقط." : !paused ? "تأكيد الحجز يعتمد الطلب ويبلّغ المنسق." : "الإلغاء يترك القاعة متاحة ويبلّغ المنسق بالاعتذار."}</span>` : !b ? `<span class="s">لم يُعثر على سجل الحجز</span>` : ""}</div>`; }
-const _reqForm328 = reqForm;
-reqForm = async function(id){ await _reqForm328(id); const r = S.reqs.find(x => x.id === id); if (!r || S.form?.id !== id) return; const d = r.data || {};
+reqFormHook(async function(id){ const r = S.reqs.find(x => x.id === id); if (!r || S.form?.id !== id) return; const d = r.data || {};
   if (d.kind === "حجز قاعة" && !bkOfReq(r)) { const { data } = await sb.from("bookings").select("*").eq("data->>req", String(r.no)).limit(1); if (data?.[0]) { S.bks = [...(S.bks || []).filter(x => x.id !== data[0].id), data[0]]; } if (S.form?.id !== id) return; }
   if (d.kind === "حجز قاعة" && S.canWrite) { await hall328ReadPolicy(); if (S.form?.id !== id) return; }
   const html = d.kind === "تجديد" && d.renew_of ? rnBlock(d.renew_of) : d.kind === "حجز قاعة" ? hallBlock(r) : ""; if (!html) return;
-  const b = $(".drawer-b"); if (b) b.insertAdjacentHTML("afterbegin", html); if (d.kind === "تجديد") { const L = rnLetters(d.renew_of); b?.querySelectorAll("[data-rn2v]").forEach((x, i) => { if (L[i]) x.innerHTML = L[i].html; }); } };
+  const b = $(".drawer-b"); if (b) b.insertAdjacentHTML("afterbegin", html); if (d.kind === "تجديد") { const L = rnLetters(d.renew_of); b?.querySelectorAll("[data-rn2v]").forEach((x, i) => { if (L[i]) x.innerHTML = L[i].html; }); } });
 /* طلب البوابة ينتظر الحجز الفعلي. يُكتب القرار مرة واحدة على سجل القاعة، ويحدّث الخادم الطلب في نفس المعاملة. */
 async function hallDecide(id, ok){ const r = S.reqs.find(x => x.id === id), b = r && bkOfReq(r); if (!b) return;
   if (ok && bkPaused(b.hall || r.data?.hall?.id)) return toast(BK_PAUSE);

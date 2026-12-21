@@ -27,11 +27,10 @@ actForm = function(id, preset){ _actForm20(id, preset); const e = id && S.byId.g
     ...co.map(c => { const L = LK.waPhone(c.phone); return L.length ? waRow(c.phone, L) : ""; })]);
   if (html) $("#drawer .drawer-b")?.insertAdjacentHTML("beforeend", html); };
 /* request drawer: Watheqa letters, chat, tasks */
-const _reqForm20 = reqForm;
-reqForm = async function(id){ await _reqForm20(id); const r = S.reqs.find(x => x.id === id); if (!r || S.form?.kind !== "req") return; const d = r.data || {};
+reqFormHook(async function(id){ const r = S.reqs.find(x => x.id === id); if (!r || S.form?.kind !== "req") return; const d = r.data || {};
   const L = LK.waPhone(d.phone);
   const html = lkPanel("مرتبط بهذا الطلب", [...uniq([...LK.wqDoc(d.doc), ...LK.wqText(d.coord)]).slice(0, 5).map(wqRow), ...(L.length ? [waRow(d.phone, L)] : []), ...LK.tasks(`#req:${id}`).map(tkRow)]);
-  if (html) $("#drawer .rq-tools")?.insertAdjacentHTML("beforebegin", html); };
+  if (html) $("#drawer .rq-tools")?.insertAdjacentHTML("beforebegin", html); });
 /* community page: its whole picture in one place */
 const _vComm20 = vComm;
 vComm = function(){ const h = _vComm20(), c = S.comm; const acts = S.E.filter(e => e.comm === c);

@@ -99,9 +99,6 @@ function vExec(){
   return `<div class="ex${EX.src ? " ex-show-src" : ""}">${head}<div class="ex-grid">` + cards.join("") + `</div>
     <p class="ex-foot">كل رقم يُحسب في الخادم على كل السجلات وفق صلاحياتك وقسمك الحالي، واضغط أي رقم لفتح السجلات التي تكوّنه.</p></div>`; }
 
-const _render220 = render;
-render = function(){ if (S.view !== "exec") return _render220.apply(this, arguments);
-  $("#title").textContent = TITLES.exec; const aa = $("#add-act"); if (aa) aa.hidden = true; $("#view").innerHTML = vExec(); if (typeof afterRender === "function") afterRender("exec"); };
 /* مدخل القائمة للمدير بعد «الرئيسية» مباشرة، ولوحة الأوامر، ورابط من صفحة الإحصائيات */
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender220) */
 hookOn("afterRender:chain", function(v){ const nav = $("#nav"); if (!nav || !exCan()) return;

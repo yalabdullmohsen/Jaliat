@@ -37,7 +37,8 @@ function vSwaps(){
     ${sw355Sec("الاستبدالات القادمة", up.length + tmp.length, upH, "لا استبدالات قادمة")}
     ${sw355Sec("السابقة (آخر 4 أشهر)", old.length, oldH, "لا استبدالات سابقة")}`; }
 const _render355 = render;
-render = function(){ if (S.view !== "swaps") return _render355.apply(this, arguments);
+render = function(){ if (S.view === "circ") { const a = $("#add-act"); if (a) a.hidden = true; $("#title").textContent = TITLES.circ; $("#view").innerHTML = vCirc(); if (typeof afterRender === "function") afterRender("circ"); return; } /* دُمج غلاف التعاميم (add367) هنا */
+  if (S.view !== "swaps") return _render355.apply(this, arguments);
   const a = $("#add-act"); if (a) a.hidden = true; $("#title").textContent = TITLES.swaps; $("#view").innerHTML = vSwaps(); if (typeof afterRender === "function") afterRender("swaps");
   const g = vgOf("swaps"), A = g ? vgAllowed(g) : []; if (A.length > 1 && !$("#view > .vg-bar")) { $("#view").insertAdjacentHTML("afterbegin", `<div class="vg-bar" role="tablist" aria-label="${esc(g.title)}">${A.map(x => `<button type="button" role="tab" aria-selected="${x[0] === "swaps" ? "true" : "false"}" class="${x[0] === "swaps" ? "on" : ""}" data-vgtab="${esc(x[0])}">${esc(x[1])}</button>`).join("")}</div>`); $("#title").textContent = g.title; } };
 { const g = VGROUPS.find(x => x.title === "خطب الجمعة"), i = g ? g.tabs.findIndex(t => t[0] === "fsched") : -1; if (i >= 0 && !g.tabs.some(t => t[0] === "swaps")) g.tabs.splice(i + 1, 0, ["swaps", "استبدالات الخطبة"]); }

@@ -265,6 +265,10 @@ async function reqForm(id){
     if(box?.isConnected && S.form?.id===id && reqAccountScope()===scope)box.innerHTML=rqAttachmentLinks(F,urls,hid);
   }
 }
+/* D-02: سلسلة reqForm الطويلة (13 غلافًا بعد الأصل تضيف عناصر للدرج بعد رسمه) صارت سجل خطّافات بالترتيب نفسه؛ كل خطّاف يُنفَّذ بعد الأصل وقبل أغلفة add330 وما بعده */
+const REQ_HOOKS = []; function reqFormHook(h){ REQ_HOOKS.push(h); }
+const _reqFormBase = reqForm;
+reqForm = async function(id){ await _reqFormBase(id); for (const h of REQ_HOOKS) await h(id); };
 function rqAttachmentLinks(files, urls, hidden){
   const unavailable=hidden ? `<p class="s rq-hid">${arCount(hidden,"مرفق")} خارج نطاق قسمك لا يُعرض</p>` : "";
   return unavailable+files.map((p,i)=>urls[i]

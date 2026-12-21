@@ -28,7 +28,5 @@ function aiBriefCard(){
     : b.ok ? `<ol class="ai-lines">${(b.out?.lines || []).slice(0, 3).map(l => `<li>${esc(l)}</li>`).join("")}</ol>${aiNote}`
     : `<span class="s">${esc(b.msg || AI_QUIET)}</span>`;
   return `<div class="panel ai-card"><div class="panel-b"><div class="ai-h"><b>${ei("spark")}ملخص اليوم</b>${aiBtn("data-aibrief", b ? "تحديث" : "لخّص يومي", "ملخص اليوم من المساعد الذكي")}</div>${body}</div></div>`; }
-const _vHome98 = vHome;
-vHome = function(){ return aiBriefCard() + _vHome98(); };
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-aibrief]"); if (!t) return;
   aiBusy(t, true); S.aiBrief = await aiCall("home_brief", aiHomeFacts()); aiBusy(t, false); if (S.aiBrief && !S.aiBrief.ok && S.aiBrief.msg) toast(S.aiBrief.msg); if (S.view === "home") render(); });   /* v252: لا زر صامت حين يتعذر المساعد */

@@ -114,13 +114,11 @@ async function rqAck(via){
   const { error } = await sb.from("requests").update({ data, status:st }).eq("id", r.id); if (error) return writeFail(error);
   Object.assign(r, { data, status:st }); toast(`أُكّد استلام الطلب ${rqNo(r)}، المسؤول: ${pname(data.owner.id)}`); reqForm(r.id);
 }
-const _reqForm14 = reqForm;
-reqForm = async function(id){
-  await _reqForm14(id); const r = S.reqs.find(x => x.id === id); if (!r || S.form?.id !== id) return;
+reqFormHook(async function(id){ const r = S.reqs.find(x => x.id === id); if (!r || S.form?.id !== id) return;
   const ack = r.data?.ack; const h = $(".drawer-h h3"); if (h) h.textContent = `طلب منسق ${rqNo(r)}`;
   $(".drawer-b")?.insertAdjacentHTML("afterbegin", ack ? `<div class="check ok"><b>✓ تم تأكيد استلام الطلب للمنسق</b><span>${fmtTime(ack.at)}، بواسطة ${esc(whoName(ack.by))}${ack.via === "wa" ? " عبر واتساب" : ""}</span></div>`
     : `<div class="check warn rq-ack"><b>لم يُؤكد استلام الطلب للمنسق بعد</b><span>أرسل له رسالة تأكيد برقم الطلب ${rqNo(r)}</span><span class="br-acts"><button type="button" class="btn btn-primary" data-rqack="wa">${icon("i-wa")} تأكيد الاستلام عبر واتساب</button><button type="button" class="btn" data-rqack="other">أُكّد بطريقة أخرى</button></span></div>`);
-};
+});
 
 /* =============== tasks & achievements =============== */
 const TK_ST = ["جديدة", "تم الاستلام", "قيد التنفيذ", "منجزة", "ملغاة"], TK_OPEN = ["جديدة", "تم الاستلام", "قيد التنفيذ"], TK_C = { "جديدة":"gold", "تم الاستلام":"t2", "قيد التنفيذ":"t1", "منجزة":"ok", "ملغاة":"" }, PRIO = ["عالية", "متوسطة", "منخفضة"];
@@ -304,10 +302,10 @@ async function cfCreate(){
 }
 /* buttons on activity / approval / request forms */
 const _actForm14 = actForm;
-actForm = function(id, preset){ _actForm14(id, preset); const e = id && S.byId.get(id); if (!e || !tkMgr() || S.form?.kind !== "act") return;
-  if (e.cf.length) $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<div class="check bad"><b>هذا النشاط عليه ${e.cf.length} تعارض</b><span class="br-acts"><button type="button" class="btn btn-primary" data-tkfrom="cf|${esc(id)}">إسناد مهمة لحل التعارض</button></span></div>`); };
-const _listForm14 = listForm;
-listForm = function(kind, key){ _listForm14(kind, key); if (kind === "doc" && tkMgr() && docBy[key]) $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost" type="button" data-tkfrom="doc|${esc(key)}">إسناد مهمة تجديد</button>`); };
+actForm = function(id, preset){ _actForm14(id, preset); const e = id && S.byId.get(id); if (!tkMgr() || S.form?.kind !== "act") return;
+  if (e && e.cf.length) $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<div class="check bad"><b>هذا النشاط عليه ${e.cf.length} تعارض</b><span class="br-acts"><button type="button" class="btn btn-primary" data-tkfrom="cf|${esc(id)}">إسناد مهمة لحل التعارض</button></span></div>`);
+  if (!id) return; const t = linkedTask(`#act:${id}`);
+  $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", t ? `<button class="btn btn-ghost" type="button" data-task="${t.id}">مسندة إلى ${esc(pname(t.assignee))}</button>` : `<button class="btn btn-ghost" type="button" data-tkfrom="act|${esc(id)}">${icon("i-users")} إسناد</button>`); };
 
 /* v353: إسناد الطلب صار من «مسار الطلب» (المسؤول عن الطلب، add340)، فلا زر «إسناد مهمة متابعة» مكرر هنا. */
 const _vTasks14 = vTasks;
@@ -315,16 +313,12 @@ vTasks = function(){ let h = _vTasks14(); if (tkMgr()) { const n = cfPairs().fil
 /* the head of section can route anything to the concerned employee */
 const linkedTask = l => S.tasks.find(t => t.link === l && TK_OPEN.includes(t.status));
 const assignedChip = l => { const t = linkedTask(l); return t ? `<span class="chip t1">مسندة إلى ${esc(pname(t.assignee))}</span>` : ""; };
-const _actForm14c = actForm;
-actForm = function(id, preset){ _actForm14c(id, preset); if (!id || !tkMgr() || S.form?.kind !== "act") return; const t = linkedTask(`#act:${id}`);
-  $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", t ? `<button class="btn btn-ghost" type="button" data-task="${t.id}">مسندة إلى ${esc(pname(t.assignee))}</button>` : `<button class="btn btn-ghost" type="button" data-tkfrom="act|${esc(id)}">${icon("i-users")} إسناد</button>`); };
 function bkForm(id, preset){ bkFormBase(id, preset); if (id && tkMgr()) { const t = linkedTask(`#bk:${id}`); $(".rq-tools")?.insertAdjacentHTML("afterbegin", t ? `<button type="button" class="btn" data-task="${t.id}">مسندة إلى ${esc(pname(t.assignee))}</button>` : `<button type="button" class="btn" data-tkfrom="bk|${esc(id)}">إسناد مهمة تجهيز</button>`); }
   const b = id && (S.bks || []).find(x => x.id === id), r = b?.status === "طلب بلا موافقة" && b.data?.src === "portal" && (S.reqs || []).find(x => String(x.no) === String(b.data.req));
   if (r && S.form?.kind === "bk" && S.form.id === id) { const bar = $(".drawer-b > .pc-bar"); if (bar) bar.insertAdjacentHTML("afterend", hallBlock(r)); else $(".drawer-b")?.insertAdjacentHTML("afterbegin", hallBlock(r)); } };
 const _noteForm14 = noteForm;
 noteForm = function(id){ _noteForm14(id); if (!id || !tkMgr()) return; $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost" type="button" data-tkfrom="note|${esc(id)}">${icon("i-users")} إسناد كمهمة</button>`); };
-const _reqForm14c = reqForm;
-reqForm = async function(id){ await _reqForm14c(id); const t = linkedTask(`#req:${id}`); if (t && S.form?.id === id) { const b = document.querySelector(`[data-tkfrom="req|${id}"]`); if (b) b.outerHTML = `<button type="button" class="btn" data-task="${t.id}">مسندة إلى ${esc(pname(t.assignee))}</button>`; } };
+reqFormHook(async function(id){ const t = linkedTask(`#req:${id}`); if (t && S.form?.id === id) { const b = document.querySelector(`[data-tkfrom="req|${id}"]`); if (b) b.outerHTML = `<button type="button" class="btn" data-task="${t.id}">مسندة إلى ${esc(pname(t.assignee))}</button>`; } });
 
 /* ---------- load Copilot only after the bridge confirms it has allowed framing for this window ---------- */
 const _vCopilot14b = vCopilot;

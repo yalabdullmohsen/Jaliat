@@ -9,7 +9,11 @@ permitForm = function(preset, grant){ _permitForm83(preset, grant); if (S.form?.
   dw?.insertAdjacentHTML("beforebegin", fld("p-rep", "التكرار (اختياري)", `<select class="f" id="p-rep">${PREP.map(([k, l]) => `<option value="${k}"${k === (preset?.rep || "weekly") ? " selected" : ""}>${l}</option>`).join("")}</select>`));
   const g = $("#p-date")?.closest(".g3,.g2"), rw = $("#p-rep")?.closest(".fld"), dw2 = $("#pd-days")?.closest(".fld");
   if (g && rw) { g.insertAdjacentHTML("afterend", `<div class="p-sched"></div>`); const box = g.nextElementSibling; box.append(rw); if (dw2) box.append(dw2); }
-  pTimeSync(); };
+  pTimeSync();
+  if (!grant && !$("#p-act")) {
+  const at = $("#p-sheikh")?.closest(".fld"); at?.insertAdjacentHTML("beforebegin", pActBox());
+  const e = preset?.act_id ? S.E.find(x => x.id === preset.act_id) : null; if (e && !preset._edit) { $("#p-act").value = pActLabel(e); pFill(e); } }
+  pRangeAdd(); const u = grant?.preset?.until || preset?.until; if (u && $("#p-date2")) $("#p-date2").value = u; };
 function pTimeSync(){ const m = $("#p-pray")?.value, clock = m === "clock"; const fw = $("#p-from")?.closest(".fld"), tw = $("#p-to")?.closest(".fld"); if (fw) fw.hidden = !clock; if (tw) tw.hidden = !clock; }
 document.addEventListener("change", ev => { if (ev.target.id === "p-pray") pTimeSync(); });
 function pRepText(rep, days, date){ const dn = days.length && days.length < 7 ? days.map(x => DAYS[x].replace(/^ال/, "")).join(" و") : "";
@@ -110,10 +114,6 @@ function pFillLetter(w){ const t = [wqParent(w), w].filter(Boolean).map(x => x.b
 document.addEventListener("input", ev => { if (ev.target.id !== "p-act") return; clearTimeout(pFind._t); const v = ev.target.value; pFind._t = setTimeout(() => pFind(v), 350); });
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-pfill]"); if (!b) return; const k = b.dataset.pfill;
   if (k.startsWith("a:")) pFill(S.E.find(e => e.id === k.slice(2))); else { const [, no, i] = k.split(":"); const P = PPLAN.get(no); if (P) pFillPlan(P.acts[+i], P.w); } $("#p-act-pick")?.remove(); });
-const _permitForm84 = permitForm;
-permitForm = function(preset, grant){ _permitForm84(preset, grant); if (S.form?.kind !== "permit" || grant || $("#p-act")) return;
-  const at = $("#p-sheikh")?.closest(".fld"); at?.insertAdjacentHTML("beforebegin", pActBox());
-  const e = preset?.act_id ? S.E.find(x => x.id === preset.act_id) : null; if (e && !preset._edit) { $("#p-act").value = pActLabel(e); pFill(e); } };
 function grantForm84(preset){ if ($("#p-act")) return; const at = $("#p-sheikh")?.closest(".fld"); at?.insertAdjacentHTML("beforebegin", pActBox());
   const e = preset?.act_id ? S.E.find(x => x.id === preset.act_id) : null; if (e) { $("#p-act").value = pActLabel(e); pFill(e); } }
 
@@ -237,7 +237,6 @@ function pRangeAdd(){ const d = $("#p-date"); if (!d || $("#p-date2")) return; c
   f.insertAdjacentHTML("afterend", fld("p-date2", "إلى", `<input class="f" type="date" id="p-date2">`)); pRangeSync(); }
 function pRangeSync(){ const d = $("#p-date")?.value, sel = $("#p-dur"), e = $("#p-date2"); if (!d || !e) return; const k = DUR.find(x => x[0] === sel?.value) || DUR[DUR.length - 1]; e.value = pCap(durEnd(k, d)); }
 document.addEventListener("change", ev => { if (ev.target.id === "p-dur" || ev.target.id === "p-date") pRangeSync(); });
-const _permitForm86 = permitForm; permitForm = function(p, g){ _permitForm86(p, g); if (S.form?.kind === "permit") { pRangeAdd(); const u = g?.preset?.until || p?.until; if (u && $("#p-date2")) $("#p-date2").value = u; } };
 function grantForm(preset){ grantFormBase(preset); grantForm83(preset); grantForm84(preset); pRangeAdd(); }
 const _pDurDoc86 = pDurDoc; pDurDoc = function(doc){ _pDurDoc86(doc); pRangeSync(); };
 const _permitIssue86 = permitIssue;

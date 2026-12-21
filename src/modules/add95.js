@@ -60,7 +60,6 @@ function wqSyncCard(){ if (!S.canWrite) return ""; const I = wqSyncInfo(); if (I
   return `<div class="panel wqsy-card ${I.late ? "late" : ""}"><div class="panel-b"><div><b>وثيقة</b> ${wqSyncLine()}${I.why ? `<span class="s">${esc(I.why)}</span>` : ""}</div>
     <div class="br-acts">${I.late ? `<button type="button" class="btn" data-ext="${WATHEQA}">فتح وثيقة</button>` : ""}<button type="button" class="btn btn-ghost" data-go="watheqa">صفحة وثيقة</button></div></div></div>`; }
 const _vHome95 = vHome;
-vHome = function(){ return wqSyncCard() + _vHome95(); };
 const _vWatheqa95 = vWatheqa;
 vWatheqa = function(){ const h = _vWatheqa95(), I = wqSyncInfo();
   return h.replace(/(<span class="s">)(?:⚠ جلسة وثيقة منتهية[^·]*|آخر مزامنة: [^·]*)·/, `$1${wqSyncLine()}${I.why ? ` ${esc(I.why)}` : ""} ·`); };

@@ -24,7 +24,9 @@ test("الوحدة add217 بعد add215 في البناء، بالأغلفة، �
   const b = rd("src/build.py");
   assert.ok(b.indexOf("\"add217.js\"") > b.indexOf("\"add215.js\"") && b.indexOf("\"add215.js\"") > 0);
   assert.match(b, /add217\.css/);
-  for (const f of ["render", "vHome"]) assert.match(js, new RegExp(`const _${f}217 = ${f};\\s*\\n?${f} = function`), f);
+  assert.match(js, /const _render217 = render;\s*\n?render = function/, "render");
+  /* غلاف vHome دُمج في غلاف add217 الواحد (D-02) */
+  assert.match(js, /vHome = function\(\)\{ return rdBrief\(\) \+ aiBriefCard\(\) \+ wqSyncCard\(\) \+ _vHome95\(\)/, "vHome");
   assert.match(js, /hookOn\("palAll", A0? => \{[\s\S]*?\}, "add217:_palAll217"/, "palAll عبر السجل (ARC-02)");
   assert.doesNotMatch(js, /<style/i);
   assert.match(js, /localStorage/, "آخر دخول في localStorage فقط");

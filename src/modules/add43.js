@@ -7,12 +7,11 @@ function jrHTML(j){ if (!j?.stages) return ""; const S = j.stages, cur = j.cur |
   return `<div class="jr2"><div class="jr2-h"><b>رحلة الطلب</b><span>${j.rejected ? `<span class="chip bad">لم يُعتمد</span>` : j.eta ? `الاكتمال المتوقع ${fmt(j.eta)}${j.est ? " (تقديري)" : ""}` : `<span class="chip ok">اكتملت</span>`}</span></div>
     <div class="jr2-r">${S.map((s, i) => { const c = i === cur && !j.rejected && i < S.length - 1, dn = !!s.at && !c;
       const ln = !!S[i + 1]?.at && i + 1 <= cur; return `<div class="jr2-s${dn ? " done" : ""}${c ? " cur" : ""}${ln ? " ln" : ""}" title="${esc(JR_DESC[s.k] || "")}"><i>${dn ? "✓" : i + 1}</i><b>${esc(s.t)}</b><span>${s.at ? fmt(String(s.at).slice(0, 10)) : i > cur ? "عادةً " + dd(s.typ) : ""}</span></div>`; }).join("")}</div></div>`; }
-const _reqForm53 = reqForm;
 const staffReqHasJourney = r => !!r && !["استفسار", "حجز قاعة", "استبدال خطيب"].includes(r.data?.kind);
-reqForm = async function(id){ await _reqForm53(id); const r = S.reqs.find(x => x.id === id);
+reqFormHook(async function(id){ const r = S.reqs.find(x => x.id === id);
   if (S.form?.id !== id || !staffReqHasJourney(r)) return;
   const { data } = await sb.rpc("req_journey", { p_id:id }); if (!data || S.form?.id !== id) return;
-  const host = $("#rq-org")?.closest(".g2"); if (host) host.insertAdjacentHTML("beforebegin", jrHTML(data)); };
+  const host = $("#rq-org")?.closest(".g2"); if (host) host.insertAdjacentHTML("beforebegin", jrHTML(data)); });
 
 /* ---------- delay indicator on incoming requests ---------- */
 const OPEN_ST = s => !["معتمد", "مرفوض", "مكتمل", "ملغى"].includes(s);

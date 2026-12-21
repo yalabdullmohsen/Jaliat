@@ -147,5 +147,3 @@ document.addEventListener("paste", ev => {
   const f = [...(ev.clipboardData?.items || [])].find(x => x.type.startsWith("image/"))?.getAsFile(); if (f) { ev.preventDefault(); ocrRun(f); }
 });
 /* "from photo" button inside the new-activity form */
-const _actForm3 = actForm;
-actForm = function(id, preset){ _actForm3(id, preset); if (!id && S.form?.kind === "act" && S.canWrite && !preset) $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<button type="button" class="ocr-cta" data-ocr>${icon("i-cam", 20)}<span><b>عندك صورة الكتاب أو الإعلان؟</b><br><span class="s">صوّرها وأنا أعبّئ البيانات تلقائيًا</span></span></button>`); };

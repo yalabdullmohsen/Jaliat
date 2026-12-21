@@ -32,7 +32,7 @@ test("المعاملة من الروابط الموجودة فعلًا، وال�
 test("الوحدة add221 بعد add217 في البناء، بالأغلفة، وبلا <style> حرفي", () => {
   const b = rd("src/build.py");
   assert.match(b, /def _auto\(ext\)/); /* v227: add218+ تُضم تلقائيًا بعد add217 */
-  for (const f of ["render"]) assert.match(js, new RegExp(`const _${f}221 = ${f};\\s*\\n?${f} = function`), f);
+  assert.match(js, /const _render221 = render;\s*\n(?:\/\*[^\n]*\*\/\s*\n)?render = function\(\)\{ const v = S\.view, F = \{ exec:vExec, txc:vTx \}/, "render");
   assert.match(js, /hookOn\("palAll", A0? => \{[\s\S]*?\}, "add221:_palAll221"/, "palAll عبر السجل (ARC-02)");
   assert.match(js, /hookOn\("afterRender:(chain|pre)", function\(v\)\{[\s\S]*?"add221:ar1(:pre)?"\)/, "afterRender عبر سجل hooks (ARC-02)");
   assert.doesNotMatch(js, /<style|createElement\("style"\)/i);

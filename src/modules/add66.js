@@ -135,6 +135,5 @@ async function rqPdf(id){ const r = S.reqs.find(x => x.id === id); if (!r) retur
     const f = new File([pdf.output("blob")], `Request-${String(r.no || id).replace(/[^A-Za-z0-9-]/g, "") || "req"}.pdf`, { type:"application/pdf" });
     const u = URL.createObjectURL(f), a = document.createElement("a"); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 8000); toast("تم تنزيل PDF الطلب");
   } catch (e) { toast("تعذر إنشاء PDF"); } finally { box.remove(); } }
-const _reqForm96 = reqForm;
-reqForm = async function(id){ await _reqForm96(id); if (S.form?.id !== id) return; const f = $(".drawer-f"); if (f && !f.querySelector("[data-rqpdf]")) f.insertAdjacentHTML("afterbegin", `<button type="button" class="btn" data-rqpdf="${id}">${icon("i-doc")} تحميل PDF للطلب</button>`); };
+reqFormHook(async function(id){ if (S.form?.id !== id) return; const f = $(".drawer-f"); if (f && !f.querySelector("[data-rqpdf]")) f.insertAdjacentHTML("afterbegin", `<button type="button" class="btn" data-rqpdf="${id}">${icon("i-doc")} تحميل PDF للطلب</button>`); });
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-rqpdf]"); if (b) { ev.preventDefault(); rqPdf(b.dataset.rqpdf); } });
