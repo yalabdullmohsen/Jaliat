@@ -25,11 +25,11 @@ async function ntfCountLoad(){
   S.ntfCount = error ? null : Math.max(0, count - ntfLocal(false)); /* ما هو خارج المحمّل فقط */
 }
 const ntfLocal = (visible=true) => S.ntf.filter(x => !x.read_at && nTier(x) !== "info" && (!visible || ntVisible(x))).length;
-const ntfUnread = () => (S.ntfCount || 0) + ntfLocal();
+const ntfUnread = () => (S.ntfCount || 0) + ntfLocal() + rq340Notices().filter(n=>n.unread).length;
 bellRefresh = function(){ const b = $("#bell"); if (!b) return; const n = ntfUnread(); const bn = b.querySelector(".bn"); bn.textContent = n > 99 ? "99+" : n || ""; bn.hidden = !n; b.classList.toggle("off", !S.push.on && S.push.sup); };
 
 /* تعليم الكل مقروءًا: كل غير المقروء في القاعدة لا المحمّل فقط */
-async function ntfReadAll(){ const now = new Date().toISOString(); S.ntf.forEach(x => { if (!x.read_at) x.read_at = now; }); S.ntfCount = 0; bellRefresh();
+async function ntfReadAll(){ const now = new Date().toISOString(); S.ntf.forEach(x => { if (!x.read_at) x.read_at = now; }); S.ntfCount = 0; rq340NoticeRead(rq340Tasks()); bellRefresh();
   const { error } = await sb.from("notifications").update({ read_at:now }).eq("user_id", S.me.id).is("read_at", null); if (error) return writeFail(error); toast("عُلّمت كل الإشعارات مقروءة"); }
 
 /* 2) تجميع المتشابه: نفس النوع في نفس اليوم (3 فأكثر) صف واحد يتوسّع */

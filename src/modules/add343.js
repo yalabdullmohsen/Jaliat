@@ -22,7 +22,8 @@ const rn343Line = s => `<span class="rn343-src ${s.yes ? "yes" : "sug"}">${s.yes
   return h; }; }
 /* طلبات البوابة */
 hookOn("afterRender:chain", function(){
-  document.querySelectorAll('[data-pin^="renew|"],[data-pin^="request|"]').forEach(el => { const [k, id] = el.dataset.pin.split("|"), key = rrmKey(k, id); if (!key) return;
+  const view=pinRenewView();
+  pinRenewButtons().forEach(el => { const [k, id] = el.dataset.pin.split("|"), key = rrmKey(k, id); if (!key || !pinRenewRow(el,k,id,view)) return;
     const row = el.closest(".pin-r"); if (!row) return;
     if (!row.querySelector(".rn343-src")) { const r = k === "request" ? (S.reqs || []).find(x => x.id === id) : null;
       row.querySelector(".pv-n .s")?.insertAdjacentHTML("afterend", rn343Line(rn343Src(k === "renew" ? id : "", r))); }
@@ -30,6 +31,10 @@ hookOn("afterRender:chain", function(){
     box.insertAdjacentHTML("beforeend", rn343Btn(key, (S.pin || []).find(x => x.k === k && String(x.id) === id)?.comm || "")); });
 }, "add343:rndel");
 document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-rndel]"); if (!t) return; ev.stopImmediatePropagation(); ev.preventDefault();
+  if (!S.canWrite || t.disabled) return;
+  const pin = t.closest(".pin-r")?.dataset.pin;
+  if (pin) { const [k,id]=pin.split("|"); if (!pinRenewRow(t,k,id) || rrmKey(k,id)!==t.dataset.rndel) return; }
+  else if (!t.closest(".rt-c")) return;
   const lab = t.querySelector("span");
   if (!t.dataset.armed) { t.dataset.armed = "1"; lab.textContent = "اضغط مرة ثانية للحذف"; t.classList.add("rt-arm"); setTimeout(() => { if (t.isConnected && !t.disabled) { delete t.dataset.armed; lab.textContent = "حذف"; t.classList.remove("rt-arm"); } }, 4000); return; }
   t.disabled = true; const key = t.dataset.rndel;

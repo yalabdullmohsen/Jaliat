@@ -10,7 +10,9 @@ reqForm = async function(id){ await _reqForm329(id); const r = S.reqs.find(x => 
   if (box) box.innerHTML = `<b>بلّغ المنسق باستلام طلبه ${esc(rqNo(r))}</b><span>اضغط «إبلاغ المنسق» فتفتح رسالة واتساب جاهزة، وبعد الإرسال اضغط «تم الإبلاغ».</span>
     <span class="br-acts"><button type="button" class="btn btn-ok" data-rq2wa>${icon("i-wa")} إبلاغ المنسق</button><button type="button" class="btn btn-primary nt-done" data-rq2done hidden>✓ تم الإبلاغ</button><button type="button" class="btn btn-ghost" data-rq2done="other">أُبلغ بطريقة أخرى</button></span>`; };
 async function rq2Wa(){ const r = await rqSave(true); if (!r) return; const f = rqRead(), list = f.phone ? [{ name:f.coord, phone:f.phone }] : coFor(f.comm);
-  if (!list.length) { const ok = await cpCopy(receiptText(r)); toast(ok ? "لا يوجد رقم، نُسخ نص الرسالة" : "لا يوجد رقم هاتف"); } else waPick(list, () => receiptText(r));
+  const reachable = list.filter(x => waNum(x.phone));
+  if (!reachable.length) { const ok = await cpCopy(receiptText(r)); toast(ok ? "تعذّر فتح واتساب؛ نُسخ نص الإبلاغ" : "تعذّر فتح واتساب؛ أبْلغ المنسق داخل إنجاز"); return; }
+  waPick(reachable, () => receiptText(r));
   ntShowDone(document.querySelector("[data-rq2done]:not([data-rq2done=other])")); }
 async function rq2Done(via){ const r = S.reqs.find(x => x.id === S.form?.id); if (!r) return; const saved = await rqSave(true); if (!saved) return;
   const ack = { at:new Date().toISOString(), by:S.me.id, via }, data = { ...saved.data, ack }, st = saved.status === "جديد" ? "قيد المراجعة" : saved.status;

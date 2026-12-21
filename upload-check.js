@@ -69,7 +69,7 @@ var UPCHK = (() => {
   async function head(file, n){ const s = file.slice ? file.slice(0, n) : file; return u8(await s.arrayBuffer()).subarray(0, n); }
   /* الفحص الكامل لملف (File أو Blob) */
   async function check(file, opt){
-    const o = opt || {}, name = String(o.name || file.name || "الملف"), short = name.split("/").pop().slice(-60), ext = extOf(name), mime = mimeOf(o.type != null ? o.type : file.type), strict = !!o.strict;
+    const o = opt || {}, name = String(o.name || (file && file.name) || "الملف"), short = name.split("/").pop().slice(-60), ext = extOf(name), mime = mimeOf(o.type != null ? o.type : (file && file.type)), strict = !!o.strict;
     const bad = (msg, code) => ({ ok:false, kind:"", msg, code:code || "mismatch" });   /* code: size | macro | type | empty | mismatch */
     if (!file || !(file.size > 0)) return bad(`«${short}» ملف فارغ`, "empty");
     if (MACRO_EXT.test(ext) || /macroenabled/i.test(mime)) return bad(`«${short}» ملف يدعم الماكرو، والمرفقات بماكرو مرفوضة. احفظه بصيغة docx أو xlsx العادية`, "macro");

@@ -11,7 +11,7 @@ const _loadWq37 = loadWq;
 loadWq = async function(){ await Promise.all([_loadWq37(), wqnLoad()]); };
 
 /* coordinators most likely concerned: the matched community first, then everyone */
-function wqCoords(w){ const all = S.coords.filter(x => x.phone && waNum(x.phone).length >= 10 && x.status !== "سابق"), { M, N } = wqCommAll(w);
+function wqCoords(w){ const all = S.coords.filter(x => x.phone && waNum(x.phone) && x.status !== "سابق"), { M, N } = wqCommAll(w);
   const exp = c => { const g = S.comms.find(x => x.name === c); return g?.pending ? (g.split || []) : [c]; };
   const pick = new Set(N.length ? N : M.flatMap(exp)), first = all.filter(x => pick.has(x.comm)).sort((a, b) => (a.role === "منسق" ? 0 : 1) - (b.role === "منسق" ? 0 : 1));
   const L = [...first, ...all.filter(x => !first.includes(x))]; L.sure = new Set(first.filter(x => x.role === "منسق").map(x => x.comm)).size === 1; L.hit = first.length; return L; }

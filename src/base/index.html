@@ -717,8 +717,10 @@ function delAsk(fn){
 }
 
 function khForm(id){
-  const k = id ? S.khatibs.get(id) : {};
-  if (!k) return; S.form = {kind:"kh", id};
+  const row = id ? S.khatibs.get(id) : {};
+  if (!row) return;
+  const k = { ...row, bak:khOptionalBackup204(row.bak), bph:khOptionalBackup204(row.bph), bid:khOptionalBackup204(row.bid) };
+  S.form = {kind:"kh", id};
   openDrawer(id ? `خطيب: ${k.mosque || ""}` : "إضافة خطيب", `
     <div class="two">${fld("k-mosque", "المسجد", inp("k-mosque", k.mosque, ' list="dl-mos"'))}${fld("k-area", "المنطقة", inp("k-area", k.area))}</div>
     <div class="two">${fld("k-gov", "المحافظة", `<select class="f" id="k-gov"${dis()}>${opts(GOVS, k.gov, "اختر")}</select>`)}${fld("k-comm", "الجالية", `<select class="f" id="k-comm"${dis()}>${opts(commNames, k.comm, "اختر")}</select>`)}</div>

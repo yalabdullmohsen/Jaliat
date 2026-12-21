@@ -22,7 +22,7 @@ function live11(){
   if (x11Channel) sb.removeChannel(x11Channel);
   const up = (L, p) => p.eventType === "DELETE" ? L.filter(x => x.id !== p.old?.id) : [p.new, ...L.filter(x => x.id !== p.new.id)];
   x11Channel = sb.channel("x11")
-    .on("postgres_changes", { event:"*", schema:"public", table:"requests" }, p => { S.reqs = up(S.reqs, p); if (p.eventType === "INSERT" && p.new.created_by !== S.me?.id) { toast(`طلب وارد جديد: ${p.new.data?.org || p.new.data?.comm || ""}`); devNotify("طلب وارد جديد", p.new.data?.org || p.new.data?.comm || "افتح طلبات المنسقين"); } bellRefresh(); if (["inbox", "home"].includes(S.view) && $("#drawer").hidden) render(); })
+    .on("postgres_changes", { event:"*", schema:"public", table:"requests" }, p => { if(S.reqLoadedScope!==reqAccountScope())return; S.reqs = up(S.reqs, p); if (p.eventType === "INSERT" && p.new.created_by !== S.me?.id) { toast(`طلب وارد جديد: ${p.new.data?.org || p.new.data?.comm || ""}`); devNotify("طلب وارد جديد", p.new.data?.org || p.new.data?.comm || "افتح طلبات المنسقين"); } bellRefresh(); if (["inbox", "home", "tasks", "myinbox"].includes(S.view) && $("#drawer").hidden) render(); })
     .subscribe();
 }
 
@@ -382,8 +382,23 @@ async function copyRich(html, text){
 }
 
 /* =============== 4) WhatsApp =============== */
-const waNum = p => { let d = digits(p).replace(/\D/g, ""); if (d.length === 8) d = "965" + d; return d; };
-function waOpen(phone, text){ const n = waNum(phone); if (n.length < 10) return toast("لا يوجد رقم هاتف صحيح"); window.open(`https://wa.me/${n}?text=${encodeURIComponent(text)}`, "_blank", "noopener"); }
+const waNum = p => {
+  const raw = digits(p).trim();
+  if (!/^(?:\+|00)?[0-9().\s-]+$/.test(raw) || /[\r\n]/.test(raw)) return "";
+  const international = /^(?:\+|00)/.test(raw);
+  let number = raw.replace(/^\+|^00/, "").replace(/[^0-9]/g, "");
+  if (!international && number.length === 8) number = "965" + number;
+  return /^[1-9][0-9]{7,14}$/.test(number) ? number : "";
+};
+function waOpen(phone, text){
+  const n = waNum(phone);
+  if (!n) {
+    toast("تعذّر فتح واتساب: راجع رقم الهاتف. اكتب الرقم الدولي مع رمز الدولة.");
+    return false;
+  }
+  window.open(`https://wa.me/${n}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+  return true;
+}
 /* اسم الجالية بلا اسم المنسق المضاف بعد الشرطة («الباكستانية - فلان» ← «الباكستانية») حتى لا يتكرر الاسم في الرسائل */
 const commBase = c => String(c || "").split(/\s+[-–—]\s+/)[0].trim();
 const SIGN = "\n\nقسم الجاليات ورعاية المهتدين وطلبة البعوث\nوزارة الشؤون الإسلامية";
@@ -595,7 +610,7 @@ hookOn("palAll", A0 => {
 hookOn("boot9", () => {
     const top = $("#ocr-top"); if (top && !$("#bell")) top.insertAdjacentHTML("afterend", `<button class="btn bell" id="bell" type="button" title="التنبيهات" aria-label="التنبيهات">${icon("i-bell")}<span class="bn" hidden></span></button>`);
   if (top) top.querySelector("span").textContent = "استقبال طلب";
-  Promise.all([loadReqs(), loadAtt()]).then(() => { live11(); bellRefresh(); dailyDigest(); if ($("#drawer").hidden && ["inbox", "attend", "home"].includes(S.view)) render(); });
+  Promise.all([loadReqs(), loadAtt()]).then(() => { live11(); bellRefresh(); dailyDigest(); if ($("#drawer").hidden && ["inbox", "attend", "home", "tasks", "myinbox"].includes(S.view)) render(); });
   setInterval(bellRefresh, 60000);
 }, "add11:_boot9x");
 const _onRemote11 = onRemote; onRemote = function(t, p){ _onRemote11(t, p); bellRefresh(); };
