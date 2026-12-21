@@ -114,9 +114,10 @@ function pinBody(){ const v = pinView(), A = PIN.rank(v.open, TODAY), C = A.filt
   if (done) return tabs + `<div class="sg-list">${D.map(x => x.request ? pinDoneRequest(x.request) : pfCard(x)).join("") || `<div class="panel empty">لا إجراءات منجزة في آخر 90 يومًا.</div>`}</div>`;
   const top = tabs + (C.length ? `<div class="sg-list pf-l">${C.map(pfCard).join("")}</div>` : "");
   if (!L.length) return C.length ? top : top + `<div class="empty">لا طلبات معلّقة من البوابة. كل جديد يظهر هنا فورًا.</div>`;
-  return top + `<div class="pv-list pin-list">${L.map(x => { const w = PIN.what(x), hot = x.score >= 85, r = x.k === "request" ? v.R.get(String(x.id)) : null;
-    return `<div class="pv-r pin-r${hot ? " pv-new" : ""}"><div class="pv-n"><b><span class="chip ${hot ? "bad" : x.score >= 60 ? "warn" : ""}">${PIN.KIND[x.k] || esc(x.k)}</span> ${esc(x.comm || "")}${x.who ? ` · ${esc(x.who)}` : ""}${x.no ? ` · <span class="num">ط-${esc(x.no)}</span>` : ""}</b>
-      ${w ? `<span dir="auto">${esc(w)}</span>` : ""}${r ? `<span class="chip ${PIN.hasReply(r) ? "ok" : "warn"}">${esc(PIN.requestState(r))}</span>` : ""}
+  return top + `<div class="pv-list pin-list">${L.map(x => { const w = PIN.what(x), hot = x.score >= 85, r = x.k === "request" ? v.R.get(String(x.id)) : null, rk = r || (x.k === "request" ? (S.reqs || []).find(q => String(q.id) === String(x.id)) : null);
+    /* 21/12/2026 (تسهيل «تحتاج إجراء»): الصف كله يفتح الطلب، والشارة نوع الطلب الفعلي، وحالة الرد تظهر فقط إن رُدّ ولم يكتمل الإجراء */
+    return `<div class="pv-r pin-r${hot ? " pv-new" : ""}" data-pin="${esc(x.k)}|${esc(x.id)}"><div class="pv-n"><b><span class="chip ${hot ? "bad" : x.score >= 60 ? "warn" : ""}">${esc(rk ? rq5Kind(rk) : PIN.KIND[x.k] || x.k)}</span> ${esc(x.comm || "")}${x.who ? ` · ${esc(x.who)}` : ""}${x.no ? ` · <span class="num">ط-${esc(x.no)}</span>` : ""}</b>
+      ${w ? `<span dir="auto" class="pin-w">${esc(w)}</span>` : ""}${r && PIN.hasReply(r) ? `<span class="chip ok">${esc(PIN.requestState(r))}</span>` : ""}
       <span class="s">${esc(x.k !== "renew" && x.at && String(x.at).length > 10 ? `أُرسل ${fmtTime(x.at)} · ` : "")}${PIN.ageTx(x.age)}${x.k === "renew" && x.due ? ` · ${PIN.days(TODAY, x.due) < 0 ? "انتهت الموافقة" : `بقي ${arCount(PIN.days(TODAY, x.due), "يوم")}`}` : ""}</span>
       ${x.dup ? `<span class="chip warn">${esc(x.dup)}</span>` : ""}${x.clash ? `<span class="chip bad">متعارض: ${esc(x.clash)}</span>` : ""}</div>
       <div class="pv-b"><button type="button" class="btn btn-primary" data-pin="${esc(x.k)}|${esc(x.id)}">فتح</button></div></div>`; }).join("")}</div>`; }

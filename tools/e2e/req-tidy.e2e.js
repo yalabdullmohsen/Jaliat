@@ -1,0 +1,45 @@
+// 21/12/2026: صفحة طلب المنسق (استبدال خطيب أُعيد بعد رفض): بلا صناديق ولا أزرار مكررة، والحفظ لا يظهر إلا مع التعديل
+// التشغيل: SHOTS=/tmp/x node tools/e2e/req-tidy.e2e.js
+const path = require("node:path"), http = require("node:http"), fs = require("node:fs");
+const { chromium } = require(process.env.PW || "/opt/npm-tools/node_modules/playwright");
+const ROOT = path.join(__dirname, "..", ".."), SHOTS = process.env.SHOTS || "", errs = [], ok = (c, m) => { if (!c) errs.push(m); };
+const TYPES = { ".html":"text/html", ".js":"text/javascript", ".css":"text/css", ".json":"application/json", ".png":"image/png", ".svg":"image/svg+xml", ".woff2":"font/woff2" };
+if (SHOTS) fs.mkdirSync(SHOTS, { recursive:true });
+const DAY = n => new Date(Date.now() + n * 864e5 + 108e5).toISOString().slice(0, 10);
+const seed = () => { const D = window.__DB, at = new Date().toISOString(); D.signed = "https://nybuospfwbbtejvjivhd.supabase.co/storage/v1/object/sign/requests/"; window.__att = [];
+  D.rpcFns = Object.assign(D.rpcFns || {}, { permit_attach:a => { window.__att.push(a); return { id:"px", no:a.p_no || "EXT-1", act_id:a.p_act, until:a.p_until, revoked:false, dept:"com_m", issued_at:at, issued_by:"u1", code:"AAAABBBB", data:{ ext_path:a.p_path, ext_url:a.p_url, sheikh:"محاضر أول", mosque:"مسجد التجربة، السالمية", kind:"درس ديني" } }; } }); };
+const setup = () => { S.me = S.me || { id:"u1", role:"admin", name:"موظف الاختبار" }; S.admin = true; S.canWrite = true; $("#login").hidden = true; $("#app").hidden = false;
+  const c = "الأوردية - محمد مصطفى", base = { src:"portal", kind:"استبدال خطيب", comm:c, coord:"محمد مصطفى محمد علي", by:{ name:"محمد مصطفى محمد علي", role:"منسق" }, acts:[{ mosque:"محمد معيتش العضيلة", mosRaw:"محمد معيتش العضيلة", sub:"فواز حبيب", subPhone:"90000000", reason:"سفر" }] };
+  S.reqs = [{ id:"q67", no:67, status:"جديد", created_at:"2026-12-21T10:26:00Z", updated_at:"2026-12-21T10:26:00Z", files:[], data:{ ...base, notes:"مطلوب الموافقة لخطبة الجمعة بتاريخ 25 ديسمبر 2026م" } },
+    { id:"q58", no:58, status:"مرفوض", created_at:"2026-12-20T07:15:00Z", updated_at:"2026-12-20T08:00:00Z", files:[], data:{ ...base, notes:"فقط الجمعة القادمة 25 ديسمبر 2026م", reply:"نعتذر عن اعتماد استبدال الخطيب المطلوب، ويمكنكم تقديم طلب ببديل آخر." } }];
+
+  /* بيئة الاختبار هنا بلا عميل وهمي فعّال: يُستبدل استدعاء المعاينة وحده */
+  const _rpc = sb.rpc.bind(sb); sb.rpc = (n, a) => n === "subst_preview" ? Promise.resolve({ error:null, data:({ kh_id:"k1", mosque:"محمد معيتش العضيلة", area:"الجهراء الصناعية", pri:"حافظ عبد الحفيظ محمد إسماعيل", cid4:"3678", known:true, bank:false, fridays:["2026-12-25"], issues:[] }) }) : _rpc(n, a); };
+(async () => {
+  const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]).replace(/^\/+/, "") || "index.html"); if (!f.startsWith(ROOT)) { r.writeHead(403); return r.end(); }
+    fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type":TYPES[path.extname(f)] || "application/octet-stream" }); r.end(/index\.html$/.test(f) ? String(b).replace(/ integrity="[^"]*"/g, "") : b); }); }).listen(0);
+  await new Promise(r => srv.on("listening", r)); const base = `http://127.0.0.1:${srv.address().port}`, b = await chromium.launch();
+  for (const w of [395, 1280]) {
+    const ctx = await b.newContext({ viewport:{ width:w, height:w > 600 ? 900 : 858 }, deviceScaleFactor:w > 600 ? 1 : 2, serviceWorkers:"block", locale:"ar", timezoneId:"Asia/Kuwait", hasTouch:w < 600 });
+    await ctx.route(u => !u.href.startsWith(base), rt => rt.fulfill({ status:200, contentType:/\.css|fonts\.g/.test(rt.request().url()) ? "text/css" : "text/javascript", body:"" }));
+    await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); localStorage.setItem("vd", "com_m"); localStorage.setItem("start91:u1", "1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); sessionStorage.setItem("sri-retry", "1"); });
+    await ctx.addInitScript({ path:path.join(__dirname, "seed.js") }); await ctx.addInitScript(seed); await ctx.addInitScript({ path:path.join(__dirname, "fake.js") });
+    const p = await ctx.newPage(); p.on("pageerror", e => errs.push(`${w}: ${e.message}`)); p.on("console", m => m.type() === "error" && errs.push("console: " + m.text().slice(0, 200)));
+    const shot = n => SHOTS && p.screenshot({ path:path.join(SHOTS, `rt-${n}-${w}.png`) }), T = s => p.waitForTimeout(s || 400);
+    await p.goto(`${base}/index.html`); await p.waitForFunction(() => typeof TITLES === "object" && typeof go === "function", null, { timeout:20000 }); await T(1500);
+    await p.evaluate(setup); await p.evaluate(() => { document.getElementById("tg")?.remove(); reqForm("q67"); }); await T(1800); await shot("top");
+    const R = await p.evaluate(() => { const b = $(".drawer-b"), txt = s => [...b.querySelectorAll(s)].map(x => x.textContent.trim()); return {
+      prev:!!b.querySelector(".rd5 .rq445-prev"), prevTop:!!b.querySelector(":scope > .rqa"), done:txt(".rq-done").length, rows:txt(".rn2-dl dt"), boxes:b.querySelectorAll(".rn2 .check").length,
+      save:$(".drawer-f [data-rqsave]")?.hidden, ack:b.querySelector('[data-rf340="ack"]')?.textContent.trim() || "", acts:b.querySelectorAll('[data-rd5="what"] .rd5-acts').length, note:/مطلوب الموافقة لخطبة/.test(b.textContent) }; });
+    ok(R.prev && !R.prevTop, `${w}: الطلب السابق مطوي تحت الملخص: ${JSON.stringify(R)}`); ok(R.acts === 0 && R.note, `${w}: تفاصيل الاستبدال مكررة أو ضاعت الملاحظات`); ok(R.done === 0, `${w}: «تم عمل اللازم» مكرر مع بطاقة القرار`);
+    ok(!R.rows.includes("المنسق") && !R.rows.includes("الحالة") && R.rows.includes("البديل"), `${w}: صفوف البطاقة: ${R.rows}`); ok(R.boxes === 0, `${w}: صناديق داخل البطاقة: ${R.boxes}`);
+    ok(R.save === true, `${w}: «حفظ» ظاهر بلا تعديل`); ok(!R.ack || R.ack === "إبلاغ المنسق بالاستلام", `${w}: زر الاستلام: ${R.ack}`);
+    await p.evaluate(() => { const b = $(".drawer-b"); b.scrollTop = b.querySelector(".rn2")?.offsetTop - 20 || 0; }); await T(300); await shot("card"); await p.evaluate(() => { const b = $(".drawer-b"); b.scrollTop = b.querySelector('[data-rd5="who"]')?.offsetTop - 20 || 0; }); await T(300); await shot("who");
+    await p.evaluate(() => { const e = $(".rd5-e"); if (e) e.open = true; }); await T(300); ok(await p.evaluate(() => $(".drawer-f [data-rqsave]")?.hidden === false), `${w}: «حفظ التعديلات» لا يظهر عند فتح التعديل`);
+    const pin = await p.evaluate(() => { closeDrawer(); S.pfu = []; S.pin = [{ k:"request", id:"q67", no:67, comm:"الأوردية", who:"محمد مصطفى محمد علي", at:"2026-12-21T10:26:00Z", age:0, score:50 }, { k:"request", id:"q58", no:58, comm:"الأوردية", who:"محمد مصطفى محمد علي", at:"2026-12-20T07:15:00Z", age:1, score:40 }];
+      S.reqs[1].status = "جديد"; S.f.pft = ""; S.f.pvt = "inbox"; S.pinAt = Date.now(); ["a","b","c","d","e","f","g","h"].forEach(k => S.got.add("t" + k)); const _l = window.pinLoad; go("portal"); return new Promise(res => setTimeout(() => { const r = [...document.querySelectorAll(".pin-r")]; res(JSON.stringify(r.map(x => [x.dataset.pin, x.querySelector(".chip")?.textContent]))); }, 900)); });
+    await T(300); await shot("inbox"); ok(/request\|q67","استبدال خطيب/.test(pin), `${w}: صف «تحتاج إجراء»: ${pin}`);
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${w}: تمرير أفقي`);
+    await ctx.close(); }
+  await b.close(); srv.close(); if (errs.length) { console.error("FAIL req-tidy\n" + errs.join("\n")); process.exit(1); } console.log("PASS req-tidy");
+})().catch(e => { console.error(e.message, errs); process.exit(1); });

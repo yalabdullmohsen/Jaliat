@@ -32,7 +32,7 @@
 :root .chip.bad{background:var(--color-danger-soft);color:var(--color-danger)}
 
 /* ---------- 5) بطاقات الحالة .check: ألوانها الدلالية (كانت محايدة بسبب طبقة الأسطح) ---------- */
-:root .check.ok,:root .check.warn,:root .check.bad{border:1px solid var(--chk-line);border-inline-start:3px solid var(--chk);background:var(--chk-soft)}
+:root .check.ok,:root .check.warn,:root .check.bad{border:1px solid var(--chk-line);background:var(--chk-soft)}
 :root .check.ok{--chk:var(--color-success);--chk-soft:var(--color-success-soft);--chk-line:color-mix(in srgb,var(--color-success) 22%,var(--color-border))}
 :root .check.warn{--chk:var(--color-warning);--chk-soft:var(--color-warning-soft);--chk-line:color-mix(in srgb,var(--color-warning) 22%,var(--color-border))}
 :root .check.bad{--chk:var(--color-danger);--chk-soft:var(--color-danger-soft);--chk-line:color-mix(in srgb,var(--color-danger) 22%,var(--color-border))}

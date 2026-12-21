@@ -2,7 +2,7 @@
 :root .drawer.rd5-on{width:min(860px,100%)}
 .rd5-w .drawer-b>*{visibility:hidden}.rd5-w .drawer-b::before{content:"جارٍ تجهيز الطلب…";display:block;padding:24px;color:var(--color-text-muted)}
 .rd5{display:grid;gap:14px;min-width:0}.rd5>*{min-width:0}
-.rd5-h{display:grid;gap:5px;padding:14px 16px;border:1px solid var(--color-border-subtle);border-inline-start:4px solid var(--color-primary);border-radius:var(--r);background:var(--color-primary-soft)}
+.rd5-h{display:grid;gap:5px;padding:14px 16px;border:1px solid var(--color-border-subtle);border-radius:var(--r);background:var(--color-primary-soft)}
 .rd5-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rd5-k{font-weight:700;color:var(--color-primary);font-size:var(--fs-md)}.rd5-w{font-size:var(--fs-lg);line-height:1.5}
 .rd5-n,.rd5-m{margin:4px 0 0;display:grid;grid-template-columns:118px minmax(0,1fr);gap:8px;padding:8px 12px;border-radius:10px;background:var(--color-surface);font-size:var(--fs-sm)}.rd5-m b{color:var(--bad)}
 .rd5>.rq339{position:sticky;top:0;z-index:4;margin:0;box-shadow:var(--shadow-card)}.rd5-n .btn{grid-column:2;justify-self:start}
@@ -16,6 +16,6 @@ details.rd5-e{display:block}.rd5-e>summary{cursor:pointer;font-weight:700;min-he
 .rd5-who-list{margin:0;display:grid;min-width:0}
 .rd5-who-list>div{display:grid;grid-template-columns:minmax(92px,135px) minmax(0,1fr);align-items:baseline;gap:8px 16px;padding-block:8px;border-block-end:1px solid var(--color-border-subtle)}
 .rd5-who-list>div:last-child{border-block-end:0}.rd5-who-list dt{color:var(--color-text-muted);font-weight:500}.rd5-who-list dd{margin:0;min-width:0;line-height:1.6;overflow-wrap:anywhere}.rd5-who-tel{white-space:nowrap;font-variant-numeric:tabular-nums}
-@media (max-width:560px){.rd5-who-list>div{grid-template-columns:minmax(0,1fr);gap:2px}}
+@media (max-width:560px){.rd5-who-list>div{grid-template-columns:84px minmax(0,1fr);gap:4px 10px;padding-block:6px}}
 @media (max-width:560px){.rd5-n .btn{grid-column:1}.rd5-n,.rd5-m{grid-template-columns:minmax(0,1fr);gap:2px}.rd5-s{padding:12px}.rk-dl>div{grid-template-columns:100px minmax(0,1fr)}}
 .rd5-ml{white-space:pre-line}

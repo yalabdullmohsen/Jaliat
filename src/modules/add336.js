@@ -1,7 +1,7 @@
 /* v341 (طلب يوسف 14/12/2026): «✓ تم عمل اللازم» مباشرة من قائمة «طلبات المنسقين» و«صندوق البوابة» بلا فتح الطلب.
    طلب يحتاج موافقة (جديد، تجديد، نشاط غير مسجل، استبدال خطيب) → «بانتظار الموافقة» والمنسق يرى «جارٍ اتخاذ اللازم، بانتظار الموافقة».
-   غيره → «مكتمل» والمنسق يرى «تم». حجز القاعات له قراره الخاص فلا يظهر عليه. ضغطتان للتأكيد. */
-const rqDqOk = r => r && S.canWrite && !r.data?.done && !r.data?.edit /* v384: له بطاقة اعتماد تطبّقه */ && r.data?.kind !== "إيقاف" && (r.data?.kind || "جديد") !== "حجز قاعة" && !["معتمد", "مرفوض", "مكتمل", "ملغى", "بانتظار الموافقة"].includes(r.status);
+   غيره → «مكتمل» والمنسق يرى «تم». حجز القاعات واستبدال الخطيب لهما قرارهما الخاص فلا يظهر عليهما. ضغطتان للتأكيد. */
+const rqDqOk = r => r && S.canWrite && !r.data?.done && !r.data?.edit /* v384: له بطاقة اعتماد تطبّقه */ && r.data?.kind !== "إيقاف" && !["حجز قاعة", "استبدال خطيب"].includes(r.data?.kind || "جديد") /* 21/12/2026: الاستبدال قراره «اعتماد الاستبدال» أو «رفض الطلب» داخل الطلب */ && !["معتمد", "مرفوض", "مكتمل", "ملغى", "بانتظار الموافقة"].includes(r.status);
 const rqDqBtn = r => `<span class="rq-dq" role="button" tabindex="0" data-rqdq="${esc(r.id)}">✓ تم عمل اللازم</span>`;
 hookOn("afterRender:chain", function(){ document.querySelectorAll('[data-pin^="request|"]').forEach(b => { const row = b.closest(".pin-r"); if (!row || row.querySelector(".rq-dq")) return;
   const r = S.reqs.find(x => x.id === b.dataset.pin.split("|")[1]); if (rqDqOk(r)) row.insertAdjacentHTML("beforeend", rqDqBtn(r)); }); }, "add336:pin");
