@@ -15,7 +15,7 @@ function sb353Fix(m, open){ if (!open || !S.canWrite) return "";
   const cid = m.need_cid ? `<label class="fld"><span>الرقم المدني للبديل</span><input class="f num" id="sb353-cid" dir="ltr" inputmode="numeric" maxlength="12" autocomplete="off"></label>` : "";
   return pick + cid; }
 function sb353Html(r, m, a, rows, open, ok){
-  return `<div class="rn2 rn2-hall sb353"><div class="rn2-h"><b>استبدال خطيب مؤقت</b><span class="chip ${r.status === "معتمد" ? "ok" : r.status === "مرفوض" ? "bad" : "warn"}">${esc(open ? "بانتظار قرارك" : r.status)}</span></div>
+  return `<div class="rn2 rn2-hall sb353" data-why="${esc((m.issues || []).join("، "))}"><div class="rn2-h"><b>استبدال خطيب مؤقت</b><span class="chip ${r.status === "معتمد" ? "ok" : r.status === "مرفوض" ? "bad" : "warn"}">${esc(open ? "بانتظار قرارك" : r.status)}</span></div>
     <dl class="rn2-dl">${rows.map(x => `<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join("")}</dl>
     ${open && !ok ? `<div class="check warn"><b>يلزم قبل الاعتماد</b><span>${esc((m.issues || []).join("؛ "))}</span></div>` : ""}<div class="sb353-fix"></div>
     ${open && ok ? `<div class="check ok"><b>البيانات مطابقة وجاهزة للاعتماد</b></div>` : ""}
@@ -40,8 +40,14 @@ async function sb353Ok(r, t){ if (!(await rqApprovalAllowed(r)) || !t.isConnecte
   if (error) { t.disabled = false; return toast(/[\u0600-\u06FF]/.test(error.message || "") ? error.message : "تعذّر اعتماد الاستبدال، حاول مرة أخرى"); }
   Object.assign(r, data || { status:"معتمد" }); srInvalidateSubstitutes(); await Promise.all([ksLoad(), srLoad()]).catch(e => logErr("add353:reload", e));
   closeDrawer(); render(); toast("✓ اعتُمد الاستبدال وأُبلغ المنسق. يظهر البديل كمقترح في المكافآت"); }
-async function sb353No(r, t){ if (!t.dataset.sure) { t.dataset.sure = "1"; t.textContent = "اضغط مرة أخرى لتأكيد الرفض"; return; } t.disabled = true;
-  const data = { ...r.data, reply:"نعتذر عن اعتماد استبدال الخطيب المطلوب، ويمكنكم تقديم طلب ببديل آخر." };
+/* الرفض بسبب مكتوب (21/12/2026): أول ضغطة تُظهر خانة السبب معبّأة بالملاحظة، والثانية ترسله للمنسق في الرد */
+async function sb353No(r, t){ const card = t.closest(".sb353");
+  if (!t.dataset.sure) { t.dataset.sure = "1"; t.textContent = "تأكيد الرفض وإرسال السبب";
+    const pre = (card?.dataset.why || "").trim() || ($("#rq-reply")?.value || "").trim();
+    t.closest(".rn2-act").insertAdjacentHTML("beforebegin", `<label class="fld sb353-why"><span>سبب الرفض (يصل للمنسق)</span><textarea class="f" id="sb353-why" rows="3">${esc(pre)}</textarea></label>`);
+    const w = $("#sb353-why"); w?.focus(); return; }
+  const why = ($("#sb353-why")?.value || "").trim(); if (!why) { $("#sb353-why")?.focus(); return toast("اكتب سبب الرفض"); } t.disabled = true;
+  const data = { ...r.data, reject_reason:why, reply:`نعتذر عن اعتماد استبدال الخطيب المطلوب، والسبب: ${why.replace(/[.،\s]+$/, "")}. ويمكنكم تقديم طلب ببديل آخر.` };
   const { error } = await sb.from("requests").update({ data, status:"مرفوض", updated_at:new Date().toISOString() }).eq("id", r.id); if (error) { t.disabled = false; return writeFail(error); }
   Object.assign(r, { data, status:"مرفوض" }); closeDrawer(); render(); toast("رُفض الطلب وأُبلغ المنسق"); }
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-sb353]"); if (!t || t.disabled) return; const r = S.reqs.find(x => x.id === S.form?.id); if (r) return t.dataset.sb353 === "ok" ? sb353Ok(r, t) : sb353No(r, t); });
