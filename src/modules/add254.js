@@ -218,7 +218,7 @@ function cpmMsg(m, i){
   if (m.fallback) h = h.replace('<button type="button" class="btn btn-ghost" data-cpmop=', `<button type="button" class="btn btn-primary" data-agtask="${i}">افتح في ${esc(agtTarget())}</button><button type="button" class="btn btn-ghost" data-cpmop=`);
   return h; }
 function cpmStatusChip(){ const on = !!MS.account; return `<button type="button" class="cpm-chip ${CPM.dataOn ? "ok" : "off"}" data-cpmst title="حالة تكامل Copilot">${on ? "متصل" : "غير متصل"} · ${CPM.dataOn ? "البيانات مفعّلة" : "سياق وصفي فقط"}</button>`; }
-function cpmChatHTML(){ const rec = cpmRecord(), sug = CPM_SUG[S.view] || CPM_SUG._, hasRec = rec.rows.length > 0;
+function cpmChatHTMLBase(){ const rec = cpmRecord(), sug = CPM_SUG[S.view] || CPM_SUG._, hasRec = rec.rows.length > 0;
   return `<div class="cpm-bar">${cpmStatusChip()}${CPM.chat.length ? `<button type="button" class="btn btn-ghost" data-cpmnew>محادثة جديدة</button>${S.canWrite ? `<button type="button" class="btn btn-ghost" data-cpmexp>تصدير</button>` : ""}` : ""}</div>
     ${!CPM.dataOn ? `<p class="cpm-gate">إرسال بيانات إنجاز الفعلية غير مفعّل بعد: يُرسل سؤالك (بعد حجب المصنّف) ووصف الشاشة فقط، بلا قيم ولا مرفقات.</p>` : ""}
     ${!MS.account ? `<div class="cpm-sign"><p>سجّل الدخول بحساب الوزارة (Microsoft 365) لتصل إلى Copilot بصلاحياتك أنت فقط.</p><button type="button" class="btn btn-primary" data-cpmin>تسجيل الدخول بحساب الوزارة</button></div>` : ""}

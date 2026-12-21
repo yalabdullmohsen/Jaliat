@@ -65,9 +65,6 @@ async function hallDecide(id, ok){ const r = S.reqs.find(x => x.id === id), b = 
 /* بعد تغيير الحالة من نموذج الحجز: الخادم يحدّث الطلب، فنقرأه هنا */
 async function bkReqSync(b){ const r = b?.data?.src === "portal" && (S.reqs || []).find(x => String(x.no) === String(b.data.req)); if (!r) return;
   const { data } = await sb.from("requests").select("*").eq("id", r.id).limit(1); if (data?.[0]) Object.assign(r, data[0]); }
-const _bkForm328 = bkForm;
-bkForm = function(id, preset){ const out = _bkForm328(id, preset), b = id && (S.bks || []).find(x => x.id === id), r = b?.status === "طلب بلا موافقة" && b.data?.src === "portal" && (S.reqs || []).find(x => String(x.no) === String(b.data.req));
-  if (r && S.form?.kind === "bk" && S.form.id === id) { const bar = $(".drawer-b > .pc-bar"); if (bar) bar.insertAdjacentHTML("afterend", hallBlock(r)); else $(".drawer-b")?.insertAdjacentHTML("afterbegin", hallBlock(r)); } return out; };
 async function rn2Copy(text){ const done = () => toast("نُسخ ✓"); if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, () => cpFallback(text, done)); else cpFallback(text, done); }
 const pinRenewView = () => PIN.partition(S.pin,S.pfu,S.reqs,jlSec(),addDays(TODAY,-90));
 function pinRenewScope(k,id,view){

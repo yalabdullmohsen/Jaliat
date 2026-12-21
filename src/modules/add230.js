@@ -93,8 +93,7 @@ function wsDept(){ if (!S.admin && !isObserver()) return "";
     ${who.length ? `<div class="ws-who"><span class="ws-rl">أكثر التأخير لدى</span>${who.map(([u, n]) => `<span class="chip">${esc(pname(u))} <b class="num">${n}</b></span>`).join("")}</div>` : ""}</section>`; }
 
 /* ---- ترتيب الرئيسية: ماذا عليّ اليوم ← إحاطة اليوم ← الاختصارات ← حالة القسم ← بقية الرئيسية كما هي ---- */
-const _rdBrief230 = rdBrief;
-rdBrief = function(){ const h = _rdBrief230.apply(this, arguments); WS.brief = h; return h; };
+function rdBrief230(h){ WS.brief = h; return h; }
 const _vHome230 = vHome;
 vHome = function(){ WS.brief = ""; const h = _vHome230.apply(this, arguments);
   let brief = "", rest = h; const i = WS.brief ? h.indexOf(WS.brief) : -1;

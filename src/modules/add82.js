@@ -98,7 +98,7 @@ function dpBackupsView(){
 }
 /* v259: نسخة قسم فارغة (لا جداول أو كلها بلا صفوف): ملف Excel صالح بورقة «لا بيانات لهذا القسم» بدل تعطل writeFile على مصنف بلا أوراق */
 function dpBkEnsureSheet(X, wb){ if (!wb.SheetNames || !wb.SheetNames.length) X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([["لا بيانات لهذا القسم"]]), "لا بيانات لهذا القسم"); return wb; }
-async function dpBkXlsx(id){
+async function dpBkXlsxLegacy(id){
   const { data, error } = await sb.from("dept_backups").select("*").eq("id", id).single(); if (error) return toast("تعذّر التنزيل: " + error.message);
   await loadXLSX(); const wb = XLSX.utils.book_new(); wb.Workbook = { Views:[{ RTL:true }] };
   const NM = { dept_items:"السجلات", notes:"الملاحظات", feature_requests:"طلبات الإضافة" };

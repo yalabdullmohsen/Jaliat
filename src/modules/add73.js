@@ -8,10 +8,9 @@ function apBadge(e, c){ const a = apprOf(e, c);
 const _filterActs73 = filterActs;
 filterActs = function(L, f){ const m = String(f.st || "").startsWith("ap_") ? f.st : ""; if (!m) return _filterActs73(L, f); const c = apprCtx();
   const rest = _filterActs73(L, { ...f, st:"" }); return rest.filter(e => m === "ap_no" ? ["no", "wait"].includes(apprOf(e, c).k) : m === "ap_issued" ? ["ap_issued", "ap_sent"].includes(apStage(e, c)) : apStage(e, c) === m); };
-const _actsTable73 = actsTable;
-actsTable = function(list, showComm){ const h = _actsTable73(list, showComm); if (!list.length) return h; const c = apprCtx();
+function actsTable73(list, showComm){ const h = actsTable2(list, showComm); if (!list.length) return h; const c = apprCtx();
   return h.replace("<th></th></tr></thead>", `<th>الموافقة والتصريح</th><th></th></tr></thead>`).replace(/<tr data-open="act:([^"]+)">([\s\S]*?)<\/tr>/g, (m, id, inner) => { const e = S.byId?.get(id) || S.E.find(x => x.id === id); if (!e) return m;
-    return `<tr data-open="act:${id}">${inner.replace(/<td>(?:(?!<td>)[\s\S])*<\/td>\s*$/, t => `<td class="ap-c"><div class="ap-w">${apBadge(e, c)}</div></td>` + t)}</tr>`; }); };
+    return `<tr data-open="act:${id}">${inner.replace(/<td>(?:(?!<td>)[\s\S])*<\/td>\s*$/, t => `<td class="ap-c"><div class="ap-w">${apBadge(e, c)}</div></td>` + t)}</tr>`; }); }
 function vActs(){ let h = vActsBase(); const c = apprCtx(), cnt = { ap_need:0, ap_no:0, ap_done:0 };
   for (const e of S.E) { if (["ملغى", "مكتمل"].includes(e.status)) continue; const A = apprOf(e, c), a = A.k; if (a === "none") continue; if (a === "ok") { const p = apPermit(e, A); if (p === "need") cnt.ap_need++; else if (p !== "old") cnt.ap_done++; } else cnt.ap_no++; }
   const cur = S.f.st || "", chip = (v, t, n, cls) => `<button type="button" class="ap-f ${cls}${cur === v ? " on" : ""}" data-apf="${v}">${t} <b>${n}</b></button>`;

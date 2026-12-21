@@ -11,7 +11,7 @@ function grantsPanel(){
   if (S.admin) for (const g of S.grants.filter(gOpen).filter(g => g.grantee !== S.me?.id)) h = h.replace(`<button type="button" class="btn btn-ghost bad-t" data-pgrevoke="${g.id}">`, `<button type="button" class="btn btn-primary" data-pgself="${g.id}">إصدار بنفسي</button><button type="button" class="btn btn-ghost bad-t" data-pgrevoke="${g.id}">`);
   return h;
 }
-function grantForm(preset){
+function grantFormBase(preset){
   if (!S.admin) return toast("التفويض لرئيس القسم فقط");
   const d = { sheikh:"", mosque:"", topic:"", lang:"", date:addDays(TODAY, 1), t_from:"19:30", t_to:"20:30", dur:"day", head:S.pAssets.head || "فايز رزقان الرشيدي", ...preset };
   const people = S.profiles.filter(p => p.active && p.id !== S.me?.id);

@@ -184,6 +184,7 @@
    "other": 1,
    "q.link ? linkBtn(q.link) : \"\"": 1,
    "q.no": 1,
+   "tkrHTML(id)": 1,
    "toMe || S.admin ? fld(\"q-ans\", q.answer ? `الإجابة${q.answered_at ? \"، \" + fmtTime(q.answered_at) : \"\"}` : \"إجابتك\", `<textarea class=\"f\" id=\"q-ans\" rows=\"5\" placeholder=\"اكتب الإجابة…\">${esc(q.answer || \"\")}</textarea>`) : q.answer ? `<div class=\"q-ans\"><b>${ei(\"chat\")}الإجابة</b><span class=\"s\">${fmtTime(q.answered_at)}</span><div>${esc(q.answer).replace(/\\n/g, \"<br>\")}</div></div>` : `<div class=\"empty s\">لم تصل إجابة بعد</div>`": 1
   },
   "src/modules/add150.js": {
@@ -396,6 +397,7 @@
    "L.length ? ibTable(L) : \"\"": 1,
    "L.length ? ibTable(L) : `<div class=\"empty\">لا نتيجة لهذا البحث</div>`": 1,
    "a": 2,
+   "b2": 1,
    "bad": 1,
    "fld(\"bn-ar\", \"المنطقة\", `<input class=\"f\" id=\"bn-ar\" value=\"${esc(k.area || \"\")}\">`)": 1,
    "fld(\"bn-cm\", \"الجالية\", `<select class=\"f\" id=\"bn-cm\">${opts([...new Set([...commNames, k.comm].filter(Boolean))], k.comm, \"اختر\")}</select>`)": 1,
@@ -409,6 +411,7 @@
    "fld(`bn-${p}p`, \"الهاتف\", `<input class=\"f num\" id=\"bn-${p}p\" inputmode=\"tel\" value=\"${esc(k[ph] || \"\")}\">`)": 1,
    "fld(`kb-${p}b`, \"بنك \" + t, `<select class=\"f\" id=\"kb-${p}b\"${canIban() ? \"\" : \" disabled\"}><option value=\"\">اختر</option>${[...new Set([...BANK_ORD, b.bank].filter(Boolean))].map(x => `<option${x === b.bank ? \" selected\" : \"\"}>${esc(x)}</option>`).join(\"\")}</select>`)": 1,
    "fld(`kb-${p}i`, \"آيبان \" + t, `<input class=\"f num\" id=\"kb-${p}i\" dir=\"ltr\" placeholder=\"KW..\" value=\"${esc(b.iban || \"\")}\"${canIban() ? \"\" : \" disabled\"}>`, canIban() ? \"\" : IB_ONLY)": 1,
+   "m2 ? p3Btn(\"mos\", m2.id, \"الملف الشامل للمسجد\") : \"\"": 1,
    "opts(GOVS, k.gov, \"اختر\")": 1,
    "opts([...new Set([...commNames, k.comm].filter(Boolean))], k.comm, \"اختر\")": 1,
    "p": 7,
@@ -653,20 +656,16 @@
    "c": 1,
    "cols": 1,
    "ibCls(r.due, TODAY) || \"t1\"": 1,
-   "ibCls(x.due, TODAY)": 2,
-   "l": 2,
-   "x.qh ? x.qh : x.q && S.canWrite ? `<button type=\"button\" class=\"btn btn-primary\" data-ibq=\"${esc(x.key)}\">${esc(x.q.l)}</button>` : \"\"": 1
+   "l": 2
   },
   "src/modules/add232.js": {
    "L.length - lim": 1,
-   "b": 1,
    "back": 2,
    "cls || \"btn-ghost\"": 1,
    "cnt(k)": 1,
    "comm ? p3Btn(\"comm\", e.comm, \"الملف الشامل: \" + e.comm) : \"\"": 1,
    "inner": 6,
    "l": 1,
-   "m ? p3Btn(\"mos\", m.id, \"الملف الشامل للمسجد\") : \"\"": 1,
    "mos ? p3Btn(\"mos\", e.mosque, \"الملف الشامل للمسجد\") : \"\"": 1,
    "p3Attr(k, id)": 1,
    "p3Attr(n.k, n.id)": 1,
@@ -921,9 +920,6 @@
   "src/modules/add3.js": {
    "miss.join(\"، \")": 1,
    "preview": 1
-  },
-  "src/modules/add30.js": {
-   "tkrHTML(id)": 1
   },
   "src/modules/add300.js": {
    "({ thread:\"تسلسل وثيقة\", ref:\"رقم الكتاب والجهتان\", sim:\"تشابه (اقتراح)\", human:\"قرار موظف\" })[x.link.method] || esc(x.link.method)": 1,

@@ -53,7 +53,7 @@ test("v313: wqParent/wqKids (أساس الموافقة والتصاريح وال
   const s = SRC("add62.js");
   assert.match(s, /const wqParent = w => \{ const p = wqParentAny\(w\); return p && wqLinkOk\(w, p\) \? p : null; \};/);
   assert.match(s, /const wqKids = o => S\.wq\.filter\(x => x\.parent === o\.id && wqLinkOk\(x, o\)\);/);
-  assert.match(s, /reply\.has\(w\.parent\) && wqParent\(w\)\) reply\.set/);
+  assert.match(SRC("add17.js"), /reply\.has\(w\.parent\) && wqParent\(w\)\) reply\.set/); /* wqIndex دُمج غلافه في add17 (D-02) */
   const s3 = SRC("add313.js");
   assert.doesNotMatch(s3, /sb\.from\(/, "لا كتابة مباشرة على الجداول من الواجهة");
   assert.deepEqual([...s3.matchAll(/sb\.rpc\("([a-z_]+)"/g)].map(m => m[1]), ["wq_link_confirm"], "الكتابة الوحيدة: تأكيد الربط عبر دالة B18 المدققة");

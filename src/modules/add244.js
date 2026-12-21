@@ -101,11 +101,10 @@ vMyInbox = function(){ const h = _vMyInbox244.apply(this, arguments), by = new M
 
 /* ---------- الالتزامات: القائمة الخام OB.all، والظاهر OB.list بلا تكرار ولا مكتوم (الفهرس والعدّاد يقرآن الظاهر نفسه) ---------- */
 function akObFilter(){ if (!OB.all) OB.all = (OB.list || []).slice(); const c = akCtx(), r = akDedupe(OB.all, x => (x._ak = akKey(x, "oblig", c)), akMuted); OB.list = r.list; OB.muted = r.hidden; }
-const _vOblig244 = vOblig;
-vOblig = function(){ if (OB.loaded) akObFilter(); const h = _vOblig244.apply(this, arguments);
+function vOblig(){ if (OB.loaded) akObFilter(); const h = vObligBase.apply(this, arguments);
   return h.replace(/<article class="ob-card">([\s\S]*?)<\/article>/g, (m, inner) => { const i = (inner.match(/data-obo="(\d+)"/) || [])[1], x = i != null ? OB.list[+i] : null;
       if (!x || !x._ak) return m; return `<article class="ob-card" data-ak="${esc(x._ak)}">${inner.replace(/(<span class="ob-kind">[\s\S]*?<\/span>)/, `$1${akTags(x._ak, "oblig")}`)}</article>`; })
-    .replace(`<div class="ob-grid">`, akMutedNote(OB.muted, "الالتزامات") + `<div class="ob-grid">`); };
+    .replace(`<div class="ob-grid">`, akMutedNote(OB.muted, "الالتزامات") + `<div class="ob-grid">`); }
 
 /* ---------- الرئيسية: «ماذا عليّ اليوم» أولًا بلا تكرار، والإحاطة لا تعيد ما ظهر فوقها ---------- */
 const _wsTasks244 = wsTasks, _wsActions244 = wsActions, _wsDates244 = wsDates;
@@ -128,9 +127,6 @@ vHome = function(){ WSK.seen = new Set(); WSK.muted = 0; AK.at = 0;
   return h; };
 
 /* ---------- الرادار: وسم المصادر الأخرى على البطاقة ---------- */
-const _rd2Card244 = rd2Card;
-rd2Card = function(r){ const h = _rd2Card244.apply(this, arguments), k = alertKey(r, "radar"); if (!k) return h;
-  return h.replace(/(<span class="rd-kind">[\s\S]*?<\/span>)/, `$1${akTags(k, "radar")}`).replace(/^<article class="rd-card([^"]*)"/, `<article class="rd-card$1" data-ak="${esc(k)}"`); };
 
 /* ---------- مركز المعاملات: التصنيف والإغلاق الإداري ---------- */
 const TX_CLS = [["late", "متأخرة فعليًا"], ["hist", "تاريخية تحتاج إغلاقًا"], ["closed", "مغلقة إداريًا"]];

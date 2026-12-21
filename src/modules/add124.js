@@ -2,8 +2,6 @@
 /* لا SQL حر ولا وصول للقاعدة من المساعد: يرى أسماء الاستعلامات ومعاملاتها فقط، والحساب على بيانات الصفحة التي سمحت بها الصلاحيات. */
 
 var qaBox;
-const _vStats102 = vStats;
-vStats = function(){ return (S.canWrite || S.me ? qaBox() : "") + _vStats102(); };
 var qaAsk;
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-aiqa],[data-aiqago]"); if (!t) return;
   if (t.dataset.aiqa !== undefined) return qaAsk(t);

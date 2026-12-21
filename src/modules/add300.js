@@ -175,7 +175,9 @@ function wqxDraftForm(origin){ const o = origin ? (S.wq || []).find(w => String(
     <div class="fld"><label for="wqxd-body">النص</label><textarea class="f" id="wqxd-body" data-wqxd="body" rows="8"></textarea></div>
     ${o ? `<p class="s">مرتبطة بالمعاملة ${wqxNo(o.no)}</p>` : ""}`,
     `${WQX.avail ? `<button type="button" class="btn" data-wqxdsave="${esc(origin || "")}">حفظ المسودة</button>` : ""}<button type="button" class="btn btn-ghost" data-wqxdcopy>نسخ للصق في وثيقة</button>
-     <a class="btn btn-ghost" href="${WQX_ORIGIN}/Documents/Compose" target="_blank" rel="noopener">فتح إنشاء كتاب في وثيقة</a>`); }
+     <a class="btn btn-ghost" href="${WQX_ORIGIN}/Documents/Compose" target="_blank" rel="noopener">فتح إنشاء كتاب في وثيقة</a>`);
+  const a = document.querySelector(`.drawer-f a[href$="/Documents/Compose"]`); if (!a || !S.canWrite) return;
+  a.outerHTML = `<button type="button" class="btn btn-ok" data-wqxdq="${esc(origin || "")}">${ei("send")}إنشاء الكتاب في وثيقة تلقائيًا</button>`; }
 const wqxDraftVals = () => Object.fromEntries([...document.querySelectorAll("[data-wqxd]")].map(e => [e.dataset.wqxd, e.value.trim()]));
 
 /* ---------- Realtime ---------- */

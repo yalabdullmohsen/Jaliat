@@ -40,17 +40,8 @@ document.addEventListener("click", ev => { const t = ev.target.closest("button")
 }, true);
 
 /* 3) إعداد لكل مستخدم: الإشعار الفوري للعاجل فقط أو للكل */
-const _nSettings95 = nSettings;
-nSettings = function(){ _nSettings95(); const m = S.prefs.push_mode || "all";
-  document.querySelector("#drawer .fld")?.insertAdjacentHTML("beforebegin", `<div class="fld"><label>الإشعار الفوري على الجهاز</label>
-    <label><input type="radio" name="npm" value="all"${m === "all" ? " checked" : ""}> كل ما يحتاج إجراء والعاجل</label>
-    <label><input type="radio" name="npm" value="urgent"${m === "urgent" ? " checked" : ""}> العاجل فقط (والباقي يبقى في الجرس)</label>
-    <span class="hint">«للعلم» لا يصل فوريًا أبدًا، ويظهر في ملخص يومي داخل الجرس.</span></div>`); };
 
 /* 4) «المطلوب منك الآن»: يخرج منه ما ينتظر قرار رئيس القسم (المنجز والملغى خارج أصلًا) */
-const _myWork95 = myWork;
-myWork = function(){ const W = _myWork95(); if (!W) return W; const wait = new Set(S.tasks.filter(t => t.waiting === "mgr").map(t => `data-task="${t.id}"`));
-  W.now = W.now.filter(x => !wait.has(x.a)); return W; };
 
 /* 5) حالة مزامنة وثيقة: آخر مزامنة بالوقت الدقيق، وتحذير بسببه إن تأخرت */
 const WQ_LATE_H = 24;

@@ -109,4 +109,4 @@ async function xpExport(kind, ym, label, scope, orig){
   await xpWrap(orig); toast("صُدّرت مسودة موسومة «غير معتمدة» وسُجّل السبب باسمك"); }
 const _rhXls253 = rhXls;
 rhXls = function(){ return xpExport("rh", RH.m, "كشوف البنوك المعتمدة", "rh", _rhXls253); };
-function srXls(){ const [y, m] = srMonth(); return xpExport("sr", ymOf(y, m), "كشف المكافآت", "sr", srXlsBase); };
+function srXls(){ if (SR.amtHidden) return toast("تصدير كشف المكافآت بالمبالغ لمدير القسم أو لمن مُنح صلاحية الاطلاع على المبالغ"); const [y, m] = srMonth(); return xpExport("sr", ymOf(y, m), "كشف المكافآت", "sr", srXlsBase); };

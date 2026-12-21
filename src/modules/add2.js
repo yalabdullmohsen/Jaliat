@@ -131,7 +131,7 @@ vHome = function(){
   return h.includes(k) ? h.replace(k, panel + k) : h + panel;
 };
 /* comment count in the activities table */
-function actsTable(list, showComm){
+function actsTable2(list, showComm){
   const h = actsTableBase(list, showComm);
   return h.replace(/<tr data-open="act:([^"]+)">([\s\S]*?)<\/tr>/g, (m, id, inner) => { const n = cmCount("acts", id); if (!n) return m; return `<tr data-open="act:${id}">${inner.replace(/<\/td>$/, `<span class="cm-n" title="تعليقات">${icon("i-chat", 13)}${n}</span></td>`)}</tr>`; });
 };

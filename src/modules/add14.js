@@ -83,6 +83,12 @@ function nSettings(){
     <div class="fld"><label>اختر ما يصلك</label><div class="nk">${NK.filter(k => !k[2] || S.admin).map(([k, l]) => `<label><input type="checkbox" data-nk="${k}"${off.has(k) ? "" : " checked"}> ${esc(l)}</label>`).join("")}</div></div>
     <span class="hint">كل شخص يصله ما يخصه فقط: طلباته، مهامه، تعليقات عليه، وحجوزاته. ملخص الصباح يصل الساعة 8:00 ص.</span>`,
     `<button class="btn btn-primary" data-nsave>حفظ</button><button class="btn btn-ghost" data-close>إغلاق</button>`);
+  const m = S.prefs.push_mode || "all";
+  document.querySelector("#drawer .fld")?.insertAdjacentHTML("beforebegin", `<div class="fld"><label>الإشعار الفوري على الجهاز</label>
+    <label><input type="radio" name="npm" value="all"${m === "all" ? " checked" : ""}> كل ما يحتاج إجراء والعاجل</label>
+    <label><input type="radio" name="npm" value="urgent"${m === "urgent" ? " checked" : ""}> العاجل فقط (والباقي يبقى في الجرس)</label>
+    <span class="hint">«للعلم» لا يصل فوريًا أبدًا، ويظهر في ملخص يومي داخل الجرس.</span></div>`);
+  document.querySelector("#drawer .drawer-b")?.insertAdjacentHTML("beforeend", `<span class="hint">المقروء والمنتهي يُؤرشف تلقائيًا بعد 7 أيام، و«للعلم» لا يُحسب في الشارة ويظهر في تصفية «للعلم».</span>`);
 }
 async function nSave(){
   const v = document.querySelector('input[name="npm"]:checked')?.value;
@@ -162,7 +168,7 @@ function achList(L, mgr, who){
   L = [...L].sort((a, b) => (b.done_at || "").localeCompare(a.done_at || ""));
   return `<div class="panel"><div class="list">${L.map(t => `<button class="li" data-task="${t.id}"><span><span class="t">${onTime(t) ? "" + ei("check") + "" : "" + ei("checksq") + ""} ${esc(t.title)}</span><br><span class="s">${esc([`أُنجزت ${fmt((t.done_at || "").slice(0, 10))}`, t.due ? `الموعد ${fmt(t.due)}` : "", onTime(t) ? "في الموعد" : "بعد الموعد", who ? pname(t.assignee) : "", mgr ? "" : `من ${pname(t.assigner)}`, t.done_note].filter(Boolean).join(" · "))}</span></span><span class="num rq-no">م-${t.no}</span></button>`).join("") || `<div class="empty">لا توجد إنجازات بعد</div>`}</div></div>`;
 }
-function taskForm(id, preset){
+function taskFormBase(id, preset){
   const t = id ? S.tasks.find(x => x.id === id) : null; if (id && !t) return toast("المهمة غير متاحة لك");
   const mgr = t ? tkMgr("task_edit") || (tkMgr() && t.assigner === S.me.id) : tkMgr(), mine = t && t.assignee === S.me.id; S.form = { kind:"task", id:id || null, link:preset?.link || "" };
   if (!t && !mgr) return toast("إسناد المهام لرئيس القسم أو المراقبة");
@@ -199,14 +205,10 @@ function tkXlsx(){ if (!window.XLSX) return toast("مكتبة إكسل لم تُ
 /* Copilot can assign tasks (head of section) */
 PRIME_MSG = PRIME_MSG.replace("مثال:", `- {"op":"add_task","to":"اسم الموظف","title":"","details":"","due":"YYYY-MM-DD","prio":"عالية|متوسطة|منخفضة"}  ← إسناد مهمة لموظف (لرئيس القسم/المدير فقط)
 مثال:`);
-const _describe14 = describe; describe = function(a){ if (a.op === "add_task") return ["إسناد مهمة", `${a.to || ""}، ${a.title || ""}${a.due ? "، " + fmt(a.due) : ""}`, "gold"]; return _describe14(a); };
 const _runAction14 = runAction;
 runAction = async function(a){ if (a.op !== "add_task") return _runAction14(a);
   if (!tkMgr()) throw new Error("إسناد المهام لرئيس القسم أو المراقبة"); const k = nkey(a.to || ""); const p = S.profiles.find(x => nkey(x.name || "") === k || nkey(x.username || "") === k) || S.profiles.find(x => k && (nkey(x.name || "").includes(k) || k.includes(nkey(x.name || "x"))));
   if (!p) throw new Error(`الموظف «${a.to}» غير موجود`); const { data, error } = await sb.from("tasks").insert({ title:a.title || "مهمة", details:a.details || "", assignee:p.id, due:a.due || null, prio:PRIO.includes(a.prio) ? a.prio : "متوسطة" }).select(); if (error) throw error; S.tasks = [...(data || []), ...S.tasks]; return `أُسندت المهمة إلى ${p.name || p.username}`; };
-const _sysMd14 = sysMarkdown; sysMarkdown = function(){ let out = _sysMd14(); out += `\n\n## الموظفون (لإسناد المهام)\n${S.profiles.filter(p => p.active).map(p => `- ${p.name || p.username} (${p.role === "admin" ? "مدير" : p.role === "editor" ? "محرر" : "مشاهد"})`).join("\n")}`;
-  const T = S.tasks.filter(t => TK_OPEN.includes(t.status)); if (T.length) out += `\n\n## المهام المفتوحة (${T.length})\n| الرقم | المهمة | المكلّف | الموعد | الحالة |\n|---|---|---|---|---|\n` + T.map(t => `| م-${t.no} | ${t.title.replace(/\|/g, "/")} | ${pname(t.assignee)} | ${t.due ? fmt(t.due) : "—"} | ${t.status}${late(t) ? " (متأخرة)" : ""} |`).join("\n"); return out; };
-const _alerts14 = alerts; alerts = function(){ const A = _alerts14(); const mine = S.tasks.filter(t => t.assignee === S.me?.id && TK_OPEN.includes(t.status)); if (mine.length) A.unshift({ k:mine.some(late) ? "bad" : "gold", t:`${arCount(mine.length, "مهمة", { adj:"مفتوح" })} عليك${mine.some(late) ? ` (${mine.filter(late).length} متأخرة)` : ""}`, go:"tasks" }); return A; };
 hookOn("palAll", A0 => { const A = A0; if (tkMgr()) A.unshift({ g:"إجراءات", t:"إسناد مهمة لموظف", s:"", ic:"i-plus", run:() => taskForm(), txt:"مهمه اسناد تكليف موظف" }); A.unshift({ g:"إجراءات", t:"مهامي وإنجازاتي", s:"", ic:"i-list", run:() => go("tasks"), txt:"مهامي انجازاتي مهام" });
   for (const t of S.tasks.slice(0, 150)) A.push({ g:"المهام", t:`م-${t.no} ${t.title}`, s:[t.status, pname(t.assignee)].join(" · "), ic:"i-list", run:() => { go("tasks"); taskForm(t.id); }, txt:[t.title, t.details, pname(t.assignee), t.no].join(" ") }); return A; }, "add14:_palAll14");
 
@@ -320,7 +322,9 @@ const assignedChip = l => { const t = linkedTask(l); return t ? `<span class="ch
 const _actForm14c = actForm;
 actForm = function(id, preset){ _actForm14c(id, preset); if (!id || !tkMgr() || S.form?.kind !== "act") return; const t = linkedTask(`#act:${id}`);
   $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", t ? `<button class="btn btn-ghost" type="button" data-task="${t.id}">مسندة إلى ${esc(pname(t.assignee))}</button>` : `<button class="btn btn-ghost" type="button" data-tkfrom="act|${esc(id)}">${icon("i-users")} إسناد</button>`); };
-function bkForm(id, preset){ bkFormBase(id, preset); if (!id || !tkMgr()) return; const t = linkedTask(`#bk:${id}`); $(".rq-tools")?.insertAdjacentHTML("afterbegin", t ? `<button type="button" class="btn" data-task="${t.id}">مسندة إلى ${esc(pname(t.assignee))}</button>` : `<button type="button" class="btn" data-tkfrom="bk|${esc(id)}">إسناد مهمة تجهيز</button>`); };
+function bkForm(id, preset){ bkFormBase(id, preset); if (id && tkMgr()) { const t = linkedTask(`#bk:${id}`); $(".rq-tools")?.insertAdjacentHTML("afterbegin", t ? `<button type="button" class="btn" data-task="${t.id}">مسندة إلى ${esc(pname(t.assignee))}</button>` : `<button type="button" class="btn" data-tkfrom="bk|${esc(id)}">إسناد مهمة تجهيز</button>`); }
+  const b = id && (S.bks || []).find(x => x.id === id), r = b?.status === "طلب بلا موافقة" && b.data?.src === "portal" && (S.reqs || []).find(x => String(x.no) === String(b.data.req));
+  if (r && S.form?.kind === "bk" && S.form.id === id) { const bar = $(".drawer-b > .pc-bar"); if (bar) bar.insertAdjacentHTML("afterend", hallBlock(r)); else $(".drawer-b")?.insertAdjacentHTML("afterbegin", hallBlock(r)); } };
 const _noteForm14 = noteForm;
 noteForm = function(id){ _noteForm14(id); if (!id || !tkMgr()) return; $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost" type="button" data-tkfrom="note|${esc(id)}">${icon("i-users")} إسناد كمهمة</button>`); };
 const _reqForm14c = reqForm;

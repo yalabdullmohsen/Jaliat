@@ -34,7 +34,15 @@ function rtCard(kind, x){ const K = RT_KINDS[kind], key = rtKey(kind, x), s = rt
     ${new Set(x.coords.map(c => c.comm)).size > 1 ? `<div class="rn-none">تنبيه: «${esc(x.comm)}» تضم ${arCount(new Set(x.coords.map(c => c.comm)).size, "جالية", { acc:1 })} ولم يتحدد صاحب الموافقة، تأكد من المنسق قبل الإرسال.</div>` : ""}${x.coords.length ? `<div class="rt-co">${x.coords.map((c, i) => `<div class="rt-p"><span class="rt-av">${esc((c.name || "؟").trim().charAt(0))}</span><div class="rt-pn"><b>${esc(c.name)}</b><span>${esc(c.role || "منسق")} · <bdi dir="ltr">${esc(c.phone)}</bdi></span></div>
         <button type="button" class="btn ${s ? "" : "btn-primary"} rt-send" data-rtsend="${kind}|${esc(key)}|${i}">${icon("i-wa")} ${s ? "إعادة الإرسال" : K.btn}</button>${s ? "" : `<button type="button" class="btn rt-done" data-rtdone="${kind}|${esc(key)}|${i}">✓ تم إرسال التذكير</button>`}<button type="button" class="btn btn-ghost" data-rtcopy="${kind}|${esc(key)}|${i}">نسخ</button></div>`).join("")}</div>`
       : `<div class="rn-none">لا يوجد رقم منسق لهذه الجالية، <button type="button" class="lnk" data-go="coords">أضف المنسق</button></div>`}
-    <div class="rt-more"><details class="rn-pre"><summary>معاينة الرسالة</summary><pre>${esc(rtMsg(kind, x, x.coords[0]))}</pre></details>${kind !== "update" ? `<button type="button" class="btn btn-ghost" data-letter="renew:${esc(x.d.no)}">${icon("i-doc")} كتاب التجديد</button>` : ""}</div></div>`; if (kind === "update" || !x.d) return h; if (!S.wqOutR) rnLoad(); return h.replace(/(<div class="rt-t">.*?<\/div>)/s, `$1${rnStrip(x.d.no)}`);
+    <div class="rt-more"><details class="rn-pre"><summary>معاينة الرسالة</summary><pre>${esc(rtMsg(kind, x, x.coords[0]))}</pre></details>${kind !== "update" ? `<button type="button" class="btn btn-ghost" data-letter="renew:${esc(x.d.no)}">${icon("i-doc")} كتاب التجديد</button>` : ""}</div></div>`; if (kind !== "update" && x.d) { if (!S.wqOutR) rnLoad(); h = h.replace(/(<div class="rt-t">.*?<\/div>)/s, `$1${rnStrip(x.d.no)}`); }
+  if (kind !== "update" && x.d) h = h.replace('<div class="rt-c', `<div data-rtno="${esc(x.d.no)}" class="rt-c${S.rtFocus === x.d.no ? " rt-focus" : ""}`)
+    .replace(/(<\/ol>)/, `$1<div class="rn2-now"><b>الآن:</b> ${esc(rnNext(x.d.no))}</div>`);
+  /* النسخ ينتقل إلى «معاينة الرسالة»، والإرسال البارز للمنسق الأول فقط */
+  let first = true;
+  h = h.replace(/<button type="button" class="btn btn-ghost" data-rtcopy="([^"]+)">نسخ<\/button>/g, "")
+    .replace(/<button type="button" class="btn btn-primary rt-send"/g, m => { if (first) { first = false; return m; } return '<button type="button" class="btn rt-send"'; })
+    .replace(/<summary>معاينة الرسالة<\/summary>/, () => { const k = kind === "update" ? rtKey(kind, x) : x.d.no; return `<summary>معاينة الرسالة ونسخها</summary><button type="button" class="btn btn-ghost" data-rtcopy="${esc(kind)}|${esc(k)}|0">نسخ نص الرسالة</button>`; });
+  return h;
 }
 vRenew = function(){ const tab = RT_KINDS[S.rtTab] ? S.rtTab : "soon", K = RT_KINDS[tab], all = { soon:rtItems("soon"), expired:rtItems("expired"), update:rtItems("update") }, L = [...all[tab]].sort((a, b) => (rtSent(tab, rtKey(tab, a)) ? 1 : 0) - (rtSent(tab, rtKey(tab, b)) ? 1 : 0));
   const todo = L.filter(x => !rtSent(tab, rtKey(tab, x))).length;

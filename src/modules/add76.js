@@ -31,5 +31,3 @@ actForm = function(id){ const r = _actFormAud.apply(this, arguments); if (S.form
   const a = id ? (S.acts.get(id) || {}) : {};
   $("#f-lect")?.closest(".fld")?.insertAdjacentHTML("afterend", fld("f-aud", "الفئة", `<select class="f" id="f-aud"${dis()}>${opts(AUD, audOf(a))}</select>`));
   $("#f-aud")?.addEventListener("change", liveCheck); liveCheck(); return r; };
-const _readActAud = readAct;
-readAct = function(){ const v = _readActAud.apply(this, arguments); if (!v) return v; const s = $("#f-aud")?.value; v.aud = s ? (s === "رجال" ? "" : s) : (S.acts.get(S.form?.id)?.aud || ""); return v; };

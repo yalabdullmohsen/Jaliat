@@ -73,13 +73,12 @@ document.addEventListener("click", ev => { const b = ev.target.closest("[data-av
   const i = b.dataset.avst.indexOf(":"), k = b.dataset.avst.slice(0, i), v = b.dataset.avst.slice(i + 1); S.f[k] = v; render(); });
 
 /* ---------- الجدول: شارة التنفيذ وصف باهت للمنتهية والملغاة ---------- */
-const _actsTable219 = actsTable;
-actsTable = function(list, showComm){
-  const h = _actsTable219(list, showComm);
+function actsTable219(list, showComm){
+  const h = actsTable73(list, showComm);
   return h.replace(/<tr data-open="act:([^"]+)">([\s\S]*?)<\/tr>/g, (m, id, inner) => { const e = S.byId?.get(id); if (!e || e.grp === "now" || e.grp === "next") return m;
     const chip = stChip(e.st), x = avExecChip(e);
     return `<tr data-open="act:${id}" data-avg="${esc(e.grp)}">${x && inner.includes(chip) ? inner.replace(chip, chip + x) : inner}</tr>`; });
-};
+}
 /* التصدير: المجموعة وتأكيد التنفيذ بجانب الحالة */
 
 /* ---------- التقويم: المنتهية في أيامها الأصلية بتمييز واضح ---------- */

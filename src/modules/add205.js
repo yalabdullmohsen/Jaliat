@@ -32,7 +32,10 @@ actForm = function(id){ _actForm205(id); if (S.form?.kind !== "act") return;
     <div class="hint" id="f-nd-h">تُحجز القاعة تلقائيًا في «حجز القاعات» عند الحفظ.</div></div>`);
   ndToggle(); };
 const _readAct205 = readAct;
-readAct = function(){ const v = _readAct205(); if (S.form?.type !== NADWA) return v;
+/* يضم هنا ما كان في غلافي add61 (اللغة للجاليات المتعددة) وadd76 (الجمهور) بالترتيب نفسه: D-02 */
+readAct = function(){ const v = _readAct205(); if (v && isMulti(v.comm)) v.lang = $("#f-lang")?.value || "";
+  if (v) { const s = $("#f-aud")?.value; v.aud = s ? (s === "رجال" ? "" : s) : (S.acts.get(S.form?.id)?.aud || ""); }
+  if (S.form?.type !== NADWA) return v;
   const hall = $("#f-hall")?.value || "", tf = $("#f-tf")?.value || "", tt = $("#f-tt")?.value || "", day = v.start || "";
   const w = day ? dOf(day).getDay() : null;
   return { ...v, mosque:hall ? "hall:" + hall : "", gov:v.gov || "العاصمة", tf, tt, time:tf && tt ? `من ${t12(tf)} إلى ${t12(tt)}` : "", end:day, days:w === null ? [] : [w], daily:false }; };

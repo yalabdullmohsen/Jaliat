@@ -15,7 +15,8 @@ function myWork(){ const W = myWorkBase(); if (!W) return W; const me = S.me.id,
   W.done = [...W.done.map(x => ({ ...x, s:ref(x.s) })), ...mine.map(pItem)].sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
   W.doneN += mine.length; W.permMine = mine; W.permOthers = others;
   W.openN += typeof wqPendList === "function" && S.canWrite ? wqPendList().length : 0;
-  return W; };
+  const wait = new Set(S.tasks.filter(t => t.waiting === "mgr").map(t => `data-task="${t.id}"`));
+  W.now = W.now.filter(x => !wait.has(x.a)); return W; };
 
 /* 2) «المطلوب منك الآن»: ما المطلوب وممّن بجملة واضحة، ومعه زر الإجراء */
 function wqNowItem(){ const L = S.canWrite && typeof wqPendList === "function" ? wqPendList() : []; if (!L.length) return null;
@@ -41,8 +42,6 @@ if (typeof heroCard === "function") { const _hero87 = heroCard;
     return h.replace(/stroke-dashoffset="\d+"/, 'stroke-dashoffset="314"').replace(/<b class="num">\d+%<\/b><span>إنجاز الشهر<\/span>/, '<b class="num">—</b><span>لا مهام هذا الشهر</span>'); }; }
 
 /* تُعرض التصاريح فور تحميلها إن كانت الصفحة الرئيسية مفتوحة */
-const _loadPermits87 = loadPermits;
-loadPermits = async function(){ try { return await _loadPermits87(); } finally { if (S.view === "home" && $("#drawer").hidden) render(); } };
 
 /* 3) «عرض الحل»: ما يتعارض بالضبط، ثم خطوات حل بالترتيب، ثم زر التنفيذ بعد الاتفاق، بلا «حل جاهز» */
 const cfCoords = comm => (typeof coFor === "function" ? coFor(comm, []) : (S.coords || []).filter(c => c.comm === comm && c.phone)).slice(0, 2);

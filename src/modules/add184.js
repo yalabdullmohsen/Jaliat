@@ -5,8 +5,6 @@
    3) زر التحديث في الشريط العلوي يحدّث الصفحة ويطلب مزامنة وثيقة معًا. ================= */
 
 /* 1 */
-const _prCard184 = prCard;
-prCard = function(g){ return _prCard184(g).replace(/(data-prsend="[^"]*">[\s\S]*?)إرسال الكل PDF \((\d+)\)/, "$1أرسل للمنسق ($2)"); };
 const _prSend184 = prSend;
 prSend = async function(b){ await _prSend184(b); if (isTouchDev()) return;
   const g = prGroups().find(x => x.b === b), btn = document.querySelector("[data-pball]"); if (!btn) return;

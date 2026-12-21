@@ -31,7 +31,7 @@ test("رفض «حدّد القسم» يفتح اختيار القسم", () => {
 
 test("المسارات الجديدة ترجع للقديمة عند غياب الدالة (PGRST202)", () => {
   for (const fn of ["reward_can_amount", "sermon_amounts", "dept_backup_get"]) assert.match(M, new RegExp(`"${fn}"`), fn);
-  assert.match(M, /pkgMissing\(r\.error\)\) return _dpBkXlsx257\(id\)/);
+  assert.match(M, /pkgMissing\(r\.error\)\) return dpBkXlsxLegacy\(id\)/);
   assert.match(M, /if \(!PKG\.p09b\) return srRateSaveBase\(\)/);
   assert.match(M, /sermon_rate_apply/);
 });
@@ -58,5 +58,5 @@ test("مدير الإدارة العامة بلا قسم عرض: تنبيه وا
 });
 
 test("لا تصدير لكشف المكافآت بمبالغ محجوبة", () => {
-  assert.match(M, /srXls = function\(\)\{ if \(SR\.amtHidden\) return toast/);
+  assert.match(rd("src/modules/add253.js"), /function srXls\(\)\{ if \(SR\.amtHidden\) return toast/); /* دُمج غلاف add257 في add253 (D-02) */
 });

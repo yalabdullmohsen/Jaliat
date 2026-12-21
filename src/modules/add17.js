@@ -51,8 +51,9 @@ const wqWhy = w => { const m = String(w.body || "").match(/عدم\s+(?:ال)?م�
 const wqRes = w => WQ_EXPL.test(w.body || "") ? "no" : w.approval ? "ok" : WQ_REJ.test(w.body || "") ? "no" : "";
 function wqIndex(){ const by = new Map(); S.wq.forEach(w => w.no && by.set(wqKeyNo(w.no), w)); const reply = new Map();
   for (const w of S.wq) if (wqDir(w) === "in") for (const r of [...(w.refs || []), ...((w.body || "").match(/\d{4}-\d{4}/g) || [])]) { const o = by.get(wqKeyNo(r)); if (o && o !== w && wqDir(o) === "out" && !reply.has(o.id)) reply.set(o.id, w); }
+  for (const w of S.wq) if (w.parent && !reply.has(w.parent) && wqParent(w)) reply.set(w.parent, w);
   return reply; }
-function wqState(w, reply){ if (wqDir(w) === "out") { const r = reply.get(w.id); if (r) return wqRes(r) === "ok" ? ["تمت الموافقة", "ok", r] : wqRes(r) === "no" ? ["لم تتم الموافقة", "bad", r] : ["وصل الرد", "t1", r];
+function wqStateBase(w, reply){ if (wqDir(w) === "out") { const r = reply.get(w.id); if (r) return wqRes(r) === "ok" ? ["تمت الموافقة", "ok", r] : wqRes(r) === "no" ? ["لم تتم الموافقة", "bad", r] : ["وصل الرد", "t1", r];
     const d = Math.round((dOf(TODAY) - dOf(wqDate(w))) / 864e5); return [d > 0 ? `بانتظار الرد · ${arCount(d, "يوم")}` : "بانتظار الرد", d > 14 ? "warn" : "", null]; }
   const r = wqRes(w); return r === "ok" ? ["موافقة", "ok", null] : r === "no" ? ["اعتذار", "bad", null] : [w.action_state === "لم يُتخذ إجراء" ? "بانتظار إجراء" : "", w.action_state === "لم يُتخذ إجراء" ? "warn" : "", null]; }
 /* v314: حالة العرض (القائمة وكتب القاعات) منفصلة عن wqState الذي يقرأ منه مسار الموافقات؛ add314 يبدّلها بالحكم الموحّد لنتيجة الرد */
@@ -216,9 +217,6 @@ answer = function(q){ const m = String(q).match(/\d{4}\s*-\s*\d{4}/); if (m) { c
   if (/وثيقه|وثيقة|كتب|كتاب/.test(norm(q)) && /موافق|مانع|جديد/.test(norm(q))) { const L = S.wq.filter(w => w.approval && !docBy[w.no] && !(w.refs || []).some(r => docBy[r])); return { title:`موافقات في وثيقة غير مسجلة بالنظام (${L.length})`, items:L.map(w => ({ t:`${w.no}، ${w.subj}`, s:fmt(wqDate(w)), open:`wq:${w.id}` })), extra:"افتح أي كتاب واضغط «تسجيل الموافقة في النظام»." }; }
   return _answer17(q); };
 SUGG.splice(4, 0, ["موافقات وثيقة الجديدة", "i-doc", "موافقات وثيقة جديدة"]);
-const _sysMd17 = sysMarkdown;
-sysMarkdown = function(){ const L = S.wq.slice().sort((a, b) => wqDate(b).localeCompare(wqDate(a))).slice(0, 150);
-  return _sysMd17() + (L.length ? `\n\n## كتب نظام وثيقة (آخر ${L.length})\n| رقم الكتاب | التاريخ | الموضوع | المرسل | الحالة | لا مانع | مسجّل في النظام |\n|---|---|---|---|---|---|---|\n` + L.map(w => `| ${w.no} | ${fmt(wqDate(w))} | ${(w.subj || "").replace(/\|/g, "/")} | ${w.sender || ""} | ${w.status || ""} | ${w.approval ? "نعم" : ""} | ${docBy[w.no] ? "نعم" : ""} |`).join("\n") : ""); };
 hookOn("priorities", P0 => { const P = P0; const n = S.wq.filter(w => w.approval && !docBy[w.no] && !(w.refs || []).some(r => docBy[r])).length; if (n) P.push({ w:78, k:"gold", t:`${arCount(n, "موافقة")} في وثيقة غير مسجّلة في النظام`, s:"سجّلها بضغطة لتظهر الأنشطة ومواعيد انتهائها", act:{ go:"watheqa", l:"وثيقة" } }); return P.sort((a, b) => b.w - a.w); }, "add17:_prio17");
 hookOn("palAll", A0 => { const A = A0; if (canPermit()) A.unshift({ g:"إجراءات", t:"إصدار تصريح نشاط (باركود)", s:"", ic:"i-badge", run:() => permitForm(), txt:"تصريح باركود درس شيخ" });
   for (const w of S.wq.slice(0, 400)) A.push({ g:"وثيقة", t:`${w.no} ${w.subj}`, s:[fmt(wqDate(w)), w.sender].filter(Boolean).join(" · "), ic:"i-doc", run:() => { go("watheqa"); wqForm(w.id); }, txt:wqWho2(w).join(" ") + " " + [w.no, w.subj, w.sender].join(" ") });

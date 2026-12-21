@@ -72,6 +72,3 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-pr
 
 /* ================= الختم والتوقيع يظهران بخلفية خضراء عند الطباعة إلى PDF: شفافية الصورة (ألفا) لا تُطبع جيدًا، فتُسطَّح على الأبيض عند التحميل والرفع ================= */
 const flatImg = src => new Promise(res => { if (!src || !String(src).startsWith("data:image")) return res(src); const im = new Image(); im.onload = () => { try { const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0); res(c.toDataURL("image/png")); } catch (e) { res(src); } }; im.onerror = () => res(src); im.src = src; });
-const _loadPermits74 = loadPermits;
-loadPermits = async function(){ await _loadPermits74(); const a = S.pAssets || {}; if (a._flat) return;
-  const [sig, stamp] = await Promise.all([flatImg(a.sig), flatImg(a.stamp)]); S.pAssets = { ...a, ...(sig ? { sig } : {}), ...(stamp ? { stamp } : {}), _flat:1 }; };

@@ -45,7 +45,7 @@ test("DATA-05: سبب المسودة يُسجَّل عبر fin_export_log (80 ح
   assert.deepEqual(JSON.parse(JSON.stringify(c.logs)), [["fin_export_log", { p_scope:"draft:rh:اعتماد عاجل بطلب المدير", p_rows:3 }]]);
   assert.equal(vm.runInContext("xpCanDraft()", c), true);
   const c2 = env({ admin:false }); assert.equal(vm.runInContext("xpCanDraft()", c2), false, "المسودة للمدير المخوّل فقط");
-  const s = read("add253.js"); assert.match(s, /maxlength="60"/); assert.match(s, /rhXls = function\(\)\{ return xpExport\("rh"/); assert.match(s, /function srXls\(\)\{ const \[y, m\] = srMonth\(\); return xpExport\("sr"/);
+  const s = read("add253.js"); assert.match(s, /maxlength="60"/); assert.match(s, /rhXls = function\(\)\{ return xpExport\("rh"/); assert.match(s, /function srXls\(\)\{[^\n]*const \[y, m\] = srMonth\(\); return xpExport\("sr"/);
 });
 
 test("UX-01: لا confirm() للمتصفح في الوحدات؛ uiConfirm بديلها (11 موضعًا)", () => {

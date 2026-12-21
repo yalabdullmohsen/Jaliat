@@ -46,7 +46,12 @@ function normActFields(src, base){
 }
 function describe(a){
   try {
-    if (a.op === "add_act") { const d = a.data || {}; return ["إضافة نشاط", `${d.type || ""}، ${d.comm || ""}، مسجد ${d.mosque || ""}، ${(d.days || []).join("، ")} ${d.time || ""}، ${d.lect || ""}`, "ok"]; }
+    if (a.op === "add_task") return ["إسناد مهمة", `${a.to || ""}، ${a.title || ""}${a.due ? "، " + fmt(a.due) : ""}`, "gold"];
+    if (a.op === "add_booking") { const h = hallByText(a.hall); const c = h && bkClash(h.id, a.day, a.from, a.to).length; return ["حجز قاعة", `${h ? hallName(h.id) : a.hall + " (غير معروفة)"}، ${fmt(a.day)}، ${t12(a.from)} إلى ${t12(a.to)}، ${a.title || a.comm || ""}${c ? " محجوزة" : ""}`, c ? "bad" : "ok"]; }
+    if (a.op === "add_request") { const d = a.data || {}; return ["تسجيل طلب وارد", `${d.org || ""}، ${d.comm || ""}، ${arCount((d.acts || []).length, "نشاط")}${d.issues ? "، نواقص: " + d.issues : ""}`, "gold"]; }
+    if (a.op === "log_attendance") return [`حضور النشاط #${a.n}`, `${fmt(a.day)}، الحضور ${a.cnt || 0}، مهتدون ${a.converts || 0}`, "ok"];
+    if (a.op === "add_act") { const d = a.data || {}; const r = ["إضافة نشاط", `${d.type || ""}، ${d.comm || ""}، مسجد ${d.mosque || ""}، ${(d.days || []).join("، ")} ${d.time || ""}، ${d.lect || ""}`, "ok"];
+      try { const m = actMatch(tolAct(a.data)); if (m) r[1] += `، مشابه للنشاط #${m.n}`; } catch (e) { logErr("add11:95", e); } return r; }
     if (a.op === "update_act") return [`تعديل النشاط #${a.n}`, Object.entries(a.set || {}).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join("، ") : v}`).join(" · "), "gold"];
     if (a.op === "delete_act") { const e = S.E.find(x => x.n === +a.n); return [`حذف النشاط #${a.n}`, e ? `${e.comm}، ${e.mosName}، ${daysText(e)} ${e.time}` : "غير موجود", "bad"]; }
     if (a.op === "add_doc") return ["إضافة وثيقة", `${a.data?.no}، ${a.data?.subj || ""}`, "ok"];

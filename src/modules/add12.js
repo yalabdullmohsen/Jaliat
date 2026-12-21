@@ -135,8 +135,6 @@ function bkWaText(b){ const d = b.data || {};
 const hallByText = t => { const k = nkey(t || ""); return HALLS.find(h => k && (nkey(h.name + h.venue).includes(k) || k.includes(nkey(h.name)))) || (/ثنيان|الغانم/.test(t) ? HALLS[0] : null); };
 PRIME_MSG = PRIME_MSG.replace("مثال:", `- {"op":"add_booking","hall":"مسرح ثنيان الغانم | مسرح النساء | القاعة الكبرى | مسرح الإدارة","day":"YYYY-MM-DD","from":"18:00","to":"20:00","title":"","comm":"","coord":"","phone":"","count":0,"status":"مؤكد|مبدئي"}  ← حجز قاعة (ثنيان الغانم: مسرح واحد؛ المسجد الكبير: مسرح النساء والقاعة الكبرى ومسرح الإدارة). تحقق من جدول الحجوزات في الملف قبل الحجز.
 مثال:`);
-const _describe12 = describe;
-describe = function(a){ if (a.op === "add_booking") { const h = hallByText(a.hall); const c = h && bkClash(h.id, a.day, a.from, a.to).length; return ["حجز قاعة", `${h ? hallName(h.id) : a.hall + " (غير معروفة)"}، ${fmt(a.day)}، ${t12(a.from)} إلى ${t12(a.to)}، ${a.title || a.comm || ""}${c ? " محجوزة" : ""}`, c ? "bad" : "ok"]; } return _describe12(a); };
 const _runAction12 = runAction;
 runAction = async function(a){
   if (a.op !== "add_booking") return _runAction12(a);
@@ -147,15 +145,6 @@ runAction = async function(a){
   const { data, error } = await sb.from("bookings").insert(row).select(); if (error) { if (error.code === "23P01") throw new Error("القاعة محجوزة"); throw error; }
   S.bks.push((data && data[0]) || row); return `تم حجز ${hallName(h.id)} ${fmt(a.day)}`;
 };
-const _sysMd12 = sysMarkdown;
-sysMarkdown = function(){
-  const L = bkLive().filter(b => b.day >= addDays(TODAY, -30) && b.day <= addDays(TODAY, 90));
-  return _sysMd12() + `\n\n## حجز القاعات (ثنيان الغانم: المسرح، المسجد الكبير: مسرح النساء، القاعة الكبرى، مسرح الإدارة)، من 30 يومًا مضت إلى 90 يومًا قادمة (${L.length})\n| التاريخ | اليوم | القاعة | من | إلى | الفعالية | الجالية | المسؤول | الحالة |\n|---|---|---|---|---|---|---|---|---|\n` + L.map(b => `| ${fmt(b.day)} | ${DAYS[dOf(b.day).getDay()]} | ${hallName(b.hall)} | ${t12(b.t_from)} | ${t12(b.t_to)} | ${(b.data?.title || "—").replace(/\|/g, "/")} | ${b.data?.comm || "—"} | ${b.data?.coord || "—"} | ${b.status} |`).join("\n");
-};
-const _alerts12 = alerts;
-alerts = function(){ const A = _alerts12(); const t = bkLive().filter(b => b.day === TODAY); const tent = bkLive().filter(b => b.status === "مبدئي" && b.day >= TODAY && b.day <= addDays(TODAY, 7));
-  if (tent.length) A.splice(1, 0, { k:"warn", t:`${arCount(tent.length, "حجز", { tail:"قاعة", adj:"مبدئي" })} يحتاج تأكيد هذا الأسبوع`, go:"halls" });
-  A.push({ k:"ok", t:`${arCount(t.length, "حجز", { tail:"قاعة" })} اليوم`, s:t.map(b => `${HALLS.find(h => h.id === b.hall)?.name} ${t12(b.t_from)}`).join("، "), go:"halls" }); return A; };
 hookOn("palAll", A0 => { const A = A0; if (S.canWrite) A.unshift({ g:"إجراءات", t:"حجز قاعة", s:"ثنيان الغانم · المسجد الكبير", ic:"i-hall", run:() => bkForm(), txt:"حجز قاعه مسرح ثنيان الغانم المسجد الكبير النساء الاداره" });
   for (const b of bkLive().filter(x => x.day >= TODAY).slice(0, 100)) A.push({ g:"حجوزات القاعات", t:`${b.data?.title || "حجز"}، ${HALLS.find(h => h.id === b.hall)?.name}`, s:`${fmt(b.day)} · ${bkSpan(b)}`, ic:"i-hall", run:() => bkForm(b.id), txt:[b.data?.title, b.data?.comm, b.data?.coord, hallName(b.hall)].join(" ") });
   return A; }, "add12:_palAll12");

@@ -68,8 +68,6 @@ async function srMonthLoad70(force=false){
  }catch(_){if(gen===m.gen&&scope===srMonthScope70())m.error=true}
  finally{if(gen===m.gen&&scope===srMonthScope70()){m.pending=false;srMonthRender70()}}
 }
-const _srecLoad70Month=srecLoad;
-srecLoad=async function(){await _srecLoad70Month.apply(this,arguments);const m=srMonthState70();if(S.view==="sermrec"){if(m.loaded&&!m.error)srMonthMerge70(m.rows);await srMonthLoad70(true)}};
 function srMonthControl70(m){
  const current=srMonthDate70(new Date()), [y,mo]=current.split("-").map(Number);
  const recentMonths=Array.from({length:12},(_,i)=>{const ix=y*12+mo-1-i;return Math.floor(ix/12)+"-"+String(ix%12+1).padStart(2,"0");});

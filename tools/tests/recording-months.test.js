@@ -1,6 +1,6 @@
 const {test}=require("node:test");
 const assert=require("node:assert/strict"),fs=require("node:fs");
-const src=fs.readFileSync("src/modules/add70.js","utf8"), part=src.slice(src.indexOf("const SRM70"),src.indexOf("const _srecLoad70Month"));
+const src=fs.readFileSync("src/modules/add70.js","utf8"), part=src.slice(src.indexOf("const SRM70"),src.indexOf("document.addEventListener(\"change\""));
 function setup(result){
  const S={me:{id:"staff-a"},view:"other",srecs:[]}, calls=[], state={dept:"com_m",result}, ctx={S,jlSec:()=>state.dept,
  sbAll:async (table,o)=>{const q={eq:(...a)=>{calls.push(["eq",...a]);return q},neq:()=>q,or:(...a)=>{calls.push(["or",...a]);return q}};

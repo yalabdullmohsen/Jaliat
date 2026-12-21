@@ -25,9 +25,8 @@ rdLoad = async function(){ if (RD.busy) return; RD.busy = true;
 async function rd2Board(force){ if (RD2.board && !force) return; const { data, error } = await rpcList("booking_board", null, "id"); RD2.board = error ? [] : (data || []); }
 
 /* الإحاطة: الأهم بالترجيح (لا الأقدم) + مقياس «عولجت فعليًا» في رأسها */
-const _rdBrief218 = rdBrief;
-rdBrief = function(){ const h = _rdBrief218(); const s = RD2.stats; if (!s || !RD.loaded) return h;
-  return h.replace(`<button type="button" class="btn btn-ghost rd-all"`, `<span class="rd2-fix" title="حالات زالت فعليًا من مصدرها ولم تعد">عولجت فعليًا: <b class="num">${s.resolved_7}</b> خلال 7 أيام · <b class="num">${s.resolved_30}</b> خلال 30 يومًا</span><button type="button" class="btn btn-ghost rd-all"`); };
+function rdBrief218(h){ const s = RD2.stats; if (!s || !RD.loaded) return h;
+  return h.replace(`<button type="button" class="btn btn-ghost rd-all"`, `<span class="rd2-fix" title="حالات زالت فعليًا من مصدرها ولم تعد">عولجت فعليًا: <b class="num">${s.resolved_7}</b> خلال 7 أيام · <b class="num">${s.resolved_30}</b> خلال 30 يومًا</span><button type="button" class="btn btn-ghost rd-all"`); }
 
 function rd2CardBase(r){
   const o = rdOwner(r), f = RD2.form, fk = f && f.key === r.skey ? f.type : "", grp = r.st !== "open";

@@ -85,12 +85,6 @@ const _agkBuild263 = agkBuild;
 agkBuild = function(src, o){ return agpWithRules(_agkBuild263(src, o), src && src.at); };
 
 /* حالة التكامل: توضيح أن رابط المشروع مقبول */
-const _agtPathsHTML263 = agtPathsHTML;
-agtPathsHTML = function(){ let h = _agtPathsHTML263();
-  h = h.replace("بعد إنشاء الوكيل: Share ثم Copy chat link، والصقه هنا. صيغته الرسمية m365.cloud.microsoft/chat/?titleId=…",
-    "الصق رابط الوكيل (m365.cloud.microsoft/chat/?titleId=…) أو رابط مشروع «مساعد إنجاز» في Copilot (copilot.cloud.microsoft/home/projects#/projects/…).");
-  if (agpIsProj()) h = h.replace(/مضبوط(?: \(تحقق من الرابط\))?/, "مضبوط: مشروع «مساعد إنجاز» في Copilot Chat");
-  return h; };
 
 /* نقل الرد بعد المراجعة البشرية */
 /* بعد الفتح يظهر مربع نقل الرد فورًا (agtGo الأصلية لا تعيد الرسم إلا عند تعذّر النسخ) */

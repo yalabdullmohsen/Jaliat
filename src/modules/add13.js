@@ -28,8 +28,6 @@ vCopilot = function(){
   if (brV() >= 2) h = h.replace('<button type="button" class="btn btn-ghost" id="br-reprime"', `<button type="button" class="btn btn-ghost" id="br-new">${icon("i-plus")} محادثة جديدة مع Copilot</button><button type="button" class="btn btn-ghost" id="br-reprime"`);
   return h;
 };
-const _alerts13 = alerts;
-alerts = function(){ const A = _alerts13(); if (bridgeOld()) A.unshift({ k:"warn", t:"تحديث أخير لجسر Copilot (2.0)", s:"بعده تتحدث الإعدادات تلقائيًا", go:"copilot" }); return A; };
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (t?.id === "br-new") { const f = $("#br-frame"); if (f) f.contentWindow.postMessage({ type:"jaliyat-new" }, "https://m365.cloud.microsoft"); } });
 hookOn("boot9", () => { bridgeHosts(); setTimeout(bridgeHosts, 1500); }, "add13:_boot9b13");
 /* full-screen Copilot (desktop) */

@@ -132,8 +132,6 @@ function vGuide(){ const groups = [...new Set(Object.values(GUIDES).map(x => x.g
         <div class="gd-a"><button type="button" class="btn btn-primary" data-gstart="${k}">▶ اشرح لي على الشاشة</button><button type="button" class="btn btn-ghost" data-go="${k}">فتح الصفحة</button></div></details>`).join("")}</div>`; }).join("")}`; }
 
 /* fewer clicks: approve + register activities + notify the coordinator on WhatsApp, one press */
-const _wqApprove62 = wqApprove;
-wqApprove = function(id){ _wqApprove62(id); $(".drawer-f [data-apgo]")?.insertAdjacentHTML("beforebegin", `<button class="btn btn-ok" type="button" data-apgowa>اعتماد وإبلاغ المنسق</button>`); };
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-apgowa]"); if (!t) return; ev.stopPropagation();
   const F = S.form, w = S.wq.find(x => x.id === F?.id), comm = $("#ap-comm")?.value; if (!w || !comm) return toast("اختر الجالية");
   t.disabled = true; t.textContent = "جارٍ الاعتماد…"; await wqApproveGo(); if (!docBy[w.no]) { t.disabled = false; t.textContent = "اعتماد وإبلاغ المنسق"; return; }

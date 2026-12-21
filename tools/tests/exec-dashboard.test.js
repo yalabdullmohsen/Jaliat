@@ -42,7 +42,9 @@ test("كل مؤشر في الخادم له انتقال إلى سجلاته في
 test("الوحدة add220 بعد add217 في البناء، بالأغلفة، وبلا <style> حرفي، وعبء العمل بلا تقييم", () => {
   const b = rd("src/build.py");
   assert.match(b, /def _auto\(ext\)/);
-  for (const f of ["render", "vStats"]) assert.match(js, new RegExp(`const _${f}220 = ${f};\\s*\\n?${f} = function`), f);
+  for (const f of ["render"]) assert.match(js, new RegExp(`const _${f}220 = ${f};\\s*\\n?${f} = function`), f);
+  /* غلاف vStats دُمج في vStats الأصلية (add4، D-02): الرابط باقٍ وlا غلاف في add220 */
+  assert.doesNotMatch(js, /vStats = function/); assert.match(rd("src/modules/add4.js"), /function vStats\(\)\{[\s\S]*?ex-link/);
   assert.match(js, /hookOn\("palAll", A0? => \{[\s\S]*?\}, "add220:_palAll220"/, "palAll عبر السجل (ARC-02)");
   assert.match(js, /hookOn\("afterRender:(chain|pre)", function\(v\)\{[\s\S]*?"add220:ar1(:pre)?"\)/, "afterRender عبر سجل hooks (ARC-02)");
   assert.doesNotMatch(js, /<style/i);

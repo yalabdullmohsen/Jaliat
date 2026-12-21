@@ -265,10 +265,6 @@ render = function(){ if (S.view !== "p360" && S.view !== "kb") return _render232
   const fo = S.focus === "kbq" && $("#kbq"); if (fo) { fo.focus(); fo.setSelectionRange(fo.value.length, fo.value.length); } };
 const _vComm232 = vComm;
 vComm = function(){ const h = _vComm232.apply(this, arguments); return S.comm && (S.comms || []).some(c => c.name === S.comm) ? `<div class="p3-entry">${p3Btn("comm", S.comm, "الملف الشامل للجالية", "btn-primary")}</div>` + h : h; };
-const _khForm232 = khForm;
-khForm = function(id){ const r = _khForm232.apply(this, arguments); const k = id && S.khatibs.get(id); if (!k || S.form?.kind !== "kh" || !p3Fri()) return r;
-  const b = [["pri", k.pri, "الخطيب الأساسي"], ["bak", khOptionalBackup204(k.bak), "الخطيب الاحتياط"]].filter(([, n]) => String(n || "").trim()).map(([role, n, l]) => p3Btn("kh", id + ":" + role, `الملف الشامل: ${n} (${l})`)).join("");
-  const m = p3Mos(k.mosque); if (b || m) $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<div class="p3-entry p3-dr">${b}${m ? p3Btn("mos", m.id, "الملف الشامل للمسجد") : ""}</div>`); return r; };
 const _listForm232 = listForm;
 listForm = function(kind, key){ const r = _listForm232.apply(this, arguments); if (S.form?.kind !== "list" || !(S.form.i >= 0)) return r;
   const h = kind === "co" ? p3Btn("co", S.form.i, "الملف الشامل للمنسق") : kind === "mos" ? p3Btn("mos", key, "الملف الشامل للمسجد") : "";

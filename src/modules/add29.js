@@ -39,8 +39,6 @@ const portalURL = comm => { const l = S.portal.find(x => x.comm === comm && x.ac
 
 const portalMsg = (c, co) => `السلام عليكم ورحمة الله وبركاته\n${co ? `الأخ الفاضل / ${co.name}` : `منسق الجالية ${commBase(c)}`}\n\nيسرّنا أن نرسل لكم رابط بوابة إنجاز، ومن خلالها تقدّمون طلبات الدروس الجديدة والتجديد والتعديل والإيقاف، وتتابعون طلباتكم وردود القسم، وتضيفون نائبكم:\n${portalURL(c)}\n\nأول مرة: اختاروا «طلب حساب جديد» وأدخلوا بيانات المنسق ونائب المنسق، ويعتمده القسم ثم تدخلون برقمكم المدني والرمز السري.\nللاستفسار واتساب: 97512995\n\nوجزاكم الله خيرًا${SIGN}`;
 // renewal reminders now carry the portal link so the coordinator can renew in one tap
-const _renewMsg29 = renewMsg;
-renewMsg = function(x, c){ const m = _renewMsg29(x, c), u = portalURL(x.comm); return u ? m.replace(/\n\nوجزاكم الله خيرًا/, `\n\nلتقديم طلب التجديد مباشرة:\n${u}\n\nوجزاكم الله خيرًا`) : m; };
 
 /* ---------- wiring ---------- */
 for (const v of ["report", "fix", "portal", "renew", "avail", "permits"]) linkOn(v, null);

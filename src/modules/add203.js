@@ -11,7 +11,7 @@ const crsOverlap = (a, b) => !(a.start && b.end && a.start > b.end) && !(b.start
   && (a.daily || b.daily || (a.days || []).some(d => (b.days || []).includes(d))) && (!a.sl || !b.sl || (a.sl[0] < b.sl[1] && b.sl[0] < a.sl[1]));
 const crsLive = e => e && !["ملغى", "مكتمل"].includes(e.status);
 /* 1) التعارض */
-function clash(a, b){ if (crsSame(a, b) && crsOverlap(a, b)) return null; return clashBase(a, b); }
+function clash(a, b){ if (!a || !b || !a.mosque || a.mosque !== b.mosque) return null; if (crsSame(a, b) && crsOverlap(a, b)) return null; return clashBase(a, b); }
 /* أنشطة الدورة نفسها (مع النشاط نفسه)، مرتبة برقمها */
 function crsGroup(e){ if (!e?.mosque) return e ? [e] : []; return [e, ...S.E.filter(o => crsLive(o) && crsSame(e, o) && crsOverlap(e, o))].sort((a, b) => (+a.n || 0) - (+b.n || 0)); }
 const crsNames = L => [...new Set(L.flatMap(e => String(e.lect || "").split(/\s*\/\s*|\s+و\s+(?=\S)/).map(x => x.trim()).filter(Boolean)))];

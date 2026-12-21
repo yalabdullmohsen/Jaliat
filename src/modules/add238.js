@@ -179,22 +179,24 @@ function pcRdInfo(r){ const m = procFromRadar(r), st = m ? procState(m.kind, m.e
 function pcRdGo(r){ const m = procFromRadar(r), st = m ? procState(m.kind, m.ent) : null;
   if (st && st.cur && st.cur.open) return pcGo(st.cur.open); return rdOpen(r); }
 /* البطاقة: زر واحد «انتقل للمعالجة» بدل «معالجة/عرض»، وسطر الخطوة والمسؤول فوق الإجراء */
-function rd2Card(r){ const h = rd2CardBase(r); if (r.kind === "booking_stale") return h;
+function rd2Card(r){ let h = rd2CardBase(r); if (r.kind !== "booking_stale") {
   const k = esc(rdKey(r)), I = pcRdInfo(r);
   /* البطاقة تعرض اسم المسؤول في تفاصيلها إن وُجد، فالسطر يضيف دور الخطوة فقط بلا تكرار */
   const line = I.cur ? `<div class="pc-rd"><span>الخطوة: <b>${esc(I.cur.name)}</b>${I.cur.late ? ` · <b class="pc-late">${esc(slaLate(I.cur.sla || { kind: I.cur.op ? "" : "رسمية" }, I.cur.lateDays))}</b>` : ""}</span><span>${I.name ? "الدور" : "المسؤول"}: <b>${esc(I.cur.role)}</b></span></div>` : "";
-  return h.replace(new RegExp(`data-rdgo="${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}">(?:معالجة|عرض)</button>`), `data-pcrd="${k}">انتقل للمعالجة</button>`)
-    .replace(/<div class="rd-act">/, line + `<div class="rd-act">`); };
+  h = h.replace(new RegExp(`data-rdgo="${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}">(?:معالجة|عرض)</button>`), `data-pcrd="${k}">انتقل للمعالجة</button>`)
+    .replace(/<div class="rd-act">/, line + `<div class="rd-act">`); }
+  const ak = alertKey(r, "radar"); if (!ak) return h;
+  return h.replace(/(<span class="rd-kind">[\s\S]*?<\/span>)/, `$1${akTags(ak, "radar")}`).replace(/^<article class="rd-card([^"]*)"/, `<article class="rd-card$1" data-ak="${esc(ak)}"`); };
 /* الإحاطة: كل سطر يمر بـ procState، ويعرض المسؤول والخطوة، ونص «انتقل للمعالجة» بدل السهم */
-const _rdBrief238 = rdBrief;
-rdBrief = function(){ const h = _rdBrief238();
+function rdBrief238(h){
   return h.replace(/<button type="button" class="rd-li( sm)?" data-rdgo="([^"]*)">([\s\S]*?)<\/button>/g, (m, sm, k, inner) => {
     if (/^booking_stale:/.test(k)) return m; const r = pcRdFind(k.replace(/&quot;/g, '"').replace(/&amp;/g, "&")); if (!r) return m;
     const I = pcRdInfo(r), who = [I.cur ? "الخطوة: " + I.cur.name : "", I.owner ? "المسؤول: " + I.owner : ""].filter(Boolean).join(" · ");
     if (sm) return `<button type="button" class="rd-li sm" data-pcrd="${k}" title="${esc(who ? who + " · انتقل للمعالجة" : "انتقل للمعالجة")}">${inner}</button>`;
     return `<button type="button" class="rd-li" data-pcrd="${k}" aria-label="${esc(r.title + "، انتقل للمعالجة")}">${inner
       .replace(/<\/span><\/span>(<span class="rd-ar")/, `</span>${who ? `<span class="pc-bw">${esc(who)}</span>` : ""}</span>$1`)
-      .replace(/<span class="rd-ar" aria-hidden="true">‹<\/span>/, `<span class="pc-goi"><span>انتقل للمعالجة</span> ‹</span>`)}</button>`; }); };
+      .replace(/<span class="rd-ar" aria-hidden="true">‹<\/span>/, `<span class="pc-goi"><span>انتقل للمعالجة</span> ‹</span>`)}</button>`; }); }
+function rdBrief(){ return rdBrief238(rdBrief230(rdBrief218(rdBriefBase.apply(this, arguments)))); }
 
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-pcgo],[data-pcrd]"); if (!t) return; ev.preventDefault(); ev.stopPropagation();
   if (t.dataset.pcgo !== undefined) return pcGo(t.dataset.pcgo);

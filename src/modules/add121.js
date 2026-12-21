@@ -8,10 +8,9 @@ function aiDraftBox(host, r){ host.innerHTML = r.ok
 function wqForm(id){ wqFormBase(id); const w = wqById(id); if (!w || !S.canWrite) return;
   $("#drawer .q-body")?.insertAdjacentHTML("afterend", `<div class="ai-row">${aiBtn(`data-aiwq="${esc(id)}"`, "صياغة رد رسمي", "مسودة رد رسمي من المساعد الذكي")}<input class="f" id="ai-wq-n" placeholder="فكرة الرد باختصار (اختياري)، مثال: نوافق ونطلب تزويدنا بالجدول"><div class="ai-host"></div></div>`); };
 /* مسودة كتاب مولّدة من النظام: تحسين الصياغة الرسمية */
-const _letterOpen99 = letterOpen;
-letterOpen = function(src){ _letterOpen99(src); if (!S.letters?.length || !S.canWrite) return;
+function letterOpen99(src){ letterOpen36(src); if (!S.letters?.length || !S.canWrite) return;
   document.querySelectorAll("#drawer .lt").forEach((el, i) => el.querySelector(".br-acts")?.insertAdjacentHTML("beforeend", aiBtn(`data-ailt="${i}"`, "تحسين الصياغة", "صياغة رسمية مقترحة من المساعد الذكي")))
-  document.querySelectorAll("#drawer .lt").forEach(el => el.insertAdjacentHTML("beforeend", `<div class="ai-host"></div>`)); };
+  document.querySelectorAll("#drawer .lt").forEach(el => el.insertAdjacentHTML("beforeend", `<div class="ai-host"></div>`)); }
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-aiwq],[data-ailt],[data-aicopy]"); if (!t) return;
   if (t.dataset.aicopy) { const o = t.closest(".ai-host")?._ai; if (!o) return; const ok = await cpCopy(String(o[t.dataset.aicopy] || "")); return toast(ok ? "نُسخ" : "تعذّر النسخ"); }
   if (t.dataset.aiwq) { const w = (S.wq || []).find(x => String(x.id) === t.dataset.aiwq), host = t.parentElement.querySelector(".ai-host"); if (!w || !host) return;

@@ -102,7 +102,7 @@ const agtTarget = () => AGT.url ? "وكيل إنجاز" : "Copilot Chat";
 const agtFor = () => AGT.url ? "لوكيل إنجاز" : "لـCopilot Chat";
 
 /* تجهيز السؤال والسياق المصرّح (copilotContext نفسها) دون فتح شيء؛ الفتح بضغطة صريحة (الحافظة وفتح التبويب يتطلبان إيماءة المستخدم) */
-async function agtPrepare(q, act){ q = String(q || "").trim() || "حلّل هذه الشاشة: ما المطلوب فيها وما الخطوة التالية؟";
+async function agtPrepareBase(q, act){ q = String(q || "").trim() || "حلّل هذه الشاشة: ما المطلوب فيها وما الخطوة التالية؟";
   if (CPM.busy) return; CPM.busy = true;
   const o = cpmO(), mq = cpmMask(q, o), rec = cpmRecord(), screen = { view:S.view, title:rec.c.title };
   if (mq.hits.length) toast("حُجب من سؤالك: " + mq.hits.join("، "));
@@ -141,15 +141,14 @@ function agtMsgHTML(m, i){ const tg = m.target || agtTarget();
 function agtRouteHTML(){ const r = agtRoute();
   if (r === "agent") return `<div class="agt-route"><b>${ei("spark")}المسار الحالي: ${esc(agtTarget())}</b><span>يُجهَّز سؤالك مع السياق المصرّح (بعد الحجب)، ثم تنسخه وتفتح ${AGT.url ? "الوكيل" : "Copilot Chat"} بضغطة وتلصقه. لا يحتاج موافقة مسؤول.${AGT.apiFail ? " مسار الرد داخل إنجاز غير متاح الآن: " + esc(AGT.apiFail) + "." : ""}</span></div>`;
   return `<div class="agt-route api"><span>الرد داخل إنجاز عبر Copilot Chat API، ويمكنك دائمًا فتح السؤال في ${esc(agtTarget())}.</span><button type="button" class="btn btn-ghost" data-agtask="bar">افتح في ${esc(agtTarget())}</button></div>`; }
-const _cpmChatHTML255 = cpmChatHTML;
-cpmChatHTML = function(){ let h = _cpmChatHTML255(); const r = agtRoute();
+function cpmChatHTML(){ let h = cpmChatHTMLBase(); const r = agtRoute();
   const k = h.indexOf("</div>"); if (k > 0) h = h.slice(0, k + 6) + agtRouteHTML() + h.slice(k + 6);
   if (r === "agent") {
     h = h.replace('<p>سجّل الدخول بحساب الوزارة (Microsoft 365) لتصل إلى Copilot بصلاحياتك أنت فقط.</p><button type="button" class="btn btn-primary" data-cpmin>', '<p>اختياري: سجّل الدخول ليظهر رد Copilot داخل إنجاز (قد يحتاج موافقة تقنية المعلومات). المساعد يعمل بدونه.</p><button type="button" class="btn btn-ghost" data-cpmin>')
       .replace('<button type="submit" class="btn btn-primary">إرسال</button>', `<button type="submit" class="btn btn-primary">جهّز ${esc(agtFor())}</button>`)
       .replace('placeholder="اسأل مساعد إنجاز الذكي…"', `placeholder="اكتب سؤالك ليُجهَّز مع السياق ${esc(agtFor())}…"`); }
-  return h; };
-function agtPathsHTML(){ const lic = CPM.st.lic || "", apiOk = /^مؤكد/.test(lic) && !AGT.apiFail, gm = cpmGM(), P = agtParse(AGT.cfg?.url), pk = LS.get(agkKey(), null);
+  return h; }
+function agtPathsHTMLBase(){ const lic = CPM.st.lic || "", apiOk = /^مؤكد/.test(lic) && !AGT.apiFail, gm = cpmGM(), P = agtParse(AGT.cfg?.url), pk = LS.get(agkKey(), null);
   const apiSt = apiOk ? "متاح ومؤكد بحسابك" : AGT.apiFail ? "غير متاح: " + AGT.apiFail : !MS.account ? "لم يُجرَّب (اختياري: سجّل الدخول ثم «فحص الآن»)" : "لم يُفحص بعد";
   const agSt = P.ok ? `مضبوط${P.titleId ? "" : " (تحقق من الرابط)"}` : "لم يُضبط بعد: يُفتح Copilot Chat العام بالسياق نفسه";
   return `<div class="agt-paths" role="list">

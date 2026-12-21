@@ -218,7 +218,7 @@ function obOpen(r){ if (!r) return; const ref = String(r.ref || "");
   go(r.view || "home"); }
 const obOwner = r => r.owner && typeof whoName === "function" && whoName(r.owner) !== "—" ? `${whoName(r.owner)} (${r.owner_label || ""})` : (r.owner_label || "");
 TITLES.oblig = "الالتزامات والاستحقاقات";
-function vOblig(){ obEnsure();
+function vObligBase(){ obEnsure();
   if (!OB.loaded) return `<div class="loading">جارٍ حساب الالتزامات…</div>`;
   const L = OB.list.filter(r => !OB.fk || r.kind === OB.fk), kinds = [...new Set(OB.list.map(r => r.kind))];
   const card = (r, i) => `<article class="ob-card">

@@ -57,10 +57,13 @@ function agkVerHTML(){ const m = AGK.man, d = AGK.diff;
   const ch = !d ? (AGK.busy ? "جارٍ الفحص…" : "") : !d.dirty ? "كل الملفات مطابقة للإجراءات والمهل الحالية." :
     `تحتاج تحديثًا: ${[...d.changed, ...d.added].join("، ") || "—"}${d.removed.length ? "؛ لم تعد موجودة: " + d.removed.join("، ") : ""}. اضغط «تحديث حزمة معرفة الوكيل»، ثم أرفق أي ملف جديد بالمشروع في Copilot.`;
   return `<div class="agk-ver"><b>إصدار المعرفة</b><span>${esc(st)}</span>${ch ? `<span class="${d && d.dirty ? "agk-dirty" : "agk-ok"}">${esc(ch)}</span>` : ""}<button type="button" class="btn btn-ghost" data-agkchk>${AGK.busy ? "جارٍ الفحص…" : "افحص التغييرات"}</button></div>`; }
-const _agtPathsHTML265 = agtPathsHTML;
-agtPathsHTML = function(){ const h = _agtPathsHTML265(); if (!AGK.man && !AGK.loaded) agkManLoad().then(() => cpmPaint()).catch(e => logErr("agk:manload", e));
+function agtPathsHTML(){ let h = agtPathsHTMLBase();
+  h = h.replace("بعد إنشاء الوكيل: Share ثم Copy chat link، والصقه هنا. صيغته الرسمية m365.cloud.microsoft/chat/?titleId=…",
+    "الصق رابط الوكيل (m365.cloud.microsoft/chat/?titleId=…) أو رابط مشروع «مساعد إنجاز» في Copilot (copilot.cloud.microsoft/home/projects#/projects/…).");
+  if (agpIsProj()) h = h.replace(/مضبوط(?: \(تحقق من الرابط\))?/, "مضبوط: مشروع «مساعد إنجاز» في Copilot Chat");
+  if (!AGK.man && !AGK.loaded) agkManLoad().then(() => cpmPaint()).catch(e => logErr("agk:manload", e));
   if (S.admin && !AGK.busy && Date.now() - AGK.diffAt > 3e5) { AGK.diffAt = Date.now(); setTimeout(agkCheck, 0); }
-  return S.admin ? h + agkVerHTML() : h; };
+  return S.admin ? h + agkVerHTML() : h; }
 document.addEventListener("click", ev => { if (ev.target.closest?.("[data-agkchk]")) { ev.preventDefault(); agkCheck(); } }, true);
 
 /* 2) أسئلة مقترحة لكل شاشة، وإجراءات تخصصية */
@@ -89,10 +92,9 @@ CPM_ACTS.push(["sla", "حلّل المهل والتأخير", "حلّل المه
   ["how", "اشرح الإجراء", "اشرح الإجراء الذي يخص هذا السجل: الخطوات والمسؤول والمهلة، مع الاستشهاد بالملفات."]);
 
 /* ضغطة واحدة: إن بقي تفاعل المستخدم قائمًا بعد التجهيز، يُنسخ ويُفتح فورًا؛ وإلا يبقى زر «انسخ وافتح» */
-const _agtPrepare265 = agtPrepare;
-agtPrepare = async function(q, act){ const n0 = CPM.chat.length; await _agtPrepare265(q, act);
+async function agtPrepare(q, act){ const n0 = CPM.chat.length; await agtPrepareBase(q, act);
   const i = CPM.chat.length - 1, m = CPM.chat[i];
-  if (CPM.chat.length > n0 && m && m.role === "agent" && !m.opened && LS.get("agp-one", true) !== false && navigator.userActivation?.isActive) agtGo(i); };
+  if (CPM.chat.length > n0 && m && m.role === "agent" && !m.opened && LS.get("agp-one", true) !== false && navigator.userActivation?.isActive) agtGo(i); }
 
 /* 3) الحماية: لا تنفيذ تلقائي، وأوامر حساسة لا تُنفَّذ من نص Copilot */
 try { Object.defineProperty(CPX, "auto", { get:() => false, set:() => {}, configurable:true }); LS.set("cpauto", false); } catch (e) { logErr("add265:cpx", e); }

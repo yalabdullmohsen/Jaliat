@@ -37,8 +37,7 @@ permitIssue = async function(){ const v = id => $("#" + id)?.value.trim() || "",
   const { data:row, error } = await sb.from("permits").insert({ data, until, act_id:S.form?.act || "", ...(S.form?.grant ? { grant_id:S.form.grant } : {}) }).select().single(); if (error) return writeFail(error);
   S.permits = [row, ...S.permits]; if (row.grant_id) { const g = S.grants.find(x => x.id === row.grant_id); if (g) g.permit_id = row.id; } if (window.PBULK) { window.PBULK.push(row); return row; } closeDrawer(); toast(`صدر التصريح ${row.no}`); render(); permitView(row.id); };
 /* the delegation form (head of section) gets the same flexible schedule; the employee's permit inherits it */
-const _grantForm83 = grantForm;
-grantForm = function(preset){ _grantForm83(preset); const fw = $("#p-from")?.closest(".fld"); if (!fw || $("#p-pray")) return;
+function grantForm83(preset){ const fw = $("#p-from")?.closest(".fld"); if (!fw || $("#p-pray")) return;
   const act = preset?.act_id ? S.byId?.get(preset.act_id) : null, cur = prayerOf(preset?.prayer || act?.time || "") || "none";
   let days = preset?.days || (act ? (act.daily ? [...PD_ALL] : act.days || []) : []);
   const g = $("#p-date").closest(".g3,.g2");
@@ -46,7 +45,7 @@ grantForm = function(preset){ _grantForm83(preset); const fw = $("#p-from")?.clo
     ${fld("p-pray", "الوقت", `<select class="f" id="p-pray"><option value="none">بدون وقت محدد</option><option value="clock">وقت محدد بالساعة</option>${PRAYERS.map(p => `<option${p === cur ? " selected" : ""}>${p}</option>`).join("")}</select>`)}
     ${fld("p-rep", "التكرار (اختياري)", `<select class="f" id="p-rep">${PREP.map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select>`)}
     <div class="fld"><label>أيام الدرس <span class="s">(اختياري — بدونها يصلح أي يوم)</span></label><div class="pd-days" id="pd-days">${PD_ALL.map(x => `<button type="button" class="pd-d${days.includes(x) ? " on" : ""}" data-pdd="${x}">${DAYS[x]}</button>`).join("")}</div></div></div>`);
-  if (cur === "none") $("#p-pray").value = "none"; pTimeSync(); };
+  if (cur === "none") $("#p-pray").value = "none"; pTimeSync(); }
 grantSave = async function(){ { const e = $("#p-date2")?.value, d = $("#p-date")?.value; if (e && d) { if (e < d) return toast("تاريخ «إلى» قبل تاريخ «من»");
     const n = Math.round((dOf(e) - dOf(d)) / 864e5) + 1, k = "rng" + e; if (!DUR.find(x => x[0] === k)) DUR.push([k, `حتى ${fmt(e)}`, n, e]); const sel = $("#p-dur"); if (sel && !sel.querySelector(`[value="${k}"]`)) sel.insertAdjacentHTML("beforeend", `<option value="${k}">حتى ${fmt(e)}</option>`); if (sel) sel.value = k; } }
   const v = id => $("#" + id)?.value.trim() || "", days = pdGet();
@@ -115,9 +114,8 @@ const _permitForm84 = permitForm;
 permitForm = function(preset, grant){ _permitForm84(preset, grant); if (S.form?.kind !== "permit" || grant || $("#p-act")) return;
   const at = $("#p-sheikh")?.closest(".fld"); at?.insertAdjacentHTML("beforebegin", pActBox());
   const e = preset?.act_id ? S.E.find(x => x.id === preset.act_id) : null; if (e && !preset._edit) { $("#p-act").value = pActLabel(e); pFill(e); } };
-const _grantForm84 = grantForm;
-grantForm = function(preset){ _grantForm84(preset); if ($("#p-act")) return; const at = $("#p-sheikh")?.closest(".fld"); at?.insertAdjacentHTML("beforebegin", pActBox());
-  const e = preset?.act_id ? S.E.find(x => x.id === preset.act_id) : null; if (e) { $("#p-act").value = pActLabel(e); pFill(e); } };
+function grantForm84(preset){ if ($("#p-act")) return; const at = $("#p-sheikh")?.closest(".fld"); at?.insertAdjacentHTML("beforebegin", pActBox());
+  const e = preset?.act_id ? S.E.find(x => x.id === preset.act_id) : null; if (e) { $("#p-act").value = pActLabel(e); pFill(e); } }
 
 /* approvals → permits: the head sees every approved activity without a permit, and issues it himself or delegates it in one tap (all data prefilled) */
 /* حالة الموافقة لكل نشاط، من كتابه في وثيقة: تمت الموافقة (مسجّلة في الوثائق، أو وصل كتاب موافقة، أو مكتوبة في الإجراءات) / لم تتم الموافقة (رفض) / لم تصل بعد */
@@ -207,7 +205,10 @@ vPermits = function(){ const h = _vPermits85(); if (!canPermit()) return h; cons
   return bar + `<div class="panel pt-p"><div class="panel-h"><h3>موافقات وصلت وتحتاج تصريح</h3><span class="s">مرتّبة: الدولة ← اللغة ← المنسق. البيانات تتعبّأ تلقائيًا، راجع وأصدر التصريح</span></div>${chips}${cards}${!L.length ? `<div class="empty">لا توجد تصاريح معلّقة ✓</div>` : ""}</div>`; };
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-ptab],[data-pcomm]"); if (!t) return; if (t.dataset.ptab) S.f.ptab = t.dataset.ptab; else S.f.pcomm = t.dataset.pcomm; render(); });
 /* confirmation that a permit was issued / sent: hides the approval from the list above (settings key pdone:<act id>) */
-async function loadPermits(){ await loadPermitsBase(); const { data, error } = await sb.from("settings").select("key,value").or("key.like.pdone:*,key.eq.permit_epoch"); if (!error) { S.permitEpoch = (data || []).find(r => r.key === "permit_epoch")?.value?.since || ""; S.pdone = new Map((data || []).filter(r => r.key.startsWith("pdone:")).map(r => [r.key.slice(6), r.value])); } };
+async function loadPermits(){ try { await loadPermitsBase(); { const { data, error } = await sb.from("settings").select("key,value").or("key.like.pdone:*,key.eq.permit_epoch"); if (!error) { S.permitEpoch = (data || []).find(r => r.key === "permit_epoch")?.value?.since || ""; S.pdone = new Map((data || []).filter(r => r.key.startsWith("pdone:")).map(r => [r.key.slice(6), r.value])); } }
+  const a = S.pAssets || {}; if (a._flat) return;
+  const [sig, stamp] = await Promise.all([flatImg(a.sig), flatImg(a.stamp)]); S.pAssets = { ...a, ...(sig ? { sig } : {}), ...(stamp ? { stamp } : {}), _flat:1 };
+  } finally { if (S.view === "home" && $("#drawer").hidden) render(); } };
 function pDoneList(){ const L = [...(S.pdone || [])].sort((a, b) => (b[1].at || "").localeCompare(a[1].at || ""));
   return `<div class="pn-grid pn-dn">${L.map(([id, v]) => { const e = S.E.find(x => x.id === id), p = S.permits.find(x => x.act_id === id && !x.revoked), sent = v.st === "sent";
     return `<div class="pn-dr"><span class="pn-dw"><b>${esc(e?.lect || "نشاط محذوف أو غير موجود")}</b><span class="s">${esc([e?.mosName, e && daysText(e) !== "—" && daysText(e), e?.time].filter(Boolean).join(" · "))}</span></span>
@@ -237,7 +238,7 @@ function pRangeAdd(){ const d = $("#p-date"); if (!d || $("#p-date2")) return; c
 function pRangeSync(){ const d = $("#p-date")?.value, sel = $("#p-dur"), e = $("#p-date2"); if (!d || !e) return; const k = DUR.find(x => x[0] === sel?.value) || DUR[DUR.length - 1]; e.value = pCap(durEnd(k, d)); }
 document.addEventListener("change", ev => { if (ev.target.id === "p-dur" || ev.target.id === "p-date") pRangeSync(); });
 const _permitForm86 = permitForm; permitForm = function(p, g){ _permitForm86(p, g); if (S.form?.kind === "permit") { pRangeAdd(); const u = g?.preset?.until || p?.until; if (u && $("#p-date2")) $("#p-date2").value = u; } };
-const _grantForm86 = grantForm; grantForm = function(p){ _grantForm86(p); pRangeAdd(); };
+function grantForm(preset){ grantFormBase(preset); grantForm83(preset); grantForm84(preset); pRangeAdd(); }
 const _pDurDoc86 = pDurDoc; pDurDoc = function(doc){ _pDurDoc86(doc); pRangeSync(); };
 const _permitIssue86 = permitIssue;
 permitIssue = async function(){ const e = $("#p-date2")?.value, d = $("#p-date")?.value; if (e && d) { if (e < d) return toast("تاريخ «إلى» قبل تاريخ «من»");

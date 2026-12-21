@@ -71,12 +71,11 @@ function lt339Groups(r, L0){ const L = L0 || lt339Renew(r, letterData("req")); i
   const by = {}; L.acts.forEach(a => { const g = a.gov || mosBy[a.mosque]?.gov || "غير محددة"; (by[g] = by[g] || []).push(a); });
   return Object.entries(by).map(([g, A]) => ({ g, to:ISNAD_TO, subj:lt339Subj(L, g, A), html:letterHTML(L, g, A) })); }
 /* مسودة كتاب وثيقة (الشاشة القائمة): المرسل إليه والموضوع بصيغة الإسناد */
-const _letterOpen339 = letterOpen;
-letterOpen = function(src){ const r = src === "req" ? S.reqs.find(x => x.id === S.form?.id) : null; LT339.kind = String(src).startsWith("renew:") ? "تجديد" : r?.data?.kind || "جديد";
-  const out = _letterOpen339(src); const L = src === "req" ? lt339Renew(r, letterData(src)) : letterData(src);
+function letterOpen(src){ const r = src === "req" ? S.reqs.find(x => x.id === S.form?.id) : null; LT339.kind = String(src).startsWith("renew:") ? "تجديد" : r?.data?.kind || "جديد";
+  const out = letterOpen99(src); const L = src === "req" ? lt339Renew(r, letterData(src)) : letterData(src);
   if (S.letters && L) S.letters.forEach((x, i) => { const A = L.acts.filter(a => (a.gov || mosBy[a.mosque]?.gov || "غير محددة") === x.g); x.to = ISNAD_TO; x.subj = lt339Subj(L, x.g, A); x.html = letterHTML(L, x.g, A);
     const el = document.querySelectorAll(".drawer-b .lt")[i]; if (el) { const h = el.querySelector(".lt-h b"); if (h) h.textContent = x.to; const s = el.querySelector(".lt-m span"); if (s) s.innerHTML = `<b>الموضوع:</b> ${esc(x.subj)}`; const bx = el.querySelector(".lt-b"); if (bx) bx.innerHTML = x.html; } });
-  return out; };
+  return out; }
 /* كتاب حجز القاعة */
 function lt339Hall(r){ const h = r.data?.hall || {}, comm = lt339Comm(r.data?.comm), day = h.day ? DAYS[new Date(h.day + "T12:00:00").getDay()] : "";
   const what = `${h.title || h.type || "نشاط ديني"}${h.type && h.title && h.type !== h.title ? ` (${h.type})` : ""}`;

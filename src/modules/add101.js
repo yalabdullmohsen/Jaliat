@@ -75,6 +75,6 @@ hookOn("priorities", P0 => { const P = P0; if (!S.canWrite) return P; const next
   return P.sort((a, b) => b.w - a.w); }, "add101:_prio101");
 hookOn("boot9", () => { ksLoad().then(() => { if ($("#drawer").hidden) render(); }); }, "add101:_boot9101");
 /* ملف الخطيب: خطبه الملغاة بالاستبدال وسببها تبقى في سجله */
-const _personActs101 = personActs;
-personActs = function(o){ _personActs101(o); const me = lectNames(o.name || ""), L = [...KS.swaps.values()].filter(s => sameLect(lectNames(s.orig_name || ""), me)).sort((a, b) => b.fri.localeCompare(a.fri));
-  if (L.length) $("#drawer .drawer-b")?.insertAdjacentHTML("beforeend", `<h4 class="pa-h">خطب أُلغيت بالاستبدال <span class="chip">${L.length}</span></h4><div class="pa-l">${L.map(s => `<div class="li">${fmt(s.fri)} · ${esc(S.khatibs.get(s.kh_id)?.mosque || "")} · ${esc(s.reason)}${s.sub_name ? ` · البديل ${esc(s.sub_name)}` : " · بلا بديل"}</div>`).join("")}</div>`); };
+function personActs101(o){ const me = lectNames(o.name || ""), L = [...KS.swaps.values()].filter(s => sameLect(lectNames(s.orig_name || ""), me)).sort((a, b) => b.fri.localeCompare(a.fri));
+  if (L.length) $("#drawer .drawer-b")?.insertAdjacentHTML("beforeend", `<h4 class="pa-h">خطب أُلغيت بالاستبدال <span class="chip">${L.length}</span></h4><div class="pa-l">${L.map(s => `<div class="li">${fmt(s.fri)} · ${esc(S.khatibs.get(s.kh_id)?.mosque || "")} · ${esc(s.reason)}${s.sub_name ? ` · البديل ${esc(s.sub_name)}` : " · بلا بديل"}</div>`).join("")}</div>`); }
+function personActs(o){ personActsBase(o); personActs100(o); personActs101(o); }

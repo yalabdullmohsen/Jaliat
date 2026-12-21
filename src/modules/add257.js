@@ -115,14 +115,11 @@ async function srRateSave(){
 };
 
 /* التصدير المالي لكشف المكافآت: لا مبالغ لغير المخولين (لا تصدير بأصفار مضللة) */
-const _srXls257 = srXls;
-srXls = function(){ if (SR.amtHidden) return toast("تصدير كشف المكافآت بالمبالغ لمدير القسم أو لمن مُنح صلاحية الاطلاع على المبالغ"); return _srXls257(); };
 
 /* نسخ القسم: المحتوى عبر dept_backup_get */
-const _dpBkXlsx257 = dpBkXlsx;
-dpBkXlsx = async function(id){
+async function dpBkXlsx(id){
   const r = await sb.rpc("dept_backup_get", { p_id:+id });
-  if (pkgMissing(r.error)) return _dpBkXlsx257(id);
+  if (pkgMissing(r.error)) return dpBkXlsxLegacy(id);
   if (r.error) return toast(r.error.code === "42501" ? "تنزيل محتوى نسخ القسم لمدير القسم فقط" : "تعذّر التنزيل: " + r.error.message);
   const data = r.data;
   await loadXLSX(); const wb = XLSX.utils.book_new(); wb.Workbook = { Views:[{ RTL:true }] };
@@ -131,7 +128,7 @@ dpBkXlsx = async function(id){
   for (const [t, rows] of Object.entries(data?.data?.tables || {})) if (rows?.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.map(flat)), NM[t] || t);
   dpBkEnsureSheet(XLSX, wb);   /* v259: نسخة فارغة = ملف صالح بورقة «لا بيانات لهذا القسم» */
   XLSX.writeFile(wb, `نسخة-${dpShort(data?.dept)}-${String(data?.at || TODAY).slice(0, 10)}.xlsx`);
-};
+}
 
 /* توزيع الموظفين: لمدير الإدارة العامة فقط، ولا يُمنح «كل الإدارة» من الواجهة */
 dpPeople = function(){

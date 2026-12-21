@@ -8,5 +8,3 @@ function fLangSync(v){ const c = $("#f-comm"); if (!c) return; let w = $("#f-lan
 const _actForm76 = actForm;
 actForm = function(id){ const r = _actForm76.apply(this, arguments); const a = id ? (S.acts.get(id) || {}) : {};
   setTimeout(() => { fLangSync(a.lang); $("#f-comm")?.addEventListener("change", () => fLangSync()); }, 0); return r; };
-const _readAct76 = readAct;
-readAct = function(){ const v = _readAct76.apply(this, arguments); if (v && isMulti(v.comm)) v.lang = $("#f-lang")?.value || ""; return v; };

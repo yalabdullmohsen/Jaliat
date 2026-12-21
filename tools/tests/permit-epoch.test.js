@@ -42,7 +42,7 @@ test("صفحة الأنشطة: موافقة قديمة بلا تصريح لا ت
 });
 
 test("كل المؤشرات المبنية على التصاريح تمر بالمساعد نفسه", () => {
-  assert.match(M("add96.js"), /RUN\(e\) && permitDue\(e, pc\)/, "«نشاط جارٍ بلا تصريح ساري»");
+  assert.match(M("add11.js"), /RUN\(e\) && permitDue\(e, pc\)/, "«نشاط جارٍ بلا تصريح ساري»");
   assert.match(M("add91.js"), /permitNeeds\(\)\.some\(x => x\.e\.id === id\)/, "زر «إصدار تصريح» أعلى بطاقة النشاط");
   assert.match(a63, /S\.permitEpoch = \(data \|\| \[\]\)\.find\(r => r\.key === "permit_epoch"\)/, "يُحمَّل عند بدء التشغيل");
   assert.doesNotMatch(a63, /function permitNeeds\(\)\{ const since = addDays\(TODAY, -45\)/);

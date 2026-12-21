@@ -3,10 +3,7 @@
    يضع الكتاب في طابور وثيقة، وتنفّذه إضافة «جسر إنجاز» في كروم بحساب الموظف: تفتح وثيقة والكتاب معبّأ (الجهة والموضوع والنص)،
    ولا يُرسل شيء آليًا: الموظف يراجع ويضغط «إرسال» بنفسه داخل وثيقة. إن لم تكن الإضافة في هذا المتصفح، يُنفَّذ الكتاب
    تلقائيًا في أول نافذة إنجاز مفتوحة في كروم بحسابه. */
-const _wqxDraftForm334 = wqxDraftForm;
-wqxDraftForm = function(origin){ _wqxDraftForm334(origin);
-  const a = document.querySelector(`.drawer-f a[href$="/Documents/Compose"]`); if (!a || !S.canWrite) return;
-  a.outerHTML = `<button type="button" class="btn btn-ok" data-wqxdq="${esc(origin || "")}">${ei("send")}إنشاء الكتاب في وثيقة تلقائيًا</button>`; };
+/* زر «إنشاء الكتاب في وثيقة تلقائيًا» يستبدل الرابط داخل wqxDraftForm نفسها في add300 (دُمج في D-02) */
 const wqxHtml = t => String(t || "").split(/\n{2,}/).map(p => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
 async function wqxQueue(btn){ const v = wqxDraftVals(); if (!v.to_whom || !v.subj || !v.body) return toast("اكتب الجهة والموضوع والنص أولًا");
   const cfg = await wqCfgLoad(), mode = (cfg.direct || []).includes(S.me?.id) ? "send" : "draft";

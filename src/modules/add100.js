@@ -9,8 +9,7 @@ const _go100 = go;
 go = function(v, opt){ const r = _go100.apply(this, arguments); pvLog(S.view); return r; };
 
 /* 2) ملف الشخص الموحّد: «نشاطاته» (add92) يُكمَّل بتواصله وتصاريحه وخطبه في الصفحة نفسها */
-const _personActs100 = personActs;
-personActs = function(o){ _personActs100(o); const b = $("#drawer .drawer-b"); if (!b) return;
+function personActs100(o){ const b = $("#drawer .drawer-b"); if (!b) return;
   const me = lectNames(o.name || ""), sh = o.role === "شيخ";
   const co = (S.coords || []).find(c => sameLect(lectNames(c.name || ""), me)), phone = o.phone || co?.phone || "";
   const acts = new Set(S.E.filter(e => sh ? sameLect(e.names || [], me) : e.comm === o.comm).map(e => e.id));
@@ -19,7 +18,7 @@ personActs = function(o){ _personActs100(o); const b = $("#drawer .drawer-b"); i
   const done = typeof SR !== "undefined" ? [...SR.rows.values()].filter(r => r.who !== "none" && sameLect(lectNames(r.name || ""), me)).length : 0;
   b.insertAdjacentHTML("beforeend", `<h4 class="pa-h">التواصل</h4><div class="pa-l">${phone ? `<div class="li"><bdi dir="ltr">${esc(phone)}</bdi> <button type="button" class="btn btn-ghost" data-pfwa="${esc(phone)}">${icon("i-wa")} واتساب</button></div>` : `<div class="empty">لا يوجد رقم مسجّل</div>`}</div>
     <h4 class="pa-h">التصاريح <span class="chip">${P.length}</span></h4><div class="pa-l">${P.length ? P.slice(0, 20).map(p => `<button type="button" class="li" data-permit="${esc(p.id)}"><span><bdi dir="ltr">${esc(p.no || "")}</bdi> · ${esc(p.data?.mosque || "")} · حتى ${fmt(p.until)}</span></button>`).join("") : `<div class="empty">لا تصاريح</div>`}</div>
-    ${K.length || done ? `<h4 class="pa-h">خطب الجمعة <span class="chip">${arCount(K.length, "مسجد")}</span></h4><div class="pa-l">${K.map(k => `<div class="li">${esc(k.mosque || "")} · ${sameLect(lectNames(k.pri || ""), me) ? "خطيب أساسي" : "احتياط"}</div>`).join("")}${done ? `<div class="li s">${arCount(done, "خطبة", { adj:"مسجّل" })} في سجل الخطب</div>` : ""}</div>` : ""}`); };
+    ${K.length || done ? `<h4 class="pa-h">خطب الجمعة <span class="chip">${arCount(K.length, "مسجد")}</span></h4><div class="pa-l">${K.map(k => `<div class="li">${esc(k.mosque || "")} · ${sameLect(lectNames(k.pri || ""), me) ? "خطيب أساسي" : "احتياط"}</div>`).join("")}${done ? `<div class="li s">${arCount(done, "خطبة", { adj:"مسجّل" })} في سجل الخطب</div>` : ""}</div>` : ""}`); }
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-pfwa]"); if (t) waOpen(t.dataset.pfwa, "السلام عليكم ورحمة الله وبركاته"); });
 
 /* 4) لوحة التفعيل: أُزيلت في v351 بطلب المالك (لا تفعيل؛ الحسابات بلا رمز يجهّزها القسم). */

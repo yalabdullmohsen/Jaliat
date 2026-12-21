@@ -31,7 +31,7 @@ const rdTx = v => esc(String(v ?? "")).replace(/\b(\d{4}-\d{2}-\d{2})\b/g, m => 
 /* سطر في «الأهم الآن»: الأولوية والوصف والسبب؛ والسطر المضغوط في الأعمدة الجانبية بنقطة لون فقط. الضغط ينقل لموضع المعالجة */
 const rdLine = r => `<button type="button" class="rd-li" data-rdgo="${esc(rdKey(r))}">${rdChip(r)}<span class="rd-tx"><b>${esc(r.title)}</b><span>${rdTx(r.reason)}</span></span><span class="rd-ar" aria-hidden="true">‹</span></button>`;
 const rdMini = (r, meta) => `<button type="button" class="rd-li sm" data-rdgo="${esc(rdKey(r))}"><i class="rd-dot ${(RD_P[r.prio] || [0, ""])[1]}" title="${esc(r.prio)}"></i><b>${esc(r.title)}</b>${meta ? `<span class="rd-meta">${rdTx(meta)}</span>` : ""}</button>`;
-function rdBrief(){
+function rdBriefBase(){
   rdEnsure(); const since = rdSince();
   if (!RD.loaded) return `<section class="panel rd-brief" aria-label="إحاطة اليوم"><div class="rd-bh"><h3>إحاطة اليوم</h3></div><div class="rd-empty">جارٍ تجهيز الإحاطة…</div></section>`;
   if (RD.err) return `<section class="panel rd-brief" aria-label="إحاطة اليوم"><div class="rd-bh"><h3>إحاطة اليوم</h3></div><div class="rd-empty">${esc(RD.err)}</div></section>`;

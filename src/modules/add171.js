@@ -2,9 +2,6 @@
    - قائمة التصاريح داخل كل كتاب تُطوى («عرض التصاريح (N)») فلا تطول الصفحة.
    - اللوحات قليلة الاستعمال تُطوى تلقائيًا (class c170) ويفتحها الضغط على عنوانها.
    - صفحة التصاريح: المطلوب الآن أولًا (الألسنة والموافقات التي تحتاج تصريحًا)، ثم الجاهزة للإرسال، ثم «إصدار بنفس بيانات سابق» مطوية. ================= */
-const _prCard171 = prCard;
-prCard = function(g){ const h = _prCard171(g); if (g.ps.length < 2) return h;
-  return h.replace('<ol class="prs-l">', `<details class="prs-ld"><summary>عرض التصاريح (${g.ps.length})</summary><ol class="prs-l">`).replace("</ol>", "</ol></details>"); };
 
 const C170_FOLD = [".pr-re"];   /* لوحات تُطوى افتراضيًا في أي صفحة */
 const c170Open = new Set();

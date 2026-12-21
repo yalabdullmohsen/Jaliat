@@ -10,10 +10,7 @@ const wqParentAny = w => w?.parent ? wqById(w.parent) : null;
 const wqParent = w => { const p = wqParentAny(w); return p && wqLinkOk(w, p) ? p : null; };
 const wqKids = o => S.wq.filter(x => x.parent === o.id && wqLinkOk(x, o));
 const wqActSnip = w => { const t = String(w.actions || ""); const m = t.match(/[^\n]*(لا\s*مانع|لا يوجد تعارض|موافق)[^\n]*/); return (m ? m[0] : "").trim().slice(0, 160); };
-const _wqIndex82 = wqIndex;
-wqIndex = function(){ const reply = _wqIndex82(); for (const w of S.wq) if (w.parent && !reply.has(w.parent) && wqParent(w)) reply.set(w.parent, w); return reply; };
-const _wqState82 = wqState;
-wqState = function(w, reply){ const r = _wqState82(w, reply); if (wqDir(w) === "out" && !r[2] && w.act_ok) return ["تمت الموافقة (بالإجراءات)", "ok", null]; return r; };
+function wqState(w, reply){ const r = wqStateBase(w, reply); if (wqDir(w) === "out" && !r[2] && w.act_ok) return ["تمت الموافقة (بالإجراءات)", "ok", null]; return r; }
 function wqDocBox(o, title, open){ if (!o) return "";
   return `<details class="wqp"${open ? " open" : ""}><summary><b>${title}</b><span class="num">${esc(o.no || "")}</span><span class="s">${fmt(wqDate(o))}</span><button type="button" class="lnk" data-wq="${esc(o.id)}">فتح</button></summary>
     <div class="wqp-m"><b>${esc(o.subj || "")}</b><span class="s">${wqDir(o) === "out" ? "إلى" : "من"}: ${esc(wqClean(wqDir(o) === "out" ? o.to_whom : (wqFrom(o) || o.sender || "")) || "—")}</span></div>
@@ -21,8 +18,6 @@ function wqDocBox(o, title, open){ if (!o) return "";
 /* activities come from the original letter when the approval has no table; the approval number stays the reference */
 function wqPlan(w){ const P = wqPlanBase(w); const p = wqParent(w); if (!p) return P; const Q = wqPlanBase(p);
   if (Q.acts.length > P.acts.length) { P.acts = Q.acts; P.from = p.no; } if (!P.comm) P.comm = Q.comm; return P; };
-const _wqApprove82 = wqApprove;
-wqApprove = function(id){ _wqApprove82(id); const P = S.form?.plan; if (P?.from) $(".drawer-b .rq-sec b")?.insertAdjacentHTML("afterend", `<span class="chip gold">الأوقات والمساجد من الكتاب الأصلي ${esc(P.from)}</span>`); };
 /* list: incoming replies show which letter they answer */
 const _vWatheqa82 = vWatheqa;
 vWatheqa = function(){ let h = _vWatheqa82();

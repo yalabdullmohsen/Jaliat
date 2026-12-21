@@ -109,8 +109,8 @@ test("اعتماد المكافآت: الخطب مسجلة وطلبات تصحي
 
 test("الوحدة: أغلفة على دوال الفتح والرادار، procState مكشوف، بلا <style> ولا كتابة ولا مراسلة", () => {
   for (const f of ["actForm", "reqForm", "permitView", "bkForm"]) assert.match(js, new RegExp(`${f} = pcWrap\\(${f},`), f);
-  assert.match(js, /function rd2Card\(r\)\{ const h = rd2CardBase\(r\)/); /* دُمج الغلاف في D-02 */
-  assert.match(js, /const _rdBrief238 = rdBrief;\s*\n?rdBrief = function/);
+  assert.match(js, /function rd2Card\(r\)\{ let h = rd2CardBase\(r\)/); /* دُمج الغلاف في D-02 */
+  assert.match(js, /function rdBrief\(\)\{ return rdBrief238\(rdBrief230\(rdBrief218\(rdBriefBase\.apply\(this, arguments\)\)\)\); \}/); /* سلسلة دوال مسماة بالترتيب نفسه (D-02) */
   assert.match(js, /Object\.assign\(window, \{ PROC_DEFS, procState, procOpen, procFromRadar \}\)/);
   assert.doesNotMatch(js, /<style/i);
   assert.doesNotMatch(js, /sb\.(from|rpc)\(|\.insert\(|\.update\(|reward_approve|wa\.me|functions\.invoke/, "قراءة فقط: لا كتابة ولا اعتماد ولا مراسلة");

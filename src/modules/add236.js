@@ -17,9 +17,7 @@ derive = function(){ DRV236 = { E:S.E }; try { return _derive236.apply(this, arg
 const _issues236 = issues;
 issues = function(e){ if (DRV236 && S.E === DRV236.E) return []; return _issues236.apply(this, arguments); };
 
-/* 2) التعارض يشترط المسجد نفسه */
-const _clash236 = clash;
-clash = function(a, b){ if (!a || !b || !a.mosque || a.mosque !== b.mosque) return null; return _clash236.apply(this, arguments); };
+/* 2) التعارض يشترط المسجد نفسه: صار الشرط في أول clash داخل add203 (دُمج الغلاف في D-02) */
 
 /* 3) القوائم الطويلة: add171 يعرض أول 30 صفًا ويخفي الباقي بزر «عرض المزيد»، لكن كل الصفوف كانت تُرسم ثم تُخفى.
       هنا تُرسم الصفوف التي قد تظهر فقط (حد add171 الحالي + 500 احتياطًا، و300 على الأقل) بالترتيب نفسه،
@@ -29,13 +27,12 @@ let actsCap236 = null;
 const c170Lim236 = () => { let m = typeof C170_STEP === "number" ? C170_STEP : 30;
   if (typeof c170More === "object" && c170More) for (const [k, v] of c170More) if (String(k).startsWith(S.view + "#view tbody")) m = Math.max(m, +v || 0);
   return m; };
-const _actsTable236 = actsTable;
-actsTable = function(list, showComm){
-  if (!Array.isArray(list) || list.length <= ACTS_LONG) return _actsTable236.apply(this, arguments);
+function actsTable(list, showComm){
+  if (!Array.isArray(list) || list.length <= ACTS_LONG) return actsTable219.apply(this, arguments);
   const all = typeof sortList === "function" ? sortList(list) : list, n = Math.min(all.length, Math.max(ACTS_FIRST, c170Lim236() + ACTS_AHEAD));
   actsCap236 = { view:S.view, n, total:all.length };
-  return _actsTable236.call(this, n < all.length ? all.slice(0, n) : all, showComm);
-};
+  return actsTable219.call(this, n < all.length ? all.slice(0, n) : all, showComm);
+}
 const actsCapped236 = () => actsCap236 && actsCap236.view === S.view && actsCap236.n < actsCap236.total;
 function actsMoreFix236(){ if (!actsCapped236()) return;
   document.querySelectorAll("#view .c170-more").forEach(b => { const prev = b.previousElementSibling, tb = prev?.querySelector?.("tbody") || (prev?.tagName === "TABLE" ? prev.tBodies[0] : null);

@@ -18,7 +18,9 @@ function wqApprove(id){ const w = S.wq.find(x => x.id === id); if (!w) return; c
     <div class="g2">${fld("ap-s", "من", `<input class="f" type="date" id="ap-s" value="${P.start}">`)}${fld("ap-e", "إلى (6 أشهر كحد أقصى)", `<input class="f" type="date" id="ap-e" value="${P.end}">`)}</div>
     <div class="rq-sec"><b>الأنشطة التي قرأها النظام من الكتاب (${P.acts.length})</b>${P.acts.length ? P.acts.map((a, i) => `<label class="ap-a"><input type="checkbox" data-api="${i}" checked><span><b>${esc(a.type || "درس")}</b> · ${esc(mosBy[a.mosque]?.name || a.mosRaw || "")} · ${esc(daysText(a) || "")} ${esc(a.time || "")}${a.lect ? " · " + esc(a.lect) : ""}</span></label>`).join("") : `<span class="s">لم يتعرّف النظام على جدول في نص الكتاب، تُسجَّل الموافقة وتضيف الأنشطة لاحقًا من «إضافة نشاط».</span>`}</div>
     <span class="hint">بعد الاعتماد: تُسجَّل الموافقة في «الوثائق»، وتُضاف الأنشطة المختارة، ويُجهَّز إبلاغ المنسق.</span>`,
-    `<button class="btn btn-primary" type="button" data-apgo>اعتماد وتسجيل</button><button class="btn btn-ghost" data-close>إلغاء</button>`); }
+    `<button class="btn btn-primary" type="button" data-apgo>اعتماد وتسجيل</button><button class="btn btn-ghost" data-close>إلغاء</button>`);
+  $(".drawer-f [data-apgo]")?.insertAdjacentHTML("beforebegin", `<button class="btn btn-ok" type="button" data-apgowa>اعتماد وإبلاغ المنسق</button>`);
+  const P2 = S.form?.plan; if (P2?.from) $(".drawer-b .rq-sec b")?.insertAdjacentHTML("afterend", `<span class="chip gold">الأوقات والمساجد من الكتاب الأصلي ${esc(P2.from)}</span>`); }
 async function wqApproveGo(){ const F = S.form; if (F?.kind !== "wqap") return; const w = S.wq.find(x => x.id === F.id); const comm = $("#ap-comm").value; if (!comm) return toast("اختر الجالية");
   let s = $("#ap-s").value || TODAY, e = $("#ap-e").value || addMonths(s, 6); if (e > addMonths(s, 6)) e = addMonths(s, 6);
   const pick = [...document.querySelectorAll("[data-api]")].filter(x => x.checked).map(x => F.plan.acts[+x.dataset.api]);
@@ -28,8 +30,6 @@ async function wqApproveGo(){ const F = S.form; if (F?.kind !== "wqap") return; 
     closeDrawer(); toast(`سُجّلت الموافقة ${w.no}${pick.length ? ` و${arCount(pick.length, "نشاط")}` : ""} ✓`); setTimeout(() => wqForm(w.id), 400); } catch (er) { writeFail(er); } }
 
 /* ---------- (3) renewals: the coordinator answers from the portal, the letter is prepared in one tap ---------- */
-const _renewMsg49 = renewMsg;
-renewMsg = function(x, c){ const t = _renewMsg49(x, c), u = typeof portalURL === "function" ? portalURL(x.comm) : ""; return u ? `${t}\n\nللرد بضغطة واحدة (نستمر أو لا نستمر):\n${u}` : t; };
 
 /* ---------- (5) lessons confirmed by the imam's scan ---------- */
 const chkFor = id => S.checkins.filter(c => c.permit_id === id);

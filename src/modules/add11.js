@@ -69,19 +69,20 @@ sysMarkdown = function(){
   const T2 = (head, rows) => `| ${head.join(" | ")} |\n|${head.map(() => "---").join("|")}|\n` + rows.map(r => `| ${r.map(x => String(x ?? "").replace(/\|/g, "/").replace(/\s+/g, " ").trim() || "—").join(" | ")} |`).join("\n");
   if (S.reqs.length) out += `\n\n## طلبات المنسقين (${S.reqs.length})\n` + T2(["التاريخ", "الجهة", "الجالية", "المنسق", "الحالة", "عدد الأنشطة", "الأنشطة", "ملاحظات"], S.reqs.slice(0, 200).map(r => [fmt(r.data?.date || r.created_at?.slice(0, 10)), r.data?.org, r.data?.comm, r.data?.coord, r.status, (r.data?.acts || []).length, (r.data?.acts || []).map(actLine).join(" / "), r.data?.notes]));
   if (false) { const from = addMonths(TODAY, -3); out += `\n\n## سجل الحضور والمهتدين (آخر 3 أشهر)\n` + T2(["التاريخ", "النشاط", "الجالية", "المسجد", "الحضور", "المهتدون الجدد", "ملاحظة"], S.att.filter(x => x.day >= from).map(x => { const e = S.byId.get(x.act_id); return [fmt(x.day), e ? "#" + e.n : "—", e?.comm, e?.mosName, x.cnt, x.converts, x.note]; })); }
+  { /* v12: حجز القاعات */
+    const L = bkLive().filter(b => b.day >= addDays(TODAY, -30) && b.day <= addDays(TODAY, 90));
+    out += `\n\n## حجز القاعات (ثنيان الغانم: المسرح، المسجد الكبير: مسرح النساء، القاعة الكبرى، مسرح الإدارة)، من 30 يومًا مضت إلى 90 يومًا قادمة (${L.length})\n| التاريخ | اليوم | القاعة | من | إلى | الفعالية | الجالية | المسؤول | الحالة |\n|---|---|---|---|---|---|---|---|---|\n` + L.map(b => `| ${fmt(b.day)} | ${DAYS[dOf(b.day).getDay()]} | ${hallName(b.hall)} | ${t12(b.t_from)} | ${t12(b.t_to)} | ${(b.data?.title || "—").replace(/\|/g, "/")} | ${b.data?.comm || "—"} | ${b.data?.coord || "—"} | ${b.status} |`).join("\n"); }
+  /* v14: الموظفون والمهام */
+  out += `\n\n## الموظفون (لإسناد المهام)\n${S.profiles.filter(p => p.active).map(p => `- ${p.name || p.username} (${p.role === "admin" ? "مدير" : p.role === "editor" ? "محرر" : "مشاهد"})`).join("\n")}`;
+  { const T = S.tasks.filter(t => TK_OPEN.includes(t.status)); if (T.length) out += `\n\n## المهام المفتوحة (${T.length})\n| الرقم | المهمة | المكلّف | الموعد | الحالة |\n|---|---|---|---|---|\n` + T.map(t => `| م-${t.no} | ${t.title.replace(/\|/g, "/")} | ${pname(t.assignee)} | ${t.due ? fmt(t.due) : "—"} | ${t.status}${late(t) ? " (متأخرة)" : ""} |`).join("\n"); }
+  { /* v17: كتب وثيقة */
+    const L = S.wq.slice().sort((a, b) => wqDate(b).localeCompare(wqDate(a))).slice(0, 150);
+    out += (L.length ? `\n\n## كتب نظام وثيقة (آخر ${L.length})\n| رقم الكتاب | التاريخ | الموضوع | المرسل | الحالة | لا مانع | مسجّل في النظام |\n|---|---|---|---|---|---|---|\n` + L.map(w => `| ${w.no} | ${fmt(wqDate(w))} | ${(w.subj || "").replace(/\|/g, "/")} | ${w.sender || ""} | ${w.status || ""} | ${w.approval ? "نعم" : ""} | ${docBy[w.no] ? "نعم" : ""} |`).join("\n") : ""); }
   return out;
 };
 PRIME_MSG = PRIME_MSG.replace("مثال:", `- {"op":"add_request","data":{"org":"الجهة الطالبة","comm":"الجالية","coord":"اسم المنسق أو الموقّع","phone":"","date":"تاريخ الطلب","subj":"موضوع الطلب","acts":[ نفس حقول add_act لكل نشاط مطلوب ],"notes":"","issues":"النواقص أو الملاحظات على الطلب"}}  ← للطلبات الواردة التي لم تصدر لها موافقة بعد
 مثال:`);
 
-const _describe11 = describe;
-describe = function(a){
-  if (a.op === "add_request") { const d = a.data || {}; return ["تسجيل طلب وارد", `${d.org || ""}، ${d.comm || ""}، ${arCount((d.acts || []).length, "نشاط")}${d.issues ? "، نواقص: " + d.issues : ""}`, "gold"]; }
-  if (a.op === "log_attendance") return [`حضور النشاط #${a.n}`, `${fmt(a.day)}، الحضور ${a.cnt || 0}، مهتدون ${a.converts || 0}`, "ok"];
-  const r = _describe11(a);
-  if (a.op === "add_act") { try { const m = actMatch(tolAct(a.data)); if (m) r[1] += `، مشابه للنشاط #${m.n}`; } catch (e) { logErr("add11:95", e); } }
-  return r;
-};
 const _runAction11 = runAction;
 runAction = async function(a){
   if (a.op === "add_request") { const d = a.data || {}; const body = { org:d.org || "", comm:commByName(d.comm) || d.comm || "", coord:d.coord || "", phone:d.phone || "", date:d.date || TODAY, subj:d.subj || "", notes:d.notes || "", issues:d.issues || "", acts:(d.acts || []).map(x => tolAct(x, { comm:commByName(d.comm) || "" })), src:"copilot" };
@@ -360,7 +361,7 @@ function letterData(src){
   return { comm:e.comm, coord:"", org:"", start:e.start, end:e.end, acts:[{ ...S.acts.get(e.id), mosque:e.mosque, gov:e.gov }] };
 }
 var letterHTML;
-function letterOpen(src){
+function letterOpenBase(src){
   const L = letterData(src); if (!L) return;
   if (!L.acts.length) return toast("لا توجد أنشطة في الطلب");
   const byGov = {}; for (const a of L.acts) { const g = a.gov || mosBy[a.mosque]?.gov || "غير محددة"; (byGov[g] = byGov[g] || []).push(a); }
@@ -477,6 +478,21 @@ function alerts(){
   const cf = S.E.filter(e => e.cf.length && RUN(e)).length; if (cf) A.push({ k:"bad", t:`${Math.round(cf / 2) || 1} تعارض في الأنشطة الجارية`, go:"acts", f:{ cf:1 } });
   if (typeof SR !== "undefined" && SR.loaded !== false) { const d = dOf(TODAY); d.setDate(d.getDate() - ((d.getDay() + 2) % 7)); const fri = isoOf(d); const miss = [...S.khatibs.keys()].filter(k => !SR.rows.has(fri + "|" + k)).length; if (fri < TODAY && miss && S.khatibs.size) A.push({ k:"t1", t:`${arCount(miss, "خطبة", { adj:"غير مسجل" })} لجمعة ${fmt(fri)}`, go:"rewards" }); }
   const today = S.E.filter(e => e.live && e.start <= TODAY && e.end >= TODAY && e.days.includes(dOf(TODAY).getDay())).length; A.push({ k:"ok", t:`${arCount(today, "نشاط")} اليوم`, go:"weekly" });
+  /* يضم هنا أغلفة add12 وadd13 وadd15 وadd96 بالترتيب نفسه (مع add14 بين add13 وadd15): D-02 */
+  { const t = bkLive().filter(b => b.day === TODAY); const tent = bkLive().filter(b => b.status === "مبدئي" && b.day >= TODAY && b.day <= addDays(TODAY, 7));
+  if (tent.length) A.splice(1, 0, { k:"warn", t:`${arCount(tent.length, "حجز", { tail:"قاعة", adj:"مبدئي" })} يحتاج تأكيد هذا الأسبوع`, go:"halls" });
+  A.push({ k:"ok", t:`${arCount(t.length, "حجز", { tail:"قاعة" })} اليوم`, s:t.map(b => `${HALLS.find(h => h.id === b.hall)?.name} ${t12(b.t_from)}`).join("، "), go:"halls" }); }
+  { if (bridgeOld()) A.unshift({ k:"warn", t:"تحديث أخير لجسر Copilot (2.0)", s:"بعده تتحدث الإعدادات تلقائيًا", go:"copilot" }); }
+  { const mine = S.tasks.filter(t => t.assignee === S.me?.id && TK_OPEN.includes(t.status)); if (mine.length) A.unshift({ k:mine.some(late) ? "bad" : "gold", t:`${arCount(mine.length, "مهمة", { adj:"مفتوح" })} عليك${mine.some(late) ? ` (${mine.filter(late).length} متأخرة)` : ""}`, go:"tasks" }); }
+  { const n = qOpen().length; if (n) A.unshift({ k:"gold", t:`${arCount(n, "سؤال", { adj:"موجّه" })} لك بانتظار إجابتك`, go:"questions" }); }
+  if (S.canWrite) { const E = S.E;
+  const exp = S.docs.filter(d => d.end && d.end >= TODAY && diffDays(TODAY, d.end) <= 14 && E.some(e => e.doc === d.no && e.live));
+  if (exp.length) A.push({ k:"warn", t:`${arCount(exp.length, "موافقة")} تنتهي خلال 14 يومًا ولها أنشطة سارية`, s:exp.slice(0, 3).map(d => d.no).join("، "), go:"docs" });
+  const P = S.permits || [], pc = apprCtx(), noPerm = E.filter(e => RUN(e) && permitDue(e, pc) && !P.some(p => p.act_id === e.id && pStatus(p)[0] === "ساري"));
+  if (noPerm.length && P.length) A.push({ k:"gold", t:`${arCount(noPerm.length, "نشاط", { adj:"جارٍ" })} بلا تصريح ساري`, s:"أصدر التصاريح من صفحة الأنشطة", go:"acts", f:{ st:"run" } });
+  const byM = new Map(); E.filter(e => e.now && e.cf.length && e.mosque).forEach(e => byM.set(e.mosque, (byM.get(e.mosque) || 0) + 1));
+  const rep = [...byM].filter(([, n]) => n >= 3);
+  if (rep.length) A.push({ k:"bad", t:`${arCount(rep.length, "مسجد")} بتعارض متكرر`, s:rep.slice(0, 3).map(([id, n]) => `${mosBy[id]?.name || id} (${n})`).join("، "), go:"acts", f:{ st:"cf" } }); }
   return A;
 }
 var bellRefresh;
@@ -593,8 +609,6 @@ actForm = function(id, preset){
   const f = $(".drawer-f [data-close]");
   f?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost" type="button" data-wa="act:${esc(id)}" title="واتساب للمنسق">${icon("i-wa")}</button><button class="btn btn-ghost" type="button" data-letter="${esc(id)}" title="مسودة كتاب وثيقة">${icon("i-doc")}</button>`);
 };
-const _vStats11 = vStats;
-vStats = function(){ return `<div class="toolbar" style="margin-bottom:10px"><button class="btn" type="button" data-report>${icon("i-doc")} التقرير الشهري (Word)</button>${hasBridge() ? `<button class="btn cp-ask" type="button" data-reportcp>${icon("i-spark")} اطلب من Copilot كتابة التقرير</button>` : ""}</div>` + _vStats11(); };
 const _vCopilot11 = vCopilot;
 vCopilot = function(){
   let h = _vCopilot11(); if (!hasBridge()) return h;

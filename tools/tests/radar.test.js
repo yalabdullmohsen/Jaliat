@@ -75,7 +75,7 @@ test("add218 مسجّلة بعد add217 بنمط الأغلفة وبلا <style>
   assert.match(js2, /rpcList\("radar_sync", null, \["kind", "ref"\]\)/); /* v249 */
   assert.match(js2, /rpcList\("radar_items", null, \["kind", "ref"\]\)/, "رجوع إلى v220 عند تعذّر المزامنة");
   for (const f of ["radar_snooze", "radar_close", "booking_review_close", "booking_board", "radar_stats"]) assert.ok(js2.includes(`"${f}"`), f);
-  assert.match(js2, /_rdBrief218 = rdBrief/);
+  assert.match(js2, /function rdBrief218\(h\)/); /* سلسلة دوال مسماة بدل الغلاف (D-02) */
   assert.match(css2, /\.rd2-ms/);
 });
 

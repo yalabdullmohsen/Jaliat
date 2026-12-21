@@ -80,8 +80,8 @@ document.addEventListener("click", ev => {
   if (t.dataset.cffix) { try { applyFix(JSON.parse(t.dataset.cffix)); } catch (_) { /* قيمة محفوظة تالفة: تبقى القيمة الافتراضية */ } return; }
   if (t.dataset.prioOpen) return openLink("#" + t.dataset.prioOpen);
 });
-const _letterOpen15 = letterOpen;
-letterOpen = function(src){ _letterOpen15(src); $(".drawer-f [data-close]")?.insertAdjacentHTML("beforebegin", `<button class="btn btn-primary" type="button" data-ext="${WATHEQA}">فتح نظام وثيقة</button>`); };
+function letterOpen15(src){ letterOpenBase(src); $(".drawer-f [data-close]")?.insertAdjacentHTML("beforebegin", `<button class="btn btn-primary" type="button" data-ext="${WATHEQA}">فتح نظام وثيقة</button>`); }
+
 hookOn("palAll", A0 => { const A = A0; A.unshift({ g:"إجراءات", t:"فتح نظام وثيقة", s:"watheqa.awqaf.gov.kw", ic:"i-doc", run:() => window.open(WATHEQA, "_blank", "noopener"), txt:"وثيقه watheqa كتب" }); return A; }, "add15:_palAll15");
 /* attendance was removed، stop loading it */
 loadAtt = async function(){ S.att = []; };
@@ -149,11 +149,17 @@ async function qAnswer(){
 }
 linkOn("q", id => { if (S.view !== "questions") go("questions"); return qForm(id); });
 /* ask from any task */
-const _taskForm15 = taskForm;
-taskForm = function(id, preset){ _taskForm15(id, preset); const t = id && S.tasks.find(x => x.id === id); if (!t) return; const other = t.assignee === S.me.id ? t.assigner : t.assignee; if (other && other !== S.me.id) $(".drawer-f [data-close]")?.insertAdjacentHTML("beforebegin", `<button class="btn btn-ghost" type="button" data-qnew="${other}" data-qlink="#task:${t.id}">${ei("help")}اسأل ${esc(pname(other))}</button>`); };
+function taskForm(id, preset){ taskFormBase(id, preset); const t = id && S.tasks.find(x => x.id === id); if (!t) return; const other = t.assignee === S.me.id ? t.assigner : t.assignee; if (other && other !== S.me.id) $(".drawer-f [data-close]")?.insertAdjacentHTML("beforebegin", `<button class="btn btn-ghost" type="button" data-qnew="${other}" data-qlink="#task:${t.id}">${ei("help")}اسأل ${esc(pname(other))}</button>`);
+  const mine = t.assignee === S.me.id;
+  $(".drawer-b")?.insertAdjacentHTML("beforeend", `<div class="rq-sec tkr"><b>${ei("chat")}الردود على المهمة</b>
+    ${t.waiting === "mgr" ? `<div class="check warn"><b>${ei("hand")}${mine ? `طلبك وصل إلى ${esc(pname(t.assigner))}، بانتظار الرد` : `${esc(pname(t.assignee))} يحتاج منك شيئًا لإكمال المهمة`}</b></div>` : ""}
+    <div class="tkr-l" id="tkr-l">${tkrHTML(id)}</div>
+    ${mine ? `<div class="tkr-q">${TKR_Q.map(q => `<button type="button" class="chip" data-tkrq="${esc(q)}">${esc(q)}</button>`).join("")}</div>` : ""}
+    <textarea class="f" id="tkr-in" rows="2" placeholder="${mine ? "اكتب ردك، أو ما تحتاجه ممن أسندها لإكمال المهمة…" : "اكتب ردك على الموظف…"}"></textarea>
+    <div class="br-acts">${mine ? `<button type="button" class="btn btn-primary" data-tkrsend="need">${ei("hand")}أحتاج هذا لإكمال المهمة</button><button type="button" class="btn" data-tkrsend="reply">إرسال رد</button>` : `<button type="button" class="btn btn-primary" data-tkrsend="reply">إرسال الرد</button>`}</div></div>`);
+  tkrLoad(id);
+}
 hookOn("palAll", A0 => { const A = A0; A.unshift({ g:"إجراءات", t:"توجيه سؤال لموظف", s:"", ic:"i-chat", run:() => qForm(null), txt:"سؤال اسئله اسال موظف" }); return A; }, "add15:_palAll15q");
-const _alerts15 = alerts;
-alerts = function(){ const A = _alerts15(); const n = qOpen().length; if (n) A.unshift({ k:"gold", t:`${arCount(n, "سؤال", { adj:"موجّه" })} لك بانتظار إجابتك`, go:"questions" }); return A; };
 hookOn("priorities", P0 => { const P = P0; const n = qOpen().length; if (n) P.push({ w:88, k:"gold", t:`${arCount(n, "سؤال", { adj:"موجّه" })} لك بانتظار إجابتك`, s:qOpen().slice(0, 2).map(q => `${pname(q.from_id)}: ${q.body.slice(0, 50)}`).join(" · "), act:{ go:"questions", l:"الإجابة" } }); return P.sort((a, b) => b.w - a.w); }, "add15:_prio15");
 hookOn("boot9", () => { loadQs().then(() => { liveQs(); qBadge(); if (S.view === "questions" && $("#drawer").hidden) render(); }); }, "add15:_boot9q");
 document.addEventListener("click", ev => {

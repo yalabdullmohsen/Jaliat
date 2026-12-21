@@ -98,7 +98,7 @@ function kdbMatch(p, q){ const t = kdbN(q).replace(/^(الشيخ|الدكتور|
   const hay = kdbN([p.name, p.cid, p.phone, ...p.comms, ...p.roles.map(r => r.mosque)].join(" ")), flat = hay.replace(/\s+/g, "");
   return t.every(w => hay.includes(w) || flat.includes(w.replace(/^ال/, "")) || flat.includes(w)); }
 /* تسجيل الخطب: «خطيب بديل» يُختار بالبحث */
-function srPop(btn){ srPopBase(btn); const p = SR.pop; if (!p) return; const box = p.querySelector(".sr-other"); if (!box) return;
+function srPopMid(btn){ srPopBase(btn); const p = SR.pop; if (!p) return; const box = p.querySelector(".sr-other"); if (!box) return;
   if (!kdbOk()) { box.innerHTML = `<div class="s">جارٍ تحميل قاعدة الخطباء…</div>`; const key0 = p.dataset.key; Promise.all([RH.loaded ? 0 : rhLoad(), KS.loaded ? 0 : ksLoad()]).then(() => { if (SR.pop?.dataset.key === key0) srPop(btn); }); return; }
   const khId = p.dataset.key.split("|")[1], r = SR.rows.get(p.dataset.key);
   box.outerHTML = `<div class="sr-other kdb-box"><input class="f" id="sr-oq" placeholder="خطيب مؤقت: ابحث بالاسم أو الرقم المدني" autocomplete="off">${r?.who === "other" ? `<div class="s">الحالي: ${esc(r.name)}</div>` : ""}<div class="kdb-res" id="sr-ores">${kdbPick(khId, "", "data-srpk")}</div></div>`; };
