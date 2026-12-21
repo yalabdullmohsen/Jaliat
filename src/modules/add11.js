@@ -382,8 +382,23 @@ async function copyRich(html, text){
 }
 
 /* =============== 4) WhatsApp =============== */
-const waNum = p => { let d = digits(p).replace(/\D/g, ""); if (d.length === 8) d = "965" + d; return d; };
-function waOpen(phone, text){ const n = waNum(phone); if (n.length < 10) return toast("لا يوجد رقم هاتف صحيح"); window.open(`https://wa.me/${n}?text=${encodeURIComponent(text)}`, "_blank", "noopener"); }
+const waNum = p => {
+  const raw = digits(p).trim();
+  if (!/^(?:\+|00)?[0-9().\s-]+$/.test(raw) || /[\r\n]/.test(raw)) return "";
+  const international = /^(?:\+|00)/.test(raw);
+  let number = raw.replace(/^\+|^00/, "").replace(/[^0-9]/g, "");
+  if (!international && number.length === 8) number = "965" + number;
+  return /^[1-9][0-9]{7,14}$/.test(number) ? number : "";
+};
+function waOpen(phone, text){
+  const n = waNum(phone);
+  if (!n) {
+    toast("تعذّر فتح واتساب: راجع رقم الهاتف. اكتب الرقم الدولي مع رمز الدولة.");
+    return false;
+  }
+  window.open(`https://wa.me/${n}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+  return true;
+}
 /* اسم الجالية بلا اسم المنسق المضاف بعد الشرطة («الباكستانية - فلان» ← «الباكستانية») حتى لا يتكرر الاسم في الرسائل */
 const commBase = c => String(c || "").split(/\s+[-–—]\s+/)[0].trim();
 const SIGN = "\n\nقسم الجاليات ورعاية المهتدين وطلبة البعوث\nوزارة الشؤون الإسلامية";

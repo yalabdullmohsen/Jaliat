@@ -62,7 +62,13 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
   if (D.ppwa !== undefined) { const x = pfWho(box.dataset.ppid); waOpen(x.phone, pfMsg(x, num())); return ppDone(box); }
   if (D.ppcopy !== undefined) { const ok = await cpCopy(pfMsg(pfWho(box.dataset.ppid), num())); ppDone(box); return toast(ok ? "نُسخت الرسالة" : "تعذّر النسخ، انسخ الرقم بيدك"); }
   const [k, id] = (D.pfwa || D.pftold).split("|"), x = pfFind(k, id);
-  if (D.pfwa) { if (x) waOpen(x.phone, pfText(x)); return; }
+  if (D.pfwa) {
+    if (!x) return;
+    const msg = pfText(x);
+    if (waNum(x.phone)) return waOpen(x.phone, msg);
+    const copied = await cpCopy(msg);
+    return toast(copied ? "رقم واتساب غير صالح؛ نُسخ نص الإبلاغ. بعد تبليغه، سجّل «تم الإبلاغ»." : "رقم واتساب غير صالح. راجع الرقم أو بلّغه بطريقة أخرى.");
+  }
   if (!box && D.sure !== "1") { D.sure = "1"; t.textContent = "اضغط مرة ثانية للتأكيد"; return; }
   t.disabled = true; const { data, error } = await sb.rpc("staff_portal_told", { p_kind:k, p_id:id }); if (error) { t.disabled = false; return writeFail(error); }
   if (box) closeDrawer(); toast(data?.ok ? (k === "pin" ? "✓ سُجّل إرسال الرمز الجديد باسمك" : "✓ سُجّل الإبلاغ باسمك") : data?.msg || "لم يُسجَّل"); await paLoad(); render(); });

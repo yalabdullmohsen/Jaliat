@@ -8,6 +8,7 @@ function srMonth(){ if (SR.y === null) { const t = dOf(TODAY); SR.y = t.getFullY
 function fridays(y, m){ const out = []; const d = new Date(y, m, 1); while (d.getMonth() === m) { if (d.getDay() === 5) out.push(isoOf(d)); d.setDate(d.getDate() + 1); } return out; }
 async function srLoad(){
   const [a, b] = await Promise.all([sbAll("sermons"), sb.from("settings").select("*").eq("key", "sermon_rate").maybeSingle()]);
+  SR.ok = !a.error && a.complete !== false;
   if (!a.error) { SR.rows.clear(); (a.data || []).forEach(r => SR.rows.set(r.fri + "|" + r.kh_id, r)); }
   if (!b.error && b.data) SR.rate = +b.data.value?.kd || 0;
   SR.loaded = true;

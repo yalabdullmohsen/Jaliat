@@ -53,3 +53,15 @@ test("لا يقبل تعديل آيبان الاحتياط دون رقم مدن�
  await X.khSave204("test-id",{...body(),bak:"احتياط اصطناعي"},[entry("000000000012"),reserve("لا يوجد","KW-SYNTHETIC-NEW","")],{});
  assert.equal(calls.length,0); assert.match(toasts[0],/قبل حفظ آيبانه/);
 });
+
+test("خانات الاحتياط لا تعرض النص البديل وتحافظ على بيانات الاحتياط الحقيقية",()=>{
+ const placeholder={value:"لا يوجد",defaultValue:"لا يوجد"},real={value:"احتياط اصطناعي",defaultValue:"احتياط اصطناعي"};
+ const iban={value:"",removeAttribute(key){this.removed=key;}},empty={textContent:"اختر"},bank={querySelector:()=>empty};
+ const nodes={a:placeholder,b:real,i:iban,k:bank};
+ const start=src.indexOf("const khOptionalBackup204"),end=src.indexOf("const khCivil204");
+ const blank=new Function("$",src.slice(start,end)+"return khBlankBackupFields204;")(s=>nodes[s.slice(1)]);
+ blank(["a","b"],"i","k");
+ assert.equal(placeholder.value,""); assert.equal(placeholder.defaultValue,"");
+ assert.equal(real.value,"احتياط اصطناعي");
+ assert.equal(iban.removed,"placeholder"); assert.equal(empty.textContent,"");
+});

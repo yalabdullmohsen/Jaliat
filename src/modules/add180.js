@@ -6,7 +6,7 @@
 function waApp(n, text){ const t = text ? encodeURIComponent(text) : "";
   if (isTouchDev()) return window.open(`https://wa.me/${n}${t ? "?text=" + t : ""}`, "_blank", "noopener");
   const a = document.createElement("a"); a.href = `whatsapp://send?phone=${n}${t ? "&text=" + t : ""}`; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); }
-waInside = function(phone, text, next, name){ const n = waNum(phone); if (n.length < 10) return toast("لا يوجد رقم هاتف صحيح");
+waInside = function(phone, text, next, name){ const n = waNum(phone); if (!n) return toast("لا يوجد رقم هاتف صحيح");
   waApp(n, text);
   $("#wa-next")?.remove(); if (typeof next !== "function") return;
   document.body.insertAdjacentHTML("beforeend", `<div id="wa-next" class="wa-next" role="status"><span>فُتح واتساب${name ? ` إلى ${esc(name)}` : ""}. بعد الإرسال:</span><button type="button" class="btn btn-primary" data-wanext>التالي</button><button type="button" class="btn btn-ghost" data-wastop>إنهاء</button></div>`);
