@@ -18,3 +18,22 @@ article p,.note p{margin:0;color:var(--muted)}
 article h3{color:var(--accent)}
 .row-actions{display:flex;flex-wrap:wrap;align-items:baseline;gap:.65rem 1.2rem}
 .language{color:#fff4dc;text-decoration:underline;text-underline-offset:.2em;font-weight:650;padding-block:.4rem}
+/* Public entry keeps sign-in visible without hiding explanatory content. */
+.entry-page .hero{padding-block:clamp(1.55rem,5vw,3.6rem);background:linear-gradient(142deg,#18372b,#25483a 62%,#1e3a31)}
+.entry-page .brand-line{display:flex;gap:.7rem;align-items:center;margin-block-end:1rem}
+.entry-page .brand-line img{width:2.5rem;height:2.5rem;margin:0;flex:none;border-radius:.65rem}
+.entry-page .brand-line .eyebrow{font-size:.9rem;line-height:1.5}
+.entry-page .hero .intro{max-width:61ch;font-size:1rem}
+.entry-page .row-actions{align-items:center;margin-block-start:1.1rem}
+.entry-page .row-actions .cta{margin:0;display:inline-flex;align-items:center;justify-content:center;min-height:48px}
+.entry-page main>section+section{margin-block-start:1.2rem}
+.entry-page [aria-labelledby="departments"] .cards{margin-block-end:1rem}
+.entry-page [aria-labelledby="departments"] article{padding:0;position:relative}
+.entry-page [aria-labelledby="departments"] h3{margin:0}
+.entry-page [aria-labelledby="departments"] h3 a{display:block;color:var(--accent);padding:1rem 1rem .3rem;min-height:44px;text-underline-offset:.18em}
+.entry-page [aria-labelledby="departments"] h3 a::after{content:"";position:absolute;inset:0;border-radius:1rem}
+.entry-page [aria-labelledby="departments"] h3 a:focus-visible::after{outline:3px solid #765719;outline-offset:3px}
+.entry-page [aria-labelledby="departments"] article p{padding:0 1rem 1rem}
+.entry-page main .note a{color:var(--accent);text-underline-offset:.18em}
+.entry-page main .note h3{margin-block-start:1rem}
+@media(max-width:35rem){.entry-page .wrap{width:calc(100% - 2rem)}.entry-page .row-actions{display:grid;gap:.3rem}.entry-page .row-actions .cta{width:100%}.entry-page .row-actions .language{justify-self:start}.entry-page main{padding-block:1.35rem}}
