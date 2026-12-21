@@ -26,7 +26,8 @@ const sb={from(name){let rows=table[name],single=false,sort=null;
  };return query
 }};
 const webpush={setVapidDetails(){},sendNotification(a,s){sends.push([a.endpoint,JSON.parse(s)]);return Promise.resolve()}};
-new Function("webpush","createClient","Deno",js)(webpush,()=>sb,{env:{get:()=>"fixture"},serve:f=>handler=f});
+const safeEq=async(a,b)=>typeof a==="string"&&typeof b==="string"&&!!a&&a===b;
+new Function("webpush","createClient","Deno","safeEq",js)(webpush,()=>sb,{env:{get:()=>"fixture"},serve:f=>handler=f},safeEq);
 const dispatch=(body,key="fixture-hook")=>handler(new Request("https://fixture.invalid",{method:"POST",headers:{"x-hook":key},body:JSON.stringify(body)}));
 (async()=>{
  assert.equal((await dispatch({mode:"circular",circular_id:ID},"bad")).status,403);
