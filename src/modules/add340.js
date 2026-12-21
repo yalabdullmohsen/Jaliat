@@ -63,6 +63,11 @@ document.addEventListener("click", ev=>{
   if (personal) { rq340NoticeRead([r]); $("#bell-pop")?.remove(); $("#nc-scrim")?.remove(); bellRefresh(); }
   return openNoticeRequest(id);
 });
+function ibSaveFollowup(user,dept,key,undo){
+  const tbl=sb.from("personal_work_followup");
+  return undo ? tbl.delete().eq("user_id",user).eq("dept",dept).eq("request_key",key)
+    : tbl.upsert({user_id:user,dept,request_key:key},{onConflict:"user_id,dept,request_key",ignoreDuplicates:true});
+}
 function rq340Flow(r){
   const d = r.data || {}, ack = d.ack, own = rq340Owner(r), done = RQ340_DONE.includes(r.status) || d.done, k = d.kind || "جديد";
   const st = (n, on, t, body) => `<li class="rf-s ${on ? "ok" : ""}"><span class="rf-n">${on ? "✓" : n}</span><div><b>${t}</b>${body}</div></li>`;
@@ -116,7 +121,7 @@ reqForm = async function(id){ await _reqForm340(id); const r = S.reqs.find(x => 
 async function rq340SetOwner(id, uid){ const r = S.reqs.find(x => x.id === id); if (!r) return; const now = new Date().toISOString();
   const data = { ...r.data, owner:uid ? { id:uid, by:S.me.id, at:now } : null };
   const { error } = await sb.from("requests").update({ data, updated_at:now }).eq("id", r.id); if (error) return writeFail(error);
-  Object.assign(r, { data }); bellRefresh(); toast(uid ? `أُسند الطلب إلى ${pname(uid)}، ويظهر في «صندوق عملي» عنده` : "أُلغي الإسناد"); reqForm(r.id); render(); }
+  Object.assign(r, { data }); bellRefresh(); ibBadges(true); toast(uid ? `أُسند الطلب إلى ${pname(uid)}، ويظهر في «صندوق عملي» عنده` : "أُلغي الإسناد"); reqForm(r.id); render(); }
 document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-rf340]"); if (!t) return;
   if (t.dataset.rf340 === "ack") { t.disabled = true; await rqAck(""); } });
 document.addEventListener("change", ev => { const s = ev.target.closest && ev.target.closest("[data-rf340own]"); if (!s || !s.value || !S.form?.id) return; rq340SetOwner(S.form.id, s.value); });
