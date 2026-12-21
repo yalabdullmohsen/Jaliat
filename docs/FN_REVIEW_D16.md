@@ -9,7 +9,7 @@
 - `take_rls_snapshot`، `enjaz_patch`/`fn_patch`: أدوات صيانة تُستدعى يدويًا.
 - `*_selftest` (wq_hall_mosque_selftest، wq_hall_reply_selftest): فحوص ذاتية يدوية.
 
-## مرشحة للحذف بعد قرارك (لا مرجع في القاعدة ولا المستودع)
-`arc01_ready`، `injaz_head_required`، `name_tok`، `staff_exact_section_head`، `acct_can_approve`، `acct_delegate_set`، `acct_is_delegate`، `dept_head_end`، `dept_head_set`، `finance_totals`، `jl_rec_min`، `person_lookup`، `person_sync`، `radar_sla`، `reward_month_sha`، `reward_sheet_return_resolve`، `si_nameok`، `staff_portal_activation_code`، `wq_kind_review`، `wq_sync_fail`، `wqx_drafts`، `wqx_review_list`.
-
-الإجراء المقترح (ترحيل مختبر معزولًا ثم بموافقتك): سحب EXECUTE من authenticated لهذه الدوال لمدة أسبوع بدل حذفها، فإن لم يظهر خطأ في `client_errors` تُحذف بترحيل له ملف استرجاع (تعريفاتها محفوظة في تاريخ git وفي pg_get_functiondef). `dept_head_set/end` و`acct_*` تتعلق بصلاحيات حساسة فتُراجع واحدة واحدة.
+## القرار النهائي (22/12/2026، بموافقة يوسف)
+القائمة السابقة (22) كان فيها خطأ: `acct_can_approve` و`acct_is_delegate` تستعملهما manage-users الحية. أُعيد الفحص على القاعدة والمستودع والدوال الطرفية الحية وpg_stat_statements منذ 18/10.
+- **حُذفت (10):** `name_tok`، `finance_totals`، `jl_rec_min`، `person_lookup`، `radar_sla`، `reward_month_sha`، `si_nameok`، `wq_kind_review`، `wqx_drafts`، `wqx_review_list`.
+- **تبقى (12):** `acct_can_approve` و`acct_is_delegate` و`acct_delegate_set` (إدارة الحسابات والتفويض)، `dept_head_set` و`dept_head_end` (الطريق الوحيد لتعيين رئيس القسم)، `person_sync` و`arc01_ready` (صيانة يدوية)، `wq_sync_fail` (مسار فشل المزامنة الخارجي)، `injaz_head_required` و`staff_exact_section_head` (يحتاجهما تراجع ترحيلات 20/12)، `reward_sheet_return_resolve` (إقفال نواقص الكشف، بلا زر في الواجهة)، `staff_portal_activation_code` (غلاف لدالة بوابة).

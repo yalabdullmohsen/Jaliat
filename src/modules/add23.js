@@ -53,6 +53,7 @@ document.addEventListener("submit", async ev => {
   if (pwWeak($("#ar-pass").value)) return err(`كلمة المرور ${PW_HINT}`);
   if ($("#ar-pass").value !== $("#ar-pass2").value) return err("كلمتا المرور غير متطابقتين");
   const b = $("#ar-go"); b.disabled = true; b.textContent = "جارٍ الإرسال…";
+  if (await pwLeaked($("#ar-pass").value)) { b.disabled = false; b.textContent = "إرسال الطلب"; return err(PW_LEAKED); }
   const { data, error } = await sb.rpc("request_account", { p_name:v("ar-name"), p_username:v("ar-user"), p_phone:v("ar-phone"), p_title:[v("ar-title"), DEPT_LIST.find(([c]) => c === v("ar-dept"))[1]].filter(Boolean).join(" — "), p_password:$("#ar-pass").value });
   b.disabled = false; b.textContent = "إرسال الطلب";
   /* v365: الحساب مفتوح أصلًا: رجوع لتسجيل الدخول واسم المستخدم مكتوب */
@@ -121,6 +122,7 @@ async function pwSave(btn){
   const o = $("#pw-old").value, a = $("#pw-new").value, b = $("#pw-new2").value;
   if (!o) return toast("اكتب كلمة المرور الحالية"); if (pwWeak(a)) return toast(`الجديدة ${PW_HINT}`); if (a !== b) return toast("الكلمتان الجديدتان غير متطابقتين"); if (a === o) return toast("الجديدة مثل الحالية");
   btn.disabled = true;
+  if (await pwLeaked(a)) { btn.disabled = false; return toast(PW_LEAKED); }
   const { error:e1 } = await sb.auth.signInWithPassword({ email:`${S.me.username}@${DOMAIN}`, password:o });
   if (e1) { btn.disabled = false; return toast(/invalid/i.test(e1.message) ? "كلمة المرور الحالية غير صحيحة" : authMsg(e1)); }
   const { error } = await sb.auth.updateUser({ password:a }); btn.disabled = false;

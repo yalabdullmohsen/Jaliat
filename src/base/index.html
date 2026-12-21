@@ -350,6 +350,14 @@ const DOMAIN = "jaliyat.local";
 /* (9/12/2026) الحد الأدنى لكلمة المرور 12 حرفًا لكل الحسابات الجديدة وكل تغيير؛ الحسابات الحالية تدخل بكلماتها كما هي */
 const PW_MIN = 12, PW_HINT = `${PW_MIN} حرفًا على الأقل`;
 const pwWeak = p => String(p || "").length < PW_MIN;
+/* D-06: كلمة ظهرت في تسريبات معروفة. يخرج من الجهاز أول 5 خانات من بصمتها فقط، وتعذّر الخدمة لا يمنع أحدًا؛ مثل _shared/pwned.ts على الخادم */
+const PW_LEAKED = "كلمة المرور هذه ظهرت في تسريبات معروفة، اختر كلمة أخرى";
+async function pwLeaked(p){
+  try { const h = [...new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(p)))].map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase(), c = new AbortController(), t = setTimeout(() => c.abort(), 2500);
+    const r = await fetch(`https://api.pwnedpasswords.com/range/${h.slice(0, 5)}`, { headers:{ "Add-Padding":"true" }, signal:c.signal, credentials:"omit", referrerPolicy:"no-referrer" }).finally(() => clearTimeout(t));
+    return r.ok && (await r.text()).split(/\r?\n/).some(l => { const [s, n] = l.split(":"); return s === h.slice(5) && +n > 0; });
+  } catch (_) { return false; /* خدمة خارجية متعذّرة */ }
+}
 /* رسائل أخطاء الدخول وكلمة المرور بالعربية بدل رسائل الخادم الإنجليزية */
 function authMsg(e, fb){ const m = String(e?.message || e || ""), c = e?.code || "";
   if (/fetch|network|Failed to/i.test(m)) return "لا يوجد اتصال بالإنترنت";
@@ -943,6 +951,7 @@ async function savePass(){
   const a = $("#p-new").value, b = $("#p-new2").value;
   if (pwWeak(a)) return toast(`كلمة المرور ${PW_HINT}`);
   if (a !== b) return toast("الكلمتان غير متطابقتين");
+  if (await pwLeaked(a)) return toast(PW_LEAKED);
   const { error } = await sb.auth.updateUser({ password: a });
   if (error) return toast(authMsg(error, "تعذّر التغيير")); closeDrawer(); toast("تغيّرت كلمة المرور");
 }

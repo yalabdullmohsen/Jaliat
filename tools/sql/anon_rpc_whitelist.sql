@@ -24,9 +24,9 @@ declare
   ];
   -- 3) دوال مساعدة security invoker (حتمية أو محكومة بـRLS؛ لا تتجاوز الصلاحيات)
   wl_invoker text[] := array[
-    'cr_err_cause','cr_err_norm','fri_window','iban_is_valid','jl_is_men','jl_name','jl_rcpt','jl_rec_min','jl_ref','jl_row_dept','jl_sec_of','jl_secs',
+    'cr_err_cause','cr_err_norm','fri_window','iban_is_valid','jl_is_men','jl_name','jl_rcpt','jl_ref','jl_row_dept','jl_sec_of','jl_secs',
     'kh_missing_keys','kh_missing_label','kw_dhuhr','kw_iban_ok','notif_clean','notif_tier','pa_act_line','pa_digits','pa_family','pa_iban_ok','pa_mask','pa_num',
-    'pa_profile_check','permit_day_ok','permit_doc_key','permit_wq_date','radar_sla','sermon_window_now','si_nameok','si_tok',
+    'pa_profile_check','permit_day_ok','permit_doc_key','permit_wq_date','sermon_window_now','si_tok',
     'wq_hall_date_hits','wq_hall_days','wq_hall_ids','wq_hall_mosque_past','wq_hall_mosque_selftest','wq_hall_norm','wq_hall_parse','wq_hall_reply',
     'wq_hall_reply_selftest','wq_hall_selftest','wq_hall_slots','wq_hall_time_hits','wq_hall_times','wq_hall_today','wq_is_jaliyat','wq_tok'
   ];
