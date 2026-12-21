@@ -591,7 +591,7 @@ function odCard(){
   <div class="toolbar" style="flex-wrap:wrap;gap:8px">${Object.entries(OD_FREQ).map(([k, v]) => `<button type="button" class="btn ${c.freq === k ? "btn-primary" : ""}" data-odfreq="${k}">${v.t}</button>`).join("")}
   <button type="button" class="btn" data-odnow ${OD.busy ? "disabled" : ""}>${OD.busy ? "جارٍ الرفع…" : "رفع الآن"}</button></div>
   <div class="list" style="margin-top:8px"><div class="li"><span class="t">آخر رفع</span><span class="num">${esc(last)}${c.by ? " · " + esc(c.by) : ""}</span></div><div class="li"><span class="t">الرفع القادم</span><span class="num">${esc(next)}</span></div>${c.acct ? `<div class="li"><span class="t">الحساب</span><span class="num">${esc(c.acct)}</span></div>` : ""}</div>
-  ${OD.err ? `<div class="empty" style="color:var(--danger,#b42318)">${esc(OD.err)}</div>` : ""}</div>`;
+  ${OD.err ? `<div class="empty" style="color:var(--bad)">${esc(OD.err)}</div>` : ""}</div>`;
 }
 
 /* =============== wiring =============== */

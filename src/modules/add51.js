@@ -110,15 +110,20 @@ function tourStartAt(k, i){ if (!TOURS[k]) return; TR.k = k; TR.i = i || 0; clos
 function guideBtn(){ const top = $("header.top"); if (!top || $("#guide-btn")) return; top.querySelector("#finder")?.insertAdjacentHTML("afterend", `<button type="button" class="btn btn-ghost" id="guide-btn" title="شرح هذه الصفحة خطوة بخطوة على الشاشة"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 21V5M9 7h6"/></svg><span>دليل الصفحة</span></button>`); }
 /* small «؟» marks next to every part a guide explains */
 function guidePins(v){ document.querySelectorAll(".g-pin").forEach(p => p.remove()); const k = tourKey(v); if (!k || TR.k) return;
+  /* قراءة كل الأهداف أولًا ثم الكتابة دفعة واحدة: إدراج زر بعد كل خطوة كان يُبطل التخطيط فتعيد القراءة التالية حسابه كاملًا (نحو 60 مرة) */
+  const plan = [], taken = new Set();
   TOURS[k].steps.forEach((s, i) => { if (!s.sel || s.sel.startsWith("#nav") || s.sel === "#add-act" || s.sel === "#finder" || s.sel === "#bell" || s.sel === "#ocr-top") return; if (s.go && s.go !== v) return;
-    const e = tourEl(s); if (!e || e.querySelector(":scope > .g-pin")) return; const host = e.matches("input,select,button,textarea") ? e.parentElement : e; if (!host || host.querySelector(":scope > .g-pin")) return;
-    if (getComputedStyle(host).position === "static") host.style.position = "relative";
-    host.insertAdjacentHTML("beforeend", `<button type="button" class="g-pin" data-gpin="${k}:${i}" title="${esc(s.t)}: كيف يُستخدم؟">؟</button>`); }); }
+    const e = tourEl(s); if (!e || taken.has(e)) return; const host = e.matches("input,select,button,textarea") ? e.parentElement : e; if (!host || taken.has(host)) return;
+    taken.add(host); plan.push({ host, i, t: s.t, rel: getComputedStyle(host).position === "static" }); });
+  plan.forEach(({ host, i, t, rel }) => { if (rel) host.style.position = "relative";
+    host.insertAdjacentHTML("beforeend", `<button type="button" class="g-pin" data-gpin="${k}:${i}" title="${esc(t)}: كيف يُستخدم؟">؟</button>`); }); }
+/* العلامات تُرسم بعد أول رسم فعلي للإطار: القراءة تُجبر التخطيط، وقبل الرسم كانت تُنفَّذ على المسار الحرج للإقلاع */
+function guidePinsLater(ms){ setTimeout(() => requestAnimationFrame(() => setTimeout(() => guidePins(S.view), 0)), ms); }
 document.addEventListener("click", ev => { const p = ev.target.closest("[data-gpin]"); if (p) { ev.preventDefault(); ev.stopPropagation(); const [k, i] = p.dataset.gpin.split(":"); return tourStartAt(k, +i); }
   if (ev.target.closest("#guide-btn")) { const k = tourKey(S.view); if (k) tourStartAt(k, 0); else go("guide"); }
   const gs = ev.target.closest("[data-gstart]"); if (gs) { const v = gs.dataset.gstart, k = tourKey(v); if (k) tourStartAt(k, 0); } }, true);
-/* ARC-02: سجل hooks بدل الغلاف (_afterRender62) */ hookOn("afterRender:chain", function(v){ guideBtn(); setTimeout(() => guidePins(S.view), 60); }, "add51:ar1");
-const _tourEnd62 = tourEnd; tourEnd = function(d){ _tourEnd62(d); setTimeout(() => guidePins(S.view), 80); };
+/* ARC-02: سجل hooks بدل الغلاف (_afterRender62) */ hookOn("afterRender:chain", function(v){ guideBtn(); guidePinsLater(60); }, "add51:ar1");
+const _tourEnd62 = tourEnd; tourEnd = function(d){ _tourEnd62(d); guidePinsLater(80); };
 
 /* guide center: every page, what it is for and how to do the work, with a «show me on the screen» button */
 function vGuide(){ const groups = [...new Set(Object.values(GUIDES).map(x => x.g))], q = nkey(S.f.gq || "");
