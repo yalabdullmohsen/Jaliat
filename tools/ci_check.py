@@ -28,6 +28,8 @@ for f in sorted(os.listdir('.')) + ['brand/' + b for b in sorted(os.listdir('bra
             if s.strip(): check_js(s, f'{f} (سكربت {i + 1})')
 r = subprocess.run([sys.executable, 'tools/check-portal-i18n.py'], capture_output=True, text=True)
 if r.returncode: fail.append('ترجمات البوابة ناقصة: ' + r.stdout[-300:])
+r = subprocess.run(['node', 'tools/app_parts.js', '--check'], capture_output=True, text=True)
+if r.returncode: fail.append((r.stderr or r.stdout).strip()[-300:])
 base = os.environ.get('CI_BASE_SHA', '')
 if base and set(base) - {'0'}:
     ch = subprocess.run(['git', 'diff', '--name-only', base, 'HEAD'], capture_output=True, text=True).stdout.split()

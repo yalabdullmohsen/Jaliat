@@ -1,13 +1,53 @@
-const C='jaliyat-v641';
+const C='jaliyat-v642';
 const ROOT=new URL('./',self.registration.scope);
 const CORE_SDK=new URL('vendor/supabase-js@2.45.4/supabase.js',ROOT).href;
 const NOCACHE=/\/(rest|auth|storage|functions|realtime|graphql)\/v1\/|\/api\/|\.gz$|\/sw\.js$/;
 const FIXED=/^https:\/\/(cdn\.jsdelivr\.net\/npm\/[^/]+@\d|cdnjs\.cloudflare\.com\/ajax\/libs\/[^/]+\/\d|fonts\.gstatic\.com\/)/;
 const isHome=(u)=>u.origin===ROOT.origin&&(u.pathname===ROOT.pathname||u.pathname===new URL('index.html',ROOT).pathname);
 const cacheable=r=>!!r&&(r.ok||r.type==='opaque')&&!/no-store/i.test(r.headers.get('cache-control')||'');
-function forNetwork(url,ms=9000){
- const c=new AbortController(), t=setTimeout(()=>c.abort(),ms);
- return fetch(url,{cache:'reload',credentials:'omit',signal:c.signal}).finally(()=>clearTimeout(t));
+function forNetwork(url,cache='reload'){
+ const c=new AbortController(), t=setTimeout(()=>c.abort(),9000);
+ return fetch(url,{cache,credentials:'omit',signal:c.signal}).finally(()=>clearTimeout(t));
+}
+/* v642: app.js عنوانه بصمة محتواه، فلا يُخزَّن إلا بعد مطابقتها. التحديث يُركَّب من النسخة المخزنة + الأجزاء المتغيرة (app-parts/)،
+   وأي نقص أو عدم تطابق يعود إلى تنزيل الملف كاملًا. */
+const PARTS=new URL('app-parts/index.json',ROOT).href;
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const matches=async(buf,v)=>hex(await crypto.subtle.digest('SHA-256',buf)).startsWith(v);
+const asBundle=buf=>new Response(buf,{status:200,headers:{'Content-Type':'text/javascript; charset=utf-8'}});
+async function partsList(v){
+ const r=await forNetwork(PARTS), m=r.ok&&await r.json();
+ return m&&m.v===v&&Array.isArray(m.parts)&&m.parts.every(p=>/^[0-9a-f]{16}$/.test(p[0])&&p[1]>0)?m.parts:null;
+}
+async function storedParts(){
+ const have=new Map();
+ for(const k of (await caches.keys()).filter(k=>/^jaliyat-v\d+$/.test(k)&&k!==C)){
+   const c=await caches.open(k), m=await c.match(PARTS); if(!m)continue;
+   const {v,parts}=await m.json(), r=await c.match(new URL('app.js?v='+v,ROOT).href); if(!r)continue;
+   const buf=await r.arrayBuffer(); let at=0;
+   for(const [h,n] of parts){have.set(h,buf.slice(at,at+n));at+=n;}
+ }
+ return have;
+}
+async function fromParts(parts,v){
+ const have=await storedParts(), miss=parts.filter(p=>!have.has(p[0]));
+ const size=a=>a.reduce((t,p)=>t+p[1],0);
+ if(!have.size||size(miss)>size(parts)*.6)return null;
+ await Promise.all(miss.map(async([h])=>{
+   const r=await forNetwork(new URL('app-parts/'+h+'.js',ROOT).href);
+   if(!r.ok)throw Error('part unavailable'); have.set(h,await r.arrayBuffer());
+ }));
+ const out=new Uint8Array(size(parts)); let at=0;
+ for(const [h,n] of parts){const b=have.get(h); if(b.byteLength!==n)return null; out.set(new Uint8Array(b),at); at+=n;}
+ return await matches(out,v)?out:null;
+}
+async function wholeBundle(url,v){
+ // The page itself has usually just downloaded this versioned URL: take it from the HTTP cache first.
+ for(const cache of ['default','reload']){
+   const r=await forNetwork(url,cache);
+   if(cacheable(r)){const buf=await r.arrayBuffer(); if(await matches(buf,v))return buf;}
+ }
+ throw Error('startup dependency unavailable');
 }
 async function installShell(){
  const cache=await caches.open(C);
@@ -16,12 +56,15 @@ async function installShell(){
  const page=await forNetwork(ROOT.href);
  if(!cacheable(page))throw Error('shell unavailable');
  const shell=await page.clone().text();
- const match=shell.match(/<script[^>]*src=["'](app\.js\?v=[0-9a-f]+)["']/i);
+ const match=shell.match(/<script[^>]*src=["'](app\.js\?v=([0-9a-f]+))["']/i);
  if(!match)throw Error('versioned app bundle absent');
- const bundle=new URL(match[1],ROOT).href;
- const [code,sdk]=await Promise.all([forNetwork(bundle),forNetwork(CORE_SDK)]);
- if(!cacheable(code)||!cacheable(sdk))throw Error('startup dependency unavailable');
- await Promise.all([cache.put(bundle,code),cache.put(CORE_SDK,sdk)]);
+ const bundle=new URL(match[1],ROOT).href, v=match[2];
+ const parts=await partsList(v).catch(()=>null);
+ const load=async()=>(parts&&await fromParts(parts,v).catch(()=>null))||wholeBundle(bundle,v);
+ const [code,sdk]=await Promise.all([load(),caches.match(CORE_SDK).then(h=>h||forNetwork(CORE_SDK))]);
+ if(!cacheable(sdk))throw Error('startup dependency unavailable');
+ await Promise.all([cache.put(bundle,asBundle(code)),cache.put(CORE_SDK,sdk)]);
+ if(parts)await cache.put(PARTS,new Response(JSON.stringify({v,parts}),{headers:{'Content-Type':'application/json'}}));
  await cache.put(ROOT.href,page);
 }
 self.addEventListener('install',e=>e.waitUntil(installShell()));

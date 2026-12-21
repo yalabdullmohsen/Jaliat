@@ -12,6 +12,7 @@ export ESBUILD_PATH=${ESBUILD_PATH:-/tmp/eb/node_modules/esbuild}
 export NPM_TOOLS=${NPM_TOOLS:-/tmp/eb}
 python3 src/build.py
 cp src/index.html src/app.js .
+node tools/app_parts.js
 python3 tools/ci_check.py
 python3 tools/check-portal-i18n.py
 node --test tools/tests/*.test.js

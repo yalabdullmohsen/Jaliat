@@ -2,19 +2,21 @@ const {test}=require("node:test"),a=require("node:assert/strict"),vm=require("no
 const fs=require("node:fs"),crypto=require("node:crypto"),read=p=>fs.readFileSync(p,"utf8");
 const origin="https://enjaz.example",root=origin+"/",version=read("sw.js").match(/const C='(jaliyat-v\d+)'/)[1];
 const v=Number(version.slice(9)),older="jaliyat-v"+(v-2),previous="jaliyat-v"+(v-1);
-function worker({broken=false}={}){
+const {split,manifest,sha}=require("../app_parts.js"),APP=Buffer.from("network-app;\n"),AV=sha(APP,10);
+function worker({broken=false,net={},old={}}={}){
  const H={},bins=new Map([["unrelated-app",new Map()],[older,new Map()],[previous,new Map()]]),
    sw=read("sw.js"),calls=[], deleted=[]; let claims=0, skips=0;
  const key=k=>typeof k==="string"?k:k.url;
- const content=(body,ok=true)=>({ok,type:"basic",headers:{get:()=>""},clone(){return content(body,ok)},async text(){return body;}});
- const context={URL,AbortController,setTimeout,clearTimeout,console,
+ const content=(body,ok=true)=>({ok,type:"basic",headers:{get:()=>""},clone(){return content(body,ok)},async text(){return String(body);},async json(){return JSON.parse(String(body))},async arrayBuffer(){return new Uint8Array(Buffer.from(body)).buffer;}});
+ for(const [k,b] of Object.entries(old))bins.get(previous).set(root+k,content(b));
+ const context={URL,Response:class{constructor(b){return content(b instanceof ArrayBuffer?Buffer.from(b):b)}},crypto:crypto.webcrypto,Uint8Array,AbortController,setTimeout,clearTimeout,console,
  self:{registration:{scope:root},addEventListener:(n,f)=>H[n]=f,clients:{claim(){claims++}},skipWaiting(){skips++;return Promise.resolve()}},
  caches:{
   async open(n){if(!bins.has(n))bins.set(n,new Map());const b=bins.get(n);return{match:async k=>b.get(key(k)),put:async(k,v)=>b.set(key(k),v)}},
   async keys(){return [...bins.keys()]},async delete(n){deleted.push(n);return bins.delete(n)},
   async match(k){for(const b of bins.values())if(b.has(key(k)))return b.get(key(k))}
  },
- fetch:async q=>{const u=key(q);calls.push(u);if(u===root)return content('<script src="app.js?v=abc123" defer></script>');if(u.includes('app.js')&&broken)return content("missing",false);return content("network:"+u);}
+ fetch:async q=>{const u=key(q);calls.push(u);const rel=u.slice(root.length);if(rel in net)return content(net[rel]);if(u===root)return content(`<script src="app.js?v=${AV}" defer></script>`);if(u.includes("app-parts/"))return content("",false);if(u.includes('app.js'))return broken?content(broken==="mismatch"?"other build":"missing",broken==="mismatch"):content(APP);return content("network:"+u);}
  };
  vm.createContext(context);vm.runInContext(sw,context);
  const emit=(n,other={})=>{let p;H[n]({...other,waitUntil(x){p=x}});return p;};
@@ -23,13 +25,13 @@ function worker({broken=false}={}){
 }
 test("إقلاع التطبيق من نسخة كاملة، ولا يحل أي مسار عام محل شاشة الموظف",async()=>{
  const w=worker();await w.emit("install");a.equal(w.count().skips,0);
- a.ok(w.bins.get(version).has(root+"app.js?v=abc123"));
+ a.ok(w.bins.get(version).has(root+"app.js?v="+AV));
  a.ok(w.bins.get(version).has(root+"vendor/supabase-js@2.45.4/supabase.js"));
- a.match(await w.nav(root),/app\.js\?v=abc123/);
+ a.ok((await w.nav(root)).includes("app.js?v="+AV));
  for(const path of ["about/","about/en/","bawaba/","other/index.html"]){
   a.equal(await w.nav(root+path),"network:"+root+path);
  }
- a.match(await w.nav(root+"index.html"),/app\.js\?v=abc123/);
+ a.ok((await w.nav(root+"index.html")).includes("app.js?v="+AV));
  a.equal(w.calls.filter(x=>x===root).length,1);
  await w.emit("activate");
  a.deepEqual(w.deleted,[older]); a.ok(w.bins.has("unrelated-app"));
@@ -53,3 +55,22 @@ test("لا يعاد تحميل الصفحة عند تحديث الخلفية، �
  a.match(base,/if\(error\)\{showStartupAssetError/);
  a.match(dep,/_start81\(session,sc\)/);
 });
+
+const big=edit=>Buffer.from(Array.from({length:9000},(_,i)=>`function f${i}(a){return a*${i}+${i===5000&&edit?7:1}}`).join("\n")+"\n");
+const release=b=>{const m=manifest(b);return{m,url:"app.js?v="+m.v,files:{"":`<script src="app.js?v=${m.v}" defer></script>`,["app.js?v="+m.v]:b,"app-parts/index.json":JSON.stringify(m),...Object.fromEntries(split(b).map(p=>["app-parts/"+sha(p,16)+".js",p]))}}};
+const stored=r=>({[r.url]:r.files[r.url],"app-parts/index.json":r.files["app-parts/index.json"]});
+test("التحديث يُركَّب من النسخة المخزنة والأجزاء المتغيرة وحدها، مطابقًا للملف بايتًا ببايت",async()=>{
+ const A=release(big(false)),B=release(big(true)),w=worker({net:B.files,old:stored(A)});await w.emit("install");
+ const got=Buffer.from(await w.bins.get(version).get(root+B.url).arrayBuffer());a.ok(got.equals(B.files[B.url]));
+ a.ok(!w.calls.includes(root+B.url),"لا ينزّل الملف كاملًا");const n=w.calls.filter(u=>/app-parts\/[0-9a-f]+\.js/.test(u)).length;a.ok(n>=1&&n<=2,"أجزاء منزّلة: "+n);
+});
+test("جزء تالف أو قائمة لنسخة أخرى: يعود إلى الملف الكامل المطابق للبصمة",async()=>{
+ const A=release(big(false)),B=release(big(true)),bad={...B.files};for(const k in bad)if(/app-parts\/[0-9a-f]+\.js/.test(k))bad[k]=Buffer.from(bad[k]).fill(32);
+ for(const net of [bad,{...B.files,"app-parts/index.json":A.files["app-parts/index.json"]}]){const w=worker({net,old:stored(A)});await w.emit("install");
+  a.ok(w.calls.includes(root+B.url));a.ok(Buffer.from(await w.bins.get(version).get(root+B.url).arrayBuffer()).equals(B.files[B.url]));}
+});
+test("ملف لا يطابق بصمة عنوانه لا يُخزَّن ولا يستبدل نسخة عاملة",async()=>{
+ const w=worker({broken:"mismatch"});await a.rejects(w.emit("install"),/startup dependency unavailable/);a.ok(!w.bins.get(version).has(root));
+});
+test("الأجزاء المنشورة تساوي app.js المنشور",()=>{const b=fs.readFileSync("app.js"),m=JSON.parse(read("app-parts/index.json"));
+ a.ok(Buffer.concat(m.parts.map(p=>fs.readFileSync("app-parts/"+p[0]+".js"))).equals(b));a.ok(read("index.html").includes("app.js?v="+m.v));});
