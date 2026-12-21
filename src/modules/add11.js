@@ -11,7 +11,11 @@ const DEPT = "إدارة العلاقات الخارجية، قسم الجالي
 /* ---------- data ---------- */
 /* v386: متى أُرسل الطلب بالضبط (بوابة المنسق)، أو متى سُجّل إن أدخله الموظف */
 const rqAt = r => r?.created_at ? `${r.data?.src === "portal" ? "أُرسل" : "سُجّل"} ${fmtTime(r.created_at)}` : fmt(r?.data?.date || "");
-async function loadReqs(){ const { data, error } = await sbAll("requests", { order:[["created_at", false]] }); if (!error) S.reqs = data || []; }
+const reqAccountScope = () => S.me?.id ? S.me.id + ":" + (typeof jlSec === "function" ? jlSec() : "") : "";
+async function loadReqs(){ const scope=reqAccountScope();if(!scope)return false;
+  const { data, error } = await sbAll("requests", { order:[["created_at", false]] });
+  if (error || reqAccountScope()!==scope) return false;
+  S.reqs = data || []; S.reqLoadedScope=scope; S.reqLoadedAt=Date.now(); return true; }
 var loadAtt;
 let x11Channel = null;
 function live11(){
@@ -253,13 +257,21 @@ async function reqForm(id){
     ${fld("rq-notes", "ملاحظات", `<textarea class="f" id="rq-notes" rows="2">${esc(d.notes || "")}</textarea>`)}
     ${d.ai ? `<details class="ocr-src"><summary>${icon("i-spark", 14)} تحليل Copilot</summary><pre>${esc(d.ai)}</pre></details>` : d.text ? `<details class="ocr-src"><summary>النص المقروء</summary><pre>${esc(d.text)}</pre></details>` : ""}
     <div class="rq-tools"><button type="button" class="btn" data-letter="req">${icon("i-doc")} مسودة كتاب وثيقة</button><button type="button" class="btn" data-wa="req">${icon("i-wa")} واتساب للمنسق</button>${hasBridge() ? `<button type="button" class="btn cp-ask" data-rqcp>${icon("i-spark")} حلّل بـ Copilot</button>` : ""}<button type="button" class="btn btn-ghost bad-t" data-rqdel>حذف الطلب</button></div>`,
-    `<button class="btn btn-primary" data-rqsave>حفظ</button><button class="btn btn-ok" data-rqapprove>${icon("i-plus")} اعتماد وإضافة الأنشطة للنظام</button><button class="btn btn-ghost" data-close>إغلاق</button>`);
+    `<button class="btn btn-primary" data-rqsave>حفظ</button>${d.kind === "استفسار" ? "" : `<button class="btn btn-ok" data-rqapprove>${icon("i-plus")} اعتماد وإضافة الأنشطة للنظام</button>`}<button class="btn btn-ghost" data-close>إغلاق</button>`);
   rqActsRender();
-  if (S.canWrite && !(d.kind === "حجز قاعة" && d.src === "portal")) void rqApprovalUi(r);
-  if ((r.files || []).length) { const box = $("#rq-files"), F = r.files.filter(p => reqFileOk(r, p)), hid = r.files.length - F.length;   /* SEC-13 (v256) */
+  if (S.canWrite && d.kind !== "استفسار" && !(d.kind === "حجز قاعة" && d.src === "portal")) void rqApprovalUi(r);
+  if ((r.files || []).length) { const box = $("#rq-files"), scope=reqAccountScope(), F = r.files.filter(p => reqFileOk(r, p)), hid=r.files.length-F.length;
     if (hid) logErr("add11.sec13", new Error(`مرفقات خارج نطاق الطلب أو القسم: ${hid}`));
-    const urls = await Promise.all(F.map(p => sb.storage.from("requests").createSignedUrl(p, 3600).then(x => x.data?.signedUrl).catch(e => (logErr("add11", e), null))));
-    if (box && S.form?.id === id) box.innerHTML = (hid ? `<p class="s rq-hid">${arCount(hid, "مرفق")} خارج نطاق قسمك لا يُعرض</p>` : "") + F.map((p, i) => urls[i] ? (/\.pdf$/.test(p) ? `<a class="rq-pdf" href="${esc(urls[i])}" target="_blank" rel="noopener">PDF ${i + 1}</a>` : `<a href="${esc(urls[i])}" target="_blank" rel="noopener"><img src="${esc(urls[i])}" alt="مرفق ${i + 1}"></a>`) : "").join(""); }
+    const urls=await Promise.all(F.map(p => sb.storage.from("requests").createSignedUrl(p,3600)
+      .then(x=>x.data?.signedUrl||null).catch(e=>{logErr("add11:attachment-link", new Error("تعذّر تجهيز رابط المرفق"));return null;})));
+    if(box?.isConnected && S.form?.id===id && reqAccountScope()===scope)box.innerHTML=rqAttachmentLinks(F,urls,hid);
+  }
+}
+function rqAttachmentLinks(files, urls, hidden){
+  const unavailable=hidden ? `<p class="s rq-hid">${arCount(hidden,"مرفق")} خارج نطاق قسمك لا يُعرض</p>` : "";
+  return unavailable+files.map((p,i)=>urls[i]
+    ? `<a class="btn btn-ghost rq-pdf" href="${esc(urls[i])}" target="_blank" rel="noopener noreferrer">عرض المرفق ${esc(String(i+1))}${/\.pdf$/i.test(p) ? " (PDF)" : ""}</a>`
+    : `<p class="s">تعذّر فتح المرفق ${esc(String(i+1))}. أعد فتح الطلب للمحاولة.</p>`).join("");
 }
 function rqActsRender(){
   const box = $("#rq-acts"); if (!box) return;
@@ -310,9 +322,17 @@ async function rqSave(quiet){
   if (!saved) { toast("تغيّر الطلب أو تعذّر حفظه. أعد فتحه."); return; }
   Object.assign(S.reqs.find(x => x.id === saved.id) || r, saved); Object.assign(r,saved); if (!quiet) { toast("حُفظ الطلب"); closeDrawer(); render(); } return r;
 }
+async function rqDeleteInquiry(r){
+    const dept=r.dept;
+    let q=sb.from("requests").delete().eq("id",r.id).eq("status",r.status)
+      .eq("data->>src","portal").eq("data->>kind","استفسار");
+    if(dept)q=q.eq("dept",dept);
+    q=r.updated_at?q.eq("updated_at",r.updated_at):q.is("updated_at",null);
+    return q.select("id").maybeSingle();
+}
 async function rqApprove(){
   const r = S.reqs.find(x => x.id === S.form?.id);
-  if (!r || !S.canWrite || !(await rqApprovalAllowed(r)) || S.form?.id !== r.id) return;
+  if (!r || r.data?.kind === "استفسار" || !S.canWrite || !(await rqApprovalAllowed(r)) || S.form?.id !== r.id) return;
   const f = rqRead(); if (!f.comm) return toast("اختر الجالية أولًا");
   if (!f.doc) return toast("اكتب رقم الوثيقة (الموافقة) أولًا");
   if (!docBy[f.doc] && !(f.start && f.end)) return toast("الوثيقة غير مسجلة، حدّد تاريخ البداية والنهاية");

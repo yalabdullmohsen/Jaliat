@@ -10,7 +10,7 @@ test("كل بادئة مسجّلة مرة واحدة", () => {
   for (const k of ["q", "permit", "wq", "pgrant", "tx", "acctreq", "chat", "ia", "wqc", "circ", "tour", "pact"]) assert.ok(ks.includes(k), k);
 });
 test("التوجيه: الرقم بنقطتين، الصفحة بلا رقم، والأساس كما كان", () => {
-  const got = [], c = vm.createContext({ S:{ view:"home", byId:new Map() }, TITLES:{ stats:"x" }, docBy:{}, toast:t => got.push("toast"), go:v => got.push("go:" + v), reqForm:i => got.push("req:" + i), got });
+  const got = [], c = vm.createContext({ S:{ view:"home", byId:new Map(), reqs:[{id:"7"}] }, reqAccountScope:()=>"account:department", TITLES:{ stats:"x" }, docBy:{}, toast:t => got.push("toast"), go:v => got.push("go:" + v), reqForm:i => got.push("req:" + i), got });
   vm.runInContext(core + `; linkOn("tx", id => got.push("tx=" + id)); linkOn("renew", null);`, c);
   for (const h of ["#tx:ap:2611-1", "renew", "stats", "req:7", "", "permits7", "tx", "act:z"]) c.openLink(h);
   assert.deepEqual(got, ["tx=ap:2611-1", "go:renew", "go:stats", "go:inbox", "req:7", "toast"]);

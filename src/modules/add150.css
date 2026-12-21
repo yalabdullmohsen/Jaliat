@@ -47,3 +47,5 @@
 .nt-empty{display:flex;flex-direction:column;align-items:center;gap:var(--s2);padding:var(--s6) var(--s4);color:var(--n1)}
 .nt-empty svg{width:36px;height:36px;color:var(--ok);background:var(--oks);border-radius:50%;padding:8px}
 .nt-empty b{font-size:15px;font-weight:600}
+
+.nt-cta{color:var(--primary);font-weight:700;font-size:var(--fs-sm);margin-block-start:3px}.nt-req-no{white-space:nowrap;font-size:var(--fs-sm);color:var(--primary)}

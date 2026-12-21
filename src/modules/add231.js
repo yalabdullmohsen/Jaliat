@@ -68,6 +68,48 @@ function ibCollect(){
 /* الإجراءات السريعة: كلها تستدعي دوال الإجراء الأصلية بعد فتح نموذجها حتى تقرأ حقوله كما لو ضغط المستخدم الزر */
 async function ibTask(id, step){ taskForm(id); if (S.form?.kind !== "task" || S.form.id !== id) return; await taskSave(step); ibBadges(true); }
 async function ibReqAck(id){ await reqForm(id); if (S.form?.id !== id) return; await rqAck(""); ibBadges(true); }
+/* حذف الاستفسار الوارد الذي لا يحتاج إجراء: قرار صريح، والبيانات المرتبطة لا تُحذف. */
+const IB_DISCARD_BUSY = new Set();
+function ibCanDiscard(r){
+  const d=r?.data;
+  return !!(r?.id && d && d.src === "portal" && d.kind === "استفسار" && ["جديد","قيد المراجعة"].includes(r.status)
+    && !d.doc && !d.act_ref && !d.renew_of && !d.done && !d.edit && !d.hall
+    && !String(d.reply || "").trim() && !(d.acts || []).length && !(d.permits || []).length);
+}
+function ibCanDiscardNow(r){ return S.canWrite && !!S.me?.id && ibCanDiscard(r); }
+function ibDiscardCaches(r){
+  const id=String(r.id), ref="ط-"+(r.no||id.slice(0,8));
+  const radar=x=>x.kind === "coord_request" && x.view === "inbox" && String(x.ref) === id;
+  const oblig=x=>x.kind === "request_reply" && x.view === "inbox" && String(x.ref) === ref;
+  const tx=x=>String(x.ref) === "rq:"+id;
+  S.reqs=(S.reqs||[]).filter(x=>String(x.id)!==id);
+  if(Array.isArray(S.pin)) S.pin=S.pin.filter(x=>!(x.k==="request" && String(x.id)===id));
+  if(typeof OB==="object"){ if(Array.isArray(OB.all)) OB.all=OB.all.filter(x=>!oblig(x));OB.list=(OB.list||[]).filter(x=>!oblig(x));OB.at=0; }
+  if(typeof RD==="object"){ RD.list=(RD.list||[]).filter(x=>!radar(x));RD.at=0; }
+  if(typeof RD2==="object"){ RD2.all=(RD2.all||[]).filter(x=>!radar(x));RD2.stats=null; }
+  if(typeof TX==="object"){ TX.all=(TX.all||[]).filter(x=>!tx(x));TX.list=(TX.list||[]).filter(x=>!tx(x));TX.at=0; }
+  if(typeof AK==="object") AK.at=0;
+}
+async function ibDiscardRequest(id,t){
+  const r=(S.reqs||[]).find(x=>String(x.id)===String(id));
+  if(!ibCanDiscardNow(r)||IB_DISCARD_BUSY.has(id)) return;
+  const scope=reqAccountScope();
+  IB_DISCARD_BUSY.add(id);t.disabled=true;
+  try{
+    if(!(await uiConfirm("يحذف هذا الاستفسار من الطلبات وقوائم العمل. استخدمه للدعوة أو الرسالة التي لا تحتاج إجراء.", {title:"حذف الاستفسار "+rqNo(r)+" نهائيًا؟",ok:"حذف نهائي",danger:true})))return;
+    if(reqAccountScope()!==scope || !(S.reqs||[]).some(x=>x===r) || !ibCanDiscardNow(r))return;
+    const {data,error}=await rqDeleteInquiry(r);
+    if(reqAccountScope()!==scope)return;
+    if(error)return writeFail(error);
+    if(String(data?.id)!==String(r.id))return toast("لم يُحذف الاستفسار. قد يكون تغيّر أو ليست لديك صلاحية حذفه.");
+    ibDiscardCaches(r);
+    if(S.form?.kind==="req"&&S.form.id===r.id)closeDrawer();
+    render();ibBadges(true);
+    if(typeof pinBadge==="function")pinBadge();
+    toast("حُذف الاستفسار من الطلبات وقوائم العمل.");
+  }catch(e){ if(reqAccountScope()===scope)writeFail(e); }
+  finally{ IB_DISCARD_BUSY.delete(id);if(t.isConnected)t.disabled=false; }
+}
 function ibPupd(){ S.f.pvt = "upd"; go("portal"); }
 async function ibSc(id){ await scOpen(); const cb = document.querySelector(`[data-scsel="${id}"]`); if (cb) { cb.checked = true; cb.closest("tr")?.classList.add("ib-hl"); cb.scrollIntoView({ block:"center" }); } }
 
@@ -81,7 +123,7 @@ function vMyInbox(){
       <div class="ib-main"><div class="ib-top"><span class="ib-kind">${esc(IB_K[x.k])}</span>${x.due ? `<span class="chip ${ibCls(x.due, TODAY)} ib-due">${esc(ibDue(x.due, TODAY))}</span>` : ""}</div>
         <button type="button" class="ib-t" data-ibo="${esc(x.key)}">${esc(x.t)}</button>
         <span class="ib-s">${x.s.filter(Boolean).map(esc).join(" · ")}${x.due ? ` · ${esc(x.dl || "المهلة")} ${esc(fmt(x.due))}` : ""}</span></div>
-      <div class="ib-acts">${x.qh ? x.qh : x.q && S.canWrite ? `<button type="button" class="btn btn-primary" data-ibq="${esc(x.key)}">${esc(x.q.l)}</button>` : ""}${x.one && x.q && S.canWrite ? "" : `<button type="button" class="btn btn-ghost" data-ibo="${esc(x.key)}">فتح</button>`}</div></article>`;
+      <div class="ib-acts">${x.k === "req" && ibCanDiscardNow((S.reqs || []).find(r => r.id === x.id)) ? `<button type="button" class="btn btn-ghost bad-t" data-ibdiscard="${esc(x.id)}">حذف</button>` : ""}${x.qh ? x.qh : x.q && S.canWrite ? `<button type="button" class="btn btn-primary" data-ibq="${esc(x.key)}">${esc(x.q.l)}</button>` : ""}${x.one && x.q && S.canWrite ? "" : `<button type="button" class="btn btn-ghost" data-ibo="${esc(x.key)}">فتح</button>`}</div></article>`;
   return `<div class="ib-head panel"><div><b>${all.length ? `${arCount(all.length, "بند")} ${arAgree(all.length, "ينتظرك", "ينتظرانك", "تنتظرك")}` : "لا شيء ينتظرك الآن"}</b>${late ? ` <span class="chip bad">${late} متأخر</span>` : ""}<span class="s">مرتبة بالأولوية ثم المهلة. الإجراء السريع ينفّذ الخطوة نفسها التي في صفحتها.</span></div>
       <button type="button" class="btn btn-ghost" data-go="oblig">${ei("hourglass")}الالتزامات والاستحقاقات</button></div>
     ${kinds.length > 1 ? `<div class="toolbar ib-bar"><div class="seg" style="flex:none"><button type="button" data-ibf="" aria-pressed="${!WB.f}">الكل <span class="num">${all.length}</span></button>${kinds.map(k => `<button type="button" data-ibf="${k}" aria-pressed="${WB.f === k}">${esc(IB_K[k])} <span class="num">${all.filter(x => x.k === k).length}</span></button>`).join("")}</div></div>` : ""}
@@ -141,8 +183,9 @@ hookOn("palAll", A0 => { const A = A0.filter(x => !(x.g === "الصفحات" && 
   A.unshift({ g:"الصفحات", t:"صندوق عملي", s:"كل ما ينتظرك مرتبًا بالأولوية", ic:"i-inbox", run:() => go("myinbox"), txt:"صندوق عملي المطلوب مني مهامي ينتظرني وارد اجراء إجراء" },
     { g:"الصفحات", t:"الالتزامات والاستحقاقات", s:"المتأخر وهذا الأسبوع وهذا الشهر", ic:"i-hourglass", run:() => go("oblig"), txt:"التزامات استحقاقات مواعيد متأخر انتهاء تصاريح مكافآت مهلة" });
   return A; }, "add231:_palAll231");
-document.addEventListener("click", ev => { const t = ev.target.closest("[data-ibq],[data-ibo],[data-ibf],[data-obo],[data-obref]"); if (!t) return; ev.preventDefault();
+document.addEventListener("click", ev => { const t = ev.target.closest("[data-ibq],[data-ibo],[data-ibf],[data-obo],[data-obref],[data-ibdiscard]"); if (!t) return; ev.preventDefault();
   const D = t.dataset, it = k => WB.list.find(x => x.key === k);
+  if (D.ibdiscard !== undefined) return void ibDiscardRequest(D.ibdiscard,t);
   if (D.ibq !== undefined) { const x = it(D.ibq); if (!x?.q) return; t.disabled = true; return Promise.resolve(x.q.run()).finally(() => { t.disabled = false; }); }
   if (D.ibo !== undefined) return it(D.ibo)?.open();
   if (D.ibf !== undefined) { WB.f = D.ibf; return render(); }

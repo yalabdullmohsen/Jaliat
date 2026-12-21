@@ -18,13 +18,24 @@ function openLink(h){
   const [k, ...r] = h.split(":"); const id = r.join(":"), L = linkOn.s;
   if (L && L.has(k)) { const fn = L.get(k); if (fn && h !== k) return fn(id); if (!fn && h === k) return go(k); }
   if (!id) { if (TITLES[k]) go(k); return; }
-  if (k === "req") { if (S.view !== "inbox") go("inbox"); return reqForm(id); }
+  if (k === "req") return openNoticeRequest(id);
   if (k === "act") return S.byId.get(id) ? actForm(id) : toast("النشاط غير موجود");
   if (k === "kh") return khForm(id);
   if (k === "note") return noteForm(id);
   if (k === "doc") return docBy[id] ? listForm("doc", id) : go("docs");
   if (k === "bk") { if (S.view !== "halls") go("halls"); return bkForm(id); }
   if (k === "task") { if (S.view !== "tasks") go("tasks"); return taskForm(id); }
+}
+async function openNoticeRequest(id){
+  const scope=reqAccountScope(); if(!scope)return;
+  if(!(S.reqs || []).some(r=>String(r.id)===id)){
+    try{ if(!(await loadReqs())){ if(reqAccountScope()===scope)toast("تعذّر تحديث الطلبات. أعد المحاولة."); return; } }
+    catch(e){ if(reqAccountScope()===scope)toast("تعذّر تحديث الطلبات. أعد المحاولة.");return; }
+  }
+  if(reqAccountScope()!==scope)return;
+  if(!(S.reqs || []).some(r=>String(r.id)===id))return toast("الطلب غير متاح أو حُذف.");
+  if(S.view!=="inbox")go("inbox");
+  return reqForm(id);
 }
 window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h.includes(":")) openLink(h); });
 navigator.serviceWorker?.addEventListener("message", e => { if (e.data?.type === "open") openLink(e.data.link); });
