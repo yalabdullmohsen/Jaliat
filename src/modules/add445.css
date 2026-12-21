@@ -9,3 +9,9 @@
 /* «تحتاج إجراء»: الصف كله يفتح الطلب، والنص سطران على الأكثر */
 .pin-r[data-pin] { cursor: pointer; }
 .pin-r .pin-w { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* أقسام مطوية بعنوان واحد، وعنوان خانات الإكمال */
+.rd5 .rq445-fold > summary { cursor: pointer; font-weight: 700; }
+.rd5 .rq445-fold[open] > summary { margin-bottom: 10px; }
+.rd5 .rq445-t { margin: 0; font-weight: 700; }
+.rd5 .rn2-act { display: flex; flex-wrap: wrap; gap: 8px; }
+.rd5 .rn2-act .btn { flex: 1 1 140px; }
