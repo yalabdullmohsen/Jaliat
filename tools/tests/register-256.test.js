@@ -55,7 +55,7 @@ test("ARC-03: كاشف catch الصامت يشمل الصفحات المستقل
 test("QA-02 وQA-04: وظيفة e2e في CI بـPlaywright ثابت الإصدار، والسكربت يغطي كل الشاشات بعرضين ويولّد الأطلس", () => {
   const w = fs.readFileSync(path.join(ROOT, ".github/workflows/check.yml"), "utf8");
   assert.match(w, /\n  e2e:\n/); assert.match(w, /playwright@1\.63\.0/); assert.match(w, /playwright install --with-deps chromium/);
-  assert.match(w, /PW: \/tmp\/pw\/node_modules\/playwright\n\s+run: node tools\/e2e\/ci-smoke\.e2e\.js/); assert.match(w, /timeout-minutes: 10/);
+  assert.match(w, /PW: \/tmp\/pw\/node_modules\/playwright\n\s+run: \|\n\s+set -e\n\s+ATLAS=\/tmp\/atlas node tools\/e2e\/ci-smoke\.e2e\.js\n\s+node tools\/e2e\/ci-smoke-negative\.e2e\.js\n\s+node tools\/e2e\/role-matrix\.e2e\.js/); assert.match(w, /timeout-minutes: 10/);
   const s = fs.readFileSync(path.join(ROOT, "tools/e2e/ci-smoke.e2e.js"), "utf8");
   assert.match(s, /Object\.keys\(TITLES\)/); assert.match(s, /"1440,390"/); assert.match(s, /atlas\.json/); assert.match(s, /atlas\.html/);
   assert.match(s, /process\.env\.PW \|\|/); assert.match(s, /الشاشة فارغة/); assert.match(s, /طلبات شبكة خارجية/);

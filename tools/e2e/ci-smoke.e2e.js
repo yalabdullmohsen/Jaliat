@@ -6,6 +6,9 @@ const path = require("node:path"), http = require("node:http"), fs = require("no
 const { chromium } = require(process.env.PW || "/opt/npm-tools/node_modules/playwright");
 const ROOT = path.join(__dirname, "..", ".."), ATLAS = process.env.ATLAS || "";
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/json", ".woff2": "font/woff2" };
+const BREAK = process.env.SMOKE_BREAK === "1";   /* اختبار سلبي: يعطّل الدخول الاصطناعي عمدًا فيجب أن يفشل الاختبار */
+/* شاشات تُحوَّل عمدًا للمدير في بيانات الاختبار (ميزة معطّلة بالإعداد أو شاشة لدور المراقبة فقط)؛ كل دور يُختبر في role-matrix.e2e.js ولقطته المعتمدة */
+const REDIRECT = { copilot: "mine", chat: "home", aihub: "freq", accts: "home" };
 const WIDTHS = (process.env.WIDTHS || "1440,390").split(",").map(Number);
 if (ATLAS) fs.mkdirSync(ATLAS, { recursive: true });
 (async () => {
@@ -16,13 +19,13 @@ if (ATLAS) fs.mkdirSync(ATLAS, { recursive: true });
       r.end(/index\.html$/.test(f) ? String(b).replace(/ integrity="[^"]*"/g, "") : b); }); }).listen(0);
   await new Promise(r => srv.on("listening", r));
   const base = `http://127.0.0.1:${srv.address().port}`;
-  const b = await chromium.launch(), errs = [], atlas = [], ext = new Set();
+  const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ["--no-sandbox"] } : {}), errs = [], atlas = [], ext = new Set();
   for (const w of WIDTHS) {
     const ctx = await b.newContext({ viewport: { width: w, height: w > 600 ? 900 : 844 }, deviceScaleFactor: 1, serviceWorkers: "block", locale: "ar", timezoneId: "Asia/Kuwait" });
     /* لا شبكة خارجية: المكتبات الخارجية فارغة، والخطوط لا تُطلب؛ seed.js وfake.js يقدّمان sb */
     await ctx.route(u => !u.href.startsWith(base), rt => { const u = rt.request().url(); if (!/supabase|jsdelivr|fonts\.g|gstatic/.test(u)) ext.add(u.split("?")[0]);
       return /\.css(\?|$)|fonts\.googleapis/.test(u) ? rt.fulfill({ status: 200, contentType: "text/css", body: "" }) : rt.fulfill({ status: 200, contentType: "text/javascript", body: "" }); });
-    await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); localStorage.setItem("start91:u1", "1"); sessionStorage.setItem("sri-retry", "1"); });
+    await ctx.addInitScript(brk => { if (!brk) localStorage.setItem("uid", "u1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); localStorage.setItem("start91:u1", "1"); sessionStorage.setItem("sri-retry", "1"); }, BREAK);
     await ctx.addInitScript({ path: path.join(__dirname, "seed.js") });
     await ctx.addInitScript({ path: path.join(__dirname, "fake.js") });
     const p = await ctx.newPage(); let cur = "boot";
@@ -30,6 +33,11 @@ if (ATLAS) fs.mkdirSync(ATLAS, { recursive: true });
     p.on("console", m => { if (m.type() === "error" && /TypeError|ReferenceError|SyntaxError|RangeError|Assignment to constant/.test(m.text())) errs.push(`${w}/${cur}: ${m.text().slice(0, 200)}`); });
     await p.goto(`${base}/index.html`); await p.waitForFunction(() => typeof TITLES === "object" && typeof go === "function", null, { timeout: 15000 }); await p.waitForTimeout(1200);
     await p.evaluate(() => document.getElementById("tg")?.remove());
+    /* حاجز الإقلاع: يجب أن تكون واجهة الموظف ظاهرة فعلًا وشاشة الدخول مخفية، وإلا فكل لقطة وفحص بعدها بلا قيمة */
+    const boot = await p.evaluate(async () => { const vis = e => { if (!e || e.hidden) return false; const c = getComputedStyle(e), r = e.getBoundingClientRect(); return c.display !== "none" && c.visibility !== "hidden" && r.width > 0 && r.height > 0; };
+      for (let i = 0; i < 40 && !vis(document.getElementById("app")); i++) await new Promise(r => setTimeout(r, 250));
+      return { app: vis(document.getElementById("app")), login: vis(document.getElementById("login")), me: typeof S !== "undefined" && !!S.me }; });
+    if (!boot.app || boot.login || !boot.me) { errs.push(`${w}: لم تُقلع واجهة الموظف (شاشة الدخول ظاهرة=${boot.login}، التطبيق ظاهر=${boot.app}، المستخدم محمّل=${boot.me})`); await ctx.close(); continue; }
     const views = await p.evaluate(() => Object.keys(TITLES));
     if (views.length < 30) errs.push(`${w}: عدد الشاشات ${views.length} أقل من المتوقع`);
     for (const v of views) {
@@ -37,14 +45,29 @@ if (ATLAS) fs.mkdirSync(ATLAS, { recursive: true });
       const thrown = await p.evaluate(v => { try { closeDrawer?.(); } catch (_) { /* لا درج */ } try { go(v); return null; } catch (e) { return String(e && e.message || e); } }, v);
       if (thrown) errs.push(`${w}/${v}: go رمى ${thrown}`);
       await p.waitForTimeout(260);
-      const st = await p.evaluate(() => { const el = document.getElementById("view"); return { n: el ? el.querySelectorAll("*").length : 0, txt: (el?.innerText || "").trim().length, title: document.getElementById("title")?.innerText || "" }; });
+      const st = await p.evaluate(v => { const el = document.getElementById("view"), r = el?.getBoundingClientRect(), lg = document.getElementById("login"), app = document.getElementById("app");
+        return { n: el ? el.querySelectorAll("*").length : 0, txt: (el?.innerText || "").trim().length, title: document.getElementById("title")?.innerText || "", shown: !!r && r.width > 0 && r.height > 0 && getComputedStyle(el).display !== "none",
+          login: !!lg && !lg.hidden && getComputedStyle(lg).display !== "none", appHidden: !app || app.hidden, view: typeof S !== "undefined" ? S.view : null,
+          acts: el ? el.querySelectorAll("button,a[href],[data-go],[data-act],input,select,textarea").length : 0, err: /تعذّر تحميل البيانات|خطأ خادم/.test(el?.innerText || ""), ovf: document.documentElement.scrollWidth > document.documentElement.clientWidth + 2 }; }, v);
       if (!st.n && !st.txt) errs.push(`${w}/${v}: الشاشة فارغة`);
-      if (ATLAS) { const file = `${v}-${w}.png`; await p.screenshot({ path: path.join(ATLAS, file) }); atlas.push({ view: v, title: st.title.split("\n")[0], width: w, file, nodes: st.n, ms: Date.now() - s }); }
+      if (st.login) errs.push(`${w}/${v}: شاشة الدخول ظاهرة`);
+      if (st.appHidden) errs.push(`${w}/${v}: واجهة التطبيق مخفية`);
+      if (!st.shown) errs.push(`${w}/${v}: عنصر العرض غير مرئي`);
+      if (st.view !== v && st.view !== REDIRECT[v]) errs.push(`${w}/${v}: الشاشة الحالية S.view=${st.view} لا تطابق المطلوبة`);
+      if (!st.title.trim()) errs.push(`${w}/${v}: عنوان الشاشة فارغ`);
+      if (st.txt < 8) errs.push(`${w}/${v}: محتوى الشاشة شبه فارغ (${st.txt} حرفًا)`);
+      if (st.err) errs.push(`${w}/${v}: رسالة خطأ تحميل ظاهرة`);
+      if (st.ovf) errs.push(`${w}/${v}: تمرير أفقي`);
+      if (ATLAS) { const file = `${v}-${w}.png`; await p.screenshot({ path: path.join(ATLAS, file) }); atlas.push({ view: v, title: st.title.split("\n")[0], width: w, file, nodes: st.n, actions: st.acts, chars: st.txt, ms: Date.now() - s }); }
     }
     await ctx.close();
   }
   await b.close(); srv.close();
   if (ext.size) errs.push("طلبات شبكة خارجية غير متوقعة: " + [...ext].slice(0, 5).join(" "));
+  if (ATLAS && !BREAK) {
+    const hs = new Set(atlas.map(a => require("node:crypto").createHash("md5").update(fs.readFileSync(path.join(ATLAS, a.file))).digest("hex")));
+    if (hs.size < atlas.length * 0.6) errs.push(`الأطلس غير حقيقي: ${hs.size} صورة مختلفة فقط من ${atlas.length}`);
+  }
   if (ATLAS) {
     fs.writeFileSync(path.join(ATLAS, "atlas.json"), JSON.stringify({ at: new Date().toISOString(), widths: WIDTHS, screens: atlas }, null, 1));
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

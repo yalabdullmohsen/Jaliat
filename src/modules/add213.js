@@ -31,7 +31,7 @@ async function sbAllOnce(table, o){
 async function sbAll(table, opt){
   const o = opt || {}; let r = await sbAllOnce(table, o);
   if (r.complete === false && !r.error && !(o.max && r.count > o.max)) r = await sbAllOnce(table, o);
-  if (r.complete === false && typeof logErr === "function") logErr("sbAll", new Error(`${table}: ${r.data.length}/${r.count}${r.unstable ? " unstable" : ""}`));
+  if (r.complete === false && typeof logErr === "function") logErr("sbAll", new Error(`${table}: ${r.data.length}/${r.count}${r.unstable ? " unstable" : ""}${r.error ? " | " + String(r.error.message || r.error.code || r.error).slice(0, 160) : ""}`));
   return r;
 }
 /* حارس مالي: لا إجمالي ولا اعتماد ولا تصدير لكشوف المكافآت إن كان الجلب ناقصًا */

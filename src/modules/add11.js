@@ -189,8 +189,14 @@ const vendorUrl = p => new URL(p, document.baseURI).href;
 function sriApply(s){ const h = SRI_MAP[s.src] || SRI_MAP[s.src.replace(vendorUrl("./"), "")]; if (h) { s.integrity = h; s.crossOrigin = "anonymous"; } return s; }
 /* نسخة كاش قديمة «معتمة» (حُمّلت قبل SRI بلا crossorigin) تُفشل فحص البصمة: تُحذف من الكاش وتُعاد المحاولة مرة من الشبكة بالبصمة نفسها (لا تجاوز للفحص) */
 const sriHeal = src => window.caches ? caches.keys().then(ks => Promise.all(ks.map(k => caches.open(k).then(c => c.delete(src))))).catch(e => logErr("sriHeal", e)) : Promise.resolve();
-function loadScript(src, again){ if (/^vendor\//.test(src)) src = vendorUrl(src); return new Promise((res, rej) => { if (!again && [...document.scripts].some(s => s.src === src)) return res(); const s = document.createElement("script"); s.src = src; sriApply(s); s.onload = res;
-  s.onerror = () => { s.remove(); if (s.integrity && !again) return sriHeal(src).then(() => loadScript(src, true)).then(res, rej); rej(new Error("load")); }; document.head.appendChild(s); }); }
+/* v614: سبب جذري لـ«[wq_att] pdfjsLib is not defined»: النسخة السابقة تعيد النجاح فورًا إن وُجد وسم script بالمصدر نفسه ولو لم ينتهِ تحميله، فيستخدم الطالب الثاني المكتبة قبل جاهزيتها. الآن وعد واحد لكل مصدر يشاركه كل الطالبين، ويُمسح عند الفشل لتُعاد المحاولة. */
+const LS_PENDING = new Map();
+function loadScript(src, again){ if (/^vendor\//.test(src)) src = vendorUrl(src); if (!again && LS_PENDING.has(src)) return LS_PENDING.get(src);
+  const pr = new Promise((res, rej) => { const old = !again && [...document.scripts].find(s => s.src === src);
+    if (old) { if (old.dataset.ready === "1") return res(); old.addEventListener("load", () => { old.dataset.ready = "1"; res(); }, { once:true }); old.addEventListener("error", () => rej(new Error("load")), { once:true }); return; }
+    const s = document.createElement("script"); s.src = src; sriApply(s); s.onload = () => { s.dataset.ready = "1"; res(); };
+    s.onerror = () => { s.remove(); if (s.integrity && !again) return sriHeal(src).then(() => loadScript(src, true)).then(res, rej); rej(new Error("load")); }; document.head.appendChild(s); });
+  LS_PENDING.set(src, pr); pr.catch(() => LS_PENDING.delete(src)); return pr; }
 async function pdfText(file){
   await loadScript("vendor/pdfjs-dist@3.11.174/pdf.min.js");
   pdfjsLib.GlobalWorkerOptions.workerSrc = vendorUrl("vendor/pdfjs-dist@3.11.174/pdf.worker.min.js");

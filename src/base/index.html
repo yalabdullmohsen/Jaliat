@@ -263,6 +263,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
+<div id="splash" class="login" role="status" aria-live="polite">
+  <div class="login-card"><svg class="mark"><use href="#star"/></svg><p class="org">وزارة الشؤون الإسلامية · إدارة العلاقات الخارجية</p><h1>إنجاز</h1><p class="dept">جارٍ فتح النظام…</p></div>
+</div>
 <div id="login" class="login" hidden>
   <div class="login-card">
     <svg class="mark"><use href="#star"/></svg>
@@ -988,7 +991,7 @@ async function start(session, profileResult){
   S.me = prof; S.admin = prof.role === "admin"; S.owner = S.admin; S.canWrite = prof.role !== "viewer";
   $("#me-name").textContent = prof.name || prof.username; $("#me-av").textContent = (prof.name || prof.username).trim().charAt(0);
   S.profiles = [prof];
-  $("#login").hidden = true; $("#app").hidden = false; $("#tabbar").hidden = false;
+  document.getElementById("splash")?.remove(); $("#login").hidden = true; $("#app").hidden = false; $("#tabbar").hidden = false;
   applyRole();
   const h = (location.hash || "").slice(1);
   S.view = TITLES[h] && h !== "comm" ? h : "home"; render();
@@ -1000,6 +1003,7 @@ async function start(session, profileResult){
   } catch (e) { console.error(e); $("#view").innerHTML = `<div class="empty">تعذّر تحميل البيانات. تأكد من الاتصال بالإنترنت ثم أعد فتح النظام.</div>`; }
 }
 function showLogin(msg){
+  document.getElementById("splash")?.remove();
   $("#app").hidden = true; $("#tabbar").hidden = true; $("#login").hidden = false;
   const e = $("#lg-err"); e.hidden = !msg; e.textContent = msg || "";
 }

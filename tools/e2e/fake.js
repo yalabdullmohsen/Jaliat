@@ -104,5 +104,7 @@ const client = {
 let scopedSupabaseFixture={createClient:()=>client};
 // The same-origin UMD first assigns a blank namespace; only fixture-overrides
 // carrying a complete client factory may replace the synthetic browser client.
-Object.defineProperty(window,"supabase",{configurable:true,get:()=>scopedSupabaseFixture,set:v=>{if(typeof v?.createClient==="function")scopedSupabaseFixture=v;}});
+// The real UMD namespace (it exports SupabaseClient) must never replace it: that silently
+// restored the production client, so the app never booted and only the login screen rendered.
+Object.defineProperty(window,"supabase",{configurable:true,get:()=>scopedSupabaseFixture,set:v=>{if(typeof v?.createClient==="function"&&!("SupabaseClient" in v))scopedSupabaseFixture=v;}});
 })();
