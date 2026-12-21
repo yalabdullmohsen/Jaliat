@@ -15,12 +15,12 @@ test("خريطة إنجاز تحصر الفهرسة في الصفحات التع
  assert.ok(about.includes('rel="canonical" href="'+canonical+'"'));
  assert.ok(about.includes('property="og:url" content="'+canonical+'"'));
  assert.match(about,/<h1>منظومة إنجاز الجاليات<\/h1>/);
- assert.match(about,/href="\/bawaba\/">دخول بوابة المنسقين<\/a>/);
+ assert.match(about,/href="\/portal\.html">دخول المنسقين مباشرة<\/a>/);
  assert.match(en,/<html lang="en-KW" dir="ltr">/);
  assert.match(about,/<html lang="ar-KW" dir="rtl">/);
  assert.match(about,/href="\/about\/en\/" lang="en"/);
  assert.match(en,/href="\/about\/" lang="ar"/);
- assert.match(en,/href="\/bawaba\/">Open the coordinators portal<\/a>/);
+ assert.match(en,/href="\/portal\.html">Sign in as a coordinator<\/a>/);
  for (const [page,url] of [[about,canonical],[en,english]]){
   assert.ok(page.includes('rel="canonical" href="'+url+'"'));
   assert.ok(page.includes('property="og:url" content="'+url+'"'));
@@ -49,7 +49,7 @@ test("لكل قسم عنوان فريد ورابط عام، والبوابة ا�
   assert.ok(p.includes('rel="canonical" href="'+canonical+d+'/"'));
   assert.ok(read("about/index.html").includes('href="/'+path+'"'));
   assert.ok(read("about/en/index.html").includes('href="/about/en/'+d+'/"'));
-  assert.match(p,/href="\/bawaba\/">فتح بوابة المنسقين/);
+  assert.match(p,/href="\/portal\.html">فتح بوابة المنسقين/);
   const ld=schema(p);assert.equal(ld.url,canonical+d+"/");
   assert.equal(ld.breadcrumb["@type"],"BreadcrumbList");
   assert.deepEqual(ld.breadcrumb.itemListElement.map(x=>x.item),[canonical,canonical+d+"/"]);
@@ -76,7 +76,21 @@ test("تتطابق روابط اللغة بين صفحتي كل قسم دون ت
   }
   assert.deepEqual(schema(en).breadcrumb.itemListElement.map(x=>x.item),[english,host+enPath]);
   assert.match(en,/<html lang="en-KW" dir="ltr">/);
-  assert.ok(en.includes('href="/bawaba/">Open the coordinators portal'));
+  assert.ok(en.includes('href="/portal.html">Open the coordinators portal'));
   for(const other of deptPaths.filter(x=>x!==dept))assert.ok(en.includes('href="/about/en/'+other+'/"'));
  }
+});
+
+test("هوية إنجاز ثنائية اللغة وزر الدخول ينتقل مباشرة للبوابة",()=>{
+ const ar=read("about/index.html"),en=read("about/en/index.html");
+ for(const html of [ar,en]){
+  const entity=schema(html).mainEntity;
+  assert.equal(entity["@id"],canonical+"#injaz-jaliyat");
+  assert.equal(entity["@type"],"WebApplication");
+  assert.match(html,/<header class="hero">[\s\S]*?<a class="cta" href="\/portal\.html">/);
+  assert.ok(html.indexOf('aria-labelledby="departments"')<html.indexOf('aria-labelledby="services"'));
+ }
+ assert.match(ar,/إنجاز الكويت/);
+ assert.match(en,/INJAZ Kuwait youth training/);
+ assert.match(read("about/site.css"),/min-height:48px/);
 });
