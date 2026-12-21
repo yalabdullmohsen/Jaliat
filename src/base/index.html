@@ -724,8 +724,8 @@ function khForm(id){
     <div class="two">${fld("k-gov", "المحافظة", `<select class="f" id="k-gov"${dis()}>${opts(GOVS, k.gov, "اختر")}</select>`)}${fld("k-comm", "الجالية", `<select class="f" id="k-comm"${dis()}>${opts(commNames, k.comm, "اختر")}</select>`)}</div>
     <div class="two">${fld("k-pri", "الخطيب الأساسي", inp("k-pri", k.pri))}${fld("k-pph", "هاتف الأساسي", inp("k-pph", k.pph, ' inputmode="numeric"'))}</div>
     ${fld("k-pid", "مدني الأساسي", inp("k-pid", k.pid, ' inputmode="numeric"'))}
-    <div class="two">${fld("k-bak", "الخطيب الاحتياط", inp("k-bak", k.bak))}${fld("k-bph", "هاتف الاحتياط", inp("k-bph", k.bph, ' inputmode="numeric"'))}</div>
-    ${fld("k-bid", "مدني الاحتياط", inp("k-bid", k.bid, ' inputmode="numeric"'))}
+    <div class="two">${fld("k-bak", "الخطيب الاحتياط (اختياري)", inp("k-bak", khOptionalBackup204(k.bak)))}${fld("k-bph", "هاتف الاحتياط", inp("k-bph", khOptionalBackup204(k.bph), ' inputmode="numeric"'))}</div>
+    ${fld("k-bid", "مدني الاحتياط", inp("k-bid", khOptionalBackup204(k.bid), ' inputmode="numeric"'), "اترك بيانات الاحتياط فارغة إذا لم يكن للمسجد خطيب احتياط.")}
     ${fld("k-note", "ملاحظات", `<textarea class="f" id="k-note" rows="2"${dis()}>${esc(k.note||"")}</textarea>`)}
     ${id && S.meta.get("khatibs:" + id)?.at ? `<div class="hint">آخر تعديل: ${esc(whoName(S.meta.get("khatibs:" + id).by))} - ${fmtTime(S.meta.get("khatibs:" + id).at)}</div>` : ""}
     <datalist id="dl-mos">${S.mosques.map(m => `<option value="${esc(m.name)}">${esc(m.area)}</option>`).join("")}</datalist>`, footSave(!!id));

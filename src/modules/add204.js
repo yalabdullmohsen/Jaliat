@@ -92,8 +92,12 @@ async function benForm(id){ const k=S.khatibs.get(id), rev=S.meta.get("khatibs:"
       ${fld("bn-cm", "الجالية", `<select class="f" id="bn-cm">${opts([...new Set([...commNames, k.comm].filter(Boolean))], k.comm, "اختر")}</select>`)}
       ${fld("bn-nt", "ملاحظات", `<textarea class="f" id="bn-nt" rows="2">${esc(k.note || "")}</textarea>`)}
       <datalist id="bn-dl">${(S.mosques || []).map(m => `<option value="${esc(m.name)}">${esc(m.area || "")}</option>`).join("")}</datalist></div>`;
-  openDrawer("تعديل بيانات المستفيد · " + (k.mosque || ""), mos + sec("p", "الخطيب الأساسي", "pri", "pph", "pid") + sec("b", "الخطيب الاحتياط", "bak", "bph", "bid"),
+  openDrawer("تعديل بيانات المستفيد · " + (k.mosque || ""), mos + sec("p", "الخطيب الأساسي", "pri", "pph", "pid") + sec("b", "الخطيب الاحتياط (اختياري)", "bak", "bph", "bid"),
     `<button class="btn btn-primary" data-bnsave="${esc(id)}">حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>${S.admin || (S.perms || []).includes("kh_delete") ? `<span style="margin-inline-start:auto" id="delwrap"><button class="btn btn-danger" data-del>حذف</button></span>` : ""}`); }
+const khOptionalBackup204 = value => {
+  const text = String(value ?? "").trim();
+  return /^(?:لا\s*يوجد|لا\s*يوجد\s*احتياط|[-–—]+)$/.test(text) ? "" : text;
+};
 const khCivil204 = s => String(s ?? "").replace(/[٠-٩۰-۹]/g, c => String(c.charCodeAt(0) % 16)).replace(/\s/g, "");
 const khIban204 = s => String(s ?? "").replace(/\s/g, "").toUpperCase();
 function khBankEdit204(iban, bank){
@@ -127,8 +131,11 @@ async function khSave204(id, body, entries, button){
   if (!body.mosque || !body.pri) return toast("اكتب اسم المسجد والخطيب الأساسي");
   const bank=[];
   for (const [key, name, label, field, iban, bn] of entries){
-    const cid=khCivil204(field?.value);
-    if (field?.value.trim() && !/^\d{12}$/.test(cid)) { field.focus(); return toast("الرقم المدني للخطيب " + label + " يجب أن يتكوّن من 12 رقمًا"); }
+    const backup=key==="bid";
+    const raw=backup ? khOptionalBackup204(field?.value) : String(field?.value ?? "").trim();
+    if (backup) { body.bak=khOptionalBackup204(body.bak); body.bph=khOptionalBackup204(body.bph); }
+    const cid=khCivil204(raw);
+    if (raw && !/^\d{12}$/.test(cid)) { field.focus(); return toast("الرقم المدني للخطيب " + label + " يجب أن يتكوّن من 12 رقمًا"); }
     body[key]=cid;
     const edit=khBankEdit204(iban,bn);
     if (!edit) continue;
