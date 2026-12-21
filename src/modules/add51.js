@@ -104,8 +104,6 @@ for (const [k, v] of Object.entries(GUIDES)) if (v.s) TOURS["g-" + k] = { title:
 const tourKey = v => GUIDES[v]?.tour || (GUIDES[v] ? "g-" + v : null);
 
 /* engine extensions: find by text, run a preparation step */
-const _tourEl62 = tourEl;
-tourEl = function(s){ if (s.txt) { const e = [...document.querySelectorAll(s.sel)].find(x => x.offsetParent && x.textContent.includes(s.txt)); return e ? (s.up && e.closest(s.up)) || e : null; } return _tourEl62(s); };
 function tourStartAt(k, i){ if (!TOURS[k]) return; TR.k = k; TR.i = i || 0; closeDrawer?.(); tourShow(); };
 
 /* «دليل الصفحة» in the top bar of every page */

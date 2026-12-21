@@ -14,8 +14,6 @@ reqForm = async function(id){ await _reqForm50(id); const r = S.reqs.find(x => x
   const box = document.createElement("div");
   box.innerHTML = top + fld("rq-reply", "ردّ القسم للمنسق (يظهر له في البوابة)", `<textarea class="f" id="rq-reply" rows="2" placeholder="مثال: تم اعتماد الطلب ويصلكم التصريح">${esc(d.reply || "")}</textarea>`);
   n.parentNode.insertBefore(box, n.nextSibling); };
-const _rqRead50 = rqRead;
-rqRead = function(){ const f = _rqRead50(); const v = $("#rq-reply"); if (v) f.reply = v.value.trim(); return f; };
 
 /* portal page: monthly reports from coordinators */
 const PT_ONE = () => `${location.origin}${location.pathname.replace(/[^/]*$/, "")}portal.html${jlPortalQ()}`;

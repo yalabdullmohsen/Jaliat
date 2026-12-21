@@ -29,7 +29,7 @@ const _rdBrief218 = rdBrief;
 rdBrief = function(){ const h = _rdBrief218(); const s = RD2.stats; if (!s || !RD.loaded) return h;
   return h.replace(`<button type="button" class="btn btn-ghost rd-all"`, `<span class="rd2-fix" title="حالات زالت فعليًا من مصدرها ولم تعد">عولجت فعليًا: <b class="num">${s.resolved_7}</b> خلال 7 أيام · <b class="num">${s.resolved_30}</b> خلال 30 يومًا</span><button type="button" class="btn btn-ghost rd-all"`); };
 
-function rd2Card(r){
+function rd2CardBase(r){
   const o = rdOwner(r), f = RD2.form, fk = f && f.key === r.skey ? f.type : "", grp = r.st !== "open";
   const tags = [r.st === "open" ? `<span class="rd2-tag">${rd2Age(r.age_days)}</span>` : "",
     r.escalated ? `<span class="rd2-tag up" title="تجاوزت مهلة نوعها">صُعّدت من ${esc(r.base_prio)}</span>` : "",

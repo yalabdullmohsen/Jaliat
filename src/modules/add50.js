@@ -14,7 +14,7 @@ function tourStart(k){ if (!TOURS[k]) return; TR.k = k; TR.i = 0; closeDrawer?.(
 function tourEnd(done){ $("#tr-ov")?.remove(); $("#tr-card")?.remove(); window.removeEventListener("resize", tourPlace);
   if (done && TR.k) { try { localStorage.setItem("tour-" + TR.k, "1"); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } if (S.me?.username !== "yousef") sb.rpc("staff_tour_done", { p_title:TOURS[TR.k].title }).then(({ error }) => { if (error) console.warn("staff_tour_done:", error.message); }); } /* JL-AUDIT-TOUR: الإدراج المباشر في notifications كان يُرفض دائمًا (403) */
   TR.k = null; }
-function tourEl(s){ if (!s.sel) return null; let e = [...document.querySelectorAll(s.sel)].find(x => x.offsetParent); if (e && s.up) e = e.closest(s.up) || e; return e || null; }
+function tourEl(s){ if (s.txt) { const e = [...document.querySelectorAll(s.sel)].find(x => x.offsetParent && x.textContent.includes(s.txt)); return e ? (s.up && e.closest(s.up)) || e : null; } if (!s.sel) return null; let e = [...document.querySelectorAll(s.sel)].find(x => x.offsetParent); if (e && s.up) e = e.closest(s.up) || e; return e || null; }
 async function tourShow(){ const T = TOURS[TR.k], s = T.steps[TR.i]; if (!s) return tourEnd(true);
   if (s.go && S.view !== s.go) { go(s.go); await new Promise(r => setTimeout(r, 350)); }
   if (s.tab && S.f.srtab !== s.tab) { S.f.srtab = s.tab; render(); await new Promise(r => setTimeout(r, 250)); }

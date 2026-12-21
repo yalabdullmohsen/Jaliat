@@ -68,10 +68,6 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-ks
   if (D.kprint !== undefined) return khOpenTablePdf(); });
 /* «البيانات الناقصة»: صف لكل مسجد جمعة ينقصه شيء، ويفتح «تعديل» نموذج الخطيب على الحقل الناقص */
 KH_REQ.forEach(c => { FX_K["kh_" + c] = { l:`${KH_L[c]} ناقص (خطب الجمعة)`, s:`${KH_L[c]} ناقص`, f:"k-" + c }; });
-const _fixRows197 = fixRows;
-fixRows = function(){ const out = _fixRows197();
-  for (const [id, k] of S.khatibs || []) { const m = khMiss(k); if (m.length) out.push({ kind:"kh", key:id, name:k.mosque || "مسجد جمعة بلا اسم", sub:["خطيب جمعة", k.label || k.comm, k.gov].filter(Boolean).join(" · "), k:m.map(c => "kh_" + c) }); }
-  return out; };
 document.addEventListener("click", ev => { const t = ev.target.closest('[data-fxe="kh"]'); if (!t) return; khForm(t.dataset.fxkey); fxFocus(t.dataset.fxf); });
 /* نوع الإشعار في إعدادات التنبيهات (يرسله الخادم عند ظهور نقص جديد) */
 NK.push(["kh_missing", "نقص جديد في بيانات جدول خطباء الجاليات"]);

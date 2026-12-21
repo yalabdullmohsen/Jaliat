@@ -39,8 +39,7 @@ const avExecChip = e => { if (e.grp !== "past") return ""; const x = actExec(e.i
   return x ? `<span class="chip ok av-x" title="${esc(avExecTxt(x))}">نُفّذ · ${x.n}</span>` : `<span class="av-nx" title="انتهى الموعد ولا يوجد مصدر يؤكد التنفيذ">لم يُؤكد التنفيذ</span>`; };
 
 /* ---------- الحالة المشتقة: المجموعة على كل نشاط ---------- */
-const _effAct219 = effAct;
-effAct = function(id, a){ const e = _effAct219(id, a); e.grp = actGroup(e.st); return e; };
+
 
 /* ---------- الفلترة: الافتراضي «الحالية والقادمة» ---------- */
 const _filterActs219 = filterActs;
@@ -85,10 +84,6 @@ actsTable = function(list, showComm){
 
 /* ---------- التقويم: المنتهية في أيامها الأصلية بتمييز واضح ---------- */
 const avBadge = e => e.grp === "past" ? `<span class="av-b">${esc(e.st === "مكتمل" ? "مكتمل" : "منتهٍ")}</span>${avExecChip(e)}` : "";
-const _actRow219 = actRow;
-actRow = function(e){ const h = _actRow219(e); if (e.grp !== "past") return h;
-  const i = h.lastIndexOf('<span class="chip'), j = h.lastIndexOf("</span>", i);
-  return (i < 0 || j < 0 ? h : h.slice(0, j) + `<span class="av-l">${avBadge(e)}</span>` + h.slice(j)).replace('<button class="li"', '<button class="li av-past"'); };
 const _vCal219 = vCal;
 vCal = function(){
   const h = _vCal219(), ft = S.f.caltype || "";

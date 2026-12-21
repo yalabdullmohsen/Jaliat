@@ -87,7 +87,7 @@ function pPick(L, title){ $("#p-act-pick")?.remove(); $("#p-act")?.closest(".fld
 const PPLAN = new Map();
 function pFillPlan(a, w){ if (!a) return; const m = mosBy[a.mosque]; const fake = { id:"", n:0, lect:a.lect, mosName:m ? "مسجد " + m.name : "", area:m?.area || "", gov:m?.gov || "", mosRaw:a.mosRaw, days:a.days || [], daily:a.daily, time:a.time, type:a.type, title:a.title, comm:a.comm, doc:docBy[w.no] ? w.no : "", notes:"" };
   pFill(fake); if (S.form) S.form.act = ""; const nt = $("#g-note") ? "g-note" : "p-note"; const x = $("#" + nt); if (x && !x.value) x.value = `كتاب ${w.no}`; }
-function pFind(v){ const val = String(v || "").trim(); if (!val) return;
+function pFindBase(v){ const val = String(v || "").trim(); if (!val) return;
   const byLabel = S.E.find(e => pActLabel(e) === val); if (byLabel) { $("#p-act-pick")?.remove(); return pFill(byLabel); }
   const n = val.match(/^#?(\d{1,4})$/); if (n) { const e = S.E.find(x => x.n === +n[1]); if (e) { $("#p-act-pick")?.remove(); return pFill(e); } }
   const no = pNo(val); if (!no) return;
@@ -154,8 +154,10 @@ function permitSince(){ const s = String(S.permitEpoch || "").slice(0, 10); retu
 function permitFresh(d){ return (d || "") >= permitSince(); }
 function permitDue(e, c){ const a = apprOf(e, c); return a.k === "ok" && permitFresh(a.date); }
 function permitNeeds(){ const since = permitSince(), has = new Set(S.permits.filter(p => !p.revoked).map(p => p.act_id).filter(Boolean)), gr = new Set((S.grants || []).filter(g => !g.permit_id).map(g => g.preset?.act_id).filter(Boolean)), c = apprCtx();
-  return S.E.filter(e => e.doc && !["ملغى", "مكتمل"].includes(e.status) && !has.has(e.id) && !S.pdone?.has(e.id)).map(e => ({ e, delegated:gr.has(e.id), ap:apprOf(e, c) }))
-    .filter(x => x.ap.k === "ok" && (x.ap.date || "") >= since && (!x.ap.end || x.ap.end >= TODAY)).sort((a, b) => (b.ap.date || "").localeCompare(a.ap.date || "")); }
+  const L = S.E.filter(e => e.doc && !["ملغى", "مكتمل"].includes(e.status) && !has.has(e.id) && !S.pdone?.has(e.id)).map(e => ({ e, delegated:gr.has(e.id), ap:apprOf(e, c) }))
+    .filter(x => x.ap.k === "ok" && (x.ap.date || "") >= since && (!x.ap.end || x.ap.end >= TODAY)).sort((a, b) => (b.ap.date || "").localeCompare(a.ap.date || ""));
+  const seen = new Set();
+  return L.filter(x => { if (crsCovered(x.e)) return false; const G = crsGroup(x.e); if (G.length < 2) return true; const k = G[0].id; if (seen.has(k)) return false; seen.add(k); return true; }); }
 /* أرقام منسقي الجالية: نسخ الرقم أو فتح المحادثة مباشرة في تطبيق واتساب */
 /* منسقو جالية النشاط: تطابق تام، وإلا فبالجالية الأساسية («الهندية – المليبارية» ← كل منسقي المليبارية ونوابهم) */
 function coFor(comm, acts){ const live = c => c.status !== "سابق" && c.phone, all = (S.coords || []).filter(live), cm = String(comm || "").trim();
@@ -205,8 +207,7 @@ vPermits = function(){ const h = _vPermits85(); if (!canPermit()) return h; cons
   return bar + `<div class="panel pt-p"><div class="panel-h"><h3>موافقات وصلت وتحتاج تصريح</h3><span class="s">مرتّبة: الدولة ← اللغة ← المنسق. البيانات تتعبّأ تلقائيًا، راجع وأصدر التصريح</span></div>${chips}${cards}${!L.length ? `<div class="empty">لا توجد تصاريح معلّقة ✓</div>` : ""}</div>`; };
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-ptab],[data-pcomm]"); if (!t) return; if (t.dataset.ptab) S.f.ptab = t.dataset.ptab; else S.f.pcomm = t.dataset.pcomm; render(); });
 /* confirmation that a permit was issued / sent: hides the approval from the list above (settings key pdone:<act id>) */
-const _loadPermits63 = loadPermits;
-loadPermits = async function(){ await _loadPermits63(); const { data, error } = await sb.from("settings").select("key,value").or("key.like.pdone:*,key.eq.permit_epoch"); if (!error) { S.permitEpoch = (data || []).find(r => r.key === "permit_epoch")?.value?.since || ""; S.pdone = new Map((data || []).filter(r => r.key.startsWith("pdone:")).map(r => [r.key.slice(6), r.value])); } };
+async function loadPermits(){ await loadPermitsBase(); const { data, error } = await sb.from("settings").select("key,value").or("key.like.pdone:*,key.eq.permit_epoch"); if (!error) { S.permitEpoch = (data || []).find(r => r.key === "permit_epoch")?.value?.since || ""; S.pdone = new Map((data || []).filter(r => r.key.startsWith("pdone:")).map(r => [r.key.slice(6), r.value])); } };
 function pDoneList(){ const L = [...(S.pdone || [])].sort((a, b) => (b[1].at || "").localeCompare(a[1].at || ""));
   return `<div class="pn-grid pn-dn">${L.map(([id, v]) => { const e = S.E.find(x => x.id === id), p = S.permits.find(x => x.act_id === id && !x.revoked), sent = v.st === "sent";
     return `<div class="pn-dr"><span class="pn-dw"><b>${esc(e?.lect || "نشاط محذوف أو غير موجود")}</b><span class="s">${esc([e?.mosName, e && daysText(e) !== "—" && daysText(e), e?.time].filter(Boolean).join(" · "))}</span></span>

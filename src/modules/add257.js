@@ -105,20 +105,8 @@ function pkgProbe(){
 }
 
 /* الخطب: المبالغ للمخولين فقط */
-const _srLoad257 = srLoad;
-srLoad = async function(){
-  const was = PKG.p09b; await _srLoad257();
-  if (!was && PKG.p09b && PKG.canAmt === null) await pkgProbe();   /* v260: اكتُشف 09b من القراءة نفسها ⇒ تُحسم صلاحية المبالغ قبل العرض */
-  SR.amtHidden = PKG.canAmt === false;
-  if (!PKG.p09b || SR.amtHidden) return;
-  const x = await rpcAll("sermon_amounts", "id");
-  if (x.error) { SR.amtHidden = true; return; }
-  const m = new Map((x.data || []).map(r => [r.id, r.amount]));
-  for (const r of SR.rows.values()) if (m.has(r.id)) r.amount = m.get(r.id);
-};
-const _srRateSave257 = srRateSave;
-srRateSave = async function(){
-  if (!PKG.p09b) return _srRateSave257();
+async function srRateSave(){
+  if (!PKG.p09b) return srRateSaveBase();
   const v = +$("#sr-rate").value; if (!(v >= 0)) return toast("أدخل قيمة صحيحة");
   const { error } = await setSave("sermon_rate", { kd:v }); if (error) return writeFail(error);
   SR.rate = v;
@@ -165,9 +153,8 @@ function pkgDeptPrompt(){
     <div class="jl-sw-b pkg-sw">${JL_SECS.map(c => `<button type="button" class="btn" data-jlsec="${esc(c)}">${esc(JL_NAMES[c])}</button>`).join("")}</div>`,
     `<button class="btn btn-ghost" data-close>إلغاء</button>`);
 }
-const _jlSwitch257 = jlSwitch;
-jlSwitch = async function(code){
-  if (!needsDeptChoice()) return _jlSwitch257(code);
+async function jlSwitch(code){
+  if (!needsDeptChoice()) return jlSwitchBase(code);
   const { error } = await sb.rpc("set_view_dept", { p:code });
   if (error) return toast("تعذّر التبديل: " + error.message);
   toast("جارٍ فتح قسم " + JL_NAMES[code] + "…"); location.hash = ""; location.reload();

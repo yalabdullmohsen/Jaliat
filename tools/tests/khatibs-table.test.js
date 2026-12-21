@@ -3,13 +3,16 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path");
 const ROOT = path.join(__dirname, "../..");
-const src = fs.readFileSync(path.join(ROOT, "src/modules/add197.js"), "utf8");
+const src197 = fs.readFileSync(path.join(ROOT, "src/modules/add197.js"), "utf8");
+/* fixRows صارت دالة واحدة في add191 (دُمج غلاف الخطباء فيها في D-02) */
+const a191 = fs.readFileSync(path.join(ROOT, "src/modules/add191.js"), "utf8");
+const src = a191.slice(a191.indexOf("function fixRows(){"), a191.indexOf("fixCount = ")) + "\n" + src197;
 const load = khatibs => {
   const S = { khatibs:new Map(Object.entries(khatibs)), f:{} }, FX_K = {}, NK = [];
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
-  const document = { addEventListener(){} }, fixRows = () => [{ kind:"act", k:["mos"] }];
-  return new Function("S", "FX_K", "NK", "esc", "document", "fixRows", "GOVS", src + "; return { khNorm, khQ, khHit, khHl, khMiss, khRows, KH_REQ, fixRows, FX_K, NK };")
-    (S, FX_K, NK, esc, document, fixRows, ["العاصمة", "حولي", "الفروانية", "الأحمدي", "الجهراء", "مبارك الكبير"]);
+  const document = { addEventListener(){} }, commNames = [], fxOpenAct = () => true;
+  return new Function("S", "FX_K", "NK", "esc", "document", "commNames", "fxOpenAct", "GOVS", src + "; return { khNorm, khQ, khHit, khHl, khMiss, khRows, KH_REQ, fixRows, FX_K, NK };")
+    (S, FX_K, NK, esc, document, commNames, fxOpenAct, ["العاصمة", "حولي", "الفروانية", "الأحمدي", "الجهراء", "مبارك الكبير"]);
 };
 const K = (o = {}) => ({ pri:"خطيب أ", pph:"5000 1111", pid:"200000000001", bak:"خطيب ب", bph:"60002222", bid:"200000000002", area:"منطقة", mosque:"مسجد", gov:"حولي", comm:"جالية", ...o });
 
@@ -57,8 +60,8 @@ test("كشف النقص والتصفية والعداد والفرز الافت�
 test("fixRows تضيف صفوف الخطباء الناقصة فيبقى العدد واحدًا في كل مكان", () => {
   const T = load({ a:K(), b:K({ pid:"" }) });
   const R = T.fixRows();
-  assert.equal(R.length, 2);
-  assert.deepEqual(R[1], { kind:"kh", key:"b", name:"مسجد", sub:"خطيب جمعة · جالية · حولي", k:["kh_pid"] });
+  assert.equal(R.length, 1);
+  assert.deepEqual(R[0], { kind:"kh", key:"b", name:"مسجد", sub:"خطيب جمعة · جالية · حولي", k:["kh_pid"] });
   assert.equal(T.FX_K.kh_pid.f, "k-pid");
   assert.ok(T.NK.some(([k]) => k === "kh_missing"));
 });

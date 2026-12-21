@@ -288,7 +288,8 @@ function rqActsRender(){
 function rqRead(){
   const v = id => $("#" + id)?.value.trim() || "";
   let start = v("rq-s"), end = v("rq-e"); if (start && end && end > addMonths(start, 6)) { end = addMonths(start, 6); toast("عُدّلت المدة إلى 6 أشهر"); }
-  return { org:v("rq-org"), comm:v("rq-comm"), coord:v("rq-coord"), phone:v("rq-phone"), date:v("rq-date"), subj:v("rq-subj"), doc:v("rq-doc"), start, end, notes:v("rq-notes"), status:v("rq-st") || "جديد" };
+  const f = { org:v("rq-org"), comm:v("rq-comm"), coord:v("rq-coord"), phone:v("rq-phone"), date:v("rq-date"), subj:v("rq-subj"), doc:v("rq-doc"), start, end, notes:v("rq-notes"), status:v("rq-st") || "جديد" };
+  const rv = $("#rq-reply"); if (rv) f.reply = rv.value.trim(); return f;
 }
 async function rqApprovalPolicy(r){
   const { data, error } = await sb.rpc("injaz_approval_policy");
@@ -472,6 +473,7 @@ var dailyDigest;
 const SR_API = window.SpeechRecognition || window.webkitSpeechRecognition;
 let VREC = null;
 function voiceStart(target){
+  if (!hasBridge() && $("#as-in")) { const i = $("#as-in"); if (!SR_API) return toast("الإدخال الصوتي غير مدعوم في هذا المتصفح"); const r = new SR_API(); r.lang = "ar-KW"; r.interimResults = true; r.onresult = ev => { i.value = [...ev.results].map(x => x[0].transcript).join(""); }; r.onend = () => { if (i.value.trim()) asAsk(i.value); }; r.start(); toast("تكلّم الآن…"); return; }
   if (!SR_API) return toast("المتصفح لا يدعم الإدخال الصوتي، استخدم Edge أو Chrome");
   if (VREC) { VREC.stop(); return; }
   const r = VREC = new SR_API(); r.lang = "ar-KW"; r.interimResults = true; r.continuous = false;
@@ -522,7 +524,7 @@ async function bkLoad(){ if (S.bkBusy) return; S.bkBusy = true; S.bkErr = "";
   if (S.view === "backups") render(); }
 async function bkGet(id){ const r = await sb.rpc("backup_get", { p_id:id ?? null }); if (!p0Missing(r.error)) return r;
   const q = sb.from("backups").select("*"); return id == null ? q.order("at", { ascending:false }).limit(1).single() : q.eq("id", id).single(); }
-function vBackups(){
+function vBackupsBase(){
   if (!S.bk) { bkLoad(); return `<div class="empty">جارٍ التحميل…</div>`; }
   return odCard() + `<div class="toolbar"><span class="count">نسخة احتياطية تلقائية كل ليلة الساعة 3:00 ص، وتُحفظ آخر 45 يومًا</span><button class="btn btn-primary" type="button" data-bknow>نسخة احتياطية الآن</button></div>
   ${S.bkErr ? `<div class="check warn"><b>${esc(S.bkErr)}</b></div>` : !S.bkCan ? `<div class="check"><b>تنزيل محتوى النسخ لمدير الإدارة العامة فقط</b><span>لأن النسخ تحوي بيانات شخصية؛ هنا حالتها وتواريخها.</span></div>` : ""}

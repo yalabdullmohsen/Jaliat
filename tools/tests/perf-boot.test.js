@@ -12,7 +12,7 @@ function sandbox(extra = {}){
 }
 
 test("طبقات clash المعروفة فقط (add76 وadd203 وadd236)؛ أي طبقة جديدة تراجع شرط «المسجد نفسه» في add236", () => {
-  const files = fs.readdirSync(MOD).filter(f => /^add\d+\.js$/.test(f) && /(^|[^.\w])clash\s*=\s*function/m.test(fs.readFileSync(path.join(MOD, f), "utf8")));
+  const files = fs.readdirSync(MOD).filter(f => /^add\d+\.js$/.test(f) && /(^|[^.\w])(clash\s*=\s*function|function clash(Base)?\s*\()/m.test(fs.readFileSync(path.join(MOD, f), "utf8")));
   assert.deepEqual(files.sort(), ["add203.js", "add236.js", "add76.js"]);
   assert.match(fs.readFileSync(path.join(MOD, "add76.js"), "utf8"), /if \(!a\.mosque \|\| a\.mosque !== b\.mosque\) return null;/);
 });

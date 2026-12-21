@@ -5,10 +5,10 @@ S.wq = []; S.wqSync = null; S.permits = []; S.pAssets = {}; S.grants = [];
 /* PERF31 (طلب يوسف 2026-11-29): كل الأعمدة عدا actions (نحو 30% من الحمولة)، فهي لا تُقرأ إلا في نافذة الكتاب (wqLinksBox)
    فتُجلب عند فتحه (wqForm أدناه). عمود جديد في watheqa_docs يُضاف هنا. والإعداد يُقرأ بالتوازي بدل انتظار الكتب. */
 const WQ_COLS = "id,no,subj,body,dir,doc_date,kind,parent,parent_by,refs,links,status,approval,act_ok,signer,to_whom,sender,synced_at,last_action,action_state,created,att_meta,att_text"; /* v201: المرفقات ونصها */
-async function loadWq(){ const [r, s] = await Promise.all([sbAll("watheqa_docs", { select:WQ_COLS, order:[["id", false]] }), sb.from("settings").select("value").eq("key", "watheqa_sync").maybeSingle()]);
+async function loadWqBase(){ const [r, s] = await Promise.all([sbAll("watheqa_docs", { select:WQ_COLS, order:[["id", false]] }), sb.from("settings").select("value").eq("key", "watheqa_sync").maybeSingle()]);
   if (!r.error) S.wq = r.data || []; S.wqSync = s.data?.value || null; }
 async function wqLoadActions(w){ if (!w || w.actions !== undefined) return false; const { data, error } = await sb.from("watheqa_docs").select("actions").eq("id", w.id).maybeSingle(); if (error) return false; w.actions = data ? data.actions : null; return true; }
-async function loadPermits(){ const { data, error } = await sbAll("permits", { order:[["issued_at", false]] }); if (!error) S.permits = data || []; let a = await sb.rpc("permit_assets_get"); if (p0Missing(a.error)) { const x = await sb.from("settings").select("value").eq("key", "permit_assets").maybeSingle(); a = { data:x.data?.value }; } S.pAssets = (!a.error && a.data) || {}; const g = await sbAll("permit_grants", { order:[["created_at", false]], max:500 }); if (!g.error) S.grants = g.data || []; }
+async function loadPermitsBase(){ const { data, error } = await sbAll("permits", { order:[["issued_at", false]] }); if (!error) S.permits = data || []; let a = await sb.rpc("permit_assets_get"); if (p0Missing(a.error)) { const x = await sb.from("settings").select("value").eq("key", "permit_assets").maybeSingle(); a = { data:x.data?.value }; } S.pAssets = (!a.error && a.data) || {}; const g = await sbAll("permit_grants", { order:[["created_at", false]], max:500 }); if (!g.error) S.grants = g.data || []; }
 let wqCh = null;
 function liveWq(){ if (wqCh) sb.removeChannel(wqCh); wqCh = sb.channel("wq").on("postgres_changes", { event:"*", schema:"public", table:"watheqa_docs" }, p => { if (p.new?.id) S.wq = [wqAttJoin(p.new), ...S.wq.filter(x => x.id !== p.new.id)]; if (S.view === "watheqa" && $("#drawer").hidden) render(); })
   .on("postgres_changes", { event:"*", schema:"public", table:"permits" }, p => { S.permits = p.eventType === "DELETE" ? S.permits.filter(x => x.id !== p.old?.id) : [p.new, ...S.permits.filter(x => x.id !== p.new.id)]; if (S.view === "permits" && $("#drawer").hidden) render(); })
@@ -154,7 +154,7 @@ function pmFit(el){ if (!el) return; const c = el.cloneNode(true); c.style.cssTe
   const h = Math.max(c.scrollHeight, c.getBoundingClientRect().height); c.remove(); el.style.removeProperty("zoom"); el.style.setProperty("--pmz", h > 1120 ? (1120 / h).toFixed(4) : "1"); }
 function fitPermit(){ const el = $("#permit-paper"); if (!el || el.closest("#permit-print")) return; const b = el.closest(".drawer-b") || el.parentElement, cs = getComputedStyle(b), w = b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 24; el.style.zoom = w > 0 ? Math.min(1, w / 794).toFixed(3) : 1; }
 window.addEventListener("resize", () => { try { fitPermit(); } catch (e) { logErr("add17:149", e); } });
-async function permitView(id){
+async function permitViewBase(id){
   const p = S.permits.find(x => x.id === id); if (!p) return toast("هذا التصريح غير متاح في القائمة الحالية");
   const d = p.data || {}, [st, c] = pStatus(p), url = VERIFY(`${p.id}.${p.code}`);
   const H = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn", { day:"numeric", month:"long", year:"numeric" });

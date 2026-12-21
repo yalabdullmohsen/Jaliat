@@ -166,15 +166,8 @@ function agtPathsHTML(){ const lic = CPM.st.lic || "", apiOk = /^مؤكد/.test(
       ${pk ? `<span class="agt-by">آخر تحديث: ${esc(fmtTime(pk.at))} · عدد الملفات: ${esc(String(pk.n))}${pk.acct ? ` · <span dir="ltr">${esc(pk.acct)}</span>` : ""}</span>` : `<span class="agt-by">لم تُرفع بعد من هذا المتصفح.</span>`}
       ${AGT.err ? `<span class="cpm-note">${esc(AGT.err)}</span>` : ""}
       <div class="agt-row"><button type="button" class="btn btn-primary" data-agkrun ${AGT.busy ? "disabled" : ""}>${AGT.busy ? "جارٍ الرفع…" : "تحديث حزمة معرفة الوكيل"}</button>${pk?.url ? `<button type="button" class="btn btn-ghost" data-agkurl>نسخ رابط المجلد</button>` : ""}<button type="button" class="btn btn-ghost" data-agkdl>تنزيل الحزمة</button></div></section>` : ""}`; }
-const _cpmStatusHTML255 = cpmStatusHTML;
-cpmStatusHTML = function(){ let h = _cpmStatusHTML255(); const mk = "<h4>حالة تكامل Copilot</h4>", k = h.indexOf(mk);
-  if (k >= 0) h = h.slice(0, k + mk.length) + agtPathsHTML() + h.slice(k + mk.length);
-  return h.replace("<b>موافقة مسؤول Entra</b>", "<b>موافقة مسؤول Entra (للمسار ب فقط، اختيارية)</b>"); };
 /* تعذّر Chat API (أذونات أو ترخيص أو معاينة غير مفعّلة) ⇒ التحول للمسار أ */
-const _cpmWhy255 = cpmWhy;
-cpmWhy = function(e){ const r = _cpmWhy255(e); if ([401, 403, 404].includes(e?.status) || e?.code === "noapp" || /موافقة مسؤول|ترخيص|غير مهيأ/.test(r)) AGT.apiFail = r; return r; };
-const _cpmProbe255 = cpmProbe;
-cpmProbe = async function(){ AGT.apiFail = ""; await agtCfg(true); return _cpmProbe255(); };
+function cpmWhy(e){ const r = cpmWhyBase(e); if ([401, 403, 404].includes(e?.status) || e?.code === "noapp" || /موافقة مسؤول|ترخيص|غير مهيأ/.test(r)) AGT.apiFail = r; return r; };
 
 /* ---------- جمع مصادر الحزمة (قراءة فقط بصلاحيات الموظف) ---------- */
 const AGT_TERMS = [["إنجاز", "نظام قسم الجاليات لإدارة الأنشطة والمعاملات والتصاريح والمراسلات"], ["الجالية", "مجتمع مقيمين بلغة مشتركة تُنظَّم له أنشطة دعوية وتعليمية"],

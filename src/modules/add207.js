@@ -98,16 +98,12 @@ function kdbMatch(p, q){ const t = kdbN(q).replace(/^(الشيخ|الدكتور|
   const hay = kdbN([p.name, p.cid, p.phone, ...p.comms, ...p.roles.map(r => r.mosque)].join(" ")), flat = hay.replace(/\s+/g, "");
   return t.every(w => hay.includes(w) || flat.includes(w.replace(/^ال/, "")) || flat.includes(w)); }
 /* تسجيل الخطب: «خطيب بديل» يُختار بالبحث */
-const _srPop207 = srPop;
-srPop = function(btn){ _srPop207(btn); const p = SR.pop; if (!p) return; const box = p.querySelector(".sr-other"); if (!box) return;
+function srPop(btn){ srPopBase(btn); const p = SR.pop; if (!p) return; const box = p.querySelector(".sr-other"); if (!box) return;
   if (!kdbOk()) { box.innerHTML = `<div class="s">جارٍ تحميل قاعدة الخطباء…</div>`; const key0 = p.dataset.key; Promise.all([RH.loaded ? 0 : rhLoad(), KS.loaded ? 0 : ksLoad()]).then(() => { if (SR.pop?.dataset.key === key0) srPop(btn); }); return; }
   const khId = p.dataset.key.split("|")[1], r = SR.rows.get(p.dataset.key);
   box.outerHTML = `<div class="sr-other kdb-box"><input class="f" id="sr-oq" placeholder="خطيب مؤقت: ابحث بالاسم أو الرقم المدني" autocomplete="off">${r?.who === "other" ? `<div class="s">الحالي: ${esc(r.name)}</div>` : ""}<div class="kdb-res" id="sr-ores">${kdbPick(khId, "", "data-srpk")}</div></div>`; };
 /* استبدال الخطيب: المقترحون مؤهلون فقط، والبديل الآخر بالبحث */
-const _ksCand207 = ksCandidates;
-ksCandidates = function(fri, id){ const ok = new Set(kdbEligible(id).map(p => fsName(p.name))); return _ksCand207(fri, id).filter(c => ok.has(fsName(c.name))); };
-const _ksForm207 = ksForm;
-ksForm = function(fri, id){ if (!kdbOk()) return void Promise.all([RH.loaded ? 0 : rhLoad(), KS.loaded ? 0 : ksLoad()]).then(() => ksForm(fri, id)); _ksForm207(fri, id); if (S.form?.kind !== "kswap") return;
+function ksForm(fri, id){ if (!kdbOk()) return void Promise.all([RH.loaded ? 0 : rhLoad(), KS.loaded ? 0 : ksLoad()]).then(() => ksForm(fri, id)); ksFormBase(fri, id); if (S.form?.kind !== "kswap") return;
   const cur = fsName(fsCell(fri, id, S.khatibs.get(id)).name || ""); S.form.kdbCur = cur;
   document.querySelectorAll(".drawer .empty, .drawer .s").forEach(e => { if (/أو اكتب الاسم/.test(e.textContent)) e.textContent = "لا بديل مقترح متاح في هذه الجمعة؛ ابحث عن خطيب مؤهل أدناه، أو أضفه في «قاعدة الخطباء»."; });
   const f = $("#ks-n")?.closest(".fld"); if (f) f.outerHTML = `<div class="fld"><label for="ks-q">أو ابحث عن خطيب مؤهل</label><input class="f" id="ks-q" placeholder="الاسم أو الرقم المدني" autocomplete="off"><div class="kdb-res" id="ks-res">${kdbPick(id, "", "data-kspk", cur)}</div></div>`;

@@ -138,7 +138,7 @@ async function cpmFetch(url, body, tk, signal){ const r = await fetch(url, { met
   if (!r.ok) { const t = await r.text().catch(() => ""); let d = {}; try { d = JSON.parse(t); } catch (_) { /* قيمة محفوظة تالفة: تبقى القيمة الافتراضية */ } const e = new Error(d?.error?.message || String(r.status)); e.status = r.status; e.code = d?.error?.code; throw e; }
   return r; }
 async function cpmConv(tk, signal){ if (CPM.conv) return CPM.conv; const r = await cpmFetch(CPM_G, {}, tk, signal); const d = await r.json(); CPM.conv = d.id; CPM.st.lic = "مؤكد: أُنشئت محادثة Copilot بحسابك"; return CPM.conv; }
-function cpmWhy(e){ const s = e?.status, c = String(e?.code || e?.errorCode || e?.message || "");
+function cpmWhyBase(e){ const s = e?.status, c = String(e?.code || e?.errorCode || e?.message || "");
   if (e?.name === "AbortError") return "أُوقف الرد";
   if (e?.code === "noapp") return "تطبيق Microsoft غير مهيأ في النظام";
   if (/consent|AADSTS65001|AADSTS90094|interaction_required|admin/i.test(c)) return "الأذونات تحتاج موافقة مسؤول Entra في الوزارة (مرة واحدة)";
@@ -231,7 +231,7 @@ function cpmChatHTML(){ const rec = cpmRecord(), sug = CPM_SUG[S.view] || CPM_SU
     <p class="ax-foot">يعمل عبر Copilot بحسابك في الوزارة. إجاباته للاطلاع فقط: لا يرسل ولا يعتمد ولا يعدّل شيئًا.</p>`; }
 function cpmStatusHTML(){ const st = CPM.st, have = new Set(st.scopes.map(s => s.toLowerCase())), L = cpmLogGet(), f = CPM.flag || {};
   const row = (k, v, cls) => `<dt>${k}</dt><dd${cls ? ` class="${cls}"` : ""}>${v}</dd>`;
-  return `<div class="cpm-bar"><button type="button" class="btn btn-ghost" data-cpmback>رجوع للمحادثة</button><button type="button" class="btn" data-cpmprobe>فحص الآن</button></div>
+  let h = `<div class="cpm-bar"><button type="button" class="btn btn-ghost" data-cpmback>رجوع للمحادثة</button><button type="button" class="btn" data-cpmprobe>فحص الآن</button></div>
     <section class="cpm-st"><h4>حالة تكامل Copilot</h4><dl>
       ${row("المصادقة", MS.account ? `متصل: <span dir="ltr">${esc(MS.account.username)}</span>` : "لم يُسجَّل الدخول بحساب الوزارة", MS.account ? "ok" : "warn")}
       ${row("الترخيص المكتشف", esc(st.lic || "لم يُفحص بعد (يُكتشف بإنشاء محادثة Copilot؛ يتطلب ترخيص Microsoft 365 Copilot لكل مستخدم)"), /^مؤكد/.test(st.lic) ? "ok" : "warn")}
@@ -242,7 +242,10 @@ function cpmStatusHTML(){ const st = CPM.st, have = new Set(st.scopes.map(s => s
     </dl>
     ${cpmGM() ? `<div class="cpm-gm"><b>لمدير الإدارة العامة</b><span>فعّل الإرسال فقط بعد التحقق من الترخيص والأذونات ونطاق اعتماد الوزارة. التغيير يُسجّل في سجل الإعدادات الحساسة.</span><button type="button" class="btn ${f.on ? "" : "btn-primary"}" data-cpmflag="${f.on ? 0 : 1}">${f.on ? "إيقاف إرسال البيانات" : "تفعيل إرسال البيانات المصرّحة"}</button></div>` : ""}
     <div class="cpm-gm"><b>موافقة مسؤول Entra</b><span>المتطلبات كاملة في docs/COPILOT-ADMIN-REQUEST.md. رابط الموافقة الإدارية جاهز للإرسال لتقنية المعلومات.</span><button type="button" class="btn btn-ghost" data-cpmconsent>نسخ رابط موافقة المسؤول</button></div>
-    <h4>آخر الاستخدامات (بلا محتوى)</h4>${L.length ? `<ul class="cpm-use">${L.slice(0, 8).map(x => `<li>${esc(fmtTime(x.at))} · ${esc(x.kind)} · ${esc(x.mode || "")}${x.chars ? ` · ${x.chars} حرف` : ""}${x.keys?.length ? " · " + esc(x.keys.map(k => CPM_LBL[k] || k).join("، ")) : ""}${x.ok === false ? " · تعذّر" : ""}</li>`).join("")}</ul>` : `<p class="ax-hint">لا استخدام بعد.</p>`}</section>`; }
+    <h4>آخر الاستخدامات (بلا محتوى)</h4>${L.length ? `<ul class="cpm-use">${L.slice(0, 8).map(x => `<li>${esc(fmtTime(x.at))} · ${esc(x.kind)} · ${esc(x.mode || "")}${x.chars ? ` · ${x.chars} حرف` : ""}${x.keys?.length ? " · " + esc(x.keys.map(k => CPM_LBL[k] || k).join("، ")) : ""}${x.ok === false ? " · تعذّر" : ""}</li>`).join("")}</ul>` : `<p class="ax-hint">لا استخدام بعد.</p>`}</section>`; const mk = "<h4>حالة تكامل Copilot</h4>", k = h.indexOf(mk);
+  if (k >= 0) h = h.slice(0, k + mk.length) + agtPathsHTML() + h.slice(k + mk.length);
+  return h.replace("<b>موافقة مسؤول Entra</b>", "<b>موافقة مسؤول Entra (للمسار ب فقط، اختيارية)</b>");
+}
 const cpmLogGet = () => S.me ? LS.get(cpmLogKey(), []) : [];
 function cpmTabs(){ return `<div class="cpm-tabs" role="tablist"><button type="button" role="tab" data-cpmtab="local" aria-selected="${CPM.tab !== "cp"}">المساعد المحلي</button><button type="button" role="tab" data-cpmtab="cp" aria-selected="${CPM.tab === "cp"}">${ei("spark")}Copilot</button></div>`; }
 function cpmPaintLog(){ const l = $("#cpm-log"), p = $("#ax-panel"); if (!l) return; l.innerHTML = CPM.chat.map(cpmMsg).join(""); if (p) p.scrollTop = p.scrollHeight; }
@@ -292,7 +295,7 @@ function cpmExport(){ if (!S.canWrite) return toast("التصدير غير مت�
 function cpmConsentUrl(){ const ru = new URL("auth.html", location.href).href;
   return `https://login.microsoftonline.com/${MS.tenant}/v2.0/adminconsent?client_id=${MS.clientId}&scope=${encodeURIComponent(CPM_SCOPES.map(x => "https://graph.microsoft.com/" + x).join(" "))}&redirect_uri=${encodeURIComponent(ru)}`; }
 /* فحص الحالة: توكن صامت ثم إنشاء محادثة (لا يرسل أي بيانات) */
-async function cpmProbe(){ CPM.st.err = ""; try { const tk = await cpmToken(false); CPM.conv = null; await cpmConv(tk); }
+async function cpmProbe(){ AGT.apiFail = ""; await agtCfg(true); CPM.st.err = ""; try { const tk = await cpmToken(false); CPM.conv = null; await cpmConv(tk); }
   catch (e) { CPM.st.err = cpmWhy(e); if (e.status) CPM.st.lic = "غير مؤكد: " + CPM.st.err; }
   await cpmFlag(true); cpmLog({ kind:"فحص الحالة", ok:!CPM.st.err }); cpmPaint(); }
 /* مرفقات OneDrive (بعد التفعيل فقط): روابط تُمرَّر لـ Copilot ليقرأها بصلاحية الموظف داخل Microsoft 365 */

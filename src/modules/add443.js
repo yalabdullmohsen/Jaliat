@@ -10,10 +10,9 @@ function appr443(w){ const top = w ? (wqParent(w) || w) : null; if (!top) return
   const ren = pNo(((`${top.subj || ""} ${top.body || ""}`).match(RN443) || [])[1]), old = ren ? docBy[ren] : null;
   const start = old?.end ? addDays(old.end, 1) : wqDate(k), comm = old?.comm || S.E.find(e => e.doc === ren)?.comm || "";
   return { w:top, k, ren, doc:{ no:top.no, date:wqDate(k), subj:`موافقة ${permitTopic(top.subj) || "درس ديني"}${comm ? "، " + commBase(comm) : ""}`, comm, start, end:addDays(addMonths(start, 6), -1), notes:`رد ${k.no}${ren ? "، تجديد " + ren : ""}` } }; }
-const _pFind443 = pFind;
-pFind = function(v){ const w = S.wq.find(x => x.no === pNo(v)), a = appr443(w);
+function pFind(v){ const w = S.wq.find(x => x.no === pNo(v)), a = appr443(w);
   if (a && !docBy[a.w.no]) { docBy[a.w.no] = a.doc; if (S.form) S.form.newDoc = a.doc; }   // مؤقت: derive() يعيد بناء docBy من «الموافقات»
-  return _pFind443.apply(this, arguments); };
+  return pFindBase.apply(this, arguments); };
 const _permitIssue443 = permitIssue;
 permitIssue = async function(){ const nd = S.form?.newDoc, n0 = S.permits.length, r = await _permitIssue443.apply(this, arguments);
   if (nd && S.permits.length > n0 && !S.docs.some(d => d.no === nd.no)) { const L = [...S.docs, nd];

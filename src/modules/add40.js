@@ -1,6 +1,6 @@
 /* ================= v42: «لوحتي»، every employee sees what is required of him, what remains and what he finished ================= */
 const monthNow = () => TODAY.slice(0, 7);
-function myWork(){ const me = S.me?.id; if (!me) return null;
+function myWorkBase(){ const me = S.me?.id; if (!me) return null;
   const T = S.tasks.filter(t => t.assignee === me), open = T.filter(t => TK_OPEN.includes(t.status));
   const lateT = open.filter(t => t.due && t.due < TODAY), today = open.filter(t => t.due === TODAY), newT = open.filter(t => !t.seen_at || t.status === "جديدة");
   const waitMgr = open.filter(t => t.waiting === "mgr"), later = open.filter(t => !lateT.includes(t) && !today.includes(t));

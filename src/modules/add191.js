@@ -18,6 +18,7 @@ function fixRows(){ const out = [], pend = new Set((S.comms || []).filter(c => c
     const k = [!d ? "phone" : d.length < 8 && "phoneb", !c.comm ? "ccomm" : !commNames.includes(c.comm) && "cunreg"].filter(Boolean);
     if (k.length) out.push({ kind:"co", key:i, name:c.name || "منسق بلا اسم", sub:["منسق", c.comm].filter(Boolean).join(" · "), k }); });
   for (const c of commNames) if (!pend.has(c) && !live.some(k => k.comm === c && String(k.phone || "").replace(/\D/g, "").length >= 8)) out.push({ kind:"comm", key:c, name:c, sub:"جالية", k:["nocoord"] });
+  for (const [id, k] of S.khatibs || []) { const m = khMiss(k); if (m.length) out.push({ kind:"kh", key:id, name:k.mosque || "مسجد جمعة بلا اسم", sub:["خطيب جمعة", k.label || k.comm, k.gov].filter(Boolean).join(" · "), k:m.map(c => "kh_" + c) }); }
   return out; }
 fixCount = () => fixRows().length;
 vFix = function(){

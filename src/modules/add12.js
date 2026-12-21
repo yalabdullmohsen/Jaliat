@@ -63,7 +63,7 @@ function vHalls(){
 }
 
 /* ---------- form ---------- */
-function bkForm(id, preset){
+function bkFormBase(id, preset){
   if (!id && bkPaused(preset?.hall)) return toast(BK_PAUSE);
   const b = id ? S.bks.find(x => x.id === id) : null; const d = { ...(b?.data || {}), ...(preset?.data || {}) };
   const v = { hall:b?.hall || preset?.hall || HALLS[0].id, day:b?.day || preset?.day || TODAY, t_from:(b?.t_from || preset?.t_from || "18:00").slice(0, 5), t_to:(b?.t_to || preset?.t_to || "20:00").slice(0, 5), status:b?.status || "مؤكد" };

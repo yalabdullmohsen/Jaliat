@@ -49,11 +49,14 @@ function msErr(e){
   return { t:"تعذّر الاتصال بـ Copilot: " + m.slice(0, 180) };
 }
 function msMsg(m, i){
-  if (m.role === "user") return `<div class="msg u"><span class="av">${esc((S.me?.name || "أ").trim().charAt(0))}</span><div class="bub">${esc(m.text).replace(/\n/g, "<br>")}</div></div>`;
+  let h;
+  if (m.role === "user") h = `<div class="msg u"><span class="av">${esc((S.me?.name || "أ").trim().charAt(0))}</span><div class="bub">${esc(m.text).replace(/\n/g, "<br>")}</div></div>`;
+  else {
   const refs = (m.refs || []).slice(0, 8);
-  return `<div class="msg a"><span class="av">${icon("i-spark", 20)}</span><div class="bub">${m.err ? `<span class="err">${esc(m.text)}</span>` : md(String(m.text).replace(/<\/?(Event|File|Person|Email|Chat|Message)[^>]*>/g, ""))}
+  h = `<div class="msg a"><span class="av">${icon("i-spark", 20)}</span><div class="bub">${m.err ? `<span class="err">${esc(m.text)}</span>` : md(String(m.text).replace(/<\/?(Event|File|Person|Email|Chat|Message)[^>]*>/g, ""))}
     ${refs.length ? `<div class="cp-refs">${refs.map(r => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${icon("i-doc", 13)} ${esc(r.title || "مصدر")}</a>`).join("")}</div>` : ""}
-    ${m.err ? "" : `<div class="tools"><button type="button" data-mscopy="${i}">نسخ</button></div>`}</div></div>`;
+    ${m.err ? "" : `<div class="tools"><button type="button" data-mscopy="${i}">نسخ</button></div>`}</div></div>`; }
+  if (m.full) h = h.replace(/<\/div><\/div>$/, `<div class="tools"><button type="button" data-mscf="${i}">نسخ السؤال مع البيانات</button></div></div></div>`); return h;
 }
 function vCopilotMS(){
   const signed = !!MS.account;
@@ -82,6 +85,7 @@ async function msSignIn(){
   cpPanelFill();
 }
 async function msSend(q){
+  { const a = String(q || "").includes('"op"') ? findActions(String(q)) : []; if (a.length) { const i = $("#ms-in-q"); if (i) i.value = ""; CPX.list = a.map(x => ({ a:x })); cpxRender(); return toast(`وصلت ${a.length} أوامر من رد Copilot، راجعها ثم اضغط «تنفيذ»`); } }
   q = String(q || "").trim(); if (!q || MS.busy) return;
   const log = $("#ms-log"); if (!log) return;
   if (!MS.chat.length) log.innerHTML = "";

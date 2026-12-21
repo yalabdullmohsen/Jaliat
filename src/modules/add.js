@@ -137,7 +137,7 @@ function sortList(list){
   return [...list].sort((a, b) => { const x = f(a), y = f(b); if (emp(x) !== emp(y)) return emp(x) ? 1 : -1; const r = typeof x === "number" ? x - y : String(x).localeCompare(String(y), "ar"); return s.asc ? r : -r; });
 }
 const thS = (k, l) => `<th data-sort="${k}" class="${S.sort.k === k ? "on" + (S.sort.asc ? " asc" : "") : ""}">${l}</th>`;
-function actsTable(list, showComm = true){
+function actsTableBase(list, showComm = true){
   if (!list.length) return `<div class="empty">لا توجد أنشطة مطابقة</div>`;
   list = sortList(list);
   return `<div class="table-wrap"><table class="cardify"><thead><tr>${thS("n", "#")}${thS("type", "النوع")}${showComm ? thS("comm", "الجالية") : ""}${thS("mos", "المسجد")}${thS("day", "اليوم والوقت")}${thS("lect", "المحاضر")}${thS("start", "الفترة")}${thS("st", "الحالة / آخر تعديل")}<th></th></tr></thead><tbody>
@@ -148,7 +148,7 @@ function actsTable(list, showComm = true){
     <td>${hasBad(e) ? `<span class="flag" title="${esc(e.issues.filter(i => i.lv === "bad").map(i => i.t).join(" | "))}">!</span>` : ""}</td></tr>`; }).join("")}
   </tbody></table></div>`;
 }
-function vActs(){
+function vActsBase(){
   const f = S.f; const list = filterActs(S.E, f);
   const any = ["q", "type", "comm", "gov", "day", "st"].some(k => k === "st" ? f.st !== undefined && f.st !== "active" : f[k]);
   return `<div class="toolbar">
@@ -320,27 +320,6 @@ document.addEventListener("keydown", ev => {
 /* ---------- assistant ---------- */
 S.chat = [];
 S.ai = { status:null, busy:false };
-function aiContext(){
-  const L = [], cl = x => String(x ?? "").replace(/\s+/g, " ").trim();
-  const td = dOf(TODAY);
-  L.push(`اليوم: ${DAYS[td.getDay()]} ${fmt(TODAY)} م، ${hijri(td)}. أسبوع العمل يبدأ السبت.`);
-  L.push(`الأنواع: ${TYPES.join("، ")}. الحالات المحسوبة تلقائيًا: جارٍ، ينتهي قريباً (خلال ${arCount(WARN_DAYS, "يوم", { acc:1 })})، قادم، منتهٍ، بلا تاريخ، مكتمل، مؤجل، ملغى.`);
-  L.push(`\n## الأنشطة (${S.E.length})، الرقم | النوع | الجالية | المسجد، المنطقة، المحافظة | الأيام | الوقت | المحاضر | من | إلى | الحالة | الوثيقة | العنوان | يتعارض مع | ملاحظات`);
-  for (const e of S.E) L.push([`#${e.n}`, e.type, e.comm, [e.mosName, e.area, e.gov].filter(Boolean).join("، "), daysText(e), e.time, e.lect, fmt(e.start), fmt(e.end), e.st, e.doc, e.title, e.cf.map(c => "#" + c.o.n).join("،"), cl(e.notes).slice(0, 160)].map(cl).join(" | "));
-  L.push(`\n## خطباء الجمعة (${S.khatibs.size})، المسجد | المنطقة | المحافظة | الجالية | الخطيب الأساسي | هاتفه | الخطيب الاحتياط | هاتفه | ملاحظات`);
-  for (const k of [...S.khatibs.values()].sort((a, b) => (a.n || 0) - (b.n || 0))) L.push([k.mosque, k.area, k.gov, k.label || k.comm, k.pri, k.pph, k.bak, k.bph, k.note].map(cl).join(" | "));
-  L.push(`\n## الوثائق والموافقات (${S.docs.length})، الرقم | الموضوع | الجالية | من | إلى | ملاحظات`);
-  for (const d of S.docs) L.push([d.no, d.subj, d.comm, fmt(d.start), fmt(d.end), d.notes].map(cl).join(" | "));
-  L.push(`\n## المنسقون، الاسم | الصفة | الجالية | اللغة | الهاتف | الحالة`);
-  for (const c of S.coords) L.push([c.name, c.role, c.comm, c.lang, c.phone, c.status].map(cl).join(" | "));
-  L.push(`\n## الجاليات (${S.comms.length}): ${commNames.join("، ")}`);
-  L.push(`\n## المساجد المسجلة (${S.mosques.length})، المسجد | المنطقة | المحافظة`);
-  for (const m of S.mosques) L.push(["مسجد " + m.name, m.area, m.gov].map(cl).join(" | "));
-  L.push(`\n## الملاحظات، التاريخ | العنوان | الأولوية | الحالة | الجالية | التفاصيل`);
-  for (const n of S.notes.values()) L.push([fmt(n.date), n.title, n.prio, n.status, n.comm, cl(n.body).slice(0, 300)].map(cl).join(" | "));
-  L.push(`\n## المستخدمون: ${S.profiles.map(p => [p.name, p.title].filter(Boolean).join("، ")).join("، ")}. المتصلون الآن: ${S.online.map(whoName).join("، ") || "—"}`);
-  return L.join("\n");
-}
 function mdInline(s){
   return s.replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,،]|$)/g, "$1<i>$2</i>")
     .replace(/#(\d{1,4})\b/g, (m, n) => { const e = S.E.find(x => String(x.n) === n); return e ? `<a href="#" dir="ltr" data-open="act:${esc(e.id)}">#${n}</a>` : m; });

@@ -6,7 +6,7 @@ const audOf = a => { if (AUD.includes(a?.aud)) return a.aud;
   if (/رجال/.test(t) && /نساء|نسائ|سيدات/.test(t)) return "الجميع";
   return /نساء|نسائ|سيدات/.test(t) ? "نساء" : "رجال"; };
 const monthWeek = r => r && r !== "weekly" ? r : "";
-clash = function(a, b){
+function clashBase(a, b){
   if (!a.live || !b.live || !a.sl || !b.sl) return null;
   if (a.start > b.end || b.start > a.end) return null;
   if (!a.days.some(d => b.days.includes(d))) return null;

@@ -81,5 +81,3 @@ document.addEventListener("click", async ev => {
   if (D.aspaste !== undefined) { let txt = ""; try { txt = await navigator.clipboard.readText(); } catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ } if (!txt) { txt = prompt("الصق رد Copilot هنا") || ""; } const acts = findActions(txt); if (!acts.length) return toast("لا توجد أوامر تعديل في الرد، إجابة Copilot للعرض فقط"); CPX.list = acts.map(a => ({ a })); cpxRender(); $("#cpx")?.scrollIntoView({ behavior:"smooth", block:"center" }); }
 });
 /* voice → assistant input when no bridge */
-const _voiceStart16 = voiceStart;
-voiceStart = function(target){ if (!hasBridge() && $("#as-in")) { const i = $("#as-in"); if (!SR_API) return toast("الإدخال الصوتي غير مدعوم في هذا المتصفح"); const r = new SR_API(); r.lang = "ar-KW"; r.interimResults = true; r.onresult = ev => { i.value = [...ev.results].map(x => x[0].transcript).join(""); }; r.onend = () => { if (i.value.trim()) asAsk(i.value); }; r.start(); toast("تكلّم الآن…"); return; } return _voiceStart16(target); };

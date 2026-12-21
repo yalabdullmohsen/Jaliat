@@ -179,8 +179,7 @@ function pcRdInfo(r){ const m = procFromRadar(r), st = m ? procState(m.kind, m.e
 function pcRdGo(r){ const m = procFromRadar(r), st = m ? procState(m.kind, m.ent) : null;
   if (st && st.cur && st.cur.open) return pcGo(st.cur.open); return rdOpen(r); }
 /* البطاقة: زر واحد «انتقل للمعالجة» بدل «معالجة/عرض»، وسطر الخطوة والمسؤول فوق الإجراء */
-const _rd2Card238 = rd2Card;
-rd2Card = function(r){ const h = _rd2Card238(r); if (r.kind === "booking_stale") return h;
+function rd2Card(r){ const h = rd2CardBase(r); if (r.kind === "booking_stale") return h;
   const k = esc(rdKey(r)), I = pcRdInfo(r);
   /* البطاقة تعرض اسم المسؤول في تفاصيلها إن وُجد، فالسطر يضيف دور الخطوة فقط بلا تكرار */
   const line = I.cur ? `<div class="pc-rd"><span>الخطوة: <b>${esc(I.cur.name)}</b>${I.cur.late ? ` · <b class="pc-late">${esc(slaLate(I.cur.sla || { kind: I.cur.op ? "" : "رسمية" }, I.cur.lateDays))}</b>` : ""}</span><span>${I.name ? "الدور" : "المسؤول"}: <b>${esc(I.cur.role)}</b></span></div>` : "";

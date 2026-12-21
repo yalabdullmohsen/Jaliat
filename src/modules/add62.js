@@ -19,8 +19,7 @@ function wqDocBox(o, title, open){ if (!o) return "";
     <div class="wqp-m"><b>${esc(o.subj || "")}</b><span class="s">${wqDir(o) === "out" ? "إلى" : "من"}: ${esc(wqClean(wqDir(o) === "out" ? o.to_whom : (wqFrom(o) || o.sender || "")) || "—")}</span></div>
     <div class="q-body">${esc(o.body || "لا يوجد نص").replace(/\n/g, "<br>")}</div></details>`; }
 /* activities come from the original letter when the approval has no table; the approval number stays the reference */
-const _wqPlan82 = wqPlan;
-wqPlan = function(w){ const P = _wqPlan82(w); const p = wqParent(w); if (!p) return P; const Q = _wqPlan82(p);
+function wqPlan(w){ const P = wqPlanBase(w); const p = wqParent(w); if (!p) return P; const Q = wqPlanBase(p);
   if (Q.acts.length > P.acts.length) { P.acts = Q.acts; P.from = p.no; } if (!P.comm) P.comm = Q.comm; return P; };
 const _wqApprove82 = wqApprove;
 wqApprove = function(id){ _wqApprove82(id); const P = S.form?.plan; if (P?.from) $(".drawer-b .rq-sec b")?.insertAdjacentHTML("afterend", `<span class="chip gold">الأوقات والمساجد من الكتاب الأصلي ${esc(P.from)}</span>`); };

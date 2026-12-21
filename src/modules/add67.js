@@ -6,8 +6,6 @@ async function rnLoad(){ if (S.wqOutR || S.wqOutRBusy) return; S.wqOutRBusy = tr
 
 var rnStrip;
 /* بطاقات التذكير: مسار التجديد تحت العنوان */
-const _rtCard97 = rtCard;
-rtCard = function(kind, x){ const h = _rtCard97(kind, x); if (kind === "update" || !x.d) return h; if (!S.wqOutR) rnLoad(); return h.replace(/(<div class="rt-t">.*?<\/div>)/s, `$1${rnStrip(x.d.no)}`); };
 /* صفحة الوثائق: عمود «التجديد» للموافقات القريبة من الانتهاء أو المنتهية */
 const _vDocs97 = vDocs;
 vDocs = function(){ let h = _vDocs97(); if (!S.wqOutR) rnLoad(); const live = d => d.end && diffDays(TODAY, d.end) <= WARN_DAYS && diffDays(TODAY, d.end) >= -90;

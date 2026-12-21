@@ -109,5 +109,4 @@ async function xpExport(kind, ym, label, scope, orig){
   await xpWrap(orig); toast("صُدّرت مسودة موسومة «غير معتمدة» وسُجّل السبب باسمك"); }
 const _rhXls253 = rhXls;
 rhXls = function(){ return xpExport("rh", RH.m, "كشوف البنوك المعتمدة", "rh", _rhXls253); };
-const _srXls253 = srXls;
-srXls = function(){ const [y, m] = srMonth(); return xpExport("sr", ymOf(y, m), "كشف المكافآت", "sr", _srXls253); };
+function srXls(){ const [y, m] = srMonth(); return xpExport("sr", ymOf(y, m), "كشف المكافآت", "sr", srXlsBase); };

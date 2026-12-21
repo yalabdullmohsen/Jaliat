@@ -6,8 +6,7 @@ const monthPermits = () => (S.permits || []).filter(p => !p.revoked && (p.issued
 const permLine = p => [p.no ? `تصريح ${p.no}` : "تصريح", p.data?.sheikh, p.data?.mosque ? "مسجد " + String(p.data.mosque).replace(/^مسجد\s+/, "") : ""].filter(Boolean).join(" · ");
 
 /* 1) «أنجزته هذا الشهر» يشمل التصاريح التي أصدرها الموظف نفسه (كان يعدّ المهام فقط)، وكل تصريح يُنسب لمُصدِره (issued_by) */
-const _myWork87 = myWork;
-myWork = function(){ const W = _myWork87(); if (!W) return W; const me = S.me.id, M = monthPermits();
+function myWork(){ const W = myWorkBase(); if (!W) return W; const me = S.me.id, M = monthPermits();
   const mine = M.filter(p => p.issued_by === me), others = M.filter(p => p.issued_by && p.issued_by !== me);
   const ref = s => s.replace(/^م-(\d+)/, (_, n) => taskRef(n)).replace(/(\d{2})\/(\d{2})\/(\d{4})/g, (_, d, m, y) => dAr(`${y}-${m}-${d}`));
   W.now = W.now.map(x => x.a === 'data-go="watheqa"' ? wqNowItem() : { ...x, s:ref(x.s) }).filter(Boolean);
@@ -73,9 +72,12 @@ hookOn("priorities", P0 => { return P0.map(p => p.act?.l === "عرض الحل" ?
 
 /* 4-هـ) «أنشطة اليوم»: «· المنطقة» تلتصق باسم المسجد فلا تبقى النقطة وحدها في سطر */
 actRow = function(e){
-  return `<button class="li" data-open="act:${esc(e.id)}"><span class="time">${esc(e.time || "—")}</span>
+  const h = `<button class="li" data-open="act:${esc(e.id)}"><span class="time">${esc(e.time || "—")}</span>
     <span class="li-m"><span class="t">${esc(e.mosName || "مسجد غير محدد")}</span>${e.area ? `<span class="s nw"> · ${esc(e.area)}</span>` : ""}<br><span class="s">${esc(e.comm || "جالية غير محددة")}${e.lect ? " · " + esc(e.lect) : ""}</span></span>
-    ${typeChip(e.type)}</button>`; };
+    ${typeChip(e.type)}</button>`;
+  if (e.grp !== "past") return h;
+  const i = h.lastIndexOf('<span class="chip'), j = h.lastIndexOf("</span>", i);
+  return (i < 0 || j < 0 ? h : h.slice(0, j) + `<span class="av-l">${avBadge(e)}</span>` + h.slice(j)).replace('<button class="li"', '<button class="li av-past"'); };
 
 /* 4-أ،ب،ج) «الأيام السبعة القادمة»: العنوان سطر واحد، والبطاقات كاملة، والتاريخ والعدد مفهومان */
 const _vHome87 = vHome;

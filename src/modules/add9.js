@@ -7,10 +7,18 @@ const MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "ماي�
 function srMonth(){ if (SR.y === null) { const t = dOf(TODAY); SR.y = t.getFullYear(); SR.m = t.getMonth(); } return [SR.y, SR.m]; }
 function fridays(y, m){ const out = []; const d = new Date(y, m, 1); while (d.getMonth() === m) { if (d.getDay() === 5) out.push(isoOf(d)); d.setDate(d.getDate() + 1); } return out; }
 async function srLoad(){
+  const was = PKG.p09b;
   const [a, b] = await Promise.all([sbAll("sermons"), sb.from("settings").select("*").eq("key", "sermon_rate").maybeSingle()]);
   if (!a.error) { SR.rows.clear(); (a.data || []).forEach(r => SR.rows.set(r.fri + "|" + r.kh_id, r)); }
   if (!b.error && b.data) SR.rate = +b.data.value?.kd || 0;
   SR.loaded = true;
+  if (!was && PKG.p09b && PKG.canAmt === null) await pkgProbe();   /* v260: اكتُشف 09b من القراءة نفسها ⇒ تُحسم صلاحية المبالغ قبل العرض */
+  SR.amtHidden = PKG.canAmt === false;
+  if (!PKG.p09b || SR.amtHidden) return;
+  const x = await rpcAll("sermon_amounts", "id");
+  if (x.error) { SR.amtHidden = true; return; }
+  const m = new Map((x.data || []).map(r => [r.id, r.amount]));
+  for (const r of SR.rows.values()) if (m.has(r.id)) r.amount = m.get(r.id);
 }
 let srCh = null;
 function srLive(){
@@ -259,7 +267,7 @@ async function srSet(key, who, other){
   if (error) return writeFail(error);
   SR.rows.set(key, data || row); render();
 }
-function srPop(btn){
+function srPopBase(btn){
   srPopClose();
   const key = btn.dataset.src, [fri, id] = key.split("|"); const r = SR.rows.get(key); const k = S.khatibs.get(id) || {};
   const sub = srApprovedSub(key);
@@ -292,7 +300,7 @@ function srRate(){
     <label class="pv-t"><input type="checkbox" id="sr-apply"> طبّقها أيضًا على كل خطب الشهر المعروض</label>`,
     `<button class="btn btn-primary" data-srratesave>حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>`);
 }
-async function srRateSave(){
+async function srRateSaveBase(){
   const v = +$("#sr-rate").value; if (!(v >= 0)) return toast("أدخل قيمة صحيحة");
   const { error } = await setSave("sermon_rate", { kd:v }); if (error) return writeFail(error);
   SR.rate = v;

@@ -19,9 +19,6 @@ async function rq2Done(via){ const r = S.reqs.find(x => x.id === S.form?.id); if
 /* زر «تم الإبلاغ» يظهر واضحًا بعد فتح واتساب */
 function ntShowDone(b){ if (!b) return; b.hidden = false; b.classList.add("nt-pulse"); b.scrollIntoView({ block:"center", behavior:"smooth" }); }
 /* 2) رد وثيقة داخل الكتاب: بعد الإبلاغ يختفي الصندوق كله */
-const _wqNotifyBox329 = wqNotifyBox;
-wqNotifyBox = function(w){ if (S.wqn.has(w.id)) return ""; return _wqNotifyBox329(w)
-  .replace(/<button type="button" class="btn" data-wnmark="([^"]+)">✓ تم الإبلاغ \(أعلّمها أنا\)<\/button>/, `<button type="button" class="btn btn-primary nt-done" data-wnmark="$1">✓ تم الإبلاغ</button>`); };
 /* 3) «المطلوب منك الآن»: بعد «أبلغ المنسق» يحل محله «✓ تم الإبلاغ»، والضغط عليه يُخفي الكتاب من القائمة */
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-wnq],[data-wnsend],[data-rq2wa],[data-rq2done]"); if (!t) return; const D = t.dataset;
   if (D.rq2wa !== undefined) return rq2Wa();

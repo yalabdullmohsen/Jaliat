@@ -7,9 +7,13 @@ const FS = { fri:null, month:false };
 const fsFris = () => { const out = [], d = dOf(TODAY); while (d.getDay() !== 5) d.setDate(d.getDate() + 1); for (let i = 0; i < 6; i++) { out.push(isoOf(d)); d.setDate(d.getDate() + 7); } return out; };
 const fsName = s => nkey(String(s || "").replace(/^(الشيخ|الأخ|د\.?)\s+/, "")).replace(/\s+/g, " ").trim();
 /* الخطيب في جمعة معيّنة: المسجَّل في سجل الخطب إن وُجد، وإلا الأساسي (مخطَّط) */
-function fsCell(fri, id, k){ const r = SR.rows.get(fri + "|" + id);
-  if (r) return { name:r.who === "none" ? "" : (r.name || (r.who === "bak" ? k.bak : k.pri) || ""), st:r.who === "none" ? "none" : "ok", who:r.who };
-  return { name:k.pri || "", st:k.pri ? "plan" : "gap", who:"pri" }; }
+function fsCell(fri, id, k){ const r = SR.rows.get(fri + "|" + id), sw = KS.swaps.get(fri + "|" + id);
+  let c;
+  if (r) c = { name:r.who === "none" ? "" : (r.name || (r.who === "bak" ? k.bak : k.pri) || ""), st:r.who === "none" ? "none" : "ok", who:r.who };
+  else c = { name:k.pri || "", st:k.pri ? "plan" : "gap", who:"pri" };
+  if (sw && !SR.rows.has(fri + "|" + id)) c = sw.sub_name ? { name:sw.sub_name, st:"swap", who:"other", sw } : { name:"", st:"gap", who:"none", sw };
+  if (c.st !== "plan" && c.st !== "gap") return c;
+  const t = ktActive(id, fri); return t ? { name:t.name, st:"temp", who:"other", kt:t } : c; }
 const FS_ST = { ok:["مؤكد (مسجّل)", "ok"], plan:["بانتظار التأكيد", "gold"], gap:["بلا خطيب", "bad"], none:["لم تُلقَ", "bad"], dup:["خطيب على مسجدين", "bad"] };
 function fsRows(fri){ const f = S.f, q = nkey(f.fsq || "");
   const L = [...S.khatibs.entries()].map(([id, k]) => ({ id, k, c:fsCell(fri, id, k) }));

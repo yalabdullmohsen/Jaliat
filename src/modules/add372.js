@@ -15,7 +15,3 @@ function rq372Chg(r){ if (r.data?.kind !== "تحديث بيانات") return "";
   if (c.mode === "old") F = (r.data?.team || []).filter(m => m && m.name).map(m => [m.role || "عضو", [m.name, m.phone, m.email].filter(Boolean).join("، ")]);
   const body = F.length ? rq5Dl(F) : `<p class="s">${esc(c.mode === "old" ? "لا بيانات مرسلة" : "لا فرق عن البيانات المسجّلة")}</p>`;
   return `<section class="rk-a"><h4>${esc(t + at)}</h4>` + body + (c.mode === "old" ? `<p class="s">${esc("اعتُمد قبل بدء تسجيل التغييرات، فلا يُعرف ما كان قبله")}</p>` : "") + `</section>`; }
-const _rq372F = rq5Facts;
-rq5Facts = function(r){ const h = _rq372F(r), dc = rq372Dec(r), row = dc ? `<div><dt>${esc("القرار")}</dt><dd><bdi>${esc(dc)}</bdi></dd></div>` : "";
-  const base = !row ? h : h ? h.replace(`<dl class="rk-dl">`, `<dl class="rk-dl">` + row) : `<section class="rk-a"><h4>${esc("المتابعة")}</h4><dl class="rk-dl">` + row + `</dl></section>`;
-  return base + rq372Chg(r); };

@@ -24,9 +24,6 @@ function no351Btn(nav){ let b = nav.querySelector(":scope > .no351-b"); if (!b) 
   if (nav.lastElementChild !== b) nav.appendChild(b); }
 
 /* التحميل: النسخة المحلية فورًا، ثم المحفوظ في الحساب */
-const _loadPrefs351 = loadPrefs;
-loadPrefs = async function(){ await _loadPrefs351.apply(this, arguments); const c = no351Clean(S.prefs?.nav);
-  if (JSON.stringify(c) !== JSON.stringify(NO351.cfg)) { no351Set(c); no351Apply(); } if (c) LS.set(no351Key(), c); else { try { localStorage.removeItem(no351Key()); } catch (_) { /* بلا تخزين محلي */ } } };
 const _start351 = start;
 start = async function(session){ try { const id = session?.user?.id; if (id) no351Set(LS.get("navord:" + id, null)); } catch (e) { logErr("add351:boot", e); } return _start351.apply(this, arguments); };
 

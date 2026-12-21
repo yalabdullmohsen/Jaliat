@@ -13,8 +13,6 @@ const ktState = t => t.d_to < TODAY ? ["انتهت", ""] : t.d_from > TODAY ? ["
 
 /* جدول الجمعة: داخل الفترة يظهر الخطيب المؤقت */
 FS_ST.temp = ["خطيب مؤقت", "t1"];
-const _fsCell208 = fsCell;
-fsCell = function(fri, id, k){ const c = _fsCell208(fri, id, k); if (c.st !== "plan" && c.st !== "gap") return c; const t = ktActive(id, fri); return t ? { name:t.name, st:"temp", who:"other", kt:t } : c; };
 
 hookOn("boot9", () => { ktLoad().then(async () => { if (!SR.loaded) await srLoad(); if (!KS.loaded) await ksLoad().catch(e => (logErr("add208", e))); if ($("#drawer").hidden) render(); }).catch(e => (logErr("add208", e))); }, "add208:_boot9kt");
 

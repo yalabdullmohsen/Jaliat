@@ -8,12 +8,9 @@ async function ksLoad(){ const [a, b] = await Promise.all([sb.from("khatib_swaps
   if (!KS.ok) { console.info("الاستبدال يحتاج تطبيق الترحيل:", (a.error || b.error).message); }
   KS.swaps = new Map((a.data || []).map(r => [r.fri + "|" + r.kh_id, r])); KS.reserve = b.data || []; KS.loaded = true; }
 /* الخطيب في الجمعة: الاستبدال يغلب المخطَّط، وسجل الإلقاء الفعلي يغلب الاثنين */
-const _fsCell101 = fsCell;
-fsCell = function(fri, id, k){ const c = _fsCell101(fri, id, k), sw = KS.swaps.get(fri + "|" + id);
-  if (!sw || SR.rows.has(fri + "|" + id)) return c; return sw.sub_name ? { name:sw.sub_name, st:"swap", who:"other", sw } : { name:"", st:"gap", who:"none", sw }; };
 FS_ST.swap = ["مُستبدَل", "gold"];
 /* البدلاء المقترحون: احتياط المسجد، ثم احتياط الجالية، ثم خطباء الجالية نفسها، ثم الأقرب منطقة؛ بلا من عنده خطبة في الجمعة نفسها */
-function ksCandidates(fri, id){ const k = S.khatibs.get(id), busy = new Set(), out = [], seen = new Set();
+function ksCandidates(fri, id){ const okSet = new Set(kdbEligible(id).map(p => fsName(p.name))); const k = S.khatibs.get(id), busy = new Set(), out = [], seen = new Set();
   for (const [oid, ok] of S.khatibs) { if (oid === id) continue; const n = fsCell(fri, oid, ok).name; if (n) busy.add(fsName(n)); }
   const cur = fsName(fsCell(fri, id, k).name || k.pri);
   /* من اعتذر أو استُبدل في الجمعة نفسها لا يُقترح بديلًا لمسجد آخر */
@@ -23,8 +20,8 @@ function ksCandidates(fri, id){ const k = S.khatibs.get(id), busy = new Set(), o
   KS.reserve.filter(r => r.comm === k.comm).forEach(r => add(r.name, r.phone, "احتياط الجالية", 1));
   for (const [, o] of S.khatibs) if (o.comm === k.comm) { add(o.pri, o.pph, `يخطب بلغة الجالية في ${o.mosque || ""}`, 2); add(o.bak, o.bph, `احتياط بلغة الجالية في ${o.mosque || ""}`, 2); }
   for (const [, o] of S.khatibs) { const r = o.area && o.area === k.area ? 3 : o.gov && o.gov === k.gov ? 4 : 5; if (r < 5) { add(o.pri, o.pph, `قريب: ${o.area || o.gov}`, r); add(o.bak, o.bph, `قريب: ${o.area || o.gov}`, r); } }
-  return out.sort((a, b) => a.rank - b.rank); }
-function ksForm(fri, id){ if (!KS.ok) return toast("الاستبدال يحتاج تطبيق ترحيل khatib_swaps أولًا"); const k = S.khatibs.get(id); if (!k) return; const C = ksCandidates(fri, id), cur = fsCell(fri, id, k).name || k.pri || "—";
+  return out.sort((a, b) => a.rank - b.rank).filter(c => okSet.has(fsName(c.name))); }
+function ksFormBase(fri, id){ if (!KS.ok) return toast("الاستبدال يحتاج تطبيق ترحيل khatib_swaps أولًا"); const k = S.khatibs.get(id); if (!k) return; const C = ksCandidates(fri, id), cur = fsCell(fri, id, k).name || k.pri || "—";
   S.form = { kind:"kswap", fri, id };
   openDrawer(`استبدال خطيب ${k.mosque || ""}`, `<div class="check"><b>الجمعة ${fmt(fri)} · الخطيب الحالي: ${esc(cur)}</b><span>${esc([k.comm, k.area, k.gov].filter(Boolean).join(" · "))}</span></div>
     ${fld("ks-r", "السبب", `<div class="seg ks-r">${KS_REASONS.map((r, i) => `<button type="button" class="${i === 2 ? "on" : ""}" data-ksr="${r}">${r}</button>`).join("")}</div>`)}

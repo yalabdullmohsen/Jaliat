@@ -14,10 +14,9 @@ function paSheet(title, sub, L, extra){ const R = paSort(L), run = R.filter(RUN)
 const paCo = c => S.E.filter(e => e.comm === c.comm);
 const paLects = () => { const m = new Map(); for (const e of S.E) for (const l of paSplit(e.lect)) { const k = nkey(l); if (!k) continue; const x = m.get(k) || { name:l, L:[] }; x.L.push(e); m.set(k, x); } return [...m.values()]; };
 /* صفحة المنسقين: تبويب المنسقون / المحاضرون، وزر الأنشطة بجانب كل منسق */
-const _vCoords326 = vCoords;
-vCoords = function(){ const tab = S.f.cotab === "lect" ? "lect" : "co";
+function vCoords(){ const tab = S.f.cotab === "lect" ? "lect" : "co";
   const seg = `<div class="seg pa-seg"><button type="button" data-cotab="co" class="${tab === "co" ? "on" : ""}">المنسقون</button><button type="button" data-cotab="lect" class="${tab === "lect" ? "on" : ""}">المحاضرون</button></div>`;
-  if (tab === "co") return seg + _vCoords326().replace(/(<div class="corow" role="button" tabindex="0" data-open="co:(\d+)">[\s\S]*?)(<\/div>)(?=\s*(?:<div class="corow"|<\/div>))/g, (m, body, i, end) => {
+  if (tab === "co") return seg + vCoordsRows().replace(/(<div class="corow" role="button" tabindex="0" data-open="co:(\d+)">[\s\S]*?)(<\/div>)(?=\s*(?:<div class="corow"|<\/div>))/g, (m, body, i, end) => {
     const c = S.coords[+i]; if (!c) return m; const n = paCo(c).length; return body + `<button type="button" class="chip pa-b" data-pa="co" data-pak="${i}" title="عرض أنشطة الجالية">${arCount(n, "نشاط")}</button>` + end; });
   const q = nkey(S.f.paq || ""), L = paLects().filter(x => !q || qhas(x.name + " " + x.L.map(e => e.comm).join(" "), q)).sort((a, b) => b.L.filter(RUN).length - a.L.filter(RUN).length || b.L.length - a.L.length);
   return seg + `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input class="f" id="paq" placeholder="ابحث باسم المحاضر أو الجالية…" value="${esc(S.f.paq || "")}" data-fk="paq"></div><span class="count">${arCount(L.length, "محاضر")}</span></div>

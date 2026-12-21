@@ -32,7 +32,7 @@ test("رفض «حدّد القسم» يفتح اختيار القسم", () => {
 test("المسارات الجديدة ترجع للقديمة عند غياب الدالة (PGRST202)", () => {
   for (const fn of ["reward_can_amount", "sermon_amounts", "dept_backup_get"]) assert.match(M, new RegExp(`"${fn}"`), fn);
   assert.match(M, /pkgMissing\(r\.error\)\) return _dpBkXlsx257\(id\)/);
-  assert.match(M, /if \(!PKG\.p09b\) return _srRateSave257\(\)/);
+  assert.match(M, /if \(!PKG\.p09b\) return srRateSaveBase\(\)/);
   assert.match(M, /sermon_rate_apply/);
 });
 
@@ -53,7 +53,7 @@ test("توزيع الموظفين على الأقسام لمدير الإدار�
 
 test("مدير الإدارة العامة بلا قسم عرض: تنبيه واختيار إلزامي", () => {
   assert.match(M, /function needsDeptChoice\(\)\{ return !!S\.me && S\.me\.dept === "all" && !JL_SECS\.includes\(S\.me\.view_dept\)/);
-  assert.match(M, /jlSwitch = async function\(code\)\{\s*if \(!needsDeptChoice\(\)\) return _jlSwitch257\(code\)/);
+  assert.match(M, /async function jlSwitch\(code\)\{\s*if \(!needsDeptChoice\(\)\) return jlSwitchBase\(code\)/);
   assert.match(M, /writeFail = function\(err\)\{ if \(pkgDeptErr\(err\)\)/);
 });
 

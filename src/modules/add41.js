@@ -7,7 +7,7 @@ async function loadSmart(){ const [a, b, c] = await Promise.all([sb.from("renew_
 hookOn("boot9", () => { loadSmart().then(() => { if ($("#drawer").hidden && ["home", "renew", "rewards", "permits", "coordeval", "report"].includes(S.view)) render(); }); }, "add41:_boot9s49");
 
 /* ---------- (1) an approval from Watheqa registers itself: approval + its activities, one tap ---------- */
-function wqPlan(w){ const P = (() => { try { return parseActs(w.body || ""); } catch (_) { return { acts:[] }; } })();
+function wqPlanBase(w){ const P = (() => { try { return parseActs(w.body || ""); } catch (_) { return { acts:[] }; } })();
   const comm = (typeof wqComm === "function" && wqComm(w)) || "";
   const start = wqApDate(w) || TODAY, end = addMonths(start, 6);
   const acts = (P.acts || []).map(a => { try { return tolAct(a, { comm }); } catch (_) { return null; } }).filter(a => a && (a.mosque || a.mosRaw));
@@ -81,10 +81,14 @@ function coordScores(){ return S.comms.filter(c => !c.pending && c.coord).map(c 
     score = Math.max(0, Math.min(100, score));
     return { c, live:live.length, lapsed:lapsed.length, acts:acts.length, ans:ans.length, reqs:reqs.length, score }; }).sort((a, b) => b.score - a.score); }
 function vCoordEval(){ const L = coordScores(); const q = nkey(S.f.ceq || "");
-  return `<div class="check"><b>تقييم المنسقين</b><span>مؤشر تقريبي من 100: نشاط الجالية، والرد على التجديد، وتأكيد الدروس من المساجد، ويُخصم للموافقات التي انتهت دون تجديد والأنشطة بلا موافقة.</span></div>
+  const h = `<div class="check"><b>تقييم المنسقين</b><span>مؤشر تقريبي من 100: نشاط الجالية، والرد على التجديد، وتأكيد الدروس من المساجد، ويُخصم للموافقات التي انتهت دون تجديد والأنشطة بلا موافقة.</span></div>
     <div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input class="f" id="ceq" data-fk="ceq" placeholder="ابحث باسم المنسق أو الجالية…" value="${esc(S.f.ceq || "")}"></div></div>
     <div class="panel"><div class="table-wrap"><table class="stbl ce-t"><thead><tr><th>المنسق والجالية</th><th class="c">التقييم</th><th class="c">أنشطة جارية</th><th class="c">موافقات سارية</th><th class="c">انتهت دون تجديد</th><th class="c">ردود التجديد</th><th class="c">طلبات</th></tr></thead><tbody>
-    ${L.filter(x => !q || qhas(x.c.name + " " + x.c.coord, q)).map(x => `<tr><td class="nm"><b>${esc(x.c.coord)}</b><span class="s">${esc(x.c.name)}</span></td><td class="c"><span class="ce-s ${x.score >= 80 ? "ok" : x.score >= 60 ? "warn" : "bad"}">${x.score}</span></td><td class="c num">${x.acts}</td><td class="c num">${x.live}</td><td class="c num">${x.lapsed || "—"}</td><td class="c num">${x.ans || "—"}</td><td class="c num">${x.reqs || "—"}</td></tr>`).join("")}</tbody></table></div></div>`; }
+    ${L.filter(x => !q || qhas(x.c.name + " " + x.c.coord, q)).map(x => `<tr><td class="nm"><b>${esc(x.c.coord)}</b><span class="s">${esc(x.c.name)}</span></td><td class="c"><span class="ce-s ${x.score >= 80 ? "ok" : x.score >= 60 ? "warn" : "bad"}">${x.score}</span></td><td class="c num">${x.acts}</td><td class="c num">${x.live}</td><td class="c num">${x.lapsed || "—"}</td><td class="c num">${x.ans || "—"}</td><td class="c num">${x.reqs || "—"}</td></tr>`).join("")}</tbody></table></div></div>`;
+  const top = coordScores().slice(0, 3), m = ym0(), done = S.awards.filter(a => a.month === m);
+  return `<div class="panel ft"><div class="ft-h"><div><b>شهادات الشكر لهذا الشهر</b><span class="s">تصدر للمنسق المتميز وتصله في البوابة، ويمكن طباعتها.</span></div></div>
+    <div class="pv-list">${top.map(x => { const d = done.find(a => a.kind === "coord" && a.comm === x.c.name); return `<div class="pv-r"><div class="pv-n"><b>${esc(x.c.coord)}</b><span>${esc(x.c.name)} · تقييم ${x.score}</span></div>${d ? `<span class="chip ok">صدرت</span><div class="pv-b"><button type="button" class="btn btn-ghost" data-awprint="${d.id}">طباعة</button></div>` : S.canWrite ? `<div class="pv-b"><button type="button" class="btn btn-ghost" data-awmk="coord|${esc(x.c.name)}|${esc(x.c.coord)}|تميّزه في متابعة أنشطة الجالية وتجديد موافقاتها وتقاريرها بتقييم ${x.score} من 100">إصدار شهادة</button></div>` : ""}</div>`; }).join("")}</div>
+    ${done.filter(a => a.kind === "khatib").map(a => `<div class="pv-r"><div class="pv-n"><b>${esc(a.person)}</b><span>خطيب ${esc(a.comm)}</span></div><span class="chip ok">صدرت</span><div class="pv-b"><button type="button" class="btn btn-ghost" data-awprint="${a.id}">طباعة</button></div></div>`).join("")}</div>` + h; }
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-wqap],[data-apgo],[data-khmake],[data-khlinks],[data-khwa],[data-prio-open='nodoc']"); if (!t) return; const D = t.dataset;
   if (D.wqap) { ev.stopPropagation(); return wqApprove(D.wqap); } if (D.apgo !== undefined) return wqApproveGo();
   if (D.khmake !== undefined) return khLinksMake(); if (D.khlinks !== undefined) return khLinksOpen(); if (D.khwa) return khWa(D.khwa);

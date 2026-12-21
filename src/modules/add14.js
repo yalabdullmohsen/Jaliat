@@ -42,7 +42,8 @@ navigator.serviceWorker?.addEventListener("message", e => { if (e.data?.type ===
 
 /* ---------- notifications data ---------- */
 var loadNtf;
-async function loadPrefs(){ const { data } = await sb.from("notif_prefs").select("*").eq("user_id", S.me.id).maybeSingle(); S.prefs = data || { off:[] }; }
+async function loadPrefs(){ const { data } = await sb.from("notif_prefs").select("*").eq("user_id", S.me.id).maybeSingle(); S.prefs = data || { off:[] }; const c = no351Clean(S.prefs?.nav);
+  if (JSON.stringify(c) !== JSON.stringify(NO351.cfg)) { no351Set(c); no351Apply(); } if (c) LS.set(no351Key(), c); else { try { localStorage.removeItem(no351Key()); } catch (_) { /* بلا تخزين محلي */ } } }
 let ntfCh = null;
 function liveNtf(){
   if (ntfCh) sb.removeChannel(ntfCh);
@@ -124,7 +125,7 @@ const late = t => t.due && t.due < TODAY && TK_OPEN.includes(t.status);
 const onTime = t => t.status === "منجزة" && (!t.due || (t.done_at || "").slice(0, 10) <= t.due);
 const pname = id => whoName(id) || "—";
 function navBadge(){ const b = document.querySelector('#nav [data-nav="tasks"]'); if (!b) return; const n = S.tasks.filter(t => t.assignee === S.me?.id && TK_OPEN.includes(t.status)).length; let s = b.querySelector(".nb"); if (!s) { s = document.createElement("span"); s.className = "nb"; b.appendChild(s); } s.textContent = n || ""; s.hidden = !n; }
-function taskCard(t, mgr){
+function taskCardBase(t, mgr){
   return `<button type="button" class="tk ${t.seen_at ? "" : "unseen"} ${late(t) ? "late" : ""} ${t.status === "منجزة" ? "done" : ""}" data-task="${t.id}"><div class="rq-h"><b class="num rq-no">م-${t.no}</b><span class="chip ${TK_C[t.status]}">${esc(t.status)}</span>${t.prio === "عالية" ? `<span class="chip bad">عالية</span>` : ""}${late(t) ? `<span class="chip bad">متأخرة</span>` : ""}</div>
     <b>${esc(t.title)}</b>${t.details ? `<span class="s">${esc(t.details.slice(0, 120))}</span>` : ""}
     ${tkTrack(t, true)}<span class="s">${mgr ? `${icon("i-users", 13)} ${esc(pname(t.assignee))} · ` : `من ${esc(pname(t.assigner))} · `}${t.due ? `الموعد ${fmt(t.due)}` : "بدون موعد"}${t.done_at ? ` · أُنجزت ${fmt(t.done_at.slice(0, 10))}` : ""}</span></button>`;
@@ -317,8 +318,7 @@ const assignedChip = l => { const t = linkedTask(l); return t ? `<span class="ch
 const _actForm14c = actForm;
 actForm = function(id, preset){ _actForm14c(id, preset); if (!id || !tkMgr() || S.form?.kind !== "act") return; const t = linkedTask(`#act:${id}`);
   $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", t ? `<button class="btn btn-ghost" type="button" data-task="${t.id}">مسندة إلى ${esc(pname(t.assignee))}</button>` : `<button class="btn btn-ghost" type="button" data-tkfrom="act|${esc(id)}">${icon("i-users")} إسناد</button>`); };
-const _bkForm14 = bkForm;
-bkForm = function(id, preset){ _bkForm14(id, preset); if (!id || !tkMgr()) return; const t = linkedTask(`#bk:${id}`); $(".rq-tools")?.insertAdjacentHTML("afterbegin", t ? `<button type="button" class="btn" data-task="${t.id}">مسندة إلى ${esc(pname(t.assignee))}</button>` : `<button type="button" class="btn" data-tkfrom="bk|${esc(id)}">إسناد مهمة تجهيز</button>`); };
+function bkForm(id, preset){ bkFormBase(id, preset); if (!id || !tkMgr()) return; const t = linkedTask(`#bk:${id}`); $(".rq-tools")?.insertAdjacentHTML("afterbegin", t ? `<button type="button" class="btn" data-task="${t.id}">مسندة إلى ${esc(pname(t.assignee))}</button>` : `<button type="button" class="btn" data-tkfrom="bk|${esc(id)}">إسناد مهمة تجهيز</button>`); };
 const _noteForm14 = noteForm;
 noteForm = function(id){ _noteForm14(id); if (!id || !tkMgr()) return; $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost" type="button" data-tkfrom="note|${esc(id)}">${icon("i-users")} إسناد كمهمة</button>`); };
 const _reqForm14c = reqForm;

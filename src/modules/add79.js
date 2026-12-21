@@ -42,7 +42,7 @@ async function wqMarkSent(id){ const w = wqById(id); if (!w) return; const acts 
 
 /* ---------- نافذة الكتاب ---------- */
 /* PERF31: actions لا تُحمَّل مع القائمة؛ تُجلب عند فتح الكتاب ثم تُعاد النافذة نفسها إن بقيت مفتوحة */
-function wqForm(id){ const w = wqById(id); wqForm0(id); if (w && w.actions === undefined) wqLoadActions(w).then(ok => { if (ok && S.form?.kind === "wq" && S.form.id === id) wqForm(id); }); }
+function wqFormBase(id){ const w = wqById(id); wqForm0(id); if (w && w.actions === undefined) wqLoadActions(w).then(ok => { if (ok && S.form?.kind === "wq" && S.form.id === id) wqForm(id); }); }
 function wqForm0(id){
   const w = wqById(id); if (!w) return; S.form = { kind:"wq", id };
   const acts = wqActsOf(w), inSys = wqRegNo(w), linked = S.E.filter(e => e.doc && (e.doc === w.no || (w.refs || []).includes(e.doc))), d = WQ_DIR[w.dir] || ["كتاب", ""], no = String(w.no || "").trim();

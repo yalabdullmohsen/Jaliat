@@ -11,8 +11,7 @@ const crsOverlap = (a, b) => !(a.start && b.end && a.start > b.end) && !(b.start
   && (a.daily || b.daily || (a.days || []).some(d => (b.days || []).includes(d))) && (!a.sl || !b.sl || (a.sl[0] < b.sl[1] && b.sl[0] < a.sl[1]));
 const crsLive = e => e && !["ملغى", "مكتمل"].includes(e.status);
 /* 1) التعارض */
-const _clash203 = clash;
-clash = function(a, b){ if (crsSame(a, b) && crsOverlap(a, b)) return null; return _clash203(a, b); };
+function clash(a, b){ if (crsSame(a, b) && crsOverlap(a, b)) return null; return clashBase(a, b); }
 /* أنشطة الدورة نفسها (مع النشاط نفسه)، مرتبة برقمها */
 function crsGroup(e){ if (!e?.mosque) return e ? [e] : []; return [e, ...S.E.filter(o => crsLive(o) && crsSame(e, o) && crsOverlap(e, o))].sort((a, b) => (+a.n || 0) - (+b.n || 0)); }
 const crsNames = L => [...new Set(L.flatMap(e => String(e.lect || "").split(/\s*\/\s*|\s+و\s+(?=\S)/).map(x => x.trim()).filter(Boolean)))];
@@ -28,9 +27,6 @@ permitForm = function(p, g){ const r = _permitForm203.apply(this, arguments);
     const names = crsNames(G), f = $("#p-sheikh"); if (f && !f.readOnly && names.length > 1) { f.value = names.join(" و "); f.classList.add("pr-filled"); f.dispatchEvent(new Event("input", { bubbles:true })); }
     f?.closest(".fld")?.insertAdjacentHTML("afterend", `<div class="check crs-note"><b>دورة واحدة: ${names.length} مشايخ في تصريح واحد</b><span>أنشطة الدورة نفسها (المسجد والوقت نفساهما${e.doc ? "، الموافقة " + esc(e.doc) : ""}): ${G.map(o => "#" + o.n).join("، ")}. ليست تعارضًا، وتُحسب كلها صدر لها تصريح.</span></div>`); } catch (e) { logErr("add203:29", e); }
   return r; };
-const _permitNeeds203 = permitNeeds;
-permitNeeds = function(){ const L = _permitNeeds203.apply(this, arguments), seen = new Set();
-  return L.filter(x => { if (crsCovered(x.e)) return false; const G = crsGroup(x.e); if (G.length < 2) return true; const k = G[0].id; if (seen.has(k)) return false; seen.add(k); return true; }); };
 /* الإصدار الجماعي: تصريح واحد لكل دورة */
 const crsDedupe = ids => { const seen = new Set(); return ids.filter(id => { const e = S.byId.get(id); if (!e) return true; const k = crsGroup(e)[0].id; if (seen.has(k)) return false; seen.add(k); return true; }); };
 if (typeof piBulkRun === "function") { const _pbr203 = piBulkRun; piBulkRun = function(ids){ return _pbr203.call(this, crsDedupe(ids || [])); }; }

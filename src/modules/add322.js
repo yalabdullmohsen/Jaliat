@@ -163,5 +163,4 @@ function iaGroups(){ const cm = iaComms()[0], G = [
   return G; }
 
 /* 7) الرسم: رأس بعنوان وسطر سياق، ومربع كتابة بتلميح قصير */
-const _iaCtxPaint322 = iaCtxPaint;
-iaCtxPaint = function(){ _iaCtxPaint322(); const el = $(".ia-ctx"); if (el && !el.querySelector(".ia-cxl")) el.insertAdjacentHTML("afterbegin", `<span class="ia-cxl">تسأل من:</span>`); };
+function iaCtxPaint(){ iaCtxPaintBase(); const el = $(".ia-ctx"); if (el && !el.querySelector(".ia-cxl")) el.insertAdjacentHTML("afterbegin", `<span class="ia-cxl">تسأل من:</span>`); };

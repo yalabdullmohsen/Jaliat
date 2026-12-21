@@ -70,7 +70,7 @@ document.addEventListener("submit", async ev => {
 });
 
 /* ---------- owner: approve / reject ---------- */
-async function loadAcctReqs(){ if (!isOwner()) return; const { data } = await sb.from("account_requests").select("id,name,username,phone,title,status,role,created_at,decided_at,decided_by").order("created_at", { ascending:false }).limit(200); S.acctReqs = data || []; }
+async function loadAcctReqs(){ if (isOwner()) { const { data } = await sb.from("account_requests").select("id,name,username,phone,title,status,role,created_at,decided_at,decided_by").order("created_at", { ascending:false }).limit(200); S.acctReqs = data || []; } if (!arYousef()) S.acctReqs = (S.acctReqs || []).filter(r => !arDaw(r)); }
 const arPending = () => S.acctReqs.filter(r => r.status === "pending");
 function arPanel(){ const L = arPending(); if (!isOwner() || !L.length) return "";
   return `<div class="panel ar-panel"><div class="panel-h"><h3>طلبات إنشاء حساب بانتظار موافقتك</h3><span class="chip gold">${L.length}</span></div><div class="panel-b wq-list">${L.map(r => `<button type="button" class="wq-i" data-arview="${r.id}"><span class="wa-av">${esc(r.name.trim().charAt(0))}</span><span class="wq-t"><b>${esc(r.name)}</b><span class="s" dir="ltr">${esc(r.username)}${r.phone ? " · " + esc(r.phone) : ""}</span></span><span class="wq-m"><span class="s">${esc(r.title || "")}</span><span class="s">${ago(r.created_at)}</span></span></button>`).join("")}</div></div>`; }

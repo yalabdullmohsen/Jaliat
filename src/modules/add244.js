@@ -151,13 +151,6 @@ txLoad = async function(){
   AK.at = 0;
   if (matchMedia("(min-width: 761px)").matches && !TX.list.some(r => r.ref === TX.sel)) TX.sel = TX.list[0]?.ref || "";
   if (TX.sel) txTimeline(TX.sel); };
-const _txFilters244 = txFilters;
-txFilters = function(){ const A = TX.all; TX.all = A.filter(r => r.cls !== "closed"); let h; try { h = _txFilters244.apply(this, arguments); } finally { TX.all = A; }
-  if (!A.some(r => r.cls)) return h; /* tx_list القديمة بلا تصنيف */
-  const n = k => A.filter(r => r.cls === k).length;
-  const seg = `<div class="seg tx-cls" role="group" aria-label="التصنيف">${TX_CLS.map(([k, l]) => `<button type="button" data-txcls="${k}" aria-pressed="${TX.f.cls === k}" class="tx-c-${k}">${l} <span class="num">${n(k)}</span></button>`).join("")}</div>`;
-  h = h.replace(`<div class="tx-f2">`, seg + `<div class="tx-f2">`);
-  return TX.f.cls && !/data-txclear/.test(h) ? h.replace(/<\/div><\/div>$/, `<button type="button" class="btn btn-ghost" data-txclear>مسح التصفية</button></div></div>`) : h; };
 const _txListHTML244 = txListHTML;
 txListHTML = function(){ const h = _txListHTML244.apply(this, arguments), by = new Map(TX.list.map(r => [r.ref, r]));
   return h.replace(/<button type="button" class="tx-row([^"]*)" data-txsel="([^"]*)"([^>]*)>([\s\S]*?)<\/button>/g, (m, cl, ref, rest, inner) => {

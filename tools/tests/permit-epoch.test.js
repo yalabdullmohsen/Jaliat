@@ -9,8 +9,8 @@ const cut = (s, a, b) => s.slice(s.indexOf(a), s.indexOf(b, s.indexOf(a)));
 function load(S, aps){
   const src = cut(a63, "function permitSince(){", "/* أرقام منسقي الجالية") + "\n" + cut(a73, "function apPermit(e, a){", "function apBadge(");
   const addDays = (d, n) => { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
-  return new Function("S", "TODAY", "addDays", "apprCtx", "apprOf", src + "; return { permitSince, permitFresh, permitDue, permitNeeds, apPermit, apStage };")(
-    S, "2026-12-10", addDays, () => ({}), e => aps[e.id]);
+  return new Function("S", "TODAY", "addDays", "apprCtx", "apprOf", "crsCovered", "crsGroup", src + "; return { permitSince, permitFresh, permitDue, permitNeeds, apPermit, apStage };")(
+    S, "2026-12-10", addDays, () => ({}), e => aps[e.id], () => false, () => []);
 }
 const E = [{ id:"old", doc:"1-1", status:"قائم" }, { id:"new", doc:"2-2", status:"قائم" }, { id:"done", doc:"3-3", status:"قائم" }];
 const aps = { old:{ k:"ok", date:"2026-11-26" }, new:{ k:"ok", date:"2026-12-02" }, done:{ k:"ok", date:"2026-12-05" } };

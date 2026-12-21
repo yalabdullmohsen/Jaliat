@@ -516,7 +516,6 @@
    "tone": 1
   },
   "src/modules/add219.js": {
-   "avBadge(e)": 1,
    "avExecChip(e)": 1,
    "b(\"\", \"الكل\")": 1,
    "b(\"active\", \"الحالية والقادمة\")": 1,
@@ -595,8 +594,9 @@
   "src/modules/add221.js": {
    "act": 1,
    "cnt(k)": 1,
-   "l": 1,
+   "l": 2,
    "lbl": 1,
+   "n(k)": 1,
    "open2": 1,
    "open3": 1,
    "r.natt || 0": 1,
@@ -756,8 +756,6 @@
    "inner": 1,
    "inner.replace(/(<span class=\"ib-kind\">[\\s\\S]*?<\\/span>)/, `$1${akTags(x._ak, \"inbox\")}`)": 1,
    "inner.replace(/(<span class=\"ob-kind\">[\\s\\S]*?<\\/span>)/, `$1${akTags(x._ak, \"oblig\")}`)": 1,
-   "l": 1,
-   "n(k)": 1,
    "r.cls": 1,
    "ref": 1,
    "rest": 1,
@@ -1394,6 +1392,7 @@
   "src/modules/add87.js": {
    "S.admin ? col(\"pm-others\", \"تصاريح غيري هذا الشهر\", \"باسم من أصدرها\", W.permOthers.map(p => ({ t:permLine(p), s:`أصدره ${pname(p.issued_by)} · ${dAr(p.issued_at)}`, a:`data-permit=\"${esc(p.id)}\"` })), \"لا تصاريح من غيرك هذا الشهر\") : \"\"": 1,
    "[\"يناير\",\"فبراير\",\"مارس\",\"أبريل\",\"مايو\",\"يونيو\",\"يوليو\",\"أغسطس\",\"سبتمبر\",\"أكتوبر\",\"نوفمبر\",\"ديسمبر\"][+mo - 1]": 1,
+   "avBadge(e)": 1,
    "blocks.join(\"\")": 1,
    "cls": 1,
    "col(\"done\", \"أنجزته هذا الشهر\", \"مهام أنجزتها وتصاريح أصدرتها\", W.done, \"لم تُنجز شيئًا هذا الشهر بعد\")": 1,

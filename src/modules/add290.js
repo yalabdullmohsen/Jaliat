@@ -631,6 +631,6 @@ if (typeof palAll === "function") { hookOn("palAll", A0 => { const A = A0.filter
 /* فتح المساعد بسؤال جاهز من أي مكان: openLink("#ia:<سؤال>") */
 linkOn("ia", id => iaToggle(true, decodeURIComponent(id)));
 /* مدير السياق: فتح سجل أو إغلاقه (الدرج) يحدّث سطر السياق والأسئلة المقترحة دون إعادة رسم الصفحة */
-function iaCtxPaint(){ if (!IA.open) return; const c = iaCtx(), el = $(".ia-ctx"); if (el) el.innerHTML = `<span>${esc(c.title)}</span>${c.line ? `<span>· ${esc(c.line)}</span>` : ""}`; if (!IA.msgs.length && !IA.side) iaPaint(); }
+function iaCtxPaintBase(){ if (!IA.open) return; const c = iaCtx(), el = $(".ia-ctx"); if (el) el.innerHTML = `<span>${esc(c.title)}</span>${c.line ? `<span>· ${esc(c.line)}</span>` : ""}`; if (!IA.msgs.length && !IA.side) iaPaint(); }
 (function(){ const d = $("#drawer"); if (d && typeof MutationObserver !== "undefined") new MutationObserver(() => setTimeout(iaCtxPaint, 0)).observe(d, { attributes:true, attributeFilter:["hidden"], childList:true }); })();
 (function(){ const w = +LS.get("ia-w", 0); if (w >= 360) { IA.w = w; document.body.style.setProperty("--ia-w", w + "px"); } })();

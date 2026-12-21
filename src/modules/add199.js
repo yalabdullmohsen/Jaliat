@@ -25,7 +25,7 @@ function jlMount(){
     <div class="jl-sw-b">${JL_SECS.map(c => `<button type="button" data-jlsec="${c}" class="${c === sec ? "on" : ""}" aria-pressed="${c === sec}">${esc(JL_NAMES[c])}</button>`).join("")}</div></div>`);
 }
 
-async function jlSwitch(code){
+async function jlSwitchBase(code){
   if (code === jlSec()) { S.view = "home"; render(); return; }
   if (!jlCanSwitch()) return;
   const { error } = await sb.rpc("set_view_dept", { p: code });

@@ -12,8 +12,7 @@ const _actsTable73 = actsTable;
 actsTable = function(list, showComm){ const h = _actsTable73(list, showComm); if (!list.length) return h; const c = apprCtx();
   return h.replace("<th></th></tr></thead>", `<th>الموافقة والتصريح</th><th></th></tr></thead>`).replace(/<tr data-open="act:([^"]+)">([\s\S]*?)<\/tr>/g, (m, id, inner) => { const e = S.byId?.get(id) || S.E.find(x => x.id === id); if (!e) return m;
     return `<tr data-open="act:${id}">${inner.replace(/<td>(?:(?!<td>)[\s\S])*<\/td>\s*$/, t => `<td class="ap-c"><div class="ap-w">${apBadge(e, c)}</div></td>` + t)}</tr>`; }); };
-const _vActs73 = vActs;
-vActs = function(){ let h = _vActs73(); const c = apprCtx(), cnt = { ap_need:0, ap_no:0, ap_done:0 };
+function vActs(){ let h = vActsBase(); const c = apprCtx(), cnt = { ap_need:0, ap_no:0, ap_done:0 };
   for (const e of S.E) { if (["ملغى", "مكتمل"].includes(e.status)) continue; const A = apprOf(e, c), a = A.k; if (a === "none") continue; if (a === "ok") { const p = apPermit(e, A); if (p === "need") cnt.ap_need++; else if (p !== "old") cnt.ap_done++; } else cnt.ap_no++; }
   const cur = S.f.st || "", chip = (v, t, n, cls) => `<button type="button" class="ap-f ${cls}${cur === v ? " on" : ""}" data-apf="${v}">${t} <b>${n}</b></button>`;
   const bar = `<div class="ap-bar" role="group" aria-label="حالة الموافقة">${chip("ap_need", "تمت الموافقة · متبقي إصدار تصريح", cnt.ap_need, "gold")}${chip("ap_no", "لم تتم الموافقة · يرجى إبلاغ المنسق", cnt.ap_no, "bad")}${chip("ap_issued", "صدر التصريح", cnt.ap_done, "ok")}${cur.startsWith("ap_") ? `<button type="button" class="ap-f" data-apf="">إظهار الكل</button>` : ""}</div>`;

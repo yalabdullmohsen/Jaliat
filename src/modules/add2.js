@@ -131,16 +131,9 @@ vHome = function(){
   return h.includes(k) ? h.replace(k, panel + k) : h + panel;
 };
 /* comment count in the activities table */
-const _actsTable2 = actsTable;
-actsTable = function(list, showComm){
-  const h = _actsTable2(list, showComm);
+function actsTable(list, showComm){
+  const h = actsTableBase(list, showComm);
   return h.replace(/<tr data-open="act:([^"]+)">([\s\S]*?)<\/tr>/g, (m, id, inner) => { const n = cmCount("acts", id); if (!n) return m; return `<tr data-open="act:${id}">${inner.replace(/<\/td>$/, `<span class="cm-n" title="تعليقات">${icon("i-chat", 13)}${n}</span></td>`)}</tr>`; });
-};
-/* AI: team comments as extra context (private ones never leave) */
-const _aiContext2 = aiContext;
-aiContext = function(){
-  const pub = S.cm.filter(c => !c.private).slice(0, 300);
-  return _aiContext2() + (pub.length ? `\n\n## تعليقات الفريق، على | الكاتب | التاريخ | التعليق\n` + pub.map(c => [cmTarget(c.tbl, c.row_id).l, whoName(c.user_id), fmtTime(c.created_at), c.body.replace(/\s+/g, " ").slice(0, 300)].join(" | ")).join("\n") : "");
 };
 /* palette entries */
 hookOn("palAll", A0 => {

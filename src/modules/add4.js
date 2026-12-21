@@ -83,7 +83,7 @@ function vStats(){
 }
 
 /* ---------- coordinators grouped by community ---------- */
-function vCoords(){
+function vCoordsRows(){
   const q = nkey(S.f.coq || "");
   const idx = S.coords.map((c, i) => ({ ...c, i })).filter(c => !q || qhas([c.name, c.comm, c.lang, c.phone].join(" "), q));
   const groups = commNames.map(cn => [cn, idx.filter(c => c.comm === cn)]).filter(([, L]) => L.length);

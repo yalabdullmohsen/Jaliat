@@ -54,7 +54,10 @@ function rq5Row(r){ const w = rq5What(r), own = rq5Owner(r), ms = rq5Open(r) ? r
     ${X ? `<div class="rk-more">` + rq5Facts(r) + rq5Acts(r) + (d.notes ? `<p class="rk-note"><b>ملاحظات المنسق</b><span>${esc(d.notes)}</span></p>` : "") + `</div>` : ""}</article>`; }
 /* متابعة الطلب: الإجراء التالي وآخر تحديث والمرفقات */
 function rq5Facts(r){ const F = [["الإجراء التالي", rq5Next(r)], ["ما تم", rqDoneTx(r)], ["المسؤول", rq5Owner(r) || (rq5Open(r) ? "بلا مسؤول" : "")], ["آخر تحديث", r.updated_at && r.updated_at !== r.created_at ? rq5When(r.updated_at) : ""], ["المرفقات", (r.files || []).length ? arCount(r.files.length, "مرفق") : ""]].filter(x => x[1]);
-  return F.length ? `<section class="rk-a"><h4>المتابعة</h4>` + rq5Dl(F) + `</section>` : ""; }
+  let h = F.length ? `<section class="rk-a"><h4>المتابعة</h4>` + rq5Dl(F) + `</section>` : ""; const  dc = rq372Dec(r), row = dc ? `<div><dt>${esc("القرار")}</dt><dd><bdi>${esc(dc)}</bdi></dd></div>` : "";
+  const base = !row ? h : h ? h.replace(`<dl class="rk-dl">`, `<dl class="rk-dl">` + row) : `<section class="rk-a"><h4>${esc("المتابعة")}</h4><dl class="rk-dl">` + row + `</dl></section>`;
+  return base + rq372Chg(r);
+}
 /* كل نشاط مستقل داخل الطلب نفسه */
 const rq5Dl = F => `<dl class="rk-dl">${F.map(x => `<div><dt>${esc(x[0])}</dt><dd><bdi>${esc(x[1])}</bdi></dd></div>`).join("")}</dl>`;
 function rq5Acts(r){ const d = r.data || {}, A = d.acts || [], h = d.hall;

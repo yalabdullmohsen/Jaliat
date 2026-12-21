@@ -14,7 +14,7 @@ const _effAct205 = effAct;
 effAct = function(id, a){
   if (isHallMos(a.mosque) && !mosBy[a.mosque]) { const h = hallBy[hallOfMos(a.mosque)]; if (h) mosBy[a.mosque] = { id:a.mosque, name:`${h.name}، ${h.venue}`, area:h.venue, gov:a.gov || "العاصمة", hall:true }; }
   const e = _effAct205(id, a); if (isHallMos(a.mosque)) { const h = hallBy[hallOfMos(a.mosque)]; if (h) { e.mosName = hallName(h.id); e.area = h.venue; } }
-  return e; };
+  e.grp = actGroup(e.st); return e; };
 
 function ndToggle(){ const nd = S.form?.kind === "act" && S.form.type === NADWA;
   const mosRow = $("#f-mos")?.closest(".two"), box = $("#f-nd"); if (!mosRow || !box) return;
