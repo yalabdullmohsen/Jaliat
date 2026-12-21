@@ -47,7 +47,9 @@ grantForm = function(preset){ _grantForm83(preset); const fw = $("#p-from")?.clo
     ${fld("p-rep", "التكرار (اختياري)", `<select class="f" id="p-rep">${PREP.map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select>`)}
     <div class="fld"><label>أيام الدرس <span class="s">(اختياري — بدونها يصلح أي يوم)</span></label><div class="pd-days" id="pd-days">${PD_ALL.map(x => `<button type="button" class="pd-d${days.includes(x) ? " on" : ""}" data-pdd="${x}">${DAYS[x]}</button>`).join("")}</div></div></div>`);
   if (cur === "none") $("#p-pray").value = "none"; pTimeSync(); };
-grantSave = async function(){ const v = id => $("#" + id)?.value.trim() || "", days = pdGet();
+grantSave = async function(){ { const e = $("#p-date2")?.value, d = $("#p-date")?.value; if (e && d) { if (e < d) return toast("تاريخ «إلى» قبل تاريخ «من»");
+    const n = Math.round((dOf(e) - dOf(d)) / 864e5) + 1, k = "rng" + e; if (!DUR.find(x => x[0] === k)) DUR.push([k, `حتى ${fmt(e)}`, n, e]); const sel = $("#p-dur"); if (sel && !sel.querySelector(`[value="${k}"]`)) sel.insertAdjacentHTML("beforeend", `<option value="${k}">حتى ${fmt(e)}</option>`); if (sel) sel.value = k; } }
+  const v = id => $("#" + id)?.value.trim() || "", days = pdGet();
   if (!v("g-to") || !v("p-sheikh") || !v("p-mosque") || !v("p-date")) return toast("اختر الموظف وأكمل اسم الشيخ والمسجد والتاريخ");
   const mode = v("p-pray") || "none", rep = v("p-rep") || "weekly", prayer = PRAYERS.includes(mode) ? mode : "";
   const dur = DUR.find(x => x[0] === v("p-dur")) || DUR[0];
@@ -241,10 +243,6 @@ permitIssue = async function(){ const e = $("#p-date2")?.value, d = $("#p-date")
     const n = Math.round((dOf(e) - dOf(d)) / 864e5) + 1, k = "rng" + e; if (!DUR.find(x => x[0] === k)) DUR.push([k, n === 1 ? "يوم الدرس فقط" : `من ${fmt(d)} إلى ${fmt(e)}`, n, e]);
     const sel = $("#p-dur"); if (sel && !sel.querySelector(`[value="${k}"]`)) sel.insertAdjacentHTML("beforeend", `<option value="${k}">${n === 1 ? "يوم الدرس فقط" : "حتى " + fmt(e)}</option>`); if (sel) sel.value = k; if ($("#p-rep")?.value === "once" && n > 1) $("#p-rep").value = "weekly"; }
   return _permitIssue86(); };
-const _grantSave86 = grantSave;
-grantSave = async function(){ const e = $("#p-date2")?.value, d = $("#p-date")?.value; if (e && d) { if (e < d) return toast("تاريخ «إلى» قبل تاريخ «من»");
-    const n = Math.round((dOf(e) - dOf(d)) / 864e5) + 1, k = "rng" + e; if (!DUR.find(x => x[0] === k)) DUR.push([k, `حتى ${fmt(e)}`, n, e]); const sel = $("#p-dur"); if (sel && !sel.querySelector(`[value="${k}"]`)) sel.insertAdjacentHTML("beforeend", `<option value="${k}">حتى ${fmt(e)}</option>`); if (sel) sel.value = k; }
-  return _grantSave86(); };
 /* permit → PDF file sent on WhatsApp (no link): the PDF is prepared when the permit opens, one tap shares it */
 /* اسم ملف التصريح: لاتيني فقط (يظهر اسم المسجد واضحًا قبل فتح الملف): Tasreeh-<Mosque>-<number>.pdf */
 const EN_W = { "مسجد":"Masjid", "جامع":"Jame", "الله":"Allah", "عبد":"Abd", "عبدالله":"Abdullah", "عبدالعزيز":"Abdulaziz", "عبدالرحمن":"Abdulrahman", "عبدالوهاب":"Abdulwahab", "عبداللطيف":"Abdullatif", "بن":"bin", "ابن":"ibn", "أبو":"Abu", "ابو":"Abu", "أبي":"Abi", "محمد":"Muhammad", "أحمد":"Ahmad", "احمد":"Ahmad", "يوسف":"Yousef", "سعد":"Saad", "سعود":"Saud", "فهد":"Fahad", "ناصر":"Nasser", "صالح":"Saleh", "حمد":"Hamad", "حمود":"Hamoud", "خالد":"Khalid", "علي":"Ali", "عمر":"Omar", "عمرو":"Amr", "عثمان":"Othman", "سليمان":"Sulaiman", "إبراهيم":"Ibrahim", "ابراهيم":"Ibrahim", "إسماعيل":"Ismail", "راشد":"Rashid", "سالم":"Salem", "مبارك":"Mubarak", "جابر":"Jaber", "فيصل":"Faisal", "سلمان":"Salman", "حسين":"Hussein", "حسن":"Hassan", "الرومي":"Al-Roumi", "العثمان":"Al-Othman", "الحمدان":"Al-Hamdan", "الصباح":"Al-Sabah", "الغانم":"Al-Ghanem", "الشايجي":"Al-Shaiji", "الرشيد":"Al-Rasheed", "العاص":"Al-As", "الحارث":"Al-Harith", "الزين":"Al-Zain", "العصفور":"Al-Asfour", "التركيت":"Al-Turkait", "السلوم":"Al-Salloum", "الحماد":"Al-Hammad", "المصيبليت":"Al-Musaibleet", "ولؤلؤة":"wa-Lulwa", "الزبر":"Al-Zubar", "الفداغ":"Al-Fadagh", "القطان":"Al-Qattan", "الكردي":"Al-Kurdi", "الطخيم":"Al-Tukhaim", "النجاة":"Al-Najat", "العلي":"Al-Ali", "المطوع":"Al-Mutawa", "الحبيب":"Al-Habib", "مرزوقة":"Marzouqa", "حصة":"Hessa", "مساعد":"Musaed", "سفيان":"Sufyan", "الوهاب":"Wahab", "العزيز":"Aziz", "الرحمن":"Rahman", "الله":"Allah" };

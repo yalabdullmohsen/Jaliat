@@ -270,6 +270,9 @@ function linkBtn(l){ const k = String(l).replace(/^#/, "").split(":")[0]; return
 /* ---------- create tasks from problems (conflicts, approvals, requests) ---------- */
 function taskFrom(kind, id){
   if (!tkMgr()) return toast("إسناد المهام لرئيس القسم أو المراقبة");
+  if (kind === "act") { const e = S.byId.get(id); if (!e) return; return taskForm(null, { title:`متابعة النشاط #${e.n}، ${e.comm || ""}`, details:`${e.type}، ${e.mosName}، ${daysText(e)} ${e.time || ""}، ${e.lect || ""}\nالمطلوب: `, due:addDays(TODAY, 3), link:`#act:${id}` }); }
+  if (kind === "bk") { const b = S.bks.find(x => x.id === id); if (!b) return; return taskForm(null, { title:`تجهيز ${hallName(b.hall)}، ${fmt(b.day)}`, details:`${b.data?.title || ""}، من ${t12(b.t_from)} إلى ${t12(b.t_to)}${(b.data?.equip || []).length ? "\nالتجهيزات: " + b.data.equip.join("، ") : ""}`, due:addDays(b.day, -1) < TODAY ? TODAY : addDays(b.day, -1), link:`#bk:${id}` }); }
+  if (kind === "note") { const n = S.notes.get(id); if (!n) return; return taskForm(null, { title:n.title || "متابعة ملاحظة", details:n.body || "", due:addDays(TODAY, 3), link:`#note:${id}` }); }
   if (kind === "cf") { const e = S.byId.get(id); if (!e) return; const others = e.cf.map(c => `#${c.o.n} (${c.k === "lect" ? "نفس المحاضر" : "نفس المسجد"}، ${c.o.mosName}، ${daysText(c.o)} ${c.o.time || ""})`).join("، ");
     return taskForm(null, { title:`حل تعارض النشاط #${e.n} مع ${e.cf.map(c => "#" + c.o.n).join("، ")}`, details:`النشاط #${e.n}: ${e.comm}، ${e.mosName}، ${daysText(e)} ${e.time || ""}، ${e.lect || ""}\nيتعارض مع: ${others}\nالمطلوب: التنسيق مع المنسق وتعديل الوقت أو المكان أو المحاضر.`, due:addDays(TODAY, 3), link:`#act:${id}` }); }
   if (kind === "doc") { const d = docBy[id]; if (!d) return; return taskForm(null, { title:`تجديد الموافقة ${d.no}، ${d.comm || ""}`, details:`الموافقة تنتهي ${fmt(d.end)} وعليها ${arCount(S.E.filter(e => e.doc === d.no && e.live).length, "نشاط")}.\nالمطلوب: إعداد كتاب التجديد في وثيقة ومتابعته.`, due:d.end && d.end > TODAY ? addDays(d.end, -3) : addDays(TODAY, 2), link:`#doc:${d.no}` }); }
@@ -305,14 +308,6 @@ const _vTasks14 = vTasks;
 vTasks = function(){ let h = _vTasks14(); if (tkMgr()) { const n = cfPairs().filter(x => !cfTasked(x.key)).length; if (n) h = h.replace(`${icon("i-plus")} إسناد مهمة</button>`, `${icon("i-plus")} إسناد مهمة</button><button class="btn" type="button" data-tkcf>${ei("warn")}إسناد التعارضات<span class="chip bad">${esc(n)}</span></button>`); } return h; };
 /* the head of section can route anything to the concerned employee */
 const linkedTask = l => S.tasks.find(t => t.link === l && TK_OPEN.includes(t.status));
-const _taskFrom2 = taskFrom;
-taskFrom = function(kind, id){
-  if (!tkMgr()) return toast("إسناد المهام لرئيس القسم أو المراقبة");
-  if (kind === "act") { const e = S.byId.get(id); if (!e) return; return taskForm(null, { title:`متابعة النشاط #${e.n}، ${e.comm || ""}`, details:`${e.type}، ${e.mosName}، ${daysText(e)} ${e.time || ""}، ${e.lect || ""}\nالمطلوب: `, due:addDays(TODAY, 3), link:`#act:${id}` }); }
-  if (kind === "bk") { const b = S.bks.find(x => x.id === id); if (!b) return; return taskForm(null, { title:`تجهيز ${hallName(b.hall)}، ${fmt(b.day)}`, details:`${b.data?.title || ""}، من ${t12(b.t_from)} إلى ${t12(b.t_to)}${(b.data?.equip || []).length ? "\nالتجهيزات: " + b.data.equip.join("، ") : ""}`, due:addDays(b.day, -1) < TODAY ? TODAY : addDays(b.day, -1), link:`#bk:${id}` }); }
-  if (kind === "note") { const n = S.notes.get(id); if (!n) return; return taskForm(null, { title:n.title || "متابعة ملاحظة", details:n.body || "", due:addDays(TODAY, 3), link:`#note:${id}` }); }
-  return _taskFrom2(kind, id);
-};
 const assignedChip = l => { const t = linkedTask(l); return t ? `<span class="chip t1">مسندة إلى ${esc(pname(t.assignee))}</span>` : ""; };
 const _actForm14c = actForm;
 actForm = function(id, preset){ _actForm14c(id, preset); if (!id || !tkMgr() || S.form?.kind !== "act") return; const t = linkedTask(`#act:${id}`);

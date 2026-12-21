@@ -77,7 +77,9 @@ permitIssue = async function(){ const sh = $("#p-sheikh")?.value, mo = $("#p-mos
 function ccCards(){ if (S.view !== "coords" || !canCC()) return;
   const tb = $("#view .toolbar"); if (tb && !$("#view [data-cmnew]")) tb.insertAdjacentHTML("afterbegin", `<button class="btn btn-primary" data-cmnew>${icon("i-plus")}إضافة جالية</button>`);
   document.querySelectorAll("#view .cocard").forEach(card => { if (card.querySelector("[data-coadd]")) return; const h = card.querySelector(".coh"), name = h?.querySelector("h3")?.textContent.trim(); if (!name || !commNames.includes(name)) return;
-    h.insertAdjacentHTML("beforeend", `<button type="button" class="btn btn-ghost cc-b" data-coadd="${esc(name)}">+ منسق</button><button type="button" class="btn btn-ghost cc-b" data-cmedit="${esc(name)}">تعديل</button>`); }); }
+    h.insertAdjacentHTML("beforeend", `<button type="button" class="btn btn-ghost cc-b" data-coadd="${esc(name)}">+ منسق</button><button type="button" class="btn btn-ghost cc-b" data-cmedit="${esc(name)}">تعديل</button>`); });
+  document.querySelectorAll("#view .cocard").forEach(card => { const h = card.querySelector(".coh"); if (!h || h.querySelector("[data-cmlink]") || h.querySelector("h3")?.textContent.trim() !== "جالية غير محددة") return;
+    h.insertAdjacentHTML("beforeend", `<button type="button" class="btn btn-primary cc-b" data-cmlink>إنشاء جالية لهم</button>`); }); }
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender73c) */ hookOn("afterRender:chain", function(v){ try { ccCards(); } catch (e) { logErr("add73:81", e); } }, "add73:ar1");
 function cmEditForm(name){ const c = S.comms.find(x => x.name === name); if (!c) return toast("الجالية غير موجودة"); const groups = [...new Set(S.comms.map(x => x.group).filter(Boolean))].sort();
   S.form = { kind:"cmedit", name };
@@ -98,10 +100,6 @@ document.addEventListener("click", ev => { const t = ev.target.closest("button")
 
 /* منسقون بلا جالية (مثل النيبالية): لا تظهر في قائمة الجاليات فلا يمكن اختيارها. زر «إنشاء جالية لهم» يسجّل الجالية ويربط المنسق بها بدل تكراره */
 const unCo = () => S.coords.map((c, i) => ({ ...c, i })).filter(c => !c.comm || !commNames.includes(c.comm));
-const _ccCards73d = ccCards;
-ccCards = function(){ _ccCards73d(); if (S.view !== "coords" || !canCC()) return;
-  document.querySelectorAll("#view .cocard").forEach(card => { const h = card.querySelector(".coh"); if (!h || h.querySelector("[data-cmlink]") || h.querySelector("h3")?.textContent.trim() !== "جالية غير محددة") return;
-    h.insertAdjacentHTML("beforeend", `<button type="button" class="btn btn-primary cc-b" data-cmlink>إنشاء جالية لهم</button>`); }); };
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return;
   if (t.dataset.cmlink !== undefined) { const u = unCo(), m = u.find(x => x.role === "منسق") || u[0]; if (!m) return; cmForm(); S.form.link = u.map(x => x.i);
     const clean = String(m.name || "").split(/\s*[-–]\s*/)[0].trim(); $("#cm-l").value = m.lang || ""; $("#cm-c").value = clean; $("#cm-p").value = m.phone || "";

@@ -48,8 +48,9 @@ function lev1(a, b){ if (Math.abs(a.length - b.length) > 1) return false; let i 
   while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++e > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
   return e + (a.length - i) + (b.length - j) <= 1; }
 palSearch = function(raw){
+  const pin = out => { if (PAL.direct) { const i = out.indexOf(PAL.direct); if (i > 0) { out.splice(i, 1); out.unshift(PAL.direct); } else if (i < 0) out.unshift(PAL.direct); } return out; };
   const q = sNorm(raw).replace(/^#/, ""), toks = sWords(q), dq = sDigits(raw), all = palAll();
-  if (!toks.length) return all.filter(x => x.g === "إجراءات" || x.g === "الصفحات");
+  if (!toks.length) return pin(all.filter(x => x.g === "إجراءات" || x.g === "الصفحات"));
   const scored = []; for (const x of all) { const [sc, tier] = palScore(x, q, toks, dq); if (sc > 0) scored.push({ x, sc, tier }); }
   scored.sort((a, b) => b.sc - a.sc);
   if (scored.length && scored[0].tier >= 0 && scored[0].tier <= 2) for (let i = scored.length - 1; i >= 0; i--) if (scored[i].tier === 3) scored.splice(i, 1); /* «القريب» فقط إن لم يوجد أفضل */
@@ -59,7 +60,7 @@ palSearch = function(raw){
   out.sort((a, b) => (best.get(b.g) - best.get(a.g)) || (b._sc - a._sc));
   PAL.direct = scored.length && scored[0].sc >= 900 && (scored.length === 1 || scored[1].sc < 900) ? scored[0].x : null;
   if (!out.length) PAL.dym = palDidYouMean(toks, all);
-  return out; };
+  return pin(out); };
 /* 4) لا نتيجة: أقرب تطابق */
 function palDidYouMean(toks, all){ const k = toks.join(" "); let best = null, bd = 99;
   for (const x of all) { if (x.g === "إجراءات" || x.g === "الصفحات") continue; const t = sWords(x.t).join(" "); if (!t) continue;
@@ -76,8 +77,6 @@ let palT = 0;
 
 if (PAL.direct === undefined) PAL.direct = null;
 /* ترتيب المباشر أولًا في القائمة */
-const _palSearch97b = palSearch;
-palSearch = function(q){ const out = _palSearch97b(q); if (PAL.direct) { const i = out.indexOf(PAL.direct); if (i > 0) { out.splice(i, 1); out.unshift(PAL.direct); } else if (i < 0) out.unshift(PAL.direct); } return out; };
 const _palRun97 = palRun;
 palRun = function(i){ if (PAL.q) palRemember(PAL.q); return _palRun97(i); };
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-palq]"); if (!b || !PAL.open) return; ev.stopPropagation(); const inp = $("#pal-q"); inp.value = b.dataset.palq; palRender(inp.value); inp.focus(); }, true);
