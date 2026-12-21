@@ -6,8 +6,8 @@ permitView = async function(id){ await _pvEdit65(id); if (!permitDrawerIsOpen(id
   at?.insertAdjacentHTML("beforebegin", `<button class="btn" type="button" data-pedit="${esc(p.id)}">تعديل التصريح</button>`); };
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-pedit]"); if (!t) return; if (!S.admin) return toast("تعديل التصريح لرئيس القسم أو مدير النظام");
   const p = S.permits.find(x => x.id === t.dataset.pedit); if (!p || p.revoked) return; const d = p.data || {}; closeDrawer();
-  setTimeout(() => { const keep = { ...d, act_id:p.act_id || "" }; if (d.days?.length) keep.days = d.days; permitForm(keep); if (S.form?.kind !== "permit") return;
-    S.form.edit = p.id; S.form.act = p.act_id || ""; const e = $("#p-date2"); if (e && p.until) e.value = p.until; if (d.rep && $("#p-rep")) $("#p-rep").value = d.rep;
+  setTimeout(() => { const keep = { ...d, act_id:p.act_id || "", _edit:true }; if (d.days?.length) keep.days = d.days; permitForm(keep); if (S.form?.kind !== "permit") return;
+    S.form.edit = p.id; S.form.act = p.act_id || ""; S.form.doc = d.book?.no && docBy[d.book.no] ? d.book.no : ""; if (d.book) S.form.book = d.book; const e = $("#p-date2"); if (e && p.until) e.value = p.until; if (d.rep && $("#p-rep")) $("#p-rep").value = d.rep;
     const dr = $("#p-dur"); if (dr && d.dur) { const k = DUR.find(x => x[1] === d.dur); if (k) dr.value = k[0]; }
     if (d.time_mode && $("#p-pray")) { $("#p-pray").value = d.time_mode; if (typeof pTimeSync === "function") pTimeSync(); }
     $("#p-act")?.closest(".p-auto")?.remove();

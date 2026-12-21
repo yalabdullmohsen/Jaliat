@@ -1,0 +1,3 @@
+/* add443: خانة «الكتاب والموافقة» في المعاملات المؤكدة: عمودية على الجوال والحاسوب */
+.snt443 { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.snt443 .btn { white-space: nowrap; }

@@ -15,6 +15,10 @@ document.addEventListener("change", ev => { if (ev.target.id === "p-pray") pTime
 function pRepText(rep, days, date){ const dn = days.length && days.length < 7 ? days.map(x => DAYS[x].replace(/^ال/, "")).join(" و") : "";
   if (rep === "weekly") return days.length ? pdText(days) : ""; if (PORD[rep]) return dn ? `${PORD[rep]} ${dn} من كل شهر` : `${PREP.find(x => x[0] === rep)[1]}`;
   if (rep === "start") return dn ? `${dn} في بداية كل شهر` : "بداية كل شهر"; if (rep === "once") return `مرة واحدة ${fmt(date)}`; return ""; }
+/* نهاية التصريح: مدة لها نهاية ثابتة (نهاية الموافقة أو «إلى») لا تتحرك بتغيير تاريخ البداية، ولا يتجاوز التصريح نهاية موافقته (أمر يوسف 21/12/2026) */
+const durEnd = (k, from) => k[3] || addDays(from, k[2] - 1);
+const pDocNo = () => S.form?.doc || (S.form?.act ? S.byId?.get?.(S.form.act)?.doc : "") || "";
+const pCap = u => { const d = docBy[pDocNo()]; return d?.end && u > d.end ? d.end : u; };
 permitIssue = async function(){ const v = id => $("#" + id)?.value.trim() || "", days = typeof pdGet === "function" ? pdGet() : [];
   if (!v("p-sheikh") || !v("p-mosque") || !v("p-date")) return toast("أكمل اسم الشيخ والمسجد والتاريخ");
   const mode = v("p-pray"), rep = v("p-rep") || "weekly", prayer = PRAYERS.includes(mode) ? mode : "";
@@ -22,7 +26,7 @@ permitIssue = async function(){ const v = id => $("#" + id)?.value.trim() || "",
   if (mode === "clock" && !v("p-from")) return toast("اكتب وقت البداية، أو اختر «بدون وقت محدد»");
   const tTxt = mode === "clock" ? `من ${t12(v("p-from"))}${v("p-to") ? " إلى " + t12(v("p-to")) : ""}` : prayer;
   const time = [pRepText(rep, days, v("p-date")), tTxt].filter(Boolean).join("، ") || (v("p-note") ? "حسب الملاحظات" : "");
-  const dur = DUR.find(x => x[0] === v("p-dur")) || DUR.find(x => x[0] === "180") || DUR[0]; const until = rep === "once" ? v("p-date") : addDays(v("p-date"), dur[2] - 1);
+  const dur = DUR.find(x => x[0] === v("p-dur")) || DUR.find(x => x[0] === "180") || DUR[0]; const until = rep === "once" ? v("p-date") : pCap(durEnd(dur, v("p-date")));
   const data = { sheikh:v("p-sheikh"), mosque:v("p-mosque"), topic:v("p-topic"), lang:v("p-lang"), date:v("p-date"), t_from:mode === "clock" ? v("p-from") : "", t_to:mode === "clock" ? v("p-to") : "",
     time_mode:mode, prayer, days, rep, ...(rep in PNTH ? { nth:PNTH[rep] } : {}), ...(rep === "once" ? { once:true } : {}), time, dur:rep === "once" ? `يوم ${permitKind({ act_id:S.form?.act }).noun} فقط` : dur[1], kind:permitKind({ act_id:S.form?.act }).type, head:v("p-head"), note:v("p-note"), ...pBookD() };
   if (S.form?.edit) { if (!S.admin) return toast("تعديل التصريح لرئيس القسم أو مدير النظام"); const eid = S.form.edit; const { data:er, error:ee } = await sb.from("permits").update({ data, until }).eq("id", eid).select().single(); if (ee) return writeFail(ee);
@@ -48,7 +52,7 @@ grantSave = async function(){ const v = id => $("#" + id)?.value.trim() || "", d
   const mode = v("p-pray") || "none", rep = v("p-rep") || "weekly", prayer = PRAYERS.includes(mode) ? mode : "";
   const dur = DUR.find(x => x[0] === v("p-dur")) || DUR[0];
   const preset = { sheikh:v("p-sheikh"), mosque:v("p-mosque"), topic:v("p-topic"), lang:v("p-lang"), date:v("p-date"), t_from:mode === "clock" ? v("p-from") : "", t_to:mode === "clock" ? v("p-to") : "",
-    time_mode:mode, prayer, rep, days, dur:dur[0], until:addDays(v("p-date"), dur[2] - 1), head:S.pAssets.head || "فايز رزقان الرشيدي", act_id:S.form?.act || "", note:v("g-note") };
+    time_mode:mode, prayer, rep, days, dur:dur[0], until:pCap(durEnd(dur, v("p-date"))), head:S.pAssets.head || "فايز رزقان الرشيدي", act_id:S.form?.act || "", note:v("g-note") };
   const when = [pRepText(rep, days, preset.date), mode === "clock" && preset.t_from ? `من ${t12(preset.t_from)}${preset.t_to ? " إلى " + t12(preset.t_to) : ""}` : prayer].filter(Boolean).join("، ");
   const { data:g, error } = await sb.from("permit_grants").insert({ grantee:v("g-to"), preset, source:S.form?.src || "", note:v("g-note"), expires:addDays(v("p-date"), 3) }).select().single(); if (error) return writeFail(error);
   const { data:t, error:e2 } = await sb.from("tasks").insert({ title:`إصدار ${permitKind(preset?.act_id ? { act_id:preset.act_id } : null).title}، ${preset.sheikh}`, details:`${preset.mosque}\nتاريخ الدرس: ${fmt(preset.date)}${when ? "\nالموعد: " + when : ""}${g.note ? "\nملاحظات: " + g.note : ""}\nصلاحيتك على هذا التصريح فقط.`, assignee:g.grantee, due:preset.date, prio:"عالية", link:`#pgrant:${g.id}` }).select().single();
@@ -61,7 +65,7 @@ function pActBox(){ const L = S.E.filter(e => !["ملغى", "مكتمل"].includ
   return `<div class="p-auto">${fld("p-act", "" + ei("spark") + "اكتب رقم الكتاب أو اختر النشاط، وتتعبّأ البيانات تلقائيًا", `<input class="f" id="p-act" list="p-acts" placeholder="اكتب رقم الكتاب (مثل 2610-6416) أو اسم الشيخ أو المسجد…"><datalist id="p-acts">${L.slice(0, 600).map(e => `<option value="${esc(pActLabel(e))}">`).join("")}</datalist>`)}<span class="hint">بعد التعبئة راجع البيانات وعدّل اللي تبيه، ثم ${S.form?.kind === "permit" ? "«إصدار التصريح»" : "«تفويض وإرسال المهمة»"}.</span></div>`; }
 const pMos = (name, area, gov) => [name, area, gov ? (/^محافظة/.test(gov) ? gov : "محافظة " + gov) : ""].filter((x, i, a) => x && a.indexOf(x) === i).join("، ");
 function pFill(e){ if (!e) return; const set = (id, v) => { const x = $("#" + id); if (x && v != null && !x.readOnly) x.value = v; };
-  const doc = docBy[e.doc], comm = S.comms.find(c => c.name === e.comm);
+  const dno = S.form?.doc || e.doc, doc = docBy[dno], comm = S.comms.find(c => c.name === e.comm);
   set("p-sheikh", (e.lect || "").split(" / ").filter(Boolean).join(" و ")); set("p-mosque", e.mosName ? pMos(e.mosName, e.area, e.gov) : (e.mosRaw || ""));
   set("p-lang", e.lang || (comm?.lang && !/متعدد/.test(comm.lang) ? comm.lang : "")); set("p-topic", e.title && e.title !== e.type ? e.title : (e.type || ""));
   const days = e.daily ? [...PD_ALL] : (e.days || []); document.querySelectorAll("#pd-days .pd-d").forEach(b => b.classList.toggle("on", days.includes(+b.dataset.pdd)));
@@ -69,11 +73,11 @@ function pFill(e){ if (!e) return; const set = (id, v) => { const x = $("#" + id
   set("p-rep", e.rep || "weekly"); set("p-date", pNextDate(days));
   const start = doc?.start || null; if (start) { const t = dOf(start); let d0 = start; for (let i = 0; i < 8 && days.length; i++) { const x = new Date(t); x.setDate(t.getDate() + i); if (days.includes(x.getDay())) { d0 = addDays(start, i); break; } } set("p-date", d0); }
   pDurDoc(doc);
-  const note = [e.doc ? `موافقة ${e.doc}${doc?.end ? " سارية حتى " + fmt(doc.end) : ""}` : "", e.notes && !/⚠/.test(e.notes) ? e.notes : ""].filter(Boolean).join(" · "); // emoji-ok: بيانات/نص رسالة لا عرض
+  const note = [dno ? `موافقة ${dno}${doc?.end ? " سارية حتى " + fmt(doc.end) : ""}` : "", e.notes && !/⚠/.test(e.notes) ? e.notes : ""].filter(Boolean).join(" · "); // emoji-ok: بيانات/نص رسالة لا عرض
   set($("#g-note") ? "g-note" : "p-note", note);
   if (S.form) S.form.act = e.id; toast("تعبّأت البيانات من النشاط، راجعها"); }
 function pDurDoc(doc){ const sel = $("#p-dur"); if (!sel) return; const from = $("#p-date")?.value || TODAY;
-  if (doc?.end && doc.end >= from) { const n = Math.round((dOf(doc.end) - dOf(from)) / 864e5) + 1, k = "doc" + doc.end; if (!DUR.find(x => x[0] === k)) DUR.push([k, `حتى نهاية الموافقة ${fmt(doc.end)}`, n]);
+  if (doc?.end && doc.end >= from) { const n = Math.round((dOf(doc.end) - dOf(from)) / 864e5) + 1, k = "doc" + doc.end; if (!DUR.find(x => x[0] === k)) DUR.push([k, `حتى نهاية الموافقة ${fmt(doc.end)}`, n, doc.end]);
     if (!sel.querySelector(`[value="${k}"]`)) sel.insertAdjacentHTML("beforeend", `<option value="${k}">حتى نهاية الموافقة ${fmt(doc.end)}</option>`); sel.value = k; }
   else sel.value = "180"; }
 const pNo = s => { const m = String(s || "").match(/(\d{4})\s*[-ـ–]+\s*(\d{4})/); if (!m) return ""; return +m[1] < +m[2] && m[2].startsWith("26") ? `${m[2]}-${m[1]}` : `${m[1]}-${m[2]}`; };
@@ -86,6 +90,9 @@ function pFind(v){ const val = String(v || "").trim(); if (!val) return;
   const n = val.match(/^#?(\d{1,4})$/); if (n) { const e = S.E.find(x => x.n === +n[1]); if (e) { $("#p-act-pick")?.remove(); return pFill(e); } }
   const no = pNo(val); if (!no) return;
   const w = S.wq.find(x => x.no === no), rel = new Set([no, w && wqParent(w)?.no, ...(w ? wqKids(w).map(k => k.no) : [])].filter(Boolean));
+  /* كتاب التجديد يُربط بأنشطة الموافقة التي يجدّدها، والتصريح يأخذ مدة الموافقة الجديدة */
+  const top = w ? (wqParent(w) || w) : null, ren = top ? pNo(((`${top.subj || ""} ${top.body || ""}`).match(/تجديد[^0-9]{0,40}(\d{4}\s*[-ـ–]\s*\d{4})/) || [])[1]) : "";
+  if (ren) rel.add(ren); if (S.form) { const dn = docBy[no] ? no : top && docBy[top.no] ? top.no : ""; S.form.doc = dn; if (dn) S.form.book = { no:dn, to:docBy[dn].end || "", req:dn, date:docBy[dn].date || "" }; }
   const L = S.E.filter(e => rel.has(e.doc) && !["ملغى", "مكتمل"].includes(e.status));
   if (L.length === 1) { $("#p-act-pick")?.remove(); return pFill(L[0]); }
   if (L.length > 1) { pFill(L[0]); return pPick(L.map(e => ({ k:"a:" + e.id, l:`${e.lect || "—"} · ${e.mosName || ""} · ${daysText(e) || ""} ${e.time || ""}` })), `الكتاب ${no} فيه ${arCount(L.length, "نشاط")}، عبّيت الأول — غيّره إذا تبي غيره:`); }
@@ -105,7 +112,7 @@ document.addEventListener("click", ev => { const b = ev.target.closest("[data-pf
 const _permitForm84 = permitForm;
 permitForm = function(preset, grant){ _permitForm84(preset, grant); if (S.form?.kind !== "permit" || grant || $("#p-act")) return;
   const at = $("#p-sheikh")?.closest(".fld"); at?.insertAdjacentHTML("beforebegin", pActBox());
-  const e = preset?.act_id ? S.E.find(x => x.id === preset.act_id) : null; if (e) { $("#p-act").value = pActLabel(e); pFill(e); } };
+  const e = preset?.act_id ? S.E.find(x => x.id === preset.act_id) : null; if (e && !preset._edit) { $("#p-act").value = pActLabel(e); pFill(e); } };
 const _grantForm84 = grantForm;
 grantForm = function(preset){ _grantForm84(preset); if ($("#p-act")) return; const at = $("#p-sheikh")?.closest(".fld"); at?.insertAdjacentHTML("beforebegin", pActBox());
   const e = preset?.act_id ? S.E.find(x => x.id === preset.act_id) : null; if (e) { $("#p-act").value = pActLabel(e); pFill(e); } };
@@ -224,19 +231,19 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-pa
 /* lesson date: «من» and «إلى» — the end date decides the permit validity (the duration list fills it) */
 function pRangeAdd(){ const d = $("#p-date"); if (!d || $("#p-date2")) return; const f = d.closest(".fld"); const lab = f?.querySelector("label"); if (lab) lab.textContent = "تاريخ الدرس: من";
   f.insertAdjacentHTML("afterend", fld("p-date2", "إلى", `<input class="f" type="date" id="p-date2">`)); pRangeSync(); }
-function pRangeSync(){ const d = $("#p-date")?.value, sel = $("#p-dur"), e = $("#p-date2"); if (!d || !e) return; const k = DUR.find(x => x[0] === sel?.value) || DUR[DUR.length - 1]; e.value = addDays(d, k[2] - 1); }
+function pRangeSync(){ const d = $("#p-date")?.value, sel = $("#p-dur"), e = $("#p-date2"); if (!d || !e) return; const k = DUR.find(x => x[0] === sel?.value) || DUR[DUR.length - 1]; e.value = pCap(durEnd(k, d)); }
 document.addEventListener("change", ev => { if (ev.target.id === "p-dur" || ev.target.id === "p-date") pRangeSync(); });
 const _permitForm86 = permitForm; permitForm = function(p, g){ _permitForm86(p, g); if (S.form?.kind === "permit") { pRangeAdd(); const u = g?.preset?.until || p?.until; if (u && $("#p-date2")) $("#p-date2").value = u; } };
 const _grantForm86 = grantForm; grantForm = function(p){ _grantForm86(p); pRangeAdd(); };
 const _pDurDoc86 = pDurDoc; pDurDoc = function(doc){ _pDurDoc86(doc); pRangeSync(); };
 const _permitIssue86 = permitIssue;
 permitIssue = async function(){ const e = $("#p-date2")?.value, d = $("#p-date")?.value; if (e && d) { if (e < d) return toast("تاريخ «إلى» قبل تاريخ «من»");
-    const n = Math.round((dOf(e) - dOf(d)) / 864e5) + 1, k = "rng" + e; if (!DUR.find(x => x[0] === k)) DUR.push([k, n === 1 ? "يوم الدرس فقط" : `من ${fmt(d)} إلى ${fmt(e)}`, n]);
+    const n = Math.round((dOf(e) - dOf(d)) / 864e5) + 1, k = "rng" + e; if (!DUR.find(x => x[0] === k)) DUR.push([k, n === 1 ? "يوم الدرس فقط" : `من ${fmt(d)} إلى ${fmt(e)}`, n, e]);
     const sel = $("#p-dur"); if (sel && !sel.querySelector(`[value="${k}"]`)) sel.insertAdjacentHTML("beforeend", `<option value="${k}">${n === 1 ? "يوم الدرس فقط" : "حتى " + fmt(e)}</option>`); if (sel) sel.value = k; if ($("#p-rep")?.value === "once" && n > 1) $("#p-rep").value = "weekly"; }
   return _permitIssue86(); };
 const _grantSave86 = grantSave;
 grantSave = async function(){ const e = $("#p-date2")?.value, d = $("#p-date")?.value; if (e && d) { if (e < d) return toast("تاريخ «إلى» قبل تاريخ «من»");
-    const n = Math.round((dOf(e) - dOf(d)) / 864e5) + 1, k = "rng" + e; if (!DUR.find(x => x[0] === k)) DUR.push([k, `حتى ${fmt(e)}`, n]); const sel = $("#p-dur"); if (sel && !sel.querySelector(`[value="${k}"]`)) sel.insertAdjacentHTML("beforeend", `<option value="${k}">حتى ${fmt(e)}</option>`); if (sel) sel.value = k; }
+    const n = Math.round((dOf(e) - dOf(d)) / 864e5) + 1, k = "rng" + e; if (!DUR.find(x => x[0] === k)) DUR.push([k, `حتى ${fmt(e)}`, n, e]); const sel = $("#p-dur"); if (sel && !sel.querySelector(`[value="${k}"]`)) sel.insertAdjacentHTML("beforeend", `<option value="${k}">حتى ${fmt(e)}</option>`); if (sel) sel.value = k; }
   return _grantSave86(); };
 /* permit → PDF file sent on WhatsApp (no link): the PDF is prepared when the permit opens, one tap shares it */
 /* اسم ملف التصريح: لاتيني فقط (يظهر اسم المسجد واضحًا قبل فتح الملف): Tasreeh-<Mosque>-<number>.pdf */

@@ -96,14 +96,14 @@ vMosques = function(){ const f = S.f, q = nkey(f.mq || ""), ty = f.mtype || ""; 
   ${rows.map((m, i) => `<tr data-open="mos:${esc(m.id)}"><td class="n">${i + 1}</td><td>مسجد ${esc(m.name)}</td><td>${esc(m.area)}</td><td>${esc(m.gov || "—")}</td><td class="num">${cnt[m.id] || ""}</td></tr>`).join("")}</tbody></table></div></div>`; };
 
 /* v95 — بوابة تدقيق التصريح: التاريخ والوقت لازم يكونوا منطقيين قبل الإصدار */
-function pGate(){ const g = id => document.querySelector("#" + id)?.value || "", E = [], date = g("p-date"), act = S.form?.act ? S.byId?.get?.(S.form.act) : null, doc = act?.doc ? docBy[act.doc] : null;
+function pGate(){ const g = id => document.querySelector("#" + id)?.value || "", E = [], date = g("p-date"), dno = pDocNo(), doc = dno ? docBy[dno] : null;
   const on = [...document.querySelectorAll("#pd-days .pd-d.on")].map(b => +b.dataset.pdd), rep = g("p-rep") || "weekly", mode = g("p-pray");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(dOf(date))) return ["تاريخ الدرس غير صحيح"];
   const y = +date.slice(0, 4), cy = +TODAY.slice(0, 4); if (y < cy - 1 || y > cy + 1) E.push(`سنة التاريخ ${y} غير معقولة`);
   const diff = Math.round((dOf(date) - dOf(TODAY)) / 864e5);
   if (!doc && diff < -60) E.push(`التاريخ ${fmt(date)} قديم (قبل ${arCount(-diff, "يوم", { acc:1 })})`); if (diff > 400) E.push("التاريخ بعيد أكثر من سنة");
   if (rep !== "once" && on.length && !on.includes(dOf(date).getDay())) E.push(`${fmt(date)} يوم ${DAYS[dOf(date).getDay()]} وليس من أيام الدرس المختارة`);
-  if (doc) { if (doc.start && date < doc.start) E.push(`التاريخ قبل بداية الموافقة ${act.doc} (${fmt(doc.start)})`); if (doc.end && date > doc.end) E.push(`التاريخ بعد نهاية الموافقة ${act.doc} (${fmt(doc.end)})`); }
+  if (doc) { if (doc.start && date < doc.start) E.push(`التاريخ قبل بداية الموافقة ${dno} (${fmt(doc.start)})`); if (doc.end && date > doc.end) E.push(`التاريخ بعد نهاية الموافقة ${dno} (${fmt(doc.end)})`); }
   if (mode === "clock") { const a = g("p-from"), b = g("p-to"); if (!a) E.push("وقت البداية ناقص"); else if (b && b <= a) E.push("وقت النهاية يجب أن يكون بعد البداية"); else if (a < "04:00" || (b || a) > "23:30") E.push("الوقت خارج ساعات الدروس المعتادة"); }
   if (g("p-pray") === "بعد صلاة الجمعة" && dOf(date).getDay() !== 5) E.push("«بعد صلاة الجمعة» والتاريخ ليس يوم جمعة");
   return E; }

@@ -69,7 +69,7 @@ test("مصدر الرسائل: المزامنة والكتب والتسجيل م
 
 test("(1)(2) لا تعديل ترويسات ولا تضمين: لا declarativeNetRequest ولا Copilot ولا واتساب، وأضيق صلاحيات", () => {
   const m = JSON.parse(SRC("manifest.json"));
-  assert.equal(m.version, "3.1.0"); assert.match(SRC("page.js"), /copilotBridgeV = "3\.1\.0"/);
+  assert.equal(m.version, "3.1.1"); assert.match(SRC("page.js"), /copilotBridgeV = "3\.1\.1"/);
   assert.deepEqual(m.permissions, ["storage", "alarms"], "storage.session لحالة العمل الجاري فقط، وalarms للجدولة الذاتية (3.0.1)");
   assert.deepEqual(m.host_permissions, ["https://watheqa.awqaf.gov.kw/*", SB + "/*"]);
   assert.equal(m.optional_permissions, undefined); assert.equal(m.optional_host_permissions, undefined);

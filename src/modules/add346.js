@@ -17,22 +17,22 @@ const SENT346_MINE = r => (r.data?.ack?.by || "") === S.me?.id;
 const SENT346_REQ = r => !["معتمد", "مرفوض", "مكتمل", "ملغى"].includes(r.status) && (r.status === "بانتظار الموافقة" || !!r.data?.ack);
 function sent346Reqs(){ const L = (S.reqs || []).filter(r => SENT346_REQ(r) && (S.f.snt !== "m" || SENT346_MINE(r))).sort((a, b) => String(b.updated_at || b.created_at || "").localeCompare(String(a.updated_at || a.created_at || "")));
   if (!L.length) return "";
-  return `<div class="panel"><div class="panel-h"><h3>طلبات المنسقين المؤكدة</h3><span class="s">المنسق يرى «جاري عمل اللازم»</span></div><div class="table-wrap"><table class="stbl"><thead><tr><th>م</th><th>الجالية</th><th>الطلب</th><th>الحالة عند الموظفين</th><th>يراها المنسق</th><th>أكّده</th><th></th></tr></thead><tbody>
+  return `<div class="panel"><div class="panel-h"><h3>طلبات المنسقين المؤكدة</h3><span class="s">المنسق يرى «جاري عمل اللازم»</span></div><div class="table-wrap"><table class="stbl"><thead><tr><th>م</th><th>الجالية</th><th>الطلب</th><th>الحالة عند الموظفين</th><th>يراها المنسق</th><th>الكتاب والموافقة</th><th>أكّده</th><th></th></tr></thead><tbody>
     ${L.map((r, i) => { const wait = r.status === "بانتظار الموافقة", a = r.data?.ack || {};
       return `<tr><td class="n">${i + 1}</td><td>${esc(r.data?.comm || "—")}</td><td>${esc(r.data?.kind || "طلب")} <span class="num">ط-${esc(r.no ?? "")}</span><br><span class="s">${esc(r.data?.subj || "")}</span><br><span class="s">${esc(rqAt(r))}</span></td>
         <td><span class="chip warn">${wait ? SENT346_STAFF : "تم الاستلام، وجاري العمل"}</span></td><td><span class="chip">${wait ? "تم تأكيد الطلب، وجاري عمل اللازم" : "تم استلام طلبكم، وجاري عمل اللازم"}</span></td>
-        <td>${esc(pname(a.by) || "—")}<br><span class="s">${a.at ? esc(fmtTime(a.at)) : ""}</span></td>
+        <td>` + sent443Cell("", r) + `</td><td>${esc(pname(a.by) || "—")}<br><span class="s">${a.at ? esc(fmtTime(a.at)) : ""}</span></td>
         <td><button type="button" class="btn btn-ghost" data-sent346open="${esc(r.id)}">فتح</button></td></tr>`; }).join("")}
     </tbody></table></div></div>`; }
 /* التبويب */
 function sent346Body(){ return sent346Reqs() + sent346Renew(); }
 function sent346Renew(){ const L = sent346();
   if (!L.length) return (S.reqs || []).some(SENT346_REQ) ? "" : `<div class="empty">لا توجد معاملات مؤكدة بعد. عند «تم الاستلام» أو «تم تأكيد الطلب» تنتقل المعاملة إلى هنا ويرى المنسق «جاري عمل اللازم».</div>`;
-  return `<div class="panel"><div class="panel-h"><h3>طلبات التجديد المؤكدة</h3></div><div class="table-wrap"><table class="stbl"><thead><tr><th>م</th><th>الجالية</th><th>المعاملة</th><th>الحالة عند الموظفين</th><th>يراها المنسق</th><th>أكّدها</th><th></th></tr></thead><tbody>
+  return `<div class="panel"><div class="panel-h"><h3>طلبات التجديد المؤكدة</h3></div><div class="table-wrap"><table class="stbl"><thead><tr><th>م</th><th>الجالية</th><th>المعاملة</th><th>الحالة عند الموظفين</th><th>يراها المنسق</th><th>الكتاب والموافقة</th><th>أكّدها</th><th></th></tr></thead><tbody>
     ${L.map(([k, m], i) => { const doc = k.startsWith("doc:") ? k.slice(4) : "", r = k.startsWith("req:") ? (S.reqs || []).find(x => x.id === k.slice(4)) : null;
       return `<tr><td class="n">${i + 1}</td><td>${esc(m.comm || r?.data?.comm || "—")}</td><td>${doc ? `تجديد الموافقة <bdi dir="ltr">${esc(doc)}</bdi>` : r ? `طلب ${esc(r.data?.kind || "")} <span class="num">ط-${esc(r.no ?? "")}</span>` : "طلب تجديد"}</td>
         <td><span class="chip warn">${SENT346_STAFF}</span></td><td><span class="chip">${SENT346_COORD}</span></td>
-        <td>${esc(pname(m.by) || "—")}<br><span class="s">${esc(fmtTime(m.at))}</span></td>
+        <td>` + sent443Cell(k, r) + `</td><td>${esc(pname(m.by) || "—")}<br><span class="s">${esc(fmtTime(m.at))}</span></td>
         <td>${S.canWrite ? `<button type="button" class="btn btn-ghost" data-sent346back="${esc(k)}">إرجاع</button>` : ""}</td></tr>`; }).join("")}
     </tbody></table></div></div>`; }
 const _vPortal346 = vPortal;

@@ -168,14 +168,18 @@
     return out.map(x => ({ ...x, viewAs }));
   }
   let NOATT = false; // 3.0.1: «مزامنة الآن» تقرأ الكتب بلا مرفقات؛ المرفقات من طابور الخادم (wq-att) بعد حكم الدمج
+  // 3.1.1 (21/12/2026): الكتاب الفرعي (الرد) صار رابطه ‎?id=<الأصلي>&archive=<الفرعي>؛ معرّفه في إنجاز رقم الأرشيف، ورقمه من نص الرابط («كتاب فرعي 2612-5373-02»)
+  const subOf = a => { const h = a.getAttribute("href") || "", id = (/[?&]id=(\d+)/.exec(h) || [])[1], ar = (/[?&]archive=(\d+)/.exec(h) || [])[1];
+    return id ? { id: ar || id, parent: ar ? id : "", archive: ar || "", no: (/(\d{4}-\d{4}(?:-\d{1,3})?)/.exec(txt(a)) || [])[1] || "" } : null; };
   async function readView(d) {
-    const { t } = await html(`/Documents/View?id=${encodeURIComponent(d.id)}${d.viewAs ? "&viewAs=" + encodeURIComponent(d.viewAs) : ""}`);
+    const { t } = await html(`/Documents/View?id=${encodeURIComponent(d.parent || d.id)}${d.archive ? "&archive=" + encodeURIComponent(d.archive) : ""}${d.viewAs ? "&viewAs=" + encodeURIComponent(d.viewAs) : ""}`);
     const v = parseDoc(t); if (!v.querySelector(".letter-sheet")) return d;
     const date = (/(\d{2}\/\d{2}\/\d{4})/.exec(txt(v.querySelector(".letter-dates"))) || [])[1] || "";
     const actions = [...v.querySelectorAll("#docTimeline tbody tr")].map(tr => [...tr.children].map(td => txt(td)).filter(x => x && x !== "—").join(" ")).filter(Boolean).join(" | ");
-    const links = [...v.querySelectorAll(".doc-switch-row[href]")].map(a => (/[?&]id=(\d+)/.exec(a.getAttribute("href")) || [])[1]).filter(Boolean);
-    const body = txt(v.querySelector(".letter-body-static"));
-    return { ...d, date, to: txt(v.querySelector(".letter-intro")), body, signer: [txt(v.querySelector(".letter-sender-name")), txt(v.querySelector(".letter-sender-role"))].filter(Boolean).join("\n ") || txt(v.querySelector(".letter-sender")), actions, links, ...(NOATT ? {} : await attOf(v, d.id, body)) };
+    const subs = [...v.querySelectorAll(".doc-switch-row[href]")].map(subOf).filter(x => x && x.id !== String(d.id)), links = subs.map(x => x.id);
+    const body = txt(v.querySelector(".letter-body-static")), sheet = txt(v.querySelector(".letter-sheet"));
+    const subj = d.subj || ((/الموضوع\s*:\s*([^\n]+)/.exec(sheet) || [])[1] || "").trim(), no = d.no || ((/(\d{4}-\d{4}(?:-\d{1,3})?)/.exec(txt(v.querySelector(".letter-dates")) || sheet) || [])[1] || "");
+    return { ...d, no, subj, subs, date, to: txt(v.querySelector(".letter-intro")), body, signer: [txt(v.querySelector(".letter-sender-name")), txt(v.querySelector(".letter-sender-role"))].filter(Boolean).join("\n ") || txt(v.querySelector(".letter-sender")), actions, links, ...(NOATT ? {} : await attOf(v, d.id, body)) };
   }
   // ===== v2.7 (JL-ATT): مرفقات الكتاب. بيانات الأنشطة (الشيخ، المسجد، الأيام، الوقت) كثيرًا ما تكون في المرفق لا في نص الكتاب =====
   // تُنزَّل بجلسة الموظف نفسه وتُرسل للإضافة (sw.js) لترفعها إلى إنجاز؛ يقرأ نصها متصفح الموظف في إنجاز (pdf.js أو OCR).
@@ -259,10 +263,10 @@
       // 3.0.3 (طلب يوسف 14/12/2026): الكتب الفرعية في سلسلة كل كتاب (روابط «.doc-switch-row») تُقرأ أيضًا ولو لم تكن في الوارد،
       // بصلاحية من فتح الكتاب الأصلي نفسه. الخادم يقرر صلتها (wq_is_jaliyat: كلماتها، أو ذكرها رقم كتاب للجاليات).
       const done = new Set(fresh.map(d => d.id)), subs = [];
-      for (const d of fresh) { const g = seen.get(d.id) || d; for (const id of (g.links || [])) if (!done.has(id) && subs.length < 80) { done.add(id); subs.push({ id, viewAs: g.viewAs || d.viewAs || "" }); } }
+      for (const d of fresh) { const g = seen.get(d.id) || d; for (const x of (g.subs || [])) if (!done.has(x.id) && subs.length < 80) { done.add(x.id); subs.push({ ...x, viewAs: g.viewAs || d.viewAs || "" }); } }
       for (let i = 0; i < subs.length; i += 4) { say(`قراءة الكتب الفرعية ${Math.min(i + 4, subs.length)} من ${subs.length}`);
         const got = await Promise.all(subs.slice(i, i + 4).map(d => readView(d).catch(() => null))); got.forEach(g => { if (g && g.body) seen.set(g.id, g); }); }
-      return { ok: true, docs: [...seen.values()].map(({ viewAs, ...d }) => d), sources: 1 + as.length };
+      return { ok: true, docs: [...seen.values()].map(({ viewAs, subs: _s, parent: _p, archive: _a, ...d }) => d), sources: 1 + as.length };
     } catch (e) { return { ok: false, error: e instanceof Stop ? e.message : "خطأ غير متوقع: " + (e && e.message) }; }
   }
 
