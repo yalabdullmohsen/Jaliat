@@ -26,6 +26,7 @@ if (ATLAS) fs.mkdirSync(ATLAS, { recursive: true });
     await ctx.route(u => !u.href.startsWith(base), rt => { const u = rt.request().url(); if (!/supabase|jsdelivr|fonts\.g|gstatic/.test(u)) ext.add(u.split("?")[0]);
       return /\.css(\?|$)|fonts\.googleapis/.test(u) ? rt.fulfill({ status: 200, contentType: "text/css", body: "" }) : rt.fulfill({ status: 200, contentType: "text/javascript", body: "" }); });
     await ctx.addInitScript(brk => { if (!brk) localStorage.setItem("uid", "u1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); localStorage.setItem("start91:u1", "1"); sessionStorage.setItem("sri-retry", "1"); }, BREAK);
+    if (process.env.THEME) await ctx.addInitScript(t => localStorage.setItem("jal9:theme", JSON.stringify(t)), process.env.THEME);   /* THEME=dark|light: أطلس المظهر الداكن */
     await ctx.addInitScript({ path: path.join(__dirname, "seed.js") });
     await ctx.addInitScript({ path: path.join(__dirname, "fake.js") });
     const p = await ctx.newPage(); let cur = "boot";
