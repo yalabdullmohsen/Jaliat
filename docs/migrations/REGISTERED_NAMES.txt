@@ -371,3 +371,4 @@ d13_index_and_d17_guard
 d17_drop_empty_anthropic_key
 d05_archive_old_backup_tables
 d05_d16_cleanup
+perf_wq_is_jaliyat_plan_cache
