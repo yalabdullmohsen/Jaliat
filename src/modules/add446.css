@@ -1,0 +1,8 @@
+/* قاعدة الخطباء (21/12/2026): الصف كله يفتح بيانات الخطيب للتعديل، وعلى الجوال بطاقة صغيرة: الاسم والفئة والجالية والمسجد فقط */
+.kdb-t tr.kdb-r[data-open],.kdb-t tr.kdb-r[data-kdbadd]{cursor:pointer}
+.kdb-t tr.kdb-r:hover td{background:var(--color-primary-soft)}
+@media (max-width:700px){
+  .kdb-t tr.kdb-r td:nth-child(1),.kdb-t tr.kdb-r td:nth-child(6),.kdb-t tr.kdb-r td:nth-child(7),.kdb-t tr.kdb-r td:nth-child(8){display:none}
+  .kdb-t tr.kdb-r td{padding-block:3px}
+  .kdb-t tr.kdb-r td.nm{font-size:var(--fs-md,1rem)}
+}

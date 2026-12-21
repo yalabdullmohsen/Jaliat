@@ -50,6 +50,11 @@ const setup = () => { S.me = S.me || { id:"u1", role:"admin", name:"موظف ا�
     const hasKq = await p.$("#kq"); if (hasKq) { await p.click("#kq"); await p.evaluate(() => { window.__kq = $("#kq"); }); await p.keyboard.type("جاف", { delay:260 }); await T(500);
       const k = await p.evaluate(() => ({ same:$("#kq") === window.__kq, foc:document.activeElement === window.__kq, v:$("#kq").value, f:S.f.kq }));
       ok(k.same && k.foc && k.v === "جاف" && k.f === "جاف", `${w}: خانة البحث تُستبدل أثناء الكتابة: ${JSON.stringify(k)}`); await shot("search"); }
+    /* قاعدة الخطباء: الصف يفتح التعديل مباشرة، وبطاقة صغيرة على الجوال */
+    const kd = await p.evaluate(async () => { RH.loaded = true; KS.loaded = true; KS.reserve = [{ id:"rv1", name:"فواز حبيب", cid:"", phone:"", comm:"الأوردية" }]; RH.kb = RH.kb || new Map(); KDB.q = "فواز"; go("khdb"); await new Promise(r => setTimeout(r, 600));
+      const r = document.querySelector(".kdb-t tr.kdb-r"); return { n:document.querySelectorAll(".kdb-t tr.kdb-r").length, act:r ? (r.dataset.open || r.dataset.kdbadd || "") : "", h:r ? Math.round(r.getBoundingClientRect().height) : 0 }; });
+    await shot("khdb"); ok(kd.n >= 1 && kd.act, `${w}: صف قاعدة الخطباء لا يفتح: ${JSON.stringify(kd)}`); if (w < 600) ok(kd.h < 260, `${w}: بطاقة الخطيب كبيرة: ${kd.h}`);
+    if (kd.n) { await p.click(".kdb-t tr.kdb-r td.nm"); await T(500); ok(await p.evaluate(() => !$("#drawer").hidden), `${w}: الضغط على الخطيب لا يفتح التعديل`); await p.evaluate(() => closeDrawer()); }
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${w}: تمرير أفقي`);
     await ctx.close(); }
   await b.close(); srv.close(); if (errs.length) { console.error("FAIL req-tidy\n" + errs.join("\n")); process.exit(1); } console.log("PASS req-tidy");
