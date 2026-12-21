@@ -12,8 +12,8 @@
 .nv-none{margin:var(--space-2) var(--space-2) 0;padding:var(--space-3);border:1px dashed var(--color-border);border-radius:var(--radius-sm);color:var(--color-nav-muted);font-size:var(--fs-sm);line-height:1.7;text-align:center}
 .nv-none[hidden]{display:none}
 /* ---------- العدادات: الأحمر لما ينتظر المستخدم نفسه فقط ---------- */
-#side .nav button .nb{background:var(--color-neutral-soft);color:var(--color-neutral);box-shadow:none}
-#side .nav button[data-nav="myinbox"] .nb,#side .nav button[data-nav="tasks"] .nb,#side .nav button[data-nav="oblig"] .nb{background:var(--color-danger-soft);color:var(--color-danger)}
+/* الشارات بالأخضر الملكي لا الأحمر (أمر يوسف 21/12/2026)، وتختفي عند دخول القسم (add444) */
+#side .nav button .nb{background:var(--color-primary);color:var(--color-on-primary);box-shadow:none}
 /* ---------- عناوين المجموعات والعنصر النشط ---------- */
 #side .nav .ng230>.sep230{font-weight:700}
 #side .nav .ng-b>button[data-nav]{border-radius:var(--radius-sm)}
@@ -33,6 +33,6 @@
   :root .tabbar button[aria-current="page"]{color:var(--color-primary);font-weight:700;background:transparent}
   .tabbar button[aria-current="page"]::before{content:"";position:absolute;top:2px;inset-inline:30%;height:3px;border-radius:var(--radius-pill);background:var(--color-primary)}
   .tabbar .add span.plus{border-radius:50%;box-shadow:var(--shadow-sm)}
-  .tabbar button .nb{position:absolute;top:4px;inset-inline-start:calc(50% + 6px);font-style:normal;padding:0 5px;border-radius:var(--radius-pill);background:var(--color-danger);color:var(--color-on-primary);line-height:18px}
+  .tabbar button .nb{position:absolute;top:4px;inset-inline-start:calc(50% + 6px);font-style:normal;padding:0 5px;border-radius:var(--radius-pill);background:var(--color-primary);color:var(--color-on-primary);line-height:18px}
   .tabbar button .nb[hidden]{display:none}
 }

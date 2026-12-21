@@ -39,6 +39,11 @@ const setup = () => { const at = new Date().toISOString(); S.me = S.me || { id:"
     await p.evaluate(() => { S.permits = [{ id:"pp", no:"JL-20270130-001", act_id:"R1", revoked:false, until:"2027-07-29", issued_by:"u1", issued_at:"2026-12-21T09:10:04Z", code:"AAAABBBB", dept:"com_m", data:{ sheikh:"محاضر أول", mosque:"مسجد التجربة، السالمية", date:"2027-01-30", time:"كل سبت، بعد صلاة المغرب", book:{ no:"2612-0901" } } }]; $("#view").innerHTML = `<div class="wq-list"><div class="ps-row">` + permitSelection(S.permits[0]) + permitListRow(S.permits[0]) + `</div></div>`; }); await T(500);
     const by = await p.$$eval(".pl-by", L => L.map(x => x.innerText.replace(/\s+/g, " ")).join("|")); await shot("permits");
     ok(/(أصدره .+|أُصدر) 21\/12\/2026 12:10 م/.test(by), `${w}: من أصدر التصريح ومتى: ${by}`); await p.evaluate(() => { S.permits = []; });
+    const nb = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), b = document.querySelector('#nav [data-nav="sent"]'); localStorage.removeItem("nb-seen:" + (S.me?.id || ""));
+      let s = b.querySelector(".nb"); if (!s) { s = document.createElement("span"); s.className = "nb"; b.appendChild(s); } go("home"); await w(300); s.textContent = "5"; await w(100); const a = [s.textContent, s.hidden];
+      go("sent"); await w(400); const c = [s.textContent, s.hidden]; go("home"); await w(300); s.textContent = "5"; await w(100); const d = [s.textContent, s.hidden]; s.textContent = "7"; await w(100);
+      return JSON.stringify([a, c, d, [s.textContent, s.hidden], getComputedStyle(s).backgroundColor]); });
+    await shot("nav"); ok(nb.startsWith('[["5",false],["",true],["",true],["2",false],"rgb(21, 111, 84)"]'), `${w}: شارة القسم: ${nb}`);
     ok(bulk.join() === "1,true,0", `${w}: أنشطة كتاب التجديد للإصدار الجماعي: ${bulk}`);
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${w}: تمرير أفقي`);
     await ctx.close(); }

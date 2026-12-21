@@ -44,8 +44,6 @@ b,strong{font-weight:600}
 .chip{font-weight:600;font-size:var(--fs-xs);padding:2px 9px;background:var(--surface-2);color:var(--muted);border:0}
 .chip.ok{background:var(--oks);color:var(--ok)}.chip.bad{background:var(--bads);color:var(--bad)}
 .chip.warn,.chip.gold{background:var(--warns);color:var(--warn)}.chip.t1{background:var(--t1s);color:var(--t1)}
-.nb,#side .nb,#side .nav .sep .ng-n{background:var(--bad)!important;opacity:.85}
-.bell .nb,#bell .nb{background:var(--bad)!important}
 
 /* banners: no big coloured blocks — white card with a thin coloured edge */
 .check:not(.ok):not(.warn):not(.bad){background:var(--surface)!important;color:var(--ink)!important;}

@@ -74,10 +74,6 @@ header.top .btn{white-space:nowrap}
 
 /* ألوان أنواع الأنشطة (أشرطة الأيام، ووسوم الأنواع، وأرقام البطاقات): بدل الأزرق والبنفسجي والبني، ثلاث درجات هادئة من اللوحة */
 
-/* الشارات: أحمر اللوحة بدل الصارخ، ونص داكن على الأحمر الفاتح في الوضع الداكن (كان أبيض بتباين ضعيف) */
-:root .nb{background:var(--bad)!important;color:var(--pal-white)}
-:root[data-theme="dark"] .nb{color:var(--pal-red-10)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="dark"]) .nb{color:var(--pal-red-10)}}
 /* البلاطات والمؤشرات بألوان الحالة الموحّدة بدل الأخضر والأصفر الزاهيين */
 .wq-tile.ok{border-inline-start-color:var(--ok)} .wq-tile.warn{border-inline-start-color:var(--warn)} .wq-tile.bad{border-inline-start-color:var(--bad)}
 /* التحية بلونها الذهبي الفاتح واضحة، والملخص سطران، وتسمية الحلقة تحتها لا داخلها (كانت تخرج من حدود البطاقة) */
