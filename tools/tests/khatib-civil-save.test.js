@@ -1,6 +1,6 @@
 const {test}=require("node:test"), assert=require("node:assert/strict"),fs=require("node:fs");
 const src=fs.readFileSync("src/modules/add204.js","utf8");
-const chunk=src.slice(src.indexOf("const khCivil204"),src.indexOf("async function benSave"));
+const chunk=src.slice(src.indexOf("const khOptionalBackup204"),src.indexOf("async function benSave"));
 function setup(response, can=true){
   const calls=[],prefs=[],toasts=[],f={kind:"kh",rev:"2026-12-20T08:00:00.000Z"},S={form:f,me:{id:"test"},canWrite:true};
   const ctx={S,jlSec:()=>"com_m",canIban:()=>can,ibanOk:()=>true,toast:m=>toasts.push(m),putRow:(...a)=>calls.push(["put",...a]),
@@ -27,4 +27,29 @@ test("التعارض لا يغلق النموذج ولا يحدث العرض و�
   const {X,calls,prefs,toasts}=setup({error:{code:"23505",message:"SENSITIVE-SYNTHETIC"}});
   await X.khSave204("test-id",body(),[entry("000000000012")],{});
   assert.equal(calls.length,1); assert.deepEqual(prefs,[]); assert.match(toasts[0],/مرتبط/); assert.doesNotMatch(toasts[0],/SENSITIVE/);
+});
+
+const reserve=(civil,iban="",old=iban)=>["bid","bak","الاحتياط",{value:civil,focus(){}},{value:iban,defaultValue:old,focus(){}},null];
+test("يحفظ المسجد بلا احتياط أو عند إدخال لا يوجد دون إرسال أمر مصرفي",async()=>{
+ for(const absent of ["","لا يوجد","  لا  يوجد  ","—"]){
+  const {X,calls}=setup(success);
+  await X.khSave204("test-id",{...body(),bak:absent,bph:absent},[entry("000000000012"),reserve(absent)],{});
+  assert.equal(calls[0][1].p_data.bid,""); assert.equal(calls[0][1].p_data.bak,""); assert.equal(calls[0][1].p_data.bph,"");
+  assert.deepEqual(calls[0][1].p_bank,[]);
+ }
+});
+test("يبقى التحقق من المدني الحقيقي للاحتياط ومن صيغة مدني الأساسي",async()=>{
+ for(const fields of [[entry("000000000012"),reserve("123")],[entry("لا يوجد"),reserve("")]]){
+  const {X,calls,toasts}=setup(success);
+  await X.khSave204("test-id",{...body(),bak:"احتياط اصطناعي"},fields,{});
+  assert.equal(calls.length,0); assert.match(toasts[0],/12 رقمًا/);
+ }
+ const {X,calls}=setup(success);
+ await X.khSave204("test-id",{...body(),bak:"احتياط اصطناعي"},[entry("000000000012"),reserve("٠٠٠٠٠٠٠٠٠٠٣٤")],{});
+ assert.equal(calls[0][1].p_data.bid,"000000000034");
+});
+test("لا يقبل تعديل آيبان الاحتياط دون رقم مدني حتى لو كانت الخانة لا يوجد",async()=>{
+ const {X,calls,toasts}=setup(success);
+ await X.khSave204("test-id",{...body(),bak:"احتياط اصطناعي"},[entry("000000000012"),reserve("لا يوجد","KW-SYNTHETIC-NEW","")],{});
+ assert.equal(calls.length,0); assert.match(toasts[0],/قبل حفظ آيبانه/);
 });
