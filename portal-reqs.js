@@ -46,7 +46,7 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
   let M = null;
   function current() {
     if (!S_) { M = null; return null; }
-    if (M?.s !== S_) M = { items: null, s: S_, at: 0, busy: false, all: false, replies: false };
+    if (M?.s !== S_) M = { items: null, s: S_, at: 0, busy: false, all: false, replies: false, refreshing: false, refreshAt: null };
     return M;
   }
   const active = state => M === state && S_ === state.s;
@@ -111,5 +111,18 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
   const _vHomeSh = vHomeSh;
   vHomeSh = function () { setTimeout(load, 0); const h = _vHomeSh(), k = '<div class="sec"><h2>تواصل معنا</h2>'; return h.includes(k) ? h.replace(k, '<div id="mr-sh"></div>' + k) : h + '<div id="mr-sh"></div>'; };
   setInterval(() => { if (S_ && !document.hidden && tab === "home") load(true); }, 60e3);
-  document.addEventListener("visibilitychange", () => { if (S_ && !document.hidden && tab === "home") load(true); });
+  async function refreshOnReturn() {
+    const state = current(), c = $("mr-card");
+    if (!state || document.hidden || tab !== "home") return;
+    if (!c) return load(true); // بطاقة الشيخ لا تعرض طلبات المنسق العامة.
+    if (state.refreshing || (state.refreshAt !== null && Date.now() - state.refreshAt < 30e3)) return;
+    state.refreshing = true;
+    state.refreshAt = Date.now();
+    try { await reload(); }
+    finally { state.refreshing = false; }
+    if (!active(state) || $("mr-card") !== c || document.hidden) return;
+    fill(state);
+    return load(true);
+  }
+  document.addEventListener("visibilitychange", refreshOnReturn);
 }

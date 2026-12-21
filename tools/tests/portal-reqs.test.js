@@ -31,7 +31,7 @@ test("التحميل: الفشل يظهر شريط «غير محدّث» ولا 
   const S = rd("portal-reqs.js");
   assert.match(S, /catch \(x\) \{\s*if \(active\(state\)\) staleSet\("reqs", x/);
   assert.match(S, /setInterval\(\(\) => \{ if \(S_ && !document\.hidden && tab === "home"\) load\(true\); \}, 60e3\)/);
-  assert.match(rd("portal.html"), /<script src="portal-reqs\.js\?v=7"><\/script>/);
+  assert.match(rd("portal.html"), /<script src="portal-reqs\.js\?v=8"><\/script>/);
   assert.match(rd("tools/check-portal-i18n.py"), /'portal-reqs\.js'/);
 });
 
@@ -63,7 +63,7 @@ test("عرض الكل يسترجع الطلبات الأقدم المتاحة، 
 });
 
 function mounting() {
-  const vm=require("node:vm"), waits=[],req=[],stale=[],listeners={};
+  const vm=require("node:vm"), waits=[],req=[],stale=[],listeners={},refresh=[];
   const button=key=>({dataset:{mrFilter:key},setAttribute(k,v){this[k]=v;}});
   const all=button("all"), replies=button("replies");
   const els={"mr-card":{innerHTML:""}, "mr-tools":{querySelector:q=>q.includes('"all"')?all:replies}};
@@ -71,12 +71,14 @@ function mounting() {
     window:{}, vHome:()=>"",vHomeSh:()=>"",SH:()=>false,I:{requests:[]},S_:"fixture-A",tab:"home",
     document:{hidden:false,addEventListener:(k,f)=>{listeners[k]=f;}},setInterval:(f)=>{listeners.tick=f;},setTimeout:f=>waits.push(f),
     $:k=>els[k],_t:k=>k,e:v=>String(v),fd:()=>"", reqRow:x=>'<row>'+x.no+':'+(x.reply||"")+'</row>',
-    rpc:(f,p)=>new Promise((resolve,reject)=>req.push({session:p.p_s,resolve,reject})), staleOk:()=>{},staleSet:(_,e)=>stale.push(e.message)
+    rpc:(f,p)=>new Promise((resolve,reject)=>req.push({session:p.p_s,resolve,reject})),
+    reload:()=>new Promise(resolve=>refresh.push({session:c.S_,resolve})),
+    staleOk:()=>{},staleSet:(_,e)=>stale.push(e.message)
   });
   vm.runInContext(rd("portal-reqs.js"),c);
   const display=()=>{c.vHome();return waits.shift()();};
   const click=b=>listeners.click({target:{closest:()=>b}});
-  return {c,req,els,display,stale,click,all,replies,listeners};
+  return {c,req,els,display,stale,click,all,replies,listeners,refresh};
 }
 test("الرد المتأخر من الحساب السابق لا يظهر ولا يعطّل تحميل الحساب الجديد", async () => {
   const m=mounting(), a=m.display();
@@ -110,4 +112,32 @@ test("المرشح يفتح الردود الأقدم ولا ينتقل إلى �
   assert.equal(m.replies["aria-pressed"],"false");
   assert.match(m.els["mr-card"].innerHTML,/<row>20:/);
   assert.doesNotMatch(m.els["mr-card"].innerHTML,/رد قديم/);
+});
+
+test("عند الرجوع للبوابة يتحدث رد الطلب العادي دون فقدان المرشح أو طلبات مكررة", async () => {
+  const m=mounting();
+  m.c.I={requests:[{no:77,reply:""},{no:78,reply:"رد سابق"}]};
+  const first=m.display();m.req[0].resolve({ok:true,items:[]});await first;
+  m.click(m.replies);
+  assert.equal(m.replies["aria-pressed"],"true");
+  const task=m.listeners.visibilitychange();
+  await m.listeners.visibilitychange();
+  assert.equal(m.refresh.length,1);
+  m.c.I={requests:[{no:77,reply:"رد جديد"},{no:78,reply:"رد سابق"}]};
+  m.refresh[0].resolve();
+  await new Promise(setImmediate);
+  assert.equal(m.req.length,2);
+  assert.match(m.els["mr-card"].innerHTML,/رد جديد/);
+  m.req[1].resolve({ok:true,items:[]});await task;
+  assert.equal(m.replies["aria-pressed"],"true");
+  assert.match(m.els["mr-card"].innerHTML,/رد جديد/);
+  await m.listeners.visibilitychange();assert.equal(m.refresh.length,1);
+});
+test("لا يحدث العرض إذا غادر المنسق الشاشة أو بدّل حسابه أثناء التحديث", async () => {
+  const m=mounting(), task=m.listeners.visibilitychange();
+  assert.equal(m.refresh.length,1);
+  m.c.S_="another";
+  delete m.els["mr-card"];
+  m.refresh[0].resolve();await task;
+  assert.equal(m.req.length,0);
 });
