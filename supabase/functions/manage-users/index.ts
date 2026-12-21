@@ -5,6 +5,8 @@
 // (الإصدار 10، 9/12/2026): الحد الأدنى لكلمة المرور 12 حرفًا عند إنشاء حساب أو تغيير كلمته (كان 6). الحسابات الحالية لا تتأثر.
 // (الإصدار 8): مدير القسم يدير حسابات قسمه فقط، وحساب dept='all' (yousef وsat) يدير الكل.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { pwnedCount } from "../_shared/pwned.ts";
+const PWNED_MSG = "كلمة المرور ظهرت في تسريبات معروفة؛ اختر كلمة أخرى";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -110,6 +112,7 @@ Deno.serve(async (req) => {
       const username = String(body.username || "").trim().toLowerCase();
       if (!/^[a-z0-9._-]{3,30}$/.test(username)) return json({ error: "اسم المستخدم بحروف إنجليزية أو أرقام (3 أحرف على الأقل)" }, 400);
       if (String(body.password || "").length < PW_MIN) return json({ error: PW_MSG }, 400);
+      if (((await pwnedCount(String(body.password))) ?? 0) > 0) return json({ error: PWNED_MSG }, 400);
       const role = ROLES.includes(body.role) ? body.role : "viewer";
       const dept: string = body.dept ? String(body.dept) : (myDept === "all" ? "com_m" : myDept);
       if (!depts?.some((x) => x.code === dept) || !inScope(dept)) return json({ error: "هذا القسم خارج صلاحيتك" }, 403);
@@ -122,6 +125,7 @@ Deno.serve(async (req) => {
     if (act === "update") {
       if (!(await targetOk(body.id))) return json({ error: "هذا الحساب خارج قسمك" }, 403);
       if (body.password && String(body.password).length < PW_MIN) return json({ error: PW_MSG }, 400);
+      if (body.password && ((await pwnedCount(String(body.password))) ?? 0) > 0) return json({ error: PWNED_MSG }, 400);
       const patch: Record<string, unknown> = {};
       if (body.name !== undefined) patch.name = String(body.name).trim();
       if (body.title !== undefined) patch.title = String(body.title).trim();
