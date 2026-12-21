@@ -111,3 +111,9 @@
 4. محرك سفاري للفحص: WebKitGTK مع selenium، وأقل عرض لنافذته 447.
 
 - 20/12/2026: الاستبدال والخطيب المؤقت مقترحان في كشف المكافآت فقط؛ لا يُسجّل الإلقاء أو يغيّر الكشف تلقائيًا، والسجلات السابقة تبقى للمراجعة.
+
+## برنامج التحديث (21/12/2026، v615+)
+- بوابة e2e حقيقية: ci-smoke (تفشل إن بقيت شاشة الدخول)، ci-smoke-negative، role-matrix (أدوار×شاشات)؛ ولا تُتخطى (gate-required.test.js). `fake.js` يرفض مكتبة Supabase الحقيقية.
+- سقف الطبقات: `python3 tools/layer_budget.py` (لا يزيد؛ يُخفَّض بـ`--write` بعد دمج طبقات).
+- الترحيلات: `python3 tools/migration_parity.py` يقارن `docs/migrations/REGISTERED_NAMES.txt` بالملفات. الفروع: docs/BRANCH_TRIAGE.md (بلا حذف).
+- مطبَّق: SEC-REQFILE-01 (سياسات تخزين requests للمسجّلين، req_file_ok مسحوب من anon؛ تراجعه .down.sql).
