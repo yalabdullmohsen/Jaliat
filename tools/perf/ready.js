@@ -21,8 +21,8 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
     const p = await ctx.newPage(), c = await ctx.newCDPSession(p); await c.send("Emulation.setCPUThrottlingRate", { rate: CPU });
     const t0 = Date.now(); await p.goto(base + "/index.html");
     await p.waitForFunction(() => { try { const a = document.getElementById("app"); return a && !a.hidden && getComputedStyle(a).display !== "none" && !!S.me; } catch (e) { return false; } }, null, { timeout: 120000 });
-    out.push(Date.now() - t0); await ctx.close();
+    const ex = await p.evaluate(() => { const r = performance.getEntriesByType("resource").find(e => /app\.js/.test(e.name)); return r ? Math.round(r.responseEnd) : -1; }); out.push(Date.now() - t0); (global.ends = global.ends || []).push(ex); await ctx.close();
   }
   await b.close(); srv.close();
-  out.sort((a, b) => a - b); console.log(JSON.stringify({ runs: out, medianMs: out[Math.floor(out.length / 2)], cpu: CPU }));
+  out.sort((a, b) => a - b); console.log(JSON.stringify({ runs: out, medianMs: out[Math.floor(out.length / 2)], cpu: CPU, appJsLoadedAtMs: global.ends }));
 })().catch(e => { console.error("FAIL", e.message); process.exit(1); });
