@@ -37,3 +37,20 @@ article h3{color:var(--accent)}
 .entry-page main .note a{color:var(--accent);text-underline-offset:.18em}
 .entry-page main .note h3{margin-block-start:1rem}
 @media(max-width:35rem){.entry-page .wrap{width:calc(100% - 2rem)}.entry-page .row-actions{display:grid;gap:.3rem}.entry-page .row-actions .cta{width:100%}.entry-page .row-actions .language{justify-self:start}.entry-page main{padding-block:1.35rem}}
+
+/* Two equivalent access paths on the public hub only. */
+.access-hub .hero{padding-block:1rem clamp(1.5rem,4vw,3rem)}
+.access-hub .masthead{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-block-end:clamp(1.1rem,3vw,2rem)}
+.access-hub .masthead .brand-line{margin:0;min-width:0}
+.access-hub .masthead .language{display:flex;flex:none;align-items:center;min-height:44px;padding:.25rem .5rem;border:1px solid #91ab9b;border-radius:.55rem;font-size:.85rem}
+.access-hub .hero .intro{max-width:51ch}
+.access-hub .access-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;max-width:56rem;margin-block-start:1.15rem}
+.access-hub .access-card{display:grid;grid-template-columns:1fr auto;gap:.25rem .8rem;align-content:center;align-items:center;min-height:88px;padding:.8rem 1rem;border:1px solid #d5e0d7;border-radius:.85rem;background:#f9fbf9;color:#19382c;text-decoration:none}
+.access-hub .access-card:hover{background:#e4efe6;border-color:#e4efe6}
+.access-hub .access-card strong{font-size:clamp(1.05rem,2vw,1.22rem);line-height:1.4}
+.access-hub .access-card small{grid-column:1;font-size:.88rem;color:#40574d;line-height:1.5}
+.access-hub .access-arrow{grid-column:2;grid-row:1 / span 2;border-radius:50%;background:#e6eee8;width:2rem;height:2rem;display:grid;place-items:center;font-size:1.1rem}
+.access-hub .signin-note{color:#e4eee6;margin:.65rem 0 0;font-size:.84rem}
+.access-hub main .note{padding:1rem 1.1rem}
+.access-hub main .note h2{font-size:1.1rem}
+@media(max-width:35rem){.access-hub .access-grid{grid-template-columns:1fr;gap:.55rem}.access-hub .access-card{min-height:70px;padding:.6rem .85rem}.access-hub .masthead .brand-line .eyebrow{font-size:.79rem}.access-hub .masthead .brand-line img{width:2.15rem;height:2.15rem}}
