@@ -42,7 +42,7 @@ function ibForm(cid){ const r = ibRows().find(x => x.cid === cid) || { cid:"", n
 async function ibSave(){ if (!canIban()) return toast(IB_ONLY); const cid = $("#ib-cid").value.replace(/\D/g, ""), iban = $("#ib-iban").value.replace(/\s/g, "").toUpperCase(), name = $("#ib-name").value.trim(), bank = $("#ib-bank").value;
   if (!/^\d{12}$/.test(cid)) return toast("الرقم المدني 12 رقمًا");
   if (!name) return toast("اكتب الاسم");
-  if (!ibanOk(iban)) return toast("الآيبان غير صحيح، تأكد من الخانات الثلاثين");
+  if (!ibanOk(iban)) return toast(ibanWhy(iban));
   const { error } = await sb.rpc("bank_upsert", { p_rows:[{ cid, name, iban, bank:bank || null, issue:$("#ib-issue").value.trim() || null }] });
   if (error) return writeFail(error);
   await rhLoad(); closeDrawer?.(); render(); toast("حُفظ الآيبان ✓"); }
@@ -133,7 +133,9 @@ async function khSave204(id, body, entries, button){
     const edit=khBankEdit204(iban,bn);
     if (!edit) continue;
     if (!edit.iban) { iban.focus(); return toast("لحذف الآيبان، استخدم إجراء حذف الآيبان المخصص."); }
-    if (!ibanOk(edit.iban) || !cid || !body[name]) { iban.focus(); return toast("راجع اسم الخطيب " + label + " ورقمه المدني والآيبان."); }
+    if (!ibanOk(edit.iban)) { iban.focus(); return toast("آيبان الخطيب " + label + ": " + ibanWhy(edit.iban)); }
+    if (!body[name]) { iban.focus(); return toast("اكتب اسم الخطيب " + label + " قبل حفظ آيبانه"); }
+    if (!cid) { field?.focus(); return toast("اكتب الرقم المدني للخطيب " + label + " قبل حفظ آيبانه"); }
     bank.push({cid,name:body[name],...edit});
   }
   if (button) button.disabled=true;

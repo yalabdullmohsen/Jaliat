@@ -3,6 +3,12 @@ const RH = { rows:[], kb:new Map(), loaded:false, m:"", q:"" };
 const BANK_ORD = ["بيت التمويل الكويتي", "بنك الكويت الدولي", "بنك الكويت الوطني", "البنك التجاري", "بنك الخليج", "بنك برقان", "بنك وربة", "بنك بوبيان", "البنك الأهلي"];
 let ibanOk = i => { i = String(i || "").replace(/\s/g, "").toUpperCase(); if (!/^KW\d{2}[A-Z]{4}[A-Z0-9]{22}$/.test(i)) return false;
   const r = (i.slice(4) + i.slice(0, 4)).replace(/[A-Z]/g, c => c.charCodeAt(0) - 55); let m = 0; for (const d of r) m = (m * 10 + +d) % 97; return m === 1; };
+/* سبب رفض الآيبان بكلام واضح (21/12/2026): بدل «راجع الآيبان» يقول ما الخطأ بالضبط */
+function ibanWhy(v){ const i = String(v || "").replace(/\s/g, "").toUpperCase(); if (!i) return "الآيبان فارغ";
+  if (!i.startsWith("KW")) return "الآيبان الكويتي يبدأ بـ KW";
+  if (i.length !== 30) return `الآيبان الكويتي 30 خانة، والمكتوب ${i.length} خانة؛ ${i.length < 30 ? "ناقص " + (30 - i.length) : "زائد " + (i.length - 30)}`;
+  if (!/^KW\d{2}[A-Z]{4}[A-Z0-9]{22}$/.test(i)) return "في الآيبان حرف أو رمز في غير مكانه";
+  return ibanOk(i) ? "" : "أرقام الآيبان لا تتطابق مع رقم التحقق؛ فيه خانة مكتوبة خطأ"; }
 var rhLoad;
 const rhMonths = () => [...new Set(RH.rows.map(r => r.month))].sort().reverse();
 const ymOf = (y, m) => `${y}-${String(m + 1).padStart(2, "0")}`;
