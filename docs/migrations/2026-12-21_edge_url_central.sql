@@ -113,3 +113,8 @@ begin
  end;
 end
 $function$;
+
+-- صلاحيات صريحة (الحالة الحية أصلًا: لا anon ولا authenticated)، لتثبيتها وتوافق اختبار anon-whitelist.
+revoke all on function public.sermon_call(jsonb) from public, anon, authenticated;
+revoke all on function public.portal_notify(text, text, text) from public, anon, authenticated;
+revoke all on function public.push_hook() from public, anon, authenticated;
