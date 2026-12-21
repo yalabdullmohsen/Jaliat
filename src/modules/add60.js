@@ -58,11 +58,16 @@ intakeAdd = function(list){
   const b = $("#iz-go"); if (b) b.disabled = !INTAKE.files.length;
 };
 
+/* D-12: قراءة الإكسل في عامل معزول (xlsx-read.worker.js) بمهلة؛ لا يعود منه إلا نص */
+function xlsxText(buf, ms = 20000){ return new Promise((ok, no) => { const w = new Worker(new URL("xlsx-read.worker.js", document.baseURI)); let t = 0;
+  const end = (fn, v) => { clearTimeout(t); w.terminate(); fn(v); };
+  t = setTimeout(() => end(no, new Error("تعذّرت قراءة ملف الإكسل: استغرق وقتًا أطول من المسموح")), ms);
+  w.onmessage = e => e.data?.ok === true && typeof e.data.text === "string" ? end(ok, e.data.text) : end(no, new Error("تعذّرت قراءة ملف الإكسل"));
+  w.onerror = () => end(no, new Error("تعذّرت قراءة ملف الإكسل")); w.postMessage(buf, [buf]); }); }
 /* استخراج النص من الإكسل والوورد والنصوص */
 async function attText(f){ const k = attKind(f);
   if (k === "text" || (k === "sheet" && /\.csv$/i.test(f.name))) return await f.text();
-  if (k === "sheet") { if (!window.XLSX) await loadScript("vendor/xlsx@0.18.5/xlsx.full.min.js");
-    const wb = XLSX.read(await f.arrayBuffer(), { type:"array" }); return wb.SheetNames.slice(0, 6).map(n => `## ورقة: ${n}\n` + XLSX.utils.sheet_to_csv(wb.Sheets[n], { blankrows:false }).split("\n").slice(0, 500).join("\n")).join("\n\n"); }
+  if (k === "sheet") return await xlsxText(await f.arrayBuffer());
   if (k === "word") { if (!window.mammoth) await loadScript("vendor/mammoth@1.6.0/mammoth.browser.min.js");
     return (await mammoth.extractRawText({ arrayBuffer:await f.arrayBuffer() })).value; }
   return ""; }
