@@ -92,6 +92,8 @@ body.wa-on #view{padding-bottom:0;min-height:0}
 .refresh-btn:hover{background:var(--primary-soft)}.refresh-btn.spin svg{animation:rfs .7s linear infinite}@keyframes rfs{to{transform:rotate(360deg)}}
 /* account request + password */
 .lnk{border:0;background:none;color:var(--primary);font-weight:700;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:inherit}
+@media (pointer:coarse){.lnk{min-height:44px;padding-inline:4px}#login .btn-lg{min-height:44px}}
+#login .lg-new{white-space:normal;line-height:1.5;height:auto;padding-block:9px}
 .ar-h{font-family:var(--f-display);font-size:20px;font-weight:600;margin:0;text-align:center}.ar-s{margin:-6px 0 4px;color:var(--muted);font-size:var(--fs-sm);text-align:center}
 #ar-form .lnk{justify-self:center;margin-top:2px}
 .ar-st{border-radius:var(--radius-md);padding:10px 12px;font-size:13.5px;line-height:1.7}.ar-st.warn{background:var(--warns);color:var(--warn)}.ar-st.ok{background:var(--oks);color:var(--ok)}.ar-st.bad{background:var(--bads);color:var(--bad)}

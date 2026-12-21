@@ -37,7 +37,7 @@ h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
 /* ---------- login ---------- */
 .login{min-height:100%;display:grid;place-items:center;padding-block:32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   background:radial-gradient(1200px 600px at 85% -10%,var(--primary-soft),transparent 60%),var(--bg)}
-.login-card{width:min(440px,100%);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-xl);box-shadow:var(--shadow);padding:36px 32px;display:grid;gap:18px;text-align:center}
+.login-card{width:min(440px,calc(100vw - 32px));min-width:0;grid-template-columns:minmax(0,1fr);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-xl);box-shadow:var(--shadow);padding:36px 32px;display:grid;gap:18px;text-align:center}
 .lg-form{display:grid;gap:14px;text-align:right}
 .lg-form .f{width:100%;font-size:var(--fs-lg);padding:12px 14px}
 .login-card .mark{width:64px;height:64px;margin:0 auto;color:var(--primary)}
