@@ -72,5 +72,6 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
   }
   if (!box && D.sure !== "1") { D.sure = "1"; t.textContent = "اضغط مرة ثانية للتأكيد"; return; }
   t.disabled = true; const { data, error } = await sb.rpc("staff_portal_told", { p_kind:k, p_id:id }); if (error) { t.disabled = false; return writeFail(error); }
-  if (box) closeDrawer(); toast(data?.ok ? (k === "pin" ? "✓ سُجّل إرسال الرمز الجديد باسمك" : "✓ سُجّل الإبلاغ باسمك") : data?.msg || "لم يُسجَّل"); await paLoad(); render(); });
+  if (data?.ok) { if (x) x.stage = "sent"; S.pin = (S.pin || []).filter(y => !(y.id === id && y.stage)); }
+  if (box) closeDrawer(); render(); toast(data?.ok ? (k === "pin" ? "✓ سُجّل إرسال الرمز الجديد باسمك" : "✓ سُجّل الإبلاغ باسمك") : data?.msg || "لم يُسجَّل"); await paLoad(); if ($("#drawer").hidden) render(); });
 /* ARC-02: سجل hooks بدل الغلاف (_after189) */ hookOn("afterRender:chain", function(v){ paPinBtns(); }, "add189:ar1");

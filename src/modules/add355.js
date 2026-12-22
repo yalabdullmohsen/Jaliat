@@ -54,14 +54,4 @@ document.addEventListener("click", ev => { const t = ev.target.closest && ev.tar
   if (t.dataset.sw355mos) { SW355.m = t.dataset.sw355mos; return void ksForm($("#sw355-f")?.value || nextFri(), SW355.m); }
   if (t.dataset.sw355req) return void reqForm(t.dataset.sw355req); const m = $("#sw355-m")?.value, f = $("#sw355-f")?.value; if (!m) { $("#sw355-m")?.focus(); return toast("اختر المسجد أولًا"); } ksForm(f, m); });
 
-/* Direct entry from the staff portal, using the same navigation permission. */
-hookOn("afterRender:chain", function(v){
-  if (v !== "portal") return;
-  const group = vgOf("swaps"), view = $("#view");
-  if (!view || view.querySelector(".sw-portal") || !group || !vgAllowed(group).some(([id]) => id === "swaps")) return;
-  view.insertAdjacentHTML("beforeend", '<div class="sw-portal"><button type="button" class="btn btn-ghost" data-sw355view>استبدالات الخطبة</button></div>');
-}, "add355:portal");
-document.addEventListener("click", ev => {
-  if (ev.target.closest?.("[data-sw355view]")) go("swaps");
-});
 document.addEventListener("input", ev => { if (ev.target.id !== "sw355-q") return; SW355.q = ev.target.value; S.focus = "sw355-q"; clearTimeout(SW355.t); SW355.t = setTimeout(() => { if (S.view === "swaps") render(); }, 200); });

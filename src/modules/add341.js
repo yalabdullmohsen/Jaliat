@@ -19,13 +19,11 @@ async function rrmMark(k, comm, kind){
 /* طلبات البوابة: صفوف «تجديد موافقة» وطلبات «تجديد» */
 function rrmKey(k, id){ if (k === "renew") return "doc:" + id; const r = (S.reqs || []).find(x => x.id === id); return r && r.data?.kind === "تجديد" ? "req:" + id : ""; }
 hookOn("afterRender:chain", function(){
-  const view=pinRenewView();
+  const view=pinView();
   pinRenewButtons().forEach(el => { const [k, id] = el.dataset.pin.split("|"), key = rrmKey(k, id); if (!key || !pinRenewRow(el,k,id,view)) return;
-    const row = el.closest(".pin-r"); if (rrmHas(key)) { row?.remove(); return; }
     const box = el.parentElement; if (!box || box.querySelector("[data-rrm]") || !S.canWrite) return;
     const comm = (S.pin || []).find(x => x.k === k && String(x.id) === id)?.comm || "";
     const no = box.querySelector("[data-pinno]"); if (no) no.insertAdjacentHTML("beforebegin", rrmBtn(key, comm)); else box.insertAdjacentHTML("beforeend", rrmBtn(key, comm)); });
-  if (S.pin && Object.keys(RRM.marks).length) { const n = S.pin.length; S.pin = S.pin.filter(x => !rrmHas(rrmKey(x.k, String(x.id)) || "_")); if (S.pin.length !== n && typeof pinBadge === "function") pinBadge(); }
 }, "add341:rrm");
 document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-rrm]"); if (!t) return; ev.stopImmediatePropagation(); ev.preventDefault();
   if (!S.canWrite || t.disabled) return;
@@ -36,5 +34,5 @@ document.addEventListener("click", async ev => { const t = ev.target.closest && 
   t.disabled = true; const key = t.dataset.rrm;
   try { await rrmMark(key, t.dataset.rrmc); } catch (e) { t.disabled = false; return writeFail(e); }
   t.closest(".pin-r")?.remove(); t.closest(".rt-c")?.remove();
-  if (S.pin) { S.pin = S.pin.filter(x => rrmKey(x.k, String(x.id)) !== key); if (typeof pinBadge === "function") pinBadge(); }
+  pinBadge();
   toast("تم تأكيد الطلب: انتقل إلى «المعاملات المؤكدة»، ويظهر للمنسق «جاري عمل اللازم»"); if ($("#drawer").hidden) render(); }, true);

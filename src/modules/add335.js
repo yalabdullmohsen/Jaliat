@@ -26,7 +26,7 @@ document.addEventListener("click", async ev => { const t = ev.target.closest && 
 /* «طلبات البوابة»: على كل «تجديد موافقة» زر «لا يرغب بالتجديد» (ضغطتان)؛ يسجّل الرد «لا» فيختفي الصف فورًا،
    ولا تظهر الموافقة في التذكيرات ولا عند المنسق. وعلى طلب «تجديد» من البوابة يُغلق الطلب «ملغى» بالسبب نفسه. */
 hookOn("afterRender:chain", function(){
-  const view=pinRenewView();
+  const view=pinView();
   pinRenewButtons().forEach(el => { const box = el.parentElement; if (!box || box.querySelector("[data-pinno]")) return;
     const [k, id] = el.dataset.pin.split("|"); if (!S.canWrite || !pinRenewRow(el,k,id,view)) return;
     box.insertAdjacentHTML("beforeend", `<button type="button" class="btn btn-ghost rt-no" data-pinno="${esc(k)}|${esc(id)}">لا يرغب بالتجديد</button>`); }); }, "add335:pinno");

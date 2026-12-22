@@ -29,4 +29,3 @@
 .pv-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}.pv-tabs::-webkit-scrollbar{display:none}
 .pv-tabs button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-pill);background:var(--color-surface);color:var(--color-text-muted);font:inherit;font-size:var(--fs-sm);font-weight:600;white-space:nowrap;cursor:pointer}
 .pv-tabs button.on{background:var(--color-primary);border-color:var(--color-primary);color:var(--color-on-primary)}.pv-bar{display:grid;gap:10px;margin-bottom:12px}.pv-bar>*{min-width:0}
-.pv-hd{margin-top:20px}.sw-portal{margin-top:10px}

@@ -65,10 +65,9 @@ async function hallDecide(id, ok){ const r = S.reqs.find(x => x.id === id), b = 
 async function bkReqSync(b){ const r = b?.data?.src === "portal" && (S.reqs || []).find(x => String(x.no) === String(b.data.req)); if (!r) return;
   const { data } = await sb.from("requests").select("*").eq("id", r.id).limit(1); if (data?.[0]) Object.assign(r, data[0]); }
 async function rn2Copy(text){ const done = () => toast("نُسخ ✓"); if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, () => cpFallback(text, done)); else cpFallback(text, done); }
-const pinRenewView = () => PIN.partition(S.pin,S.pfu,S.reqs,jlSec(),addDays(TODAY,-90));
 function pinRenewScope(k,id,view){
   if(!id || !S.me || !["renew","request"].includes(k))return null;
-  const v=view || pinRenewView(), item=v.open.find(x=>x.k===k && String(x.id)===id);
+  const v=view || pinView(), item=v.open.find(x=>x.k===k && String(x.id)===id);
   if(!item)return null;
   if(k==="renew")return S.docs.some(d=>String(d.no)===id) ? {item} : null;
   const request=v.R.get(id);
@@ -87,6 +86,6 @@ document.addEventListener("click", ev => { const t = ev.target.closest && ev.tar
   if (t.disabled) return; t.disabled = true;
   if (D.hlok) return hallDecide(D.hlok, true); if (D.hlno) return hallDecide(D.hlno, false); });
 /* صندوق البوابة: نسخ كتاب التجديد مباشرة لموافقة ردّ منسقها «نعم» */
-hookOn("afterRender:chain", function(){ const view=pinRenewView(); pinRenewButtons().forEach(el => { if (el.parentElement.querySelector("[data-rn2no]")) return;
+hookOn("afterRender:chain", function(){ const view=pinView(); pinRenewButtons().forEach(el => { if (el.parentElement.querySelector("[data-rn2no]")) return;
   const [k,no]=el.dataset.pin.split("|"); if(k!=="renew" || !pinRenewRow(el,k,no,view)) return;
   const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.dataset.rn2no = no; b.textContent = "نسخ كتاب التجديد"; el.insertAdjacentElement("afterend", b); }); }, "add328:pin");

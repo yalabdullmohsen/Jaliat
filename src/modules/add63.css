@@ -17,7 +17,7 @@ html{accent-color:var(--primary)}
 :root .top .finder{box-shadow:none!important}
 
 /* windows (cards & panels): Mac radius + layered shadow instead of borders */
-:root .panel,:root .card,:root .kpi,:root .mw,:root .wq-tile,:root .check:not(.ok):not(.warn):not(.bad),:root .dc,:root .rc,:root .lt,:root .hall-c,:root .pv-list,:root .pv-hd,:root .wo-i,:root .wq-i{border-radius:var(--mac-r)!important;border-color:var(--color-card-border)!important;box-shadow:var(--shadow-card)!important}
+:root .panel,:root .card,:root .kpi,:root .mw,:root .wq-tile,:root .check:not(.ok):not(.warn):not(.bad),:root .dc,:root .rc,:root .lt,:root .hall-c,:root .pv-list,:root .wo-i,:root .wq-i{border-radius:var(--mac-r)!important;border-color:var(--color-card-border)!important;box-shadow:var(--shadow-card)!important}
 @media (hover:hover){:root .kpi:hover,:root .wq-tile:hover{box-shadow:var(--mac-sh-h)!important}}
 :root .hx{border-radius:var(--radius-lg)}
 :root .panel-h{border-bottom:.5px solid color-mix(in srgb,var(--ink) 10%,transparent)!important}

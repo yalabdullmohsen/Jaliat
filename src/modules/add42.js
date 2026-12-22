@@ -35,8 +35,7 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
   if (error || !data?.s) { w?.close(); return writeFail(error || { message:"تعذّر فتح البوابة" }); }
   const u = PT_ONE() + "#s=" + data.s; if (w) w.location = u; else location.href = u; });
 
-/* ---------- صفحة البوابة: التبويبات ثم محتواها مباشرة، والرابط آخر الصفحة (v655) ---------- */
-const pvLink = () => `<div class="pv-hd"><div class="pv-l"><b>رابط البوابة الموحّد</b><span dir="ltr">${esc(PT_ONE().replace(/^https?:\/\//, ""))}</span></div><div class="pv-a"><button type="button" class="btn" data-ptone>نسخ الرابط</button></div></div>`;
+/* ---------- صفحة البوابة: التبويبات ثم محتواها مباشرة، ونسخ الرابط في تبويب «الجاليات» (v663) ---------- */
 /* كل تبويب: المفتاح والعنوان والعدد. يفتح على أول نوع فيه جديد، وإلا على طلبات البوابة. التقارير الشهرية أُلغيت (16/12/2026) */
 const PV_NEW = { inbox:() => (S.pin || []).length, sign:() => (S.psign || []).filter(g => g.status === "pending").length, upd:() => (S.pupd || []).filter(q => q.status === "pending").length, srec:() => (S.srecs || []).filter(r => !r.reviewed_at).length };
 const pvTab = () => { if (!S.f.pvt || ["reps", "ana"].includes(S.f.pvt)) S.f.pvt = Object.keys(PV_NEW).find(k => PV_NEW[k]()) || "inbox"; return S.f.pvt; };
@@ -45,7 +44,7 @@ function vPortal(){
   const rows = commNames.filter(c => S.portal.some(x => x.comm === c && x.active)).map(c => ({ c, co:S.coords.find(k => k.comm === c && k.phone && k.status !== "سابق"), acc:accBy[c] || [] }))
     .sort((x, y) => (!!y.co - !!x.co) || x.c.localeCompare(y.c, "ar"));
   const T = [["inbox", "طلبات البوابة", pinOpenN()], ["sent", "المعاملات المؤكدة", sent346().length + (S.reqs || []).filter(SENT346_REQ).length], ["sign", "طلبات الحسابات", PV_NEW.sign()], ["upd", "تحديث البيانات", PV_NEW.upd() || (S.pupd || []).length], ["comms", "الجاليات", rows.length], ["accs", "الحسابات", A.length], ["srec", "التسجيلات", PV_NEW.srec() ? PV_NEW.srec() + " جديد" : (S.srecs || []).length]];
-  const head = `<div class="pv-bar"><div class="pv-tabs">${T.map(([k, l, n]) => `<button type="button" class="${tab === k ? "on" : ""}" data-pvt="${k}">${l}${n ? ` <span class="num">${esc(String(n))}</span>` : ""}</button>`).join("")}</div>${tab === "comms" ? `<input class="f pv-q" id="pv-q" placeholder="ابحث باسم الجالية أو المنسق" autocomplete="off">` : ""}</div>`;
+  const head = `<div class="pv-bar"><div class="pv-tabs">${T.map(([k, l, n]) => `<button type="button" class="${tab === k ? "on" : ""}" data-pvt="${k}">${l}${n ? ` <span class="num">${esc(String(n))}</span>` : ""}</button>`).join("")}</div>${tab === "comms" ? `<input class="f pv-q" id="pv-q" placeholder="ابحث باسم الجالية أو المنسق" autocomplete="off"><button type="button" class="btn btn-ghost" data-ptone>نسخ رابط البوابة</button>` : ""}</div>`;
   let body = "";
   if (tab === "inbox") body = pinBody();
   if (tab === "sent") body = sent346Body();
@@ -59,7 +58,7 @@ function vPortal(){
   if (tab === "accs") body = Object.keys(accBy).length ? `<div class="pv-list">${Object.keys(accBy).sort().map(c => accBy[c].map(a => `<div class="pv-r"><div class="pv-n"><b>${esc(a.name)}</b><span>${a.role === "نائب" ? "نائب" : a.role === "شيخ" ? "شيخ/خطيب" : "منسق"} · ${esc(c)}${a.by ? ` · أضافه ${esc(a.by)}` : ""}</span><span dir="ltr" class="s">${esc(a.civil)}${a.phone ? " · " + esc(a.phone) : ""}</span></div>
       <span class="chip ${a.ready ? "ok" : "warn"}">${a.ready ? (a.last ? "آخر دخول " + fmt(String(a.last).slice(0, 10)) : "مفعّل") : "بانتظار التفعيل"}</span>
       <div class="pv-b"><button type="button" class="btn btn-ghost" data-pacts="${esc(a.id)}">نشاطاته</button></div>${S.canWrite ? `<div class="pv-b"><button type="button" class="btn btn-ghost" data-pareset="${a.id}">إعادة الرمز</button><button type="button" class="btn btn-ghost bad-t" data-paoff="${a.id}">إيقاف</button></div>` : ""}</div>`).join("")).join("")}</div>` : `<div class="empty">لم يفعّل أي منسق حسابه بعد. أرسل لهم الرابط من تبويب «الجاليات».</div>`;
-  return head + body + pvLink(); }
+  return head + body; }
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-pvt]"); if (!t) return; S.f.pvt = t.dataset.pvt; render(); });
 document.addEventListener("input", ev => { if (ev.target.id !== "pv-q") return; const q = ev.target.value.trim().toLowerCase(); document.querySelectorAll(".pv-r[data-k]").forEach(r => { r.hidden = !!q && !r.dataset.k.includes(q); }); });
 
@@ -81,8 +80,10 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
   t.disabled = true; const { data, error } = await sb.rpc("staff_portal_decide", { p_id:id, p_ok:ok, p_comm:$("#sg-c-" + id)?.value || null, p_reason:$("#sg-r-" + id)?.value.trim() || null });
   if (error) { t.disabled = false; return /[\u0600-\u06FF]/.test(error.message || "") ? toast(error.message) : writeFail(error); }
   SG.plan.clear(); SG.log = null; S.f.sgx = "";
-  await Promise.all([paLoad(), loadPortal(), sb.from("refs").select("*").eq("id", jlRef("coords")).maybeSingle().then(({ data }) => { if (data) { putRow("refs", data); derive(); } })]); render();
-  if (ok && g) { g.comm = data?.comm || g.comm; g.status = "approved"; toast(g.kind === "sheikh" ? "اعتُمد الحساب، أبلغ الشيخ" : "اعتُمد الحساب، أبلغ المنسق"); waOpen(g.phone, sgMsg(g)); }
-  else { toast("رُفض الطلب، أرسل له السبب بالواتساب"); if (g) waOpen(g.phone, sgMsg({ ...g, status:"rejected", reason:rsn })); } });
+  /* يختفي الطلب فور القرار، والتحديث من الخادم بعده في الخلفية */
+  if (g) { g.comm = data?.comm || g.comm; g.status = ok ? "approved" : "rejected"; g.reason = ok ? g.reason : rsn; } S.pin = (S.pin || []).filter(x => x.id !== id); render();
+  Promise.all([paLoad(), loadPortal(), sb.from("refs").select("*").eq("id", jlRef("coords")).maybeSingle().then(({ data }) => { if (data) { putRow("refs", data); derive(); } })]).then(() => { if ($("#drawer").hidden) render(); }, e => logErr("add42:decide", e));
+  if (ok && g) { toast(g.kind === "sheikh" ? "اعتُمد الحساب، أبلغ الشيخ" : "اعتُمد الحساب، أبلغ المنسق"); waOpen(g.phone, sgMsg(g)); }
+  else { toast("رُفض الطلب، أرسل له السبب بالواتساب"); if (g) waOpen(g.phone, sgMsg(g)); } });
 hookOn("priorities", P0 => { const P = P0; const n = (S.psign || []).filter(g => g.status === "pending").length;
   if (n && S.canWrite) P.push({ w:88, k:"gold", t:`${arCount(n, "طلب", { tail:"حساب", adj:"جديد" })} في بوابة إنجاز`, s:"منسق أو شيخ/خطيب بانتظار موافقتك", act:{ go:"portal", l:"مراجعة" } }); return P.sort((a, b) => b.w - a.w); }, "add42:_prio50s");

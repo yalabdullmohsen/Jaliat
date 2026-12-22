@@ -22,7 +22,7 @@ const rn343Line = s => `<span class="rn343-src ${s.yes ? "yes" : "sug"}">${s.yes
   return h; }; }
 /* طلبات البوابة */
 hookOn("afterRender:chain", function(){
-  const view=pinRenewView();
+  const view=pinView();
   pinRenewButtons().forEach(el => { const [k, id] = el.dataset.pin.split("|"), key = rrmKey(k, id); if (!key || !pinRenewRow(el,k,id,view)) return;
     const row = el.closest(".pin-r"); if (!row) return;
     if (!row.querySelector(".rn343-src")) { const r = k === "request" ? (S.reqs || []).find(x => x.id === id) : null;
@@ -40,5 +40,5 @@ document.addEventListener("click", async ev => { const t = ev.target.closest && 
   t.disabled = true; const key = t.dataset.rndel;
   try { await rrmMark(key, t.dataset.rndelc, "حذف من القائمة"); } catch (e) { t.disabled = false; return writeFail(e); }
   t.closest(".pin-r")?.remove(); t.closest(".rt-c")?.remove();
-  if (S.pin) { S.pin = S.pin.filter(x => rrmKey(x.k, String(x.id)) !== key); if (typeof pinBadge === "function") pinBadge(); }
+  pinBadge();
   toast("حُذف من القائمة (الكتاب والموافقة لم يُحذفا)"); if ($("#drawer").hidden) render(); }, true);

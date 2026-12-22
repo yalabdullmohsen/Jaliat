@@ -66,7 +66,7 @@
 .c170-more{display:block;margin:10px auto;min-width:180px}
 
 /* شروح مقدّمات الصفحات والبطاقات: تُخفى أو تُختصر لسطر */
-.pv-hd .pv-l>small,.ft-h .s,.rt-info p,.kpi .kdef{display:none}
+.ft-h .s,.rt-info p,.kpi .kdef{display:none}
 .check>span,.iz .s,td .s,.ccard .s[style*="pre-line"]{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 td .s,.iz .s{-webkit-line-clamp:1}
 .ccard .s[style*="pre-line"]{-webkit-line-clamp:3}

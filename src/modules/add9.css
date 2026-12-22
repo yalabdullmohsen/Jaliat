@@ -39,7 +39,7 @@ b,strong{font-weight:600}
 .nav-q input::placeholder{color:var(--side-muted)}
 
 /* ---------- surfaces ---------- */
-.panel,.card,.mw,.pv-list,.pv-hd,.wq-tile,.kpi,.check,.wo-i,.hl-i,.ws-i,.wq-i,.dc,.rc,.lt,.hall-c,.iz{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow)!important}
+.panel,.card,.mw,.pv-list,.wq-tile,.kpi,.check,.wo-i,.hl-i,.ws-i,.wq-i,.dc,.rc,.lt,.hall-c,.iz{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow)!important}
 .panel-h{border-bottom:1px solid var(--line-2);padding-block:14px}
 .panel-h h3,.panel-h b{font-size:15px;font-weight:700}
 .check{padding:14px 16px;gap:6px}
@@ -101,7 +101,7 @@ tbody td{border-bottom:1px solid var(--line-2)}
   #title .sub{display:none}
   .tabbar{background:var(--surface);backdrop-filter:none;border-top:1px solid var(--line);box-shadow:0 -8px 24px -18px var(--pal-gray-10-a25)}
   .wq-tile b,.kpi b{font-size:26px}
-  .panel,.card,.check,.wq-tile,.kpi,.pv-list,.pv-hd{border-radius:14px}
+  .panel,.card,.check,.wq-tile,.kpi,.pv-list{border-radius:14px}
 }
 /* stripe cleanup: every variant, every side */
 .wq-tile,.wq-tile.ok,.wq-tile.warn,.wq-tile.bad,.wq-tile.gold,.kpi,.check:not(.ok):not(.warn):not(.bad),.mw-c,[class*="mw-c "],.pv-new{border-color:var(--line)!important;border-width:1px!important}
