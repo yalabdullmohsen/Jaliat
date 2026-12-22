@@ -63,7 +63,7 @@ async function wqtLoad(){ const { data } = await sbAll("wq_track", { key:"wq_id"
 const WQ_TRK = "2026-10-01";
 function wqStage(w, reply){ const tr = S.wqt.get(w.id); if (tr) return tr.state; if (wqDate(w) < WQ_TRK) return "";
   if (wqDir(w) === "out") { const r = reply.get(w.id); if (!r) return "follow"; return !wqIsJal(w) || S.wqn?.has(r.id) || S.wqn?.has(w.id) || (typeof wqNeeds === "function" && !wqNeeds(r)) ? "done" : "follow"; }
-  return typeof wqNeeds === "function" && wqNeeds(w) ? "follow" : S.wqn?.has(w.id) ? "done" : ""; }
+  return typeof wqNeeds === "function" && wqNeeds(w) ? "follow" : S.wqn?.has(w.id) || wqDelivered(w) ? "done" : ""; }
 const WQ_STG = { follow:["قيد المتابعة", "warn"], done:["منجز ✓", "ok"] };
 /* search: a letter is found by its number, subject, sides, text، and by the community and coordinator it concerns */
 const _wqK = new WeakMap();
@@ -81,7 +81,7 @@ function vWatheqa(){
   let L = tab === "all" ? base : C[tab] || base; if (q) L = L.filter(w => wqKey(w).includes(q));
   L = [...L].sort((a, b) => wqDate(b).localeCompare(wqDate(a)));
   const sy = S.wqSync || {}, last = sy.last || sy.last_try, login = sy.state === "login";
-  const tiles = [["sent", "الكتب المرسلة", "منذ بداية أكتوبر", C.sent.length, ""], ["follow", "قيد المتابعة", `${C.wait.length} بانتظار الرد · والباقي وصل ردها وتحتاج إبلاغ المنسق`, C.follow.length, "warn"], ["done", "المنجزة", "وصل الرد وأُبلغ المنسق", C.done.length, "ok"], ["in", "الواردة", "كتب وصلتنا من الإدارات", C.in.length, "t1"]];
+  const tiles = [["sent", "الكتب المرسلة", "منذ بداية أكتوبر", C.sent.length, ""], ["follow", "قيد المتابعة", `${C.wait.length} بانتظار الرد · والباقي وصل ردها وتحتاج إبلاغ المنسق`, C.follow.length, "warn"], ["done", "المنجزة", "وصل الرد وأُبلغ المنسق أو وصل حسابه", C.done.length, "ok"], ["in", "الواردة", "كتب وصلتنا من الإدارات", C.in.length, "t1"]];
   const groups = []; for (const w of L.slice(0, 300)) { const m = wqDate(w).slice(0, 7); if (!groups.length || groups[groups.length - 1][0] !== m) groups.push([m, []]); groups[groups.length - 1][1].push(w); }
   const card = w => { if (!ST.has(w.id)) ST.set(w.id, wqStage(w, reply)); const d = wqDir(w), [st, sc, r] = wqStateView(w, reply), cm = wqCommName(w), who = d === "out" ? wqClean(w.to_whom).replace(/^مدير\s+/, "") : wqFrom(w);
     return `<button type="button" class="wq-i wq2 ${d}" data-wq="${esc(w.id)}"><span class="wq-d"><i>${d === "out" ? "↖" : d === "in" ? "↙" : "↔"}</i><b>${esc(wqDirLabel(d))}</b></span>

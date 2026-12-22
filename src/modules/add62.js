@@ -20,9 +20,8 @@ function wqPlan(w){ const P = wqPlanBase(w); const p = wqParent(w); if (!p) retu
   if (Q.acts.length > P.acts.length) { P.acts = Q.acts; P.from = p.no; } if (!P.comm) P.comm = Q.comm; return P; };
 /* list: incoming replies show which letter they answer */
 const _vWatheqa82 = vWatheqa;
-vWatheqa = function(){ let h = _vWatheqa82();
-  for (const w of S.wq) if (w.parent && wqDir(w) === "in") { const p = wqParentAny(w); if (!p) continue; const lc = wqLinkConf(w, p);
-    h = h.replace(new RegExp(`(data-wq="${w.id}"[\\s\\S]*?<span class="wq-t"><b>[\\s\\S]*?</b>)`), `$1<span class="wq-r">↰ على كتابنا ${esc(p.no || "")} · ${fmt(wqDate(p))}${wqLinkChip(lc)}</span>`); }
+vWatheqa = function(){ const h = _vWatheqa82().replace(/(<[^>]*class="wq-i[^>]*data-wq="([^"]+)"[^>]*>(?:(?!class="wq-i)[\s\S])*?<span class="wq-t"><b>[\s\S]*?<\/b>)/g, (m, x, id) => { const w = wqById(id), p = w && wqDir(w) === "in" ? wqParentAny(w) : null, lc = p && wqLinkConf(w, p);
+    return p ? `${x}<span class="wq-r">↰ على كتابنا ${esc(p.no || "")} · ${fmt(wqDate(p))}${wqLinkChip(lc)}</span>` : m; });
   return h; };
 /* approval documents in «الوثائق»: show the original letter and the approval letter of each other */
 const _listForm82 = listForm;

@@ -12,11 +12,11 @@ async function lkShow(kind, tbl, id){ if (!id) return; const { data, error } = a
   b.insertAdjacentHTML("beforeend", `<details class="lk-log"><summary>${esc("سجل التغييرات المنتقلة تلقائيًا")} <span class="chip">${esc(String(data.length))}</span></summary><ol>` + data.map(lkItem).join("") + `</ol></details>`); }
 const lkWrap = (fn, kind, tbl) => function(id){ const r = fn.apply(this, arguments); if (id) Promise.resolve(r).then(() => setTimeout(() => lkShow(kind, tbl, id), 60), () => {}); return r; };
 actForm = lkWrap(actForm, "act", "acts"); permitView = lkWrap(permitView, "permitv", "permits"); bkForm = lkWrap(bkForm, "bk", "bookings");
-/* أيقونة «التعاميم» لكل موظف: في الشريط العلوي على الحاسوب، وأعلى الرئيسية على الجوال حيث لا يتسع الشريط. وعند رئيس القسم عدد ما ينتظر اعتماده */
+/* أيقونة «التعاميم» لكل موظف: في الشريط العلوي على الحاسوب، وأعلى الرئيسية على الجوال حيث لا يتسع الشريط. وعند من يعتمد (سياسة الخادم) عدد ما ينتظر اعتماده */
 const CIRC_SVG = `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l8 4V6l-8 4H4z"/><path d="M18.5 9.5a4 4 0 010 5M8 14.5V19h2.5v-3.6"/></svg>`;
 function circIcon(v){ if (!S.me || !circCan()) return; const at = $("#bell") || $("#add-act"), view = $("#view");
   if (!$("#circ-b") && at) at.insertAdjacentHTML("beforebegin", `<button class="btn bell" id="circ-b" type="button" data-circgo title="التعاميم" aria-label="التعاميم">` + CIRC_SVG + `<span class="bn" hidden></span></button>`);
-  if (v === "home" && view && !$("#circ-q")) view.insertAdjacentHTML("afterbegin", `<button class="btn btn-ghost" id="circ-q" type="button" data-circgo>` + CIRC_SVG + `<span>${esc(isHead() ? "التعاميم" : "التعاميم، واكتب تعميمًا")}</span><span class="bn" hidden></span></button>`);
-  const n = isHead() ? circWait().length : 0; document.querySelectorAll("[data-circgo] .bn").forEach(s => { s.textContent = n ? String(n) : ""; s.hidden = !n; }); }
+  if (v === "home" && view && !$("#circ-q")) view.insertAdjacentHTML("afterbegin", `<button class="btn btn-ghost" id="circ-q" type="button" data-circgo>` + CIRC_SVG + `<span>${esc(circApprover() ? "التعاميم" : "التعاميم، واكتب تعميمًا")}</span><span class="bn" hidden></span></button>`);
+  const n = circApprover() ? circWait().length : 0; document.querySelectorAll("[data-circgo] .bn").forEach(s => { s.textContent = n ? String(n) : ""; s.hidden = !n; }); }
 hookOn("afterRender:chain", circIcon, "add369:icon");
 document.addEventListener("click", ev => { if (!(ev.target.closest && ev.target.closest("[data-circgo]"))) return; CIRC.loaded = false; go("circ"); });

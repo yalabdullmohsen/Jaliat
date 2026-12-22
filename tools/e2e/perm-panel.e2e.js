@@ -62,7 +62,7 @@ function b23(){
   const open = async (w, h, uid, mobile, dark) => {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: mobile ? 2 : 1, locale: "ar-KW", serviceWorkers: "block", colorScheme: dark ? "dark" : "light" });
     const boot = `localStorage.setItem("uid", ${JSON.stringify(uid)});${dark ? `localStorage.setItem("theme","dark");` : ""}\n${seed}\n(${b23.toString()})();\n${fake}`;
-    await ctx.route(u => !/^http:\/\/127\.0\.0\.1/.test(u.href), rt => /supabase-js|supabase\.js/.test(rt.request().url())
+    await ctx.route(u => !/^http:\/\/127\.0\.0\.1/.test(u.href) || /vendor\/supabase-js/.test(u.href), rt => /supabase-js|supabase\.js/.test(rt.request().url())
       ? rt.fulfill({ status: 200, contentType: "text/javascript", body: boot }) : rt.fulfill({ status: 200, contentType: "text/plain", body: "" }));
     const p = await ctx.newPage(), errs = [];
     p.on("pageerror", e => errs.push(e.message)); if (process.env.DBG) p.on("console", m => console.log("con", m.text().slice(0, 200)));

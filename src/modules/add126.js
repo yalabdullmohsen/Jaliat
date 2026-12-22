@@ -3,6 +3,12 @@
    مأخوذان من ملاحظة الكتاب في وثيقة ومطابقان لسجل المنسقين). إرسال الكل PDF بضغطة، ثم «✓ تم الإبلاغ» يضعها المستخدم بنفسه.
    تظهر في صفحة وثيقة وصفحة التصاريح، والمنسق في «المطلوب منك الآن» وعلامة الإبلاغ يُؤخذان من نفس المصدر ================= */
 const prBook = p => p.data?.book?.no || (String(p.data?.note || "").match(/\d{4}-\d{4}(?:-\d{2})?/) || [])[0] || "";
+/* وصول التصريح إلى المنسق: جالية التصريح لها منسق حسابه نشط ودخل البوابة خلال 60 يومًا (portal_live_comms). ليس «تم الإبلاغ»: ذلك يضعه الموظف بنفسه */
+const PLV = { M:null, at:0, busy:false };
+const plvOf = p => { const c = p.data?.comm || S.byId?.get(p.act_id)?.comm; return !p.data?.ext_path && !!(c && PLV.M?.has(c)); };
+async function plvLoad(v){ if (!["watheqa", "permits", "home"].includes(v) || !S.canWrite || PLV.busy || Date.now() - PLV.at < 3e5) return; PLV.busy = true;
+  try { const { data, error } = await sb.rpc("portal_live_comms"); PLV.at = Date.now(); if (error) return; const first = !PLV.M; PLV.M = new Set(data || []); if (first && PLV.M.size && $("#drawer").hidden && S.view === v) render(); } finally { PLV.busy = false; } }
+hookOn("afterRender:chain", plvLoad, "add126:plv");
 const prDocOf = b => S.wq.find(x => x.no === b) || S.wq.find(x => x.no === b.split("-").slice(0, 2).join("-")) || null;
 function prSentOf(w){ if (!w) return null; const ids = [w.id, wqParent(w)?.id, ...wqKids(w).map(k => k.id)].filter(Boolean); return ids.map(i => S.wqn.get(i)).find(Boolean) || null; }
 function prCoord(ps){ const c = ps.map(p => p.data?.coord).find(x => x && x.phone); if (c) return { ...c, ok:true };
@@ -11,7 +17,7 @@ function prCoord(ps){ const c = ps.map(p => p.data?.coord).find(x => x && x.phon
 function prGroups(){ const since = addDays(TODAY, -10), G = new Map();
   for (const p of S.permits || []) { if (p.revoked || String(p.issued_at || "").slice(0, 10) < since) continue; const b = prBook(p); if (!b) continue; if (!G.has(b)) G.set(b, []); G.get(b).push(p); }
   const out = []; for (const [b, ps] of G) { const w = prDocOf(b); ps.sort((a, z) => String(a.no).localeCompare(String(z.no)));
-    out.push({ b, w, ps, c:prCoord(ps), sent:prSentOf(w), last:ps.map(p => p.issued_at).sort().pop() || "" }); }
+    out.push({ b, w, ps, c:prCoord(ps), sent:prSentOf(w), live:ps.every(plvOf), last:ps.map(p => p.issued_at).sort().pop() || "" }); }
   return out.sort((a, z) => (!!a.sent - !!z.sent) || String(z.last).localeCompare(String(a.last))); }
 
 function prCard(g){ const c = g.c, subj = g.w?.subj || g.ps[0]?.data?.topic || "";
@@ -27,11 +33,12 @@ function prCard(g){ const c = g.c, subj = g.w?.subj || g.ps[0]?.data?.topic || "
   const h2 = g.ps.length < 2 ? h : h.replace('<ol class="prs-l">', `<details class="prs-ld"><summary>عرض التصاريح (${g.ps.length})</summary><ol class="prs-l">`).replace("</ol>", "</ol></details>");
   return h2.replace(/(data-prsend="[^"]*">[\s\S]*?)إرسال الكل PDF \((\d+)\)/, "$1أرسل للمنسق ($2)"); }
 
-function prsBox(){ if (!S.canWrite) return ""; const G = prGroups(), todo = G.filter(g => !g.sent), done = G.filter(g => g.sent);
+function prsBox(){ if (!S.canWrite) return ""; const G = prGroups(), todo = G.filter(g => !g.sent && !g.live), live = G.filter(g => !g.sent && g.live), done = G.filter(g => g.sent);
   if (!G.length) return "";
   return `<div class="prs" id="prs"><div class="prs-h"><b>تصاريح جاهزة للإرسال</b><span class="chip warn">${arCount(todo.length, "كتاب")} · ${arCount(todo.reduce((n, g) => n + g.ps.length, 0), "تصريح")}</span></div>
     <span class="s">اضغط «إرسال الكل PDF»، وأرسل كل ملف بواتساب للرقم المكتوب في بطاقته، ثم اضغط «✓ تم الإبلاغ».</span>
-    ${todo.map(prCard).join("") || `<div class="check ok"><b>كل التصاريح أُبلغ بها المنسقون ✓</b></div>`}
+    ${todo.map(prCard).join("") || `<div class="check ok"><b>لا يوجد تصريح ينتظر الإرسال ✓</b></div>`}
+    ${live.length ? `<details class="prs-old"><summary>وصلت حسابات المنسقين في البوابة (${live.length})</summary>${live.map(prCard).join("")}</details>` : ""}
     ${done.length ? `<details class="prs-old"><summary>أُبلغ بها (${done.length})</summary>${done.map(prCard).join("")}</details>` : ""}</div>`; }
 
 async function prSend(b){ const ps = (prGroups().find(g => g.b === b) || {}).ps || []; if (!ps.length) return; closeDrawer();

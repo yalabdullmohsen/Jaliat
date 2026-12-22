@@ -45,8 +45,8 @@ const seed = () => { const D = window.__DB, at = new Date().toISOString(), b = {
     await p.evaluate(() => reqForm("s2")); await T(500); await shot("fix"); ok(await p.$("#sb353-kh") && await p.$("#sb353-cid"), `${w}: لا حقول لإكمال الناقص`); await p.click('[data-sb353="ok"]'); await T(); ok(await p.evaluate(() => __DB.requests.find(r => r.id === "s2").status) !== "معتمد", `${w}: اعتُمد طلب ناقص`);
     await p.evaluate(() => reqForm("s1")); await T(500); await shot("card"); ok(await p.evaluate(() => document.querySelector(".rd5>.rd5-go").firstElementChild.matches(".sb353")), `${w}: البطاقة ليست أولًا`);
     await p.click('[data-sb353="ok"]'); await T(500); ok(await p.evaluate(() => S.reqs.find(r => r.id === "s1").status) === "معتمد", `${w}: لم يُعتمد`);
-    /* التعبئة التلقائية تتخطى جمعة البديل */
-    const a = await p.evaluate(async () => { const f = addDays(TODAY, -((new Date(TODAY + "T12:00").getDay() + 2) % 7)); SR.y = +f.slice(0, 4); SR.m = +f.slice(5, 7) - 1; KS.loaded = true; KS.swaps.set(f + "|k1", { fri:f, kh_id:"k1", sub_name:"بديل" }); await srAuto(); return [SR.rows.has(f + "|k1"), f]; }); ok(!a[0], `${w}: التعبئة حسبت الأساسي في جمعة البديل ${a[1]}`);
+    /* لا تعبئة تلقائية لكشف الخطب (610dfb6e): اعتماد الاستبدال لا يسجّل إلقاءً لأي خطيب، والكشف لتأكيد الموظف */
+    const a = await p.evaluate(() => ({ auto:typeof srAuto, rows:SR.rows.size, db:(__DB.sermons || []).length })); ok(a.auto === "undefined" && !a.rows && !a.db, `${w}: سُجّل إلقاء بلا تأكيد موظف: ${JSON.stringify(a)}`);
     await ctx.close(); }
   await b.close(); srv.close(); if (errs.length) { console.error("FAIL subst-letter\n" + errs.join("\n")); process.exit(1); } console.log("PASS subst-letter: نسخ الكتاب واستبدال الخطيب");
 })().catch(e => { console.error(e); process.exit(1); });

@@ -33,7 +33,7 @@ function extra(){
     await ctx.addInitScript(u => { localStorage.setItem("uid", u); }, uid);
     await ctx.addInitScript({ path: path.join(__dirname, "seed.js") });
     await ctx.addInitScript(extra);
-    await ctx.route(u => !/^http:\/\/127\.0\.0\.1/.test(u.href), rt => /supabase-js|supabase\.js/.test(rt.request().url())
+    await ctx.route(u => !/^http:\/\/127\.0\.0\.1/.test(u.href) || /vendor\/supabase-js/.test(u.href), rt => /supabase-js|supabase\.js/.test(rt.request().url())
       ? rt.fulfill({ status: 200, contentType: "text/javascript", body: FAKE }) : rt.fulfill({ status: 200, contentType: "text/plain", body: "" }));
     const p = await ctx.newPage(), errs = [];
     p.on("pageerror", e => errs.push(e.message));

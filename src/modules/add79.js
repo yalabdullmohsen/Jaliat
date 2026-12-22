@@ -3,7 +3,8 @@
 const wqIsApproval = w => !!(w.approval || w.act_ok || wqKids(w).some(k => wqRes(k) === "ok"));
 const wqActsOf = w => { const nos = new Set([w.no, wqParent(w)?.no, ...wqKids(w).map(k => k.no)].filter(Boolean)); return S.E.filter(e => nos.has(e.doc) && !["ملغى", "مكتمل"].includes(e.status)); };
 const wqRegNo = w => [w.no, ...(w.refs || []), wqParent(w)?.no, ...wqKids(w).map(k => k.no)].find(r => r && docBy[r]) || "";
-function wqPermitsOf(w, acts){ const ids = new Set(acts.map(e => e.id)); return S.permits.filter(p => !p.revoked && ((p.act_id && ids.has(p.act_id)) || String(p.data?.note || "").includes("كتاب " + w.no))); }
+/* تصريح الكتاب: نشاطه مسجّل برقم الكتاب، أو التصريح نفسه يحمل رقمه (التجديد: يبقى النشاط على موافقته السابقة حتى تبدأ الجديدة) */
+function wqPermitsOf(w, acts){ const ids = new Set(acts.map(e => e.id)), nos = new Set([w.no, wqParent(w)?.no].filter(Boolean)); return S.permits.filter(p => !p.revoked && ((p.act_id && ids.has(p.act_id)) || nos.has(p.data?.book?.no) || String(p.data?.note || "").includes("كتاب " + w.no))); }
 
 /* ---------- الكتاب الأصلي والردود عليه ---------- */
 function wqLinksBox(w){
@@ -103,9 +104,10 @@ function wqTodo(){ if (!S.canWrite) return []; const out = [];
     const acts = wqActsOf(w), inSys = wqRegNo(w), perms = wqPermitsOf(w, acts), can = canPermit(), pend = can && inSys ? pWqItems(w).length : 0;
     if (!inSys) out.push({ w, comm, k:0, step:"١ تسجيل الموافقة", btn:`<button class="btn btn-primary" type="button" data-wqap="${esc((w.approval ? w : (wqKids(w).find(k => k.approval) || w)).id)}">سجّل الموافقة</button>` });
     else if (!perms.length || pend) out.push({ w, comm, k:1, step:"٢ إصدار التصريح", btn: !can ? `<span class="s">بانتظار من يصدر التصريح</span>` : pend > 1 ? `<button class="btn btn-primary" type="button" data-pwball="${esc(w.id)}">أصدر التصاريح (${pend})</button>` : `<button class="btn btn-primary" type="button" data-pwqissue="${esc(w.id)}">أصدر التصريح</button>` });
+    else if (wqDelivered(w)) continue;
     else out.push({ w, comm, k:2, step:"٣ إرسال التصريح للمنسق", btn: perms.length === 1 ? `<button class="btn btn-ok" type="button" data-permit="${esc(perms[0].id)}">أرسله للمنسق</button>` : `<button class="btn btn-ok" type="button" data-wqsendall="${esc(w.id)}">أرسلها للمنسق (${perms.length})</button>` }); }
   return out.sort((a, b) => a.k - b.k || wqDate(b.w).localeCompare(wqDate(a.w))); }
 function wqTodoBox(){ const L = wqTodo(); if (!S.canWrite) return "";
   if (!L.length) return `<div class="wqtodo ok"><b>✓ لا يوجد كتاب ينتظر إجراءً منك</b></div>`;
-  return `<div class="wqtodo"><div class="wqtodo-h"><b>المطلوب منك الآن</b><span class="chip warn">${L.length}</span></div><span class="s">كل كتاب موافقة يمرّ بثلاث خطوات: ١ سجّل الموافقة، ٢ أصدر التصريح، ٣ أرسله للمنسق. اضغط الزر وكمّل.</span>
+  return `<div class="wqtodo"><div class="wqtodo-h"><b>المطلوب منك الآن</b><span class="chip warn">${L.length}</span></div><span class="s">كل كتاب موافقة يمرّ بثلاث خطوات: ١ سجّل الموافقة، ٢ أصدر التصريح، ٣ أرسله للمنسق. التصريح الذي وصل حساب منسقه في البوابة يخرج من القائمة وحده.</span>
     ${L.slice(0, 12).map(x => `<div class="wqt-r"><button type="button" class="wqt-t" data-wq="${esc(x.w.id)}"><b>${esc(String(x.w.subj || "").replace(/^بشأن\s*:?\s*/, "").slice(0, 70))}</b><span class="s">${x.comm ? esc(x.comm) + " · " : ""}<span class="num">${esc(x.w.no || "")}</span> · ${x.step}</span></button>${x.btn}</div>`).join("")}${L.length > 12 ? `<span class="s">و${arCount(L.length - 12, "كتاب", { adj:"آخر" })} تظهر بعد إنجاز ما فوق.</span>` : ""}</div>`; }

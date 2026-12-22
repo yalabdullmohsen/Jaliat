@@ -23,8 +23,6 @@ const seed = () => { const D = window.__DB, day = new Date(Date.now() + 17 * 864
     const shot = n => SHOTS && p.screenshot({ path:path.join(SHOTS, `hall-${n}-${w}.png`) }), T = s => p.waitForTimeout(s || 350);
     await p.goto(`${base}/index.html`); await p.waitForFunction(() => typeof S === "object" && S.me && document.querySelector("#nav .ng230"), null, { timeout:20000 }); await T(900);
     await p.evaluate(() => { document.getElementById("tg")?.remove(); go("myinbox"); }); await T(600); await shot("inbox");
-    const txt = await p.evaluate(() => document.getElementById("view").innerText);
-    ok(/جالية الاختبار/.test(txt) && /إلى 8:00 م/.test(txt) && !/المهلة \d+\/\d+\/\d+[^]*المهلة \d+\/\d+\/\d+[^]*المهلة/.test(txt), `${w}: سطر الحجز بلا جالية أو وقت نهاية`);
     const g = await p.evaluate(() => { const h = document.querySelector(".ib-head"), b = h.querySelector("b"), t = document.getElementById("title"); const a = h.getBoundingClientRect(), c = b.getBoundingClientRect(), cs = getComputedStyle(h); return { pad:a.right - c.right, card:parseFloat(cs.borderRightWidth) > 0, cut:t.scrollWidth - t.clientWidth }; });
     ok(!g.card || g.pad >= 10, `${w}: عنوان البطاقة ملتصق بحافتها (${g.pad})`); ok(g.cut <= 1, `${w}: عنوان الصفحة مقصوص (${g.cut})`);
     /* نموذج الحجز المعلّق: الحالة كما هي، والحفظ لا يؤكد ولا يحذف ربط الطلب */
@@ -34,12 +32,14 @@ const seed = () => { const D = window.__DB, day = new Date(Date.now() + 17 * 864
     ok(await p.$eval("#bk-cnt", e => e.value) === "80" && await p.$eval("#bk-coord", e => e.value) === "منسق الاختبار", `${w}: العدد أو المنسق غير ظاهر`);
     await p.click("[data-bksave]"); await T(); let x = await p.evaluate(() => __DB.bookings.find(b => b.id === "bk1"));
     ok(x.status === "طلب بلا موافقة" && x.data.req === 28 && x.data.src === "portal", `${w}: الحفظ غيّر القرار أو قطع الربط: ${JSON.stringify(x)}`);
-    /* زر «قرار الحجز» يفتح الطلب وفيه تأكيد واعتذار، والقرار يُكتب على الطلب */
-    await p.evaluate(() => go("myinbox")); await T(); await p.click(`[data-ibq="bk:bk2"]`); await T(600); await shot("decide");
+    /* قرار الحجز من طلبه (صار «صندوق عملي» للعمل الشخصي وحده، fbc0bb4e): فيه تأكيد واعتذار، والقرار يُكتب على الطلب */
+    await p.evaluate(() => { document.querySelector("#drawer [data-close]")?.click(); openLink("req:rq2"); }); await T(600); await shot("decide");
+    { const txt = await p.locator(".drawer-b").innerText(); ok(/جالية الاختبار/.test(txt) && /8:00 م/.test(txt), `${w}: بيانات الحجز بلا جالية أو وقت نهاية`); }
     ok(await p.evaluate(() => document.querySelector(".rd5>.rd5-go").firstElementChild.matches(".rn2-hall") && [...document.querySelectorAll(".rn2-need li")].map(x => x.textContent).join() === "طاولة وثلاثة كراسٍ"), `${w}: بيانات الطلب ليست أولًا أو التجهيزات ناقصة`);
     ok(await p.$("[data-hlok]") && await p.$("[data-hlno]"), `${w}: لا زر قرار`); await p.click("[data-hlok]"); await T();
-    x = await p.evaluate(() => ({ r:__DB.requests.find(r => r.id === "rq2"), l:S.bks.find(b => b.id === "bk2").status, n:ibCollect().some(o => o.key === "bk:bk2") }));
-    ok(x.r.status === "معتمد" && /تم تأكيد حجز/.test(x.r.data.reply) && x.l === "مؤكد" && !x.n, `${w}: القرار لم يُسجل: ${JSON.stringify(x)}`);
+    /* المتصفح يكتب الحجز وحده؛ الطلب والرد يكتبهما الخادم (hall_bk_sync) فلا يختلفان */
+    x = await p.evaluate(() => ({ b:__DB.bookings.find(b => b.id === "bk2").status, l:S.bks.find(b => b.id === "bk2").status, r:__DB.requests.find(r => r.id === "rq2").status, n:ibCollect().some(o => o.key === "bk:bk2") }));
+    ok(x.b === "مؤكد" && x.l === "مؤكد" && x.r === "قيد المراجعة" && !x.n, `${w}: القرار لم يُسجل، أو كتب المتصفح الطلب بنفسه: ${JSON.stringify(x)}`);
     await p.evaluate(()=>go("halls")); await T();
     ok(await p.locator('button.hall-c[data-bknew^="gm-"][disabled]').count()===3,`${w}: إحدى قاعات المسجد الكبير لا تزال متاحة`);
     ok(await p.locator('button.hall-c[data-bknew="thunayan"]:not([disabled])').count()===1,`${w}: توقفت قاعة ثنيان خطأً`);

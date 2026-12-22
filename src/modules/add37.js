@@ -4,7 +4,9 @@ const WQ_REL = /جالي|درس|دروس|محاضر|دورة|دورات|خطب|�
 const WQ_NO = /(عدم الموافق|نعتذر|يتعذر|تعذّر|تعذر|لا يمكن|عدم إمكان|عدم امكان|لا نوافق|غير موافق|رفض)/;
 const WQ_FROM = "2026-11-08";
 function wqOutcome(w){ if (wqDir(w) !== "in") return null; const t = (w.subj || "") + " " + (w.body || ""); if (!WQ_REL.test(t)) return null; if (w.approval) return "موافقة"; if (WQ_NO.test(w.body || "")) return "اعتذار"; return null; }
-const wqNeeds = w => wqDate(w) >= WQ_FROM && !!wqOutcome(w) && !S.wqn.has(w.id);
+/* موافقة صدرت كل تصاريحها ووصلت حساب المنسق في البوابة: لا إجراء على الموظف */
+const wqDelivered = w => { if (!wqIsApproval(w)) return false; const L = wqPermitsOf(w, wqActsOf(w)); return !!L.length && L.every(plvOf) && !pWqItems(w).length; };
+const wqNeeds = w => wqDate(w) >= WQ_FROM && !!wqOutcome(w) && !S.wqn.has(w.id) && !wqDelivered(w);
 const wqPendList = () => S.wq.filter(wqNeeds);
 async function wqnLoad(){ const { data } = await sbAll("wq_notify", { order:[["sent_at", true]], max:3000 }); S.wqn = new Map((data || []).map(r => [r.wq_id, r])); }
 async function loadWq(){ await Promise.all([loadWqBase(), wqnLoad()]); (S.wq || []).forEach(wqAttJoin); }

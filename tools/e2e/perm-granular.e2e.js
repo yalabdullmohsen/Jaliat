@@ -80,7 +80,7 @@ function b25(){
   const open = async (w, h, mob, theme) => {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: mob ? 2 : 1, locale: "ar-KW", serviceWorkers: "block", colorScheme: theme === "dark" ? "dark" : "light" });
     const boot = `localStorage.setItem("uid","u6");localStorage.setItem("theme",${JSON.stringify(theme)});\n${seed}\n(${b25.toString()})();\n${fake}`;
-    await ctx.route(u => !/^http:\/\/127\.0\.0\.1/.test(u.href), rt => /supabase-js|supabase\.js/.test(rt.request().url())
+    await ctx.route(u => !/^http:\/\/127\.0\.0\.1/.test(u.href) || /vendor\/supabase-js/.test(u.href), rt => /supabase-js|supabase\.js/.test(rt.request().url())
       ? rt.fulfill({ status: 200, contentType: "text/javascript", body: boot }) : rt.fulfill({ status: 200, contentType: "text/plain", body: "" }));
     const p = await ctx.newPage(), errs = []; p.on("pageerror", e => errs.push(e.message));
     await p.goto(`${base}/index.html`, { waitUntil: "commit" });

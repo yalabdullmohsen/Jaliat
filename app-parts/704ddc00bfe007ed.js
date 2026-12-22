@@ -2,6 +2,8 @@
 "zubxNu2":function(){const t=_vWatheqa36(),e=t.indexOf('<div class="toolbar">');return e<0?woPanel()+t:t.slice(0,e)+woPanel()+t.slice(e)},
 "x1XXuqg":async t=>{const e=t.target.closest("button");if(e){if(e.dataset.ltq!==void 0)return woQueue(e);if(e.dataset.wocancel){const{error:n}=await sb.from("watheqa_outbox").update({status:"cancelled"}).eq("id",e.dataset.wocancel).eq("status","pending");if(n)return writeFail(n);woLoad(),toast("أُلغي الكتاب")}}},
 "xLB3gjX":function(t){if(wqDir(t)!=="in")return null;const e=(t.subj||"")+" "+(t.body||"");return WQ_REL.test(e)?t.approval?"موافقة":WQ_NO.test(t.body||"")?"اعتذار":null:null},
+"62RxcHR":t=>{if(!wqIsApproval(t))return!1;const e=wqPermitsOf(t,wqActsOf(t));return!!e.length&&e.every(plvOf)&&!pWqItems(t).length},
+"PfYfNUD":t=>wqDate(t)>=WQ_FROM&&!!wqOutcome(t)&&!S.wqn.has(t.id)&&!wqDelivered(t),
 "ZXzmBll":function(t){const e=S.coords.filter(c=>c.phone&&waNum(c.phone)&&c.status!=="سابق"),{M:n,N:s}=wqCommAll(t),a=c=>{const l=S.comms.find(u=>u.name===c);return l?.pending?l.split||[]:[c]},o=new Set(s.length?s:n.flatMap(a)),i=e.filter(c=>o.has(c.comm)).sort((c,l)=>(c.role==="منسق"?0:1)-(l.role==="منسق"?0:1)),r=[...i,...e.filter(c=>!i.includes(c))];return r.sure=new Set(i.filter(c=>c.role==="منسق").map(c=>c.comm)).size===1,r.hit=i.length,r},
 "IZC2Ykh":()=>{const t=$("#wn-c")?.value;return t===""||t==null?-1:+t},
 "YAPMGhd":function(t,e,n,s){const a=docBy[t.no]||(t.refs||[]).map(r=>docBy[r]).find(Boolean),o=`السلام عليكم ورحمة الله وبركاته
