@@ -39,7 +39,6 @@ const uiConfirm = (msg, o = {}) => uiDialog({ ...o, msg }).then(v => v === "ok")
 /* ---------- DATA-05: فحص ما قبل تصدير كشف المكافآت ---------- */
 const XP = { draft:null };
 const N_ISSUE = { one:"مشكلة واحدة", two:"مشكلتان", few:"مشكلات", many:"مشكلة", f:1 }, N_FRI = { one:"جمعة واحدة", two:"جمعتان", few:"جُمع", many:"جمعة", f:1 };
-/* تتبع اكتمال جلب سجلات الخطب (srLoad لا يحفظ complete) */
 const xpUnresolved = s => !s || /غير محسوم|لم يُستورد|يحتاج/.test(String(s));
 /* يعيد قائمة المشكلات [{t, d}] لشهر ym؛ kind: "rh" (كشوف البنوك المعتمدة) أو "sr" (كشف الشهر الحي) */
 async function xpCheck(kind, ym){
@@ -47,7 +46,7 @@ async function xpCheck(kind, ym){
   if (!RH.loaded) await rhLoad();
   /* 1) جلب ناقص */
   if (RH.complete === false) I.push({ t:"جلب ناقص لبيانات المكافآت أو سجل الآيبان", d:"لم يكتمل تحميل كل الصفوف من الخادم. أعد تحميل الصفحة ثم أعد المحاولة." });
-  if (kind === "sr" && (SR.complete === false || !SR.loaded)) I.push({ t:"جلب ناقص لسجلات الخطب", d:"سجلات الخطب لهذا الشهر لم تُحمَّل كاملة؛ الإجماليات قد تكون ناقصة." });
+  if (kind === "sr" && !(SR.loaded && SR.ok)) I.push({ t:"جلب ناقص لسجلات الخطب", d:"سجلات الخطب لهذا الشهر لم تُحمَّل كاملة؛ الإجماليات قد تكون ناقصة." });
   /* 2) آيبان غير صالح في السجل الحالي لمن في الكشف */
   const people = kind === "rh" ? RH.rows.filter(r => r.month === ym).map(r => ({ cid:String(r.cid), name:r.name }))
     : srSheet().map(p => ({ cid:String(p.pid || ""), name:p.name }));
@@ -62,10 +61,10 @@ async function xpCheck(kind, ym){
   /* 4) فجوة الشهر: أشهر سابقة غير محسومة في سجل المكافآت، وجُمَع مضت في الشهر بلا أي تسجيل */
   const g = await rpcList("finance_gaps", null, "ym");
   if (g.error) I.push({ t:"تعذّر التحقق من فجوات الأشهر", d:"لم يُقرأ سجل الفجوات المالية؛ أعد المحاولة." });
-  else { const L = (g.data || []).filter(x => x.ym < ym && xpUnresolved(x.status)); FG.list = g.data || [];
+  else { const L = (g.data || []).filter(x => x.ym < ym && (kind === "rh" || x.ym >= SERM_SINCE.slice(0, 7)) && xpUnresolved(x.status)); FG.list = g.data || [];
     if (L.length) I.push({ t:`فجوة في سجل المكافآت قبل هذا الشهر (${arCount(L.length, "شهر")})`, d:L.slice(0, 4).map(x => `${monLabel(x.ym)}: ${x.status}`).join("، ") + ". احسمها من مراجعة الأشهر المالية." }); }
-  if (kind === "sr") { const [y, m] = ym.split("-").map(Number), F = fridays(y, m - 1).filter(f => f <= TODAY);
-    const seen = new Set([...SR.rows.values()].map(r => r.fri)), miss = F.filter(f => !seen.has(f));
+  if (kind === "sr") { const [y, m] = ym.split("-").map(Number), F = fridays(y, m - 1).filter(f => f >= SERM_SINCE && f <= TODAY); I.push(...srIssues(y, m - 1));
+    const seen = new Set([...SR.rows.values()].filter(r => !srPendingReward(r)).map(r => r.fri)), miss = F.filter(f => !seen.has(f));
     if (miss.length) I.push({ t:`جُمع مضت بلا أي تسجيل خطب (${arCount(miss.length, N_FRI)})`, d:miss.map(f => fmt(f)).join("، ") + ". سجّل خطب هذه الجمع أو أكّد عدم إقامتها." }); }
   return I;
 }

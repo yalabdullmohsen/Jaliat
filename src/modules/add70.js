@@ -131,8 +131,8 @@ vMosques = function(){ const keep = S.mosques, f = S.f.mkind || "", kd0 = mosKin
   S.mosques = f ? keep.filter(m => info.get(m.id).kind === f) : keep; let h; try { h = mosCoordCol70(_vMosques70()); } finally { S.mosques = keep; }
   const sel = `<select class="f" data-fk="mkind">${[["", "كل المساجد"], ["les", "مساجد الدروس فقط"], ["kh", "مساجد الخطباء فقط"], ["both", "مساجد الدروس والخطباء"]].map(([k, l]) => `<option value="${k}"${k === f ? " selected" : ""}>${l}</option>`).join("")}</select>`;
   h = h.replace('<span class="count">', sel + '<span class="count">');
-  const [y, mo] = srMonth(), F = new Set(fridays(y, mo)), rate = SR.rate || 0;
-  const rew = ids => { let n = 0, sum = 0; for (const [, r] of SR.rows) if (ids.includes(String(r.kh_id)) && F.has(r.fri) && r.who !== "none") { n++; sum += +r.amount > 0 ? +r.amount : rate; } return n ? `${arCount(n, "خطبة")}${rate || sum ? ` · ${kd(sum)} د.ك` : ""}` : "—"; };
+  const [y, mo] = srMonth(), F = new Set(fridays(y, mo));
+  const rew = ids => { let n = 0; for (const [, r] of SR.rows) if (ids.includes(String(r.kh_id)) && F.has(r.fri) && r.who !== "none") n++; return n ? `${arCount(n, "خطبة")}${SR.amtHidden ? "" : ` · ${kd(n * SR_KWD)} د.ك`}` : "—"; };
   h = h.replace("<th>الأنشطة</th>", "<th>الأنشطة</th><th>مكافآت الخطب</th>");
   S.mosques.filter(m => !f || info.get(m.id).kind === f).forEach(m => { const re = new RegExp(`(<tr data-open="mos:${String(esc(m.id)).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}">[\\s\\S]*?)</tr>`), i = info.get(m.id); h = h.replace(re, `$1<td>${i.ids.length ? rew(i.ids) : ""}</td></tr>`); });
   const lost = mosLink().lost; if (lost.length) h = h.replace('<div class="toolbar">', `<div class="check warn"><b>${lost.length} من ${arCount(S.khatibs.size, "مسجد", { acc:1, tail:"خطباء" })} غير مربوط بكشف المساجد</b><span>${lost.slice(0, 12).map(esc).join("، ")}${lost.length > 12 ? "…" : ""}، اسمه مختلف عن المسجّل في الكشف.</span></div><div class="toolbar">`);

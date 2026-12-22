@@ -1,6 +1,7 @@
 /* ================= v9.8: Friday sermon rewards (record each sermon, monthly reward sheets) ================= */
 TITLES.rewards = "مكافآت الخطباء";
-const SR = { rows:new Map(), rate:0, y:null, m:null, tab:"grid", q:"", gov:"", loaded:false, pop:null };
+const SR_KWD = 20;   /* قيمة الخطبة ثابتة (قرار يوسف 22/12/2026)؛ الخادم يفرضها في sermons_amount_server */
+const SR = { rows:new Map(), y:null, m:null, tab:"grid", q:"", gov:"", loaded:false, pop:null };
 const WHO = { pri:["أساسي", "ok", "✓"], bak:["احتياط", "gold", "✓"], other:["بديل", "t1", "✓"], none:["لم تُلقَ", "bad", "✗"] };
 const kd = n => (Math.round((+n || 0) * 1000) / 1000).toLocaleString("en", { minimumFractionDigits:3, maximumFractionDigits:3 });
 const MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
@@ -8,10 +9,9 @@ function srMonth(){ if (SR.y === null) { const t = dOf(TODAY); SR.y = t.getFullY
 function fridays(y, m){ const out = []; const d = new Date(y, m, 1); while (d.getMonth() === m) { if (d.getDay() === 5) out.push(isoOf(d)); d.setDate(d.getDate() + 1); } return out; }
 async function srLoad(){
   const was = PKG.p09b;
-  const [a, b] = await Promise.all([sbAll("sermons"), sb.from("settings").select("*").eq("key", "sermon_rate").maybeSingle()]);
+  const a = await sbAll("sermons");
   SR.ok = !a.error && a.complete !== false;
   if (!a.error) { SR.rows.clear(); (a.data || []).forEach(r => SR.rows.set(r.fri + "|" + r.kh_id, r)); }
-  if (!b.error && b.data) SR.rate = +b.data.value?.kd || 0;
   SR.loaded = true;
   if (!was && PKG.p09b && PKG.canAmt === null) await pkgProbe();   /* v260: اكتُشف 09b من القراءة نفسها ⇒ تُحسم صلاحية المبالغ قبل العرض */
   SR.amtHidden = PKG.canAmt === false;
@@ -45,12 +45,24 @@ function srSheet(){
     const key = (per.pid || nkey(per.name || r.name)) || r.kh_id + r.who;
     const it = P.get(key) || { name:per.name || r.name, pid:per.pid || r.pid, ph:per.ph, mos:new Set(), roles:new Set(), n:0, sum:0, fr:[], sub:[] };
     if (r.who === "other" || r.src === "swap") it.sub.push(`${fmt(r.fri)}${k.mosque ? " " + k.mosque : ""}`);   /* v384: خطب ألقاها بديلًا */
-    it.roles.add(r.who); it.n++; it.sum += +r.amount > 0 ? +r.amount : SR.rate; it.mos.add(k.mosque || ""); it.fr.push(r.fri);
+    it.roles.add(r.who); it.n++; it.sum += SR_KWD; it.mos.add(k.mosque || ""); it.fr.push(r.fri);
     P.set(key, it);
   }
   return [...P.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, "ar"));
 }
 
+/* ما يمنع اعتماد كشف الشهر، بالقواعد نفسها في reward_sheet_compute على الخادم */
+function srIssues(y, m){
+  const F = new Set(fridays(y, m)), seen = new Map(), I = []; let noPid = 0, odd = 0;
+  for (const r of SR.rows.values()) { if (!F.has(r.fri) || r.who === "none" || srPendingReward(r)) continue;
+    const pid = String(r.pid || "").trim(); if (!/^\d{12}$/.test(pid)) noPid++; else seen.set(r.fri + "|" + pid, [...(seen.get(r.fri + "|" + pid) || []), r]);
+    if (!SR.amtHidden && r.amount != null && +r.amount !== SR_KWD) odd++; }
+  const dup = [...seen.values()].filter(L => L.length > 1);
+  if (dup.length) I.push({ t:"خطيب مسجّل في أكثر من مسجد في الجمعة نفسها", d:dup.slice(0, 5).map(L => `${L[0].name || "—"} (${fmt(L[0].fri)}: ${L.map(r => S.khatibs.get(r.kh_id)?.mosque || "—").join("، ")})`).join("؛ ") + (dup.length > 5 ? "…" : "") + ". صحّح من ألقى الخطبة في المسجد الآخر." });
+  if (noPid) I.push({ t:`${arCount(noPid, "خطبة")} بلا رقم مدني صحيح للخطيب`, d:"أكمل الرقم المدني قبل اعتماد الكشف." });
+  if (odd) I.push({ t:`${arCount(odd, "خطبة")} مبلغها المسجّل لا يساوي ${SR_KWD} د.ك`, d:"راجع السجل قبل الاعتماد." });
+  return I;
+}
 function srMissing(sheet){
   const [y, m] = srMonth(); const F = new Set(fridays(y, m)); const have = new Set(), slots = new Set();
   sheet.forEach(p => { if (p.pid) have.add(p.pid); have.add(nkey(p.name)); });
@@ -235,6 +247,7 @@ function srProposalPanel(FR, L){
 }
 function vRewards(){
   if (!SR.loaded) { srLoad().then(() => { srLive(); if (S.view === "rewards") render(); }); return `<div class="loading">جارٍ تحميل سجل الخطب…</div>`; }
+  if (!SR.ok) return `<div class="check warn"><b>لم يكتمل تحميل سجل الخطب</b><span>لا يُعرض كشف ولا إجمالي من بيانات ناقصة.</span><button type="button" class="btn" data-srretry>إعادة التحميل</button></div>`;
   const [y, m] = srMonth(); const FR = fridays(y, m); const L = srFilter(khList());
   const done = L.reduce((n, [id]) => n + FR.filter(f => SR.rows.has(f + "|" + id) && !srPendingReward(SR.rows.get(f + "|" + id))).length, 0), total = L.length * FR.length;
   if (FR.length && (SR.tab === "grid" || SR.tab === "sheet")) { void srLoadRecordings(FR); void srLoadSubstitutes(FR); }
@@ -243,10 +256,12 @@ function vRewards(){
   const head = `<div class="toolbar sr-bar">
     <div class="seg" style="flex:none"><button type="button" data-srtab="grid" aria-pressed="${SR.tab === "grid"}">تسجيل الخطب</button><button type="button" data-srtab="sheet" aria-pressed="${SR.tab === "sheet"}">كشف المكافآت</button></div>
     <button class="btn btn-ghost" data-srm="1">‹ السابق</button><h3 class="sr-month">${MONTHS[m]} ${y}</h3><button class="btn btn-ghost" data-srm="-1">التالي ›</button><button class="btn btn-ghost" data-srm="0">الشهر الحالي</button>
-    <span class="sr-rate">قيمة الخطبة: <b class="num">${SR.amtHidden ? "محجوبة" : SR.rate ? kd(SR.rate) + " د.ك" : "غير محددة"}</b>${S.admin ? ` <button class="btn btn-ghost" data-srrate>تعديل</button>` : ""}</span></div>`;
-  const kpis = `<div class="kpis">${[["خطب الشهر", FR.length + " جمعة"], ["المسجّل", `${done} / ${total}`], ["خطب مستحقة", cnt], ["إجمالي المكافآت", SR.amtHidden ? "محجوب" : SR.rate ? kd(sum) + " د.ك" : "—"]].map(([a, b], i) => `<div class="kpi"${i === 3 ? ' style="--k:var(--gold)"' : ""}><span>${a}</span><b class="num" style="font-size:26px">${b}</b></div>`).join("")}</div>`;
-  const warn = !SR.rate && !SR.amtHidden ? `<div class="check warn"><b>حدّد قيمة مكافأة الخطبة</b><span>${S.admin ? "اضغط «تعديل» بجانب «قيمة الخطبة» لإدخال المبلغ بالدينار الكويتي." : "يحدّدها مدير النظام."} إلى ذلك الحين يظهر عدد الخطب فقط.</span></div>` : "";
-  if (SR.tab === "sheet") { const miss = srMissing(sheet);
+    <span class="sr-rate">قيمة الخطبة: <b class="num">${SR.amtHidden ? "محجوبة" : kd(SR_KWD) + " د.ك"}</b></span></div>`;
+  const kpis = `<div class="kpis">${[["خطب الشهر", FR.length + " جمعة"], ["المسجّل", `${done} / ${total}`], ["خطب مستحقة", cnt], ["إجمالي المكافآت", SR.amtHidden ? "محجوب" : kd(sum) + " د.ك"]].map(([a, b], i) => `<div class="kpi"${i === 3 ? ' style="--k:var(--gold)"' : ""}><span>${a}</span><b class="num" style="font-size:26px">${b}</b></div>`).join("")}</div>`;
+  const before = FR.at(-1) < SERM_SINCE;   /* قبل بدء العمل بالنظام: للاطلاع، ولا يُطلب من الموظف شيء */
+  const warn = (before ? `<div class="check"><b>التسجيل والمكافآت بالنظام من ${fmt(SERM_SINCE)}</b><span>هذا الشهر للاطلاع فقط، ولا يُطلب تسجيل خطبه.</span></div>` : "")
+    + srIssues(y, m).map(x => `<div class="check warn"><b>${esc(x.t)}</b><span>${esc(x.d)}</span></div>`).join("");
+  if (SR.tab === "sheet") { const miss = before ? [] : srMissing(sheet);
     return head + kpis + warn + proposals + srSheetHTML(sheet, y, m, sum, cnt) + (miss.length ? `<div class="panel sr-miss"><div class="sr-h"><b>لم يسلّموا تقرير الشهر (${miss.length})</b><span class="s">خطباء مسجّلون ليس لهم أي خطبة في هذا الشهر</span></div><div class="table-wrap"><table class="stbl"><thead><tr><th>م</th><th>الخطيب</th><th>المسجد</th><th>الهاتف</th></tr></thead><tbody>${miss.map((k, i) => `<tr><td class="n">${i + 1}</td><td class="nm">${esc(k.pri || "—")}</td><td class="s2">${esc(k.mosque || "")}</td><td class="num">${esc(k.pph || "")}</td></tr>`).join("")}</tbody></table></div></div>` : ""); }
   return head + kpis + warn + proposals + `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input id="srq" class="f" placeholder="ابحث بالمسجد أو الخطيب…" value="${esc(SR.q)}"></div>
     <select class="f" id="srgov">${opts(GOVS, SR.gov, "كل المحافظات")}</select>
@@ -255,7 +270,7 @@ function vRewards(){
   <div class="panel"><div class="table-wrap"><table class="sr-grid" data-cards="م|المسجد|الأساسي|الاحتياط|${FR.map(f => fmt(f).slice(0, 5)).join("|")}|المستحق"><thead><tr><th>م</th><th>المسجد</th><th>الخطيب الأساسي</th><th>الاحتياط</th>${FR.map(f => `<th class="c">الجمعة<br><span class="num">${fmt(f).slice(0, 5)}</span></th>`).join("")}<th class="c">المستحق</th></tr></thead><tbody>
   ${L.map(([id, k], i) => { let n = 0; const cells = FR.map(f => { const raw = SR.rows.get(f + "|" + id), r = srPendingReward(raw) ? null : raw; if (r && r.who !== "none") n++;
       const w = r ? WHO[r.who] : null; return `<td class="c"><button type="button" class="sr-cell ${w ? w[1] : ""}" data-src="${f}|${esc(id)}" title="${r ? esc(w[0] + (r.name ? "، " + r.name : "")) : srPendingReward(raw) ? "مقترح فقط؛ خانة المكافأة فارغة" : "غير مسجل"}"${S.canWrite ? "" : " disabled"}>${w ? w[2] + " " + w[0] : "—"}</button></td>`; }).join("");
-    return `<tr><td class="n">${i + 1}</td><td class="nm">${esc(k.mosque)}<span class="s">${esc([k.area, k.gov].filter(Boolean).join(" · "))}</span></td><td>${esc(k.pri || "—")}</td><td>${esc(k.bak || "—")}</td>${cells}<td class="c num"><b>${n}</b>${SR.rate && n ? `<span class="s">${kd(n * SR.rate)}</span>` : ""}</td></tr>`; }).join("")}
+    return `<tr><td class="n">${i + 1}</td><td class="nm">${esc(k.mosque)}<span class="s">${esc([k.area, k.gov].filter(Boolean).join(" · "))}</span></td><td>${esc(k.pri || "—")}</td><td>${esc(k.bak || "—")}</td>${cells}<td class="c num"><b>${n}</b>${!SR.amtHidden && n ? `<span class="s">${kd(n * SR_KWD)}</span>` : ""}</td></tr>`; }).join("")}
   </tbody></table></div></div>`;
 }
 var srSheetHTML;
@@ -263,7 +278,7 @@ async function srSet(key, who, other){
   const [fri, kh] = key.split("|"); const k = S.khatibs.get(kh) || {};
   if (!who) { const r = SR.rows.get(key); if (!r) return; return scClearOne(key,r); }
   const per = who === "other" ? { name:other?.name || "", pid:other?.pid || "" } : srPerson(k, who);
-  const row = { fri, kh_id:kh, who, name:per.name, pid:per.pid, amount:who === "none" ? 0 : SR.rate, note:"", src:null }; /* تعديل يدوي: لم تعد تعبئة تلقائية */
+  const row = { fri, kh_id:kh, who, name:per.name, pid:per.pid, amount:who === "none" ? 0 : SR_KWD, note:"", src:null }; /* تعديل يدوي: لم تعد تعبئة تلقائية */
   const { data, error } = await sb.from("sermons").upsert(row, { onConflict:"fri,kh_id" }).select().single();
   if (error) return writeFail(error);
   SR.rows.set(key, data || row); render();
@@ -295,21 +310,6 @@ function srAutoRows(){ const [y, m] = srMonth(), FR = new Set(fridays(y, m)), id
   const batch = new Map(); for (const r of L) if (!r.src && r.who === "pri" && !r.note && r.updated_at) batch.set(r.updated_at, (batch.get(r.updated_at) || 0) + 1);
   return L.filter(r => r.src === "auto" || (r.updated_at && !r.src && r.who === "pri" && !r.note && batch.get(r.updated_at) >= 3)); }
 var srUnAuto;
-function srRate(){
-  S.form = { kind:"srrate" };
-  openDrawer("قيمة مكافأة الخطبة", `${fld("sr-rate", "قيمة الخطبة الواحدة (دينار كويتي)", `<input class="f" id="sr-rate" type="number" step="0.001" min="0" dir="ltr" value="${SR.rate || ""}">`, "تُطبّق على الخطب الجديدة وعلى الخطب المسجلة بدون قيمة.")}
-    <label class="pv-t"><input type="checkbox" id="sr-apply"> طبّقها أيضًا على كل خطب الشهر المعروض</label>`,
-    `<button class="btn btn-primary" data-srratesave>حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>`);
-}
-async function srRateSaveBase(){
-  const v = +$("#sr-rate").value; if (!(v >= 0)) return toast("أدخل قيمة صحيحة");
-  const { error } = await setSave("sermon_rate", { kd:v }); if (error) return writeFail(error);
-  SR.rate = v;
-  if ($("#sr-apply").checked) { const [y, m] = srMonth(); const F = fridays(y, m); const upd = [...SR.rows.values()].filter(r => F.includes(r.fri) && r.who !== "none").map(r => ({ ...r, amount:v }));
-    for (let i = 0; i < upd.length; i += 200) { const { error:e2 } = await sb.from("sermons").upsert(upd.slice(i, i + 200).map(({ id, updated_at, updated_by, ...x }) => x), { onConflict:"fri,kh_id" }); if (e2) return writeFail(e2); }
-    upd.forEach(r => SR.rows.set(r.fri + "|" + r.kh_id, r)); }
-  closeDrawer(); toast("حُفظت قيمة الخطبة"); render();
-}
 var srXls;
 document.addEventListener("click", ev => {
   if (SR.pop && !ev.target.closest(".sr-pop") && !ev.target.closest("[data-src]")) srPopClose();
@@ -319,8 +319,7 @@ document.addEventListener("click", ev => {
   if (t.dataset.src) { if (S.canWrite) srPop(t); return; }
   if (t.dataset.srw !== undefined && SR.pop) { const key = SR.pop.dataset.key; const w = t.dataset.srw; if (w === "approved") return void srConfirmApproved(key, t); const other = w === "other" ? { name:$("#sr-oname").value.trim(), pid:$("#sr-opid").value.trim() } : null; if (w === "other" && !other.name) return toast("اكتب اسم الخطيب البديل"); srPopClose(); return srSet(key, w, other); }
   if (t.dataset.srunauto !== undefined) return srUnAuto();
-  if (t.dataset.srrate !== undefined) return srRate();
-  if (t.dataset.srratesave !== undefined) return srRateSave();
+  if (t.dataset.srretry !== undefined) { t.disabled = true; return void srLoad().then(render); }
   if (t.dataset.srxls !== undefined) return srXls();
   if (t.dataset.srprint !== undefined) { printSheet(); return; }
 });

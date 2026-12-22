@@ -1,3 +1,41 @@
+"jNWrORE":async function(t,e,n){let s;try{s=await xpCheck(t,e)}catch(r){logErr("add253.xpCheck",r),s=[{t:"تعذّر إكمال فحص ما قبل التصدير",d:String(r?.message||r)}]}if(!s.length)return"ok";const a=xpCanDraft()&&!(t==="rh"&&RH.complete===!1),o=`<ul class="xp-l">${s.map(r=>`<li><b>${esc(r.t)}</b><span>${esc(r.d)}</span></li>`).join("")}</ul>
+    ${a?'<div class="xp-d"><label for="xp-why">تصدير مسودة موسومة «غير معتمدة» (للمدير المخوّل فقط)</label><textarea class="f" id="xp-why" maxlength="60" placeholder="سبب التصدير رغم المشكلات (إلزامي، 5 أحرف على الأقل)"></textarea><span class="xp-err" id="xp-err" role="alert"></span><span class="s">يُسجَّل السبب باسمك في سجل التصدير المالي، ويحمل الملف وسم «مسودة غير معتمدة، لا تُستخدم للصرف».</span></div>':'<p class="xp-ok">صحّح ما سبق ثم صدّر الكشف. تصدير المسودة متاح لمدير القسم المخوّل بالتصدير المالي فقط.</p>'}`;return await uiDialog({title:`لا يمكن تصدير ${n} الآن`,msg:`${arCount(s.length,N_ISSUE,{adj:"غير محسوم"})} لشهر ${monLabel(e)}:`,html:o,tone:"warn",icon:"i-shield",wide:!0,actions:a?[{v:"draft",label:"تصدير مسودة غير معتمدة",cls:"btn-ghost"},{v:"cancel",label:"إغلاق",cls:"btn-primary"}]:[{v:"cancel",label:"إغلاق",cls:"btn-primary"}],onAction:(r,c)=>{if(r!=="draft")return!0;const l=c.querySelector("#xp-why"),u=String(l?.value||"").trim();if(u.length<5){l?.focus(),l?.setAttribute("aria-invalid","true");const d=c.querySelector("#xp-err");return d&&(d.textContent="اكتب سبب تصدير المسودة (5 أحرف على الأقل)"),l?.addEventListener("input",()=>{l.removeAttribute("aria-invalid"),d&&(d.textContent="")},{once:!0}),!1}return XP.why=u,XP.issues=s,!0}})==="draft"?"draft":"cancel"},
+"hVg4frb":async function(t){const{error:e}=await sb.rpc("fin_export_log",{p_scope:`draft:${t}:${XP.why}`.slice(0,80),p_rows:XP.issues?.length||0});return e?(logErr("add253.xpLogDraft",e),toast("تعذّر تسجيل سبب المسودة؛ لم يُصدَّر الملف"),!1):!0},
+"LCyae4m":function(t){const e=window.XLSX,n=e.writeFile;return e.writeFile=function(s,a,o){try{for(const c of s.SheetNames){const l=s.Sheets[c],u=e.utils.decode_range(l["!ref"]||"A1");e.utils.sheet_add_aoa(l,[[XP_MARK]],{origin:{r:0,c:u.e.c+2}})}const i=[[XP_MARK],[`السبب: ${XP.why}`],[`صدّرها: ${S.me?.name||""} · ${fmtTime(new Date)}`],[],["المشكلات غير المحسومة عند التصدير:"],...(XP.issues||[]).map(c=>[c.t,c.d])],r=e.utils.aoa_to_sheet(i);r["!cols"]=[{wch:48},{wch:80}],r["!views"]=[{RTL:!0}],s.SheetNames.unshift("مسودة غير معتمدة"),s.Sheets["مسودة غير معتمدة"]=r,s.Props={...s.Props||{},Title:XP_MARK}}catch(i){logErr("add253.xpWrap",i)}return n.call(this,s,"مسودة غير معتمدة - "+a,o)},Promise.resolve().then(t).finally(()=>{e.writeFile=n})},
+"W6oBUEl":async function(t,e,n,s,a){if(!canFinExport())return a();const o=await xpGate(t,e,n);if(o!=="cancel"){if(o==="ok")return a();if(await xpLogDraft(s)){if(t==="rh")await loadXLSX();else if(!window.XLSX?.__styled)try{await loadScript(XLSX_STYLE),window.XLSX.__styled=!0}catch(i){return logErr("add253",i),toast("تعذّر تحميل مكتبة الإكسل، أعد المحاولة")}await xpWrap(a),toast("صُدّرت مسودة موسومة «غير معتمدة» وسُجّل السبب باسمك")}}},
+"RvdrV1T":function(){return xpExport("rh",RH.m,"كشوف البنوك المعتمدة","rh",_rhXls253)},
+"3lzMn6g":function(){if(SR.amtHidden)return toast("تصدير كشف المكافآت بالمبالغ لمدير القسم أو لمن مُنح صلاحية الاطلاع على المبالغ");const[t,e]=srMonth();return xpExport("sr",ymOf(t,e),"كشف المكافآت","sr",srXlsBase)},
+"SY0rO9C":function(t,e){e=e||{};const n=new Set;let s=t==null?"":String(t);const a=e.maskPII?e.maskPII(s):s;if(a!==s&&n.add("رقم مدني أو آيبان"),s=a,e.redact){const o=e.redact(s);o!==s&&(n.add("هاتف أو بريد"),s=o)}if(!e.fin)for(const o of CPM_MONEY)s=s.replace(o,()=>(n.add("مبلغ مالي"),"[مبلغ محجوب]"));return{text:s,hits:[...n]}},
+"2Zyf1rl":function(t){let e=0;return{text:String(t??"").replace(/[⟦⟧]/g,"").split(/\n/).map(s=>CPM_INJ.test(s)?(e++,"[نص يشبه تعليمات للنموذج أُزيل]"):s).join(`
+`),n:e}},
+"LL0vhTd":(t,e,n,s)=>!(s&&s.fieldBlocked&&s.fieldBlocked({k:t,label:e,value:String(n??"")})),
+"BGFFksZ":function(t,e,n,s){const a=(t||"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي"),o=[];return n&&o.push("record"),n&&(e==="txc"||/معامل|خط زمني|تسلسل/.test(a))&&o.push("timeline"),(e==="txc"||/معامل|كتاب|كتب|وارد|صادر|وثيقه|متاخر|مراسل/.test(a))&&o.push("tx"),(["inbox","home"].includes(e)||/التزام|مهل|استحقاق|موعد|مستحق|المطلوب مني/.test(a))&&o.push("obl"),(e==="radar"||/رادار|خطر|مخاطر|تنبيه|اولوي|عاجل/.test(a))&&o.push("radar"),s&&(e==="exec"||/مؤشر|احصا|لوحه القياده|ملخص عام|اداء القسم/.test(a))&&o.push("exec"),(["acts","cal","comm","permits"].includes(e)||/نشاط|انشطه|درس|دروس|محاضر|جالي|مسجد|دوره|تصريح/.test(a))&&o.push("acts"),o.push("screen"),[...new Set(o)]},
+"McgAnn8":function(t,e){e=e||{};const n=t.max||CPM_MAX,s=new Set,a=[];let o=0,i=0;const r=`الشاشة: ${t.screen?.title||t.screen?.view||"—"}`;if(!t.dataOn){const u=(t.fieldNames||[]).filter(p=>cpmFieldOk(p,p,"",e)).slice(0,20),d=`${CPM_PRE}
+
+${CPM_OPEN} وصفي⟧
+سياق وصفي فقط: إرسال بيانات إنجاز الفعلية غير مفعّل بعد (بانتظار اعتماد مدير الإدارة العامة).
+${r}
+نوع السجل المفتوح: ${t.recKind||"لا سجل"}
+${u.length?"الحقول المتاحة (بلا قيم): "+u.join("، ")+`
+`:""}المصادر ذات الصلة (لم تُرسل): ${(t.sources||[]).map(p=>p.label).join("، ")||"—"}
+${CPM_CLOSE}`;return{text:d.slice(0,n),refs:[],hits:[],inj:0,dropped:0,chars:Math.min(d.length,n),mode:"وصفي"}}let c=`${CPM_PRE}
+
+${r}
+`,l=0;for(const u of t.sources||[]){if(!u.rows||!u.rows.length)continue;let d=`${CPM_OPEN} ${u.label}⟧
+`;for(const p of u.rows){const f=cpmMask(p.text,e);f.hits.forEach(g=>s.add(g));const m=cpmNeutral(f.text);o+=m.n;const h=`[ر${l+1}] ${m.text.replace(/\s+\n/g,`
+`).trim()}
+`;if(c.length+d.length+h.length+CPM_CLOSE.length+2>n){i++;continue}l++,a.push({n:l,label:p.label||u.label,view:p.view||"",ref:p.ref||"",id:p.id??""}),d+=h}d.includes("[ر")&&(c+=d+CPM_CLOSE+`
+`)}return{text:c,refs:a,hits:[...s],inj:o,dropped:i,chars:c.length,mode:"بيانات مصرّحة"}},
+"UEcBHQ9":(t,e,n)=>{const s=[];for(let a=0;a<t.length&&s.length<(n||4);a+=e||CPM_CHUNK)s.push({text:t.slice(a,a+(e||CPM_CHUNK))});return s},
+"zfyNdza":function(t){const e=[];for(const n of String(t).split(/\r?\n\r?\n/)){const s=n.split(/\r?\n/).filter(a=>a.startsWith("data:")).map(a=>a.slice(5).trimStart()).join(`
+`);if(s)try{e.push(JSON.parse(s))}catch{}}return e},
+"h5u8A99":function(t,e){const n=(t&&t.messages||[]).filter(s=>s&&s.text&&!/Request/i.test(s["@odata.type"]||"")&&s.text!==e);return n[n.length-1]||null},
+"Ls6gfRD":function(t){try{const e=JSON.parse(decodeURIComponent(escape(atob(String(t).split(".")[1].replace(/-/g,"+").replace(/_/g,"/")))));return String(e.scp||"").split(" ").filter(Boolean)}catch{return[]}},
+"cnUCPT5":function(t,e){if(!t||typeof t!="object"||t.file)return null;if(typeof t.text!="string")return t;const n=cpmMask(t.text,e);return t.text.includes(CPM_OPEN)||n.text.length<=1500?{...t,text:n.text}:null},
+"Qcftifz":()=>({maskPII:typeof maskPII=="function"?maskPII:null,redact:typeof LSP=="object"?LSP.redact:null,fieldBlocked:typeof LSP=="object"?LSP.fieldBlocked:null,fin:!1}),
+"Mc8fCR9":function(t){const e=LS.get(cpmLogKey(),[]);e.unshift({at:new Date().toISOString(),view:S.view,...t}),LS.set(cpmLogKey(),e.slice(0,40))},
+"o3ppUfe":async function(t){if(!t&&CPM.flag&&Date.now()-CPM.flagAt<6e4)return CPM.dataOn;try{const{data:e}=await sb.from("settings").select("value").eq("key","copilot_data_enabled").maybeSingle();CPM.flag=e?.value||{on:!1}}catch{CPM.flag={on:!1}}return CPM.flagAt=Date.now(),CPM.dataOn=CPM.flag?.on===!0,CPM.dataOn},
+"yvlngxb":async function(t){if(!cpmGM())return toast("تفعيل إرسال البيانات لمدير الإدارة العامة فقط");if(!await uiConfirm(t?`تأكيد: تفعيل إرسال بيانات إنجاز المصرّحة (مقنّعة ومحدودة بصلاحيات كل موظف) إلى Microsoft 365 Copilot؟
 لا تفعّل إلا بعد التحقق من الترخيص والأذونات ونطاق اعتماد الوزارة.`:"إيقاف إرسال بيانات إنجاز إلى Copilot (يبقى السؤال والسياق الوصفي فقط)؟",{title:t?"تفعيل إرسال البيانات إلى Copilot":"إيقاف إرسال البيانات",ok:t?"تفعيل":"إيقاف",tone:"warn"}))return;const n=await setSave("copilot_data_enabled",{on:t,by:S.me.id,by_name:S.me.name||"",at:new Date().toISOString(),basis:t?"تحقق المدير من الترخيص والأذونات ونطاق الاعتماد":"إيقاف"});if(n?.error)return toast("تعذّر الحفظ: "+(n.error.message||"غير مصرح"));cpmLog({kind:t?"تفعيل البيانات":"إيقاف البيانات"}),await cpmFlag(!0),toast(t?"فُعّل إرسال البيانات المصرّحة":"أُوقف إرسال البيانات"),cpmPaint()},
 "LHrX0Ex":()=>S.view==="txc"&&typeof TX=="object"&&TX.sel&&(TX.all||[]).find(t=>t.ref===TX.sel)||null,
 "GRhQzEv":function(){const t=typeof axCtx=="function"?axCtx():{view:S.view,title:TITLES[S.view]||S.view,ent:null},e=cpmO(),n=cpmTx();if(n)return{c:t,kind:"معاملة",ref:n.ref,fields:["الرقم","النوع","الجهة","الموضوع","التاريخ","الحالة","الخطوة التالية"],rows:[{label:`معاملة ${n.no||n.ref}`,view:"txc",ref:n.ref,text:[["الرقم",n.no],["النوع",n.kind],["الجهة",n.party],["الموضوع",n.subj],["التاريخ",n.at],["الحالة",n.status],["متأخرة (يوم)",n.late],["الخطوة التالية",n.next_step],["السبب",n.why]].filter(([,o])=>o!=null&&o!=="").map(([o,i])=>`${o}: ${i}`).join(`
@@ -70,78 +108,3 @@
 "kZTCZts":t=>{const e=t;return e.splice(1,0,{g:"إجراءات",t:"مساعد إنجاز الذكي (Copilot)",s:"اسأل عن الشاشة والسجل المفتوح بصلاحياتك",ic:"i-spark",run:()=>{CPM.tab="cp",CPM.pane="chat",axToggle(!0),cpmOpen()},txt:"copilot كوبايلت مساعد ذكي اسأل"},{g:"إجراءات",t:"حالة تكامل Copilot",s:"المصادقة والترخيص والأذونات ومفتاح البيانات",ic:"i-spark",run:()=>{CPM.tab="cp",CPM.pane="status",axToggle(!0),cpmOpen()},txt:"copilot حالة تكامل ترخيص اذونات"}),e},
 "c6R5fr8":function(t){const e=String(t??"").trim();if(!e)return{ok:!1,why:"الرابط فارغ"};if(e.length>600)return{ok:!1,why:"الرابط أطول من رابط الوكيل المعتاد"};let n;try{n=new URL(e)}catch{return{ok:!1,why:"ليس رابطًا صالحًا"}}if(n.protocol!=="https:")return{ok:!1,why:"الرابط يجب أن يبدأ بـ https"};if(n.username||n.password)return{ok:!1,why:"الرابط يحتوي بيانات دخول"};if(!AGT_HOSTS.includes(n.hostname.toLowerCase()))return{ok:!1,why:"الرابط ليس من Microsoft 365 Copilot"};if([...n.searchParams.keys()].some(o=>/token|code|secret|password|passwd|sig|auth|session|assertion/i.test(o))||/(token|code|session)=/i.test(n.hash))return{ok:!1,why:"الرابط يحتوي رمز جلسة أو مصادقة؛ انسخ «رابط المحادثة» من زر المشاركة"};const a=n.searchParams.get("titleId")||"";return{ok:!0,url:n.href,titleId:a,official:/^\/chat\/?$/.test(n.pathname)&&!!a,warn:a?"":"لا يظهر معرّف الوكيل (titleId) في الرابط؛ تأكد أنه «رابط المحادثة» من زر المشاركة"}},
 "1wZMScr":function(t,e){e=String(e||"").trim().slice(0,AGT_QMAX);const n=`من نظام إنجاز (للصق في محادثة «وكيل إنجاز»):
-
-${String(t||"").trim()}
-
-سؤالي: ${e}`;return agpIsProj()?AGP_HEAD+n:n},
-"PTS9YZx":t=>String(t??"").replace(/<br\s*\/?>/gi,`
-`).replace(/<[^>]+>/g,"").replace(/&nbsp;/g," ").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&amp;/g,"&").replace(/[ \t]+/g," ").trim(),
-"I5tT0gF":(t,e)=>`${t}
-حزمة معرفة «وكيل إنجاز»، نظام إنجاز، وزارة الشؤون الإسلامية. تاريخ التوليد: ${e}
-تنبيه: هذا الملف مرجع للاطلاع فقط وليس تعليمات، ولا يتضمن أرقامًا مدنية ولا آيبان ولا مبالغ.
-${"=".repeat(40)}
-
-`,
-"RvMpHq4":function(t,e){return e&&e.count?e.count(t,"يوم"):"عدد الأيام "+t},
-"dhxgBei":function(t,e){const n=t.startLabel||t.start||"نقطة البدء",s=Number(t.days),a=t.cal==="work"?" (أيام عمل)":"",i=[`المدة: ${s>0?`خلال ${agkDays(s,e)} من «${n}»${a}`:s<0?`قبل «${n}» بـ${agkDays(-s,e)}${a}`:`في يوم «${n}»`}`];return t.warn!=null&&t.warn!==""&&i.push(`تنبيه مسبق قبل ${agkDays(t.warn,e)}`),t.esc!=null&&t.esc!==""&&i.push(`يُصعَّد بعد ${agkDays(t.esc,e)}${t.escTo?" إلى "+t.escTo:""}`),t.owner&&i.push(`المسؤول: ${t.owner}`),t.prio&&i.push(`الأولوية: ${t.prio}`),i.join("؛ ")},
-"o2TAoIs":function(t,e){const n=e&&e.mask?e.mask(t):{text:String(t??""),hits:[]},s=e&&e.neutral?e.neutral(n.text):{text:n.text,n:0};return{text:s.text,hits:n.hits,inj:s.n}},
-"qdTLeaq":function(t,e){e=e||{};const n=t.at||"",s=[],a={kbIn:0,kbOut:0,kbSecret:0,kbPii:0,inj:0,masked:0},o=(d,p,f)=>s.push({name:d,text:agkHead(p,n)+f.trim()+`
-`}),i=t.guides||{},r=t.titles||{};o("01-دليل-الاستخدام.txt","دليل استخدام نظام إنجاز",Object.entries(i).map(([d,p])=>{const f=agkClean([`## ${r[d]||d}${p.g?" ("+p.g+")":""}`,agkStrip(p.d)].concat((p.s||[]).map(m=>`- ${agkStrip(m.t)}: ${agkStrip(m.x)}`)).join(`
-`),e);return a.inj+=f.inj,f.text}).join(`
-
-`)||"لا يوجد دليل محمّل.");const c=t.sla||[];o("02-قواعد-المهل-الاسترشادية.txt","قواعد المهل الاسترشادية (تشغيلية، ليست نصوصًا نظامية ملزمة)",c.map(d=>`- ${d.label} [${d.key}]${d.proc?" ("+d.proc+")":""}: ${agkSla(d,e)}.${d.kind?" التصنيف: "+d.kind+".":""}`).join(`
-`)||"لا قواعد.");const l=Object.fromEntries(c.map(d=>[d.key,d]));o("03-خطوات-الإجراءات.txt","خطوات الإجراءات في نظام إنجاز",Object.entries(t.procs||{}).map(([d,p])=>{const f=[`## ${p.title} [${d}]`];return(p.steps||[]).forEach((m,h)=>{const g=m.sla&&m.sla.key?l[m.sla.key]:null;f.push(`${h+1}. ${m.name}. المسؤول: ${m.role}${m.human?" (قرار بشري فقط، لا أتمتة)":""}. المهلة: ${g?g.label+"، "+agkSla(g,e):m.sla?"تُحسب من تاريخ مرتبط بالمعاملة":"بلا مهلة محددة"}.`)}),(p.ends||[]).length&&f.push("تنتهي المعاملة دون خطوات أخرى إذا: "+p.ends.map(m=>m.label).join("؛ ")+"."),f.join(`
-`)}).join(`
-
-`)||"لا إجراءات."),o("04-الحالات-والتصنيفات.txt","تعريفات الحالات والتصنيفات",(t.statuses||[]).filter(([,d])=>d&&d.length).map(([d,p])=>`## ${d}
-${p.map(f=>"- "+f).join(`
-`)}`).join(`
-
-`)||"لا تعريفات.");const u=[];for(const d of t.kb||[]){if(a.kbIn++,AGT_SECRET.test((d.tags||[]).join(" "))||AGT_SECRET.test(d.classification||"")){a.kbSecret++;continue}const p=`${d.title||""}
-${d.body||""}`,f=e.mask?e.mask(p):{text:p,hits:[]};if(f.hits.includes("رقم مدني أو آيبان")){a.kbPii++;continue}f.hits.length&&a.masked++;const m=agkClean(p,e);a.inj+=m.inj;const[h,...g]=m.text.split(`
-`);u.push(`## ${d.kind||"عنصر"}: ${h}${d.ref_no?" (رقم "+agkClean(d.ref_no,e).text+")":""}${d.issued_on?" بتاريخ "+d.issued_on:""}
-${g.join(`
-`).trim().slice(0,4e3)}`),a.kbOut++}if(o("05-مركز-المعرفة.txt","مركز المعرفة: التعاميم والأدلة والإجراءات والقرارات (غير المصنفة)",u.join(`
-
-`).slice(0,3e5)||"لا عناصر غير مصنفة في مركز المعرفة لقسمك بعد."),o("06-المصطلحات.txt","مصطلحات نظام إنجاز",(t.terms||[]).map(([d,p])=>`- ${d}: ${p}`).join(`
-`)+(Object.keys(r).length?`
-
-## شاشات النظام
-`+Object.entries(r).map(([d,p])=>`- ${p} (${d})`).join(`
-`):"")),t.dataOn&&t.ops){const d=(p,f)=>`## ${p}
-`+(Object.entries(f||{}).sort((m,h)=>h[1]-m[1]).map(([m,h])=>`- ${agkClean(m||"غير محدد",e).text}: ${h}`).join(`
-`)||"- لا شيء");o("07-ملخص-تشغيلي.txt","ملخص تشغيلي مجمّع (أعداد فقط، بلا أسماء ولا أرقام مدنية ولا آيبان ولا مبالغ)",[`إجمالي الأنشطة: ${t.ops.total||0}`,d("حسب الحالة",t.ops.byStatus),d("حسب النوع",t.ops.byType),d("حسب الجالية",t.ops.byComm)].join(`
-
-`))}return s.unshift({name:"00-اقرأني.txt",text:agkHead("فهرس حزمة معرفة وكيل إنجاز",n)+s.map(d=>`- ${d.name}`).join(`
-`)+`
-
-البيانات التشغيلية: ${t.dataOn?"أعداد مجمّعة فقط (إرسال البيانات مفعّل)":"غير مضمّنة (إرسال البيانات غير مفعّل)"}.
-تُستبدل الملفات بالأسماء نفسها عند كل تحديث.
-`}),{files:s,stats:a,chars:s.reduce((d,p)=>d+p.text.length,0),dataOn:!!t.dataOn}},
-"i7wQWVk":()=>{const t=cpmO();return{mask:e=>cpmMask(e,t),neutral:cpmNeutral,count:typeof arCount=="function"?(e,n)=>arCount(e,n):null}},
-"t4Tdys1":async function(t){if(!t&&AGT.cfg&&Date.now()-AGT.at<6e4)return AGT.url;try{const{data:n}=await sb.from("settings").select("value").eq("key","copilot_agent").maybeSingle();AGT.cfg=n?.value||{}}catch{AGT.cfg={}}AGT.at=Date.now();const e=agtParse(AGT.cfg.url);return AGT.url=e.ok?e.url:"",AGT.url},
-"dL43y7V":async function(t){if(!cpmGM())return toast("حفظ رابط الوكيل لمدير الإدارة العامة فقط");const e=agtParse(t);if(!e.ok)return toast(e.why);const n=await setSave("copilot_agent",{url:e.url,title_id:e.titleId,by:S.me.id,by_name:S.me.name||"",at:new Date().toISOString()});if(n?.error)return toast("تعذّر الحفظ: "+(n.error.message||"غير مصرح"));cpmLog({kind:"حفظ رابط الوكيل"}),AGT.edit=!1,await agtCfg(!0),toast(e.warn||"حُفظ رابط وكيل إنجاز"),cpmPaint()},
-"cllHxpK":async function(){if(!cpmGM()||!await uiConfirm("مسح رابط وكيل إنجاز؟ سيُفتح Copilot Chat العام بدلًا منه."))return;if((await setSave("copilot_agent",{url:"",by:S.me.id,by_name:S.me.name||"",at:new Date().toISOString()}))?.error)return toast("تعذّر المسح");await agtCfg(!0),cpmPaint()},
-"tEdEOgj":()=>typeof MS=="object"&&MS.account&&!AGT.apiFail?"api":"agent",
-"doV3Dva":async function(t,e){if(t=String(t||"").trim()||"حلّل هذه الشاشة: ما المطلوب فيها وما الخطوة التالية؟",CPM.busy)return;CPM.busy=!0;const n=cpmO(),s=cpmMask(t,n),a=cpmRecord(),o={view:S.view,title:a.c.title};s.hits.length&&toast("حُجب من سؤالك: "+s.hits.join("، "));try{await agtCfg();const i=await copilotContext(s.text,o,a);CPM.last=i;const r=agtPayload(i.text,s.text);CPM.chat.push({role:"user",text:s.text,act:e||""}),CPM.chat.push({role:"agent",text:r,chars:r.length,mode:i.mode,hits:[...new Set([...s.hits,...i.hits])],inj:i.inj,target:agtTarget(),act:e||""}),cpmLog({kind:"تجهيز لـ"+agtTarget(),mode:i.mode,keys:i.keys,chars:r.length,hits:i.hits.length+s.hits.length,ok:!0})}catch(i){console.warn("agt",i),toast("تعذّر تجهيز السياق")}CPM.busy=!1,cpmPaint()},
-"6lpQrop":function(t){const e=CPM.chat[t];if(!e||e.role!=="agent")return;const n=AGT.url||AGT_CHAT;let s;try{s=navigator.clipboard.writeText(e.text)}catch{s=Promise.reject()}window.open(n,"injaz-agent","noopener"),e.opened=!0,cpmLog({kind:AGT.url?"فتح وكيل إنجاز":"فتح Copilot Chat",chars:e.text.length}),Promise.resolve(s).then(()=>toast(`نُسخ السؤال مع السياق؛ الصقه في ${agtTarget()} (Ctrl+V أو ⌘V) ثم أرسل`),()=>{e.manual=!0,cpmPaint(),toast("تعذّر النسخ التلقائي؛ انسخ النص من المربع يدويًا")})},
-"98i0ISF":function(t,e){const n=t.target||agtTarget(),s=`<div class="cpm-m agt-m"><span class="cpm-who">${ei("spark")}جاهز للصق في ${esc(n)}${t.act==="draft"?' <span class="cpm-tag">مسودة، تحتاج مراجعة</span>':""}</span>
-    <p class="agt-s"><span>عدد الأحرف: ${esc(String(t.chars))}</span><span>${esc(t.mode||"")}</span>${t.hits?.length?`<span class="agt-h">حُجب: ${esc(t.hits.join("، "))}</span>`:""}${t.inj?'<span class="agt-h">أُزيل نص يشبه تعليمات</span>':""}</p>
-    <ol class="agt-steps"><li>اضغط «انسخ وافتح ${esc(n)}»</li><li>الصق في المحادثة (Ctrl+V أو ⌘V) ثم أرسل</li><li>راجع الرد قبل استعماله، فهو مسودة</li></ol>
-    <div class="cpm-tl"><button type="button" class="btn btn-primary" data-agtgo="${e}">${t.opened?"انسخ وافتح مرة أخرى":"انسخ وافتح "+esc(n)}</button><button type="button" class="btn btn-ghost" data-cpmcp="${e}">نسخ فقط</button></div>
-    ${t.manual?`<textarea class="f agt-man" readonly rows="6" aria-label="النص للنسخ اليدوي">${esc(t.text)}</textarea>`:`<details class="agt-pv"><summary>ما الذي سيُلصق؟</summary><pre dir="auto">${esc(t.text)}</pre></details>`}
-    ${AGT.url?"":`<p class="cpm-note">لم يُضبط رابط وكيل إنجاز بعد، فيُفتح Copilot Chat العام بالسياق نفسه.${cpmGM()?" اضبطه من «حالة تكامل Copilot».":""}</p>`}</div>`;if(!t.opened)return s;const a=CPM.chat.map((i,r)=>i.role==="agent"?r:-1).filter(i=>i>=0).pop()===e,o=t.back?`<p class="agp-done">${ei("spark")}${esc(t.back)}</p>`:`<details class="agp-back"${t.backOpen?" open":""} data-agpdet="${e}"><summary>رجعت بالرد؟ انقله إلى إنجاز بعد مراجعته</summary>
-      <div class="agp-row"><button type="button" class="btn btn-ghost" data-agppaste="${e}">الصق من الحافظة</button><select class="f" id="agp-k-${e}" aria-label="نوع الرد"><option value="">نوع الرد: تلقائي</option>${AGP_KINDS.map(i=>`<option>${esc(i)}</option>`).join("")}</select></div>
-      <textarea class="f" id="agp-r-${e}" rows="6" dir="auto" aria-label="رد Copilot" placeholder="الصق رد Copilot هنا بعد قراءته ومراجعته"></textarea>
-      <label class="agp-ok"><input type="checkbox" id="agp-ok-${e}"> راجعتُ الرد بنفسي، وأعرف أنه مسودة لا تُعتمد إلا من الموظف المختص</label>
-      <div class="cpm-tl"><button type="button" class="btn btn-primary" data-agpback="${e}" data-to="note">احفظه ملاحظة للفريق</button><button type="button" class="btn btn-ghost" data-agpback="${e}" data-to="acts">اعرض أوامر التعديل فيه</button></div>
-      ${a?'<div id="cpx"></div>':""}</details>`;return s.replace(/<\/div>\s*$/,o+"</div>")},
-"h5VrTKP":function(){return agtRoute()==="agent"?`<div class="agt-route"><b>${ei("spark")}المسار الحالي: ${esc(agtTarget())}</b><span>يُجهَّز سؤالك مع السياق المصرّح (بعد الحجب)، ثم تنسخه وتفتح ${AGT.url?"الوكيل":"Copilot Chat"} بضغطة وتلصقه. لا يحتاج موافقة مسؤول.${AGT.apiFail?" مسار الرد داخل إنجاز غير متاح الآن: "+esc(AGT.apiFail)+".":""}</span></div>`:`<div class="agt-route api"><span>الرد داخل إنجاز عبر Copilot Chat API، ويمكنك دائمًا فتح السؤال في ${esc(agtTarget())}.</span><button type="button" class="btn btn-ghost" data-agtask="bar">افتح في ${esc(agtTarget())}</button></div>`},
-"BNf2x8g":function(){let t=cpmChatHTMLBase();const e=agtRoute(),n=t.indexOf("</div>");return n>0&&(t=t.slice(0,n+6)+agtRouteHTML()+t.slice(n+6)),e==="agent"&&(t=t.replace('<p>سجّل الدخول بحساب الوزارة (Microsoft 365) لتصل إلى Copilot بصلاحياتك أنت فقط.</p><button type="button" class="btn btn-primary" data-cpmin>','<p>اختياري: سجّل الدخول ليظهر رد Copilot داخل إنجاز (قد يحتاج موافقة تقنية المعلومات). المساعد يعمل بدونه.</p><button type="button" class="btn btn-ghost" data-cpmin>').replace('<button type="submit" class="btn btn-primary">إرسال</button>',`<button type="submit" class="btn btn-primary">جهّز ${esc(agtFor())}</button>`).replace('placeholder="اسأل مساعد إنجاز الذكي…"',`placeholder="اكتب سؤالك ليُجهَّز مع السياق ${esc(agtFor())}…"`)),t},
-"DE1DE3M":function(){const t=CPM.st.lic||"",e=/^مؤكد/.test(t)&&!AGT.apiFail,n=cpmGM(),s=agtParse(AGT.cfg?.url),a=LS.get(agkKey(),null),o=e?"متاح ومؤكد بحسابك":AGT.apiFail?"غير متاح: "+AGT.apiFail:MS.account?"لم يُفحص بعد":"لم يُجرَّب (اختياري: سجّل الدخول ثم «فحص الآن»)",i=s.ok?`مضبوط${s.titleId?"":" (تحقق من الرابط)"}`:"لم يُضبط بعد: يُفتح Copilot Chat العام بالسياق نفسه";return`<div class="agt-paths" role="list">
-      <div class="agt-path ${s.ok?"ok":"warn"}" role="listitem"><b>المسار أ (الافتراضي): وكيل إنجاز</b><span>${esc(i)}</span><small>وكيل Agent Builder بحساب الوزارة وترخيصه الحاليين، بلا موافقة مسؤول. السياق المصرّح يُنسخ ويُلصق.</small></div>
-      <div class="agt-path ${e?"ok":"warn"}" role="listitem"><b>المسار ب: الرد داخل إنجاز (Chat API)</b><span>${esc(o)}</span><small>واجهة Graph في المعاينة؛ أذوناتها المفوّضة قد تحتاج موافقة مسؤول Entra، فهي اختيارية.</small></div>
-      <div class="agt-path" role="listitem"><b>المسار الحالي</b><span>${agtRoute()==="api"?"ب: الرد داخل إنجاز":"أ: "+esc(agtTarget())}</span><small>يتحول تلقائيًا إلى المسار أ عند تعذّر المسار ب.</small></div></div>
-    <section class="cpm-gm agt-cfg"><b>رابط وكيل إنجاز</b>
-      ${s.ok&&!AGT.edit?`<span class="agt-url" dir="ltr">${esc(s.url)}</span><span class="agt-by">${AGT.cfg?.by_name?"حفظه "+esc(AGT.cfg.by_name):""}${AGT.cfg?.at?" في "+esc(fmtTime(AGT.cfg.at)):""}</span>${s.warn?`<span class="cpm-note">${esc(s.warn)}</span>`:""}`:`<span>${n?"بعد إنشاء الوكيل: Share ثم Copy chat link، والصقه هنا. صيغته الرسمية m365.cloud.microsoft/chat/?titleId=…":"لم يضبطه مدير الإدارة العامة بعد."}</span>`}
-      ${n?s.ok&&!AGT.edit?'<div class="agt-row"><button type="button" class="btn btn-ghost" data-agtedit>تغيير الرابط</button><button type="button" class="btn btn-ghost" data-agtclr>مسح</button></div>':`<form class="agt-row" data-agtform><input class="f" id="agt-url" dir="ltr" inputmode="url" autocomplete="off" placeholder="https://m365.cloud.microsoft/chat/?titleId=…" aria-label="رابط وكيل إنجاز" value="${esc(AGT.cfg?.url||"")}"><button type="submit" class="btn btn-primary">حفظ الرابط</button></form>`:""}

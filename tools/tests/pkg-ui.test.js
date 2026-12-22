@@ -32,8 +32,6 @@ test("رفض «حدّد القسم» يفتح اختيار القسم", () => {
 test("المسارات الجديدة ترجع للقديمة عند غياب الدالة (PGRST202)", () => {
   for (const fn of ["reward_can_amount", "sermon_amounts", "dept_backup_get"]) assert.match(M, new RegExp(`"${fn}"`), fn);
   assert.match(M, /pkgMissing\(r\.error\)\) return dpBkXlsxLegacy\(id\)/);
-  assert.match(M, /if \(!PKG\.p09b\) return srRateSaveBase\(\)/);
-  assert.match(M, /sermon_rate_apply/);
 });
 
 test("المبالغ بصلاحية مستقلة في كل الواجهة", () => {

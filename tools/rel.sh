@@ -11,6 +11,8 @@ sed -i -E "s/\.json\?v=[0-9]+/.json?v=$2/g" portal.html
 export ESBUILD_PATH=${ESBUILD_PATH:-/tmp/eb/node_modules/esbuild}
 export NPM_TOOLS=${NPM_TOOLS:-/tmp/eb}
 python3 src/build.py
+# D-01: الدوال المعدَّلة تبقى في النواة حتى يُعاد القياس؛ يُعاد تلقائيًا قبل بلوغ الحد (250 ك.ب)
+if (( $(gzip -c src/app.js | wc -c) > 245000 )); then node tools/perf/cold.js && python3 src/build.py; fi
 cp src/index.html src/app.js src/app-more.js .
 node tools/app_parts.js
 python3 tools/ci_check.py

@@ -117,7 +117,7 @@ test("قرار المالك: لا حذف مباشر لسجل خطبة من ال�
   const b = fs.readFileSync(path.join(__dirname, "../../src/build.py"), "utf8"); assert.ok(b.indexOf("add214.js") > b.indexOf("add9.js"));
 });
 
-test("قرار المالك: الآيبان الكامل لا يُقرأ مباشرة؛ غير المخولين يرون آخر 4 أرقام، والتصدير المالي محروس", () => {
+test("قرار المالك: الآيبان الكامل لا يُقرأ مباشرة؛ غير المخولين يرون آخر 4 أرقام، والتصدير المالي محروس", async () => {
   const dir = path.join(__dirname, "../../src/modules"), all = fs.readdirSync(dir).filter(f => f.endsWith(".js")).map(f => [f, fs.readFileSync(path.join(dir, f), "utf8")]);
   for (const [f, t] of all) {
     assert.doesNotMatch(t, /from\("(khatib_bank|reward_history)"\)\.(upsert|insert|update)\(/, f + ": كتابة مباشرة بدل bank_upsert/reward_approve");
@@ -126,14 +126,15 @@ test("قرار المالك: الآيبان الكامل لا يُقرأ مبا�
   const s = fs.readFileSync(path.join(dir, "add215.js"), "utf8");
   const M = new Function("S", "sb", "toast", "sbAll", "ibanOk", "RH", "rhLoad", "vRewardHist", "rhPerson", "document", s + "; return { ibMask, ibanOk, finExportGuard, canIbanView };")({ perms:[] }, {}, () => {}, async () => ({}), v => /^KW\d{2}/.test(v), {}, null, () => "", () => {}, { addEventListener(){} });
   assert.equal(M.ibMask({ iban_last4:"1234", iban_ok:true }), "•••• 1234"); assert.equal(M.ibMask({ iban_last4:"1234", iban_ok:false }), "×××× 1234");
-  assert.equal(M.ibanOk("•••• 1234"), true); assert.equal(M.ibanOk("×××× 1234"), false); assert.equal(M.canIbanView(), false); assert.equal(M.finExportGuard(), false);
-  assert.match(fs.readFileSync(path.join(dir, "add38.js"), "utf8"), /finExportGuard\("/); assert.match(fs.readFileSync(path.join(dir, "add55.js"), "utf8"), /finExportGuard\("/);
+  assert.equal(M.ibanOk("•••• 1234"), true); assert.equal(M.ibanOk("×××× 1234"), false); assert.equal(M.canIbanView(), false); assert.equal(await M.finExportGuard(), false);
+  assert.match(fs.readFileSync(path.join(dir, "add38.js"), "utf8"), /!\(await finExportGuard\("/); assert.match(fs.readFileSync(path.join(dir, "add55.js"), "utf8"), /!\(await finExportGuard\("/);
 });
 
-test("v226: صلاحيات الآيبان والتصدير مستقلة ويُسجَّل التصدير", () => {
+test("v226: صلاحيات الآيبان والتصدير مستقلة، ولا تصدير بلا تسجيل مؤكد", async () => {
   const s = require("fs").readFileSync(require("path").join(__dirname, "../../src/modules/add215.js"), "utf8");
-  const mk = (perms, calls) => new Function("S", "sb", "toast", "sbAll", "ibanOk", "RH", "rhLoad", "vRewardHist", "rhPerson", "document", s + "; return { finExportGuard, canIbanView };")({ perms }, { rpc:(f, a) => { calls.push([f, a]); return Promise.resolve({}); } }, () => {}, async () => ({}), () => true, {}, null, () => "", () => {}, { addEventListener(){} });
-  const c1 = []; const a = mk(["iban_edit"], c1); assert.equal(a.canIbanView(), false); assert.equal(a.finExportGuard("x"), false); assert.equal(c1.length, 0);
-  const c2 = []; const b = mk(["fin_export"], c2); assert.equal(b.canIbanView(), false); assert.equal(b.finExportGuard("reward_history_xls"), true); assert.deepEqual(c2[0], ["fin_export_log", { p_scope:"reward_history_xls", p_rows:0 }]);
-  const c = mk(["iban_view"], []); assert.equal(c.canIbanView(), true); assert.equal(c.finExportGuard(), false);
+  const mk = (perms, calls, reply = {}) => new Function("S", "sb", "toast", "sbAll", "ibanOk", "RH", "rhLoad", "vRewardHist", "rhPerson", "document", "logErr", s + "; return { finExportGuard, canIbanView };")({ perms }, { rpc:(f, a) => { calls.push([f, a]); return reply instanceof Error ? Promise.reject(reply) : Promise.resolve(reply); } }, () => {}, async () => ({}), () => true, {}, null, () => "", () => {}, { addEventListener(){} }, () => {});
+  const c1 = []; const a = mk(["iban_edit"], c1); assert.equal(a.canIbanView(), false); assert.equal(await a.finExportGuard("x"), false); assert.equal(c1.length, 0);
+  const c2 = []; const b = mk(["fin_export"], c2); assert.equal(b.canIbanView(), false); assert.equal(await b.finExportGuard("reward_history_xls"), true); assert.deepEqual(c2[0], ["fin_export_log", { p_scope:"reward_history_xls", p_rows:0 }]);
+  const c = mk(["iban_view"], []); assert.equal(c.canIbanView(), true); assert.equal(await c.finExportGuard(), false);
+  for (const bad of [{ error:{ message:"x" } }, new Error("offline")]) assert.equal(await mk(["fin_export"], [], bad).finExportGuard("x"), false, "تعذّر التسجيل يمنع الملف");
 });

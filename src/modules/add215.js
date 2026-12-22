@@ -4,7 +4,11 @@
 const PERM = p => (S.perms || []).includes(p);
 const canIbanView = () => PERM("iban_view"); /* v226: صلاحيات مستقلة: iban_view / iban_edit / fin_export */
 const canFinExport = () => PERM("fin_export");
-function finExportGuard(scope){ if (canFinExport()) { try { sb.rpc("fin_export_log", { p_scope: String(scope || (typeof location!=="undefined" ? location.hash : "") || "export"), p_rows: 0 }).then(()=>{}, e => (logErr("add215", e))); } catch (e) { logErr("add215", e); } return true; } toast("تصدير الكشوف المالية بالآيبان الكامل لأصحاب صلاحية التصدير المالي فقط"); return false; }
+/* لا يُنشأ ملف مالي قبل أن يؤكد الخادم تسجيل التصدير */
+async function finExportGuard(scope){
+  if (!canFinExport()) { toast("تصدير الكشوف المالية بالآيبان الكامل لأصحاب صلاحية التصدير المالي فقط"); return false; }
+  let error; try { ({ error } = await sb.rpc("fin_export_log", { p_scope:scope, p_rows:0 })); } catch (e) { error = e; }
+  if (error) { logErr("add215", error); toast("تعذّر تسجيل التصدير، فلم يُنشأ الملف. أعد المحاولة"); return false; } return true; }
 const ibMask = r => r && r.iban_last4 ? (r.iban_ok ? "•••• " : "×××× ") + r.iban_last4 : "";
 const _ibanOk215 = ibanOk;
 ibanOk = function(v){ const s = String(v || ""); if (s.startsWith("•••• ")) return true; if (s.startsWith("×××× ")) return false; return _ibanOk215(v); };

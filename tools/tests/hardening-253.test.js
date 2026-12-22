@@ -8,7 +8,8 @@ function env(o = {}){
     window:{ addEventListener(){} }, document:{ querySelector:() => null },
     S:{ admin:o.admin ?? true, perms:["fin_export"], me:{ name:"موظف" } }, TODAY:o.today || "2026-12-20",
     RH:{ loaded:true, complete:o.rhComplete ?? true, m:"2026-11", rows:o.rows || [], kb:new Map(o.kb || []) },
-    SR:{ loaded:true, complete:true, rows:new Map((o.sermons || []).map(r => [r.fri + "|" + r.kh_id, r])) },
+    SERM_SINCE:"2026-12-01", srPendingReward:r => r.src === "khatib", srIssues:() => o.issues || [],
+    SR:{ loaded:true, ok:o.srOk ?? true, rows:new Map((o.sermons || []).map(r => [r.fri + "|" + r.kh_id, r])) },
     FG:{ list:[] }, logs:[], toast(){}, logErr(){}, rhLoad: async () => {},
     ibanOk: v => /^KW\d{2}[A-Z]{4}[A-Z0-9]{22}$/.test(String(v || "")) || String(v || "").startsWith("•••• "),
     canFinExport: () => true, monLabel: ym => ym, fmt: d => d, ymOf:(y, m) => `${y}-${String(m + 1).padStart(2, "0")}`, srMonth: () => [2026, 11],
@@ -37,6 +38,8 @@ test("DATA-05: آيبان غير صالح، جلب ناقص، تصحيح معل�
   const c2 = env({ sheet:[{ pid:"", name:"بلا رقم" }], sermons:[{ fri:"2026-12-04", kh_id:"k" }] });
   const T2 = (await c2.xpCheck("sr", "2026-12")).map(x => x.t).join(" | ");
   assert.match(T2, /جُمع مضت بلا أي تسجيل خطب \(جمعتان\)/); assert.match(T2, /بلا آيبان صالح/);
+  const T3 = (await env({ srOk:false, issues:[{ t:"تكرار", d:"" }], gaps:[{ ym:"2026-09", status:"غير محسوم" }], sermons:["2026-12-04", "2026-12-11", "2026-12-18"].map(f => ({ fri:f, kh_id:"k" })) }).xpCheck("sr", "2026-12")).map(x => x.t).join(" | ");
+  assert.equal(T3, "جلب ناقص لسجلات الخطب | تكرار", "الجلب الناقص يمنع، وفجوات ما قبل بدء النظام لا تمنع كشفًا بعده");
 });
 
 test("DATA-05: سبب المسودة يُسجَّل عبر fin_export_log (80 حرفًا) وعدد المشكلات", async () => {

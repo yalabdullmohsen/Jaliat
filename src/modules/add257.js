@@ -1,8 +1,8 @@
 /* ================= v257: توافق الواجهة مع حزمة الترحيلات الأمنية ENJAZ-FINAL-SECURITY (01..13 و09b المحروس) =================
    تعمل قبل تطبيق الحزمة وبعده، وتكتشف وجود كل دالة بالنداء نفسه (PGRST202 = غير موجودة ⇒ المسار القديم):
    - المبالغ: صلاحية مستقلة (reward_can_amount: مدير القسم أو reward_amount_view). من لا يملكها يرى «محجوب»؛ قبل الحزمة: القاعدة القديمة.
-   - الخطب بعد 09b: لا قراءة لعمود amount ولا إرساله في الكتابة (الخادم يضع المبلغ)، والمبالغ للمخولين عبر sermon_amounts،
-     وتطبيق قيمة الخطبة على الشهر عبر sermon_rate_apply. قاعدة عامة في sb.from("sermons") لا إصلاح لكل موضع.
+   - الخطب بعد 09b: لا قراءة لعمود amount ولا إرساله في الكتابة (الخادم يضع المبلغ)، والمبالغ للمخولين عبر sermon_amounts.
+     قاعدة عامة في sb.from("sermons") لا إصلاح لكل موضع.
    - نسخ القسم: التنزيل عبر dept_backup_get (للمدير، مسجَّل)، وإلا المسار القديم.
    - مدير الإدارة العامة بلا قسم عرض: لا قسم افتراضي في المسارات الحساسة ⇒ تنبيه واضح واختيار القسم، وأي رفض «حدّد القسم» يفتح الاختيار.
    - توزيع الموظفين على الأقسام: لمدير الإدارة العامة (admin + all) فقط، بلا خيار «كل الإدارة» (يُمنح بقرار المالك مباشرة).
@@ -103,16 +103,6 @@ function pkgProbe(){
   });
   return PKG.ready;
 }
-
-/* الخطب: المبالغ للمخولين فقط */
-async function srRateSave(){
-  if (!PKG.p09b) return srRateSaveBase();
-  const v = +$("#sr-rate").value; if (!(v >= 0)) return toast("أدخل قيمة صحيحة");
-  const { error } = await setSave("sermon_rate", { kd:v }); if (error) return writeFail(error);
-  SR.rate = v;
-  if ($("#sr-apply")?.checked) { const [y, m] = srMonth(); const r = await sb.rpc("sermon_rate_apply", { p_month:ymOf(y, m), p_rate:v }); if (r.error) return writeFail(r.error); }
-  closeDrawer(); toast("حُفظت قيمة الخطبة"); await srLoad(); render();
-};
 
 /* التصدير المالي لكشف المكافآت: لا مبالغ لغير المخولين (لا تصدير بأصفار مضللة) */
 

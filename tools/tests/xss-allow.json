@@ -1414,7 +1414,6 @@
    "c === \"t1\" ? \"t1\" : c": 1,
    "cells": 1,
    "f": 1,
-   "fld(\"sr-rate\", \"قيمة الخطبة الواحدة (دينار كويتي)\", `<input class=\"f\" id=\"sr-rate\" type=\"number\" step=\"0.001\" min=\"0\" dir=\"ltr\" value=\"${SR.rate || \"\"}\">`, \"تُطبّق على الخطب الجديدة وعلى الخطب المسجلة بدون قيمة.\")": 1,
    "l": 1,
    "opts(GOVS, SR.gov, \"كل المحافظات\")": 1,
    "srAudioBadge(fri, id, \"approved\", s)": 1,
