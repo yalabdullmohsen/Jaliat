@@ -74,6 +74,7 @@ if (typeof window !== "undefined" && typeof draw === "function") {
   function pmLoad() { if (V.pm) return; V.pm = pmFallback(); rpc("portal_me_permits", { p_s: S_ }).then(j => { if (j && j.ok) { V.pm = j.permits || []; V.pmPend = j.pending || []; V.pmFull = true; staleOk("permits"); if (tab === "permits" || tab === "home") redraw(); const c = PN.parse(location.hash); if (c && c.kind === "renew" && $("sh")) openDetail(c); } else staleSet("permits", j && j.msg, () => { V.pm = null; }); }).catch(x => staleSet("permits", x, () => { V.pm = null; })); }
   /* v402: ما انتهى لا يُعرض، ولو كان في نسخة محفوظة أو بقيت الصفحة مفتوحة بعد منتصف الليل */
   const pmList = () => { pmLoad(); const T = today(); return (V.pm || []).filter(p => !p.until || String(p.until) >= T); };
+  window.pmIssued = pmList;   // الرئيسية: «صدر التصريح» لما صدر حديثًا
   const docOf = id => { const a = (I.acts || []).find(x => x.id === id); return a ? a.doc : ""; };
   const pmPill = s => s.st === "ساري" ? (s.soon ? '<span class="pill w">' + _t("ينتهي قريبًا") + '</span>' : '<span class="pill">' + _t("ساري") + '</span>') : s.st === "ملغى" ? '<span class="pill no">' + _t("ملغى") + '</span>' : '<span class="pill mu">' + _t("منتهٍ") + '</span>';
   function soonCard(L) { const S = L.filter(p => PN.pstate(p, today()).soon); if (!S.length) return "";

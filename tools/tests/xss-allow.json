@@ -187,6 +187,9 @@
    "tkrHTML(id)": 1,
    "toMe || S.admin ? fld(\"q-ans\", q.answer ? `الإجابة${q.answered_at ? \"، \" + fmtTime(q.answered_at) : \"\"}` : \"إجابتك\", `<textarea class=\"f\" id=\"q-ans\" rows=\"5\" placeholder=\"اكتب الإجابة…\">${esc(q.answer || \"\")}</textarea>`) : q.answer ? `<div class=\"q-ans\"><b>${ei(\"chat\")}الإجابة</b><span class=\"s\">${fmtTime(q.answered_at)}</span><div>${esc(q.answer).replace(/\\n/g, \"<br>\")}</div></div>` : `<div class=\"empty s\">لم تصل إجابة بعد</div>`": 1
   },
+  "src/modules/add443.js": {
+   "g.some(y => PAU_LIVE.includes(y.state)) ? pauAssign(g) : \"\"": 1
+  },
   "src/modules/add150.js": {
    "body": 1,
    "c": 1,

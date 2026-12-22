@@ -72,3 +72,10 @@ create function private.mosque_key(p text) returns text language sql immutable a
 create function private.mosque_find(d text, n text, a text) returns text language sql stable as $$ select case when count(*) = 1 then min(id) end from public.mosques_n where dept = d and private.mosque_key(name) = private.mosque_key(n) and (a is null or norm_ar(area) = norm_ar(a)) $$;
 create function permit_missing(a jsonb) returns text[] language sql stable as $$ select case when coalesce(a->>'comm','') = '' then array['المنسق'] else '{}' end $$;
 create sequence pno; create function pno() returns trigger language plpgsql as $$ begin new.no := 'JL-T-' || nextval('pno'); return new; end $$; create trigger pno before insert on permits for each row execute function pno();
+
+create table portal_push(account_id uuid, endpoint text); create table dept_heads(user_id uuid, dept text, ended_at timestamptz); create table app_secrets(k text, v text); create table pushes(b jsonb);
+create function private.edge_fn_url(t text) returns text language sql as $$ select t $$;
+create function net.http_post(url text, body jsonb, headers jsonb) returns bigint language sql as $$ insert into public.pushes values(body); select 1::bigint $$;
+create function permits_portal_push_trg() returns trigger language plpgsql as $$ begin return new; end $$; create trigger permits_portal_push after insert on permits for each row execute function permits_portal_push_trg();
+alter table profiles add column if not exists can_permit boolean;
+insert into dept_heads values('00000000-0000-0000-0000-000000000001','com_m',null);

@@ -101,4 +101,13 @@ select A('z9','محاضر أخير','m2',4,'بعد صلاة العصر','2600-00
 \ir phrases.sql
 select ok(count(*) filter (where e is distinct from g)=0, count(*)||' صياغة، المخالف: '||coalesce(string_agg(e||'≠'||coalesce(g,'')||' '||b,E'\n') filter (where e is distinct from g),'')) from ph_v;
 select ok(wq_scope('لا مانع عدا مسجد النور')='جزئية' and wq_scope('نعتذر عن الدرس يوم السبت') is null and wq_scope('لا مانع من الدروس ونعتذر عن الإطالة') is null,'النطاق');
+-- التسليم: تصاريح الكتاب إشعار بوابة واحد يفتح «التصاريح»، وما له تصريح لا يُسأل عنه ولو كان عليه تنبيه، وغير المكتمل لرئيس القسم
+delete from pushes; insert into portal_accounts(id,comm,name,phone,role,active,dept) values('00000000-0000-0000-0000-0000000000aa',(select data->>'comm' from acts where id='g1'),'منسق','1','منسق',true,'com_m') on conflict do nothing; insert into portal_push values((select id from portal_accounts where comm=(select data->>'comm' from acts where id='g1') and active limit 1),'e');
+select A('dl1','محاضر الواو','m1',1,'بعد صلاة الظهر','2600-0040'), A('dl2','محاضر الهاء','m2',1,'بعد صلاة الظهر','2600-0040'), A('dl3','محاضر الياء','m1',3,'بعد صلاة الظهر','2600-0040','⚠ تأكد');
+insert into permits(act_id,dept,until,data) values('dl3','com_m',current_date+100,'{"book":{"no":"2600-0040"}}'); delete from pushes;
+select L('L40','2600-0040','طلب دروس','1محاضر الواودرس دينيالاختبار الأولمنطقة أولىالفروانيةالاثنينبعد صلاة الظهر2محاضر الهاءدرس دينيالاختبار الثانيمنطقة ثانيةالفروانيةالاثنينبعد صلاة الظهر3محاضر الياءدرس دينيالاختبار الأولمنطقة أولىالفروانيةالأربعاءبعد صلاة الظهر');
+update settings set value=value||'{"on":true}' where key='permit_auto'; select R('R40','2600-0040-02','L40','لا مانع من إقامة الدروس'); do $$ begin perform permit_auto_run(); end $$;
+select ok((select string_agg(act_key||'='||state,' ' order by act_key) from permit_auto where letter_id='L40')='act:dl1=issued act:dl2=issued act:dl3=skipped','تسليم: '||(select string_agg(act_key||'='||state||':'||reason,' ; ' order by act_key) from permit_auto where letter_id='L40'));
+select ok((select count(*) from pushes)=1 and (select b->>'link'='portal.html#permits' and b->>'body' like 'عددها 2%' from pushes),'إشعار البوابة: '||coalesce((select string_agg(b::text,' ; ') from pushes),'لا شيء'));
+select ok((select array_agg(x)='{00000000-0000-0000-0000-000000000001}' from permit_notify_recipients() x),'المستلم رئيس القسم');
 create table done(x int); insert into done values(1);

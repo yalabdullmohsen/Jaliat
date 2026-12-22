@@ -76,7 +76,7 @@ Deno.serve(async (req) => {
     if (!ids.length) return json(0);
     const { data: subs, error: se } = await sb.from("portal_push").select("endpoint,account_id,p256dh,auth").in("account_id", ids);
     if (se) throw se;
-    return json(await deliver(subs || [], JSON.stringify({ title: n.title, body: n.body || "", link: "portal.html", tag: "portal-" + Date.now() })));
+    return json(await deliver(subs || [], JSON.stringify({ title: n.title, body: n.body || "", link: n.link === "portal.html#permits" ? n.link : "portal.html", tag: "portal-" + Date.now() })));
   } catch {
     // Never return database credentials, subscription details, endpoint URLs, or recipient lists.
     console.error("portal push dispatch failed");

@@ -10,17 +10,20 @@ const PH_ = {
   FINAL: ["معتمد", "مرفوض", "مكتمل", "ملغى"],
   days(d, today) { return Math.round((new Date(String(d).slice(0, 10) + "T00:00") - new Date(today + "T00:00")) / 864e5); },
   /* ما ينتظر المنسق: [{k, ...}] الأهم أولًا، وwait = عدد ما يحتاج منه إجراء */
-  todo(I, today, seen) {
+  todo(I, today, seen, pm) {
     const S = new Set(seen || []), out = [];
+    /* 22/12: تصريح صدر حديثًا ولم يُفتح بعد على هذا الجهاز: أول ما يراه المنسق */
+    const N = (pm || []).filter(p => { const d = p.issued ? PH_.days(p.issued, today) : -99; return d <= 0 && d >= -5 && !S.has("p:" + p.id); });
+    if (N.length) out.push({ k: "pnew", N });
     (I.approvals || []).forEach(a => { if (a.due === false || (typeof apNone === "function" && apNone(a))) return; /* v391: التصريح ساري، أو نشاط أُقيم وانتهى */ const d = PH_.days(a.due && a.rend || a.end, today); if (d <= 14 && d >= -90 && a.answer !== "لا") out.push({ k: a.answer ? "ans" : "renew", d, a }); });
     (I.requests || []).forEach(q => {
       if (q.kind === "استفسار") { if (q.reply && !S.has(String(q.no))) out.push({ k: "msg", q }); return; }
       if (q.reply && !q.done && !PH_.FINAL.includes(q.status)) out.push({ k: "reply", q });
     });
     (I.permits || []).forEach(p => { const d = PH_.days(p.until, today); if (d >= 0 && d <= 14) out.push({ k: "permit", d, p }); });
-    const R = { renew: 0, reply: 1, msg: 2, permit: 3, ans: 4 };
+    const R = { pnew: -1, renew: 0, reply: 1, msg: 2, permit: 3, ans: 4 };
     out.sort((x, y) => R[x.k] - R[y.k] || (x.d ?? 0) - (y.d ?? 0));
-    return { items: out, wait: out.filter(x => x.k !== "ans").length };
+    return { items: out, wait: out.filter(x => !["ans", "pnew"].includes(x.k)).length };
   },
   /* نشاطات سابقة للجالية تصلح قالبًا: فريدة بالنوع والمسجد والوقت والمحاضر */
   recent(I, types, times) {
@@ -60,14 +63,16 @@ if (typeof module !== "undefined") module.exports = PH_;
 if (typeof window !== "undefined" && typeof vHome === "function") {
   const today = () => iso(new Date());
   const seen = () => { try { return JSON.parse(LS.g("seen") || "[]"); } catch (_) { return []; } };
-  document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-jr]"); if (!b) return;
-    const L = seen(); if (!L.includes(b.dataset.jr)) { L.push(b.dataset.jr); LS.s("seen", JSON.stringify(L.slice(-200))); } }, true);
+  document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-jr],[data-pseen]"); if (!b) return;
+    const L = seen(), K = b.dataset.jr ? [b.dataset.jr] : b.dataset.pseen.split(",").map(x => "p:" + x); LS.s("seen", JSON.stringify([...new Set([...L, ...K])].slice(-300))); }, true);
 
   /* ===== 1) ما ينتظرك ===== */
-  const DOT = { renew: "w", reply: "w", msg: "i", permit: "w", ans: "" };
+  const DOT = { pnew: "i", renew: "w", reply: "w", msg: "i", permit: "w", ans: "" };
   const where = a => e([...new Set(apActs(a).map(x => x.mosque).filter(Boolean))].join(SEP()) || _t("موافقة نشاط"));
   function row(x) {
     let t = "", s = "", act = "";
+    if (x.k === "pnew") { const N = x.N, p = N[0], one = N.length === 1;
+      return '<div class="ph-r ph-pnew"><span class="ph-dot i" aria-hidden="true"></span><div class="tx"><b>' + _t("✓ صدر التصريح") + '</b><span class="sub">' + (one ? '<bdi dir="ltr">' + e(p.no) + '</bdi> · <bdi>' + e(p.place || "") + '</bdi> · ' + _t("حتى {0}", fd(p.until)) : _t("{0} تصريح", N.length) + " · <bdi>" + e([...new Set(N.map(y => y.sheikh).filter(Boolean))].slice(0, 3).join("\u060C ")) + "</bdi>") + '</span></div><div class="ph-act"><button type="button" class="btn p sm" data-pseen="' + e(N.map(y => y.id).join(",")) + '" data-rt="' + (one ? "permit/" + e(p.id) : "permits") + '">' + _t("عرض التصريح") + '</button></div></div>'; }
     if (x.k === "renew" || x.k === "ans") { const a = x.a; t = where(a); s = (x.d < 0 ? _t("انتهت في {0}", fd(apEnd(a))) : _t("تنتهي في {0}", fd(apEnd(a))) + " · " + _t("بعد {0} يومًا", x.d)); s += '<button type="button" class="ph-det" data-apd="' + e(a.no) + '">' + _t("التفاصيل") + ' ‹</button>';
       act = x.k === "ans" ? '<span class="pill ' + (a.answer === "لا" ? "mu" : "") + '">' + (a.answer === "نعم" ? _t("طلبت التجديد") : _t("لن تُجدَّد")) + '</span><button type="button" class="btn ghost sm" data-rc="1" data-no="' + e(a.no) + '">' + _t("إلغاء") + '</button>'
         : '<button type="button" class="btn p sm" data-ra="نعم" data-no="' + e(a.no) + '">' + _t("تجديد") + '</button><button type="button" class="btn ghost sm" data-ra="لا" data-no="' + e(a.no) + '">' + _t("لا") + '</button>'; }
@@ -83,7 +88,7 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
     return C.filter(([k]) => n(k)).map(([k, t]) => '<span class="ph-chip ' + k + '">' + _t(t, n(k)) + '</span>').join("");
   }
   function todoCard() {
-    const T = PH_.todo(I, today(), seen()), L = T.items;
+    const T = PH_.todo(I, today(), seen(), typeof pmIssued === "function" ? pmIssued() : []), L = T.items;
     if (!L.length) return '<div class="card ph-todo ph-calm"><span class="ph-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="tx"><b>' + _t("لا شيء ينتظرك الآن") + '</b><span class="sub">' + _t("طلباتك تُتابع لدى القسم، ويظهر هنا كل ما يحتاج ردك.") + '</span></div></div>';
     return '<section class="card ph-todo" aria-labelledby="ph-h"><div class="ph-hd"><h2 id="ph-h">' + _t("ما ينتظرك") + '</h2>' + (T.wait ? '<span class="ph-n">' + T.wait + '</span>' : '') + '</div>' + (T.wait ? '<div class="ph-chips">' + chips(L) + '</div>' : '') +
       '<div class="ph-list">' + L.slice(0, 8).map(row).join("") + '</div>' + (L.some(x => x.k === "renew") ? '<p class="note ph-foot">' + _t("عند اختيار «تجديد» يُعِدّ القسم كتاب التجديد ويرسله لإدارة المساجد.") + '</p>' : '') + '</section>';

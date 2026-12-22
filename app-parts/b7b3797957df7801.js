@@ -73,6 +73,7 @@ ${r.slice(0,1500)}`).join(`
 "ViG4Zlz":function(t){if(t.archived_at)return!1;const e=ntReqId(t),n=Date.parse(t.created_at||"");return!(e&&S.reqLoadedScope&&S.reqLoadedScope===reqAccountScope()&&n<=S.reqLoadedAt&&!(S.reqs||[]).some(s=>String(s.id)===e))},
 "9KyDyYQ":t=>ntReqId(t)?"فتح الطلب":/^#?inbox$/.test(t.link||"")?"عرض الطلبات":"",
 "zFNiiqH":t=>{const e=String(t.link||"").match(/^#task:(.+)$/);return e?(S.tasks||[]).find(n=>String(n.id)===e[1])||null:void 0},
+"Tp5JjkS":t=>t.kind==="request_waiting"?"طلبات تنتظر المراجعة":t.kind==="task_due"?String(t.title||"").replace(/^(مهمة متأخرة)\s+\d+\s+يوم$/,"$1"):t.title==="إنجاز"?t.kind==="act_changed"?"تعديل على نشاط":nKind(t.kind)[3]:ntGram(t.title),
 "XaNzDiP":t=>String(t||"").replace(/(^|\s)(\d+) نشاط مرتبط بها/g,(e,n,s)=>n+arCount(+s,"نشاط",{adj:"مرتبط"})+" بها").replace(/(^|\s)(\d+) (يوم|ساعة|مرة|خطبة|طلب)(?=$|[\s،.)])(?! مزامنة)/g,(e,n,s,a)=>n+arCount(+s,a,{acc:/يوم|ساعة/.test(a)?1:0})),
 "SHdrfsf":t=>esc(t).replace(/\d{4}-\d{4,5}(?:-\d{1,2})?/g,e=>`<bdi dir="ltr" class="nt-no">${e}</bdi>`),
 "cKQcHzU":function(t){const e=[...new Set(t.split(`

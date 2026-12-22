@@ -20,6 +20,10 @@ test("ما ينتظرك: الموافقات بلا رد أولًا بالأقر�
   assert.deepEqual(r.items.map(x => x.k + ":" + (x.a?.no || x.q?.no || x.p?.id)), ["renew:4", "renew:1", "reply:10", "msg:12", "permit:a", "ans:2"]);
   assert.equal(r.wait, 5);
 });
+test("تصريح صدر حديثًا يظهر أولًا مرة واحدة حتى يُفتح، ولا يُعد مطلوبًا من المنسق", () => {
+  const pm = [{ id: "n1", issued: "2026-12-10" }, { id: "n2", issued: "2026-12-06" }, { id: "n3", issued: "2026-12-01" }, { id: "n4" }], r = PH.todo(I, T0, ["p:n2"], pm);
+  assert.deepEqual([r.items[0].k, r.items[0].N.map(p => p.id), r.wait], ["pnew", ["n1"], 5]); assert.ok(!PH.todo(I, T0, ["p:n1", "p:n2"], pm).items.some(x => x.k === "pnew"));
+});
 test("الرسالة المقروءة على الجهاز لا تُعد، والطلب المنفَّذ أو النهائي لا يُعد ردًا ينتظر", () => {
   const r = PH.todo(I, T0, ["12"]);
   assert.ok(!r.items.some(x => x.k === "msg"));
