@@ -1,16 +1,16 @@
 /* ================= إدارة الطلبات (v389، وشكلها الجديد v400 بطلب يوسف 16/12/2026) =================
-   v655 (22/12/2026): تفتح على الطلبات نفسها فورًا. ثلاثة أقسام فقط: لم يُتخذ إجراء، بانتظار الموافقة، تم الإجراء. الحالة الدقيقة داخل «تصفية».
+   v655 (22/12/2026): تفتح على الطلبات نفسها فورًا. أربعة أقسام (v657): لم يُرد عليها، تم الرد ولم يكتمل، بانتظار الموافقة، تم الإجراء. الحالة الدقيقة داخل «تصفية».
    الضغط على الطلب يفتحه، والسهم يعرض تفاصيله مكانه. البحث برقم الطلب أو المنسق أو المسجد يشمل كل الحالات. لا حالة ولا صلاحية جديدة.
    الأصناف هنا تبدأ بـ rk- لأن rx- للوحة «نتيجة الرد» (add316). */
 const RX_DONE = ["معتمد", "مكتمل"], RX_NO = ["مرفوض", "ملغى"];
 const rq5Group = r => (RX_DONE.includes(r.status) || (PIN.inquiryAnswered(r) && !RX_NO.includes(r.status))) ? "معتمد" : RX_NO.includes(r.status) ? "مرفوض" : r.status || "جديد";
-const rq5Open = r => !RX_DONE.includes(r.status) && !RX_NO.includes(r.status) && !PIN.inquiryAnswered(r), rq5Act = r => rq5Open(r) && r.status !== "بانتظار الموافقة", rq5Late = r => rq5Act(r) && rqAge(r) > 5;
-/* الأقسام الثلاثة، وتحتها الحالة الدقيقة للتصفية */
-const RX_T = [["act", "لم يُتخذ إجراء", "hand", "act"], ["بانتظار الموافقة", "بانتظار الموافقة", "hourglass", "wait"], ["done", "تم الإجراء", "checksq", "ok"]];
+const rq5Open = r => !RX_DONE.includes(r.status) && !RX_NO.includes(r.status) && !PIN.inquiryAnswered(r), rq5Rep = r => rq5Open(r) && PIN.replied(r), rq5Act = r => rq5Open(r) && r.status !== "بانتظار الموافقة" && !rq5Rep(r), rq5Late = r => (rq5Act(r) || rq5Rep(r)) && rqAge(r) > 5;
+/* الأقسام، وتحتها الحالة الدقيقة للتصفية */
+const RX_T = [["act", "لم يُرد عليها", "hand", "act"], ["rep", "تم الرد", "chat", "wait"], ["بانتظار الموافقة", "بانتظار الموافقة", "hourglass", "wait"], ["done", "تم الإجراء", "checksq", "ok"]];
 const RX_ST = [["جديد", "جديدة", "act"], ["قيد المراجعة", "قيد المعالجة", "act"], ["معتمد", "مكتملة", "done"], ["مرفوض", "مرفوضة", "done"], ["open", "كل المفتوحة", ""], ["all", "كل الطلبات", ""]];
-const rq5In = (g, r) => g === "all" || (g === "open" ? rq5Open(r) : g === "act" ? rq5Act(r) : g === "done" ? !rq5Open(r) : rq5Group(r) === g);
+const rq5In = (g, r) => g === "all" || (g === "open" ? rq5Open(r) : g === "act" ? rq5Act(r) : g === "rep" ? rq5Rep(r) : g === "done" ? !rq5Open(r) : rq5Group(r) === g);
 /* ما اتُّخذ في الطلب بكلمة واحدة */
-const rq5St = r => rq5Group(r) === "مرفوض" ? [r.status === "ملغى" ? "ملغى" : "اعتُذر عنه", "bad"] : !rq5Open(r) ? ["تم الإجراء", "ok"] : !rq5Act(r) ? ["بانتظار الموافقة", "info"] : r.data?.ack || r.status !== "جديد" ? ["قيد المعالجة", "warn"] : ["لم يُتخذ إجراء", "warn"];
+const rq5St = r => rq5Group(r) === "مرفوض" ? [r.status === "ملغى" ? "ملغى" : "اعتُذر عنه", "bad"] : !rq5Open(r) ? ["تم الإجراء", "ok"] : rq5Rep(r) ? ["تم الرد، لم يكتمل", "info"] : !rq5Act(r) ? ["بانتظار الموافقة", "info"] : r.data?.ack || r.status !== "جديد" ? ["قيد المعالجة", "warn"] : ["لم يُرد عليه", "warn"];
 const RX_KI = { "جديد":"plus", "تجديد":"refresh", "استبدال خطيب":"users", "حجز قاعة":"hall", "تعديل":"note", "إيقاف":"ban", "نشاط غير مسجل":"clipb", "تحديث بيانات":"doc", "استفسار":"chat" };
 const RX_KIND = { "جديد":"نشاط جديد", "تجديد":"تجديد موافقة", "استبدال خطيب":"استبدال خطيب", "حجز قاعة":"حجز قاعة", "تعديل":"تعديل نشاط", "إيقاف":"إيقاف نشاط", "نشاط غير مسجل":"نشاط غير مسجل", "تحديث بيانات":"تحديث بيانات", "استفسار":"استفسار" };
 const rq5Kind = r => RX_KIND[rqKind(r)] || rqKind(r);
@@ -54,7 +54,7 @@ function rq5Row(r){ const w = rq5What(r), own = rq5Owner(r), ms = rq5Open(r) ? r
   return `<article class="rk-r${rq5Late(r) ? " late" : rq5Act(r) ? " act" : ""}" data-rq="${esc(r.id)}"><span class="rk-i" aria-hidden="true">` + ei(RX_KI[k] || "note") + `</span>
     <div class="rk-m"><span class="rk-n"><b class="num">${esc(rqNo(r))}</b> · ${esc(rq5Kind(r))}</span><button type="button" class="rk-tt" data-rq="${esc(r.id)}">${esc(w.t)}</button>${sub ? `<span class="rk-sub">${esc(sub)}</span>` : ""}${ms.length ? `<span class="rk-miss">${esc("ينقصه: " + ms[0] + (ms.length > 1 ? " وغيره" : ""))}</span>` : ""}
       <span class="rk-by">${esc(who)} · <span class="rq-at">${esc((d.src === "portal" ? "أُرسل " : "سُجّل ") + rq5When(r.created_at))}</span></span></div>
-    <div class="rk-s"><span class="chip ${esc(rq5St(r)[1])}">${esc(rq5St(r)[0])}</span>${d.src === "portal" && PIN.hasReply(r) ? `<span class="chip ok" title="${esc(PIN.requestState(r))}">تم الرد</span>` : ""}${rq5Late(r) ? `<span class="chip bad">${esc("متأخر، " + arAgoDays(rqAge(r)))}</span>` : ""}${own ? `<span class="s">${esc("المسؤول: " + own)}</span>` : ""}` + (as || "") + `<span class="rk-b">${lt353Ok(r) ? `<button type="button" class="btn btn-ghost" data-lt353="${esc(r.id)}">نسخ الكتاب</button>` : ""}<button type="button" class="btn btn-ghost rk-x${X ? " on" : ""}" data-rxx="${esc(r.id)}" aria-expanded="${X ? "true" : "false"}" aria-label="${X ? "إخفاء التفاصيل" : "عرض التفاصيل"}" title="${X ? "إخفاء التفاصيل" : "عرض التفاصيل"}">` + ei("chev") + `</button></span></div>
+    <div class="rk-s"><span class="chip ${esc(rq5St(r)[1])}">${esc(rq5St(r)[0])}</span>${d.src === "portal" && PIN.hasReply(r) && !rq5Rep(r) ? `<span class="chip ok" title="${esc(PIN.requestState(r))}">تم الرد</span>` : ""}${rq5Late(r) ? `<span class="chip bad">${esc("متأخر، " + arAgoDays(rqAge(r)))}</span>` : ""}${own ? `<span class="s">${esc("المسؤول: " + own)}</span>` : ""}` + (as || "") + `<span class="rk-b">${lt353Ok(r) ? `<button type="button" class="btn btn-ghost" data-lt353="${esc(r.id)}">نسخ الكتاب</button>` : ""}<button type="button" class="btn btn-ghost rk-x${X ? " on" : ""}" data-rxx="${esc(r.id)}" aria-expanded="${X ? "true" : "false"}" aria-label="${X ? "إخفاء التفاصيل" : "عرض التفاصيل"}" title="${X ? "إخفاء التفاصيل" : "عرض التفاصيل"}">` + ei("chev") + `</button></span></div>
     ${X ? `<div class="rk-more">` + rq5Facts(r) + rq5Acts(r) + (d.notes ? `<p class="rk-note"><b>ملاحظات المنسق</b><span>${esc(d.notes)}</span></p>` : "") + `</div>` : ""}</article>`; }
 /* متابعة الطلب: الإجراء التالي وآخر تحديث والمرفقات */
 function rq5Facts(r){ const F = [["الإجراء التالي", rq5Next(r)], ["ما تم", rqDoneTx(r)], ["المسؤول", rq5Owner(r) || (rq5Open(r) ? "بلا مسؤول" : "")], ["آخر تحديث", r.updated_at && r.updated_at !== r.created_at ? rq5When(r.updated_at) : ""], ["المرفقات", (r.files || []).length ? arCount(r.files.length, "مرفق") : ""]].filter(x => x[1]);
@@ -69,7 +69,7 @@ function rq5Acts(r){ const d = r.data || {}, A = d.acts || [], h = d.hall;
   const L = hall ? [["تفاصيل الحجز", hall]] : A.map((a, i) => [A.length > 1 ? `النشاط ${i + 1} من ${A.length}` : a.type === "استبدال خطيب" ? "تفاصيل الاستبدال" : "تفاصيل النشاط", rq5Fields(a), actMatch(a)]);
   return L.map(x => `<section class="rk-a"><h4>${esc(x[0])}${x[2] ? ` <span class="chip ok">${esc(`مسجل في النظام #${x[2].n}`)}</span>` : ""}</h4>` + rq5Dl(x[1]) + `</section>`).join(""); }
 const rq5Cnt = k => (S.reqs || []).filter(r => rq5In(k, r)).length;
-/* يفتح على ما لم يُتخذ فيه إجراء، فإن لم يوجد فعلى ما ينتظر الموافقة */
+/* يفتح على ما لم يُرد عليه، فإن لم يوجد فعلى ما ينتظر الموافقة */
 const rq5G = () => S.f.rqt || (!rq5Cnt("act") && rq5Cnt("بانتظار الموافقة") ? "بانتظار الموافقة" : "act");
 const rq5On = () => !!(S.f.rqk || S.f.rxd || S.f.rxo || S.f.rxs || (S.f.rqq || "").trim());
 function rq5Nav(g){ const on = (RX_ST.find(x => x[0] === g) || [])[2] ?? g; return `<nav class="rk-k" aria-label="حالات الطلبات">${RX_T.map(x => `<button type="button" class="rk-t ${esc(x[3])}${on === x[0] ? " on" : ""}" data-rqt="${esc(x[0])}" aria-pressed="${on === x[0] ? "true" : "false"}"><span class="rk-ic">` + ei(x[2]) + `</span><b class="num">${esc(String(rq5Cnt(x[0])))}</b><span class="rk-l">${esc(x[1])}</span></button>`).join("")}</nav>`; }
@@ -80,14 +80,14 @@ function rq5Find(on, g){ const f = S.f, kinds = [...new Set((S.reqs || []).map(r
       + sel("rxo", "المسؤول", [["", "كل الموظفين"], ["me", "استلمتها أو أُسندت إليّ"], ["none", "بلا مسؤول"]]) + sel("rxs", "الترتيب", [["", "الأهم أولًا"], ["new", "الأحدث أولًا"], ["old", "الأقدم أولًا"], ["upd", "آخر تحديث"]]) + (on ? `<button type="button" class="btn btn-ghost" data-rxclr>مسح التصفية</button>` : "") + `</div>` : ""); }
 function rq5Body(g, on){ const L = rq5List(), lim = S.rxn || 25, t = ([...RX_T, ...RX_ST].find(x => x[0] === g) || [])[1] || "", late = L.filter(rq5Late).length;
   return `<section class="rk-in">` + (on || late || RX_ST.some(x => x[0] === g) ? `<div class="rk-h">` + (!on && !RX_ST.some(x => x[0] === g) ? "" : `<h3>${esc((S.f.rqq || "").trim() ? "نتائج البحث" : t)} <span class="num">${esc(String(L.length))}</span></h3>`) + (late ? `<span class="chip bad">${esc("متأخرة: " + late)}</span>` : "") + `</div>` : "") + `
-    <div class="rk-tb">` + L.slice(0, lim).map(rq5Row).join("") + `${L.length ? "" : `<div class="rk-0"><b>${esc(on ? "لا طلبات تطابق البحث أو التصفية" : g === "act" ? "لا طلبات تنتظر إجراءك ✓" : "لا طلبات هنا")}</b><span>${esc(on ? "جرّب كلمة أخرى أو امسح التصفية" : "تصل طلبات المنسقين من البوابة إلى هنا فورًا")}</span></div>`}</div>
+    <div class="rk-tb">` + L.slice(0, lim).map(rq5Row).join("") + `${L.length ? "" : `<div class="rk-0"><b>${esc(on ? "لا طلبات تطابق البحث أو التصفية" : g === "act" ? "لا طلبات تنتظر ردّك ✓" : "لا طلبات هنا")}</b><span>${esc(on ? "جرّب كلمة أخرى أو امسح التصفية" : "تصل طلبات المنسقين من البوابة إلى هنا فورًا")}</span></div>`}</div>
     <div class="rk-ft"><span class="s">${esc(L.length > lim ? `يظهر ${lim} من ${L.length}` : "")}</span>${L.length > lim ? `<button type="button" class="btn" data-rxn>عرض المزيد</button>` : ""}${S.canWrite && g === "open" && !on && L.length ? `<button type="button" class="btn btn-ghost bad-t" data-rqcancelall>إلغاء كل الطلبات المفتوحة (${esc(String(L.length))})</button>` : ""}</div></section>`; }
 function vInbox(){ const on = rq5On(), g = rq5G(), sg = (S.psign || []).filter(x => x.status === "pending").length;
   return `<div class="rkb">` + rq5Nav((S.f.rqq || "").trim() ? "all" : g) + rq5Find(on, g) + rq5Body(g, on) + `${sg && S.canWrite ? `<div class="check warn pa-sg"><b>${esc(`${arCount(sg, "طلب", { tail:"حساب", adj:"جديد" })} في بوابة إنجاز بانتظار موافقتك`)}</b><button type="button" class="btn" data-go="portal" data-pvt-go="sign">مراجعة الطلبات</button></div>` : ""}</div>`; }
 document.addEventListener("change", ev => { if (ev.target.dataset?.rxst !== undefined) { S.f.rqt = ev.target.value; S.rxn = 25; return render(); } const k = ev.target.dataset?.rxf; if (!k) return; S.f[k] = ev.target.value; S.rxn = 25; render(); });
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-rqt],[data-rxx],[data-rxn],[data-rxclr],[data-rxfo],[data-nav='inbox'],[data-go='inbox']"); if (!t) return; const D = t.dataset, clr = () => { for (const k of ["rqq", "rqk", "rxd", "rxo", "rxs"]) S.f[k] = ""; S.rxn = 25; };
   if (D.rqt) { S.f.rqq = ""; S.rxx = ""; S.rxn = 25; return; }
-  if (D.nav || D.go) { S.f.rqt = ""; S.rxx = ""; return clr(); }   /* فتح الصفحة من القائمة يبدأ بما لم يُتخذ فيه إجراء */
+  if (D.nav || D.go) { S.f.rqt = ""; S.rxx = ""; return clr(); }   /* فتح الصفحة من القائمة يبدأ بما لم يُرد عليه */
   ev.stopPropagation(); ev.preventDefault();
   if (D.rxx) S.rxx = S.rxx === D.rxx ? "" : D.rxx; else if (D.rxn !== undefined) S.rxn = (S.rxn || 25) + 25; else if (D.rxfo !== undefined) S.rxfo = !S.rxfo; else { S.f.rqt = ""; clr(); }
   const y = scrollY; render(); scrollTo(0, y); }, true);

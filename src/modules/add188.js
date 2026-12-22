@@ -68,6 +68,8 @@ const PIN = {
   requestDone(r) {
     return r?.data?.src === "portal" && (["معتمد", "مكتمل", "مرفوض", "ملغى"].includes(r.status) || PIN.inquiryAnswered(r));
   },
+  /* رُدّ على المنسق ولم يكتمل الإجراء: خانته «تم الرد». وإن عدّل المنسق طلبه بعد الرد عاد إلى «لم يُرد عليها» */
+  replied(r) { const d = r?.data; return d?.src === "portal" && PIN.hasReply(r) && !PIN.requestDone(r) && r.status !== "بانتظار الموافقة" && !(String(d.portal_edit_at || "") > String(d.reply_at || r.updated_at || "")); },
   sentForApproval(r) { return r?.data?.src === "portal" && r.status === "بانتظار الموافقة" && !!r.data.done?.at; },
   requestState(r) {
     if (PIN.sentForApproval(r)) return PIN.hasReply(r) ? "تم الرد ورفع الطلب · بانتظار الموافقة" : "رُفع الطلب · بانتظار الموافقة";
@@ -80,10 +82,10 @@ const PIN = {
     const open = (box || []).filter(x => {
       if (x.k !== "request") return true;
       const r = R.get(String(x.id));
-      return r ? !PIN.requestDone(r) && r.status !== "بانتظار الموافقة" : x.sum?.status !== "بانتظار الموافقة";
+      return r ? !PIN.requestDone(r) && !PIN.replied(r) && r.status !== "بانتظار الموافقة" : x.sum?.status !== "بانتظار الموافقة";
     });
     const done = scoped.filter(r => (PIN.requestDone(r) || PIN.sentForApproval(r)) && String(r.updated_at || r.created_at || "").slice(0,10) >= since);
-    return { open, done, followDone:(follow || []).filter(x => x.stage === "sent"), R };
+    return { open, rep:scoped.filter(PIN.replied), done, followDone:(follow || []).filter(x => x.stage === "sent"), R };
   },
   counts(L) { const c = {}; for (const x of L || []) c[x.k] = (c[x.k] || 0) + 1; return c; },
 };
@@ -106,9 +108,10 @@ function pinDoneRequest(r){
 }
 function pinBadge(){ const b = document.querySelector('#nav [data-nav="portal"]'); if (!b) return; const n = pinView().open.length;
   let s = b.querySelector(".nb"); if (!s) { s = document.createElement("span"); s.className = "nb"; b.appendChild(s); } s.textContent = n || ""; s.hidden = !n; }
-function pinBody(){ const v = pinView(), A = PIN.rank(v.open, TODAY), C = A.filter(x => x.stage), L = A.filter(x => !x.stage), D = v.followDone.concat(v.done.map(r => ({request:r,sat:r.updated_at || r.created_at}))).sort((a, b) => String(b.sat).localeCompare(String(a.sat))), done = S.f.pft === "done";
-  const tabs = `<nav class="rk-k two" role="tablist">${[["open", "لم يُتخذ إجراء", A.length, "hand", "act"], ["done", "تم الإجراء", D.length, "checksq", "ok"]].map(([k, l, n, ic, cls]) => `<button type="button" role="tab" aria-selected="${(k === "done") === done}" class="rk-t ${esc(cls)}${(k === "done") === done ? " on" : ""}" data-pft="${k}"><span class="rk-ic">${ei(ic)}</span><b class="num">${n}</b><span class="rk-l">${esc(l)}</span></button>`).join("")}</nav>`;
-  if (done) return tabs + `<div class="sg-list">${D.map(x => x.request ? pinDoneRequest(x.request) : pfCard(x)).join("") || `<div class="panel empty">لا إجراءات منجزة في آخر 90 يومًا.</div>`}</div>`;
+function pinBody(){ const v = pinView(), A = PIN.rank(v.open, TODAY), C = A.filter(x => x.stage), L = A.filter(x => !x.stage), D = v.followDone.concat(v.done.map(r => ({request:r,sat:r.updated_at || r.created_at}))).sort((a, b) => String(b.sat).localeCompare(String(a.sat))), tab = ["rep", "done"].includes(S.f.pft) ? S.f.pft : "open";
+  const tabs = `<nav class="rk-k pin3" role="tablist">${[["open", "لم يُرد عليها", A.length, "hand", "act"], ["rep", "تم الرد", v.rep.length, "chat", "wait"], ["done", "تم الإجراء", D.length, "checksq", "ok"]].map(([k, l, n, ic, cls]) => `<button type="button" role="tab" aria-selected="${k === tab}" class="rk-t ${esc(cls)}${k === tab ? " on" : ""}" data-pft="${k}"><span class="rk-ic">${ei(ic)}</span><b class="num">${n}</b><span class="rk-l">${esc(l)}</span></button>`).join("")}</nav>`;
+  if (tab === "rep") return tabs + `<div class="sg-list">${v.rep.map(pinDoneRequest).join("") || `<div class="panel empty">لا طلبات رُدّ عليها وبقي إجراؤها.</div>`}</div>`;
+  if (tab === "done") return tabs + `<div class="sg-list">${D.map(x => x.request ? pinDoneRequest(x.request) : pfCard(x)).join("") || `<div class="panel empty">لا إجراءات منجزة في آخر 90 يومًا.</div>`}</div>`;
   const top = tabs + (C.length ? `<div class="sg-list pf-l">${C.map(pfCard).join("")}</div>` : "");
   if (!L.length) return C.length ? top : top + `<div class="rk-0"><b>لا طلبات تنتظر إجراءك ✓</b><span>كل جديد من البوابة يظهر هنا فورًا</span></div>`;
   return top + `<div class="pv-list pin-list">${L.map(x => { const w = PIN.what(x), hot = x.score >= 85, r = x.k === "request" ? v.R.get(String(x.id)) : null, rk = r || (x.k === "request" ? (S.reqs || []).find(q => String(q.id) === String(x.id)) : null);
@@ -121,7 +124,7 @@ function pinBody(){ const v = pinView(), A = PIN.rank(v.open, TODAY), C = A.filt
 function pinOpenN(){ return pinView().open.length; }
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-pin],[data-pvt='inbox']"); if (!t) return;
   if (t.dataset.pvt) { pinLoad().then(() => { if (S.view === "portal" && S.f.pvt === "inbox") render(); }); return; }
-  const [k, ...r] = t.dataset.pin.split("|"), x = [...pinView().open, ...pinView().done.map(q => ({k:"request",id:q.id}))].find(y => y.k === k && String(y.id) === r.join("|")); if (!x) return;
+  const [k, ...r] = t.dataset.pin.split("|"), x = [...pinView().open, ...[...pinView().rep, ...pinView().done].map(q => ({k:"request",id:q.id}))].find(y => y.k === k && String(y.id) === r.join("|")); if (!x) return;
   const L = PIN.link(x);
   if (k === "request" && S.view === "portal" && S.reqs.some(q => String(q.id) === String(x.id))) return reqForm(x.id);
   if (L.pvt) { S.f.pvt = L.pvt; render(); window.scrollTo(0, 0); }

@@ -107,7 +107,11 @@ test("المنجزة تتبع الحفظ الفعلي؛ تحفظ التفريق 
   const box=requests.filter(x=>x.dept==="com_m"&&x.data.src==="portal").map(x=>({k:"request",id:x.id,sum:{status:x.status}}));
   box.push({k:"pin",id:"other",stage:"set"});
   const v=PIN.partition(box,[{id:"sent",stage:"sent"},{id:"not-sent",stage:"tell"}],requests,"com_m","2026-09-21");
-  assert.deepEqual(v.open.map(x=>x.id),["no-answer","pending","other"]);
+  assert.deepEqual(v.open.map(x=>x.id),["no-answer","other"]);
+  assert.deepEqual(v.rep.map(x=>x.id),["pending"]);
+  requests[4].data.portal_edit_at="2026-12-19";   // عدّل المنسق بعد الرد: يعود إلى ما لم يُرد عليه
+  assert.equal(PIN.replied(requests[4]),false);
+  delete requests[4].data.portal_edit_at;
   assert.deepEqual(v.done.map(x=>x.id),["legacy","completed","waiting","rejected"]);
   assert.deepEqual(v.followDone.map(x=>x.id),["sent"]);
   assert.match(PIN.requestState(requests[0]), /لم يُسجّل/);

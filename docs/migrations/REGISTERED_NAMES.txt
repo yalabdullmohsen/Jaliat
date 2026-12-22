@@ -392,3 +392,4 @@ wq_settle_quotes
 notif_settle
 permit_deliver
 req_close_on_permit
+inquiry_done_on_reply
