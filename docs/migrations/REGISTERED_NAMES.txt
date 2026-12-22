@@ -385,3 +385,4 @@ conflict_doc_no
 permit_partial_decisions
 permit_partial_notify
 permit_partial_lines
+permit_partial_one_row

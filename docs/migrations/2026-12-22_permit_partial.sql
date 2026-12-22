@@ -198,6 +198,22 @@ $$ select jsonb_strip_nulls(jsonb_build_object('ok', (r->>'ok')::boolean, 'why',
 create or replace function public.wq_scope(p_body text) returns text language sql immutable set search_path to 'pg_catalog', 'public' as $$
   select case when bool_or(k = 'ok') and bool_or(k in ('no', 'ex') and (t ~ '(مسجد|جامع|شيخ|يوم|يومي|توقيت|موعد|(بعد|صلاه) ال|درس رقم|البند|الصف [0-9]|منطقه|الدرس ال)')) then 'جزئية' end from private.wq_clauses(p_body) $$;
 
+-- صف كتابنا مقروءًا للموظف حين لا نشاط يطابقه: خلايا وثيقة الملتصقة تُفصل عند البرنامج والمنطقة والمحافظة
+create or replace function private.pa_row_label(p_dept text, p_body text, p_n int) returns text language plpgsql stable security definer set search_path to 'pg_catalog', 'public' as $$
+declare t text := regexp_replace(coalesce(p_body, ''), '\s+', ' ', 'g'); r text; a text;
+begin
+  t := regexp_replace(t, '^.*?اليوم(?:والتاريخ)?(?:الوقت|التوقيت)', ''); t := regexp_replace(t, '(وتفضلوا|علم[اً]+ ب|المرفقات).*$', '');
+  r := (regexp_match(t, '(?:^|[^0-9/:])' || p_n || '(?=[ء-ي])(.*?)(?:' || (p_n + 1) || '(?=[ء-ي])|$)'))[1];
+  if r is null then return null; end if;
+  if p_n > 0 and strpos(r, (p_n + 1)::text) > 0 then r := regexp_replace(r, (p_n + 1)::text || '[ء-ي].*$', ''); end if;
+  r := regexp_replace(r, '(درس ديني|دروس دينية|حلقة|محاضرة|دورة علمية)', ' · \1 · ');
+  r := regexp_replace(r, '(العاصمة|حولي|الفروانية|الأحمدي|الجهراء|مبارك الكبير)(?=الأحد|الاحد|الاثنين|الإثنين|الثلاثاء|الأربعاء|الاربعاء|الخميس|الجمعة|السبت)', '، \1 · ');
+  select q.area into a from public.mosques_n q where q.dept = p_dept and length(q.area) > 2 and strpos(r, q.area || '،') > 0 order by length(q.area) desc limit 1;
+  if a is not null then r := replace(r, a || '،', '، ' || a || '،'); end if;
+  r := regexp_replace(r, '(الأحد|الاحد|الاثنين|الإثنين|الثلاثاء|الأربعاء|الاربعاء|الخميس|الجمعة|السبت)(?=بعد|من|قبل|[0-9])', '\1 ', 'g');
+  return left(btrim(regexp_replace(regexp_replace(r, ' +', ' ', 'g'), ' ،', '،', 'g'), ' ·،'), 200);
+end $$;
+
 -- بيانات صف كتابنا من نشاطه المسجل (مطابقة تامة)، وإلا فنص الصف وحده
 create or replace function private.pa_row_info(p_dept text, p_docs text[], p_n int, p_seg text) returns jsonb language sql stable security definer set search_path to 'pg_catalog', 'public' as $$
   select jsonb_build_object('n', p_n, 'seg', p_seg, 'days', to_jsonb(private.pa_days(p_seg)), 'pr', (select case when cardinality(z) = 1 then z[1] end from (select array(select distinct case q[1] when 'صبح' then 'فجر' else q[1] end from regexp_matches(p_seg, '(?:بعد|قبل)(?:صلاه)?ال(فجر|صبح|ظهر|عصر|مغرب|عشاء|جمعه)', 'g') q) z) y))
@@ -324,8 +340,9 @@ begin
            and private.pa_int_days(x.data) && private.pa_int_days(a.data) and private.pa_cmp(x.data->>'time') = private.pa_cmp(a.data->>'time') and coalesce(x.data->>'rep', 'weekly') in ('', 'weekly') limit 1;
         if found then why := 'تعارض مع التصريح ' || other || ' في المسجد والوقت نفسيهما'; end if; end if;
     end if;
-    det := det || jsonb_strip_nulls(jsonb_build_object('lect', coalesce(a.data->>'lect', ra->>'lect'), 'mosque', private.mosque_label(dp, a.data->>'mosque', a.data->>'gov'), 'seg', case when a.id is null then left(r.seg, 160) end, 'start', s, 'end', e, 'cond', v->>'cond', 'can', case when can then true end));
+    det := det || jsonb_strip_nulls(jsonb_build_object('lbl', case when a.id is null and ra is null then private.pa_row_label(dp, l.body, r.n) end, 'lect', coalesce(a.data->>'lect', ra->>'lect'), 'mosque', private.mosque_label(dp, a.data->>'mosque', a.data->>'gov'), 'seg', case when a.id is null then left(r.seg, 160) end, 'start', s, 'end', e, 'cond', v->>'cond', 'can', case when can then true end));
 
+    if r.n > 0 and why is null and wait0 is null then update public.permit_auto x set act_key = k where x.letter_id = l.id and x.act_key <> k and (x.detail->>'row')::int = r.n and x.state in ('review', 'waiting') and not exists (select 1 from public.permit_auto y where y.letter_id = l.id and y.act_key = k); end if;
     if why is null and wait0 is null then
       begin
         if newact then insert into public.acts(id, data, dept, updated_by) values (a.id, a.data, dp, p_by) on conflict (id) do nothing; select * into a from public.acts where id = a.id; end if;
@@ -344,11 +361,14 @@ begin
         n_iss := n_iss + 1; continue;
       exception when others then why := 'لم يكتمل الإصدار: ' || left(sqlerrm, 160); end;
     end if;
+    -- الصف سجل واحد دائمًا: إن عُرف نشاطه بعد أن كان بلا نشاط (أو تغيّر) ينتقل سجله ولا يُضاف سجل ثان
+    if r.n > 0 then update public.permit_auto x set act_key = k, act_id = case when newact then null else a.id end where x.letter_id = l.id and x.act_key <> k and (x.detail->>'row')::int = r.n and x.state in ('review', 'waiting')
+      and not exists (select 1 from public.permit_auto y where y.letter_id = l.id and y.act_key = k); end if;
     st := case when why is null then 'waiting' when st in ('skipped', 'excluded') then st else 'review' end; n_rev := n_rev + 1;
     select reason into other from public.permit_auto where letter_id = l.id and act_key = k;
     insert into public.permit_auto(dept, letter_id, letter_no, reply_id, reply_no, act_key, act_id, req_id, state, reason, detail) values (dp, l.id, l.no, w.id, w.no, k, case when newact then null else a.id end, rq.id, st, coalesce(why, wait0), det)
       on conflict (letter_id, act_key) do update set reply_id = excluded.reply_id, reply_no = excluded.reply_no, act_id = excluded.act_id, state = excluded.state, reason = excluded.reason, detail = excluded.detail, updated_at = now();
-    if st in ('review', 'excluded') and other is distinct from why and p_by is null then n_cut := n_cut + (st = 'excluded')::int; msg := concat_ws(E'\n', msg, concat_ws(' · ', det->>'lect', det->>'mosque', why, det->>'todo')); end if;
+    if st in ('review', 'excluded') and other is distinct from why and p_by is null then n_cut := n_cut + (st = 'excluded')::int; msg := concat_ws(E'\n', msg, concat_ws(' · ', coalesce(det->>'lect', det->>'lbl'), det->>'mosque', why, det->>'todo')); end if;
   end loop;
   -- إشعار واحد للكتاب يجمع دروسه: إشعارات الرابط الواحد يحل آخرها محل سابقها
   if msg is not null then for u in select * from public.permit_notify_recipients() loop perform public.notify(u, 'permit_missing', case when n_cut > 0 then 'درس مستثنى من الموافقة ' else 'موافقة تحتاج مراجعتك قبل التصريح: ' end || l.no || case when n_iss > 0 then ' (صدر تصريح ' || n_iss || ' من ' || nrows || ')' else '' end, left(msg, 900), '#wq:' || w.id); end loop; end if;
@@ -387,17 +407,20 @@ begin
 end $$;
 -- لا يصدر تصريح يدوي أيضًا لدرس استثنته الجهة في الموافقة نفسها
 create or replace function public.permit_excluded_guard() returns trigger language plpgsql security definer set search_path to 'pg_catalog', 'public' as $$
-declare a public.permit_auto;
+declare a public.permit_auto; dup text;
 begin
   if new.act_id is null then return new; end if;
   select * into a from public.permit_auto x where x.act_id = new.act_id and x.letter_no = new.data->'book'->>'no' and x.detail->>'dec' in ('no', 'time') and x.state in ('excluded', 'dismissed') limit 1;
   if found then raise exception 'الموافقة % استثنت هذا الدرس: %', a.letter_no, a.reason using errcode = '22023'; end if;
+  -- الدرس الواحد في الموافقة الواحدة له تصريح ساري واحد لكل موعد، من الإصدار اليدوي والتلقائي معًا
+  select p.no into dup from public.permits p where p.act_id = new.act_id and p.dept = new.dept and not coalesce(p.revoked, false) and not coalesce(new.revoked, false) and coalesce(new.data->'book'->>'no', '') <> '' and p.data->'book'->>'no' = new.data->'book'->>'no' and p.data->>'time' is not distinct from new.data->>'time' limit 1;
+  if dup is not null then raise exception 'لهذا الدرس تصريح ساري من الموافقة نفسها: %', dup using errcode = '23505'; end if;
   return new;
 end $$;
 drop trigger if exists permit_excluded_guard on public.permits;
 create trigger permit_excluded_guard before insert on public.permits for each row execute function public.permit_excluded_guard();
 
-revoke all on function private.wq_sp(text), private.wq_prayers(text), private.wq_clauses(text), private.wq_target(text, jsonb), private.wq_cond_odd(text), private.pa_row_info(text, text[], int, text) from public;
+revoke all on function private.wq_sp(text), private.wq_prayers(text), private.wq_clauses(text), private.wq_target(text, jsonb), private.wq_cond_odd(text), private.pa_row_info(text, text[], int, text), private.pa_row_label(text, text, int) from public;
 revoke all on function public.permit_read(text, jsonb, text), public.wq_scope(text), public.permit_excluded_guard(), public.permit_verdict(text) from public, anon;
 grant execute on function public.permit_read(text, jsonb, text), public.wq_scope(text), public.permit_verdict(text) to authenticated, service_role;
 
