@@ -2,6 +2,7 @@
 body[data-view="home"] #view{display:flex;flex-direction:column;gap:var(--space-4)}
 body[data-view="home"] #view>*{margin:0}
 .hf{display:flex;flex-direction:column;gap:var(--space-4)}
+.hf-h{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
 .hf-h small{display:block;color:var(--color-text-muted);font-size:var(--fs-sm);margin-bottom:2px}
 :root #view .hf-h h2{margin:0;font-size:var(--fs-2xl);line-height:1.45;letter-spacing:-.01em}
 .hf-u{color:var(--color-danger);font-weight:800}
@@ -40,6 +41,8 @@ body[data-view="home"] #view>*{margin:0}
 .hf-fold[aria-expanded="true"]::after{transform:rotate(-135deg)}
 :root #view .hf-fold[aria-expanded="false"]+*{display:none}
 :root #view .hf-fold.hf-rest[aria-expanded="false"]~*{display:none}
+/* الأقسام المطوية متقاربة كقائمة واحدة */
+:root #view .hf-fold[aria-expanded="false"]+*+.hf-fold,:root #view .ws-top+.hf-fold{margin-top:calc(var(--space-2) - var(--space-4))}
 :root #view .hf-fold[aria-expanded="true"]+*{margin-top:calc(var(--space-2) - var(--space-4))}
 /* داخل القسم المفتوح لا يتكرر عنوانه */
 .hf-fold[aria-expanded="true"]+.ws-today .ws-h h2,.hf-fold[aria-expanded="true"]+.ws-dept .ws-h,.hf-fold[aria-expanded="true"]+.rd-brief .rd-bh h3{display:none}

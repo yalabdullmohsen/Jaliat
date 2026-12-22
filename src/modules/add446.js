@@ -8,7 +8,12 @@ function morph446(o, n, a, root){ if (o === a) return true; if (!o.contains(a) |
   oc.forEach((c, i) => { if (i !== k) { if (nc[i]) c.replaceWith(nc[i]); else c.remove(); } }); nc.slice(oc.length).forEach(x => o.appendChild(x)); return true; }
 const R446 = { busy:false };
 const _render446 = render;
+/* الإقلاع: كل جدول يصل كان يرسم الرئيسية كاملة (نحو 16 مرة). ما دام المستخدم لم يلمس الصفحة تُجمع الرسمات المتتالية في رسمة واحدة */
+for (const e of ["pointerdown", "keydown", "wheel"]) addEventListener(e, () => { R446.used = true; }, { once:true, capture:true, passive:true });
+const boot446 = () => !R446.used && R446.home && S.view === "home" && document.body.dataset.view === "home" && performance.now() < 2e4;
 render = function(){ const a = document.activeElement, v = $("#view");
+  if (boot446() && !R446.now) { R446.t ||= setTimeout(() => { R446.t = 0; R446.now = true; try { render(); } finally { R446.now = false; } }, 150); return; }
+  clearTimeout(R446.t); R446.t = 0; if (S.view === "home" && S.got.size >= 7) R446.home = true;
   if (R446.busy || !a || !/^(INPUT|TEXTAREA)$/.test(a.tagName) || /^(checkbox|radio|file|button|submit)$/.test(a.type || "") || !v?.contains(a) || !a.id) return _render446.apply(this, arguments);
   R446.busy = true; const val = a.value, ss = a.selectionStart, se = a.selectionEnd; v.id = "view-live"; const t = document.createElement("section"); t.className = v.className; t.id = "view"; t.hidden = true; v.after(t); let out;
   try { out = _render446.apply(this, arguments); } finally { t.remove(); v.id = "view"; R446.busy = false; }

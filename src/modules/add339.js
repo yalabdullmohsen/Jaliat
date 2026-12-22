@@ -8,7 +8,7 @@
    (الاستلام صار في «مسار الطلب» أعلى كل طلب، add340.) */
 
 /* ---- 1) القائمة الجانبية ---- */
-const NAV339_TOP = ["home", "tasks", "inbox", "portal", "permits", "acts", "watheqa", "docs", "khatibs"];
+const NAV339_TOP = ["home", "tasks", "inbox", "portal", "watheqa", "docs", "permits", "acts", "khatibs"];
 const NAV339_OFF = ["aihub", "notes", "mine", "changes", "rbuild", "odsave", "lmap", "questions", "chat", "coordeval", "staffday", "freq"];
 function nav339(){
   const nav = $("#nav"); if (!nav) return;
@@ -24,10 +24,10 @@ function nav339(){
   const box = g.querySelector(".ng339-b");
   NAV339_TOP.forEach(k => { const b = nav.querySelector(`[data-nav="${k}"]:not(.ng339-b *)`); if (b && !box.querySelector(`[data-nav="${k}"]`)) { b.hidden = false; b.style.order = ""; box.appendChild(b); } });
   /* الترتيب ثابت كما في NAV339_TOP */
-  NAV339_TOP.forEach(k => { const b = box.querySelector(`[data-nav="${k}"]`); if (b) box.appendChild(b); });
+  const want = NAV339_TOP.map(k => box.querySelector(`[data-nav="${k}"]`)).filter(Boolean), have = [...box.querySelectorAll(":scope > [data-nav]")].filter(b => want.includes(b));
+  if (want.some((b, i) => have[i] !== b)) want.forEach(b => box.appendChild(b));
   /* المجموعات التي فرغت بعد النقل تُخفى */
-  nav.querySelectorAll(".ng:not(.ng339)").forEach(x => { const body = x.querySelector(".ng-b"); if (!body) return;
-    const vis = [...body.querySelectorAll("[data-nav]")].some(b => !b.hidden && getComputedStyle(b).display !== "none"); x.classList.toggle("ng339-empty", !vis); });
+  nav.querySelectorAll(".ng:not(.ng339)").forEach(x => { const body = x.querySelector(".ng-b"); if (body) x.classList.toggle("ng339-empty", ![...body.querySelectorAll("[data-nav]")].some(navShown)); });
 }
 hookOn("afterRender:chain", function(){ try { nav339(); } catch (e) { logErr("add339:nav", e); } }, "add339:nav");
 

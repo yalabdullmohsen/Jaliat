@@ -138,7 +138,7 @@ function nav230(){ const nav = $("#nav"); if (!nav || document.body.classList.co
   const anchor = nav.querySelector(":scope > .nav-q");
   let prev = anchor; for (const [g] of NAV230) { const el = G[g]; if (prev) prev.after(el); else nav.prepend(el); prev = el; }
   /* كل زر تنقل في القائمة (عدا «الأكثر استخدامًا» القديمة) يُنقل لمجموعته بترتيبها؛ غير المعروف يذهب إلى «العمل اليومي» */
-  const btns = [...nav.querySelectorAll("button[data-nav], button[data-ext]")].filter(b => !b.closest("#nav-fav"));
+  const btns = [...nav.querySelectorAll("button[data-nav], button[data-ext]")].filter(b => !b.closest("#nav-fav") && !(b.closest(".ng339-b") && NAV339_TOP.includes(b.dataset.nav)));   /* ما في «الأكثر استخدامًا» يبقى مكانه: كان يُنقل ويُعاد مع كل رسم */
   const order = k => { const g = NAV230.find(x => x[0] === NAV230_OF[k]); return g ? g[2].indexOf(k) : 99; };
   const buckets = Object.fromEntries(NAV230.map(([g]) => [g, []]));
   for (const b of btns) { const k = b.dataset.nav || "wq-ext"; let g = NAV230_OF[k] || (k === "wq-ext" ? "msgs" : "work");
@@ -152,10 +152,11 @@ function nav230(){ const nav = $("#nav"); if (!nav || document.body.classList.co
   nav.querySelectorAll(":scope > .ng:not(.ng230)").forEach(o => { if (!o.querySelector("button[data-nav],button[data-ext]")) o.classList.add("n230-off"); });
   nav.querySelectorAll(":scope > .sep").forEach(s => s.classList.add("n230-off"));
   nav230State(); }
+/* الأصناف التي يخفي بها التنسيق زرًا في القائمة. قراءتها أسرع من getComputedStyle الذي يعيد حساب تنسيق الصفحة كلها مع كل رسم */
+const navShown = b => !b.hidden && !b.matches('.vg-off,.nv339-off,.q-hide,[data-nav="decisions"],[data-nav="recs"],[data-nav="visits"]');
 function nav230State(){ const nav = $("#nav"), G = nav?._g230; if (!G) return;
   const st = wsLS.get("nav230", {}) || {}, mob = navMobile();
-  for (const [g] of NAV230) { const el = G[g];
-    const vis = [...el.querySelectorAll(".ng-b button")].filter(b => !b.hidden && getComputedStyle(b).display !== "none");
+  for (const [g] of NAV230) { const el = G[g], vis = [...el.querySelectorAll(".ng-b button")].filter(navShown);
     el.classList.toggle("n230-off", !vis.length);
     const cur = vis.some(b => b.getAttribute("aria-current") === "page");
     el.classList.toggle("cur230", cur);
