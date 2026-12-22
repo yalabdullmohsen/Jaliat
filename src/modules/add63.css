@@ -4,7 +4,7 @@
 body{font-family:var(--f-body);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 html{accent-color:var(--primary)}
 
-/* v668: خلفيات صلبة بلا زجاج: الضباب خلف القائمة والشريط كان يُعاد رسمه مع كل تمرير، ويجعل القائمة رمادية على الجوال */
+/* v669: خلفيات صلبة بلا زجاج: الضباب خلف القائمة والشريط كان يُعاد رسمه مع كل تمرير، ويجعل القائمة رمادية على الجوال */
 :root #side.side{background:var(--bg)!important}
 :root #side .nav button{border-radius:var(--mac-rs)!important;min-height:32px;padding-block:5px!important;transition:background .12s}
 :root #side .nav button[aria-current="page"]{box-shadow:none!important}

@@ -55,8 +55,8 @@ const seed = () => { const D = window.__DB, at = new Date().toISOString(), b = {
       SR.rows.set(f + "|kz", { fri:f, kh_id:"kz", who:"pri", name:"الخطيب الذي ألقى", amount:1 });
       render();
     });
-    await p.click(".sr-proposals summary"); await shot("proposals");
-    const proposals = await p.locator(".sr-proposals").textContent();
+    await p.click(".sr-proposals summary"); await p.waitForFunction(() => /الخطيب الذي ألقى/.test(document.querySelector(".sr-proposals")?.innerText || ""), null, { timeout:5000 }).catch(() => {}); await shot("proposals");
+    const proposals = await p.locator(".sr-proposals").innerText();
     ok(/مسجد الكشف/.test(proposals) && /خطيب مقترح غير مسجّل/.test(proposals) && /المسجّل أنه خطب: الخطيب الذي ألقى/.test(proposals) && /سجل آلي سابق؛ يحتاج تحققًا/.test(proposals), `${w}: فصل المقترح عن الإلقاء المسجّل`);
     ok(await p.locator("#sr-sheet tbody tr").count() === 1, `${w}: فتح المقترحات لا يضيف صفًا إلى الكشف`);
     await p.evaluate(() => KS.swaps.delete("2026-11-06|kz"));

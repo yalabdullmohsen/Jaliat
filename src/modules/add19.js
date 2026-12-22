@@ -1,5 +1,5 @@
 /* ================= واتساب القسم: يفتح تطبيق واتساب مباشرة (الصفحة في add180) =================
-   v668: حُذف مسار Cloud API المعطّل (محادثات وإعداد وإرسال): لم يُربط رقم قط، والقرار فتح التطبيق مباشرة. */
+   v669: حُذف مسار Cloud API المعطّل (محادثات وإعداد وإرسال): لم يُربط رقم قط، والقرار فتح التطبيق مباشرة. */
 Object.assign(TITLES, { whatsapp:"واتساب القسم" });
 const isTouchDev = () => /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 /* على الجوال زر القائمة يفتح التطبيق بضغطة واحدة */

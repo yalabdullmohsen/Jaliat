@@ -1,4 +1,4 @@
-// v668: كل صفحة ثانوية تبويب ظاهر ومحدَّد في مجموعتها، والملف الشامل يُبحث فيه من شاشته، والشرح مطوي، والعدّ سليم. التشغيل: node tools/e2e/unity668.e2e.js
+// v669: كل صفحة ثانوية تبويب ظاهر ومحدَّد في مجموعتها، والملف الشامل يُبحث فيه من شاشته، والشرح مطوي، والعدّ سليم. التشغيل: node tools/e2e/unity.e2e.js
 const path = require("node:path"), http = require("node:http"), fs = require("node:fs");
 const { chromium } = require(process.env.PW || "/opt/npm-tools/node_modules/playwright");
 const ROOT = path.join(__dirname, "..", ".."), SHOTS = process.env.SHOTS || "", errs = [], ok = (c, m) => { if (!c) errs.push(m); };
@@ -24,5 +24,5 @@ if (SHOTS) fs.mkdirSync(SHOTS, { recursive:true });
     await p.evaluate(() => go("radar")); await T(400); ok(await p.evaluate(() => { const d = document.querySelector("#view .how-b"); return !!d && !d.open; }), `${w}: شرح الرادار غير مطوي`);
     await p.evaluate(() => go("tasks")); await T(300); ok(!/undefined|null/.test(await p.locator("#view").innerText()), `${w}: قيمة فارغة ظاهرة في المهام`);
     if (SHOTS && w < 700) { await p.evaluate(() => { document.querySelector("#side").classList.add("open"); }); await T(400); await p.screenshot({ path:path.join(SHOTS, `nav-${w}.png`) }); } await ctx.close(); }
-  await b.close(); srv.close(); if (errs.length) { console.error("FAIL unity668\n" + errs.join("\n")); process.exit(1); } console.log("PASS unity668");
+  await b.close(); srv.close(); if (errs.length) { console.error("FAIL unity\n" + errs.join("\n")); process.exit(1); } console.log("PASS unity");
 })().catch(e => { console.error(e); process.exit(1); });

@@ -1,4 +1,4 @@
-// v668: كل دالة خادم تستدعيها الواجهة أو البوابة أو الجسر مسجّلة في tools/rpc-names.txt (أسماء تأكد وجودها في القاعدة).
+// v669: كل دالة خادم تستدعيها الواجهة أو البوابة أو الجسر مسجّلة في tools/rpc-names.txt (أسماء تأكد وجودها في القاعدة).
 // السبب: شاشة «توزيع الأدوار» عاشت 190 نسخة تستدعي دوال لم تُنشأ قط. عند إضافة نداء جديد: طبّق ترحيله، تحقق من وجود الدالة، ثم أضف اسمها هنا.
 const test = require("node:test"), assert = require("node:assert"), fs = require("fs"), path = require("path");
 const R = path.join(__dirname, "../.."), known = new Set(fs.readFileSync(path.join(R, "tools/rpc-names.txt"), "utf8").split(/\s+/).filter(Boolean));
