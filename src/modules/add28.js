@@ -12,13 +12,11 @@ function renewList(){
     return { d, acts, comm, coords, left:diffDays(TODAY, d.end) };
   }).filter(x => x.acts.length || x.coords.length).sort((a, b) => a.d.end.localeCompare(b.d.end));
 }
-function renewMsg(x, c){
-  const actsTxt = x.acts.slice(0, 12).map((e, i) => `${i + 1}) ${e.type || "درس"}، ${e.mosName || ""}${e.area ? " (" + e.area + ")" : ""}، ${daysText(e)} ${e.time || ""}${e.lect ? "، " + e.lect : ""}`).join("\n");
-  const when = x.left < 0 ? `انتهت بتاريخ ${fmt(x.d.end)}` : x.left === 0 ? `تنتهي اليوم ${fmt(x.d.end)}` : `تنتهي بتاريخ ${fmt(x.d.end)} (${arIn(x.left)})`;
-  let m = `السلام عليكم ورحمة الله وبركاته\n${c ? `الأخ الفاضل / ${c.name}${c.role ? "، " + c.role : ""} الجالية ${commBase(x.comm)}` : `منسق الجالية ${commBase(x.comm)}`}\n\nنود إفادتكم بأن موافقة الأنشطة الدينية رقم (${x.d.no}) ${when}${x.acts.length ? `، وتشمل:\n${actsTxt}` : "."}\n\nللاستمرار في إقامة الأنشطة دون انقطاع، نأمل التكرم بإرسال طلب التجديد قبل تاريخ الانتهاء، مع بيان أي تعديل على المساجد أو المحاضرين أو الأوقات.\n\nوجزاكم الله خيرًا${SIGN}`;
-  const u = portalURL(x.comm); if (u) m = m.replace(/\n\nوجزاكم الله خيرًا/, `\n\nلتقديم طلب التجديد مباشرة:\n${u}\n\nوجزاكم الله خيرًا`);
-  return u ? `${m}\n\nللرد بضغطة واحدة (نستمر أو لا نستمر):\n${u}` : m;
-}
+function renewMsg(x, c){ const u = portalURL(x.comm), gone = x.left < 0;
+  return waMsg({ t:gone ? "انتهاء الموافقة" : "تجديد الموافقة", who:waTo(c?.name), s:gone ? "انتهت موافقة أنشطتكم، ونرجو طلب تجديدها." : `موافقة أنشطتكم تنتهي ${x.left === 0 ? "اليوم" : arIn(x.left)}، ونرجو طلب تجديدها قبل الانتهاء.`, end:WA_W,
+    d:[["رقم الموافقة", x.d.no], ["الجالية", commBase(x.comm)], [gone ? "انتهت في" : "تنتهي في", fmt(x.d.end)]],
+    x:x.acts.length ? ["*الأنشطة:*", ...x.acts.slice(0, 12).map((e, i) => `${i + 1}. ${[waMos(e.mosName, e.area), daysText(e), e.time, e.lect].filter(Boolean).join("، ")}`)] : [],
+    l:["التجديد أو الرد", u], n:u ? "إن لم ترغبوا في الاستمرار فأفيدونا من الرابط نفسه." : "أرسلوا طلب التجديد هنا مع أي تعديل على الأنشطة." }); }
 var vRenew;
 async function renewSend(no, i, copyOnly){
   const x = renewList().find(y => y.d.no === no); if (!x) return; const c = x.coords[+i]; const msg = renewMsg(x, c);

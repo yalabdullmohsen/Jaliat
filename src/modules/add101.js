@@ -36,8 +36,9 @@ async function ksSave(sub, phone, cid){ const f = S.form; if (f?.kind !== "kswap
   KS.swaps.set(f.fri + "|" + f.id, data || row); srInvalidateSubstitutes(); closeDrawer(); render(); if (sub) ksAfter(f.fri, f.id, sub, phone, reason); else toast("سُجّل الاعتذار، والجمعة في التنبيه العاجل حتى يُكلَّف بديل"); }
 /* بعد الاستبدال: رسالتان جاهزتان (البديل، منسق الجالية)، ووثيقة التكليف تُحدَّث تلقائيًا لأنها تقرأ الخطيب من fsCell */
 function ksAfter(fri, id, sub, phone, reason){ const k = S.khatibs.get(id), co = coFor(k.comm)[0];
-  const toSub = `السلام عليكم ورحمة الله وبركاته\nالشيخ الفاضل / ${sub}\n\nنكلّفكم بإلقاء خطبة الجمعة ${fmt(fri)} في ${k.mosque || "المسجد"}${k.area ? " (" + k.area + ")" : ""}${k.comm ? " لجالية " + k.comm : ""}، بدل الخطيب ${k.pri || ""}.\nنرجو التأكيد.\nجزاكم الله خيرًا.`;
-  const toCo = co ? `السلام عليكم ورحمة الله وبركاته\nالأخ الفاضل / ${co.name}\n\nتغيير خطيب الجمعة ${fmt(fri)} في ${k.mosque || "المسجد"}: الخطيب ${sub} بدل ${k.pri || ""} (${reason}).` : "";
+  const d = [["الجمعة", fmt(fri)], ["المسجد", waMos(k.mosque, k.area)]];
+  const toSub = waMsg({ t:"تكليف بخطبة الجمعة", who:waTo(sub, true), s:"نكلّفكم بإلقاء خطبة الجمعة.", d:[...d, ["الجالية", commBase(k.comm)], ["بدل", k.pri]], n:"نرجو التأكيد بالرد على هذه الرسالة." });
+  const toCo = co ? waMsg({ t:"تغيير خطيب الجمعة", who:waTo(co.name), s:"تغيّر خطيب الجمعة في المسجد الآتي.", d:[...d, ["الخطيب", sub], ["بدل", k.pri], ["السبب", reason]], end:WA_W }) : "";
   openDrawer("تم الاستبدال", `<div class="check ok"><b>${esc(sub)} بدل ${esc(k.pri || "")} · الجمعة ${fmt(fri)}</b><span>السبب: ${esc(reason)}. تبقى الخطبة في سجل ${esc(k.pri || "الخطيب")} ملغاة بهذا السبب.</span></div>`,
     `${phone ? `<button class="btn btn-primary" data-kswa="sub">${icon("i-wa")} رسالة البديل</button>` : ""}${co?.phone ? `<button class="btn" data-kswa="co">${icon("i-wa")} رسالة المنسق</button>` : ""}<button class="btn" data-khl="${esc(id)}" data-fri="${fri}">${icon("i-doc")} وثيقة التكليف</button><button class="btn btn-ghost" data-close>إغلاق</button>`);
   S.form = { kind:"kswapdone", msgs:{ sub:[phone, toSub], co:[co?.phone, toCo] } }; }

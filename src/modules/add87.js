@@ -45,7 +45,7 @@ if (typeof heroCard === "function") { const _hero87 = heroCard;
 
 /* 3) «عرض الحل»: ما يتعارض بالضبط، ثم خطوات حل بالترتيب، ثم زر التنفيذ بعد الاتفاق، بلا «حل جاهز» */
 const cfCoords = comm => (typeof coFor === "function" ? coFor(comm, []) : (S.coords || []).filter(c => c.comm === comm && c.phone)).slice(0, 2);
-function cfWaText(e, o){ return `السلام عليكم، لدينا تعارض بين نشاطين: #${e.n} (${e.comm || "—"}) و#${o.n} (${o.comm || "—"}) في ${e.mosName || o.mosName || "المسجد"}، ${e.time || ""}. نرجو التنسيق لاختيار وقت أو مسجد آخر.`; }
+function cfWaText(e, o){ return waMsg({ t:"تعارض موعدين", who:"الأخ الفاضل", s:"يوجد تعارض بين نشاطين في المسجد والوقت نفسيهما.", d:[["المسجد", waMos(e.mosName || o.mosName)], ["الوقت", e.time], ["الأول", commBase(e.comm)], ["الثاني", commBase(o.comm)]], n:"أفيدونا بوقت أو مسجد بديل مناسب لكم.", end:WA_W }); }
 cfPanel = function(e){
   if (!e?.cf?.length) return "";
   const row = (k, v) => `<div class="cf-r"><span>${k}</span><b>${v}</b></div>`;

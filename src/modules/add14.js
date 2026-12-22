@@ -103,7 +103,7 @@ async function nSave(){
 /* =============== request receipt confirmation =============== */
 const rqNo = r => r?.no ? `ط-${r.no}` : "";
 function receiptText(r){ const f = rqRead();
-  return `السلام عليكم ورحمة الله وبركاته\n${f.coord ? `الأخ الفاضل/ ${f.coord} حفظه الله\n` : ""}\nنفيدكم باستلام طلبكم${f.subj ? ` بخصوص «${f.subj}»` : ""}${f.org ? ` المقدم من ${f.org}` : ""}، وقد سُجّل برقم *${rqNo(r)}* بتاريخ ${fmt(TODAY)}.\n${S.rqActs.length ? `عدد الأنشطة المطلوبة: ${S.rqActs.length}\n` : ""}سيتم دراسة الطلب والرد عليكم في أقرب وقت، ونرجو ذكر رقم الطلب عند المراجعة.${SIGN}`; }
+  return waMsg({ t:"استلام الطلب", who:waTo(f.coord), s:"استلمنا طلبكم، وسنوافيكم بالرد.", d:[["رقم الطلب", rqNo(r)], ["الموضوع", f.subj]], n:"اذكروا رقم الطلب عند المتابعة." }); }
 async function rqAck(via){
   const r = await rqSave(true); if (!r) return;
   if (via === "wa") { const f = rqRead(); const list = f.phone ? [{ name:f.coord, phone:f.phone }] : coFor(f.comm); if (!list.length) { const ok = await cpCopy(receiptText(r)); toast(ok ? "لا يوجد رقم، نُسخ نص التأكيد" : "لا يوجد رقم هاتف"); } else waPick(list, () => receiptText(r)); }

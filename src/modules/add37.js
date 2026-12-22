@@ -20,12 +20,11 @@ const wnIdx = () => { const v = $("#wn-c")?.value; return v === "" || v == null 
 const WQ_OC = { "موافقة":["✓ تمت الموافقة", "ok"], "اعتذار":["✕ لم تتم الموافقة", "bad"], "ملاحظات":["! ملاحظات تحتاج استكمال", "warn"] };
 function wqMsg(w, oc, c, why){
   const doc = docBy[w.no] || (w.refs || []).map(r => docBy[r]).find(Boolean);
-  const hi = `السلام عليكم ورحمة الله وبركاته\nالأخ الفاضل/ ${c?.name || ""} حفظه الله\n\n`;
-  const sub = `بشأن: ${(w.subj || "").replace(/^بشأن\s*:?\s*/, "")}\nرقم الكتاب: ${w.no || "—"}`;
-  const cut = pauCut(w).map(x => `- ${[x.detail?.lect, x.detail?.mosque].filter(Boolean).join("، ")}: ${x.reason}`).join("\n");
-  if (oc === "موافقة") return `${hi}يسرّنا إفادتكم بصدور الموافقة على طلبكم ${sub}${cut ? `\n\nوقد استُثني من الموافقة:\n${cut}` : ""}${doc?.start ? `\nالمدة: من ${fmt(doc.start)} إلى ${fmt(doc.end)}` : ""}\n\nنرجو الالتزام بالمواعيد والأماكن المعتمدة، وإبلاغنا بأي تغيير، وجزاكم الله خيرًا.${SIGN}`;
-  if (oc === "اعتذار") return `${hi}نفيدكم بأنه تعذّرت الموافقة على طلبكم ${sub}${why ? `\nالسبب: ${why}` : ""}\n\nيسعدنا تواصلكم مع القسم لتعديل الطلب وإعادة تقديمه، وجزاكم الله خيرًا.${SIGN}`;
-  return `${hi}نفيدكم بورود الرد على طلبكم ${sub}\nوقد تضمّن ملاحظات تحتاج إلى استكمال${why ? `:\n${why}` : ""}\n\nنرجو تزويدنا بها لاستكمال الإجراء، وجزاكم الله خيرًا.${SIGN}`; }
+  const who = waTo(c?.name), d = [["الموضوع", (w.subj || "").replace(/^بشأن\s*:?\s*/, "")], ["رقم الكتاب", w.no]];
+  const cut = pauCut(w).map(x => `- ${[x.detail?.lect, x.detail?.mosque].filter(Boolean).join("، ")}: ${x.reason}`);
+  if (oc === "موافقة") return waMsg({ t:"الموافقة على طلبكم", who, s:"وصلت الموافقة على طلبكم.", d:[...d, ["المدة", doc?.start ? `من ${fmt(doc.start)} إلى ${fmt(doc.end)}` : ""]], x:cut.length ? ["*استُثني من الموافقة:*", ...cut] : [], n:"نرجو الالتزام بالمواعيد والأماكن المعتمدة.", end:WA_W });
+  if (oc === "اعتذار") return waMsg({ t:"الرد على طلبكم", who, s:"نعتذر، لم تتم الموافقة على طلبكم.", d:[...d, ["السبب", why]], n:"يسعدنا استقبال طلب جديد بعد التعديل." });
+  return waMsg({ t:"طلبكم يحتاج استكمالًا", who, s:"ورد الرد على طلبكم، ويحتاج استكمال بيانات.", d:[...d, ["المطلوب", why]], n:"أرسلوا المطلوب ليُستكمل الطلب." }); }
 
 function wqNotifyBox(w){ if (S.wqn.has(w.id)) return ""; const oc = wqOutcome(w) || "ملاحظات", L = wqCoords(w), n = S.wqn.get(w.id); S.wqF = { id:w.id, oc, ci:0 };
   const h = `<div class="rq-sec wn" id="wn"><b>${ei("wa")}إبلاغ المنسق${n ? " (أُبلغ سابقًا، يمكن الإعادة)" : ""}</b>

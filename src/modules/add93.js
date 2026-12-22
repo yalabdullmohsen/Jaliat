@@ -45,7 +45,7 @@ function fsMonth(F){ const ids = fsRows(F[0]).map(x => x.id);
   return `<div class="panel fs-p" id="fs-sheet"><div class="kt-title">جدول خطباء الجاليات · ${fmt(F[0])} إلى ${fmt(F[F.length - 1])}</div><div class="table-wrap"><table class="kt fs-tb"><thead><tr><th>المسجد</th><th>الجالية</th>${F.map(x => `<th>${fmt(x)}</th>`).join("")}</tr></thead><tbody>
     ${ids.map(id => { const k = S.khatibs.get(id); return `<tr><td>${esc(k.mosque || "")}</td><td>${esc(k.comm || "")}</td>${F.map(x => { const c = fsRows(x).find(r => r.id === id)?.c || fsCell(x, id, k); return `<td class="fs-${c.st}">${esc(c.name || "—")}</td>`; }).join("")}</tr>`; }).join("")}
     </tbody></table></div></div>`; }
-const fsWaText = fri => { const R = fsRows(fri); return `جدول خطباء الجاليات · الجمعة ${fmt(fri)}\n\n` + R.map((x, i) => `${i + 1}. ${x.k.mosque || ""} (${[x.k.area, x.k.gov].filter(Boolean).join("، ")}): ${x.c.name || "بلا خطيب"}`).join("\n"); };
+const fsWaText = fri => { const R = fsRows(fri); return `*جدول خطباء الجاليات*\nالجمعة ${fmt(fri)}\n\n` + R.map((x, i) => `${i + 1}. ${x.k.mosque || ""} (${[x.k.area, x.k.gov].filter(Boolean).join("، ")}): ${x.c.name || "بلا خطيب"}`).join("\n") + `\n\n${WA_W}\n${waSign()}`; };
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-fsfri],[data-fsmonth],[data-fsst],[data-fsprint],[data-fswa],[data-fsbak],[data-fspri]"); if (!t) return; const D = t.dataset;
   if (D.fsfri) { FS.fri = D.fsfri; FS.month = false; return render(); }
   if (D.fsmonth !== undefined) { FS.month = !FS.month; return render(); }
@@ -54,8 +54,9 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-fs
   const fri = FS.fri && fsFris().includes(FS.fri) ? FS.fri : fsFris()[0];
   if (D.fswa !== undefined) { const s = fsWaText(fri); return navigator.clipboard?.writeText(s).then(() => toast("نُسخ الجدول، ألصقه في واتساب"), () => waOpen("", s)); }
   const k = S.khatibs.get(D.fsbak || D.fspri); if (!k) return;
-  if (D.fsbak) return waOpen(k.bph, `السلام عليكم ورحمة الله وبركاته\nالشيخ الفاضل / ${k.bak}\n\nنرجو التكرم بإلقاء خطبة الجمعة ${fmt(D.fri)} في ${k.mosque || "المسجد"} بدل الخطيب الأساسي، وإبلاغنا بالتأكيد.\nجزاكم الله خيرًا.`);
-  return waOpen(k.pph, `السلام عليكم ورحمة الله وبركاته\nالشيخ الفاضل / ${k.pri}\n\nتذكير بخطبة الجمعة ${fmt(D.fri)} في ${k.mosque || "المسجد"}. نرجو إبلاغنا مبكرًا إن تعذّر الحضور ليُكلَّف الاحتياط.\nجزاكم الله خيرًا.`); });
+  const d = [["الجمعة", fmt(D.fri)], ["المسجد", waMos(k.mosque, k.area)]];
+  if (D.fsbak) return waOpen(k.bph, waMsg({ t:"تكليف بخطبة الجمعة", who:waTo(k.bak, true), s:"نرجو إلقاء خطبة الجمعة بدل الخطيب الأساسي.", d, n:"نرجو التأكيد بالرد على هذه الرسالة." }));
+  return waOpen(k.pph, waMsg({ t:"تذكير بخطبة الجمعة", who:waTo(k.pri, true), s:"تذكير بموعد خطبتكم.", d, n:"إن تعذّر الحضور فأبلغونا مبكرًا لنرتّب البديل.", end:WA_W })); });
 const _render93 = render;
 render = function(){ if (S.view !== "fsched") return _render93.apply(this, arguments);
   $("#title").textContent = TITLES.fsched; $("#add-act").hidden = true; $("#view").innerHTML = vFsched(); if (typeof afterRender === "function") afterRender("fsched"); };

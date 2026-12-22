@@ -62,7 +62,7 @@ const PIN = {
     const d=r?.data, v=typeof d?.reply==="string"?d.reply.trim():"";
     if (!v) return false;
     if (d.reply_at) return true;
-    return !["تم استلام طلبكم، وجاري عمل اللازم.","تم اتخاذ اللازم ورُفع طلبكم للموافقة، وسيصلكم إشعار عند صدورها.","تم عمل اللازم لطلبكم، وجزاكم الله خيرًا."].includes(v);
+    return !["تم استلام طلبكم، وجاري عمل اللازم.","تم اتخاذ اللازم ورُفع طلبكم للموافقة، وسيصلكم إشعار عند صدورها.","تم عمل اللازم لطلبكم، وجزاكم الله خيرًا.","تم عمل اللازم لطلبكم، بارك الله فيكم."].includes(v);
   },
   inquiryAnswered(r) { return r?.data?.src === "portal" && r.data.kind === "استفسار" && PIN.hasReply(r); },
   requestDone(r) {

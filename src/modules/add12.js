@@ -129,7 +129,8 @@ async function bkSave(){
 }
 function bkErr(e){ if (/المسجد الكبير موقوف/.test(e?.message || "")) return toast(BK_PAUSE); if (e?.code === "23P01" || /overlap/.test(e?.message || "")) { toast("القاعة محجوزة في هذا الوقت، حدّث الصفحة"); loadBks().then(() => { render(); bkAvail(); }); } else writeFail(e); }
 function bkWaText(b){ const d = b.data || {};
-  return `السلام عليكم ورحمة الله وبركاته\n${d.coord ? `الأخ الفاضل/ ${d.coord} حفظه الله\n` : ""}\nنفيدكم بتأكيد حجز ${hallName(b.hall)}${d.title ? ` لـ«${d.title}»` : ""}:\n• اليوم: ${DAYS[dOf(b.day).getDay()]} ${fmt(b.day)}\n• الوقت: من ${t12(b.t_from)} إلى ${t12(b.t_to)}${d.count ? `\n• العدد المتوقع: ${d.count}` : ""}${(d.equip || []).length ? `\n• التجهيزات: ${d.equip.join("، ")}` : ""}\n\nنرجو الالتزام بالموعد وترك المكان كما كان، وجزاكم الله خيرًا.${SIGN}`; }
+  return waMsg({ t:"تأكيد حجز القاعة", who:waTo(d.coord), s:"تم تأكيد حجز القاعة.", n:"نرجو الالتزام بالموعد وترك القاعة كما كانت.", end:WA_W,
+    d:[["القاعة", hallName(b.hall)], ["اليوم", `${DAYS[dOf(b.day).getDay()]} ${fmt(b.day)}`], ["الوقت", `من ${t12(b.t_from)} إلى ${t12(b.t_to)}`], ["الفعالية", d.title], ["العدد المتوقع", d.count], ["التجهيزات", (d.equip || []).join("، ")]] }); }
 
 /* ---------- Copilot, palette, alerts, data file ---------- */
 const hallByText = t => { const k = nkey(t || ""); return HALLS.find(h => k && (nkey(h.name + h.venue).includes(k) || k.includes(nkey(h.name)))) || (/ثنيان|الغانم/.test(t) ? HALLS[0] : null); };

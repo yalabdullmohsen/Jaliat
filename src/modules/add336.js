@@ -8,7 +8,7 @@ hookOn("afterRender:chain", function(){ document.querySelectorAll('[data-pin^="r
 async function rqDoneQuick(id, el){ const r = S.reqs.find(x => x.id === id); if (!rqDqOk(r)) return;
   const k = r.data?.kind || "جديد", wait = RQ_NEEDS_OK.has(k), now = new Date().toISOString();
   const data = { ...r.data, done:{ at:now, by:S.me.id }, ack:r.data?.ack || { at:now, by:S.me.id, via:"done" } };
-  if (!String(data.reply || "").trim()) data.reply = wait ? "تم اتخاذ اللازم ورُفع طلبكم للموافقة، وسيصلكم إشعار عند صدورها." : "تم عمل اللازم لطلبكم، وجزاكم الله خيرًا.";
+  if (!String(data.reply || "").trim()) data.reply = wait ? "تم اتخاذ اللازم ورُفع طلبكم للموافقة، وسيصلكم إشعار عند صدورها." : "تم عمل اللازم لطلبكم، بارك الله فيكم.";
   const status = wait ? "بانتظار الموافقة" : "مكتمل";
   const { error } = await sb.from("requests").update({ data, status, updated_at:now }).eq("id", id); if (error) { el.removeAttribute("aria-disabled"); return writeFail(error); }
   Object.assign(r, { data, status }); toast(wait ? "✓ وصل المنسق: جارٍ اتخاذ اللازم، بانتظار الموافقة" : "✓ أُغلق الطلب وأُبلغ المنسق"); if ($("#drawer").hidden) render(); }

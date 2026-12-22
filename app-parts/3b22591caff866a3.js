@@ -35,24 +35,7 @@
 "kjr9thG":function(t){const e=norm(t);if(/متاح|فاضي|مشغول|تعارض في|يمدي/.test(e)&&!/تصريح/.test(e)){const n=SLOTS.find(o=>e.includes(norm(o.replace("بعد صلاة ",""))))||(/مغرب/.test(e)?"بعد صلاة المغرب":/عشاء/.test(e)?"بعد صلاة العشاء":/عصر/.test(e)?"بعد صلاة العصر":/فجر/.test(e)?"بعد صلاة الفجر":null),s=/بعد غد/.test(e)?addDays(TODAY,2):/(غدا|بكره|باكر)/.test(e)?addDays(TODAY,1):TODAY,a=S.mosques.find(o=>nkey(o.name).length>3&&e.includes(nkey(o.name)))||S.mosques.find(o=>nkey(o.name).split(" ").filter(i=>i.length>3).some(i=>e.includes(i)));if(n){Object.assign(S.av,{date:s,time:n,mos:a?mosLabel(a):"",mosId:a?.id||"",lect:""});const o=avCheck(),i=o.mos.length||o.lect.length;return{title:a?i?`مسجد ${a.name} مشغول ${DAYS[o.wd]} ${n}`:`مسجد ${a.name} متاح ${DAYS[o.wd]} ${n}`:`${arCount(o.same.length,"نشاط")} ${DAYS[o.wd]} ${n}`,items:(a?o.mos:o.same).slice(0,15).map(r=>({t:`#${r.n} · ${r.comm||""} · ${r.mosName||""}`,s:[r.time,r.lect].filter(Boolean).join(" · "),open:`act:${r.id}`})),extra:"للتفاصيل والبدائل افتح «هل الوقت متاح؟»."}}}return _answer27(t)},
 "ZC81Lm7":t=>{const e=t;return e.unshift({g:"إجراءات",t:"استعلام (فحص كتاب أو مسجد أو موعد)",s:"",ic:"i-cal",run:()=>go("avail"),txt:"متاح تعارض فاضي مشغول موعد وقت مسجد"}),e},
 "GDMFrCA":e=>{const n=S.E.filter(o=>o.doc===e.no&&!["ملغى","مكتمل"].includes(o.status)),s=e.comm||n[0]?.comm||"",a=coFor(s,n);return{d:e,acts:n,comm:s,coords:a,left:diffDays(TODAY,e.end)}},
-"riAc7Pr":function(t,e){const n=t.acts.slice(0,12).map((i,r)=>`${r+1}) ${i.type||"درس"}، ${i.mosName||""}${i.area?" ("+i.area+")":""}، ${daysText(i)} ${i.time||""}${i.lect?"، "+i.lect:""}`).join(`
-`),s=t.left<0?`انتهت بتاريخ ${fmt(t.d.end)}`:t.left===0?`تنتهي اليوم ${fmt(t.d.end)}`:`تنتهي بتاريخ ${fmt(t.d.end)} (${arIn(t.left)})`;let a=`السلام عليكم ورحمة الله وبركاته
-${e?`الأخ الفاضل / ${e.name}${e.role?"، "+e.role:""} الجالية ${commBase(t.comm)}`:`منسق الجالية ${commBase(t.comm)}`}
-
-نود إفادتكم بأن موافقة الأنشطة الدينية رقم (${t.d.no}) ${s}${t.acts.length?`، وتشمل:
-${n}`:"."}
-
-للاستمرار في إقامة الأنشطة دون انقطاع، نأمل التكرم بإرسال طلب التجديد قبل تاريخ الانتهاء، مع بيان أي تعديل على المساجد أو المحاضرين أو الأوقات.
-
-وجزاكم الله خيرًا${SIGN}`;const o=portalURL(t.comm);return o&&(a=a.replace(/\n\nوجزاكم الله خيرًا/,`
-
-لتقديم طلب التجديد مباشرة:
-${o}
-
-وجزاكم الله خيرًا`)),o?`${a}
-
-للرد بضغطة واحدة (نستمر أو لا نستمر):
-${o}`:a},
+"dbwO0iv":function(t,e){const n=portalURL(t.comm),s=t.left<0;return waMsg({t:s?"انتهاء الموافقة":"تجديد الموافقة",who:waTo(e?.name),s:s?"انتهت موافقة أنشطتكم، ونرجو طلب تجديدها.":`موافقة أنشطتكم تنتهي ${t.left===0?"اليوم":arIn(t.left)}، ونرجو طلب تجديدها قبل الانتهاء.`,end:WA_W,d:[["رقم الموافقة",t.d.no],["الجالية",commBase(t.comm)],[s?"انتهت في":"تنتهي في",fmt(t.d.end)]],x:t.acts.length?["*الأنشطة:*",...t.acts.slice(0,12).map((a,o)=>`${o+1}. ${[waMos(a.mosName,a.area),daysText(a),a.time,a.lect].filter(Boolean).join("، ")}`)]:[],l:["التجديد أو الرد",n],n:n?"إن لم ترغبوا في الاستمرار فأفيدونا من الرابط نفسه.":"أرسلوا طلب التجديد هنا مع أي تعديل على الأنشطة."})},
 "NfKA4qm":async function(t,e,n){const s=renewList().find(r=>r.d.no===t);if(!s)return;const a=s.coords[+e],o=renewMsg(s,a);if(n){const r=await cpCopy(o);return toast(r?"نُسخت الرسالة":"تعذّر النسخ")}waOpen(a?.phone||"",o);const{data:i}=await sb.from("renew_reminders").insert({doc_no:t,doc_end:s.d.end,phone:a?.phone||"",coord:a?.name||"",sent_by:S.me.id}).select().single();i&&(S.renewLog=[i,...S.renewLog],S.view==="renew"&&$("#drawer").hidden&&render())},
 "UlEorlH":t=>{S.renewLog.some(e=>e.id===t.new.id)||(S.renewLog=[t.new,...S.renewLog]),S.view==="renew"&&$("#drawer").hidden&&render()},
 "I8m56Ao":function(t){const e=norm(t);if(/تجديد|تنتهي|ينتهي|انتهاء/.test(e)&&/تذكير|منسق|ارسل|رساله|رسالة|واتس/.test(e)){const n=renewList();return{title:`موافقات تنتهي قريبًا (${n.length})`,items:n.map(s=>({t:`${s.comm}، ${s.d.no}`,s:`تنتهي ${fmt(s.d.end)}${renewSent(s.d.no)?" · ذُكِّر ✓":" · لم يُذكَّر"}`,go:"renew"})),extra:"افتح «تذكير التجديد» وأرسل لكل منسق بضغطة."}}return _answer28(t)},
@@ -69,16 +52,7 @@ ${o}`:a},
 "u48BsWQ":function(){const t=$("#rp-frame");t&&(t.srcdoc=reportHTML(S.repMonth).replace("</head>","<style>body{max-width:820px;margin:24px auto;padding:0 24px;background:#fff}@media print{body{margin:0}}</style></head>"))},
 "NQOiAbV":function(){const t=$("#rp-frame");try{t.contentWindow.focus(),t.contentWindow.print()}catch{const n=window.open("","_blank");n.document.write(reportHTML(S.repMonth)),n.document.close(),setTimeout(()=>n.print(),400)}},
 "8hH2qbL":t=>S.portal.find(n=>n.comm===t&&n.active)?`${location.origin}${location.pathname.replace(/[^/]*$/,"")}portal.html${jlPortalQ()}`:"",
-"SvaVC9h":(t,e)=>`السلام عليكم ورحمة الله وبركاته
-${e?`الأخ الفاضل / ${e.name}`:`منسق الجالية ${commBase(t)}`}
-
-يسرّنا أن نرسل لكم رابط بوابة إنجاز، ومن خلالها تقدّمون طلبات الدروس الجديدة والتجديد والتعديل والإيقاف، وتتابعون طلباتكم وردود القسم، وتضيفون نائبكم:
-${portalURL(t)}
-
-أول مرة: اختاروا «طلب حساب جديد» وأدخلوا بيانات المنسق ونائب المنسق، ويعتمده القسم ثم تدخلون برقمكم المدني والرمز السري.
-للاستفسار واتساب: 97512995
-
-وجزاكم الله خيرًا${SIGN}`,
+"ebsRFS8":(t,e)=>waMsg({t:"بوابة إنجاز",who:e?waTo(e.name):`منسق الجالية ${commBase(t)}`,s:"صارت طلبات الجالية تُقدَّم وتُتابع من بوابة إنجاز.",d:[["تقدّمون منها","الدروس الجديدة والتجديد والتعديل والإيقاف"],["أول مرة","اختاروا «طلب حساب جديد»، وبعد اعتماده تدخلون بالرقم المدني والرمز السري"],["للاستفسار","97512995"]],l:["رابط البوابة",portalURL(t)],end:WA_W}),
 "yb3zFXN":t=>{const e=t;return e.unshift({g:"إجراءات",t:"التقرير الشهري (PDF)",s:"",ic:"i-doc",run:()=>go("report"),txt:"تقرير شهري pdf الإدارة"},{g:"إجراءات",t:"إكمال البيانات الناقصة",s:"",ic:"i-list",run:()=>go("fix"),txt:"ناقص إكمال بيانات"},{g:"إجراءات",t:"بوابة إنجاز (روابط الجاليات)",s:"",ic:"i-link",run:()=>go("portal"),txt:"بوابة منسق رابط طلب"}),e},
 "JYvQSV1":t=>{t.target.id==="rp-m"&&(S.repMonth=t.target.value,rpFill())},
 "ijJiwwg":async t=>{const e=t.target.closest("button");if(!e)return;const n=e.dataset;if(n.fixt)return S.f.fixt=n.fixt,render();if(n.fixco!==void 0)return listForm("co",+n.fixco);if(n.rppdf!==void 0)return rpPrint();if(n.rpword!==void 0)return reportDownload(S.repMonth);if(n.ptcopy){const s=await cpCopy(portalURL(n.ptcopy));return toast(s?"نُسخ رابط البوابة":"تعذّر النسخ")}if(n.ptwa){const s=S.coords.find(a=>a.comm===n.ptwa&&a.phone&&a.status!=="سابق");return waOpen(s?.phone||"",portalMsg(n.ptwa,s))}},
@@ -113,3 +87,14 @@ ${portalURL(t)}
 "HFKOKfn":function(t){const e=_letterData36(t);if(e&&!e.coord){const n=S.comms.find(s=>s.name===e.comm);e.coord=n?.coord||S.coords.find(s=>s.comm===e.comm&&(s.role||"منسق")==="منسق")?.name||""}return e},
 "o4ewOjR":function(t){const e=letterData(t);if(!e)return["لا توجد بيانات"];const n=[];return e.coord||n.push("اسم المنسق"),e.acts.some(s=>!s.mosque)&&n.push("مسجد غير مسجل في النظام"),e.acts.some(s=>!s.time)&&n.push("وقت النشاط"),e.acts.some(s=>!s.daily&&!(s.days||[]).length)&&n.push("أيام النشاط"),e.acts.some(s=>!(s.gov||mosBy[s.mosque]?.gov))&&n.push("المحافظة"),n},
 "n9uQYiv":function(t){const e=t==="req"?S.reqs?.find(s=>s.id===S.form?.id):null;if(S.ltSrc={src:t,reqId:e?.id||null,files:e?.files||[]},letterOpen15(t),!S.letters?.length||!S.canWrite)return;const n=woGate(t);$(".drawer-f [data-close]")?.insertAdjacentHTML("beforebegin",n.length?`<button class="btn" type="button" disabled title="أكمل: ${esc(n.join("، "))}">${ei("send")}إرسال إلى وثيقة، ينقص: ${esc(n.join("، "))}</button>`:`<button class="btn btn-ok" type="button" data-ltq>${ei("send")}إرسال إلى وثيقة تلقائيًا (${S.letters.length})</button>`)},
+"Roh1kvz":async function(){try{const{data:t}=await sb.from("settings").select("value").eq("key","watheqa_sync").maybeSingle();S.wqSync=t?.value||null}catch(t){logErr("add35",t)}},
+"zubxNu2":function(){const t=_vWatheqa36(),e=t.indexOf('<div class="toolbar">');return e<0?woPanel()+t:t.slice(0,e)+woPanel()+t.slice(e)},
+"x1XXuqg":async t=>{const e=t.target.closest("button");if(e){if(e.dataset.ltq!==void 0)return woQueue(e);if(e.dataset.wocancel){const{error:n}=await sb.from("watheqa_outbox").update({status:"cancelled"}).eq("id",e.dataset.wocancel).eq("status","pending");if(n)return writeFail(n);woLoad(),toast("أُلغي الكتاب")}}},
+"xLB3gjX":function(t){if(wqDir(t)!=="in")return null;const e=(t.subj||"")+" "+(t.body||"");return WQ_REL.test(e)?t.approval?"موافقة":WQ_NO.test(t.body||"")?"اعتذار":null:null},
+"62RxcHR":t=>{if(!wqIsApproval(t))return!1;const e=wqPermitsOf(t,wqActsOf(t));return!!e.length&&e.every(plvOf)&&!pWqItems(t).length},
+"PfYfNUD":t=>wqDate(t)>=WQ_FROM&&!!wqOutcome(t)&&!S.wqn.has(t.id)&&!wqDelivered(t),
+"HlXg8lS":function(t){const e=S.coords.filter(c=>c.phone&&waNum(c.phone)&&c.status!=="سابق"),{M:n,N:s}=wqCommAll(t),a=c=>{const l=S.comms.find(d=>d.name===c);return l?.pending?l.split||[]:[c]},o=new Set(s.length?s:n.flatMap(a)),i=e.filter(c=>o.has(c.comm)).sort((c,l)=>(c.role==="منسق"?0:1)-(l.role==="منسق"?0:1)),r=[...i,...e.filter(c=>!i.includes(c))];return r.sure=new Set(i.filter(c=>c.role==="منسق").map(c=>c.comm)).size===1,r.hit=i.length,r},
+"IZC2Ykh":()=>{const t=$("#wn-c")?.value;return t===""||t==null?-1:+t},
+"VkwGHC8":function(t,e,n,s){const a=docBy[t.no]||(t.refs||[]).map(c=>docBy[c]).find(Boolean),o=waTo(n?.name),i=[["الموضوع",(t.subj||"").replace(/^بشأن\s*:?\s*/,"")],["رقم الكتاب",t.no]],r=pauCut(t).map(c=>`- ${[c.detail?.lect,c.detail?.mosque].filter(Boolean).join("، ")}: ${c.reason}`);return waMsg(e==="موافقة"?{t:"الموافقة على طلبكم",who:o,s:"وصلت الموافقة على طلبكم.",d:[...i,["المدة",a?.start?`من ${fmt(a.start)} إلى ${fmt(a.end)}`:""]],x:r.length?["*استُثني من الموافقة:*",...r]:[],n:"نرجو الالتزام بالمواعيد والأماكن المعتمدة.",end:WA_W}:e==="اعتذار"?{t:"الرد على طلبكم",who:o,s:"نعتذر، لم تتم الموافقة على طلبكم.",d:[...i,["السبب",s]],n:"يسعدنا استقبال طلب جديد بعد التعديل."}:{t:"طلبكم يحتاج استكمالًا",who:o,s:"ورد الرد على طلبكم، ويحتاج استكمال بيانات.",d:[...i,["المطلوب",s]],n:"أرسلوا المطلوب ليُستكمل الطلب."})},
+"qLbYZir":function(t){if(S.wqn.has(t.id))return"";const e=wqOutcome(t)||"ملاحظات",n=wqCoords(t),s=S.wqn.get(t.id);return S.wqF={id:t.id,oc:e,ci:0},`<div class="rq-sec wn" id="wn"><b>${ei("wa")}إبلاغ المنسق${s?" (أُبلغ سابقًا، يمكن الإعادة)":""}</b>
+    <div class="seg" id="wn-oc">${Object.keys(WQ_OC).map(o=>`<button type="button" data-wnoc="${o}" class="${o===e?"on":""}">${WQ_OC[o][0]}</button>`).join("")}</div>

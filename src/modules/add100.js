@@ -33,7 +33,7 @@ function khLetter(id, fri){ const k = S.khatibs.get(id); if (!k) return; const n
     <p>نرجو إبلاغ القسم مبكرًا إن تعذّر الحضور ليُكلَّف الاحتياط.</p><div class="f"><span>رئيس القسم</span><span>التاريخ: ${fmt(TODAY)}</span></div>
     <p class="n">هذه وثيقة تكليف داخلية للتنظيم، وليست تصريحًا رسميًا.</p></body></html>`;
   const w = window.open("", "_blank"); if (!w) return toast("اسمح بالنوافذ المنبثقة لطباعة التكليف"); w.document.write(html); w.document.close(); w.focus(); setTimeout(() => w.print(), 300); }
-const khMsg = (k, fri, name) => `السلام عليكم ورحمة الله وبركاته\nالشيخ الفاضل / ${name}\n\nنكلّفكم بإلقاء خطبة الجمعة ${fmt(fri)} في ${k.mosque || "المسجد"}${k.area ? " (" + k.area + ")" : ""}${k.comm ? " لجالية " + k.comm : ""}.\nنرجو التأكيد، وإبلاغنا مبكرًا إن تعذّر الحضور.\nجزاكم الله خيرًا.`;
+const khMsg = (k, fri, name) => waMsg({ t:"تكليف بخطبة الجمعة", who:waTo(name, true), s:"نكلّفكم بإلقاء خطبة الجمعة.", d:[["الجمعة", fmt(fri)], ["المسجد", waMos(k.mosque, k.area)], ["الجالية", commBase(k.comm)]], n:"نرجو التأكيد، وإبلاغنا مبكرًا إن تعذّر الحضور." });
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-khl],[data-khwa]"); if (!t) return; const id = t.dataset.khl || t.dataset.khwa, fri = t.dataset.fri, k = S.khatibs.get(id); if (!k) return;
   if (t.dataset.khl) return khLetter(id, fri); const name = fsCell(fri, id, k).name || k.pri; waOpen(k.pph, khMsg(k, fri, name)); });
 /* أزرار التكليف تُضاف لكل صف بعد الرسم (المعرّف من زر الاحتياط/التذكير أو التسجيل في الصف نفسه) */

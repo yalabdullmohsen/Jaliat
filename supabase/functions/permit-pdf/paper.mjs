@@ -24,6 +24,8 @@ export function runs(s) {
 const f2 = (n) => (Math.round(n * 100) / 100).toString();
 const rgb = (h) => [1, 3, 5].map((i) => f2(parseInt(h.slice(i, i + 2), 16) / 255)).join(" ");
 
+// الدرس الأسبوعي أو الشهري موعده في «الوقت» ومدته في «مدة التصريح»: لا يُكتب له تاريخ يوم بعينه (أمر يوسف 22/12/2026)
+export const isDated = (p) => { const d = p.data || {}; return d.rep === "once" || String(d.date || "") === String(p.until || "") || !/^(كل|أول|ثاني|ثالث|رابع|آخر)\s|^يوميًا/.test(String(d.time || "").trim()); };
 export function makePaper({ PDFDocument, fontkit, qrcode }, assets) {
   const F = { r: fontkit.create(assets.regular), b: fontkit.create(assets.bold) }, cache = new Map();
   // fontkit يحفظ الحرف برمزه عند أول قراءة، وتفكيك «ة» يقرأ «ه» بلا رمز فلا تتصل بعدها أبدًا: تُقرأ الحروف كلها برموزها أولًا
@@ -80,7 +82,7 @@ export function makePaper({ PDFDocument, fontkit, qrcode }, assets) {
     const lead = [["تُصرِّح إدارة العلاقات الخارجية (قسم الجاليات ورعاية المهتدين وطلبة البعوث) " + (many ? "لأصحاب الفضيلة المشايخ" : "لفضيلة الشيخ") + " /"], [d.sheikh, "b"], ["ب" + kd[1] + " في"], [d.mosque, "b"], ["، وفق البيانات الموضحة أدناه."]];
     lead[3][0] = String(d.mosque || "") + "،"; lead[4][0] = "وفق البيانات الموضحة أدناه.";
     let y = 380 + para(lead, 741, 397, 665, 16, 27) * 27 + 7;
-    const rows = [["اسم الشيخ", d.sheikh], ["المسجد", d.mosque], ["عنوان " + kd[2], topicOf(d.topic)], d.lang && ["لغة " + kd[2], d.lang], ["التاريخ", `${DAYS[noon(sd).getUTCDay()]} ${dmy(sd)}، ${HJ.format(noon(sd))}`], ["الوقت", d.time || ""],
+    const rows = [["اسم الشيخ", d.sheikh], ["المسجد", d.mosque], ["عنوان " + kd[2], topicOf(d.topic)], d.lang && ["لغة " + kd[2], d.lang], isDated(p) && ["التاريخ", `${DAYS[noon(sd).getUTCDay()]} ${dmy(sd)}، ${HJ.format(noon(sd))}`], ["الوقت", d.time || ""],
       d.book?.no && ["كتاب الموافقة", `رقم ${d.book.no}${d.book.date ? " بتاريخ " + dmy(d.book.date) : ""}${d.book.to ? "، سارٍ حتى " + dmy(d.book.to) : ""}`], d.note && !noteDup(d) && ["ملاحظات", d.note]].filter(Boolean).map(([a, b]) => [a, b, para([[b]], 579, 0, 486, 16, 25, INK, false)]);
     // ورقة واحدة دائمًا: النص الطويل يضيّق الأسطر، وما لا يتسع لا يُقصّ بل يُرفض ويُراجع
     let rh, lh, hs, th; for ([rh, lh] of [[34.6, 25], [31, 23], [28, 21]]) { hs = rows.map((r) => rh + (r[2] - 1) * lh); th = hs.reduce((a, b) => a + b, 0) + 2; if (y + th + 122 <= 862) break; }

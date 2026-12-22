@@ -86,27 +86,19 @@ ${S.profiles.filter(n=>n.active).map(n=>`- ${n.name||n.username} (${n.role==="ad
 "NlrTr26":async function(t,e){try{return await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([t],{type:"text/html"}),"text/plain":new Blob([e],{type:"text/plain"})})]),!0}catch{try{return await navigator.clipboard.writeText(e),!0}catch{return!1}}},
 "5V5niyM":t=>{const e=digits(t).trim();if(!/^(?:\+|00)?[0-9().\s-]+$/.test(e)||/[\r\n]/.test(e))return"";const n=/^(?:\+|00)/.test(e);let s=e.replace(/^\+|^00/,"").replace(/[^0-9]/g,"");return!n&&s.length===8&&(s="965"+s),/^[1-9][0-9]{7,14}$/.test(s)?s:""},
 "UdQE4wU":function(t,e){const n=waNum(t);return n?(window.open(`https://wa.me/${n}?text=${encodeURIComponent(e)}`,"_blank","noopener"),!0):(toast("تعذّر فتح واتساب: راجع رقم الهاتف. اكتب الرقم الدولي مع رمز الدولة."),!1)},
-"P5S25VW":function(t,e){return`السلام عليكم ورحمة الله وبركاته
-الأخ الفاضل/ ${e?.name||""} حفظه الله
+"5G0E7KR":()=>"قسم "+JL_NAMES[jlSec()].replace(/ \((?:رجال|نساء)\)$/,""),
+"2jaomHY":(t,e)=>`${e?"الشيخ":"الأخ"} الفاضل${t?" / "+String(t).trim():""}`,
+"c8JnxII":(t,e)=>[String(t||"المسجد").replace(/^مسجد\s+/,""),e].filter(Boolean).join("، "),
+"1AAZVzm":function({t,who:e,s:n,d:s,x:a,l:o,n:i,end:r}){const c=(s||[]).filter(l=>l&&l[1]!==""&&l[1]!=null);return[`*${t}*`,["السلام عليكم ورحمة الله وبركاته",e].filter(Boolean).join(`
+`),n,c.map(([l,d])=>`*${l}:* ${d}`).join(`
+`),(a||[]).join(`
+`),o&&o[1]?`*${o[0]}:*
+${o[1]}`:"",i,`${r||WA_B}
+${waSign()}`].filter(Boolean).join(`
 
-نود إفادتكم بتفاصيل ${t.type} للجالية ${commBase(t.comm)}:
-• المسجد: ${t.mosName||"—"}${t.area?"، "+t.area:""}
-• اليوم: ${daysText(t)}
-• الوقت: ${t.time||"—"}
-• المحاضر: ${t.lect||"—"}
-• المدة: من ${fmt(t.start)} إلى ${fmt(t.end)}${t.doc?`
-• رقم الموافقة: ${t.doc}`:""}
-
-نرجو التأكيد والالتزام بالموعد، وجزاكم الله خيرًا.${SIGN}`},
-"EwnOd9Q":function(){const t=rqRead(),e=t.status==="معتمد";return`السلام عليكم ورحمة الله وبركاته
-الأخ الفاضل/ ${t.coord||""} حفظه الله
-
-${e?`يسرنا إفادتكم بالموافقة على طلبكم${t.doc?` (رقم الوثيقة ${t.doc})`:""}`:"نفيدكم باستلام طلبكم وهو قيد الإجراء"} لإقامة الأنشطة التالية للجالية ${commBase(t.comm)}:
-${S.rqActs.map((n,s)=>`${s+1}) ${actLine(n)}`).join(`
-`)}${e&&t.start?`
-المدة: من ${fmt(t.start)} إلى ${fmt(t.end)}`:""}
-
-وجزاكم الله خيرًا.${SIGN}`},
+`)},
+"CCkHH65":function(t,e){return waMsg({t:"تفاصيل النشاط",who:waTo(e?.name),s:"هذه تفاصيل النشاط، ونرجو تأكيدها.",end:WA_W,d:[["النشاط",t.type],["الجالية",commBase(t.comm)],["المسجد",waMos(t.mosName,t.area)],["الموعد",[daysText(t),t.time].filter(Boolean).join("، ")],["المحاضر",t.lect],["المدة",t.start?`من ${fmt(t.start)} إلى ${fmt(t.end)}`:""],["رقم الموافقة",t.doc]]})},
+"sDryvH3":function(){const t=rqRead(),e=t.status==="معتمد",n=S.rqActs;return waMsg({t:e?"الموافقة على طلبكم":"استلام الطلب",who:waTo(t.coord),s:e?"تمت الموافقة على طلبكم.":"استلمنا طلبكم، وهو قيد الإجراء.",d:[["رقم الموافقة",e?t.doc:""],["الجالية",commBase(t.comm)],...n.map((s,a)=>[n.length>1?`النشاط ${a+1}`:"النشاط",actLine(s).replace(/ · /g,"، ")]),["المدة",e&&t.start?`من ${fmt(t.start)} إلى ${fmt(t.end)}`:""]]})},
 "IK02vst":function(t,e){if(!t.length)return toast("لا يوجد منسق مسجل لهذه الجالية");if(t.length===1)return waOpen(t[0].phone,e(t[0]));const n=document.createElement("div");n.className="wa-pop",n.innerHTML=`<b>أرسل إلى</b>${t.map((o,i)=>`<button type="button" data-wai="${i}">${esc(o.name)} <span class="s num">${esc(o.phone||"")}</span></button>`).join("")}`,document.body.appendChild(n);const s=()=>{n.remove(),document.removeEventListener("mousedown",a,!0)},a=o=>{n.contains(o.target)||s()};setTimeout(()=>document.addEventListener("mousedown",a,!0)),n.addEventListener("click",o=>{const i=o.target.closest("[data-wai]");if(!i)return;const r=t[+i.dataset.wai];s(),waOpen(r.phone,e(r))})},
 "r7OAa8k":function(t){return KWMAP.weekStartSun(dOf(TODAY),t)},
 "VdNQUXV":function(t){const e=dOf(TODAY);return e.setDate(e.getDate()-(e.getDay()+1)%7+7*(t||0)),e},
@@ -119,12 +111,16 @@ ${S.rqActs.map((n,s)=>`${s+1}) ${actLine(n)}`).join(`
     ${t.map(a=>`<div class="wk-day"><div class="wk-dh"><b>${DAYS[a.d.getDay()]}</b><span class="num">${fmt(a.iso)}</span><span class="chip">${a.L.length}</span></div>
       ${a.L.length?`<div class="table-wrap"><table class="tbl sr-tbl"><thead><tr><th>#</th><th>الوقت</th><th>الجالية</th><th>المسجد</th><th>المنطقة</th><th>المحاضر</th><th>النوع</th></tr></thead><tbody>${a.L.map(o=>`<tr data-open="act:${o.id}"><td class="num">${o.n}</td><td>${esc(o.time||"")}</td><td>${esc(o.comm||"")}</td><td>${esc(o.mosName)}</td><td>${esc(o.area)}</td><td>${esc(o.lect||"")}</td><td>${esc(o.type)}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty s">لا توجد أنشطة</div>'}</div>`).join("")}
   </div></div>`.replace(/<tr data-open="act:([^"]+)">([\s\S]*?)<\/td><\/tr>/g,(a,o,i)=>{const r=S.byId?.get(o);return!r||r.grp!=="past"?a:`<tr data-open="act:${o}" data-avg="past">${i.replace(/^(<td class="num">[^<]*)<\/td>/,`$1<span class="av-b av-bn">${esc(r.st==="مكتمل"?"مكتمل":"منتهٍ")}</span></td>`)} ${avExecChip(r)}</td></tr>`})},
-"mXCZ5lz":function(){const t=weekRows();return`📅 جدول أنشطة ${S.f.wkc||"الجاليات"}، من ${fmt(t[0].iso)} إلى ${fmt(t[6].iso)}
+"g8vfJSc":function(){const t=weekRows();return`*جدول أنشطة ${S.f.wkc||"الجاليات"}*
+من ${fmt(t[0].iso)} إلى ${fmt(t[6].iso)}
 `+t.filter(e=>e.L.length).map(e=>`
 *${DAYS[e.d.getDay()]} ${fmt(e.iso)}*
 `+e.L.map(n=>`• ${n.time||""}، ${n.mosName} (${n.area})، ${n.lect||""}${S.f.wkc?"":"، "+n.comm}`).join(`
 `)).join(`
-`)+SIGN},
+`)+`
+
+${WA_W}
+${waSign()}`},
 "ndkXTLr":function(t){document.querySelectorAll(".print-area.on").forEach(n=>n.classList.remove("on"));const e=$(t);e&&(e.classList.add("on"),document.body.classList.add("print-any"),setTimeout(()=>{window.print(),setTimeout(()=>{document.body.classList.remove("print-any"),e.classList.remove("on")},500)},50))},
 "b6kidPO":async function(t,e,n,s,a){const o={act_id:t,day:e,cnt:Math.max(0,+n||0),converts:Math.max(0,+s||0),note:a||""},{data:i,error:r}=await sb.from("attendance").upsert(o,{onConflict:"act_id,day"}).select();if(r)throw r;const c=i&&i[0]||o;S.att=[c,...S.att.filter(l=>!(l.act_id===t&&l.day===e))]},
 "8xQ5hiP":function(t){const e=dOf(TODAY);for(let n=0;n<14;n++){const s=isoOf(e);if(t.days.includes(e.getDay())&&(!t.start||t.start<=s)&&(!t.end||t.end>=s))return s;e.setDate(e.getDate()-1)}return TODAY},

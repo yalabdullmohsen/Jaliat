@@ -17,15 +17,13 @@ function rtItems(kind){
   return [...by.entries()].map(([comm, acts]) => ({ comm, acts, coords:coFor(comm, acts) }))
     .sort((a, b) => (rtSent("update", rtKey("update", a)) ? 1 : 0) - (rtSent("update", rtKey("update", b)) ? 1 : 0) || b.acts.length - a.acts.length); }
 /* الأنشطة مجمّعة حسب المحاضر: كل اسم مرة واحدة فقط */
-function rtActLines(acts){ const by = new Map(); for (const e of acts) { const k = (e.lect || "").replace(/\s+/g, " ").trim() || "محاضر غير محدد"; const w = `${[e.mosName, e.area].filter(Boolean).join("، ") || "مسجد غير محدد"} — ${[daysText(e), e.time].filter(Boolean).join(" ")}`.trim(); const L = by.get(k) || by.set(k, []).get(k); if (!L.includes(w)) L.push(w); }
-  const out = []; let n = 0; for (const [lect, L] of by) { if (++n > 25) { out.push(`… و${by.size - 25} محاضرين آخرين`); break; } out.push(`▪️ ${lect}\n${L.map(w => `   - ${w}`).join("\n")}`); } return out.join("\n"); }
+function rtActLines(acts){ const by = new Map(); for (const e of acts) { const k = (e.lect || "").replace(/\s+/g, " ").trim() || "محاضر غير محدد"; const w = `${[e.mosName, e.area].filter(Boolean).join("، ") || "مسجد غير محدد"}، ${[daysText(e), e.time].filter(Boolean).join(" ")}`.replace(/،\s*$/, "").trim(); const L = by.get(k) || by.set(k, []).get(k); if (!L.includes(w)) L.push(w); }
+  const out = []; let n = 0; for (const [lect, L] of by) { if (++n > 25) { out.push(`… و${by.size - 25} محاضرين آخرين`); break; } out.push(`• ${lect}\n${L.map(w => `  - ${w}`).join("\n")}`); } return out.join("\n"); }
 function rtMsg(kind, x, c){
-  const head = `السلام عليكم ورحمة الله وبركاته\n\n${c ? `الأخ الفاضل / ${c.name}\n` : ""}${c?.role === "نائب منسق" ? "نائب منسق" : "منسق"} الجالية ${commBase(x.comm)}\n\n`, lines = rtActLines(x.acts), tail = `\n\nوجزاكم الله خيرًا${SIGN}`;
-  if (kind === "update") return `${head}*تذكير بتحديث بيانات الأنشطة*\nنأمل مراجعة بيانات أنشطة الجالية المسجلة لدينا، وإفادتنا هنا على الواتساب بأي تغيير في المحاضرين أو المساجد أو الأوقات، أو أي نشاط توقّف أو أُضيف. وإن لم يكن هناك تغيير فيكفي الرد بـ «لا تغيير».\n\nالأنشطة المسجلة:\n${lines}${tail}`;
-  const no = x.d.no, ask = "مع بيان أي تعديل على المساجد أو المحاضرين أو الأوقات";
-  if (kind === "expired") return `${head}*إشعار بانتهاء الموافقة*\nموافقة الأنشطة الدينية رقم (${no}) انتهت بتاريخ ${fmt(x.d.end)} (${arAgoDays(-x.left)})، ولم تُسجَّل موافقة جديدة بدلًا منها حتى الآن.\n\n${x.acts.length ? `الأنشطة المرتبطة بها:\n${lines}\n\n` : ""}نأمل إرسال طلب التجديد هنا على الواتساب في أقرب وقت ${ask}، حتى لا تتوقف الأنشطة.${tail}`;
-  const when = x.left === 0 ? `تنتهي اليوم ${fmt(x.d.end)}` : `تنتهي بتاريخ ${fmt(x.d.end)} (${arIn(x.left)})`;
-  return `${head}                        تذكير بتجديد الموافقة\nموافقة الأنشطة الدينية رقم (${no}) ${when}.\n\n${x.acts.length ? `الأنشطة المشمولة بها:\n${lines}\n\n` : ""}للاستمرار في إقامة الأنشطة دون انقطاع، نأمل إرسال طلب التجديد هنا على الواتساب قبل تاريخ الانتهاء ${ask}.${SIGN}`; }
+  const who = c ? waTo(c.name) : `منسق الجالية ${commBase(x.comm)}`, X = x.acts.length ? ["*الأنشطة:*", rtActLines(x.acts)] : [], cm = ["الجالية", commBase(x.comm)];
+  if (kind === "update") return waMsg({ t:"تحديث بيانات الأنشطة", who, s:"نرجو مراجعة أنشطة الجالية المسجلة لدينا، وإفادتنا بأي تغيير.", d:[cm], x:X, n:"إن لم يتغير شيء فيكفي الرد بـ «لا تغيير»." });
+  const gone = kind === "expired", no = ["رقم الموافقة", x.d.no];
+  return waMsg({ t:gone ? "انتهاء الموافقة" : "تجديد الموافقة", who, s:gone ? "انتهت موافقة أنشطتكم، ولم تُسجَّل موافقة جديدة." : `موافقة أنشطتكم تنتهي ${x.left === 0 ? "اليوم" : arIn(x.left)}.`, d:[no, cm, [gone ? "انتهت في" : "تنتهي في", fmt(x.d.end)]], x:X, n:`أرسلوا طلب التجديد هنا ${gone ? "في أقرب وقت" : "قبل الانتهاء"}، مع أي تعديل على الأنشطة.`, end:WA_W }); }
 function rtCard(kind, x){ const K = RT_KINDS[kind], key = rtKey(kind, x), s = rtSent(kind, key);
   const left = kind === "soon" ? `<span class="rt-left ${x.left <= 7 ? "bad" : x.left <= 14 ? "warn" : "ok"}">${x.left === 0 ? "تنتهي اليوم" : arIn(x.left)}</span>` : kind === "expired" ? `<span class="rt-left bad">${arAgoDays(-x.left)}</span>` : "";
   const sub = kind === "update" ? `${arCount(x.acts.length, "نشاط", { adj:"مسجّل" })}` : `موافقة <bdi dir="ltr">${esc(x.d.no)}</bdi> · ${kind === "expired" ? "انتهت" : "تنتهي"} ${fmt(x.d.end)} · ${arCount(x.acts.length, "نشاط")}`;

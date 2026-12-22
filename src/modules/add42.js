@@ -66,11 +66,11 @@ document.addEventListener("input", ev => { if (ev.target.id !== "pv-q") return; 
 /* account requests: approve / reject / tell the coordinator */
 /* v401: الرفض بسبب يصل لصاحب الطلب: رسالة واتساب جاهزة، ويراه في البوابة ومعه زر «تعديل البيانات وإعادة الإرسال» */
 /* مسجّل الخطب والدروس يدخل بهاتفه من صفحة التسجيل، وغيره برقمه المدني من البوابة */
-const sgIn = g => g.kind === "recorder" ? { l:`${PT_ONE()}#rec`, by:"رقم هاتفكم" } : { l:PT_ONE(), by:"رقمكم المدني" };
-const sgHi = g => `السلام عليكم ورحمة الله وبركاته\n${["sheikh", "recorder"].includes(g.kind) ? "الشيخ الفاضل" : "الأخ الفاضل"}${g.kind === "staff" ? "" : ` / ${g.name}`}\n\n`, SG_END = `\n\nللاستفسار: 97512995\nوجزاكم الله خيرًا${SIGN}`;
-const sgNo = g => `${sgHi(g)}لم يُعتمد طلب حسابكم في بوابة إنجاز.\n${g.reason ? `السبب: ${g.reason}\n` : ""}\n${g.kind === "recorder" ? "لإرسال الطلب من جديد بعد التعديل" : `لتعديل بياناتكم وإعادة الإرسال، ادخلوا البوابة بـ${sgIn(g).by} والرمز السري الذي اخترتموه`}:\n${sgIn(g).l}${SG_END}`;
-const sgMsg = g => g.status === "rejected" ? sgNo(g) : `${sgHi(g)}تم اعتماد حسابكم في بوابة إنجاز${g.comm || g.comm_new ? `، الجالية ${commBase(g.comm || g.comm_new)}` : ""}.\n\nالدخول بـ${sgIn(g).by} والرمز السري الذي اخترتموه:\n${sgIn(g).l}`
-  + (["sheikh", "recorder"].includes(g.kind) ? "\n\nومنها تسجّلون الخطبة أو الدرس مباشرة من جوالكم." : g.dep_name ? `\n\nنائب المنسق ${g.dep_name} يفعّل حسابه من «نائب منسق؟ فعّل حسابك» برقمه المدني وهاتفه.` : "") + SG_END;
+const sgIn = g => g.kind === "recorder" ? [`${PT_ONE()}#rec`, "رقم الهاتف والرمز السري الذي اخترتموه"] : [PT_ONE(), "الرقم المدني والرمز السري الذي اخترتموه"];
+function sgMsg(g){ const sh = ["sheikh", "recorder"].includes(g.kind), rec = g.kind === "recorder", who = waTo(g.kind === "staff" ? "" : g.name, sh), [url, by] = sgIn(g), ask = ["للاستفسار", "97512995"];
+  if (g.status === "rejected") return waMsg({ t:"طلب الحساب", who, s:"طلب حسابكم في بوابة إنجاز يحتاج تعديلًا قبل اعتماده.", d:[["السبب", g.reason], ["الدخول", rec ? "" : by], ask], l:["التعديل وإعادة الإرسال", url] });
+  return waMsg({ t:rec ? "اعتماد حساب التسجيل" : "اعتماد الحساب", who, s:rec ? "تم اعتماد حسابكم لتسجيل الخطب والدروس." : "تم اعتماد حسابكم في بوابة إنجاز.", d:[["الجالية", commBase(g.comm || g.comm_new)], ["الدخول", by], ask], l:[rec ? "رابط التسجيل" : "رابط البوابة", url], end:sh ? WA_B : WA_W,
+    n:sh ? "سجّلوا الخطبة أو الدرس مباشرة من جوالكم." : g.dep_name ? `نائب المنسق ${g.dep_name} يفعّل حسابه من «نائب منسق؟ فعّل حسابك».` : "" }); }
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-sgok],[data-sgno],[data-sgwa]"); if (!t) return;
   if (t.dataset.sgwa) { const g = S.psign.find(x => x.id === t.dataset.sgwa); if (g) waOpen(g.phone, sgMsg(g)); return; }
   const id = t.dataset.sgok || t.dataset.sgno, ok = !!t.dataset.sgok, g = S.psign.find(x => x.id === id), rsn = $("#sg-r-" + id)?.value.trim() || "";

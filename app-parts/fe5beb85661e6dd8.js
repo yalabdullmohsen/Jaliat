@@ -1,32 +1,3 @@
-"Roh1kvz":async function(){try{const{data:t}=await sb.from("settings").select("value").eq("key","watheqa_sync").maybeSingle();S.wqSync=t?.value||null}catch(t){logErr("add35",t)}},
-"zubxNu2":function(){const t=_vWatheqa36(),e=t.indexOf('<div class="toolbar">');return e<0?woPanel()+t:t.slice(0,e)+woPanel()+t.slice(e)},
-"x1XXuqg":async t=>{const e=t.target.closest("button");if(e){if(e.dataset.ltq!==void 0)return woQueue(e);if(e.dataset.wocancel){const{error:n}=await sb.from("watheqa_outbox").update({status:"cancelled"}).eq("id",e.dataset.wocancel).eq("status","pending");if(n)return writeFail(n);woLoad(),toast("أُلغي الكتاب")}}},
-"xLB3gjX":function(t){if(wqDir(t)!=="in")return null;const e=(t.subj||"")+" "+(t.body||"");return WQ_REL.test(e)?t.approval?"موافقة":WQ_NO.test(t.body||"")?"اعتذار":null:null},
-"62RxcHR":t=>{if(!wqIsApproval(t))return!1;const e=wqPermitsOf(t,wqActsOf(t));return!!e.length&&e.every(plvOf)&&!pWqItems(t).length},
-"PfYfNUD":t=>wqDate(t)>=WQ_FROM&&!!wqOutcome(t)&&!S.wqn.has(t.id)&&!wqDelivered(t),
-"HlXg8lS":function(t){const e=S.coords.filter(c=>c.phone&&waNum(c.phone)&&c.status!=="سابق"),{M:n,N:s}=wqCommAll(t),a=c=>{const l=S.comms.find(d=>d.name===c);return l?.pending?l.split||[]:[c]},o=new Set(s.length?s:n.flatMap(a)),i=e.filter(c=>o.has(c.comm)).sort((c,l)=>(c.role==="منسق"?0:1)-(l.role==="منسق"?0:1)),r=[...i,...e.filter(c=>!i.includes(c))];return r.sure=new Set(i.filter(c=>c.role==="منسق").map(c=>c.comm)).size===1,r.hit=i.length,r},
-"IZC2Ykh":()=>{const t=$("#wn-c")?.value;return t===""||t==null?-1:+t},
-"IDLhqLW":function(t,e,n,s){const a=docBy[t.no]||(t.refs||[]).map(c=>docBy[c]).find(Boolean),o=`السلام عليكم ورحمة الله وبركاته
-الأخ الفاضل/ ${n?.name||""} حفظه الله
-
-`,i=`بشأن: ${(t.subj||"").replace(/^بشأن\s*:?\s*/,"")}
-رقم الكتاب: ${t.no||"—"}`,r=pauCut(t).map(c=>`- ${[c.detail?.lect,c.detail?.mosque].filter(Boolean).join("، ")}: ${c.reason}`).join(`
-`);return e==="موافقة"?`${o}يسرّنا إفادتكم بصدور الموافقة على طلبكم ${i}${r?`
-
-وقد استُثني من الموافقة:
-${r}`:""}${a?.start?`
-المدة: من ${fmt(a.start)} إلى ${fmt(a.end)}`:""}
-
-نرجو الالتزام بالمواعيد والأماكن المعتمدة، وإبلاغنا بأي تغيير، وجزاكم الله خيرًا.${SIGN}`:e==="اعتذار"?`${o}نفيدكم بأنه تعذّرت الموافقة على طلبكم ${i}${s?`
-السبب: ${s}`:""}
-
-يسعدنا تواصلكم مع القسم لتعديل الطلب وإعادة تقديمه، وجزاكم الله خيرًا.${SIGN}`:`${o}نفيدكم بورود الرد على طلبكم ${i}
-وقد تضمّن ملاحظات تحتاج إلى استكمال${s?`:
-${s}`:""}
-
-نرجو تزويدنا بها لاستكمال الإجراء، وجزاكم الله خيرًا.${SIGN}`},
-"qLbYZir":function(t){if(S.wqn.has(t.id))return"";const e=wqOutcome(t)||"ملاحظات",n=wqCoords(t),s=S.wqn.get(t.id);return S.wqF={id:t.id,oc:e,ci:0},`<div class="rq-sec wn" id="wn"><b>${ei("wa")}إبلاغ المنسق${s?" (أُبلغ سابقًا، يمكن الإعادة)":""}</b>
-    <div class="seg" id="wn-oc">${Object.keys(WQ_OC).map(o=>`<button type="button" data-wnoc="${o}" class="${o===e?"on":""}">${WQ_OC[o][0]}</button>`).join("")}</div>
     ${fld("wn-c","المنسق",`<select class="f" id="wn-c">${n.sure?"":'<option value="" selected>— اختر المنسق (لم يتضح من الكتاب) —</option>'}${n.map((o,i)=>`<option value="${i}"${n.sure&&!i?" selected":""}>${i<n.hit,""}${esc(o.name)}، ${esc(o.comm||o.lang||"")}${o.role&&o.role!=="منسق"?" ("+esc(o.role)+")":""}</option>`).join("")}</select>`)}
     <div id="wn-why-w" ${e==="موافقة"?"hidden":""}>${fld("wn-why","السبب / الملاحظات (اختياري)",'<textarea class="f" id="wn-why" rows="2"></textarea>')}</div>
     ${fld("wn-t","نص الرسالة",`<textarea class="f" id="wn-t" rows="9">${esc(wqMsg(t,e,n.sure?n[0]:null))}</textarea>`)}
@@ -90,8 +61,8 @@ ${s}`:""}
     <span class="hint">بعد الاعتماد: تُسجَّل الموافقة في «الوثائق»، وتُضاف الأنشطة المختارة، ويُجهَّز إبلاغ المنسق.</span>`,'<button class="btn btn-primary" type="button" data-apgo>اعتماد وتسجيل</button><button class="btn btn-ghost" data-close>إلغاء</button>'),$(".drawer-f [data-apgo]")?.insertAdjacentHTML("beforebegin",'<button class="btn btn-ok" type="button" data-apgowa>اعتماد وإبلاغ المنسق</button>');const s=S.form?.plan;s?.from&&$(".drawer-b .rq-sec b")?.insertAdjacentHTML("afterend",`<span class="chip gold">الأوقات والمساجد من الكتاب الأصلي ${esc(s.from)}</span>`)},
 "ZGDoMXb":async function(){const t=S.form;if(t?.kind!=="wqap")return;const e=S.wq.find(i=>i.id===t.id),n=$("#ap-comm").value;if(!n)return toast("اختر الجالية");let s=$("#ap-s").value||TODAY,a=$("#ap-e").value||addMonths(s,6);a>addMonths(s,6)&&(a=addMonths(s,6));const o=[...document.querySelectorAll("[data-api]")].filter(i=>i.checked).map(i=>t.plan.acts[+i.dataset.api]);try{docBy[e.no]||await T.ref("docs",[...S.docs,{no:e.no,date:wqApDate(e)||s,subj:e.subj||"موافقة",comm:n,start:s,end:a,notes:"من نظام وثيقة، "+(wqFrom(e)||"")}]);let i=Math.max(0,...[...S.acts.values()].map(r=>r.n||0));for(const r of o){i++;const{mosRaw:c,...l}=r;await T.put("acts",null,{...l,comm:n,doc:e.no,start:"",end:"",status:"مجدول",n:i,notes:[l.notes,c&&!l.mosque?"المسجد كما ورد: "+c:""].filter(Boolean).join(" · ")})}closeDrawer(),toast(`سُجّلت الموافقة ${e.no}${o.length?` و${arCount(o.length,"نشاط")}`:""} ✓`),setTimeout(()=>wqForm(e.id),400)}catch(i){writeFail(i)}},
 "J4YANgf":async function(t){if(await _permitView49(t),!permitDrawerIsOpen(t))return;const e=chkFor(t).sort((s,a)=>a.day.localeCompare(s.day)),n=$(".drawer-b");n&&n.insertAdjacentHTML("afterbegin",`<div class="rq-sec imr"><b>تقارير إمام المسجد (${e.length})</b>${e.length?e.slice(0,8).map(s=>`<div class="imr-i"><span class="chip ${s.held===!1?"bad":"ok"}">${s.held===!1?"لم يُقم":"أُقيم"}</span><span><b>${fmt(s.day)}</b>${s.attend?` · الحضور ${s.attend}`:""}<br><span class="s">${esc(s.imam||"")}${s.phone?` · <span class="num">${esc(s.phone)}</span>`:""}</span>${s.note?`<br>${esc(s.note)}`:""}</span>${s.phone?`<button type="button" class="btn btn-ghost" data-imwa="${esc(s.phone)}|${esc(s.imam||"")}">تواصل</button>`:""}</div>`).join(""):'<span class="s">لم يصل تقرير بعد، إمام المسجد يمسح الباركود ويكتب تقريره (أُقيم الدرس أم لا، الحضور، الملاحظات).</span>'}</div>`)},
-"0lV3Pqg":t=>{const e=t.target.closest("[data-imwa]");if(!e)return;const[n,s]=e.dataset.imwa.split("|");waOpen(n,`السلام عليكم ورحمة الله وبركاته
-الأخ الفاضل/ ${s} حفظه الله
+"IFHJ5zy":t=>{const e=t.target.closest("[data-imwa]");if(!e)return;const[n,s]=e.dataset.imwa.split("|");waOpen(n,`السلام عليكم ورحمة الله وبركاته
+${waTo(s)}
 
 `)},
 "ZaoqrTb":t=>`${location.origin}${location.pathname.replace(/[^/]*$/,"")}sermon.html#${t}`,
@@ -99,16 +70,7 @@ ${s}`:""}
 "09rNx4V":function(){const t=S.khLinks.filter(e=>e.active).map(e=>{const n=S.khatibs.get(e.kh_id)||S.khatibs.get(+e.kh_id)||{};return{l:e,k:n,name:e.who==="pri"?n.pri:n.bak,ph:e.who==="pri"?n.pph:n.bph}}).filter(e=>e.name);openDrawer("روابط تأكيد خطبة الجمعة",`<div class="check"><b>كل خطيب يؤكد خطبته بنفسه يوم الجمعة</b><span>أرسل لكل خطيب رابطه مرة واحدة. يضغطه بعد الخطبة فتظهر إفادته كمقترح للمراجعة، ويُنبَّه القسم إذا سُجّل نفس الخطيب في مسجدين لنفس الجمعة.</span></div>
     ${S.canWrite?`<button type="button" class="btn" data-khmake>${t.length?"إضافة روابط للخطباء الجدد":"إنشاء الروابط لكل الخطباء"}</button>`:""}
     <div class="list">${t.map(e=>`<div class="li"><span class="t"><b>${esc(e.name)}</b><br><span class="s">${esc(e.k.mosque||"")} · ${e.l.who==="pri"?"أساسي":"احتياط"}</span></span>${e.ph?`<button type="button" class="btn" data-khwa="${esc(e.l.token)}">إرسال بالواتساب</button>`:`<button type="button" class="btn btn-ghost" data-cpy="${esc(sermonURL(e.l.token))}">نسخ الرابط</button>`}</div>`).join("")||'<div class="empty s">لا توجد روابط بعد</div>'}</div>`,'<button class="btn btn-ghost" data-close>إغلاق</button>')},
-"3vd9iUh":function(t){const e=S.khLinks.find(o=>o.token===t);if(!e)return;const n=S.khatibs.get(e.kh_id)||S.khatibs.get(+e.kh_id)||{},s=e.who==="pri"?n.pri:n.bak,a=e.who==="pri"?n.pph:n.bph;waOpen(a,`السلام عليكم ورحمة الله وبركاته
-الأخ الفاضل/ ${s} حفظه الله
-خطيب مسجد ${n.mosque||""}
-
-هذا رابطك الخاص لتأكيد خطبة الجمعة بعد إلقائها (يوم الجمعة أو السبت):
-${sermonURL(t)}
-
-احفظه عندك، ويُعرض تأكيدك للقسم للمراجعة قبل احتساب المكافأة. جزاكم الله خيرًا.
-
-قسم الجاليات ورعاية المهتدين وطلبة البعوث`)},
+"V9hiavK":function(t){const e=S.khLinks.find(o=>o.token===t);if(!e)return;const n=S.khatibs.get(e.kh_id)||S.khatibs.get(+e.kh_id)||{},s=e.who==="pri"?n.pri:n.bak,a=e.who==="pri"?n.pph:n.bph;waOpen(a,waMsg({t:"رابط تأكيد الخطبة",who:waTo(s,!0),s:"هذا رابطكم الخاص لتأكيد خطبة الجمعة بعد إلقائها.",d:[["المسجد",waMos(n.mosque)],["التأكيد","يوم الجمعة أو السبت"]],l:["رابط التأكيد",sermonURL(t)],n:"احفظوا الرابط، ويراجع القسم التأكيد قبل احتسابه."}))},
 "NL4IBTO":function(){const t=_vRewards49();if(SR.tab!=="grid")return t;const e=[...SR.rows.values()].filter(o=>o.src==="khatib"&&fridays(...srMonth()).includes(o.fri)).length,n=[...SR.rows.values()].filter(o=>o.note&&/مكرر|مسجد آخر/.test(o.note)).length,s=`<div class="kh-bar"><button type="button" class="btn" data-khlinks>روابط تأكيد الخطبة للخطباء</button><span class="s">${arCount(e,"خطبة")} قدّمها الخطباء للمراجعة هذا الشهر</span>${n?`<span class="chip bad">${n} تسجيل مكرر يحتاج مراجعة</span>`:""}</div>`,a=t.indexOf('<div class="kpis">');return a<0?s+t:t.slice(0,a)+s+t.slice(a)},
 "Pvrz8T1":t=>!["ملغى","مكتمل","مؤجل","منتهي"].includes(t.status)&&(!t.doc||!docBy[t.doc]||docBy[t.doc].end&&docBy[t.doc].end<TODAY),
 "nfC0DJu":function(){const t=actsNoDoc();openDrawer(`أنشطة بلا موافقة سارية (${t.length})`,`<div class="list">${t.map(e=>{const n=docBy[e.doc];return`<button type="button" class="li" data-prio-open="act:${e.id}"><span class="t"><b>${esc(e.comm||"")}</b> · ${esc(e.mosName||"")}<br><span class="s">${esc(e.type||"")} · ${esc(daysText(e))} · ${n?`الموافقة ${esc(e.doc)} انتهت ${fmt(n.end)}`:e.doc?`الموافقة ${esc(e.doc)} غير مسجلة`:"بلا رقم موافقة"}</span></span></button>`}).join("")||'<div class="empty">لا يوجد ✓</div>'}</div>`,'<button class="btn btn-ghost" data-close>إغلاق</button>')},
@@ -119,3 +81,9 @@ ${sermonURL(t)}
 "ukpYYVn":function(){const t=coordScores(),e=nkey(S.f.ceq||""),n=`<div class="check"><b>تقييم المنسقين</b><span>مؤشر تقريبي من 100: نشاط الجالية، والرد على التجديد، وتأكيد الدروس من المساجد، ويُخصم للموافقات التي انتهت دون تجديد والأنشطة بلا موافقة.</span></div>
     <div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input class="f" id="ceq" data-fk="ceq" placeholder="ابحث باسم المنسق أو الجالية…" value="${esc(S.f.ceq||"")}"></div></div>
     <div class="panel"><div class="table-wrap"><table class="stbl ce-t"><thead><tr><th>المنسق والجالية</th><th class="c">التقييم</th><th class="c">أنشطة جارية</th><th class="c">موافقات سارية</th><th class="c">انتهت دون تجديد</th><th class="c">ردود التجديد</th><th class="c">طلبات</th></tr></thead><tbody>
+    ${t.filter(i=>!e||qhas(i.c.name+" "+i.c.coord,e)).map(i=>`<tr><td class="nm"><b>${esc(i.c.coord)}</b><span class="s">${esc(i.c.name)}</span></td><td class="c"><span class="ce-s ${i.score>=80?"ok":i.score>=60?"warn":"bad"}">${i.score}</span></td><td class="c num">${i.acts}</td><td class="c num">${i.live}</td><td class="c num">${i.lapsed||"—"}</td><td class="c num">${i.ans||"—"}</td><td class="c num">${i.reqs||"—"}</td></tr>`).join("")}</tbody></table></div></div>`,s=coordScores().slice(0,3),a=ym0(),o=S.awards.filter(i=>i.month===a);return`<div class="panel ft"><div class="ft-h"><div><b>شهادات الشكر لهذا الشهر</b><span class="s">تصدر للمنسق المتميز وتصله في البوابة، ويمكن طباعتها.</span></div></div>
+    <div class="pv-list">${s.map(i=>{const r=o.find(c=>c.kind==="coord"&&c.comm===i.c.name);return`<div class="pv-r"><div class="pv-n"><b>${esc(i.c.coord)}</b><span>${esc(i.c.name)} · تقييم ${i.score}</span></div>${r?`<span class="chip ok">صدرت</span><div class="pv-b"><button type="button" class="btn btn-ghost" data-awprint="${r.id}">طباعة</button></div>`:S.canWrite?`<div class="pv-b"><button type="button" class="btn btn-ghost" data-awmk="coord|${esc(i.c.name)}|${esc(i.c.coord)}|تميّزه في متابعة أنشطة الجالية وتجديد موافقاتها وتقاريرها بتقييم ${i.score} من 100">إصدار شهادة</button></div>`:""}</div>`}).join("")}</div>
+    ${o.filter(i=>i.kind==="khatib").map(i=>`<div class="pv-r"><div class="pv-n"><b>${esc(i.person)}</b><span>خطيب ${esc(i.comm)}</span></div><span class="chip ok">صدرت</span><div class="pv-b"><button type="button" class="btn btn-ghost" data-awprint="${i.id}">طباعة</button></div></div>`).join("")}</div>`+n},
+"ejQ5oO5":t=>{const e=t.target.closest("[data-wqap],[data-apgo],[data-khmake],[data-khlinks],[data-khwa],[data-prio-open='nodoc']");if(!e)return;const n=e.dataset;if(n.wqap)return t.stopPropagation(),wqApprove(n.wqap);if(n.apgo!==void 0)return wqApproveGo();if(n.khmake!==void 0)return khLinksMake();if(n.khlinks!==void 0)return khLinksOpen();if(n.khwa)return khWa(n.khwa);if(n.prioOpen==="nodoc")return t.stopPropagation(),noDocOpen()},
+"7nlPlEF":async function(t){const e=S.reqs.find(i=>i.id===t),n=$("#rq-notes")?.closest(".fl, label, div");if(!e||!n)return;const s=e.data||{};let a="";s.kind&&s.kind!=="جديد"&&(a+=`<div class="check${s.kind==="إيقاف"?" warn":""}"><b>نوع الطلب: ${esc(s.kind)}</b><span>${esc(s.subj||"")}</span>${s.act_ref?`<button type="button" class="btn btn-ghost" data-prio-open="act:${esc(s.act_ref)}">فتح النشاط</button>`:""}</div>`),(s.team||[]).length&&(a+=`<div class="rq-sec"><b>بيانات المنسقين المرسلة</b>${s.team.map(i=>{const r=S.coords.find(c=>c.comm===s.comm&&(c.phone===i.phone||c.name===i.name));return`<div class="rq-act"><span>${esc(i.name||"—")} · ${esc(i.role||"")}<br><span class="s" dir="ltr">${esc(i.phone||"")}</span></span>${r?r.name===i.name&&r.phone===i.phone?'<span class="chip ok">مطابق</span>':'<span class="chip warn">يختلف عن المسجّل</span>':'<span class="chip warn">جديد</span>'}</div>`}).join("")}<span class="s">عدّل المنسقين من صفحة «المنسقون» حسب ما أرسله.</span></div>`);const o=document.createElement("div");o.innerHTML=a+fld("rq-reply","ردّ القسم للمنسق (يظهر له في البوابة)",`<textarea class="f" id="rq-reply" rows="2" placeholder="مثال: تم اعتماد الطلب ويصلكم التصريح">${esc(s.reply||"")}</textarea>`),n.parentNode.insertBefore(o,n.nextSibling)},
+"2xFzcd1":()=>`${location.origin}${location.pathname.replace(/[^/]*$/,"")}portal.html${jlPortalQ()}`,

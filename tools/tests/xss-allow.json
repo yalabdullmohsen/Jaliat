@@ -1069,7 +1069,9 @@
    "sgV(k, b[k])": 1,
    "sgV(k, v)": 1,
    "t.v[0]": 1,
-   "v[0]": 1
+   "v[0]": 1,
+   "sgV(k, y[k])": 1,
+   "sgV(k, me[k])": 1
   },
   "src/modules/add38.js": {
    "a": 1,

@@ -55,34 +55,11 @@
 "fqcQOee":(t,e)=>S.renewLog.find(n=>n.doc_no===e&&(n.kind||"renew")===RT_DB[t]&&(t!=="update"||Date.now()-new Date(n.sent_at)<30*864e5)),
 "7ulIuB9":function(t){const e=S.E.filter(s=>s.doc===t.no&&!["ملغى","مكتمل"].includes(s.status)),n=t.comm||e[0]?.comm||"";return{d:t,acts:e,comm:n,coords:coFor(n,e),left:diffDays(TODAY,t.end)}},
 "FdNHAK5":function(t){if(t==="soon"){const n=addDays(TODAY,+S.renewDays);return S.docs.filter(s=>s.end&&s.end>=TODAY&&s.end<=n).map(rtBuild).filter(s=>s.acts.length||s.coords.length).sort((s,a)=>s.d.end.localeCompare(a.d.end))}if(t==="expired")return S.docs.filter(n=>n.end&&n.end<TODAY&&n.end>=addDays(TODAY,-90)).map(rtBuild).filter(n=>n.acts.length).sort((n,s)=>s.d.end.localeCompare(n.d.end));const e=new Map;for(const n of S.E)["ملغى","مكتمل"].includes(n.status)||!n.comm||(e.get(n.comm)||e.set(n.comm,[]).get(n.comm)).push(n);return[...e.entries()].map(([n,s])=>({comm:n,acts:s,coords:coFor(n,s)})).sort((n,s)=>(rtSent("update",rtKey("update",n))?1:0)-(rtSent("update",rtKey("update",s))?1:0)||s.acts.length-n.acts.length)},
-"Uu6y1jA":function(t){const e=new Map;for(const a of t){const o=(a.lect||"").replace(/\s+/g," ").trim()||"محاضر غير محدد",i=`${[a.mosName,a.area].filter(Boolean).join("، ")||"مسجد غير محدد"} — ${[daysText(a),a.time].filter(Boolean).join(" ")}`.trim(),r=e.get(o)||e.set(o,[]).get(o);r.includes(i)||r.push(i)}const n=[];let s=0;for(const[a,o]of e){if(++s>25){n.push(`… و${e.size-25} محاضرين آخرين`);break}n.push(`▪️ ${a}
-${o.map(i=>`   - ${i}`).join(`
+"cDqnwZm":function(t){const e=new Map;for(const a of t){const o=(a.lect||"").replace(/\s+/g," ").trim()||"محاضر غير محدد",i=`${[a.mosName,a.area].filter(Boolean).join("، ")||"مسجد غير محدد"}، ${[daysText(a),a.time].filter(Boolean).join(" ")}`.replace(/،\s*$/,"").trim(),r=e.get(o)||e.set(o,[]).get(o);r.includes(i)||r.push(i)}const n=[];let s=0;for(const[a,o]of e){if(++s>25){n.push(`… و${e.size-25} محاضرين آخرين`);break}n.push(`• ${a}
+${o.map(i=>`  - ${i}`).join(`
 `)}`)}return n.join(`
 `)},
-"QWkE6xF":function(t,e,n){const s=`السلام عليكم ورحمة الله وبركاته
-
-${n?`الأخ الفاضل / ${n.name}
-`:""}${n?.role==="نائب منسق"?"نائب منسق":"منسق"} الجالية ${commBase(e.comm)}
-
-`,a=rtActLines(e.acts),o=`
-
-وجزاكم الله خيرًا${SIGN}`;if(t==="update")return`${s}*تذكير بتحديث بيانات الأنشطة*
-نأمل مراجعة بيانات أنشطة الجالية المسجلة لدينا، وإفادتنا هنا على الواتساب بأي تغيير في المحاضرين أو المساجد أو الأوقات، أو أي نشاط توقّف أو أُضيف. وإن لم يكن هناك تغيير فيكفي الرد بـ «لا تغيير».
-
-الأنشطة المسجلة:
-${a}${o}`;const i=e.d.no,r="مع بيان أي تعديل على المساجد أو المحاضرين أو الأوقات";if(t==="expired")return`${s}*إشعار بانتهاء الموافقة*
-موافقة الأنشطة الدينية رقم (${i}) انتهت بتاريخ ${fmt(e.d.end)} (${arAgoDays(-e.left)})، ولم تُسجَّل موافقة جديدة بدلًا منها حتى الآن.
-
-${e.acts.length?`الأنشطة المرتبطة بها:
-${a}
-
-`:""}نأمل إرسال طلب التجديد هنا على الواتساب في أقرب وقت ${r}، حتى لا تتوقف الأنشطة.${o}`;const c=e.left===0?`تنتهي اليوم ${fmt(e.d.end)}`:`تنتهي بتاريخ ${fmt(e.d.end)} (${arIn(e.left)})`;return`${s}                        تذكير بتجديد الموافقة
-موافقة الأنشطة الدينية رقم (${i}) ${c}.
-
-${e.acts.length?`الأنشطة المشمولة بها:
-${a}
-
-`:""}للاستمرار في إقامة الأنشطة دون انقطاع، نأمل إرسال طلب التجديد هنا على الواتساب قبل تاريخ الانتهاء ${r}.${SIGN}`},
+"OKiJzq0":function(t,e,n){const s=n?waTo(n.name):`منسق الجالية ${commBase(e.comm)}`,a=e.acts.length?["*الأنشطة:*",rtActLines(e.acts)]:[],o=["الجالية",commBase(e.comm)];if(t==="update")return waMsg({t:"تحديث بيانات الأنشطة",who:s,s:"نرجو مراجعة أنشطة الجالية المسجلة لدينا، وإفادتنا بأي تغيير.",d:[o],x:a,n:"إن لم يتغير شيء فيكفي الرد بـ «لا تغيير»."});const i=t==="expired",r=["رقم الموافقة",e.d.no];return waMsg({t:i?"انتهاء الموافقة":"تجديد الموافقة",who:s,s:i?"انتهت موافقة أنشطتكم، ولم تُسجَّل موافقة جديدة.":`موافقة أنشطتكم تنتهي ${e.left===0?"اليوم":arIn(e.left)}.`,d:[r,o,[i?"انتهت في":"تنتهي في",fmt(e.d.end)]],x:a,n:`أرسلوا طلب التجديد هنا ${i?"في أقرب وقت":"قبل الانتهاء"}، مع أي تعديل على الأنشطة.`,end:WA_W})},
 "51lOHBf":function(t,e){const n=RT_KINDS[t],s=rtKey(t,e),a=rtSent(t,s),o=t==="soon"?`<span class="rt-left ${e.left<=7?"bad":e.left<=14?"warn":"ok"}">${e.left===0?"تنتهي اليوم":arIn(e.left)}</span>`:t==="expired"?`<span class="rt-left bad">${arAgoDays(-e.left)}</span>`:"",i=t==="update"?`${arCount(e.acts.length,"نشاط",{adj:"مسجّل"})}`:`موافقة <bdi dir="ltr">${esc(e.d.no)}</bdi> · ${t==="expired"?"انتهت":"تنتهي"} ${fmt(e.d.end)} · ${arCount(e.acts.length,"نشاط")}`;let r=`<div class="rt-c${a?" sent":""}"><div class="rt-top"><span class="rt-badge ${n.cls}">${n.label}</span>${o}${a?`<span class="rt-ok">✓ أُرسل ${ago(a.sent_at)}، ${esc(pname(a.sent_by)||"")}</span>`:""}</div>
     <div class="rt-t"><b>${esc(e.comm||"—")}</b><span>${i}</span></div>
     ${new Set(e.coords.map(l=>l.comm)).size>1?`<div class="rn-none">تنبيه: «${esc(e.comm)}» تضم ${arCount(new Set(e.coords.map(l=>l.comm)).size,"جالية",{acc:1})} ولم يتحدد صاحب الموافقة، تأكد من المنسق قبل الإرسال.</div>`:""}${e.coords.length?`<div class="rt-co">${e.coords.map((l,d)=>`<div class="rt-p"><span class="rt-av">${esc((l.name||"؟").trim().charAt(0))}</span><div class="rt-pn"><b>${esc(l.name)}</b><span>${esc(l.role||"منسق")} · <bdi dir="ltr">${esc(l.phone)}</bdi></span></div>

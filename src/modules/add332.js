@@ -20,7 +20,7 @@ async function rqDone(btn){ const r = S.reqs.find(x => x.id === S.form?.id); if 
   try {
     const saved = await rqSave(true); if (!saved) return;
     const now = new Date().toISOString(), data = { ...saved.data, done:{ at:now, by:S.me.id }, ack:saved.data?.ack || { at:now, by:S.me.id, via:"done" } };
-    if (!String(data.reply || "").trim()) data.reply = mode === "wait" ? "تم اتخاذ اللازم ورُفع طلبكم للموافقة، وسيصلكم إشعار عند صدورها." : "تم عمل اللازم لطلبكم، وجزاكم الله خيرًا.";
+    if (!String(data.reply || "").trim()) data.reply = mode === "wait" ? "تم اتخاذ اللازم ورُفع طلبكم للموافقة، وسيصلكم إشعار عند صدورها." : "تم عمل اللازم لطلبكم، بارك الله فيكم.";
     const status = mode === "wait" ? "بانتظار الموافقة" : "مكتمل";
     let q = sb.from("requests").update({ data, status, updated_at:now }).eq("id", saved.id).eq("status",saved.status);
     if (saved.updated_at) q = q.eq("updated_at",saved.updated_at);

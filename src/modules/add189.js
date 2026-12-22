@@ -11,8 +11,8 @@ function pinGen(){ for (;;) { const a = new Uint32Array(1); crypto.getRandomValu
 /*<PINW*/
 const PF_ROLE = { "منسق":"منسق", "نائب":"نائب المنسق", "شيخ":"خطيب أو شيخ", "مسجّل":"مسجّل خطب ودروس" };
 const PF_ST = { wait:["bad", "بانتظار رقم جديد"], set:["warn", "عُيّن الرقم ولم يُرسل"], tell:["warn", "لم يُبلَّغ صاحبه"], sent:["ok", "تم الإرسال"] };
-const pfHi = x => `السلام عليكم ورحمة الله وبركاته\n${x.role === "شيخ" ? "الشيخ الفاضل" : "الأخ الفاضل"} / ${x.who || x.name || ""}\n\n`;
-const pfMsg = (x, n) => pfHi(x) + `تم تجديد رقمكم السري لبوابة إنجاز.\nالرقم السري الجديد: ${n}\n\nرابط البوابة:\n${PT_ONE()}${x.role === "مسجّل" ? "#rec" : ""}\n\nتدخلون ${x.role === "مسجّل" ? "برقم الهاتف" : "بالرقم المدني"} وهذا الرقم. نرجو تغييره بعد الدخول من «حسابي»، وعدم مشاركته مع أحد.${SIGN}`;
+const pfLink = x => PT_ONE() + (x.role === "مسجّل" ? "#rec" : "");
+const pfMsg = (x, n) => waMsg({ t:"رقم سري جديد", who:waTo(x.who || x.name, x.role === "شيخ" || x.role === "مسجّل"), s:"هذا رقمكم السري الجديد لبوابة إنجاز.", d:[["الرقم السري", n], ["الدخول", x.role === "مسجّل" ? "برقم الهاتف وهذا الرقم" : "بالرقم المدني وهذا الرقم"]], l:["رابط الدخول", pfLink(x)], n:"غيّروه بعد الدخول من «حسابي»، ولا تشاركوه مع أحد." });
 const pfFind = (k, id) => (S.pfu || []).find(x => (x.k === "pin" ? "pin" : x.of) === k && x.id === id);
 const pfBy = (l, by, at) => `<span class="s">${esc(l + (by || "") + (by && at ? "، " : ""))}${at ? `<span class="pf-t">${esc(sgDT(at))}</span>` : ""}</span>`;
 function paPinBtns(){ if (S.view !== "portal") return;
@@ -45,16 +45,17 @@ document.addEventListener("submit", ev => { if (ev.target.id !== "pp-f") return;
 const ppDone = box => { const b = box.querySelector("[data-pftold]"); b.classList.add("btn-primary"); ntShowDone(b); };
 /* بطاقة الطلب في «طلبات البوابة» */
 function pfCard(x){ const st = x.k === "tell" && x.stage === "sent" ? ["ok", "أُبلغ صاحبه"] : PF_ST[x.stage] || ["", x.stage], key = esc((x.k === "pin" ? "pin" : x.of) + "|" + x.id), ttl = x.k === "pin" ? (x.src === "staff" ? "تغيير رقم سري من الموظف" : "نسي الرقم السري") : x.of === "signup" ? "طلب حساب" : "تحديث بيانات";
-  return `<article class="panel sg-c pf-c" id="pf-${esc(x.id)}"><header class="sg-h"><h3><bdi>${esc(x.who || "")}</bdi></h3><div class="sg-tags"><span class="chip ${st[0]}">${esc(st[1])}</span><span class="chip">${esc(ttl)}</span>${x.dec ? `<span class="chip ${x.dec === "approved" ? "ok" : "bad"}">${x.dec === "approved" ? "معتمد" : "مرفوض"}</span>` : ""}</div></header>
-    <dl class="sg-d">` + sgRow("role", "الصفة", PF_ROLE[x.role] || x.role || "") + sgRow("comm", "الجالية", x.comm || "غير محددة") + sgRow("phone", "الهاتف", x.phone || "غير مسجل") + sgRow("at", x.src === "staff" ? "الوقت" : "وقت الطلب", sgDT(x.at)) + `</dl>`
+  return `<article class="panel sg-c pf-c" id="pf-${esc(x.id)}"><header class="sg-h"><h3><bdi>${esc(x.who || "")}</bdi></h3><div class="sg-tags"><span class="chip ${st[0]}">${esc(st[1])}</span><span class="chip">${esc(ttl)}</span>${x.dec ? `<span class="chip ${x.dec === "approved" ? "ok" : "bad"}">${x.dec === "approved" ? "معتمد" : "مرفوض"}</span>` : ""}${x.of === "signup" && dupOf(x).same.length ? `<span class="chip warn">مكرر</span>` : ""}</div></header>
+    <dl class="sg-d">` + sgRow("role", "الصفة", PF_ROLE[x.role] || x.role || "") + sgRow("comm", "الجالية", x.comm || "غير محددة") + sgRow("phone", "الهاتف", x.phone || "غير مسجل") + sgRow("at", x.src === "staff" ? "الوقت" : "وقت الطلب", sgDT(x.at)) + `</dl>` + (x.of === "signup" ? dupBox(x) : "")
     + (x.reason && x.dec === "rejected" ? `<p class="sg-rs"><b>السبب:</b> ${esc(x.reason)}</p>` : "") + (x.dat ? pfBy(x.k === "pin" ? "عيّن الرقم: " : "قرّره: ", x.dby, x.dat) : "") + (x.sat ? pfBy(x.k === "pin" ? "أرسل الرمز: " : "أبلغه: ", x.sby, x.sat) : "") + (x.login ? pfBy("دخل بعد التعيين: ", "", x.login) : "")
     + (x.stage === "set" ? `<p class="s">الرقم لا يُحفظ عندنا ولا يمكن عرضه. إن لم ترسله فعيّن رقمًا جديدًا.</p>` : "") + `<div class="pf-a">`
     + (x.k === "pin" ? `<button type="button" class="btn ${x.stage === "sent" ? "btn-ghost" : "btn-primary"}" data-papin="${esc(x.aid)}">${x.stage === "wait" ? "تعيين رقم جديد" : "تعيين رقم جديد وإرساله"}</button>` : "")
     + (x.stage === "set" || x.stage === "tell" ? `<button type="button" class="btn ${x.k === "tell" ? "btn-ok" : ""}" data-pfwa="${key}">${icon("i-wa")} ${x.k === "tell" ? "إبلاغه بواتساب" : "مراسلته بواتساب"}</button><button type="button" class="btn btn-ghost" data-pftold="${key}">${x.k === "pin" ? "✓ تم إرسال الرمز الجديد" : "✓ تم الإبلاغ"}</button>` : "") + `</div></article>`; }
 /* حالة الإبلاغ في بطاقات القرارات السابقة نفسها (طلبات الحسابات وتحديث البيانات) */
 const pfMark = (k, id) => { const x = pfFind(k, id); return !x ? "" : x.stage === "sent" ? pfBy("✓ أبلغه: ", x.sby, x.sat) : `<button type="button" class="btn btn-primary sg-tell" data-pftold="${esc(k + "|" + id)}">✓ تم الإبلاغ</button>`; };
-function pfText(x){ if (x.k === "pin") return pfHi(x) + "تم تجديد رقمكم السري لبوابة إنجاز.\nالرقم السري الجديد: "; const g = x.of === "signup" ? (S.psign || []).find(y => y.id === x.id) : (S.pupd || []).find(y => y.id === x.id);
-  if (g) return x.of === "signup" ? sgMsg(g) : puMsg(g, x.dec === "approved", x.reason || ""); return pfHi(x) + (x.dec === "approved" ? "تم اعتماد طلبكم في بوابة إنجاز." : `لم يُعتمد طلبكم في بوابة إنجاز${x.reason ? ": " + x.reason : ""}.`) + `\n\n${PT_ONE()}${SIGN}`; }
+function pfText(x){ if (x.k === "pin") return pfMsg(x, "……"); const g = x.of === "signup" ? (S.psign || []).find(y => y.id === x.id) : (S.pupd || []).find(y => y.id === x.id);
+  if (g) return x.of === "signup" ? sgMsg(g) : puMsg(g, x.dec === "approved", x.reason || "");
+  return waMsg({ t:"طلبكم في بوابة إنجاز", who:waTo(x.who || x.name, x.role === "شيخ"), s:x.dec === "approved" ? "تم اعتماد طلبكم في بوابة إنجاز." : "لم يُعتمد طلبكم في بوابة إنجاز.", d:[["السبب", x.dec === "approved" ? "" : x.reason]], l:["رابط البوابة", pfLink(x)] }); }
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-papin],[data-ppgen],[data-ppwa],[data-ppcopy],[data-pfwa],[data-pftold],[data-pft]"); if (!t) return; const D = t.dataset, box = t.closest(".pf"), num = () => $("#pf-num")?.textContent || "";
   if (D.papin) return paPinOpen(D.papin);
   if (D.pft) { S.f.pft = D.pft; return render(); }

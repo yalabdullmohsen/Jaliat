@@ -398,14 +398,19 @@ function waOpen(phone, text){
 }
 /* اسم الجالية بلا اسم المنسق المضاف بعد الشرطة («الباكستانية - فلان» ← «الباكستانية») حتى لا يتكرر الاسم في الرسائل */
 const commBase = c => String(c || "").split(/\s+[-–—]\s+/)[0].trim();
-const SIGN = "\n\nقسم الجاليات ورعاية المهتدين وطلبة البعوث\nوزارة الشؤون الإسلامية";
-function waAct(e, c){
-  return `السلام عليكم ورحمة الله وبركاته\nالأخ الفاضل/ ${c?.name || ""} حفظه الله\n\nنود إفادتكم بتفاصيل ${e.type} للجالية ${commBase(e.comm)}:\n• المسجد: ${e.mosName || "—"}${e.area ? "، " + e.area : ""}\n• اليوم: ${daysText(e)}\n• الوقت: ${e.time || "—"}\n• المحاضر: ${e.lect || "—"}\n• المدة: من ${fmt(e.start)} إلى ${fmt(e.end)}${e.doc ? `\n• رقم الموافقة: ${e.doc}` : ""}\n\nنرجو التأكيد والالتزام بالموعد، وجزاكم الله خيرًا.${SIGN}`;
-}
-function waReq(){
-  const f = rqRead(); const ok = f.status === "معتمد";
-  return `السلام عليكم ورحمة الله وبركاته\nالأخ الفاضل/ ${f.coord || ""} حفظه الله\n\n${ok ? `يسرنا إفادتكم بالموافقة على طلبكم${f.doc ? ` (رقم الوثيقة ${f.doc})` : ""}` : "نفيدكم باستلام طلبكم وهو قيد الإجراء"} لإقامة الأنشطة التالية للجالية ${commBase(f.comm)}:\n${S.rqActs.map((a, i) => `${i + 1}) ${actLine(a)}`).join("\n")}${ok && f.start ? `\nالمدة: من ${fmt(f.start)} إلى ${fmt(f.end)}` : ""}\n\nوجزاكم الله خيرًا.${SIGN}`;
-}
+/* رسائل النسخ وواتساب (اختيار يوسف 22/12/2026: الأسلوب المنظّم المختصر، والختام دعاء بلا عبارات شكر). مصدر واحد للصياغة، والكتب الرسمية خارجه.
+   t العنوان، who المخاطب، s الجملة، d البيانات [[الاسم، القيمة]]، x أسطر حرة، l [عنوان الرابط، الرابط]، n ملاحظة، end الختام */
+const WA_W = "وفقكم الله", WA_B = "بارك الله فيكم";
+const waSign = () => "قسم " + JL_NAMES[jlSec()].replace(/ \((?:رجال|نساء)\)$/, "");
+const waTo = (name, sheikh) => `${sheikh ? "الشيخ" : "الأخ"} الفاضل${name ? " / " + String(name).trim() : ""}`;
+const waMos = (name, area) => [String(name || "المسجد").replace(/^مسجد\s+/, ""), area].filter(Boolean).join("، ");
+function waMsg({ t, who, s, d, x, l, n, end }){ const D = (d || []).filter(r => r && r[1] !== "" && r[1] != null);
+  return [`*${t}*`, ["السلام عليكم ورحمة الله وبركاته", who].filter(Boolean).join("\n"), s, D.map(([k, v]) => `*${k}:* ${v}`).join("\n"), (x || []).join("\n"), l && l[1] ? `*${l[0]}:*\n${l[1]}` : "", n, `${end || WA_B}\n${waSign()}`].filter(Boolean).join("\n\n"); }
+function waAct(e, c){ return waMsg({ t:"تفاصيل النشاط", who:waTo(c?.name), s:"هذه تفاصيل النشاط، ونرجو تأكيدها.", end:WA_W,
+  d:[["النشاط", e.type], ["الجالية", commBase(e.comm)], ["المسجد", waMos(e.mosName, e.area)], ["الموعد", [daysText(e), e.time].filter(Boolean).join("، ")], ["المحاضر", e.lect], ["المدة", e.start ? `من ${fmt(e.start)} إلى ${fmt(e.end)}` : ""], ["رقم الموافقة", e.doc]] }); }
+function waReq(){ const f = rqRead(), ok = f.status === "معتمد", A = S.rqActs;
+  return waMsg({ t:ok ? "الموافقة على طلبكم" : "استلام الطلب", who:waTo(f.coord), s:ok ? "تمت الموافقة على طلبكم." : "استلمنا طلبكم، وهو قيد الإجراء.",
+    d:[["رقم الموافقة", ok ? f.doc : ""], ["الجالية", commBase(f.comm)], ...A.map((a, i) => [A.length > 1 ? `النشاط ${i + 1}` : "النشاط", actLine(a).replace(/ · /g, "، ")]), ["المدة", ok && f.start ? `من ${fmt(f.start)} إلى ${fmt(f.end)}` : ""]] }); }
 function waPick(list, mk){
   if (!list.length) return toast("لا يوجد منسق مسجل لهذه الجالية");
   if (list.length === 1) return waOpen(list[0].phone, mk(list[0]));
@@ -440,7 +445,7 @@ function vWeekly(){
 }
 function weekText(){
   const W = weekRows();
-  return `📅 جدول أنشطة ${S.f.wkc || "الجاليات"}، من ${fmt(W[0].iso)} إلى ${fmt(W[6].iso)}\n` + W.filter(x => x.L.length).map(x => `\n*${DAYS[x.d.getDay()]} ${fmt(x.iso)}*\n` + x.L.map(a => `• ${a.time || ""}، ${a.mosName} (${a.area})، ${a.lect || ""}${S.f.wkc ? "" : "، " + a.comm}`).join("\n")).join("\n") + SIGN; // emoji-ok: بيانات/نص رسالة لا عرض
+  return `*جدول أنشطة ${S.f.wkc || "الجاليات"}*\nمن ${fmt(W[0].iso)} إلى ${fmt(W[6].iso)}\n` + W.filter(x => x.L.length).map(x => `\n*${DAYS[x.d.getDay()]} ${fmt(x.iso)}*\n` + x.L.map(a => `• ${a.time || ""}، ${a.mosName} (${a.area})، ${a.lect || ""}${S.f.wkc ? "" : "، " + a.comm}`).join("\n")).join("\n") + `\n\n${WA_W}\n${waSign()}`;
 }
 function printArea(sel2){ document.querySelectorAll(".print-area.on").forEach(x => x.classList.remove("on")); const el = $(sel2); if (!el) return; el.classList.add("on"); document.body.classList.add("print-any"); setTimeout(() => { window.print(); setTimeout(() => { document.body.classList.remove("print-any"); el.classList.remove("on"); }, 500); }, 50); }
 

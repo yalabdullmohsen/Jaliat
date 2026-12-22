@@ -396,3 +396,4 @@ inquiry_done_on_reply
 owner_cleanup_20261222
 signup_match_helpers
 signup_match
+permit_pdf_v2
