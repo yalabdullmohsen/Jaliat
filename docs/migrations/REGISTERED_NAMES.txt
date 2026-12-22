@@ -394,3 +394,5 @@ permit_deliver
 req_close_on_permit
 inquiry_done_on_reply
 owner_cleanup_20261222
+signup_match_helpers
+signup_match
