@@ -47,8 +47,8 @@ function sgView(){ const G = S.psign || [], A = k => G.filter(g => g.status === 
   if (!SG.log) sgLogLoad();
   return `<div class="seg sg-tabs" role="tablist">` + T.map(([k, l]) => `<button type="button" role="tab" aria-selected="${on === k}" class="${on === k ? "on" : ""}" data-sgt="${k}">${esc(l)} <span class="num">${A(k).length}</span></button>`).join("") + `</div><div class="sg-list">` + (L.length ? L.map(on === "pending" ? sgCard : sgMini).join("") : `<div class="panel empty">${esc(on === "pending" ? "لا طلبات بانتظار القرار." : "لا شيء هنا خلال آخر 30 يومًا.")}</div>`) + `</div>`; }
 /* التبويب المفتوح يظهر كاملًا في أي شريط تبويبات طويل */
-hookOn("afterRender:chain", () => document.querySelectorAll("#view .seg").forEach(g => { const o = g.scrollWidth > g.clientWidth + 2 && g.querySelector(".on"); if (o) { const a = g.getBoundingClientRect(), b = o.getBoundingClientRect(); g.scrollLeft += (b.left + b.width / 2) - (a.left + a.width / 2); } }), "add370:seg");
-hookOn("afterRender:chain", function(v){ if (v !== "portal") return; document.body.classList.toggle("sg-on", ["sign", "inbox"].includes(S.f.pvt)); if (!S.canWrite) return;
+hookOn("afterRender:chain", () => document.querySelectorAll("#view .seg,#view .pv-tabs").forEach(g => { const o = g.scrollWidth > g.clientWidth + 2 && g.querySelector(".on"); if (o) { const a = g.getBoundingClientRect(), b = o.getBoundingClientRect(); g.scrollLeft += (b.left + b.width / 2) - (a.left + a.width / 2); } }), "add370:seg");
+hookOn("afterRender:chain", function(v){ if (v !== "portal" || !S.canWrite) return;
   if (S.f.pvt === "upd") { if (!SG.log) sgLogLoad(); (S.pupd || []).filter(q => q.status === "pending").slice(0, 12).forEach(q => apLoad("profile", q.id, "", "pu-p-" + q.id).catch(e => logErr("add370:upd", e))); }
   if (S.f.pvt !== "sign") return;
   (S.psign || []).filter(g => g.status === "pending" && g.kind !== "staff").slice(0, 12).forEach(g => { const s = document.getElementById("sg-c-" + g.id); apLoad("signup", g.id, s?.value || "", "sg-p-" + g.id).catch(e => logErr("add370:plan", e)); }); }, "add370:plan");

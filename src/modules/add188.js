@@ -108,10 +108,10 @@ function pinDoneRequest(r){
 function pinBadge(){ const b = document.querySelector('#nav [data-nav="portal"]'); if (!b) return; const n = pinView().open.length;
   let s = b.querySelector(".nb"); if (!s) { s = document.createElement("span"); s.className = "nb"; b.appendChild(s); } s.textContent = n || ""; s.hidden = !n; }
 function pinBody(){ const v = pinView(), A = PIN.rank(v.open, TODAY), C = A.filter(x => x.stage), L = A.filter(x => !x.stage), D = v.followDone.concat(v.done.map(r => ({request:r,sat:r.updated_at || r.created_at}))).sort((a, b) => String(b.sat).localeCompare(String(a.sat))), done = S.f.pft === "done";
-  const tabs = `<div class="seg sg-tabs" role="tablist">${[["open", "تحتاج إجراء", A.length], ["done", "الإجراءات المنجزة", D.length]].map(([k, l, n]) => `<button type="button" role="tab" aria-selected="${(k === "done") === done}" class="${(k === "done") === done ? "on" : ""}" data-pft="${k}">${esc(l)} <span class="num">${n}</span></button>`).join("")}</div>`;
+  const tabs = `<nav class="rk-k two" role="tablist">${[["open", "لم يُتخذ إجراء", A.length, "hand", "act"], ["done", "تم الإجراء", D.length, "checksq", "ok"]].map(([k, l, n, ic, cls]) => `<button type="button" role="tab" aria-selected="${(k === "done") === done}" class="rk-t ${esc(cls)}${(k === "done") === done ? " on" : ""}" data-pft="${k}"><span class="rk-ic">${ei(ic)}</span><b class="num">${n}</b><span class="rk-l">${esc(l)}</span></button>`).join("")}</nav>`;
   if (done) return tabs + `<div class="sg-list">${D.map(x => x.request ? pinDoneRequest(x.request) : pfCard(x)).join("") || `<div class="panel empty">لا إجراءات منجزة في آخر 90 يومًا.</div>`}</div>`;
   const top = tabs + (C.length ? `<div class="sg-list pf-l">${C.map(pfCard).join("")}</div>` : "");
-  if (!L.length) return C.length ? top : top + `<div class="empty">لا طلبات معلّقة من البوابة. كل جديد يظهر هنا فورًا.</div>`;
+  if (!L.length) return C.length ? top : top + `<div class="rk-0"><b>لا طلبات تنتظر إجراءك ✓</b><span>كل جديد من البوابة يظهر هنا فورًا</span></div>`;
   return top + `<div class="pv-list pin-list">${L.map(x => { const w = PIN.what(x), hot = x.score >= 85, r = x.k === "request" ? v.R.get(String(x.id)) : null, rk = r || (x.k === "request" ? (S.reqs || []).find(q => String(q.id) === String(x.id)) : null);
     /* 21/12/2026 (تسهيل «تحتاج إجراء»): الصف كله يفتح الطلب، والشارة نوع الطلب الفعلي، وحالة الرد تظهر فقط إن رُدّ ولم يكتمل الإجراء */
     return `<div class="pv-r pin-r${hot ? " pv-new" : ""}" data-pin="${esc(x.k)}|${esc(x.id)}"><div class="pv-n"><b><span class="chip ${hot ? "bad" : x.score >= 60 ? "warn" : ""}">${esc(rk ? rq5Kind(rk) : PIN.KIND[x.k] || x.k)}</span> ${esc(x.comm || "")}${x.who ? ` · ${esc(x.who)}` : ""}${x.no ? ` · <span class="num">ط-${esc(x.no)}</span>` : ""}</b>
@@ -120,9 +120,7 @@ function pinBody(){ const v = pinView(), A = PIN.rank(v.open, TODAY), C = A.filt
       ${x.dup ? `<span class="chip warn">${esc(x.dup)}</span>` : ""}${x.clash ? `<span class="chip bad">متعارض: ${esc(x.clash)}</span>` : ""}</div>
       <div class="pv-b"><button type="button" class="btn btn-primary" data-pin="${esc(x.k)}|${esc(x.id)}">فتح</button></div></div>`; }).join("")}</div>`; }
 const _vPortal188 = vPortal;
-vPortal = function(){ const n = pinView().open.length;
-  if (!S.f.pvt && n) S.f.pvt = "inbox";
-  const on = S.f.pvt === "inbox";
+vPortal = function(){ const n = pinView().open.length, on = S.f.pvt === "inbox";
   let h = _vPortal188();
   const btn = `<button type="button" class="${on ? "on" : ""}" data-pvt="inbox">طلبات البوابة <span class="num">${n}</span></button>`;
   h = h.replace('<div class="seg">', '<div class="seg">' + btn);

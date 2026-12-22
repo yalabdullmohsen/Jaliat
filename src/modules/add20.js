@@ -14,7 +14,7 @@ function lkPanel(title, rows){ rows = rows.filter(Boolean); return rows.length ?
 const wqRow = w => lkRow("i-doc", `${w.no}، ${w.subj || ""}`, `${fmt(wqDate(w))} · ${w.sender || ""}`, `wq:${w.id}`, w.approval ? `<span class="chip ok">لا مانع</span>` : "");
 const pmRow = p => { const [st, c] = pStatus(p); return lkRow("i-qr", `تصريح ${p.no}، ${p.data?.sheikh || ""}`, `${p.data?.mosque || ""} · حتى ${fmt(p.until)}`, `permit:${p.id}`, `<span class="chip ${c}">${arStatus(st)}</span>`); };
 const tkRow = t => lkRow("i-list", `مهمة #${t.no}، ${t.title}`, `${pname(t.assignee)} · ${t.status}`, `task:${t.id}`);
-const rqRow = r => lkRow("i-inbox", `طلب ط-${r.no}، ${r.data?.subj || r.data?.org || ""}`, `${r.data?.coord || ""} · ${r.status}`, `req:${r.id}`);
+const rqRow = r => lkRow("i-req", `طلب ط-${r.no}، ${r.data?.subj || r.data?.org || ""}`, `${r.data?.coord || ""} · ${r.status}`, `req:${r.id}`);
 const waRow = (ph, L) => { const last = L[0]; return lkRow("i-wa", `محادثة واتساب +${waKey(ph)}`, `${arCount(L.length, "رسالة")} · آخرها ${last ? waTime(last.created_at) : ""}`, "go:whatsapp"); };
 
 /* activity drawer: approval letter, permits, tasks, coordinator chat */

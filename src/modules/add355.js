@@ -59,7 +59,7 @@ hookOn("afterRender:chain", function(v){
   if (v !== "portal") return;
   const group = vgOf("swaps"), view = $("#view");
   if (!view || view.querySelector(".sw-portal") || !group || !vgAllowed(group).some(([id]) => id === "swaps")) return;
-  view.insertAdjacentHTML("afterbegin", '<div class="sw-portal"><button type="button" class="btn btn-ghost" data-sw355view>استبدالات الخطبة</button></div>');
+  view.insertAdjacentHTML("beforeend", '<div class="sw-portal"><button type="button" class="btn btn-ghost" data-sw355view>استبدالات الخطبة</button></div>');
 }, "add355:portal");
 document.addEventListener("click", ev => {
   if (ev.target.closest?.("[data-sw355view]")) go("swaps");

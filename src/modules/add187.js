@@ -24,7 +24,6 @@ vPortal = function(){ const L = S.pupd || [], pend = L.filter(q => q.status === 
   let h = _vPortal187();
   const btn = `<button type="button" class="${on ? "on" : ""}" data-pvt="upd">تحديث البيانات <span class="num">${pend || L.length}</span></button>`;
   h = /<div class="seg">[\s\S]*?data-pvt="sign">/.test(h) ? h.replace(/(<div class="seg">[\s\S]*?data-pvt="sign">[\s\S]*?<\/button>)/, "$1" + btn) : h.replace('<div class="seg">', '<div class="seg">' + btn);
-  if (pend) h = h.replace('<div class="wq-tiles pv-t">', `<div class="wq-tiles pv-t"><button type="button" class="wq-tile bad" data-pvt="upd"><b>${pend}</b><span>طلب تحديث بيانات</span><small>بانتظار موافقتك</small></button>`);
   return on ? h + puBody() : h; };
 const puMsg = (q, ok, rsn) => `السلام عليكم ورحمة الله وبركاته\nالشيخ الفاضل / ${q.new?.name || q.name}\n\n${ok ? "تم اعتماد تحديث بياناتكم في بوابة إنجاز." : `نعتذر، لم يُعتمد طلب تحديث بياناتكم في بوابة إنجاز${rsn ? `: ${rsn}` : ""}.`}\n\nوجزاكم الله خيرًا${SIGN}`;
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-puok],[data-puno]"); if (!t) return;

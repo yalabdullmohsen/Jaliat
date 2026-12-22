@@ -615,7 +615,7 @@ hookOn("palAll", A0 => {
   add("التقرير الشهري (Word)", "تقرير رسمي للشهر الحالي", "i-doc", () => reportDownload(), "تقرير شهري ورد word");
   add("الجدول الأسبوعي للطباعة", "", "i-cal", () => go("weekly"), "اسبوع جدول طباعه pdf");
   if (hasBridge()) add("أمر صوتي لـ Copilot", "تكلّم بالعربي وينفذ", "i-mic", () => { go("copilot"); setTimeout(() => voiceStart(), 800); }, "صوت مايك تكلم");
-  for (const r of S.reqs.slice(0, 200)) A.push({ g:"الطلبات", t:r.data?.org || r.data?.subj || "طلب", s:[r.status, r.data?.comm, r.data?.coord].filter(Boolean).join(" · "), ic:"i-inbox", run:() => reqForm(r.id), txt:[r.data?.org, r.data?.comm, r.data?.coord, r.data?.subj, r.status].join(" ") });
+  for (const r of S.reqs.slice(0, 200)) A.push({ g:"الطلبات", t:r.data?.org || r.data?.subj || "طلب", s:[r.status, r.data?.comm, r.data?.coord].filter(Boolean).join(" · "), ic:"i-req", run:() => reqForm(r.id), txt:[r.data?.org, r.data?.comm, r.data?.coord, r.data?.subj, r.status].join(" ") });
   return A;
 }, "add11:_palAll11");
 hookOn("boot9", () => {

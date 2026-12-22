@@ -46,16 +46,14 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
   if (error || !data?.s) { w?.close(); return writeFail(error || { message:"تعذّر فتح البوابة" }); }
   const u = PT_ONE() + "#s=" + data.s; if (w) w.location = u; else location.href = u; });
 
-/* ---------- portal page: one clean layout (link · numbers · tabs) ---------- */
+/* ---------- صفحة البوابة: التبويبات ثم محتواها مباشرة، والرابط آخر الصفحة (v655) ---------- */
+const pvLink = () => `<div class="pv-hd"><div class="pv-l"><b>رابط البوابة الموحّد</b><span dir="ltr">${esc(PT_ONE().replace(/^https?:\/\//, ""))}</span></div><div class="pv-a"><button type="button" class="btn" data-ptone>نسخ الرابط</button></div></div>`;
 function vPortal(){
-  const G = S.psign || [], pend = G.filter(g => g.status === "pending").length; const tab = S.f.pvt || (pend ? "sign" : "comms"), A = S.pacc, R = S.creps, nw = R.filter(r => !r.seen_at).length, ready = A.filter(a => a.ready).length;
-  const open = S.reqs.filter(r => r.data?.src === "portal" && !["معتمد", "مرفوض", "مكتمل"].includes(r.status)).length;
+  const G = S.psign || [], pend = G.filter(g => g.status === "pending").length; const tab = S.f.pvt || (pend ? "sign" : "comms"), A = S.pacc, R = S.creps, nw = R.filter(r => !r.seen_at).length;
   const accBy = {}; A.forEach(a => (accBy[a.comm] = accBy[a.comm] || []).push(a));
   const rows = commNames.filter(c => S.portal.some(x => x.comm === c && x.active)).map(c => ({ c, co:S.coords.find(k => k.comm === c && k.phone && k.status !== "سابق"), acc:accBy[c] || [] }))
     .sort((x, y) => (!!y.co - !!x.co) || x.c.localeCompare(y.c, "ar"));
-  const head = `<div class="pv-hd"><div class="pv-l"><b>رابط البوابة الموحّد</b><span dir="ltr">${esc(PT_ONE().replace(/^https?:\/\//, ""))}</span><small>المنسق الجديد يطلب حسابًا بإدخال بياناته وبيانات نائبه، والشيخ أو الخطيب يطلب حسابه بنفسه من زر «أنا شيخ / خطيب»، ويُعتمد هنا. بعدها يدخل كل منهم برقمه المدني ورمزه السري.</small></div><div class="pv-a"><button type="button" class="btn btn-primary" data-ptone>نسخ الرابط</button></div></div>
-  <div class="wq-tiles pv-t">${pend ? `<button type="button" class="wq-tile bad" data-pvt="sign"><b>${pend}</b><span>طلب حساب جديد</span><small>بانتظار موافقتك</small></button>` : ""}<button type="button" class="wq-tile ok" data-pvt="accs"><b>${ready}</b><span>حساب مفعّل</span><small>من ${arCount(rows.filter(r => r.co).length, "منسق", { acc:1 })}</small></button><button type="button" class="wq-tile warn" data-go="inbox"><b>${open}</b><span>طلب مفتوح</span><small>مفتوح في الطلبات الواردة</small></button><button type="button" class="wq-tile${nw ? " bad" : ""}" data-pvt="reps"><b>${nw}</b><span>تقرير جديد</span><small>من ${arCount(R.length, "تقرير", { acc:1 })}</small></button></div>
-  <div class="toolbar"><div class="seg">${[["sign", "طلبات الحسابات", pend], ["comms", "الجاليات", rows.length], ["accs", "الحسابات", A.length], ["reps", "التقارير", R.length], ["ana", "التحليل", ""]].map(([k, l, n]) => `<button type="button" class="${tab === k ? "on" : ""}" data-pvt="${k}">${l} <span class="num">${n}</span></button>`).join("")}</div>${tab === "comms" ? `<input class="f pv-q" id="pv-q" placeholder="ابحث باسم الجالية أو المنسق" autocomplete="off">` : ""}</div>`;
+  const head = `<div class="toolbar pv-bar"><div class="seg">${[["sign", "طلبات الحسابات", pend], ["comms", "الجاليات", rows.length], ["accs", "الحسابات", A.length], ["reps", "التقارير", R.length], ["ana", "التحليل", ""]].map(([k, l, n]) => `<button type="button" class="${tab === k ? "on" : ""}" data-pvt="${k}">${l} <span class="num">${n}</span></button>`).join("")}</div>${tab === "comms" ? `<input class="f pv-q" id="pv-q" placeholder="ابحث باسم الجالية أو المنسق" autocomplete="off">` : ""}</div>`;
   let body = "";
   if (tab === "comms") body = `<div class="pv-list">${rows.map(({ c, co, acc }) => { const on = acc.filter(a => a.ready).length;
     return `<div class="pv-r" data-k="${esc((c + " " + (co?.name || "")).toLowerCase())}"><div class="pv-n"><b>${esc(c)}</b><span>${co ? `${esc(co.name)} · <span dir="ltr">${esc(co.phone)}</span>` : "لا يوجد منسق برقم"}</span></div>

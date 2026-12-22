@@ -250,7 +250,7 @@ render = function(){ if (S.view !== "myinbox" && S.view !== "oblig") return _ren
   $("#title").textContent = TITLES[S.view]; const aa = $("#add-act"); if (aa) aa.hidden = true;
   $("#view").innerHTML = S.view === "myinbox" ? vMyInbox() : vOblig(); if (typeof afterRender === "function") afterRender(S.view); };
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender231) */
-hookOn("afterRender:pre", function(v){ ibNav(); }, "add231:ar1:pre"), hookOn("afterRender:chain", function(v){ if(S.me && S.reqLoadedScope===reqAccountScope())ibPrivateEnsure(); obEnsure(); ibBadges(); }, "add231:ar1");
+hookOn("afterRender:pre", function(v){ ibNav(); }, "add231:ar1:pre"), hookOn("afterRender:chain", function(v){ if (S.me && S.reqLoadedScope === reqAccountScope()) ibBadge("inbox", rq5Cnt("act"), "طلبات لم يُتخذ فيها إجراء"); if(S.me && S.reqLoadedScope===reqAccountScope())ibPrivateEnsure(); obEnsure(); ibBadges(); }, "add231:ar1");
 hookOn("palAll", A0 => { const A = A0.filter(x => !(x.g === "الصفحات" && ["صندوق عملي", "الالتزامات والاستحقاقات"].includes(x.t))); /* بدل المدخل التلقائي من القائمة: وصف وكلمات بحث */
   A.unshift({ g:"الصفحات", t:"صندوق عملي", s:"كل ما ينتظرك مرتبًا بالأولوية", ic:"i-inbox", run:() => go("myinbox"), txt:"صندوق عملي المطلوب مني مهامي ينتظرني وارد اجراء إجراء" },
     { g:"الصفحات", t:"الالتزامات والاستحقاقات", s:"المتأخر وهذا الأسبوع وهذا الشهر", ic:"i-hourglass", run:() => go("oblig"), txt:"التزامات استحقاقات مواعيد متأخر انتهاء تصاريح مكافآت مهلة" });

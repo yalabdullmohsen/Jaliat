@@ -32,10 +32,10 @@ const seed = () => { const D = window.__DB, at = new Date().toISOString(), d0 = 
     await p.fill("#rqq", ""); await T(500);
     await p.evaluate(() => reqForm("n1")); await T(600); ok(await p.$("#rq-pms"), `${w}: لا خانة إرفاق تصريح`);
     if (await p.$("#rq-pms")) { await p.selectOption("#rq-pms", "p1"); await p.click("[data-rqpma]"); await T(); ok(await p.$('[data-rqpmo="p1"]'), `${w}: التصريح لم يُرفق`); await p.$eval(".rq-pm", e => e.scrollIntoView({ block:"center" })); await shot("permit"); ok(await p.evaluate(() => permitReq(S.permits[0])?.no) === 30, `${w}: التصريح لا يدل على طلبه`); }
-    await p.evaluate(() => { closeDrawer(); S.f.pvt = "inbox"; return paLoad().then(() => go("portal")); }); await T(700); await shot("portal");
-    ok(await p.$$eval('[data-pvt="sent"]', L => L.length === 1 && !!L[0].closest(".seg")), `${w}: تبويب «المؤكدة» خارج شريط التبويبات`);
+    await p.evaluate(() => { closeDrawer(); S.f.pvt = "inbox"; return paLoad().then(() => go("portal")); }); await T(700); await p.click("[data-pvt=inbox]"); await T(700); await shot("portal");
+    ok(await p.$$eval('[data-pvt="sent"]', L => L.length === 1 && !!L[0].closest(".pv-tabs")), `${w}: تبويب «المؤكدة» خارج شريط التبويبات`);
     ok(await p.$$eval(".pin-r", L => L.every(c => { const R = c.getBoundingClientRect(); return [...c.querySelectorAll("*")].every(e => { const r = e.getBoundingClientRect(); return !r.width || (r.left >= R.left - 1 && r.right <= R.right + 1); }); })), `${w}: صف البوابة يخرج عن إطاره`);
-    ok(await p.$$eval(".pin-r", L => L.length) === 1, `${w}: طلب ينتظر الموافقة معدود على الموظف`);
+    ok(await p.$$eval(".pin-r", L => L.length) === 1, `${w}: طلب ينتظر الموافقة معدود على الموظف: ${await p.$$eval(".pin-r", L => L.map(x => x.dataset.pin + x.innerText.slice(0, 60)).join(" || "))}`);
     await p.evaluate(() => go("sermrec")); await T(900); ok(await p.$('[data-rddel="r1"]'), `${w}: لا زر حذف`); await shot("rec");
     if (await p.$('[data-rddel="r1"]')) { await p.click('[data-rddel="r1"]'); await T(); await p.click("[data-rdsend]"); await T(); ok(await p.$("#rd-r"), `${w}: قُبل بلا سبب`); await p.fill("#rd-r", "تسجيل تجريبي"); await p.click("[data-rdsend]"); await T(600);
       ok(await p.$(".rd-w") && !(await p.$("[data-rdok]")), `${w}: الموظف يرى زر الاعتماد أو لا شارة انتظار`);

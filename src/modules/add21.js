@@ -1,6 +1,6 @@
 /* ================= v21: clean, grouped notification centre + a refresh button on every device ================= */
 const NKIND = [ // [prefix, icon, colour var, label]
-  ["request", "i-inbox", "--t1", "طلب"], ["task", "i-list", "--t2", "مهمة"], ["question", "i-chat", "--t3", "سؤال"], ["q_", "i-chat", "--t3", "سؤال"],
+  ["request", "i-req", "--t1", "طلب"], ["task", "i-list", "--t2", "مهمة"], ["question", "i-chat", "--t3", "سؤال"], ["q_", "i-chat", "--t3", "سؤال"],
   ["booking", "i-hall", "--gold", "حجز"], ["doc", "i-doc", "--warn", "موافقة"], ["permit", "i-qr", "--ok", "تصريح"], ["sermon", "i-mic", "--gold", "خطبة"],
   ["mention", "i-chat", "--t1", "إشارة"], ["comment", "i-chat", "--t1", "تعليق"], ["act", "i-cal", "--primary", "نشاط"], ["note", "i-note", "--muted", "ملاحظة"], ["wa", "i-wa", "--ok", "واتساب"]];
 const nKind = k => NKIND.find(([p]) => String(k || "").startsWith(p)) || ["", "i-bell", "--primary", "تنبيه"];

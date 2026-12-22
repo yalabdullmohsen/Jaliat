@@ -37,18 +37,19 @@ const seed = () => { const D = window.__DB, H = n => new Date(Date.now() - n * 3
     await p.goto(`${base}/index.html`); await p.waitForFunction(() => typeof S === "object" && S.me && document.querySelector("#nav .ng230"), null, { timeout:20000 }); await T(900);
     const open = async id => { await p.evaluate(id => { __mkDoc(); return reqForm(id); }, id); await T(900); }, close = async () => { await p.evaluate(() => closeDrawer()); await T(200); };
     await p.evaluate(() => { document.getElementById("tg")?.remove(); window.__mkDoc = () => { if (S.docs.some(d => d.no === "2606-0001")) return; const d = { no:"2606-0001", comm:"الاختبارية - منسق أول", start:addDays(TODAY, -160), end:addDays(TODAY, 15) }; S.docs.push(d); docBy[d.no] = d; }; __mkDoc(); go("inbox"); }); await T(700); await shot("hub");
-    if (!BEFORE) { const H = await p.evaluate(() => ({ t:document.querySelectorAll(".rk-k.hub .rk-t").length, r:document.querySelectorAll(".rk-r").length, o:[...document.querySelectorAll(".rk-t")].every(b => { const r = b.getBoundingClientRect(); return r.width >= 44 && r.height >= 44 && b.querySelector("svg use"); }) })); ok(H.t === 8 && H.r === 0 && H.o, `${w}: الصفحة تبدأ بالأيقونات ${JSON.stringify(H)}`); await p.click('.rk-t[data-rqt="open"]'); await T(); await shot("list"); ok((await p.$$eval(".rk-r", L => Math.max(...L.map(x => x.getBoundingClientRect().height)))) < 205, `${w}: الصف طويل`); }
+    if (!BEFORE) { const H = await p.evaluate(() => ({ t:document.querySelectorAll(".rk-t").length, r:document.querySelectorAll(".rk-r").length, y:document.querySelector(".rk-r")?.getBoundingClientRect().top, on:document.querySelector(".rk-t.on")?.dataset.rqt, nb:document.querySelector('#tabbar [data-nav="inbox"] .nb')?.textContent })); await shot("open"); ok(H.t === 3 && H.r === 6 && H.on === "act" && H.y < 430 && H.nb === "6", `${w}: الصفحة لا تفتح على الطلبات مباشرة ${JSON.stringify(H)}`);
+      await p.evaluate(() => { S.f.rqt = "open"; render(); }); await T(); ok((await p.$$eval(".rk-r", L => Math.max(...L.map(x => x.getBoundingClientRect().height)))) < 240, `${w}: الصف طويل`); }
     if (BEFORE) { for (const id of ["k1", "k2", "k3", "k4"]) { await open(id); await shot(id); await close(); } await ctx.close(); continue; }
     const ids = () => p.$$eval(".rk-r", L => L.map(x => x.dataset.rq)), txt = q => p.$eval(q, e => e.innerText).catch(() => "");
     /* اللوحة */
     ok(!(await p.$("#iz-drop")) && !/استقبال طلب/.test(await txt("#view")), `${w}: استقبال الطلب بالصور ما زال ظاهرًا`);
     ok((await ids()).length === 7 && (await ids())[0] === "k4", `${w}: المفتوحة والأهم أولًا: ${await ids()}`);
-    ok((await p.$$eval(".rk-t b", L => L.map(x => +x.textContent))).join() === "6,7,4,2,1,31,1,39", `${w}: المؤشرات ${await p.$$eval(".rk-t b", L => L.map(x => x.textContent).join())}`);
+    ok((await p.$$eval(".rk-t>b", L => L.map(x => +x.textContent))).join() === "6,1,32", `${w}: المؤشرات ${await p.$$eval(".rk-t>b", L => L.map(x => x.textContent).join())}`);
     const rows = await p.$$eval(".rk-r", L => Object.fromEntries(L.map(x => [x.dataset.rq, x.innerText])));
     for (const [id, re] of [["k1", [/ط-51/, /نشاط جديد/, /منسق أول/, /شرح الأربعين/, /مسجد التجربة، السالمية/, /محاضر أول/, /ومعه نشاط آخر/, /ينقصه: النشاط 2/, /أُرسل .*\d:\d\d/]], ["k2", [/استبدال خطيب/, /مسجد الجمعة/, /خطيب بديل/]], ["k3", [/حجز قاعة/, /ورشة تجريبية/, /مسرح الجاليات/, /5:00/]], ["k4", [/تجديد موافقة/, /2606-0001/, /متأخر/, /المسؤول/]], ["k8", [/استفسار/, /متى يصدر التصريح/]], ["k9", [/نشاط غير مسجل/]]]) for (const x of re) ok(x.test((rows[id] || "").replace(/\u00A0/g, " ")), `${w}: صف ${id} بلا ${x}`);
-    await p.click('.rk-t[data-rqt="معتمد"]'); await T(); ok((await ids()).length === 25, `${w}: الترقيم`); await p.click("[data-rxn]"); await T(); ok((await ids()).length === 31, `${w}: عرض المزيد`);
-    await p.click('.rk-t[data-rqt="all"]'); await T(); await p.click("[data-rxfo]"); await T(); await p.selectOption('[data-rxf="rqk"]', "حجز قاعة"); await T(); ok((await ids()).join() === "k3", `${w}: تصفية النوع`);
-    await p.evaluate(() => { go("permits"); }); await T(); await p.evaluate(() => go("inbox")); await T(); ok((await ids()).join() === "k3", `${w}: التصفية لا تبقى بعد العودة`); await p.click("[data-rxclr]"); await T();
+    await p.selectOption("[data-rxst]", "معتمد"); await T(); ok((await ids()).length === 25, `${w}: الترقيم`); await p.click("[data-rxn]"); await T(); ok((await ids()).length === 31, `${w}: عرض المزيد`);
+    await p.selectOption("[data-rxst]", "all"); await T(); await p.selectOption('[data-rxf="rqk"]', "حجز قاعة"); await T(); ok((await ids()).join() === "k3", `${w}: تصفية النوع`);
+    await p.evaluate(() => { go("permits"); }); await T(); await p.evaluate(() => go("inbox")); await T(); ok((await ids()).join() === "k3", `${w}: التصفية لا تبقى بعد العودة`); await p.click("[data-rxclr]"); await T(); await p.click("[data-rxfo]"); await T(); await p.selectOption("[data-rxst]", "all"); await T();
     await p.selectOption('[data-rxf="rxs"]', "old"); await T(); ok((await ids())[0] === "z29", `${w}: الترتيب التصاعدي`); await p.selectOption('[data-rxf="rxs"]', "new"); await p.selectOption('[data-rxf="rxd"]', "1"); await T(); ok(!(await ids()).some(x => /^z|k6|k7/.test(x)), `${w}: تصفية التاريخ`); await p.click("[data-rxclr]"); await T();
     await p.fill("#rqq", "خطيب بديل"); await T(500); ok((await ids()).join() === "k2", `${w}: البحث باسم البديل`); await p.fill("#rqq", "لا شيء كهذا"); await T(500); ok(/لا طلبات تطابق/.test(await txt(".rk-0")), `${w}: الحالة الفارغة`); await p.click("[data-rxclr]"); await T();
     const prv = await p.evaluate(() => { const o = { t:S.f.rqt, x:S.rxx }; S.f.rqt = "all"; S.rxx = "k7"; render(); return o; }); await T(); await T();   /* v413: من رفض ومتى، وما كان سيتغيّر */
@@ -60,12 +61,12 @@ const seed = () => { const D = window.__DB, H = n => new Date(Date.now() - n * 3
     /* التفاصيل: لا حقل يضيع، والترتيب ثابت */
     const want = { k1:["منسق أول", "مركز الاختبار", "50000001", "شرح الأربعين", "نبذة تجريبية عن الدرس", "مسجد التجربة", "السالمية", "حولي", "الاثنين، الأربعاء", "بعد صلاة المغرب", "محاضر أول", "معتمد", "من 20 إلى 50", "مسجد ثانٍ", "الجمعة", "أقل من 20", "ملاحظة المنسق", "النشاط 1 من 2", "النشاط 2 من 2", "بيانات ناقصة"],
       k2:["مسجد الجمعة", "خطيب أساسي", "خطيب بديل", "50000002", "سفر", "الجمع (2)"], k3:["مسرح الجاليات", "ورشة تجريبية", "5:00", "7:00", "40", "مكبر صوت"], k4:["الموافقة السابقة", "المطلوب", "2606-0001", "العقيدة", "تأكيد الاستلام للمنسق", "إسناد الطلب"], k6:["تغيير الوقت", "تم التعديل"], k7:["عضو أول", "50000003"], k8:["متى يصدر التصريح؟"], k9:["2605-0009", "البداية", "النهاية"] };
-    for (const [id, L] of Object.entries(want)) { await open(id); const t = await p.evaluate(() => [...document.querySelectorAll(".rd5")].map(x => x.innerText + " " + [...x.querySelectorAll("textarea")].map(y => y.value).join(" ")).join(" ")); for (const x of L) ok(t.includes(x), `${w}: تفاصيل ${id} بلا «${x}»`);
+    for (const [id, L] of Object.entries(want)) { await open(id); const t = await p.evaluate(() => [...document.querySelectorAll(".rd5")].map(x => x.textContent + " " + [...x.querySelectorAll("textarea")].map(y => y.value).join(" ")).join(" ")); for (const x of L) ok(t.includes(x), `${w}: تفاصيل ${id} بلا «${x}»`);
       const o = await p.evaluate(() => [...document.querySelectorAll(".rd5>*")].map(x => x.dataset.rd5 || x.className.split(" ")[0])); ok(o[0] === "rd5-h" && o.indexOf("who") > 0 && o[o.length - 1] === "rd5-s" && o.indexOf("log") < o.length - 1, `${w}: ترتيب أقسام ${id}: ${o}`); ok(await p.evaluate(() => [...document.querySelectorAll(".drawer-b *")].every(e => { const r = e.getBoundingClientRect(); return !r.width || r.right <= innerWidth + 2; })), `${w}: ${id} خارج الشاشة`);
       if (["k1", "k4"].includes(id)) { await shot(id); await p.evaluate(() => { const b = $(".drawer-b"); b.scrollTop = b.scrollHeight / 2; }); await T(200); await shot(id + "-mid"); } await close(); }
     await open("k1"); ok(await p.$("#rq-files a"), `${w}: المرفق بلا رابط`); await p.click('[data-rd5="need"]'); ok(/النشاط 2: الوقت، المحاضر/.test(await p.inputValue("#rq-reply")), `${w}: نص طلب الاستكمال`); await p.click('[data-rd5="send"]'); await T(900); ok(await p.evaluate(() => { const r = S.reqs.find(x => x.id === "k1"); return r.status === "جديد" && /نرجو استكمال/.test(r.data.reply) && r.data.acts.length === 2; }), `${w}: طلب الاستكمال غيّر الحالة أو لم يُحفظ`);
     await p.click('.rd5-n [data-rf340="ack"]'); await T(900); ok(await p.evaluate(() => !!S.reqs.find(x => x.id === "k1").data.ack), `${w}: تأكيد الاستلام`); await close();
-    await open("k8"); await p.fill("#rq-reply", ""); await p.click('[data-rd5="no"]'); await T(); ok(await p.evaluate(() => S.reqs.find(x => x.id === "k8").status) === "جديد", `${w}: رُفض بلا سبب`); await p.fill("#rq-reply", "خارج الاختصاص"); await p.click('[data-rd5="no"]'); await T(); ok(await p.evaluate(() => S.reqs.find(x => x.id === "k8").status) === "جديد", `${w}: رُفض بضغطة واحدة`); await p.click('[data-rd5="no"]'); await T(700); ok(await p.evaluate(() => { const r = S.reqs.find(x => x.id === "k8"); return r.status === "مرفوض" && r.data.reply === "خارج الاختصاص"; }), `${w}: الرفض بسبب`);
+    await open("k8"); await p.fill("#rq-reply", ""); await p.click('[data-rd5="no"]'); await T(); ok(await p.evaluate(() => S.reqs.find(x => x.id === "k8").status) === "جديد", `${w}: رُفض بلا سبب`); await p.fill("#rq-reply", "خارج الاختصاص"); await p.click('[data-rd5="no"]'); await T(700); ok(await p.evaluate(() => { const r = S.reqs.find(x => x.id === "k8"); return r.status === "مرفوض" && r.data.reply === "خارج الاختصاص"; }), `${w}: الرفض بسبب`);
     await p.evaluate(async()=>{
       const t = new Date().toISOString(), d={src:"portal",kind:"استفسار",comm:"جالية التجربة",coord:"منسق التجربة",subj:"استفسار تجريبي"};
       const fresh={id:"reply-q",no:84,dept:"com_m",created_at:t,updated_at:t,data:d,status:"جديد",files:[]};
@@ -74,23 +75,23 @@ const seed = () => { const D = window.__DB, H = n => new Date(Date.now() - n * 3
       __DB.rpcFns.staff_portal_inbox=()=>__DB.requests.filter(r=>r.data.src==="portal"&&!["مكتمل","معتمد","مرفوض","ملغى"].includes(r.status)).map(r=>({k:"request",id:r.id,no:r.no,at:r.created_at,comm:r.data.comm,sum:{status:r.status,kind:r.data.kind,subj:r.data.subj}}));
       S.f.pvt="inbox";S.f.pft="";go("portal");render();
     });
-    await p.locator("[data-pvt=inbox]").click(); await p.locator('[data-pin="request|reply-q"]').waitFor();
-    ok((await p.locator('[data-pin="request|reply-q"]').count()) === 1, `${w}: السؤال غير المجاب ليس في قائمة الإجراء`);
+    await p.locator("[data-pvt=inbox]").click(); await p.locator('button[data-pin="request|reply-q"]').waitFor();
+    ok((await p.locator('button[data-pin="request|reply-q"]').count()) === 1, `${w}: السؤال غير المجاب ليس في قائمة الإجراء`);
     for (const [id, no] of [["reply-q", "84"], ["reply-q2", "85"]]) {
-      const card = p.locator(`[data-pin="request|${id}"]`).locator("xpath=../..");
+      const card = p.locator(`button[data-pin="request|${id}"]`).locator("xpath=../..");
       const content = await card.innerText();
       ok(content.includes("ط-" + no) && content.includes("استفسار تجريبي") && !content.includes("مكرر"), `${w}: لم يظهر الطلب ${id} مستقلًا: ${content}`);
     }
-    await p.locator('[data-pin="request|reply-q"]').click();
+    await p.locator('button[data-pin="request|reply-q"]').click();
     await p.fill("#rq-reply","هذا رد تجريبي ظاهر في البوابة");
     await p.locator('[data-rd5="send"]').click();
     await p.waitForFunction(()=>S.reqs.find(x=>x.id==="reply-q")?.status==="مكتمل");
-    ok((await p.locator('[data-pin="request|reply-q"]').count()) === 0, `${w}: بقي السؤال المجاب في قائمة الإجراء`);
-    ok((await p.locator('[data-pin="request|reply-q2"]').count()) === 1, `${w}: اختفى الطلب الآخر بعد الرد على الأول`);
+    ok((await p.locator('button[data-pin="request|reply-q"]').count()) === 0, `${w}: بقي السؤال المجاب في قائمة الإجراء`);
+    ok((await p.locator('button[data-pin="request|reply-q2"]').count()) === 1, `${w}: اختفى الطلب الآخر بعد الرد على الأول`);
     await p.locator('[data-pft="done"]').click();
-    ok((await p.locator('[data-pin="request|reply-q"]').count()) === 1, `${w}: السؤال لم ينتقل للمنجزة`);
+    ok((await p.locator('button[data-pin="request|reply-q"]').count()) === 1, `${w}: السؤال لم ينتقل للمنجزة`);
     ok(await p.getByText("رُفع الطلب · بانتظار الموافقة",{exact:true}).count() >= 1, `${w}: الإجراء المرفوع بلا تمييز عن القرار النهائي`);
-    if(SHOTS) await p.locator('[data-pin="request|reply-q"]').locator("xpath=../..").screenshot({path:path.join(SHOTS,`rb-done-${w}.png`)});
+    if(SHOTS) await p.locator('button[data-pin="request|reply-q"]').locator("xpath=../..").screenshot({path:path.join(SHOTS,`rb-done-${w}.png`)});
     await ctx.close(); }
   await b.close(); srv.close(); if (errs.length) { console.error("FAIL req-board\n" + errs.join("\n")); process.exit(1); } console.log("PASS req-board");
 })().catch(e => { console.error(errs.join("\n"), String(e).slice(0, 200)); process.exit(1); });

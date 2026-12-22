@@ -19,7 +19,6 @@
 .sg-log{border-top:1px solid var(--line);padding-top:8px}.sg-log summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600}.sg-log ol{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:12px}.sg-log li{display:grid;gap:4px}
 .sg-plan,.rqp{display:grid;gap:12px}.rqp:empty{display:none}.sg-plan:empty{display:none}.sg-act{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}.sg-l{font-weight:600}.sg-act .f{width:100%}.sg-b{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sg-b .btn,.sg-tell{min-height:48px;justify-content:center;width:100%}
 .sg-q{display:flex;flex-wrap:wrap;gap:8px}.sg-q .chip{min-height:40px;padding:0 14px;border:1px solid var(--line);cursor:pointer;font:inherit}
-@media (max-width:900px){body.sg-on .pv-hd,body.sg-on .pvx{display:none}}
 @media (min-width:901px){.sg-list,.sg-tabs{max-width:820px}}
 /* v405: متابعة الرقم السري والإبلاغ */
 .pf-t{white-space:nowrap}
