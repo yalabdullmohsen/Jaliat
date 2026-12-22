@@ -91,9 +91,16 @@ const rpcs = {
   permit_assets_get: () => ["admin", "editor"].includes(me()?.role) && deptOk("com_m") ? (D.settings || []).find(s => s.key === "permit_assets")?.value || {} : err("التوقيع والختم لمن يصدر التصاريح فقط"),
   profile_names: () => D.profiles.map(p => ({ id: p.id, name: p.name || p.username, active: p.active })),
 };
+/* بوابة الاعتماد الرسمي الواحد (docs/migrations/2026-12-20_01_injaz_one_official_approval.sql): مدير النظام أو رئيس القسم المعيّن في قسمه.
+   افتراضية فقط: D.rpcFns في سكربت الاختبار تتقدم عليها. */
+const approverRole = () => { const m = me(), d = sec(); return !m?.active || !deptOk(d) ? null : m.role === "admin" && m.username === "yousef" ? "system_admin" : m.username === "fayez" && m.dept === d && ["admin", "editor"].includes(m.role) ? "section_head" : null; };
+const defaults = {
+  injaz_approval_policy: () => !me() || !deptOk(sec()) ? err("اختر قسمًا متاحًا لحسابك.") : { dept: sec(), required: true, can_approve: !!approverRole(), approver_role: approverRole(), head_available: D.profiles.some(p => p.username === "fayez" && p.dept === sec() && p.active) },
+  reward_can_approve: a => sec() === "com_m" && !!approverRole() && (!a.p_month || a.p_month < now().slice(0, 7) && !(D.reward_approvals || []).some(r => r.month === a.p_month)),
+};
 const client = {
   /* rpc قابل للسلسلة (order/range) كما في supabase-js، وD.rpcFns لتقليد دوال إضافية من سكربت الاختبار */
-  from, rpc: (n, a) => { D.calls.push(["rpc", n, a]); const r = rpcs[n] || (D.rpcFns && D.rpcFns[n]); let f = 0, t = 1e9;
+  from, rpc: (n, a) => { D.calls.push(["rpc", n, a]); const r = rpcs[n] || (D.rpcFns && D.rpcFns[n]) || defaults[n]; let f = 0, t = 1e9;
     const run = () => { if (D.failAll && n !== "my_perms") return { data: null, error: { message: "خطأ خادم اصطناعي", code: "500" } }; if (!r) return { data: null, error: null }; const v = r(a || {}); return v && v.message ? { data: null, error: v } : { data: Array.isArray(v) ? v.slice(f, Math.min(t + 1, f + (D.maxRows || 1000))) : v, error: null, count: Array.isArray(v) ? v.length + (D.inflateCount || 0) : null }; };
     const b = { order() { return b; }, range(x, y) { f = x; t = y; return b; }, then(ok, no) { return Promise.resolve().then(run).then(ok, no); }, catch(no) { return b.then(x => x, no); } }; return b; },
   auth: { getSession: async () => ({ data: { session: uid ? { user: { id: uid }, access_token: "t" } : null } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signOut: async () => ({}), getUser: async () => ({ data: { user: { id: uid } } }), signInWithPassword: async () => ({ data: {}, error: null }), refreshSession: async () => ({ data: {}, error: null }) },

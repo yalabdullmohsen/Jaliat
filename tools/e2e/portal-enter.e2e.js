@@ -41,14 +41,21 @@ const ME = { ok: true, comm: "الهندية", dept: "com_m", me: { name: "من�
   await back();
   await btn("منسق جالية");
   const regOpen = await p.locator("#rg-c").isVisible().catch(() => false);
-  if (regOpen) { await p.fill("#rg-c", "299999999999"); await p.fill("#rg-p", "51234567"); await p.fill("#rg-k", "4829"); await p.fill("#rg-k2", "4829");
+  if (regOpen) { await p.fill("#rg-c", "299999999999"); await p.fill("#rg-p", "10000001"); await p.fill("#rg-k", "4829"); await p.fill("#rg-k2", "4829");
     await p.locator("#rg-k2").press("Enter"); await p.waitForTimeout(800); }
   // حالة جهاز مشترك: الجلسة المحفوظة تخص مسجّلًا، ثم يدخل المنسق بحسابه.
   testSavedRecorder = true;
   await p.evaluate(t => { localStorage.setItem("pc-s", t); localStorage.removeItem("pc-I"); }, recToken);
   await p.goto(`${base}/portal.html`);
   const resume = p.getByRole("button", {name:"متابعة بحساب التسجيل"});
-  await resume.waitFor({timeout:10000});
+  // 21/12/2026: شاشة الدخول عامة أولًا، وحساب التسجيل المحفوظ خيار مطوي بلا اسم صاحبه
+  const saved = p.locator("details.saved-recorder");
+  await saved.waitFor({timeout:10000});
+  if (!(await p.locator("#lc").isVisible())) errs.push("شاشة الدخول لا تظهر مع جلسة تسجيل محفوظة");
+  if (await resume.isVisible()) errs.push("خيار حساب التسجيل غير مطوي");
+  if (/مسجل تجريبي/.test(await p.locator("body").innerText())) errs.push("ظهر اسم صاحب التسجيل في شاشة الدخول العامة");
+  await saved.locator("summary").click();
+  await resume.waitFor({timeout:5000});
   if (await p.locator("[data-rec]").count() || await p.locator("#pc-switch").isVisible()) errs.push("فتحت جلسة التسجيل دون موافقة");
   if (process.env.SHOTS) await p.screenshot({path:process.env.SHOTS+"/account-choice.png"});
   await resume.click();

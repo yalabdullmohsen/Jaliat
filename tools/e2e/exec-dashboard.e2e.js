@@ -16,9 +16,8 @@ fs.mkdirSync(OUT, { recursive: true });
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: mobile ? 2 : 1, locale: "ar-KW", serviceWorkers: "block" });
     await ctx.addInitScript(u => { localStorage.setItem("uid", u); }, uid);
     await ctx.addInitScript({ path: path.join(__dirname, "seed.js") });
-    await ctx.route(u => !/^http:\/\/127\.0\.0\.1/.test(u.href), rt => /supabase-js|supabase\.js/.test(rt.request().url())
-      ? rt.fulfill({ status: 200, contentType: "text/javascript", body: fs.readFileSync(path.join(__dirname, "fake.js"), "utf8") })
-      : rt.fulfill({ status: 200, contentType: "text/plain", body: "" }));
+    await ctx.addInitScript({ path: path.join(__dirname, "fake.js") });   // مكتبة supabase تُخدم من الموقع نفسه (vendor/)، فالعميل الوهمي يُحقن قبل الصفحة
+    await ctx.route(u => !u.href.startsWith(base), rt => rt.fulfill({ status: 200, contentType: "text/plain", body: "" }));
     const p = await ctx.newPage(), errs = [];
     if (process.env.DBG) { p.on("console", m => console.log("con", m.text().slice(0, 150))); p.on("framenavigated", f => console.log("nav", f.url())); p.on("pageerror", e => console.log("PE", e.message)); }
     p.on("pageerror", e => errs.push(e.message));

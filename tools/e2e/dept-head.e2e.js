@@ -12,7 +12,7 @@ fs.mkdirSync(OUT, { recursive: true });
 function b10(missing){
   const D = window.__DB, uid = () => localStorage.getItem("uid"), me = () => D.profiles.find(p => p.id === uid());
   const P = (id, username, name, role, dept, active, title) => ({ id, username, name, role, dept, active, title: title || "", can_permit: false, created_at: "2026-01-01T00:00:00Z" });
-  D.profiles.push(P("u6", "fayez", "فايز رزقان الرشيدي", "admin", "com_m", true, "رئيس القسم"), P("u7", "emp_a", "عبدالله المحرر", "editor", "com_m", true, "منسق الجاليات"),
+  D.profiles.push(P("u6", "fayez", "رئيس قسم تجريبي", "admin", "com_m", true, "رئيس القسم"), P("u7", "emp_a", "عبدالله المحرر", "editor", "com_m", true, "منسق الجاليات"),
     P("u8", "emp_v", "سالم المشاهد", "viewer", "com_m", true, "متابعة"), P("u9", "emp_off", "موظف موقوف", "editor", "com_m", false, ""));
   const iso = d => new Date(Date.now() + d * 864e5).toISOString();
   D.perms = { comms_coords: ["u5"], kh_delete: ["u5"], iban_view: ["u6", "u7"], iban_edit: ["u6"], fin_export: ["u6"], reward_amount_view: ["u6"], reward_approve: [] };
@@ -112,9 +112,9 @@ function b10(missing){
   const b = await chromium.launch(), fail = [], seed = fs.readFileSync(path.join(__dirname, "seed.js"), "utf8"), fake = fs.readFileSync(path.join(__dirname, "fake.js"), "utf8");
   const open = async (w, h, uid, mobile, missing) => {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: mobile ? 2 : 1, locale: "ar-KW", serviceWorkers: "block" });
-    const boot = `localStorage.setItem("uid", ${JSON.stringify(uid)});\n${seed}\n(${b10.toString()})(${!!missing});\n${fake}`;
-    await ctx.route(u => !/^http:\/\/127\.0\.0\.1/.test(u.href), rt => /supabase-js|supabase\.js/.test(rt.request().url())
-      ? rt.fulfill({ status: 200, contentType: "text/javascript", body: boot }) : rt.fulfill({ status: 200, contentType: "text/plain", body: "" }));
+    /* مكتبة supabase تُخدم من الموقع نفسه (vendor/)، فالعميل الوهمي يُحقن قبل الصفحة لا بديلًا عن رابط CDN */
+    await ctx.addInitScript(`localStorage.setItem("uid", ${JSON.stringify(uid)});\n${seed}\n(${b10.toString()})(${!!missing});\n${fake}`);
+    await ctx.route(u => !u.href.startsWith(base), rt => rt.fulfill({ status: 200, contentType: "text/plain", body: "" }));
     const p = await ctx.newPage(), errs = [];
     p.on("pageerror", e => errs.push(e.message)); if (process.env.DBG) p.on("console", m => console.log("con", m.text().slice(0, 200)));
     await p.goto(`${base}/index.html`, { waitUntil: "commit" });
@@ -194,7 +194,7 @@ function b10(missing){
   { const { ctx, p, errs } = await open(1440, 900, "u1", false), T = "المدير العام";
     if (!(await p.locator('#nav [data-nav="deptperm"]').count())) fail.push(`${T}: لا مدخل`);
     await gov(p, "deptperm"); if (!/مدير الإدارة العامة · قسم العرض/.test(await p.locator(".dh-sum").innerText())) fail.push(`${T}: الصفة`);
-    await p.locator(".dh-st", { hasText: "فايز رزقان الرشيدي" }).click(); await p.waitForTimeout(400);
+    await p.locator(".dh-st", { hasText: "رئيس قسم تجريبي" }).click(); await p.waitForTimeout(400);
     if (await p.locator('.ui-switch[data-k="comms_edit"]').isDisabled()) fail.push(`${T}: لا يدير حساب مدير القسم`);
     if (!(await p.locator('.ui-switch[data-k="reward_approve"]').isDisabled())) fail.push(`${T}: المفتاح المالي غير مقفل`);
     await shot(p, "perm-1440-director"); if (errs.length) fail.push(`${T}: أخطاء JS: ` + errs.join(" | ")); await ctx.close(); }

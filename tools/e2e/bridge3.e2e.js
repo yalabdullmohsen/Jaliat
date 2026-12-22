@@ -6,7 +6,9 @@
 // 4) 3.0.1: منبّه الجدولة، فتح وثيقة من الخلفية، وجولة مجدولة كاملة: سؤال صفحة «إنجاز» عن الجلسة ← wq_sync_now ← الالتقاط بعقد B15 ←
 //    قراءة الوارد بلا مرفقات ← watheqa-ingest برقم الطلب ← طابور المرفقات (wq_att_claim) ← رفع المجتاز للفحص ← wq_att_report، ولا رمز في التخزين.
 // التشغيل: node tools/e2e/bridge3.e2e.js
-const path = require("node:path"), fs = require("node:fs"), os = require("node:os");
+// الشبكة: كل مضيف يُحوَّل في المتصفح نفسه إلى خادم HTTPS محلي (host-resolver-rules). اعتراض Playwright وحده لا يكفي: اللسان الذي تنشئه
+// الإضافة (chrome.tabs.create) وطلبات خلفيتها تبدأ قبل أن يرتبط بها، فكانت تخرج إلى الموقع الحقيقي وتفشل صفحة الكتاب بلا نموذج.
+const path = require("node:path"), fs = require("node:fs"), os = require("node:os"), https = require("node:https"), { execFileSync } = require("node:child_process");
 const { chromium } = require(process.env.PW || "/opt/npm-tools/node_modules/playwright");
 const ROOT = path.join(__dirname, "..", ".."), EXT = path.join(ROOT, "bridge");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/json", ".woff2": "font/woff2" };
@@ -27,27 +29,45 @@ const VIEW777 = `<!doctype html><html><body><div class="letter-sheet"><div class
 const PDFB = Buffer.from("%PDF-1.7\n1 0 obj\n<<>>\nendobj\n%%EOF\n");
 const VIEW = `<!doctype html><html lang="ar" dir="rtl"><body><div class="letter-sheet">بشأن اختبار الجسر 3.0</div></body></html>`;
 (async () => {
-  const errs = [], ok = [], views = [], opened = [];
+  const errs = [], ok = [], views = [];
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bridge3-"));
-  const ctx = await chromium.launchPersistentContext(dir, { headless: true, channel: "chromium", locale: "ar", timezoneId: "Asia/Kuwait", viewport: { width: 1440, height: 900 },
-    args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`] });
+  execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-subj", "/CN=localhost", "-keyout", path.join(dir, "k.pem"), "-out", path.join(dir, "c.pem")], { stdio: "ignore" });
+  const HTML = "text/html; charset=utf-8", sbCalls = [], ups = []; let claims = 0;
+  const watheqa = u => {
+    if (u.pathname === "/Documents/Compose") return [200, HTML, COMPOSE];
+    if (u.pathname === "/Inbox") return [200, HTML, INBOX];
+    if (u.pathname === "/Secretaries") return [200, HTML, "<html><body></body></html>"];
+    if (u.pathname === "/Attachments/Download") return [200, "application/octet-stream", PDFB, { "content-disposition": "attachment; filename=\"kashf.pdf\"" }];
+    if (u.pathname === "/Documents/View" && u.searchParams.get("id") === "777") return [200, HTML, VIEW777];
+    if (u.pathname === "/Documents/View") { views.push(u.search); return [200, HTML, VIEW]; }
+    return [404, HTML, ""]; };
+  const injaz = u => { const f = path.join(ROOT, decodeURIComponent(u.pathname).replace(/^\/+/, "") || "index.html");
+    if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return [404, HTML, ""];
+    const b = fs.readFileSync(f); return [200, TYPES[path.extname(f)] || "application/octet-stream", /index\.html$/.test(f) ? String(b).replace(/ integrity="[^"]*"/g, "") : b]; };
+  const supabase = (u, rq, raw) => { const fn = (/\/rpc\/(\w+)$/.exec(u.pathname) || [])[1], J = o => [200, "application/json", JSON.stringify(o)];
+    const body = (() => { try { return JSON.parse(String(raw) || "null"); } catch (_) { return null; } })();
+    if (rq.method === "OPTIONS") return J({});
+    if (fn) { sbCalls.push([fn, body, rq.headers.authorization]);
+      if (fn === "wq_sync_now") return J({ id: 61, status: "pending" });
+      if (fn === "wq_sync_claim_me") return J({ id: 61, status: "running", claim_device: body.p_device, claim_token: "11111111-2222-3333-4444-555555555555" });
+      if (fn === "wq_att_claim") return J(++claims === 1 ? [{ doc_id: "777" }] : []);
+      if (fn === "wq_att_report") return J(body.p_outcome);
+      return J({}); }
+    if (u.pathname === "/functions/v1/watheqa-ingest") { sbCalls.push(["ingest", body, rq.headers["x-nonce"]]); return J({ ok: true, n: 1 }); }
+    if (u.pathname.startsWith("/storage/v1/object/wq-att/")) { ups.push([u.pathname.split("/wq-att/")[1], rq.headers["content-type"], raw.length]); return J({ Key: "wq-att/x" }); }
+    return J({}); };
+  const srv = https.createServer({ key: fs.readFileSync(path.join(dir, "k.pem")), cert: fs.readFileSync(path.join(dir, "c.pem")) }, (rq, rs) => { const parts = []; rq.on("data", c => parts.push(c)); rq.on("end", () => {
+    const u = new URL(rq.url, "https://" + rq.headers.host), other = /\.css$/.test(u.pathname) || u.hostname === "fonts.googleapis.com" ? "text/css" : "text/javascript";
+    const [st, type, body, extra] = u.hostname === "watheqa.awqaf.gov.kw" ? watheqa(u) : u.hostname === "injazkwt.com" ? injaz(u) : u.hostname === "nybuospfwbbtejvjivhd.supabase.co" ? supabase(u, rq, Buffer.concat(parts)) : [200, other, ""];
+    rs.writeHead(st, { "content-type": type, "access-control-allow-origin": "*", "access-control-allow-headers": "*", ...extra }); rs.end(body); }); });
+  await new Promise(r => srv.listen(0, "127.0.0.1", r));
+  const ctx = await chromium.launchPersistentContext(path.join(dir, "profile"), { headless: true, channel: "chromium", locale: "ar", timezoneId: "Asia/Kuwait", viewport: { width: 1440, height: 900 }, ignoreHTTPSErrors: true,
+    args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, `--host-resolver-rules=MAP * 127.0.0.1:${srv.address().port}`, "--no-proxy-server", "--ignore-certificate-errors"] });
   try {
-    await ctx.route(u => u.hostname === "watheqa.awqaf.gov.kw", rt => { const u = new URL(rt.request().url());
-      if (u.pathname === "/Documents/Compose") return rt.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: COMPOSE });
-      if (u.pathname === "/Inbox") return rt.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: INBOX });
-      if (u.pathname === "/Secretaries") return rt.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: "<html><body></body></html>" });
-      if (u.pathname === "/Attachments/Download") return rt.fulfill({ status: 200, contentType: "application/octet-stream", headers: { "content-disposition": "attachment; filename=\"kashf.pdf\"" }, body: PDFB });
-      if (u.pathname === "/Documents/View" && u.searchParams.get("id") === "777") return rt.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: VIEW777 });
-      if (u.pathname === "/Documents/View") { views.push(u.search); return rt.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: VIEW }); }
-      return rt.fulfill({ status: 404, body: "" }); });
-    await ctx.route(u => u.hostname === "injazkwt.com", rt => { const u = new URL(rt.request().url()); const f = path.join(ROOT, decodeURIComponent(u.pathname).replace(/^\/+/, "") || "index.html");
-      if (!f.startsWith(ROOT) || !fs.existsSync(f)) return rt.fulfill({ status: 404, body: "" });
-      const b = fs.readFileSync(f); return rt.fulfill({ status: 200, contentType: TYPES[path.extname(f)] || "application/octet-stream", body: /index\.html$/.test(f) ? String(b).replace(/ integrity="[^"]*"/g, "") : b }); });
-    await ctx.route(u => !["injazkwt.com", "watheqa.awqaf.gov.kw"].includes(u.hostname) && /^https?:$/.test(u.protocol), rt => {
-      const u = rt.request().url(); if (/m365\.cloud\.microsoft|whatsapp/.test(u)) opened.push(u.split("?")[0]);
-      return rt.fulfill({ status: 200, contentType: /\.css(\?|$)|fonts\.googleapis/.test(u) ? "text/css" : "text/javascript", body: "" }); });
     // 1) الإضافة
     let sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent("serviceworker", { timeout: 15000 });
+    // المنبّه يُنشأ بعد تشغيل الخلفية مباشرة وبلا انتظار: يُنتظر وجوده لا لحظة السؤال
+    for (let i = 0; i < 40 && !(await sw.evaluate(() => chrome.alarms.get("wq-sched"))); i++) await new Promise(r => setTimeout(r, 100));
     const info = await sw.evaluate(async () => ({ alarm: (await chrome.alarms.get("wq-sched"))?.periodInMinutes, v: chrome.runtime.getManifest().version, perms: chrome.runtime.getManifest().permissions, hosts: chrome.runtime.getManifest().host_permissions, dnr: typeof chrome.declarativeNetRequest, up: typeof UPCHK }));
     if (info.v !== "3.1.2") errs.push("الإصدار " + info.v); else ok.push("الإضافة حُمّلت في Chromium: 3.1.2");
     if (JSON.stringify(info.perms) !== '["storage","alarms"]' || info.hosts.length !== 2) errs.push("الصلاحيات " + JSON.stringify(info)); else ok.push("الصلاحيات: storage + alarms + watheqa + مشروع Supabase واحد");
@@ -94,37 +114,23 @@ const VIEW = `<!doctype html><html lang="ar" dir="rtl"><body><div class="letter-
 
     // 4) 3.0.1: فتح وثيقة من الخلفية بنقرة رابط في «إنجاز» (لا window.open من الصفحة)
     await p.evaluate(() => { const a = document.createElement("a"); a.id = "e2e-wq"; a.href = "https://watheqa.awqaf.gov.kw/Documents/View?id=880001"; a.target = "_blank"; a.textContent = "وثيقة"; document.body.appendChild(a); });
-    const navs = []; const onReq = r => { if (r.url() === "https://watheqa.awqaf.gov.kw/Documents/View?id=880001" && r.isNavigationRequest()) navs.push(r.frame().page()); }; ctx.on("request", onReq);
     const [wqTab] = await Promise.all([ctx.waitForEvent("page", { timeout: 8000 }).catch(() => null), p.click("#e2e-wq")]);
-    for (let i = 0; i < 20 && !navs.length; i++) await p.waitForTimeout(150); ctx.off("request", onReq);
-    // اللسان الذي تنشئه الإضافة قد يبدأ تحميله قبل أن يربط Playwright اعتراضه (فيظهر chrome-error هنا)؛ المعتبر طلب التنقل نفسه ولسانه
-    if (!wqTab || navs.length !== 1 || navs[0] !== wqTab || !p.url().startsWith("https://injazkwt.com/")) errs.push("فتح وثيقة من الخلفية: " + JSON.stringify({ n: navs.length, same: navs[0] === wqTab, page: p.url() }));
+    await wqTab?.waitForURL("https://watheqa.awqaf.gov.kw/Documents/View?id=880001", { timeout: 8000 }).catch(() => {});
+    const hits = views.filter(v => v === "?id=880001").length, letter = await wqTab?.locator(".letter-sheet").innerText({ timeout: 5000 }).catch(() => ""), opener = await wqTab?.opener();
+    if (!wqTab || hits !== 1 || !letter || opener || !p.url().startsWith("https://injazkwt.com/")) errs.push("فتح وثيقة من الخلفية: " + JSON.stringify({ n: hits, letter, opener: !!opener, url: wqTab?.url(), page: p.url() }));
     else ok.push("رابط وثيقة في «إنجاز» يفتحه الجسر في لسان جديد (chrome.tabs.create)، والصفحة باقية بلا window.open");
     if (wqTab) await wqTab.close();
 
-    // جولة مجدولة كاملة: الخادم مقلَّد على مستوى الشبكة (طلبات الخلفية تُعترض بـ PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS)
-    const sbCalls = [], ups = []; let claims = 0;
-    await ctx.route(u => u.hostname === "nybuospfwbbtejvjivhd.supabase.co", async rt => { const rq = rt.request(), u = new URL(rq.url()), fn = (/\/rpc\/(\w+)$/.exec(u.pathname) || [])[1];
-      const J = (o, st = 200) => rt.fulfill({ status: st, contentType: "application/json", body: JSON.stringify(o) });
-      const body = (() => { try { return JSON.parse(rq.postData() || "null"); } catch (_) { return null; } })();
-      if (fn) { sbCalls.push([fn, body, rq.headers().authorization]);
-        if (fn === "wq_sync_now") return J({ id: 61, status: "pending" });
-        if (fn === "wq_sync_claim_me") return J({ id: 61, status: "running", claim_device: body.p_device, claim_token: "11111111-2222-3333-4444-555555555555" });
-        if (fn === "wq_att_claim") return J(++claims === 1 ? [{ doc_id: "777" }] : []);
-        if (fn === "wq_att_report") return J(body.p_outcome);
-        return J({}); }
-      if (u.pathname === "/functions/v1/watheqa-ingest") { sbCalls.push(["ingest", body, rq.headers()["x-nonce"]]); return J({ ok: true, n: 1 }); }
-      if (u.pathname.startsWith("/storage/v1/object/wq-att/")) { ups.push([u.pathname.split("/wq-att/")[1], rq.headers()["content-type"], (rq.postDataBuffer() || Buffer.alloc(0)).length]); return J({ Key: "wq-att/x" }); }
-      return J({}); });
+    // جولة مجدولة كاملة: طلبات الخلفية تصل إلى خادم الاختبار المحلي نفسه، فلا تمرّ الجولة إلا مكتملة
     await p.evaluate(() => { sb.auth.getSession = async () => ({ data: { session: { access_token: "e2e.header.payload.signature-0001" } } });
       window.__DB.settings = (window.__DB.settings || []).filter(x => !["wq_sync_schedule", "watheqa_sync"].includes(x.key)).concat([
         { key: "wq_sync_schedule", value: { enabled: true, work_every_min: 15, off_every_min: 60, work_days: [0, 1, 2, 3, 4], work_from: "07:00", work_to: "14:30", tz: "Asia/Kuwait", att_batch: 5, att_max_per_hour: 60 } },
         { key: "watheqa_sync", value: { last: new Date(Date.now() - 5 * 36e5).toISOString() } }]); });
     const [syncPage] = await Promise.all([ctx.waitForEvent("page", { timeout: 15000 }).catch(() => null), sw.evaluate(() => schedTick("e2e"))]);
-    if (syncPage) { await syncPage.waitForLoadState().catch(() => {}); if (!/\/Inbox/.test(syncPage.url())) await syncPage.reload().catch(() => {}); } // انظر ملاحظة chrome-error أعلاه
+    if (!syncPage) errs.push("لم يفتح الجسر لسان الوارد");
     for (let i = 0; i < 120 && !sbCalls.some(c => c[0] === "wq_att_report"); i++) await p.waitForTimeout(250);
     const names = sbCalls.map(c => c[0]);
-    if (!names.length) ok.push("تنبيه: هذا Playwright لا يعترض طلبات خلفية الإضافة؛ الجولة الشبكية مغطاة باختبار Node (bridge-review) فقط");
+    if (!names.length) errs.push("الجولة المجدولة لم تصل إلى الخادم");
     else {
       const want = ["wq_sync_now", "wq_sync_claim_me", "ingest", "wq_att_claim", "wq_att_report"];
       if (want.some(n => !names.includes(n))) errs.push("الجولة المجدولة ناقصة: " + names.join(" ← ")); else ok.push("جولة مجدولة حقيقية: " + names.filter((n, i) => names.indexOf(n) === i).join(" ← "));
@@ -138,7 +144,7 @@ const VIEW = `<!doctype html><html lang="ar" dir="rtl"><body><div class="letter-
       if (/e2e\.header|Bearer/.test(store)) errs.push("رمز في storage.session"); else ok.push("لا رمز في تخزين الإضافة: " + store.slice(0, 80));
     }
   } catch (e) { errs.push("استثناء: " + (e && e.stack || e)); }
-  finally { await ctx.close(); fs.rmSync(dir, { recursive: true, force: true }); }
+  finally { await ctx.close(); srv.close(); srv.closeAllConnections(); fs.rmSync(dir, { recursive: true, force: true }); }
   for (const o of ok) console.log("PASS " + o);
   for (const e of errs) console.log("FAIL " + e);
   console.log(errs.length ? `bridge3 e2e: FAIL (${errs.length})` : `bridge3 e2e: PASS (${ok.length})`);
