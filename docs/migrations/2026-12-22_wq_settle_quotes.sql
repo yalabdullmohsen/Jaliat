@@ -10,10 +10,12 @@ create or replace function private.wqx_settle_quotes() returns int language plpg
 declare r record; n int := 0;
 begin
   perform set_config('wqx.hold_bookings', 'on', true);
-  for r in select v.id, v.kind, v.doc_id, v.ref, d.body, d.parent, d.parent_by, p.no pno, p.dept pd, (select o.id from public.watheqa_docs o where o.dept = d.dept and o.dir = 'out' and o.id <> d.id and private.wq_quotes(d.body, o.no) order by o.id desc limit 1) q,
-        exists (select 1 from public.watheqa_docs o where o.dept = d.dept and o.dir = 'in' and o.id <> d.id and o.parent = v.ref and o.parent_by in ('ref', 'human', 'thread', 'wqx_ref', 'wqx_thread') and private.wq_quotes(d.body, o.no)) chain,
-        d.body ~ '(كتابكم|الكتاب الوارد|الطلب الوارد|كتاب إدارة العلاقات)[^.،]{0,70}رقم' ours
-      from public.wqx_review v join public.watheqa_docs d on d.id = v.doc_id join public.watheqa_docs p on p.id = v.ref where v.state = 'open' and v.kind in ('link', 'legacy_match') and private.wq_has_quote(d.body) loop
+  for r in select v.id, v.kind, v.doc_id, v.ref, d.body, d.parent, d.parent_by, p.no pno, p.dept pd, (select o.id from public.watheqa_docs o where o.dept = d.dept and o.dir = 'out' and o.id <> d.id and private.wq_quotes(t.x, o.no) order by o.id desc limit 1) q,
+        exists (select 1 from public.watheqa_docs o where o.dept = d.dept and o.dir = 'in' and o.id <> d.id and o.parent = v.ref and o.parent_by in ('ref', 'human', 'thread', 'wqx_ref', 'wqx_thread') and private.wq_quotes(t.x, o.no)) chain,
+        t.x ~ '(كتابكم|الكتاب الوارد|الطلب الوارد|كتاب إدارة العلاقات)[^.،]{0,70}رقم' ours
+      from public.wqx_review v join public.watheqa_docs d on d.id = v.doc_id join public.watheqa_docs p on p.id = v.ref
+      -- رد جهة أصله مرفق PDF: رقم كتابنا في نص المرفق المقروء
+      cross join lateral (select case when private.wq_has_quote(d.body) or d.dir is distinct from 'in' then d.body else d.att_text end x) t where v.state = 'open' and v.kind in ('link', 'legacy_match') and private.wq_has_quote(t.x) loop
     -- رد يذكر رقم كتاب ليس من كتبنا ولا دليل على سلسلته: يبقى لموظف
     if r.q is null and not r.chain and not r.ours then continue; end if;
     if r.q is not null and (r.parent is null or r.parent_by = 'match') then update public.watheqa_docs set parent = r.q, parent_by = 'wqx_ref' where id = r.doc_id;
