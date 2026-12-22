@@ -1,0 +1,36 @@
+/* تعارضات المصادر في «البيانات الناقصة»: تُعرض مجمّعة، وتفتح السجل، ولا تكتب شيئًا. بيانات اصطناعية بلا خادم. */
+const path=require("node:path"),http=require("node:http"),fs=require("node:fs"),assert=require("node:assert/strict");
+const {chromium}=require(process.env.PW || "/opt/npm-tools/node_modules/playwright"); const ROOT=path.resolve(__dirname,"../.."), SHOT=process.env.SHOT;
+(async()=>{
+  const types={".html":"text/html",".js":"text/javascript",".json":"application/json",".css":"text/css",".woff2":"font/woff2"};
+  const srv=http.createServer((q,r)=>fs.readFile(path.join(ROOT,new URL(q.url,"http://localhost/").pathname),(e,d)=>{ if(e){r.writeHead(404);return r.end();} r.writeHead(200,{"Content-Type":types[path.extname(new URL(q.url,"http://x/").pathname)]||"application/octet-stream"}); r.end(d); })).listen(0);
+  await new Promise(r=>srv.on("listening",r)); const base=`http://127.0.0.1:${srv.address().port}`;
+  const b=await chromium.launch(process.env.CHROMIUM_EXEC||process.env.CHROME?{executablePath:process.env.CHROMIUM_EXEC||process.env.CHROME}:{});
+  try{ for(const width of [390,820,1440]) for(const scheme of ["light","dark"]){
+    const ctx=await b.newContext({viewport:{width,height:900},locale:"ar",timezoneId:"Asia/Kuwait",serviceWorkers:"block",colorScheme:scheme});
+    await ctx.route(u=>!u.href.startsWith(base),rt=>rt.fulfill({status:200,contentType:/\.css|fonts\.g/.test(rt.request().url())?"text/css":"text/javascript",body:""}));
+    await ctx.addInitScript(()=>{localStorage.setItem("uid","u1");localStorage.setItem("vd","com_m");localStorage.setItem("start91:u1","1");sessionStorage.setItem("sri-retry","1");});
+    await ctx.addInitScript({path:path.join(__dirname,"seed.js")});
+    await ctx.addInitScript(()=>{ const D=window.__DB; D.rpcFns={...(D.rpcFns||{}),source_conflicts:()=>[
+      {kind:"permit_over",title:"تصريح يمتد بعد نهاية موافقته",subject:"JL-TEST-1",detail:"التصريح حتى 2027-07-29، الموافقة 0000-0001 حتى 2027-01-29",action:"قرار بشري: اربط الموافقة الجديدة أو عدّل مدة التصريح",view:"permits",ref:"x"},
+      {kind:"bank_name",title:"اسم صاحب الآيبان يختلف عن سجل الخطباء للرقم المدني نفسه",subject:"خطيب <b>تجريبي</b>",detail:"في سجل الآيبان: اسم آخر",action:"تأكد من الاسم قبل الصرف",view:"iban",ref:"k1"},
+      {kind:"bank_name",title:"اسم صاحب الآيبان يختلف عن سجل الخطباء للرقم المدني نفسه",subject:"خطيب ثان",detail:"في سجل الآيبان: اسم ثالث",action:"تأكد من الاسم قبل الصرف",view:"iban",ref:"k2"}]}; });
+    await ctx.addInitScript({path:path.join(__dirname,"fake.js")});
+    const p=await ctx.newPage(), errors=[]; p.on("pageerror",e=>errors.push(e.message)); await p.goto(base+"/index.html");
+    await p.waitForFunction(()=>typeof S==="object"&&S.me&&S.khatibs,null,{timeout:20000}); await p.evaluate(()=>{document.getElementById("tg")?.remove(); go("fix");});
+    const box=p.locator("#sc-box"); await box.waitFor(); assert.equal(await box.locator("details").count(),2); assert.match(await box.innerText(),/القرار لك/);
+    await box.locator("summary").first().click(); await box.locator("summary").nth(1).click(); assert.match(await box.innerText(),/خطيب <b>تجريبي<\/b>/); assert.doesNotMatch(await box.innerText(),/2027-07-29/);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"تجاوز عرضي "+width);
+    if(SHOT){ await box.scrollIntoViewIfNeeded(); await p.screenshot({path:`${SHOT}/sc-${width}-${scheme}.png`}); }
+    const w=await p.evaluate(()=>__DB.calls.filter(c=>c[0]==="from"&&c[1]!=="page_views"&&/insert|update|upsert|delete/.test(c[2]||"")).length);
+    await box.locator('[data-scgo="iban"]').first().click(); await p.waitForFunction(()=>S.view==="rewards"&&SR.tab==="iban"); assert.equal(await p.evaluate(()=>__DB.calls.filter(c=>c[0]==="from"&&c[1]!=="page_views"&&/insert|update|upsert|delete/.test(c[2]||"")).length),w);
+    /* بحث الاستبدالات: يرشّح القوائم، ويفتح استبدال المسجد المختار، ولا يفقد التركيز أثناء الكتابة */
+    await p.evaluate(()=>{ S.khatibs.set("kq1",{mosque:"مسجد البحث",area:"منطقة أولى",comm:"جالية",pri:"خطيب ألف"}); S.khatibs.set("kq2",{mosque:"مسجد آخر",area:"منطقة ثانية",comm:"جالية",pri:"خطيب باء"}); go("swaps"); });
+    const q=p.locator("#sw355-q"); await q.waitFor(); await q.click(); await p.keyboard.type("البحث",{delay:90}); await p.waitForFunction(()=>document.querySelectorAll("[data-sw355mos]").length===1);
+    assert.equal(await p.evaluate(()=>document.activeElement.id+"|"+document.activeElement.value),"sw355-q|البحث"); assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    if(SHOT) await p.screenshot({path:`${SHOT}/sw-${width}-${scheme}.png`});
+    await p.locator("[data-sw355mos]").click(); await p.waitForFunction(()=>S.form?.kind==="kswap"&&S.form.id==="kq1");
+    await p.evaluate(()=>closeDrawer()); await q.fill("خطيب باء"); await p.waitForFunction(()=>document.querySelector("[data-sw355mos]")?.dataset.sw355mos==="kq2"); await q.fill("لا يوجد شيء"); await p.waitForFunction(()=>/لا مسجد مطابق/.test(document.querySelector("#view").innerText));
+    assert.deepEqual(errors,[]); await ctx.close(); }
+    console.log("source-conflicts PASS"); } finally { await b.close(); srv.close(); }
+})().catch(e=>{console.error(e);process.exit(1);});

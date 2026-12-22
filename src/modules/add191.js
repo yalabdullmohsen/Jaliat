@@ -49,3 +49,16 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-fx
   if (D.fxe === "act") { actForm(D.fxkey); return fxFocus(D.fxf); }
   if (D.fxe === "co") { listForm("co", +D.fxkey); return fxFocus(D.fxf); }
   if (D.fxe === "comm") { listForm("co"); setTimeout(() => { const c = $("#l-comm"); if (c) c.value = D.fxkey; }, 0); return fxFocus("l-name"); } });
+/* تعارضات المصادر (أمر يوسف 22/12/2026): الخادم يقارن كل نسخة بسجلها الأصلي، وهنا تُعرض للمراجعة. لا شيء يُستبدل تلقائيًا */
+const SCF = { at:0, busy:false, L:null };
+const SCF_GO = { acts:"act", khatibs:"kh", permits:"permit", docs:"doc" };
+async function scfLoad(){ if (SCF.busy || Date.now() - SCF.at < 6e4) return; SCF.busy = true;
+  try { const { data, error } = await sb.rpc("source_conflicts"); if (error) return logErr("add191:conflicts", error); SCF.L = data || []; SCF.at = Date.now(); if (S.view === "fix") scfShow("fix"); } finally { SCF.busy = false; } }
+function scfShow(v){ if (v !== "fix" || S.f.fixt === "split") return; const box = document.querySelector("#view .fx"); if (!box) return; scfLoad(); document.getElementById("sc-box")?.remove(); if (!SCF.L?.length) return;
+  const G = new Map(); for (const r of SCF.L) { if (!G.has(r.title)) G.set(r.title, []); G.get(r.title).push(r); }
+  const scfRow = r => `<div class="fx2-r"><div class="fx2-t"><b>${esc(r.subject || "")}</b><span>${esc(String(r.detail || "").replace(/\d{4}-\d{2}-\d{2}/g, m => fmt(m)))}</span></div><button type="button" class="btn fx2-e" data-scgo="${esc(r.view)}" data-scref="${esc(r.ref || "")}">فتح</button></div>`;
+  box.insertAdjacentHTML("beforeend", `<section id="sc-box" class="fx2-au"><div class="fx-head"><b>تعارض بين السجلات</b><span>${esc(arCount(SCF.L.length, "حالة"))} تختلف فيها المعلومة عن سجلها الأصلي. القرار لك، ولا يُغيَّر شيء تلقائيًا.</span></div>${[...G].map(([t, L]) =>
+    `<details class="fx2-au"><summary>${esc(t)} <b class="num">${L.length}</b></summary><p class="s">${esc(L[0].action || "")}</p><div class="fx-l">${L.map(scfRow).join("")}</div></details>`).join("")}</section>`); }
+hookOn("afterRender:chain", scfShow, "add191:conflicts");
+document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-scgo]"); if (!t) return; const v = t.dataset.scgo, k = SCF_GO[v]; SCF.at = 0;
+  if (k) return openLink(k + ":" + t.dataset.scref); if (v === "iban") { SR.tab = "iban"; return go("rewards"); } go(v); });

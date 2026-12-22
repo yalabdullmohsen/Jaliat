@@ -5,7 +5,7 @@
    صفحة «الرادار» كاملة بفلترة الأولوية والنوع؛ مدخلها من البطاقة ومن لوحة الأوامر. إضافة قاعدة: فرع في الدالة + اسم في RD_K. */
 const RD = { list:[], loaded:false, busy:false, err:"", at:0, since:null, sinceSet:false, fp:"", fk:"" };
 const RD_P = { "حرج":[3, "bad"], "عالٍ":[2, "warn"], "متوسط":[1, "gold"] };
-const RD_K = { permit_expiring:"تصاريح تنتهي قريبًا", approval_no_permit:"موافقات بلا تصريح", coord_request:"طلبات المنسقين", task_overdue:"مهام متأخرة",
+const RD_K = { data_conflict:"تعارض بين السجلات", wqx_review:"كتب وثيقة للمراجعة", permit_expiring:"تصاريح تنتهي قريبًا", approval_no_permit:"موافقات بلا تصريح", coord_request:"طلبات المنسقين", task_overdue:"مهام متأخرة",
   booking_stale:"حجوزات بلا بت", sermon_correction:"إلغاء سجلات الخطب", friday_no_khatib:"خطباء الجمعة", finance_gap:"فجوات المكافآت", missing_data:"بيانات ناقصة" };
 /* فتح موضع المعالجة: رمز السجل لـ openLink حيث يوجد نموذج للسجل، وإلا الصفحة نفسها */
 const RD_OPEN = { permit_expiring:"act", task_overdue:"task", booking_stale:"bk" };
@@ -20,6 +20,7 @@ var rdLoad;
 function rdEnsure(){ if (RD.busy || (RD.loaded && Date.now() - RD.at < 3e5)) return;
   rdLoad().then(() => { if ((S.view === "home" || S.view === "radar") && $("#drawer").hidden) render(); }); }
 function rdOpen(r){ if (!r) return; const tok = RD_OPEN[r.kind] || (r.kind === "coord_request" && r.view === "inbox" ? "req" : "");
+  if (r.kind === "wqx_review" && typeof WQX === "object") { WQX.box = "review"; if (WQX.data) WQX.data = { ...WQX.data, rows:null }; }
   if (r.view && S.view !== r.view) go(r.view);
   if (tok && r.ref) return openLink(`${tok}:${r.ref}`);
   if (r.kind === "sermon_correction" && typeof scOpen === "function") return scOpen(); }

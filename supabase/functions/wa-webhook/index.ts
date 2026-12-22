@@ -1,3 +1,4 @@
+import { safeEq } from "../_shared/safe_eq.ts";
 // WhatsApp Cloud API webhook for «إنجاز»: incoming coordinator messages become requests in «الطلبات الواردة».
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -8,7 +9,7 @@ async function hmacOk(secret: string, raw: string, sig: string | null) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(raw)));
   const hex = "sha256=" + [...mac].map((b) => b.toString(16).padStart(2, "0")).join("");
-  return hex === sig;
+  return await safeEq(hex, sig);
 }
 const kwToday = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
 async function saveMedia(S: Record<string, string>, id: string, mime: string, name: string) {
@@ -35,7 +36,7 @@ Deno.serve(async (req) => {
   const S = await secrets();
   const u = new URL(req.url);
   if (req.method === "GET") {
-    if (u.searchParams.get("hub.mode") === "subscribe" && S.wa_verify && u.searchParams.get("hub.verify_token") === S.wa_verify) return new Response(u.searchParams.get("hub.challenge") || "", { status: 200 });
+    if (u.searchParams.get("hub.mode") === "subscribe" && await safeEq(u.searchParams.get("hub.verify_token"), S.wa_verify)) return new Response(u.searchParams.get("hub.challenge") || "", { status: 200 });
     return new Response("forbidden", { status: 403 });
   }
   const raw = await req.text();

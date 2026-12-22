@@ -79,7 +79,7 @@ async function srLoadRecordings(FR){
   if (SR_REC.key === scope) return;
   const gen = ++SR_REC.gen; SR_REC.key = scope; SR_REC.data = []; SR_REC.loading = true; SR_REC.err = false;
   try {
-    const r = await sbAll("sermon_recs", { select:"id,fri,mosque,khatib,comm,proof,dept,path,secs", filter:q => q.eq("kind", "sermon").eq("dept", dept).gte("fri", a).lte("fri", z), order:[["id",true]] });
+    const r = await sbAll("sermon_recs", { select:"id,fri,mosque,khatib,comm,proof,dept,path,secs,kh_id", filter:q => q.eq("kind", "sermon").eq("dept", dept).gte("fri", a).lte("fri", z), order:[["id",true]] });
     if (SR_REC.gen !== gen) return;
     SR_REC.err = !!r.error || r.complete === false;
     SR_REC.data = (r.data || []).filter(x => x.mosque && x.khatib && !x.proof?.withdrawn && x.proof?.ref_dec?.ok !== false);
@@ -148,15 +148,16 @@ function srAudioStatus(fri, id, who, sub) {
   let uncertain = false, review = false, audioGone = false;
   for (const r of SR_REC.data) {
     const proof = r.proof || {};
-    if (r.dept !== dept || srRecordingKey(r.fri, r.mosque) !== key || fsName(r.khatib) !== person || !r.path ||
+    if (r.dept !== dept || (r.kh_id ? r.fri !== fri || r.kh_id !== id : srRecordingKey(r.fri, r.mosque) !== key) || fsName(r.khatib) !== person || !r.path ||
       proof.withdrawn || proof.ref_dec?.ok === false) continue;
     // قبل إثبات الرفع بالعقد الحالي، سجّل مسجل البوابة القديم مسار ملف فعلي ومدة موجبة.
     const received = proof.uploaded && Number(proof.bytes) > 0;
     const legacy = !proof.uploaded && /^portal\/[^/]+\/.+/.test(r.path) && Number(r.secs) > 0;
     if (!received && !legacy) { uncertain = true; continue; }
     const recComm = nkey(r.comm || ""), ourComm = nkey(k.comm || "");
-    if (recComm && ourComm && recComm !== ourComm) continue;
-    if (peers.length > 1 && (!recComm || !ourComm || peers.filter(([, o]) => nkey(o.comm || "") === recComm).length !== 1)) { uncertain = true; continue; }
+    /* kh_id يضعه الخادم من سجل الخطباء: مرجع قاطع لا يحتاج مطابقة الأسماء */
+    if (!r.kh_id && recComm && ourComm && recComm !== ourComm) continue;
+    if (!r.kh_id && peers.length > 1 && (!recComm || !ourComm || peers.filter(([, o]) => nkey(o.comm || "") === recComm).length !== 1)) { uncertain = true; continue; }
     const recCid = srCivil(proof.civil);
     if ((cid && recCid && cid !== recCid) || (others.length > 1 && (!cid || cid !== recCid))) { uncertain = true; continue; }
     if ((proof.ref || proof.check) && proof.ref_dec?.ok !== true) { review = true; continue; }
@@ -225,21 +226,22 @@ function srProposalPanel(FR, L){
   const list = [], byMosque = new Map(), consumed = new Set(), recordings = new Map();
   for (const [, k] of khList()) { const m = srRecordingKey("", k.mosque); byMosque.set(m, (byMosque.get(m) || 0) + 1); }
   for (const x of SR_REC.data) {
-    const key = srRecordingKey(x.fri, x.mosque);
+    const key = x.kh_id ? x.fri + "|#" + x.kh_id : srRecordingKey(x.fri, x.mosque);
     if (!recordings.has(key)) recordings.set(key, new Set());
     recordings.get(key).add(x.khatib);
   }
   for (const [id, k] of L) for (const fri of FR) {
     const key = fri + "|" + id, r = SR.rows.get(key), p = srProposal(fri, id);
-    const mk = srRecordingKey(fri, k.mosque);
-    const names = byMosque.get(srRecordingKey("", k.mosque)) === 1 ? recordings.get(mk) : null;
-    if (names) consumed.add(mk);
+    const mk = srRecordingKey(fri, k.mosque), rk = fri + "|#" + id;
+    const byName = byMosque.get(srRecordingKey("", k.mosque)) === 1 ? recordings.get(mk) : null;
+    if (recordings.has(rk)) consumed.add(rk); if (byName) consumed.add(mk);
+    const names = recordings.has(rk) || byName ? new Set([...(recordings.get(rk) || []), ...(byName || [])]) : null;
     if (!p && !names && !srPendingReward(r) && r?.who !== "other" && r?.who !== "bak") continue;
     const draft = [names && "التسجيل: " + [...names].join("، "), p && (p.name || "لم يُحدد بديل") + " · " + p.source, srPendingReward(r) && r.name && "سجل سابق: " + r.name].filter(Boolean);
     list.push({ fri, mosque:k.mosque, text:draft.join(" | "), status:srDeliveryStatus(r), key });
   }
   if (L.length === byMosque.size || SR.tab === "sheet") for (const x of SR_REC.data) {
-    const mk = srRecordingKey(x.fri, x.mosque);
+    const mk = x.kh_id ? x.fri + "|#" + x.kh_id : srRecordingKey(x.fri, x.mosque);
     if (consumed.has(mk) || !FR.includes(x.fri)) continue; consumed.add(mk);
     list.push({ fri:x.fri, mosque:x.mosque, text:"التسجيل: " + [...recordings.get(mk)].join("، "), status:"اسم المسجد غير مطابق بشكل فريد؛ يحتاج مراجعة", key:"" });
   }

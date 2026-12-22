@@ -372,3 +372,7 @@ d17_drop_empty_anthropic_key
 d05_archive_old_backup_tables
 d05_d16_cleanup
 perf_wq_is_jaliyat_plan_cache
+push_hook_timeout_20s
+sermon_amount_fixed_server_side
+single_source_part1
+single_source_part2

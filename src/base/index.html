@@ -715,6 +715,7 @@ async function saveAct(){
 function writeFail(err){
   console.error(err);
   if (err?.code === "42501") toast("لا تملك صلاحية هذه العملية، اطلبها من مدير النظام");
+  else if (err?.code === "23503" && /[\u0600-\u06FF]/.test(err.message || "")) toast(err.message);   /* الخادم يذكر ما يعتمد على السجل */
   else if (/fetch|network/i.test(err?.message || "")) toast("لا يوجد اتصال بالإنترنت، حاول مرة أخرى");
   else toast("تعذّر الحفظ، حاول مرة أخرى");
 }

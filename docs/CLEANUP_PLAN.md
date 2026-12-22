@@ -21,3 +21,14 @@
 - **تبقى، حسابات الموظفين والبوابة (مالكتها ن3):** portal_activate، portal_register، portal_login، staff_portal_activation_code، portal_coord_names (ونسخها الداخلية)، dept_head_set، dept_head_end، b10_head_assign.
 - **تبقى، أدوات صيانة واسترجاع وفحص:** fn_patch، enjaz_patch، enjaz_count، take_rls_snapshot، arc01_ready، arc01_agreement، person_sync، person_hmac، settings_state، jl_men_only.
 - **تبقى، مزايا مالية أو وثيقة لها بيانات ولا شاشة تستدعيها:** finance_totals، reward_month_sha، reward_sheet_return_resolve، person_lookup، wqx_drafts، wqx_review_list، wq_kind_review.
+
+## إعادة الجرد (22/12/2026)
+كل دوال public بلا مستدعٍ داخل القاعدة أو الجدولة أو السياسات فُحصت مقابل الواجهة والبوابة والجسر ودوال Edge. بقيت 8 بلا مستدعٍ ظاهر، وقرار كل واحدة:
+- `counter_rows`: تستدعيها أداة العدّاد خارج المستودع. تبقى.
+- `injaz_public_stats`: أرقام عامة لصفحة تعريفية خارج المستودع. تبقى.
+- `settings_state`، `jl_men_only`: فحص وصيانة. تبقى.
+- `wq_hall_mosque_selftest`، `wq_hall_reply_selftest`: اختبارات ذاتية لقواعد القاعات، تستدعيها الاختبارات. تبقى.
+- `sermon_rate_apply`: لم يبق لها زر بعد تثبيت قيمة الخطبة. مرشحة للحذف بقرار المالك.
+- `si_tok` ومعها `_si_payload` و`sig_tmp`: أثر نقل ملف قديم. مرشحة للحذف بقرار المالك.
+جداول الاحتفاظ `private.backup_bak_20261216` و`backup_prison_20261216` و`backup_fix_20261216`: نسخ قبل تصحيح، تبقى حتى قرار المالك.
+الفهارس غير المستعملة (33) صغيرة وأثرها لا يُذكر، والإحصاء حديث؛ لا حذف الآن.

@@ -21,7 +21,7 @@
     <span>3. اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>«إضافة»</b>.</span><span class="hint">يظهر النظام كأيقونة ويفتح كتطبيق مستقل.</span></div>`,'<button class="btn btn-ghost" data-close>تم</button>')},
 "0HS419Z":M=>{if(!M.ok)throw new Error("kwmap "+M.status);return M.json()},
 "GIKSyvJ":M=>{const N=document.createElement("span");return N.textContent=M,N},
-"Un27At2":(X,F)=>X[0]-F[0]||String(X[1].t).localeCompare(String(F[1].t),"ar"),
+"Xq7mjKF":(X,W)=>X[0]-W[0]||String(X[1].t).localeCompare(String(W[1].t),"ar"),
 "e0bkTCw":function(){try{if(crypto.randomUUID)return crypto.randomUUID()}catch{}const t=crypto.getRandomValues(new Uint8Array(16));t[6]=t[6]&15|64,t[8]=t[8]&63|128;const e=[...t].map(n=>n.toString(16).padStart(2,"0")).join("");return`${e.slice(0,8)}-${e.slice(8,12)}-${e.slice(12,16)}-${e.slice(16,20)}-${e.slice(20)}`},
 "MsV6zrk":function(){const t=isDark()?"light":"dark";LS.set("theme",t),applyTheme(t)},
 "llBrOao":function(){const t=!$("#app").classList.contains("mini");$("#app").classList.toggle("mini",t),LS.set("mini",t)},

@@ -2,6 +2,8 @@
 
 كل الجداول في `public` ومفعّل عليها RLS. الدالة `my_role()` تُرجع دور المستخدم (`admin` / `editor` / `viewer`) من `profiles`، و`is_owner()` لصاحب النظام.
 
+المصدر المعتمد لكل كيان ومن يعدّله ودورة حياته: `docs/DATA_SOURCES.md` (مولّد من جدول `data_sources`).
+
 ## الجداول حسب المجال
 
 **الحسابات والإعدادات**
@@ -47,7 +49,7 @@
 `portal_info`, `portal_submit` (بوابة المنسقين)، `verify_permit` (الباركود)، `request_account`, `account_request_status`, `vapid_public`.
 
 ## Edge Functions
-`watheqa-ingest` (استقبال كتب وثيقة بمفتاح)، `notify-push`، `manage-users`، `ai-assistant`، `wa-webhook`/`wa-send` (Cloud API، موقوفة).
+`watheqa-ingest` (استقبال كتب وثيقة بمفتاح)، `notify-push`، `manage-users`، `ai-assistant`، `wa-webhook`/`wa-send` (Cloud API، موقوفة بمفتاح settings.whatsapp.on).
 
 ## تصدير المخطط الكامل
 ```bash

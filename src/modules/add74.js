@@ -27,7 +27,7 @@ const gSend = async (x, c) => { if (!c || new Set(x.coords.map(k => k.comm)).siz
 const _rnSend74 = renewSend; renewSend = async function(no, i, copyOnly){ if (!copyOnly) { const x = renewList().find(y => y.d.no === no); if (x && !(await gSend(x, x.coords[+i]))) return; } return _rnSend74(no, i, copyOnly); };
 const _rtSend74 = rtSend; rtSend = async function(spec, copyOnly, markOnly){ if (!copyOnly && !markOnly) { const [kind, key, i] = spec.split("|"), x = rtItems(kind).find(y => rtKey(kind, y) === key); if (x && !(await gSend(x, x.coords[+i]))) return; } return _rtSend74(spec, copyOnly, markOnly); };
 
-/* ================= التحديث المركزي: كل حفظ للقوائم يمر من T.ref، فإعادة تسمية جالية تنتشر تلقائيًا إلى المنسقين والأنشطة والموافقات ================= */
+/* ================= التحديث المركزي: كل حفظ للقوائم يمر من T.ref، وإعادة تسمية جالية ينشرها الخادم إلى كل السجلات التابعة ================= */
 S.renamed = S.renamed || {};
 const _ref74 = T.ref.bind(T);
 T.ref = async function(r, list){
@@ -37,10 +37,9 @@ T.ref = async function(r, list){
   if (r === "comms") {
     const ren = {}; for (const n of list) { const o = old.find(x => x.no === n.no); if (o && o.name !== n.name) ren[o.name] = n.name; }
     if (Object.keys(ren).length) { Object.assign(S.renamed, ren); setTimeout(() => { for (const k of Object.keys(ren)) delete S.renamed[k]; }, 6e4);
-      const K = (S.coords || []).map(k => ren[k.comm] ? { ...k, comm:ren[k.comm] } : k), D = (S.docs || []).map(d => ren[d.comm] ? { ...d, comm:ren[d.comm] } : d);
-      if (K.some((k, i) => k !== S.coords[i])) { await _ref74("coords", K); S.coords = K; }
-      if (D.some((d, i) => d !== S.docs[i])) { try { await _ref74("docs", D); S.docs = D; } catch (e) { console.warn("docs cascade", e); } }
-      let n = 0; for (const [id, a] of S.acts) if (ren[a.comm]) { await T.put("acts", id, { ...a, comm:ren[a.comm] }); n++; }
+      /* الخادم ينقل الاسم (ref_source_sync) إلى المنسقين والموافقات والأنشطة والخطباء وحسابات البوابة؛ وهنا تُحدَّث النسخة المعروضة وحدها */
+      const nw = L => (L || []).map(x => ren[x.comm] ? { ...x, comm:ren[x.comm] } : x); S.coords = nw(S.coords); S.docs = nw(S.docs);
+      let n = 0; for (const M of [S.acts, S.khatibs]) for (const [id, a] of M || []) if (ren[a.comm]) { M.set(id, { ...a, comm:ren[a.comm] }); if (M === S.acts) n++; }
       toast(`حُدّث الاسم تلقائيًا في المنسقين والأنشطة (${arCount(n, "نشاط")})`); }
   }
   try { derive(); } catch (e) { console.warn("derive", e); }
