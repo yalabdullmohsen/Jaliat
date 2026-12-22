@@ -17,41 +17,24 @@
       <div class="pv-b"><button type="button" class="btn btn-ghost" data-pacts="${esc(c.id)}">نشاطاته</button></div>${S.canWrite?`<div class="pv-b"><button type="button" class="btn btn-ghost" data-pareset="${c.id}">إعادة الرمز</button><button type="button" class="btn btn-ghost bad-t" data-paoff="${c.id}">إيقاف</button></div>`:""}</div>`).join("")).join("")}</div>`:'<div class="empty">لم يفعّل أي منسق حسابه بعد. أرسل لهم الرابط من تبويب «الجاليات».</div>'),o+i+pvLink()},
 "IHz5hRy":t=>{const e=t.target.closest("[data-pvt]");e&&(S.f.pvt=e.dataset.pvt,render())},
 "VAymblE":t=>{if(t.target.id!=="pv-q")return;const e=t.target.value.trim().toLowerCase();document.querySelectorAll(".pv-r[data-k]").forEach(n=>{n.hidden=!!e&&!n.dataset.k.includes(e)})},
-"3HPGaDe":t=>`السلام عليكم ورحمة الله وبركاته
-${t.kind==="sheikh"?"الشيخ الفاضل":"الأخ الفاضل"}${t.kind==="staff"?"":` / ${t.name}`}
+"t7UWK5B":t=>t.kind==="recorder"?{l:`${PT_ONE()}#rec`,by:"رقم هاتفكم"}:{l:PT_ONE(),by:"رقمكم المدني"},
+"0ArtvfO":t=>`السلام عليكم ورحمة الله وبركاته
+${["sheikh","recorder"].includes(t.kind)?"الشيخ الفاضل":"الأخ الفاضل"}${t.kind==="staff"?"":` / ${t.name}`}
 
-لم يُعتمد طلب حسابكم في بوابة إنجاز.
+`,
+"ssmXZfi":t=>`${sgHi(t)}لم يُعتمد طلب حسابكم في بوابة إنجاز.
 ${t.reason?`السبب: ${t.reason}
 `:""}
-لتعديل بياناتكم وإعادة الإرسال، ادخلوا البوابة برقمكم المدني والرمز السري الذي اخترتموه:
-${PT_ONE()}
+${t.kind==="recorder"?"لإرسال الطلب من جديد بعد التعديل":`لتعديل بياناتكم وإعادة الإرسال، ادخلوا البوابة بـ${sgIn(t).by} والرمز السري الذي اخترتموه`}:
+${sgIn(t).l}${SG_END}`,
+"Uw0HMZa":t=>t.status==="rejected"?sgNo(t):`${sgHi(t)}تم اعتماد حسابكم في بوابة إنجاز${t.comm||t.comm_new?`، الجالية ${commBase(t.comm||t.comm_new)}`:""}.
 
-للاستفسار: 97512995
-وجزاكم الله خيرًا${SIGN}`,
-"zBLpT6j":t=>t.status==="rejected"?sgNo(t):t.kind==="coord"?`السلام عليكم ورحمة الله وبركاته
-الأخ الفاضل / ${t.name}
+الدخول بـ${sgIn(t).by} والرمز السري الذي اخترتموه:
+${sgIn(t).l}`+(["sheikh","recorder"].includes(t.kind)?`
 
-${t.status==="rejected"?`نعتذر، لم يُعتمد طلب حسابكم في بوابة إنجاز${t.reason?`: ${t.reason}`:""}.`:`تم اعتماد حسابكم في بوابة إنجاز للجالية ${t.comm}.
-الدخول برقمكم المدني والرمز السري الذي اخترتموه:
-${PT_ONE()}`}`:t.kind==="sheikh"?`السلام عليكم ورحمة الله وبركاته
-الشيخ الفاضل / ${t.name}
+ومنها تسجّلون الخطبة أو الدرس مباشرة من جوالكم.`:t.dep_name?`
 
-${t.status==="rejected"?`نعتذر، لم يُعتمد طلب حسابكم في بوابة إنجاز${t.reason?`: ${t.reason}`:""}.`:`تم اعتماد حسابكم في بوابة إنجاز (${t.comm||t.comm_new}).
-ادخلوا برقمكم المدني والرمز السري الذي اخترتموه، وسجّلوا الدرس أو الخطبة مباشرة من جوالكم:
-${PT_ONE()}`}
-
-للاستفسار: 97512995
-وجزاكم الله خيرًا${SIGN}`:`السلام عليكم ورحمة الله وبركاته
-الأخ الفاضل / ${t.name}
-
-تم اعتماد حسابكم في بوابة إنجاز للجالية ${t.comm||t.comm_new}.
-الدخول برقمكم المدني والرمز السري الذي اخترتموه:
-${PT_ONE()}
-
-نائب المنسق (${t.dep_name}) يفعّل حسابه من «نائب منسق؟ فعّل حسابك» برقمه المدني وهاتفه.
-
-للاستفسار: 97512995
-وجزاكم الله خيرًا${SIGN}`,
+نائب المنسق ${t.dep_name} يفعّل حسابه من «نائب منسق؟ فعّل حسابك» برقمه المدني وهاتفه.`:"")+SG_END,
 "ppUrXl3":async t=>{const e=t.target.closest("[data-sgok],[data-sgno],[data-sgwa]");if(!e)return;if(e.dataset.sgwa){const c=S.psign.find(l=>l.id===e.dataset.sgwa);c&&waOpen(c.phone,sgMsg(c));return}const n=e.dataset.sgok||e.dataset.sgno,s=!!e.dataset.sgok,a=S.psign.find(c=>c.id===n),o=$("#sg-r-"+n)?.value.trim()||"";if(!s&&o.length<3)return $("#sg-r-"+n)?.focus(),toast("اكتب سبب الرفض أولًا");if(s&&a&&!a.comm&&!a.comm_new&&!$("#sg-c-"+n)?.value){const c=$("#sg-c-"+n);return c?.focus(),c?.classList.add("sg-need"),toast("اختر الجالية من القائمة أولًا، ثم اضغط موافقة")}if(e.dataset.sure!=="1"){e.dataset.sure="1",e.textContent=s?"تأكيد الموافقة":"تأكيد الرفض";return}e.disabled=!0;const{data:i,error:r}=await sb.rpc("staff_portal_decide",{p_id:n,p_ok:s,p_comm:$("#sg-c-"+n)?.value||null,p_reason:$("#sg-r-"+n)?.value.trim()||null});if(r)return e.disabled=!1,/[\u0600-\u06FF]/.test(r.message||"")?toast(r.message):writeFail(r);SG.plan.clear(),SG.log=null,S.f.sgx="",await Promise.all([paLoad(),loadPortal(),sb.from("refs").select("*").eq("id",jlRef("coords")).maybeSingle().then(({data:c})=>{c&&(putRow("refs",c),derive())})]),render(),s&&a?(a.comm=i?.comm||a.comm,a.status="approved",toast(a.kind==="sheikh"?"اعتُمد الحساب، أبلغ الشيخ":"اعتُمد الحساب، أبلغ المنسق"),waOpen(a.phone,sgMsg(a))):(toast("رُفض الطلب، أرسل له السبب بالواتساب"),a&&waOpen(a.phone,sgMsg({...a,status:"rejected",reason:o})))},
 "8W7tidN":function(t){if(!t?.stages)return"";const e=t.stages,n=t.cur||0,s=a=>arSpan("",Math.max(1,Math.round(+a||0)));return`<div class="jr2"><div class="jr2-h"><b>رحلة الطلب</b><span>${t.rejected?'<span class="chip bad">لم يُعتمد</span>':t.eta?`الاكتمال المتوقع ${fmt(t.eta)}${t.est?" (تقديري)":""}`:'<span class="chip ok">اكتملت</span>'}</span></div>
     <div class="jr2-r">${e.map((a,o)=>{const i=o===n&&!t.rejected&&o<e.length-1,r=!!a.at&&!i,c=!!e[o+1]?.at&&o+1<=n;return`<div class="jr2-s${r?" done":""}${i?" cur":""}${c?" ln":""}" title="${esc(JR_DESC[a.k]||"")}"><i>${r?"✓":o+1}</i><b>${esc(a.t)}</b><span>${a.at?fmt(String(a.at).slice(0,10)):o>n?"عادةً "+s(a.typ):""}</span></div>`}).join("")}</div></div>`},

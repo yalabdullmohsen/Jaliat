@@ -55,13 +55,13 @@ ${e?"تم اعتماد تحديث بياناتكم في بوابة إنجاز.":
 ${t.role==="شيخ"?"الشيخ الفاضل":"الأخ الفاضل"} / ${t.who||t.name||""}
 
 `,
-"ptGWIcE":(t,e)=>pfHi(t)+`تم تجديد رقمكم السري لبوابة إنجاز.
+"qjMOoxX":(t,e)=>pfHi(t)+`تم تجديد رقمكم السري لبوابة إنجاز.
 الرقم السري الجديد: ${e}
 
 رابط البوابة:
-${PT_ONE()}
+${PT_ONE()}${t.role==="مسجّل"?"#rec":""}
 
-تدخلون بالرقم المدني وهذا الرقم. نرجو تغييره بعد الدخول من «حسابي»، وعدم مشاركته مع أحد.${SIGN}`,
+تدخلون ${t.role==="مسجّل"?"برقم الهاتف":"بالرقم المدني"} وهذا الرقم. نرجو تغييره بعد الدخول من «حسابي»، وعدم مشاركته مع أحد.${SIGN}`,
 "BngQ9pV":(t,e)=>(S.pfu||[]).find(n=>(n.k==="pin"?"pin":n.of)===t&&n.id===e),
 "L3y2xNa":(t,e,n)=>`<span class="s">${esc(t+(e||"")+(e&&n?"، ":""))}${n?`<span class="pf-t">${esc(sgDT(n))}</span>`:""}</span>`,
 "7GeWLYr":t=>{const e=t.closest(".pv-r");!e||e.querySelector("[data-papin]")||t.insertAdjacentHTML("afterend",`<button type="button" class="btn btn-ghost" data-papin="${esc(t.dataset.pacts)}">تغيير الرقم السري</button>`)},

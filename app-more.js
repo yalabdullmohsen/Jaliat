@@ -1397,41 +1397,24 @@ ${sermonURL(t)}
       <div class="pv-b"><button type="button" class="btn btn-ghost" data-pacts="${esc(c.id)}">نشاطاته</button></div>${S.canWrite?`<div class="pv-b"><button type="button" class="btn btn-ghost" data-pareset="${c.id}">إعادة الرمز</button><button type="button" class="btn btn-ghost bad-t" data-paoff="${c.id}">إيقاف</button></div>`:""}</div>`).join("")).join("")}</div>`:'<div class="empty">لم يفعّل أي منسق حسابه بعد. أرسل لهم الرابط من تبويب «الجاليات».</div>'),o+i+pvLink()},
 "IHz5hRy":t=>{const e=t.target.closest("[data-pvt]");e&&(S.f.pvt=e.dataset.pvt,render())},
 "VAymblE":t=>{if(t.target.id!=="pv-q")return;const e=t.target.value.trim().toLowerCase();document.querySelectorAll(".pv-r[data-k]").forEach(n=>{n.hidden=!!e&&!n.dataset.k.includes(e)})},
-"3HPGaDe":t=>`السلام عليكم ورحمة الله وبركاته
-${t.kind==="sheikh"?"الشيخ الفاضل":"الأخ الفاضل"}${t.kind==="staff"?"":` / ${t.name}`}
+"t7UWK5B":t=>t.kind==="recorder"?{l:`${PT_ONE()}#rec`,by:"رقم هاتفكم"}:{l:PT_ONE(),by:"رقمكم المدني"},
+"0ArtvfO":t=>`السلام عليكم ورحمة الله وبركاته
+${["sheikh","recorder"].includes(t.kind)?"الشيخ الفاضل":"الأخ الفاضل"}${t.kind==="staff"?"":` / ${t.name}`}
 
-لم يُعتمد طلب حسابكم في بوابة إنجاز.
+`,
+"ssmXZfi":t=>`${sgHi(t)}لم يُعتمد طلب حسابكم في بوابة إنجاز.
 ${t.reason?`السبب: ${t.reason}
 `:""}
-لتعديل بياناتكم وإعادة الإرسال، ادخلوا البوابة برقمكم المدني والرمز السري الذي اخترتموه:
-${PT_ONE()}
+${t.kind==="recorder"?"لإرسال الطلب من جديد بعد التعديل":`لتعديل بياناتكم وإعادة الإرسال، ادخلوا البوابة بـ${sgIn(t).by} والرمز السري الذي اخترتموه`}:
+${sgIn(t).l}${SG_END}`,
+"Uw0HMZa":t=>t.status==="rejected"?sgNo(t):`${sgHi(t)}تم اعتماد حسابكم في بوابة إنجاز${t.comm||t.comm_new?`، الجالية ${commBase(t.comm||t.comm_new)}`:""}.
 
-للاستفسار: 97512995
-وجزاكم الله خيرًا${SIGN}`,
-"zBLpT6j":t=>t.status==="rejected"?sgNo(t):t.kind==="coord"?`السلام عليكم ورحمة الله وبركاته
-الأخ الفاضل / ${t.name}
+الدخول بـ${sgIn(t).by} والرمز السري الذي اخترتموه:
+${sgIn(t).l}`+(["sheikh","recorder"].includes(t.kind)?`
 
-${t.status==="rejected"?`نعتذر، لم يُعتمد طلب حسابكم في بوابة إنجاز${t.reason?`: ${t.reason}`:""}.`:`تم اعتماد حسابكم في بوابة إنجاز للجالية ${t.comm}.
-الدخول برقمكم المدني والرمز السري الذي اخترتموه:
-${PT_ONE()}`}`:t.kind==="sheikh"?`السلام عليكم ورحمة الله وبركاته
-الشيخ الفاضل / ${t.name}
+ومنها تسجّلون الخطبة أو الدرس مباشرة من جوالكم.`:t.dep_name?`
 
-${t.status==="rejected"?`نعتذر، لم يُعتمد طلب حسابكم في بوابة إنجاز${t.reason?`: ${t.reason}`:""}.`:`تم اعتماد حسابكم في بوابة إنجاز (${t.comm||t.comm_new}).
-ادخلوا برقمكم المدني والرمز السري الذي اخترتموه، وسجّلوا الدرس أو الخطبة مباشرة من جوالكم:
-${PT_ONE()}`}
-
-للاستفسار: 97512995
-وجزاكم الله خيرًا${SIGN}`:`السلام عليكم ورحمة الله وبركاته
-الأخ الفاضل / ${t.name}
-
-تم اعتماد حسابكم في بوابة إنجاز للجالية ${t.comm||t.comm_new}.
-الدخول برقمكم المدني والرمز السري الذي اخترتموه:
-${PT_ONE()}
-
-نائب المنسق (${t.dep_name}) يفعّل حسابه من «نائب منسق؟ فعّل حسابك» برقمه المدني وهاتفه.
-
-للاستفسار: 97512995
-وجزاكم الله خيرًا${SIGN}`,
+نائب المنسق ${t.dep_name} يفعّل حسابه من «نائب منسق؟ فعّل حسابك» برقمه المدني وهاتفه.`:"")+SG_END,
 "ppUrXl3":async t=>{const e=t.target.closest("[data-sgok],[data-sgno],[data-sgwa]");if(!e)return;if(e.dataset.sgwa){const c=S.psign.find(l=>l.id===e.dataset.sgwa);c&&waOpen(c.phone,sgMsg(c));return}const n=e.dataset.sgok||e.dataset.sgno,s=!!e.dataset.sgok,a=S.psign.find(c=>c.id===n),o=$("#sg-r-"+n)?.value.trim()||"";if(!s&&o.length<3)return $("#sg-r-"+n)?.focus(),toast("اكتب سبب الرفض أولًا");if(s&&a&&!a.comm&&!a.comm_new&&!$("#sg-c-"+n)?.value){const c=$("#sg-c-"+n);return c?.focus(),c?.classList.add("sg-need"),toast("اختر الجالية من القائمة أولًا، ثم اضغط موافقة")}if(e.dataset.sure!=="1"){e.dataset.sure="1",e.textContent=s?"تأكيد الموافقة":"تأكيد الرفض";return}e.disabled=!0;const{data:i,error:r}=await sb.rpc("staff_portal_decide",{p_id:n,p_ok:s,p_comm:$("#sg-c-"+n)?.value||null,p_reason:$("#sg-r-"+n)?.value.trim()||null});if(r)return e.disabled=!1,/[\u0600-\u06FF]/.test(r.message||"")?toast(r.message):writeFail(r);SG.plan.clear(),SG.log=null,S.f.sgx="",await Promise.all([paLoad(),loadPortal(),sb.from("refs").select("*").eq("id",jlRef("coords")).maybeSingle().then(({data:c})=>{c&&(putRow("refs",c),derive())})]),render(),s&&a?(a.comm=i?.comm||a.comm,a.status="approved",toast(a.kind==="sheikh"?"اعتُمد الحساب، أبلغ الشيخ":"اعتُمد الحساب، أبلغ المنسق"),waOpen(a.phone,sgMsg(a))):(toast("رُفض الطلب، أرسل له السبب بالواتساب"),a&&waOpen(a.phone,sgMsg({...a,status:"rejected",reason:o})))},
 "8W7tidN":function(t){if(!t?.stages)return"";const e=t.stages,n=t.cur||0,s=a=>arSpan("",Math.max(1,Math.round(+a||0)));return`<div class="jr2"><div class="jr2-h"><b>رحلة الطلب</b><span>${t.rejected?'<span class="chip bad">لم يُعتمد</span>':t.eta?`الاكتمال المتوقع ${fmt(t.eta)}${t.est?" (تقديري)":""}`:'<span class="chip ok">اكتملت</span>'}</span></div>
     <div class="jr2-r">${e.map((a,o)=>{const i=o===n&&!t.rejected&&o<e.length-1,r=!!a.at&&!i,c=!!e[o+1]?.at&&o+1<=n;return`<div class="jr2-s${r?" done":""}${i?" cur":""}${c?" ln":""}" title="${esc(JR_DESC[a.k]||"")}"><i>${r?"✓":o+1}</i><b>${esc(a.t)}</b><span>${a.at?fmt(String(a.at).slice(0,10)):o>n?"عادةً "+s(a.typ):""}</span></div>`}).join("")}</div></div>`},
@@ -2405,13 +2388,13 @@ ${e?"تم اعتماد تحديث بياناتكم في بوابة إنجاز.":
 ${t.role==="شيخ"?"الشيخ الفاضل":"الأخ الفاضل"} / ${t.who||t.name||""}
 
 `,
-"ptGWIcE":(t,e)=>pfHi(t)+`تم تجديد رقمكم السري لبوابة إنجاز.
+"qjMOoxX":(t,e)=>pfHi(t)+`تم تجديد رقمكم السري لبوابة إنجاز.
 الرقم السري الجديد: ${e}
 
 رابط البوابة:
-${PT_ONE()}
+${PT_ONE()}${t.role==="مسجّل"?"#rec":""}
 
-تدخلون بالرقم المدني وهذا الرقم. نرجو تغييره بعد الدخول من «حسابي»، وعدم مشاركته مع أحد.${SIGN}`,
+تدخلون ${t.role==="مسجّل"?"برقم الهاتف":"بالرقم المدني"} وهذا الرقم. نرجو تغييره بعد الدخول من «حسابي»، وعدم مشاركته مع أحد.${SIGN}`,
 "BngQ9pV":(t,e)=>(S.pfu||[]).find(n=>(n.k==="pin"?"pin":n.of)===t&&n.id===e),
 "L3y2xNa":(t,e,n)=>`<span class="s">${esc(t+(e||"")+(e&&n?"، ":""))}${n?`<span class="pf-t">${esc(sgDT(n))}</span>`:""}</span>`,
 "7GeWLYr":t=>{const e=t.closest(".pv-r");!e||e.querySelector("[data-papin]")||t.insertAdjacentHTML("afterend",`<button type="button" class="btn btn-ghost" data-papin="${esc(t.dataset.pacts)}">تغيير الرقم السري</button>`)},
@@ -4358,6 +4341,7 @@ ${r}`}];else if(s.mode==="compose")i=[{role:"system",content:IA4_SYS+" مهمت�
 "j5w00l2":async function(t){const e=$("#my-name")?.value.trim(),n=$("#my-user")?.value.trim().toLowerCase(),s=S.me||{},a={action:"rename_self"};if(e&&e!==s.name&&(a.name=e),n&&n!==s.username&&(a.username=n),!a.name&&!a.username)return toast("لا يوجد تغيير");if(a.username&&!/^[a-z0-9._-]{3,30}$/.test(a.username))return toast("اسم المستخدم بحروف إنجليزية أو أرقام (3 أحرف على الأقل)");t.disabled=!0;const{data:o,error:i}=await sb.functions.invoke("manage-users",{body:a}).catch(l=>({error:l}));t.disabled=!1;let r=o?.error;if(i&&!r)try{r=(await i.context.json()).error}catch{r="تعذّر الحفظ، حاول مرة أخرى"}if(r)return toast(r);o?.name&&(s.name=o.name),o?.username&&(s.username=o.username);const c=(S.profiles||[]).find(l=>l.id===s.id);c&&Object.assign(c,{name:s.name,username:s.username}),toast(o?.username?`حُفظ ✓ ادخل في المرة القادمة باسم المستخدم «${o.username}»`:"حُفظ الاسم ✓"),closeDrawer(),render()},
 "Xl3lGzJ":t=>{const e=t.target.closest("[data-mysave]");e&&(t.preventDefault(),my347Save(e))},
 "oykRSPR":t=>{const e=t;return e.unshift({g:"إجراءات",t:"حسابي: الاسم واسم المستخدم",s:"تغيير الاسم الظاهر واسم الدخول",ic:"i-users",run:passForm,txt:"حسابي تغيير اسم المستخدم الاسم يوزر username اعدادات"}),e},
+"e4h1oxp":t=>{const e=t.target.closest&&t.target.closest("[data-sw348]");e&&e.setAttribute("aria-expanded",String(e.parentElement.classList.toggle("open")))},
 "tKl41zA":t=>document.querySelectorAll(`[data-nav="${t}"],[data-go="${t}"]`).forEach(e=>e.remove()),
 "nuKxybu":()=>({...Object.fromEntries((typeof DEPT_LIST<"u"?DEPT_LIST:[]).map(([t,e])=>[t,e.replace(/^قسم /,"")])),com_m:"الجاليات (رجال)",com_w:"الجاليات (نساء)",daw_w:"التعريف بالإسلام (نساء)",daw_m:"التعريف بالإسلام (رجال)",all:"الإدارة العامة",ctl_com:"مراقبة الجاليات",ctl_ext:"مراقبة العلاقات الخارجية"}),
 "ZfVxc76":t=>t.role==="admin"?t.dept==="all"?t.username==="yousef"?"مدير النظام":"مدير الإدارة":"مدير القسم":ROLE_AR[t.role]||"—",
@@ -4504,6 +4488,12 @@ ${r}`}];else if(s.mode==="compose")i=[{role:"system",content:IA4_SYS+" مهمت�
 "kh8I3bc":t=>{if(t.target.dataset?.rxst!==void 0)return S.f.rqt=t.target.value,S.rxn=25,render();const e=t.target.dataset?.rxf;e&&(S.f[e]=t.target.value,S.rxn=25,render())},
 "urxmgbD":t=>{const e=t.target.closest&&t.target.closest("[data-rqt],[data-rxx],[data-rxn],[data-rxclr],[data-rxfo],[data-nav='inbox'],[data-go='inbox']");if(!e)return;const n=e.dataset,s=()=>{for(const o of["rqq","rqk","rxd","rxo","rxs"])S.f[o]="";S.rxn=25};if(n.rqt){S.f.rqq="",S.rxx="",S.rxn=25;return}if(n.nav||n.go)return S.f.rqt="",S.rxx="",s();t.stopPropagation(),t.preventDefault(),n.rxx?S.rxx=S.rxx===n.rxx?"":n.rxx:n.rxn!==void 0?S.rxn=(S.rxn||25)+25:n.rxfo!==void 0?S.rxfo=!S.rxfo:(S.f.rqt="",s());const a=scrollY;render(),scrollTo(0,a)},
 "3wNZunc":(t,e,n)=>{const s=document.createElement("section");return s.className="rd5-s",s.dataset.rd5=t,s.innerHTML=`<h3>${esc(e)}${n?` <span class="chip">${esc(String(n))}</span>`:""}</h3>`,s},
+"ZTlA2Sm":function(t){const e=t.data||{},n=rq5What(t),s=rq5Open(t)?rq5Miss(t):[],a=rq5Next(t),o=rq5Owner(t);return`<header class="rd5-h"><div class="rd5-t"><span class="rd5-k">${esc(rq5Kind(t))}</span><span class="num">${esc(rqNo(t))}</span><span class="chip ${esc(RQ_C[t.status]||"")}">${esc(t.status)}</span>${rq5Late(t)?`<span class="chip bad">${esc("متأخر، "+arAgoDays(rqAge(t)))}</span>`:""}</div>
+    <b class="rd5-w">${esc(n.t)}${n.more>0?` <span class="chip">${esc(arCount(n.more+1,"نشاط"))}</span>`:""}</b>${n.s.filter(Boolean).length?`<span>${esc(n.s.filter(Boolean).join(" · "))}</span>`:""}
+    <span class="s">${esc([e.by?.name||e.coord,commBase(e.comm||""),rqAt(t),o?"المسؤول: "+o:""].filter(Boolean).join(" · "))}</span>
+    ${a?`<p class="rd5-n"><b>الإجراء المطلوب</b><span>${esc(a)}</span>${S.canWrite&&!e.ack&&(rq5Act(t)||rq5Rep(t))&&rqKind(t)!=="حجز قاعة"?'<button type="button" class="btn btn-primary" data-rf340="ack">تم الاستلام</button>':""}</p>`:""}
+    ${s.length?`<p class="rd5-m"><b>بيانات ناقصة</b><span class="rd5-ml">${esc(s.join(`
+`))}</span></p>`:""}</header>`},
 "DmLN3RC":function(t){const e=t.data||{},n=e.phone&&e.phone!=="-"?e.phone:coFor(e.comm).find(s=>s.name===(e.by?.name||e.coord))?.phone||"";return[["الاسم",e.by?.name||e.coord],["الصفة",e.by?.role==="نائب"?"نائب المنسق":e.by?.role||(e.src==="portal"?"المنسق":"")],["الجالية",e.comm],["الجهة المنظمة",e.org],["الهاتف",n],["وقت الطلب",rqAt(t)],["الموضوع",e.subj]].filter(s=>s[1])},
 "077gHjw":t=>`<dl class="rd5-who-list">${t.map(([e,n])=>`<div><dt>${esc(e)}</dt><dd><bdi${e==="الهاتف"?' dir="ltr" class="rd5-who-tel"':' dir="auto"'}>${esc(n)}</bdi></dd></div>`).join("")}</dl>`,
 "Qv5vOEX":function(t){const e=t.data||{};if(rqKind(t)!=="تجديد"||!e.renew_of)return"";const n=rnDates(e.renew_of),s=n?.d;if(!s)return`<p class="s">${esc(`الموافقة ${e.renew_of} غير مسجلة في «الموافقات»`)}</p>`;const a=S.E.filter(i=>i.doc===e.renew_of&&i.status!=="ملغى"),o=[["الرقم",e.renew_of,"يصدر بعد الموافقة"],["البداية",s.start?fmt(s.start):"—",fmt(n.start)],["النهاية",s.end?fmt(s.end):"—",fmt(n.end)],["الأنشطة",String(a.length),String((e.acts||[]).length||a.length)]];return`<div class="rd5-c" role="table">${[["","الموافقة السابقة","المطلوب"],...o].map((i,r)=>`<div role="row"${r?"":' class="h"'}>${i.map((c,l)=>`<span role="${l?"cell":"rowheader"}">${esc(c)}</span>`).join("")}</div>`).join("")}</div>`},
@@ -4585,7 +4575,10 @@ ${n}
 "pARAM1h":t=>{const e=Object.keys(t.after||{}).filter(n=>LK_F[n]).map(n=>`<span class="lk-f"><b>${esc(LK_F[n])}</b> ${esc(lkTxt(n,(t.before||{})[n]))} ← ${esc(lkTxt(n,t.after[n]))}</span>`);return`<li><span class="s">${esc([fmtTime(t.at),t.why,t.by?whoName(t.by):"النظام"].filter(Boolean).join(" · "))}</span>`+e.join("")+(t.err?`<span class="chip bad">${esc("لم ينتقل، راجعه: "+t.err)}</span>`:"")+"</li>"},
 "n7ZFkdi":async function(t,e,n){if(!n)return;const{data:s,error:a}=await sb.from("link_changes").select("*").eq("tbl",e).eq("row_id",String(n)).order("id",{ascending:!1}).limit(20);if(a)return logErr("add369:log",a);const o=$(".drawer-b");!(s||[]).length||!o||!S.form||S.form.kind!==t||S.form.id!==n||o.querySelector(".lk-log")||o.insertAdjacentHTML("beforeend",`<details class="lk-log"><summary>${esc("سجل التغييرات المنتقلة تلقائيًا")} <span class="chip">${esc(String(s.length))}</span></summary><ol>`+s.map(lkItem).join("")+"</ol></details>")},
 "u5lL0nb":t=>{t.target.closest&&t.target.closest("[data-circgo]")&&(CIRC.loaded=!1,go("circ"))},
+"IzS0X9y":t=>t.kind==="sheikh"?"شيخ أو خطيب":t.kind==="coord"?"منسق":t.kind==="recorder"?"حساب تسجيل خطب ودروس":t.kind==="staff"?"حساب بهاتف غير مسجل":"منسق ونائبه",
 "vH0r2Fz":(t,e)=>t==="phone"||t==="civil"?sgNum(e):`<bdi>${esc(e||"لم يكتبها")}</bdi>`,
+"3WRVnhT":t=>{const e=t==="ok"?"ok":t==="latin"?"latin":t==="diff"||t==="empty"?"diff":"none";return`<span class="sg-m ${e}" role="img" aria-label="${esc(SG_I[e][1])}" title="${esc(SG_I[e][1])}"><svg viewBox="0 0 24 24" aria-hidden="true">${SG_I[e][0]}</svg></span>`},
+"AUag2mj":function(t,e,n,s){const a=s&&s.st,i=s?(a==="diff"||a==="latin"||a==="empty")&&s.ours?`<span class="sg-our${a==="latin"?" en":""}">${esc(a==="latin"?"كتبه بالإنجليزية، في الكشف: ":"عندنا: ")}${sgV(/^[\d،\s]+$/.test(s.ours)?"phone":"",s.ours)}</span>`:a==="ok"&&s.ours?`<span class="sg-our ok">${esc("في الكشف: ")}<bdi>${esc(s.ours)}</bdi></span>`:a==="none"?'<span class="sg-our no">غير مسجل عندنا</span>':"":"";return`<div class="sg-row"><dt>${esc(e)}</dt><dd><span class="sg-v">${sgV(t,n)}${s?sgMark(a):""}</span>${i}</dd></div>`},
 "Dqnfysp":function(t){const e=t.tries||[],n=e.findIndex(l=>l.id===t.id),s=n+1,a=n>0?e[n-1]:null;if(!a)return{n:Math.max(s,1)};const o=SG_F.filter(([l])=>String(a[l]||"").trim()!==String(e[n][l]||"").trim()),i=a.status==="rejected"?SG_F.filter(l=>l[2].test(a.reason||"")).map(l=>l[0]):[],r=o.filter(l=>i.includes(l[0])),c=a.status!=="rejected"?null:o.length?i.length?r.length===i.length?["ok","عدّل المطلوب"]:r.length?["warn","عدّل بعض المطلوب"]:["warn","عدّل شيئًا آخر"]:["ok","عدّل بياناته"]:["bad","أعاد الإرسال بلا تعديل"];return{n:s,p:a,cur:e[n],ch:o,v:c}},
 "vOaUM2W":t=>t<=1?"أول مرة":"أعاد الإرسال، المرة "+(["","","الثانية","الثالثة","الرابعة","الخامسة","السادسة"][t]||t),
 "astCtmt":(t,e,n)=>t.length?'<ul class="sg-df">'+t.map(([s,a])=>`<li><b>${esc(a)}</b><span class="was">${esc("كان: ")}${sgV(s,e[s])}</span><span class="now">${esc("صار: ")}${sgV(s,n[s])}</span></li>`).join("")+"</ul>":"",
@@ -4595,6 +4588,8 @@ ${n}
 "OkiZler":async function(t,e,n,s){const a=[t,e,n||""].join("|");let o=SG.plan.get(a);if(!o){const r=await sb.rpc("approval_preview",{p_kind:t,p_id:e,p_comm:n||null});if(r.error)return logErr("add370:preview",r.error);o=r.data||{},SG.plan.set(a,o)}const i=typeof s=="string"?document.getElementById(s):s;i&&(i.innerHTML=apBox(o))},
 "pPZ5Px5":async function(){if(SG.busy)return;SG.busy=!0;const{data:t,error:e}=await sb.from("approval_changes").select("*").order("id",{ascending:!1}).limit(300);if(SG.busy=!1,SG.log=t||[],e)return logErr("add370:log",e);S.view==="portal"&&["sign","upd"].includes(S.f.pvt)&&$("#drawer").hidden&&render()},
 "xTSEpXD":(t,e)=>(SG.log||[]).filter(n=>n.src===t&&n.src_id===String(e)).map(n=>`<details class="sg-log"><summary>${esc("ما تغيّر عند الاعتماد")} <span class="chip">${esc(String(n.items.length))}</span></summary>`+apList(n.items).replace(/يصير: /g,"صار: ")+`<span class="s">${esc([whoName(n.by),sgDT(n.at)].filter(Boolean).join(" · "))}</span>`+(n.undone_at?`<span class="chip warn">${esc("تراجع عنه "+whoName(n.undone_by)+"، "+sgDT(n.undone_at))}</span>`+(n.undo_note?.length?`<span class="s">${esc("لم يُمس لأنه تغيّر بعدها: "+n.undo_note.join("، "))}</span>`:""):S.canWrite?`<button type="button" class="btn btn-ghost" data-chundo="${esc(String(n.id))}">تراجع عن تغيير السجلات</button>`:"")+"</details>").join(""),
+"d9otIQl":function(t){const e=t.chk||{},n=e.f||{},s=sgTry(t),a=t.kind==="recorder",o=["name","civil","phone","comm"].filter(l=>!a||l!=="civil").every(l=>n[l]?.st==="ok"),i=S.f.sgx===t.id,r=t.comm||t.comm_new||"",c=esc(t.id);return`<article class="panel sg-c" id="sg-${c}"><header class="sg-h"><h3><bdi>${esc(t.name)}</bdi>${o?sgMark("ok").replace("مطابق لسجلاتنا","كل بياناته مطابقة لسجلاتنا"):""}</h3><div class="sg-tags"><span class="chip">${esc(SG_K(t))}</span><span class="chip${s.n>1?" warn":""}">${esc(sgNth(s.n))}</span></div><span class="s">${esc(sgDT(t.at))}</span></header>
+  <dl class="sg-d">`+sgRow("name","الاسم",t.name,n.name)+sgRow("comm","الجالية",r||"",n.comm)+sgRow("phone","الهاتف",t.phone,n.phone)+(a?"":sgRow("civil","الرقم المدني",t.civil,n.civil))+(t.lang?sgRow("lang","اللغة",t.lang):"")+(t.email?sgRow("email","البريد",t.email):"")+(t.dep_name?sgRow("name","النائب",t.dep_name)+sgRow("phone","هاتف النائب",t.dep_phone)+sgRow("civil","مدني النائب",t.dep_civil):"")+"</dl>"+(t.notes?`<p class="s">${esc(t.notes)}</p>`:"")+(e.why?`<div class="check${e.match?" ok":""} sg-why2"><b>نتيجة التحقق</b><span>${esc(e.why)}</span></div>`:"")+(t.kind==="coord"?`<div class="check warn sg-why2"><b>${esc("اتصل بالمنسق على رقمه المسجل وتأكد أنه هو من طلب الحساب")}</b><a class="btn btn-ghost" href="tel:${esc(String(n.phone?.ours||t.phone).replace(/\D/g,"").slice(0,8))}">${esc("اتصال")} ${sgNum(String(n.phone?.ours||t.phone).split("،")[0])}</a></div>`:"")+sgTries(t)+`<div class="sg-plan" id="sg-p-${c}"></div>`+(S.canWrite?'<div class="sg-act">'+(i?`<label class="sg-l" for="sg-r-${c}">سبب الرفض، يصل لصاحب الطلب كما تكتبه</label><div class="sg-q">`+SG_WHY.map((l,d)=>`<button type="button" class="chip" data-sgw="${d}" data-sgid="${c}">${esc(l[0])}</button>`).join("")+`</div><textarea class="f" id="sg-r-${c}" rows="3" maxlength="300"></textarea><div class="sg-b"><button type="button" class="btn btn-primary" data-sgno="${c}">إرسال الرفض</button><button type="button" class="btn btn-ghost" data-sgx="">إلغاء</button></div>`:`<label class="sg-l" for="sg-c-${c}">الجالية المعتمدة</label><select class="f" id="sg-c-${c}"><option value="">${esc(t.comm||(t.kind==="sheikh"?"اختر جالية الشيخ":t.kind==="staff"?"اختر الجالية التي يراها":"إنشاء جالية: "+(t.comm_new||"")))}</option>`+commNames.filter(l=>l!==t.comm).map(l=>`<option${!t.comm&&l===t.guess?" selected":""}>${esc(l)}</option>`).join("")+`</select><div class="sg-b"><button type="button" class="btn btn-primary" data-sgok="${c}">موافقة</button><button type="button" class="btn btn-ghost bad-t" data-sgx="${c}">رفض</button></div>`)+"</div>":'<span class="chip warn">بانتظار الموافقة</span>')+"</article>"},
 "AwwdmGd":t=>`<article class="panel sg-c sg-s" id="sg-${esc(t.id)}"><header class="sg-h"><h3><bdi>${esc(t.name)}</bdi></h3><div class="sg-tags"><span class="chip ${t.status==="approved"?"ok":"bad"}">${t.status==="approved"?"معتمد":"مرفوض"}</span><span class="chip">${esc(SG_K(t))}</span></div><span class="s">${esc([t.comm||t.comm_new,t.by,sgDT(t.dat||t.at)].filter(Boolean).join(" · "))}</span></header>`+(t.status==="rejected"&&t.reason?`<p class="sg-rs"><b>السبب:</b> ${esc(t.reason)}</p>`:"")+((t.tries||[]).length>1?sgTries(t):"")+apDone("signup",t.id)+(S.canWrite?`<button type="button" class="btn btn-ghost sg-tell" data-sgwa="${esc(t.id)}">${icon("i-wa")}${t.status==="approved"?" إبلاغه":" إبلاغه بالسبب"}</button>`:"")+pfMark("signup",t.id)+"</article>",
 "r0edaH4":function(){const t=S.psign||[],e=o=>t.filter(i=>i.status===o),n=S.f.sgt||"pending",s=[["pending","بانتظار القرار"],["approved","المعتمدة"],["rejected","المرفوضة"]],a=e(n).sort((o,i)=>n==="pending"?String(o.at).localeCompare(String(i.at)):String(i.dat||i.at).localeCompare(String(o.dat||o.at)));return SG.log||sgLogLoad(),'<div class="seg sg-tabs" role="tablist">'+s.map(([o,i])=>`<button type="button" role="tab" aria-selected="${n===o}" class="${n===o?"on":""}" data-sgt="${o}">${esc(i)} <span class="num">${e(o).length}</span></button>`).join("")+'</div><div class="sg-list">'+(a.length?a.map(n==="pending"?sgCard:sgMini).join(""):`<div class="panel empty">${esc(n==="pending"?"لا طلبات بانتظار القرار.":"لا شيء هنا خلال آخر 30 يومًا.")}</div>`)+"</div>"},
 "9WqC70T":t=>{const e=t.scrollWidth>t.clientWidth+2&&t.querySelector(".on");if(e){const n=t.getBoundingClientRect(),s=e.getBoundingClientRect();t.scrollLeft+=s.left+s.width/2-(n.left+n.width/2)}},

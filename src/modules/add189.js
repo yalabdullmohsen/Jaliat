@@ -12,7 +12,7 @@ function pinGen(){ for (;;) { const a = new Uint32Array(1); crypto.getRandomValu
 const PF_ROLE = { "منسق":"منسق", "نائب":"نائب المنسق", "شيخ":"خطيب أو شيخ", "مسجّل":"مسجّل خطب ودروس" };
 const PF_ST = { wait:["bad", "بانتظار رقم جديد"], set:["warn", "عُيّن الرقم ولم يُرسل"], tell:["warn", "لم يُبلَّغ صاحبه"], sent:["ok", "تم الإرسال"] };
 const pfHi = x => `السلام عليكم ورحمة الله وبركاته\n${x.role === "شيخ" ? "الشيخ الفاضل" : "الأخ الفاضل"} / ${x.who || x.name || ""}\n\n`;
-const pfMsg = (x, n) => pfHi(x) + `تم تجديد رقمكم السري لبوابة إنجاز.\nالرقم السري الجديد: ${n}\n\nرابط البوابة:\n${PT_ONE()}\n\nتدخلون بالرقم المدني وهذا الرقم. نرجو تغييره بعد الدخول من «حسابي»، وعدم مشاركته مع أحد.${SIGN}`;
+const pfMsg = (x, n) => pfHi(x) + `تم تجديد رقمكم السري لبوابة إنجاز.\nالرقم السري الجديد: ${n}\n\nرابط البوابة:\n${PT_ONE()}${x.role === "مسجّل" ? "#rec" : ""}\n\nتدخلون ${x.role === "مسجّل" ? "برقم الهاتف" : "بالرقم المدني"} وهذا الرقم. نرجو تغييره بعد الدخول من «حسابي»، وعدم مشاركته مع أحد.${SIGN}`;
 const pfFind = (k, id) => (S.pfu || []).find(x => (x.k === "pin" ? "pin" : x.of) === k && x.id === id);
 const pfBy = (l, by, at) => `<span class="s">${esc(l + (by || "") + (by && at ? "، " : ""))}${at ? `<span class="pf-t">${esc(sgDT(at))}</span>` : ""}</span>`;
 function paPinBtns(){ if (S.view !== "portal") return;
