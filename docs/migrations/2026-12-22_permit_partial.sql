@@ -124,7 +124,7 @@ create or replace function private.wq_cond_odd(p_t text) returns text language s
 
 -- قراءة الرد: قرار كل صف مع نصه الدليل والمطلوب. d: ok موافق، no مستثنى، time توقيته مرفوض، retime مشروط بتعديل موعده، unlisted لم يذكره الرد، unclear يحتاج قراءة
 create or replace function public.permit_read(p_body text, p_rows jsonb default '[]', p_extra text default null) returns jsonb language plpgsql immutable set search_path to 'pg_catalog', 'public' as $$
-declare c record; tg jsonb; d jsonb := '{}'; r jsonb; n text; hv int; has_ok boolean := false; gen_ok boolean := false; lst boolean := false; sc jsonb := '{}'; cond text := ''; whyall text; evall text; odd text; dk text; one boolean := jsonb_array_length(coalesce(p_rows, '[]')) = 1; ex boolean := false; pin boolean := false; tm boolean; rs text; okev text; cur jsonb; dur text; rank_ constant jsonb := '{"ok":0,"unlisted":1,"unclear":2,"retime":3,"time":4,"no":5}'; todo constant jsonb := '{"no":"أبلغ المنسق بالاعتذار وسببه. إن رُتّب بديل فبكتاب جديد","time":"اتفق مع المنسق على موعد آخر يوافق التعميم، ثم أرسل كتابًا جديدًا بالموعد","retime":"عدّل الموعد كما طلبت الجهة، ثم أصدر التصريح بالموعد المعدّل","unlisted":"اطلب من الجهة ردًا يخص هذا الدرس","unclear":"اقرأ النص المقتبس وقرر"}';
+declare c record; tg jsonb; d jsonb := '{}'; r jsonb; n text; hv int; has_ok boolean := false; gen_ok boolean := false; lst boolean := false; sc jsonb := '{}'; cond text := ''; whyall text; evall text; odd text; dk text; one boolean := jsonb_array_length(coalesce(p_rows, '[]')) = 1; ex boolean := false; pin boolean := false; tm boolean; rs text; okev text; nmw text[]; cur jsonb; dur text; rank_ constant jsonb := '{"ok":0,"unlisted":1,"unclear":2,"retime":3,"time":4,"no":5}'; todo constant jsonb := '{"no":"أبلغ المنسق بالاعتذار وسببه. إن رُتّب بديل فبكتاب جديد","time":"اتفق مع المنسق على موعد آخر يوافق التعميم، ثم أرسل كتابًا جديدًا بالموعد","retime":"عدّل الموعد كما طلبت الجهة، ثم أصدر التصريح بالموعد المعدّل","unlisted":"اطلب من الجهة ردًا يخص هذا الدرس","unclear":"اقرأ النص المقتبس وقرر"}';
   lb constant jsonb := '{"no":"الجهة لم توافق على هذا الدرس","time":"الجهة لم توافق على توقيت هذا الدرس (النشاط نفسه غير مرفوض)","retime":"الموافقة مشروطة بتعديل الموعد","unlisted":"الموافقة خصّت دروسًا بعينها ولم تذكر هذا الدرس","unclear":"في الرد عبارة قد تخص هذا الدرس"}';
 begin
   if btrim(coalesce(p_body, '')) = '' then return jsonb_build_object('ok', false, 'why', 'نص الرد فارغ', 'rows', '{}'::jsonb); end if;
@@ -135,9 +135,13 @@ begin
       else odd := private.wq_cond_odd(c.t); cond := cond || case when cond = '' then '' else ' ' end || c.o; if odd is null then continue; end if; dk := 'unclear'; end if;
     elsif c.k = 'ok' then
       has_ok := true; okev := coalesce(okev, c.o); tg := private.wq_target(c.t, p_rows);
+      -- كتاب بدرس واحد ورده يذكر مسجده بترتيب آخر لكلماته («نوير وهيا المسيكان»): كل كلمة ذكرها من اسم مسجدنا نفسه
+      if one and tg->'hits' = jsonb_build_object(p_rows->0->>'n', 1) then
+        select array_agg(z) into nmw from regexp_split_to_table(btrim(coalesce((regexp_match(private.wq_sp(c.t), ' مسجد ((?:(?!بمنطقه|في |مع |يوم|بعد|وفق|شريطه|بشرط|خلال|المذكور)[ء-ي]+ ){2,6})'))[1], '')), ' ') z;
+        if cardinality(nmw) >= 2 and not exists (select 1 from unnest(nmw) z where private.wq_sp(coalesce(p_rows->0->>'mosque', '')) !~ (' و?' || regexp_replace(z, '^و(?=[ء-ي]{3})', '') || ' ')) and c.t !~ '(الشيخ|للشيخ|يوم )' then tg := jsonb_build_object('hits', jsonb_build_object(p_rows->0->>'n', 2)); end if; end if;
       if c.t ~ '(الغاء|ملغي|ايقاف|تاجيل|بدلا|استبدال|تبديل|تعديل|تغيير|مبدئي)' then dk := case when c.t ~ '(تعديل|تغيير) (ال)?(موعد|توقيت|وقت|يوم)' then 'retime' else 'unclear' end;
       else
-        if c.t ~ '(بعض|فقط|دون غير|دون سوا)' then lst := true; end if;
+        if regexp_replace(c.t, '(اشهر|شهور)[ ،,]*فقط', '', 'g') ~ '(بعض|فقط|دون غير|دون سوا)' then lst := true; end if;
         if coalesce((tg->>'empty')::boolean, false) then gen_ok := true; else pin := true; select sc || coalesce(jsonb_object_agg(key, jsonb_build_object('h', value, 'ev', c.o)), '{}') into sc from jsonb_each_text(tg->'hits'); end if;
         continue; end if;
     elsif c.k in ('no', 'ex') then ex := true; dk := case when c.t ~ '(توقيت|وقت|موعد|مواعيد)' and c.k = 'no' or c.t ~ '(توقيت|مواعيد|في وقت)' then 'time' else 'no' end;
@@ -206,7 +210,7 @@ begin
   r := (regexp_match(t, '(?:^|[^0-9/:])' || p_n || '(?=[ء-ي])(.*?)(?:' || (p_n + 1) || '(?=[ء-ي])|$)'))[1];
   if r is null then return null; end if;
   if p_n > 0 and strpos(r, (p_n + 1)::text) > 0 then r := regexp_replace(r, (p_n + 1)::text || '[ء-ي].*$', ''); end if;
-  r := regexp_replace(r, '(درس ديني|دروس دينية|حلقة|محاضرة|دورة علمية)', ' · \1 · ');
+  r := regexp_replace(r, '(درس ديني|دروس دينية|حلقة|محاضرة عن الإسراء والمعراج|محاضرة|دورة علمية)', ' · \1 · ');
   r := regexp_replace(r, '(العاصمة|حولي|الفروانية|الأحمدي|الجهراء|مبارك الكبير)(?=الأحد|الاحد|الاثنين|الإثنين|الثلاثاء|الأربعاء|الاربعاء|الخميس|الجمعة|السبت)', '، \1 · ');
   select q.area into a from public.mosques_n q where q.dept = p_dept and length(q.area) > 2 and strpos(r, q.area || '،') > 0 order by length(q.area) desc limit 1;
   if a is not null then r := replace(r, a || '،', '، ' || a || '،'); end if;
@@ -226,7 +230,7 @@ create or replace function private.pa_row_info(p_dept text, p_docs text[], p_n i
 create or replace function private.permit_auto_reply(p_reply_id text, p_key text default null, p_by uuid default null) returns jsonb
 language plpgsql security definer set search_path to 'pg_catalog', 'public' as $$
 declare w public.watheqa_docs; l public.watheqa_docs; cfg jsonb := private.permit_auto_cfg(); v jsonb; dp text; t date := (now() at time zone 'Asia/Kuwait')::date; rd date; ren text; s date; e date; m text[]; doc jsonb;
-  att text; why0 text; ov0 text; wait0 text; can boolean; nrows int; r record; a public.acts; rq public.requests; ra jsonb; k text; why text; st text; det jsonb; p public.permits; tab boolean; rb text; rrows text[]; cnt int; mid text; hit int; other text; prevst text; u uuid; n_iss int := 0; n_rev int := 0; i int; gv text; newact boolean; miss text[]; rj jsonb := '[]'; rd_ jsonb; q jsonb; m2 text[]; re_ date; msg text; n_cut int := 0;
+  att text; why0 text; ov0 text; wait0 text; can boolean; nrows int; r record; a public.acts; rq public.requests; ra jsonb; k text; why text; st text; det jsonb; p public.permits; tab boolean; rb text; rrows text[]; cnt int; mid text; hit int; other text; prevst text; u uuid; n_iss int := 0; n_rev int := 0; i int; gv text; newact boolean; miss text[]; rj jsonb := '[]'; rd_ jsonb; q jsonb; m3 text[]; s0 date; e0 date; m2 text[]; re_ date; msg text; n_cut int := 0;
 begin
   select * into w from public.watheqa_docs where id = p_reply_id; if not found or w.dir is distinct from 'in' or w.parent is null then return '{"skip":"no_parent"}'; end if;
   select * into l from public.watheqa_docs where id = w.parent; if not found or l.dir is distinct from 'out' or l.dept is distinct from w.dept then return '{"skip":"not_ours"}'; end if;
@@ -259,7 +263,8 @@ begin
   m2 := regexp_match(public.wqx_norm(w.body), 'من\s+(?:تاريخ\s*:?\s*)?(\d{1,2}/\d{1,2}/20\d\d)\s*م?\s*الي\s+(\d{1,2}/\d{1,2}/20\d\d)');
   if m2 is not null then re_ := to_date(m2[2], 'DD/MM/YYYY');
   else m2 := regexp_match(public.wqx_norm(w.body), 'لمده[^.\n]{0,40}من\s+(?:تاريخ\s*:?\s*)?(\d{1,2}/\d{1,2}/20\d\d)'); if m2 is not null then re_ := (to_date(m2[1], 'DD/MM/YYYY') + interval '6 months')::date - 1; end if; end if;
-  if re_ < e - 3 then why0 := coalesce(why0, 'مدة الموافقة في الرد تنتهي ' || to_char(re_, 'DD/MM/YYYY') || ' وفي كتابنا ' || to_char(e, 'DD/MM/YYYY') || '، حدّد المدة عند الإصدار'); end if;
+  -- مدة الجهة أقصر من طلبنا: يصدر التصريح إلى نهاية موافقتها هي (قرار يوسف 22/12/2026 في 2612-5374). والقريبة جدًا من البداية تُراجع
+  if re_ < e then if re_ < s + 28 then why0 := coalesce(why0, 'مدة الموافقة في الرد تنتهي ' || to_char(re_, 'DD/MM/YYYY') || ' وطلبنا يبدأ ' || to_char(s, 'DD/MM/YYYY')); else e := re_; end if; end if;
   if s is null or e is null or e < s then why0 := coalesce(why0, 'مدة الموافقة غير واضحة'); elsif e < t then why0 := coalesce(why0, 'مدة الموافقة انتهت'); elsif e > (s + interval '6 months')::date and doc is null then why0 := coalesce(why0, 'مدة الموافقة أطول من ستة أشهر'); end if;
 
   -- ج) الرد الذي يذكر جدولًا أو يومًا: كل صف يجب أن يَرِد فيه بمسجده ويومه ووقته (الموافقة الجزئية)
@@ -269,8 +274,12 @@ begin
   -- د) قرار كل صف من نص الرد كاملًا (نصه وتأشيراته ومرفقاته): الاستثناء يُربط بصفه بالمسجد والشيخ واليوم والوقت، ولا يوقف غيره
   select count(*), coalesce(jsonb_agg(private.pa_row_info(dp, array[l.no, ren], z.n, z.seg) order by z.n), '[]') into nrows, rj from private.pa_rows(l.body) z;
   rd_ := public.permit_read(w.body, rj, concat_ws(E'\n', w.actions, w.att_text)); v := jsonb_strip_nulls(jsonb_build_object('cond', rd_->>'cond'));
+  s0 := s; e0 := e;
   for r in select * from private.pa_rows(l.body) union all select 0, null where not exists (select 1 from private.pa_rows(l.body)) order by 1 loop
-    a := null; rq := null; ra := null; why := why0; can := false; st := null; q := coalesce(rd_->'rows'->(r.n::text), jsonb_build_object('d', 'unclear', 'why', coalesce(rd_->>'why', 'القرار غير محدد لهذا الصف'))); det := jsonb_strip_nulls(jsonb_build_object('row', r.n, 'dec', q->>'d', 'ev', q->>'ev', 'todo', q->>'todo')); newact := false; k := 'row:' || r.n;
+    a := null; rq := null; ra := null; why := why0; can := false; st := null; q := coalesce(rd_->'rows'->(r.n::text), jsonb_build_object('d', 'unclear', 'why', coalesce(rd_->>'why', 'القرار غير محدد لهذا الصف'))); det := jsonb_strip_nulls(jsonb_build_object('row', r.n, 'dec', q->>'d', 'ev', q->>'ev', 'todo', q->>'todo')); newact := false; k := 'row:' || r.n; s := s0; e := e0;
+    -- محاضرة ليوم واحد: تاريخها في الصف نفسه، فمدتها ذلك اليوم وحده
+    m3 := regexp_match((regexp_match(regexp_replace(translate(l.body, '٠١٢٣٤٥٦٧٨٩', '0123456789'), '\s+', ' ', 'g'), '(?:الأحد|الاحد|الاثنين|الإثنين|الثلاثاء|الأربعاء|الاربعاء|الخميس|الجمعة|السبت) ?(?:فقط|الموافق)? ?(\d{1,2}/\d{1,2}/20\d\d)'))[1], '(\d{1,2})/(\d{1,2})/(\d{4})');
+    if m3 is not null and nrows = 1 and l.subj ~ 'محاضر' then s := make_date(m3[3]::int, m3[2]::int, m3[1]::int); e := s; if s < t then why := coalesce(why, 'موعد المحاضرة مضى'); end if; else m3 := null; end if;
     if r.seg is null then why := coalesce(why, 'جدول كتابنا غير مقروء آليًا');
     else
       -- النشاط القائم: من الموافقة المجدَّدة أو المسجَّل برقم كتابنا
@@ -316,7 +325,7 @@ begin
       if cfg->'hold' ? a.id then why := 'النشاط له حكم خاص ولا يصدر له تصريح تلقائي';
       elsif coalesce(a.data->>'status', '') <> 'مجدول' then why := 'حالة النشاط: ' || coalesce(a.data->>'status', 'غير محددة');
       elsif coalesce(a.data->>'notes', '') ~ '⚠' and p_by is null and not coalesce(cfg->'cleared' ? a.id, false) then why := 'على النشاط ملاحظة تحذير تحتاج قرارًا: ' || left(btrim(regexp_replace(substring(a.data->>'notes' from '⚠[^·]*'), '⚠', '', 'g')), 160); can := true;
-      elsif coalesce(a.data->>'type', '') !~ 'درس' and m is null then why := 'محاضرة أو دورة: مواعيدها غير صريحة في الكتاب';
+      elsif coalesce(a.data->>'type', '') !~ 'درس' and m is null and m3 is null then why := 'محاضرة أو دورة: مواعيدها غير صريحة في الكتاب';
       elsif coalesce(a.data->>'rep', 'weekly') not in ('', 'weekly') and not exists (select 1 from public.permits q where q.act_id = a.id) then why := 'تكرار النشاط شهري: حدّد موعده';
       end if;
       if why is null then
@@ -433,6 +442,9 @@ begin
   execute replace(s, p_a, p_b);
 end $$;
 revoke all on function private.fn_patch(text, text, text) from public;
+-- محاضرة ليوم واحد: «مرة واحدة» بتاريخها لا «كل أسبوع»
+select private.fn_patch('private.permit_auto_issue(public.acts,public.watheqa_docs,public.watheqa_docs,date,date,text,uuid)', '  insert into public.permits(data, until', '  if p_start = p_end then x := (x - ''nth'') || jsonb_build_object(''rep'', ''once'', ''once'', true, ''time'', ''مرة واحدة '' || to_char(p_start, f) || ''، '' || btrim(a->>''time''), ''dur'', ''يوم المحاضرة فقط''); end if;
+  insert into public.permits(data, until');
 select private.fn_patch('public.wq_classify()', 'yes := not no_ and (coalesce(new.approval,false) or', 'new.appr_scope := public.wq_scope(b); if new.appr_scope is not null then no_ := false; end if;
     yes := not no_ and (new.appr_scope is not null or coalesce(new.approval,false) or');
 select private.fn_patch('public.wqx_process(integer)', '(snap ->> ''body'') ~ ok_re and (snap ->> ''body'') !~ no_re', '((snap ->> ''body'') ~ ok_re and (snap ->> ''body'') !~ no_re or public.wq_scope(snap ->> ''body'') is not null)');
