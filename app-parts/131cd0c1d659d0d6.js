@@ -1,8 +1,6 @@
 "nsqpgtE":()=>/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1,
 "OT9ADfJ":function(){if(isTouchDev()){location.href="whatsapp://";return}if(waWin&&!waWin.closed)try{waWin.focus();return}catch{}waWin=window.open("https://web.whatsapp.com/","enjaz-whatsapp")},
 "hI3DTTN":t=>{!t.target.closest('#nav [data-nav="whatsapp"], #tabbar [data-nav="whatsapp"]')||S.waCfg.on||waEmbedOk()||!isTouchDev()||(t.preventDefault(),t.stopImmediatePropagation(),$("#side")?.classList.remove("open"),openWaChats())},
-"SNWBQTy":()=>hasBridge()&&parseFloat(document.documentElement.dataset.copilotBridgeV||"0")>=2.3,
-"ZlVKtKF":()=>{waEmbedOk()&&!isTouchDev()&&!$("#wa-embed")&&(waEmbed(!0),waEmbed(S.view==="whatsapp"))},
 "A1FDm35":async t=>{const e=t.target.closest("[data-cpy]");if(e)try{await navigator.clipboard.writeText(e.dataset.cpy),toast("نُسخ، الصقه في شريط العنوان واضغط Enter")}catch{toast(e.dataset.cpy)}},
 "POz8jpF":t=>{const e=nkey(t||"");return e.length>5?S.wq.filter(n=>nkey(n.body+" "+n.subj).includes(e)):[]},
 "jlpU2Gs":t=>S.permits.filter(e=>e.act_id===t.id||t.lect&&e.data?.sheikh&&(t.lect||"").split(" / ").some(n=>nkey(n)===nkey(e.data.sheikh))&&nkey(e.data?.mosque||"").includes(nkey(t.mosName||"~"))),

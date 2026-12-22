@@ -20,16 +20,6 @@ const rn343Line = s => `<span class="rn343-src ${s.yes ? "yes" : "sug"}">${s.yes
   h = h.replace(/(<div class="rt-t">[\s\S]*?<\/div>)/, m => m + rn343Line(rn343Src(x.d.no)));
   if (S.canWrite) h = h.replace(/<div class="rt-more">/, m => m + rn343Btn("doc:" + x.d.no, x.d.comm));
   return h; }; }
-/* طلبات البوابة */
-hookOn("afterRender:chain", function(){
-  const view=pinView();
-  pinRenewButtons().forEach(el => { const [k, id] = el.dataset.pin.split("|"), key = rrmKey(k, id); if (!key || !pinRenewRow(el,k,id,view)) return;
-    const row = el.closest(".pin-r"); if (!row) return;
-    if (!row.querySelector(".rn343-src")) { const r = k === "request" ? (S.reqs || []).find(x => x.id === id) : null;
-      row.querySelector(".pv-n .s")?.insertAdjacentHTML("afterend", rn343Line(rn343Src(k === "renew" ? id : "", r))); }
-    const box = el.parentElement; if (!box || box.querySelector("[data-rndel]") || !S.canWrite) return;
-    box.insertAdjacentHTML("beforeend", rn343Btn(key, (S.pin || []).find(x => x.k === k && String(x.id) === id)?.comm || "")); });
-}, "add343:rndel");
 document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-rndel]"); if (!t) return; ev.stopImmediatePropagation(); ev.preventDefault();
   if (!S.canWrite || t.disabled) return;
   const pin = t.closest(".pin-r")?.dataset.pin;

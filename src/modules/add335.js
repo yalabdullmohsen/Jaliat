@@ -25,11 +25,6 @@ document.addEventListener("click", async ev => { const t = ev.target.closest && 
   if ($("#drawer").hidden) render(); });
 /* «طلبات البوابة»: على كل «تجديد موافقة» زر «لا يرغب بالتجديد» (ضغطتان)؛ يسجّل الرد «لا» فيختفي الصف فورًا،
    ولا تظهر الموافقة في التذكيرات ولا عند المنسق. وعلى طلب «تجديد» من البوابة يُغلق الطلب «ملغى» بالسبب نفسه. */
-hookOn("afterRender:chain", function(){
-  const view=pinView();
-  pinRenewButtons().forEach(el => { const box = el.parentElement; if (!box || box.querySelector("[data-pinno]")) return;
-    const [k, id] = el.dataset.pin.split("|"); if (!S.canWrite || !pinRenewRow(el,k,id,view)) return;
-    box.insertAdjacentHTML("beforeend", `<button type="button" class="btn btn-ghost rt-no" data-pinno="${esc(k)}|${esc(id)}">لا يرغب بالتجديد</button>`); }); }, "add335:pinno");
 document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-pinno]"); if (!t || t.disabled || !S.canWrite) return;
   const [k,id]=t.dataset.pinno.split("|"), scope=pinRenewRow(t,k,id); if(!scope)return;
   if (!t.dataset.armed) { t.dataset.armed = "1"; t.textContent = "اضغط مرة ثانية للتأكيد"; t.classList.add("rt-arm"); setTimeout(() => { if (t.isConnected && !t.disabled) { delete t.dataset.armed; t.textContent = "لا يرغب بالتجديد"; t.classList.remove("rt-arm"); } }, 4000); return; }

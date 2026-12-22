@@ -3,8 +3,6 @@
    غيره → «مكتمل» والمنسق يرى «تم». حجز القاعات واستبدال الخطيب لهما قرارهما الخاص فلا يظهر عليهما. ضغطتان للتأكيد. */
 const rqDqOk = r => r && S.canWrite && !r.data?.done && !r.data?.edit /* v384: له بطاقة اعتماد تطبّقه */ && r.data?.kind !== "إيقاف" && !["حجز قاعة", "استبدال خطيب"].includes(r.data?.kind || "جديد") /* 21/12/2026: الاستبدال قراره «اعتماد الاستبدال» أو «رفض الطلب» داخل الطلب */ && !["معتمد", "مرفوض", "مكتمل", "ملغى", "بانتظار الموافقة"].includes(r.status);
 const rqDqBtn = r => `<span class="rq-dq" role="button" tabindex="0" data-rqdq="${esc(r.id)}">✓ تم عمل اللازم</span>`;
-hookOn("afterRender:chain", function(){ document.querySelectorAll('[data-pin^="request|"]').forEach(b => { const row = b.closest(".pin-r"); if (!row || row.querySelector(".rq-dq")) return;
-  const r = S.reqs.find(x => x.id === b.dataset.pin.split("|")[1]); if (rqDqOk(r)) row.insertAdjacentHTML("beforeend", rqDqBtn(r)); }); }, "add336:pin");
 async function rqDoneQuick(id, el){ const r = S.reqs.find(x => x.id === id); if (!rqDqOk(r)) return;
   const k = r.data?.kind || "جديد", wait = RQ_NEEDS_OK.has(k), now = new Date().toISOString();
   const data = { ...r.data, done:{ at:now, by:S.me.id }, ack:r.data?.ack || { at:now, by:S.me.id, via:"done" } };

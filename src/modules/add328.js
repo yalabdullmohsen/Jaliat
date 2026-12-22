@@ -73,9 +73,6 @@ function pinRenewScope(k,id,view){
   const request=v.R.get(id);
   return request?.data?.kind==="تجديد" ? {item,request} : null;
 }
-function pinRenewButtons(){
-  return document.querySelectorAll('.pin-r .pv-b > button[data-pin^="renew|"],.pin-r .pv-b > button[data-pin^="request|"]');
-}
 function pinRenewRow(button,k,id,view){
   return button.closest(".pin-r")?.dataset.pin===k+"|"+id && pinRenewScope(k,id,view);
 }
@@ -85,7 +82,3 @@ document.addEventListener("click", ev => { const t = ev.target.closest && ev.tar
   if (D.rn2no) { if (!pinRenewRow(t,"renew",D.rn2no)) return; const L = rnLetters(D.rn2no); if (!L.length) return toast("الموافقة غير مسجلة أو بلا أنشطة جارية"); return L.length > 1 ? void letterOpen("renew:" + D.rn2no) : void lt339Copy(L[0].html, lt339Plain(L[0].html)); }
   if (t.disabled) return; t.disabled = true;
   if (D.hlok) return hallDecide(D.hlok, true); if (D.hlno) return hallDecide(D.hlno, false); });
-/* صندوق البوابة: نسخ كتاب التجديد مباشرة لموافقة ردّ منسقها «نعم» */
-hookOn("afterRender:chain", function(){ const view=pinView(); pinRenewButtons().forEach(el => { if (el.parentElement.querySelector("[data-rn2no]")) return;
-  const [k,no]=el.dataset.pin.split("|"); if(k!=="renew" || !pinRenewRow(el,k,no,view)) return;
-  const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.dataset.rn2no = no; b.textContent = "نسخ كتاب التجديد"; el.insertAdjacentElement("afterend", b); }); }, "add328:pin");

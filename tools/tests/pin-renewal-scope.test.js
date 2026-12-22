@@ -4,8 +4,8 @@ const source=read(328);
 const methods=source.slice(source.indexOf("function pinRenewScope"),source.indexOf('document.addEventListener("click"'));
 function fixture(){
  const S={me:{id:"staff"},docs:[{no:"doc"}]},v={open:[{k:"renew",id:"doc"},{k:"request",id:"r"},{k:"request",id:"hall"},{k:"request",id:"ask"}],R:new Map([["r",{data:{kind:"تجديد"}}],["hall",{data:{kind:"حجز قاعة"}}],["ask",{data:{kind:"استفسار"}}]])};
- const selectors=[];const X=new Function("S","pinView","document",methods+"return {pinRenewScope,pinRenewRow,pinRenewButtons};")(S,()=>v,{querySelectorAll:s=>(selectors.push(s),[])});
- return {X,selectors};
+ const X=new Function("S","pinView","document",methods+"return {pinRenewScope,pinRenewRow};")(S,()=>v,{});
+ return {X};
 }
 test("أزرار التجديد للبند الصحيح فقط، وليس لحجز القاعة أو الاستفسار أو طلب قديم",()=>{
  const {X}=fixture(), button=pin=>({closest:()=>({dataset:{pin}})});
@@ -16,8 +16,7 @@ test("أزرار التجديد للبند الصحيح فقط، وليس لحج
  assert.ok(!X.pinRenewRow(button("request|ask"),"request","ask"));
  assert.ok(!X.pinRenewRow(button("request|missing"),"request","missing"));
 });
-test("جميع إجراءات التجديد تُركّب داخل أزرار البطاقة نفسها",()=>{
- const {X,selectors}=fixture(); X.pinRenewButtons();
- assert.ok(selectors[0].split(",").every(s=>s.startsWith(".pin-r .pv-b > button")));
- for(const n of [328,335,341,343]) assert.match(read(n),/pinRenewButtons\(\)\.forEach/);
+test("صف الطلب وأزراره من pinRow وحدها، ولا وحدة تعدّله بعد الرسم",()=>{
+ const row=read(188); for(const s of ["data-rn2no","rrmBtn(","data-pinno","rn343Btn(","rqDoneTx(","rqDqBtn("]) assert.ok(row.slice(row.indexOf("function pinRow"),row.indexOf("function pinBody")).includes(s),s);
+ for(const n of [328,333,335,336,341,343]) assert.doesNotMatch(read(n),/querySelectorAll\([^)]*(pin-r|data-pin)/,"add"+n);
 });

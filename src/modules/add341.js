@@ -18,13 +18,6 @@ async function rrmMark(k, comm, kind){
   return h.replace(/<div class="rt-more">/, m => m + rrmBtn("doc:" + x.d.no, x.d.comm)); }; }
 /* طلبات البوابة: صفوف «تجديد موافقة» وطلبات «تجديد» */
 function rrmKey(k, id){ if (k === "renew") return "doc:" + id; const r = (S.reqs || []).find(x => x.id === id); return r && r.data?.kind === "تجديد" ? "req:" + id : ""; }
-hookOn("afterRender:chain", function(){
-  const view=pinView();
-  pinRenewButtons().forEach(el => { const [k, id] = el.dataset.pin.split("|"), key = rrmKey(k, id); if (!key || !pinRenewRow(el,k,id,view)) return;
-    const box = el.parentElement; if (!box || box.querySelector("[data-rrm]") || !S.canWrite) return;
-    const comm = (S.pin || []).find(x => x.k === k && String(x.id) === id)?.comm || "";
-    const no = box.querySelector("[data-pinno]"); if (no) no.insertAdjacentHTML("beforebegin", rrmBtn(key, comm)); else box.insertAdjacentHTML("beforeend", rrmBtn(key, comm)); });
-}, "add341:rrm");
 document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-rrm]"); if (!t) return; ev.stopImmediatePropagation(); ev.preventDefault();
   if (!S.canWrite || t.disabled) return;
   const pin = t.closest(".pin-r")?.dataset.pin;
