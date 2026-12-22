@@ -69,7 +69,7 @@ do $$ begin perform permit_auto_run(); end $$;
 select ok((select string_agg(act_key||'='||state,' ' order by act_key) from permit_auto where letter_id='L20')='act:g1=issued act:g2=excluded act:g3=issued','استثناء واحد: ' || (select string_agg(act_key||'='||state||':'||reason,' ; ' order by act_key) from permit_auto where letter_id='L20'));
 select ok((select reason like '%توقيت%لمخالفة التعميم%' and detail->>'dec'='time' and detail->>'ev' like '%السبت%' and detail->>'todo' like 'اتفق%' from permit_auto where act_key='act:g2'),'سبب ودليل ومطلوب');
 select ok((select data->>'note' like 'شروط الموافقة: وفق اللوائح%إمام المسجد' and data->>'note' not like '%السبت%' from permits where act_id='g1'),'الشرط بلا الاستثناء');
-select ok((select count(*) from notes_sent where title like 'درس مستثنى%2600-0020')=1,'إشعار المستثنى مرة');
+select ok((select count(*) from notes_sent where title like 'درس مستثنى%2600-0020 (صدر تصريح 2 من 3)' and body like '%اتفق مع المنسق%')=1,'إشعار المستثنى مرة');
 do $$ begin insert into permits(act_id,dept,until,data) values('g2','com_m',current_date+100,'{"book":{"no":"2600-0020"}}'); raise exception 'FAIL: صدر للمستثنى يدويًا'; exception when sqlstate '22023' then null; end $$;
 -- رد لاحق عام لا يلغي الاستثناء آليًا، ولا يكرر الصادر
 select R('R21','2600-0020-03','L20','تمت الموافقة'); do $$ begin perform permit_auto_run(); end $$;
@@ -81,7 +81,8 @@ select ok((select string_agg(act_key||'='||state,' ' order by act_key) from perm
 update settings set value=value||'{"on":false}' where key='permit_auto'; select ok(permit_auto_run()->>'off'='true','الإيقاف');
 select ok(not has_function_privilege('authenticated','permit_auto_run()','execute') and not has_function_privilege('anon','permit_auto_decide(bigint,boolean)','execute') and not has_table_privilege('authenticated','permit_auto','update'),'الصلاحيات');
 select ok((select count(*) from health_events)=0, 'أعطال: ' || coalesce((select string_agg(message,';') from health_events),''));
-select A('z9','محاضر أخير','m2',4,'بعد صلاة العصر','2600-0009'); select L('L9','2600-0009','طلب درس','1محاضر أخيردرس دينيالاختبار الثانيمنطقة ثانيةالفروانيةالخميسبعد صلاة العصر'); create table done(x int); insert into done values(1);
+select A('z9','محاضر أخير','m2',4,'بعد صلاة العصر','2600-0009'); select L('L9','2600-0009','طلب درس','1محاضر أخيردرس دينيالاختبار الثانيمنطقة ثانيةالفروانيةالخميسبعد صلاة العصر');
 \ir phrases.sql
 select ok(count(*) filter (where e is distinct from g)=0, count(*)||' صياغة، المخالف: '||coalesce(string_agg(e||'≠'||coalesce(g,'')||' '||b,E'\n') filter (where e is distinct from g),'')) from ph_v;
 select ok(wq_scope('لا مانع عدا مسجد النور')='جزئية' and wq_scope('نعتذر عن الدرس يوم السبت') is null and wq_scope('لا مانع من الدروس ونعتذر عن الإطالة') is null,'النطاق');
+create table done(x int); insert into done values(1);

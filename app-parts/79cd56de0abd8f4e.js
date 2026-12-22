@@ -6,11 +6,15 @@
 "PfYfNUD":t=>wqDate(t)>=WQ_FROM&&!!wqOutcome(t)&&!S.wqn.has(t.id)&&!wqDelivered(t),
 "ZXzmBll":function(t){const e=S.coords.filter(c=>c.phone&&waNum(c.phone)&&c.status!=="سابق"),{M:n,N:s}=wqCommAll(t),a=c=>{const l=S.comms.find(u=>u.name===c);return l?.pending?l.split||[]:[c]},o=new Set(s.length?s:n.flatMap(a)),i=e.filter(c=>o.has(c.comm)).sort((c,l)=>(c.role==="منسق"?0:1)-(l.role==="منسق"?0:1)),r=[...i,...e.filter(c=>!i.includes(c))];return r.sure=new Set(i.filter(c=>c.role==="منسق").map(c=>c.comm)).size===1,r.hit=i.length,r},
 "IZC2Ykh":()=>{const t=$("#wn-c")?.value;return t===""||t==null?-1:+t},
-"YAPMGhd":function(t,e,n,s){const a=docBy[t.no]||(t.refs||[]).map(r=>docBy[r]).find(Boolean),o=`السلام عليكم ورحمة الله وبركاته
+"IDLhqLW":function(t,e,n,s){const a=docBy[t.no]||(t.refs||[]).map(c=>docBy[c]).find(Boolean),o=`السلام عليكم ورحمة الله وبركاته
 الأخ الفاضل/ ${n?.name||""} حفظه الله
 
 `,i=`بشأن: ${(t.subj||"").replace(/^بشأن\s*:?\s*/,"")}
-رقم الكتاب: ${t.no||"—"}`;return e==="موافقة"?`${o}يسرّنا إفادتكم بصدور الموافقة على طلبكم ${i}${a?.start?`
+رقم الكتاب: ${t.no||"—"}`,r=pauCut(t).map(c=>`- ${[c.detail?.lect,c.detail?.mosque].filter(Boolean).join("، ")}: ${c.reason}`).join(`
+`);return e==="موافقة"?`${o}يسرّنا إفادتكم بصدور الموافقة على طلبكم ${i}${r?`
+
+وقد استُثني من الموافقة:
+${r}`:""}${a?.start?`
 المدة: من ${fmt(a.start)} إلى ${fmt(a.end)}`:""}
 
 نرجو الالتزام بالمواعيد والأماكن المعتمدة، وإبلاغنا بأي تغيير، وجزاكم الله خيرًا.${SIGN}`:e==="اعتذار"?`${o}نفيدكم بأنه تعذّرت الموافقة على طلبكم ${i}${s?`

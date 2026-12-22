@@ -205,7 +205,7 @@ create or replace function private.pa_row_info(p_dept text, p_docs text[], p_n i
 create or replace function private.permit_auto_reply(p_reply_id text, p_key text default null, p_by uuid default null) returns jsonb
 language plpgsql security definer set search_path to 'pg_catalog', 'public' as $$
 declare w public.watheqa_docs; l public.watheqa_docs; cfg jsonb := private.permit_auto_cfg(); v jsonb; dp text; t date := (now() at time zone 'Asia/Kuwait')::date; rd date; ren text; s date; e date; m text[]; doc jsonb;
-  att text; why0 text; ov0 text; wait0 text; can boolean; nrows int; r record; a public.acts; rq public.requests; ra jsonb; k text; why text; st text; det jsonb; p public.permits; tab boolean; rb text; rrows text[]; cnt int; mid text; hit int; other text; prevst text; u uuid; n_iss int := 0; n_rev int := 0; i int; gv text; newact boolean; miss text[]; rj jsonb := '[]'; rd_ jsonb; q jsonb; ck text;
+  att text; why0 text; ov0 text; wait0 text; can boolean; nrows int; r record; a public.acts; rq public.requests; ra jsonb; k text; why text; st text; det jsonb; p public.permits; tab boolean; rb text; rrows text[]; cnt int; mid text; hit int; other text; prevst text; u uuid; n_iss int := 0; n_rev int := 0; i int; gv text; newact boolean; miss text[]; rj jsonb := '[]'; rd_ jsonb; q jsonb; msg text; n_cut int := 0;
 begin
   select * into w from public.watheqa_docs where id = p_reply_id; if not found or w.dir is distinct from 'in' or w.parent is null then return '{"skip":"no_parent"}'; end if;
   select * into l from public.watheqa_docs where id = w.parent; if not found or l.dir is distinct from 'out' or l.dept is distinct from w.dept then return '{"skip":"not_ours"}'; end if;
@@ -289,7 +289,7 @@ begin
     if a.id is not null and why is null then
       if cfg->'hold' ? a.id then why := 'النشاط له حكم خاص ولا يصدر له تصريح تلقائي';
       elsif coalesce(a.data->>'status', '') <> 'مجدول' then why := 'حالة النشاط: ' || coalesce(a.data->>'status', 'غير محددة');
-      elsif coalesce(a.data->>'notes', '') ~ '⚠' and p_by is null and not coalesce(cfg->'cleared' ? a.id, false) then why := 'على النشاط ملاحظة تحذير تحتاج قرارًا'; can := true;
+      elsif coalesce(a.data->>'notes', '') ~ '⚠' and p_by is null and not coalesce(cfg->'cleared' ? a.id, false) then why := 'على النشاط ملاحظة تحذير تحتاج قرارًا: ' || left(btrim(regexp_replace(substring(a.data->>'notes' from '⚠[^·]*'), '⚠', '', 'g')), 160); can := true;
       elsif coalesce(a.data->>'type', '') !~ 'درس' and m is null then why := 'محاضرة أو دورة: مواعيدها غير صريحة في الكتاب';
       elsif coalesce(a.data->>'rep', 'weekly') not in ('', 'weekly') and not exists (select 1 from public.permits q where q.act_id = a.id) then why := 'تكرار النشاط شهري: حدّد موعده';
       end if;
@@ -338,8 +338,10 @@ begin
     select reason into other from public.permit_auto where letter_id = l.id and act_key = k;
     insert into public.permit_auto(dept, letter_id, letter_no, reply_id, reply_no, act_key, act_id, req_id, state, reason, detail) values (dp, l.id, l.no, w.id, w.no, k, case when newact then null else a.id end, rq.id, st, coalesce(why, wait0), det)
       on conflict (letter_id, act_key) do update set reply_id = excluded.reply_id, reply_no = excluded.reply_no, act_id = excluded.act_id, state = excluded.state, reason = excluded.reason, detail = excluded.detail, updated_at = now();
-    if st in ('review', 'excluded') and other is distinct from why and p_by is null then for u in select * from public.permit_notify_recipients() loop perform public.notify(u, 'permit_missing', case when st = 'excluded' then 'درس مستثنى من الموافقة ' else 'موافقة تحتاج مراجعتك قبل التصريح: ' end || l.no, concat_ws(' · ', det->>'lect', det->>'mosque', why, det->>'todo'), '#permits'); end loop; end if;
+    if st in ('review', 'excluded') and other is distinct from why and p_by is null then n_cut := n_cut + (st = 'excluded')::int; msg := concat_ws(E'\n', msg, concat_ws(' · ', det->>'lect', det->>'mosque', why, det->>'todo')); end if;
   end loop;
+  -- إشعار واحد للكتاب يجمع دروسه: إشعارات الرابط الواحد يحل آخرها محل سابقها
+  if msg is not null then for u in select * from public.permit_notify_recipients() loop perform public.notify(u, 'permit_missing', case when n_cut > 0 then 'درس مستثنى من الموافقة ' else 'موافقة تحتاج مراجعتك قبل التصريح: ' end || l.no || case when n_iss > 0 then ' (صدر تصريح ' || n_iss || ' من ' || nrows || ')' else '' end, left(msg, 900), '#wq:' || w.id); end loop; end if;
   perform set_config('app.dept', '', true);
   return jsonb_build_object('issued', n_iss, 'review', n_rev);
 end $$;
