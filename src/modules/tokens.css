@@ -87,7 +87,6 @@
   --color-nav-text:#1C1A15;
   --color-nav-muted:#5E574A;
   --color-nav-label:#736A58;        /* v243: عناوين مجموعات القائمة (كانت 3.6:1، صارت 5:1) */
-  --color-glass:rgba(250,247,240,.72);
 
   /* ---------- 3) الظلال (نظام واحد) ---------- */
   --shadow-xs:0 1px 2px rgba(40,30,10,.03);
@@ -130,7 +129,6 @@
   --bad:var(--color-danger); --bads:var(--color-danger-soft); --info:var(--color-info); --infos:var(--color-info-soft);
   --t1:var(--color-cat-1); --t1s:var(--color-cat-1-soft); --t2:var(--color-cat-2); --t2s:var(--color-cat-2-soft); --t3:var(--color-cat-3); --t3s:var(--color-cat-3-soft);
   --side:var(--color-nav-bg); --side-2:var(--color-nav-bg-2); --side-hi:var(--color-nav-active); --side-ink:var(--color-nav-text); --side-muted:var(--color-nav-muted);
-  --mac-glass:var(--color-glass);
   --shadow-s:var(--shadow-xs); --shadow:var(--shadow-sm); --sh-1:var(--shadow-sm); --sh-2:var(--shadow-md); --shadow-h:var(--shadow-hover);
   --mac-hair:var(--shadow-hairline); --mac-sh:var(--shadow-raised); --mac-sh-h:var(--shadow-raised-hover); --mac-focus:var(--focus-ring); --ring:var(--focus-ring-soft);
   --f-body:var(--font-body); --f-display:var(--font-display);
@@ -154,7 +152,6 @@
   --color-neutral:#A9B6AF; --color-neutral-soft:#1D2924; --color-review:#C5B0EA; --color-review-soft:#261F38;
   --color-cat-1:#6CC7B0; --color-cat-1-soft:#12302A; --color-cat-2:#E0B858; --color-cat-2-soft:#33290F; --color-cat-3:#B7C4BD; --color-cat-3-soft:#1E2A25;
   --color-nav-bg:#121815; --color-nav-bg-2:#121815; --color-nav-active:#0E4D3A; --color-nav-text:#ECE6D8; --color-nav-muted:#A39B88; --color-nav-label:#A39B88;
-  --color-glass:rgba(22,28,25,.7);
   --shadow-xs:none;
   --shadow-card:0 1px 2px rgba(0,0,0,.28),0 8px 22px -12px rgba(0,0,0,.5);
   --shadow-sm:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.22);
@@ -179,7 +176,6 @@
   --color-neutral:#A9B6AF; --color-neutral-soft:#1D2924; --color-review:#C5B0EA; --color-review-soft:#261F38;
   --color-cat-1:#6CC7B0; --color-cat-1-soft:#12302A; --color-cat-2:#E0B858; --color-cat-2-soft:#33290F; --color-cat-3:#B7C4BD; --color-cat-3-soft:#1E2A25;
   --color-nav-bg:#121815; --color-nav-bg-2:#121815; --color-nav-active:#0E4D3A; --color-nav-text:#ECE6D8; --color-nav-muted:#A39B88; --color-nav-label:#A39B88;
-  --color-glass:rgba(22,28,25,.7);
   --shadow-xs:none;
   --shadow-card:0 1px 2px rgba(0,0,0,.28),0 8px 22px -12px rgba(0,0,0,.5);
   --shadow-sm:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.22);

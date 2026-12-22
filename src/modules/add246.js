@@ -251,11 +251,8 @@ async function slaEpSave(kind, btn){
   if (error) return toast(/function|schema cache|does not exist/i.test(error.message || "") ? "حدود التتبع غير مفعّلة بعد في الخادم" : (error.message || "تعذر الحفظ"));
   toast("حُفظ الحد وسُجّل التعديل"); closeDrawer(); await slaLoad(true); }
 
-/* ---------- ملاحظات الرادار والالتزامات: النص من القواعد لا من أرقام ثابتة ---------- */
-const slaNoteRadar = () => `<p class="rd-note">القواعد من «إعدادات المهل» (تشغيلية استرشادية): تصاريح تنتهي خلال ${slaDaysTxt(slaWarn("permit.renew"))}، موافقات بلا تصريح بعد ${slaDaysTxt(slaGet("permit.issue").days)}، طلبات منسقين بلا بت بعد ${slaDaysTxt(slaGet("req.reply").days)}، مهام تجاوزت موعدها، حجوزات مضى تاريخها دون بت، طلبات إلغاء الخطب، الجمعة القادمة بلا خطيب، فجوات المكافآت، والبيانات الناقصة الجوهرية. <a href="#" data-go="sla">إعدادات المهل</a></p>`;
-const slaNoteOblig = () => `<p class="rd-note">المدد من «إعدادات المهل» (تشغيلية استرشادية): تصريح ينتهي ونشاطه مستمر، موافقة مسجلة بلا تصريح (${slaDaysTxt(slaGet("permit.issue").days)} أو بداية النشاط)، شهر فيه خطب بلا كشف مكافآت معتمد (${slaDaysTxt(slaGet("rewards.approve").days)} بعد نهاية الشهر)، طلب بلا رد (${slaDaysTxt(slaGet("req.reply").days)})، كتاب وثيقة وارد بلا رد ولا متابعة ولا تسجيل (${slaDaysTxt(slaGet("wq.in").days)}). مرور الموعد لا يُعدّ تنفيذًا، ويبقى البند قائمًا حتى يظهر دليل تنفيذه. <a href="#" data-go="sla">إعدادات المهل</a></p>`;
-if (typeof vRadar === "function") { const _vRadar246 = vRadar; vRadar = function(){ return _vRadar246.apply(this, arguments).replace(/<p class="rd-note">القواعد ثابتة[\s\S]*?<\/p>/, slaNoteRadar); }; }
-if (typeof vOblig === "function") { const _vOblig246 = vOblig; vOblig = function(){ return _vOblig246.apply(this, arguments).replace(/<p class="rd-note">قواعد ثابتة[\s\S]*?<\/p>/, slaNoteOblig); }; }
+/* ---------- ملاحظة الالتزامات: النص من القواعد لا من أرقام ثابتة ---------- */
+const slaNoteOblig = () => howBox("كيف تُحسب المواعيد؟") + `<p>المدد من «إعدادات المهل» (تشغيلية استرشادية): تصريح ينتهي ونشاطه مستمر، موافقة مسجلة بلا تصريح (${slaDaysTxt(slaGet("permit.issue").days)} أو بداية النشاط)، شهر فيه خطب بلا كشف مكافآت معتمد (${slaDaysTxt(slaGet("rewards.approve").days)} بعد نهاية الشهر)، طلب بلا رد (${slaDaysTxt(slaGet("req.reply").days)})، كتاب وثيقة وارد بلا رد ولا متابعة ولا تسجيل (${slaDaysTxt(slaGet("wq.in").days)}). مرور الموعد لا يُعدّ تنفيذًا، ويبقى البند قائمًا حتى يظهر دليل تنفيذه.</p><button type="button" class="btn btn-ghost" data-go="sla">إعدادات المهل</button></details>`;
 
 /* ---------- التنقل: زر في القائمة بعد «سجل التعديلات»، ولوحة الأوامر ---------- */
 function slaNavBtn(){ const nav = $("#nav"); if (!nav) return; let b = nav.querySelector('[data-nav="sla"]');

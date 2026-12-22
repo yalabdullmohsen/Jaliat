@@ -36,6 +36,3 @@ function vCopilotTab311(){
 const _vCopilot311 = vCopilot;
 vCopilot = function(){ const h = _vCopilot311(); return /<iframe[^>]+(?:m365\.cloud\.microsoft|cp-frame)/.test(h) ? vCopilotTab311() : h; };
 document.addEventListener("click", ev => { if (ev.target.closest("[data-cptab311]")) { ev.preventDefault(); cpTab311(""); } });
-/* واتساب: لا إطار أبدًا */
-waEmbed = function(){ $("#wa-embed")?.remove(); document.body.classList.remove("wa-on"); };
-hookOn("afterRender:chain", function(v){ try { if ($("#wa-embed")) waEmbed(false); } catch (e) { logErr("add311:wa", e); } }, "add311:ar1");

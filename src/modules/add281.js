@@ -39,7 +39,7 @@ function hfHtml(){ if (!S.me) return "";
   const run = (S.E || []).filter(typeof RUN === "function" ? RUN : e => e.live).length;
   const myT = (S.tasks || []).filter(t => t.assignee === S.me.id && typeof TK_OPEN !== "undefined" && TK_OPEN.includes(t.status)).length;
   const bell = (document.querySelector("#bell .bn")?.textContent || "").trim() || "0";
-  const line = d.need ? `${arCount(d.need, HF_N)} ${d.need === 1 ? "يحتاج" : d.need === 2 ? "يحتاجان" : "تحتاج"} تدخلك الآن${d.urgent ? `، منها <b class="hf-u">${esc(d.urgent)} عاجل</b>` : ""}` : d.total ? "لا شيء عاجل، وأمامك مواعيد قريبة" : "لا شيء ينتظرك الآن";
+  const line = d.need ? `${arCount(d.need, HF_N)} ${arAgree(d.need, "يحتاج", "يحتاجان", "تحتاج")} تدخلك الآن${d.urgent ? `، منها <b class="hf-u">${esc(d.urgent)} عاجل</b>` : ""}` : d.total ? "لا شيء عاجل، وأمامك مواعيد قريبة" : "لا شيء ينتظرك الآن";
   const tiles = hfTile(myT, "مهامي", "list", "tasks", d.T.some(x => x.k === "bad") ? "bad" : "") + hfTile(d.A.length, "معاملات تنتظرني", "hand", typeof TITLES !== "undefined" && TITLES.myinbox ? "myinbox" : "inbox", d.A.length ? "warn" : "") + hfTile(run, "أنشطة جارية", "cal", "acts") + hfTile(bell, "إشعارات", "bell", "#bell", bell !== "0" ? "gold" : "");
   return `<section class="hf" aria-label="الآن">
     <header class="hf-h"><div><small>${esc(hfHello(new Date().getHours()))}${first ? `، ${esc(first)}` : ""}</small><h2>${line}</h2></div></header>

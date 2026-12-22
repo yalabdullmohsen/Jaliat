@@ -6,7 +6,7 @@ function heroCard(){ if (!S.me) return "";
   const hr = +new Date().toLocaleString("en-US", { hour:"numeric", hour12:false, timeZone:"Asia/Kuwait" }), hi = hr < 12 ? "صباح الخير" : "مساء الخير";
   const nm = esc((S.me.name || S.me.username || "").split(" ")[0]);
   const W = typeof myWork === "function" ? myWork() : null, pct = W ? (W.doneN + W.openN ? Math.round(W.doneN / (W.doneN + W.openN) * 100) : 100) : 0, off = Math.round(314 * (1 - pct / 100));
-  const ttl = N ? `أهلًا ${nm}، عندك ${arCount(N, "أمر")} ${arAgree(N, "يحتاجك", "يحتاجانك", arNoun(N, "أمر") === "أمور" ? "تحتاجك" : "يحتاجك")} اليوم` : `أهلًا ${nm}، كل شيء تحت السيطرة اليوم`;
+  const ttl = N ? `أهلًا ${nm}، لديك ${arCount(N, "أمر")} ${arAgree(N, "يحتاجك", "يحتاجانك", arNoun(N, "أمر") === "أمور" ? "تحتاجك" : "يحتاجك")} اليوم` : `أهلًا ${nm}، كل شيء تحت السيطرة اليوم`;
   const sub = N ? P.slice(0, 3).map(p => p.t).join("، ") + "." : "لا يوجد ما يحتاج تصرّفك الآن.";
   return `<section class="hx"><div class="hx-t"><small>${hi}</small><h2>${ttl}</h2><p>${esc(sub)}</p><div class="hx-a"><button type="button" class="hx-b" data-hxgo="prio">ابدأ بالأولويات</button><button type="button" class="hx-b o" data-go="weekly">الجدول الأسبوعي</button></div></div>
     <div class="hx-r"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="10"/><circle cx="60" cy="60" r="50" fill="none" stroke="#C9A35A" stroke-width="10" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="${off}" transform="rotate(-90 60 60)"/></svg><b class="num">${pct}%</b><span>إنجاز الشهر</span></div></section>`; }

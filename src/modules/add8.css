@@ -14,7 +14,7 @@ b,strong{font-weight:600}
 #view{max-width:1240px;margin-inline:auto;width:100%}
 
 /* top bar: quiet, one strong action */
-.top{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.2) blur(8px);border-bottom:1px solid var(--line);box-shadow:none}
+.top{background:color-mix(in srgb,var(--bg) 88%,transparent);border-bottom:1px solid var(--line);box-shadow:none}
 .top .btn:not(.btn-primary),.top .finder{background:var(--surface);border:1px solid var(--line);box-shadow:none}
 
 .finder{border-radius:10px}

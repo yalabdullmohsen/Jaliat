@@ -93,7 +93,7 @@ function vCoordsRows(){
   const other = idx.filter(c => !commNames.includes(c.comm)); if (other.length) groups.push(["جالية غير محددة", other]);
   const nC = idx.filter(c => c.role === "منسق").length;
   return `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input id="coq" class="f" placeholder="ابحث باسم المنسق أو الجالية أو الهاتف…" value="${esc(S.f.coq || "")}" data-fk="coq"></div>
-    ${S.admin ? `<button class="btn btn-primary" data-new="co">${icon("i-plus")}إضافة منسق</button>` : ""}<span class="count">${arCount(groups.length, "جالية")} · ${arCount(nC, "منسق")} · ${idx.length - nC} نائب</span></div>
+    ${S.admin ? `<button class="btn btn-primary" data-new="co">${icon("i-plus")}إضافة منسق</button>` : ""}<span class="count">${arCount(groups.length, "جالية")} · ${arCount(nC, "منسق")} · ${arCount(idx.length - nC, "نائب")}</span></div>
   <div class="cgrid">${groups.map(([cn, L]) => { L.sort((a, b) => (a.role === "منسق" ? 0 : 1) - (b.role === "منسق" ? 0 : 1)); const lang = [...new Set(L.map(c => c.lang).filter(Boolean))].join("، ");
     return `<div class="cocard"><div class="coh"><h3>${esc(cn)}</h3>${lang ? `<span class="s">${esc(lang)}</span>` : ""}<span class="chip">${L.length}</span></div>
       ${L.map(c => `<div class="corow" role="button" tabindex="0" data-open="co:${c.i}"><span class="cav ${c.role === "منسق" ? "m" : ""}">${esc((c.name || "؟").trim().charAt(0))}</span><span class="cn"><b>${esc(c.name)}</b><span class="s">${c.role === "منسق" ? "منسق" : "نائب منسق"}${c.status && c.status !== "نشط" ? " · " + esc(c.status) : ""}</span></span><a class="ph num" href="tel:${esc(c.phone)}" dir="ltr">${esc(c.phone || "")}</a></div>`).join("")}</div>`; }).join("") || `<div class="empty">لا نتائج</div>`}</div>`;

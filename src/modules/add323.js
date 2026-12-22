@@ -251,7 +251,7 @@ const IA2_DS = {
   staff:{ g:"m", t:"الموظفون", one:"موظف", src:["المستخدمون", "users"], cols:[["person","الموظف"],["title","المسمى"],["open","مهام مفتوحة"],["lateN","متأخرة"]],
     rows(){ const T0 = ia2T(), OPEN = typeof TK_OPEN !== "undefined" ? TK_OPEN : ["جديدة","تم الاستلام","قيد التنفيذ"];
       return (S.profiles || []).filter(p => p.active !== false && !p._ext).map(p => { const T = (S.tasks || []).filter(t => t.assignee === p.id && OPEN.includes(t.status)), L = T.filter(t => t.due && t.due < T0);
-        return { id:p.id, go:"users", t:p.name || p.username, person:p.name || p.username, title:p.title || "—", open:T.length, lateN:L.length, late:L.length > 0, lateD:0, why:L.length ? L.length + " مهمة متأخرة" : "", iss:[], prio:L.length * 20 + T.length }; }); } },
+        return { id:p.id, go:"users", t:p.name || p.username, person:p.name || p.username, title:p.title || "—", open:T.length, lateN:L.length, late:L.length > 0, lateD:0, why:L.length ? arCount(L.length, "مهمة", { adj:"متأخر" }) : "", iss:[], prio:L.length * 20 + T.length }; }); } },
   comms:{ g:"f", t:"الجاليات", one:"جالية", src:["الجاليات", "comms"], cols:[["t","الجالية"],["live","أنشطة قائمة"],["kh","مساجد جمعة"]],
     rows(){ const E = S.E || [], K = S.khatibs?.values ? [...S.khatibs.values()] : []; const names = new Set([...(typeof commNames !== "undefined" ? commNames : []), ...E.map(e => e.comm).filter(Boolean)]);
       return [...names].map(c => { const live = E.filter(e => e.comm === c && (typeof IA_LIVE !== "undefined" ? IA_LIVE.includes(e.st) : e.live)).length;

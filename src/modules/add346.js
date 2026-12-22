@@ -1,6 +1,6 @@
 /* add346 (v362، طلب يوسف 15/12/2026):
    1) زر «تم تأكيد الطلب» (add341، كان «تم طلب التجديد»): البند يخرج من «طلبات البوابة» ويُحفظ في السجل الداخلي، وحالته عند الموظفين
-      «تم تأكيد الطلب، بانتظار موافقة إدارة المساجد»، وعند المنسق في البوابة «جاري عمل اللازم» (renew_answers.staff_state).
+      «تم تأكيد الطلب، بانتظار موافقة إدارة المساجد»، وعند المنسق في البوابة «جارٍ عمل اللازم» (renew_answers.staff_state).
    2) تبويب «المعاملات المؤكدة» في بوابة المنسقين (للموظفين): كل ما أُكّد، مع الجالية والموافقة ومن أكّده ومتى، وما يراه المنسق،
       وزر «إرجاع» يعيده إلى «طلبات البوابة». البنود المحذوفة من القائمة (add343) لا تظهر هنا. */
 const SENT346_STAFF = "تم تأكيد الطلب، بانتظار موافقة إدارة المساجد";
@@ -15,7 +15,7 @@ const SENT346_MINE = r => (r.data?.ack?.by || "") === S.me?.id;
 const SENT346_REQ = r => !["معتمد", "مرفوض", "مكتمل", "ملغى"].includes(r.status) && (r.status === "بانتظار الموافقة" || !!r.data?.ack);
 function sent346Reqs(){ const L = (S.reqs || []).filter(r => SENT346_REQ(r) && (S.f.snt !== "m" || SENT346_MINE(r))).sort((a, b) => String(b.updated_at || b.created_at || "").localeCompare(String(a.updated_at || a.created_at || "")));
   if (!L.length) return "";
-  return `<div class="panel"><div class="panel-h"><h3>طلبات المنسقين المؤكدة</h3><span class="s">المنسق يرى «جاري عمل اللازم»</span></div><div class="table-wrap"><table class="stbl"><thead><tr><th>م</th><th>الجالية</th><th>الطلب</th><th>الحالة عند الموظفين</th><th>يراها المنسق</th><th>الكتاب والموافقة</th><th>أكّده</th><th></th></tr></thead><tbody>
+  return `<div class="panel"><div class="panel-h"><h3>طلبات المنسقين المؤكدة</h3><span class="s">المنسق يرى «جارٍ عمل اللازم»</span></div><div class="table-wrap"><table class="stbl"><thead><tr><th>م</th><th>الجالية</th><th>الطلب</th><th>الحالة عند الموظفين</th><th>يراها المنسق</th><th>الكتاب والموافقة</th><th>أكّده</th><th></th></tr></thead><tbody>
     ${L.map((r, i) => { const wait = r.status === "بانتظار الموافقة", a = r.data?.ack || {};
       return `<tr><td class="n">${i + 1}</td><td>${esc(r.data?.comm || "—")}</td><td>${esc(r.data?.kind || "طلب")} <span class="num">ط-${esc(r.no ?? "")}</span><br><span class="s">${esc(r.data?.subj || "")}</span><br><span class="s">${esc(rqAt(r))}</span></td>
         <td><span class="chip warn">${wait ? SENT346_STAFF : "تم الاستلام، وجاري العمل"}</span></td><td><span class="chip">${wait ? "تم تأكيد الطلب، وجاري عمل اللازم" : "تم استلام طلبكم، وجاري عمل اللازم"}</span></td>
@@ -25,7 +25,7 @@ function sent346Reqs(){ const L = (S.reqs || []).filter(r => SENT346_REQ(r) && (
 /* التبويب */
 function sent346Body(){ return sent346Reqs() + sent346Renew(); }
 function sent346Renew(){ const L = sent346();
-  if (!L.length) return (S.reqs || []).some(SENT346_REQ) ? "" : `<div class="empty">لا توجد معاملات مؤكدة بعد. عند «تم الاستلام» أو «تم تأكيد الطلب» تنتقل المعاملة إلى هنا ويرى المنسق «جاري عمل اللازم».</div>`;
+  if (!L.length) return (S.reqs || []).some(SENT346_REQ) ? "" : `<div class="empty">لا توجد معاملات مؤكدة بعد. عند «تم الاستلام» أو «تم تأكيد الطلب» تنتقل المعاملة إلى هنا ويرى المنسق «جارٍ عمل اللازم».</div>`;
   return `<div class="panel"><div class="panel-h"><h3>طلبات التجديد المؤكدة</h3></div><div class="table-wrap"><table class="stbl"><thead><tr><th>م</th><th>الجالية</th><th>المعاملة</th><th>الحالة عند الموظفين</th><th>يراها المنسق</th><th>الكتاب والموافقة</th><th>أكّدها</th><th></th></tr></thead><tbody>
     ${L.map(([k, m], i) => { const doc = k.startsWith("doc:") ? k.slice(4) : "", r = k.startsWith("req:") ? (S.reqs || []).find(x => x.id === k.slice(4)) : null;
       return `<tr><td class="n">${i + 1}</td><td>${esc(m.comm || r?.data?.comm || "—")}</td><td>${doc ? `تجديد الموافقة <bdi dir="ltr">${esc(doc)}</bdi>` : r ? `طلب ${esc(r.data?.kind || "")} <span class="num">ط-${esc(r.no ?? "")}</span>` : "طلب تجديد"}</td>
@@ -50,7 +50,7 @@ const _render346 = render;
 render = function(){ if (S.view !== "sent") return _render346.apply(this, arguments);
   $("#title").textContent = TITLES.sent; $("#add-act").hidden = true;
   const nM = (S.reqs || []).filter(r => SENT346_REQ(r) && SENT346_MINE(r)).length;
-  $("#view").innerHTML = `<div class="seg rq346"><button type="button" data-snt="" class="${S.f.snt === "m" ? "" : "on"}">كل المؤكدة</button><button type="button" data-snt="m" class="${S.f.snt === "m" ? "on" : ""}">أكّدتها أنا <span class="num">${esc(nM)}</span></button></div><div class="check"><b>المعاملات اللي أكّدها الموظفون وما زالت قيد العمل</b><span>المنسق يرى في البوابة «جاري عمل اللازم». عند الإنجاز تخرج من هنا تلقائيًا.</span></div>` + sent346Body();
+  $("#view").innerHTML = `<div class="seg rq346"><button type="button" data-snt="" class="${S.f.snt === "m" ? "" : "on"}">كل المؤكدة</button><button type="button" data-snt="m" class="${S.f.snt === "m" ? "on" : ""}">أكّدتها أنا <span class="num">${esc(nM)}</span></button></div><div class="check"><b>معاملات أكّدها الموظفون وما زالت قيد العمل</b><span>المنسق يرى في البوابة «جارٍ عمل اللازم». عند الإنجاز تخرج من هنا تلقائيًا.</span></div>` + sent346Body();
   if (typeof afterRender === "function") afterRender("sent"); };
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-sent346open]"); if (!t) return; ev.preventDefault(); openLink("#req:" + t.dataset.sent346open); });
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-snt]"); if (!t) return; S.f.snt = t.dataset.snt; render(); });

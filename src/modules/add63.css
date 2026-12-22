@@ -4,15 +4,15 @@
 body{font-family:var(--f-body);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 html{accent-color:var(--primary)}
 
-/* sidebar like Finder: frosted glass, rounded selection */
-:root #side.side{background:var(--mac-glass)!important;-webkit-backdrop-filter:saturate(1.8) blur(24px);backdrop-filter:saturate(1.8) blur(24px)}
+/* v668: خلفيات صلبة بلا زجاج: الضباب خلف القائمة والشريط كان يُعاد رسمه مع كل تمرير، ويجعل القائمة رمادية على الجوال */
+:root #side.side{background:var(--bg)!important}
 :root #side .nav button{border-radius:var(--mac-rs)!important;min-height:32px;padding-block:5px!important;transition:background .12s}
 :root #side .nav button[aria-current="page"]{box-shadow:none!important}
 :root #side .nav-q input{border-radius:var(--mac-rs)!important;height:30px}
 :root #side .nav .sep{font-size:var(--fs-2xs)!important;letter-spacing:.02em;opacity:.85}
 
 /* toolbar like a Mac window title bar */
-:root .top{background:var(--mac-glass)!important;-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px)!important;border-bottom:1px solid var(--color-border-subtle);box-shadow:none!important}
+:root .top{background:var(--bg)!important;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid var(--color-border-subtle);box-shadow:none!important}
 :root .top .btn,:root .top .finder,:root .top .menu-btn,:root .top .back-btn{border-radius:var(--mac-rs)!important;box-shadow:var(--mac-hair)!important;border-color:transparent!important}
 :root .top .finder{box-shadow:none!important}
 
@@ -57,7 +57,7 @@ html{accent-color:var(--primary)}
 
 /* phone: iOS-style frosted tab bar */
 @media (max-width:700px){
-  :root .tabbar{background:color-mix(in srgb,var(--bg) 96%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px);border-top:.5px solid color-mix(in srgb,var(--ink) 12%,transparent);box-shadow:none!important}
+  :root .tabbar{background:var(--bg);border-top:.5px solid color-mix(in srgb,var(--ink) 12%,transparent);box-shadow:none!important}
   :root .panel,:root .card,:root .kpi,:root .mw{border-radius:14px!important}
 }
 /* v82: original letter next to its approval */

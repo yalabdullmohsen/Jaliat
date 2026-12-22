@@ -10,7 +10,7 @@ function sec348Mount(){
     sw.dataset.s348 = "1"; sw.classList.add("sw348");
     const l = sw.querySelector(".jl-sw-l"); if (l) l.outerHTML = `<button type="button" class="sw348-cur" data-sw348 aria-expanded="false" title="${esc(SEC348_HINT[sec] || "")}"><i class="sw348-dot" aria-hidden="true"></i><span><small>القسم</small><b>${esc(JL_NAMES[sec])}</b></span><svg aria-hidden="true"><use href="#i-chev"/></svg></button>`;
     sw.querySelectorAll("[data-jlsec]").forEach(b => { const c = b.dataset.jlsec;
-      b.innerHTML = `<i class="sw348-dot" aria-hidden="true"></i><span>${esc(JL_NAMES[c])}</span>${c === sec ? `<em>مفتوح الآن</em>` : `<em>دخول</em>`}`; b.title = SEC348_HINT[c] || ""; });
+      b.innerHTML = `<i class="sw348-dot" aria-hidden="true"></i><span>${esc(JL_NAMES[c])}</span>${c === sec && !needsDeptChoice() ? `<em>مفتوح الآن</em>` : `<em>دخول</em>`}`; b.title = SEC348_HINT[c] || ""; });
   }
   /* v379: لا زر «إضافة» في شريط الجوال لمن لا يكتب؛ ومن يسند المهام يفتح له إسناد مهمة */
   const add = $("#tab-add"); if (add && !S.canWrite) { const mgr = typeof tkMgr === "function" && tkMgr(); add.hidden = !mgr; const n = [...add.childNodes].find(x => x.nodeType === 3 && x.textContent.trim()); if (mgr && n) n.textContent = "إسناد مهمة"; }

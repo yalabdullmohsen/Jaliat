@@ -182,11 +182,11 @@ function vMyInbox(){
   const L=ibPrivateNow(), count=L.pending.length+L.tasks.length, done=IB_PRIVATE.finished, can=IB_PRIVATE.loaded && !IB_PRIVATE.error;
   const requestCards=(done ? L.finished : L.pending).map(r=>ibPrivateReqCard(r,done,can)).join("");
   const taskCards=done ? "" : L.tasks.map(t=>taskCard(t,false)).join("");
-  const intro=`<div class="ib-head panel ib-private-head"><div><b>صندوق عملي · ${esc(String(count))} مفتوحة</b><span class="s">مهامك والطلبات المسندة إليك فقط. «تم عمل اللازم» ينهي متابعتك هنا، ولا يغلق الطلب أو يعتمد الحجز.</span></div>
+  const intro=`<div class="ib-head panel ib-private-head"><div><b>صندوق عملي · ${count ? esc(arCount(count, "معاملة")) : "لا شيء مفتوح"}</b><span class="s">مهامك والطلبات المسندة إليك فقط. «تم عمل اللازم» ينهي متابعتك هنا، ولا يغلق الطلب أو يعتمد الحجز.</span></div>
     <button type="button" class="btn btn-ghost" data-go="portal">طلبات المنسقين</button></div>
     <div class="seg"><button type="button" data-ibprivatetab="open" aria-pressed="${!done}" class="${done ? "" : "on"}">تحتاج مني إجراء</button><button type="button" data-ibprivatetab="done" aria-pressed="${done}" class="${done ? "on" : ""}">أنهيته في صندوقي</button><button type="button" data-ibprivateref class="btn btn-ghost">تحديث</button></div>`;
   const note=IB_PRIVATE.error ? '<p class="err">تعذّر تحميل سجل المتابعة الشخصية؛ فتح الطلبات متاح.</p>' : IB_PRIVATE.busy ? '<p class="s">جارٍ تحميل المتابعة الشخصية…</p>' : "";
-  const empty=done ? "لا متابعات منتهية في صندوقك" : "ما عندك مهام أو طلبات مسندة تحتاج إجراء";
+  const empty=done ? "لا متابعات منتهية في صندوقك" : "لا توجد مهام أو طلبات مسندة إليك تحتاج إجراء";
   return intro + note + (requestCards || taskCards ? (taskCards ? '<h3>مهامي الوظيفية</h3><div class="ib-list">'+taskCards+'</div>' : "") +
     (requestCards ? '<h3>الطلبات المسندة إليّ</h3><div class="ib-list">'+requestCards+'</div>' : "") : '<div class="panel ib-empty">'+esc(empty)+'</div>');
 }
@@ -224,7 +224,7 @@ function vObligBase(){ obEnsure();
   const card = (r, i) => `<article class="ob-card">
       <div class="ob-top"><span class="ob-kind">${esc(OB_K[r.kind] || r.kind)}</span><span class="chip ${ibCls(r.due, TODAY) || "t1"} num">${esc(ibDue(r.due, TODAY))}</span></div>
       <h4>${esc(r.title)}</h4>
-      <dl class="rd-dl"><dt>السبب</dt><dd>${esc(r.reason || "")}</dd><dt>الدليل</dt><dd>${/^\d{4}-\d{2}$/.test(r.ref || "") ? `الشهر ${esc(+r.ref.slice(5) + "/" + r.ref.slice(0, 4))}` : `<bdi class="num">${esc(r.ref || "")}</bdi>${r.ref_date ? ` · ${esc(fmt(r.ref_date))}` : ""}`}</dd><dt>الاستحقاق</dt><dd>${esc(fmt(r.due))}</dd><dt>المسؤول</dt><dd>${esc(obOwner(r))}</dd></dl>
+      <dl class="rd-dl"><dt>السبب</dt><dd>${esc(arFix(r.reason))}</dd><dt>الدليل</dt><dd>${/^\d{4}-\d{2}$/.test(r.ref || "") ? `الشهر ${esc(+r.ref.slice(5) + "/" + r.ref.slice(0, 4))}` : `<bdi class="num">${esc(r.ref || "")}</bdi>${r.ref_date ? ` · ${esc(fmt(r.ref_date))}` : ""}`}</dd><dt>الاستحقاق</dt><dd>${esc(fmt(r.due))}</dd><dt>المسؤول</dt><dd>${esc(obOwner(r))}</dd></dl>
       <div class="rd-act"><span>${esc(r.action || "")}</span><button type="button" class="btn ${S.canWrite ? "btn-primary" : ""}" data-obo="${OB.list.indexOf(r)}">${S.canWrite ? "معالجة" : "عرض"}</button></div></article>`;
   const cols = OB_B.map(([b, l, c]) => { const G = L.filter(r => obBucket(r.due, TODAY) === b);
     return `<section class="ob-col ${c}" aria-label="${l}"><div class="ob-ch"><span>${l}</span><b class="num">${G.length}</b></div>${G.map(card).join("") || `<div class="rd-none">لا شيء ${b === "late" ? "متأخر ✓" : "في هذه الفترة"}</div>`}</section>`; }).join("");
@@ -233,7 +233,7 @@ function vObligBase(){ obEnsure();
       <button type="button" class="btn btn-ghost" data-obref>تحديث</button><button type="button" class="btn btn-ghost" data-go="myinbox">${ei("inbox")}صندوق عملي</button></div>
     ${OB.err ? `<div class="check warn">${esc(OB.err)}</div>` : ""}
     <div class="ob-grid">${cols}</div>
-    <p class="rd-note">قواعد ثابتة: تصريح ينتهي ونشاطه مستمر، موافقة مسجلة بلا تصريح (مهلة 3 أيام أو بداية النشاط)، شهر فيه خطب بلا كشف مكافآت معتمد (مهلة 10 أيام بعد نهاية الشهر)، طلب بلا رد (3 أيام)، كتاب وثيقة وارد بلا رد ولا متابعة ولا تسجيل (5 أيام). مرور الموعد لا يُعدّ تنفيذًا، ويبقى البند متأخرًا حتى يظهر دليل تنفيذه.</p>`; }
+    ` + slaNoteOblig(); }
 
 /* ---------- القائمة: زرّان بعدّاد بعد «الرئيسية» ---------- */
 function ibNav(){ const nav = $("#nav"); if (!nav || nav.querySelector('[data-nav="myinbox"]')) return; const h = nav.querySelector('button[data-nav="home"]'); if (!h) return;

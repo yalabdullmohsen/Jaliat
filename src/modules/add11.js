@@ -387,15 +387,7 @@ const waNum = p => {
   if (!international && number.length === 8) number = "965" + number;
   return /^[1-9][0-9]{7,14}$/.test(number) ? number : "";
 };
-function waOpen(phone, text){
-  const n = waNum(phone);
-  if (!n) {
-    toast("تعذّر فتح واتساب: راجع رقم الهاتف. اكتب الرقم الدولي مع رمز الدولة.");
-    return false;
-  }
-  window.open(`https://wa.me/${n}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
-  return true;
-}
+function waOpen(phone, text){ return waInside(phone, text); }
 /* اسم الجالية بلا اسم المنسق المضاف بعد الشرطة («الباكستانية - فلان» ← «الباكستانية») حتى لا يتكرر الاسم في الرسائل */
 const commBase = c => String(c || "").split(/\s+[-–—]\s+/)[0].trim();
 /* رسائل النسخ وواتساب (اختيار يوسف 22/12/2026: الأسلوب المنظّم المختصر، والختام دعاء بلا عبارات شكر). مصدر واحد للصياغة، والكتب الرسمية خارجه.

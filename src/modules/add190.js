@@ -40,7 +40,7 @@ function askGuide(){ try { return [...document.querySelectorAll("#nav button[dat
 const askBubble = m => `<div class="ask-m ask-${m.r}">${m.r === "a" ? `<span class="ask-who">${ei("spark")}المساعد</span>` : ""}<div class="ask-t">${esc(m.t)}</div></div>`;
 qaBox = function(){ const L = S.askLog;
   return `<div class="panel ai-card ask-card"><div class="panel-b"><div class="ai-h"><b>${ei("spark")}اسأل المساعد</b>${L.length ? `<button type="button" class="btn btn-ghost" data-askclear>محادثة جديدة</button>` : ""}</div>
-  <div class="ask-log" id="ask-log">${L.length ? L.map(askBubble).join("") : `<div class="s ask-hint">اسأل عن أي شيء: البيانات (كم نشاط للجالية الفلبينية في حولي؟ من خطيب مسجد كذا؟ أي موافقات تنتهي هالشهر؟)، أو طريقة استعمال النظام، أو اطلب صياغة رسالة أو ترجمة.</div>`}</div>
+  <div class="ask-log" id="ask-log">${L.length ? L.map(askBubble).join("") : `<div class="s ask-hint">اسأل عن أي شيء: البيانات (كم نشاطًا للجالية الفلبينية في حولي؟ من خطيب مسجد كذا؟ أي موافقات تنتهي هذا الشهر؟)، أو طريقة استعمال النظام، أو اطلب صياغة رسالة أو ترجمة.</div>`}</div>
   <div class="ai-qa ask-in"><textarea class="f" id="ai-q" rows="1" placeholder="اكتب سؤالك…"></textarea><button type="button" class="btn btn-primary ai-btn" data-aiqa>اسأل</button></div>
   <div class="ai-host" id="ai-qa-out"></div><span class="ai-note">الجواب من بيانات المنصة التي تراها بصلاحياتك، راجعه قبل الاعتماد.</span></div></div>`; };
 function askPaint(){ const box = $("#ask-log"); if (!box) return; box.innerHTML = S.askLog.map(askBubble).join("") + (S.askBusy ? `<div class="ask-m ask-a ask-wait"><span class="ask-who">${ei("spark")}المساعد</span><div class="ask-t">يفكّر…</div></div>` : "");

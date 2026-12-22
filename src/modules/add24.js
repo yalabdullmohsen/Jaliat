@@ -33,7 +33,7 @@ function nfTip(f, el){
 document.addEventListener("click", ev => {
   const host = ev.target.closest(".nf-host"); if (!host || !S.seen) return;
   const all = nfUnseen().filter(x => (x[1] === "nav:" + host.dataset.nav) || (x[1] === "id:" + host.id)); if (!all.length) return;
-  const f = all.length === 1 ? all[0] : [all[0][0], all[0][1], all.length + " تحديثات هنا", all.map(x => "• " + x[2]).join("\n")];
+  const f = all.length === 1 ? all[0] : [all[0][0], all[0][1], arCount(all.length, "تحديث") + " هنا", all.map(x => "• " + x[2]).join("\n")];
   markSeen(all.map(x => x[0])); setTimeout(() => nfTip(f, host.dataset.nav && innerWidth >= 700 ? ($("#view .panel, #view .toolbar") || host) : host), host.dataset.nav ? 250 : 50);
 }, true);
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return; const D = t.dataset;

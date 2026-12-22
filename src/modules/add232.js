@@ -163,12 +163,11 @@ function p3Rel(ent){ const L1 = p3Nb(ent.kind, ent.id), seen = new Set([ent.kind
       const L2 = p3Nb(n.k, n.id).filter(m => !seen.has(m.k + "|" + m.id));
       return `<li>${p3Chip(n)}${L2.length ? `<ul class="p3-l2">${grp(L2).map(([k2, l2]) => `<li><span class="p3-gh2">${esc(P3_K[k2])} (${l2.length})</span>${l2.slice(0, 12).map(p3Chip).join("")}${l2.length > 12 ? `<span class="p3-more">و${l2.length - 12} أخرى</span>` : ""}</li>`).join("")}</ul>` : ""}</li>`; }).join("")}${l.length > 40 ? `<li class="p3-more">و${l.length - 40} أخرى</li>` : ""}</ul></li>`).join("")}</ul>`; }
 function vP360(){ const ent = p3Ent(P3.kind, P3.id);
-  const back = "";
-  if (!ent) return `<div class="toolbar">${back}</div><div class="panel empty">اختر خطيبًا أو منسقًا أو جالية أو مسجدًا من صفحته أو من لوحة الأوامر لعرض ملفه الشامل.</div>`;
+  if (!ent) return pfPick();
   p3LoadCmts(ent); const I = p3Items(ent), P = p3Probable(ent), nb = p3Nb(ent.kind, ent.id);
   const kinds = [...new Set(I.map(x => x.k))], L = I.filter(x => !P3.fk || x.k === P3.fk), lim = 60 + P3.more;
   const idn = ent.ident.filter(([, v]) => String(v || "").trim());
-  return `<div class="toolbar p3-bar">${back}<div class="seg" style="flex:none"><button type="button" data-p3tab="tl" aria-pressed="${P3.tab === "tl"}">الخط الزمني</button><button type="button" data-p3tab="rel" aria-pressed="${P3.tab === "rel"}">مستكشف العلاقات</button></div></div>
+  return `<div class="toolbar p3-bar"><button type="button" class="btn btn-ghost" data-p3pick>ملف آخر</button><div class="seg" style="flex:none"><button type="button" data-p3tab="tl" aria-pressed="${P3.tab === "tl"}">الخط الزمني</button><button type="button" data-p3tab="rel" aria-pressed="${P3.tab === "rel"}">مستكشف العلاقات</button></div></div>
   <section class="panel p3-card"><div class="p3-hd"><span class="p3-av">${icon(P3_IC[ent.kind], 22)}</span><div class="p3-nm"><span class="chip gold">${esc(P3_K[ent.kind])}</span><h2>${esc(ent.name)}</h2><span class="s">${esc(ent.sub || "")}</span></div></div>
     ${idn.length ? `<dl class="p3-id">${idn.map(([l, v]) => `<div><dt>${esc(l)}</dt><dd${/مدني|هاتف|آيبان/.test(l) ? ' class="num" dir="ltr"' : ""}>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
     ${ent.kind === "kh" ? `<p class="p3-note">الرقم المدني والآيبان يظهران بآخر 4 أرقام فقط.</p>` : ""}</section>
@@ -282,8 +281,9 @@ hookOn("palAll", A0 => { const A = A0;
   if (p3Fri()) p3KhPeople().forEach(p => A.push({ g:"الملف الشامل", t:"الملف الشامل: " + p.name, s:"خطيب جمعة", ic:"i-mic", run:() => p3Open("kh", p.id), txt:"ملف شامل 360 خطيب " + p.name }));
   (S.mosques || []).forEach(m => A.push({ g:"الملف الشامل", t:"الملف الشامل: مسجد " + m.name, s:[m.area, m.gov].filter(Boolean).join(" · "), ic:"i-dome", run:() => p3Open("mos", m.id), txt:"ملف شامل 360 مسجد " + m.name }));
   return A; }, "add232:_palAll232");
-document.addEventListener("click", ev => { const t = ev.target.closest("[data-p360],[data-p3tab],[data-p3fk],[data-p3more],[data-p3back],[data-kbnew],[data-kbopen],[data-kbdec],[data-kbsave],[data-sim]"); if (!t) return; const D = t.dataset;
+document.addEventListener("click", ev => { const t = ev.target.closest("[data-p360],[data-p3pick],[data-p3tab],[data-p3fk],[data-p3more],[data-p3back],[data-kbnew],[data-kbopen],[data-kbdec],[data-kbsave],[data-sim]"); if (!t) return; const D = t.dataset;
   ev.preventDefault(); ev.stopPropagation();
+  if (D.p3pick !== undefined) { P3.kind = ""; P3.id = ""; return render(); }
   if (D.p360) return p3Open(D.p360, decodeURIComponent(D.p3id || ""));
   if (D.p3tab) { P3.tab = D.p3tab; return render(); }
   if (D.p3fk !== undefined) { P3.fk = D.p3fk; P3.more = 0; return render(); }

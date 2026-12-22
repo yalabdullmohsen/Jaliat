@@ -299,19 +299,6 @@
    "sgNum(x.phone)": 1,
    "st[0]": 1
   },
-  "src/modules/add19.js": {
-   "fld(\"wa-disp\", \"رقم القسم (للعرض)\", `<input class=\"f\" id=\"wa-disp\" dir=\"ltr\" placeholder=\"+965…\" value=\"${esc(S.waCfg.display || \"\")}\">`)": 1,
-   "fld(\"wa-pid\", \"Phone number ID\", `<input class=\"f\" id=\"wa-pid\" dir=\"ltr\" value=\"${esc(c.phone_id || \"\")}\">`)": 1,
-   "fld(\"wa-sec\", `App secret ${c.has_secret ? \"✓ محفوظ\" : \"\"}`, `<input class=\"f\" id=\"wa-sec\" dir=\"ltr\" type=\"password\" placeholder=\"${c.has_secret ? \"اتركه فارغًا للإبقاء\" : \"\"}\">`)": 1,
-   "fld(\"wa-tok\", `Access token دائم ${c.has_token ? \"✓ محفوظ\" : \"\"}`, `<input class=\"f\" id=\"wa-tok\" dir=\"ltr\" type=\"password\" placeholder=\"${c.has_token ? \"اتركه فارغًا للإبقاء\" : \"EAA…\"}\">`)": 1,
-   "fld(\"wa-waba\", \"WhatsApp Business Account ID\", `<input class=\"f\" id=\"wa-waba\" dir=\"ltr\" value=\"${esc(c.waba_id || \"\")}\">`)": 1,
-   "m.dir": 1,
-   "r.no": 1,
-   "sel": 3,
-   "setup": 1,
-   "waTime(m.created_at)": 1,
-   "waTime(t.last.created_at)": 1
-  },
   "src/modules/add190.js": {
    "m.r": 1
   },
@@ -1236,7 +1223,7 @@
    "chips": 1,
    "coPhones(cm, id)": 1,
    "coPhones(g.spec || g.comm)": 1,
-   "fld(\"p-act\", \"\" + ei(\"spark\") + \"اكتب رقم الكتاب أو اختر النشاط، وتتعبّأ البيانات تلقائيًا\", `<input class=\"f\" id=\"p-act\" list=\"p-acts\" placeholder=\"اكتب رقم الكتاب (مثل 2610-6416) أو اسم الشيخ أو المسجد…\"><datalist id=\"p-acts\">${L.slice(0, 600).map(e => `<option value=\"${esc(pActLabel(e))}\">`).join(\"\")}</datalist>`)": 1,
+   "fld(\"p-act\", \"\" + ei(\"spark\") + \"اكتب رقم الكتاب أو اختر النشاط، وتُملأ البيانات تلقائيًا\", `<input class=\"f\" id=\"p-act\" list=\"p-acts\" placeholder=\"اكتب رقم الكتاب (مثل 2610-6416) أو اسم الشيخ أو المسجد…\"><datalist id=\"p-acts\">${L.slice(0, 600).map(e => `<option value=\"${esc(pActLabel(e))}\">`).join(\"\")}</datalist>`)": 1,
    "fld(\"p-pray\", \"الوقت\", `<select class=\"f\" id=\"p-pray\"><option value=\"none\">بدون وقت محدد</option><option value=\"clock\">وقت محدد بالساعة</option>${PRAYERS.map(p => `<option${p === cur ? \" selected\" : \"\"}>${p}</option>`).join(\"\")}</select>`)": 1,
    "fld(\"p-rep\", \"التكرار (اختياري)\", `<select class=\"f\" id=\"p-rep\">${PREP.map(([k, l]) => `<option value=\"${k}\">${l}</option>`).join(\"\")}</select>`)": 1,
    "l": 3,

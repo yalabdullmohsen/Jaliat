@@ -68,7 +68,7 @@ function ia4Facts(a){ const T = a.table, L = [];
     T.rows.slice(0, 8).forEach(r => L.push("- " + T.cols.map(c => String(r[c[0]] ?? "—")).join(" | "))); }
   if (a.top) a.top.forEach(t => L.push("أولوية: " + t.t + (t.why ? " (" + t.why + ")" : "")));
   return L.join("\n").slice(0, 2500); }
-const arCountSafe = n => typeof arCount === "function" ? arCount(n, "صف") : n + " صف";
+const arCountSafe = n => typeof arCount === "function" ? arCount(n, "صف") : String(n);
 /*IA4-PURE-END*/
 
 const IA4 = { st:LS.get("ia4-on", false) ? "idle" : "off", prog:0, txt:"", eng:null, model:"", err:"", q:Promise.resolve() };

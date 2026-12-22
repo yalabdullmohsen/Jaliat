@@ -27,7 +27,7 @@ const PIN = {
   /* نص التكرار واضح: ماذا تكرّر وكم مرة (لا «مكرر» مجرّدة) */
   dupTx(x, n) { const s = x.sum || {}, c = typeof arCount === "function" ? arCount(n, { one:"طلب واحد", two:"طلبان", few:"طلبات", many:"طلبًا" }) : String(n);
     if (x.k === "signup") return `مكرر: ${c} تسجيل للشخص نفسه، اعتمد واحدًا وارفض الباقي`;
-    if (x.k === "profile") return `مكرر: ${c} تحديث بيانات للشخص نفسه، راجع الأحدث`;
+    if (x.k === "profile") return `مكرر: ${typeof arCount === "function" ? arCount(n, "تحديث") : n} لبيانات الشخص نفسه، راجع الأحدث`;
     return `مكرر: ${c} من النوع نفسه للشخص نفسه`; },
   flags(L) {
     const out = new Map(L.map(x => [x, { dup:false, clash:"" }]));

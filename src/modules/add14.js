@@ -130,7 +130,7 @@ const onTime = t => t.status === "منجزة" && (!t.due || (t.done_at || "").sl
 const pname = id => whoName(id) || "—";
 function navBadge(){ const b = document.querySelector('#nav [data-nav="tasks"]'); if (!b) return; const n = S.tasks.filter(t => t.assignee === S.me?.id && TK_OPEN.includes(t.status)).length; let s = b.querySelector(".nb"); if (!s) { s = document.createElement("span"); s.className = "nb"; b.appendChild(s); } s.textContent = n || ""; s.hidden = !n; }
 function taskCardBase(t, mgr){
-  return `<button type="button" class="tk ${t.seen_at ? "" : "unseen"} ${late(t) ? "late" : ""} ${t.status === "منجزة" ? "done" : ""}" data-task="${t.id}"><div class="rq-h"><b class="num rq-no">م-${t.no}</b><span class="chip ${TK_C[t.status]}">${esc(t.status)}</span>${t.prio === "عالية" ? `<span class="chip bad">عالية</span>` : ""}${late(t) ? `<span class="chip bad">متأخرة</span>` : ""}</div>
+  return `<button type="button" class="tk ${t.seen_at ? "" : "unseen"} ${late(t) ? "late" : ""} ${t.status === "منجزة" ? "done" : ""}" data-task="${t.id}"><div class="rq-h"><b class="num rq-no">م-${esc(t.no ?? t.id)}</b><span class="chip ${TK_C[t.status]}">${esc(t.status)}</span>${t.prio === "عالية" ? `<span class="chip bad">عالية</span>` : ""}${late(t) ? `<span class="chip bad">متأخرة</span>` : ""}</div>
     <b>${esc(t.title)}</b>${t.details ? `<span class="s">${esc(t.details.slice(0, 120))}</span>` : ""}
     ${tkTrack(t, true)}<span class="s">${mgr ? `${icon("i-users", 13)} ${esc(pname(t.assignee))} · ` : `من ${esc(pname(t.assigner))} · `}${t.due ? `الموعد ${fmt(t.due)}` : "بدون موعد"}${t.done_at ? ` · أُنجزت ${fmt(t.done_at.slice(0, 10))}` : ""}</span></button>`;
 }
@@ -204,7 +204,7 @@ function tkXlsx(){ if (!window.XLSX) return toast("مكتبة إكسل لم تُ
 PRIME_MSG = PRIME_MSG.replace("مثال:", `- {"op":"add_task","to":"اسم الموظف","title":"","details":"","due":"YYYY-MM-DD","prio":"عالية|متوسطة|منخفضة"}  ← إسناد مهمة لموظف (لرئيس القسم/المدير فقط)
 مثال:`);
 hookOn("palAll", A0 => { const A = A0; if (tkMgr()) A.unshift({ g:"إجراءات", t:"إسناد مهمة لموظف", s:"", ic:"i-plus", run:() => taskForm(), txt:"مهمه اسناد تكليف موظف" }); A.unshift({ g:"إجراءات", t:"مهامي وإنجازاتي", s:"", ic:"i-list", run:() => go("tasks"), txt:"مهامي انجازاتي مهام" });
-  for (const t of S.tasks.slice(0, 150)) A.push({ g:"المهام", t:`م-${t.no} ${t.title}`, s:[t.status, pname(t.assignee)].join(" · "), ic:"i-list", run:() => { go("tasks"); taskForm(t.id); }, txt:[t.title, t.details, pname(t.assignee), t.no].join(" ") }); return A; }, "add14:_palAll14");
+  for (const t of S.tasks.slice(0, 150)) A.push({ g:"المهام", t:`م-${t.no ?? t.id} ${t.title}`, s:[t.status, pname(t.assignee)].join(" · "), ic:"i-list", run:() => { go("tasks"); taskForm(t.id); }, txt:[t.title, t.details, pname(t.assignee), t.no].join(" ") }); return A; }, "add14:_palAll14");
 
 /* =============== Copilot bridge card: only for devices that don't have it =============== */
 const isEdge = /Edg\//.test(navigator.userAgent), extUrl = isEdge ? "edge://extensions" : "chrome://extensions";
