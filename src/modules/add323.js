@@ -227,7 +227,10 @@ const IA2_DS = {
         const iss = []; if (!p.no) iss.push({ lv:"gap", t:"بلا رقم" }); if (!p.until) iss.push({ lv:"gap", t:"بلا تاريخ انتهاء" }); if (p.until && p.issued_at && p.until < String(p.issued_at).slice(0, 10)) iss.push({ lv:"bad", t:"الانتهاء قبل الإصدار" });
         if (p.until && p.issued_at && ia2Days(String(p.issued_at).slice(0, 10), p.until) > 186 && !(docBy[S.byId?.get(p.act_id)?.doc]?.end >= p.until)) iss.push({ lv:"bad", t:"مدته أطول من 6 أشهر" });
         return { id:p.id, tok:"act:" + p.act_id, no:p.no || "—", n:e.n ?? "—", t:"تصريح " + (p.no || ""), comm:p.data?.comm || e.comm || "", mos:p.data?.mosque || "", person:p.data?.sheikh || "", d:String(p.issued_at || "").slice(0, 10), ul:ia2Fmt(p.until),
-          st:p.revoked ? "ملغى" : exp ? "منتهٍ" : "ساري", open:!p.revoked && !exp, late:!!(exp && live && !p.revoked), lateD:exp ? ia2Days(p.until, T0) : 0, why:exp && live ? "انتهى والنشاط مستمر" : "", iss, prio:(exp && live ? 60 : 0) + iss.length * 10 }; }); } },
+          st:p.revoked ? "ملغى" : exp ? "منتهٍ" : "ساري", open:!p.revoked && !exp, late:!!(exp && live && !p.revoked), lateD:exp ? ia2Days(p.until, T0) : 0, why:exp && live ? "انتهى والنشاط مستمر" : "", iss, prio:(exp && live ? 60 : 0) + iss.length * 10 }; })
+        /* موافقات أوقفها الإصدار التلقائي بسبب مسجّل على الخادم: جواب «ليش ما صدر التصريح؟» */
+        .concat((typeof PAU === "object" && PAU.L || []).filter(x => ["review","waiting"].includes(x.state)).map(x => { const d = x.detail || {}, rv = x.state === "review"; return { id:"pa" + x.id, tok:"wq:" + x.reply_id, no:x.letter_no, n:byId.get(x.act_id)?.n ?? "—", t:"موافقة " + x.letter_no + (d.lect ? "، " + d.lect : ""), comm:byId.get(x.act_id)?.comm || "", mos:d.mosque || "", person:d.lect || "",
+          d:String(x.created_at || "").slice(0, 10), ul:"—", st:rv ? "لم يصدر، يحتاج مراجعة" : "بانتظار قراءة المرفقات", open:true, late:rv, lateD:0, why:x.reason || "", iss:[], prio:rv ? 80 : 20 }; })); } },
   tasks:{ g:"f", t:"المهام", one:"مهمة", src:["المهام", "tasks"], cols:[["t","المهمة"],["person","المكلّف"],["dl","الموعد"],["st","الحالة"]],
     rows(){ const T0 = ia2T(), OPEN = typeof TK_OPEN !== "undefined" ? TK_OPEN : ["جديدة","تم الاستلام","قيد التنفيذ"];
       return (S.tasks || []).map(t => { const open = OPEN.includes(t.status), late = open && t.due && t.due < T0;
@@ -360,6 +363,7 @@ iaAnswer = async function(q){ const n = iaNorm(q);
   if (!IA_BLOCKED.test(n) && !IA2_INJ.test(IA2_N(q)) && parts.length > 1 && parts.length <= 4) { const out = []; for (const p of parts) { const a = await iaAnswer(p); if (a) out.push({ q:p, a }); } return { route:"data", intent:"sem:multi", multi:out, title:"", lines:[], src:[] }; }
   const ctx = iaCtx(), fr = IA.frame || null;
   /* توفر دوال وثيقة B12 يُعرف قبل القرار (مرة في الجلسة) */
+  if (/تصر[يا]ح|تصاريح|permit/i.test(q) && typeof pauLoad === "function") await pauLoad();
   if ((IA.wqx === undefined || IA.wqx === null) && typeof iaWqx === "function") { try { await iaWqx(); } catch (e) { logErr("ia2:wqx", e); } }
   const dc = ia2Decide(q, { oldFn:x => iaRoute(x, { today:ia2T() }), frame:fr, view:ctx.view, names:ia2Names(), today:ia2T(), hasEnt:typeof iaEnt === "function" && iaHasEnt(iaEnt(q)), wqx:!!IA.wqx, blocked:IA_BLOCKED.test(n) });
   const r = dc.r;

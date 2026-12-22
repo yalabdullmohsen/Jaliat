@@ -39,3 +39,5 @@ main.w,main.w>*,.card{min-width:0}.card{max-width:100%}.tabs-in{grid-template-co
 .seg{display:flex;flex-wrap:wrap}.seg button,.seg a{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 /* v402: الجوال الضيق: أيقونة اللغة وحدها ليظهر اسم البوابة والجالية كاملين */
 @media (max-width:374px){#lgb{font-size:0;gap:0;padding:0;width:42px;height:42px;justify-content:center;flex:none}.bar-in{gap:8px}html:not([lang="ar"]) .tabs button{font-size:10.5px;line-height:1.35}}
+
+/* زرا التصريح معًا: يلتفّان كوحدة على الجوال */.pl-f{display:inline-flex;gap:8px}@media (max-width:480px){.pl-f{flex:1 1 100%}.pl-f .btn.p{flex:1;justify-content:center}}

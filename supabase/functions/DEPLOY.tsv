@@ -16,3 +16,4 @@ wq-att-text	false	المستودع (جلسة محرر/مدير يُتحقق من
 copilot-api	false	المستودع (رمز Microsoft Entra من مستأجر الوزارة يُتحقق منه داخل الدالة؛ مقفلة بـ settings.copilot_api)
 wq-att-clean	false	المستودع (x-cron-key من app_secrets، يرسله private.wq_att_tick؛ B26)
 rec-audio-clean	false	المستودع (x-cron-key من app_secrets؛ v393)
+permit-pdf	false	المستودع (x-cron-key من app_secrets للبناء، وجلسة بوابة تتحقق منها permit_pdf_for للتسليم)

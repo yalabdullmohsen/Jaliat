@@ -69,7 +69,7 @@ test("مصدر الرسائل: المزامنة والكتب والتسجيل م
 
 test("(1)(2) لا تعديل ترويسات ولا تضمين: لا declarativeNetRequest ولا Copilot ولا واتساب، وأضيق صلاحيات", () => {
   const m = JSON.parse(SRC("manifest.json"));
-  assert.equal(m.version, "3.1.2"); assert.match(SRC("page.js"), /copilotBridgeV = "3\.1\.2"/);
+  assert.equal(m.version, "3.2.0"); assert.match(SRC("page.js"), /copilotBridgeV = "3\.2\.0"/);
   assert.deepEqual(m.permissions, ["storage", "alarms"], "storage.session لحالة العمل الجاري فقط، وalarms للجدولة الذاتية (3.0.1)");
   assert.deepEqual(m.host_permissions, ["https://watheqa.awqaf.gov.kw/*", SB + "/*"]);
   assert.equal(m.optional_permissions, undefined); assert.equal(m.optional_host_permissions, undefined);
@@ -114,13 +114,14 @@ test("(6) 3.0.1 المزامنة: الكتب بلا مرفقات، ثم الطا
   const att = { "11": { ok: true, files: [{ path: "11/1.pdf", name: "كشف.pdf", type: "text/html", b64: b64(PDF) }, { path: "11/2.docx", name: "سليم.docx", b64: b64(await ooxml()) }] },
     "12": { ok: true, files: [{ path: "12/1.pdf", name: "برنامج.pdf", b64: b64(EXE) }] }, "13": { ok: true, none: true }, "14": { ok: false, no_access: true },
     "15": { ok: true, files: [{ path: "15/1.pdf", name: "a.pdf", b64: b64(PDF) }] }, "16": { ok: true, files: [{ path: "11/1.pdf", name: "ليس له", b64: b64(PDF) }] },
-    "17": { ok: true, files: [{ path: "17/1.docx", name: "ماكرو.docx", b64: b64(await ooxml({ macro: true })) }] }, "18": { ok: true, files: [{ path: "18/1.pdf", b64: b64(PDF) }], failed: 1 } };
+    "17": { ok: true, files: [{ path: "17/1.docx", name: "ماكرو.docx", b64: b64(await ooxml({ macro: true })) }] }, "18": { ok: true, files: [{ path: "18/1.pdf", b64: b64(PDF) }], failed: 1 }, "19": { ok: true, files: [{ path: "19/1.pdf", b64: b64(PDF) }] } };
   const b = boot({
     fetchImpl: (u, o) => {
       if (u === INGEST) return ++ing === 1 ? ok({}, 503) : ok({ ok: true, n: 2 });
       if (u.endsWith("/rpc/wq_att_claim")) return ok(++claims === 1 ? Object.keys(att).map(doc_id => ({ doc_id })) : []);
       if (u.endsWith("/rpc/wq_att_report")) { const x = JSON.parse(o.body); reports.push(x); return ok(x.p_outcome === "no_access" ? "no_access" : x.p_outcome); }
       if (u.includes("/wq-att/15/")) return ok({}, 500);
+      if (u.includes("/wq-att/19/")) return ok({ statusCode: "403", error: "Unauthorized" }, 400);
       return ok({});
     },
     wq: { "wq-read": m => ({ ok: true, docs: [{ id: "11", noatt: m.job.noatt, att_files: [{ path: "11/9.pdf", b64: b64(PDF) }] }] }), "wq-att": m => att[m.id] }
@@ -132,22 +133,23 @@ test("(6) 3.0.1 المزامنة: الكتب بلا مرفقات، ثم الطا
   assert.equal(posts.length, 2); assert.notEqual(posts[0].o.headers["x-nonce"], posts[1].o.headers["x-nonce"]);
   const body = JSON.parse(posts[1].o.body); assert.ok(body.docs.every(d => !("att_files" in d) && !("att" in d)), "الكتب تُرسل بلا ملفات"); assert.equal(body.docs[0].noatt, true, "القراءة بلا مرفقات");
   const ups = b.fetches.filter(f => f.u.startsWith(SB + "/storage/")).map(f => f.u.split("/wq-att/")[1]);
-  assert.deepEqual(ups, ["11/1.pdf", "11/2.docx", "15/1.pdf", "15/1.pdf", "18/1.pdf"], "لا رفع قبل الطابور، ولا رفع لملف لم يجتز الفحص أو بمسار كتاب آخر");
+  assert.deepEqual([...ups].sort(), ["11/1.pdf", "11/2.docx", "15/1.pdf", "15/1.pdf", "18/1.pdf", "19/1.pdf"], "لا رفع قبل الطابور، ولا رفع لملف لم يجتز الفحص أو بمسار كتاب آخر");
   assert.ok(b.fetches.findIndex(f => f.u.startsWith(SB + "/storage/")) > b.fetches.findIndex(f => f.u === INGEST), "الرفع بعد حكم الدمج");
   const by = Object.fromEntries(reports.map(r => [r.p_doc, r]));
   assert.equal(by["11"].p_outcome, "complete"); assert.deepEqual(by["11"].p_files.map(f => [f.path, f.type]), [["11/1.pdf", "application/pdf"], ["11/2.docx", UPCHK_DOCX]]);
   assert.deepEqual([by["12"].p_outcome, by["12"].p_error_code], ["temp_fail", "att_mismatch"]);
   assert.equal(by["13"].p_outcome, "none_verified"); assert.equal(by["14"].p_outcome, "no_access");
   assert.deepEqual([by["15"].p_outcome, by["15"].p_error_code], ["temp_fail", "upload_500"], "فشل الرفع مسجّل بحالته");
+  assert.equal(by["19"].p_error_code, "upload_403", "سبب التخزين الفعلي من جسم الرد");
   assert.deepEqual([by["16"].p_outcome, by["16"].p_error_code], ["temp_fail", "att_path"]);
   assert.deepEqual([by["17"].p_outcome, by["17"].p_error_code], ["temp_fail", "att_macro"]);
   assert.deepEqual([by["18"].p_outcome, by["18"].p_error_code], ["temp_fail", "att_download"], "رابط تعذّر تنزيله: لا «مكتمل» ناقص");
   assert.ok(reports.every(r => r.p_outcome === "complete" || !r.p_files.length));
   const end = lastStatus(b, "wq-sync-status");
-  assert.equal(end.state, "done"); assert.equal(end.att, 1); assert.equal(end.att_none, 1); assert.equal(end.att_failed, 6);
+  assert.equal(end.state, "done"); assert.equal(end.att, 1); assert.equal(end.att_none, 1); assert.equal(end.att_failed, 7);
   assert.match(end.att_rejected, /يحوي ماكرو: 1/); assert.match(end.att_rejected, /محتواه لا يطابق امتداده: 1/); assert.match(end.att_rejected, /upload_500: 1/);
   assert.ok(b.removed.includes(100)); assert.deepEqual(b.store.pend, {});
-  assert.equal(b.store.hr.n, 8, "حد المرفقات في الساعة يُحتسب");
+  assert.equal(b.store.hr.n, 9, "حد المرفقات في الساعة يُحتسب");
 });
 
 test("(3) 409: إعادة واحدة بطابع مصحَّح بوقت الخادم ورقم فريد جديد؛ لا طلب بلا x-ts/x-nonce أبدًا", async () => {
@@ -373,7 +375,7 @@ test("3.0.2 daily_at: مرة يوميًا 7:00 ص الأحد–الخميس فق
   assert.equal(out[4].next, at("2026-12-13T04:00:00Z"), "من الجمعة إلى الأحد 7:00 ص");
   assert.deepEqual(cases.map(([s, l, n]) => P(s, l, n)), out, "add312 تحسب الموعد نفسه");
 });
-test("3.1.2: الرد الفرعي تُفتح مرفقاته من رابط كتابنا، والكتاب العادي كما كان", async () => {
+test("3.2.0: الرد الفرعي تُفتح مرفقاته من رابط كتابنا، والكتاب العادي كما كان", async () => {
   const sw = SRC("sw.js"), fn = sw.slice(sw.indexOf("async function subParents"), sw.indexOf("const HOUR = () =>"));
   const rows = [{ id:"844611", no:"2612-5372-02", parent:"162403" }, { id:"150001", no:"2612-1111", parent:"150000" }, { id:"9", no:"2612-2222-02", parent:"m-x" }];
   let url = ""; const run = new Function("SB", "fetch", fn + "; return subParents;")("https://x", async u => { url = u; return { ok:true, json:async () => rows }; });

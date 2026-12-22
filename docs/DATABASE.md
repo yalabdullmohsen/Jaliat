@@ -20,6 +20,7 @@
 - `requests` — الطلبات الواردة (ملفاتها في Storage `requests`)
 - `coord_links` (comm, token) — رابط بوابة المنسق
 - `permits`, `permit_grants` — تصاريح الدروس والتفويض بها
+- `permit_auto` — سجل الإصدار التلقائي لكل صف في كتابنا (صدر، مراجعة وسببها، انتظار). `permit_files` — ملف PDF لكل تصريح ساري في مخزن `permits`
 - `renew_reminders` — سجل تذكيرات التجديد
 
 **العمل والتواصل**

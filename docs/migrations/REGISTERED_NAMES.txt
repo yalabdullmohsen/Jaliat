@@ -376,3 +376,6 @@ push_hook_timeout_20s
 sermon_amount_fixed_server_side
 single_source_part1
 single_source_part2
+permit_auto_engine
+permit_pdf_server
+wqx_review_evidence

@@ -155,6 +155,9 @@
     const cells = COLS.map((c, i) => { const td = tr.querySelector(":scope > td" + c); return !td || i === 0 ? "" : txt(td) || td.querySelector("[title]")?.getAttribute("title") || ""; });
     return { id, no: txt(tr.querySelector(".inbox-docno")), subj: txt(tr.querySelector(".subject-line")), row: cells }; };
   const lastOf = d => { const m = /(\d{4})\/(\d{2})\/(\d{2})(?: (\d{2}):(\d{2}))?/.exec(d.row[7] || ""); return m ? `${m[1]}-${m[2]}-${m[3]}T${m[4] || "23"}:${m[5] || "59"}` : ""; };
+  // 3.2.0: قائمة الإنابات تُقرأ مرة لكل خمس دقائق (كانت تُطلب مع كل كتاب)
+  let SEC = null;
+  const secretaries = () => { if (!SEC || Date.now() - SEC.at > 300000) { const p = html("/Secretaries").then(({ t }) => [...new Set([...parseDoc(t).querySelectorAll('a[href*="/Inbox?viewAs="]')].map(a => (/viewAs=(\d+)/.exec(a.getAttribute("href")) || [])[1]).filter(Boolean))]); SEC = { at: Date.now(), p }; p.catch(() => { SEC = null; }); } return SEC.p; };
   async function readInbox(viewAs, since, max) {
     const q = viewAs ? `viewAs=${encodeURIComponent(viewAs)}` : "";
     const { t } = await html(`/Inbox${q ? "?" + q : ""}`); const d = parseDoc(t);
@@ -249,10 +252,10 @@
     try {
       const since = String(job.since || ""), max = Math.min(+job.max || 300, 1500); NOATT = !!job.noatt;
       say("قراءة الوارد");
-      const sec = parseDoc((await html("/Secretaries")).t);
-      const as = [...new Set([...sec.querySelectorAll('a[href*="/Inbox?viewAs="]')].map(a => (/viewAs=(\d+)/.exec(a.getAttribute("href")) || [])[1]).filter(Boolean))];
+      const as = await secretaries();
       const seen = new Map();
-      for (const who of ["", ...as]) for (const d of await readInbox(who, since, max)) if (!seen.has(d.id)) seen.set(d.id, d);
+      const boxes = await Promise.all(["", ...as].map(who => readInbox(who, since, max))); // الصناديق معًا، والأولوية بترتيبها كما كانت
+      for (const box of boxes) for (const d of box) if (!seen.has(d.id)) seen.set(d.id, d);
       const list = [...seen.values()], fresh = list.filter(d => !since || !lastOf(d) || lastOf(d) >= since).slice(0, +job.views || 150);
       // كتب سابقة لم تُقرأ مرفقاتها بعد (يرسلها إنجاز في att_ids): تُقرأ صفحاتها أيضًا حتى تكتمل بياناتها
       ATT_BUDGET.left = 35e6; // رسائل الإضافة حدها 64 ميغابايت (والملفات تُرسل base64)
@@ -278,30 +281,28 @@
     try {
       if (!/^\d{1,12}$/.test(String(id))) return { ok: false, why: "bad_id" };
       let v = null, http = 0;
-      const sec = parseDoc((await html("/Secretaries")).t);
-      const as = [...new Set([...sec.querySelectorAll('a[href*="/Inbox?viewAs="]')].map(a => (/viewAs=(\d+)/.exec(a.getAttribute("href")) || [])[1]).filter(Boolean))];
-      for (const who of ["", ...as]) {
+      for (let i = 0, W = [""]; i < W.length; i++) { const who = W[i];
         const { r, t } = await html(`/Documents/View?id=${encodeURIComponent(parent || id)}${parent ? "&archive=" + encodeURIComponent(id) : ""}${who ? "&viewAs=" + encodeURIComponent(who) : ""}`);
-        if (!r.ok) { http = r.status; continue; }
-        const d = parseDoc(t); if (d.querySelector(".letter-sheet")) { v = d; break; }
+        if (!r.ok) { http = r.status; if (!i) W.push(...await secretaries()); continue; }
+        const d = parseDoc(t); if (d.querySelector(".letter-sheet")) { v = d; break; } if (!i) W.push(...await secretaries()); // بحسابه أولًا، ثم من ينوب عنهم
       }
       if (!v) return http >= 500 ? { ok: false, why: "http_" + http } : { ok: false, no_access: true };
       const L = attLinks(v); if (!L.length) return { ok: true, none: true };
-      ATT_BUDGET.left = 35e6;
+      let left = 35e6; // حصة الكتاب وحده: الكتب تُقرأ معًا
       const files = []; let same = 0;
       for (const [i, a] of L.entries()) {
         const r = await fetch(a.url, { credentials: "include" }).catch(() => null);
         if (r && /\/Account\/Login/i.test(r.url)) return { ok: false, login: true };
         if (!r || !r.ok) continue;
         const type = (r.headers.get("content-type") || "").split(";")[0].trim(); if (/text\/html/i.test(type)) continue;
-        const blob = await r.blob(); if (!blob.size || blob.size > 12e6 || (!probe && blob.size > ATT_BUDGET.left)) continue;
+        const blob = await r.blob(); if (!blob.size || blob.size > 12e6 || (!probe && blob.size > left)) continue;
         const sum = md5(new Uint8Array(await blob.arrayBuffer()));
         if (probe) { files.push({ md5: sum, size: blob.size, ref: a.ref }); continue; }
         if (files.some(f => f.md5 === sum && f.size === blob.size)) { same++; continue; } // الملف نفسه مرفق مرتين في الكتاب
         const cd = r.headers.get("content-disposition") || "", nm = decodeURIComponent((/filename\*=UTF-8''([^;]+)/i.exec(cd) || /filename="?([^";]+)/i.exec(cd) || [])[1] || "") || a.name || "مرفق";
         let ext = ((/\.([a-z0-9]{2,5})$/i.exec(nm) || /\.([a-z0-9]{2,5})(?:[?#]|$)/i.exec(a.url) || [])[1] || (/pdf/.test(type) ? "pdf" : /png/.test(type) ? "png" : /jpe?g/.test(type) ? "jpg" : "bin")).toLowerCase();
         if (!ATT_EXT.test(ext)) { ext = sniff(new Uint8Array(await blob.slice(0, 8).arrayBuffer())); if (!ext) continue; }
-        ATT_BUDGET.left -= blob.size;
+        left -= blob.size;
         files.push({ path: `${id}/${i + 1}.${ext}`, name: nm.slice(0, 200), type: type || blob.type, size: blob.size, md5: sum, ref: a.ref, b64: await b64(blob) });
       }
       if (probe) return { ok: true, files };

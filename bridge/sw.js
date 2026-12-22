@@ -198,6 +198,10 @@ async function subParents(job, ids) {
   try { const r = await fetch(`${SB}/rest/v1/watheqa_docs?select=id,no,parent&parent=not.is.null&id=in.(${ids.join(",")})`, { headers: { Authorization: `Bearer ${job.token}`, apikey: job.anon || "" } });
     return r.ok ? Object.fromEntries((await r.json()).filter(d => /-\d{1,3}$/.test(String(d.no || "").replace(/^\d{4}-\d{4}/, "")) && /^\d{1,12}$/.test(d.parent || "")).map(d => [String(d.id), d.parent])) : {}; } catch (_) { return {}; }
 }
+// 3.2.0: ثلاثة كتب معًا بدل واحد (زمن الكتاب انتظار شبكة). أول خطأ دخول يوقف البقية
+async function pool3(ids, f) { let i = 0, stop = null; const one = async () => { while (!stop && i < ids.length) { const id = ids[i++]; try { await f(id); } catch (e) { stop = stop || e; } } }; await Promise.all([one(), one(), one()]); if (stop) throw stop; }
+// رمز رفض التخزين الفعلي: يرد 400 ويضع السبب في الجسم (403 سياسة، 413 حجم)
+const upCode = async r => { const j = r.status === 400 ? await r.json().catch(() => null) : null; return "upload_" + (/^\d{3}$/.test(String(j?.statusCode || "")) ? j.statusCode : r.status); };
 const HOUR = () => Math.floor(Date.now() / 36e5);
 async function hourLeft(max) { const { hr } = await SS.get("hr").catch(() => ({})); return Math.max(0, (max || 60) - (hr && hr.h === HOUR() ? hr.n : 0)); }
 async function hourAdd(n) { if (!n) return; const { hr } = await SS.get("hr").catch(() => ({})); const h = HOUR(); await SS.set({ hr: { h, n: (hr && hr.h === h ? hr.n : 0) + n } }).catch(() => {}); }
@@ -211,7 +215,7 @@ async function runQueue(s, tabId) {
     if (!c.ok) { q.skipped = "claim_" + c.status; break; }
     const ids = (Array.isArray(c.data) ? c.data : []).map(x => String(x && typeof x === "object" ? x.doc_id : x)).filter(x => /^\d{1,12}$/.test(x));
     if (!ids.length) break; const subs = await subParents(s.job, ids);
-    for (const id of ids) {
+    await pool3(ids, async id => {
       done++; syncTell(s, { state: "working", step: `مرفقات الكتب: ${done}` }); leaseRenew(s);
       const res = await chrome.tabs.sendMessage(tabId, { type: "wq-att", id, parent: subs[id] || "" }).catch(() => null);
       if (res?.login) throw LOGIN; // يبقى الكتاب بعقده حتى ينتهي فيعود للطابور (لا تُحسب محاولة على الكتاب)
@@ -228,7 +232,7 @@ async function runQueue(s, tabId) {
           let r; try { r = await postRetry(SB + "/storage/v1/object/wq-att/" + f.path, () => ({ Authorization: `Bearer ${s.job.token}`, apikey: s.job.anon || "", "Content-Type": ck.type, "x-upsert": "true" }), bin, 2); }
           catch (_) { err = "upload_net"; break; }
           if (r.status === 401 || r.status === 403) throw AUTH;
-          if (!r.ok) { err = "upload_" + r.status; break; }
+          if (!r.ok) { err = await upCode(r); break; }
           files.push({ path: f.path, name: String(f.name || "").slice(0, 200), type: ck.type, size: bin.length, md5: String(f.md5 || ""), ref: String(f.ref || "") });
         }
         if (!err && res.failed) err = "att_download";
@@ -236,9 +240,9 @@ async function runQueue(s, tabId) {
       }
       if (err && out === "temp_fail") bump(err.replace(/^att_(?=type|empty|size|mismatch|macro)/, "x_"));
       const rep = await rest(s.job, "wq_att_report", { p_doc: id, p_outcome: out, p_files: out === "complete" ? files : [], p_error_code: err });
-      if (!rep.ok) { bump("report_" + rep.status); q.fail++; continue; } // عقد الكتاب ينتهي فيعود للطابور
+      if (!rep.ok) { bump("report_" + rep.status); q.fail++; return; } // عقد الكتاب ينتهي فيعود للطابور
       if (rep.data === "complete") q.ok++; else if (rep.data === "none_verified") q.none++; else { q.fail++; if (rep.data === "temp_fail" && out === "complete") bump("file_verify"); }
-    }
+    });
   }
   q.verified = await runVerify(s, tabId, Math.max(0, cap - (q.ok + q.none + q.fail)));
   await hourAdd(q.ok + q.none + q.fail + q.verified);
@@ -251,10 +255,10 @@ async function runVerify(s, tabId, cap) {
   while (n < cap && Date.now() - t0 < 90000) {
     const c = await rest(s.job, "wq_att_verify_claim", { p_limit: Math.min(5, cap - n) }); if (!c.ok) break;
     const ids = (Array.isArray(c.data) ? c.data : []).map(x => String(x && typeof x === "object" ? x.doc_id : x)).filter(x => /^\d{1,12}$/.test(x)); if (!ids.length) break; const subs = await subParents(s.job, ids);
-    for (const id of ids) { n++; syncTell(s, { state: "working", step: `التحقق من أصول المرفقات: ${n}` }); leaseRenew(s);
+    await pool3(ids, async id => { n++; syncTell(s, { state: "working", step: `التحقق من أصول المرفقات: ${n}` }); leaseRenew(s);
       const res = await chrome.tabs.sendMessage(tabId, { type: "wq-att", id, probe: true, parent: subs[id] || "" }).catch(() => null); if (res?.login) throw LOGIN;
       const note = !res ? "page_no_reply" : res.no_access ? "no_access" : res.none ? "no_attachments" : res.ok ? null : String(res.why || "read").slice(0, 30);
-      await rest(s.job, "wq_att_verify_report", { p_doc: id, p_files: res?.ok && Array.isArray(res.files) ? res.files : [], p_note: note }); }
+      await rest(s.job, "wq_att_verify_report", { p_doc: id, p_files: res?.ok && Array.isArray(res.files) ? res.files : [], p_note: note }); });
   }
   return n;
 }
