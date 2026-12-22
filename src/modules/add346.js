@@ -33,10 +33,6 @@ function sent346Renew(){ const L = sent346();
         <td>` + sent443Cell(k, r) + `</td><td>${esc(pname(m.by) || "—")}<br><span class="s">${esc(fmtTime(m.at))}</span></td>
         <td>${S.canWrite ? `<button type="button" class="btn btn-ghost" data-sent346back="${esc(k)}">إرجاع</button>` : ""}</td></tr>`; }).join("")}
     </tbody></table></div></div>`; }
-const _vPortal346 = vPortal;
-vPortal = function(){ const on = S.f.pvt === "sent", n = sent346().length + (S.reqs || []).filter(SENT346_REQ).length; let h = _vPortal346();
-  h = h.replace(/(<button type="button" class="(?:on)?" data-pvt="inbox">[\s\S]*?<\/button>)/, `$1<button type="button" class="${on ? "on" : ""}" data-pvt="sent">المعاملات المؤكدة <span class="num">${n}</span></button>`);
-  return on ? h + sent346Body() : h; };
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-sent346back]"); if (!t) return; ev.preventDefault();
   if (!t.dataset.armed) { t.dataset.armed = "1"; t.textContent = "اضغط مرة ثانية"; setTimeout(() => { if (t.isConnected && !t.disabled) { delete t.dataset.armed; t.textContent = "إرجاع"; } }, 4000); return; }
   t.disabled = true; const key = t.dataset.sent346back, marks = { ...RRM.marks }; delete marks[key];

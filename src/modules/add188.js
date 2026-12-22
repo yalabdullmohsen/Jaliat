@@ -90,7 +90,6 @@ const PIN = {
 if (typeof module !== "undefined") module.exports = PIN;
 /*<PIN*/
 
-if (typeof window !== "undefined" && typeof vPortal === "function") {
 S.pin = []; S.pinAt = 0;
 S.pfu = [];
 async function pinLoad(){ const [{ data, error }, F] = await Promise.all([sb.rpc("staff_portal_inbox"), sb.rpc("staff_portal_followup")]);
@@ -119,12 +118,7 @@ function pinBody(){ const v = pinView(), A = PIN.rank(v.open, TODAY), C = A.filt
       <span class="s">${esc(x.k !== "renew" && x.at && String(x.at).length > 10 ? `أُرسل ${fmtTime(x.at)} · ` : "")}${PIN.ageTx(x.age)}${x.k === "renew" && x.due ? ` · ${PIN.days(TODAY, x.due) < 0 ? "انتهت الموافقة" : `بقي ${arCount(PIN.days(TODAY, x.due), "يوم")}`}` : ""}</span>
       ${x.dup ? `<span class="chip warn">${esc(x.dup)}</span>` : ""}${x.clash ? `<span class="chip bad">متعارض: ${esc(x.clash)}</span>` : ""}</div>
       <div class="pv-b"><button type="button" class="btn btn-primary" data-pin="${esc(x.k)}|${esc(x.id)}">فتح</button></div></div>`; }).join("")}</div>`; }
-const _vPortal188 = vPortal;
-vPortal = function(){ const n = pinView().open.length, on = S.f.pvt === "inbox";
-  let h = _vPortal188();
-  const btn = `<button type="button" class="${on ? "on" : ""}" data-pvt="inbox">طلبات البوابة <span class="num">${n}</span></button>`;
-  h = h.replace('<div class="seg">', '<div class="seg">' + btn);
-  return on ? h + pinBody() : h; };
+function pinOpenN(){ return pinView().open.length; }
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-pin],[data-pvt='inbox']"); if (!t) return;
   if (t.dataset.pvt) { pinLoad().then(() => { if (S.view === "portal" && S.f.pvt === "inbox") render(); }); return; }
   const [k, ...r] = t.dataset.pin.split("|"), x = [...pinView().open, ...pinView().done.map(q => ({k:"request",id:q.id}))].find(y => y.k === k && String(y.id) === r.join("|")); if (!x) return;
@@ -151,4 +145,3 @@ setInterval(() => { if (S.me && !document.hidden && Date.now() - S.pinAt > 85e3)
 document.addEventListener("visibilitychange", () => { if (!document.hidden && S.me && Date.now() - S.pinAt > 20e3) pinSoon(); });
 hookOn("boot9", () => { pinLive(); }, "add188:_boot9s188");
 /* ARC-02: سجل hooks بدل الغلاف (_after188) */ hookOn("afterRender:chain", function(v){ pinBadge(); }, "add188:ar1");
-}

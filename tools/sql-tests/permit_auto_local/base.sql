@@ -14,7 +14,7 @@ create function reward_month_locked(m text, d text) returns boolean language sql
 create table settings(key text primary key, value jsonb); insert into settings values('sermon_rate','{"kd":20}');
 create function cur_dept() returns text language sql stable as $$ select coalesce(nullif(current_setting('app.dept', true), ''), public.cur_dept_strict()) $$;
 create function dept_ok(d text) returns boolean language sql stable as $$ select d = public.cur_dept_strict() $$;
-create table refs(id text primary key, dept text, data jsonb);
+create table refs(id text primary key, dept text, data jsonb, updated_at timestamptz);
 create table mosques_n(dept text, id text, name text, area text, gov text, in_ref boolean default true, primary key(dept,id));
 create table comms_n(dept text, name text, lang text, in_ref boolean default true, primary key(dept,name));
 create function refs_norm() returns trigger language plpgsql as $$ begin

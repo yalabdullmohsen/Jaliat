@@ -19,12 +19,6 @@ function puBody(){ const L = S.pupd || [];
       ${pend && puCan() ? `<div class="pv-dec"><input class="f" id="pu-r-${q.id}" placeholder="سبب الرفض (عند الرفض)"></div><div id="pu-p-${q.id}"></div>` : apDone("profile", q.id) + pfMark("profile", q.id)}</div>
       ${pend ? (puCan() ? `<div class="pv-b pv-bv"><button type="button" class="btn btn-primary" data-puok="${q.id}">موافقة وتطبيق</button><button type="button" class="btn btn-ghost bad-t" data-puno="${q.id}">رفض</button></div>` : `<span class="chip warn">بانتظار الموافقة</span>`)
         : `<span class="chip ${st[0]}">${st[1]}</span>`}</div>`; }).join("")}</div>`; }
-const _vPortal187 = vPortal;
-vPortal = function(){ const L = S.pupd || [], pend = L.filter(q => q.status === "pending").length, on = S.f.pvt === "upd";
-  let h = _vPortal187();
-  const btn = `<button type="button" class="${on ? "on" : ""}" data-pvt="upd">تحديث البيانات <span class="num">${pend || L.length}</span></button>`;
-  h = /<div class="seg">[\s\S]*?data-pvt="sign">/.test(h) ? h.replace(/(<div class="seg">[\s\S]*?data-pvt="sign">[\s\S]*?<\/button>)/, "$1" + btn) : h.replace('<div class="seg">', '<div class="seg">' + btn);
-  return on ? h + puBody() : h; };
 const puMsg = (q, ok, rsn) => `السلام عليكم ورحمة الله وبركاته\nالشيخ الفاضل / ${q.new?.name || q.name}\n\n${ok ? "تم اعتماد تحديث بياناتكم في بوابة إنجاز." : `نعتذر، لم يُعتمد طلب تحديث بياناتكم في بوابة إنجاز${rsn ? `: ${rsn}` : ""}.`}\n\nوجزاكم الله خيرًا${SIGN}`;
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-puok],[data-puno]"); if (!t) return;
   const id = t.dataset.puok || t.dataset.puno, ok = !!t.dataset.puok, q = (S.pupd || []).find(x => x.id === id), rsn = $("#pu-r-" + id)?.value.trim() || "";

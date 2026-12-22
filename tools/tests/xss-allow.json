@@ -323,10 +323,6 @@
    "r.go": 1,
    "splitHTML()": 1
   },
-  "src/modules/add193.js": {
-   "body": 1,
-   "nw ? nw + \" جديد\" : n": 1
-  },
   "src/modules/add195.js": {
    "nw": 1
   },
@@ -1122,6 +1118,7 @@
    "x.reqs || \"—\"": 1
   },
   "src/modules/add42.js": {
+   "vSermRec()": 1,
    "l": 1,
    "nw": 1,
    "pend": 1,
@@ -1135,9 +1132,6 @@
    "kwT(en)": 1,
    "kwT(p.sent || r.created_at)": 1,
    "kwT(st)": 1,
-   "mName(last)": 4,
-   "mName(p)": 1,
-   "miss": 1,
    "mmss2(r.secs || 0)": 1,
    "mmss2(r.secs)": 1,
    "msg": 1,

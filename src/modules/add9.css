@@ -125,7 +125,6 @@ tbody td{border-bottom:1px solid var(--line-2)}
 .jr2-s.done i{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}.jr2-s.cur i{border-color:var(--gold);color:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 18%,transparent)}
 .jr2-s b{font-size:11.5px;font-weight:600;line-height:1.35}.jr2-s span{font-size:10.5px;color:var(--muted)}
 /* analytics */
-.ana-b{display:flex;align-items:flex-end;gap:3px;height:36px;flex:none}.ana-b i{width:9px;border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--primary) 35%,var(--line))}.ana-b i.l{background:var(--primary)}
 /* sermon recordings */
 .sr-l{display:grid;gap:12px;margin-top:10px}.sr-i{padding:14px 16px;display:grid;gap:10px}
 .sr-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.sr-h>div:first-child{display:grid}.sr-h b{font-size:15px}.sr-c{display:flex;gap:6px;flex-wrap:wrap}

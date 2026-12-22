@@ -110,4 +110,16 @@ update settings set value=value||'{"on":true}' where key='permit_auto'; select R
 select ok((select string_agg(act_key||'='||state,' ' order by act_key) from permit_auto where letter_id='L40')='act:dl1=issued act:dl2=issued act:dl3=skipped','تسليم: '||(select string_agg(act_key||'='||state||':'||reason,' ; ' order by act_key) from permit_auto where letter_id='L40'));
 select ok((select count(*) from pushes)=1 and (select b->>'link'='portal.html#permits' and b->>'body' like 'عددها 2%' from pushes),'إشعار البوابة: '||coalesce((select string_agg(b::text,' ; ') from pushes),'لا شيء'));
 select ok((select array_agg(x)='{00000000-0000-0000-0000-000000000001}' from permit_notify_recipients() x),'المستلم رئيس القسم');
+-- الطلب يكتمل بصدور تصريحه يدويًا، ولا يكتمل بتشابه ناقص ولا عند تعدد الطلبات، ولا قبل صدور كل أنشطته
+create function RQ(n int, c text, acts jsonb, st text default 'بانتظار الموافقة') returns void language sql as $$ insert into requests(id,no,dept,status,data,created_at) values(gen_random_uuid(),n,'com_m',st,jsonb_build_object('kind','جديد','src','portal','comm',c,'acts',acts),now()-interval '1 day') $$;
+create function PM(c text, s text, m text, d int, t text) returns void language sql as $$ insert into permits(act_id,dept,until,data,issued_at) values('z'||md5(random()::text),'com_m',current_date+100,jsonb_build_object('comm',c,'sheikh',s,'mosque','مسجد '||m||'، منطقة، محافظة','days',jsonb_build_array(d),'time_mode',t),now()) $$;
+create function RS(n int) returns text language sql as $$ select status||'/'||coalesce(jsonb_array_length(data->'permits'),0) from requests where no=n $$;
+select RQ(101,'ج1','[{"lect":" شيخ  أول","mosRaw":"الاختبار الأول","days":[5],"time":"بعد صلاة الفجر"}]'), RQ(102,'ج1','[{"lect":"شيخ أول","mosRaw":"الاختبار الأول","days":[4],"time":"بعد صلاة الفجر"}]'),
+  RQ(103,'ج2','[{"lect":"شيخ ثان","mosRaw":"مسجد الاختبار الثاني","days":[1],"time":"بعد صلاة الظهر"},{"lect":"شيخ ثان","mosRaw":"الاختبار الثاني","days":[2],"time":"بعد صلاة الظهر"}]'),
+  RQ(104,'ج3','[{"lect":"شيخ ثالث","mosRaw":"الاختبار الأول","days":[1],"time":"بعد صلاة الظهر"}]'), RQ(105,'ج3','[{"lect":"شيخ ثالث","mosRaw":"الاختبار الأول","days":[1],"time":"بعد صلاة الظهر"}]'), RQ(106,'ج4','[{"lect":"شيخ رابع","mosRaw":"الاختبار الأول","days":[1],"time":"بعد صلاة الظهر"}]','مرفوض');
+select PM('ج1','شيخ أول','الاختبار الأول',5,'بعد صلاة الفجر'), PM('ج2','شيخ ثان','الاختبار الثاني',1,'بعد صلاة الظهر'), PM('ج3','شيخ ثالث','الاختبار الأول',1,'بعد صلاة الظهر'), PM('ج4','شيخ رابع','الاختبار الأول',1,'بعد صلاة الظهر'), PM('ج9','شيخ أول','الاختبار الأول',4,'بعد صلاة الفجر');
+select ok(RS(101)='مكتمل/1' and RS(102)='بانتظار الموافقة/0','إغلاق الطلب: '||RS(101)||' '||RS(102));
+select PM('ج2','شيخ ثان','الاختبار الثاني',1,'بعد صلاة الظهر'); select ok(RS(103)='بانتظار الموافقة/2','لا يكتمل بتصريحين لنشاط واحد: '||RS(103));
+select PM('ج2','شيخ ثان','الاختبار الثاني',2,'بعد صلاة الظهر'); select ok(RS(103)='مكتمل/3','اكتمل بكل أنشطته: '||RS(103));
+select ok(RS(104)='بانتظار الموافقة/0' and RS(105)='بانتظار الموافقة/0' and RS(106)='مرفوض/0','المتعدد والمرفوض للموظف');
 create table done(x int); insert into done values(1);

@@ -1,7 +1,7 @@
 #!/bin/bash
 # اختبار معزول (بيانات اصطناعية): من وصول الموافقة إلى صدور التصريح. كاملة وجزئية ومشروطة ومكررة وناقصة ومتعارضة، والتزامن والصلاحيات.
 set -e; D=$(cd "$(dirname "$0")" && pwd); W=/tmp/pauto_pg; PORT=5451; M=$D/../../../docs/migrations/2026-12-22_permit_auto
-rm -rf $W; mkdir -p $W; cat $M.sql $D/../../../docs/migrations/2026-12-22_permit_partial.sql $D/../../../docs/migrations/2026-12-22_permit_deliver.sql > $W/up.sql; cp $D/base.sql $D/checks.sql $D/phrases.sql $W/; chown -R postgres $W
+rm -rf $W; mkdir -p $W; cat $M.sql $D/../../../docs/migrations/2026-12-22_permit_partial.sql $D/../../../docs/migrations/2026-12-22_permit_deliver.sql $D/../../../docs/migrations/2026-12-22_req_close_on_permit.sql > $W/up.sql; cp $D/base.sql $D/checks.sql $D/phrases.sql $W/; chown -R postgres $W
 su postgres -c "/usr/lib/postgresql/16/bin/initdb -D $W/data -A trust >/dev/null && /usr/lib/postgresql/16/bin/pg_ctl -D $W/data -o '-p $PORT -k /tmp' -l $W/log -w start >/dev/null"
 trap 'su postgres -c "/usr/lib/postgresql/16/bin/pg_ctl -D $W/data -m immediate stop >/dev/null"' EXIT
 export PGOPTIONS="-c client_min_messages=warning"; Q="psql -h /tmp -p $PORT -U postgres -q -t -A -v ON_ERROR_STOP=1"

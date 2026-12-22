@@ -1,7 +1,4 @@
 /* ===== v50: full coordinator portal ↔ إنجاز ===== */
-S.creps = [];
-async function crLoad(){ const { data } = await sb.from("coord_reports").select("*").order("created_at", { ascending:false }).limit(500); S.creps = data || []; }
-hookOn("boot9", () => { crLoad().then(() => { if ($("#drawer").hidden && ["home", "portal"].includes(S.view)) render(); }); }, "add42:_boot9s50");
 const RQ_KC = { "تجديد":"ok", "تعديل":"warn", "إيقاف":"bad", "تحديث بيانات":"warn", "استفسار":"" };
 
 
@@ -17,14 +14,6 @@ reqFormHook(async function(id){ const r = S.reqs.find(x => x.id === id); const n
 /* portal page: monthly reports from coordinators */
 const PT_ONE = () => `${location.origin}${location.pathname.replace(/[^/]*$/, "")}portal.html${jlPortalQ()}`;
 document.addEventListener("click", ev => { if (!ev.target.closest("[data-ptone]")) return; const v = PT_ONE(), done = () => toast("نُسخ الرابط الموحّد"); if (navigator.clipboard?.writeText) navigator.clipboard.writeText(v).then(done, () => cpFallback(v, done)); else cpFallback(v, done); });
-hookOn("priorities", P0 => { const P = P0; const n = S.creps.filter(r => !r.seen_at).length;
-  if (n) P.push({ w:70, k:"gold", t:`${arCount(n, "تقرير", { adj:"شهري جديد" })} من المنسقين`, s:"وصل من بوابة إنجاز", act:{ go:"portal", l:"عرضها" } }); return P.sort((a, b) => b.w - a.w); }, "add42:_prio50");
-
-document.addEventListener("click", async ev => { const t = ev.target.closest("[data-crseen]"); if (!t) return;
-  const id = t.dataset.crseen; const { error } = await sb.from("coord_reports").update({ seen_by:S.me?.id, seen_at:new Date().toISOString() }).eq("id", id); if (error) return writeFail(error);
-  const r = S.creps.find(x => String(x.id) === id); if (r) r.seen_at = new Date().toISOString(); render(); });
-
-
 /* ---------- coordinator accounts (civil id + PIN) on the portal page ---------- */
 S.pacc = [];
 async function paLoad(){ await Promise.all([(async () => { const [a, b] = await Promise.all([sb.rpc("staff_portal_accounts"), sb.rpc("staff_portal_signups")]); S.pacc = a.data || []; S.psign = b.data || []; })(), puLoad(), typeof pinLoad === "function" ? pinLoad() : null]); }
@@ -48,13 +37,20 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
 
 /* ---------- صفحة البوابة: التبويبات ثم محتواها مباشرة، والرابط آخر الصفحة (v655) ---------- */
 const pvLink = () => `<div class="pv-hd"><div class="pv-l"><b>رابط البوابة الموحّد</b><span dir="ltr">${esc(PT_ONE().replace(/^https?:\/\//, ""))}</span></div><div class="pv-a"><button type="button" class="btn" data-ptone>نسخ الرابط</button></div></div>`;
+/* كل تبويب: المفتاح والعنوان والعدد. يفتح على أول نوع فيه جديد، وإلا على طلبات البوابة. التقارير الشهرية أُلغيت (16/12/2026) */
+const PV_NEW = { inbox:() => (S.pin || []).length, sign:() => (S.psign || []).filter(g => g.status === "pending").length, upd:() => (S.pupd || []).filter(q => q.status === "pending").length, srec:() => (S.srecs || []).filter(r => !r.reviewed_at).length };
+const pvTab = () => { if (!S.f.pvt || ["reps", "ana"].includes(S.f.pvt)) S.f.pvt = Object.keys(PV_NEW).find(k => PV_NEW[k]()) || "inbox"; return S.f.pvt; };
 function vPortal(){
-  const G = S.psign || [], pend = G.filter(g => g.status === "pending").length; const tab = S.f.pvt || (pend ? "sign" : "comms"), A = S.pacc, R = S.creps, nw = R.filter(r => !r.seen_at).length;
-  const accBy = {}; A.forEach(a => (accBy[a.comm] = accBy[a.comm] || []).push(a));
+  const tab = pvTab(), A = S.pacc, accBy = {}; A.forEach(a => (accBy[a.comm] = accBy[a.comm] || []).push(a));
   const rows = commNames.filter(c => S.portal.some(x => x.comm === c && x.active)).map(c => ({ c, co:S.coords.find(k => k.comm === c && k.phone && k.status !== "سابق"), acc:accBy[c] || [] }))
     .sort((x, y) => (!!y.co - !!x.co) || x.c.localeCompare(y.c, "ar"));
-  const head = `<div class="toolbar pv-bar"><div class="seg">${[["sign", "طلبات الحسابات", pend], ["comms", "الجاليات", rows.length], ["accs", "الحسابات", A.length], ["reps", "التقارير", R.length], ["ana", "التحليل", ""]].map(([k, l, n]) => `<button type="button" class="${tab === k ? "on" : ""}" data-pvt="${k}">${l} <span class="num">${n}</span></button>`).join("")}</div>${tab === "comms" ? `<input class="f pv-q" id="pv-q" placeholder="ابحث باسم الجالية أو المنسق" autocomplete="off">` : ""}</div>`;
+  const T = [["inbox", "طلبات البوابة", pinOpenN()], ["sent", "المعاملات المؤكدة", sent346().length + (S.reqs || []).filter(SENT346_REQ).length], ["sign", "طلبات الحسابات", PV_NEW.sign()], ["upd", "تحديث البيانات", PV_NEW.upd() || (S.pupd || []).length], ["comms", "الجاليات", rows.length], ["accs", "الحسابات", A.length], ["srec", "التسجيلات", PV_NEW.srec() ? PV_NEW.srec() + " جديد" : (S.srecs || []).length]];
+  const head = `<div class="pv-bar"><div class="pv-tabs">${T.map(([k, l, n]) => `<button type="button" class="${tab === k ? "on" : ""}" data-pvt="${k}">${l}${n ? ` <span class="num">${esc(String(n))}</span>` : ""}</button>`).join("")}</div>${tab === "comms" ? `<input class="f pv-q" id="pv-q" placeholder="ابحث باسم الجالية أو المنسق" autocomplete="off">` : ""}</div>`;
   let body = "";
+  if (tab === "inbox") body = pinBody();
+  if (tab === "sent") body = sent346Body();
+  if (tab === "upd") body = puBody();
+  if (tab === "srec") body = `<div class="pv-srec">${vSermRec()}</div>`;
   if (tab === "comms") body = `<div class="pv-list">${rows.map(({ c, co, acc }) => { const on = acc.filter(a => a.ready).length;
     return `<div class="pv-r" data-k="${esc((c + " " + (co?.name || "")).toLowerCase())}"><div class="pv-n"><b>${esc(c)}</b><span>${co ? `${esc(co.name)} · <span dir="ltr">${esc(co.phone)}</span>` : "لا يوجد منسق برقم"}</span></div>
       <span class="chip ${on ? "ok" : ""}">${on ? `${on} حساب مفعّل` : "لم يفعّل"}</span>
@@ -63,11 +59,7 @@ function vPortal(){
   if (tab === "accs") body = Object.keys(accBy).length ? `<div class="pv-list">${Object.keys(accBy).sort().map(c => accBy[c].map(a => `<div class="pv-r"><div class="pv-n"><b>${esc(a.name)}</b><span>${a.role === "نائب" ? "نائب" : a.role === "شيخ" ? "شيخ/خطيب" : "منسق"} · ${esc(c)}${a.by ? ` · أضافه ${esc(a.by)}` : ""}</span><span dir="ltr" class="s">${esc(a.civil)}${a.phone ? " · " + esc(a.phone) : ""}</span></div>
       <span class="chip ${a.ready ? "ok" : "warn"}">${a.ready ? (a.last ? "آخر دخول " + fmt(String(a.last).slice(0, 10)) : "مفعّل") : "بانتظار التفعيل"}</span>
       <div class="pv-b"><button type="button" class="btn btn-ghost" data-pacts="${esc(a.id)}">نشاطاته</button></div>${S.canWrite ? `<div class="pv-b"><button type="button" class="btn btn-ghost" data-pareset="${a.id}">إعادة الرمز</button><button type="button" class="btn btn-ghost bad-t" data-paoff="${a.id}">إيقاف</button></div>` : ""}</div>`).join("")).join("")}</div>` : `<div class="empty">لم يفعّل أي منسق حسابه بعد. أرسل لهم الرابط من تبويب «الجاليات».</div>`;
-  if (tab === "ana") body = crAnalytics();
-  if (tab === "reps") body = R.length ? `<div class="pv-list">${R.slice(0, 80).map(r => { const d = r.data || {};
-    return `<div class="pv-r${r.seen_at ? "" : " pv-new"}"><div class="pv-n"><b>${esc(r.comm)} · ${esc(r.period || "")}</b><span>${esc(r.coord || "")}${d.lessons != null ? ` · ${arCount(d.lessons, "درس")}` : ""}${d.attend != null ? ` · حضور ${d.attend}` : ""}${d.converts ? ` · ${d.converts} مهتدٍ` : ""}</span>${d.notes ? `<span class="s">${esc(d.notes)}</span>` : ""}${d.needs ? `<span class="s"><b>الاحتياجات:</b> ${esc(d.needs)}</span>` : ""}</div>
-      ${r.seen_at ? `<span class="chip ok">اطُّلع</span>` : `<div class="pv-b"><button type="button" class="btn btn-ghost" data-crseen="${r.id}">اطّلعت</button></div>`}</div>`; }).join("")}</div>` : `<div class="empty">لم تصل تقارير بعد. يرسلها المنسق من البوابة كل شهر.</div>`;
-  return head + body; };
+  return head + body + pvLink(); }
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-pvt]"); if (!t) return; S.f.pvt = t.dataset.pvt; render(); });
 document.addEventListener("input", ev => { if (ev.target.id !== "pv-q") return; const q = ev.target.value.trim().toLowerCase(); document.querySelectorAll(".pv-r[data-k]").forEach(r => { r.hidden = !!q && !r.dataset.k.includes(q); }); });
 

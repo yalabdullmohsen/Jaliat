@@ -20,23 +20,6 @@ hookOn("priorities", P0 => { const P = P0; const L = S.reqs.filter(r => OPEN_ST(
   if (L.length && S.canWrite) P.push({ w:91, k:"bad", t:`${arCount(L.length, "طلب", { tail:"منسق" })} تجاوز 5 أيام دون إنجاز`, s:L.slice(0, 2).map(r => (r.data?.comm || r.data?.org || "طلب") + " منذ " + arCount(rqAge(r), "يوم", { acc:1 })).join(" · "), act:{ go:"inbox", l:"الطلبات" } });
   return P.sort((a, b) => b.w - a.w); }, "add43:_prio53");
 
-/* ---------- analytics of coordinators' monthly reports ---------- */
-function crAnalytics(){
-  const R = S.creps || []; if (!R.length) return `<div class="empty">التحليل يظهر بعد وصول تقارير المنسقين الشهرية من البوابة.</div>`;
-  const months = [...new Set(R.map(r => r.period).filter(Boolean))].sort().slice(-6), last = months[months.length - 1];
-  const by = {}; R.forEach(r => { if (!months.includes(r.period)) return; const k = r.comm; by[k] = by[k] || {}; const d = r.data || {}, m = by[k][r.period] = by[k][r.period] || { a:0, c:0, l:0 }; m.a = Math.max(m.a, +d.attend || 0); m.c = Math.max(m.c, +d.converts || 0); m.l = Math.max(m.l, +d.lessons || 0); });
-  const sum = (f, p) => Object.values(by).reduce((s, x) => s + (x[p]?.[f] || 0), 0);
-  const mName = p => { const [y, m] = p.split("-"); return new Date(+y, +m - 1, 1).toLocaleDateString("ar-KW-u-nu-latn", { month:"short" }); };
-  const rows = Object.keys(by).map(c => { const x = by[c], vals = months.map(p => x[p]?.a || 0), prev = vals.slice(0, -1).filter(v => v), avg = prev.length ? prev.reduce((a, b) => a + b, 0) / prev.length : 0, now = x[last]?.a || 0;
-    const trend = !x[last] ? "none" : avg && now < avg * .7 ? "down" : avg && now > avg * 1.2 ? "up" : "flat"; return { c, x, vals, trend, conv:months.reduce((s, p) => s + (x[p]?.c || 0), 0) }; })
-    .sort((a, b) => ({ down:0, none:1, flat:2, up:3 }[a.trend] - { down:0, none:1, flat:2, up:3 }[b.trend]) || a.c.localeCompare(b.c, "ar"));
-  const mx = Math.max(1, ...rows.flatMap(r => r.vals)), down = rows.filter(r => r.trend === "down").length, miss = rows.filter(r => r.trend === "none").length;
-  return `<div class="wq-tiles pv-t"><div class="wq-tile ok"><b>${sum("a", last).toLocaleString("en")}</b><span>متوسط الحضور</span><small>${mName(last)}، كل الجاليات</small></div><div class="wq-tile"><b>${sum("c", last)}</b><span>مهتدون جدد</span><small>${mName(last)}</small></div><div class="wq-tile"><b>${sum("l", last)}</b><span>درس أُقيم</span><small>${mName(last)}</small></div><div class="wq-tile${down ? " bad" : ""}"><b>${down}</b><span>جالية نشاطها نازل</span><small>${miss} لم ترسل تقرير ${mName(last)}</small></div></div>
-  <div class="pv-list ana">${rows.map(r => `<div class="pv-r"><div class="pv-n"><b>${esc(r.c)}</b><span>${r.conv ? r.conv + " مهتدٍ خلال الفترة" : "لا مهتدين مسجّلين"}</span></div>
-    <div class="ana-b">${months.map((p, i) => `<i title="${mName(p)}: ${r.vals[i]}" style="height:${Math.max(3, Math.round(r.vals[i] / mx * 34))}px"${p === last ? ' class="l"' : ""}></i>`).join("")}</div>
-    <span class="chip ${r.trend === "down" ? "bad" : r.trend === "up" ? "ok" : ""}">${r.trend === "down" ? "نازل" : r.trend === "up" ? "صاعد" : r.trend === "none" ? "لم يصل تقرير" : "مستقر"}</span></div>`).join("")}</div>
-  <p class="s" style="margin:8px 4px">الأعمدة: متوسط الحضور في آخر ${arCount(months.length, "شهر", { acc:1 })} (${months.map(mName).join("، ")}). «نازل» إذا قلّ حضور الشهر الأخير عن 70% من متوسط ما قبله.</p>`; }
-
 /* ---------- sermon recordings (from the coordinators' portal) ---------- */
 S.srecs = []; S.ftopics = [];
 async function srecLoad(){ sb.from("friday_topics").select("*").order("fri", { ascending:false }).limit(30).then(({ data }) => { S.ftopics = data || []; if (S.view === "sermrec" && $("#drawer").hidden) render(); }); const { data } = await sb.from("sermon_recs").select("*").neq("comm", "__test__").order("created_at", { ascending:false }).limit(300); S.srecs = data || [];

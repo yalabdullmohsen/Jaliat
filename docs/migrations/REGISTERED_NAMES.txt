@@ -391,3 +391,4 @@ act_whole_guard
 wq_settle_quotes
 notif_settle
 permit_deliver
+req_close_on_permit
