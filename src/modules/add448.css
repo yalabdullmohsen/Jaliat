@@ -1,0 +1,13 @@
+/* add448: خطبة الجمعة */
+.sk-bar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap;margin-bottom:var(--space-3)}.sk-bar>b{font-size:var(--fs-lg)}
+.sk-body{display:grid;gap:var(--space-3)}
+.sk-card{display:grid;gap:var(--space-2);padding:var(--space-4);border:1px solid var(--color-card-border);border-radius:var(--radius-lg);background:var(--color-surface)}
+.sk-card h3{margin:0;font-size:var(--fs-xl);line-height:1.5;color:var(--color-text)}.sk-card.sk-0{background:var(--color-surface-2);text-align:center;justify-items:center}.sk-card p{margin:0}
+.sk-read{display:grid;gap:var(--space-2)}.sk-read h4{margin:var(--space-2) 0 0;font-size:var(--fs-md);color:var(--color-primary)}
+.sk-read ul{margin:0;padding-inline-start:18px;display:grid;gap:6px;line-height:1.9}.sk-read li>.s{display:block}
+.sk-k{display:flex;flex-wrap:wrap;gap:6px}
+.sk-edit{display:grid;gap:var(--space-3)}.sk-edit:not([open]):is(details){display:block}
+.sk-body summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--color-primary);font-weight:700;font-size:var(--fs-sm)}
+.sk-body pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:2;margin:0}
+.sk-body input[type=file]::file-selector-button{font:inherit;font-weight:700;padding:6px 14px;margin-inline-end:10px;border:1px solid var(--color-card-border);border-radius:var(--radius-md);background:var(--color-surface-2);color:var(--color-primary);cursor:pointer}
+.sk-body textarea{font-weight:400;line-height:1.9}

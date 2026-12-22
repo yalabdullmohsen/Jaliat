@@ -26,7 +26,7 @@ const pRenOf = x => x ? pNo(((`${x.subj || ""} ${x.body || ""}`).match(RN443) ||
 function pWqItems(w){ const par = wqParent(w), top = par || w, nos = new Set([w.no, par?.no, ...wqKids(top).map(k => k.no)].filter(Boolean)), ren = pRenOf(top);
   const forThis = p => nos.has(p.data?.book?.no) || [...nos].some(n => String(p.data?.note || "").includes(n));
   const allE = S.E.filter(e => (nos.has(e.doc) || (ren && e.doc === ren)) && !["ملغى", "مكتمل"].includes(e.status));
-  if (allE.length) { const has = new Set(S.permits.filter(p => !p.revoked && p.act_id && (!ren || forThis(p))).map(p => p.act_id)); return allE.filter(e => !has.has(e.id)).map(e => ({ e, top:ren ? top : null })); }
+  if (allE.length) { const has = new Set(S.permits.filter(p => !p.revoked && p.act_id && (!ren || forThis(p))).map(p => p.act_id)); const cut = new Set([top, w].flatMap(x => pauCut(x)).map(x => x.act_id)); return allE.filter(e => !has.has(e.id) && !cut.has(e.id)).map(e => ({ e, top:ren ? top : null })); }
   const out = []; for (const x of [par, w].filter(Boolean)) { let P = null; try { P = wqPlan(x); } catch (e) { logErr("add65:22", e); } for (const a of (P?.acts || [])) out.push({ a, w:x }); }
   return out.filter(it => !S.permits.some(p => !p.revoked && p.data?.sheikh === (it.a.lect || "").split(" / ")[0] && (forThis(p) || String(p.data?.note || "").includes("كتاب " + it.w.no)))); }
 async function pBulk(wid){ const w = wqById(wid); if (!w) return; const items = pWqItems(w); if (!items.length) return toast("كل أنشطة هذا الكتاب صدرت لها تصاريح");

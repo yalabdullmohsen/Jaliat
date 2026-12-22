@@ -1,0 +1,14 @@
+/* add447: خلاصة الرد وجدول الدروس داخل الكتاب */
+.wt-ans{display:grid;gap:var(--space-2);padding:var(--space-4);border:1px solid color-mix(in srgb,var(--color-success) 24%,transparent);border-radius:var(--radius-lg);background:var(--color-success-soft)}
+.wt-ans.no{border-color:color-mix(in srgb,var(--color-danger) 24%,transparent);background:var(--color-danger-soft)}
+.wt-at{font-size:var(--fs-lg);line-height:1.5;color:var(--color-text)}
+.wt-cut{display:grid;gap:var(--space-2);margin-top:var(--space-1);padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);background:var(--color-surface);border:1px solid var(--color-card-border)}
+.wt-cut>b{font-size:var(--fs-md);color:var(--color-danger)}
+.wt-cut dl{display:grid;gap:6px;margin:0}.wt-cut dl>div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:var(--space-2);font-size:var(--fs-sm);line-height:1.7}.wt-cut dt{color:var(--color-text-muted)}.wt-cut dd{margin:0;color:var(--color-text)}
+.q-body.wt{max-height:none;overflow:visible;overflow-wrap:anywhere}.q-body.wt p{margin:0 0 var(--space-3);line-height:2}.q-body.wt p:last-child{margin-bottom:0}
+.q-body.wt .wt-ex{padding:var(--space-2) var(--space-3);border-radius:var(--radius-sm);background:var(--color-warning-soft)}
+.wt-l{list-style:none;display:grid;gap:var(--space-2);margin:0 0 var(--space-4);padding:0}
+.wt-r{display:grid;grid-template-columns:26px minmax(0,1fr);gap:var(--space-3);align-items:start;padding:var(--space-3);border:1px solid var(--color-card-border);border-radius:var(--radius-md);background:var(--color-surface)}
+.wt-r>i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--color-primary-soft);color:var(--color-primary);font-style:normal;font-size:var(--fs-xs);font-weight:700}
+.wt-h{display:flex;align-items:start;justify-content:space-between;gap:var(--space-2)}.pau-ex{grid-template-columns:minmax(0,1fr)}.pau-ex .wt-cut{padding:0;border:0;margin:0}.pau-g>.wt-at{display:block;padding:var(--space-2) var(--space-1) 0}
+.wt-r>div{display:grid;gap:2px;min-width:0}.wt-r b{font-size:var(--fs-md);line-height:1.6}.wt-r span:not(.chip){color:var(--color-text-muted);font-size:var(--fs-sm);line-height:1.7}

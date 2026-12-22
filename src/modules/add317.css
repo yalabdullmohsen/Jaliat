@@ -1,5 +1,5 @@
 /* v317: سطر «مسار المعاملة» المشترك. ألوان الهوية من tokens.css وحدها (عاجي ملكي، تُحسَّن لا تُغيَّر). */
-.wqpath{border:1px solid var(--color-border-subtle);border-inline-start:3px solid var(--color-primary);border-radius:var(--radius-lg);
+.wqpath{border:1px solid var(--color-border-subtle);border-inline-start:3px solid color-mix(in srgb,var(--color-primary) 40%,transparent);border-radius:var(--radius-lg);
   background:var(--color-surface-2);padding:var(--space-3);display:grid;gap:var(--space-2);margin-bottom:var(--space-3)}
 .wqpath .wqp-h{font-size:var(--fs-xs);font-weight:700;color:var(--color-primary);letter-spacing:.2px}
 .wqp-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-4)}

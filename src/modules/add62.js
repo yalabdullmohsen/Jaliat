@@ -14,7 +14,7 @@ function wqState(w, reply){ const r = wqStateBase(w, reply); if (wqDir(w) === "o
 function wqDocBox(o, title, open){ if (!o) return "";
   return `<details class="wqp"${open ? " open" : ""}><summary><b>${title}</b><span class="num">${esc(o.no || "")}</span><span class="s">${fmt(wqDate(o))}</span><button type="button" class="lnk" data-wq="${esc(o.id)}">فتح</button></summary>
     <div class="wqp-m"><b>${esc(o.subj || "")}</b><span class="s">${wqDir(o) === "out" ? "إلى" : "من"}: ${esc(wqClean(wqDir(o) === "out" ? o.to_whom : (wqFrom(o) || o.sender || "")) || "—")}</span></div>
-    <div class="q-body">${esc(o.body || "لا يوجد نص").replace(/\n/g, "<br>")}</div></details>`; }
+    ` + wqBody(o) + `</details>`; }
 /* activities come from the original letter when the approval has no table; the approval number stays the reference */
 /* لا يُسجَّل نشاط ناقص، ولا نشاط ثانٍ لدرس مسجّل: التجديد أنشطته قائمة، والجالية من كتابنا لا من اسم مسجد في الرد («فارس الوقيان» ليس الجالية الفارسية) */
 function wqPlan(w){ const P = wqPlanBase(w), p = wqParent(w), top = p || w, nos = new Set([w.no, p?.no, pRenOf(top)].filter(Boolean));

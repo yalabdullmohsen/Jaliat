@@ -3,7 +3,7 @@
    (add221)، فتسري تلقائيًا أينما فُتح الكتاب. تحليل للاطلاع فقط: لا يكتب ولا يعتمد ولا يرفض ولا يغيّر أي حجز أو تصريح.
    الألوان من tokens.css وحدها (الهوية العاجية الملكية تُحسَّن لا تُغيَّر). */
 /* WQPATH-PURE-START */
-function wqPathClean(s){ return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
+function wqPathClean(s){ return String(s == null ? "" : s).replace(/\s*المحترم(?:ة|ين)?(?=\s|$)/g, "").replace(/\s+/g, " ").trim(); }
 /* استخراج اسم الجهة/الإدارة من نص (أول عبارة إدارية) */
 function wqPathAdmin(s){ const m = String(s || "").match(/(?:إدارة|ادارة|مراقبة|قسم|مكتب|وكالة|أمانة|محافظة|لجنة|هيئة|مجمع)\s+[^،,.|\n]{2,40}/); return m ? wqPathClean(m[0]) : ""; }
 /* تاريخ آخر حركة → عدد الأيام منذها. يقبل yyyy/mm/dd (آخر إجراء) وdd/mm/yyyy (تاريخ الكتاب) */
@@ -36,6 +36,7 @@ if (typeof window !== "undefined") {
         return { text: lbl, tone: R.status === "no_reply" ? (R.overdue ? "warn" : "") : (R.tone || "") }; }
     } catch (e) { /* عرض للاطلاع فقط: أي تعذّر في المحرك يسقط إلى نتيجة مبسطة ولا يعطّل النافذة */ }
     if (dir === "internal") return { text: "داخلي", tone: "" };
+    const A = wqAns(w); if (A?.cut.length) return { text: ansTitle(A), tone: A.ok.length ? "ok" : "bad" };
     if (w.approval === true) return { text: "موافقة واردة", tone: "ok" };
     return { text: w.kind || wqPathClean(w.status) || "وارد", tone: "" }; };
   window.wqPathInfo = w => wqPathParts(w, { today: typeof TODAY === "string" ? TODAY : "", clean: typeof wqClean === "function" ? wqClean : wqPathClean });

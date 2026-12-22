@@ -29,7 +29,7 @@ function wqPath(w, acts, inSys){
   const s1 = inSys ? wqStep(1, "تسجيل الموافقة في النظام", "done", `مسجّلة برقم ${esc(inSys)}`) : wqStep(1, "تسجيل الموافقة في النظام", "now", "تُسجَّل الموافقة وأنشطتها من الكتاب بضغطة", `<button class="btn btn-primary" type="button" data-wqap="${esc(target.id)}">اعتماد وتسجيل</button>`);
   const s2done = inSys && perms.length && !pend;
   const issueBtn = !can ? "" : pend > 1 ? `<button class="btn btn-primary" type="button" data-pwball="${esc(w.id)}">إصدار كل التصاريح (${pend})</button>` : (pend === 1 || (inSys && !perms.length)) ? `<button class="btn btn-primary" type="button" data-pwqissue="${esc(w.id)}">إصدار التصريح</button>` : "";
-  const s2 = wqStep(2, "إصدار التصاريح", s2done ? "done" : inSys ? "now" : "wait", !inSys ? "بعد تسجيل الموافقة" : perms.length ? `صدر ${perms.length}${pend ? ` · ينقص ${pend}` : ""}` : "لكل درس تصريح برقمه وباركوده وملف PDF", inSys ? issueBtn : "");
+  const cutN = wqAns(w)?.cut.length || 0, s2 = wqStep(2, "إصدار التصاريح", s2done ? "done" : inSys ? "now" : "wait", !inSys ? "بعد تسجيل الموافقة" : perms.length ? esc((pend ? `صدر ${perms.length}، بقي ${pend}` : `صدرت كل التصاريح (${perms.length})`) + (cutN ? `، والمستثنى (${cutN}) لا يصدر له تصريح` : "")) : "لكل درس تصريح برقمه وباركوده وملف PDF", inSys ? issueBtn : "");
   const sendBtn = !perms.length ? "" : perms.length === 1 ? `<button class="btn btn-ok" type="button" data-permit="${esc(perms[0].id)}">إرسال التصريح للمنسق</button>` : `<button class="btn btn-ok" type="button" data-wqsendall="${esc(w.id)}">إرسال التصاريح (${perms.length})</button>`;
   const s3 = wqStep(3, "إرسال التصريح للمنسق", nt ? "done" : perms.length ? "now" : "wait", nt ? `${esc(nt.coord || "")} · ${fmtTime(nt.sent_at)}` : perms.length ? "إرسال التصريح PDF هو إبلاغ المنسق بالموافقة" : "بعد إصدار التصريح",
     nt ? `<button class="btn btn-ghost" type="button" data-wnunmark="${esc(w.id)}">إلغاء علامة «أُبلغ»</button>` : sendBtn);
@@ -53,25 +53,26 @@ function wqForm0(id){
     S.admin ? `<button class="btn btn-ghost" type="button" data-wqtask="${esc(w.id)}">إسناد متابعة لموظف</button>` : "",
     S.admin && canPermit() ? (() => { const lect = (String(w.body || "").match(/(?:الشيخ|فضيلة الشيخ|الداعية)\s*\/?\s*([^\n،,.(]{4,40})/) || [])[1] || "", mos = (String(w.body || "").match(/(مسجد\s*\/?\s*[^\n،,.(]{3,40})/) || [])[1] || ""; return `<button class="btn btn-ghost" type="button" data-pgfrom="1" data-pd='${esc(JSON.stringify({ sheikh:lect.trim(), mosque:mos.trim(), topic:w.subj || "", source:`#wq:${w.id}` }))}'>تفويض موظف بالتصريح</button>`; })() : "",
     S.canWrite ? (st === "done" ? `<button class="btn btn-ghost" type="button" data-wqts="follow:${esc(id)}">↺ إرجاع لقيد المتابعة</button>` : `<button class="btn btn-ok" type="button" data-wqts="done:${esc(id)}">✓ تم الإنجاز</button>`) : ""].filter(Boolean).join("");
-  openDrawer(`كتاب وثيقة ⁦${no}⁩`, `
+  if (!PAU.L && !PAU.off) pauLoad().then(() => { if (PAU.L && S.form?.kind === "wq" && S.form.id === id && wqAns(w)) wqForm(id); });   // قرار كل درس يصل مرة واحدة ثم يبقى
+  openDrawer(`كتاب وثيقة ⁦${no}⁩`, wqAnsBox(w) + `
     <div class="wq-id ${esc(w.dir || "")}"><div class="wq-dir"><b>${d[0]}</b><span>${d[1]}${w.kind ? (d[1] ? " · " : "") + esc(w.kind) : ""}</span></div>${no ? `<button type="button" class="btn wq-cp" data-cpno="${esc(no)}" title="نسخ رقم الكتاب"><bdi dir="ltr">${esc(no)}</bdi><span>نسخ رقم الكتاب</span></button>` : ""}</div>
     <div class="wqs ${st || ""}"><b>${st === "done" ? "✓ منجز" : st === "follow" ? "" + ei("hourglass") + "قيد المتابعة" : "كتاب وارد"}</b><span>${wqDir(w) === "out" ? (r ? `وصل الرد ${esc(r.no || "")} بتاريخ ${fmt(wqDate(r))}` : `أُرسل ${fmt(wqDate(w))}، بانتظار رد ${esc(wqClean(w.to_whom).replace(/^مدير\s+/, "") || "الجهة")}`) : esc(wqFrom(w) || "")}${tr?.note ? ` · ملاحظة: ${esc(tr.note)}` : ""}</span>${r ? `<button type="button" class="lnk" data-wq="${esc(r.id)}">فتح الرد</button>` : ""}</div>
-    <div class="q-meta"><b>${esc(w.subj)}</b><span class="s">${esc(fmt(wqDate(w)))} · ${esc(w.sender || "")}${w.status ? " · " + esc(w.status) : ""}</span><span class="s">${esc(w.to_whom || "")}</span></div>
+    <div class="q-meta"><b>${esc(w.subj)}</b><span class="s">${esc([fmt(wqDate(w)), w.sender, w.status].filter(Boolean).join(" · "))}</span><span class="s">${esc(w.to_whom || "")}</span></div>
     ${wqPath(w, acts, inSys)}
     ${wqLinksBox(w)}
-    <div class="q-body">${esc(w.body || "لا يوجد نص").replace(/\n/g, "<br>")}</div>
+    ` + wqBody(w) + `
     ${w.signer ? `<span class="s">التوقيع: ${esc(w.signer)}</span>` : ""}
     ${(w.refs || []).length ? `<span class="s">كتب مشار إليها: ${w.refs.map(x => docBy[x] ? `<button type="button" class="chip t1" data-wqdoc="${esc(x)}">${esc(x)} ✓</button>` : `<span class="chip">${esc(x)}</span>`).join(" ")}</span>` : ""}
     ${linked.length ? `<div class="rq-sec"><b>أنشطة مرتبطة (${linked.length})</b>${linked.map(e => `<button type="button" class="as-i" data-prio-open="act:${e.id}"><span>#${e.n} · ${esc(e.comm || "")} · ${esc(e.mosName || "")}</span></button>`).join("")}</div>` : ""}
     <details class="wq-more"><summary>خيارات أخرى</summary><div class="wq-more-b">${more}${S.canWrite && st !== "done" ? fld("wqt-n", "ملاحظة المتابعة (اختياري)", `<input class="f" id="wqt-n" placeholder="مثال: تم الاتصال بالإدارة وأفادوا بالموافقة" value="${esc(tr?.note || "")}">`) : ""}</div></details>`,
     `<button class="btn btn-primary" type="button" data-wqview="${esc(id)}">${icon("i-doc")} عرض الكتاب كاملًا (PDF)</button><button class="btn btn-ghost" data-close>إغلاق</button>`);
-  if (S.canWrite && typeof wqNeeds === "function" && wqNeeds(w)) setTimeout(() => { const b = $("#wn"); if (b) { b.scrollIntoView({ behavior:"smooth", block:"start" }); b.classList.add("wn-hot"); } }, 150); }
+  if (S.canWrite && typeof wqNeeds === "function" && wqNeeds(w) && !document.querySelector(".drawer-b .wt-ans")) setTimeout(() => { const b = $("#wn"); if (b) { b.scrollIntoView({ behavior:"smooth", block:"start" }); b.classList.add("wn-hot"); } }, 150); }
 
 /* ---------- الكتاب كاملًا داخل النظام ---------- */
 function wqPaper(w){ const row = (k, v) => v ? `<tr><th>${k}</th><td>${esc(v)}</td></tr>` : "", d = WQ_DIR[w.dir]?.[0] || "كتاب";
   return `<div class="wqpaper" id="wq-paper"><div class="wqp-top"><b>${d}${w.kind ? " · " + esc(w.kind) : ""}</b><span dir="ltr">${esc(w.no || "")}</span></div>
     <table class="wqp-t">${row("التاريخ", fmt(wqDate(w)))}${row("من", wqFrom(w) || w.sender || "")}${row("إلى", wqClean(w.to_whom))}${row("الحالة", w.status || "")}</table>
-    <h2>${esc(w.subj || "")}</h2><div class="wqp-body">${esc(w.body || "لا يوجد نص").replace(/\n/g, "<br>")}</div>
+    <h2>${esc(w.subj || "")}</h2><div class="wqp-body">` + wqBody(w) + `</div>
     ${w.signer ? `<div class="wqp-sg">${esc(w.signer)}</div>` : ""}${(w.refs || []).length ? `<div class="wqp-rf">كتب مشار إليها: ${w.refs.map(esc).join("، ")}</div>` : ""}</div>`; }
 function wqViewer(id){ const w = wqById(id); if (!w) return; S.form = { kind:"wqview", id };
   openDrawer(`الكتاب ⁦${w.no || ""}⁩`, wqPaper(w), `<button class="btn btn-primary" type="button" data-wqpdf="${esc(id)}">${icon("i-doc")} تنزيل / مشاركة PDF</button><button class="btn" type="button" data-wqback="${esc(id)}">رجوع للكتاب</button><button class="btn btn-ghost" data-close>إغلاق</button>`); }
