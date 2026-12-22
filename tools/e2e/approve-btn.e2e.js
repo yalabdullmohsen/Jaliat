@@ -20,9 +20,10 @@ const scen = {
   editor_plain:  { uid: "u5", month: "past", rpc: B2(false, false), pre: RMR, want: "review", card: 0 },
   editor_deleg:  { uid: "u5", month: "past", rpc: B2(true, true), pre: RMR, want: "approve", card: 0 },
   viewer:        { uid: "u8", month: "past", rpc: B2(false, false), pre: RMR, want: "none", card: 0 },
-  old_b2_admin:  { uid: "u6", month: "past", rpc: OLD(true), pre: NOTBL, want: "approve", card: 0 },
+  /* خادم بلا سياسة الاعتماد (injaz_approval_policy): لا اعتماد لأحد، حتى مدير النظام (e7ae288c) */
+  old_b2_admin:  { uid: "u6", month: "past", rpc: OLD(true), pre: NOTBL, want: "none", card: 0 },
   pre_b2_editor: { uid: "u5", month: "past", rpc: NONE, pre: NOTBL, want: "review", card: 0 },
-  pre_b2_admin:  { uid: "u6", month: "past", rpc: NONE, pre: NOTBL, want: "approve", card: 0 },
+  pre_b2_admin:  { uid: "u6", month: "past", rpc: NONE, pre: NOTBL, want: "review", card: 0 },
   pre_b2_all_noview: { uid: "u1", month: "past", rpc: NONE, pre: NOTBL, want: "review", card: 0 },
 };
 (async () => {
@@ -61,7 +62,7 @@ const scen = {
     if (sc.want === "review" && r.reviewText !== "مراجعة الكشف") fail.push(`${k}: نص المراجعة مختلف`);
     if (r.capCalls) fail.push(`${k}: نداء reward_approve_capacity ما زال يُرسل`);
     if (r.card !== sc.card) fail.push(`${k}: بطاقة المراجعة ${r.card} صفًا والمتوقع ${sc.card}`);
-    if ((sc.want === "wait" || sc.want === "review" || sc.want === "none") && r.monCalls) fail.push(`${k}: سُئل الخادم عن الشهر بلا حاجة`);
+    if ((sc.want === "wait" || sc.want === "review" || sc.want === "none") && r.monCalls && k !== "old_b2_admin") fail.push(`${k}: سُئل الخادم عن الشهر بلا حاجة`);
     if (!r.sheet) fail.push(`${k}: الكشف غير ظاهر`);
     res[k] = r; await ctx.close();
   }

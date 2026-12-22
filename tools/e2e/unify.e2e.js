@@ -104,8 +104,8 @@ function extra(){
     if (!BEFORE) {
       const ib = await txt(p, "#view");
       if (/جمعية الجالية الفلبينية/.test(ib)) fail.push(`${w}: الطلب المؤجل في الرادار ظهر في صندوق عملي`);
-      const t7 = await p.locator('.ib-row:has([data-ibo="task:7"]) .ak-tags').innerText().catch(() => "");
-      if (!/الرادار/.test(t7)) fail.push(`${w}: المهمة 7 في صندوق عملي بلا وسم «الرادار»: ${t7}`);
+      /* «صندوق عملي» للعمل الشخصي وحده منذ fbc0bb4e: المهمة المسندة تظهر مرة واحدة بلا وسوم */
+      const t7 = (ib.match(/متابعة إصدار تصاريح الجالية الهندية/g) || []).length; if (t7 !== 1) fail.push(`${w}: المهمة 7 في صندوق عملي ${t7} مرة`);
     }
     /* الالتزامات */
     await view(p, "oblig"); await shot(p, `oblig-${w}`, true);

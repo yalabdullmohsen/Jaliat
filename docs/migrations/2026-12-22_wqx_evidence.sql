@@ -1,5 +1,5 @@
 -- مراجعات وثيقة بالدليل (22/12/2026): ربط مقترح بتشابه الموضوع يُستبعد إذا ناقضه مسجد الرد، والمقترح المكرر لبند قائم يُدمج فيه. لا يُربط كتاب ولا يُعتمد شيء آليًا.
--- يعتمد على private.pa_cmp (permit_auto_engine). ومحافظة النشاط الفارغة تُملأ من مسجده؛ المختلفة تبقى للمراجعة.
+-- يعتمد على private.pa_cmp وpermit_verdict (permit_auto_engine). ومحافظة النشاط الفارغة تُملأ من مسجده؛ المختلفة تبقى للمراجعة.
 set local lock_timeout = '4s';
 create or replace function public.wqx_review_settle() returns int language plpgsql security definer set search_path to 'pg_catalog', 'public' as $$
 declare n int; k int;
@@ -14,6 +14,11 @@ begin
   v as (select x.id, case when exists (select 1 from public.wqx_review l where l.kind = 'legacy_match' and l.state = 'open' and l.doc_id = x.doc_id and l.ref = x.ref) then 'مكرر: الاقتراح نفسه في بند مفتوح آخر للكتاب'
       when exists (select 1 from m where m.dept = x.dept and strpos(x.b, m.k) > 0) and exists (select 1 from m where m.dept = x.dept and strpos(x.pb, m.k) > 0) and not exists (select 1 from m where m.dept = x.dept and strpos(x.b, m.k) > 0 and strpos(x.pb, m.k) > 0) then 'مستبعد: مسجد الرد لا يرد في الكتاب المقترح' end why from x)
   update public.wqx_review r set state = 'void', decided_at = now(), note = v.why from v where v.id = r.id and v.why is not null;
+  get diagnostics k = row_count; n := n + k;
+  -- نتيجة الرد: لا سؤال عن نتيجة في كتاب وارد ليس ردًّا على كتاب لنا، ولا في رد تصنيفه ونصه الصريح متفقان
+  update public.wqx_review r set state = 'void', decided_at = now(), note = case when d.kind = 'وارد' then 'محسوم: كتاب وارد وليس ردًّا على طلب منا، فلا نتيجة له' when d.kind = 'موافقة' then 'محسوم: موافقة صريحة في النص' else 'محسوم: اعتذار صريح في النص' end
+    from public.watheqa_docs d where d.id = r.doc_id and r.state = 'open' and r.kind = 'outcome'
+      and (d.kind = 'وارد' and d.parent is null or d.kind = 'موافقة' and (public.permit_verdict(d.body)->>'ok')::boolean or d.kind = 'رفض' and public.wqx_norm(d.body) ~ '(نعتذر|لا نوافق|عدم الموافق)');
   get diagnostics k = row_count; return n + k;
 end $$;
 revoke all on function public.wqx_review_settle() from public, anon, authenticated;

@@ -1,5 +1,5 @@
 create function ok(b boolean, m text) returns void language plpgsql as $$ begin if b is not true then raise exception 'FAIL: %', m; end if; end $$;
-select ok((select string_agg(state,' ' order by id) from wqx_review)='open void void open','المراجعات بالدليل: المطابق والبند الأصلي يبقيان'); select ok((select data->>'gov' from acts where id='g1')='حولي' and (select data->>'gov' from acts where id='g2')='الجهراء','المحافظة الفارغة وحدها');
+select ok((select string_agg(state,' ' order by id) from wqx_review)='open void void open void void void open open','المراجعات بالدليل: المطابق والبند الأصلي يبقيان'); select ok((select data->>'gov' from acts where id='g1')='حولي' and (select data->>'gov' from acts where id='g2')='الجهراء','المحافظة الفارغة وحدها');
 insert into settings values('permit_assets','{"sig":"data:1","stamp":"data:2"}');
 insert into acts values('a1','{"type":"درس ديني"}','com_m'),('a2','{"type":"محاضرة دينية"}','com_m');
 insert into permits(id,no,act_id,until,dept,data) values('10000000-0000-0000-0000-000000000001','JL-1','a1',current_date+30,'com_m','{"sheikh":"س","batch":"x"}'),('10000000-0000-0000-0000-000000000002','JL-2','a2',current_date+30,'com_m','{"sheikh":"ص"}'),

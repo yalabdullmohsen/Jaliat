@@ -2,3 +2,5 @@ delete from mosques_n; delete from wqx_review; insert into mosques_n(dept,id,nam
 insert into watheqa_docs(id,no,body,dept,dir) values('P1','1','طلب مسجد الاختبار الأول','com_m','out'),('P2','2','طلب مسجد الاختبار الثاني','com_m','out'),('P3','3','طلب بلا مسجد','com_m','out'),('C1','4','الموافقة على مسجد الاختبار الأول','com_m','in');
 insert into wqx_review(kind,doc_id,ref,dept) values('link','C1','P1','com_m'),('link','C1','P2','com_m'),('link','C1','P3','com_m'),('legacy_match','C1','P3','com_m');
 insert into acts values('g1','{"status":"مجدول","mosque":"e1","gov":""}','com_m'),('g2','{"status":"مجدول","mosque":"e1","gov":"الجهراء"}','com_m');
+insert into watheqa_docs(id,no,body,dept,dir,kind,parent) values('O1','5','نرسل لكم البريد','com_m','in','وارد',null),('O2','6','تمت الموافقة','com_m','in','موافقة','P1'),('O3','7','نعتذر عن الحجز','com_m','in','رفض','P1'),('O4','8','لا مانع ما عدا مسجد','com_m','in','موافقة','P1'),('O5','9','نحيطكم علما','com_m','in','رد','P1');
+insert into wqx_review(kind,doc_id,dept) values('outcome','O1','com_m'),('outcome','O2','com_m'),('outcome','O3','com_m'),('outcome','O4','com_m'),('outcome','O5','com_m');

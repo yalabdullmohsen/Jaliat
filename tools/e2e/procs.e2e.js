@@ -83,7 +83,7 @@ function extra(){
     if (nGo < nCards) fail.push(`${w}: ${nCards - nGo} بطاقة رادار بلا «انتقل للمعالجة»`);
     await p.click(".rd-card [data-pcrd='coord_request:r1']"); await p.waitForTimeout(500);
     f = await form(p); if (!f || f[0] !== "req" || f[1] !== "r1") fail.push(`${w}: طلب المنسق لم يفتح درج الطلب: ${f}`);
-    const bar = await p.locator("#drawer .pc-bar").innerText().catch(() => "");
+    const bar = await p.locator("#drawer .pc-bar").first().textContent({ timeout: 3000 }).catch(() => ""); /* داخل «سجل المعاملة» المطوي في درج الطلب (add360) */
     if (!/استلام طلب المنسق ومراجعته/.test(bar) || !/تجاوز المدة الاسترشادية/.test(bar)) fail.push(`${w}: شريط الطلب لا يبين الخطوة المتأخرة: ${bar.slice(0, 120)}`);
     await shot(p, `req-r1-${w}`);
     await p.evaluate(() => { closeDrawer(); go("radar"); }); await p.waitForTimeout(400);
@@ -99,7 +99,7 @@ function extra(){
     f = await form(p); if (!f || f[0] !== "permit" || f[1] !== "a1") fail.push(`${w}: زر الشريط لم ينقل لإصدار التصريح: ${f}`);
     await back(p);
     await p.evaluate(() => openLink("req:r2")); await p.waitForTimeout(500); await shot(p, `req-r2-${w}`);
-    const rb = await p.locator("#drawer .pc-bar").innerText().catch(() => ""); if (!/تسجيل الموافقة/.test(rb)) fail.push(`${w}: درج الطلب r2 لا يبين تسجيل الموافقة`);
+    const rb = await p.locator("#drawer .pc-bar").first().textContent({ timeout: 3000 }).catch(() => ""); if (!/تسجيل الموافقة/.test(rb)) fail.push(`${w}: درج الطلب r2 لا يبين تسجيل الموافقة`);
     await back(p);
     await p.evaluate(() => openLink("permit:p3")); await p.waitForTimeout(900); await shot(p, `permit-p3-${w}`);
     const pb = await p.locator("#drawer .pc-bar").innerText().catch(() => ""); if (!/اكتملت خطوات المعاملة/.test(pb)) fail.push(`${w}: درج التصريح p3 لا يبين الاكتمال: ${pb.slice(0, 120)}`);
