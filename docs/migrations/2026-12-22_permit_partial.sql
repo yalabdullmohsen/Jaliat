@@ -14,7 +14,7 @@ $$ select coalesce(array_agg(distinct case z.w when 'صبح' then 'فجر' else 
 
 -- مقاطع الرد: كل مقطع يبدأ بعبارته الدالة. النص الأصلي وصورته الموحّدة متساويا الطول فيُنقل الدليل بإملائه
 create or replace function private.wq_clauses(p_body text) returns table(i int, k text, o text, t text) language plpgsql immutable set search_path to 'pg_catalog', 'public' as $$
-declare s text; n text; cut text; p int; m text[]; b int[] := '{1}'; pos int; c text; prev text := ''; prevo text; j int; listc boolean := false;
+declare s text; n text; cut text; p int; m text[]; b int[] := '{1}'; pos int; c text; prev text := ''; prevo text; j int; listc boolean := false; seen boolean := false;
   re_neg constant text := '(?:مع العلم )?(?:و|ب|وب|لل?)?عدم (?:ال)?موافق|(?:كما |مع )?(?:و|ف)?(?:نعتذر|تعتذر)|(?:مع |و)?الاعتذار عن|(?:و|ف)?(?:ي|ب)?تعذر|(?:و)?لا نوافق|(?:و)?غير موافق|(?:و)?لم (?:يتم|تتم) الموافق|(?:و)?لا يمكن|(?:و)?عدم امكان|(?:و)?(?:تم |تقرر )?رفض |(?<!لا )(?<!لا)(?:و)?يوجد تعارض|(?:و)?ناسف|(?:و)?(?:ي|ت)منع';
   re_ex constant text := '(?:و|مع )?(?:با)?ستثناء |(?:مع )?(?:و)?استثناء |(?:و)?(?:ي|ت)ستثني|(?:و)?(?:فيما ?|في ما |ما ?)عدا|(?<![ء-ي])عدا |(?<![ء-ي])الا (?=(?:مسجد|درس|الدرس|الدروس|يوم|الشيخ|في مسجد|ان درس|ان الدرس) )|(?<![ء-ي])سوي ';
   re_ok constant text := '(?:و|ف)?(?:لا|فلا) ?(?:يوجد )?(?:لدي\S* )?(?:اي )?مانع|(?:و)?ليس (?:لدي\S* )?(?:اي )?مانع|(?<!لا )(?<![ء-ي])(?:و)?نوافق|(?:نفيدكم|نحيطكم علما|نفيدكم علما|افادتكم|تقرر|نود افادتكم|مع) (?:و)?(?:ب)?الموافقه|(?<!لم )(?<!لم ت)(?<!لم ي)(?<!ا)(?:و)?تمت? الموافق|(?<!غير )(?<![ء-ي])(?:و)?موافق(?:ون|ين)? علي|تم التجديد|تم تجديد|(?<=[،,] ?)(?:و)?الموافقه علي|(?<= )والموافقه علي';
@@ -28,6 +28,8 @@ begin
   s := regexp_replace(s, '(?:م ?){0,1}?اسم الشيخ(?:.{0,60}?)(?:الوقت|التوقيت)(?=[^\n]{0,3}[0-9]).*?(?=وتفضلوا|شاكرين|نحيط|نفيد|[ .]مع العلم|علما ب|المرفقات|$)', E'\n', 'g');
   s := regexp_replace(s, '(?:^|(?<=[\s:.]))[0-9]{1,2} [^|\n]{2,90}\|[^\n]*', E'\n', 'g');
   s := regexp_replace(s, '(وتفضلو|شاكرين لكم|وتقبلوا فائق|المرفقات ?:).*$', '');
+  -- سطر وثيقة ينكسر وسط الجملة: لا يفصل إلا قبل بند مرقم أو سطر فارغ
+  s := regexp_replace(regexp_replace(s, E'\n\\s*\n', E'\r', 'g'), E'\n(?!\\s*[0-9]{1,2} ?[-–.)])', ' ', 'g'); s := regexp_replace(translate(s, E'\r', E'\n'), ' {2,}', ' ', 'g');
   n := translate(s, '٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹أإآٱىة', '01234567890123456789اااايه');
   for cut in select unnest(array['(?<=[.؛\n])\s*(?=\S)', '(?:و|ف)?(?:نحيطكم|نفيدكم|نود افادتكم|نخطركم|نفيد سيادتكم)', re_neg, re_ex, re_ok, re_cond, re_block, '(?<![ء-ي])(?:و)?اما (?=[ء-ي])']) loop
     pos := 1;
@@ -52,6 +54,9 @@ begin
     if k = 'text' and (listc and c ~ '^[0-9]{1,2} ?[-–.)]?' or c ~ '^(?:و)?(?:عدم|المحافظه|الالتزام|تقام|يلتزم|مراعاه|التنسيق) ') then k := 'cond'; end if;
     -- «أما درس كذا فنعتذر عنه»: الموصوف في المقطع السابق
     if k in ('no', 'ok') and prev ~ '^(?:و)?اما ' then t := prev || ' ' || t; o := prevo || ' ' || o; end if;
+    -- بقية النص بعد القرار: ما فيه قيد أو منع أو طلب لا يُهمل
+    if k = 'ok' then seen := true; end if;
+    if k = 'text' and seen and regexp_replace(c, '(لا|ولا|عدم) ?(يوجد|وجود) (اي )?تعارض', '', 'g') ~ '(?<![ء-ي])[وفبل]?(عدم|الغاء|ايقاف|تاجيل|تعارض|بدلا|استبدال|استكمال|تزويد|تزويدنا|موافاتنا|يمنع|لا يسمح|لا يجوز|ينقص|بعد احضار)(?![ء-ي])' then k := 'block'; end if;
     prev := c; prevo := o; return next;
   end loop;
 end $$;
@@ -113,7 +118,7 @@ end $$;
 -- شرط معتاد يُنقل على التصريح كما ورد. ما عداه يعود للقراءة
 create or replace function private.wq_cond_odd(p_t text) returns text language sql immutable set search_path to 'pg_catalog', 'public' as $$
   select nullif(btrim(regexp_replace(regexp_replace(' ' || regexp_replace(regexp_replace(x, '(^| )[0-9]{1,2} ?[-–.)]', ' ', 'g'), '[^ء-ي0-9]+', ' ', 'g') || ' ',
-    '(عدم توزيع بوسترات او اعلانات الا بعد موافقه الاداره|عدم جمع (اي )?(مبالغ ماليه|تبرعات)( علي هيئه اشتراك او غيره)?|(و)?عدم ازعاج المصلين|(و)?(المحافظه علي|مراعاه|مع مراعاه) نظافه المسجد|تقام الحلقات تحت اشراف امام المسجد|(و)?تحت اشراف (ال)?امام( المسجد)?|(و)?(العمل ب|ب)?التعميم الخاص بفتح وغلق المسجد|(و)?(العمل )?وفق الانظمه المقرره في المساجد|(و)?(عدم مخالفه )?ميثاق (واداب )?المسجد|(و)?(الاخذ )?بميثاق (واداب )?المسجد|(وذلك )?لمده (سته|6|سته 6) (اشهر|شهور)|اعتبارا من التاريخ المذكور( اعلاه)?|بما يكفل حسن سير العمل|ويعتبر ملغيا اذا لم يبدا العمل به خلال شهرين)', ' ', 'g'),
+    '(عدم توزيع بوسترات او اعلانات الا بعد موافقه الاداره|عدم جمع (اي )?(مبالغ ماليه|تبرعات)( علي هيئه اشتراك او غيره)?|ا?لا يتخلل النشاط (المشار اليه )?دعوه لجمع التبرعات او استقبال التبرعات النقديه|(و)?عدم ازعاج المصلين|(و)?(المحافظه علي|مراعاه|مع مراعاه) نظافه المسجد|تقام الحلقات تحت اشراف امام المسجد|(و)?تحت اشراف (ال)?امام( المسجد)?|(و)?(العمل ب|ب)?التعميم الخاص بفتح وغلق المسجد|(و)?(العمل )?وفق الانظمه المقرره في المساجد|(و)?(عدم مخالفه )?ميثاق (واداب )?المسجد|(و)?(الاخذ )?بميثاق (واداب )?المسجد|(وذلك |و)?لمده (سته|6|سته 6) (اشهر|شهور)( فقط)?( من تاريخ [0-9]{1,2} [0-9]{1,2} 20[0-9]{2}( ?م)?)?|اعتبارا من التاريخ المذكور( اعلاه)?|بما يكفل حسن سير العمل|ويعتبر ملغيا اذا لم يبدا العمل به خلال شهرين)', ' ', 'g'),
     '\s(بشرط|شريطه|علي|ان|مع|بعد|و|وذلك|بالتنسيق|ضروره|مراعاه|التنسيق|والتنسيق|بتعليمات|وتعليمات|المسبق|يتم|ائمه|امام|المساجد|المسجد|والالتزام|الالتزام|التزام|والتقيد|بتعاميم|بشروط|بقرارات|بلوائح|بنظم|باداب|واداب|وتعاميم|وقرارات|ولوائح|ونظم|وقوانين|وفق|وفقا|للوائح|للضوابط|اللوائح|الضوابط|والضوابط|والتعليمات|والقوانين|والنظم|العمل|في|المعمول|بها|لدي|الوزاره|الصادره|الاتي|التالي|هذا|الشان|وخطيب|عن|من)(?=\s)', '', 'g')), '')
   from (select btrim(p_t) x) z $$;
 
@@ -205,7 +210,7 @@ create or replace function private.pa_row_info(p_dept text, p_docs text[], p_n i
 create or replace function private.permit_auto_reply(p_reply_id text, p_key text default null, p_by uuid default null) returns jsonb
 language plpgsql security definer set search_path to 'pg_catalog', 'public' as $$
 declare w public.watheqa_docs; l public.watheqa_docs; cfg jsonb := private.permit_auto_cfg(); v jsonb; dp text; t date := (now() at time zone 'Asia/Kuwait')::date; rd date; ren text; s date; e date; m text[]; doc jsonb;
-  att text; why0 text; ov0 text; wait0 text; can boolean; nrows int; r record; a public.acts; rq public.requests; ra jsonb; k text; why text; st text; det jsonb; p public.permits; tab boolean; rb text; rrows text[]; cnt int; mid text; hit int; other text; prevst text; u uuid; n_iss int := 0; n_rev int := 0; i int; gv text; newact boolean; miss text[]; rj jsonb := '[]'; rd_ jsonb; q jsonb; msg text; n_cut int := 0;
+  att text; why0 text; ov0 text; wait0 text; can boolean; nrows int; r record; a public.acts; rq public.requests; ra jsonb; k text; why text; st text; det jsonb; p public.permits; tab boolean; rb text; rrows text[]; cnt int; mid text; hit int; other text; prevst text; u uuid; n_iss int := 0; n_rev int := 0; i int; gv text; newact boolean; miss text[]; rj jsonb := '[]'; rd_ jsonb; q jsonb; m2 text[]; re_ date; msg text; n_cut int := 0;
 begin
   select * into w from public.watheqa_docs where id = p_reply_id; if not found or w.dir is distinct from 'in' or w.parent is null then return '{"skip":"no_parent"}'; end if;
   select * into l from public.watheqa_docs where id = w.parent; if not found or l.dir is distinct from 'out' or l.dept is distinct from w.dept then return '{"skip":"not_ours"}'; end if;
@@ -234,6 +239,11 @@ begin
       if ren is not null then select private.iso_date(x->>'end') + 1 into s from public.refs f, jsonb_array_elements(f.data->'list') x where f.id = private.ref_id(dp, 'docs') and x->>'no' = ren order by x->>'end' desc limit 1; end if;
       s := coalesce(s, rd); e := (s + interval '6 months')::date - 1;
     end if; end if;
+  -- مدة صريحة في الرد تخالف كتابنا: لا يصدر التصريح بأطول مما وافقت عليه الجهة
+  m2 := regexp_match(public.wqx_norm(w.body), 'من\s+(?:تاريخ\s*:?\s*)?(\d{1,2}/\d{1,2}/20\d\d)\s*م?\s*الي\s+(\d{1,2}/\d{1,2}/20\d\d)');
+  if m2 is not null then re_ := to_date(m2[2], 'DD/MM/YYYY');
+  else m2 := regexp_match(public.wqx_norm(w.body), 'لمده[^.\n]{0,40}من\s+(?:تاريخ\s*:?\s*)?(\d{1,2}/\d{1,2}/20\d\d)'); if m2 is not null then re_ := (to_date(m2[1], 'DD/MM/YYYY') + interval '6 months')::date - 1; end if; end if;
+  if re_ < e - 3 then why0 := coalesce(why0, 'مدة الموافقة في الرد تنتهي ' || to_char(re_, 'DD/MM/YYYY') || ' وفي كتابنا ' || to_char(e, 'DD/MM/YYYY') || '، حدّد المدة عند الإصدار'); end if;
   if s is null or e is null or e < s then why0 := coalesce(why0, 'مدة الموافقة غير واضحة'); elsif e < t then why0 := coalesce(why0, 'مدة الموافقة انتهت'); elsif e > (s + interval '6 months')::date and doc is null then why0 := coalesce(why0, 'مدة الموافقة أطول من ستة أشهر'); end if;
 
   -- ج) الرد الذي يذكر جدولًا أو يومًا: كل صف يجب أن يَرِد فيه بمسجده ويومه ووقته (الموافقة الجزئية)
