@@ -273,14 +273,15 @@
   // ===== 3.0.1: مرفقات كتاب واحد من طابور الخادم. «بلا مرفقات» (none) فقط إن فُتحت صفحة الكتاب فعلًا (.letter-sheet) ولا روابط مرفقات فيها؛
   // صفحة لم تُفتح لهذا الموظف (ولا بالإنابة) = no_access؛ أي رابط تعذّر تنزيله أو نوعه غير معروف يُعدّ (failed) فلا يُبلَّغ «مكتمل» ناقصًا.
   // probe (3.1.0): تحقق من الأصل فقط: يعيد البصمة والحجم لكل مرفق بلا نقل بايتاته
-  async function attOne(id, probe) {
+  // 3.1.2 (22/12/2026): الرد الفرعي (-02) لا يُفتح برقمه وحده؛ رابطه ‎?id=<كتابنا>&archive=<الرد>، ولهذا كانت مرفقات كل الردود الفرعية «غير مفتوحة»
+  async function attOne(id, probe, parent) {
     try {
       if (!/^\d{1,12}$/.test(String(id))) return { ok: false, why: "bad_id" };
       let v = null, http = 0;
       const sec = parseDoc((await html("/Secretaries")).t);
       const as = [...new Set([...sec.querySelectorAll('a[href*="/Inbox?viewAs="]')].map(a => (/viewAs=(\d+)/.exec(a.getAttribute("href")) || [])[1]).filter(Boolean))];
       for (const who of ["", ...as]) {
-        const { r, t } = await html(`/Documents/View?id=${encodeURIComponent(id)}${who ? "&viewAs=" + encodeURIComponent(who) : ""}`);
+        const { r, t } = await html(`/Documents/View?id=${encodeURIComponent(parent || id)}${parent ? "&archive=" + encodeURIComponent(id) : ""}${who ? "&viewAs=" + encodeURIComponent(who) : ""}`);
         if (!r.ok) { http = r.status; continue; }
         const d = parseDoc(t); if (d.querySelector(".letter-sheet")) { v = d; break; }
       }
@@ -315,6 +316,6 @@
     if (msg?.type === "wq-fill") { run(msg.job).then(reply); return true; }
     if (msg?.type === "wq-verify") { verify(msg.job).then(reply); return true; }
     if (msg?.type === "wq-read") { read(msg.job || {}).then(reply); return true; }
-    if (msg?.type === "wq-att") { attOne(msg.id, msg.probe === true).then(reply); return true; }
+    if (msg?.type === "wq-att") { attOne(msg.id, msg.probe === true, /^\d{1,12}$/.test(String(msg.parent || "")) ? String(msg.parent) : "").then(reply); return true; }
   });
 })();

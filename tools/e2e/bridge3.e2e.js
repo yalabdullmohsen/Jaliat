@@ -49,7 +49,7 @@ const VIEW = `<!doctype html><html lang="ar" dir="rtl"><body><div class="letter-
     // 1) الإضافة
     let sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent("serviceworker", { timeout: 15000 });
     const info = await sw.evaluate(async () => ({ alarm: (await chrome.alarms.get("wq-sched"))?.periodInMinutes, v: chrome.runtime.getManifest().version, perms: chrome.runtime.getManifest().permissions, hosts: chrome.runtime.getManifest().host_permissions, dnr: typeof chrome.declarativeNetRequest, up: typeof UPCHK }));
-    if (info.v !== "3.1.0") errs.push("الإصدار " + info.v); else ok.push("الإضافة حُمّلت في Chromium: 3.1.0");
+    if (info.v !== "3.1.2") errs.push("الإصدار " + info.v); else ok.push("الإضافة حُمّلت في Chromium: 3.1.2");
     if (JSON.stringify(info.perms) !== '["storage","alarms"]' || info.hosts.length !== 2) errs.push("الصلاحيات " + JSON.stringify(info)); else ok.push("الصلاحيات: storage + alarms + watheqa + مشروع Supabase واحد");
     if (info.alarm !== 1) errs.push("منبّه الجدولة " + info.alarm); else ok.push("منبّه الجدولة wq-sched كل دقيقة");
     if (info.dnr !== "undefined") errs.push("declarativeNetRequest متاح"); else ok.push("لا declarativeNetRequest في الخلفية (لا تعديل ترويسات)");
@@ -60,7 +60,7 @@ const VIEW = `<!doctype html><html lang="ar" dir="rtl"><body><div class="letter-
     const p = await ctx.newPage(); p.on("pageerror", e => errs.push("pageerror: " + e.message));
     await p.goto("https://injazkwt.com/index.html");
     await p.waitForFunction(() => document.documentElement.dataset.copilotBridge === "ready" && typeof go === "function", null, { timeout: 20000 });
-    const v = await p.evaluate(() => document.documentElement.dataset.copilotBridgeV); if (v !== "3.1.0") errs.push("copilotBridgeV=" + v); else ok.push("«إنجاز» يرى الجسر جاهزًا (3.1.0)");
+    const v = await p.evaluate(() => document.documentElement.dataset.copilotBridgeV); if (v !== "3.1.2") errs.push("copilotBridgeV=" + v); else ok.push("«إنجاز» يرى الجسر جاهزًا (3.1.2)");
     await p.waitForTimeout(800); await p.evaluate(() => { document.getElementById("tg")?.remove(); go("copilot"); }); await p.waitForTimeout(600);
     const any = await p.evaluate(() => [...document.querySelectorAll("iframe")].some(f => /microsoft|whatsapp/.test(f.src || f.dataset.src || "")));
     if (any) errs.push("إطار Microsoft/واتساب بعد فتح Copilot"); else ok.push("فتح Copilot (المساعد الموحّد v290) بلا أي إطار Microsoft");

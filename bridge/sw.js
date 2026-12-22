@@ -193,6 +193,11 @@ async function rest(job, fn, body) {
   if (r.status === 401 || r.status === 403) throw AUTH;
   return { ok: r.ok, status: r.status, data: r.ok ? await r.json().catch(() => null) : null };
 }
+// 3.1.2: كتابنا الذي يتبعه كل رد فرعي (رقمه ينتهي بـ -0X)، بصلاحية الموظف نفسه؛ تعذّر القراءة يُبقي السلوك السابق
+async function subParents(job, ids) {
+  try { const r = await fetch(`${SB}/rest/v1/watheqa_docs?select=id,no,parent&parent=not.is.null&id=in.(${ids.join(",")})`, { headers: { Authorization: `Bearer ${job.token}`, apikey: job.anon || "" } });
+    return r.ok ? Object.fromEntries((await r.json()).filter(d => /-\d{1,3}$/.test(String(d.no || "").replace(/^\d{4}-\d{4}/, "")) && /^\d{1,12}$/.test(d.parent || "")).map(d => [String(d.id), d.parent])) : {}; } catch (_) { return {}; }
+}
 const HOUR = () => Math.floor(Date.now() / 36e5);
 async function hourLeft(max) { const { hr } = await SS.get("hr").catch(() => ({})); return Math.max(0, (max || 60) - (hr && hr.h === HOUR() ? hr.n : 0)); }
 async function hourAdd(n) { if (!n) return; const { hr } = await SS.get("hr").catch(() => ({})); const h = HOUR(); await SS.set({ hr: { h, n: (hr && hr.h === h ? hr.n : 0) + n } }).catch(() => {}); }
@@ -205,10 +210,10 @@ async function runQueue(s, tabId) {
     if (c.status === 404) { q.skipped = "no_queue"; break; } // B17 لم تُطبَّق بعد
     if (!c.ok) { q.skipped = "claim_" + c.status; break; }
     const ids = (Array.isArray(c.data) ? c.data : []).map(x => String(x && typeof x === "object" ? x.doc_id : x)).filter(x => /^\d{1,12}$/.test(x));
-    if (!ids.length) break;
+    if (!ids.length) break; const subs = await subParents(s.job, ids);
     for (const id of ids) {
       done++; syncTell(s, { state: "working", step: `مرفقات الكتب: ${done}` }); leaseRenew(s);
-      const res = await chrome.tabs.sendMessage(tabId, { type: "wq-att", id }).catch(() => null);
+      const res = await chrome.tabs.sendMessage(tabId, { type: "wq-att", id, parent: subs[id] || "" }).catch(() => null);
       if (res?.login) throw LOGIN; // يبقى الكتاب بعقده حتى ينتهي فيعود للطابور (لا تُحسب محاولة على الكتاب)
       let out = "complete", err = null; const files = [];
       if (!res) { out = "temp_fail"; err = "page_no_reply"; }
@@ -245,9 +250,9 @@ async function runVerify(s, tabId, cap) {
   const t0 = Date.now(); let n = 0;
   while (n < cap && Date.now() - t0 < 90000) {
     const c = await rest(s.job, "wq_att_verify_claim", { p_limit: Math.min(5, cap - n) }); if (!c.ok) break;
-    const ids = (Array.isArray(c.data) ? c.data : []).map(x => String(x && typeof x === "object" ? x.doc_id : x)).filter(x => /^\d{1,12}$/.test(x)); if (!ids.length) break;
+    const ids = (Array.isArray(c.data) ? c.data : []).map(x => String(x && typeof x === "object" ? x.doc_id : x)).filter(x => /^\d{1,12}$/.test(x)); if (!ids.length) break; const subs = await subParents(s.job, ids);
     for (const id of ids) { n++; syncTell(s, { state: "working", step: `التحقق من أصول المرفقات: ${n}` }); leaseRenew(s);
-      const res = await chrome.tabs.sendMessage(tabId, { type: "wq-att", id, probe: true }).catch(() => null); if (res?.login) throw LOGIN;
+      const res = await chrome.tabs.sendMessage(tabId, { type: "wq-att", id, probe: true, parent: subs[id] || "" }).catch(() => null); if (res?.login) throw LOGIN;
       const note = !res ? "page_no_reply" : res.no_access ? "no_access" : res.none ? "no_attachments" : res.ok ? null : String(res.why || "read").slice(0, 30);
       await rest(s.job, "wq_att_verify_report", { p_doc: id, p_files: res?.ok && Array.isArray(res.files) ? res.files : [], p_note: note }); }
   }

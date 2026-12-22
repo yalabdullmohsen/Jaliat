@@ -69,7 +69,7 @@ test("مصدر الرسائل: المزامنة والكتب والتسجيل م
 
 test("(1)(2) لا تعديل ترويسات ولا تضمين: لا declarativeNetRequest ولا Copilot ولا واتساب، وأضيق صلاحيات", () => {
   const m = JSON.parse(SRC("manifest.json"));
-  assert.equal(m.version, "3.1.1"); assert.match(SRC("page.js"), /copilotBridgeV = "3\.1\.1"/);
+  assert.equal(m.version, "3.1.2"); assert.match(SRC("page.js"), /copilotBridgeV = "3\.1\.2"/);
   assert.deepEqual(m.permissions, ["storage", "alarms"], "storage.session لحالة العمل الجاري فقط، وalarms للجدولة الذاتية (3.0.1)");
   assert.deepEqual(m.host_permissions, ["https://watheqa.awqaf.gov.kw/*", SB + "/*"]);
   assert.equal(m.optional_permissions, undefined); assert.equal(m.optional_host_permissions, undefined);
@@ -372,4 +372,12 @@ test("3.0.2 daily_at: مرة يوميًا 7:00 ص الأحد–الخميس فق
   assert.equal(out[2].next, at("2026-12-14T04:00:00Z"), "التالي الإثنين 7:00 ص");
   assert.equal(out[4].next, at("2026-12-13T04:00:00Z"), "من الجمعة إلى الأحد 7:00 ص");
   assert.deepEqual(cases.map(([s, l, n]) => P(s, l, n)), out, "add312 تحسب الموعد نفسه");
+});
+test("3.1.2: الرد الفرعي تُفتح مرفقاته من رابط كتابنا، والكتاب العادي كما كان", async () => {
+  const sw = SRC("sw.js"), fn = sw.slice(sw.indexOf("async function subParents"), sw.indexOf("const HOUR = () =>"));
+  const rows = [{ id:"844611", no:"2612-5372-02", parent:"162403" }, { id:"150001", no:"2612-1111", parent:"150000" }, { id:"9", no:"2612-2222-02", parent:"m-x" }];
+  let url = ""; const run = new Function("SB", "fetch", fn + "; return subParents;")("https://x", async u => { url = u; return { ok:true, json:async () => rows }; });
+  assert.deepEqual(await run({ token:"t" }, ["844611", "150001", "9"]), { 844611:"162403" }); assert.match(url, /watheqa_docs\?select=id,no,parent/);
+  const fail = new Function("SB", "fetch", fn + "; return subParents;")("https://x", async () => { throw new Error("net"); }); assert.deepEqual(await fail({}, ["1"]), {});
+  assert.match(SRC("wq.js"), /id=\$\{encodeURIComponent\(parent \|\| id\)\}\$\{parent \? "&archive="/);
 });

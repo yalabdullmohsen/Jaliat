@@ -33,3 +33,22 @@ function sent443Cell(key, r){ const w = sent443Letter(key, r); if (!w) return `<
     + (k && canPermit() ? `<button type="button" class="btn ${done ? "btn-ghost" : "btn-primary"}" data-sent443="${esc(w.no)}">${done ? "تصريح آخر" : "إصدار التصريح"}</button>` : "") + `</div>`; }
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-sent443]"); if (!b) return; ev.preventDefault();
   permitForm({}); const x = $("#p-act"); if (!x) return; x.value = b.dataset.sent443; pFind(x.value); });
+
+/* الإصدار التلقائي للتصاريح (أمر يوسف 22/12/2026): الخادم يُصدر (permit_auto_run)، وهنا سجله: ما ينتظر قرارًا وسببه، وما صدر. القرار للمخوّل بالتصاريح */
+const PAU = { L:null, at:0, busy:false, off:false };
+const PAU_ST = { review:["يحتاج مراجعتك", "warn"], waiting:["بانتظار قراءة المرفقات", ""], issued:["صدر آليًا", "ok"], skipped:["له تصريح ساري", ""], dismissed:["لا يحتاج", ""] };
+async function pauLoad(){ if (PAU.busy || PAU.off || Date.now() - PAU.at < 3e4) return; PAU.busy = true;
+  try { const { data, error } = await sb.from("permit_auto").select("*").order("id", { ascending:false }).limit(200); if (error) { PAU.off = true; return; } PAU.L = data || []; PAU.at = Date.now(); if (S.view === "permits" && $("#drawer").hidden) pauShow("permits"); } finally { PAU.busy = false; } }
+const pauRow = x => { const d = x.detail || {}, st = PAU_ST[x.state] || [x.state, ""], live = ["review", "waiting"].includes(x.state);
+  return `<div class="fx2-r"><div class="fx2-t"><b>${esc(d.lect || "صف " + (d.row || "") + " في كتابنا")}</b><span>${esc([d.mosque, "كتابنا " + x.letter_no, "الرد " + x.reply_no, d.no && "التصريح " + d.no].filter(Boolean).join(" · "))}</span>${x.reason ? `<span class="${live ? "bad-t" : "s"}">${esc(x.reason)}</span>` : ""}</div>
+    <div class="permit-list-actions"><span class="chip ${esc(st[1])}">${esc(st[0])}</span><button type="button" class="btn btn-ghost" data-pau="book" data-pauid="${esc(String(x.id))}">الكتاب</button>${x.permit_id ? `<button type="button" class="btn" data-permit="${esc(x.permit_id)}">التصريح</button>` : ""}${live && canPermit() ? `${d.can ? `<button type="button" class="btn btn-primary" data-pau="yes" data-pauid="${esc(String(x.id))}">قرأته، أصدر التصريح</button>` : `<button type="button" class="btn btn-primary" data-pau="form" data-pauid="${esc(String(x.id))}">إصدار يدوي</button>`}<button type="button" class="btn btn-ghost" data-pau="no" data-pauid="${esc(String(x.id))}">لا يحتاج</button>` : ""}</div></div>`; };
+function pauShow(v){ if (v !== "permits") return; pauLoad(); document.getElementById("pau-box")?.remove(); const L = PAU.L || []; if (!L.length) return;
+  const wait = L.filter(x => ["review", "waiting"].includes(x.state)), done = L.filter(x => !["review", "waiting"].includes(x.state)).slice(0, 40), at = document.querySelector("#view .wq-list"); if (!at) return;
+  at.insertAdjacentHTML("beforebegin", `<section id="pau-box" class="panel"><div class="panel-h"><h3>التصاريح التلقائية من وثيقة</h3><span class="chip ${wait.length ? "warn" : "ok"}">${esc(wait.length ? arCount(wait.length, "موافقة") + " بانتظارك" : "لا شيء معلّق")}</span></div>${wait.length ? `<div class="fx-l">${wait.map(pauRow).join("")}</div>` : ""}${done.length ? `<details class="fx2-au"><summary>السجل <b class="num">${done.length}</b></summary><div class="fx-l">${done.map(pauRow).join("")}</div></details>` : ""}</section>`); }
+hookOn("afterRender:chain", pauShow, "add443:auto");
+document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-pau]"); if (!t || t.disabled) return; const x = (PAU.L || []).find(y => String(y.id) === t.dataset.pauid), k = t.dataset.pau; if (!x) return;
+  if (k === "book") return openLink("wq:" + x.reply_id); if (k === "form") { permitForm({}); const i = $("#p-act"); if (i) { i.value = x.letter_no; pFind(i.value); } return; }
+  if (!t.dataset.sure) { t.dataset.sure = "1"; t.textContent = "اضغط مرة ثانية للتأكيد"; return; } t.disabled = true;
+  const { data, error } = await sb.rpc("permit_auto_decide", { p_id:x.id, p_issue:k === "yes" }); if (error) { t.disabled = false; return writeFail(error); }
+  PAU.at = 0; if (data?.permit) { const { data:p } = await sb.from("permits").select("*").eq("id", data.permit).maybeSingle(); if (p && !S.permits.some(y => y.id === p.id)) S.permits = [p, ...S.permits]; }
+  toast(k !== "yes" ? "حُفظ القرار" : data?.ok ? `صدر التصريح ${data.no}` : "لم يصدر: " + (data?.reason || "راجع البيانات")); render(); });

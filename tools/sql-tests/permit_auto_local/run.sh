@@ -1,0 +1,14 @@
+#!/bin/bash
+# اختبار معزول (بيانات اصطناعية): من وصول الموافقة إلى صدور التصريح. كاملة وجزئية ومشروطة ومكررة وناقصة ومتعارضة، والتزامن والصلاحيات.
+set -e; D=$(cd "$(dirname "$0")" && pwd); W=/tmp/pauto_pg; PORT=5451; M=$D/../../../docs/migrations/2026-12-22_permit_auto
+rm -rf $W; mkdir -p $W; cp $M.sql $W/up.sql; cp $D/base.sql $D/checks.sql $W/; chown -R postgres $W
+su postgres -c "/usr/lib/postgresql/16/bin/initdb -D $W/data -A trust >/dev/null && /usr/lib/postgresql/16/bin/pg_ctl -D $W/data -o '-p $PORT -k /tmp' -l $W/log -w start >/dev/null"
+trap 'su postgres -c "/usr/lib/postgresql/16/bin/pg_ctl -D $W/data -m immediate stop >/dev/null"' EXIT
+export PGOPTIONS="-c client_min_messages=warning"; Q="psql -h /tmp -p $PORT -U postgres -q -t -A -v ON_ERROR_STOP=1"
+su postgres -c "$Q -f $W/base.sql"; su postgres -c "$Q -1 -f $W/up.sql"; su postgres -c "$Q -1 -f $W/up.sql"; su postgres -c "$Q -f $W/checks.sql" | grep -v '^$' || true
+su postgres -c "$Q -c \"select 1 from done\"" >/dev/null
+# التزامن: 8 دورات معًا على رد جديد لا تصدر إلا تصريحًا واحدًا
+su postgres -c "$Q -c \"insert into watheqa_docs(id,no,subj,body,parent,parent_by,dept,dir,kind,doc_date) select 'R9','2600-0009-02','رد','تمت الموافقة',id,'thread','com_m','in','موافقة',to_char(current_date,'DD/MM/YYYY') from watheqa_docs where id='L9'; insert into wq_att_queue values('R9','none_verified',null)\""
+for i in 1 2 3 4 5 6 7 8; do su postgres -c "$Q -c \"select private.permit_auto_reply('R9')\"" >/dev/null & done; wait
+n=$(su postgres -c "$Q -c \"select count(*) from permits where data->'book'->>'no'='2600-0009'\""); [ "$n" = 1 ] || { echo "FAIL تزامن: $n"; exit 1; }
+echo "OK: رحلة الموافقة إلى التصريح سليمة، والملتبس يعود إلى الموظف، ولا تكرار"
