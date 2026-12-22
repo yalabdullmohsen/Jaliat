@@ -162,7 +162,7 @@ const rxDays = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 function rxLinks(o, ix){ const k = rxKey(o.no), od = rxIso(o.doc_date), seen = new Map(), why = [];
   const put = (x, how, strength, note) => { if (String(x.id) === String(o.id)) return; const p = seen.get(x.id), rank = { strong:3, medium:2, weak:1, none:0 };
     if (!p || rank[strength] > rank[p.strength]) seen.set(x.id, { x, how, strength, note:note || "" }); };
-  for (const x of ix.byParent.get(String(o.id)) || []) put(x, ["human", "thread"].includes(x.parent_by) ? x.parent_by : "match", ["human", "thread"].includes(x.parent_by) ? "strong" : "weak");
+  for (const x of ix.byParent.get(String(o.id)) || []) { const by = x.parent_by === "wqx_thread" ? "thread" : x.parent_by, sure = ["human", "thread"].includes(by); put(x, sure ? by : "match", sure ? "strong" : "weak"); }
   if (k) { for (const x of ix.byId.values()) if (o.no && String(x.no || "").startsWith(String(o.no) + "-")) put(x, "sub", "strong");
     for (const { x, where, cue } of ix.byKey.get(k) || []) {
       if (x.dir === "out") { if (where !== "att") put(x, "followup", "strong"); continue; }

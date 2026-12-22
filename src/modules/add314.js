@@ -80,7 +80,7 @@ function wriActions(actions){ const N = wriNotes(actions).map(wriText).filter(x 
   return last; }
 /* كيف يرتبط الوارد x بكتابنا o (ربط موثوق فقط)؛ "match" = تشابه فقط */
 function wriHow(x, o){ const k = wriKey(o.no), xd = wriIso(x.doc_date), od = wriIso(o.doc_date);
-  if (String(x.parent || "") === String(o.id) && ["human", "thread"].includes(x.parent_by)) return x.parent_by;
+  if (String(x.parent || "") === String(o.id) && ["human", "thread", "wqx_thread"].includes(x.parent_by)) return x.parent_by === "human" ? "human" : "thread";
   if (!k || (xd && od && xd < od)) return String(x.parent || "") === String(o.id) ? "match" : "";
   if (o.no && String(x.no || "").startsWith(String(o.no) + "-")) return "sub";
   if ((x.refs || []).some(r => wriKey(r) === k)) return "ref";

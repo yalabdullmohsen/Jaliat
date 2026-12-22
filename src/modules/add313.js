@@ -1,5 +1,5 @@
 /* ================= v313 (B17 البند 4، 10/12/2026): درجة ثقة ربط الردود والموافقات بكتابنا الأصلي =================
-   المصدر القائم: watheqa_docs.parent وparent_by (wq_link_parents) وrefs وkind. الدرجة تُحسب في الواجهة من هذه الحقول فقط:
+   المصدر القائم: watheqa_docs.parent وparent_by (wq_link_parents، أو wqx_thread وwqx_ref من مزامنة وثيقة: ربط بمعرّف) وrefs وkind. الدرجة تُحسب في الواجهة من هذه الحقول فقط:
      عالية: تسلسل وثيقة نفسه (thread) أو رقم مرجعي مطابق فعلًا في نص الرد (رقم كتابنا ضمن refs) أو قرار موظف (human).
      منخفضة: تشابه النص فقط (match)، أو parent_by = ref دون أن يوجد الرقم فعلًا في refs.
    ما دون الحد (WQL_MIN) = «بحاجة لمراجعة»: لا يُستعمل الربط في تسجيل موافقة أو تصاريح أو أنشطة أو حالة «تمت الموافقة» (wqParent/wqKids في add62)،
@@ -12,8 +12,8 @@ function wqLinkConf(w, p, ok){ if (!w || !p || !w.parent || String(w.parent) !==
   const by = String(w.parent_by || ""), refHit = !!p.no && (Array.isArray(w.refs) ? w.refs : []).some(r => wqlKey(r) === wqlKey(p.no));
   let r;
   if (by === "human") r = { score:1, how:"human", label:"قرار موظف" };
-  else if (by === "thread") r = { score:0.95, how:"thread", label:"تسلسل وثيقة" };
-  else if (refHit) r = { score:0.9, how:"ref", label:"رقم مرجعي مطابق" };
+  else if (by === "thread" || by === "wqx_thread") r = { score:0.95, how:"thread", label:"تسلسل وثيقة" };
+  else if (refHit || by === "wqx_ref") r = { score:0.9, how:"ref", label:"رقم مرجعي مطابق" };
   else if (ok) r = { score:0.85, how:"session", label:"أكّده موظف (هذه الجلسة)" };
   else r = { score:by === "ref" ? 0.6 : 0.5, how:by || "match", label:by === "ref" ? "الرقم المرجعي غير موجود في نص الرد" : "تشابه النص فقط" };
   return { ...r, level:r.score >= WQL_MIN ? "high" : "low", review:r.score < WQL_MIN }; }

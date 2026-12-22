@@ -16,8 +16,11 @@ function wqDocBox(o, title, open){ if (!o) return "";
     <div class="wqp-m"><b>${esc(o.subj || "")}</b><span class="s">${wqDir(o) === "out" ? "إلى" : "من"}: ${esc(wqClean(wqDir(o) === "out" ? o.to_whom : (wqFrom(o) || o.sender || "")) || "—")}</span></div>
     <div class="q-body">${esc(o.body || "لا يوجد نص").replace(/\n/g, "<br>")}</div></details>`; }
 /* activities come from the original letter when the approval has no table; the approval number stays the reference */
-function wqPlan(w){ const P = wqPlanBase(w); const p = wqParent(w); if (!p) return P; const Q = wqPlanBase(p);
-  if (Q.acts.length > P.acts.length) { P.acts = Q.acts; P.from = p.no; } if (!P.comm) P.comm = Q.comm; return P; };
+/* لا يُسجَّل نشاط ناقص، ولا نشاط ثانٍ لدرس مسجّل: التجديد أنشطته قائمة، والجالية من كتابنا لا من اسم مسجد في الرد («فارس الوقيان» ليس الجالية الفارسية) */
+function wqPlan(w){ const P = wqPlanBase(w), p = wqParent(w), top = p || w, nos = new Set([w.no, p?.no, pRenOf(top)].filter(Boolean));
+  if (p) { const Q = wqPlanBase(p); if (Q.acts.length > P.acts.length) { P.acts = Q.acts; P.from = p.no; } P.comm = Q.comm || P.comm; }
+  P.have = S.E.filter(e => nos.has(e.doc) && !["ملغى", "مكتمل"].includes(e.status)); if (P.have.length) { P.acts = []; P.from = ""; P.comm = P.have[0].comm || P.comm; }
+  const whole = a => a.mosque && a.lect && a.time && ((a.days || []).length || a.daily || a.start); P.bad = P.acts.filter(a => !whole(a)); P.acts = P.acts.filter(whole); return P; }
 /* list: incoming replies show which letter they answer */
 const _vWatheqa82 = vWatheqa;
 vWatheqa = function(){ const h = _vWatheqa82().replace(/(<[^>]*class="wq-i[^>]*data-wq="([^"]+)"[^>]*>(?:(?!class="wq-i)[\s\S])*?<span class="wq-t"><b>[\s\S]*?<\/b>)/g, (m, x, id) => { const w = wqById(id), p = w && wqDir(w) === "in" ? wqParentAny(w) : null, lc = p && wqLinkConf(w, p);

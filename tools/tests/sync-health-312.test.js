@@ -40,6 +40,7 @@ test("v312: اللوحة لا تعرض مسارات ولا نصوص كتب ول�
 test("v313: الثقة عالية للتسلسل والرقم المرجعي المطابق وقرار الموظف، ومنخفضة للنص وحده (بحاجة لمراجعة)", () => {
   const p = { id: "500", no: "1234-2026" }, w = o => ({ id: "900", parent: "500", refs: [], ...o });
   assert.equal(wqLinkConf(w({ parent_by: "thread" }), p).level, "high");
+  for (const by of ["wqx_thread", "wqx_ref"]) assert.equal(wqLinkConf(w({ parent_by: by }), p).level, "high", "ربط مزامنة وثيقة بمعرّف");
   assert.equal(wqLinkConf(w({ parent_by: "ref", refs: ["2026-1234"] }), p).level, "high", "الرقم بأي ترتيب");
   assert.equal(wqLinkConf(w({ parent_by: "match", refs: ["1234 - 2026"] }), p).level, "high", "الرقم موجود فعلًا ولو كان الربط بالتشابه");
   const low = wqLinkConf(w({ parent_by: "match" }), p); assert.equal(low.level, "low"); assert.equal(low.review, true); assert.ok(low.score < WQL_MIN);

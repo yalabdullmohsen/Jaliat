@@ -2,7 +2,8 @@
    حلّت هذه الدالة محل عشر طبقات كانت تضيف أزرارها فوق بعض؛ والكتاب يُعرض كاملًا داخل النظام (ورقة + PDF) بدل فتح وثيقة الرسمية ================= */
 const wqIsApproval = w => !!(w.approval || w.act_ok || wqKids(w).some(k => wqRes(k) === "ok"));
 const wqActsOf = w => { const nos = new Set([w.no, wqParent(w)?.no, ...wqKids(w).map(k => k.no)].filter(Boolean)); return S.E.filter(e => nos.has(e.doc) && !["ملغى", "مكتمل"].includes(e.status)); };
-const wqRegNo = w => [w.no, ...(w.refs || []), wqParent(w)?.no, ...wqKids(w).map(k => k.no)].find(r => r && docBy[r]) || "";
+/* الموافقة المجدَّدة ليست تسجيلًا للموافقة الجديدة */
+const wqRegNo = w => { const ren = pRenOf(wqParent(w) || w); return [w.no, ...(w.refs || []), wqParent(w)?.no, ...wqKids(w).map(k => k.no)].find(r => r && r !== ren && docBy[r]) || ""; };
 /* تصريح الكتاب: نشاطه مسجّل برقم الكتاب، أو التصريح نفسه يحمل رقمه (التجديد: يبقى النشاط على موافقته السابقة حتى تبدأ الجديدة) */
 function wqPermitsOf(w, acts){ const ids = new Set(acts.map(e => e.id)), nos = new Set([w.no, wqParent(w)?.no].filter(Boolean)); return S.permits.filter(p => !p.revoked && ((p.act_id && ids.has(p.act_id)) || nos.has(p.data?.book?.no) || String(p.data?.note || "").includes("كتاب " + w.no))); }
 
