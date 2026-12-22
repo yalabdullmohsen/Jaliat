@@ -30,12 +30,12 @@ function rq445(b){ const box = b.querySelector(".rd5"); if (!box) return; const 
 function sb445(box, dec, head, ack){ head?.querySelector(".rd5-n")?.remove(); dec.querySelector(".rn2-h .chip:not(.ok)")?.remove();
   const h = dec.querySelector(".rn2-h b"); if (h) h.textContent = "قرار الاستبدال";
   const fix = dec.querySelector(".sb353-fix"), fields = !!fix?.querySelector("select,input"), must = dec.querySelector("[data-must]"), need = fields || !!must, ok = dec.querySelector('[data-sb353="ok"]'), act = dec.querySelector(".rn2-act");
-  if (must) must.textContent = must.textContent.replace(/^يلزم قبل الاعتماد:\s*/, fields ? "السبب: " : "ملاحظة قبل القرار: ");
+  if (must) must.textContent = must.textContent.replace(/^يلزم قبل الاعتماد:\s*/, fields ? "السبب: " : "لا يمكن الاعتماد بهذا البديل: ");
   if (fields) fix.insertAdjacentHTML("beforebegin", `<p class="rq445-t">أكمل هذه الخانات ثم اعتمد</p>`);
-  if (ok) ok.textContent = need ? "اعتماد الاستبدال" : "استلام واعتماد الاستبدال";
+  if (ok && must && !fields) ok.remove(); else if (ok) ok.textContent = need ? "اعتماد الاستبدال" : "استلام واعتماد الاستبدال";
   box.querySelectorAll('[data-rf340="ack"]').forEach(x => { if (x !== ack) x.remove(); });   // زر الاستلام المكرر في مسار الطلب
   if (ack && need && act) { ack.classList.replace("btn-primary", "btn-ghost"); act.appendChild(ack); } else ack?.remove();
-  const note = dec.querySelector(":scope > .s"); if (note) note.textContent = "بعد الاعتماد يصل المنسق القرار، ويظهر البديل في جدول الجمعة.";
+  const note = dec.querySelector(":scope > .s"); if (note) note.textContent = must && !fields ? "ارفض الطلب ليرسل المنسق بديلًا آخر، أو غيّر البديل من «تعديل بيانات الطلب» بعد الاتفاق معه." : "بعد الاعتماد يصل المنسق القرار، ويظهر البديل في جدول الجمعة.";
   box.querySelector('[data-rd5="who"] .rd5-who-list > div:last-child dt')?.textContent === "الموضوع" && box.querySelector('[data-rd5="who"] .rd5-who-list > div:last-child').remove();
   const rp = box.querySelector('[data-rd5="reply"]'); if (rp && rp.tagName !== "DETAILS") { const d = document.createElement("details"); d.className = rp.className + " rq445-fold"; d.dataset.rd5 = "reply";
     d.innerHTML = `<summary>رد نصي للمنسق (اختياري)</summary>`; [...rp.children].filter(x => x.tagName !== "H3").forEach(x => d.appendChild(x)); rp.replaceWith(d); }
