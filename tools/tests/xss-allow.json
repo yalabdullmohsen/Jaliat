@@ -188,7 +188,13 @@
    "toMe || S.admin ? fld(\"q-ans\", q.answer ? `الإجابة${q.answered_at ? \"، \" + fmtTime(q.answered_at) : \"\"}` : \"إجابتك\", `<textarea class=\"f\" id=\"q-ans\" rows=\"5\" placeholder=\"اكتب الإجابة…\">${esc(q.answer || \"\")}</textarea>`) : q.answer ? `<div class=\"q-ans\"><b>${ei(\"chat\")}الإجابة</b><span class=\"s\">${fmtTime(q.answered_at)}</span><div>${esc(q.answer).replace(/\\n/g, \"<br>\")}</div></div>` : `<div class=\"empty s\">لم تصل إجابة بعد</div>`": 1
   },
   "src/modules/add150.js": {
-   "body || `<div class=\"nt-empty\"><svg viewBox=\"0 0 24 24\"><path d=\"M4 12.5l4.5 4.5L20 6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg><b>لا شيء يحتاجك الآن ✓</b></div>`": 1,
+   "body": 1,
+   "c": 1,
+   "m": 1,
+   "ntNo(b)": 1,
+   "ntNo(ntGroupBody(G))": 1,
+   "ntNo(ntPlural(G))": 1,
+   "ntNo(ntTitle(n))": 1,
    "col": 2,
    "l": 2,
    "nKind(G[0].kind)[1]": 1,
