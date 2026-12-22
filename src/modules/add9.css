@@ -191,7 +191,7 @@ tbody td{border-bottom:1px solid var(--line-2)}
 /* v59 OneDrive save */
 .odx .panel-b{display:grid;gap:14px}
 .odx-h{display:flex;gap:12px;align-items:center}.odx-h b{display:block;font-size:var(--fs-lg)}.odx-h span{color:var(--muted);font-size:var(--fs-sm)}
-.odx-i{width:44px;height:44px;border-radius:var(--radius-md);display:grid;place-items:center;font-weight:800;font-size:20px;flex:none;background:var(--warns);color:var(--warn)}.odx-i.ok{background:var(--oks);color:var(--ok)}
+.odx-i{width:44px;height:44px;border-radius:var(--radius-md);display:grid;place-items:center;font-weight:700;font-size:20px;flex:none;background:var(--warns);color:var(--warn)}.odx-i.ok{background:var(--oks);color:var(--ok)}
 .odx-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.odx-g>div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.odx-g small{display:block;color:var(--muted);font-size:var(--fs-xs)}.odx-g b{font-size:13.5px;word-break:break-word}
 .odx-a{display:flex;gap:8px;flex-wrap:wrap}.odx-d summary{cursor:pointer;font-weight:600;font-size:var(--fs-sm)}.odx-d span{display:block;color:var(--muted);font-size:var(--fs-sm);margin-top:6px;line-height:1.8}
 .odx .spin{width:18px;height:18px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:odxs 1s linear infinite}@keyframes odxs{to{transform:rotate(360deg)}}

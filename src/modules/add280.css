@@ -4,7 +4,7 @@
    هرمية واحدة (عنوان، فرعي، رقم، وصف، إجراء)، ثلاث درجات للأزرار، ونظام حالات موحّد برمز بسيط ولون هادئ. */
 
 /* ---------- 1) الهرمية ---------- */
-:root #view h2{font-size:var(--fs-xl);font-weight:800;line-height:1.4;color:var(--color-text)}
+:root #view h2{font-size:var(--fs-xl);font-weight:700;line-height:1.4;color:var(--color-text)}
 :root #view h3{font-weight:700;color:var(--color-text)}
 :root #view h4{font-size:var(--fs-md);font-weight:700;color:var(--color-text)}
 :root #view .s,:root #drawer .s{color:var(--color-text-muted);font-size:var(--fs-sm);line-height:1.65}
@@ -47,7 +47,7 @@
 :root [data-st="historic"],:root [data-st="ended"]{color:var(--color-text-muted)}
 :root [data-st].st-plain{background:transparent;padding:0}
 /* شريط جانبي للبطاقة بلون حالتها */
-:root [data-st-edge]{border-inline-start:3px solid var(--st)}
+:root [data-st-edge]{border-inline-start:3px solid color-mix(in srgb,var(--st) 45%,transparent)}
 
 /* ---------- 6) حالة الفراغ: هادئة وموحّدة ---------- */
 :root .empty{text-align:center}

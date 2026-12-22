@@ -1,7 +1,7 @@
 /* ================= v323: «مساعد إنجاز» الجيل التالي: عرض الإجابة (رموز tokens.css فقط) ================= */
 /* الرقم أولًا */
 .ia2-big{margin:var(--space-1) 0 var(--space-1)}
-.ia2-big b{font-size:calc(var(--fs-xl) * 1.6);line-height:1.1;font-weight:800;color:var(--color-primary);font-variant-numeric:tabular-nums}
+.ia2-big b{font-size:calc(var(--fs-xl) * 1.6);line-height:1.1;font-weight:700;color:var(--color-primary);font-variant-numeric:tabular-nums}
 /* نطاق البيانات: سطر صغير هادئ */
 .ia2-scope{margin:0 0 var(--space-2);font-size:var(--fs-2xs);color:var(--color-text-subtle)}
 .ia2-scope span{color:var(--color-text-muted);font-weight:700}
@@ -70,7 +70,7 @@
 /* ================= v323.2: تصميم أنظف وأفخم للمساعد (الأخضر الملكي والعاجي ولمسات ذهبية؛ رموز tokens.css فقط) ================= */
 /* الرأس: أخف وأقصر */
 .ia-h{padding:var(--space-2) var(--space-3) var(--space-2) var(--space-2)}
-.ia-ht h2{font-size:var(--fs-md);font-weight:800;letter-spacing:-.1px}
+.ia-ht h2{font-size:var(--fs-md);font-weight:700;letter-spacing:-.1px}
 .ia-h .ia-logo{width:30px;height:30px}
 .ia-ib{width:34px;height:34px;border-radius:var(--radius-md)}
 .ia-ib.on{background:var(--color-primary-soft);color:var(--color-primary)}
@@ -79,13 +79,13 @@
 .ia3-hero{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-4);border-radius:var(--radius-lg);
   background:linear-gradient(135deg,var(--color-primary-soft),var(--color-accent-soft));border:1px solid var(--color-border-subtle)}
 .ia3-hero .ia-logo{width:46px;height:46px;flex:none}
-.ia3-hero h3{margin:0;font-size:var(--fs-lg);font-weight:800;color:var(--color-text)}
+.ia3-hero h3{margin:0;font-size:var(--fs-lg);font-weight:700;color:var(--color-text)}
 .ia3-hero p{margin:3px 0 0;font-size:var(--fs-xs);line-height:1.6;color:var(--color-text-muted)}
 .ia3-snap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-2)}
 .ia3-st{position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:var(--space-2);align-items:center;text-align:start;min-width:0;
   padding:var(--space-2) var(--space-3);border:1px solid var(--color-border-subtle);border-radius:var(--radius-md);background:var(--color-surface);font:inherit;cursor:pointer;color:var(--color-text-muted)}
 .ia3-st i{grid-row:1/3;width:8px;height:8px;border-radius:50%;background:var(--color-text-subtle);opacity:.35}
-.ia3-st b{font-size:var(--fs-xl);line-height:1.15;font-weight:800;color:var(--color-text);font-variant-numeric:tabular-nums}
+.ia3-st b{font-size:var(--fs-xl);line-height:1.15;font-weight:700;color:var(--color-text);font-variant-numeric:tabular-nums}
 .ia3-st span{font-size:var(--fs-2xs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ia3-st:hover{border-color:var(--color-primary);background:var(--color-primary-soft)}
 .ia3-st:focus-visible,.ia3-sug button:focus-visible{outline:none;box-shadow:var(--focus-ring)}
@@ -104,7 +104,7 @@
 .ia-body{gap:var(--space-4);padding:var(--space-4) var(--space-3)}
 .ia-u{border-radius:var(--radius-lg);border-start-start-radius:var(--radius-sm);padding:var(--space-2) var(--space-3);box-shadow:none}
 .ia-a{border-color:var(--color-border-subtle);box-shadow:none;border-radius:var(--radius-lg);padding:var(--space-3) var(--space-4) var(--space-2)}
-.ia-ah h4{font-size:var(--fs-md);font-weight:800}
+.ia-ah h4{font-size:var(--fs-md);font-weight:700}
 .ia-badge{font-size:var(--fs-2xs);padding:1px var(--space-2)}
 .ia-tw{border-color:var(--color-border-subtle);border-radius:var(--radius-md)}
 .ia-t th{background:var(--color-surface-2);font-size:var(--fs-2xs)}

@@ -7,6 +7,7 @@
    2) الألوان الدلالية (--color-*): تتغيّر بين الفاتح والداكن. اكتب بها كل لون جديد.
    3) السلالم: الخطوط (--fs-*)، المسافات (--space-*)، الزوايا (--radius-*)، الظلال (--shadow-*).
    4) أسماء مستعارة قديمة (--bg و--ink و--primary و--mac-sh ...) تشير إلى الجديد، كي لا ينكسر شيء.
+   v666 (أمر يوسف: أنعم وأهدأ): حدود وظلال أخف، زوايا أنعم، خلفيات الحالات أفتح، وأثقل وزن للخط 700.
       لا تعرّف أي متغير على :root في ملف آخر: اختبار design-tokens يرفض ذلك.
 
    نقاط الكسر الموحدة (المتغيرات لا تعمل داخل @media، فهذه هي القيم المعتمدة الوحيدة، وتفرضها tools/tests/design-tokens.test.js):
@@ -56,25 +57,25 @@
   /* ---------- 2) الألوان الدلالية: الوضع الفاتح ---------- */
   --color-bg:#F7F6F2;              /* خلفية الصفحة (v280: عاجي محايد بدل الرمادي المخضر) */
   --color-surface:#FFFFFF;         /* البطاقات واللوحات */
-  --color-surface-2:#F1F2EE;       /* سطح ثانوي: حقول، أزرار هادئة */
+  --color-surface-2:#F4F4F0;       /* سطح ثانوي: حقول، أزرار هادئة */
   --color-band:#F6F2E9;            /* شريط عاجي (رؤوس الجداول والأقسام) */
-  --color-text:#11241D;            /* النص الأساسي */
+  --color-text:#1A2C25;            /* النص الأساسي */
   --color-text-muted:#56655E;      /* نص ثانوي */
   --color-text-subtle:#67736C;     /* نص خافت (تلميحات)؛ v243: كان #8A968F (2.8:1) فصار 4.6:1 على الخلفية (AA) */
-  --color-border:#E2E5E0;          /* الحدود */
-  --color-border-subtle:#EDEFEB;   /* فواصل داخلية */
-  --color-card-border:#E6E8E3;     /* v243: حدّ البطاقات الموحّد (add63.css) */
+  --color-border:#E9EAE4;          /* الحدود */
+  --color-border-subtle:#F0F1EC;   /* فواصل داخلية */
+  --color-card-border:#ECEDE7;     /* v243: حدّ البطاقات الموحّد (add63.css) */
   --color-focus:#0E6B4E;           /* v243: حلقة تركيز لوحة المفاتيح (6.5:1) */
   --color-primary:#156F54;         /* الأخضر المؤسسي (v280: أخف كثافة، 6:1 على الأبيض) */
   --color-primary-strong:#0A3C2D;
   --color-on-primary:#FFFFFF;
-  --color-primary-soft:#E8F3EE;
+  --color-primary-soft:#EDF5F1;
   --color-accent:#8C6410;          /* الذهبي الهادئ */
-  --color-accent-soft:#F6EDD5;
-  --color-success:#1B7A4B;  --color-success-soft:#E3F3EA;
-  --color-warning:#8A5A00;  --color-warning-soft:#FBF0D4;
-  --color-danger:#B02A1E;   --color-danger-soft:#FBE4E0;
-  --color-info:#1F5FA8;     --color-info-soft:#E3EEFA;
+  --color-accent-soft:#F8F1DF;
+  --color-success:#1B7A4B;  --color-success-soft:#E9F5EE;
+  --color-warning:#8A5A00;  --color-warning-soft:#FCF5E3;
+  --color-danger:#B02A1E;   --color-danger-soft:#FCEDEA;
+  --color-info:#1F5FA8;     --color-info-soft:#EAF2FB;
   --color-neutral:#55615B;  --color-neutral-soft:#EEF0ED;   /* v280: حالات محايدة (مؤجل، منتهٍ، تاريخي) */
   --color-review:#66508F;   --color-review-soft:#F0EBF7;    /* v280: يحتاج مراجعة */
   --color-cat-1:#1C6B5C;    --color-cat-1-soft:#E1F0EC;   /* تصنيفات الأنشطة */
@@ -89,14 +90,14 @@
   --color-glass:rgba(250,247,240,.72);
 
   /* ---------- 3) الظلال (نظام واحد) ---------- */
-  --shadow-xs:0 1px 2px rgba(40,30,10,.04);
-  --shadow-card:0 1px 2px rgba(17,36,29,.04),0 4px 14px -10px rgba(17,36,29,.10); /* v243/v280: ظل البطاقات الموحّد الأنعم */
-  --shadow-sm:0 1px 2px rgba(17,36,29,.05),0 4px 16px rgba(17,36,29,.05);
-  --shadow-md:0 2px 4px rgba(17,36,29,.06),0 12px 32px rgba(17,36,29,.08);
-  --shadow-hover:0 2px 4px rgba(40,30,10,.05),0 22px 40px -26px rgba(40,30,10,.38);
-  --shadow-hairline:0 0 0 .5px rgba(40,30,10,.1);
-  --shadow-raised:0 0 0 .5px rgba(40,30,10,.08),0 1px 2px rgba(40,30,10,.04),0 10px 28px -14px rgba(40,30,10,.18);
-  --shadow-raised-hover:0 0 0 .5px rgba(40,30,10,.1),0 2px 4px rgba(40,30,10,.05),0 18px 40px -18px rgba(40,30,10,.26);
+  --shadow-xs:0 1px 2px rgba(40,30,10,.03);
+  --shadow-card:0 1px 2px rgba(17,36,29,.02),0 8px 24px -18px rgba(17,36,29,.10); /* v243/v280: ظل البطاقات الموحّد الأنعم */
+  --shadow-sm:0 1px 2px rgba(17,36,29,.03),0 6px 20px -8px rgba(17,36,29,.06);
+  --shadow-md:0 2px 6px rgba(17,36,29,.04),0 16px 40px -12px rgba(17,36,29,.10);
+  --shadow-hover:0 2px 6px rgba(40,30,10,.03),0 18px 36px -26px rgba(40,30,10,.24);
+  --shadow-hairline:0 0 0 .5px rgba(40,30,10,.07);
+  --shadow-raised:0 0 0 .5px rgba(40,30,10,.05),0 1px 2px rgba(40,30,10,.02),0 12px 30px -18px rgba(40,30,10,.13);
+  --shadow-raised-hover:0 0 0 .5px rgba(40,30,10,.07),0 2px 4px rgba(40,30,10,.03),0 18px 40px -20px rgba(40,30,10,.18);
   --focus-ring:0 0 0 3.5px color-mix(in srgb,var(--color-primary) 28%,transparent);
   --focus-ring-soft:0 0 0 3px color-mix(in srgb,var(--color-primary) 22%,transparent);
 
@@ -117,7 +118,7 @@
 
   /* ---------- 3) المسافات والزوايا ---------- */
   --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px; --space-6:32px; --space-7:48px;
-  --radius-xs:4px; --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-xl:20px; --radius-pill:999px;
+  --radius-xs:4px; --radius-sm:10px; --radius-md:14px; --radius-lg:18px; --radius-xl:22px; --radius-pill:999px;
 
   /* ---------- 4) أسماء مستعارة قديمة (لا تضف قيمًا هنا، فقط var) ---------- */
   --bg:var(--color-bg); --surface:var(--color-surface); --surface-2:var(--color-surface-2); --band:var(--color-band);

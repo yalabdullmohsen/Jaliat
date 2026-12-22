@@ -2,7 +2,7 @@
 
 /* الرأس: العنوان وتحته سطر السياق (بدل الشريط المنفصل) */
 .ia-ht{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;margin:0 var(--space-1)}
-.ia-ht h2{margin:0;font-size:var(--fs-lg);font-weight:800;color:var(--color-text);line-height:1.3}
+.ia-ht h2{margin:0;font-size:var(--fs-lg);font-weight:700;color:var(--color-text);line-height:1.3}
 .ia-h{align-items:center;padding-bottom:var(--space-3)}
 .ia-ht .ia-ctx{padding:0;border:0;background:none;font-size:var(--fs-2xs);color:var(--color-text-subtle);gap:var(--space-1);flex-wrap:nowrap;overflow:hidden}
 .ia-ht .ia-ctx span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

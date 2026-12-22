@@ -38,7 +38,7 @@
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
 .wd{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);padding:10px 12px;text-align:right;display:grid;gap:6px;min-width:0}
 .wd:hover{box-shadow:var(--shadow)}
-.wd.today{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)}
+.wd.today{border-color:color-mix(in srgb,var(--primary) 30%,transparent);background:var(--color-primary-soft)}
 .wd .h{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:12.5px;color:var(--muted)}
 .wd .h b{font-size:var(--fs-md);color:var(--ink);font-family:var(--f-display)}
 .wd .c{font-family:var(--f-display);font-size:24px;font-weight:600;line-height:1}

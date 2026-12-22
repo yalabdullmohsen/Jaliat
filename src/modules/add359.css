@@ -3,7 +3,7 @@
 .rk-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.rk-k.pin3{margin-block:4px 14px}.rkb>.rk-k{grid-template-columns:repeat(4,minmax(0,1fr))}
 .rk-t{--k:var(--color-primary);display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:6px 10px;min-height:84px;padding:12px 8px;border:1px solid var(--color-border-subtle);border-radius:18px;background:var(--color-surface);color:var(--color-text-muted);font:inherit;cursor:pointer;min-width:0;transition:background-color .15s,border-color .15s}
 .rk-t.act{--k:var(--gold)}.rk-t.wait{--k:var(--color-info)}.rk-t.ok{--k:var(--ok)}
-.rk-t:hover{border-color:color-mix(in srgb,var(--k) 45%,transparent)}.rk-t.on{border-color:var(--k);background:color-mix(in srgb,var(--k) 8%,var(--color-surface));color:var(--color-text)}
+.rk-t:hover{border-color:color-mix(in srgb,var(--k) 45%,transparent)}.rk-t.on{border-color:color-mix(in srgb,var(--k) 34%,transparent);background:color-mix(in srgb,var(--k) 8%,var(--color-surface));color:var(--color-text)}
 .rk-ic{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;color:var(--k);background:color-mix(in srgb,var(--k) 12%,var(--color-surface))}.rk-ic .ei{width:20px;height:20px}
 .rk-t>b{font-size:var(--fs-xl);line-height:1;color:var(--color-text)}
 .rk-l{grid-column:1/-1;font-size:var(--fs-sm);font-weight:600;line-height:1.4;text-align:center}
@@ -28,4 +28,4 @@
 /* بوابة إنجاز: التبويبات سطر واحد يُمرَّر، ومحتواها تحتها مباشرة */
 .pv-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}.pv-tabs::-webkit-scrollbar{display:none}
 .pv-tabs button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-pill);background:var(--color-surface);color:var(--color-text-muted);font:inherit;font-size:var(--fs-sm);font-weight:600;white-space:nowrap;cursor:pointer}
-.pv-tabs button.on{background:var(--color-primary);border-color:var(--color-primary);color:var(--color-on-primary)}.pv-bar{display:grid;gap:10px;margin-bottom:12px}.pv-bar>*{min-width:0}
+.pv-tabs button.on{background:var(--color-primary-soft);border-color:color-mix(in srgb,var(--color-primary) 26%,transparent);color:var(--color-primary)}.pv-bar{display:grid;gap:10px;margin-bottom:12px}.pv-bar>*{min-width:0}

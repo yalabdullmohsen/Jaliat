@@ -5,7 +5,7 @@ body[data-view="home"] #view>*{margin:0}
 .hf-h{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
 .hf-h small{display:block;color:var(--color-text-muted);font-size:var(--fs-sm);margin-bottom:2px}
 :root #view .hf-h h2{margin:0;font-size:var(--fs-2xl);line-height:1.45;letter-spacing:-.01em}
-.hf-u{color:var(--color-danger);font-weight:800}
+.hf-u{color:var(--color-danger);font-weight:700}
 /* الاختصارات الأربعة */
 .hf-ts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-3)}
 .hf-t{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:var(--space-3);align-items:center;text-align:start;padding:14px 16px;cursor:pointer;font:inherit;color:var(--color-text);
@@ -13,7 +13,7 @@ body[data-view="home"] #view>*{margin:0}
 .hf-t:hover{border-color:color-mix(in srgb,var(--color-primary) 40%,var(--color-border))}
 .hf-ti{grid-row:1 / 3;width:40px;height:40px;border-radius:var(--radius-sm);display:grid;place-items:center;background:var(--color-primary-soft);color:var(--color-primary)}
 .hf-ti svg{width:20px;height:20px}
-.hf-t b{font-size:var(--fs-3xl);font-weight:800;line-height:1.15}
+.hf-t b{font-size:var(--fs-3xl);font-weight:700;line-height:1.15}
 .hf-t>span:last-child{color:var(--color-text-muted);font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hf-t.bad .hf-ti{background:var(--color-danger-soft);color:var(--color-danger)}.hf-t.bad b{color:var(--color-danger)}
 .hf-t.warn .hf-ti{background:var(--color-warning-soft);color:var(--color-warning)}

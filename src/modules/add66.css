@@ -147,7 +147,7 @@ body.print-any:has(> #permit-print.on)>:not(#permit-print){display:none!importan
 /* حالة الموافقة في الأنشطة */
 .ap-bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .ap-f{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px;padding:8px 14px;border-radius:var(--radius-pill);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
-.ap-f b{font-weight:800}.ap-f.gold b{color:var(--gold)}.ap-f.bad b{color:var(--bad)}.ap-f.ok b{color:var(--primary)}
+.ap-f b{font-weight:700}.ap-f.gold b{color:var(--gold)}.ap-f.bad b{color:var(--bad)}.ap-f.ok b{color:var(--primary)}
 .ap-f.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}.ap-f.on b{color:inherit}
 .ap-c{min-width:150px}.ap-w{display:flex;flex-direction:column;align-items:flex-start;gap:4px} /* v223b: الخلية تبقى table-cell فتمتد بارتفاع الصف وخلفيته، والتكديس في الغلاف الداخلي */.ap-c .ap-n{font-size:var(--fs-xs)}
 .cc-b{padding:2px 10px;font-size:var(--fs-xs);min-height:0;margin-inline-start:6px}
@@ -156,7 +156,7 @@ body.print-any:has(> #permit-print.on)>:not(#permit-print){display:none!importan
    إبراز الصف عند المرور، رأس ثابت أثناء التمرير، أرقام بعرض ثابت LTR، وفاصل واضح بين مجموعتي الأساسي والاحتياط */
 .kh-p{--kh-h:var(--pal-green-18);--kh-a:var(--surface);--kh-b:color-mix(in srgb,var(--primary) 4%,var(--surface));--kh-hv:color-mix(in srgb,var(--primary) 11%,var(--surface));--kh-ln:color-mix(in srgb,var(--line) 85%,transparent);--kh-sep:color-mix(in srgb,var(--primary) 35%,var(--line))}
 .kh-p .kt-title{background:var(--surface-2);color:var(--primary);border-bottom:0;font-size:var(--fs-xl);position:relative;padding-bottom:12px}
-.kh-p .kt-title::after{content:"";position:absolute;bottom:4px;left:50%;translate:-50% 0;width:56px;height:3px;border-radius:3px;background:var(--gold);opacity:.85}
+.kh-p .kt-title::after{content:"";position:absolute;bottom:4px;left:50%;translate:-50% 0;width:44px;height:2px;border-radius:2px;background:var(--gold);opacity:.5}
 .kh-p .kt-sub{border-bottom:1px solid var(--line)}
 .kh-p .kt-sub{background:var(--surface-2);padding:4px 12px 10px;margin:0}
 .kh-wrap{max-height:calc(100dvh - 250px);min-height:260px;overflow:auto;-webkit-overflow-scrolling:touch}

@@ -12,7 +12,7 @@ html{accent-color:var(--primary)}
 :root #side .nav .sep{font-size:var(--fs-2xs)!important;letter-spacing:.02em;opacity:.85}
 
 /* toolbar like a Mac window title bar */
-:root .top{background:var(--mac-glass)!important;-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px)!important;border-bottom:.5px solid color-mix(in srgb,var(--ink) 12%,transparent);box-shadow:none!important}
+:root .top{background:var(--mac-glass)!important;-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px)!important;border-bottom:1px solid var(--color-border-subtle);box-shadow:none!important}
 :root .top .btn,:root .top .finder,:root .top .menu-btn,:root .top .back-btn{border-radius:var(--mac-rs)!important;box-shadow:var(--mac-hair)!important;border-color:transparent!important}
 :root .top .finder{box-shadow:none!important}
 
@@ -25,7 +25,7 @@ html{accent-color:var(--primary)}
 /* push buttons */
 :root .btn{border-radius:var(--mac-rs)!important;font-weight:600;letter-spacing:0}
 :root .btn-ghost,:root .btn:not(.btn-primary):not(.btn-ok){background:var(--surface);box-shadow:var(--mac-hair),0 1px 1px rgba(40,30,10,.05);border-color:transparent!important}
-:root .btn-primary,:root .btn-ok{background:linear-gradient(180deg,color-mix(in srgb,var(--primary) 88%,var(--pal-white)),var(--primary))!important;box-shadow:0 0 0 .5px color-mix(in srgb,var(--primary) 80%,var(--pal-black)),0 1px 2px var(--pal-black-a15)!important;border:0!important}
+:root .btn-primary,:root .btn-ok{background:var(--primary)!important;box-shadow:0 1px 2px var(--pal-green-15-a12)!important;border:0!important}
 :root .hx-b{border-radius:var(--mac-rs)!important}
 
 /* fields & focus ring like macOS */

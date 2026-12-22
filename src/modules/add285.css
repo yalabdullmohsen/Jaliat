@@ -24,5 +24,5 @@
 :root .seg{background:var(--color-surface-2);border-radius:var(--radius-sm);border:1px solid var(--color-border-subtle)}
 :root .seg>button.on,:root .seg>button[aria-pressed="true"],:root .seg>button[aria-selected="true"]{background:var(--color-surface);color:var(--color-text);font-weight:700;box-shadow:var(--shadow-xs)}
 /* ---------- مؤشرات KPI: رقم بارز ووصف هادئ ---------- */
-:root .kpi b,:root .ws-k b,:root .rd2-m b{font-weight:800;letter-spacing:-.01em}
+:root .kpi b,:root .ws-k b,:root .rd2-m b{font-weight:700;letter-spacing:-.01em}
 :root .kpi span,:root .ws-k span,:root .rd2-m span{color:var(--color-text-muted);font-size:var(--fs-sm)}
