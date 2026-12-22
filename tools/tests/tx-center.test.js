@@ -55,7 +55,7 @@ test("أدوات العرض: الرقم المرجعي والتواريخ وال
 });
 
 test("app.js مبني من المصدر، وسجل التحديثات بالعربية، وأداة الصور تقلّد الدالتين", () => {
-  assert.ok(rd("app.js").includes("مركز المعاملات"));
+  assert.ok((rd("app.js") + rd("app-more.js")).includes("مركز المعاملات"));
   const ar = JSON.parse(rd("src/modules/chlog_ar.json")); const k = Object.keys(ar).find(x => x.startsWith("v225:"));
   assert.ok(k && /[\u0600-\u06FF]/.test(ar[k]));
   const fake = rd("tools/e2e/fake.js"), seed = rd("tools/e2e/seed.js");

@@ -1048,6 +1048,8 @@ if ("serviceWorker" in navigator) window.addEventListener("load", () => navigato
 
 let startupAuthWatch=false;
 (async function boot(){
+  /* D-01: من عنده الملفان محفوظان ينتظر app-more.js من الجهاز، فلا تُطلب دالة قبل وصوله ولو كان بلا اتصال (src/split.js) */
+  if(typeof $R!=="undefined")await $R;
   if(!startupAuthWatch){
     startupAuthWatch=true;
     sb.auth.onAuthStateChange((ev)=>{if(ev==="SIGNED_OUT")showLogin(S.me?"انتهت الجلسة، سجّل الدخول من جديد":"");});

@@ -46,6 +46,6 @@ test("ترتيب الأولوية والمهلة والتجميع الزمني",
 });
 
 test("app.js مبني من المصدر ويحوي الصفحتين", () => {
-  const a = rd("app.js"); assert.ok(a.includes("صندوق عملي")); assert.ok(a.includes("الالتزامات والاستحقاقات"));
+  const a = (rd("app.js") + rd("app-more.js")); assert.ok(a.includes("صندوق عملي")); assert.ok(a.includes("الالتزامات والاستحقاقات"));
   assert.ok(JSON.parse(rd("src/modules/chlog_ar.json"))["v231: personal work inbox and obligations center"]);
 });

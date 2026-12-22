@@ -2,7 +2,7 @@ const {test}=require("node:test"),a=require("node:assert/strict"),vm=require("no
 const fs=require("node:fs"),crypto=require("node:crypto"),read=p=>fs.readFileSync(p,"utf8");
 const origin="https://enjaz.example",root=origin+"/",version=read("sw.js").match(/const C='(jaliyat-v\d+)'/)[1];
 const v=Number(version.slice(9)),older="jaliyat-v"+(v-2),previous="jaliyat-v"+(v-1);
-const {split,manifest,sha}=require("../app_parts.js"),APP=Buffer.from("network-app;\n"),AV=sha(APP,10);
+const {split,manifest,index,sha}=require("../app_parts.js"),APP=Buffer.from("network-app;\n"),AV=sha(APP,10),MORE=Buffer.from("network-rest;\n"),MV=sha(MORE,10);
 function worker({broken=false,net={},old={}}={}){
  const H={},bins=new Map([["unrelated-app",new Map()],[older,new Map()],[previous,new Map()]]),
    sw=read("sw.js"),calls=[], deleted=[]; let claims=0, skips=0;
@@ -16,7 +16,7 @@ function worker({broken=false,net={},old={}}={}){
   async keys(){return [...bins.keys()]},async delete(n){deleted.push(n);return bins.delete(n)},
   async match(k){for(const b of bins.values())if(b.has(key(k)))return b.get(key(k))}
  },
- fetch:async q=>{const u=key(q);calls.push(u);const rel=u.slice(root.length);if(rel in net)return content(net[rel]);if(u===root)return content(`<script src="app.js?v=${AV}" defer></script>`);if(u.includes("app-parts/"))return content("",false);if(u.includes('app.js'))return broken?content(broken==="mismatch"?"other build":"missing",broken==="mismatch"):content(APP);return content("network:"+u);}
+ fetch:async q=>{const u=key(q);calls.push(u);const rel=u.slice(root.length);if(rel in net)return content(net[rel]);if(u===root)return content(`<script src="app.js?v=${AV}" data-more="app-more.js?v=${MV}" defer></script>`);if(u.includes("app-parts/"))return content("",false);if(u.includes('app-more.js'))return content(MORE);if(u.includes('app.js'))return broken?content(broken==="mismatch"?"other build":"missing",broken==="mismatch"):content(APP);return content("network:"+u);}
  };
  vm.createContext(context);vm.runInContext(sw,context);
  const emit=(n,other={})=>{let p;H[n]({...other,waitUntil(x){p=x}});return p;};
@@ -26,6 +26,7 @@ function worker({broken=false,net={},old={}}={}){
 test("إقلاع التطبيق من نسخة كاملة، ولا يحل أي مسار عام محل شاشة الموظف",async()=>{
  const w=worker();await w.emit("install");a.equal(w.count().skips,0);
  a.ok(w.bins.get(version).has(root+"app.js?v="+AV));
+ a.ok(w.bins.get(version).has(root+"app-more.js?v="+MV),"البقية مخزنة فتعمل دون اتصال");
  a.ok(w.bins.get(version).has(root+"vendor/supabase-js@2.45.4/supabase.js"));
  a.ok((await w.nav(root)).includes("app.js?v="+AV));
  for(const path of ["about/","about/en/","bawaba/","other/index.html"]){
@@ -57,8 +58,8 @@ test("لا يعاد تحميل الصفحة عند تحديث الخلفية، �
 });
 
 const big=edit=>Buffer.from(Array.from({length:9000},(_,i)=>`function f${i}(a){return a*${i}+${i===5000&&edit?7:1}}`).join("\n")+"\n");
-const release=b=>{const m=manifest(b);return{m,url:"app.js?v="+m.v,files:{"":`<script src="app.js?v=${m.v}" defer></script>`,["app.js?v="+m.v]:b,"app-parts/index.json":JSON.stringify(m),...Object.fromEntries(split(b).map(p=>["app-parts/"+sha(p,16)+".js",p]))}}};
-const stored=r=>({[r.url]:r.files[r.url],"app-parts/index.json":r.files["app-parts/index.json"]});
+const release=(b,r=MORE)=>{const m=index(b,r);return{m,url:"app.js?v="+m.v,rest:"app-more.js?v="+m.more.v,files:{"":`<script src="app.js?v=${m.v}" data-more="app-more.js?v=${m.more.v}" defer></script>`,["app.js?v="+m.v]:b,["app-more.js?v="+m.more.v]:r,"app-parts/index.json":JSON.stringify(m),...Object.fromEntries([b,r].flatMap(split).map(p=>["app-parts/"+sha(p,16)+".js",p]))}}};
+const stored=r=>({[r.url]:r.files[r.url],[r.rest]:r.files[r.rest],"app-parts/index.json":r.files["app-parts/index.json"]});
 test("التحديث يُركَّب من النسخة المخزنة والأجزاء المتغيرة وحدها، مطابقًا للملف بايتًا ببايت",async()=>{
  const A=release(big(false)),B=release(big(true)),w=worker({net:B.files,old:stored(A)});await w.emit("install");
  const got=Buffer.from(await w.bins.get(version).get(root+B.url).arrayBuffer());a.ok(got.equals(B.files[B.url]));
@@ -72,5 +73,14 @@ test("جزء تالف أو قائمة لنسخة أخرى: يعود إلى ال�
 test("ملف لا يطابق بصمة عنوانه لا يُخزَّن ولا يستبدل نسخة عاملة",async()=>{
  const w=worker({broken:"mismatch"});await a.rejects(w.emit("install"),/startup dependency unavailable/);a.ok(!w.bins.get(version).has(root));
 });
-test("الأجزاء المنشورة تساوي app.js المنشور",()=>{const b=fs.readFileSync("app.js"),m=JSON.parse(read("app-parts/index.json"));
- a.ok(Buffer.concat(m.parts.map(p=>fs.readFileSync("app-parts/"+p[0]+".js"))).equals(b));a.ok(read("index.html").includes("app.js?v="+m.v));});
+test("تعديل في app-more.js وحده: أجزاؤه المتغيرة فقط، وapp.js لا يُنزَّل",async()=>{
+ const A=release(big(false),big(false)),B=release(big(false),big(true)),w=worker({net:B.files,old:stored(A)});await w.emit("install");
+ a.ok(Buffer.from(await w.bins.get(version).get(root+B.rest).arrayBuffer()).equals(B.files[B.rest]));
+ a.ok(!w.calls.some(u=>/\/app(-more)?\.js/.test(u)),"لا ملف كامل");a.ok(w.calls.filter(u=>/app-parts\/[0-9a-f]+\.js/.test(u)).length<=2);
+});
+test("الترقية من نسخة الملف الواحد (v643) تنزّل الملفين كاملين وتعمل",async()=>{
+ const o=big(false),m=manifest(o),B=release(big(true),MORE),w=worker({net:B.files,old:{["app.js?v="+m.v]:o,"app-parts/index.json":JSON.stringify(m)}});await w.emit("install");
+ for(const u of [B.url,B.rest])a.ok(Buffer.from(await w.bins.get(version).get(root+u).arrayBuffer()).equals(B.files[u]));
+});
+test("الأجزاء المنشورة تساوي app.js وapp-more.js المنشورين",()=>{const m=JSON.parse(read("app-parts/index.json")),h=read("index.html");
+ for(const [f,x] of [["app.js",m],["app-more.js",m.more]]){a.ok(Buffer.concat(x.parts.map(p=>fs.readFileSync("app-parts/"+p[0]+".js"))).equals(fs.readFileSync(f)),f);a.ok(h.includes(f+"?v="+x.v));}});

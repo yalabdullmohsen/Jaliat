@@ -18,5 +18,5 @@ test("«غير متاح» ليست موافقة، و«متاح» موافقة", 
     assert.equal(B.test(s), A.test(s), s);
   for (let i = 0; i < 3000; i++) { const s = "القاعه" + rnd("غير ،.ا", Math.floor(Math.random() * 12)) + " متاح"; assert.equal(B.test(s), A.test(s), s); } });
 test("لا lookbehind في الملفات المنشورة", () => {
-  const fs = require("fs"); for (const f of ["app.js", ...fs.readdirSync(".").filter(x => /^portal-.*\.js$/.test(x))])
+  const fs = require("fs"); for (const f of ["app.js", "app-more.js", ...fs.readdirSync(".").filter(x => /^portal-.*\.js$/.test(x))])
     assert.doesNotMatch(fs.readFileSync(f, "utf8"), /\(\?<[=!]/, f); });

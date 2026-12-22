@@ -9,7 +9,7 @@
 
 | الملف | ما هو |
 |---|---|
-| `src/base/index.html` + `src/modules/addNNN.js/.css` | نظام الموظفين. تُبنى إلى `index.html` و`app.js` |
+| `src/base/index.html` + `src/modules/addNNN.js/.css` | نظام الموظفين. تُبنى إلى `index.html` و`app.js` (الإقلاع) و`app-more.js` (بقية الدوال، `src/split.js`). إن فشل اختبار حدّ 250 ك.ب: `node tools/perf/cold.js` ثم rel.sh |
 | `portal.html`، `portal-*.js`، `brand/portal-clean.css`، `portal-i18n/*.json` | بوابة المنسقين والخطباء (12 لغة مترجمة). لا تُبنى |
 | `sermon.html`، `verify.html` | تأكيد الخطيب، والتحقق من التصريح |
 | `docs/migrations/` | كل تغيير في القاعدة، ملف لكل دفعة |

@@ -40,7 +40,7 @@ test("مفتاح البند وفتح موضع المعالجة", () => {
 });
 
 test("app.js مبني من المصدر ويحوي الإحاطة", () => {
-  assert.ok(rd("app.js").includes("إحاطة اليوم"));
+  assert.ok((rd("app.js") + rd("app-more.js")).includes("إحاطة اليوم"));
   assert.ok(JSON.parse(rd("src/modules/chlog_ar.json"))["v220: management radar and daily briefing on the home page"]);
 });
 
@@ -93,5 +93,5 @@ test("الترتيب بالترجيح والإحاطة تعرض الأهم لا 
 
 test("سجل التغييرات v222", () => {
   assert.ok(Object.keys(JSON.parse(rd("src/modules/chlog_ar.json"))).some(k => k.startsWith("v222:")));
-  assert.ok(rd("app.js").includes("عولجت فعليًا"));
+  assert.ok((rd("app.js") + rd("app-more.js")).includes("عولجت فعليًا"));
 });

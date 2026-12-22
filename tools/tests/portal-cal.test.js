@@ -20,7 +20,7 @@ test("إنجاز يستعمل المشترك نفسه بلا نسخة ثانية
   const a44 = rd("src/modules/add44.js"), b = rd("src/build.py"), base = rd("src/base/index.html"), a11 = rd("src/modules/add11.js");
   assert.match(a44, /const \{ AREA_XY, GOV_XY, GOV_C, areaXY \} = KWMAP;/); assert.doesNotMatch(a44, /const AREA_XY = \{/); assert.match(a44, /KWMAP\.loadMap\(lmapDraw\)/); /* v264: loadMap = Leaflet + بيانات خريطة الكويت المحلية */
   assert.match(base, /const cells = KWMAP\.monthCells\(y, m\)/); assert.match(a11, /return KWMAP\.weekStartSun\(dOf\(TODAY\), off\)/);
-  assert.match(b, /'brand', 'cal-core\.js'/); assert.match(rd("app.js"), /KWMAP/);
+  assert.match(b, /'brand', 'cal-core\.js'/); assert.match((rd("app.js") + rd("app-more.js")), /KWMAP/);
   assert.match(rd("portal.html"), /<script src="brand\/cal-core\.js\?v=\d+"><\/script><script src="portal-cal\.js\?v=\d+"><\/script>/);
   assert.equal((rd("brand/cal-core.js").match(/vendor\/leaflet@1\.9\.4\/leaflet\.(?:js|css)"/g) || []).length, 2, "Leaflet نفسها فقط (مستضافة محليًا منذ v256)");
 });

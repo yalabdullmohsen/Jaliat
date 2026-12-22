@@ -65,7 +65,7 @@ test("رسم الاتجاه SVG وإحصاءات المهمة", () => {
 });
 
 test("app.js مبني من المصدر ويحوي غرفة التحكم", () => {
-  const app = rd("app.js");
+  const app = (rd("app.js") + rd("app-more.js"));
   assert.ok(app.includes("غرفة التحكم") && app.indexOf("_healthOpen233") > app.indexOf("async function healthOpen"));
   assert.ok(JSON.parse(rd("src/modules/chlog_ar.json"))["v233: admin control room with 14-day job trends, grouped incidents, backup, integrations and table sizes"]);
 });

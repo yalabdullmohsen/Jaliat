@@ -15,14 +15,16 @@ function split(buf) {
   return out;
 }
 const manifest = buf => ({ v: sha(buf, 10), parts: split(buf).map(p => [sha(p, 16), p.length]) });
-module.exports = { split, manifest, sha };
+/* index.json: قائمة app.js، ومعها more لقائمة app-more.js */
+const index = (core, more) => ({ ...manifest(core), more: manifest(more) });
+module.exports = { split, manifest, index, sha };
 if (require.main === module) {
-  const ROOT = path.join(__dirname, ".."), DIR = path.join(ROOT, "app-parts"), buf = fs.readFileSync(path.join(ROOT, "app.js"));
-  const files = new Map(split(buf).map(p => [sha(p, 16) + ".js", p])); files.set("index.json", Buffer.from(JSON.stringify(manifest(buf))));
+  const ROOT = path.join(__dirname, ".."), DIR = path.join(ROOT, "app-parts"), bufs = ["app.js", "app-more.js"].map(f => fs.readFileSync(path.join(ROOT, f)));
+  const files = new Map(bufs.flatMap(split).map(p => [sha(p, 16) + ".js", p])); files.set("index.json", Buffer.from(JSON.stringify(index(...bufs))));
   const have = fs.existsSync(DIR) ? fs.readdirSync(DIR) : [];
   if (process.argv.includes("--check")) {
     const bad = [...files].filter(([n, b]) => !have.includes(n) || !fs.readFileSync(path.join(DIR, n)).equals(b)).map(x => x[0]).concat(have.filter(n => !files.has(n)));
-    if (bad.length) { console.error("app-parts لا يطابق app.js: شغّل node tools/app_parts.js — " + bad.slice(0, 5).join("، ")); process.exit(1); }
+    if (bad.length) { console.error("app-parts لا يطابق app.js وapp-more.js: شغّل node tools/app_parts.js — " + bad.slice(0, 5).join("، ")); process.exit(1); }
   } else {
     fs.mkdirSync(DIR, { recursive: true }); have.filter(n => !files.has(n)).forEach(n => fs.unlinkSync(path.join(DIR, n)));
     for (const [n, b] of files) if (!have.includes(n) || n === "index.json") fs.writeFileSync(path.join(DIR, n), b);

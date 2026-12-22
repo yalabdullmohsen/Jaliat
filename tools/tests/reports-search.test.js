@@ -80,6 +80,6 @@ test("الوحدة: أغلفة، جلب كامل يرفض الناقص، لا أ
 });
 
 test("app.js مبني من المصدر ويحوي الوحدة، وسطر سجل التحديثات", () => {
-  const app = rd("app.js"); assert.ok(app.includes("منشئ التقارير")); assert.ok(app.includes("sx-hl"));
+  const app = (rd("app.js") + rd("app-more.js")); assert.ok(app.includes("منشئ التقارير")); assert.ok(app.includes("sx-hl"));
   assert.ok(Object.keys(JSON.parse(rd("src/modules/chlog_ar.json"))).some(k => k.startsWith("v235:")));
 });

@@ -1,4 +1,4 @@
-const C='jaliyat-v643';
+const C='jaliyat-v644';
 const ROOT=new URL('./',self.registration.scope);
 const CORE_SDK=new URL('vendor/supabase-js@2.45.4/supabase.js',ROOT).href;
 const NOCACHE=/\/(rest|auth|storage|functions|realtime|graphql)\/v1\/|\/api\/|\.gz$|\/sw\.js$/;
@@ -15,22 +15,23 @@ const PARTS=new URL('app-parts/index.json',ROOT).href;
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const matches=async(buf,v)=>hex(await crypto.subtle.digest('SHA-256',buf)).startsWith(v);
 const asBundle=buf=>new Response(buf,{status:200,headers:{'Content-Type':'text/javascript; charset=utf-8'}});
-async function partsList(v){
- const r=await forNetwork(PARTS), m=r.ok&&await r.json();
- return m&&m.v===v&&Array.isArray(m.parts)&&m.parts.every(p=>/^[0-9a-f]{16}$/.test(p[0])&&p[1]>0)?m.parts:null;
-}
+/* القائمة المنشورة لملف app.js، وفي more قائمة app-more.js. لا تُستعمل قائمة لنسخة أخرى */
+const listed=(m,v)=>m&&m.v===v&&Array.isArray(m.parts)&&m.parts.every(p=>/^[0-9a-f]{16}$/.test(p[0])&&p[1]>0)?m.parts:null;
 async function storedParts(){
  const have=new Map();
  for(const k of (await caches.keys()).filter(k=>/^jaliyat-v\d+$/.test(k)&&k!==C)){
    const c=await caches.open(k), m=await c.match(PARTS); if(!m)continue;
-   const {v,parts}=await m.json(), r=await c.match(new URL('app.js?v='+v,ROOT).href); if(!r)continue;
-   const buf=await r.arrayBuffer(); let at=0;
-   for(const [h,n] of parts){have.set(h,buf.slice(at,at+n));at+=n;}
+   const core=await m.json();
+   for(const [name,{v,parts}] of [['app.js',core],...(core.more?[['app-more.js',core.more]]:[])]){
+     const r=await c.match(new URL(name+'?v='+v,ROOT).href); if(!r)continue;
+     const buf=await r.arrayBuffer(); let at=0;
+     for(const [h,n] of parts){have.set(h,buf.slice(at,at+n));at+=n;}
+   }
  }
  return have;
 }
-async function fromParts(parts,v){
- const have=await storedParts(), miss=parts.filter(p=>!have.has(p[0]));
+async function fromParts(parts,v,have){
+ const miss=parts.filter(p=>!have.has(p[0]));
  const size=a=>a.reduce((t,p)=>t+p[1],0);
  if(!have.size||size(miss)>size(parts)*.6)return null;
  await Promise.all(miss.map(async([h])=>{
@@ -58,13 +59,17 @@ async function installShell(){
  const shell=await page.clone().text();
  const match=shell.match(/<script[^>]*src=["'](app\.js\?v=([0-9a-f]+))["']/i);
  if(!match)throw Error('versioned app bundle absent');
- const bundle=new URL(match[1],ROOT).href, v=match[2];
- const parts=await partsList(v).catch(()=>null);
- const load=async()=>(parts&&await fromParts(parts,v).catch(()=>null))||wholeBundle(bundle,v);
- const [code,sdk]=await Promise.all([load(),caches.match(CORE_SDK).then(h=>h||forNetwork(CORE_SDK))]);
+ const rest=shell.match(/data-more=["'](app-more\.js\?v=([0-9a-f]+))["']/i);
+ if(!rest)throw Error('versioned app rest absent');
+ const list=await forNetwork(PARTS).then(r=>r.ok?r.json():null).catch(()=>null), have=await storedParts().catch(()=>new Map());
+ const load=async([,file,v],m)=>{
+   const parts=listed(m,v), url=new URL(file,ROOT).href;
+   return [url,(parts&&await fromParts(parts,v,have).catch(()=>null))||await wholeBundle(url,v)];
+ };
+ const [files,sdk]=await Promise.all([Promise.all([load(match,list),load(rest,list?.more)]),caches.match(CORE_SDK).then(h=>h||forNetwork(CORE_SDK))]);
  if(!cacheable(sdk))throw Error('startup dependency unavailable');
- await Promise.all([cache.put(bundle,asBundle(code)),cache.put(CORE_SDK,sdk)]);
- if(parts)await cache.put(PARTS,new Response(JSON.stringify({v,parts}),{headers:{'Content-Type':'application/json'}}));
+ await Promise.all([...files.map(([url,code])=>cache.put(url,asBundle(code))),cache.put(CORE_SDK,sdk)]);
+ if(listed(list,match[2])&&listed(list.more,rest[2]))await cache.put(PARTS,new Response(JSON.stringify(list),{headers:{'Content-Type':'application/json'}}));
  await cache.put(ROOT.href,page);
 }
 self.addEventListener('install',e=>e.waitUntil(installShell()));
@@ -99,7 +104,7 @@ self.addEventListener('fetch',e=>{
    // Other portals and public pages keep their own URLs; never fall back to the staff page.
    e.respondWith(fetch(q,{cache:'no-store'}).then(r=>save(q,r)).catch(()=>currentHit(q)));return;
  }
- if(u.origin===ROOT.origin&&/\/app\.js$/.test(u.pathname)&&u.searchParams.has('v')){
+ if(u.origin===ROOT.origin&&/\/app(-more)?\.js$/.test(u.pathname)&&u.searchParams.has('v')){
    // An existing tab may still refer to the previous versioned app bundle.
    e.respondWith(currentHit(q).then(h=>h||caches.match(q)).then(h=>h||fetch(q).then(r=>save(q,r))));return;
  }

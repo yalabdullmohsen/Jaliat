@@ -115,6 +115,6 @@ test("الوحدة: أغلفة على دوال الفتح والرادار، pro
   assert.doesNotMatch(js, /<style/i);
   assert.doesNotMatch(js, /sb\.(from|rpc)\(|\.insert\(|\.update\(|reward_approve|wa\.me|functions\.invoke/, "قراءة فقط: لا كتابة ولا اعتماد ولا مراسلة");
   assert.match(css, /@media \(max-width:700px\)/); assert.doesNotMatch(css, /#[0-9a-f]{3,6}\b/i, "ألوان الهوية بالمتغيرات فقط");
-  assert.ok(rd("app.js").includes("مساعد إكمال المعاملة"));
+  assert.ok((rd("app.js") + rd("app-more.js")).includes("مساعد إكمال المعاملة"));
   assert.ok(Object.keys(JSON.parse(rd("src/modules/chlog_ar.json"))).some(k => k.startsWith("v238:")));
 });

@@ -53,5 +53,5 @@ test("الواجهة: لا خطب في القسم النسائي، والبوا�
   assert.match(p, /if\(!NOFRI\(\)\)\{const sh=smHero\(\)/); // v344: بطاقة الخطبة في الرئيسية للقسم الرجالي فقط
   assert.match(p, /\.filter\(\(\[k\]\)=>k!=="serm"\|\|!NOFRI\(\)\)/);
   assert.match(rd("src/build.py"), /"add199\.js", "add200\.js"/);
-  assert.ok(rd("app.js").includes("jlFriNav"));
+  assert.ok((rd("app.js") + rd("app-more.js")).includes("jlFriNav"));
 });

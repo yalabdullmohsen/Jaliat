@@ -1,7 +1,7 @@
 /* سلامة الدمج: كل ميزة منشورة يجب أن تبقى في الإصدار المبني؛ فقد أي علامة = انحدار من دمج مسار فوق آخر */
 const test = require("node:test"), assert = require("node:assert"), fs = require("fs"), path = require("path");
 const R = p => fs.readFileSync(path.join(__dirname, "../..", p), "utf8");
-const APP = R("app.js"), SRC = R("src/app.js");
+const APP = R("app.js") + R("app-more.js"), SRC = R("src/app.js") + R("src/app-more.js");
 const MARKERS = {
   v213: ["sbAllOnce", "rhGuard"], v215: ["sermon_correction_request", "sermon_correction_decide"],
   v216: ["reward_iban_full", "bank_iban_full", "ibMask"], v217: ["reward_approve", "bank_upsert"],

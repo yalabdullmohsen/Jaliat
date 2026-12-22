@@ -23,6 +23,6 @@ test("الكشف بطاقات: add198 آخر غلاف لـvMosques وlistForm، 
   assert.match(js, /const _vMosques198 = vMosques;/);
   assert.match(js, /vMosques = function\(\)\{ return mosCards198\(_vMosques198\(\)\); \};/);
   for (const col of ["م", "المسجد", "المنطقة", "المحافظة", "الأنشطة", "المنسق", "مكافآت الخطب"]) assert.ok(js.includes(`"${col}"`), "البطاقة تقرأ عمود " + col);
-  const app = rd("app.js");
+  const app = (rd("app.js") + rd("app-more.js"));
   assert.ok(app.includes("mosCards198") && app.includes("mq-card") && app.includes("بيانات المسجد"));
 });

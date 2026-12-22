@@ -8,7 +8,7 @@ test("إنهاء الجولة: لا إدراج مباشر في notifications (ل
   const s = R("src/modules/add50.js");
   assert.doesNotMatch(s, /from\("notifications"\)\.insert/);
   assert.match(s, /sb\.rpc\("staff_tour_done", \{ p_title:TOURS\[TR\.k\]\.title \}\)/);
-  assert.match(R("app.js"), /staff_tour_done/);
+  assert.match(R("app.js") + R("app-more.js"), /staff_tour_done/);
 });
 
 test("الترحيل: pa_link() نص لا يُسند إلى coord_links، وsermon_confirm بلا sermon_confirm.fri", () => {
