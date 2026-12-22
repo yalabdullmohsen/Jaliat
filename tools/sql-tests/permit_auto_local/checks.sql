@@ -61,7 +61,27 @@ select ok((select count(*) from permit_auto where letter_id in ('L6','L7','L8','
 update acts set data=data||'{"comm":"جالية أ"}' where id='e6'; update permit_auto set updated_at=now()-interval '20 minutes' where letter_id='L14'; do $$ begin perform permit_auto_run(); end $$; select ok((select state from permit_auto where letter_id='L14')='issued','بعد إكمال النقص');
 -- كتب قديمة ومفتاح الإيقاف والعزل
 select L('L15','2600-0015','طلب درس','1محاضر أولدرس'); insert into watheqa_docs(id,no,subj,body,parent,parent_by,dept,dir,kind,doc_date) values('R15','2600-0015-02','رد','تمت الموافقة','L15','thread','com_m','in','موافقة','01/01/2026'); do $$ begin perform permit_auto_run(); end $$; select ok(not exists(select 1 from permit_auto where letter_id='L15'),'موافقة قديمة لا تُعالج');
+-- كتاب بثلاثة دروس استُثني توقيت أحدها: يصدر الاثنان، والمستثنى يحمل سببه ودليله والمطلوب، ولا يصدر له يدويًا من الموافقة نفسها
+select A('g1','محاضر الغين','m1',5,'بعد صلاة العصر','2600-0020'), A('g2','محاضر الفاء','m2',6,'بعد صلاة العشاء','2600-0020'), A('g3','محاضر القاف','m2',5,'بعد صلاة الظهر','2600-0020');
+select L('L20','2600-0020','طلب دروس','1محاضر الغيندرس دينيالاختبار الأولمنطقة أولىالفروانيةالجمعةبعد صلاة العصر2محاضر الفاءدرس دينيالاختبار الثانيمنطقة ثانيةالفروانيةالسبتبعد صلاة العشاء3محاضر القافدرس دينيالاختبار الثانيمنطقة ثانيةالفروانيةالجمعةبعد صلاة الظهر');
+select R('R20','2600-0020-02','L20','فنحيطكم علما بأنه لا مانع لديها من تجديد التصريح وفق اللوائح وميثاق المسجد مع ضرورة التنسيق مع إمام المسجد مع العلم بعدم الموافقة على توقيت درس يوم السبت القائم بعد العشاء لمخالفة التعميم.م اسم الشيخالبرنامجالمسجدالمنطقةالمحافظةاليومالوقت1محاضر الغيندرس دينيالاختبار الأولمنطقة أولىالفروانيةالجمعةبعد صلاة العصر2محاضر الفاءدرس دينيالاختبار الثانيمنطقة ثانيةالفروانيةالسبتبعد صلاة العشاء3محاضر القافدرس دينيالاختبار الثانيمنطقة ثانيةالفروانيةالجمعةبعد صلاة الظهروتفضلوا بقبول فائق الاحترام','none_verified','wqx_thread');
+do $$ begin perform permit_auto_run(); end $$;
+select ok((select string_agg(act_key||'='||state,' ' order by act_key) from permit_auto where letter_id='L20')='act:g1=issued act:g2=excluded act:g3=issued','استثناء واحد: ' || (select string_agg(act_key||'='||state||':'||reason,' ; ' order by act_key) from permit_auto where letter_id='L20'));
+select ok((select reason like '%توقيت%لمخالفة التعميم%' and detail->>'dec'='time' and detail->>'ev' like '%السبت%' and detail->>'todo' like 'اتفق%' from permit_auto where act_key='act:g2'),'سبب ودليل ومطلوب');
+select ok((select data->>'note' like 'شروط الموافقة: وفق اللوائح%إمام المسجد' and data->>'note' not like '%السبت%' from permits where act_id='g1'),'الشرط بلا الاستثناء');
+select ok((select count(*) from notes_sent where title like 'درس مستثنى%2600-0020')=1,'إشعار المستثنى مرة');
+do $$ begin insert into permits(act_id,dept,until,data) values('g2','com_m',current_date+100,'{"book":{"no":"2600-0020"}}'); raise exception 'FAIL: صدر للمستثنى يدويًا'; exception when sqlstate '22023' then null; end $$;
+-- رد لاحق عام لا يلغي الاستثناء آليًا، ولا يكرر الصادر
+select R('R21','2600-0020-03','L20','تمت الموافقة'); do $$ begin perform permit_auto_run(); end $$;
+select ok((select state='review' and reason like 'رد آخر%' from permit_auto where act_key='act:g2') and (select count(*) from permits where data->'book'->>'no'='2600-0020')=2,'رد لاحق: '||(select state||' '||reason from permit_auto where act_key='act:g2'));
+-- مرفق الرد يحمل استثناء: صفه وحده يعود للقراءة
+select A('h1','محاضر الكاف','m1',0,'بعد صلاة الفجر','2600-0022'), A('h2','محاضر اللام','m2',0,'بعد صلاة الفجر','2600-0022'); select L('L22','2600-0022','طلب دروس','1محاضر الكافدرس دينيالاختبار الأولمنطقة أولىالفروانيةالأحدبعد صلاة الفجر2محاضر اللامدرس دينيالاختبار الثانيمنطقة ثانيةالفروانيةالأحدبعد صلاة الفجر');
+select R('R22','2600-0022-02','L22','لا مانع من إقامة الدروس وفق المرفق','complete'); update watheqa_docs set att_meta='[{"path":"x"}]', att_text='كشف الدروس ما عدا مسجد الاختبار الثاني' where id='R22'; do $$ begin perform permit_auto_run(); end $$;
+select ok((select string_agg(act_key||'='||state,' ' order by act_key) from permit_auto where letter_id='L22')='act:h1=issued act:h2=review','مرفق: '||(select string_agg(act_key||'='||state||':'||reason,' ; ' order by act_key) from permit_auto where letter_id='L22'));
 update settings set value=value||'{"on":false}' where key='permit_auto'; select ok(permit_auto_run()->>'off'='true','الإيقاف');
 select ok(not has_function_privilege('authenticated','permit_auto_run()','execute') and not has_function_privilege('anon','permit_auto_decide(bigint,boolean)','execute') and not has_table_privilege('authenticated','permit_auto','update'),'الصلاحيات');
 select ok((select count(*) from health_events)=0, 'أعطال: ' || coalesce((select string_agg(message,';') from health_events),''));
 select A('z9','محاضر أخير','m2',4,'بعد صلاة العصر','2600-0009'); select L('L9','2600-0009','طلب درس','1محاضر أخيردرس دينيالاختبار الثانيمنطقة ثانيةالفروانيةالخميسبعد صلاة العصر'); create table done(x int); insert into done values(1);
+\ir phrases.sql
+select ok(count(*) filter (where e is distinct from g)=0, count(*)||' صياغة، المخالف: '||coalesce(string_agg(e||'≠'||coalesce(g,'')||' '||b,E'\n') filter (where e is distinct from g),'')) from ph_v;
+select ok(wq_scope('لا مانع عدا مسجد النور')='جزئية' and wq_scope('نعتذر عن الدرس يوم السبت') is null and wq_scope('لا مانع من الدروس ونعتذر عن الإطالة') is null,'النطاق');

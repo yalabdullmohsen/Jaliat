@@ -4,7 +4,7 @@ const WQ_VIEW = id => `https://watheqa.awqaf.gov.kw/Documents/View?id=${encodeUR
 S.wq = []; S.wqSync = null; S.permits = []; S.pAssets = {}; S.grants = [];
 /* PERF31 (طلب يوسف 2026-11-29): كل الأعمدة عدا actions (نحو 30% من الحمولة)، فهي لا تُقرأ إلا في نافذة الكتاب (wqLinksBox)
    فتُجلب عند فتحه (wqForm أدناه). عمود جديد في watheqa_docs يُضاف هنا. والإعداد يُقرأ بالتوازي بدل انتظار الكتب. */
-const WQ_COLS = "id,no,subj,body,dir,doc_date,kind,parent,parent_by,refs,links,status,approval,act_ok,signer,to_whom,sender,synced_at,last_action,action_state,created,att_meta,att_text"; /* v201: المرفقات ونصها */
+const WQ_COLS = "id,no,subj,body,dir,doc_date,kind,parent,parent_by,refs,links,status,approval,act_ok,signer,to_whom,sender,synced_at,last_action,action_state,created,att_meta,att_text,appr_scope"; /* v201: المرفقات ونصها */
 async function loadWqBase(){ const [r, s] = await Promise.all([sbAll("watheqa_docs", { select:WQ_COLS, order:[["id", false]] }), sb.from("settings").select("value").eq("key", "watheqa_sync").maybeSingle()]);
   if (!r.error) S.wq = r.data || []; S.wqSync = s.data?.value || null; }
 async function wqLoadActions(w){ if (!w || w.actions !== undefined) return false; const { data, error } = await sb.from("watheqa_docs").select("actions").eq("id", w.id).maybeSingle(); if (error) return false; w.actions = data ? data.actions : null; return true; }
@@ -45,17 +45,17 @@ const wqClean = s => String(s || "").replace(/السيد[ةه]?\s+الفاضل[�
 const wqFrom = w => (String(w.body || "").match(/(?:تهدي|يهدي)\S*\s+((?:إدارة|ادارة|مكتب)\s+[^،,.]{3,45}?)\s+(?:أطيب|اطيب|خالص)/) || [])[1] || wqClean(wqWho(w));
 const wqCommName = w => { const m = String(w.subj || "").match(/للجالي[ةه]\s+(\S+)(?:\s+(\S+ي[ةه]))?/); return m ? [m[1], m[2]].filter(Boolean).join(" ").replace(/[()]/g, "") : ""; };
 const WQ_REJ = /(عدم الموافق|نعتذر|يتعذر|تعذّر|تعذر|لا يمكن|عدم إمكان|عدم امكان|لا نوافق|غير موافق|رفض)/;
-/* الرفض الصريح («نحيطكم علمًا بعدم الموافقة على…») يغلب علامة الموافقة، فقد يُسجَّل كتاب الرد على أنه موافقة وهو رفض */
+/* الرفض الصريح («نحيطكم علمًا بعدم الموافقة على…») يغلب علامة الموافقة، إلا موافقة جزئية حكم بها الخادم (appr_scope): استثناء درس ليس رفض الكتاب */
 const WQ_EXPL = /(?:بعدم|عدم)\s+(?:ال)?موافق[ةه]/;
 const wqWhy = w => { const m = String(w.body || "").match(/عدم\s+(?:ال)?موافق[^.\n]*?(?:نظر[اً]*\s+(?:ل|إلى)\s*|وذلك\s+)([^.\n؛]{4,140})/); return m ? m[1].trim() : ""; };
-const wqRes = w => WQ_EXPL.test(w.body || "") ? "no" : w.approval ? "ok" : WQ_REJ.test(w.body || "") ? "no" : "";
+const wqRes = w => w.appr_scope && w.approval ? "ok" : WQ_EXPL.test(w.body || "") ? "no" : w.approval ? "ok" : WQ_REJ.test(w.body || "") ? "no" : "";
 function wqIndex(){ const by = new Map(); S.wq.forEach(w => w.no && by.set(wqKeyNo(w.no), w)); const reply = new Map();
   for (const w of S.wq) if (wqDir(w) === "in") for (const r of [...(w.refs || []), ...((w.body || "").match(/\d{4}-\d{4}/g) || [])]) { const o = by.get(wqKeyNo(r)); if (o && o !== w && wqDir(o) === "out" && !reply.has(o.id)) reply.set(o.id, w); }
   for (const w of S.wq) if (w.parent && !reply.has(w.parent) && wqParent(w)) reply.set(w.parent, w);
   return reply; }
-function wqStateBase(w, reply){ if (wqDir(w) === "out") { const r = reply.get(w.id); if (r) return wqRes(r) === "ok" ? ["تمت الموافقة", "ok", r] : wqRes(r) === "no" ? ["لم تتم الموافقة", "bad", r] : ["وصل الرد", "t1", r];
+function wqStateBase(w, reply){ if (wqDir(w) === "out") { const r = reply.get(w.id); if (r) return wqRes(r) === "ok" ? [r.appr_scope ? "موافقة جزئية" : "تمت الموافقة", "ok", r] : wqRes(r) === "no" ? ["لم تتم الموافقة", "bad", r] : ["وصل الرد", "t1", r];
     const d = Math.round((dOf(TODAY) - dOf(wqDate(w))) / 864e5); return [d > 0 ? `بانتظار الرد · ${arCount(d, "يوم")}` : "بانتظار الرد", d > 14 ? "warn" : "", null]; }
-  const r = wqRes(w); return r === "ok" ? ["موافقة", "ok", null] : r === "no" ? ["اعتذار", "bad", null] : [w.action_state === "لم يُتخذ إجراء" ? "بانتظار إجراء" : "", w.action_state === "لم يُتخذ إجراء" ? "warn" : "", null]; }
+  const r = wqRes(w); return r === "ok" ? [w.appr_scope ? "موافقة جزئية" : "موافقة", "ok", null] : r === "no" ? ["اعتذار", "bad", null] : [w.action_state === "لم يُتخذ إجراء" ? "بانتظار إجراء" : "", w.action_state === "لم يُتخذ إجراء" ? "warn" : "", null]; }
 /* v314: حالة العرض (القائمة وكتب القاعات) منفصلة عن wqState الذي يقرأ منه مسار الموافقات؛ add314 يبدّلها بالحكم الموحّد لنتيجة الرد */
 function wqStateView(w, reply){ return wqState(w, reply); }
 S.wqt = new Map();

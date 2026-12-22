@@ -13,3 +13,4 @@
 .fx2-au summary{cursor:pointer;font-weight:600;color:var(--muted)}.fx2-au summary .num{margin-inline-start:6px}.fx2-au[open] summary{margin-bottom:10px}
 .fx2-need{outline:2px solid var(--pal-gold-44);outline-offset:4px;border-radius:10px}
 @media (max-width:700px){.fx2-r{grid-template-columns:minmax(0,1fr)}.fx2-e{justify-self:start}}
+.pau-ev summary{cursor:pointer;color:var(--muted);font-size:12.5px;min-height:32px;display:flex;align-items:center}.pau-ev q{display:block;font-size:13.5px;line-height:1.8;padding:6px 10px;border-inline-start:3px solid var(--line);overflow-wrap:anywhere}

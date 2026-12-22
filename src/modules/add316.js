@@ -85,6 +85,8 @@ function rxItems(src){ const t = src.t, places = new Set(), acts = new Set();
   const dm = /لمده\s*\(?\s*(\d+|سته|سنه|ثلاثه|شهر|شهرين|اسبوع)\s*\)?\s*(اشهر|شهور|شهر|سنه|سنوات|ايام|يوم|اسابيع)?/.exec(t) || /(?:حتي|الي) (?:يوم )?(\d{1,2}\/\d{1,2}\/\d{4})/.exec(t);
   return { places:[...places].slice(0, 8), activities:[...acts], duration:dm ? rxQuote(src, dm.index, 40).replace(/[،,].*$/, "") : "" }; }
 
+/* رفض موصوف بدرسه (مسجد، شيخ، يوم، توقيت) بجوار موافقة: استثناء لا رفض للكتاب. القرار لكل درس في الخادم (permit_read) */
+const RX_PIN = /(?:عدم (?:ال)?موافق|لا نوافق|نعتذر عن)[^.؛\n]{0,70}(?:مسجد|الشيخ|يوم|توقيت|موعد|الدرس رقم)/;
 /* حكم نص واحد (ملاحظة أو رد أو مرفق) مع ما يُستخرج منه */
 function rxClassify(raw){ const src = rxNormMap(raw), t0 = src.t; const R = { status:null, quote:"", flags:[], conditions:[], exceptions:[], denied:[], required:[], reason:"", nos:[] };
   if (!t0) return R;
@@ -102,7 +104,8 @@ function rxClassify(raw){ const src = rxNormMap(raw), t0 = src.t; const R = { st
   const qp = () => rxQuote(src, rxSentStart(t, Math.min(...["ok", "except", "conflict", "edit"].map(k => f[k]).filter(x => x >= 0))), 200);
   if (has("cancel") && !has("cond")) { R.status = "cancelled"; R.quote = q("cancel"); R.reason = R.quote; }
   else if (neg && !ok) { R.status = has("deny") ? "not_approved" : "apology"; R.quote = q(has("deny") ? "deny" : "apology", 200); R.reason = R.quote; }
-  else if (neg && ok) { if (has("except") || has("conflict")) { R.status = "approved_partial"; R.quote = qp(); } else { R.status = "conflicting"; R.quote = q(has("deny") ? "deny" : "apology"); R.reason = "عبارة موافقة وعبارة رفض في النص نفسه"; } }
+  else if (neg && ok) { const pin = RX_PIN.exec(t); if (pin && !R.exceptions.length) R.exceptions = [rxQuote(src, pin.index, 160)];
+    if (has("except") || has("conflict") || pin) { R.status = "approved_partial"; R.quote = qp(); } else { R.status = "conflicting"; R.quote = q(has("deny") ? "deny" : "apology"); R.reason = "عبارة موافقة وعبارة رفض في النص نفسه"; } }
   else if (ok) { const exTiming = has("except") && /عدا [^.،]{0,45}(?:في وقت|بوقت|وقته|وقتها|موعده|موعدها)/.test(t0);
     if ((has("except") && !exTiming) || has("conflict") || has("edit")) { R.status = "approved_partial"; R.quote = qp(); }
     else if (has("cond") || has("more") || has("proc") || exTiming) { R.status = "approved_conditional"; R.quote = q(has("ok") ? "ok" : has("cond") ? "cond" : "proc", 200); }

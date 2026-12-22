@@ -382,3 +382,4 @@ wqx_review_evidence
 portal_live_comms
 wqx_review_outcome
 conflict_doc_no
+permit_partial_decisions

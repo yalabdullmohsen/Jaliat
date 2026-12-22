@@ -31,7 +31,8 @@ create table bookings(id uuid primary key default gen_random_uuid(), day date, d
 create table khatib_swaps(kh_id text, fri date); create table khatib_bank(cid text, name text, dept text);
 create table sermons(id serial, fri date, kh_id text, who text, name text, pid text, amount numeric, dept text);
 create table link_changes(id bigserial, at timestamptz default now(), by uuid, dept text, src text, src_id text, why text, tbl text, row_id text, label text, before jsonb, after jsonb, err text);
-create table watheqa_docs(id text primary key, no text, subj text, body text, parent text, parent_by text, dept text, dir text, kind text, doc_date text, signer text, att_meta jsonb, att_text text, synced_at timestamptz default now());
+create table watheqa_docs(id text primary key, no text, subj text, body text, parent text, parent_by text, dept text, dir text, kind text, doc_date text, signer text, att_meta jsonb, att_text text, actions text, approval boolean, synced_at timestamptz default now());
+create table wqx_raw(id bigserial, doc_id text, received_at timestamptz default now());
 create table wq_att_queue(doc_id text primary key, state text, last_error text);
 create table wqx_review(id bigserial, kind text, doc_id text, ref text, dept text, state text default 'open', created_at timestamptz default now() - interval '9 days', decided_at timestamptz, note text);
 create table wqx_extract(doc_id text, ver int, confirmed_outcome text);

@@ -15,8 +15,8 @@ const WQX_ORIGIN = "https://watheqa.awqaf.gov.kw";
 /*WQX-PURE*/
 const WQX_BOXES = [["all", "الكل"], ["in", "وارد"], ["out", "صادر"], ["internal", "داخلي"], ["awaiting", "ينتظر ردًا"], ["approvals", "موافقات"], ["refusals", "عدم موافقات"],
   ["action", "يحتاج إجراء"], ["attachments", "مرفقات"], ["overdue", "متأخرات"], ["linked", "مرتبط بالأنشطة"], ["review", "للمراجعة"]];
-const WQX_TONE = { "موافقة":"ok", "تمديد":"ok", "مشروطة":"warn", "استكمال":"warn", "تعديل":"warn", "عدم موافقة":"bad", "إلغاء":"bad", "إحالة":"", "غير حاسم":"", "طلب":"", "داخلي":"" };
-const WQX_OUTCOMES = ["موافقة", "مشروطة", "عدم موافقة", "استكمال", "تعديل", "تمديد", "إحالة", "إلغاء", "غير حاسم"];
+const WQX_TONE = { "موافقة":"ok", "موافقة جزئية":"warn", "تمديد":"ok", "مشروطة":"warn", "استكمال":"warn", "تعديل":"warn", "عدم موافقة":"bad", "إلغاء":"bad", "إحالة":"", "غير حاسم":"", "طلب":"", "داخلي":"" };
+const WQX_OUTCOMES = ["موافقة", "موافقة جزئية", "مشروطة", "عدم موافقة", "استكمال", "تعديل", "تمديد", "إحالة", "إلغاء", "غير حاسم"];
 const WQX_SRC = { subj:"الموضوع", body:"نص الكتاب", actions:"الإجراءات", att:"المرفق", structured:"بيانات وثيقة" };
 const WQX_FIELDS = [["letter_no", "رقم الكتاب"], ["letter_date", "تاريخه"], ["entity", "الجهة"], ["refs", "المراجع"], ["expires", "انتهاء الموافقة"], ["start", "البداية"],
   ["duration", "المدة"], ["mosques", "المساجد"], ["communities", "الجاليات واللغات"], ["speakers", "المحاضرون"], ["days", "الأيام"], ["times", "الأوقات"], ["dates", "تواريخ مذكورة"], ["hijri", "تواريخ هجرية"], ["conditions", "الشروط"]];
@@ -33,8 +33,8 @@ function wqxLocalRows(wq, actDocs){ const kids = new Map(), docs = new Map();
 function wqxIn(r, box, today, od){ const oc = r.confirmed || r.outcome, awaiting = r.dir === "out" && r.kind === "طلب" && !r.replies;
   switch (box) {
     case "all": return true; case "in": return r.dir === "in"; case "out": return r.dir === "out"; case "internal": return r.dir === "internal";
-    case "awaiting": return awaiting; case "approvals": return ["موافقة", "مشروطة", "تمديد"].includes(oc) || r.kind === "موافقة";
-    case "refusals": return oc === "عدم موافقة" || r.kind === "رفض"; case "action": return ["استكمال", "تعديل", "مشروطة"].includes(oc) || !!r.review || r.track === "follow";
+    case "awaiting": return awaiting; case "approvals": return ["موافقة", "موافقة جزئية", "مشروطة", "تمديد"].includes(oc) || r.kind === "موافقة";
+    case "refusals": return oc === "عدم موافقة" || r.kind === "رفض"; case "action": return ["استكمال", "تعديل", "مشروطة", "موافقة جزئية"].includes(oc) || !!r.review || r.track === "follow";
     case "attachments": return r.att > 0; case "overdue": return awaiting && !!r.d && wqxDays(r.d, today) > od; case "linked": return r.acts > 0; case "review": return !!r.review;
     default: return false; } }
 function wqxLocal(rows, box, q, today, od){ const nq = s => String(s || "").replace(/[إأآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[ًٌٍَُِّْـ]/g, "").toLowerCase();

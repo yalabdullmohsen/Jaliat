@@ -134,6 +134,7 @@ const apNoLabel = p => `كتاب الموافقة ${p.no} ${p.seen.length ? "ذ�
 /* قاعدة الحكم: ردود الإدارة على الطلب تُقرأ بالترتيب والأحدث يغلب. الرفض الذي سببه «بعد صلاة العشاء» يسقط أنشطة العشاء وحدها، والموافقة تسقط ما لم يُذكر في جدولها (apPartial). مثال: لا مانع (-02) ثم عدم موافقة بسبب دروس بعد العشاء (-03): المغرب موافَق، العشاء غير موافَق. */
 const AP_ISHA = /بعد\s*(?:صلاة\s*)?العشاء/;
 function apRuling(e, w, c){ const kids = wqKids(w).filter(x => wqDir(x) === "in").sort((a, b) => (wqDate(a) + a.no).localeCompare(wqDate(b) + b.no)); let st = null;
+  const cut = pauCut(w).find(x => x.act_id === e.id); if (cut) return { k:"no", partial:true, label:`كتاب الموافقة ${cut.reply_no}: ${cut.reason}`, r:kids.find(k => k.id === cut.reply_id) || kids[0] || w };
   for (const r of kids) { if (wqRes(r) === "no") { if (!AP_ISHA.test(r.body || "") || AP_ISHA.test(e.time || "")) st = { k:"no", r }; }
     else if (r.approval) { const p = apPartial(e, r); st = p ? { k:"no", partial:true, label:apNoLabel(p), r } : { k:"ok", r }; } }
   return st; }
