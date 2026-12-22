@@ -1,0 +1,1 @@
+-- تراجع: أعد إنشاء source_conflicts من 2026-12-22_single_source.sql ثم التعديل في نهاية permit_auto.sql
