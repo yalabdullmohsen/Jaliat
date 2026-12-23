@@ -14,7 +14,7 @@ if (SHOTS) fs.mkdirSync(SHOTS, { recursive:true });
     await ctx.addInitScript({ path:path.join(__dirname, "seed.js") }); await ctx.addInitScript({ path:path.join(__dirname, "fake.js") });
     const p = await ctx.newPage(); p.on("pageerror", e => { errs.push(`${w}: ${e.message}`); if (process.env.DBG) console.log(e.stack.slice(0, 400)); }); const T = s => p.waitForTimeout(s || 400), shot = n => SHOTS && p.screenshot({ path:path.join(SHOTS, `sg-${n}-${w}.png`) });
     p.on("console", m => process.env.DBG && console.log(m.text())); await p.goto(`${base}/index.html`); await p.waitForFunction(() => typeof S === "object" && S.me && document.querySelector("#nav .ng230"), null, { timeout:20000 }); await T(900);
-    await p.evaluate(() => { const at = "2026-12-16T09:00:00Z", RN = n => ({ k:"renew", id:n, comm:"جالية تجريبية", pk:"c:" + n, at, due:"2027-01-10", sum:{ doc:n, end:"2027-01-10" } });
+    await p.evaluate(() => { const at = "2026-12-16T09:00:00Z", RN = n => ({ k:"renew", id:n, no:+n - 900, comm:"جالية تجريبية", pk:"c:" + n, at, due:"2027-01-10", sum:{ doc:n, end:"2027-01-10" } });
       window.INBOX = [RN("1001"), RN("1002"), RN("1003"), RN("1004")]; window.FU = [{ k:"tell", of:"signup", id:"g1", who:"شيخ تجريبي", role:"شيخ", comm:"جالية تجريبية", phone:"60000000", at, dec:"approved", stage:"tell", dat:at }];
       S.canWrite = true; S.reqs = []; S.docs = window.INBOX.map(x => ({ no:x.id, comm:x.comm, date:"2026-01-01", end:x.due })); const _r = sb.rpc.bind(sb), slow = d => new Promise(r => setTimeout(() => r({ data:d, error:null }), window.SLOW || 0));
       sb.rpc = (n, a) => n === "staff_portal_inbox" ? slow(JSON.parse(JSON.stringify(window.INBOX))) : n === "staff_portal_followup" ? slow(JSON.parse(JSON.stringify(window.FU))) : n === "staff_portal_accounts" || n === "staff_portal_signups" ? slow([]) : n === "staff_portal_told" ? Promise.resolve({ data:{ ok:true }, error:null }) : _r(n, a);
@@ -22,6 +22,7 @@ if (SHOTS) fs.mkdirSync(SHOTS, { recursive:true });
     const st = () => p.evaluate(() => ({ n:+document.querySelector('[data-pft="open"] .num').textContent, tab:document.querySelector('[data-pvt="inbox"]').innerText, nav:document.querySelector('#nav [data-nav="portal"] .nb')?.textContent || "", rows:document.querySelectorAll("#view .pin-r").length + document.querySelectorAll("#view .pf-c").length, t:document.querySelector("#view").innerText }));
     let s = await st(); ok(s.n === 2 && s.rows === 2 && /2/.test(s.tab), `${w}: العدد يطابق القائمة ${JSON.stringify({ ...s, t:"" })}`);
     ok(await p.evaluate(() => { const r = document.querySelector("#view .pin-r"); return !!r.querySelector("[data-rrm]") && !!r.querySelector("[data-rndel]") && !!r.querySelector("[data-rn2no]") && /لا يرغب بالتجديد/.test(r.innerText); }), `${w}: أزرار التجديد الأربعة`);
+    ok(/رقم الطلب ط-104/.test(await p.locator("#view .pin-r .pin-no").first().innerText()), `${w}: رقم الطلب ظاهر`); if (SHOTS) await p.locator("#view .pin-list").screenshot({ path:path.join(SHOTS, `pin-${w}.png`) });
     /* المزامنة الدورية لا تعيد ما أُكّد */
     await p.evaluate(() => paLoad().then(() => render())); s = await st(); ok(s.n === 2 && s.rows === 2, `${w}: بعد المزامنة ${s.n}/${s.rows}`);
     /* «تم الإبلاغ» يختفي فورًا والخادم بطيء */

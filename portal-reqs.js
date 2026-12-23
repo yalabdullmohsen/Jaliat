@@ -54,7 +54,7 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
   function row(x) {
     if (x.k === "request") return reqRow(x.q);
     const t = PR_.title(x), p = PR_.pill(x), extra = (t[2] || []).map(v => e(_t(v))).join(" · ");
-    const inner = '<div class="row"><div class="tx"><b>' + tx(t) + (extra ? ' · <bdi>' + extra + '</bdi>' : "") + '</b><span class="sub">' + fd(String(x.at).slice(0, 10)) + '</span>' +
+    const inner = '<div class="row"><div class="tx"><b>' + tx(t) + (extra ? ' · <bdi>' + extra + '</bdi>' : "") + '</b><span class="sub">' + (x.rno ? _t("رقم الطلب {0}", rqn(x.rno)) + ' · ' : "") + fd(String(x.at).slice(0, 10)) + '</span>' +
       (x.reason ? '<div class="rep"><b>' + _t("ردّ القسم") + '</b>' + e(x.reason) + '</div>' : "") + '</div><span class="pill ' + p[2] + '">' + tx(p) + '</span></div>';
     if (x.k === "renew") return '<button type="button" class="rowb" data-rt="renew/' + e(String(x.id)) + '">' + inner + '</button>';
     return x.k === "profile" ? '<button type="button" class="rowb" data-tab="me">' + inner + '</button>' : inner; }

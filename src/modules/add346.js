@@ -28,7 +28,7 @@ function sent346Body(){ return sent346Reqs() + sent346Renew(); }
 function sent346Renew(){ const L = sent346();
   if (!L.length) return (S.reqs || []).some(SENT346_REQ) ? "" : `<div class="empty">لا توجد معاملات مؤكدة بعد. عند «تم الاستلام» أو «تم تأكيد الطلب» تنتقل المعاملة إلى هنا ويرى المنسق «جارٍ عمل اللازم».</div>`;
   return sent346Table("طلبات التجديد المؤكدة", `${SENT346_STAFF}. يراها المنسق: ${SENT346_COORD}`, L.map(([k, m], i) => { const doc = k.startsWith("doc:") ? k.slice(4) : "", r = k.startsWith("req:") ? (S.reqs || []).find(x => x.id === k.slice(4)) : null, c = sent443Cell(k, r);
-    return sent346Row(i, m.comm || r?.data?.comm, doc ? `تجديد الموافقة <bdi dir="ltr">${esc(doc)}</bdi>` : r ? `طلب ${esc(r.data?.kind || "")} <span class="num">ط-${esc(r.no ?? "")}</span>` : "طلب تجديد", [], null, c.cell, m,
+    return sent346Row(i, m.comm || r?.data?.comm, doc ? `تجديد الموافقة <bdi dir="ltr">${esc(doc)}</bdi>${S.renewAns.get(doc)?.no ? ` <span class="num">ط-${esc(S.renewAns.get(doc).no)}</span>` : ""}` : r ? `طلب ${esc(r.data?.kind || "")} <span class="num">ط-${esc(r.no ?? "")}</span>` : "طلب تجديد", [], null, c.cell, m,
       c.act + (S.canWrite ? `<button type="button" class="btn" data-sent346back="${esc(k)}">إرجاع</button>` : "")); })); }
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-sent346back]"); if (!t) return; ev.preventDefault();
   if (!t.dataset.armed) { t.dataset.armed = "1"; t.textContent = "اضغط مرة ثانية"; setTimeout(() => { if (t.isConnected && !t.disabled) { delete t.dataset.armed; t.textContent = "إرجاع"; } }, 4000); return; }
