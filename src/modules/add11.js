@@ -192,7 +192,7 @@ function loadScript(src, again){ if (/^vendor\//.test(src)) src = vendorUrl(src)
 async function pdfText(file){
   await loadScript("vendor/pdfjs-dist@3.11.174/pdf.min.js");
   pdfjsLib.GlobalWorkerOptions.workerSrc = vendorUrl("vendor/pdfjs-dist@3.11.174/pdf.worker.min.js");
-  const doc = await pdfjsLib.getDocument({ data:await file.arrayBuffer() }).promise; let txt = ""; const pages = [];
+  const doc = await pdfjsLib.getDocument({ data:await file.arrayBuffer(), isEvalSupported:false }).promise; let txt = ""; const pages = [];
   for (let i = 1; i <= Math.min(doc.numPages, 6); i++) { const pg = await doc.getPage(i); const tc = await pg.getTextContent(); txt += tc.items.map(x => x.str).join(" ") + "\n";
     if (tc.items.length < 10) { const vp = pg.getViewport({ scale:2 }); const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height; await pg.render({ canvasContext:c.getContext("2d"), viewport:vp }).promise; pages.push(c); } }
   return { txt, pages };

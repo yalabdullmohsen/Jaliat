@@ -43,3 +43,10 @@ test("جدول تصنيف الدوال الـ242 كامل، وكل غلاف مف
   assert.equal(wrap.length, 26); for (const r of wrap) assert.ok(r[4].length > 5, r[0] + ": ملاحظة الفحص");
   assert.ok(rows.every(r => r[5] === "نعم"), "كل دالة بـsearch_path مثبت");
 });
+
+test("v673: pdf.js بلا eval في كل استدعاء، وحد الدخول لكل اتصال، والتسجيل عالي الجودة", () => {
+  for (const f of fs.readdirSync(path.join(ROOT, "src/modules")).filter(f => f.endsWith(".js")))
+    for (const m of rd("src/modules/" + f).matchAll(/getDocument\(\{[^}]*\}/g)) assert.match(m[0], /isEvalSupported:false/, f);
+  assert.match(rd("docs/migrations/2026-12-23_sec_portal.sql"), /l\.src = ip and not l\.ok/);
+  assert.match(rd("portal.html"), /REC_BPS=64000/);
+});

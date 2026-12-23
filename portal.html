@@ -276,7 +276,7 @@ return t=>String(t).replace(re,(all,pre,num,w,adj,off,str)=>{const[s,two,pl,fem]
 /* JL-ARN-END */
 function _t(s,...a){s=String(s??"");if(!a.length&&s.startsWith("موافقتك سارية حتى")){const m=/^موافقتك سارية حتى (\S+)\. يفتح التجديد في ([\d/]+)/.exec(s);if(m)return _t(RN_WHY,m[1],m[2])}let r=(LG!=="ar"&&DICT[s])||s;a.forEach((v,i)=>{r=r.split("{"+i+"}").join(v)});return LG==="ar"&&a.length?ARN(r):r}
 const SEP=()=>LGI()[3]?"، ":", ";
-async function langLoad(c){if(c==="ar"){DICT={};return true}try{const r=await fetch("portal-i18n/"+c+".json?v=72");if(!r.ok)throw 0;DICT=await r.json();return true}catch(_){DICT={};return false}}
+async function langLoad(c){if(c==="ar"){DICT={};return true}try{const r=await fetch("portal-i18n/"+c+".json?v=73");if(!r.ok)throw 0;DICT=await r.json();return true}catch(_){DICT={};return false}}
 function langApply(){const L=LGI(),h=document.documentElement;h.lang=L[0];h.dir=L[3]?"rtl":"ltr";const bt=document.querySelector(".bar-t b");if(bt)bt.textContent=_t("بوابة إنجاز");document.title=_t("بوابة إنجاز")+" · "+_t("قسم الجاليات");const lb=$("lgb");if(lb){let n=lb.querySelector("span");if(!n){n=document.createElement("span");n.setAttribute("data-notr","");lb.appendChild(n)}n.textContent=L[1];lb.classList.add("named")}if(!S_){const cm=$("cm");if(cm)cm.textContent=_t("قسم الجاليات ورعاية المهتدين وطلبة البعوث")}}
 async function langInit(){const c=LS.g("lang");if(c&&c!=="ar"&&UI_LANGS.some(x=>x[0]===c)){if(await langLoad(c))LG=c}langApply();trObserve()}
 async function setLang(c){const sh0=$("lg-sh");if(sh0)sh0.remove();if(c===LG)return;document.body.style.cursor="progress";const ok=await langLoad(c);LG=ok?c:"ar";LS.s("lang",LG==="ar"?"":LG);document.body.style.cursor="";langApply();if(S_&&I){draw()}else if(S_){}else login()}
@@ -702,7 +702,7 @@ addEventListener("online",()=>{syncQ()});document.addEventListener("visibilitych
 const arm2=(a,txt)=>{if(a.dataset.armed)return true;a.dataset.armed="1";const o=a.textContent;a.textContent=txt;setTimeout(()=>{if(a.isConnected){delete a.dataset.armed;a.textContent=o}},4000);return false};
 document.addEventListener("click",ev=>{const a=ev.target.closest("[data-reccancel]");if(!a||!REC||!REC.on)return;ev.stopPropagation();if(!arm2(a,_t("اضغط مرة ثانية للإلغاء")))return;REC.cancel=true;REC.mr.stop()},true);
 document.addEventListener("click",ev=>{const a=ev.target.closest("[data-qsync],[data-qdel]");if(!a)return;if(a.dataset.qdel&&!arm2(a,_t("اضغط مرة ثانية للحذف")))return;if(a.dataset.qdel){QD.del(a.dataset.qdel).then(qLoad).then(()=>{const y=scrollY;draw();scrollTo(0,y)})}else{Promise.all(QL.map(x=>{delete x.bad;delete x.hold;return QD.put(x)})).then(syncQ)}},true);
-const REC_MAX=3600,REC_BPS=32000;let WL=null; /* 32 ك.ب/ث صوت أحادي: يكفي للكلام، والخطبة نحو نصف حجمها السابق (كانت 64) */
+const REC_MAX=3600,REC_BPS=64000;let WL=null; /* جودة عالية من البداية: ميكروفونات جوالات الخطباء ضعيفة (أمر يوسف 23/12/2026) */
 async function wakeOn(){try{if("wakeLock" in navigator){WL=await navigator.wakeLock.request("screen");WL.addEventListener("release",()=>{WL=null})}}catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ }}
 function wakeOff(){try{WL&&WL.release()}catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ }WL=null}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&REC&&REC.on&&!WL)wakeOn()});
