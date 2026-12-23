@@ -51,16 +51,14 @@ jobs:
     # (tools/e2e/ci-smoke.e2e.js). يفشل عند أي خطأ JavaScript أو شاشة ترمي أو فارغة أو طلب خارجي. الزمن المعتاد: دقيقة للتثبيت ودقيقة للفحص.
     # أطلس الشاشات (QA-04) محليًا: ATLAS=/tmp/atlas node tools/e2e/ci-smoke.e2e.js
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
       - name: تثبيت Playwright بإصدار ثابت (1.63.0) ومتصفح Chromium واعتمادياته
-        run: |
-          npm install --prefix /tmp/pw --no-save --no-audit --no-fund playwright@1.63.0
-          cd /tmp/pw && for i in 1 2 3; do timeout 120 npx --no-install playwright install --with-deps chromium && exit 0; echo "علق التحميل، محاولة $i"; done; exit 1   # تحميل المتصفح علق مرة 10 دقائق (23/12/2026)
+        run: bash tools/ci-browser.sh chromium
       - name: كل الشاشات في متصفح حقيقي (1440 و390)
         env:
           PW: /tmp/pw/node_modules/playwright
@@ -80,13 +78,11 @@ jobs:
   webkit:
     # محرك سفاري: أغلب المنسقين والموظفين على آيفون، والفتح يُجرَّب عليه أيضًا (v681، 23/12/2026)
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: WebKit
-        run: |
-          npm install --prefix /tmp/pw --no-save --no-audit --no-fund playwright@1.63.0
-          cd /tmp/pw && for i in 1 2 3; do timeout 200 npx --no-install playwright install --with-deps webkit && exit 0; echo "علق التحميل، محاولة $i"; done; exit 1
+        run: bash tools/ci-browser.sh webkit
       - name: الفتح لا يعلق في محرك سفاري
         env:
           PW: /tmp/pw/node_modules/playwright
