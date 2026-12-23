@@ -69,6 +69,7 @@ jobs:
           ATLAS=/tmp/atlas node tools/e2e/ci-smoke.e2e.js
           node tools/e2e/ci-smoke-negative.e2e.js
           node tools/e2e/role-matrix.e2e.js
+          node tools/e2e/boot-hang.e2e.js   # v681: لا تُنشر نسخة يعلق فتحها، أو لا يصل إصلاحها لجهاز عالق
       - name: أطلس الشاشات الحقيقي (بيانات اصطناعية)
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

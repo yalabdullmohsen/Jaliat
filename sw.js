@@ -1,4 +1,4 @@
-const C='jaliyat-v680';
+const C='jaliyat-v681';
 const ROOT=new URL('./',self.registration.scope);
 const CORE_SDK=new URL('vendor/supabase-js@2.45.4/supabase.js',ROOT).href;
 const NOCACHE=/\/(rest|auth|storage|functions|realtime|graphql)\/v1\/|\/api\/|\.gz$|\/sw\.js$/;
@@ -72,7 +72,9 @@ async function installShell(){
  if(listed(list,match[2])&&listed(list.more,rest[2]))await cache.put(PARTS,new Response(JSON.stringify(list),{headers:{'Content-Type':'application/json'}}));
  await cache.put(ROOT.href,page);
 }
-self.addEventListener('install',e=>e.waitUntil(installShell()));
+/* v681: النسخة المكتملة تتفعّل وحدها. كانت تنتظر زرًا داخل النظام، فمن علق عنده الفتح لا يصله إصلاحه أبدًا (جوال يوسف 23/12/2026).
+   الصفحات المفتوحة لا تُعاد: تبقى نسختها السابقة في الجهاز، ويظهر لها شريط التحديث كالمعتاد (add17) */
+self.addEventListener('install',e=>e.waitUntil(installShell().then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  // Keep one previous app cache for open pages using the older versioned bundle.
  const keys=(await caches.keys()).filter(k=>/^jaliyat-v\d+$/.test(k)&&k!==C)

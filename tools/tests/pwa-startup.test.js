@@ -24,7 +24,7 @@ function worker({broken=false,net={},old={}}={}){
  return {emit,nav,bins,calls,deleted,count:()=>({claims,skips})};
 }
 test("إقلاع التطبيق من نسخة كاملة، ولا يحل أي مسار عام محل شاشة الموظف",async()=>{
- const w=worker();await w.emit("install");a.equal(w.count().skips,0);
+ const w=worker();await w.emit("install");a.equal(w.count().skips,1,"النسخة المكتملة تتفعّل وحدها: من علق عنده الفتح لا يصل إلى زر التحديث (23/12/2026)");
  a.ok(w.bins.get(version).has(root+"app.js?v="+AV));
  a.ok(w.bins.get(version).has(root+"app-more.js?v="+MV),"البقية مخزنة فتعمل دون اتصال");
  a.ok(w.bins.get(version).has(root+"vendor/supabase-js@2.45.4/supabase.js"));
@@ -38,13 +38,13 @@ test("إقلاع التطبيق من نسخة كاملة، ولا يحل أي م
  a.deepEqual(w.deleted,[older]); a.ok(w.bins.has("unrelated-app"));
  a.equal(w.count().claims,1);
  await w.emit("message",{data:{type:"ACTIVATE_APP_UPDATE"},source:{url:root+"about/"}});
- a.equal(w.count().skips,0);
- await w.emit("message",{data:{type:"ACTIVATE_APP_UPDATE"},source:{url:root}});
  a.equal(w.count().skips,1);
+ await w.emit("message",{data:{type:"ACTIVATE_APP_UPDATE"},source:{url:root}});
+ a.equal(w.count().skips,2);
 });
 test("ملف تشغيل ناقص لا يفعّل نسخة معطلة، ومكتبة الإقلاع تطابق بصمة الحماية",async()=>{
  const w=worker({broken:true});
- await a.rejects(w.emit("install"),/startup dependency unavailable/);
+ await a.rejects(w.emit("install"),/startup dependency unavailable/);a.equal(w.count().skips,0);
  a.ok(!w.bins.get(version).has(root));
  a.equal(crypto.createHash("sha384").update(fs.readFileSync("vendor/supabase-js@2.45.4/supabase.js")).digest("base64"),"0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o");
 });

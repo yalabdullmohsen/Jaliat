@@ -85,3 +85,6 @@ function wqCaseTimes(L){ const N = [...new Set(L.map(t => t.c?.p).filter(p => p 
 /* نافذة تسجيل الموافقة: الفحص نفسه، والتحديثات المقترحة على الدروس المسجّلة بعلامة يملكها الموظف */
 const wcFixBox = C => (C.chk.some(x => x.s !== "ok") ? `<div class="rq-sec"><b>فحص الإجراءات</b>` + wcChecks(C) + `</div>` : "") + (C.fixes.length ? `<div class="rq-sec"><b>تحديث الدروس المسجّلة حسب الكتاب</b>${C.fixes.map((f, i) => `<label class="ap-a"><input type="checkbox" data-apfix="${i}" checked><span>${esc(f.label)}</span></label>`).join("")}</div>` : "");
 async function wcFixApply(C){ let n = 0; for (const x of document.querySelectorAll("[data-apfix]:checked")) { const f = C.fixes[+x.dataset.apfix], a = f && S.acts.get(f.id); if (!a) continue; const v = { ...a, ...f.patch }; await T.put("acts", f.id, v); S.acts.set(f.id, v); n++; } if (n) derive(); return n; }
+/* v681: فتح تعثّر ثم نجح: يُسجَّل أين توقف، فيُعرف السبب دون انتظار بلاغ (src/base/index.html: bootNote) */
+hookOn("boot9", () => { let b = null; try { b = JSON.parse(localStorage.getItem("boot-stuck") || "null"); localStorage.removeItem("boot-stuck"); } catch (_) { return; }
+  if (b && Date.now() - b.at < 7 * 864e5) ceLog(`[boot-stuck] ${b.step} sw=${b.sw} online=${b.online}`); if (authLock.stuck) ceLog("[boot-stuck] auth lock"); }, "add450:bootStuck");
