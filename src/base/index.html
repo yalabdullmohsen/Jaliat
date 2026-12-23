@@ -349,7 +349,8 @@ addEventListener("error",function(e){if(e.target&&e.target.dataset&&e.target.dat
    ومن لم يبدأ app.js عنده خلال 8 ثوانٍ وله نسخة مخزنة يُطلب ملفه ثانية بعنوان جديد، ومن لم يُفتح خلال 14 ثانية تُمسح النسخة المخزنة (لا الجلسة) ويُفتح من جديد مرة واحدة تلقائيًا، ثم رسالة بزر يزيل عامل الخلفية أيضًا (آخر حل، لأنه يوقف إشعارات الجهاز حتى تُفعّل). بلا اتصال لا يُمسح شيء.
    والخطوة التي توقف عندها تُحفظ في boot-stuck، وتُرسل بعد أول فتح ناجح (add450) */
 (function(){var K="boot-retry",bootUp=function(){return !document.getElementById("splash")},bootTry=function(v){try{if(v===undefined)return sessionStorage.getItem(K);if(v)sessionStorage.setItem(K,v);else sessionStorage.removeItem(K)}catch(_){return "1"}};
- function bootNote(){try{localStorage.setItem("boot-stuck",JSON.stringify({at:Date.now(),step:typeof $D==="undefined"?"app.js":$D!==1?"app-more.js":typeof authLock!=="undefined"&&authLock.stuck?"session after lock":"session",sw:!!(navigator.serviceWorker&&navigator.serviceWorker.controller),online:navigator.onLine}))}catch(_){/* تخزين غير متاح: لا يمنع الإصلاح */}}
+ function bootStep(){return typeof $D==="undefined"?"app.js":$D!==1?"app-more.js":typeof authLock!=="undefined"&&authLock.stuck?"session after lock":"session"}
+ function bootNote(){try{localStorage.setItem("boot-stuck",JSON.stringify({at:Date.now(),step:bootStep(),sw:!!(navigator.serviceWorker&&navigator.serviceWorker.controller),online:navigator.onLine}))}catch(_){/* تخزين غير متاح: لا يمنع الإصلاح */}}
  function bootFresh(all){var bootGone=0,bootGo=function(){if(!bootGone++)location.reload()};setTimeout(bootGo,3000);try{Promise.all([self.caches?caches.keys().then(function(k){return Promise.all(k.filter(function(x){return /^jaliyat-v/.test(x)}).map(function(x){return caches.delete(x)}))}):0,all&&navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}):0]).then(bootGo,bootGo)}catch(_){bootGo()}}
  /* ملفا التشغيل بعنوان جديد في الصفحة نفسها: سفاري يعيد استعمال النسخة المعطوبة من ذاكرته حتى بعد إعادة الصفحة (اختبار WebKit) */
  function bootAgain(){var sdk=document.querySelector('script[src*="supabase-js"]'),app=document.querySelector("script[data-more]"),bootPut=function(o,next){var x=document.createElement("script");for(var i=0;i<o.attributes.length;i++){var y=o.attributes[i];if(y.name!=="src"&&y.name!=="defer")x.setAttribute(y.name,y.value)}var u=o.getAttribute("src");x.src=u+(u.indexOf("?")<0?"?":"&")+"r="+Date.now();if(next)x.onload=next;document.body.appendChild(x)};
@@ -358,16 +359,18 @@ addEventListener("error",function(e){if(e.target&&e.target.dataset&&e.target.dat
  function bootCheck(early){if(bootUp()){bootTry("");return}if(document.hidden){document.addEventListener("visibilitychange",function bootSeen(){if(document.hidden)return;document.removeEventListener("visibilitychange",bootSeen);setTimeout(bootCheck,6000)});return}
   if(document.getElementById("startup-asset-error"))return;
   if(early===true){if(typeof $D==="undefined"&&(bootTry()||navigator.serviceWorker&&navigator.serviceWorker.controller)){bootNote();bootAgain()}return}
+  /* v687: الملفات كلها وصلت والمتوقف خادم البيانات: المسح والإعادة لا يفيدان */
+  if(typeof $D!=="undefined"&&$D===1&&typeof bootWait==="function"){bootWait();return}
   if(bootHeal())return;
-  showStartupAssetError("يتأخر فتح إنجاز على هذا الجهاز. اضغط «إعادة المحاولة» لفتحه من جديد، وتبقى جلسة الدخول كما هي.",function(){bootFresh(true)});
+  showStartupAssetError("يتأخر فتح إنجاز على هذا الجهاز. اضغط «إعادة المحاولة» لفتحه من جديد، وتبقى جلسة الدخول كما هي. رمز التوقف: "+bootStep(),function(){bootFresh(true)});
   var t=setInterval(function(){if(!bootUp())return;clearInterval(t);bootTry("");var x=document.getElementById("startup-asset-error");if(x)x.remove()},500)}
  addEventListener("pageshow",function(e){if(e.persisted&&!bootUp())location.reload()});setTimeout(function(){bootCheck(true)},8000);setTimeout(bootCheck,14000)})();
 function showStartupAssetError(message,retry){ try {
  if(document.getElementById("startup-asset-error"))return;
  const d=document.createElement("div"); d.id="startup-asset-error";d.setAttribute("role","alert");
- d.style.cssText="position:fixed;inset:0;z-index:99999;display:grid;align-content:center;justify-items:center;gap:12px;background:#f5f4f0;color:#1e3a31;padding:22px;text-align:center";
+ d.style.cssText="position:fixed;inset:0;z-index:99999;display:grid;align-content:center;justify-items:center;gap:16px;background:#f5f4f0;color:#1e3a31;padding:24px;text-align:center;line-height:1.8";
  const p=document.createElement("p");p.textContent=typeof message==="string"?message:"تعذّر تحميل ملفات إنجاز. تأكد من الاتصال ثم جرّب مجددًا.";
- const b=document.createElement("button");b.type="button";b.textContent="إعادة المحاولة";b.addEventListener("click",()=>{if(typeof retry==="function"){d.remove();retry();}else location.reload();});
+ const b=document.createElement("button");b.type="button";b.textContent="إعادة المحاولة";b.style.cssText="min-height:48px;padding:0 28px;border:0;border-radius:14px;background:#1e5b47;color:#fff;font:inherit;font-weight:700";b.addEventListener("click",()=>{if(typeof retry==="function"){d.remove();retry();}else location.reload();});
  d.append(p,b);document.body.appendChild(d);
  }catch(_){ /* the early overlay itself is best effort; never reload in a loop */ } }
 </script>
@@ -406,6 +409,25 @@ const authLock = async (name, ms, fn) => { const L = navigator.locks; if (!L?.re
   try { return await L.request(name, { signal:c.signal }, () => { got = true; clearTimeout(t); return fn(); }); }
   catch (e) { if (!got) { authLock.stuck = true; return fn(); } throw e; } finally { clearTimeout(t); } };
 const authFetch = (url, o = {}) => { if (o.signal || !/\/auth\/v1\//.test(String(url?.url || url))) return fetch(url, o); const c = new AbortController(), t = setTimeout(() => c.abort(), 12000); return fetch(url, { ...o, signal:c.signal }).finally(() => clearTimeout(t)); };
+/* v687 (جوال يوسف 23/12/2026، ترحيل iCloud الخاص): الملفات تصل وخادم البيانات لا يرد ولا يرفض. تظهر رسالة بالسبب ونتيجة الفحص، ويُعاد الفحص كل 4 ثوانٍ، ويُفتح النظام وحده فور الرد */
+const bootPing = async u => { const c = new AbortController(), t = setTimeout(() => c.abort(), 6000), at = performance.now(); try { await fetch(u, { cache:"no-store", signal:c.signal, headers:u.startsWith(SB_URL) ? { apikey:SB_KEY } : {} }); return Math.round(performance.now() - at); } catch (_) { return 0; } finally { clearTimeout(t); } };
+function bootWait(retry){
+  const splashOn = () => document.getElementById("splash"); if (!splashOn() || document.getElementById("startup-asset-error")) return;
+  const again = retry || (() => location.reload());
+  showStartupAssetError("خادم البيانات لا يرد على هذا الجهاز الآن. ملفات إنجاز سليمة وجلستك محفوظة، ويُفتح النظام وحده فور عودة الرد.", again);
+  const box = document.getElementById("startup-asset-error"), line = document.createElement("small"); if (!box) return;
+  if (/iPhone|iPad|Macintosh/.test(navigator.userAgent)) { const tip = document.createElement("p"); tip.textContent = "إن طال الانتظار في سفاري: افتح قائمة الصفحة بجانب العنوان واختر «إظهار عنوان IP»، أو بدّل بين الواي فاي وبيانات الجوال."; box.append(tip); }
+  line.style.direction = "rtl"; line.textContent = "جارٍ فحص الاتصال…"; box.append(line);
+  (async () => { while (box.isConnected) {
+    if (!splashOn()) { box.remove(); return; }
+    const [site, data] = await Promise.all([bootPing("/sw.js?t=" + Date.now()), bootPing(SB_URL + "/auth/v1/health")]), said = ms => ms ? `يرد (${(ms / 1000).toFixed(1)} ث)` : "لا يرد";
+    try { localStorage.setItem("boot-stuck", JSON.stringify({ at:Date.now(), step:`server site=${site} data=${data}`, sw:!!navigator.serviceWorker?.controller, online:navigator.onLine })); } catch (_) { /* تخزين غير متاح */ }
+    if (!box.isConnected) return; if (data) { box.remove(); if (splashOn()) again(); return; }
+    line.textContent = `نتيجة الفحص: الموقع ${said(site)}، وخادم البيانات ${said(data)}`; await new Promise(ok => setTimeout(ok, 4000));
+  } })();
+}
+/* الجلسة المحفوظة لمن له ملف محفوظ على الجهاز: يبدأ بها إن تأخر تجديدها، والخادم يتحقق عند وصوله (من انتهت جلسته يُخرَج) */
+const bootKept = () => { try { const a = JSON.parse(localStorage.getItem("jaliyat-auth") || "null"); return a?.refresh_token && a.user?.id && lcRead(a.user.id)?.prof?.active ? a : null; } catch (_) { return null; } };
 const within = (p, ms) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error("انتهت المهلة")), ms); })]).finally(() => clearTimeout(t)); };
 const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: "jaliyat-auth", lock: authLock }, global: { fetch: authFetch } });
 const T = {
@@ -1097,12 +1119,11 @@ let startupAuthWatch=false;
     void Promise.resolve(typeof $P==="undefined"||$P).then(()=>sb.auth.onAuthStateChange((ev)=>{if(ev==="SIGNED_OUT")showLogin(S.me?"انتهت الجلسة، سجّل الدخول من جديد":"");}));
   }
   try{
-    const {data,error}=await within(sb.auth.getSession(),15000);
+    const asked=within(sb.auth.getSession(),11000), kept=bootKept();
+    const {data,error}=await(kept?Promise.race([asked,new Promise(ok=>setTimeout(()=>ok({data:{session:kept}}),4000))]):asked);
     if(error)throw error;
     if(data?.session) await start(data.session); else showLogin();
-  }catch(_){
-    showStartupAssetError("تعذّر فتح إنجاز بسبب الاتصال. جرّب مجددًا دون فقد جلسة الدخول.",()=>void boot());
-  }
+  }catch(_){ bootWait(()=>void boot()); }
 })();
 
 </script>

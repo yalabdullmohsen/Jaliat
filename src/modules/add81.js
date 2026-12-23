@@ -244,12 +244,13 @@ const _start81 = start;
 start = async function(session){
   /* D-01: بقية الكود (app-more.js) تصل قبل أي بيانات، فلا يتوقف الإقلاع على دالة لم تصل */
   if(typeof $P!=="undefined"&&!await $P){showStartupAssetError(void 0,()=>location.reload());return;}
-  const ask=()=>within(sb.from("profiles").select("*").eq("id",session.user.id).maybeSingle(),15000).catch(error=>({error}));
+  const ask=()=>within(sb.from("profiles").select("*").eq("id",session.user.id).maybeSingle(),11000).catch(error=>({error,late:true}));
   /* v672: من له ملف محفوظ على جهازه يبدأ به فورًا، ويُتحقق منه في الخلفية: الموقوف يُخرَج، ومن تغيّر دوره أو قسمه يُعاد فتح النظام له. الصلاحيات الفعلية في الخادم (RLS) */
   const old=lcRead(session.user.id)?.prof, sc=old?.active&&old.id===session.user.id?{data:old}:await ask();
   if(sc.data===old&&old)void ask().then(async r=>{if(r.error)return;const n=r.data;if(!n||!n.active){await sb.auth.signOut();showLogin("هذا الحساب موقوف أو غير مفعّل. راجع مدير النظام.");return;}
     if(["role","dept","view_dept","can_permit"].some(k=>(n[k]??null)!==(old[k]??null))){LCM.prof=n;LCM.snap=null;lcWrite();location.reload();return;}S.me=Object.assign(S.me||{},n);});
   const prof=sc.data;
+  if(sc.late){bootWait(()=>void start(session));return;}
   if(sc.error){showStartupAssetError("تعذّر التحقق من الحساب. تأكد من الاتصال ثم جرّب مجددًا.",()=>void start(session));return;}
   const d=prof?.dept||DP_LEGACY;
   if (!prof || !prof.active || dpJL(d) || d === "all" || d === "ctl_com") { await _start81(session,sc); dpMountNav(); if (S.me) { dpLoad(); if (d === "all") { const bs = $(".brand span"); if (bs) bs.textContent = "إدارة العلاقات الخارجية"; } } return; }

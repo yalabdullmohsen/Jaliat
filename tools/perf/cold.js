@@ -39,6 +39,9 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
   /* بداية الدالة عند المتصفح قد تسبق بداية العقدة (اسم طريقة أو async)، والنهاية واحدة */
   const hot = new Set(), cold = new Set();
   for (const f of candidates(code)) if (f.node.end - f.node.start >= MIN) { if ([...(ran.get(f.node.end) || [])].some(s => s <= f.node.start && s >= f.node.start - 60)) hot.add(f.key); else if (f.ok) cold.add(f.key); }
+  /* v687: دوال الفتح تعمل قبل وصول app-more.js، ومكتبة الدخول الحقيقية (لا الاصطناعية هنا) تطلبها فورًا: تبقى في النواة بما في داخلها */
+  const all = candidates(code), early = all.filter(f => /(^|[^\w$])(authLock|authFetch|within|boot[A-Z]\w*)=$/.test(code.slice(Math.max(0, f.node.start - 24), f.node.start)) || /^(bootWait|showLogin|lcRead)$/.test(f.node.id?.name || ""));
+  for (const f of all) if (early.some(e => f.node.start >= e.node.start && f.node.end <= e.node.end)) cold.delete(f.key);
   hot.forEach(k => cold.delete(k));
   fs.writeFileSync(path.join(SRC, "cold.txt"), [...cold].sort().join("\n") + "\n"); console.log("cold:", cold.size, "hot:", hot.size);
 })().catch(e => { console.error("FAIL", e); process.exit(1); });
