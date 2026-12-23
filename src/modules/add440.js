@@ -62,7 +62,9 @@ function srfView(c,d){
    if(q.ref_id!==ref?.id)t.append(srfEl("p","هذه الملاحظة مرتبطة بنسخة سابقة من المرجع.","note"));
    srfPre(t,q.title,q.ref_quote);srfPre(t,"الاقتباس من التسجيل",q.rec_quote);srfPre(t,"الملاحظة",q.note);b.append(t);
  }
+ if(!c.rec){if(c.fri<SERM_SINCE)b.prepend(srfEl("p","تجربة قبل البدء الرسمي في "+fmt(SERM_SINCE)+": المقارنة هنا لا تدخل في السجل ولا المكافآت.","sk-try"));if(ref)b.append(srfAll(c,ref));}
  if(!c.rec&&d.can_write)srfEdit(c,b,ref);
+ if(!c.rec&&!ref)b.append(srfAll(c,null));
  if(!c.rec||!ref)return;
  const sources=[["translation","الترجمة العربية",d.translation],["transcript","التفريغ الأصلي",d.transcript]].filter(x=>x[2]?.trim());
  if(!sources.length){b.append(srfEl("p","لا يوجد تفريغ أو ترجمة متاحة لهذا التسجيل بعد. يمكنك الاستماع إليه، ولا تُسجّل ملاحظة مقارنة من دون شاهد نصي.","note"));return;}
@@ -82,6 +84,14 @@ function srfView(c,d){
    const t=ev.currentTarget;
    await srfSend(c,t,"sermon_ref_review_save",{p_rec:c.rec,p_ref:ref.id,p_source:source.value,p_ref_quote:rq.value,p_rec_quote:aq.value,p_note:note.value},"حُفظت ملاحظة المقارنة لهذه النسخة.");
  },"btn btn-primary"));
+}
+/* كل تسجيلات الجمعة في مكان واحد: ما ورد من محاور الخطبة في كل مسجد. التفريغ الناقص يُذكر ولا يُحكم عليه */
+function srfAll(c,ref){
+ const L=(S.srecs||[]).filter(r=>r.fri===c.fri&&r.kind==="sermon"&&!r.proof?.withdrawn), k=srfEl("section","","sk-card");
+ k.append(srfEl("h3","تسجيلات هذه الجمعة"),srfEl("p",L.length?"وصل "+arCount(L.length,"تسجيل")+(ref?".":". تظهر المقارنة بعد حفظ الخطبة."):"لم يصل تسجيل بعد. تظهر التسجيلات هنا فور إرسالها من البوابة.","s"));
+ const rate=r=>{const t=r.translation||r.transcript||"",n=SK.words(t).length;if(!t.trim())return {o:-1,l:r.status==="error"?"تعذّر التفريغ":"لم يُفرّغ بعد",k:""};if(n<60||(r.secs>300&&n/(r.secs/60)<25))return {o:0,l:"التفريغ ناقص",k:"warn"};if(!ref)return {o:1,l:"جاهز للمقارنة",k:"ok"};const m=SK.match(ref.body,t),a=m.yes.length,z=a+m.no.length;return {o:1+m.pct,l:"ورد "+a+" من "+z,k:m.pct>=50?"ok":"warn"};};
+ const u=srfEl("div","","sk-all");for(const [rec,g] of L.map(x=>[x,rate(x)]).sort((x,y)=>y[1].o-x[1].o)){const b=srfBtn("",()=>void srfOpen(rec),"sk-one"),t=srfEl("span");t.append(srfEl("b",rec.mosque||"مسجد غير محدد"),srfEl("span",[rec.khatib,rec.secs?arCount(Math.max(1,Math.round(rec.secs/60)),"دقيقة"):""].filter(Boolean).join(" · "),"s"));b.append(t,srfEl("span",g.l,"chip "+g.k));u.append(b);}
+ k.append(u);return k;
 }
 function srfEdit(c,p,ref){
  /* خطوتان: ارفع الملف (أو ألصق النص)، ثم راجع ما فهمه النظام واحفظ */

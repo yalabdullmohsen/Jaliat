@@ -11,3 +11,7 @@
 .sk-body pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:2;margin:0}
 .sk-body input[type=file]::file-selector-button{font:inherit;font-weight:700;padding:6px 14px;margin-inline-end:10px;border:1px solid var(--color-card-border);border-radius:var(--radius-md);background:var(--color-surface-2);color:var(--color-primary);cursor:pointer}
 .sk-body textarea{font-weight:400;line-height:1.9}
+.sk-try{margin:0;padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);background:var(--color-surface-2);color:var(--color-text-muted);font-size:var(--fs-sm)}
+.sk-all{display:grid;gap:var(--space-2)}
+.sk-one{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);width:100%;min-height:52px;padding:var(--space-2) var(--space-3);border:1px solid var(--color-card-border);border-radius:var(--radius-md);background:var(--color-surface);color:var(--color-text);font:inherit;text-align:start;cursor:pointer}
+.sk-one>span:first-child{display:grid;min-width:0;overflow-wrap:anywhere}.sk-one .chip{flex:none}
