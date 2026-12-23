@@ -215,7 +215,7 @@ document.addEventListener("change", async ev => {
 /* ---------- التوجيه والقائمة والدخول ---------- */
 /* صفحات مساحة القسم: dept/freq هنا، وتقاريره في add82، والبقية من صفحات النظام نفسها مفصولةً بالبيانات */
 const DP_VIEWS = new Set(["dept", "freq", "odsave", "report", "stats", "notes", "mine", "changes", "staffday", "users", "backups", "audit"]);
-hookOn("render:pre", () => { if (dpOnly() && !DP_VIEWS.has(S.view)) S.view = "dept"; }, "add81:render");
+hookOn("render:pre", () => { /* الصفحة المسجلة (pageOn) تحرس نفسها، وما عداها خارج القائمة يعود لمساحة القسم */ if (dpOnly() && !DP_VIEWS.has(S.view) && !pageFor(S.view)) S.view = "dept"; }, "add81:render");
 pageOn("dept", { draw:() => vDept(), after:false, title:() => DP.loaded && dpVisible().length === 1 ? dpShort(dpVisible()[0].code) : TITLES.dept }); pageOn("freq", { draw:() => vFreq(), after:false });
 /* أساسيات كل قسم بنفس أسماء وترتيب قائمة الجاليات: «التقارير والسجلات» ثم «الإدارة» (للمدير) */
 function dpBaseNav(){

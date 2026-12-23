@@ -574,7 +574,7 @@ function pageOn(names, P){ const R = pageOn.r || (pageOn.r = Object.create(null)
 function pageFor(v){ return (pageOn.r?.[v] || []).find(P => (!P.when || P.when()) && (!P.ready || S.got.size >= 7)); }
 function render(){ hookRunRev("render:pre"); renderPage(); hookRun("render:post"); }
 function renderPage(){
-  let P = pageFor(S.view); if (P?.allow && !P.allow() || S.view === "users" && !S.admin) { S.view = "home"; P = null; try { history.replaceState(null, "", "#home"); } catch (e) { /* ميزة متصفح غير مدعومة: لا أثر على البيانات */ } }
+  let P = pageFor(S.view); if (P?.allow && !P.allow() || S.view === "users" && !S.admin) { S.view = "home"; hookRunRev("render:pre"); P = pageFor(S.view); try { history.replaceState(null, "", "#" + S.view); } catch (e) { /* ميزة متصفح غير مدعومة: لا أثر على البيانات */ } }
   const v = S.view, ready = S.got.size >= 7;
   if (P) { $("#title").textContent = P.title ? P.title(v) : TITLES[v] || ""; $("#add-act").hidden = true; $("#view").innerHTML = P.draw(v); if (P.after !== false) afterRender(v); if (typeof P.after === "function") P.after(v); refocus(); return; }
   $("#title").innerHTML = esc(v === "comm" && S.comm ? S.comm : TITLES[v]) + (v === "home" ? `<span class="sub"><bdi>${esc(kwNow().toLocaleDateString("ar-EG-u-nu-latn",{weekday:"long"}))} ${fmt(TODAY)} م</bdi> <i aria-hidden="true">·</i> <bdi>${esc(hijri(kwNow()))}</bdi></span>` : "");
