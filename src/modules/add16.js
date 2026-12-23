@@ -1,5 +1,4 @@
-/* ================= v15: «مساعد إنجاز»، instant answers from the system's own data, Copilot for deeper work ================= */
-const AS = { msgs:[], sent:false };
+/* ================= v15: «مساعد إنجاز»، إجابات فورية من بيانات النظام (answer) ================= */
 const nk2 = s => nkey(String(s || "").replace(/^(الجاليه|جاليه|الجالية|جالية)\s*/, ""));
 const runOn = iso => { const d = dOf(iso).getDay(); return S.E.filter(e => e.live && e.start <= iso && e.end >= iso && e.days.includes(d)).sort((a, b) => (a.sl?.[0] || 0) - (b.sl?.[0] || 0)); };
 const actItem = e => ({ t:`#${e.n} · ${e.comm || "—"} · ${e.mosName || "—"}`, s:[daysText(e), e.time, e.lect].filter(Boolean).join(" · "), open:`act:${e.id}`, bad:!!e.cf.length });
@@ -42,42 +41,3 @@ function answer(q){
   const hits = palSearch(q).filter(x => !["إجراءات", "الصفحات"].includes(x.g)).slice(0, 8);
   return R(hits.length ? "أقرب النتائج في النظام" : "لم أجد إجابة مباشرة في بيانات النظام", hits.map(x => ({ t:x.t, s:x.s, run:x })), "لتحليل أعمق أو للبحث في بريدك وملفاتك: اسأل Copilot.");
 }
-function ansHTML(a, i){
-  return `<div class="as-a"><b>${esc(a.title)}</b>${a.items.length ? `<div class="as-l">${a.items.slice(0, 40).map((x, j) => `<button type="button" class="as-i${x.bad ? " bad" : ""}" data-asi="${i}|${j}"><span>${esc(x.t)}</span>${x.s ? `<span class="s">${esc(x.s)}</span>` : ""}</button>`).join("")}${a.items.length > 40 ? `<span class="s">و${a.items.length - 40} أخرى…</span>` : ""}</div>` : ""}
-    ${a.extra ? `<span class="s">${esc(a.extra)}</span>` : ""}
-    <div class="as-x"><button type="button" class="btn btn-ghost" data-ascp="${i}">${icon("i-spark", 14)} اسأل Copilot للتعمق</button></div></div>`;
-}
-function vAssistant(){
-  const first = !AS.msgs.length;
-  return `<div class="as">
-    ${first ? `<div class="as-hero"><svg class="as-logo"><use href="#star"/></svg><h2>كيف أقدر أساعدك؟</h2><p class="s">إجابات فورية من بيانات «إنجاز»، و Copilot للتحليل الأعمق والبحث في بريدك وملفاتك.</p></div>` : ""}
-    <div class="as-sugg">${SUGG.map(([l, ic, q]) => `<button type="button" data-asq="${esc(q)}">${icon(ic, 15)} ${esc(l)}</button>`).join("")}</div>
-    <div class="as-thread" id="as-thread">${AS.msgs.map((m, i) => m.q ? `<div class="as-q">${esc(m.q)}</div>${ansHTML(m.a, i)}` : "").join("")}</div>
-    ${AS.sent ? `<div class="as-back"><span>رجعت من Copilot؟ الصق رده لينفّذ النظام أي تعديل طلبته.</span><button type="button" class="btn btn-primary" data-aspaste>لصق رد Copilot</button></div><div id="cpx"></div>` : ""}
-    <form class="as-bar" id="as-form"><input class="f" id="as-in" placeholder="اسأل عن أي نشاط، جالية، مسجد، محاضر، موافقة…" autocomplete="off"><button type="button" class="btn" id="br-mic" title="تكلّم">${icon("i-mic")}</button><button class="btn btn-primary" type="submit">إرسال</button></form>
-    ${!isMobileDev() ? `<details class="cp-alt"><summary>عرض Copilot داخل النظام على هذا الكمبيوتر (تثبيت الجسر)</summary>${_vCopilot16Install()}</details>` : ""}
-  </div>`;
-}
-function asAsk(q){ q = String(q || "").trim(); if (!q) return; AS.msgs.push({ q, a:answer(q) }); render(); setTimeout(() => { const t = $("#as-thread"); t?.lastElementChild?.scrollIntoView({ behavior:"smooth", block:"start" }); }, 50); }
-async function asCopilot(i){
-  const m = AS.msgs[i]; const q = m?.q || "";
-  const text = `${mobPrompt(q)}\n\nما وجده النظام: ${m?.a?.title || ""}\n${(m?.a?.items || []).slice(0, 25).map(x => "- " + x.t + (x.s ? "، " + x.s : "")).join("\n")}`;
-  const file = new File([sysMarkdown()], `بيانات-نظام-إنجاز-${TODAY}.txt`, { type:"text/plain" });
-  AS.sent = true;
-  if (isMobileDev() && navigator.canShare && navigator.canShare({ files:[file] })) { try { await cpCopy(text); await navigator.share({ files:[file], text }); render(); return; } catch (e) { if (e?.name === "AbortError") { render(); return; } } }
-  await cpCopy(`${text}\n\n${cpData(q, 12000)}`); toast("نُسخ سؤالك مع البيانات، الصقه في Copilot"); window.open("https://m365.cloud.microsoft/chat/", "_blank", "noopener"); render();
-}
-function _vCopilot16Install(){ return `<ol class="cp-steps big"><li><a class="btn btn-primary" href="jaliyat-copilot.zip" download>${icon("i-down")} تنزيل الجسر</a> ثم «استخراج الكل».</li><li>افتح <code dir="ltr">${extUrl}</code> وفعّل «وضع المطوّر».</li><li>«تحميل ملحق لم يتم فك حزمته» ← اختر مجلد <b dir="ltr">jaliyat-copilot</b>، ثم حدّث هذه الصفحة.</li></ol>`; }
-const _vCopilot16 = vCopilot;
-vCopilot = function(){ if (hasBridge()) return _vCopilot16(); return vAssistant(); };
-document.addEventListener("submit", ev => { if (ev.target.id === "as-form") { ev.preventDefault(); const i = $("#as-in"); asAsk(i.value); } });
-document.addEventListener("click", async ev => {
-  const t = ev.target.closest("button"); if (!t) return; const D = t.dataset;
-  if (D.asq) return asAsk(D.asq);
-  if (D.ascp !== undefined) return asCopilot(+D.ascp);
-  if (D.asi) { const [i, j] = D.asi.split("|").map(Number); const x = AS.msgs[i]?.a.items[j]; if (!x) return;
-    if (x.tel) return location.href = "tel:" + waNum(x.tel);
-    if (x.open) return openLink("#" + x.open); if (x.go) return go(x.go, x.f); if (x.run) return x.run.run(); return; }
-  if (D.aspaste !== undefined) { let txt = ""; try { txt = await navigator.clipboard.readText(); } catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ } if (!txt) { txt = prompt("الصق رد Copilot هنا") || ""; } const acts = findActions(txt); if (!acts.length) return toast("لا توجد أوامر تعديل في الرد، إجابة Copilot للعرض فقط"); CPX.list = acts.map(a => ({ a })); cpxRender(); $("#cpx")?.scrollIntoView({ behavior:"smooth", block:"center" }); }
-});
-/* voice → assistant input when no bridge */

@@ -97,5 +97,4 @@ async function agtPrepare(q, act){ const n0 = CPM.chat.length; await agtPrepareB
   if (CPM.chat.length > n0 && m && m.role === "agent" && !m.opened && LS.get("agp-one", true) !== false && navigator.userActivation?.isActive) agtGo(i); }
 
 /* 3) الحماية: لا تنفيذ تلقائي، وأوامر حساسة لا تُنفَّذ من نص Copilot */
-try { Object.defineProperty(CPX, "auto", { get:() => false, set:() => {}, configurable:true }); LS.set("cpauto", false); } catch (e) { logErr("add265:cpx", e); }
 const CPX_BLOCK = { delete_act:"الحذف", set_sermon:"تسجيل الخطب (أثرها على المكافآت)", update_khatib:"تعديل بيانات الخطباء" };

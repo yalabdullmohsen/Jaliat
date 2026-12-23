@@ -14,7 +14,7 @@ const WIDTHS = (process.env.WIDTHS || "1440,390").split(",").map(Number);
   const base = `http://127.0.0.1:${srv.address().port}`;
   const b = await chromium.launch(), errs = [], ext = new Set();
   for (const w of WIDTHS) {
-    const ctx = await b.newContext({ viewport: { width: w, height: w > 600 ? 900 : 844 }, deviceScaleFactor: 1, serviceWorkers: "block", locale: "ar", timezoneId: "Asia/Kuwait" });
+    const ctx = await b.newContext({ bypassCSP:true, viewport: { width: w, height: w > 600 ? 900 : 844 }, deviceScaleFactor: 1, serviceWorkers: "block", locale: "ar", timezoneId: "Asia/Kuwait" });
     /* لا شبكة خارجية: المكتبات الخارجية فارغة، والخطوط لا تُطلب؛ seed.js وfake.js يقدّمان sb */
     await ctx.route(u => !u.href.startsWith(base), rt => { const u = rt.request().url(); if (!/supabase|jsdelivr|fonts\.g|gstatic/.test(u)) ext.add(u.split("?")[0]);
       return /\.css(\?|$)|fonts\.googleapis/.test(u) ? rt.fulfill({ status: 200, contentType: "text/css", body: "" }) : rt.fulfill({ status: 200, contentType: "text/javascript", body: "" }); });

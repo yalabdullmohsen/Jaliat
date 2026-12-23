@@ -15,7 +15,7 @@ const T={".html":"text/html",".js":"text/javascript",".json":"application/json",
  const browser=await chromium.launch(process.env.CHROMIUM_EXEC?{executablePath:process.env.CHROMIUM_EXEC}:{});
  try{
   for(const [width,lang] of [[390,"ar"],[1440,"en"]]){
-   const ctx=await browser.newContext({viewport:{width,height:850},serviceWorkers:"block"});
+   const ctx=await browser.newContext({ bypassCSP:true, viewport:{width,height:850},serviceWorkers:"block"});
    const p=await ctx.newPage(), errors=[], calls=[];
    p.on("pageerror",e=>errors.push(e.message));
    await p.addInitScript(l=>{localStorage.setItem("pc-tg1","1");localStorage.setItem("pc-tg2","1");localStorage.setItem("pc-lang",l)},lang);

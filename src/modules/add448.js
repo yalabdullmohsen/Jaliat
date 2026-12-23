@@ -36,7 +36,7 @@ const SK = {
 if (typeof module !== "undefined") module.exports = SK;
 /*<SK*/
 async function skPdf(file){ await loadScript("vendor/pdfjs-dist@3.11.174/pdf.min.js"); pdfjsLib.GlobalWorkerOptions.workerSrc = vendorUrl("vendor/pdfjs-dist@3.11.174/pdf.worker.min.js");
-  const doc = await pdfjsLib.getDocument({ data:await file.arrayBuffer() }).promise, out = []; for (let p = 1; p <= Math.min(doc.numPages, 30); p++) { const tc = await (await doc.getPage(p)).getTextContent(), rows = [];
+  const doc = await pdfjsLib.getDocument({ data:await file.arrayBuffer(), isEvalSupported:false }).promise, out = []; for (let p = 1; p <= Math.min(doc.numPages, 30); p++) { const tc = await (await doc.getPage(p)).getTextContent(), rows = [];
     for (const t of tc.items) { if (!t.str) continue; const y = t.transform[5], h = t.height || Math.abs(t.transform[3]) || 10, it = { x:t.transform[4], w:t.width, h, s:t.str }, r = rows.find(z => Math.abs(z.y - y) < h * .45); if (r) r.L.push(it); else rows.push({ y, h, L:[it] }); }
     /* السطر الممتلئ يكمله ما بعده، والقصير أو المتباعد نهاية فقرة */
     rows.sort((a, b) => b.y - a.y); const wide = r => Math.max(...r.L.map(t => t.x + t.w)) - Math.min(...r.L.map(t => t.x)), full = Math.max(...rows.map(wide), 1) * .82; let last = null;

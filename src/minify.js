@@ -16,7 +16,7 @@ if (big.length === 1) {
   const path = require("path"), dir = path.dirname(f), sha = b => require("crypto").createHash("sha256").update(b).digest("hex").slice(0, 10);
   const out = process.env.NO_SPLIT ? { core: big[0][1], more: "" } : require("./split.js").split(big[0][1], new Set(fs.readFileSync(path.join(__dirname, "cold.txt"), "utf8").split("\n").filter(Boolean)));
   const v = sha(out.core); fs.writeFileSync(path.join(dir, "app.js"), out.core); fs.writeFileSync(path.join(dir, "app-more.js"), out.more);
-  h = h.replace(big[0][0], () => `<script src="app.js?v=${v}" data-more="app-more.js?v=${sha(out.more)}" defer onerror="showStartupAssetError()"></script>`);
+  h = h.replace(big[0][0], () => `<script src="app.js?v=${v}" data-more="app-more.js?v=${sha(out.more)}" defer data-need></script>`);
   /* يبدأ تنزيل app.js مع أول بايتات الصفحة بدل انتظار وصول وسمه في آخرها (جولة 400 مللي ثانية على 3G) */
   h = h.replace(/<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">/, m => `<link rel="preload" href="app.js?v=${v}" as="script">\n` + m);
   h = h.replace(/(<script src="\/vendor\/supabase-js@[^"]+"[^>]*?)>/, "$1 defer>");

@@ -42,3 +42,7 @@ function reqFileOk(r, p){
   const D = typeof DP === "object" && Array.isArray(DP.depts) ? DP.depts : [];
   return D.length ? D.some(d => d.code === r.dept && d.parent === me) : true;   /* شجرة الأقسام لم تُحمَّل: الخادم يحكم */
 }
+/* v672: ما لا تحتاجه الرئيسية من تحميلات الإقلاع ينتظر حتى تصل بياناتها (1.2 ثانية)، أو يبدأ فورًا عند فتح أي شاشة أخرى.
+   hookOn("boot9", bootLate(() => …), "مفتاح") */
+function bootLate(fn){ return () => { const Q = bootLate.q || (bootLate.q = []); Q.push(fn); if (S.view !== "home") return bootFlush(); bootLate.t ||= setTimeout(bootFlush, 1200); }; }
+function bootFlush(){ clearTimeout(bootLate.t); bootLate.t = 0; const Q = bootLate.q || []; bootLate.q = []; for (const fn of Q) try { fn(); } catch (e) { logErr("bootLate", e); } }

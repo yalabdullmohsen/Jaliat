@@ -28,7 +28,6 @@ function alxCat(a){
   if (go === "halls" && /مبدئي/.test(t)) return "booking_tent";
   if (go === "halls") return "booking_today";
   if (go === "weekly") return "acts_today";
-  if (go === "copilot") return "bridge_update";
   return go ? "go:" + go : "t:" + t.replace(/\d+/g, "#").slice(0, 24);
 }
 /* درجة التنبيه: عاجل/يحتاج إجراء/للعلم. تجاوز مدة الانتظار عاجل دائمًا مهما كان لونه */

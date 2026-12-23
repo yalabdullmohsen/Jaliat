@@ -1,23 +1,5 @@
 /* ================= v9.9: Copilot can change the system (add / edit / delete via action blocks) ================= */
-const ACT_SPEC = `
-## صلاحياتك على النظام (مهم)
-يمكنك تعديل النظام نفسه. عندما أطلب منك إضافة أو تعديل أو حذف أي شيء، اشرح باختصار ما ستفعله ثم ضع في نهاية ردك كتلة كود واحدة لغتها jaliyat-actions تحتوي مصفوفة JSON بالأوامر، وسينفذها النظام فورًا بصلاحياتي. لا تضع الكتلة إلا عند طلب تغيير فعلي.
-الأوامر المتاحة (الأيام بأسمائها العربية، التواريخ YYYY-MM-DD، المسجد والجالية بالاسم كما في الملف):
-- {"op":"add_act","data":{"type":"درس ديني|دورة علمية|محاضرة دينية","comm":"الجالية","mosque":"اسم المسجد بدون كلمة مسجد","gov":"المحافظة","days":["الاثنين"],"time":"بعد صلاة المغرب","lect":"المحاضر","title":"","doc":"رقم الوثيقة","start":"","end":"","notes":""}}
-- {"op":"update_act","n":رقم_النشاط,"set":{ أي حقل من حقول add_act أو "status":"مجدول|مكتمل|مؤجل|ملغى" }}
-- {"op":"delete_act","n":رقم_النشاط}
-- {"op":"add_doc","data":{"no":"2609-0000","subj":"","comm":"","date":"","start":"","end":"","notes":""}}
-- {"op":"update_doc","no":"رقم الوثيقة","set":{...}}
-- {"op":"update_khatib","mosque":"اسم مسجد الجمعة","set":{"pri":"","pph":"","bak":"","bph":"","note":""}}
-- {"op":"add_note","data":{"title":"","body":"","prio":"عالية|متوسطة|منخفضة","comm":""}}
-- {"op":"set_sermon","fri":"YYYY-MM-DD","mosque":"اسم مسجد الجمعة","who":"pri|bak|none"}
-مثال:
-\`\`\`jaliyat-actions
-[{"op":"update_act","n":125,"set":{"time":"بعد صلاة العشاء"}}]
-\`\`\``;
-const _PRIME = PRIME_MSG;
-PRIME_MSG = _PRIME.replace("لا تلخص الملف الآن", ACT_SPEC + "\n\nلا تلخص الملف الآن");
-const CPX = { list:[], auto:LS.get("cpauto", false) };
+const CPX = { list:[] };
 function findActions(txt){
   const out = [];
   for (let i = txt.indexOf("["); i >= 0; i = txt.indexOf("[", i + 1)) {
@@ -78,7 +60,6 @@ async function runAction(a){
   S.bks.push((data && data[0]) || row); return `تم حجز ${hallName(h.id)} ${fmt(a.day)}`;
   }
   if (a.op === "add_request") { const d = a.data || {}; const body = { org:d.org || "", comm:commByName(d.comm) || d.comm || "", coord:d.coord || "", phone:d.phone || "", date:d.date || TODAY, subj:d.subj || "", notes:d.notes || "", issues:d.issues || "", acts:(d.acts || []).map(x => tolAct(x, { comm:commByName(d.comm) || "" })), src:"copilot" };
-    if (INTAKE.reqId) { const cur = S.reqs.find(r => r.id === INTAKE.reqId); const { error } = await sb.from("requests").update({ data:{ ...(cur?.data || {}), ...body }, updated_at:new Date().toISOString() }).eq("id", INTAKE.reqId); if (error) throw error; const id = INTAKE.reqId; INTAKE.reqId = null; await loadReqs(); setTimeout(() => toast("سُجّل الطلب، افتحه من «طلبات المنسقين»"), 50); return `سُجّل الطلب (${arCount(body.acts.length, "نشاط")}) في طلبات المنسقين`; }
     const { error } = await sb.from("requests").insert({ data:body, status:"جديد" }); if (error) throw error; await loadReqs(); return "سُجّل الطلب في طلبات المنسقين"; }
   if (a.op === "log_attendance") { const e = S.E.find(x => x.n === +a.n); if (!e) throw new Error(`النشاط #${a.n} غير موجود`); await attSave(e.id, a.day || TODAY, a.cnt, a.converts, a.note); return `سُجّل حضور النشاط #${a.n}`; }
   if (a.op === "add_act" && !a.force) { const m = actMatch(tolAct(a.data)); if (m) throw new Error(`يوجد نشاط مشابه مسجل (#${m.n})، لم يُكرر`); }
@@ -113,19 +94,8 @@ async function cpxAll(){ const nx = CPX.list.filter(x => !x.st && !CPX_BLOCK[x.a
   if (!(await uiConfirm(`تنفيذ الأوامر (${nx}) من رد Copilot بصلاحياتك؟ راجعتها كلها؟`))) return;
   CPX.list.forEach(x => { if (!x.st && CPX_BLOCK[x.a?.op]) { x.st = "err"; x.msg = `${CPX_BLOCK[x.a.op]} من شاشته فقط`; } });
   for (let i = 0; i < CPX.list.length; i++) if (!CPX.list[i].st && CPX.list[i].a.op !== "delete_act") await cpxRun(i); const n = CPX.list.filter(x => x.st === "done").length; if (n) toast(`نُفّذ ${n} تغيير بأمر Copilot`); }
-window.addEventListener("message", e => {
-  if (!/^https:\/\/m365\.cloud\.microsoft$/.test(e.origin) || e.data?.type !== "jaliyat-reply") return;
-  const acts = findActions(String(e.data.text || "")); if (!acts.length) return;
-  CPX.list = acts.map(a => ({ a })); cpxRender();
-  if (CPX.auto) cpxAll(true);
-});
-const _vCopilot10 = vCopilot;
-vCopilot = function(){ const h = _vCopilot10(); if (!hasBridge()) return h; return h.replace('<div id="br-last"', '<div id="cpx"></div><div id="br-last"'); };
-/* ARC-02: سجل hooks بدل الغلاف (_afterRender10) */
-hookOn("afterRender:chain", function(v){ if (v === "copilot") cpxRender(); }, "add10:ar1");
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return;
   if (t.dataset.cpxrun !== undefined) return cpxRun(+t.dataset.cpxrun);
   if (t.dataset.cpxall !== undefined) return cpxAll(false);
   if (t.dataset.cpxno !== undefined) { CPX.list = []; return cpxRender(); }
 });
-document.addEventListener("change", ev => { if (ev.target.id === "cpx-auto") { CPX.auto = ev.target.checked; LS.set("cpauto", CPX.auto); } });

@@ -18,7 +18,7 @@ const setup = () => { const at = new Date().toISOString(), mk = (id, o) => ({ id
     fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type":TYPES[path.extname(f)] || "application/octet-stream" }); r.end(/index\.html$/.test(f) ? String(b).replace(/ integrity="[^"]*"/g, "") : b); }); }).listen(0);
   await new Promise(r => srv.on("listening", r)); const base = `http://127.0.0.1:${srv.address().port}`, b = await chromium.launch();
   for (const w of [395, 1280]) {
-    const ctx = await b.newContext({ viewport:{ width:w, height:w > 600 ? 900 : 858 }, deviceScaleFactor:w > 600 ? 1 : 2, serviceWorkers:"block", locale:"ar", timezoneId:"Asia/Kuwait", hasTouch:w < 600 });
+    const ctx = await b.newContext({ bypassCSP:true, viewport:{ width:w, height:w > 600 ? 900 : 858 }, deviceScaleFactor:w > 600 ? 1 : 2, serviceWorkers:"block", locale:"ar", timezoneId:"Asia/Kuwait", hasTouch:w < 600 });
     await ctx.route(u => !u.href.startsWith(base), rt => rt.fulfill({ status:200, contentType:/\.css|fonts\.g/.test(rt.request().url()) ? "text/css" : "text/javascript", body:"" }));
     await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); localStorage.setItem("vd", "com_m"); localStorage.setItem("start91:u1", "1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); sessionStorage.setItem("sri-retry", "1"); });
     await ctx.addInitScript({ path:path.join(__dirname, "seed.js") }); await ctx.addInitScript(seed); await ctx.addInitScript({ path:path.join(__dirname, "fake.js") });
@@ -40,7 +40,7 @@ const setup = () => { const at = new Date().toISOString(), mk = (id, o) => ({ id
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${w}: تمرير أفقي`);
     await ctx.close(); }
   /* البوابة */
-  for (const [w, lang] of [[390, "ar"], [1280, "ar"], [390, "en"]]) { const ctx = await b.newContext({ viewport:{ width:w, height:844 }, deviceScaleFactor:w < 500 ? 2 : 1, serviceWorkers:"block", timezoneId:"Asia/Kuwait" });
+  for (const [w, lang] of [[390, "ar"], [1280, "ar"], [390, "en"]]) { const ctx = await b.newContext({ bypassCSP:true, viewport:{ width:w, height:844 }, deviceScaleFactor:w < 500 ? 2 : 1, serviceWorkers:"block", timezoneId:"Asia/Kuwait" });
     await ctx.addInitScript(l => { localStorage.setItem("pc-tg1", "1"); localStorage.setItem("pc-tg2", "1"); if (l !== "ar") localStorage.setItem("pc-lang", l); }, lang);
     const PM = (id, no, act, o) => ({ id, no, act, kind:"درس ديني", topic:"شرح الأربعين", place:"مسجد التجربة، السالمية، محافظة حولي", sheikh:"محاضر أول", days:[1], time:"بعد صلاة المغرب", issued:DAY(-60), until:DAY(100), status:"ساري", code:"AAAABBBB", ...o });
     const list = { ok:true, pending:[{ k:"act:a9", act:"a9", type:"درس ديني", title:"التفسير", lect:"محاضر ثانٍ", mosque:"النور", area:"حولي", days:[4], time:"بعد صلاة العصر", since:DAY(-1) }],

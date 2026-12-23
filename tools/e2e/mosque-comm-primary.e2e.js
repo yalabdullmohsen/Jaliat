@@ -24,7 +24,7 @@ const seed=()=>{
   await new Promise(r=>srv.on("listening",r));const base="http://127.0.0.1:"+srv.address().port;
   const b=await chromium.launch(process.env.CHROMIUM_EXEC?{executablePath:process.env.CHROMIUM_EXEC}:{});
   try{ for (const [width,lang] of [[390,"ar"],[1440,"en"]]){
-    const ctx=await b.newContext({viewport:{width,height:850},locale:"ar",timezoneId:"Asia/Kuwait",serviceWorkers:"block"});
+    const ctx=await b.newContext({ bypassCSP:true, viewport:{width,height:850},locale:"ar",timezoneId:"Asia/Kuwait",serviceWorkers:"block"});
     await ctx.route(u=>!u.href.startsWith(base),r=>{
       const fn=r.request().url().split("/rpc/")[1];
       if(!fn)return r.fulfill({status:200,contentType:/\.css|fonts\.g/.test(r.request().url())?"text/css":"text/javascript",body:""});

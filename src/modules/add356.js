@@ -6,7 +6,7 @@ async function rcdLoad(){ const { data, error } = await sb.rpc("rec_del_list"); 
   for (const x of RCD.items.filter(i => i.path)) await rcdFile(x.path); }   /* اعتماد سابق بقي ملفه (انقطع الاتصال): يُكمل الحذف */
 async function rcdFile(path){ const { error } = await sb.storage.from("requests").remove([path]); if (error) return false; const { data } = await sb.rpc("rec_del_file_done", { p_path:path }); return !!data; }
 const rcdPend = () => RCD.items.filter(x => x.status === "pending"), rcdOf = id => rcdPend().find(x => x.rec_id === id);
-hookOn("boot9", () => { rcdLoad().then(() => { if ($("#drawer").hidden && ["sermrec", "myinbox"].includes(S.view)) render(); }).catch(e => logErr("add356:load", e)); }, "add356:boot");
+hookOn("boot9", bootLate(() => { rcdLoad().then(() => { if ($("#drawer").hidden && ["sermrec", "myinbox"].includes(S.view)) render(); }).catch(e => logErr("add356:load", e)); }), "add356:boot");
 const rcdKind = x => x.kind === "lesson" ? "تسجيل درس" : "تسجيل خطبة";
 const _vSermRec356 = vSermRec;
 vSermRec = function(){ const h = _vSermRec356(), P = rcdPend(); if (!P.length) return h;

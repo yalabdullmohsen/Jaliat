@@ -133,7 +133,7 @@ if (typeof window !== "undefined" && typeof localStorage !== "undefined" && type
   /* بعد الدخول: إعادة تطبيق إعدادات العرض الخاصة بهذا المستخدم (قُرئت قبل الدخول بقيم الجهاز) */
   const _render = render; let applied = "";
   render = function(){ const u = uid(); if (u && applied !== u) { applied = u;
-      try { const so = LS.get("sort", null); if (so && so.k) S.sort = so; document.getElementById("app")?.classList.toggle("mini", !!LS.get("mini", false)); if (typeof CPX !== "undefined") CPX.auto = !!LS.get("cpauto", false); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } }
+      try { const so = LS.get("sort", null); if (so && so.k) S.sort = so; document.getElementById("app")?.classList.toggle("mini", !!LS.get("mini", false)); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } }
     return _render.apply(this, arguments); };
   /* v252: الترحيل — المفاتيح القديمة الحساسة، وتنظيف البحث الأخير، وردود البيانات في CacheStorage إن وُجدت من إصدار قديم */
   LSP.migrateNow = async () => { drop(LSP.migrate(L.keys()));

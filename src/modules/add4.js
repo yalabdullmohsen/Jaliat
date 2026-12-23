@@ -4,8 +4,9 @@ const khMos = () => { const s = new Set(); for (const k of S.khatibs.values()) s
 const pct = (n, t) => t ? Math.round(n / t * 100) : 0;
 function statTabs(cur){
   const T = [["all", "نظرة عامة"], ["comms", "الجاليات وفعالياتها"], ["mos", "المساجد ومواقعها"], ["acts", "تفاصيل الأنشطة"]];
-  return `<div class="stabs">${T.map(([k, l]) => `<button type="button" data-stab="${k}" aria-pressed="${k === cur}">${l}</button>`).join("")}<button type="button" class="pr" onclick="window.print()">طباعة</button></div>`;
+  return `<div class="stabs">${T.map(([k, l]) => `<button type="button" data-stab="${k}" aria-pressed="${k === cur}">${l}</button>`).join("")}<button type="button" class="pr" data-winprint>طباعة</button></div>`;
 }
+document.addEventListener("click", ev => { if (ev.target.closest("[data-winprint]")) window.print(); });
 const kp = (l, n, c, sub) => `<div class="kpi"${c ? ` style="--k:var(--${c})"` : ""}><span>${l}</span><b>${n}</b>${sub ? `<small>${sub}</small>` : ""}</div>`;
 function commRows(){
   const E = S.E;
@@ -80,7 +81,7 @@ function vStatsActs(){
 function vStats(){
   const tab = S.f.stab || "all";
   /* يضم هنا أغلفة add11 (شريط التقرير) وadd124 (صندوق السؤال السريع) وadd220 (رابط لوحة القيادة) بالترتيب نفسه: D-02 */
-  const h0 = `<div class="toolbar" style="margin-bottom:10px"><button class="btn" type="button" data-report>${icon("i-doc")} التقرير الشهري (Word)</button>${hasBridge() ? `<button class="btn cp-ask" type="button" data-reportcp>${icon("i-spark")} اطلب من Copilot كتابة التقرير</button>` : ""}</div>` + statTabs(tab) + ({ all:vStatsAll, comms:vStatsComms, mos:vStatsMos, acts:vStatsActs }[tab] || vStatsAll)();
+  const h0 = `<div class="toolbar" style="margin-bottom:10px"><button class="btn" type="button" data-report>${icon("i-doc")} التقرير الشهري (Word)</button></div>` + statTabs(tab) + ({ all:vStatsAll, comms:vStatsComms, mos:vStatsMos, acts:vStatsActs }[tab] || vStatsAll)();
   const h = (S.canWrite || S.me ? qaBox() : "") + h0;
   return exCan() ? `<div class="panel ex-link"><span>لوحة القيادة التنفيذية: مؤشرات القسم كلها في صفحة واحدة، وكل رقم يفتح سجلاته.</span><button type="button" class="btn btn-primary" data-go="exec">فتح لوحة القيادة</button></div>` + h : h;
 }

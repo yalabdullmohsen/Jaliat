@@ -8,7 +8,7 @@ function izMode(m){ S.form.mode = m; document.querySelectorAll("#iz-tabs button"
   const P = $("#iz-paste"); if (P) P.hidden = m !== "paste"; for (const s of ["#iz", "#iz-files", ".iz-mode"]) { const e = $(s); if (e) e.hidden = m === "paste"; }
   izBtn(); if (m === "paste") $("#iz-text")?.focus(); }
 function izBtn(){ const b = $("#iz-go"); if (!b) return; b.disabled = S.form?.mode === "paste" ? !($("#iz-text")?.value.trim().length > 5) : !INTAKE.files.length; }
-async function izClip(){ try { const t = await navigator.clipboard.readText(); if (!t.trim()) return toast("الحافظة فاضية، انسخ النص أولًا"); const a = $("#iz-text"); a.value = (a.value ? a.value + "\n" : "") + t; izBtn(); toast("تم اللصق ✓"); }
+async function izClip(){ try { const t = await navigator.clipboard.readText(); if (!t.trim()) return toast("الحافظة فارغة، انسخ النص أولًا"); const a = $("#iz-text"); a.value = (a.value ? a.value + "\n" : "") + t; izBtn(); toast("تم اللصق ✓"); }
   catch (_) { $("#iz-text")?.focus(); toast("اضغط داخل المربع ثم الصق (⌘V أو مطوّلًا ← لصق)"); } }
 async function intakePaste(){ const text = $("#iz-text").value.trim(), note = $("#iz-note")?.value.trim() || ""; if (text.length < 6) return toast("الصق نص الطلب أولًا");
   const b = $("#iz-go"); b.disabled = true; b.textContent = "جارٍ الإدخال…";
@@ -23,8 +23,6 @@ async function intakePaste(){ const text = $("#iz-text").value.trim(), note = $(
   const msg = `✓ تم إدخال الطلب${r?.no ? " ط-" + r.no : ""}: ${acts.length ? `${arCount(acts.length, "نشاط")}${data.comm ? "، الجالية " + data.comm : ""}` : "حُفظ النص، أكمل الأنشطة يدويًا"}${data.phone ? " · رقم المنسق ✓" : ""}`;
   toast(msg); setTimeout(() => $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<div class="check ok iz-done"><b>${esc(msg)}</b><span>راجع البيانات أدناه وعدّل أي شيء ناقص.</span></div>`), 50);
 }
-const _intakeGo32 = intakeGo;
-intakeGo = function(){ return S.form?.mode === "paste" ? intakePaste() : _intakeGo32(); };
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return; const D = t.dataset;
   if (D.izmode) return izMode(D.izmode);
   if (D.izclip !== undefined) return izClip();

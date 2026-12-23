@@ -1,53 +1,8 @@
-/* ================= v9.4: Microsoft 365 Copilot bridge (no admin consent needed) ================= */
+/* اسم العرض «copilot» يفتح «مساعد إنجاز» (add290). النسخ إلى الحافظة دالة عامة */
 TITLES.copilot = "Copilot";
-const CP = { url:"https://m365.cloud.microsoft/chat/?auth=2", useData:true, max:11000, q:"" };
-const CP_PROMPTS = [
-  ["ابحث في ملفاتي", "كتب الموافقات وجداول الجاليات", "ابحث في ملفاتي على OneDrive وSharePoint وفي بريدي عن آخر كتب وموافقات أنشطة الجاليات، واعرضها مع روابطها وتواريخها.", false],
-  ["ملخص بريدي", "رسائل الجاليات التي تحتاج ردًا", "لخّص لي آخر الرسائل في بريدي المتعلقة بالجاليات أو الدروس والمحاضرات الدينية، وحدد ما يحتاج ردًا مني.", false],
-  ["قارن بالنظام", "موافقات ملفاتي مقابل الأنشطة المسجلة", "قارن بين كتب الموافقات الموجودة في ملفاتي وبريدي وبين قائمة الأنشطة المسجلة في النظام المرفقة أدناه، وأخبرني بأي نشاط غير مسجل أو موافقة ناقصة أو منتهية.", true],
-  ["تقرير الأسبوع", "جاهز للرفع لرئيس القسم", "اكتب تقريرًا أسبوعيًا موجزًا عن أنشطة القسم من البيانات المرفقة أدناه، بصيغة رسمية مناسبة للرفع لرئيس القسم، مع الأرقام والتوصيات.", true],
-  ["التعارضات", "حلول عملية للتعارضات", "حلّل التعارضات في البيانات المرفقة أدناه، واقترح لكل تعارض حلًا عمليًا (يوم أو وقت أو مسجد بديل).", true],
-  ["كتاب رسمي", "طلب تجديد موافقة", "اكتب مسودة كتاب رسمي باسم إدارة العلاقات الخارجية، قسم الجاليات ورعاية المهتدين وطلبة البعوث، لطلب تجديد موافقة الأنشطة التي تنتهي قريبًا في البيانات المرفقة أدناه، مع ترك فراغات للرقم والتاريخ والتوقيع.", true],
-  ["اجتماعاتي", "ما نوقش بخصوص الجاليات", "ما أبرز ما نوقش في اجتماعاتي ومحادثات Teams الأخيرة بخصوص الجاليات والأنشطة الدينية؟", false],
-  ["ملفات Excel", "جداول الأنشطة في ملفاتي", "ابحث في ملفاتي عن جداول Excel الخاصة بأنشطة الجاليات أو خطباء الجمعة، ولخّص محتواها.", false],
-];
-var cpData;
 
-function cpDone(){
-  document.getElementById("cp-ok")?.remove();
-  const d = document.createElement("div"); d.id = "cp-ok"; d.className = "cp-ok";
-  d.innerHTML = `<div><b>✓ جاهز</b><span>في Copilot اضغط <kbd>⌘</kbd> + <kbd>V</kbd> ثم <kbd>Enter</kbd></span><button type="button" class="btn btn-ghost" onclick="this.closest('.cp-ok').remove()">تم</button></div>`;
-  document.body.appendChild(d); setTimeout(() => d.remove(), 9000);
-}
 async function cpCopy(text){
   try { await navigator.clipboard.writeText(text); return true; }
   catch (e) { const t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ } t.remove(); return ok; }
 }
-async function cpAsk(q, withData){
-  q = String(q || "").trim(); if (!q) { toast("اكتب سؤالك أولًا"); $("#cp-q")?.focus(); return; }
-  const text = withData ? `${q}\n\n${cpData(q)}` : q;
-  const ok = await cpCopy(text);
-  const w = window.open(CP.url, "jaliyat-copilot");
-  if (ok) cpDone(); else toast("افتح Copilot والصق السؤال يدويًا");
-  if (!w) toast("اسمح بفتح النوافذ المنبثقة لهذا الموقع");
-}
-/* attach system data automatically when the question is about the department's work */
-function cpNeedsData(q){ return /نشاط|أنشط|انشط|درس|دروس|دور|محاضر|جالي|مسجد|مساجد|خطيب|خطب|منسق|موافق|وثيق|تعارض|تقرير|النظام|قارن/.test(q); }
-function cpSize(){ const el = $("#cp-size"); if (!el) return; el.textContent = CP.useData ? `(${cpData(CP.q).length.toLocaleString("en")} حرف)` : ""; }
-document.addEventListener("click", ev => {
-  const t = ev.target.closest("button"); if (!t) return;
-  if (t.id === "cp-go") { const q = $("#cp-q").value; return cpAsk(q, cpNeedsData(q)); }
-  if (t.id === "cp-fab") return go("copilot");
-  if (t.id === "cp-open") { window.open(CP.url, "jaliyat-copilot"); return; }
-  if (t.id === "cp-xlsx") return exportXlsx();
-  if (t.dataset.cpp !== undefined) { const p = CP_PROMPTS[+t.dataset.cpp]; return cpAsk(p[2], p[3]); }
-});
-document.addEventListener("input", ev => { if (ev.target.id === "cp-q") { CP.q = ev.target.value; clearTimeout(cpSize.t); cpSize.t = setTimeout(cpSize, 300); } });
-document.addEventListener("change", ev => { if (ev.target.id === "cp-data") { CP.useData = ev.target.checked; cpSize(); } });
-document.addEventListener("keydown", ev => { if (ev.target.id === "cp-q" && ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); cpAsk(ev.target.value, cpNeedsData(ev.target.value)); } });
-/* ARC-02: سجل hooks بدل الغلاف (_afterRender5) */
-hookOn("afterRender:chain", function(v){ const f = $("#cp-fab"); if (f) f.hidden = v === "copilot"; if (v === "copilot") { if (matchMedia("(min-width:901px)").matches) $("#cp-q")?.focus(); } }, "add5:ar1");
-hookOn("palAll", A0 => { const A = A0; A.splice(1, 0, { g:"إجراءات", t:"اسأل Copilot", s:"ملفاتك وبريدك واجتماعاتك + بيانات النظام", ic:"i-spark", run:() => go("copilot"), txt:"copilot كوبايلت مايكروسوفت ذكاء ملفات بريد" }); return A; }, "add5:_palAll5");
 
-/* floating Copilot button on every page */
-hookOn("boot9", () => { const f = $("#cp-fab"); if (f) f.hidden = S.view === "copilot"; }, "add5:_boot9c");

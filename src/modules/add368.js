@@ -14,7 +14,7 @@ function cfSheet(c){ const x = cfKh(c.comm);
   openDrawer(`خطباء ${c.name}`, `<div class="pa-h"><span>${esc(`${c.role || "منسق"} · ${c.comm || ""}`)}</span><span class="chip">${esc(arCount(cfCount(c.comm), "خطيب"))}</span></div><div class="pa-l">`
     + (x.L.map(y => `<button type="button" class="pa-i" data-open="kh:${esc(y.id)}"><span class="pa-t"><b>${esc(y.n)}</b><span class="s">${esc([y.m, y.a].filter(Boolean).join(" · "))}</span></span><span class="chip ${y.r === "pri" ? "ok" : ""}">${esc(y.r === "pri" ? "أساسي" : "احتياط")}</span></button>`).join("")
       + x.extra.map(n => `<div class="pa-i cf-x"><span class="pa-t"><b>${esc(n)}</b><span class="s">مسجّل في البوابة، بلا مسجد خطبة</span></span></div>`).join("") || `<div class="empty">لا خطباء مسجلون تحته</div>`) + `</div>`, ""); }
-hookOn("boot9", () => { cfLoad().then(() => { if ($("#drawer").hidden && ["khatibs", "fix"].includes(S.view)) render(); }).catch(e => logErr("add368:load", e)); }, "add368:boot");
+hookOn("boot9", bootLate(() => { cfLoad().then(() => { if ($("#drawer").hidden && ["khatibs", "fix"].includes(S.view)) render(); }).catch(e => logErr("add368:load", e)); }), "add368:boot");
 hookOn("afterRender:chain", function(v){
   if (v === "coords") document.querySelectorAll('.corow[data-open^="co:"]').forEach(r => { if (r.querySelector(".cf-w")) return; const i = r.dataset.open.slice(3), c = S.coords[+i], a = r.querySelector(".pa-b"), n = c && c.role === "منسق" ? cfCount(c.comm) : 0; if (!a && !n) return;
     const w = document.createElement("span"); w.className = "cf-w"; if (a) w.appendChild(a); r.appendChild(w); if (!n) return;

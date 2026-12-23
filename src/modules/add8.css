@@ -22,7 +22,6 @@ b,strong{font-weight:600}
 /* surfaces */
 .panel,.kpi,.card,.mw,.wq-tile,.wo-i,.hl-i,.ws-i,.mw-c,.mw-i,.wq-i,.tk,.rq,.dc,.rc,.lt,.hall-c{box-shadow:none!important;border-color:var(--line)}
 .panel{border-radius:14px}
-.panel-h{border-bottom:1px solid var(--line)}
 .kpi{border-top:0;border-inline-start:3px solid var(--k,var(--primary));padding:14px 16px}
 .kpi b{font-weight:600}
 

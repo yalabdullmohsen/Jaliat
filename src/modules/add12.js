@@ -134,8 +134,6 @@ function bkWaText(b){ const d = b.data || {};
 
 /* ---------- Copilot, palette, alerts, data file ---------- */
 const hallByText = t => { const k = nkey(t || ""); return HALLS.find(h => k && (nkey(h.name + h.venue).includes(k) || k.includes(nkey(h.name)))) || (/ثنيان|الغانم/.test(t) ? HALLS[0] : null); };
-PRIME_MSG = PRIME_MSG.replace("مثال:", `- {"op":"add_booking","hall":"مسرح ثنيان الغانم | مسرح النساء | القاعة الكبرى | مسرح الإدارة","day":"YYYY-MM-DD","from":"18:00","to":"20:00","title":"","comm":"","coord":"","phone":"","count":0,"status":"مؤكد|مبدئي"}  ← حجز قاعة (ثنيان الغانم: مسرح واحد؛ المسجد الكبير: مسرح النساء والقاعة الكبرى ومسرح الإدارة). تحقق من جدول الحجوزات في الملف قبل الحجز.
-مثال:`);
 hookOn("palAll", A0 => { const A = A0; if (S.canWrite) A.unshift({ g:"إجراءات", t:"حجز قاعة", s:"ثنيان الغانم · المسجد الكبير", ic:"i-hall", run:() => bkForm(), txt:"حجز قاعه مسرح ثنيان الغانم المسجد الكبير النساء الاداره" });
   for (const b of bkLive().filter(x => x.day >= TODAY).slice(0, 100)) A.push({ g:"حجوزات القاعات", t:`${b.data?.title || "حجز"}، ${HALLS.find(h => h.id === b.hall)?.name}`, s:`${fmt(b.day)} · ${bkSpan(b)}`, ic:"i-hall", run:() => bkForm(b.id), txt:[b.data?.title, b.data?.comm, b.data?.coord, hallName(b.hall)].join(" ") });
   return A; }, "add12:_palAll12");

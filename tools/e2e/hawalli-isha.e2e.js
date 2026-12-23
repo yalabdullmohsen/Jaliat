@@ -8,7 +8,7 @@ const types={".html":"text/html",".js":"text/javascript",".json":"application/js
  await new Promise(r=>srv.on("listening",r)); const base="http://127.0.0.1:"+srv.address().port;
  const b=await chromium.launch(process.env.CHROMIUM_EXEC?{executablePath:process.env.CHROMIUM_EXEC}:{});
  try { for(const [width,lang] of [[390,"ar"],[1440,"en"]]){
-  const ctx=await b.newContext({viewport:{width,height:850},serviceWorkers:"block"});
+  const ctx=await b.newContext({ bypassCSP:true, viewport:{width,height:850},serviceWorkers:"block"});
   const p=await ctx.newPage(), errors=[], submitted=[];
   p.on("pageerror",e=>errors.push(e.message));
   await p.addInitScript(l=>{localStorage.setItem("pc-tg1","1");localStorage.setItem("pc-tg2","1");localStorage.setItem("pc-lang",l)},lang);

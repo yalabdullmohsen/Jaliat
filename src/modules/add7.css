@@ -6,7 +6,6 @@
 .nav button[aria-current="page"]{background:var(--pal-white-a16);box-shadow:inset 3px 0 0 var(--gold)}
 .nav .sep{opacity:.85;font-weight:700;letter-spacing:.02em}
 .panel,.kpi{border-color:var(--line);box-shadow:var(--shadow-s,0 1px 2px rgba(20,60,40,.04))}
-.panel-h{background:linear-gradient(180deg,var(--surface) 0%,color-mix(in srgb,var(--surface-2) 40%,var(--surface)) 100%);border-radius:var(--r) var(--r) 0 0}
 button.kpi{transition:box-shadow .15s,transform .15s} button.kpi:hover{transform:translateY(-1px)}
 .btn{border-radius:11px;transition:background .15s,border-color .15s,box-shadow .15s}
 .btn-primary{box-shadow:0 1px 2px rgba(10,80,55,.18)} .btn-primary:hover{filter:brightness(1.06)}
@@ -37,9 +36,6 @@ button.kpi{transition:box-shadow .15s,transform .15s} button.kpi:hover{transform
 /* ===== WhatsApp ===== */
 
 .wa-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--primary);color:var(--primary-ink);font-weight:700}
-
-
-.wa-need .panel-b{display:grid;gap:10px;line-height:1.9}
 
 /* ===== links between records ===== */
 .lk{border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface);overflow:hidden;margin-top:6px}

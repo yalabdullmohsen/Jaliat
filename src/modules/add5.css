@@ -1,5 +1,5 @@
 /* ===== v9.7 Copilot tools + v9.8 sermon rewards ===== */
-.br-last{display:grid;gap:8px;background:var(--primary-soft);border-radius:var(--radius-md);padding:10px 12px;font-size:13.5px}
+
 .br-acts{display:flex;flex-wrap:wrap;gap:6px}.br-acts .btn{padding:5px 10px;font-size:12.5px;background:var(--surface)}
 .cp-ask{color:var(--pal-blue-57);border-color:color-mix(in srgb,var(--pal-blue-57) 40%,var(--line))}
 .sr-bar{gap:8px}.sr-month{min-width:150px;text-align:center;font-size:var(--fs-xl)}

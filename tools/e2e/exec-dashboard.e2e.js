@@ -13,7 +13,7 @@ fs.mkdirSync(OUT, { recursive: true });
   const base = `http://127.0.0.1:${srv.address().port}`;
   const b = await chromium.launch(), fail = [];
   const open = async (w, h, uid, mobile) => {
-    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: mobile ? 2 : 1, locale: "ar-KW", serviceWorkers: "block" });
+    const ctx = await b.newContext({ bypassCSP:true, viewport: { width: w, height: h }, deviceScaleFactor: mobile ? 2 : 1, locale: "ar-KW", serviceWorkers: "block" });
     await ctx.addInitScript(u => { localStorage.setItem("uid", u); }, uid);
     await ctx.addInitScript({ path: path.join(__dirname, "seed.js") });
     await ctx.addInitScript({ path: path.join(__dirname, "fake.js") });   // مكتبة supabase تُخدم من الموقع نفسه (vendor/)، فالعميل الوهمي يُحقن قبل الصفحة

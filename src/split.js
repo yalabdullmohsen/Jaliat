@@ -76,13 +76,13 @@ function candidates(code) {
   })(ast, [], false);
   return out;
 }
-/* يُحمَّل app-more.js مع تشغيل النواة. $R ينتظره الإقلاع إن كان محفوظًا في الجهاز، ولا ينتظره في أول زيارة.
-   إن طُلبت دالة قبل وصوله تُجلب في الحال (وتُسجَّل علامة أداء باسمها)، فلا تتغيّر نتيجة أي نداء */
-const LOADER = `const $C=Object.create(null),$U=document.currentScript?.dataset.more||"app-more.js";
-function $M(){return new Promise(r=>{const s=document.createElement("script");s.src=$U;s.async=!0;s.onload=s.onerror=()=>r();document.head.appendChild(s)})}
-function $L(k){if($C[k])return $C[k];performance.mark("app-more:"+k);try{const x=new XMLHttpRequest;x.open("GET",$U,!1);x.send();if(x.status===200)(0,eval)(x.responseText)}catch(e){}
-if($C[k])return $C[k];showStartupAssetError(void 0,Object.keys($C).length?void 0:$M);throw Error("app-more.js غير متاح")}
-let $R=$M();if(!navigator.serviceWorker?.controller)$R=null;
+/* يُحمَّل app-more.js مع تشغيل النواة. بدء الجلسة (start) ينتظره دائمًا ($P)، فلا تُطلب دالة قبل وصوله ولو كانت البيانات محفوظة على الجهاز.
+   شاشة الدخول تظهر قبله في أول زيارة ($R)، وأي ضغطة عليها تُحفظ وتُنفَّذ عند وصوله. بلا eval (سياسة CSP). تعذّر الملف يُظهر رسالة وإعادة محاولة */
+const LOADER = `const $C=Object.create(null),$U=document.currentScript?.dataset.more||"app-more.js";let $D=0;
+function $M(){$D=0;return new Promise(r=>{const s=document.createElement("script");s.src=$U;s.async=!0;s.onload=()=>{$D=1;r(!0)};s.onerror=()=>{$D=2;r(!1)};document.head.appendChild(s)})}
+function $L(k){if($C[k])return $C[k];performance.mark("app-more:"+k);if($D)showStartupAssetError(void 0,()=>{$P=$M()});throw Error("app-more.js غير متاح")}
+let $P=$M(),$R=navigator.serviceWorker?.controller?$P:null;
+for(const t of["click","submit"])addEventListener(t,e=>{if($D||!e.isTrusted)return;e.preventDefault();e.stopImmediatePropagation();const x=e.target,b=e.submitter;$P.then(()=>t==="submit"?x.requestSubmit(b||void 0):(x.closest?.("button,a,label,summary,input")||x).click?.())},!0);
 `;
 function split(code, cold) {
   const list = candidates(code).filter(c => c.ok && cold.has(c.key) && c.node.end - c.node.start >= MIN).sort((a, b) => a.node.start - b.node.start || b.node.end - a.node.end);

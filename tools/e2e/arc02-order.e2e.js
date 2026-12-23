@@ -21,7 +21,7 @@ const serve = root => new Promise(res => { const s = http.createServer((q, r) =>
     r.end(/index\.html$/.test(f) ? String(b).replace(/ integrity="[^"]*"/g, "") : b); }); }).listen(0, () => res(s)); });
 async function probe(b, root, uid){
   const srv = await serve(root), base = `http://127.0.0.1:${srv.address().port}`, errs = [];
-  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block", locale: "ar", timezoneId: "Asia/Kuwait" });
+  const ctx = await b.newContext({ bypassCSP:true, viewport: { width: 1440, height: 900 }, serviceWorkers: "block", locale: "ar", timezoneId: "Asia/Kuwait" });
   await ctx.route(u => !u.href.startsWith(base), rt => rt.fulfill({ status: 200, contentType: /\.css(\?|$)|fonts\.googleapis/.test(rt.request().url()) ? "text/css" : "text/javascript", body: "" }));
   await ctx.addInitScript(uid => { localStorage.setItem("uid", uid); localStorage.setItem(`jl-last-seen:${uid}`, "2026-12-01T00:00:00Z"); localStorage.setItem(`start91:${uid}`, "1"); sessionStorage.setItem("sri-retry", "1"); }, uid);
   await ctx.addInitScript({ path: path.join(__dirname, "seed.js") }); await ctx.addInitScript({ path: path.join(__dirname, "fake.js") });

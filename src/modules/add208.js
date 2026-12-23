@@ -14,7 +14,7 @@ const ktState = t => t.d_to < TODAY ? ["انتهت", ""] : t.d_from > TODAY ? ["
 /* جدول الجمعة: داخل الفترة يظهر الخطيب المؤقت */
 FS_ST.temp = ["خطيب مؤقت", "t1"];
 
-hookOn("boot9", () => { ktLoad().then(async () => { if (!SR.loaded) await srLoad(); if (!KS.loaded) await ksLoad().catch(e => (logErr("add208", e))); if ($("#drawer").hidden) render(); }).catch(e => (logErr("add208", e))); }, "add208:_boot9kt");
+hookOn("boot9", bootLate(() => { ktLoad().then(async () => { if (!SR.loaded) await srLoad(); if (!KS.loaded) await ksLoad().catch(e => (logErr("add208", e))); if ($("#drawer").hidden) render(); }).catch(e => (logErr("add208", e))); }), "add208:_boot9kt");
 
 /* زر «خطيب مؤقت وملاحظات» في جدول الخطباء */
 const KT_ICON = `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l4 4v13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M16 3v4h4M10 12h6M10 16h4"/><circle cx="5" cy="17" r="3.2" fill="var(--surface)"/><path d="M5 15.6V17l1 .8"/></svg>`;

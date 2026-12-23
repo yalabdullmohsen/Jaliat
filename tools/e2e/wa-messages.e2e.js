@@ -4,7 +4,7 @@ const path = require("node:path"), http = require("node:http"), fs = require("no
 const ROOT = path.join(__dirname, "..", ".."), T = { ".html":"text/html", ".js":"text/javascript", ".css":"text/css", ".json":"application/json" }, bad = [];
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]).replace(/^\/+/, "") || "index.html"); fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type":T[path.extname(f)] || "application/octet-stream" }); r.end(/index\.html$/.test(f) ? String(b).replace(/ integrity="[^"]*"/g, "") : b); }); }).listen(0);
-  await new Promise(r => srv.on("listening", r)); const base = `http://127.0.0.1:${srv.address().port}`, b = await chromium.launch(), ctx = await b.newContext({ viewport:{ width:393, height:852 }, serviceWorkers:"block", locale:"ar", timezoneId:"Asia/Kuwait" });
+  await new Promise(r => srv.on("listening", r)); const base = `http://127.0.0.1:${srv.address().port}`, b = await chromium.launch(), ctx = await b.newContext({ bypassCSP:true, viewport:{ width:393, height:852 }, serviceWorkers:"block", locale:"ar", timezoneId:"Asia/Kuwait" });
   await ctx.route(u => !u.href.startsWith(base), r => r.fulfill({ status:200, contentType:/\.css|fonts\.g/.test(r.request().url()) ? "text/css" : "text/javascript", body:"" }));
   await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); localStorage.setItem("vd", "com_m"); localStorage.setItem("start91:u1", "1"); sessionStorage.setItem("sri-retry", "1"); });
   for (const f of ["seed.js", "fake.js"]) await ctx.addInitScript({ path:path.join(__dirname, f) });

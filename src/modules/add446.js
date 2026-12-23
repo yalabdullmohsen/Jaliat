@@ -40,7 +40,7 @@ function patch446(v, draw){ R446.busy = true; v.id = "view-live"; const t = docu
 for (const e of ["pointerdown", "keydown", "wheel"]) addEventListener(e, () => { R446.used = true; }, { once:true, capture:true, passive:true });
 const boot446 = () => !R446.used && R446.home && S.view === "home" && document.body.dataset.view === "home" && performance.now() < 2e4;
 render = function(){ const a = document.activeElement, v = $("#view");
-  if (boot446() && !R446.now) { R446.t ||= setTimeout(() => { R446.t = 0; R446.now = true; try { render(); } finally { R446.now = false; } }, 150); return; }
+  if (boot446() && !R446.now) { R446.t ||= setTimeout(() => { R446.t = 0; R446.now = true; try { render(); } finally { R446.now = false; } }, 300); return; }
   clearTimeout(R446.t); R446.t = 0; if (S.view === "home" && S.got.size >= 7) R446.home = true;
   if (quiet446(v)) return patch446(v, () => _render446.apply(this, arguments));
   R446.view = S.view; R446.comm = S.comm; if (v) v.__b = null;

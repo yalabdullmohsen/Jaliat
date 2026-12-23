@@ -7,7 +7,7 @@ const R=path.resolve(__dirname,"../.."), types={".html":"text/html",".js":"text/
  await new Promise(r=>srv.on("listening",r));const url="http://127.0.0.1:"+srv.address().port;
  const b=await chromium.launch(process.env.CHROMIUM_EXEC?{executablePath:process.env.CHROMIUM_EXEC}:{});
  try{for(const [width,uid,head] of [[390,"u7",false],[390,"u5",false],[1440,"u6",true],[1440,"u1",true]]){
-  const ctx=await b.newContext({viewport:{width,height:825},serviceWorkers:"block"});
+  const ctx=await b.newContext({ bypassCSP:true, viewport:{width,height:825},serviceWorkers:"block"});
   await ctx.route(u=>u.origin!==url,r=>r.fulfill({status:200,contentType:/\.css|fonts\.g/.test(r.request().url())?"text/css":"text/javascript",body:""}));
   await ctx.addInitScript(id=>{localStorage.setItem("uid",id);localStorage.setItem("vd","com_m");localStorage.setItem("start91:"+id,"1");sessionStorage.setItem("sri-retry","1");},uid);
   await ctx.addInitScript({path:path.join(__dirname,"seed.js")});

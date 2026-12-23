@@ -44,7 +44,7 @@ const portalMsg = (c, co) => waMsg({ t:"بوابة إنجاز", who:co ? waTo(co
 for (const v of ["report", "fix", "portal", "renew", "avail", "permits"]) linkOn(v, null);
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender29) */
 hookOn("afterRender:chain", function(v){ if (S.view === "report") rpFill(); const b = $('#nav [data-nav="fix"]'); if (b) { let s = b.querySelector(".nb"); if (!s) { s = document.createElement("span"); s.className = "nb"; b.appendChild(s); } const n = fixCount(); s.textContent = n || ""; s.hidden = !n; } }, "add29:ar1");
-hookOn("boot9", () => { Promise.all([loadPortal()]).then(() => { if (["portal", "renew"].includes(S.view) && $("#drawer").hidden) render(); }); }, "add29:_boot9v29");
+hookOn("boot9", bootLate(() => { Promise.all([loadPortal()]).then(() => { if (["portal", "renew"].includes(S.view) && $("#drawer").hidden) render(); }); }), "add29:_boot9v29");
 hookOn("priorities", P0 => { return P0.map(p => /بياناته ناقصة/.test(p.t) ? { ...p, act:{ go:"fix", l:"إكمالها" } } : p); }, "add29:_prio29");
 hookOn("palAll", A0 => { const A = A0; A.unshift({ g:"إجراءات", t:"التقرير الشهري (PDF)", s:"", ic:"i-doc", run:() => go("report"), txt:"تقرير شهري pdf الإدارة" }, { g:"إجراءات", t:"إكمال البيانات الناقصة", s:"", ic:"i-list", run:() => go("fix"), txt:"ناقص إكمال بيانات" }, { g:"إجراءات", t:"بوابة إنجاز (روابط الجاليات)", s:"", ic:"i-link", run:() => go("portal"), txt:"بوابة منسق رابط طلب" }); return A; }, "add29:_palAll29");
 document.addEventListener("change", ev => { if (ev.target.id === "rp-m") { S.repMonth = ev.target.value; rpFill(); } });

@@ -65,12 +65,12 @@ async function delComment(id, btn){
 /* attach to every record form */
 const _actForm2 = actForm; actForm = function(id, preset){ _actForm2(id, preset); if (id && S.form?.kind === "act") attachCmts("acts", id);
   if (!id && S.form?.kind === "act" && S.canWrite && !preset) $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<button type="button" class="ocr-cta" data-ocr>${icon("i-cam", 20)}<span><b>لديك صورة الكتاب أو الإعلان؟</b><br><span class="s">صوّرها وأنا أعبّئ البيانات تلقائيًا</span></span></button>`);
-  if (id && S.form?.kind === "act") $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost cp-ask" type="button" data-askact="${esc(id)}">${icon("i-spark")} اسأل Copilot</button>`); };
+  if (id && S.form?.kind === "act") $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost cp-ask" type="button" data-iaopen>${icon("i-spark")} اسأل المساعد</button>`); };
 const _khForm2 = khForm; khForm = function(id){ _khForm2(id); if (id && S.form?.kind === "kh") attachCmts("khatibs", id); };
 const _noteForm2 = noteForm; noteForm = function(id){ _noteForm2(id); if (id && S.form?.kind === "note") attachCmts("notes", id); };
 const _listForm2 = listForm; listForm = function(kind, key){ _listForm2(kind, key);
   if ((kind === "mos" || kind === "doc") && key !== undefined && S.form?.i >= 0) attachCmts(kind === "mos" ? "mosques" : "docs", String(key));
-  if (kind === "doc" && key !== undefined && docBy[key]) $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost cp-ask" type="button" data-askdoc="${esc(key)}">${icon("i-spark")} ابحث بـ Copilot</button>`);
+  if (kind === "doc" && key !== undefined && docBy[key]) $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost cp-ask" type="button" data-iaopen>${icon("i-spark")} اسأل المساعد</button>`);
   if (kind === "doc" && tkMgr() && docBy[key]) $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost" type="button" data-tkfrom="doc|${esc(key)}">إسناد مهمة تجديد</button>`); };
 
 /* ---------- private notebook ---------- */

@@ -78,7 +78,7 @@ function b25(){
   const base = `http://127.0.0.1:${srv.address().port}`;
   const b = await chromium.launch(), fail = [], seed = fs.readFileSync(path.join(__dirname, "seed.js"), "utf8"), fake = fs.readFileSync(path.join(__dirname, "fake.js"), "utf8");
   const open = async (w, h, mob, theme) => {
-    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: mob ? 2 : 1, locale: "ar-KW", serviceWorkers: "block", colorScheme: theme === "dark" ? "dark" : "light" });
+    const ctx = await b.newContext({ bypassCSP:true, viewport: { width: w, height: h }, deviceScaleFactor: mob ? 2 : 1, locale: "ar-KW", serviceWorkers: "block", colorScheme: theme === "dark" ? "dark" : "light" });
     const boot = `localStorage.setItem("uid","u6");localStorage.setItem("theme",${JSON.stringify(theme)});\n${seed}\n(${b25.toString()})();\n${fake}`;
     await ctx.route(u => !/^http:\/\/127\.0\.0\.1/.test(u.href) || /vendor\/supabase-js/.test(u.href), rt => /supabase-js|supabase\.js/.test(rt.request().url())
       ? rt.fulfill({ status: 200, contentType: "text/javascript", body: boot }) : rt.fulfill({ status: 200, contentType: "text/plain", body: "" }));

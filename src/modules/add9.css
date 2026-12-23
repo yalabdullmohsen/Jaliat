@@ -40,8 +40,6 @@ b,strong{font-weight:600}
 
 /* ---------- surfaces ---------- */
 .panel,.card,.mw,.pv-list,.wq-tile,.kpi,.check,.wo-i,.hl-i,.ws-i,.wq-i,.dc,.rc,.lt,.hall-c,.iz{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow)!important}
-.panel-h{border-bottom:1px solid var(--line-2);padding-block:14px}
-.panel-h h3,.panel-h b{font-size:15px;font-weight:700}
 .check{padding:14px 16px;gap:6px}
 .check b{font-size:14.5px}
 .iz{border-style:dashed;background:var(--surface-2);box-shadow:none!important}

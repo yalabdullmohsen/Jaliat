@@ -18,7 +18,7 @@ const seed=()=>{
   await new Promise(r=>srv.on("listening",r)); const base=`http://127.0.0.1:${srv.address().port}`;
   const b=await chromium.launch(process.env.CHROMIUM_EXEC?{executablePath:process.env.CHROMIUM_EXEC}:{});
   try { for(const width of [390,1440]){
-    const ctx=await b.newContext({viewport:{width,height:850},locale:"ar",timezoneId:"Asia/Kuwait",serviceWorkers:"block"});
+    const ctx=await b.newContext({ bypassCSP:true, viewport:{width,height:850},locale:"ar",timezoneId:"Asia/Kuwait",serviceWorkers:"block"});
     await ctx.route(u=>!u.href.startsWith(base),rt=>rt.fulfill({status:200,contentType:/\.css|fonts\.g/.test(rt.request().url())?"text/css":"text/javascript",body:""}));
     await ctx.addInitScript(()=>{localStorage.setItem("uid","u1");localStorage.setItem("vd","com_m");localStorage.setItem("start91:u1","1");sessionStorage.setItem("sri-retry","1");});
     await ctx.addInitScript({path:path.join(__dirname,"seed.js")}); await ctx.addInitScript(seed); await ctx.addInitScript({path:path.join(__dirname,"fake.js")});

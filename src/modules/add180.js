@@ -29,12 +29,3 @@ function vWhatsApp(){
 document.addEventListener("click", ev => { if (ev.target.closest("[data-wa180open]")) { ev.preventDefault(); location.href = isTouchDev() ? "https://wa.me/" : "whatsapp://"; } });
 document.addEventListener("submit", ev => { const f = ev.target.closest("[data-wa180]"); if (!f) return; ev.preventDefault(); waOpen(f.p.value, f.t.value); });
 
-/* إزالة كل تعليمات تركيب الجسر وتنزيله وتحديثه من أي صفحة */
-const BR180 = /(ركب|ثبت|نزل|حدث|تنزيل|تثبيت|تحديث|غير مثبتة|لم تثبت)[^.]{0,40}(الجسر|جسر)|(الجسر|جسر)[^.]{0,40}(غير مثبت|مثبت على هذا الجهاز|متاح|2\.\d)/, br180T = e => (e.textContent || "").replace(/[\u064B-\u0652]/g, "");
-function br180Clean(root){
-  root.querySelectorAll('a[href*="jaliyat-copilot.zip"]').forEach(a => { const box = a.closest("details,.check,.cp-steps,ol,ul,li") || a; const prev = box.previousElementSibling;
-    if (prev && /^H[1-6]$/.test(prev.tagName) && /جسر/.test(prev.textContent)) prev.remove(); box.remove(); });
-  root.querySelectorAll(".check,.wa-need,.bad-t,.hint,span.s,p,li,h3,small").forEach(e => { if (e.isConnected && BR180.test(br180T(e))) (e.closest(".check,.wa-need") || e).remove(); });
-  root.querySelectorAll("button,a.btn").forEach(b => { if (b.isConnected && /جسر|الجسر/.test(b.textContent || "")) b.remove(); }); }
-/* ARC-02: سجل hooks بدل الغلاف (_afterRender180) */
-hookOn("afterRender:chain", function(v){ try { br180Clean($("#view")); } catch (e) { logErr("add180:42", e); } }, "add180:ar1");

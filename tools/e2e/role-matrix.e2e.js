@@ -17,7 +17,7 @@ const USERS = ["u1", "u2", "u3", "u4", "u5", "u6", "u7"];   /* u6 مشاهد/all
   const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ["--no-sandbox"] } : {});
   const errs = [], matrix = {}, seven = {};
   for (const uid of USERS) {
-    const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block", locale: "ar", timezoneId: "Asia/Kuwait" });
+    const ctx = await b.newContext({ bypassCSP:true, viewport: { width: 1440, height: 900 }, serviceWorkers: "block", locale: "ar", timezoneId: "Asia/Kuwait" });
     await ctx.route(u => !u.href.startsWith(base), rt => /\.css(\?|$)|fonts\.googleapis/.test(rt.request().url()) ? rt.fulfill({ status: 200, contentType: "text/css", body: "" }) : rt.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
     await ctx.addInitScript(id => { localStorage.setItem("uid", id); localStorage.setItem("jl-last-seen:" + id, "2026-12-01T00:00:00Z"); localStorage.setItem("start91:" + id, "1"); sessionStorage.setItem("sri-retry", "1"); }, uid);
     await ctx.addInitScript({ path: path.join(__dirname, "seed.js") });

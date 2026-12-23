@@ -15,6 +15,7 @@ python3 src/build.py
 if (( $(gzip -c src/app.js | wc -c) > 245000 )); then node tools/perf/cold.js && python3 src/build.py; fi
 cp src/index.html src/app.js src/app-more.js .
 node tools/app_parts.js
+python3 tools/csp.py
 python3 tools/ci_check.py
 python3 tools/check-portal-i18n.py
 node --test tools/tests/*.test.js

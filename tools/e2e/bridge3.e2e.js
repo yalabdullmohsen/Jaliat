@@ -84,11 +84,6 @@ const VIEW = `<!doctype html><html lang="ar" dir="rtl"><body><div class="letter-
     await p.waitForTimeout(800); await p.evaluate(() => { document.getElementById("tg")?.remove(); go("copilot"); }); await p.waitForTimeout(600);
     const any = await p.evaluate(() => [...document.querySelectorAll("iframe")].some(f => /microsoft|whatsapp/.test(f.src || f.dataset.src || "")));
     if (any) errs.push("إطار Microsoft/واتساب بعد فتح Copilot"); else ok.push("فتح Copilot (المساعد الموحّد v290) بلا أي إطار Microsoft");
-    // الشاشة الحالية (Copilot عبر Graph، add254) بلا إطار؛ ومسارات الإطار القديمة (brSend/brPost، add7/add11/add80) تفتح تبويبًا مستقلًا (add311)
-    const cp = await p.evaluate(() => { const h = vCopilot(), t = vCopilotTab311(); return { ifr: /<iframe/.test(h) || /<iframe/.test(t), tab: /data-cptab311/.test(t) }; });
-    if (cp.ifr || !cp.tab) errs.push("شاشة Copilot: " + JSON.stringify(cp)); else ok.push("شاشة Copilot وبديل add311 بلا iframe");
-    const [tab] = await Promise.all([ctx.waitForEvent("page", { timeout: 8000 }).catch(() => null), p.evaluate(() => brSend("كم نشاط هذا الشهر؟"))]);
-    if (!tab) errs.push("لم يُفتح تبويب Copilot"); else { await tab.waitForLoadState().catch(() => {}); const u = tab.url(); if (!u.startsWith("https://m365.cloud.microsoft/chat")) errs.push("تبويب Copilot: " + u); else ok.push("Copilot يُفتح في تبويب مستقل: " + u.split("?")[0]); await tab.close(); }
     await p.evaluate(() => go("whatsapp")); await p.waitForTimeout(600);
     const wa = await p.evaluate(() => ({ embed: !!document.querySelector("#wa-embed"), ifr: [...document.querySelectorAll("iframe")].some(f => /whatsapp/.test(f.src || "")) }));
     if (wa.embed || wa.ifr) errs.push("إطار واتساب"); else ok.push("شاشة واتساب بلا إطار");

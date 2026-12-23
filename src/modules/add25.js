@@ -182,7 +182,7 @@ function chatBadge(){ const b = $('#nav [data-nav="chat"]'); if (!b) return; let
 linkOn("chat", id => openChat(id));
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender25) */
 hookOn("afterRender:chain", function(v){ chatBadge(); if (S.view === "chat" && $("#ch-root")) { chMount(); if (S.chatPeer && !document.hidden) chatMarkRead(convOf(S.chatPeer)); } else document.body.classList.remove("ch-mode", "ch-open"); }, "add25:ar1");
-hookOn("boot9", () => { loadChat().then(() => { liveChat(); chatBadge(); if (S.view === "chat" && $("#ch-root")) { chList(); chMain(); } }); }, "add25:_boot9c25");
+hookOn("boot9", bootLate(() => { loadChat().then(() => { liveChat(); chatBadge(); if (S.view === "chat" && $("#ch-root")) { chList(); chMain(); } }); }), "add25:_boot9c25");
 document.addEventListener("visibilitychange", () => { if (!document.hidden && S.view === "chat" && S.chatPeer && chNearBottom()) chatMarkRead(convOf(S.chatPeer)); });
 hookOn("priorities", P0 => { const P = P0; const n = chatUnreadAll(); if (n) P.push({ w:90, k:"t1", t:`${arCount(n, "رسالة", { adj:"غير مقروء" })} في المحادثات`, s:"من زملائك في القسم", act:{ go:"chat", l:"المحادثات" } }); return P.sort((a, b) => b.w - a.w); }, "add25:_prio25");
 hookOn("palAll", A0 => { const A = A0; for (const p of S.profiles.filter(p => p.active && p.id !== S.me.id)) A.push({ g:"المحادثات", t:`مراسلة ${p.name || p.username}`, s:p.title || "", ic:"i-chat", run:() => openChat(p.id), txt:"محادثة رسالة مراسلة " + (p.name || "") + " " + p.username }); return A; }, "add25:_palAll25");

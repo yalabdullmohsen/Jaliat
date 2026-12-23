@@ -629,6 +629,7 @@ if (typeof axToggle === "function") { const _axToggle290 = axToggle; axToggle = 
 if (typeof palAll === "function") { hookOn("palAll", A0 => { const A = A0.filter(x => !/اسأل Copilot|المساعد الذكي|^Copilot$/.test(x.t || ""));
   A.unshift({ g:"إجراءات", t:"مساعد إنجاز", s:"اسأل عن البيانات والإجراءات (Ctrl J)", ic:"i-spark", run:() => iaToggle(true), txt:"مساعد ذكي copilot كوبايلت اسأل سؤال" }); return A; }, "add290:_palAll290"); }
 /* فتح المساعد بسؤال جاهز من أي مكان: openLink("#ia:<سؤال>") */
+document.addEventListener("click", ev => { if (ev.target.closest("[data-iaopen]")) iaToggle(true); });
 linkOn("ia", id => iaToggle(true, decodeURIComponent(id)));
 /* مدير السياق: فتح سجل أو إغلاقه (الدرج) يحدّث سطر السياق والأسئلة المقترحة دون إعادة رسم الصفحة */
 function iaCtxPaintBase(){ if (!IA.open) return; const c = iaCtx(), el = $(".ia-ctx"); if (el) el.innerHTML = `<span>${esc(c.title)}</span>${c.line ? `<span>· ${esc(c.line)}</span>` : ""}`; if (!IA.msgs.length && !IA.side) iaPaint(); }

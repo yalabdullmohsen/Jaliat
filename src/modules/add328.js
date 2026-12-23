@@ -30,7 +30,7 @@ async function hall328ReadPolicy(){
   hall328Policy = !error && data && typeof data.can_approve === "boolean" ? data : null;
   return hall328Policy;
 }
-hookOn("boot9", () => hall328ReadPolicy(), "add328:approvalPolicy");
+hookOn("boot9", bootLate(() => hall328ReadPolicy()), "add328:approvalPolicy");
 function hall328CanConfirm(r) {
   return !!hall328Policy && hall328Policy.dept === (r.dept || bkOfReq(r)?.dept) && hall328Policy.can_approve === true;
 }

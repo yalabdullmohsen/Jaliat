@@ -19,7 +19,7 @@
 #side .nav .ng-b>button[data-nav]{border-radius:var(--radius-sm)}
 /* ---------- القسم المعروض: أوضح وأهدأ ---------- */
 #side .jl-sw{background:var(--color-surface-2);border-color:var(--color-border)}
-#side .jl-sw.pkg-need{border-color:color-mix(in srgb,var(--color-warning) 45%,var(--color-border))}
+#side .jl-sw.pkg-need{border-color:var(--color-border)}
 #side .jl-sw-b button{border-color:var(--color-border);background:var(--color-surface)}
 #side .jl-sw-b button.on,#side .jl-sw-b button[aria-pressed="true"]{background:var(--color-primary);border-color:var(--color-primary);color:var(--color-on-primary);font-weight:700}
 @media (max-width:900px){

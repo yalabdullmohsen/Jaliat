@@ -12,7 +12,7 @@ const ME = { ok:true, comm:"الهندية", dept:"com_m", me:{ id:"a1", name:"�
   const ctx = await b.newContext({ viewport:{ width:390, height:844 }, permissions:["microphone"], locale:"ar", serviceWorkers:"block" }), p = await ctx.newPage();
   p.on("pageerror", e => fail.push("JS: " + e.message)); const says = []; p.on("dialog", d => { says.push(d.message()); d.accept(); });
   await ctx.route(/supabase\.co|jsdelivr|cdnjs|googleapis|gstatic/, async rt => { const q = rt.request(), u = q.url(), fn = (/\/rpc\/(\w+)/.exec(u) || [])[1]; let body = {};
-    if (q.method() === "PUT") { ups.push((q.postDataBuffer() || []).length); } else if (/portal-upload/.test(u)) body = { ok:true, path:"portal/a1/x.webm", url:"https://x.supabase.co/put" };
+    if (q.method() === "PUT") { ups.push((q.postDataBuffer() || []).length); } else if (/portal-upload/.test(u)) body = { ok:true, path:"portal/a1/x.webm", url:"https://nybuospfwbbtejvjivhd.supabase.co/put" };
     else if (fn === "portal_me") body = ME; else if (fn === "portal_me_sermon") { sent.push(JSON.parse(q.postData()).p); body = { ok:true }; }
     else if (fn === "portal_sermon_window") body = { ok:true, open:true, now:new Date().toISOString(), opens:new Date(Date.now() - 6e4).toISOString(), closes:new Date(Date.now() + 36e5).toISOString(), fri:"2026-12-15", done:[] };
     else if (fn === "portal_sermon_start") body = { ok:true, ticket:"t1", now:new Date().toISOString(), closes:new Date(Date.now() + 36e5).toISOString() }; else if (fn) body = [];

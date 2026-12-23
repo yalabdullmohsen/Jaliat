@@ -10,7 +10,7 @@ const p249 = fs.readFileSync(path.join(ROOT, "src/modules/add249.js"), "utf8");
 const LSP = require(path.join(ROOT, "src/modules/add248.js"));
 const pii = p249.slice(p249.indexOf("/*PII-PURE*/"), p249.indexOf("/*PII-END*/"));
 const pure = js.slice(js.indexOf("/*CPM-PURE*/"), js.indexOf("/*CPM-PURE-END*/"));
-const M = new Function(pii + pure + "; return { maskPII, cpmMask, cpmNeutral, cpmFieldOk, cpmPick, cpmBuild, cpmChunks, cpmSSE, cpmLastReply, cpmScopes, cpmGuardMsg, CPM_OPEN, CPM_CLOSE, CPM_MAX, CPM_SCOPES };")();
+const M = new Function(pii + pure + "; return { maskPII, cpmMask, cpmNeutral, cpmFieldOk, cpmPick, cpmBuild, cpmChunks, cpmSSE, cpmLastReply, cpmScopes, CPM_OPEN, CPM_CLOSE, CPM_MAX, CPM_SCOPES };")();
 const O = { maskPII:M.maskPII, redact:LSP.redact, fieldBlocked:LSP.fieldBlocked, fin:false };
 const IBAN = "KW00TEST0000000000000000000000", CID = "299012345678";
 
@@ -76,14 +76,6 @@ test("لا تجاوز للصلاحية: المصادر rpc بصلاحيات ال
   assert.match(js, /setSave\("copilot_data_enabled"/, "الكتابة الوحيدة: المفتاح عبر settings_set المحروسة");
   assert.match(js, /const cpmGM = \(\) => S\.me\?\.role === "admin" && S\.me\?\.dept === "all"/);
   assert.doesNotMatch(js, /sb\.functions|invoke\(/);
-});
-
-test("حارس الجسر القديم: لا ملفات، ولا نص طويل خارج الطبقة الوسيطة، والسؤال القصير يُقنَّع", () => {
-  assert.equal(M.cpmGuardMsg({ type:"jaliyat-ask", text:"س", file:{ name:"x.md", content:"كل البيانات" } }, O), null);
-  assert.equal(M.cpmGuardMsg({ type:"jaliyat-ask", text:"بيانات ".repeat(400) }, O), null);
-  assert.ok(!M.cpmGuardMsg({ type:"jaliyat-ask", text:"راجع " + CID }, O).text.includes(CID));
-  assert.ok(M.cpmGuardMsg({ type:"jaliyat-ask", text:M.CPM_OPEN + " وصفي⟧\n" + "x".repeat(3000) }, O));
-  assert.deepEqual(M.cpmGuardMsg({ type:"jaliyat-get-last" }, O), { type:"jaliyat-get-last" });
 });
 
 test("بث SSE من chatOverStream ولقطة الرد الأخيرة، وأذونات التوكن", () => {

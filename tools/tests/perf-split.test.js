@@ -10,7 +10,7 @@ test("index.html بلا سكربت مضمَّن كبير، وapp.js بالبصم
   const tags = [...h.matchAll(/<script src="([^"]+)"[^>]*>/g)].map(m => m[0]);
   assert.equal(tags.length, 3);
   assert.match(tags[0], /src="\/vendor\/supabase-js@[\d.]+\/supabase\.js"[^>]* defer>/);
-  assert.equal(tags[1], `<script src="app.js?v=${v}" data-more="app-more.js?v=${crypto.createHash("sha256").update(fs.readFileSync(require.resolve("../../app-more.js"))).digest("hex").slice(0, 10)}" defer onerror="showStartupAssetError()">`);
+  assert.equal(tags[1], `<script src="app.js?v=${v}" data-more="app-more.js?v=${crypto.createHash("sha256").update(fs.readFileSync(require.resolve("../../app-more.js"))).digest("hex").slice(0, 10)}" defer data-need>`);
   assert.match(tags[2], /brand\/brand\.js" data-app="injaz" defer>/);
   assert.match(js, /SB_URL=/);
 });
@@ -32,14 +32,13 @@ test("D-01: النواة أقل من 250 ك.ب بعد gzip", () => {
   const n = require("node:zlib").gzipSync(fs.readFileSync(require.resolve("../../app.js"))).length;
   assert.ok(n < 250 * 1024, `النواة ${n} بايت: شغّل node tools/perf/cold.js ثم أعد البناء`);
 });
-/* يشغّل الكود كما هو، ثم مقسَّمًا بنقل كل ما يمكن نقله، بترتيبي وصول: الملف الثاني بعد النواة، أو عند أول نداء */
+/* يشغّل الكود كما هو، ثم مقسَّمًا بنقل كل ما يمكن نقله والملف الثاني بعد النواة */
 function runs(code) {
   const res = [], cold = new Set(candidates(code).map(c => c.key)), { core, more, moved } = split(code, cold);
-  const go = (files, late) => { const log = []; let ctx; const el = {};
-    ctx = vm.createContext({ log, performance: { mark() {} }, navigator: {}, document: { currentScript: { dataset: { more: "m.js" } }, createElement: () => el, head: { appendChild() {} } }, showStartupAssetError() { log.push("overlay"); },
-      XMLHttpRequest: class { open() {} send() { if (!late) throw Error("offline"); this.status = 200; this.responseText = more; } } });
+  const go = files => { const log = []; let ctx; const el = {};
+    ctx = vm.createContext({ log, performance: { mark() {} }, navigator: {}, addEventListener() {}, document: { currentScript: { dataset: { more: "m.js" } }, createElement: () => el, head: { appendChild() {} } }, showStartupAssetError() { log.push("overlay"); } });
     files.forEach(f => vm.runInContext(f, ctx)); vm.runInContext("main()", ctx); return JSON.stringify(log); };
-  res.push(go([code]), go([core, more]), go([core], true)); return { res, moved, core, more };
+  res.push(go([code]), go([core, more])); return { res, moved, core, more };
 }
 test("D-01: التقسيم لا يغيّر النتيجة: التغليف، النداء الذاتي بعد التغليف، المتغيرات المحيطة، this، async، المولّدات", () => {
   const pad = "/* " + "x".repeat(80) + " */";
@@ -57,7 +56,7 @@ class K{constructor(){this.r=7}q(){${pad}return this.r}}
 function rec(){${pad}try{throw 1}catch(T){return T}}
 function main(){log.push(fact(5),N,outer(1),N,o.m(3),o.g,o.f(1,2,3),mk(4)(5),new P(9).v(),s1(5,3),s2(5,3),[...gen(3)],as(1)instanceof Promise,argc(1),argc.length,new K().q(),rec())}`;
   const { res, moved } = runs(code); assert.ok(moved >= 12, "نُقل " + moved);
-  assert.equal(res[1], res[0]); assert.equal(res[2], res[0]);
+  assert.equal(res[1], res[0]);
 });
 test("D-01: مفتاح القائمة لا يتغير بتغير الأسماء المحلية، ويتغير بتغير الأسماء العامة", () => {
   const k = c => candidates(c)[0].key;
@@ -68,7 +67,11 @@ test("D-01: انقطاع قبل وصول الملف الثاني يظهر رسا
   /* الإقلاع ينتظر البقية إن كانت محفوظة في الجهاز (دون اتصال)، ولا ينتظرها في أول زيارة */
   assert.match(fs.readFileSync(require.resolve("../../src/base/index.html"), "utf8"), /async function boot\(\)\{[^}]*if\(typeof \$R!=="undefined"\)await \$R;/);
   const { core } = split('"use strict";function main(){return 1/* ' + "x".repeat(90) + " */}", new Set(candidates('"use strict";function main(){return 1/* ' + "x".repeat(90) + " */}").map(c => c.key)));
-  const seen = []; let added = 0;
-  const ctx = vm.createContext({ performance: { mark() {} }, navigator: {}, document: { createElement: () => ({}), head: { appendChild() { added++; } } }, showStartupAssetError: (m, retry) => seen.push(retry), XMLHttpRequest: class { open() {} send() { throw Error("offline"); } } });
-  vm.runInContext(core, ctx); assert.throws(() => vm.runInContext("main()", ctx), /app-more/); assert.equal(typeof seen[0], "function"); seen[0](); assert.equal(added, 2);
+  const seen = [], tags = [];
+  const ctx = vm.createContext({ performance: { mark() {} }, navigator: {}, addEventListener() {}, document: { createElement: () => ({}), head: { appendChild(x) { tags.push(x); } } }, showStartupAssetError: (m, retry) => seen.push(retry) });
+  vm.runInContext(core, ctx); assert.throws(() => vm.runInContext("main()", ctx), /app-more/); assert.equal(seen.length, 0, "ما دام يُحمَّل لا رسالة");
+  tags[0].onerror(); assert.throws(() => vm.runInContext("main()", ctx), /app-more/); assert.equal(typeof seen[0], "function"); seen[0](); assert.equal(tags.length, 2);
+  /* بدء الجلسة ينتظر البقية دائمًا، ولا eval في المحمّل */
+  assert.match(fs.readFileSync(require.resolve("../../src/modules/add81.js"), "utf8"), /start = async function\(session\)\{\s*(?:\/\*[^\n]*\n\s*)?if\(typeof \$P!=="undefined"&&!await \$P\)/);
+  assert.ok(!/eval\)|XMLHttpRequest/.test(core));
 });

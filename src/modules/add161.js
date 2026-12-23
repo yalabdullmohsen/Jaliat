@@ -63,7 +63,7 @@ if (typeof window !== "undefined") {
   }
   // الجسر يبلّغ بخطواته: «فتح وثيقة» ← «قراءة الكتب…» ← تمّ/تعذّر (الفشل يُسجَّل على الطلب ليراه الجميع)
   window.addEventListener("message", async e => {
-    if (e.source !== window || e.data?.type !== "jaliyat-wq-sync-status" || !S.wqReq || String(S.wqReq.id) !== String(e.data.id)) return;
+    if (e.source !== window || e.origin !== location.origin || e.data?.type !== "jaliyat-wq-sync-status" || !S.wqReq || String(S.wqReq.id) !== String(e.data.id)) return;
     if (e.data.state === "working") { S.wqStep = String(e.data.step || ""); wqRenew(); render(); return; }
     if (e.data.state === "failed") await sb.rpc("wq_sync_fail_me", S.wqLease ? { p_id: S.wqReq.id, p_error: String(e.data.error || ""), p_token: S.wqLease } : { p_id: S.wqReq.id, p_error: String(e.data.error || "") });
     S.wqLease = null;

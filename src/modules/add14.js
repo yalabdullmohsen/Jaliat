@@ -200,36 +200,10 @@ function tkXlsx(){ if (!window.XLSX) return toast("مكتبة إكسل لم تُ
   const rows = S.tasks.map(t => ({ "الرقم":"م-" + t.no, "المهمة":t.title, "المكلّف":pname(t.assignee), "أسندها":pname(t.assigner), "الأولوية":t.prio, "الحالة":t.status, "الموعد":t.due || "", "تاريخ الإسناد":(t.created_at || "").slice(0, 10), "تاريخ الإنجاز":(t.done_at || "").slice(0, 10), "في الموعد":t.status === "منجزة" ? (onTime(t) ? "نعم" : "لا") : "", "ملاحظة الإنجاز":t.done_note || "" }));
   const wb = XLSX.utils.book_new(); wb.Workbook = { Views:[{ RTL:true }] }; XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "المهام"); XLSX.writeFile(wb, `المهام-والإنجاز-${TODAY}.xlsx`); }
 
-/* Copilot can assign tasks (head of section) */
-PRIME_MSG = PRIME_MSG.replace("مثال:", `- {"op":"add_task","to":"اسم الموظف","title":"","details":"","due":"YYYY-MM-DD","prio":"عالية|متوسطة|منخفضة"}  ← إسناد مهمة لموظف (لرئيس القسم/المدير فقط)
-مثال:`);
 hookOn("palAll", A0 => { const A = A0; if (tkMgr()) A.unshift({ g:"إجراءات", t:"إسناد مهمة لموظف", s:"", ic:"i-plus", run:() => taskForm(), txt:"مهمه اسناد تكليف موظف" }); A.unshift({ g:"إجراءات", t:"مهامي وإنجازاتي", s:"", ic:"i-list", run:() => go("tasks"), txt:"مهامي انجازاتي مهام" });
   for (const t of S.tasks.slice(0, 150)) A.push({ g:"المهام", t:`م-${t.no ?? t.id} ${t.title}`, s:[t.status, pname(t.assignee)].join(" · "), ic:"i-list", run:() => { go("tasks"); taskForm(t.id); }, txt:[t.title, t.details, pname(t.assignee), t.no].join(" ") }); return A; }, "add14:_palAll14");
 
 /* =============== Copilot bridge card: only for devices that don't have it =============== */
-const isEdge = /Edg\//.test(navigator.userAgent), extUrl = isEdge ? "edge://extensions" : "chrome://extensions";
-const _vCopilot14 = vCopilot;
-vCopilot = function(){
-  if (hasBridge()) { LS.set("bridge-ok", 1); return _vCopilot14(); }
-  const had = LS.get("bridge-ok", 0), app = matchMedia("(display-mode: standalone)").matches;
-  if (had) return `<div class="cp"><div class="panel cp-install"><div class="panel-b" style="display:grid;gap:12px">
-    <span class="cp-badge">${icon("i-spark", 16)} Microsoft 365 Copilot</span>
-    <h3 style="font-size:19px">الجسر مثبّت على هذا الجهاز لكنه لا يعمل في هذه النافذة</h3>
-    <ul class="cp-steps"><li>${app ? "أنت تستخدم نافذة النظام المثبّت، افتح النظام في متصفح Edge مباشرة:" : "تأكد أن «جسر Copilot» مفعّل (المفتاح أخضر) في صفحة الملحقات:"}</li></ul>
-    <div class="br-acts">${app ? `<a class="btn btn-primary" href="${location.origin + location.pathname}#copilot" target="_blank" rel="noopener">فتح في المتصفح</a>` : ""}<button type="button" class="btn" data-copyext>نسخ رابط صفحة الملحقات</button><button type="button" class="btn btn-ghost" onclick="location.reload()">تحديث الصفحة</button></div></div></div></div>`;
-  return `<div class="cp"><div class="panel cp-install"><div class="panel-b" style="display:grid;gap:14px">
-    <span class="cp-badge">${icon("i-spark", 16)} Microsoft 365 Copilot داخل النظام</span>
-    ${app ? `<div class="check warn"><b>إذا ثبّت الجسر الآن: اضغط Ctrl + F5 لتحديث هذه النافذة</b><span>وإن بقيت هذه الرسالة، افتح النظام في متصفح Edge مباشرة <a class="btn btn-primary" href="${location.origin + location.pathname}#copilot" target="_blank" rel="noopener">فتح في المتصفح</a></span></div>` : `<div class="check"><b>ثبّت الجسر الآن؟</b><span>اضغط <button type="button" class="btn btn-ghost" onclick="location.reload()">تحديث الصفحة</button> ليظهر Copilot.</span></div>`}
-    <h3 style="font-size:20px">ثبّت «جسر Copilot» مرة واحدة على هذا الجهاز (دقيقة واحدة)</h3>
-    <ol class="cp-steps big">
-      <li><a class="btn btn-primary" href="jaliyat-copilot.zip" download>${icon("i-down")} تنزيل الجسر</a> ثم اضغط عليه بالزر الأيمن ← <b>استخراج الكل</b> ← <b>استخراج</b>.</li>
-      <li><button type="button" class="btn" data-copyext>نسخ رابط صفحة الملحقات</button> ثم الصقه في شريط العنوان واضغط Enter.</li>
-      <li>فعّل <b>وضع المطوّر</b> (أسفل يمين الصفحة).</li>
-      <li>اضغط <b>«تحميل ملحق لم يتم فك حزمته»</b> واختر مجلد <b dir="ltr">jaliyat-copilot</b> المستخرج.</li>
-      <li>ارجع هنا واضغط <button type="button" class="btn btn-ghost" onclick="location.reload()">تحديث الصفحة</button>، يظهر Copilot داخل النظام بحساب الوزارة.</li></ol>
-    <span class="hint">يعمل على Edge أو Chrome في الكمبيوتر، وتصل التحديثات بعده تلقائيًا.</span>
-  </div></div><details class="cp-alt"><summary>بدون تثبيت: تسجيل الدخول بمايكروسوفت والبحث في ملفاتك</summary>${vCopilotMS()}</details></div>`;
-};
 
 /* =============== wiring =============== */
 hookOn("boot9", () => {   Promise.all([loadNtf(), loadPrefs(), loadTasks(), pushSync(false)]).then(() => { liveNtf(); liveTasks(); bellRefresh(); navBadge(); if ($("#drawer").hidden && S.view === "tasks") render(); const h = location.hash.slice(1); if (h.includes(":")) setTimeout(() => openLink(h), 300); });
@@ -257,7 +231,6 @@ document.addEventListener("click", async ev => {
   if (D.tkfrom) { const [kind, id] = D.tkfrom.split("|"); return taskFrom(kind, id); }
   if (D.tkdel !== undefined) { if (D.sure !== "1") { D.sure = "1"; t.textContent = "اضغط مرة أخرى للتأكيد"; return; } const { error } = await sb.from("tasks").delete().eq("id", S.form.id); if (error) return writeFail(error); S.tasks = S.tasks.filter(x => x.id !== S.form.id); closeDrawer(); render(); return toast("حُذفت المهمة"); }
   if (D.tkxl !== undefined) return tkXlsx();
-  if (D.copyext !== undefined) { const ok = await cpCopy(extUrl); return toast(ok ? `نُسخ ${extUrl}، الصقه في شريط العنوان` : extUrl); }
 });
 document.addEventListener("change", ev => { if (ev.target.id === "tk-m") { S.f.tkm = ev.target.value; render(); } });
 
@@ -320,92 +293,4 @@ const _noteForm14 = noteForm;
 noteForm = function(id){ _noteForm14(id); if (!id || !tkMgr()) return; $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost" type="button" data-tkfrom="note|${esc(id)}">${icon("i-users")} إسناد كمهمة</button>`); };
 reqFormHook(async function(id){ const t = linkedTask(`#req:${id}`); if (t && S.form?.id === id) { const b = document.querySelector(`[data-tkfrom="req|${id}"]`); if (b) b.outerHTML = `<button type="button" class="btn" data-task="${t.id}">مسندة إلى ${esc(pname(t.assignee))}</button>`; } });
 
-/* ---------- load Copilot only after the bridge confirms it has allowed framing for this window ---------- */
-const _vCopilot14b = vCopilot;
-vCopilot = function(){ let h = _vCopilot14b(); if (!hasBridge()) return h;
-  return h.replace('<iframe id="br-frame" class="cp-frame" src="', '<iframe id="br-frame" class="cp-frame" data-src="').replace('<button type="button" class="btn btn-ghost" id="br-reprime"', '<button type="button" class="btn btn-ghost" id="br-retry">↻ إعادة تحميل Copilot</button><button type="button" class="btn btn-ghost" id="br-reprime"'); };
-async function brArm(){
-  const f = $("#br-frame"); if (!f || !f.dataset.src) return;
-  const st = $("#br-st"); if (st) st.textContent = "جارٍ تجهيز الجسر…";
-  const de = document.documentElement; de.dataset.copilotBridge = "1";
-  for (let i = 0; i < 20 && de.dataset.copilotBridge !== "ready"; i++) { window.postMessage({ type:"jaliyat-bridge-hosts", hosts:BRIDGE_HOSTS }, location.origin); await new Promise(r => setTimeout(r, 300)); }
-  if (de.dataset.copilotBridge !== "ready") { de.dataset.copilotBridge = "1"; if (st) st.innerHTML = `الجسر لم يستجب، افتح <code dir="ltr">edge://extensions</code> واضغط «Reload» على الجسر ثم <button type="button" class="btn btn-ghost" id="br-retry">أعد المحاولة</button>`; return; }
-  if ($("#br-frame") === f) { f.src = f.dataset.src; if (st) st.textContent = "جارٍ تحميل Copilot…"; }
-}
-/* ARC-02: سجل hooks بدل الغلاف (_afterRender14) */
-hookOn("afterRender:chain", function(v){ if (v === "copilot" && hasBridge()) brArm(); }, "add14:ar1");
-document.addEventListener("click", ev => { if (ev.target.closest("#br-retry")) { BR.ready = false; BR.primed = false; BR.busy = false; const f = $("#br-frame"); if (f) { f.removeAttribute("src"); f.dataset.src = f.dataset.src || "https://m365.cloud.microsoft/chat/?auth=2"; } brArm(); } });
-/* the installed app can open before Edge has loaded its extensions: re-check, then reload once automatically */
-function brWatch(){
-  if (hasBridge() || !LS.get("bridge-ok", 0)) return;
-  let n = 0; const t = setInterval(() => {
-    if (hasBridge()) { clearInterval(t); if (S.view === "copilot" && $("#drawer").hidden) render(); return; }
-    if (++n >= 8) { clearInterval(t); let done = false; try { done = sessionStorage.getItem("br-reload") === "1"; sessionStorage.setItem("br-reload", "1"); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } if (!done && S.view === "copilot") location.reload(); }
-  }, 500);
-}
-/* ARC-02: سجل hooks بدل الغلاف (_afterRender14c) */
-hookOn("afterRender:chain", function(v){ if (v === "copilot") brWatch(); }, "add14:ar2");
-
-/* installed-app window where Edge did not inject the bridge script: bridge 2.1+ still allows framing for the whole
-   browser profile, so show Copilot directly (typing happens inside Copilot itself). */
-const _vCopilot14d = vCopilot;
-vCopilot = function(){
-  if (hasBridge() || !(LS.get("bridge-ok", 0) || matchMedia("(display-mode: standalone)").matches)) return _vCopilot14d();
-  return `<div class="cp cp-embed cp-lite">
-    <div class="cp-side">
-      <span class="cp-badge">${icon("i-spark", 16)} Microsoft 365 Copilot</span>
-      <div class="check warn" style="font-size:13px"><b>وضع التطبيق المثبّت</b><span>Copilot ظاهر هنا، اكتب له مباشرة في الإطار. الإرسال التلقائي وملف بيانات النظام يعملان في المتصفح.</span></div>
-      <button type="button" class="btn btn-primary" data-cpfile>${icon("i-down")} تنزيل ملف بيانات النظام لإرفاقه</button>
-      <span class="hint">نزّل الملف ثم أرفقه في Copilot بزر «+» ليعرف كل بيانات النظام.</span>
-      <a class="btn" href="${location.origin + location.pathname}#copilot" target="_blank" rel="noopener">فتح في المتصفح (كل المزايا)</a>
-      <button type="button" class="btn btn-ghost" onclick="location.reload()">↻ تحديث</button>
-      <span class="hint">إذا ظهر «refused to connect»: ثبّت جسر Copilot 2.1 أو أحدث في Edge نفسه.</span>
-    </div>
-    <iframe class="cp-frame" src="https://m365.cloud.microsoft/chat/?auth=2" allow="clipboard-read; clipboard-write; microphone" title="Microsoft 365 Copilot"></iframe>
-  </div>`;
-};
-document.addEventListener("click", ev => { if (ev.target.closest("[data-cpfile]")) { const b = new Blob([sysMarkdown()], { type:"text/markdown" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `بيانات-نظام-إنجاز-${TODAY}.md`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast("نُزّل ملف البيانات، أرفقه في Copilot"); } });
-
 /* ================= Copilot on phones / tablets / any device without the bridge ================= */
-const isMobileDev = () => /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
-const _vCopilot14m = vCopilot;
-vCopilot = function(){
-  if (hasBridge() || !isMobileDev()) { const h = _vCopilot14m(); return hasBridge() ? h : h.replace('<details class="cp-alt">', `${mobCopilot()}<details class="cp-alt">`); }
-  return `<div class="cp">${mobCopilot()}<details class="cp-alt"><summary>تسجيل الدخول بمايكروسوفت والبحث في ملفاتك</summary>${vCopilotMS()}</details></div>`;
-};
-function mobCopilot(){
-  return `<div class="panel cp-mob"><div class="panel-b" style="display:grid;gap:12px">
-    <span class="cp-badge">${icon("i-spark", 16)} Microsoft 365 Copilot، ${isMobileDev() ? "على الجوال" : "بدون جسر"}</span>
-    <div class="cp-mstep"><b>1</b><span>اكتب سؤالك أو أمرك</span></div>
-    <textarea class="f" id="mob-q" rows="3" placeholder="مثال: كم نشاط للجالية البنغالية؟ أو: احجز القاعة الكبرى الخميس 7 م"></textarea>
-    <div class="cp-chips">${CP_PROMPTS.slice(0, 6).map((p, i) => `<button type="button" data-mobp="${i}">${esc(p[0])}</button>`).join("")}</div>
-    <div class="cp-mstep"><b>2</b><span>أرسله لـ Copilot مع بيانات النظام</span></div>
-    <button type="button" class="btn btn-primary btn-lg" data-mobgo>${icon("i-spark")} إرسال إلى Copilot</button>
-    <span class="hint">${navigator.canShare ? "تظهر قائمة المشاركة: اختر تطبيق «Microsoft 365 Copilot» أو «Copilot». الملف والسؤال يُرسلان معًا." : "يُنسخ السؤال مع بيانات النظام ويفتح Copilot، الصق (لصق) واضغط إرسال."}</span>
-    <div class="cp-mstep"><b>3</b><span>إذا طلبت تعديلًا: انسخ رد Copilot والصقه هنا لينفّذه النظام</span></div>
-    <textarea class="f" id="mob-r" rows="3" placeholder="الصق رد Copilot هنا…"></textarea>
-    <button type="button" class="btn" data-mobrun>تنفيذ الأوامر من الرد</button>
-    <div id="cpx"></div>
-  </div></div>`;
-}
-function mobPrompt(q){ return `${PRIME_MSG.replace("لا تلخص الملف الآن، ورد فقط بعبارة: «تم استلام بيانات النظام ✓، اسألني ما تشاء».", "")}\n\nسؤالي/أمري: ${q}\n\nملاحظة: إذا كان طلبي تعديلًا على النظام فضع كتلة jaliyat-actions في نهاية ردك لأنسخها إلى النظام.`; }
-async function mobSend(){
-  const q = ($("#mob-q")?.value || "").trim(); if (!q) return toast("اكتب سؤالك أولًا");
-  const text = mobPrompt(q), md = sysMarkdown();
-  const file = new File([md], `بيانات-نظام-إنجاز-${TODAY}.txt`, { type:"text/plain" });
-  if (navigator.canShare && navigator.canShare({ files:[file] })) {
-    try { await cpCopy(text); await navigator.share({ files:[file], text, title:"إنجاز → Copilot" }); return toast("اختر Copilot، والسؤال منسوخ أيضًا إن احتجته"); } catch (e) { if (e?.name === "AbortError") return; }
-  }
-  const ok = await cpCopy(`${text}\n\n${cpData(q, 12000)}`);
-  toast(ok ? "نُسخ السؤال مع البيانات، الصقه في Copilot" : "تعذّر النسخ");
-  window.open("https://m365.cloud.microsoft/chat/", "_blank", "noopener");
-}
-function mobRun(){
-  const acts = findActions(String($("#mob-r")?.value || "")); if (!acts.length) return toast("لم أجد أوامر في الرد، تأكد أنك نسخت الرد كاملًا");
-  CPX.list = acts.map(a => ({ a })); cpxRender(); $("#cpx")?.scrollIntoView({ behavior:"smooth", block:"center" });
-}
-document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return;
-  if (t.dataset.mobgo !== undefined) return mobSend();
-  if (t.dataset.mobrun !== undefined) return mobRun();
-  if (t.dataset.mobp !== undefined) { const p = CP_PROMPTS[+t.dataset.mobp]; const q = $("#mob-q"); if (q) q.value = p[2]; }
-});

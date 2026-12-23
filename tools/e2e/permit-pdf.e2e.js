@@ -9,7 +9,7 @@ const PM = [{ id: ID, no: "JL-77-1", code: "AAAABBBB", act: "a1", kind: "درس 
   const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]).replace(/^\/+/, "") || "index.html"); fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); r.end(/index\.html$/.test(f) ? String(b).replace(/ integrity="[^"]*"/g, "") : b); }); }).listen(0);
   const base = `http://127.0.0.1:${srv.address().port}`, b = await chromium.launch(), errs = []; if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
   for (const [w, dark] of [[390, 0], [1440, 1]]) {
-    const ctx = await b.newContext({ viewport: { width: w, height: 844 }, locale: "ar-KW", colorScheme: dark ? "dark" : "light" }), p = await ctx.newPage(), sent = []; let mode = "ok", said = "";
+    const ctx = await b.newContext({ bypassCSP:true, viewport: { width: w, height: 844 }, locale: "ar-KW", colorScheme: dark ? "dark" : "light" }), p = await ctx.newPage(), sent = []; let mode = "ok", said = "";
     await ctx.addInitScript(d => { localStorage.setItem("pc-tg1", "1"); localStorage.setItem("pc-tg2", "1"); if (d) localStorage.setItem("pc-theme", "dark"); }, dark);
     p.on("pageerror", e => errs.push(e.message)); p.on("dialog", d => { said = d.message(); d.accept(); });
     await ctx.route(/supabase\.co|jsdelivr|cdnjs|googleapis|gstatic/, rt => { const u = rt.request().url(), fn = (/\/rpc\/(\w+)/.exec(u) || [])[1], j = o => rt.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(o) });

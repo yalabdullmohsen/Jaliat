@@ -13,7 +13,6 @@
 /* ---------- 2) الأسطح: بطاقة واحدة بحدّ خفيف وظل ناعم ---------- */
 :root .panel{background:var(--color-surface);border:1px solid var(--color-card-border);border-radius:var(--radius-md);box-shadow:var(--shadow-card)}
 :root .panel .panel{box-shadow:none}
-:root .panel-h{border-bottom-color:var(--color-border-subtle)}
 
 /* ---------- 3) الأزرار: أساسي واحد في المنطقة، ثانوي بحدّ، وثالث نصّي ---------- */
 :root .btn{font-size:var(--fs-md);padding-inline:14px;white-space:nowrap}

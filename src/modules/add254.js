@@ -65,10 +65,6 @@ function cpmSSE(buf){ const ev = []; for (const blk of String(buf).split(/\r?\n\
 function cpmLastReply(conv, q){ const M = (conv && conv.messages || []).filter(m => m && m.text && (!/Request/i.test(m["@odata.type"] || "")) && m.text !== q); return M[M.length - 1] || null; }
 /* أذونات التوكن (scp) */
 function cpmScopes(tok){ try { const p = JSON.parse(decodeURIComponent(escape(atob(String(tok).split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))))); return String(p.scp || "").split(" ").filter(Boolean); } catch (_) { return []; } }
-/* حارس الجسر القديم: لا ملفات، ولا نص إلا ما مرّ بالطبقة الوسيطة أو سؤال قصير مقنّع */
-function cpmGuardMsg(msg, o){ if (!msg || typeof msg !== "object") return null; if (msg.file) return null;
-  if (typeof msg.text !== "string") return msg;
-  const m = cpmMask(msg.text, o); if (msg.text.includes(CPM_OPEN) || m.text.length <= 1500) return { ...msg, text:m.text }; return null; }
 /*CPM-PURE-END*/
 
 const CPM = { tab:LS.get("cpm-tab", "local"), pane:"chat", chat:[], conv:null, busy:false, ctrl:null, dataOn:false, flag:null, flagAt:0,
@@ -306,14 +302,6 @@ async function cpmFiles(q){ if (!CPM.dataOn) return toast("المرفقات لا
     CPM.found = (dj.value || []).map(x => x.remoteItem ? { ...x.remoteItem, name:x.name || x.remoteItem.name } : x).filter(x => x?.webUrl && !x.folder);
     box.querySelector(".cpm-fl").innerHTML = CPM.found.map((x, i) => `<button type="button" class="cpm-ref" data-cpmadd="${i}">${esc(x.name)}</button>`).join("") || "لا نتائج"; }
   catch (e) { box.querySelector(".cpm-fl").textContent = cpmWhy(e); } }
-
-/* ---------- المسارات القديمة تمر بالطبقة الوسيطة (لا cpData كامل ولا لقطة الشاشة) ---------- */
-cpData = function(q){ const rec = cpmRecord(); return cpmBuild({ dataOn:false, screen:{ view:S.view, title:rec.c.title }, sources:cpmPick(q, S.view, rec.rows.length > 0, S.admin).map(k => ({ label:CPM_LBL[k], rows:[] })), recKind:rec.kind, fieldNames:rec.fields }, cpmO()).text; };
-cpCtx = function(q){ return cpData(q); };
-if (typeof msSend === "function") { const _msSend254 = msSend; msSend = function(q){ const m = cpmMask(q, cpmO()); if (m.hits.length) toast("حُجب من سؤالك: " + m.hits.join("، "));
-  MS.web = false; if (!CPM.dataOn && MS.files?.length) { MS.files = []; toast("المرفقات لا تُرسل قبل تفعيل إرسال البيانات"); } return _msSend254(m.text); }; }
-if (typeof cpAsk === "function") cpAsk = async function(q){ const m = cpmMask(q, cpmO()); const ok = await cpCopy(`${cpData(m.text)}\n\nسؤالي: ${m.text}`); window.open("https://m365.cloud.microsoft/chat/", "jaliyat-copilot", "noopener"); toast(ok ? "نُسخ السؤال (مقنّعًا) مع سياق وصفي؛ الصقه في Copilot" : "الصق سؤالك في Copilot"); };
-function cpGate(msg){ return cpmGuardMsg(msg, cpmO()); }
 
 hookOn("palAll", A0 => { const A = A0;
   A.splice(1, 0, { g:"إجراءات", t:"مساعد إنجاز الذكي (Copilot)", s:"اسأل عن الشاشة والسجل المفتوح بصلاحياتك", ic:"i-spark", run:() => { CPM.tab = "cp"; CPM.pane = "chat"; axToggle(true); cpmOpen(); }, txt:"copilot كوبايلت مساعد ذكي اسأل" },

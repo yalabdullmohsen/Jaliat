@@ -17,7 +17,7 @@ function glState(r){ const p = r.proof || {}, g = p.geo; if (!g) return null; if
   return { c:"", t:at0, d:`لم يُعتمد موقع هذا المسجد بعد للمقارنة. ${base}`, g }; }
 async function glLoad(){ const { data, error } = await sb.rpc("mosque_geo_list"); if (!error && Array.isArray(data)) GL.m = new Map(data.map(x => [x.mosque, { lat:+x.lat, lng:+x.lng }])); }
 { const _l = srecLoad; srecLoad = async function(){ await Promise.all([_l.apply(this, arguments), glLoad()]); }; }
-hookOn("boot9", () => { glLoad().then(() => { if ($("#drawer").hidden && S.view === "sermrec") render(); }).catch(e => logErr("add362:load", e)); }, "add362:boot");
+hookOn("boot9", bootLate(() => { glLoad().then(() => { if ($("#drawer").hidden && S.view === "sermrec") render(); }).catch(e => logErr("add362:load", e)); }), "add362:boot");
 hookOn("afterRender:chain", function(){ if (S.view !== "sermrec") return; for (const r of S.srecs) { const a = document.getElementById("sra-" + r.id), x = a && !a.parentElement.querySelector(".gl-b") && glState(r); if (!x) continue;
   const map = x.g ? `<button type="button" class="btn btn-ghost" data-glcp="${esc(x.g.lat + "," + x.g.lng)}">نسخ الموقع</button><a class="btn btn-ghost" target="_blank" rel="noopener noreferrer" href="${esc("https://www.google.com/maps?q=" + x.g.lat + "," + x.g.lng)}">فتح في الخرائط</a>` : "", can = S.canWrite && x.g && r.mosque && (x.g.acc || 9999) <= 200 && (!x.ref || x.c === "bad");
   a.insertAdjacentHTML("beforebegin", `<div class="gl-b"><span class="${esc("chip " + x.c)}">${esc(x.t)}</span><span class="s">${esc(x.d)}</span><span class="gl-a">` + map + (can ? `<button type="button" class="btn btn-ghost" data-glset="${esc(r.id)}">اعتماده موقعًا للمسجد</button>` : "") + `</span></div>`); } }, "add362:geo");

@@ -161,7 +161,7 @@ function taskForm(id, preset){ taskFormBase(id, preset); const t = id && S.tasks
 }
 hookOn("palAll", A0 => { const A = A0; A.unshift({ g:"إجراءات", t:"توجيه سؤال لموظف", s:"", ic:"i-chat", run:() => qForm(null), txt:"سؤال اسئله اسال موظف" }); return A; }, "add15:_palAll15q");
 hookOn("priorities", P0 => { const P = P0; const n = qOpen().length; if (n) P.push({ w:88, k:"gold", t:`${arCount(n, "سؤال", { adj:"موجّه" })} لك بانتظار إجابتك`, s:qOpen().slice(0, 2).map(q => `${pname(q.from_id)}: ${q.body.slice(0, 50)}`).join(" · "), act:{ go:"questions", l:"الإجابة" } }); return P.sort((a, b) => b.w - a.w); }, "add15:_prio15");
-hookOn("boot9", () => { loadQs().then(() => { liveQs(); qBadge(); if (S.view === "questions" && $("#drawer").hidden) render(); }); }, "add15:_boot9q");
+hookOn("boot9", bootLate(() => { loadQs().then(() => { liveQs(); qBadge(); if (S.view === "questions" && $("#drawer").hidden) render(); }); }), "add15:_boot9q");
 document.addEventListener("click", ev => {
   const t = ev.target.closest("button"); if (!t) return; const D = t.dataset;
   if (D.qt) { S.f.qt = D.qt; return render(); }

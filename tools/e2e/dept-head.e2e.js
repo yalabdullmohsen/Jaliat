@@ -111,7 +111,7 @@ function b10(missing){
   const base = `http://127.0.0.1:${srv.address().port}`;
   const b = await chromium.launch(), fail = [], seed = fs.readFileSync(path.join(__dirname, "seed.js"), "utf8"), fake = fs.readFileSync(path.join(__dirname, "fake.js"), "utf8");
   const open = async (w, h, uid, mobile, missing) => {
-    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: mobile ? 2 : 1, locale: "ar-KW", serviceWorkers: "block" });
+    const ctx = await b.newContext({ bypassCSP:true, viewport: { width: w, height: h }, deviceScaleFactor: mobile ? 2 : 1, locale: "ar-KW", serviceWorkers: "block" });
     /* مكتبة supabase تُخدم من الموقع نفسه (vendor/)، فالعميل الوهمي يُحقن قبل الصفحة لا بديلًا عن رابط CDN */
     await ctx.addInitScript(`localStorage.setItem("uid", ${JSON.stringify(uid)});\n${seed}\n(${b10.toString()})(${!!missing});\n${fake}`);
     await ctx.route(u => !u.href.startsWith(base), rt => rt.fulfill({ status: 200, contentType: "text/plain", body: "" }));

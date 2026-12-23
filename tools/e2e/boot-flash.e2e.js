@@ -19,7 +19,7 @@ const expectedBg = (scheme, stored) => (stored === "dark" || (stored !== "light"
   const base = `http://127.0.0.1:${srv.address().port}`;
   const b = await chromium.launch(); const rows = []; let flashes = 0;
   for (const width of [390, 1440]) for (const scheme of ["light", "dark"]) for (const stored of ["", "light", "dark"]) {
-    const ctx = await b.newContext({ viewport: { width, height: width === 390 ? 844 : 900 }, colorScheme: scheme });
+    const ctx = await b.newContext({ bypassCSP:true, viewport: { width, height: width === 390 ? 844 : 900 }, colorScheme: scheme });
     // الجلسة قائمة (مستخدم مسجّل) لنرى شاشة التطبيق لا الدخول
     await ctx.addInitScript(([st]) => { try { if (st) localStorage.setItem("jal9:theme", JSON.stringify(st)); } catch(e){} localStorage.setItem("uid", "u1"); window.__PERMS = [];
       // التقاط أول رسم فعلي: أول إطار بعد وجود body وقبل تنفيذ app.js المؤجَّل
