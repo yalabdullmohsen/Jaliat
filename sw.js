@@ -1,4 +1,4 @@
-const C='jaliyat-v683';
+const C='jaliyat-v684';
 const ROOT=new URL('./',self.registration.scope);
 const CORE_SDK=new URL('vendor/supabase-js@2.45.4/supabase.js',ROOT).href;
 const NOCACHE=/\/(rest|auth|storage|functions|realtime|graphql)\/v1\/|\/api\/|\.gz$|\/sw\.js$/;
@@ -108,6 +108,7 @@ self.addEventListener('fetch',e=>{
    e.respondWith(fetch(q,{cache:'no-store'}).then(r=>save(q,r)).catch(()=>currentHit(q)));return;
  }
  if(u.origin===ROOT.origin&&/\/app(-more)?\.js$/.test(u.pathname)&&u.searchParams.has('v')){
+   if(u.searchParams.has('r')){e.respondWith(fetch(q));return;}   /* إعادة الطلب عند تعثّر الفتح: من الشبكة مباشرة، ولا تُخزَّن */
    // An existing tab may still refer to the previous versioned app bundle.
    e.respondWith(currentHit(q).then(h=>h||caches.match(q)).then(h=>h||fetch(q).then(r=>save(q,r))));return;
  }

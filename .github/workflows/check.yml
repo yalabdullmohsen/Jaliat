@@ -87,6 +87,7 @@ jobs:
         env:
           PW: /tmp/pw/node_modules/playwright
           ENGINE: webkit
+          REPEAT: 5
         run: node tools/e2e/boot-hang.e2e.js
   live:
     # المواقع المنشورة تعمل فعلًا: إنجاز يرد 200 بنسخته الحالية، وخريطة zadigi.com غير فارغة وروابطها صفحات حية
