@@ -1068,7 +1068,7 @@ let startupAuthWatch=false;
   if(typeof $R!=="undefined")await $R;
   if(!startupAuthWatch){
     startupAuthWatch=true;
-    sb.auth.onAuthStateChange((ev)=>{if(ev==="SIGNED_OUT")showLogin(S.me?"انتهت الجلسة، سجّل الدخول من جديد":"");});
+    void Promise.resolve(typeof $P==="undefined"||$P).then(()=>sb.auth.onAuthStateChange((ev)=>{if(ev==="SIGNED_OUT")showLogin(S.me?"انتهت الجلسة، سجّل الدخول من جديد":"");}));
   }
   try{
     const {data,error}=await sb.auth.getSession();

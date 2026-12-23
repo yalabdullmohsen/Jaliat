@@ -129,7 +129,7 @@ if (typeof window !== "undefined") {
       post({ token:session.access_token, anon:SB_KEY, dev:devId311(), sched:by.wq_sync_schedule || null, last:by.watheqa_sync?.last || "", since:WQNOW.since(by.watheqa_sync || null) });
     } catch (er) { logErr("add312:auth", er); post({ none:true }); } });
   // دخول جديد في «إنجاز» يرفع إيقاف الجدولة على هذا الجهاز
-  try { sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_IN" && br301()) window.postMessage({ type:"jaliyat-signed-in" }, location.origin); }); } catch (e) { logErr("add312:auth-ev", e); }
+  try { Promise.resolve(typeof $P === "undefined" || $P).then(() => sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_IN" && br301()) window.postMessage({ type:"jaliyat-signed-in" }, location.origin); })); } catch (e) { logErr("add312:auth-ev", e); }
   // روابط وثيقة: من خلفية الجسر حين يتوفر 3.0.1 (قاعدة عامة لكل رابط في النظام)
   document.addEventListener("click", ev => { const a = ev.target.closest('a[href^="https://watheqa.awqaf.gov.kw/"]'); if (!a || !br301() || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button) return;
     const u = new URL(a.href); ev.preventDefault(); window.postMessage({ type:"jaliyat-wq-open", path:u.pathname + u.search }, location.origin); }, true);

@@ -11,10 +11,11 @@ def policy(scripts="", connect="", frame="", worker="'self'"):
             "frame-src": "'self' blob: data:" + frame, "worker-src": worker, "object-src": "'none'", "base-uri": "'self'", "form-action": "'self'"}
 LIBS = "".join(" " + CDN + p for p in ("tesseract.js@5.1.1/", "tesseract.js@v5.1.1/", "tesseract.js-core@v5.1.1/", "tesseract.js-core@5.1.1/", "@azure/msal-browser@3.27.0/", "html2canvas-pro@1.5.8/", "xlsx-js-style@1.2.0/", "@supabase/supabase-js@2.45.4/"))
 AI = " https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co"
+# ai-check.html صفحة فحص بلا دخول ولا بيانات، تقتطع دوال نقية من المصدر وتشغّلها، فلها وحدها eval
 PAGES = {
     "index.html": policy(LIBS + " blob: 'wasm-unsafe-eval'", AI + " https://graph.microsoft.com https://login.microsoftonline.com https://api.pwnedpasswords.com", f" https://login.microsoftonline.com {SB}", "'self' blob:"),
     "portal.html": policy(), "sermon.html": policy(), "verify.html": policy(), "auth.html": policy(), "bawaba/index.html": policy(),
-    "ai-check.html": policy(" blob: 'wasm-unsafe-eval' " + CDN + "@mlc-ai/web-llm@0.2.89/", AI, worker="'self' blob:")}
+    "ai-check.html": policy(" blob: 'unsafe-eval' " + CDN + "@mlc-ai/web-llm@0.2.89/", AI, worker="'self' blob:")}
 TAG = re.compile(r'<meta http-equiv="Content-Security-Policy" content="[^"]*">')
 def seal(name, html):
     html = TAG.sub("", html)

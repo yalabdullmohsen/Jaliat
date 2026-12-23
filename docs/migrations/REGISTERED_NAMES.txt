@@ -401,4 +401,7 @@ subst_note
 finance_gaps_from_2027
 permit_old_files_due_20261223
 wq_att_verify
+perf_portal_20261223
+sec_portal_20261223
+sec_portal_msg_20261223
 v672_speed_security
