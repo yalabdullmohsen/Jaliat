@@ -81,8 +81,7 @@ document.addEventListener("click", ev => { const b = ev.target.closest("[data-pa
 /* Enter قبل انتهاء المهلة: يحسب النتائج فورًا ثم يفتح */
 document.addEventListener("keydown", ev => { if (!PAL.open || ev.key !== "Enter" || ev.isComposing) return; const inp = $("#pal-q"); if (inp && inp.value !== (PAL.q ?? "")) { clearTimeout(palT); PAL.items = palSearch(inp.value); PAL.q = inp.value; PAL.sel = 0; } }, true);
 /* حسابات البوابة وطلباتها تُحمَّل عند أول فتح للبحث (دوال القاعدة تتحقق من الصلاحية) */
-const _openPal97 = openPal;
-openPal = function(){ _openPal97(); if (S.canWrite && !S.pacc && typeof paLoad === "function") paLoad().then(() => { const inp = $("#pal-q"); if (PAL.open && inp?.value) palRender(inp.value); }).catch(e => console.warn("paLoad", e)); const inp = $("#pal-q"); if (inp) inp.placeholder = "ابحث عن جالية، منسق، محاضر، مسجد، نشاط، رقم موافقة أو تصريح، كتاب وثيقة، هاتف أو رقم مدني…"; };
+hookOn("openPal", () => { if (S.canWrite && !S.pacc && typeof paLoad === "function") paLoad().then(() => { const inp = $("#pal-q"); if (PAL.open && inp?.value) palRender(inp.value); }).catch(e => console.warn("paLoad", e)); const inp = $("#pal-q"); if (inp) inp.placeholder = "ابحث عن جالية، منسق، محاضر، مسجد، نشاط، رقم موافقة أو تصريح، كتاب وثيقة، هاتف أو رقم مدني…"; }, "add97:openPal");
 /* زر البحث في الترويسة اسمه واضح */
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender97) */
 hookOn("afterRender:chain", function(v){ const f = $("#finder"); if (f && !f.dataset.j7) { f.dataset.j7 = "1"; f.title = "ابحث في كل شيء (Ctrl+K)"; f.setAttribute("aria-label", "ابحث في كل شيء"); } }, "add97:ar1");

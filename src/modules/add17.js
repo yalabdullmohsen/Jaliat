@@ -208,11 +208,10 @@ async function assetsSave(){
 }
 
 /* ---------- wiring ---------- */
-const _actForm17 = actForm;
-actForm = function(id, preset){ _actForm17(id, preset); const e = id && S.byId.get(id); if (!e || !canPermit() || S.form?.kind !== "act") return;
+hookOn("actForm", (_r, id, preset) => { const e = id && S.byId.get(id); if (!e || !canPermit() || S.form?.kind !== "act") return;
   const nextD = (() => { for (let i = 0; i < 14; i++) { const iso = addDays(TODAY, i); if (e.days.includes(dOf(iso).getDay())) return iso; } return addDays(TODAY, 1); })();
   const sl = e.sl || [1140, 1200], hhmm = m => `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`;
-  $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost" type="button" data-pfrom="${esc(id)}" data-pd="${esc(JSON.stringify({ sheikh:(e.lect || "").split(" / ")[0], mosque:`${e.mosName}${e.area ? "، " + e.area : ""}`, topic:e.title || "", date:nextD, t_from:hhmm(sl[0]), t_to:hhmm(sl[1]), act_id:id }))}">تصريح</button>`); };
+  $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost" type="button" data-pfrom="${esc(id)}" data-pd="${esc(JSON.stringify({ sheikh:(e.lect || "").split(" / ")[0], mosque:`${e.mosName}${e.area ? "، " + e.area : ""}`, topic:e.title || "", date:nextD, t_from:hhmm(sl[0]), t_to:hhmm(sl[1]), act_id:id }))}">تصريح</button>`); }, "add17:actForm");
 linkOn("permit", id => { if (S.view !== "permits") go("permits"); return permitView(id); });
 linkOn("wq", id => { if (S.view !== "watheqa") go("watheqa"); return wqForm(id); });
 const _answer17 = answer;

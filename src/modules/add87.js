@@ -37,9 +37,8 @@ myWorkCard = function(){ const W = myWork(); if (!W) return "";
     <div class="mw-g">${col("now", "المطلوب منك الآن", "متأخر، أو اليوم، أو جديد", W.now, "لا يوجد شيء عاجل ✓")}${col("rest", "المتبقي", "مهام مفتوحة مواعيدها لاحقًا", W.rest, "لا توجد مهام متبقية")}${col("done", "أنجزته هذا الشهر", "مهام أنجزتها وتصاريح أصدرتها", W.done, "لم تُنجز شيئًا هذا الشهر بعد")}</div>${perm}</section>`; };
 
 /* 4-د) حلقة الإنجاز في البطاقة العلوية: بلا مهام ولا معلّقات لا تعرض 100%، والمعلّقات تُحسب */
-if (typeof heroCard === "function") { const _hero87 = heroCard;
-  heroCard = function(){ const h = _hero87(), W = myWork(); if (!W || W.doneN + W.openN) return h;
-    return h.replace(/stroke-dashoffset="\d+"/, 'stroke-dashoffset="314"').replace(/<b class="num">\d+%<\/b><span>إنجاز الشهر<\/span>/, '<b class="num">—</b><span>لا مهام هذا الشهر</span>'); }; }
+if (typeof heroCard === "function") {   hookOn("heroCard", h => { const W = myWork(); if (!W || W.doneN + W.openN) return h;
+    return h.replace(/stroke-dashoffset="\d+"/, 'stroke-dashoffset="314"').replace(/<b class="num">\d+%<\/b><span>إنجاز الشهر<\/span>/, '<b class="num">—</b><span>لا مهام هذا الشهر</span>'); }, "add87:heroCard"); }
 
 /* تُعرض التصاريح فور تحميلها إن كانت الصفحة الرئيسية مفتوحة */
 

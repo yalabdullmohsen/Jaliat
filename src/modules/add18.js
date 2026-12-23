@@ -33,8 +33,7 @@ linkOn("pgrant", id => grantUse(id));
 hookOn("priorities", P0 => { const P = P0; const n = myGrants().length; if (n) P.push({ w:92, k:"gold", t:`${arCount(n, "تصريح")} فوّضك رئيس القسم بإصداره`, s:"صلاحيتك على هذه التصاريح فقط", act:{ open:"pgrant:" + myGrants()[0].id, l:"إصدار التصريح الآن" } }); return P.sort((a, b) => b.w - a.w); }, "add18:_prio18");
 hookOn("palAll", A0 => { const A = A0; if (S.admin) A.unshift({ g:"إجراءات", t:"تفويض موظف بإصدار تصريح", s:"", ic:"i-badge", run:() => grantForm(), txt:"تفويض صلاحية تصريح موظف" }); for (const g of myGrants()) A.unshift({ g:"إجراءات", t:`إصدار تصريح مفوَّض: ${g.preset?.sheikh || ""}`, s:g.preset?.mosque || "", ic:"i-badge", run:() => { go("permits"); grantUse(g.id); }, txt:"تصريح تفويض " + (g.preset?.sheikh || "") }); return A; }, "add18:_palAll18");
 // add «تفويض» next to «تصريح» in the activity drawer, and in the Watheqa letter drawer
-const _actForm18 = actForm;
-actForm = function(id, preset){ _actForm18(id, preset); const b = $(".drawer-f [data-pfrom]"); if (b && S.admin) b.insertAdjacentHTML("afterend", `<button class="btn btn-ghost" type="button" data-pgfrom="1" data-pd='${esc(b.dataset.pd)}'>تفويض تصريح</button>`); };
+hookOn("actForm", (_r, id, preset) => { const b = $(".drawer-f [data-pfrom]"); if (b && S.admin) b.insertAdjacentHTML("afterend", `<button class="btn btn-ghost" type="button" data-pgfrom="1" data-pd='${esc(b.dataset.pd)}'>تفويض تصريح</button>`); }, "add18:actForm");
 // show «صدر بتفويض» on a delegated permit
 async function permitView(id){ await permitViewBase(id); if (!permitDrawerIsOpen(id)) return; const p = S.permits.find(x => x.id === id); if (!p?.grant_id) return; const g = S.grants.find(x => x.id === p.grant_id);
   $("#drawer .check")?.insertAdjacentHTML("afterend", `<div class="check"><b>صدر بتفويض</b><span>من ${esc(pname(g?.granted_by))} إلى ${esc(pname(p.issued_by))}</span></div>`); };

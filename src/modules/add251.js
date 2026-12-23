@@ -15,15 +15,13 @@ const h251Rank = x => x.k === "bad" ? 0 : x.k === "warn" ? 1 : 2;
 function h251Prio(){ let P = []; try { P = typeof priorities === "function" ? priorities() : []; } catch (e) { P = []; }
   return (P || []).filter(p => p && p.act && p.k !== "ok" && !H251_DUP.test(String(p.t || ""))); }
 
-const _wsActions251 = wsActions;
-wsActions = function(){ const L = _wsActions251.apply(this, arguments);
+hookOn("wsActions", L => {
   H251.prio = h251Prio();
   const extra = H251.prio.map((p, i) => ({ k:p.k === "bad" ? "bad" : p.k === "warn" ? "warn" : "gold", t:String(p.t || ""), s:String(p.s || ""), nx:"", open:"prio251:" + i, l:p.act.l || "فتح" }));
-  return [...L, ...extra].map((x, i) => [x, i]).sort((a, b) => h251Rank(a[0]) - h251Rank(b[0]) || a[1] - b[1]).map(x => x[0]); };
+  return [...L, ...extra].map((x, i) => [x, i]).sort((a, b) => h251Rank(a[0]) - h251Rank(b[0]) || a[1] - b[1]).map(x => x[0]); }, "add251:wsActions");
 
 /* مواعيد الرادار خلال 7 أيام في «مواعيد قريبة» (بالمفتاح الموحد alertKey: لا يتكرر ولا يظهر المؤجل) */
-const _wsDates251 = wsDates;
-wsDates = function(){ const L = _wsDates251.apply(this, arguments);
+hookOn("wsDates", L => {
   try { if (typeof RD !== "object" || !RD.loaded || typeof rdKey !== "function") return L;
     const c = typeof akCtx === "function" ? akCtx() : {};
     (RD.list || []).filter(r => r.due && r.due >= TODAY && diffDays(TODAY, r.due) <= 7).forEach(r => {
@@ -32,13 +30,12 @@ wsDates = function(){ const L = _wsDates251.apply(this, arguments);
       if (k && typeof WSK === "object") WSK.seen.add(k);
       L.push({ d:r.due, k:r.prio === "حرج" ? "bad" : "warn", t:String(r.title || ""), s:`${wsWhen(r.due)}${r.reason ? " · " + r.reason : ""}`, nx:String(r.action || ""), open:"rd251:" + rdKey(r), l:"معالجة", _ak:k }); });
     L.sort((a, b) => String(a.d).localeCompare(String(b.d))); } catch (e) { logErr("add251:34", e); }
-  return L; };
+  return L; }, "add251:wsDates");
 
 /* «حالة القسم» للمدير: «تصريح ساري» (كان في «الأرقام» المكررة) */
-const _wsDept251 = wsDept;
-wsDept = function(){ const h = _wsDept251.apply(this, arguments); if (!h) return h;
+hookOn("wsDept", h => { if (!h) return h;
   const n = (S.permits || []).filter(p => !p.revoked && (!p.until || p.until >= TODAY)).length;
-  return h.replace(/(<div class="ws-kg">[\s\S]*?)(<\/div>)/, `$1<button type="button" class="ws-k" data-wsopen="permits"><b class="num">${n}</b><span>تصريح ساري</span></button>$2`); };
+  return h.replace(/(<div class="ws-kg">[\s\S]*?)(<\/div>)/, `$1<button type="button" class="ws-k" data-wsopen="permits"><b class="num">${n}</b><span>تصريح ساري</span></button>$2`); }, "add251:wsDept");
 
 /* شريط «إنجازي هذا الشهر» (من «لوحتي» و«الترحيب») */
 function h251Month(){ const W = typeof myWork === "function" ? myWork() : null; if (!W) return "";

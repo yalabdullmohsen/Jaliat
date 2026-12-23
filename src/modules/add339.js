@@ -114,13 +114,12 @@ function rq339Print(r){ const d = r.data || {}, k = d.kind || "جديد", h = d.
   w.document.close(); w.onload = () => setTimeout(() => w.print(), 250); if (w.document.readyState === "complete") setTimeout(() => w.print(), 400); }
 
 /* ---- أزرار أعلى الطلب ---- */
-const _reqForm339 = reqForm;
-reqForm = async function(id){ await _reqForm339(id); const r = S.reqs.find(x => x.id === id); if (!r || S.form?.id !== id) return;
+hookOn("reqForm", async id => { const r = S.reqs.find(x => x.id === id); if (!r || S.form?.id !== id) return;
   const b = $(".drawer-b"); if (!b || b.querySelector(".rq339")) return; const k = r.data?.kind || "جديد";
   const canLetter = ["جديد", "تجديد", "نشاط غير مسجل", "حجز قاعة"].includes(k);
   b.insertAdjacentHTML("afterbegin", `<div class="rq339">${canLetter ? `<button type="button" class="btn btn-primary" data-lt339="copy">${icon("i-doc")} نسخ نص الكتاب</button><button type="button" class="btn" data-lt339="subj">نسخ الموضوع</button>` : ""}</div>`); if (!canLetter) b.querySelector(".rq339")?.remove();
   /* زر الطباعة القديم (صورة html2canvas تفصل الحروف العربية) صار يفتح ورقة الطباعة الجديدة */
-  const pb = $(".drawer-f [data-rqpdf]"); if (pb) pb.innerHTML = `${icon("i-doc")} طباعة / PDF`; };
+  const pb = $(".drawer-f [data-rqpdf]"); if (pb) pb.innerHTML = `${icon("i-doc")} طباعة / PDF`; }, "add339");
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-rqpdf]"); if (!t) return; ev.preventDefault(); ev.stopImmediatePropagation();
   const r = S.reqs.find(x => String(x.id) === String(t.dataset.rqpdf)); if (r) rq339Print(r); }, true);
 

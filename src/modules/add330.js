@@ -3,7 +3,9 @@
    2) بطاقة «تفاصيل الطلب» أعلى الطلب لكل الأنواع: النوع، المرسل وهاتفه، التاريخ، الموضوع، كل الملاحظات، الأنشطة المطلوبة سطرًا سطرًا، بيانات الفريق.
    3) «اعتذار» عن حجز القاعة يحتاج ضغطة تأكيد ثانية، حتى لا يصل المنسقَ اعتذار بضغطة خاطئة. */
 const _reqForm330 = reqForm;
-reqForm = async function(id){
+/* نافذة الطلب: فتحها ثم مراحل بنائها بترتيب التسجيل (hookOn("reqForm", async id => …)) */
+reqForm = async function(id){ hookRun("reqForm:pre", id); try { await reqOpen330(id); } catch (e) { logErr("add330:open", e); } await hookSeq("reqForm", id); };
+const reqOpen330 = async function(id){
   if (!S.reqs.some(x => x.id === id)) {
     const { data, error } = await sb.from("requests").select("*").eq("id", id).maybeSingle();
     if (error) return writeFail(error);
@@ -48,7 +50,6 @@ function rqStep(r){ const d = r.data || {}, k = rqKind(r), F = RQ_FLOW[k] || RQ_
   if (k === "استفسار") return d.reply ? 1 : 0;
   return d.reply ? F.length - 1 : 1; }
 /* داخل الطلب: الإجراءات الصحيحة بالترتيب، والحالية مميزة */
-const _reqForm330b = reqForm;
-reqForm = async function(id){ await _reqForm330b(id); const r = S.reqs.find(x => x.id === id); if (!r || S.form?.id !== id) return;
+hookOn("reqForm", async id => { const r = S.reqs.find(x => x.id === id); if (!r || S.form?.id !== id) return;
   const F = RQ_FLOW[rqKind(r)] || RQ_FLOW["جديد"], i = rqStep(r), box = document.querySelector(".drawer-b .rqd"); if (!box) return;
-  box.insertAdjacentHTML("beforeend", `<div class="rqd-n"><span>الإجراءات المطلوبة لطلب «${esc(rqKind(r))}»</span><ol class="rq-flow">${F.map((s, n) => `<li class="${i < 0 || n < i ? "done" : n === i ? "cur" : ""}">${esc(s)}${n === i ? ' <b class="chip warn">الآن</b>' : ""}</li>`).join("")}</ol></div>`); };
+  box.insertAdjacentHTML("beforeend", `<div class="rqd-n"><span>الإجراءات المطلوبة لطلب «${esc(rqKind(r))}»</span><ol class="rq-flow">${F.map((s, n) => `<li class="${i < 0 || n < i ? "done" : n === i ? "cur" : ""}">${esc(s)}${n === i ? ' <b class="chip warn">الآن</b>' : ""}</li>`).join("")}</ol></div>`); }, "add330:b");

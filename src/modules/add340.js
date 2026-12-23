@@ -107,8 +107,7 @@ function rq340Team(r){
     <p class="tc-n">الطلب لا يغيّر النظام وحده. بعد المراجعة عدّل «المنسقون» ثم اضغط «تم عمل اللازم».</p>
     <div class="br-acts"><button type="button" class="btn" data-go="coords">فتح «المنسقون»</button></div></section>`;
 }
-const _reqForm340 = reqForm;
-reqForm = async function(id){ await _reqForm340(id); const r = S.reqs.find(x => x.id === id); if (!r || S.form?.id !== id) return;
+hookOn("reqForm", async id => { const r = S.reqs.find(x => x.id === id); if (!r || S.form?.id !== id) return;
   const b = $(".drawer-b"); if (!b) return; b.querySelector(".rf340")?.remove(); b.querySelector(".tc340")?.remove();
   const top = b.querySelector(".rq339"); if (top) top.insertAdjacentHTML("afterend", rq340Flow(r)); else b.insertAdjacentHTML("afterbegin", rq340Flow(r));
   /* ما كتبه المنسق */
@@ -118,7 +117,7 @@ reqForm = async function(id){ await _reqForm340(id); const r = S.reqs.find(x => 
   if (!(r.data?.acts || []).length && ["تحديث بيانات", "حجز قاعة"].includes(r.data?.kind)) document.querySelector(".drawer-f [data-rqapprove]")?.setAttribute("hidden", "");
   /* بطاقة «معاملة نشاط جالية» تخص طلبات الأنشطة فقط */
   if (["تحديث بيانات", "حجز قاعة"].includes(r.data?.kind)) b.querySelector(":scope > .pc-bar")?.remove();
-};
+}, "add340");
 async function rq340SetOwner(id, uid){ const r = S.reqs.find(x => x.id === id); if (!r) return; const now = new Date().toISOString();
   const data = { ...r.data, owner:uid ? { id:uid, by:S.me.id, at:now } : null };
   const { error } = await sb.from("requests").update({ data, updated_at:now }).eq("id", r.id); if (error) return writeFail(error);

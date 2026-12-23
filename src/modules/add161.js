@@ -45,9 +45,8 @@ if (typeof window !== "undefined") {
   const nowLine = () => { const st = WQNOW.state(S.wqReq, S.wqSync, Date.now(), S.wqStep);
     return st.text ? `<span class="s wqnow ${st.phase === "failed" ? "bad-t" : ""}" role="status">${esc(st.text)}</span>` : ""; };
 
-  const _wqSyncCard161 = wqSyncCard;
-  wqSyncCard = function(){ const h = _wqSyncCard161(); if (!h) return h;
-    return h.replace(`<div class="br-acts">`, `<div class="br-acts">${nowBtn()}`).replace(/(<\/div>\s*<div class="br-acts">)/, `${nowLine()}$1`); };
+    hookOn("wqSyncCard", h => { if (!h) return h;
+    return h.replace(`<div class="br-acts">`, `<div class="br-acts">${nowBtn()}`).replace(/(<\/div>\s*<div class="br-acts">)/, `${nowLine()}$1`); }, "add161:wqSyncCard");
 
   const _vWatheqa161 = vWatheqa;
   vWatheqa = function(){ const h = _vWatheqa161(); if (!S.canWrite) return h;

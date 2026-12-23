@@ -182,9 +182,8 @@ function exportFiltered(){
 }
 
 /* ---------- smart activity form ---------- */
-const _actForm = actForm;
-actForm = function(id, preset){
-  _actForm(id);
+hookOn("actForm", (_r, id, preset) => {
+  
   if (!S.form || S.form.kind !== "act") return;
   const chk = $("#f-check");
   $("#f-time").closest(".two").after(chk);
@@ -195,7 +194,7 @@ actForm = function(id, preset){
   if (preset) fillAct(preset);
   else if (!id) { const dr = LS.get("draft", null); if (dr && dr.v && Date.now() - dr.at < 7 * 864e5 && (dr.v.comm || dr.v.lect || dr.v.mosque || dr.v.doc)) $("#f-draft").innerHTML = `<div class="smart"><b>مسودة غير محفوظة</b><span>من ${esc(fmtTime(new Date(dr.at).toISOString()))}</span><button class="btn" type="button" data-draft="1">استعادة</button><button class="btn" type="button" data-draft="0">تجاهل</button></div>`; }
   liveCheck();
-};
+}, "add:actForm");
 function smartBox(html){ const b = $("#f-smart"); if (b) b.innerHTML = html ? `<div class="smart">${html}</div>` : ""; }
 function fillAct(v){
   if (!S.form) return;
@@ -277,7 +276,8 @@ function subseq(n, t){ /* letters of t in order inside one word-span of n, allow
   return 0;
 }
 var palSearch;
-function openPal(){
+function openPal(){ return hookPipe("openPal", openPal0); }
+function openPal0(){
   if (!S.me || PAL.open) return;
   PAL.open = true;
   const w = document.createElement("div"); w.className = "pal-scrim"; w.id = "pal";

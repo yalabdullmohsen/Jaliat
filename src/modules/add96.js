@@ -37,8 +37,7 @@ function monthCmp(){ const m = monthNow(), p = mPrev(), E = S.E, R = S.reqs || [
   return `<div class="panel"><div class="panel-h"><h3>هذا الشهر مقارنة بالشهر السابق</h3><span class="s">${esc(monLabel(m))} ← ${esc(monLabel(p))}</span></div><div class="mc96">${rows.map(([l, a, b, go, f]) => {
     const d = a - b, c = d > 0 ? "ok" : d < 0 ? "bad" : "";
     return goBtn(go, f, `<span>${esc(l)}</span><b class="num">${a}</b><small class="${c}">${d > 0 ? "▲ " + d : d < 0 ? "▼ " + -d : "بلا تغيير"} <span class="s">(السابق ${b})</span></small>`, "mc96-i"); }).join("")}</div></div>`; }
-const _vStatsAll96 = vStatsAll;
-vStatsAll = function(){ const h = _vStatsAll96(), E = S.E;
+hookOn("vStatsAll", h => { const E = S.E;
   const run = E.filter(RUN).length, cf = E.filter(e => e.cf.length).length, miss = fixRows().length;
   const mos = new Set(E.map(e => e.mosque).filter(Boolean)).size, lects = new Set(E.flatMap(e => e.names)).size, activeC = new Set(E.map(e => e.comm).filter(Boolean)).size;
   const kp = `<div class="kpis k6">${kpiB("كل الأنشطة", E.length, "acts", F0({ st:"" }))}${kpiB("الجارية الآن", run, "acts", F0({ st:"run" }), "ok", pct(run, E.length) + "%")}
@@ -57,7 +56,7 @@ vStatsAll = function(){ const h = _vStatsAll96(), E = S.E;
     <div class="panel"><div class="panel-h"><h3>أكثر المحاضرين نشاطًا (الجارية)</h3></div><div class="list">${byLect.map(([l, n], i) => `<button type="button" class="li" data-lect="${esc(l)}"><span class="rk num">${i + 1}</span><span class="t">${esc(l)}</span><span class="pill">${arCount(n, "نشاط")}</span></button>`).join("") || `<div class="empty">—</div>`}</div></div>
   </div>`;
   const tail = h.indexOf('<div class="panel"><div class="panel-h"><h3>الأنشطة الجارية خلال أيام الأسبوع');
-  return kp + monthCmp() + grid + (tail >= 0 ? h.slice(tail) : ""); };
+  return kp + monthCmp() + grid + (tail >= 0 ? h.slice(tail) : ""); }, "add96:vStatsAll");
 
 /* 3) الربط: المسجد ← أنشطته وجالياته وخطباؤه وتصاريحه وتعارضاته؛ المحاضر ← أنشطته وتصاريحه؛ النشاط ← مسجده ومحاضره وجاليته وتعارضاته */
 const actLk = e => lkRow("i-cal", `${e.title || e.type || "نشاط"} · ${e.comm || "بلا جالية"}`, [e.lect, e.time, e.st].filter(Boolean).join(" · "), `act:${e.id}`, e.cf.length ? `<span class="chip bad">تعارض</span>` : "");
@@ -80,13 +79,12 @@ function lectForm(name){ const k = nkey(name), L = S.E.filter(e => e.names.some(
     ${lkPanel("المساجد", [...new Set(L.map(e => e.mosque).filter(Boolean))].map(id => lkRow("i-dome", "مسجد " + (mosBy[id]?.name || id), mosBy[id]?.area || "", `mos:${id}`)))}
     ${lkPanel("الجاليات", [...new Set(L.map(e => e.comm).filter(Boolean))].map(c => `<button type="button" class="lk-i" data-comm="${esc(c)}"><svg><use href="#i-users"/></svg><span class="lk-t"><b>${esc(c)}</b></span></button>`))}
     ${lkPanel("تصاريحه", pm.slice(0, 10).map(pmRow))}`, `<button class="btn btn-ghost" data-close>إغلاق</button>`); }
-const _actForm96 = actForm;
-actForm = function(id, preset){ _actForm96(id, preset); const e = id && S.byId.get(id); if (!e || S.form?.kind !== "act") return;
+hookOn("actForm", (_r, id, preset) => { const e = id && S.byId.get(id); if (!e || S.form?.kind !== "act") return;
   const rows = [e.mosque && mosBy[e.mosque] ? lkRow("i-dome", "مسجد " + mosBy[e.mosque].name, [mosBy[e.mosque].area, mosBy[e.mosque].gov].filter(Boolean).join("، "), `mos:${e.mosque}`) : "",
     ...e.names.map(n => `<button type="button" class="lk-i" data-lect="${esc(n)}"><svg><use href="#i-people"/></svg><span class="lk-t"><b>المحاضر: ${esc(n)}</b></span></button>`),
     e.comm ? `<button type="button" class="lk-i" data-comm="${esc(e.comm)}"><svg><use href="#i-users"/></svg><span class="lk-t"><b>الجالية: ${esc(e.comm)}</b></span></button>` : "",
     ...e.cf.map(c => lkRow("i-cal", `يتعارض مع نشاط ${c.o.n}`, [c.o.comm, c.o.lect, c.o.time].filter(Boolean).join(" · "), `act:${c.o.id}`, `<span class="chip bad">تعارض</span>`))];
-  const html = lkPanel("انتقل إلى", rows); if (html) $("#drawer .drawer-b")?.insertAdjacentHTML("beforeend", html); };
+  const html = lkPanel("انتقل إلى", rows); if (html) $("#drawer .drawer-b")?.insertAdjacentHTML("beforeend", html); }, "add96:actForm");
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-lect]"); if (!t) return; ev.stopPropagation(); lectForm(t.dataset.lect); }, true);
 
 /* 4) تنبيهات من البيانات داخل «ملخص الآن» في الجرس (لا إشعارات إضافية) */

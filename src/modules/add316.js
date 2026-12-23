@@ -370,9 +370,8 @@ if (typeof window !== "undefined") {
   wqxLoad = async function(){ if (!String(WQX.box).startsWith("rx_")) return _load315.apply(this, arguments);
     const rows = wqxLocalRows(S.wq || [], [...(S.acts?.values?.() || [])].map(a => a?.doc)); WQX.busy = false; WQX.at = Date.now(); WQX.err = "";
     const list = rows.filter(r => rxBox(r.rx, WQX.box)).sort((a, b) => (b.d || "").localeCompare(a.d || "")); WQX.data = { ...(WQX.data || {}), box:WQX.box, rows:list, total:list.length, local:true }; };
-  const _panel315 = wqxPanel;
-  wqxPanel = function(){ const h = _panel315.apply(this, arguments); if (!S.wq?.length) return h;
+    hookOn("wqxPanel", h => { if (!S.wq?.length) return h;
     const rows = wqxLocalRows(S.wq, []), C = Object.fromEntries(RX_BOXES.map(([k]) => [k, rows.filter(r => rxBox(r.rx, k)).length]));
     const seg = `<div class="rx-filters" role="group" aria-label="فلاتر ذكية لنتيجة الرد"><span class="s">نتيجة الرد</span>${RX_BOXES.map(([k, t]) => `<button type="button" class="rx-fb${WQX.box === k ? " on" : ""}" aria-pressed="${WQX.box === k}" data-wqxbox="${esc(k)}">${esc(t)} <span class="num">${C[k]}</span></button>`).join("")}</div>`;
-    return h.replace(/(<div class="seg wqx-seg")/, seg + "$1"); };
+    return h.replace(/(<div class="seg wqx-seg")/, seg + "$1"); }, "add316:wqxPanel");
 }

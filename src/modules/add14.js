@@ -275,11 +275,10 @@ async function cfCreate(){
   S.tasks = [...(data || []), ...S.tasks]; closeDrawer(); render(); toast(`أُسندت ${arCount(rows.length, "مهمة")} إلى ${pname(who)} ووصله إشعار`);
 }
 /* buttons on activity / approval / request forms */
-const _actForm14 = actForm;
-actForm = function(id, preset){ _actForm14(id, preset); const e = id && S.byId.get(id); if (!tkMgr() || S.form?.kind !== "act") return;
+hookOn("actForm", (_r, id, preset) => { const e = id && S.byId.get(id); if (!tkMgr() || S.form?.kind !== "act") return;
   if (e && e.cf.length) $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<div class="check bad"><b>هذا النشاط عليه ${e.cf.length} تعارض</b><span class="br-acts"><button type="button" class="btn btn-primary" data-tkfrom="cf|${esc(id)}">إسناد مهمة لحل التعارض</button></span></div>`);
   if (!id) return; const t = linkedTask(`#act:${id}`);
-  $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", t ? `<button class="btn btn-ghost" type="button" data-task="${t.id}">مسندة إلى ${esc(pname(t.assignee))}</button>` : `<button class="btn btn-ghost" type="button" data-tkfrom="act|${esc(id)}">${icon("i-users")} إسناد</button>`); };
+  $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", t ? `<button class="btn btn-ghost" type="button" data-task="${t.id}">مسندة إلى ${esc(pname(t.assignee))}</button>` : `<button class="btn btn-ghost" type="button" data-tkfrom="act|${esc(id)}">${icon("i-users")} إسناد</button>`); }, "add14:actForm");
 
 /* v353: إسناد الطلب صار من «مسار الطلب» (المسؤول عن الطلب، add340)، فلا زر «إسناد مهمة متابعة» مكرر هنا. */
 hookOn("vTasks", h => { if (tkMgr()) { const n = cfPairs().filter(x => !cfTasked(x.key)).length; if (n) h = h.replace(`${icon("i-plus")} إسناد مهمة</button>`, `${icon("i-plus")} إسناد مهمة</button><button class="btn" type="button" data-tkcf>${ei("warn")}إسناد التعارضات<span class="chip bad">${esc(n)}</span></button>`); } return h; }, "add14:vTasks");
@@ -289,8 +288,7 @@ const assignedChip = l => { const t = linkedTask(l); return t ? `<span class="ch
 function bkForm(id, preset){ bkFormBase(id, preset); if (id && tkMgr()) { const t = linkedTask(`#bk:${id}`); $(".rq-tools")?.insertAdjacentHTML("afterbegin", t ? `<button type="button" class="btn" data-task="${t.id}">مسندة إلى ${esc(pname(t.assignee))}</button>` : `<button type="button" class="btn" data-tkfrom="bk|${esc(id)}">إسناد مهمة تجهيز</button>`); }
   const b = id && (S.bks || []).find(x => x.id === id), r = b?.status === "طلب بلا موافقة" && b.data?.src === "portal" && (S.reqs || []).find(x => String(x.no) === String(b.data.req));
   if (r && S.form?.kind === "bk" && S.form.id === id) { const bar = $(".drawer-b > .pc-bar"); if (bar) bar.insertAdjacentHTML("afterend", hallBlock(r)); else $(".drawer-b")?.insertAdjacentHTML("afterbegin", hallBlock(r)); } };
-const _noteForm14 = noteForm;
-noteForm = function(id){ _noteForm14(id); if (!id || !tkMgr()) return; $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost" type="button" data-tkfrom="note|${esc(id)}">${icon("i-users")} إسناد كمهمة</button>`); };
+hookOn("noteForm", (_r, id) => { if (!id || !tkMgr()) return; $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost" type="button" data-tkfrom="note|${esc(id)}">${icon("i-users")} إسناد كمهمة</button>`); }, "add14:noteForm");
 reqFormHook(async function(id){ const t = linkedTask(`#req:${id}`); if (t && S.form?.id === id) { const b = document.querySelector(`[data-tkfrom="req|${id}"]`); if (b) b.outerHTML = `<button type="button" class="btn" data-task="${t.id}">مسندة إلى ${esc(pname(t.assignee))}</button>`; } });
 
 /* ================= Copilot on phones / tablets / any device without the bridge ================= */

@@ -16,12 +16,11 @@ const tkRow = t => lkRow("i-list", `مهمة #${t.no}، ${t.title}`, `${pname(t.
 const rqRow = r => lkRow("i-req", `طلب ط-${r.no}، ${r.data?.subj || r.data?.org || ""}`, `${r.data?.coord || ""} · ${r.status}`, `req:${r.id}`);
 
 /* activity drawer: approval letter, permits, tasks, coordinator chat */
-const _actForm20 = actForm;
-actForm = function(id, preset){ _actForm20(id, preset); const e = id && S.byId.get(id); if (!e || S.form?.kind !== "act") return;
+hookOn("actForm", (_r, id, preset) => { const e = id && S.byId.get(id); if (!e || S.form?.kind !== "act") return;
   const html = lkPanel("مرتبط بهذا النشاط", [
     ...(e.doc && docBy[e.doc] ? [lkRow("i-doc", `الموافقة ${e.doc}`, `${fmt(docBy[e.doc].start)} ← ${fmt(docBy[e.doc].end)}`, `doc:${e.doc}`)] : []),
     ...LK.wqDoc(e.doc).slice(0, 4).map(wqRow), ...LK.permAct(e).slice(0, 4).map(pmRow), ...LK.tasks(`#act:${id}`).map(tkRow)]);
-  if (html) $("#drawer .drawer-b")?.insertAdjacentHTML("beforeend", html); };
+  if (html) $("#drawer .drawer-b")?.insertAdjacentHTML("beforeend", html); }, "add20:actForm");
 /* request drawer: Watheqa letters, chat, tasks */
 reqFormHook(async function(id){ const r = S.reqs.find(x => x.id === id); if (!r || S.form?.kind !== "req") return; const d = r.data || {};
   const html = lkPanel("مرتبط بهذا الطلب", [...uniq([...LK.wqDoc(d.doc), ...LK.wqText(d.coord)]).slice(0, 5).map(wqRow), ...LK.tasks(`#req:${id}`).map(tkRow)]);

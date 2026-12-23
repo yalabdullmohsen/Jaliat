@@ -68,7 +68,6 @@ function crHbCard(hb, now){ if (!hb) return "";
     <dt>عدد النسخ</dt><dd>${arCount(crNum(hb.count), "نسخة")} · ${crNum(hb.count_7d)} في 7 أيام</dd>
     <dt>آخر اختبار استرجاع</dt><dd>${hb.restore_at ? esc(hcT(hb.restore_at)) : "لا يوجد"}</dd><dt>نتيجته</dt><dd><span class="${hb.restore_ok == null ? "chip" : hb.restore_ok ? "chip ok" : "chip bad"}">${rs}</span></dd>
     ${hb.last_fail ? `<dt>آخر فشل نسخ</dt><dd>${esc(hcT(hb.last_fail))}</dd>` : ""}</dl></div>`; }
-if (typeof crRender === "function") { const _crRender249 = crRender;
-  crRender = function(r){ const h = _crRender249(r), card = crHbCard(r && r.heartbeat, Date.now()); if (!card) return h;
+if (typeof crRender === "function") {   hookOn("crRender", (h, r) => { const card = crHbCard(r && r.heartbeat, Date.now()); if (!card) return h;
     const i = h.indexOf(`<section class="cr-sec"><h4>حجم الجداول`), j = i < 0 ? -1 : h.lastIndexOf("</section>", i);
-    return j < 0 ? h + card : h.slice(0, j) + card + h.slice(j); }; }
+    return j < 0 ? h + card : h.slice(0, j) + card + h.slice(j); }, "add249:crRender"); }

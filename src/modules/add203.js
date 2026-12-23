@@ -30,9 +30,9 @@ hookOn("permitForm", (r, p, g) => {
 const crsDedupe = ids => { const seen = new Set(); return ids.filter(id => { const e = S.byId.get(id); if (!e) return true; const k = crsGroup(e)[0].id; if (seen.has(k)) return false; seen.add(k); return true; }); };
 if (typeof piBulkRun === "function") { const _pbr203 = piBulkRun; piBulkRun = function(ids){ return _pbr203.call(this, crsDedupe(ids || [])); }; }
 if (typeof piBulkPreview === "function") { const _pbp203 = piBulkPreview; piBulkPreview = function(ids){ return _pbp203.call(this, crsDedupe(ids || [])); }; }
-if (typeof pWqItems === "function") { const _pwi203 = pWqItems; pWqItems = function(w){ const L = _pwi203.apply(this, arguments), seen = new Set(), out = [];
+if (typeof pWqItems === "function") {  hookOn("pWqItems", (L, w) => { const seen = new Set(), out = [];
   for (const it of L) { if (it.e) { const k = crsGroup(it.e)[0].id; if (seen.has(k)) continue; seen.add(k); out.push(it); continue; }
     const a = it.a, k = [it.w?.no, a?.mosque || a?.mosRaw, (a?.days || []).join(","), a?.time].join("|"), prev = out.find(x => x.k === k);
     if (prev && a?.lect) { prev.a = { ...prev.a, lect:[...new Set([...String(prev.a.lect || "").split(" / "), ...String(a.lect).split(" / ")].filter(Boolean))].join(" / ") }; continue; }
     out.push({ ...it, k }); }
-  return out; }; }
+  return out; }, "add203:pWqItems"); }

@@ -20,9 +20,9 @@ const lcCut = L => L.map(x => { const acts = x.acts.filter(e => !lcOn(e)); retur
     return t ? h.replace('<div class="rt-more">', `<p class="s lc-n">${esc(t)}</p><div class="rt-more">`) : h; }, "add363:rtCard");
   const _l = rnLetters; rnLetters = function(no){ return lcWith(no, () => _l(no)); };
   const _d = letterData; letterData = function(src){ if (!String(src).startsWith("renew:")) return _d(src); const no = String(src).slice(6); return lcWith(no, () => _d(src)); };
-  const _b = rnBlock; rnBlock = function(no){ const h = _b(no), C = S.E.filter(e => e.doc === no && !["ملغى", "مكتمل"].includes(e.status) && lcOn(e)); return C.length ? lcBox(C.map(e => [e.mosName || "درس", lcTx(lcOf(e.id))]), "دروس لا تحتاج تجديدًا، ولم تدخل في الكتاب") + h : h; };
+   hookOn("rnBlock", (h, no) => { const C = S.E.filter(e => e.doc === no && !["ملغى", "مكتمل"].includes(e.status) && lcOn(e)); return C.length ? lcBox(C.map(e => [e.mosName || "درس", lcTx(lcOf(e.id))]), "دروس لا تحتاج تجديدًا، ولم تدخل في الكتاب") + h : h; }, "add363:rnBlock");
   const _i = iaRenew; iaRenew = function(E, today, warn){ return _i((E || []).filter(e => !lcOn(e)), today, warn); }; }
 const lcBox = (L, t) => `<div class="check warn lc-b"><b>${esc(t)}</b><span>${esc(L.map(x => x.join(": ")).join("\n"))}</span></div>`;
 /* طلب من البوابة لدرس قائم تصريحه ساري: تنبيه للموظف قبل الاعتماد (القرار له) */
-{ const _f = reqForm; reqForm = async function(id){ await _f(id); const r = S.reqs.find(x => x.id === id), C = r?.data?.cover; if (!Array.isArray(C) || !C.length || S.form?.id !== id) return;
-  $(".drawer-b")?.insertAdjacentHTML("afterbegin", lcBox(C.map(c => [c.mosque || "درس", `النشاط رقم ${c.n}، التصريح ${c.pno} ساري حتى ${fmt(c.until)}`]), "في الطلب درس مسجل وتصريحه ساري")); }; }
+{ hookOn("reqForm", async id => { const r = S.reqs.find(x => x.id === id), C = r?.data?.cover; if (!Array.isArray(C) || !C.length || S.form?.id !== id) return;
+  $(".drawer-b")?.insertAdjacentHTML("afterbegin", lcBox(C.map(c => [c.mosque || "درس", `النشاط رقم ${c.n}، التصريح ${c.pno} ساري حتى ${fmt(c.until)}`]), "في الطلب درس مسجل وتصريحه ساري")); }, "add363"); }

@@ -94,7 +94,8 @@ function wqxFillBox(){ if (typeof ACT_FILL_Q === "undefined" || !ACT_FILL_Q.size
   return `<details class="wqx-fill"><summary><b>اقتراحات إكمال الأنشطة من كتبها</b> <span class="num">${ACT_FILL_Q.size}</span><span class="s">لا يُكتب شيء إلا باعتمادك</span></summary>
     ${L.map(q => { const a = S.acts.get(q.id) || {}; return `<div class="wqx-fi"><span><b>${esc(a.title || a.comm || q.id)}</b><span class="s">${esc(q.done)}: ${esc(Object.entries(q.p).filter(([k]) => !["gov", "daily"].includes(k)).map(([, v]) => Array.isArray(v) ? v.join("، ") : v).join(" · "))} · من ${wqxNo(q.no)}</span></span>
       <button type="button" class="btn" data-wqxfill="${esc(q.id)}">اعتماد</button><button type="button" class="btn btn-ghost" data-wqxfillx="${esc(q.id)}">تجاهل</button></div>`; }).join("")}</details>`; }
-function wqxPanel(){ wqxEnsure(); const D = WQX.data, C = D?.counts || {}, L = D?.rows || [];
+function wqxPanel(){ return hookPipe("wqxPanel", wqxPanel0); }
+function wqxPanel0(){ wqxEnsure(); const D = WQX.data, C = D?.counts || {}, L = D?.rows || [];
   const src = WQX.avail ? (WQX.mode === "primary" ? "من محرك الخادم" : "من محرك الخادم (وضع المقارنة)") : "من بيانات الصفحة؛ نتيجة الرد المستخرجة تظهر بعد تفعيل محرك الخادم";
   return `<details class="panel wqx" ${S.f.wqxc === "0" ? "" : "open"} data-wqxfold><summary class="panel-b"><b>${ei("inbox")}مركز المراسلات</b><span class="s">${src}</span></summary><div class="panel-b">
     <div class="wqx-tools"><input type="search" class="wqx-q" data-wqxq value="${esc(WQX.q)}" placeholder="${WQX.avail ? "ابحث في الرقم والموضوع والنص والمرفقات" : "ابحث في الرقم والموضوع"}" aria-label="بحث في المراسلات">

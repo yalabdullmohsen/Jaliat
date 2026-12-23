@@ -9,9 +9,9 @@ function rqRest(r){ const d = r?.data || {}, A = d.acts || [], L = d.doc ? S.E.f
   const k = s => nkey(String(s || "").replace(/^مسجد\s+/, "")), hit = a => L.some(e => { const m = k(mosBy[a.mosque]?.name || a.mosRaw || a.mosque), n = k(e.mos?.name || e.mosRaw); return !!m && !!n && (m.includes(n) || n.includes(m)) && (!(a.days || []).length || a.days.some(x => e.days.includes(x))) && (!a.time || !e.time || String(slot(a.time)) === String(slot(e.time))); });
   const R = A.filter(a => !hit(a)); return R.length < A.length ? R : []; }
 const rqRestL = r => { const L = lt339Data(r), R = rqRest(r); return lt339For(r, { ...L, acts:R.map(a => ({ ...a, comm:r.data.comm })) }); };
-{ const _f = reqForm; reqForm = async function(id){ await _f(id); const r = S.reqs.find(x => x.id === id); if (!r || S.form?.id !== id) return; const R = rqRest(r); if (!R.length) return; const L = rqRestL(r);
+{ hookOn("reqForm", async id => { const r = S.reqs.find(x => x.id === id); if (!r || S.form?.id !== id) return; const R = rqRest(r); if (!R.length) return; const L = rqRestL(r);
   $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<div class="check warn rr-b"><b>${esc(`موافقة جزئية: بقي ${arCount(R.length, "نشاط")} بلا موافقة`)}</b><span>${esc(R.map(a => [mosBy[a.mosque]?.name || a.mosRaw, (a.days || []).map(x => DAYS[x]).join("، "), a.time].filter(Boolean).join(" · ")).join("\n"))}</span>` +
-    L.map((x, i) => `<button type="button" class="btn btn-primary" data-rrcp="${esc(id + "|" + i)}">${esc("نسخ كتاب للباقي" + (L.length > 1 ? "، " + x.g : ""))}</button>`).join("") + `</div>`); }; }
+    L.map((x, i) => `<button type="button" class="btn btn-primary" data-rrcp="${esc(id + "|" + i)}">${esc("نسخ كتاب للباقي" + (L.length > 1 ? "، " + x.g : ""))}</button>`).join("") + `</div>`); }, "add365"); }
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-rrcp]"); if (!t) return; const [id, i] = t.dataset.rrcp.split("|"), x = rqRestL(S.reqs.find(r => r.id === id))[+i]; if (x) lt339Copy(x.html, lt339Plain(x.html)); });
 /* س23: رقم الكتاب الرسمي إلزامي عند إضافة منسق أو تغيير اسمه أو جاليته أو صفته */
 { const _l = listForm; listForm = function(kind, key){ _l(kind, key); if (kind !== "co" || !$("#l-name") || $("#l-doc")) return; const it = S.form.i >= 0 ? S.coords[S.form.i] : {};

@@ -485,15 +485,14 @@ function odCard(){
 }
 
 /* =============== wiring =============== */
-const _actForm11 = actForm;
-actForm = function(id, preset){
-  _actForm11(id, preset);
+hookOn("actForm", (_r, id, preset) => {
+  
   if (S.form?.kind !== "act") return;
   if (preset && S.rqBack) S.form.rq = S.rqBack;
   const e = id && S.byId.get(id); if (!e) return;
   const f = $(".drawer-f [data-close]");
   f?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost" type="button" data-wa="act:${esc(id)}" title="واتساب للمنسق">${icon("i-wa")}</button><button class="btn btn-ghost" type="button" data-letter="${esc(id)}" title="مسودة كتاب وثيقة">${icon("i-doc")}</button>`);
-};
+}, "add11:actForm");
 hookOn("palAll", A0 => {
   const A = A0; const add = (t, s, ic, run, kw) => A.unshift({ g:"إجراءات", t, s, ic, run, txt:t + " " + (kw || "") });
   add("التقرير الشهري (Word)", "تقرير رسمي للشهر الحالي", "i-doc", () => reportDownload(), "تقرير شهري ورد word");

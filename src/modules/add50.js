@@ -11,7 +11,8 @@ const TOURS = { serm:{ title:"جولة: تسجيل خطب الجمعة ومتا�
   { t:"الإجراء الأسبوعي المعتمد", x:"<b>الأربعاء</b>: الموظف المختص يكتب موضوع الجمعة القادمة ويحفظه.<br><b>الخميس 9 الصبح</b>: يصل الموضوع للمنسقين مترجمًا تلقائيًا.<br><b>الجمعة</b>: الخطيب يسجّل الخطبة مباشرة من البوابة.<br><b>السبت والأحد</b>: الموظف يفتح «تسجيل الخطب»، يقرأ الترجمة ونتيجة الالتزام، يكتب الملاحظة ويضغط «اطّلعت».<br><b>نهاية الشهر</b>: ملخص الخطب يظهر في «التقرير الشهري»، وتنبيهات الخطباء المخالفين تظهر قبل صرف المكافآت.<br><br>المطلوب منكم: تحديد الموظف المسؤول عن الموضوع الأسبوعي، والموظف المسؤول عن مراجعة التسجيلات." } ] } };
 const TR = { k:null, i:0 };
 function tourStart(k){ if (!TOURS[k]) return; TR.k = k; TR.i = 0; closeDrawer?.(); $("#side")?.classList.remove("open"); tourShow(); }
-function tourEnd(done){ $("#tr-ov")?.remove(); $("#tr-card")?.remove(); window.removeEventListener("resize", tourPlace);
+function tourEnd(done){ return hookPipe("tourEnd", tourEnd0, ...arguments); }
+function tourEnd0(done){ $("#tr-ov")?.remove(); $("#tr-card")?.remove(); window.removeEventListener("resize", tourPlace);
   if (done && TR.k) { try { localStorage.setItem("tour-" + TR.k, "1"); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } if (S.me?.username !== "yousef") sb.rpc("staff_tour_done", { p_title:TOURS[TR.k].title }).then(({ error }) => { if (error) console.warn("staff_tour_done:", error.message); }); } /* JL-AUDIT-TOUR: الإدراج المباشر في notifications كان يُرفض دائمًا (403) */
   TR.k = null; }
 function tourEl(s){ if (s.txt) { const e = [...document.querySelectorAll(s.sel)].find(x => x.offsetParent && x.textContent.includes(s.txt)); return e ? (s.up && e.closest(s.up)) || e : null; } if (!s.sel) return null; let e = [...document.querySelectorAll(s.sel)].find(x => x.offsetParent); if (e && s.up) e = e.closest(s.up) || e; return e || null; }

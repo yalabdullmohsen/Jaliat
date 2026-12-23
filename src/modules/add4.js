@@ -17,7 +17,8 @@ function commRows(){
       govs:[...new Set(L.map(e => e.gov).filter(Boolean))] };
   }).sort((a, b) => b.L.length - a.L.length || b.kh - a.kh);
 }
-function vStatsAll(){
+function vStatsAll(){ return hookPipe("vStatsAll", vStatsAll0); }
+function vStatsAll0(){
   const E = S.E, run = E.filter(RUN).length;
   const mos = new Set(E.map(e => e.mosque).filter(Boolean)).size, lects = new Set(E.flatMap(e => e.names)).size;
   const activeC = new Set(E.map(e => e.comm).filter(Boolean)).size;

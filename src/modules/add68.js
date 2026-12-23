@@ -16,7 +16,8 @@ woQueue = async function(btn){ if (!S.letters?.length) return; const miss = woGa
   closeDrawer(); woLoad(); const b = wqBridge();
   toast(b === "ok" ? `تُفتح وثيقة و${rows.length > 1 ? arCount(rows.length, "كتاب", { acc:1 }) : "الكتاب"} معبّأ: راجعه واضغط «حفظ المسودّة» أو «إرسال» بنفسك، وتظهر حالته الحقيقية في صفحة «وثيقة»` : `أُضيف ${rows.length > 1 ? arCount(rows.length, "كتاب", { acc:1 }) : "الكتاب"} للانتظار، ويُجهَّز في وثيقة حين تُثبَّت إضافة الجسر على متصفحك`); };
 function wqStale(o){ return o.status === "working" && o.claimed_at && Date.now() - new Date(o.claimed_at) > 35 * 60000; }
-function woPanel(){ if (!S.wqOut) { woLoad(); woSyncLoad(); return ""; }
+function woPanel(){ return hookPipe("woPanel", woPanel0); }
+function woPanel0(){ if (!S.wqOut) { woLoad(); woSyncLoad(); return ""; }
   const me = S.me?.id, br = wqBridge();
   const P = S.wqOut.filter(o => (o.status === "pending" || o.status === "working") && !wqStale(o)), D = S.wqOut.filter(o => o.status === "drafted" || o.status === "sent"), X = S.wqOut.filter(o => o.status === "failed" || o.status === "cancelled" || wqStale(o));
   const row = o => { const stale = wqStale(o), st = stale ? ["لم يكتمل", "bad"] : WO_ST[o.status] || [o.status, ""], mine = o.created_by === me;

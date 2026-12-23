@@ -261,10 +261,9 @@ const _listForm232 = listForm;
 listForm = function(kind, key){ const r = _listForm232.apply(this, arguments); if (S.form?.kind !== "list" || !(S.form.i >= 0)) return r;
   const h = kind === "co" ? p3Btn("co", S.form.i, "الملف الشامل للمنسق") : kind === "mos" ? p3Btn("mos", key, "الملف الشامل للمسجد") : "";
   if (h) $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<div class="p3-entry p3-dr">${h}</div>`); return r; };
-const _actForm232 = actForm;
-actForm = function(id, preset){ const r = _actForm232.apply(this, arguments); const e = id && S.byId?.get(id); if (!e || S.form?.kind !== "act" || $("#sim-wrap-act")) return r;
+hookOn("actForm", (r, id, preset) => { const e = id && S.byId?.get(id); if (!e || S.form?.kind !== "act" || $("#sim-wrap-act")) return r;
   const comm = e.comm && (S.comms || []).some(c => c.name === e.comm), mos = (S.mosques || []).some(m => String(m.id) === String(e.mosque));
-  $(".drawer-b")?.insertAdjacentHTML("beforeend", `<div id="sim-wrap-act" class="p3-entry p3-dr">${comm ? p3Btn("comm", e.comm, "الملف الشامل: " + e.comm) : ""}${mos ? p3Btn("mos", e.mosque, "الملف الشامل للمسجد") : ""}</div>${simBtn("act", id)}`); return r; };
+  $(".drawer-b")?.insertAdjacentHTML("beforeend", `<div id="sim-wrap-act" class="p3-entry p3-dr">${comm ? p3Btn("comm", e.comm, "الملف الشامل: " + e.comm) : ""}${mos ? p3Btn("mos", e.mosque, "الملف الشامل للمسجد") : ""}</div>${simBtn("act", id)}`); return r; }, "add232:actForm");
 if (typeof wqForm === "function") { hookOn("wqForm", (r, id) => { if (S.form?.kind === "wq" && !$(".drawer-b [data-sim]") && !$("#sim-box")) $(".drawer-b")?.insertAdjacentHTML("beforeend", simBtn("wq", id)); return r; }, "add232:wqForm"); }
 hookOn("palAll", A0 => { const A = A0;
   A.push({ g:"الصفحات", t:"مركز المعرفة", s:"التعاميم والقرارات والأدلة والكتب", ic:"i-doc", run:() => go("kb"), txt:"مركز المعرفه الذاكره المؤسسيه تعاميم تعميم قرارات ادله دليل اجراءات بحث" });

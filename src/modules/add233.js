@@ -44,7 +44,8 @@ function crBackupState(b, now){ const h = crAgeH(b?.last_ok, now);
   if (!isFinite(h) || h > 48) return "bad"; if (h > 26 || (b.job_last_fail && new Date(b.job_last_fail) > new Date(b.last_ok))) return "warn"; return "ok"; }
 const CR_CHIP = { ok:"chip ok", warn:"chip warn", bad:"chip bad", idle:"chip" }, CR_TXT = { ok:"سليم", warn:"انتبه", bad:"متعطل", idle:"خامل" };
 
-function crRender(r){ const now = Date.now(), inc = crIncidents(r.incidents), open = inc.filter(i => i.open),
+function crRender(r){ return hookPipe("crRender", crRender0, ...arguments); }
+function crRender0(r){ const now = Date.now(), inc = crIncidents(r.incidents), open = inc.filter(i => i.open),
     T = (r.trends || []).map(t => ({ ...t, st:crJobStats(t.days) })).sort((a, b) => (b.st.f - a.st.f) || crJob(a.job).localeCompare(crJob(b.job), "ar")),
     failing = T.filter(t => t.st.f > 0).length, IG = (r.integrations || []).map(i => ({ ...i, ...crIntegState(i, now) })),
     bst = crBackupState(r.backup || {}, now), igBad = IG.filter(i => i.s === "bad" || i.s === "warn").length, maxB = Math.max(1, ...(r.sizes || []).map(s => s.bytes || 0));

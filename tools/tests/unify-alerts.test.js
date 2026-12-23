@@ -33,7 +33,7 @@ test("بلا تكرار، والمؤجل أو المغلق في الرادار �
 });
 
 test("الأغلفة على دوال الرسم فقط، ومكشوف window.alertKey، وبلا <style> حرفي ولا كتابة مباشرة", () => {
-  for (const f of ["ibCollect", "vOblig", "vHome", "txListHTML", "axNext"]) assert.match(js, new RegExp(`const _${f}244 = ${f};|function ${f}\\(\\)\\s*\\{[^\\n]*${f}Base\\.apply`), f); /* الغلاف إما التقاط كلاسيكي أو دالة مسماة فوق ${f}Base (D-02) */
+  for (const f of ["ibCollect", "vOblig", "vHome", "axNext"]) assert.match(js, new RegExp(`const _${f}244 = ${f};|function ${f}\\(\\)\\s*\\{[^\\n]*${f}Base\\.apply`), f); /* الغلاف إما التقاط كلاسيكي أو دالة مسماة فوق ${f}Base (D-02) */
   assert.match(js, /hookOn\("afterRender:(chain|pre)", function\(v\)\{[\s\S]*?"add244:ar1(:pre)?"\)/, "afterRender عبر سجل hooks (ARC-02)");
   assert.match(rd("src/modules/add238.js"), /akTags\(ak, "radar"\)/, "rd2Card: وسم المصادر الأخرى صار داخل التعريف الواحد في add238 (D-02)");
   assert.match(js, /Object\.assign\(window, \{ alertKey/);

@@ -146,11 +146,10 @@ txLoad = async function(){
   AK.at = 0;
   if (matchMedia("(min-width: 761px)").matches && !TX.list.some(r => r.ref === TX.sel)) TX.sel = TX.list[0]?.ref || "";
   if (TX.sel) txTimeline(TX.sel); };
-const _txListHTML244 = txListHTML;
-txListHTML = function(){ const h = _txListHTML244.apply(this, arguments), by = new Map(TX.list.map(r => [r.ref, r]));
+hookOn("txListHTML", h => { const by = new Map(TX.list.map(r => [r.ref, r]));
   return h.replace(/<button type="button" class="tx-row([^"]*)" data-txsel="([^"]*)"([^>]*)>([\s\S]*?)<\/button>/g, (m, cl, ref, rest, inner) => {
     const r = by.get(ref.replace(/&quot;/g, '"').replace(/&amp;/g, "&")); if (!r) return m; const k = alertKey(r, "tx"), t = r.open ? akTags(k, "tx") : "";
-    return `<button type="button" class="tx-row${cl}${r.cls ? " tx-k-" + esc(r.cls) : ""}" data-txsel="${ref}"${rest} data-ak="${esc(k)}">${t ? inner.replace(/(<span class="tx-subj">)/, `<span class="tx-akr">${t}</span>$1`) : inner}</button>`; }); };
+    return `<button type="button" class="tx-row${cl}${r.cls ? " tx-k-" + esc(r.cls) : ""}" data-txsel="${ref}"${rest} data-ak="${esc(k)}">${t ? inner.replace(/(<span class="tx-subj">)/, `<span class="tx-akr">${t}</span>$1`) : inner}</button>`; }); }, "add244:txListHTML");
 const txCanClose = () => !!S.me && S.canWrite && (S.admin || S.role === "editor" || S.me.role === "editor" || S.me.role === "admin");
 const txIsAdmin = () => !!S.admin || S.role === "admin" || S.me?.role === "admin";
 function txAcBox(r){

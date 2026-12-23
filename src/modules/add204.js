@@ -185,8 +185,7 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-kh
 /* ================= v204ج (طلب يوسف 08/12/2026): «حط أيضًا تعديل الآيبان معاهم».
    نموذج الخطيب نفسه (فتح الصف أو «إضافة خطيب») فيه الآن آيبان وبنك الأساسي والاحتياط تحت الرقم المدني لكل منهما،
    ويُحفظان في سجل الآيبان مع حفظ الخطيب. */
-const _khForm204 = khForm;
-khForm = function(id){ _khForm204(id); if (S.form?.kind !== "kh") return;
+hookOn("khForm", (_r, id) => { if (S.form?.kind !== "kh") return;
   const f=S.form, k=id ? S.khatibs.get(id) || {} : {}, uid=S.me?.id, dept=jlSec();
   if (id) f.rev=S.meta.get("khatibs:"+id)?.at;
   const add = async () => { if (!RH.loaded) await rhLoad(); if(S.form!==f || uid!==S.me?.id || dept!==jlSec()) return;
@@ -198,7 +197,7 @@ khForm = function(id){ _khForm204(id); if (S.form?.kind !== "kh") return;
   /* v232: أزرار «الملف الشامل» (دُمجت هنا بدل غلاف ثانٍ) */
   const k2 = id && S.khatibs.get(id); if (!k2 || S.form?.kind !== "kh" || !p3Fri()) return;
   const b2 = [["pri", k2.pri, "الخطيب الأساسي"], ["bak", khOptionalBackup204(k2.bak), "الخطيب الاحتياط"]].filter(([, n]) => String(n || "").trim()).map(([role, n, l]) => p3Btn("kh", id + ":" + role, `الملف الشامل: ${n} (${l})`)).join("");
-  const m2 = p3Mos(k2.mosque); if (b2 || m2) $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<div class="p3-entry p3-dr">${b2}${m2 ? p3Btn("mos", m2.id, "الملف الشامل للمسجد") : ""}</div>`); };
+  const m2 = p3Mos(k2.mosque); if (b2 || m2) $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<div class="p3-entry p3-dr">${b2}${m2 ? p3Btn("mos", m2.id, "الملف الشامل للمسجد") : ""}</div>`); }, "add204:khForm");
 saveKh=async function(){
   const f=S.form, e=x=>$("#k-"+x), v=x=>(e(x)?.value || "").trim(); if(f?.kind!=="kh" || !e("mosque")) return;
   const k=f.id ? S.khatibs.get(f.id) : {}; if(!k) return;

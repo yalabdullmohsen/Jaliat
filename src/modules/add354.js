@@ -21,8 +21,7 @@ function ae354Fix(r, m){ if (!SB353.open(r.status) || !S.canWrite) return "";
   if (m.need_mosque) return opt("ae354-m", "المسجد في النظام", Object.values(mosBy).map(x => [x.id, `${x.name}${x.area ? ` (${x.area})` : ""}`]).sort((a, b) => a[1].localeCompare(b[1], "ar")));
   return ""; }
 const isEdit354 = r => !!r && (r.data?.kind === "إيقاف" || (r.data?.kind === "تعديل" && !!r.data?.edit)) && !!r.data?.act_ref;
-const _reqForm354 = reqForm;
-reqForm = async function(id){ await _reqForm354(id); const r = S.reqs.find(x => x.id === id); if (S.form?.id !== id || !isEdit354(r)) return;
+hookOn("reqForm", async id => { const r = S.reqs.find(x => x.id === id); if (S.form?.id !== id || !isEdit354(r)) return;
   const { data:m, error } = await sb.rpc("act_edit_preview", { p_req:id }); if (S.form?.id !== id) return; if (error || !m) return void logErr("add354:preview", error || new Error("بلا نتيجة"));
   const b = $(".drawer-b"); if (!b) return; b.querySelector(".ae354")?.remove(); b.insertAdjacentHTML("afterbegin", ae354Html(r, m)); b.querySelector(".ae354 .sb353-fix").innerHTML = ae354Fix(r, m); b.scrollTop = 0;
   b.querySelector(".rq-done")?.setAttribute("hidden", ""); $("[data-rqapprove]")?.setAttribute("hidden", "");
@@ -31,7 +30,7 @@ reqForm = async function(id){ await _reqForm354(id); const r = S.reqs.find(x => 
     const p = await rqApprovalPolicy(r);
     if (!t.isConnected || S.form?.id !== id) return;
     t.disabled = p?.can_approve !== true;
-  } catch (e) { logErr("ae354:approval-policy", e); } };
+  } catch (e) { logErr("ae354:approval-policy", e); } }, "add354");
 async function ae354Ok(r, t){ if (!(await rqApprovalAllowed(r)) || !t.isConnected || S.form?.id !== r.id) return; const c = $("#ae354-c"), m = $("#ae354-m"); if (c && !c.value) return toast("اختر المنسق الذي يتبع له النشاط"); if (m && !m.value) return toast("اختر المسجد من النظام");
   t.disabled = true; const { data, error } = await sb.rpc("act_edit_approve", { p_req:r.id, p_mosque:m?.value || null, p_comm:c?.value || null });
   if (error) { t.disabled = false; return toast(/[؀-ۿ]/.test(error.message || "") ? error.message : "تعذّر تطبيق التعديل، حاول مرة أخرى"); }

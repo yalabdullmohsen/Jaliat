@@ -20,7 +20,8 @@ function wsTasks(){ const me = S.me?.id; if (!me || typeof TK_OPEN === "undefine
   return [...late.map(t => ({ k:"bad", t:t.title, s:`م-${t.no ?? t.id} · ${wsWhen(t.due)}`, nx:"أنجزها أو اطلب تمديد الموعد", open:`task:${t.id}`, l:"فتح المهمة" })),
     ...soon.map(t => ({ k:t.due === TODAY ? "warn" : "gold", t:t.title, s:`م-${t.no ?? t.id} · ${wsWhen(t.due)}`, nx:t.due === TODAY ? "ابدأ بها اليوم" : "خطّط لها قبل موعدها", open:`task:${t.id}`, l:"فتح المهمة" })),
     ...fresh.map(t => ({ k:"gold", t:t.title, s:`م-${t.no ?? t.id} · جديدة${t.assigner ? " من " + pname(t.assigner) : ""}`, nx:"اطّلع عليها وحدد موعدًا", open:`task:${t.id}`, l:"فتح المهمة" }))]; }
-function wsActions(){ const L = [];
+function wsActions(){ return hookPipe("wsActions", wsActions0); }
+function wsActions0(){ const L = [];
   if (tkMgr()) (S.tasks || []).filter(t => t.waiting === "mgr" && t.status !== "منجزة").forEach(t => L.push({ k:"warn", t:t.title, s:`م-${t.no ?? t.id} · ${pname(t.assignee)} ينتظر ردك`, nx:"ردّ على الموظف ليكمل المهمة", open:`task:${t.id}`, l:"الرد" }));
   if (S.canWrite) { const R = (S.reqs || []).filter(r => !["معتمد", "مرفوض"].includes(r.status));
     R.filter(r => S.admin && r.status === "بانتظار الموافقة").forEach(r => L.push({ k:"warn", t:r.data?.org || r.data?.subj || "طلب منسق", s:[r.data?.comm, "بانتظار الموافقة"].filter(Boolean).join(" · "), nx:"اعتمد الطلب أو ارفضه", open:`req:${r.id}`, l:"فتح الطلب" }));
@@ -30,7 +31,8 @@ function wsActions(){ const L = [];
     const pairs = typeof cfPairs === "function" ? cfPairs() : [];
     if (pairs.length) L.push({ k:"bad", t:`${pairs.length} تعارض في الأنشطة الجارية`, s:"المسجد نفسه في الوقت نفسه", nx:"افتح النشاط وطبّق الحل المقترح", open:`act:${pairs[0].a.id}`, l:"عرض الحل" }); }
   return L; }
-function wsDates(){ const L = [], E = S.E || [], until = TODAY;
+function wsDates(){ return hookPipe("wsDates", wsDates0); }
+function wsDates0(){ const L = [], E = S.E || [], until = TODAY;
   E.filter(e => e.live && e.start && e.start > until && wsIn(e.start, WS_DAYS)).sort((a, b) => a.start.localeCompare(b.start))
     .forEach(e => L.push({ d:e.start, k:"gold", t:`يبدأ ${e.type || "نشاط"}${e.comm ? " · " + e.comm : ""}`, s:`${wsWhen(e.start)}${e.mosName ? " · " + e.mosName : ""}`, nx:"تأكّد من التصريح والمحاضر", open:`act:${e.id}`, l:"فتح النشاط" }));
   const byAct = new Map(); (S.permits || []).filter(p => !p.revoked && p.act_id && p.until).forEach(p => { const o = byAct.get(p.act_id); if (!o || p.until > o.until) byAct.set(p.act_id, p); });
@@ -79,7 +81,8 @@ function wsShortcuts(){ if (!S.me) return "";
 function wsTogglePin(k){ if (!wsOk(k)) return; const p = wsPins(); const i = p.indexOf(k); if (i >= 0) p.splice(i, 1); else p.push(k); wsLS.set(wsPinKey(), p.slice(0, 16)); render(); }
 
 /* ---- للمدير: ملخص حالة القسم من البيانات المحمّلة ---- */
-function wsDept(){ if (!S.admin && !isObserver()) return "";
+function wsDept(){ return hookPipe("wsDept", wsDept0); }
+function wsDept0(){ if (!S.admin && !isObserver()) return "";
   const E = S.E || [], run = E.filter(typeof RUN === "function" ? RUN : e => e.live).length;
   const open = (S.tasks || []).filter(t => typeof TK_OPEN !== "undefined" && TK_OPEN.includes(t.status)), late = open.filter(t => t.due && t.due < TODAY);
   const reqs = (S.reqs || []).filter(r => !["معتمد", "مرفوض"].includes(r.status)).length;

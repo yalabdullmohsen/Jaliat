@@ -708,7 +708,8 @@ const fld = (id, label, input, hint) => `<div class="fld"><label for="${id}">${l
 const inp = (id, v, extra = "") => `<input class="f" id="${id}" value="${esc(v ?? "")}"${extra}${dis()}>`;
 const footSave = (del) => S.canWrite ? `<button class="btn btn-primary" data-save>حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>${del && S.admin ? `<span style="margin-inline-start:auto" id="delwrap"><button class="btn btn-danger" data-del>حذف</button></span>` : ""}` : `<button class="btn btn-ghost" data-close>إغلاق</button>`;
 
-function actForm(id){
+function actForm(id){ return hookPipe("actForm", actForm0, ...arguments); }
+function actForm0(id){
   const a = id ? S.acts.get(id) : { type:"درس ديني", days:[], daily:false, status:"مجدول" };
   if (!a) return;
   S.form = { kind:"act", id, days:new Set(a.days||[]), daily:!!a.daily, type:a.type || "درس ديني" };
@@ -800,7 +801,8 @@ function delAsk(fn){
   S.delFn = fn;
 }
 
-function khForm(id){
+function khForm(id){ return hookPipe("khForm", khForm0, ...arguments); }
+function khForm0(id){
   const row = id ? S.khatibs.get(id) : {};
   if (!row) return;
   const k = { ...row, bak:khOptionalBackup204(row.bak), bph:khOptionalBackup204(row.bph), bid:khOptionalBackup204(row.bid) };
@@ -817,7 +819,8 @@ function khForm(id){
     <datalist id="dl-mos">${S.mosques.map(m => `<option value="${esc(m.name)}">${esc(m.area)}</option>`).join("")}</datalist>`, footSave(!!id));
 }
 var saveKh; // التعريف التنفيذي الوحيد في add204.js
-function listForm(kind, key){
+function listForm(kind, key){ return hookPipe("listForm", listForm0, ...arguments); }
+function listForm0(kind, key){
   const conf = {
     mos: {title:"مسجد", ref:"mosques", find:L => L.findIndex(m => m.id === key), fields:[["name","اسم المسجد (بدون كلمة مسجد)"],["area","المنطقة"],["gov","المحافظة",GOVS]]},
     doc: {title:"وثيقة", ref:"docs", find:L => L.findIndex(d => d.no === key), fields:[["no","رقم الوثيقة"],["subj","الموضوع"],["comm","الجالية",commNames],["date","تاريخ الكتاب","date"],["start","بداية السريان","date"],["end","نهاية السريان","date"],["notes","ملاحظات"]]},
@@ -839,7 +842,8 @@ async function saveList(){
   if (i >= 0) L[i] = it; else L.push(it);
   try { await T.ref(conf.ref, L); closeDrawer(); toast("حُفظ"); } catch (e) { writeFail(e); }
 }
-function noteForm(id){
+function noteForm(id){ return hookPipe("noteForm", noteForm0, ...arguments); }
+function noteForm0(id){
   const n = id ? S.notes.get(id) : {date:TODAY, prio:"متوسطة", status:"مفتوحة"}; if (!n) return; S.form = {kind:"note", id};
   openDrawer(id ? "ملاحظة" : "ملاحظة جديدة", `${fld("n-title", "العنوان", inp("n-title", n.title))}
     ${fld("n-body", "التفاصيل", `<textarea class="f" id="n-body" rows="7"${dis()}>${esc(n.body||"")}</textarea>`)}

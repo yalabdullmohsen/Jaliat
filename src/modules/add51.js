@@ -122,7 +122,7 @@ document.addEventListener("click", ev => { const p = ev.target.closest("[data-gp
   if (ev.target.closest("#guide-btn")) { const k = tourKey(S.view); if (k) tourStartAt(k, 0); else go("guide"); }
   const gs = ev.target.closest("[data-gstart]"); if (gs) { const v = gs.dataset.gstart, k = tourKey(v); if (k) tourStartAt(k, 0); } }, true);
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender62) */ hookOn("afterRender:chain", function(v){ guideBtn(); guidePinsLater(60); }, "add51:ar1");
-const _tourEnd62 = tourEnd; tourEnd = function(d){ _tourEnd62(d); guidePinsLater(80); };
+ hookOn("tourEnd", (_r, d) => { guidePinsLater(80); }, "add51:tourEnd");
 
 /* guide center: every page, what it is for and how to do the work, with a «show me on the screen» button */
 function vGuide(){ const groups = [...new Set(Object.values(GUIDES).map(x => x.g))], q = nkey(S.f.gq || "");

@@ -32,8 +32,7 @@ async function sb353Show(id){ const r = S.reqs.find(x => x.id === id); if (!isSu
     if (!t.isConnected || S.form?.id !== id) return;
     t.disabled = p?.can_approve !== true;
   } catch (e) { logErr("sb353:approval-policy", e); } }
-const _reqForm353 = reqForm;
-reqForm = async function(id){ await _reqForm353(id); if (S.form?.id === id) await sb353Show(id); };
+hookOn("reqForm", async id => { if (S.form?.id === id) await sb353Show(id); }, "add353");
 async function sb353Ok(r, t){ if (!(await rqApprovalAllowed(r)) || !t.isConnected || S.form?.id !== r.id) return; const kh = $("#sb353-kh"), c = $("#sb353-cid"), cid = (c?.value || "").replace(/\s/g, "");
   if (kh && !kh.value) return toast("اختر المسجد من كشف الخطباء"); if (c && !/^\d{12}$/.test(cid)) return toast("اكتب الرقم المدني للبديل (12 رقمًا)");
   t.disabled = true; const { data, error } = await sb.rpc("subst_approve", { p_req:r.id, p_kh:kh?.value || null, p_cid:cid || null });

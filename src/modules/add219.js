@@ -91,12 +91,11 @@ hookOn("vCal", h => {
 }, "add219:vCal");
 
 /* ---------- نافذة النشاط: سطر حالة التنفيذ ---------- */
-const _actForm219 = actForm;
-actForm = function(id, preset){ _actForm219(id, preset); const e = id && S.byId?.get(id); const b = $(".drawer-b"); if (!e || !b || !S.form || S.form.kind !== "act") return;
+hookOn("actForm", (_r, id, preset) => { const e = id && S.byId?.get(id); const b = $(".drawer-b"); if (!e || !b || !S.form || S.form.kind !== "act") return;
   const x = actExec(e.id), past = e.grp === "past";
   const t = e.grp === "off" ? `النشاط ${esc(arStatus(e.st))}؛ لا تنفيذ متوقع` : x ? `${esc(avExecTxt(x))} · المصدر: ${esc(x.src.map(k => AV_SRC[k] || k).join("، "))}`
     : past ? "انتهى الموعد ولا يوجد مصدر يؤكد التنفيذ (تحقق الإمام عبر التصريح أو تسجيل الدرس)" : "لا تأكيد تنفيذ مسجل بعد";
-  b.insertAdjacentHTML("afterbegin", `<div class="av-ex ${x ? "ok" : past ? "no" : ""}"><b>${esc(ACT_GRP[e.grp])} · ${esc(arStatus(e.st))}</b><span>${t}</span></div>`); };
+  b.insertAdjacentHTML("afterbegin", `<div class="av-ex ${x ? "ok" : past ? "no" : ""}"><b>${esc(ACT_GRP[e.grp])} · ${esc(arStatus(e.st))}</b><span>${t}</span></div>`); }, "add219:actForm");
 
 /* ---------- التحميل ---------- */
 hookOn("render:post", () => { if (S.me && S.got && S.got.size >= 7 && !S.aexecBusy && Date.now() - S.aexecAt > (S.aexec ? 6e5 : 6e4)) { S.aexecAt = Date.now(); avExecLoad(); } }, "add219:exec");

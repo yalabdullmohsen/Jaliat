@@ -40,5 +40,4 @@ function sb445(box, dec, head, ack){ head?.querySelector(".rd5-n")?.remove(); de
   const rp = box.querySelector('[data-rd5="reply"]'); if (rp && rp.tagName !== "DETAILS") { const d = document.createElement("details"); d.className = rp.className + " rq445-fold"; d.dataset.rd5 = "reply";
     d.innerHTML = `<summary>رد نصي للمنسق (اختياري)</summary>`; [...rp.children].filter(x => x.tagName !== "H3").forEach(x => d.appendChild(x)); rp.replaceWith(d); }
   const ed = box.querySelector(".rd5-e > summary"); if (ed) ed.textContent = "تعديل بيانات الطلب"; }
-const _reqForm445 = reqForm;
-reqForm = async function(id){ const out = await _reqForm445.apply(this, arguments), b = $(".drawer-b"); if (b && S.form?.id === id) try { rq445(b); } catch (e) { logErr("add445", e); } return out; };
+hookOn("reqForm", async id => { const b = $(".drawer-b"); if (b && S.form?.id === id) try { rq445(b); } catch (e) { logErr("add445", e); } }, "add445");

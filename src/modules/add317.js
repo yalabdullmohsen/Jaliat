@@ -59,8 +59,7 @@ if (typeof window !== "undefined") {
     if (w && b) { b.querySelector(".wqpath-l")?.remove(); const h = wqPathLine(w); if (h) b.insertAdjacentHTML("afterbegin", h); } } catch (e) { /* سطر المسار عرض ثانوي: لا يُفشل فتح نافذة الكتاب */ } return r; }, "add317:wqForm");
 
   /* مركز المعاملات (add221): السطر نفسه داخل تفاصيل معاملة الكتاب */
-  if (typeof txDetailHTML === "function") { const _txDetail317 = txDetailHTML;
-    txDetailHTML = function(){ const h = _txDetail317.apply(this, arguments); try {
+  if (typeof txDetailHTML === "function") {     hookOn("txDetailHTML", h => { try {
       const r = (typeof txFind === "function" && typeof TX === "object") ? txFind(TX.sel) : null; const w = r && r.wid ? wqById(String(r.wid)) : null;
-      const line = w ? wqPathLine(w) : ""; if (line && /<\/header>/.test(h)) return h.replace("</header>", "</header>" + line); } catch (e) { /* سطر المسار عرض ثانوي: لا يُفشل تفاصيل المعاملة */ } return h; }; }
+      const line = w ? wqPathLine(w) : ""; if (line && /<\/header>/.test(h)) return h.replace("</header>", "</header>" + line); } catch (e) { /* سطر المسار عرض ثانوي: لا يُفشل تفاصيل المعاملة */ } return h; }, "add317:txDetailHTML"); }
 }

@@ -1,7 +1,8 @@
 /* ===== v70: «عاجي ملكي» — approved light theme: ivory, royal green, gold + home hero ===== */
 (function(){ if (document.getElementById("kufi-f")) return; const l = document.createElement("link"); l.id = "kufi-f"; l.rel = "stylesheet";
   l.href = "https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;700&display=swap"; document.head.appendChild(l); })();
-function heroCard(){ if (!S.me) return "";
+function heroCard(){ return hookPipe("heroCard", heroCard0); }
+function heroCard0(){ if (!S.me) return "";
   const P = (typeof priorities === "function" ? priorities() : []).filter(p => p.w >= 50), N = P.length;
   const hr = +new Date().toLocaleString("en-US", { hour:"numeric", hour12:false, timeZone:"Asia/Kuwait" }), hi = hr < 12 ? "صباح الخير" : "مساء الخير";
   const nm = esc((S.me.name || S.me.username || "").split(" ")[0]);

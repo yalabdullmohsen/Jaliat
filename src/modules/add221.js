@@ -40,7 +40,8 @@ const txRow = r => { const o = txOwner(r.owner), du = txDue(r);
     <span class="tx-subj">${txTx(r.subj || "")}</span>
     <span class="tx-r3">${r.party ? `<span class="tx-party">${txTx(r.party)}</span>` : ""}<span class="tx-meta">${r.at ? fmt(r.at) : ""}${du ? ` · <b class="${r.late > 0 ? "tx-late" : ""}">${esc(du)}</b>` : ""}${o ? ` · ${esc(o)}` : ""}${r.natt ? ` · ${arCount(r.natt, "مرفق")}` : ""}${r.nconf ? ` · ${r.nconf} مرتبط` : ""}</span></span>
     ${r.open ? `<span class="tx-next">${txTx(r.next_step)}</span>` : ""}</button>`; };
-function txListHTML(){
+function txListHTML(){ return hookPipe("txListHTML", txListHTML0); }
+function txListHTML0(){
   if (!TX.loaded) return `<div class="tx-empty">جارٍ تحميل المعاملات…</div>`;
   if (TX.err) return `<div class="tx-empty">${esc(TX.err)}</div>`;
   const L = TX.list;
@@ -70,7 +71,8 @@ function txFilters(){
 /* ---------- التفاصيل ---------- */
 function txLinkBtn(l){ const lbl = `<span class="tx-lt">${esc(TX_LINK[l.t] || l.t)}</span><b>${txTx(l.label)}</b><span class="tx-via">${esc(l.via)}</span>`;
   return `<button type="button" class="tx-link ${l.st === "مقترح" ? "sug" : ""}" data-txlink="${esc(l.t)}:${esc(l.id)}">${lbl}<span class="tx-ar" aria-hidden="true">‹</span></button>`; }
-function txDetailHTML(){
+function txDetailHTML(){ return hookPipe("txDetailHTML", txDetailHTML0); }
+function txDetailHTML0(){
   const r = txFind(TX.sel);
   if (!r) return `<div class="tx-empty tx-pick">${TX.loaded ? "اختر معاملة من القائمة لعرض تفاصيلها وخطها الزمني" : ""}</div>`;
   const T = TX.tl[r.ref], links = T?.links || r.links || [], conf = links.filter(l => l.st === "مؤكد"), sug = links.filter(l => l.st === "مقترح");
