@@ -1,7 +1,7 @@
 /* ================= v95 (JL-4): تراكم الإشعارات + حالة مزامنة وثيقة ================= */
 /* 1) ثلاث درجات بنفس تصنيف الخادم notif_tier: عاجل / يحتاج إجراء / للعلم (للعلم بلا شارة، في ملخص يومي) */
 const NT_URGENT = ["wq_sync_late", "wq_no", "task_due", "booking_today", "request_waiting"];
-const NT_INFO = ["wq_ok", "weekly", "monthly_report", "task_progress", "task_seen", "task_done", "question_seen", "permit_issued", "request_status", "act_changed", "note_new", "sermon_rec", "test", "chat_team"];
+const NT_INFO = ["wq_ok", "weekly", "monthly_report", "task_progress", "task_seen", "task_done", "question_seen", "permit_issued", "request_status", "act_changed", "note_new", "sermon_rec", "test"];
 NKIND.unshift(["wq_sync", "i-doc", "--bad", "مزامنة وثيقة"], ["wq", "i-doc", "--t1", "وثيقة"], ["client_err", "i-log", "--bad", "أخطاء النظام"], ["pending_items", "i-inbox", "--warn", "معلّق"]);
 const nTier = n => n.tier || (NT_URGENT.includes(n.kind) ? "urgent" : NT_INFO.includes(n.kind) ? "info" : "action");
 S.ntfLive = null; S.ntfCount = null; /* ntfLive: هل عمود الأرشفة موجود في القاعدة؛ ntfCount: عدد ما يحتاج إجراءً غير المقروء في القاعدة كلها لا آخر 80 */

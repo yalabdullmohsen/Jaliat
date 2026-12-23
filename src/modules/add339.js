@@ -9,7 +9,7 @@
 
 /* ---- 1) القائمة الجانبية ---- */
 const NAV339_TOP = ["home", "tasks", "inbox", "portal", "watheqa", "docs", "permits", "acts", "khatibs"];
-const NAV339_OFF = ["aihub", "notes", "mine", "changes", "rbuild", "odsave", "lmap", "questions", "chat", "coordeval", "staffday", "freq"];
+const NAV339_OFF = ["aihub", "notes", "mine", "changes", "rbuild", "odsave", "lmap", "questions", "coordeval", "staffday", "freq"];
 function nav339(){
   const nav = $("#nav"); if (!nav) return;
   NAV339_OFF.forEach(k => nav.querySelectorAll(`[data-nav="${k}"]`).forEach(b => b.classList.add("nv339-off")));

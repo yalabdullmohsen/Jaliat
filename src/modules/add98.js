@@ -16,9 +16,10 @@ const VGROUPS = [
   { title:"المهام", tabs:[["tasks", "المهام"], ["questions", "الأسئلة"]] },
   { title:"الدليل", tabs:[["guide", "الدليل"], ["changes", "سجل التحديثات"]] }
 ];
-const VG_HIDDEN = { chat:"home" };
+/* صفحة المحادثات حُذفت (24/12/2026): روابطها القديمة تفتح الرئيسية */
+const VG_HIDDEN = { chat:"home" }; linkOn("chat", () => go("home"));
 /* «طلبات الميزات» زرها مخفي فقط؛ صفحتها تبقى مفتوحة من «الدليل» لقراءة الأفكار المقترحة (زر 💡 في add99) */
-const VG_NAV_OFF = ["chat", "freq"];
+const VG_NAV_OFF = ["freq"];
 const vgOf = v => VGROUPS.find(g => g.tabs.some(t => t[0] === v));
 /* المسموح من تبويبات المجموعة: صفحة لها زر في القائمة غير مخفي بالصلاحية (قبل إخفاء الدمج) */
 const vgAllowed = g => g.tabs.filter(([k]) => { const b = document.querySelector(`#nav button[data-nav="${k}"]`); return b && !b.hidden && !b.closest("[hidden]"); });

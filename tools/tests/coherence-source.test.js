@@ -39,7 +39,7 @@ test("المستهلكون يقرؤون من المصدر ولا يعيدون ت
   assert.ok(!/const SD_A = \{/.test(read("add59.js")), "لا خريطة SD_A محلية في add59");
   assert.ok(/const A = AX_LABEL/.test(fs.readFileSync(path.join(__dirname, "../../src/base/index.html"), "utf8")), "vAudit يقرأ من AX_LABEL");
   // وقت الكويت: لا نسخ حرفية باقية من صيغة toLocaleTimeString في المستهلكين الخمسة
-  for (const f of ["add25.js", "add26.js", "add57.js", "add59.js", "add220.js"]) {
+  for (const f of ["add26.js", "add57.js", "add59.js", "add220.js"]) {
     assert.ok(!/toLocaleTimeString\("ar-KW-u-nu-latn", \{ hour:"numeric", minute:"2-digit", hour12:true, timeZone:"Asia\/Kuwait" \}\)/.test(read(f)), `${f} يستعمل kwClock لا نسخة حرفية`);
   }
 });

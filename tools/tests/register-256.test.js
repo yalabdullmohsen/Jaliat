@@ -82,9 +82,9 @@ test("ARC-02 (B13): التحويل إلى pre/chain يطابق ترتيب سلس
 /* ARC-02 (B14، 10/12/2026): بقية السلاسل boot9 وpriorities وpalAll (100 غلاف) صارت سجلًا. ترتيب السلسلة القديمة (من البناء قبل التحويل، 34eff6e)
    مثبّت هنا، والبناء الحالي يجب أن يسجّل الحلقات بالترتيب نفسه حرفيًا. الإثبات الحي في المتصفح: tools/e2e/arc02-order.e2e.js */
 const LEGACY_ORDER = {
-  boot9: "_boot9b _boot9s _boot9x _boot9h _boot9n _boot9q _boot9w _boot9xl22 _boot9a _boot9nf24 _boot9c25 _boot9r28 _boot9v29 _boot9tkr30 _boot9s49 _boot9s50b _boot9s53 _boot9s54 _boot959 _boot961 _boot9s72 _boot9s73 _boot960 _boot70 _boot9101 _boot9h185 _boot9s188 _boot9kt _boot9300",
-  priorities: "_prio15 _prio17 _prio18 _prio23 _prio25 _prio28 _prio29 _prio30 _prio34 _prio37 _prio39 _prio49 _prio50s _prio53 _prio53s _prio54 _prio58 _prio72 _prio85 _prio93 _prio97 _prio87 _prio91 _prio101 _prio187 _prio188 _prio200",
-  palAll: "_palAll2 _palAll9 _palAll11 _palAll12 _palAll14 _palAll15 _palAll15q _palAll17 _palAll18 _palAll23 _palAll25 _palAll26 _palAll27 _palAll28 _palAll29 _palAll58 _palAll97 _palAll206 _palAll211 _palAll216 _palAll217 _palAll220 _palAll221 _palAll231 _palAll232 _palAll233 _palAll235 _palAll235b _palAll246 _palAll254 _palAll255 _palAll290 _palAll281" };
+  boot9: "_boot9b _boot9s _boot9x _boot9h _boot9n _boot9q _boot9w _boot9xl22 _boot9a _boot9nf24 _boot9r28 _boot9v29 _boot9tkr30 _boot9s49 _boot9s50b _boot9s53 _boot9s54 _boot959 _boot961 _boot9s72 _boot9s73 _boot960 _boot70 _boot9101 _boot9h185 _boot9s188 _boot9kt _boot9300",
+  priorities: "_prio15 _prio17 _prio18 _prio23 _prio28 _prio29 _prio30 _prio34 _prio37 _prio39 _prio49 _prio50s _prio53 _prio53s _prio54 _prio58 _prio72 _prio85 _prio93 _prio97 _prio87 _prio91 _prio101 _prio187 _prio188 _prio200",
+  palAll: "_palAll2 _palAll9 _palAll11 _palAll12 _palAll14 _palAll15 _palAll15q _palAll17 _palAll18 _palAll23 _palAll26 _palAll27 _palAll28 _palAll29 _palAll58 _palAll97 _palAll206 _palAll211 _palAll216 _palAll217 _palAll220 _palAll221 _palAll231 _palAll232 _palAll233 _palAll235 _palAll235b _palAll246 _palAll254 _palAll255 _palAll290 _palAll281" };
 
 test("ARC-02 (B14): لا غلاف ولا إعادة تعريف لـ boot9/priorities/palAll، والبناء يسجّل حلقاتها بترتيب السلسلة القديمة حرفيًا", () => {
   for (const f of fs.readdirSync(MOD).filter(f => /^add\d*\.js$/.test(f))) { const t = read(f);

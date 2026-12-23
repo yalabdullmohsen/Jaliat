@@ -114,7 +114,7 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-ws
 const NAV230 = [
   ["work", "العمل اليومي", ["home", "circ", "aihub", "tasks", "fix", "notes", "mine", "datacenter", "copilot", "guide", "changes"]],
   ["acts", "الأنشطة والتصاريح", ["acts", "permits", "docs", "cal", "weekly", "lmap", "avail", "halls", "comms", "coords", "mosques"]],
-  ["msgs", "المراسلات والمعاملات", ["inbox", "watheqa", "portal", "whatsapp", "chat", "renew", "questions"]],
+  ["msgs", "المراسلات والمعاملات", ["inbox", "watheqa", "portal", "whatsapp", "renew", "questions"]],
   ["khat", "الخطباء والمكافآت", ["khatibs", "fsched", "swaps", "khdb", "rewards", "sermrec", "coordeval"]],
   ["reps", "التقارير", ["stats", "report", "odsave"]],
   ["adm", "الإدارة", ["dept", "freq", "staffday", "users", "backups", "audit"]]];

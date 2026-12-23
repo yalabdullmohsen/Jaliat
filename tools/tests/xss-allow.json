@@ -776,27 +776,6 @@
    "rs": 1,
    "s": 1
   },
-  "src/modules/add25.js": {
-   "!me && team ? (endG ? chAv(m.from_id, \"sm\") : `<span class=\"ch-av-sp\"></span>`) : \"\"": 1,
-   "body": 1,
-   "chAv(r.id)": 1,
-   "chAv(sel, \"lg\")": 1,
-   "chAv(sel, \"md\")": 1,
-   "chClock(m.created_at)": 1,
-   "chCol(id)": 1,
-   "chCol(m.from_id)": 1,
-   "chDayLabel(d)": 1,
-   "chHead()": 1,
-   "chIni(id)": 1,
-   "chMsgsHTML()": 1,
-   "chWhen(peerRead) === chClock(peerRead) ? \"الساعة \" + chClock(peerRead) : chWhen(peerRead)": 1,
-   "cls": 2,
-   "prev": 1,
-   "r.last ? chWhen(r.last.created_at) : \"\"": 1,
-   "r.un > 99 ? \"99+\" : r.un": 1,
-   "sub": 1,
-   "tick": 1
-  },
   "src/modules/add251.js": {
    "go": 1,
    "it(W.doneN, \"مهام أنجزتها هذا الشهر\", \"tasks\")": 1,
