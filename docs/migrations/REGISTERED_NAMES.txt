@@ -405,3 +405,4 @@ perf_portal_20261223
 sec_portal_20261223
 sec_portal_msg_20261223
 v672_speed_security
+v675_drop_tmp_tables
