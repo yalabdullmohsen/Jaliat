@@ -9,10 +9,12 @@ function pinWeak(n){ n = String(n || ""); const l = n.length; if (l < 4) return 
   return ["112233", "223344", "334455", "445566", "556677", "667788", "778899", "332211", "123321", "321123", "147258", "258369", "159753", "102030", "2580", "0852"].includes(n); }
 function pinGen(){ for (;;) { const a = new Uint32Array(1); crypto.getRandomValues(a); if (a[0] >= 4294000000) continue; const n = String(a[0] % 1e6).padStart(6, "0"); if (!pinWeak(n)) return n; } }
 /*<PINW*/
-const PF_ROLE = { "منسق":"منسق", "نائب":"نائب المنسق", "شيخ":"خطيب أو شيخ", "مسجّل":"مسجّل خطب ودروس" };
+/* v692 (أمر يوسف 23/12/2026): صفات الحسابات خطيب ومحاضر ومنسق ونائب منسق. من في كشف الخطباء «خطيب»، وغيره «محاضر» (القيمة المحفوظة في القاعدة لا تتغير) */
+const paLect = (name, civil) => [...S.khatibs.values()].some(k => [[k.pri, k.pid], [k.bak, k.bid]].some(([n, c]) => (civil && c && String(c).trim() === String(civil).trim()) || (n && name && nkey(n) === nkey(name)))) ? "خطيب" : "محاضر";
+const PF_ROLE = { "منسق":"منسق", "نائب":"نائب منسق", "شيخ":"خطيب أو محاضر", "مسجّل":"مسجّل خطب ودروس" };
 const PF_ST = { wait:["bad", "بانتظار رقم جديد"], set:["warn", "عُيّن الرقم ولم يُرسل"], tell:["warn", "لم يُبلَّغ صاحبه"], sent:["ok", "تم الإرسال"] };
 const pfLink = x => PT_ONE() + (x.role === "مسجّل" ? "#rec" : "");
-const pfMsg = (x, n) => waMsg({ t:"رقم سري جديد", who:waTo(x.who || x.name, x.role === "شيخ" || x.role === "مسجّل"), s:"هذا رقمكم السري الجديد لبوابة إنجاز.", d:[["الرقم السري", n], ["الدخول", x.role === "مسجّل" ? "برقم الهاتف وهذا الرقم" : "بالرقم المدني وهذا الرقم"]], l:["رابط الدخول", pfLink(x)], n:"غيّروه بعد الدخول من «حسابي»، ولا تشاركوه مع أحد." });
+const pfMsg = (x, n) => waMsg({ t:"رقم سري جديد", who:waTo(x.who || x.name), s:"هذا رقمكم السري الجديد لبوابة إنجاز.", d:[["الرقم السري", n], ["الدخول", x.role === "مسجّل" ? "برقم الهاتف وهذا الرقم" : "بالرقم المدني وهذا الرقم"]], l:["رابط الدخول", pfLink(x)], n:"غيّروه بعد الدخول من «حسابي»، ولا تشاركوه مع أحد." });
 const pfFind = (k, id) => (S.pfu || []).find(x => (x.k === "pin" ? "pin" : x.of) === k && x.id === id);
 const pfBy = (l, by, at) => `<span class="s">${esc(l + (by || "") + (by && at ? "، " : ""))}${at ? `<span class="pf-t">${esc(sgDT(at))}</span>` : ""}</span>`;
 function paPinBtns(){ if (S.view !== "portal") return;
@@ -55,7 +57,7 @@ function pfCard(x){ const st = x.k === "tell" && x.stage === "sent" ? ["ok", "أ
 const pfMark = (k, id) => { const x = pfFind(k, id); return !x ? "" : x.stage === "sent" ? pfBy("✓ أبلغه: ", x.sby, x.sat) : `<button type="button" class="btn btn-primary sg-tell" data-pftold="${esc(k + "|" + id)}">✓ تم الإبلاغ</button>`; };
 function pfText(x){ if (x.k === "pin") return pfMsg(x, "……"); const g = x.of === "signup" ? (S.psign || []).find(y => y.id === x.id) : (S.pupd || []).find(y => y.id === x.id);
   if (g) return x.of === "signup" ? sgMsg(g) : puMsg(g, x.dec === "approved", x.reason || "");
-  return waMsg({ t:"طلبكم في بوابة إنجاز", who:waTo(x.who || x.name, x.role === "شيخ"), s:x.dec === "approved" ? "تم اعتماد طلبكم في بوابة إنجاز." : "لم يُعتمد طلبكم في بوابة إنجاز.", d:[["السبب", x.dec === "approved" ? "" : x.reason]], l:["رابط البوابة", pfLink(x)] }); }
+  return waMsg({ t:"طلبكم في بوابة إنجاز", who:waTo(x.who || x.name), s:x.dec === "approved" ? "تم اعتماد طلبكم في بوابة إنجاز." : "لم يُعتمد طلبكم في بوابة إنجاز.", d:[["السبب", x.dec === "approved" ? "" : x.reason]], l:["رابط البوابة", pfLink(x)] }); }
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-papin],[data-ppgen],[data-ppwa],[data-ppcopy],[data-pfwa],[data-pftold],[data-pft]"); if (!t) return; const D = t.dataset, box = t.closest(".pf"), num = () => $("#pf-num")?.textContent || "";
   if (D.papin) return paPinOpen(D.papin);
   if (D.pft) { S.f.pft = D.pft; return render(); }

@@ -55,8 +55,8 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-fs
   if (D.fswa !== undefined) { const s = fsWaText(fri); return navigator.clipboard?.writeText(s).then(() => toast("نُسخ الجدول، ألصقه في واتساب"), () => waOpen("", s)); }
   const k = S.khatibs.get(D.fsbak || D.fspri); if (!k) return;
   const d = [["الجمعة", fmt(D.fri)], ["المسجد", waMos(k.mosque, k.area)]];
-  if (D.fsbak) return waOpen(k.bph, waMsg({ t:"تكليف بخطبة الجمعة", who:waTo(k.bak, true), s:"نرجو إلقاء خطبة الجمعة بدل الخطيب الأساسي.", d, n:"نرجو التأكيد بالرد على هذه الرسالة." }));
-  return waOpen(k.pph, waMsg({ t:"تذكير بخطبة الجمعة", who:waTo(k.pri, true), s:"تذكير بموعد خطبتكم.", d, n:"إن تعذّر الحضور فأبلغونا مبكرًا لنرتّب البديل.", end:WA_W })); });
+  if (D.fsbak) return waOpen(k.bph, waMsg({ t:"تكليف بخطبة الجمعة", who:waTo(k.bak), s:"نرجو إلقاء خطبة الجمعة بدل الخطيب الأساسي.", d, n:"نرجو التأكيد بالرد على هذه الرسالة." }));
+  return waOpen(k.pph, waMsg({ t:"تذكير بخطبة الجمعة", who:waTo(k.pri), s:"تذكير بموعد خطبتكم.", d, n:"إن تعذّر الحضور فأبلغونا مبكرًا لنرتّب البديل.", end:WA_W })); });
 const _render93 = render;
 render = function(){ if (S.view !== "fsched") return _render93.apply(this, arguments);
   $("#title").textContent = TITLES.fsched; $("#add-act").hidden = true; $("#view").innerHTML = vFsched(); if (typeof afterRender === "function") afterRender("fsched"); };

@@ -33,7 +33,7 @@ const ME = { ok: true, comm: "الهندية", dept: "com_m", me: { name: "من�
   // شاشة الدخول: كل زر يفتح نموذجه بلا خطأ، وإنشاء حساب المنسق يُرسل للخادم (الخطأ الذي أوقف «إنشاء حساب» في 06/12/2026)
   const btn = async name => { await p.evaluate(() => document.getElementById("tg")?.remove()); /* جولة التعريف للزائر الجديد */ await p.getByRole("button", { name }).first().click({ timeout: 5000 }); await p.waitForTimeout(300); };
   const back = async () => { await p.evaluate(() => { mode = "in"; login(); }); await p.waitForTimeout(200); };
-  for (const name of ["منسق جالية", "شيخ أو خطيب", "نسيت الرقم السري؟"]) { await btn(name); await back(); }
+  for (const name of ["منسق جالية", "خطيب أو محاضر", "نسيت الرقم السري؟"]) { await btn(name); await back(); }
   // JL-DIGITS: الدخول بأرقام عربية (لوحة الجوال العربية) يصل للخادم بأرقام 0-9
   await back(); await p.fill("#lc", "٢٩٩٩٩٩٩٩٩٩٩٠"); await p.fill("#lk", "١٣٥٧٩"); await p.locator("#lk").press("Enter"); await p.waitForTimeout(600);
   const sg = bodies.portal_signin || "";

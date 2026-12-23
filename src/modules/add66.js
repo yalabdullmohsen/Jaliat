@@ -110,7 +110,8 @@ function pGate(){ const g = id => document.querySelector("#" + id)?.value || "",
   const diff = Math.round((dOf(date) - dOf(TODAY)) / 864e5);
   if (!doc && diff < -60) E.push(`التاريخ ${fmt(date)} قديم (قبل ${arCount(-diff, "يوم", { acc:1 })})`); if (diff > 400) E.push("التاريخ بعيد أكثر من سنة");
   if (rep !== "once" && on.length && !on.includes(dOf(date).getDay())) E.push(`${fmt(date)} يوم ${DAYS[dOf(date).getDay()]} وليس من أيام الدرس المختارة`);
-  if (doc) { if (doc.start && date < doc.start) E.push(`التاريخ قبل بداية الموافقة ${dno} (${fmt(doc.start)})`); if (doc.end && date > doc.end) E.push(`التاريخ بعد نهاية الموافقة ${dno} (${fmt(doc.end)})`); }
+  if (doc) { if (doc.start && date < doc.start) E.push(`التاريخ قبل بداية الموافقة ${dno} (${fmt(doc.start)})`); if (doc.end && date > doc.end) E.push(`الموافقة ${dno} انتهت ${fmt(doc.end)}، ولم تُسجَّل موافقة أحدث لهذا الدرس`); }
+  if (g("p-date2") && g("p-date2") < date) E.push("نهاية التصريح قبل بدايته");
   if (mode === "clock") { const a = g("p-from"), b = g("p-to"); if (!a) E.push("وقت البداية ناقص"); else if (b && b <= a) E.push("وقت النهاية يجب أن يكون بعد البداية"); else if (a < "04:00" || (b || a) > "23:30") E.push("الوقت خارج ساعات الدروس المعتادة"); }
   if (g("p-pray") === "بعد صلاة الجمعة" && dOf(date).getDay() !== 5) E.push("«بعد صلاة الجمعة» والتاريخ ليس يوم جمعة");
   return E; }

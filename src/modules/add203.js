@@ -25,7 +25,7 @@ permitForm = function(p, g){ const r = _permitForm203.apply(this, arguments);
   try { const e = S.form?.kind === "permit" && !S.form.edit && S.form.act ? S.byId.get(S.form.act) : null; if (!e) return r;
     const G = crsGroup(e).filter(o => o.id === e.id || !crsCovered(o)); if (G.length < 2) return r;
     const names = crsNames(G), f = $("#p-sheikh"); if (f && !f.readOnly && names.length > 1) { f.value = names.join(" و "); f.classList.add("pr-filled"); f.dispatchEvent(new Event("input", { bubbles:true })); }
-    f?.closest(".fld")?.insertAdjacentHTML("afterend", `<div class="check crs-note"><b>دورة واحدة: ${names.length} مشايخ في تصريح واحد</b><span>أنشطة الدورة نفسها (المسجد والوقت نفساهما${e.doc ? "، الموافقة " + esc(e.doc) : ""}): ${G.map(o => "#" + o.n).join("، ")}. ليست تعارضًا، وتُحسب كلها صدر لها تصريح.</span></div>`); } catch (e) { logErr("add203:29", e); }
+    f?.closest(".fld")?.insertAdjacentHTML("afterend", `<div class="check crs-note"><b>دورة واحدة: ${names.length} محاضرين في تصريح واحد</b><span>أنشطة الدورة نفسها (المسجد والوقت نفساهما${e.doc ? "، الموافقة " + esc(e.doc) : ""}): ${G.map(o => "#" + o.n).join("، ")}. ليست تعارضًا، وتُحسب كلها صدر لها تصريح.</span></div>`); } catch (e) { logErr("add203:29", e); }
   return r; };
 /* الإصدار الجماعي: تصريح واحد لكل دورة */
 const crsDedupe = ids => { const seen = new Set(); return ids.filter(id => { const e = S.byId.get(id); if (!e) return true; const k = crsGroup(e)[0].id; if (seen.has(k)) return false; seen.add(k); return true; }); };
@@ -37,10 +37,3 @@ if (typeof pWqItems === "function") { const _pwi203 = pWqItems; pWqItems = funct
     if (prev && a?.lect) { prev.a = { ...prev.a, lect:[...new Set([...String(prev.a.lect || "").split(" / "), ...String(a.lect).split(" / ")].filter(Boolean))].join(" / ") }; continue; }
     out.push({ ...it, k }); }
   return out; }; }
-/* 3) قراءة الكتاب بالذكاء الاصطناعي: صفوف المسجد والوقت نفسيهما تُجمع (اسم واحد يحمل كل المشايخ) */
-if (typeof prRead === "function") { const _prRead203 = prRead; prRead = async function(){ await _prRead203.apply(this, arguments);
-  if ((PR.items || []).length < 2) return; const key = x => [nkey(x.mosque || ""), nkey(x.area || ""), String(x.days || ""), x.from || "", nkey(x.prayer || ""), x.date || x.start || ""].join("|"), M = [];
-  for (const x of PR.items) { const m = M.find(y => key(y) === key(x)); if (m) { const n = [...new Set([...String(m.sheikh || "").split(/\s+و\s+/), ...String(x.sheikh || "").split(/\s+و\s+/)].map(s => s.trim()).filter(Boolean))]; m.sheikh = n.join(" و "); } else M.push({ ...x }); }
-  if (M.length === PR.items.length) return; PR.items = M; prFill(0); const box = $("#pr-items");
-  if (box) { box.hidden = M.length < 2; box.innerHTML = M.length < 2 ? "" : `<span class="s">في الكتاب ${arCount(M.length, "درس")}، اختر الدرس:</span>${M.map((x, i) => `<button type="button" class="pr-i${i ? "" : " on"}" data-pri="${i}"><b>${esc(x.sheikh || "—")}</b><span>${esc(x.mosque || "")}${x.days ? " · " + esc(x.days) : ""}</span></button>`).join("")}`; }
-  const st = $("#pr-st"); if (st) st.insertAdjacentHTML("beforeend", `<br><span class="s">جُمع مشايخ المسجد والوقت نفسيهما في تصريح واحد (دورة).</span>`); }; }

@@ -120,7 +120,7 @@ const AXK = {
       if (open && !t.due) R.push(["لا موعد محدد: حدّد موعدًا لتظهر في المتابعة", "الموعد"]);
       return R; } },
   permitv: { label:"تصريح", tbl:"permits", get:id => (S.permits || []).find(p => String(p.id) === String(id)), head:p => `تصريح ${p.no || ""}`,
-    fields:[["sheikh","الشيخ",p => p.data?.sheikh],["mosque","المسجد",p => p.data?.mosque],["topic","الموضوع",p => p.data?.topic],["date","تاريخ الدرس",p => axD(p.data?.date)],
+    fields:[["sheikh","المحاضر",p => p.data?.sheikh],["mosque","المسجد",p => p.data?.mosque],["topic","الموضوع",p => p.data?.topic],["date","تاريخ الدرس",p => axD(p.data?.date)],
       ["issued_at","تاريخ الإصدار",p => axD(p.issued_at)],["until","ساري حتى",p => axD(p.until)],["revoked","الحالة",p => p.revoked ? "ملغى" : p.until && p.until < TODAY ? "منتهي" : "ساري"],["act_id","النشاط المرتبط",p => p.act_id ? "رقم " + (S.byId?.get?.(p.act_id)?.n ?? "—") : ""]],
     core:["sheikh","mosque","until","act_id"],
     next:p => { if (p.revoked) return []; const l = axLeft(p.until);

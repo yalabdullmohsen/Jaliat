@@ -16,7 +16,7 @@ vWatheqa = function(){ const all = S.wq, base = all.filter(wqIsJal), k = WQK_TAB
   if (k[2]) S.wq = all.filter(w => k[2].includes(w.kind));
   let h; try { h = _vWatheqa57(); } finally { S.wq = all; }
   const by = new Map(all.map(w => [String(w.id), w]));
-  h = h.replace(/data-wq="([^"]+)"><span class="wq-d"><i>([^<]*)<\/i><b>(صادر|وارد)<\/b>/g, (m, id, i, b) => { const w = by.get(id), q = w && WQK[w.kind]; return q ? `data-wq="${id}"><span class="wq-d k-${q[1]}"><i>${i}</i><b>${q[0]}</b>` : m; });
+  h = h.replace(/data-wq="([^"]+)"><span class="wq-d"><b>(صادر|وارد)<\/b>/g, (m, id, b) => { const w = by.get(id), q = w && WQK[w.kind]; return q ? `data-wq="${id}"><span class="wq-d k-${q[1]}"><b>${q[0]}</b>` : m; });
   const pane = `<div class="wqk panel"><div class="panel-b">${wqDayHTML(base)}
     <div class="seg wqk-seg">${WQK_TABS.map(t => `<button type="button" class="${t === k ? "on" : ""}" data-wqk="${t[0]}">${t[1]} <span class="num">${cnt(t)}</span></button>`).join("")}</div></div></div>`;
   const i = h.indexOf('<div class="wq-tiles">'); return i < 0 ? pane + h : h.slice(0, i) + pane + h.slice(i); };

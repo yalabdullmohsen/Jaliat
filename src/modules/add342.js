@@ -32,7 +32,7 @@ const BK342_T = [
 const BK342_C = { id:"المعرّف", name:"الاسم", title:"العنوان", status:"الحالة", state:"الحالة", kind:"النوع", type:"النوع", comm:"الجالية", comms:"الجاليات", dept:"القسم",
   date:"التاريخ", day:"اليوم", time:"الوقت", start:"البداية", end:"النهاية", from_id:"من", to_id:"إلى", at:"الوقت", created_at:"أُنشئ في", updated_at:"عُدّل في",
   created_by:"أنشأه", updated_by:"عدّله", by:"بواسطة", by_user:"بواسطة", phone:"الهاتف", email:"البريد", civil:"الرقم المدني", cid_last4:"آخر 4 من المدني",
-  mosque:"المسجد", gov:"المحافظة", area:"المنطقة", place:"المكان", venue:"المكان", hall:"القاعة", khatib:"الخطيب", sheikh:"الشيخ", coord:"المنسق", lang:"اللغة",
+  mosque:"المسجد", gov:"المحافظة", area:"المنطقة", place:"المكان", venue:"المكان", hall:"القاعة", khatib:"الخطيب", sheikh:"المحاضر", coord:"المنسق", lang:"اللغة",
   nationality:"الجنسية", gender:"الجنس", role:"الدور", username:"اسم المستخدم", note:"ملاحظة", notes:"ملاحظات", body:"النص", subj:"الموضوع", topic:"الموضوع",
   summary:"الملخص", reason:"السبب", details:"التفاصيل", count:"العدد", total:"الإجمالي", amount:"المبلغ", month:"الشهر", points:"النقاط", score:"الدرجة",
   doc_no:"رقم الكتاب", doc_date:"تاريخ الكتاب", watheqa_no:"رقم وثيقة", wq_ref:"مرجع وثيقة", dir:"الاتجاه", sender:"المرسل", to_whom:"إلى", signer:"الموقّع",

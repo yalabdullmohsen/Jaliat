@@ -55,7 +55,7 @@ function vPortal(){
       <span class="chip ${on ? "ok" : ""}">${on ? `${on} حساب مفعّل` : "لم يفعّل"}</span>
       <div class="pv-b"><button type="button" class="btn btn-ghost" data-ptopen="${esc(c)}" title="فتح بوابتهم">فتح</button>${co ? `<button type="button" class="btn btn-ghost" data-ptwa="${esc(c)}" title="إرسال الرابط بالواتساب">${icon("i-wa")}</button>` : ""}</div></div>`; }).join("")}</div>`;
   if (tab === "sign") body = sgView();   /* add370 */
-  if (tab === "accs") body = Object.keys(accBy).length ? `<div class="pv-list">${Object.keys(accBy).sort().map(c => accBy[c].map(a => `<div class="pv-r"><div class="pv-n"><b>${esc(a.name)}</b><span>${a.role === "نائب" ? "نائب" : a.role === "شيخ" ? "شيخ/خطيب" : "منسق"} · ${esc(c)}${a.by ? ` · أضافه ${esc(a.by)}` : ""}</span><span dir="ltr" class="s">${esc(a.civil)}${a.phone ? " · " + esc(a.phone) : ""}</span></div>
+  if (tab === "accs") body = Object.keys(accBy).length ? `<div class="pv-list">${Object.keys(accBy).sort().map(c => accBy[c].map(a => `<div class="pv-r"><div class="pv-n"><b>${esc(a.name)}</b><span>${esc(a.role === "نائب" ? "نائب منسق" : a.role === "شيخ" ? paLect(a.name, a.civil) : "منسق")} · ${esc(c)}${a.by ? ` · أضافه ${esc(a.by)}` : ""}</span><span dir="ltr" class="s">${esc(a.civil)}${a.phone ? " · " + esc(a.phone) : ""}</span></div>
       <span class="chip ${a.ready ? "ok" : "warn"}">${a.ready ? (a.last ? "آخر دخول " + fmt(String(a.last).slice(0, 10)) : "مفعّل") : "بانتظار التفعيل"}</span>
       <div class="pv-b"><button type="button" class="btn btn-ghost" data-pacts="${esc(a.id)}">نشاطاته</button></div>${S.canWrite ? `<div class="pv-b"><button type="button" class="btn btn-ghost" data-pareset="${a.id}">إعادة الرمز</button><button type="button" class="btn btn-ghost bad-t" data-paoff="${a.id}">إيقاف</button></div>` : ""}</div>`).join("")).join("")}</div>` : `<div class="empty">لم يفعّل أي منسق حسابه بعد. أرسل لهم الرابط من تبويب «الجاليات».</div>`;
   return head + body; }
@@ -66,7 +66,7 @@ document.addEventListener("input", ev => { if (ev.target.id !== "pv-q") return; 
 /* v401: الرفض بسبب يصل لصاحب الطلب: رسالة واتساب جاهزة، ويراه في البوابة ومعه زر «تعديل البيانات وإعادة الإرسال» */
 /* مسجّل الخطب والدروس يدخل بهاتفه من صفحة التسجيل، وغيره برقمه المدني من البوابة */
 const sgIn = g => g.kind === "recorder" ? [`${PT_ONE()}#rec`, "رقم الهاتف والرمز السري الذي اخترتموه"] : [PT_ONE(), "الرقم المدني والرمز السري الذي اخترتموه"];
-function sgMsg(g){ const sh = ["sheikh", "recorder"].includes(g.kind), rec = g.kind === "recorder", who = waTo(g.kind === "staff" ? "" : g.name, sh), [url, by] = sgIn(g), ask = ["للاستفسار", "97512995"];
+function sgMsg(g){ const sh = ["sheikh", "recorder"].includes(g.kind), rec = g.kind === "recorder", who = waTo(g.kind === "staff" ? "" : g.name), [url, by] = sgIn(g), ask = ["للاستفسار", "97512995"];
   if (g.status === "rejected") return waMsg({ t:"طلب الحساب", who, s:"طلب حسابكم في بوابة إنجاز يحتاج تعديلًا قبل اعتماده.", d:[["السبب", g.reason], ["الدخول", rec ? "" : by], ask], l:["التعديل وإعادة الإرسال", url] });
   return waMsg({ t:rec ? "اعتماد حساب التسجيل" : "اعتماد الحساب", who, s:rec ? "تم اعتماد حسابكم لتسجيل الخطب والدروس." : "تم اعتماد حسابكم في بوابة إنجاز.", d:[["الجالية", commBase(g.comm || g.comm_new)], ["الدخول", by], ask], l:[rec ? "رابط التسجيل" : "رابط البوابة", url], end:sh ? WA_B : WA_W,
     n:sh ? "سجّلوا الخطبة أو الدرس مباشرة من جوالكم." : g.dep_name ? `نائب المنسق ${g.dep_name} يفعّل حسابه من «نائب منسق؟ فعّل حسابك».` : "" }); }
@@ -83,7 +83,7 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
   /* يختفي الطلب فور القرار، والتحديث من الخادم بعده في الخلفية */
   if (g) { g.comm = data?.comm || g.comm; g.status = ok ? "approved" : "rejected"; g.reason = ok ? g.reason : rsn; } S.pin = (S.pin || []).filter(x => x.id !== id); render();
   Promise.all([paLoad(), loadPortal(), sb.from("refs").select("*").eq("id", jlRef("coords")).maybeSingle().then(({ data }) => { if (data) { putRow("refs", data); derive(); } })]).then(() => { if ($("#drawer").hidden) render(); }, e => logErr("add42:decide", e));
-  if (ok && g) { toast(g.kind === "sheikh" ? "اعتُمد الحساب، أبلغ الشيخ" : "اعتُمد الحساب، أبلغ المنسق"); waOpen(g.phone, sgMsg(g)); }
+  if (ok && g) { toast(g.kind === "sheikh" ? "اعتُمد الحساب، أبلغ صاحبه" : "اعتُمد الحساب، أبلغ المنسق"); waOpen(g.phone, sgMsg(g)); }
   else { toast("رُفض الطلب، أرسل له السبب بالواتساب"); if (g) waOpen(g.phone, sgMsg(g)); } });
 hookOn("priorities", P0 => { const P = P0; const n = (S.psign || []).filter(g => g.status === "pending").length;
-  if (n && S.canWrite) P.push({ w:88, k:"gold", t:`${arCount(n, "طلب", { tail:"حساب", adj:"جديد" })} في بوابة إنجاز`, s:"منسق أو شيخ/خطيب بانتظار موافقتك", act:{ go:"portal", l:"مراجعة" } }); return P.sort((a, b) => b.w - a.w); }, "add42:_prio50s");
+  if (n && S.canWrite) P.push({ w:88, k:"gold", t:`${arCount(n, "طلب", { tail:"حساب", adj:"جديد" })} في بوابة إنجاز`, s:"منسق أو خطيب أو محاضر بانتظار موافقتك", act:{ go:"portal", l:"مراجعة" } }); return P.sort((a, b) => b.w - a.w); }, "add42:_prio50s");

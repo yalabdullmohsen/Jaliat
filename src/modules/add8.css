@@ -101,7 +101,7 @@ table tbody tr:hover{background:color-mix(in srgb,var(--primary-soft) 45%,transp
 .mw-c.now{border-top-color:var(--bad)!important}.mw-c.rest{border-top-color:var(--warn)!important}.mw-c.done{border-top-color:var(--ok)!important}
 .mw-i.bad{border-inline-start-color:var(--bad)!important}.mw-i.warn,.mw-i.gold{border-inline-start-color:var(--warn)!important}.mw-i.t1{border-inline-start-color:var(--t1)!important}
 .mw-ring{background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0)!important}
-.wq2.out .wq-d i{background:var(--oks);color:var(--ok)}.wq2.in .wq-d i{background:var(--t1s);color:var(--t1)}
+
 
 .tk.late{border-inline-start-color:var(--bad)!important}
 .upd-bar{position:fixed;inset-inline:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:300;background:var(--primary);color:var(--primary-ink);border:0;border-radius:var(--radius-md);padding:12px 16px;font:inherit;font-weight:600;box-shadow:0 6px 20px var(--pal-black-a15)}

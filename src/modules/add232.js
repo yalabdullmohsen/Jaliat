@@ -115,7 +115,7 @@ function p3Probable(ent){ const out = [];
     for (const [row, k] of S.khatibs) for (const role of ["pri", "bak"]) { const s = p3KhSlot(row + ":" + role); if (!s || mine.has(row + ":" + role) || !p3NameEq(s.name, nm)) continue;
       out.push({ t:`${s.name} (${role === "pri" ? "أساسي" : "احتياط"}) — ${k.mosque || "مسجد"}`, why:s.cid && ent.cid ? "اسم مشابه برقم مدني مختلف" : "اسم مشابه بلا رقم مدني للمطابقة", p3:["kh", row + ":" + role] }); }
     (S.E || []).filter(e => p3NameEq(e.lect, nm)).forEach(e => out.push({ t:`محاضر نشاط: ${e.lect} — ${e.mosName || ""}`, why:"المحاضر مسجل بالاسم فقط في النشاط", open:"act:" + e.id }));
-    (S.permits || []).filter(p => p3NameEq(p.data?.sheikh, nm)).forEach(p => out.push({ t:`شيخ تصريح ${p.no || ""}: ${p.data.sheikh}`, why:"الشيخ مسجل بالاسم فقط في التصريح", open:"permit:" + p.id })); }
+    (S.permits || []).filter(p => p3NameEq(p.data?.sheikh, nm)).forEach(p => out.push({ t:`محاضر تصريح ${p.no || ""}: ${p.data.sheikh}`, why:"المحاضر مسجل بالاسم فقط في التصريح", open:"permit:" + p.id })); }
   if (ent.kind === "co") (S.coords || []).forEach((c, i) => { if (i !== +ent.id && p3NameEq(c.name, ent.c.name)) out.push({ t:`${c.name} — ${c.comm || ""}`, why:c.comm === ent.c.comm ? "اسم مشابه في الجالية نفسها" : "اسم مشابه في جالية أخرى", p3:["co", i] }); });
   return out.slice(0, 40); }
 

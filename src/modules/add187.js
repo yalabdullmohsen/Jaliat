@@ -10,16 +10,16 @@ const puCan = () => !!S.me;
 const PU_LB = { name:"الاسم", phone:"الهاتف", civil:"الرقم المدني", iban:"الآيبان" };
 const PU_ST = { approved:["ok", "معتمد"], rejected:["bad", "مرفوض"], cancelled:["", "ألغاه صاحبه"] };
 function puBody(){ const L = S.pupd || [];
-  if (!L.length) return `<div class="empty">لا توجد طلبات تحديث بيانات. يقدّمها الشيخ أو الخطيب من «حسابي» في البوابة.</div>`;
+  if (!L.length) return `<div class="empty">لا توجد طلبات تحديث بيانات. يقدّمها الخطيب أو المحاضر من «حسابي» في البوابة.</div>`;
   return `<div class="pv-list">${L.map(q => { const o = q.old || {}, n = q.new || {}, pend = q.status === "pending", st = PU_ST[q.status] || ["", q.status];
-    return `<div class="pv-r pv-sg${pend ? " pv-new" : ""}"><div class="pv-n"><b>${esc(q.name)} <span class="chip ok">${q.khatib ? "خطيب" : "شيخ"}</span></b>
+    return `<div class="pv-r pv-sg${pend ? " pv-new" : ""}"><div class="pv-n"><b>${esc(q.name)} <span class="chip ok">${q.khatib ? "خطيب" : "محاضر"}</span></b>
       <span>${esc(q.comm || "")} · <span dir="ltr">${esc(q.phone || "")}</span> · مدني <span dir="ltr">${esc(q.civil || "")}</span></span>
       ${Object.keys(n).map(k => `<span><b>${PU_LB[k] || esc(k)}:</b> <span dir="${k === "name" ? "auto" : "ltr"}" class="s">${esc(o[k] || "—")}</span> ← <b dir="${k === "name" ? "auto" : "ltr"}">${esc(n[k])}</b></span>`).join("")}
       ${q.reason ? `<span class="s">سبب الرفض: ${esc(q.reason)}</span>` : ""}<span class="s">${fmt(String(q.at).slice(0, 10))}</span>
       ${pend && puCan() ? `<div class="pv-dec"><input class="f" id="pu-r-${q.id}" placeholder="سبب الرفض (عند الرفض)"></div><div id="pu-p-${q.id}"></div>` : apDone("profile", q.id) + pfMark("profile", q.id)}</div>
       ${pend ? (puCan() ? `<div class="pv-b pv-bv"><button type="button" class="btn btn-primary" data-puok="${q.id}">موافقة وتطبيق</button><button type="button" class="btn btn-ghost bad-t" data-puno="${q.id}">رفض</button></div>` : `<span class="chip warn">بانتظار الموافقة</span>`)
         : `<span class="chip ${st[0]}">${st[1]}</span>`}</div>`; }).join("")}</div>`; }
-const puMsg = (q, ok, rsn) => waMsg({ t:"تحديث البيانات", who:waTo(q.new?.name || q.name, true), s:ok ? "تم تحديث بياناتكم في بوابة إنجاز." : "لم يُعتمد طلب تحديث بياناتكم في بوابة إنجاز.", d:[["السبب", ok ? "" : rsn]], n:ok ? "" : "يمكنكم تعديل الطلب وإرساله من جديد." });
+const puMsg = (q, ok, rsn) => waMsg({ t:"تحديث البيانات", who:waTo(q.new?.name || q.name), s:ok ? "تم تحديث بياناتكم في بوابة إنجاز." : "لم يُعتمد طلب تحديث بياناتكم في بوابة إنجاز.", d:[["السبب", ok ? "" : rsn]], n:ok ? "" : "يمكنكم تعديل الطلب وإرساله من جديد." });
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-puok],[data-puno]"); if (!t) return;
   const id = t.dataset.puok || t.dataset.puno, ok = !!t.dataset.puok, q = (S.pupd || []).find(x => x.id === id), rsn = $("#pu-r-" + id)?.value.trim() || "";
   if (!ok && !rsn) { $("#pu-r-" + id)?.focus(); return toast("اكتب سبب الرفض أولًا"); }
@@ -30,4 +30,4 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
   toast(ok ? "اعتُمد التحديث وطُبّق، أبلغ صاحبه" : "رُفض الطلب، أبلغ صاحبه");
   if (q) waOpen(ok ? (q.new?.phone || q.phone) : q.phone, puMsg(q, ok, rsn)); });
 hookOn("priorities", P0 => { const P = P0; const n = (S.pupd || []).filter(q => q.status === "pending").length;
-  if (n && puCan()) P.push({ w:87, k:"gold", t:`${arCount(n, "طلب", { tail:"تحديث بيانات" })} في بوابة إنجاز`, s:"شيخ أو خطيب بانتظار موافقتك", act:{ go:"portal", l:"مراجعة" } }); return P.sort((a, b) => b.w - a.w); }, "add187:_prio187");
+  if (n && puCan()) P.push({ w:87, k:"gold", t:`${arCount(n, "طلب", { tail:"تحديث بيانات" })} في بوابة إنجاز`, s:"خطيب أو محاضر بانتظار موافقتك", act:{ go:"portal", l:"مراجعة" } }); return P.sort((a, b) => b.w - a.w); }, "add187:_prio187");

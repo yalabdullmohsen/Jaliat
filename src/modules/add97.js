@@ -36,7 +36,7 @@ hookOn("palAll", A0 => { const A = A0, E = S.E || [];
   for (const w of (S.wq || []).filter(w => !wSeen.has(w.id)).slice(0, 2500))
     A.push({ g:"كتب وثيقة", t:`${w.no || ""} ${w.subj || ""}`.trim(), s:["كتاب وثيقة", wqDirLabel(wqDir(w)), fmt(wqDate(w))].filter(Boolean).join(" · "), ic:"i-doc", run:() => { go("watheqa"); wqForm(w.id); }, txt:[w.no, w.subj, w.to_whom, w.sender].join(" "), ids:[w.no, w.id] });
   const lect = new Map(); E.forEach(e => (e.names || []).forEach(n => { const k = nkey(n); if (!lect.has(k)) lect.set(k, { n, c:0 }); lect.get(k).c++; }));
-  for (const { n, c } of lect.values()) A.push({ g:"المشايخ والمحاضرون", t:n, s:`محاضر · ${arCount(c, "نشاط")}`, ic:"i-people", run:() => typeof lectForm === "function" ? lectForm(n) : (Object.assign(S.f, F0({ q:n })), go("acts")), txt:n });
+  for (const { n, c } of lect.values()) A.push({ g:"المحاضرون", t:n, s:`محاضر · ${arCount(c, "نشاط")}`, ic:"i-people", run:() => typeof lectForm === "function" ? lectForm(n) : (Object.assign(S.f, F0({ q:n })), go("acts")), txt:n });
   for (const a of S.pacc || []) A.push({ g:"حسابات البوابة", t:a.name || "حساب", s:["حساب بوابة", a.role, a.comm].filter(Boolean).join(" · "), ic:"i-badge", run:() => { S.f.pvt = "accs"; go("portal"); }, txt:[a.name, a.comm, a.phone].join(" "), ids:[a.civil, a.phone].map(sDigits).filter(v => v.length >= 7) });
   for (const g of S.psign || []) A.push({ g:"طلبات حسابات البوابة", t:g.name || "طلب حساب", s:["طلب حساب", g.status === "pending" ? "بانتظار القرار" : g.status, g.comm].filter(Boolean).join(" · "), ic:"i-badge", run:() => { S.f.pvt = "sign"; go("portal"); }, txt:[g.name, g.comm, g.dep_name].join(" "), ids:[g.civil, g.phone, g.dep_civil, g.dep_phone].map(sDigits).filter(v => v.length >= 7) });
   return A; }, "add97:_palAll97");
@@ -82,7 +82,7 @@ document.addEventListener("click", ev => { const b = ev.target.closest("[data-pa
 document.addEventListener("keydown", ev => { if (!PAL.open || ev.key !== "Enter" || ev.isComposing) return; const inp = $("#pal-q"); if (inp && inp.value !== (PAL.q ?? "")) { clearTimeout(palT); PAL.items = palSearch(inp.value); PAL.q = inp.value; PAL.sel = 0; } }, true);
 /* حسابات البوابة وطلباتها تُحمَّل عند أول فتح للبحث (دوال القاعدة تتحقق من الصلاحية) */
 const _openPal97 = openPal;
-openPal = function(){ _openPal97(); if (S.canWrite && !S.pacc && typeof paLoad === "function") paLoad().then(() => { const inp = $("#pal-q"); if (PAL.open && inp?.value) palRender(inp.value); }).catch(e => console.warn("paLoad", e)); const inp = $("#pal-q"); if (inp) inp.placeholder = "ابحث عن جالية، منسق، شيخ، مسجد، نشاط، رقم موافقة أو تصريح، كتاب وثيقة، هاتف أو رقم مدني…"; };
+openPal = function(){ _openPal97(); if (S.canWrite && !S.pacc && typeof paLoad === "function") paLoad().then(() => { const inp = $("#pal-q"); if (PAL.open && inp?.value) palRender(inp.value); }).catch(e => console.warn("paLoad", e)); const inp = $("#pal-q"); if (inp) inp.placeholder = "ابحث عن جالية، منسق، محاضر، مسجد، نشاط، رقم موافقة أو تصريح، كتاب وثيقة، هاتف أو رقم مدني…"; };
 /* زر البحث في الترويسة اسمه واضح */
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender97) */
 hookOn("afterRender:chain", function(v){ const f = $("#finder"); if (f && !f.dataset.j7) { f.dataset.j7 = "1"; f.title = "ابحث في كل شيء (Ctrl+K)"; f.setAttribute("aria-label", "ابحث في كل شيء"); } }, "add97:ar1");

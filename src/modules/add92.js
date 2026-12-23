@@ -13,7 +13,7 @@ function personActsBase(o){
       <span class="chip${ap?.k === "ok" ? " ok" : ap?.k === "no" ? " bad" : ""}">${ap?.k === "ok" ? "تمت الموافقة" : ap?.k === "no" ? "لم تتم الموافقة" : esc(ap?.label || "بانتظار الموافقة")}</span>
       <span class="chip${p ? " ok" : " gold"}">${p ? `تصريح <bdi dir="ltr">${esc(p.no || "")}</bdi>` : "بلا تصريح"}</span></span>${typeChip(e.type)}</button>`; };
   const sec = (k, t) => G[k].length ? `<h4 class="pa-h">${t} <span class="chip">${G[k].length}</span></h4><div class="pa-l">${G[k].map(row).join("")}</div>` : "";
-  openDrawer(`نشاطات ${o.name || ""}`, `<div class="check"><b>${esc(o.name || "")}</b><span>${sh ? "شيخ / خطيب" : o.role === "نائب" ? "نائب منسق" : "منسق"}${o.comm ? " · " + esc(o.comm) : ""} · ${arCount(L.length, "نشاط")}. هي نفسها صفحة «أنشطتي» التي يراها في بوابته.</span></div>`
+  openDrawer(`نشاطات ${o.name || ""}`, `<div class="check"><b>${esc(o.name || "")}</b><span>${esc(sh ? paLect(o.name, o.civil) : o.role === "نائب" ? "نائب منسق" : "منسق")}${o.comm ? " · " + esc(o.comm) : ""} · ${arCount(L.length, "نشاط")}. هي نفسها صفحة «أنشطتي» التي يراها في بوابته.</span></div>`
     + (L.length ? sec("now", "الجارية") + sec("next", "القادمة") + sec("past", "السابقة") : `<div class="empty">لا توجد أنشطة مسجّلة ${sh ? "باسمه" : "لجاليته"} حتى الآن.</div>`),
     `<button class="btn btn-ghost" data-close>إغلاق</button>`);
 }

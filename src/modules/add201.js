@@ -58,7 +58,7 @@ const actFillSweep = (() => { const tried = new Set();
       if (need.time && a.time && slot(a.time)) p.time = a.time;
       if (need.days && (a.daily || (a.days || []).length)) { p.days = a.days || []; if (a.daily) p.daily = true; }
       if (!Object.keys(p).length) continue;
-      const done = Object.keys(p).filter(k => k !== "gov" && k !== "daily").map(k => ({ lect:"الشيخ", mosque:"المسجد", time:"الوقت", days:"الأيام" })[k]).join("، ");
+      const done = Object.keys(p).filter(k => k !== "gov" && k !== "daily").map(k => ({ lect:"المحاضر", mosque:"المسجد", time:"الوقت", days:"الأيام" })[k]).join("، ");
       if (!ACT_FILL_Q.has(e.id)) { ACT_FILL_Q.set(e.id, { id:e.id, p, done, no:src.no, wq:src.id, att:!!src.att_text }); n++; } }
     if (n && S.view === "watheqa" && $("#drawer").hidden) render(); };
 })();

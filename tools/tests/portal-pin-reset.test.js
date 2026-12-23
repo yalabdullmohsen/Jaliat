@@ -15,7 +15,7 @@ test("الصندوق: طلب «نسيت الرقم السري» يفتح ناف�
   const x = { k:"pin", id:"r1", aid:"a1", at:"2026-11-30T08:00:00Z", comm:"جالية تجريبية", who:"اسم تجريبي", pk:"p1", sum:{ role:"شيخ", ready:true } };
   assert.equal(PIN.KIND.pin, "نسيت الرقم السري");
   assert.deepEqual(PIN.link(x), { pinset:"a1" });
-  assert.match(PIN.what(x), /شيخ\/خطيب/);
+  assert.match(PIN.what(x), /خطيب أو محاضر/);
   assert.equal(PIN.rank([x], "2026-12-01")[0].k, "pin");
   assert.match(SRC, /L\.pinset\) paPinOpen\(L\.pinset, x\.who\)/);
   assert.match(SRC, /"portal_pin"\]/, "تحديث حي عند الطلب الجديد");

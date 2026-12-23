@@ -183,7 +183,7 @@ tbody td{border-bottom:1px solid var(--line-2)}
 .wqk-r{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:center;text-align:start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer;font:inherit;color:inherit}
 .wqk-r .chip{grid-row:span 2}.wqk-r b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wqk-seg{overflow-x:auto;flex-wrap:nowrap;max-width:100%}.wqk-seg button{white-space:nowrap}
-.wq-d.k-ok i{background:var(--oks)!important;color:var(--ok)!important}.wq-d.k-bad i{background:var(--bads)!important;color:var(--bad)!important}
+
 .wqk-r bdi{white-space:nowrap}
 [data-go="decisions"],[data-go="recs"],[data-vsnew],#nav [data-nav="decisions"],#nav [data-nav="recs"],#nav [data-nav="visits"]{display:none!important}
 /* v59 OneDrive save */
@@ -219,15 +219,7 @@ tbody td{border-bottom:1px solid var(--line-2)}
 .gd-i ol{margin:0;padding:4px 36px 4px 16px;display:grid;gap:10px}.gd-i li b{display:block;font-size:var(--fs-md)}.gd-i li span{font-size:13.5px;line-height:1.9;color:var(--ink)}
 .gd-a{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px}
 /* v63 permit from letter */
-.pr-ai{border:1.5px dashed var(--gold);background:var(--gold-soft);border-radius:14px;padding:12px 14px;margin-bottom:14px;display:grid;gap:10px}
-.pr-ai.drag{background:var(--primary-soft);border-color:var(--primary)}
-.pr-h b{display:block;font-size:14.5px}.pr-h span{font-size:12.5px;color:var(--muted);line-height:1.8}
-.pr-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pr-row select{flex:1;min-width:200px}.pr-up{cursor:pointer}
-.pr-st{font-size:var(--fs-sm);line-height:1.9;padding:8px 10px;border-radius:10px;background:var(--surface)}.pr-st.ok{color:var(--ok)}.pr-st.warn{color:var(--warn)}.pr-st.bad{color:var(--bad)}
-.pr-st .spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:odxs 1s linear infinite;vertical-align:middle}
-.pr-items{display:grid;gap:6px}.pr-i{display:grid;text-align:start;gap:2px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font:inherit;color:inherit;cursor:pointer}.pr-i.on{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-soft)}.pr-i span{font-size:var(--fs-xs);color:var(--muted)}
 .f.pr-filled{background:var(--oks)!important;transition:background 1.5s}
-.pr-go{box-shadow:0 0 0 4px var(--gold-soft);animation:prg 1.4s ease 2}@keyframes prg{50%{box-shadow:0 0 0 8px var(--gold-soft)}}
 .pd-days{display:flex;flex-wrap:wrap;gap:6px}.pd-d{padding:7px 12px;border-radius:var(--radius-pill);border:1px solid var(--line);background:var(--surface);font:inherit;font-size:var(--fs-sm);color:var(--ink);cursor:pointer}.pd-d.on{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
 /* name stamp: a rectangle under the signature, not a small circle */
 

@@ -1,8 +1,8 @@
-/* add450 (23/12/2026، أمر يوسف): «المطلوب منك الآن» في وثيقة يقول كل شيء عن الكتاب: المطلوب بالضبط، ومتى طُلب ومتى وصل الرد،
-   وماذا طلبنا، وماذا ردّوا، وهل الإجراءات سليمة، وما بقي، وما المقترح. الحكم من نص الكتابين والأنشطة المسجّلة، ولا يغيّر شيئًا وحده. */
+/* add450 (23/12/2026، أمر يوسف): «المطلوب منك الآن» في وثيقة: دروس الكتاب وحالة كل درس، والمطلوب بزر واحد، والتواريخ في سطر.
+   شروط الرد وما يحتاج مراجعة في «التفاصيل» (v692: حُذفت الأيقونات والشرح المكرر). الحكم من نص الكتابين والأنشطة المسجّلة، ولا يغيّر شيئًا وحده. */
 /*WC>*/
 const WC = {
-  KIND:{ add:["إضافة محاضر", "users"], renew:["تجديد دروس", "refresh"], hall:["حجز قاعة", "hall"], lect:["محاضرة", "mic"], lesson:["درس جديد", "book"], other:["كتاب", "mail"] },
+  KIND:{ add:"إضافة محاضر", renew:"تجديد دروس", hall:"حجز قاعة", lect:"محاضرة", lesson:"درس جديد", other:"كتاب" },
   norm:s => String(s || "").replace(/[\u200e\u200f\u2066-\u2069]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ـ/g, "").replace(/\s+/g, " ").trim(),
   tok:s => [...new Set(WC.norm(s).replace(/(^|\s)(عبد|ابو)\s+/g, "$1$2").split(/[^\u0621-\u064A]+/).filter(x => x.length > 1 && !["مسجد", "الشيخ", "حافظ", "بن"].includes(x)))],
   kind(subj) { const s = WC.norm(subj); return /اضافه\s+(?:ال)?(?:محاضر|شيخ)/.test(s) ? "add" : /تجديد/.test(s) ? "renew" : /قاعه|مسرح/.test(s) ? "hall" : /محاضره|محاضرات/.test(s) ? "lect" : /درس|دروس/.test(s) ? "lesson" : "other"; },
@@ -47,36 +47,36 @@ function wqCase(w){ const p = wqParent(w), inn = { no:w.no, subj:w.subj, body:w.
 
 /* إضافة محاضر لدرس قائم: لا نشاط جديد ولا تصريح ثانٍ؛ يُحدَّث الدرس ثم تصريحه نفسه */
 function wqCaseTodo(L){ return L.flatMap(t => { let C; try { C = t.c = wqCase(t.w); } catch (e) { logErr("add450", e); return [t]; } const reg = wqRegNo(t.w), n = C.neu.join(" و");
-  if (t.k === 0) { t.ask = C.k === "add" && C.target ? `سجّل الموافقة وأضف الشيخ ${n} إلى الدرس رقم ${C.target.n}` : C.bad.length ? `سجّل الموافقة، ولا تصدر تصريح ${C.bad.length === 1 ? "الدرس المخالف" : "الدروس المخالفة"} قبل حسم الوقت` : "سجّل الموافقة ليبدأ إصدار التصاريح"; return [t]; }
+  if (t.k === 0) { t.ask = C.k === "add" && C.target ? `سجّل الموافقة وأضف المحاضر ${n} إلى الدرس رقم ${C.target.n}` : C.bad.length ? `سجّل الموافقة، ولا تصدر تصريح ${C.bad.length === 1 ? "الدرس المخالف" : "الدروس المخالفة"} قبل حسم الوقت` : "سجّل الموافقة ليبدأ إصدار التصاريح"; return [t]; }
   if (C.k === "add" && C.target && reg) { if (!C.permit || C.fresh) { if (t.k === 1 && C.fresh) { t.k = 2; t.step = "٣ إرسال التصريح للمنسق"; t.btn = `<button class="btn btn-ok" type="button" data-permit="${esc(C.permit.id)}">أرسله للمنسق</button>`; if (plvOf(C.permit)) return []; } t.ask = t.k === 2 ? "أرسل التصريح المحدّث للمنسق" : "أصدر تصريح الدرس بأسماء المحاضرين كلهم"; return [t]; }
-    t.k = 1; t.step = "تحديث التصريح"; t.ask = `أضف اسم الشيخ ${n} إلى التصريح ${C.permit.no}`; t.btn = S.admin ? `<button class="btn btn-primary" type="button" data-pedit="${esc(C.permit.id)}">حدّث التصريح</button>` : `<span class="s">تعديل التصريح لرئيس القسم</span>`; return [t]; }
-  /* درس يخالف شرط الرد لا يدخل في الإصدار الجماعي: يُصدر السليم وحده، ثم يبقى حسم المخالف */
-  if (t.k === 1 && C.badIds.length) { const good = pWqItems(t.w).map(x => x.e?.id).filter(x => x && !C.badIds.includes(x)); t.ask = good.length ? "أصدر تصريح الدرس السليم وحده" : "احسم وقت الدرس مع المنسق قبل إصدار تصريحه"; t.btn = good.length ? canPermit() ? `<button class="btn btn-primary" type="button" data-wcp="${esc(good[0])}">أصدر التصريح</button>` : t.btn : `<button class="btn" type="button" data-wq="${esc(t.w.id)}">اقرأ الرد</button>`; return [t]; }
-  t.ask = t.k === 1 ? "أصدر التصريح لكل درس وافقت عليه الجهة" : t.k === 2 ? "أرسل التصريح للمنسق" : "أبلغ المنسق باعتذار الجهة وسببه"; return [t]; }); }
+    t.k = 1; t.step = "تحديث التصريح"; t.ask = `أضف المحاضر ${n} إلى التصريح ${C.permit.no}`; t.btn = S.admin ? `<button class="btn btn-primary" type="button" data-pedit="${esc(C.permit.id)}">حدّث التصريح</button>` : `<span class="s">تعديل التصريح لرئيس القسم</span>`; return [t]; }
+  /* درس يخالف شرط الرد لا يدخل في الإصدار: يُصدر السليم، ثم يُطلب من المنسق وقت آخر للمخالف برسالة جاهزة */
+  if (t.k === 1) { const all = pWqItems(t.w), ok = pReady(t.w), off = all.filter(x => !ok.includes(x));
+    if (ok.length || !off.length) { if (canPermit() && ok.length) t.btn = `<button class="btn btn-primary" type="button" data-pwball="${esc(t.w.id)}">${ok.length > 1 ? "أصدر التصاريح" : "أصدر التصريح"}</button>`; t.ask = ok.length > 1 ? `أصدر ${arCount(ok.length, "تصريح", { acc:1 })}` : ok.length ? `أصدر تصريح ${ok[0].row?.lect || ok[0].e?.lect || ok[0].a?.lect || "الدرس"}` : "أصدر التصريح"; return [t]; }
+    t.off = off; t.ask = `اطلب وقتًا آخر لدرس ${off.map(x => x.row?.lect || x.e?.lect).join(" و")}، ينتهي مع أذان العشاء`;
+    t.btn = `<button class="btn btn-primary" type="button" data-wcask="${esc(t.w.id)}">راسل المنسق</button><button class="btn" type="button" data-wqmk="${esc(t.w.id)}">تم الإبلاغ</button>`; return [t]; }
+  t.ask = t.k === 2 ? "أرسل التصريح للمنسق" : "أبلغ المنسق باعتذار الجهة"; return [t]; }); }
+/* رسالة المنسق عن درس وافقت عليه الجهة بشرط يخالف وقته */
+function wcAskWa(id){ const t = wqTodo().find(x => x.w.id === id), x = t?.off?.[0], r = x?.row || {}, cm = x?.e?.comm || wqComm(t?.w || {}) || "", c = coFor(cm).sort((a, b) => (a.role === "منسق" ? 0 : 1) - (b.role === "منسق" ? 0 : 1))[0]; if (!x) return; if (!c) return toast("لا يوجد منسق بهاتف لهذه الجالية");
+  waOpen(c.phone, waMsg({ t:"تعديل وقت درس", who:waTo(c.name), s:"وافقت إدارة المساجد على الدرس بشرط أن ينتهي مع أذان العشاء، ووقته الحالي بعد صلاة العشاء.", d:[["المحاضر", r.lect || x.e?.lect], ["المسجد", waMos(r.mosque || x.e?.mosName, r.area || x.e?.area)], ["الموعد الحالي", [r.day, r.time].filter(Boolean).join("، ")]], n:"نرجو تزويدنا بوقت آخر ينتهي قبل أذان العشاء، مثل بعد صلاة المغرب، لنكمل الإجراء." })); }
 
-function wcTip(t){ const C = t.c, r = C.rows[C.bad[0]]; if (t.k === 3) return "أبلغ المنسق بالسبب كما ورد في الرد، واسأله عن مسجد أو موعد بديل قبل كتابة طلب جديد.";
-  if (C.bad.length) return `أكمل الدروس السليمة الآن. وللدرس المخالف: اتفق مع ${r ? "الشيخ " + WC.people(r.lect).map(x => x.name).join(" و") : "المنسق"} على وقت ينتهي مع أذان العشاء، مثل بعد صلاة المغرب، ثم اكتب للجهة بالوقت الجديد.`;
-  if (C.k === "add") return C.target ? `لا تنشئ درسًا جديدًا ولا تصريحًا ثانيًا. يكفي تحديث الدرس رقم ${C.target.n}${C.permit ? ` والتصريح ${C.permit.no}، ويبقى الرقم والباركود نفسهما` : ""}.` : "افتح الكتاب وحدّد الدرس المقصود، ثم أضف المحاضر إليه.";
-  if (C.chk.some(x => x.s === "warn")) return "راجع الملاحظات أعلاه أولًا، ثم أكمل الخطوة."; return "الإجراءات سليمة، أكمل الخطوة الآن."; }
-const wcSteps = C => C.k === "add" ? ["تسجيل الموافقة وإضافة المحاضر", "تحديث التصريح", "إرساله للمنسق"] : ["تسجيل الموافقة", "إصدار التصاريح", "إرسالها للمنسق"];
 const wcAgo = t => t ? arAgo(t + ":00+03:00") : "";
-const wcAt = (t, d) => { const x = t || d; return x ? `${dayName(x.slice(0, 10))} ${fmt(x.slice(0, 10))}${WC.hour(t) ? "، " + WC.hour(t) : ""}` : "غير مسجّل"; }, dayName = d => DAYS[new Date(d + "T12:00:00").getDay()] || "";
-const WC_IC = { ok:["check", "سليم"], info:["bulb", "للعلم"], warn:["warn", "راجعه"], bad:["ban", "مخالف"] };
+const wcAt = (t, d) => { const x = t || d; return x ? `${fmt(x.slice(0, 10))}${WC.hour(t) ? "، " + WC.hour(t) : ""}` : "غير مسجّل"; };
+const WC_IC = { ok:"سليم", info:"للعلم", warn:"راجعه", bad:"مخالف" };
 /* فحص الإجراءات: في البطاقة وفي نافذة تسجيل الموافقة */
-const wcChecks = C => `<ul class="wc-k">${C.chk.map(x => `<li class="${esc(x.s)}">${ei(WC_IC[x.s][0])}<span><b>${esc(x.t)}</b>${x.n ? `<small>${esc(x.n)}</small>` : ""}</span><i>${esc(WC_IC[x.s][1])}</i></li>`).join("")}</ul>`;
-/* على الجوال تُفتح تفاصيل البطاقة الأولى وحدها، ويبقى ما فتحه الموظف أو طواه */
+const wcChecks = C => `<ul class="wc-k">${C.chk.map(x => `<li class="${esc(x.s)}"><span><b>${esc(x.t)}</b>${x.n ? `<small>${esc(x.n)}</small>` : ""}</span><i>${esc(WC_IC[x.s])}</i></li>`).join("")}</ul>`;
+/* «التفاصيل» مطوية، ويبقى ما فتحه الموظف */
 const WC_OPEN = new Map();
-function wqCaseCard(t, i){ const C = t.c, w = t.w, K = WC.KIND[C.k], id = esc(w.id), p = C.p, no = t.k === 3, worst = C.chk.some(x => x.s === "bad") ? "bad" : C.chk.some(x => x.s === "warn") ? "warn" : "ok", ago = wcAgo(C.t.back), dl = (a, b) => `<div><dt>${esc(a)}</dt><dd>` + b + `</dd></div>`;
-  const rows = C.rows.map((r, i) => `<li${C.bad.includes(i) ? ` class="bad"` : ""}><b>${esc(r.lect)}</b><span>${esc(["مسجد " + r.mosque, r.area].filter(Boolean).join("، "))}</span><span>${esc([r.day, r.time].filter(Boolean).join("، "))}</span></li>`).join("");
-  return `<article class="wc ${esc(worst)}"><header class="wc-h"><span class="wc-ic">${ei(K[1])}</span><div class="wc-t"><span class="wc-n"><b>${esc(K[0])}</b>${t.comm ? ` · ${esc(t.comm)}` : ""}</span><button type="button" class="lnk" data-wq="${id}">${esc(String(w.subj || "").replace(/^بشأن\s*:?\s*/, "").slice(0, 110))}</button></div></header>
-    <div class="wc-ask"><div><small>المطلوب منك</small><b>${esc(t.ask || t.step)}</b></div>` + t.btn + `</div>
-    <dl class="wc-w">` + dl("وقت الطلب", `${esc(wcAt(C.t.sent, p && wqDate(p)))} <bdi dir="ltr">${esc(p?.no || "")}</bdi>`) + dl("تاريخ الرد", `${esc(wcAt("", wqDate(w)))} <bdi dir="ltr">${esc(w.no || "")}</bdi>`) + (C.t.back ? dl("وصل إلينا", `${esc(wcAt(C.t.back))} <span class="wc-ago">${esc(ago)}</span>`) : "") + `</dl>
-    <details class="wc-d" data-wcd="${id}"${WC_OPEN.get(w.id) ?? (!i || innerWidth > 700 && i < 3) ? " open" : ""}><summary>التفاصيل وفحص الإجراءات</summary><div class="wc-g">
-      <section><h4>ماذا طلبنا</h4>` + (rows ? `<ol class="wc-r">` + rows + `</ol>` : `<p>${esc(String(p?.subj || w.subj || ""))}</p>`) + `</section>
-      <section><h4>بماذا ردّوا</h4><p><b class="${no ? "bad-t" : "ok-t"}">${no ? "اعتذار" : C.conds.length ? "موافقة بشروط" : "موافقة"}</b>${wqFrom(w) ? ` من ${esc(wqFrom(w))}` : ""}</p>${C.conds.length ? `<ul class="wc-c">${C.conds.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</section>
-      <section><h4>هل الإجراءات سليمة؟</h4>` + wcChecks(C) + `</section>
-      <section><h4>المتبقي</h4>${no ? `<ol class="wc-s"><li class="now">إبلاغ المنسق بالاعتذار</li></ol>` : `<ol class="wc-s">${wcSteps(C).map((x, i) => `<li class="${i < t.k ? "done" : i === t.k ? "now" : ""}">${esc(x)}</li>`).join("")}</ol>`}<div class="wc-p">${ei("bulb")}<span><b>المقترح</b>${esc(wcTip(t))}</span></div></section></div></details></article>`; }
-document.addEventListener("click", ev => { const b = ev.target.closest?.("[data-wcp]"); if (b) openLink("pact:" + b.dataset.wcp); });
+function wqCaseCard(t){ const C = t.c, w = t.w, id = esc(w.id), p = C.p, no = t.k === 3, note = C.chk.filter(x => x.s !== "ok"), who = String(t.comm || "").replace(/\s*\(\d[\d\s]*\)\s*$/, "").replace(/^.* - /, "");
+  const wcRowSt = (r, i) => { if (no) return ["", ""]; if (C.bad.includes(i)) return ["bad", "الوقت يخالف الرد"]; const P = C.k === "add" ? null : wqPermitsOf(w, wqActsOf(w)).find(x => pRowPermit(r, w, y => y.id === x.id)?.id === x.id); return P ? ["ok", `صدر ${P.no}`] : ["", t.k === 1 && C.k !== "add" ? "جاهز للإصدار" : ""]; };
+  const rows = C.rows.map((r, i) => { const [c, tx] = wcRowSt(r, i); return `<li class="${esc(c)}"><b>${esc(r.lect)}</b><span>${esc(["مسجد " + String(r.mosque).replace(/^مسجد\s+/, ""), r.area].filter(Boolean).join("، "))}</span><span>${esc([r.day, r.time].filter(Boolean).join("، "))}</span>${tx ? `<i><bdi>${esc(tx)}</bdi></i>` : ""}</li>`; }).join("");
+  const when = [["طُلب", wcAt(C.t.sent, p && wqDate(p))], ["الرد", wcAt("", wqDate(w))], C.t.back && ["وصل", `${wcAt(C.t.back)} (${wcAgo(C.t.back)})`]].filter(Boolean);
+  return `<article class="wc"><header class="wc-h"><b>${esc(WC.KIND[C.k])}</b>${who ? `<span>${esc(who)}</span>` : ""}<button type="button" class="lnk" data-wq="${id}"><bdi dir="ltr">${esc(p?.no || w.no || "")}</bdi></button></header>
+    ${rows ? `<ol class="wc-r">` + rows + `</ol>` : `<p class="wc-sj">${esc(String(w.subj || "").replace(/^بشأن\s*:?\s*/, "").slice(0, 110))}</p>`}
+    <div class="wc-ask"><b>${esc(t.ask || t.step)}</b><div>` + t.btn + `</div></div>
+    <p class="wc-w">${when.map(([k, v]) => `<span>${esc(k)} ${esc(v)}</span>`).join("")}</p>
+    ${C.conds.length || note.length ? `<details class="wc-d" data-wcd="${id}"${WC_OPEN.get(w.id) ? " open" : ""}><summary>التفاصيل${note.length ? ` (${note.length})` : ""}</summary>${C.conds.length ? `<h4>شروط الموافقة</h4><ul class="wc-c">${C.conds.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}${note.length ? `<h4>ملاحظات</h4>` : ""}` + (note.length ? wcChecks({ chk:note }) : "") + `</details>` : ""}</article>`; }
+document.addEventListener("click", ev => { const b = ev.target.closest?.("[data-wcask]"); if (b) wcAskWa(b.dataset.wcask); });
 document.addEventListener("toggle", ev => { const d = ev.target; if (d?.dataset?.wcd && d.isConnected) WC_OPEN.set(d.dataset.wcd, d.open); }, true);
 /* ساعة الإرسال في حركات الكتاب، وهي لا تُحمَّل مع القائمة: تُجلب مرة لما في الصندوق وحده */
 const WC_ASKED = new Set();

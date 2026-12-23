@@ -22,8 +22,6 @@ function prPraySync(){ const p = $("#p-pray")?.value, hm2 = PR_HM[p]; if (!hm2) 
 document.addEventListener("change", ev => { if (ev.target.id === "p-pray") prPraySync(); });
 /* issue: the permit shows the prayer period, e.g. «بعد صلاة المغرب» */
 
-/* the AI reading fills the prayer period too */
-if (typeof prFill === "function") { const _prFill64 = prFill; prFill = function(i){ _prFill64(i); const x = PR.items[i]; const p = prayerOf(x?.prayer) || prayerOf(x?.from); const s = $("#p-pray"); if (s && p) { s.value = p; s.classList.add("pr-filled"); prPraySync(); } }; }
 /* the signature & stamp on permits belong to the head of section: only he can change them (also enforced in the database) */
 const isHead = () => S.me?.username === "fayez";
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-passets],[data-pasave]"); if (!t || isHead()) return; ev.preventDefault(); ev.stopImmediatePropagation(); toast("التوقيع والختم يغيّرهما رئيس القسم فقط"); }, true);

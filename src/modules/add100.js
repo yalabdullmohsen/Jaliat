@@ -27,13 +27,13 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-pf
 function khLetter(id, fri){ const k = S.khatibs.get(id); if (!k) return; const name = (typeof fsCell === "function" ? fsCell(fri, id, k).name : k.pri) || k.pri || "";
   const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تكليف خطيب</title><style>body{font-family:system-ui,"Noto Naskh Arabic",sans-serif;max-width:720px;margin:40px auto;line-height:2;color:#111;padding:0 24px}h1{text-align:center;font-size:24px;margin:0 0 4px}.s{text-align:center;color:#555;margin:0 0 28px}table{width:100%;border-collapse:collapse;margin:16px 0}td{border:1px solid #bbb;padding:8px 12px}td:first-child{width:32%;background:#f6f3ea;font-weight:700}.f{margin-top:56px;display:flex;justify-content:space-between}.n{font-size:13px;color:#666;margin-top:24px}@media print{body{margin:0 auto}}<\/style></head><body>
     <h1>تكليف خطيب جمعة</h1><p class="s">قسم الجاليات ورعاية المهتدين وطلبة البعوث</p>
-    <p>الشيخ الفاضل / <b>${esc(name)}</b> حفظه الله</p><p>السلام عليكم ورحمة الله وبركاته، وبعد:</p>
+    <p>الأخ الفاضل / <b>${esc(name)}</b> حفظه الله</p><p>السلام عليكم ورحمة الله وبركاته، وبعد:</p>
     <p>نكلّفكم بإلقاء خطبة الجمعة بلغة الجالية في المسجد الموضّح أدناه، شاكرين تعاونكم.</p>
     <table><tr><td>المسجد</td><td>${esc(k.mosque || "")}</td></tr><tr><td>المنطقة</td><td>${esc([k.area, k.gov].filter(Boolean).join("، "))}</td></tr><tr><td>الجالية</td><td>${esc(k.comm || "")}</td></tr><tr><td>يوم الجمعة</td><td>${fmt(fri)}</td></tr>${k.bak ? `<tr><td>الخطيب الاحتياط</td><td>${esc(k.bak)}</td></tr>` : ""}</table>
     <p>نرجو إبلاغ القسم مبكرًا إن تعذّر الحضور ليُكلَّف الاحتياط.</p><div class="f"><span>رئيس القسم</span><span>التاريخ: ${fmt(TODAY)}</span></div>
     <p class="n">هذه وثيقة تكليف داخلية للتنظيم، وليست تصريحًا رسميًا.</p></body></html>`;
   const w = window.open("", "_blank"); if (!w) return toast("اسمح بالنوافذ المنبثقة لطباعة التكليف"); w.document.write(html); w.document.close(); w.focus(); setTimeout(() => w.print(), 300); }
-const khMsg = (k, fri, name) => waMsg({ t:"تكليف بخطبة الجمعة", who:waTo(name, true), s:"نكلّفكم بإلقاء خطبة الجمعة.", d:[["الجمعة", fmt(fri)], ["المسجد", waMos(k.mosque, k.area)], ["الجالية", commBase(k.comm)]], n:"نرجو التأكيد، وإبلاغنا مبكرًا إن تعذّر الحضور." });
+const khMsg = (k, fri, name) => waMsg({ t:"تكليف بخطبة الجمعة", who:waTo(name), s:"نكلّفكم بإلقاء خطبة الجمعة.", d:[["الجمعة", fmt(fri)], ["المسجد", waMos(k.mosque, k.area)], ["الجالية", commBase(k.comm)]], n:"نرجو التأكيد، وإبلاغنا مبكرًا إن تعذّر الحضور." });
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-khl],[data-khwa]"); if (!t) return; const id = t.dataset.khl || t.dataset.khwa, fri = t.dataset.fri, k = S.khatibs.get(id); if (!k) return;
   if (t.dataset.khl) return khLetter(id, fri); const name = fsCell(fri, id, k).name || k.pri; waOpen(k.pph, khMsg(k, fri, name)); });
 /* أزرار التكليف تُضاف لكل صف بعد الرسم (المعرّف من زر الاحتياط/التذكير أو التسجيل في الصف نفسه) */

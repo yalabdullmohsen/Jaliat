@@ -154,7 +154,7 @@ TITLES.rbuild = "منشئ التقارير";
 { const g = VGROUPS.find(x => x.title === "التقارير"); if (g && !g.tabs.some(t => t[0] === "rbuild")) g.tabs.push(["rbuild", "منشئ التقارير"]); }
 const RB_SRC = {
   acts:{ l:"الأنشطة", place:"المسجد", kind:"النوع", who:"المحاضر" },
-  permits:{ l:"التصاريح", place:"المسجد", kind:"اللغة", who:"الشيخ" },
+  permits:{ l:"التصاريح", place:"المسجد", kind:"اللغة", who:"المحاضر" },
   sermons:{ l:"خطب الجمعة", place:"المسجد", kind:"المحافظة", who:"الخطيب" },
   bookings:{ l:"حجوزات القاعات", place:"القاعة", kind:"نوع الفعالية", who:"" },
   tasks:{ l:"المهام", place:"", kind:"الأولوية", who:"الموظف" } };
@@ -181,7 +181,7 @@ function rbMap(src, x){
       cols:{ "الرقم":e.n ?? "", "الجالية":e.comm || "", "المسجد":e.mosName || "", "النوع":e.type || "", "المحاضر":e.lect || "", "من":e.start || "", "إلى":e.end || "", "الحالة":e.st || "" } }; }
   if (src === "permits") { const d = x.data || {}, st = typeof pStatus === "function" ? pStatus(x)[0] : (x.revoked ? "ملغى" : "ساري"), day = String(x.issued_at || "").slice(0, 10);
     return { id:x.id, d1:day, comm:d.comm || "", place:d.mosque || "", status:st, kind:d.lang || "", who:d.sheikh || "", link:"permit:" + x.id,
-      cols:{ "رقم التصريح":x.no || "", "الشيخ":d.sheikh || "", "الجالية":d.comm || "", "المسجد":d.mosque || "", "تاريخ الإصدار":day, "ساري حتى":x.until || "", "الحالة":st } }; }
+      cols:{ "رقم التصريح":x.no || "", "المحاضر":d.sheikh || "", "الجالية":d.comm || "", "المسجد":d.mosque || "", "تاريخ الإصدار":day, "ساري حتى":x.until || "", "الحالة":st } }; }
   if (src === "sermons") { const k = S.khatibs?.get(x.kh_id) || {}, st = (typeof WHO !== "undefined" && WHO[x.who]?.[0]) || x.who || "";
     const who = x.who === "pri" ? k.pri : x.who === "bak" ? k.bak : x.who === "other" ? "بديل" : "";
     return { id:x.id, d1:x.fri, comm:k.comm || k.label || "", place:k.mosque || "", status:st, kind:k.gov || "", who:who || "", link:x.kh_id ? "kh:" + x.kh_id : "",
@@ -231,7 +231,7 @@ function vRbuild(){
     ${sel("rb-grp", RB.grp, rbGrps(RB.src).map(g => [g, rbGrpLabel(RB.src, g)]), "التجميع حسب")}
     ${RB.src !== "tasks" ? sel("rb-comm", RB.comm, [["", "كل الجاليات"], ...rbComms().map(c => [c, c])], "الجالية") : ""}
     ${sel("rb-st", RB.st, [["", "كل الحالات"], ...rbStatuses().map(s => [s, s])], "الحالة")}
-    <label class="rb-f rb-fq"><span>بحث داخل السجلات</span><input class="f" id="rb-q" value="${esc(RB.q)}" placeholder="مسجد، شيخ، عنوان…" autocomplete="off"></label></div>
+    <label class="rb-f rb-fq"><span>بحث داخل السجلات</span><input class="f" id="rb-q" value="${esc(RB.q)}" placeholder="مسجد، محاضر، عنوان…" autocomplete="off"></label></div>
     <div class="rb-row rb-act"><span class="rb-per">${icon("i-cal")} الفترة: <b class="num">${fmt(P.from)}</b> إلى <b class="num">${fmt(P.to)}</b><span class="s">تُقارن بـ ${fmt(P.pfrom)} إلى ${fmt(P.pto)}</span></span>
       <button class="btn btn-primary" type="button" data-rbrun${RB.busy ? " disabled" : ""}>${icon("i-chart")} ${RB.busy ? "جارٍ الجلب الكامل…" : "إصدار التقرير"}</button>
       <button class="btn" type="button" data-rbsave${R ? "" : " disabled"}>${icon("i-note")} حفظ</button>

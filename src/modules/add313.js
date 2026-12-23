@@ -21,7 +21,7 @@ function wqLinkConf(w, p, ok){ if (!w || !p || !w.parent || String(w.parent) !==
 if (typeof module !== "undefined") module.exports = { wqLinkConf, WQL_MIN };
 /* الربط صالح للبناء عليه فقط إن كانت درجته عالية (أو أكّده موظف في جلسته). تستعملها wqParent/wqKids في add62 */
 function wqLinkOk(w, p){ const c = wqLinkConf(w, p, typeof S !== "undefined" && !!S.wqLinkOk && S.wqLinkOk.has(String(w?.id))); return !!c && !c.review; }
-function wqLinkChip(c){ return !c ? "" : c.review ? ` <span class="chip warn" title="${esc(c.label)}">بحاجة لمراجعة</span>` : ` <span class="chip ok" title="${esc(c.label)}">ربط موثوق</span>`; }
+function wqLinkChip(c){ return !c ? "" : c.review ? ` <span class="chip warn" title="${esc(c.label)}">بحاجة لمراجعة</span>` : ""; }
 
 if (typeof window !== "undefined") {
   S.wqLinkOk = S.wqLinkOk || new Set();

@@ -51,7 +51,7 @@ function inqCheck(items){
   }
   for (let i = 0; i < C.length; i++) for (let j = i + 1; j < C.length; j++) { const a = C[i], b = C[j]; if (!inqOv(a, b)) continue;
     const sm = a.ms.some(m => b.ms.some(n => n.id === m.id)), sl = a.names.length && b.names.length && sameLect(a.names, b.names);
-    if (sm && a.aud === b.aud) { /* JL-COURSE: صفوف الكتاب نفسه في المسجد والوقت نفسيهما دورة واحدة لعدة مشايخ، لا تعارض */ out[i].ok.push({ t:`دورة واحدة مع الصف ${j + 1}: المسجد والوقت نفساهما، تصريح واحد بكل المشايخ` }); out[j].ok.push({ t:`دورة واحدة مع الصف ${i + 1}: المسجد والوقت نفساهما، تصريح واحد بكل المشايخ` }); }
+    if (sm && a.aud === b.aud) { /* JL-COURSE: صفوف الكتاب نفسه في المسجد والوقت نفسيهما دورة واحدة لعدة مشايخ، لا تعارض */ out[i].ok.push({ t:`دورة واحدة مع الصف ${j + 1}: المسجد والوقت نفساهما، تصريح واحد بكل المحاضرين` }); out[j].ok.push({ t:`دورة واحدة مع الصف ${i + 1}: المسجد والوقت نفساهما، تصريح واحد بكل المحاضرين` }); }
     else if (sl && !sm) { out[i].bad.push({ t:`المحاضر نفسه في مسجدين بنفس الوقت (الصف ${j + 1})` }); out[j].bad.push({ t:`المحاضر نفسه في مسجدين بنفس الوقت (الصف ${i + 1})` }); } }
   return out;
 }
@@ -59,6 +59,8 @@ function inqCard(R){ const c = R.c, x = c.x, k = R.bad.length ? "bad" : R.warn.l
   const row = (z, cls) => `<li class="${cls}">${z.open ? `<button type="button" class="inq-lk" data-prio-open="${esc(z.open)}">${esc(z.t)}</button>` : esc(z.t)}</li>`;
   return `<div class="inq-c ${k}"><div class="inq-h"><span class="inq-ic">${ic}</span><div><b>${esc(x.sheikh || "—")}</b><span>${esc([x.mosque ? "مسجد " + x.mosque.replace(/^مسجد\s*/, "") : "", x.area, inqWhen(c)].filter(Boolean).join(" · "))}</span></div></div>
     <ul>${R.bad.map(z => row(z, "b")).join("")}${R.warn.map(z => row(z, "w")).join("")}${R.ok.map(z => row(z, "o")).join("")}${!R.bad.length && !R.warn.length && !R.ok.length ? `<li class="o">لا تعارض مع أي نشاط أو كتاب</li>` : ""}</ul></div>`; }
+const b64of = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = () => no(r.error); r.readAsDataURL(f); });
+async function prSmall(f){ if (!f.type.startsWith("image/") || f.size < 4e5 || typeof compressImg !== "function") return f; try { const { blob } = await compressImg(f, 1600, .78); return new File([blob], f.name, { type:"image/jpeg" }); } catch (_) { return f; } }
 function inqPaint(){ const o = $("#inq-out"); if (!o) return; const b = INQ.res.reduce((n, R) => n + (R.bad.length ? 1 : 0), 0), w = INQ.res.reduce((n, R) => n + (!R.bad.length && R.warn.length ? 1 : 0), 0);
   o.innerHTML = (INQ.name ? `<div class="inq-nm">${ei("doc")}<b>${esc(INQ.name)}</b></div>` : "") + (INQ.st ? `<div class="inq-st">${INQ.st}</div>` : "");
   if (INQ.res.length) o.innerHTML += `<div class="inq-sum ${b ? "bad" : w ? "warn" : "ok"}"><b>${b ? `${b} من ${INQ.res.length} فيها تعارض` : w ? `لا تعارض حقيقي، و${w} فيها تنبيه` : `سليم: لا تعارض في الـ${INQ.res.length}`}</b><span>${esc(INQ.name)}</span></div>` + INQ.res.map(inqCard).join(""); }
@@ -68,7 +70,7 @@ async function inqRun(bodies, name){ if (INQ.busy) return; INQ.busy = true; INQ.
     try { const R = await Promise.all(bodies.map(b => Promise.race([Promise.resolve({ data:null, error:{ message:"القراءة الآلية للمستندات موقوفة بقرار أمني (10/12/2026)؛ عبّئ الحقول يدويًا" } }) /* v242: كانت doc-read → Gemini */, new Promise((_, no) => setTimeout(() => no(new Error("تأخرت القراءة، أعد المحاولة")), 140000))])));
       for (const { data, error } of R) { if (error || data?.error) { let m = data?.error || ""; if (!m && error?.context?.json) { try { m = (await error.context.json())?.error || ""; } catch (_) { /* جسم الخطأ ليس JSON: تبقى الرسالة العامة */ } } throw new Error(m || error?.message || "تعذّرت القراءة"); } all.push(...(data.items || []).filter(x => x && (x.sheikh || x.mosque))); } }
     finally { clearInterval(tick); }
-    if (!all.length) { INQ.st = "لم أجد في الكتاب دروسًا (شيخ أو مسجد). جرّب صورة أوضح أو ألصق النص."; return; }
+    if (!all.length) { INQ.st = "لم أجد في الكتاب دروسًا (محاضر أو مسجد). جرّب صورة أوضح أو ألصق النص."; return; }
     INQ.st = ""; INQ.res = inqCheck(all);
   } catch (e) { INQ.st = "تعذّر الاستعلام: " + esc(String(e?.message || e).slice(0, 160)); }
   finally { INQ.busy = false; inqPaint(); } }

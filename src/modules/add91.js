@@ -19,7 +19,7 @@ actForm = function(id){ const r = _actForm91.apply(this, arguments);
   return r; };
 
 /* الحقول المطلوبة بأسمائها كما يراها المستخدم */
-const PI_REQ = [["p-sheikh", "اسم الشيخ"], ["p-mosque", "المسجد"], ["p-date", "تاريخ الدرس"]];
+const PI_REQ = [["p-sheikh", "اسم المحاضر"], ["p-mosque", "المسجد"], ["p-date", "تاريخ الدرس"]];
 const piMissing = () => PI_REQ.filter(([id]) => $("#" + id) && !$("#" + id).value.trim());
 const _permitIssue91 = permitIssue;
 permitIssue = async function(){
@@ -30,12 +30,14 @@ permitIssue = async function(){
   const G = !window.PBULK && typeof pGate === "function" ? pGate() : []; if (G.length > 1) return toast("دقّق قبل الإصدار: " + G.join("؛ "));
   return _permitIssue91.apply(this, arguments); };
 
-/* معاينة حيّة أعلى النموذج: سطر واحد بما سيُطبع، يتحدّث مع كل تعديل */
-function piPreview(){ const b = $("#drawer .drawer-b"); if (!b || S.form?.kind !== "permit") return; const v = id => $("#" + id)?.value.trim() || "";
-  const pray = $("#p-pray")?.selectedOptions?.[0]?.textContent || "", dur = $("#p-dur")?.selectedOptions?.[0]?.textContent || "";
-  const parts = [v("p-sheikh") || "؟ الشيخ", v("p-mosque") || "؟ المسجد", v("p-date") ? fmt(v("p-date")) : "؟ التاريخ", pray, dur && "المدة: " + dur].filter(Boolean);
-  let el = $("#pi-prev"); if (!el) { b.insertAdjacentHTML("afterbegin", `<div class="pi-prev" id="pi-prev" aria-live="polite"><b>سيصدر التصريح:</b> <span></span></div>`); el = $("#pi-prev"); }
-  el.querySelector("span").textContent = parts.join(" · "); el.classList.toggle("pi-bad", piMissing().length > 0); }
+/* v692: التصريح يُراجع في بطاقة واحدة، والحقول مطوية تحت «تعديل البيانات»: تُفتح وحدها إن نقص شيء أو خالف. وما يمنع الإصدار يُكتب بسببه ويُوقف الزر */
+function piPreview(){ const b = $("#drawer .drawer-b"); if (!b || S.form?.kind !== "permit" || S.form.edit) return; const v = id => $("#" + id)?.value.trim() || "", F = S.form, days = pdGet(), rep = v("p-rep") || "weekly", bk = F.book, co = coFor(S.byId.get(F.act)?.comm || $("#p-lang")?.value || "").find(c => c.role === "منسق")?.name || "";
+  if (!$("#pi-more")) { const box = document.createElement("details"); box.id = "pi-more"; box.innerHTML = "<summary>تعديل البيانات</summary>"; box.append(...b.childNodes); b.append(box); b.insertAdjacentHTML("afterbegin", `<div class="pi-prev" id="pi-prev" aria-live="polite"></div>`); }
+  const stop = [...piMissing().map(x => x[1] + " ناقص"), ...(v("p-date") ? pGate() : [])], when = [v("p-date") && pRepText(rep, days, v("p-date")), v("p-pray") === "clock" ? v("p-from") && `من ${t12(v("p-from"))}${v("p-to") ? " إلى " + t12(v("p-to")) : ""}` : PRAYERS.includes(v("p-pray")) ? v("p-pray") : ""].filter(Boolean).join("، ");
+  const rows = [["المحاضر", v("p-sheikh")], ["المسجد", v("p-mosque")], ["الموعد", when], ["المدة", v("p-date") && (rep === "once" ? fmt(v("p-date")) : `من ${fmt(v("p-date"))} إلى ${fmt(v("p-date2") || v("p-date"))}`)], ["الموافقة", bk?.no || pDocNo()], ["المنسق", co]].filter(r => r[1]);
+  $("#pi-prev").innerHTML = (rows.length > 1 ? `<dl>${rows.map(([k, x]) => `<div><dt>${esc(k)}</dt><dd>${k === "الموافقة" ? `<bdi dir="ltr">${esc(x)}</bdi>` : esc(x)}</dd></div>`).join("")}</dl>` : "") + (stop.length ? `<ul class="pi-no">${stop.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "");
+  const more = $("#pi-more"); if (stop.length && !more.dataset.seen) more.open = true; more.dataset.seen = "1"; const go = $("#drawer [data-pissue]"); if (go) go.disabled = stop.length > 0; }
+document.addEventListener("click", ev => { if (ev.target.closest("#drawer .pd-d,#drawer [data-pfill]")) setTimeout(piPreview, 0); });
 const _permitForm91 = permitForm;
 permitForm = function(p, g){ const r = _permitForm91.apply(this, arguments); setTimeout(piPreview, 0); setTimeout(piPreview, 400); return r; };
 document.addEventListener("input", ev => { if (ev.target.closest("#drawer") && S.form?.kind === "permit") { ev.target.closest(".fld")?.classList.remove("pi-err"); piPreview(); } });

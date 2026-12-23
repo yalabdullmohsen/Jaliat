@@ -26,14 +26,27 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-pe
 const pRenOf = x => { if (!x) return ""; const t = `${x.subj || ""} ${x.body0 ?? x.body ?? ""}`.replace(/[\u200e\u200f\u2066-\u2069]/g, ""); return pNo((t.match(RN443) || (/تجديد/.test(x.subj || "") && t.match(/كتابنا\s*(?:رقم|المرقم)?\s*\(?\s*(\d{4}\s*-\s*\d{4})/)) || [])[1]); };
 function pWqItems(w){ const par = wqParent(w), top = par || w, nos = new Set([w.no, par?.no, ...wqKids(top).map(k => k.no)].filter(Boolean)), ren = pRenOf(top);
   const forThis = p => nos.has(p.data?.book?.no) || [...nos].some(n => String(p.data?.note || "").includes(n));
+  const cutE = new Set([top, w].flatMap(x => pauCut(x)).map(x => x.act_id)), T = WC.kind(top.subj) !== "add" && [top, w].map(x => ({ x, R:wtRead(x)?.rows || [] })).find(t => t.R.length);
+  /* v692: جدول الكتاب هو المرجع صفًا صفًا: ما له تصريح ساري يُترك ولو كان على نشاط آخر، وما لم يُسجَّل نشاطه يصدر من صفه */
+  if (T) { const live = S.E.filter(e => !["ملغى", "مكتمل"].includes(e.status)), near = live.filter(e => nos.has(e.doc) || (ren && e.doc === ren)), own = wqRowActs(T.x);
+    /* قرار الصف نفسه في قاعدة البيانات يغلب: المستثنى لا يصدر، وما صدر لا يُعاد */
+    const dec = i => (PAU.L || []).find(x => [top.id, w.id].includes(x.letter_id) && x.detail?.row === i + 1), skip = i => { const x = dec(i); return !!x && (x.state === "excluded" || (x.state === "issued" && S.permits.some(p => !p.revoked && (p.id === x.permit_id || (x.act_id && p.act_id === x.act_id))))); };
+    return T.R.flatMap((row, i) => { if (skip(i) || pRowPermit(row, w, forThis)) return []; const hit = WC.match(row, near.map(pMini), DAYS) || WC.match(row, live.filter(e => WC.norm(e.time) === WC.norm(row.time) && WC.days(row.day, DAYS).some(d => e.daily || (e.days || []).includes(d))).map(pMini), DAYS), e = hit && S.byId.get(hit.id); return e && cutE.has(e.id) ? [] : [e ? { e, row, top } : { a:own[i], row, w:T.x }]; }); }
   const allE = S.E.filter(e => (nos.has(e.doc) || (ren && e.doc === ren)) && !["ملغى", "مكتمل"].includes(e.status));
-  if (allE.length) { const has = new Set(S.permits.filter(p => !p.revoked && p.act_id && (!ren || forThis(p))).map(p => p.act_id)); const cut = new Set([top, w].flatMap(x => pauCut(x)).map(x => x.act_id)); return allE.filter(e => !has.has(e.id) && !cut.has(e.id)).map(e => ({ e, top:ren ? top : null })); }
+  if (allE.length) { const has = new Set(S.permits.filter(p => !p.revoked && p.act_id && (!ren || forThis(p))).map(p => p.act_id)); return allE.filter(e => !has.has(e.id) && !cutE.has(e.id)).map(e => ({ e, top:ren ? top : null })); }
   const out = []; for (const x of [par, w].filter(Boolean)) { let P = null; try { P = wqPlan(x); } catch (e) { logErr("add65:22", e); } for (const a of (P?.acts || [])) out.push({ a, w:x }); }
   return out.filter(it => !S.permits.some(p => !p.revoked && p.data?.sheikh === (it.a.lect || "").split(" / ")[0] && (forThis(p) || String(p.data?.note || "").includes("كتاب " + it.w.no)))); }
-async function pBulk(wid){ const w = wqById(wid); if (!w) return; const items = pWqItems(w); if (!items.length) return toast("كل أنشطة هذا الكتاب صدرت لها تصاريح");
-  closeDrawer(); const rows = [], fail = []; window.PBULK = rows;
+/* تصريح ساري لدرس في الكتاب: المحاضر والمسجد واليوم والوقت، وصدر بهذا الكتاب أو يغطي مدته (فرق شهر ونصف مقبول) */
+function pRowPermit(r, w, forThis){ const d = WC.days(r.day, DAYS), need = addDays(addMonths(wqDate(w) || TODAY, 6), -45), t = WC.norm(r.time);
+  return S.permits.find(p => { const q = p.data || {}; if (p.revoked || (p.until || "") < TODAY || !(forThis?.(p) || p.until >= need)) return false; if (d.length && q.days?.length && !d.some(x => q.days.includes(x))) return false;
+    if (t && (q.prayer || q.time) && !WC.norm(`${q.time} ${q.prayer}`).includes(t)) return false; return WC.sub(String(q.mosque || "").split("،")[0], r.mosque) && WC.people(r.lect).some(x => String(q.sheikh || "").split(/\s*\/\s*|\s+و\s+/).some(n => WC.same(n, x.name))); }) || null; }
+/* ما يصدر الآن: لا يدخل فيه درس يخالف وقته شرط الرد */
+const pReady = w => pWqItems(w).filter(it => !pIshaBad(w, it.row?.time || it.e?.time || it.a?.time));
+function pItemForm(it){ if (it.e && !it.top) return permitForm({ act_id:it.e.id }); permitForm({}); if (it.e) return pUse(it.e, it.top, it.row); pFind(it.w.no); $("#p-act-pick")?.remove(); pFillPlan(it.a, it.w); }
+async function pBulk(wid){ const w = wqById(wid); if (!w) return; const items = pReady(w); if (!items.length) return toast(pWqItems(w).length ? "الباقي في هذا الكتاب وقته يخالف شرط الرد، اتفق مع المنسق على وقت آخر أولًا" : "كل أنشطة هذا الكتاب صدرت لها تصاريح");
+  closeDrawer(); if (items.length === 1) return setTimeout(() => pItemForm(items[0]), 60); const rows = [], fail = []; window.PBULK = rows;
   try { for (let i = 0; i < items.length; i++) { const it = items[i]; toast(`يصدر التصريح ${i + 1} من ${items.length}…`);
-      if (it.e && it.top) { permitForm({}); pFind(it.top.no); $("#p-act-pick")?.remove(); pFill(it.e); } else if (it.e) permitForm({ act_id:it.e.id }); else { permitForm({}); pFillPlan(it.a, it.w); }
+      pItemForm(it);
       await new Promise(r => setTimeout(r, 40)); const n = rows.length; try { await permitIssue(); } catch (e) { logErr("add65:28", e); } if (rows.length === n) fail.push(it); } }
   finally { window.PBULK = null; }
   closeDrawer(); render();
@@ -62,12 +75,12 @@ if (typeof GUIDES === "object" && GUIDES.permits && typeof TOURS === "object") {
   GUIDES.permits.s.push(
     { t:"الإصدار التلقائي من وثيقة", x:"الموافقة الصريحة المكتملة تصل مع المزامنة فيصدر تصريحها وحده، ويظهر للمنسق في البوابة مع ملف PDF. الدروس حتى ستة أشهر، والموافقة الجزئية لكل درس وافقت عليه الجهة، والمستثنى يظهر وحده بسببه ونصه والمطلوب، والمشروطة بشروطها على التصريح. الناقص أو الملتبس أو المتعارض لا يصدر، ويظهر سببه في «التصاريح التلقائية من وثيقة» أعلى الصفحة للمخوّل." },
     { sel:"[data-permit]", t:"افتح أي تصريح صادر", x:"من القائمة افتح التصريح: <b>طباعة / PDF</b>، <b>إرسال PDF واتساب</b>، <b>تعديل التصريح</b> (يبقى الرقم والباركود نفسهما)، أو <b>إلغاء التصريح</b>.", none:"افتح أي تصريح صادر: طباعة، إرسال PDF واتساب، تعديل التصريح، أو إلغاؤه." },
-    { go:"watheqa", sel:".wq-i", t:"كتاب فيه أكثر من مسجد أو شيخ", x:"افتح كتاب الموافقة من وثيقة، وتجد في أسفله <b>«إصدار تصريح»</b> (تُملأ بياناته من الكتاب). وإذا كان في الكتاب أكثر من مسجد أو شيخ أو موعد ظهر <b>«إصدار كل التصاريح»</b>: تصريح مستقل لكل نشاط بضغطة واحدة، ثم <b>«إرسال الكل PDF»</b>.", none:"في كتاب الموافقة: «إصدار تصريح» يملأ البيانات من الكتاب، و«إصدار كل التصاريح» للكتب التي فيها أكثر من مسجد أو شيخ." });
+    { go:"watheqa", sel:".wq-i", t:"كتاب فيه أكثر من مسجد أو محاضر", x:"افتح كتاب الموافقة من وثيقة، وتجد في أسفله <b>«إصدار تصريح»</b> (تُملأ بياناته من الكتاب). وإذا كان في الكتاب أكثر من مسجد أو محاضر أو موعد ظهر <b>«إصدار كل التصاريح»</b>: تصريح مستقل لكل نشاط بضغطة واحدة، ثم <b>«إرسال الكل PDF»</b>.", none:"في كتاب الموافقة: «إصدار تصريح» يملأ البيانات من الكتاب، و«إصدار كل التصاريح» للكتب التي فيها أكثر من مسجد أو محاضر." });
   TOURS["g-permits"].steps = [TOURS["g-permits"].steps[0], ...GUIDES.permits.s.map(s => ({ go:s.go || "permits", ...s }))];
   TOURS["permits-new"] = { title:"جولة: إصدار التصاريح", steps:[
     { go:"permits", t:"جولة قصيرة في إصدار التصريح", x:"نشرح الشاشة خطوة خطوة: كيف تصدر تصريحًا، وكيف تصدر لكتاب فيه أكثر من مسجد، وكيف تعدّل وترسل. اضغط «التالي»." },
-    { go:"watheqa", sel:".wq-i", t:"١. ابدأ من كتاب الموافقة", x:"افتح أي كتاب موافقة من وثيقة. تجد في أسفله <b>«إصدار تصريح»</b>: تُملأ كل البيانات من الكتاب نفسه (الشيخ، المسجد، المحافظة، الأيام، الوقت، المدة)، وتراجعها وتضغط «إصدار التصريح».", none:"افتح أي كتاب موافقة من وثيقة، وتجد في أسفله «إصدار تصريح»: تُملأ بياناته من الكتاب نفسه." },
-    { go:"watheqa", sel:".wq-i", t:"٢. كتاب فيه أكثر من مسجد أو شيخ", x:"إذا كان في الكتاب أكثر من مسجد أو شيخ أو موعد ظهر زر <b>«إصدار كل التصاريح»</b>: يصدر تصريح مستقل لكل نشاط بضغطة واحدة، ولكل تصريح ملف PDF خاص، ثم <b>«إرسال الكل PDF»</b>.", none:"في الكتاب الذي فيه أكثر من نشاط يظهر زر «إصدار كل التصاريح»: تصريح مستقل لكل مسجد أو شيخ بضغطة واحدة." },
+    { go:"watheqa", sel:".wq-i", t:"١. ابدأ من كتاب الموافقة", x:"افتح أي كتاب موافقة من وثيقة. تجد في أسفله <b>«إصدار تصريح»</b>: تُملأ كل البيانات من الكتاب نفسه (المحاضر، المسجد، المحافظة، الأيام، الوقت، المدة)، وتراجعها وتضغط «إصدار التصريح».", none:"افتح أي كتاب موافقة من وثيقة، وتجد في أسفله «إصدار تصريح»: تُملأ بياناته من الكتاب نفسه." },
+    { go:"watheqa", sel:".wq-i", t:"٢. كتاب فيه أكثر من مسجد أو محاضر", x:"إذا كان في الكتاب أكثر من مسجد أو محاضر أو موعد ظهر زر <b>«إصدار كل التصاريح»</b>: يصدر تصريح مستقل لكل نشاط بضغطة واحدة، ولكل تصريح ملف PDF خاص، ثم <b>«إرسال الكل PDF»</b>.", none:"في الكتاب الذي فيه أكثر من نشاط يظهر زر «إصدار كل التصاريح»: تصريح مستقل لكل مسجد أو محاضر بضغطة واحدة." },
     { go:"permits", sel:"[data-pnew]", t:"٣. أو أصدر تصريحًا يدويًا", x:"من هنا تفتح نموذج تصريح فارغ: اكتب رقم الكتاب في الخانة العلوية فتُملأ البيانات، أو اكتبها بنفسك." },
     { go:"permits", sel:"[data-permit]", t:"٤. افتح التصريح الصادر", x:"من التصريح يمكنك: <b>طباعة / PDF</b>، <b>إرسال PDF واتساب</b>، <b>تعديل التصريح</b> (يبقى الرقم والباركود نفسهما)، أو <b>إلغاء التصريح</b>.", none:"بعد صدور أول تصريح يظهر هنا، وتفتحه لإرساله أو تعديله." },
     { go:"permits", sel:"[data-passets]", t:"٥. التوقيع والختم", x:"ارفع صورة التوقيع والختم مرة واحدة فتظهر على كل التصاريح." },

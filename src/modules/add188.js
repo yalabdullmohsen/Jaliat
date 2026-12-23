@@ -50,11 +50,11 @@ const PIN = {
   /* «ما الذي تغيّر» أو خلاصة الطلب في سطر */
   what(x) { const s = x.sum || {};
     if (x.k === "profile") return (s.ch || []).map(c => `${PIN.FIELD[c.f] || c.f}: ${c.from || "—"} ← ${c.to || "—"}`).join(" · ");
-    if (x.k === "signup") return s.kind === "sheikh" ? "شيخ/خطيب" + (s.lang ? ` · ${s.lang}` : "") : s.kind === "coord" ? "منسق مسجّل لدى القسم" : "منسق ونائبه" + (s.new_comm ? " · جالية جديدة" : "");
+    if (x.k === "signup") return s.kind === "sheikh" ? "خطيب أو محاضر" + (s.lang ? ` · ${s.lang}` : "") : s.kind === "coord" ? "منسق مسجّل لدى القسم" : "منسق ونائبه" + (s.new_comm ? " · جالية جديدة" : "");
     if (x.k === "request") return [s.kind, s.subj, s.status].filter(Boolean).join(" · ");
     if (x.k === "renew") return `الموافقة ${s.doc}` + (s.end ? ` · تنتهي ${fmt(s.end)}` : "");
     if (x.k === "creport") return `الفترة ${s.period || ""}`;
-    if (x.k === "pin") return (s.role === "شيخ" ? "شيخ/خطيب" : s.role === "نائب" ? "نائب المنسق" : "منسق") + (s.ready ? " · يطلب رقمًا سريًا جديدًا" : " · لم يفعّل حسابه بعد");
+    if (x.k === "pin") return (s.role === "شيخ" ? "خطيب أو محاضر" : s.role === "نائب" ? "نائب منسق" : "منسق") + (s.ready ? " · يطلب رقمًا سريًا جديدًا" : " · لم يفعّل حسابه بعد");
     return ""; },
   /* إلى شاشة الاعتماد القائمة */
   link(x) { return { signup:{ pvt:"sign" }, profile:{ pvt:"upd" }, creport:{ pvt:"reps" }, request:{ open:"#req:" + x.id }, renew:{ go:"renew" }, pin:{ pinset:x.aid } }[x.k] || {}; },

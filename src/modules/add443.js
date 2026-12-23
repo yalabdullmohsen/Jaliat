@@ -1,6 +1,6 @@
 /* add443 (21/12/2026، طلب يوسف): ربط الموافقة بكتابها، وإصدار التصريح من «المعاملات المؤكدة».
    1) كتابنا الذي وصله رد موافقة واضح (كتاب فرعي مصنّف موافقة ومربوط به في وثيقة) ولم يُسجَّل في «الموافقات» بعد:
-      نموذج التصريح يأخذ مدته منه مؤقتًا (6 أشهر من تاريخ الرد، أو من اليوم التالي لنهاية الموافقة التي يجدّدها)،
+      نموذج التصريح يأخذ مدته منه مؤقتًا (6 أشهر من تاريخ الرد، أو من اليوم التالي لنهاية الموافقة التي يجدّدها إن كانت سارية ولم ينص الرد على تاريخه)،
       ويُسجَّل في «الموافقات» عند إصدار أول تصريح له فقط (قرار الموظف، لا تسجيل آلي).
    2) كل معاملة مؤكدة تُظهر كتابها وحالة موافقته، وزر «إصدار التصريح» يفتح النموذج معبّأً عند وصول الموافقة. */
 const RN443 = /تجديد[^0-9]{0,40}(\d{4}\s*[-ـ–]\s*\d{4})/;
@@ -8,10 +8,10 @@ const ok443 = w => wqKids(w).filter(k => k.approval).sort((a, b) => wqDate(b).lo
 /* موافقة كتابنا كما وصلت: { w: كتابنا، k: الرد، ren: رقم الموافقة التي يجددها، doc: بياناتها للتسجيل } */
 function appr443(w){ const top = w ? (wqParent(w) || w) : null; if (!top) return null; const k = ok443(top); if (!k) return null;
   const ren = pRenOf(top), old = ren ? docBy[ren] : null;
-  const start = old?.end ? addDays(old.end, 1) : wqDate(k), comm = old?.comm || S.E.find(e => e.doc === ren)?.comm || "";
+  const got = wqDate(k), start = old?.end && old.end >= got && !/من\s+تاريخ\s+الموافق/.test(k.body0 ?? k.body ?? "") ? addDays(old.end, 1) : got, comm = old?.comm || (ren && S.E.find(e => e.doc === ren)?.comm) || wqComm(top) || "";
   return { w:top, k, ren, doc:{ no:top.no, date:wqDate(k), subj:`موافقة ${permitTopic(top.subj) || "درس ديني"}${comm ? "، " + commBase(comm) : ""}`, comm, start, end:addDays(addMonths(start, 6), -1), notes:`رد ${k.no}${ren ? "، تجديد " + ren : ""}` } }; }
 function pFind(v){ const w = S.wq.find(x => x.no === pNo(v)), a = appr443(w);
-  if (a && !docBy[a.w.no]) { docBy[a.w.no] = a.doc; if (S.form) S.form.newDoc = a.doc; }   // مؤقت: derive() يعيد بناء docBy من «الموافقات»
+  if (a && !wqRegNo(a.w)) { docBy[a.w.no] = a.doc; if (S.form) S.form.newDoc = a.doc; }   // مؤقت: derive() يعيد بناء docBy من «الموافقات»
   return pFindBase.apply(this, arguments); };
 const _permitIssue443 = permitIssue;
 permitIssue = async function(){ const nd = S.form?.newDoc, n0 = S.permits.length, r = await _permitIssue443.apply(this, arguments);

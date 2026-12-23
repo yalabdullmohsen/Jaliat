@@ -303,7 +303,7 @@ const commBase = c => String(c || "").split(/\s+[-–—]\s+/)[0].trim();
    t العنوان، who المخاطب، s الجملة، d البيانات [[الاسم، القيمة]]، x أسطر حرة، l [عنوان الرابط، الرابط]، n ملاحظة، end الختام */
 const WA_W = "وفقكم الله", WA_B = "بارك الله فيكم";
 const waSign = () => "قسم " + JL_NAMES[jlSec()].replace(/ \((?:رجال|نساء)\)$/, "");
-const waTo = (name, sheikh) => `${sheikh ? "الشيخ" : "الأخ"} الفاضل${name ? " / " + String(name).trim() : ""}`;
+const waTo = name => `الأخ الفاضل${name ? " / " + String(name).trim() : ""}`;
 const waMos = (name, area) => [String(name || "المسجد").replace(/^مسجد\s+/, ""), area].filter(Boolean).join("، ");
 function waMsg({ t, who, s, d, x, l, n, end }){ const D = (d || []).filter(r => r && r[1] !== "" && r[1] != null);
   return [`*${t}*`, ["السلام عليكم ورحمة الله وبركاته", who].filter(Boolean).join("\n"), s, D.map(([k, v]) => `*${k}:* ${v}`).join("\n"), (x || []).join("\n"), l && l[1] ? `*${l[0]}:*\n${l[1]}` : "", n, `${end || WA_B}\n${waSign()}`].filter(Boolean).join("\n\n"); }
