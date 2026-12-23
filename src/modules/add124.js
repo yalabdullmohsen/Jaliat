@@ -3,7 +3,5 @@
 
 var qaBox;
 var qaAsk;
-document.addEventListener("click", ev => { const t = ev.target.closest("[data-aiqa],[data-aiqago]"); if (!t) return;
-  if (t.dataset.aiqa !== undefined) return qaAsk(t);
-  const a = S.qaLast; if (!a) return; if (a.comm) { S.comm = a.comm; return go("comm"); } if (a.f) Object.assign(S.f, a.f); go(a.go); });
+document.addEventListener("click", ev => { const t = ev.target.closest("[data-aiqa]"); if (!t) return; qaAsk(t); });
 document.addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target?.id === "ai-q" && !ev.isComposing) { ev.preventDefault(); qaAsk($("[data-aiqa]")); } });

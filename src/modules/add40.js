@@ -19,7 +19,6 @@ var myWorkCard;
 /* bridge for every employee on a computer: one card until it is installed */
 var bridgeCard;
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return;
-  if (t.dataset.brlater !== undefined) { try { localStorage.setItem("br-later", Date.now() + 3 * 864e5); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } return render(); }
 });
 
 /* ================= v43: «رجوع»، back to the previous page (works in the installed app window too) ================= */
@@ -47,11 +46,7 @@ function pushCard(){ try { if (+localStorage.getItem("push-later") > Date.now())
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-pushlater]"); if (t) { try { localStorage.setItem("push-later", Date.now() + 7 * 864e5); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } return render(); }
   if (ev.target.closest(".pc [data-pushon]")) { setTimeout(() => S.view === "home" && render(), 1500); } });
 
-/* ================= v48: sidebar «الأكثر استخدامًا»، the pages each employee opens most, one tap away ================= */
+/* ================= v48: عدّاد الصفحات الأكثر استخدامًا (يقرؤه wsTop في add230 والقائمة في add284) ================= */
 const NAVF_SKIP = new Set(["home", "copilot"]);
 const _go48 = go;
 go = function(v, ...a){ if (v && !NAVF_SKIP.has(v)) { try { const f = wsLS.get("navf", {}) || {}; f[v] = (f[v] || 0) + 1; wsLS.set("navf", f); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } /* v248: مفتاح المستخدم والقسم */ } return _go48(v, ...a); };
-var navFav;
-
-/* ARC-02: سجل hooks بدل الغلاف (_afterRender48) */
-hookOn("afterRender:chain", function(v){ navFav(); }, "add40:ar3");

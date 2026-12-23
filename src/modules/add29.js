@@ -51,13 +51,10 @@ hookOn("palAll", A0 => { const A = A0; A.unshift({ g:"إجراءات", t:"الت
 document.addEventListener("change", ev => { if (ev.target.id === "rp-m") { S.repMonth = ev.target.value; rpFill(); } });
 document.addEventListener("click", async ev => { const t = ev.target.closest("button"); if (!t) return; const D = t.dataset;
   if (D.fixt) { S.f.fixt = D.fixt; return render(); }
-  if (D.fixco !== undefined) return listForm("co", +D.fixco);
   if (D.rppdf !== undefined) return rpPrint();
   if (D.rpword !== undefined) return reportDownload(S.repMonth);
-  if (D.ptcopy) { const ok = await cpCopy(portalURL(D.ptcopy)); return toast(ok ? "نُسخ رابط البوابة" : "تعذّر النسخ"); }
   if (D.ptwa) { const co = S.coords.find(k => k.comm === D.ptwa && k.phone && k.status !== "سابق"); return waOpen(co?.phone || "", portalMsg(D.ptwa, co)); }
 });
-document.addEventListener("change", ev => { if (ev.target.id === "vs-photo") { const l = $("#vs-photo-l"); if (l) l.innerHTML = ei("cam") + (ev.target.files?.[0] ? "أُرفقت الصورة ✓" : "التقط صورة"); } });
 /* sidebar: collapsible groups (remembered), the current page's group always open */
 var ngApply;
 document.addEventListener("click", ev => { const b = ev.target.closest("#nav [data-ng]"); if (!b) return; ev.stopPropagation(); const g = b.closest(".ng"); const cl = !g.classList.contains("cl");

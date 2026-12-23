@@ -17,8 +17,7 @@ const obBucket = (due, today) => { if (!due) return "month"; const d = ibDays(to
 const OB_B = [["late", "متأخر", "bad"], ["week", "هذا الأسبوع", "warn"], ["month", "هذا الشهر", "gold"]];
 /* ---------- نهاية الدوال النقية ---------- */
 
-const IB_K = { task:"مهمة", req:"طلب منسق", pupd:"تحديث بيانات", sc:"إلغاء سجل خطبة", permit:"تصريح ينتظر الإصدار", bk:"طلب حجز قاعة", mention:"إشارة إليك" };
-const WB = { list:[], f:"", tried:{} };
+const WB = { tried:{} };
 const ibAdd3 = d => d ? new Date(Date.parse(String(d).slice(0, 10)) + 3 * 864e5).toISOString().slice(0, 10) : "";
 /* تحميل لمرة واحدة لما لا يُحمَّل عند الدخول (طلبات التحديث وطلبات إلغاء الخطب) ثم إعادة الرسم إن كانت الصفحة مفتوحة */
 function ibOnce(k, fn){ if (WB.tried[k] || typeof fn !== "function") return; WB.tried[k] = true;
@@ -31,26 +30,26 @@ function ibCollect(){
     if (t.assignee === me && TK_OPEN.includes(t.status)) {
       const nx = t.status === "جديدة" ? ["تم الاستلام", "استلمت"] : t.status === "تم الاستلام" ? ["قيد التنفيذ", "بدأت التنفيذ"] : [true, "تم الإنجاز"];
       add({ k:"task", id:t.id, t:t.title, s:[t.no ? `م-${t.no}` : "", t.status, t.assigner && t.assigner !== me ? `من ${pname(t.assigner)}` : ""], due:t.due, at:t.created_at,
-        base:IB_BASE.task + (t.prio === "عالية" ? 1 : 0), open:() => taskForm(t.id), q:{ l:nx[1], run:() => ibTask(t.id, nx[0]) } });
+        base:IB_BASE.task + (t.prio === "عالية" ? 1 : 0), open:() => taskForm(t.id) });
     } else if (tkMgr() && t.waiting === "mgr" && TK_OPEN.includes(t.status) && t.assignee !== me)
-      add({ k:"task", id:t.id, t:t.title, s:[t.no ? `م-${t.no}` : "", "بانتظار ردك", pname(t.assignee)], due:t.due, at:t.updated_at || t.created_at, base:3, open:() => taskForm(t.id), q:{ l:"الرد", run:() => taskForm(t.id) } });
+      add({ k:"task", id:t.id, t:t.title, s:[t.no ? `م-${t.no}` : "", "بانتظار ردك", pname(t.assignee)], due:t.due, at:t.updated_at || t.created_at, base:3, open:() => taskForm(t.id) });
   }
   /* 2) طلبات المنسقين الجديدة (القسم الحالي بحسب RLS): تأكيد الاستلام بدالة rqAck */
   if (S.canWrite) for (const r of S.reqs || []) if ((r.status || "جديد") === "جديد")
     add({ k:"req", id:r.id, t:r.data?.subj || r.data?.org || r.data?.comm || "طلب منسق", s:[r.no ? `ط-${r.no}` : "", r.data?.comm || "", r.data?.coord || ""], due:ibAdd3(r.created_at), at:r.created_at,
-      open:() => openLink("req:" + r.id), q:{ l:"تأكيد الاستلام", run:() => ibReqAck(r.id) } });
+      open:() => openLink("req:" + r.id) });
   /* 3) طلبات تحديث بيانات البوابة: القرار في تبويب «تحديث البيانات» (سبب الرفض وتأكيده هناك) */
   if (S.canWrite && typeof puCan === "function" && puCan()) { if (!S.pupd) ibOnce("pupd", typeof puLoad === "function" ? puLoad : null);
     for (const q of S.pupd || []) if (q.status === "pending")
-      add({ k:"pupd", id:q.id, t:`تحديث بيانات ${q.new?.name || q.name || ""}`.trim(), s:[q.comm || "", "بانتظار الموافقة"], due:ibAdd3(q.created_at), at:q.created_at, open:ibPupd, q:{ l:"مراجعة وقرار", run:ibPupd } }); }
+      add({ k:"pupd", id:q.id, t:`تحديث بيانات ${q.new?.name || q.name || ""}`.trim(), s:[q.comm || "", "بانتظار الموافقة"], due:ibAdd3(q.created_at), at:q.created_at, open:ibPupd }); }
   /* 4) طلبات إلغاء سجلات الخطب: قرار المدير بنافذة الاعتماد نفسها (scOpen) مع تحديد الطلب */
   if (S.admin && typeof SC !== "undefined") { if (!SC.loaded) ibOnce("sc", typeof scLoad === "function" ? scLoad : null);
     for (const c of SC.list || []) add({ k:"sc", id:c.id, t:`إلغاء سجل خطبة ${c.snapshot?.name || ""}`.trim(), s:[c.snapshot?.fri ? `جمعة ${fmt(c.snapshot.fri)}` : "", (c.reason || "").slice(0, 60)], due:ibAdd3(c.requested_at), at:c.requested_at,
-      open:() => ibSc(c.id), q:{ l:"اعتماد أو رفض", run:() => ibSc(c.id) } }); }
+      open:() => ibSc(c.id) }); }
   /* 5) تصاريح تنتظر إصداري: تفويضاتي (grantUse)، وموافقات مسجلة بلا تصريح لمن يملك الإصدار (زر wqTodo نفسه) */
   if (typeof myGrants === "function") for (const g of myGrants())
     add({ k:"permit", id:g.id, t:g.preset?.sheikh ? `تصريح ${g.preset.sheikh}` : "تصريح فوّضك رئيس القسم بإصداره", s:[g.preset?.mosque || "", g.note || "", g.expires ? `التفويض حتى ${fmt(g.expires)}` : ""], due:g.expires, at:g.created_at,
-      open:() => grantUse(g.id), q:{ l:"إصدار التصريح", run:() => grantUse(g.id) } });
+      open:() => grantUse(g.id) });
   if (typeof canPermit === "function" && canPermit() && typeof wqTodo === "function") { let W = []; try { W = wqTodo().filter(x => x.k === 1); } catch (e) { W = []; }
     for (const x of W) add({ k:"permit", id:"wq" + x.w.id, t:String(x.w.subj || "").replace(/^بشأن\s*:?\s*/, "").slice(0, 90) || "موافقة بلا تصريح", s:[x.comm || "", x.w.no || "", "موافقة مسجلة بلا تصريح"], due:ibAdd3(wqDate(x.w)), at:wqDate(x.w),
       open:() => openLink("wq:" + x.w.id), qh:x.btn }); }
@@ -58,16 +57,14 @@ function ibCollect(){
   if (S.canWrite) for (const b of S.bks || []) if (["مبدئي", "طلب بلا موافقة"].includes(b.status) && b.day >= TODAY && (S.admin || b.created_by === me)) {
     /* v382: حجز البوابة يُحسم من طلبه (تفاصيل المنسق وزرّا التأكيد والاعتذار)، وغيره من نموذج الحجز */
     const rq = b.data?.src === "portal" && (S.reqs || []).find(r => String(r.no) === String(b.data.req)), run = () => openLink(rq ? "req:" + rq.id : "bk:" + b.id);
-    add({ k:"bk", id:b.id, t:b.data?.title ? `حجز قاعة: ${b.data.title}` : "حجز قاعة", dl:"الموعد", one:true, s:[rq ? rqNo(rq) : "", b.data?.comm || "", rq?.data?.hall?.name || ((h => h ? `${h.venue} · ${h.name}` : "")(typeof HALLS !== "undefined" ? HALLS.find(h => h.id === b.hall) : null)), b.t_from ? `من ${t12(b.t_from)} إلى ${t12(b.t_to)}` : ""], due:b.day, at:b.created_at, open:run, q:{ l:"قرار الحجز", run } }); }
+    add({ k:"bk", id:b.id, t:b.data?.title ? `حجز قاعة: ${b.data.title}` : "حجز قاعة", dl:"الموعد", one:true, s:[rq ? rqNo(rq) : "", b.data?.comm || "", rq?.data?.hall?.name || ((h => h ? `${h.venue} · ${h.name}` : "")(typeof HALLS !== "undefined" ? HALLS.find(h => h.id === b.hall) : null)), b.t_from ? `من ${t12(b.t_from)} إلى ${t12(b.t_to)}` : ""], due:b.day, at:b.created_at, open:run }); }
   /* 7) إشارات إليّ في التعليقات (إشعارات mention غير مقروءة) */
   for (const n of S.ntf || []) if (n.kind === "mention" && !n.read_at && !n.archived_at)
     add({ k:"mention", id:n.id, t:n.title || "ذكرك أحد الزملاء في تعليق", s:[(n.body || "").slice(0, 80)], due:"", at:n.created_at,
-      open:() => { ntfRead([n.id]); if (n.link) openLink(n.link); }, q:{ l:"تمت القراءة", run:() => ntfRead([n.id]).then(() => { ibBadges(true); render(); }) } });
+      open:() => { ntfRead([n.id]); if (n.link) openLink(n.link); } });
   return ibSort(L, TODAY);
 }
 /* الإجراءات السريعة: كلها تستدعي دوال الإجراء الأصلية بعد فتح نموذجها حتى تقرأ حقوله كما لو ضغط المستخدم الزر */
-async function ibTask(id, step){ taskForm(id); if (S.form?.kind !== "task" || S.form.id !== id) return; await taskSave(step); ibBadges(true); }
-async function ibReqAck(id){ await reqForm(id); if (S.form?.id !== id) return; await rqAck(""); ibBadges(true); }
 /* حذف الاستفسار الوارد الذي لا يحتاج إجراء: قرار صريح، والبيانات المرتبطة لا تُحذف. */
 const IB_DISCARD_BUSY = new Set();
 function ibCanDiscard(r){
@@ -178,17 +175,22 @@ const ibPrivateReqCard = (r,done,available) => `<article class="ib-row">
   ${available ? (done ? `<button type="button" class="btn btn-ghost" data-ibprivateundo="${esc(String(r.id))}">إعادة إلى صندوقي</button>`
     : `<button type="button" class="btn btn-primary" data-ibprivatefinish="${esc(String(r.id))}">تم عمل اللازم</button>`) : ""}</div></article>`;
 function vMyInbox(){ return hookPipe("vMyInbox", vMyInbox0); }
+/* قرارات تنتظر المستخدم نفسه (رئيس القسم): كل وحدة تضيف بنودها بـ hookOn("ibDecisions", L => […L, { k, t, s, at, go }]). كانت تُجمع في قائمة لا تُعرض منذ صار الصندوق للمسند وحده */
+const ibDecisions = () => hookPipe("ibDecisions", () => []);
+const ibDecCard = d => `<article class="ib-row"><div class="ib-main"><div class="ib-top"><span class="ib-kind">${esc(d.k)}</span>${d.at ? `<span class="chip">${esc(fmt(String(d.at).slice(0, 10)))}</span>` : ""}</div><b>${esc(d.t)}</b><span class="s">${esc(d.s.filter(Boolean).join(" · "))}</span></div>
+  <div class="ib-acts"><button type="button" class="btn btn-primary" data-go="${esc(d.go)}">مراجعة وقرار</button></div></article>`;
 function vMyInbox0(){
   ibPrivateEnsure();
-  const L=ibPrivateNow(), count=L.pending.length+L.tasks.length, done=IB_PRIVATE.finished, can=IB_PRIVATE.loaded && !IB_PRIVATE.error;
+  const L=ibPrivateNow(), done=IB_PRIVATE.finished, dec=ibDecisions(), count=L.pending.length+L.tasks.length+dec.length, can=IB_PRIVATE.loaded && !IB_PRIVATE.error;
   const requestCards=(done ? L.finished : L.pending).map(r=>ibPrivateReqCard(r,done,can)).join("");
+  const decCards=done ? "" : dec.map(ibDecCard).join("");
   const taskCards=done ? "" : L.tasks.map(t=>taskCard(t,false)).join("");
-  const intro=`<div class="ib-head panel ib-private-head"><div><b>صندوق عملي · ${count ? esc(arCount(count, "معاملة")) : "لا شيء مفتوح"}</b><span class="s">مهامك والطلبات المسندة إليك فقط. «تم عمل اللازم» ينهي متابعتك هنا، ولا يغلق الطلب أو يعتمد الحجز.</span></div>
+  const intro=`<div class="ib-head panel ib-private-head"><div><b>صندوق عملي · ${count ? esc(arCount(count, "معاملة")) : "لا شيء مفتوح"}</b><span class="s">مهامك والطلبات المسندة إليك وما ينتظر قرارك. «تم عمل اللازم» ينهي متابعتك هنا، ولا يغلق الطلب أو يعتمد الحجز.</span></div>
     <button type="button" class="btn btn-ghost" data-go="portal">طلبات المنسقين</button></div>
     <div class="seg"><button type="button" data-ibprivatetab="open" aria-pressed="${!done}" class="${done ? "" : "on"}">تحتاج مني إجراء</button><button type="button" data-ibprivatetab="done" aria-pressed="${done}" class="${done ? "on" : ""}">أنهيته في صندوقي</button><button type="button" data-ibprivateref class="btn btn-ghost">تحديث</button></div>`;
   const note=IB_PRIVATE.error ? '<p class="err">تعذّر تحميل سجل المتابعة الشخصية؛ فتح الطلبات متاح.</p>' : IB_PRIVATE.busy ? '<p class="s">جارٍ تحميل المتابعة الشخصية…</p>' : "";
   const empty=done ? "لا متابعات منتهية في صندوقك" : "لا توجد مهام أو طلبات مسندة إليك تحتاج إجراء";
-  return intro + note + (requestCards || taskCards ? (taskCards ? '<h3>مهامي الوظيفية</h3><div class="ib-list">'+taskCards+'</div>' : "") +
+  return intro + note + (requestCards || taskCards || decCards ? (decCards ? '<h3>تنتظر قرارك</h3><div class="ib-list">'+decCards+'</div>' : "") + (taskCards ? '<h3>مهامي الوظيفية</h3><div class="ib-list">'+taskCards+'</div>' : "") +
     (requestCards ? '<h3>الطلبات المسندة إليّ</h3><div class="ib-list">'+requestCards+'</div>' : "") : '<div class="panel ib-empty">'+esc(empty)+'</div>');
 }
 document.addEventListener("click",ev=>{
@@ -243,7 +245,7 @@ function ibBadge(v, n, title){ const b = document.querySelector(`#nav [data-nav=
   if (!n) { s?.remove(); return; } if (!s) { s = document.createElement("span"); s.className = "nb"; b.appendChild(s); } s.textContent = n; s.title = title; }
 /* العدّاد يُحسب من البيانات المحمّلة؛ مرة كل 5 ثوانٍ على الأكثر خارج صفحة الصندوق حتى لا يثقل الرسم */
 function ibBadges(force){ if (!S.me) return; const now = Date.now(); if (!force && S.view !== "myinbox" && now - (WB.bAt || 0) < 5e3) return; WB.bAt = now;
-  let n = 0; try { const L=ibPrivateNow(); n=L.pending.length+L.tasks.length; } catch (e) { n = 0; }
+  let n = 0; try { const L=ibPrivateNow(); n=L.pending.length+L.tasks.length+ibDecisions().length; } catch (e) { n = 0; }
   ibBadge("myinbox", n, "بنود تنتظرك"); ibBadge("oblig", OB.list.filter(r => r.due && ibDays(TODAY, r.due) < 0).length, "التزامات متأخرة"); }
 
 pageOn("myinbox", { draw:() => vMyInbox() }); pageOn("oblig", { draw:() => vOblig() });
@@ -253,12 +255,9 @@ hookOn("palAll", A0 => { const A = A0.filter(x => !(x.g === "الصفحات" && 
   A.unshift({ g:"الصفحات", t:"صندوق عملي", s:"كل ما ينتظرك مرتبًا بالأولوية", ic:"i-inbox", run:() => go("myinbox"), txt:"صندوق عملي المطلوب مني مهامي ينتظرني وارد اجراء إجراء" },
     { g:"الصفحات", t:"الالتزامات والاستحقاقات", s:"المتأخر وهذا الأسبوع وهذا الشهر", ic:"i-hourglass", run:() => go("oblig"), txt:"التزامات استحقاقات مواعيد متأخر انتهاء تصاريح مكافآت مهلة" });
   return A; }, "add231:_palAll231");
-document.addEventListener("click", ev => { const t = ev.target.closest("[data-ibq],[data-ibo],[data-ibf],[data-obo],[data-obref],[data-ibdiscard]"); if (!t) return; ev.preventDefault();
-  const D = t.dataset, it = k => WB.list.find(x => x.key === k);
+document.addEventListener("click", ev => { const t = ev.target.closest("[data-obo],[data-obref],[data-ibdiscard]"); if (!t) return; ev.preventDefault();
+  const D = t.dataset;
   if (D.ibdiscard !== undefined) return void ibDiscardRequest(D.ibdiscard,t);
-  if (D.ibq !== undefined) { const x = it(D.ibq); if (!x?.q) return; t.disabled = true; return Promise.resolve(x.q.run()).finally(() => { t.disabled = false; }); }
-  if (D.ibo !== undefined) return it(D.ibo)?.open();
-  if (D.ibf !== undefined) { WB.f = D.ibf; return render(); }
   if (D.obo !== undefined) return obOpen(OB.list[+D.obo]);
   OB.at = 0; obLoad().then(() => { ibBadges(true); render(); }); });
 document.addEventListener("change", ev => { if (ev.target.id === "obk") { OB.fk = ev.target.value; render(); } });

@@ -28,9 +28,7 @@ document.addEventListener("click", async ev => { const t = ev.target.closest && 
   const x = RCD.items.find(i => String(i.id) === (D.rdok || D.rdno)), gone = data?.path ? await rcdFile(data.path) : true; if (D.rdok && x) S.srecs = S.srecs.filter(r => r.id !== x.rec_id);
   await rcdLoad(); render(); toast(D.rdno ? "رُفض الطلب وبقي التسجيل" : gone ? "حُذف التسجيل وصوته نهائيًا" : "حُذف التسجيل، ويُكمل حذف ملف الصوت عند فتح الصفحة من جديد"); });
 /* رئيس القسم: الطلب في «صندوق عملي» أيضًا */
-IB_K.recdel = "حذف تسجيل"; const _ibCollect356 = ibCollect;
-ibCollect = function(...a){ const L = _ibCollect356(...a); if (!RCD.head || !Array.isArray(L)) return L;
-  for (const x of rcdPend()) L.push({ base:2, k:"recdel", id:x.id, key:"recdel:" + x.id, t:`حذف ${rcdKind(x)}: ${x.khatib || ""}`, s:[x.reason, x.mosque || "", "طلبه " + (x.by || "")], due:"", at:x.at, one:true, open:() => go("sermrec"), q:{ l:"مراجعة وقرار", run:() => go("sermrec") } }); return L; };
+hookOn("ibDecisions", L => RCD.head ? [...L, ...rcdPend().map(x => ({ k:"حذف تسجيل", t:`حذف ${rcdKind(x)}: ${x.khatib || ""}`, s:[x.reason, x.mosque, x.by && "طلبه " + x.by], at:x.at, go:"sermrec" }))] : L, "add356:dec");
 
 /* ---------- رقم الطلب: بحث ---------- */
 const rqQ = v => String(v || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).trim(), rqQn = v => (/^(?:ط|طلب)?\s*[-–]?\s*(\d{1,6})$/.exec(rqQ(v)) || [])[1] || "";

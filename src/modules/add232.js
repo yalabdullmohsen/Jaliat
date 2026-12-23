@@ -272,14 +272,13 @@ hookOn("palAll", A0 => { const A = A0;
   if (p3Fri()) p3KhPeople().forEach(p => A.push({ g:"الملف الشامل", t:"الملف الشامل: " + p.name, s:"خطيب جمعة", ic:"i-mic", run:() => p3Open("kh", p.id), txt:"ملف شامل 360 خطيب " + p.name }));
   (S.mosques || []).forEach(m => A.push({ g:"الملف الشامل", t:"الملف الشامل: مسجد " + m.name, s:[m.area, m.gov].filter(Boolean).join(" · "), ic:"i-dome", run:() => p3Open("mos", m.id), txt:"ملف شامل 360 مسجد " + m.name }));
   return A; }, "add232:_palAll232");
-document.addEventListener("click", ev => { const t = ev.target.closest("[data-p360],[data-p3pick],[data-p3tab],[data-p3fk],[data-p3more],[data-p3back],[data-kbnew],[data-kbopen],[data-kbdec],[data-kbsave],[data-sim]"); if (!t) return; const D = t.dataset;
+document.addEventListener("click", ev => { const t = ev.target.closest("[data-p360],[data-p3pick],[data-p3tab],[data-p3fk],[data-p3more],[data-kbnew],[data-kbopen],[data-kbdec],[data-kbsave],[data-sim]"); if (!t) return; const D = t.dataset;
   ev.preventDefault(); ev.stopPropagation();
   if (D.p3pick !== undefined) { P3.kind = ""; P3.id = ""; return render(); }
   if (D.p360) return p3Open(D.p360, decodeURIComponent(D.p3id || ""));
   if (D.p3tab) { P3.tab = D.p3tab; return render(); }
   if (D.p3fk !== undefined) { P3.fk = D.p3fk; P3.more = 0; return render(); }
   if (D.p3more !== undefined) { P3.more += 100; return render(); }
-  if (D.p3back !== undefined) return go(P3.back && P3.back !== "p360" ? P3.back : "home");
   if (D.kbnew !== undefined) return kbForm(null);
   if (D.kbopen) return kbForm(D.kbopen);
   if (D.kbdec) { const r = KB.dec.find(x => x.id === D.kbdec); if (r) openDrawer(`قرار ${r.no || ""}`, `<h4>${esc(r.title || "")}</h4><p class="s">${fmt(p3D(r.issued_at))}${r.cancelled ? " · ملغى" : ""}</p><div class="kb-body">${esc(r.body || "")}</div>`, ""); return; }

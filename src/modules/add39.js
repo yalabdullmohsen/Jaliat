@@ -30,10 +30,5 @@ document.addEventListener("keydown", ev => { if (ev.target.id !== "nav-q") retur
 document.addEventListener("click", ev => { if (ev.target.closest("#nav button[data-nav]") && $("#nav-q")?.value) { $("#nav-q").value = ""; navFilter(""); } });
 
 /* ================= v41: every WhatsApp message is sent from «واتساب القسم» inside «إنجاز» (full page, no going outside) ================= */
-S.waPop = null;
-function waBack(){ const b = S.waPop?.back; S.waPop = null; document.body.classList.remove("wa-q"); go(b && b !== "whatsapp" ? b : "home"); }
 var waInside;
 
-const _go41 = go;
-go = function(v, ...a){ if (v !== "whatsapp" && S.waPop && !S.waPop._leaving) { S.waPop = null; document.body.classList.remove("wa-q"); } return _go41(v, ...a); };
-document.addEventListener("click", ev => { const t = ev.target.closest("[data-wapback],[data-wapnext]"); if (!t) return; if (t.dataset.wapnext !== undefined) { const nx = S.waPop?.next; if (nx) nx(); return; } waBack(); });

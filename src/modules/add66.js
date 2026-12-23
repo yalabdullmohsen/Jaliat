@@ -59,7 +59,7 @@ async function rtSend(spec, copyOnly, markOnly){ const [kind, key, i] = spec.spl
   const { data } = await sb.from("renew_reminders").insert({ doc_no:key, doc_end:x.d?.end || null, phone:c?.phone || "", coord:c?.name || "", sent_by:S.me.id, kind:RT_DB[kind] }).select().single();
   if (data) { S.renewLog = [data, ...S.renewLog]; toast("سُجّل: تم إرسال التذكير"); if (S.view === "renew" && $("#drawer").hidden) render(); } else toast("تعذّر التسجيل، حاول مرة أخرى"); }
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t || S.view !== "renew") return; const D = t.dataset;
-  if (D.rttab) { S.rtTab = D.rttab; return render(); } if (D.rtdays) { S.renewDays = +D.rtdays; return render(); }
+  if (D.rttab) { S.rtTab = D.rttab; return render(); }
   if (D.rtsend) return rtSend(D.rtsend); if (D.rtdone) return rtSend(D.rtdone, false, true); if (D.rtcopy) return rtSend(D.rtcopy, true); });
 
 /* v91 — التفويض بضغطة: أول ما يفتح الموظف النظام وعنده تفويض يطلع له نموذج التصريح معبّأ مباشرة، يراجع ويضغط إصدار */

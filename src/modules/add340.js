@@ -127,11 +127,3 @@ document.addEventListener("click", async ev => { const t = ev.target.closest && 
 document.addEventListener("change", ev => { const s = ev.target.closest && ev.target.closest("[data-rf340own]"); if (!s || !s.value || !S.form?.id) return; rq340SetOwner(S.form.id, s.value); });
 
 
-/* صندوق عملي: الطلبات المسندة إليّ */
-if (typeof ibCollect === "function") {
-  const _ibCollect340 = ibCollect;
-  ibCollect = function(...a){ const L = _ibCollect340(...a); if (!Array.isArray(L) || !S.me?.id) return L;
-    for (const r of S.reqs || []) { const o = rq340Owner(r); if (!o || o.id !== S.me.id || RQ340_DONE.includes(r.status) || L.some(x => x.k === "req" && x.id === r.id)) continue;
-      L.push({ base:(typeof IB_BASE === "object" && IB_BASE.req) || 2, k:"req", id:r.id, key:`req:${r.id}`, t:r.data?.subj || r.data?.comm || "طلب منسق", s:[r.no ? `ط-${r.no}` : "", r.data?.comm || "", "مسند إليك"], due:null, at:o.at, open:() => openLink("req:" + r.id) }); }
-    return L; };
-}

@@ -95,12 +95,6 @@ function vWatheqa0(){
       ${tab !== "all" ? `<button type="button" class="btn btn-ghost" data-wqt="all">عرض الكل (${base.length})</button>` : ""}</div>
     <div class="wq-list">${groups.map(([m, G]) => `<div class="wq-mh">${m ? monLabel(m) : "بدون تاريخ"} <span class="num">${G.length}</span></div>${G.map(card).join("")}`).join("") || `<div class="empty">لا توجد كتب في هذا التصنيف</div>`}</div>`;
 }
-async function wqAdd(id){
-  const w = S.wq.find(x => x.id === id); if (!w) return; const no = w.no; if (!no) return toast("لا يوجد رقم للكتاب");
-  if (docBy[no]) return toast("الوثيقة مسجلة مسبقًا");
-  const start = wqApDate(w) || TODAY, end = addMonths(start, 6);
-  try { await T.ref("docs", [...S.docs, { no, date:start, subj:w.subj || "موافقة", comm:wqComm(w), start, end, notes:"من نظام وثيقة، " + (w.signer || "") }]); toast(`سُجّلت الموافقة ${no}، من ${fmt(start)} إلى ${fmt(end)}`); closeDrawer(); setTimeout(() => listForm("doc", no), 700); } catch (e) { writeFail(e); }
-}
 
 /* ---------- lesson permits with a verifiable barcode (issued by admins only) ---------- */
 const VERIFY = id => `${location.origin}${location.pathname.replace(/[^/]*$/, "")}verify.html#${id}`;
@@ -230,7 +224,6 @@ document.addEventListener("click", async ev => {
   const t = ev.target.closest("button"); if (!t) return; const D = t.dataset;
   if (D.wqt) { S.f.wqt = D.wqt; return render(); }
   if (D.wq) return wqForm(D.wq);
-  if (D.wqadd) return wqAdd(D.wqadd);
   if (D.wqdoc) { closeDrawer(); return listForm("doc", D.wqdoc); }
   if (D.wqtask) { const w = S.wq.find(x => x.id === D.wqtask); if (w) taskForm(null, { title:`متابعة كتاب وثيقة ${w.no}`, details:`${w.subj}\n${w.sender || ""}`, due:addDays(TODAY, 2), link:`#wq:${w.id}` }); return; }
   if (D.wqhelp !== undefined) return toast("تُسحب كتب وثيقة (البريد الوارد ونصوص الكتب) إلى «إنجاز» وتظهر هنا مباشرة لكل الموظفين");
@@ -251,7 +244,7 @@ document.addEventListener("click", async ev => {
 if ("serviceWorker" in navigator) {
   const worker = navigator.serviceWorker;
   let requested=false, working=false, lastCheck=0, waitTimer=null, hasUpdate=false;
-  const editing=()=>$("#drawer")?.hidden===false || !!S.waPop ||
+  const editing=()=>$("#drawer")?.hidden===false ||
     (!!document.activeElement && !!document.activeElement.closest?.("input,textarea,select,[contenteditable=true]"));
   const notify=()=>{
     hasUpdate=true;

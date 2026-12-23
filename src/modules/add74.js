@@ -24,7 +24,6 @@ function auditRun(){ const R = [], since = addDays(TODAY, -45), act = gActive();
   return R; }
 const gSend = async (x, c) => { if (!c || new Set(x.coords.map(k => k.comm)).size < 2) return true; return uiConfirm(`«${x.comm}» تضم ${arCount(new Set(x.coords.map(k => k.comm)).size, "جالية", { acc:1 })} ولم يتحدد صاحب الموافقة ${x.d?.no || ""}.`, { title:`هل ${c.name} (${c.comm}) هو صاحبها فعلًا؟`, ok:"نعم، أرسل له", tone:"warn" }); };
 
-const _rnSend74 = renewSend; renewSend = async function(no, i, copyOnly){ if (!copyOnly) { const x = renewList().find(y => y.d.no === no); if (x && !(await gSend(x, x.coords[+i]))) return; } return _rnSend74(no, i, copyOnly); };
 const _rtSend74 = rtSend; rtSend = async function(spec, copyOnly, markOnly){ if (!copyOnly && !markOnly) { const [kind, key, i] = spec.split("|"), x = rtItems(kind).find(y => rtKey(kind, y) === key); if (x && !(await gSend(x, x.coords[+i]))) return; } return _rtSend74(spec, copyOnly, markOnly); };
 
 /* ================= التحديث المركزي: كل حفظ للقوائم يمر من T.ref، وإعادة تسمية جالية ينشرها الخادم إلى كل السجلات التابعة ================= */

@@ -36,7 +36,6 @@ async function ntfReadAll(){ const now = new Date().toISOString(); S.ntf.forEach
 
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return;
   if (t.dataset.nall !== undefined) { ev.stopImmediatePropagation(); ev.preventDefault(); ntfReadAll().then(() => { $("#bell-pop")?.remove(); bellOpen(); }); return; }
-  if (t.dataset.ngread) { ev.stopImmediatePropagation(); ev.preventDefault(); ntfRead(t.dataset.ngread.split(",").map(Number)).then(() => { $("#bell-pop")?.remove(); bellOpen(); }); }
 }, true);
 
 /* 3) إعداد لكل مستخدم: الإشعار الفوري للعاجل فقط أو للكل */

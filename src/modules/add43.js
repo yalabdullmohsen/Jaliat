@@ -80,12 +80,9 @@ function vSermRec(){ const L = S.srecs;
       ${r.transcript ? `<details class="sr-d"><summary>النص الأصلي</summary><p dir="auto">${esc(r.transcript).replace(/\n/g, "<br>")}</p></details>` : ""}
       ${r.err ? `<span class="s bad-t">${esc(r.err)}</span>` : ""}</details>
       ${S.canWrite ? `<div class="sr-f">${!r.reviewed_at ? `<input class="f" id="srn-${r.id}" placeholder="ملاحظة القسم (اختياري)"><button type="button" class="btn btn-primary" data-srok="${r.id}">اطّلعت</button>` : r.review_note ? `<span class="s">ملاحظة القسم: ${esc(r.review_note)}</span>` : ""}${["error", "waiting_key"].includes(r.status) ? `<button type="button" class="btn" data-srretry="${r.id}">إعادة الترجمة</button>` : ""}${r.translation && r.fri && S.ftopics.some(t => t.fri === r.fri) ? `<button type="button" class="btn" data-srcmp="${r.id}">${r.adherence ? "إعادة المقارنة" : "مقارنة بموضوع الخطبة"}</button>` : ""}</div>` : ""}</div>`; }).join("") || `<div class="empty">لا توجد تسجيلات. يرسلها المنسق من البوابة: المراسلات ثم «خطبة الجمعة».</div>`}</div>`; }
-document.addEventListener("click", async ev => { const t = ev.target.closest("[data-srplay],[data-srok],[data-srretry],[data-srcopy],[data-srcopyo],[data-srcmp],[data-ftsave],[data-ftfri]"); if (!t) return; const D = t.dataset;
+document.addEventListener("click", async ev => { const t = ev.target.closest("[data-srplay],[data-srok],[data-srretry],[data-srcopy],[data-srcopyo],[data-srcmp]"); if (!t) return; const D = t.dataset;
   if (D.srcopy || D.srcopyo) { const r = S.srecs.find(x => x.id === (D.srcopy || D.srcopyo)); const txt = D.srcopy ? `خطبة الجمعة ${r.fri ? fmt(r.fri) : ""}، ${r.comm}، الخطيب: ${r.khatib || ""}\n\n${r.translation}` : r.transcript; try { await navigator.clipboard.writeText(txt); toast("نُسخ"); } catch (_) { toast("تعذّر النسخ"); } return; }
   if (D.srcmp) { const { error } = await sb.rpc("staff_sermon_compare", { p_id:D.srcmp }); if (error) return writeFail(error); toast("جارٍ المقارنة بموضوع الخطبة…"); setTimeout(async () => { await srecLoad(); render(); }, 25000); return; }
-  if (D.ftfri) { S.f.ftfri = D.ftfri; return render(); }
-  if (D.ftsave !== undefined) { const fri = S.f.ftfri || lastFri(), title = $("#ft-t")?.value.trim(), pts = $("#ft-p")?.value.trim(); if (!title) return toast("اكتب عنوان الخطبة");
-    const { data, error } = await sb.rpc("staff_topic_save", { p_fri:fri, p_title:title, p_points:pts }); if (error) return writeFail(error); toast(data?.compared ? `حُفظ الموضوع، وتجري مقارنة ${arCount(data.compared, "خطبة", { acc:1 })}` : "حُفظ موضوع الخطبة"); await srecLoad(); render(); if (data?.compared) setTimeout(async () => { await srecLoad(); render(); }, 30000); return; }
   if (D.srplay) { const r = S.srecs.find(x => x.id === D.srplay); const { data } = await sb.storage.from("requests").createSignedUrl(r.path, 3600); if (!data?.signedUrl) return toast("تعذّر تحميل التسجيل");
     return srPlay(data.signedUrl, r, $("#sra-" + r.id)); }
   if (D.srok) { const id = D.srok, note = $("#srn-" + id)?.value.trim() || null; const { error } = await sb.from("sermon_recs").update({ reviewed_by:S.me?.id, reviewed_at:new Date().toISOString(), review_note:note }).eq("id", id); if (error) return writeFail(error); await srecLoad(); render(); return toast("سُجّل الاطلاع"); }
@@ -94,5 +91,4 @@ hookOn("priorities", P0 => { const P = P0; const n = S.srecs.filter(r => !r.revi
   if (n) P.push({ w:60, k:"gold", t:`خطب لم يُطّلع عليها: ${arCount(n, "تسجيل")}`, s:"من بوابة إنجاز، مع الترجمة العربية", act:{ go:"sermrec", l:"استماع" } }); return P.sort((a, b) => b.w - a.w); }, "add43:_prio53s");
 
 /* the week's official sermon topic: sermons are compared against it automatically */
-function lastFri(off = 0){ const d = kwNow(); d.setDate(d.getDate() - ((d.getDay() + 2) % 7) - 7 * off); return isoOf(d); }
 var ftCard;

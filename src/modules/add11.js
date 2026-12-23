@@ -365,11 +365,6 @@ function attBlock(e){
     ${L.length ? `<div class="att-l">${L.slice(0, 8).map(x => `<span><b class="num">${fmt(x.day)}</b> · ${x.cnt} حاضر${x.converts ? ` · <span class="ok-t">${x.converts} مهتدٍ</span>` : ""}${x.note ? ` · ${esc(x.note)}` : ""}</span>`).join("")}</div>` : ""}</div>`;
 }
 
-function attXlsx(){
-  if (!window.XLSX) return toast("مكتبة إكسل لم تُحمّل");
-  const rows = S.att.map(x => { const e = S.byId.get(x.act_id); return { "التاريخ":x.day, "النشاط":e?.n, "الجالية":e?.comm, "المسجد":e?.mosName, "المحافظة":e?.gov, "المحاضر":e?.lect, "الحضور":x.cnt, "المهتدون الجدد":x.converts, "ملاحظة":x.note }; });
-  const wb = XLSX.utils.book_new(); wb.Workbook = { Views:[{ RTL:true }] }; XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "الحضور"); XLSX.writeFile(wb, `الحضور-والمهتدين-${TODAY}.xlsx`);
-}
 
 /* =============== 7) Alerts bell + device notifications =============== */
 function alerts(){
@@ -512,7 +507,6 @@ document.addEventListener("click", async ev => {
   const t = ev.target.closest("button,[data-rq]"); if (!t) return;
   const D = t.dataset;
   if (t.id === "bell") return bellOpen();
-  if (D.notif !== undefined) { const p = await Notification.requestPermission(); toast(p === "granted" ? "فُعّلت الإشعارات على هذا الجهاز" : "لم تُفعّل الإشعارات"); if (p === "granted") devNotify("تم التفعيل", "ستصلك تنبيهات نظام الجاليات على هذا الجهاز"); return; }
   if (t.id === "iz-go") return intakeGo();
   if (D.izrm !== undefined) { INTAKE.files.splice(+D.izrm, 1); return intakeAdd([]); }
   if (D.rqt) { S.f.rqt = D.rqt; return render(); }
@@ -534,8 +528,6 @@ document.addEventListener("click", async ev => {
   if (D.wkprint !== undefined) return printArea("#wk-sheet");
   if (D.wktxt !== undefined) { const ok = await cpCopy(weekText()); return toast(ok ? "نُسخ الجدول، الصقه في الواتساب" : "تعذّر النسخ"); }
   if (D.attsave) { const day = $("#att-d").value, c = $("#att-c").value; if (!day || c === "") return toast("اكتب التاريخ وعدد الحضور"); try { await attSave(D.attsave, day, c, $("#att-v").value, $("#att-n").value.trim()); toast("سُجّل الحضور"); const e = S.byId.get(D.attsave); $(".att")?.replaceWith(Object.assign(document.createElement("div"), { innerHTML:attBlock(e) }).firstElementChild); } catch (e) { writeFail(e); } return; }
-  if (D.atm) { S.f.atm = D.atm; return render(); }
-  if (D.attxl !== undefined) return attXlsx();
   if (D.report !== undefined) return reportDownload();
   if (D.bknow !== undefined) { const { error } = await sb.rpc("backup_now"); if (error) return writeFail(error); toast("أُخذت نسخة احتياطية"); return bkLoad(); }
   if (D.bkxl) return bkXlsx(+D.bkxl);

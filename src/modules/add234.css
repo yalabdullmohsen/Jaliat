@@ -3,7 +3,6 @@
 .ax-fab .ei{color:var(--gold);width:18px;height:18px}
 .ax-fab:hover{filter:brightness(1.08)}.ax-fab:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .ax-fab[hidden]{display:none}
-body.ax-up .ax-fab{bottom:calc(76px + env(safe-area-inset-bottom))}
 body.ax-dr .ax-fab{display:none}
 .ax-dbtn{display:inline-flex;align-items:center;gap:6px;margin-inline-start:auto;font-size:var(--fs-sm);padding:6px 12px;border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line))}
 .ax-dbtn .ei{color:var(--gold)}
@@ -39,7 +38,6 @@ body.ax-dr .ax-fab{display:none}
   .ax-fab{bottom:calc(84px + env(safe-area-inset-bottom));padding:13px}
   .ax-fab span{display:none}
   .ax-dbtn span{display:none}
-  body.ax-up .ax-fab{bottom:calc(146px + env(safe-area-inset-bottom))}
   .ax-panel{top:auto;width:100%;max-height:88vh;right:0;left:0;border-radius:18px 18px 0 0;border-inline-end:0;border-top:1px solid var(--line);box-shadow:0 -20px 50px -20px var(--pal-black-a35)}
 }
 @media print{.ax-fab,.ax-panel,.ax-fchip{display:none!important}}

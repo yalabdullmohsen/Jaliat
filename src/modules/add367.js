@@ -45,8 +45,7 @@ hookOn("palAll", A => { A.push({ g:"الصفحات", t:"التعاميم", s:"ا
 const circShow = async id => { CIRC.loaded = false; await circLoad(); go("circ"); setTimeout(() => document.getElementById("circ-" + id)?.scrollIntoView({ block:"start" }), 200); };
 linkOn("circ", id => circShow(id));
 linkOn("circd", async id => { CIRC.loaded = false; await circLoad(); go("circ"); setTimeout(() => document.getElementById("circd-" + id)?.scrollIntoView({ block:"start" }), 200); });
-IB_K.circ = "تعميم للاعتماد"; { const _i = ibCollect; ibCollect = function(...a){ const L = _i(...a); if (!Array.isArray(L)) return L; if (!CIRC.loaded) { circLoad().then(() => circApprover() && circWait().length && render()); return L; } if (!circApprover()) return L;
-  for (const d of circWait()) L.push({ base:2, k:"circ", id:d.id, key:"circ:" + d.id, t:"تعميم بانتظار اعتمادك: " + d.title, s:[whoName(d.by), CIRC_AUD[d.aud] || ""], due:"", at:d.at, one:true, open:() => go("circ"), q:{ l:"مراجعة وقرار", run:() => go("circ") } }); return L; }; }
+hookOn("ibDecisions", L => { if (!CIRC.loaded && !CIRC.busy) circLoad().then(() => circApprover() && circWait().length && render()); return CIRC.loaded && circApprover() ? [...L, ...circWait().map(d => ({ k:"تعميم للاعتماد", t:"تعميم بانتظار اعتمادك: " + d.title, s:[whoName(d.by), CIRC_AUD[d.aud]], at:d.at, go:"circ" }))] : L; }, "add367:dec");
 document.addEventListener("click", async ev => { const t = ev.target.closest?.("[data-crnew],[data-crsend],[data-crdel],[data-cropen],[data-crok],[data-cred],[data-crno],[data-crnos],[data-crwd],[data-crre]"); if (!t) return; const D = t.dataset;
   if (D.cropen) return circShow(D.cropen); if (D.crnew !== undefined) return circForm(); if (D.crsend !== undefined) return circSend(t);
   if ((D.crok || D.cred || D.crno || D.crnos !== undefined || D.crdel) && !circApprover()) return;

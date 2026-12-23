@@ -211,7 +211,6 @@ hookOn("boot9", () => { Promise.all([loadNtf(), loadPrefs(), loadTasks(), pushSy
 }, "add14:_boot9n");
 document.addEventListener("click", async ev => {
   const t = ev.target.closest("button,[data-task],[data-tkp]"); if (!t) return; const D = t.dataset;
-  if (D.btab) { S.bellTab = D.btab; $("#bell-pop")?.remove(); return bellOpen(); }
   if (D.nlink !== undefined) { ntfRead([+D.nid]); $("#bell-pop")?.remove(); return openLink(D.nlink); }
   if (D.nall !== undefined) { ntfRead(S.ntf.filter(x => !x.read_at).map(x => x.id)); $("#bell-pop")?.remove(); return bellOpen(); }
   if (D.nset !== undefined) return nSettings();

@@ -230,7 +230,7 @@ tbody td{border-bottom:1px solid var(--line-2)}
 
 :root:not([data-theme="dark"]) #side.side{color:var(--side-ink);border-inline-end:1px solid #CFE6D9;scrollbar-color:var(--pal-green-15-a18) transparent}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="dark"]) #side.side{color:var(--side-ink);border-inline-end:0}}
-.side-lt #side .brand,.side-lt #side .side-foot,.side-lt #nav-fav{border-color:var(--pal-green-15-a12)}
+.side-lt #side .brand,.side-lt #side .side-foot{border-color:var(--pal-green-15-a12)}
 .side-lt #side .brand b,.side-lt #side .brand strong{color:var(--side-ink)}
 .side-lt #side .nav button{color:var(--side-muted)!important}
 .side-lt #side .nav button svg{color:var(--pal-green-31);stroke:var(--pal-green-31)}
@@ -272,7 +272,7 @@ tbody td{border-bottom:1px solid var(--line-2)}
 .side-lt .panel-h h3{font-size:15.5px}
 /* sidebar: white, royal green current page with gold icon */
 .side-lt #side.side{background:var(--color-surface);border-inline-end:1px solid var(--pal-gold-88)!important;box-shadow:none}
-.side-lt #side .brand,.side-lt #side .side-foot,.side-lt #nav-fav{border-color:var(--pal-gold-88)!important}
+.side-lt #side .brand,.side-lt #side .side-foot{border-color:var(--pal-gold-88)!important}
 .side-lt #side .nav button{color:#3A352B!important;font-weight:500}
 .side-lt #side .nav button svg{color:var(--pal-orange-48)!important;stroke:var(--pal-orange-48)}
 .side-lt #side .nav button:hover{background:#F6F1E6!important;color:var(--color-nav-text)!important}
@@ -311,7 +311,7 @@ tbody td{border-bottom:1px solid var(--line-2)}
 .side-dk .top h1,.side-dk .panel-h h3,.side-dk .mw-top h2,.side-dk h2.pg,.side-dk .brand b,.side-dk .brand strong{font-family:"Noto Kufi Arabic","IBM Plex Sans Arabic",sans-serif;font-weight:700}
 .side-dk .panel-h h3{font-size:15.5px}
 .side-dk #side.side{background:var(--color-nav-bg);border-inline-end:1px solid var(--pal-gray-15)!important;box-shadow:none}
-.side-dk #side .brand,.side-dk #side .side-foot,.side-dk #nav-fav{border-color:var(--pal-gray-15)}
+.side-dk #side .brand,.side-dk #side .side-foot{border-color:var(--pal-gray-15)}
 .side-dk #side .nav button{color:#D6CFBF!important;font-weight:500}
 .side-dk #side .nav button svg{color:var(--pal-gray-51)!important;stroke:var(--pal-gray-51)}
 .side-dk #side .nav button:hover{background:var(--pal-gray-12-3)!important;color:var(--pal-white)!important}

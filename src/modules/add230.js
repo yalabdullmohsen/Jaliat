@@ -141,7 +141,7 @@ function nav230(){ const nav = $("#nav"); if (!nav || document.body.classList.co
   const anchor = nav.querySelector(":scope > .nav-q");
   let prev = anchor; for (const [g] of NAV230) { const el = G[g]; if (prev) prev.after(el); else nav.prepend(el); prev = el; }
   /* كل زر تنقل في القائمة (عدا «الأكثر استخدامًا» القديمة) يُنقل لمجموعته بترتيبها؛ غير المعروف يذهب إلى «العمل اليومي» */
-  const btns = [...nav.querySelectorAll("button[data-nav], button[data-ext]")].filter(b => !b.closest("#nav-fav") && !(b.closest(".ng339-b") && NAV339_TOP.includes(b.dataset.nav)));   /* ما في «الأكثر استخدامًا» يبقى مكانه: كان يُنقل ويُعاد مع كل رسم */
+  const btns = [...nav.querySelectorAll("button[data-nav], button[data-ext]")].filter(b => !(b.closest(".ng339-b") && NAV339_TOP.includes(b.dataset.nav)));   /* ما في «الأكثر استخدامًا» يبقى مكانه: كان يُنقل ويُعاد مع كل رسم */
   const order = k => { const g = NAV230.find(x => x[0] === NAV230_OF[k]); return g ? g[2].indexOf(k) : 99; };
   const buckets = Object.fromEntries(NAV230.map(([g]) => [g, []]));
   for (const b of btns) { const k = b.dataset.nav || "wq-ext"; let g = NAV230_OF[k] || (k === "wq-ext" ? "msgs" : "work");

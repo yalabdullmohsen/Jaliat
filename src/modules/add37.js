@@ -56,7 +56,6 @@ hookOn("priorities", P0 => { const P = P0; const n = S.canWrite ? wqTodo().lengt
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return; const D = t.dataset;
   if (D.wnoc) { S.wqF.oc = D.wnoc; document.querySelectorAll("#wn-oc button").forEach(x => x.classList.toggle("on", x === t)); return wnRefresh(); }
   if (D.wnsend !== undefined) return wnSend();
-  if (D.wngo !== undefined) { $("#wn")?.scrollIntoView({ behavior:"smooth", block:"start" }); return; }
 });
 document.addEventListener("change", ev => { if (ev.target.id === "wn-c") wnRefresh(); });
 document.addEventListener("input", ev => { if (ev.target.id === "wn-why") wnRefresh(); });

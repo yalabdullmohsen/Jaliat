@@ -33,3 +33,5 @@ tr.ib-hl td{background:var(--gold-soft)}
   .ib-acts{justify-content:flex-start}.ib-acts .btn{flex:1;justify-content:center}
   .ob-bar select{max-width:none!important;flex:1 1 100%}
 }
+
+.seg>[data-ibprivateref]{align-self:stretch;height:auto}

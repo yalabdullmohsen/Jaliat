@@ -3,8 +3,6 @@ const GONE58 = ["decisions", "recs", "visits"];
 const _go58 = go; go = function(v, ...a){ return _go58(GONE58.includes(v) ? "home" : v, ...a); };
 hookOn("priorities", P0 => { return P0.filter(p => !/قرار جديد من رئيس القسم|توصية/.test(p.t || "")); }, "add48:_prio58");
 hookOn("palAll", A0 => { return A0.filter(x => !/توصية|قرار|زيارة/.test((x.t || "") + " " + (x.txt || ""))); }, "add48:_palAll58");
-/* «الأكثر استخدامًا» removed from the sidebar at Yousef's request */
-navFav = function(){ $("#nav-fav")?.remove(); };
 /* sidebar always open: every group expanded, no folding (Yousef's request) */
 ngApply = function(){ document.querySelectorAll("#nav .ng").forEach(g => { g.classList.remove("cl"); g.querySelector(".sep")?.setAttribute("aria-expanded", "true"); const d = g.querySelector(".ng-n"); if (d) d.hidden = true; }); };
 try { if (!LS.get("mini58", false)) { $("#app")?.classList.remove("mini"); LS.set("mini", false); LS.set("mini58", true); } localStorage.removeItem("ng"); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ }

@@ -79,7 +79,7 @@ function alertIndex(force){
   try {
     for (const r of akRadarAll()) { const k = akKey(r, "radar", c); put(k, "radar", r); const e = M.get(k); if (e && (!e.radar || r.st === "open")) e.radar = r; }
     for (const r of (typeof OB === "object" ? OB.all || OB.list || [] : [])) put(akKey(r, "oblig", c), "oblig", r);
-    try { for (const x of (typeof _ibCollect244 === "function" ? _ibCollect244() : [])) put(akKey(x, "inbox", c), "inbox", x); } catch (e) { logErr("add244:82", e); }
+    try { for (const x of ibCollect()) put(akKey(x, "inbox", c), "inbox", x); } catch (e) { logErr("add244:82", e); }
     try { for (const f of [_wsTasks244, _wsActions244, _wsDates244]) for (const x of f()) put(akKey(x, "home", c), "home", x); } catch (e) { logErr("add244:83", e); }
     for (const r of (typeof TX === "object" ? TX.all || [] : [])) if (r.open || r.cls === "closed") put(akKey(r, "tx", c), "tx", r);
   } finally { AK.busy = false; }
@@ -90,13 +90,6 @@ const akTags = (k, here) => { const e = alertIndex().get(k); const o = e ? akOth
   return o.length ? `<span class="ak-tags" title="البند نفسه يظهر أيضًا في: ${esc(o.map(s => AK_SRC[s]).join("، "))}"><span class="ak-l">أيضًا في</span>${o.map(s => `<span class="ak-t ak-${s}">${esc(AK_SRC[s])}</span>`).join("")}</span>` : ""; };
 const akMutedNote = (n, what) => n ? `<p class="ak-muted">${ei("hourglass")}${arCount(n, "بند")} مؤجل أو مغلق في الرادار لا ${n === 1 ? "يظهر" : "تظهر"} في ${esc(what)}. <button type="button" class="lnk" data-go="radar">عرضها في الرادار</button></p>` : "";
 
-/* ---------- صندوق عملي ---------- */
-const _ibCollect244 = ibCollect;
-ibCollect = function(){ const c = akCtx(), r = akDedupe(_ibCollect244.apply(this, arguments), x => (x._ak = akKey(x, "inbox", c)), akMuted); WB.muted = r.hidden; return r.list; };
-hookOn("vMyInbox", h => { const by = new Map((WB.list || []).map(x => [x.key, x]));
-  return h.replace(/<article class="ib-row([^"]*)">([\s\S]*?)<\/article>/g, (m, cl, inner) => { const k = (inner.match(/data-ibo="([^"]*)"/) || [])[1], x = k && by.get(k.replace(/&quot;/g, '"').replace(/&amp;/g, "&"));
-      if (!x || !x._ak) return m; return `<article class="ib-row${cl}" data-ak="${esc(x._ak)}">${inner.replace(/(<span class="ib-kind">[\s\S]*?<\/span>)/, `$1${akTags(x._ak, "inbox")}`)}</article>`; })
-    .replace(`<div class="ib-list">`, akMutedNote(WB.muted, "صندوق عملي") + `<div class="ib-list">`); }, "add244:vMyInbox");
 
 /* ---------- الالتزامات: القائمة الخام OB.all، والظاهر OB.list بلا تكرار ولا مكتوم (الفهرس والعدّاد يقرآن الظاهر نفسه) ---------- */
 function akObFilter(){ if (!OB.all) OB.all = (OB.list || []).slice(); const c = akCtx(), r = akDedupe(OB.all, x => (x._ak = akKey(x, "oblig", c)), akMuted); OB.list = r.list; OB.muted = r.hidden; }
@@ -106,7 +99,7 @@ function vOblig(){ if (OB.loaded) akObFilter(); const h = vObligBase.apply(this,
     .replace(`<div class="ob-grid">`, akMutedNote(OB.muted, "الالتزامات") + `<div class="ob-grid">`); }
 
 /* ---------- الرئيسية: «ماذا عليّ اليوم» أولًا بلا تكرار، والإحاطة لا تعيد ما ظهر فوقها ---------- */
-const _wsTasks244 = wsTasks, _wsActions244 = wsActions, _wsDates244 = wsDates;
+const _wsTasks244 = wsTasks, _wsActions244 = wsActions0, _wsDates244 = wsDates0;
 const WSK = { seen:new Set(), muted:0 };
 const akWs = orig => function(){ const c = akCtx(), out = [];
   for (const x of orig.apply(this, arguments)) { const k = x._ak = akKey(x, "home", c); if (akMuted(k)) { WSK.muted++; continue; } if (WSK.seen.has(k)) continue; WSK.seen.add(k); out.push(x); }

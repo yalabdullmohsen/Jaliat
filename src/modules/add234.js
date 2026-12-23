@@ -273,7 +273,6 @@ function axMount(){ if ($("#ax-fab")) return;
     <aside id="ax-panel" class="ax-panel" role="dialog" aria-label="المساعد" hidden></aside>`);
   const d = $("#drawer"); if (d && window.MutationObserver) new MutationObserver(() => { clearTimeout(axDrawer.t); axDrawer.t = setTimeout(axDrawer, 0); }).observe(d, { attributes:true, attributeFilter:["hidden"], childList:true }); }
 function axSync(){ axMount(); const app = $("#app"), b = $("#ax-fab"); if (b) b.hidden = !app || app.hidden;
-  const cp = $("#cpfab"); document.body.classList.toggle("ax-up", !!cp && !cp.hidden && getComputedStyle(cp).display !== "none");
   if (AX.open) { const c = axCtx(), line = $("#ax-panel .ax-ctx"); if (line) line.innerHTML = `<span>الشاشة: <b>${esc(c.title)}</b></span><span>السجل: <b>${esc(axCtxLine(c))}</b></span>`; } }
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender234) */
 hookOn("afterRender:chain", function(v){ axSync(); }, "add234:ar1");

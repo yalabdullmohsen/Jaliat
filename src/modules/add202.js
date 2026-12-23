@@ -29,7 +29,7 @@
 .side-foot .sf-links{display:flex;gap:8px}
 .side-foot .sf-links .btn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;padding-inline:6px}
 .side-foot .sf-meta{display:grid;gap:2px;text-align:center;font-size:11px;color:var(--side-muted);line-height:1.6}
-.side-foot .sf-meta .app-ver,.side-foot .sf-meta .ij-copy-inline{font-size:11px;margin:0;padding:0;border:0;background:none;color:inherit}
+.side-foot .sf-meta .ij-copy-inline{font-size:11px;margin:0;padding:0;border:0;background:none;color:inherit}
 .shell.mini .side-foot .me{flex-direction:column;background:none;padding:0}
 .shell.mini .side-foot .sf-links{flex-direction:column}
 .shell.mini .side-foot .sf-meta,.shell.mini .side-foot .online{display:none}
@@ -59,9 +59,9 @@ function sideFootTidy(){ const f = document.querySelector("#side .side-foot"); i
     [sg, rq].forEach(b => { if (b && b.parentElement !== L) L.append(b); }); if (rq) { rq.title = "طلب إضافة للنظام"; if (!rq.dataset.sf) { rq.dataset.sf = 1; rq.innerHTML = `${icon("i-spark")} طلب إضافة`; } }
     (on || me) ? (on || me).after(L) : f.append(L); }
   /* 5) الإصدار والحقوق في الأسفل */
-  const ver = $("#app-ver"), cp = f.querySelector(".ij-copy-inline");
-  if (ver || cp) { let M = f.querySelector(".sf-meta"); if (!M) { M = document.createElement("div"); M.className = "sf-meta"; }
-    [ver, cp].forEach(x => { if (x && x.parentElement !== M) M.append(x); }); if (M.parentElement !== f || f.lastElementChild !== M) f.append(M); } }
+  const cp = f.querySelector(".ij-copy-inline");
+  if (cp) { let M = f.querySelector(".sf-meta"); if (!M) { M = document.createElement("div"); M.className = "sf-meta"; }
+    if (cp.parentElement !== M) M.append(cp); if (M.parentElement !== f || f.lastElementChild !== M) f.append(M); } }
 hookOn("afterRender", () => sideFootTidy(), "add202:sideFootTidy");   /* ARC-02 (v256): الخطأ يُسجَّل عبر hookRun بدل ابتلاعه */
 setTimeout(() => { try { renderOnline(); sideFootTidy(); } catch (e) { logErr("add202:67", e); } }, 0);
 setTimeout(() => { try { sideFootTidy(); } catch (e) { logErr("add202:68", e); } }, 2500); /* بعد سطر الحقوق (brand.js مؤجَّل) */

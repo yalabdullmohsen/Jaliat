@@ -32,7 +32,7 @@ test("الوحدة add231 بالأغلفة، وبلا <style> حرفي، ومد�
 });
 
 test("الإجراءات السريعة تستدعي دوال الإجراء الموجودة ولا تكتب في الجداول مباشرة", () => {
-  for (const f of ["taskSave(", "rqAck(", "grantUse(", "scOpen(", "ntfRead(", "wqTodo(", "puLoad", "openLink("]) assert.ok(js.includes(f), f);
+  for (const f of ["grantUse(", "scOpen(", "ntfRead(", "wqTodo(", "puLoad", "openLink("]) assert.ok(js.includes(f), f);
   assert.doesNotMatch(js, /sb\.from\(/, "لا كتابة مباشرة في الجداول");
 });
 
