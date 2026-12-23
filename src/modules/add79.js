@@ -51,7 +51,7 @@ function wqForm0(id){
   const reply = wqIndex(), st = wqStage(w, reply), tr = S.wqt.get(id), r = reply.get(id);
   const more = [`<button class="btn btn-ghost" type="button" data-ext="${WQ_VIEW(w.id)}">فتح في وثيقة الرسمية</button>`,
     S.admin ? `<button class="btn btn-ghost" type="button" data-wqtask="${esc(w.id)}">إسناد متابعة لموظف</button>` : "",
-    S.admin && canPermit() ? (() => { const lect = (String(w.body || "").match(/(?:الشيخ|فضيلة الشيخ|الداعية)\s*\/?\s*([^\n،,.(]{4,40})/) || [])[1] || "", mos = (String(w.body || "").match(/(مسجد\s*\/?\s*[^\n،,.(]{3,40})/) || [])[1] || ""; return `<button class="btn btn-ghost" type="button" data-pgfrom="1" data-pd='${esc(JSON.stringify({ sheikh:lect.trim(), mosque:mos.trim(), topic:w.subj || "", source:`#wq:${w.id}` }))}'>تفويض موظف بالتصريح</button>`; })() : "",
+    S.admin && canPermit() ? (() => { const { lect, mos } = wqLectMos(w); return `<button class="btn btn-ghost" type="button" data-pgfrom="1" data-pd='${esc(JSON.stringify({ sheikh:lect, mosque:mos, topic:w.subj || "", source:`#wq:${w.id}` }))}'>تفويض موظف بالتصريح</button>`; })() : "",
     S.canWrite ? (st === "done" ? `<button class="btn btn-ghost" type="button" data-wqts="follow:${esc(id)}">↺ إرجاع لقيد المتابعة</button>` : `<button class="btn btn-ok" type="button" data-wqts="done:${esc(id)}">✓ تم الإنجاز</button>`) : ""].filter(Boolean).join("");
   if (!PAU.L && !PAU.off) pauLoad().then(() => { if (PAU.L && S.form?.kind === "wq" && S.form.id === id && wqAns(w)) wqForm(id); });   // قرار كل درس يصل مرة واحدة ثم يبقى
   openDrawer(`كتاب وثيقة ⁦${no}⁩`, wqAnsBox(w) + `

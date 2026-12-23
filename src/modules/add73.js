@@ -55,12 +55,14 @@ function pBook(actId){ const e = S.byId?.get(actId); if (!e?.doc) return null; c
   const w = c.by.get(wqKeyNo(e.doc)), r = w && (wqDir(w) === "in" ? w : c.reply.get(w.id)), d = docBy[e.doc];
   return { no:r?.no || d?.no || e.doc, req:e.doc, date:a.date || "", to:a.end || "" }; }
 const pBookD = () => S.form?.book ? { book:S.form.book } : {};
-/* حارس نهائي: لا يصدر تصريح باسم شيخ أو مسجد هو في الحقيقة رأس جدول (المسجد، المنطقة، اليوم، التوقيت…) */
-const sane = v => !!String(v || "").trim() && !String(v).trim().split(/\s+/).some(x => HDR_W.test(x) && x !== "مسجد" && x !== "جامع");
+/* حارس نهائي: لا يصدر تصريح باسم شيخ أو مسجد هو في الحقيقة رأس جدول (المسجد، المنطقة، اليوم، التوقيت…)،
+   والجدول الواصل من وثيقة ملتصق الكلمات (23/12/2026: صدر تصريح باسم «البرنامجالمسجدالمنطقة…»)، فتُفحص الكلمة داخل النص أيضًا */
+const HDR_GLUE = /البرنامج|المنطق[ةه]\s*المحافظ|المحافظ[ةه]\s*اليوم|المنطق[ةه]\s*اليوم|اليوم\s*(?:الوقت|التوقيت|والتاريخ)|اسم الشيخ|الشيخ\s*المسجد/;
+const sane = v => !!String(v || "").trim() && !HDR_GLUE.test(v) && !String(v).trim().split(/\s+/).some(x => HDR_W.test(x) && x !== "مسجد" && x !== "جامع");
 const _permitIssue73 = permitIssue;
 permitIssue = async function(){ const sh = $("#p-sheikh")?.value, mo = $("#p-mosque")?.value;
   if (!sane(sh)) return toast("اسم الشيخ يبدو رأس جدول وليس اسمًا، صحّحه قبل الإصدار");
-  if (/المنطق[ةه]\s+اليوم|اليوم\s+التوقيت/.test(String(mo || ""))) return toast("اسم المسجد غير صحيح، صحّحه قبل الإصدار");
+  if (HDR_GLUE.test(String(mo || ""))) return toast("اسم المسجد غير صحيح، صحّحه قبل الإصدار");
   return _permitIssue73(); };
 
 /* صفحة المنسقون: أزرار ظاهرة للإضافة والتعديل بدل البحث عنها — «إضافة جالية»، وعلى كل جالية «+ منسق» و«تعديل» */

@@ -54,6 +54,7 @@ grantSave = async function(){ { const e = $("#p-date2")?.value, d = $("#p-date")
     const n = Math.round((dOf(e) - dOf(d)) / 864e5) + 1, k = "rng" + e; if (!DUR.find(x => x[0] === k)) DUR.push([k, `حتى ${fmt(e)}`, n, e]); const sel = $("#p-dur"); if (sel && !sel.querySelector(`[value="${k}"]`)) sel.insertAdjacentHTML("beforeend", `<option value="${k}">حتى ${fmt(e)}</option>`); if (sel) sel.value = k; } }
   const v = id => $("#" + id)?.value.trim() || "", days = pdGet();
   if (!v("g-to") || !v("p-sheikh") || !v("p-mosque") || !v("p-date")) return toast("اختر الموظف وأكمل اسم الشيخ والمسجد والتاريخ");
+  if (!sane(v("p-sheikh")) || HDR_GLUE.test(v("p-mosque"))) return toast("اسم الشيخ أو المسجد رأس جدول وليس اسمًا، صحّحه قبل الإرسال");
   const mode = v("p-pray") || "none", rep = v("p-rep") || "weekly", prayer = PRAYERS.includes(mode) ? mode : "";
   const dur = DUR.find(x => x[0] === v("p-dur")) || DUR[0];
   const preset = { sheikh:v("p-sheikh"), mosque:v("p-mosque"), topic:v("p-topic"), lang:v("p-lang"), date:v("p-date"), t_from:mode === "clock" ? v("p-from") : "", t_to:mode === "clock" ? v("p-to") : "",
@@ -104,12 +105,19 @@ function pFindBase(v){ const val = String(v || "").trim(); if (!val) return;
   const src = w ? [wqParent(w), w].filter(Boolean) : []; for (const x of src) { let P = null; try { P = wqPlan(x); } catch (e) { logErr("add63:92", e); } if (P?.acts?.length) { PPLAN.set(x.no, { w:x, acts:P.acts });
       if (P.acts.length === 1) { $("#p-act-pick")?.remove(); return pFillPlan(P.acts[0], x); }
       pFillPlan(P.acts[0], x); return pPick(P.acts.map((a, i) => ({ k:`w:${x.no}:${i}`, l:`${a.lect || "—"} · ${mosBy[a.mosque]?.name || a.mosRaw || ""} · ${daysText(a) || ""} ${a.time || ""}` })), `من الكتاب ${x.no} مُلئت بيانات الأول، واختر غيره إن أردت:`); } }
+  for (const x of src) { const R = wqRowActs(x); if (!R.length) continue; PPLAN.set(x.no, { w:x, acts:R }); pFillPlan(R[0], x); if (R.length < 2) return $("#p-act-pick")?.remove();
+    return pPick(R.map((a, i) => ({ k:`w:${x.no}:${i}`, l:`${a.lect} · ${a.mosRaw} · ${daysText(a) || ""} ${a.time}` })), `من الكتاب ${x.no} مُلئت بيانات الأول، واختر غيره إن أردت:`); }
   if (w) return pFillLetter(w);
   toast("رقم الكتاب غير موجود في إنجاز"); }
-function pFillLetter(w){ const t = [wqParent(w), w].filter(Boolean).map(x => x.body || "").join("\n");
-  const lect = (t.match(/(?:فضيلة\s*)?(?:الشيخ|الداعية|الدكتور)\s*\/?\s*([^\n،,.(]{4,40})/) || [])[1] || "", mos = (t.match(/(مسجد\s*\/?\s*[^\n،,.(]{3,40})/) || [])[1] || "";
+/* دروس جدول الكتاب الواصل من وثيقة ملتصق الكلمات، بقارئ الجداول نفسه (WT) */
+const wqRowActs = w => (wtRead(w)?.rows || []).map(r => ({ lect:r.lect, mosRaw:[r.mosque, r.area].filter(Boolean).join("، "), days:DAYS.map((d, i) => r.day.includes(d) ? i : -1).filter(i => i >= 0), time:r.time, type:r.prog, title:"", comm:wqComm(w) || "" })).map(a => { try { return { ...a, mosque:tolAct({ ...a }, { comm:a.comm })?.mosque || "" }; } catch (_) { return a; } });
+/* الشيخ والمسجد من نص الكتاب: درس واحد في الجدول يُؤخذ منه، وعدة دروس لا يُخمَّن أيها، والنص بلا جدول يُقرأ بعبارته */
+function wqLectMos(w){ const L = [wqParent(w), w].filter(Boolean); for (const x of L) { const R = wqRowActs(x); if (R.length) return R.length > 1 ? { lect:"", mos:"" } : { lect:R[0].lect, mos:"مسجد " + R[0].mosRaw }; }
+  const t = L.map(x => x.body || "").join("\n"), lect = ((t.match(/(?:فضيلة\s*)?(?:الشيخ|الداعية|الدكتور)\s*\/?\s*([^\n،,.(]{4,40})/) || [])[1] || "").trim(), mos = ((t.match(/(مسجد\s*\/?\s*[^\n،,.(]{3,40})/) || [])[1] || "").trim();
+  return { lect:sane(lect) ? lect : "", mos:HDR_GLUE.test(mos) ? "" : mos }; }
+function pFillLetter(w){ const { lect, mos } = wqLectMos(w);
   const set = (id, v) => { const x = $("#" + id); if (x && v && !x.readOnly && !x.value) x.value = v; };
-  set("p-sheikh", lect.trim()); set("p-mosque", mos.trim()); set("p-topic", permitTopic(w.subj) === "درس ديني" ? "" : w.subj); set($("#g-note") ? "g-note" : "p-note", `كتاب ${w.no}`);
+  set("p-sheikh", lect); set("p-mosque", mos); set("p-topic", permitTopic(w.subj) === "درس ديني" ? "" : w.subj); set($("#g-note") ? "g-note" : "p-note", `كتاب ${w.no}`);
   if (S.form) S.form.act = ""; toast(lect || mos ? "تعبّأت البيانات من نص الكتاب، راجعها وكمّل الناقص" : "الكتاب ما فيه اسم شيخ ولا مسجد واضح، كمّل يدويًا"); }
 document.addEventListener("input", ev => { if (ev.target.id !== "p-act") return; clearTimeout(pFind._t); const v = ev.target.value; pFind._t = setTimeout(() => pFind(v), 350); });
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-pfill]"); if (!b) return; const k = b.dataset.pfill;

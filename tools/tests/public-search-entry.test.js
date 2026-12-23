@@ -5,7 +5,7 @@ const read=(p)=>fs.readFileSync(p,"utf8");
 const htmlWithoutSchema=p=>p.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g,"");
 const schema=p=>JSON.parse(p.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
 const canonical="https://injazkwt.com/about/", english=canonical+"en/";
-const deptPaths=["jaliyat-men","jaliyat-women","introducing-islam"];
+const deptPaths=["jaliyat-women","introducing-islam"];
 test("خريطة إنجاز تحصر الفهرسة في الصفحات التعريفية العامة",()=>{
  const sitemap=read("about/sitemap.xml"),about=read("about/index.html"),en=read("about/en/index.html");
  assert.deepEqual([...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]),[canonical+"sitemap.xml"]);
@@ -42,7 +42,7 @@ test("صفحات الدخول والعمل والتسجيلات لا تُعرض 
 });
 
 test("لكل قسم عنوان فريد ورابط عام، والبوابة المشتركة تظل خارج الخريطة",()=>{
- const labels=["إنجاز الجاليات رجال","إنجاز الجاليات نساء","إنجاز التعريف بالإسلام"];
+ const labels=["إنجاز الجاليات نساء","إنجاز التعريف بالإسلام"];
  for(const [i,d] of deptPaths.entries()){
   const path="about/"+d+"/",p=read(path+"index.html");
   assert.ok(p.includes("<h1>"+labels[i]+"</h1>"));
@@ -93,4 +93,11 @@ test("هوية إنجاز ثنائية اللغة وزر الدخول ينتقل
  assert.match(ar,/إنجاز الكويت/);
  assert.match(en,/INJAZ Kuwait youth training/);
  assert.match(read("about/site.css"),/\.access-hub \.access-card\{[^\n]*min-height:70px/);
+});
+
+test("صفحة «رجال» القديمة تُحوَّل فورًا إلى الصفحة المعتمدة، وتخرج من الخريطة والروابط (أمر يوسف 23/12/2026)",()=>{
+ for(const [p,to] of [["about/jaliyat-men/index.html",canonical],["about/en/jaliyat-men/index.html",english]]){
+  const h=read(p); assert.ok(h.includes('rel="canonical" href="'+to+'"')); assert.ok(h.includes('http-equiv="refresh" content="0; url='+to+'"')); assert.doesNotMatch(h,/<h1|hreflang/);
+ }
+ for(const p of ["about/sitemap.xml","about/index.html","about/en/index.html",...deptPaths.flatMap(d=>["about/"+d+"/index.html","about/en/"+d+"/index.html"])])assert.doesNotMatch(read(p),/jaliyat-men/,p);
 });
