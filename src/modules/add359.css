@@ -25,7 +25,8 @@
 .rk-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 @media (max-width:700px){.rkb>.rk-k{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:900px){.rk-b .btn{min-height:44px}.rk-x{width:44px}.rk-sub{-webkit-line-clamp:1}}
-/* بوابة إنجاز: التبويبات سطر واحد يُمرَّر، ومحتواها تحتها مباشرة */
+/* بوابة إنجاز: التبويبات سطر واحد على الحاسوب، وتلتف على الجوال فتظهر كلها بلا سحب */
 .pv-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}.pv-tabs::-webkit-scrollbar{display:none}
 .pv-tabs button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-pill);background:var(--color-surface);color:var(--color-text-muted);font:inherit;font-size:var(--fs-sm);font-weight:600;white-space:nowrap;cursor:pointer}
 .pv-tabs button.on{background:var(--color-primary-soft);border-color:color-mix(in srgb,var(--color-primary) 26%,transparent);color:var(--color-primary)}.pv-bar{display:grid;gap:10px;margin-bottom:12px}.pv-bar>*{min-width:0}
+@media (max-width:700px){.pv-tabs{flex-wrap:wrap;gap:6px}.pv-tabs button{flex:1 1 auto;padding:0 10px}}
