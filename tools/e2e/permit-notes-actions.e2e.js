@@ -19,7 +19,7 @@ const WIDTHS = (process.env.WIDTHS || "1440,390").split(",").map(Number);
     await ctx.route(u => !u.href.startsWith(base), rt => { const u = rt.request().url(); if (!/supabase|jsdelivr|fonts\.g|gstatic/.test(u)) ext.add(u.split("?")[0]);
       return /\.css(\?|$)|fonts\.googleapis/.test(u) ? rt.fulfill({ status: 200, contentType: "text/css", body: "" }) : rt.fulfill({ status: 200, contentType: "text/javascript", body: "" }); });
     await ctx.route("**/vendor/supabase-js@2.45.4/supabase.js", rt => rt.fulfill({status:200,contentType:"text/javascript",body:""}));
-    await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); localStorage.setItem("start91:u1", "1"); sessionStorage.setItem("sri-retry", "1"); });
+    await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); sessionStorage.setItem("sri-retry", "1"); });
     await ctx.addInitScript({ path: path.join(__dirname, "seed.js") });
     await ctx.addInitScript({ path: path.join(__dirname, "fake.js") });
     const p = await ctx.newPage(); let cur = "boot";

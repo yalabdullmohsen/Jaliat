@@ -24,7 +24,7 @@ const EXTRA = () => { const D = window.__DB;
     await ctx.route(/cdnjs\.cloudflare\.com/, rt => { cdnjs.push(rt.request().url()); rt.abort(); });
     await ctx.route(/html2canvas-pro@1\.5\.8\/dist\/html2canvas-pro\.min\.js/, rt => rt.fulfill({ status: 200, contentType: "text/javascript", headers: { "access-control-allow-origin": "*" }, body: fs.readFileSync(H2C) }));
     await ctx.route(/supabase\.co|jsdelivr(?!.*html2canvas)|googleapis|gstatic|unpkg/, rt => rt.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
-    await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); localStorage.setItem("start91:u1", "1"); sessionStorage.setItem("sri-retry", "1"); });
+    await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); sessionStorage.setItem("sri-retry", "1"); });
     await ctx.addInitScript({ path: path.join(__dirname, "seed.js") });
     await ctx.addInitScript({ path: path.join(__dirname, "fake.js") });
     await ctx.addInitScript(EXTRA);

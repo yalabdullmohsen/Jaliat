@@ -21,7 +21,7 @@ const addStaff = () => { const D = window.__DB, P = (id, username, name, role, d
   await new Promise(r => srv.on("listening", r)); const base = `http://127.0.0.1:${srv.address().port}`, b = await chromium.launch(), errs = [], nav = {};
   const open = async (role, w) => { const [uid, vd] = ROLES[role], ctx = await b.newContext({ bypassCSP:true, viewport:{ width:w, height:w > 600 ? 900 : 844 }, serviceWorkers:"block", locale:"ar", timezoneId:"Asia/Kuwait", hasTouch:w < 600 });
     await ctx.route(u => !u.href.startsWith(base), rt => rt.fulfill({ status:200, contentType:/\.css|fonts\.g/.test(rt.request().url()) ? "text/css" : "text/javascript", body:"" }));
-    await ctx.addInitScript(([u, v]) => { localStorage.setItem("uid", u); localStorage.setItem("vd", v); localStorage.setItem("start91:" + u, "1"); localStorage.setItem("jl-last-seen:" + u, "2026-12-01T00:00:00Z"); sessionStorage.setItem("sri-retry", "1"); }, [uid, vd]);
+    await ctx.addInitScript(([u, v]) => { localStorage.setItem("uid", u); localStorage.setItem("vd", v); localStorage.setItem("jl-last-seen:" + u, "2026-12-01T00:00:00Z"); sessionStorage.setItem("sri-retry", "1"); }, [uid, vd]);
     await ctx.addInitScript({ path:path.join(__dirname, "seed.js") }); await ctx.addInitScript(addStaff); await ctx.addInitScript({ path:path.join(__dirname, "fake.js") });
     const p = await ctx.newPage(); p.cur = "boot"; p.on("pageerror", e => errs.push(`${role}/${w}/${p.cur}: ${e.message}`));
     p.on("console", m => { if (m.type() === "error" && /TypeError|ReferenceError|SyntaxError|RangeError/.test(m.text())) errs.push(`${role}/${w}/${p.cur}: ${m.text().slice(0, 200)}`); });

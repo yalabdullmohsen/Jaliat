@@ -623,7 +623,7 @@ function vKhatibs(){ return khView(); } /* JL-KHT: الجدول والبحث و�
 function vCal(){
   if (!S.cal) { const n = kwNow(); S.cal = {y:n.getFullYear(), m:n.getMonth(), sel:TODAY}; }
   const {y, m, sel} = S.cal;
-  const first = new Date(y, m, 1); const off = (first.getDay() + 1) % 7; // Saturday first
+  const first = new Date(y, m, 1);
   const cells = KWMAP.monthCells(y, m), last = cells.length; /* JL-PORTAL-CAL: الشبكة من brand/cal-core.js المشترك */
   const mName = first.toLocaleDateString("ar-EG-u-nu-latn",{month:"long", year:"numeric"});
   const selD = dOf(sel); const dayList = S.E.filter(e => onDay(e, selD)).sort((a,b) => (a.sl?.[0] ?? 9999) - (b.sl?.[0] ?? 9999));

@@ -31,7 +31,7 @@ iaConcepts = function(text){ const h = _iaConcepts322(text), f = iaFix(text); if
 const iaKeyOf = s => iaToks(s).map(iaStem).join(" ");
 function iaComms(){ const N = new Set(); try { (typeof commNames !== "undefined" ? commNames : []).forEach(x => x && N.add(x)); } catch (_) { /* غير محمّل */ }
   (S.E || []).forEach(e => e.comm && N.add(e.comm)); return [...N]; }
-function iaEnt(q){ const n = " " + iaNorm(q) + " ", st = " " + iaKeyOf(q) + " ", o = {};
+function iaEnt(q){ const n = " " + iaNorm(q) + " ", o = {};
   /* الجالية: الاسم كاملًا أو جذعه («الهندية» و«هندية» و«وللهندية»)؛ إن ذُكرت جاليتان فالأخيرة في السؤال */
   const T = iaToks(q), alt = t => [t, t.replace(/^[وف]/, ""), t.replace(/^[وف]?لل/, "ال"), t.replace(/^[وف]?ل(?!ل)/, "ال"), t.replace(/^[وف]?ب(?=ال)/, "")].map(iaStem);
   let best = -1; for (const cm of iaComms()) { const k = iaKeyOf(cm); if (k.length < 3) continue;

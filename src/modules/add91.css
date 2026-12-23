@@ -6,4 +6,3 @@
 .pt-gh .pi-all{margin-inline-start:auto}
 .pi-bl{display:flex;flex-direction:column;gap:6px}.pi-br{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line,var(--pal-gold-86));border-radius:10px;cursor:pointer}
 .pi-br input{margin-top:5px}.pi-br .s{display:block;color:var(--muted)}
-.gd-start .panel-b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.gd-start .btn{margin-inline-start:auto}

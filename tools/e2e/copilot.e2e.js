@@ -31,7 +31,7 @@ const JWT = "h." + b64(JSON.stringify({ scp:"Sites.Read.All Mail.Read People.Rea
           attributions: [{ attributionType: "citation", providerDisplayName: "كتاب اصطناعي.docx", seeMoreWebUrl: "https://graph.microsoft.com/fake-doc" }] }] };
         return rt.fulfill({ status: 200, contentType: "text/event-stream", body: `data: ${JSON.stringify(R("جارٍ…", 1))}\nid:1\n\ndata: ${JSON.stringify(fin)}\nid:2\n\n` }); }
       return rt.fulfill({ status: 404, body: "{}" }); });
-    await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); localStorage.setItem("start91:u1", "1"); });
+    await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); });
     await ctx.addInitScript({ path: path.join(__dirname, "seed.js") });
     await ctx.addInitScript({ path: path.join(__dirname, "fake.js") });
     const p = await ctx.newPage();

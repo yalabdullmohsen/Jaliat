@@ -18,7 +18,7 @@ test("سكربتات البوابة سليمة الصياغة", () => {
   for (const [f, src] of scripts()) assert.doesNotThrow(() => new Function(src), f);
 });
 
-test("متغيرات حالة البوابة let لا const (kind, acts, team, view, mode)", () => {
+test("متغيرات حالة البوابة let لا const (kind, acts, team, mode)", () => {
   const html = fs.readFileSync(path.join(ROOT, "portal.html"), "utf8");
-  assert.match(html, /let kind="جديد",acts=\[\{\}\],ref="",team=\[\],view=null,mode="in";/);
+  assert.match(html, /let kind="جديد",acts=\[\{\}\],ref="",team=\[\],mode="in";/);
 });

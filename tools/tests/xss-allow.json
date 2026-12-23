@@ -1167,8 +1167,7 @@
    "txt": 1
   },
   "src/modules/add51.js": {
-   "IDEA_BTN(\"btn-primary\")": 1,
-   "navRole()": 1
+   "IDEA_BTN(\"btn-primary\")": 1
   },
   "src/modules/add53.js": {
    "fld(\"p-pray\", \"الوقت\", `<select class=\"f\" id=\"p-pray\">${PRAYERS.map(p => `<option${p === cur ? \" selected\" : \"\"}>${p}</option>`).join(\"\")}</select>`)": 1,

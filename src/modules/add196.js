@@ -11,7 +11,7 @@ function lnkKh(name){ const n = String(name || "").trim(); if (!n) return "خط�
 function lnkAct(id){ const a = S.acts.get?.(id); return a ? `<button type="button" class="xl" data-open="act:${esc(id)}">${esc(a.type || "النشاط")}</button>` : ""; }
 
 /* شريط «كل ما يخص الجالية» في صفحة الجالية */
-function commHub196(c){ const fam = typeof isGroupName === "function" ? null : null; const E = (S.E || []).filter(e => e.comm === c), ids = new Set(E.map(e => e.id));
+function commHub196(c){ const E = (S.E || []).filter(e => e.comm === c), ids = new Set(E.map(e => e.id));
   const docs = (S.docs || []).filter(d => d.comm === c), perms = (S.permits || []).filter(p => ids.has(p.act_id) && !p.revoked), kh = [...S.khatibs.values()].filter(k => k.comm === c);
   const rec = (S.srecs || []).filter(r => r.comm === c), recNew = rec.filter(r => !r.reviewed_at).length, acc = (S.pacc || []).filter(a => a.comm === c), reqs = (S.reqs || []).filter(r => (r.data?.comm || r.comm) === c), open = reqs.filter(r => OPEN_ST(r.status)).length;
   const it = (k, l, n, sub) => `<button type="button" class="ch-i" data-chgo="${k}"><b class="num">${n}</b><span>${l}</span>${sub ? `<small>${sub}</small>` : ""}</button>`;

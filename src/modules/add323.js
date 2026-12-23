@@ -148,7 +148,7 @@ function ia2Parse(q, o){ o = o || {}; const { H, toks } = ia2Hits(q), f = {};
   return { dom, doms, ops:[...new Set(ops)], f, by, ref, conf, toks }; }
 /* السياق: يدمج تحليل سؤال المتابعة مع إطار المحادثة. الإطار: { dom, f, by, ids, ops } */
 function ia2Resolve(p, frame){ if (!frame) return { ...p, inherit:false };
-  const short = p.toks.length <= 6, noDom = !p.dom;
+  const noDom = !p.dom;
   const global = p.ops.length && p.ops.every(x => ["summary","reco","compare"].includes(x));
   if (noDom && !(global && !p.ref) && (p.ops.length || Object.keys(p.f).length || p.ref)) {
     const f = { ...frame.f, ...p.f };

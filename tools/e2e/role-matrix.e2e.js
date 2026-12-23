@@ -19,7 +19,7 @@ const USERS = ["u1", "u2", "u3", "u4", "u5", "u6", "u7"];   /* u6 مشاهد/all
   for (const uid of USERS) {
     const ctx = await b.newContext({ bypassCSP:true, viewport: { width: 1440, height: 900 }, serviceWorkers: "block", locale: "ar", timezoneId: "Asia/Kuwait" });
     await ctx.route(u => !u.href.startsWith(base), rt => /\.css(\?|$)|fonts\.googleapis/.test(rt.request().url()) ? rt.fulfill({ status: 200, contentType: "text/css", body: "" }) : rt.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
-    await ctx.addInitScript(id => { localStorage.setItem("uid", id); localStorage.setItem("jl-last-seen:" + id, "2026-12-01T00:00:00Z"); localStorage.setItem("start91:" + id, "1"); sessionStorage.setItem("sri-retry", "1"); }, uid);
+    await ctx.addInitScript(id => { localStorage.setItem("uid", id); localStorage.setItem("jl-last-seen:" + id, "2026-12-01T00:00:00Z"); sessionStorage.setItem("sri-retry", "1"); }, uid);
     await ctx.addInitScript({ path: path.join(__dirname, "seed.js") });
     await ctx.addInitScript(() => { const P = (id, username, name, role, dept) => ({ id, username, name, role, dept, active: true, title: "", can_permit: false, created_at: "2026-01-01T00:00:00Z" }); window.__DB.profiles.push(P("u6", "mon_all", "مراقب عام", "viewer", "all"), P("u7", "mon_ctl", "مراقبة", "editor", "ctl_x")); });
     await ctx.addInitScript({ path: path.join(__dirname, "fake.js") });

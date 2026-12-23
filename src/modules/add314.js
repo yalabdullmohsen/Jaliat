@@ -45,7 +45,7 @@ const WRI_R = {
   edit:/(?:(?:يرجي|نرجو|برجاء) تعديل|لا ?يوجد مسجد بهذا الاسم|(?:المسجد|مسجد [^ .،]+(?: [^ .،]+)?) غير موجود|الاسم غير صحيح)/,
   fwd:/(?:يرجي|نرجو) التكرم بالموافقه/ };
 /* اقتباس من النص الأصلي يبدأ عند الكلمة وينتهي بنهاية الجملة */
-function wriQuote(src, at, max){ const { t, m } = src; if (at < 0) return ""; const o0 = m[at] ?? 0, raw = String(src.raw || "");
+function wriQuote(src, at, max){ const { m } = src; if (at < 0) return ""; const o0 = m[at] ?? 0, raw = String(src.raw || "");
   let s = raw.slice(o0, o0 + (max || 150)); const e = s.search(/[.؛\n|]|\s—\s|،\s*(?:وتفضلوا|و?مع خالص)/); if (e > 12) s = s.slice(0, e);
   return s.replace(/\s+/g, " ").trim(); }
 /* حكم نص واحد: { k: ok|cond|part|no|more|edit|fwd|null, q: اقتباس الشرط/السبب/المطلوب } */

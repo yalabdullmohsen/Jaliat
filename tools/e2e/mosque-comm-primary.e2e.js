@@ -34,7 +34,7 @@ const seed=()=>{
       if(fn==="portal_me_mosque_affiliations"&&s===x)data=[{id:"mos-a",name:"مسجد اختبار المدنية",area:"القبلة"}];
       return r.fulfill({status:200,contentType:"application/json",body:JSON.stringify(data)});
     });
-    await ctx.addInitScript(l=>{if(location.pathname==="/portal.html"){localStorage.setItem("pc-tg1","1");localStorage.setItem("pc-tg2","1");localStorage.setItem("pc-lang",l);return;}localStorage.setItem("uid","u1");localStorage.setItem("vd","com_m");localStorage.setItem("start91:u1","1");sessionStorage.setItem("sri-retry","1");},lang);
+    await ctx.addInitScript(l=>{if(location.pathname==="/portal.html"){localStorage.setItem("pc-tg1","1");localStorage.setItem("pc-tg2","1");localStorage.setItem("pc-lang",l);return;}localStorage.setItem("uid","u1");localStorage.setItem("vd","com_m");sessionStorage.setItem("sri-retry","1");},lang);
     await ctx.addInitScript({path:path.join(__dirname,"seed.js")});await ctx.addInitScript(seed);await ctx.addInitScript({path:path.join(__dirname,"fake.js")});
     const p=await ctx.newPage(),errors=[];p.on("pageerror",e=>errors.push(e.message));
     await p.goto(base+"/index.html");await p.waitForFunction(()=>typeof S==="object"&&S.me&&S.mosques.some(x=>x.id==="mos-a"),null,{timeout:20000});

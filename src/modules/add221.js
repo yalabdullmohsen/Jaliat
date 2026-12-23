@@ -74,7 +74,7 @@ function txDetailHTML(){
   const r = txFind(TX.sel);
   if (!r) return `<div class="tx-empty tx-pick">${TX.loaded ? "اختر معاملة من القائمة لعرض تفاصيلها وخطها الزمني" : ""}</div>`;
   const T = TX.tl[r.ref], links = T?.links || r.links || [], conf = links.filter(l => l.st === "مؤكد"), sug = links.filter(l => l.st === "مقترح");
-  const o = txOwner(r.owner), du = txDue(r);
+  const o = txOwner(r.owner);
   const act = r.open && r.next_tok ? `<button type="button" class="btn ${S.canWrite ? "btn-primary" : ""}" data-txdo="${esc(r.next_tok)}">${esc(S.canWrite ? r.next_step : "عرض")}</button>` : "";
   const open2 = r.wid && r.next_tok !== "wq:" + r.wid ? `<button type="button" class="btn btn-ghost" data-txdo="wq:${esc(r.wid)}">فتح الكتاب</button>` : "";
   const open3 = r.src === "request" && r.next_tok !== r.ref.replace(/^rq:/, "req:") ? `<button type="button" class="btn btn-ghost" data-txdo="${esc(r.ref.replace(/^rq:/, "req:"))}">فتح الطلب</button>` : "";

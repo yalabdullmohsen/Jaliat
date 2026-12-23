@@ -52,7 +52,7 @@ const MOCK = `window.__DB.rpcFns = Object.assign(window.__DB.rpcFns || {}, {
   const run = async (w, h, name, dark, b12, steps) => {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, serviceWorkers: "block", locale: "ar", colorScheme: dark ? "dark" : "light" });
     await ctx.route(/supabase\.co|jsdelivr|cdnjs|googleapis|gstatic|unpkg/, rt => rt.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
-    await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); localStorage.setItem("start91:u1", "1"); });
+    await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); });
     await ctx.addInitScript({ path: path.join(__dirname, "seed.js") });
     await ctx.addInitScript({ content: DOCS + (b12 ? MOCK : "") });
     await ctx.addInitScript({ path: path.join(__dirname, "fake.js") });

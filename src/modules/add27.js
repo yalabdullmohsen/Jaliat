@@ -9,7 +9,6 @@ const avMos = () => (S.av.mosId && S.mosques.find(m => m.id === S.av.mosId)) || 
 function avCheck(){
   const sl = avSlot(), m = avMos(), d = S.av.date || TODAY, wd = dOf(d).getDay(), end = addDays(d, (+S.av.weeks - 1) * 7);
   const names = lectNames(S.av.lect);
-  const cand = { live:true, start:d, end, days:[wd], sl, mosque:m?.id || "", names, id:"__cand" };
   const out = { sl, m, d, wd, end, mos:[], lect:[], same:[], warn:[], book:[] };
   if (!sl) return out;
   for (const e of S.E) {

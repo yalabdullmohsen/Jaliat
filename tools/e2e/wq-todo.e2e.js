@@ -16,7 +16,7 @@ const seed = () => { const D = window.__DB, day = n => new Date(Date.now() + n *
   const base = `http://127.0.0.1:${srv.address().port}`, b = await chromium.launch(), errs = []; if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
   for (const w of [390, 1440]) { const ctx = await b.newContext({ bypassCSP:true, viewport: { width: w, height: 900 }, locale: "ar-KW", serviceWorkers: "block" });
     await ctx.route(u => !u.href.startsWith(base) || /vendor\/supabase-js/.test(u.href), rt => rt.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
-    await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); localStorage.setItem("start91:u1", "1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); sessionStorage.setItem("sri-retry", "1"); });
+    await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); sessionStorage.setItem("sri-retry", "1"); });
     for (const x of ["seed.js", null, "fake.js"]) await ctx.addInitScript(x ? { path: path.join(__dirname, x) } : seed); const p = await ctx.newPage(); p.on("pageerror", e => errs.push(e.message));
     await p.goto(`${base}/index.html`); await p.waitForFunction(() => typeof S === "object" && S.me && typeof wqTodo === "function", null, { timeout: 20000 }); await p.waitForTimeout(900);
     await p.evaluate(() => { document.getElementById("tg")?.remove(); go("watheqa"); }); await p.waitForFunction(() => typeof PLV === "object" && PLV.M && S.wq?.length, null, { timeout: 8000 }); await p.waitForTimeout(500);

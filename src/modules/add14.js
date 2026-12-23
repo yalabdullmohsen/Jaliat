@@ -55,7 +55,7 @@ function liveNtf(){
 }
 async function localNote(n){ if (!("Notification" in window) || Notification.permission !== "granted") return; try { const reg = await navigator.serviceWorker?.getRegistration(); reg?.showNotification(n.title, { body:n.body, icon:"icon-v2-192.png", badge:"icon-v2-192.png", dir:"rtl", lang:"ar", tag:"n" + n.id, data:{ link:n.link } }); } catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ } }
 async function ntfRead(ids){ ids = ids.filter(Boolean); if (!ids.length) return; const now = new Date().toISOString(); S.ntf.forEach(x => { if (ids.includes(x.id)) x.read_at = now; }); bellRefresh(); await sb.from("notifications").update({ read_at:now }).in("id", ids); }
-const unread = () => S.ntf.filter(x => !x.read_at).length;
+
 
 /* ---------- push subscription ---------- */
 const b64u = s => { const p = "=".repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, c => c.charCodeAt(0)); };

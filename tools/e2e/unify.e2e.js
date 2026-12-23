@@ -70,7 +70,7 @@ function extra(){
   const b = await chromium.launch(), fail = [], shots = [];
   const open = async (w, h, mobile) => {
     const ctx = await b.newContext({ bypassCSP:true, viewport: { width: w, height: h }, deviceScaleFactor: 1, locale: "ar-KW", serviceWorkers: "block", isMobile: mobile, hasTouch: mobile });
-    await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); localStorage.setItem("start91:u1", "1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); });
+    await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); });
     await ctx.addInitScript({ path: path.join(__dirname, "seed.js") });
     await ctx.addInitScript(extra);
     await ctx.route(u => !/^http:\/\/127\.0\.0\.1/.test(u.href) || /vendor\/supabase-js/.test(u.href), rt => /supabase-js|supabase\.js/.test(rt.request().url())

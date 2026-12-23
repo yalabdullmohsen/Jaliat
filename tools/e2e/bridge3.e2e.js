@@ -75,7 +75,7 @@ const VIEW = `<!doctype html><html lang="ar" dir="rtl"><body><div class="letter-
     if (info.dnr !== "undefined") errs.push("declarativeNetRequest متاح"); else ok.push("لا declarativeNetRequest في الخلفية (لا تعديل ترويسات)");
     if (info.up !== "object") errs.push("upload-check.js لم يُحمَّل في الخلفية"); else ok.push("فحص المرفقات (UPCHK) محمَّل في الخلفية");
     // 2) «إنجاز» بالجسر الحقيقي
-    await ctx.addInitScript(() => { if (location.hostname !== "injazkwt.com") return; localStorage.setItem("uid", "u1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); localStorage.setItem("start91:u1", "1"); sessionStorage.setItem("sri-retry", "1"); });
+    await ctx.addInitScript(() => { if (location.hostname !== "injazkwt.com") return; localStorage.setItem("uid", "u1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); sessionStorage.setItem("sri-retry", "1"); });
     await ctx.addInitScript({ path: path.join(__dirname, "seed.js") }); await ctx.addInitScript({ path: path.join(__dirname, "fake.js") });
     const p = await ctx.newPage(); p.on("pageerror", e => errs.push("pageerror: " + e.message));
     await p.goto("https://injazkwt.com/index.html");

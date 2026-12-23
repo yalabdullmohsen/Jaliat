@@ -67,33 +67,3 @@ async function piBulkRun(ids){ const L = ids.map(id => S.byId.get(id)).filter(Bo
   if (fail.length) $(".drawer-b .check")?.insertAdjacentHTML("afterend", `<div class="check warn"><b>لم يصدر ${fail.length}</b><span>${fail.map(esc).join("<br>")}</span></div>`); }
 document.addEventListener("click", ev => { const a = ev.target.closest("[data-pbulk]"); if (a) return piBulkPreview(a.dataset.pbulk.split(",").filter(Boolean));
   const b = ev.target.closest("[data-pbgo]"); if (!b) return; const ids = [...document.querySelectorAll(".pi-bl input:checked")].map(x => x.value); if (!ids.length) return; b.disabled = true; b.textContent = "جارٍ الإصدار…"; piBulkRun(ids); });
-
-/* ================= دليل البداية لكل دور (JL-AUDIT «نضيف»): 3 إلى 5 خطوات تظهر عند أول دخول، وتُعاد من «الدليل» ================= */
-const START_TOURS = {
-  admin: [
-    { go:"home", t:"أهلًا بك في إنجاز", x:"هذه جولة من 5 خطوات على ما تحتاجه يوميًا كرئيس قسم. تُعاد في أي وقت من صفحة «الدليل»." },
-    { go:"home", sel:'#nav [data-nav="inbox"]', t:"الطلبات", x:"طلبات المنسقين والبوابة تصل هنا: راجعها واعتمدها أو ردّها." },
-    { go:"permits", sel:'#nav [data-nav="permits"]', t:"التصاريح", x:"الموافقات التي تحتاج تصريحًا تظهر بياناتها جاهزة: أصدر تصريحًا واحدًا، أو <b>«إصدار الكل»</b> لأنشطة منسق واحد، ثم أرسلها PDF بضغطة." },
-    { go:"home", sel:'#nav [data-nav="users"]', t:"المستخدمون والصلاحيات", x:"أضف الموظفين وحدّد دور كل واحد، ومن يحق له إصدار التصاريح." },
-    { go:"home", sel:"#nav-q", t:"كل الأقسام في القائمة", x:"كل الأقسام المتاحة لك ظاهرة في القائمة الجانبية، وخانة البحث أعلاها تجد أي صفحة بالاسم." }
-  ],
-  editor: [
-    { go:"home", t:"أهلًا بك في إنجاز", x:"جولة من 4 خطوات على عملك اليومي. تُعاد في أي وقت من صفحة «الدليل»." },
-    { go:"home", sel:'#nav [data-nav="acts"]', t:"الأنشطة", x:"كل درس ونشاط بمسجده وموعده وحالة موافقته. أضف نشاطًا بزر «إضافة نشاط» أعلى الصفحة." },
-    { go:"home", sel:'#nav [data-nav="inbox"]', t:"الطلبات والمهام", x:"ما يحتاج ردك يصل إلى «الطلبات»، وما أُسند إليك في «المهام»." },
-    { go:"home", sel:"#nav-q", t:"كل الأقسام في القائمة", x:"كل الأقسام المتاحة لك ظاهرة في القائمة الجانبية، وخانة البحث أعلاها تجد أي صفحة بالاسم." }
-  ],
-  viewer: [
-    { go:"home", t:"أهلًا بك في إنجاز", x:"حسابك للاطلاع: ترى الأنشطة والتقويم والتصاريح دون تعديل. هذه 3 خطوات سريعة." },
-    { go:"home", sel:'#nav [data-nav="cal"]', t:"التقويم", x:"أنشطة كل يوم وأسبوع بمساجدها ومواعيدها." },
-    { go:"home", sel:"#nav-q", t:"كل الأقسام في القائمة", x:"كل الأقسام المتاحة لك ظاهرة في القائمة الجانبية، وخانة البحث أعلاها تجد أي صفحة بالاسم." }
-  ]
-};
-for (const [r, steps] of Object.entries(START_TOURS)) TOURS["start-" + r] = { title:"جولة البداية", steps };
-const startKey = () => "start91:" + (S.me?.id || "");
-/* أول دخول لكل مستخدم على هذا الجهاز: تبدأ جولة دوره مرة واحدة (لا في مساحة الأقسام الأخرى، ولا فوق جولة جارية) */
-/* ARC-02: سجل hooks بدل الغلاف (_afterRender91) */
-hookOn("afterRender:chain", function(v){ if (!S.me || document.body.classList.contains("dp-only") || $("#tr-card") || S.view !== "home") return;
-  let seen = true; try { seen = localStorage.getItem(startKey()) === "1"; localStorage.setItem(startKey(), "1"); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ }
-  if (!seen) setTimeout(() => tourStart("start-" + navRole()), 900); }, "add91:ar1");
-/* صفحة «الدليل»: بطاقة جولة البداية أعلاها */

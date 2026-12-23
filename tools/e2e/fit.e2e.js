@@ -21,7 +21,7 @@ if (require.main === module) (async () => { const s = http.createServer((q, r) =
   const base = `http://localhost:${s.address().port}`, b = await chromium.launch(), bad = new Map(); let n = 0; if (SHOTS) fs.mkdirSync(SHOTS, { recursive:true });
   for (const w of WS) { const ctx = await b.newContext({ bypassCSP:true, viewport:{ width:w, height:w === 844 ? 390 : 844 }, serviceWorkers:"block", locale:"ar", isMobile:w < 1000, hasTouch:w < 1000, reducedMotion:"reduce" });
     await ctx.route(x => !x.href.startsWith(base), r => r.fulfill({ status:200, contentType:/\.css|fonts\.g/.test(r.request().url()) ? "text/css" : "text/javascript", body:"" }));
-    await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); localStorage.setItem("vd", "com_m"); localStorage.setItem("start91:u1", "1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); sessionStorage.setItem("sri-retry", "1"); window.open = () => null; });
+    await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); localStorage.setItem("vd", "com_m"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); sessionStorage.setItem("sri-retry", "1"); window.open = () => null; });
     await ctx.addInitScript({ path:path.join(__dirname, "seed.js") }); if (process.env.DATA) await ctx.addInitScript({ path:process.env.DATA });   /* بيانات بحجم الواقع من ملف محلي خارج المستودع */ await ctx.addInitScript({ path:path.join(__dirname, "fake.js") }); const p = await ctx.newPage(), wait = ms => p.waitForTimeout(ms);
     await p.goto(base + "/index.html"); await p.waitForFunction(() => typeof S === "object" && S.me && document.querySelector("#nav .ng230"), null, { timeout:20000 }); await wait(700);
     /* نصوص طويلة كالتي في البيانات الحقيقية، وتصاريح جاهزة للإرسال */

@@ -20,7 +20,7 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
   for (const uid of ["", "u1", "u2", "u3", "u4", "u5", "u6", "u7"]) for (const [width, theme, userAgent] of [[390, "light", UA.iphone], [390, "light", UA.android], [1024, "light", UA.ipad], [1440, "dark"]]) {
     const ctx = await b.newContext({ userAgent, hasTouch: !!userAgent, viewport: { width, height: 900 }, serviceWorkers: width > 600 ? "allow" : "block", locale: "ar", timezoneId: "Asia/Kuwait" });
     await ctx.route(u => !u.href.startsWith(base), rt => rt.fulfill({ status: 200, contentType: /css/.test(rt.request().url()) ? "text/css" : "text/javascript", body: "" }));
-    await ctx.addInitScript(([id, t]) => { if (id) localStorage.setItem("uid", id); localStorage.setItem("jl-last-seen:" + id, "2026-12-01T00:00:00Z"); localStorage.setItem("start91:" + id, "1"); localStorage.setItem("jal9:theme", JSON.stringify(t)); sessionStorage.setItem("sri-retry", "1"); }, [uid, theme]);
+    await ctx.addInitScript(([id, t]) => { if (id) localStorage.setItem("uid", id); localStorage.setItem("jl-last-seen:" + id, "2026-12-01T00:00:00Z"); localStorage.setItem("jal9:theme", JSON.stringify(t)); sessionStorage.setItem("sri-retry", "1"); }, [uid, theme]);
     await ctx.addInitScript({ path: path.join(E2E, "seed.js") });
     await ctx.addInitScript(l => window.__DB.profiles.push(...l), [P("u6", "mon_all", "مراقب عام", "all"), P("u7", "mon_dept", "مراقب قسم", "com_m")]);
     await ctx.addInitScript({ path: path.join(E2E, "fake.js") });

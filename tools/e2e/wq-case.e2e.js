@@ -22,7 +22,7 @@ const seed = () => { const D = window.__DB, day = n => new Date(Date.now() + n *
   const base = `http://127.0.0.1:${srv.address().port}`, b = await chromium.launch(), errs = []; if (SHOTS) fs.mkdirSync(SHOTS, { recursive:true });
   for (const [w, theme] of [[390, "light"], [1440, "light"], [1440, "dark"]]) { const ctx = await b.newContext({ bypassCSP:true, viewport:{ width:w, height:900 }, locale:"ar-KW", timezoneId:"Asia/Kuwait", serviceWorkers:"block" });
     await ctx.route(u => !u.href.startsWith(base) || /vendor\/supabase-js/.test(u.href), rt => rt.fulfill({ status:200, contentType:"text/javascript", body:"" }));
-    await ctx.addInitScript(t => { localStorage.setItem("uid", "u1"); localStorage.setItem("jal9:theme", JSON.stringify(t)); localStorage.setItem("start91:u1", "1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); sessionStorage.setItem("sri-retry", "1"); }, theme);
+    await ctx.addInitScript(t => { localStorage.setItem("uid", "u1"); localStorage.setItem("jal9:theme", JSON.stringify(t)); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); sessionStorage.setItem("sri-retry", "1"); }, theme);
     for (const x of ["seed.js", null, "fake.js"]) await ctx.addInitScript(x ? { path:path.join(__dirname, x) } : seed); const p = await ctx.newPage(); p.on("pageerror", e => errs.push(e.message));
     await p.goto(`${base}/index.html`); await p.waitForFunction(() => typeof S === "object" && S.me && S.wq?.length && S.E?.length, null, { timeout:20000 }); await p.waitForTimeout(900);
     await p.evaluate(() => { document.getElementById("tg")?.remove(); go("watheqa"); }); await p.waitForSelector(".wc", { timeout:8000 }); await p.waitForTimeout(700);

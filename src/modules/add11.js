@@ -448,7 +448,6 @@ function vBackupsBase(){
   <div class="panel"><div class="list">${S.bk.map(b => `<div class="li"><span><span class="t num">${fmtTime(b.at)}</span>${b.bytes ? ` <span class="muted bk342-sz">${esc(bk342Size(b.bytes))}</span>` : ""}</span>${S.bkCan ? `<span class="bk342-acts"><button type="button" class="btn" data-bkxl="${+b.id}">${icon("i-down")} إكسل مرتّب</button><button type="button" class="btn btn-ghost" data-bkjs="${+b.id}">JSON كامل</button></span>` : `<span class="chip">محفوظة</span>`}</div>`).join("") || `<div class="empty">${S.bkErr ? "—" : "لا توجد نسخ بعد"}</div>`}</div></div>`;
 }
 /* v355: الملف المنسّق (فهرس وأوراق وأعمدة عربية) في add342؛ هنا الواجهة نفسها للتنزيل ولـ OneDrive */
-function bkBook(D){ return bk342Book(D, D?._meta?.at).wb; }
 async function bkXlsx(id){ return bk342Xlsx(id); }
 
 /* =============== 10b) OneDrive: نسخة النظام كاملة تلقائيًا (يومًا / يومين / أسبوع) =============== */

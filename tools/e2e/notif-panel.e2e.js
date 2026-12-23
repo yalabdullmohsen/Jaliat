@@ -20,7 +20,7 @@ const setup = () => { const at = h => new Date(Date.now() - h * 36e5).toISOStrin
   for (const [w, dark] of [[395, 0], [395, 1], [1280, 0]]) {
     const ctx = await b.newContext({ bypassCSP:true, viewport:{ width:w, height:858 }, deviceScaleFactor:w > 600 ? 1 : 2, serviceWorkers:"block", locale:"ar", timezoneId:"Asia/Kuwait", colorScheme:dark ? "dark" : "light" });
     await ctx.route(u => !u.href.startsWith(base), rt => rt.fulfill({ status:200, contentType:/\.css|fonts\.g/.test(rt.request().url()) ? "text/css" : "text/javascript", body:"" }));
-    await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); localStorage.setItem("vd", "com_m"); localStorage.setItem("start91:u1", "1"); });
+    await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); localStorage.setItem("vd", "com_m"); });
     await ctx.addInitScript({ path:path.join(__dirname, "seed.js") }); await ctx.addInitScript({ path:path.join(__dirname, "fake.js") });
     const p = await ctx.newPage(); p.on("pageerror", e => errs.push(`${w}: ${e.message}`));
     await p.goto(`${base}/index.html`); await p.waitForFunction(() => typeof bellOpen === "function" && typeof S === "object" && S.me && typeof ntMerge === "function", null, { timeout:20000 }); await p.waitForTimeout(1500);

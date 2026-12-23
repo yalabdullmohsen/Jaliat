@@ -53,7 +53,7 @@ function extra2(){
   const open = async (w, h, name, dark) => {
     const ctx = await b.newContext({ bypassCSP:true, viewport:{ width:w, height:h }, deviceScaleFactor:w < 500 ? 2 : 1, locale:"ar-KW", serviceWorkers:"block", hasTouch:w < 900, colorScheme:dark ? "dark" : "light", acceptDownloads:true });
     await ctx.route(/supabase\.co|jsdelivr|cdnjs|googleapis|gstatic|unpkg|microsoft|office|live\.com|msauth|openstreetmap|tile/, rt => rt.fulfill({ status:200, contentType:"text/javascript", body:"" }));
-    await ctx.addInitScript(d => { localStorage.setItem("uid", "u1"); localStorage.setItem("start91:u1", "1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); window.__PERMS = ["iban_view"]; if (d) localStorage.setItem("jal9:theme", JSON.stringify("dark")); }, !!dark);
+    await ctx.addInitScript(d => { localStorage.setItem("uid", "u1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); window.__PERMS = ["iban_view"]; if (d) localStorage.setItem("jal9:theme", JSON.stringify("dark")); }, !!dark);
     await ctx.addInitScript({ path:path.join(__dirname, "seed.js") }); await ctx.addInitScript(extra); await ctx.addInitScript(extra2);
     await ctx.addInitScript({ path:path.join(__dirname, "fake.js") });
     const p = await ctx.newPage(); p.on("pageerror", e => errs.push(`${name}: ${e.message}`)); p.on("dialog", d => d.accept());

@@ -41,7 +41,7 @@ const BK342_C = { id:"المعرّف", name:"الاسم", title:"العنوان"
   reviewed_at:"روجع في", review_note:"ملاحظة المراجعة", expires:"ينتهي", expires_at:"ينتهي في", until:"حتى", since:"منذ", label:"الوصف", value:"القيمة", key:"المفتاح",
   category:"التصنيف", source:"المصدر", result:"النتيجة", action:"الإجراء", actor:"المنفّذ", actor_role:"دور المنفّذ", tbl:"الجدول", row_id:"السجل", before:"قبل",
   after:"بعد", reply:"الرد", answer:"الإجابة", answered_at:"أُجيب في", requested_by:"طلبه", requested_at:"طُلب في", issued_by:"أصدره", issued_at:"أصدر في",
-  last_login:"آخر دخول", last_seen:"آخر ظهور", sent_at:"أُرسل في", sent_by:"أرسله", seq:"التسلسل", no:"الرقم", ord:"الترتيب", prio:"الأولوية", pri:"الأولوية",
+  last_login:"آخر دخول", last_seen:"آخر ظهور", sent_at:"أُرسل في", sent_by:"أرسله", seq:"التسلسل", no:"الرقم", ord:"الترتيب", prio:"الأولوية", 
   official_no:"الرقم الرسمي", iban_last4:"آخر 4 من الآيبان", bank:"البنك", iban:"الآيبان", religion:"الديانة", head:"الرئيس", team:"الفريق", list:"القائمة",
   data:"بيانات إضافية", n:"الرقم", pri:"الخطيب الأساسي", pid:"مدني الأساسي", pph:"هاتف الأساسي", bak:"الخطيب الاحتياطي", bid:"مدني الاحتياطي",
   bph:"هاتف الاحتياطي", user_id:"المستخدم", doc:"الكتاب", daily:"يومي", rep:"التكرار", code:"رمز التحقق", revoked:"ملغى", act_id:"النشاط", grant_id:"المنحة",
@@ -139,7 +139,7 @@ function bk342Book(D, at){
 }
 const bk342Name = (at, ext) => `إنجاز - نسخة احتياطية - ${String(at || TODAY).slice(0, 10)}.${ext}`;
 async function bk342Styled(){ if (!window.XLSX?.__styled) { await loadScript(BK342_STYLE); window.XLSX.__styled = true; } }
-/* تنزيل نسخة إكسل مرتّبة (يستدعيه bkXlsx في add11؛ وbkBook يبني الملف نفسه لـ OneDrive) */
+/* تنزيل نسخة إكسل مرتّبة (يستدعيه bkXlsx في add11؛ وbk342Book يبني الملف نفسه لـ OneDrive) */
 async function bk342Xlsx(id){
   toast("جارٍ تجهيز ملف النسخة…");
   try { await bk342Styled(); } catch (_) { return toast("تعذّر تحميل مكتبة الإكسل، أعد المحاولة"); }

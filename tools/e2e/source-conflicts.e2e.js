@@ -9,7 +9,7 @@ const {chromium}=require(process.env.PW || "/opt/npm-tools/node_modules/playwrig
   try{ for(const width of [390,820,1440]) for(const scheme of ["light","dark"]){
     const ctx=await b.newContext({ bypassCSP:true, viewport:{width,height:900},locale:"ar",timezoneId:"Asia/Kuwait",serviceWorkers:"block",colorScheme:scheme});
     await ctx.route(u=>!u.href.startsWith(base),rt=>rt.fulfill({status:200,contentType:/\.css|fonts\.g/.test(rt.request().url())?"text/css":"text/javascript",body:""}));
-    await ctx.addInitScript(()=>{localStorage.setItem("uid","u1");localStorage.setItem("vd","com_m");localStorage.setItem("start91:u1","1");sessionStorage.setItem("sri-retry","1");});
+    await ctx.addInitScript(()=>{localStorage.setItem("uid","u1");localStorage.setItem("vd","com_m");sessionStorage.setItem("sri-retry","1");});
     await ctx.addInitScript({path:path.join(__dirname,"seed.js")});
     await ctx.addInitScript(()=>{ const D=window.__DB; D.rpcFns={...(D.rpcFns||{}),source_conflicts:()=>[
       {kind:"permit_over",title:"تصريح يمتد بعد نهاية موافقته",subject:"JL-TEST-1",detail:"التصريح حتى 2027-07-29، الموافقة 0000-0001 حتى 2027-01-29",action:"قرار بشري: اربط الموافقة الجديدة أو عدّل مدة التصريح",view:"permits",ref:"x"},

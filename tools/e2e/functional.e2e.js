@@ -114,7 +114,7 @@ async function explore(view, cap){
   const open = async (uid, w, h, mode, pre) => {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, locale: "ar-KW", serviceWorkers: "block", isMobile: w < 500, hasTouch: w < 500 });
     await ctx.route(/supabase\.co|jsdelivr|cdnjs|googleapis|gstatic|unpkg|microsoft|office|live\.com|msauth|openstreetmap|tile/, rt => rt.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
-    await ctx.addInitScript(([u, p, m]) => { localStorage.setItem("uid", u); localStorage.setItem("start91:" + u, "1"); localStorage.setItem("jl-last-seen:" + u, "2026-12-01T00:00:00Z"); window.__PERMS = p; window.__MODE = m; }, [uid, PERMS[uid] || [], mode || ""]);
+    await ctx.addInitScript(([u, p, m]) => { localStorage.setItem("uid", u); localStorage.setItem("jl-last-seen:" + u, "2026-12-01T00:00:00Z"); window.__PERMS = p; window.__MODE = m; }, [uid, PERMS[uid] || [], mode || ""]);
     if (pre) await ctx.addInitScript(pre);
     await ctx.addInitScript({ content: "window.__explore = " + explore.toString() + ";" });
     await ctx.addInitScript({ path: path.join(__dirname, "seed.js") });
@@ -251,7 +251,7 @@ async function explore(view, cap){
     for (const tz of ["UTC", "Asia/Kuwait", "America/New_York"]) {
       const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, locale: "ar-KW", serviceWorkers: "block", timezoneId: tz });
       await ctx.route(/supabase\.co|jsdelivr|cdnjs|googleapis|gstatic|unpkg|microsoft/, rt => rt.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
-      await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); localStorage.setItem("start91:u1", "1"); });
+      await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); });
       await ctx.addInitScript({ path: path.join(__dirname, "seed.js") }); await ctx.addInitScript(extra);
       /* مهمة موعدها 10/12 ونشاط يوم الخميس: بعد منتصف ليل الكويت (00:30 يوم 11/12 الجمعة) المهمة متأخرة في كل الأجهزة */
       await ctx.addInitScript(() => { const D = window.__DB; D.tasks.push({ id: "00000000-0000-4000-8000-tz0000000001", no: 99, title: "مهمة حد اليوم", assignee: "u1", assigner: "u1", due: "2026-12-10", status: "جديدة", waiting: null, created_at: "2026-12-01T08:00:00Z" }); });

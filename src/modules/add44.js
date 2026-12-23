@@ -26,7 +26,7 @@ vRewards = function(){ const h = _vRewards54(), W = khWarned(); if (!W.length) r
 function nextFri(){ const d = kwNow();   /* v252: يوم الكويت لا ساعة الجهاز */ d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7)); return isoOf(d); }
 
 /* ---------- (5) lessons map ---------- */
-const { AREA_XY, GOV_XY, GOV_C, areaXY } = KWMAP; /* JL-PORTAL-CAL: نُقلت إلى brand/cal-core.js المشترك مع البوابة */
+const { GOV_C, areaXY } = KWMAP; /* JL-PORTAL-CAL: نُقلت إلى brand/cal-core.js المشترك مع البوابة */
 let LMAP = null;
 function vLmap(){ const comms = [...new Set(S.E.map(e => e.comm).filter(Boolean))].sort();
   return `<div class="toolbar"><select class="f" id="lm-c" style="max-width:320px"><option value="">كل الجاليات</option>${comms.map(c => `<option${S.f.lmc === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select><span class="s">مواقع تقريبية حسب المنطقة · ${Object.entries(GOV_C).map(([g, c]) => `<i class="lm-dot" style="background:${c}"></i>${g}`).join(" ")}</span></div><div id="lmap" class="lmap"></div><div id="lm-s" class="s" style="margin:8px 4px"></div>`; }

@@ -57,7 +57,7 @@ document.addEventListener("click", async ev => { const o = ev.target.closest("[d
   files.forEach((f, i) => setTimeout(() => { const l = document.createElement("a"); l.href = URL.createObjectURL(f); l.download = f.name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 4000); }, i * 1200));
   toast(`ينزّل ${arCount(files.length, "ملف", { acc:1 })}… إذا سألك كروم «تنزيل عدة ملفات» اضغط «السماح»، ثم حدّدها كلها من مجلد Downloads (Ctrl+A) وأرفقها في واتساب`); }, true);
 
-/* v89 — جولة إصدار التصاريح: تفتح تلقائيًا مرة واحدة لرئيس القسم وتمشي معه على الشاشة خطوة بخطوة، وزرها يبقى في صفحة التصاريح */
+/* v89 — جولة إصدار التصاريح: شرح على الشاشة خطوة بخطوة، تُفتح من زرها في صفحة التصاريح وحده */
 if (typeof GUIDES === "object" && GUIDES.permits && typeof TOURS === "object") {
   GUIDES.permits.s.push(
     { t:"الإصدار التلقائي من وثيقة", x:"الموافقة الصريحة المكتملة تصل مع المزامنة فيصدر تصريحها وحده، ويظهر للمنسق في البوابة مع ملف PDF. الدروس حتى ستة أشهر، والموافقة الجزئية لكل درس وافقت عليه الجهة، والمستثنى يظهر وحده بسببه ونصه والمطلوب، والمشروطة بشروطها على التصريح. الناقص أو الملتبس أو المتعارض لا يصدر، ويظهر سببه في «التصاريح التلقائية من وثيقة» أعلى الصفحة للمخوّل." },
@@ -72,12 +72,9 @@ if (typeof GUIDES === "object" && GUIDES.permits && typeof TOURS === "object") {
     { go:"permits", sel:"[data-permit]", t:"٤. افتح التصريح الصادر", x:"من التصريح يمكنك: <b>طباعة / PDF</b>، <b>إرسال PDF واتساب</b>، <b>تعديل التصريح</b> (يبقى الرقم والباركود نفسهما)، أو <b>إلغاء التصريح</b>.", none:"بعد صدور أول تصريح يظهر هنا، وتفتحه لإرساله أو تعديله." },
     { go:"permits", sel:"[data-passets]", t:"٥. التوقيع والختم", x:"ارفع صورة التوقيع والختم مرة واحدة فتظهر على كل التصاريح." },
     { go:"permits", t:"انتهت الجولة ✓", x:"يمكنك إعادة الجولة في أي وقت من زر «جولة التصاريح» أعلى هذه الصفحة، أو من زر «دليل الصفحة»." } ] };
-  const _tourEnd89 = tourEnd; tourEnd = function(d){ if (TR.k === "permits-new") { try { localStorage.setItem("tour-permits-new", "1"); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } } _tourEnd89(d); };
   /* ARC-02: سجل hooks بدل الغلاف (_afterRender89) */
   hookOn("afterRender:chain", function(v){ if (v !== "permits" || !canPermit()) return;
-    const tb = $(".toolbar"); if (tb && !$("#pn-tour")) tb.insertAdjacentHTML("beforebegin", `<div class="check ok" id="pn-tour" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span style="flex:1;min-width:200px"><b>جولة التصاريح</b><br><span class="s">شرح على الشاشة: كيف تصدر وتعدّل وترسل، وكيف تصدر لكتاب فيه أكثر من مسجد.</span></span><button class="btn btn-primary" type="button" data-tour="permits-new">ابدأ الجولة</button></div>`);
-    let seen = false; try { seen = !!localStorage.getItem("tour-permits-new"); } catch (_) { seen = true; }
-    if (!seen && !TR.k && !window.__pnAuto && S.me?.username !== "yousef") { window.__pnAuto = true; setTimeout(() => { if (!TR.k && S.view === "permits") tourStart("permits-new"); }, 1200); } }, "add65:ar1");
+    const tb = $(".toolbar"); if (tb && !$("#pn-tour")) tb.insertAdjacentHTML("beforebegin", `<div class="check ok" id="pn-tour" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span style="flex:1;min-width:200px"><b>جولة التصاريح</b><br><span class="s">شرح على الشاشة: كيف تصدر وتعدّل وترسل، وكيف تصدر لكتاب فيه أكثر من مسجد.</span></span><button class="btn btn-primary" type="button" data-tour="permits-new">ابدأ الجولة</button></div>`); }, "add65:ar1");
 }
 
 /* v89 — أرقام الكتب والتصاريح (2610-6707 / JL-…) تُعرض دائمًا بالاتجاه الصحيح في كل الشاشات بدل ما تنعكس وسط العربي */

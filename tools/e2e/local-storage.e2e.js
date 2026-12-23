@@ -20,7 +20,7 @@ const A = "u5", B = "u1";   /* أ: موظف جاليات، ب: مدير النظ
     const ctx = await b.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block", locale: "ar" });
     await ctx.route(/supabase\.co|jsdelivr|cdnjs|googleapis|gstatic|unpkg/, rt => rt.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
     await ctx.addInitScript(([a, bb]) => { if (!sessionStorage.getItem("init")) { sessionStorage.setItem("init", "1"); localStorage.setItem("uid", a);
-        for (const u of [a, bb]) { localStorage.setItem("start91:" + u, "1"); localStorage.setItem("jl-last-seen:" + u, "2026-12-01T00:00:00Z"); } } }, [A, B]);
+        for (const u of [a, bb]) { localStorage.setItem("jl-last-seen:" + u, "2026-12-01T00:00:00Z"); } } }, [A, B]);
     await ctx.addInitScript({ path: path.join(__dirname, "seed.js") });
     await ctx.addInitScript({ path: path.join(__dirname, "fake.js") });
     const p = await ctx.newPage();

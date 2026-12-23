@@ -26,7 +26,7 @@ fs.mkdirSync(OUT, { recursive: true });
       if (m === "PUT" && /\/me\/drive\/root:\/.*:\/content$/.test(u)) { G.puts.push({ u, body: rt.request().postDataBuffer()?.toString("utf8") || "", type: rt.request().headers()["content-type"] }); return rt.fulfill({ status: 201, contentType: "application/json", body: "{}" }); }
       if (m === "GET" && /\/me\/drive\/root:\/Injaz-Agent-Knowledge$/.test(u)) return rt.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ webUrl: "https://graph.microsoft.com/fake-onedrive/Injaz-Agent-Knowledge" }) });
       return rt.fulfill({ status: 404, body: "{}" }); });
-    await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); localStorage.setItem("start91:u1", "1"); localStorage.setItem("cpm-tab", "cp"); });
+    await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); localStorage.setItem("cpm-tab", "cp"); });
     await ctx.addInitScript({ path: path.join(__dirname, "seed.js") });
     await ctx.addInitScript(cid => { window.__DB.kb_items = [
       { id: "k1", kind: "دليل", title: "دليل إصدار التصاريح", body: "خطوات إصدار التصريح بعد تسجيل الموافقة.", tags: [], dept: "com_m", issued_on: "2026-11-01" },

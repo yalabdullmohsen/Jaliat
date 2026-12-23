@@ -317,39 +317,6 @@ document.addEventListener("keydown", ev => {
   else if ((k === "n" || ev.code === "KeyN") && S.canWrite && $("#drawer").hidden) { ev.preventDefault(); actForm(); }
 }, true);
 
-/* ---------- assistant ---------- */
-S.chat = [];
-S.ai = { status:null, busy:false };
-function mdInline(s){
-  return s.replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,،]|$)/g, "$1<i>$2</i>")
-    .replace(/#(\d{1,4})\b/g, (m, n) => { const e = S.E.find(x => String(x.n) === n); return e ? `<a href="#" dir="ltr" data-open="act:${esc(e.id)}">#${n}</a>` : m; });
-}
-function md(src){
-  const lines = esc(src).split("\n"); const out = []; let i = 0;
-  while (i < lines.length) {
-    const l = lines[i];
-    if (/^\s*\|.*\|\s*$/.test(l)) {
-      const rows = []; while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) { rows.push(lines[i]); i++; }
-      const cells = r => r.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
-      const body = rows.filter(r => !/^\s*\|?\s*:?-{2,}/.test(r));
-      if (body.length) out.push(`<div class="table-wrap"><table><thead><tr>${cells(body[0]).map(c => `<th>${mdInline(c)}</th>`).join("")}</tr></thead><tbody>${body.slice(1).map(r => `<tr>${cells(r).map(c => `<td>${mdInline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
-      continue;
-    }
-    let m;
-    if ((m = l.match(/^(#{1,4})\s+(.*)$/))) { out.push(`<h${Math.min(4, m[1].length + 1)}>${mdInline(m[2])}</h${Math.min(4, m[1].length + 1)}>`); i++; continue; }
-    if (/^\s*([-*•]|\d+[.)])\s+/.test(l)) {
-      const ordered = /^\s*\d+[.)]\s+/.test(l); const items = [];
-      while (i < lines.length && /^\s*([-*•]|\d+[.)])\s+/.test(lines[i])) { items.push(lines[i].replace(/^\s*([-*•]|\d+[.)])\s+/, "")); i++; }
-      out.push(`<${ordered ? "ol" : "ul"}>${items.map(x => `<li>${mdInline(x)}</li>`).join("")}</${ordered ? "ol" : "ul"}>`); continue;
-    }
-    if (/^\s*(-{3,}|_{3,})\s*$/.test(l)) { out.push("<hr>"); i++; continue; }
-    if (!l.trim()) { i++; continue; }
-    const para = []; while (i < lines.length && lines[i].trim() && !/^\s*(\||#{1,4}\s|[-*•]\s|\d+[.)]\s)/.test(lines[i])) { para.push(lines[i]); i++; }
-    if (para.length) out.push(`<p>${mdInline(para.join("<br>"))}</p>`); else i++;
-  }
-  return out.join("");
-}
-/* old Claude-API assistant page removed (v29)، «مساعد إنجاز» and Copilot replace it */
 function afterRender(v){ hookRunRev("afterRender:pre", v); hookRun("afterRender", v); hookRun("afterRender:chain", v); }   /* ARC-02 (v256): نقطة سجل hooks (add256) */
 
 /* ---------- clicks ---------- */
