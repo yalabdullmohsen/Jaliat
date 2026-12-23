@@ -1,7 +1,7 @@
 /* الأسماء غير المعرّفة في نظام الموظفين: اسم يُستعمل ولا تعريف له في أي وحدة ولا في المتصفح (عطل وقت التشغيل لا يكشفه البناء).
    node tools/undef.js   واختبار tools/tests/undef.test.js يمنع عودتها. */
 const fs = require("node:fs"), path = require("node:path"), ROOT = path.join(__dirname, "..");
-const lib = n => { for (const d of [process.env.ESBUILD_PATH && path.join(process.env.ESBUILD_PATH, "..", n), "/opt/npm-tools/node_modules/" + n, n]) if (d) try { return require(d); } catch (e) { if (e.code !== "MODULE_NOT_FOUND") throw e; } throw new Error(n + " غير مثبت"); };
+const lib = n => { for (const d of [process.env.ESBUILD_PATH && path.join(process.env.ESBUILD_PATH, "..", n), (process.env.NPM_TOOLS || "/tmp/eb") + "/node_modules/" + n, "/opt/npm-tools/node_modules/" + n, n]) if (d) try { return require(d); } catch (e) { if (e.code !== "MODULE_NOT_FOUND") throw e; } throw new Error(n + " غير مثبت"); };
 /* واجهات المتصفح والمكتبات المحمّلة عند الحاجة */
 const HOST = new Set(`window document navigator location history screen console performance localStorage sessionStorage indexedDB caches crypto fetch alert confirm prompt open close print matchMedia getComputedStyle requestAnimationFrame cancelAnimationFrame requestIdleCallback cancelIdleCallback
  setTimeout clearTimeout setInterval clearInterval queueMicrotask structuredClone atob btoa escape unescape encodeURIComponent decodeURIComponent encodeURI decodeURI parseInt parseFloat isNaN isFinite undefined NaN Infinity globalThis self arguments scrollTo scrollY scrollX innerWidth innerHeight devicePixelRatio event name isSecureContext addEventListener removeEventListener dispatchEvent postMessage getSelection visualViewport top parent frames opener
