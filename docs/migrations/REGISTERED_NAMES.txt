@@ -410,3 +410,4 @@ v679_permit_header_guard
 v681_signup_plan_civil_known
 v690_renew_request_no
 v692_permit_dates_terms
+v693_permit_auto_full
