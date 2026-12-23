@@ -7,7 +7,7 @@ const RN443 = /تجديد[^0-9]{0,40}(\d{4}\s*[-ـ–]\s*\d{4})/;
 const ok443 = w => wqKids(w).filter(k => k.approval).sort((a, b) => wqDate(b).localeCompare(wqDate(a)))[0] || null;
 /* موافقة كتابنا كما وصلت: { w: كتابنا، k: الرد، ren: رقم الموافقة التي يجددها، doc: بياناتها للتسجيل } */
 function appr443(w){ const top = w ? (wqParent(w) || w) : null; if (!top) return null; const k = ok443(top); if (!k) return null;
-  const ren = pNo(((`${top.subj || ""} ${top.body || ""}`).match(RN443) || [])[1]), old = ren ? docBy[ren] : null;
+  const ren = pRenOf(top), old = ren ? docBy[ren] : null;
   const start = old?.end ? addDays(old.end, 1) : wqDate(k), comm = old?.comm || S.E.find(e => e.doc === ren)?.comm || "";
   return { w:top, k, ren, doc:{ no:top.no, date:wqDate(k), subj:`موافقة ${permitTopic(top.subj) || "درس ديني"}${comm ? "، " + commBase(comm) : ""}`, comm, start, end:addDays(addMonths(start, 6), -1), notes:`رد ${k.no}${ren ? "، تجديد " + ren : ""}` } }; }
 function pFind(v){ const w = S.wq.find(x => x.no === pNo(v)), a = appr443(w);
@@ -23,7 +23,7 @@ permitIssue = async function(){ const nd = S.form?.newDoc, n0 = S.permits.length
 function sent443Letter(key, r){ const out = w => w.dir === "out" && !wqParent(w);
   if (r?.data?.doc) return S.wq.find(w => w.no === pNo(r.data.doc)) || null;
   const old = key?.startsWith("doc:") ? key.slice(4) : r?.data?.renew_of || "";
-  if (old) return S.wq.filter(w => out(w) && pNo(((`${w.subj || ""} ${w.body || ""}`).match(RN443) || [])[1]) === old).sort((a, b) => wqDate(b).localeCompare(wqDate(a)))[0] || null;
+  if (old) return S.wq.filter(w => out(w) && pRenOf(w) === old).sort((a, b) => wqDate(b).localeCompare(wqDate(a)))[0] || null;
   const a = (r?.data?.acts || [])[0], nm = String(a?.lect || "").trim(), mo = String(a?.mosRaw || mosBy[a?.mosque]?.name || "").trim(), since = String(r?.created_at || "").slice(0, 10);
   if (!nm || !mo) return null;
   return S.wq.filter(w => out(w) && wqDate(w) >= since && (w.body || "").includes(nm) && (w.body || "").includes(mo)).sort((a, b) => wqDate(a).localeCompare(wqDate(b)))[0] || null; }

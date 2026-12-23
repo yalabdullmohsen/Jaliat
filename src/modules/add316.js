@@ -303,7 +303,7 @@ function rxNext(R){ const s = R.status, c = R.conditions[0], e = R.exceptions[0]
     needs_completion:["جهّز المطلوب وأرسله للجهة"], needs_modification:["صحّح البيانات وأعد الإرسال"], postponed:["تابع بعد الموعد المذكور"], referred:["خاطب الجهة المختصة المذكورة"],
     cancelled:["أوقف ما بُني على الموافقة السابقة بعد مراجعة بشرية"], reply_no_decision:["اقرأ الرد وحدّد النتيجة"], conflicting:["راجع المصادر المتعارضة وحدّد القرار"],
     needs_review:["تأكد أن الرد المحتمل يخص هذا الكتاب ثم اقرأه"] })[s] || []; }
-const rxArDays = n => n <= 0 ? "اليوم" : typeof arCount === "function" ? arCount(n, "يوم") : n === 1 ? "يوم" : n === 2 ? "يومين" : [n, n <= 10 ? "أيام" : "يومًا"].join(" ");
+const rxArDays = n => n <= 0 ? "اليوم" : typeof arCount === "function" ? arCount(n, "يوم", { acc:1 }) : n === 1 ? "يوم" : n === 2 ? "يومين" : [n, n <= 10 ? "أيام" : "يومًا"].join(" ");
 function rxSummary(R){ const w = R.status === "no_reply" ? (R.days == null ? "لم يصل الرد" : `لم يصل الرد منذ ${rxArDays(R.days)}`) : R.label;
   const d = R.conditions[0] ? `بشرط: ${R.conditions[0]}` : R.exceptions[0] ? `الاستثناء: ${R.exceptions[0]}` : R.reason ? `السبب: ${R.reason}` : R.required_docs[0] ? `المطلوب: ${R.required_docs[0]}` : "";
   return d ? `${w}. ${d}` : w; }

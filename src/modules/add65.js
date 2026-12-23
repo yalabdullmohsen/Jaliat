@@ -22,7 +22,8 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-pe
 
 /* v88 — كتاب موافقة فيه أكثر من مسجد/شيخ/موعد: تصريح مستقل لكل نشاط بضغطة وحدة (ملف PDF لكل تصريح) */
 /* كتاب التجديد (أو رده): أنشطته أنشطة الموافقة التي يجددها، وتصريحها يُعدّ صادرًا إن صدر بهذا الكتاب نفسه لا بالموافقة القديمة */
-const pRenOf = x => x ? pNo(((`${x.subj || ""} ${x.body || ""}`).match(RN443) || [])[1]) : "";
+/* الرقم قد يسبق كلمة «تجديد»: «وإلى كتابنا رقم 2605-4217 المنتهية موافقته… يرجى تجديد الدروس». يُقبل في كتاب موضوعه تجديد فقط */
+const pRenOf = x => { if (!x) return ""; const t = `${x.subj || ""} ${x.body0 ?? x.body ?? ""}`.replace(/[\u200e\u200f\u2066-\u2069]/g, ""); return pNo((t.match(RN443) || (/تجديد/.test(x.subj || "") && t.match(/كتابنا\s*(?:رقم|المرقم)?\s*\(?\s*(\d{4}\s*-\s*\d{4})/)) || [])[1]); };
 function pWqItems(w){ const par = wqParent(w), top = par || w, nos = new Set([w.no, par?.no, ...wqKids(top).map(k => k.no)].filter(Boolean)), ren = pRenOf(top);
   const forThis = p => nos.has(p.data?.book?.no) || [...nos].some(n => String(p.data?.note || "").includes(n));
   const allE = S.E.filter(e => (nos.has(e.doc) || (ren && e.doc === ren)) && !["ملغى", "مكتمل"].includes(e.status));

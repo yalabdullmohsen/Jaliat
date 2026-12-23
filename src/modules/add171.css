@@ -58,7 +58,7 @@
 .mw-l,.home-grid .list{max-height:420px;overflow:auto;scrollbar-width:thin}
 
 /* وثيقة: أقل شرح، والردود المتعددة سطر واحد */
-.wo .panel-b>.s:not(.bad-t),.wqtodo>.s{display:none}
+.wo .panel-b>.s:not(.bad-t){display:none}
 .wq-t .wq-r~.wq-r{display:none}
 
 /* القوائم الطويلة: «عرض المزيد» */

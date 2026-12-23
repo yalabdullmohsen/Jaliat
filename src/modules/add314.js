@@ -98,7 +98,7 @@ function wriIndex(all){ const byParent = new Map(), byKey = new Map(), byId = ne
     for (const k of ks) { if (k === xk && !/^\d{4}-\d{4}-\d+$/.test(String(x.no || ""))) continue; if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(x); } }
   return { byParent, byKey, byId }; }
 /* في الواجهة arCount (add241)؛ البديل لاختبارات node وحدها */
-const wriArDays = n => n <= 0 ? "اليوم" : typeof arCount === "function" ? arCount(n, "يوم") : n === 1 ? "يوم" : n === 2 ? "يومين" : [n, n <= 10 ? "أيام" : "يومًا"].join(" ");
+const wriArDays = n => n <= 0 ? "اليوم" : typeof arCount === "function" ? arCount(n, "يوم", { acc:1 }) : n === 1 ? "يوم" : n === 2 ? "يومين" : [n, n <= 10 ? "أيام" : "يومًا"].join(" ");
 const WRI_LBL = { ok:"وصل: موافقة", cond:"موافقة مشروطة", part:"موافقة جزئية", no:"اعتذار/رفض", more:"طلب استكمال", edit:"طلب تعديل", unclear:"وصل رد غير واضح: بحاجة لمراجعة", weak:"رد محتمل بالتشابه: بحاجة لمراجعة" };
 const WRI_CLS = { ok:"ok", cond:"ok", part:"warn", no:"bad", more:"warn", edit:"warn", unclear:"warn", weak:"warn" };
 const WRI_SRC = { actions:"من الإجراءات في وثيقة", body:"من نص الرد", att:"من مرفق الرد", linked:"من كتاب مضمّن في الرد" };

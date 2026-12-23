@@ -13,6 +13,8 @@ const WQNOW = {
     if (!req) return { phase:"idle", text:"" };
     const t = s => s ? new Date(s).getTime() : NaN, at = t(req.requested_at), last = t(sync && sync.last);
     if (req.status === "done" || (last >= at)) return { phase:"done", text:"✓ تمت المزامنة الآن" };
+    /* ضغطة ثانية ومزامنة سابقة تعمل: ليس عطلًا، والكتب وصلت أو تصل من السابقة */
+    if (req.status === "failed" && /مزامنة أخرى جارية/.test(req.error || "")) return { phase:"done", text:at - last < 6e5 ? "✓ اكتملت المزامنة قبل قليل، لا حاجة لإعادتها" : "المزامنة السابقة ما زالت تعمل على هذا الجهاز، وتظهر الكتب عند اكتمالها" };
     if (req.status === "failed") return { phase:"failed", text:`✗ ${req.error === "login" ? WQNOW.LOGIN : req.error || "تعذّرت المزامنة"}` };
     if (sync && sync.state === "login") return { phase:"failed", text:`✗ ${WQNOW.LOGIN}` };
     if (req.status === "pending")
