@@ -77,9 +77,10 @@ function candidates(code) {
   return out;
 }
 /* يُحمَّل app-more.js مع تشغيل النواة. بدء الجلسة (start) ينتظره دائمًا ($P)، فلا تُطلب دالة قبل وصوله ولو كانت البيانات محفوظة على الجهاز.
-   شاشة الدخول تظهر قبله في أول زيارة ($R)، وأي ضغطة عليها تُحفظ وتُنفَّذ عند وصوله. بلا eval (سياسة CSP). تعذّر الملف يُظهر رسالة وإعادة محاولة */
+   شاشة الدخول تظهر قبله في أول زيارة ($R)، وأي ضغطة عليها تُحفظ وتُنفَّذ عند وصوله. بلا eval (سياسة CSP). تعذّر الملف يُظهر رسالة وإعادة محاولة.
+   v680: من تأخر ملفه 7 ثوانٍ يُطلب ثانية من الشبكة مباشرة، وبعد 20 ثانية تظهر الرسالة، فلا انتظار بلا حد */
 const LOADER = `const $C=Object.create(null),$U=document.currentScript?.dataset.more||"app-more.js";let $D=0;
-function $M(){$D=0;return new Promise(r=>{const s=document.createElement("script");s.src=$U;s.async=!0;s.onload=()=>{$D=1;r(!0)};s.onerror=()=>{$D=2;r(!1)};document.head.appendChild(s)})}
+function $M(){$D=0;return new Promise(r=>{let n=0;const no=()=>{if(!$D){$D=2;r(!1)}},go=()=>{const s=document.createElement("script");s.src=$U+(n++?"&r=1":"");s.async=!0;s.onload=()=>{$D=1;r(!0)};s.onerror=no;document.head.appendChild(s)};go();setTimeout(()=>{if(!$D)go()},7e3);setTimeout(no,2e4)})}
 function $L(k){if($C[k])return $C[k];performance.mark("app-more:"+k);if($D)showStartupAssetError(void 0,()=>{$P=$M()});throw Error("app-more.js غير متاح")}
 let $P=$M(),$R=navigator.serviceWorker?.controller?$P:null;
 for(const t of["click","submit"])addEventListener(t,e=>{if($D||!e.isTrusted)return;e.preventDefault();e.stopImmediatePropagation();const x=e.target,b=e.submitter;$P.then(()=>t==="submit"?x.requestSubmit(b||void 0):(x.closest?.("button,a,label,summary,input")||x).click?.())},!0);

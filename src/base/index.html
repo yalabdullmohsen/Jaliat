@@ -345,6 +345,15 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <script>
 (function(l){if(l){if(l.sheet)l.media="all";else l.addEventListener("load",function(){l.media="all"})}})(document.getElementById("gfonts"));
 addEventListener("error",function(e){if(e.target&&e.target.dataset&&e.target.dataset.need!==undefined)showStartupAssetError()},true);
+/* v680: حارس الفتح. الصفحة التي تُركت وهي تُفتح ثم رُجع إليها يعيدها سفاري مجمّدة وطلباتها مقطوعة: تُفتح من جديد.
+   ومن لم يُفتح خلال 14 ثانية تُعاد صفحته مرة واحدة تلقائيًا، ثم تظهر رسالة بزر يمسح النسخة المخزنة (لا الجلسة) ويفتح من جديد */
+(function(){var K="boot-retry",bootUp=function(){return !document.getElementById("splash")},bootTry=function(v){try{if(v===undefined)return sessionStorage.getItem(K);if(v)sessionStorage.setItem(K,v);else sessionStorage.removeItem(K)}catch(_){return "1"}};
+ function bootFresh(){var bootGo=function(){location.reload()};setTimeout(bootGo,3000);try{Promise.all([self.caches?caches.keys().then(function(k){return Promise.all(k.filter(function(x){return /^jaliyat-v/.test(x)}).map(function(x){return caches.delete(x)}))}):0,navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}):0]).then(bootGo,bootGo)}catch(_){bootGo()}}
+ function bootCheck(){if(bootUp()){bootTry("");return}if(document.hidden){document.addEventListener("visibilitychange",function bootSeen(){if(document.hidden)return;document.removeEventListener("visibilitychange",bootSeen);setTimeout(bootCheck,6000)});return}
+  if(document.getElementById("startup-asset-error"))return;if(!bootTry()){bootTry("1");location.reload();return}
+  showStartupAssetError("يتأخر فتح إنجاز على هذا الجهاز. اضغط «إعادة المحاولة» لفتحه من جديد، وتبقى جلسة الدخول كما هي.",bootFresh);
+  var t=setInterval(function(){if(!bootUp())return;clearInterval(t);bootTry("");var x=document.getElementById("startup-asset-error");if(x)x.remove()},500)}
+ addEventListener("pageshow",function(e){if(e.persisted&&!bootUp())location.reload()});setTimeout(bootCheck,14000)})();
 function showStartupAssetError(message,retry){ try {
  if(document.getElementById("startup-asset-error"))return;
  const d=document.createElement("div"); d.id="startup-asset-error";d.setAttribute("role","alert");
@@ -381,7 +390,16 @@ function authMsg(e, fb){ const m = String(e?.message || e || ""), c = e?.code ||
   if (c === "user_banned") return "الحساب موقوف، راجع مدير القسم";
   if (c === "invalid_credentials" || /invalid login/i.test(m)) return "اسم المستخدم أو كلمة المرور غير صحيحة";
   return fb || m; }
-const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: "jaliyat-auth" } });
+/* v680: لا انتظار بلا حد عند الفتح. قفل الجلسة مشترك بين نوافذ المتصفح، ونافذة مجمّدة في الخلفية (سفاري) كانت تحبسه فلا يفتح النظام: ننتظره 3 ثوانٍ مرة واحدة ثم نكمل.
+   وطلبات الجلسة وحدها لها مهلة 12 ثانية (لا الرفع ولا التقارير) */
+const authLock = async (name, ms, fn) => { const L = navigator.locks; if (!L?.request || authLock.stuck) return fn();
+  if (ms === 0) return L.request(name, { ifAvailable:true }, l => { if (!l) throw Object.assign(new Error("قفل الجلسة مشغول"), { isAcquireTimeout:true }); return fn(); });
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms > 0 ? Math.min(ms, 3000) : 3000); let got = false;
+  try { return await L.request(name, { signal:c.signal }, () => { got = true; clearTimeout(t); return fn(); }); }
+  catch (e) { if (!got) { authLock.stuck = true; return fn(); } throw e; } finally { clearTimeout(t); } };
+const authFetch = (url, o = {}) => { if (o.signal || !/\/auth\/v1\//.test(String(url?.url || url))) return fetch(url, o); const c = new AbortController(), t = setTimeout(() => c.abort(), 12000); return fetch(url, { ...o, signal:c.signal }).finally(() => clearTimeout(t)); };
+const within = (p, ms) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error("انتهت المهلة")), ms); })]).finally(() => clearTimeout(t)); };
+const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: "jaliyat-auth", lock: authLock }, global: { fetch: authFetch } });
 const T = {
   async put(tbl, id, data){ const { error } = id ? await sb.from(tbl).upsert({ id, data }) : await sb.from(tbl).insert({ data }); if (error) throw error; },
   async del(tbl, id){ const { error, count } = await sb.from(tbl).delete({ count: "exact" }).eq("id", id); if (error) throw error; if (count === 0) throw { code: "42501" }; },
@@ -1071,7 +1089,7 @@ let startupAuthWatch=false;
     void Promise.resolve(typeof $P==="undefined"||$P).then(()=>sb.auth.onAuthStateChange((ev)=>{if(ev==="SIGNED_OUT")showLogin(S.me?"انتهت الجلسة، سجّل الدخول من جديد":"");}));
   }
   try{
-    const {data,error}=await sb.auth.getSession();
+    const {data,error}=await within(sb.auth.getSession(),15000);
     if(error)throw error;
     if(data?.session) await start(data.session); else showLogin();
   }catch(_){

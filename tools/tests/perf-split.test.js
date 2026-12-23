@@ -36,7 +36,7 @@ test("D-01: النواة أقل من 250 ك.ب بعد gzip", () => {
 function runs(code) {
   const res = [], cold = new Set(candidates(code).map(c => c.key)), { core, more, moved } = split(code, cold);
   const go = files => { const log = []; let ctx; const el = {};
-    ctx = vm.createContext({ log, performance: { mark() {} }, navigator: {}, addEventListener() {}, document: { currentScript: { dataset: { more: "m.js" } }, createElement: () => el, head: { appendChild() {} } }, showStartupAssetError() { log.push("overlay"); } });
+    ctx = vm.createContext({ setTimeout() {}, log, performance: { mark() {} }, navigator: {}, addEventListener() {}, document: { currentScript: { dataset: { more: "m.js" } }, createElement: () => el, head: { appendChild() {} } }, showStartupAssetError() { log.push("overlay"); } });
     files.forEach(f => vm.runInContext(f, ctx)); vm.runInContext("main()", ctx); return JSON.stringify(log); };
   res.push(go([code]), go([core, more])); return { res, moved, core, more };
 }
@@ -68,7 +68,7 @@ test("D-01: انقطاع قبل وصول الملف الثاني يظهر رسا
   assert.match(fs.readFileSync(require.resolve("../../src/base/index.html"), "utf8"), /async function boot\(\)\{[^}]*if\(typeof \$R!=="undefined"\)await \$R;/);
   const { core } = split('"use strict";function main(){return 1/* ' + "x".repeat(90) + " */}", new Set(candidates('"use strict";function main(){return 1/* ' + "x".repeat(90) + " */}").map(c => c.key)));
   const seen = [], tags = [];
-  const ctx = vm.createContext({ performance: { mark() {} }, navigator: {}, addEventListener() {}, document: { createElement: () => ({}), head: { appendChild(x) { tags.push(x); } } }, showStartupAssetError: (m, retry) => seen.push(retry) });
+  const ctx = vm.createContext({ setTimeout() {}, performance: { mark() {} }, navigator: {}, addEventListener() {}, document: { createElement: () => ({}), head: { appendChild(x) { tags.push(x); } } }, showStartupAssetError: (m, retry) => seen.push(retry) });
   vm.runInContext(core, ctx); assert.throws(() => vm.runInContext("main()", ctx), /app-more/); assert.equal(seen.length, 0, "ما دام يُحمَّل لا رسالة");
   tags[0].onerror(); assert.throws(() => vm.runInContext("main()", ctx), /app-more/); assert.equal(typeof seen[0], "function"); seen[0](); assert.equal(tags.length, 2);
   /* بدء الجلسة ينتظر البقية دائمًا، ولا eval في المحمّل */
