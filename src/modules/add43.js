@@ -91,7 +91,7 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
   if (D.srok) { const id = D.srok, note = $("#srn-" + id)?.value.trim() || null; const { error } = await sb.from("sermon_recs").update({ reviewed_by:S.me?.id, reviewed_at:new Date().toISOString(), review_note:note }).eq("id", id); if (error) return writeFail(error); await srecLoad(); render(); return toast("سُجّل الاطلاع"); }
   if (D.srretry) { const { error } = await sb.rpc("staff_sermon_retry", { p_id:D.srretry }); if (error) return writeFail(error); toast("أُعيد إرسالها للترجمة"); setTimeout(async () => { await srecLoad(); render(); }, 4000); } });
 hookOn("priorities", P0 => { const P = P0; const n = S.srecs.filter(r => !r.reviewed_at).length;
-  if (n) P.push({ w:60, k:"gold", t:`${n} تسجيل خطبة لم يُطّلع عليه`, s:"من بوابة إنجاز، مع الترجمة العربية", act:{ go:"sermrec", l:"استماع" } }); return P.sort((a, b) => b.w - a.w); }, "add43:_prio53s");
+  if (n) P.push({ w:60, k:"gold", t:`خطب لم يُطّلع عليها: ${arCount(n, "تسجيل")}`, s:"من بوابة إنجاز، مع الترجمة العربية", act:{ go:"sermrec", l:"استماع" } }); return P.sort((a, b) => b.w - a.w); }, "add43:_prio53s");
 
 /* the week's official sermon topic: sermons are compared against it automatically */
 function lastFri(off = 0){ const d = kwNow(); d.setDate(d.getDate() - ((d.getDay() + 2) % 7) - 7 * off); return isoOf(d); }

@@ -50,7 +50,7 @@ function khWa(token){ const l = S.khLinks.find(x => x.token === token); if (!l) 
   waOpen(ph, waMsg({ t:"رابط تأكيد الخطبة", who:waTo(name, true), s:"هذا رابطكم الخاص لتأكيد خطبة الجمعة بعد إلقائها.", d:[["المسجد", waMos(k.mosque)], ["التأكيد", "يوم الجمعة أو السبت"]], l:["رابط التأكيد", sermonURL(token)], n:"احفظوا الرابط، ويراجع القسم التأكيد قبل احتسابه." })); }
 const _vRewards49 = vRewards;
 vRewards = function(){ const h = _vRewards49(); if (SR.tab !== "grid") return h; const fromKh = [...SR.rows.values()].filter(r => r.src === "khatib" && fridays(...srMonth()).includes(r.fri)).length, dup = [...SR.rows.values()].filter(r => r.note && /مكرر|مسجد آخر/.test(r.note)).length;
-  const bar = `<div class="kh-bar"><button type="button" class="btn" data-khlinks>روابط تأكيد الخطبة للخطباء</button><span class="s">${arCount(fromKh, "خطبة")} قدّمها الخطباء للمراجعة هذا الشهر</span>${dup ? `<span class="chip bad">${dup} تسجيل مكرر يحتاج مراجعة</span>` : ""}</div>`;
+  const bar = `<div class="kh-bar"><button type="button" class="btn" data-khlinks>روابط تأكيد الخطبة للخطباء</button><span class="s">${arCount(fromKh, "خطبة")} قدّمها الخطباء للمراجعة هذا الشهر</span>${dup ? `<span class="chip bad">${arCount(dup, "تسجيل", { adj:"مكرر" })} للمراجعة</span>` : ""}</div>`;
   const i = h.indexOf('<div class="kpis">'); return i < 0 ? bar + h : h.slice(0, i) + bar + h.slice(i); };
 
 /* ---------- (7) activities running without a valid approval ---------- */

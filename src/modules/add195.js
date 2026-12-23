@@ -9,7 +9,7 @@ function srGroup195(){ document.querySelectorAll("#view .sr-l").forEach(L => { i
   [...G.entries()].sort((a, b) => (b[1][0].dataset.at || "").localeCompare(a[1][0].dataset.at || "")).forEach(([k, C]) => {
     const nw = C.filter(c => c.classList.contains("sr-new")).length, last = C.map(c => c.dataset.at).filter(Boolean).sort().pop() || "";
     const d = document.createElement("details"); d.className = "sr-g"; d.dataset.cm = k; if (S.srOpen.has(k) || G.size === 1) d.open = true;
-    d.innerHTML = `<summary><span class="sr-gt"><b>${esc(k)}</b><small>${esc(co(k) || "")}${last ? `${co(k) ? " · " : ""}آخر تسجيل ${fmt(last)}` : ""}</small></span><span class="sr-gc"><span class="chip">${C.length} تسجيل</span>${nw ? `<span class="chip bad">${nw} جديد</span>` : ""}</span></summary><div class="sr-gb"></div>`;
+    d.innerHTML = `<summary><span class="sr-gt"><b>${esc(k)}</b><small>${esc(co(k) || "")}${last ? `${co(k) ? " · " : ""}آخر تسجيل ${fmt(last)}` : ""}</small></span><span class="sr-gc"><span class="chip">${arCount(C.length, "تسجيل")}</span>${nw ? `<span class="chip bad">${nw} جديد</span>` : ""}</span></summary><div class="sr-gb"></div>`;
     const b = d.querySelector(".sr-gb"); C.forEach(c => b.appendChild(c)); frag.appendChild(d); });
   L.appendChild(frag); L.dataset.grp = "1"; }); }
 document.addEventListener("toggle", ev => { const d = ev.target; if (!d?.classList?.contains("sr-g")) return; d.open ? S.srOpen.add(d.dataset.cm) : S.srOpen.delete(d.dataset.cm); }, true);
