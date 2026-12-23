@@ -1,6 +1,6 @@
 {
- "extra_layers": 399,
- "functions": 2878,
+ "extra_layers": 391,
+ "functions": 2871,
  "per_name": {
   "C": 1,
   "N": 1,
@@ -45,7 +45,7 @@
   "fixCount": 1,
   "flat": 2,
   "g": 1,
-  "go": 8,
+  "go": 7,
   "grp": 1,
   "has": 8,
   "hash": 1,
@@ -60,13 +60,12 @@
   "iaSetHTML": 1,
   "iaToggle": 1,
   "iaWelcome": 1,
-  "ibCollect": 5,
   "ibanOk": 1,
   "intakeAdd": 1,
   "intakeOpen": 2,
   "iso": 2,
   "issues": 3,
-  "it": 3,
+  "it": 2,
   "item": 1,
   "k": 3,
   "key": 1,
@@ -115,7 +114,6 @@
   "readAct": 1,
   "render": 1,
   "renewList": 1,
-  "renewSend": 1,
   "reqForm": 2,
   "rhApprove": 1,
   "rhXls": 1,
@@ -173,5 +171,5 @@
   "wriOf": 1,
   "writeFail": 1
  },
- "redefined": 170
+ "redefined": 168
 }

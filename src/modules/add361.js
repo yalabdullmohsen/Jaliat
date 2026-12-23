@@ -28,7 +28,6 @@ document.addEventListener("toggle", ev => { if (ev.target.dataset?.cap !== undef
 /* ---------- طلبات فتح التسجيل ---------- */
 const CA_WHY = { permit:"لم يصدر تصريح الدرس", approval:"لا موافقة مسجلة للدرس", ended:"انتهت موافقة الدرس", soon:"لم تبدأ مدة الموافقة" };
 async function caLoad(){ const { data, error } = await sb.rpc("rec_open_list"); if (!error) CA.asks = Array.isArray(data) ? data : []; }
-hookOn("boot9", bootLate(() => { caLoad().then(() => { if ($("#drawer").hidden && S.view === "sermrec") render(); }).catch(e => logErr("add361:load", e)); }), "add361:boot");
 { const _l = srecLoad; srecLoad = async function(){ await Promise.all([_l.apply(this, arguments), caLoad()]); }; }
 { const _v = vSermRec; vSermRec = function(){ const L = CA.asks, all = S.srecs, live = all.filter(r => !r.proof?.withdrawn); let h; S.srecs = [...live, ...all.filter(r => r.proof?.withdrawn)]; try { h = _v(); } finally { S.srecs = all; } if (!L.length) return h;
   return `<section class="panel ca-o"><div class="panel-h"><h3>طلبات فتح تسجيل درس</h3><span class="chip warn">${esc(String(L.length))}</span></div>${L.map(x => `<article class="sw-r"><div class="sw-m"><b>${esc(x.label || "درس")}</b><span>${esc([x.by, x.comm].filter(Boolean).join(" · "))}</span><span>${esc("السبب: " + (x.reason || "—"))}</span><span class="s">${esc([CA_WHY[x.why] || "", "اليوم المطلوب " + fmt(x.due), "أُرسل " + fmtTime(x.at)].filter(Boolean).join(" · "))}</span></div>
