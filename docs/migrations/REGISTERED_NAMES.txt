@@ -407,3 +407,4 @@ sec_portal_msg_20261223
 v672_speed_security
 v675_drop_tmp_tables
 v679_permit_header_guard
+v681_signup_plan_civil_known

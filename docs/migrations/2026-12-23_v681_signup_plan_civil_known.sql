@@ -1,0 +1,3 @@
+-- 23/12/2026: طلب حساب منسق كان يعرض «الرقم المدني، كان: بلا» ورقمه نفسه في كشف الخطباء، لأن المقارنة بسجل المنسقين الخاص وحده وهو شبه فارغ.
+select private.fn_patch('private.signup_plan(portal_signups,text)'::regprocedure, $x$if was is distinct from g.civil then it := jsonb_build_array($x$, $x$if was is null and exists (select 1 from khatibs k, lateral (values (k.data->>'pri', k.data->>'pid', k.data->>'pph'), (k.data->>'bak', k.data->>'bid', k.data->>'bph')) q(n, c, h) where k.dept = g.dept and btrim(q.c) = g.civil and right(pa_digits(q.h), 8) = right(pa_digits(g.phone), 8) and private.name_close(q.n, g.name)) then null; /* رقمه معروف ومطابق في كشف الخطباء: لا تغيير يُعرض */
+    elsif was is distinct from g.civil then it := jsonb_build_array($x$);
