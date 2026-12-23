@@ -27,10 +27,11 @@ function sent443Letter(key, r){ const out = w => w.dir === "out" && !wqParent(w)
   const a = (r?.data?.acts || [])[0], nm = String(a?.lect || "").trim(), mo = String(a?.mosRaw || mosBy[a?.mosque]?.name || "").trim(), since = String(r?.created_at || "").slice(0, 10);
   if (!nm || !mo) return null;
   return S.wq.filter(w => out(w) && wqDate(w) >= since && (w.body || "").includes(nm) && (w.body || "").includes(mo)).sort((a, b) => wqDate(a).localeCompare(wqDate(b)))[0] || null; }
-function sent443Cell(key, r){ const w = sent443Letter(key, r); if (!w) return `<span class="s">لم يُربط بكتاب بعد</span>`;
+/* خانة الكتاب وحالته، وزر التصريح مستقل ليجتمع مع أزرار الصف */
+function sent443Cell(key, r){ const w = sent443Letter(key, r); if (!w) return { cell:`<span class="s">لم يُربط بكتاب بعد</span>`, act:"" };
   const k = ok443(w), done = S.permits.some(p => !p.revoked && p.data?.book?.no === w.no);
-  return `<div class="snt443"><span>كتابنا <bdi dir="ltr" class="num">${esc(w.no)}</bdi></span>${k ? `<span class="chip ok">وصلت الموافقة</span><span class="s">الرد <bdi dir="ltr">${esc(k.no)}</bdi></span>` : `<span class="chip warn">بانتظار الموافقة</span>`}`
-    + (k && canPermit() ? `<button type="button" class="btn ${done ? "btn-ghost" : "btn-primary"}" data-sent443="${esc(w.no)}">${done ? "تصريح آخر" : "إصدار التصريح"}</button>` : "") + `</div>`; }
+  return { cell:`<div class="snt443"><span>كتابنا <bdi dir="ltr" class="num">${esc(w.no)}</bdi></span>${k ? `<span class="chip ok">وصلت الموافقة</span><span class="s">الرد <bdi dir="ltr">${esc(k.no)}</bdi></span>` : `<span class="chip warn">بانتظار الموافقة</span>`}</div>`,
+    act:k && canPermit() ? `<button type="button" class="btn ${done ? "" : "btn-primary"}" data-sent443="${esc(w.no)}">${done ? "تصريح آخر" : "إصدار التصريح"}</button>` : "" }; }
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-sent443]"); if (!b) return; ev.preventDefault();
   permitForm({}); const x = $("#p-act"); if (!x) return; x.value = b.dataset.sent443; pFind(x.value); });
 

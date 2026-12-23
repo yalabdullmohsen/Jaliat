@@ -9,7 +9,8 @@
 .tb b{font-size:34px;font-family:var(--f-display);line-height:1.1}
 .tb span{font-weight:600}.tb small{font-size:12.5px;opacity:.8}
 .tb.t1{background:var(--t1s);color:var(--t1)}.tb.t2{background:var(--t2s);color:var(--t2)}.tb.t3{background:var(--t3s);color:var(--t3)}
-.stbl td,.stbl th{white-space:nowrap}
+/* النص يلتف داخل عموده فلا يخرج الجدول عن الشاشة؛ الأرقام وحدها لا تنكسر */
+.stbl th:not(.c),.stbl :is(td.n,td.c,td.num,.num,bdi){white-space:nowrap}
 .stbl th.c,.stbl td.c{text-align:center}
 .stbl td.nm{font-weight:600}
 .stbl td.s2{color:var(--muted);font-size:var(--fs-sm);white-space:normal;min-width:120px}

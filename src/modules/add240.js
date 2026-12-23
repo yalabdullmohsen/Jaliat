@@ -177,6 +177,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
     b.title = "إظهار الأعمدة وكثافة العرض"; b.textContent = "الأعمدة";
     b._txTable = t;
     if (tb && !tb.querySelector(".tx-colbtn")) { const cnt = tb.querySelector(".count"); cnt ? tb.insertBefore(b, cnt) : tb.appendChild(b); }
+    else if (wrap.previousElementSibling?.classList.contains("panel-h")) { b.classList.add("tx-inh"); wrap.previousElementSibling.appendChild(b); }   /* في سطر العنوان نفسه فلا يأخذ سطرًا وحده */
     else if (wrap.parentElement && !(wrap.previousElementSibling?.classList.contains("tx-bar"))) { const bar = document.createElement("div"); bar.className = "tx-bar"; bar.appendChild(b); wrap.parentElement.insertBefore(bar, wrap); }
     else return;
     obs.takeRecords();

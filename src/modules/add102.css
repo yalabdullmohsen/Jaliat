@@ -27,8 +27,9 @@
 header.top .btn{white-space:nowrap}
 
 /* الجداول: صفوف مريحة وخطوط فاصلة أخف */
-#view table th{font-size:var(--t-label);font-weight:600;color:var(--n1);padding:var(--s3) var(--s4);background:var(--surface-2)}
-#view table td{padding:var(--s3) var(--s4);border-color:var(--line-2)}
+#view table th{font-size:var(--t-label);font-weight:600;color:var(--n1);background:var(--surface-2)}
+:where(#view) table :is(td,th){padding:6px 10px}
+#view table td{border-color:var(--line-2)}
 #view table tr{border-color:var(--line-2)}
 .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
 

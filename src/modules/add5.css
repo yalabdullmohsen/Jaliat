@@ -5,7 +5,7 @@
 .sr-bar{gap:8px}.sr-month{min-width:150px;text-align:center;font-size:var(--fs-xl)}
 .sr-rate{margin-inline-start:auto;font-size:var(--fs-md);color:var(--muted);display:inline-flex;align-items:center;gap:6px}.sr-rate b{color:var(--ink)}
 .sr-grid th,.sr-grid td{white-space:nowrap}.sr-grid th.c,.sr-grid td.c{text-align:center}
-.sr-grid td.nm{font-weight:600}.sr-grid td.nm .s{display:block;font-weight:400}
+.sr-grid td:is(.nm,:not([class])){white-space:normal;min-width:7.5em}.sr-grid td.nm{font-weight:600}.sr-grid td.nm .s{display:block;font-weight:400}
 .sr-grid tbody tr{cursor:default}
 .sr-cell{min-width:86px;border:1px dashed var(--line);background:var(--surface);border-radius:var(--radius-sm);padding:5px 8px;font-size:12.5px;font-weight:700;color:var(--muted)}
 .sr-cell:hover:not(:disabled){border-style:solid;border-color:var(--primary)}

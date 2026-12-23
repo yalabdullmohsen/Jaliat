@@ -29,6 +29,13 @@ const setup = () => { const at = new Date().toISOString(); S.me = S.me || { id:"
     await p.evaluate(setup); await p.evaluate(() => { document.getElementById("tg")?.remove(); go("sent"); }); await T(600); await shot("sent");
     const row = (await p.$$eval("#view tr", L => (L.find(x => x.textContent.includes("2606-0001")) || {}).innerText || "")).replace(/\s+/g, " ");
     ok(/2612-0901/.test(row) && /وصلت الموافقة ?الرد ?2612-0901 ?-02/.test(row) && /إصدار التصريح/.test(row), `${w}: صف المعاملة: ${row}`);
+    /* v685: الجدول يتسع للشاشة والمساعد مغلق، ولو طالت الأسماء، وصفه قصير؛ ورأس جدول الجمعة مقروء (لا أبيض على أبيض) */
+    const fit = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), d = document.querySelector("[data-iax]"); if (d && d.offsetWidth) d.click(); const L = " عبد الرحمن عبد اللطيف محمد", keep = RRM.marks;
+      RRM.marks = { ...keep, "doc:2606-0777":{ at:new Date().toISOString(), by:"u1", comm:"الاختبارية - منسق" + L } }; S.reqs.push({ id:"fitx", no:777, status:"بانتظار الموافقة", created_at:new Date().toISOString(), data:{ comm:"الاختبارية" + L, kind:"درس ديني", subj:"تجديد طلب إقامة درس ديني أسبوعي" + L } }); go("sent"); await w(700);
+      const T = [...document.querySelectorAll("#view table")], over = T.map(t => t.offsetWidth - t.parentElement.clientWidth), rows = T.flatMap(t => [...t.tBodies[0].rows].map(r => r.offsetHeight));
+      const x = document.createElement("table"); x.className = "kt"; x.innerHTML = "<thead><tr><th>م</th></tr></thead>"; document.querySelector("#view").append(x); const c = getComputedStyle(x.querySelector("th")), head = c.color !== c.backgroundColor; x.remove();
+      S.reqs = S.reqs.filter(r => r.id !== "fitx"); RRM.marks = keep; go("sent"); await w(500); return { n:T.length, over:Math.max(...over), row:Math.max(...rows), head }; });
+    ok(fit.n === 2 && fit.over <= 1 && fit.head && (w < 600 || fit.row <= 130), `${w}: اتساع المعاملات المؤكدة: ${JSON.stringify(fit)}`);
     await p.click('[data-sent443="2612-0901"]'); await T(900); await shot("form");
     const f = await p.evaluate(() => ({ sh:$("#p-sheikh")?.value, d:$("#p-date")?.value, e:$("#p-date2")?.value, doc:S.form?.doc, nd:S.form?.newDoc?.end }));
     ok(f.sh === "محاضر أول" && f.doc === "2612-0901" && f.nd === "2027-07-29" && f.d >= "2027-01-30" && f.e === "2027-07-29", `${w}: النموذج: ${JSON.stringify(f)}`);

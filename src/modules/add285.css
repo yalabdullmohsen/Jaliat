@@ -1,7 +1,7 @@
 /* ================= v285: تعميم النمط: جداول، نماذج، أدراج، حالات فارغة ================= */
 /* ---------- رؤوس الجداول: أوضح وأهدأ ---------- */
-:root table thead th{color:var(--color-text-muted);font-weight:700;letter-spacing:0;white-space:nowrap;padding-block:11px}
-:root table tbody td{padding-block:11px;vertical-align:middle}
+:root table thead th{color:var(--color-text-muted);font-weight:700;letter-spacing:0;white-space:nowrap;padding-block:8px}
+:root table tbody td{padding-block:6px;vertical-align:middle}
 :root .table-wrap{border-radius:var(--radius-md)}
 /* ---------- زر أساسي واحد في المنطقة: الأساسي الثاني المجاور يصير ثانويًا ---------- */
 :root #view .toolbar>.btn-primary~.btn-primary,:root #view .panel-h .btn-primary~.btn-primary{background:var(--color-surface);border-color:var(--color-border);color:var(--color-primary);box-shadow:none}

@@ -1,6 +1,15 @@
-/* add443: خانة «الكتاب والموافقة» في المعاملات المؤكدة: عمودية على الجوال والحاسوب */
-.snt443 { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-.snt443 .btn { white-space: nowrap; }
+/* add443: «المعاملات المؤكدة»: صف قصير يتسع للشاشة، والكتاب وحالته في سطر، والأزرار مجتمعة في آخر الصف */
+.snt443 { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.snt-t td { line-height: 1.5; }
+.snt-l, .snt-m { display: block; }
+.snt-m { color: var(--color-text-muted); font-size: var(--fs-sm); font-weight: 400; }
+.snt-d { white-space: nowrap; }
+.snt-act { display: flex; gap: 6px; justify-content: flex-end; }
+.snt-act .btn { min-height: 34px; height: 34px; padding-inline: 12px; font-size: var(--fs-sm); }
+:root .snt-act .btn:not(.btn-primary):not(.btn-ghost):not(.btn-danger) { background: var(--color-primary-soft); border-color: transparent; color: var(--color-primary); }
+.snt-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.snt-top > * { margin-block: 0; }
+@media (max-width:700px){ :root table.tx-cards.snt-t td.n { display: none; } .snt-act { flex: 1; } .snt-act .btn { flex: 1; min-height: 40px; height: 40px; } }
 /* من أصدر التصريح ومتى: سطر مستقل تحت «حتى» في كل قوائم التصاريح */
 .wq-m .pl-by { flex-basis: 100%; text-align: end; line-height: 1.5; }
 @media (max-width:700px){ .wq-m .pl-by { text-align: start; } }

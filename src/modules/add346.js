@@ -15,24 +15,21 @@ const SENT346_MINE = r => (r.data?.ack?.by || "") === S.me?.id;
 const SENT346_REQ = r => !["معتمد", "مرفوض", "مكتمل", "ملغى"].includes(r.status) && (r.status === "بانتظار الموافقة" || !!r.data?.ack);
 function sent346Reqs(){ const L = (S.reqs || []).filter(r => SENT346_REQ(r) && (S.f.snt !== "m" || SENT346_MINE(r))).sort((a, b) => String(b.updated_at || b.created_at || "").localeCompare(String(a.updated_at || a.created_at || "")));
   if (!L.length) return "";
-  return `<div class="panel"><div class="panel-h"><h3>طلبات المنسقين المؤكدة</h3><span class="s">المنسق يرى «جارٍ عمل اللازم»</span></div><div class="table-wrap"><table class="stbl"><thead><tr><th>م</th><th>الجالية</th><th>الطلب</th><th>الحالة عند الموظفين</th><th>يراها المنسق</th><th>الكتاب والموافقة</th><th>أكّده</th><th></th></tr></thead><tbody>
-    ${L.map((r, i) => { const wait = r.status === "بانتظار الموافقة", a = r.data?.ack || {};
-      return `<tr><td class="n">${i + 1}</td><td>${esc(r.data?.comm || "—")}</td><td>${esc(r.data?.kind || "طلب")} <span class="num">ط-${esc(r.no ?? "")}</span><br><span class="s">${esc(r.data?.subj || "")}</span><br><span class="s">${esc(rqAt(r))}</span></td>
-        <td><span class="chip warn">${wait ? SENT346_STAFF : "تم الاستلام، وجاري العمل"}</span></td><td><span class="chip">${wait ? "تم تأكيد الطلب، وجاري عمل اللازم" : "تم استلام طلبكم، وجاري عمل اللازم"}</span></td>
-        <td>` + sent443Cell("", r) + `</td><td>${esc(pname(a.by) || "—")}<br><span class="s">${a.at ? esc(fmtTime(a.at)) : ""}</span></td>
-        <td><button type="button" class="btn btn-ghost" data-sent346open="${esc(r.id)}">فتح</button></td></tr>`; }).join("")}
-    </tbody></table></div></div>`; }
+  return sent346Table("طلبات المنسقين المؤكدة", "", L.map((r, i) => { const wait = r.status === "بانتظار الموافقة", a = r.data?.ack || {}, c = sent443Cell("", r);
+    return sent346Row(i, r.data?.comm, `${esc(r.data?.kind || "طلب")} <span class="num">ط-${esc(r.no ?? "")}</span>`, [r.data?.subj, rqAt(r)],
+      wait ? [SENT346_STAFF, "تم تأكيد الطلب، وجاري عمل اللازم"] : ["تم الاستلام، وجاري العمل", "تم استلام طلبكم، وجاري عمل اللازم"], c.cell, a, c.act + `<button type="button" class="btn" data-sent346open="${esc(r.id)}">فتح</button>`); })); }
+/* صف قصير يتسع لعرض الشاشة بلا سحب أفقي، وأزراره مجتمعة في آخره. الحالة الواحدة لكل الصفوف تُكتب مرة في رأس القائمة (st فارغة) */
+function sent346Row(i, comm, what, sub, st, cell, by, act){ const t = sub.filter(Boolean).join(" · ");
+  return `<tr><td class="n">${i + 1}</td><td><div><b class="snt-l">${esc(comm || "—")}</b>` + what + (t ? `<span class="snt-m">${esc(t)}</span>` : "") + `</div></td>` + (st ? `<td><div><span class="chip warn">${esc(st[0])}</span><span class="snt-m">يراها المنسق: ${esc(st[1])}</span></div></td>` : "")
+    + `<td>` + cell + `</td><td><div>${esc(pname(by.by) || "—")}<span class="snt-m snt-d">${by.at ? esc(fmtTime(by.at)) : ""}</span></div></td><td><div class="snt-act">` + act + `</div></td></tr>`; }
+const sent346Table = (h, note, rows) => `<div class="panel"><div class="panel-h"><h3>${esc(h)} <span class="num">${rows.length}</span></h3>${note ? `<span class="snt-m">${esc(note)}</span>` : ""}</div><div class="table-wrap"><table class="stbl snt-t"><thead><tr><th>م</th><th>المعاملة</th>${note ? "" : "<th>الحالة</th>"}<th>الكتاب والموافقة</th><th>أكّدها</th><th></th></tr></thead><tbody>` + rows.join("") + `</tbody></table></div></div>`;
 /* التبويب */
 function sent346Body(){ return sent346Reqs() + sent346Renew(); }
 function sent346Renew(){ const L = sent346();
   if (!L.length) return (S.reqs || []).some(SENT346_REQ) ? "" : `<div class="empty">لا توجد معاملات مؤكدة بعد. عند «تم الاستلام» أو «تم تأكيد الطلب» تنتقل المعاملة إلى هنا ويرى المنسق «جارٍ عمل اللازم».</div>`;
-  return `<div class="panel"><div class="panel-h"><h3>طلبات التجديد المؤكدة</h3></div><div class="table-wrap"><table class="stbl"><thead><tr><th>م</th><th>الجالية</th><th>المعاملة</th><th>الحالة عند الموظفين</th><th>يراها المنسق</th><th>الكتاب والموافقة</th><th>أكّدها</th><th></th></tr></thead><tbody>
-    ${L.map(([k, m], i) => { const doc = k.startsWith("doc:") ? k.slice(4) : "", r = k.startsWith("req:") ? (S.reqs || []).find(x => x.id === k.slice(4)) : null;
-      return `<tr><td class="n">${i + 1}</td><td>${esc(m.comm || r?.data?.comm || "—")}</td><td>${doc ? `تجديد الموافقة <bdi dir="ltr">${esc(doc)}</bdi>` : r ? `طلب ${esc(r.data?.kind || "")} <span class="num">ط-${esc(r.no ?? "")}</span>` : "طلب تجديد"}</td>
-        <td><span class="chip warn">${SENT346_STAFF}</span></td><td><span class="chip">${SENT346_COORD}</span></td>
-        <td>` + sent443Cell(k, r) + `</td><td>${esc(pname(m.by) || "—")}<br><span class="s">${esc(fmtTime(m.at))}</span></td>
-        <td>${S.canWrite ? `<button type="button" class="btn btn-ghost" data-sent346back="${esc(k)}">إرجاع</button>` : ""}</td></tr>`; }).join("")}
-    </tbody></table></div></div>`; }
+  return sent346Table("طلبات التجديد المؤكدة", `${SENT346_STAFF}. يراها المنسق: ${SENT346_COORD}`, L.map(([k, m], i) => { const doc = k.startsWith("doc:") ? k.slice(4) : "", r = k.startsWith("req:") ? (S.reqs || []).find(x => x.id === k.slice(4)) : null, c = sent443Cell(k, r);
+    return sent346Row(i, m.comm || r?.data?.comm, doc ? `تجديد الموافقة <bdi dir="ltr">${esc(doc)}</bdi>` : r ? `طلب ${esc(r.data?.kind || "")} <span class="num">ط-${esc(r.no ?? "")}</span>` : "طلب تجديد", [], null, c.cell, m,
+      c.act + (S.canWrite ? `<button type="button" class="btn" data-sent346back="${esc(k)}">إرجاع</button>` : "")); })); }
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-sent346back]"); if (!t) return; ev.preventDefault();
   if (!t.dataset.armed) { t.dataset.armed = "1"; t.textContent = "اضغط مرة ثانية"; setTimeout(() => { if (t.isConnected && !t.disabled) { delete t.dataset.armed; t.textContent = "إرجاع"; } }, 4000); return; }
   t.disabled = true; const key = t.dataset.sent346back, marks = { ...RRM.marks }; delete marks[key];
@@ -50,7 +47,7 @@ const _render346 = render;
 render = function(){ if (S.view !== "sent") return _render346.apply(this, arguments);
   $("#title").textContent = TITLES.sent; $("#add-act").hidden = true;
   const nM = (S.reqs || []).filter(r => SENT346_REQ(r) && SENT346_MINE(r)).length;
-  $("#view").innerHTML = `<div class="seg rq346"><button type="button" data-snt="" class="${S.f.snt === "m" ? "" : "on"}">كل المؤكدة</button><button type="button" data-snt="m" class="${S.f.snt === "m" ? "on" : ""}">أكّدتها أنا <span class="num">${esc(nM)}</span></button></div><div class="check"><b>معاملات أكّدها الموظفون وما زالت قيد العمل</b><span>المنسق يرى في البوابة «جارٍ عمل اللازم». عند الإنجاز تخرج من هنا تلقائيًا.</span></div>` + sent346Body();
+  $("#view").innerHTML = `<div class="snt-top"><div class="seg rq346"><button type="button" data-snt="" class="${S.f.snt === "m" ? "" : "on"}">كل المؤكدة</button><button type="button" data-snt="m" class="${S.f.snt === "m" ? "on" : ""}">أكّدتها أنا <span class="num">${esc(nM)}</span></button></div><p class="s">معاملات أكّدها الموظفون وما زالت قيد العمل، وتخرج من هنا تلقائيًا عند إنجازها.</p></div>` + sent346Body();
   if (typeof afterRender === "function") afterRender("sent"); };
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-sent346open]"); if (!t) return; ev.preventDefault(); openLink("#req:" + t.dataset.sent346open); });
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-snt]"); if (!t) return; S.f.snt = t.dataset.snt; render(); });
