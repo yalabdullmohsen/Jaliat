@@ -97,7 +97,8 @@ self.addEventListener('fetch',e=>{
  const q=e.request,u=new URL(q.url);if(q.method!=='GET'||q.headers.has('authorization')||q.headers.has('apikey')||NOCACHE.test(u.pathname))return;
  if(u.origin!==ROOT.origin&&!FIXED.test(q.url)&&u.hostname!=='fonts.googleapis.com')return;
  async function currentHit(k){return (await caches.open(C)).match(k);}
- async function save(k,r){if(cacheable(r)){try{await (await caches.open(C)).put(k,r.clone());}catch(_){}}return r;}
+ /* الرد يُسلَّم للصفحة فورًا، والحفظ بعده: انتظار الحفظ قبل التسليم يعلّق سفاري بلا خطأ (اختبار WebKit، 23/12/2026) */
+ function save(k,r){if(cacheable(r)){const copy=r.clone();try{e.waitUntil(caches.open(C).then(c=>c.put(k,copy)).catch(()=>{}));}catch(_){}}return r;}
  if(isHome(u)&&q.mode==='navigate'){
    // Exact staff entry only. Public directories must never read or overwrite this cache slot.
    e.respondWith(currentHit(ROOT.href).then(h=>h||fetch(q)));return;
