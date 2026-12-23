@@ -177,7 +177,8 @@ const ibPrivateReqCard = (r,done,available) => `<article class="ib-row">
   <div class="ib-acts"><button type="button" class="btn btn-ghost" data-ibprivateopen="${esc(String(r.id))}">فتح الطلب</button>
   ${available ? (done ? `<button type="button" class="btn btn-ghost" data-ibprivateundo="${esc(String(r.id))}">إعادة إلى صندوقي</button>`
     : `<button type="button" class="btn btn-primary" data-ibprivatefinish="${esc(String(r.id))}">تم عمل اللازم</button>`) : ""}</div></article>`;
-function vMyInbox(){
+function vMyInbox(){ return hookPipe("vMyInbox", vMyInbox0); }
+function vMyInbox0(){
   ibPrivateEnsure();
   const L=ibPrivateNow(), count=L.pending.length+L.tasks.length, done=IB_PRIVATE.finished, can=IB_PRIVATE.loaded && !IB_PRIVATE.error;
   const requestCards=(done ? L.finished : L.pending).map(r=>ibPrivateReqCard(r,done,can)).join("");

@@ -18,9 +18,8 @@ function commHub196(c){ const E = (S.E || []).filter(e => e.comm === c), ids = n
   return `<div class="panel ch-hub"><div class="ch-h"><b>كل ما يخص الجالية</b><span class="s">اضغط أي عنصر لفتحه</span></div><div class="ch-g">
     ${it("acts", "الأنشطة", E.length)}${it("docs", "الموافقات", docs.length)}${it("permits", "التصاريح", perms.length)}${it("khatibs", "خطباء الجمعة", kh.length)}
     ${it("srec", "التسجيلات", rec.length, recNew ? recNew + " جديد" : "")}${it("reqs", "الطلبات", reqs.length, open ? open + " مفتوح" : "")}${it("portal", "حسابات البوابة", acc.length, acc.filter(a => a.ready).length + " مفعّل")}</div></div>`; }
-const _vComm196 = vComm;
-vComm = function(){ const h = _vComm196(), c = S.comm; if (!c) return h; const hub = commHub196(c);
-  const i = h.indexOf("</div>"); return i > 0 ? h.slice(0, i + 6) + hub + h.slice(i + 6) : hub + h; };
+hookOn("vComm", h => { const c = S.comm; if (!c) return h; const hub = commHub196(c);
+  const i = h.indexOf("</div>"); return i > 0 ? h.slice(0, i + 6) + hub + h.slice(i + 6) : hub + h; }, "add196:vComm");
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-chgo]"); if (!b) return; const c = S.comm, k = b.dataset.chgo;
   if (k === "srec") { S.f.srtab = "all"; S.f.srcm = c; return go("sermrec"); }
   if (k === "portal") { S.f.pvt = "accs"; const q = c; go("portal"); setTimeout(() => { const i = $("#pv-q"); if (i) { i.value = q; i.dispatchEvent(new Event("input", { bubbles:true })); } }, 60); return; }

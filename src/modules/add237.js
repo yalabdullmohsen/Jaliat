@@ -13,15 +13,14 @@ function bkrLoad(){ if (!canIbanView() || BRV.loading) return; BRV.loading = tru
   /* rpcList: نداء واحد بعدّ exact في الحالة الشائعة (أقل من 1000) فلا تُسجَّل قراءتان في التدقيق، وترقيم مع فحص اكتمال إن زادت */
   return rpcList("iban_review", null, "cid").then(({ data, error }) => { BRV.loading = false; BRV.err = error ? rpcErr(error, "تعذر تحميل حالات المراجعة") : ""; BRV.list = error ? [] : data || [];
     if (S.view === "rewards" && $("#drawer").hidden) render(); else if ($("#drawer .bkr-list")) bkrDraw(); }); }
-const _vRewardHist237 = vRewardHist;
-vRewardHist = function(){ const h = _vRewardHist237();
+hookOn("vRewardHist", h => {
   if (!canIbanView()) return h;
   if (BRV.list === null) { bkrLoad(); return h; }
   if (!BRV.list.length) return h;
   const n = bkrOpenN();
   return `<div class="check ${n ? "warn" : "ok"} bkr-bar"><div class="bkr-bar-t"><b>مراجعة البيانات البنكية: ${n ? arCount(n, "حالة", { adj:"مفتوح", num:v => `<span class="num">${v}</span>` }) : "لا حالات مفتوحة"}</b>
     <span>الأرقام المدنية التي لم يجتز آيبانها الفحص في الكشوف المعتمدة أو سجل البنك: <span class="num">${BRV.list.length}</span></span></div>
-    <button type="button" class="btn" data-bkropen>فتح مركز المراجعة</button></div>` + h; };
+    <button type="button" class="btn" data-bkropen>فتح مركز المراجعة</button></div>` + h; }, "add237:vRewardHist");
 function bkrCard(r){ const hist = r.hist_rows > 0, last4 = [...new Set((r.hist_last4 || []).filter(x => x && x !== r.cur_last4))];
   const cur = !r.cur_exists ? `<span class="chip bad">لا يوجد سجل حالي في سجل البنك</span>`
     : r.cur_ok ? `<span class="chip ok">السجل الحالي صالح — الخلل في التاريخي فقط</span>` : `<span class="chip bad">يحتاج تصحيح في سجل البنك</span>`;

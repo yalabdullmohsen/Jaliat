@@ -18,12 +18,11 @@ hookOn("boot9", bootLate(() => { ktLoad().then(async () => { if (!SR.loaded) awa
 
 /* زر «خطيب مؤقت وملاحظات» في جدول الخطباء */
 const KT_ICON = `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l4 4v13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M16 3v4h4M10 12h6M10 16h4"/><circle cx="5" cy="17" r="3.2" fill="var(--surface)"/><path d="M5 15.6V17l1 .8"/></svg>`;
-const _vKhatibs208 = vKhatibs;
-vKhatibs = function(){ const h = _vKhatibs208(); if (!S.canWrite) return h;
+hookOn("vKhatibs", h => { if (!S.canWrite) return h;
   return h.replace(/(<button type="button" class="kh-ben" data-khben="([^"]+)"[\s\S]*?<\/button>)/g, (m, a, id) => { const t = ktActive(id, TODAY), up = ktFor(id).some(x => x.d_from > TODAY);
     return `${a}<button type="button" class="kh-ben kh-kt${t ? " on" : up ? " up" : ""}" data-ktopen="${id}" title="${t ? "خطيب مؤقت: " + esc(t.name) + " حتى " + fmt(t.d_to) : "خطيب مؤقت وملاحظات"}" aria-label="خطيب مؤقت وملاحظات">${KT_ICON}</button>`; })
     .replace('<th rowspan="2" class="kh-bh" style="width:84px">تعديل / حذف</th>', '<th rowspan="2" class="kh-bh" style="width:124px">إجراءات</th>')
-    .replace('<th rowspan="2" class="kh-bh">تعديل</th>', '<th rowspan="2" class="kh-bh" style="width:84px">إجراءات</th>'); };
+    .replace('<th rowspan="2" class="kh-bh">تعديل</th>', '<th rowspan="2" class="kh-bh" style="width:84px">إجراءات</th>'); }, "add208:vKhatibs");
 
 async function ktReady(){ await Promise.all([RH.loaded ? 0 : rhLoad(), KS.loaded ? 0 : ksLoad(), KT.loaded ? 0 : ktLoad(), SR.loaded ? 0 : srLoad()]); }
 function ktForm(id){ const k = S.khatibs.get(id); if (!k) return; if (!kdbOk() || !KT.loaded) return void ktReady().then(() => ktForm(id));

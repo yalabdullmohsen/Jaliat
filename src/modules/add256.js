@@ -21,13 +21,14 @@ function hookRunRev(name, ...a){ const L = hookStore()[name]; if (!L || !L.lengt
 /* ARC-02 (B14، 10/12/2026): بقية السلاسل. boot9 كلها «السابق ثم post» ⇒ hookRun("boot9") في آخر boot9 الأساسية (add.js).
    priorities وpalAll كلها «A = السابق(); عدّل A؛ return A» ⇒ تحويلات متتابعة: hookPipe(name, base) تشغّل الأساس ثم كل hook بترتيب
    التسجيل وتمرّر ناتجه للتالي، وهو ترتيب السلسلة القديمة حرفيًا (الأقدم أقرب للأساس). hook يرمي يُسجَّل ويُتجاوز ويبقى الناتج السابق.
+   v694: وظائف الشاشات (vHome وvWatheqa وvRewards وpermitForm وغيرها) على النمط نفسه، والوسائط تُمرَّر للأساس ولكل hook.
    البوابة (gate): غلاف التخزين المؤقت القديم في add235 كان يعيد نسخته المخزنة دون استدعاء ما تحته؛ hookOn(name, fn, key, { gate }) يحفظ ذلك:
    تُقيَّم البوابات من الأحدث إلى الأقدم قبل الأساس، وأول بوابة تعيد قيمة تُستأنف السلسلة بعدها مباشرة (لا الأساس ولا ما قبلها). */
-function hookPipe(name, base){ const L = (hookStore()[name] || []).slice(); let i = 0, v, hit = false;
+function hookPipe(name, base, ...a){ const L = (hookStore()[name] || []).slice(); let i = 0, v, hit = false;
   for (let g = L.length - 1; g >= 0 && !hit; g--) if (L[g].gate) { let c; try { c = L[g].gate(); } catch (e) { try { logErr("hook:" + name + ":gate", e); } catch (_) { /* المسجّل غير متاح */ } }
     if (c !== undefined) { v = c; i = g + 1; hit = true; } }
-  if (!hit) v = base();
-  for (; i < L.length; i++) { const h = L[i]; try { v = h.fn(v); } catch (e) { try { logErr("hook:" + name + (h.key ? ":" + h.key : ""), e); } catch (_) { /* المسجّل نفسه غير متاح أثناء الإقلاع المبكر */ } } }
+  if (!hit) v = base(...a);
+  for (; i < L.length; i++) { const h = L[i]; try { v = h.fn(v, ...a); } catch (e) { try { logErr("hook:" + name + (h.key ? ":" + h.key : ""), e); } catch (_) { /* المسجّل نفسه غير متاح أثناء الإقلاع المبكر */ } } }
   return v; }
 
 /* SEC-13 (جزء الواجهة): مرفقات الطلب تُفتح فقط إن كان مسارها من مجلد الطلب نفسه (أو مرفق بوابة/زيارة بالصيغة المعروفة)

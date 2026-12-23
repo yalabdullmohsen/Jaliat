@@ -16,10 +16,10 @@ function rn343Src(no, reqRow){
 }
 const rn343Line = s => `<span class="rn343-src ${s.yes ? "yes" : "sug"}">${s.yes ? "طلب من المنسق" : "اقتراح منا"}: ${esc(s.t)}</span>`;
 /* تذكيرات المنسقين */
-{ const _card = rtCard; rtCard = function(kind, x){ let h = _card(kind, x); if (kind === "update" || !x.d) return h;
+{  hookOn("rtCard", (h, kind, x) => { if (kind === "update" || !x.d) return h;
   h = h.replace(/(<div class="rt-t">[\s\S]*?<\/div>)/, m => m + rn343Line(rn343Src(x.d.no)));
   if (S.canWrite) h = h.replace(/<div class="rt-more">/, m => m + rn343Btn("doc:" + x.d.no, x.d.comm));
-  return h; }; }
+  return h; }, "add343:rtCard"); }
 document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-rndel]"); if (!t) return; ev.stopImmediatePropagation(); ev.preventDefault();
   if (!S.canWrite || t.disabled) return;
   const pin = t.closest(".pin-r")?.dataset.pin;

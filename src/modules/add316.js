@@ -352,9 +352,8 @@ if (typeof window !== "undefined") {
     return '<section class="rx" role="status" aria-label="نتيجة الرد">' + head + `<p class="rx-sum">${esc(R.summary)}</p>` + dl
       + (body ? `<details class="rx-d"><summary>الدليل${ev.length ? ` <span class="num">${ev.length}</span>` : ""}</summary>` + body + `<p class="s">الثقة «${esc(R.confidence)}»: ${esc(R.confidence_why)}.</p></details>` : "")
       + `<p class="s rx-foot">تحليل آلي للاطلاع، لا يعتمد ولا يرفض ولا يلغي شيئًا.</p></section>`; };
-  const _wqForm315 = wqForm;
-  wqForm = function(id){ const r = _wqForm315.apply(this, arguments); const w = wqById(id), b = $(".drawer-b"); if (!w || w.dir !== "out" || !b) return r;
-    b.querySelector(".wri")?.remove(); if (!b.querySelector(".rx")) b.insertAdjacentHTML("afterbegin", rxPanel(w)); return r; };
+    hookOn("wqForm", (r, id) => { const w = wqById(id), b = $(".drawer-b"); if (!w || w.dir !== "out" || !b) return r;
+    b.querySelector(".wri")?.remove(); if (!b.querySelector(".rx")) b.insertAdjacentHTML("afterbegin", rxPanel(w)); return r; }, "add316:wqForm");
 
   /* مركز المراسلات (add300): فلاتر ذكية محسوبة محليًا من المحرك */
   const RX_BOXES = [["rx_wait", "تنتظر الرد"], ["rx_ok", "موافق عليها"], ["rx_cond", "بشروط"], ["rx_part", "جزئيًا"], ["rx_more", "تحتاج استكمال"], ["rx_review", "تحتاج مراجعة"], ["rx_late", "تجاوزت مدة الانتظار"]];

@@ -5,7 +5,8 @@ function aiDraftBox(host, r){ host.innerHTML = r.ok
   ? `<div class="ai-out"><b>الموضوع:</b> ${esc(r.out?.subject || "")}\n\n${esc(r.out?.body || "")}<div class="br-acts"><button type="button" class="btn btn-primary" data-aicopy="body">نسخ النص</button><button type="button" class="btn" data-aicopy="subject">نسخ الموضوع</button></div>${aiNote}</div>`
   : `<div class="ai-out s">${esc(r.msg || AI_QUIET)}</div>`; host._ai = r.ok ? r.out : null; }
 /* كتاب وارد في وثيقة: مسودة رد رسمي */
-function wqForm(id){ wqFormBase(id); const w = wqById(id); if (!w || !S.canWrite) return;
+function wqForm(id){ return hookPipe("wqForm", wqFormCard, ...arguments); }
+function wqFormCard(id){ wqFormBase(id); const w = wqById(id); if (!w || !S.canWrite) return;
   $("#drawer .q-body")?.insertAdjacentHTML("afterend", `<div class="ai-row">${aiBtn(`data-aiwq="${esc(id)}"`, "صياغة رد رسمي", "مسودة رد رسمي من المساعد الذكي")}<input class="f" id="ai-wq-n" placeholder="فكرة الرد باختصار (اختياري)، مثال: نوافق ونطلب تزويدنا بالجدول"><div class="ai-host"></div></div>`); };
 /* مسودة كتاب مولّدة من النظام: تحسين الصياغة الرسمية */
 function letterOpen99(src){ letterOpen36(src); if (!S.letters?.length || !S.canWrite) return;

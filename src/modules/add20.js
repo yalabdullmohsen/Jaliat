@@ -27,15 +27,14 @@ reqFormHook(async function(id){ const r = S.reqs.find(x => x.id === id); if (!r 
   const html = lkPanel("مرتبط بهذا الطلب", [...uniq([...LK.wqDoc(d.doc), ...LK.wqText(d.coord)]).slice(0, 5).map(wqRow), ...LK.tasks(`#req:${id}`).map(tkRow)]);
   if (html) $("#drawer .rq-tools")?.insertAdjacentHTML("beforebegin", html); });
 /* community page: its whole picture in one place */
-const _vComm20 = vComm;
-vComm = function(){ const h = _vComm20(), c = S.comm; const acts = S.E.filter(e => e.comm === c);
+hookOn("vComm", h => { const c = S.comm; const acts = S.E.filter(e => e.comm === c);
   const perms = uniq(acts.flatMap(LK.permAct)).filter(p => pStatus(p)[0] === "ساري");
   const docs = S.docs.filter(d => d.comm === c && d.end >= TODAY);
   const body = [lkPanel("موافقات سارية", docs.map(d => lkRow("i-doc", `${d.no}، ${d.subj || ""}`, `حتى ${fmt(d.end)}`, `doc:${d.no}`))),
     lkPanel("كتب وثيقة", LK.wqComm(c).slice(0, 8).map(wqRow)), lkPanel("طلبات مفتوحة", LK.reqsComm(c).map(rqRow)),
     lkPanel("تصاريح سارية", perms.map(pmRow))].join("");
   if (!body) return h;
-  const i = h.indexOf('<div class="toolbar">'); const box = `<div class="lk-grid">${body}</div>`; return i > 0 ? h.slice(0, i) + box + h.slice(i) : h + box; };
+  const i = h.indexOf('<div class="toolbar">'); const box = `<div class="lk-grid">${body}</div>`; return i > 0 ? h.slice(0, i) + box + h.slice(i) : h + box; }, "add20:vComm");
 
 /* Watheqa page: register every pending approval in one tap (admin) */
 async function wqAddAll(){
@@ -44,10 +43,9 @@ async function wqAddAll(){
   const add = L.map(w => { const start = wqDate(w) || TODAY; return { no:w.no, date:start, subj:w.subj || "موافقة", comm:wqComm(w), start, end:addMonths(start, 6), notes:"من نظام وثيقة، " + (w.signer || "") }; });
   try { await T.ref("docs", [...S.docs, ...add]); toast(`سُجّلت ${arCount(add.length, "موافقة")} في النظام`); render(); } catch (e) { writeFail(e); }
 }
-const _vWatheqa20 = vWatheqa;
-vWatheqa = function(){ let h = _vWatheqa20(); const n = S.wq.filter(w => w.approval && w.no && !docBy[w.no] && !(w.refs || []).some(r => docBy[r])).length;
+hookOn("vWatheqa", h => { const n = S.wq.filter(w => w.approval && w.no && !docBy[w.no] && !(w.refs || []).some(r => docBy[r])).length;
   if (n && S.canWrite) h = h.replace('<button type="button" class="btn btn-ghost" data-wqhelp>', `<button type="button" class="btn btn-primary" data-wqall>تسجيل كل الموافقات (${n})</button><button type="button" class="btn btn-ghost" data-wqhelp>`);
-  return h; };
+  return h; }, "add20:vWatheqa");
 
 /* home: one connected snapshot of every part of the system */
 function linkStrip(){
@@ -57,8 +55,7 @@ function linkStrip(){
   const it = (go, label, n, k) => `<button type="button" class="ls-i" data-go="${go}" style="--k:var(${k})"><b class="num">${n}</b><span>${label}</span></button>`;
   return `<div class="ls">${it("inbox", "طلبات مفتوحة", rq, "--t1")}${it("tasks", "مهام قيد العمل", tk, "--t2")}${it("watheqa", "موافقات وثيقة غير مسجلة", pend, "--gold")}${it("permits", "تصاريح سارية", live, "--ok")}${gr ? it("permits", "تفويضات معلّقة", gr, "--t3") : ""}</div>`;
 }
-const _vHome20 = vHome;
-vHome = function(){ const h = _vHome20(); const i = h.indexOf('<div class="kpis'); return i >= 0 ? h.slice(0, i) + linkStrip() + h.slice(i) : linkStrip() + h; };
+hookOn("vHome", h => { const i = h.indexOf('<div class="kpis'); return i >= 0 ? h.slice(0, i) + linkStrip() + h.slice(i) : linkStrip() + h; }, "add20:vHome");
 
 /* assistant: knows the new parts too */
 const _answer20 = answer;

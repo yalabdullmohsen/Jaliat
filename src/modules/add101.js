@@ -59,11 +59,10 @@ hookOn("afterRender:chain", function(v){ if (v !== "fsched" && v !== "khatibs") 
     a.insertAdjacentHTML("afterbegin", `<button type="button" class="btn btn-ghost ks-b" data-ksopen="${esc(tr.dataset.fri)}|${esc(tr.dataset.khid)}">استبدال الخطيب</button>${sw ? `<span class="chip gold" title="${esc(sw.orig_name)}">${esc(sw.reason)}</span>` : ""}`); }); }, "add101:ar1");
 
 /* قائمة خطباء الاحتياط لكل جالية في تبويب «الخطباء» */
-const _vKhatibs101 = vKhatibs;
-vKhatibs = function(){ const h = _vKhatibs101(); if (!KS.loaded || !KS.ok) return h; const by = {}; KS.reserve.forEach(r => (by[r.comm] = by[r.comm] || []).push(r));
+hookOn("vKhatibs", h => { if (!KS.loaded || !KS.ok) return h; const by = {}; KS.reserve.forEach(r => (by[r.comm] = by[r.comm] || []).push(r));
   return h + `<div class="panel ks-res"><div class="panel-h"><h3>خطباء الاحتياط لكل لغة</h3><span class="s">يُقترحون أولًا عند استبدال خطيب من الجالية نفسها</span></div>
     ${S.canWrite ? `<div class="g3 ks-add"><select class="f" id="ksr-c">${opts(commNames, "", "الجالية")}</select><input class="f" id="ksr-n" placeholder="اسم الخطيب"><input class="f" id="ksr-p" placeholder="هاتفه" dir="ltr"><button type="button" class="btn btn-primary" data-ksradd>إضافة</button></div>` : ""}
-    <div class="pv-list">${Object.keys(by).sort((a, b) => a.localeCompare(b, "ar")).map(c => `<div class="pv-r"><div class="pv-n"><b>${esc(c)}</b><span>${by[c].map(r => `${esc(r.name)}${r.phone ? ` · <bdi dir="ltr">${esc(r.phone)}</bdi>` : ""}${S.canWrite ? ` <button type="button" class="btn btn-ghost ks-x" data-ksrdel="${esc(r.id)}" title="حذف من الاحتياط">✕</button>` : ""}`).join("، ")}</span></div></div>`).join("") || `<div class="empty">لا احتياط بعد. أضف لكل جالية خطيبًا أو أكثر.</div>`}</div></div>`; };
+    <div class="pv-list">${Object.keys(by).sort((a, b) => a.localeCompare(b, "ar")).map(c => `<div class="pv-r"><div class="pv-n"><b>${esc(c)}</b><span>${by[c].map(r => `${esc(r.name)}${r.phone ? ` · <bdi dir="ltr">${esc(r.phone)}</bdi>` : ""}${S.canWrite ? ` <button type="button" class="btn btn-ghost ks-x" data-ksrdel="${esc(r.id)}" title="حذف من الاحتياط">✕</button>` : ""}`).join("، ")}</span></div></div>`).join("") || `<div class="empty">لا احتياط بعد. أضف لكل جالية خطيبًا أو أكثر.</div>`}</div></div>`; }, "add101:vKhatibs");
 async function ksResAdd(){ const comm = $("#ksr-c")?.value, name = $("#ksr-n")?.value.trim(), phone = $("#ksr-p")?.value.trim() || "";
   if (!comm || !name) return toast(!comm ? "اختر الجالية" : "اكتب اسم الخطيب");
   const { data, error } = await sb.from("khatib_reserve").insert({ comm, name, phone }).select().single(); if (error) return writeFail(error); KS.reserve.push(data); render(); toast("أُضيف إلى الاحتياط"); }

@@ -30,9 +30,8 @@ if (typeof window !== "undefined") {
     return `<div class="wql-low" role="note"><b>${ei("warn")}ربط مقترح بكتابنا <bdi dir="ltr" class="num">${esc(p.no || "")}</bdi>: بحاجة لمراجعة</b>
       <span class="s">سبب الاقتراح: ${esc(c.label)}. لم تُؤخذ منه الأوقات والمساجد ولا تُعدّ الموافقة عليه حتى تتأكد أن هذا الرد على ذلك الكتاب.</span>
       ${S.canWrite ? `<span class="wql"><button type="button" class="btn btn-ghost" data-wq="${esc(p.id)}">فتح الكتاب المقترح</button><button type="button" class="btn" data-wqlok="${esc(w.id)}">نعم، هذا الرد عليه</button></span>` : ""}</div>`; };
-  const _wqForm313 = wqForm;
-  wqForm = function(id){ const r = _wqForm313.apply(this, arguments); const w = wqById(id), h = w && lowBox(w), b = $(".drawer-b");
-    if (h && b && !b.querySelector(".wql-low")) b.insertAdjacentHTML("afterbegin", h); return r; };
+    hookOn("wqForm", (r, id) => { const w = wqById(id), h = w && lowBox(w), b = $(".drawer-b");
+    if (h && b && !b.querySelector(".wql-low")) b.insertAdjacentHTML("afterbegin", h); return r; }, "add313:wqForm");
   const _wqApprove313 = wqApprove;
   wqApprove = function(id){ const r = _wqApprove313.apply(this, arguments); const w = wqById(id), h = w && lowBox(w), b = $(".drawer-b");
     if (h && b && !b.querySelector(".wql-low")) b.insertAdjacentHTML("afterbegin", h); return r; };

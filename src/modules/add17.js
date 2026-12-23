@@ -73,7 +73,8 @@ function wqWho2(w){ const d = docBy[w.no] || (w.refs || []).map(r => docBy[r]).f
   for (const c of S.coords) { if ((comm && c.comm === comm) || (lang.length > 3 && norm((c.lang || "") + " " + (c.comm || "")).includes(norm(lang)))) out.push(c.name, c.comm || ""); }
   return out; }
 function wqKey(w){ let k = _wqK.get(w); if (!k) { k = nkey([w.no, w.subj, w.sender, w.to_whom, w.body, ...wqWho2(w)].join(" ")); _wqK.set(w, k); } return k; }
-function vWatheqa(){
+function vWatheqa(){ return hookPipe("vWatheqa", vWatheqa0); }
+function vWatheqa0(){
   const reply = wqIndex(), q = nkey(S.f.wqq || ""), tab = S.f.wqt || "all", jal = true;   /* v387 (طلب يوسف 16/12/2026): الكتب الإدارية لا تُعرض، كتب الجاليات فقط */
   const base = S.wq.filter(w => !jal || wqIsJal(w));
   const ST = new Map(base.map(w => [w.id, wqStage(w, reply)]));
@@ -126,7 +127,8 @@ function vPermits(){
       : permitListRow(p)).join("") || `<div class="empty">${q ? "لا توجد تصاريح تطابق البحث" : "لا توجد تصاريح بعد"}</div>`}</div>`;
 }
 const DUR = [["day", "يوم الدرس فقط", 1], ["3", "3 أيام", 3], ["7", "أسبوع", 7], ["30", "شهر", 30], ["90", "3 أشهر", 90], ["180", "6 أشهر", 180]];
-function permitForm(preset, grant){
+function permitForm(preset, grant){ return hookPipe("permitForm", permitForm0, ...arguments); }
+function permitForm0(preset, grant){
   if (!canPermit() && !grant) return toast("إصدار التصاريح لرئيس القسم أو لمن مُنح الصلاحية أو بتفويض منه");
   if (grant) preset = { ...grant.preset, ...preset };
   const d = { sheikh:"", mosque:"", topic:"", lang:"", date:addDays(TODAY, 1), t_from:"19:30", t_to:"20:30", dur:"day", head:S.pAssets.head || "فايز رزقان الرشيدي", ...preset };

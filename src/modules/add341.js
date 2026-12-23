@@ -13,9 +13,9 @@ async function rrmMark(k, comm, kind){
   const body = { title:"سجل داخلي: تم طلب التجديد (للموظفين فقط)", status:"مغلقة", sys:true, marks };
   await T.put("notes", RRM_ID, body); RRM.marks = marks; S.notes.delete(RRM_ID); if (!kind) await sent346Coord(k, true); }
 /* تذكيرات المنسقين */
-{ const _items = rtItems; rtItems = function(kind){ const L = _items(kind); return kind === "update" ? L : L.filter(x => !rrmHas("doc:" + x.d.no)); }; }
-{ const _card = rtCard; rtCard = function(kind, x){ const h = _card(kind, x); if (kind === "update" || !S.canWrite) return h;
-  return h.replace(/<div class="rt-more">/, m => m + rrmBtn("doc:" + x.d.no, x.d.comm)); }; }
+{  hookOn("rtItems", (L, kind) => { return kind === "update" ? L : L.filter(x => !rrmHas("doc:" + x.d.no)); }, "add341:rtItems"); }
+{  hookOn("rtCard", (h, kind, x) => { if (kind === "update" || !S.canWrite) return h;
+  return h.replace(/<div class="rt-more">/, m => m + rrmBtn("doc:" + x.d.no, x.d.comm)); }, "add341:rtCard"); }
 /* طلبات البوابة: صفوف «تجديد موافقة» وطلبات «تجديد» */
 function rrmKey(k, id){ if (k === "renew") return "doc:" + id; const r = (S.reqs || []).find(x => x.id === id); return r && r.data?.kind === "تجديد" ? "req:" + id : ""; }
 document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-rrm]"); if (!t) return; ev.stopImmediatePropagation(); ev.preventDefault();

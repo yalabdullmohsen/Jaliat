@@ -47,19 +47,17 @@ async function ibSave(){ if (canIbanView()) BRV.list = null; if (!canIban()) ret
   if (error) return writeFail(error);
   await rhLoad(); closeDrawer?.(); render(); toast("حُفظ الآيبان ✓"); }
 
-const _vRewards204 = vRewards;
-vRewards = function(){ let h = _vRewards204();
+hookOn("vRewards", h => {
   const btn = `<button type="button" data-srtab="iban" aria-pressed="${SR.tab === "iban"}">سجل الآيبان</button>`;
   if (!h.includes('data-srtab="iban"')) h = h.replace(/(<div class="seg" style="flex:none">[\s\S]*?)(<\/div>)/, `$1${btn}$2`);
   if (SR.tab === "iban") { const seg = (h.match(/<div class="seg" style="flex:none">[\s\S]*?<\/div>/) || [""])[0]; return `<div class="toolbar sr-bar">${seg}</div>` + vIbanReg(); }
-  return h; };
+  return h; }, "add204:vRewards");
 /* البحث في الكشوف المعتمدة: إن لم يجد، يعرض من سجل الآيبان */
-const _vRewardHist204 = vRewardHist;
-vRewardHist = function(){ let h = _vRewardHist204(); if (!RH.loaded || !RH.q.trim()) return h;
+hookOn("vRewardHist", h => { if (!RH.loaded || !RH.q.trim()) return h;
   /* v357: البحث يشمل كل الأشهر (add344)؛ سجل الآيبان يظهر فقط إذا لم يوجد في أي كشف معتمد */
   const inAny = RH.rows.some(r => qhas([r.name, r.cid, r.iban, r.bank].join(" "), RH.q));
   if (inAny) return h; const L = ibMatch(ibRows(), RH.q);
-  return h + `<div class="panel"><div class="check"><b>غير موجود في أي كشف معتمد${L.length ? "، ووُجد في سجل الآيبان:" : ""}</b><span>${L.length ? "الكشوف المعتمدة فيها من صُرفت لهم مكافأة فقط." : "ولا في سجل الآيبان."}</span></div>${L.length ? ibTable(L) : ""}</div>`; };
+  return h + `<div class="panel"><div class="check"><b>غير موجود في أي كشف معتمد${L.length ? "، ووُجد في سجل الآيبان:" : ""}</b><span>${L.length ? "الكشوف المعتمدة فيها من صُرفت لهم مكافأة فقط." : "ولا في سجل الآيبان."}</span></div>${L.length ? ibTable(L) : ""}</div>`; }, "add204:vRewardHist");
 
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-ibed],[data-ibsave]"); if (!t) return; ev.preventDefault();
   if (t.dataset.ibsave !== undefined) return ibSave(); if (!canIban()) return toast(IB_ONLY); ibForm(t.dataset.ibed); });
@@ -72,10 +70,9 @@ document.addEventListener("input", ev => { if (ev.target.id === "ibq") { IB.q = 
 .kh-ben:hover{background:var(--primary-soft)}.kh-ben svg{width:17px;height:17px}th.kh-bh,td.kh-bc{width:44px;text-align:center}
 .bn-sec{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}.bn-sec h4{margin:0 0 8px;font-size:14px}
 @media print{th.kh-bh,td.kh-bc{display:none}}`; document.head.appendChild(st); }
-const _vKhatibs204 = vKhatibs;
-vKhatibs = function(){ let h = _vKhatibs204(); if (!S.canWrite) return h;
+hookOn("vKhatibs", h => { if (!S.canWrite) return h;
   h = h.replace('<tr class="kh-h1"><th rowspan="2" class="kh-i">م</th>', '<tr class="kh-h1"><th rowspan="2" class="kh-i">م</th><th rowspan="2" class="kh-bh">تعديل</th>');
-  return h.replace(/(<tr data-open="kh:([^"]+)"[^>]*><td class="n kh-i">\d+<\/td>)/g, (m, a, id) => `${a}<td class="kh-bc"><button type="button" class="kh-ben" data-khben="${id}" title="تعديل بيانات المستفيد" aria-label="تعديل بيانات المستفيد">${icon("i-users")}</button></td>`); };
+  return h.replace(/(<tr data-open="kh:([^"]+)"[^>]*><td class="n kh-i">\d+<\/td>)/g, (m, a, id) => `${a}<td class="kh-bc"><button type="button" class="kh-ben" data-khben="${id}" title="تعديل بيانات المستفيد" aria-label="تعديل بيانات المستفيد">${icon("i-users")}</button></td>`); }, "add204:vKhatibs");
 async function benForm(id){ const k=S.khatibs.get(id), rev=S.meta.get("khatibs:"+id)?.at, uid=S.me?.id, dept=jlSec(); if (!k) return; if (!RH.loaded) await rhLoad();
   if(uid!==S.me?.id || dept!==jlSec() || S.khatibs.get(id)!==k) return;
   const sec = (p, t, nm, ph, ci) => { const b = RH.kb.get(String(k[ci] || "").trim()) || {};
@@ -219,10 +216,9 @@ saveKh=async function(){
    حذف الخطيب الأساسي فقط، أو الاحتياط فقط (تُمسح بياناته ويبقى المسجد)، أو حذف المسجد كاملًا بالخطيبين. */
 const canKhDel = () => !!S.admin || (S.perms || []).includes("kh_delete");
 { const st = document.createElement("style"); st.textContent = `.kh-ben.kh-del{color:var(--bad);margin-inline-start:4px}.kh-ben.kh-del:hover{background:#fdecec}.kd-o{display:flex;flex-direction:column;gap:10px}.kd-o .btn{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:start;white-space:normal;height:auto;min-height:0;padding:12px 14px}.kd-o .btn.on{outline:2px solid var(--bad)}.kd-o .btn span{display:block;font-weight:400;font-size:12.5px;opacity:.8}`; document.head.appendChild(st); }
-const _vKhatibs204h = vKhatibs;
-vKhatibs = function(){ const h = _vKhatibs204h(); if (!canKhDel()) return h;
+hookOn("vKhatibs", h => { if (!canKhDel()) return h;
   return h.replace(/(<button type="button" class="kh-ben" data-khben="([^"]+)"[\s\S]*?<\/button>)/g, (m, a, id) => `${a}<button type="button" class="kh-ben kh-del" data-khdel="${id}" title="حذف" aria-label="حذف"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>`)
-    .replace('<th rowspan="2" class="kh-bh">تعديل</th>', '<th rowspan="2" class="kh-bh" style="width:84px">تعديل / حذف</th>'); };
+    .replace('<th rowspan="2" class="kh-bh">تعديل</th>', '<th rowspan="2" class="kh-bh" style="width:84px">تعديل / حذف</th>'); }, "add204:vKhatibs:2");
 function khDelAsk(id){ const k = S.khatibs.get(id); if (!k) return; S.form = { kind:"khdel", id };
   const has = x => x && !/^لا يوجد$/.test(String(x).trim());
   openDrawer("حذف · " + (k.mosque || "مسجد"), `<p class="s" style="margin-top:0">اختر ما تريد حذفه، ثم أكّد:</p><div class="kd-o">

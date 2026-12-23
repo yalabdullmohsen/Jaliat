@@ -139,7 +139,8 @@ function taskCardBase(t, mgr){
 function tkMgr(op){ return !!S.admin || (S.perms || []).includes(op || "task_add"); }
 function tkPeople(keep){ const sec = typeof jlSec === "function" ? jlSec() : "com_m", wide = S.me?.dept === "all" || String(S.me?.dept || "").startsWith("ctl_");
   return S.profiles.filter(p => p.id === keep || (p.active && !p._ext && p.role !== "viewer" && (!wide || (p.dept || "com_m") === sec || (sec === "com_m" && p.dept === "all" && p.role === "admin")))); }
-function vTasks(){
+function vTasks(){ return hookPipe("vTasks", vTasks0); }
+function vTasks0(){
   const me = S.me.id, tab = S.f.tkt || (tkMgr() ? "team" : "mine");
   const mine = S.tasks.filter(t => t.assignee === me), open = mine.filter(t => TK_OPEN.includes(t.status)), done = mine.filter(t => t.status === "منجزة").sort((a, b) => (b.done_at || "").localeCompare(a.done_at || ""));
   const assigned = rq340Tasks(), openCount = open.length + assigned.length;
@@ -206,7 +207,7 @@ hookOn("palAll", A0 => { const A = A0; if (tkMgr()) A.unshift({ g:"إجراءا�
 /* =============== Copilot bridge card: only for devices that don't have it =============== */
 
 /* =============== wiring =============== */
-hookOn("boot9", () => {   Promise.all([loadNtf(), loadPrefs(), loadTasks(), pushSync(false)]).then(() => { liveNtf(); liveTasks(); bellRefresh(); navBadge(); if ($("#drawer").hidden && S.view === "tasks") render(); const h = location.hash.slice(1); if (h.includes(":")) setTimeout(() => openLink(h), 300); });
+hookOn("boot9", () => { Promise.all([loadNtf(), loadPrefs(), loadTasks(), pushSync(false)]).then(() => { liveNtf(); liveTasks(); bellRefresh(); navBadge(); if ($("#drawer").hidden && S.view === "tasks") render(); const h = location.hash.slice(1); if (h.includes(":")) setTimeout(() => openLink(h), 300); });
 }, "add14:_boot9n");
 document.addEventListener("click", async ev => {
   const t = ev.target.closest("button,[data-task],[data-tkp]"); if (!t) return; const D = t.dataset;
@@ -281,8 +282,7 @@ actForm = function(id, preset){ _actForm14(id, preset); const e = id && S.byId.g
   $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", t ? `<button class="btn btn-ghost" type="button" data-task="${t.id}">مسندة إلى ${esc(pname(t.assignee))}</button>` : `<button class="btn btn-ghost" type="button" data-tkfrom="act|${esc(id)}">${icon("i-users")} إسناد</button>`); };
 
 /* v353: إسناد الطلب صار من «مسار الطلب» (المسؤول عن الطلب، add340)، فلا زر «إسناد مهمة متابعة» مكرر هنا. */
-const _vTasks14 = vTasks;
-vTasks = function(){ let h = _vTasks14(); if (tkMgr()) { const n = cfPairs().filter(x => !cfTasked(x.key)).length; if (n) h = h.replace(`${icon("i-plus")} إسناد مهمة</button>`, `${icon("i-plus")} إسناد مهمة</button><button class="btn" type="button" data-tkcf>${ei("warn")}إسناد التعارضات<span class="chip bad">${esc(n)}</span></button>`); } return h; };
+hookOn("vTasks", h => { if (tkMgr()) { const n = cfPairs().filter(x => !cfTasked(x.key)).length; if (n) h = h.replace(`${icon("i-plus")} إسناد مهمة</button>`, `${icon("i-plus")} إسناد مهمة</button><button class="btn" type="button" data-tkcf>${ei("warn")}إسناد التعارضات<span class="chip bad">${esc(n)}</span></button>`); } return h; }, "add14:vTasks");
 /* the head of section can route anything to the concerned employee */
 const linkedTask = l => S.tasks.find(t => t.link === l && TK_OPEN.includes(t.status));
 const assignedChip = l => { const t = linkedTask(l); return t ? `<span class="chip t1">مسندة إلى ${esc(pname(t.assignee))}</span>` : ""; };

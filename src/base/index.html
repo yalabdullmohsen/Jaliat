@@ -604,7 +604,8 @@ function vComms(){
       <div class="row">${s.t.map((n,i) => n ? `<span class="chip ${["t1","t2","t3"][i]}">${n} ${esc(TPL[TYPES[i]])}</span>` : "").join("") || `<span class="chip">لا أنشطة</span>`}
       ${s.kh ? `<span class="chip gold">${arCount(s.kh, "خطبة", { tail:"جمعة" })}</span>` : ""}${s.cf ? `<span class="chip bad">${s.cf} تعارض</span>` : ""}</div></button>`; }).join("")}</div>`;
 }
-function vComm(){
+function vComm(){ return hookPipe("vComm", vComm0); }
+function vComm0(){
   const c = S.comm; const s = commStats(c); const f = S.f;
   const co = S.coords.filter(x => x.comm === c && x.status !== "سابق");
   const list = filterActs(S.E.filter(e => e.comm === c), {type:f.ctype, day:f.cday, gov:f.cgov});
@@ -624,9 +625,11 @@ function vComm(){
     </tbody></table></div>` : `<div class="empty">لا توجد خطبة جمعة مسجلة لهذه الجالية</div>`}</div>` : ""}`;
 }
 
-function vKhatibs(){ return khView(); } /* JL-KHT: الجدول والبحث والفرز والنقص في src/modules/add197.js */
+function vKhatibs(){ return hookPipe("vKhatibs", vKhatibs0); }
+function vKhatibs0(){ return khView(); } /* JL-KHT: الجدول والبحث والفرز والنقص في src/modules/add197.js */
 
-function vCal(){
+function vCal(){ return hookPipe("vCal", vCal0); }
+function vCal0(){
   if (!S.cal) { const n = kwNow(); S.cal = {y:n.getFullYear(), m:n.getMonth(), sel:TODAY}; }
   const {y, m, sel} = S.cal;
   const first = new Date(y, m, 1);
@@ -655,7 +658,8 @@ function barList(rows, total, colorFn){
 }
 
 var vMosques;
-function vDocs(){
+function vDocs(){ return hookPipe("vDocs", vDocs0); }
+function vDocs0(){
   const cnt = {}; S.E.forEach(e => { if (e.doc) cnt[e.doc] = (cnt[e.doc]||0) + 1; });
   const st = d => !d.end ? ["—",""] : d.end < TODAY ? ["منتهية","bad"] : d.start > TODAY ? ["لم تبدأ","gold"] : diffDays(TODAY, d.end) <= WARN_DAYS ? ["تنتهي قريبًا","warn"] : ["سارية","ok"];
   const rows = [...S.docs].sort((a,b) => (a.end||"") < (b.end||"") ? -1 : 1);

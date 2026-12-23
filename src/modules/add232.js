@@ -256,8 +256,7 @@ const simBtn = (kind, id) => `<div class="sim-wrap"><button type="button" class=
 /* ---------- الأغلفة على الدوال الموجودة ---------- */
 pageOn("kb", { ready:true, draw:() => vKb() });
 pageOn("p360", { ready:true, draw:() => vP360(), title:() => { const ent = p3Ent(P3.kind, P3.id); return ent ? (innerWidth < 640 ? ent.name : `${TITLES.p360}: ${ent.name}`) : TITLES.p360; } });
-const _vComm232 = vComm;
-vComm = function(){ const h = _vComm232.apply(this, arguments); return S.comm && (S.comms || []).some(c => c.name === S.comm) ? `<div class="p3-entry">${p3Btn("comm", S.comm, "الملف الشامل للجالية", "btn-primary")}</div>` + h : h; };
+hookOn("vComm", h => { return S.comm && (S.comms || []).some(c => c.name === S.comm) ? `<div class="p3-entry">${p3Btn("comm", S.comm, "الملف الشامل للجالية", "btn-primary")}</div>` + h : h; }, "add232:vComm");
 const _listForm232 = listForm;
 listForm = function(kind, key){ const r = _listForm232.apply(this, arguments); if (S.form?.kind !== "list" || !(S.form.i >= 0)) return r;
   const h = kind === "co" ? p3Btn("co", S.form.i, "الملف الشامل للمنسق") : kind === "mos" ? p3Btn("mos", key, "الملف الشامل للمسجد") : "";
@@ -266,8 +265,7 @@ const _actForm232 = actForm;
 actForm = function(id, preset){ const r = _actForm232.apply(this, arguments); const e = id && S.byId?.get(id); if (!e || S.form?.kind !== "act" || $("#sim-wrap-act")) return r;
   const comm = e.comm && (S.comms || []).some(c => c.name === e.comm), mos = (S.mosques || []).some(m => String(m.id) === String(e.mosque));
   $(".drawer-b")?.insertAdjacentHTML("beforeend", `<div id="sim-wrap-act" class="p3-entry p3-dr">${comm ? p3Btn("comm", e.comm, "الملف الشامل: " + e.comm) : ""}${mos ? p3Btn("mos", e.mosque, "الملف الشامل للمسجد") : ""}</div>${simBtn("act", id)}`); return r; };
-if (typeof wqForm === "function") { const _wqForm232 = wqForm;
-  wqForm = function(id){ const r = _wqForm232.apply(this, arguments); if (S.form?.kind === "wq" && !$(".drawer-b [data-sim]") && !$("#sim-box")) $(".drawer-b")?.insertAdjacentHTML("beforeend", simBtn("wq", id)); return r; }; }
+if (typeof wqForm === "function") { hookOn("wqForm", (r, id) => { if (S.form?.kind === "wq" && !$(".drawer-b [data-sim]") && !$("#sim-box")) $(".drawer-b")?.insertAdjacentHTML("beforeend", simBtn("wq", id)); return r; }, "add232:wqForm"); }
 hookOn("palAll", A0 => { const A = A0;
   A.push({ g:"الصفحات", t:"مركز المعرفة", s:"التعاميم والقرارات والأدلة والكتب", ic:"i-doc", run:() => go("kb"), txt:"مركز المعرفه الذاكره المؤسسيه تعاميم تعميم قرارات ادله دليل اجراءات بحث" });
   (S.comms || []).forEach(c => A.push({ g:"الملف الشامل", t:"الملف الشامل: جالية " + c.name, s:"", ic:"i-users", run:() => p3Open("comm", c.name), txt:"ملف شامل 360 جاليه " + c.name }));

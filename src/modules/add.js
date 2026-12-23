@@ -79,7 +79,8 @@ const goAttrs = x => x.go ? ` data-go="${x.go}"${x.f ? ` data-f="${esc(JSON.stri
 
 /* ---------- home ---------- */
 function weekDays(){ const b = dOf(TODAY); return Array.from({ length:7 }, (_, i) => new Date(b.getFullYear(), b.getMonth(), b.getDate() + i)); }
-function vHome(){
+function vHome(){ return hookPipe("vHome", vHome0); }
+function vHome0(){
   const E = S.E, now = dOf(TODAY);
   const running = E.filter(e => e.st === "جارٍ" || e.st === "ينتهي قريباً").length;
   const soon = E.filter(e => e.st === "ينتهي قريباً").length;

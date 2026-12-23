@@ -22,7 +22,8 @@ letterData = function(src){ if (String(src).startsWith("renew:")) { const no = s
 
 /* ---------- 5) monthly report → PDF ---------- */
 S.repMonth = S.repMonth || addMonths(TODAY.slice(0, 7) + "-01", -1).slice(0, 7);
-function vReport(){
+function vReport(){ return hookPipe("vReport", vReport0); }
+function vReport0(){
   const months = Array.from({ length:12 }, (_, i) => addMonths(TODAY.slice(0, 7) + "-01", -i).slice(0, 7));
   const MN = ym => ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"][+ym.slice(5) - 1] + " " + ym.slice(0, 4);
   return `<div class="rp"><div class="rp-bar"><select class="f" id="rp-m">${months.map(m => `<option value="${m}"${m === S.repMonth ? " selected" : ""}>${MN(m)}</option>`).join("")}</select>

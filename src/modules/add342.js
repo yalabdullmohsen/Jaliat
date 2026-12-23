@@ -158,9 +158,8 @@ async function bk342Json(id){
 }
 const bk342Size = b => !b ? "" : b >= 1048576 ? (b / 1048576).toFixed(1) + " م.ب" : Math.max(1, Math.round(b / 1024)) + " ك.ب";
 const BK342_IN = ["الأنشطة والتصاريح والحجوزات", "الخطباء والخطب والمكافآت", "الجاليات والمنسقون والمساجد وحسابات البوابة", "كتب وثيقة ومتابعتها", "المهام والملاحظات", "الإعدادات والصلاحيات وسجل التعديلات"];
-const _vBackups342 = vBackups;
-vBackups = function(){
-  let h = _vBackups342();
+hookOn("vBackups", h => {
+  
   if (!S.bk) return h;
   const L = S.bk, last = L[0], fresh = last && (Date.now() - new Date(last.at)) < 36e5 * 30;
   const card = `<div class="panel bk342"><div class="bk342-top"><div class="bk342-st ${fresh ? "ok" : "warn"}"><b>${last ? (fresh ? "النسخ تعمل بانتظام" : "آخر نسخة قديمة") : "لا توجد نسخ بعد"}</b>
@@ -174,6 +173,6 @@ vBackups = function(){
   const c342 = t.querySelector(".bk342"); if (!c342) return h;
   const kids = [...t.children], i = kids.indexOf(c342), main = kids.slice(i), more = kids.slice(0, i);
   return main.map(e => e.outerHTML).join("") + (more.length ? `<details class="bk342-more"${S.bk342More ? " open" : ""}><summary>أدوات إضافية: OneDrive، نسخة بياناتي، صحة النظام</summary>${more.map(e => e.outerHTML).join("")}</details>` : "");
-};
+}, "add342:vBackups");
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-bkjs]"); if (b) { ev.preventDefault(); bk342Json(+b.dataset.bkjs); } });
 document.addEventListener("toggle", ev => { if (ev.target?.classList?.contains("bk342-more")) S.bk342More = ev.target.open; }, true);

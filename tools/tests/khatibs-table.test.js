@@ -72,7 +72,7 @@ test("الحقول الإلزامية في الواجهة هي نفسها في �
   assert.deepEqual(arr, load({}).KH_REQ);
   assert.match(sql, /notify_team\('kh_missing'/);
   assert.ok(fs.existsSync(path.join(ROOT, "docs/migrations/2026-12-01_kh_missing_notify.down.sql")));
-  assert.match(fs.readFileSync(path.join(ROOT, "src/base/index.html"), "utf8"), /function vKhatibs\(\)\{ return khView\(\); \}/);
+  assert.match(fs.readFileSync(path.join(ROOT, "src/base/index.html"), "utf8"), /function vKhatibs0\(\)\{ return khView\(\); \}/);
   assert.ok(fs.readFileSync(path.join(ROOT, "src/build.py"), "utf8").includes('"add197.js"'));
   assert.ok(["app.js", "app-more.js"].map(f => fs.readFileSync(path.join(ROOT, f), "utf8")).join("").includes("بيانات ناقصة: "), "app.js مبني من المصدر");
 });

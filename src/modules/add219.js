@@ -64,12 +64,11 @@ vActs = function(){
   const out = avBar(base, cur, "st") + h.replace(/<select class="f" data-fk="st">[\s\S]*?(?=<option value="cf")/, sel);
   return S.f.axf ? axChip(`فلتر المساعد: من ${fmt(S.f.axf)} إلى ${fmt(S.f.axt)}`, "act") + out : out; /* add234 دُمج هنا */
 };
-const _vComm219 = vComm;
-vComm = function(){
-  const h = _vComm219(), c = S.comm; if (!c) return h; const cur = S.f.cst !== undefined ? S.f.cst : "active", f = S.f;
+hookOn("vComm", h => {
+  const c = S.comm; if (!c) return h; const cur = S.f.cst !== undefined ? S.f.cst : "active", f = S.f;
   const base = _filterActs219(S.E.filter(e => e.comm === c), { type:f.ctype, day:f.cday, gov:f.cgov, st:"" });
   return h.replace(/(<div class="toolbar"><select class="f" data-fk="ctype">)/, avBar(base, cur, "cst") + "$1");
-};
+}, "add219:vComm");
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-avst]"); if (!b) return; ev.preventDefault();
   const i = b.dataset.avst.indexOf(":"), k = b.dataset.avst.slice(0, i), v = b.dataset.avst.slice(i + 1); S.f[k] = v; render(); });
 
@@ -84,13 +83,12 @@ function actsTable219(list, showComm){
 
 /* ---------- التقويم: المنتهية في أيامها الأصلية بتمييز واضح ---------- */
 const avBadge = e => e.grp === "past" ? `<span class="av-b">${esc(e.st === "مكتمل" ? "مكتمل" : "منتهٍ")}</span>${avExecChip(e)}` : "";
-const _vCal219 = vCal;
-vCal = function(){
-  const h = _vCal219(), ft = S.f.caltype || "";
+hookOn("vCal", h => {
+  const ft = S.f.caltype || "";
   return h.replace(/<button class="day([^"]*)" data-day="(\d{4}-\d{2}-\d{2})">([\s\S]*?)<\/button>/g, (m, cls, s, inner) => {
     const L = S.E.filter(e => (!ft || e.type === ft) && onDay(e, dOf(s))), p = L.filter(e => e.grp === "past").length; if (!p) return m;
     return `<button class="day${cls}${p === L.length ? " av-all" : ""}" data-day="${s}" title="${p} منتهٍ من ${L.length}">${inner}<span class="av-c">${p} منتهٍ</span></button>`; });
-};
+}, "add219:vCal");
 
 /* ---------- نافذة النشاط: سطر حالة التنفيذ ---------- */
 const _actForm219 = actForm;

@@ -20,7 +20,8 @@ function rhGroups(ym){ const q = nkey(RH.q); const L = RH.rows.filter(r => r.mon
 function rhPeriod(ym){ const [y, m] = ym.split("-").map(Number); const F = fridays(y, m - 1); return F.length ? `من تاريخ ${fmt(F[0])} إلى ${fmt(F[F.length - 1])}م` : ""; }
 /* v250: المبالغ محجوبة لغير المخولين (RH.amtHidden) */
 const rhK = v => RH.amtHidden ? "محجوب" : kd(v);
-function vRewardHist(){
+function vRewardHist(){ return hookPipe("vRewardHist", vRewardHist0); }
+function vRewardHist0(){
   if (!RH.loaded) { rhLoad().then(() => S.view === "rewards" && render()); return `<div class="loading">جارٍ التحميل…</div>`; }
   const M = rhMonths(); if (!RH.m || !M.includes(RH.m)) RH.m = M[0] || ""; if (!RH.m) return `<div class="empty">لا توجد كشوفات معتمدة بعد</div>`;
   const G = rhGroups(RH.m), all = G.flatMap(g => g[1]), sum = all.reduce((s, r) => s + +r.amount, 0), cnt = all.reduce((s, r) => s + r.count, 0), bad = all.filter(r => !ibanOk(r.iban)).length;
@@ -61,12 +62,11 @@ async function rhApprove(){ if(!aprHeadCurrent())return toast("الاعتماد 
   await rhLoad(); if(scope!==aprScope())return; RH.m = ym; SR.tab = "hist"; render();
   toast(`اعتُمد كشف ${monLabel(ym)}: ${arCount(res?.rows ?? rows.length, "خطيب")}، الإجمالي ${res?.total ?? ""} د.ك، وأُقفل الشهر ✓${res?.recon ? ` · ${res.recon} فرق مع سجل الخطب للمراجعة` : ""}`); }
 
-const _vRewards38 = vRewards;
-vRewards = function(){ let h = _vRewards38();
+hookOn("vRewards", h => {
   h = h.replace('data-srtab="sheet" aria-pressed="' + (SR.tab === "sheet") + '">كشف المكافآت</button>', `data-srtab="sheet" aria-pressed="${SR.tab === "sheet"}">كشف المكافآت</button><button type="button" data-srtab="hist" aria-pressed="${SR.tab === "hist"}">كشوف البنوك المعتمدة</button>`);
   if (SR.tab === "hist") { const seg = (h.match(/<div class="seg" style="flex:none">[\s\S]*?<\/div>/) || [""])[0]; return `<div class="toolbar sr-bar">${seg}</div>` + vRewardHist(); }
   if (SR.tab === "sheet") h = h.replace('<span class="count">', `<button class="btn btn-ok" type="button" data-rhapprove>✓ اعتماد الكشف وتوزيعه على البنوك</button><span class="count">`);
-  return h; };
+  return h; }, "add38:vRewards");
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return; const D = t.dataset;
   if (D.rhm) { RH.m = D.rhm; return render(); }
   if (D.rhp) return rhPerson(D.rhp);

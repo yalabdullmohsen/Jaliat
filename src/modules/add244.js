@@ -93,11 +93,10 @@ const akMutedNote = (n, what) => n ? `<p class="ak-muted">${ei("hourglass")}${ar
 /* ---------- صندوق عملي ---------- */
 const _ibCollect244 = ibCollect;
 ibCollect = function(){ const c = akCtx(), r = akDedupe(_ibCollect244.apply(this, arguments), x => (x._ak = akKey(x, "inbox", c)), akMuted); WB.muted = r.hidden; return r.list; };
-const _vMyInbox244 = vMyInbox;
-vMyInbox = function(){ const h = _vMyInbox244.apply(this, arguments), by = new Map((WB.list || []).map(x => [x.key, x]));
+hookOn("vMyInbox", h => { const by = new Map((WB.list || []).map(x => [x.key, x]));
   return h.replace(/<article class="ib-row([^"]*)">([\s\S]*?)<\/article>/g, (m, cl, inner) => { const k = (inner.match(/data-ibo="([^"]*)"/) || [])[1], x = k && by.get(k.replace(/&quot;/g, '"').replace(/&amp;/g, "&"));
       if (!x || !x._ak) return m; return `<article class="ib-row${cl}" data-ak="${esc(x._ak)}">${inner.replace(/(<span class="ib-kind">[\s\S]*?<\/span>)/, `$1${akTags(x._ak, "inbox")}`)}</article>`; })
-    .replace(`<div class="ib-list">`, akMutedNote(WB.muted, "صندوق عملي") + `<div class="ib-list">`); };
+    .replace(`<div class="ib-list">`, akMutedNote(WB.muted, "صندوق عملي") + `<div class="ib-list">`); }, "add244:vMyInbox");
 
 /* ---------- الالتزامات: القائمة الخام OB.all، والظاهر OB.list بلا تكرار ولا مكتوم (الفهرس والعدّاد يقرآن الظاهر نفسه) ---------- */
 function akObFilter(){ if (!OB.all) OB.all = (OB.list || []).slice(); const c = akCtx(), r = akDedupe(OB.all, x => (x._ak = akKey(x, "oblig", c)), akMuted); OB.list = r.list; OB.muted = r.hidden; }

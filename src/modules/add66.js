@@ -10,7 +10,8 @@ const rtKey = (kind, x) => kind === "update" ? "upd:" + x.comm : x.d.no;
 const rtSent = (kind, key) => S.renewLog.find(r => r.doc_no === key && (r.kind || "renew") === RT_DB[kind] && (kind !== "update" || (Date.now() - new Date(r.sent_at)) < 30 * 864e5));
 function rtBuild(d){ const acts = S.E.filter(e => e.doc === d.no && !["ملغى", "مكتمل"].includes(e.status)), comm = d.comm || acts[0]?.comm || "";
   return { d, acts, comm, coords:coFor(comm, acts), left:diffDays(TODAY, d.end) }; }
-function rtItems(kind){
+function rtItems(kind){ return hookPipe("rtItems", rtItems0, ...arguments); }
+function rtItems0(kind){
   if (kind === "soon") { const lim = addDays(TODAY, +S.renewDays); return S.docs.filter(d => d.end && d.end >= TODAY && d.end <= lim).map(rtBuild).filter(x => x.acts.length || x.coords.length).sort((a, b) => a.d.end.localeCompare(b.d.end)); }
   if (kind === "expired") return S.docs.filter(d => d.end && d.end < TODAY && d.end >= addDays(TODAY, -90)).map(rtBuild).filter(x => x.acts.length).sort((a, b) => b.d.end.localeCompare(a.d.end));
   const by = new Map(); for (const e of S.E) { if (["ملغى", "مكتمل"].includes(e.status) || !e.comm) continue; (by.get(e.comm) || by.set(e.comm, []).get(e.comm)).push(e); }
@@ -24,7 +25,8 @@ function rtMsg(kind, x, c){
   if (kind === "update") return waMsg({ t:"تحديث بيانات الأنشطة", who, s:"نرجو مراجعة أنشطة الجالية المسجلة لدينا، وإفادتنا بأي تغيير.", d:[cm], x:X, n:"إن لم يتغير شيء فيكفي الرد بـ «لا تغيير»." });
   const gone = kind === "expired", no = ["رقم الموافقة", x.d.no];
   return waMsg({ t:gone ? "انتهاء الموافقة" : "تجديد الموافقة", who, s:gone ? "انتهت موافقة أنشطتكم، ولم تُسجَّل موافقة جديدة." : `موافقة أنشطتكم تنتهي ${x.left === 0 ? "اليوم" : arIn(x.left)}.`, d:[no, cm, [gone ? "انتهت في" : "تنتهي في", fmt(x.d.end)]], x:X, n:`أرسلوا طلب التجديد هنا ${gone ? "في أقرب وقت" : "قبل الانتهاء"}، مع أي تعديل على الأنشطة.`, end:WA_W }); }
-function rtCard(kind, x){ const K = RT_KINDS[kind], key = rtKey(kind, x), s = rtSent(kind, key);
+function rtCard(kind, x){ return hookPipe("rtCard", rtCard0, ...arguments); }
+function rtCard0(kind, x){ const K = RT_KINDS[kind], key = rtKey(kind, x), s = rtSent(kind, key);
   const left = kind === "soon" ? `<span class="rt-left ${x.left <= 7 ? "bad" : x.left <= 14 ? "warn" : "ok"}">${x.left === 0 ? "تنتهي اليوم" : arIn(x.left)}</span>` : kind === "expired" ? `<span class="rt-left bad">${arAgoDays(-x.left)}</span>` : "";
   const sub = kind === "update" ? `${arCount(x.acts.length, "نشاط", { adj:"مسجّل" })}` : `موافقة <bdi dir="ltr">${esc(x.d.no)}</bdi> · ${kind === "expired" ? "انتهت" : "تنتهي"} ${fmt(x.d.end)} · ${arCount(x.acts.length, "نشاط")}`;
   let h = `<div class="rt-c${s ? " sent" : ""}"><div class="rt-top"><span class="rt-badge ${K.cls}">${K.label}</span>${left}${s ? `<span class="rt-ok">✓ أُرسل ${ago(s.sent_at)}، ${esc(pname(s.sent_by) || "")}</span>` : ""}</div>
@@ -42,7 +44,8 @@ function rtCard(kind, x){ const K = RT_KINDS[kind], key = rtKey(kind, x), s = rt
     .replace(/<summary>معاينة الرسالة<\/summary>/, () => { const k = kind === "update" ? rtKey(kind, x) : x.d.no; return `<summary>معاينة الرسالة ونسخها</summary><button type="button" class="btn btn-ghost" data-rtcopy="${esc(kind)}|${esc(k)}|0">نسخ نص الرسالة</button>`; });
   return h;
 }
-vRenew = function(){ const tab = RT_KINDS[S.rtTab] ? S.rtTab : "soon", K = RT_KINDS[tab], all = { soon:rtItems("soon"), expired:rtItems("expired"), update:rtItems("update") }, L = [...all[tab]].sort((a, b) => (rtSent(tab, rtKey(tab, a)) ? 1 : 0) - (rtSent(tab, rtKey(tab, b)) ? 1 : 0));
+vRenew = function(){ return hookPipe("vRenew", vRenew0); };
+const vRenew0 = function(){ const tab = RT_KINDS[S.rtTab] ? S.rtTab : "soon", K = RT_KINDS[tab], all = { soon:rtItems("soon"), expired:rtItems("expired"), update:rtItems("update") }, L = [...all[tab]].sort((a, b) => (rtSent(tab, rtKey(tab, a)) ? 1 : 0) - (rtSent(tab, rtKey(tab, b)) ? 1 : 0));
   const todo = L.filter(x => !rtSent(tab, rtKey(tab, x))).length;
   return `<div class="rt"><div class="rt-tabs">${Object.entries(RT_KINDS).map(([k, v]) => { const n = all[k].filter(x => !rtSent(k, rtKey(k, x))).length; return `<button type="button" class="rt-tab ${v.cls}${k === tab ? " on" : ""}" data-rttab="${k}"><b>${n}</b><span>${v.tab}</span><small>${n ? "لم يُرسل لها" : "الكل أُرسل ✓"}</small></button>`; }).join("")}</div>
     <div class="rt-info"><div><span class="rt-badge ${K.cls}">${K.label}</span><p>${K.d}</p></div></div>

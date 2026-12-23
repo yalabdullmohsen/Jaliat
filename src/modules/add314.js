@@ -158,11 +158,10 @@ if (typeof window !== "undefined") {
     return `<div class="check ${esc(cls)} wri" role="status"><b>${ei(R.k === "none" ? "hourglass" : R.review ? "warn" : "mail")}نتيجة الرد: ${esc(R.label)}</b>
       <span class="s">${esc(meta)}</span>
       <span class="s wri-n">المقترح: ${esc(R.next)}. ${R.review ? "لا يُبنى عليه اعتماد قبل مراجعتك." : "لا يُعتمد شيء تلقائيًا."}</span>${R.reply ? `<span class="wri-a"><button type="button" class="btn btn-ghost" data-wq="${esc(R.reply.id)}">فتح الرد <bdi dir="ltr" class="num">${esc(R.reply.no || "")}</bdi></button></span>` : ""}${R.cand ? `<span class="wri-a"><button type="button" class="btn btn-ghost" data-wq="${esc(R.cand.id)}">فتح الرد المحتمل <bdi dir="ltr" class="num">${esc(R.cand.no || "")}</bdi></button></span>` : ""}</div>`; };
-  const _wqForm314 = wqForm;
-  wqForm = function(id){ const r = _wqForm314.apply(this, arguments); const w = wqById(id), h = w && box(w), b = $(".drawer-b");
+    hookOn("wqForm", (r, id) => { const w = wqById(id), h = w && box(w), b = $(".drawer-b");
     if (h && b && !b.querySelector(".wri")) { b.insertAdjacentHTML("afterbegin", h);
       /* لا تناقض داخل النافذة: «بانتظار رد» و«لا يوجد رد بعد» تُستبدلان بالحكم حين وُجد في الإجراءات أو في رد */
       const R = wriOf(w); if (R.k !== "none") { const ws = b.querySelector(".wqs > span"); if (ws && /بانتظار رد/.test(ws.textContent)) ws.textContent = `أُرسل ${fmt(wqDate(w))}، ${R.label}`;
         b.querySelectorAll(".wqk > span.s").forEach(x => { if (/^لا يوجد رد بعد/.test(x.textContent)) x.textContent = `لا يوجد كتاب موافقة مرتبط. ${R.label} (${WRI_SRC[R.src] || "انظر «نتيجة الرد»"}).`; }); } }
-    return r; };
+    return r; }, "add314:wqForm");
 }

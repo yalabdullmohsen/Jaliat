@@ -50,10 +50,9 @@ function khLinksOpen(){ const L = S.khLinks.filter(l => l.active).map(l => { con
     <div class="list">${L.map(x => `<div class="li"><span class="t"><b>${esc(x.name)}</b><br><span class="s">${esc(x.k.mosque || "")} · ${x.l.who === "pri" ? "أساسي" : "احتياط"}</span></span>${x.ph ? `<button type="button" class="btn" data-khwa="${esc(x.l.token)}">إرسال بالواتساب</button>` : `<button type="button" class="btn btn-ghost" data-cpy="${esc(sermonURL(x.l.token))}">نسخ الرابط</button>`}</div>`).join("") || `<div class="empty s">لا توجد روابط بعد</div>`}</div>`, `<button class="btn btn-ghost" data-close>إغلاق</button>`); }
 function khWa(token){ const l = S.khLinks.find(x => x.token === token); if (!l) return; const k = S.khatibs.get(l.kh_id) || S.khatibs.get(+l.kh_id) || {}; const name = l.who === "pri" ? k.pri : k.bak, ph = l.who === "pri" ? k.pph : k.bph;
   waOpen(ph, waMsg({ t:"رابط تأكيد الخطبة", who:waTo(name), s:"هذا رابطكم الخاص لتأكيد خطبة الجمعة بعد إلقائها.", d:[["المسجد", waMos(k.mosque)], ["التأكيد", "يوم الجمعة أو السبت"]], l:["رابط التأكيد", sermonURL(token)], n:"احفظوا الرابط، ويراجع القسم التأكيد قبل احتسابه." })); }
-const _vRewards49 = vRewards;
-vRewards = function(){ const h = _vRewards49(); if (SR.tab !== "grid") return h; const fromKh = [...SR.rows.values()].filter(r => r.src === "khatib" && fridays(...srMonth()).includes(r.fri)).length, dup = [...SR.rows.values()].filter(r => r.note && /مكرر|مسجد آخر/.test(r.note)).length;
+hookOn("vRewards", h => { if (SR.tab !== "grid") return h; const fromKh = [...SR.rows.values()].filter(r => r.src === "khatib" && fridays(...srMonth()).includes(r.fri)).length, dup = [...SR.rows.values()].filter(r => r.note && /مكرر|مسجد آخر/.test(r.note)).length;
   const bar = `<div class="kh-bar"><button type="button" class="btn" data-khlinks>روابط تأكيد الخطبة للخطباء</button><span class="s">${arCount(fromKh, "خطبة")} قدّمها الخطباء للمراجعة هذا الشهر</span>${dup ? `<span class="chip bad">${arCount(dup, "تسجيل", { adj:"مكرر" })} للمراجعة</span>` : ""}</div>`;
-  const i = h.indexOf('<div class="kpis">'); return i < 0 ? bar + h : h.slice(0, i) + bar + h.slice(i); };
+  const i = h.indexOf('<div class="kpis">'); return i < 0 ? bar + h : h.slice(0, i) + bar + h.slice(i); }, "add41:vRewards");
 
 /* ---------- (7) activities running without a valid approval ---------- */
 function actsNoDoc(){ return S.E.filter(e => !["ملغى", "مكتمل", "مؤجل", "منتهي"].includes(e.status) && (!e.doc || !docBy[e.doc] || (docBy[e.doc].end && docBy[e.doc].end < TODAY))); }
@@ -61,8 +60,7 @@ hookOn("priorities", P0 => { const P = P0; const L = actsNoDoc(); if (L.length &
 function noDocOpen(){ const L = actsNoDoc(); openDrawer(`أنشطة بلا موافقة سارية (${L.length})`, `<div class="list">${L.map(e => { const d = docBy[e.doc]; return `<button type="button" class="li" data-prio-open="act:${e.id}"><span class="t"><b>${esc(e.comm || "")}</b> · ${esc(e.mosName || "")}<br><span class="s">${esc(e.type || "")} · ${esc(daysText(e))} · ${d ? `الموافقة ${esc(e.doc)} انتهت ${fmt(d.end)}` : e.doc ? `الموافقة ${esc(e.doc)} غير مسجلة` : "بلا رقم موافقة"}</span></span></button>`; }).join("") || `<div class="empty">لا يوجد ✓</div>`}</div>`, `<button class="btn btn-ghost" data-close>إغلاق</button>`); }
 
 /* ---------- (8) monthly report: a management summary on top ---------- */
-const _vReport49 = vReport;
-vReport = function(){ const h = _vReport49(); const ym = S.repMonth || TODAY.slice(0, 7);
+hookOn("vReport", h => { const ym = S.repMonth || TODAY.slice(0, 7);
   const rh = (typeof RH !== "undefined" ? RH.rows : []).filter(r => r.month === ym), rew = rh.reduce((s, r) => s + +r.amount, 0);
   const wqM = S.wq.filter(w => wqDate(w).startsWith(ym)), sent = wqM.filter(w => wqDir(w) === "out").length, ok = wqM.filter(w => wqDir(w) === "in" && w.approval).length;
   const tasksDone = S.tasks.filter(t => t.status === "منجزة" && (t.done_at || "").startsWith(ym));
@@ -71,7 +69,7 @@ vReport = function(){ const h = _vReport49(); const ym = S.repMonth || TODAY.sli
   const box = `<div class="panel ms"><div class="panel-h"><h3>ملخص الإدارة للشهر</h3></div><div class="ms-g">
     ${[["كتب أرسلناها في وثيقة", sent], ["موافقات وصلت", ok], ["موافقات سُجّلت", docsNew], ["دروس أكّدتها المساجد", chk], ["مكافآت الخطباء المعتمدة", rh.length ? kd(rew) + " د.ك" : "—"], ["مهام أُنجزت", tasksDone.length], ["أنشطة بلا موافقة سارية", actsNoDoc().length]].map(([a, b]) => `<div><span>${a}</span><b class="num">${b}</b></div>`).join("")}</div>
     ${per.length ? `<div class="ms-p"><b>إنجاز الموظفين</b>${per.map(([p, n]) => `<span>${esc(p.name || p.username)} <b class="num">${n}</b></span>`).join("")}</div>` : ""}</div>`;
-  const i = h.indexOf('<div class="rp-bar">'); const j = i < 0 ? -1 : h.indexOf("</div>", i) + 6; return j > 5 ? h.slice(0, j) + box + h.slice(j) : box + h; };
+  const i = h.indexOf('<div class="rp-bar">'); const j = i < 0 ? -1 : h.indexOf("</div>", i) + 6; return j > 5 ? h.slice(0, j) + box + h.slice(j) : box + h; }, "add41:vReport");
 
 /* ---------- (9) coordinators evaluation ---------- */
 function coordScores(){ return S.comms.filter(c => !c.pending && c.coord).map(c => {

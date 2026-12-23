@@ -23,6 +23,7 @@ function sandbox(perms){
     rpcAll:(fn) => { calls.push(fn); return Promise.resolve({ data:ROWS }); },
     rpcList:(fn) => { calls.push(fn); return Promise.resolve({ data:fn === "iban_review" ? ROWS : null, error:null, complete:true }); }, rpcErr:(e, m) => m, /* v249 */
     document:{ addEventListener(){} } };
+  ctx.hookOn = (n, fn) => { const p = ctx[n]; ctx[n] = (...a) => fn(p(...a), ...a); }; /* السجل: يلفّ الأساس كما تفعل hookPipe */
   vm.createContext(ctx); vm.runInContext(AR + "\n" + js + ";this.BRV=BRV;this.vRH=()=>vRewardHist();this.bkrOpen=bkrOpen;this.bkrBody=bkrBody;this.bkrReason=bkrReason;", ctx);
   return ctx;
 }

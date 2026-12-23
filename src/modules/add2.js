@@ -126,15 +126,14 @@ const _closeDrawer2 = closeDrawer;
 closeDrawer = function(){ const F = S.form; if (F?.kind === "mine" && F.dirty) { F.dirty = false; mineSave(false).then(() => { if (S.view === "mine") render(); }); } _closeDrawer2(); if (S.cmDirty) { S.cmDirty = false; setTimeout(render, 0); } };
 
 /* ---------- home panel: latest comments ---------- */
-const _vHome2 = vHome;
-vHome = function(){
-  let h = _vHome2();
+hookOn("vHome", h => {
+  
   const L = S.cm.slice(0, 6);
   const panel = `<div class="panel"><div class="panel-h"><h3>آخر التعليقات</h3><span class="chip">${S.cm.filter(c => !c.private).length}</span></div><div class="list">
     ${L.map(c => { const tg = cmTarget(c.tbl, c.row_id); return `<button class="li"${tg.open ? ` data-open="${esc(tg.open)}"` : ""}><span class="av-s">${esc(whoName(c.user_id).trim().charAt(0))}</span><span style="min-width:0"><span class="t">${esc(whoName(c.user_id))}</span> <span class="s">على ${esc(tg.l)}${c.private ? " · خاصة" : ""}</span><br><span class="s cm-1">${esc(c.body)}</span></span><span class="s num">${fmtTime(c.created_at).split(" ")[0]}</span></button>`; }).join("") || `<div class="empty">لا تعليقات بعد، افتح أي نشاط واكتب تعليقًا في أسفله</div>`}</div></div>`;
   const k = '<div class="panel"><div class="panel-h"><h3>المتصلون الآن</h3>';
   return h.includes(k) ? h.replace(k, panel + k) : h + panel;
-};
+}, "add2:vHome");
 /* comment count in the activities table */
 function actsTable2(list, showComm){
   const h = actsTableBase(list, showComm);

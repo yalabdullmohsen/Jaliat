@@ -4,4 +4,4 @@ const DAWW_OFF = new Set(["portal", "coords", "mosques", "khatibs", "khdb", "fsc
 const dawwOn = () => typeof jlSec === "function" && jlSec() === "daw_w";
 function dawwNav(){ if (!dawwOn()) return; DAWW_OFF.forEach(v => document.querySelectorAll(`[data-nav="${v}"],[data-go="${v}"]`).forEach(b => b.remove())); }
 hookOn("render:pre", () => { if (dawwOn() && DAWW_OFF.has(S.view)) S.view = "home"; }, "add349:view"); hookOn("render:post", () => dawwNav(), "add349:nav");
-hookOn("afterRender:chain", function(){ dawwNav(); }, "add349:nav");
+hookOn("afterRender:chain", function(){ dawwNav(); }, "add349:nav:2");

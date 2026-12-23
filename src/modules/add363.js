@@ -13,11 +13,11 @@ hookOn("afterRender:chain", function(v){ if (v !== "renew" || Date.now() - LC.at
 const lcWith = (no, fn) => { const E = S.E; try { S.E = E.filter(e => e.doc !== no || !lcOn(e)); return fn(); } finally { S.E = E; } };
 /* التذكيرات: الدرس المغطّى يخرج منها، والموافقة التي جُدِّدت كل دروسها لا تظهر */
 const lcCut = L => L.map(x => { const acts = x.acts.filter(e => !lcOn(e)); return acts.length === x.acts.length ? x : { ...x, acts, lcN:x.acts.length - acts.length }; }).filter(x => x.acts.length || !x.lcN);
-{ const _r = rtItems; rtItems = function(kind){ const L = _r(kind); return kind === "update" ? L : lcCut(L); };
+{  hookOn("rtItems", (L, kind) => { return kind === "update" ? L : lcCut(L); }, "add363:rtItems");
   const _n = renewList; renewList = function(){ return lcCut(_n()); };
-  const _c = rtCard; rtCard = function(kind, x){ const h = _c(kind, x); if (kind === "update") return h; const own = x.acts.map(e => lcOf(e.id)).filter(c => c && !c.by && c.until > x.d.end);
+   hookOn("rtCard", (h, kind, x) => { if (kind === "update") return h; const own = x.acts.map(e => lcOf(e.id)).filter(c => c && !c.by && c.until > x.d.end);
     const t = [x.lcN ? `دروس مستثناة من التذكير لأن تصريحها ساري: ${x.lcN}` : "", own.length ? lcTx(own[0]) : ""].filter(Boolean).join(" · ");
-    return t ? h.replace('<div class="rt-more">', `<p class="s lc-n">${esc(t)}</p><div class="rt-more">`) : h; };
+    return t ? h.replace('<div class="rt-more">', `<p class="s lc-n">${esc(t)}</p><div class="rt-more">`) : h; }, "add363:rtCard");
   const _l = rnLetters; rnLetters = function(no){ return lcWith(no, () => _l(no)); };
   const _d = letterData; letterData = function(src){ if (!String(src).startsWith("renew:")) return _d(src); const no = String(src).slice(6); return lcWith(no, () => _d(src)); };
   const _b = rnBlock; rnBlock = function(no){ const h = _b(no), C = S.E.filter(e => e.doc === no && !["ملغى", "مكتمل"].includes(e.status) && lcOn(e)); return C.length ? lcBox(C.map(e => [e.mosName || "درس", lcTx(lcOf(e.id))]), "دروس لا تحتاج تجديدًا، ولم تدخل في الكتاب") + h : h; };

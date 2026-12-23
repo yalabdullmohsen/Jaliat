@@ -55,9 +55,8 @@ if (typeof window !== "undefined") {
       oc.text ? `<div class="wqp-seg"><span class="wqp-k">النتيجة</span><span class="chip ${esc(oc.tone)}">${esc(oc.text)}</span></div>` : ""}</div></section>`; };
 
   /* نافذة الكتاب: قاعدة عامة لكل الكتب (وارد/صادر/داخلي)، فوق لوحة «نتيجة الرد» */
-  const _wqForm317 = wqForm;
-  wqForm = function(id){ const r = _wqForm317.apply(this, arguments); try { const w = wqById(id), b = $(".drawer-b");
-    if (w && b) { b.querySelector(".wqpath-l")?.remove(); const h = wqPathLine(w); if (h) b.insertAdjacentHTML("afterbegin", h); } } catch (e) { /* سطر المسار عرض ثانوي: لا يُفشل فتح نافذة الكتاب */ } return r; };
+    hookOn("wqForm", (r, id) => { try { const w = wqById(id), b = $(".drawer-b");
+    if (w && b) { b.querySelector(".wqpath-l")?.remove(); const h = wqPathLine(w); if (h) b.insertAdjacentHTML("afterbegin", h); } } catch (e) { /* سطر المسار عرض ثانوي: لا يُفشل فتح نافذة الكتاب */ } return r; }, "add317:wqForm");
 
   /* مركز المعاملات (add221): السطر نفسه داخل تفاصيل معاملة الكتاب */
   if (typeof txDetailHTML === "function") { const _txDetail317 = txDetailHTML;

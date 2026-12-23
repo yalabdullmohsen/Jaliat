@@ -18,14 +18,13 @@ if (typeof module !== "undefined") module.exports = HREV;
 if (typeof window !== "undefined") {
   S.hrev = [];
   async function hrevLoad(){ if (!S.canWrite) return; const { data, error } = await sb.from("watheqa_hall_review").select("*").eq("dismissed", false); if (!error) S.hrev = data || []; }
-  const _vHalls185 = vHalls;
-  vHalls = function(){ const h = _vHalls185(); const L = HREV.view(S.hrev); if (!S.canWrite) return h; if (!L.length) return hrevTimeline() + h;
+    hookOn("vHalls", h => { const L = HREV.view(S.hrev); if (!S.canWrite) return h; if (!L.length) return hrevTimeline() + h;
     const row = r => `<div class="hl-i hrev-i"><span class="hl-t"><b>${esc(r.subj || "")}</b><span class="s">${esc(r.no || "")} · ${esc(r.reason)}</span></span>
       <span class="br-acts"><button type="button" class="btn btn-ghost" data-wq="${esc(r.doc_id)}">الكتاب</button>${(r.conflict_ids || []).map((id, i, all) => `<button type="button" class="btn btn-ghost" data-bk="${esc(id)}">الحجز المتعارض${all.length > 1 ? " " + (i + 1) : ""}</button>`).join("")}<button type="button" class="btn btn-ghost" data-hrev-x="${esc(r.doc_id)}">تجاهل</button></span></div>`;
     const nConf = L.filter(HREV.isConflict).length;
     return `<div class="panel hl-w hrev"><div class="panel-b"><div class="hl-h"><b>${ei("mail")}من وثيقة: يحتاج مراجعة</b><span class="chip warn">${L.length}${nConf ? ` · ${nConf} تعارض` : ""}</span></div>
       <span class="s">موافقات لم يُسجَّل حجزها تلقائيًا لنقص في الوقت أو القاعة أو التاريخ، أو لتعارضها مع حجز مؤكد. سجّلها يدويًا أو تجاهلها.</span>
-      <div class="hl-l">${L.slice(0, 12).map(row).join("")}</div></div></div>` + hrevTimeline() + h; };
+      <div class="hl-l">${L.slice(0, 12).map(row).join("")}</div></div></div>` + hrevTimeline() + h; }, "add185:vHalls");
   function hrevTimeline(){ const T = HREV.timeline(S.bks, S.hrev, TODAY); if (!T.length) return "";
     const st = b => b.status === "مؤكد" ? `<span class="chip ok">مؤكد</span>` : b.status === "ملغى" ? `<span class="chip">ملغى</span>` : `<span class="chip warn">مبدئي</span>`;
     return `<details class="panel hl-w"><summary class="panel-b"><span class="hl-h"><b>${ei("mail")}حجوزات من موافقات وثيقة (من اليوم وقادمًا)</b><span class="chip">${T.length}</span></span></summary><div class="hl-l">${T.map(b => `<button type="button" class="hl-i" data-bk="${esc(b.id)}"><span class="hl-t"><b>${esc(fmt(b.day))} · ${esc(bkSpan(b))} · ${esc(hallName(b.hall))}</b><span class="s">${esc(b.data.title || "")} · ${esc((b.data.watheqa_docs || []).join("، "))}</span></span>${st(b)}${b.conflict ? `<span class="chip warn">تعارض</span>` : ""}</button>`).join("")}</div></details>`; }

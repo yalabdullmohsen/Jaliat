@@ -2,8 +2,7 @@
 const PREP = [["weekly", "كل أسبوع"], ["n1", "الأسبوع الأول من كل شهر"], ["n2", "الأسبوع الثاني من كل شهر"], ["n3", "الأسبوع الثالث من كل شهر"], ["n4", "الأسبوع الرابع من كل شهر"], ["last", "الأسبوع الأخير من كل شهر"], ["start", "بداية كل شهر (أول 7 أيام)"], ["once", "مرة واحدة (تاريخ الدرس فقط)"], ["free", "حسب الملاحظات"]];
 const PORD = { n1:"أول", n2:"ثاني", n3:"ثالث", n4:"رابع", last:"آخر" };
 const PNTH = { n1:1, n2:2, n3:3, n4:4, last:-1, start:0 };
-const _permitForm83 = permitForm;
-permitForm = function(preset, grant){ _permitForm83(preset, grant); if (S.form?.kind !== "permit") return;
+hookOn("permitForm", (_r, preset, grant) => { if (S.form?.kind !== "permit") return;
   const s = $("#p-pray"); if (s && !s.querySelector('[value="none"]')) { s.insertAdjacentHTML("afterbegin", `<option value="none">بدون وقت محدد</option><option value="clock">وقت محدد بالساعة</option>`); if (preset?.time_mode) s.value = preset.time_mode; else if (!preset?.prayer && !(preset?.act_id && S.byId?.get(preset.act_id)?.time)) s.value = "none"; }
   const dw = $("#pd-days")?.closest(".fld"); const lab = dw?.querySelector("label .s"); if (lab) lab.textContent = "(اختياري — بدونها يصلح أي يوم)";
   dw?.insertAdjacentHTML("beforebegin", fld("p-rep", "التكرار (اختياري)", `<select class="f" id="p-rep">${PREP.map(([k, l]) => `<option value="${k}"${k === (preset?.rep || "weekly") ? " selected" : ""}>${l}</option>`).join("")}</select>`));
@@ -13,7 +12,7 @@ permitForm = function(preset, grant){ _permitForm83(preset, grant); if (S.form?.
   if (!grant && !$("#p-act")) {
   const at = $("#p-sheikh")?.closest(".fld"); at?.insertAdjacentHTML("beforebegin", pActBox());
   const e = preset?.act_id ? S.E.find(x => x.id === preset.act_id) : null; if (e && !preset._edit) { $("#p-act").value = pActLabel(e); pUse(e); } }
-  pRangeAdd(); const u = grant?.preset?.until || preset?.until; if (u && $("#p-date2")) $("#p-date2").value = u; };
+  pRangeAdd(); const u = grant?.preset?.until || preset?.until; if (u && $("#p-date2")) $("#p-date2").value = u; }, "add63:permitForm");
 function pTimeSync(){ const m = $("#p-pray")?.value, clock = m === "clock"; const fw = $("#p-from")?.closest(".fld"), tw = $("#p-to")?.closest(".fld"); if (fw) fw.hidden = !clock; if (tw) tw.hidden = !clock; }
 document.addEventListener("change", ev => { if (ev.target.id === "p-pray") pTimeSync(); });
 function pRepText(rep, days, date){ const dn = days.length && days.length < 7 ? days.map(x => DAYS[x].replace(/^ال/, "")).join(" و") : "";

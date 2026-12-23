@@ -19,11 +19,10 @@ function vActs(){ let h = vActsBase(); const c = apprCtx(), cnt = { ap_need:0, a
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-apf]"); if (!t) return; S.f.st = t.dataset.apf; render(); });
 
 /* إصدار تصريح: أرقام منسق الجالية تظهر في النموذج نفسه للتواصل المباشر (تتبع الشيخ/اللغة أو النشاط المحدد) */
-const _permitForm73 = permitForm;
 function pfCoSync(){ const box = $("#pf-co"); if (!box) return; const sh = $("#p-sheikh")?.value.trim(), lg = $("#p-lang")?.value.trim(), mo = $("#p-mosque")?.value || "";
   const hit = S.E.find(e => (e.id === box.dataset.act)) || (sh && S.E.find(e => e.lect && e.lect.split(" / ").includes(sh) && mo.includes(String(e.mosName || "").replace(/^مسجد\s+/, "")))) || (sh && S.E.find(e => e.lect && e.lect.split(" / ").includes(sh)));
   const cm = hit?.comm || lg || ""; box.innerHTML = cm ? `<label>منسق الجالية: ${esc(cm)}</label>${coPhones(cm)}` : ""; }
-permitForm = function(preset, grant){ _permitForm73(preset, grant); if (S.form?.kind !== "permit") return;
+hookOn("permitForm", (_r, preset, grant) => { if (S.form?.kind !== "permit") return;
   const act = preset?.act_id ? S.byId?.get(preset.act_id) : null;
   $("#p-lang")?.closest(".g2")?.insertAdjacentHTML("afterend", `<div class="fld" id="pf-co" data-act="${esc(act?.id || "")}"></div>`); pfCoSync();
   const e = S.byId?.get(preset?.act_id || S.form.act); if (!e) return;
@@ -32,7 +31,7 @@ permitForm = function(preset, grant){ _permitForm73(preset, grant); if (S.form?.
   set("p-sheikh", sane(e.lect) ? e.lect : ""); set("p-mosque", e.mosName ? pMos("مسجد " + String(e.mosName).replace(/^مسجد\s+/, ""), e.area, e.gov) : ""); set("p-lang", commBase(e.comm || ""));
   const from = $("#p-date")?.value || TODAY;
   if (bk?.to && bk.to > from) { const days = Math.round((dOf(bk.to) - dOf(from)) / 864e5) + 1, s = $("#p-dur"); if (s && !s.disabled) { const i = DUR.findIndex(z => z[0] === "bk"); if (i >= 0) DUR.splice(i, 1); DUR.push(["bk", `حتى نهاية كتاب الموافقة (${fmt(bk.to)})`, days, bk.to]); s.insertAdjacentHTML("beforeend", `<option value="bk">${esc(DUR.at(-1)[1])}</option>`); s.value = "bk"; } }
-  if (!grant && !preset?.until) pRangeSync(); };
+  if (!grant && !preset?.until) pRangeSync(); }, "add73:permitForm");
 document.addEventListener("input", ev => { if (ev.target.closest?.("#p-sheikh,#p-lang,#p-mosque")) pfCoSync(); });
 document.addEventListener("change", ev => { if (ev.target.closest?.("#p-sheikh,#p-lang,#p-mosque")) pfCoSync(); });
 

@@ -61,9 +61,8 @@ async function scDecide(ok){
   const note = ok ? "" : (prompt("سبب الرفض (اختياري):", "") || "");
   const { data, error } = await sb.rpc("sermon_correction_decide", { p_ids:ids, p_approve:!!ok, p_note:note }); if (error) return writeFail(error);
   if (ok) { await srLoad(); } await scLoad(); closeDrawer(); render(); toast(`${ok ? "اعتُمد" : "رُفض"} ${arCount(data, "طلب")} ✓`); }
-const _vRewards214 = vRewards;
-vRewards = function(){ const h = _vRewards214(); const n = SC.list.length;
+hookOn("vRewards", h => { const n = SC.list.length;
   if (!SC.loaded) { SC.loaded = true; scLoad().then(() => { if (SC.list.length && S.view === "rewards" && $("#drawer").hidden) render(); }); }
-  return n ? `<div class="panel" style="margin-bottom:10px"><div class="toolbar" style="margin:0"><span class="count">${arCount(n, "طلب", { tail:"إلغاء سجل خطبة" })} بانتظار ${aprHeadCurrent() ? "اعتمادك" : "اعتماد رئيس القسم أو مدير النظام"}</span><button type="button" class="btn" data-scopen>عرض الطلبات</button></div></div>` + h : h; };
+  return n ? `<div class="panel" style="margin-bottom:10px"><div class="toolbar" style="margin:0"><span class="count">${arCount(n, "طلب", { tail:"إلغاء سجل خطبة" })} بانتظار ${aprHeadCurrent() ? "اعتمادك" : "اعتماد رئيس القسم أو مدير النظام"}</span><button type="button" class="btn" data-scopen>عرض الطلبات</button></div></div>` + h : h; }, "add214:vRewards");
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-scopen],[data-scdo]"); if (!t) return; ev.preventDefault();
   if (t.dataset.scopen !== undefined) return scOpen(); return scDecide(t.dataset.scdo === "1"); });

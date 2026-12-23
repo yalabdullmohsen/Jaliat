@@ -20,13 +20,12 @@ function crsCovered(e){ const keys = (e.names || []).length ? e.names : lectName
   return S.permits.some(p => { if (p.revoked || (p.until && p.until < TODAY) || !p.act_id || p.act_id === e.id) return false; const a = S.byId?.get?.(p.act_id);
     if (!a || !crsSame(a, e) || !crsOverlap(a, e)) return false; const sk = nkey(p.data?.sheikh || ""); return keys.some(k => k && sk.includes(k)); }); }
 /* 2) تصريح واحد بكل أسماء الدورة */
-const _permitForm203 = permitForm;
-permitForm = function(p, g){ const r = _permitForm203.apply(this, arguments);
+hookOn("permitForm", (r, p, g) => {
   try { const e = S.form?.kind === "permit" && !S.form.edit && S.form.act ? S.byId.get(S.form.act) : null; if (!e) return r;
     const G = crsGroup(e).filter(o => o.id === e.id || !crsCovered(o)); if (G.length < 2) return r;
     const names = crsNames(G), f = $("#p-sheikh"); if (f && !f.readOnly && names.length > 1) { f.value = names.join(" و "); f.classList.add("pr-filled"); f.dispatchEvent(new Event("input", { bubbles:true })); }
     f?.closest(".fld")?.insertAdjacentHTML("afterend", `<div class="check crs-note"><b>دورة واحدة: ${names.length} محاضرين في تصريح واحد</b><span>أنشطة الدورة نفسها (المسجد والوقت نفساهما${e.doc ? "، الموافقة " + esc(e.doc) : ""}): ${G.map(o => "#" + o.n).join("، ")}. ليست تعارضًا، وتُحسب كلها صدر لها تصريح.</span></div>`); } catch (e) { logErr("add203:29", e); }
-  return r; };
+  return r; }, "add203:permitForm");
 /* الإصدار الجماعي: تصريح واحد لكل دورة */
 const crsDedupe = ids => { const seen = new Set(); return ids.filter(id => { const e = S.byId.get(id); if (!e) return true; const k = crsGroup(e)[0].id; if (seen.has(k)) return false; seen.add(k); return true; }); };
 if (typeof piBulkRun === "function") { const _pbr203 = piBulkRun; piBulkRun = function(ids){ return _pbr203.call(this, crsDedupe(ids || [])); }; }

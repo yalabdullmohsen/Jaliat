@@ -38,8 +38,7 @@ function piPreview(){ const b = $("#drawer .drawer-b"); if (!b || S.form?.kind !
   $("#pi-prev").innerHTML = (rows.length > 1 ? `<dl>${rows.map(([k, x]) => `<div><dt>${esc(k)}</dt><dd>${k === "الموافقة" ? `<bdi dir="ltr">${esc(x)}</bdi>` : esc(x)}</dd></div>`).join("")}</dl>` : "") + (stop.length ? `<ul class="pi-no">${stop.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "");
   const more = $("#pi-more"); if (stop.length && !more.dataset.seen) more.open = true; more.dataset.seen = "1"; const go = $("#drawer [data-pissue]"); if (go) go.disabled = stop.length > 0; }
 document.addEventListener("click", ev => { if (ev.target.closest("#drawer .pd-d,#drawer [data-pfill]")) setTimeout(piPreview, 0); });
-const _permitForm91 = permitForm;
-permitForm = function(p, g){ const r = _permitForm91.apply(this, arguments); setTimeout(piPreview, 0); setTimeout(piPreview, 400); return r; };
+hookOn("permitForm", (r, p, g) => { setTimeout(piPreview, 0); setTimeout(piPreview, 400); return r; }, "add91:permitForm");
 document.addEventListener("input", ev => { if (ev.target.closest("#drawer") && S.form?.kind === "permit") { ev.target.closest(".fld")?.classList.remove("pi-err"); piPreview(); } });
 document.addEventListener("change", ev => { if (ev.target.closest("#drawer") && S.form?.kind === "permit") piPreview(); });
 

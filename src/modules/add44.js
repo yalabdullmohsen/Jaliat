@@ -17,9 +17,8 @@ function vKhRecord(){ const L = khRecord();
     <span class="chip ${x.avg == null ? "" : x.avg >= 75 ? "ok" : x.avg >= 50 ? "warn" : "bad"}">${x.avg == null ? "بلا مقارنة" : x.avg + "% التزام"}</span>${x.offRecent >= 2 ? `<span class="chip bad">خرج ${arCount(x.offRecent, "مرة", { acc:1 })} خلال شهرين</span>` : x.off ? `<span class="chip warn">خرج ${x.off}</span>` : ""}
     ${S.canWrite && x.avg != null && x.avg >= 85 && x.n >= 2 ? `<div class="pv-b"><button type="button" class="btn btn-ghost" data-awmk="khatib|${esc(x.comm)}|${esc(x.name)}|التزامه بموضوع خطبة الجمعة بنسبة ${x.avg}%">شهادة شكر</button></div>` : ""}</div>`).join("")}</div>
     <p class="s" style="margin:8px 4px">يظهر تنبيه في صفحة المكافآت لكل خطيب خرج عن الموضوع مرتين أو أكثر خلال شهرين، قبل صرف مكافأته.</p>` : `<div class="empty">يظهر سجل كل خطيب بعد وصول خطبه ومقارنتها بالموضوع المعتمد.</div>`; }
-const _vRewards54 = vRewards;
-vRewards = function(){ const h = _vRewards54(), W = khWarned(); if (!W.length) return h;
-  return `<div class="check"><b>تنبيه قبل صرف المكافآت: ${arCount(W.length, "خطيب")} خرج عن موضوع الخطبة أكثر من مرة</b><span>${W.map(x => `${esc(x.name)} (${esc(x.comm)}، ${arCount(x.offRecent, "مرة")})`).join("، ")}</span><button type="button" class="btn" data-go="sermrec" data-srtab-go="kh">عرض سجل الخطباء</button></div>` + h; };
+hookOn("vRewards", h => { const W = khWarned(); if (!W.length) return h;
+  return `<div class="check"><b>تنبيه قبل صرف المكافآت: ${arCount(W.length, "خطيب")} خرج عن موضوع الخطبة أكثر من مرة</b><span>${W.map(x => `${esc(x.name)} (${esc(x.comm)}، ${arCount(x.offRecent, "مرة")})`).join("، ")}</span><button type="button" class="btn" data-go="sermrec" data-srtab-go="kh">عرض سجل الخطباء</button></div>` + h; }, "add44:vRewards");
 
 /* v384 (طلب يوسف 16/12/2026): حُذف «إرسال طلب تسجيل» وتبويباته؛ تبويبات الصفحة في add70 */
 /* ---------- (2)(3) the week's topic: upcoming Friday + translations status ---------- */
@@ -58,10 +57,9 @@ function certOpen(a){ const w = window.open("", "_blank"); if (!w) return toast(
 /* ---------- (7) monthly sermons report ---------- */
 function sermMonth(ym){ const L = SERM().filter(r => (r.fri || r.created_at.slice(0, 10)).startsWith(ym)), sc = L.filter(r => r.adherence_score != null).map(r => r.adherence_score);
   return { L, n:L.length, comms:new Set(L.map(r => r.comm)).size, avg:sc.length ? Math.round(sc.reduce((a, b) => a + b, 0) / sc.length) : null, off:L.filter(r => r.adherence && r.adherence !== "ملتزم"), flags:L.filter(r => r.flags && !/لا ملاحظات/.test(r.flags)) }; }
-const _vReport54 = vReport;
-vReport = function(){ const h = _vReport54(), ym = S.repMonth || ym0(), x = sermMonth(ym); if (!x.n) return h;
+hookOn("vReport", h => { const ym = S.repMonth || ym0(), x = sermMonth(ym); if (!x.n) return h;
   return h.replace(/(<div class="rp">)/, `<div class="panel ms"><div class="panel-h"><h3>تقرير الخطب للشهر</h3></div><div class="wq-tiles pv-t"><div class="wq-tile ok"><b>${x.n}</b><span>خطبة مسجّلة</span><small>${arCount(x.comms, "جالية")}</small></div><div class="wq-tile"><b>${x.avg ?? "—"}${x.avg != null ? "%" : ""}</b><span>متوسط الالتزام بالموضوع</span></div><div class="wq-tile${x.off.length ? " bad" : ""}"><b>${x.off.length}</b><span>خرجت عن الموضوع</span></div><div class="wq-tile${x.flags.length ? " warn" : ""}"><b>${x.flags.length}</b><span>فيها ملاحظات</span></div></div>
-    ${x.off.length ? `<div class="pv-list">${x.off.map(r => `<div class="pv-r"><div class="pv-n"><b>${esc(r.khatib || "")} · ${esc(r.comm)}</b><span>${fmt(r.fri)} · ${esc(r.adherence)}${r.adherence_score != null ? " " + r.adherence_score + "%" : ""}</span>${r.adherence_note ? `<span class="s">${esc(r.adherence_note)}</span>` : ""}</div></div>`).join("")}</div>` : ""}</div>$1`); };
+    ${x.off.length ? `<div class="pv-list">${x.off.map(r => `<div class="pv-r"><div class="pv-n"><b>${esc(r.khatib || "")} · ${esc(r.comm)}</b><span>${fmt(r.fri)} · ${esc(r.adherence)}${r.adherence_score != null ? " " + r.adherence_score + "%" : ""}</span>${r.adherence_note ? `<span class="s">${esc(r.adherence_note)}</span>` : ""}</div></div>`).join("")}</div>` : ""}</div>$1`); }, "add44:vReport");
 
 /* ---------- events ---------- */
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-srtab],[data-srtab-go],[data-awmk],[data-awprint]"); if (!t) return; const D = t.dataset;

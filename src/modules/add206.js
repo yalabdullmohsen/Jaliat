@@ -28,7 +28,8 @@ async function myExport(){
   } catch (e) { toast("تعذّر تجهيز النسخة، أعد المحاولة"); }
   finally { MYX_BUSY = false; }
 }
-function vBackups(){
+function vBackups(){ return hookPipe("vBackups", vBackups0); }
+function vBackups0(){
   /* v206 + v211 + v216: بطاقات المدير (صحة النظام ثم مفتاح سكربت سهل) تتقدم بطاقة نسخ بياناتي ثم الأصل */
   return (S.admin ? `<div class="panel" style="margin-bottom:12px"><div class="toolbar" style="margin:0"><span class="count">صحة النظام: المهام المجدولة والنسخ والأخطاء والتنبيهات.</span><button type="button" class="btn btn-ghost" data-health>فتح صحة النظام</button></div></div>` : "") + (S.admin ? `<div class="panel" style="margin-bottom:12px"><div class="toolbar" style="margin:0"><span class="count">مفتاح شخصي لسكربت سهل (عداد علمني الإسلام والإحالة للجنة).</span><button type="button" class="btn btn-ghost" data-edgetok>إصدار مفتاح</button></div></div>` : "") + `<div class="panel" style="margin-bottom:12px"><div class="toolbar" style="margin:0"><span class="count">احفظ على جهازك نسخة إكسل من كل البيانات المتاحة لحسابك (وفق صلاحياتك).</span><button class="btn btn-primary" type="button" data-myx>${icon("i-down")} حفظ نسخة من بياناتي</button></div></div>` + vBackupsBase();
 };

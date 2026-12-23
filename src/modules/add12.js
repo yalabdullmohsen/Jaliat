@@ -41,7 +41,8 @@ function bkFree(hall, day, len){ /* free windows 8:00–22:00 for a hall on a da
 }
 
 /* ---------- page ---------- */
-function vHalls(){
+function vHalls(){ return hookPipe("vHalls", vHalls0); }
+function vHalls0(){
   const s = weekStart(S.f.hwo), days = [...Array(7)].map((_, i) => { const d = new Date(s); d.setDate(s.getDate() + i); return isoOf(d); });
   const kn = kwNow(), nowM = kn.getHours() * 60 + kn.getMinutes();
   const card = h => { const paused = bkPaused(h.id), today = bkLive().filter(b => b.hall === h.id && b.day === TODAY); const cur = today.find(b => hm(b.t_from) <= nowM && nowM < hm(b.t_to)); const next = today.find(b => hm(b.t_from) > nowM); const wk = bkLive().filter(b => b.hall === h.id && b.day >= days[0] && b.day <= days[6]).length;
