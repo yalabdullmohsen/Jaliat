@@ -79,3 +79,6 @@ create function net.http_post(url text, body jsonb, headers jsonb) returns bigin
 create function permits_portal_push_trg() returns trigger language plpgsql as $$ begin return new; end $$; create trigger permits_portal_push after insert on permits for each row execute function permits_portal_push_trg();
 alter table profiles add column if not exists can_permit boolean;
 insert into dept_heads values('00000000-0000-0000-0000-000000000001','com_m',null);
+create function private.fn_patch(p_fn regprocedure, p_from text, p_to text) returns void language plpgsql set search_path to 'pg_catalog' as $function$
+declare s text := pg_get_functiondef(p_fn); begin if (length(s) - length(replace(s, p_from, ''))) <> length(p_from) then raise exception 'patch %: not exactly once: %', p_fn, left(p_from, 60); end if; execute replace(s, p_from, p_to); end $function$;
+create function private.lect_key(p text) returns text language sql immutable set search_path to 'pg_catalog' as $function$ select regexp_replace(translate(regexp_replace(btrim(coalesce(p, '')), '\s+(و|/|-)\s+|-\s+', '/', 'g'), 'أإآةى', 'اااهي'), '\s+', '', 'g') $function$;

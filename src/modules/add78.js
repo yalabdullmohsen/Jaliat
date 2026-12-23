@@ -1,4 +1,4 @@
-/* ===== v78: «استعلام»، القاعدة المركزية للتعارضات. ترفع كتابًا (أو تلصق نصه) فيقرؤه الذكاء الاصطناعي، ثم يطابق كل درس فيه مع كل ما في «إنجاز»
+/* ===== v78: «استعلام»، القاعدة المركزية للتعارضات. يُقرأ جدول الكتاب على الجهاز (`WT` في add447، والصورة بقارئ النصوص المحلي)، ثم يطابق كل درس فيه مع كل ما في «إنجاز»
    (الأنشطة والتصاريح) ومع كتب «وثيقة» الجارية، ويقول لكل درس: تعارض حقيقي، تنبيه، أو سليم. يحلّ محلّ «هل الوقت متاح؟»، والفحص السريع لموعد واحد باقٍ تحته. ===== */
 TITLES.avail = "استعلام";
 const INQ = { busy:false, res:[], st:"", name:"" };
@@ -59,36 +59,32 @@ function inqCard(R){ const c = R.c, x = c.x, k = R.bad.length ? "bad" : R.warn.l
   const row = (z, cls) => `<li class="${cls}">${z.open ? `<button type="button" class="inq-lk" data-prio-open="${esc(z.open)}">${esc(z.t)}</button>` : esc(z.t)}</li>`;
   return `<div class="inq-c ${k}"><div class="inq-h"><span class="inq-ic">${ic}</span><div><b>${esc(x.sheikh || "—")}</b><span>${esc([x.mosque ? "مسجد " + x.mosque.replace(/^مسجد\s*/, "") : "", x.area, inqWhen(c)].filter(Boolean).join(" · "))}</span></div></div>
     <ul>${R.bad.map(z => row(z, "b")).join("")}${R.warn.map(z => row(z, "w")).join("")}${R.ok.map(z => row(z, "o")).join("")}${!R.bad.length && !R.warn.length && !R.ok.length ? `<li class="o">لا تعارض مع أي نشاط أو كتاب</li>` : ""}</ul></div>`; }
-const b64of = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = () => no(r.error); r.readAsDataURL(f); });
-async function prSmall(f){ if (!f.type.startsWith("image/") || f.size < 4e5 || typeof compressImg !== "function") return f; try { const { blob } = await compressImg(f, 1600, .78); return new File([blob], f.name, { type:"image/jpeg" }); } catch (_) { return f; } }
+/* نص الملف على الجهاز نفسه، بلا إرسال إلى أي جهة */
+async function inqText(f){ const ocr78 = async c => (await (await getWorker()).recognize((await prepImage(c)).canvas)).data.text || "";
+  if (f.type.startsWith("image/")) return ocr78(f); const { txt, pages } = await pdfText(f); let t = txt; for (const c of pages) t += "\n" + await ocr78(c); return t; }
 function inqPaint(){ const o = $("#inq-out"); if (!o) return; const b = INQ.res.reduce((n, R) => n + (R.bad.length ? 1 : 0), 0), w = INQ.res.reduce((n, R) => n + (!R.bad.length && R.warn.length ? 1 : 0), 0);
-  o.innerHTML = (INQ.name ? `<div class="inq-nm">${ei("doc")}<b>${esc(INQ.name)}</b></div>` : "") + (INQ.st ? `<div class="inq-st">${INQ.st}</div>` : "");
+  o.innerHTML = (INQ.name && !INQ.res.length ? `<div class="inq-nm">${ei("doc")}<b>${esc(INQ.name)}</b></div>` : "") + (INQ.st ? `<div class="inq-st">${INQ.st}</div>` : "");
   if (INQ.res.length) o.innerHTML += `<div class="inq-sum ${b ? "bad" : w ? "warn" : "ok"}"><b>${b ? `${b} من ${INQ.res.length} فيها تعارض` : w ? `لا تعارض حقيقي، و${w} فيها تنبيه` : `سليم: لا تعارض في الـ${INQ.res.length}`}</b><span>${esc(INQ.name)}</span></div>` + INQ.res.map(inqCard).join(""); }
-async function inqRun(bodies, name){ if (INQ.busy) return; INQ.busy = true; INQ.res = []; INQ.name = name || ""; const all = [];
-  try { const t0 = Date.now(), msg = () => `<span class="spin"></span> يقرأ الذكاء الاصطناعي الكتاب${bodies.length > 1 ? ` (${arCount(bodies.length, "ملف")} معًا)` : ""}… ${arCount(Math.round((Date.now() - t0) / 1000), "ثانية")}`; INQ.st = msg(); inqPaint();
-    const tick = setInterval(() => { INQ.st = msg(); inqPaint(); }, 1000);
-    try { const R = await Promise.all(bodies.map(b => Promise.race([Promise.resolve({ data:null, error:{ message:"القراءة الآلية للمستندات موقوفة بقرار أمني (10/12/2026)؛ عبّئ الحقول يدويًا" } }) /* v242: كانت doc-read → Gemini */, new Promise((_, no) => setTimeout(() => no(new Error("تأخرت القراءة، أعد المحاولة")), 140000))])));
-      for (const { data, error } of R) { if (error || data?.error) { let m = data?.error || ""; if (!m && error?.context?.json) { try { m = (await error.context.json())?.error || ""; } catch (_) { /* جسم الخطأ ليس JSON: تبقى الرسالة العامة */ } } throw new Error(m || error?.message || "تعذّرت القراءة"); } all.push(...(data.items || []).filter(x => x && (x.sheikh || x.mosque))); } }
-    finally { clearInterval(tick); }
-    if (!all.length) { INQ.st = "لم أجد في الكتاب دروسًا (محاضر أو مسجد). جرّب صورة أوضح أو ألصق النص."; return; }
-    INQ.st = ""; INQ.res = inqCheck(all);
-  } catch (e) { INQ.st = "تعذّر الاستعلام: " + esc(String(e?.message || e).slice(0, 160)); }
+async function inqRun(texts, name){ if (INQ.busy) return; INQ.busy = true; INQ.res = []; INQ.name = name || ""; INQ.st = `<span class="spin"></span> يقرأ الكتاب`; inqPaint();
+  try { const all = []; for (const t of texts) { const body = typeof t === "string" ? t : await inqText(t), per = WC.period(body) || {}; for (const r of wtRead({ body })?.rows || []) all.push({ sheikh:r.lect, mosque:r.mosque, area:r.area, days:r.day, prayer:r.time, topic:r.prog, start:per.start, end:per.end }); }
+    INQ.res = inqCheck(all); INQ.st = all.length ? "" : "لم أجد في الكتاب جدول دروس مقروءًا. اختر الكتاب من وثيقة أو ألصق نصه.";
+  } catch (e) { INQ.st = "تعذّرت قراءة الملف: " + esc(String(e?.message || e).slice(0, 120)); }
   finally { INQ.busy = false; inqPaint(); } }
 const _vAvail78 = vAvail;
 vAvail = function(){ const L = (S.wq || []).filter(w => w.dir === "out" && w.body).sort((a, b) => wqDate(b).localeCompare(wqDate(a))).slice(0, 40);
-  return `<div class="inq"><div class="inq-top"><b>استعلام عن كتاب</b><span>ارفع الكتاب (PDF أو صورة، حتى عدة ملفات) أو اختر كتابًا من وثيقة أو ألصق نصه، فأفحص كل درس فيه مع الأنشطة والتصاريح وكتب وثيقة الجارية وأقول لك أين التعارض قبل الإرسال.</span>
+  return `<div class="inq"><div class="inq-top"><b>استعلام عن كتاب</b><span>اختر كتابًا من وثيقة أو ارفع ملفه أو ألصق نصه، فيُفحص كل درس فيه مع الأنشطة والتصاريح والكتب الجارية.</span>
     <div class="inq-row"><label class="btn btn-primary"><svg class="ei" aria-hidden="true"><use href="#i-paperclip"/></svg>ارفع الكتاب<input type="file" id="inq-file" accept="application/pdf,image/*" multiple hidden></label>
       ${L.length ? `<select class="f" id="inq-wq"><option value="">أو اختر كتابًا من وثيقة…</option>${L.map(w => `<option value="${esc(w.id)}">${esc(w.no || "مسودة")} · ${esc((w.subj || "").slice(0, 60))}</option>`).join("")}</select>` : ""}</div>
     <textarea class="f" id="inq-text" rows="3" placeholder="أو ألصق نص الكتاب هنا"></textarea><button type="button" class="btn" id="inq-go">استعلام عن النص</button></div>
     <div id="inq-out" class="inq-out"></div></div><h3 class="inq-sub">فحص سريع لموعد واحد</h3>${_vAvail78()}`; };
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender78) */
 hookOn("afterRender:chain", function(v){ if (v === "avail") inqPaint(); }, "add78:ar1");
-document.addEventListener("change", async ev => { const t = ev.target;
-  if (t.id === "inq-file") { const all = [...t.files], fs = all.filter(f => f.size <= 10e6); if (!fs.length) { t.value = ""; return toast("الملف أكبر من 10 ميغا"); } if (fs.length < all.length) toast(`تجاوزت ${arCount(all.length - fs.length, "ملف", { acc:1 })} ${all.length - fs.length === 1 ? "لأنه أكبر" : "لأنها أكبر"} من 10 ميغا`); const B = []; for (const f of fs) { const g = await prSmall(f); B.push({ b64:await b64of(g), mime:g.type || "application/pdf" }); } t.value = ""; inqRun(B, fs.map(f => f.name).join("، ")); }
-  if (t.id === "inq-wq" && t.value) { const w = S.wq.find(x => x.id === t.value); if (w) inqRun([{ text:`رقم الكتاب: ${w.no}\nالتاريخ: ${w.doc_date}\nالموضوع: ${w.subj}\nمن: ${w.signer}\n\n${w.body}` }], `${w.no || ""} ${w.subj || ""}`); } });
-document.addEventListener("click", ev => { if (ev.target.id !== "inq-go") return; const v = ($("#inq-text")?.value || "").trim(); if (v.length < 20) return toast("ألصق نص الكتاب أولًا"); inqRun([{ text:v }], "نص ملصوق"); });
+document.addEventListener("change", ev => { const t = ev.target;
+  if (t.id === "inq-file") { const all = [...t.files], fs = all.filter(f => f.size <= 10e6); if (!fs.length) { t.value = ""; return toast("الملف أكبر من 10 ميغا"); } if (fs.length < all.length) toast(`تجاوزت ${arCount(all.length - fs.length, "ملف", { acc:1 })} ${all.length - fs.length === 1 ? "لأنه أكبر" : "لأنها أكبر"} من 10 ميغا`); t.value = ""; inqRun(fs, fs.map(f => f.name).join("، ")); }
+  if (t.id === "inq-wq" && t.value) { const w = S.wq.find(x => x.id === t.value); if (w) inqRun([w.body0 ?? w.body], `${w.no || ""} ${w.subj || ""}`); } });
+document.addEventListener("click", ev => { if (ev.target.id !== "inq-go") return; const v = ($("#inq-text")?.value || "").trim(); if (v.length < 20) return toast("ألصق نص الكتاب أولًا"); inqRun([v], "نص ملصوق"); });
 GUIDES.avail = { g:"الأنشطة والجدولة", d:"ارفع كتابًا وأعرف قبل الإرسال إن كان فيه تعارض مع أي نشاط أو تصريح أو كتاب في وثيقة.", s:[
-  { sel:"#view label", txt:"ارفع الكتاب", t:"ارفع الكتاب", x:"PDF أو صورة، أو اختر كتابًا من وثيقة، أو ألصق نصه. يقرؤه الذكاء الاصطناعي ويفحص كل درس." },
+  { sel:"#view label", txt:"ارفع الكتاب", t:"ارفع الكتاب", x:"PDF أو صورة، أو اختر كتابًا من وثيقة، أو ألصق نصه. ويُفحص كل درس فيه." },
   { sel:"#inq-out", t:"النتيجة", x:"لكل درس: ✕ تعارض حقيقي، " + ei("warn") + "تنبيه (مثل ممنوع بعد العشاء أو كتاب جارٍ بنفس الموعد)، ✓ سليم. اضغط على السبب لفتح النشاط أو الكتاب." },
   { sel:"#view h3,#view b", txt:"فحص سريع لموعد واحد", up:".panel", t:"فحص سريع لموعد واحد", x:"اختر المسجد واليوم ووقت الصلاة، فيخبرك فورًا إن كان فيه نشاط آخر في الموعد نفسه." },
   { t:"حجز القاعات", x:"التبويب الثاني في هذه الصفحة: حجز قاعات المسجد الكبير مع التنبيه إن كانت القاعة محجوزة." }] };
