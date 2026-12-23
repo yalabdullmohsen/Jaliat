@@ -7,9 +7,6 @@ const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 // المفتاح في app_secrets (gemini_key، محمي: لا قراءة لـanon ولا authenticated) أولًا، ثم سر الدالة GEMINI_API_KEY
 let GEM = Deno.env.get("GEMINI_API_KEY");
 const SELF = Deno.env.get("SUPABASE_URL") + "/functions/v1/sermon-transcribe";
-// v677 (23/12/2026): أربع خطب من 18/12 (14 إلى 24 دقيقة) قُرئت دفعة واحدة فخرج نصها بين 73 و173 حرفًا للدقيقة، والمعتاد 500 فأكثر.
-// القراءة الكاملة أولًا، فإن قصر نصها عن المدة تُعاد على أجزاء من 7 دقائق (segs أكبر من عدد المقاطع المعتاد = وضع الأجزاء)
-const PART = 420, partMode = (r: { secs?: number; segs?: number }) => !!r.secs && !!r.segs && r.segs > Math.max(1, Math.ceil(r.secs / SEG));
 const SEG = 1500, G = "https://generativelanguage.googleapis.com", BUDGET = 130000;
 const mm = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 const MIME: Record<string, string> = { webm: "audio/webm", ogg: "audio/ogg", m4a: "audio/mp4", mp4: "audio/mp4", aac: "audio/aac", mp3: "audio/mpeg", wav: "audio/wav" };
@@ -105,11 +102,11 @@ Deno.serve(async (req) => {
         if (!uri || seg === 0) {
           const { data: blob, error } = await sb.storage.from("requests").download(r.path); if (error || !blob) throw new Error("تعذّر تحميل التسجيل");
           uri = await gemUpload(blob, mime); seg = 0;
-          const segs = partMode(r) ? r.segs : r.secs ? Math.max(1, Math.ceil(r.secs / SEG)) : null;
+          const segs = r.secs ? Math.max(1, Math.ceil(r.secs / SEG)) : null;
           await sb.from("sermon_recs").update({ err: null, file_uri: uri, seg: 0, segs, provider: "gemini", transcript: null, translation: null, touched_at: new Date().toISOString() }).eq("id", id);
           r.segs = segs; r.transcript = null; r.translation = null;
         }
-        const len = partMode(r) ? PART : SEG, from = seg * len, to = from + len;
+        const from = seg * SEG, to = from + SEG;
         const parts = [{ file_data: { mime_type: mime, file_uri: uri } }, { text:
           `هذا تسجيل ${r.kind === "lesson" ? "درس ديني" : "خطبة جمعة"} لجالية مسلمة في الكويت${r.lang ? ` (اللغة المتوقعة: ${r.lang})` : ""}.\nاستمع فقط للمقطع من ${mm(from)} إلى ${mm(to)} من التسجيل، من أوله إلى آخر كلمة فيه.\nأعد JSON بالمفاتيح:\nlanguage: اسم لغة الكلام بالعربية.\ntranscript: كل كلمة منطوقة حرفياً وبالترتيب، بلغة المتحدث الأصلية وبخطها الأصلي (مثلاً التلغو بالخط التلغوي)، ولا تُكتب بالعربية إلا الجمل المنطوقة بالعربية فعلاً. ممنوع التلخيص والحذف ووضع نقاط (...). إن لم تتضح كلمة فاكتب [غير واضح] وأكمل ما بعدها.\ntranslation: ترجمة عربية فصحى أمينة لكل جملة في transcript دون تلخيص، والآيات والأحاديث بنصها العربي المعروف.\nend: true إذا انتهى التسجيل قبل ${mm(to)} أو لم يبق كلام بعد هذا المقطع.\nإن كان المقطع صامتاً أو خارج مدة التسجيل فأعد نصوصاً فارغة و end=true.` }];
         await sb.from("sermon_recs").update({ touched_at: new Date().toISOString() }).eq("id", id);   // نبض: لا يبدأ sermon_watch نسخة ثانية أثناء العمل
@@ -137,15 +134,11 @@ Deno.serve(async (req) => {
           }
           if (!best) throw new Busy("ترجمة ناقصة من خدمة الترجمة، وستُعاد المحاولة");
           out = best; MODEL = bestM;
-          if (short(out) && seg === 0 && !partMode(r) && r.secs >= 600) {
-            await sb.from("sermon_recs").update({ segs: Math.ceil(r.secs / PART), seg: 0, tries: 0, err: null, touched_at: new Date().toISOString() }).eq("id", id);
-            next(id, h); return new Response("retry in parts");
-          }
         }
         const tr = [r.transcript, out.transcript].filter(Boolean).join("\n\n"); ar = [r.translation, out.translation].filter(Boolean).join("\n\n");
         // «انتهى» من النموذج لا يُصدَّق إلا إذا غطّى النص مدة التسجيل (5 أحرف للثانية على الأقل)؛ خطبة 18/12 تُرجم أولها فقط.
         // وإن غطّى المقطع الأول التسجيل كله (يفعلها النموذج غالبًا) فلا مقطع ثانٍ حتى لا يتكرر النص
-        const done = seg >= 11 || (r.secs ? to >= r.secs - 20 || (out.end === true && tr.length >= 5 * r.secs) : out.end === true);
+        const done = seg >= 6 || (r.secs ? to >= r.secs - 20 || (out.end === true && tr.length >= 5 * r.secs) : out.end === true);
         await sb.from("sermon_recs").update({ transcript: tr || null, translation: ar || null, seg: seg + 1, segs: done ? seg + 1 : r.segs, lang: r.lang || out.language || null, tries: 0, err: null, provider: "gemini:" + MODEL, touched_at: new Date().toISOString() }).eq("id", id);
         if (!done) { next(id, h); return new Response("part " + (seg + 1)); }
         if (left() < 30000) { next(id, h); return new Response("final next"); }
@@ -156,7 +149,8 @@ Deno.serve(async (req) => {
         if (!cur?.translation && (r.secs || 0) >= 20) { await sb.from("sermon_recs").update({ status: "new", seg: 0, file_uri: null, err: "لم تكتمل الترجمة، وستُعاد تلقائياً" }).eq("id", id); return new Response("empty, requeued", { status: 503 }); }
         ar = cur?.translation || ar; }
       const fin = ar ? await gem([{ text: `هذه ترجمة عربية ${r.kind === "lesson" ? "لدرس ديني أُلقي" : "لخطبة جمعة ألقيت"} في جالية مسلمة بالكويت:\n\n${ar}\n\nأعد JSON بالمفاتيح: summary (ملخص عربي في 3 إلى 5 أسطر)، flags (ملاحظات تستحق انتباه قسم الجاليات في وزارة الشؤون الإسلامية إن وجدت: خروج عن الموضوع، مضامين سياسية أو تحريضية، أخطاء شرعية ظاهرة، تجاوز للوقت؛ وإن لم يوجد فاكتب "لا ملاحظات").` }]) : { summary: "", flags: "لم يُلتقط كلام في التسجيل" };
-      // نص أقصر من مدة التسجيل لا يُكتب عليه «لا ملاحظات»: يُقال صراحة إنه غير مكتمل
+      // نص أقصر من مدة التسجيل لا يُكتب عليه «لا ملاحظات»: يُقال صراحة إنه غير مكتمل.
+      // لا يُعاد على مقاطع أقصر: جُرّب 23/12/2026 فألّف النموذج عبارات عامة لم يقلها الخطيب، وهذا أسوأ من النص الناقص
       const part = (r.secs || 0) >= 120 && String(r.transcript || "").length < 3 * r.secs ? "النص غير مكتمل: أقصر بكثير من مدة التسجيل، وقد يكون الصوت غير واضح. استمعوا إليه قبل الاعتماد على الملخص." : "";
       const flags = [part, /^\s*لا ملاحظات/.test(fin.flags || "") && part ? "" : fin.flags].filter(Boolean).join("\n");
       await sb.from("sermon_recs").update({ status: "done", summary: fin.summary || null, flags: flags || null, err: null }).eq("id", id);
