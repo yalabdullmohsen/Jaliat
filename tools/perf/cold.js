@@ -4,6 +4,8 @@
 const path = require("node:path"), http = require("node:http"), fs = require("node:fs"), { execFileSync } = require("node:child_process");
 const { chromium } = require(process.env.PW || "/opt/npm-tools/node_modules/playwright"), { candidates, MIN } = require("../../src/split.js");
 const ROOT = path.join(__dirname, "..", ".."), E2E = path.join(ROOT, "tools", "e2e"), SRC = path.join(ROOT, "src");
+/* v689: بعض أسطر الإقلاع لا تعمل إلا على نوع جهاز بعينه. القياس بهوية سطح المكتب وحدها نقل standalone إلى app-more.js، فتوقف الفتح على كل آيفون وآيباد (23/12/2026) */
+const UA = require("../e2e/devices.js");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml" };
 (async () => {
   execFileSync("python3", [path.join(SRC, "build.py")], { env: { ...process.env, NO_SPLIT: "1" }, stdio: "inherit" });
@@ -15,8 +17,8 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
   await new Promise(r => srv.on("listening", r));
   const base = `http://127.0.0.1:${srv.address().port}`, b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ["--no-sandbox"] } : {}), ran = new Map();
   const P = (id, username, name, dept) => ({ id, username, name, role: "viewer", dept, active: true, title: "", can_permit: false, created_at: "2026-01-01T00:00:00Z" });
-  for (const uid of ["", "u1", "u2", "u3", "u4", "u5", "u6", "u7"]) for (const [width, theme] of [[390, "light"], [1440, "dark"]]) {
-    const ctx = await b.newContext({ viewport: { width, height: 900 }, serviceWorkers: width > 600 ? "allow" : "block", locale: "ar", timezoneId: "Asia/Kuwait" });
+  for (const uid of ["", "u1", "u2", "u3", "u4", "u5", "u6", "u7"]) for (const [width, theme, userAgent] of [[390, "light", UA.iphone], [390, "light", UA.android], [1024, "light", UA.ipad], [1440, "dark"]]) {
+    const ctx = await b.newContext({ userAgent, hasTouch: !!userAgent, viewport: { width, height: 900 }, serviceWorkers: width > 600 ? "allow" : "block", locale: "ar", timezoneId: "Asia/Kuwait" });
     await ctx.route(u => !u.href.startsWith(base), rt => rt.fulfill({ status: 200, contentType: /css/.test(rt.request().url()) ? "text/css" : "text/javascript", body: "" }));
     await ctx.addInitScript(([id, t]) => { if (id) localStorage.setItem("uid", id); localStorage.setItem("jl-last-seen:" + id, "2026-12-01T00:00:00Z"); localStorage.setItem("start91:" + id, "1"); localStorage.setItem("jal9:theme", JSON.stringify(t)); sessionStorage.setItem("sri-retry", "1"); }, [uid, theme]);
     await ctx.addInitScript({ path: path.join(E2E, "seed.js") });

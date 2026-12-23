@@ -348,7 +348,9 @@ addEventListener("error",function(e){if(e.target&&e.target.dataset&&e.target.dat
 /* v681: حارس الفتح، مستقل عن app.js. الصفحة التي تُركت وهي تُفتح ثم رُجع إليها يعيدها سفاري مجمّدة: تُفتح من جديد.
    ومن لم يبدأ app.js عنده خلال 8 ثوانٍ وله نسخة مخزنة يُطلب ملفه ثانية بعنوان جديد، ومن لم يُفتح خلال 14 ثانية تُمسح النسخة المخزنة (لا الجلسة) ويُفتح من جديد مرة واحدة تلقائيًا، ثم رسالة بزر يزيل عامل الخلفية أيضًا (آخر حل، لأنه يوقف إشعارات الجهاز حتى تُفعّل). بلا اتصال لا يُمسح شيء.
    والخطوة التي توقف عندها تُحفظ في boot-stuck، وتُرسل بعد أول فتح ناجح (add450) */
-function bootStep(){return typeof $D==="undefined"?"app.js":$D!==1?"app-more.js":typeof authLock!=="undefined"&&authLock.stuck?"session after lock":"session"}
+/* أول خطأ يوقف app.js قبل الدخول: يُعرض في رمز التوقف ويُرسل بعد أول فتح ناجح */
+addEventListener("error",function(e){if(e.message&&!window.bootErr&&document.getElementById("splash"))window.bootErr=String(e.message).slice(0,120)+" "+(e.lineno||0)+":"+(e.colno||0)});
+function bootStep(){return window.bootErr?window.bootErr:typeof $D==="undefined"?"app.js":$D!==1?"app-more.js":typeof authLock!=="undefined"&&authLock.stuck?"session after lock":"session"}
 (function(){var K="boot-retry",bootUp=function(){return !document.getElementById("splash")},bootTry=function(v){try{if(v===undefined)return sessionStorage.getItem(K);if(v)sessionStorage.setItem(K,v);else sessionStorage.removeItem(K)}catch(_){return "1"}};
  function bootNote(){try{localStorage.setItem("boot-stuck",JSON.stringify({at:Date.now(),step:bootStep(),sw:!!(navigator.serviceWorker&&navigator.serviceWorker.controller),online:navigator.onLine}))}catch(_){/* تخزين غير متاح: لا يمنع الإصلاح */}}
  function bootFresh(all){var bootGone=0,bootGo=function(){if(!bootGone++)location.reload()};setTimeout(bootGo,3000);try{Promise.all([self.caches?caches.keys().then(function(k){return Promise.all(k.filter(function(x){return /^jaliyat-v/.test(x)}).map(function(x){return caches.delete(x)}))}):0,all&&navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}):0]).then(bootGo,bootGo)}catch(_){bootGo()}}
@@ -360,7 +362,7 @@ function bootStep(){return typeof $D==="undefined"?"app.js":$D!==1?"app-more.js"
   if(document.getElementById("startup-asset-error"))return;
   if(early===true){if(typeof $D==="undefined"&&(bootTry()||navigator.serviceWorker&&navigator.serviceWorker.controller)){bootNote();bootAgain()}return}
   /* v687: الملفات كلها وصلت والمتوقف خادم البيانات: المسح والإعادة لا يفيدان */
-  if(typeof $D!=="undefined"&&$D===1&&typeof bootWait==="function"){bootWait();return}
+  if(!window.bootErr&&typeof $D!=="undefined"&&$D===1&&typeof bootWait==="function"){bootWait();return}
   if(bootHeal())return;
   showStartupAssetError("يتأخر فتح إنجاز على هذا الجهاز. اضغط «إعادة المحاولة» لفتحه من جديد، وتبقى جلسة الدخول كما هي. رمز التوقف: "+bootStep(),function(){bootFresh(true)});
   var t=setInterval(function(){if(!bootUp())return;clearInterval(t);bootTry("");var x=document.getElementById("startup-asset-error");if(x)x.remove()},500)}
@@ -416,7 +418,7 @@ function bootWait(retry){
   const again = retry || (() => location.reload());
   showStartupAssetError("خادم البيانات لا يرد على هذا الجهاز الآن. ملفات إنجاز سليمة وجلستك محفوظة، ويُفتح النظام وحده فور عودة الرد.", again);
   const box = document.getElementById("startup-asset-error"), line = document.createElement("small"); if (!box) return;
-  if (/iPhone|iPad|Macintosh/.test(navigator.userAgent)) { const tip = document.createElement("p"); tip.textContent = "إن طال الانتظار في سفاري: افتح قائمة الصفحة بجانب العنوان واختر «إظهار عنوان IP»، أو بدّل بين الواي فاي وبيانات الجوال."; box.append(tip); }
+  if (/iPhone|iPad|Macintosh/.test(navigator.userAgent)) { const tip = document.createElement("p"); tip.textContent = "إن طال الانتظار في سفاري: بدّل بين الواي فاي وبيانات الجوال."; box.append(tip); }
   line.style.direction = "rtl"; line.textContent = "جارٍ فحص الاتصال…"; box.append(line);
   (async () => { while (box.isConnected) {
     if (!splashOn()) { box.remove(); return; }
