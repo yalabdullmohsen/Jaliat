@@ -21,7 +21,7 @@ test("obligations_list بصلاحيات المستدعي، خمس قواعد، �
 });
 
 test("الوحدة add231 بالأغلفة، وبلا <style> حرفي، ومدخلان في القائمة ولوحة الأوامر", () => {
-  for (const f of ["render"]) assert.match(js, new RegExp(`const _${f}231 = ${f};\\s*\\n?${f} = function`), f);
+  assert.match(js, /pageOn\("myinbox", \{ draw:[^\n]*pageOn\("oblig", \{ draw:/, "سجل الصفحات");
   assert.match(js, /hookOn\("palAll", A0? => \{[\s\S]*?\}, "add231:_palAll231"/, "palAll عبر السجل (ARC-02)");
   assert.match(js, /hookOn\("afterRender:(chain|pre)", function\(v\)\{[\s\S]*?"add231:ar1(:pre)?"\)/, "afterRender عبر سجل hooks (ARC-02)");
   assert.doesNotMatch(js, /<style/i);

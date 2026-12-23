@@ -170,9 +170,7 @@ function vSla(){ slaLoad();
       <p class="s sla-cls">التصنيف الموحد للحالات في كل الشاشات: ${SLA_CLASSES.map(([k, l, c]) => `<span class="chip ${c}">${esc(l)}</span>`).join(" ")} — والإغلاق الإداري لا يعني اكتمال الإجراء.</p></section>
     <section class="panel sla-lg"><h4>سجل التعديلات</h4><p class="s">سجل إلحاقي: لا يُعدَّل ولا يُحذف، ويحفظ القيمة السابقة والجديدة وسبب التعديل ومن عدّل.</p>${slaLogHtml()}</section>
   </div>`; }
-const _render246 = render;
-render = function(){ if (S.view !== "sla") return _render246.apply(this, arguments);
-  $("#title").textContent = TITLES.sla; const aa = $("#add-act"); if (aa) aa.hidden = true; $("#view").innerHTML = vSla(); if (typeof afterRender === "function") afterRender("sla"); };
+pageOn("sla", { draw:() => vSla() });
 
 /* ---------- نموذج التعديل (المدير فقط؛ الخادم يرفض غيره) ---------- */
 /* دليل نقطة بدء «تأكيد التنفيذ» من الأنشطة المحمّلة: أنشطة مجدولة أطول من المدة نفسها، فالربط بانتهائها يؤخر أول متابعة إلى ما بعد نهايتها */

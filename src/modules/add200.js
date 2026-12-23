@@ -4,8 +4,7 @@
 const JL_FRI_VIEWS = new Set(["khatibs", "rewards", "fsched", "swaps", "sermrec"]);
 function jlFri(){ return typeof jlSec !== "function" || jlSec() === "com_m"; }
 function jlFriNav(){ if (jlFri()) return; JL_FRI_VIEWS.forEach(v => document.querySelectorAll(`[data-nav="${v}"]`).forEach(b => b.remove())); }
-const _render200 = render;
-render = function(){ if (!jlFri() && JL_FRI_VIEWS.has(S.view)) S.view = "home"; const r = _render200.apply(this, arguments); jlFriNav(); return r; };
+hookOn("render:pre", () => { if (!jlFri() && JL_FRI_VIEWS.has(S.view)) S.view = "home"; }, "add200:view"); hookOn("render:post", () => jlFriNav(), "add200:nav");
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender200) */
 hookOn("afterRender:chain", function(v){ jlFriNav(); }, "add200:ar1");
 const JL_FRI_RX = /خطب|خطيب|الجمعة|آيبان/;

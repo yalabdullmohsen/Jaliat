@@ -72,7 +72,7 @@ function boot(store){
     var LS = { get(k, d){ const v = localStorage.getItem("jal9:" + k); return v === null ? d : JSON.parse(v); }, set(k, v){ localStorage.setItem("jal9:" + k, JSON.stringify(v)); }, del(k){ localStorage.removeItem("jal9:" + k); } };
     var wsLS = { get(k, d){ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }, set(k, v){ localStorage.setItem(k, JSON.stringify(v)); } };
     var started = []; var start = async function(s){ S.me = { id: s.user.id, dept: s.dept || "com_m" }; started.push(s.user.id); };
-    var showLogin = function(){ S.me = null; }; var render = function(){};
+    var showLogin = function(){ S.me = null; }; var hookOn = function(){};
     ${code}`, ctx);
   const login = async (id, dept) => { await vm.runInContext("start", ctx)({ user: { id }, dept }); };
   const logout = () => { const ev = { target: { closest: s => s === "#logout" ? {} : null } }; listeners.filter(l => l[0] === "click").forEach(l => l[1](ev)); vm.runInContext("showLogin()", ctx); };

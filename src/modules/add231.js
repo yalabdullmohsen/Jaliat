@@ -245,10 +245,7 @@ function ibBadges(force){ if (!S.me) return; const now = Date.now(); if (!force 
   let n = 0; try { const L=ibPrivateNow(); n=L.pending.length+L.tasks.length; } catch (e) { n = 0; }
   ibBadge("myinbox", n, "بنود تنتظرك"); ibBadge("oblig", OB.list.filter(r => r.due && ibDays(TODAY, r.due) < 0).length, "التزامات متأخرة"); }
 
-const _render231 = render;
-render = function(){ if (S.view !== "myinbox" && S.view !== "oblig") return _render231.apply(this, arguments);
-  $("#title").textContent = TITLES[S.view]; const aa = $("#add-act"); if (aa) aa.hidden = true;
-  $("#view").innerHTML = S.view === "myinbox" ? vMyInbox() : vOblig(); if (typeof afterRender === "function") afterRender(S.view); };
+pageOn("myinbox", { draw:() => vMyInbox() }); pageOn("oblig", { draw:() => vOblig() });
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender231) */
 hookOn("afterRender:pre", function(v){ ibNav(); }, "add231:ar1:pre"), hookOn("afterRender:chain", function(v){ if (S.me && S.reqLoadedScope === reqAccountScope()) ibBadge("inbox", rq5Cnt("act"), "طلبات لم يُرد عليها"); if(S.me && S.reqLoadedScope===reqAccountScope())ibPrivateEnsure(); obEnsure(); ibBadges(); }, "add231:ar1");
 hookOn("palAll", A0 => { const A = A0.filter(x => !(x.g === "الصفحات" && ["صندوق عملي", "الالتزامات والاستحقاقات"].includes(x.t))); /* بدل المدخل التلقائي من القائمة: وصف وكلمات بحث */

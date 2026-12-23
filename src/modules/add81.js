@@ -213,20 +213,10 @@ document.addEventListener("change", async ev => {
 });
 
 /* ---------- التوجيه والقائمة والدخول ---------- */
-const _render81 = render;
-/* صفحات مساحة القسم: dept/freq هنا، والبقية في add82 (DP_OWN) أو من صفحات النظام نفسها مفصولةً بالبيانات */
+/* صفحات مساحة القسم: dept/freq هنا، وتقاريره في add82، والبقية من صفحات النظام نفسها مفصولةً بالبيانات */
 const DP_VIEWS = new Set(["dept", "freq", "odsave", "report", "stats", "notes", "mine", "changes", "staffday", "users", "backups", "audit"]);
-const DP_OWN = {};
-render = function(){
-  const only = document.body.classList.contains("dp-only");
-  if (only && !DP_VIEWS.has(S.view)) S.view = "dept";
-  if (only && DP_OWN[S.view]) { $("#title").textContent = TITLES[S.view] || ""; $("#add-act").hidden = true; $("#view").innerHTML = DP_OWN[S.view](); if (typeof afterRender === "function") afterRender(S.view); return; }
-  if (S.view === "dept" || S.view === "freq") {
-    $("#title").textContent = S.view === "dept" && DP.loaded && dpVisible().length === 1 ? dpShort(dpVisible()[0].code) : TITLES[S.view]; $("#add-act").hidden = true;
-    $("#view").innerHTML = S.view === "dept" ? vDept() : vFreq(); return;
-  }
-  _render81();
-};
+hookOn("render:pre", () => { if (dpOnly() && !DP_VIEWS.has(S.view)) S.view = "dept"; }, "add81:render");
+pageOn("dept", { draw:() => vDept(), after:false, title:() => DP.loaded && dpVisible().length === 1 ? dpShort(dpVisible()[0].code) : TITLES.dept }); pageOn("freq", { draw:() => vFreq(), after:false });
 /* أساسيات كل قسم بنفس أسماء وترتيب قائمة الجاليات: «التقارير والسجلات» ثم «الإدارة» (للمدير) */
 function dpBaseNav(){
   if (dpJL(dpMe()) || dpMe() === "all" || dpMe() === "ctl_com") return "";

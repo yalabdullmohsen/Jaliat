@@ -569,16 +569,22 @@ function go(v, opt){
   $("#side").classList.remove("open");
   render(); window.scrollTo(0,0);
 }
-function render(){
-  const v = S.view; const ready = S.got.size >= 7;
-  if (v === "users" && !S.admin) { S.view = "home"; return render(); }
+/* سجل الصفحات: pageOn("اسم", { draw, title, allow, ready, when, after }) بدل إعادة تعريف render في كل وحدة. الأحدث تسجيلًا يغلب، و«render:pre» قبل الرسم و«render:post» بعده */
+function pageOn(names, P){ const R = pageOn.r || (pageOn.r = Object.create(null)); for (const n of [].concat(names)) (R[n] || (R[n] = [])).unshift(P); }
+function pageFor(v){ return (pageOn.r?.[v] || []).find(P => (!P.when || P.when()) && (!P.ready || S.got.size >= 7)); }
+function render(){ hookRunRev("render:pre"); renderPage(); hookRun("render:post"); }
+function renderPage(){
+  let P = pageFor(S.view); if (P?.allow && !P.allow() || S.view === "users" && !S.admin) { S.view = "home"; P = null; try { history.replaceState(null, "", "#home"); } catch (e) { /* ميزة متصفح غير مدعومة: لا أثر على البيانات */ } }
+  const v = S.view, ready = S.got.size >= 7;
+  if (P) { $("#title").textContent = P.title ? P.title(v) : TITLES[v] || ""; $("#add-act").hidden = true; $("#view").innerHTML = P.draw(v); if (P.after !== false) afterRender(v); if (typeof P.after === "function") P.after(v); refocus(); return; }
   $("#title").innerHTML = esc(v === "comm" && S.comm ? S.comm : TITLES[v]) + (v === "home" ? `<span class="sub"><bdi>${esc(kwNow().toLocaleDateString("ar-EG-u-nu-latn",{weekday:"long"}))} ${fmt(TODAY)} م</bdi> <i aria-hidden="true">·</i> <bdi>${esc(hijri(kwNow()))}</bdi></span>` : "");
   if (!ready) { if (!$("#view").dataset.snap || v !== "home") $("#view").innerHTML = `<div class="loading">جارٍ تحميل بيانات القسم…</div>`; return; }
   delete $("#view").dataset.snap;
   const fn = {home:vHome, khatibs:vKhatibs, acts:vActs, comms:vComms, comm:vComm, cal:vCal, stats:vStats, mosques:vMosques, docs:vDocs, coords:vCoords, notes:vNotes, users:vUsers, audit:vAudit}[v] || vHome;
   $("#view").innerHTML = fn();
-  const fo = document.getElementById(S.focus); if (fo) { fo.focus(); try { fo.setSelectionRange(fo.value.length, fo.value.length); } catch (e) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ } }
+  refocus();
 }
+function refocus(){ const fo = document.getElementById(S.focus); if (fo) { fo.focus(); try { fo.setSelectionRange(fo.value.length, fo.value.length); } catch (e) { /* خانة بلا مؤشر: لا أثر على البيانات */ } } }
 
 var actRow;
 

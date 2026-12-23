@@ -31,8 +31,4 @@ TITLES.accts = "الحسابات";
 function ac350Nav(){ if (!ac350Mon()) return; const nav = $("#nav"); if (!nav || nav.querySelector('[data-nav="accts"]')) return; const h = nav.querySelector('button[data-nav="home"]'); if (!h) return;
   h.insertAdjacentHTML("afterend", `<button data-nav="accts"><svg><use href="#i-users"/></svg><span>الحسابات</span></button>`); }
 hookOn("afterRender:pre", function(){ ac350Nav(); }, "add350:nav");
-const _render350 = render;
-render = function(){ if (S.view !== "accts") return _render350.apply(this, arguments);
-  if (!ac350Mon()) { S.view = "home"; return _render350.apply(this, arguments); }
-  $("#title").textContent = TITLES.accts; $("#add-act").hidden = true; $("#view").innerHTML = ac350Body(true);
-  if (typeof afterRender === "function") afterRender("accts"); };
+pageOn("accts", { allow:() => ac350Mon(), draw:() => ac350Body(true) });

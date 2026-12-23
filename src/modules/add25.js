@@ -115,13 +115,7 @@ window.visualViewport?.addEventListener("resize", () => { if (S.view === "chat")
 window.addEventListener("resize", () => { if (S.view === "chat") chSize(); });
 
 /* the generic render() would rebuild the page on every live update، in the chat we update in place instead */
-const _render25 = render;
-render = function(){
-  if (S.view === "chat" && $("#ch-root") && S.got.size >= 7) { chList(); chatBadge(); if (S.chatPeer && $("#ch-th")) { $("#ch-head").innerHTML = chHead(); chThread(); } return; }
-  const r = _render25.apply(this, arguments);
-  if (S.view !== "chat") document.body.classList.remove("ch-mode", "ch-open");
-  return r;
-};
+hookOn("render:post", () => document.body.classList.remove("ch-mode", "ch-open"), "add25:render");
 function chMount(){ document.body.classList.add("ch-mode"); chList(); chMain(); chSize(); setTimeout(chSize, 60); }
 
 /* ---------- live ---------- */

@@ -122,12 +122,7 @@ document.addEventListener("input", ev => { const id = ev.target.id;
 document.addEventListener("change", ev => { if (ev.target.id === "kdbcomm") { KDB.comm = ev.target.value; render(); } });
 
 /* الصفحة والزر في القائمة تحت «جدول الجمعة» */
-const _render207 = render;
-render = function(){ if (S.view !== "khdb") return _render207.apply(this, arguments);
-  $("#title").textContent = TITLES.khdb; $("#add-act").hidden = true; $("#view").innerHTML = vKhdb(); if (typeof afterRender === "function") afterRender("khdb");
-  /* شريط تبويبات «خطب الجمعة» كما في بقية صفحات المجموعة */
-  const g = vgOf("khdb"), A = g ? vgAllowed(g) : []; if (A.length > 1 && !$("#view > .vg-bar")) { $("#view").insertAdjacentHTML("afterbegin", `<div class="vg-bar" role="tablist" aria-label="${esc(g.title)}">${A.map(([k, l]) => `<button type="button" role="tab" aria-selected="${k === "khdb"}" class="${k === "khdb" ? "on" : ""}" data-vgtab="${k}">${esc(l)}</button>`).join("")}</div>`); $("#title").textContent = g.title; }
-  if (S.focus === "kdbq") { const i = $("#kdbq"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } } };
+pageOn("khdb", { draw:() => vKhdb() });
 /* تبويب في مجموعة «خطب الجمعة» بعد «الخطباء»؛ زر القائمة يُضاف قبل ترتيب المجموعات حتى يُدمج معها */
 { const g = VGROUPS.find(x => x.title === "خطب الجمعة"); if (g && !g.tabs.some(t => t[0] === "khdb")) g.tabs.splice(1, 0, ["khdb", "قاعدة الخطباء"]); }
 function kdbNavBtn(){ const nav = $("#nav"); if (!nav || nav.querySelector('[data-nav="khdb"]')) return; const a = nav.querySelector('button[data-nav="khatibs"]'); if (!a) return;

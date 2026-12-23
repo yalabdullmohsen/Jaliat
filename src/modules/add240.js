@@ -238,7 +238,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
   obs.observe(document.body, { childList:true, subtree:true });
   /* الشاشات تُرسم عبر render() ثم يُفرض تخطيط فورًا (scrollTo في go)؛ نحسّن الجداول داخل render نفسها قبل أول تخطيط
      فلا يُعاد حساب جدول من 2000 صف مرتين. المراقب يبقى لما يُرسم خارجها (الدرج، التحميل اللاحق) */
-  if (typeof render === "function") { const _render240 = render; render = function(){ const r = _render240.apply(this, arguments); try { scanAll = true; flush(); } catch (e) { console.warn("tx240", e); } return r; }; }
+  hookOn("render:post", () => { scanAll = true; flush(); }, "add240:tables");
   narrowMQ.addEventListener?.("change", () => { document.querySelectorAll("table.tx").forEach(t => { const I = info.get(t); if (!I) return;
     if (narrowMQ.matches) refresh(t); else t.classList.remove("tx-cards"); }); obs.takeRecords(); });
   queue();

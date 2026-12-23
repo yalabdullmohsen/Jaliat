@@ -107,7 +107,7 @@ async function dpBkXlsxLegacy(id){
   dpBkEnsureSheet(XLSX, wb);
   XLSX.writeFile(wb, `نسخة-${dpShort(data?.dept)}-${String(data?.at || TODAY).slice(0, 10)}.xlsx`);
 }
-DP_OWN.report = dpReportView; DP_OWN.stats = dpStatsView; DP_OWN.backups = dpBackupsView;
+for (const [v, draw] of [["report", dpReportView], ["stats", dpStatsView], ["backups", dpBackupsView]]) pageOn(v, { when:dpOnly, draw });
 
 document.addEventListener("click", async ev => {
   const t = ev.target.closest("[data-dpxprint],[data-dpbknow],[data-dpbkx]"); if (!t) return;

@@ -43,11 +43,7 @@ if (typeof NAV339_TOP !== "undefined" && !NAV339_TOP.includes("sent")) NAV339_TO
 function sent346Nav(){ const nav = $("#nav"); if (!nav || nav.querySelector('[data-nav="sent"]')) return; const a = nav.querySelector('button[data-nav="portal"]'); if (!a) return;
   a.insertAdjacentHTML("afterend", `<button data-nav="sent"${a.hidden ? " hidden" : ""}><svg><use href="#i-badge"/></svg><span>المعاملات المؤكدة</span></button>`); }
 hookOn("afterRender:pre", function(){ sent346Nav(); }, "add346:nav");
-const _render346 = render;
-render = function(){ if (S.view !== "sent") return _render346.apply(this, arguments);
-  $("#title").textContent = TITLES.sent; $("#add-act").hidden = true;
-  const nM = (S.reqs || []).filter(r => SENT346_REQ(r) && SENT346_MINE(r)).length;
-  $("#view").innerHTML = `<div class="snt-top"><div class="seg rq346"><button type="button" data-snt="" class="${S.f.snt === "m" ? "" : "on"}">كل المؤكدة</button><button type="button" data-snt="m" class="${S.f.snt === "m" ? "on" : ""}">أكّدتها أنا <span class="num">${esc(nM)}</span></button></div><p class="s">معاملات أكّدها الموظفون وما زالت قيد العمل، وتخرج من هنا تلقائيًا عند إنجازها.</p></div>` + sent346Body();
-  if (typeof afterRender === "function") afterRender("sent"); };
+pageOn("sent", { draw:() => { const nM = (S.reqs || []).filter(r => SENT346_REQ(r) && SENT346_MINE(r)).length;
+  return `<div class="snt-top"><div class="seg rq346"><button type="button" data-snt="" class="${S.f.snt === "m" ? "" : "on"}">كل المؤكدة</button><button type="button" data-snt="m" class="${S.f.snt === "m" ? "on" : ""}">أكّدتها أنا <span class="num">${esc(nM)}</span></button></div><p class="s">معاملات أكّدها الموظفون وما زالت قيد العمل، وتخرج من هنا تلقائيًا عند إنجازها.</p></div>` + sent346Body(); } });
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-sent346open]"); if (!t) return; ev.preventDefault(); openLink("#req:" + t.dataset.sent346open); });
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-snt]"); if (!t) return; S.f.snt = t.dataset.snt; render(); });

@@ -101,7 +101,4 @@ actForm = function(id, preset){ _actForm219(id, preset); const e = id && S.byId?
   b.insertAdjacentHTML("afterbegin", `<div class="av-ex ${x ? "ok" : past ? "no" : ""}"><b>${esc(ACT_GRP[e.grp])} · ${esc(arStatus(e.st))}</b><span>${t}</span></div>`); };
 
 /* ---------- التحميل ---------- */
-const _render219 = render;
-render = function(){ const r = _render219.apply(this, arguments);
-  if (S.me && S.got && S.got.size >= 7 && !S.aexecBusy && Date.now() - S.aexecAt > (S.aexec ? 6e5 : 6e4)) { S.aexecAt = Date.now(); avExecLoad(); }
-  return r; };
+hookOn("render:post", () => { if (S.me && S.got && S.got.size >= 7 && !S.aexecBusy && Date.now() - S.aexecAt > (S.aexec ? 6e5 : 6e4)) { S.aexecAt = Date.now(); avExecLoad(); } }, "add219:exec");

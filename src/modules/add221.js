@@ -118,10 +118,7 @@ function txSelect(ref){ TX.sel = ref; TX.mob = "detail"; txPaint(); txTimeline(r
 let txQT = 0;
 const txRefilter = (wait) => { clearTimeout(txQT); txQT = setTimeout(() => { TX.more = 0; txLoad().then(() => { txPaint(); const f = $(".tx-f"); if (f) { const q = $("#txq"), had = document.activeElement === q, pos = q?.selectionStart; f.outerHTML = txFilters(); if (had) { const n = $("#txq"); n.focus(); n.setSelectionRange(pos, pos); } } }); }, wait || 0); };
 
-const _render221 = render;
-/* دُمج غلافا لوحة القيادة (add220) ومركز المعاملات (هذا) في موزّع واحد */
-render = function(){ const v = S.view, F = { exec:vExec, txc:vTx }[v]; if (!F) return _render221.apply(this, arguments);
-  $("#title").textContent = TITLES[v]; const aa = $("#add-act"); if (aa) aa.hidden = true; $("#view").innerHTML = F(); if (typeof afterRender === "function") afterRender(v); };
+pageOn("exec", { draw:() => vExec() }); pageOn("txc", { draw:() => vTx() });
 hookOn("palAll", A0 => { const A = A0; A.unshift({ g:"الصفحات", t:"مركز المعاملات", s:"كل كتاب وموافقة وطلب في مكان واحد", ic:"i-doc", run:() => go("txc"), txt:"مركز المعاملات معاملة معاملات كتاب كتب وثيقة موافقة طلب خط زمني متأخر ربط" }); return A; }, "add221:_palAll221");
 linkOn("tx", id => { if (S.view !== "txc") go("txc"); TX.sel = id; TX.mob = "detail"; txTimeline(TX.sel); return txPaint(); });
 /* زر القائمة الجانبية بعد «الطلبات» (يُعاد إدراجه بعد أي إعادة بناء للقائمة) */

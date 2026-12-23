@@ -131,10 +131,9 @@ if (typeof window !== "undefined" && typeof localStorage !== "undefined" && type
   const _show = showLogin; showLogin = function(msg){ try { LSP.onLogout(); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } return _show.apply(this, arguments); };
   document.addEventListener("click", ev => { if (ev.target.closest?.("#logout")) { try { LSP.onLogout(); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } } }, true);
   /* بعد الدخول: إعادة تطبيق إعدادات العرض الخاصة بهذا المستخدم (قُرئت قبل الدخول بقيم الجهاز) */
-  const _render = render; let applied = "";
-  render = function(){ const u = uid(); if (u && applied !== u) { applied = u;
-      try { const so = LS.get("sort", null); if (so && so.k) S.sort = so; document.getElementById("app")?.classList.toggle("mini", !!LS.get("mini", false)); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } }
-    return _render.apply(this, arguments); };
+  let applied = "";
+  hookOn("render:pre", () => { const u = uid(); if (u && applied !== u) { applied = u;
+      try { const so = LS.get("sort", null); if (so && so.k) S.sort = so; document.getElementById("app")?.classList.toggle("mini", !!LS.get("mini", false)); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } } }, "add248:prefs");
   /* v252: الترحيل — المفاتيح القديمة الحساسة، وتنظيف البحث الأخير، وردود البيانات في CacheStorage إن وُجدت من إصدار قديم */
   LSP.migrateNow = async () => { drop(LSP.migrate(L.keys()));
     for (const k of L.keys().filter(k => /^jl8:p:[^:]*:[^:]*:pal-recent$/.test(k))) { let a; try { a = JSON.parse(L.g(k)); } catch (_) { a = null; }

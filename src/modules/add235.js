@@ -283,16 +283,7 @@ function rbSaveNow(){
   const L = rbSaved().filter(x => x.name !== name); L.unshift(rbClean({ ...rbCfg(), name })); RB.name = name;
   toast(rbStore(L) ? "حُفظ التقرير (الإعدادات فقط) في هذا الجهاز" : "تعذّر الحفظ في هذا المتصفح"); render();
 }
-const _render235 = render;
-render = function(){
-  rbNav();
-  if (S.view !== "rbuild") return _render235.apply(this, arguments);
-  $("#title").textContent = "التقارير"; const aa = $("#add-act"); if (aa) aa.hidden = true;
-  $("#view").innerHTML = vRbuild();
-  const g = typeof vgOf === "function" && vgOf("rbuild"), A = g ? vgAllowed(g) : [];
-  if (A.length > 1) $("#view").insertAdjacentHTML("afterbegin", `<div class="vg-bar" role="tablist" aria-label="التقارير">${A.map(([k, l]) => `<button type="button" role="tab" aria-selected="${k === "rbuild"}" class="${k === "rbuild" ? "on" : ""}" data-vgtab="${k}">${esc(l)}</button>`).join("")}</div>`);
-  if (typeof afterRender === "function") afterRender("rbuild");
-};
+hookOn("render:pre", () => rbNav(), "add235:nav"); pageOn("rbuild", { title:() => "التقارير", draw:() => vRbuild() });
 /* زر في القائمة بجانب «الإحصائيات» (يُطوى في مجموعة «التقارير» وتظهر الصفحة تبويبًا فيها) */
 function rbNav(){ const nav = $("#nav"); if (!nav || nav.querySelector('[data-nav="rbuild"]')) return; const st = nav.querySelector('button[data-nav="stats"]'); if (!st) return;
   st.insertAdjacentHTML("afterend", `<button data-nav="rbuild">${icon("i-chart")}<span>منشئ التقارير</span></button>`); }

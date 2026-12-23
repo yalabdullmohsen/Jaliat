@@ -31,12 +31,10 @@ function vgNav(){ const nav = $("#nav"); if (!nav) return;
     if (vgOf(S.view) === g) main.setAttribute("aria-current", "page"); } }
 const _go98 = go;
 go = function(v, opt){ if (VG_HIDDEN[v]) v = VG_HIDDEN[v]; return _go98.call(this, v, opt); };
-const _render98 = render;
-render = function(){ if (VG_HIDDEN[S.view]) S.view = VG_HIDDEN[S.view];
-  const r = _render98.apply(this, arguments), g = vgOf(S.view); if (!g) return r; const A = vgAllowed(g); if (A.length < 2) return r;
-  const view = $("#view"); if (!view || view.querySelector(":scope > .vg-bar")) return r;
+hookOn("render:pre", () => { if (VG_HIDDEN[S.view]) S.view = VG_HIDDEN[S.view]; }, "add98:hidden");
+hookOn("render:post", () => { const g = vgOf(S.view), A = g ? vgAllowed(g) : [], view = $("#view"); if (A.length < 2 || !view || view.querySelector(":scope > .vg-bar")) return;
   view.insertAdjacentHTML("afterbegin", `<div class="vg-bar" role="tablist" aria-label="${esc(g.title)}">${A.map(([k, l]) => `<button type="button" role="tab" aria-selected="${k === S.view}" class="${k === S.view ? "on" : ""}" data-vgtab="${k}">${esc(l)}</button>`).join("")}</div>`);
-  const t = $("#title"); if (t && !t.querySelector(".sub")) t.textContent = g.title; return r; };
+  const t = $("#title"); if (t && !t.querySelector(".sub")) t.textContent = g.title; }, "add98:bar");
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-vgtab]"); if (!t) return; go(t.dataset.vgtab); });
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender98) */
 hookOn("afterRender:chain", function(v){ vgNav(); }, "add98:ar1");

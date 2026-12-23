@@ -13,10 +13,7 @@ function vAiHub(){
   const ctx = S.canWrite ? `<div class="panel aih-ctx"><div class="panel-h"><h3>في مكانها من المنصة</h3><span class="s">تحتاج كتابًا أو طلبًا أو نشاطًا مفتوحًا، فتظهر أزرارها هناك.</span></div><div class="panel-b"><div class="list">${AIHUB_CTX.map((c, i) => `<button type="button" class="li aih-go" data-aihgo="${i}"><span class="ic">${icon("i-spark", 15)}</span><span><span class="t">${esc(c.t)}</span><br><span class="s">${esc(c.x)}</span></span></button>`).join("")}</div></div></div>` : "";
   return `<div class="aih"><p class="aih-lead s">اقتراحات من المساعد الذكي تقرؤها وتعتمدها بنفسك، ولا يتغيّر شيء في المنصة تلقائيًا.</p>${aiBriefCard()}${qaBox()}${ctx}</div>`;
 }
-const _render173 = render;
-render = function(){ if (S.view !== "aihub") return _render173.apply(this, arguments);
-  if (!aihubAllowed()) { S.view = "home"; try { history.replaceState(null, "", "#home"); } catch (e) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ } return render(); }
-  $("#title").textContent = TITLES.aihub; $("#add-act").hidden = true; $("#view").innerHTML = vAiHub(); if (typeof afterRender === "function") afterRender("aihub"); };
+pageOn("aihub", { allow:() => aihubAllowed(), draw:() => vAiHub() });
 /* عنصر القائمة: بعد «الرئيسية» بأيقونة الشرارة، لمن له الصلاحية فقط */
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender173) */
 hookOn("afterRender:chain", function(v){ const nav = $("#nav"); if (!nav) return; const old = nav.querySelector('[data-nav="aihub"]');

@@ -61,9 +61,7 @@ function rdBriefBase(){
 TITLES.radar = "الرادار الإداري";
 var vRadar;
 
-const _render217 = render;
-render = function(){ if (S.view !== "radar") return _render217.apply(this, arguments);
-  $("#title").textContent = TITLES.radar; const aa = $("#add-act"); if (aa) aa.hidden = true; $("#view").innerHTML = vRadar(); if (typeof afterRender === "function") afterRender("radar"); };
+pageOn("radar", { draw:() => vRadar() });
 /* دُمجت أغلفة البطاقات الثلاثة (add95 وadd120 وهذه) في دالة واحدة بالترتيب نفسه */
 vHome = function(){ return rdBrief() + aiBriefCard() + wqSyncCard() + _vHome95(); };
 hookOn("palAll", A0 => { const A = A0; A.unshift({ g:"الصفحات", t:"الرادار الإداري", s:"حالات تحتاج تدخلًا", ic:"i-list", run:() => go("radar"), txt:"رادار الرادار حالات متأخر حرج تدخل احاطة إحاطة" }); return A; }, "add217:_palAll217");

@@ -296,12 +296,8 @@ async function dhRwReturn(kind, month){ const scope=aprScope();await aprLoad(tru
   if (error) return toast(dhMsg(error, "تعذّر تسجيل الإجراء")); toast(ret ? "أُعيد الكشف للموظف" : "سُجّل رفض الاعتماد"); await dhLoadDash(true); if (S.view === "depthead") render(); }
 
 /* ---------- الربط بالواجهة ---------- */
-const _render281 = render;
-render = function(){ if (S.view !== "depthead" && S.view !== "deptperm") return _render281.apply(this, arguments);
-  $("#title").textContent = TITLES[S.view]; const aa = $("#add-act"); if (aa) aa.hidden = true;
-  $("#view").innerHTML = S.view === "depthead" ? vDeptHead() : vDeptPerm(); // xss-allow: القالبان يهرّبان كل قيمة بـ esc
-  if (S.view === "deptperm" && DH.tab === "log" && DH.sp && !DH.log) dhLoadLog().then(() => { if (S.view === "deptperm" && DH.tab === "log") render(); });
-  if (typeof afterRender === "function") afterRender(S.view); };
+pageOn("depthead", { draw:() => vDeptHead() });
+pageOn("deptperm", { draw:() => vDeptPerm(), after:() => { if (DH.tab === "log" && DH.sp && !DH.log) dhLoadLog().then(() => { if (S.view === "deptperm" && DH.tab === "log") render(); }); } });
 /* ARC-02: سجل hooks بدل غلاف على afterRender */
 hookOn("afterRender", v => {
   if (!DH.asked && S.me?.role === "admin") { DH.asked = true; dhCap().catch(e => logErr("dh:cap", e)); }

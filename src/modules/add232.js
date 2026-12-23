@@ -254,14 +254,8 @@ function simBlock(kind, id){ const L = kind === "act" ? simActs(id) : simWq(id);
 const simBtn = (kind, id) => `<div class="sim-wrap"><button type="button" class="btn btn-ghost" data-sim="${esc(kind)}" data-simid="${esc(id)}">${icon("i-list", 15)} حالات مشابهة</button></div>`;
 
 /* ---------- الأغلفة على الدوال الموجودة ---------- */
-const _render232 = render;
-render = function(){ if (S.view !== "p360" && S.view !== "kb") return _render232.apply(this, arguments);
-  if (!(S.got && S.got.size >= 7)) return _render232.apply(this, arguments);
-  const ent = S.view === "p360" ? p3Ent(P3.kind, P3.id) : null;
-  $("#title").textContent = S.view === "kb" ? TITLES.kb : ent ? (innerWidth < 640 ? ent.name : `${TITLES.p360}: ${ent.name}`) : TITLES.p360;
-  const aa = $("#add-act"); if (aa) aa.hidden = true;
-  $("#view").innerHTML = S.view === "kb" ? vKb() : vP360(); if (typeof afterRender === "function") afterRender(S.view);
-  const fo = S.focus === "kbq" && $("#kbq"); if (fo) { fo.focus(); fo.setSelectionRange(fo.value.length, fo.value.length); } };
+pageOn("kb", { ready:true, draw:() => vKb() });
+pageOn("p360", { ready:true, draw:() => vP360(), title:() => { const ent = p3Ent(P3.kind, P3.id); return ent ? (innerWidth < 640 ? ent.name : `${TITLES.p360}: ${ent.name}`) : TITLES.p360; } });
 const _vComm232 = vComm;
 vComm = function(){ const h = _vComm232.apply(this, arguments); return S.comm && (S.comms || []).some(c => c.name === S.comm) ? `<div class="p3-entry">${p3Btn("comm", S.comm, "الملف الشامل للجالية", "btn-primary")}</div>` + h : h; };
 const _listForm232 = listForm;
