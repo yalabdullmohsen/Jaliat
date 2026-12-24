@@ -17,5 +17,4 @@ document.addEventListener("click", async ev => { const b = ev.target.closest && 
 function fxPruneComm(sel){ const el = $(sel); if (!el) return; const pend = new Set((S.comms || []).filter(c => c.pending).map(c => c.name));
   [...el.options].forEach(o => { if (o.value && pend.has(o.value) && o.value !== el.value) o.remove(); }); }
 hookOn("actForm", r => { fxPruneComm("#f-comm"); return r; }, "add325:actForm");
-const _listForm325 = listForm;
-listForm = function(){ const r = _listForm325.apply(this, arguments); fxPruneComm("#l-comm"); return r; };
+hookOn("listForm:done", () => fxPruneComm("#l-comm"), "add325:listForm");

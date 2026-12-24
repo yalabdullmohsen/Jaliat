@@ -31,7 +31,7 @@ test("v312: اللوحة لا تعرض مسارات ولا نصوص كتب ول�
   const s = SRC("add312.js");
   assert.match(s, /sb\.rpc\("wq_sync_health", \{ p_dept:null \}\)/);
   assert.match(s, /\["PGRST202", "42883", "42501"\]\.includes\(error\.code\)[^\n]*WQS\.off = true/);
-  const panel = s.slice(s.indexOf("function wqsPanel"), s.indexOf("const _vWatheqa312"));
+  const panel = s.slice(s.indexOf("function wqsPanel"), s.indexOf('hookOn("vWatheqa"'));
   assert.doesNotMatch(panel, /\.path|att_meta|\.body|\.subj|error\.message|last_error/);
   assert.match(s, /sb\.rpc\("wq_review_release", \{ p_hold:\+b\.dataset\.wqshold, p_apply:apply \}\)/);
   assert.match(s, /const boss = c\.quar != null/, "أزرار القرار للمالك ورئيس القسم فقط");

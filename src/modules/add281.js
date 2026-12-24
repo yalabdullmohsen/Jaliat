@@ -47,8 +47,7 @@ function hfHtml(){ if (!S.me) return "";
     <div class="hf-now panel"><div class="hf-nh"><h3>يحتاج تدخلي الآن</h3>${d.total > d.top.length ? `<button type="button" class="btn btn-ghost sm" data-hfall>عرض الكل (${d.total})</button>` : ""}</div>
       ${d.top.length ? `<ul class="hf-l">${d.top.map(hfRow).join("")}</ul>` : `<div class="empty"><b>لا شيء ينتظرك</b>أنجزت كل ما عليك. المواعيد القادمة في الأيام السبعة أدناه.</div>`}</div>
   </section>`; }
-const _vHome281 = vHome;
-vHome = function(){ const h = _vHome281.apply(this, arguments); let top = ""; try { top = hfHtml(); } catch (e) { logErr("hf281", e); } return top + h; };
+hookOn("vHome", h => hfHtml() + h, "add281:vHome");
 
 function hfSum(key, el){ const t = s => (el.querySelector(s)?.textContent || "").replace(/\s+/g, " ").trim();
   if (key === "mine") return t(".ws-sum"); if (key === "brief") return t(".rd-sum");

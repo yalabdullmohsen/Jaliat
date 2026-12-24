@@ -60,8 +60,7 @@ hookOn("vStatsAll", h => { const E = S.E;
 
 /* 3) الربط: المسجد ← أنشطته وجالياته وخطباؤه وتصاريحه وتعارضاته؛ المحاضر ← أنشطته وتصاريحه؛ النشاط ← مسجده ومحاضره وجاليته وتعارضاته */
 const actLk = e => lkRow("i-cal", `${e.title || e.type || "نشاط"} · ${e.comm || "بلا جالية"}`, [e.lect, e.time, e.st].filter(Boolean).join(" · "), `act:${e.id}`, e.cf.length ? `<span class="chip bad">تعارض</span>` : "");
-const _listForm96 = listForm;
-listForm = function(kind, key){ _listForm96(kind, key); if (kind !== "mos" || key === undefined) return; const m = mosBy[key]; if (!m) return;
+hookOn("listForm:done", (kind, key) => { if (kind !== "mos" || key === undefined) return; const m = mosBy[key]; if (!m) return;
   const L = S.E.filter(e => e.mosque === key), nm = nkey(m.name);
   const kh = [...S.khatibs.entries()].filter(([, k]) => nkey(k.mosque || "").includes(nm));
   const pm = (S.permits || []).filter(p => pStatus(p)[0] === "ساري" && (L.some(e => e.id === p.act_id) || nkey(p.data?.mosque || "").includes(nm)));
@@ -70,7 +69,7 @@ listForm = function(kind, key){ _listForm96(kind, key); if (kind !== "mos" || ke
     + lkPanel("أنشطة هذا المسجد", L.sort((a, b) => (RUN(b) - RUN(a))).slice(0, 15).map(actLk))
     + lkPanel("الجاليات فيه", [...new Set(L.map(e => e.comm).filter(Boolean))].map(c => `<button type="button" class="lk-i" data-comm="${esc(c)}"><svg><use href="#i-users"/></svg><span class="lk-t"><b>${esc(c)}</b></span></button>`))
     + lkPanel("تصاريح سارية", pm.slice(0, 8).map(pmRow)) + (cf.length ? lkPanel("أنشطة متعارضة", cf.map(actLk)) : "");
-  $("#drawer .drawer-b")?.insertAdjacentHTML("beforeend", html); };
+  $("#drawer .drawer-b")?.insertAdjacentHTML("beforeend", html); }, "add96:listForm");
 function lectForm(name){ const k = nkey(name), L = S.E.filter(e => e.names.some(n => nkey(n) === k));
   const pm = (S.permits || []).filter(p => nkey(p.data?.sheikh || "") === k).sort((a, b) => String(b.issued_at || "").localeCompare(String(a.issued_at || "")));
   S.form = { kind:"lect" };

@@ -101,9 +101,8 @@ if (typeof window !== "undefined") {
       <div class="wqs-g"><b>طلبات المزامنة خلال 24 ساعة</b>${pairs(c.req24)}</div>
       ${wqsHoldsHTML(c)}</div></details>`; }
 
-  const _vWatheqa312 = vWatheqa;
-  vWatheqa = function(){ const h = _vWatheqa312(), p = wqsPanel(); if (!p) return h; const i = h.indexOf('<details class="panel wqx-mon"');
-    return i < 0 ? p + h : h.slice(0, i) + p + h.slice(i); };
+  hookOn("vWatheqa", h => { const p = wqsPanel(); if (!p) return h; const i = h.indexOf('<details class="panel wqx-mon"');
+    return i < 0 ? p + h : h.slice(0, i) + p + h.slice(i); }, "add312:vWatheqa");
 
   document.addEventListener("click", async ev => { const b = ev.target.closest("[data-wqshold]"); if (!b) return; ev.preventDefault();
     const apply = b.dataset.ok === "1";

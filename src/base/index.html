@@ -562,12 +562,14 @@ const conflicts = () => S.E.filter(e => e.cf.length);
 /* ---------------- views ---------------- */
 const TITLES = {home:"الرئيسية", khatibs:"خطباء الجاليات", acts:"الأنشطة", comms:"الجاليات", comm:"الجالية", cal:"التقويم", stats:"الإحصائيات",
   mosques:"المساجد", docs:"الوثائق", coords:"المنسقون", notes:"الملاحظات", users:"المستخدمون والصلاحيات", audit:"سجل التعديلات"};
+/* التنقل: go:to يحوّل الاسم (صفحة محذوفة أو مدموجة) أو يوقفه بقيمة فارغة، ثم go:pre قبل الرسم وgo:done بعده */
 function go(v, opt){
-  S.view = v; if (opt) Object.assign(S.f, opt);
+  hookRun("go:start"); v = hookPipe("go:to", x => x, v); if (!v) return;
+  hookRun("go:pre", v); S.view = v; if (opt) Object.assign(S.f, opt);
   document.querySelectorAll("#nav button,#tabbar button[data-nav]").forEach(b => b.setAttribute("aria-current", b.dataset.nav === (v === "comm" ? "comms" : v) ? "page" : "false"));
   try { history.replaceState(null, "", "#" + v); } catch (e) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ }
   $("#side").classList.remove("open");
-  render(); window.scrollTo(0,0);
+  render(); window.scrollTo(0,0); hookRun("go:done");
 }
 /* سجل الصفحات: pageOn("اسم", { draw, title, allow, ready, when, after }) بدل إعادة تعريف render في كل وحدة. الأحدث تسجيلًا يغلب، و«render:pre» قبل الرسم و«render:post» بعده */
 function pageOn(names, P){ const R = pageOn.r || (pageOn.r = Object.create(null)); for (const n of [].concat(names)) (R[n] || (R[n] = [])).unshift(P); }

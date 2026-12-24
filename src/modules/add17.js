@@ -73,7 +73,7 @@ function wqWho2(w){ const d = docBy[w.no] || (w.refs || []).map(r => docBy[r]).f
   for (const c of S.coords) { if ((comm && c.comm === comm) || (lang.length > 3 && norm((c.lang || "") + " " + (c.comm || "")).includes(norm(lang)))) out.push(c.name, c.comm || ""); }
   return out; }
 function wqKey(w){ let k = _wqK.get(w); if (!k) { k = nkey([w.no, w.subj, w.sender, w.to_whom, w.body, ...wqWho2(w)].join(" ")); _wqK.set(w, k); } return k; }
-function vWatheqa(){ return hookPipe("vWatheqa", vWatheqa0); }
+function vWatheqa(){ return hookPipe("vWatheqa", () => wqkTab(() => hookPipe("vWatheqa:list", vWatheqa0))); }
 function vWatheqa0(){
   const reply = wqIndex(), q = nkey(S.f.wqq || ""), tab = S.f.wqt || "all", jal = true;   /* v387 (طلب يوسف 16/12/2026): الكتب الإدارية لا تُعرض، كتب الجاليات فقط */
   const base = S.wq.filter(w => !jal || wqIsJal(w));
@@ -110,7 +110,8 @@ function permitListRow(p, action = ""){
   const details = [d.mosque, d.date ? fmt(d.date) : "", d.time].filter(Boolean).join(" · ");
   return `<article class="wq-i permit-list-row"><bdi dir="ltr" class="num wq-no">${esc(p.no)}</bdi><span class="wq-t"><b>${esc(d.sheikh || "—")}</b>${details ? `<span class="s">${esc(details)}</span>` : ""}</span><span class="wq-m"><span class="chip ${esc(tone)}">${esc(arStatus(status))}</span><span class="s">حتى ${fmt(p.until)}</span>${p.issued_at ? `<span class="s pl-by">${pname(p.issued_by) ? `أصدره ${esc(pname(p.issued_by))}` : "أُصدر"}<br>${esc(fmtTime(p.issued_at))}</span>` : ""}</span><div class="permit-list-actions">${permitOpenButton(p)}${action}</div></article>`;
 }
-function vPermits(){
+function vPermits(){ return hookPipe("vPermits", () => axPermitsView(() => hookPipe("vPermits:list", vPermits0))); }
+function vPermits0(){
   const q = nkey(S.f.pq || ""); const L = S.permits.filter(p => !q || qhas([p.no, p.data?.sheikh, p.data?.mosque, p.data?.topic].join(" "), q));
   return `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input class="f" id="pq" data-fk="pq" placeholder="ابحث برقم التصريح أو المحاضر أو المسجد…" value="${esc(S.f.pq || "")}"></div>
     ${canPermit() ? `<button class="btn btn-primary" type="button" data-pnew>${icon("i-plus")} إصدار تصريح</button>${S.admin ? `<button class="btn" type="button" data-pgnew>تفويض موظف بتصريح</button><button class="btn btn-ghost" type="button" data-passets>التوقيع والختم</button>` : ""}` : ""}<span class="count">${S.permits.filter(p => pStatus(p)[0] === "ساري").length} ساري · ${S.permits.length} إجمالي</span></div>
@@ -137,7 +138,6 @@ function permitForm0(preset, grant){
     <span class="hint">يُولَّد رقم التصريح ورمز التحقق تلقائيًا. الباركود يفتح صفحة تحقق رسمية تبيّن للإمام صلاحية التصريح الآن.</span>`,
     `<button class="btn btn-primary" data-pissue>إصدار التصريح</button><button class="btn btn-ghost" data-close>إلغاء</button>`);
 }
-var permitIssue;
 /* صلاحية إصدار التصريح: رئيس القسم ومدير النظام ومن مُنح الصلاحية (profiles.can_permit) دون تفويض لكل تصريح */
 const canPermit = () => !!(S.admin || S.me?.can_permit);
 /* عنوان الدرس: يُستبعد ما ليس عنوانًا (موضوع الكتاب أو نوع النشاط) ويُكتب «درس ديني» عند غياب العنوان */
@@ -208,11 +208,9 @@ hookOn("actForm", (_r, id, preset) => { const e = id && S.byId.get(id); if (!e |
   $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost" type="button" data-pfrom="${esc(id)}" data-pd="${esc(JSON.stringify({ sheikh:(e.lect || "").split(" / ")[0], mosque:`${e.mosName}${e.area ? "، " + e.area : ""}`, topic:e.title || "", date:nextD, t_from:hhmm(sl[0]), t_to:hhmm(sl[1]), act_id:id }))}">تصريح</button>`); }, "add17:actForm");
 linkOn("permit", id => { if (S.view !== "permits") go("permits"); return permitView(id); });
 linkOn("wq", id => { if (S.view !== "watheqa") go("watheqa"); return wqForm(id); });
-const _answer17 = answer;
-answer = function(q){ const m = String(q).match(/\d{4}\s*-\s*\d{4}/); if (m) { const no = m[0].replace(/\s/g, ""); const L = S.wq.filter(w => w.no === no || (w.refs || []).includes(no)); const d = docBy[no];
+hookOn("answer", q => { const m = String(q).match(/\d{4}\s*-\s*\d{4}/); if (m) { const no = m[0].replace(/\s/g, ""); const L = S.wq.filter(w => w.no === no || (w.refs || []).includes(no)); const d = docBy[no];
     if (L.length || d) return { title:`الكتاب ${no}`, items:[...(d ? [{ t:`مسجّل في النظام: ${d.subj || ""}`, s:`${d.comm || ""} · من ${fmt(d.start)} إلى ${fmt(d.end)} · ${arCount(S.E.filter(e => e.doc === no).length, "نشاط")}`, open:`doc:${no}` }] : []), ...L.map(w => ({ t:`وثيقة: ${w.subj}`, s:`${fmt(wqDate(w))} · ${w.sender || ""}${w.approval ? " · لا مانع ✓" : ""}`, open:`wq:${w.id}` }))], extra:"" }; }
-  if (/وثيقه|وثيقة|كتب|كتاب/.test(norm(q)) && /موافق|مانع|جديد/.test(norm(q))) { const L = S.wq.filter(w => w.approval && !docBy[w.no] && !(w.refs || []).some(r => docBy[r])); return { title:`موافقات في وثيقة غير مسجلة بالنظام (${L.length})`, items:L.map(w => ({ t:`${w.no}، ${w.subj}`, s:fmt(wqDate(w)), open:`wq:${w.id}` })), extra:"افتح أي كتاب واضغط «تسجيل الموافقة في النظام»." }; }
-  return _answer17(q); };
+  if (/وثيقه|وثيقة|كتب|كتاب/.test(norm(q)) && /موافق|مانع|جديد/.test(norm(q))) { const L = S.wq.filter(w => w.approval && !docBy[w.no] && !(w.refs || []).some(r => docBy[r])); return { title:`موافقات في وثيقة غير مسجلة بالنظام (${L.length})`, items:L.map(w => ({ t:`${w.no}، ${w.subj}`, s:fmt(wqDate(w)), open:`wq:${w.id}` })), extra:"افتح أي كتاب واضغط «تسجيل الموافقة في النظام»." }; } }, "add17:answer");
 SUGG.splice(4, 0, ["موافقات وثيقة الجديدة", "i-doc", "موافقات وثيقة جديدة"]);
 hookOn("priorities", P0 => { const P = P0; const n = S.wq.filter(w => w.approval && !docBy[w.no] && !(w.refs || []).some(r => docBy[r])).length; if (n) P.push({ w:78, k:"gold", t:`${arCount(n, "موافقة")} في وثيقة غير مسجّلة في النظام`, s:"سجّلها بضغطة لتظهر الأنشطة ومواعيد انتهائها", act:{ go:"watheqa", l:"وثيقة" } }); return P.sort((a, b) => b.w - a.w); }, "add17:_prio17");
 hookOn("palAll", A0 => { const A = A0; if (canPermit()) A.unshift({ g:"إجراءات", t:"إصدار تصريح نشاط (باركود)", s:"", ic:"i-badge", run:() => permitForm(), txt:"تصريح باركود درس محاضر" });

@@ -20,14 +20,12 @@ hookOn("actForm", (r, id) => {
 /* الحقول المطلوبة بأسمائها كما يراها المستخدم */
 const PI_REQ = [["p-sheikh", "اسم المحاضر"], ["p-mosque", "المسجد"], ["p-date", "تاريخ الدرس"]];
 const piMissing = () => PI_REQ.filter(([id]) => $("#" + id) && !$("#" + id).value.trim());
-const _permitIssue91 = permitIssue;
-permitIssue = async function(){
+hookOn("permitIssue:guard", () => {
   const miss = piMissing(); document.querySelectorAll("#drawer .pi-err").forEach(x => x.classList.remove("pi-err"));
   if (miss.length) { miss.forEach(([id]) => $("#" + id)?.closest(".fld")?.classList.add("pi-err")); $("#" + miss[0][0])?.focus();
     if (!window.PBULK) toast("ناقص: " + miss.map(x => x[1]).join("، ") + ". اكتبه ثم اضغط «إصدار التصريح»"); return null; }
   /* حارس التدقيق (add66) كان يعرض أول خطأ فقط مع «(+n)»: هنا تُعرض كلها */
-  const G = !window.PBULK && typeof pGate === "function" ? pGate() : []; if (G.length > 1) return toast("دقّق قبل الإصدار: " + G.join("؛ "));
-  return _permitIssue91.apply(this, arguments); };
+  const G = !window.PBULK && typeof pGate === "function" ? pGate() : []; if (G.length > 1) { toast("دقّق قبل الإصدار: " + G.join("؛ ")); return null; } }, "add91:missing");
 
 /* v692: التصريح يُراجع في بطاقة واحدة، والحقول مطوية تحت «تعديل البيانات»: تُفتح وحدها إن نقص شيء أو خالف. وما يمنع الإصدار يُكتب بسببه ويُوقف الزر */
 function piPreview(){ const b = $("#drawer .drawer-b"); if (!b || S.form?.kind !== "permit" || S.form.edit) return; const v = id => $("#" + id)?.value.trim() || "", F = S.form, days = pdGet(), rep = v("p-rep") || "weekly", bk = F.book, co = coFor(S.byId.get(F.act)?.comm || $("#p-lang")?.value || "").find(c => c.role === "منسق")?.name || "";
@@ -42,12 +40,11 @@ document.addEventListener("input", ev => { if (ev.target.closest("#drawer") && S
 document.addEventListener("change", ev => { if (ev.target.closest("#drawer") && S.form?.kind === "permit") piPreview(); });
 
 /* ===== الإصدار الجماعي: زر «إصدار الكل» لكل منسق في «تحتاج تصريح» ← معاينة بقائمة قابلة للتحديد ← إصدار ← تحديدها للإرسال PDF ===== */
-const _vPermits91 = vPermits;
-vPermits = function(){ const h = _vPermits91(); if (!canPermit() || (S.f.ptab && S.f.ptab !== "need")) return h;
+hookOn("vPermits:list", h => { if (!canPermit() || (S.f.ptab && S.f.ptab !== "need")) return h;
   /* كل مجموعة منسق: زر بعدد أنشطتها (من أزرار data-pact داخلها) */
   return h.replace(/<section class="pt-g([^"]*)">([\s\S]*?)<\/section>/g, (m, cls, inner) => { const ids = [...inner.matchAll(/data-pact="([^"]+)"/g)].map(x => x[1]);
     if (ids.length < 2) return m;
-    return `<section class="pt-g${cls}">` + inner.replace(/(<\/header>)/, `<button type="button" class="btn btn-primary pi-all" data-pbulk="${esc(ids.join(","))}">إصدار الكل (${ids.length})</button>$1`) + `</section>`; }); };
+    return `<section class="pt-g${cls}">` + inner.replace(/(<\/header>)/, `<button type="button" class="btn btn-primary pi-all" data-pbulk="${esc(ids.join(","))}">إصدار الكل (${ids.length})</button>$1`) + `</section>`; }); }, "add91:vPermits");
 function piBulkPreview(ids){ const L = ids.map(id => S.byId.get(id)).filter(Boolean); if (!L.length) return;
   openDrawer(`إصدار ${arCount(L.length, "تصريح", { acc:1 })} دفعة واحدة`, `<div class="check"><b>راجع القائمة ثم اضغط «إصدار المحدد»</b><span>كل تصريح يتعبّأ من موافقته كما في الإصدار الفردي، وتُحدَّد بعدها لإرسالها PDF بضغطة.</span></div>
     <div class="pi-bl">${L.map(e => `<label class="pi-br"><input type="checkbox" value="${esc(e.id)}" checked><span><b>${esc(e.lect || "—")}</b><span class="s">${esc([e.mosName, e.area || e.gov].filter(Boolean).join("، "))} · ${esc([daysText(e) !== "—" && daysText(e), e.time].filter(Boolean).join(" · "))}</span></span></label>`).join("")}</div>`,

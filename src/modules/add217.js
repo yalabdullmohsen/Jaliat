@@ -63,7 +63,7 @@ var vRadar;
 
 pageOn("radar", { draw:() => vRadar() });
 /* دُمجت أغلفة البطاقات الثلاثة (add95 وadd120 وهذه) في دالة واحدة بالترتيب نفسه */
-vHome = function(){ return rdBrief() + aiBriefCard() + wqSyncCard() + _vHome95(); };
+hookOn("vHome", h => rdBrief() + aiBriefCard() + wqSyncCard() + h, "add217:vHome");
 hookOn("palAll", A0 => { const A = A0; A.unshift({ g:"الصفحات", t:"الرادار الإداري", s:"حالات تحتاج تدخلًا", ic:"i-list", run:() => go("radar"), txt:"رادار الرادار حالات متأخر حرج تدخل احاطة إحاطة" }); return A; }, "add217:_palAll217");
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-rdgo],[data-rdp],[data-rdref],[data-rdbk]"); if (!t) return; ev.preventDefault();
   if (t.dataset.rdgo !== undefined) return rdOpen(RD.list.find(r => rdKey(r) === t.dataset.rdgo));

@@ -8,7 +8,8 @@ const SUGG = [
   ["أنسب يوم لنشاط جديد", "i-chart", "أنسب يوم"], ["حجوزات القاعات", "i-hall", "حجوزات القاعات"], ["مهامي", "i-list", "مهامي"],
   ["طلبات المنسقين", "i-req", "الطلبات الجديدة"], ["ملخص الأسبوع", "i-chart", "ملخص الأسبوع"], ["مساجد بلا خطيب احتياط", "i-mic", "بلا احتياط"],
   ["أكثر المحاضرين نشاطًا", "i-users", "المحاضرين"], ["بيانات ناقصة", "i-note", "بيانات ناقصة"]];
-function answer(q){
+function answer(q){ return hookFirst("answer", q) ?? answer0(q); }
+function answer0(q){
   const n = norm(q), has = (...w) => w.some(x => n.includes(norm(x)));
   const R = (title, items, extra) => ({ title, items:items || [], extra:extra || "" });
   if (has("اولويات", "أولويات", "ماذا افعل", "شو اسوي")) return R("أولويات اليوم", priorities().map(p => ({ t:p.t, s:p.s, go:p.act.go, open:p.act.open })));

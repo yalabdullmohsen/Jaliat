@@ -19,10 +19,8 @@ function personActsBase(o){
 }
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-pacts]"); if (!t) return; const a = (S.pacc || []).find(x => x.id === t.dataset.pacts); if (a) personActs(a); });
 /* ملف المنسق (صفحة المنسقين): الزر نفسه أعلى ملفه */
-const _listForm92 = listForm;
-listForm = function(kind, key){ const r = _listForm92.apply(this, arguments);
-  if (kind === "co" && S.form?.kind === "list") { const c = (S.coords || [])[+key]; if (c) $("#drawer .drawer-b")?.insertAdjacentHTML("afterbegin", `<button type="button" class="btn btn-ghost pa-open" data-paco="${esc(String(key))}">نشاطاته</button>`); }
-  return r; };
+hookOn("listForm:done", (kind, key) => {
+  if (kind === "co" && S.form?.kind === "list") { const c = (S.coords || [])[+key]; if (c) $("#drawer .drawer-b")?.insertAdjacentHTML("afterbegin", `<button type="button" class="btn btn-ghost pa-open" data-paco="${esc(String(key))}">نشاطاته</button>`); } }, "add92:listForm");
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-paco]"); if (!t) return; const c = (S.coords || [])[+t.dataset.paco]; if (!c) return;
   personActs({ name:c.name, comm:c.comm, role:/^نائب/.test(c.role || "") ? "نائب" : "منسق" }); });
 

@@ -14,9 +14,9 @@ const rqRestL = r => { const L = lt339Data(r), R = rqRest(r); return lt339For(r,
     L.map((x, i) => `<button type="button" class="btn btn-primary" data-rrcp="${esc(id + "|" + i)}">${esc("نسخ كتاب للباقي" + (L.length > 1 ? "، " + x.g : ""))}</button>`).join("") + `</div>`); }, "add365"); }
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-rrcp]"); if (!t) return; const [id, i] = t.dataset.rrcp.split("|"), x = rqRestL(S.reqs.find(r => r.id === id))[+i]; if (x) lt339Copy(x.html, lt339Plain(x.html)); });
 /* س23: رقم الكتاب الرسمي إلزامي عند إضافة منسق أو تغيير اسمه أو جاليته أو صفته */
-{ const _l = listForm; listForm = function(kind, key){ _l(kind, key); if (kind !== "co" || !$("#l-name") || $("#l-doc")) return; const it = S.form.i >= 0 ? S.coords[S.form.i] : {};
-    $("#l-status")?.closest(".fld")?.insertAdjacentHTML("afterend", fld("l-doc", "رقم كتاب التعيين أو التغيير", `<input class="f" id="l-doc" dir="ltr" value="${esc(it.doc || "")}"${S.admin ? "" : " disabled"}><span class="hint">إلزامي عند إضافة منسق أو تغيير اسمه أو جاليته أو صفته</span>`)); };
-  const _s = saveList; saveList = async function(){ if (S.form?.conf?.ref !== "coords") return _s(); const i = S.form.i, o = i >= 0 ? S.coords[i] : {}, v = k => ($("#l-" + k)?.value || "").trim(), doc = v("doc");
+hookOn("listForm:done", kind => { if (kind !== "co" || !$("#l-name") || $("#l-doc")) return; const it = S.form.i >= 0 ? S.coords[S.form.i] : {};
+    $("#l-status")?.closest(".fld")?.insertAdjacentHTML("afterend", fld("l-doc", "رقم كتاب التعيين أو التغيير", `<input class="f" id="l-doc" dir="ltr" value="${esc(it.doc || "")}"${canCC() ? "" : " disabled"}><span class="hint">إلزامي عند إضافة منسق أو تغيير اسمه أو جاليته أو صفته</span>`)); }, "add365:listForm");
+{ const _s = saveList; saveList = async function(){ if (S.form?.conf?.ref !== "coords") return _s(); const i = S.form.i, o = i >= 0 ? S.coords[i] : {}, v = k => ($("#l-" + k)?.value || "").trim(), doc = v("doc");
     const ch = i < 0 || ["name", "comm", "role"].some(k => v(k) !== String(o[k] || "").trim()); if (ch && (!doc || (i >= 0 && doc === (o.doc || "")))) { toast(i < 0 ? "اكتب رقم كتاب تعيين المنسق" : "اكتب رقم كتاب التغيير الجديد"); return void $("#l-doc")?.focus(); }
     const C = S.form.conf; if (!C.fields.some(f => f[0] === "doc")) C.fields.push(["doc", "رقم الكتاب"]); return _s(); }; }
 
@@ -30,9 +30,9 @@ const extTx = e => e.ext?.until ? `يستمر مؤقتًا حتى ${fmt(e.ext.un
 /* س13 وس14: تسجيل خارج المسجد أو متكرر بلا موقع */
 const refPend = () => S.srecs.filter(r => r.proof?.ref && !r.proof.ref_dec && !r.proof.withdrawn);
 const refTx = p => p.ref === "out" ? `خارج المسجد، يبعد نحو ${glTx(p.ref_m || 0)}` : `التسجيل رقم ${p.ref_n || 3} بلا موقع خلال 90 يومًا`;
-{ const _v = vSermRec; vSermRec = function(){ const L = refPend(); if (!L.length) return _v();
+hookOn("vSermRec", h => { const L = refPend(); if (!L.length) return h;
   return `<section class="panel dc-r"><div class="panel-h"><h3>تسجيلات أُحيلت إلى رئيس القسم</h3><span class="chip warn">${esc(String(L.length))}</span></div>` + L.map(r => `<article class="sw-r"><div class="sw-m"><b>${esc([r.khatib, r.mosque].filter(Boolean).join(" · "))}</b><span>${esc(refTx(r.proof))}</span><span class="s">${esc([r.kind === "lesson" ? "درس" : "خطبة", fmt(r.fri), r.comm].filter(Boolean).join(" · "))}</span></div>` +
-    (dcHead() ? `<div class="sw-a"><button type="button" class="btn btn-ok" data-dcok="${esc(r.id)}">يُحتسب</button><button type="button" class="btn btn-ghost bad-t" data-dcno="${esc(r.id)}">لا يُحتسب</button></div>` : `<div class="sw-a"><span class="chip warn">بانتظار رئيس القسم</span></div>`) + `</article>`).join("") + `</section>` + _v(); }; }
+    (dcHead() ? `<div class="sw-a"><button type="button" class="btn btn-ok" data-dcok="${esc(r.id)}">يُحتسب</button><button type="button" class="btn btn-ghost bad-t" data-dcno="${esc(r.id)}">لا يُحتسب</button></div>` : `<div class="sw-a"><span class="chip warn">بانتظار رئيس القسم</span></div>`) + `</article>`).join("") + `</section>` + h; }, "add365:vSermRec");
 hookOn("ibDecisions", L => RCD.head ? [...L, ...refPend().map(r => ({ k:"تسجيل مُحال", t:`تسجيل يحتاج قرارك: ${r.khatib || ""}`, s:[refTx(r.proof), r.mosque], at:r.created_at, go:"sermrec" }))] : L, "add365:dec");
 hookOn("afterRender:chain", function(v){ if (v !== "sermrec") return; for (const r of S.srecs) { const p = r.proof || {}, b = document.getElementById("sra-" + r.id); if (!b) continue;
   if (p.audio_gone) b.innerHTML = `<span class="s">${esc("حُذف ملف الصوت بعد 6 أشهر، وبقي السجل والترجمة")}</span>`;

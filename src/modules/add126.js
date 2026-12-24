@@ -53,8 +53,8 @@ document.addEventListener("click", ev => { const s = ev.target.closest("[data-pr
 
 /* البطاقة أعلى صفحة وثيقة وصفحة التصاريح */
 const prsInto = h => { const box = prsBox(); if (!box) return h; const i = h.indexOf('<div class="toolbar">'); return i < 0 ? box + h : h.slice(0, i) + box + h.slice(i); };
-const _vWatheqa126 = vWatheqa; vWatheqa = function(){ return prsInto(_vWatheqa126()); };
-const _vPermits126 = vPermits; vPermits = function(){ return canPermit() || S.canWrite ? prsInto(_vPermits126()) : _vPermits126(); };
+hookOn("vWatheqa", h => prsInto(h), "add126:vWatheqa");
+hookOn("vPermits:list", h => canPermit() || S.canWrite ? prsInto(h) : h, "add126:vPermits");
 
 /* «المطلوب منك الآن» وعلامة الإبلاغ: المنسق المؤكَّد في التصريح أولًا، لا تخمين الجالية من نص الكتاب */
 const _wqTodo126 = wqTodo; wqTodo = function(){ return _wqTodo126().map(t => { const c = prCoord(wqPermitsOf(t.w, wqActsOf(t.w))); return c?.ok ? { ...t, comm:`${c.name} (${c.phone})` } : t; }); };

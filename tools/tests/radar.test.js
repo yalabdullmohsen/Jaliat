@@ -26,7 +26,7 @@ test("الوحدة add217 بعد add215 في البناء، بالأغلفة، �
   assert.match(b, /add217\.css/);
   assert.match(js, /pageOn\("radar", \{ draw:/, "سجل الصفحات");
   /* غلاف vHome دُمج في غلاف add217 الواحد (D-02) */
-  assert.match(js, /vHome = function\(\)\{ return rdBrief\(\) \+ aiBriefCard\(\) \+ wqSyncCard\(\) \+ _vHome95\(\)/, "vHome");
+  assert.match(js, /hookOn\("vHome", h => rdBrief\(\) \+ aiBriefCard\(\) \+ wqSyncCard\(\) \+ h/, "vHome");
   assert.match(js, /hookOn\("palAll", A0? => \{[\s\S]*?\}, "add217:_palAll217"/, "palAll عبر السجل (ARC-02)");
   assert.doesNotMatch(js, /<style/i);
   assert.match(js, /localStorage/, "آخر دخول في localStorage فقط");

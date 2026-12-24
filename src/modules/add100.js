@@ -5,8 +5,7 @@ const PV = { on:true, last:"", t:0 };
 async function pvLog(v){ if (!PV.on || !S.me || !v || (v === PV.last && Date.now() - PV.t < 60000)) return; PV.last = v; PV.t = Date.now();
   const { error } = await sb.from("page_views").insert({ view:String(v).slice(0, 40) });
   if (error) { PV.on = false; console.info("page_views متوقف حتى تطبيق الترحيل:", error.message); } }
-const _go100 = go;
-go = function(v, opt){ const r = _go100.apply(this, arguments); pvLog(S.view); return r; };
+hookOn("go:done", () => pvLog(S.view), "add100:pv");
 
 /* 2) ملف الشخص الموحّد: «نشاطاته» (add92) يُكمَّل بتواصله وتصاريحه وخطبه في الصفحة نفسها */
 function personActs100(o){ const b = $("#drawer .drawer-b"); if (!b) return;

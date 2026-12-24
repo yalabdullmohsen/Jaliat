@@ -42,7 +42,7 @@ async function wqAddAll(){
   const add = L.map(w => { const start = wqDate(w) || TODAY; return { no:w.no, date:start, subj:w.subj || "موافقة", comm:wqComm(w), start, end:addMonths(start, 6), notes:"من نظام وثيقة، " + (w.signer || "") }; });
   try { await T.ref("docs", [...S.docs, ...add]); toast(`سُجّلت ${arCount(add.length, "موافقة")} في النظام`); render(); } catch (e) { writeFail(e); }
 }
-hookOn("vWatheqa", h => { const n = S.wq.filter(w => w.approval && w.no && !docBy[w.no] && !(w.refs || []).some(r => docBy[r])).length;
+hookOn("vWatheqa:list", h => { const n = S.wq.filter(w => w.approval && w.no && !docBy[w.no] && !(w.refs || []).some(r => docBy[r])).length;
   if (n && S.canWrite) h = h.replace('<button type="button" class="btn btn-ghost" data-wqhelp>', `<button type="button" class="btn btn-primary" data-wqall>تسجيل كل الموافقات (${n})</button><button type="button" class="btn btn-ghost" data-wqhelp>`);
   return h; }, "add20:vWatheqa");
 
@@ -57,11 +57,9 @@ function linkStrip(){
 hookOn("vHome", h => { const i = h.indexOf('<div class="kpis'); return i >= 0 ? h.slice(0, i) + linkStrip() + h.slice(i) : linkStrip() + h; }, "add20:vHome");
 
 /* assistant: knows the new parts too */
-const _answer20 = answer;
-answer = function(q){ const t = norm(q); const R = (title, items, extra) => ({ title, items:items || [], extra:extra || "" });
+hookOn("answer", q => { const t = norm(q); const R = (title, items, extra) => ({ title, items:items || [], extra:extra || "" });
   if (/تصريح|تصاريح/.test(t) && !/تفويض/.test(t)) { const L = S.permits.filter(p => pStatus(p)[0] === "ساري"); return R(`التصاريح السارية (${L.length})`, L.map(p => ({ t:`${p.no}، ${p.data?.sheikh || ""}`, s:`${p.data?.mosque || ""} · حتى ${fmt(p.until)}`, open:`permit:${p.id}` })), S.admin ? "لإصدار تصريح جديد: صفحة «تصاريح الدروس»." : ""); }
-  if (/تفويض/.test(t)) { const L = S.grants.filter(gOpen); return R(`التفويضات المعلّقة (${L.length})`, L.map(g => ({ t:`${g.preset?.sheikh || ""}، ${pname(g.grantee)}`, s:`${g.preset?.mosque || ""} · حتى ${fmt(g.expires)}`, open:`pgrant:${g.id}` }))); }
-  return _answer20(q); };
+  if (/تفويض/.test(t)) { const L = S.grants.filter(gOpen); return R(`التفويضات المعلّقة (${L.length})`, L.map(g => ({ t:`${g.preset?.sheikh || ""}، ${pname(g.grantee)}`, s:`${g.preset?.mosque || ""} · حتى ${fmt(g.expires)}`, open:`pgrant:${g.id}` }))); } }, "add20:answer");
 SUGG.splice(5, 0, ["التصاريح السارية", "i-qr", "التصاريح السارية"]);
 
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return; if (t.dataset.wqall !== undefined) wqAddAll(); });

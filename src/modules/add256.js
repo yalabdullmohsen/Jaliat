@@ -31,6 +31,9 @@ function hookPipe(name, base, ...a){ const L = (hookStore()[name] || []).slice()
   for (; i < L.length; i++) { const h = L[i]; try { v = h.fn(v, ...a); } catch (e) { try { logErr("hook:" + name + (h.key ? ":" + h.key : ""), e); } catch (_) { /* المسجّل نفسه غير متاح أثناء الإقلاع المبكر */ } } }
   return v; }
 
+/* أول جواب: من الأحدث إلى الأقدم، وأول hook يعيد قيمة تُعتمد. لا يبتلع الأخطاء عمدًا: حارس يرمي يوقف العملية ولا يمررها */
+function hookFirst(name, ...a){ const L = hookStore()[name] || []; for (let i = L.length - 1; i >= 0; i--) { const v = L[i].fn(...a); if (v !== undefined) return v; } }
+
 /* مثل hookPipe لنافذة تُبنى على مراحل فيها طلبات للخادم: كل مرحلة تنتظر سابقتها، وخطأ مرحلة يُسجَّل ولا يوقف التالية */
 async function hookSeq(name, ...a){ for (const h of (hookStore()[name] || []).slice()) try { await h.fn(...a); } catch (e) { logErr("hook:" + name + ":" + (h.key || ""), e); } }
 

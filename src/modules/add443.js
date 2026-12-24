@@ -13,11 +13,8 @@ function appr443(w){ const top = w ? (wqParent(w) || w) : null; if (!top) return
 function pFind(v){ const w = S.wq.find(x => x.no === pNo(v)), a = appr443(w);
   if (a && !wqRegNo(a.w)) { docBy[a.w.no] = a.doc; if (S.form) S.form.newDoc = a.doc; }   // مؤقت: derive() يعيد بناء docBy من «الموافقات»
   return pFindBase.apply(this, arguments); };
-const _permitIssue443 = permitIssue;
-permitIssue = async function(){ const nd = S.form?.newDoc, n0 = S.permits.length, r = await _permitIssue443.apply(this, arguments);
-  if (nd && S.permits.length > n0 && !S.docs.some(d => d.no === nd.no)) { const L = [...S.docs, nd];
-    try { await T.ref("docs", L); S.docs = L; derive(); toast(`سُجّلت الموافقة ${nd.no} في «الموافقات»`); } catch (e) { writeFail(e); } }
-  return r; };
+hookOn("permitIssue:done", async nd => { if (nd && !S.docs.some(d => d.no === nd.no)) { const L = [...S.docs, nd];
+    try { await T.ref("docs", L); S.docs = L; derive(); toast(`سُجّلت الموافقة ${nd.no} في «الموافقات»`); } catch (e) { writeFail(e); } } }, "add443:doc");
 
 /* كتاب المعاملة المؤكدة: رقم الكتاب المسجّل في الطلب، أو كتاب التجديد الذي يذكر الموافقة القديمة */
 function sent443Letter(key, r){ const out = w => w.dir === "out" && !wqParent(w);

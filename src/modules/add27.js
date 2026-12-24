@@ -81,8 +81,7 @@ document.addEventListener("click", ev => { const t = ev.target.closest("button")
   if (D.avtime) { S.av.time = D.avtime; render(); return D.avtime === "وقت محدد…" ? setTimeout(() => $("#av-from")?.focus(), 30) : window.scrollTo({ top:0, behavior:"smooth" }); }
 });
 // assistant: «هل متاح مسجد العثمان اليوم بعد المغرب»
-const _answer27 = answer;
-answer = function(q){ const t = norm(q);
+hookOn("answer", q => { const t = norm(q);
   if (/متاح|فاضي|مشغول|تعارض في|يمدي/.test(t) && !/تصريح/.test(t)) {
     const tm = SLOTS.find(s => t.includes(norm(s.replace("بعد صلاة ", "")))) || (/مغرب/.test(t) ? "بعد صلاة المغرب" : /عشاء/.test(t) ? "بعد صلاة العشاء" : /عصر/.test(t) ? "بعد صلاة العصر" : /فجر/.test(t) ? "بعد صلاة الفجر" : null);
     const d = /بعد غد/.test(t) ? addDays(TODAY, 2) : /(غدا|بكره|باكر)/.test(t) ? addDays(TODAY, 1) : TODAY;
@@ -90,7 +89,6 @@ answer = function(q){ const t = norm(q);
     if (tm) { Object.assign(S.av, { date:d, time:tm, mos:m ? mosLabel(m) : "", mosId:m?.id || "", lect:"" }); const r = avCheck(); const busy = r.mos.length || r.lect.length;
       return { title:m ? (busy ? `مسجد ${m.name} مشغول ${DAYS[r.wd]} ${tm}` : `مسجد ${m.name} متاح ${DAYS[r.wd]} ${tm}`) : `${arCount(r.same.length, "نشاط")} ${DAYS[r.wd]} ${tm}`,
         items:(m ? r.mos : r.same).slice(0, 15).map(e => ({ t:`#${e.n} · ${e.comm || ""} · ${e.mosName || ""}`, s:[e.time, e.lect].filter(Boolean).join(" · "), open:`act:${e.id}` })), extra:"للتفاصيل والبدائل افتح «هل الوقت متاح؟»." }; }
-  }
-  return _answer27(q); };
+  } }, "add27:answer");
 SUGG.splice(1, 0, ["استعلام", "i-cal", "هل مسجد متاح اليوم بعد المغرب"]);
 hookOn("palAll", A0 => { const A = A0; A.unshift({ g:"إجراءات", t:"استعلام (فحص كتاب أو مسجد أو موعد)", s:"", ic:"i-cal", run:() => go("avail"), txt:"متاح تعارض فاضي مشغول موعد وقت مسجد" }); return A; }, "add27:_palAll27");

@@ -59,10 +59,8 @@ function wqSyncCard(){ return hookPipe("wqSyncCard", wqSyncCard0); }
 function wqSyncCard0(){ if (!S.canWrite) return ""; const I = wqSyncInfo(); if (I.none) return "";
   return `<div class="panel wqsy-card ${I.late ? "late" : ""}"><div class="panel-b"><div><b>وثيقة</b> ${wqSyncLine()}${I.why ? `<span class="s">${esc(I.why)}</span>` : ""}</div>
     <div class="br-acts">${I.late ? `<button type="button" class="btn" data-ext="${WATHEQA}">فتح وثيقة</button>` : ""}<button type="button" class="btn btn-ghost" data-go="watheqa">صفحة وثيقة</button></div></div></div>`; }
-const _vHome95 = vHome;
-const _vWatheqa95 = vWatheqa;
-vWatheqa = function(){ const h = _vWatheqa95(), I = wqSyncInfo();
-  return h.replace(/(<span class="s">)(?:⚠ جلسة وثيقة منتهية[^·]*|آخر مزامنة: [^·]*)·/, `$1${wqSyncLine()}${I.why ? ` ${esc(I.why)}` : ""} ·`); };
+hookOn("vWatheqa", h => { const I = wqSyncInfo();
+  return h.replace(/(<span class="s">)(?:⚠ جلسة وثيقة منتهية[^·]*|آخر مزامنة: [^·]*)·/, `$1${wqSyncLine()}${I.why ? ` ${esc(I.why)}` : ""} ·`); }, "add95:vWatheqa");
 /* كل كتاب لم يُحفظ بعد في وثيقة: وسم «لم تتم مزامنته» ومدة الانتظار */
 const woWait = o => { const h = (Date.now() - new Date(o.created_at)) / 36e5; return h < 1 ? `${arCount(Math.max(1, Math.round(h * 60)), "دقيقة")}` : h < 48 ? `${arCount(Math.round(h), "ساعة")}` : `${arCount(Math.floor(h / 24), "يوم")}`; };
 hookOn("woPanel", h => { if (!S.wqOut) return h;

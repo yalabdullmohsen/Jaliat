@@ -60,6 +60,7 @@ if (ATLAS) fs.mkdirSync(ATLAS, { recursive: true });
       if (!st.shown) errs.push(`${w}/${v}: عنصر العرض غير مرئي`);
       if (st.view !== v && st.view !== REDIRECT[v]) errs.push(`${w}/${v}: الشاشة الحالية S.view=${st.view} لا تطابق المطلوبة`);
       if (!st.title.trim()) errs.push(`${w}/${v}: عنوان الشاشة فارغ`);
+      if (v === "home") { const miss = await p.evaluate(() => ["bell", "refresh-btn", "add-act", "menu", "logout"].filter(id => !document.getElementById(id))); if (miss.length) errs.push(`${w}: أزرار ثابتة مفقودة من الإطار: ${miss.join("، ")}`); }
       if (st.txt < 8) errs.push(`${w}/${v}: محتوى الشاشة شبه فارغ (${st.txt} حرفًا)`);
       if (st.err) errs.push(`${w}/${v}: رسالة خطأ تحميل ظاهرة`);
       if (st.ovf) errs.push(`${w}/${v}: تمرير أفقي`);

@@ -4,7 +4,7 @@ const canCC = () => S.admin || (S.perms || []).includes("comms_coords");
 hookOn("boot9", () => { sb.rpc("my_perms").then(({ data }) => { S.perms = data || []; if (["coords", "comms", "tasks"].includes(S.view) && $("#drawer").hidden) render(); }); }, "add58:_boot9s73");
 /* coordinators: the admin-only form opens for a granted employee too */
 const _listForm73 = listForm;
-listForm = function(kind, key){ if (kind === "co" && !S.admin && canCC()) { S.admin = true; try { return _listForm73(kind, key); } finally { S.admin = false; } } return _listForm73(kind, key); };
+listForm = function(kind, key){ const up = kind === "co" && !S.admin && canCC(); if (up) S.admin = true; try { _listForm73(kind, key); } finally { if (up) S.admin = false; } hookRun("listForm:done", kind, key); };
 function ccBtns(){ const v = S.view, tb = $("#view .toolbar") || $("#view");
   if (v === "coords" && canCC() && !$("#view [data-new=co]")) tb?.insertAdjacentHTML("afterbegin", `<button class="btn btn-primary" data-new="co">${icon("i-plus")}إضافة منسق</button>`);
   if (v === "comms" && canCC() && !$("#view [data-cmnew]")) { const w = document.createElement("div"); w.className = "toolbar"; w.innerHTML = `<button class="btn btn-primary" data-cmnew>${icon("i-plus")}إضافة جالية</button><span class="count">جالية جديدة مع منسقها في خطوة واحدة</span>`; $("#view")?.prepend(w); } }

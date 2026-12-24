@@ -63,7 +63,8 @@ function srProof(r){ const p = r.proof || {}, st = p.started || r.recorded_at, e
     <div><span>التاريخ</span><b>${kwD(st)}</b></div><div><span>الوقت</span><b class="num">${kwT(st)} إلى ${kwT(en)}</b></div><div><span>المدة</span><b class="num">${mmss2(r.secs)}</b></div>${r.mosque ? `<div><span>المسجد</span><b>${esc(r.mosque)}</b></div>` : ""}
     ${msg ? `<p>${msg}</p>` : ""}${chk ? `<p class="bad-t">${esc(chk)}</p>` : ""}
     <details class="sr-who"><summary>بيانات من سجّل</summary><div class="sr-who-g"><div><span>سجّله</span><b>${esc(p.by || "—")}</b></div>${p.civil ? `<div><span>الرقم المدني</span><b class="num">${esc(p.civil)}</b></div>` : ""}${p.phone ? `<div><span>الهاتف</span><b class="num"><a href="tel:${esc(p.phone)}">${esc(p.phone)}</a></b></div>` : ""}<div><span>وصل للقسم</span><b class="num">${kwT(p.sent || r.created_at)}</b></div></div></details></div>`; }
-function vSermRec(){ const L = S.srecs;
+function vSermRec(){ return hookPipe("vSermRec", srecLast361); }
+function vSermRec0(){ const L = S.srecs;
   const wk = S.srecs.some(r => r.status === "waiting_key");
   return `${wk ? `<div class="check"><b>الترجمة التلقائية تحتاج تفعيلًا</b><span>التسجيلات تصل وتُسمع الآن. للترجمة المجانية: مفتاح Gemini مجاني من aistudio.google.com يُضاف باسم GEMINI_API_KEY في Supabase (Edge Functions ثم Secrets)، ثم «إعادة الترجمة».</span></div>` : ""}
   ${ftCard()}

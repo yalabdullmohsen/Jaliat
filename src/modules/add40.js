@@ -23,8 +23,8 @@ document.addEventListener("click", ev => { const t = ev.target.closest("button")
 
 /* ================= v43: «رجوع»، back to the previous page (works in the installed app window too) ================= */
 S.backStack = [];
-const _go43 = go;
-go = function(v, ...a){ const from = S.view; if (!S._goingBack && from && from !== v) { S.backStack.push(from); if (S.backStack.length > 30) S.backStack.shift(); } S._goingBack = false; const r = _go43(v, ...a); backBtn(); return r; };
+hookOn("go:pre", v => { const from = S.view; if (!S._goingBack && from && from !== v) { S.backStack.push(from); if (S.backStack.length > 30) S.backStack.shift(); } S._goingBack = false; }, "add40:back");
+hookOn("go:done", () => backBtn(), "add40:back");
 function goBack(){ if (!$("#drawer").hidden) return closeDrawer(); const v = S.backStack.pop(); if (!v) return; S._goingBack = true; go(v); }
 function backBtn(){ let b = $("#back-btn"); if (!b) { const t = $("#title"); if (!t) return; t.insertAdjacentHTML("beforebegin", `<button class="back-btn" id="back-btn" type="button" aria-label="رجوع" title="رجوع (Alt+←)"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>رجوع</span></button>`); b = $("#back-btn"); }
   b.hidden = !S.backStack.length || S.view === "home"; }
@@ -48,5 +48,4 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
 
 /* ================= v48: عدّاد الصفحات الأكثر استخدامًا (يقرؤه wsTop في add230 والقائمة في add284) ================= */
 const NAVF_SKIP = new Set(["home", "copilot"]);
-const _go48 = go;
-go = function(v, ...a){ if (v && !NAVF_SKIP.has(v)) { try { const f = wsLS.get("navf", {}) || {}; f[v] = (f[v] || 0) + 1; wsLS.set("navf", f); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } /* v248: مفتاح المستخدم والقسم */ } return _go48(v, ...a); };
+hookOn("go:pre", v => { if (!NAVF_SKIP.has(v)) { try { const f = wsLS.get("navf", {}) || {}; f[v] = (f[v] || 0) + 1; wsLS.set("navf", f); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } /* v248: مفتاح المستخدم والقسم */ } }, "add40:navf");

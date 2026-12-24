@@ -35,10 +35,9 @@ function circNo(id){ if (!circApprover()) return; const d = CIRC.D.find(x => x.i
 async function circAct(b, fn, arg, msg){ b.disabled = true; const { error } = await sb.rpc(fn, arg); if (error) { b.disabled = false; return writeFail(error); } closeDrawer(); await circLoad(); S.view === "circ" ? render() : go("circ"); toast(msg); }
 /* عرض التعاميم صار في render الخاص بـadd355 (دُمج الغلاف هناك) */
 /* الرئيسية: آخر تعميم خلال أسبوعين */
-const _vHome367 = vHome;
-vHome = function(){ const h = _vHome367.apply(this, arguments); if (!CIRC.loaded) { circLoad().then(() => CIRC.L.length && S.view === "home" && render()); return h; }
+hookOn("vHome", h => { if (!CIRC.loaded) { circLoad().then(() => CIRC.L.length && S.view === "home" && render()); return h; }
   const r = CIRC.L.find(x => x.aud !== "portal"); if (!r || Date.now() - new Date(r.issued_at).getTime() > 14 * 864e5) return h;
-  return `<button type="button" class="panel cr-top" data-cropen="${esc(r.id)}"><span class="chip gold">تعميم</span><span class="cr-tx"><b>${esc(r.title)}</b><span class="s">${esc(circMeta(r))}</span></span></button>` + h; };
+  return `<button type="button" class="panel cr-top" data-cropen="${esc(r.id)}"><span class="chip gold">تعميم</span><span class="cr-tx"><b>${esc(r.title)}</b><span class="s">${esc(circMeta(r))}</span></span></button>` + h; }, "add367:vHome");
 hookOn("afterRender:pre", function(){ const nav = $("#nav"), a = nav?.querySelector('button[data-nav="home"]'); if (!a || nav.querySelector('[data-nav="circ"]')) return;
   a.insertAdjacentHTML("afterend", `<button data-nav="circ"><svg><use href="#i-doc"/></svg><span>التعاميم</span></button>`); }, "add367:nav");
 hookOn("palAll", A => { A.push({ g:"الصفحات", t:"التعاميم", s:"التعاميم والمسودات", ic:"i-doc", run:() => go("circ"), txt:"تعاميم تعميم رساله رئيس القسم" }); return A; }, "add367:pal");

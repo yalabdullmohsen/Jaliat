@@ -97,13 +97,13 @@ function wsDept0(){ if (!S.admin && !isObserver()) return "";
 
 /* ---- ترتيب الرئيسية: ماذا عليّ اليوم ← إحاطة اليوم ← الاختصارات ← حالة القسم ← بقية الرئيسية كما هي ---- */
 function rdBrief230(h){ WS.brief = h; return h; }
-const _vHome230 = vHome;
-vHome = function(){ WS.brief = ""; const h = _vHome230.apply(this, arguments);
+hookOn("vHome:pre", () => { WS.brief = ""; }, "add230:vHome");
+hookOn("vHome", h => {
   let brief = "", rest = h; const i = WS.brief ? h.indexOf(WS.brief) : -1;
   if (i >= 0) { brief = WS.brief; rest = h.slice(0, i) + h.slice(i + WS.brief.length); }
   let top = ""; try { top = wsToday(); } catch (e) { top = ""; }
   let mid = ""; try { mid = wsShortcuts() + wsDept(); } catch (e) { mid = ""; }
-  return `<div class="ws-top">${top}${brief}${mid}</div>` + rest; };
+  return `<div class="ws-top">${top}${brief}${mid}</div>` + rest; }, "add230:vHome");
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-wsopen],[data-wspin],[data-wsedit]"); if (!t) return; ev.preventDefault();
   if (t.dataset.wspin !== undefined) return wsTogglePin(t.dataset.wspin);
   if (t.dataset.wsedit !== undefined) { WS.edit = !WS.edit; return render(); }

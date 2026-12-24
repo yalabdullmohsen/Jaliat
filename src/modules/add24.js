@@ -41,6 +41,5 @@ document.addEventListener("click", ev => { const t = ev.target.closest("button")
   if (D.nfk) { markSeen([D.nfk]); if (D.nfgo) return go(D.nfgo); render(); const f = NEWF.find(x => x[0] === D.nfk); const el = f && $("#" + f[1].slice(3)); if (el) nfTip(f, el); return; }
   if (D.nftipok !== undefined) t.closest(".nf-tip")?.remove();
 });
-const _vHome24 = vHome;
 hookOn("afterRender", () => nfPaint(), "add24:nfPaint");   /* ARC-02 (v256): سجل hooks بدل الغلاف */
 hookOn("boot9", bootLate(() => { loadSeen().catch(e => (logErr("add24", e))); }), "add24:_boot9nf24");

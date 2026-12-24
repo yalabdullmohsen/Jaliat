@@ -29,9 +29,11 @@ document.addEventListener("toggle", ev => { if (ev.target.dataset?.cap !== undef
 const CA_WHY = { permit:"لم يصدر تصريح الدرس", approval:"لا موافقة مسجلة للدرس", ended:"انتهت موافقة الدرس", soon:"لم تبدأ مدة الموافقة" };
 async function caLoad(){ const { data, error } = await sb.rpc("rec_open_list"); if (!error) CA.asks = Array.isArray(data) ? data : []; }
 { const _l = srecLoad; srecLoad = async function(){ await Promise.all([_l.apply(this, arguments), caLoad()]); }; }
-{ const _v = vSermRec; vSermRec = function(){ const L = CA.asks, all = S.srecs, live = all.filter(r => !r.proof?.withdrawn); let h; S.srecs = [...live, ...all.filter(r => r.proof?.withdrawn)]; try { h = _v(); } finally { S.srecs = all; } if (!L.length) return h;
+/* المسحوبة بعد القائمة */
+function srecLast361(){ const all = S.srecs, live = all.filter(r => !r.proof?.withdrawn); let h; S.srecs = [...live, ...all.filter(r => r.proof?.withdrawn)]; try { h = srecMonth70(); } finally { S.srecs = all; } return h; }
+hookOn("vSermRec", h => { const L = CA.asks; if (!L.length) return h;
   return `<section class="panel ca-o"><div class="panel-h"><h3>طلبات فتح تسجيل درس</h3><span class="chip warn">${esc(String(L.length))}</span></div>${L.map(x => `<article class="sw-r"><div class="sw-m"><b>${esc(x.label || "درس")}</b><span>${esc([x.by, x.comm].filter(Boolean).join(" · "))}</span><span>${esc("السبب: " + (x.reason || "—"))}</span><span class="s">${esc([CA_WHY[x.why] || "", "اليوم المطلوب " + fmt(x.due), "أُرسل " + fmtTime(x.at)].filter(Boolean).join(" · "))}</span></div>
-    ${S.canWrite ? `<div class="sw-a"><input class="f" type="date" id="${esc("ca-d-" + x.id)}" value="${esc(x.due || TODAY)}" min="${esc(TODAY)}" aria-label="متاح حتى"><button type="button" class="btn btn-ok" data-caok="${esc(x.id)}">فتح التسجيل</button><button type="button" class="btn btn-ghost bad-t" data-cano="${esc(x.id)}">رفض</button></div>` : ""}</article>`).join("")}</section>` + h; }; }
+    ${S.canWrite ? `<div class="sw-a"><input class="f" type="date" id="${esc("ca-d-" + x.id)}" value="${esc(x.due || TODAY)}" min="${esc(TODAY)}" aria-label="متاح حتى"><button type="button" class="btn btn-ok" data-caok="${esc(x.id)}">فتح التسجيل</button><button type="button" class="btn btn-ghost bad-t" data-cano="${esc(x.id)}">رفض</button></div>` : ""}</article>`).join("")}</section>` + h; }, "add361:vSermRec");
 document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-caok],[data-cano]"); if (!t || t.disabled) return; const id = t.dataset.caok || t.dataset.cano, ok = !!t.dataset.caok; if (!ok && !t.dataset.sure) { t.dataset.sure = "1"; t.textContent = "تأكيد الرفض"; return; }
   t.disabled = true; const { error } = await sb.rpc("rec_open_decide", { p_id:id, p_ok:ok, p_due:document.getElementById("ca-d-" + id)?.value || null }); if (error) { t.disabled = false; return toast(/[؀-ۿ]/.test(error.message || "") ? error.message : "تعذّر حفظ القرار، حاول مرة أخرى"); }
   await caLoad(); render(); toast(ok ? "✓ فُتح التسجيل وأُبلغ المنسق" : "رُفض الطلب وأُبلغ المنسق"); });
@@ -152,9 +154,4 @@ async function mc361Open(id, form){
   });
   panel.append(label,save,mc361Node("p","حفظ الربط لا يغيّر جاليات الأنشطة أو الخطباء المسجلة مسبقًا، ولا يمنح صلاحيات.","hint"));
 }
-const _listForm361mc=listForm;
-listForm=function(kind,id){
-  const ret=_listForm361mc.apply(this,arguments);
-  if(kind==="mos" && id!==undefined && S.form?.kind==="list" && S.form.i>=0) void mc361Open(id,S.form);
-  return ret;
-};
+hookOn("listForm:done",(kind,id)=>{ if(kind==="mos" && id!==undefined && S.form?.kind==="list" && S.form.i>=0) void mc361Open(id,S.form); },"add361:listForm");

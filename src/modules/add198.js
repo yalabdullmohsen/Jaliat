@@ -19,10 +19,9 @@ function mosCards198(h){ const t = document.createElement("template"); t.innerHT
   wrap.closest(".panel").replaceWith(out.content); return t.innerHTML; }
 vMosques = function(){ return mosCards198(_vMosques198()); };
 
-const _listForm198 = listForm;
-listForm = function(kind, key){ const r = _listForm198.apply(this, arguments); if (kind !== "mos" || S.form?.kind !== "list") return r;
-  const b = $("#drawer .drawer-b"); if (!b) return r; const f = id => b.querySelector(`#${id}`)?.closest(".fld");
-  const nm = f("l-name"), ar = f("l-area"), gv = f("l-gov"); if (!nm || !ar || !gv) return r;
+hookOn("listForm:done", (kind, key) => { if (kind !== "mos" || S.form?.kind !== "list") return;
+  const b = $("#drawer .drawer-b"); if (!b) return; const f = id => b.querySelector(`#${id}`)?.closest(".fld");
+  const nm = f("l-name"), ar = f("l-area"), gv = f("l-gov"); if (!nm || !ar || !gv) return;
   const sec = document.createElement("fieldset"); sec.className = "mq-sec"; sec.innerHTML = `<legend>بيانات المسجد</legend><div class="two"></div>`;
   nm.before(sec); sec.insertBefore(nm, sec.lastChild); sec.lastChild.append(ar, gv);
   const m = key === undefined ? null : mosBy[key];
@@ -30,5 +29,4 @@ listForm = function(kind, key){ const r = _listForm198.apply(this, arguments); i
     [...b.children].filter(c => c.classList.contains("hint") && /^الأنشطة في هذا المسجد/.test(c.textContent.trim())).forEach(c => c.remove());
     sec.insertAdjacentHTML("beforebegin", `<div class="mq-head"><span class="mq-ic"><svg><use href="#i-dome"/></svg></span><span class="mq-ht"><b>مسجد ${esc(m.name)}</b><span>${esc([m.area, m.gov].filter(Boolean).join(" · ") || "بلا منطقة")}</span></span>
       <span class="mq-chips"><span class="chip">${arCount(L.length, "نشاط")}</span>${nC ? `<span class="chip">${arCount(nC, "جالية")}</span>` : ""}${nK ? `<span class="chip gold">${arCount(nK, "خطيب")}</span>` : ""}</span></div>`);
-    const cm = b.querySelector(":scope > #cmts"); if (cm) b.append(cm); }
-  return r; };
+    const cm = b.querySelector(":scope > #cmts"); if (cm) b.append(cm); } }, "add198:listForm");

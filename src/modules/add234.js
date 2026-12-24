@@ -247,9 +247,8 @@ const _filterActs234 = filterActs;
 filterActs = function(L, f){ const R = _filterActs234(L, f); return f && f.axf && f.axt ? R.filter(e => axInRange(e, f.axf, f.axt)) : R; };
 const axChip = (lab, key) => `<div class="ax-fchip"><span>${esc(lab)}</span><button type="button" class="btn btn-ghost" data-axclr="${key}" aria-label="إزالة الفلتر">إزالة</button></div>`;
 const axPermits = () => (S.permits || []).filter(p => !S.f.axps || pStatus(p)[0] === S.f.axps);
-if (typeof vPermits === "function") { const _vPermits234 = vPermits;
-  vPermits = function(){ if (!S.f.axps || S.f.ptab === "need") return _vPermits234(); const all = S.permits; S.permits = axPermits(); let h; try { h = _vPermits234(); } finally { S.permits = all; }
-    return axChip(`فلتر المساعد: التصاريح ${S.f.axps === "ساري" ? "السارية" : S.f.axps === "منتهي" ? "المنتهية" : "الملغاة"}`, "perm") + h; }; }
+function axPermitsView(list){ if (!S.f.axps || S.f.ptab === "need") return list(); const all = S.permits; S.permits = axPermits(); let h; try { h = list(); } finally { S.permits = all; }
+    return axChip(`فلتر المساعد: التصاريح ${S.f.axps === "ساري" ? "السارية" : S.f.axps === "منتهي" ? "المنتهية" : "الملغاة"}`, "perm") + h; }
 
 /* ---------- الواجهة: زر عائم ولوحة واحدة ---------- */
 const AX = { open:false, out:null, cmd:"", tool:"" };

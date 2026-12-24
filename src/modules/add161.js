@@ -48,9 +48,7 @@ if (typeof window !== "undefined") {
     hookOn("wqSyncCard", h => { if (!h) return h;
     return h.replace(`<div class="br-acts">`, `<div class="br-acts">${nowBtn()}`).replace(/(<\/div>\s*<div class="br-acts">)/, `${nowLine()}$1`); }, "add161:wqSyncCard");
 
-  const _vWatheqa161 = vWatheqa;
-  vWatheqa = function(){ const h = _vWatheqa161(); if (!S.canWrite) return h;
-    return `<div class="panel wqsy-card"><div class="panel-b"><div><b>مزامنة وثيقة</b> ${nowLine()}</div><div class="br-acts">${nowBtn()}</div></div></div>` + h; };
+  hookOn("vWatheqa", h => !S.canWrite ? h : `<div class="panel wqsy-card"><div class="panel-b"><div><b>مزامنة وثيقة</b> ${nowLine()}</div><div class="br-acts">${nowBtn()}</div></div></div>` + h, "add161:vWatheqa");
 
   let timer = null;
   async function wqNowTick(){

@@ -105,9 +105,8 @@ const akWs = orig => function(){ const c = akCtx(), out = [];
   for (const x of orig.apply(this, arguments)) { const k = x._ak = akKey(x, "home", c); if (akMuted(k)) { WSK.muted++; continue; } if (WSK.seen.has(k)) continue; WSK.seen.add(k); out.push(x); }
   return out; };
 wsTasks = akWs(_wsTasks244); wsActions = akWs(_wsActions244); wsDates = akWs(_wsDates244);
-const _vHome244 = vHome;
-vHome = function(){ WSK.seen = new Set(); WSK.muted = 0; AK.at = 0;
-  let h = _vHome244.apply(this, arguments);
+hookOn("vHome:pre", () => { WSK.seen = new Set(); WSK.muted = 0; AK.at = 0; }, "add244:vHome");
+hookOn("vHome", h => {
   /* الإحاطة: سطر الرادار الذي ظهر في «ماذا عليّ اليوم» يُحذف منها، والباقي يحمل مفتاحه */
   const c = akCtx(); let dup = 0;
   h = h.replace(/<button type="button" class="rd-li( sm)?"([^>]*?)data-(pcrd|rdgo)="([^"]*)"([^>]*)>([\s\S]*?)<\/button>/g, (m, sm, a1, attr, k, a2, inner) => {
@@ -116,7 +115,7 @@ vHome = function(){ WSK.seen = new Set(); WSK.muted = 0; AK.at = 0;
     return `<button type="button" class="rd-li${sm || ""}"${a1}data-${attr}="${k}"${a2} data-ak="${esc(ak)}">${inner}</button>`; });
   if (dup) h = h.replace(/(<div class="rd-col rd-main"><div class="rd-ch"><span>الأهم الآن<\/span><\/div>)/, `$1<div class="ak-dupn">${arCount(dup, "بند")} من الرادار ${dup === 1 ? "مذكور" : "مذكورة"} أعلاه في «ماذا عليّ اليوم» بوسم «الرادار»</div>`);
   if (WSK.muted) h = h.replace(/(<section class="panel ws-today"[\s\S]*?<div class="ws-g">)/, m => m.replace(`<div class="ws-g">`, akMutedNote(WSK.muted, "الرئيسية") + `<div class="ws-g">`));
-  return h; };
+  return h; }, "add244:vHome");
 
 /* ---------- الرادار: وسم المصادر الأخرى على البطاقة ---------- */
 

@@ -8,10 +8,9 @@ async function rcdFile(path){ const { error } = await sb.storage.from("requests"
 const rcdPend = () => RCD.items.filter(x => x.status === "pending"), rcdOf = id => rcdPend().find(x => x.rec_id === id);
 hookOn("boot9", bootLate(() => { rcdLoad().then(() => { if ($("#drawer").hidden && ["sermrec", "myinbox"].includes(S.view)) render(); }).catch(e => logErr("add356:load", e)); }), "add356:boot");
 const rcdKind = x => x.kind === "lesson" ? "تسجيل درس" : "تسجيل خطبة";
-const _vSermRec356 = vSermRec;
-vSermRec = function(){ const h = _vSermRec356(), P = rcdPend(); if (!P.length) return h;
+hookOn("vSermRec", h => { const P = rcdPend(); if (!P.length) return h;
   return h + `<section class="panel rd-del"><div class="panel-h"><h3>طلبات حذف بانتظار رئيس القسم</h3><span class="chip warn">${esc(String(P.length))}</span></div>${P.map(x => `<article class="sw-r"><div class="sw-m"><b>${esc([rcdKind(x), x.khatib, x.mosque].filter(Boolean).join(" · "))}</b><span>${esc("السبب: " + x.reason)}</span><span class="s">${esc(["طلبه " + (x.by || "—"), x.fri ? fmt(x.fri) : ""].filter(Boolean).join(" · "))}</span></div>
-    ${RCD.head ? `<div class="sw-a"><button type="button" class="btn btn-danger" data-rdok="${esc(String(x.id))}">اعتماد الحذف النهائي</button><button type="button" class="btn btn-ghost" data-rdno="${esc(String(x.id))}">رفض</button></div>` : `<div class="sw-a"><span class="chip warn">بانتظار رئيس القسم</span></div>`}</article>`).join("")}</section>`; };
+    ${RCD.head ? `<div class="sw-a"><button type="button" class="btn btn-danger" data-rdok="${esc(String(x.id))}">اعتماد الحذف النهائي</button><button type="button" class="btn btn-ghost" data-rdno="${esc(String(x.id))}">رفض</button></div>` : `<div class="sw-a"><span class="chip warn">بانتظار رئيس القسم</span></div>`}</article>`).join("")}</section>`; }, "add356:vSermRec");
 hookOn("afterRender:chain", function(){ if (S.view !== "sermrec") return; document.querySelectorAll('#view .sr-a[id^="sra-"]').forEach(b => { if (b.querySelector("[data-rddel],.rd-w")) return; const id = b.id.slice(4);
   if (rcdOf(id)) return b.insertAdjacentHTML("beforeend", `<span class="chip warn rd-w">طُلب حذفه، بانتظار رئيس القسم</span>`);
   if (S.canWrite) b.insertAdjacentHTML("beforeend", `<button type="button" class="btn btn-ghost bad-t" data-rddel="${esc(id)}">حذف</button>`); }); }, "add356:cards");

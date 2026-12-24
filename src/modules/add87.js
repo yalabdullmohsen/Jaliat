@@ -78,7 +78,6 @@ actRow = function(e){
   return (i < 0 || j < 0 ? h : h.slice(0, j) + `<span class="av-l">${avBadge(e)}</span>` + h.slice(j)).replace('<button class="li"', '<button class="li av-past"'); };
 
 /* 4-أ،ب،ج) «الأيام السبعة القادمة»: العنوان سطر واحد، والبطاقات كاملة، والتاريخ والعدد مفهومان */
-const _vHome87 = vHome;
-vHome = function(){ return _vHome87().replace(/<span class="h"><b>([^<]+)<\/b><span class="num">(\d+)\/(\d+)<\/span><\/span>\s*<span class="c num">(\d+)<\/span>/g,
+hookOn("vHome", h => h.replace(/<span class="h"><b>([^<]+)<\/b><span class="num">(\d+)\/(\d+)<\/span><\/span>\s*<span class="c num">(\d+)<\/span>/g,
   (m, day, d, mo, n) => `<span class="h"><b>${day}</b><span class="wd-d">${d} ${["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"][+mo - 1]}</span></span><span class="c num">${n}</span><span class="wd-u">${arNoun(+n, "نشاط")}</span>`)
-  .replace('<h3>الأيام السبعة القادمة</h3><span class="legend">', '<h3 class="wk-h">الأيام السبعة القادمة</h3><span class="legend wk-lg">'); };
+  .replace('<h3>الأيام السبعة القادمة</h3><span class="legend">', '<h3 class="wk-h">الأيام السبعة القادمة</h3><span class="legend wk-lg">'), "add87:vHome");

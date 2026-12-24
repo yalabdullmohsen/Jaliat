@@ -1,6 +1,5 @@
 /* v87 — تعديل التصريح الصادر: رئيس القسم ومدير النظام يعدّلون البيانات، ويبقى نفس الرقم ورمز التحقق والباركود */
-const _pvEdit65 = permitView;
-permitView = async function(id){ await _pvEdit65(id); if (!permitDrawerIsOpen(id)) return; const p = S.permits.find(x => x.id === id); if (!p || !S.admin || p.revoked) return;
+hookOn("permitView", id => { const p = S.permits.find(x => x.id === id); if (!p || !S.admin || p.revoked) return;
   const f = $(".drawer-f");
   if (f && !f.querySelector("[data-pedit]")) { const at = f.querySelector("[data-prevoke]") || f.querySelector("[data-close]");
     at?.insertAdjacentHTML("beforebegin", `<button class="btn" type="button" data-pedit="${esc(p.id)}">تعديل التصريح</button>`); }
@@ -8,7 +7,7 @@ permitView = async function(id){ await _pvEdit65(id); if (!permitDrawerIsOpen(id
   const paper = $("#permit-paper"); if (!paper) return;
   window.pFixNums?.(paper); paper.classList.add("editing");
   paper.querySelectorAll("[data-pf]").forEach(n => { try { n.contentEditable = "plaintext-only"; if (n.contentEditable !== "plaintext-only") n.contentEditable = "true"; } catch (_) { n.contentEditable = "true"; } n.setAttribute("spellcheck", "false"); });
-  if (!$(".pf-st")) paper.closest(".permit-wrap")?.insertAdjacentHTML("beforebegin", `<div class="pf-st" id="pf-st"><span>✎ اضغط على أي معلومة في التصريح لتعدّلها، وتنحفظ تلقائيًا.</span></div>`); };
+  if (!$(".pf-st")) paper.closest(".permit-wrap")?.insertAdjacentHTML("beforebegin", `<div class="pf-st" id="pf-st"><span>✎ اضغط على أي معلومة في التصريح لتعدّلها، وتنحفظ تلقائيًا.</span></div>`); }, "add65:permitView");
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-pedit]"); if (!t) return; if (!S.admin) return toast("تعديل التصريح لرئيس القسم أو مدير النظام");
   const p = S.permits.find(x => x.id === t.dataset.pedit); if (!p || p.revoked) return; const d = p.data || {}; closeDrawer();
   setTimeout(() => { const keep = { ...d, act_id:p.act_id || "", _edit:true }; if (d.days?.length) keep.days = d.days; permitForm(keep); if (S.form?.kind !== "permit") return;

@@ -35,8 +35,9 @@ hookOn("palAll", A0 => { const A = A0; if (S.admin) A.unshift({ g:"إجراءا�
 // add «تفويض» next to «تصريح» in the activity drawer, and in the Watheqa letter drawer
 hookOn("actForm", (_r, id, preset) => { const b = $(".drawer-f [data-pfrom]"); if (b && S.admin) b.insertAdjacentHTML("afterend", `<button class="btn btn-ghost" type="button" data-pgfrom="1" data-pd='${esc(b.dataset.pd)}'>تفويض تصريح</button>`); }, "add18:actForm");
 // show «صدر بتفويض» on a delegated permit
-async function permitView(id){ await permitViewBase(id); if (!permitDrawerIsOpen(id)) return; const p = S.permits.find(x => x.id === id); if (!p?.grant_id) return; const g = S.grants.find(x => x.id === p.grant_id);
-  $("#drawer .check")?.insertAdjacentHTML("afterend", `<div class="check"><b>صدر بتفويض</b><span>من ${esc(pname(g?.granted_by))} إلى ${esc(pname(p.issued_by))}</span></div>`); };
+async function permitView(id){ await permitViewBase(id); if (permitDrawerIsOpen(id)) await hookSeq("permitView", id); }
+hookOn("permitView", id => { const p = S.permits.find(x => x.id === id); if (!p?.grant_id) return; const g = S.grants.find(x => x.id === p.grant_id);
+  $("#drawer .check")?.insertAdjacentHTML("afterend", `<div class="check"><b>صدر بتفويض</b><span>من ${esc(pname(g?.granted_by))} إلى ${esc(pname(p.issued_by))}</span></div>`); }, "add18:permitView");
 document.addEventListener("click", async ev => {
   const t = ev.target.closest("button"); if (!t) return; const D = t.dataset;
   if (D.pgnew !== undefined) return grantForm();

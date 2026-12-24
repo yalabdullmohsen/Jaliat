@@ -90,8 +90,7 @@ function srFiltered(source=S.srecs){ const f = S.f, q = nkey(f.srq || ""), t = s
     && (!q || qhas([r.khatib, r.comm, r.mosque, r.summary, r.translation, r.flags, r.proof?.by, (cn[r.comm] || []).join(" ")].filter(Boolean).join(" "), q))); }
 document.addEventListener("input", ev => { if (ev.target.id !== "sr-q") return; S.f.srq = ev.target.value; clearTimeout(window.__srqT); window.__srqT = setTimeout(() => { render(); const e = $("#sr-q"); if (e) { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } }, 250); });
 document.addEventListener("click", ev => { if (!ev.target.closest("[data-srclr]")) return; delete S.f.srcm; render(); });
-const _vSermRec70 = vSermRec;
-vSermRec = function(){ const m=srMonthState70();void srMonthIndex70(); if(m.choice&&m.month!==m.choice)void srMonthLoad70(); const t = srTab(), dept=jlSec(), all = S.srecs.filter(r => srMonthDept70(r,dept) && r.comm !== "__test__" && (m.choice==="recent" || (m.loaded && srMonthKey70(r)===m.choice))).slice(0,m.choice==="recent"?300:undefined), n = k => k === "all" ? all.length : all.filter(r => srKind(r) === k).length;
+function srecMonth70(){ const m=srMonthState70();void srMonthIndex70(); if(m.choice&&m.month!==m.choice)void srMonthLoad70(); const t = srTab(), dept=jlSec(), all = S.srecs.filter(r => srMonthDept70(r,dept) && r.comm !== "__test__" && (m.choice==="recent" || (m.loaded && srMonthKey70(r)===m.choice))).slice(0,m.choice==="recent"?300:undefined), n = k => k === "all" ? all.length : all.filter(r => srKind(r) === k).length;
   const head = srMonthControl70(m) + `<div class="toolbar sr-fl"><div class="seg">${SR70.map(x => `<button type="button" class="${t === x[0] ? "on" : ""}" data-srtab="${esc(x[0])}">${esc(x[1])} <span class="num">${esc(String(n(x[0])))}</span></button>`).join("")}</div>
     <input class="f" id="sr-q" type="search" placeholder="ابحث: خطيب، مسجد، جالية، منسق، أو كلمة من الترجمة" value="${esc(S.f.srq || "")}" autocomplete="off">${S.f.srcm ? `<button type="button" class="btn" data-srclr>${esc(S.f.srcm)} ×</button>` : ""}</div>`;
   if (t === "kh") return head + vKhRecord();   /* يُفتح من تنبيه صفحة المكافآت */
@@ -99,7 +98,7 @@ vSermRec = function(){ const m=srMonthState70();void srMonthIndex70(); if(m.choi
   const warning=m.error?'<div class="check warn">تعذّر تحديث الشهر، وهذه آخر نتائج مؤكدة.</div>':"";
   const L = srFiltered(all); if (!L.length) return head + warning + (all.length?'<div class="empty">لا توجد تسجيلات مطابقة للفلاتر.</div>':'<div class="empty">لا توجد تسجيلات في الفترة المختارة.</div>');
 
-  const keep = S.srecs; S.srecs = L; try { return head + warning + _vSermRec70(); } finally { S.srecs = keep; } };
+  const keep = S.srecs; S.srecs = L; try { return head + warning + srecTour() + vSermRec0(); } finally { S.srecs = keep; } }
 
 /* ---- كشف المساجد: عمود المنسق، من الأنشطة المسجّلة في كل مسجد (والمتوفر فقط، والباقي يُترك فارغًا) ---- */
 const _vMosques70 = vMosques;

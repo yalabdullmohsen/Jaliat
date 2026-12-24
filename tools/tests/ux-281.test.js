@@ -18,7 +18,7 @@ test("الأهم أولًا: العاجل ثم ما يحتاج تدخلًا ثم
 });
 
 test("بالأغلفة وبلا طلبات شبكة، والأقسام تُطوى في مكانها (لا حذف ولا نقل خارج الحاويات)", () => {
-  assert.match(js, /const _vHome281 = vHome;\s*\nvHome = function/); assert.match(js, /hookOn\("afterRender", v => \{ if \(v === "home"\) hfLayout\(\); \}, "add281:hfLayout"\)/);
+  assert.match(js, /hookOn\("vHome", h => hfHtml\(\) \+ h/); assert.match(js, /hookOn\("afterRender", v => \{ if \(v === "home"\) hfLayout\(\); \}, "add281:hfLayout"\)/);
   assert.doesNotMatch(js, /sb\.(from|rpc)\(|sbAll\(|rpcAll\(|fetch\(|<style/);
   assert.match(js, /W\.seen = keep\[0\]; W\.muted = keep\[1\]/, "حالة منع التكرار في v244 تُعاد كما كانت");
   for (const k of ["mine", "brief", "dept", "wq"]) assert.match(js, new RegExp(`\\["${k}", "`));

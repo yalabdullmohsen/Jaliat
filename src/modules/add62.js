@@ -22,16 +22,12 @@ function wqPlan(w){ const P = wqPlanBase(w), p = wqParent(w), top = p || w, nos 
   P.have = S.E.filter(e => nos.has(e.doc) && !["ملغى", "مكتمل"].includes(e.status)); if (P.have.length) { P.acts = []; P.from = ""; P.comm = P.have[0].comm || P.comm; }
   const whole = a => a.mosque && a.lect && a.time && ((a.days || []).length || a.daily || a.start); P.bad = P.acts.filter(a => !whole(a)); P.acts = P.acts.filter(whole); return P; }
 /* list: incoming replies show which letter they answer */
-const _vWatheqa82 = vWatheqa;
-vWatheqa = function(){ const h = _vWatheqa82().replace(/(<[^>]*class="wq-i[^>]*data-wq="([^"]+)"[^>]*>(?:(?!class="wq-i)[\s\S])*?<span class="wq-t"><b>[\s\S]*?<\/b>)/g, (m, x, id) => { const w = wqById(id), p = w && wqDir(w) === "in" ? wqParentAny(w) : null, lc = p && wqLinkConf(w, p);
-    return p ? `${x}<span class="wq-r">↰ على كتابنا ${esc(p.no || "")} · ${fmt(wqDate(p))}${wqLinkChip(lc)}</span>` : m; });
-  return h; };
+hookOn("vWatheqa", h => h.replace(/(<[^>]*class="wq-i[^>]*data-wq="([^"]+)"[^>]*>(?:(?!class="wq-i)[\s\S])*?<span class="wq-t"><b>[\s\S]*?<\/b>)/g, (m, x, id) => { const w = wqById(id), p = w && wqDir(w) === "in" ? wqParentAny(w) : null, lc = p && wqLinkConf(w, p);
+    return p ? `${x}<span class="wq-r">↰ على كتابنا ${esc(p.no || "")} · ${fmt(wqDate(p))}${wqLinkChip(lc)}</span>` : m; }), "add62:vWatheqa");
 /* approval documents in «الوثائق»: show the original letter and the approval letter of each other */
-const _listForm82 = listForm;
-listForm = function(kind, key){ const r = _listForm82.apply(this, arguments); if (kind !== "doc") return r;
+hookOn("listForm:done", (kind, key) => { if (kind !== "doc") return;
   setTimeout(() => { const d = docBy[key], b = $(".drawer-b"); if (!d || !b || b.querySelector(".doc-ln")) return;
     const w = wqByNo(key), p = d.orig || (w && wqParent(w)?.no), kids = d.appr ? String(d.appr).split("،") : (w ? wqKids(w).map(k => k.no) : []);
     if (!p && !kids.length) return;
     const btn = no => { const x = wqByNo(no); return x ? `<button type="button" class="chip t1" data-wq="${esc(x.id)}">${esc(no)}</button>` : `<span class="chip">${esc(no)}</span>`; };
-    b.insertAdjacentHTML("afterbegin", `<div class="check ok doc-ln">${p ? `<b>كتاب موافقة على كتابنا الأصلي ${btn(p)}</b><span>الأوقات والمساجد والمحاضرون من الكتاب الأصلي.</span>` : `<b>كتاب الموافقة: ${kids.map(btn).join(" ")}</b><span>هذا كتابنا الأصلي، والموافقة وصلت عليه.</span>`}</div>`); }, 0);
-  return r; };
+    b.insertAdjacentHTML("afterbegin", `<div class="check ok doc-ln">${p ? `<b>كتاب موافقة على كتابنا الأصلي ${btn(p)}</b><span>الأوقات والمساجد والمحاضرون من الكتاب الأصلي.</span>` : `<b>كتاب الموافقة: ${kids.map(btn).join(" ")}</b><span>هذا كتابنا الأصلي، والموافقة وصلت عليه.</span>`}</div>`); }, 0); }, "add62:listForm");

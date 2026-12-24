@@ -118,8 +118,7 @@ function pGate(){ const g = id => document.querySelector("#" + id)?.value || "",
   if (mode === "clock") { const a = g("p-from"), b = g("p-to"); if (!a) E.push("وقت البداية ناقص"); else if (b && b <= a) E.push("وقت النهاية يجب أن يكون بعد البداية"); else if (a < "04:00" || (b || a) > "23:30") E.push("الوقت خارج ساعات الدروس المعتادة"); }
   if (g("p-pray") === "بعد صلاة الجمعة" && dOf(date).getDay() !== 5) E.push("«بعد صلاة الجمعة» والتاريخ ليس يوم جمعة");
   return E; }
-const _pIssue95 = permitIssue;
-permitIssue = async function(){ const E = pGate(); if (E.length) { if (!window.PBULK) toast("دقّق قبل الإصدار: " + E[0] + (E.length > 1 ? ` (+${E.length - 1})` : "")); return null; } return _pIssue95.apply(this, arguments); };
+hookOn("permitIssue:guard", () => { const E = pGate(); if (E.length) { if (!window.PBULK) toast("دقّق قبل الإصدار: " + E[0] + (E.length > 1 ? ` (+${E.length - 1})` : "")); return null; } }, "add66:gate");
 
 /* v96: PDF لبيانات الطلب لإرفاقه بالكتاب الموجه لإدارة المساجد */
 async function rqPdf(id){ const r = S.reqs.find(x => x.id === id); if (!r) return; const d = r.data || {}, acts = d.acts || [];

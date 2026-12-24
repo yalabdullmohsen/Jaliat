@@ -56,11 +56,9 @@ const pBookD = () => S.form?.book ? { book:S.form.book } : {};
    والجدول الواصل من وثيقة ملتصق الكلمات (23/12/2026: صدر تصريح باسم «البرنامجالمسجدالمنطقة…»)، فتُفحص الكلمة داخل النص أيضًا */
 const HDR_GLUE = /البرنامج|المنطق[ةه]\s*المحافظ|المحافظ[ةه]\s*اليوم|المنطق[ةه]\s*اليوم|اليوم\s*(?:الوقت|التوقيت|والتاريخ)|اسم الشيخ|الشيخ\s*المسجد/;
 const sane = v => !!String(v || "").trim() && !HDR_GLUE.test(v) && !String(v).trim().split(/\s+/).some(x => HDR_W.test(x) && x !== "مسجد" && x !== "جامع");
-const _permitIssue73 = permitIssue;
-permitIssue = async function(){ const sh = $("#p-sheikh")?.value, mo = $("#p-mosque")?.value;
-  if (!sane(sh)) return toast("اسم المحاضر يبدو رأس جدول وليس اسمًا، صحّحه قبل الإصدار");
-  if (HDR_GLUE.test(String(mo || ""))) return toast("اسم المسجد غير صحيح، صحّحه قبل الإصدار");
-  return _permitIssue73(); };
+hookOn("permitIssue:guard", () => { const sh = $("#p-sheikh")?.value, mo = $("#p-mosque")?.value;
+  if (!sane(sh)) { toast("اسم المحاضر يبدو رأس جدول وليس اسمًا، صحّحه قبل الإصدار"); return null; }
+  if (HDR_GLUE.test(String(mo || ""))) { toast("اسم المسجد غير صحيح، صحّحه قبل الإصدار"); return null; } }, "add73:sane");
 
 /* صفحة المنسقون: أزرار ظاهرة للإضافة والتعديل بدل البحث عنها — «إضافة جالية»، وعلى كل جالية «+ منسق» و«تعديل» */
 function ccCards(){ if (S.view !== "coords" || !canCC()) return;

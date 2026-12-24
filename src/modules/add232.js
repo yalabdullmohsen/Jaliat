@@ -257,10 +257,9 @@ const simBtn = (kind, id) => `<div class="sim-wrap"><button type="button" class=
 pageOn("kb", { ready:true, draw:() => vKb() });
 pageOn("p360", { ready:true, draw:() => vP360(), title:() => { const ent = p3Ent(P3.kind, P3.id); return ent ? (innerWidth < 640 ? ent.name : `${TITLES.p360}: ${ent.name}`) : TITLES.p360; } });
 hookOn("vComm", h => { return S.comm && (S.comms || []).some(c => c.name === S.comm) ? `<div class="p3-entry">${p3Btn("comm", S.comm, "الملف الشامل للجالية", "btn-primary")}</div>` + h : h; }, "add232:vComm");
-const _listForm232 = listForm;
-listForm = function(kind, key){ const r = _listForm232.apply(this, arguments); if (S.form?.kind !== "list" || !(S.form.i >= 0)) return r;
+hookOn("listForm:done", (kind, key) => { if (S.form?.kind !== "list" || !(S.form.i >= 0)) return;
   const h = kind === "co" ? p3Btn("co", S.form.i, "الملف الشامل للمنسق") : kind === "mos" ? p3Btn("mos", key, "الملف الشامل للمسجد") : "";
-  if (h) $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<div class="p3-entry p3-dr">${h}</div>`); return r; };
+  if (h) $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<div class="p3-entry p3-dr">${h}</div>`); }, "add232:listForm");
 hookOn("actForm", (r, id, preset) => { const e = id && S.byId?.get(id); if (!e || S.form?.kind !== "act" || $("#sim-wrap-act")) return r;
   const comm = e.comm && (S.comms || []).some(c => c.name === e.comm), mos = (S.mosques || []).some(m => String(m.id) === String(e.mosque));
   $(".drawer-b")?.insertAdjacentHTML("beforeend", `<div id="sim-wrap-act" class="p3-entry p3-dr">${comm ? p3Btn("comm", e.comm, "الملف الشامل: " + e.comm) : ""}${mos ? p3Btn("mos", e.mosque, "الملف الشامل للمسجد") : ""}</div>${simBtn("act", id)}`); return r; }, "add232:actForm");
