@@ -9,7 +9,7 @@ function model({kind='جديد',value='المرفق المطلوب لم يصل',
  send.closest=button.closest;
  const result={id:item.id,data:null,status:null,updated_at:''};
  const query={update(data){writes.push(data);Object.assign(result,data);return this;},eq(...f){filters.push(f);return this;},select(){return this;},async maybeSingle(){return {data:fail?null:result};}};
- const c=vm.createContext({esc,S:{reqs:[item],form:{id:item.id},canWrite},$:()=>input,rqKind:x=>x.data.kind,rq5Open:()=>item.status==='جديد',sb:{from:()=>query},toast:x=>notices.push(x),render(){},closeDrawer(){},reqForm(){},writeFail(){notices.push('error')}});
+ const c=vm.createContext({esc,S:{reqs:[item],form:{id:item.id},canWrite},$:()=>input,rqKind:x=>x.data.kind,rq5Inq:x=>x.data.kind==='استفسار',rq5Open:()=>item.status==='جديد',sb:{from:()=>query},toast:x=>notices.push(x),render(){},closeDrawer(){},reqForm(){},writeFail(){notices.push('error')}});
  new vm.Script(s.slice(s.indexOf('const rd5WhoList'),s.indexOf('/* التجديد'))+s.slice(s.indexOf('async function rd5Reply'),s.indexOf('document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-rd5]")'))+'\nthis.renderWho=rd5WhoList;').runInContext(c);
  return {c,item,writes,filters,notices,button,send};
 }
@@ -21,9 +21,13 @@ test('زر الرفض يحفظ الحالة والسبب معًا من أول ض
  assert.deepEqual(filters,[['id','example'],['status','جديد'],['updated_at','2026-12-20']]);
 });
 test('لا رفض بلا سبب أو صلاحية أو عبر مسار القاعة المخصص',async()=>{
- for(const config of [{value:'  '},{canWrite:false},{kind:'حجز قاعة'},{kind:'استبدال خطيب'}]){
+ for(const config of [{value:'  '},{canWrite:false},{kind:'حجز قاعة'},{kind:'استبدال خطيب'},{kind:'استفسار'}]){
   const {c,writes,button}=model(config);await c.rd5Reply(button);assert.equal(writes.length,0);
  }
+});
+test('الرد على الاستفسار يغلقه في الحفظ نفسه',async()=>{
+ const {c,item,writes,send}=model({kind:'استفسار'});await c.rd5Reply(send);
+ assert.equal(writes.length,1);assert.equal(writes[0].status,'مكتمل');assert.equal(item.data.reply,'المرفق المطلوب لم يصل');
 });
 test('الإخفاق يعيد الزرين، والرد العادي لا يرفض الطلب',async()=>{
  let t=model({fail:true});await t.c.rd5Reply(t.button);assert.equal(t.item.status,'جديد');assert.equal(t.button.disabled,false);assert.equal(t.send.disabled,false);

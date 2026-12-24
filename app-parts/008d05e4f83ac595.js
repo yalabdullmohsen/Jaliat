@@ -1,13 +1,3 @@
-  <div class="kpis k6">
-    ${d("كل الأنشطة",t.length,"","acts",F0({st:""}))}
-    ${d("الجارية الآن",n,"ok","acts",F0({st:"run"}))}
-    ${d("أنشطة اليوم",i.length,"t1","cal",null,esc(DAYS[e.getDay()]))}
-    ${d(`تنتهي خلال ${arCount(WARN_DAYS,"يوم",{acc:1})}`,s,"warn","acts",F0({st:"ينتهي قريباً"}))}
-    ${d("القادمة",a,"gold","acts",F0({st:"قادم"}))}
-    ${d("تعارضات",o,"bad","acts",F0({st:"cf"}))}
-  </div>
-  <div class="panel"><div class="panel-h"><h3>الأيام السبعة القادمة</h3><span class="legend">${TYPES.map(p=>`<span><i class="dot ${TK[p]}"></i>${esc(p)}</span>`).join("")}</span></div>
-    <div class="panel-b"><div class="week">${l.map(p=>{const f=isoOf(p.d);return`<button class="wd${f===TODAY?" today":""}" data-wday="${f}">
       <span class="h"><b>${esc(DAYS[p.d.getDay()])}</b><span class="num">${p.d.getDate()}/${p.d.getMonth()+1}</span></span>
       <span class="c num">${p.n}</span><span class="stack">${p.t.map((m,h)=>m?`<i style="width:${m/Math.max(1,p.n)*100}%;background:var(--t${h+1})"></i>`:"").join("")}</span></button>`}).join("")}</div></div></div>
   <div class="home-grid">

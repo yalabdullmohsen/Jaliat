@@ -19,3 +19,4 @@ details.rd5-e{display:block}.rd5-e>summary{cursor:pointer;font-weight:700;min-he
 @media (max-width:560px){.rd5-who-list>div{grid-template-columns:84px minmax(0,1fr);gap:4px 10px;padding-block:6px}}
 @media (max-width:560px){.rd5-n .btn{grid-column:1}.rd5-n,.rd5-m{grid-template-columns:minmax(0,1fr);gap:2px}.rd5-s{padding:12px}.rk-dl>div{grid-template-columns:100px minmax(0,1fr)}}
 .rd5-ml{white-space:pre-line}
+.rd5-q{margin:0;white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere}
