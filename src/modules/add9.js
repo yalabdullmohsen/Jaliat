@@ -247,7 +247,7 @@ function srProposalPanel(FR, L){
   }
   return `<details class="panel sr-proposals"><summary class="panel-h"><b>مقترحات الخطباء ومكان الإلقاء</b><span class="chip">${esc(String(list.length))}</span></summary><div class="sr-h"><span class="s">المقترحات لا تملأ خانة المكافأة. تُحتسب الخطبة فقط بعد أن يسجّل الموظف من ألقاها.</span>${SR_REC.loading ? '<span class="s">جارٍ تحميل بيانات التسجيلات…</span>' : SR_REC.err ? '<span class="s">لم يكتمل تحميل التسجيلات. أعد تحميل الصفحة للمراجعة.</span>' : ""}</div>${list.length ? `<div class="table-wrap"><table class="stbl"><thead><tr><th>الجمعة</th><th>المسجد</th><th>الخطيب المقترح</th><th>حالة الإلقاء</th></tr></thead><tbody>${list.map(x => `<tr><td>${esc(fmt(x.fri))}</td><td>${esc(x.mosque || "—")}</td><td>${esc(x.text || "—")}</td><td>${esc(x.status)}${S.canWrite && x.key && x.fri <= TODAY ? ` <button type="button" class="btn btn-ghost" data-src="${esc(x.key)}">مراجعة الإلقاء</button>` : ""}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">لا مقترحات في هذا العرض</div>`}</details>`;
 }
-function vRewards(){ return hookPipe("vRewards", vRewards0); }
+function vRewardsAll(){ return hookPipe("vRewards", vRewards0); }
 function vRewards0(){
   if (!SR.loaded) { srLoad().then(() => { srLive(); if (S.view === "rewards") render(); }); return `<div class="loading">جارٍ تحميل سجل الخطب…</div>`; }
   if (!SR.ok) return `<div class="check warn"><b>لم يكتمل تحميل سجل الخطب</b><span>لا يُعرض كشف ولا إجمالي من بيانات ناقصة.</span><button type="button" class="btn" data-srretry>إعادة التحميل</button></div>`;

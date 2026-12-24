@@ -104,20 +104,19 @@ function ia4Chat(messages, o){ o = o || {}; const run = async () => {
 async function ia4Plan(q){ try { const prev = IA.frame?.title || ""; const raw = await ia4Chat(ia4PlanMsgs(q, prev), { json:IA4_SCHEMA, t:0, max:160 }); return JSON.parse(raw); } catch (e) { logErr("ia4:plan", e); return null; } }
 
 /* الربط بالمحرك: القواعد تحسم المنع والحقن والنوايا الواضحة، والنموذج يفهم ما بقي ويكتب الإجابة */
-const _iaAnswer324 = iaAnswer;
-iaAnswer = async function(q){ if (IA4.st !== "ready" || ia2Split(q).length > 1) return _iaAnswer324(q);
+async function iaAnswer(q){ if (IA4.st !== "ready" || ia2Split(q).length > 1) return iaAnswerSem(q);
   const n = iaNorm(q), ctx = iaCtx(), N = ia2Names();
   const dc = ia2Decide(q, { oldFn:x => iaRoute(x, { today:ia2T() }), frame:IA.frame || null, view:ctx.view, names:N, today:ia2T(), hasEnt:typeof iaEnt === "function" && iaHasEnt(iaEnt(q)), wqx:!!IA.wqx, blocked:IA_BLOCKED.test(n) });
-  if (dc.kind === "blocked" || dc.kind === "guard") return _iaAnswer324(q);
+  if (dc.kind === "blocked" || dc.kind === "guard") return iaAnswerSem(q);
   if (dc.kind === "old" && dc.intent === "compose") return { route:"ai", intent:"ai:compose", title:"مسودة", ai:{ mode:"compose", q }, lines:[], src:[] };
   const unsure = dc.kind === "fallback" || (dc.kind === "sem" && !dc.r.ops.length && !Object.keys(dc.r.f || {}).length && !dc.r.inherit);
   if (unsure) { const plan = await ia4Plan(q);
     if (plan && plan.kind === "compose") return { route:"ai", intent:"ai:compose", title:"مسودة", ai:{ mode:"compose", q }, lines:[], src:[] };
     if (plan && plan.kind === "data") { const r = ia4ToR(plan, IA.frame, N, ia2T(), ia2Period, ia2Name);
       if (r && IA2_DS[r.dom]) { const A = ia2Exec(r); if (A) { IA.frame = { dom:r.dom, f:r.f, by:r.by, ops:r.ops, ids:A.ids || null, title:A.title }; A.noCp = true; A.scope = (A.scope ? A.scope + " · " : "") + "فهم الذكاء المحلي"; return A; } }
-      if (r && IA2_TOOLMAP[r.dom]) return _iaAnswer324(q); }
+      if (r && IA2_TOOLMAP[r.dom]) return iaAnswerSem(q); }
     if (!plan || plan.kind === "chat" || plan.kind === "howto") return { route:"ai", intent:"ai:" + (plan?.kind || "chat"), title:"", ai:{ mode:plan?.kind === "howto" ? "howto" : "chat", q }, lines:[], src:[] }; }
-  const a = await _iaAnswer324(q);
+  const a = await iaAnswerSem(q);
   /* القياس الفعلي على ماك M5 (12/12/2026): صياغة النموذج 3B لإجابات البيانات ضعيفة العربية، فتُعرض النتيجة المحسوبة وحدها */
   if (a && a.route === "kb") a.ai = { mode:"howto", q };
   if (a && a.route === "copilot") return { route:"ai", intent:"ai:compose", title:"مسودة", ai:{ mode:"compose", q }, lines:[], src:[] };

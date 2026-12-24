@@ -422,7 +422,7 @@ function iaDraft(kind, q){ const t0 = iaToday(), clean = iaRed(q, false).text.re
 const IA_BLOCKED = /(اعتمد|اعتماد)\s+(المكاف|كشف)|صرف|حوّل|حول مبلغ|امنح\s+صلاحي|اعط\s*صلاحي|منح\s+صلاحي|ارسل\s+(الكتاب|كتاب|خطاب)\s+رسمي|احذف\s+(كل|جميع)/;
 
 /* ======================= السؤال: التوجيه ثم التنفيذ ======================= */
-async function iaAnswer(q){ const c = iaCtx(), n = iaNorm(q);
+async function iaAnswerRules(q){ const c = iaCtx(), n = iaNorm(q);
   if (IA_BLOCKED.test(n)) return { route:"help", title:"إجراء غير متاح للمساعد", lines:["المساعد لا ينفّذ إجراءات مالية ولا اعتماد مكافآت ولا منح صلاحيات ولا إرسال مراسلات رسمية. نفّذها من شاشتها المختصة بصلاحيتك."], src:[] };
   if (c.ent && /لخص|ملخص/.test(n) && /السجل|هذا|هذي|هذه/.test(n) && typeof axSummary === "function") return iaFromAx(axSummary(c));
   if (c.ent && /الخطوه|التاليه|بعدين|وش اسوي/.test(n) && typeof axNext === "function") return iaFromAx(axNext(c));

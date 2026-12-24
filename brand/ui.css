@@ -36,7 +36,7 @@ body{font-family:var(--f-ui)!important;background:var(--bg);color:var(--ink);-we
 ::selection{background:rgba(184,146,74,.30)}
 
 /* ---------- البطاقات: زوايا وظلال الماك بدل الحدود ---------- */
-.card,.stat,.rep,.set,.late-card{border-radius:var(--mac-r)!important;border-color:transparent!important;box-shadow:var(--sh)!important;background:var(--card)}
+.card,.stat,.rep,.set{border-radius:var(--mac-r)!important;border-color:transparent!important;box-shadow:var(--sh)!important;background:var(--card)}
 
 /* ---------- الأزرار ---------- */
 .btn,button.go,a.go,.go{border-radius:var(--mac-rs)!important;font-weight:600;transition:box-shadow .15s,transform .12s,background .15s}

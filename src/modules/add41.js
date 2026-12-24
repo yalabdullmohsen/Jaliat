@@ -12,7 +12,7 @@ function wqPlanBase(w){ const P = (() => { try { return parseActs(w.body || "");
   const start = wqApDate(w) || TODAY, end = addMonths(start, 6);
   const acts = (P.acts || []).map(a => { try { return tolAct(a, { comm }); } catch (_) { return null; } }).filter(a => a && (a.mosque || a.mosRaw));
   return { no:w.no, comm, start, end, acts }; }
-function wqApprove(id){ const w = S.wq.find(x => x.id === id); if (!w) return; const P = wqPlan(w), C = wqCase(w); S.form = { kind:"wqap", id, plan:P, c:C };
+function wqApprove0(id){ const w = S.wq.find(x => x.id === id); if (!w) return; const P = wqPlan(w), C = wqCase(w); S.form = { kind:"wqap", id, plan:P, c:C };
   if (C.k === "add" && C.target) { P.have = [S.byId.get(C.target.id)].filter(Boolean); P.acts = []; P.bad = []; P.comm = P.have[0]?.comm || P.comm; const d = docBy[P.have[0]?.doc]; if (d?.end) P.end = d.end; }
   openDrawer(`اعتماد الموافقة ${w.no}`, `<div class="check ok"><b>${esc(w.subj || "")}</b><span>${esc(wqFrom(w) || "")} · ${fmt(wqDate(w))}</span></div>
     ${fld("ap-comm", "الجالية والمنسق", `<select class="f" id="ap-comm"><option value="">— اختر —</option>${S.comms.filter(c => !c.pending).map(c => `<option${c.name === P.comm ? " selected" : ""}>${esc(c.name)}</option>`).join("")}</select>`)}

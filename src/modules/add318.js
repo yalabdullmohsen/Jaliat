@@ -68,22 +68,20 @@ function alxReply(analyses, opt){ opt = opt || {}; if (!opt.canWrite) return [];
 if (typeof module !== "undefined") module.exports = { alxCat, alxTier, alxWeight, alxDedupe, alxSort, alxReply, ALX_TIER, ALX_RANK, ALX_W, ALX_ACTION_ST, ALX_PREF };
 
 if (typeof window !== "undefined") {
-  const alxOff = () => { try { return new Set((S.prefs && S.prefs.off) || []); } catch (e) { return new Set(); } };  /* تعذّر قراءة التفضيلات: لا كتم */
-  /* تحليلات الكتب الصادرة من محرك فهم المراسلات (rxOf من add316، قراءة فقط) */
-  function alxReplyLive(){
-    if (!S.canWrite || typeof rxOf !== "function" || !Array.isArray(S.wq)) return [];
-    const an = [];
-    for (const w of S.wq) { if (!w || w.dir !== "out") continue;
-      let R; try { R = rxOf(w); } catch (e) { continue; }   /* كتاب يتعذّر تحليله: يُتجاوز بلا أثر */
-      if (!R) continue;
-      an.push({ dir:"out", status:R.status, overdue:!!R.overdue, review:!!R.review, registered:!!(typeof docBy === "object" && docBy && docBy[w.no]) });
-    }
-    return alxReply(an, { canWrite:S.canWrite, ar:(n, u, o) => (typeof arCount === "function" ? arCount(n, u, o) : n + " " + u) });
-  }
-  const _alerts318 = alerts;
-  alerts = function(){ const A = _alerts318.apply(this, arguments); let L = A;
-    try { L = [...A, ...alxReplyLive()]; } catch (e) { L = A; }   /* تعذّر توليد تنبيهات وثيقة: تبقى التنبيهات الأساسية */
-    try { return alxSort(L, alxOff()); } catch (e) { return L; }   /* تعذّر الفرز: ترجع القائمة كما هي */
-  };
   Object.assign(window, { alxSort, alxDedupe, alxCat, alxTier });
 }
+const alxOff = () => { try { return new Set((S.prefs && S.prefs.off) || []); } catch (e) { return new Set(); } };  /* تعذّر قراءة التفضيلات: لا كتم */
+/* تحليلات الكتب الصادرة من محرك فهم المراسلات (rxOf من add316، قراءة فقط) */
+function alxReplyLive(){
+  if (!S.canWrite || typeof rxOf !== "function" || !Array.isArray(S.wq)) return [];
+  const an = [];
+  for (const w of S.wq) { if (!w || w.dir !== "out") continue;
+    let R; try { R = rxOf(w); } catch (e) { continue; }   /* كتاب يتعذّر تحليله: يُتجاوز بلا أثر */
+    if (!R) continue;
+    an.push({ dir:"out", status:R.status, overdue:!!R.overdue, review:!!R.review, registered:!!(typeof docBy === "object" && docBy && docBy[w.no]) });
+  }
+  return alxReply(an, { canWrite:S.canWrite, ar:(n, u, o) => (typeof arCount === "function" ? arCount(n, u, o) : n + " " + u) });
+}
+function alerts(){ const A = alerts0(); let L = A;
+  try { L = [...A, ...alxReplyLive()]; } catch (e) { L = A; }   /* تعذّر توليد تنبيهات وثيقة: تبقى التنبيهات الأساسية */
+  try { return alxSort(L, alxOff()); } catch (e) { return L; } }   /* تعذّر الفرز: ترجع القائمة كما هي */

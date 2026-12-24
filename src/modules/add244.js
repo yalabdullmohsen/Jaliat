@@ -80,7 +80,7 @@ function alertIndex(force){
     for (const r of akRadarAll()) { const k = akKey(r, "radar", c); put(k, "radar", r); const e = M.get(k); if (e && (!e.radar || r.st === "open")) e.radar = r; }
     for (const r of (typeof OB === "object" ? OB.all || OB.list || [] : [])) put(akKey(r, "oblig", c), "oblig", r);
     try { for (const x of ibCollect()) put(akKey(x, "inbox", c), "inbox", x); } catch (e) { logErr("add244:82", e); }
-    try { for (const f of [_wsTasks244, _wsActions244, _wsDates244]) for (const x of f()) put(akKey(x, "home", c), "home", x); } catch (e) { logErr("add244:83", e); }
+    try { for (const f of [wsTasks0, wsActions0, wsDates0]) for (const x of f()) put(akKey(x, "home", c), "home", x); } catch (e) { logErr("add244:83", e); }
     for (const r of (typeof TX === "object" ? TX.all || [] : [])) if (r.open || r.cls === "closed") put(akKey(r, "tx", c), "tx", r);
   } finally { AK.busy = false; }
   AK.idx = M; AK.at = Date.now(); return M; }
@@ -99,12 +99,14 @@ function vOblig(){ if (OB.loaded) akObFilter(); const h = vObligBase.apply(this,
     .replace(`<div class="ob-grid">`, akMutedNote(OB.muted, "الالتزامات") + `<div class="ob-grid">`); }
 
 /* ---------- الرئيسية: «ماذا عليّ اليوم» أولًا بلا تكرار، والإحاطة لا تعيد ما ظهر فوقها ---------- */
-const _wsTasks244 = wsTasks, _wsActions244 = wsActions0, _wsDates244 = wsDates0;
 const WSK = { seen:new Set(), muted:0 };
-const akWs = orig => function(){ const c = akCtx(), out = [];
-  for (const x of orig.apply(this, arguments)) { const k = x._ak = akKey(x, "home", c); if (akMuted(k)) { WSK.muted++; continue; } if (WSK.seen.has(k)) continue; WSK.seen.add(k); out.push(x); }
+const akWs = L => { const c = akCtx(), out = [];
+  for (const x of L) { const k = x._ak = akKey(x, "home", c); if (akMuted(k)) { WSK.muted++; continue; } if (WSK.seen.has(k)) continue; WSK.seen.add(k); out.push(x); }
   return out; };
-wsTasks = akWs(_wsTasks244); wsActions = akWs(_wsActions244); wsDates = akWs(_wsDates244);
+/* بلا تكرار أولًا، ثم ما تضيفه الوحدات (الأولويات ومواعيد الرادار، add251) */
+function wsTasks(){ return akWs(wsTasks0()); }
+function wsActions(){ return hookPipe("wsActions", () => akWs(wsActions0())); }
+function wsDates(){ return hookPipe("wsDates", () => akWs(wsDates0())); }
 hookOn("vHome:pre", () => { WSK.seen = new Set(); WSK.muted = 0; AK.at = 0; }, "add244:vHome");
 hookOn("vHome", h => {
   /* الإحاطة: سطر الرادار الذي ظهر في «ماذا عليّ اليوم» يُحذف منها، والباقي يحمل مفتاحه */

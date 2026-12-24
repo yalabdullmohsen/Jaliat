@@ -22,9 +22,8 @@ const XD252 = (() => {
   return { toDate, rowsJ, rowsA, patch };
 })();
 if (typeof module !== "undefined") module.exports = XD252;
-if (typeof window !== "undefined" && typeof loadScript === "function") {
-  const _ls252 = loadScript;
-  loadScript = function(src){ return _ls252.apply(this, arguments).then(r => { if (window.XLSX) XD252.patch(window.XLSX); lfFix252(); return r; }); };
+function loadScript(){ return loadScript0(...arguments).then(r => { if (window.XLSX) XD252.patch(window.XLSX); lfFix252(); return r; }); }
+if (typeof window !== "undefined") {
   if (window.XLSX) XD252.patch(window.XLSX);
   /* المكتبة قد تُستبدل (المنسّقة بعد الكاملة): يُعاد الربط قبل أي تصدير بنقرة */
   document.addEventListener("click", () => { if (window.XLSX) XD252.patch(window.XLSX); }, true);

@@ -76,7 +76,7 @@ function sriApply(s){ const h = SRI_MAP[s.src] || SRI_MAP[s.src.replace(vendorUr
 const sriHeal = src => window.caches ? caches.keys().then(ks => Promise.all(ks.map(k => caches.open(k).then(c => c.delete(src))))).catch(e => logErr("sriHeal", e)) : Promise.resolve();
 /* v614: سبب جذري لـ«[wq_att] pdfjsLib is not defined»: النسخة السابقة تعيد النجاح فورًا إن وُجد وسم script بالمصدر نفسه ولو لم ينتهِ تحميله، فيستخدم الطالب الثاني المكتبة قبل جاهزيتها. الآن وعد واحد لكل مصدر يشاركه كل الطالبين، ويُمسح عند الفشل لتُعاد المحاولة. */
 const LS_PENDING = new Map();
-function loadScript(src, again){ if (/^vendor\//.test(src)) src = vendorUrl(src); if (!again && LS_PENDING.has(src)) return LS_PENDING.get(src);
+function loadScript0(src, again){ if (/^vendor\//.test(src)) src = vendorUrl(src); if (!again && LS_PENDING.has(src)) return LS_PENDING.get(src);
   const pr = new Promise((res, rej) => { const old = !again && [...document.scripts].find(s => s.src === src);
     if (old) { if (old.dataset.ready === "1") return res(); old.addEventListener("load", () => { old.dataset.ready = "1"; res(); }, { once:true }); old.addEventListener("error", () => rej(new Error("load")), { once:true }); return; }
     const s = document.createElement("script"); s.src = src; sriApply(s); s.onload = () => { s.dataset.ready = "1"; res(); };
@@ -109,7 +109,7 @@ function prepImage(file){ /* Otsu threshold + upscale small images */
 }
 /* =============== 2) Request form (القائمة في add359) =============== */
 const sel = (id, opts, v, ph) => `<select class="f" id="${id}"><option value="">${ph || "—"}</option>${opts.map(o => `<option${o === v ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
-async function reqForm(id){
+async function reqDrawer0(id){
   const r = S.reqs.find(x => x.id === id); if (!r) return;
   const d = r.data || {}; S.form = { kind:"req", id }; S.rqActs = (d.acts || []).map(a => ({ ...a }));
   const coords = S.coords.filter(c => c.comm && c.comm === d.comm);
@@ -137,8 +137,7 @@ async function reqForm(id){
 }
 /* D-02: سلسلة reqForm الطويلة (13 غلافًا بعد الأصل تضيف عناصر للدرج بعد رسمه) صارت سجل خطّافات بالترتيب نفسه؛ كل خطّاف يُنفَّذ بعد الأصل وقبل أغلفة add330 وما بعده */
 const REQ_HOOKS = []; function reqFormHook(h){ REQ_HOOKS.push(h); }
-const _reqFormBase = reqForm;
-reqForm = async function(id){ await _reqFormBase(id); for (const h of REQ_HOOKS) await h(id); };
+async function reqDrawer(id){ await reqDrawer0(id); for (const h of REQ_HOOKS) await h(id); }
 function rqAttachmentLinks(files, urls, hidden){
   const unavailable=hidden ? `<p class="s rq-hid">${arCount(hidden,"مرفق")} خارج نطاق قسمك لا يُعرض</p>` : "";
   return unavailable+files.map((p,i)=>urls[i]
@@ -329,7 +328,7 @@ function attBlock(e){
 
 
 /* =============== 7) Alerts bell + device notifications =============== */
-function alerts(){
+function alerts0(){
   const A = [];
   const nReq = S.reqs.filter(r => r.status === "جديد").length; if (nReq) A.push({ k:"gold", t:`${arCount(nReq, "طلب", { adj:"وارد جديد" })}`, go:"inbox" });
   const exp = S.docs.filter(d => d.end && d.end >= TODAY && d.end <= addDays(TODAY, 14) && S.E.some(e => e.doc === d.no && e.live)); if (exp.length) A.push({ k:"warn", t:`${arCount(exp.length, "موافقة")} تنتهي خلال 14 يومًا`, s:exp.slice(0, 4).map(d => d.no + " (" + fmt(d.end) + ")").join("، "), go:"docs" });

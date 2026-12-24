@@ -12,7 +12,7 @@ const wsIn = (d, n) => !!d && d >= TODAY && diffDays(TODAY, d) <= n;
 const wsWhen = d => { const n = diffDays(TODAY, d); return n < 0 ? `متأخرة ${arCount(-n, "يوم")}` : n === 0 ? "اليوم" : n === 1 ? "غدًا" : `بعد ${arCount(n, "يوم", { acc:1 })} · ${fmt(d)}`; };
 
 /* ---- البنود: { k: درجة اللون, t: العنوان, s: التفاصيل, nx: الخطوة التالية, open: رمز openLink أو rd: مفتاح الرادار, l: نص الزر } ---- */
-function wsTasks(){ const me = S.me?.id; if (!me || typeof TK_OPEN === "undefined") return [];
+function wsTasks0(){ const me = S.me?.id; if (!me || typeof TK_OPEN === "undefined") return [];
   const open = (S.tasks || []).filter(t => t.assignee === me && TK_OPEN.includes(t.status) && t.waiting !== "mgr");
   const late = open.filter(t => t.due && t.due < TODAY).sort((a, b) => a.due.localeCompare(b.due));
   const soon = open.filter(t => wsIn(t.due, WS_DAYS)).sort((a, b) => a.due.localeCompare(b.due));
@@ -20,7 +20,6 @@ function wsTasks(){ const me = S.me?.id; if (!me || typeof TK_OPEN === "undefine
   return [...late.map(t => ({ k:"bad", t:t.title, s:`م-${t.no ?? t.id} · ${wsWhen(t.due)}`, nx:"أنجزها أو اطلب تمديد الموعد", open:`task:${t.id}`, l:"فتح المهمة" })),
     ...soon.map(t => ({ k:t.due === TODAY ? "warn" : "gold", t:t.title, s:`م-${t.no ?? t.id} · ${wsWhen(t.due)}`, nx:t.due === TODAY ? "ابدأ بها اليوم" : "خطّط لها قبل موعدها", open:`task:${t.id}`, l:"فتح المهمة" })),
     ...fresh.map(t => ({ k:"gold", t:t.title, s:`م-${t.no ?? t.id} · جديدة${t.assigner ? " من " + pname(t.assigner) : ""}`, nx:"اطّلع عليها وحدد موعدًا", open:`task:${t.id}`, l:"فتح المهمة" }))]; }
-function wsActions(){ return hookPipe("wsActions", wsActions0); }
 function wsActions0(){ const L = [];
   if (tkMgr()) (S.tasks || []).filter(t => t.waiting === "mgr" && t.status !== "منجزة").forEach(t => L.push({ k:"warn", t:t.title, s:`م-${t.no ?? t.id} · ${pname(t.assignee)} ينتظر ردك`, nx:"ردّ على الموظف ليكمل المهمة", open:`task:${t.id}`, l:"الرد" }));
   if (S.canWrite) { const R = (S.reqs || []).filter(r => !["معتمد", "مرفوض"].includes(r.status));
@@ -31,7 +30,6 @@ function wsActions0(){ const L = [];
     const pairs = typeof cfPairs === "function" ? cfPairs() : [];
     if (pairs.length) L.push({ k:"bad", t:`${pairs.length} تعارض في الأنشطة الجارية`, s:"المسجد نفسه في الوقت نفسه", nx:"افتح النشاط وطبّق الحل المقترح", open:`act:${pairs[0].a.id}`, l:"عرض الحل" }); }
   return L; }
-function wsDates(){ return hookPipe("wsDates", wsDates0); }
 function wsDates0(){ const L = [], E = S.E || [], until = TODAY;
   E.filter(e => e.live && e.start && e.start > until && wsIn(e.start, WS_DAYS)).sort((a, b) => a.start.localeCompare(b.start))
     .forEach(e => L.push({ d:e.start, k:"gold", t:`يبدأ ${e.type || "نشاط"}${e.comm ? " · " + e.comm : ""}`, s:`${wsWhen(e.start)}${e.mosName ? " · " + e.mosName : ""}`, nx:"تأكّد من التصريح والمحاضر", open:`act:${e.id}`, l:"فتح النشاط" }));

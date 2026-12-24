@@ -15,13 +15,12 @@ test("انحدار التمرير: جسم النافذة شبكة صفوفها m
   assert.match(rd("src/base/index.html"), /\.drawer\{position:fixed;top:0;bottom:0;/, "النافذة بين أعلى الشاشة وأسفلها (لا 100vh) فيبقى زر الحفظ ظاهرًا في Safari");
 });
 
-test("الكشف بطاقات: add198 آخر غلاف لـvMosques وlistForm، ومضمّن في البناء والنسخة المنشورة", () => {
+test("الكشف بطاقات: add198 آخر مراحل vMosques، ومضمّن في البناء والنسخة المنشورة", () => {
   const b = rd("src/build.py");
   assert.match(b, /"add197\.js", "add198\.js"[,)]/);
   assert.match(b, /"add198\.css"/);
   const js = rd("src/modules/add198.js");
-  assert.match(js, /const _vMosques198 = vMosques;/);
-  assert.match(js, /vMosques = function\(\)\{ return mosCards198\(_vMosques198\(\)\); \};/);
+  assert.match(js, /function vMosques\(\)\{ return mosCards198\(mosTabs\(\)\); \}/);
   for (const col of ["م", "المسجد", "المنطقة", "المحافظة", "الأنشطة", "المنسق", "مكافآت الخطب"]) assert.ok(js.includes(`"${col}"`), "البطاقة تقرأ عمود " + col);
   const app = (rd("app.js") + rd("app-more.js"));
   assert.ok(app.includes("mosCards198") && app.includes("mq-card") && app.includes("بيانات المسجد"));

@@ -322,7 +322,7 @@ if (typeof window !== "undefined") {
   const rxOwn = () => { try { return [S.me?.name, ...[...(S.users?.values?.() || S.users || [])].map(u => u?.name || u?.full_name)].filter(Boolean); } catch (e) { return []; } };
   window.rxOf = w => { const ix = rxIx(), k = String(w.id); if (_rxC.has(k)) return _rxC.get(k);
     const R = rxAnalyze(w, { ix, today:TODAY, sla:typeof wqxOd === "function" ? wqxOd() : 14, ownNames:rxOwn() }); _rxC.set(k, R); return R; };
-  /* توافق: wriOf (add314) يقرأ الحكم الجديد بشكله القديم */
+  /* wriOf: الحكم نفسه مختصرًا، تقرؤه القائمة والمساعد وصفحة المعاملة */
   const OLDK = { no_reply:"none", under_study:"none", approved_full:"ok", approved_conditional:"cond", approved_partial:"part", not_approved:"no", apology:"no", needs_completion:"more",
     needs_modification:"edit", postponed:"more", referred:"more", cancelled:"no", reply_no_decision:"unclear", conflicting:"unclear", needs_review:"weak" };
   window.wriOf = w => { const R = rxOf(w), rep = R.linked_reply_ids.length ? wqById(R.linked_reply_ids[R.linked_reply_ids.length - 1]) : null;
@@ -345,23 +345,11 @@ if (typeof window !== "undefined") {
       + (body ? `<details class="rx-d"><summary>الدليل${ev.length ? ` <span class="num">${ev.length}</span>` : ""}</summary>` + body + `<p class="s">الثقة «${esc(R.confidence)}»: ${esc(R.confidence_why)}.</p></details>` : "")
       + `<p class="s rx-foot">تحليل آلي للاطلاع، لا يعتمد ولا يرفض ولا يلغي شيئًا.</p></section>`; };
     hookOn("wqForm", (r, id) => { const w = wqById(id), b = $(".drawer-b"); if (!w || w.dir !== "out" || !b) return r;
-    b.querySelector(".wri")?.remove(); if (!b.querySelector(".rx")) b.insertAdjacentHTML("afterbegin", rxPanel(w)); return r; }, "add316:wqForm");
+    if (!b.querySelector(".rx")) b.insertAdjacentHTML("afterbegin", rxPanel(w)); return r; }, "add316:wqForm");
 
   /* مركز المراسلات (add300): فلاتر ذكية محسوبة محليًا من المحرك */
   const RX_BOXES = [["rx_wait", "تنتظر الرد"], ["rx_ok", "موافق عليها"], ["rx_cond", "بشروط"], ["rx_part", "جزئيًا"], ["rx_more", "تحتاج استكمال"], ["rx_review", "تحتاج مراجعة"], ["rx_late", "تجاوزت مدة الانتظار"]];
-  const rxBox = (R, k) => !R ? false : k === "rx_wait" ? ["no_reply", "under_study"].includes(R.status) : k === "rx_ok" ? R.status === "approved_full" : k === "rx_cond" ? R.status === "approved_conditional"
-    : k === "rx_part" ? R.status === "approved_partial" : k === "rx_more" ? ["needs_completion", "needs_modification"].includes(R.status) : k === "rx_review" ? R.review : k === "rx_late" ? R.overdue : false;
   if (!WQX_TONE["جزئية"]) WQX_TONE["جزئية"] = "warn"; if (!WQX_TONE["بحاجة لمراجعة"]) WQX_TONE["بحاجة لمراجعة"] = "warn";
-  const OUTC = { approved_full:"موافقة", approved_conditional:"مشروطة", approved_partial:"جزئية", needs_review:"بحاجة لمراجعة", not_approved:"عدم موافقة", apology:"عدم موافقة", needs_completion:"استكمال", needs_modification:"تعديل", referred:"إحالة", cancelled:"إلغاء", postponed:"غير حاسم", reply_no_decision:"غير حاسم", conflicting:"غير حاسم" };
-  const _rows315 = wqxLocalRows;
-  wqxLocalRows = function(wq){ const rows = _rows315.apply(this, arguments), by = new Map(wq.map(w => [String(w.id), w]));
-    for (const r of rows) { const w = by.get(r.id); if (w?.dir !== "out") continue; const R = rxOf(w); r.rx = R; r.outcome = OUTC[R.status] || null; r.review = R.review; } return rows; };
-  const _in315 = wqxIn;
-  wqxIn = function(r, box){ return String(box).startsWith("rx_") ? rxBox(r.rx, box) : _in315.apply(this, arguments); };
-  const _load315 = wqxLoad;
-  wqxLoad = async function(){ if (!String(WQX.box).startsWith("rx_")) return _load315.apply(this, arguments);
-    const rows = wqxLocalRows(S.wq || [], [...(S.acts?.values?.() || [])].map(a => a?.doc)); WQX.busy = false; WQX.at = Date.now(); WQX.err = "";
-    const list = rows.filter(r => rxBox(r.rx, WQX.box)).sort((a, b) => (b.d || "").localeCompare(a.d || "")); WQX.data = { ...(WQX.data || {}), box:WQX.box, rows:list, total:list.length, local:true }; };
     hookOn("wqxPanel", h => { if (!S.wq?.length) return h;
     const rows = wqxLocalRows(S.wq, []), C = Object.fromEntries(RX_BOXES.map(([k]) => [k, rows.filter(r => rxBox(r.rx, k)).length]));
     const seg = `<div class="rx-filters" role="group" aria-label="فلاتر ذكية لنتيجة الرد"><span class="s">نتيجة الرد</span>${RX_BOXES.map(([k, t]) => `<button type="button" class="rx-fb${WQX.box === k ? " on" : ""}" aria-pressed="${WQX.box === k}" data-wqxbox="${esc(k)}">${esc(t)} <span class="num">${C[k]}</span></button>`).join("")}</div>`;
@@ -371,3 +359,21 @@ if (typeof window !== "undefined") {
 function wqStateView(w, reply){ if (w?.dir !== "out") return wqState(w, reply); const R = rxOf(w);
     let L = R.status === "no_reply" ? wriOf(w).label : R.label + (R.conditions[0] ? `: ${R.conditions[0]}` : R.exceptions[0] ? `: ${R.exceptions[0]}` : R.reason ? `: ${R.reason}` : "");
     if (L.length > 72) L = L.slice(0, 70).replace(/\s+\S*$/, "") + "…"; return [L, R.status === "no_reply" ? (R.overdue ? "warn" : "") : R.tone, R.linked_reply_ids.length ? wqById(R.linked_reply_ids[R.linked_reply_ids.length - 1]) : null]; }
+/* مركز المراسلات: النتيجة والفلاتر من محرك الرد */
+const RX_OUTC = { approved_full:"موافقة", approved_conditional:"مشروطة", approved_partial:"جزئية", needs_review:"بحاجة لمراجعة", not_approved:"عدم موافقة", apology:"عدم موافقة", needs_completion:"استكمال", needs_modification:"تعديل", referred:"إحالة", cancelled:"إلغاء", postponed:"غير حاسم", reply_no_decision:"غير حاسم", conflicting:"غير حاسم" };
+const rxBox = (R, k) => !R ? false : k === "rx_wait" ? ["no_reply", "under_study"].includes(R.status) : k === "rx_ok" ? R.status === "approved_full" : k === "rx_cond" ? R.status === "approved_conditional"
+    : k === "rx_part" ? R.status === "approved_partial" : k === "rx_more" ? ["needs_completion", "needs_modification"].includes(R.status) : k === "rx_review" ? R.review : k === "rx_late" ? R.overdue : false;
+function wqxLocalRows(wq, actDocs){ const rows = wqxLocalRows0(wq, actDocs), by = new Map(wq.map(w => [String(w.id), w]));
+  for (const r of rows) { const w = by.get(r.id); if (w?.dir !== "out") continue; const R = rxOf(w); r.rx = R; r.outcome = RX_OUTC[R.status] || null; r.review = R.review; } return rows; }
+function wqxIn(r, box, today, od){ return String(box).startsWith("rx_") ? rxBox(r.rx, box) : wqxIn0(r, box, today, od); }
+async function wqxLoad(){ if (!String(WQX.box).startsWith("rx_")) return wqxLoad0();
+  const rows = wqxLocalRows(S.wq || [], [...(S.acts?.values?.() || [])].map(a => a?.doc)); WQX.busy = false; WQX.at = Date.now(); WQX.err = "";
+  const list = rows.filter(r => rxBox(r.rx, WQX.box)).sort((a, b) => (b.d || "").localeCompare(a.d || "")); WQX.data = { ...(WQX.data || {}), box:WQX.box, rows:list, total:list.length, local:true }; }
+/* الإجراء التالي في صفحة المعاملة (اقتراح فقط) */
+function wqxNextLocal(chain){ const o = chain && chain[0]; return o && o.dir === "out" && S.wq?.length ? wriOf(o).next : wqxNextLocal0(chain); }
+/* نافذة الكتاب الصادر: لا تناقض مع لوحة «نتيجة الرد»؛ «بانتظار رد» و«لا يوجد رد بعد» تُستبدلان بالحكم حين وُجد في الإجراءات أو في رد */
+if (typeof window !== "undefined") hookOn("wqForm", (r, id) => { const w = wqById(id), b = $(".drawer-b"); if (w?.dir !== "out" || !b) return r;
+  const R = wriOf(w); if (R.k === "none") return r;
+  const ws = b.querySelector(".wqs > span"); if (ws && /بانتظار رد/.test(ws.textContent)) ws.textContent = `أُرسل ${fmt(wqDate(w))}، ${R.label}`;
+  b.querySelectorAll(".wqk > span.s").forEach(x => { if (/^لا يوجد رد بعد/.test(x.textContent)) x.textContent = `لا يوجد كتاب موافقة مرتبط. ${R.label} (انظر «نتيجة الرد»).`; });
+  return r; }, "add316:wqFormText");

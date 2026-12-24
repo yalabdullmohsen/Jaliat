@@ -24,13 +24,13 @@ const WQX_FIELDS = [["letter_no", "رقم الكتاب"], ["letter_date", "تا�
 const wqxIso = s => { const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(String(s || "")); return m ? `${m[3]}-${m[2]}-${m[1]}` : ""; };
 const wqxDays = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 /* صفوف المركز من بيانات الصفحة (قبل تطبيق B12): نفس شكل wqx_center بلا نتيجة مستخرجة */
-function wqxLocalRows(wq, actDocs){ const kids = new Map(), docs = new Map();
+function wqxLocalRows0(wq, actDocs){ const kids = new Map(), docs = new Map();
   for (const w of wq) if (w.parent) kids.set(w.parent, (kids.get(w.parent) || 0) + 1);
   for (const d of actDocs || []) if (d) docs.set(d, (docs.get(d) || 0) + 1);
   return wq.map(w => ({ id:String(w.id), no:w.no || "", doc_date:w.doc_date || "", d:wqxIso(w.doc_date), subj:w.subj || "", dir:w.dir || "", kind:w.kind || "", status:w.status || "",
     outcome:null, confidence:null, confirmed:null, att:Array.isArray(w.att_meta) ? w.att_meta.length : 0, parent:w.parent || null, replies:kids.get(w.id) || 0,
     acts:w.no ? docs.get(w.no) || 0 : 0, review:false, track:null, expires:null })); }
-function wqxIn(r, box, today, od){ const oc = r.confirmed || r.outcome, awaiting = r.dir === "out" && r.kind === "طلب" && !r.replies;
+function wqxIn0(r, box, today, od){ const oc = r.confirmed || r.outcome, awaiting = r.dir === "out" && r.kind === "طلب" && !r.replies;
   switch (box) {
     case "all": return true; case "in": return r.dir === "in"; case "out": return r.dir === "out"; case "internal": return r.dir === "internal";
     case "awaiting": return awaiting; case "approvals": return ["موافقة", "موافقة جزئية", "مشروطة", "تمديد"].includes(oc) || r.kind === "موافقة";
@@ -51,7 +51,7 @@ function wqxLocalChain(wq, id){ const by = new Map(wq.map(w => [String(w.id), w]
 function wqxConn(lastIso, nowMs, staleH){ if (!lastIso) return "unknown"; const h = (nowMs - Date.parse(lastIso)) / 36e5; return h < (staleH || 6) ? "ok" : h < 24 ? "late" : "down"; }
 const WQX_CONN = { ok:["متصل", "ok"], late:["متأخر", "warn"], down:["متوقف", "bad"], unknown:["غير معروف", ""] };
 /* الإجراء التالي محليًا (بلا استخراج الخادم) */
-function wqxNextLocal(chain){ const reply = chain.slice(1).find(w => ["موافقة", "رفض", "رد"].includes(w.kind));
+function wqxNextLocal0(chain){ const reply = chain.slice(1).find(w => ["موافقة", "رفض", "رد"].includes(w.kind));
   if (!reply) return chain[0]?.dir === "out" ? "بانتظار الرد: تابع الطلب" : "لا إجراء مطلوب";
   return reply.kind === "موافقة" ? "سجّل الموافقة ثم أصدر التصاريح وأبلغ المنسق" : reply.kind === "رفض" ? "أبلغ المنسق بعدم الموافقة" : "اقرأ الرد وحدد الإجراء"; }
 /*WQX-PURE-END*/
@@ -69,7 +69,7 @@ const wqxDirLbl = d => ({ in:"وارد", out:"صادر", internal:"داخلي" }
 async function wqxProbe(){ if (WQX.avail !== null) return WQX.avail;
   try { const { data, error } = await sb.rpc("wqx_available"); WQX.avail = !error && !!data; WQX.mode = data?.mode || ""; } catch (e) { WQX.avail = false; logErr("wqx_probe", e); }
   if (WQX.avail) wqxLive(); return WQX.avail; }
-async function wqxLoad(){ const my = ++WQX.seq; WQX.busy = true;
+async function wqxLoad0(){ const my = ++WQX.seq; WQX.busy = true;
   if (await wqxProbe()) {
     const { data, error } = await sb.rpc("wqx_center", { p_box:WQX.box, p_q:WQX.q || null, p_limit:200, p_offset:0 });
     if (my !== WQX.seq) return; WQX.busy = false; WQX.at = Date.now();

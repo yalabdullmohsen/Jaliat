@@ -78,7 +78,7 @@ test("v263: بطاقة «أشهر تحتاج مراجعة»: للمدير فقط
 });
 
 test("الربط: الزر يُستبدل في vRewards، وrhApprove نفسها محروسة، والشهر من TODAY (يوم الكويت)", () => {
-  assert.match(M, /_vRewards262\(\)\.replace\(\/<button class="btn btn-ok" type="button" data-rhapprove>\[\^<\]\*<\\\/button>\/,\s*\(\)=>aprBtn\(aprNow\(\)\)\)/);
+  assert.match(M, /vRewardsAll\(\)\.replace\(\/<button class="btn btn-ok" type="button" data-rhapprove>\[\^<\]\*<\\\/button>\/,\s*\(\)=>aprBtn\(aprNow\(\)\)\)/);
   assert.match(M, /async function rhApprove\(\)\{[\s\S]*if\(aprNow\(\)!=="approve"\)return toast/);
   assert.match(M, /today:TODAY/);
   assert.match(M, /const aprMgr = \(\) => !!S\.admin && !\(typeof needsDeptChoice === "function" && needsDeptChoice\(\)\);/);

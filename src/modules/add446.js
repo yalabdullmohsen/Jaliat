@@ -7,7 +7,6 @@ function morph446(o, n, a, root){ if (o === a) return true; if (!o.contains(a) |
   if (!morph446(oc[k], nc[k], a)) return false;
   oc.forEach((c, i) => { if (i !== k) { if (nc[i]) c.replaceWith(nc[i]); else c.remove(); } }); nc.slice(oc.length).forEach(x => o.appendChild(x)); return true; }
 const R446 = { busy:false };
-const _render446 = render;
 /* v664 (أمر يوسف: بلا ومضات ولا قفزات): رسم في الخلفية (تحديث حي أو مزامنة، بلا لمسة قريبة من المستخدم) والشاشة نفسها مفتوحة:
    تُبنى النسخة الجديدة خارج النظر ثم لا يُبدَّل على الشاشة إلا ما اختلف. ما لم يتغيّر يبقى عنصره نفسه: لا وميض ولا قفزة ولا إغلاق لما فتحه المستخدم. رسم المستخدم نفسه (نقر أو كتابة) كما هو. */
 for (const e of ["pointerdown", "pointerup", "keydown", "input", "change", "click"]) addEventListener(e, () => { R446.at = performance.now(); }, { capture:true, passive:true });
@@ -39,17 +38,17 @@ function patch446(v, draw){ R446.busy = true; v.id = "view-live"; const t = docu
 /* الإقلاع: كل جدول يصل كان يرسم الرئيسية كاملة (نحو 16 مرة). ما دام المستخدم لم يلمس الصفحة تُجمع الرسمات المتتالية في رسمة واحدة */
 for (const e of ["pointerdown", "keydown", "wheel"]) addEventListener(e, () => { R446.used = true; }, { once:true, capture:true, passive:true });
 const boot446 = () => !R446.used && R446.home && S.view === "home" && document.body.dataset.view === "home" && performance.now() < 2e4;
-render = function(){ const a = document.activeElement, v = $("#view");
+function render(){ const a = document.activeElement, v = $("#view");
   if (boot446() && !R446.now) { R446.t ||= setTimeout(() => { R446.t = 0; R446.now = true; try { render(); } finally { R446.now = false; } }, 300); return; }
   clearTimeout(R446.t); R446.t = 0; if (S.view === "home" && S.got.size >= 7) R446.home = true;
-  if (quiet446(v)) return patch446(v, () => _render446.apply(this, arguments));
+  if (quiet446(v)) return patch446(v, () => renderNow());
   R446.view = S.view; R446.comm = S.comm; if (v) v.__b = null;
-  if (R446.busy || !a || !/^(INPUT|TEXTAREA)$/.test(a.tagName) || /^(checkbox|radio|file|button|submit)$/.test(a.type || "") || !v?.contains(a) || !a.id) { const out = _render446.apply(this, arguments); if (!R446.busy && v && S.got.size >= 7) { R446.view = S.view; base446(v); } return out; }
+  if (R446.busy || !a || !/^(INPUT|TEXTAREA)$/.test(a.tagName) || /^(checkbox|radio|file|button|submit)$/.test(a.type || "") || !v?.contains(a) || !a.id) { const out = renderNow(); if (!R446.busy && v && S.got.size >= 7) { R446.view = S.view; base446(v); } return out; }
   R446.busy = true; const val = a.value, ss = a.selectionStart, se = a.selectionEnd; v.id = "view-live"; const t = document.createElement("section"); t.className = v.className; t.id = "view"; t.hidden = true; v.after(t); let out;
-  try { out = build446(v, () => _render446.apply(this, arguments)); } finally { t.remove(); v.id = "view"; R446.busy = false; }
+  try { out = build446(v, () => renderNow()); } finally { t.remove(); v.id = "view"; R446.busy = false; }
   if (!morph446(v, t, a, true)) { v.replaceChildren(...t.childNodes); const b = document.getElementById(a.id); if (b) { b.value = val; b.focus(); } return out; }
   if (a.value !== val) a.value = val; if (document.activeElement !== a) a.focus({ preventScroll:true }); try { a.setSelectionRange(ss, se); } catch (e) { /* خانة بلا مؤشر (مثل البريد): لا أثر */ }
-  return out; };
+  return out; }
 /* «بحث» في لوحة مفاتيح الجوال أو Enter: نتائج فورية وإغلاق اللوحة لرؤيتها */
 document.addEventListener("keydown", ev => { const el = ev.target; if (ev.key !== "Enter" || el.tagName !== "INPUT" || !$("#view")?.contains(el) || el.closest("form")) return;
   if (!(el.dataset?.fk || el.type === "search" || /q$/.test(el.id || ""))) return; ev.preventDefault(); if (el.dataset?.fk) S.f[el.dataset.fk] = el.value; el.dispatchEvent(new Event("input", { bubbles:true })); setTimeout(() => { render(); el.blur(); }, 0); });

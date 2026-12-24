@@ -96,7 +96,7 @@ function extra(){
     if (!/الجالية الهندية/.test(f.t) || f.r !== 1) errs.push("زر «فقط الهندية» لم يصفِّ: " + JSON.stringify(f));
     await shot(p, "ia322-mac-filter.png");
     /* الإجابة الطويلة تبدأ من أولها */
-    await ask(p, "تقرير شهري"); const top = await p.evaluate(() => { const b = document.getElementById("ia-body"), u = [...b.querySelectorAll(".ia-u")].pop(); const r = u.getBoundingClientRect(), br = b.getBoundingClientRect(); return r.top >= br.top - 2 && r.top < br.top + 120; });
+    await ask(p, "تقرير شهري"); const top = await p.evaluate(() => { const b = document.getElementById("ia-body"), u = [...b.querySelectorAll(".ia-u")].pop(); const r = u.getBoundingClientRect(), br = b.getBoundingClientRect(); return r.top >= br.top - 2 && r.top < br.top + br.height / 2; }); /* السؤال ظاهر في النصف العلوي؛ الإجابة التي تتسع كاملة لا تمرير بعدها */
     if (!top) errs.push("الإجابة الطويلة لم تُعرض من أولها");
     await shot(p, "ia322-mac-long.png");
     await ask(p, "النشاط رقم 1"); await shot(p, "ia322-mac-act.png");

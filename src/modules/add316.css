@@ -34,3 +34,5 @@
   .rx-filters::-webkit-scrollbar{display:none}
   .rx-fb{flex:0 0 auto}
 }
+/* شارة الحكم في القائمة قد تطول (الشرط أو السبب): تلتف ولا تخرج عن البطاقة */
+.wq-i .wq-m .chip.wn-c{white-space:normal;max-width:100%;text-align:start;line-height:1.5}

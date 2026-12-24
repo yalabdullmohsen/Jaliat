@@ -4,7 +4,6 @@
    2) نافذة المسجد: ملخص في رأسها، وحقول مجمّعة (الاسم، ثم المنطقة والمحافظة جنبًا إلى جنب)، والروابط قبل التعليقات.
       سبب تعذّر التمرير فيها (مصلَح في add198.css): جسم النافذة شبكة بارتفاع محدد، ولوحات الروابط overflow:hidden
       فحدّها الأدنى صفر، فكانت الشبكة تضغطها إلى 11px بدل أن يطول المحتوى، فلا يبقى ما يُمرَّر. ================= */
-const _vMosques198 = vMosques;
 function mosCards198(h){ const t = document.createElement("template"); t.innerHTML = h;
   const wrap = t.content.querySelector(".table-wrap"), tb = wrap?.querySelector("table"); if (!tb) return h;
   const heads = [...tb.querySelectorAll("thead th")].map(th => th.textContent.trim());
@@ -17,7 +16,7 @@ function mosCards198(h){ const t = document.createElement("template"); t.innerHT
   /* سفاري يرفض outerHTML لعنصر أبوه template، فكانت صفحة المساجد لا تفتح على الآيفون */
   const out = document.createElement("template"); out.innerHTML = cards.length ? `<div class="mq-grid">${cards.join("")}</div>` : `<div class="empty">لا توجد مساجد مطابقة</div>`;
   wrap.closest(".panel").replaceWith(out.content); return t.innerHTML; }
-vMosques = function(){ return mosCards198(_vMosques198()); };
+function vMosques(){ return mosCards198(mosTabs()); }
 
 hookOn("listForm:done", (kind, key) => { if (kind !== "mos" || S.form?.kind !== "list") return;
   const b = $("#drawer .drawer-b"); if (!b) return; const f = id => b.querySelector(`#${id}`)?.closest(".fld");

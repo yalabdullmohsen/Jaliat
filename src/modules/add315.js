@@ -21,11 +21,9 @@ function wqDirGuardAppr(a, docs, rev){ if (!a || a.k !== "ok") return a; const b
 if (typeof module !== "undefined") module.exports = { wqDirSure, wqDirGuardState, wqDirGuardAppr, WQDIR_REV, WQDIR_UNK };
 
 async function wqDirRevLoad(){ try { const { data, error } = await sb.rpc("wq_dir_review"); if (!error) S.wqDirRev = new Set((data || []).map(x => String(x.doc_id))); } catch (e) { /* قبل B20: لا قائمة */ } }
-if (typeof window !== "undefined") {
-  S.wqDirRev = new Set();
-  const _apprOf315 = apprOf;
-  apprOf = function(e, c){ const a = _apprOf315.apply(this, arguments); if (!a || a.k !== "ok" || !e || !e.doc || docBy[e.doc]) return a;
+if (typeof window !== "undefined") S.wqDirRev = new Set();
+/* موافقة مبنية على كتاب غير مؤكد الاتجاه: انتظار مراجعة */
+function apprOf(e, c){ const a = apprOf0(e, c); if (!a || a.k !== "ok" || !e || !e.doc || docBy[e.doc]) return a;
     const cx = c || apprCtx(), w = cx.by.get(wqKeyNo(e.doc)); if (!w) return a;
     const docs = [w, ...(typeof wqKids === "function" ? wqKids(w) : []), cx.reply && cx.reply.get(w.id)];
-    return wqDirGuardAppr(a, docs, S.wqDirRev); };
-}
+    return wqDirGuardAppr(a, docs, S.wqDirRev); }

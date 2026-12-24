@@ -25,16 +25,7 @@ function wqLinkChip(c){ return !c ? "" : c.review ? ` <span class="chip warn" ti
 
 if (typeof window !== "undefined") {
   S.wqLinkOk = S.wqLinkOk || new Set();
-  /* نافذة الكتاب ونافذة تسجيل الموافقة: ربط منخفض الثقة يُعرض للمراجعة ولا يُبنى عليه */
-  const lowBox = w => { const p = wqParentAny(w), c = p && wqLinkConf(w, p, S.wqLinkOk.has(String(w.id))); if (!c || !c.review) return "";
-    return `<div class="wql-low" role="note"><b>${ei("warn")}ربط مقترح بكتابنا <bdi dir="ltr" class="num">${esc(p.no || "")}</bdi>: بحاجة لمراجعة</b>
-      <span class="s">سبب الاقتراح: ${esc(c.label)}. لم تُؤخذ منه الأوقات والمساجد ولا تُعدّ الموافقة عليه حتى تتأكد أن هذا الرد على ذلك الكتاب.</span>
-      ${S.canWrite ? `<span class="wql"><button type="button" class="btn btn-ghost" data-wq="${esc(p.id)}">فتح الكتاب المقترح</button><button type="button" class="btn" data-wqlok="${esc(w.id)}">نعم، هذا الرد عليه</button></span>` : ""}</div>`; };
-    hookOn("wqForm", (r, id) => { const w = wqById(id), h = w && lowBox(w), b = $(".drawer-b");
-    if (h && b && !b.querySelector(".wql-low")) b.insertAdjacentHTML("afterbegin", h); return r; }, "add313:wqForm");
-  const _wqApprove313 = wqApprove;
-  wqApprove = function(id){ const r = _wqApprove313.apply(this, arguments); const w = wqById(id), h = w && lowBox(w), b = $(".drawer-b");
-    if (h && b && !b.querySelector(".wql-low")) b.insertAdjacentHTML("afterbegin", h); return r; };
+  hookOn("wqForm", (r, id) => { wqLowPut(id); return r; }, "add313:wqForm");
   document.addEventListener("click", ev => { const b = ev.target.closest("[data-wqlok]"); if (!b || !S.canWrite) return; ev.preventDefault();
     const id = b.dataset.wqlok, w = wqById(id); b.disabled = true;
     const done = msg => { toast(msg); if (S.form?.kind === "wqap") wqApprove(id); else wqForm(id); };
@@ -45,3 +36,10 @@ if (typeof window !== "undefined") {
       else { S.wqLinkOk.add(String(id)); done("أُكّد الربط لهذه الجلسة؛ راجع الأنشطة قبل الاعتماد"); }
     }, () => { S.wqLinkOk.add(String(id)); done("أُكّد الربط لهذه الجلسة؛ راجع الأنشطة قبل الاعتماد"); }); });
 }
+/* نافذة الكتاب ونافذة تسجيل الموافقة: ربط منخفض الثقة يُعرض للمراجعة ولا يُبنى عليه */
+function wqLowBox(w){ const p = wqParentAny(w), c = p && wqLinkConf(w, p, S.wqLinkOk.has(String(w.id))); if (!c || !c.review) return "";
+    return `<div class="wql-low" role="note"><b>${ei("warn")}ربط مقترح بكتابنا <bdi dir="ltr" class="num">${esc(p.no || "")}</bdi>: بحاجة لمراجعة</b>
+      <span class="s">سبب الاقتراح: ${esc(c.label)}. لم تُؤخذ منه الأوقات والمساجد ولا تُعدّ الموافقة عليه حتى تتأكد أن هذا الرد على ذلك الكتاب.</span>
+      ${S.canWrite ? `<span class="wql"><button type="button" class="btn btn-ghost" data-wq="${esc(p.id)}">فتح الكتاب المقترح</button><button type="button" class="btn" data-wqlok="${esc(w.id)}">نعم، هذا الرد عليه</button></span>` : ""}</div>`; }
+function wqLowPut(id){ const w = wqById(id), h = w && wqLowBox(w), b = $(".drawer-b"); if (h && b && !b.querySelector(".wql-low")) b.insertAdjacentHTML("afterbegin", h); }
+function wqApprove(id){ const r = wqApprove0(id); wqLowPut(id); return r; }

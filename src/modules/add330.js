@@ -2,9 +2,8 @@
    1) إن لم يكن الطلب محمّلًا بعد (وصل للتو أو من رابط إشعار) يُجلب من الخادم ثم يُفتح؛ وإن تعذّر يظهر السبب.
    2) بطاقة «تفاصيل الطلب» أعلى الطلب لكل الأنواع: النوع، المرسل وهاتفه، التاريخ، الموضوع، كل الملاحظات، الأنشطة المطلوبة سطرًا سطرًا، بيانات الفريق.
    3) «اعتذار» عن حجز القاعة يحتاج ضغطة تأكيد ثانية، حتى لا يصل المنسقَ اعتذار بضغطة خاطئة. */
-const _reqForm330 = reqForm;
 /* نافذة الطلب: فتحها ثم مراحل بنائها بترتيب التسجيل (hookOn("reqForm", async id => …)) */
-reqForm = async function(id){ hookRun("reqForm:pre", id); try { await reqOpen330(id); } catch (e) { logErr("add330:open", e); } await hookSeq("reqForm", id); };
+async function reqForm(id){ hookRun("reqForm:pre", id); try { await reqOpen330(id); } catch (e) { logErr("add330:open", e); } await hookSeq("reqForm", id); }
 const reqOpen330 = async function(id){
   if (!S.reqs.some(x => x.id === id)) {
     const { data, error } = await sb.from("requests").select("*").eq("id", id).maybeSingle();
@@ -12,7 +11,7 @@ const reqOpen330 = async function(id){
     if (!data) return toast("الطلب غير موجود أو ليس ضمن صلاحيات قسمك");
     S.reqs = [data, ...S.reqs.filter(x => x.id !== id)];
   }
-  await _reqForm330(id); const r = S.reqs.find(x => x.id === id); if (!r || S.form?.id !== id) return;
+  await reqFormPc(id); const r = S.reqs.find(x => x.id === id); if (!r || S.form?.id !== id) return;
   const d = r.data || {}, row = (l, v) => v ? `<div class="rqd-r"><span>${l}</span><b>${v}</b></div>` : "";
   const acts = (d.acts || []).map((a, i) => `<li>${esc([actLine(a), a.area && !mosBy[a.mosque] && `المنطقة: ${a.area}`, a.title && `«${a.title}»`, a.lect && `المحاضر: ${a.lect}`, a.people && `الحضور المتوقع: ${a.people}`, a.lectOk, a.docNo && `رقم موافقة: ${a.docNo}`, a.start && `من ${fmt(a.start)}`, a.end && `إلى ${fmt(a.end)}`, (a.fridays || []).length && `الجُمع: ${a.fridays.map(fmt).join("، ")}`, a.khatib && `الخطيب البديل: ${a.khatib}`].filter(Boolean).join(" · ") || `نشاط ${i + 1}`)}</li>`).join("");
   const team = (d.team || []).map(t => `<li>${esc([t.name, t.role, t.phone].filter(Boolean).join(" · "))}</li>`).join("");

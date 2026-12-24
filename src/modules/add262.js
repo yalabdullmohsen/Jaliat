@@ -54,12 +54,12 @@ const aprMonNeeded = ym => APR.loaded && APR.cap === true && ym < TODAY.slice(0,
 const aprMgr = () => !!S.admin && !(typeof needsDeptChoice === "function" && needsDeptChoice());
 function aprHeadCurrent(){return APR.scope===aprScope()&&APR.loaded&&APR.cap===true;}
 const aprNow = () => { const [y,m]=srMonth(),ym=ymOf(y,m);return aprState({cap:aprHeadCurrent(),loaded:APR.loaded,canWrite:S.canWrite,ym,today:TODAY,mon:APR.mon.get(ym)}); };
-const _vRewards262 = vRewards;
-vRewards = function(){
+/* زر الاعتماد حسب الصفة والشهر، ثم مراجعة الأشهر */
+function vRewardsApr(){
   aprReset();void aprLoad();
   const [y,m]=srMonth(),ym=ymOf(y,m);if(aprMonNeeded(ym)&&!APR.mon.has(ym))void aprMonLoad(ym);
-  return _vRewards262().replace(/<button class="btn btn-ok" type="button" data-rhapprove>[^<]*<\/button>/,()=>aprBtn(aprNow()))+rmrCard();
-};
+  return vRewardsAll().replace(/<button class="btn btn-ok" type="button" data-rhapprove>[^<]*<\/button>/,()=>aprBtn(aprNow()))+rmrCard();
+}
 let aprWorking=false;
 async function rhApprove(){
   if(aprWorking)return;

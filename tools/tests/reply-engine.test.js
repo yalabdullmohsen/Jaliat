@@ -229,3 +229,11 @@ test("إشعار الإلغاء الصادر منا، ودراسة الطلب ب
   assert.equal(run(out("2611-9116", { actions:tr("طلب شراء رقم 100") })).status, "under_study");
   assert.equal(run(out("2611-9117", { actions:tr("تم عمل تقرير مدى الحاجة") })).status, "under_study");
 });
+
+test("العرض من wqStateView وحده في القائمة وكتب القاعات", () => {
+  const m = f => fs.readFileSync(path.join(__dirname, "../../src/modules", f), "utf8");
+  assert.match(SRC, /function wqStateView\(w, reply\)\{ if \(w\?\.dir !== "out"\) return wqState\(w, reply\);/);
+  assert.match(m("add17.js"), /\[st, sc, r\] = wqStateView\(w, reply\)/);
+  assert.match(m("add39.js"), /v:wqStateView\(w, reply\)/);
+  assert.doesNotMatch(m("add39.js"), /wqRes\(r\) === "ok" \? "تمت الموافقة"/, "شارة كتب القاعات من الحكم الموحّد");
+});

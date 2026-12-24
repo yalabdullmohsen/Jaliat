@@ -65,9 +65,9 @@ async function openPermitAttachment(button, path){
   }
 }
 /* التصريح المرفق: يُعرض ملفه نفسه، لا ورقة تصريح من النظام */
-{ const _pv = permitView; permitView = async function(id){ const p = (S.permits || []).find(x => x.id === id); if (!p?.data?.ext_path) return _pv(id); const d = p.data, st = pStatus(p); S.form = { kind:"permitv", id };
+async function permitOpen(id){ const p = (S.permits || []).find(x => x.id === id); if (!p?.data?.ext_path) return permitPage(id); const d = p.data, st = pStatus(p); S.form = { kind:"permitv", id };
   openDrawer("تصريح مرفق", `<div class="check ${st[1] === "ok" ? "ok" : "warn"}"><b>${esc(arStatus(st[0]) + " حتى " + fmt(p.until))}</b><span>${esc("رقم التصريح " + p.no)}</span></div><dl class="pl-dl">${[["المحاضر", d.sheikh], ["المسجد", d.mosque], ["الوقت", d.time], ["أرفقه", pname(p.issued_by)], ["تاريخ الإرفاق", fmtTime(p.issued_at)]].filter(x => x[1]).map(x => `<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join("")}</dl>`,
-    `<button type="button" class="btn btn-primary permit-view-btn" data-pmfile="${esc(d.ext_path)}">عرض ملف التصريح</button>${S.admin && !p.revoked ? `<button class="btn btn-ghost bad-t" data-prevoke="${esc(p.id)}">إلغاء التصريح</button>` : ""}<button class="btn btn-ghost" data-close>إغلاق</button>`); }; }
+    `<button type="button" class="btn btn-primary permit-view-btn" data-pmfile="${esc(d.ext_path)}">عرض ملف التصريح</button>${S.admin && !p.revoked ? `<button class="btn btn-ghost bad-t" data-prevoke="${esc(p.id)}">إلغاء التصريح</button>` : ""}<button class="btn btn-ghost" data-close>إغلاق</button>`); }
 
 /* ---------- قائمة الدروس وتصاريحها ---------- */
 const plMosOf = p => String(p.data?.mosque || "").split("،").map(x => x.trim());

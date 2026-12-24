@@ -98,17 +98,17 @@ function iaIsFollow(q, o){ const n = iaNorm(q), k = iaToks(q).length;
 
 /* ---------- السؤال: الطبقة الجديدة حول المحرك القائم ---------- */
 const IA_TIMEW = /(اليوم|باجر|بكره|غدا|الاسبوع|الشهر|امس)/;
-const _iaAnswer322 = iaAnswer;
-iaAnswer = async function(q){ const n = iaNorm(q);
-  if (IA_BLOCKED.test(n)) return _iaAnswer322(q);
+/* الجواب على مراحل: iaAnswerRules (add290) ← iaAnswerFind (البحث المباشر) ← iaAnswerSem (add323) ← iaAnswer (add324، النموذج المحلي) */
+async function iaAnswerFind(q){ const n = iaNorm(q);
+  if (IA_BLOCKED.test(n)) return iaAnswerRules(q);
   const o = iaEnt(q), r = iaRoute(q, { today:iaToday() }), c = iaConcepts(q);
   if (r.route === "kb" && r.intent !== "kb") { const p = iaPrev();
     if (p && iaIsFollow(q, o)) { const b0 = p.ans.qx || p.q, base = o.comm ? b0.replace(/\s*(?:لل|ال|ل)?جالي[ةه]\s+\S+/g, "") : b0;
       const qx = (base + " " + q.replace(/^\s*(و|طيب|بس|فقط)\s*/, "")).replace(/\s+/g, " ").trim(), o2 = iaEnt(qx);
       if (p.ans.intent === "lookup" && iaHasEnt(o2)) return { ...iaLookup(qx, o2), intent:"lookup", noCp:true, qx, follow:p.ans.title };
-      const a = await _iaAnswer322(qx); if (a?.route === "data") return { ...iaFilter({ ...a, intent:p.ans.intent }, o2), qx, follow:p.ans.title }; } }
+      const a = await iaAnswerRules(qx); if (a?.route === "data") return { ...iaFilter({ ...a, intent:p.ans.intent }, o2), qx, follow:p.ans.title }; } }
   if (iaHasEnt(o) && (o.act || o.permit || (r.route === "kb" && !c.howto && !(IA_TIMEW.test(n) && !c.khatib && !c.permit)))) { const L = iaLookup(q, o); L.intent = "lookup"; L.noCp = true; return L; }
-  const a = await _iaAnswer322(q); if (!a) return a;
+  const a = await iaAnswerRules(q); if (!a) return a;
   if (a.route === "data") { a.intent = a.intent || (r.route === "data" ? r.intent : ""); return iaFilter(a, o); }
   if (a.route === "help" && iaHasEnt(o)) { const L = iaLookup(q, o); L.intent = "lookup"; L.noCp = true; return L; }
   return a; };

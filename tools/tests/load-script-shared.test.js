@@ -3,7 +3,7 @@ const { test } = require("node:test"), assert = require("node:assert/strict"), f
 const src = fs.readFileSync(path.join(__dirname, "..", "..", "src", "modules", "add11.js"), "utf8");
 const body = src.slice(src.indexOf("const LS_PENDING"), src.indexOf("async function pdfText"));
 function env() { const tags = []; const doc = { scripts: tags, head: { appendChild(t) { tags.push(t); } }, createElement() { const t = { dataset: {}, remove() { tags.splice(tags.indexOf(t), 1); }, addEventListener() {} }; return t; } };
-  const f = new Function("document", "vendorUrl", "sriApply", "sriHeal", body + "; return loadScript;")(doc, p => "http://x/" + p, s => s, () => Promise.resolve()); return { tags, f }; }
+  const f = new Function("document", "vendorUrl", "sriApply", "sriHeal", body + "; return loadScript0;")(doc, p => "http://x/" + p, s => s, () => Promise.resolve()); return { tags, f }; }
 test("طالبان متزامنان لا يكتمل أيهما قبل onload", async () => { const { tags, f } = env(); let done = 0;
   const a = f("vendor/a.js").then(() => done++), b = f("vendor/a.js").then(() => done++);
   await new Promise(r => setTimeout(r, 10)); assert.equal(done, 0); assert.equal(tags.length, 1); tags[0].onload(); await Promise.all([a, b]); assert.equal(done, 2); });

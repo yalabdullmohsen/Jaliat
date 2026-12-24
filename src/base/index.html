@@ -579,7 +579,7 @@ function go(v, opt){
 /* سجل الصفحات: pageOn("اسم", { draw, title, allow, ready, when, after }) بدل إعادة تعريف render في كل وحدة. الأحدث تسجيلًا يغلب، و«render:pre» قبل الرسم و«render:post» بعده */
 function pageOn(names, P){ const R = pageOn.r || (pageOn.r = Object.create(null)); for (const n of [].concat(names)) (R[n] || (R[n] = [])).unshift(P); }
 function pageFor(v){ return (pageOn.r?.[v] || []).find(P => (!P.when || P.when()) && (!P.ready || S.got.size >= 7)); }
-function render(){ hookRunRev("render:pre"); renderPage(); hookRun("render:post"); }
+function renderNow(){ hookRunRev("render:pre"); renderPage(); hookRun("render:post"); }
 function renderPage(){
   let P = pageFor(S.view); if (P?.allow && !P.allow() || S.view === "users" && !S.admin) { S.view = "home"; hookRunRev("render:pre"); P = pageFor(S.view); try { history.replaceState(null, "", "#" + S.view); } catch (e) { /* ميزة متصفح غير مدعومة: لا أثر على البيانات */ } }
   const v = S.view, ready = S.got.size >= 7;
@@ -663,7 +663,6 @@ function barList(rows, total, colorFn){
   return `<div class="bars">${rows.map(([k, n, parts]) => `<div class="bar"><span>${esc(arStatus(k))}</span><span class="track">${parts ? parts.map((p,i) => `<i style="width:${p/max*100}%;background:var(--t${i+1})"></i>`).join("") : `<i style="width:${n/max*100}%;background:${colorFn ? colorFn(k) : "var(--primary)"}"></i>`}</span><span class="v">${n}</span></div>`).join("")}</div>`;
 }
 
-var vMosques;
 function vDocs(){ return hookPipe("vDocs", vDocs0); }
 function vDocs0(){
   const cnt = {}; S.E.forEach(e => { if (e.doc) cnt[e.doc] = (cnt[e.doc]||0) + 1; });
@@ -717,7 +716,7 @@ const fld = (id, label, input, hint) => `<div class="fld"><label for="${id}">${l
 const inp = (id, v, extra = "") => `<input class="f" id="${id}" value="${esc(v ?? "")}"${extra}${dis()}>`;
 const footSave = (del) => S.canWrite ? `<button class="btn btn-primary" data-save>حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>${del && S.admin ? `<span style="margin-inline-start:auto" id="delwrap"><button class="btn btn-danger" data-del>حذف</button></span>` : ""}` : `<button class="btn btn-ghost" data-close>إغلاق</button>`;
 
-function actForm(id){ return hookPipe("actForm", actForm0, ...arguments); }
+function actFormAll(id){ return hookPipe("actForm", actForm0, ...arguments); }
 function actForm0(id){
   const a = id ? S.acts.get(id) : { type:"درس ديني", days:[], daily:false, status:"مجدول" };
   if (!a) return;

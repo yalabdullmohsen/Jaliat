@@ -40,10 +40,18 @@ test("طي المجموعات على الجوال فقط وإبراز المجم
 test("الخطوة التالية: مهامي المتأخرة قبل القريبة، والمعرّف الرقمي للمهمة يُمرَّر بنوعه", () => {
   { const a = rd("src/modules/add241.js"); globalThis.arCount ??= new Function(a.slice(a.indexOf("/* AR-COUNT-START */"), a.indexOf("/* AR-COUNT-END */")) + "; return arCount;")(); } // v243: add230 يصوغ الأعداد بـ arCount
   const S = { me:{ id:"u" }, tasks:[{ id:7, no:7, title:"ب", assignee:"u", due:"2026-12-12", status:"جديدة", seen_at:"x" }, { id:8, no:8, title:"أ", assignee:"u", due:"2026-12-01", status:"جديدة", seen_at:"x" }, { id:9, title:"لغيري", assignee:"z", due:"2026-12-01", status:"جديدة" }] };
-  const f = new Function("S", "TODAY", "TK_OPEN", "diffDays", "fmt", "pname", js.slice(js.indexOf("const WS_DAYS"), js.indexOf("function wsActions")).replace(/const wsLS[\s\S]*?\n  set\(k, v\)[^\n]*\n/, "").replace("const wsPinKey", "const _pk") + "; return wsTasks();");
+  const f = new Function("S", "TODAY", "TK_OPEN", "diffDays", "fmt", "pname", js.slice(js.indexOf("const WS_DAYS"), js.indexOf("function wsActions0")).replace(/const wsLS[\s\S]*?\n  set\(k, v\)[^\n]*\n/, "").replace("const wsPinKey", "const _pk") + "; return wsTasks0();");
   const dd = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
   const L = f(S, "2026-12-10", ["جديدة", "قيد التنفيذ"], dd, x => x, x => x);
   assert.deepEqual(L.map(x => x.open), ["task:8", "task:7"]);
   assert.equal(L[0].k, "bad"); assert.ok(L[0].nx);
   assert.match(js, /String\(x\.id\) === id/);
+});
+
+test("بنود الرئيسية: ما تضيفه الوحدات (الأولويات ومواعيد الرادار) يصل فعلًا، بعد منع التكرار", () => {
+  const a = rd("src/modules/add244.js"), i = a.indexOf("const WSK ="), j = a.indexOf('hookOn("vHome:pre"');
+  const H = { wsActions:L => [...L, { t:"أولوية" }], wsDates:L => [...L, { t:"موعد رادار" }] };
+  const f = new Function("akCtx", "akKey", "akMuted", "hookPipe", "wsTasks0", "wsActions0", "wsDates0", a.slice(i, j) + "; return { t:wsTasks(), a:wsActions(), d:wsDates() };");
+  const r = f(() => ({}), x => x.t, () => false, (n, base) => H[n](base()), () => [{ t:"مهمة" }], () => [{ t:"مهمة" }, { t:"كتاب" }], () => [{ t:"درس" }]);
+  assert.deepEqual(r.a.map(x => x.t), ["كتاب", "أولوية"]); assert.deepEqual(r.d.map(x => x.t), ["درس", "موعد رادار"]);
 });

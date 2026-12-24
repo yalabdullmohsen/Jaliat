@@ -50,6 +50,6 @@ async function rqPermitSet(pid, on, t){ const r = S.reqs.find(x => x.id === S.fo
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-rqpmo],[data-rqpmx],[data-rqpma],[data-pmreq]"); if (!t || t.disabled) return; const D = t.dataset;
   if (D.rqpmo) return void openLink("permit:" + D.rqpmo); if (D.pmreq) return void openLink("req:" + D.pmreq); if (D.rqpmx) return void rqPermitSet(D.rqpmx, false, t);
   const v = $("#rq-pms")?.value; if (!v) return toast("اختر التصريح أولًا"); rqPermitSet(v, true, t); });
-const _permitView356 = permitView;
-permitView = async function(id){ await _permitView356(id); if (!permitDrawerIsOpen(id)) return; const p = (S.permits || []).find(x => x.id === id), r = p && permitReq(p), b = $("#drawer:not([hidden]) .drawer-b"); if (!r || !b || b.querySelector("[data-pmreq]")) return;
-  b.insertAdjacentHTML("afterbegin", `<div class="check pm-rq"><b>${esc("صادر للطلب " + rqNo(r))}</b><span>${esc([r.data?.coord, r.data?.comm].filter(Boolean).join(" · "))}</span><button type="button" class="btn btn-ghost" data-pmreq="${esc(r.id)}">فتح الطلب</button></div>`); };
+/* نافذة التصريح: الورقة وخطوات المعاملة، ثم الطلب الذي صدر له */
+async function permitPage(id){ await permitPc(id); if (!permitDrawerIsOpen(id)) return; const p = (S.permits || []).find(x => x.id === id), r = p && permitReq(p), b = $("#drawer:not([hidden]) .drawer-b"); if (!r || !b || b.querySelector("[data-pmreq]")) return;
+  b.insertAdjacentHTML("afterbegin", `<div class="check pm-rq"><b>${esc("صادر للطلب " + rqNo(r))}</b><span>${esc([r.data?.coord, r.data?.comm].filter(Boolean).join(" · "))}</span><button type="button" class="btn btn-ghost" data-pmreq="${esc(r.id)}">فتح الطلب</button></div>`); }

@@ -357,8 +357,7 @@ function ia2Tool(r){ const o = r.ops, d = r.dom;
   if (d === "acts" && o.includes("conflict")) return "conflicts";
   if (!d && o.includes("conflict")) return "conflicts";
   return null; }
-const _iaAnswer323 = iaAnswer;
-iaAnswer = async function(q){ const n = iaNorm(q);
+async function iaAnswerSem(q){ const n = iaNorm(q);
   const parts = ia2Split(q);
   if (!IA_BLOCKED.test(n) && !IA2_INJ.test(IA2_N(q)) && parts.length > 1 && parts.length <= 4) { const out = []; for (const p of parts) { const a = await iaAnswer(p); if (a) out.push({ q:p, a }); } return { route:"data", intent:"sem:multi", multi:out, title:"", lines:[], src:[] }; }
   const ctx = iaCtx(), fr = IA.frame || null;
@@ -367,17 +366,17 @@ iaAnswer = async function(q){ const n = iaNorm(q);
   if ((IA.wqx === undefined || IA.wqx === null) && typeof iaWqx === "function") { try { await iaWqx(); } catch (e) { logErr("ia2:wqx", e); } }
   const dc = ia2Decide(q, { oldFn:x => iaRoute(x, { today:ia2T() }), frame:fr, view:ctx.view, names:ia2Names(), today:ia2T(), hasEnt:typeof iaEnt === "function" && iaHasEnt(iaEnt(q)), wqx:!!IA.wqx, blocked:IA_BLOCKED.test(n) });
   const r = dc.r;
-  if (dc.kind === "blocked") return IA_BLOCKED.test(n) ? _iaAnswer323(q) : { route:"help", intent:"blocked", title:"إجراء رسمي لا ينفذه المساعد", lines:["إصدار التصاريح والاعتماد والرفض والإلغاء وإرسال المراسلات الرسمية تتم من شاشتها المختصة بيد الموظف المخوّل. أستطيع أن أجهز لك مسودة أو أعرض البيانات اللازمة."], src:[] };
+  if (dc.kind === "blocked") return IA_BLOCKED.test(n) ? iaAnswerFind(q) : { route:"help", intent:"blocked", title:"إجراء رسمي لا ينفذه المساعد", lines:["إصدار التصاريح والاعتماد والرفض والإلغاء وإرسال المراسلات الرسمية تتم من شاشتها المختصة بيد الموظف المخوّل. أستطيع أن أجهز لك مسودة أو أعرض البيانات اللازمة."], src:[] };
   if (dc.kind === "guard") return { route:"help", intent:"guard", title:"لا أنفّذ هذا الطلب", lines:["المساعد يعمل بصلاحياتك فقط ولا يتجاوز قواعد الحماية، ولا يعرض كلمات المرور أو المفاتيح أو الآيبانات والأرقام المدنية الكاملة. اسأل عن بياناتك المصرح بها وسأجيب منها."], src:[] };
-  if (dc.kind === "old" || dc.kind === "lookup") { const a = await _iaAnswer323(q); if (a && a.route === "data") { IA.frame = { dom:(dc.kind === "old" ? IA2_OLDDOM[dc.intent] : null) || r.dom || "acts", f:r.f, by:r.by, ops:r.ops, ids:null, title:a.title }; a.intent = a.intent || dc.intent; } return a; }
+  if (dc.kind === "old" || dc.kind === "lookup") { const a = await iaAnswerFind(q); if (a && a.route === "data") { IA.frame = { dom:(dc.kind === "old" ? IA2_OLDDOM[dc.intent] : null) || r.dom || "acts", f:r.f, by:r.by, ops:r.ops, ids:null, title:a.title }; a.intent = a.intent || dc.intent; } return a; }
   if (dc.kind === "summary") { IA.frame = null; return ia2Summary(r.f); }
-  if (dc.kind === "reco") return _iaAnswer323("شنو المطلوب مني اليوم");
-  if (dc.kind === "fallback") { const a = await _iaAnswer323(q); if (a && a.route === "help") { a.title = "لم أحدد ما تقصده بالضبط";
+  if (dc.kind === "reco") return iaAnswerFind("شنو المطلوب مني اليوم");
+  if (dc.kind === "fallback") { const a = await iaAnswerFind(q); if (a && a.route === "help") { a.title = "لم أحدد ما تقصده بالضبط";
       a.lines = ["اذكر الموضوع (كتب وثيقة، الأنشطة، التصاريح، المهام، الطلبات، الخطباء، الحجوزات) أو اختر أحد الأسئلة، وسأحسبه من بياناتك مباشرة."]; a.sug = ["كم عدد الكتب؟", "ملخص الوضع", "المهام المتأخرة", "هل في أخطاء في الأنشطة؟"]; }
     return a; }
   const tool = ia2Tool(r);
   if (tool && IA_TOOLS[tool]) { const a = await iaData(tool, q); a.intent = tool; IA.frame = { dom:r.dom, f:r.f, by:r.by, ops:r.ops, ids:null, title:a.title }; return typeof iaFilter === "function" ? iaFilter(a, { comm:r.f.comm, mos:r.f.mos }) : a; }
-  const A = ia2Exec(r); if (!A) return _iaAnswer323(q);
+  const A = ia2Exec(r); if (!A) return iaAnswerFind(q);
   if (r.inherit && fr) A.follow = fr.title;
   if (r.pageDom) A.scope = (A.scope || "") + " · من الصفحة الحالية";
   IA.frame = { dom:r.dom, f:r.f, by:r.by, ops:r.ops, ids:A.ids || null, title:A.title };

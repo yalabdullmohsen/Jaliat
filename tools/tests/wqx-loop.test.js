@@ -16,7 +16,7 @@ function sandbox(rpcData){
     wqxLive: () => {}, wqxLocal: () => ({ rows: [] }), wqxLocalRows: () => [], wqxOd: () => 0, renders: 0 };
   vm.createContext(ctx);
   vm.runInContext(SRC.match(/^const WQX = .*$/m)[0].replace("const WQX", "var WQX") + "\n" +
-    ["wqxProbe", "wqxLoad", "wqxEnsure", "wqxHealth"].map(pick).join("\n") +
+    ["wqxProbe", "wqxLoad0", "wqxEnsure", "wqxHealth"].map(pick).join("\n") + "\nconst wqxLoad = wqxLoad0;" +
     "\nfunction render(){ renders++; if (renders < 500) { wqxEnsure(); wqxHealth(); } }", ctx);
   return ctx;
 }

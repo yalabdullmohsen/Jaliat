@@ -92,7 +92,7 @@ test("تنبيهات وثيقة الدقيقة: تجاوز الانتظار وا
 });
 
 test("الوحدة: طبقة أخيرة على alerts() بلا كتابة ولا اعتماد تلقائي ولا مساس بالصلاحيات/الإقلاع", () => {
-  assert.match(js, /const _alerts318 = alerts;[\s\S]*?alerts = function/);
+  assert.match(js, /function alerts\(\)\{ const A = alerts0\(\);/);
   assert.match(js, /rxOf/, "يقرأ محرك فهم المراسلات");
   assert.doesNotMatch(js, /sb\s*\.\s*(from|rpc|functions|storage)/, "لا كتابة ولا جلب من القاعدة");
   assert.doesNotMatch(js, /\.(insert|update|upsert|delete)\s*\(/, "لا كتابة في الجداول");

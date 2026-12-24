@@ -157,7 +157,7 @@ function apRuling(e, w, c){ const kids = wqKids(w).filter(x => wqDir(x) === "in"
   for (const r of kids) { if (wqRes(r) === "no") { if (!AP_ISHA.test(r.body || "") || AP_ISHA.test(e.time || "")) st = { k:"no", r }; }
     else if (r.approval) { const p = apPartial(e, r); st = p ? { k:"no", partial:true, label:apNoLabel(p), r } : { k:"ok", r }; } }
   return st; }
-function apprOf(e, c){ if (!e.doc) return { k:"none", label:"بلا رقم كتاب" }; c = c || apprCtx(); const d = docBy[e.doc], w = c.by.get(wqKeyNo(e.doc));
+function apprOf0(e, c){ if (!e.doc) return { k:"none", label:"بلا رقم كتاب" }; c = c || apprCtx(); const d = docBy[e.doc], w = c.by.get(wqKeyNo(e.doc));
   const fin = (ok, r) => { if (ok.k !== "ok") return ok; const p = apPartial(e, r || (w && wqDir(w) === "in" ? w : w && c.reply.get(w.id))); return p ? { k:"no", partial:true, label:apNoLabel(p) } : ok; };
   if (w && wqDir(w) === "out") { const g = apRuling(e, w, c); if (g) return g.k === "ok" ? { k:"ok", date:wqDate(g.r) || "", end:addMonths(wqDate(g.r) || TODAY, 6) } : g.partial ? g : { k:"no", label:"رفض كتاب " + (g.r.no || "") + (wqWhy(g.r) ? ": " + wqWhy(g.r) : "") }; }
   if (d) return fin({ k:"ok", date:d.date || d.start || "", end:d.end || "" });

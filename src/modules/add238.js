@@ -151,15 +151,15 @@ function pcInject(kind, ent, here){
   const b = $("#drawer:not([hidden]) .drawer-b"); if (!b || !ent) return;
   b.querySelector(":scope > .pc-bar")?.remove();
   const h = pcBar(procState(kind, ent), here); if (h) b.insertAdjacentHTML("afterbegin", h); }
-/* الأغلفة: بعد فتح الدرج مباشرة، وبعد اكتمال الدوال غير المتزامنة، ما دام الدرج للكيان نفسه */
+/* خطوات المعاملة أعلى النافذة: بعد فتح الدرج مباشرة، وبعد اكتمال الدوال غير المتزامنة، ما دام الدرج للكيان نفسه */
 function pcWrap(orig, kind, fk, ent, tok){
   return function(id){ const r = orig.apply(this, arguments);
     const put = () => { if (S.form && S.form.kind === fk && S.form.id === id) { const e = ent(id); if (e) pcInject(kind, e, tok + id); } };
     put(); if (r && typeof r.then === "function") r.then(put, () => {}); return r; }; }
-actForm = pcWrap(actForm, "activity", "act", id => id && S.byId?.get(id) ? { act: S.byId.get(id) } : null, "act:");
-reqForm = pcWrap(reqForm, "activity", "req", id => { const r = (S.reqs || []).find(x => x.id === id); return r ? { req: r } : null; }, "req:");
-permitView = pcWrap(permitView, "activity", "permitv", id => { const p = (S.permits || []).find(x => x.id === id); return p && p.act_id && S.byId?.get(p.act_id) ? { permit: p } : null; }, "permit:");
-bkForm = pcWrap(bkForm, "booking", "bk", id => id ? (S.bks || []).find(x => x.id === id) || null : null, "bk:");
+const actFormPc = pcWrap(actFormAll, "activity", "act", id => id && S.byId?.get(id) ? { act: S.byId.get(id) } : null, "act:");
+const reqFormPc = pcWrap(reqDrawer, "activity", "req", id => { const r = (S.reqs || []).find(x => x.id === id); return r ? { req: r } : null; }, "req:");
+const permitPc = pcWrap(permitSheet, "activity", "permitv", id => { const p = (S.permits || []).find(x => x.id === id); return p && p.act_id && S.byId?.get(p.act_id) ? { permit: p } : null; }, "permit:");
+const bkFormPc = pcWrap(bkFormAll, "booking", "bk", id => id ? (S.bks || []).find(x => x.id === id) || null : null, "bk:");
 
 /* ---------- ربط الرادار والإحاطة: البند ← الكيان ← الخطوة ---------- */
 function procFromRadar(r){
