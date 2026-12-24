@@ -426,7 +426,7 @@ async function iaAnswer(q){ const c = iaCtx(), n = iaNorm(q);
   if (IA_BLOCKED.test(n)) return { route:"help", title:"إجراء غير متاح للمساعد", lines:["المساعد لا ينفّذ إجراءات مالية ولا اعتماد مكافآت ولا منح صلاحيات ولا إرسال مراسلات رسمية. نفّذها من شاشتها المختصة بصلاحيتك."], src:[] };
   if (c.ent && /لخص|ملخص/.test(n) && /السجل|هذا|هذي|هذه/.test(n) && typeof axSummary === "function") return iaFromAx(axSummary(c));
   if (c.ent && /الخطوه|التاليه|بعدين|وش اسوي/.test(n) && typeof axNext === "function") return iaFromAx(axNext(c));
-  if (IA.att && /ملف|المرفق|استخرج|حلل/.test(n)) return { route:"draft", title:"تحليل الملف داخل إنجاز", draft:{ kind:"file" }, lines:[`الملف «${IA.att.name}» يُحلل محليًا في جهازك (نص، PDF، صورة، Word، Excel) بأداة الاستخراج القائمة، ولا يُرسل لأي خدمة.`], src:[iaSrc("صندوق المرفقات")] };
+  if (IA.att && /ملف|المرفق|استخرج|حلل/.test(n)) return { route:"draft", title:"تحليل الملف داخل إنجاز", draft:{ kind:"file" }, lines:[`الملف «${IA.att.name}» يُحلل محليًا في جهازك (نص، PDF، صورة، Word، Excel) ولا يُرسل لأي خدمة، ثم تُعبّأ منه بيانات النشاط لتراجعها قبل الحفظ.`], src:[iaSrc("الملف المرفق")] };
   if (c.ent && c.ent.kind === "act" && /موافق/.test(n) && /(ورد|وصل|جات|جت|هل|في)/.test(n)) return await iaWqTool("wq_act", c);
   const r = iaRoute(q, { today:iaToday() });
   if (r.route === "data" && /^wq_/.test(r.intent)) return await iaWqTool(r.intent, c);
@@ -570,7 +570,7 @@ async function iaCpSave(i){ const m = IA.msgs[i], cp = m?.ans?.cp; if (!cp) retu
 function iaDraftRun(i){ const d = IA.msgs[i]?.ans?.draft; if (!d) return;
   if (d.kind === "task") { if (typeof taskForm !== "function") return; iaToggle(false); if (S.view !== "tasks") go("tasks"); return taskForm(null, { title:d.title, assignee:d.assignee, due:d.due }); }
   if (d.kind === "report") { iaToggle(false); return go(typeof TITLES === "object" && TITLES.rbuild ? "rbuild" : "report"); }
-  if (d.kind === "file") { if (!IA.att || typeof intakeAdd !== "function") return toast("أداة الاستخراج غير متاحة"); const f = IA.att; IA.att = null; iaToggle(false); return intakeAdd([f]); }
+  if (d.kind === "file") { const f = IA.att; if (!f) return toast("أرفق الملف مرة أخرى"); IA.att = null; iaToggle(false); return ocrRun(f); }
   if (d.kind === "message") { const t = $("#ia-msg-" + i)?.value || ""; navigator.clipboard?.writeText(t).then(() => toast("نُسخت المسودة"), () => toast("تعذّر النسخ")); } }
 function iaOpenRow(i, j){ const a = IA.msgs[i]?.ans, r = a?.table?.rows?.[j]; if (!r) return; if (iaMobile()) iaToggle(false);
   if (r._tok) { if (r._tok.startsWith("tx:")) { go("txc"); return; } return openLink("#" + r._tok); } if (r._go) go(r._go); }

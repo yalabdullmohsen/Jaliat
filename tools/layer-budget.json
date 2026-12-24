@@ -1,6 +1,6 @@
 {
- "extra_layers": 391,
- "functions": 2871,
+ "extra_layers": 387,
+ "functions": 2854,
  "per_name": {
   "C": 1,
   "N": 1,
@@ -61,8 +61,6 @@
   "iaToggle": 1,
   "iaWelcome": 1,
   "ibanOk": 1,
-  "intakeAdd": 1,
-  "intakeOpen": 2,
   "iso": 2,
   "issues": 3,
   "it": 2,
@@ -119,7 +117,6 @@
   "rhXls": 1,
   "rnLetters": 1,
   "row": 18,
-  "rqSave": 1,
   "rtSend": 1,
   "run": 6,
   "s": 1,
@@ -171,5 +168,5 @@
   "wriOf": 1,
   "writeFail": 1
  },
- "redefined": 168
+ "redefined": 165
 }

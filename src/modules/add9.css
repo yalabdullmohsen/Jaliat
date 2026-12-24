@@ -39,10 +39,9 @@ b,strong{font-weight:600}
 .nav-q input::placeholder{color:var(--side-muted)}
 
 /* ---------- surfaces ---------- */
-.panel,.card,.mw,.pv-list,.wq-tile,.kpi,.check,.wo-i,.hl-i,.ws-i,.wq-i,.dc,.rc,.lt,.hall-c,.iz{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow)!important}
+.panel,.card,.mw,.pv-list,.wq-tile,.kpi,.check,.wo-i,.hl-i,.ws-i,.wq-i,.dc,.rc,.lt,.hall-c{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow)!important}
 .check{padding:14px 16px;gap:6px}
 .check b{font-size:14.5px}
-.iz{border-style:dashed;background:var(--surface-2);box-shadow:none!important}
 
 /* ---------- numbers: tiles and KPIs ---------- */
 .wq-tile,.kpi{padding:16px 18px;gap:4px;position:relative}
@@ -380,14 +379,6 @@ tbody td{border-bottom:1px solid var(--line-2)}
 @media (max-width:700px){.ht-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ht-stats .ht-s{padding:10px 12px!important}.ht-stats .ht-s b{font-size:20px}.ht-setup .check{grid-template-columns:1fr}.ht-setup .check .br-acts{grid-column:1;grid-row:auto}}
 body:not([data-view="odsave"]) #odx-bar{display:none!important}
 /* ===== إرفاق: ما تعلّمه Copilot ===== */
-.lrn{border:1px solid var(--line);border-radius:var(--radius-md);padding:10px 12px;margin-top:10px;background:var(--surface)}
-.lrn summary{cursor:pointer;font-weight:700;display:flex;align-items:center;gap:8px}
-.lrn>.s{display:block;margin:8px 0;color:var(--muted);font-size:12.5px}
-.lrn-add{display:flex;gap:8px}.lrn-add .f{flex:1;min-width:0}
-.lrn-l{display:grid;gap:6px;margin-top:8px;max-height:220px;overflow:auto}
-.lrn-i{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:var(--fs-sm);padding:6px 10px;border-radius:var(--radius-sm);background:var(--surface-2,rgba(0,0,0,.03))}
-.iz-f .att-sheet{background:#1D6F42;color:var(--pal-white)}.iz-f .att-word{background:#2B579A;color:var(--pal-white)}.iz-f .att-text{background:var(--muted);color:var(--pal-white)}
-#ocr-top svg{width:20px;height:20px}
 /* sidebar never wider than itself: no horizontal scrollbar, nothing cut */
 #side.side{overflow-x:hidden}
 #side .nav,#side .nav .ng,#side .nav .ng-b{min-width:0;max-width:100%;box-sizing:border-box}

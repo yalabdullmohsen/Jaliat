@@ -1,4 +1,3 @@
-function uuid4(){ try { if (crypto.randomUUID) return crypto.randomUUID(); } catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ } const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128; const h = [...b].map(x => x.toString(16).padStart(2, "0")).join(""); return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`; }
 "use strict";
 /* ================= v9: smart layer ================= */
 const LS = {
@@ -348,4 +347,4 @@ document.addEventListener("change", ev => {
 });
 
 /* ---------- after login ---------- */
-function boot9(){ S.ready = true; const o = $("#ocr-top"); if (o) o.hidden = !S.canWrite; hookRun("boot9"); }   /* ARC-02 (B14): السجل بدل الأغلفة */
+function boot9(){ S.ready = true; hookRun("boot9"); }   /* ARC-02 (B14): السجل بدل الأغلفة */

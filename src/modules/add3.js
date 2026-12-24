@@ -60,7 +60,7 @@ function tableRows(text, ctx){
   return out;
 }
 function parseActs(raw){
-  raw = String(raw || ""); for (const x of LRN.list || []) if (x.from && x.to && x.from.length > 3) raw = raw.split(x.from).join(x.to);
+  raw = String(raw || "");
   const text = digits(raw); const n = norm(text);
   const ctx = { lects:[...new Set(S.E.flatMap(e => (e.lect || "").split(" / ")).filter(Boolean))].map(name => ({ name, k:nkey(name) })) };
   const base = {};
@@ -89,40 +89,43 @@ function ocrPick(){
   const i = document.createElement("input"); i.type = "file"; i.accept = "image/*";
   i.onchange = () => i.files[0] && ocrRun(i.files[0]); i.click();
 }
+/* نص الصورة أو الملف على الجهاز: الصور والصفحات الممسوحة بالقارئ العربي، والباقي بنصه */
+async function ocrText(file, isImg){ let text = "", preview = "", scans = [];
+  if (isImg) scans = [file]; else if (attKind(file) === "pdf") { ocrStep("جارٍ قراءة ملف PDF…", .05); const r = await pdfText(file); text = r.txt; scans = r.pages; } else text = await attText(file);
+  for (let i = 0; i < scans.length; i++) {
+    const p = await prepImage(scans[i]); if (S.form?.kind !== "ocr") break;
+    if (isImg) { preview = p.preview; $("#ocr-prev").innerHTML = `<img src="${preview}" alt="">`; }
+    ocrStep("جارٍ تحميل أداة القراءة…", .05);
+    const w = await getWorker(m => { if (m.status === "recognizing text") ocrStep(isImg ? "جارٍ قراءة النص من الصورة…" : `جارٍ قراءة الصفحة ${i + 1} من ${scans.length}…`, .35 + (i + m.progress) / scans.length * .65); else if (/load|initializ/.test(m.status)) ocrStep("جارٍ تحميل أداة القراءة العربية…", .05 + (m.progress || 0) * .3); });
+    text += "\n" + ((await w.recognize(p.canvas)).data.text || ""); }
+  return { text, preview }; }
 async function ocrRun(file){
   if (!S.canWrite) return toast("صلاحيتك عرض فقط");
-  openDrawer("إضافة نشاط من صورة", `<div class="ocr-wait"><div id="ocr-prev" class="ocr-prev"></div><b id="ocr-st">جارٍ تجهيز الصورة…</b><div class="ocr-bar"><i id="ocr-p" style="width:3%"></i></div><span class="hint">القراءة تتم داخل جهازك مجانًا. أول مرة تحتاج دقيقة لتحميل أداة القراءة العربية، وبعدها تصبح أسرع.</span></div>`, `<button class="btn btn-ghost" data-close>إلغاء</button>`);
+  const isImg = attKind(file) === "img";
+  openDrawer(isImg ? "إضافة نشاط من صورة" : "إضافة نشاط من ملف", `<div class="ocr-wait"><div id="ocr-prev" class="ocr-prev"></div><b id="ocr-st">جارٍ التجهيز…</b><div class="ocr-bar"><i id="ocr-p" style="width:3%"></i></div><span class="hint">القراءة تتم داخل جهازك مجانًا. أول مرة تحتاج دقيقة لتحميل أداة القراءة العربية، وبعدها تصبح أسرع.</span></div>`, `<button class="btn btn-ghost" data-close>إلغاء</button>`);
   S.form = { kind:"ocr" };
   try {
-    const { canvas, preview } = await prepImage(file);
-    if (S.form?.kind !== "ocr") return;
-    $("#ocr-prev").innerHTML = `<img src="${preview}" alt="">`;
-    const set = ocrStep;
-    set("جارٍ تحميل أداة القراءة…", .05);
-    const w = await getWorker(m => { if (m.status === "recognizing text") set("جارٍ قراءة النص من الصورة…", .35 + m.progress * .65); else if (/load|initializ/.test(m.status)) set("جارٍ تحميل أداة القراءة العربية…", .05 + (m.progress || 0) * .3); });
-    const { data } = await w.recognize(canvas);
-    if (S.form?.kind !== "ocr") return;
-    const res = parseActs(data.text || "");
-    S.ocr = { ...res, preview };
-    if (!(data.text || "").trim()) { $("#ocr-st").textContent = "لم أستطع قراءة نص من الصورة. جرّب صورة أوضح ومستقيمة."; return; }
-    if (res.acts.length === 1) { closeDrawer(); actForm(undefined, res.acts[0]); ocrNote(); toast("عُبّئت البيانات من الصورة، راجعها ثم احفظ"); }
+    const { text, preview } = await ocrText(file, isImg); if (S.form?.kind !== "ocr") return;
+    if (!text.trim()) { $("#ocr-st").textContent = isImg ? "لم أستطع قراءة نص من الصورة. جرّب صورة أوضح ومستقيمة." : "لم أجد نصًا في الملف."; return; }
+    const res = parseActs(text); S.ocr = { ...res, preview, from:isImg ? "الصورة" : "الملف" };
+    if (res.acts.length === 1) { closeDrawer(); actForm(undefined, res.acts[0]); ocrNote(); toast(`عُبّئت البيانات من ${S.ocr.from}، راجعها ثم احفظ`); }
     else ocrReview();
-  } catch (e) { console.error(e); const a = $("#ocr-st"); if (a) a.textContent = e?.message === "load" ? "تعذّر تحميل أداة القراءة. تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى." : "تعذّرت قراءة الصورة. جرّب صورة أخرى."; }
+  } catch (e) { console.error(e); const a = $("#ocr-st"); if (a) a.textContent = e?.message === "load" ? "تعذّر تحميل أداة القراءة. تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى." : isImg ? "تعذّرت قراءة الصورة. جرّب صورة أخرى." : "تعذّرت قراءة الملف. جرّب ملفًا آخر."; }
 }
 function ocrNote(){
   const o = S.ocr; if (!o || !$(".drawer-b")) return;
-  $(".drawer-b").insertAdjacentHTML("afterbegin", `<details class="ocr-src"><summary>${icon("i-cam", 15)} عُبّئ من صورة، اضغط لعرض الصورة والنص المقروء</summary><img src="${esc(o.preview)}" alt=""><pre>${esc(o.text.trim())}</pre></details>`);
+  $(".drawer-b").insertAdjacentHTML("afterbegin", `<details class="ocr-src"><summary>${icon(o.preview ? "i-cam" : "i-doc", 15)} عُبّئ من ${esc(o.from)}، اضغط لعرض ${o.preview ? "الصورة و" : ""}النص المقروء</summary>${o.preview ? `<img src="${esc(o.preview)}" alt="">` : ""}<pre>${esc(o.text.trim())}</pre></details>`);
   const miss = []; const v = readAct(); if (!v.comm) miss.push("الجالية"); if (!v.mosque) miss.push("المسجد"); if (!v.days.length) miss.push("اليوم"); if (!v.lect) miss.push("المحاضر");
-  if (miss.length) $(".ocr-src").insertAdjacentHTML("afterend", `<div class="check warn"><b>أكمل يدويًا</b><span>لم يُتعرّف من الصورة على: ${miss.join("، ")}</span></div>`);
+  if (miss.length) $(".ocr-src").insertAdjacentHTML("afterend", `<div class="check warn"><b>أكمل يدويًا</b><span>لم يُتعرّف من ${esc(o.from)} على: ${miss.join("، ")}</span></div>`);
 }
 function ocrReview(){
   const o = S.ocr; S.form = { kind:"ocr" };
   const line = a => [a.comm, a.mosque ? "مسجد " + (mosBy[a.mosque]?.name || "") : "", a.daily ? "يوميًا" : (a.days || []).map(d => DAYS[d]).join("، "), a.time, a.lect].filter(Boolean).join(" · ");
-  openDrawer(`تعرّفتُ على ${arCount(o.acts.length, "نشاط", { acc:1 })} في الصورة`, `
-    <div class="ocr-prev sm"><img src="${esc(o.preview)}" alt=""></div>
+  openDrawer(`تعرّفتُ على ${arCount(o.acts.length, "نشاط", { acc:1 })} في ${esc(o.from)}`, `
+    ${o.preview ? `<div class="ocr-prev sm"><img src="${esc(o.preview)}" alt=""></div>` : ""}
     <div class="hint">حدّد الأنشطة المراد إضافتها. البيانات المشتركة: ${esc([o.acts[0].type, o.acts[0].doc ? "وثيقة " + o.acts[0].doc : "", o.acts[0].start ? fmt(o.acts[0].start) + " ← " + fmt(o.acts[0].end) : ""].filter(Boolean).join(" · "))}</div>
     <div class="list ocr-list">${o.acts.map((a, i) => `<label class="li"><input type="checkbox" data-oc="${i}" checked><span>${esc(line(a) || "—")}</span><button type="button" class="btn btn-ghost" data-oedit="${i}">مراجعة</button></label>`).join("")}</div>
-    <details class="ocr-src"><summary>النص المقروء من الصورة</summary><pre>${esc(o.text.trim())}</pre></details>`,
+    <details class="ocr-src"><summary>النص المقروء من ${esc(o.from)}</summary><pre>${esc(o.text.trim())}</pre></details>`,
     `<button class="btn btn-primary" id="ocr-addall">إضافة المحدد</button><button class="btn btn-ghost" data-close>إلغاء</button>`);
 }
 async function ocrAddAll(){
@@ -132,12 +135,11 @@ async function ocrAddAll(){
   const b = $("#ocr-addall"); b.disabled = true;
   let n = Math.max(0, ...[...S.acts.values()].map(a => a.n || 0));
   try { for (const a of sel) { n++; const d = docBy[a.doc]; const body = { ...a, n }; if (d) { if (body.start === d.start) body.start = ""; if (body.end === d.end) body.end = ""; } await T.put("acts", null, body); }
-    closeDrawer(); toast(`أُضيف ${arCount(sel.length, "نشاط")} من الصورة`); }
+    closeDrawer(); toast(`أُضيف ${arCount(sel.length, "نشاط")} من ${esc(o.from)}`); }
   catch (e) { b.disabled = false; writeFail(e); }
 }
 document.addEventListener("click", ev => {
   const t = ev.target.closest("button"); if (!t) return;
-  if (t.id === "ocr-top" || t.dataset.ocr !== undefined) { ev.stopPropagation(); return ocrPick(); }
   if (t.id === "ocr-addall") return ocrAddAll();
   if (t.dataset.oedit !== undefined) { const a = S.ocr.acts[+t.dataset.oedit]; closeDrawer(); actForm(undefined, a); ocrNote(); }
 }, true);

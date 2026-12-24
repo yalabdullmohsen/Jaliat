@@ -80,9 +80,9 @@ test("غير الصارم: الأنواع غير المعروفة تمر دون 
   assert.deepEqual(r.ok.map(f => f.name), ["ok.pdf"]); assert.equal(r.bad.length, 2); assert.ok(r.bad.every(b => b.msg));
 });
 
-test("الربط: النظام (ثلاث طبقات) والبوابة يمران بالفاحص، وبلا مكتبة خارجية", () => {
+test("الربط: النظام (طبقتان) والبوابة يمران بالفاحص، وبلا مكتبة خارجية", () => {
   const m = fs.readFileSync(path.join(ROOT, "src/modules/add264.js"), "utf8"), p = fs.readFileSync(path.join(ROOT, "portal.html"), "utf8"), lib = fs.readFileSync(path.join(ROOT, "upload-check.js"), "utf8");
-  assert.match(m, /window\.addEventListener\("change", ev => \{[\s\S]*ev\.stopImmediatePropagation\(\);/); assert.match(m, /intakeAdd = function\(list\)/);
+  assert.match(m, /window\.addEventListener\("change", ev => \{[\s\S]*ev\.stopImmediatePropagation\(\);/);
   assert.match(m, /sb\.storage\.from = function\(bucket\)[\s\S]*UPCHK\.check\(body, \{ name:String\(path \|\| ""\), type:\(opt && opt\.contentType\) \|\| body\.type \|\| "", strict:true \}\)/);
   assert.match(m, /if \(!\(await upReady\(\)\)\) \{ toast\(UP_OFF\); return \{ data:null, error:/, "تعذّر الفاحص ⇒ لا رفع");
   assert.ok(p.indexOf('src="upload-check.js') > 0 && p.indexOf('src="upload-check.js') < p.indexOf("UPCHK.check(f0,{strict:true})"));

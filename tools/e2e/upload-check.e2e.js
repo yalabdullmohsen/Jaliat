@@ -1,4 +1,4 @@
-// v264 e2e: فحص المرفقات قبل الرفع في النظام (خانة الاختيار، صندوق المرفقات، مصب المخزن) والبوابة، في متصفح حقيقي بملفات مولّدة. التشغيل: node tools/e2e/upload-check.e2e.js
+// v264 e2e: فحص المرفقات قبل الرفع في النظام (خانة الاختيار في مساعد إنجاز، وتعبئة النشاط من الملف، ومصب المخزن) والبوابة، في متصفح حقيقي بملفات مولّدة. التشغيل: node tools/e2e/upload-check.e2e.js
 const { chromium } = require(process.env.PW || "/opt/npm-tools/node_modules/playwright");
 const fs = require("fs"), path = require("path"), http = require("http");
 const ROOT = process.env.ROOT || path.join(__dirname, "../.."), OUT = process.env.OUT || "/tmp/upload-check-shots"; fs.mkdirSync(OUT, { recursive: true });
@@ -6,7 +6,7 @@ const X = require(path.join(ROOT, "vendor/xlsx@0.18.5/xlsx.full.min.js"));
 const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/json" };
 const seed = fs.readFileSync(ROOT + "/tools/e2e/seed.js", "utf8"), fake = fs.readFileSync(ROOT + "/tools/e2e/fake.js", "utf8");
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document", XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([["الاسم"], ["اختبار"]]), "ورقة");
+const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([["الجالية", "الهندية"], ["درس ديني كل اثنين بعد صلاة المغرب"]]), "ورقة");
 const xlsx = Buffer.from(X.write(wb, { type: "buffer", bookType: "xlsx", compression: true })), xlsm = Buffer.from(X.write(wb, { type: "buffer", bookType: "xlsm", compression: true }));
 const PDF = Buffer.from("%PDF-1.7\n1 0 obj\n<<>>\nendobj\n"), PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
 const FILES = [
@@ -24,22 +24,24 @@ const FILES = [
     await p.goto(base + "/index.html"); await p.waitForTimeout(3000);
     await p.evaluate(() => { const b = [...document.querySelectorAll("button")].find(x => x.textContent.trim() === "إنهاء"); if (b) b.click(); try { tourEnd(); } catch (e) {} }); await p.waitForTimeout(300);
     const r = { lib: await p.evaluate(() => typeof UPCHK) };
-    /* (1)+(2) خانة الاختيار في صندوق المرفقات: ستة ملفات، يمر اثنان فقط */
-    await p.evaluate(() => { window.__toasts = []; const _t = toast; toast = function(m){ window.__toasts.push(String(m)); return _t.apply(this, arguments); }; intakeOpen(); }); await p.waitForTimeout(600);
-    await p.setInputFiles("#iz-in", FILES); await p.waitForTimeout(1500);
-    r.intake = await p.evaluate(() => ({ kept: INTAKE.files.map(f => f.name), toasts: window.__toasts.slice(), goEnabled: !document.getElementById("iz-go")?.disabled }));
-    await p.screenshot({ path: `${OUT}/app-intake.png` });
-    /* (2) السحب واللصق (intakeAdd مباشرة): ملف ماكرو لا يدخل */
-    r.drop = await p.evaluate(async () => { const n = INTAKE.files.length; window.__toasts.length = 0; intakeAdd([new File(["PK\u0003\u0004junk"], "x.docm")]); await new Promise(r => setTimeout(r, 600)); return { added: INTAKE.files.length - n, toast: window.__toasts[0] || "" }; });
+    /* (1) مرفق المساعد: كل ملف وحده، ولا يمر إلا السليم */
+    await p.evaluate(() => { window.__toasts = []; const _t = toast; toast = function(m){ window.__toasts.push(String(m)); return _t.apply(this, arguments); }; iaToggle(true); }); await p.waitForTimeout(600);
+    r.pick = {}; for (const f of FILES) { await p.evaluate(() => { IA.att = null; }); await p.setInputFiles("#ia-file", f); await p.waitForTimeout(700); r.pick[f.name] = await p.evaluate(() => !!IA.att); }
+    r.toasts = await p.evaluate(() => window.__toasts.slice());
+    /* (2) «تحليل الملف» في المساعد: يقرأ الملف على الجهاز ويفتح نموذج النشاط معبأ */
+    await p.setInputFiles("#ia-file", FILES[0]); await p.waitForTimeout(700); await p.fill("#ia-q", "استخرج بيانات الملف"); await p.click(".ia-send"); await p.waitForSelector("[data-iadraft]", { timeout: 8000 });
+    await p.screenshot({ path: `${OUT}/app-ia-file.png` }); await p.click("[data-iadraft]"); await p.waitForTimeout(2500);
+    r.form = await p.evaluate(() => ({ kind: S.form?.kind, days: S.form?.kind === "act" ? readAct().days : null, note: document.querySelector(".ocr-src summary")?.textContent.trim() || "" }));
+    await p.screenshot({ path: `${OUT}/app-file-act.png` }); await p.evaluate(() => closeDrawer());
     /* (3) المصب: رفع مباشر إلى المخزن */
     r.sink = await p.evaluate(async png => { const bin = Uint8Array.from(atob(png), c => c.charCodeAt(0)); const up = (path, body, ct) => sb.storage.from("requests").upload(path, body, ct ? { contentType: ct } : undefined);
       const a = await up("r/1.pdf", new Blob(["nope"], { type: "application/pdf" }), "application/pdf"), c = await up("r/2.jpg", new Blob([bin], { type: "image/jpeg" }), "image/jpeg"), d = await up("r/3.png", new Blob([bin], { type: "image/png" }), "image/png"), e = await up("r/4.txt", new Blob(["x"], { type: "text/plain" }), "text/plain");
       return { fakePdf: a.error && a.error.code, pngAsJpg: c.error && c.error.code, png: d.error ? d.error.code : "ok", txt: e.error && e.error.code }; }, PNG.toString("base64"));
     r.errs = errs; res.app = r;
     if (r.lib !== "object") fail.push("النظام: الفاحص لم يُحمَّل");
-    if (JSON.stringify(r.intake.kept) !== JSON.stringify(["كشف.xlsx", "ok.pdf"])) fail.push("النظام: المقبول في صندوق المرفقات " + JSON.stringify(r.intake.kept));
-    if (!r.intake.toasts.some(t => /الماكرو|ماكرو/.test(t) && /مرفوض/.test(t))) fail.push("النظام: لا رسالة رفض عربية: " + JSON.stringify(r.intake.toasts));
-    if (r.drop.added !== 0 || !/ماكرو/.test(r.drop.toast)) fail.push("النظام: ملف ماكرو دخل بالسحب " + JSON.stringify(r.drop));
+    if (JSON.stringify(Object.keys(r.pick).filter(k => r.pick[k])) !== JSON.stringify(["كشف.xlsx", "ok.pdf"])) fail.push("النظام: المقبول مرفقًا " + JSON.stringify(r.pick));
+    if (!r.toasts.some(t => /ماكرو/.test(t) && /مرفوض/.test(t))) fail.push("النظام: لا رسالة رفض عربية: " + JSON.stringify(r.toasts));
+    if (r.form.kind !== "act" || String(r.form.days) !== "1" || !/عُبّئ من الملف/.test(r.form.note)) fail.push("النظام: تحليل الملف لم يفتح النشاط معبأ " + JSON.stringify(r.form));
     if (r.sink.fakePdf !== "UPCHK" || r.sink.pngAsJpg !== "UPCHK" || r.sink.png !== "ok" || r.sink.txt !== "UPCHK") fail.push("النظام: مصب المخزن " + JSON.stringify(r.sink));
     if (errs.length) fail.push("النظام: أخطاء JS " + errs[0]);
     await ctx.close(); }

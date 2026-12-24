@@ -181,8 +181,6 @@ button.kpi{transition:box-shadow .15s,transform .15s} button.kpi:hover{transform
 .tkr-w{font-size:11.5px;color:var(--muted)}.tkr-q{display:flex;flex-wrap:wrap;gap:6px}.tkr-q .chip{cursor:pointer;border:1px solid var(--line);background:var(--surface)}.dc{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;display:grid;gap:8px}
 .dc.new{border-color:color-mix(in srgb,var(--primary) 50%,var(--line));box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 10%,transparent)}.dc.off{opacity:.55}
 .dc h3{margin:0;font-size:17px}
-.iz-tabs{margin-bottom:12px;display:grid;grid-template-columns:1fr 1fr}.iz-tabs button{padding:10px}
-.iz-pbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}#iz-text{line-height:1.8}
 .sugg-btn{width:100%;justify-content:center;background:rgba(217,181,74,.16)!important;color:#F3DA8E!important;border-color:rgba(217,181,74,.4)!important}
 .shell.mini .sugg-btn span{display:none}
 

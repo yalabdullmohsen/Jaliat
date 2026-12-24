@@ -17,7 +17,7 @@ async function hardRefresh(btn){
   try { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ }
   location.reload();
 }
-function addRefreshBtn(){ if ($("#refresh-btn")) return; const anchor = $("#bell") || $("#ocr-top"); if (!anchor) return;
+function addRefreshBtn(){ if ($("#refresh-btn")) return; const anchor = $("#bell"); if (!anchor) return;
   anchor.insertAdjacentHTML("beforebegin", `<button class="btn refresh-btn" id="refresh-btn" type="button" title="تحديث الصفحة" aria-label="تحديث الصفحة"><svg><use href="#i-refresh"/></svg></button>`); }
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender21) */
 hookOn("afterRender:chain", function(v){ addRefreshBtn(); }, "add21:ar1");

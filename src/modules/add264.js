@@ -1,8 +1,7 @@
 /* ================= v264: فحص المرفقات قبل الرفع، قاعدة عامة في كل مسارات الرفع (قرار المالك: docx وxlsx مسموحان في مخزن requests) =================
-   منطق الفحص كله في upload-check.js (مشترك مع البوابة). هنا ثلاث طبقات عامة لا إصلاح لكل شاشة:
+   منطق الفحص كله في upload-check.js (مشترك مع البوابة). هنا طبقتان عامتان لا إصلاح لكل شاشة:
    1) أي خانة اختيار ملف في النظام (input[type=file]): تُفحص ملفاتها قبل أن يصل الحدث لأي معالج، فيُستبعد المرفوض برسالة عربية ويمر السليم.
-   2) صندوق المرفقات (السحب واللصق والاختيار) intakeAdd: الفحص نفسه قبل الإضافة.
-   3) المصب: sb.storage.from(...).upload يرفض أي ملف لا يطابق قائمة السماح أو لا يطابق محتواه امتداده ونوعه، مهما كان مصدره.
+   2) المصب: sb.storage.from(...).upload يرفض أي ملف لا يطابق قائمة السماح أو لا يطابق محتواه امتداده ونوعه، مهما كان مصدره.
    عند تعذّر تحميل الفاحص لا يُرفع شيء (الأصل المنع). */
 const UP264 = { p:null, pass:typeof WeakSet !== "undefined" ? new WeakSet() : null };
 function upReady(){
@@ -31,10 +30,7 @@ if (typeof window !== "undefined" && UP264.pass) window.addEventListener("change
     const again = new Event("change", { bubbles:true }); UP264.pass.add(again); el.dispatchEvent(again);
   });
 }, true);
-/* (2) صندوق المرفقات: السحب واللصق لا يمران بخانة اختيار */
-if (typeof intakeAdd === "function") { const _intakeAdd264 = intakeAdd;
-  intakeAdd = function(list){ if (!list || !list.length) return _intakeAdd264(list); upFilter(list, false).then(ok => { if (ok.length) _intakeAdd264(ok); }); }; }
-/* (3) المصب: الرفع إلى المخزن */
+/* (2) المصب: الرفع إلى المخزن */
 (function(){
   if (typeof sb === "undefined" || !sb.storage || sb.storage.__up264) return; sb.storage.__up264 = true;
   const _from = sb.storage.from.bind(sb.storage);

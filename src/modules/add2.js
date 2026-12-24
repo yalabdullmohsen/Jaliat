@@ -64,7 +64,6 @@ async function delComment(id, btn){
 }
 /* attach to every record form */
  hookOn("actForm", (_r, id, preset) => { if (id && S.form?.kind === "act") attachCmts("acts", id);
-  if (!id && S.form?.kind === "act" && S.canWrite && !preset) $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<button type="button" class="ocr-cta" data-ocr>${icon("i-cam", 20)}<span><b>لديك صورة الكتاب أو الإعلان؟</b><br><span class="s">صوّرها وأنا أعبّئ البيانات تلقائيًا</span></span></button>`);
   if (id && S.form?.kind === "act") $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost cp-ask" type="button" data-iaopen>${icon("i-spark")} اسأل المساعد</button>`); }, "add2:actForm");
  hookOn("khForm", (_r, id) => { if (id && S.form?.kind === "kh") attachCmts("khatibs", id); }, "add2:khForm");
  hookOn("noteForm", (_r, id) => { if (id && S.form?.kind === "note") attachCmts("notes", id); }, "add2:noteForm");

@@ -1,4 +1,4 @@
-/* ================= v10: intake inbox, Copilot vision, letters, WhatsApp, weekly sheet, attendance, alerts, voice, reports, backups ================= */
+/* ================= v10: inbox, letters, WhatsApp, weekly sheet, attendance, alerts, voice, reports, backups ================= */
 Object.assign(TITLES, { inbox:"طلبات المنسقين", weekly:"الجدول الأسبوعي", backups:"النسخ الاحتياطية" });
 S.reqs = []; S.att = [];
 const RQ_ST = ["جديد", "قيد المراجعة", "بانتظار الموافقة", "معتمد", "مرفوض"];
@@ -48,27 +48,12 @@ function actMatch(a){
 }
 
 
-/* =============== 1) Intake: requests from photos / PDFs =============== */
-const INTAKE = { files:[] };
-const isPdf = f => f.type === "application/pdf" || /\.pdf$/i.test(f.name);
-function intakeOpen(files){
-  if (!S.canWrite) return toast("صلاحيتك عرض فقط");
-  INTAKE.files = []; S.form = { kind:"intake" };
-  openDrawer("استقبال طلب من صور أو ملف", `
-    <label class="iz" id="iz"><input type="file" id="iz-in" accept="image/*,application/pdf" multiple hidden>${icon("i-cam", 30)}<b>اسحب صور الطلب أو الكتاب هنا، أو اضغط للاختيار</b><span class="s">صور (حتى 6) أو ملف PDF، يمكنك أيضًا اللصق Ctrl+V</span></label>
-    <div class="iz-files" id="iz-files"></div>
-    <div class="iz-mode ok">${icon("i-doc", 18)}<span><b>القراءة داخل النظام</b><br><span class="s">يُستخرج النص على جهازك وتُعبّأ بيانات الطلب، ثم تراجعها قبل الاعتماد.</span></span></div>
-    <div class="fld"><label for="iz-note">ملاحظة مع الطلب (اختياري)</label><input class="f" id="iz-note" placeholder="مثال: وصل عبر الواتساب من منسق الجالية"></div>`,
-    `<button class="btn btn-primary" id="iz-go" disabled>${icon("i-spark")} تحليل وإدخال تلقائي</button><button class="btn btn-ghost" data-close>إلغاء</button>`);
-  if (files?.length) intakeAdd(files);
-}
-var intakeAdd;
+/* =============== 1) قراءة الصور وملفات PDF على الجهاز =============== */
 function compressImg(file, max = 2000, q = .88){
   return new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image();
     im.onload = () => { const sc = Math.min(1, max / Math.max(im.width, im.height)); const c = document.createElement("canvas"); c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc); const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => res({ blob:b, canvas:c }), "image/jpeg", q); };
     im.onerror = () => { URL.revokeObjectURL(u); rej(new Error("img")); }; im.src = u; });
 }
-var intakeGo;
 /* on-device reading (fallback), stronger preprocessing + PDF text */
 /* SEC-09 (v253): بصمات SRI للمكتبات الخارجية المرقّمة بإصدار، محسوبة من الملف الفعلي في حزمة npm (jsdelivr /npm/ يقدّمه كما هو).
    v256: المكتبات الخمس التي كانت من cdnjs (xlsx وjspdf وmammoth وpdf.js وqrcode-generator) مستضافة محليًا في vendor/<الاسم>@<الإصدار>/
@@ -123,29 +108,6 @@ prepImage = function(file){ /* Otsu threshold + upscale small images */
     const url = URL.createObjectURL(file), img = new Image(); img.onload = () => { URL.revokeObjectURL(url); go2(img); }; img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("img")); }; img.src = url;
   });
 };
-async function intakeLocal(rid, files){
-  openDrawer("قراءة الطلب على الجهاز", `<div class="ocr-wait"><b id="ocr-st">جارٍ التجهيز…</b><div class="ocr-bar"><i id="ocr-p" style="width:3%"></i></div><span class="hint">القراءة تتم داخل جهازك. أول مرة تحتاج دقيقة لتحميل أداة القراءة العربية.</span></div>`, `<button class="btn btn-ghost" data-close>إخفاء</button>`);
-  S.form = { kind:"ocr" };
-  const set = ocrStep;
-  let text = "";
-  try {
-    const items = [];
-    for (const f of files) { if (isPdf(f)) { set("جارٍ قراءة ملف PDF…", .05); const { txt, pages } = await pdfText(f); text += txt + "\n"; items.push(...pages); } else items.push(f); }
-    for (let i = 0; i < items.length; i++) {
-      const { canvas } = await prepImage(items[i]);
-      const w = await getWorker(m => { if (m.status === "recognizing text") set(`جارٍ قراءة الصورة ${i + 1} من ${items.length}…`, (i + m.progress) / items.length); else if (/load|initializ/.test(m.status)) set("جارٍ تحميل أداة القراءة العربية…", .05); });
-      const { data } = await w.recognize(canvas); text += (data.text || "") + "\n";
-    }
-  } catch (e) { set("تعذّرت القراءة: " + (e?.message === "load" ? "تأكد من الإنترنت" : "جرّب صورة أوضح")); return; }
-  const res = parseActs(text);
-  const acts = res.acts.map(a => tolAct(a));
-  const coordM = text.match(/(?:المنسق|منسق الجالية|مقدم الطلب|الموقع)[:\s]*([؀-ۿ]+(?:\s+[؀-ۿ]+){1,3})/), phoneM = digits(text).match(/\b(?:\+?965)?\s*([569]\d{7})\b/);
-  const r = S.reqs.find(x => x.id === rid);
-  const data = { ...(r?.data || {}), acts, comm:acts[0]?.comm || "", coord:coordM?.[1] || "", phone:phoneM?.[1] || "", text:text.slice(0, 20000), src:"ocr" };
-  await sb.from("requests").update({ data }).eq("id", rid); await loadReqs();
-  closeDrawer(); reqForm(rid); toast(acts.length ? `تعرّفتُ على ${arCount(acts.length, "نشاط", { acc:1 })}، راجعها` : "لم أتعرّف على أنشطة واضحة، أكمل يدويًا");
-}
-
 /* =============== 2) Request form (القائمة في add359) =============== */
 const sel = (id, opts, v, ph) => `<select class="f" id="${id}"><option value="">${ph || "—"}</option>${opts.map(o => `<option${o === v ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
 async function reqForm(id){
@@ -496,8 +458,6 @@ hookOn("palAll", A0 => {
   return A;
 }, "add11:_palAll11");
 hookOn("boot9", () => {
-    const top = $("#ocr-top"); if (top && !$("#bell")) top.insertAdjacentHTML("afterend", `<button class="btn bell" id="bell" type="button" title="التنبيهات" aria-label="التنبيهات">${icon("i-bell")}<span class="bn" hidden></span></button>`);
-  if (top) top.querySelector("span").textContent = "استقبال طلب";
   Promise.all([loadReqs(), loadAtt()]).then(() => { live11(); bellRefresh(); dailyDigest(); if ($("#drawer").hidden && ["inbox", "attend", "home", "tasks", "myinbox"].includes(S.view)) render(); });
   setInterval(bellRefresh, 60000);
 }, "add11:_boot9x");
@@ -507,8 +467,6 @@ document.addEventListener("click", async ev => {
   const t = ev.target.closest("button,[data-rq]"); if (!t) return;
   const D = t.dataset;
   if (t.id === "bell") return bellOpen();
-  if (t.id === "iz-go") return intakeGo();
-  if (D.izrm !== undefined) { INTAKE.files.splice(+D.izrm, 1); return intakeAdd([]); }
   if (D.rqt) { S.f.rqt = D.rqt; return render(); }
   if (D.rq) return reqForm(D.rq);
   if (D.rqsave !== undefined) return rqSave();
@@ -536,9 +494,7 @@ document.addEventListener("click", async ev => {
 });
 document.addEventListener("change", ev => {
   const id = ev.target.id;
-  if (id === "iz-in") return intakeAdd([...ev.target.files]);
   if (id === "wk-c") { S.f.wkc = ev.target.value; return render(); }
   if (id === "wk-g") { S.f.wkg = ev.target.value; return render(); }
   if (id === "rq-comm") { S.rqActs.forEach(a => a.comm = ev.target.value); return rqActsRender(); }
 });
-document.addEventListener("paste", ev => { if (S.form?.kind !== "intake") return; const fs = [...(ev.clipboardData?.items || [])].filter(x => x.kind === "file").map(x => x.getAsFile()).filter(Boolean); if (fs.length) { ev.preventDefault(); ev.stopImmediatePropagation(); intakeAdd(fs); } }, true);
