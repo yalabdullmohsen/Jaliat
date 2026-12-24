@@ -59,6 +59,6 @@ const lt353Hit = ev => { const t = ev.target.closest && ev.target.closest("[data
   const r = S.reqs.find(x => x.id === t.dataset.lt353), L = r ? lt339For(r, lt339Data(r)) : [];
   if (!L.length) return toast("لا أنشطة في الطلب، افتحه وأضف النشاط أولًا");
   if (L.length > 1) return void reqForm(r.id).then(() => letterOpen("req"));   /* كتاب لكل محافظة */
-  return void lt339Copy(L[0].html, lt339Plain(L[0].html)); };
+  return void lt339Copy(L[0].html, lt339Plain(L[0].html), r); };
 window.addEventListener("click", lt353Hit, true);
 window.addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.closest && ev.target.closest("[data-lt353]")) lt353Hit(ev); }, true);

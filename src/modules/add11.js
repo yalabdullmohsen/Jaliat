@@ -204,18 +204,20 @@ async function rqDeleteInquiry(r){
     q=r.updated_at?q.eq("updated_at",r.updated_at):q.is("updated_at",null);
     return q.select("id").maybeSingle();
 }
+/* النشاط كما يُسجل: بلا اسم المسجد الخام، والبدلاء المذكورون في ملاحظات المنسق في ملاحظات النشاط */
+const actClean = ({ mosRaw, alt, spare, ...x }) => ({ ...x, ...(alt || spare ? { notes:[x.notes, alt && `البديل: ${alt.join("، ")}`, spare && `الاحتياط: ${spare.join("، ")}`].filter(Boolean).join(" · ") } : {}) });
 async function rqApprove(){
   const r = S.reqs.find(x => x.id === S.form?.id);
   if (!r || r.data?.kind === "استفسار" || !S.canWrite || !(await rqApprovalAllowed(r)) || S.form?.id !== r.id) return;
   const f = rqRead(); if (!f.comm) return toast("اختر الجالية أولًا");
   if (!f.doc) return toast("اكتب رقم الوثيقة (الموافقة) أولًا");
   if (!docBy[f.doc] && !(f.start && f.end)) return toast("الوثيقة غير مسجلة، حدّد تاريخ البداية والنهاية");
-  const todo = S.rqActs.filter(a => !actMatch({ ...a, comm:f.comm })); const bad = todo.filter(a => !a.mosque || !(a.days || []).length);
+  const todo = ntActs(r, S.rqActs).filter(a => !actMatch({ ...a, comm:f.comm })); const bad = todo.filter(a => !a.mosque || !(a.days || []).length);
   if (bad.length) return toast(`أكمل المسجد واليوم لـ ${arCount(bad.length, "نشاط", { acc:1 })} (مراجعة وإضافة)`);
   try {
     if (!docBy[f.doc]) await T.ref("docs", [...S.docs, { no:f.doc, date:f.date || f.start, subj:f.subj || `موافقة ${todo[0]?.type || "نشاط"}، ${f.comm}`, comm:f.comm, start:f.start, end:f.end, notes:f.coord ? "المنسق: " + f.coord : "" }]);
     let n = Math.max(0, ...[...S.acts.values()].map(a => a.n || 0));
-    for (const a of todo) { n++; const { mosRaw, ...x } = a; await T.put("acts", null, { ...x, comm:f.comm, doc:f.doc, start:"", end:"", status:"مجدول", n }); }
+    for (const a of todo) { n++; const x = actClean(a); await T.put("acts", null, { ...x, comm:f.comm, doc:f.doc, start:"", end:"", status:"مجدول", n }); }
     $("#rq-st").value = "معتمد"; if (!(await rqSave(true))) return; closeDrawer(); toast(`اعتُمد الطلب وأُضيف ${arCount(todo.length, "نشاط")}`); render();
   } catch (e) { writeFail(e); }
 }
@@ -475,7 +477,7 @@ document.addEventListener("click", async ev => {
   if (D.rqdel !== undefined) { if (!S.form?.id) return; if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.textContent = "اضغط مرة أخرى للتأكيد"; return; } const { error } = await sb.from("requests").delete().eq("id", S.form.id); if (error) return writeFail(error); S.reqs = S.reqs.filter(r => r.id !== S.form.id); closeDrawer(); render(); return toast("حُذف الطلب"); }
   if (D.rqadd !== undefined) { S.rqActs.push(tolAct({ comm:$("#rq-comm").value })); return rqActsRender(); }
   if (D.rqrm !== undefined) { S.rqActs.splice(+D.rqrm, 1); return rqActsRender(); }
-  if (D.rqedit !== undefined) { const r = await rqSave(true); if (!r) return; const f = rqRead(); const a = { ...S.rqActs[+D.rqedit], comm:f.comm, doc:f.doc || "", start:docBy[f.doc] ? "" : f.start, end:docBy[f.doc] ? "" : f.end }; delete a.mosRaw; S.rqBack = r.id; closeDrawer(); actForm(undefined, a); S.rqBack = null; return; }
+  if (D.rqedit !== undefined) { const r = await rqSave(true); if (!r) return; const f = rqRead(); const a = { ...actClean(ntActs(r, S.rqActs)[+D.rqedit]), comm:f.comm, doc:f.doc || "", start:docBy[f.doc] ? "" : f.start, end:docBy[f.doc] ? "" : f.end }; S.rqBack = r.id; closeDrawer(); actForm(undefined, a); S.rqBack = null; return; }
   if (D.letter) return letterOpen(D.letter);
   if (D.ltcopy !== undefined) { const x = S.letters[+D.ltcopy]; const tmp = document.createElement("div"); tmp.innerHTML = x.html; return toast(await copyRich(x.html, tmp.innerText) ? "نُسخ نص الكتاب بتنسيقه، الصقه في وثيقة" : "تعذّر النسخ"); }
   if (D.ltsubj !== undefined) { const ok = await cpCopy(S.letters[+D.ltsubj].subj); return toast(ok ? "نُسخ الموضوع" : "تعذّر النسخ"); }

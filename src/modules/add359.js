@@ -17,10 +17,10 @@ const rq5Kind = r => RX_KIND[rqKind(r)] || rqKind(r);
 
 /* ---------- البيانات المنظمة لكل نشاط: كل حقل كتبه المنسق، بلا ملخص نصي ---------- */
 const rq5Mos = a => { const m = mosBy[a.mosque]; return { name:m ? `مسجد ${lt339Mos(m.name)}` : a.mosRaw || a.mosque || "", area:m?.area || a.area || "", gov:a.gov || m?.gov || "" }; };
-const rq5Days = a => a.daily ? "يوميًا" : (a.days || []).map(d => DAYS[d]).filter(Boolean).join("، ");
+const rq5Days = a => actWhen(a);
 const rq5Date = d => /^\d{4}-\d\d-\d\d/.test(String(d || "")) ? fmt(String(d).slice(0, 10)) : String(d || "");
-const RX_KNOWN = new Set(["type", "title", "summary", "mosque", "mosRaw", "area", "gov", "days", "daily", "time", "lect", "lectOk", "people", "docNo", "start", "end", "fridays", "khatib", "sub", "subPhone", "subCid", "reason", "from", "to", "comm", "notes", "doc", "status", "id", "n"]);
-function rq5Fields(a){ const m = rq5Mos(a), sub = a.type === "استبدال خطيب", F = [["النوع", sub ? "" : a.type], ["العنوان", a.title], ["النبذة", a.summary], ["المسجد أو الموقع", m.name], ["المنطقة", m.area], ["المحافظة", m.gov], ["الأيام", rq5Days(a)], ["الوقت", a.time], ["المحاضر", a.lect], ["اعتماد المحاضر", a.lectOk], ["الحضور المتوقع", a.people],
+const RX_KNOWN = new Set(["type", "title", "summary", "mosque", "mosRaw", "area", "gov", "days", "daily", "time", "lect", "lectOk", "people", "docNo", "start", "end", "fridays", "khatib", "sub", "subPhone", "subCid", "reason", "from", "to", "comm", "notes", "doc", "status", "id", "n", "rep", "alt", "spare"]);
+function rq5Fields(a){ const m = rq5Mos(a), sub = a.type === "استبدال خطيب", F = [["النوع", sub ? "" : a.type], ["العنوان", a.title], ["النبذة", a.summary], ["المسجد أو الموقع", m.name], ["المنطقة", m.area], ["المحافظة", m.gov], ["الأيام", rq5Days(a)], ["الوقت", a.time], ["المحاضر", a.lect], ["المحاضر البديل", (a.alt || []).join("، ")], ["المحاضرون الاحتياط", (a.spare || []).join("، ")], ["اعتماد المحاضر", a.lectOk], ["الحضور المتوقع", a.people],
     ["الخطيب الأساسي", sub ? a.khatib || khByMosque(a.mosque)?.[1]?.pri : a.khatib], ["الخطيب البديل", a.sub], ["هاتف البديل", a.subPhone], ["الرقم المدني للبديل", a.subCid ? "ينتهي بـ " + String(a.subCid).slice(-4) : ""], ["السبب", a.reason], [`الجمع (${(a.fridays || []).length})`, (a.fridays || []).map(fmt).join("، ")],
     ["رقم الموافقة المذكور", a.docNo || a.doc], ["البداية", rq5Date(a.start)], ["النهاية", rq5Date(a.end)], ["ملاحظات", a.notes]];
   for (const [k, v] of Object.entries(a)) if (!RX_KNOWN.has(k) && v != null && v !== "" && typeof v !== "object") F.push([k, String(v)]);   /* حقل جديد في النموذج يظهر ولا يضيع */
@@ -31,7 +31,7 @@ function rq5Miss(r){ const k = rqKind(r), A = r.data?.acts || [], out = []; if (
   A.forEach((a, i) => { const m = rq5Mos(a), L = [!m.name && "المسجد", m.name && !mosBy[a.mosque] && !m.area && "المنطقة", !rq5Days(a) && "اليوم", !a.time && "الوقت", !a.lect && "المحاضر"].filter(Boolean); if (L.length) out.push((many ? `النشاط ${i + 1}: ` : "") + L.join("، ")); });
   return out; }
 /* سطرا التعريف بالطلب في القائمة */
-function rq5What(r){ const d = r.data || {}, k = rqKind(r), A = d.acts || [], a = A[0] || {}, h = d.hall || {};
+function rq5What(r){ const d = r.data || {}, k = rqKind(r), A = ntActs(r, d.acts), a = A[0] || {}, h = d.hall || {};
   if (k === "حجز قاعة") return { t:h.title || d.subj || "حجز قاعة", s:[[h.name, h.type].filter(Boolean).join(" · "), [h.day ? `${DAYS[dOf(h.day).getDay()]} ${fmt(h.day)}` : "", h.from ? `${t12(h.from)} إلى ${t12(h.to)}` : ""].filter(Boolean).join("، ")] };
   if (k === "استبدال خطيب") return { t:a.mosque || a.mosRaw || "مسجد غير محدد", s:[`البديل: ${a.sub || "غير محدد"}`, `${arCount((a.fridays || []).length, "جمعة")}${a.fridays?.length ? `، أولها ${fmt(a.fridays[0])}` : ""}`] };
   if (k === "تجديد" && !A.length) { const L = S.E.filter(e => e.doc === d.renew_of), x = docBy[d.renew_of]; return { t:`الموافقة ${d.renew_of || "غير محددة"}`, s:[L.length ? arCount(L.length, "نشاط") : "", x?.end ? `${x.end < TODAY ? "انتهت" : "تنتهي"} ${fmt(x.end)}` : ""] }; }
@@ -64,7 +64,7 @@ function rq5Facts(r){ const F = [["الإجراء التالي", rq5Next(r)], ["
 }
 /* كل نشاط مستقل داخل الطلب نفسه */
 const rq5Dl = F => `<dl class="rk-dl">${F.map(x => `<div><dt>${esc(x[0])}</dt><dd><bdi>${esc(x[1])}</bdi></dd></div>`).join("")}</dl>`;
-function rq5Acts(r){ const d = r.data || {}, A = d.acts || [], h = d.hall;
+function rq5Acts(r){ const d = r.data || {}, A = ntActs(r, d.acts), h = d.hall;
   const hall = h ? [["القاعة", h.name], ["العنوان", h.title], ["النوع", h.type], ["اليوم", h.day ? `${DAYS[dOf(h.day).getDay()]} ${fmt(h.day)}` : ""], ["الوقت", h.from ? `${t12(h.from)} إلى ${t12(h.to)}` : ""], ["الحضور المتوقع", h.people ? String(h.people) : ""], ...Object.entries(h).filter(([k, v]) => !["id", "key", "hall", "name", "title", "type", "day", "from", "to", "people"].includes(k) && v && typeof v !== "object").map(([k, v]) => [k, String(v)])].filter(x => x[1]) : null;
   const L = hall ? [["تفاصيل الحجز", hall]] : A.map((a, i) => [A.length > 1 ? `النشاط ${i + 1} من ${A.length}` : a.type === "استبدال خطيب" ? "تفاصيل الاستبدال" : "تفاصيل النشاط", rq5Fields(a), actMatch(a)]);
   return L.map(x => `<section class="rk-a"><h4>${esc(x[0])}${x[2] ? ` <span class="chip ok">${esc(`مسجل في النظام #${x[2].n}`)}</span>` : ""}</h4>` + rq5Dl(x[1]) + `</section>`).join(""); }

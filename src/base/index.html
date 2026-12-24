@@ -757,7 +757,7 @@ function readAct(){
   const F = S.form; const t = $("#f-time").value;
   return { doc:$("#f-doc").value.trim(), type:F.type, comm:$("#f-comm").value, gov:$("#f-gov").value, mosque:$("#f-mos").value === "__new" ? "" : $("#f-mos").value,
     days:F.daily ? [0,1,2,3,4,5,6] : [...F.days].sort(), daily:F.daily, time:t === "__o" ? $("#f-time2").value.trim() : t, lect:$("#f-lect").value.trim().replace(/\s*\/\s*/g," / "),
-    title:$("#f-title").value.trim(), start:$("#f-start").value, end:$("#f-end").value, status:$("#f-status").value, notes:$("#f-notes").value.trim() };
+    title:$("#f-title").value.trim(), start:$("#f-start").value, end:$("#f-end").value, status:$("#f-status").value, notes:$("#f-notes").value.trim(), rep:F.daily || F.type === "ندوة" ? "" : $("#f-rep")?.value || "" };
 }
 function liveCheck(){
   const box = $("#f-check"); if (!box || !S.form) return;
@@ -783,7 +783,7 @@ async function saveAct(){
   if (v.doc && !docBy[v.doc] && v.start && v.end) { const list = [...S.docs, {no:v.doc, date:v.start, subj:`موافقة ${v.type}، ${v.comm}`, comm:v.comm, start:v.start, end:v.end, notes:""}]; ops.push(() => T.ref("docs", list)); }
   const d = docBy[v.doc]; if (d) { if (v.start === d.start) v.start = ""; if (v.end === d.end) v.end = ""; }
   const n = F.id ? S.acts.get(F.id).n : Math.max(0, ...[...S.acts.values()].map(a => a.n || 0)) + 1;
-  const body = { ...v, n };
+  const body = { ...(F.id ? S.acts.get(F.id) : {}), ...v, n }; if (!body.rep) delete body.rep;   /* ما لا تعرضه الاستمارة (كالفئة) يبقى */
   try {
     for (const op of ops) await op();
     await T.put("acts", F.id, body);

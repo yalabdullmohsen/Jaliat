@@ -207,6 +207,7 @@ function fillAct(v){
     $("#f-days [data-daily]").setAttribute("aria-pressed", S.form.daily);
     document.querySelectorAll("#f-days [data-d]").forEach(b => b.setAttribute("aria-pressed", !S.form.daily && S.form.days.has(+b.dataset.d)));
   }
+  if ($("#f-rep")) $("#f-rep").value = v.rep || "";
   if (v.time !== undefined) { const known = !v.time || TIMES.includes(v.time); $("#f-time").value = known ? (v.time || "") : "__o"; $("#f-time2").value = known ? "" : v.time; $("#f-time2").closest(".fld").hidden = known; }
   for (const k of ["lect", "title", "start", "end", "notes", "status"]) if (v[k] !== undefined && $("#f-" + k)) $("#f-" + k).value = v[k] || "";
   docHint(); liveCheck();

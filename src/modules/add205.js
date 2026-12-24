@@ -21,8 +21,13 @@ function ndToggle(){ const nd = S.form?.kind === "act" && S.form.type === NADWA;
   mosRow.hidden = nd; box.hidden = !nd; const nm = $("#newmos"); if (nm && nd) nm.hidden = true;
   const tRow = $("#f-time")?.closest(".two"); if (tRow) tRow.hidden = nd;
   const dRow = $("#f-days")?.closest(".fld"); if (dRow) dRow.hidden = nd;
+  const rp = $("#f-rep")?.closest(".fld"); if (rp) rp.hidden = nd;
   const e = $("#f-end")?.closest(".fld"); if (e) e.hidden = nd;
   const s = $("#f-start")?.closest(".fld")?.querySelector(".lbl,label"); if (s) s.textContent = nd ? "تاريخ الندوة" : "من تاريخ"; }
+/* التكرار: كل أسبوع أو أسبوع محدد من الشهر. قبل v701 لم يكن في النموذج، فكان تعديل نشاط شهري يعيده أسبوعيًا */
+hookOn("actForm", (_r, id, preset) => { const days = $("#f-days")?.closest(".fld"); if (S.form?.kind !== "act" || !days) return;
+  days.insertAdjacentHTML("afterend", fld("f-rep", "التكرار", '<select class="f" id="f-rep"></select>')); const el = $("#f-rep"), rep = (id ? S.acts.get(id) : preset)?.rep || "";
+  [["", "كل أسبوع"], ...PREP.filter(x => PORD[x[0]])].forEach(([k, l]) => el.add(new Option(l, k, false, k === rep))); el.disabled = !S.canWrite; }, "add205:rep");
 hookOn("actForm", (_r, id) => { if (S.form?.kind !== "act") return;
   const a = id ? S.acts.get(id) || {} : {}, hid = hallOfMos(a.mosque);
   const row = $("#f-mos")?.closest(".two"); if (!row) return;
