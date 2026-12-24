@@ -36,9 +36,9 @@ const LT339 = { kind:"جديد" };
 const ISNAD_TO = "السيد الفاضل مدير إدارة الإسناد المحترم";
 const lt339Comm = c => commBase(String(c || "").replace(/^الجالية\s*/, ""));
 /* v386 (طلب يوسف 16/12/2026): صيغة واحدة لكل كتاب يُنسخ، كالكتاب المرسل في وثيقة: يبدأ «السلام عليكم ورحمة الله وبركاته»، ثم المتن، ثم الجدول
-   (رأس وعمود الرقم أخضر غامق، واسم الشيخ عريض، وصفوف أبيض ثم أخضر باهت)، ثم الخاتمة عريضة في الوسط. أنماط inline لأن محرر وثيقة يحتفظ بها، بخط الكتب (LT339_F). */
-/* خط الكتب Noor (طلب يوسف 24/12/2026)، على كل عنصر لأن محرر وثيقة قد يحذف الغلاف. الجهاز الذي ليس فيه الخط يعرض «القاهرة» */
-const LT339_F = "font-family:Noor,Cairo,'Segoe UI',Tahoma,Arial,sans-serif";
+   (رأس وعمود الرقم أخضر غامق، واسم الشيخ عريض، وصفوف أبيض ثم أخضر باهت)، ثم الخاتمة عريضة في الوسط. أنماط inline لأن محرر وثيقة يحتفظ بها، بلا اسم خط. */
+/* خط الكتب «نور» (طلب يوسف 24/12/2026): هو خط محرر وثيقة الافتراضي، فلا يُكتب أي font-family في النص المنسوخ، وإلا استبدله المحرر بخط آخر */
+const LT339_F = "direction:rtl";
 const LT339_G = LT339_F + ";background:#1d4d3a;color:#ffffff;font-weight:bold;text-align:center;border:1px solid #0f2a1f;";
 const lt339St = { th:LT339_G + "padding:9px 4px", no:LT339_G + "padding:7px 4px", td:LT339_F + ";background:#ffffff;color:#0f2a1f;padding:7px 4px;text-align:center;border:1px solid #0f2a1f", tz:LT339_F + ";background:#dfe9e3;color:#0f2a1f;padding:7px 4px;text-align:center;border:1px solid #0f2a1f" };
 /* bold: رقم العمود العريض (اسم الشيخ)، وعمود «م» أخضر دائمًا */
