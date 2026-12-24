@@ -150,15 +150,15 @@ function ia4Fmt(s){ return esc(String(s || "")).replace(/\*\*([^*]+)\*\*/g, "<b>
   ? "<ul>" + p.split(/\n/).filter(x => x.trim()).map(x => "<li>" + x.replace(/^\s*([-•*]|\d+[.)])\s*/, "") + "</li>").join("") + "</ul>" : "<p>" + p.replace(/\n/g, "<br>") + "</p>").join(""); }
 
 /* العرض: بطاقة «ذكاء إنجاز» للحوار والصياغة، وفقرة ذكية أعلى إجابات البيانات */
-const _iaMsgHTML324 = iaMsgHTML; /* D-02: أغلفة add322 وadd323 وadd324 دُمجت هنا بالترتيب نفسه */
-iaMsgHTML = function(m, i){ if (m.role !== "a" || !m.ans) { if (m.role === "u") return `<div class="ia-m ia-u"><p>${esc(m.text)}</p><button type="button" class="ia2-edit" data-ia2edit="${i}" title="تعديل السؤال" aria-label="تعديل السؤال">${IA2_IC.edit}</button></div>`;
-    return _iaMsgHTML324(m, i); }
+/* D-02: أغلفة add322 وadd323 وadd324 دُمجت هنا بالترتيب نفسه */
+function iaMsgHTML(m, i){ if (m.role !== "a" || !m.ans) { if (m.role === "u") return `<div class="ia-m ia-u"><p>${esc(m.text)}</p><button type="button" class="ia2-edit" data-ia2edit="${i}" title="تعديل السؤال" aria-label="تعديل السؤال">${IA2_IC.edit}</button></div>`;
+    return iaMsgHTML0(m, i); }
   const a = m.ans, J = a.ai;
   if (a.route === "ai") { const busy = J && !J.done;
     return `<article class="ia-m ia-a ia4-a" data-iam="${i}"><header class="ia-ah"><span class="ia-badge ia4-b">ذكاء إنجاز · على جهازك</span>${a.title ? `<h4>${esc(a.title)}</h4>` : ""}</header>
       <div class="ia4-say on">${J?.text ? ia4Fmt(J.text) : busy ? '<span class="ia-dots" aria-hidden="true"><i></i><i></i><i></i></span>' : ""}${busy && J?.text ? '<i class="ia4-cur" aria-hidden="true"></i>' : ""}</div>
       ${J?.done && J.text ? `<div class="ia-acts"><button type="button" class="btn btn-ghost" data-iacopy="${i}">نسخ</button></div>` : ""}</article>`; }
-  let h = _iaMsgHTML324(m, i);
+  let h = iaMsgHTML0(m, i);
   { const T = a.table; /* add322 */
   /* عدد النتائج بجانب العنوان، وسطر «متابعة على» */
   h = h.replace(/<\/h4><\/header>/, `</h4>${T ? `<span class="ia-cnt">${esc(arCount(T.rows.length, "نتيجة"))}</span>` : ""}${a.follow ? `<span class="ia-fol">متابعة على: ${esc(a.follow)}</span>` : ""}</header>`);
@@ -190,7 +190,7 @@ iaMsgHTML = function(m, i){ if (m.role !== "a" || !m.ans) { if (m.role === "u") 
   { /* add324 */
   if (J && !J.dropped && !J.err) h = h.replace(/<\/header>/, `</header><div class="ia4-say${J.text ? " on" : ""}" aria-live="polite">${J.text ? ia4Fmt(J.text) : ""}${J.done ? "" : '<i class="ia4-cur" aria-hidden="true"></i>'}</div>`);
   }
-  return h; };
+  return h; }
 
 /* حالة الذكاء: شارة في الرأس، وبطاقة تفعيل في الترحيب، وقسم في الإعدادات */
 function ia4Chip(){ const t = $("#ia .ia-ht"); if (!t) return; let c = t.querySelector(".ia4-chip"); if (!c) { t.insertAdjacentHTML("beforeend", `<button type="button" class="ia4-chip" data-ia4set></button>`); c = t.querySelector(".ia4-chip"); }
@@ -207,10 +207,10 @@ function ia4SetHTML(){ return `<div class="ia4-set"><b>الذكاء الاصطن
   <dt>الخصوصية</dt><dd>يعمل على جهازك فقط، ولا تُرسل أسئلتك أو بياناتك لأي جهة. يُنزَّل مرة واحدة عند التفعيل.</dd></dl>
   ${IA4.st === "ready" || IA4.st === "loading" ? `<button type="button" class="btn btn-ghost" data-ia4off>إيقاف على هذا الجهاز</button>` : `<button type="button" class="btn btn-primary" data-ia4on>تفعيل على هذا الجهاز</button>`}</div>`; }
 const _iaWelcome324 = iaWelcome; iaWelcome = function(c){ return _iaWelcome324(c).replace(/(<div class="ia3-snap")/, ia4Card() + "$1"); };
-const _iaSetHTML324 = iaSetHTML; iaSetHTML = function(){ return _iaSetHTML324().replace(/(<div class="ia-panel"><div class="ia-ph"><b>إعدادات متقدمة<\/b><\/div>)/, "$1" + ia4SetHTML()); };
+function iaSetHTML(){ return iaSetHTML0().replace(/(<div class="ia-panel"><div class="ia-ph"><b>إعدادات متقدمة<\/b><\/div>)/, "$1" + ia4SetHTML()); }
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-ia4on],[data-ia4off],[data-ia4set]"); if (!t) return;
   if (t.dataset.ia4on !== undefined) { LS.set("ia4-on", true); return ia4Load(); }
   if (t.dataset.ia4off !== undefined) { LS.set("ia4-on", false); try { IA4.eng?.unload?.(); } catch (e) { logErr("ia4:off", e); } IA4.eng = null; IA4.st = "off"; return iaPaint(); }
   if (t.dataset.ia4set !== undefined) { IA.side = "set"; return iaPaint(); } }, true);
 /* المفعّل سابقًا على الجهاز يُحمَّل تلقائيًا من ذاكرة المتصفح عند فتح المساعد أول مرة */
-const _iaToggle324 = iaToggle; iaToggle = function(on){ const r = _iaToggle324.apply(this, arguments); if (IA.open && IA4.st === "idle") ia4Load(); return r; };
+function iaToggle(on){ const r = iaToggle0.apply(this, arguments); if (IA.open && IA4.st === "idle") ia4Load(); return r; }

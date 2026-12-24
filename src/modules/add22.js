@@ -16,7 +16,7 @@ hookOn("boot9", () => { setTimeout(lcSnap, 7000); }, "add22:snap");
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") lcSnap(); });
 async function lcFetch(){ const res = await Promise.all(LC_TABS.map(t => sbAll(t))); const err = res.find(r => r.error); if (err) throw err.error; return res.map(r => r.data); }
 let lcFirst = true;
-loadAll = async function(){
+async function loadAll(){
   const cached = lcFirst ? lcRead()?.rows : null; lcFirst = false;
   if (cached && cached[3]?.length) {
     lcApply(cached);
@@ -24,7 +24,7 @@ loadAll = async function(){
     return false;
   }
   const rows = await lcFetch(); lcApply(rows); lcSave(rows); return rows[3].length === 0;
-};
+}
 // a signed-out device keeps nothing behind
 const _showLogin22 = showLogin;
 showLogin = function(msg){ Object.assign(LCM, { rows:null, prof:null, snap:null }); try { Object.keys(localStorage).filter(k => k.startsWith("enjaz-c1-")).forEach(k => localStorage.removeItem(k)); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } const v = $("#view"); if (v?.dataset.snap) { v.innerHTML = ""; delete v.dataset.snap; } const r = _showLogin22(msg); arStatusLine(); return r; };

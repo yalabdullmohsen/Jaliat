@@ -10,11 +10,10 @@ const isHallMos = m => String(m || "").startsWith("hall:");
 const hallOfMos = m => isHallMos(m) ? String(m).slice(5) : "";
 
 /* المكان في كل العروض: اسم القاعة ومبناها بدل «مسجد …» */
-const _effAct205 = effAct;
-effAct = function(id, a){
+function effAct(id, a){
   if (isHallMos(a.mosque) && !mosBy[a.mosque]) { const h = hallBy[hallOfMos(a.mosque)]; if (h) mosBy[a.mosque] = { id:a.mosque, name:`${h.name}، ${h.venue}`, area:h.venue, gov:a.gov || "العاصمة", hall:true }; }
-  const e = _effAct205(id, a); if (isHallMos(a.mosque)) { const h = hallBy[hallOfMos(a.mosque)]; if (h) { e.mosName = hallName(h.id); e.area = h.venue; } }
-  e.grp = actGroup(e.st); return e; };
+  const e = effAct0(id, a); if (isHallMos(a.mosque)) { const h = hallBy[hallOfMos(a.mosque)]; if (h) { e.mosName = hallName(h.id); e.area = h.venue; } }
+  e.grp = actGroup(e.st); return e; }
 
 function ndToggle(){ const nd = S.form?.kind === "act" && S.form.type === NADWA;
   const mosRow = $("#f-mos")?.closest(".two"), box = $("#f-nd"); if (!mosRow || !box) return;
@@ -35,17 +34,15 @@ hookOn("actForm", (_r, id) => { if (S.form?.kind !== "act") return;
       <div class="two">${fld("f-tf", "من الساعة", `<input type="time" class="f" id="f-tf" value="${esc(a.tf || "")}"${dis()}>`)}${fld("f-tt", "إلى الساعة", `<input type="time" class="f" id="f-tt" value="${esc(a.tt || "")}"${dis()}>`)}</div></div>
     <div class="hint" id="f-nd-h">تُحجز القاعة تلقائيًا في «حجز القاعات» عند الحفظ.</div></div>`);
   ndToggle(); }, "add205:actForm");
-const _readAct205 = readAct;
 /* يضم هنا ما كان في غلافي add61 (اللغة للجاليات المتعددة) وadd76 (الجمهور) بالترتيب نفسه: D-02 */
-readAct = function(){ const v = _readAct205(); if (v && isMulti(v.comm)) v.lang = $("#f-lang")?.value || "";
+function readAct(){ const v = readAct0(); if (v && isMulti(v.comm)) v.lang = $("#f-lang")?.value || "";
   if (v) { const s = $("#f-aud")?.value; v.aud = s ? (s === "رجال" ? "" : s) : (S.acts.get(S.form?.id)?.aud || ""); }
   if (S.form?.type !== NADWA) return v;
   const hall = $("#f-hall")?.value || "", tf = $("#f-tf")?.value || "", tt = $("#f-tt")?.value || "", day = v.start || "";
   const w = day ? dOf(day).getDay() : null;
-  return { ...v, mosque:hall ? "hall:" + hall : "", gov:v.gov || "العاصمة", tf, tt, time:tf && tt ? `من ${t12(tf)} إلى ${t12(tt)}` : "", end:day, days:w === null ? [] : [w], daily:false }; };
+  return { ...v, mosque:hall ? "hall:" + hall : "", gov:v.gov || "العاصمة", tf, tt, time:tf && tt ? `من ${t12(tf)} إلى ${t12(tt)}` : "", end:day, days:w === null ? [] : [w], daily:false }; }
 /* وقت الندوة بالساعة يدخل كشف التعارض */
-const _slot205 = slot;
-slot = function(t){ const m = /من\s*(\d{1,2}):(\d{2})\s*([صم])\s*إلى\s*(\d{1,2}):(\d{2})\s*([صم])/.exec(t || ""); if (m) { const f = (h, mi, ap) => ((+h % 12) + (ap === "م" ? 12 : 0)) * 60 + +mi; const a = f(m[1], m[2], m[3]), b = f(m[4], m[5], m[6]); if (b > a) return [a, b]; } return _slot205(t); };
+function slot(t){ const m = /من\s*(\d{1,2}):(\d{2})\s*([صم])\s*إلى\s*(\d{1,2}):(\d{2})\s*([صم])/.exec(t || ""); if (m) { const f = (h, mi, ap) => ((+h % 12) + (ap === "م" ? 12 : 0)) * 60 + +mi; const a = f(m[1], m[2], m[3]), b = f(m[4], m[5], m[6]); if (b > a) return [a, b]; } return slot0(t); }
 const _saveAct205 = saveAct;
 saveAct = async function(){ if (S.form?.type !== NADWA) return _saveAct205();
   const v = readAct(), hall = hallOfMos(v.mosque);
@@ -67,10 +64,9 @@ const _tput205 = T.put;
 T.put = function(tbl, id, body){ if (tbl === "acts" && S.form?.kind === "act" && S.form.type === NADWA && S.form.bk) body = { ...body, bk:S.form.bk }; return _tput205.call(this, tbl, id, body); };
 document.addEventListener("click", ev => { if (ev.target.closest("#f-type [data-type]")) setTimeout(ndToggle, 0); });
 /* حذف الندوة يلغي حجز قاعتها */
-const _doDelete205 = doDelete;
-doDelete = async function(){ const F = S.form, a = F?.kind === "act" && F.id ? S.acts.get(F.id) : null;
+async function doDelete(){ const F = S.form, a = F?.kind === "act" && F.id ? S.acts.get(F.id) : null;
   if (a?.bk) { const { error } = await sb.from("bookings").update({ status:"ملغى", updated_at:new Date().toISOString() }).eq("id", a.bk); if (!error) { const o = S.bks.find(b => b.id === a.bk); if (o) o.status = "ملغى"; } }
-  return _doDelete205(); };
+  return doDelete0(); }
 { const st = document.createElement("style"); st.textContent = `.dot.gold{background:var(--gold)}.tb.gold,.pill.gold{background:var(--gold-soft,#f6eedb);color:var(--gold)}`; document.head.appendChild(st); }
 const _issues205 = issues;
 issues = function(e){ const L = _issues205(e); return e && e.type === NADWA ? L.map(i => ({ ...i, t:i.t.replace("المسجد", "القاعة").replace("في المسجد نفسه", "في القاعة نفسها") })) : L; };

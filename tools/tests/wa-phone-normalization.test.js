@@ -1,7 +1,7 @@
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs");
 const source=f=>fs.readFileSync("src/modules/"+f,"utf8");
 const digits=source("add3.js").match(/^const digits = .*;$/m)[0];
-const chunk=source("add11.js").split("const waNum = ")[1].split("/* اسم الجالية")[0]+source("add180.js").match(/^function waApp[\s\S]*?window\.__waNext = next; \};/m)[0].replace("waInside = function","var waInside = function");
+const chunk=source("add11.js").split("const waNum = ")[1].split("/* اسم الجالية")[0]+source("add180.js").match(/^function waApp[\s\S]*?window\.__waNext = next; \}/m)[0];
 function setup(){
  const calls=[],notices=[];
  const X=new Function("window","toast","isTouchDev","$",digits+"\nconst waNum = "+chunk+"\nreturn {waNum,waOpen};")({open:(...a)=>calls.push(a)},x=>{notices.push(x)},()=>true,()=>null);

@@ -41,7 +41,7 @@ function prsBox(){ if (!S.canWrite) return ""; const G = prGroups(), todo = G.fi
     ${live.length ? `<details class="prs-old"><summary>وصلت حسابات المنسقين في البوابة (${live.length})</summary>${live.map(prCard).join("")}</details>` : ""}
     ${done.length ? `<details class="prs-old"><summary>أُبلغ بها (${done.length})</summary>${done.map(prCard).join("")}</details>` : ""}</div>`; }
 
-async function prSend(b){ const ps = (prGroups().find(g => g.b === b) || {}).ps || []; if (!ps.length) return; closeDrawer();
+async function prSend0(b){ const ps = (prGroups().find(g => g.b === b) || {}).ps || []; if (!ps.length) return; closeDrawer();
   for (let i = 0; i < ps.length; i++) { toast(`يجهّز ملف PDF ${i + 1} من ${ps.length}…`); try { await permitView(ps[i].id); await permitPdf(ps[i].id); } catch (e) { logErr("add126:35", e); } }
   closeDrawer(); const g = prGroups().find(x => x.b === b); pBulkSummary({ no:b }, ps, 0);
   if (g?.c) $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<div class="prs-co"><span class="prs-lb">أرسلها إلى</span><b>${esc(g.c.name)}</b><bdi dir="ltr" class="prs-ph">${esc(g.c.phone)}</bdi></div>`); }
@@ -57,11 +57,11 @@ hookOn("vWatheqa", h => prsInto(h), "add126:vWatheqa");
 hookOn("vPermits:list", h => canPermit() || S.canWrite ? prsInto(h) : h, "add126:vPermits");
 
 /* «المطلوب منك الآن» وعلامة الإبلاغ: المنسق المؤكَّد في التصريح أولًا، لا تخمين الجالية من نص الكتاب */
-const _wqTodo126 = wqTodo; wqTodo = function(){ return _wqTodo126().map(t => { const c = prCoord(wqPermitsOf(t.w, wqActsOf(t.w))); return c?.ok ? { ...t, comm:`${c.name} (${c.phone})` } : t; }); };
-const _wqMarkSent126 = wqMarkSent; wqMarkSent = async function(id){ const w = wqById(id); const c = w && prCoord(wqPermitsOf(w, wqActsOf(w)));
-  if (!c?.ok) return _wqMarkSent126(id);
+function wqTodo(){ return wqTodo0().map(t => { const c = prCoord(wqPermitsOf(t.w, wqActsOf(t.w))); return c?.ok ? { ...t, comm:`${c.name} (${c.phone})` } : t; }); }
+async function wqMarkSent(id){ const w = wqById(id); const c = w && prCoord(wqPermitsOf(w, wqActsOf(w)));
+  if (!c?.ok) return wqMarkSent0(id);
   const { data, error } = await sb.from("wq_notify").insert({ wq_id:w.id, outcome:"موافقة", coord:c.name, phone:waNum(c.phone), comm:c.comm || null }).select().single(); if (error) return writeFail(error);
-  S.wqn.set(w.id, data); toast(`عُلِّم: أُبلغ ${c.name} ✓`); wqForm(w.id); };
+  S.wqn.set(w.id, data); toast(`عُلِّم: أُبلغ ${c.name} ✓`); wqForm(w.id); }
 
 /* تراجع عن «تم الإبلاغ» من البطاقة نفسها (ضُغطت بالغلط) */
 document.addEventListener("click", async ev => { const u = ev.target.closest("[data-prundo]"); if (!u) return; ev.preventDefault(); ev.stopPropagation();

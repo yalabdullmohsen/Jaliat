@@ -16,7 +16,6 @@ const rdLastKey = () => "jl-last-seen:" + (S.me?.id || "");
 function rdSince(){ if (RD.sinceSet || !S.me?.id) return RD.since;
   RD.sinceSet = true; try { RD.since = localStorage.getItem(rdLastKey()) || null; localStorage.setItem(rdLastKey(), new Date().toISOString()); } catch (e) { RD.since = null; }
   return RD.since; }
-var rdLoad;
 function rdEnsure(){ if (RD.busy || (RD.loaded && Date.now() - RD.at < 3e5)) return;
   rdLoad().then(() => { if ((S.view === "home" || S.view === "radar") && $("#drawer").hidden) render(); }); }
 function rdOpen(r){ if (!r) return; const tok = RD_OPEN[r.kind] || (r.kind === "coord_request" && r.view === "inbox" ? "req" : "");
@@ -59,7 +58,6 @@ function rdBriefBase(){
       </div></div></section>`; }
 
 TITLES.radar = "الرادار الإداري";
-var vRadar;
 
 pageOn("radar", { draw:() => vRadar() });
 /* دُمجت أغلفة البطاقات الثلاثة (add95 وadd120 وهذه) في دالة واحدة بالترتيب نفسه */

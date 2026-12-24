@@ -56,14 +56,13 @@ function avBar(base, cur, key){
   const b = (k, t, cls) => `<button type="button" class="av-f${cls ? " " + cls : ""}${cur === k ? " on" : ""}" data-avst="${key}:${k}" aria-pressed="${cur === k}">${t} <b class="num">${n(k)}</b></button>`;
   return `<div class="av-bar" role="group" aria-label="حالة الأنشطة">${b("active", "الحالية والقادمة")}${b("now", "الحالية", "ok")}${b("next", "القادمة", "gold")}${b("past", "المنتهية", "mu")}${b("off", "الملغاة والمؤجلة", "mu")}${b("", "الكل")}</div>`;
 }
-const _vActs219 = vActs;
-vActs = function(){
-  const cur = S.f.st !== undefined ? S.f.st : "active", h = _vActs219();
+function vActs(){
+  const cur = S.f.st !== undefined ? S.f.st : "active", h = vActs0();
   const base = _filterActs219(S.E, { ...S.f, st:"" });
   const sel = `<select class="f" data-fk="st">${opts(AV_OPTS, cur, "كل الحالات")}`;
   const out = avBar(base, cur, "st") + h.replace(/<select class="f" data-fk="st">[\s\S]*?(?=<option value="cf")/, sel);
   return S.f.axf ? axChip(`فلتر المساعد: من ${fmt(S.f.axf)} إلى ${fmt(S.f.axt)}`, "act") + out : out; /* add234 دُمج هنا */
-};
+}
 hookOn("vComm", h => {
   const c = S.comm; if (!c) return h; const cur = S.f.cst !== undefined ? S.f.cst : "active", f = S.f;
   const base = _filterActs219(S.E.filter(e => e.comm === c), { type:f.ctype, day:f.cday, gov:f.cgov, st:"" });

@@ -1,7 +1,7 @@
 /* v218 (OPS-01): مركز صحة النظام للمدير: المهام المجدولة (آخر نجاح وفشل ومدة)، المهام الدورية في المتصفح، والأحداث المفتوحة بخطورتها وإجراءها.
    المصدر health_summary() في الخادم؛ health_check() يعمل كل ساعة ويُشعر المدير مرة لكل حدث حرج. */
 const hcT = t => t ? fmtTime(t) : "—";
-async function healthOpen(){
+async function healthOpen0(){
   if (!S.admin) return toast("للمدير فقط");
   const { data:h, error } = await sb.rpc("health_summary"); if (error) return writeFail(error);
   if (h && h.scope === "dept") return openDrawer("صحة النظام", `<div class="panel"><p class="s">تفاصيل صحة النظام (المهام المجدولة والأحداث) لمديري الإدارة العامة؛ مؤشرات قسمك في غرفة التحكم أدناه.</p></div>`, `<button class="btn btn-ghost" data-close>إغلاق</button>`);

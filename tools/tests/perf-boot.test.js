@@ -47,7 +47,7 @@ test("actsTable: القوائم القصيرة كما هي، والطويلة ت
 
 test("odxGraph الصامت: بلا جلسة Microsoft محفوظة لا تُحمَّل msal، ومعها أو عند الطلب اليدوي كما كان", async () => {
   let n = 0; const ls = {}; const c = sandbox({ clash(){}, derive(){}, issues(){ return []; }, actsTable(){ return ""; }, MS:{ clientId:"cid-1", tenant:"t-1", app:null },
-    localStorage:ls, odxGraph:async () => { n++; return 3; } });
+    localStorage:ls, odxGraph0:async () => { n++; return 3; } });
   await assert.rejects(c.odxGraph(false), /signin/); assert.equal(n, 0);
   assert.equal(await c.odxGraph(true), 3); assert.equal(n, 1);
   ls["msal.account.keys"] = "[]"; assert.equal(await c.odxGraph(false), 3); assert.equal(n, 2);

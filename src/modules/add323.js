@@ -383,7 +383,7 @@ iaAnswer = async function(q){ const n = iaNorm(q);
   IA.frame = { dom:r.dom, f:r.f, by:r.by, ops:r.ops, ids:A.ids || null, title:A.title };
   A.noCp = true; return A; };
 /* المحادثة الجديدة تبدأ بإطار سياق فارغ (عزل بين المحادثات) */
-const _iaNew323 = iaNew; iaNew = function(){ IA.frame = null; return _iaNew323.apply(this, arguments); };
+function iaNew(){ IA.frame = null; return iaNew0.apply(this, arguments); }
 
 /* ======================= 5) الواجهة: إجابة تبدأ بالنتيجة، رسم بياني عند فائدته، نطاق البيانات، مصادر مطوية، اقتراحات مرتبطة بالموضوع ======================= */
 const IA2_IC = { doc:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z M14 3v5h5 M9.5 13h7 M9.5 16.5h7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>`,
@@ -404,26 +404,26 @@ function ia2Next(a){ const m = String(a.intent || "").match(/^sem:([a-z]+):(.+)$
   return [...new Set(L)].slice(0, 4); }
 
 /* السؤال: إيقاف، وتعديل، والأسئلة المركّبة تُعرض إجابات متتابعة */
-iaAsk = async function(q, quiet){ q = String(q || "").trim(); if (!q || IA.busy) return; IA.side = ""; IA.busy = true; IA.stop = false; const t0 = performance.now();
+async function iaAsk(q, quiet){ q = String(q || "").trim(); if (!q || IA.busy) return; IA.side = ""; IA.busy = true; IA.stop = false; const t0 = performance.now();
   IA.msgs.push({ role:"u", text:q }, { role:"w" }); if (!quiet) { const t = $("#ia-q"); if (t) t.value = ""; } iaPaint();
   let a; try { a = await iaAnswer(q); IA.msgs.pop();
     if (IA.stop) IA.msgs.push({ role:"a", q, ans:{ route:"help", title:"أُوقفت الإجابة", lines:["أوقفتها بطلبك. أعد السؤال متى شئت."], src:[] } });
     else if (a && a.multi) { a.multi.forEach((x, k) => { if (k) IA.msgs.push({ role:"u", text:x.q, sub:true }); IA.msgs.push({ role:"a", ans:x.a, q:x.q }); }); }
     else IA.msgs.push({ role:"a", ans:a, q }); }
   catch (e) { logErr("ia:answer", e); IA.msgs.pop(); IA.msgs.push({ role:"e", text:"حدث خطأ أثناء قراءة البيانات. تحقق من الاتصال ثم أعد المحاولة.", q }); }
-  IA.ms = Math.round(performance.now() - t0); IA.busy = false; iaAudit(a && !a.multi ? a : (a?.multi?.[0]?.a || a)); iaPaint(); iaHistSave(); };
+  IA.ms = Math.round(performance.now() - t0); IA.busy = false; iaAudit(a && !a.multi ? a : (a?.multi?.[0]?.a || a)); iaPaint(); iaHistSave(); }
 /* زر الإيقاف مكان زر الإرسال أثناء الانشغال */
 
 /* سجل المحادثات: بحث، وتثبيت، وإعادة تسمية (على الجهاز فقط) */
-iaHistSave = function(){ if (!IA.conv) return; const qs = IA.msgs.filter(m => m.role === "u" && !m.sub).map(m => ({ q:iaRed(m.text, false).text.slice(0, 300) })).slice(-IA_MAX_MSG); if (!qs.length) return;
+function iaHistSave(){ if (!IA.conv) return; const qs = IA.msgs.filter(m => m.role === "u" && !m.sub).map(m => ({ q:iaRed(m.text, false).text.slice(0, 300) })).slice(-IA_MAX_MSG); if (!qs.length) return;
   const H = iaHist(), old = H.find(c => c.id === IA.conv), L = H.filter(c => c.id !== IA.conv);
-  L.unshift({ id:IA.conv, at:Date.now(), title:old?.named ? old.title : qs[0].q.slice(0, 60), named:!!old?.named, pin:!!old?.pin, qs }); LS.set(iaHKey(), L.slice(0, IA_MAX_CONV)); };
-iaHistHTML = function(){ const L = iaHist(), q = IA2_N(IA.hq || ""), F = L.filter(c => !q || IA2_N(c.title + " " + c.qs.map(x => x.q).join(" ")).includes(q)).sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || b.at - a.at);
+  L.unshift({ id:IA.conv, at:Date.now(), title:old?.named ? old.title : qs[0].q.slice(0, 60), named:!!old?.named, pin:!!old?.pin, qs }); LS.set(iaHKey(), L.slice(0, IA_MAX_CONV)); }
+function iaHistHTML(){ const L = iaHist(), q = IA2_N(IA.hq || ""), F = L.filter(c => !q || IA2_N(c.title + " " + c.qs.map(x => x.q).join(" ")).includes(q)).sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || b.at - a.at);
   return `<div class="ia-panel"><div class="ia-ph"><b>المحادثات السابقة</b><span class="ia-hint">على هذا الجهاز فقط، ${arCount(IA_KEEP_DAYS, "يوم")} حدًا أقصى، والأسئلة محفوظة بعد حجب البيانات الحساسة.</span></div>
     ${L.length ? `<input type="search" class="f ia2-hs" id="ia2-hs" placeholder="ابحث في المحادثات" value="${esc(IA.hq || "")}" aria-label="ابحث في المحادثات">
     <ul class="ia-hl">${F.map(c => `<li class="ia2-hi${c.pin ? " pin" : ""}">${IA.ren === c.id ? `<input class="f ia2-rn" id="ia2-rn" data-ia2rid="${esc(c.id)}" value="${esc(c.title || "")}" maxlength="60" aria-label="اسم المحادثة">` : `<button type="button" data-iaconv="${esc(c.id)}"><b>${c.pin ? IA2_IC.pin : ""}${esc(c.title || "محادثة")}</b><span>${esc(fmtTime(new Date(c.at).toISOString()))} · ${arCount(c.qs.length, "سؤال")}</span></button>`}
       <span class="ia2-ha"><button type="button" class="ia-tb" data-ia2pin="${esc(c.id)}" title="${c.pin ? "إلغاء التثبيت" : "تثبيت"}" aria-label="${c.pin ? "إلغاء التثبيت" : "تثبيت"}">${IA2_IC.pin}</button><button type="button" class="ia-tb" data-ia2ren="${esc(c.id)}" title="إعادة تسمية" aria-label="إعادة تسمية">${IA2_IC.edit}</button></span></li>`).join("")}</ul>
-    ${F.length ? "" : `<p class="ia-empty">لا نتائج للبحث.</p>`}<button type="button" class="btn btn-ghost" data-iaclear>مسح السجل</button>` : `<p class="ia-empty">لا محادثات محفوظة بعد.</p>`}</div>`; };
+    ${F.length ? "" : `<p class="ia-empty">لا نتائج للبحث.</p>`}<button type="button" class="btn btn-ghost" data-iaclear>مسح السجل</button>` : `<p class="ia-empty">لا محادثات محفوظة بعد.</p>`}</div>`; }
 
 /* التصدير: Word (مستند بجدول) وExcel (ملف xlsx حقيقي) */
 /* وسما النمط مقسومان حتى لا يلتقطهما مصغّر CSS في البناء (minify.js يطابق وسوم النمط في الصفحة كلها) */

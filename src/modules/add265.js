@@ -40,14 +40,13 @@ agkBuild = function(src, o){ const pk = _agkBuild265(src, o);
   const df = agkDiff(pk.files, AGK.man, (src && src.at) || "");
   const ix = pk.files.find(f => f.name === "00-اقرأني.txt"); if (ix) ix.text += agkManText(df.man);
   pk.diff = df; pk.chars = pk.files.reduce((n, f) => n + f.text.length, 0); AGK.pending = df; return pk; };
-const _agkRun265 = agkRun;
-agkRun = async function(){ await agkManLoad(true); const before = LS.get(agkKey(), null)?.at; AGK.pending = null;
-  await _agkRun265(); const after = LS.get(agkKey(), null)?.at;
+async function agkRun(){ await agkManLoad(true); const before = LS.get(agkKey(), null)?.at; AGK.pending = null;
+  await agkRun0(); const after = LS.get(agkKey(), null)?.at;
   if (after && after !== before && !AGT.err && AGK.pending) { const m = AGK.pending.man; LS.set("agk-man", m);
     const r = await setSave(AGK_MAN_KEY, m); if (r?.error) logErr("agk:manifest", r.error);
     AGK.man = m; AGK.loaded = Date.now(); AGK.diff = { ...AGK.pending, dirty:false, changed:[], added:[], removed:[] }; AGK.diffAt = Date.now();
     toast(AGK.pending.dirty ? `الحزمة الآن الإصدار ${m.ver}؛ تغيّر: ${[...AGK.pending.changed, ...AGK.pending.added].join("، ") || "حذف ملفات"}` : `لا تغيير في محتوى الحزمة (الإصدار ${m.ver})`);
-    cpmPaint(); } };
+    cpmPaint(); } }
 /* كشف الملفات التي تحتاج تحديثًا: يُبنى من المصادر الحالية ويقارن بآخر بيان مرفوع، بلا رفع */
 async function agkCheck(){ if (AGK.busy) return; AGK.busy = true;
   try { await agkManLoad(true); const pk = agkBuild(await agkSources(), agtO()); AGK.diff = pk.diff; AGK.diffAt = Date.now(); }

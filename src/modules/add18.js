@@ -26,7 +26,6 @@ function grantFormBase(preset){
     <div class="g2">${fld("p-dur", "أقصى مدة للتصريح", `<select class="f" id="p-dur">${DUR.map(([k, l]) => `<option value="${k}"${k === d.dur ? " selected" : ""}>${l}</option>`).join("")}</select>`)}${fld("g-note", "ملاحظات (اختياري)", `<input class="f" id="g-note" placeholder="مثال: ثاني جمعة من كل شهر، أو كل ثلاثاء بعد المغرب">`)}</div>`,
     `<button class="btn btn-primary" data-pgsave>تفويض وإرسال المهمة</button><button class="btn btn-ghost" data-close>إلغاء</button>`);
 }
-var grantSave;
 function grantUse(id){ const g = S.grants.find(x => x.id === id); if (!g) return toast("التفويض غير موجود"); if (g.permit_id) { toast("صدر هذا التصريح مسبقًا"); return permitView(g.permit_id); } if (!gOpen(g)) return toast("انتهى هذا التفويض أو سُحب"); if (g.grantee !== S.me?.id && !S.admin) return toast("هذا التفويض لموظف آخر"); permitForm({}, g.grantee === S.me?.id ? g : null); }
 
 linkOn("pgrant", id => grantUse(id));

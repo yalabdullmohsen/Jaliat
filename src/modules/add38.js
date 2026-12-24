@@ -9,7 +9,6 @@ function ibanWhy(v){ const i = String(v || "").replace(/\s/g, "").toUpperCase();
   if (i.length !== 30) return `الآيبان الكويتي 30 خانة، والمكتوب ${i.length} خانة؛ ${i.length < 30 ? "ناقص " + (30 - i.length) : "زائد " + (i.length - 30)}`;
   if (!/^KW\d{2}[A-Z]{4}[A-Z0-9]{22}$/.test(i)) return "في الآيبان حرف أو رمز في غير مكانه";
   return ibanOk(i) ? "" : "أرقام الآيبان لا تتطابق مع رقم التحقق؛ فيه خانة مكتوبة خطأ"; }
-var rhLoad;
 const rhMonths = () => [...new Set(RH.rows.map(r => r.month))].sort().reverse();
 const ymOf = (y, m) => `${y}-${String(m + 1).padStart(2, "0")}`;
 const monLabel = ym => { const [y, m] = ym.split("-"); return `${MONTHS[+m - 1]} ${y}`; };
@@ -43,13 +42,13 @@ function rhPerson0(cid){ const L = RH.rows.filter(r => r.cid === cid).sort((a, b
   openDrawer(esc(k.name), `<div class="q-meta"><span>الرقم المدني: <b class="num">${esc(cid)}</b></span><span>${esc(k.bank || "")} · <span class="num" dir="ltr">${esc(k.iban || "")}</span>${ibanOk(k.iban) ? "" : ` <span class="chip warn">آيبان يحتاج تحقق</span>`}</span></div>
     <div class="kpis"><div class="kpi"><span>المكافآت</span><b class="num">${RH.amtHidden ? "محجوب" : kd(sum) + " د.ك"}</b></div><div class="kpi"><span>الخطب</span><b class="num">${cnt}</b></div><div class="kpi"><span>الأشهر</span><b class="num">${L.length}</b></div></div>
     <div class="list">${L.map(r => `<div class="li"><span class="t">${monLabel(r.month)}</span><span class="num">${arCount(r.count, "خطبة")} · ${RH.amtHidden ? "المبلغ محجوب" : kd(r.amount) + " د.ك"}</span></div>`).join("")}</div>`, `<button class="btn btn-ghost" data-close>إغلاق</button>`); }
-async function rhXls(){ if (!rhGuard() || !(await finExportGuard("reward_history_xls"))) return; await loadXLSX(); const G = rhGroups(RH.m); const wb = XLSX.utils.book_new(); wb.Workbook = { Views:[{ RTL:true }] };
+async function rhXls0(){ if (!rhGuard() || !(await finExportGuard("reward_history_xls"))) return; await loadXLSX(); const G = rhGroups(RH.m); const wb = XLSX.utils.book_new(); wb.Workbook = { Views:[{ RTL:true }] };
   for (const [b, L] of G) { const A = [[`${b} - شهر ${+RH.m.slice(5)}/${RH.m.slice(0, 4)}`], ["م", "الاسم", "رقم الايبان", "الرقم المدني", "عدد الخطب", "المبلغ"], ...L.map((r, i) => [i + 1, r.name, r.iban, r.cid, r.count, +r.amount]), ["", "الإجمالي", "", "", L.reduce((s, r) => s + r.count, 0), L.reduce((s, r) => s + +r.amount, 0)], [], ["محاسب", "", "مدقق حسابات"]];
     const ws = XLSX.utils.aoa_to_sheet(A); ws["!cols"] = [{ wch:5 }, { wch:34 }, { wch:34 }, { wch:16 }, { wch:10 }, { wch:10 }]; XLSX.utils.book_append_sheet(wb, ws, b.slice(0, 30)); }
   XLSX.writeFile(wb, `كشوف-مكافآت-الخطباء-${RH.m}.xlsx`); }
 
 /* current month: approve the live sheet into the bank sheets (adds IBAN/bank from the register) */
-async function rhApprove(){ if(!aprHeadCurrent())return toast("الاعتماد النهائي لرئيس القسم المعيّن أو مدير النظام فقط."); const scope=aprScope(),[y,m]=srMonth(),ym=ymOf(y,m); if (!RH.loaded) await rhLoad(); if (!rhGuard()) return; const sheet = srSheet().filter(p => p.pid);
+async function rhApprove0(){ if(!aprHeadCurrent())return toast("الاعتماد النهائي لرئيس القسم المعيّن أو مدير النظام فقط."); const scope=aprScope(),[y,m]=srMonth(),ym=ymOf(y,m); if (!RH.loaded) await rhLoad(); if (!rhGuard()) return; const sheet = srSheet().filter(p => p.pid);
   if (!sheet.length) return toast("لا توجد خطب مسجّلة بأرقام مدنية لهذا الشهر");
   const miss = sheet.filter(p => !RH.kb.get(String(p.pid))?.iban);
   if (miss.length && !(await uiConfirm(`${arCount(miss.length, "خطيب")} بلا آيبان مسجّل (${miss.slice(0, 4).map(p => p.name).join("، ")}${miss.length > 4 ? "…" : ""}).`, { title:"اعتماد الباقي الآن؟", ok:"اعتماد الباقي", tone:"warn" }))) return;

@@ -32,8 +32,8 @@ test("الإخفاء مركزي: البحث والتقارير والمساعد 
   assert.doesNotMatch(rd("src/modules/add235.js"), /\[0-9٠-٩۰-۹\]\{12\}/, "لا إخفاء محلي مكرر في add235");
   assert.match(rd("src/modules/add221.js"), /const txTx = v => esc\(typeof maskPII === "function" \? maskPII\(/);
   assert.doesNotMatch(rd("src/modules/add221.js"), /esc\(r\.(party|next_step|subj|why)\)/);
-  assert.match(js, /axOutHTML = function\(o\)\{ return _axOut249\(o && \{ \.\.\.o, t:maskPII\(o\.t\), body:\(o\.body \|\| \[\]\)\.map\(maskPII\)/);
-  assert.match(js, /p3Line = function\(x\)\{ return _p3Line249\(x && \{ \.\.\.x, t:maskPII\(x\.t\)/);
+  assert.match(js, /function axOutHTML\(o\)\{ return axOutHTML0\(o && \{ \.\.\.o, t:maskPII\(o\.t\), body:\(o\.body \|\| \[\]\)\.map\(maskPII\)/);
+  assert.match(js, /function p3Line\(x\)\{ return p3Line0\(x && \{ \.\.\.x, t:maskPII\(x\.t\)/);
 });
 
 /* ---------- M5 ---------- */

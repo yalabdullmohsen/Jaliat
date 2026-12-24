@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path");
 const SRC = path.join(__dirname, "../../src");
 const base = fs.readFileSync(path.join(SRC, "base/index.html"), "utf8");
-const slot = new Function(base.slice(base.indexOf("function slot(t){"), base.indexOf("\nconst slotName")) + "; return slot;")();
+const slot = new Function(base.slice(base.indexOf("function slot0(t){"), base.indexOf("\nconst slotName")) + "; return slot0;")();
 
 test("slot يفهم الوقت المكتوب بـ ص/م بعد كل وقت", () => {
   assert.deepEqual(slot("كل جمعة، من 8:00 ص إلى 11:00 ص"), [480, 660]);

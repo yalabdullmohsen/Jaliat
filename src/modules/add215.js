@@ -16,7 +16,7 @@ ibanOk = function(v){ const s = String(v || ""); if (s.startsWith("•••• 
 async function rpcAll(fn, key){ const r = await rpcList(fn, null, key); return r.error ? { error:r.error } : { data:r.data || [] }; }
 /* v250: المبلغ لا يُقرأ مباشرة؛ يأتي من reward_amounts للمخولين (fin_export أو iban_view أو مدير القسم) */
 const RH_COLS = "id,month,cid,name,bank,count,source,created_by,created_at,dept,iban_last4,iban_ok", KB_COLS = "cid,name,bank,updated_at,updated_by,issue,dept,iban_last4,iban_ok";
-rhLoad = async function(){
+async function rhLoad(){
   const [a, b] = await Promise.all([sbAll("reward_history", { select:RH_COLS, order:[["month", false]] }), sbAll("khatib_bank", { select:KB_COLS, key:"cid" })]);
   RH.complete = a.error || b.error ? false : a.complete !== false && b.complete !== false;
   const A = a.data || [], B = b.data || []; RH.full = false; RH.amtHidden = true;
@@ -28,7 +28,7 @@ rhLoad = async function(){
     if (!x.error && !y.error) { const mx = new Map(x.data.map(r => [r.id, r.iban])), my = new Map(y.data.map(r => [r.cid, r.iban]));
       A.forEach(r => r.iban = mx.get(r.id) || ""); B.forEach(r => r.iban = my.get(r.cid) || ""); RH.full = true; } }
   if (!RH.full) { A.forEach(r => r.iban = ibMask(r)); B.forEach(r => r.iban = ibMask(r)); }
-  RH.rows = A; RH.kb = new Map(B.map(r => [r.cid, r])); RH.loaded = true; };
+  RH.rows = A; RH.kb = new Map(B.map(r => [r.cid, r])); RH.loaded = true; }
 /* الفجوات المالية (10/12/2026): الأشهر الغائبة من سجل المكافآت بحالة التحقق (finance_gaps)؛ لا بيانات افتراضية ولا افتراض عدم الاستحقاق */
 const FG = { list:[], loaded:false };
 hookOn("vRewardHist", h => {

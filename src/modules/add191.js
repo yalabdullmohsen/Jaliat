@@ -21,7 +21,7 @@ function fixRows(){ const out = [], pend = new Set((S.comms || []).filter(c => c
   for (const [id, k] of S.khatibs || []) { const m = khMiss(k); if (m.length) out.push({ kind:"kh", key:id, name:k.mosque || "مسجد جمعة بلا اسم", sub:["خطيب جمعة", k.label || k.comm, k.gov].filter(Boolean).join(" · "), k:m.map(c => "kh_" + c) }); }
   return out; }
 fixCount = () => fixRows().length;
-vFix = function(){
+function vFix(){
   if (S.f.fixt === "split") return `<div class="fx"><div class="fx-head"><b>توزيع على المنسقين</b><span>موافقات وخطب قديمة مسجّلة باسم جالية مشتركة. هذا ليس نقصًا في البيانات، اختر منسق كل واحدة.</span></div>
     <button type="button" class="btn fx2-back" data-fixt="rows">رجوع إلى البيانات الناقصة</button><div class="fx-l">${splitHTML()}</div></div>`;
   const R = fixRows(), cnt = {}; for (const r of R) for (const k of r.k) cnt[k] = (cnt[k] || 0) + 1;
@@ -38,7 +38,7 @@ vFix = function(){
     ${nSplit ? `<button type="button" class="fx-i fx2-sp" data-fixt="split"><span class="fx-n">${nSplit}</span><span class="fx-t"><b>موافقات وخطب قديمة باسم جالية مشتركة</b><span>ليست نقصًا في البيانات، لكن تحتاج تحديد منسقها</span></span><span class="fx-go">توزيعها</span></button>` : ""}
     ${fxAudit()}</div>`; if (!S.canWrite) return h;
   const need = new Set(fixRows().filter(r => r.kind === "act" && r.k.includes("comm")).map(r => String(r.key)));
-  return h.replace(/<button type="button" class="btn[^"]*fx2-e" data-fxe="act" data-fxkey="([^"]+)"/g, (m, id) => need.has(id.replace(/&quot;/g, '"')) ? fxCommSel(id) + m : m); };
+  return h.replace(/<button type="button" class="btn[^"]*fx2-e" data-fxe="act" data-fxkey="([^"]+)"/g, (m, id) => need.has(id.replace(/&quot;/g, '"')) ? fxCommSel(id) + m : m); }
 /* ملاحظات التدقيق الأخرى (تذكيرات لغير صاحبها، موافقات منتهية، أرقام مكررة…) مطوية أسفل الصفحة، والمكرر منها مع الصفوف أعلاه لا يُعاد */
 function fxAudit(){ const A = (typeof auditRun === "function" ? auditRun() : []).filter(r => r.go !== "fix"); if (!A.length) return "";
   return `<details class="fx2-au"><summary>ملاحظات تدقيق أخرى <b class="num">${A.length}</b></summary><div class="fx-l">${A.map(r => `<button type="button" class="fx-i" data-go="${r.go}"><span class="fx-n">${r.sev === "bad" ? "!!" : "!"}</span><span class="fx-t"><b>${esc(r.t)}</b><span>${esc(r.area)}${r.d ? " · " + esc(r.d) : ""}</span></span></button>`).join("")}</div></details>`; }

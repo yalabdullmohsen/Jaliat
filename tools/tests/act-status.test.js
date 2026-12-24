@@ -10,11 +10,11 @@ const MIG = fs.readFileSync(path.join(ROOT, "docs/migrations/2026-12-10_act_effe
 const cut = (s, a, b) => s.slice(s.indexOf(a), s.indexOf(b, s.indexOf(a)));
 
 function loadEffAct(today, docs){
-  const src = cut(base, "function effAct(id, a){", "function sameLect(");
+  const src = cut(base, "function effAct0(id, a){", "function sameLect(");
   const dOf = s => { if (!s) return null; const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
   const diffDays = (a, b) => Math.round((dOf(b) - dOf(a)) / 864e5);
   const docBy = Object.fromEntries(docs.map(d => [d.no, d]));
-  return new Function("docBy", "mosBy", "TODAY", "WARN_DAYS", "diffDays", "slot", "lectNames", src + "; return effAct;")(
+  return new Function("docBy", "mosBy", "TODAY", "WARN_DAYS", "diffDays", "slot", "lectNames", src + "; return effAct0;")(
     docBy, {}, today, 30, diffDays, () => null, () => []);
 }
 
@@ -115,7 +115,7 @@ test("النشاط لا يبقى جاريًا بعد انتهاء موافقته
 
 /* v396: قرار رئيس القسم بالاستمرار المؤقت؛ يطابق act_effective_core بعد ترحيل v393_owner_decisions */
 test("الاستمرار المؤقت ext.until يمد النشاط بعد نهاية موافقته، والإيقاف لا يغيّر النهاية", () => {
-  const src = cut(base, "function effAct(id, a){", "function sameLect("), f = a => new Function("docBy", "mosBy", "TODAY", "WARN_DAYS", "diffDays", "slot", "lectNames", src + "; return effAct;")({ D:{ start:"2026-06-01", end:"2026-12-01" } }, {}, "2026-12-16", 30, (x, y) => Math.round((new Date(y) - new Date(x)) / 864e5), () => null, () => [])("i", a);
+  const src = cut(base, "function effAct0(id, a){", "function sameLect("), f = a => new Function("docBy", "mosBy", "TODAY", "WARN_DAYS", "diffDays", "slot", "lectNames", src + "; return effAct0;")({ D:{ start:"2026-06-01", end:"2026-12-01" } }, {}, "2026-12-16", 30, (x, y) => Math.round((new Date(y) - new Date(x)) / 864e5), () => null, () => [])("i", a);
   assert.equal(f({ doc:"D", status:"مجدول" }).st, "منتهٍ"); assert.equal(f({ doc:"D", status:"مجدول", ext:{ until:"2027-01-10" } }).st, "ينتهي قريباً"); assert.equal(f({ doc:"D", status:"مجدول", ext:{ stop:true } }).st, "منتهٍ");
 });
 

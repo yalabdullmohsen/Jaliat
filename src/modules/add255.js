@@ -14,7 +14,7 @@ const AGT_HOSTS = ["m365.cloud.microsoft", "microsoft365.com", "www.microsoft365
 const AGT_DIR = "Injaz-Agent-Knowledge", AGT_QMAX = 1500;
 const AGT_SECRET = /سري|سرّي|مصنف|مصنّف|حساس|داخلي|محدود|confidential|secret|restricted|internal/i;
 /* رابط الوكيل: https فقط، من نطاقات Microsoft 365 Copilot، بلا بيانات اعتماد ولا رموز جلسة أو مصادقة */
-function agtParse(raw){ const s = String(raw == null ? "" : raw).trim();
+function agtParse0(raw){ const s = String(raw == null ? "" : raw).trim();
   if (!s) return { ok:false, why:"الرابط فارغ" };
   if (s.length > 600) return { ok:false, why:"الرابط أطول من رابط الوكيل المعتاد" };
   let u; try { u = new URL(s); } catch (_) { return { ok:false, why:"ليس رابطًا صالحًا" }; }
@@ -114,7 +114,7 @@ async function agtPrepareBase(q, act){ q = String(q || "").trim() || "حلّل �
   } catch (e) { console.warn("agt", e); toast("تعذّر تجهيز السياق"); }
   CPM.busy = false; cpmPaint(); }
 /* نسخ وفتح (متزامن داخل الضغطة): النسخ يبدأ قبل فتح التبويب */
-function agtGo(i){ const m = CPM.chat[i]; if (!m || m.role !== "agent") return; const url = AGT.url || AGT_CHAT;
+function agtGo0(i){ const m = CPM.chat[i]; if (!m || m.role !== "agent") return; const url = AGT.url || AGT_CHAT;
   let p; try { p = navigator.clipboard.writeText(m.text); } catch (_) { p = Promise.reject(); }
   window.open(url, "injaz-agent", "noopener");
   m.opened = true; cpmLog({ kind:AGT.url ? "فتح وكيل إنجاز" : "فتح Copilot Chat", chars:m.text.length });
@@ -190,7 +190,7 @@ async function agkSources(){ const dataOn = await cpmFlag(true), at = typeof TOD
     E.forEach(e => { c(ops.byStatus, e.st); c(ops.byType, e.type); c(ops.byComm, e.comm); }); }
   return { at, guides:typeof GUIDES === "object" ? GUIDES : {}, titles:typeof TITLES === "object" ? TITLES : {}, sla, procs:typeof PROC_DEFS === "object" ? PROC_DEFS : {}, statuses:sts, kb, terms:AGT_TERMS, dataOn, ops }; }
 const agkItemUrl = () => "https://graph.microsoft.com/v1.0/me/drive/root:/" + encodeURIComponent(AGT_DIR);
-async function agkRun(){ if (AGT.busy) return; if (!S.admin) return toast("تحديث الحزمة للمديرين");
+async function agkRun0(){ if (AGT.busy) return; if (!S.admin) return toast("تحديث الحزمة للمديرين");
   if (typeof msReady !== "function" || !msReady()) return toast("تطبيق Microsoft غير مهيأ في النظام");
   AGT.busy = true; AGT.err = ""; cpmPaint();
   try { if (!MS.app) await msInit(); await msToken(true, OD.scope);

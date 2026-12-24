@@ -52,7 +52,7 @@ function grantForm83(preset){ const fw = $("#p-from")?.closest(".fld"); if (!fw 
     ${fld("p-rep", "التكرار (اختياري)", `<select class="f" id="p-rep">${PREP.map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select>`)}
     <div class="fld"><label>أيام الدرس <span class="s">(اختياري — بدونها يصلح أي يوم)</span></label><div class="pd-days" id="pd-days">${PD_ALL.map(x => `<button type="button" class="pd-d${days.includes(x) ? " on" : ""}" data-pdd="${x}">${DAYS[x]}</button>`).join("")}</div></div></div>`);
   if (cur === "none") $("#p-pray").value = "none"; pTimeSync(); }
-grantSave = async function(){ { const e = $("#p-date2")?.value, d = $("#p-date")?.value; if (e && d) { if (e < d) return toast("تاريخ «إلى» قبل تاريخ «من»");
+async function grantSave(){ { const e = $("#p-date2")?.value, d = $("#p-date")?.value; if (e && d) { if (e < d) return toast("تاريخ «إلى» قبل تاريخ «من»");
     const n = Math.round((dOf(e) - dOf(d)) / 864e5) + 1, k = "rng" + e; if (!DUR.find(x => x[0] === k)) DUR.push([k, `حتى ${fmt(e)}`, n, e]); const sel = $("#p-dur"); if (sel && !sel.querySelector(`[value="${k}"]`)) sel.insertAdjacentHTML("beforeend", `<option value="${k}">حتى ${fmt(e)}</option>`); if (sel) sel.value = k; } }
   const v = id => $("#" + id)?.value.trim() || "", days = pdGet();
   if (!v("g-to") || !v("p-sheikh") || !v("p-mosque") || !v("p-date")) return toast("اختر الموظف وأكمل اسم المحاضر والمسجد والتاريخ");
@@ -65,14 +65,14 @@ grantSave = async function(){ { const e = $("#p-date2")?.value, d = $("#p-date")
   const { data:g, error } = await sb.from("permit_grants").insert({ grantee:v("g-to"), preset, source:S.form?.src || "", note:v("g-note"), expires:addDays(v("p-date"), 3) }).select().single(); if (error) return writeFail(error);
   const { data:t, error:e2 } = await sb.from("tasks").insert({ title:`إصدار ${permitKind(preset?.act_id ? { act_id:preset.act_id } : null).title}، ${preset.sheikh}`, details:`${preset.mosque}\nتاريخ الدرس: ${fmt(preset.date)}${when ? "\nالموعد: " + when : ""}${g.note ? "\nملاحظات: " + g.note : ""}\nصلاحيتك على هذا التصريح فقط.`, assignee:g.grantee, due:preset.date, prio:"عالية", link:`#pgrant:${g.id}` }).select().single();
   if (!e2 && t) { await sb.from("permit_grants").update({ task_id:t.id }).eq("id", g.id); g.task_id = t.id; S.tasks = [t, ...S.tasks]; }
-  S.grants = [g, ...S.grants.filter(x => x.id !== g.id)]; closeDrawer(); render(); toast(`فُوِّض ${pname(g.grantee)} بإصدار التصريح ووصله إشعار`); };
+  S.grants = [g, ...S.grants.filter(x => x.id !== g.id)]; closeDrawer(); render(); toast(`فُوِّض ${pname(g.grantee)} بإصدار التصريح ووصله إشعار`); }
 /* auto-fill: pick the activity (or its approval) and every field is filled — the head only reviews and issues/sends */
 const pActLabel = e => `#${e.n} · ${e.lect || "—"} · ${e.mosName || ""}${e.area ? "، " + e.area : ""} · ${daysText(e) || ""} ${e.time || ""}${e.doc ? " · موافقة " + e.doc : ""}`;
 
 function pActBox(){ const L = S.E.filter(e => !["ملغى", "مكتمل"].includes(e.status)).sort((a, b) => (b.n || 0) - (a.n || 0));
   return `<div class="p-auto">${fld("p-act", "" + ei("spark") + "اكتب رقم الكتاب أو اختر النشاط، وتُملأ البيانات تلقائيًا", `<input class="f" id="p-act" list="p-acts" placeholder="اكتب رقم الكتاب (مثل 2610-6416) أو اسم المحاضر أو المسجد…"><datalist id="p-acts">${L.slice(0, 600).map(e => `<option value="${esc(pActLabel(e))}">`).join("")}</datalist>`)}<span class="hint">بعد التعبئة راجع البيانات وعدّل ما يلزم، ثم ${S.form?.kind === "permit" ? "«إصدار التصريح»" : "«تفويض وإرسال المهمة»"}.</span></div>`; }
 const pMos = (name, area, gov) => [name, area, gov ? (/^محافظة/.test(gov) ? gov : "محافظة " + gov) : ""].filter((x, i, a) => x && a.indexOf(x) === i).join("، ");
-function pFill(e){ if (!e) return; const set = (id, v) => { const x = $("#" + id); if (x && v != null && !x.readOnly) x.value = v; };
+function pFill0(e){ if (!e) return; const set = (id, v) => { const x = $("#" + id); if (x && v != null && !x.readOnly) x.value = v; };
   const dno = S.form?.doc || e.doc, doc = docBy[dno], comm = S.comms.find(c => c.name === e.comm);
   set("p-sheikh", (e.lect || "").split(" / ").filter(Boolean).join(" و ")); set("p-mosque", e.mosName ? pMos(e.mosName, e.area, e.gov) : (e.mosRaw || ""));
   set("p-lang", e.lang || (comm?.lang && !/متعدد/.test(comm.lang) ? comm.lang : "")); set("p-topic", e.title && e.title !== e.type ? e.title : (e.type || ""));
@@ -92,7 +92,7 @@ function pNewer(e){ const d = e?.doc && docBy[e.doc]; if (!e?.doc || (d && (!d.e
 const pMini = e => ({ id:e.id, n:e.n, lect:e.lect, mosName:e.mosName, area:e.area, days:e.daily ? PD_ALL : e.days || [], time:e.time });
 function pUse(e, w, row){ const top = w || pNewer(e); if (top) { pFind(top.no); $("#p-act-pick")?.remove(); }
   const r = row || (top && pRowOf(e, top)), d = r ? WC.days(r.day, DAYS) : []; pFill(r ? { ...e, days:d.length ? d : e.days, daily:d.length ? false : e.daily, time:r.time || e.time } : e); }
-function pDurDoc(doc){ const sel = $("#p-dur"); if (!sel) return; const from = $("#p-date")?.value || TODAY;
+function pDurDoc0(doc){ const sel = $("#p-dur"); if (!sel) return; const from = $("#p-date")?.value || TODAY;
   if (doc?.end && doc.end >= from) { const n = Math.round((dOf(doc.end) - dOf(from)) / 864e5) + 1, k = "doc" + doc.end; if (!DUR.find(x => x[0] === k)) DUR.push([k, `حتى نهاية الموافقة ${fmt(doc.end)}`, n, doc.end]);
     if (!sel.querySelector(`[value="${k}"]`)) sel.insertAdjacentHTML("beforeend", `<option value="${k}">حتى نهاية الموافقة ${fmt(doc.end)}</option>`); sel.value = k; }
   else sel.value = "180"; }
@@ -256,7 +256,7 @@ function pRangeAdd(){ const d = $("#p-date"); if (!d || $("#p-date2")) return; c
 function pRangeSync(){ const d = $("#p-date")?.value, sel = $("#p-dur"), e = $("#p-date2"); if (!d || !e) return; const k = DUR.find(x => x[0] === sel?.value) || DUR[DUR.length - 1]; e.value = pCap(durEnd(k, d)); }
 document.addEventListener("change", ev => { if (ev.target.id === "p-dur" || ev.target.id === "p-date") pRangeSync(); });
 function grantForm(preset){ grantFormBase(preset); grantForm83(preset); grantForm84(preset); pRangeAdd(); }
-const _pDurDoc86 = pDurDoc; pDurDoc = function(doc){ _pDurDoc86(doc); pRangeSync(); };
+function pDurDoc(doc){ pDurDoc0(doc); pRangeSync(); }
 hookOn("permitIssue:guard", () => { const e = $("#p-date2")?.value, d = $("#p-date")?.value; if (e && d) { if (e < d) { toast("تاريخ «إلى» قبل تاريخ «من»"); return null; }
     const n = Math.round((dOf(e) - dOf(d)) / 864e5) + 1, k = "rng" + e; if (!DUR.find(x => x[0] === k)) DUR.push([k, n === 1 ? "يوم الدرس فقط" : `من ${fmt(d)} إلى ${fmt(e)}`, n, e]);
     const sel = $("#p-dur"); if (sel && !sel.querySelector(`[value="${k}"]`)) sel.insertAdjacentHTML("beforeend", `<option value="${k}">${n === 1 ? "يوم الدرس فقط" : "حتى " + fmt(e)}</option>`); if (sel) sel.value = k; if ($("#p-rep")?.value === "once" && n > 1) $("#p-rep").value = "weekly"; } }, "add63:range");

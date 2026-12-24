@@ -152,7 +152,7 @@ function p3Kpis(ent, I){ const y = kwNow(); y.setFullYear(y.getFullYear() - 1); 
     return k("المساجد", ent.slots.length) + k("خطب آخر 12 شهرًا", serm, "ok") + k("آخر خطبة", last ? fmt(last.d) : "—", "gold") + k(sum !== null ? "إجمالي المكافآت (د.ك)" : "أشهر المكافآت", sum !== null ? sum.toLocaleString("en-US") : rw.length); }
   const tasks = I.filter(x => x.k === "task" && !/منجزة|ملغاة/.test(x.s)).length;
   return k("الأنشطة", A.length) + k("الجارية الآن", run, "ok") + k("تصاريح سارية", perm, "gold") + (ent.kind !== "co" && p3Fri() ? k("خطب آخر 12 شهرًا", serm) : k("مهام مفتوحة", tasks, "bad")); }
-function p3Line(x){ const inner = `<span class="p3-dt num">${x.d ? esc(fmt(p3D(x.d))) : "—"}</span><span class="chip p3-c p3-${esc(x.k)}">${esc(P3_TK[x.k] || x.k)}</span><span class="p3-tx"><b>${esc(x.t)}</b>${x.s ? `<span>${esc(x.s)}</span>` : ""}</span>`;
+function p3Line0(x){ const inner = `<span class="p3-dt num">${x.d ? esc(fmt(p3D(x.d))) : "—"}</span><span class="chip p3-c p3-${esc(x.k)}">${esc(P3_TK[x.k] || x.k)}</span><span class="p3-tx"><b>${esc(x.t)}</b>${x.s ? `<span>${esc(x.s)}</span>` : ""}</span>`;
   return x.open ? `<button type="button" class="p3-li" data-open="${esc(x.open)}">${inner}<span class="rd-ar" aria-hidden="true">‹</span></button>` : `<div class="p3-li">${inner}</div>`; }
 function p3Chip(n){ return `<button type="button" class="p3-ent" ${p3Attr(n.k, n.id)}>${icon(P3_IC[n.k] || "i-list", 14)}<b>${esc(n.l)}</b>${n.why ? `<small>${esc(n.why)}</small>` : ""}</button>`; }
 function p3Rel(ent){ const L1 = p3Nb(ent.kind, ent.id), seen = new Set([ent.kind + "|" + ent.id, ...L1.map(n => n.k + "|" + n.id)]);

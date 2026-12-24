@@ -51,7 +51,7 @@ function ntGroup(G, col){ if (G.length === 1) return ntCard(G[0], col); const u 
     <span class="nt-b"><span class="nt-t">${ntNo(ntPlural(G))} <span class="nt-c">${G.length}</span></span><span class="nt-d">${ntNo(ntGroupBody(G))}</span><span class="nt-m"><time>${ntRel(G[0].created_at)}</time></span></span><i class="nt-ch" aria-hidden="true"></i></summary>
     <div class="nt-gl">${G.map(x => ntCard(x, col)).join("")}</div></details>`; }
 const ntPushOff = () => { try { return localStorage.getItem("ntPushX") === "1"; } catch (_) { return false; } };
-bellOpen = function(){
+function bellOpen(){
   const old = $("#bell-pop"); if (old) { old.remove(); $("#nc-scrim")?.remove(); return; }
   const f = ["all", "urgent", "action", "info"].includes(S.ncF) ? S.ncF : "all", A = alerts().filter(a => !/^[٠0]\s/.test(String(a.t || ""))), u = ntfUnread();
   const T = { urgent:[], action:[], info:[] }; S.ntf.filter(ntVisible).forEach(n => (T[nTier(n)] || T.info).push(n));
@@ -80,6 +80,6 @@ bellOpen = function(){
   document.body.appendChild(p);
   const out = ev => { if (!document.body.contains(p)) return document.removeEventListener("mousedown", out, true); if (!p.contains(ev.target) && !ev.target.closest("#bell")) { p.remove(); $("#nc-scrim")?.remove(); document.removeEventListener("mousedown", out, true); } };
   setTimeout(() => document.addEventListener("mousedown", out, true));
-};
+}
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-ntpushx]"); if (!t) return; ev.stopPropagation(); try { localStorage.setItem("ntPushX", "1"); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } t.closest(".nt-push")?.remove(); }, true);
 /* سطر الشرح القديم ينتقل إلى الإعدادات */

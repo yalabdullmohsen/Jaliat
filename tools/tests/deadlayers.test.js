@@ -7,8 +7,7 @@ test("حفظ الخطيب يمر بالتعريف المعتمد دون نسخة
   const base = fs.readFileSync(path.join(root, "src/base/index.html"), "utf8");
   const mod = fs.readFileSync(path.join(root, "src/modules/add204.js"), "utf8");
   assert.doesNotMatch(base, /(?:async\s+)?function\s+saveKh\s*\(/);
-  assert.match(base, /\bvar saveKh;/);
-  const fn = mod.match(/saveKh\s*=\s*async function\(\)\{[\s\S]*?\n\};/);
+  const fn = mod.match(/async function saveKh\(\)\{[\s\S]*?\n\}/);
   assert.ok(fn);
   assert.match(fn[0], /return khSave204\(/);
 });

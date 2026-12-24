@@ -21,7 +21,6 @@ function cfWhy(e, c){
   root.push(`فترة التداخل: من ${fmt(from)} إلى ${fmt(to)}`);
   return { why, root };
 }
-var cfPanel;
 async function applyFix(f){
   if (!S.canWrite) return toast("صلاحيتك عرض فقط");
   const a = S.acts.get(f.id); if (!a) return;
@@ -63,13 +62,12 @@ function prioPanel(){
 hookOn("vHome", h => { const i = h.indexOf('<div class="kpis'); return i >= 0 ? h.slice(0, i) + prioPanel() + h.slice(i) : prioPanel() + h; }, "add15:vHome");
 
 /* ---------- cross-checks: hall bookings ↔ activities at the Grand Mosque ---------- */
-const _bkAvail15 = bkAvail;
-bkAvail = function(){
-  _bkAvail15(); const box = $("#bk-av"); if (!box) return; const f = bkRead(); if (!f.day || !/^gm-/.test(f.hall)) return;
+function bkAvail(){
+  bkAvail0(); const box = $("#bk-av"); if (!box) return; const f = bkRead(); if (!f.day || !/^gm-/.test(f.hall)) return;
   const d = dOf(f.day).getDay(), a = hm(f.t_from), z = hm(f.t_to);
   const L = S.E.filter(e => e.live && /الكبير/.test(e.mosName || "") && e.start <= f.day && e.end >= f.day && e.days.includes(d) && e.sl && e.sl[0] < z && a < e.sl[1]);
   if (L.length) box.insertAdjacentHTML("beforeend", `<div class="check warn"><b>تنبيه: أنشطة في المسجد الكبير بنفس الوقت</b><span>${L.map(e => `#${e.n} ${esc(e.comm || "")} (${esc(e.time || "")})`).join("، ")}، تأكد من عدم التأثير على القاعة.</span></div>`);
-};
+}
 
 /* ---------- Watheqa ---------- */
 document.addEventListener("click", ev => {
@@ -82,7 +80,7 @@ function letterOpen15(src){ letterOpenBase(src); $(".drawer-f [data-close]")?.in
 
 hookOn("palAll", A0 => { const A = A0; A.unshift({ g:"إجراءات", t:"فتح نظام وثيقة", s:"watheqa.awqaf.gov.kw", ic:"i-doc", run:() => window.open(WATHEQA, "_blank", "noopener"), txt:"وثيقه watheqa كتب" }); return A; }, "add15:_palAll15");
 /* attendance was removed، stop loading it */
-loadAtt = async function(){ S.att = []; };
+async function loadAtt(){ S.att = []; }
 
 /* ================= questions between colleagues ================= */
 TITLES.questions = "الأسئلة";

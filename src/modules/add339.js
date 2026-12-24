@@ -80,7 +80,7 @@ const ltOrg = c => /^(?:ال)?(?:مركز|لجنة|جمعية|مجموعة|فر�
 const ltFor = c => !ltOrg(c) ? `للجالية ${c}` : /^[A-Za-z]/.test(c) ? `لـ ${c}` : c.startsWith("ال") ? `لل${c.slice(2)}` : `ل${c}`;
 /* اسم المسجد وحده: المنطقة والمحافظة لهما عموداهما */
 const ltMosOnly = a => [a.gov && `محافظة ${a.gov}`, a.area].filter(Boolean).reduce((s, x) => s.endsWith("، " + x) ? s.slice(0, -x.length - 2) : s, String(a.mosRaw || "").trim());
-letterHTML = function(L, gov, acts){
+function letterHTML(L, gov, acts){
   acts = acts || []; const comm = lt339Comm(L.comm), renew = !!L.renewOf || LT339.kind === "تجديد";
   let dur = "وذلك لمدة 6 أشهر"; if (L.start) { const max = addDays(addMonths(L.start, 6), -1), end = L.end && L.end <= max ? L.end : max; dur = `وذلك من ${fmt(L.start)} م إلى ${fmt(end)} م`; }
   const old = L.renewOf ? `، تجديداً للموافقة رقم ${L.renewOf}${L.renewEnd ? ` المنتهية في ${fmt(L.renewEnd)} م` : ""}` : "";
@@ -91,7 +91,7 @@ letterHTML = function(L, gov, acts){
   return LT339_WRAP(`<p dir="rtl" style="${LT339_F};text-align:right">${esc(`بالإشارة إلى الموضوع أعلاه، يرجى التكرم بالموافقة على ${renew ? "تجديد إقامة" : "إقامة"} ${lt339Types(acts)} ${ltFor(comm)} في مساجد محافظة ${gov}${per}، ${dur}${old}، تحت إشراف مراقبة الجاليات والتعريف بالإسلام، وفقاً للجدول الآتي، علماً بأن عدد الحضور التقريبي ${lt339People(acts)} شخصاً:`)}</p>`
     + lt339Table(["م", "اسم الشيخ", "البرنامج", "المسجد", "المنطقة", "المحافظة", "اليوم", "الوقت"], rows)
     + (sub.length ? `<p dir="rtl" style="${LT339_F};text-align:right">${esc(`كما نأمل أن تشمل الموافقة المحاضرين الآتية أسماؤهم، ليلقي أحدهم ${actNoun(x)[1]} عند تعذر حضور المحاضر الأساسي: ${sub.join("، ")}.`)}</p>` : "") + LT339_END);
-};
+}
 function lt339Subj(L, gov, acts){ return `${L.renewOf || LT339.kind === "تجديد" ? "طلب تجديد الموافقة على إقامة" : "طلب الموافقة على إقامة"} ${lt339Types(acts)}، ${ltOrg(lt339Comm(L.comm)) ? "" : "الجالية "}${lt339Comm(L.comm)}، محافظة ${gov}${L.renewOf ? ` (تجديد ${L.renewOf})` : ""}`; }
 /* بيانات الكتاب من الطلب المحفوظ نفسه (بلا نموذج مفتوح). التجديد: المدة الجديدة من الموافقة السابقة، وأنشطتها إن لم يكتبها المنسق */
 function lt339Data(r){ const d = r.data || {}, L = { comm:d.comm || "", coord:d.coord || "", org:d.org || "", start:d.start || "", end:d.end || "", acts:(d.acts || []).map(a => ({ ...a, comm:d.comm })) }; return lt339Renew(r, L); }

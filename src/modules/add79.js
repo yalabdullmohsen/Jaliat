@@ -37,7 +37,7 @@ function wqPath(w, acts, inSys){
   return `<div class="wqpath" id="wn"><div class="wqpath-h">المسار</div>${s1}${s2}${s3}${mark}</div>`; }
 
 /* العلامة يضعها المستخدم بنفسه فقط، والمنسق يُؤخذ من جالية التصريح لا من تخمين النص */
-async function wqMarkSent(id){ const w = wqById(id); if (!w) return; const acts = wqActsOf(w), cm = (acts.find(e => e.comm) || {}).comm || wqPermitsOf(w, acts).map(p => p.data?.comm).find(Boolean) || "";
+async function wqMarkSent0(id){ const w = wqById(id); if (!w) return; const acts = wqActsOf(w), cm = (acts.find(e => e.comm) || {}).comm || wqPermitsOf(w, acts).map(p => p.data?.comm).find(Boolean) || "";
   const c = coFor(cm).sort((a, b) => (a.role === "منسق" ? 0 : 1) - (b.role === "منسق" ? 0 : 1))[0]; if (!c) return toast("ما لقيت منسقًا بهاتف لهذه الجالية");
   const { data, error } = await sb.from("wq_notify").insert({ wq_id:w.id, outcome:"موافقة", coord:c.name, phone:waNum(c.phone), comm:c.comm || cm || null }).select().single(); if (error) return writeFail(error);
   S.wqn.set(w.id, data); toast(`عُلِّم: أُبلغ ${c.name} ✓`); wqForm(w.id); }
@@ -99,7 +99,7 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
     finally { t.disabled = false; t.innerHTML = old; } } });
 
 /* ---------- «المطلوب منك الآن»: أعلى صفحة وثيقة، لكل كتاب خطوته التالية وزرها ---------- */
-function wqTodo(){ if (!S.canWrite) return []; const out = [];
+function wqTodo0(){ if (!S.canWrite) return []; const out = [];
   for (const w of S.wq) { if (wqDate(w) < WQ_FROM || S.wqn.has(w.id) || wqDir(w) !== "in") continue;
     const comm = (typeof wqComm === "function" && wqComm(w)) || "";
     if (!wqIsApproval(w)) { if (wqOutcome(w) === "اعتذار") out.push({ w, comm, k:3, step:"اعتذار: أبلغ المنسق", btn:`<button class="btn btn-ok" type="button" data-wnq="${esc(w.id)}">أبلغ المنسق</button>` }); continue; }

@@ -23,9 +23,8 @@ function iaLev(a, b){ if (a === b) return 0; if (Math.abs(a.length - b.length) >
 function iaFix(text){ let ch = false; const out = iaToks(text).map(t => { if (t.length < 5 || IA_VOCS.has(t) || /\d/.test(t)) return t;
     for (const w of IA_VOC) if (iaLev(t, w) === 1) { ch = true; return w; } return t; });
   return ch ? out.join(" ") : ""; }
-const _iaConcepts322 = iaConcepts;
-iaConcepts = function(text){ const h = _iaConcepts322(text), f = iaFix(text); if (!f) return h;
-  const h2 = _iaConcepts322(f); for (const k in h2) h[k] = Math.max(h[k] || 0, h2[k]); return h; };
+function iaConcepts(text){ const h = iaConcepts0(text), f = iaFix(text); if (!f) return h;
+  const h2 = iaConcepts0(f); for (const k in h2) h[k] = Math.max(h[k] || 0, h2[k]); return h; }
 
 /* ---------- 1) التعرف على السجلات المذكورة في السؤال ---------- */
 const iaKeyOf = s => iaToks(s).map(iaStem).join(" ");

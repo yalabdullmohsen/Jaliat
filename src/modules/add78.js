@@ -70,13 +70,12 @@ async function inqRun(texts, name){ if (INQ.busy) return; INQ.busy = true; INQ.r
     INQ.res = inqCheck(all); INQ.st = all.length ? "" : "لم أجد في الكتاب جدول دروس مقروءًا. اختر الكتاب من وثيقة أو ألصق نصه.";
   } catch (e) { INQ.st = "تعذّرت قراءة الملف: " + esc(String(e?.message || e).slice(0, 120)); }
   finally { INQ.busy = false; inqPaint(); } }
-const _vAvail78 = vAvail;
-vAvail = function(){ const L = (S.wq || []).filter(w => w.dir === "out" && w.body).sort((a, b) => wqDate(b).localeCompare(wqDate(a))).slice(0, 40);
+function vAvail(){ const L = (S.wq || []).filter(w => w.dir === "out" && w.body).sort((a, b) => wqDate(b).localeCompare(wqDate(a))).slice(0, 40);
   return `<div class="inq"><div class="inq-top"><b>استعلام عن كتاب</b><span>اختر كتابًا من وثيقة أو ارفع ملفه أو ألصق نصه، فيُفحص كل درس فيه مع الأنشطة والتصاريح والكتب الجارية.</span>
     <div class="inq-row"><label class="btn btn-primary"><svg class="ei" aria-hidden="true"><use href="#i-paperclip"/></svg>ارفع الكتاب<input type="file" id="inq-file" accept="application/pdf,image/*" multiple hidden></label>
       ${L.length ? `<select class="f" id="inq-wq"><option value="">أو اختر كتابًا من وثيقة…</option>${L.map(w => `<option value="${esc(w.id)}">${esc(w.no || "مسودة")} · ${esc((w.subj || "").slice(0, 60))}</option>`).join("")}</select>` : ""}</div>
     <textarea class="f" id="inq-text" rows="3" placeholder="أو ألصق نص الكتاب هنا"></textarea><button type="button" class="btn" id="inq-go">استعلام عن النص</button></div>
-    <div id="inq-out" class="inq-out"></div></div><h3 class="inq-sub">فحص سريع لموعد واحد</h3>${_vAvail78()}`; };
+    <div id="inq-out" class="inq-out"></div></div><h3 class="inq-sub">فحص سريع لموعد واحد</h3>${vAvail0()}`; }
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender78) */
 hookOn("afterRender:chain", function(v){ if (v === "avail") inqPaint(); }, "add78:ar1");
 document.addEventListener("change", ev => { const t = ev.target;

@@ -16,7 +16,6 @@ async function loadReqs(){ const scope=reqAccountScope();if(!scope)return false;
   const { data, error } = await sbAll("requests", { order:[["created_at", false]] });
   if (error || reqAccountScope()!==scope) return false;
   S.reqs = data || []; S.reqLoadedScope=scope; S.reqLoadedAt=Date.now(); return true; }
-var loadAtt;
 let x11Channel = null;
 function live11(){
   if (x11Channel) sb.removeChannel(x11Channel);
@@ -91,7 +90,7 @@ async function pdfText(file){
     if (tc.items.length < 10) { const vp = pg.getViewport({ scale:2 }); const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height; await pg.render({ canvasContext:c.getContext("2d"), viewport:vp }).promise; pages.push(c); } }
   return { txt, pages };
 }
-prepImage = function(file){ /* Otsu threshold + upscale small images */
+function prepImage(file){ /* Otsu threshold + upscale small images */
   return new Promise((res, rej) => {
     const go2 = img => {
       const big = Math.max(img.width, img.height), sc = big > 2600 ? 2600 / big : big < 1400 ? 1400 / big : 1;
@@ -107,7 +106,7 @@ prepImage = function(file){ /* Otsu threshold + upscale small images */
     if (file instanceof HTMLCanvasElement) return go2(file);
     const url = URL.createObjectURL(file), img = new Image(); img.onload = () => { URL.revokeObjectURL(url); go2(img); }; img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("img")); }; img.src = url;
   });
-};
+}
 /* =============== 2) Request form (القائمة في add359) =============== */
 const sel = (id, opts, v, ph) => `<select class="f" id="${id}"><option value="">${ph || "—"}</option>${opts.map(o => `<option${o === v ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
 async function reqForm(id){
@@ -228,7 +227,6 @@ function letterData(src){
   const e = S.byId.get(src); if (!e) return null;
   return { comm:e.comm, coord:"", org:"", start:e.start, end:e.end, acts:[{ ...S.acts.get(e.id), mosque:e.mosque, gov:e.gov }] };
 }
-var letterHTML;
 function letterOpenBase(src){
   const L = letterData(src); if (!L) return;
   if (!L.acts.length) return toast("لا توجد أنشطة في الطلب");
@@ -354,10 +352,6 @@ function alerts(){
   if (rep.length) A.push({ k:"bad", t:`${arCount(rep.length, "مسجد")} بتعارض متكرر`, s:rep.slice(0, 3).map(([id, n]) => `${mosBy[id]?.name || id} (${n})`).join("، "), go:"acts", f:{ st:"cf" } }); }
   return A;
 }
-var bellRefresh;
-var bellOpen;
-var devNotify;
-var dailyDigest;
 
 
 /* =============== 9) Monthly report (Word) =============== */
@@ -414,8 +408,6 @@ async function bkXlsx(id){ return bk342Xlsx(id); }
 // يعمل تلقائيًا عند فتح النظام وكل ساعة ما دام مفتوحًا إذا حان الموعد. الإعداد مشترك في جدول settings (المفتاح onedrive).
 const OD = { scope:["Files.ReadWrite"], dir:"إنجاز", busy:false, cfg:null, err:"" };
 const OD_FREQ = { off:{ t:"متوقف", d:0 }, d1:{ t:"كل يوم", d:1 }, d2:{ t:"كل يومين", d:2 }, w1:{ t:"كل أسبوع", d:7 } };
-var odCfgLoad;
-var odCfgSave;
 async function odPut(path, body, type){
   const tk = await msToken(false, OD.scope);
   const url = "https://graph.microsoft.com/v1.0/me/drive/root:/" + path.split("/").map(encodeURIComponent).join("/");
@@ -429,7 +421,6 @@ async function odPut(path, body, type){
   const { uploadUrl } = await s.json(); const blob = new Blob([body]); const CH = 5 * 327680;
   for (let i = 0; i < size; i += CH) { const part = blob.slice(i, Math.min(i + CH, size)); const r = await fetch(uploadUrl, { method:"PUT", headers:{ "Content-Range":`bytes ${i}-${i + part.size - 1}/${size}` }, body:part }); if (!r.ok && r.status !== 202) throw new Error("upload " + r.status); }
 }
-var odRun;
 
 function odCard(){
   const c = OD.cfg; if (!c) { odCfgLoad().then(() => S.view === "backups" && render()); return `<div class="panel"><div class="empty">جارٍ تحميل إعداد OneDrive…</div></div>`; }
@@ -463,7 +454,7 @@ hookOn("boot9", () => {
   Promise.all([loadReqs(), loadAtt()]).then(() => { live11(); bellRefresh(); dailyDigest(); if ($("#drawer").hidden && ["inbox", "attend", "home", "tasks", "myinbox"].includes(S.view)) render(); });
   setInterval(bellRefresh, 60000);
 }, "add11:_boot9x");
-const _onRemote11 = onRemote; onRemote = function(t, p){ _onRemote11(t, p); bellRefresh(); };
+function onRemote(t, p){ onRemote0(t, p); bellRefresh(); }
 
 document.addEventListener("click", async ev => {
   const t = ev.target.closest("button,[data-rq]"); if (!t) return;

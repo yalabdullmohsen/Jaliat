@@ -12,7 +12,6 @@ function renewList(){
     return { d, acts, comm, coords, left:diffDays(TODAY, d.end) };
   }).filter(x => x.acts.length || x.coords.length).sort((a, b) => a.d.end.localeCompare(b.d.end));
 }
-var vRenew;
 let rnCh = null;
 hookOn("boot9", bootLate(() => { loadRenew().then(() => { if (rnCh) sb.removeChannel(rnCh); rnCh = sb.channel("rn").on("postgres_changes", { event:"INSERT", schema:"public", table:"renew_reminders" }, p => { if (!S.renewLog.some(r => r.id === p.new.id)) S.renewLog = [p.new, ...S.renewLog]; if (S.view === "renew" && $("#drawer").hidden) render(); }).subscribe(); if (S.view === "renew") render(); }); }), "add28:_boot9r28");
 hookOn("priorities", P0 => { const P = P0; const L = renewList().filter(x => !renewSent(x.d.no) && x.left <= 14 && x.coords.length); if (L.length) P.push({ w:93, k:"warn", t:`${arCount(L.length, "موافقة")} تنتهي قريبًا ولم يُذكَّر منسقها`, s:L.slice(0, 3).map(x => x.comm).join("، "), act:{ go:"renew", l:"تذكير بالواتساب" } }); return P.sort((a, b) => b.w - a.w); }, "add28:_prio28");

@@ -48,12 +48,9 @@ function msHasCache236(){
   try { const ids = typeof MS === "object" ? [MS.clientId, MS.tenant].filter(Boolean) : [];
     return Object.keys(localStorage).some(k => /^msal\.|login\.windows\.net|login\.microsoftonline\.com/i.test(k) || ids.some(i => k.includes(i))); }
   catch (_) { return true; } }
-if (typeof odxGraph === "function") {
-  const _odxGraph236 = odxGraph;
-  odxGraph = function(interactive){
+function odxGraph(interactive){
     if (!interactive && typeof MS === "object" && !MS.app && !window.msal && !msHasCache236()) return Promise.reject(new Error("signin"));
-    return _odxGraph236.apply(this, arguments); };
-}
+    return odxGraph0.apply(this, arguments); }
 
 /* 5) طلب ملف المستخدم نفسه مرة واحدة عند الإقلاع */
 const PF236 = new Map(), PF_TTL = 5000;

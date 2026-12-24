@@ -16,12 +16,11 @@ async function setDel(key){
   return sb.from("settings").delete().eq("key", key);
 }
 /* L2: الملفات الكاملة لقسمك فقط؛ بقية الموظفين بالاسم (لعرض «من عدّل» والمحادثة والمهام) ولا يظهرون في صفحة المستخدمين */
-const _loadProfiles250 = loadProfiles;
-loadProfiles = async function(){
-  await _loadProfiles250();
+async function loadProfiles(){
+  await loadProfiles0();
   try { const { data, error } = await sb.rpc("profile_names"); if (error || !Array.isArray(data)) return;
     const have = new Set((S.profiles || []).map(p => p.id)); let n = 0;
     for (const p of data) if (!have.has(p.id)) { S.profiles.push({ id:p.id, name:p.name || "", active:!!p.active, role:null, title:"", _ext:true }); n++; }
     if (n) renderOnline();
-  } catch (e) { logErr("add250", e); } };
+  } catch (e) { logErr("add250", e); } }
 

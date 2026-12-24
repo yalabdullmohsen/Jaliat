@@ -14,10 +14,8 @@ function myWorkBase(){ const me = S.me?.id; if (!me) return null;
     ...waitMgr.map(t => ({ t:`بانتظار رئيس القسم: ${t.title}`, s:`م-${t.no}`, a:`data-task="${t.id}"` }))];
   const done = doneM.sort((a, b) => (b.done_at || "").localeCompare(a.done_at || "")).map(t => ({ t:t.title, s:`م-${t.no} · ${fmt(t.done_at.slice(0, 10))}`, a:`data-task="${t.id}"` }));
   return { now, rest, done, openN:open.length, doneN:doneM.length, totalM:T.filter(t => (t.created_at || "").startsWith(monthNow())).length }; }
-var myWorkCard;
 
 /* bridge for every employee on a computer: one card until it is installed */
-var bridgeCard;
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return;
 });
 

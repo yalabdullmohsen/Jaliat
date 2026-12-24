@@ -30,5 +30,4 @@ document.addEventListener("keydown", ev => { if (ev.target.id !== "nav-q") retur
 document.addEventListener("click", ev => { if (ev.target.closest("#nav button[data-nav]") && $("#nav-q")?.value) { $("#nav-q").value = ""; navFilter(""); } });
 
 /* ================= v41: every WhatsApp message is sent from «واتساب القسم» inside «إنجاز» (full page, no going outside) ================= */
-var waInside;
 

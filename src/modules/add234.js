@@ -179,7 +179,7 @@ function axGaps(c){ const e = c.ent;
   const R = axRow(e.spec, e.rec), M = R.filter(r => e.spec.core.includes(r[0]) && !r[2]), extra = e.kind === "act" ? (e.rec.issues || []).filter(i => !i.t.startsWith("ناقص")).map(i => i.t) : [];
   return { t:"النواقص", body:M.length || extra.length ? [...M.map(r => "حقل جوهري فارغ: " + r[1]), ...extra.map(x => "ملاحظة تحقق: " + x)] : ["الحقول الجوهرية مكتملة."],
     src:[`الحقول الجوهرية لـ${e.spec.label}: ${R.filter(r => e.spec.core.includes(r[0])).map(r => r[1]).join("، ")}`].concat(extra.length ? ["قواعد التحقق في النظام"] : []) }; }
-function axNext(c){ const e = c.ent;
+function axNext0(c){ const e = c.ent;
   if (!e || e.kind === "dom") { const L = axScreenNext(c.view); return { t:"الخطوة التالية المقترحة", body:L.map(x => x[0]), src:L.map(x => x[1]).filter((x, i, a) => a.indexOf(x) === i) }; }
   const L = e.spec.next(e.rec) || [];
   return { t:"الخطوة التالية المقترحة", body:L.length ? L.map(x => x[0]) : ["لا إجراء تقترحه القواعد على هذا السجل الآن."], src:L.length ? L.map(x => x[1]).filter((x, i, a) => a.indexOf(x) === i) : ["قواعد " + e.spec.label] }; }
@@ -254,11 +254,11 @@ function axPermitsView(list){ if (!S.f.axps || S.f.ptab === "need") return list(
 const AX = { open:false, out:null, cmd:"", tool:"" };
 const AX_TOOLS = [["sum","الملخص",axSummary],["gap","النواقص",axGaps],["next","الخطوة التالية",axNext],["kpi","مؤشرات الشاشة",axKpis],["cmp","هذا الشهر والسابق",axCompare],["draft","مسودة",axDraft]];
 function axCtxLine(c){ return c.ent ? (c.ent.kind === "dom" ? (c.ent.title || "سجل مفتوح") : c.ent.spec.head(c.ent.rec)) : "لا سجل مفتوح"; }
-function axOutHTML(o){ if (!o) return `<p class="ax-hint">اختر أداة أو اكتب أمرًا. كل الحساب داخل جهازك من بيانات الصفحة، ولا يُرسل شيء إلى أي خدمة.</p>`;
+function axOutHTML0(o){ if (!o) return `<p class="ax-hint">اختر أداة أو اكتب أمرًا. كل الحساب داخل جهازك من بيانات الصفحة، ولا يُرسل شيء إلى أي خدمة.</p>`;
   return `<section class="ax-out" aria-live="polite"><h4>${esc(o.t)}</h4>${o.draft != null ? `<textarea class="f ax-draft" id="ax-draft" rows="12" readonly>${esc(o.draft)}</textarea><div class="ax-acts"><button type="button" class="btn btn-primary" data-axcopy>نسخ المسودة</button><span class="ax-warn">للنسخ فقط، لا تُرسل ولا تُحفظ</span></div>`
     : `<ul class="ax-l">${o.body.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`}
     <p class="ax-src"><b>المصدر:</b> ${esc(o.src.join(" · "))}</p></section>`; }
-function axPaint(){ const p = $("#ax-panel"); if (!p) return; const c = axCtx();
+function axPaint0(){ const p = $("#ax-panel"); if (!p) return; const c = axCtx();
   p.innerHTML = `<div class="ax-h"><b>${ei("spark")}المساعد</b><span class="ax-local">محلي بلا إرسال</span><button type="button" class="x" data-axx aria-label="إغلاق">×</button></div>
     <div class="ax-ctx"><span>الشاشة: <b>${esc(c.title)}</b></span><span>السجل: <b>${esc(axCtxLine(c))}</b></span></div>
     <form class="ax-cmd" data-axform><input class="f" id="ax-q" autocomplete="off" placeholder="أمر: أنشطة الأسبوع القادم للجالية الفلبينية" value="${esc(AX.cmd)}" aria-label="أمر للمساعد"><button type="submit" class="btn btn-primary">تنفيذ</button></form>

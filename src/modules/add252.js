@@ -45,7 +45,7 @@ function lfFix252(){ const M = typeof window !== "undefined" && window.L && wind
   /* أي حساب موضع بعد إزالة الخريطة (مؤقتات الحركة تحت الحمل) يعيد نقطة الأصل بدل رمي _leaflet_pos */
   const gp = M._getMapPanePos; if (typeof gp === "function") M._getMapPanePos = function(){ return this._mapPane ? gp.apply(this, arguments) : new window.L.Point(0, 0); }; }
 lfFix252();
-if (typeof lmapDraw === "function") { const _lmapDraw252 = lmapDraw; lmapDraw = function(){ lfFix252(); return _lmapDraw252.apply(this, arguments); }; }
+function lmapDraw(){ lfFix252(); return lmapDraw0.apply(this, arguments); }
 /* (تابع 4) إعادة رسم الشاشة كانت تستبدل حاوية الخريطة قبل إزالتها، فيُكمل Leaflet حركة التكبير على عنصر محذوف
       (خطأ _leaflet_pos). تُزال الخريطة قبل أي رسم جديد والحاوية ما زالت في الصفحة (add44 يعيد إنشاءها بعد الرسم). */
 if (typeof hookOn === "function") hookOn("render:pre", () => { if (LMAP) { const m = LMAP; LMAP = null; m.stop?.(); m.remove(); } }, "add252:map");

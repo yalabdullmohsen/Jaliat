@@ -36,10 +36,10 @@
 <\/style>`); })(); /* الشرطة المائلة قبل /style مقصودة: مُصغِّر البناء يقطع عند أول وسم إغلاق للأنماط */
 
 /* المتصلون: أنت لست في القائمة (اسمك في بطاقتك)، والمسمى عند الوقوف على الاسم */
-renderOnline = function(){ const el = $("#online"); if (!el) return; const others = (S.online || []).filter(id => id !== S.me?.id);
+function renderOnline(){ const el = $("#online"); if (!el) return; const others = (S.online || []).filter(id => id !== S.me?.id);
   el.innerHTML = `<span class="ol-h"><i></i>${others.length ? `المتصلون الآن: ${others.length + 1}` : "متصل الآن: أنت فقط"}</span>` +
     others.slice(0, 6).map(id => `<span class="ou" title="${esc(whoTitle(id) || "")}"><i></i>${esc(String(whoName(id) || "").split(/\s+/).slice(0, 2).join(" "))}</span>`).join("") +
-    (others.length > 6 ? `<span class="ou">+${others.length - 6}</span>` : ""); };
+    (others.length > 6 ? `<span class="ou">+${others.length - 6}</span>` : ""); }
 
 function sideFootTidy(){ const f = document.querySelector("#side .side-foot"); if (!f) return;
   /* 2) بطاقتك: المسمى وحده بلا تكرار، وزرا كلمة المرور والخروج داخلها */

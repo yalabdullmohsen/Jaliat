@@ -94,7 +94,6 @@ async function crMount(){ const body = document.querySelector("#drawer .drawer-b
 function crDeptRender(r){ const b = r.backup || {}, t = x => x ? fmtTime(x) : "—";
   return `<div class="panel"><div class="check"><b>مؤشرات عامة لقسمك</b><span>تفاصيل المهام والحوادث والتكاملات وحجوم الجداول لمديري الإدارة العامة.</span></div>
     <div class="kpis"><div class="kpi"><span>آخر نسخة احتياطية</span><b class="num">${esc(t(b.last_ok))}</b></div><div class="kpi"><span>نسخ آخر 7 أيام</span><b class="num">${b.count_7d ?? "—"}</b></div><div class="kpi"><span>آخر نسخة للقسم</span><b class="num">${esc(t(b.dept_last_ok))}</b></div></div></div>`; }
-const _healthOpen233 = healthOpen;
-healthOpen = async function(){ await _healthOpen233(); if (S.admin && !$("#drawer").hidden) await crMount(); };
+async function healthOpen(){ await healthOpen0(); if (S.admin && !$("#drawer").hidden) await crMount(); }
 hookOn("palAll", A0 => { const A = A0; if (S.admin) A.push({ g:"إجراءات", t:"غرفة التحكم", s:"اتجاهات المهام والحوادث والنسخ والتكاملات", ic:"i-lock", run:healthOpen, txt:"غرفة التحكم لوحة تشغيل اتجاهات حوادث تكاملات حجم الجداول وثيقة كاونتر" }); return A; }, "add233:_palAll233");
 document.addEventListener("click", ev => { if (ev.target.closest("[data-cr-reload]")) { ev.preventDefault(); crMount(); } });

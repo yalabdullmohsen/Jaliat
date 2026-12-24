@@ -1285,7 +1285,7 @@
    "opts(AUD, audOf(a))": 1
   },
   "src/modules/add78.js": {
-   "_vAvail78()": 1,
+   "vAvail0()": 1,
    "cls": 1,
    "ic": 1
   },

@@ -29,18 +29,16 @@ T.put = async function(tbl, id, data){
   await dpLoadNotes();
 };
 T.del = async function(tbl, id){ await _tdel82.call(T, tbl, id); if (tbl === "notes" && dpOnly()) await dpLoadNotes(); };
-const _vNotes82 = vNotes;
-vNotes = function(){
+function vNotes(){
   const all = S.notes, want = dpOnly() ? dpMe() : jlSec();
   S.notes = new Map([...all].filter(([id]) => noteDept(id) === want));
-  try { return _vNotes82(); } finally { S.notes = all; }
-};
+  try { return vNotes0(); } finally { S.notes = all; }
+}
 
 /* المستخدمون: حسابات قسمك فقط (والتحقق في الخادم manage-users) */
 
 /* سجل التعديلات: القاعدة تعيد تعديلات قسمك فقط؛ سجلات الأقسام تُسمّى «سجل قسم» */
-const _vAudit82 = vAudit;
-vAudit = function(){ return _vAudit82().replaceAll(">dept_items<", ">سجل قسم<"); };
+function vAudit(){ return vAudit0().replaceAll(">dept_items<", ">سجل قسم<"); }
 
 /* الحفظ في OneDrive: الصفحة نفسها، وteam_backup في القاعدة تعيد بيانات القسم فقط */
 

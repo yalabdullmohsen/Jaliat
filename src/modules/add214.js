@@ -46,8 +46,8 @@ async function scClearOne(key, r){
   }catch(_){if(scope===aprScope())toast(scClearProblem(null));}
   finally{scBusy.delete(busy);}
 }
-srUnAuto = async function(){ const L = srAutoRows(); if (!L.length) return toast("لا توجد تعبئة تلقائية في هذا الشهر");
-  return scRequest(L.map(r => r.id).filter(Boolean), "إلغاء تعبئة تلقائية"); };
+async function srUnAuto(){ const L = srAutoRows(); if (!L.length) return toast("لا توجد تعبئة تلقائية في هذا الشهر");
+  return scRequest(L.map(r => r.id).filter(Boolean), "إلغاء تعبئة تلقائية"); }
 function scView(){
   const kh = id => S.khatibs.get(id) || {};
   const rows = SC.list.map(c => { const s = c.snapshot || {}; return `<tr><td><input type="checkbox" data-scsel="${c.id}" aria-label="تحديد"></td><td><span dir="ltr" style="white-space:nowrap">${esc(s.fri || "")}</span></td><td>${esc(kh(s.kh_id).mosque || "")}</td><td>${esc(s.name || "")}</td><td>${esc(String(s.amount ?? ""))}</td><td>${esc(c.reason)}</td><td><span style="white-space:nowrap">${esc(c.requested_at ? fmtTime(c.requested_at) : "")}</span></td></tr>`; }).join("");

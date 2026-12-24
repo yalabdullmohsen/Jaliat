@@ -1,7 +1,7 @@
 /* ===== v67: rewards sheet = الاسم، الرقم المدني، الآيبان، عدد الخطب، المبلغ · preparer and section-head signature lines · a properly formatted Excel ===== */
 const SR_SIGN = ["إعداد الموظف", "اعتماد رئيس القسم أو مدير النظام"];
 function srRows(sheet){ return sheet.map(p => { const k = RH.kb.get(String(p.pid || "")) || {}; return { name:k.name || p.name || "", pid:String(p.pid || ""), iban:k.iban || "", bank:k.bank || "", issue:k.issue || "", n:p.n, sum:p.sum, sub:p.sub || [] }; }); }
-srSheetHTML = function(sheet, y, m, sum, cnt){
+function srSheetHTML(sheet, y, m, sum, cnt){
   if (!RH.loaded) { rhLoad().then(() => { if (S.view === "rewards") render(); }); }
   const R = srRows(sheet), noIban = R.filter(r => !ibanOk(r.iban)).length, iss = R.filter(r => r.issue && ibanOk(r.iban)).length;
   return `<div class="toolbar"><button class="btn btn-primary" data-srprint>${icon("i-doc")} طباعة الكشف</button><button class="btn btn-ghost" data-srxls>${icon("i-down")} تصدير إكسل</button><span class="count">${arCount(R.length, "خطيب")} · ${arCount(cnt, "خطبة")}</span></div>
@@ -13,7 +13,7 @@ srSheetHTML = function(sheet, y, m, sum, cnt){
     <div class="table-wrap"><table class="stbl sr-tbl sr-tbl5"><thead><tr><th>م</th><th>الاسم</th><th>الرقم المدني</th><th>الآيبان</th><th class="c">عدد الخطب</th><th class="c">المبلغ (د.ك)</th></tr></thead><tbody>
     ${R.map((r, i) => `<tr><td class="n">${i + 1}</td><td class="nm">${esc(r.name || "—")}${r.sub.length ? ` <span class="sub-mk" title="${esc("خطيب بديل: " + r.sub.sort().join("، "))}">بديل</span>` : ""}</td><td class="num">${esc(r.pid)}</td><td class="num iban${ibanOk(r.iban) && !r.issue ? "" : " bad-i"}" dir="ltr"${r.issue ? ` title="${esc(r.issue)}"` : ""}>${esc(r.iban || "—")}${r.issue ? `<small class="ib-iss" dir="rtl">${ei("warn")}${esc(r.issue)}</small>` : ""}</td><td class="c num"><b>${r.n}</b></td><td class="c num"><b>${SR.amtHidden ? "محجوب" : kd(r.sum)}</b></td></tr>`).join("") || `<tr><td colspan="6" class="empty">لا توجد خطب مسجلة لهذا الشهر، سجّلها من تبويب «تسجيل الخطب»</td></tr>`}
     </tbody><tfoot><tr><td></td><td class="nm">الإجمالي</td><td></td><td></td><td class="c num">${cnt}</td><td class="c num">${SR.amtHidden ? "محجوب" : kd(sum)}</td></tr></tfoot></table></div>
-    <div class="sr-sign" style="grid-template-columns:repeat(2,minmax(0,1fr))">${SR_SIGN.map(s => `<div><span>${s}</span><i></i></div>`).join("")}</div></div>`; };
+    <div class="sr-sign" style="grid-template-columns:repeat(2,minmax(0,1fr))">${SR_SIGN.map(s => `<div><span>${s}</span><i></i></div>`).join("")}</div></div>`; }
 
 /* Excel with real formatting (fonts, borders, header colour, merged title, RTL, print setup) */
 const XLSX_STYLE = "https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js";

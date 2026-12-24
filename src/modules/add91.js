@@ -45,13 +45,13 @@ hookOn("vPermits:list", h => { if (!canPermit() || (S.f.ptab && S.f.ptab !== "ne
   return h.replace(/<section class="pt-g([^"]*)">([\s\S]*?)<\/section>/g, (m, cls, inner) => { const ids = [...inner.matchAll(/data-pact="([^"]+)"/g)].map(x => x[1]);
     if (ids.length < 2) return m;
     return `<section class="pt-g${cls}">` + inner.replace(/(<\/header>)/, `<button type="button" class="btn btn-primary pi-all" data-pbulk="${esc(ids.join(","))}">إصدار الكل (${ids.length})</button>$1`) + `</section>`; }); }, "add91:vPermits");
-function piBulkPreview(ids){ const L = ids.map(id => S.byId.get(id)).filter(Boolean); if (!L.length) return;
+function piBulkPreview0(ids){ const L = ids.map(id => S.byId.get(id)).filter(Boolean); if (!L.length) return;
   openDrawer(`إصدار ${arCount(L.length, "تصريح", { acc:1 })} دفعة واحدة`, `<div class="check"><b>راجع القائمة ثم اضغط «إصدار المحدد»</b><span>كل تصريح يتعبّأ من موافقته كما في الإصدار الفردي، وتُحدَّد بعدها لإرسالها PDF بضغطة.</span></div>
     <div class="pi-bl">${L.map(e => `<label class="pi-br"><input type="checkbox" value="${esc(e.id)}" checked><span><b>${esc(e.lect || "—")}</b><span class="s">${esc([e.mosName, e.area || e.gov].filter(Boolean).join("، "))} · ${esc([daysText(e) !== "—" && daysText(e), e.time].filter(Boolean).join(" · "))}</span></span></label>`).join("")}</div>`,
     `<button class="btn btn-primary" data-pbgo>إصدار المحدد (${L.length})</button><button class="btn btn-ghost" data-close>إلغاء</button>`); }
 document.addEventListener("change", ev => { if (!ev.target.closest(".pi-bl")) return; const n = document.querySelectorAll(".pi-bl input:checked").length, b = $("[data-pbgo]"); if (b) { b.textContent = `إصدار المحدد (${n})`; b.disabled = !n; } });
 /* نفس آلية إصدار كتاب وثيقة الجماعي (add65: window.PBULK ثم ملف PDF لكل تصريح ثم ملخص بأزرار الإرسال) */
-async function piBulkRun(ids){ const L = ids.map(id => S.byId.get(id)).filter(Boolean), rows = [], fail = [];
+async function piBulkRun0(ids){ const L = ids.map(id => S.byId.get(id)).filter(Boolean), rows = [], fail = [];
   closeDrawer(); window.PBULK = rows;
   try { for (let i = 0; i < L.length; i++) { const e = L[i]; toast(`يصدر التصريح ${i + 1} من ${L.length}…`); permitForm({ act_id:e.id });
       await new Promise(r => setTimeout(r, 40)); const miss = piMissing(); if (miss.length) { fail.push(`${e.lect || "—"}: ناقص ${miss.map(x => x[1]).join("، ")}`); continue; }

@@ -92,4 +92,3 @@ hookOn("priorities", P0 => { const P = P0; const n = S.srecs.filter(r => !r.revi
   if (n) P.push({ w:60, k:"gold", t:`خطب لم يُطّلع عليها: ${arCount(n, "تسجيل")}`, s:"من بوابة إنجاز، مع الترجمة العربية", act:{ go:"sermrec", l:"استماع" } }); return P.sort((a, b) => b.w - a.w); }, "add43:_prio53s");
 
 /* the week's official sermon topic: sermons are compared against it automatically */
-var ftCard;

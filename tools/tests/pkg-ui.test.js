@@ -42,7 +42,7 @@ test("المبالغ بصلاحية مستقلة في كل الواجهة", () =
 
 test("توزيع الموظفين على الأقسام لمدير الإدارة العامة فقط وبلا «كل الإدارة»", () => {
   assert.match(M, /const canAssignDepts = \(\) => !!S\.admin && S\.me\?\.dept === "all"/);
-  const fnBody = M.slice(M.indexOf("dpPeople = function"), M.indexOf("/* لا قسم افتراضي"));
+  const fnBody = M.slice(M.indexOf("function dpPeople("), M.indexOf("/* لا قسم افتراضي"));
   assert.match(fnBody, /if \(!canAssignDepts\(\)\) return ""/);
   assert.doesNotMatch(fnBody, /\["all",/, "لا خيار «كل الإدارة»");
   assert.match(rd("src/modules/add23.js"), /S\.me\?\.dept !== "all" \? "" : fld\("ar-dept2"/);
@@ -52,7 +52,7 @@ test("توزيع الموظفين على الأقسام لمدير الإدار�
 test("مدير الإدارة العامة بلا قسم عرض: تنبيه واختيار إلزامي", () => {
   assert.match(M, /function needsDeptChoice\(\)\{ return !!S\.me && S\.me\.dept === "all" && !JL_SECS\.includes\(S\.me\.view_dept\)/);
   assert.match(M, /async function jlSwitch\(code\)\{\s*if \(!needsDeptChoice\(\)\) return jlSwitchBase\(code\)/);
-  assert.match(M, /writeFail = function\(err\)\{ if \(pkgDeptErr\(err\)\)/);
+  assert.match(M, /function writeFail\(err\)\{ if \(pkgDeptErr\(err\)\)/);
 });
 
 test("لا تصدير لكشف المكافآت بمبالغ محجوبة", () => {

@@ -14,7 +14,6 @@ async function getWorker(progress){
   if (!OCR.worker) OCR.worker = await Tesseract.createWorker(["ara", "eng"], 1, { logger:m => OCR.progress && OCR.progress(m) });
   return OCR.worker;
 }
-var prepImage;
 const digits = s => String(s || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
 const DAYN = DAYS.map(norm);
 /* رأس جدول مسطَّح داخل نص الكتاب («الشيخ المسجد المنطقة اليوم التوقيت») ليس اسم شيخ: يُحذف قبل القراءة، وكلمات الرأس لا تُقبل اسمًا أبدًا */

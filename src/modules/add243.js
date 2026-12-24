@@ -6,7 +6,6 @@
 
 /* [المحدِّد داخل #view، المحدِّد بعد النقل، الاسم الظاهر في سطر الملخص] بترتيب الظهور داخل القسم */
 
-var homeMore;
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender243) */
 hookOn("afterRender:chain", function(v){ if (v !== "home") return;
   try { homeMore(); } catch (e) { console.warn("homeMore", e); }

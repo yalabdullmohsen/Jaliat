@@ -24,7 +24,7 @@ function wqNowItem(){ const L = S.canWrite && typeof wqPendList === "function" ?
   const what = [ok ? arCount(ok, "موافقة") : "", no ? arCount(no, "اعتذار") : ""].filter(Boolean).join(" و");
   return { k:"warn", t:`أبلغ المنسقين بـ${arCount(L.length, "رد")} من وثيقة`, s:`وصل من وثيقة رد على طلبات الجاليات (${what})، والمطلوب منك إرسال القرار لمنسق كل جالية`, a:'data-go="watheqa"', btn:"إبلاغ المنسقين" }; }
 
-myWorkCard = function(){ const W = myWork(); if (!W) return "";
+function myWorkCard(){ const W = myWork(); if (!W) return "";
   const pm = canPermit() ? W.permMine.length + (S.admin ? W.permOthers.length : 0) : 0;
   if (!(W.now.length + W.rest.length + W.done.length + pm)) return "";
   const item = x => `<button type="button" class="mw-i ${x.k || ""}" ${x.a}><b>${esc(x.t)}</b><span>${esc(x.s)}</span>${x.btn ? `<span class="mw-go">${esc(x.btn)} ←</span>` : ""}</button>`;
@@ -34,7 +34,7 @@ myWorkCard = function(){ const W = myWork(); if (!W) return "";
   const perm = canPermit() ? `<div class="mw-pm">${col("pm-mine", "تصاريحي هذا الشهر", "التصاريح التي أصدرتها أنت", W.permMine.map(p => ({ t:permLine(p), s:`أصدرته ${dAr(p.issued_at)}`, a:`data-permit="${esc(p.id)}"` })), "لم تُصدر تصاريح هذا الشهر")}${S.admin ? col("pm-others", "تصاريح غيري هذا الشهر", "باسم من أصدرها", W.permOthers.map(p => ({ t:permLine(p), s:`أصدره ${pname(p.issued_by)} · ${dAr(p.issued_at)}`, a:`data-permit="${esc(p.id)}"` })), "لا تصاريح من غيرك هذا الشهر") : ""}</div>` : "";
   return `<section class="mw panel"><div class="mw-top"><div><h2>لوحتي، ${esc((S.me.name || S.me.username || "").split(" ")[0])}</h2><span class="s">ما المطلوب منك الآن، وما المتبقي، وما أنجزته هذا الشهر</span></div>
     <div class="mw-p"><div class="mw-ring" style="--p:${pct ?? 0}"><b class="num">${pct == null ? "—" : pct + "%"}</b></div><span>${pct == null ? "لا مهام هذا الشهر" : "إنجاز الشهر"}</span></div></div>
-    <div class="mw-g">${col("now", "المطلوب منك الآن", "متأخر، أو اليوم، أو جديد", W.now, "لا يوجد شيء عاجل ✓")}${col("rest", "المتبقي", "مهام مفتوحة مواعيدها لاحقًا", W.rest, "لا توجد مهام متبقية")}${col("done", "أنجزته هذا الشهر", "مهام أنجزتها وتصاريح أصدرتها", W.done, "لم تُنجز شيئًا هذا الشهر بعد")}</div>${perm}</section>`; };
+    <div class="mw-g">${col("now", "المطلوب منك الآن", "متأخر، أو اليوم، أو جديد", W.now, "لا يوجد شيء عاجل ✓")}${col("rest", "المتبقي", "مهام مفتوحة مواعيدها لاحقًا", W.rest, "لا توجد مهام متبقية")}${col("done", "أنجزته هذا الشهر", "مهام أنجزتها وتصاريح أصدرتها", W.done, "لم تُنجز شيئًا هذا الشهر بعد")}</div>${perm}</section>`; }
 
 /* 4-د) حلقة الإنجاز في البطاقة العلوية: بلا مهام ولا معلّقات لا تعرض 100%، والمعلّقات تُحسب */
 if (typeof heroCard === "function") {   hookOn("heroCard", h => { const W = myWork(); if (!W || W.doneN + W.openN) return h;
@@ -45,7 +45,7 @@ if (typeof heroCard === "function") {   hookOn("heroCard", h => { const W = myWo
 /* 3) «عرض الحل»: ما يتعارض بالضبط، ثم خطوات حل بالترتيب، ثم زر التنفيذ بعد الاتفاق، بلا «حل جاهز» */
 const cfCoords = comm => (typeof coFor === "function" ? coFor(comm, []) : (S.coords || []).filter(c => c.comm === comm && c.phone)).slice(0, 2);
 function cfWaText(e, o){ return waMsg({ t:"تعارض موعدين", who:"الأخ الفاضل", s:"يوجد تعارض بين نشاطين في المسجد والوقت نفسيهما.", d:[["المسجد", waMos(e.mosName || o.mosName)], ["الوقت", e.time], ["الأول", commBase(e.comm)], ["الثاني", commBase(o.comm)]], n:"أفيدونا بوقت أو مسجد بديل مناسب لكم.", end:WA_W }); }
-cfPanel = function(e){
+function cfPanel(e){
   if (!e?.cf?.length) return "";
   const row = (k, v) => `<div class="cf-r"><span>${k}</span><b>${v}</b></div>`;
   const actTxt = a => `#${a.n} ${esc(a.title || a.type || "")} · ${esc(a.comm || "جالية غير محددة")}${a.lect ? " · " + esc(a.lect) : ""}`;
@@ -61,7 +61,7 @@ cfPanel = function(e){
       <ul class="cf-why">${w.root.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
       <span class="s">خطوات الحل بالترتيب:</span><ol class="cf-steps">${steps.join("")}</ol></div>`; });
   return `<div class="ai-an cf87"><b>ما يتعارض بالضبط وكيف يُحل</b>${blocks.join("")}
-    ${S.admin ? `<button type="button" class="btn btn-ghost" data-tkfrom="cf|${esc(e.id)}">أو أسند حل التعارض لموظف</button>` : ""}</div>`; };
+    ${S.admin ? `<button type="button" class="btn btn-ghost" data-tkfrom="cf|${esc(e.id)}">أو أسند حل التعارض لموظف</button>` : ""}</div>`; }
 document.addEventListener("click", async ev => { const b = ev.target.closest("[data-cfstop]"); if (!b) return;
   if (!S.canWrite) return toast("صلاحيتك عرض فقط"); const id = b.dataset.cfstop, a = S.acts.get(id), e = S.byId.get(id); if (!a) return;
   if (!(await uiConfirm("ستصبح حالته «ملغى» ويمكن إرجاعه بتعديل الحالة.", { title:`إيقاف النشاط #${e?.n ?? ""} لأنه مكرر؟`, ok:"إيقاف النشاط", danger:true }))) return;
@@ -69,13 +69,13 @@ document.addEventListener("click", async ev => { const b = ev.target.closest("[d
 hookOn("priorities", P0 => { return P0.map(p => p.act?.l === "عرض الحل" ? { ...p, s:"افتح التعارض لترى ما يتعارض بالضبط وخطوات حله مع المنسق" } : p); }, "add87:_prio87");
 
 /* 4-هـ) «أنشطة اليوم»: «· المنطقة» تلتصق باسم المسجد فلا تبقى النقطة وحدها في سطر */
-actRow = function(e){
+function actRow(e){
   const h = `<button class="li" data-open="act:${esc(e.id)}"><span class="time">${esc(e.time || "—")}</span>
     <span class="li-m"><span class="t">${esc(e.mosName || "مسجد غير محدد")}</span>${e.area ? `<span class="s nw"> · ${esc(e.area)}</span>` : ""}<br><span class="s">${esc(e.comm || "جالية غير محددة")}${e.lect ? " · " + esc(e.lect) : ""}</span></span>
     ${typeChip(e.type)}</button>`;
   if (e.grp !== "past") return h;
   const i = h.lastIndexOf('<span class="chip'), j = h.lastIndexOf("</span>", i);
-  return (i < 0 || j < 0 ? h : h.slice(0, j) + `<span class="av-l">${avBadge(e)}</span>` + h.slice(j)).replace('<button class="li"', '<button class="li av-past"'); };
+  return (i < 0 || j < 0 ? h : h.slice(0, j) + `<span class="av-l">${avBadge(e)}</span>` + h.slice(j)).replace('<button class="li"', '<button class="li av-past"'); }
 
 /* 4-أ،ب،ج) «الأيام السبعة القادمة»: العنوان سطر واحد، والبطاقات كاملة، والتاريخ والعدد مفهومان */
 hookOn("vHome", h => h.replace(/<span class="h"><b>([^<]+)<\/b><span class="num">(\d+)\/(\d+)<\/span><\/span>\s*<span class="c num">(\d+)<\/span>/g,

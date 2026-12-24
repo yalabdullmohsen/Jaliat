@@ -14,7 +14,7 @@ test("general note cards expose clear buttons and distinguish status, search, an
  const S = {notes, f:{}, canWrite:false};
  const qn=s=>s.replace(/[أإآ]/g,"ا").replace(/\s/g,"").toLowerCase();
  const opts=(v)=>v.map(([,l])=>l).join("|");
- const render = new Function("S","esc","qn","opts","arCount","fmt", sourceFunction("vNotes")+"; return vNotes;")(S,esc,qn,opts,String,v=>v||"—");
+ const render = new Function("S","esc","qn","opts","arCount","fmt", sourceFunction("vNotes0")+"; return vNotes0;")(S,esc,qn,opts,String,v=>v||"—");
  assert.match(render(),/<button[^>]*data-open="note:draft"[^>]*>عرض الملاحظة<\/button>/);
  assert.match(render(),/الجالية: أردو/);
  assert.match(render(),/&lt;img&gt;/);

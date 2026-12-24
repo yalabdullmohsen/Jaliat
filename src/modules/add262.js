@@ -60,9 +60,8 @@ vRewards = function(){
   const [y,m]=srMonth(),ym=ymOf(y,m);if(aprMonNeeded(ym)&&!APR.mon.has(ym))void aprMonLoad(ym);
   return _vRewards262().replace(/<button class="btn btn-ok" type="button" data-rhapprove>[^<]*<\/button>/,()=>aprBtn(aprNow()))+rmrCard();
 };
-const _rhApprove262 = rhApprove;
 let aprWorking=false;
-rhApprove = async function(){
+async function rhApprove(){
   if(aprWorking)return;
   aprWorking=true;const scope=aprReset(),[y,m]=srMonth(),ym=ymOf(y,m);
   try{
@@ -72,9 +71,9 @@ rhApprove = async function(){
     await aprMonLoad(ym,true); if(scope!==aprScope()||ym!==ymOf(...srMonth()))return;
     if(aprNow()==="closed")return toast("لا اعتماد جديد لهذا الشهر: معتمد سابقًا أو تاريخي");
     if(aprNow()!=="approve")return toast("تعذّر التحقق من أهلية هذا الشهر للاعتماد.");
-    return await _rhApprove262.apply(this,arguments);
+    return await rhApprove0.apply(this,arguments);
   }finally{aprWorking=false;APR.mon.delete(ym);if(scope===aprScope()&&S.view==="rewards"&&$("#drawer").hidden)render();}
-};
+}
 
 /* ---------- v263: بطاقة «أشهر تحتاج مراجعة» للمديرين فقط (قراءة reward_month_review، وتحديث الحالة والملاحظة عبر reward_month_review_set) ----------
    لا تنشئ أي سجل مالي: الخادم يغيّر الحالة والملاحظة لشهر موجود في السجل فقط. تختفي بصمت عند غياب الجدول (قبل B2) أو خلوّه أو لغير المدير. */

@@ -5,8 +5,8 @@ Object.assign(WO_ST, WO_ST2);
 /* v311: الكتب لا تُرسل إلا لجسر 3.0 فأعلى (الإصدارات الأقدم كانت تضغط زر الإرسال/الحفظ بنفسها) */
 const wqBridge = () => { const d = document.documentElement.dataset; return d.copilotBridge === "ready" && parseFloat(d.copilotBridgeV || "0") >= 3 ? "ok" : d.copilotBridge ? "old" : "none"; };
 async function wqCfgLoad(){ if (WQ.cfg) return WQ.cfg; try { const { data } = await sb.from("settings").select("value").eq("key", "wq_cfg").maybeSingle(); WQ.cfg = data?.value || { draftFor:"", direct:[] }; } catch (_) { WQ.cfg = { draftFor:"", direct:[] }; } return WQ.cfg; }
-woLoad = async function(){ const { data } = await sb.from("watheqa_outbox").select("id,no,gov,to_whom,subj,status,result,created_by,created_at,done_at,src,mode,step,wq_ref,claimed_at").order("created_at", { ascending:false }).limit(60); S.wqOut = data || []; S.wqOutR = null; if (S.view === "watheqa") render(); wqTick(); };
-woQueue = async function(btn){ if (!S.letters?.length) return; const miss = woGate(S.ltSrc?.src); if (miss.length) return toast("أكمل أولًا: " + miss.join("، "));
+async function woLoad(){ const { data } = await sb.from("watheqa_outbox").select("id,no,gov,to_whom,subj,status,result,created_by,created_at,done_at,src,mode,step,wq_ref,claimed_at").order("created_at", { ascending:false }).limit(60); S.wqOut = data || []; S.wqOutR = null; if (S.view === "watheqa") render(); wqTick(); }
+async function woQueue(btn){ if (!S.letters?.length) return; const miss = woGate(S.ltSrc?.src); if (miss.length) return toast("أكمل أولًا: " + miss.join("، "));
   const cfg = await wqCfgLoad(), mode = (cfg.direct || []).includes(S.me?.id) ? "send" : "draft";
   if (mode === "send" && !(await uiConfirm(`ستُفتح وثيقة و${S.letters.length > 1 ? "الكتب معبّأة" : "الكتاب معبّأً"} للإرسال من حسابك. لا يُرسل شيء آليًا: راجع ثم اضغط «إرسال» بنفسك داخل وثيقة.`, { title:"تجهيز الإرسال في وثيقة", ok:"تجهيز في وثيقة" }))) return;
   btn.disabled = true; btn.textContent = "جارٍ التجهيز…";
@@ -14,7 +14,7 @@ woQueue = async function(btn){ if (!S.letters?.length) return; const miss = woGa
   const rows = S.letters.map(x => ({ src:S.ltSrc?.src === "req" ? "req" : S.ltSrc?.src, req_id:S.ltSrc?.reqId, gov:x.g, to_whom:x.to, subj:x.subj, note:x.note || null, html:x.html, attach, mode }));
   const { error } = await sb.from("watheqa_outbox").insert(rows); if (error) { btn.disabled = false; if (error.code === "23505") return toast("الكتاب نفسه قيد التجهيز في وثيقة الآن، فلم يُكرَّر"); return writeFail(error); }
   closeDrawer(); woLoad(); const b = wqBridge();
-  toast(b === "ok" ? `تُفتح وثيقة و${rows.length > 1 ? arCount(rows.length, "كتاب", { acc:1 }) : "الكتاب"} معبّأ: راجعه واضغط «حفظ المسودّة» أو «إرسال» بنفسك، وتظهر حالته الحقيقية في صفحة «وثيقة»` : `أُضيف ${rows.length > 1 ? arCount(rows.length, "كتاب", { acc:1 }) : "الكتاب"} للانتظار، ويُجهَّز في وثيقة حين تُثبَّت إضافة الجسر على متصفحك`); };
+  toast(b === "ok" ? `تُفتح وثيقة و${rows.length > 1 ? arCount(rows.length, "كتاب", { acc:1 }) : "الكتاب"} معبّأ: راجعه واضغط «حفظ المسودّة» أو «إرسال» بنفسك، وتظهر حالته الحقيقية في صفحة «وثيقة»` : `أُضيف ${rows.length > 1 ? arCount(rows.length, "كتاب", { acc:1 }) : "الكتاب"} للانتظار، ويُجهَّز في وثيقة حين تُثبَّت إضافة الجسر على متصفحك`); }
 function wqStale(o){ return o.status === "working" && o.claimed_at && Date.now() - new Date(o.claimed_at) > 35 * 60000; }
 function woPanel(){ return hookPipe("woPanel", woPanel0); }
 function woPanel0(){ if (!S.wqOut) { woLoad(); woSyncLoad(); return ""; }

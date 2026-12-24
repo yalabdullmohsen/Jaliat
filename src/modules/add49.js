@@ -40,7 +40,7 @@ async function odxDone(files, bytes, place){ ODX.last = new Date().toISOString()
   try { await odCfgSave({ last:ODX.last, files, acct:MS.account?.username || OD.cfg?.acct || "", by:S.me?.name || "", freq:"d1" }); } catch (e) { logErr("add49", e); }
   const { data } = await sb.from("od_saves").insert({ files, bytes, place, dept:S.me?.dept || "com_m" }).select().single(); if (data) ODX.saves = [data, ...ODX.saves.filter(s => s.id !== data.id)]; }
 /* 1) the ministry OneDrive account (Microsoft sign-in once; silent afterwards) */
-async function odxGraph(interactive){ if (typeof msReady !== "function" || !msReady()) throw new Error("signin");
+async function odxGraph0(interactive){ if (typeof msReady !== "function" || !msReady()) throw new Error("signin");
   await msInit(); await msToken(interactive, OD.scope);
   let bytes = 0, files = 0; await odxWriteAll(async (sub, n, x, t) => { await odPut([OD.dir, sub, n].filter(Boolean).join("/"), x, t); bytes += x.byteLength || 0; files++; }, MS.account?.username);
   await odxDone(files, bytes, "OneDrive: " + (MS.account?.username || "")); return files; }
@@ -90,6 +90,6 @@ async function odxAuto(){ await odxLoad(); ODX.place = await odxGet("place");
   if (!$("#odx-bar")) document.body.insertAdjacentHTML("beforeend", `<button type="button" id="odx-bar" data-odx="save">${ei("cloud")}احفظ نسخة اليوم في OneDrive</button>`); }
 document.addEventListener("click", ev => { if (ev.target.closest("#odx-bar")) setTimeout(() => $("#odx-bar")?.remove(), 50); }, true);
 /* the old admin-only uploader now uses the same complete copy */
-odRun = function(manual){ return odxSave(!!manual); };
+function odRun(manual){ return odxSave(!!manual); }
 hookOn("boot9", () => { setTimeout(() => odxAuto().catch(e => console.warn("odx auto", e)), 5000); }, "add49:_boot959");
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender59) */ hookOn("afterRender:chain", function(v){ odxBadge(); if (v === "odsave" && !ODX._l) { ODX._l = 1; Promise.all([odxLoad(), odxGet("place").then(p => ODX.place = p), odCfgLoad().catch(e => (logErr("add49", e)))]).then(() => { if (!ODX.last && OD.cfg?.last) ODX.last = OD.cfg.last; if (S.view === "odsave") render(); }); } }, "add49:ar1");

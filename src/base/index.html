@@ -487,7 +487,7 @@ function qhas(hay, q){ const Q = qn(q); if (!Q) return true; const H = qn(hay); 
   for (let i = 0; i + Q.length - 1 <= H.length; i++) for (const L of [Q.length - 1, Q.length, Q.length + 1]) if (i + L <= H.length && qhLev1(H.substr(i, L), Q)) return true;
   return false; }
 const lectNames = s => String(s||"").split(/[\/،؛]/).map(nkey).filter(x => x.length > 3);
-function slot(t){
+function slot0(t){
   t = t || ""; const h = w => t.includes(w);
   if (h("الفجر") || h("الصبح")) return [270,360];
   if (h("العصر") && h("المغرب")) return [930,1140];
@@ -526,7 +526,7 @@ function derive(){
   for (const e of E) e.issues = issues(e);
   S.E = E; S.byId = new Map(E.map(e => [e.id, e]));
 }
-function effAct(id, a){
+function effAct0(id, a){
   const d = docBy[a.doc], m = mosBy[a.mosque];
   const start = a.start || d?.start || "", own = a.end || "", lim = d?.end || "", end0 = own && lim ? (own < lim ? own : lim) : own || lim, ext = a.ext?.until || "", end = ext > end0 ? ext : end0;   /* v388: النشاط ينتهي بانتهاء موافقته ولو كُتبت له نهاية أبعد */
   let st;
@@ -588,7 +588,6 @@ function renderPage(){
 }
 function refocus(){ const fo = document.getElementById(S.focus); if (fo) { fo.focus(); try { fo.setSelectionRange(fo.value.length, fo.value.length); } catch (e) { /* خانة بلا مؤشر: لا أثر على البيانات */ } } }
 
-var actRow;
 
 function opts(list, sel, all){ return (all !== undefined ? `<option value="">${esc(all)}</option>` : "") + list.map(x => { const [v,l] = Array.isArray(x) ? x : [x,x]; return `<option value="${esc(v)}"${v === sel ? " selected" : ""}>${esc(l)}</option>`; }).join(""); }
 function filterActs(E, f){
@@ -600,7 +599,7 @@ function filterActs(E, f){
 }
 
 function commStats(c){ const L = S.E.filter(e => e.comm === c); return { n:L.length, t:TYPES.map(x => L.filter(e => e.type === x).length), run:L.filter(e => e.st === "جارٍ" || e.st === "ينتهي قريباً").length, cf:L.filter(e => e.cf.length).length, kh:[...S.khatibs.values()].filter(k => k.comm === c).length }; }
-function vComms(){
+function vComms0(){
   return `<div class="cards">${S.comms.map(c => { const s = commStats(c.name); const co = S.coords.filter(x => x.comm === c.name && x.role === "منسق" && x.status !== "سابق").map(x => x.name);
     return `<button class="ccard" data-comm="${esc(c.name)}"><div><h3>${esc(c.name)}</h3><span class="s">${esc(co.join("، ") || "بلا منسق مسجل")}</span></div>
       <div class="row">${s.t.map((n,i) => n ? `<span class="chip ${["t1","t2","t3"][i]}">${n} ${esc(TPL[TYPES[i]])}</span>` : "").join("") || `<span class="chip">لا أنشطة</span>`}
@@ -671,7 +670,7 @@ function vDocs0(){
     <td class="num">${d.end && d.end >= TODAY ? arCount(diffDays(TODAY, d.end), "يوم") : ""}</td><td><span class="chip ${c}">${s}</span></td><td class="num">${cnt[d.no]||""}</td></tr>`; }).join("")}</tbody></table></div></div>`;
 }
 
-function vNotes(){
+function vNotes0(){
   const f = S.f;
   const status = n => n.status || "مفتوحة";
   const query = qn(f.nq || "");
@@ -753,13 +752,13 @@ function docHint(){
   ["f-start","f-end"].forEach(k => { const el = $("#" + k); if (el) el.title = d ? fmt(k === "f-start" ? d.start : d.end) : ""; });
   const hs = $("#f-start-h"), he = $("#f-end-h"); if (hs) hs.textContent = d ? "فارغ = " + fmt(d.start) : "فارغ = من الوثيقة"; if (he) he.textContent = d ? "فارغ = " + fmt(d.end) : "فارغ = من الوثيقة";
 }
-function readAct(){
+function readAct0(){
   const F = S.form; const t = $("#f-time").value;
   return { doc:$("#f-doc").value.trim(), type:F.type, comm:$("#f-comm").value, gov:$("#f-gov").value, mosque:$("#f-mos").value === "__new" ? "" : $("#f-mos").value,
     days:F.daily ? [0,1,2,3,4,5,6] : [...F.days].sort(), daily:F.daily, time:t === "__o" ? $("#f-time2").value.trim() : t, lect:$("#f-lect").value.trim().replace(/\s*\/\s*/g," / "),
     title:$("#f-title").value.trim(), start:$("#f-start").value, end:$("#f-end").value, status:$("#f-status").value, notes:$("#f-notes").value.trim(), rep:F.daily || F.type === "ندوة" ? "" : $("#f-rep")?.value || "" };
 }
-function liveCheck(){
+function liveCheck0(){
   const box = $("#f-check"); if (!box || !S.form) return;
   const draft = readAct(); const e = effAct(S.form.id || "__draft", { ...draft, n: S.form.id ? S.acts.get(S.form.id).n : "جديد" });
   for (const o of S.E) { if (o.id === S.form.id) continue; const k = clash(e, o); if (k) e.cf.push({o, k}); }
@@ -790,7 +789,7 @@ async function saveAct(){
     closeDrawer(); toast(F.id ? "حُفظ التعديل" : `أُضيف النشاط رقم ${n}`);
   } catch (err) { writeFail(err); }
 }
-function writeFail(err){
+function writeFail0(err){
   console.error(err);
   if (err?.code === "42501") toast("لا تملك صلاحية هذه العملية، اطلبها من مدير النظام");
   else if (err?.code === "23503" && /[\u0600-\u06FF]/.test(err.message || "")) toast(err.message);   /* الخادم يذكر ما يعتمد على السجل */
@@ -820,7 +819,7 @@ function khForm0(id){
     ${id && S.meta.get("khatibs:" + id)?.at ? `<div class="hint">آخر تعديل: ${esc(whoName(S.meta.get("khatibs:" + id).by))} - ${fmtTime(S.meta.get("khatibs:" + id).at)}</div>` : ""}
     <datalist id="dl-mos">${S.mosques.map(m => `<option value="${esc(m.name)}">${esc(m.area)}</option>`).join("")}</datalist>`, footSave(!!id));
 }
-var saveKh; // التعريف التنفيذي الوحيد في add204.js
+// التعريف التنفيذي الوحيد في add204.js
 function listForm(kind, key){ return hookPipe("listForm", listForm0, ...arguments); }
 function listForm0(kind, key){
   const conf = {
@@ -836,7 +835,7 @@ function listForm0(kind, key){
     + (kind === "mos" && i >= 0 ? `<div class="hint">الأنشطة في هذا المسجد: ${S.E.filter(e => e.mosque === it.id).length}</div>` : ""), footSave(i >= 0 && kind !== "mos"));
   S.canWrite = keep;
 }
-async function saveList(){
+async function saveList0(){
   const {conf, i} = S.form; const L = [...S[conf.ref]];
   const it = i >= 0 ? {...L[i]} : {}; for (const [k] of conf.fields) it[k] = ($("#l-" + k).value || "").trim();
   if (conf.ref === "mosques" && i < 0) it.id = "m" + String(Math.max(0, ...L.map(m => +m.id.slice(1) || 0)) + 1).padStart(3,"0");
@@ -875,7 +874,7 @@ async function saveNote(){
     if (button && S.form === F) { button.disabled = false; button.textContent = "حفظ"; }
   }
 }
-async function doDelete(){
+async function doDelete0(){
   const F = S.form; if (!F) return;
   try {
     if (F.kind === "act") await T.del("acts", F.id);
@@ -960,8 +959,7 @@ const whoName = id => { const p = S.profiles.find(x => x.id === id); return p ? 
 const whoTitle = id => S.profiles.find(x => x.id === id)?.title || "";
 const TITLES_SUG = ["مدير إدارة العلاقات الخارجية","مدير إدارة","رئيس القسم","مراقب","باحث دراسات","باحث","منسق جاليات","موظف إداري","مدخل بيانات"];
 const fmtTime = iso => { if (!iso) return ""; const t0 = new Date(iso).getTime(); if (isNaN(t0)) return ""; const d = kwNow(t0);   /* v252: التاريخ والساعة بتوقيت الكويت لا الجهاز */ return `${fmt(isoOf(d))} ${d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",hour12:true}).replace("AM","ص").replace("PM","م")}`; };
-var vUsers;
-function vAudit(){
+function vAudit0(){
   const A = AX_LABEL;   /* COH-1: أفعال التدقيق من المصدر الموحّد (add400) */
   const TB = {acts:"نشاط", khatibs:"خطيب", notes:"ملاحظة", refs:"سجل"};
   const RF = {mosques:"المساجد", docs:"الوثائق", comms:"الجاليات", coords:"المنسقون"};
@@ -982,7 +980,7 @@ async function callUsers(body){
   if (data?.error) throw new Error(data.error);
   await loadProfiles();
 }
-async function loadProfiles(){
+async function loadProfiles0(){
   const { data } = await sb.from("profiles").select("*").order("created_at");
   S.profiles = data || []; renderOnline(); if (["users","audit","home"].includes(S.view) && $("#drawer").hidden) render();
 }
@@ -998,7 +996,6 @@ function joinPresence(){
 function onlineHTML(){
   return S.online.map(id => `<span class="ou"><i></i>${esc(whoName(id))}${whoTitle(id) ? ` <small>${esc(whoTitle(id))}</small>` : ""}</span>`).join("");
 }
-var renderOnline;
 function userForm(id){
   const u = id ? S.profiles.find(p => p.id === id) : { role:"editor", active:true };
   if (!u) return; S.form = { kind:"user", id };
@@ -1053,7 +1050,6 @@ function putRow(tbl, row){
   if (tbl === "refs") { S[row.id] = row.data?.list || []; S.got.add(row.id); return; }
   S[tbl].set(row.id, row.data); S.meta.set(tbl + ":" + row.id, { by: row.updated_by, at: row.updated_at, dept: row.dept });
 }
-var loadAll;
 let channel = null;
 function live(){
   if (channel) sb.removeChannel(channel);

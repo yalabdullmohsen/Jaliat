@@ -74,7 +74,7 @@ function home251(){
     if (all) { const box = document.createElement("div"); box.className = "ws-ha"; all.before(box); box.insertAdjacentHTML("beforeend", `<button type="button" class="btn btn-ghost ws-all" data-ws251prio>كل الأولويات</button>`); box.appendChild(all); } }
 }
 /* add243 يستدعي homeMore بعد الرسم وبعد 400 و1500 ملي ثانية: نفس الاستدعاءات تذهب للترتيب الجديد */
-homeMore = function(){ try { home251(); } catch (e) { console.warn("home251", e); } };
+function homeMore(){ try { home251(); } catch (e) { console.warn("home251", e); } }
 
 /* تنفيذ إجراء بند أولوية بالسمات نفسها التي تستعملها «أولويات اليوم» (data-go/data-f، data-prio-open، data-tkfrom) */
 function h251Act(p){ if (!p || !p.act) return; const a = p.act, b = document.createElement("button"); b.type = "button"; b.hidden = true;

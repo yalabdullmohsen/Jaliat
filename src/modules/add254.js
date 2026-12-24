@@ -246,14 +246,13 @@ const cpmLogGet = () => S.me ? LS.get(cpmLogKey(), []) : [];
 function cpmTabs(){ return `<div class="cpm-tabs" role="tablist"><button type="button" role="tab" data-cpmtab="local" aria-selected="${CPM.tab !== "cp"}">المساعد المحلي</button><button type="button" role="tab" data-cpmtab="cp" aria-selected="${CPM.tab === "cp"}">${ei("spark")}Copilot</button></div>`; }
 function cpmPaintLog(){ const l = $("#cpm-log"), p = $("#ax-panel"); if (!l) return; l.innerHTML = CPM.chat.map(cpmMsg).join(""); if (p) p.scrollTop = p.scrollHeight; }
 function cpmPaint(){ if (!AX.open) return; axPaint(); }
-const _axPaint254 = axPaint;
-axPaint = function(){ const p = $("#ax-panel"); if (!p) return;
-  if (CPM.tab !== "cp") { _axPaint254(); p.querySelector(".ax-h")?.insertAdjacentHTML("afterend", cpmTabs()); return; }
+function axPaint(){ const p = $("#ax-panel"); if (!p) return;
+  if (CPM.tab !== "cp") { axPaint0(); p.querySelector(".ax-h")?.insertAdjacentHTML("afterend", cpmTabs()); return; }
   const q = $("#cpm-q")?.value || "", c = typeof axCtx === "function" ? axCtx() : { title:"" };
   p.innerHTML = `<div class="ax-h cpm-hd"><b>${ei("spark")}مساعد إنجاز الذكي</b><span class="ax-local cpm-by">مدعوم من Microsoft 365 Copilot</span><button type="button" class="x" data-axx aria-label="إغلاق">×</button></div>${cpmTabs()}
     <div class="ax-ctx"><span>الشاشة: <b>${esc(c.title)}</b></span><span>السجل: <b>${esc(cpmTx() ? "معاملة " + (cpmTx().no || cpmTx().ref) : axCtxLine(c))}</b></span></div>
     ${CPM.pane === "status" ? cpmStatusHTML() : cpmChatHTML()}`;
-  const i = $("#cpm-q"); if (i) i.value = q; p.scrollTop = CPM.pane === "chat" && CPM.chat.length ? p.scrollHeight : 0; };
+  const i = $("#cpm-q"); if (i) i.value = q; p.scrollTop = CPM.pane === "chat" && CPM.chat.length ? p.scrollHeight : 0; }
 async function cpmOpen(){ await agtCfg(); await cpmFlag(); if (msReady() && !MS.app) { try { await msInit(); } catch (e) { logErr("add254:255", e); } } cpmPaint(); }
 
 document.addEventListener("click", ev => {

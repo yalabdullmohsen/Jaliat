@@ -12,7 +12,7 @@ const rd2Age = n => !n ? "ظهرت اليوم" : `مفتوحة ${arAgoDays(n)}`;
 const rd2Who = id => id && typeof whoName === "function" ? whoName(id) || "" : "";
 const rd2Day = iso => iso ? fmt(String(iso).slice(0, 10)) : "";
 /* التحميل: radar_sync (يكتب الحالة للمخوّل فقط)، وإن تعذّر يعود إلى radar_items كما في v220 */
-rdLoad = async function(){ if (RD.busy) return; RD.busy = true;
+async function rdLoad(){ if (RD.busy) return; RD.busy = true;
   let { data, error } = await rpcList("radar_sync", null, ["kind", "ref"]);
   if (error && !error.incomplete) ({ data, error } = await rpcList("radar_items", null, ["kind", "ref"]));
   const st = error ? null : await sb.rpc("radar_stats");
@@ -21,7 +21,7 @@ rdLoad = async function(){ if (RD.busy) return; RD.busy = true;
   if (error) return;
   RD2.all = (data || []).map(r => ({ st:"open", score:0, ...r })).sort((a, b) => (b.score || 0) - (a.score || 0) || rdRank(b) - rdRank(a) || String(a.due || "9").localeCompare(String(b.due || "9")));
   RD2.stats = st && !st.error ? (st.data || [])[0] || null : null;
-  RD.list = RD2.all.filter(r => r.st === "open"); };
+  RD.list = RD2.all.filter(r => r.st === "open"); }
 async function rd2Board(force){ if (RD2.board && !force) return; const { data, error } = await rpcList("booking_board", null, "id"); RD2.board = error ? [] : (data || []); }
 
 /* الإحاطة: الأهم بالترجيح (لا الأقدم) + مقياس «عولجت فعليًا» في رأسها */
@@ -72,7 +72,7 @@ function rd2BkPanel(){
     <ul class="rd2-bkl">${stale.map(row).join("") || `<li class="rd-none">لا حجوزات معلّقة مضى موعدها ✓</li>`}</ul>
     ${done.length ? `<details class="rd2-done"><summary>أُغلقت بقرار مراجعة (${done.length})</summary><ul class="rd2-bkl">${done.map(row).join("")}</ul></details>` : ""}</div>`; }
 
-vRadar = function(){ rdEnsure();
+function vRadar(){ rdEnsure();
   if (!RD.loaded) return `<div class="loading">جارٍ تحميل الرادار…</div>`;
   const pool = RD2.all.length || !RD.list.length ? RD2.all : RD.list;
   const inSt = r => RD2.st === "active" ? (r.st || "open") === "open" || slaKeepVisible(r) : RD2.st === "snoozed" ? r.st === "snoozed" : r.st === "closed";
@@ -101,7 +101,7 @@ vRadar = function(){ rdEnsure();
       <button type="button" class="btn btn-ghost" data-rdref>تحديث</button><span class="count">${L.length}</span></div>
     ${RD.err ? `<div class="check warn">${esc(RD.err)}</div>` : ""}
     <div class="rd2-body">${body || `<div class="panel rd-empty">لا حالات ${RD.fp || RD.fk ? "بهذه التصفية" : RD2.st === "active" ? "تحتاج تدخلًا" : RD2.st === "snoozed" ? "مؤجلة" : "مغلقة يدويًا"} ✓</div>`}</div>
-    ` + howBox("كيف تُرتَّب الحالات؟") + `<p>الترتيب بالترجيح لا بالأقدم: الأولوية، ثم الأثر الإداري (قرار المدير) والمالي، وقرب المهلة، والخطورة التشغيلية، وعمر الحالة، وتكرارها. تُصعَّد الحالة درجة إذا بقيت مفتوحة بعد مهلة نوعها (الجمعة والحجز القريب يوم، التصاريح والخطب 3 أيام، الطلبات 4، الموافقات والمهام 5، الحجوزات المنتهية أسبوع، المكافآت والبيانات الناقصة 14). ما يزول من مصدره يُغلق تلقائيًا «عولجت»، وما يعود بعد إغلاقه يُعلَّم «متكررة». التأجيل لغير الحرج بسبب إلزامي ومدة، والإغلاق اليدوي للمدير.</p></details>`; };
+    ` + howBox("كيف تُرتَّب الحالات؟") + `<p>الترتيب بالترجيح لا بالأقدم: الأولوية، ثم الأثر الإداري (قرار المدير) والمالي، وقرب المهلة، والخطورة التشغيلية، وعمر الحالة، وتكرارها. تُصعَّد الحالة درجة إذا بقيت مفتوحة بعد مهلة نوعها (الجمعة والحجز القريب يوم، التصاريح والخطب 3 أيام، الطلبات 4، الموافقات والمهام 5، الحجوزات المنتهية أسبوع، المكافآت والبيانات الناقصة 14). ما يزول من مصدره يُغلق تلقائيًا «عولجت»، وما يعود بعد إغلاقه يُعلَّم «متكررة». التأجيل لغير الحرج بسبب إلزامي ومدة، والإغلاق اليدوي للمدير.</p></details>`; }
 
 async function rd2Do(name, args, ok){ if (RD2.busy) return; RD2.busy = true; const { error } = await sb.rpc(name, args); RD2.busy = false;
   if (error) return toast(String(error.message || "تعذّر الحفظ").replace(/^.*?: /, ""));

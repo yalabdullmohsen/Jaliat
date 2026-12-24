@@ -43,11 +43,10 @@ hookOn("palAll", A0 => { const A = A0, E = S.E || [];
 
 /* 3) الترتيب: المطابقة التامة ثم بداية الكلمة ثم الجزئية، والمجموعة صاحبة أفضل نتيجة أولًا */
 const PAL_TIER = ["تطابق تام", "يبدأ بما كتبت", "يحتوي ما كتبت", "قريب مما كتبت"];
-var palScore;
 function lev1(a, b){ if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, e = 0; /* خطأ حرف واحد */
   while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++e > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
   return e + (a.length - i) + (b.length - j) <= 1; }
-palSearch = function(raw){
+function palSearch(raw){
   const pin = out => { if (PAL.direct) { const i = out.indexOf(PAL.direct); if (i > 0) { out.splice(i, 1); out.unshift(PAL.direct); } else if (i < 0) out.unshift(PAL.direct); } return out; };
   const q = sNorm(raw).replace(/^#/, ""), toks = sWords(q), dq = sDigits(raw), all = palAll();
   if (!toks.length) return pin(all.filter(x => x.g === "إجراءات" || x.g === "الصفحات"));
@@ -60,7 +59,7 @@ palSearch = function(raw){
   out.sort((a, b) => (best.get(b.g) - best.get(a.g)) || (b._sc - a._sc));
   PAL.direct = scored.length && scored[0].sc >= 900 && (scored.length === 1 || scored[1].sc < 900) ? scored[0].x : null;
   if (!out.length) PAL.dym = palDidYouMean(toks, all);
-  return pin(out); };
+  return pin(out); }
 /* 4) لا نتيجة: أقرب تطابق */
 function palDidYouMean(toks, all){ const k = toks.join(" "); let best = null, bd = 99;
   for (const x of all) { if (x.g === "إجراءات" || x.g === "الصفحات") continue; const t = sWords(x.t).join(" "); if (!t) continue;

@@ -121,7 +121,7 @@ async function dpBkXlsx(id){
 }
 
 /* توزيع الموظفين: لمدير الإدارة العامة فقط، ولا يُمنح «كل الإدارة» من الواجهة */
-dpPeople = function(){
+function dpPeople(){
   if (!canAssignDepts()) return "";
   const opts = DP.depts.filter(d => d.parent && d.parent !== "all").map(d => [d.code, d.name]);
   return `<details class="dp-people"><summary>${icon("i-users")} توزيع الموظفين على الأقسام</summary>
@@ -131,7 +131,7 @@ dpPeople = function(){
         ? `<span class="chip">${esc(p.dept === "all" ? "كل الإدارة" : dpName(p.dept))}</span>`
         : `<select class="f" data-dpuser="${p.id}">${opts.map(([c, n]) => `<option value="${esc(c)}"${(p.dept || DP_LEGACY) === c ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>`}</div>`; }).join("")}
     <p class="s">«كل الإدارة» يُمنح بقرار المالك مباشرة، ولا يغيّر أحد قسمه بنفسه.</p></details>`;
-};
+}
 
 /* لا قسم افتراضي: اختيار القسم */
 function pkgDeptPrompt(){
@@ -152,8 +152,7 @@ function pkgDeptBanner(){
   sw.querySelectorAll("button.on").forEach(b => { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); });
   if (!$("#pkg-need-n")) sw.insertAdjacentHTML("beforeend", `<p id="pkg-need-n" class="pkg-need-n">اختر القسم أولًا</p>`);
 }
-const _writeFail257 = writeFail;
-writeFail = function(err){ if (pkgDeptErr(err)) { pkgDeptPrompt(); return; } return _writeFail257(err); };
+function writeFail(err){ if (pkgDeptErr(err)) { pkgDeptPrompt(); return; } return writeFail0(err); }
 
 const _start257 = start;
 start = async function(session){ void pkgProbe(); await _start257(session); pkgDeptBanner(); };

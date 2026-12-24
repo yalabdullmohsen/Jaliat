@@ -54,7 +54,7 @@ function avPicks(){
   const L = S.mosques.filter(m => nkey(m.name + " " + (m.area || "") + " " + (m.gov || "")).includes(q.replace(/^مسجد\s*/, ""))).slice(0, 7);
   return L.length ? L.map(m => `<button type="button" class="avx-pick" data-avmos="${m.id}"><b>مسجد ${esc(m.name)}</b><span>${esc([m.area, m.gov].filter(Boolean).join(" · "))}</span></button>`).join("") : `<div class="avx-none">لا يوجد مسجد بهذا الاسم</div>`;
 }
-function vAvail(){
+function vAvail0(){
   const a = S.av, m = avM();
   const days = [["اليوم", TODAY], ["غدًا", addDays(TODAY, 1)], ["بعد غد", addDays(TODAY, 2)]];
   const custom = !days.some(([, d]) => d === a.date);

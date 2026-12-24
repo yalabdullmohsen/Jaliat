@@ -5,11 +5,10 @@
    3) زر التحديث في الشريط العلوي يحدّث الصفحة ويطلب مزامنة وثيقة معًا. ================= */
 
 /* 1 */
-const _prSend184 = prSend;
-prSend = async function(b){ await _prSend184(b); if (isTouchDev()) return;
+async function prSend(b){ await prSend0(b); if (isTouchDev()) return;
   const g = prGroups().find(x => x.b === b), btn = document.querySelector("[data-pball]"); if (!btn) return;
   btn.click(); const n = g?.ps?.length || 1;
-  if (g?.c?.phone) setTimeout(() => waOpen(g.c.phone, ""), Math.min(n * 1200 + 600, 9000)); };
+  if (g?.c?.phone) setTimeout(() => waOpen(g.c.phone, ""), Math.min(n * 1200 + 600, 9000)); }
 
 /* 2 */
 document.addEventListener("click", ev => { const a = ev.target.closest('.cph a[href^="whatsapp:"],.prs-cb a[href^="whatsapp:"],.prs-co a[href^="whatsapp:"]'); if (!a) return;

@@ -29,7 +29,7 @@ const { GOV_C, areaXY } = KWMAP; /* JL-PORTAL-CAL: نُقلت إلى brand/cal-c
 let LMAP = null;
 function vLmap(){ const comms = [...new Set(S.E.map(e => e.comm).filter(Boolean))].sort();
   return `<div class="toolbar"><select class="f" id="lm-c" style="max-width:320px"><option value="">كل الجاليات</option>${comms.map(c => `<option${S.f.lmc === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select><span class="s">مواقع تقريبية حسب المنطقة · ${Object.entries(GOV_C).map(([g, c]) => `<i class="lm-dot" style="background:${c}"></i>${g}`).join(" ")}</span></div><div id="lmap" class="lmap"></div><div id="lm-s" class="s" style="margin:8px 4px"></div>`; }
-function lmapDraw(){ const el = $("#lmap"); if (!el || !window.L) return; if (LMAP) { LMAP.remove(); LMAP = null; }
+function lmapDraw0(){ const el = $("#lmap"); if (!el || !window.L) return; if (LMAP) { LMAP.remove(); LMAP = null; }
   LMAP = L.map(el, { zoomControl:true, attributionControl:true }).setView([29.25, 47.95], 10);
   /* v258: أُوقف تحميل صور الخريطة الخارجية بقرار المالك (10/12/2026). v264: خريطة الكويت محلية متجهة (KWMAP.base في brand/cal-core.js، بيانات vendor/kuwait-map) بلا أي اتصال خارجي */
   KWMAP.base(LMAP); const items = [];

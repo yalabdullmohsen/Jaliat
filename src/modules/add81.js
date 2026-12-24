@@ -106,7 +106,6 @@ function dpRow(x){
     <span class="s">${esc(x.kind)}${d.ref ? ` · كتاب ${esc(d.ref)}` : ""}${d.party ? ` · ${esc(d.party)}` : ""}${d.owner ? ` · ${esc(whoName(d.owner))}` : ""}${d.due ? ` · <span class="${dpLate(x) ? "bad-t" : ""}">الموعد ${fmt(d.due)}</span>` : ""}</span></button>`;
 }
 /* توزيع الموظفين على الأقسام: للمدير ومالك النظام */
-var dpPeople;
 
 /* ---------- نافذة السجل ---------- */
 function dpDlg(html){

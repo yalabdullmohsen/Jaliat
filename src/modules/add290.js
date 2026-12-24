@@ -70,7 +70,7 @@ const IA_C = {
 };
 const IA_CS = Object.fromEntries(Object.entries(IA_C).map(([k, L]) => [k, L.map(iaNorm)]));
 /* أي مفاهيم في النص (عبارات كاملة أو كلمات بعد التطبيع أو الجذع) */
-function iaConcepts(text){ const t = " " + iaNorm(text) + " ", toks = iaToks(text), stems = new Set(toks.map(iaStem)), hit = {};
+function iaConcepts0(text){ const t = " " + iaNorm(text) + " ", toks = iaToks(text), stems = new Set(toks.map(iaStem)), hit = {};
   for (const [k, L] of Object.entries(IA_CS)) for (const w of L) {
     if (w.includes(" ") ? t.includes(" " + w + " ") : (toks.includes(w) || stems.has(iaStem(w)))) { hit[k] = (hit[k] || 0) + 1; break; } }
   return hit; }
@@ -446,8 +446,7 @@ function iaHelp(){ return { route:"help", title:"لم أجد إجابة مؤكد
 /* ======================= السجل المحلي (على الجهاز فقط، بلا بيانات حساسة) ======================= */
 const iaHKey = () => "ia-h:" + iaUid();
 function iaHist(){ const L = LS.get(iaHKey(), []) || [], lim = Date.now() - IA_KEEP_DAYS * 864e5; return (Array.isArray(L) ? L : []).filter(c => c && c.at > lim).slice(0, IA_MAX_CONV); }
-var iaHistSave;
-function iaNew(){ IA.msgs = []; IA.conv = "c" + Date.now().toString(36); IA.side = ""; iaPaint(); setTimeout(() => $("#ia-q")?.focus(), 30); }
+function iaNew0(){ IA.msgs = []; IA.conv = "c" + Date.now().toString(36); IA.side = ""; iaPaint(); setTimeout(() => $("#ia-q")?.focus(), 30); }
 async function iaLoadConv(id){ const c = iaHist().find(x => x.id === id); if (!c) return; IA.conv = id; IA.msgs = []; IA.side = ""; iaPaint();
   for (const m of c.qs) await iaAsk(m.q, true); }
 
@@ -462,11 +461,11 @@ function iaMount(){ if ($("#ia")) return;
   const top = $(".top"); if (top && !$("#ia-btn")) { const anchor = $("#finder") || $("#title");
     anchor?.insertAdjacentHTML("afterend", `<button type="button" class="ia-btn" id="ia-btn" aria-controls="ia" aria-expanded="false" title="مساعد إنجاز">${IA_LOGO}<span>مساعد إنجاز</span></button>`); }
   document.body.classList.add("ia-on"); }
-function iaToggle(on, q){ iaMount(); IA.open = on == null ? !IA.open : !!on; const p = $("#ia"), b = $("#ia-btn"); if (!p) return;
+function iaToggle0(on, q){ iaMount(); IA.open = on == null ? !IA.open : !!on; const p = $("#ia"), b = $("#ia-btn"); if (!p) return;
   p.hidden = !IA.open; b?.setAttribute("aria-expanded", IA.open ? "true" : "false"); document.body.classList.toggle("ia-open", IA.open); document.body.classList.toggle("ia-wide", IA.open && IA.wide);
   if (IA.open) { if (!IA.conv) IA.conv = "c" + Date.now().toString(36); if (IA.wqx === undefined) { IA.wqx = null; iaWqx().then(w => { if (w && IA.open && !IA.msgs.length && !IA.side) iaPaint(); }, e => logErr("ia:wqx", e)); } iaPaint(); iaVV(); if (q) iaAsk(q); else if (!iaMobile()) setTimeout(() => $("#ia-q")?.focus(), 40); }
   else { iaHistSave(); b?.focus(); } }
-function iaMsgHTML(m, i){
+function iaMsgHTML0(m, i){
   if (m.role === "u") return `<div class="ia-m ia-u"><p>${esc(m.text)}</p></div>`;
   if (m.role === "w") return `<div class="ia-m ia-a ia-wait" role="status"><span class="ia-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>جارٍ البحث في بيانات إنجاز…</span></div>`;
   if (m.role === "e") return `<div class="ia-m ia-a ia-err" role="alert"><b>تعذّرت الإجابة</b><p>${esc(m.text)}</p><button type="button" class="btn btn-ghost" data-iaretry="${i}">إعادة المحاولة</button></div>`;
@@ -497,8 +496,7 @@ function iaDraftHTML(d, i){
   if (d.kind === "message") return `<div class="ia-draft"><textarea class="f" id="ia-msg-${i}" rows="4">${esc(d.text || "")}</textarea><button type="button" class="btn btn-primary" data-iadraft="${i}">نسخ المسودة</button></div>`;
   return ""; }
 var iaWelcome;
-var iaHistHTML;
-function iaSetHTML(){ const cp = IA.cp, K = IA.kb;
+function iaSetHTML0(){ const cp = IA.cp, K = IA.kb;
   return `<div class="ia-panel"><div class="ia-ph"><b>إعدادات متقدمة</b></div>
     <dl class="ia-dl"><dt>Copilot</dt><dd>${esc(cp.set ? (cp.proj ? "مشروع «مساعد إنجاز» مضبوط" : "وكيل إنجاز مضبوط") : "غير مضبوط: يُفتح Copilot Chat العام")}</dd>
     <dt>نوع التكامل</dt><dd>انتقال وعودة (نسخ ولصق) بلا دمج مباشر، لأن Chat API يتطلب موافقة إدارية وترخيصًا إضافيًا.</dd>
@@ -531,7 +529,6 @@ function iaPaint(){ const box = $("#ia-in"); if (box) { const c = iaCtx(), keep 
     const w = $("#ia .ia-wait span:last-child"); if (w) w.textContent = "أحلل بياناتك…"; }
   ia4Chip(); if (!IA.msgs.length && !IA.side) { const b = $("#ia-body"); if (b) b.scrollTop = 0; } if (IA4.st === "ready") IA.msgs.forEach((m, i) => { if (m.ans?.ai && !m.ans.ai.done && !m.ans.ai.run) ia4Run(i); }); }
 function iaGrow(){ const t = $("#ia-q"); if (!t) return; t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 140) + "px"; }
-var iaAsk;
 /* تدقيق مختصر: نوع المسار والنية فقط، بلا نص السؤال (دالة B11 إن طُبّقت، وإلا عدّاد محلي) */
 function iaAudit(a){ if (!a) return; const k = { route:a.route, intent:a.intent || a.title?.slice(0, 40) || "" };
   if (IA.b11 && IA.b11.audit) sb.rpc("assistant_log", { p_route:k.route, p_intent:k.intent }).then(r => { if (r.error) logErr("ia:audit", r.error); }, e => logErr("ia:audit", e));

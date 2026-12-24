@@ -7,7 +7,7 @@ const nTier = n => n.tier || (NT_URGENT.includes(n.kind) ? "urgent" : NT_INFO.in
 S.ntfLive = null; S.ntfCount = null; /* ntfLive: هل عمود الأرشفة موجود في القاعدة؛ ntfCount: عدد ما يحتاج إجراءً غير المقروء في القاعدة كلها لا آخر 80 */
 
 /* التحميل: غير المؤرشف فقط، والعدّ من الخادم */
-loadNtf = async function(){
+async function loadNtf(){
   const uid=S.me?.id;if(!uid)return;
   let q = await sb.from("notifications").select("*").eq("user_id", uid).is("archived_at", null).order("created_at", { ascending:false }).limit(150);
   if(S.me?.id!==uid)return;
@@ -16,7 +16,7 @@ loadNtf = async function(){
   if(S.me?.id!==uid)return;
   if (q.error) return console.warn("loadNtf", q.error);
   S.ntf = q.data || []; await ntfCountLoad();
-};
+}
 async function ntfCountLoad(){
   const uid=S.me?.id;if(!uid)return;
   let q = sb.from("notifications").select("id", { count:"exact", head:true }).eq("user_id", uid).is("read_at", null).not("kind", "in", `(${NT_INFO.join(",")})`);
@@ -26,7 +26,7 @@ async function ntfCountLoad(){
 }
 const ntfLocal = (visible=true) => S.ntf.filter(x => !x.read_at && nTier(x) !== "info" && (!visible || ntVisible(x))).length;
 const ntfUnread = () => (S.ntfCount || 0) + ntfLocal() + rq340Notices().filter(n=>n.unread).length;
-bellRefresh = function(){ const b = $("#bell"); if (!b) return; const n = ntfUnread(); const bn = b.querySelector(".bn"); bn.textContent = n > 99 ? "99+" : n || ""; bn.hidden = !n; b.classList.toggle("off", !S.push.on && S.push.sup); };
+function bellRefresh(){ const b = $("#bell"); if (!b) return; const n = ntfUnread(); const bn = b.querySelector(".bn"); bn.textContent = n > 99 ? "99+" : n || ""; bn.hidden = !n; b.classList.toggle("off", !S.push.on && S.push.sup); }
 
 /* تعليم الكل مقروءًا: كل غير المقروء في القاعدة لا المحمّل فقط */
 async function ntfReadAll(){ const now = new Date().toISOString(); S.ntf.forEach(x => { if (!x.read_at) x.read_at = now; }); S.ntfCount = 0; rq340NoticeRead(rq340Tasks()); bellRefresh();

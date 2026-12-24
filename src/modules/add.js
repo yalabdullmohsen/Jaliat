@@ -30,7 +30,7 @@ document.addEventListener("visibilitychange", async () => {
   if (S.ready && away > 120000) { try { await loadAll(); live(); schedule(); loadAudit(); loadProfiles(); joinPresence(); } catch(e) { console.error(e); } }
 });
 const TBL_AR = { acts:"نشاطًا", khatibs:"بيانات خطيب", notes:"ملاحظة", refs:"سجلًا" };
-function onRemote(t, p){
+function onRemote0(t, p){
   if (!S.ready || p.eventType === "DELETE") return;
   const row = p.new || {}; const by = row.updated_by;
   if (!by || by === S.me?.id) return;
@@ -229,8 +229,7 @@ function docSmart(){
   if (ty && ty !== S.form.type) fillAct({ type:ty });
 }
 function saveDraft(){ if (S.form?.kind === "act" && !S.form.id && S.canWrite) { try { LS.set("draft", { at:Date.now(), v:{ ...readAct(), type:S.form.type } }); } catch (e) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } } }
-const _liveCheck = liveCheck;
-liveCheck = function(){ _liveCheck(); altSuggest(); };
+function liveCheck(){ liveCheck0(); altSuggest(); }
 function altSuggest(){
   const box = $("#f-alt"); if (!box || !S.form || S.form.kind !== "act") return;
   let draft; try { draft = readAct(); } catch(e) { return; }
@@ -275,7 +274,6 @@ function subseq(n, t){ /* letters of t in order inside one word-span of n, allow
   for (let s0 = n.indexOf(t[0]); s0 >= 0; s0 = n.indexOf(t[0], s0 + 1)) { let j = 1, k = s0 + 1; while (j < t.length && k < n.length && k - s0 <= t.length + 2) { if (n[k] === t[j]) j++; k++; } if (j === t.length) return 0.5; }
   return 0;
 }
-var palSearch;
 function openPal(){ return hookPipe("openPal", openPal0); }
 function openPal0(){
   if (!S.me || PAL.open) return;
@@ -290,7 +288,6 @@ function openPal0(){
   palRender(""); inp.focus();
 }
 function closePal(){ if (!PAL.open) return; PAL.open = false; PAL.el?.remove(); PAL.el = null; }
-var palRender;
 function palMove(d){
   const n = PAL.items.length; if (!n) return;
   PAL.sel = (PAL.sel + d + n) % n;

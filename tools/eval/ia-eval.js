@@ -8,7 +8,7 @@ const MOD = path.join(__dirname, "..", "..", "src", "modules");
 const a290 = fs.readFileSync(path.join(MOD, "add290.js"), "utf8"), a323 = fs.readFileSync(path.join(MOD, "add323.js"), "utf8");
 const P1 = a290.slice(a290.indexOf("/*IA-PURE*/"), a290.indexOf("/*IA-PURE-END*/")), P2 = a323.slice(a323.indexOf("/*IA2-PURE*/"), a323.indexOf("/*IA2-PURE-END*/"));
 const BLK = a290.match(/const IA_BLOCKED = (\/.*\/);/)[1];
-const M = new Function(P1 + P2 + `; const IA_BLOCKED = ${BLK}; return { iaRoute, iaNorm, ia2Decide, ia2MainOp, ia2Split, ia2Toks, IA_BLOCKED };`)();
+const M = new Function(P1 + P2 + `; const iaConcepts = iaConcepts0, IA_BLOCKED = ${BLK}; return { iaRoute, iaNorm, ia2Decide, ia2MainOp, ia2Split, ia2Toks, IA_BLOCKED };`)();
 const TODAY = "2026-12-12";
 const NAMES = { comms:["الهندية","الفلبينية","البنغالية","السريلانكية","الإندونيسية","الباكستانية"], mosques:["النور","عبدالله المبارك","الدولة الكبير"], people:["فايز","يوسف","إبراهيم","إسراء","عبدالكريم"] };
 /* مولّد عشوائي ببذرة ثابتة */

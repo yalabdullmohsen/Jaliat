@@ -198,7 +198,7 @@ hookOn("khForm", (_r, id) => { if (S.form?.kind !== "kh") return;
   const k2 = id && S.khatibs.get(id); if (!k2 || S.form?.kind !== "kh" || !p3Fri()) return;
   const b2 = [["pri", k2.pri, "الخطيب الأساسي"], ["bak", khOptionalBackup204(k2.bak), "الخطيب الاحتياط"]].filter(([, n]) => String(n || "").trim()).map(([role, n, l]) => p3Btn("kh", id + ":" + role, `الملف الشامل: ${n} (${l})`)).join("");
   const m2 = p3Mos(k2.mosque); if (b2 || m2) $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<div class="p3-entry p3-dr">${b2}${m2 ? p3Btn("mos", m2.id, "الملف الشامل للمسجد") : ""}</div>`); }, "add204:khForm");
-saveKh=async function(){
+async function saveKh(){
   const f=S.form, e=x=>$("#k-"+x), v=x=>(e(x)?.value || "").trim(); if(f?.kind!=="kh" || !e("mosque")) return;
   const k=f.id ? S.khatibs.get(f.id) : {}; if(!k) return;
   const comm=v("comm"), body={...k,n:k.n || Math.max(0,...[...S.khatibs.values()].map(x=>x.n || 0))+1,
@@ -208,7 +208,7 @@ saveKh=async function(){
     ["pid","pri","الأساسي",e("pid"),$("#kb-pi"),$("#kb-pb")],
     ["bid","bak","الاحتياط",e("bid"),$("#kb-bi"),$("#kb-bb")]
   ],$("#drawer [data-save]"));
-};
+}
 
 /* ================= v204ح (طلب يوسف 08/12/2026): «لم يظهر الحذف في قائمة المساجد… يظهر بسهولة لكن يحتاج تأكيد، لأن فيه خطيبين مع بعض».
    زر حذف في كل صف من جدول خطباء الجاليات (لمن له الحذف: المدراء وصلاحية kh_delete) يفتح نافذة تأكيد صغيرة فيها ثلاثة خيارات:

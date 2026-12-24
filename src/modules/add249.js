@@ -50,11 +50,9 @@ async function rpcList(fn, args, key){
 const rpcErr = (e, msg) => e && e.incomplete ? RPC_INCOMPLETE : msg;
 
 /* ---------- الإخفاء في المساعد المحلي (add234) ---------- */
-if (typeof axOutHTML === "function") { const _axOut249 = axOutHTML;
-  axOutHTML = function(o){ return _axOut249(o && { ...o, t:maskPII(o.t), body:(o.body || []).map(maskPII), draft:o.draft != null ? maskPII(o.draft) : o.draft }); }; }
+function axOutHTML(o){ return axOutHTML0(o && { ...o, t:maskPII(o.t), body:(o.body || []).map(maskPII), draft:o.draft != null ? maskPII(o.draft) : o.draft }); }
 /* ---------- الملف الشامل (add232): نصوص الخط الزمني ---------- */
-if (typeof p3Line === "function") { const _p3Line249 = p3Line;
-  p3Line = function(x){ return _p3Line249(x && { ...x, t:maskPII(x.t), s:x.s ? maskPII(x.s) : x.s }); }; }
+function p3Line(x){ return p3Line0(x && { ...x, t:maskPII(x.t), s:x.s ? maskPII(x.s) : x.s }); }
 /* مركز المعاملات (add221): txTx نفسها تمر بـ maskPII، والجهة والخطوة التالية تُعرضان عبرها (رقم الكتاب لا يُمس) */
 
 /* ---------- غرفة التحكم (M6 جزئي): النسخة الخارجية واختبار الاسترجاع من private.backup_heartbeat عبر control_room() — قراءة فقط ---------- */

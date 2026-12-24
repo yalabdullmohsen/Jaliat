@@ -41,7 +41,6 @@ window.addEventListener("hashchange", () => { const h = location.hash.slice(1); 
 navigator.serviceWorker?.addEventListener("message", e => { if (e.data?.type === "open") openLink(e.data.link); });
 
 /* ---------- notifications data ---------- */
-var loadNtf;
 async function loadPrefs(){ const { data } = await sb.from("notif_prefs").select("*").eq("user_id", S.me.id).maybeSingle(); S.prefs = data || { off:[] }; const c = no351Clean(S.prefs?.nav);
   if (JSON.stringify(c) !== JSON.stringify(NO351.cfg)) { no351Set(c); no351Apply(); } if (c) LS.set(no351Key(), c); else { try { localStorage.removeItem(no351Key()); } catch (_) { /* بلا تخزين محلي */ } } }
 let ntfCh = null;
@@ -70,7 +69,7 @@ async function pushSync(ask){
     S.push.on = !error; return S.push.on;
   } catch (e) { console.warn("push", e); S.push.on = false; return false; }
 }
-devNotify = function(){}; dailyDigest = function(){}; /* the server sends these now, per person */
+function devNotify(){} function dailyDigest(){} /* the server sends these now, per person */
 
 /* ---------- bell: personal notifications + live summary ---------- */
 

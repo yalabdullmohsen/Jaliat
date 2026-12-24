@@ -79,7 +79,7 @@ test("v263: بطاقة «أشهر تحتاج مراجعة»: للمدير فقط
 
 test("الربط: الزر يُستبدل في vRewards، وrhApprove نفسها محروسة، والشهر من TODAY (يوم الكويت)", () => {
   assert.match(M, /_vRewards262\(\)\.replace\(\/<button class="btn btn-ok" type="button" data-rhapprove>\[\^<\]\*<\\\/button>\/,\s*\(\)=>aprBtn\(aprNow\(\)\)\)/);
-  assert.match(M, /rhApprove = async function\(\)\{[\s\S]*if\(aprNow\(\)!=="approve"\)return toast/);
+  assert.match(M, /async function rhApprove\(\)\{[\s\S]*if\(aprNow\(\)!=="approve"\)return toast/);
   assert.match(M, /today:TODAY/);
   assert.match(M, /const aprMgr = \(\) => !!S\.admin && !\(typeof needsDeptChoice === "function" && needsDeptChoice\(\)\);/);
   assert.doesNotMatch(M, /rpc\("reward_approve_capacity"\)/, "لا نداء مرفوض: reward_can_approve مباشرة");

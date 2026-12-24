@@ -106,6 +106,5 @@ async function xpExport(kind, ym, label, scope, orig){
   if (!(await xpLogDraft(scope))) return;
   if (kind === "rh") await loadXLSX(); else if (!window.XLSX?.__styled) { try { await loadScript(XLSX_STYLE); window.XLSX.__styled = true; } catch (e) { logErr("add253", e); return toast("تعذّر تحميل مكتبة الإكسل، أعد المحاولة"); } }
   await xpWrap(orig); toast("صُدّرت مسودة موسومة «غير معتمدة» وسُجّل السبب باسمك"); }
-const _rhXls253 = rhXls;
-rhXls = function(){ return xpExport("rh", RH.m, "كشوف البنوك المعتمدة", "rh", _rhXls253); };
+function rhXls(){ return xpExport("rh", RH.m, "كشوف البنوك المعتمدة", "rh", rhXls0); }
 function srXls(){ if (SR.amtHidden) return toast("تصدير كشف المكافآت بالمبالغ لمدير القسم أو لمن مُنح صلاحية الاطلاع على المبالغ"); const [y, m] = srMonth(); return xpExport("sr", ymOf(y, m), "كشف المكافآت", "sr", srXlsBase); };

@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path");
 const src = fs.readFileSync(path.join(__dirname, "../../src/modules/add290.js"), "utf8");
 const pure = src.slice(src.indexOf("/*IA-PURE*/"), src.indexOf("/*IA-PURE-END*/"));
-const M = new Function(pure + "; return { iaNorm, iaStem, iaRoute, iaMonths, iaMonRange, iaRedact, iaRenew, iaConflicts, iaDist, iaKhRank, iaMonthStats, iaCompare, iaMissing, iaCSV, iaKbSections, iaKbSearch, iaSnippet, IA_INTENTS };")();
+const M = new Function(pure + "; const iaConcepts = iaConcepts0; return { iaNorm, iaStem, iaRoute, iaMonths, iaMonRange, iaRedact, iaRenew, iaConflicts, iaDist, iaKhRank, iaMonthStats, iaCompare, iaMissing, iaCSV, iaKbSections, iaKbSearch, iaSnippet, IA_INTENTS };")();
 const T0 = "2026-12-10";
 const R = q => M.iaRoute(q, { today:T0 });
 

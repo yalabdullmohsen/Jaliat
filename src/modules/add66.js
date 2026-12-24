@@ -44,7 +44,7 @@ function rtCard0(kind, x){ const K = RT_KINDS[kind], key = rtKey(kind, x), s = r
     .replace(/<summary>معاينة الرسالة<\/summary>/, () => { const k = kind === "update" ? rtKey(kind, x) : x.d.no; return `<summary>معاينة الرسالة ونسخها</summary><button type="button" class="btn btn-ghost" data-rtcopy="${esc(kind)}|${esc(k)}|0">نسخ نص الرسالة</button>`; });
   return h;
 }
-vRenew = function(){ return hookPipe("vRenew", vRenew0); };
+function vRenew(){ return hookPipe("vRenew", vRenew0); }
 const vRenew0 = function(){ const tab = RT_KINDS[S.rtTab] ? S.rtTab : "soon", K = RT_KINDS[tab], all = { soon:rtItems("soon"), expired:rtItems("expired"), update:rtItems("update") }, L = [...all[tab]].sort((a, b) => (rtSent(tab, rtKey(tab, a)) ? 1 : 0) - (rtSent(tab, rtKey(tab, b)) ? 1 : 0));
   const todo = L.filter(x => !rtSent(tab, rtKey(tab, x))).length;
   return `<div class="rt"><div class="rt-tabs">${Object.entries(RT_KINDS).map(([k, v]) => { const n = all[k].filter(x => !rtSent(k, rtKey(k, x))).length; return `<button type="button" class="rt-tab ${v.cls}${k === tab ? " on" : ""}" data-rttab="${k}"><b>${n}</b><span>${v.tab}</span><small>${n ? "لم يُرسل لها" : "الكل أُرسل ✓"}</small></button>`; }).join("")}</div>
@@ -52,7 +52,7 @@ const vRenew0 = function(){ const tab = RT_KINDS[S.rtTab] ? S.rtTab : "soon", K 
     <div class="rt-sum"><span>${arCount(L.length, tab === "update" ? "جالية" : "موافقة", { num:v => `<b>${v}</b>` })}</span><span><b>${todo}</b> باقي عليها إرسال</span></div>
     ${L.map(x => rtCard(tab, x)).join("") || `<div class="rn-empty"><b>${tab === "soon" ? `لا توجد موافقات تنتهي خلال ${arCount(S.renewDays, "يوم", { acc:1 })}` : tab === "expired" ? "لا توجد موافقات منتهية تحتاج متابعة" : "لا توجد أنشطة مسجلة"} ✓</b></div>`}</div>`; };
 /* زر الإرسال يفتح الواتساب فقط؛ التسجيل «أُرسل» بزر «تم إرسال التذكير» بعد أن يرسل الموظف فعلًا */
-async function rtSend(spec, copyOnly, markOnly){ const [kind, key, i] = spec.split("|"), x = rtItems(kind).find(y => rtKey(kind, y) === key); if (!x) return; const c = x.coords[+i], msg = rtMsg(kind, x, c);
+async function rtSend0(spec, copyOnly, markOnly){ const [kind, key, i] = spec.split("|"), x = rtItems(kind).find(y => rtKey(kind, y) === key); if (!x) return; const c = x.coords[+i], msg = rtMsg(kind, x, c);
   if (copyOnly) { const ok = await cpCopy(msg); return toast(ok ? "نُسخت الرسالة" : "تعذّر النسخ"); }
   if (!markOnly) return waOpen(c?.phone || "", msg);
   if (rtSent(kind, key)) return;

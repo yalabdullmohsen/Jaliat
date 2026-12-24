@@ -95,7 +95,7 @@ function bkRead(){
   return { hall:v("bk-hall"), day:v("bk-day"), t_from:v("bk-from"), t_to:v("bk-to"), status:v("bk-st") || "مؤكد",
     data:{ title:v("bk-title"), type:v("bk-type"), comm:v("bk-comm"), org:v("bk-org"), count:v("bk-cnt"), coord:v("bk-coord"), phone:v("bk-phone"), notes:v("bk-notes"), equip:[...document.querySelectorAll(".bk-eq input:checked")].map(x => x.value) } };
 }
-function bkAvail(){
+function bkAvail0(){
   const box = $("#bk-av"); if (!box) return; const f = bkRead();
   const old = S.bks.find(b => b.id === S.form?.id), blocked = bkPausedChange(f,old), save = document.querySelector("[data-bksave]");
   if (save) save.disabled = blocked;

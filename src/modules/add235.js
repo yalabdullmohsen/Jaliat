@@ -117,7 +117,7 @@ function sxPrep(x){
   return { t:sNorm(x.t), tw, tj:tw.join(" "), all, hay:" " + all.join(" ") + " ", core:tw.filter(w => !/^(مسجد|جامع|شيخ|تصريح|موافقه|نشاط)$/.test(w)).join(" "),
     idn:(x.ids || []).filter(Boolean).map(v => [sNorm(v), sDigits(v)]) };
 }
-palScore = function(x, q, toks, dq){
+function palScore(x, q, toks, dq){
   const n = x._n || (x._n = sxPrep(x)), tj = toks.join(" ");
   if (n.idn.some(([a, d]) => a === q || (dq.length >= 4 && d === dq && /^[\d\s+-]+$/.test(q)))) return [1000, 0];
   if (x.n !== undefined && String(x.n) === q) return [900, 0];
@@ -126,9 +126,9 @@ palScore = function(x, q, toks, dq){
   if (toks.every(k => n.hay.includes(k))) return [100, 2];
   const fz = toks.every(k => k.length >= 3 && (subseq(n.hay, k) || n.all.some(w => w.length >= 3 && lev1(w, k))));
   return fz ? [20, 3] : [0, -1];
-};
+}
 /* العرض: نسخة add97 نفسها مع إبراز المطابقة */
-palRender = function(q){
+function palRender(q){
   clearTimeout(palT); const L = $("#pal-l"); if (!L) return;
   const draw = () => {
     PAL.dym = null; PAL.direct = null; PAL.items = palSearch(q); PAL.sel = 0; PAL.q = q;
@@ -144,7 +144,7 @@ palRender = function(q){
     L.innerHTML = h; };
   if (!String(q || "").trim()) return draw();
   palT = setTimeout(draw, 90);
-};
+}
 /* فتح اللوحة يعيد بناء الفهرس مرة (تحديثات في المكان نفسه كتعديل منسق) */
 const _openPal235 = openPal;
 openPal = function(){ SX.sig = ""; return _openPal235.apply(this, arguments); };

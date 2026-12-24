@@ -24,7 +24,7 @@ function ac350Body(ro){
     <div class="toolbar">${ro ? "" : `<button class="btn btn-primary" data-new="user"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة مستخدم</button>`}<span class="count">${arCount(rows.length, "مستخدم")}</span></div>
     <div class="ac350-g">${rows.map(card).join("") || `<div class="empty">لا توجد حسابات.</div>`}</div>`;
 }
-vUsers = function(){ return (typeof arPanel === "function" ? arPanel() : "") + ac350Body(false); };
+function vUsers(){ return (typeof arPanel === "function" ? arPanel() : "") + ac350Body(false); }
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-acs]"); if (!t) return; S.f.acs = t.dataset.acs; render(); });
 /* صفحة «الحسابات» للمراقبة (اطلاع فقط) */
 TITLES.accts = "الحسابات";

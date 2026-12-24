@@ -38,21 +38,21 @@ function askSnapshot(){ const parts = [];
   return parts.filter(Boolean).join("\n"); }
 function askGuide(){ try { return [...document.querySelectorAll("#nav button[data-nav]")].map(b => `- ${b.textContent.trim()} (${b.dataset.nav})`).filter((x, i, a) => a.indexOf(x) === i).join("\n"); } catch (e) { return ""; } }
 const askBubble = m => `<div class="ask-m ask-${m.r}">${m.r === "a" ? `<span class="ask-who">${ei("spark")}المساعد</span>` : ""}<div class="ask-t">${esc(m.t)}</div></div>`;
-qaBox = function(){ const L = S.askLog;
+function qaBox(){ const L = S.askLog;
   return `<div class="panel ai-card ask-card"><div class="panel-b"><div class="ai-h"><b>${ei("spark")}اسأل المساعد</b>${L.length ? `<button type="button" class="btn btn-ghost" data-askclear>محادثة جديدة</button>` : ""}</div>
   <div class="ask-log" id="ask-log">${L.length ? L.map(askBubble).join("") : `<div class="s ask-hint">اسأل عن أي شيء: البيانات (كم نشاطًا للجالية الفلبينية في حولي؟ من خطيب مسجد كذا؟ أي موافقات تنتهي هذا الشهر؟)، أو طريقة استعمال النظام، أو اطلب صياغة رسالة أو ترجمة.</div>`}</div>
   <div class="ai-qa ask-in"><textarea class="f" id="ai-q" rows="1" placeholder="اكتب سؤالك…"></textarea><button type="button" class="btn btn-primary ai-btn" data-aiqa>اسأل</button></div>
-  <div class="ai-host" id="ai-qa-out"></div><span class="ai-note">الجواب من بيانات المنصة التي تراها بصلاحياتك، راجعه قبل الاعتماد.</span></div></div>`; };
+  <div class="ai-host" id="ai-qa-out"></div><span class="ai-note">الجواب من بيانات المنصة التي تراها بصلاحياتك، راجعه قبل الاعتماد.</span></div></div>`; }
 function askPaint(){ const box = $("#ask-log"); if (!box) return; box.innerHTML = S.askLog.map(askBubble).join("") + (S.askBusy ? `<div class="ask-m ask-a ask-wait"><span class="ask-who">${ei("spark")}المساعد</span><div class="ask-t">يفكّر…</div></div>` : "");
   box.scrollTop = box.scrollHeight; const hd = document.querySelector(".ask-card .ai-h"); if (hd && S.askLog.length && !hd.querySelector("[data-askclear]")) hd.insertAdjacentHTML("beforeend", `<button type="button" class="btn btn-ghost" data-askclear>محادثة جديدة</button>`); }
-qaAsk = async function(btn){ const inp = $("#ai-q"), q = (inp?.value || "").trim(); if (!q) { inp?.focus(); return toast("اكتب سؤالك أولًا"); } if (S.askBusy) return;   /* v252: لا زر صامت عند خانة فارغة */
+async function qaAsk(btn){ const inp = $("#ai-q"), q = (inp?.value || "").trim(); if (!q) { inp?.focus(); return toast("اكتب سؤالك أولًا"); } if (S.askBusy) return;   /* v252: لا زر صامت عند خانة فارغة */
   const history = S.askLog.slice(-10); S.askLog.push({ r:"u", t:q }); inp.value = ""; S.askBusy = true; aiBusy(btn, true); askPaint();
   let r; try { r = await aiCall("ask", { q, history, view:TITLES[S.view] || S.view, guide:askGuide(), data:askSnapshot(),
       me:{ name:S.me?.name || "", title:S.me?.title || "", role:typeof roleName === "function" ? roleName() : "", today:TODAY, weekday:ASK_DAYS[new Date(TODAY + "T12:00:00").getDay()] } }); }
   catch (e) { r = { ok:false, msg:AI_QUIET }; }
   S.askBusy = false; aiBusy($("[data-aiqa]"), false);
   const t = r?.ok ? (typeof r.out === "string" ? r.out : r.out?.text || JSON.stringify(r.out)) : (r?.msg || AI_QUIET);
-  S.askLog.push({ r:"a", t:String(t).replace(/\*\*/g, "").trim() }); if (S.askLog.length > 40) S.askLog = S.askLog.slice(-40); askPaint(); $("#ai-q")?.focus(); };
+  S.askLog.push({ r:"a", t:String(t).replace(/\*\*/g, "").trim() }); if (S.askLog.length > 40) S.askLog = S.askLog.slice(-40); askPaint(); $("#ai-q")?.focus(); }
 document.addEventListener("click", ev => { if (!ev.target.closest("[data-askclear]")) return; S.askLog = []; askPaint(); ev.target.closest("[data-askclear]").remove();
   const box = $("#ask-log"); if (box) box.innerHTML = `<div class="s ask-hint">محادثة جديدة. اسأل عن أي شيء.</div>`; });
 /* Enter يرسل، وShift+Enter سطر جديد (add124 يلتقط Enter أيضًا؛ هنا نوقفه للسطر الجديد فقط) */

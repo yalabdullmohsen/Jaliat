@@ -8,7 +8,7 @@ const js = rd("src/modules/add251.js"), css = rd("src/modules/add251.css"), port
 
 test("أغلفة فقط، بلا شبكة ولا <style> حرفي ولا حذف عناصر الواجهة", () => {
   for (const f of ["wsActions", "wsDates", "wsDept"]) assert.match(js, new RegExp(`hookOn\\("${f}"`), f);
-  assert.match(js, /homeMore = function\(\)\{ try \{ home251\(\); \}/, "استدعاءات add243 تذهب للترتيب الجديد");
+  assert.match(js, /function homeMore\(\)\{ try \{ home251\(\); \}/, "استدعاءات add243 تذهب للترتيب الجديد");
   assert.doesNotMatch(js, /<style/i);
   assert.doesNotMatch(js, /sb\.(from|rpc)\(|sbAll\(|rpcAll\(|fetch\(/);
   assert.doesNotMatch(js, /\.remove\(\)/, "المكرر يُخفى ويُحفظ ولا يُحذف");

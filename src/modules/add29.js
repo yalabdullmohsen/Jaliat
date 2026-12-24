@@ -11,7 +11,6 @@ const fixActs = () => S.E.filter(e => !["ملغى", "مكتمل"].includes(e.sta
 const fixComms = () => commNames.filter(c => !S.coords.some(k => k.comm === c && k.phone && k.status !== "سابق"));
 const fixCoords = () => S.coords.map((c, i) => ({ c, i })).filter(x => x.c.status !== "سابق" && !x.c.phone);
 let fixCount = () => fixActs().filter(x => x.miss.some(m => m !== "المحاضر")).length + fixComms().length + fixCoords().length;
-var vFix;
 
 /* ---------- 4) renewal letter (Watheqa format) from «تذكير التجديد» ---------- */
 const _letterData29 = letterData;

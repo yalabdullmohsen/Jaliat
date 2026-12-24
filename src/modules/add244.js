@@ -178,8 +178,7 @@ hookOn("afterRender:chain", function(v){ if (["myinbox", "oblig", "txc"].include
     rdLoad().then(() => { AK.at = 0; if (S.view === v && $("#drawer").hidden) { if (v === "txc") txPaint(); else render(); } }).catch(e => (logErr("add244", e))); }, "add244:ar1");
 
 /* ---------- المساعد المحلي: الحالة الموحدة + procState ---------- */
-const _axNext244 = axNext;
-axNext = function(c){ const o = _axNext244.apply(this, arguments); let L = [], src = [];
+function axNext(c){ const o = axNext0.apply(this, arguments); let L = [], src = [];
   try {
     const M = alertIndex(true), all = [...M.entries()], open = all.filter(([, e]) => !akMutedSt(e.radar) && [...e.src].some(s => s !== "tx")), muted = all.filter(([, e]) => akMutedSt(e.radar)).length;
     const cnt = s => open.filter(([, e]) => e.src.has(s)).length, multi = open.filter(([, e]) => [...e.src].filter(s => s !== "tx").length > 1).length;
@@ -199,6 +198,6 @@ axNext = function(c){ const o = _axNext244.apply(this, arguments); let L = [], s
   } catch (e) { L = []; }
   if (!L.length) return o;
   const body = (o.body || []).filter(x => !/^لا شيء عاجل|^لا إجراء تقترحه/.test(x));
-  return { ...o, body:[...L, ...body], src:[...src, ...(o.src || [])] }; };
+  return { ...o, body:[...L, ...body], src:[...src, ...(o.src || [])] }; }
 
 Object.assign(window, { alertKey, alertState, alertIndex });

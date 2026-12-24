@@ -78,8 +78,7 @@ function agpCited(t){ const m = String(t || "").match(/0[0-8]-[\u0600-\u06FF-]+/
 /*AGP-PURE-END*/
 
 AGT_HOSTS.push(AGP_HOST);
-const _agtParse263 = agtParse;
-agtParse = function(raw){ return agpKind(_agtParse263(raw)); };
+function agtParse(raw){ return agpKind(agtParse0(raw)); }
 const agpIsProj = () => { const p = agtParse(AGT.cfg?.url); return !!(p && p.ok && p.kind === "project"); };
 const _agkBuild263 = agkBuild;
 agkBuild = function(src, o){ return agpWithRules(_agkBuild263(src, o), src && src.at); };
@@ -88,8 +87,7 @@ agkBuild = function(src, o){ return agpWithRules(_agkBuild263(src, o), src && sr
 
 /* نقل الرد بعد المراجعة البشرية */
 /* بعد الفتح يظهر مربع نقل الرد فورًا (agtGo الأصلية لا تعيد الرسم إلا عند تعذّر النسخ) */
-const _agtGo263 = agtGo;
-agtGo = function(i){ _agtGo263(i); setTimeout(() => { try { cpmPaint(); } catch (e) { logErr("add263", e); } }, 0); };
+function agtGo(i){ agtGo0(i); setTimeout(() => { try { cpmPaint(); } catch (e) { logErr("add263", e); } }, 0); }
 document.addEventListener("click", async ev => { const b = ev.target.closest?.("[data-agppaste]"); if (!b) return; ev.preventDefault();
   let t = ""; try { t = await navigator.clipboard.readText(); } catch (_) { return toast("لم يُسمح بقراءة الحافظة؛ الصق يدويًا (Ctrl+V أو ⌘V)"); }
   const el = $("#agp-r-" + b.dataset.agppaste); if (el && t) { el.value = t.slice(0, 20000); const k = $("#agp-k-" + b.dataset.agppaste); if (k && !k.value) k.value = agpGuessKind(t); el.focus(); } else toast("الحافظة فارغة"); }, true);

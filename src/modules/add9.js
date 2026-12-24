@@ -276,7 +276,6 @@ function vRewards0(){
     return `<tr><td class="n">${i + 1}</td><td class="nm">${esc(k.mosque)}<span class="s">${esc([k.area, k.gov].filter(Boolean).join(" · "))}</span></td><td>${esc(k.pri || "—")}</td><td>${esc(k.bak || "—")}</td>${cells}<td class="c num"><b>${n}</b>${!SR.amtHidden && n ? `<span class="s">${kd(n * SR_KWD)}</span>` : ""}</td></tr>`; }).join("")}
   </tbody></table></div></div>`;
 }
-var srSheetHTML;
 async function srSet(key, who, other){
   const [fri, kh] = key.split("|"); const k = S.khatibs.get(kh) || {};
   if (!who) { const r = SR.rows.get(key); if (!r) return; return scClearOne(key,r); }
@@ -312,7 +311,6 @@ function srAutoRows(){ const [y, m] = srMonth(), FR = new Set(fridays(y, m)), id
   const L = [...SR.rows.values()].filter(r => FR.has(r.fri) && ids.has(r.kh_id));
   const batch = new Map(); for (const r of L) if (!r.src && r.who === "pri" && !r.note && r.updated_at) batch.set(r.updated_at, (batch.get(r.updated_at) || 0) + 1);
   return L.filter(r => r.src === "auto" || (r.updated_at && !r.src && r.who === "pri" && !r.note && batch.get(r.updated_at) >= 3)); }
-var srUnAuto;
 var srXls;
 document.addEventListener("click", ev => {
   if (SR.pop && !ev.target.closest(".sr-pop") && !ev.target.closest("[data-src]")) srPopClose();
