@@ -23,7 +23,7 @@ document.addEventListener("change", async ev => { const t = ev.target, D = t.dat
   if (D.caall && !(await uiDialog({ title:"تحديد المنسق", msg:`تُحدَّد ${arCount(keys.length, "مسجد")} من «${D.caall}» للمنسق «${t.value}».`, ok:"تحديد" }))) { t.disabled = false; t.value = ""; return; }
   try { await caSet(keys, t.value); S.f.caop = 1; const y = scrollY; render(); scrollTo(0, y); toast(`✓ حُدد المنسق: ${t.value}`); } catch (e) { t.disabled = false; writeFail(e); } });
 document.addEventListener("toggle", ev => { if (ev.target.dataset?.cap !== undefined) S.f.caop = ev.target.open ? 1 : ""; }, true);
-{ const _v = vKhatibs; vKhatibs = function(){ return caPanel() + _v(); }; }
+{ const _v = vKhatibs; vKhatibs = function(){ return cmPanel() + caPanel() + _v(); }; }
 
 /* ---------- طلبات فتح التسجيل ---------- */
 const CA_WHY = { permit:"لم يصدر تصريح الدرس", approval:"لا موافقة مسجلة للدرس", ended:"انتهت موافقة الدرس", soon:"لم تبدأ مدة الموافقة" };

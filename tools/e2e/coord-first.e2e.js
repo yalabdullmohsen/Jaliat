@@ -1,4 +1,4 @@
-// v398: المنسق ثم خطباؤه، واعتماد المنسق المقترح
+// v398: المنسق ثم خطباؤه، واعتماد المنسق المقترح. v703: دروس مسجد تغيّر منسقه تُقترح ولا تُنقل إلا بقرار
 // التشغيل: node tools/e2e/coord-first.e2e.js   |   SHOTS=/tmp/shots node tools/e2e/coord-first.e2e.js
 const path = require("node:path"), http = require("node:http"), fs = require("node:fs");
 const { chromium } = require(process.env.PW || "/opt/npm-tools/node_modules/playwright");
@@ -28,6 +28,18 @@ if (SHOTS) fs.mkdirSync(SHOTS, { recursive:true });
     await p.click("[data-cfall]"); await T(500); await shot("confirm"); await p.locator("dialog[open] button, .ucf button").filter({ hasText:"اعتماد" }).last().click(); await T(900);
     const r = await p.evaluate(() => [S.khatibs.get("kz2").comm, S.khatibs.get("kz3").comm]); ok(r[0] === C.B && r[1] === "مجموعة تجريبية", `${w}: اعتماد الكل لا يمس الملتبس ${r.join(" | ")}`);
     await p.locator(`[data-cfk="k:kz3"][data-cfc="${C.A}"]`).click(); await T(700); ok(await p.evaluate(() => S.khatibs.get("kz3").comm) === C.A, `${w}: اعتماد واحد`);
+    /* v703: ثلاثة دروس باسم منسق سابق: نقل، وإبقاء، ومنسقان محتملان */
+    await p.evaluate(({ A, B }) => { const m = S.mosques[0]?.id || "m1", act = (id, n) => { const d = { n, type:"درس ديني", lect:"محاضر " + n, comm:A, mosque:m, days:[5], time:"بعد صلاة المغرب", status:"مجدول", start:"2026-01-01", end:"2099-01-01" }; S.acts.set(id, d); };
+      ["zm1", "zm2", "zm3", "zm4"].forEach((id, i) => act(id, 901 + i)); derive(); const mk = (id, to) => ({ id, from:A, to, mosque:"مسجد أول", at:"2026-12-24T09:00:00Z" });
+      let L = [mk("zm1", B), mk("zm2", B), mk("zm3", B), mk("zm4", B), mk("zm4", "جالية ثالثة")]; window.__mv = [];
+      const D = window.__DB; D.rpcFns = { ...D.rpcFns, coord_move_list:() => JSON.parse(JSON.stringify(L)), coord_move_decide(a){ window.__mv.push(a); L = L.filter(x => x.id !== a.p_act); return { ...S.acts.get(a.p_act), comm:a.p_ok ? a.p_to : a.p_from }; } }; }, C);
+    await p.evaluate(async () => { await cmLoad(); go("myinbox"); }); await T(700); ok(/4 دروس باسم منسق سابق/.test(await p.locator("#view").innerText()), `${w}: صندوق عملي`); await shot("move-inbox");
+    await p.evaluate(() => go("khatibs")); await T(700); ok(await p.locator(".cm-p .ca-r").count() === 5 && (await p.evaluate(() => window.__mv.length)) === 0, `${w}: الاقتراح لا ينقل وحده`); await shot("move");
+    await p.locator(".cm-p .ca-r", { hasText:"محاضر 901" }).locator("[data-cmn]").click(); await T(700); ok(await p.evaluate(A => S.acts.get("zm1").comm === A && window.__mv[0].p_ok === false, C.A), `${w}: إبقاء`);
+    await p.click("[data-cmall]"); await T(500); await p.locator("dialog[open] button, .ucf button").filter({ hasText:"نقل" }).last().click(); await T(900);
+    const mv = await p.evaluate(() => ({ c:["zm2", "zm3", "zm4"].map(i => S.acts.get(i).comm), n:window.__mv.length })); ok(mv.n === 3 && mv.c[0] === C.B && mv.c[1] === C.B && mv.c[2] === C.A, `${w}: نقل الكل لا يمس الملتبس ${JSON.stringify(mv)}`);
+    await p.locator('.cm-p [data-cmy]').first().click(); await T(700); ok(await p.locator(".cm-p").count() === 0 && await p.evaluate(() => S.acts.get("zm4").comm) === C.B, `${w}: تختفي اللوحة بعد القرار`);
+    await p.evaluate(() => { S.canWrite = false; render(); }); ok(await p.locator(".cm-p").count() === 0, `${w}: حساب الاطلاع`);
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${w}: تمرير أفقي`); await ctx.close(); }
   await b.close(); srv.close(); if (errs.length) { console.error("FAIL coord-first\n" + errs.join("\n")); process.exit(1); } console.log("PASS coord-first");
 })().catch(e => { console.error(e); process.exit(1); });

@@ -17,6 +17,8 @@ circ_cancel
 circ_decide
 comms_retired
 control_room
+coord_move_decide
+coord_move_list
 coord_suggest
 dept_backup_get
 epoch_set

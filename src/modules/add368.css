@@ -4,3 +4,4 @@
 .ca-r{align-content:start}
 .cf-w{grid-column:2/-1;display:flex;gap:6px;flex-wrap:wrap}.corow .cf-w .pa-b{margin:0;min-height:32px;padding:4px 12px}
 .cf-x{cursor:default}
+.cm-p .cf-all{border-top:0}.cm-p .cf-all>div{display:grid;gap:4px;flex:1 1 260px;min-width:0}
