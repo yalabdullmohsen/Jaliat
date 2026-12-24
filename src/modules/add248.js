@@ -127,8 +127,6 @@ if (typeof window !== "undefined" && typeof localStorage !== "undefined" && type
     wsLS.set = function(k, v){ const m = map(k); return m && uid() ? LSP.set("p", m[0], v) : _ws(k, v); }; }
 
   /* 3) الدخول والخروج */
-  const _start = start; start = async function(session){ try { LSP.onLogin(session?.user?.id); } catch (e) { console.warn("ls248", e); } return _start.apply(this, arguments); };
-  const _show = showLogin; showLogin = function(msg){ try { LSP.onLogout(); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } return _show.apply(this, arguments); };
   document.addEventListener("click", ev => { if (ev.target.closest?.("#logout")) { try { LSP.onLogout(); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } } }, true);
   /* بعد الدخول: إعادة تطبيق إعدادات العرض الخاصة بهذا المستخدم (قُرئت قبل الدخول بقيم الجهاز) */
   let applied = "";

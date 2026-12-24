@@ -454,7 +454,7 @@ document.addEventListener("focusout", ev => { if (ev.target.id === "ia2-rn" && I
 
 /* ======================= 6) تصميم v323.2: ترحيب أنظف وبطاقات أخف (طلب المالك) ======================= */
 const IA3_CHEV = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-iaWelcome = function(c){ let snap = []; try { snap = iaSnap(); } catch (e) { logErr("ia3:snap", e); }
+function iaWelcome0(c){ let snap = []; try { snap = iaSnap(); } catch (e) { logErr("ia3:snap", e); }
   const nm = String(S.me?.name || "").trim().split(/\s+/)[0], hr = +new Date().toLocaleString("en-US", { hour:"numeric", hour12:false, timeZone:"Asia/Kuwait" });
   const hi = hr < 12 ? "صباح الخير" : "مساء الخير", page = c.title || "الرئيسية";
   const sug = [...new Set([...iaSuggest(c).filter(s => !/^صغ خطاب شكر/.test(s)).slice(0, 3), "كم عدد الكتب؟", "ملخص الوضع"])].slice(0, 5);

@@ -54,7 +54,7 @@ test("لا يعاد تحميل الصفحة عند تحديث الخلفية، �
  a.match(m,/if\(editing\(\)\)\{notify\(\);return;\}/);
  a.doesNotMatch(legacy,/sw\.js\?t=|setTimeout\(\(\) => location\.reload\(\)/);
  a.match(base,/if\(error\)\{showStartupAssetError/);
- a.match(dep,/_start81\(session,sc\)/);
+ a.match(dep,/start0\(session,sc\)/);
 });
 
 const big=edit=>Buffer.from(Array.from({length:9000},(_,i)=>`function f${i}(a){return a*${i}+${i===5000&&edit?7:1}}`).join("\n")+"\n");

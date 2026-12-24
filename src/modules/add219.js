@@ -42,14 +42,13 @@ const avExecChip = e => { if (e.grp !== "past") return ""; const x = actExec(e.i
 
 
 /* ---------- الفلترة: الافتراضي «الحالية والقادمة» ---------- */
-const _filterActs219 = filterActs;
-filterActs = function(L, f){
-  f = f || {};
+function filterActs(L, f){ const R = filterSet(L, f || {}); return f && f.axf && f.axt ? R.filter(e => axInRange(e, f.axf, f.axt)) : R; }
+function filterSet(L, f){
   const st = f.st !== undefined ? f.st : S.view === "comm" ? (S.f.cst !== undefined ? S.f.cst : "active") : "active";
-  if (AV_SETS[st]) return _filterActs219(L, { ...f, st:"" }).filter(e => AV_SETS[st].includes(e.grp));
-  if (st === "past_ok" || st === "past_no") return _filterActs219(L, { ...f, st:"" }).filter(e => e.grp === "past" && !!actExec(e.id) === (st === "past_ok"));
-  return _filterActs219(L, { ...f, st });
-};
+  if (AV_SETS[st]) return filterAp(L, { ...f, st:"" }).filter(e => AV_SETS[st].includes(e.grp));
+  if (st === "past_ok" || st === "past_no") return filterAp(L, { ...f, st:"" }).filter(e => e.grp === "past" && !!actExec(e.id) === (st === "past_ok"));
+  return filterAp(L, { ...f, st });
+}
 /* شريط المجموعات: عدد كل مجموعة بحسب بقية الفلاتر */
 function avBar(base, cur, key){
   const n = k => k === "" ? base.length : base.filter(e => AV_SETS[k].includes(e.grp)).length;
@@ -58,14 +57,14 @@ function avBar(base, cur, key){
 }
 function vActs(){
   const cur = S.f.st !== undefined ? S.f.st : "active", h = vActs0();
-  const base = _filterActs219(S.E, { ...S.f, st:"" });
+  const base = filterAp(S.E, { ...S.f, st:"" });
   const sel = `<select class="f" data-fk="st">${opts(AV_OPTS, cur, "كل الحالات")}`;
   const out = avBar(base, cur, "st") + h.replace(/<select class="f" data-fk="st">[\s\S]*?(?=<option value="cf")/, sel);
   return S.f.axf ? axChip(`فلتر المساعد: من ${fmt(S.f.axf)} إلى ${fmt(S.f.axt)}`, "act") + out : out; /* add234 دُمج هنا */
 }
 hookOn("vComm", h => {
   const c = S.comm; if (!c) return h; const cur = S.f.cst !== undefined ? S.f.cst : "active", f = S.f;
-  const base = _filterActs219(S.E.filter(e => e.comm === c), { type:f.ctype, day:f.cday, gov:f.cgov, st:"" });
+  const base = filterAp(S.E.filter(e => e.comm === c), { type:f.ctype, day:f.cday, gov:f.cgov, st:"" });
   return h.replace(/(<div class="toolbar"><select class="f" data-fk="ctype">)/, avBar(base, cur, "cst") + "$1");
 }, "add219:vComm");
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-avst]"); if (!b) return; ev.preventDefault();

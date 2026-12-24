@@ -26,12 +26,11 @@ test("clash: مسجدان مختلفان أو بلا مسجد = لا تعارض 
   assert.equal(c.clash({ mosque:"m1" }, { mosque:"m1" }), "mos"); assert.equal(calls, 1);
 });
 
-test("derive: issues يُتخطى ما دامت S.E القديمة، ثم يُحسب بعد تعيين S.E الجديدة، وخارج derive كما هو", () => {
-  let n = 0; // derive الوهمي بالترتيب الحقيقي: حلقة الأساس (S.E قديمة) ثم تعيين S.E ثم حلقة add76
-  const c2 = sandbox({ clash(){}, actsTable(){ return ""; }, issues:e => { n++; return [{ t:e.id }]; },
-    derive(){ const E = [{ id:"a" }, { id:"b" }]; for (const e of E) e.issues = c2.issues(e); c2.S.E = E; for (const e of c2.S.E) e.issues = c2.issues(e); } });
-  n = 0; c2.derive(); assert.equal(n, 2, "مرة واحدة لكل نشاط"); assert.deepEqual(c2.S.E.map(e => e.issues[0].t), ["a", "b"]);
-  n = 0; assert.equal(c2.issues({ id:"x" })[0].t, "x"); assert.equal(n, 1, "خارج derive يُحسب دائمًا");
+test("derive: issues يُحسب مرة واحدة لكل نشاط، وبعد تعيين S.E الجديدة", () => {
+  const B = fs.readFileSync(path.join(MOD, "../base/index.html"), "utf8"), src = B.slice(B.indexOf("let docBy = {}"), B.indexOf("function effAct0(")), seen = [];
+  const S = { E:["قديم"], docs:[], comms:[], mosques:[{ id:"m1", name:"أ" }, { id:"m2", name:"أ" }], acts:new Map([["a", { n:1, mos:{ name:"أ" }, area:"س", mosName:"مسجد أ" }], ["b", { n:2, mos:{ name:"أ" }, area:"ص", mosName:"مسجد أ" }]]) };
+  new Function("S", "effAct", "clash", "issues", src + "; derive();")(S, (id, a) => ({ ...a, id, cf:[] }), () => null, e => { seen.push([e.id, S.E.length, e.mosName]); return []; });
+  assert.deepEqual(seen, [["a", 2, "مسجد أ، س"], ["b", 2, "مسجد أ، ص"]]);
 });
 
 test("actsTable: القوائم القصيرة كما هي، والطويلة تُرسم منها الصفوف التي قد يُظهرها «عرض المزيد» (add171) فقط وبالترتيب نفسه", () => {

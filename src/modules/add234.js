@@ -243,8 +243,6 @@ function axRun(text){
   return { t:"نُفّذ الأمر", body:[...p.did, ...(n != null ? [`النتيجة: ${arCount(n, "سجل")}`] : []), ...p.miss], src:["قاموس الأوامر المحلي", ...(p.f.comm ? ["أسماء الجاليات المسجلة"] : [])] }; }
 
 /* فلتر الفترة على الأنشطة، وحالة التصاريح: يُضافان فوق الفلاتر القائمة ولا يغيّرانها */
-const _filterActs234 = filterActs;
-filterActs = function(L, f){ const R = _filterActs234(L, f); return f && f.axf && f.axt ? R.filter(e => axInRange(e, f.axf, f.axt)) : R; };
 const axChip = (lab, key) => `<div class="ax-fchip"><span>${esc(lab)}</span><button type="button" class="btn btn-ghost" data-axclr="${key}" aria-label="إزالة الفلتر">إزالة</button></div>`;
 const axPermits = () => (S.permits || []).filter(p => !S.f.axps || pStatus(p)[0] === S.f.axps);
 function axPermitsView(list){ if (!S.f.axps || S.f.ptab === "need") return list(); const all = S.permits; S.permits = axPermits(); let h; try { h = list(); } finally { S.permits = all; }
@@ -265,7 +263,7 @@ function axPaint0(){ const p = $("#ax-panel"); if (!p) return; const c = axCtx()
     <div class="ax-tools" role="group" aria-label="أدوات المساعد">${AX_TOOLS.map(([k, l]) => `<button type="button" class="btn btn-ghost" data-axt="${k}" aria-pressed="${AX.tool === k}">${l}</button>`).join("")}</div>
     <div class="ax-body">${axOutHTML(AX.out)}</div>
     <p class="ax-foot">اقتراحات للاطلاع فقط: لا يتخذ المساعد قرارًا ولا يعتمد ولا يغيّر أي بيانات.</p>`; }
-function axToggle(on){ AX.open = on; const p = $("#ax-panel"), b = $("#ax-fab"); if (!p || !b) return; p.hidden = !on; b.setAttribute("aria-expanded", on ? "true" : "false");
+function axToggle0(on){ AX.open = on; const p = $("#ax-panel"), b = $("#ax-fab"); if (!p || !b) return; p.hidden = !on; b.setAttribute("aria-expanded", on ? "true" : "false");
   if (on) { AX.out = null; AX.tool = ""; axPaint(); if (matchMedia("(min-width:901px)").matches) $("#ax-q")?.focus(); } }
 function axMount(){ if ($("#ax-fab")) return;
   document.body.insertAdjacentHTML("beforeend", `<button type="button" id="ax-fab" class="ax-fab" aria-expanded="false" aria-controls="ax-panel" title="المساعد: ملخص ونواقص وأوامر بلا إرسال خارجي">${ei("spark")}<span>المساعد</span></button>
@@ -279,8 +277,6 @@ hookOn("afterRender:chain", function(v){ axSync(); }, "add234:ar1");
 function axDrawer(){ const d = $("#drawer"), on = !!d && !d.hidden; document.body.classList.toggle("ax-dr", on);
   const h = d?.querySelector(".drawer-h"); if (on && h && !h.querySelector(".ax-dbtn")) h.querySelector("[data-close],.x")?.insertAdjacentHTML("beforebegin", `<button type="button" class="btn btn-ghost ax-dbtn" data-axd title="المساعد: ملخص هذا السجل ونواقصه">${ei("spark")}<span>المساعد</span></button>`);
   axSync(); }
-const _openDrawer234 = openDrawer;
-openDrawer = function(){ const r = _openDrawer234.apply(this, arguments); axDrawer(); return r; };
 document.addEventListener("click", ev => {
   const t = ev.target.closest("#ax-fab,[data-axd],[data-axx],[data-axt],[data-axcopy],[data-axclr]"); if (!t) return;
   if (t.id === "ax-fab" || t.dataset.axd !== undefined) return axToggle(!AX.open);

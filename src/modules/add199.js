@@ -8,11 +8,11 @@ function jlSec(){ const p = S.me || {}; return JL_SECS.includes(p.dept) ? p.dept
 function jlRef(r){ return jlSec() === "com_m" ? r : jlSec() + ":" + r; }
 const jlCanSwitch = () => !!S.me && (S.me.dept === "all" || S.me.dept === "ctl_com");
 
-const _putRow199 = putRow;
-putRow = function(tbl, row){
+function putRow(tbl, row){
+  if (tbl === "notes" && row && row.id === RRM_ID) { RRM.marks = { ...(row.data?.marks || {}) }; S.notes.delete(RRM_ID); return; }
   if (tbl === "refs" && row && String(row.id).includes(":")) row = { ...row, id: row.id.slice(row.id.indexOf(":") + 1) };
-  return _putRow199(tbl, row);
-};
+  return putRow0(tbl, row);
+}
 
 function jlMount(){
   if (!S.me || !JL_SECS.includes(jlSec())) return;
@@ -36,5 +36,3 @@ async function jlSwitchBase(code){
 }
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-jlsec]"); if (!b) return; ev.preventDefault(); jlSwitch(b.dataset.jlsec); });
 
-const _start199 = start;
-start = async function(session){ await _start199(session); jlMount(); };

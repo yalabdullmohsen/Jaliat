@@ -122,7 +122,8 @@ hookOn("vHome", h => {
 /* ---------- مركز المعاملات: التصنيف والإغلاق الإداري ---------- */
 const TX_CLS = [["late", "متأخرة فعليًا"], ["hist", "تاريخية تحتاج إغلاقًا"], ["closed", "مغلقة إداريًا"]];
 TX.f.cls = TX.f.cls || "";
-txLoad = async function(){
+async function txLoad(){ await txFetch(); TX.errAt = TX.err ? Date.now() : 0; }
+async function txFetch(){
   const my = ++TX.seq, f = TX.f, on = txFilterOn(f) || !!f.cls; TX.busy = true;
   const call = p => rpcList(TX.fn || "tx_list_cls", { p_filter:p }, "ref");
   const fresh = TX.loaded && Date.now() - TX.at < 3e5;
@@ -137,7 +138,7 @@ txLoad = async function(){
   TX.list = on ? (flt?.data || []) : TX.all.filter(r => r.cls !== "closed");
   AK.at = 0;
   if (matchMedia("(min-width: 761px)").matches && !TX.list.some(r => r.ref === TX.sel)) TX.sel = TX.list[0]?.ref || "";
-  if (TX.sel) txTimeline(TX.sel); };
+  if (TX.sel) txTimeline(TX.sel); }
 hookOn("txListHTML", h => { const by = new Map(TX.list.map(r => [r.ref, r]));
   return h.replace(/<button type="button" class="tx-row([^"]*)" data-txsel="([^"]*)"([^>]*)>([\s\S]*?)<\/button>/g, (m, cl, ref, rest, inner) => {
     const r = by.get(ref.replace(/&quot;/g, '"').replace(/&amp;/g, "&")); if (!r) return m; const k = alertKey(r, "tx"), t = r.open ? akTags(k, "tx") : "";

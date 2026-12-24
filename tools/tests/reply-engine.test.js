@@ -149,8 +149,17 @@ test("مسار الموافقات: rxGuard يخفّف فقط ولا يضيف ا�
     assert.ok(!(g[1] === "ok" && st[1] !== "ok"), "لا يرفع إلى ok أبدًا"); }
   assert.deepEqual(E.rxGuard(["موافقة", "ok", 1], { status:"approved_partial", label:"موافقة جزئية", review:false })[1], "warn");
   assert.deepEqual(E.rxGuard(["موافقة", "ok", 1], { status:"approved_full", label:"موافقة", review:false })[1], "ok");
-  /* الربط في الواجهة يمر بـ rxGuard وحده */
-  assert.match(SRC, /wqState = function\(w, reply\)\{ const r = _wqState315\.apply\(this, arguments\); if \(w\?\.dir !== "out"\) return r; return rxGuard\(r, rxOf\(w\)\); \};/);
+  /* الدالة المدمجة في الواجهة تطابق الطبقات بترتيبها: الأساس، ثم «نتيجة الرد»، ثم الاتجاه، ثم rxGuard. ولا ترفع أي حالة إلى ok */
+  const a62 = fs.readFileSync(path.join(__dirname, "../../src/modules/add62.js"), "utf8"), D = require("../../src/modules/add315.js"), src = a62.slice(a62.indexOf("function wqState(w, reply){"), a62.indexOf("function wqDocBox("));
+  let n = 0;
+  for (const dir of ["out", "in", "", null]) for (const st of states) for (const act_ok of [false, true]) for (const k of ["ok", "part", "no", "unclear", "edit", "more", "none", "cond", "weak"]) for (const s of E.RX_STATUSES) for (const review of [false, true]) for (const rev of [new Set(), new Set(["7"])]) {
+    const w = { id:"7", dir, act_ok }, wqDir = x => x.dir || "out", R = { status:s, label:E.RX_LBL[s], review }, wriOf = () => ({ k, label:"س" });
+    const f = new Function("wqStateBase", "wqDir", "wriOf", "wqDirGuardState", "S", "rxGuard", "rxOf", src + "; return wqState;")(() => st, wqDir, wriOf, D.wqDirGuardState, { wqDirRev:rev }, E.rxGuard, () => R);
+    let r = st; if (wqDir(w) === "out" && !r[2] && w.act_ok) r = ["تمت الموافقة (بالإجراءات)", "ok", null];
+    const base = r; if (r[1] === "ok" && w.dir === "out" && ["part", "no", "unclear", "edit", "more"].includes(k)) r = ["بحاجة لمراجعة: س", "warn", r[2]];
+    r = D.wqDirGuardState(r, w, rev); if (w.dir === "out") r = E.rxGuard(r, R);
+    const got = f(w, null); assert.deepEqual(got, r); assert.ok(!(got[1] === "ok" && base[1] !== "ok"), "لا يرفع إلى ok أبدًا"); n++; }
+  assert.ok(n > 5000, "عدد الحالات " + n);
 });
 
 test("سكربت التقييم يقرأ المخطط ويطبع الجدول والمقاييس", () => {

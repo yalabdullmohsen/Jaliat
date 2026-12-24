@@ -328,14 +328,6 @@ if (typeof window !== "undefined") {
   window.wriOf = w => { const R = rxOf(w), rep = R.linked_reply_ids.length ? wqById(R.linked_reply_ids[R.linked_reply_ids.length - 1]) : null;
     const lbl = R.status === "no_reply" ? (R.days == null ? "لم يصل الرد" : `لم يصل الرد (منذ ${rxArDays(R.days)})`) : R.label + ((R.conditions[0] || R.exceptions[0] || R.reason) ? `: ${R.conditions[0] || R.exceptions[0] || R.reason}` : "");
     return { k:OLDK[R.status], label:lbl, cls:R.status === "no_reply" ? (R.overdue ? "warn" : "") : R.tone, next:R.next_actions[0] || "", review:R.review, reply:rep, cand:R.candidates[0] ? wqById(R.candidates[0].id) : null, src:"", how:"" }; };
-  /* القائمة: العنوان القصير */
-  const _view315 = wqStateView;
-  wqStateView = function(w, reply){ if (w?.dir !== "out") return _view315.apply(this, arguments); const R = rxOf(w);
-    let L = R.status === "no_reply" ? wriOf(w).label : R.label + (R.conditions[0] ? `: ${R.conditions[0]}` : R.exceptions[0] ? `: ${R.exceptions[0]}` : R.reason ? `: ${R.reason}` : "");
-    if (L.length > 72) L = L.slice(0, 70).replace(/\s+\S*$/, "") + "…"; return [L, R.status === "no_reply" ? (R.overdue ? "warn" : "") : R.tone, R.linked_reply_ids.length ? wqById(R.linked_reply_ids[R.linked_reply_ids.length - 1]) : null]; };
-  /* مسار الموافقات: تخفيف فقط (rxGuard) */
-  const _wqState315 = wqState;
-  wqState = function(w, reply){ const r = _wqState315.apply(this, arguments); if (w?.dir !== "out") return r; return rxGuard(r, rxOf(w)); };
   /* نافذة الكتاب: لوحة «نتيجة الرد» */
   const fx = (t, v) => v && (Array.isArray(v) ? v.length : true) ? `<div class="rx-f"><dt>${esc(t)}</dt><dd>${Array.isArray(v) ? v.map(x => `<span>${esc(x)}</span>`).join("") : esc(v)}</dd></div>` : "";
   const CONF_T = { "مؤكد":"ok", "مرجّح":"", "ضعيف":"warn" };
@@ -375,3 +367,7 @@ if (typeof window !== "undefined") {
     const seg = `<div class="rx-filters" role="group" aria-label="فلاتر ذكية لنتيجة الرد"><span class="s">نتيجة الرد</span>${RX_BOXES.map(([k, t]) => `<button type="button" class="rx-fb${WQX.box === k ? " on" : ""}" aria-pressed="${WQX.box === k}" data-wqxbox="${esc(k)}">${esc(t)} <span class="num">${C[k]}</span></button>`).join("")}</div>`;
     return h.replace(/(<div class="seg wqx-seg")/, seg + "$1"); }, "add316:wqxPanel");
 }
+/* القائمة: العنوان القصير لنتيجة الرد */
+function wqStateView(w, reply){ if (w?.dir !== "out") return wqState(w, reply); const R = rxOf(w);
+    let L = R.status === "no_reply" ? wriOf(w).label : R.label + (R.conditions[0] ? `: ${R.conditions[0]}` : R.exceptions[0] ? `: ${R.exceptions[0]}` : R.reason ? `: ${R.reason}` : "");
+    if (L.length > 72) L = L.slice(0, 70).replace(/\s+\S*$/, "") + "…"; return [L, R.status === "no_reply" ? (R.overdue ? "warn" : "") : R.tone, R.linked_reply_ids.length ? wqById(R.linked_reply_ids[R.linked_reply_ids.length - 1]) : null]; }

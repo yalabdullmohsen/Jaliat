@@ -74,8 +74,8 @@ function boot(store){
     var started = []; var start = async function(s){ S.me = { id: s.user.id, dept: s.dept || "com_m" }; started.push(s.user.id); };
     var showLogin = function(){ S.me = null; }; var hookOn = function(){};
     ${code}`, ctx);
-  const login = async (id, dept) => { await vm.runInContext("start", ctx)({ user: { id }, dept }); };
-  const logout = () => { const ev = { target: { closest: s => s === "#logout" ? {} : null } }; listeners.filter(l => l[0] === "click").forEach(l => l[1](ev)); vm.runInContext("showLogin()", ctx); };
+  const login = async (id, dept) => { vm.runInContext("LSP", ctx).onLogin(id); await vm.runInContext("start", ctx)({ user: { id }, dept }); };
+  const logout = () => { const ev = { target: { closest: s => s === "#logout" ? {} : null } }; listeners.filter(l => l[0] === "click").forEach(l => l[1](ev)); vm.runInContext("LSP.onLogout(); showLogin()", ctx); };
   return { ctx, ss, login, logout, run: s => vm.runInContext(s, ctx) };
 }
 
@@ -188,4 +188,10 @@ test("v293: محادثات المساعد وسجله تُحذف عند الخر�
   const re = /(^|:)ia-(h|log):/;
   for (const k of ["ia-h:u1", "ia-log:u1", "jl:p:u1:ia-h:u1"]) assert.ok(re.test(k), k);
   assert.ok(!re.test("ia-w") && !re.test("ia-mic-ok"));
+});
+
+test("الدخول والخروج في النظام يمران بسياسة التخزين", () => {
+  const m = f => fs.readFileSync(path.join(ROOT, "src/modules", f), "utf8");
+  assert.match(m("add81.js"), /async function start\(session\)\{[\s\S]*?LSP\.onLogin\(id\)[\s\S]*?await startUser\(session\)/);
+  assert.match(m("add22.js"), /function showLogin\(msg\)\{ try \{ LSP\.onLogout\(\); \}/);
 });

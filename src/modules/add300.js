@@ -193,7 +193,6 @@ hookOn("vWatheqa", h => { const top = wqxMonitor() + wqxPanel(), i = h.indexOf('
   return i < 0 ? top + h : h.slice(0, i) + top + h.slice(i); }, "add300:vWatheqa");
 linkOn("wqc", id => { if (S.view !== "watheqa") go("watheqa"); return wqxOpen(id); });
 hookOn("boot9", () => { setTimeout(() => wqxProbe().catch(e => logErr("wqx_probe", e)), 2500); }, "add300:_boot9300");
-const _loadWq300 = loadWq; loadWq = async function(){ await _loadWq300(); if (!WQX.avail) WQX.at = 0; };
 
 let wqxQT = 0;
 document.addEventListener("input", ev => { const t = ev.target.closest?.("[data-wqxq]"); if (!t) return; clearTimeout(wqxQT);

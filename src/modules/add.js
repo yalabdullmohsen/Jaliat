@@ -242,8 +242,6 @@ function altSuggest(){
   S.form.alts = out;
   box.innerHTML = out.length ? `<div class="sugg"><span class="lbl">مواعيد بديلة خالية من التعارض، اضغط للتطبيق</span>${out.map((o, i) => `<button type="button" data-alt="${i}">${esc(o.l)}</button>`).join("")}</div>` : "";
 }
-const _saveAct = saveAct;
-saveAct = async function(){ const wasNew = !S.form?.id; await _saveAct(); if (wasNew && !S.form) LS.del("draft"); };
 
 /* ---------- command palette (Ctrl/⌘ + K) ---------- */
 const PAL = { open:false, items:[], sel:0, el:null };
@@ -274,7 +272,8 @@ function subseq(n, t){ /* letters of t in order inside one word-span of n, allow
   for (let s0 = n.indexOf(t[0]); s0 >= 0; s0 = n.indexOf(t[0], s0 + 1)) { let j = 1, k = s0 + 1; while (j < t.length && k < n.length && k - s0 <= t.length + 2) { if (n[k] === t[j]) j++; k++; } if (j === t.length) return 0.5; }
   return 0;
 }
-function openPal(){ return hookPipe("openPal", openPal0); }
+function openPal(){ SX.sig = "";   /* فتح اللوحة يعيد بناء الفهرس مرة */
+  return hookPipe("openPal", openPal0); }
 function openPal0(){
   if (!S.me || PAL.open) return;
   PAL.open = true;

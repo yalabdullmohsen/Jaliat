@@ -3,7 +3,7 @@ Object.assign(TITLES, { renew:"تذكير التجديد" });
 S.renewLog = []; S.renewDays = WARN_DAYS;
 async function loadRenew(){ const { data } = await sbAll("renew_reminders", { order:[["sent_at", false]] }); S.renewLog = data || []; }
 const renewSent = no => S.renewLog.find(r => r.doc_no === no);
-function renewList(){
+function renewList0(){
   const lim = addDays(TODAY, +S.renewDays);
   return S.docs.filter(d => d.end && d.end >= addDays(TODAY, -7) && d.end <= lim).map(d => {
     const acts = S.E.filter(e => e.doc === d.no && !["ملغى", "مكتمل"].includes(e.status));

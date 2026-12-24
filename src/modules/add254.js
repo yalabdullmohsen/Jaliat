@@ -306,5 +306,3 @@ hookOn("palAll", A0 => { const A = A0;
   A.splice(1, 0, { g:"إجراءات", t:"مساعد إنجاز الذكي (Copilot)", s:"اسأل عن الشاشة والسجل المفتوح بصلاحياتك", ic:"i-spark", run:() => { CPM.tab = "cp"; CPM.pane = "chat"; axToggle(true); cpmOpen(); }, txt:"copilot كوبايلت مساعد ذكي اسأل" },
     { g:"إجراءات", t:"حالة تكامل Copilot", s:"المصادقة والترخيص والأذونات ومفتاح البيانات", ic:"i-spark", run:() => { CPM.tab = "cp"; CPM.pane = "status"; axToggle(true); cpmOpen(); }, txt:"copilot حالة تكامل ترخيص اذونات" });
   return A; }, "add254:_palAll254");
-const _axToggle254 = axToggle;
-axToggle = function(on){ _axToggle254(on); if (on && CPM.tab === "cp") cpmOpen(); };

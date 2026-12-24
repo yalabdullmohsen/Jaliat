@@ -43,8 +43,9 @@ function readAct(){ const v = readAct0(); if (v && isMulti(v.comm)) v.lang = $("
   return { ...v, mosque:hall ? "hall:" + hall : "", gov:v.gov || "العاصمة", tf, tt, time:tf && tt ? `من ${t12(tf)} إلى ${t12(tt)}` : "", end:day, days:w === null ? [] : [w], daily:false }; }
 /* وقت الندوة بالساعة يدخل كشف التعارض */
 function slot(t){ const m = /من\s*(\d{1,2}):(\d{2})\s*([صم])\s*إلى\s*(\d{1,2}):(\d{2})\s*([صم])/.exec(t || ""); if (m) { const f = (h, mi, ap) => ((+h % 12) + (ap === "م" ? 12 : 0)) * 60 + +mi; const a = f(m[1], m[2], m[3]), b = f(m[4], m[5], m[6]); if (b > a) return [a, b]; } return slot0(t); }
-const _saveAct205 = saveAct;
-saveAct = async function(){ if (S.form?.type !== NADWA) return _saveAct205();
+/* نشاط جديد حُفظ (أُغلقت نافذته): تُمحى مسودته */
+async function saveActRow(){ const wasNew = !S.form?.id; await saveAct0(); if (wasNew && !S.form) LS.del("draft"); }
+async function saveAct(){ if (S.form?.type !== NADWA) return saveActRow();
   const v = readAct(), hall = hallOfMos(v.mosque);
   if (!v.comm) return toast("اختر الجالية");
   if (!hall) return toast("اختر القاعة");
@@ -58,7 +59,7 @@ saveAct = async function(){ if (S.form?.type !== NADWA) return _saveAct205();
     else { const { data, error } = await sb.from("bookings").insert(row).select().single(); if (error) throw error; id = data.id; S.bks.push(data); }
     S.form.bk = id;
   } catch (e) { return bkErr(e); }
-  return _saveAct205(); };
+  return saveActRow(); }
 /* رقم الحجز يُحفظ مع النشاط ليُحدَّث الحجز عند التعديل */
 const _tput205 = T.put;
 T.put = function(tbl, id, body){ if (tbl === "acts" && S.form?.kind === "act" && S.form.type === NADWA && S.form.bk) body = { ...body, bk:S.form.bk }; return _tput205.call(this, tbl, id, body); };
@@ -68,5 +69,3 @@ async function doDelete(){ const F = S.form, a = F?.kind === "act" && F.id ? S.a
   if (a?.bk) { const { error } = await sb.from("bookings").update({ status:"ملغى", updated_at:new Date().toISOString() }).eq("id", a.bk); if (!error) { const o = S.bks.find(b => b.id === a.bk); if (o) o.status = "ملغى"; } }
   return doDelete0(); }
 { const st = document.createElement("style"); st.textContent = `.dot.gold{background:var(--gold)}.tb.gold,.pill.gold{background:var(--gold-soft,#f6eedb);color:var(--gold)}`; document.head.appendChild(st); }
-const _issues205 = issues;
-issues = function(e){ const L = _issues205(e); return e && e.type === NADWA ? L.map(i => ({ ...i, t:i.t.replace("المسجد", "القاعة").replace("في المسجد نفسه", "في القاعة نفسها") })) : L; };

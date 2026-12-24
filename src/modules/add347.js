@@ -8,11 +8,9 @@ function my347Box(){ const me = S.me || {}, fixed = MY347_FIXED.includes(me.user
     ${fld("my-user", "اسم المستخدم للدخول (بالإنجليزي)", `<input class="f" id="my-user" dir="ltr" autocapitalize="none" spellcheck="false" value="${esc(me.username || "")}"${fixed ? " disabled" : ""}>`)}
     <span class="hint">${fixed ? "اسم مستخدم مديري النظام ثابت لأن الصلاحيات مربوطة به." : "بعد التغيير ادخل في المرة القادمة باسم المستخدم الجديد وكلمة المرور نفسها."}</span>
     <button type="button" class="btn btn-primary" data-mysave>حفظ الاسم واسم المستخدم</button></div><h3 class="my347-pw">تغيير كلمة المرور</h3>`; }
-const _passForm347 = passForm;
-passForm = function(){ const r = _passForm347.apply(this, arguments);
+function passForm(){ passForm0();
   const t = $("#drawer .drawer-h h3"); if (t) t.textContent = "حسابي";
-  const b = $("#drawer .drawer-b"); if (b && !b.querySelector(".my347")) b.insertAdjacentHTML("afterbegin", my347Box());
-  return r; };
+  const b = $("#drawer .drawer-b"); if (b && !b.querySelector(".my347")) b.insertAdjacentHTML("afterbegin", my347Box()); }
 async function my347Save(btn){
   const name = $("#my-name")?.value.trim(), user = $("#my-user")?.value.trim().toLowerCase(), me = S.me || {};
   const body = { action:"rename_self" }; if (name && name !== me.name) body.name = name; if (user && user !== me.username) body.username = user;

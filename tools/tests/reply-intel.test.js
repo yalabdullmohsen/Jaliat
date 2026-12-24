@@ -109,12 +109,11 @@ test("رد أقدم من كتابنا لا يُعدّ ردًا عليه ولو �
 
 test("الواجهة: العرض من wqStateView، ومسار الموافقات لا يكسب اعتمادًا جديدًا (تخفيف فقط)", () => {
   const s = SRC("add314.js"), a17 = SRC("add17.js"), a39 = SRC("add39.js");
-  assert.match(a17, /function wqStateView\(w, reply\)\{ return wqState\(w, reply\); \}/);
+  assert.match(SRC("add316.js"), /function wqStateView\(w, reply\)\{ if \(w\?\.dir !== "out"\) return wqState\(w, reply\);/);
   assert.match(a17, /\[st, sc, r\] = wqStateView\(w, reply\)/);
   assert.match(a39, /v:wqStateView\(w, reply\)/);
   assert.doesNotMatch(a39, /wqRes\(r\) === "ok" \? "تمت الموافقة"/, "شارة كتب القاعات من الحكم الموحّد");
-  /* wqState: لا يحوّل أي حالة إلى ok؛ يخفّف ok إلى «بحاجة لمراجعة» فقط */
-  assert.match(s, /wqState = function\(w, reply\)\{ const r = _wqState314\.apply\(this, arguments\); if \(r\[1\] !== "ok"/);
+  /* wqState نفسها تُختبر بكل الحالات في reply-engine.test.js */
   assert.doesNotMatch(s.split("/*WRI-PURE-END*/")[1], /sb\.(?:from|rpc)\(/, "لا كتابة ولا استدعاء خادم");
   assert.doesNotMatch(s, /upsert/);
 });

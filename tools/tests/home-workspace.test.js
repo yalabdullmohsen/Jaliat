@@ -7,7 +7,7 @@ const rd = (...p) => fs.readFileSync(path.join(ROOT, ...p), "utf8");
 const js = rd("src/modules/add230.js"), css = rd("src/modules/add230.css");
 
 test("بالأغلفة، بلا <style> حرفي، وبلا أي طلب شبكة جديد", () => {
-  assert.match(js, /hookOn\("vHome", h =>/); for (const f of ["ngApply"]) assert.match(js, new RegExp(`const _${f}230 = ${f};\\s*\\n?${f} = function`), f);
+  assert.match(js, /hookOn\("vHome", h =>/);
   assert.match(js, /function rdBrief230\(h\)\{ WS\.brief = h; return h; \}/, "طبقة rdBrief صارت دالة مسماة في سلسلة rdBrief (add238)");
   assert.doesNotMatch(js, /<style/i);
   assert.doesNotMatch(js, /sb\.(from|rpc)\(|sbAll\(|rpcAll\(|fetch\(/, "البيانات المحمّلة أصلًا فقط");

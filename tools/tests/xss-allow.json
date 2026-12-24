@@ -1095,7 +1095,6 @@
   "src/modules/add43.js": {
    "S.canWrite ? `<div class=\"sr-f\">${!r.reviewed_at ? `<input class=\"f\" id=\"srn-${r.id}\" placeholder=\"ملاحظة القسم (اختياري)\"><button type=\"button\" class=\"btn btn-primary\" data-srok=\"${r.id}\">اطّلعت</button>` : r.review_note ? `<span class=\"s\">ملاحظة القسم: ${esc(r.review_note)}</span>` : \"\"}${[\"error\", \"waiting_key\"].includes(r.status) ? `<button type=\"button\" class=\"btn\" data-srretry=\"${r.id}\">إعادة الترجمة</button>` : \"\"}${r.translation && r.fri && S.ftopics.some(t => t.fri === r.fri) ? `<button type=\"button\" class=\"btn\" data-srcmp=\"${r.id}\">${r.adherence ? \"إعادة المقارنة\" : \"مقارنة بموضوع الخطبة\"}</button>` : \"\"}</div>` : \"\"": 1,
    "down": 1,
-   "ftCard()": 1,
    "kwD(st)": 1,
    "kwT(en)": 1,
    "kwT(p.sent || r.created_at)": 1,

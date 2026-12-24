@@ -12,7 +12,7 @@ function heroCard0(){ if (!S.me) return "";
   return `<section class="hx"><div class="hx-t"><small>${hi}</small><h2>${ttl}</h2><p>${esc(sub)}</p><div class="hx-a"><button type="button" class="hx-b" data-hxgo="prio">ابدأ بالأولويات</button><button type="button" class="hx-b o" data-go="weekly">الجدول الأسبوعي</button></div></div>
     <div class="hx-r"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="10"/><circle cx="60" cy="60" r="50" fill="none" stroke="#C9A35A" stroke-width="10" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="${off}" transform="rotate(-90 60 60)"/></svg><b class="num">${pct}%</b><span>إنجاز الشهر</span></div></section>`; }
 /* دُمجت أغلفة البطاقات الأربعة (add24 وadd40 مرتين وهذه) في دالة واحدة بالترتيب نفسه */
-hookOn("vHome", h => heroCard() + pushCard() + bridgeCard() + myWorkCard() + nfCard() + h, "add57:vHome");
+hookOn("vHome", h => heroCard() + pushCard() + myWorkCard() + nfCard() + h, "add57:vHome");
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-hxgo]"); if (!b) return; document.querySelector(".prio")?.scrollIntoView({ behavior:"smooth", block:"start" }); });
 /* ===== v72: smarter «أولويات اليوم» — IBAN problems and the Friday sermon window are linked in ===== */
 S.ibIss = []; S.fwin = null;

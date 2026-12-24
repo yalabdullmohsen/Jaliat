@@ -6,7 +6,7 @@ const ROOT = path.join(__dirname, "../..");
 const src197 = fs.readFileSync(path.join(ROOT, "src/modules/add197.js"), "utf8");
 /* fixRows صارت دالة واحدة في add191 (دُمج غلاف الخطباء فيها في D-02) */
 const a191 = fs.readFileSync(path.join(ROOT, "src/modules/add191.js"), "utf8");
-const src = a191.slice(a191.indexOf("function fixRows(){"), a191.indexOf("fixCount = ")) + "\n" + src197;
+const src = a191.slice(a191.indexOf("function fixRows(){"), a191.indexOf("\nfunction vFix")) + "\n" + src197;
 const load = khatibs => {
   const S = { khatibs:new Map(Object.entries(khatibs)), f:{} }, FX_K = {}, NK = [];
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));

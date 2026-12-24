@@ -10,7 +10,10 @@ const wqParentAny = w => w?.parent ? wqById(w.parent) : null;
 const wqParent = w => { const p = wqParentAny(w); return p && wqLinkOk(w, p) ? p : null; };
 const wqKids = o => S.wq.filter(x => x.parent === o.id && wqLinkOk(x, o));
 const wqActSnip = w => { const t = String(w.actions || ""); const m = t.match(/[^\n]*(لا\s*مانع|لا يوجد تعارض|موافق)[^\n]*/); return (m ? m[0] : "").trim().slice(0, 160); };
-function wqState(w, reply){ const r = wqStateBase(w, reply); if (wqDir(w) === "out" && !r[2] && w.act_ok) return ["تمت الموافقة (بالإجراءات)", "ok", null]; return r; }
+/* حكم الكتاب الصادر. ما بعد الأساس يخفّف فقط: حكم «نتيجة الرد» الجزئي أو الرافض أو الغامض، ثم الاتجاه غير المؤكد، ثم rxGuard. لا يُضاف اعتماد جديد */
+function wqState(w, reply){ let r = wqStateBase(w, reply); const out = w?.dir === "out"; if (wqDir(w) === "out" && !r[2] && w.act_ok) r = ["تمت الموافقة (بالإجراءات)", "ok", null];
+  if (out && r[1] === "ok") { const R = wriOf(w); if (["part", "no", "unclear", "edit", "more"].includes(R.k)) r = [`بحاجة لمراجعة: ${R.label}`, "warn", r[2]]; }
+  r = wqDirGuardState(r, w, S.wqDirRev); return out ? rxGuard(r, rxOf(w)) : r; }
 function wqDocBox(o, title, open){ if (!o) return "";
   return `<details class="wqp"${open ? " open" : ""}><summary><b>${title}</b><span class="num">${esc(o.no || "")}</span><span class="s">${fmt(wqDate(o))}</span><button type="button" class="lnk" data-wq="${esc(o.id)}">فتح</button></summary>
     <div class="wqp-m"><b>${esc(o.subj || "")}</b><span class="s">${wqDir(o) === "out" ? "إلى" : "من"}: ${esc(wqClean(wqDir(o) === "out" ? o.to_whom : (wqFrom(o) || o.sender || "")) || "—")}</span></div>

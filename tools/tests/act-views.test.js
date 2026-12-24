@@ -50,14 +50,13 @@ test("الافتراضي «الحالية والقادمة» والفلاتر ا
   assert.match(CSS, /\.av-bar/); assert.match(CSS, /tr\[data-avg="past"\]/); assert.match(CSS, /\.av-all/);
 });
 
-/* محاكاة صغيرة لفلترة النظام عبر غلاف filterActs الحقيقي */
+/* فلترة النظام الحقيقية فوق أساس مبسّط */
 test("فلترة القوائم: الافتراضي يُخفي المنتهية والملغاة دون حذفها، وفلتر التنفيذ لا يستنتج من التاريخ", () => {
   const S = { view: "acts", f: {}, permits: [{ id: "p1", act_id: "x3" }], checkins: [{ permit_id: "p1", day: "2026-11-01", held: true }], srecs: [], aexec: null };
   const src = MOD.slice(MOD.indexOf("function actGroup("), MOD.indexOf("/* شريط المجموعات"))
-    .replace("const _effAct219 = effAct;", "").replace(/effAct = function[\s\S]*?return e; \};/, "")
     .replace(/async function avExecLoad[\s\S]*?\n}\n/, "");
   const base = (L, f) => L.filter(e => !f.st || e.st === f.st);
-  const filterActs = new Function("S", "_filterActs219", "fmt", "esc", src.replace("const _filterActs219 = filterActs;", "") + "; return { filterActs, actExec };")(S, base, x => x, x => x);
+  const filterActs = new Function("S", "filterAp", "fmt", "esc", src + "; return { filterActs, actExec };")(S, base, x => x, x => x);
   const E = [["x1", "جارٍ"], ["x2", "قادم"], ["x3", "منتهٍ"], ["x4", "منتهٍ"], ["x5", "ملغى"], ["x6", "مؤجل"], ["x7", "بلا تاريخ"]].map(([id, st]) => ({ id, st, grp: actGroup(st) }));
   const ids = f => filterActs.filterActs(E, f).map(e => e.id).join(",");
   assert.equal(ids({}), "x1,x2,x7");

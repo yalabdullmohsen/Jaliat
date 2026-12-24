@@ -57,7 +57,6 @@ function wqStateBase(w, reply){ if (wqDir(w) === "out") { const r = reply.get(w.
     const d = Math.round((dOf(TODAY) - dOf(wqDate(w))) / 864e5); return [d > 0 ? `بانتظار الرد · ${arCount(d, "يوم")}` : "بانتظار الرد", d > 14 ? "warn" : "", null]; }
   const r = wqRes(w); return r === "ok" ? [w.appr_scope ? "موافقة جزئية" : "موافقة", "ok", null] : r === "no" ? ["اعتذار", "bad", null] : [w.action_state === "لم يُتخذ إجراء" ? "بانتظار إجراء" : "", w.action_state === "لم يُتخذ إجراء" ? "warn" : "", null]; }
 /* v314: حالة العرض (القائمة وكتب القاعات) منفصلة عن wqState الذي يقرأ منه مسار الموافقات؛ add314 يبدّلها بالحكم الموحّد لنتيجة الرد */
-function wqStateView(w, reply){ return wqState(w, reply); }
 S.wqt = new Map();
 async function wqtLoad(){ const { data } = await sbAll("wq_track", { key:"wq_id" }); S.wqt = new Map((data || []).map(r => [r.wq_id, r])); }
 const WQ_TRK = "2026-10-01";

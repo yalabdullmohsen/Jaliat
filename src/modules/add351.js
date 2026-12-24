@@ -22,10 +22,6 @@ function no351Btn(nav){ let b = nav.querySelector(":scope > .no351-b"); if (!b) 
     b.innerHTML = `<svg aria-hidden="true"><use href="#i-menu"/></svg><span>ترتيب القائمة</span>`; }
   if (nav.lastElementChild !== b) nav.appendChild(b); }
 
-/* التحميل: النسخة المحلية فورًا، ثم المحفوظ في الحساب */
-const _start351 = start;
-start = async function(session){ try { const id = session?.user?.id; if (id) no351Set(LS.get("navord:" + id, null)); } catch (e) { logErr("add351:boot", e); } return _start351.apply(this, arguments); };
-
 /* ---------- نافذة الترتيب ---------- */
 const no351Shown = b => !b.hidden && !b.matches(".vg-off,.nv339-off") && !(b.classList.contains("admin-only") && !S.admin);
 function no351Label(b){ const c = b.cloneNode(true); c.querySelectorAll(".nb,svg,.chip,i").forEach(x => x.remove()); return c.textContent.trim(); }

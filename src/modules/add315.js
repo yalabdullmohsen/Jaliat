@@ -20,13 +20,9 @@ function wqDirGuardAppr(a, docs, rev){ if (!a || a.k !== "ok") return a; const b
 /*WQDIR-PURE-END*/
 if (typeof module !== "undefined") module.exports = { wqDirSure, wqDirGuardState, wqDirGuardAppr, WQDIR_REV, WQDIR_UNK };
 
+async function wqDirRevLoad(){ try { const { data, error } = await sb.rpc("wq_dir_review"); if (!error) S.wqDirRev = new Set((data || []).map(x => String(x.doc_id))); } catch (e) { /* قبل B20: لا قائمة */ } }
 if (typeof window !== "undefined") {
   S.wqDirRev = new Set();
-  async function wqDirRevLoad(){ try { const { data, error } = await sb.rpc("wq_dir_review"); if (!error) S.wqDirRev = new Set((data || []).map(x => String(x.doc_id))); } catch (e) { /* قبل B20: لا قائمة */ } }
-  const _loadWq315 = loadWq;
-  loadWq = async function(){ await Promise.all([_loadWq315.apply(this, arguments), wqDirRevLoad()]); };
-  const _wqState315 = wqState;
-  wqState = function(w, reply){ return wqDirGuardState(_wqState315.apply(this, arguments), w, S.wqDirRev); };
   const _apprOf315 = apprOf;
   apprOf = function(e, c){ const a = _apprOf315.apply(this, arguments); if (!a || a.k !== "ok" || !e || !e.doc || docBy[e.doc]) return a;
     const cx = c || apprCtx(), w = cx.by.get(wqKeyNo(e.doc)); if (!w) return a;

@@ -18,8 +18,6 @@ document.addEventListener("click", ev => { const a = ev.target.closest('a[href*=
   try { const u = new URL(a.href); const n = (u.pathname.match(/\d{8,}/) || [])[0] || u.searchParams.get("phone") || ""; if (!n) return;
     ev.preventDefault(); ev.stopPropagation(); waApp(n, u.searchParams.get("text") || ""); } catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ } }, true);
 
-/* بطاقة «ركّب الجسر» في الرئيسية: أُلغيت */
-function bridgeCard() { return ""; }
 
 /* صفحة «واتساب القسم»: فتح التطبيق مباشرة، أو مراسلة رقم */
 function vWhatsApp(){

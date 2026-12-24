@@ -23,12 +23,10 @@ document.addEventListener("change", async ev => { const t = ev.target, D = t.dat
   if (D.caall && !(await uiDialog({ title:"تحديد المنسق", msg:`تُحدَّد ${arCount(keys.length, "مسجد")} من «${D.caall}» للمنسق «${t.value}».`, ok:"تحديد" }))) { t.disabled = false; t.value = ""; return; }
   try { await caSet(keys, t.value); S.f.caop = 1; const y = scrollY; render(); scrollTo(0, y); toast(`✓ حُدد المنسق: ${t.value}`); } catch (e) { t.disabled = false; writeFail(e); } });
 document.addEventListener("toggle", ev => { if (ev.target.dataset?.cap !== undefined) S.f.caop = ev.target.open ? 1 : ""; }, true);
-{ const _v = vKhatibs; vKhatibs = function(){ return cmPanel() + caPanel() + _v(); }; }
 
 /* ---------- طلبات فتح التسجيل ---------- */
 const CA_WHY = { permit:"لم يصدر تصريح الدرس", approval:"لا موافقة مسجلة للدرس", ended:"انتهت موافقة الدرس", soon:"لم تبدأ مدة الموافقة" };
 async function caLoad(){ const { data, error } = await sb.rpc("rec_open_list"); if (!error) CA.asks = Array.isArray(data) ? data : []; }
-{ const _l = srecLoad; srecLoad = async function(){ await Promise.all([_l.apply(this, arguments), caLoad()]); }; }
 /* المسحوبة بعد القائمة */
 function srecLast361(){ const all = S.srecs, live = all.filter(r => !r.proof?.withdrawn); let h; S.srecs = [...live, ...all.filter(r => r.proof?.withdrawn)]; try { h = srecMonth70(); } finally { S.srecs = all; } return h; }
 hookOn("vSermRec", h => { const L = CA.asks; if (!L.length) return h;

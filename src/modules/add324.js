@@ -206,7 +206,7 @@ function ia4Card(){ if (IA4.st === "ready") return `<div class="ia4-card ia4-ok"
 function ia4SetHTML(){ return `<div class="ia4-set"><b>الذكاء الاصطناعي المحلي</b><dl class="ia-dl"><dt>الحالة</dt><dd>${esc({ ready:"يعمل · " + IA4.model, loading:IA4.txt, idle:"يجهّز", off:"غير مفعّل", error:IA4.err, unsupported:"الجهاز لا يدعم WebGPU" }[IA4.st] || "")}</dd>
   <dt>الخصوصية</dt><dd>يعمل على جهازك فقط، ولا تُرسل أسئلتك أو بياناتك لأي جهة. يُنزَّل مرة واحدة عند التفعيل.</dd></dl>
   ${IA4.st === "ready" || IA4.st === "loading" ? `<button type="button" class="btn btn-ghost" data-ia4off>إيقاف على هذا الجهاز</button>` : `<button type="button" class="btn btn-primary" data-ia4on>تفعيل على هذا الجهاز</button>`}</div>`; }
-const _iaWelcome324 = iaWelcome; iaWelcome = function(c){ return _iaWelcome324(c).replace(/(<div class="ia3-snap")/, ia4Card() + "$1"); };
+function iaWelcome(c){ return iaWelcome0(c).replace(/(<div class="ia3-snap")/, ia4Card() + "$1"); }
 function iaSetHTML(){ return iaSetHTML0().replace(/(<div class="ia-panel"><div class="ia-ph"><b>إعدادات متقدمة<\/b><\/div>)/, "$1" + ia4SetHTML()); }
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-ia4on],[data-ia4off],[data-ia4set]"); if (!t) return;
   if (t.dataset.ia4on !== undefined) { LS.set("ia4-on", true); return ia4Load(); }

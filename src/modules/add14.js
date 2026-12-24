@@ -69,7 +69,6 @@ async function pushSync(ask){
     S.push.on = !error; return S.push.on;
   } catch (e) { console.warn("push", e); S.push.on = false; return false; }
 }
-function devNotify(){} function dailyDigest(){} /* the server sends these now, per person */
 
 /* ---------- bell: personal notifications + live summary ---------- */
 
@@ -138,7 +137,7 @@ function taskCardBase(t, mgr){
 function tkMgr(op){ return !!S.admin || (S.perms || []).includes(op || "task_add"); }
 function tkPeople(keep){ const sec = typeof jlSec === "function" ? jlSec() : "com_m", wide = S.me?.dept === "all" || String(S.me?.dept || "").startsWith("ctl_");
   return S.profiles.filter(p => p.id === keep || (p.active && !p._ext && p.role !== "viewer" && (!wide || (p.dept || "com_m") === sec || (sec === "com_m" && p.dept === "all" && p.role === "admin")))); }
-function vTasks(){ return hookPipe("vTasks", vTasks0); }
+function vTasks(){ tkPrune(); return hookPipe("vTasks", vTasks0); }
 function vTasks0(){
   const me = S.me.id, tab = S.f.tkt || (tkMgr() ? "team" : "mine");
   const mine = S.tasks.filter(t => t.assignee === me), open = mine.filter(t => TK_OPEN.includes(t.status)), done = mine.filter(t => t.status === "منجزة").sort((a, b) => (b.done_at || "").localeCompare(a.done_at || ""));

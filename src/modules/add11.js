@@ -21,7 +21,7 @@ function live11(){
   if (x11Channel) sb.removeChannel(x11Channel);
   const up = (L, p) => p.eventType === "DELETE" ? L.filter(x => x.id !== p.old?.id) : [p.new, ...L.filter(x => x.id !== p.new.id)];
   x11Channel = sb.channel("x11")
-    .on("postgres_changes", { event:"*", schema:"public", table:"requests" }, p => { if(S.reqLoadedScope!==reqAccountScope())return; S.reqs = up(S.reqs, p); if (p.eventType === "INSERT" && p.new.created_by !== S.me?.id) { toast(`طلب وارد جديد: ${p.new.data?.org || p.new.data?.comm || ""}`); devNotify("طلب وارد جديد", p.new.data?.org || p.new.data?.comm || "افتح طلبات المنسقين"); } bellRefresh(); if (["inbox", "home", "tasks", "myinbox"].includes(S.view) && $("#drawer").hidden) render(); })
+    .on("postgres_changes", { event:"*", schema:"public", table:"requests" }, p => { if(S.reqLoadedScope!==reqAccountScope())return; S.reqs = up(S.reqs, p); if (p.eventType === "INSERT" && p.new.created_by !== S.me?.id) { toast(`طلب وارد جديد: ${p.new.data?.org || p.new.data?.comm || ""}`); } bellRefresh(); if (["inbox", "home", "tasks", "myinbox"].includes(S.view) && $("#drawer").hidden) render(); })
     .subscribe();
 }
 
@@ -222,7 +222,7 @@ async function rqApprove(){
 }
 
 /* =============== 3) Watheqa letter draft (one letter per governorate) =============== */
-function letterData(src){
+function letterDoc(src){
   if (src === "req") { const f = rqRead(); return { comm:f.comm, coord:f.coord, org:f.org, start:f.start, end:f.end, acts:S.rqActs.map(a => ({ ...a, comm:f.comm })) }; }
   const e = S.byId.get(src); if (!e) return null;
   return { comm:e.comm, coord:"", org:"", start:e.start, end:e.end, acts:[{ ...S.acts.get(e.id), mosque:e.mosque, gov:e.gov }] };
@@ -451,7 +451,7 @@ hookOn("palAll", A0 => {
   return A;
 }, "add11:_palAll11");
 hookOn("boot9", () => {
-  Promise.all([loadReqs(), loadAtt()]).then(() => { live11(); bellRefresh(); dailyDigest(); if ($("#drawer").hidden && ["inbox", "attend", "home", "tasks", "myinbox"].includes(S.view)) render(); });
+  loadReqs().then(() => { live11(); bellRefresh(); if ($("#drawer").hidden && ["inbox", "attend", "home", "tasks", "myinbox"].includes(S.view)) render(); });
   setInterval(bellRefresh, 60000);
 }, "add11:_boot9x");
 function onRemote(t, p){ onRemote0(t, p); bellRefresh(); }

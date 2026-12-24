@@ -17,9 +17,12 @@ async function odCfgSave(v){ OD.cfg = { ...(OD.cfg || {}), ...v }; const { error
 
 /* ================= v36: letters submitted from «إنجاز» go to Watheqa automatically (outbox → scheduled task saves the draft) ================= */
 S.wqOut = null;
-// coordinator name for the letter notes: from the request, else from the community's coordinator (one community per coordinator)
-const _letterData36 = letterData;
-letterData = function(src){ const L = _letterData36(src); if (L && !L.coord) { const c = S.comms.find(x => x.name === L.comm); L.coord = c?.coord || S.coords.find(x => x.comm === L.comm && (x.role || "منسق") === "منسق")?.name || ""; } return L; };
+/* بيانات الكتاب من طلب أو نشاط، أو «renew:رقم» لتجديد موافقة (الدروس المغطّاة بتصريح ساري خارجه، والمدة من rnDates).
+   المنسق من الطلب، وإلا فمنسق الجالية */
+function letterData(src){ const no = String(src).startsWith("renew:") ? String(src).slice(6) : "", L = no ? lcWith(no, () => letterRenew(no)) : letterDoc(src); if (!L) return L;
+  if (!L.coord) { const c = S.comms.find(x => x.name === L.comm); L.coord = c?.coord || S.coords.find(x => x.comm === L.comm && (x.role || "منسق") === "منسق")?.name || ""; }
+  if (no) { const x = rnDates(no); L.start = x.start; L.end = x.end; L.renewOf = x.d.no; L.renewEnd = x.d.end || ""; }
+  return L; }
 const WO_ST = { pending:["بانتظار وثيقة", "warn"], working:["جارٍ الحفظ", "warn"], drafted:["حُفظت مسودة في وثيقة ✓", "ok"], failed:["تعذّر، راجعه", "bad"], cancelled:["أُلغي", ""] };
 function woGate(src){ const L = letterData(src); if (!L) return ["لا توجد بيانات"]; const m = [];
   if (!L.coord) m.push("اسم المنسق"); if (L.acts.some(a => !a.mosque)) m.push("مسجد غير مسجل في النظام"); if (L.acts.some(a => !a.time)) m.push("وقت النشاط"); if (L.acts.some(a => !a.daily && !(a.days || []).length)) m.push("أيام النشاط"); if (L.acts.some(a => !(a.gov || mosBy[a.mosque]?.gov))) m.push("المحافظة"); return m; }

@@ -26,8 +26,8 @@ async function loadAll(){
   const rows = await lcFetch(); lcApply(rows); lcSave(rows); return rows[3].length === 0;
 }
 // a signed-out device keeps nothing behind
-const _showLogin22 = showLogin;
-showLogin = function(msg){ Object.assign(LCM, { rows:null, prof:null, snap:null }); try { Object.keys(localStorage).filter(k => k.startsWith("enjaz-c1-")).forEach(k => localStorage.removeItem(k)); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } const v = $("#view"); if (v?.dataset.snap) { v.innerHTML = ""; delete v.dataset.snap; } const r = _showLogin22(msg); arStatusLine(); return r; };
+function showLogin(msg){ try { LSP.onLogout(); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ }
+  Object.assign(LCM, { rows:null, prof:null, snap:null }); try { Object.keys(localStorage).filter(k => k.startsWith("enjaz-c1-")).forEach(k => localStorage.removeItem(k)); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } const v = $("#view"); if (v?.dataset.snap) { v.innerHTML = ""; delete v.dataset.snap; } showLogin0(msg); arStatusLine(); }
 
 /* Excel library: loaded only when it is needed (it was ~900 KB on every start) */
 let xlsxP = null;

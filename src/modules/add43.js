@@ -22,7 +22,8 @@ hookOn("priorities", P0 => { const P = P0; const L = S.reqs.filter(r => OPEN_ST(
 
 /* ---------- sermon recordings (from the coordinators' portal) ---------- */
 S.srecs = []; S.ftopics = [];
-async function srecLoad(){ sb.from("friday_topics").select("*").order("fri", { ascending:false }).limit(30).then(({ data }) => { S.ftopics = data || []; if (S.view === "sermrec" && $("#drawer").hidden) render(); }); const { data } = await sb.from("sermon_recs").select("*").neq("comm", "__test__").order("created_at", { ascending:false }).limit(300); S.srecs = data || [];
+function srecLoad(){ return Promise.all([srecRows(), caLoad(), glLoad()]); }
+async function srecRows(){ sb.from("friday_topics").select("*").order("fri", { ascending:false }).limit(30).then(({ data }) => { S.ftopics = data || []; if (S.view === "sermrec" && $("#drawer").hidden) render(); }); const { data } = await sb.from("sermon_recs").select("*").neq("comm", "__test__").order("created_at", { ascending:false }).limit(300); S.srecs = data || [];
   const m = srMonthState70(); if (S.view === "sermrec") { if (m.loaded && !m.error) srMonthMerge70(m.rows); await srMonthLoad70(true); } }
 hookOn("boot9", () => { srecLoad().then(() => { if ($("#drawer").hidden && ["sermrec", "home"].includes(S.view)) render(); }); }, "add43:_boot9s53");
 const SREC_ST = { new:["بانتظار التفريغ", ""], working:["جارٍ التفريغ والترجمة", "warn"], done:["مترجمة", "ok"], error:["تعذّرت الترجمة", "bad"], waiting_key:["الترجمة غير مفعّلة", "warn"] };
@@ -67,7 +68,6 @@ function vSermRec(){ return hookPipe("vSermRec", srecLast361); }
 function vSermRec0(){ const L = S.srecs;
   const wk = S.srecs.some(r => r.status === "waiting_key");
   return `${wk ? `<div class="check"><b>الترجمة التلقائية تحتاج تفعيلًا</b><span>التسجيلات تصل وتُسمع الآن. للترجمة المجانية: مفتاح Gemini مجاني من aistudio.google.com يُضاف باسم GEMINI_API_KEY في Supabase (Edge Functions ثم Secrets)، ثم «إعادة الترجمة».</span></div>` : ""}
-  ${ftCard()}
   <div class="sr-l">${L.map(r => { const st = r.status === "working" && r.seg ? [`جارٍ الترجمة: الجزء ${r.seg + 1}${r.segs ? " من " + r.segs : ""}`, "warn"] : SREC_ST[r.status] || SREC_ST.new, fl = r.flags && !/لا ملاحظات/.test(r.flags), pr = r.proof || {}, late = pr.rule && pr.in_rule === false, off = r.adherence && r.adherence !== "ملتزم", dur = srDurWarn(r);
     const when = r.fri ? fmt(r.fri) : fmt(String(r.created_at).slice(0, 10)), q = [r.khatib, r.comm, r.mosque, r.lang].filter(Boolean).join(" ");
     return `<div class="panel sr-i${r.reviewed_at ? "" : " sr-new"}" data-q="${esc(q)}" data-cm="${esc(r.comm || "")}" data-at="${esc(String(r.created_at || "").slice(0, 10))}"><div class="sr-h"><div><b>${typeof lnkKh === "function" ? lnkKh(r.khatib) : esc(r.khatib || "خطيب")}</b><span class="s">${typeof lnkComm === "function" ? lnkComm(r.comm) : esc(r.comm)}${r.mosque ? " · " + (typeof lnkMos === "function" ? lnkMos(r.mosque) : esc(r.mosque)) : ""}${r.act_id && typeof lnkAct === "function" ? " · " + lnkAct(r.act_id) : ""}</span><span class="s">${when}${r.lang ? " · " + esc(r.lang) : ""}${r.secs ? " · " + mmss2(r.secs) : ""}</span></div>

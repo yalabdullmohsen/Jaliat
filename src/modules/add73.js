@@ -5,9 +5,9 @@ function apBadge(e, c){ const a = apprOf(e, c);
   if (a.k === "ok") { const p = apPermit(e, a); return `<span class="chip ok">✓ تمت الموافقة</span>${p === "old" ? "" : p === "need" ? `<span class="chip gold">متبقي: إصدار تصريح</span>` : `<span class="chip ok">✓ ${p === "sent" ? "أُرسل التصريح" : "صدر التصريح"}</span>`}`; }
   if (a.k === "none") return `<span class="chip">بلا رقم كتاب</span>`;
   return `<span class="chip bad">لم تتم الموافقة${a.partial ? " على هذا الموعد" : ""}</span><span class="s ap-n">${a.k === "no" && a.label ? esc(a.label) + "<br>" : ""}يرجى إبلاغ المنسق${a.label && a.k === "wait" ? " · " + esc(a.label) : ""}</span>`; }
-const _filterActs73 = filterActs;
-filterActs = function(L, f){ const m = String(f.st || "").startsWith("ap_") ? f.st : ""; if (!m) return _filterActs73(L, f); const c = apprCtx();
-  const rest = _filterActs73(L, { ...f, st:"" }); return rest.filter(e => m === "ap_no" ? ["no", "wait"].includes(apprOf(e, c).k) : m === "ap_issued" ? ["ap_issued", "ap_sent"].includes(apStage(e, c)) : apStage(e, c) === m); };
+/* فلتر الموافقة والتصريح (ap_…) */
+function filterAp(L, f){ const m = String(f.st || "").startsWith("ap_") ? f.st : ""; if (!m) return filterActs0(L, f); const c = apprCtx();
+  const rest = filterActs0(L, { ...f, st:"" }); return rest.filter(e => m === "ap_no" ? ["no", "wait"].includes(apprOf(e, c).k) : m === "ap_issued" ? ["ap_issued", "ap_sent"].includes(apStage(e, c)) : apStage(e, c) === m); }
 function actsTable73(list, showComm){ const h = actsTable2(list, showComm); if (!list.length) return h; const c = apprCtx();
   return h.replace("<th></th></tr></thead>", `<th>الموافقة والتصريح</th><th></th></tr></thead>`).replace(/<tr data-open="act:([^"]+)">([\s\S]*?)<\/tr>/g, (m, id, inner) => { const e = S.byId?.get(id) || S.E.find(x => x.id === id); if (!e) return m;
     return `<tr data-open="act:${id}">${inner.replace(/<td>(?:(?!<td>)[\s\S])*<\/td>\s*$/, t => `<td class="ap-c"><div class="ap-w">${apBadge(e, c)}</div></td>` + t)}</tr>`; }); }
@@ -44,8 +44,6 @@ const tkDead = t => { if (!t || !TK_OPEN.includes(t.status)) return false; const
 function tkPrune(){ const dead = (S.tasks || []).filter(tkDead); if (!dead.length) return;
   S.tasks = S.tasks.filter(t => !dead.includes(t));
   if (S.admin) dead.forEach(async t => { const r = await sb.from("tasks").update({ status:"ملغاة" }).eq("id", t.id); if (r?.error) console.warn("tkPrune", r.error.message); }); }
-const _vTasks73 = vTasks;
-vTasks = function(){ tkPrune(); return _vTasks73(); };
 
 /* إصدار التصريح: البيانات تكتمل تلقائيًا من كتاب النشاط في وثيقة (الطلب والرد والموافقة)، وتُسجَّل في التصريح */
 function pBook(actId){ const e = S.byId?.get(actId); if (!e?.doc) return null; const c = apprCtx(), a = apprOf(e, c); if (a.k !== "ok") return null;

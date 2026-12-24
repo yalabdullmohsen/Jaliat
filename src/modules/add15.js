@@ -79,8 +79,6 @@ document.addEventListener("click", ev => {
 function letterOpen15(src){ letterOpenBase(src); $(".drawer-f [data-close]")?.insertAdjacentHTML("beforebegin", `<button class="btn btn-primary" type="button" data-ext="${WATHEQA}">فتح نظام وثيقة</button>`); }
 
 hookOn("palAll", A0 => { const A = A0; A.unshift({ g:"إجراءات", t:"فتح نظام وثيقة", s:"watheqa.awqaf.gov.kw", ic:"i-doc", run:() => window.open(WATHEQA, "_blank", "noopener"), txt:"وثيقه watheqa كتب" }); return A; }, "add15:_palAll15");
-/* attendance was removed، stop loading it */
-async function loadAtt(){ S.att = []; }
 
 /* ================= questions between colleagues ================= */
 TITLES.questions = "الأسئلة";

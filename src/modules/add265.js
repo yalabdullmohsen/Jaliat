@@ -33,13 +33,12 @@ const AGK = { man:null, loaded:0, pending:null, diff:null, diffAt:0, busy:false 
 async function agkManLoad(force){ if (!force && AGK.man && Date.now() - AGK.loaded < 6e4) return AGK.man;
   try { const { data } = await sb.from("settings").select("value").eq("key", AGK_MAN_KEY).maybeSingle(); AGK.man = data?.value || LS.get("agk-man", null); } catch (_) { AGK.man = LS.get("agk-man", null); }
   AGK.loaded = Date.now(); return AGK.man; }
-const _agkBuild265 = agkBuild;
-agkBuild = function(src, o){ const pk = _agkBuild265(src, o);
+function agkBuild(src, o){ const pk = agpWithRules(agkBuild0(src, o), src && src.at);
   const kb = pk.files.find(f => f.name === "05-مركز-المعرفة.txt");
   if (kb) { const d = agkDedupe(kb.text); kb.text = d.text; pk.stats.kbDup = d.removed; }
   const df = agkDiff(pk.files, AGK.man, (src && src.at) || "");
   const ix = pk.files.find(f => f.name === "00-اقرأني.txt"); if (ix) ix.text += agkManText(df.man);
-  pk.diff = df; pk.chars = pk.files.reduce((n, f) => n + f.text.length, 0); AGK.pending = df; return pk; };
+  pk.diff = df; pk.chars = pk.files.reduce((n, f) => n + f.text.length, 0); AGK.pending = df; return pk; }
 async function agkRun(){ await agkManLoad(true); const before = LS.get(agkKey(), null)?.at; AGK.pending = null;
   await agkRun0(); const after = LS.get(agkKey(), null)?.at;
   if (after && after !== before && !AGT.err && AGK.pending) { const m = AGK.pending.man; LS.set("agk-man", m);

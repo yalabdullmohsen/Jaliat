@@ -10,8 +10,6 @@ async function finExportGuard(scope){
   let error; try { ({ error } = await sb.rpc("fin_export_log", { p_scope:scope, p_rows:0 })); } catch (e) { error = e; }
   if (error) { logErr("add215", error); toast("تعذّر تسجيل التصدير، فلم يُنشأ الملف. أعد المحاولة"); return false; } return true; }
 const ibMask = r => r && r.iban_last4 ? (r.iban_ok ? "•••• " : "×××× ") + r.iban_last4 : "";
-const _ibanOk215 = ibanOk;
-ibanOk = function(v){ const s = String(v || ""); if (s.startsWith("•••• ")) return true; if (s.startsWith("×××× ")) return false; return _ibanOk215(v); };
 /* v249: rpcAll يمر بـ rpcList (عدّ exact وترقيم وفحص اكتمال)؛ الجلب الناقص خطأ فلا يُعرض الآيبان الكامل لقائمة ناقصة */
 async function rpcAll(fn, key){ const r = await rpcList(fn, null, key); return r.error ? { error:r.error } : { data:r.data || [] }; }
 /* v250: المبلغ لا يُقرأ مباشرة؛ يأتي من reward_amounts للمخولين (fin_export أو iban_view أو مدير القسم) */

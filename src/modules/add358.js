@@ -5,7 +5,6 @@
 function wqKeepJal(L){ const keep = new Set(), nos = new Set(), ids = new Set(); for (const w of L) if (wqIsJal(w) || docBy[w.no]) { keep.add(w.id); ids.add(w.id); if (w.no) nos.add(String(w.no)); }
   for (const w of L) if (keep.has(w.id)) for (const r of w.refs || []) nos.add(String(r));
   return L.filter(w => keep.has(w.id) || (w.parent && ids.has(w.parent)) || (w.no && nos.has(String(w.no).split("-").slice(0, 2).join("-"))) || (w.refs || []).some(r => nos.has(String(r)))); }
-{ const _l = loadWq; loadWq = async function(){ await _l.apply(this, arguments); S.wq = wqKeepJal(S.wq || []); }; }
 hookOn("boot9", () => { S.wq = wqKeepJal(S.wq || []); }, "add358:wq");
 
 /* ---------- ما ينقص الدرس قبل إصدار تصريحه ---------- */

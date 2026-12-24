@@ -1,23 +1,13 @@
 /* ================= v29: data completion · renewal letter · monthly PDF · coordinators portal links · admin protection ================= */
 Object.assign(TITLES, { fix:"إكمال البيانات", report:"التقرير الشهري", portal:"بوابة إنجاز" });
 
-/* ---------- 1) mosques with the same name always show their area ---------- */
-const _derive29 = derive;
-derive = function(){ _derive29(); const cnt = {}; for (const m of S.mosques) cnt[m.name] = (cnt[m.name] || 0) + 1;
-  for (const e of S.E) if (e.mos && cnt[e.mos.name] > 1 && e.area && !e.mosName.includes("، ")) e.mosName += "، " + e.area; };
-
 /* ---------- 2) «إكمال البيانات» ---------- */
-const fixActs = () => S.E.filter(e => !["ملغى", "مكتمل"].includes(e.status)).map(e => ({ e, miss:[!e.mosque && "المسجد", !e.sl && "الوقت", (!e.daily && !e.days.length) && "اليوم", (!e.start || !e.end) && "التاريخ", !e.comm && "الجالية", !e.lect && "المحاضر"].filter(Boolean) })).filter(x => x.miss.length);
-const fixComms = () => commNames.filter(c => !S.coords.some(k => k.comm === c && k.phone && k.status !== "سابق"));
-const fixCoords = () => S.coords.map((c, i) => ({ c, i })).filter(x => x.c.status !== "سابق" && !x.c.phone);
-let fixCount = () => fixActs().filter(x => x.miss.some(m => m !== "المحاضر")).length + fixComms().length + fixCoords().length;
+const fixCount = () => fixRows().length;
 
 /* ---------- 4) renewal letter (Watheqa format) from «تذكير التجديد» ---------- */
-const _letterData29 = letterData;
-letterData = function(src){ if (String(src).startsWith("renew:")) { const no = src.slice(6), d = S.docs.find(x => x.no === no); if (!d) return null;
+function letterRenew(no){ const d = S.docs.find(x => x.no === no); if (!d) return null;
   const acts = S.E.filter(e => e.doc === no && !["ملغى", "مكتمل"].includes(e.status)); const co = S.coords.find(c => c.comm === d.comm && c.status !== "سابق");
-  const start = addDays(d.end, 1); return { comm:d.comm, coord:co?.name || "", org:"", start, end:addMonths(start, 6), renew:no, acts:acts.map(e => ({ ...S.acts.get(e.id), mosque:e.mosque, gov:e.gov })) }; }
-  return _letterData29(src); };
+  return { comm:d.comm, coord:co?.name || "", org:"", renew:no, acts:acts.map(e => ({ ...S.acts.get(e.id), mosque:e.mosque, gov:e.gov })) }; }
 
 /* ---------- 5) monthly report → PDF ---------- */
 S.repMonth = S.repMonth || addMonths(TODAY.slice(0, 7) + "-01", -1).slice(0, 7);
@@ -55,7 +45,6 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("bu
   if (D.ptwa) { const co = S.coords.find(k => k.comm === D.ptwa && k.phone && k.status !== "سابق"); return waOpen(co?.phone || "", portalMsg(D.ptwa, co)); }
 });
 /* sidebar: collapsible groups (remembered), the current page's group always open */
-var ngApply;
 document.addEventListener("click", ev => { const b = ev.target.closest("#nav [data-ng]"); if (!b) return; ev.stopPropagation(); const g = b.closest(".ng"); const cl = !g.classList.contains("cl");
   g.classList.toggle("cl", cl); b.setAttribute("aria-expanded", String(!cl)); let st = {}; try { st = JSON.parse(localStorage.getItem("ng") || "{}"); } catch (_) { /* قيمة محفوظة تالفة: تبقى القيمة الافتراضية */ } st[g.dataset.g] = cl;
   // accordion: opening a group folds the others (except the one holding the open page) so the list stays short

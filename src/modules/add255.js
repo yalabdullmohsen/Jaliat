@@ -43,7 +43,7 @@ function agkSla(r, o){ const st = r.startLabel || r.start || "نقطة البد�
   if (r.owner) P.push(`المسؤول: ${r.owner}`); if (r.prio) P.push(`الأولوية: ${r.prio}`);
   return P.join("؛ "); }
 function agkClean(s, o){ const m = o && o.mask ? o.mask(s) : { text:String(s == null ? "" : s), hits:[] }; const z = o && o.neutral ? o.neutral(m.text) : { text:m.text, n:0 }; return { text:z.text, hits:m.hits, inj:z.n }; }
-function agkBuild(src, o){ o = o || {}; const at = src.at || "", F = [], st = { kbIn:0, kbOut:0, kbSecret:0, kbPii:0, inj:0, masked:0 };
+function agkBuild0(src, o){ o = o || {}; const at = src.at || "", F = [], st = { kbIn:0, kbOut:0, kbSecret:0, kbPii:0, inj:0, masked:0 };
   const add = (name, title, body) => F.push({ name, text:agkHead(title, at) + body.trim() + "\n" });
   /* 1) دليل الاستخدام */
   const G = src.guides || {}, T = src.titles || {};

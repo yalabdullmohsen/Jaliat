@@ -1,5 +1,4 @@
 /* ===== v70: تسجيلات الخطب والدروس: تبويب «حسب المنسق» (منسق ← مساجده، مربوط بمساجد الخطباء)، مزامنة فورية، الترجمة ظاهرة، وإلغاء «موضوع الجمعة المعتمد» ===== */
-function ftCard(){ return ""; }
 let srecCh = null;
 function srecLive(){ try { if (srecCh) sb.removeChannel(srecCh);
   srecCh = sb.channel("srecs").on("postgres_changes", { event:"*", schema:"public", table:"sermon_recs" }, p => { const n = p.new;

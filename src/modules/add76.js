@@ -19,13 +19,6 @@ function clashBase(a, b){
 };
 const sameLectElsewhere = (e, o) => o.id !== e.id && e.live && o.live && e.sl && o.sl && e.mosque !== o.mosque && e.names.length === 1 && o.names.length === 1
   && sameLect(e.names, o.names) && !(e.start > o.end || o.start > e.end) && e.days.some(d => o.days.includes(d)) && e.sl[0] < o.sl[1] && o.sl[0] < e.sl[1];
-const _issuesAud = issues;
-issues = function(e){ const out = _issuesAud(e);
-  for (const c of e.cf) { const r = monthWeek(e.rep) || monthWeek(c.o.rep); const lab = r && PREP.find(x => x[0] === r)?.[1]; if (lab) { const i = out.find(z => z.t.endsWith(`(رقم ${c.o.n})`)); if (i) i.t += `، في «${lab}» فقط`; } }
-  for (const o of S.E || []) if (sameLectElsewhere(e, o)) out.push({ lv:"warn", t:`المحاضر نفسه في ${o.mosName || "مسجد آخر"} بالوقت نفسه (رقم ${o.n})، ليس تعارضًا إن كان عنده بديل` });
-  return out; };
-const _deriveAud = derive;
-derive = function(){ _deriveAud(); for (const e of S.E) e.issues = issues(e); };
 hookOn("actForm", (r, id) => { if (S.form?.kind !== "act") return r;
   const a = id ? (S.acts.get(id) || {}) : {};
   $("#f-lect")?.closest(".fld")?.insertAdjacentHTML("afterend", fld("f-aud", "الفئة", `<select class="f" id="f-aud"${dis()}>${opts(AUD, audOf(a))}</select>`));

@@ -172,6 +172,4 @@ document.addEventListener("click", ev => { const b = ev.target.closest("#nav [da
   st[g] = !el.classList.contains("c230"); wsLS.set("nav230", st); nav230State(); }, true);
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender230) */
 hookOn("afterRender:chain", function(v){ try { nav230(); } catch (e) { console.warn("nav230", e); } }, "add230:ar1");
-const _ngApply230 = ngApply;
-ngApply = function(){ _ngApply230.apply(this, arguments); try { nav230State(); } catch (e) { logErr("add230:171", e); } };
 matchMedia("(max-width:900px)").addEventListener?.("change", () => { try { nav230State(); } catch (e) { logErr("add230:172", e); } });

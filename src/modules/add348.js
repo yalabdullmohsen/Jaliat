@@ -16,6 +16,4 @@ function sec348Mount(){
   const add = $("#tab-add"); if (add && !S.canWrite) { const mgr = typeof tkMgr === "function" && tkMgr(); add.hidden = !mgr; const n = [...add.childNodes].find(x => x.nodeType === 3 && x.textContent.trim()); if (mgr && n) n.textContent = "إسناد مهمة"; }
 }
 hookOn("afterRender:pre", function(){ sec348Mount(); }, "add348:sec");
-const _start348 = start;
-start = async function(session){ await _start348(session); sec348Mount(); };
 document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-sw348]"); if (b) b.setAttribute("aria-expanded", String(b.parentElement.classList.toggle("open"))); });

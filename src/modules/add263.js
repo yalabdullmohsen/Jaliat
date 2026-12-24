@@ -80,8 +80,6 @@ function agpCited(t){ const m = String(t || "").match(/0[0-8]-[\u0600-\u06FF-]+/
 AGT_HOSTS.push(AGP_HOST);
 function agtParse(raw){ return agpKind(agtParse0(raw)); }
 const agpIsProj = () => { const p = agtParse(AGT.cfg?.url); return !!(p && p.ok && p.kind === "project"); };
-const _agkBuild263 = agkBuild;
-agkBuild = function(src, o){ return agpWithRules(_agkBuild263(src, o), src && src.at); };
 
 /* حالة التكامل: توضيح أن رابط المشروع مقبول */
 

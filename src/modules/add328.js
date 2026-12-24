@@ -6,9 +6,7 @@
 function rnDates(no){ const d = S.docs.find(x => x.no === no); if (!d) return null;
   let start = d.end ? addDays(d.end, 1) : TODAY; if (start < TODAY) start = TODAY;
   return { d, start, end:addDays(addMonths(start, 6), -1) }; }
-const _letterData328 = letterData;
-letterData = function(src){ const L = _letterData328(src); if (L && String(src).startsWith("renew:")) { const x = rnDates(src.slice(6)); if (x) { L.start = x.start; L.end = x.end; L.renewOf = x.d.no; L.renewEnd = x.d.end || ""; } } return L; };
-function rnLetters(no){ const x = rnDates(no); if (!x) return [];
+function rnLetters0(no){ const x = rnDates(no); if (!x) return [];
   const acts = S.E.filter(e => e.doc === no && !["ملغى", "مكتمل"].includes(e.status)), comm = commBase(x.d.comm) || x.d.comm || "";
   const by = {}; for (const e of acts) { const g = e.gov || mosBy[e.mosque]?.gov || "غير محددة"; (by[g] = by[g] || []).push(e); }
   const D = { comm, start:x.start, end:x.end, renewOf:no, renewEnd:x.d.end || "" };   /* v386: صيغة كتب وثيقة نفسها (add339) */

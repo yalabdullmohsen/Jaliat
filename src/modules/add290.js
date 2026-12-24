@@ -158,7 +158,7 @@ function iaRedact(text, o){ o = o || {}; let s = String(text == null ? "" : text
 /* ---- الحسابات النقية على بيانات مبسطة ---- */
 const IA_LIVE = ["جارٍ", "ينتهي قريباً", "قادم"];
 const iaDays = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5);
-function iaRenew(E, today, warn){ warn = warn > 0 ? warn : 30; return (E || []).filter(e => e.live && e.end && e.end >= today && iaDays(today, e.end) <= warn && !["ملغى","مؤجل","مكتمل"].includes(e.status))
+function iaRenew0(E, today, warn){ warn = warn > 0 ? warn : 30; return (E || []).filter(e => e.live && e.end && e.end >= today && iaDays(today, e.end) <= warn && !["ملغى","مؤجل","مكتمل"].includes(e.status))
   .map(e => ({ ...e, left:iaDays(today, e.end) })).sort((a, b) => a.left - b.left); }
 function iaConflicts(E){ const seen = new Set(), out = [];
   for (const e of E || []) for (const c of e.cf || []) { const o = c.o || {}, k = [e.id, o.id].sort().join("|"); if (seen.has(k)) continue; seen.add(k); out.push({ a:e, b:o, k:c.k }); }
@@ -495,7 +495,6 @@ function iaDraftHTML(d, i){
   if (d.kind === "file") return `<div class="ia-draft"><button type="button" class="btn btn-primary" data-iadraft="${i}">تحليل الملف</button></div>`;
   if (d.kind === "message") return `<div class="ia-draft"><textarea class="f" id="ia-msg-${i}" rows="4">${esc(d.text || "")}</textarea><button type="button" class="btn btn-primary" data-iadraft="${i}">نسخ المسودة</button></div>`;
   return ""; }
-var iaWelcome;
 function iaSetHTML0(){ const cp = IA.cp, K = IA.kb;
   return `<div class="ia-panel"><div class="ia-ph"><b>إعدادات متقدمة</b></div>
     <dl class="ia-dl"><dt>Copilot</dt><dd>${esc(cp.set ? (cp.proj ? "مشروع «مساعد إنجاز» مضبوط" : "وكيل إنجاز مضبوط") : "غير مضبوط: يُفتح Copilot Chat العام")}</dd>
@@ -621,7 +620,7 @@ hookOn("afterRender", v => { iaMount();
   const nav = $("#nav"); if (nav) { nav.querySelectorAll('[data-nav="aihub"]').forEach(b => b.hidden = true);
     const cp = nav.querySelector('[data-nav="copilot"]'); if (cp && !cp.dataset.ia) { cp.dataset.ia = "1"; cp.classList.add("ia-nav"); cp.setAttribute("aria-label", "مساعد إنجاز"); cp.innerHTML = `${IA_LOGO}<span>مساعد إنجاز</span>`; } }
   iaCtxPaint(); }, "add290:ia");
-if (typeof axToggle === "function") { const _axToggle290 = axToggle; axToggle = function(on){ if (on && !IA.legacy) return iaToggle(true); IA.legacy = false; return _axToggle290.apply(this, arguments); }; }
+function axToggle(on){ if (on && !IA.legacy) return iaToggle(true); IA.legacy = false; axToggle0(on); if (on && CPM.tab === "cp") cpmOpen(); }
 if (typeof palAll === "function") { hookOn("palAll", A0 => { const A = A0.filter(x => !/اسأل Copilot|المساعد الذكي|^Copilot$/.test(x.t || ""));
   A.unshift({ g:"إجراءات", t:"مساعد إنجاز", s:"اسأل عن البيانات والإجراءات (Ctrl J)", ic:"i-spark", run:() => iaToggle(true), txt:"مساعد ذكي copilot كوبايلت اسأل سؤال" }); return A; }, "add290:_palAll290"); }
 /* فتح المساعد بسؤال جاهز من أي مكان: openLink("#ia:<سؤال>") */

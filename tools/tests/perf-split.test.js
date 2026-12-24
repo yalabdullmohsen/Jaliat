@@ -72,7 +72,7 @@ test("D-01: انقطاع قبل وصول الملف الثاني يظهر رسا
   vm.runInContext(core, ctx); assert.throws(() => vm.runInContext("main()", ctx), /app-more/); assert.equal(seen.length, 0, "ما دام يُحمَّل لا رسالة");
   tags[0].onerror(); assert.throws(() => vm.runInContext("main()", ctx), /app-more/); assert.equal(typeof seen[0], "function"); seen[0](); assert.equal(tags.length, 2);
   /* بدء الجلسة ينتظر البقية دائمًا، ولا eval في المحمّل */
-  assert.match(fs.readFileSync(require.resolve("../../src/modules/add81.js"), "utf8"), /start = async function\(session\)\{\s*(?:\/\*[^\n]*\n\s*)?if\(typeof \$P!=="undefined"&&!await \$P\)/);
+  assert.match(fs.readFileSync(require.resolve("../../src/modules/add81.js"), "utf8"), /async function startUser\(session\)\{\s*(?:\/\*[^\n]*\n\s*)?if\(typeof \$P!=="undefined"&&!await \$P\)/);
   assert.ok(!/eval\)|XMLHttpRequest/.test(core));
 });
 test("v687: دوال الفتح في النواة لا في app-more.js (تُطلب قبل وصوله)", () => {

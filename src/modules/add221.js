@@ -21,9 +21,8 @@ const txOwner = id => id && typeof whoName === "function" ? (whoName(id) === "�
 const txTx = v => esc(typeof maskPII === "function" ? maskPII(String(v ?? "")) : String(v ?? "")).replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, m => fmt(m));
 const txNo = no => `<b class="tx-no num" dir="${/^[\d\-\/]+$/.test(no || "") ? "ltr" : "rtl"}">${esc(no || "")}</b>`;
 const txDue = r => !r.due ? "" : r.late > 0 ? `متأخرة ${arCount(r.late, "يوم", { acc:1 })}` : diffDays(TODAY, r.due) === 0 ? "المهلة اليوم" : `المهلة ${fmt(r.due)}`;
-
-var txLoad;
-function txEnsure(){ if (TX.busy || (TX.loaded && Date.now() - TX.at < 3e5)) return; txLoad().then(() => { if (S.view === "txc") render(); }); }
+/* بعد خطأ الخادم لا إعادة تلقائية قبل دقيقة: كان الجلب والرسم يدخلان في حلقة لا تنتهي */
+function txEnsure(){ if (TX.err && Date.now() - (TX.errAt || 0) < 6e4) return; if (TX.busy || (TX.loaded && Date.now() - TX.at < 3e5)) return; txLoad().then(() => { if (S.view === "txc") render(); }); }
 async function txTimeline(ref, force){
   if (!ref || TX.tlBusy === ref || (TX.tl[ref] && !force)) return;
   TX.tlBusy = ref; const { data, error } = await sb.rpc("tx_timeline", { p_ref:ref }); TX.tlBusy = "";

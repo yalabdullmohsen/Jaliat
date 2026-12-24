@@ -121,8 +121,6 @@ async function mineDelete(btn){
   const { error } = await sb.from("my_notes").delete().eq("id", id); if (error) return writeFail(error);
   S.mine = S.mine.filter(x => x.id !== id); closeDrawer(); toast("حُذفت الملاحظة"); if (S.view === "mine") render();
 }
-const _closeDrawer2 = closeDrawer;
-closeDrawer = function(){ const F = S.form; if (F?.kind === "mine" && F.dirty) { F.dirty = false; mineSave(false).then(() => { if (S.view === "mine") render(); }); } _closeDrawer2(); if (S.cmDirty) { S.cmDirty = false; setTimeout(render, 0); } };
 
 /* ---------- home panel: latest comments ---------- */
 hookOn("vHome", h => {

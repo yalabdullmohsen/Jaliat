@@ -45,7 +45,7 @@ test("الوحدة add221 بعد add217 في البناء، بالأغلفة، �
 
 test("أدوات العرض: الرقم المرجعي والتواريخ والتصفية", () => {
   const S = { canWrite:true }, esc = s => String(s), fmt = s => { const [y, m, d] = s.split("-"); return `${d}/${m}/${y}`; }, t12 = t => t;
-  const g = new Function("S", "esc", "fmt", "t12", js.slice(js.indexOf("const TX_SRC"), js.indexOf("var txLoad;")) + "; return { txTone, txFilterOn, txPayload, txWhen, txTx, txNo };")(S, esc, fmt, t12);
+  const g = new Function("S", "esc", "fmt", "t12", js.slice(js.indexOf("const TX_SRC"), js.indexOf("/* بعد خطأ الخادم لا إعادة")) + "; return { txTone, txFilterOn, txPayload, txWhen, txTx, txNo };")(S, esc, fmt, t12);
   assert.equal(g.txTone({ late:2, open:true }), "bad"); assert.equal(g.txTone({ late:0, open:true }), "warn"); assert.equal(g.txTone({ late:0, open:false, status:"سارية" }), "ok");
   assert.equal(g.txFilterOn({ src:"", status:"", late:false, owner:"", q:"  " }), false);
   assert.deepEqual(g.txPayload({ src:"wq", status:"", late:true, owner:"me", q:" الهنديه " }), { src:"wq", owner:"me", late:true, q:"الهنديه" });
@@ -61,4 +61,10 @@ test("app.js مبني من المصدر، وسجل التحديثات بالعر
   const fake = rd("tools/e2e/fake.js"), seed = rd("tools/e2e/seed.js");
   assert.match(fake, /tx_list: a =>/); assert.match(fake, /tx_timeline: a =>/); assert.match(seed, /__DB\.tx = \[/);
   assert.doesNotMatch(seed, /\b\d{12}\b/, "لا أرقام مدنية في البيانات الاصطناعية");
+});
+
+test("بعد خطأ الخادم لا يُعاد الجلب تلقائيًا قبل دقيقة", () => {
+  const src = js.slice(js.indexOf("function txEnsure(){"), js.indexOf("async function txTimeline")); let n = 0;
+  const run = TX => { n = 0; new Function("TX", "txLoad", "S", src + "; try { txEnsure(); } catch (e) {}")(TX, () => { n++; return Promise.resolve(); }, {}); return n; };
+  assert.equal(run({ err:"خطأ", errAt:Date.now() }), 0); assert.equal(run({ err:"خطأ", errAt:Date.now() - 61e3 }), 1); assert.equal(run({}), 1); assert.equal(run({ busy:true }), 0);
 });

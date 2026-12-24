@@ -142,13 +142,6 @@ if (typeof window !== "undefined") {
   let _wriA = null, _wriN = -1, _wriIx = null;
   const wriIx = () => { if (_wriA !== S.wq || _wriN !== S.wq.length) { _wriA = S.wq; _wriN = S.wq.length; _wriIx = wriIndex(S.wq); } return _wriIx; };
   window.wriOf = w => wriOutcome(w, wriIx(), TODAY);
-  /* العرض: كل كتاب صادر (حسب عمود dir) يأخذ الحكم الموحّد */
-  const _view314 = wqStateView;
-  wqStateView = function(w, reply){ if (w?.dir !== "out") return _view314(w, reply); const R = wriOf(w), L = R.label.length > 72 ? R.label.slice(0, 70).replace(/\s+\S*$/, "") + "…" : R.label; return [L, R.cls, R.reply]; };
-  /* السلامة: موافقة كان المسار القائم سيعدّها تلقائية تصير «بحاجة لمراجعة» إن كان الحكم جزئيًا أو رفضًا أو غامضًا. لا يُضاف أي اعتماد جديد */
-  const _wqState314 = wqState;
-  wqState = function(w, reply){ const r = _wqState314.apply(this, arguments); if (r[1] !== "ok" || w?.dir !== "out") return r;
-    const R = wriOf(w); return ["part", "no", "unclear", "edit", "more"].includes(R.k) ? [`بحاجة لمراجعة: ${R.label}`, "warn", r[2]] : r; };
   /* الإجراء التالي في صفحة المعاملة (اقتراح فقط) */
   const _wqxNext314 = wqxNextLocal;
   wqxNextLocal = function(chain){ const o = chain && chain[0]; if (o && o.dir === "out" && S.wq?.length) return wriOf(o).next; return _wqxNext314.apply(this, arguments); };

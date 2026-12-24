@@ -1,7 +1,8 @@
 /* ================= v38: approved reward sheets per bank (history Apr 2026→) + IBAN register ================= */
 const RH = { rows:[], kb:new Map(), loaded:false, m:"", q:"" };
 const BANK_ORD = ["بيت التمويل الكويتي", "بنك الكويت الدولي", "بنك الكويت الوطني", "البنك التجاري", "بنك الخليج", "بنك برقان", "بنك وربة", "بنك بوبيان", "البنك الأهلي"];
-let ibanOk = i => { i = String(i || "").replace(/\s/g, "").toUpperCase(); if (!/^KW\d{2}[A-Z]{4}[A-Z0-9]{22}$/.test(i)) return false;
+function ibanOk(i){ if (/^(••••|××××) /.test(String(i || ""))) return String(i).startsWith("•");   /* المحجوب: الخادم حكم على صحته */
+  i = String(i || "").replace(/\s/g, "").toUpperCase(); if (!/^KW\d{2}[A-Z]{4}[A-Z0-9]{22}$/.test(i)) return false;
   const r = (i.slice(4) + i.slice(0, 4)).replace(/[A-Z]/g, c => c.charCodeAt(0) - 55); let m = 0; for (const d of r) m = (m * 10 + +d) % 97; return m === 1; };
 /* سبب رفض الآيبان بكلام واضح (21/12/2026): بدل «راجع الآيبان» يقول ما الخطأ بالضبط */
 function ibanWhy(v){ const i = String(v || "").replace(/\s/g, "").toUpperCase(); if (!i) return "الآيبان فارغ";

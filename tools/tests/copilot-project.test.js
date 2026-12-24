@@ -7,7 +7,7 @@ const a255 = fs.readFileSync(path.join(ROOT, "src/modules/add255.js"), "utf8");
 const a263 = fs.readFileSync(path.join(ROOT, "src/modules/add263.js"), "utf8");
 const pure255 = a255.slice(a255.indexOf("/*AGT-PURE*/"), a255.indexOf("/*AGT-PURE-END*/"));
 const pure263 = a263.slice(a263.indexOf("/*AGP-PURE*/"), a263.indexOf("/*AGP-PURE-END*/"));
-const M = new Function(pure255 + pure263 + "; AGT_HOSTS.push(AGP_HOST); return { agtParse:agtParse0, agpKind, agkBuild, agpWithRules, AGP_RULES_FILE, AGP_RULES };")();
+const M = new Function(pure255 + pure263 + "; AGT_HOSTS.push(AGP_HOST); return { agtParse:agtParse0, agpKind, agkBuild:agkBuild0, agpWithRules, AGP_RULES_FILE, AGP_RULES };")();
 const parse = s => M.agpKind(M.agtParse(s));
 
 test("رابط المشروع الرسمي يُقبل ويُصنّف مشروعًا", () => {

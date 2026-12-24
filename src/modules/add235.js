@@ -145,9 +145,6 @@ function palRender(q){
   if (!String(q || "").trim()) return draw();
   palT = setTimeout(draw, 90);
 }
-/* فتح اللوحة يعيد بناء الفهرس مرة (تحديثات في المكان نفسه كتعديل منسق) */
-const _openPal235 = openPal;
-openPal = function(){ SX.sig = ""; return _openPal235.apply(this, arguments); };
 
 /* ---------- (2) منشئ التقارير ---------- */
 TITLES.rbuild = "منشئ التقارير";

@@ -154,5 +154,4 @@ function pkgDeptBanner(){
 }
 function writeFail(err){ if (pkgDeptErr(err)) { pkgDeptPrompt(); return; } return writeFail0(err); }
 
-const _start257 = start;
-start = async function(session){ void pkgProbe(); await _start257(session); pkgDeptBanner(); };
+

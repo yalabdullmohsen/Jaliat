@@ -4,8 +4,6 @@
 const RRM_ID = "sys:renew-requested";
 const RRM = { marks:{} };
 const rrmHas = k => !!RRM.marks[k];
-const _putRow341 = putRow;
-putRow = function(tbl, row){ if (tbl === "notes" && row && row.id === RRM_ID) { RRM.marks = { ...(row.data?.marks || {}) }; S.notes.delete(RRM_ID); return; } return _putRow341.apply(this, arguments); };
 const rrmBtn = (k, label) => `<button type="button" class="btn btn-ghost rrm-b" data-rrm="${esc(k)}" data-rrmc="${esc(label || "")}" title="تم تأكيد الطلب، بانتظار موافقة إدارة المساجد">تم تأكيد الطلب</button>`;
 /* kind: سبب إخفاء البند (الافتراضي «تم طلب التجديد»، وadd343 يستعمل «حذف من القائمة») */
 async function rrmMark(k, comm, kind){

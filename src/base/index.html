@@ -523,8 +523,11 @@ function derive(){
   for (let i = 0; i < E.length; i++) for (let j = i+1; j < E.length; j++) {
     const k = clash(E[i], E[j]); if (k) { E[i].cf.push({o:E[j], k}); E[j].cf.push({o:E[i], k}); }
   }
-  for (const e of E) e.issues = issues(e);
   S.E = E; S.byId = new Map(E.map(e => [e.id, e]));
+  /* المساجد المتشابهة الاسم تُعرض مع منطقتها، قبل حساب التعارضات لأنها تذكر الاسم */
+  const same = {}; for (const m of S.mosques) same[m.name] = (same[m.name] || 0) + 1;
+  for (const e of E) if (e.mos && same[e.mos.name] > 1 && e.area && !e.mosName.includes("، ")) e.mosName += "، " + e.area;
+  for (const e of E) e.issues = issues(e);
 }
 function effAct0(id, a){
   const d = docBy[a.doc], m = mosBy[a.mosque];
@@ -553,7 +556,9 @@ function issues(e){
   if (!e.lect) out.push({lv:"warn", t:"المحاضر غير مذكور"});
   if (e.doc && !e.doc_) out.push({lv:"warn", t:"الوثيقة غير مسجلة"});
   if ((e.notes||"").includes("⚠")) out.push({lv:"warn", t:"تنبيه في الملاحظات"}); // emoji-ok: بيانات/نص رسالة لا عرض
-  return out;
+  for (const c of e.cf) { const r = monthWeek(e.rep) || monthWeek(c.o.rep); const lab = r && PREP.find(x => x[0] === r)?.[1]; if (lab) { const i = out.find(z => z.t.endsWith(`(رقم ${c.o.n})`)); if (i) i.t += `، في «${lab}» فقط`; } }
+  for (const o of S.E || []) if (sameLectElsewhere(e, o)) out.push({ lv:"warn", t:`المحاضر نفسه في ${o.mosName || "مسجد آخر"} بالوقت نفسه (رقم ${o.n})، ليس تعارضًا إن كان عنده بديل` });
+  return e.type === NADWA ? out.map(i => ({ ...i, t:i.t.replace("المسجد", "القاعة").replace("في المسجد نفسه", "في القاعة نفسها") })) : out;
 }
 const onDay = (e, d) => { const s = isoOf(d); return e.live && e.start <= s && e.end >= s && e.days.includes(d.getDay()); };
 const hasBad = e => e.issues.some(i => i.lv === "bad");
@@ -590,7 +595,7 @@ function refocus(){ const fo = document.getElementById(S.focus); if (fo) { fo.fo
 
 
 function opts(list, sel, all){ return (all !== undefined ? `<option value="">${esc(all)}</option>` : "") + list.map(x => { const [v,l] = Array.isArray(x) ? x : [x,x]; return `<option value="${esc(v)}"${v === sel ? " selected" : ""}>${esc(l)}</option>`; }).join(""); }
-function filterActs(E, f){
+function filterActs0(E, f){
   const q = nkey(f.q || "");
   return E.filter(e => (!f.type || e.type === f.type) && (!f.comm || e.comm === f.comm) && (!f.gov || e.gov === f.gov)
     && (f.day === "" || f.day === undefined || e.days.includes(+f.day))
@@ -626,7 +631,7 @@ function vComm0(){
     </tbody></table></div>` : `<div class="empty">لا توجد خطبة جمعة مسجلة لهذه الجالية</div>`}</div>` : ""}`;
 }
 
-function vKhatibs(){ return hookPipe("vKhatibs", vKhatibs0); }
+function vKhatibs(){ return cmPanel() + caPanel() + hookPipe("vKhatibs", vKhatibs0); }
 function vKhatibs0(){ return khView(); } /* JL-KHT: الجدول والبحث والفرز والنقص في src/modules/add197.js */
 
 function vCal(){ return hookPipe("vCal", vCal0); }
@@ -698,12 +703,15 @@ function vNotes0(){
 
 /* ---------------- drawer & forms ---------------- */
 function openDrawer(title, body, foot){
-  const d = $("#drawer");
+  const d = $("#drawer"); if (!d.classList.contains("rd5-w")) d.classList.remove("rd5-on");
   d.innerHTML = `<div class="drawer-h"><h3>${esc(title)}</h3><button class="x" data-close aria-label="إغلاق">×</button></div><div class="drawer-b">${body}</div><div class="drawer-f">${foot || ""}</div>`;
   d.hidden = false; $("#scrim").hidden = false;
   const first = d.querySelector("input,select,textarea"); if (first && S.canWrite) first.focus();
+  axDrawer();
 }
-function closeDrawer(){ $("#drawer").hidden = true; $("#scrim").hidden = true; $("#drawer").innerHTML = ""; S.form = null; }
+function closeDrawer(){ const F = S.form; if (F?.kind === "mine" && F.dirty) { F.dirty = false; mineSave(false).then(() => { if (S.view === "mine") render(); }); }   /* الملاحظة الخاصة تُحفظ عند الإغلاق */
+  $("#drawer").hidden = true; $("#scrim").hidden = true; $("#drawer").innerHTML = ""; S.form = null;
+  if (S.cmDirty) { S.cmDirty = false; setTimeout(render, 0); } }
 const dis = () => S.canWrite ? "" : " disabled";
 const fld = (id, label, input, hint) => `<div class="fld"><label for="${id}">${label}</label>${input}${hint ? `<span class="hint" id="${id}-h">${hint}</span>` : ""}</div>`;
 const inp = (id, v, extra = "") => `<input class="f" id="${id}" value="${esc(v ?? "")}"${extra}${dis()}>`;
@@ -766,7 +774,7 @@ function liveCheck0(){
   box.innerHTML = bad.length ? `<div class="check bad"><b>انتبه</b>${bad.map(i => `<span>${esc(i.t)}${i.t.includes("رقم") ? "" : ""}</span>`).join("")}</div>`
     : warn.length ? `<div class="check warn"><b>ملاحظات</b>${warn.map(i => `<span>${esc(i.t)}</span>`).join("")}</div>` : `<div class="check ok"><b>سليم</b><span>لا تعارض مع بقية الأنشطة</span></div>`;
 }
-async function saveAct(){
+async function saveAct0(){
   const v = readAct(); const F = S.form;
   if (!v.comm) { toast("اختر الجالية"); $("#f-comm").focus(); return; }
   const ops = [];
@@ -820,7 +828,8 @@ function khForm0(id){
     <datalist id="dl-mos">${S.mosques.map(m => `<option value="${esc(m.name)}">${esc(m.area)}</option>`).join("")}</datalist>`, footSave(!!id));
 }
 // التعريف التنفيذي الوحيد في add204.js
-function listForm(kind, key){ return hookPipe("listForm", listForm0, ...arguments); }
+/* نموذج المنسق للمديرين، ويُفتح أيضًا لمن مُنح صلاحية إضافة المنسقين */
+function listForm(kind, key){ const up = kind === "co" && !S.admin && canCC(); if (up) S.admin = true; try { hookPipe("listForm", listForm0, kind, key); } finally { if (up) S.admin = false; } hookRun("listForm:done", kind, key); }
 function listForm0(kind, key){
   const conf = {
     mos: {title:"مسجد", ref:"mosques", find:L => L.findIndex(m => m.id === key), fields:[["name","اسم المسجد (بدون كلمة مسجد)"],["area","المنطقة"],["gov","المحافظة",GOVS]]},
@@ -915,7 +924,7 @@ document.addEventListener("click", ev => {
   if (ds.cal !== undefined) { const c = S.cal; if (ds.cal === "0") { const n = kwNow(); S.cal = {y:n.getFullYear(), m:n.getMonth(), sel:TODAY}; } else { const d = new Date(c.y, c.m + +ds.cal, 1); S.cal = {y:d.getFullYear(), m:d.getMonth(), sel:c.sel}; } return render(); }
   if (ds.day) { S.cal.sel = ds.day; return render(); }
   if (ds.close !== undefined) return closeDrawer();
-  if (ds.save !== undefined) { const k = S.form?.kind; return k === "act" ? saveAct() : k === "kh" ? saveKh() : k === "note" ? saveNote() : k === "user" ? saveUser() : k === "pass" ? savePass() : saveList(); }
+  if (ds.save !== undefined) { const k = S.form?.kind; return k === "act" ? saveAct() : k === "kh" ? saveKh() : k === "note" ? saveNote() : k === "user" ? saveUser() : saveList(); }
   if (ds.del !== undefined) return delAsk();
   if (ds.delok !== undefined) return doDelete();
   if (ds.type && S.form?.kind === "act" && t.closest("#f-type")) { S.form.type = ds.type; document.querySelectorAll("#f-type button").forEach(b => b.setAttribute("aria-pressed", b.dataset.type === ds.type)); return liveCheck(); }
@@ -1021,20 +1030,6 @@ async function saveUser(){
     closeDrawer(); toast(F.id ? "حُفظ المستخدم" : "أُنشئ الحساب");
   } catch (e) { toast(e.message); btn.disabled = false; }
 }
-function passForm(){
-  S.form = { kind:"pass" };
-  openDrawer("تغيير كلمة المرور", `${fld("p-new", "كلمة المرور الجديدة", `<input class="f" id="p-new" type="password" dir="ltr" autocomplete="new-password" placeholder="${PW_HINT}" minlength="${PW_MIN}">`)}
-    ${fld("p-new2", "أعد كتابتها", `<input class="f" id="p-new2" type="password" dir="ltr" autocomplete="new-password">`)}`,
-    `<button class="btn btn-primary" data-save>حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>`);
-}
-async function savePass(){
-  const a = $("#p-new").value, b = $("#p-new2").value;
-  if (pwWeak(a)) return toast(`كلمة المرور ${PW_HINT}`);
-  if (a !== b) return toast("الكلمتان غير متطابقتين");
-  if (await pwLeaked(a)) return toast(PW_LEAKED);
-  const { error } = await sb.auth.updateUser({ password: a });
-  if (error) return toast(authMsg(error, "تعذّر التغيير")); closeDrawer(); toast("تغيّرت كلمة المرور");
-}
 document.addEventListener("click", ev => {
   const t = ev.target.closest("button,tr"); if (!t) return;
   if (t.dataset.user) return userForm(t.dataset.user);
@@ -1046,7 +1041,7 @@ document.addEventListener("click", ev => {
 /* ---------------- data loading & live updates ---------------- */
 let dirty = false;
 function schedule(){ if (dirty) return; dirty = true; requestAnimationFrame(() => { dirty = false; derive(); if (!$("#app").hidden && !(S.form && !$("#drawer").hidden && document.activeElement && $("#drawer").contains(document.activeElement))) render(); }); }
-function putRow(tbl, row){
+function putRow0(tbl, row){
   if (tbl === "refs") { S[row.id] = row.data?.list || []; S.got.add(row.id); return; }
   S[tbl].set(row.id, row.data); S.meta.set(tbl + ":" + row.id, { by: row.updated_by, at: row.updated_at, dept: row.dept });
 }
@@ -1074,7 +1069,7 @@ async function importSeed(){
 }
 
 /* ---------------- session ---------------- */
-async function start(session, profileResult){
+async function start0(session, profileResult){
   const {data:prof,error}=profileResult||await sb.from("profiles").select("*").eq("id",session.user.id).maybeSingle();
   if(error){showStartupAssetError("تعذّر التحقق من الحساب. تأكد من الاتصال ثم جرّب مجددًا.",()=>void start(session));return;}
   if (!prof || !prof.active) { await sb.auth.signOut(); showLogin("هذا الحساب موقوف أو غير مفعّل. راجع مدير النظام."); return; }
@@ -1092,7 +1087,7 @@ async function start(session, profileResult){
     go(S.view);
   } catch (e) { console.error(e); $("#view").innerHTML = `<div class="empty">تعذّر تحميل البيانات. تأكد من الاتصال بالإنترنت ثم أعد فتح النظام.</div>`; }
 }
-function showLogin(msg){
+function showLogin0(msg){
   document.getElementById("splash")?.remove();
   $("#app").hidden = true; $("#tabbar").hidden = true; $("#login").hidden = false;
   const e = $("#lg-err"); e.hidden = !msg; e.textContent = msg || "";
@@ -1109,7 +1104,6 @@ $("#lg-form").addEventListener("submit", async ev => {
   $("#lg-pass").value = ""; start(data.session);
 });
 $("#logout").addEventListener("click", async () => { if (channel) sb.removeChannel(channel); if (presence) sb.removeChannel(presence); S.me = null; await sb.auth.signOut(); location.hash = ""; location.reload(); });
-$("#mypass").addEventListener("click", passForm);
 
 /* ---------------- install as an app ---------------- */
 let deferredPrompt = null;

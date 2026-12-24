@@ -52,7 +52,6 @@ async function rd5Build(r){ const b = $(".drawer-b"), take = q => [...b.querySel
   const ed = document.createElement("details"); ed.className = "rd5-s rd5-e"; ed.open = r.status === "بانتظار الموافقة"; ed.innerHTML = `<summary>${esc(open ? "تسجيل الموافقة وتعديل بيانات الطلب" : "بيانات الطلب المسجلة")}</summary>`; [...b.children].forEach(e => ed.appendChild(e)); b.replaceChildren(box); box.appendChild(ed); b.scrollTop = 0; }
 hookOn("reqForm:pre", () => $("#drawer")?.classList.add("rd5-on", "rd5-w"), "add360");
 hookOn("reqForm", async id => { try { const r = S.reqs.find(x => x.id === id); if (r && S.form?.id === id) await rd5Build(r); } finally { $("#drawer")?.classList.remove("rd5-w"); } }, "add360");
-{ const _o = openDrawer; openDrawer = function(){ const D = $("#drawer"); if (!D?.classList.contains("rd5-w")) D?.classList.remove("rd5-on"); return _o.apply(this, arguments); }; }
 /* جواب الاستفسار ينهي الإجراء. ردّ على طلب تشغيلي لا يمنح الموافقة أو ينهي العمل. */
 async function rd5Reply(t){ const r = S.reqs.find(x => x.id === S.form?.id), v = $("#rq-reply")?.value.trim() || "", m = t.dataset.rd5; if (!r) return;
   if (m === "need") { const L = rq5Miss(r), el = $("#rq-reply"); if (el) { el.value = `نرجو استكمال البيانات التالية في طلبكم ${rqNo(r)}:\n${L.map(x => "• " + x).join("\n")}`; el.focus(); } return toast("راجع النص ثم اضغط «إرسال الرد»"); }

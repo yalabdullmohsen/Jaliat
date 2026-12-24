@@ -2,9 +2,6 @@
 S.perms = [];
 const canCC = () => S.admin || (S.perms || []).includes("comms_coords");
 hookOn("boot9", () => { sb.rpc("my_perms").then(({ data }) => { S.perms = data || []; if (["coords", "comms", "tasks"].includes(S.view) && $("#drawer").hidden) render(); }); }, "add58:_boot9s73");
-/* coordinators: the admin-only form opens for a granted employee too */
-const _listForm73 = listForm;
-listForm = function(kind, key){ const up = kind === "co" && !S.admin && canCC(); if (up) S.admin = true; try { _listForm73(kind, key); } finally { if (up) S.admin = false; } hookRun("listForm:done", kind, key); };
 function ccBtns(){ const v = S.view, tb = $("#view .toolbar") || $("#view");
   if (v === "coords" && canCC() && !$("#view [data-new=co]")) tb?.insertAdjacentHTML("afterbegin", `<button class="btn btn-primary" data-new="co">${icon("i-plus")}إضافة منسق</button>`);
   if (v === "comms" && canCC() && !$("#view [data-cmnew]")) { const w = document.createElement("div"); w.className = "toolbar"; w.innerHTML = `<button class="btn btn-primary" data-cmnew>${icon("i-plus")}إضافة جالية</button><span class="count">جالية جديدة مع منسقها في خطوة واحدة</span>`; $("#view")?.prepend(w); } }
@@ -29,8 +26,6 @@ async function cmSave(btn){ const g0 = $("#cm-g").value, grp = g0 === "__new" ? 
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return;
   if (t.dataset.cmnew !== undefined) return cmForm(); if (t.dataset.cmsave !== undefined) return cmSave(t); });
 document.addEventListener("change", ev => { if (ev.target.id === "cm-g") { const w = $("#cm-gn-w"); if (w) w.hidden = ev.target.value !== "__new"; } });
-/* backups page for every employee (view + take a copy + download); the rest of «الإدارة» stays with the managers */
-const _ngA73 = ngApply; ngApply = function(){ _ngA73(); if (S.admin || !S.me) return; const b = $('#nav [data-nav="backups"]'); if (b) { b.hidden = false; b.classList.remove("admin-only"); const g = b.closest(".ng"); if (g) { g.hidden = false; g.classList.remove("admin-only"); g.querySelectorAll("[data-nav]").forEach(x => { if (x !== b) x.hidden = true; }); } } };
 /* every employee can delete an activity (Yousef's decision) */
 hookOn("actForm", (r, id, preset) => {
   if (id && !S.admin && S.canWrite && S.form?.kind === "act" && !$("#delwrap")) $(".drawer-f")?.insertAdjacentHTML("beforeend", `<span style="margin-inline-start:auto" id="delwrap"><button class="btn btn-danger" data-del>حذف</button></span>`);

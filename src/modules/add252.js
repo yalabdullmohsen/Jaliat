@@ -30,14 +30,6 @@ if (typeof window !== "undefined" && typeof loadScript === "function") {
   document.addEventListener("click", () => { if (window.XLSX) XD252.patch(window.XLSX); }, true);
 }
 
-/* 3) مركز المعاملات: عند خطأ الخادم أو جلب ناقص كان txEnsure يعيد الجلب عند كل رسم (TX.at لا يتحدث مع الخطأ) فيدخل في حلقة
-      جلب ورسم لا تنتهي تُجمِّد الصفحة وتُثقل الخادم. الآن: بعد الخطأ تُعرض الرسالة، ولا إعادة تلقائية قبل دقيقة (أو بزر التحديث). */
-if (typeof txEnsure === "function" && typeof txLoad === "function" && typeof TX !== "undefined") {
-  const _txLoad252 = txLoad, _txEnsure252 = txEnsure;
-  txLoad = async function(){ const r = await _txLoad252.apply(this, arguments); TX.errAt = TX.err ? Date.now() : 0; return r; };
-  txEnsure = function(){ if (TX.err && Date.now() - (TX.errAt || 0) < 6e4) return; return _txEnsure252.apply(this, arguments); };
-}
-
 /* 4) خريطة الأنشطة (Leaflet): مؤقت نهاية حركة التكبير يعمل بعد إزالة الخريطة (علّة معروفة في Leaflet 1.9) فيرمي _leaflet_pos؛
       يُتجاهل إن كانت الخريطة أُزيلت. وتُزال الخريطة قبل أي رسم جديد والحاوية ما زالت في الصفحة. */
 function lfFix252(){ const M = typeof window !== "undefined" && window.L && window.L.Map && window.L.Map.prototype; if (!M || M.__fix252) return; M.__fix252 = true;

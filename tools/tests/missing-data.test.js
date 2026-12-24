@@ -20,7 +20,7 @@ test("كل مداخل «البيانات الناقصة» تعدّ بـ fixRows 
   for (const f of ["add.js", "add15.js", "add16.js", "add96.js"]) assert.match(m(f), /fixRows\(\)/, f);
   assert.doesNotMatch(m("add96.js"), /"ناقصة البيانات", miss, "acts"/);
   const fx = m("add191.js");
-  assert.match(fx, /fixCount = \(\) => fixRows\(\)\.length/);
+  assert.match(m("add29.js"), /const fixCount = \(\) => fixRows\(\)\.length/);
   assert.match(fx, /c\.pending/, "الجاليات المشتركة القديمة لا تُعدّ جاليات بلا منسق");
   assert.match(fx, /e\.st !== "منتهٍ"/, "الأنشطة المنتهية لا تُعدّ");
   assert.ok(fs.readFileSync(path.join(SRC, "build.py"), "utf8").includes('"add191.js"'));

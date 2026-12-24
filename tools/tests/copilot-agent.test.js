@@ -12,7 +12,7 @@ const LSP = require(path.join(ROOT, "src/modules/add248.js"));
 const pii = p249.slice(p249.indexOf("/*PII-PURE*/"), p249.indexOf("/*PII-END*/"));
 const cpm = m254.slice(m254.indexOf("/*CPM-PURE*/"), m254.indexOf("/*CPM-PURE-END*/"));
 const pure = js.slice(js.indexOf("/*AGT-PURE*/"), js.indexOf("/*AGT-PURE-END*/"));
-const M = new Function("const agtParse = s => agtParse0(s); const agpIsProj = () => false, AGP_HEAD = \"\";" + pii + cpm + pure + "; return { maskPII, cpmMask, cpmNeutral, cpmBuild, CPM_OPEN, CPM_CLOSE, agtParse, agtPayload, agkBuild, AGT_DIR };")();
+const M = new Function("const agtParse = s => agtParse0(s); const agpIsProj = () => false, AGP_HEAD = \"\";" + pii + cpm + pure + "; return { maskPII, cpmMask, cpmNeutral, cpmBuild, CPM_OPEN, CPM_CLOSE, agtParse, agtPayload, agkBuild:agkBuild0, AGT_DIR };")();
 const CO = { maskPII:M.maskPII, redact:LSP.redact, fieldBlocked:LSP.fieldBlocked, fin:false };
 const O = { mask:s => M.cpmMask(s, CO), neutral:M.cpmNeutral, count:(n, w) => `${n} ${w}` };
 const IBAN = "KW00TEST0000000000000000000000", CID = "299012345678";

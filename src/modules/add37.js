@@ -9,7 +9,8 @@ const wqDelivered = w => { if (!wqIsApproval(w)) return false; const L = wqPermi
 const wqNeeds = w => wqDate(w) >= WQ_FROM && !!wqOutcome(w) && !S.wqn.has(w.id) && !wqDelivered(w);
 const wqPendList = () => S.wq.filter(wqNeeds);
 async function wqnLoad(){ const { data } = await sbAll("wq_notify", { order:[["sent_at", true]], max:3000 }); S.wqn = new Map((data || []).map(r => [r.wq_id, r])); }
-async function loadWq(){ await Promise.all([loadWqBase(), wqnLoad()]); (S.wq || []).forEach(wqAttJoin); }
+async function wqRows(){ await Promise.all([loadWqBase(), wqnLoad()]); (S.wq || []).forEach(wqAttJoin); if (!WQX.avail) WQX.at = 0; }
+async function loadWq(){ await Promise.all([wqRows(), wqDirRevLoad()]); S.wq = wqKeepJal(S.wq || []); }
 
 /* coordinators most likely concerned: the matched community first, then everyone */
 function wqCoords(w){ const all = S.coords.filter(x => x.phone && waNum(x.phone) && x.status !== "سابق"), { M, N } = wqCommAll(w);

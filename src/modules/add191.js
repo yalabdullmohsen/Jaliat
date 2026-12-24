@@ -20,7 +20,6 @@ function fixRows(){ const out = [], pend = new Set((S.comms || []).filter(c => c
   for (const c of commNames) if (!pend.has(c) && !live.some(k => k.comm === c && String(k.phone || "").replace(/\D/g, "").length >= 8)) out.push({ kind:"comm", key:c, name:c, sub:"جالية", k:["nocoord"] });
   for (const [id, k] of S.khatibs || []) { const m = khMiss(k); if (m.length) out.push({ kind:"kh", key:id, name:k.mosque || "مسجد جمعة بلا اسم", sub:["خطيب جمعة", k.label || k.comm, k.gov].filter(Boolean).join(" · "), k:m.map(c => "kh_" + c) }); }
   return out; }
-fixCount = () => fixRows().length;
 function vFix(){
   if (S.f.fixt === "split") return `<div class="fx"><div class="fx-head"><b>توزيع على المنسقين</b><span>موافقات وخطب قديمة مسجّلة باسم جالية مشتركة. هذا ليس نقصًا في البيانات، اختر منسق كل واحدة.</span></div>
     <button type="button" class="btn fx2-back" data-fixt="rows">رجوع إلى البيانات الناقصة</button><div class="fx-l">${splitHTML()}</div></div>`;
