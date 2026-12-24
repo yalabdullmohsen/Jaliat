@@ -41,3 +41,5 @@ function sb445(box, dec, head, ack){ head?.querySelector(".rd5-n")?.remove(); de
     d.innerHTML = `<summary>رد نصي للمنسق (اختياري)</summary>`; [...rp.children].filter(x => x.tagName !== "H3").forEach(x => d.appendChild(x)); rp.replaceWith(d); }
   const ed = box.querySelector(".rd5-e > summary"); if (ed) ed.textContent = "تعديل بيانات الطلب"; }
 hookOn("reqForm", async id => { const b = $(".drawer-b"); if (b && S.form?.id === id) try { rq445(b); } catch (e) { logErr("add445", e); } }, "add445");
+/* حساب «اطلاع فقط»: الخادم يرفض كتابته، فلا تُعرض له أزرار تغيّر الطلب ولا تفعل شيئًا */
+hookOn("reqForm", id => { if (S.canWrite || S.form?.id !== id) return; $("#drawer").querySelectorAll("[data-rqadd],[data-rqedit],[data-rqrm],[data-rq2wa],[data-rq2done],[data-rqdone]").forEach(x => { x.hidden = true; x.style.display = "none"; }); }, "add445:ro");

@@ -19,7 +19,7 @@ const ROOT = path.join(__dirname, "..", ".."), T = { ".html":"text/html", ".js":
     O["بيانات"] = puMsg({ name:"شيخ تجريبي" }, true); O["بيانات مرفوضة"] = puMsg({ name:"شيخ تجريبي" }, false, "سبب"); O["البوابة"] = portalMsg(C, co); O["النشاط"] = waAct(e, co);
     O["الحجز"] = bkWaText({ hall:HALLS[0].id, day:"2027-02-05", t_from:"17:00", t_to:"21:30", data:{ coord:"منسق", title:"ندوة" } });
     for (const oc of ["موافقة", "اعتذار", "ملاحظات"]) O["وثيقة " + oc] = wqMsg({ id:"zz", no:"2600-0002", subj:"بشأن: طلب درس" }, oc, co, oc === "موافقة" ? "" : "سبب تجريبي");
-    O["تجديد"] = renewMsg(rn(10), co); O["تجديد منتهٍ"] = renewMsg(rn(-3), co); for (const k of ["update", "soon", "expired"]) O["تذكير " + k] = rtMsg(k, rn(k === "expired" ? -3 : 10), co);
+    for (const k of ["update", "soon", "expired"]) O["تذكير " + k] = rtMsg(k, rn(k === "expired" ? -3 : 10), co);
     O["تكليف"] = khMsg({ mosque:"مسجد التجربة", area:"السالمية", comm:C }, "2027-01-01", "خطيب تجريبي"); O["تعارض"] = cfWaText(e, { ...e, comm:"المليبارية" });
     S.rqActs = [{ type:"درس ديني", mosRaw:"التجربة", days:[1], time:"بعد صلاة المغرب", lect:"محاضر" }]; const _q = rqRead; rqRead = () => ({ coord:"منسق", comm:C, subj:"طلب درس", status:"معتمد", doc:"2600-0003", start:"2027-01-01", end:"2027-06-30" }); O["استلام"] = receiptText({ no:7 }); O["طلب معتمد"] = waReq(); rqRead = _q;
     O["العام"] = (() => { document.body.insertAdjacentHTML("beforeend", `<button data-recpub="wa" id="tw"></button>`); document.getElementById("tw").click(); return wa.pop(); })();

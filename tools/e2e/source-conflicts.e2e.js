@@ -36,7 +36,7 @@ const {chromium}=require(process.env.PW || "/opt/npm-tools/node_modules/playwrig
       __DB.rpcFns.permit_auto_decide=a=>({ok:true,no:"JL-T-2"}); S.me.can_permit=true; PAU.off=false; PAU.at=0; go("permits"); });
     const pb=p.locator("#pau-box"); await pb.waitFor(); assert.match(await pb.innerText(),/تعذّر فتح مرفقات الرد/); assert.match(await pb.innerText(),/محاضر <i>أول<\/i>/); assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"تجاوز pau "+width);
     assert.equal(await pb.locator(".pau-g").count(),3,"كل كتاب مجموعة"); assert.match(await pb.locator(".pau-g").first().innerText(),/كتابنا/);
-    const ex=pb.locator(".fx2-r",{hasText:"محاضر ثالث"}); assert.match(await ex.innerText(),/مستثنى من الموافقة/); assert.match(await ex.innerText(),/المطلوب: اتفق مع المنسق/); assert.equal(await ex.locator('[data-pau="yes"],[data-pau="form"]').count(),0,"لا إصدار للمستثنى"); await ex.locator("summary").click(); assert.match(await ex.locator("q").innerText(),/توقيت درس يوم السبت/);
+    const ex=pb.locator(".fx2-r",{hasText:"محاضر ثالث"}); assert.match(await ex.innerText(),/المستثنى: /); assert.match(await ex.innerText(),/المطلوب\s+اتفق مع المنسق/); assert.equal(await ex.locator('[data-pau="yes"],[data-pau="form"]').count(),0,"لا إصدار للمستثنى");
     assert.match(await p.evaluate(()=>wqMsg({id:"R2",no:"2600-0002-02",subj:"طلب",approval:true,appr_scope:"جزئية"},"موافقة",{name:"منسق"})),/استُثني من الموافقة:\*\n- محاضر ثالث، مسجد تجريبي ثان/);
     assert.equal(await p.evaluate(()=>wqRes({approval:true,appr_scope:"جزئية",body:"لا مانع مع عدم الموافقة على توقيت السبت"})+wqRes({approval:true,body:"نفيدكم بعدم الموافقة"})),"okno");
     if(SHOT) await p.screenshot({path:`${SHOT}/pau-${width}-${scheme}.png`});

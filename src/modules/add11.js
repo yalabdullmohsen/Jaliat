@@ -125,8 +125,8 @@ async function reqForm(id){
     ${d.issues ? `<div class="check warn"><b>نواقص لاحظها Copilot</b><span>${esc(d.issues)}</span></div>` : ""}
     ${fld("rq-notes", "ملاحظات", `<textarea class="f" id="rq-notes" rows="2">${esc(d.notes || "")}</textarea>`)}
     ${d.ai ? `<details class="ocr-src"><summary>${icon("i-spark", 14)} تحليل Copilot</summary><pre>${esc(d.ai)}</pre></details>` : d.text ? `<details class="ocr-src"><summary>النص المقروء</summary><pre>${esc(d.text)}</pre></details>` : ""}
-    <div class="rq-tools"><button type="button" class="btn" data-letter="req">${icon("i-doc")} مسودة كتاب وثيقة</button><button type="button" class="btn" data-wa="req">${icon("i-wa")} واتساب للمنسق</button><button type="button" class="btn btn-ghost bad-t" data-rqdel>حذف الطلب</button></div>`,
-    `<button class="btn btn-primary" data-rqsave>حفظ</button>${d.kind === "استفسار" ? "" : `<button class="btn btn-ok" data-rqapprove>${icon("i-plus")} اعتماد وإضافة الأنشطة للنظام</button>`}<button class="btn btn-ghost" data-close>إغلاق</button>`);
+    <div class="rq-tools"><button type="button" class="btn" data-letter="req">${icon("i-doc")} مسودة كتاب وثيقة</button><button type="button" class="btn" data-wa="req">${icon("i-wa")} واتساب للمنسق</button>${S.canWrite ? `<button type="button" class="btn btn-ghost bad-t" data-rqdel>حذف الطلب</button>` : ""}</div>`,
+    `${S.canWrite ? `<button class="btn btn-primary" data-rqsave>حفظ</button>` : ""}${d.kind === "استفسار" || !S.canWrite ? "" : `<button class="btn btn-ok" data-rqapprove>${icon("i-plus")} اعتماد وإضافة الأنشطة للنظام</button>`}<button class="btn btn-ghost" data-close>إغلاق</button>`);
   rqActsRender();
   if (S.canWrite && d.kind !== "استفسار" && !(d.kind === "حجز قاعة" && d.src === "portal")) void rqApprovalUi(r);
   if ((r.files || []).length) { const box = $("#rq-files"), scope=reqAccountScope(), F = r.files.filter(p => reqFileOk(r, p)), hid=r.files.length-F.length;
