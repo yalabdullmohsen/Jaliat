@@ -1,6 +1,6 @@
 {
  "live": 716,
- "db": ["v712_safe_save_perms", "v712c_permit_mixed", "v712d_permit_pdf_retry", "v712f_tx_flow", "v712g_fast_refs", "v712h_read_pack", "v712e_reward_review_1", "v712f_req_journey_acts", "v712e_reward_review_2", "v712b_old_client_guard", "v714a_session_hash", "v715a_roles_registry", "v715b_sync_and_bookings", "v715c_mfa_ready", "v715f_office_by_role", "v715g_kuwait_today"],
+ "db": ["v712_safe_save_perms", "v712c_permit_mixed", "v712d_permit_pdf_retry", "v712f_tx_flow", "v712g_fast_refs", "v712h_read_pack", "v712e_reward_review_1", "v712f_req_journey_acts", "v712e_reward_review_2", "v712b_old_client_guard", "v714a_session_hash", "v715a_roles_registry", "v715b_sync_and_bookings", "v715c_mfa_ready", "v715f_office_by_role", "v715g_kuwait_today", "v715e_review_fixes"],
  "finance": {"sermons": "505/10100/762ce7e9815083c36fbe6dc06db1d1e2", "reward_history": "2284/5a44cee5803dccaed261e44f3cae0698", "reward_approvals": 0},
  "items": [
   {"d": "الأمن", "t": "الصلاحيات في الخادم: تعديل النشاط والإيقاف والاستبدال للموظف في قسمه", "do": "file:docs/migrations/2026-12-25_v712_safe_save_perms.sql", "test": "file:tools/sql-tests/safe_save/check.py", "live": "db:v712_safe_save_perms", "seen": "seen:فحص تراجعي على الإنتاج 25/12/2026"},
@@ -8,7 +8,7 @@
   {"d": "الأمن", "t": "منع النسخ القديمة من الكتابة فوق الحديثة", "do": "file:docs/migrations/2026-12-25_v712b_old_client_guard.sql", "test": "file:tools/sql-tests/safe_save/check.py", "live": "db:v712b_old_client_guard", "seen": "seen:رُفض الحفظ القديم برسالة التحديث وقُبل الجديد في فحص تراجعي على الإنتاج بعد 713"},
   {"d": "الأمن", "t": "حزمة القراءة بصلاحيات المستدعي وحده", "do": "file:docs/migrations/2026-12-25_v712h_read_pack.sql", "test": "file:tools/sql-tests/safe_save/pack.py", "live": "db:v712h_read_pack", "seen": "seen:خمس قراءات بصلاحية موظف على الإنتاج بعد 713، والزائر ممنوع"},
   {"d": "الأمن", "t": "جلسات البوابة تُحفظ مبصومة لا بنصها", "do": "file:docs/migrations/2026-12-25_v714a_session_hash.sql", "test": "file:tools/sql-tests/safe_save/sessions.py", "live": "db:v714a_session_hash", "seen": "seen:163 جلسة مبصومة على الإنتاج، والبصمة وحدها لا تُدخل أحدًا، والبوابة تفتح برمز صاحبها"},
-  {"d": "الأمن", "t": "التحقق بخطوتين للمدير ورئيس القسم", "do": "file:docs/migrations/2026-12-25_v715c_mfa_ready.sql", "test": "file:tools/e2e/restore-mfa.e2e.js", "live": "db:v715d_mfa_activate", "why": "جاهز ومطفأ. يلزمه v715e ثم التفعيل، وكلاهما بموافقة المالك"},
+  {"d": "الأمن", "t": "التحقق بخطوتين للمدير ورئيس القسم", "do": "file:docs/migrations/2026-12-25_v715c_mfa_ready.sql", "test": "file:tools/e2e/restore-mfa.e2e.js", "live": "db:v715d_mfa_activate", "why": "استغنى عنه المالك 26/12/2026، ويبقى مطفأ. لا يُحتسب منجزًا"},
   {"d": "الأمن", "t": "الصلاحيات العليا بالدور لا باسم الدخول", "do": "file:docs/migrations/2026-12-25_v715a_roles_registry.sql", "test": "file:tools/sql-tests/safe_save/roles_mfa.py", "live": "db:v715a_roles_registry", "seen": "seen:صفر فروق بين الدور والاختصاص السابق لكل الحسابات على الإنتاج 25/12/2026"},
   {"d": "المالية", "t": "توصية كل خطبة ومراجعة الشهر", "do": "file:docs/migrations/2026-12-25_v712e_reward_review.sql", "test": "file:tools/sql-tests/safe_save/rewards.py", "live": "live:713", "seen": "seen:395 خطبة يناير قُرئت على الإنتاج بعد 713"},
   {"d": "المالية", "t": "التسجيل شرط للاستحقاق والمعلّق لا يُحتسب", "do": "file:docs/migrations/2026-12-25_v712e_reward_review.sql#held", "test": "file:tools/sql-tests/safe_save/rewards.py", "live": "db:v712e_reward_review_2", "why": "يبقى التحقق الفعلي"},
@@ -41,6 +41,6 @@
   {"d": "الوظائف", "t": "استعادة ما لم يُحفظ بعد التحديث ومعه الحقول الحساسة", "do": "file:src/modules/add455.js", "test": "file:tools/e2e/restore-mfa.e2e.js", "live": "live:715", "why": "نُشر في 716. يبقى التحقق بحساب موظف"},
   {"d": "التشغيل", "t": "حكم صحيح على نتيجة مزامنة وثيقة", "do": "file:docs/migrations/2026-12-25_v715b_sync_and_bookings.sql", "test": "file:tools/sql-tests/safe_save/roles_mfa.py", "live": "db:v715b_sync_and_bookings", "why": "يُغلق مع أول مزامنة في يوم عمل"},
   {"d": "الأمن", "t": "إدارة الحسابات وقفل الهوية بالسجل لا بالاسم", "do": "file:docs/migrations/2026-12-26_v715f_office_by_role.sql", "test": "file:tools/tests/edge-office.test.js", "live": "db:v715f_office_by_role", "why": "نُشرت الدالة 17 مطابقة للمستودع. يبقى أول استعمال فعلي"},
-  {"d": "المالية", "t": "دليل التسجيل محمي ولا تُصرف خطبة رُفض تسجيلها", "do": "file:docs/migrations/2026-12-26_v715e_review_fixes.sql", "test": "file:tools/sql-tests/safe_save/review.py", "live": "db:v715e_review_fixes", "why": "ينتظر موافقة المالك على التطبيق"}
+  {"d": "المالية", "t": "دليل التسجيل محمي ولا تُصرف خطبة رُفض تسجيلها", "do": "file:docs/migrations/2026-12-26_v715e_review_fixes.sql", "test": "file:tools/sql-tests/safe_save/review.py", "live": "db:v715e_review_fixes", "seen": "seen:حساب موظف على الإنتاج مُنع من تعديل التسجيل وحذفه وبقيت له الملاحظة، والبصمات المالية مطابقة 26/12/2026"}
  ]
 }
