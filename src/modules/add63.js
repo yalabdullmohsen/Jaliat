@@ -1,4 +1,5 @@
 /* ================= v83: flexible permit schedule — time optional (prayer / exact hours / none), monthly rules, notes ================= */
+const isTouch = () => matchMedia("(pointer:coarse)").matches || /iPhone|iPad|Android/i.test(navigator.userAgent);
 const PREP = [["weekly", "كل أسبوع"], ["n1", "الأسبوع الأول من كل شهر"], ["n2", "الأسبوع الثاني من كل شهر"], ["n3", "الأسبوع الثالث من كل شهر"], ["n4", "الأسبوع الرابع من كل شهر"], ["last", "الأسبوع الأخير من كل شهر"], ["start", "بداية كل شهر (أول 7 أيام)"], ["once", "مرة واحدة (تاريخ الدرس فقط)"], ["free", "حسب الملاحظات"]];
 const PORD = { n1:"أول", n2:"ثاني", n3:"ثالث", n4:"رابع", last:"آخر" };
 const PNTH = { n1:1, n2:2, n3:3, n4:4, last:-1, start:0 };
@@ -60,7 +61,7 @@ async function grantSave(){ { const e = $("#p-date2")?.value, d = $("#p-date")?.
   const mode = v("p-pray") || "none", rep = v("p-rep") || "weekly", prayer = PRAYERS.includes(mode) ? mode : "";
   const dur = DUR.find(x => x[0] === v("p-dur")) || DUR[0];
   const preset = { sheikh:v("p-sheikh"), mosque:v("p-mosque"), topic:v("p-topic"), lang:v("p-lang"), date:v("p-date"), t_from:mode === "clock" ? v("p-from") : "", t_to:mode === "clock" ? v("p-to") : "",
-    time_mode:mode, prayer, rep, days, dur:dur[0], until:pCap(durEnd(dur, v("p-date"))), head:S.pAssets.head || "فايز رزقان الرشيدي", act_id:S.form?.act || "", note:v("g-note") };
+    time_mode:mode, prayer, rep, days, dur:dur[0], until:pCap(durEnd(dur, v("p-date"))), head:permitHead(), act_id:S.form?.act || "", note:v("g-note") };
   const when = [pRepText(rep, days, preset.date), mode === "clock" && preset.t_from ? `من ${t12(preset.t_from)}${preset.t_to ? " إلى " + t12(preset.t_to) : ""}` : prayer].filter(Boolean).join("، ");
   const { data:g, error } = await sb.from("permit_grants").insert({ grantee:v("g-to"), preset, source:S.form?.src || "", note:v("g-note"), expires:addDays(v("p-date"), 3) }).select().single(); if (error) return writeFail(error);
   const { data:t, error:e2 } = await sb.from("tasks").insert({ title:`إصدار ${permitKind(preset?.act_id ? { act_id:preset.act_id } : null).title}، ${preset.sheikh}`, details:`${preset.mosque}\nتاريخ الدرس: ${fmt(preset.date)}${when ? "\nالموعد: " + when : ""}${g.note ? "\nملاحظات: " + g.note : ""}\nصلاحيتك على هذا التصريح فقط.`, assignee:g.grantee, due:preset.date, prio:"عالية", link:`#pgrant:${g.id}` }).select().single();
@@ -294,7 +295,7 @@ function pdfChip(f, url){ document.getElementById("pdf-chip")?.remove(); const c
 /* محادثة مباشرة مع منسق: يُنسخ التصريح صورةً وينزل PDF وتظهر بطاقة السحب ويُفتح واتساب على محادثته والرسالة جاهزة؛ المتصفح لا يسمح بإرفاق الملف تلقائيًا فيبقى لصقه أو سحبه ثم «إرسال» */
 document.addEventListener("click", async ev => { const a = ev.target.closest("a[data-wapid]"); if (!a) return; ev.preventDefault(); ev.stopImmediatePropagation();
   const id = a.dataset.wapid, p = S.permits.find(x => x.id === id); if (!p) return; const phone = new URL(a.href.replace("whatsapp://", "https://x/")).searchParams.get("phone"), d = p.data || {},
-    txt = `${permitKind(p).title} رقم \u2066${p.no}\u2069\nالمحاضر: ${d.sheikh || ""}\nالمسجد: ${d.mosque || ""}${d.time ? "\nالموعد: " + d.time : ""}`, touch = matchMedia("(pointer:coarse)").matches || /iPhone|iPad|Android/i.test(navigator.userAgent);
+    txt = `${permitKind(p).title} رقم \u2066${p.no}\u2069\nالمحاضر: ${d.sheikh || ""}\nالمسجد: ${d.mosque || ""}${d.time ? "\nالموعد: " + d.time : ""}`, touch = isTouch();
   const open = () => { const w = document.createElement("a"); w.href = `whatsapp://send?phone=${phone}&text=${encodeURIComponent(txt)}`; document.body.appendChild(w); w.click(); w.remove(); };
   let copied = Promise.resolve(false);
   if (!touch && window.ClipboardItem && navigator.clipboard?.write) copied = navigator.clipboard.write([new ClipboardItem({ "image/png": permitPdf(id).then(() => PPNG.get(id)) })]).then(() => true, () => false);
@@ -308,7 +309,7 @@ document.addEventListener("click", async ev => { const a = ev.target.closest("a[
 document.addEventListener("click", async ev => { const b = ev.target.closest("[data-pwa]"); if (!b) return; ev.preventDefault(); ev.stopImmediatePropagation();
   const id = b.dataset.pwa, p = S.permits.find(x => x.id === id); if (!p) return; const old = b.innerHTML; b.disabled = true; b.textContent = "يجهّز PDF…";
   /* قائمة المشاركة في ماك وويندوز لا تعرض واتساب إلا إن وُجد له امتداد مشاركة، لذا تُستعمل على الجوال واللوحي فقط؛ وعلى الكمبيوتر يُنزَّل الملف ويُفتح تطبيق واتساب نفسه (whatsapp://) برسالة جاهزة */
-  const touch = matchMedia("(pointer:coarse)").matches || /iPhone|iPad|Android/i.test(navigator.userAgent);
+  const touch = isTouch();
   try { const f = await permitPdf(id); if (!f) throw new Error("no pdf");
     /* الأولوية لقائمة المشاركة في النظام (فيها واتساب إن كان مثبّتًا)؛ فإن لم تتوفر أو أُغلقت على الكمبيوتر يُنزَّل الملف وتظهر بطاقة السحب */
     let done = false; if (navigator.canShare && navigator.canShare({ files:[f] })) { try { await navigator.share({ files:[f] }); done = true; } catch (_) { done = touch; } }

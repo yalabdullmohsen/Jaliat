@@ -30,8 +30,7 @@ function khPdfPages(matrix,capacity){
 }
 /*/KH-PDF-PURE*/
 let khPdfJob=null;
-const khPdfScope=()=>String(S.me?.id||"")+"|"+jlSec();
-function khPdfAlive(x){return khPdfJob===x&&khPdfScope()===x.scope&&!!S.me&&x.box?.isConnected&&$("#drawer").hidden===false;}
+function khPdfAlive(x){return khPdfJob===x&&aprScope()===x.scope&&!!S.me&&x.box?.isConnected&&$("#drawer").hidden===false;}
 function khPdfDispose(x){
  if(!x)return;
  if(x.url)URL.revokeObjectURL(x.url);
@@ -103,7 +102,7 @@ async function khOpenTablePdf(){
  if(khPdfJob&&khPdfAlive(khPdfJob))return;
  const snapshot=khPdfTable();
  if(!snapshot?.rows.length||!S.me)return toast("ما فيه بيانات لطباعتها حسب التصفية الحالية.");
- const x={scope:khPdfScope(),url:null};khPdfDispose(khPdfJob);khPdfJob=x;
+ const x={scope:aprScope(),url:null};khPdfDispose(khPdfJob);khPdfJob=x;
  openDrawer("ملف جدول الخطباء",
   '<div id="kh-pdf-box"><p id="kh-pdf-status" role="status">جارٍ تجهيز ملف PDF…</p><div id="kh-pdf-preview"></div></div>',
   '<button type="button" class="btn btn-ghost" data-close>إغلاق</button>');

@@ -121,17 +121,21 @@ function vPermits0(){
       : permitListRow(p)).join("") || `<div class="empty">${q ? "لا توجد تصاريح تطابق البحث" : "لا توجد تصاريح بعد"}</div>`}</div>`;
 }
 const DUR = [["day", "يوم الدرس فقط", 1], ["3", "3 أيام", 3], ["7", "أسبوع", 7], ["30", "شهر", 30], ["90", "3 أشهر", 90], ["180", "6 أشهر", 180]];
+/* المعتمِد كما في الخادم (permit_auto_issue): المحفوظ مع التوقيع، ثم آخر تصريح، ثم رئيس القسم في السجل. لا اسم مكتوب في الكود */
+const permitHead = () => S.pAssets.head || (S.permits || []).find(p => p.data?.head)?.data.head || S.profiles.find(p => p.id === S.auth.head_id)?.name || "";
+/* عنوان الدرس وموعده: للإصدار وللتفويض */
+const permitWhenF = d => `<div class="g2">${fld("p-topic", "عنوان الدرس (اختياري)", `<input class="f" id="p-topic" value="${esc(d.topic)}">`)}${fld("p-lang", "اللغة (اختياري)", `<input class="f" id="p-lang" value="${esc(d.lang)}">`)}</div>
+    <div class="g3">${fld("p-date", "تاريخ الدرس", `<input class="f" type="date" id="p-date" value="${esc(d.date)}">`)}${fld("p-from", "من", `<input class="f" type="time" id="p-from" value="${esc(d.t_from)}">`)}${fld("p-to", "إلى", `<input class="f" type="time" id="p-to" value="${esc(d.t_to)}">`)}</div>`;
 function permitForm(preset, grant){ return hookPipe("permitForm", permitForm0, ...arguments); }
 function permitForm0(preset, grant){
   if (!canPermit() && !grant) return toast("إصدار التصاريح لرئيس القسم أو لمن مُنح الصلاحية أو بتفويض منه");
   if (grant) preset = { ...grant.preset, ...preset };
-  const d = { sheikh:"", mosque:"", topic:"", lang:"", date:addDays(TODAY, 1), t_from:"19:30", t_to:"20:30", dur:"day", head:S.pAssets.head || "فايز رزقان الرشيدي", ...preset };
+  const d = { sheikh:"", mosque:"", topic:"", lang:"", date:addDays(TODAY, 1), t_from:"19:30", t_to:"20:30", dur:"day", head:permitHead(), ...preset };
   S.form = { kind:"permit", act:preset?.act_id || "", grant:grant?.id || "" }; const lock = grant ? " readonly" : "";
   openDrawer("إصدار " + permitKind(preset?.act_id ? { act_id:preset.act_id } : null).title, `${grant ? `<div class="check ok"><b>تفويض من ${esc(pname(grant.granted_by))}</b><span>صلاحيتك على هذا التصريح فقط: المحاضر والمسجد محددان من رئيس القسم${grant.note ? "، " + esc(grant.note) : ""}</span></div>` : ""}
     ${fld("p-sheikh", "اسم المحاضر", `<input class="f" id="p-sheikh" value="${esc(d.sheikh)}" list="p-lects"${lock}><datalist id="p-lects">${[...new Set(S.E.flatMap(e => (e.lect || "").split(" / ")).filter(Boolean))].slice(0, 400).map(l => `<option value="${esc(l)}">`).join("")}</datalist>`)}
     ${fld("p-mosque", "المسجد والمنطقة والمحافظة", `<input class="f" id="p-mosque" value="${esc(d.mosque)}" list="p-mos"${lock}><datalist id="p-mos">${S.mosques.map(m => `<option value="${esc(pMos("مسجد " + m.name, m.area, m.gov))}">`).join("")}</datalist>`)}
-    <div class="g2">${fld("p-topic", "عنوان الدرس (اختياري)", `<input class="f" id="p-topic" value="${esc(d.topic)}">`)}${fld("p-lang", "اللغة (اختياري)", `<input class="f" id="p-lang" value="${esc(d.lang)}">`)}</div>
-    <div class="g3">${fld("p-date", "تاريخ الدرس", `<input class="f" type="date" id="p-date" value="${esc(d.date)}">`)}${fld("p-from", "من", `<input class="f" type="time" id="p-from" value="${esc(d.t_from)}">`)}${fld("p-to", "إلى", `<input class="f" type="time" id="p-to" value="${esc(d.t_to)}">`)}</div>
+    ${permitWhenF(d)}
     <div class="g2">${fld("p-dur", "مدة التصريح", `<select class="f" id="p-dur">${DUR.map(([k, l]) => `<option value="${k}"${k === d.dur ? " selected" : ""}>${l}</option>`).join("")}</select>`)}${fld("p-head", "المعتمِد", `<input class="f" id="p-head" value="${esc(d.head)}"${lock}>`)}</div>
     ${fld("p-note", "ملاحظات (اختياري)", `<input class="f" id="p-note" value="${esc(d.note || grant?.note || "")}" placeholder="مثال: ثاني جمعة من كل شهر، أو كل ثلاثاء بعد المغرب">`)}
     <span class="hint">يُولَّد رقم التصريح ورمز التحقق تلقائيًا. الباركود يفتح صفحة تحقق رسمية تبيّن للإمام صلاحية التصريح الآن.</span>`,
@@ -186,7 +190,7 @@ async function permitViewBase(id){
 }
 function assetsForm(){
   if (!S.admin) return; S.form = { kind:"passets" };
-  openDrawer("التوقيع والختم على التصاريح", `${fld("pa-head", "اسم المعتمِد الافتراضي", `<input class="f" id="pa-head" value="${esc(S.pAssets.head || "فايز رزقان الرشيدي")}">`)}
+  openDrawer("التوقيع والختم على التصاريح", `${fld("pa-head", "اسم المعتمِد الافتراضي", `<input class="f" id="pa-head" value="${esc(permitHead())}">`)}
     <div class="g2">${fld("pa-sig", "صورة التوقيع", `<input class="f" type="file" id="pa-sig" accept="image/*">`)}${fld("pa-stamp", "صورة الختم", `<input class="f" type="file" id="pa-stamp" accept="image/*">`)}</div>
     <div class="pm-sig">${S.pAssets.sig ? `<div><i><img src="${S.pAssets.sig}" alt=""></i>التوقيع الحالي</div>` : ""}${S.pAssets.stamp ? `<div><i class="r"><img src="${S.pAssets.stamp}" alt=""></i>الختم الحالي</div>` : ""}</div>
     <span class="hint">يُفضّل صورة PNG بخلفية شفافة. تظهر على كل التصاريح الجديدة والقديمة عند الطباعة.</span>`,

@@ -16,10 +16,9 @@ function askRow(o, pick){ if (!o || typeof o !== "object") return ""; const out 
 function askSection(title, list, pick, cap = 1500){ const L = (Array.isArray(list) ? list : list instanceof Map ? [...list.values()] : []).filter(Boolean);
   if (!L.length) return ""; const rows = L.slice(0, cap).map(x => askRow(x, pick)).filter(Boolean);
   return `## ${title} (${L.length}${L.length > cap ? "، المعروض " + cap : ""})\n${rows.join("\n")}\n`; }
-const ASK_DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 function askSnapshot(){ const parts = [];
   try { const E = (S.E || []).map(e => ({ n:e.n, type:e.type, comm:e.comm, mosque:e.mosName || (S.mosques || []).find(m => m.id === e.mosque)?.name || e.mosque, gov:e.gov, area:e.area, lect:Array.isArray(e.lect) ? e.lect.join("، ") : (e.lect || (e.names || []).join("، ")), lang:e.lang,
-      time:e.time, days:(e.days || []).map(d => ASK_DAYS[d]).join("،"), aud:e.aud || "رجال", start:e.start, end:e.end, status:e.st, doc:e.doc, title:e.title || e.topic,
+      time:e.time, days:(e.days || []).map(d => DAYS[d]).join("،"), aud:e.aud || "رجال", start:e.start, end:e.end, status:e.st, doc:e.doc, title:e.title || e.topic,
       conflict:(e.cf || []).length ? (e.cf || []).map(c => (c.k === "lect" ? "نفس المحاضر مع " : "نفس المسجد مع ") + (c.o?.n ?? "")).join("، ") : "" }));
     parts.push(askSection("الأنشطة", E, ["n","type","comm","mosque","gov","area","lect","lang","time","days","aud","start","end","status","doc","title","conflict"], 2500)); } catch (e) { logErr("add190:24", e); }
   const safe = (t, f) => { try { const s = f(); if (s) parts.push(s); } catch (e) { console.warn("ask", t, e); } };
@@ -48,7 +47,7 @@ function askPaint(){ const box = $("#ask-log"); if (!box) return; box.innerHTML 
 async function qaAsk(btn){ const inp = $("#ai-q"), q = (inp?.value || "").trim(); if (!q) { inp?.focus(); return toast("اكتب سؤالك أولًا"); } if (S.askBusy) return;   /* v252: لا زر صامت عند خانة فارغة */
   const history = S.askLog.slice(-10); S.askLog.push({ r:"u", t:q }); inp.value = ""; S.askBusy = true; aiBusy(btn, true); askPaint();
   let r; try { r = await aiCall("ask", { q, history, view:TITLES[S.view] || S.view, guide:askGuide(), data:askSnapshot(),
-      me:{ name:S.me?.name || "", title:S.me?.title || "", role:typeof roleName === "function" ? roleName() : "", today:TODAY, weekday:ASK_DAYS[new Date(TODAY + "T12:00:00").getDay()] } }); }
+      me:{ name:S.me?.name || "", title:S.me?.title || "", role:typeof roleName === "function" ? roleName() : "", today:TODAY, weekday:DAYS[new Date(TODAY + "T12:00:00").getDay()] } }); }
   catch (e) { r = { ok:false, msg:AI_QUIET }; }
   S.askBusy = false; aiBusy($("[data-aiqa]"), false);
   const t = r?.ok ? (typeof r.out === "string" ? r.out : r.out?.text || JSON.stringify(r.out)) : (r?.msg || AI_QUIET);

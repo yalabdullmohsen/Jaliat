@@ -232,7 +232,6 @@
    "fld(\"p-sheikh\", \"اسم المحاضر\", `<input class=\"f\" id=\"p-sheikh\" value=\"${esc(d.sheikh)}\" list=\"p-lects\"${lock}><datalist id=\"p-lects\">${[...new Set(S.E.flatMap(e => (e.lect || \"\").split(\" / \")).filter(Boolean))].slice(0, 400).map(l => `<option value=\"${esc(l)}\">`).join(\"\")}</datalist>`)": 1,
    "fld(\"p-to\", \"إلى\", `<input class=\"f\" type=\"time\" id=\"p-to\" value=\"${esc(d.t_to)}\">`)": 1,
    "fld(\"p-topic\", \"عنوان الدرس (اختياري)\", `<input class=\"f\" id=\"p-topic\" value=\"${esc(d.topic)}\">`)": 1,
-   "fld(\"pa-head\", \"اسم المعتمِد الافتراضي\", `<input class=\"f\" id=\"pa-head\" value=\"${esc(S.pAssets.head || \"فايز رزقان الرشيدي\")}\">`)": 1,
    "fld(\"pa-sig\", \"صورة التوقيع\", `<input class=\"f\" type=\"file\" id=\"pa-sig\" accept=\"image/*\">`)": 1,
    "fld(\"pa-stamp\", \"صورة الختم\", `<input class=\"f\" type=\"file\" id=\"pa-stamp\" accept=\"image/*\">`)": 1,
    "grantsPanel()": 1,
@@ -249,7 +248,9 @@
    "s": 1,
    "sc": 1,
    "st": 1,
-   "t": 1
+   "t": 1,
+   "permitWhenF(d)": 1,
+   "fld(\"pa-head\", \"اسم المعتمِد الافتراضي\", `<input class=\"f\" id=\"pa-head\" value=\"${esc(permitHead())}\">`)": 1
   },
   "src/modules/add173.js": {
    "aiBriefCard()": 1,
@@ -260,15 +261,11 @@
    "act": 1,
    "fld(\"g-note\", \"ملاحظات (اختياري)\", `<input class=\"f\" id=\"g-note\" placeholder=\"مثال: ثاني جمعة من كل شهر، أو كل ثلاثاء بعد المغرب\">`)": 1,
    "fld(\"g-to\", \"الموظف المفوَّض\", `<select class=\"f\" id=\"g-to\">${people.map(p => `<option value=\"${p.id}\">${esc(p.name || p.username)}</option>`).join(\"\")}</select>`)": 1,
-   "fld(\"p-date\", \"تاريخ الدرس\", `<input class=\"f\" type=\"date\" id=\"p-date\" value=\"${esc(d.date)}\">`)": 1,
    "fld(\"p-dur\", \"أقصى مدة للتصريح\", `<select class=\"f\" id=\"p-dur\">${DUR.map(([k, l]) => `<option value=\"${k}\"${k === d.dur ? \" selected\" : \"\"}>${l}</option>`).join(\"\")}</select>`)": 1,
-   "fld(\"p-from\", \"من\", `<input class=\"f\" type=\"time\" id=\"p-from\" value=\"${esc(d.t_from)}\">`)": 1,
-   "fld(\"p-lang\", \"اللغة (اختياري)\", `<input class=\"f\" id=\"p-lang\" value=\"${esc(d.lang)}\">`)": 1,
    "fld(\"p-mosque\", \"المسجد والمنطقة والمحافظة\", `<input class=\"f\" id=\"p-mosque\" value=\"${esc(d.mosque)}\" list=\"p-mos\"><datalist id=\"p-mos\">${S.mosques.map(m => `<option value=\"${esc(pMos(\"مسجد \" + m.name, m.area, m.gov))}\">`).join(\"\")}</datalist>`)": 1,
    "fld(\"p-sheikh\", \"اسم المحاضر\", `<input class=\"f\" id=\"p-sheikh\" value=\"${esc(d.sheikh)}\">`)": 1,
-   "fld(\"p-to\", \"إلى\", `<input class=\"f\" type=\"time\" id=\"p-to\" value=\"${esc(d.t_to)}\">`)": 1,
-   "fld(\"p-topic\", \"عنوان الدرس (اختياري)\", `<input class=\"f\" id=\"p-topic\" value=\"${esc(d.topic)}\">`)": 1,
-   "l": 1
+   "l": 1,
+   "permitWhenF(d)": 1
   },
   "src/modules/add181.js": {
    "c": 1,

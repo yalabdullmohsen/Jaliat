@@ -57,13 +57,12 @@ const bk342Date = s => { const d = new Date(s); if (isNaN(d)) return s;
   return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute} ${String(p.dayPeriod).toLowerCase() === "am" ? "ص" : "م"}`; };
 const BK342_ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 let BK342_WHO = new Map(), BK342_DEPT = new Map();
-const BK342_DAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 const BK342_REF = { mosques:"المساجد", comms:"الجاليات", coords:"المنسقون", docs:"الكتب" };
 /* قيم بحسب العمود: أيام الأسبوع بأسمائها، ورمز القسم باسمه */
 function bk342Cell(c, v){
   if (c === "id") return v ?? "";
   const k = c.replace(/^data\./, "");
-  if (k === "days" && Array.isArray(v) && v.every(x => Number.isInteger(x) && x >= 0 && x < 7)) return v.map(x => BK342_DAYS[x]).join("، ");
+  if (k === "days" && Array.isArray(v) && v.every(x => Number.isInteger(x) && x >= 0 && x < 7)) return v.map(x => DAYS[x]).join("، ");
   if ((k === "dept" || k === "view_dept") && typeof v === "string" && BK342_DEPT.has(v)) return BK342_DEPT.get(v);
   return bk342Val(v);
 }

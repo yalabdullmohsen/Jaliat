@@ -49,15 +49,14 @@ function mc361Err(err){
   return "تعذّر تأكيد ربط هذا المسجد. أعد فتحه للتحقق.";
 }
 const MC361={scope:"",rows:new Map(),pending:null,gen:0};
-const mc361Scope=()=>String(S.me?.id || "")+"|"+jlSec();
 async function mc361Load(force=false){
-  const scope=mc361Scope();
+  const scope=aprScope();
   if(MC361.scope!==scope){++MC361.gen;MC361.scope=scope; MC361.rows=new Map(); MC361.pending=null; MC361.loaded=false;}
   if(MC361.pending) return MC361.pending;
   if(MC361.loaded && !force) return {data:MC361.rows};
   const gen=MC361.gen, job=(async()=>{
     const r=await sb.rpc("mosque_comm_list");
-    if(MC361.gen!==gen || MC361.scope!==scope || mc361Scope()!==scope) return {error:true};
+    if(MC361.gen!==gen || MC361.scope!==scope || aprScope()!==scope) return {error:true};
     if(r.error || !Array.isArray(r.data)) return {error:r.error || true};
     MC361.rows=new Map(r.data.filter(x=>x?.id).map(x=>[String(x.id),x]));
     MC361.loaded=true; return {data:MC361.rows};
@@ -66,7 +65,7 @@ async function mc361Load(force=false){
   try{return await job;}catch(_){return {error:true};}finally{if(MC361.pending===job) MC361.pending=null;}
 }
 function mc361Paint(){
-  if(MC361.scope!==mc361Scope()) return;
+  if(MC361.scope!==aprScope()) return;
   if(S.view==="mosques") for(const row of document.querySelectorAll('#view tr[data-open^="mos:"], #view .mq-card[data-open^="mos:"]')){
     row.querySelector("[data-mc361-badge]")?.remove();
     const link=MC361.rows.get(row.dataset.open.slice(4));
@@ -143,7 +142,7 @@ async function mc361Open(id, form){
       if(!same())return;
       const {data,error}=await sb.rpc("mosque_comm_set",{p_mosque:String(id),p_comm:comm,p_expected:link?.rev || null});
       if (error || !data || String(data.id)!==String(id) || data.comm!==comm || !data.rev) { if(same())toast(mc361Err(error)); return; }
-      if(MC361.scope===viewer+"|"+dept && mc361Scope()===MC361.scope){++MC361.gen;MC361.pending=null;MC361.rows.set(String(id),data);mc361Paint();}
+      if(MC361.scope===viewer+"|"+dept && aprScope()===MC361.scope){++MC361.gen;MC361.pending=null;MC361.rows.set(String(id),data);mc361Paint();}
       if(!same())return;
       link=data; current=data.comm || ""; summary(); fill();
       toast(comm===null ? "أُزيل الربط من دليل المسجد." : "حُفظ ربط المسجد بالجالية.");

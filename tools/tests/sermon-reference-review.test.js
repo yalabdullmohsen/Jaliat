@@ -16,6 +16,6 @@ test("المقارنة مربوطة بتسجيل الجمعة ونسخة الم�
  assert.match(js,/ليس قرارًا معتمدًا/);
 });
 test("الواجهة تمنع تحديث نافذة مختلفة بعد تبديل الحساب أو القسم أو الموضوع",()=>{
- assert.match(js,/SRF===c&&S\.form===c\.form&&srfScope\(\)===c\.scope/);
+ assert.match(js,/SRF===c&&S\.form===c\.form&&aprScope\(\)===c\.scope/);
  assert.match(js,/seq!==c\.seq/);
 });

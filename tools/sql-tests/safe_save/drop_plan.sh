@@ -1,8 +1,8 @@
 #!/bin/bash
-# خطة حذف الجداول الأربعة والدوال الست عشرة: يولّد ملفي الحذف والاستعادة من القاعدة نفسها، ويجرّبهما على نسخة محلية:
+# خطة حذف الجداول الأربعة والدوال الأربع عشرة: يولّد ملفي الحذف والاستعادة من القاعدة نفسها، ويجرّبهما على نسخة محلية:
 # بصمة قبل، ثم حذف، ثم استعادة، ثم بصمة بعد (تعريف وصلاحيات وسياسات وفهارس ومشغّلات). لا يُشغَّل على الإنتاج.
 set -e; P="psql -h ${PGHOST:-/tmp} -p ${PGPORT:-5460} -U postgres -At -v ON_ERROR_STOP=1"; O=${1:-/tmp/drop-plan}; mkdir -p "$O"
-F="'portal_activate','jlp_portal_activate','portal_login','portal_register','jlp_portal_register','staff_portal_activation_code','jlm_staff_portal_activation_code','portal_coord_names','jlm_portal_coord_names','wa_config_get','wa_config_set','wq_hall_mosque_selftest','wq_hall_reply_selftest','wq_hall_mosque_past','arc01_ready','arc01_agreement'"
+F="'portal_activate','jlp_portal_activate','portal_login','portal_register','jlp_portal_register','staff_portal_activation_code','jlm_staff_portal_activation_code','portal_coord_names','jlm_portal_coord_names','wa_config_get','wa_config_set','wq_hall_mosque_selftest','wq_hall_reply_selftest','wq_hall_mosque_past'"
 T="'decision_reads','ai_log','jl10_task_due_archived','ai_secrets'"
 SIG="select md5(string_agg(x, E'\n' order by x)) || ' ' || count(*) from (
  select pg_get_functiondef(p.oid) || coalesce((select string_agg(a::text, ',' order by a::text) from unnest(p.proacl) a), '-') || pg_get_userbyid(p.proowner) x from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('public','private') and p.proname in ($F)

@@ -86,7 +86,6 @@ function axDelta(c, p){ if (c === p) return "دون تغيير"; const d = c - p
 /* ---------- تعريف الكيانات: الحقول، الجوهري منها، والقواعد ---------- */
 const axV = v => v == null || v === "" || (Array.isArray(v) && !v.length) ? "" : Array.isArray(v) ? v.join("، ") : typeof v === "object" ? "" : String(v);
 const axD = v => v ? fmt(String(v).slice(0, 10)) : "";
-const axWho = id => id && typeof whoName === "function" ? whoName(id) || "" : "";
 const axLeft = d => d ? diffDays(TODAY, String(d).slice(0, 10)) : null;
 const AXK = {
   act: { label:"نشاط", tbl:"acts", get:id => S.byId?.get?.(id),
@@ -111,7 +110,7 @@ const AXK = {
     fields:[["title","العنوان"],["prio","الأولوية"],["status","الحالة"],["date","التاريخ",n => axD(n.date)]], core:["title","status"],
     next:n => n.status && !/مغلق|منجز/.test(n.status) && n.date && -axLeft(n.date) > slaGet("note.close").days ? [[`مفتوحة منذ ${arCount(-axLeft(n.date), "يوم", { acc:1 })}: راجع إغلاقها أو تحويلها إلى مهمة`, "الحالة والتاريخ"]] : [] },
   task: { label:"مهمة", tbl:"tasks", get:id => (S.tasks || []).find(t => String(t.id) === String(id)), head:t => `مهمة${t.no ? " رقم " + t.no : ""}: ${t.title || ""}`,
-    fields:[["title","العنوان"],["status","الحالة"],["assignee","المكلّف",t => axWho(t.assignee)],["assigner","المُسنِد",t => axWho(t.assigner)],["due","الموعد",t => axD(t.due)],["prio","الأولوية"],["done_at","تاريخ الإنجاز",t => axD(t.done_at)]],
+    fields:[["title","العنوان"],["status","الحالة"],["assignee","المكلّف",t => rd2Who(t.assignee)],["assigner","المُسنِد",t => rd2Who(t.assigner)],["due","الموعد",t => axD(t.due)],["prio","الأولوية"],["done_at","تاريخ الإنجاز",t => axD(t.done_at)]],
     core:["title","assignee","due"],
     next:t => { const R = [], open = typeof TK_OPEN !== "undefined" ? TK_OPEN.includes(t.status) : !["منجزة","ملغاة"].includes(t.status), left = axLeft(t.due);
       if (open && left != null && left < 0) R.push([`متأخرة ${arCount(-left, "يوم", { acc:1 })}: تابِع مع المكلّف أو عدّل الموعد`, "الموعد والحالة"]);
@@ -168,7 +167,7 @@ function axSummary(c){ const e = c.ent;
   const R = axRow(e.spec, e.rec), filled = R.filter(r => r[2]);
   const lines = [e.spec.head(e.rec)].concat(filled.map(([, l, v]) => `${l}: ${v}`));
   const T = axTimeline(e.spec.tbl, e.id);
-  if (T.length) lines.push(`الخط الزمني (${arCount(T.length, { one:"قيد", two:"قيدان", few:"قيود", many:"قيدًا" })}):`, ...T.slice(0, 5).map(a => `${fmtTime ? fmtTime(a.at) : a.at}، ${axLabel(a.action)}${axWho(a.user_id) ? " بواسطة " + axWho(a.user_id) : ""}`));
+  if (T.length) lines.push(`الخط الزمني (${arCount(T.length, { one:"قيد", two:"قيدان", few:"قيود", many:"قيدًا" })}):`, ...T.slice(0, 5).map(a => `${fmtTime ? fmtTime(a.at) : a.at}، ${axLabel(a.action)}${rd2Who(a.user_id) ? " بواسطة " + rd2Who(a.user_id) : ""}`));
   else lines.push("الخط الزمني: لا قيود له في آخر سجل تعديلات محمّل.");
   if (e.rec.created_at) lines.push("أُنشئ في " + axD(e.rec.created_at));
   return { t:"الملخص", body:lines, src:[`حقول ${e.spec.label}: ${filled.map(r => r[1]).join("، ")}`, `سجل التعديلات المحمّل (${(S.audit || []).length} قيد) للمعرّف نفسه`] }; }

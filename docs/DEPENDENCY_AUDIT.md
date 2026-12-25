@@ -17,25 +17,26 @@
 | `settings_state` و`injaz_public_stats` و`staff_topic_save` و`jl_men_only` و`wq_hall_selftest` | تبقى | تعتمد عليها الاختبارات |
 | `portal_activate` و`jlp_portal_activate` و`portal_login` و`portal_register` و`jlp_portal_register` و`staff_portal_activation_code` و`jlm_staff_portal_activation_code` و`portal_coord_names` و`jlm_portal_coord_names` | مرشّحة للحذف | طريقة دخول قديمة للبوابة حلّ محلها الدخول الحالي |
 | `wa_config_get` و`wa_config_set` | مرشّحة للحذف | إعداد واتساب انتقل إلى أسرار الخادم |
-| `wq_hall_mosque_selftest` و`wq_hall_reply_selftest` و`wq_hall_mosque_past` و`arc01_ready` و`arc01_agreement` | مرشّحة للحذف | فحوص ترحيل انتهى |
+| `wq_hall_mosque_selftest` و`wq_hall_reply_selftest` و`wq_hall_mosque_past` | مرشّحة للحذف | فحوص ترحيل انتهى |
+| `arc01_ready` و`arc01_agreement` | تبقى | تقيسان مهمة `arc01-server-jobs`، وهي تعمل في وضع المقارنة |
 | `wq_sync_fail` و`counter_rows` و`injaz_head_required` و`staff_exact_section_head` | تُراجع قبل الحذف | قد يستدعيها جسر أو تكامل خارج المستودع |
 
 ## خطة الحذف (لا تُنفَّذ إلا بموافقة المالك)
 
 يُضاف إليها بعد رفض التحقق بخطوتين (26/12/2026): دوال `mfa_*` و`private.mfa_codes` و`private.mfa_tries`، وهي مطفأة بلا مستدعٍ في الواجهة.
 
-النطاق: 4 جداول و16 دالة من الجدولين أعلاه. الملفات يولّدها `bash tools/sql-tests/safe_save/drop_plan.sh` من القاعدة نفسها: `drop.sql` و`restore.sql`.
+النطاق: 4 جداول و14 دالة من الجدولين أعلاه. الملفات يولّدها `bash tools/sql-tests/safe_save/drop_plan.sh` من القاعدة نفسها: `drop.sql` و`restore.sql`.
 
 **الدليل**
 - لا مستدعي في الواجهة أو البوابة أو الجسر أو دوال الخادم أو الجدولة أو المشغّلات أو السياسات.
 - الجداول الأربعة فارغة، ولم تدخلها بيانات منذ بدء الإحصاء (18/10). الحذف نفسه يفشل إن وُجد فيها صف.
-- التجربة المحلية: حذف ثم استعادة، والبصمة قبل وبعد متطابقة (54 عنصرًا: تعريفات وصلاحيات وسياسات وفهارس). واختبارات التصاريح والمكافآت والمراجعة والجلسات والمعاملات نجحت والعناصر محذوفة.
+- التجربة المحلية: حذف ثم استعادة، والبصمة قبل وبعد متطابقة (كل العناصر: تعريفات وصلاحيات وسياسات وفهارس). واختبارات التصاريح والمكافآت والمراجعة والجلسات والمعاملات نجحت والعناصر محذوفة.
 
 **ما لا يثبته الدليل:** إحصاء الخادم منذ 18/10 فيه استدعاءات بلا تاريخ لأربع دوال (`wa_config_get` و`portal_coord_names` و`portal_activate` و`portal_login`)، وسجل الشبكة يومٌ واحد. لذلك تبدأ الخطة بالسحب لا بالحذف.
 
 **المراحل**
 1. نسخة احتياطية كاملة، وحفظ `restore.sql` معها.
-2. سحب صلاحية التنفيذ عن الدوال الـ16، وتصفير المقارنة بعدّاد `pg_stat_user_functions`. التراجع سطر واحد.
+2. سحب صلاحية التنفيذ عن الدوال الـ14، وتصفير المقارنة بعدّاد `pg_stat_user_functions`. التراجع سطر واحد.
 3. مراقبة 14 يوم عمل: خطأ صلاحية واحد عليها يوقف الخطة.
 4. تعديل `take_backup` و`team_backup` (تذكران الجداول بالاسم) وإخراج `decision_reads` من نشر الـrealtime.
 5. `drop.sql` في معاملة واحدة، ثم اختبارات القاعدة، ثم نسخة احتياطية جديدة.

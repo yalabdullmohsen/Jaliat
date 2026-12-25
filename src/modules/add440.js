@@ -1,6 +1,5 @@
 /* ملف الجمعة المرجعي: حفظ نسخة مستقلة، ومضاهاة يدوية موثقة بعد توفر التفريغ. */
 let SRF=null;
-const srfScope=()=>String(S.me?.id||"")+"|"+jlSec();
 const srfEl=(tag,text,cls)=>{const x=document.createElement(tag);if(text)x.textContent=text;if(cls)x.className=cls;return x;};
 function srfBtn(label,fn,cls="btn"){const b=srfEl("button",label,cls);b.type="button";b.addEventListener("click",fn);return b;}
 function srfField(parent,label,type,value,opts={}){
@@ -9,14 +8,14 @@ function srfField(parent,label,type,value,opts={}){
  l.append(x);parent.append(l);return x;
 }
 function srfError(x){return x?.code==="42501"?"هذه العملية غير متاحة لصلاحيتك أو قسمك.":x?.code==="22023"?"راجع تاريخ الجمعة، وحجم المرفق، ومطابقة الاقتباسات حرفيًا.":"تعذّر تأكيد الإجراء. حاول مرة أخرى.";}
-const srfValid=c=>SRF===c&&S.form===c.form&&srfScope()===c.scope&&c.host?.isConnected&&!$("#drawer")?.hidden;
+const srfValid=c=>SRF===c&&S.form===c.form&&aprScope()===c.scope&&c.host?.isConnected&&!$("#drawer")?.hidden;
 function srfPre(parent,label,text){parent.append(srfEl("h4",label));if(!label)parent.lastChild.remove();const p=srfEl("pre",text,"note");p.style.whiteSpace="pre-wrap";p.style.overflowWrap="anywhere";parent.append(p);}
 function srfNearest(){
  const d=dOf(TODAY);d.setDate(d.getDate()+(5-d.getDay()+7)%7);return isoOf(d);
 }
 async function srfOpen(rec){
  const fri=rec?.fri||srfNearest();
- const form={kind:"sermon-reference"}, ctx={scope:srfScope(),form,rec:rec?.id||null,fri,who:[rec?.khatib,rec?.mosque].filter(Boolean).join("، ")};
+ const form={kind:"sermon-reference"}, ctx={scope:aprScope(),form,rec:rec?.id||null,fri,who:[rec?.khatib,rec?.mosque].filter(Boolean).join("، ")};
  S.form=form;SRF=ctx;
  openDrawer(rec?"مقارنة التسجيل بالخطبة":"خطبة الجمعة",'<div id="srf-work" role="region" aria-label="خطبة الجمعة"></div>','<button type="button" class="btn btn-ghost" data-close>إغلاق</button>');
  ctx.host=$("#srf-work");

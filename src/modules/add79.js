@@ -92,7 +92,7 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
   if (D.wqsendall) { ev.preventDefault(); const w = wqById(D.wqsendall); if (w) { const P = wqPermitsOf(w, wqActsOf(w)); closeDrawer(); setTimeout(() => pBulkSummary(w, P, 0), 60); } return; }
   if (D.wqpdf) { ev.preventDefault(); const old = t.innerHTML; t.disabled = true; t.textContent = "يجهّز PDF…";
     try { const f = await wqPdf(D.wqpdf); if (!f) throw new Error("no pdf");
-      const touch = matchMedia("(pointer:coarse)").matches || /iPhone|iPad|Android/i.test(navigator.userAgent);
+      const touch = isTouch();
       if (touch && navigator.canShare && navigator.canShare({ files:[f] })) { try { await navigator.share({ files:[f] }); return; } catch (_) { return; } }
       const bu = URL.createObjectURL(f), a = document.createElement("a"); a.href = bu; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(bu), 8000); toast("نزل ملف PDF"); }
     catch (_) { toast("تعذّر تجهيز PDF، حاول مرة ثانية"); }
