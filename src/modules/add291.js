@@ -106,7 +106,7 @@ function dhQset(s, cat){ const ks = dhAreaOps(cat); if (ks.length < 2 || !s.mana
   const btn = (mode, label) => `<button type="button" class="btn btn-ghost dh-qb" data-dh="qset" data-area="${esc(area)}" data-mode="${esc(mode)}">${esc(label)}</button>`;
   return `<div class="dh-qset" role="group" aria-label="ضبط سريع لـ${esc(cat)}"><span class="dh-ql">ضبط سريع:</span>
       ${btn("all", "الكل")}${has("edit") ? btn("edit", "تعديل فقط") : ""}${has("add") ? btn("add", "إضافة فقط") : ""}${btn("none", "لا شيء")}</div>`; }
-/* v712: المحرر يعمل بصلاحيات دوره كاملة، والتقييد في مجال بعينه قرار صريح مستقل عن المنح */
+/* v713: المحرر يعمل بصلاحيات دوره كاملة، والتقييد في مجال بعينه قرار صريح مستقل عن المنح */
 const dhLimited = (uid, area) => (DH.lim || []).some(x => x.user_id === uid && x.area === area);
 function dhLimitRow(s, cat){ const area = (DH.sp.keys || []).find(k => k.category === cat && k.area)?.area; if (!area || s.role !== "editor" || !DH.lim) return "";
   const on = dhLimited(s.id, area);

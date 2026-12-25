@@ -177,7 +177,7 @@ const ibPrivateReqCard = (r,done,available) => `<article class="ib-row">
 function vMyInbox(){ return hookPipe("vMyInbox", vMyInbox0); }
 /* قرارات تنتظر المستخدم نفسه (رئيس القسم): كل وحدة تضيف بنودها بـ hookOn("ibDecisions", L => […L, { k, t, s, at, go }]). كانت تُجمع في قائمة لا تُعرض منذ صار الصندوق للمسند وحده */
 const ibDecisions = () => hookPipe("ibDecisions", () => []);
-/* v712 (أمر يوسف 25/12/2026): صندوق واحد. ما جمعه ibCollect لكل القسم (طلبات جديدة، تصاريح، حجوزات، تحديثات البوابة) يظهر هنا بعد المسند إلى الموظف، بلا تكرار */
+/* v713 (أمر يوسف 25/12/2026): صندوق واحد. ما جمعه ibCollect لكل القسم (طلبات جديدة، تصاريح، حجوزات، تحديثات البوابة) يظهر هنا بعد المسند إلى الموظف، بلا تكرار */
 const IB_K = { task:"مهمة", req:"طلب منسق", pupd:"تحديث بيانات", sc:"إلغاء سجل خطبة", permit:"تصريح", bk:"حجز قاعة", mention:"إشارة إليك" };
 function ibDeptRows(own){ const mine = new Set([...own.tasks.map(t => "task:" + t.id), ...own.pending.map(r => "req:" + r.id), ...own.finished.map(r => "req:" + r.id)]);
   try { return ibCollect().filter(x => !mine.has(x.key)); } catch (e) { logErr("ib:dept", e); return []; } }

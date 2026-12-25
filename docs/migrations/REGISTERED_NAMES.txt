@@ -412,3 +412,13 @@ v690_renew_request_no
 v692_permit_dates_terms
 v693_permit_auto_full
 v703_coord_move
+v712_safe_save_perms
+v712c_permit_mixed
+v712d_permit_pdf_retry
+v712f_tx_flow
+v712g_fast_refs
+v712h_read_pack
+v712e_reward_review_1
+v712e_reward_review_2
+v712f_req_journey_acts
+v712b_old_client_guard

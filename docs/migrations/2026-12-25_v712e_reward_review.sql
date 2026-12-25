@@ -1,4 +1,5 @@
 -- v712e (أمر المالك 25/12/2026): المكافآت قبل يناير 2027. توصية لكل خطبة من التسجيل والتكليف، ومراجعة جماعية لما يختاره الموظف، بلا اعتماد مالي آلي.
+-- طُبّق على الإنتاج جزأين: v712e_reward_review_1 (القراءة) ثم v712e_reward_review_2 (التأكيد والشرط والقرار).
 
 -- الأشهر تبدأ بالنظام من يناير 2027 (قرار المالك)؛ كان الحد ديسمبر 2026
 create or replace function public.reward_first_live_month() returns text language sql immutable set search_path to 'pg_catalog' as $$ select '2027-01'::text $$;
