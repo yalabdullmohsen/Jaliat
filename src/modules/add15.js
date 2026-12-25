@@ -34,7 +34,7 @@ function prioBase(){
   const P = [], me = S.me?.id, td = dOf(TODAY).getDay();
   const pairs = typeof cfPairs === "function" ? cfPairs() : [];
   if (pairs.length) { const solvable = pairs.filter(p => altFixes(p.a, 1).length || altFixes(p.b, 1).length).length;
-    P.push({ w:100, k:"bad", t:`${pairs.length} تعارض في الأنشطة الجارية`, s:`${solvable} منها لها حل جاهز بضغطة، افتح النشاط وستجد التحليل والحلول`, act:{ open:`act:${pairs[0].a.id}`, l:"عرض الحل" } }); }
+    P.push({ w:100, k:"bad", t:`${arCount(pairs.length, "تعارض")} في الأنشطة الجارية`, s:`${solvable} منها لها حل جاهز بضغطة، افتح النشاط وستجد التحليل والحلول`, act:{ open:`act:${pairs[0].a.id}`, l:"عرض الحل" } }); }
   const myLate = (S.tasks || []).filter(t => t.assignee === me && TK_OPEN.includes(t.status) && t.due && t.due <= TODAY);
   if (myLate.length) P.push({ w:95, k:"bad", t:`${arCount(myLate.length, "مهمة")} عليك موعدها اليوم أو متأخرة`, s:myLate.slice(0, 2).map(t => t.title).join(" · "), act:{ go:"tasks", l:"مهامي" } });
   const unseen = (S.tasks || []).filter(t => t.assignee === me && !t.seen_at && TK_OPEN.includes(t.status));

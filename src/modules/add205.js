@@ -5,7 +5,7 @@
    المكان يُحفظ في النشاط mosque = "hall:<id>" فيعمل كشف التعارض بين ندوتين في القاعة نفسها كما يعمل للمساجد. */
 const NADWA = "ندوة";
 if (!TYPES.includes(NADWA)) TYPES.push(NADWA);
-TK[NADWA] = "gold"; TPL[NADWA] = "ندوات";
+TK[NADWA] = "gold"; TPL[NADWA] = "ندوات"; TCOUNT[NADWA] = { one:"ندوة واحدة", two:"ندوتان", few:"ندوات", many:"ندوة", s:"ندوة" };
 const isHallMos = m => String(m || "").startsWith("hall:");
 const hallOfMos = m => isHallMos(m) ? String(m).slice(5) : "";
 

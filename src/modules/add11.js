@@ -332,7 +332,7 @@ function alerts0(){
   const A = [];
   const nReq = S.reqs.filter(r => r.status === "جديد").length; if (nReq) A.push({ k:"gold", t:`${arCount(nReq, "طلب", { adj:"وارد جديد" })}`, go:"inbox" });
   const exp = S.docs.filter(d => d.end && d.end >= TODAY && d.end <= addDays(TODAY, 14) && S.E.some(e => e.doc === d.no && e.live)); if (exp.length) A.push({ k:"warn", t:`${arCount(exp.length, "موافقة")} تنتهي خلال 14 يومًا`, s:exp.slice(0, 4).map(d => d.no + " (" + fmt(d.end) + ")").join("، "), go:"docs" });
-  const cf = S.E.filter(e => e.cf.length && RUN(e)).length; if (cf) A.push({ k:"bad", t:`${Math.round(cf / 2) || 1} تعارض في الأنشطة الجارية`, go:"acts", f:{ cf:1 } });
+  const cf = S.E.filter(e => e.cf.length && RUN(e)).length; if (cf) A.push({ k:"bad", t:`${arCount(Math.round(cf / 2) || 1, "تعارض")} في الأنشطة الجارية`, go:"acts", f:{ cf:1 } });
   if (typeof SR !== "undefined" && SR.loaded !== false) { const d = dOf(TODAY); d.setDate(d.getDate() - ((d.getDay() + 2) % 7)); const fri = isoOf(d); const miss = [...S.khatibs.keys()].filter(k => !SR.rows.has(fri + "|" + k)).length; if (fri < TODAY && miss && S.khatibs.size) A.push({ k:"t1", t:`${arCount(miss, "خطبة", { adj:"غير مسجل" })} لجمعة ${fmt(fri)}`, go:"rewards" }); }
   const today = S.E.filter(e => e.live && e.start <= TODAY && e.end >= TODAY && e.days.includes(dOf(TODAY).getDay())).length; A.push({ k:"ok", t:`${arCount(today, "نشاط")} اليوم`, go:"weekly" });
   /* يضم هنا أغلفة add12 وadd13 وadd15 وadd96 بالترتيب نفسه (مع add14 بين add13 وadd15): D-02 */

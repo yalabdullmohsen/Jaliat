@@ -48,13 +48,19 @@ table.tx[data-txh~="1"] :is(td,th):nth-child(1),table.tx[data-txh~="2"] :is(td,t
   table.tx-cards tbody tr{border:1px solid var(--color-card-border);border-radius:var(--radius-md);box-shadow:var(--shadow-card);margin:0 0 10px;padding:10px 14px;background:var(--surface);content-visibility:auto;contain-intrinsic-size:auto 200px}
   table.tx-cards tbody tr:hover>td{background:none}
   table.tx-cards tbody tr:hover,table.tx-cards tbody tr:focus-visible{background:var(--surface-2)}
-  table.tx-cards td{border:0!important;padding:3px 0!important;min-width:0!important;display:flex;gap:12px;align-items:baseline;text-align:start!important;white-space:normal!important;background:none!important}
+  table.tx-cards td{border:0!important;padding:3px 0!important;min-width:0!important;max-width:none!important;display:flex;gap:12px;align-items:baseline;text-align:start!important;white-space:normal!important;background:none!important}
   table.tx-cards td[dir=ltr]{flex-direction:row-reverse}
   /* v285: بطاقة أقصر: العنوان أولًا بلا تسمية، والقيم الفارغة لا تُعرض، وبلا فواصل متقطعة */
   table.tx-cards td.tx-title{font-size:var(--fs-lg);font-weight:700;color:var(--color-text);margin-bottom:4px}
   table.tx-cards td.tx-title::before,table.tx-cards td[data-empty]{display:none}
   table.tx-cards td[data-label]::before{content:attr(data-label);flex:0 0 32%;max-width:32%;color:var(--color-text-subtle);font-size:var(--fs-xs);font-weight:500}
-  table.tx-cards td:empty{display:none}
+  /* قيمة ومعها وصف: الوصف تحت القيمة لا بجانبها، فلا تنكسر القيمة على سطور */
+  table.tx-cards td[data-label]:not(.tx-title,.tx-span,[data-empty]):has(>.s){display:grid;grid-template-columns:32% minmax(0,1fr);gap:0 12px}
+  table.tx-cards td[data-label]:not(.tx-title,.tx-span):has(>.s)::before{max-width:none}
+  table.tx-cards td[data-label]:not(.tx-title,.tx-span):has(>.s)>*{grid-column:2;justify-self:start}
+  table.tx-cards td[data-label]:not(.tx-title,.tx-span):has(>.s)>br{display:none}
+  table.tx-cards td.tx-title:has(>.s){display:block}
+  table.tx-cards td>.s:empty,table.tx-cards td:empty{display:none}
   table.tx-cards td.tx-span{display:block}
   table.tx-cards tr.tx-empty{border-style:dashed}
   table.tx-cards tr.tx-empty td::before{display:none}

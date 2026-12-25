@@ -32,3 +32,6 @@ p.note,.sec>.note{display:none}
 .pl-w{background:var(--ws);color:var(--w);border-radius:10px;padding:9px 12px;display:grid;gap:2px;font-size:13.5px}
 .pl-pm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:10px}.pl-pm .tx{flex:1 1 150px;min-width:0;display:grid;font-size:13.5px}.pl-pm a.btn{text-decoration:none}.pl-pm .btn{flex:0 0 auto;width:auto;min-height:40px}
 .pl-old>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px}.pl-old>summary{font-size:13.5px;color:var(--mu)}.pl-old .pl-pm{padding-block:8px}.pl-m{font-size:14px;color:var(--mu);margin:14px 4px 8px;font-weight:600}
+/* فاصل واحد بين البطاقات المتجاورة، والشريط العلوي لا يتجاوز عرض الجوال حين يظهر «رجوع» */
+.ph-svc+.stats,.rep+.card{margin-top:12px}.haw-rule[role="status"]{margin-bottom:12px}
+@media (max-width:480px){.bk:not([hidden])~.lg.named{width:44px;padding:0;font-size:0;gap:0;justify-content:center}}

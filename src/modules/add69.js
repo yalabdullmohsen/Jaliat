@@ -5,7 +5,7 @@ reqFormHook(async function(id){ const r = S.reqs.find(x => x.id === id); if (!is
   $("#rq-acts")?.closest(".rq-sec")?.setAttribute("hidden", ""); $("[data-rqapprove]")?.setAttribute("hidden", ""); $("[data-letter]")?.setAttribute("hidden", "");
   const wa = (a.subPhone || "").replace(/\D/g, "");
   const box = document.createElement("div"); box.className = "rq-sec sb-box";
-  box.innerHTML = `<b>استبدال خطيب مؤقت</b><div class="sb-g"><span class="s">المسجد</span><b>${esc(a.mosque || "—")}</b><span class="s">الخطيب الأساسي</span><b>${esc(a.khatib || khByMosque(a.mosque)?.[1]?.pri || "—")}</b><span class="s">البديل المؤقت</span><b>${esc(a.sub || "—")}${wa ? ` · <bdi dir="ltr">${esc(a.subPhone)}</bdi>` : ""}</b><span class="s">السبب</span><b>${esc(a.reason || "—")}</b><span class="s">عدد الجمع</span><b>${F.length} جمعة${F.length ? `، من ${fmt(F[0])} إلى ${fmt(F[F.length - 1])}` : ""}</b></div>${frGroup(F)}`;
+  box.innerHTML = `<b>استبدال خطيب مؤقت</b><div class="sb-g"><span class="s">المسجد</span><b>${esc(a.mosque || "—")}</b><span class="s">الخطيب الأساسي</span><b>${esc(a.khatib || khByMosque(a.mosque)?.[1]?.pri || "—")}</b><span class="s">البديل المؤقت</span><b>${esc(a.sub || "—")}${wa ? ` · <bdi dir="ltr">${esc(a.subPhone)}</bdi>` : ""}</b><span class="s">السبب</span><b>${esc(a.reason || "—")}</b><span class="s">عدد الجمع</span><b>${arCount(F.length, { one:"جمعة واحدة", two:"جمعتان", few:"جمع", many:"جمعة", s:"جمعة" })}${F.length ? `، من ${fmt(F[0])} إلى ${fmt(F[F.length - 1])}` : ""}</b></div>${frGroup(F)}`;
   $("#rq-subj")?.closest("label, .fl, div")?.insertAdjacentElement("beforebegin", box); });
 
 /* تنظيف بقايا «بصمة إنجاز» المحذوفة من المتصفح */

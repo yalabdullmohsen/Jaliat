@@ -205,7 +205,7 @@ button.kpi{transition:box-shadow .15s,transform .15s} button.kpi:hover{transform
 .rh-sign{display:flex;justify-content:flex-start;margin-top:22px}.rh-sign span{display:grid;gap:30px;text-align:center;font-weight:700;min-width:220px}.rh-sign i{display:block;border-top:1px solid var(--line);width:200px}
 @media print{.rh-b{break-after:page;border:0!important}.rh-b:last-child{break-after:auto}.rh-t td.bad-i{background:none}}
 /* v39 Watheqa page */
-.wq-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0}
+.wq-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
 .wq-tile{display:grid;gap:2px;justify-items:start;text-align:right;padding:14px 16px;border:1px solid var(--line);background:var(--surface);border-inline-start:4px solid var(--line);cursor:pointer}
 .wq-tile b{line-height:1.1}.wq-tile span{font-weight:700}.wq-tile small{color:var(--muted);font-size:12.5px}
 .wq-tile.on{box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 45%,transparent)}

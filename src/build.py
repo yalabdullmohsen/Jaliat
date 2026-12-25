@@ -95,7 +95,7 @@ _AR = _json.load(open(os.path.join(M, "chlog_ar.json"), encoding="utf8"))
 import re as _re
 def _ar(t):
     t = _AR.get(t, t)
-    return t if _re.search("[\u0600-\u06FF]", t) and not _re.match(r"(Merge|wip|docs:)", t, _re.I) else ""
+    return t if _re.search("[\u0600-\u06FF]", t) and not _re.match(r"((إنجاز )?v\d+: ?)?(Merge|wip|docs:|توثيق|تنظيف|سجل إنجاز|اختبار)", t, _re.I) else ""   # أعمال التطوير الداخلية لا تظهر للموظفين
 _cl = [[c[0], c[1], _ar(c[2])] for c in _cl]; _cl = [c for c in _cl if c[2]]
 # v322 (سبب جذري لرفض النشر): أسماء المتغيرات المختصرة في esbuild تتبع تكرار الحروف في الملف كله، فكان نص سجل التحديثات
 # (من آخر 80 commit) يغيّر app.js المصغّر بحسب عمق تاريخ git في النسخة. الآن يُصغَّر السكربت بعلامة ثابتة ويُحقن السجل بعد التصغير.

@@ -273,7 +273,7 @@ async function cfCreate(){
 }
 /* buttons on activity / approval / request forms */
 hookOn("actForm", (_r, id, preset) => { const e = id && S.byId.get(id); if (!tkMgr() || S.form?.kind !== "act") return;
-  if (e && e.cf.length) $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<div class="check bad"><b>هذا النشاط عليه ${e.cf.length} تعارض</b><span class="br-acts"><button type="button" class="btn btn-primary" data-tkfrom="cf|${esc(id)}">إسناد مهمة لحل التعارض</button></span></div>`);
+  if (e && e.cf.length) $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<div class="check bad"><b>هذا النشاط عليه ${arCount(e.cf.length, "تعارض")}</b><span class="br-acts"><button type="button" class="btn btn-primary" data-tkfrom="cf|${esc(id)}">إسناد مهمة لحل التعارض</button></span></div>`);
   if (!id) return; const t = linkedTask(`#act:${id}`);
   $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", t ? `<button class="btn btn-ghost" type="button" data-task="${t.id}">مسندة إلى ${esc(pname(t.assignee))}</button>` : `<button class="btn btn-ghost" type="button" data-tkfrom="act|${esc(id)}">${icon("i-users")} إسناد</button>`); }, "add14:actForm");
 

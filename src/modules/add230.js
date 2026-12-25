@@ -28,7 +28,7 @@ function wsActions0(){ const L = [];
     const wq = typeof wqPendList === "function" ? wqPendList() : [];
     if (wq.length) L.push({ k:"warn", t:`${arCount(wq.length, "رد")} من وثيقة ${arAgree(wq.length, "ينتظر", "ينتظران", "تنتظر")} إبلاغ المنسق`, s:"موافقة أو اعتذار وصل من وثيقة", nx:"أبلغ المنسق بالرد", open:"watheqa", l:"وثيقة" });
     const pairs = typeof cfPairs === "function" ? cfPairs() : [];
-    if (pairs.length) L.push({ k:"bad", t:`${pairs.length} تعارض في الأنشطة الجارية`, s:"المسجد نفسه في الوقت نفسه", nx:"افتح النشاط وطبّق الحل المقترح", open:`act:${pairs[0].a.id}`, l:"عرض الحل" }); }
+    if (pairs.length) L.push({ k:"bad", t:`${arCount(pairs.length, "تعارض")} في الأنشطة الجارية`, s:"المسجد نفسه في الوقت نفسه", nx:"افتح النشاط وطبّق الحل المقترح", open:`act:${pairs[0].a.id}`, l:"عرض الحل" }); }
   return L; }
 function wsDates0(){ const L = [], E = S.E || [], until = TODAY;
   E.filter(e => e.live && e.start && e.start > until && wsIn(e.start, WS_DAYS)).sort((a, b) => a.start.localeCompare(b.start))

@@ -433,6 +433,8 @@ const WEEK = [6,0,1,2,3,4,5]; // Saturday first
 const TYPES = ["درس ديني","دورة علمية","محاضرة دينية"];
 const TK = {"درس ديني":"t1","دورة علمية":"t2","محاضرة دينية":"t3"};
 const TPL = {"درس ديني":"دروس دينية","دورة علمية":"دورات علمية","محاضرة دينية":"محاضرات دينية"};
+/* العدد مع نوع النشاط: «درس ديني واحد» لا «1 دروس دينية» */
+const TCOUNT = { "درس ديني":{ one:"درس ديني واحد", two:"درسان دينيان", few:"دروس دينية", many:"درسًا دينيًا", s:"درس ديني" }, "دورة علمية":{ one:"دورة علمية واحدة", two:"دورتان علميتان", few:"دورات علمية", many:"دورة علمية", s:"دورة علمية" }, "محاضرة دينية":{ one:"محاضرة دينية واحدة", two:"محاضرتان دينيتان", few:"محاضرات دينية", many:"محاضرة دينية", s:"محاضرة دينية" } };
 const GOVS = ["العاصمة","حولي","الفروانية","الأحمدي","الجهراء","مبارك الكبير"];
 const TIMES = ["بعد صلاة الفجر","صباحًا","بعد صلاة الظهر","بعد صلاة الجمعة","بعد صلاة العصر","بعد صلاة المغرب","بين المغرب والعشاء","بعد صلاة العشاء"];
 const STATUS_IN = ["مجدول","مكتمل","مؤجل","ملغى"];
@@ -594,8 +596,8 @@ function commStats(c){ const L = S.E.filter(e => e.comm === c); return { n:L.len
 function vComms0(){
   return `<div class="cards">${S.comms.map(c => { const s = commStats(c.name); const co = S.coords.filter(x => x.comm === c.name && x.role === "منسق" && x.status !== "سابق").map(x => x.name);
     return `<button class="ccard" data-comm="${esc(c.name)}"><div><h3>${esc(c.name)}</h3><span class="s">${esc(co.join("، ") || "بلا منسق مسجل")}</span></div>
-      <div class="row">${s.t.map((n,i) => n ? `<span class="chip ${["t1","t2","t3"][i]}">${n} ${esc(TPL[TYPES[i]])}</span>` : "").join("") || `<span class="chip">لا أنشطة</span>`}
-      ${s.kh ? `<span class="chip gold">${arCount(s.kh, "خطبة", { tail:"جمعة" })}</span>` : ""}${s.cf ? `<span class="chip bad">${s.cf} تعارض</span>` : ""}</div></button>`; }).join("")}</div>`;
+      <div class="row">${s.t.map((n,i) => n ? `<span class="chip ${["t1","t2","t3"][i]}">${esc(arCount(n, TCOUNT[TYPES[i]]))}</span>` : "").join("") || `<span class="chip">لا أنشطة</span>`}
+      ${s.kh ? `<span class="chip gold">${arCount(s.kh, "خطبة", { tail:"جمعة" })}</span>` : ""}${s.cf ? `<span class="chip bad">${arCount(s.cf, "تعارض")}</span>` : ""}</div></button>`; }).join("")}</div>`;
 }
 function vComm(){ return hookPipe("vComm", vComm0); }
 function vComm0(){
