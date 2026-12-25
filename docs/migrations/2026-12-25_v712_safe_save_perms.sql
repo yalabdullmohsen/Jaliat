@@ -34,6 +34,7 @@ begin
     if row_ is null then return jsonb_build_object('ok', false, 'gone', true, 'conflicts', '[]'::jsonb); end if;
     raise exception 'لا تملك صلاحية تعديل هذا السجل' using errcode = '42501';
   end if;
+  if p_base is null and p_next is not null then raise exception 'حدّث الصفحة ثم أعد الحفظ' using errcode = '22023'; end if;
   cur := row_ -> 'data';
   for k in select jsonb_object_keys(coalesce(p_expect, '{}')) loop
     if public.enj_jv(row_ -> k) is distinct from public.enj_jv(p_expect -> k) and public.enj_jv(row_ -> k) is distinct from public.enj_jv(coalesce(p_cols, '{}') -> k) then
@@ -85,7 +86,9 @@ begin
       else bad := bad || jsonb_build_object('f', k, 'why', 'exists', 'now', L -> i, 'mine', it); end if;
     elsif o ->> 'op' in ('set', 'del') then
       k := public.enj_ref_key(base_id, o -> 'base');
-      select x.n - 1 into i from jsonb_array_elements(L) with ordinality x(v, n) where public.enj_ref_key(base_id, x.v) = k limit 1;
+      if o ->> 'op' = 'set' and (jsonb_typeof(o -> 'next') is distinct from 'object' or coalesce(public.enj_ref_key(base_id, o -> 'next'), '') = '') then raise exception 'عنصر بلا معرّف' using errcode = '22023'; end if;
+      -- رقم مكرر في القائمة: يُقدَّم العنصر المطابق تمامًا لما رآه الموظف
+      select x.n - 1 into i from jsonb_array_elements(L) with ordinality x(v, n) where public.enj_ref_key(base_id, x.v) = k order by (x.v = o -> 'base') desc, x.n limit 1;
       if o ->> 'op' = 'del' then
         if i is null then continue; end if;
         if exists (select 1 from jsonb_object_keys((L -> i) || (o -> 'base')) f(f) where public.enj_jv(L -> i -> f.f) is distinct from public.enj_jv(o -> 'base' -> f.f)) then
@@ -131,6 +134,12 @@ create trigger a_act_number before insert on public.acts for each row execute fu
 revoke all on function public.enj_jv(jsonb), public.enj_merge3(jsonb, jsonb, jsonb), public.enj_ref_key(text, jsonb), private.act_number() from public, anon;
 revoke all on function public.row_save(text, text, jsonb, jsonb, jsonb, jsonb), public.ref_save(text, jsonb) from public, anon;
 grant execute on function public.row_save(text, text, jsonb, jsonb, jsonb, jsonb), public.ref_save(text, jsonb), public.enj_jv(jsonb), public.enj_merge3(jsonb, jsonb, jsonb), public.enj_ref_key(text, jsonb) to authenticated;   -- دوال نقية بلا قراءة بيانات
+
+-- نموذج بيانات الخطيب يفحص الإصدار بنفسه (p_rev)، فيُعلَّم حفظه آمنًا
+select private.fn_patch('public.kh_staff_save(text,jsonb,jsonb,timestamptz)'::regprocedure, 'update public.khatibs set data=next_data where id=p_id and dept=d and updated_at=p_rev returning * into k;',
+  $q$perform set_config('enjaz.safe_save','1',true);
+    update public.khatibs set data=next_data where id=p_id and dept=d and updated_at=p_rev returning * into k;
+    perform set_config('enjaz.safe_save','',true);$q$);
 
 -- ============ 2) الصلاحيات: المنح يضيف ولا يسلب، والتقييد قرار صريح مستقل ============
 create table if not exists public.perm_limits(
@@ -187,6 +196,15 @@ select private.fn_patch('public.act_edit_approve(uuid,text,text)'::regprocedure,
 select private.fn_patch('public.act_edit_approve(uuid,text,text)'::regprocedure, 'الاعتماد الرسمي لرئيس القسم المكلّف أو مدير النظام فقط', 'الاعتماد للموظف المخوّل في قسم الطلب');
 select private.fn_patch('public.subst_approve(uuid,text,text)'::regprocedure, 'private.injaz_can_officially_approve(r.dept)', $q$private.injaz_can_decide(r.dept, 'استبدال خطيب')$q$);
 select private.fn_patch('public.subst_approve(uuid,text,text)'::regprocedure, 'الاعتماد الرسمي لرئيس القسم المكلّف أو مدير النظام فقط', 'الاعتماد للموظف المخوّل في قسم الطلب');
+-- نوع طلب المنسق لا يتغير بعد وصوله إلا ممن يعتمد رسميًا، فلا يُحوَّل طلب إلى نوع يعتمده الموظف
+create or replace function private.req_kind_lock() returns trigger language plpgsql security definer set search_path to 'pg_catalog', 'public' as $$
+begin
+  if auth.uid() is not null and old.data ->> 'src' = 'portal' and new.data ->> 'kind' is distinct from old.data ->> 'kind' and not coalesce(private.injaz_can_officially_approve(new.dept), false) then
+    raise exception 'نوع طلب المنسق يغيّره رئيس القسم وحده' using errcode = '42501'; end if;
+  return new; end $$;
+revoke all on function private.req_kind_lock() from public, anon;
+drop trigger if exists req_kind_lock on public.requests;
+create trigger req_kind_lock before update on public.requests for each row execute function private.req_kind_lock();
 select private.fn_patch('private.injaz_requests_approval_guard()'::regprocedure, 'private.injaz_can_officially_approve(new.dept)', 'private.injaz_can_decide(new.dept, new_kind)');
 select private.fn_patch('public.injaz_approval_policy()'::regprocedure, $q$'can_approve',private.injaz_can_officially_approve(d),$q$,
   $q$'can_approve',private.injaz_can_officially_approve(d),'decide',(select coalesce(jsonb_agg(k),'[]'::jsonb) from unnest(array['تعديل','إيقاف','استبدال خطيب']) k where private.injaz_can_decide(d,k)),$q$);

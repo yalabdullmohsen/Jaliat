@@ -13,7 +13,9 @@ function cfVal(f, v){
   return typeof v === "object" ? "بيانات أخرى" : String(v).slice(0, 160); }
 /* حقل اختلفا فيه واختار الموظف قيمته: يُعتمد ما في الخادم الآن أساسًا لهذا الحقل وحده، فلا يُمحى غيره من تعديل زميله */
 function cfRebase(e){
-  const k = e.tbl + ":" + String(e.id).replace(/^.*:/, e.tbl === "refs" ? "" : "$&"), t = S.snap?.get(k); if (!t) return;
+  const k = e.tbl + ":" + String(e.id).replace(/^.*:/, e.tbl === "refs" ? "" : "$&"), t = S.snap?.get(k), l = SRV_L[e.tbl];
+  if (l && S.snapL?.[l]) { S.snapL[l] = S.snapL[l].map(x => { if (x.id !== e.id) return x; const y = { ...x, data:{ ...x.data } }; for (const c of e.conflicts) (c.f in x && c.f !== "data" ? y : y.data)[c.f] = c.now ?? null; return y; }); return; }
+  if (!t) return;
   const b = JSON.parse(t);
   for (const c of e.conflicts) if (e.tbl === "refs") { const r = String(e.id).replace(/^.*:/, ""), it = b.list.find(x => refKey(r, x) === c.item); if (it) it[c.f] = c.now ?? ""; } else b[c.f] = c.now ?? "";
   S.snap.set(k, JSON.stringify(b)); }

@@ -46,13 +46,13 @@ async function rvGo(btn){
   await Promise.all([srLoad(), rvLoad()]); if (S.view === "rewards") render(); }
 hookOn("vRewards", h => {
   h = h.replace('<div class="seg" style="flex:none">', `<div class="seg" style="flex:none"><button type="button" data-srtab="review" aria-pressed="${SR.tab === "review"}">مراجعة الشهر</button>`);
-  if (SR.tab === "sheet") { const N = [...SR.rows.values()].filter(r => r.fri.startsWith(rvMonth()) && r.who !== "none" && /^بلا تسجيل:/.test(r.note || ""));
-    return N.length ? h.replace('<div class="panel sr-sheet"', `<details class="panel"><summary class="panel-h"><b>خطب احتُسبت بلا تسجيل</b><span class="chip">${N.length}</span></summary><div class="list">${N.map(r => `<div class="li"><span class="t">${esc(r.name)}</span><span class="s">${esc(fmt(r.fri) + "، " + r.note.replace(/^بلا تسجيل:\s*/, ""))}</span></div>`).join("")}</div></details>$&`) : h; }
+  if (SR.tab === "sheet") { const N = [...SR.rows.values()].filter(r => r.fri.startsWith(rvMonth()) && r.who !== "none" && /^(بلا تسجيل|بخلاف التسجيل):/.test(r.note || ""));
+    return N.length ? h.replace('<div class="panel sr-sheet"', `<details class="panel"><summary class="panel-h"><b>خطب احتُسبت بلا تسجيل يثبتها</b><span class="chip">${N.length}</span></summary><div class="list">${N.map(r => `<div class="li"><span class="t">${esc(r.name)}</span><span class="s">${esc(fmt(r.fri) + "، " + r.note)}</span></div>`).join("")}</div></details>$&`) : h; }
   if (SR.tab !== "review") return h;
   const bar = (h.match(/<div class="toolbar sr-bar">[\s\S]*?<span class="sr-rate">/) || [""])[0].replace(/<span class="sr-rate">$/, "") + "</div>"; return bar + vReview(); }, "add452:vRewards");
 document.addEventListener("click", ev => { const t = ev.target.closest?.("[data-rvf],[data-rvload],[data-rvgo],[data-srwhy]"); if (!t) return; const d = t.dataset;
   if (d.rvf) { RV.f = d.rvf; return render(); } if (d.rvload !== undefined) { RV.m = ""; return render(); } if (d.rvgo !== undefined) return void rvGo(t);
-  const why = $("#sr-why").value.trim(); if (why.length < 3) return toast("اكتب السبب"); const [k, w, o] = JSON.parse(d.srwhy); closeDrawer(); void srSet(k, w, o, "بلا تسجيل: " + why); });
+  const why = $("#sr-why").value.trim(); if (why.length < 3) return toast("اكتب السبب"); const [k, w, o] = JSON.parse(d.srwhy); closeDrawer(); void srSet(k, w, o, why); });
 document.addEventListener("change", ev => { const t = ev.target, d = t.dataset || {};
   if (d.rvsel) { t.checked ? RV.sel.add(d.rvsel) : RV.sel.delete(d.rvsel); return render(); }
   if (d.rvall !== undefined) { for (const r of rvRows()) t.checked ? RV.sel.add(rvKey(r)) : RV.sel.delete(rvKey(r)); return render(); }

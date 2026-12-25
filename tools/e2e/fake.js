@@ -61,6 +61,8 @@ function from(t) {
   return api;
 }
 const scopeItems = (t, p) => D[t].filter(r => deptOk(r.dept) && (p == null || r.dept === p));
+/* خطيب تجريبي في الخادم الوهمي والواجهة معًا */
+window.khSeed = (id, data) => { const r = { id, dept:"com_m", data }; (D.khatibs ||= []).push(r); putRow("khatibs", JSON.parse(JSON.stringify(r))); };
 /* v712: تقليد row_save وref_save كما في docs/migrations/2026-12-25_v712_safe_save_perms.sql */
 const jv = v => v === undefined || v === null || v === "" ? null : JSON.stringify(v);
 function merge3(cur, base, next){ const m = { ...cur }, conflicts = []; base ||= cur; for (const k of new Set([...Object.keys(base), ...Object.keys(next)])) { const b = jv(base[k]), n = jv(next[k]), c = jv(cur[k]); if (n === b || n === c) continue; if (c !== b) { conflicts.push({ f:k, base:base[k], now:cur[k], mine:next[k] }); continue; } if (k in next) m[k] = next[k]; else delete m[k]; } return { m, conflicts }; }

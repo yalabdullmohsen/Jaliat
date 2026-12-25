@@ -190,15 +190,11 @@ async function rqPatch(r, data, status){
     Object.assign(r, { data:row.data, status:row.status, updated_at:row.updated_at }); return row; } catch (e) { writeFail(e); return null; } }
 async function rqSave(quiet){
   const r = S.reqs.find(x => x.id === S.form?.id); if (!r) return;
-  const { status, ...f } = rqRead(); const data = { ...r.data, ...f, acts:S.rqActs };
+  const { status, ...f } = rqRead(), r0 = T.row("requests", r.id); const data = { ...r0.data, ...f, acts:S.rqActs };   /* الفرق عمّا رآه الموظف وحده */
   if (status === "معتمد" && r.status !== "معتمد" && !(r.data?.kind === "حجز قاعة" && r.data?.src === "portal")
       && (!(await rqApprovalAllowed(r)) || S.form?.id !== r.id)) return;
-  let q = sb.from("requests").update({ data, status, updated_at:new Date().toISOString() }).eq("id", r.id).eq("status",r.status);
-  if (r.updated_at) q = q.eq("updated_at",r.updated_at);
-  const { data:saved, error } = await q.select("id,data,status,updated_at").maybeSingle();
-  if (error) { writeFail(error); return; }
-  if (!saved) { toast("تغيّر الطلب أو تعذّر حفظه. أعد فتحه."); return; }
-  Object.assign(S.reqs.find(x => x.id === saved.id) || r, saved); Object.assign(r,saved); if (!quiet) { toast("حُفظ الطلب"); closeDrawer(); render(); } return r;
+  let saved; try { saved = await T.save("requests", r.id, r0.data, data, status !== r0.status ? { status } : {}, { status:r0.status }); } catch (e) { writeFail(e); return; }
+  Object.assign(r, saved); if (!quiet) { toast("حُفظ الطلب"); closeDrawer(); render(); } return r;
 }
 async function rqDeleteInquiry(r){
     const dept=r.dept;

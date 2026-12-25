@@ -117,10 +117,10 @@ async function bkSave(){
   const id = S.form?.id;
   if (bkPausedChange(f,S.bks.find(b => b.id === id)) || (!id && bkPaused(f.hall))) return toast(BK_PAUSE);
   /* v382: ما لا يعرضه النموذج (ربط الطلب والمصدر ورقم وثيقة) يبقى، وكان الحفظ يمسحه */
-  if (id) { f.data = { ...(S.bks.find(x => x.id === id)?.data || {}), ...f.data };
+  if (id) { const o0 = T.row("bookings", id); f.data = { ...(o0?.data || {}), ...f.data };
     if (!BK_OFF.includes(f.status) && bkClash(f.hall, f.day, f.t_from, f.t_to, id).length) return toast("القاعة محجوزة في هذا الوقت");
     const o = S.bks.find(x => x.id === id), was = o?.status, { data:fd, ...fc } = f;
-    try { await T.save("bookings", id, T.base("bookings", id), fd, fc, was ? { status:was } : {}); } catch (e) { return bkErr(e); } if (was !== f.status) await bkReqSync(o); closeDrawer(); render(); return toast("حُفظ الحجز"); }
+    try { await T.save("bookings", id, o0.data, fd, fc, Object.fromEntries(Object.keys(fc).map(k => [k, o0[k]]))); } catch (e) { return bkErr(e); } if (was !== f.status) await bkReqSync(o); closeDrawer(); render(); return toast("حُفظ الحجز"); }
   const rep = +($("#bk-rep")?.value || 1); const rows = [], skipped = [];
   for (let i = 0; i < rep; i++) { const day = addDays(f.day, 7 * i); if (f.status !== "ملغى" && (bkClash(f.hall, day, f.t_from, f.t_to).length)) { skipped.push(day); continue; } rows.push({ ...f, day }); }
   if (!rows.length) return toast("القاعة محجوزة في هذا الوقت");

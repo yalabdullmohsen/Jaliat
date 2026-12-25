@@ -435,13 +435,15 @@ const T = {
   /* الحفظ يرسل ما كان الموظف يراه وما يريده، والخادم يطبّق الفرق وحده: تعديل زميله في حقل آخر يبقى، وفي الحقل نفسه يُعرض عليه */
   async put(tbl, id, data){ if (!id) { const { error } = await sb.from(tbl).insert({ data }); if (error) throw error; return; } await T.save(tbl, id, T.base(tbl, id), data); },
   base(tbl, id){ if (tbl === "refs") id = String(id).replace(/^.*:/, "");
-    const k = tbl + ":" + id, t = S.snap?.get(k) ?? SRV.get(k); return t !== undefined ? JSON.parse(t) : SRV_L[tbl] ? S[SRV_L[tbl]]?.find(x => x.id === id)?.data ?? null : null; },
+    const k = tbl + ":" + id, t = S.snap?.get(k) ?? SRV.get(k); return t !== undefined ? JSON.parse(t) : T.row(tbl, id)?.data ?? null; },
+  /* السجل كما كان لحظة فتح النافذة (التصاريح والحجوزات والطلبات)، ومنه الحقول المستقلة كالقاعة والوقت والمدة */
+  row(tbl, id){ const l = SRV_L[tbl]; return (l && [S.snapL?.[l], S[l]].map(L => L?.find(x => String(x.id) === String(id))).find(Boolean)) || null; },
   async save(tbl, id, base, next, cols = {}, expect = {}){
     const { data:r, error } = await sb.rpc("row_save", { p_tbl:tbl, p_id:String(id), p_base:base, p_next:next, p_cols:cols, p_expect:expect }); if (error) throw error;
     return T.done(r, tbl, id); },
   done(r, tbl, id){
     const l = SRV_L[tbl];
-    if (r.row) { if (!l) putRow(tbl, r.row); else if (r.ok && S[l]) S[l] = S[l].map(x => x.id === r.row.id ? { ...x, ...r.row } : x); }
+    if (r.row) { if (!l) putRow(tbl, r.row); else if (r.ok && S[l]) for (const box of [S, S.snapL]) if (box?.[l]) box[l] = box[l].map(x => x.id === r.row.id ? { ...x, ...r.row } : x); }
     if (!r.ok) throw { code:"ENJ409", tbl, id, gone:!!r.gone, conflicts:r.conflicts || [], row:r.row };
     srvSnap(tbl, id); return r.row; },
   async del(tbl, id){ const { error, count } = await sb.from(tbl).delete({ count: "exact" }).eq("id", id); if (error) throw error; if (count === 0) throw { code: "42501" }; },
@@ -457,12 +459,13 @@ const SRV_L = { requests:"reqs", permits:"permits", bookings:"bks" };   /* قو�
 const srvSnap = (tbl, id) => { if (tbl === "refs") id = String(id).replace(/^.*:/, ""); const k = tbl + ":" + id; if (S.snap && SRV.has(k)) S.snap.set(k, SRV.get(k)); };
 const refKey = (r, x) => r === "mosques" ? x.id : r === "docs" ? x.no : r === "comms" ? x.name : [x.comm || "", x.phone || "", x.name || ""].join("|");
 function refOps(r, base, next){
-  const B = new Map(base.map(x => [refKey(r, x), x])), N = new Map(next.map(x => [refKey(r, x), x])), used = new Set(), ops = [];
-  next.forEach((x, i) => { const k = refKey(r, x), o = B.get(k);
-    if (o) { used.add(k); if (JSON.stringify(o) !== JSON.stringify(x)) ops.push({ op:"set", base:o, next:x }); return; }
-    const was = base[i], wk = was && refKey(r, was);   /* تغيّر المعرّف نفسه (رقم الموافقة أو هاتف المنسق) في موضعه */
-    if (was && base.length === next.length && !N.has(wk) && !used.has(wk)) { used.add(wk); ops.push({ op:"set", base:was, next:x }); } else ops.push({ op:"add", item:x }); });
-  base.forEach(x => { if (!used.has(refKey(r, x))) ops.push({ op:"del", base:x }); });
+  const J = JSON.stringify, ops = [], left = [...base], pull = is => { const i = left.findIndex(is); return i < 0 ? null : left.splice(i, 1)[0]; };
+  /* رقم مكرر في القائمة: المطابق تمامًا يُقرن أولًا، فلا يُحذف ولا يُعدَّل إلا العنصر المقصود */
+  const rest = next.map((x, i) => [x, i]).filter(([x]) => { const j = J(x); return !pull(o => J(o) === j); });
+  const more = rest.filter(([x]) => { const k = refKey(r, x), o = pull(y => refKey(r, y) === k); if (o) ops.push({ op:"set", base:o, next:x }); return !o; });
+  for (const [x, i] of more) { const o = base.length === next.length ? pull(y => y === base[i]) : null;   /* تغيّر المعرّف نفسه (رقم الموافقة أو هاتف المنسق) في موضعه */
+    ops.push(o ? { op:"set", base:o, next:x } : { op:"add", item:x }); }
+  for (const x of left) ops.push({ op:"del", base:x });
   return ops; }
 const $ = s => document.querySelector(s);
 /* قاعدة عامة: أي كائن يُمرَّر خطأً للعرض (ككائن كتاب في منطقة الكتب المرتبطة/المضمّنة) يظهر عنوانه أو رقمه أو لا شيء، لا «[object Object]» */
@@ -733,12 +736,12 @@ function vNotes0(){
 function openDrawer(title, body, foot){
   const d = $("#drawer"); if (!d.classList.contains("rd5-w")) d.classList.remove("rd5-on");
   d.innerHTML = `<div class="drawer-h"><h3>${esc(title)}</h3><button class="x" data-close aria-label="إغلاق">×</button></div><div class="drawer-b">${body}</div><div class="drawer-f">${foot || ""}</div>`;
-  d.hidden = false; $("#scrim").hidden = false; S.snap = new Map(SRV);
+  d.hidden = false; $("#scrim").hidden = false; S.snap = new Map(SRV); S.snapL = Object.fromEntries(Object.values(SRV_L).map(l => [l, [...(S[l] || [])]]));
   const first = d.querySelector("input,select,textarea"); if (first && S.canWrite) first.focus();
   axDrawer();
 }
 function closeDrawer(){ const F = S.form; if (F?.kind === "mine" && F.dirty) { F.dirty = false; mineSave(false).then(() => { if (S.view === "mine") render(); }); }   /* الملاحظة الخاصة تُحفظ عند الإغلاق */
-  $("#drawer").hidden = true; $("#scrim").hidden = true; $("#drawer").innerHTML = ""; S.form = null; S.snap = null;
+  $("#drawer").hidden = true; $("#scrim").hidden = true; $("#drawer").innerHTML = ""; S.form = null; S.snap = S.snapL = null;
   if (S.cmDirty) { S.cmDirty = false; setTimeout(render, 0); } }
 const dis = () => S.canWrite ? "" : " disabled";
 const fld = (id, label, input, hint) => `<div class="fld"><label for="${id}">${label}</label>${input}${hint ? `<span class="hint" id="${id}-h">${hint}</span>` : ""}</div>`;
@@ -920,7 +923,7 @@ async function doDelete0(){
     else if (F.kind === "kh") await T.del("khatibs", F.id);
     else if (F.kind === "note") await T.del("notes", F.id);
     else if (F.kind === "user") { await callUsers({ action:"delete", id:F.id }); }
-    else if (F.kind === "list") await T.ref(F.conf.ref, S[F.conf.ref].filter(x => refKey(F.conf.ref, x) !== F.key));
+    else if (F.kind === "list") await T.ref(F.conf.ref, S[F.conf.ref].filter((x, i, L) => i !== (refKey(F.conf.ref, L[F.i] || {}) === F.key ? F.i : L.findIndex(y => refKey(F.conf.ref, y) === F.key))));
     closeDrawer(); toast("حُذف");
   } catch (e) { if (S.form?.kind === "user") toast(e.message); else writeFail(e); }
 }

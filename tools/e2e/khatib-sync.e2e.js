@@ -17,7 +17,7 @@ const DAY = n => new Date(Date.now() + n * 864e5 + 108e5).toISOString().slice(0,
     const p = await ctx.newPage(); p.on("pageerror", e => errs.push(`${w}: ${e.message}`)); const T = s => p.waitForTimeout(s || 400), shot = n => SHOTS && p.screenshot({ path:path.join(SHOTS, `ks-${n}-staff-${w}.png`) });
     await p.goto(`${base}/index.html`); await p.waitForFunction(() => typeof S === "object" && S.me && document.querySelector("#nav .ng230"), null, { timeout:20000 }); await T(900);
     const m = await p.evaluate(() => { S.canWrite = true; const m = { id:"mz1", name:"مسجد المزامنة", area:"السالمية", gov:"حولي" }; S.mosques.push(m); mosBy.mz1 = m; const c = S.E.find(e => e.comm)?.comm;
-      S.khatibs.set("kz1", { n:900, mosque:"مسجد المزامنة", area:"السالمية", gov:"حولي", comm:c, label:c, pri:"خطيب قديم", pph:"50000001", pid:"T-PRI", bak:"بديل", bph:"50000002", bid:"T-BAK", note:"" });
+      khSeed("kz1", { n:900, mosque:"مسجد المزامنة", area:"السالمية", gov:"حولي", comm:c, label:c, pri:"خطيب قديم", pph:"50000001", pid:"T-PRI", bak:"بديل", bph:"50000002", bid:"T-BAK", note:"" });
       SR.loaded = RH.loaded = KS.loaded = true; listForm("mos", "mz1"); return !!document.querySelector('#drawer [data-prio-open="kh:kz1"]'); }); ok(m, `${w}: الخطيب في نافذة المسجد`); await T(500); await shot("mosque");
     await p.click('#drawer [data-prio-open="kh:kz1"]'); await T(700); ok(await p.$("#k-pri"), `${w}: نموذج الخطيب`); await shot("form");
     const r = await p.evaluate(async () => { SR.loaded = RH.loaded = KS.loaded = true; await T.put("khatibs", "kz1", { ...S.khatibs.get("kz1"), pri:"خطيب جديد" }); const k = { pri:"الجديد", pid:"2", pph:"9" };

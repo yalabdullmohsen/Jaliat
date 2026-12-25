@@ -572,3 +572,92 @@ end $function$;
 
 update public.sla_rules set label = 'تجهيز طلب تجديد النشاط قبل انتهاء فترته', owner_role = 'موظف القسم' where key = 'act.renew';
 update public.sla_rules set label = 'تجديد التصريح قبل انتهائه لنشاط مستمر' where key = 'permit.renew';
+
+drop trigger if exists req_kind_lock on public.requests;
+drop function if exists private.req_kind_lock();
+CREATE OR REPLACE FUNCTION public.kh_staff_save(p_id text, p_data jsonb, p_bank jsonb, p_rev timestamp with time zone DEFAULT NULL::timestamp with time zone)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SET search_path TO 'pg_catalog', 'public'
+AS $function$
+declare
+  d text := public.cur_dept_strict();
+  k public.khatibs%rowtype;
+  fields constant text[] := array['n','mosque','area','gov','comm','label','note','pri','pph','pid','bak','bph','bid'];
+  patch jsonb;
+  next_data jsonb;
+  c1 text;
+  c2 text;
+  b jsonb;
+  cid text;
+  nm text;
+  prev_bank_cid text;
+  bank_rows jsonb := '[]'::jsonb;
+begin
+  if auth.uid() is null or d is distinct from 'com_m'
+     or not coalesce(public.dept_ok(d),false)
+     or coalesce(public.my_role(),'') not in ('admin','editor')
+     or not coalesce(public.perm_area_can('khatibs',case when p_id is null then 'add' else 'edit' end),false)
+  then raise exception 'لا تملك صلاحية حفظ بيانات الخطيب.' using errcode='42501'; end if;
+
+  if jsonb_typeof(p_data) is distinct from 'object' or octet_length(p_data::text)>30000
+     or jsonb_typeof(p_bank) is distinct from 'array' or octet_length(p_bank::text)>4000
+     or (p_id is not null and (p_id='' or length(p_id)>100))
+  then raise exception 'بيانات الحفظ غير صالحة.' using errcode='22023'; end if;
+  if jsonb_array_length(p_bank)>2
+  then raise exception 'بيانات الحفظ غير صالحة.' using errcode='22023'; end if;
+  if jsonb_array_length(p_bank)>0 and not coalesce(public.has_perm('iban_edit'),false)
+  then raise exception 'لا تملك صلاحية تعديل الحساب البنكي.' using errcode='42501'; end if;
+
+  select coalesce(jsonb_object_agg(e.key,e.value),'{}'::jsonb) into patch
+    from jsonb_each(p_data) e where e.key=any(fields);
+  if exists(select 1 from jsonb_each(patch) e where e.key<>'n' and jsonb_typeof(e.value)<>'string')
+  then raise exception 'بيانات الخطيب غير صالحة.' using errcode='22023'; end if;
+  if p_id is not null then
+    select * into k from public.khatibs where id=p_id and dept=d for update;
+    if not found then raise exception 'سجل الخطيب غير متاح.' using errcode='P0002'; end if;
+    if p_rev is null or k.updated_at is distinct from p_rev
+    then raise exception 'تغيّر سجل الخطيب. أعد فتحه.' using errcode='40001'; end if;
+  end if;
+  next_data := coalesce(k.data,'{}'::jsonb) || patch;
+  if p_id is not null then
+    next_data := (next_data - 'n') || case when k.data ? 'n' then jsonb_build_object('n',k.data->'n') else '{}'::jsonb end;
+  end if;
+  c1 := btrim(coalesce(next_data->>'pid',''));
+  c2 := btrim(coalesce(next_data->>'bid',''));
+  if btrim(coalesce(next_data->>'mosque',''))='' or btrim(coalesce(next_data->>'pri',''))=''
+     or (c1<>'' and c1 !~ '^[0-9]{12}$') or (c2<>'' and c2 !~ '^[0-9]{12}$')
+     or (c2<>'' and btrim(coalesce(next_data->>'bak',''))='')
+  then raise exception 'راجع الاسم والمسجد والرقم المدني.' using errcode='22023'; end if;
+  if c1<>'' and c1=c2
+  then raise exception 'لا تستخدم الرقم المدني نفسه للخطيبين.' using errcode='23505'; end if;
+
+  for b in select * from jsonb_array_elements(p_bank) loop
+    if jsonb_typeof(b) is distinct from 'object' or jsonb_typeof(b->'iban') is distinct from 'string'
+       or nullif(btrim(b->>'iban'),'') is null
+    then raise exception 'بيانات الحساب البنكي غير صالحة.' using errcode='22023'; end if;
+    cid := coalesce(b->>'cid','');
+    if cid='' or (cid<>c1 and cid<>c2) or cid=prev_bank_cid
+    then raise exception 'بيانات الحساب البنكي غير صالحة.' using errcode='22023'; end if;
+    prev_bank_cid := cid;
+    nm := case when cid=c1 then next_data->>'pri' else next_data->>'bak' end;
+    bank_rows := bank_rows || jsonb_build_array(jsonb_build_object('cid',cid,'name',nm,'iban',b->>'iban','bank',b->>'bank'));
+  end loop;
+
+  perform set_config('jaliyat.kh_civil_link_review','no',true);
+  if p_id is null then
+    insert into public.khatibs(data,dept) values(next_data,d) returning * into k;
+  elsif k.data is distinct from next_data then
+    update public.khatibs set data=next_data where id=p_id and dept=d and updated_at=p_rev returning * into k;
+    if not found then raise exception 'تغيّر سجل الخطيب. أعد فتحه.' using errcode='40001'; end if;
+  end if;
+  if jsonb_array_length(bank_rows)>0 then
+    if coalesce(public.bank_upsert(bank_rows),0)<>jsonb_array_length(bank_rows) then
+      raise exception 'تعذّر ربط البيانات البنكية بالسجل.' using errcode='42501';
+    end if;
+  end if;
+
+  return jsonb_build_object('id',k.id,'data',k.data,'dept',k.dept,'updated_at',k.updated_at,'updated_by',k.updated_by,
+    'link_review',current_setting('jaliyat.kh_civil_link_review',true)='yes');
+end
+$function$;

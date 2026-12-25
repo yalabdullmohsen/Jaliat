@@ -65,6 +65,7 @@ begin
   if p_month is null or p_month < public.reward_first_live_month() then raise exception 'تسجيل الخطب بالنظام من يناير 2027' using errcode = '42501'; end if;
   if jsonb_typeof(p_items) is distinct from 'array' or jsonb_array_length(p_items) not between 1 and 500 then raise exception 'اختر من 1 إلى 500 خطبة' using errcode = '22023'; end if;
   if public.reward_month_locked(p_month, d) then raise exception 'شهر % معتمد ومقفل', p_month using errcode = '42501'; end if;
+  perform pg_advisory_xact_lock(hashtext('reward_mark:' || d || ':' || p_month));   -- تأكيدان في اللحظة نفسها يمران بالتتابع
   create temp table if not exists _rw on commit drop as select * from private.reward_rows(p_month, d) with no data; delete from _rw; insert into _rw select * from private.reward_rows(p_month, d);
   for i in select x from jsonb_array_elements(p_items) x loop
     e := null; w := i ->> 'who'; rs := btrim(coalesce(i ->> 'why', '')); nt := '';
@@ -80,13 +81,14 @@ begin
       if w <> 'none' and (coalesce(nm, '') = '' or coalesce(pd, '') !~ '^\d{12}$') then e := case when w = 'other' and r.plan <> 'other' then 'لا بديل معتمدًا لهذه الجمعة' else 'الاسم أو الرقم المدني ناقص' end;
       elsif w <> 'none' and (r.rec_id is null or r.who is distinct from w) and length(rs) < 3 then e := 'لا تسجيل يثبتها: اكتب السبب';
       elsif w <> 'none' and exists (select 1 from public.sermons s where s.dept = d and s.fri = r.fri and s.pid = pd and s.kh_id <> r.kh_id and s.who <> 'none' and coalesce(s.src, '') not in ('swap', 'temp', 'auto', 'khatib')) then e := 'الشخص نفسه مسجَّل في مسجد آخر في هذه الجمعة'; end if;
-      if rs <> '' then nt := left(case when r.rec_id is null then 'بلا تسجيل: ' else '' end || rs, 300); end if;
+      nt := left(rs, 280);   -- الحارس يضيف «بلا تسجيل» أو «بخلاف التسجيل» بنفسه
     end if;
     if e is null then
       begin
         insert into public.sermons(fri, kh_id, who, name, pid, amount, note, src, dept) values (r.fri, r.kh_id, w, nm, pd, case when w = 'none' then 0 else 20 end, nt, null, d)
-          on conflict (fri, kh_id) do update set who = excluded.who, name = excluded.name, pid = excluded.pid, amount = excluded.amount, note = excluded.note, src = null;
-        ok_n := ok_n + 1;
+          on conflict (fri, kh_id) do update set who = excluded.who, name = excluded.name, pid = excluded.pid, amount = excluded.amount, note = excluded.note, src = null
+            where sermons.updated_at is not distinct from (i ->> 'seen')::timestamptz;
+        if found then ok_n := ok_n + 1; else e := 'عدّلها زميلك بعد عرضها'; end if;
       exception when others then e := left(sqlerrm, 160); end;
     end if;
     if e is not null then o := o || jsonb_build_object('fri', i ->> 'fri', 'kh_id', i ->> 'kh_id', 'mosque', r.mosque, 'why', e); end if;
@@ -97,12 +99,15 @@ end $$;
 
 -- من 1/1/2027: احتساب خطبة بلا تسجيل صوتي يحتاج سببًا مكتوبًا، من أي شاشة
 create or replace function private.sermon_evidence_guard() returns trigger language plpgsql security definer set search_path to 'pg_catalog', 'public' as $$
+declare t text := regexp_replace(btrim(coalesce(new.note, '')), '^(بلا تسجيل|بخلاف التسجيل):\s*', ''); mine boolean; other boolean;
 begin
-  if auth.uid() is null or new.fri < date '2027-01-01' or new.who = 'none' or coalesce(new.src, '') in ('swap', 'temp', 'auto', 'khatib') or length(btrim(coalesce(new.note, ''))) >= 3 then return new; end if;
-  if tg_op = 'UPDATE' and (new.who, new.pid, new.name) is not distinct from (old.who, old.pid, old.name) then return new; end if;
-  if not exists (select 1 from public.sermon_recs s where s.kind = 'sermon' and s.fri = new.fri and s.kh_id = new.kh_id and coalesce(s.path, '') <> '' and not s.proof ? 'withdrawn' and coalesce(s.proof -> 'ref_dec' ->> 'ok', '') <> 'false'
-      and (coalesce(s.proof ->> 'civil', '') = new.pid or private.fs_name(s.khatib) = private.fs_name(new.name))) then
-    raise exception 'لا تسجيل صوتي يثبت هذه الخطبة. اكتب سبب احتسابها' using errcode = '23514', hint = 'enjaz_need_reason'; end if;
+  if auth.uid() is null or new.fri < date '2027-01-01' or new.who = 'none' or coalesce(new.src, '') in ('swap', 'temp', 'auto', 'khatib') then return new; end if;
+  if tg_op = 'UPDATE' and (new.who, new.pid, new.name, new.fri, new.kh_id, coalesce(new.src, ''), coalesce(new.note, '')) is not distinct from (old.who, old.pid, old.name, old.fri, old.kh_id, coalesce(old.src, ''), coalesce(old.note, '')) then return new; end if;
+  select coalesce(bool_or(coalesce(s.proof ->> 'civil', '') = new.pid or private.fs_name(s.khatib) = private.fs_name(new.name)), false), count(*) > 0 into mine, other
+    from public.sermon_recs s where s.kind = 'sermon' and s.fri = new.fri and s.kh_id = new.kh_id and coalesce(s.path, '') <> '' and not s.proof ? 'withdrawn' and coalesce(s.proof -> 'ref_dec' ->> 'ok', '') <> 'false';
+  if mine then new.note := t; return new; end if;
+  if length(t) < 3 then raise exception 'لا تسجيل صوتي يثبت هذه الخطبة. اكتب سبب احتسابها' using errcode = '23514', hint = 'enjaz_need_reason'; end if;
+  new.note := left(case when other then 'بخلاف التسجيل: ' else 'بلا تسجيل: ' end || t, 300);   -- يراها رئيس القسم قبل الاعتماد
   return new;
 end $$;
 drop trigger if exists sermon_evidence_guard on public.sermons;
@@ -110,7 +115,7 @@ create trigger sermon_evidence_guard before insert or update on public.sermons f
 
 -- الكشف قبل الاعتماد: يعرض لرئيس القسم ما احتُسب بلا تسجيل، دون أن يمنعه
 select private.fn_patch('public.reward_sheet_compute(text,text)'::regprocedure, $q$'total', tot, 'issues', to_jsonb(iss)$q$,
-  $q$'total', tot, 'noted', (select coalesce(jsonb_agg(jsonb_build_object('fri', s.fri, 'name', s.name, 'note', s.note) order by s.fri), '[]') from public.sermons s where s.dept = p_dept and s.fri >= m0 and s.fri < m1 and s.who <> 'none' and s.note like 'بلا تسجيل:%'), 'issues', to_jsonb(iss)$q$);
+  $q$'total', tot, 'noted', (select coalesce(jsonb_agg(jsonb_build_object('fri', s.fri, 'name', s.name, 'note', s.note) order by s.fri), '[]') from public.sermons s where s.dept = p_dept and s.fri >= m0 and s.fri < m1 and s.who <> 'none' and s.note ~ '^(بلا تسجيل|بخلاف التسجيل):'), 'issues', to_jsonb(iss)$q$);
 
 revoke all on function private.reward_rows(text, text), private.fs_name(text), private.sermon_evidence_guard() from public, anon;
 revoke all on function public.reward_review(text), public.reward_mark_batch(text, jsonb) from public, anon;

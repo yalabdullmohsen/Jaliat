@@ -17,7 +17,7 @@ if (SHOTS) fs.mkdirSync(SHOTS, { recursive:true });
     p.on("console", m => process.env.DBG && console.log(m.text())); await p.goto(`${base}/index.html`); await p.waitForFunction(() => typeof S === "object" && S.me && document.querySelector("#nav .ng230"), null, { timeout:20000 }); await T(900);
     const C = await p.evaluate(() => { S.canWrite = true; const G = "مجموعة تجريبية"; const A = { name:"التجريبية - منسق أول", coord:"منسق أول", group:G }, B = { name:"التجريبية - منسق ثان", coord:"منسق ثان", group:G };
       S.comms.push(A, B); if (!commNames.includes(A.name)) commNames.push(A.name, B.name); S.coords.push({ name:"منسق أول", comm:A.name, role:"منسق", status:"نشط", phone:"" }, { name:"منسق ثان", comm:B.name, role:"منسق", status:"نشط", phone:"" });
-      const K = (id, m, pri, bak, comm) => S.khatibs.set(id, { n:900, mosque:m, area:"السالمية", gov:"حولي", comm, label:comm, pri, bak, pph:"", pid:"", bph:"", bid:"", note:"" });
+      const K = (id, m, pri, bak, comm) => khSeed(id, { n:900, mosque:m, area:"السالمية", gov:"حولي", comm, label:comm, pri, bak, pph:"", pid:"", bph:"", bid:"", note:"" });
       K("kz1", "مسجد أول", "خطيب أول", "احتياطي أول", A.name); K("kz2", "مسجد ثان", "خطيب ثان", "لا يوجد", G); K("kz3", "مسجد ثالث", "خطيب ثالث", "احتياطي أول", G);
       S.pacc = [...(S.pacc || []), { id:"pz", comm:A.name, role:"شيخ", name:"خطيب بلا مسجد" }];
       CF368.sug = { "k:kz2":[{ comm:B.name, why:"الاحتياطي مسجل تحته" }], "k:kz3":[{ comm:A.name, why:"الاحتياطي مسجل تحته" }, { comm:B.name, why:"الخطيب الأساسي مسجل تحته" }] }; cfLoad = async () => {};

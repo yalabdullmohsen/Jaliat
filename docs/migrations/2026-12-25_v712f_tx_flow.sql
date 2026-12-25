@@ -56,5 +56,6 @@ revoke all on function public.tx_ref_of(text, text), public.tx_flow(text, text) 
 grant execute on function public.tx_ref_of(text, text), public.tx_flow(text, text) to authenticated;
 
 -- المنسق يرى نتيجة كل درس في طلبه حين تختلف (وافقوا على بعضها): صدر تصريحه، أو لم تشمله الموافقة، أو ما زال ينتظر. بلا أسباب داخلية
-select private.fn_patch('public.portal_me_journey(text,bigint)'::regprocedure, 'return req_journey(rid); end', $q$return (select req_journey(rid) || case when jsonb_array_length(z) > 1 and exists (select 1 from jsonb_array_elements(z) e where e->>'st' in ('issued', 'excluded'))
-    then jsonb_build_object('acts', (select jsonb_agg(jsonb_build_object('lect', e->>'lect', 'mosque', e->>'mosque', 'st', case e->>'st' when 'issued' then 'ok' when 'excluded' then 'no' else 'w' end) order by (e->>'i')::int) from jsonb_array_elements(z) e)) else '{}'::jsonb end from private.req_results(rid) z); end$q$);
+-- في req_journey لا في دالة البوابة: دور البوابة لا يصل إلى المخطط الخاص (كُشف في فحص الإنتاج 25/12)
+select private.fn_patch('public.req_journey(uuid)'::regprocedure, 'return public.jlm_req_journey($1);', $q$return (select public.jlm_req_journey($1) || case when jsonb_array_length(z) > 1 and exists (select 1 from jsonb_array_elements(z) e where e->>'st' in ('issued', 'excluded'))
+    then jsonb_build_object('acts', (select jsonb_agg(jsonb_build_object('lect', e->>'lect', 'mosque', e->>'mosque', 'st', case e->>'st' when 'issued' then 'ok' when 'excluded' then 'no' else 'w' end) order by (e->>'i')::int) from jsonb_array_elements(z) e)) else '{}'::jsonb end from private.req_results($1) z);$q$);

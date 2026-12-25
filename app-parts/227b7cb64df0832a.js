@@ -4,14 +4,11 @@
 "KNe9xUa":function(t,e){if(e)NET_BAD.add(t);else if(!NET_BAD.delete(t))return;let n=document.getElementById("net-bar");if(!NET_BAD.size){n?.remove();return}n||document.hidden||!document.body||(n=document.createElement("div"),n.id="net-bar",n.setAttribute("role","status"),n.innerHTML='<span>تعذّر تحميل بعض البيانات، فقد تكون القوائم ناقصة</span><button type="button" class="btn" data-netretry>إعادة المحاولة</button>',document.body.appendChild(n))},
 "z7gxt08":t=>{t.target.closest?.("[data-netretry]")&&location.reload()},
 "27tWHvI":async function(t,e,n){if(!e){const{error:s}=await sb.from(t).insert({data:n});if(s)throw s;return}await T.save(t,e,T.base(t,e),n)},
-"G0hG0GM":function(t,e){t==="refs"&&(e=String(e).replace(/^.*:/,""));const n=t+":"+e,s=S.snap?.get(n)??SRV.get(n);return s!==void 0?JSON.parse(s):SRV_L[t]?S[SRV_L[t]]?.find(a=>a.id===e)?.data??null:null},
 "Fw7y1cf":async function(t,e,n,s,a={},o={}){const{data:i,error:r}=await sb.rpc("row_save",{p_tbl:t,p_id:String(e),p_base:n,p_next:s,p_cols:a,p_expect:o});if(r)throw r;return T.done(i,t,e)},
-"Oi362YN":function(t,e,n){const s=SRV_L[e];if(t.row&&(s?t.ok&&S[s]&&(S[s]=S[s].map(a=>a.id===t.row.id?{...a,...t.row}:a)):putRow(e,t.row)),!t.ok)throw{code:"ENJ409",tbl:e,id:n,gone:!!t.gone,conflicts:t.conflicts||[],row:t.row};return srvSnap(e,n),t.row},
 "v3EUZhL":async function(t,e){const{error:n,count:s}=await sb.from(t).delete({count:"exact"}).eq("id",e);if(n)throw n;if(s===0)throw{code:"42501"}},
 "swnWSdQ":async function(t,e){const n=refOps(t,T.base("refs",jlRef(t))?.list||[],e);if(!n.length)return{};const{data:s,error:a}=await sb.rpc("ref_save",{p_ref:jlRef(t),p_ops:n});if(a)throw a;return T.done(s,"refs",jlRef(t)),s.ids||{}},
 "SxTIj6H":(t,e)=>{t==="refs"&&(e=String(e).replace(/^.*:/,""));const n=t+":"+e;S.snap&&SRV.has(n)&&S.snap.set(n,SRV.get(n))},
 "Y0Pm08C":(t,e)=>t==="mosques"?e.id:t==="docs"?e.no:t==="comms"?e.name:[e.comm||"",e.phone||"",e.name||""].join("|"),
-"2cxJ6xX":function(t,e,n){const s=new Map(e.map(r=>[refKey(t,r),r])),a=new Map(n.map(r=>[refKey(t,r),r])),o=new Set,i=[];return n.forEach((r,c)=>{const l=refKey(t,r),u=s.get(l);if(u){o.add(l),JSON.stringify(u)!==JSON.stringify(r)&&i.push({op:"set",base:u,next:r});return}const d=e[c],p=d&&refKey(t,d);d&&e.length===n.length&&!a.has(p)&&!o.has(p)?(o.add(p),i.push({op:"set",base:d,next:r})):i.push({op:"add",item:r})}),e.forEach(r=>{o.has(refKey(t,r))||i.push({op:"del",base:r})}),i},
 "FreskjA":t=>{const e=Date.parse(t);return isNaN(e)?"":isoOf(kwNow(e))},
 "ImJLQEe":t=>norm(t).replace(/^(الشيخ|مولانا|الدكتور|د\.)\s*/,"").replace(/\s/g,""),
 "EqEhac3":t=>norm(t).replace(/[ً-ٰٟۖ-ۭ]/g,"").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/ٱ/g,"ا").replace(/[٠-٩۰-۹]/g,e=>String(Math.max(QH_DIG.indexOf(e),QH_DIG2.indexOf(e)))).toLowerCase().replace(/[^\p{L}\p{N}]/gu,"").replace(/ال/g,""),
@@ -73,8 +70,6 @@
       ${r.src?`<span class="s">المصدر: ${esc(r.src)}</span>`:""}
       <button type="button" class="btn btn-ghost notes-open" data-open="note:${esc(i)}" aria-label="عرض الملاحظة: ${esc(c)}">عرض الملاحظة</button>
     </article>`}).join("")||`<div class="empty notes-empty">${esc(o)}</div>`}</div>`},
-"yCmsRFn":function(t,e,n){const s=$("#drawer");s.classList.contains("rd5-w")||s.classList.remove("rd5-on"),s.innerHTML=`<div class="drawer-h"><h3>${esc(t)}</h3><button class="x" data-close aria-label="إغلاق">×</button></div><div class="drawer-b">${e}</div><div class="drawer-f">${n||""}</div>`,s.hidden=!1,$("#scrim").hidden=!1,S.snap=new Map(SRV);const a=s.querySelector("input,select,textarea");a&&S.canWrite&&a.focus(),axDrawer()},
-"fKscQIE":function(){const t=S.form;t?.kind==="mine"&&t.dirty&&(t.dirty=!1,mineSave(!1).then(()=>{S.view==="mine"&&render()})),$("#drawer").hidden=!0,$("#scrim").hidden=!0,$("#drawer").innerHTML="",S.form=null,S.snap=null,S.cmDirty&&(S.cmDirty=!1,setTimeout(render,0))},
 "IMv3Oph":(t,e,n,s)=>`<div class="fld"><label for="${t}">${e}</label>${n}${s?`<span class="hint" id="${t}-h">${s}</span>`:""}</div>`,
 "iYfa1Qk":(t,e,n="")=>`<input class="f" id="${t}" value="${esc(e??"")}"${n}${dis()}>`,
 "xwHwSEH":t=>S.canWrite?`<button class="btn btn-primary" data-save>حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>${t&&S.admin?'<span style="margin-inline-start:auto" id="delwrap"><button class="btn btn-danger" data-del>حذف</button></span>':""}`:'<button class="btn btn-ghost" data-close>إغلاق</button>',
@@ -122,3 +117,9 @@
 "DHbtGbh":async function(){const{conf:t,key:e}=S.form,n=[...S[t.ref]],s=e==null?-1:n.findIndex(o=>refKey(t.ref,o)===e);if(e!=null&&s<0)return toast("حذفه زميلك قبل حفظك");const a=s>=0?{...n[s]}:{};for(const[o]of t.fields)a[o]=($("#l-"+o).value||"").trim();if(t.ref==="mosques"&&s<0&&(a.id="m"+String(Math.max(0,...n.map(o=>+o.id.slice(1)||0))+1).padStart(3,"0")),!a[t.fields[0][0]]){toast("اكتب "+t.fields[0][1]);return}s>=0?n[s]=a:n.push(a);try{await T.ref(t.ref,n),closeDrawer(),toast("حُفظ")}catch(o){writeFail(o)}},
 "DZRy6LW":function(t){return hookPipe("noteForm",noteForm0,...arguments)},
 "y6ETJXg":function(t){const e=t?S.notes.get(t):{date:TODAY,prio:"متوسطة",status:"مفتوحة"};e&&(S.form={kind:"note",id:t},openDrawer(t?"ملاحظة":"ملاحظة جديدة",`${fld("n-title","العنوان",inp("n-title",e.title))}
+    ${fld("n-body","التفاصيل",`<textarea class="f" id="n-body" rows="7"${dis()}>${esc(e.body||"")}</textarea>`)}
+    <div class="two">${fld("n-prio","الأولوية",`<select class="f" id="n-prio"${dis()}>${opts(["عالية","متوسطة","منخفضة"],e.prio)}</select>`)}${fld("n-status","الحالة",`<select class="f" id="n-status"${dis()}>${opts(["مفتوحة","قيد المتابعة","مغلقة"],e.status)}</select>`)}</div>
+    <div class="two">${fld("n-comm","الجالية",`<select class="f" id="n-comm"${dis()}>${opts(commNames,e.comm,"عامة")}</select>`)}${fld("n-date","التاريخ",`<input type="date" class="f" id="n-date" value="${esc(e.date||"")}"${dis()}>`)}</div>
+    ${e.src?`<div class="hint">المصدر: ${esc(e.src)}</div>`:""}
+    ${t&&S.meta.get("notes:"+t)?.at?`<div class="hint">آخر تعديل: ${esc(whoName(S.meta.get("notes:"+t).by))} - ${fmtTime(S.meta.get("notes:"+t).at)}</div>`:""}`,footSave(!!t)))},
+"Elc6HVn":async function(){const t=S.form;if(t?.kind!=="note"||!S.canWrite||t.saving)return;const e=o=>$("#n-"+o).value.trim(),s={...t.id?S.notes.get(t.id):{},title:e("title"),body:e("body"),prio:e("prio"),status:e("status"),comm:e("comm"),date:e("date")};if(!s.title){toast("اكتب عنوان الملاحظة"),$("#n-title").focus();return}const a=$("#drawer [data-save]");t.saving=!0,a&&(a.disabled=!0,a.textContent="جارٍ الحفظ…");try{await T.put("notes",t.id,s),S.form===t&&closeDrawer(),toast("حُفظت الملاحظة")}catch(o){writeFail(o)}finally{t.saving=!1,a&&S.form===t&&(a.disabled=!1,a.textContent="حفظ")}},
