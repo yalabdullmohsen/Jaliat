@@ -3,7 +3,7 @@
 create or replace function private.safe_save_guard() returns trigger language plpgsql set search_path to 'pg_catalog' as $$
 begin
   if current_user = 'authenticated' and new.data is distinct from old.data and coalesce(current_setting('enjaz.safe_save', true), '') <> '1' then
-    raise exception 'هذه الصفحة بنسخة قديمة. حدّثها ثم احفظ، حتى لا يضيع تعديل زميلك' using errcode = '23503', hint = 'enjaz_old_client'; end if;
+    raise exception 'صدر تحديث للنظام. انسخ ما كتبته، ثم حدّث الصفحة واحفظ من جديد' using errcode = '23503', hint = 'enjaz_old_client'; end if;
   return new;
 end $$;
 revoke all on function private.safe_save_guard() from public, anon;

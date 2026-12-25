@@ -71,10 +71,10 @@ function wqWho2(w){ const d = docBy[w.no] || (w.refs || []).map(r => docBy[r]).f
   if (comm) out.push(comm); if (cm) out.push(cm);
   for (const c of S.coords) { if ((comm && c.comm === comm) || (lang.length > 3 && norm((c.lang || "") + " " + (c.comm || "")).includes(norm(lang)))) out.push(c.name, c.comm || ""); }
   return out; }
-function wqKey(w){ let k = _wqK.get(w); if (!k) { k = nkey([w.no, w.subj, w.sender, w.to_whom, w.body, ...wqWho2(w)].join(" ")); _wqK.set(w, k); } return k; }
+function wqKey(w){ let k = _wqK.get(w); if (!k) { k = qn([w.no, w.subj, w.sender, w.to_whom, w.body, ...wqWho2(w)].join(" ")); _wqK.set(w, k); } return k; }
 function vWatheqa(){ return hookPipe("vWatheqa", () => wqkTab(() => hookPipe("vWatheqa:list", vWatheqa0))); }
 function vWatheqa0(){
-  const reply = wqIndex(), q = nkey(S.f.wqq || ""), tab = S.f.wqt || "all", jal = true;   /* v387 (طلب يوسف 16/12/2026): الكتب الإدارية لا تُعرض، كتب الجاليات فقط */
+  const reply = wqIndex(), q = qn(S.f.wqq || ""), tab = S.f.wqt || "all", jal = true;   /* v387 (طلب يوسف 16/12/2026): الكتب الإدارية لا تُعرض، كتب الجاليات فقط */
   const base = S.wq.filter(w => !jal || wqIsJal(w));
   const ST = new Map(base.map(w => [w.id, wqStage(w, reply)]));
   const C = { sent:base.filter(w => wqDir(w) === "out" && wqDate(w) >= WQ_TRK), follow:base.filter(w => ST.get(w.id) === "follow"), done:base.filter(w => ST.get(w.id) === "done"), in:base.filter(w => wqDir(w) === "in"), wait:base.filter(w => wqDir(w) === "out" && !reply.has(w.id) && ST.get(w.id) === "follow") };

@@ -49,7 +49,7 @@ def ins(i): s = S(["e1", "e2", "e3"][i % 3]); bar.wait(); out.append(s.one("inse
 T = [threading.Thread(target=ins, args=(i,)) for i in range(12)]; [t.start() for t in T]; [t.join() for t in T]; ok(sorted(out) == list(range(41, 53)), f"12 نشاطًا أُضيف معًا: أرقام فريدة")
 print("4) النسخة القديمة"); full = {"list": L}
 if adm("select 1 from pg_trigger where tgname='a00_safe_save'"):
-    x = a.q("update refs set data=%s where id='mosques'", (J(full),)); ok(x[0] == "ERR" and "نسخة قديمة" in x[2], "كتابة القائمة كلها من جهاز قديم: مرفوضة")
+    x = a.q("update refs set data=%s where id='mosques'", (J(full),)); ok(x[0] == "ERR" and "صدر تحديث" in x[2], "كتابة القائمة كلها من جهاز قديم: مرفوضة")
     x = a.q("insert into acts(id,data) values('a001',%s) on conflict(id) do update set data=excluded.data", (J(base),)); ok(x[0] == "ERR", "كتابة النشاط كله من جهاز قديم: مرفوضة")
     adm("update refs set data=data where id='mosques'"); ok(True, "دوال الخادم لا يوقفها الحارس")
 print("5) الصلاحيات"); e = S("e1"); can = lambda s, x, y: s.one("select public.perm_area_can(%s,%s)", (x, y))

@@ -20,7 +20,9 @@ Deno.serve(async (req) => {
     const max = (big ? 50 : 10) * MB;
     if (!size || size > max) return J({ ok: false, msg: `حجم الملف أكبر من ${big ? 50 : 10} ميغابايت` }, 400);
     const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-    const { data: ses } = await sb.from("portal_sessions").select("account_id, expires").eq("token", s).maybeSingle();
+    /* الجلسات محفوظة ببصمتها (v714a) */
+    const key = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    const { data: ses } = await sb.from("portal_sessions").select("account_id, expires").in("token", s.length === 48 ? [key, s] : [key]).maybeSingle();
     if (!ses || new Date(ses.expires) < new Date()) return J({ ok: false, msg: "انتهت الجلسة، سجّل الدخول من جديد" }, 401);
     const { data: acc } = await sb.from("portal_accounts").select("id, active, role").eq("id", ses.account_id).maybeSingle();
     if (!acc?.active) return J({ ok: false, msg: "الحساب موقوف" }, 403);

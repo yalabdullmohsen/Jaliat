@@ -1,5 +1,5 @@
 {
- "live": 712,
+ "live": 713,
  "db": [
   "v712_safe_save_perms",
   "v712c_permit_mixed",
@@ -8,7 +8,10 @@
   "v712g_fast_refs",
   "v712h_read_pack",
   "v712e_reward_review_1",
-  "v712f_req_journey_acts"
+  "v712f_req_journey_acts",
+  "v712e_reward_review_2",
+  "v712b_old_client_guard",
+  "v714a_session_hash"
  ],
  "finance": {
   "sermons": "505/10100/762ce7e9815083c36fbe6dc06db1d1e2",
@@ -38,7 +41,7 @@
    "do": "file:docs/migrations/2026-12-25_v712b_old_client_guard.sql",
    "test": "file:tools/sql-tests/safe_save/check.py",
    "live": "db:v712b_old_client_guard",
-   "why": "يُطبَّق مع نشر 713"
+   "seen": "seen:رُفض الحفظ القديم برسالة التحديث وقُبل الجديد في فحص تراجعي على الإنتاج بعد 713"
   },
   {
    "d": "الأمن",
@@ -46,11 +49,15 @@
    "do": "file:docs/migrations/2026-12-25_v712h_read_pack.sql",
    "test": "file:tools/sql-tests/safe_save/pack.py",
    "live": "db:v712h_read_pack",
-   "why": "تُستعمل مع نشر 713"
+   "seen": "seen:خمس قراءات بصلاحية موظف على الإنتاج بعد 713، والزائر ممنوع"
   },
   {
    "d": "الأمن",
-   "t": "جلسات البوابة تُحفظ مبصومة لا بنصها"
+   "t": "جلسات البوابة تُحفظ مبصومة لا بنصها",
+   "do": "file:docs/migrations/2026-12-25_v714a_session_hash.sql",
+   "test": "file:tools/sql-tests/safe_save/sessions.py",
+   "live": "db:v714a_session_hash",
+   "seen": "seen:163 جلسة مبصومة على الإنتاج، والبصمة وحدها لا تُدخل أحدًا، والبوابة تفتح برمز صاحبها"
   },
   {
    "d": "الأمن",
@@ -67,7 +74,7 @@
    "do": "file:docs/migrations/2026-12-25_v712e_reward_review.sql",
    "test": "file:tools/sql-tests/safe_save/rewards.py",
    "live": "live:713",
-   "why": "تنتظر النشر"
+   "seen": "seen:395 خطبة يناير قُرئت على الإنتاج بعد 713"
   },
   {
    "d": "المالية",
@@ -75,7 +82,7 @@
    "do": "file:docs/migrations/2026-12-25_v712e_reward_review.sql#held",
    "test": "file:tools/sql-tests/safe_save/rewards.py",
    "live": "db:v712e_reward_review_2",
-   "why": "تنتظر تأكيد المالك على الشاشة"
+   "why": "يبقى التحقق الفعلي"
   },
   {
    "d": "المالية",
@@ -83,7 +90,7 @@
    "do": "file:docs/migrations/2026-12-25_v712e_reward_review.sql#reward_hold_decide",
    "test": "file:tools/e2e/rewards-review.e2e.js#__hold",
    "live": "live:713",
-   "why": "ينتظر النشر"
+   "why": "يُغلق مع أول خطبة معلّقة في يناير"
   },
   {
    "d": "المالية",
@@ -107,7 +114,7 @@
    "do": "file:src/modules/add451.js",
    "test": "file:tools/e2e/rewards-review.e2e.js#conflict",
    "live": "live:713",
-   "why": "ينتظر النشر"
+   "seen": "seen:التعارض كُشف ولم يُكتب شيء في فحص تراجعي على الإنتاج بعد 713"
   },
   {
    "d": "الوظائف",
@@ -123,7 +130,7 @@
    "do": "file:src/modules/add453.js",
    "test": "file:tools/sql-tests/safe_save/flow.py",
    "live": "live:713",
-   "why": "ينتظر النشر"
+   "why": "يبقى التحقق الفعلي"
   },
   {
    "d": "الوظائف",
@@ -147,7 +154,7 @@
    "do": "file:portal.html#الدروس وتصاريحها",
    "test": "file:tools/sql-tests/safe_save/flow.py",
    "live": "live:713",
-   "why": "ينتظر النشر"
+   "why": "يبقى التحقق الفعلي"
   },
   {
    "d": "الوظائف",
@@ -163,7 +170,7 @@
    "do": "file:src/modules/add231.js",
    "test": "file:tools/e2e/fit.e2e.js",
    "live": "live:713",
-   "why": "ينتظر النشر"
+   "why": "يبقى التحقق الفعلي"
   },
   {
    "d": "الوظائف",
@@ -171,21 +178,28 @@
    "do": "file:src/modules/add454.js",
    "test": "file:tools/sql-tests/safe_save/flow.py",
    "live": "live:713",
-   "why": "ينتظر النشر"
+   "why": "يبقى التحقق الفعلي"
   },
   {
    "d": "الوظائف",
    "t": "توحيد البحث والفلاتر والجداول والنماذج",
-   "why": "نواقص باقية"
+   "do": "file:src/modules/add81.js#qhas(",
+   "test": "file:tools/tests/reports-search.test.js",
+   "live": "live:714",
+   "why": "خانات البحث وُحدت، وينتظر النشر"
   },
   {
    "d": "الوظائف",
    "t": "لوحة رئيس القسم الموحدة",
-   "why": "البنود موزعة على شاشتين"
+   "do": "file:src/modules/add291.js#ibDecCard",
+   "test": "file:tools/e2e/functional.e2e.js",
+   "live": "live:714",
+   "why": "ينتظر النشر"
   },
   {
    "d": "الوظائف",
-   "t": "إقفال حجوزات القاعات التي مضت"
+   "t": "إقفال حجوزات القاعات التي مضت",
+   "why": "حجز مؤكد واحد مضى، ومراجعته بعد الموعد قائمة في النظام"
   },
   {
    "d": "التشغيل",
@@ -201,13 +215,14 @@
    "do": "file:src/base/index.html#packFlush",
    "test": "file:tools/sql-tests/safe_save/boot_real.js",
    "live": "live:713",
-   "why": "ينتظر النشر"
+   "why": "يبقى التحقق الفعلي"
   },
   {
    "d": "التشغيل",
    "t": "ملف تراجع لكل ترحيل",
    "do": "file:docs/migrations/2026-12-25_v712efg_down.sql",
-   "why": "لم يُجرَّب التراجع الكامل"
+   "test": "file:docs/migrations/2026-12-25_v712efg_down.sql",
+   "why": "جُرّب التراجع والإعادة على نسخة محلية ببيانات وهمية"
   },
   {
    "d": "التشغيل",
@@ -227,13 +242,13 @@
    "t": "فتح النظام الحقيقي فوق خادم حقيقي محلي",
    "do": "file:tools/sql-tests/safe_save/boot_real.js",
    "test": "file:tools/sql-tests/safe_save/boot_real.js",
-   "why": "ينتظر النشر"
+   "why": "يبقى التحقق الفعلي"
   },
   {
    "d": "البنية والجودة",
    "t": "خريطة مصادر الحقيقة والوثائق",
    "do": "file:docs/DATABASE.md",
-   "why": "ينتظر النشر"
+   "why": "يبقى التحقق الفعلي"
   },
   {
    "d": "البنية والجودة",
@@ -251,7 +266,7 @@
    "do": "file:tools/e2e/fit.e2e.js",
    "test": "file:tools/e2e/ci-smoke.e2e.js",
    "live": "live:713",
-   "why": "ينتظر النشر"
+   "why": "يبقى التحقق الفعلي"
   },
   {
    "d": "التصميم واللغة",

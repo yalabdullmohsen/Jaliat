@@ -85,7 +85,7 @@ function dpSection(code){
   const q = DP.q.trim();
   let L = DP.items.filter(x => x.dept === code && (!DP.kind || x.kind === DP.kind));
   if (DP.st === "open") L = L.filter(dpOpen); else if (DP.st === "late") L = L.filter(dpLate); else if (DP.st) L = L.filter(x => x.status === DP.st);
-  if (q) L = L.filter(x => [x.title, x.kind, x.data?.ref, x.data?.party, x.data?.notes, whoName(x.data?.owner)].join(" ").includes(q));
+  if (q) L = L.filter(x => qhas([x.title, x.kind, x.data?.ref, x.data?.party, x.data?.notes, whoName(x.data?.owner)].join(" "), q));
   L.sort((a, b) => (dpLate(b) - dpLate(a)) || ((a.data?.due || "9999") < (b.data?.due || "9999") ? -1 : 1));
   return `<div class="dp-head"><div><h3>${esc(dpName(code))}</h3><span class="s">${esc(dpName(d?.parent))}</span></div>
       <div class="dp-acts">${S.canWrite ? `<button class="btn btn-primary" data-dpnew>${icon("i-plus")} سجل جديد</button>` : ""}<button class="btn" data-dpfreq>${icon("i-spark")} طلب إضافة</button></div></div>

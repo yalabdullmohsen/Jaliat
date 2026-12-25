@@ -37,8 +37,7 @@ function wqxIn0(r, box, today, od){ const oc = r.confirmed || r.outcome, awaitin
     case "refusals": return oc === "عدم موافقة" || r.kind === "رفض"; case "action": return ["استكمال", "تعديل", "مشروطة", "موافقة جزئية"].includes(oc) || !!r.review || r.track === "follow";
     case "attachments": return r.att > 0; case "overdue": return awaiting && !!r.d && wqxDays(r.d, today) > od; case "linked": return r.acts > 0; case "review": return !!r.review;
     default: return false; } }
-function wqxLocal(rows, box, q, today, od){ const nq = s => String(s || "").replace(/[إأآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[ًٌٍَُِّْـ]/g, "").toLowerCase();
-  const Q = nq(q).trim(), base = Q ? rows.filter(r => nq(`${r.no} ${r.subj}`).includes(Q)) : rows, counts = {};
+function wqxLocal(rows, box, q, today, od){ const base = rows.filter(r => qhas(`${r.no} ${r.subj}`, q)), counts = {};
   for (const [k] of WQX_BOXES) counts[k] = base.filter(r => wqxIn(r, k, today, od)).length;
   const list = base.filter(r => wqxIn(r, box, today, od)).sort((a, b) => (b.d || "").localeCompare(a.d || "") || String(b.id).localeCompare(String(a.id)));
   return { box, total:list.length, counts, rows:list, local:true }; }

@@ -55,12 +55,11 @@ function rbKey(r, grp, a){
   if (grp === "month") return (r.d1 < a ? a : r.d1).slice(0, 7);
   const v = r[grp]; return v == null || v === "" ? "غير محدد" : String(v);
 }
-function rbFilter(rows, cfg, nrm){
-  const N = nrm || (s => String(s || "").toLowerCase()), q = N(cfg.q || "").trim();
-  return rows.filter(r => (!cfg.comm || r.comm === cfg.comm) && (!cfg.st || r.status === cfg.st) && (!q || N(r.txt || "").includes(q)));
+function rbFilter(rows, cfg){
+  return rows.filter(r => (!cfg.comm || r.comm === cfg.comm) && (!cfg.st || r.status === cfg.st) && (!cfg.q || qhas(r.txt || "", cfg.q)));
 }
-function rbCompute(rows, cfg, P, nrm){
-  const L = rbFilter(rows, cfg, nrm), G = new Map();
+function rbCompute(rows, cfg, P){
+  const L = rbFilter(rows, cfg), G = new Map();
   const put = (k, side, r) => { if (!G.has(k)) G.set(k, { k, cur:[], prev:[] }); G.get(k)[side].push(r); };
   for (const r of L) {
     if (rbIn(r, P.from, P.to)) put(rbKey(r, cfg.grp, P.from), "cur", r);
@@ -205,12 +204,12 @@ async function rbFetch(src, force){
 const rbCfg = () => ({ src:RB.src, preset:RB.preset, from:RB.from, to:RB.to, grp:RB.grp, comm:RB.comm, st:RB.st, q:RB.q });
 async function rbRun(force){
   if (RB.busy) return; RB.busy = true; RB.err = ""; RB.res = null; render();
-  try { const c = await rbFetch(RB.src, force); const P = rbPeriod(rbCfg(), TODAY); RB.res = { ...rbCompute(c.rows, rbCfg(), P, sNorm), src:RB.src, grp:RB.grp, total:c.rows.length, at:c.at }; }
+  try { const c = await rbFetch(RB.src, force); const P = rbPeriod(rbCfg(), TODAY); RB.res = { ...rbCompute(c.rows, rbCfg(), P), src:RB.src, grp:RB.grp, total:c.rows.length, at:c.at }; }
   catch (e) { RB.err = e.message || String(e); RB.res = null; }
   RB.busy = false; if (S.view === "rbuild") render();
 }
 /* إعادة الحساب محليًا عند تغيير الفلاتر والتجميع (البيانات المجلوبة نفسها) */
-function rbRecalc(){ const c = RB.cache[RB.src]; if (!c || !RB.res || RB.res.src !== RB.src) { RB.res = null; return; } RB.res = { ...rbCompute(c.rows, rbCfg(), rbPeriod(rbCfg(), TODAY), sNorm), src:RB.src, grp:RB.grp, total:c.rows.length, at:c.at }; }
+function rbRecalc(){ const c = RB.cache[RB.src]; if (!c || !RB.res || RB.res.src !== RB.src) { RB.res = null; return; } RB.res = { ...rbCompute(c.rows, rbCfg(), rbPeriod(rbCfg(), TODAY)), src:RB.src, grp:RB.grp, total:c.rows.length, at:c.at }; }
 const rbFmtPct = (c, p) => { const v = rbPct(c, p); return v == null ? "جديد" : (v > 0 ? "+" : "") + v + "%"; };
 const rbKeyLabel = (grp, k) => grp === "month" && /^\d{4}-\d{2}$/.test(k) ? `${MONTHS[+k.slice(5) - 1]} ${k.slice(0, 4)}` : k;
 function rbStatuses(){ const c = RB.cache[RB.src]; return c ? [...new Set(c.rows.map(r => r.status).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ar")) : []; }
