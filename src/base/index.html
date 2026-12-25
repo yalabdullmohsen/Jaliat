@@ -399,7 +399,36 @@ const authLock = (name, ms, fn) => { const L = navigator.locks, lockBusy = () =>
 /* v706: انقطاع الشبكة لحظة (جوال ينتقل بين الشبكات) كان يُبقي القائمة ناقصة حتى يُعاد الفتح: القراءة وحدها تُعاد مرة بعد 0.8 ثانية. الكتابة لا تُعاد أبدًا حتى لا يتكرر حفظ */
 const isRead = (u, o) => { const m = String(o.method || "GET").toUpperCase(); return /\/rest\/v1\//.test(u) && (m === "GET" || m === "HEAD" || m === "POST" && /\/rpc\/\w+_(list|info|inbox|followup|signups|accounts|suggest|summary|dashboard|items|cover)(\?|$)/.test(u)); };
 /* قراءة فشلت (بعد إعادة المحاولة) تُعلن بشريط بدل قائمة فارغة توهم أنه لا بيانات؛ ويختفي الشريط حين تنجح القراءة نفسها */
-const readFetch = async (url, o) => { const u = String(url?.url || url), rd = isRead(u, o); let r;
+/* v713 (أمر يوسف 25/12/2026): القراءات التي تخرج في اللحظة نفسها تُجمع في طلب واحد (read_pack) وتعود كل نتيجة لصاحبها كما كانت.
+   ما لا يُعرف شكله يذهب وحده، وإن تعذّر الجمع أُرسل كل طلب مباشرة: لا قراءة تضيع. كتب وثيقة لكبرها تبقى مستقلة. */
+const PACK = { q:[], t:0, off:false, solo:new Set(["watheqa_docs"]), heavy:new Set(["obligations_list", "staff_portal_inbox", "staff_portal_signups", "staff_lesson_cover", "audit", "acts"]) };
+function packItem(u, o){ if (PACK.off || o.signal) return null; let x; try { x = new URL(u); } catch (_) { return null; }
+  const m = /^\/rest\/v1\/(rpc\/)?(\w+)$/.exec(x.pathname), H = new Headers(o.headers || {}), meth = String(o.method || "GET").toUpperCase(); if (!m || /pgrst\.object|csv/.test(H.get("accept") || "")) return null;
+  const pref = H.get("prefer") || "", key = [H.get("authorization"), H.get("x-dept"), H.get("accept-profile")].join("|");
+  if (m[1]) return meth === "POST" && !x.search && /^(\{\})?$/.test(String(o.body || "")) && PACK_RPC.has(m[2]) ? { key, name:m[2], j:{ rpc:m[2] } } : null;
+  if (meth !== "GET" || PACK.solo.has(m[2])) return null;
+  const j = { t:m[2], sel:"*", f:[], o:[] }; if (/count=/.test(pref)) { if (!/count=exact/.test(pref)) return null; j.cnt = true; }
+  for (const [k, v] of x.searchParams) {
+    if (k === "select") { if (v !== "*" && !/^\w+(,\w+)*$/.test(v)) return null; j.sel = v; }
+    else if (k === "order") { for (const p of v.split(",")) { const z = /^(\w+)(?:\.(asc|desc))?$/.exec(p); if (!z) return null; j.o.push([z[1], z[2] || "asc"]); } }
+    else if (k === "limit" || k === "offset") { if (!/^\d+$/.test(v)) return null; j[k === "limit" ? "lim" : "off"] = +v; }
+    else { const z = /^(eq|neq|gt|gte|lt|lte|is)\.([\s\S]*)$/.exec(v); if (!z || !/^\w+$/.test(k) || ["or", "and", "on_conflict", "columns"].includes(k)) return null; j.f.push([k, z[1], z[2]]); } }
+  return { key, name:m[2], j }; }
+const PACK_RPC = new Set(["comms_retired", "perm_admin_cap", "portal_live_comms", "obligations_list", "sla_list", "trk_list", "wq_dir_review", "staff_portal_accounts", "staff_portal_signups", "staff_profile_requests", "staff_portal_inbox", "staff_portal_followup", "rec_open_list",
+  "mosque_geo_list", "my_perms", "staff_lesson_cover", "profile_names", "permit_assets_get", "radar_stats", "rec_del_list", "coord_suggest", "coord_move_list", "sermon_window_now", "wqx_available", "injaz_approval_policy", "reward_can_amount", "reward_can_approve"]);
+const packAdd = (it, url, o) => new Promise((ok, no) => { PACK.q.push({ ...it, url, o, ok, no }); PACK.t ||= setTimeout(packFlush, performance.now() < 12000 ? 30 : 8); });
+function packFlush(){ PACK.t = 0; const G = new Map(); for (const x of PACK.q.splice(0)) { if (!G.has(x.key)) G.set(x.key, []); G.get(x.key).push(x); }
+  for (const L of G.values()) { const hv = L.filter(x => PACK.heavy.has(x.name)), n = Math.max(1, Math.ceil(L.length / 14), Math.min(hv.length, 4)), B = Array.from({ length:n }, () => []);
+    [...hv, ...L.filter(x => !PACK.heavy.has(x.name))].forEach((x, i) => B[i % n].push(x)); for (const b of B) void packSend(b); } }
+async function packSend(b){ const solo = () => b.forEach(x => plainFetch(x.url, x.o).then(x.ok, x.no)); if (b.length < 2) return solo();
+  let R = null; try { const H = new Headers(b[0].o.headers || {}); for (const k of ["prefer", "range", "accept-profile"]) H.delete(k); H.set("content-type", "application/json"); H.set("content-profile", "public");
+    const r = await fetch(SB_URL + "/rest/v1/rpc/read_pack", { method:"POST", headers:H, body:JSON.stringify({ p:b.map(x => x.j) }) }); if (r.status === 404) PACK.off = true; if (r.ok) R = await r.json(); } catch (_) { /* يُرسل كل طلب وحده */ }
+  if (!Array.isArray(R) || R.length !== b.length) return solo();
+  b.forEach((x, i) => { const z = R[i], hd = { "content-type":"application/json; charset=utf-8" }; if (z.e) return x.ok(new Response(JSON.stringify(z.e), { status:z.e.code === "42501" ? 403 : 400, headers:hd }));
+    if (!x.j.rpc) { const k = z.d.length, f = x.j.off || 0; hd["content-range"] = (k ? f + "-" + (f + k - 1) : "*") + "/" + (z.n ?? "*"); }
+    x.ok(new Response(JSON.stringify(z.d ?? null), { status:200, headers:hd })); }); }
+const readFetch = (url, o) => { const it = packItem(String(url?.url || url), o); return it ? packAdd(it, url, o) : plainFetch(url, o); };
+const plainFetch = async (url, o) => { const u = String(url?.url || url), rd = isRead(u, o); let r;
   try { r = await fetch(url, o).catch(e => { if (e?.name === "AbortError" || o.signal?.aborted || !rd) throw e; return new Promise(ok => setTimeout(ok, 800)).then(() => fetch(url, o)); }); }
   catch (e) { if (rd && e?.name !== "AbortError" && !o.signal?.aborted) netMark(u, true); throw e; }
   if (rd) netMark(u, r?.status >= 500); return r; };

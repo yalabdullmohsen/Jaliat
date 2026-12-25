@@ -19,8 +19,9 @@ const TYPES = { ".html":"text/html", ".js":"text/javascript", ".css":"text/css",
         R.push({ fri:f, kh_id:"kx" + i, mosque:"مسجد التجربة " + (i + 1), comm:"الجالية " + (i % 4 + 1), plan:i === 7 ? "other" : "pri", plan_name:"خطيب " + (i + 1), plan_pid:"", plan_src:"الأساسي", who:st === "norec" ? "pri" : i === 5 ? "bak" : i === 7 ? "other" : "pri",
           name:"خطيب تجريبي " + (i + 1), rec_n:st === "norec" ? 0 : 1, rec_id:st === "norec" ? null : "r" + i, secs:900, state:st, why:st === "look" ? ["مدة التسجيل أقل من 10 دقائق"] : st === "norec" ? ["لا تسجيل صوتي لهذه الجمعة"] : [], saved:null }); }
       D.rpcFns = Object.assign(D.rpcFns || {}, { reward_review:a => ({ month:a.p_month, live:true, locked:false, rows:JSON.parse(JSON.stringify(R)) }),
-        reward_mark_batch:a => { const left = []; let n = 0; for (const x of a.p_items) { const r = R.find(z => z.fri === x.fri && z.kh_id === x.kh_id); if (x.kh_id === "kx0" && x.fri === F[0]) { left.push({ fri:x.fri, kh_id:x.kh_id, why:"عدّلها زميلك بعد عرضها" }); continue; }
-          if (!r.rec_id && x.who !== "none" && !x.why) { left.push({ fri:x.fri, kh_id:x.kh_id, why:"لا تسجيل يثبتها: اكتب السبب" }); continue; } r.saved = { who:x.who, name:r.name, note:x.why ? "بلا تسجيل: " + x.why : "", at:"t", done:true }; n++; } return { saved:n, left }; } }); });
+        reward_mark_batch:a => { const left = []; let n = 0, hd = 0; for (const x of a.p_items) { const r = R.find(z => z.fri === x.fri && z.kh_id === x.kh_id); if (x.kh_id === "kx0" && x.fri === F[0]) { left.push({ fri:x.fri, kh_id:x.kh_id, why:"عدّلها زميلك بعد عرضها" }); continue; }
+          if (!r.rec_id && x.who !== "none" && !x.why) { left.push({ fri:x.fri, kh_id:x.kh_id, why:"لا تسجيل يثبتها: اكتب السبب" }); continue; } r.saved = { who:x.who, name:r.name, note:x.why ? "بلا تسجيل: " + x.why : "", at:"t", id:7, held:!!x.why, done:!x.why }; n++; if (x.why) hd++; } return { saved:n, held:hd, left }; },
+        reward_hold_decide:a => { window.__hold = a; const r = R.find(z => z.saved?.held); r.saved = { ...r.saved, held:false, done:true, note:"استثناء معتمد: " + a.p_reason }; return r.saved; } }); });
     const p = await ctx.newPage(); let cur = "boot"; p.on("pageerror", e => errs.push(`${w}/${cur}: ${e.message}`));
     await p.goto(`${base}/index.html`); await p.waitForFunction(() => typeof TITLES === "object" && typeof go === "function" && !document.querySelector("#app").hidden, null, { timeout:15000 }); await p.waitForTimeout(1200);
     await p.evaluate(() => { document.getElementById("tg")?.remove(); SR.y = 2027; SR.m = 0; SR.tab = "review"; go("rewards"); });
@@ -32,7 +33,13 @@ const TYPES = { ".html":"text/html", ".js":"text/javascript", ".css":"text/css",
     await p.locator('[data-rvf="norec"]').click(); await p.locator("[data-rvwho]").first().selectOption("pri"); await p.waitForTimeout(120); await p.locator("[data-rvgo]").click(); await p.waitForTimeout(200);
     assert.equal(await p.locator('[data-rvf="done"] b').innerText(), "21".replace("21", String(24 - 1)), "بلا سبب لا يُرسل شيء");
     await p.locator("[data-rvwhy]").first().fill("شهد المنسق"); await p.screenshot({ path:`${OUT}/norec-${w}.png` }); await p.locator("[data-rvgo]").click(); await p.waitForTimeout(500);
-    await p.locator('[data-rvf="done"]').click(); await p.waitForTimeout(150); assert.match(await p.locator(".rv-t").innerText(), /شهد المنسق/);
+    // السبب لا يمنح استحقاقًا: معلّقة حتى قرار رئيس القسم بسبب مكتوب
+    assert.equal(await p.locator('[data-rvf="done"] b').innerText(), "23", "المعلّقة ليست مؤكدة"); await p.locator('[data-rvf="held"]').click(); await p.waitForTimeout(150); assert.match(await p.locator(".rv-t").innerText(), /شهد المنسق/);
+    const head = await p.evaluate(() => aprHeadCurrent()); await p.screenshot({ path:`${OUT}/held-${w}.png` });
+    if (head) { await p.locator('[data-rvhold][data-ok="1"]').first().click(); await p.waitForSelector("dialog textarea,.dlg textarea,[role=dialog] textarea"); await p.locator("dialog textarea,.dlg textarea,[role=dialog] textarea").last().fill("تعطل جهاز التسجيل"); await p.screenshot({ path:`${OUT}/hold-dlg-${w}.png` });
+      await p.getByRole("button", { name:"قبول استثناءً" }).last().click(); await p.waitForFunction(() => window.__hold); assert.equal(await p.evaluate(() => __hold.p_ok), true); await p.waitForTimeout(400); }
+    else assert.match(await p.locator(".rv-t").innerText(), /بانتظار قرار رئيس القسم/);
+    console.log("رئيس القسم: " + head);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي " + w);
     // تعارض الحفظ: زميل غيّر الحقل نفسه والحقل الآخر بعد فتح النافذة
     cur = "conflict"; const id = "n_com"; await p.evaluate(i => { go("notes"); noteForm(i); }, id); await p.waitForSelector("#drawer [data-save]");

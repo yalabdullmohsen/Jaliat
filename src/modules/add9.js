@@ -70,8 +70,8 @@ function srMissing(sheet){
   return khList().filter(([id, k]) => !slots.has(id) && !(k.pid && have.has(k.pid)) && !have.has(nkey(k.pri))).map(([, k]) => k);
 }
 /* اقتراح من الجدول ليس إلقاءً؛ لا يكتب هذا العرض سجلات ولا يدخل في الحساب. */
-const srPendingReward = row => ["swap", "temp", "auto", "khatib"].includes(row?.src);
-const srLegacyProposal = row => srPendingReward(row) && row.src !== "khatib";
+const srPendingReward = row => ["swap", "temp", "auto", "khatib", "held"].includes(row?.src);   /* held: معلّقة بلا تسجيل، لا تُحتسب (قرار المالك 25/12/2026) */
+const srLegacyProposal = row => srPendingReward(row) && !["khatib", "held"].includes(row.src);
 const srRecordingKey = (fri, mosque) => fri + "|" + nkey(String(mosque || "").replace(/^مسجد\s+/, ""));
 const SR_REC = { key:"", data:[], loading:false, err:false, gen:0 };
 async function srLoadRecordings(FR){
@@ -214,6 +214,7 @@ function srProposal(fri, id){
 }
 function srDeliveryStatus(r){
   if (!r) return "لم يؤكّد الموظف الإلقاء";
+  if (r.src === "held") return "معلّقة بلا تسجيل يثبتها، ولا تُحتسب" + (r.name ? " (" + r.name + ")" : "");
   if (r.src === "khatib") return "إفادة الخطيب؛ بانتظار تأكيد الموظف" + (r.name ? " (" + r.name + ")" : "");
   if (srLegacyProposal(r)) return "سجل آلي سابق؛ يحتاج تحققًا" + (r.name ? " (" + r.name + ")" : "");
   if (r.who === "none") return "سُجّل أنها لم تُلقَ";
@@ -273,7 +274,7 @@ function vRewards0(){
     <span class="legend">${Object.entries(WHO).map(([k, [l, c]]) => `<span><i class="dot" style="background:var(--${c === "t1" ? "t1" : c})"></i>${l}</span>`).join("")}</span></div>
   <div class="panel"><div class="table-wrap"><table class="sr-grid" data-cards="م|المسجد|الأساسي|الاحتياط|${FR.map(f => fmt(f).slice(0, 5)).join("|")}|المستحق"><thead><tr><th>م</th><th>المسجد</th><th>الخطيب الأساسي</th><th>الاحتياط</th>${FR.map(f => `<th class="c">الجمعة<br><span class="num">${fmt(f).slice(0, 5)}</span></th>`).join("")}<th class="c">المستحق</th></tr></thead><tbody>
   ${L.map(([id, k], i) => { let n = 0; const cells = FR.map(f => { const raw = SR.rows.get(f + "|" + id), r = srPendingReward(raw) ? null : raw; if (r && r.who !== "none") n++;
-      const w = r ? WHO[r.who] : null; return `<td class="c"><button type="button" class="sr-cell ${w ? w[1] : ""}" data-src="${f}|${esc(id)}" title="${r ? esc(w[0] + (r.name ? "، " + r.name : "")) : srPendingReward(raw) ? "مقترح فقط؛ خانة المكافأة فارغة" : "غير مسجل"}"${S.canWrite ? "" : " disabled"}>${w ? w[2] + " " + w[0] : "—"}</button></td>`; }).join("");
+      const w = r ? WHO[r.who] : null; return `<td class="c"><button type="button" class="sr-cell ${w ? w[1] : ""}" data-src="${f}|${esc(id)}" title="${r ? esc(w[0] + (r.name ? "، " + r.name : "")) : raw?.src === "held" ? "معلّقة بلا تسجيل، ولا تُحتسب" : srPendingReward(raw) ? "مقترح فقط؛ خانة المكافأة فارغة" : "غير مسجل"}"${S.canWrite ? "" : " disabled"}>${esc(w ? w[2] + " " + w[0] : raw?.src === "held" ? "معلّقة" : "—")}</button></td>`; }).join("");
     return `<tr><td class="n">${i + 1}</td><td class="nm">${esc(k.mosque)}<span class="s">${esc([k.area, k.gov].filter(Boolean).join(" · "))}</span></td><td>${esc(k.pri || "—")}</td><td>${esc(k.bak || "—")}</td>${cells}<td class="c num"><b>${n}</b>${!SR.amtHidden && n ? `<span class="s">${kd(n * SR_KWD)}</span>` : ""}</td></tr>`; }).join("")}
   </tbody></table></div></div>`;
 }
@@ -285,7 +286,7 @@ async function srSet(key, who, other, note = ""){
   const { data, error } = await sb.from("sermons").upsert(row, { onConflict:"fri,kh_id" }).select().single();
   if (error?.hint === "enjaz_need_reason") return srAskWhy(key, who, other);
   if (error) return writeFail(error);
-  SR.rows.set(key, data || row); render();
+  SR.rows.set(key, data || row); render(); if (data?.src === "held") toast("حُفظت معلّقة: لا مكافأة بلا تسجيل صوتي ما لم يقرر رئيس القسم");
 }
 function srPopBase(btn){
   srPopClose();

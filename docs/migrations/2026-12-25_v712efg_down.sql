@@ -1,6 +1,6 @@
 -- تراجع v712e وf وg: يعيد الدوال كما كانت. الخطب المسجلة وملاحظاتها تبقى.
 drop trigger if exists sermon_evidence_guard on public.sermons;
-drop function if exists private.sermon_evidence_guard(), public.reward_mark_batch(text, jsonb), public.reward_review(text), private.reward_rows(text, text), private.fs_name(text);
+drop function if exists private.sermon_evidence_guard(), public.reward_mark_batch(text, jsonb), public.reward_review(text), public.reward_hold_decide(bigint, boolean, text, timestamptz), private.reward_rows(text, text), private.fs_name(text);
 drop function if exists public.tx_flow(text, text), public.tx_ref_of(text, text);
 CREATE OR REPLACE FUNCTION public.reward_first_live_month()
  RETURNS text

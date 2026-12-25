@@ -98,6 +98,7 @@ profile_names
 radar_items
 radar_stats
 radar_sync
+read_pack
 rec_del_decide
 rec_del_file_done
 rec_del_list
@@ -113,6 +114,7 @@ request_account
 reward_adjust
 reward_approve
 reward_can_approve
+reward_hold_decide
 reward_mark_batch
 reward_month_review_set
 reward_review

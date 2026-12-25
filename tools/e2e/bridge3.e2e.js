@@ -117,10 +117,12 @@ const VIEW = `<!doctype html><html lang="ar" dir="rtl"><body><div class="letter-
     if (wqTab) await wqTab.close();
 
     // جولة مجدولة كاملة: طلبات الخلفية تصل إلى خادم الاختبار المحلي نفسه، فلا تمرّ الجولة إلا مكتملة
-    await p.evaluate(() => { sb.auth.getSession = async () => ({ data: { session: { access_token: "e2e.header.payload.signature-0001" } } });
-      window.__DB.settings = (window.__DB.settings || []).filter(x => !["wq_sync_schedule", "watheqa_sync"].includes(x.key)).concat([
+// الصفحة تحفظ إعداد الجدولة خمس دقائق (v708)، فيُضبط قبل فتحها من جديد كما يحدث صباح يوم عمل
+    await p.addInitScript(() => { const D = window.__DB; if (!D) return; D.settings = (D.settings || []).filter(x => !["wq_sync_schedule", "watheqa_sync"].includes(x.key)).concat([
         { key: "wq_sync_schedule", value: { enabled: true, work_every_min: 15, off_every_min: 60, work_days: [0, 1, 2, 3, 4], work_from: "07:00", work_to: "14:30", tz: "Asia/Kuwait", att_batch: 5, att_max_per_hour: 60 } },
         { key: "watheqa_sync", value: { last: new Date(Date.now() - 5 * 36e5).toISOString() } }]); });
+    await p.reload(); await p.waitForFunction(() => typeof sb === "object" && typeof S === "object" && S.me && typeof go === "function", null, { timeout: 20000 });
+    await p.evaluate(() => { sb.auth.getSession = async () => ({ data: { session: { access_token: "e2e.header.payload.signature-0001" } } }); }); await p.waitForTimeout(2500);
     const [syncPage] = await Promise.all([ctx.waitForEvent("page", { timeout: 15000 }).catch(() => null), sw.evaluate(() => schedTick("e2e"))]);
     if (!syncPage) errs.push("لم يفتح الجسر لسان الوارد");
     for (let i = 0; i < 120 && !sbCalls.some(c => c[0] === "wq_att_report"); i++) await p.waitForTimeout(250);
