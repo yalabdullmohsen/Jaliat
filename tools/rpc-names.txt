@@ -103,6 +103,7 @@ rec_del_request
 rec_open_decide
 rec_open_list
 rec_ref_decide
+ref_save
 req_changes
 req_journey
 req_permit_link
@@ -110,7 +111,10 @@ request_account
 reward_adjust
 reward_approve
 reward_can_approve
+reward_mark_batch
 reward_month_review_set
+reward_review
+row_save
 sermon_clear_now
 sermon_confirm
 sermon_correction_decide

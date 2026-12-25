@@ -97,7 +97,7 @@ const AXK = {
     next:e => { const R = [];
       const miss = (e.issues || []).filter(i => i.t.startsWith("ناقص")); if (miss.length) R.push([`أكمل ${miss.map(i => i.t.replace("ناقص: ", "")).join("، ")} قبل أي إجراء آخر`, "قواعد التحقق في النظام"]);
       for (const c of e.cf || []) R.push([`راجع التعارض مع النشاط رقم ${c.o?.n ?? "—"} (${c.k === "lect" ? "المحاضر نفسه" : "المسجد نفسه"} في اليوم والوقت نفسه)`, "الأيام والوقت والفترة والمحاضر والمسجد"]);
-      const left = axLeft(e.end); if (e.live && left != null && left >= 0 && left <= slaWarn("act.renew") && !lcOn(e)) R.push([`ينتهي بعد ${arCount(left, "يوم", { acc:1 })}: إن كان سيستمر فجهّز طلب التجديد أو التمديد`, "النهاية"]);
+      const left = axLeft(e.end); if (e.live && left != null && left >= 0 && left <= slaWarn("act.renew") && !lcOn(e)) R.push([`ينتهي بعد ${arCount(left, "يوم", { acc:1 })}`, "النهاية"]);
       if (e.st === "منتهٍ" && !["مكتمل","ملغى"].includes(e.status)) R.push(["انتهت فترته ولم تُسجّل حالته مكتملًا: تحقّق من تنفيذه ثم حدّث الحالة", "النهاية والحالة المسجلة"]);
       if (e.doc && !e.doc_) R.push([`الوثيقة ${e.doc} غير مسجلة في صفحة الوثائق: سجّلها ليُحسب السريان منها`, "رقم الوثيقة وصفحة الوثائق"]);
       const P = (S.permits || []).filter(p => String(p.act_id) === String(e.id) && !p.revoked && (!p.until || p.until >= TODAY));

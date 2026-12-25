@@ -15,8 +15,8 @@ async function rq2Wa(){ const r = await rqSave(true); if (!r) return; const f = 
   ntShowDone(document.querySelector("[data-rq2done]:not([data-rq2done=other])")); }
 async function rq2Done(via){ const r = S.reqs.find(x => x.id === S.form?.id); if (!r) return; const saved = await rqSave(true); if (!saved) return;
   const ack = { at:new Date().toISOString(), by:S.me.id, via }, data = { ...saved.data, ack }, st = saved.status === "جديد" ? "قيد المراجعة" : saved.status;
-  const { error } = await sb.from("requests").update({ data, status:st }).eq("id", saved.id); if (error) return writeFail(error);
-  Object.assign(saved, { data, status:st }); toast(`✓ تم إبلاغ المنسق باستلام الطلب ${rqNo(saved)}`); document.querySelector(".drawer-b .rq-ack")?.remove(); render(); }
+  if (!(await rqPatch(saved, data, st))) return;
+  toast(`✓ تم إبلاغ المنسق باستلام الطلب ${rqNo(saved)}`); document.querySelector(".drawer-b .rq-ack")?.remove(); render(); }
 /* زر «تم الإبلاغ» يظهر واضحًا بعد فتح واتساب */
 function ntShowDone(b){ if (!b) return; b.hidden = false; b.classList.add("nt-pulse"); b.scrollIntoView({ block:"center", behavior:"smooth" }); }
 /* 2) رد وثيقة داخل الكتاب: بعد الإبلاغ يختفي الصندوق كله */

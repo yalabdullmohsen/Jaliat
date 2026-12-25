@@ -161,10 +161,12 @@ async function rqApprovalPolicy(r){
   if (error || !data || typeof data.can_approve !== "boolean" || (r.dept && r.dept !== data.dept)) return null;
   return data;
 }
+/* التعديل والإيقاف والاستبدال يعتمدها الموظف المخوّل في قسمه؛ وغيرها لرئيس القسم، وينوب عنه مدير النظام */
+const rqMayDecide = (p, r) => p?.can_approve === true || (p?.decide || []).includes(r?.data?.kind);
 async function rqApprovalAllowed(r){
   try {
     const p = await rqApprovalPolicy(r);
-    if (p?.can_approve === true) return true;
+    if (rqMayDecide(p, r)) return true;
     toast(!p ? "تعذّر التحقق من صلاحية الاعتماد" : "الاعتماد الرسمي لرئيس القسم المكلّف أو مدير النظام");
   } catch (e) { logErr("rqApprovalPolicy", e); toast("تعذّر التحقق من صلاحية الاعتماد"); }
   return false;
@@ -175,13 +177,17 @@ async function rqApprovalUi(r){
   try {
     const p = await rqApprovalPolicy(r);
     if (S.form?.id !== id || !(button?.isConnected)) return;
-    if (p?.can_approve === true) { button.disabled = false; return; }
+    if (rqMayDecide(p, r)) { button.disabled = false; return; }
     button.hidden = true;
     const select = $("#rq-st");
     if (r.status !== "معتمد" && select) [...select.options].find(x => x.value === "معتمد")?.remove();
     button.insertAdjacentHTML("beforebegin", `<span class="s rq-head-policy">${!p ? "تعذّر التحقق من صلاحية الاعتماد" : "الاعتماد الرسمي لرئيس القسم المكلّف أو مدير النظام"}</span>`);
   } catch (e) { logErr("rqApprovalPolicy", e); }
 }
+/* تعديل واحد على طلب: يحفظ الفرق وحده، ولا يمحو ما كتبه المنسق أو زميل بعد فتحه */
+async function rqPatch(r, data, status){
+  try { const row = await T.save("requests", r.id, r.data, data, status && status !== r.status ? { status } : {}, status ? { status:r.status } : {});
+    Object.assign(r, { data:row.data, status:row.status, updated_at:row.updated_at }); return row; } catch (e) { writeFail(e); return null; } }
 async function rqSave(quiet){
   const r = S.reqs.find(x => x.id === S.form?.id); if (!r) return;
   const { status, ...f } = rqRead(); const data = { ...r.data, ...f, acts:S.rqActs };

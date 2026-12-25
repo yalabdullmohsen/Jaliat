@@ -61,7 +61,20 @@ function from(t) {
   return api;
 }
 const scopeItems = (t, p) => D[t].filter(r => deptOk(r.dept) && (p == null || r.dept === p));
+/* v712: تقليد row_save وref_save كما في docs/migrations/2026-12-25_v712_safe_save_perms.sql */
+const jv = v => v === undefined || v === null || v === "" ? null : JSON.stringify(v);
+function merge3(cur, base, next){ const m = { ...cur }, conflicts = []; base ||= cur; for (const k of new Set([...Object.keys(base), ...Object.keys(next)])) { const b = jv(base[k]), n = jv(next[k]), c = jv(cur[k]); if (n === b || n === c) continue; if (c !== b) { conflicts.push({ f:k, base:base[k], now:cur[k], mine:next[k] }); continue; } if (k in next) m[k] = next[k]; else delete m[k]; } return { m, conflicts }; }
+const fkey = (r, x) => r === "mosques" ? x.id : r === "docs" ? x.no : r === "comms" ? x.name : [x.comm || "", x.phone || "", x.name || ""].join("|");
 const rpcs = {
+  row_save: a => { D.calls.push(["from", a.p_tbl, "update"]); const r = (D[a.p_tbl] || []).find(x => String(x.id) === a.p_id); if (!r) return { ok:false, gone:true, conflicts:[] }; if (me()?.role === "viewer") return err("لا تملك صلاحية تعديل هذا السجل");
+    const { m, conflicts } = merge3(r.data || {}, a.p_base, a.p_next || r.data || {}); for (const [k, v] of Object.entries(a.p_expect || {})) if (r[k] !== v && r[k] !== a.p_cols?.[k]) conflicts.push({ f:k, base:v, now:r[k], mine:a.p_cols?.[k] });
+    if (conflicts.length) return { ok:false, conflicts, row:{ ...r } }; Object.assign(r, a.p_cols || {}, { data:m, updated_at:now(), updated_by:uid }); return { ok:true, row:{ ...r } }; },
+  ref_save: a => { D.calls.push(["from", "refs", "update"]); const r = D.refs.find(x => x.id === a.p_ref), n = a.p_ref.replace(/^.*:/, ""); if (!r) return err("rls"); let L = [...r.data.list]; const conflicts = [], ids = {};
+    for (const o of a.p_ops) { const k = fkey(n, o.item || o.base), i = L.findIndex(x => fkey(n, x) === k);
+      if (o.op === "add") { if (i < 0) L.push(o.item); else if (JSON.stringify(L[i]) !== JSON.stringify(o.item)) conflicts.push({ f:k, why:"exists" }); }
+      else if (o.op === "del") { if (i >= 0) L.splice(i, 1); }
+      else if (i < 0) conflicts.push({ f:k, why:"gone" }); else { const x = merge3(L[i], o.base, o.next); if (x.conflicts.length) conflicts.push(...x.conflicts.map(c => ({ ...c, item:k }))); else L[i] = x.m; } }
+    if (conflicts.length) return { ok:false, conflicts, row:{ ...r } }; r.data = { list:L }; r.updated_by = uid; return { ok:true, row:{ ...r }, ids }; },
   staff_activity: () => D.profiles.filter(p => p.active && deptOk(p.dept)).map(p => ({ id: p.id, name: p.name, role: p.role, n: D.audit.filter(a => a.user_id === p.id).length, items: [], by: {} })),
   team_backup: () => deptOk("com_m") ? { at: now(), tables: { acts: D.acts || [], notes: D.notes } } : { at: now(), tables: { dept_items: scopeItems("dept_items"), notes: scopeItems("notes"), feature_requests: scopeItems("feature_requests") } },
   take_dept_backup: a => { if (!deptOk(a.p_dept) || !["admin", "editor"].includes(me().role)) return err("not allowed"); D.dept_backups.push({ id: D.dept_backups.length + 1, dept: a.p_dept, at: now(), data: { tables: { dept_items: scopeItems("dept_items", a.p_dept), notes: scopeItems("notes", a.p_dept) } } }); return null; },

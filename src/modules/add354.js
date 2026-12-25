@@ -39,6 +39,6 @@ async function ae354Ok(r, t){ if (!(await rqApprovalAllowed(r)) || !t.isConnecte
   closeDrawer(); render(); toast("✓ طُبّق على النشاط في النظام وأُبلغ المنسق"); }
 async function ae354No(r, t){ if (!t.dataset.sure) { t.dataset.sure = "1"; t.textContent = "اضغط مرة أخرى لتأكيد الرفض"; return; } t.disabled = true;
   const data = { ...r.data, reply:"نعتذر عن تنفيذ التعديل المطلوب على النشاط. للاستفسار راسلوا القسم من البوابة." };
-  const { error } = await sb.from("requests").update({ data, status:"مرفوض", updated_at:new Date().toISOString() }).eq("id", r.id); if (error) { t.disabled = false; return writeFail(error); }
-  Object.assign(r, { data, status:"مرفوض" }); closeDrawer(); render(); toast("رُفض الطلب وأُبلغ المنسق"); }
+  if (!(await rqPatch(r, data, "مرفوض"))) { t.disabled = false; return; }
+  closeDrawer(); render(); toast("رُفض الطلب وأُبلغ المنسق"); }
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-ae354]"); if (!t || t.disabled) return; const r = S.reqs.find(x => x.id === S.form?.id); if (r) return t.dataset.ae354 === "ok" ? ae354Ok(r, t) : ae354No(r, t); });

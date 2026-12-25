@@ -48,8 +48,8 @@ async function sb353No(r, t){ const card = t.closest(".sb353");
     const w = $("#sb353-why"); w?.focus(); return; }
   const why = ($("#sb353-why")?.value || "").trim(); if (!why) { $("#sb353-why")?.focus(); return toast("اكتب سبب الرفض"); } t.disabled = true;
   const data = { ...r.data, reject_reason:why, reply:`نعتذر عن اعتماد استبدال الخطيب المطلوب، والسبب: ${why.replace(/[.،\s]+$/, "")}. ويمكنكم تقديم طلب ببديل آخر.` };
-  const { error } = await sb.from("requests").update({ data, status:"مرفوض", updated_at:new Date().toISOString() }).eq("id", r.id); if (error) { t.disabled = false; return writeFail(error); }
-  Object.assign(r, { data, status:"مرفوض" }); closeDrawer(); render(); toast("رُفض الطلب وأُبلغ المنسق"); }
+  if (!(await rqPatch(r, data, "مرفوض"))) { t.disabled = false; return; }
+  closeDrawer(); render(); toast("رُفض الطلب وأُبلغ المنسق"); }
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-sb353]"); if (!t || t.disabled) return; const r = S.reqs.find(x => x.id === S.form?.id); if (r) return t.dataset.sb353 === "ok" ? sb353Ok(r, t) : sb353No(r, t); });
 
 /* ---- نسخ الكتاب من القائمة بلا فتح الطلب ---- */

@@ -432,10 +432,38 @@ const bootKept = () => { try { const a = JSON.parse(localStorage.getItem("jaliya
 const within = (p, ms) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error("انتهت المهلة")), ms); })]).finally(() => clearTimeout(t)); };
 const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: "jaliyat-auth", lock: authLock }, global: { fetch: authFetch } });
 const T = {
-  async put(tbl, id, data){ const { error } = id ? await sb.from(tbl).upsert({ id, data }) : await sb.from(tbl).insert({ data }); if (error) throw error; },
+  /* الحفظ يرسل ما كان الموظف يراه وما يريده، والخادم يطبّق الفرق وحده: تعديل زميله في حقل آخر يبقى، وفي الحقل نفسه يُعرض عليه */
+  async put(tbl, id, data){ if (!id) { const { error } = await sb.from(tbl).insert({ data }); if (error) throw error; return; } await T.save(tbl, id, T.base(tbl, id), data); },
+  base(tbl, id){ if (tbl === "refs") id = String(id).replace(/^.*:/, "");
+    const k = tbl + ":" + id, t = S.snap?.get(k) ?? SRV.get(k); return t !== undefined ? JSON.parse(t) : SRV_L[tbl] ? S[SRV_L[tbl]]?.find(x => x.id === id)?.data ?? null : null; },
+  async save(tbl, id, base, next, cols = {}, expect = {}){
+    const { data:r, error } = await sb.rpc("row_save", { p_tbl:tbl, p_id:String(id), p_base:base, p_next:next, p_cols:cols, p_expect:expect }); if (error) throw error;
+    return T.done(r, tbl, id); },
+  done(r, tbl, id){
+    const l = SRV_L[tbl];
+    if (r.row) { if (!l) putRow(tbl, r.row); else if (r.ok && S[l]) S[l] = S[l].map(x => x.id === r.row.id ? { ...x, ...r.row } : x); }
+    if (!r.ok) throw { code:"ENJ409", tbl, id, gone:!!r.gone, conflicts:r.conflicts || [], row:r.row };
+    srvSnap(tbl, id); return r.row; },
   async del(tbl, id){ const { error, count } = await sb.from(tbl).delete({ count: "exact" }).eq("id", id); if (error) throw error; if (count === 0) throw { code: "42501" }; },
-  async ref(r, list){ const { error } = await sb.from("refs").update({ data: { list } }).eq("id", jlRef(r)); if (error) throw error; },
+  /* القوائم: يُرسل ما أُضيف وما عُدّل وما حُذف، لا القائمة كلها. يعيد أرقام المساجد التي بدّلها الخادم لأن زميلًا سبق إليها */
+  async ref(r, list){
+    const ops = refOps(r, T.base("refs", jlRef(r))?.list || [], list); if (!ops.length) return {};
+    const { data:x, error } = await sb.rpc("ref_save", { p_ref:jlRef(r), p_ops:ops }); if (error) throw error;
+    T.done(x, "refs", jlRef(r)); return x.ids || {}; },
 };
+/* آخر ما وصل من الخادم لكل سجل (نصًا، فلا يتغير بتعديل الكائن)، وS.snap نسخته لحظة فتح النافذة */
+const SRV = new Map();
+const SRV_L = { requests:"reqs", permits:"permits", bookings:"bks" };   /* قوائم تُحمَّل بمصفوفات لا بخرائط */
+const srvSnap = (tbl, id) => { if (tbl === "refs") id = String(id).replace(/^.*:/, ""); const k = tbl + ":" + id; if (S.snap && SRV.has(k)) S.snap.set(k, SRV.get(k)); };
+const refKey = (r, x) => r === "mosques" ? x.id : r === "docs" ? x.no : r === "comms" ? x.name : [x.comm || "", x.phone || "", x.name || ""].join("|");
+function refOps(r, base, next){
+  const B = new Map(base.map(x => [refKey(r, x), x])), N = new Map(next.map(x => [refKey(r, x), x])), used = new Set(), ops = [];
+  next.forEach((x, i) => { const k = refKey(r, x), o = B.get(k);
+    if (o) { used.add(k); if (JSON.stringify(o) !== JSON.stringify(x)) ops.push({ op:"set", base:o, next:x }); return; }
+    const was = base[i], wk = was && refKey(r, was);   /* تغيّر المعرّف نفسه (رقم الموافقة أو هاتف المنسق) في موضعه */
+    if (was && base.length === next.length && !N.has(wk) && !used.has(wk)) { used.add(wk); ops.push({ op:"set", base:was, next:x }); } else ops.push({ op:"add", item:x }); });
+  base.forEach(x => { if (!used.has(refKey(r, x))) ops.push({ op:"del", base:x }); });
+  return ops; }
 const $ = s => document.querySelector(s);
 /* قاعدة عامة: أي كائن يُمرَّر خطأً للعرض (ككائن كتاب في منطقة الكتب المرتبطة/المضمّنة) يظهر عنوانه أو رقمه أو لا شيء، لا «[object Object]» */
 const esc = s => { let v = String(s ?? ""); if (v === "[object Object]" && s && typeof s === "object") v = String(s.subj ?? s.no ?? s.title ?? s.name ?? s.label ?? s.text ?? ""); return v.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); };
@@ -705,12 +733,12 @@ function vNotes0(){
 function openDrawer(title, body, foot){
   const d = $("#drawer"); if (!d.classList.contains("rd5-w")) d.classList.remove("rd5-on");
   d.innerHTML = `<div class="drawer-h"><h3>${esc(title)}</h3><button class="x" data-close aria-label="إغلاق">×</button></div><div class="drawer-b">${body}</div><div class="drawer-f">${foot || ""}</div>`;
-  d.hidden = false; $("#scrim").hidden = false;
+  d.hidden = false; $("#scrim").hidden = false; S.snap = new Map(SRV);
   const first = d.querySelector("input,select,textarea"); if (first && S.canWrite) first.focus();
   axDrawer();
 }
 function closeDrawer(){ const F = S.form; if (F?.kind === "mine" && F.dirty) { F.dirty = false; mineSave(false).then(() => { if (S.view === "mine") render(); }); }   /* الملاحظة الخاصة تُحفظ عند الإغلاق */
-  $("#drawer").hidden = true; $("#scrim").hidden = true; $("#drawer").innerHTML = ""; S.form = null;
+  $("#drawer").hidden = true; $("#scrim").hidden = true; $("#drawer").innerHTML = ""; S.form = null; S.snap = null;
   if (S.cmDirty) { S.cmDirty = false; setTimeout(render, 0); } }
 const dis = () => S.canWrite ? "" : " disabled";
 const fld = (id, label, input, hint) => `<div class="fld"><label for="${id}">${label}</label>${input}${hint ? `<span class="hint" id="${id}-h">${hint}</span>` : ""}</div>`;
@@ -784,7 +812,7 @@ async function saveAct0(){
     const ex = S.mosques.find(m => nkey(m.name) === nkey(name) && nkey(m.area) === nkey(area));
     if (ex) v.mosque = ex.id; else {
       const nid = "m" + String(Math.max(0, ...S.mosques.map(m => +m.id.slice(1) || 0)) + 1).padStart(3,"0");
-      const list = [...S.mosques, {id:nid, name, area, gov:v.gov}]; v.mosque = nid; ops.push(() => T.ref("mosques", list));
+      const list = [...S.mosques, {id:nid, name, area, gov:v.gov}]; v.mosque = nid; ops.push(async () => { v.mosque = body.mosque = (await T.ref("mosques", list))[nid] || nid; });
     }
   }
   if (v.doc && !docBy[v.doc] && v.start && v.end) { const list = [...S.docs, {no:v.doc, date:v.start, subj:`موافقة ${v.type}، ${v.comm}`, comm:v.comm, start:v.start, end:v.end, notes:""}]; ops.push(() => T.ref("docs", list)); }
@@ -799,7 +827,8 @@ async function saveAct0(){
 }
 function writeFail0(err){
   console.error(err);
-  if (err?.code === "42501") toast("لا تملك صلاحية هذه العملية، اطلبها من مدير النظام");
+  if (err?.code === "ENJ409") return saveConflict(err);
+  if (err?.code === "42501") toast(/[\u0600-\u06FF]/.test(err.message || "") && err.message.length < 160 ? err.message : "لا تملك صلاحية هذه العملية، اطلبها من مدير النظام");
   else if (err?.code === "23503" && /[\u0600-\u06FF]/.test(err.message || "")) toast(err.message);   /* الخادم يذكر ما يعتمد على السجل */
   else if (/fetch|network/i.test(err?.message || "")) toast("لا يوجد اتصال بالإنترنت، حاول مرة أخرى");
   else toast("تعذّر الحفظ، حاول مرة أخرى");
@@ -838,14 +867,15 @@ function listForm0(kind, key){
   }[kind];
   if (!conf) return logErr("listForm", new Error("نوع غير معروف: " + kind));
   const L = S[conf.ref]; const i = key === undefined ? -1 : conf.find(L); const it = i >= 0 ? L[i] : {};
-  S.form = {kind:"list", conf, i}; const keep = S.canWrite; if (conf.admin && !S.admin) S.canWrite = false;
+  S.form = {kind:"list", conf, i, key:i >= 0 ? refKey(conf.ref, it) : null}; const keep = S.canWrite; if (conf.admin && !S.admin) S.canWrite = false;
   openDrawer((i >= 0 ? "تعديل " : "إضافة ") + conf.title, conf.fields.map(([k, l, t]) =>
     fld("l-" + k, l, Array.isArray(t) ? `<select class="f" id="l-${k}"${dis()}>${opts(t, it[k], "اختر")}</select>` : t === "date" ? `<input type="date" class="f" id="l-${k}" value="${esc(it[k]||"")}"${dis()}>` : inp("l-" + k, it[k]))).join("")
     + (kind === "mos" && i >= 0 ? `<div class="hint">الأنشطة في هذا المسجد: ${S.E.filter(e => e.mosque === it.id).length}</div>` : ""), footSave(i >= 0 && kind !== "mos"));
   S.canWrite = keep;
 }
 async function saveList0(){
-  const {conf, i} = S.form; const L = [...S[conf.ref]];
+  const {conf, key} = S.form; const L = [...S[conf.ref]], i = key == null ? -1 : L.findIndex(x => refKey(conf.ref, x) === key);   /* القائمة قد يتغيّر ترتيبها والنافذة مفتوحة */
+  if (key != null && i < 0) return toast("حذفه زميلك قبل حفظك");
   const it = i >= 0 ? {...L[i]} : {}; for (const [k] of conf.fields) it[k] = ($("#l-" + k).value || "").trim();
   if (conf.ref === "mosques" && i < 0) it.id = "m" + String(Math.max(0, ...L.map(m => +m.id.slice(1) || 0)) + 1).padStart(3,"0");
   if (!it[conf.fields[0][0]]) { toast("اكتب " + conf.fields[0][1]); return; }
@@ -890,7 +920,7 @@ async function doDelete0(){
     else if (F.kind === "kh") await T.del("khatibs", F.id);
     else if (F.kind === "note") await T.del("notes", F.id);
     else if (F.kind === "user") { await callUsers({ action:"delete", id:F.id }); }
-    else if (F.kind === "list") { const L = [...S[F.conf.ref]]; L.splice(F.i, 1); await T.ref(F.conf.ref, L); }
+    else if (F.kind === "list") await T.ref(F.conf.ref, S[F.conf.ref].filter(x => refKey(F.conf.ref, x) !== F.key));
     closeDrawer(); toast("حُذف");
   } catch (e) { if (S.form?.kind === "user") toast(e.message); else writeFail(e); }
 }
@@ -1042,6 +1072,7 @@ document.addEventListener("click", ev => {
 let dirty = false;
 function schedule(){ if (dirty) return; dirty = true; requestAnimationFrame(() => { dirty = false; derive(); if (!$("#app").hidden && !(S.form && !$("#drawer").hidden && document.activeElement && $("#drawer").contains(document.activeElement))) render(); }); }
 function putRow0(tbl, row){
+  SRV.set(tbl + ":" + row.id, JSON.stringify(row.data));
   if (tbl === "refs") { S[row.id] = row.data?.list || []; S.got.add(row.id); return; }
   S[tbl].set(row.id, row.data); S.meta.set(tbl + ":" + row.id, { by: row.updated_by, at: row.updated_at, dept: row.dept });
 }
@@ -1050,7 +1081,7 @@ function live(){
   if (channel) sb.removeChannel(channel);
   channel = sb.channel("all");
   for (const t of ["acts","khatibs","notes","refs"]) channel.on("postgres_changes", { event:"*", schema:"public", table:t }, p => {
-    if (p.eventType === "DELETE") { if (t !== "refs") { S[t].delete(p.old.id); } }
+    if (p.eventType === "DELETE") { if (t !== "refs") { S[t].delete(p.old.id); SRV.delete(t + ":" + p.old.id); } }
     else putRow(t, p.new);
     schedule(); loadAuditSoon();
   });

@@ -55,7 +55,7 @@ async function saveAct(){ if (S.form?.type !== NADWA) return saveActRow();
   if (bkClash(hall, v.start, v.tf, v.tt, bid).length) return toast(`${hallName(hall)} محجوزة في هذا الوقت`);
   const row = { hall, day:v.start, t_from:v.tf, t_to:v.tt, status:v.status === "ملغى" ? "ملغى" : "مؤكد", data:{ title:v.title || "ندوة", comm:v.comm, coord:"", phone:"", count:"", src:"act", lect:v.lect || "" } };
   try { let id = bid;
-    if (bid && S.bks.some(b => b.id === bid)) { const { error } = await sb.from("bookings").update({ ...row, updated_at:new Date().toISOString() }).eq("id", bid); if (error) throw error; const o = S.bks.find(b => b.id === bid); if (o) Object.assign(o, row); }
+    if (bid && S.bks.some(b => b.id === bid)) { const { data:bd, ...bc } = row; await T.save("bookings", bid, null, { ...S.bks.find(b => b.id === bid).data, ...bd }, bc); }
     else { const { data, error } = await sb.from("bookings").insert(row).select().single(); if (error) throw error; id = data.id; S.bks.push(data); }
     S.form.bk = id;
   } catch (e) { return bkErr(e); }

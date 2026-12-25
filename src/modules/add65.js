@@ -106,10 +106,9 @@ if (typeof GUIDES === "object" && GUIDES.permits && typeof TOURS === "object") {
 
 /* v90 — تعديل التصريح على الصورة نفسها: اضغط أي معلومة في التصريح وعدّلها، تنحفظ تلقائيًا وتتحدث البيانات والقائمة (منطقه داخل permitView أعلاه) */
 const pfSt = (t, bad) => { const e = $("#pf-st"); if (!e) return; e.className = "pf-st" + (bad ? " bad" : ""); e.innerHTML = `<b>${t}</b>`; };
-async function pfSave(id, patch, until){ const p = S.permits.find(x => x.id === id); if (!p) return; const upd = { data:{ ...(p.data || {}), ...patch } }; if (until) upd.until = until;
-  pfSt("جاري الحفظ…"); const { data:row, error } = await sb.from("permits").update(upd).eq("id", id).select().single();
-  if (error) { pfSt("تعذّر الحفظ", true); return writeFail(error); }
-  S.permits = S.permits.map(x => x.id === id ? row : x); PPDF.delete(id); pfSt("تم الحفظ ✓"); render(); setTimeout(() => permitPdf(id).catch(() => {}), 500); return row; }
+async function pfSave(id, patch, until){ const p = S.permits.find(x => x.id === id); if (!p) return; const next = { ...(p.data || {}), ...patch };
+  pfSt("جاري الحفظ…"); let row; try { row = await T.save("permits", id, p.data || {}, next, until ? { until } : {}); } catch (e) { pfSt("تعذّر الحفظ", true); return writeFail(e); }
+  PPDF.delete(id); pfSt("تم الحفظ ✓"); render(); setTimeout(() => permitPdf(id).catch(() => {}), 500); return row; }
 const PFT = {};
 document.addEventListener("input", ev => { const n = ev.target.closest?.("#permit-paper [data-pf]"); if (!n || S.form?.kind !== "permitv") return; const k = n.dataset.pf, id = S.form.id, v = n.textContent.replace(/\s+/g, " ").trim();
   document.querySelectorAll(`#permit-paper [data-pf="${k}"]`).forEach(x => { if (x !== n) x.textContent = v; });

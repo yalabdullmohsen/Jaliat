@@ -109,8 +109,8 @@ async function rqAck(via){
   /* v371: يصل المنسق في «طلباتي» ردّ القسم «تم استلام طلبكم، وجاري عمل اللازم» (ما لم يُكتب ردّ قبله) */
   /* v401: من يستلم الطلب يصير مسؤوله (والخادم يثبّته) */
   const data = { ...r.data, ack, ...(r.data?.owner?.id ? {} : { owner:{ id:ack.by, by:ack.by, at:ack.at } }), ...(r.data?.reply ? {} : { reply:"تم استلام طلبكم، وجاري عمل اللازم." }) }; const st = r.status === "جديد" ? "قيد المراجعة" : r.status;
-  const { error } = await sb.from("requests").update({ data, status:st }).eq("id", r.id); if (error) return writeFail(error);
-  Object.assign(r, { data, status:st }); toast(`أُكّد استلام الطلب ${rqNo(r)}، المسؤول: ${pname(data.owner.id)}`); reqForm(r.id);
+  if (!(await rqPatch(r, data, st))) return;
+  toast(`أُكّد استلام الطلب ${rqNo(r)}، المسؤول: ${pname(data.owner.id)}`); reqForm(r.id);
 }
 reqFormHook(async function(id){ const r = S.reqs.find(x => x.id === id); if (!r || S.form?.id !== id) return;
   const ack = r.data?.ack; const h = $(".drawer-h h3"); if (h) h.textContent = `طلب منسق ${rqNo(r)}`;

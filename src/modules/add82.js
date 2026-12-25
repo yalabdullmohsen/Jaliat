@@ -24,8 +24,7 @@ async function dpBoot(){
 const _tput82 = T.put, _tdel82 = T.del;
 T.put = async function(tbl, id, data){
   if (tbl !== "notes" || !dpOnly()) return _tput82.call(T, tbl, id, data);
-  const row = id ? { id, data, dept:dpMe() } : { data, dept:dpMe() };
-  const { error } = id ? await sb.from("notes").upsert(row) : await sb.from("notes").insert(row); if (error) throw error;
+  if (id) await _tput82.call(T, tbl, id, data); else { const { error } = await sb.from("notes").insert({ data, dept:dpMe() }); if (error) throw error; }
   await dpLoadNotes();
 };
 T.del = async function(tbl, id){ await _tdel82.call(T, tbl, id); if (tbl === "notes" && dpOnly()) await dpLoadNotes(); };

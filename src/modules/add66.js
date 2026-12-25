@@ -71,11 +71,11 @@ const autoLinkRun = (() => { let busy = false; const tried = new Set();
     if (!W.acts.length && !W.docs.length && !W.permits.length && !W.rolls.length) return; busy = true; const done = []; let lerr = null;   /* البند نفسه لا يُحاوَل مرتين في الجلسة: ما رُفض يبقى لمراجعة الموظف */
     try { if (!(await jobLease("auto_link", 120))) return; W.acts.forEach(x => tried.add("a" + x.id)); W.docs.forEach(x => tried.add("d" + x.no)); W.permits.forEach(x => tried.add("p" + x.p.id)); W.rolls.forEach(x => tried.add("r" + x.id + x.to));
       try {
-        for (const a of W.acts) { const { data:r } = await sb.from("acts").select("data").eq("id", a.id).maybeSingle(); if (!r || r.data?.comm) continue; const { error } = await sb.from("acts").update({ data:{ ...r.data, comm:a.comm } }).eq("id", a.id); if (!error) done.push("نشاط " + a.id); }
+        for (const a of W.acts) { const { data:r } = await sb.from("acts").select("data").eq("id", a.id).maybeSingle(); if (!r || r.data?.comm) continue; await T.save("acts", a.id, r.data, { ...r.data, comm:a.comm }); done.push("نشاط " + a.id); }
         if (W.docs.length) { const by = new Map(W.docs.map(d => [d.no, d.comm])); await T.ref("docs", S.docs.map(d => !d.comm && by.has(d.no) ? { ...d, comm:by.get(d.no) } : d)); done.push("موافقات"); }
         for (const { p, act } of W.permits) { const { error } = await sb.from("permits").update({ act_id:act }).eq("id", p.id); if (!error) { p.act_id = act; done.push("تصريح " + p.no); } }
         for (const x of W.rolls) { const { data:r } = await sb.from("acts").select("data").eq("id", x.id).maybeSingle(); if (!r || r.data?.doc !== x.from) continue; const end = r.data.end && r.data.end <= docBy[x.from].end ? "" : r.data.end || "", start = r.data.start && r.data.start < docBy[x.to].start ? "" : r.data.start || "";
-          const { error } = await sb.from("acts").update({ data:{ ...r.data, doc:x.to, doc_prev:x.from, start, end } }).eq("id", x.id).eq("data->>doc", x.from); if (!error) done.push("تجديد " + x.id); }
+          await T.save("acts", x.id, r.data, { ...r.data, doc:x.to, doc_prev:x.from, start, end }); done.push("تجديد " + x.id); }
       } catch (e) { lerr = e; logErr("auto_link", e); } finally { jobDone("auto_link", done.length, lerr); } } finally { busy = false; }
     if (done.length) { try { toast(`ربط تلقائي: ${arCount(done.length, "عنصر")}`); } catch (_) { /* لا يُسجَّل فشل الإبلاغ نفسه حتى لا يتكرر */ } } };
 })();

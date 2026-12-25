@@ -8,8 +8,8 @@ async function rqDoneQuick(id, el){ const r = S.reqs.find(x => x.id === id); if 
   const data = { ...r.data, done:{ at:now, by:S.me.id }, ack:r.data?.ack || { at:now, by:S.me.id, via:"done" } };
   if (!String(data.reply || "").trim()) data.reply = wait ? "تم اتخاذ اللازم ورُفع طلبكم للموافقة، وسيصلكم إشعار عند صدورها." : "تم عمل اللازم لطلبكم، بارك الله فيكم.";
   const status = wait ? "بانتظار الموافقة" : "مكتمل";
-  const { error } = await sb.from("requests").update({ data, status, updated_at:now }).eq("id", id); if (error) { el.removeAttribute("aria-disabled"); return writeFail(error); }
-  Object.assign(r, { data, status }); toast(wait ? "✓ وصل المنسق: جارٍ اتخاذ اللازم، بانتظار الموافقة" : "✓ أُغلق الطلب وأُبلغ المنسق"); if ($("#drawer").hidden) render(); }
+  if (!(await rqPatch(r, data, status))) return el.removeAttribute("aria-disabled");
+  toast(wait ? "✓ وصل المنسق: جارٍ اتخاذ اللازم، بانتظار الموافقة" : "✓ أُغلق الطلب وأُبلغ المنسق"); if ($("#drawer").hidden) render(); }
 const rqDqHit = ev => { const t = ev.target.closest && ev.target.closest("[data-rqdq]"); if (!t) return; ev.preventDefault(); ev.stopPropagation();
   if (t.getAttribute("aria-disabled")) return;
   if (!t.dataset.armed) { t.dataset.armed = "1"; t.textContent = "اضغط مرة ثانية للتأكيد"; t.classList.add("arm"); setTimeout(() => { if (t.isConnected && !t.getAttribute("aria-disabled")) { delete t.dataset.armed; t.textContent = "✓ تم عمل اللازم"; t.classList.remove("arm"); } }, 4000); return; }

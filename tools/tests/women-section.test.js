@@ -41,7 +41,7 @@ test("الواجهة: القسم النسائي بصفحات الجاليات ا
   const a81 = rd("src/modules/add81.js"), w = rd("src/modules/add199.js");
   assert.match(a81, /const JL_SECS = \["com_m", "daw_w", "com_w"\];/);
   assert.match(a81, /if \(!prof \|\| !prof\.active \|\| dpJL\(d\)/);
-  assert.match(rd("src/base/index.html"), /\.eq\("id", jlRef\(r\)\)/);
+  assert.match(rd("src/base/index.html"), /p_ref:jlRef\(r\)/);
   assert.match(w, /sb\.rpc\("set_view_dept", \{ p: code \}\)/);
   assert.match(w, /S\.me\.dept === "all" \|\| S\.me\.dept === "ctl_com"/);
   assert.match(rd("src/modules/add82.js"), /want = dpOnly\(\) \? dpMe\(\) : jlSec\(\);/);

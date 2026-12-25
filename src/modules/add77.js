@@ -15,7 +15,7 @@ const permitActSweep = (() => { let busy = false; const failed = new Set();
   async function linkOne(p){ const d = p.data || {}, names = lectsOf(d.sheikh), mp = mosParts(d.mosque), days = (d.days || []).length ? d.days : weekdayOf(d.date), id = "ap" + String(p.id).replace(/-/g, "").slice(0, 12);
     let m = mosFind(mp.name), act = S.acts.has(id) ? id : existing(p, names, m, days)?.id;
     if (!act) {
-      if (!m && mp.name) { const nid = "m" + String(Math.max(0, ...S.mosques.map(x => +x.id.slice(1) || 0)) + 1).padStart(3, "0"); m = { id:nid, name:mp.name, area:mp.area, gov:mp.gov }; const list = [...S.mosques, m]; await T.ref("mosques", list); S.mosques = list; }
+      if (!m && mp.name) { const nid = "m" + String(Math.max(0, ...S.mosques.map(x => +x.id.slice(1) || 0)) + 1).padStart(3, "0"); m = { id:nid, name:mp.name, area:mp.area, gov:mp.gov }; const list = [...S.mosques, m]; const ids = await T.ref("mosques", list); if (ids[nid]) m = S.mosques.find(x => x.id === ids[nid]) || m; }
       const doc = (JSON.stringify(d).match(/\b2[5-9]\d{2}-\d{4}\b/) || [""])[0], rep = d.rep && !["weekly", "once"].includes(d.rep) ? d.rep : "", time = clean(d.prayer || (d.time_mode === "none" ? "" : d.time));
       const body = { n:Math.max(0, ...[...S.acts.values()].map(a => a.n || 0)) + 1, type:typeOf(d.topic), comm:docBy[doc]?.comm || commOf(names), mosque:m?.id || "", gov:m?.gov || mp.gov, days, daily:false, time, lect:names.join(" / "),
         title:/^(درس|دروس|درس ديني|دروس دينية|درس شهري)$/.test(clean(d.topic)) ? typeOf(d.topic) : clean(d.topic), start:d.date || "", end:p.until || "", status:"مجدول", doc, notes:`أُضيف تلقائيًا من التصريح ${p.no}`, ...(rep ? { rep } : {}), ...(d.lang ? { lang:d.lang } : {}) };

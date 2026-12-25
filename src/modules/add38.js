@@ -52,12 +52,12 @@ async function rhXls0(){ if (!rhGuard() || !(await finExportGuard("reward_histor
 async function rhApprove0(){ if(!aprHeadCurrent())return toast("الاعتماد النهائي لرئيس القسم المعيّن أو مدير النظام فقط."); const scope=aprScope(),[y,m]=srMonth(),ym=ymOf(y,m); if (!RH.loaded) await rhLoad(); if (!rhGuard()) return; const sheet = srSheet().filter(p => p.pid);
   if (!sheet.length) return toast("لا توجد خطب مسجّلة بأرقام مدنية لهذا الشهر");
   const miss = sheet.filter(p => !RH.kb.get(String(p.pid))?.iban);
-  if (miss.length && !(await uiConfirm(`${arCount(miss.length, "خطيب")} بلا آيبان مسجّل (${miss.slice(0, 4).map(p => p.name).join("، ")}${miss.length > 4 ? "…" : ""}).`, { title:"اعتماد الباقي الآن؟", ok:"اعتماد الباقي", tone:"warn" }))) return;
-  const rows = sheet.filter(p => RH.kb.get(String(p.pid))?.iban).map(p => { const k = RH.kb.get(String(p.pid)); return { month:ym, cid:String(p.pid), name:k.name || p.name, bank:k.bank, iban:k.iban, count:p.n, amount:p.sum, source:"system" }; });
+  if (miss.length) return toast(`لا يُعتمد الكشف قبل إكمال الآيبان: ${miss.slice(0, 4).map(p => p.name).join("، ")}${miss.length > 4 ? " وغيرهم" : ""}`);   /* الخادم يعتمد الكشف كاملًا أو لا يعتمده */
+  const rows = sheet.map(p => { const k = RH.kb.get(String(p.pid)); return { month:ym, cid:String(p.pid), name:k.name || p.name, bank:k.bank, iban:k.iban, count:p.n, amount:p.sum, source:"system" }; });
   /* DATA-07: الاعتماد في الخادم (reward_approve): يتحقق من الآيبان مقابل سجل البنك، ويسجّل من اعتمد ومتى والنسخة، ويقفل الشهر، ويطابق مع الخطب */
   if(scope!==aprScope()||ym!==ymOf(...srMonth())||!aprHeadCurrent())return;
   if(!rows.length)return toast("لا يوجد مستحق مؤهل في الكشف.");
-  const { data:res, error } = await sb.rpc("reward_approve", { p_month:ym, p_rows:rows.map(({ month, source, bank, iban, ...x }) => x) }); if(error)return toast(error.code==="42501"?"الاعتماد النهائي لرئيس القسم المعيّن أو مدير النظام فقط.":"تعذّر اعتماد الكشف.");
+  const { data:res, error } = await sb.rpc("reward_approve", { p_month:ym, p_rows:rows.map(({ month, source, bank, iban, ...x }) => x) }); if(error)return toast(error.code==="42501"?"الاعتماد النهائي لرئيس القسم المعيّن أو مدير النظام فقط.":/[\u0600-\u06FF]/.test(error.message||"")?error.message.slice(0,220):"تعذّر اعتماد الكشف.");
   if(!res || !(Number(res.rows)>0))return toast("لم يؤكد الخادم إقفال الكشف.");
   if(scope!==aprScope())return;
   await rhLoad(); if(scope!==aprScope())return; RH.m = ym; SR.tab = "hist"; render();

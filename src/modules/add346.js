@@ -32,8 +32,8 @@ function sent346Renew(){ const L = sent346();
       c.act + (S.canWrite ? `<button type="button" class="btn" data-sent346back="${esc(k)}">إرجاع</button>` : "")); })); }
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-sent346back]"); if (!t) return; ev.preventDefault();
   if (!t.dataset.armed) { t.dataset.armed = "1"; t.textContent = "اضغط مرة ثانية"; setTimeout(() => { if (t.isConnected && !t.disabled) { delete t.dataset.armed; t.textContent = "إرجاع"; } }, 4000); return; }
-  t.disabled = true; const key = t.dataset.sent346back, marks = { ...RRM.marks }; delete marks[key];
-  try { await T.put("notes", RRM_ID, { title:"سجل داخلي: تم طلب التجديد (للموظفين فقط)", status:"مغلقة", sys:true, marks }); RRM.marks = marks; S.notes.delete(RRM_ID); await sent346Coord(key, false); }
+  t.disabled = true; const key = t.dataset.sent346back;
+  try { await rrmPut(m => { delete m[key]; }); await sent346Coord(key, false); }
   catch (e) { t.disabled = false; return writeFail(e); }
   toast("أُرجعت إلى «طلبات البوابة»"); if (typeof pinLoad === "function") await pinLoad(); render(); });
 

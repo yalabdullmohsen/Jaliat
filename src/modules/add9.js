@@ -264,6 +264,7 @@ function vRewards0(){
   const before = FR.at(-1) < SERM_SINCE;   /* قبل بدء العمل بالنظام: للاطلاع، ولا يُطلب من الموظف شيء */
   const warn = (before ? `<div class="check"><b>التسجيل والمكافآت بالنظام من ${fmt(SERM_SINCE)}</b><span>هذا الشهر للاطلاع فقط، ولا يُطلب تسجيل خطبه.</span></div>` : "")
     + srIssues(y, m).map(x => `<div class="check warn"><b>${esc(x.t)}</b><span>${esc(x.d)}</span></div>`).join("");
+  if (SR.tab === "review") return head;   /* add452 يرسم المراجعة */
   if (SR.tab === "sheet") { const miss = before ? [] : srMissing(sheet);
     return head + kpis + warn + proposals + srSheetHTML(sheet, y, m, sum, cnt) + (miss.length ? `<div class="panel sr-miss"><div class="sr-h"><b>لم يسلّموا تقرير الشهر (${miss.length})</b><span class="s">خطباء مسجّلون ليس لهم أي خطبة في هذا الشهر</span></div><div class="table-wrap"><table class="stbl"><thead><tr><th>م</th><th>الخطيب</th><th>المسجد</th><th>الهاتف</th></tr></thead><tbody>${miss.map((k, i) => `<tr><td class="n">${i + 1}</td><td class="nm">${esc(k.pri || "—")}</td><td class="s2">${esc(k.mosque || "")}</td><td class="num">${esc(k.pph || "")}</td></tr>`).join("")}</tbody></table></div></div>` : ""); }
   return head + kpis + warn + proposals + `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input id="srq" class="f" placeholder="ابحث بالمسجد أو الخطيب…" value="${esc(SR.q)}"></div>
@@ -276,12 +277,13 @@ function vRewards0(){
     return `<tr><td class="n">${i + 1}</td><td class="nm">${esc(k.mosque)}<span class="s">${esc([k.area, k.gov].filter(Boolean).join(" · "))}</span></td><td>${esc(k.pri || "—")}</td><td>${esc(k.bak || "—")}</td>${cells}<td class="c num"><b>${n}</b>${!SR.amtHidden && n ? `<span class="s">${kd(n * SR_KWD)}</span>` : ""}</td></tr>`; }).join("")}
   </tbody></table></div></div>`;
 }
-async function srSet(key, who, other){
+async function srSet(key, who, other, note = ""){
   const [fri, kh] = key.split("|"); const k = S.khatibs.get(kh) || {};
   if (!who) { const r = SR.rows.get(key); if (!r) return; return scClearOne(key,r); }
   const per = who === "other" ? { name:other?.name || "", pid:other?.pid || "" } : srPerson(k, who);
-  const row = { fri, kh_id:kh, who, name:per.name, pid:per.pid, amount:who === "none" ? 0 : SR_KWD, note:"", src:null }; /* تعديل يدوي: لم تعد تعبئة تلقائية */
+  const row = { fri, kh_id:kh, who, name:per.name, pid:per.pid, amount:who === "none" ? 0 : SR_KWD, note, src:null }; /* تعديل يدوي: لم تعد تعبئة تلقائية */
   const { data, error } = await sb.from("sermons").upsert(row, { onConflict:"fri,kh_id" }).select().single();
+  if (error?.hint === "enjaz_need_reason") return srAskWhy(key, who, other);
   if (error) return writeFail(error);
   SR.rows.set(key, data || row); render();
 }

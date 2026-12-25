@@ -1,0 +1,47 @@
+// v712: مراجعة خطب الشهر دفعة واحدة، ونافذة تعارض الحفظ بين موظفين. متصفح حقيقي وبيانات وهمية، وصور للفحص بالعين.
+const assert = require("node:assert/strict"), path = require("node:path"), http = require("node:http"), fs = require("node:fs");
+const { chromium } = require(process.env.PW || "/opt/npm-tools/node_modules/playwright");
+const ROOT = path.join(__dirname, "..", ".."), OUT = process.argv[2] || "/tmp/rv-shots"; fs.mkdirSync(OUT, { recursive:true });
+const TYPES = { ".html":"text/html", ".js":"text/javascript", ".css":"text/css", ".json":"application/json", ".svg":"image/svg+xml", ".woff2":"font/woff2", ".webmanifest":"application/json" };
+(async () => {
+  const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]).replace(/^\/+/, "") || "index.html"); if (!f.startsWith(ROOT)) return r.writeHead(403).end();
+    fs.readFile(f, (e, b) => { if (e) return r.writeHead(404).end(); r.writeHead(200, { "Content-Type":TYPES[path.extname(f)] || "application/octet-stream" }); r.end(/index\.html$/.test(f) ? String(b).replace(/ integrity="[^"]*"/g, "") : b); }); }).listen(0);
+  await new Promise(r => srv.on("listening", r)); const base = `http://127.0.0.1:${srv.address().port}`, b = await chromium.launch(), errs = [];
+  for (const [w, h] of [[1440, 900], [820, 1180], [390, 844]]) {
+    const ctx = await b.newContext({ bypassCSP:true, viewport:{ width:w, height:h }, serviceWorkers:"block", locale:"ar", timezoneId:"Asia/Kuwait" });
+    await ctx.route(u => !u.href.startsWith(base), rt => /\.css(\?|$)|fonts\.googleapis/.test(rt.request().url()) ? rt.fulfill({ status:200, contentType:"text/css", body:"" }) : rt.fulfill({ status:200, contentType:"text/javascript", body:"" }));
+    await ctx.route("**/vendor/supabase-js@2.45.4/supabase.js", rt => rt.fulfill({ status:200, contentType:"text/javascript", body:"" }));
+    await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); sessionStorage.setItem("sri-retry", "1"); });
+    await ctx.addInitScript({ path:path.join(__dirname, "seed.js") }); await ctx.addInitScript({ path:path.join(__dirname, "fake.js") });
+    await ctx.addInitScript(() => { const iso = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+      const D = window.__DB; D.acts = [...(D.acts || []), { id:"cx1", dept:"com_m", data:{ type:"درس", title:"درس التجربة", comm:"الهندية", lect:"محاضر تجريبي", days:[1], time:"19:00", start:iso(-3), end:iso(60), status:"مجدول", notes:"" } }];
+      const F = ["2027-01-01", "2027-01-08"], R = [];
+      for (let i = 0; i < 14; i++) for (const f of F) { const st = i === 2 ? "norec" : i === 5 ? "look" : "ready";
+        R.push({ fri:f, kh_id:"kx" + i, mosque:"مسجد التجربة " + (i + 1), comm:"الجالية " + (i % 4 + 1), plan:i === 7 ? "other" : "pri", plan_name:"خطيب " + (i + 1), plan_pid:"", plan_src:"الأساسي", who:st === "norec" ? "pri" : i === 5 ? "bak" : i === 7 ? "other" : "pri",
+          name:"خطيب تجريبي " + (i + 1), rec_n:st === "norec" ? 0 : 1, rec_id:st === "norec" ? null : "r" + i, secs:900, state:st, why:st === "look" ? ["مدة التسجيل أقل من 10 دقائق"] : st === "norec" ? ["لا تسجيل صوتي لهذه الجمعة"] : [], saved:null }); }
+      D.rpcFns = Object.assign(D.rpcFns || {}, { reward_review:a => ({ month:a.p_month, live:true, locked:false, rows:JSON.parse(JSON.stringify(R)) }),
+        reward_mark_batch:a => { const left = []; let n = 0; for (const x of a.p_items) { const r = R.find(z => z.fri === x.fri && z.kh_id === x.kh_id); if (x.kh_id === "kx0" && x.fri === F[0]) { left.push({ fri:x.fri, kh_id:x.kh_id, why:"عدّلها زميلك بعد عرضها" }); continue; }
+          if (!r.rec_id && x.who !== "none" && !x.why) { left.push({ fri:x.fri, kh_id:x.kh_id, why:"لا تسجيل يثبتها: اكتب السبب" }); continue; } r.saved = { who:x.who, name:r.name, note:x.why ? "بلا تسجيل: " + x.why : "", at:"t", done:true }; n++; } return { saved:n, left }; } }); });
+    const p = await ctx.newPage(); let cur = "boot"; p.on("pageerror", e => errs.push(`${w}/${cur}: ${e.message}`));
+    await p.goto(`${base}/index.html`); await p.waitForFunction(() => typeof TITLES === "object" && typeof go === "function" && !document.querySelector("#app").hidden, null, { timeout:15000 }); await p.waitForTimeout(1200);
+    await p.evaluate(() => { document.getElementById("tg")?.remove(); SR.y = 2027; SR.m = 0; SR.tab = "review"; go("rewards"); });
+    cur = "review"; await p.waitForSelector(".rv-t", { timeout:8000 }); await p.waitForTimeout(300);
+    assert.equal(await p.locator("[data-rvsel]:checked").count(), 0, "لا شيء محدّد من عندنا"); assert.ok(await p.locator("[data-rvgo]").isDisabled());
+    await p.locator("[data-rvall]").first().check(); await p.waitForTimeout(150); assert.ok(!(await p.locator("[data-rvgo]").isDisabled())); await p.screenshot({ path:`${OUT}/ready-${w}.png` });
+    await p.locator("[data-rvgo]").click(); await p.waitForFunction(() => RV.left.size === 1 && !RV.busy); await p.waitForTimeout(300);
+    assert.match(await p.locator(".rv-t").innerText(), /عدّلها زميلك/); assert.equal(await p.locator(".rv-t tbody tr").count(), 1);
+    await p.locator('[data-rvf="norec"]').click(); await p.locator("[data-rvwho]").first().selectOption("pri"); await p.waitForTimeout(120); await p.locator("[data-rvgo]").click(); await p.waitForTimeout(200);
+    assert.equal(await p.locator('[data-rvf="done"] b').innerText(), "21".replace("21", String(24 - 1)), "بلا سبب لا يُرسل شيء");
+    await p.locator("[data-rvwhy]").first().fill("شهد المنسق"); await p.screenshot({ path:`${OUT}/norec-${w}.png` }); await p.locator("[data-rvgo]").click(); await p.waitForTimeout(500);
+    await p.locator('[data-rvf="done"]').click(); await p.waitForTimeout(150); assert.match(await p.locator(".rv-t").innerText(), /شهد المنسق/);
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي " + w);
+    // تعارض الحفظ: زميل غيّر الحقل نفسه والحقل الآخر بعد فتح النافذة
+    cur = "conflict"; const id = "cx1"; await p.evaluate(i => { go("acts"); actForm(i); }, id); await p.waitForSelector("#drawer [data-save]");
+    const f = await p.evaluate(id => { const D = window.__DB, r = D.acts.find(x => x.id === id); r.data = { ...r.data, notes:"كتبه الزميل", x_other:"تعديل آخر" }; const el = document.querySelector('#drawer [name="notes"],#drawer #f-notes,#drawer [data-f="notes"]'); if (!el) return [...document.querySelectorAll("#drawer input,#drawer textarea")].map(e => e.id || e.name).join(); el.value = "كتبته أنا"; el.dispatchEvent(new Event("input", { bubbles:true })); return "ok"; }, id);
+    assert.equal(f, "ok", f); await p.locator("#drawer [data-save]").first().click(); await p.waitForSelector(".cf-b", { timeout:6000 }); await p.screenshot({ path:`${OUT}/conflict-${w}.png` });
+    assert.match(await p.locator(".cf-b").innerText(), /كتبه الزميل/); await p.locator('[data-cf="mine"]').click(); await p.waitForTimeout(900);
+    const d = await p.evaluate(id => window.__DB.acts.find(x => x.id === id).data, id); assert.equal(d.notes, "كتبته أنا"); assert.equal(d.x_other, "تعديل آخر", "تعديل الزميل الآخر باقٍ");
+    await ctx.close(); console.log("✓ " + w);
+  }
+  await b.close(); srv.close(); assert.deepEqual(errs, []); console.log("OK");
+})().catch(e => { console.error(e); process.exit(1); });
