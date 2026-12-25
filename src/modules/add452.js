@@ -7,7 +7,8 @@ const RV_F = [["ready", "جاهزة"], ["look", "تحتاج نظرًا"], ["nore
 const RV_W = { pri:"الأساسي", bak:"الاحتياط", other:"البديل المعتمد", none:"لم تُلقَ" };
 const rvKey = r => r.fri + "|" + r.kh_id, rvMonth = () => ymOf(...srMonth());
 /* المعلّقة تعود إلى «جاهزة» إن وصل تسجيل يثبتها، فيؤكدها الموظف */
-const rvGroup = r => r.saved?.done ? "done" : r.saved?.held && !(r.rec_id && r.who === r.saved.who) ? "held" : r.state;
+/* محتسبة رُفض تسجيلها أو سُحب بعد تأكيدها: تعود إلى قائمتها ليُعاد النظر فيها، وكشف الشهر لا يُعتمد قبله */
+const rvGroup = r => r.saved?.done && r.saved.proven !== false ? "done" : r.saved?.held && !(r.rec_id && r.who === r.saved.who) ? "held" : r.state;
 const rvPick = r => RV.who.get(rvKey(r)) ?? (r.state === "ready" ? r.who : r.state === "look" ? r.who || "" : "");
 /* السبب لازم إن احتُسبت خطبة لا يثبتها تسجيل صاحبها */
 const rvNeedWhy = r => { const w = rvPick(r); return !!w && w !== "none" && (!r.rec_id || r.who !== w); };

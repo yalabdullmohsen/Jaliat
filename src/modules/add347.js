@@ -1,12 +1,11 @@
 /* add347 (v367، طلب يوسف 15/12/2026): «حسابي»: كل موظف يغيّر اسمه الظاهر واسم المستخدم الذي يدخل به بنفسه
    (manage-users: rename_self). يظهر في أعلى نافذة كلمة المرور (زر الحساب في الشريط الجانبي) وفي لوحة الأوامر.
-   اسم مستخدم مديري النظام ثابت لأن صلاحياتهم مربوطة به. */
-const MY347_FIXED = ["yousef", "fayez"];
-function my347Box(){ const me = S.me || {}, fixed = MY347_FIXED.includes(me.username);
+   اسم مستخدم مالك النظام ورئيس القسم ثابت، والصفة من سجل القاعدة (S.auth) لا من الاسم. */
+function my347Box(){ const me = S.me || {}, fixed = !!(S.auth?.owner || S.auth?.head);
   return `<div class="panel my347"><h3>الاسم واسم المستخدم</h3>
     ${fld("my-name", "الاسم الكامل", `<input class="f" id="my-name" value="${esc(me.name || "")}" autocomplete="name">`)}
     ${fld("my-user", "اسم المستخدم للدخول (بالإنجليزي)", `<input class="f" id="my-user" dir="ltr" autocapitalize="none" spellcheck="false" value="${esc(me.username || "")}"${fixed ? " disabled" : ""}>`)}
-    <span class="hint">${fixed ? "اسم مستخدم مديري النظام ثابت لأن الصلاحيات مربوطة به." : "بعد التغيير ادخل في المرة القادمة باسم المستخدم الجديد وكلمة المرور نفسها."}</span>
+    <span class="hint">${fixed ? "اسم مستخدم مالك النظام ورئيس القسم لا يُغيَّر من هنا." : "بعد التغيير ادخل في المرة القادمة باسم المستخدم الجديد وكلمة المرور نفسها."}</span>
     <button type="button" class="btn btn-primary" data-mysave>حفظ الاسم واسم المستخدم</button></div><h3 class="my347-pw">تغيير كلمة المرور</h3>`; }
 function passForm(){ passForm0();
   const t = $("#drawer .drawer-h h3"); if (t) t.textContent = "حسابي";

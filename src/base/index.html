@@ -427,12 +427,12 @@ async function packSend(b){ const solo = () => b.forEach(x => plainFetch(x.url, 
   b.forEach((x, i) => { const z = R[i], hd = { "content-type":"application/json; charset=utf-8" }; if (z.e) return x.ok(new Response(JSON.stringify(z.e), { status:z.e.code === "42501" ? 403 : 400, headers:hd }));
     if (!x.j.rpc) { const k = z.d.length, f = x.j.off || 0; hd["content-range"] = (k ? f + "-" + (f + k - 1) : "*") + "/" + (z.n ?? "*"); }
     x.ok(new Response(JSON.stringify(z.d ?? null), { status:200, headers:hd })); }); }
-/* قراءة مطابقة لأخرى لم يصل ردها بعد: تأخذ الرد نفسه. وأي كتابة تلغي المشاركة فلا يُقرأ ما قبلها */
+/* قراءتان متطابقتان خرجتا في اللحظة نفسها (50 م.ث) تأخذان ردًا واحدًا. وكل كتابة تلغي المشاركة عند بدئها وعند انتهائها، فلا يُقرأ ما قبلها */
 const SAME = new Map();
 const readFetch = (url, o) => { const u = String(url?.url || url), go1 = () => { const it = packItem(u, o); return it ? packAdd(it, url, o) : plainFetch(url, o); };
-  if (!isRead(u, o)) { if (/\/rest\/v1\//.test(u) && String(o.method || "GET").toUpperCase() !== "GET") SAME.clear(); return go1(); }
-  if (o.signal) return go1(); const H = new Headers(o.headers || {}), k = [o.method || "GET", u, o.body || "", H.get("authorization"), H.get("x-dept"), H.get("prefer"), H.get("range"), H.get("accept")].join("|"), was = SAME.get(k); if (was) return was.then(r => r.clone());
-  const p = go1(); SAME.set(k, p); const readDone = () => { if (SAME.get(k) === p) SAME.delete(k); }; p.then(readDone, readDone); return p.then(r => r.clone()); };
+  if (!isRead(u, o)) { if (!/\/rest\/v1\//.test(u) || String(o.method || "GET").toUpperCase() === "GET") return go1(); SAME.clear(); return go1().finally(() => SAME.clear()); }
+  if (o.signal) return go1(); const H = new Headers(o.headers || {}), k = [o.method || "GET", u, o.body || "", H.get("authorization"), H.get("x-dept"), H.get("prefer"), H.get("range"), H.get("accept")].join("|"), was = SAME.get(k); if (was && performance.now() - was.at < 50) return was.p.then(r => r.clone());
+  const p = go1(); SAME.set(k, { p, at:performance.now() }); const readDone = () => { if (SAME.get(k)?.p === p) SAME.delete(k); }; p.then(readDone, readDone); return p.then(r => r.clone()); };
 const plainFetch = async (url, o) => { const u = String(url?.url || url), rd = isRead(u, o); let r;
   try { r = await fetch(url, o).catch(e => { if (e?.name === "AbortError" || o.signal?.aborted || !rd) throw e; return new Promise(ok => setTimeout(ok, 800)).then(() => fetch(url, o)); }); }
   catch (e) { if (rd && e?.name !== "AbortError" && !o.signal?.aborted) netMark(u, true); throw e; }
@@ -467,7 +467,7 @@ const within = (p, ms) => { let t; return Promise.race([p, new Promise((_, no) =
 const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: "jaliyat-auth", lock: authLock }, global: { fetch: authFetch } });
 const T = {
   /* الحفظ يرسل ما كان الموظف يراه وما يريده، والخادم يطبّق الفرق وحده: تعديل زميله في حقل آخر يبقى، وفي الحقل نفسه يُعرض عليه */
-  async put(tbl, id, data){ if (!id) { const { error } = await sb.from(tbl).insert({ data }); if (error) throw error; return; } await T.save(tbl, id, T.base(tbl, id), data); },
+  async put(tbl, id, data){ if (!id) { const { error } = await sb.from(tbl).insert({ data, dept:jlSec() }); if (error) throw error; return; }   /* القسم المعروض صراحة: صفحة أخرى بدّلت القسم لا تحوّل السجل إليه */ await T.save(tbl, id, T.base(tbl, id), data); },
   base(tbl, id){ if (tbl === "refs") id = String(id).replace(/^.*:/, "");
     const k = tbl + ":" + id, t = S.snap?.get(k) ?? SRV.get(k); return t !== undefined ? JSON.parse(t) : T.row(tbl, id)?.data ?? null; },
   /* السجل كما كان لحظة فتح النافذة (التصاريح والحجوزات والطلبات)، ومنه الحقول المستقلة كالقاعة والوقت والمدة */
@@ -1171,7 +1171,7 @@ $("#lg-form").addEventListener("submit", async ev => {
   if (error) return showLogin(authMsg(error, "اسم المستخدم أو كلمة المرور غير صحيحة"));
   $("#lg-pass").value = ""; start(data.session);
 });
-$("#logout").addEventListener("click", async () => { if (channel) sb.removeChannel(channel); if (presence) sb.removeChannel(presence); S.me = null; await sb.auth.signOut(); location.hash = ""; location.reload(); });
+$("#logout").addEventListener("click", async () => { if (channel) sb.removeChannel(channel); if (presence) sb.removeChannel(presence); S.me = null; await leaveDevice(); location.hash = ""; location.reload(); });
 
 /* ---------------- install as an app ---------------- */
 let deferredPrompt = null;

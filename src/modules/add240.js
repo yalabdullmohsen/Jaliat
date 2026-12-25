@@ -330,22 +330,25 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
   function fieldsOf(sc){ return [...sc.querySelectorAll(FIELD)].filter(el => isData(el) && (el.id || el.name)); }
   function snap(sc){ const v = {}; for (const el of fieldsOf(sc)) { const k = el.id || el.name; if (el.type === "checkbox") v[k] = el.checked ? "1" : ""; else if (el.type === "radio") { if (el.checked) v[k] = el.value; else if (!(k in v)) v[k] = ""; } else v[k] = el.value; } return v; }
   function keyOf(sc){ const ttl = sc.id === "drawer" ? (sc.querySelector(".drawer-h h3")?.textContent || "") : (sc.id || sc.className || "");
-    return TX240.hash((sc.id === "drawer" ? "dr:" + ((typeof S !== "undefined" && S.form?.id) || "") : "fm") + "|" + ttl + "|" + fieldsOf(sc).map(e => e.id || e.name).join(",")); }
+    return TX240.hash((sc.id === "drawer" ? "dr:" + ((typeof S !== "undefined" && S.form && [S.form.kind, S.form.conf?.ref, S.form.id ?? S.form.key ?? S.form.name ?? S.form.i].join("/")) || "") : "fm") + "|" + ttl + "|" + fieldsOf(sc).map(e => e.id || e.name).join(",")); }
   function stateOf(sc){ return sc && states.get(sc.id === "drawer" ? sc.firstElementChild || sc : sc); }
   /* الدرج يعاد بناؤه بكل فتح: نربط الحالة بأول عنصر فيه (رأس الدرج) فتسقط تلقائيًا بالفتح التالي */
   function ensure(sc){
     const anchor = sc.id === "drawer" ? sc.firstElementChild : sc; if (!anchor) return null;
     let st = states.get(anchor);
-    if (!st) { const n = fieldsOf(sc).length; st = { dirty:false, key:keyOf(sc), long: n >= 6, t:0 }; states.set(anchor, st); }
+    if (!st) { const n = fieldsOf(sc).length; st = { dirty:false, key:keyOf(sc), long: n >= 6, t:0, base:snap(sc) }; states.set(anchor, st); }
     return st;
   }
   const drDel = k => { lsDel("d:" + k); TabVault.del(k); };
   function hasSaveBtn(sc){ return !!sc.querySelector("[data-save],button[type=submit],.btn-primary"); }
+  /* المسودة هي ما غيّره الموظف وحده، ومع كل حقل بصمة قيمته الأصلية (o): إن غيّره زميل بعد ذلك لا تُعاد القيمة فوق تعديله */
+  const changedOf = st => v => { const c = {}, o = {}; for (const [k, x] of Object.entries(v)) if (String(x) !== String(st.base[k] ?? "")) { c[k] = x; o[k] = TX240.hash(String(st.base[k] ?? "")); } return { v:c, o }; };
+  document.addEventListener("focusin", ev => { const sc = ev.target instanceof Element && scopeOf(ev.target), st = sc && stateOf(sc); if (st && !st.dirty) st.base = snap(sc); });
   function markDirty(el){
     const sc = scopeOf(el); if (!sc || sc.closest("[data-tx-off]") || !hasSaveBtn(sc)) return;
     const st = ensure(sc); if (!st) return; st.dirty = true;
-    clearTimeout(st.tv); st.tv = setTimeout(() => { if (sc.isConnected && st.dirty) void TabVault.put(st.key, sc.querySelector(".drawer-h h3")?.textContent || "", snap(sc)); }, 500);   /* كل الحقول، مشفّرة في هذه الصفحة وحدها */
-    if (st.long) { clearTimeout(st.t); st.t = setTimeout(() => { if (!sc.isConnected || !st.dirty) return; const v = safeSnap(sc); if (v) lsSet("d:" + st.key, { at:Date.now(), v }); else lsDel("d:" + st.key); pruneDrafts(); }, 700); }
+    clearTimeout(st.tv); st.tv = setTimeout(() => { if (sc.isConnected && st.dirty) void TabVault.put(st.key, sc.querySelector(".drawer-h h3")?.textContent || "", changedOf(st)(snap(sc))); }, 500);   /* كل الحقول، مشفّرة في هذه الصفحة وحدها */
+    if (st.long) { clearTimeout(st.t); st.t = setTimeout(() => { if (!sc.isConnected || !st.dirty) return; const v = safeSnap(sc), c = v && changedOf(st)(v), raw = v && snap(sc); if (c) for (const k of Object.keys(c.v)) if (v[k] !== raw[k]) { delete c.v[k]; delete c.o[k]; } if (c && Object.keys(c.v).length) lsSet("d:" + st.key, { at:Date.now(), ...c }); else lsDel("d:" + st.key); pruneDrafts(); }, 700); }
   }
   /* v248: لا مسودة لنماذج المكافآت والبنوك والمستخدمين، ولا حقول محظورة (الآيبان، المدني، الهاتف، البريد، المبالغ، كلمات المرور) */
   function safeSnap(sc){ if (typeof LSP === "undefined" || !LSP.scrubDraft) return null;
@@ -373,11 +376,12 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
     const cur = snap(sc); let dr = full;
     if (!TX240.draftUsable(dr, cur, Date.now())) { if (full) TabVault.del(st.key); dr = st.long ? lsGet("d:" + st.key, null) : null; }
     if (!TX240.draftUsable(dr, cur, Date.now())) { if (dr) drDel(st.key); return; }
+    const moved = Object.keys(dr.v).filter(k => dr.o?.[k] !== undefined && k in cur && dr.o[k] !== TX240.hash(String(cur[k])) && String(cur[k]) !== String(dr.v[k]));
     const bar = document.createElement("div"); bar.className = "tx-draft"; bar.setAttribute("role", "status");
-    bar.innerHTML = `<span>توجد مسودة غير محفوظة لهذا النموذج (${arAgo(+dr.at)}).</span><button type="button" class="btn btn-primary" data-txdraft="1">استعادة</button><button type="button" class="btn btn-ghost" data-txdraft="0">تجاهل</button>`;
+    bar.innerHTML = `<span>توجد مسودة غير محفوظة لهذا النموذج (${arAgo(+dr.at)}).${moved.length ? ` غيّر زميلك ${esc(arCount(moved.length, "حقل", { acc:1 }))} منها بعدك، فيبقى تعديله.` : ""}</span><button type="button" class="btn btn-primary" data-txdraft="1">استعادة</button><button type="button" class="btn btn-ghost" data-txdraft="0">تجاهل</button>`;
     const host = sc.id === "drawer" ? sc.querySelector(".drawer-b") || sc : sc; host.insertBefore(bar, host.firstChild);
     bar.addEventListener("click", ev => { const b = ev.target.closest("[data-txdraft]"); if (!b) return;
-      if (b.dataset.txdraft === "1") { for (const el of fieldsOf(sc)) { const k = el.id || el.name; if (!(k in dr.v)) continue;
+      if (b.dataset.txdraft === "1") { for (const el of fieldsOf(sc)) { const k = el.id || el.name; if (!(k in dr.v) || moved.includes(k)) continue;
           if (el.type === "checkbox") el.checked = dr.v[k] === "1"; else if (el.type === "radio") el.checked = el.value === dr.v[k]; else el.value = dr.v[k];
           el.dispatchEvent(new Event("input", { bubbles:true })); el.dispatchEvent(new Event("change", { bubbles:true })); }
         st.dirty = true; say("استُعيدت المسودة؛ راجعها ثم احفظ"); }

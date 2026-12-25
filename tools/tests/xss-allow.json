@@ -1528,7 +1528,8 @@
    "rvCell(r)": 2
   },
   "src/modules/add456.js": {
-   "fld(\"mfa-n\", \"الأرقام الستة\", `<input class=\"f\" id=\"mfa-n\" inputmode=\"numeric\" autocomplete=\"one-time-code\" dir=\"ltr\" maxlength=\"6\">`)": 1
+   "fld(\"mfa-n\", \"الأرقام الستة\", `<input class=\"f\" id=\"mfa-n\" inputmode=\"numeric\" autocomplete=\"one-time-code\" dir=\"ltr\" maxlength=\"6\">`)": 1,
+   "fld(\"mfa-p\", \"بعد حفظها: اكتب واحدًا منها للتأكد\", `<input class=\"f\" id=\"mfa-p\" autocomplete=\"off\" autocapitalize=\"none\" spellcheck=\"false\" dir=\"ltr\" maxlength=\"20\">`)": 1
   }
  }
 }

@@ -1,311 +1,46 @@
 {
  "live": 714,
- "db": [
-  "v712_safe_save_perms",
-  "v712c_permit_mixed",
-  "v712d_permit_pdf_retry",
-  "v712f_tx_flow",
-  "v712g_fast_refs",
-  "v712h_read_pack",
-  "v712e_reward_review_1",
-  "v712f_req_journey_acts",
-  "v712e_reward_review_2",
-  "v712b_old_client_guard",
-  "v714a_session_hash",
-  "v715a_roles_registry",
-  "v715b_sync_and_bookings",
-  "v715c_mfa_ready"
- ],
- "finance": {
-  "sermons": "505/10100/762ce7e9815083c36fbe6dc06db1d1e2",
-  "reward_history": "2284/5a44cee5803dccaed261e44f3cae0698",
-  "reward_approvals": 0
- },
+ "db": ["v712_safe_save_perms", "v712c_permit_mixed", "v712d_permit_pdf_retry", "v712f_tx_flow", "v712g_fast_refs", "v712h_read_pack", "v712e_reward_review_1", "v712f_req_journey_acts", "v712e_reward_review_2", "v712b_old_client_guard", "v714a_session_hash", "v715a_roles_registry", "v715b_sync_and_bookings", "v715c_mfa_ready", "v715f_office_by_role", "v715g_kuwait_today"],
+ "finance": {"sermons": "505/10100/762ce7e9815083c36fbe6dc06db1d1e2", "reward_history": "2284/5a44cee5803dccaed261e44f3cae0698", "reward_approvals": 0},
  "items": [
-  {
-   "d": "الأمن",
-   "t": "الصلاحيات في الخادم: تعديل النشاط والإيقاف والاستبدال للموظف في قسمه",
-   "do": "file:docs/migrations/2026-12-25_v712_safe_save_perms.sql",
-   "test": "file:tools/sql-tests/safe_save/check.py",
-   "live": "db:v712_safe_save_perms",
-   "seen": "seen:فحص تراجعي على الإنتاج 25/12/2026"
-  },
-  {
-   "d": "الأمن",
-   "t": "نوع الطلب مقفل بعد وصوله",
-   "do": "file:docs/migrations/2026-12-25_v712_safe_save_perms.sql#req_kind_lock",
-   "test": "file:tools/sql-tests/safe_save/check.py",
-   "live": "db:v712_safe_save_perms",
-   "seen": "seen:فحص تراجعي على الإنتاج 25/12/2026"
-  },
-  {
-   "d": "الأمن",
-   "t": "منع النسخ القديمة من الكتابة فوق الحديثة",
-   "do": "file:docs/migrations/2026-12-25_v712b_old_client_guard.sql",
-   "test": "file:tools/sql-tests/safe_save/check.py",
-   "live": "db:v712b_old_client_guard",
-   "seen": "seen:رُفض الحفظ القديم برسالة التحديث وقُبل الجديد في فحص تراجعي على الإنتاج بعد 713"
-  },
-  {
-   "d": "الأمن",
-   "t": "حزمة القراءة بصلاحيات المستدعي وحده",
-   "do": "file:docs/migrations/2026-12-25_v712h_read_pack.sql",
-   "test": "file:tools/sql-tests/safe_save/pack.py",
-   "live": "db:v712h_read_pack",
-   "seen": "seen:خمس قراءات بصلاحية موظف على الإنتاج بعد 713، والزائر ممنوع"
-  },
-  {
-   "d": "الأمن",
-   "t": "جلسات البوابة تُحفظ مبصومة لا بنصها",
-   "do": "file:docs/migrations/2026-12-25_v714a_session_hash.sql",
-   "test": "file:tools/sql-tests/safe_save/sessions.py",
-   "live": "db:v714a_session_hash",
-   "seen": "seen:163 جلسة مبصومة على الإنتاج، والبصمة وحدها لا تُدخل أحدًا، والبوابة تفتح برمز صاحبها"
-  },
-  {
-   "d": "الأمن",
-   "t": "التحقق بخطوتين للمدير ورئيس القسم",
-   "do": "file:docs/migrations/2026-12-25_v715c_mfa_ready.sql",
-   "test": "file:tools/e2e/restore-mfa.e2e.js",
-   "live": "db:v715d_mfa_activate",
-   "why": "جاهز ومطفأ. التفعيل بموافقة المالك"
-  },
-  {
-   "d": "الأمن",
-   "t": "الصلاحيات العليا بالدور لا باسم الدخول",
-   "do": "file:docs/migrations/2026-12-25_v715a_roles_registry.sql",
-   "test": "file:tools/sql-tests/safe_save/roles_mfa.py",
-   "live": "db:v715a_roles_registry",
-   "seen": "seen:صفر فروق بين الدور والاختصاص السابق لكل الحسابات على الإنتاج 25/12/2026"
-  },
-  {
-   "d": "المالية",
-   "t": "توصية كل خطبة ومراجعة الشهر",
-   "do": "file:docs/migrations/2026-12-25_v712e_reward_review.sql",
-   "test": "file:tools/sql-tests/safe_save/rewards.py",
-   "live": "live:713",
-   "seen": "seen:395 خطبة يناير قُرئت على الإنتاج بعد 713"
-  },
-  {
-   "d": "المالية",
-   "t": "التسجيل شرط للاستحقاق والمعلّق لا يُحتسب",
-   "do": "file:docs/migrations/2026-12-25_v712e_reward_review.sql#held",
-   "test": "file:tools/sql-tests/safe_save/rewards.py",
-   "live": "db:v712e_reward_review_2",
-   "why": "يبقى التحقق الفعلي"
-  },
-  {
-   "d": "المالية",
-   "t": "قرار رئيس القسم في المعلّق بسبب مكتوب",
-   "do": "file:docs/migrations/2026-12-25_v712e_reward_review.sql#reward_hold_decide",
-   "test": "file:tools/e2e/rewards-review.e2e.js#__hold",
-   "live": "live:713",
-   "why": "يُغلق مع أول خطبة معلّقة في يناير"
-  },
-  {
-   "d": "المالية",
-   "t": "السجلات التاريخية لا تتغير",
-   "do": "file:docs/progress.json#762ce7e9815083c36fbe6dc06db1d1e2",
-   "test": "file:tools/sql-tests/safe_save/rewards.py",
-   "live": "db:v712e_reward_review_1",
-   "seen": "seen:بصمات 505 خطبة و2284 مكافأة والبنوك مطابقة بعد التطبيق 25/12/2026",
-   "why": "تُعاد المقارنة بعد كل ترحيل"
-  },
-  {
-   "d": "المالية",
-   "t": "محاكاة يناير كاملًا بلا اعتماد حقيقي",
-   "do": "file:tools/sql-tests/safe_save/rewards.py",
-   "test": "file:tools/sql-tests/safe_save/rewards.py",
-   "why": "التحقق الفعلي مع أول شهر حي"
-  },
-  {
-   "d": "الوظائف",
-   "t": "الحفظ المتزامن: تعديل الزميل لا يضيع",
-   "do": "file:src/modules/add451.js",
-   "test": "file:tools/e2e/rewards-review.e2e.js#conflict",
-   "live": "live:713",
-   "seen": "seen:التعارض كُشف ولم يُكتب شيء في فحص تراجعي على الإنتاج بعد 713"
-  },
-  {
-   "d": "الوظائف",
-   "t": "التجديد من المنسق وحده",
-   "do": "file:docs/migrations/2026-12-25_v712_safe_save_perms.sql",
-   "test": "file:tools/sql-tests/safe_save/check.py",
-   "live": "db:v712_safe_save_perms",
-   "seen": "seen:الالتزامات والرادار بلا تجديد و93 إشعارًا أُرشف 25/12/2026"
-  },
-  {
-   "d": "الوظائف",
-   "t": "مسار المعاملة بمرجع موحد",
-   "do": "file:src/modules/add453.js",
-   "test": "file:tools/sql-tests/safe_save/flow.py",
-   "live": "live:713",
-   "why": "يبقى التحقق الفعلي"
-  },
-  {
-   "d": "الوظائف",
-   "t": "الموافقة على بعض الدروس وتصاريحها",
-   "do": "file:docs/migrations/2026-12-25_v712c_permit_mixed.sql",
-   "test": "file:tools/sql-tests/safe_save/permits.py",
-   "live": "db:v712c_permit_mixed",
-   "why": "يُغلق مع أول معاملة فعلية"
-  },
-  {
-   "d": "الوظائف",
-   "t": "استئناف إصدار التصريح بعد التعثر",
-   "do": "file:docs/migrations/2026-12-25_v712d_permit_pdf_retry.sql",
-   "test": "file:tools/sql-tests/safe_save/permits.py",
-   "live": "db:v712d_permit_pdf_retry",
-   "why": "يُغلق مع أول معاملة فعلية"
-  },
-  {
-   "d": "الوظائف",
-   "t": "نتيجة كل درس للمنسق في البوابة",
-   "do": "file:portal.html#الدروس وتصاريحها",
-   "test": "file:tools/sql-tests/safe_save/flow.py",
-   "live": "live:713",
-   "why": "يبقى التحقق الفعلي"
-  },
-  {
-   "d": "الوظائف",
-   "t": "قائمة المساجد تختفي بعد الاختيار",
-   "do": "file:portal.html#pkShow",
-   "test": "file:tools/e2e/phones.e2e.js",
-   "live": "live:712",
-   "seen": "seen:نُشر 712 وتحقق منه 25/12/2026"
-  },
-  {
-   "d": "الوظائف",
-   "t": "صندوق عمل واحد",
-   "do": "file:src/modules/add231.js",
-   "test": "file:tools/e2e/fit.e2e.js",
-   "live": "live:713",
-   "why": "يبقى التحقق الفعلي"
-  },
-  {
-   "d": "الوظائف",
-   "t": "المساعد: أين وصلت ولماذا ومن المسؤول",
-   "do": "file:src/modules/add454.js",
-   "test": "file:tools/sql-tests/safe_save/flow.py",
-   "live": "live:713",
-   "why": "يبقى التحقق الفعلي"
-  },
-  {
-   "d": "الوظائف",
-   "t": "توحيد البحث والفلاتر والجداول والنماذج",
-   "do": "file:src/modules/add240.js#nameFilters",
-   "test": "file:tools/tests/reports-search.test.js",
-   "live": "live:715",
-   "why": "حُصرت 58 شاشة. ينتظر نشر 715"
-  },
-  {
-   "d": "الوظائف",
-   "t": "لوحة رئيس القسم الموحدة",
-   "do": "file:src/modules/add291.js#ibDecCard",
-   "test": "file:tools/e2e/head-dash.e2e.js",
-   "live": "live:714",
-   "why": "نُشرت في 714. يبقى التحقق بحساب رئيس القسم"
-  },
-  {
-   "d": "الوظائف",
-   "t": "إقفال حجوزات القاعات التي مضت",
-   "do": "file:docs/migrations/2026-12-25_v715b_sync_and_bookings.sql",
-   "test": "file:tools/sql-tests/safe_save/roles_mfa.py#الحجوزات",
-   "live": "db:v715b_sync_and_bookings",
-   "seen": "seen:الحجز المؤكد الماضي صُنّف منتهيًا على الإنتاج وحالته وتاريخه محفوظان"
-  },
-  {
-   "d": "التشغيل",
-   "t": "اختبار جسر وثيقة كاملًا",
-   "do": "file:bridge",
-   "test": "file:tools/e2e/bridge3.e2e.js",
-   "live": "live:712",
-   "seen": "seen:وصلت كتب من الجسر في كل أيام العمل حتى 24/12/2026 ولا كتاب فاشلًا في الطابور"
-  },
-  {
-   "d": "التشغيل",
-   "t": "تقليل طلبات الفتح من 83",
-   "do": "file:src/base/index.html#packFlush",
-   "test": "file:tools/sql-tests/safe_save/boot_real.js",
-   "live": "live:713",
-   "why": "يبقى التحقق الفعلي"
-  },
-  {
-   "d": "التشغيل",
-   "t": "ملف تراجع لكل ترحيل",
-   "do": "file:docs/migrations/2026-12-25_v712efg_down.sql",
-   "test": "file:docs/migrations/2026-12-25_v712efg_down.sql",
-   "why": "جُرّب التراجع والإعادة على نسخة محلية ببيانات وهمية"
-  },
-  {
-   "d": "التشغيل",
-   "t": "تقليل الاعتماد على أجهزة الموظفين في وثيقة",
-   "do": "file:docs/WATHEQA_SYNC.md",
-   "why": "التشخيص جاهز. الإزالة الكاملة تحتاج وصولًا معتمدًا من وثيقة"
-  },
-  {
-   "d": "البنية والجودة",
-   "t": "اختبارات قاعدة ومتصفح للمسارات الأساسية",
-   "do": "file:tools/sql-tests/safe_save/check.py",
-   "test": "file:tools/e2e/functional.e2e.js",
-   "live": "live:712",
-   "seen": "seen:بوابة النشر 712 اجتازت 25/12/2026"
-  },
-  {
-   "d": "البنية والجودة",
-   "t": "فتح النظام الحقيقي فوق خادم حقيقي محلي",
-   "do": "file:tools/sql-tests/safe_save/boot_real.js",
-   "test": "file:tools/sql-tests/safe_save/boot_real.js",
-   "why": "يبقى التحقق الفعلي"
-  },
-  {
-   "d": "البنية والجودة",
-   "t": "خريطة مصادر الحقيقة والوثائق",
-   "do": "file:docs/DATABASE.md",
-   "why": "وثائق لا اختبار لها"
-  },
-  {
-   "d": "البنية والجودة",
-   "t": "الدوال والجداول غير المستعملة",
-   "do": "file:docs/DEPENDENCY_AUDIT.md",
-   "why": "الحصر والتوصية جاهزان، والحذف بقرار المالك"
-  },
-  {
-   "d": "البنية والجودة",
-   "t": "بيانات متعارضة مصنفة للمعالجة",
-   "why": "تنتظر أجوبة إدارية"
-  },
-  {
-   "d": "التصميم واللغة",
-   "t": "شاشات البرنامج على الجوال والتابلت والكمبيوتر",
-   "do": "file:tools/e2e/fit.e2e.js",
-   "test": "file:tools/e2e/ci-smoke.e2e.js",
-   "live": "live:713",
-   "why": "يبقى التحقق الفعلي"
-  },
-  {
-   "d": "التصميم واللغة",
-   "t": "العربية الفصيحة بلا عامية",
-   "do": "file:tools/e2e/lang.e2e.js",
-   "test": "file:tools/e2e/lang.e2e.js",
-   "live": "live:712",
-   "seen": "seen:بوابة النشر 712 اجتازت 25/12/2026"
-  },
-  {
-   "d": "الوظائف",
-   "t": "استعادة ما لم يُحفظ بعد التحديث ومعه الحقول الحساسة",
-   "do": "file:src/modules/add455.js",
-   "test": "file:tools/e2e/restore-mfa.e2e.js",
-   "live": "live:715",
-   "why": "ينتظر نشر 715"
-  },
-  {
-   "d": "التشغيل",
-   "t": "حكم صحيح على نتيجة مزامنة وثيقة",
-   "do": "file:docs/migrations/2026-12-25_v715b_sync_and_bookings.sql",
-   "test": "file:tools/sql-tests/safe_save/roles_mfa.py",
-   "live": "db:v715b_sync_and_bookings",
-   "why": "يُغلق مع أول مزامنة في يوم عمل"
-  }
+  {"d": "الأمن", "t": "الصلاحيات في الخادم: تعديل النشاط والإيقاف والاستبدال للموظف في قسمه", "do": "file:docs/migrations/2026-12-25_v712_safe_save_perms.sql", "test": "file:tools/sql-tests/safe_save/check.py", "live": "db:v712_safe_save_perms", "seen": "seen:فحص تراجعي على الإنتاج 25/12/2026"},
+  {"d": "الأمن", "t": "نوع الطلب مقفل بعد وصوله", "do": "file:docs/migrations/2026-12-25_v712_safe_save_perms.sql#req_kind_lock", "test": "file:tools/sql-tests/safe_save/check.py", "live": "db:v712_safe_save_perms", "seen": "seen:فحص تراجعي على الإنتاج 25/12/2026"},
+  {"d": "الأمن", "t": "منع النسخ القديمة من الكتابة فوق الحديثة", "do": "file:docs/migrations/2026-12-25_v712b_old_client_guard.sql", "test": "file:tools/sql-tests/safe_save/check.py", "live": "db:v712b_old_client_guard", "seen": "seen:رُفض الحفظ القديم برسالة التحديث وقُبل الجديد في فحص تراجعي على الإنتاج بعد 713"},
+  {"d": "الأمن", "t": "حزمة القراءة بصلاحيات المستدعي وحده", "do": "file:docs/migrations/2026-12-25_v712h_read_pack.sql", "test": "file:tools/sql-tests/safe_save/pack.py", "live": "db:v712h_read_pack", "seen": "seen:خمس قراءات بصلاحية موظف على الإنتاج بعد 713، والزائر ممنوع"},
+  {"d": "الأمن", "t": "جلسات البوابة تُحفظ مبصومة لا بنصها", "do": "file:docs/migrations/2026-12-25_v714a_session_hash.sql", "test": "file:tools/sql-tests/safe_save/sessions.py", "live": "db:v714a_session_hash", "seen": "seen:163 جلسة مبصومة على الإنتاج، والبصمة وحدها لا تُدخل أحدًا، والبوابة تفتح برمز صاحبها"},
+  {"d": "الأمن", "t": "التحقق بخطوتين للمدير ورئيس القسم", "do": "file:docs/migrations/2026-12-25_v715c_mfa_ready.sql", "test": "file:tools/e2e/restore-mfa.e2e.js", "live": "db:v715d_mfa_activate", "why": "جاهز ومطفأ. يلزمه v715e ثم التفعيل، وكلاهما بموافقة المالك"},
+  {"d": "الأمن", "t": "الصلاحيات العليا بالدور لا باسم الدخول", "do": "file:docs/migrations/2026-12-25_v715a_roles_registry.sql", "test": "file:tools/sql-tests/safe_save/roles_mfa.py", "live": "db:v715a_roles_registry", "seen": "seen:صفر فروق بين الدور والاختصاص السابق لكل الحسابات على الإنتاج 25/12/2026"},
+  {"d": "المالية", "t": "توصية كل خطبة ومراجعة الشهر", "do": "file:docs/migrations/2026-12-25_v712e_reward_review.sql", "test": "file:tools/sql-tests/safe_save/rewards.py", "live": "live:713", "seen": "seen:395 خطبة يناير قُرئت على الإنتاج بعد 713"},
+  {"d": "المالية", "t": "التسجيل شرط للاستحقاق والمعلّق لا يُحتسب", "do": "file:docs/migrations/2026-12-25_v712e_reward_review.sql#held", "test": "file:tools/sql-tests/safe_save/rewards.py", "live": "db:v712e_reward_review_2", "why": "يبقى التحقق الفعلي"},
+  {"d": "المالية", "t": "قرار رئيس القسم في المعلّق بسبب مكتوب", "do": "file:docs/migrations/2026-12-25_v712e_reward_review.sql#reward_hold_decide", "test": "file:tools/e2e/rewards-review.e2e.js#__hold", "live": "live:713", "why": "يُغلق مع أول خطبة معلّقة في يناير"},
+  {"d": "المالية", "t": "السجلات التاريخية لا تتغير", "do": "file:docs/progress.json#762ce7e9815083c36fbe6dc06db1d1e2", "test": "file:tools/sql-tests/safe_save/rewards.py", "live": "db:v712e_reward_review_1", "seen": "seen:بصمات 505 خطبة و2284 مكافأة والبنوك مطابقة بعد التطبيق 25/12/2026", "why": "تُعاد المقارنة بعد كل ترحيل"},
+  {"d": "المالية", "t": "محاكاة يناير كاملًا بلا اعتماد حقيقي", "do": "file:tools/sql-tests/safe_save/rewards.py", "test": "file:tools/sql-tests/safe_save/year.py", "why": "دورة كاملة بساعة مقدَّمة عبر رأس السنة نجحت. التحقق الفعلي مع أول شهر حي"},
+  {"d": "الوظائف", "t": "الحفظ المتزامن: تعديل الزميل لا يضيع", "do": "file:src/modules/add451.js", "test": "file:tools/e2e/rewards-review.e2e.js#conflict", "live": "live:713", "seen": "seen:التعارض كُشف ولم يُكتب شيء في فحص تراجعي على الإنتاج بعد 713"},
+  {"d": "الوظائف", "t": "التجديد من المنسق وحده", "do": "file:docs/migrations/2026-12-25_v712_safe_save_perms.sql", "test": "file:tools/sql-tests/safe_save/check.py", "live": "db:v712_safe_save_perms", "seen": "seen:الالتزامات والرادار بلا تجديد و93 إشعارًا أُرشف 25/12/2026"},
+  {"d": "الوظائف", "t": "مسار المعاملة بمرجع موحد", "do": "file:src/modules/add453.js", "test": "file:tools/sql-tests/safe_save/flow.py", "live": "live:713", "why": "يبقى التحقق الفعلي"},
+  {"d": "الوظائف", "t": "الموافقة على بعض الدروس وتصاريحها", "do": "file:docs/migrations/2026-12-25_v712c_permit_mixed.sql", "test": "file:tools/sql-tests/safe_save/permits.py", "live": "db:v712c_permit_mixed", "why": "يُغلق مع أول معاملة فعلية"},
+  {"d": "الوظائف", "t": "استئناف إصدار التصريح بعد التعثر", "do": "file:docs/migrations/2026-12-25_v712d_permit_pdf_retry.sql", "test": "file:tools/sql-tests/safe_save/permits.py", "live": "db:v712d_permit_pdf_retry", "why": "يُغلق مع أول معاملة فعلية"},
+  {"d": "الوظائف", "t": "نتيجة كل درس للمنسق في البوابة", "do": "file:portal.html#الدروس وتصاريحها", "test": "file:tools/sql-tests/safe_save/flow.py", "live": "live:713", "why": "يبقى التحقق الفعلي"},
+  {"d": "الوظائف", "t": "قائمة المساجد تختفي بعد الاختيار", "do": "file:portal.html#pkShow", "test": "file:tools/e2e/phones.e2e.js", "live": "live:712", "seen": "seen:نُشر 712 وتحقق منه 25/12/2026"},
+  {"d": "الوظائف", "t": "صندوق عمل واحد", "do": "file:src/modules/add231.js", "test": "file:tools/e2e/fit.e2e.js", "live": "live:713", "why": "يبقى التحقق الفعلي"},
+  {"d": "الوظائف", "t": "المساعد: أين وصلت ولماذا ومن المسؤول", "do": "file:src/modules/add454.js", "test": "file:tools/sql-tests/safe_save/flow.py", "live": "live:713", "why": "يبقى التحقق الفعلي"},
+  {"d": "الوظائف", "t": "توحيد البحث والفلاتر والجداول والنماذج", "do": "file:src/modules/add240.js#nameFilters", "test": "file:tools/tests/reports-search.test.js", "live": "live:715", "why": "حُصرت 58 شاشة. ينتظر نشر 715"},
+  {"d": "الوظائف", "t": "لوحة رئيس القسم الموحدة", "do": "file:src/modules/add291.js#ibDecCard", "test": "file:tools/e2e/head-dash.e2e.js", "live": "live:714", "why": "نُشرت في 714. يبقى التحقق بحساب رئيس القسم"},
+  {"d": "الوظائف", "t": "إقفال حجوزات القاعات التي مضت", "do": "file:docs/migrations/2026-12-25_v715b_sync_and_bookings.sql", "test": "file:tools/sql-tests/safe_save/roles_mfa.py#الحجوزات", "live": "db:v715b_sync_and_bookings", "seen": "seen:الحجز المؤكد الماضي صُنّف منتهيًا على الإنتاج وحالته وتاريخه محفوظان"},
+  {"d": "التشغيل", "t": "اختبار جسر وثيقة كاملًا", "do": "file:bridge", "test": "file:tools/e2e/bridge3.e2e.js", "live": "live:712", "seen": "seen:وصلت كتب من الجسر في كل أيام العمل حتى 24/12/2026 ولا كتاب فاشلًا في الطابور"},
+  {"d": "التشغيل", "t": "تقليل طلبات الفتح من 83", "do": "file:src/base/index.html#packFlush", "test": "file:tools/sql-tests/safe_save/boot_real.js", "live": "live:713", "why": "يبقى التحقق الفعلي"},
+  {"d": "التشغيل", "t": "ملف تراجع لكل ترحيل", "do": "file:docs/migrations/2026-12-25_v712efg_down.sql", "test": "file:docs/migrations/2026-12-25_v712efg_down.sql", "why": "جُرّب التراجع والإعادة على نسخة محلية ببيانات وهمية"},
+  {"d": "التشغيل", "t": "تقليل الاعتماد على أجهزة الموظفين في وثيقة", "do": "file:docs/WATHEQA_SYNC.md", "why": "الآلية اليومية تعمل من أي جهاز داخل وثيقة. الإزالة الكاملة تحتاج وصول قراءة رسميًا من مشغّل وثيقة"},
+  {"d": "البنية والجودة", "t": "اختبارات قاعدة ومتصفح للمسارات الأساسية", "do": "file:tools/sql-tests/safe_save/check.py", "test": "file:tools/e2e/functional.e2e.js", "live": "live:712", "seen": "seen:بوابة النشر 712 اجتازت 25/12/2026"},
+  {"d": "البنية والجودة", "t": "فتح النظام الحقيقي فوق خادم حقيقي محلي", "do": "file:tools/sql-tests/safe_save/boot_real.js", "test": "file:tools/sql-tests/safe_save/boot_real.js", "why": "يبقى التحقق الفعلي"},
+  {"d": "البنية والجودة", "t": "خريطة مصادر الحقيقة والوثائق", "do": "file:docs/DATABASE.md", "why": "وثائق لا اختبار لها"},
+  {"d": "البنية والجودة", "t": "الدوال والجداول غير المستعملة", "do": "file:docs/DEPENDENCY_AUDIT.md", "why": "الخطة والاستعادة مجرَّبتان محليًا، والحذف بقرار المالك", "test": "file:tools/sql-tests/safe_save/drop_plan.sh"},
+  {"d": "البنية والجودة", "t": "بيانات متعارضة مصنفة للمعالجة", "why": "تنتظر أجوبة إدارية"},
+  {"d": "التصميم واللغة", "t": "شاشات البرنامج على الجوال والتابلت والكمبيوتر", "do": "file:tools/e2e/fit.e2e.js", "test": "file:tools/e2e/ci-smoke.e2e.js", "live": "live:713", "why": "يبقى التحقق الفعلي"},
+  {"d": "التصميم واللغة", "t": "العربية الفصيحة بلا عامية", "do": "file:tools/e2e/lang.e2e.js", "test": "file:tools/e2e/lang.e2e.js", "live": "live:712", "seen": "seen:بوابة النشر 712 اجتازت 25/12/2026"},
+  {"d": "الوظائف", "t": "استعادة ما لم يُحفظ بعد التحديث ومعه الحقول الحساسة", "do": "file:src/modules/add455.js", "test": "file:tools/e2e/restore-mfa.e2e.js", "live": "live:715", "why": "ينتظر نشر 715"},
+  {"d": "التشغيل", "t": "حكم صحيح على نتيجة مزامنة وثيقة", "do": "file:docs/migrations/2026-12-25_v715b_sync_and_bookings.sql", "test": "file:tools/sql-tests/safe_save/roles_mfa.py", "live": "db:v715b_sync_and_bookings", "why": "يُغلق مع أول مزامنة في يوم عمل"},
+  {"d": "الأمن", "t": "إدارة الحسابات وقفل الهوية بالسجل لا بالاسم", "do": "file:docs/migrations/2026-12-26_v715f_office_by_role.sql", "test": "file:tools/tests/edge-office.test.js", "live": "db:v715f_office_by_role", "why": "نُشرت الدالة 17 مطابقة للمستودع. يبقى أول استعمال فعلي"},
+  {"d": "المالية", "t": "دليل التسجيل محمي ولا تُصرف خطبة رُفض تسجيلها", "do": "file:docs/migrations/2026-12-26_v715e_review_fixes.sql", "test": "file:tools/sql-tests/safe_save/review.py", "live": "db:v715e_review_fixes", "why": "ينتظر موافقة المالك على التطبيق"}
  ]
 }

@@ -143,7 +143,7 @@ function pkgDeptPrompt(){
 async function jlSwitch(code){
   if (!needsDeptChoice()) return jlSwitchBase(code);
   const { error } = await sb.rpc("set_view_dept", { p:code });
-  if (error) return toast("تعذّر التبديل: " + error.message);
+  if (error) return toast("تعذّر التبديل: " + error.message); secMoved(code);
   toast("جارٍ فتح قسم " + JL_NAMES[code] + "…"); location.hash = ""; location.reload();
 };
 function pkgDeptBanner(){

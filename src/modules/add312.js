@@ -38,7 +38,7 @@ const WQS_RUN = [["inserted", "جديد"], ["updated", "محدَّث"], ["unchan
 const WQS_EXCL = { excluded:"ليس من شأن القسم", incomplete:"بلا محتوى", denied_dept:"لقسم آخر", failed:"فشل الحفظ", held_review:"محجوز للمراجعة" };
 const WQS_Q = [["unchecked", "لم يُفحص"], ["in_progress", "جارٍ"], ["complete", "مكتمل"], ["none_verified", "بلا مرفقات (متحقق)"], ["temp_failed", "فشل مؤقت"], ["needs_review", "بحاجة لمراجعة"]];
 const WQS_OUT = { complete:"مكتملة", partial:"جزئية", att_pending:"مرفقات معلّقة", failed_retryable:"فشل يُعاد", failed_final:"فشل نهائي", auth_wait:"بانتظار الدخول",
-  superseded:"مغطاة بمزامنة أخرى", unverified:"غير متحقق", done:"تمت", failed:"فشل", pending:"بانتظار جهاز", running:"جارية" };
+  no_new:"لا جديد", superseded:"مغطاة بمزامنة أخرى", unverified:"غير متحقق", done:"تمت", failed:"فشل", pending:"بانتظار جهاز", running:"جارية" };
 /* بطاقات اللوحة من رد wq_sync_health وحده (دالة صرفة تُختبر). لا تقرأ إلا الأعداد والأوقات والحالات المعروفة؛ أي مفتاح غير معروف يُهمل */
 function wqsCards(H, sched, now){ if (!H || typeof H !== "object") return null;
   const N = v => Math.max(0, Math.round(+v || 0)), C = H.last_run?.counts || {}, Q = H.att_queue || {}, X = H.excluded_24h || {}, R = H.requests_24h || {};

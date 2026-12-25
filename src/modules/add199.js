@@ -29,7 +29,7 @@ async function jlSwitchBase(code){
   if (code === jlSec()) { S.view = "home"; render(); return; }
   if (!jlCanSwitch()) return;
   const { error } = await sb.rpc("set_view_dept", { p: code });
-  if (error) return toast("تعذّر التبديل: " + error.message);
+  if (error) return toast("تعذّر التبديل: " + error.message); secMoved(code);
   try { Object.keys(localStorage).filter(k => k.startsWith("enjaz-c1-")).forEach(k => localStorage.removeItem(k)); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ }
   toast("جارٍ فتح قسم " + JL_NAMES[code] + "…");
   location.hash = ""; location.reload();

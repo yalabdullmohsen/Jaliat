@@ -36,6 +36,7 @@ job_done
 job_lease
 kh_staff_save
 mfa_codes_new
+mfa_ready
 mfa_recover
 mfa_state
 mosque_comm_list

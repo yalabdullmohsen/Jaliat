@@ -3,7 +3,8 @@ S.perms = [];
 const canCC = () => S.admin || (S.perms || []).includes("comms_coords");
 /* v715: الاختصاص (مالك النظام ورئيس القسم) من الخادم لا من اسم الدخول. هو للعرض وحده، والحكم في الخادم عند كل إجراء */
 S.auth = {};
-hookOn("boot9", () => { sb.rpc("my_authority").then(({ data }) => { S.auth = data || {}; hookRun("authReady"); if ($("#drawer").hidden) render(); }); sb.rpc("my_perms").then(({ data }) => { S.perms = data || S.perms || []; if (["coords", "comms", "tasks"].includes(S.view) && $("#drawer").hidden) render(); }); }, "add58:_boot9s73");
+async function authLoad(again){ const { data, error } = await sb.rpc("my_authority"); if (error) { logErr("auth", error); if (!again) setTimeout(() => void authLoad(true), 5000); return; } S.auth = data || {}; hookRun("authReady"); if ($("#drawer").hidden) render(); }
+hookOn("boot9", () => { void authLoad(); sb.rpc("my_perms").then(({ data }) => { S.perms = data || S.perms || []; if (["coords", "comms", "tasks"].includes(S.view) && $("#drawer").hidden) render(); }); }, "add58:_boot9s73");
 function ccBtns(){ const v = S.view, tb = $("#view .toolbar") || $("#view");
   if (v === "coords" && canCC() && !$("#view [data-new=co]")) tb?.insertAdjacentHTML("afterbegin", `<button class="btn btn-primary" data-new="co">${icon("i-plus")}إضافة منسق</button>`);
   if (v === "comms" && canCC() && !$("#view [data-cmnew]")) { const w = document.createElement("div"); w.className = "toolbar"; w.innerHTML = `<button class="btn btn-primary" data-cmnew>${icon("i-plus")}إضافة جالية</button><span class="count">جالية جديدة مع منسقها في خطوة واحدة</span>`; $("#view")?.prepend(w); } }

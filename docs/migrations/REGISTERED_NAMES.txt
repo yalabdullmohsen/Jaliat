@@ -422,3 +422,9 @@ v712e_reward_review_1
 v712e_reward_review_2
 v712f_req_journey_acts
 v712b_old_client_guard
+v714a_session_hash
+v715a_roles_registry
+v715b_sync_and_bookings
+v715c_mfa_ready
+v715f_office_by_role
+v715g_kuwait_today

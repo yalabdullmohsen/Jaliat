@@ -1,3 +1,4 @@
+// (الإصدار 17، 26/12/2026، طلب يوسف): المالك ورئيس القسم من سجل القاعدة (acct_office) لا من اسم الدخول. تعذّر قراءة السجل = لا صلاحية.
 // (الإصدار 16، 22/12/2026، D-06): كلمة مرور ظهرت في تسريبات معروفة تُرفض عند إنشاء حساب مباشر أو تغيير كلمته (_shared/pwned.ts، تعطل الخدمة لا يمنع).
 // (الإصدار 15، 16/12/2026، قرار يوسف): لا حساب ولا دور يُمنح آليًا. «self_approve» يعيد حالة الطلب فقط، واعتماد الطلبات ورفضها
 //   وإنشاء حساب مباشر لمالك النظام وحده (أو مفوّض سارٍ تقرّه القاعدة). الرفض بلا سبب يُسجل «بلا سبب» حتى تُضاف خانته في الواجهة. كل كتابة على الحسابات تحمل هوية المنفّذ
@@ -19,9 +20,7 @@ const cors = {
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 const DOMAIN = "jaliyat.local";
 const ROLES = ["admin", "editor", "viewer"];
-const OWNERS = ["yousef"]; // v370: يوسف وحده مدير النظام بالكامل؛ مدير القسم (فايز لقسم الجاليات رجال) يوافق على طلبات قسمه فقط
-const FIXED = ["yousef", "fayez"]; // الصلاحيات مربوطة بهذين الاسمين: لا يُغيَّران ولا يأخذهما حساب آخر
-const FIXED_MSG = "اسم مستخدم مدير النظام ومدير القسم ثابت لأن الصلاحيات مربوطة به";
+const FIXED_MSG = "اسم مستخدم مالك النظام ورئيس القسم لا يُغيَّر من هنا";
 const PW_MIN = 12;
 const PW_MSG = `كلمة المرور ${PW_MIN} حرفًا على الأقل`;
 const PWNED_MSG = "كلمة المرور ظهرت في تسريبات معروفة؛ اختر كلمة أخرى";
@@ -56,6 +55,8 @@ Deno.serve(async (req) => {
     };
     // فشلت كتابة الاسم بعد تغيير بريد الدخول: يعود البريد كما كان، وإلا تعذّر الدخول
     const mailBack = (id: string, name: string) => admin.auth.admin.updateUserById(id, { email: `${name}@${DOMAIN}`, email_confirm: true });
+    // صفة الحساب من السجل: owner أو head أو none، وخطأ القراءة "err" (يُعامل كحساب محمي بلا صلاحية)
+    const office = async (id: string): Promise<string> => { const { data, error } = await admin.rpc("acct_office", { p_id: id }); return error ? "err" : data || "none"; };
     if (act === "rename_self") {
       if (!me || !me.active) return json({ error: "الحساب غير مفعّل" }, 403);
       const patch: Record<string, unknown> = {};
@@ -63,7 +64,7 @@ Deno.serve(async (req) => {
       if (body.username !== undefined) {
         const nu = String(body.username).trim().toLowerCase();
         if (nu !== me.username) {
-          if (FIXED.includes(me.username) || FIXED.includes(nu)) return json({ error: FIXED_MSG }, 400);
+          if ((await office(u.user.id)) !== "none") return json({ error: FIXED_MSG }, 400);
           if (!/^[a-z0-9._-]{3,30}$/.test(nu)) return json({ error: "اسم المستخدم بحروف إنجليزية أو أرقام (3 أحرف على الأقل)" }, 400);
           const { data: dup } = await admin.from("profiles").select("id").eq("username", nu).neq("id", u.user.id).maybeSingle();
           const { data: dupR } = await admin.from("account_requests").select("id").eq("username", nu).eq("status", "pending").maybeSingle();
@@ -79,6 +80,7 @@ Deno.serve(async (req) => {
     if (!me || me.role !== "admin" || !me.active) return json({ error: "هذه العملية لمدير القسم أو مدير النظام فقط" }, 403);
 
     if ((act === "update" || act === "delete") && !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(String(body.id))) return json({ error: "معرّف الحساب غير صحيح" }, 400);
+    const isOwner = (await office(u.user.id)) === "owner";
     const myDept: string = me.dept || "com_m";
     const { data: depts } = await admin.from("depts").select("code,parent");
     const inScope = (d: string | null | undefined) => {
@@ -88,15 +90,15 @@ Deno.serve(async (req) => {
     const targetOk = async (id: string) => {
       const { data: t } = await admin.from("profiles").select("dept,username").eq("id", id).single();
       if (!t || !inScope(t.dept)) return false;
-      if (id === u.user.id || OWNERS.includes(me.username)) return true;
-      if (OWNERS.includes(t.username)) return false; // حساب المالك لا يديره غيره
+      if (id === u.user.id || isOwner) return true;
+      if (["owner", "err"].includes(await office(id))) return false; // حساب المالك لا يديره غيره
       // وحساب المفوّض كذلك، وإلا غيّر مدير آخر كلمة مروره واعتمد باسمه. قبل الدفعة ب لا توجد الدالة ولا مفوّض (PGRST202)
       const { data: dl, error: de } = await by.rpc("acct_is_delegate", { p_id: id });
       return de ? de.code === "PGRST202" : dl === false;
     };
 
     // اعتماد الحسابات الجديدة: المالك وحده. acct_can_approve تأتي مع الدفعة ب (المفوّض)، وغيابها أو خطؤها = لا.
-    const canApprove = async () => OWNERS.includes(me.username) || (await by.rpc("acct_can_approve")).data === true;
+    const canApprove = async () => isOwner || (await by.rpc("acct_can_approve")).data === true;
     if (act === "approve_request" || act === "reject_request") {
       if (!(await canApprove())) return json({ error: "الموافقة على الحسابات الجديدة لمدير النظام وحده" }, 403);
       const { data: r } = await admin.from("account_requests").select("*").eq("id", body.id).single();
@@ -149,7 +151,7 @@ Deno.serve(async (req) => {
       if (body.title !== undefined) patch.title = String(body.title).trim();
       if (body.role !== undefined) { if (!ROLES.includes(body.role)) return json({ error: "صلاحية غير صحيحة" }, 400); patch.role = body.role; }
       if (body.active !== undefined) patch.active = !!body.active;
-      if ((patch.role || patch.active) && !OWNERS.includes(me.username)) { // الترقية إلى مدير وإعادة تفعيل مدير موقوف للمالك وحده، والقاعدة تمنعهما أيضًا
+      if ((patch.role || patch.active) && !isOwner) { // الترقية إلى مدير وإعادة تفعيل مدير موقوف للمالك وحده، والقاعدة تمنعهما أيضًا
         const { data: c0 } = await admin.from("profiles").select("role,active").eq("id", body.id).single();
         if (!c0 || (c0.role === "admin" ? !c0.active && ((patch.role ?? "admin") !== "admin" || patch.active === true) : patch.role === "admin")) return json({ error: "منح صلاحية مدير أو إعادة تفعيل مدير موقوف لمدير النظام وحده" }, 403);
       }
@@ -158,7 +160,7 @@ Deno.serve(async (req) => {
         const nu = String(body.username).trim().toLowerCase();
         const { data: cur } = await admin.from("profiles").select("username").eq("id", body.id).single();
         if (cur && cur.username !== nu) {
-          if (FIXED.includes(cur.username) || FIXED.includes(nu)) return json({ error: FIXED_MSG }, 400);
+          if ((await office(body.id)) !== "none") return json({ error: FIXED_MSG }, 400);
           if (!/^[a-z0-9._-]{3,30}$/.test(nu)) return json({ error: "اسم المستخدم بحروف إنجليزية أو أرقام (3 أحرف على الأقل)" }, 400);
           const { data: dup } = await admin.from("profiles").select("id").eq("username", nu).neq("id", body.id).maybeSingle();
           if (dup) return json({ error: "اسم المستخدم مستخدم من قبل" }, 400);

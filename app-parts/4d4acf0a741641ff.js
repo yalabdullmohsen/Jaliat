@@ -42,14 +42,14 @@
 "wllRKSN":function(){dirty||(dirty=!0,requestAnimationFrame(()=>{dirty=!1,derive(),!$("#app").hidden&&S.view!=="ai"&&S.view!=="copilot"&&!(S.form&&!$("#drawer").hidden&&document.activeElement&&$("#drawer").contains(document.activeElement))&&render()}))},
 "aIN9niA":async function(){$("#view").innerHTML='<div class="loading">جارٍ تجهيز بيانات القسم لأول مرة…</div>';const{data:t,error:e}=await sb.from("private_seed").select("b64").eq("id",1).single();if(e)throw e;const n=Uint8Array.from(atob(t.b64),i=>i.charCodeAt(0)),s=n[0]===31&&n[1]===139?await new Response(new Blob([n]).stream().pipeThrough(new DecompressionStream("gzip"))).text():new TextDecoder().decode(n),a=JSON.parse(s),o=async(i,r)=>{for(let c=0;c<r.length;c+=100){const{error:l}=await sb.from(i).upsert(r.slice(c,c+100));if(l)throw l}};await o("acts",Object.entries(a.acts).map(([i,r])=>({id:i,data:r}))),await o("khatibs",Object.entries(a.khatibs).map(([i,r])=>({id:i,data:r}))),await o("notes",Object.entries(a.notes).map(([i,r])=>({id:i,data:r}))),await o("refs",Object.entries(a.refs).map(([i,r])=>({id:i,data:r})))},
 "55AmaiC":async t=>{t.preventDefault();const e=$("#lg-user").value.trim().toLowerCase(),n=$("#lg-pass").value;if(!e||!n)return showLogin("اكتب اسم المستخدم وكلمة المرور");const s=$("#lg-go");s.disabled=!0,s.textContent="جارٍ الدخول…";const a=e.includes("@")?e:`${e}@${DOMAIN}`,{data:o,error:i}=await sb.auth.signInWithPassword({email:a,password:n});if(s.disabled=!1,s.textContent="الدخول إلى النظام",i)return showLogin(authMsg(i,"اسم المستخدم أو كلمة المرور غير صحيحة"));$("#lg-pass").value="",start(o.session)},
-"ulFHdm8":async()=>{channel&&sb.removeChannel(channel),presence&&sb.removeChannel(presence),S.me=null,await sb.auth.signOut(),location.hash="",location.reload()},
+"DZnsnlJ":async()=>{channel&&sb.removeChannel(channel),presence&&sb.removeChannel(presence),S.me=null,await leaveDevice(),location.hash="",location.reload()},
 "x2THZn9":t=>{t.preventDefault(),deferredPrompt=t,$("#install").hidden=!1},
 "xwUIxRW":()=>{$("#install").hidden=!0,toast("ثُبّت النظام على هذا الجهاز")},
 "1SCHrmf":async()=>{if(deferredPrompt){deferredPrompt.prompt(),await deferredPrompt.userChoice,deferredPrompt=null,$("#install").hidden=!0;return}openDrawer("تثبيت النظام على الآيفون",`<div style="display:grid;gap:14px;font-size:15px">
     <span>1. افتح النظام في متصفح <b>Safari</b>.</span><span>2. اضغط زر <b>المشاركة</b> (المربع والسهم للأعلى) أسفل الشاشة.</span>
     <span>3. اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>«إضافة»</b>.</span><span class="hint">يظهر النظام كأيقونة ويفتح كتطبيق مستقل.</span></div>`,'<button class="btn btn-ghost" data-close>تم</button>')},
 "lOOKgaf":C=>{if(!C.ok)throw new Error("kwmap "+C.status);return C.json()},
-"t8zeWEh":C=>{const R=document.createElement("span");return R.textContent=C,R},
+"6SUOSeO":C=>{const B=document.createElement("span");return B.textContent=C,B},
 "GfuxHbI":(V,W)=>V[0]-W[0]||String(V[1].t).localeCompare(String(W[1].t),"ar"),
 "MsV6zrk":function(){const t=isDark()?"light":"dark";LS.set("theme",t),applyTheme(t)},
 "llBrOao":function(){const t=!$("#app").classList.contains("mini");$("#app").classList.toggle("mini",t),LS.set("mini",t)},

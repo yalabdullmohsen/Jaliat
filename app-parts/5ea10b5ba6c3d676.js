@@ -8,7 +8,7 @@
 "yTGoDR0":async(t,e)=>{const n=String(t?.url||t),s=isRead(n,e);let a;try{a=await fetch(t,e).catch(o=>{if(o?.name==="AbortError"||e.signal?.aborted||!s)throw o;return new Promise(i=>setTimeout(i,800)).then(()=>fetch(t,e))})}catch(o){throw s&&o?.name!=="AbortError"&&!e.signal?.aborted&&netMark(n,!0),o}return s&&netMark(n,a?.status>=500),a},
 "KNe9xUa":function(t,e){if(e)NET_BAD.add(t);else if(!NET_BAD.delete(t))return;let n=document.getElementById("net-bar");if(!NET_BAD.size){n?.remove();return}n||document.hidden||!document.body||(n=document.createElement("div"),n.id="net-bar",n.setAttribute("role","status"),n.innerHTML='<span>تعذّر تحميل بعض البيانات، فقد تكون القوائم ناقصة</span><button type="button" class="btn" data-netretry>إعادة المحاولة</button>',document.body.appendChild(n))},
 "z7gxt08":t=>{t.target.closest?.("[data-netretry]")&&location.reload()},
-"27tWHvI":async function(t,e,n){if(!e){const{error:s}=await sb.from(t).insert({data:n});if(s)throw s;return}await T.save(t,e,T.base(t,e),n)},
+"gbvXbSG":async function(t,e,n){if(!e){const{error:s}=await sb.from(t).insert({data:n,dept:jlSec()});if(s)throw s;return}await T.save(t,e,T.base(t,e),n)},
 "i4nXdxz":function(t,e){t==="refs"&&(e=String(e).replace(/^.*:/,""));const n=t+":"+e,s=S.snap?.get(n)??SRV.get(n);return s!==void 0?JSON.parse(s):T.row(t,e)?.data??null},
 "13j2wYd":function(t,e){const n=SRV_L[t];return n&&[S.snapL?.[n],S[n]].map(s=>s?.find(a=>String(a.id)===String(e))).find(Boolean)||null},
 "Fw7y1cf":async function(t,e,n,s,a={},o={}){const{data:i,error:r}=await sb.rpc("row_save",{p_tbl:t,p_id:String(e),p_base:n,p_next:s,p_cols:a,p_expect:o});if(r)throw r;return T.done(i,t,e)},

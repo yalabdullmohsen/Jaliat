@@ -31,7 +31,9 @@ function diff446(o, n){ const O = [...o.__b.childNodes], N = [...n.childNodes]; 
 function build446(v, draw){ const D = document, all = D.querySelectorAll, one = D.querySelector, away446 = x => !v.contains(x), pick446 = s => { const f = one.call(D, s); if (!f || away446(f)) return f; for (const x of all.call(D, s)) if (away446(x)) return x; return null; };
   D.querySelectorAll = s => [...all.call(D, s)].filter(away446); D.querySelector = pick446; D.getElementById = id => pick446("#" + CSS.escape(id));
   try { return draw(); } finally { delete D.querySelectorAll; delete D.querySelector; delete D.getElementById; } }
-function patch446(v, draw){ R446.busy = true; v.id = "view-live"; const t = document.createElement("section"); t.className = v.className; t.id = "view"; t.setAttribute("aria-hidden", "true"); t.style.cssText = `position:fixed;top:0;left:${v.getBoundingClientRect().left}px;width:${v.offsetWidth}px;height:0;overflow:hidden;visibility:hidden;pointer-events:none`; v.after(t); let out;
+/* v715: موضع الصفحة وعرضها يُعرفان من المتصفح حين يتغيران، بلا قياس قسري يعيد ترتيب الصفحة كلها قبل كل رسم */
+const B446 = { x:0, w:0 }, seen446 = new ResizeObserver(L => { const r = L[0].target; B446.w = r.offsetWidth; B446.x = r.getBoundingClientRect().left; });
+function patch446(v, draw){ if (!B446.w) { seen446.observe(v); B446.x = v.getBoundingClientRect().left; B446.w = v.offsetWidth; } R446.busy = true; v.id = "view-live"; const t = document.createElement("section"); t.className = v.className; t.id = "view"; t.setAttribute("aria-hidden", "true"); t.style.cssText = `position:fixed;top:0;left:${B446.x}px;width:${B446.w}px;height:0;overflow:hidden;visibility:hidden;pointer-events:none`; v.after(t); let out;
   try { out = build446(v, draw); } finally { t.remove(); v.id = "view"; R446.busy = false; }
   if (S.view === R446.view) { base446(t); if (diff446(v, t)) return out; }
   v.replaceChildren(...t.childNodes); R446.view = S.view; base446(v); return out; }
