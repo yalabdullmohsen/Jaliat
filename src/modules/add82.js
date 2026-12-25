@@ -88,7 +88,7 @@ function dpStatsView(){
 }
 
 /* ---------- النسخ الاحتياطية لبيانات القسم ---------- */
-async function dpBkLoad(){ const { data } = await sb.from("dept_backups").select("id,at,dept").order("at", { ascending:false }).limit(60); DPX.bk = data || []; if (S.view === "backups") render(); }
+async function dpBkLoad(){ const { data } = await sb.from("dept_backups").select("id,at,dept").order("at", { ascending:false }).limit(60); DPX.bk = data || DPX.bk || []; if (S.view === "backups") render(); }
 function dpBackupsView(){
   if (!DPX.bk) { dpBkLoad(); return `<div class="empty">جارٍ التحميل…</div>`; }
   return `<div class="toolbar"><span class="count">نسخة تلقائية لبيانات القسم كل ليلة، وتُحفظ آخر 45 يومًا</span>${S.canWrite ? `<button class="btn btn-primary" type="button" data-dpbknow>نسخة احتياطية الآن</button>` : ""}</div>

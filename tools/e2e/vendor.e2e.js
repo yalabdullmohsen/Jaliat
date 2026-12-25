@@ -4,9 +4,17 @@
 const path = require("node:path"), http = require("node:http"), fs = require("node:fs");
 const { chromium } = require(process.env.PW || "/opt/npm-tools/node_modules/playwright");
 const ROOT = path.join(__dirname, "..", ".."), OUT = process.argv[2] || "/tmp/vendor-e2e", H2C = process.env.H2C || path.join(__dirname, "..", "..", "vendor/html2canvas-pro@1.5.8/html2canvas-pro.min.js");
-const DOCX = process.env.DOCX || path.join(OUT, "t.docx");
+const DOCX = path.join(OUT, "t.docx");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/json" };
 fs.mkdirSync(OUT, { recursive: true });
+/* ملف وورد التجريبي يُصنع وقت التشغيل: لا ملفات وورد في المستودع العام */
+require("node:child_process").execFileSync("python3", ["-c", `import sys, zipfile
+p = lambda t: '<w:p><w:r><w:t>' + t + '</w:t></w:r></w:p>'
+z = zipfile.ZipFile(sys.argv[1], 'w')
+z.writestr('[Content_Types].xml', '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>')
+z.writestr('_rels/.rels', '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>')
+z.writestr('word/document.xml', '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + p(sys.argv[2]) + p(sys.argv[3]) + '</w:body></w:document>')
+z.close()`, DOCX, "طلب نشاط تجريبي إنجاز 256", "ENJAZ WORD 256"]);
 const EXTRA = () => { const D = window.__DB;
   D.settings = (D.settings || []).filter(s => s.key !== "perms").concat([{ key: "perms", value: { fin_export: ["u1"], iban_view: ["u1"] } }]);
   D.reward_history = [["r1", "2900000000001", "أحمد عبد الله"], ["r2", "2900000000002", "خالد محمود"]].map(([id, cid, name]) => ({ id, month: "2026-11", cid, name, bank: "بيت التمويل الكويتي", count: 4, amount: 80, dept: "com_m", iban_last4: "1234", iban_ok: true, source: "system" }));

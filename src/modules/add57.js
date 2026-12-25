@@ -17,7 +17,7 @@ document.addEventListener("click", ev => { const b = ev.target.closest("[data-hx
 /* ===== v72: smarter «أولويات اليوم» — IBAN problems and the Friday sermon window are linked in ===== */
 S.ibIss = []; S.fwin = null;
 async function smartLoad72(){ try { const [a, b] = await Promise.all([sb.from("khatib_bank").select("cid,name,issue").not("issue", "is", null), sb.rpc("sermon_window_now")]);
-  S.ibIss = a.data || []; S.fwin = b.data || null; if (S.view === "home") render(); } catch (e) { logErr("add57", e); } }
+  S.ibIss = a.data || S.ibIss; if (!b.error) S.fwin = b.data || null; if (S.view === "home") render(); } catch (e) { logErr("add57", e); } }
 hookOn("boot9", () => { setTimeout(smartLoad72, 1500); }, "add57:_boot9s72");
 hookOn("priorities", P0 => { const P = P0;
   if (S.ibIss.length && S.canWrite) P.push({ w:66, k:"warn", t:`${S.ibIss.length} آيبان خطيب عليه ملاحظة قبل صرف المكافآت`, s:S.ibIss.slice(0, 2).map(x => x.name).join(" · "), act:{ go:"rewards", l:"الكشف" } });

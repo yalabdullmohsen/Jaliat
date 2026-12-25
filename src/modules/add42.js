@@ -16,7 +16,7 @@ const PT_ONE = () => `${location.origin}${location.pathname.replace(/[^/]*$/, ""
 document.addEventListener("click", ev => { if (!ev.target.closest("[data-ptone]")) return; const v = PT_ONE(), done = () => toast("نُسخ الرابط الموحّد"); if (navigator.clipboard?.writeText) navigator.clipboard.writeText(v).then(done, () => cpFallback(v, done)); else cpFallback(v, done); });
 /* ---------- coordinator accounts (civil id + PIN) on the portal page ---------- */
 S.pacc = [];
-async function paLoad(){ await Promise.all([(async () => { const [a, b] = await Promise.all([sb.rpc("staff_portal_accounts"), sb.rpc("staff_portal_signups")]); S.pacc = a.data || []; S.psign = b.data || []; })(), puLoad(), typeof pinLoad === "function" ? pinLoad() : null]); }
+async function paLoad(){ await Promise.all([(async () => { const [a, b] = await Promise.all([sb.rpc("staff_portal_accounts"), sb.rpc("staff_portal_signups")]); S.pacc = a.data || S.pacc || []; S.psign = b.data || S.psign || []; })(), puLoad(), typeof pinLoad === "function" ? pinLoad() : null]); }
 S.psign = [];
 hookOn("boot9", () => { paLoad().then(() => { if ($("#drawer").hidden && S.view === "portal") render(); }); }, "add42:_boot9s50b");
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-pareset],[data-paoff]"); if (!t) return;

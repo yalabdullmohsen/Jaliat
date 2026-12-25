@@ -29,7 +29,7 @@ async function dpLoad(force){
       sb.from("depts").select("*").order("ord"),
       sbAll("dept_items", { order:[["updated_at", false]], max:3000 }),
       sb.from("feature_requests").select("*").order("created_at", { ascending:false }).limit(500)]);
-    DP.depts = (d.data || []).filter(x => !DEPT_OFF.has(x.code)); DP.items = i.data || []; DP.freq = f.data || []; DP.loaded = true;
+    if (d.data) DP.depts = d.data.filter(x => !DEPT_OFF.has(x.code)); DP.items = i.data || DP.items || []; DP.freq = f.data || DP.freq || []; DP.loaded = true;
     const vis = dpVisible(); if (!DP.cur && vis.length === 1) DP.cur = vis[0].code;
     dpLive(); dpNavBadge();
   })();

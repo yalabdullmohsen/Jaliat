@@ -3,7 +3,7 @@
 Object.assign(TITLES, { coordeval:"تقييم المنسقين" });
 S.renewAns = new Map(); S.checkins = []; S.khLinks = [];
 async function loadSmart(){ const [a, b, c] = await Promise.all([sb.from("renew_answers").select("*"), sbAll("permit_checkins", { select:"id,permit_id,day,imam,phone,held,attend,note,at", filter:q => q.gte("day", addDays(TODAY, -120)) }), sb.from("khatib_links").select("*")]);
-  S.renewAns = new Map((a.data || []).map(r => [r.doc_no, r])); S.checkins = b.data || []; S.khLinks = c.data || []; }
+  if (a.data) S.renewAns = new Map(a.data.map(r => [r.doc_no, r])); S.checkins = b.data || S.checkins; S.khLinks = c.data || S.khLinks; }
 hookOn("boot9", () => { loadSmart().then(() => { if ($("#drawer").hidden && ["home", "renew", "rewards", "permits", "coordeval", "report"].includes(S.view)) render(); }); }, "add41:_boot9s49");
 
 /* ---------- (1) an approval from Watheqa registers itself: approval + its activities, one tap ---------- */

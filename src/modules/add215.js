@@ -30,7 +30,7 @@ async function rhLoad(){
 /* الفجوات المالية (10/12/2026): الأشهر الغائبة من سجل المكافآت بحالة التحقق (finance_gaps)؛ لا بيانات افتراضية ولا افتراض عدم الاستحقاق */
 const FG = { list:[], loaded:false };
 hookOn("vRewardHist", h => {
-  if (!FG.loaded) { FG.loaded = true; rpcList("finance_gaps", null, "ym").then(({ data }) => { FG.list = data || []; if (FG.list.length && S.view === "rewards" && $("#drawer").hidden) render(); }); }
+  if (!FG.loaded) { FG.loaded = true; rpcList("finance_gaps", null, "ym").then(({ data }) => { FG.list = data || FG.list || []; if (FG.list.length && S.view === "rewards" && $("#drawer").hidden) render(); }); }
   if (!FG.list.length) return h;
   return `<div class="check warn" style="margin-bottom:10px"><b>فجوات في سجل المكافآت (${FG.list.length})</b><span>${FG.list.map(g => `${esc(g.ym)}: ${esc(g.status)}${g.note ? ` (${esc(g.note)})` : ""}`).join(" · ")}</span></div>` + h; }, "add215:vRewardHist");
 /* DATA-08: قيد التسوية للمدير على شهر معتمد مقفل (reward_adjust): سبب إلزامي، والقيم قبل/بعد محفوظة، ولا يُطمس السجل */

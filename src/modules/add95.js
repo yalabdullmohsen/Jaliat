@@ -15,7 +15,7 @@ async function loadNtf(){
   else if (!q.error) S.ntfLive = true;
   if(S.me?.id!==uid)return;
   if (q.error) return console.warn("loadNtf", q.error);
-  S.ntf = q.data || []; await ntfCountLoad();
+  S.ntf = q.data || S.ntf || []; await ntfCountLoad();
 }
 async function ntfCountLoad(){
   const uid=S.me?.id;if(!uid)return;

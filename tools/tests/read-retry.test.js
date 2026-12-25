@@ -20,5 +20,5 @@ test("القراءة الفاشلة تُعلن ولا تظهر قائمة فار
   await run(R + "acts", {}, [ab]); assert.deepEqual(marks, [], "الإلغاء ليس عطلًا");
   await run(R + "acts", { method:"POST" }, [drop]); assert.deepEqual(marks, [], "الكتابة لها رسالتها");
   const mods = fs.readdirSync(path.join(__dirname, "../../src/modules")).filter(x => x.endsWith(".js") && x !== "add2.js").map(x => fs.readFileSync(path.join(__dirname, "../../src/modules", x), "utf8")).join("\n") + src;
-  assert.deepEqual(mods.match(/\bS\.\w+ = data \|\| \[\]/g), null, "فشل التحميل لا يمسح القائمة المعروضة");
+  assert.deepEqual(mods.match(/\bS\.\w+ = (\w+\.)?data \|\| \[\]/g), null, "فشل التحميل لا يمسح القائمة المعروضة");
 });

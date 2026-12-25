@@ -6,9 +6,9 @@ S.wq = []; S.wqSync = null; S.permits = []; S.pAssets = {}; S.grants = [];
    فتُجلب عند فتحه (wqForm أدناه). عمود جديد في watheqa_docs يُضاف هنا. والإعداد يُقرأ بالتوازي بدل انتظار الكتب. */
 const WQ_COLS = "id,no,subj,body,dir,doc_date,kind,parent,parent_by,refs,links,status,approval,act_ok,signer,to_whom,sender,synced_at,last_action,action_state,created,att_meta,att_text,appr_scope"; /* v201: المرفقات ونصها */
 async function loadWqBase(){ const [r, s] = await Promise.all([sbAll("watheqa_docs", { select:WQ_COLS, order:[["id", false]] }), sb.from("settings").select("value").eq("key", "watheqa_sync").maybeSingle()]);
-  if (!r.error) S.wq = r.data || []; S.wqSync = s.data?.value || null; }
+  if (!r.error) S.wq = r.data || S.wq || []; S.wqSync = s.data?.value || null; }
 async function wqLoadActions(w){ if (!w || w.actions !== undefined) return false; const { data, error } = await sb.from("watheqa_docs").select("actions").eq("id", w.id).maybeSingle(); if (error) return false; w.actions = data?.actions ?? null; return true; }
-async function loadPermitsBase(){ const { data, error } = await sbAll("permits", { order:[["issued_at", false]] }); if (!error) S.permits = data || S.permits || []; let a = await sb.rpc("permit_assets_get"); if (p0Missing(a.error)) { const x = await sb.from("settings").select("value").eq("key", "permit_assets").maybeSingle(); a = { data:x.data?.value }; } S.pAssets = (!a.error && a.data) || {}; const g = await sbAll("permit_grants", { order:[["created_at", false]], max:500 }); if (!g.error) S.grants = g.data || []; }
+async function loadPermitsBase(){ const { data, error } = await sbAll("permits", { order:[["issued_at", false]] }); if (!error) S.permits = data || S.permits || []; let a = await sb.rpc("permit_assets_get"); if (p0Missing(a.error)) { const x = await sb.from("settings").select("value").eq("key", "permit_assets").maybeSingle(); a = { data:x.data?.value }; } S.pAssets = (!a.error && a.data) || {}; const g = await sbAll("permit_grants", { order:[["created_at", false]], max:500 }); if (!g.error) S.grants = g.data || S.grants || []; }
 let wqCh = null;
 function liveWq(){ if (wqCh) sb.removeChannel(wqCh); wqCh = sb.channel("wq").on("postgres_changes", { event:"*", schema:"public", table:"watheqa_docs" }, p => { if (p.new?.id) S.wq = [wqAttJoin(p.new), ...S.wq.filter(x => x.id !== p.new.id)]; if (S.view === "watheqa" && $("#drawer").hidden) render(); })
   .on("postgres_changes", { event:"*", schema:"public", table:"permits" }, p => { S.permits = p.eventType === "DELETE" ? S.permits.filter(x => x.id !== p.old?.id) : [p.new, ...S.permits.filter(x => x.id !== p.new.id)]; if (S.view === "permits" && $("#drawer").hidden) render(); })
@@ -243,6 +243,10 @@ if ("serviceWorker" in navigator) {
   let requested=false, working=false, lastCheck=0, waitTimer=null, hasUpdate=false;
   const editing=()=>$("#drawer")?.hidden===false ||
     (!!document.activeElement && !!document.activeElement.closest?.("input,textarea,select,[contenteditable=true]"));
+  /* نافذة منسية في الخلفية تنتقل إلى الإصدار الجديد وحدها: مخفية ربع ساعة، بلا نموذج مفتوح ولا نص مكتوب ولا صوت يعمل */
+  let hidAt=document.hidden?Date.now():0;
+  const idle=()=>document.hidden&&hidAt&&Date.now()-hidAt>15*60_000&&$("#drawer")?.hidden!==false&&!document.querySelector("dialog[open]")&&
+    ![...document.querySelectorAll("#view input:not([type=checkbox],[type=radio]),#view textarea")].some(x=>x.value!==x.defaultValue)&&![...document.querySelectorAll("audio,video")].some(x=>!x.paused);
   const notify=()=>{
     hasUpdate=true;
     if($("#upd-bar"))return;
@@ -273,7 +277,8 @@ if ("serviceWorker" in navigator) {
     location.reload();
   });
   const check=async ()=>{
-    if(document.hidden||Date.now()-lastCheck<90_000)return;
+    if(hasUpdate&&idle())return location.reload();
+    if(Date.now()-lastCheck<(document.hidden?30*60_000:90_000))return;
     lastCheck=Date.now();
     try{
       const r=await worker.getRegistration();
@@ -289,6 +294,6 @@ if ("serviceWorker" in navigator) {
     }catch(_){ /* opening the app does not depend on the update request */ }
   };
   setTimeout(check,12000);
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)void check();});
+  document.addEventListener("visibilitychange",()=>{hidAt=document.hidden?Date.now():0;if(!document.hidden)void check();});
   setInterval(check,10*60*1000);
 }

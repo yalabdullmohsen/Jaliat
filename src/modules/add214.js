@@ -2,7 +2,7 @@
    الموظف يقدّم طلب إلغاء بسبب (sermon_correction_request)، ويعتمده رئيس القسم أو مدير النظام أو يرفضه (sermon_correction_decide)، ويبقى الأصل محفوظًا في الطلب.
    الخادم يمنع الحذف المباشر (sermons_guard) ويقفل الأشهر المعتمدة. */
 const SC = { list:[], loaded:false };
-async function scLoad(){ const { data } = await sbAll("sermon_corrections", { filter:q => q.eq("status", "pending"), order:[["requested_at", false]] }); SC.list = data || []; SC.loaded = true; }
+async function scLoad(){ const { data } = await sbAll("sermon_corrections", { filter:q => q.eq("status", "pending"), order:[["requested_at", false]] }); SC.list = data || SC.list || []; SC.loaded = true; }
 async function scRequest(ids, reasonDefault){
   const reason = (prompt("سبب الإلغاء (يُرسل لرئيس القسم أو مدير النظام للاعتماد):", reasonDefault || "") || "").trim();
   if (reason.length < 3) return toast("لم يُرسل الطلب: اكتب سببًا واضحًا");

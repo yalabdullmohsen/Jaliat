@@ -9,7 +9,7 @@ async function odxGet(k){ try { const db = await odxDB(); return await new Promi
 async function odxSet(k, v){ try { const db = await odxDB(); await new Promise(ok => { const t = db.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = ok; t.onerror = ok; }); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } }
 async function odxLoad(){ ODX.h = await odxGet("dir"); ODX.last = await odxGet("last");
   if (ODX.h) { try { ODX.perm = await ODX.h.queryPermission({ mode:"readwrite" }); } catch (_) { ODX.perm = "prompt"; } }
-  const { data } = await sb.from("od_saves").select("*").order("at", { ascending:false }).limit(40); ODX.saves = data || []; }
+  const { data } = await sb.from("od_saves").select("*").order("at", { ascending:false }).limit(40); ODX.saves = data || ODX.saves || []; }
 async function odxPick(){ try { const h = await window.showDirectoryPicker({ id:"enjaz-onedrive", mode:"readwrite", startIn:"documents" }); ODX.h = h; ODX.perm = "granted"; await odxSet("dir", h); return true; }
   catch (e) { if (e?.name !== "AbortError") toast("تعذّر اختيار المجلد"); return false; } }
 async function odxWrite(dir, name, data){ const f = await dir.getFileHandle(name, { create:true }), w = await f.createWritable(); await w.write(data); await w.close(); return data.byteLength ?? data.size ?? 0; }

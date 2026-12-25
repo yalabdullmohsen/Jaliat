@@ -114,7 +114,6 @@
     <div class="panel"><div class="panel-h"><h3>حسب النوع</h3></div><div class="panel-b">${dpBars(n.map(a=>[a,t.filter(o=>o.kind===a).length]))}</div></div>
     <div class="panel"><div class="panel-h"><h3>حسب الحالة</h3></div><div class="panel-b">${dpBars(DP_ST.map(a=>[a,t.filter(o=>o.status===a).length,DP_STC[a]]))}</div></div>
     <div class="panel"><div class="panel-h"><h3>آخر 6 أشهر: جديدة ومنجزة</h3></div><div class="panel-b">${s.map(a=>{const o=dpMonthStats(t,a);return`<div class="dpx-m"><b>${esc(dpMonthName(a))}</b>${dpBars([["جديدة",o.made.length],["منجزة",o.done.length,"var(--ok)"]])}</div>`}).join("")}</div></div></div>`},
-"bFQgv1Q":async function(){const{data:t}=await sb.from("dept_backups").select("id,at,dept").order("at",{ascending:!1}).limit(60);DPX.bk=t||[],S.view==="backups"&&render()},
 "Xq17yx0":function(){return DPX.bk?`<div class="toolbar"><span class="count">نسخة تلقائية لبيانات القسم كل ليلة، وتُحفظ آخر 45 يومًا</span>${S.canWrite?'<button class="btn btn-primary" type="button" data-dpbknow>نسخة احتياطية الآن</button>':""}</div>
     <div class="panel"><div class="list">${DPX.bk.map(t=>`<div class="li"><span class="t num">${fmtTime(t.at)}</span><button type="button" class="btn" data-dpbkx="${t.id}">تنزيل إكسل</button></div>`).join("")||'<div class="empty">لا نسخ بعد</div>'}</div></div>`:(dpBkLoad(),'<div class="empty">جارٍ التحميل…</div>')},
 "w1cx5Oo":function(t,e){return(!e.SheetNames||!e.SheetNames.length)&&t.utils.book_append_sheet(e,t.utils.aoa_to_sheet([["لا بيانات لهذا القسم"]]),"لا بيانات لهذا القسم"),e},

@@ -6,7 +6,7 @@ const KS_REASONS = ["مرض", "سفر", "اعتذار", "غيره"];
 async function ksLoad(){ const [a, b] = await Promise.all([sb.from("khatib_swaps").select("*").gte("fri", addDays(TODAY, -120)), sb.from("khatib_reserve").select("*").order("comm")]);
   KS.ok = !a.error && !b.error;
   if (!KS.ok) { console.info("الاستبدال يحتاج تطبيق الترحيل:", (a.error || b.error).message); }
-  KS.swaps = new Map((a.data || []).map(r => [r.fri + "|" + r.kh_id, r])); KS.reserve = b.data || []; KS.loaded = true; }
+  if (a.data) KS.swaps = new Map(a.data.map(r => [r.fri + "|" + r.kh_id, r])); KS.reserve = b.data || KS.reserve || []; KS.loaded = true; }
 /* الخطيب في الجمعة: الاستبدال يغلب المخطَّط، وسجل الإلقاء الفعلي يغلب الاثنين */
 FS_ST.swap = ["مُستبدَل", "gold"];
 /* البدلاء المقترحون: احتياط المسجد، ثم احتياط الجالية، ثم خطباء الجالية نفسها، ثم الأقرب منطقة؛ بلا من عنده خطبة في الجمعة نفسها */

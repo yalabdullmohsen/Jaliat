@@ -1,7 +1,7 @@
 /* ===== v54: khatib record · weekly topic in languages · lesson sampling · lessons map · certificates · sermons monthly report ===== */
 Object.assign(TITLES, { lmap:"خريطة الدروس" });
 S.rreqs = []; S.awards = [];
-async function rrLoad(){ const [a, b] = await Promise.all([sb.from("rec_requests").select("*").order("created_at", { ascending:false }).limit(200), sb.from("awards").select("*").order("created_at", { ascending:false }).limit(200)]); S.rreqs = a.data || []; S.awards = b.data || []; }
+async function rrLoad(){ const [a, b] = await Promise.all([sb.from("rec_requests").select("*").order("created_at", { ascending:false }).limit(200), sb.from("awards").select("*").order("created_at", { ascending:false }).limit(200)]); S.rreqs = a.data || S.rreqs || []; S.awards = b.data || S.awards || []; }
 hookOn("boot9", bootLate(() => { rrLoad().then(() => { if ($("#drawer").hidden && ["sermrec", "coordeval"].includes(S.view)) render(); }); }), "add44:_boot9s54");
 const SERM = () => S.srecs.filter(r => (r.kind || "sermon") === "sermon");
 const ym0 = () => TODAY.slice(0, 7);
