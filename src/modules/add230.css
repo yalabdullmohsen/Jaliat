@@ -1,7 +1,7 @@
 /* v230: الرئيسية «مساحة عمل ذكية» والقائمة في ست مجموعات، بمتغيرات الهوية العاجية الملكية */
-.ws-top{display:flex;flex-direction:column;gap:14px;margin-bottom:14px}
+.ws-top{display:flex;flex-direction:column;}
 .ws-top>.rd-brief{margin-bottom:0}
-.ws-h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:14px 16px 8px}
+.ws-h{display:flex;justify-content:space-between;gap:10px;padding:14px 16px 8px}
 .ws-h h2{font-family:var(--f-display);font-size:19px;font-weight:700;color:var(--primary);margin:0 0 2px}
 .ws-h h3{font-family:var(--f-display);font-size:var(--fs-lg);font-weight:700;color:var(--primary);margin:0 0 2px}
 .ws-sum{display:block;color:var(--muted);font-size:13.5px}
@@ -47,7 +47,7 @@
 .ws-pn:hover{color:var(--gold);background:var(--gold-soft)}
 .ws-pick{border-top:1px dashed var(--line);padding-top:10px}
 /* حالة القسم للمدير */
-.ws-kg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:2px 16px 12px}
+.ws-kg{display:grid;gap:10px;padding:2px 16px 12px}
 .ws-k{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-md);padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer}
 .ws-k:hover{border-color:var(--primary)}
 .ws-k b{font-size:var(--fs-2xl);font-weight:700;color:var(--primary);line-height:1.2}

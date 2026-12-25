@@ -1,4 +1,4 @@
-.wqpath{display:grid;gap:8px;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.wqpath{margin:12px 0;}
 .wqpath.wn-hot{box-shadow:var(--shadow-md)}
 .wqpath-h{font-weight:700;font-size:.95rem;color:var(--gold)}
 .wqstep{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:10px;border-radius:var(--radius-md);border:1px solid var(--line);background:var(--surface-2)}

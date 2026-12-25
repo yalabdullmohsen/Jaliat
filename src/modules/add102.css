@@ -9,12 +9,12 @@
 .panel,.card,.kpi,.check,.pv-r,.wq-i{border-radius:var(--r)}
 .panel{box-shadow:var(--sh-1);border-color:transparent}
 .panel-h{padding-bottom:var(--s3)}
-.panel-h h3{font-size:var(--t-h3);font-weight:700}
+.panel-h h3{font-weight:700}
 .kpi{box-shadow:var(--sh-1);border-color:transparent;min-height:88px}
 .check{border-radius:var(--r);padding:var(--s3) var(--s4)}
 
 /* سلّم الخطوط */
-#title{font-size:var(--t-h1);font-weight:700}
+#title{font-size:var(--t-h1);}
 #view h2{font-size:var(--t-h2)} #view h3{font-size:var(--t-h3)} #view h4{font-size:15px}
 #view .s,#view small,.hint{font-size:var(--t-label);color:var(--n1)}
 

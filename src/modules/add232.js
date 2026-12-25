@@ -7,7 +7,7 @@
    2) مستكشف العلاقات: مستويان كقائمة منظمة (الكيان ← المرتبط مباشرة ← المرتبط بالمرتبط).
    3) مركز المعرفة: يقرأ الموجود فعلًا (kb_items الجديد بـRLS القسم، القرارات، كتب وثيقة، الموافقات، موضوعات الخطب) ببحث عربي مطبّع،
       و«حالات مشابهة» للنشاط وكتاب وثيقة بقواعد شفافة يُذكر سببها. لا بيانات افتراضية. */
-const P3 = { kind:"", id:"", tab:"tl", fk:"", more:0, back:"", cm:new Map(), cmBusy:false };
+const P3 = { kind:"", id:"", tab:"tl", fk:"", more:0, from:null, cm:new Map(), cmBusy:false };
 const P3_K = { kh:"خطيب", co:"منسق", comm:"جالية", mos:"مسجد" };
 const P3_IC = { kh:"i-mic", co:"i-users", comm:"i-users", mos:"i-dome" };
 const p3Money = () => typeof canAmount === "function" ? canAmount() : !!(S.admin || (typeof canIbanView === "function" && canIbanView()) || (typeof canFinExport === "function" && canFinExport())); /* v257: صلاحية المبالغ المستقلة */
@@ -137,7 +137,7 @@ function p3Nb(kind, id){ const out = [], add = (k, i, l, why) => { if (!out.some
 /* ---------- العرض ---------- */
 function p3Open(kind, id, opt){ if (kind === "kh") id = p3KhCanon(id);
   if (!p3Ent(kind, id)) return toast("السجل غير موجود أو غير متاح لحسابك");
-  if (S.view !== "p360") P3.back = S.view; Object.assign(P3, { kind, id:String(id), tab:opt?.tab || "tl", fk:"", more:0 });
+  P3.from = relFrom() || (S.view === "p360" ? P3.from : null); Object.assign(P3, { kind, id:String(id), tab:opt?.tab || "tl", fk:"", more:0 });
   if (typeof closeDrawer === "function" && !$("#drawer").hidden) closeDrawer();
   if (kind === "kh" && typeof RH !== "undefined" && !RH.loaded && typeof rhLoad === "function") rhLoad().then(() => S.view === "p360" && render()).catch(e => (logErr("add232", e)));
   if (kind === "kh" && typeof SR !== "undefined" && !SR.loaded && typeof srLoad === "function") srLoad().then(() => S.view === "p360" && render()).catch(e => (logErr("add232", e)));
@@ -167,7 +167,7 @@ function vP360(){ const ent = p3Ent(P3.kind, P3.id);
   p3LoadCmts(ent); const I = p3Items(ent), P = p3Probable(ent), nb = p3Nb(ent.kind, ent.id);
   const kinds = [...new Set(I.map(x => x.k))], L = I.filter(x => !P3.fk || x.k === P3.fk), lim = 60 + P3.more;
   const idn = ent.ident.filter(([, v]) => String(v || "").trim());
-  return `<div class="toolbar p3-bar"><button type="button" class="btn btn-ghost" data-p3pick>ملف آخر</button><div class="seg" style="flex:none"><button type="button" data-p3tab="tl" aria-pressed="${P3.tab === "tl"}">الخط الزمني</button><button type="button" data-p3tab="rel" aria-pressed="${P3.tab === "rel"}">مستكشف العلاقات</button></div></div>
+  return `<div class="toolbar p3-bar"><button type="button" class="btn btn-ghost" data-p3pick>ملف آخر</button>${P3.from ? `<button type="button" class="btn btn-ghost" data-open="${esc(P3.from.h)}">${esc("عودة إلى: " + P3.from.t)}</button>` : ""}<div class="seg" style="flex:none"><button type="button" data-p3tab="tl" aria-pressed="${P3.tab === "tl"}">الخط الزمني</button><button type="button" data-p3tab="rel" aria-pressed="${P3.tab === "rel"}">مستكشف العلاقات</button></div></div>
   <section class="panel p3-card"><div class="p3-hd"><span class="p3-av">${icon(P3_IC[ent.kind], 22)}</span><div class="p3-nm"><span class="chip gold">${esc(P3_K[ent.kind])}</span><h2>${esc(ent.name)}</h2><span class="s">${esc(ent.sub || "")}</span></div></div>
     ${idn.length ? `<dl class="p3-id">${idn.map(([l, v]) => `<div><dt>${esc(l)}</dt><dd${/مدني|هاتف|آيبان/.test(l) ? ' class="num" dir="ltr"' : ""}>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
     ${ent.kind === "kh" ? `<p class="p3-note">الرقم المدني والآيبان يظهران بآخر 4 أرقام فقط.</p>` : ""}</section>
@@ -256,13 +256,24 @@ const simBtn = (kind, id) => `<div class="sim-wrap"><button type="button" class=
 /* ---------- الأغلفة على الدوال الموجودة ---------- */
 pageOn("kb", { ready:true, draw:() => vKb() });
 pageOn("p360", { ready:true, draw:() => vP360(), title:() => { const ent = p3Ent(P3.kind, P3.id); return ent ? (innerWidth < 640 ? ent.name : `${TITLES.p360}: ${ent.name}`) : TITLES.p360; } });
+/* «مرتبط به»: سطر واحد في كل نافذة (نشاط، طلب، تصريح، كتاب، خطيب، منسق، مسجد)، وكل اسم فيه يفتح ملفه الشامل.
+   الربط بالمعرّف أو بالاسم المطابق في القوائم نفسها فقط؛ ما لا يُعرف لا يظهر. L: قائمة [نوع، معرّف، نص] */
+function relRow(L){ const seen = new Set(), H = L.filter(x => x && x[1] !== "" && x[1] != null && p3Ent(x[0], x[1]) && !seen.has(x[0] + x[1]) && seen.add(x[0] + x[1])).slice(0, 6).map(([k, id, l]) => p3Chip({ k, id, l }));
+  return H.length ? `<nav class="rel-row" aria-label="مرتبط به"><span class="s">مرتبط به</span>` + H.join("") + `</nav>` : ""; }
+const relMos = v => { const m = v && ((S.mosques || []).find(x => String(x.id) === String(v)) || p3Mos(String(v).replace(/^مسجد\s+/, ""))); return m ? ["mos", m.id, "مسجد " + m.name] : null; };
+const relComm = c => { if (!c) return []; const i = (S.coords || []).findIndex(x => x.comm === c && x.role === "منسق" && x.status !== "سابق"); return [["comm", c, "الجالية: " + c], i >= 0 ? ["co", i, "المنسق: " + S.coords[i].name] : null]; };
+const relActs = A => { const E = A.filter(Boolean); return [...E.map(e => relMos(e.mosque)), ...[...new Set(E.map(e => e.comm))].flatMap(relComm)]; };
+function relPut(L){ const b = $(".drawer-b"), h = b && !b.querySelector(".rel-row") && relRow(L); if (!h) return; const at = b.querySelector(".pc-bar, .rd5-h, .wqpath"); if (at) at.insertAdjacentHTML("afterend", h); else b.insertAdjacentHTML("afterbegin", h); }
+const relReq = r => [relMos(r.data?.mosque), ...(r.data?.acts || []).map(a => relMos(a.mosque)), ...relComm(r.data?.comm)];
+/* النافذة التي جاء منها، ليعود إليها من الملف الشامل */
+function relFrom(){ const F = S.form, d = $("#drawer"), k = F && { act:"act", req:"req", permitv:"permit", wq:"wq", kh:"kh" }[F.kind]; return k && F.id && d && !d.hidden ? { h:k + ":" + F.id, t:d.querySelector(".drawer-h h3")?.textContent || "النافذة" } : null; }
+hookOn("permitView", id => { const p = (S.permits || []).find(x => x.id === id); if (!p) return; const e = p.act_id && S.byId?.get(p.act_id); relPut(e ? relActs([e]) : [relMos(p.data?.mosque), ...relComm(p.data?.comm)]); }, "add232:permitView");
+hookOn("wqForm", (r, id) => { const w = wqById(id); if (!w || S.form?.kind !== "wq") return r; const A = S.E.filter(e => e.doc && (e.doc === w.no || (w.refs || []).includes(e.doc))); relPut(A.length ? relActs(A) : [relMos(wqLectMos(w).mos)]); return r; }, "add232:wqRel");
 hookOn("vComm", h => { return S.comm && (S.comms || []).some(c => c.name === S.comm) ? `<div class="p3-entry">${p3Btn("comm", S.comm, "الملف الشامل للجالية", "btn-primary")}</div>` + h : h; }, "add232:vComm");
 hookOn("listForm:done", (kind, key) => { if (S.form?.kind !== "list" || !(S.form.i >= 0)) return;
-  const h = kind === "co" ? p3Btn("co", S.form.i, "الملف الشامل للمنسق") : kind === "mos" ? p3Btn("mos", key, "الملف الشامل للمسجد") : "";
-  if (h) $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<div class="p3-entry p3-dr">${h}</div>`); }, "add232:listForm");
+  if (kind === "co") relPut([["co", S.form.i, "الملف الشامل للمنسق"], ["comm", S.coords[S.form.i]?.comm, "الجالية: " + S.coords[S.form.i]?.comm]]); else if (kind === "mos") relPut([["mos", key, "الملف الشامل للمسجد"]]); }, "add232:listForm");
 hookOn("actForm", (r, id, preset) => { const e = id && S.byId?.get(id); if (!e || S.form?.kind !== "act" || $("#sim-wrap-act")) return r;
-  const comm = e.comm && (S.comms || []).some(c => c.name === e.comm), mos = (S.mosques || []).some(m => String(m.id) === String(e.mosque));
-  $(".drawer-b")?.insertAdjacentHTML("beforeend", `<div id="sim-wrap-act" class="p3-entry p3-dr">${comm ? p3Btn("comm", e.comm, "الملف الشامل: " + e.comm) : ""}${mos ? p3Btn("mos", e.mosque, "الملف الشامل للمسجد") : ""}</div>${simBtn("act", id)}`); return r; }, "add232:actForm");
+  $(".drawer-b")?.insertAdjacentHTML("beforeend", `<div id="sim-wrap-act">${simBtn("act", id)}</div>`); setTimeout(() => S.form?.kind === "act" && S.form.id === id && relPut(relActs([e])), 0); return r; }, "add232:actForm");
 if (typeof wqForm === "function") { hookOn("wqForm", (r, id) => { if (S.form?.kind === "wq" && !$(".drawer-b [data-sim]") && !$("#sim-box")) $(".drawer-b")?.insertAdjacentHTML("beforeend", simBtn("wq", id)); return r; }, "add232:wqForm"); }
 hookOn("palAll", A0 => { const A = A0;
   A.push({ g:"الصفحات", t:"مركز المعرفة", s:"التعاميم والقرارات والأدلة والكتب", ic:"i-doc", run:() => go("kb"), txt:"مركز المعرفه الذاكره المؤسسيه تعاميم تعميم قرارات ادله دليل اجراءات بحث" });

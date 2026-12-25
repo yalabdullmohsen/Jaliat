@@ -2,7 +2,6 @@
 .p3-bar{flex-wrap:wrap}
 .p3-entry{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .p3-entry .btn{font-size:13.5px}
-.p3-dr{margin:0 0 12px;padding:10px;border:1px dashed color-mix(in srgb,var(--gold) 40%,var(--line));border-radius:10px;background:var(--gold-soft)}
 .p3-card{padding:14px 16px;margin-bottom:12px;border-top:3px solid var(--gold);background:linear-gradient(180deg,var(--gold-soft) 0,var(--surface) 70px)}
 .p3-hd{display:flex;align-items:center;gap:12px;min-width:0}
 .p3-av{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--primary-soft);color:var(--primary)}
@@ -65,8 +64,7 @@ button.p3-li{cursor:pointer}button.p3-li:hover{border-color:var(--primary);backg
   .kb-2{grid-template-columns:1fr}
   .p3-nm h2{font-size:var(--fs-xl)}
 }
-
-.p3-dr{min-width:0}
-#drawer .p3-dr .p3-open.btn{display:inline-flex;align-items:center;min-width:0;max-width:100%;min-height:44px;height:auto;white-space:normal;text-align:start;line-height:1.5;padding-block:8px}
-.p3-dr .p3-open svg{flex:none}
-.p3-dr .p3-open-label{min-width:0;overflow-wrap:anywhere}
+/* «مرتبط به»: سطر الروابط في كل نافذة */
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.rel-row > .s{flex:none}
+.rel-row .p3-ent{min-height:40px}

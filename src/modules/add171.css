@@ -16,7 +16,6 @@
 .prs-i .s,.li-m .s,.wq-t .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;color:var(--muted);font-size:.82rem}
 
 /* 4) مسافات أهدأ بين البطاقات */
-#view>*+*{margin-top:12px}
 #view>.panel,#view>.prs{box-shadow:none}
 
 /* 5) بطاقة «تصاريح جاهزة للإرسال» مختصرة */

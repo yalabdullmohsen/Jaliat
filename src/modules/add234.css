@@ -9,7 +9,6 @@ body.ax-dr .ax-fab{display:none}
 .ax-dbtn+.x,.ax-dbtn+[data-close]{margin-inline-start:8px}
 .ax-panel{position:fixed;z-index:35;top:0;bottom:0;right:0;width:min(440px,100%);display:flex;flex-direction:column;gap:12px;overflow:auto;background:var(--surface);color:var(--ink);border-inline-end:1px solid var(--line);box-shadow:-30px 0 60px -20px var(--pal-black-a30);padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
 .ax-panel[hidden]{display:none}
-.ax-h{display:flex;align-items:center;gap:10px}
 .ax-h b{display:inline-flex;align-items:center;gap:6px;font-size:17px}
 .ax-h b .ei{color:var(--gold)}
 .ax-local{font-size:var(--fs-xs);font-weight:700;color:var(--primary);background:var(--primary-soft);border-radius:var(--radius-pill);padding:3px 10px}

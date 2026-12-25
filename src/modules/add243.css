@@ -68,9 +68,8 @@ div.err:not(:empty):not([hidden]),p.err:not(:empty):not([hidden]){background:var
 @media (max-width:560px){:root .top .finder>span:not(.kbd){display:none}}
 
 /* ---------- 10) «المزيد من الرئيسية» (add243.js) ---------- */
-#view>details.hm{margin:0 0 14px;background:var(--color-surface);border:1px solid var(--color-card-border);border-radius:var(--radius-md);box-shadow:var(--shadow-card)}
+#view>details.hm{background:var(--color-surface);border:1px solid var(--color-card-border);border-radius:var(--radius-md);box-shadow:var(--shadow-card)}
 #view>details.hm[hidden]{display:none}
 
 /* ---------- 11) إيقاع الرئيسية: مسافة واحدة بين الأقسام، ولا عمود فارغ في الشبكة ---------- */
-body[data-view="home"] #view>*{margin-block:0}
 .home-grid>.home-col:not(:has(>:not(.ht-hide))){display:none}

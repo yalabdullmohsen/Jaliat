@@ -77,6 +77,6 @@ test("D-01: انقطاع قبل وصول الملف الثاني يظهر رسا
 });
 test("v687: دوال الفتح في النواة لا في app-more.js (تُطلب قبل وصوله)", () => {
   const core = require("node:fs").readFileSync(require.resolve("../../src/app.js"), "utf8");
-  for (const n of ["authLock", "authFetch", "within", "bootPing", "bootKept"]) { const at = core.search(new RegExp(`[^\\w$]${n}=`)); assert.ok(at >= 0, n); assert.doesNotMatch(core.slice(at, at + n.length + 40), /\$L\(/, n); }
+  for (const n of ["authLock", "authFetch", "isRead", "readFetch", "within", "bootPing", "bootKept"]) { const at = core.search(new RegExp(`[^\\w$]${n}=`)); assert.ok(at >= 0, n); assert.doesNotMatch(core.slice(at, at + n.length + 40), /\$L\(/, n); }
   for (const n of ["bootWait", "lcRead"]) { const at = core.indexOf(`function ${n}(`); assert.ok(at >= 0, n); assert.doesNotMatch(core.slice(at, at + 60), /\$L\(/, n); }
 });
