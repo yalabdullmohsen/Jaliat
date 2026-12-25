@@ -43,7 +43,7 @@
 .tx-dk b{font-size:15px;color:var(--primary)}
 .tx-dh h3{margin:0;font-family:var(--f-display);font-size:var(--fs-xl);font-weight:700;color:var(--ink);line-height:1.6;overflow-wrap:anywhere}
 .tx-dp{font-size:13.5px;color:var(--muted)}
-.tx-dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+.tx-dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:0}
 .tx-dl>div{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
 .tx-dl dt{font-size:11.5px;color:var(--muted);font-weight:600}
 .tx-dl dd{margin:2px 0 0;font-size:var(--fs-md);font-weight:600;overflow-wrap:anywhere}

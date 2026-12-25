@@ -5,7 +5,7 @@
 "H1u40wF":(t,e)=>e==null||e===""?"بلا":t==="until"||t==="end"?fmt(String(e)):t==="coord"?typeof e=="object"?e.name||"بلا":String(e):t==="mosque"&&/^m\d+$/.test(String(e))?S.mosques.find?.(n=>n.id===e)?.name||String(e):typeof e=="object"?"":String(e),
 "pARAM1h":t=>{const e=Object.keys(t.after||{}).filter(n=>LK_F[n]).map(n=>`<span class="lk-f"><b>${esc(LK_F[n])}</b> ${esc(lkTxt(n,(t.before||{})[n]))} ← ${esc(lkTxt(n,t.after[n]))}</span>`);return`<li><span class="s">${esc([fmtTime(t.at),t.why,t.by?whoName(t.by):"النظام"].filter(Boolean).join(" · "))}</span>`+e.join("")+(t.err?`<span class="chip bad">${esc("لم ينتقل، راجعه: "+t.err)}</span>`:"")+"</li>"},
 "n7ZFkdi":async function(t,e,n){if(!n)return;const{data:s,error:a}=await sb.from("link_changes").select("*").eq("tbl",e).eq("row_id",String(n)).order("id",{ascending:!1}).limit(20);if(a)return logErr("add369:log",a);const o=$(".drawer-b");!(s||[]).length||!o||!S.form||S.form.kind!==t||S.form.id!==n||o.querySelector(".lk-log")||o.insertAdjacentHTML("beforeend",`<details class="lk-log"><summary>${esc("سجل التغييرات المنتقلة تلقائيًا")} <span class="chip">${esc(String(s.length))}</span></summary><ol>`+s.map(lkItem).join("")+"</ol></details>")},
-"ZKEjNIK":(t,e,n,s)=>(s&&Promise.resolve(t).then(()=>setTimeout(()=>lkShow(e,n,s),60),()=>{}),t),
+"xFNyKbe":(t,e,n,s)=>(s&&Promise.resolve(t).then(()=>setTimeout(()=>{hookRun("lkAfter",e,s),lkShow(e,n,s)},60),()=>{}),t),
 "euNuTI4":function(t){return lkAfter(actFormPc(...arguments),"act","acts",t)},
 "kEMy00H":function(t){return lkAfter(permitOpen(t),"permitv","permits",t)},
 "sLsXrMf":function(t){return lkAfter(bkFormPc(...arguments),"bk","bookings",t)},

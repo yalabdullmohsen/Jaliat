@@ -138,6 +138,7 @@ create table if not exists public.perm_limits(
   reason text, set_by uuid, set_at timestamptz not null default now(), primary key (user_id, dept, area));
 alter table public.perm_limits enable row level security;
 revoke all on public.perm_limits from public, anon, authenticated;
+update public.data_sources set tables = array_append(tables, 'perm_limits'), updated_at = now() where entity = 'permissions' and not 'perm_limits' = any (tables);
 comment on table public.perm_limits is 'تقييد صريح: الموظف المذكور لا يعمل في هذا المجال إلا بما مُنح له بالاسم. غيابه = صلاحيات الدور كاملة';
 
 create or replace function public.perm_area_can(p_area text, p_op text) returns boolean

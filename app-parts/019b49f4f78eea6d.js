@@ -53,6 +53,7 @@
 "s1JS8lY":async t=>{if(t.target.id==="dp-st")return DP.st=t.target.value,render();const e=t.target.dataset?.dpuser;if(!e)return;const{error:n}=await sb.rpc("set_user_dept",{p_uid:e,p_dept:t.target.value});if(n)return toast("تعذّر التغيير: "+n.message);const s=S.profiles.find(a=>a.id===e);s&&(s.dept=t.target.value),toast("نُقل الموظف إلى "+dpName(t.target.value))},
 "q0Bm3LV":t=>t.data?.done_at||(t.status==="منجز"?(t.updated_at||"").slice(0,10):""),
 "Gv1ao9U":(t,e)=>Math.max(0,Math.round((new Date(e)-new Date(t))/864e5)),
+"gXb2sV3":async function(t,e,n){if(t!=="notes"||!dpOnly())return _tput82.call(T,t,e,n);if(e)await _tput82.call(T,t,e,n);else{const{error:s}=await sb.from("notes").insert({data:n,dept:dpMe()});if(s)throw s}await dpLoadNotes()},
 "1DgxfhP":async function(t,e){await _tdel82.call(T,t,e),t==="notes"&&dpOnly()&&await dpLoadNotes()},
 "CHNGdgf":function(){const t=S.notes,e=dpOnly()?dpMe():jlSec();S.notes=new Map([...t].filter(([n])=>noteDept(n)===e));try{return vNotes0()}finally{S.notes=t}},
 "zpI3nRA":function(){return vAudit0().replaceAll(">dept_items<",">سجل قسم<")},

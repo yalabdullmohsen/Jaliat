@@ -1,0 +1,11 @@
+/* v712: شريط مسار المعاملة */
+.flow{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:12px;margin-bottom:12px}
+.flow ol{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.flow li{display:grid;justify-items:center;align-content:start;gap:2px;text-align:center;position:relative;padding-top:18px;font-size:var(--fs-sm)}
+.flow li::before{content:"";position:absolute;top:0;width:12px;height:12px;border-radius:50%;border:2px solid var(--line);background:var(--surface);z-index:1}
+.flow li+li::after{content:"";position:absolute;top:6px;inset-inline-start:calc(-50% + 6px);inset-inline-end:calc(50% + 10px);height:2px;background:var(--line)}
+.flow li.done::before{background:var(--primary);border-color:var(--primary)}.flow li.done+li.done::after,.flow li.done+li.now::after{background:var(--primary)}
+.flow li.now::before{border-color:var(--gold);background:var(--gold)}.flow li.now{font-weight:700}.flow li.stop::before{border-color:var(--bad);background:var(--bad)}.flow li:is(.wait,.none){color:var(--muted)}
+.flow li button{border:0;background:none;color:var(--primary);font:inherit;padding:4px 2px;min-height:32px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}.flow li span{padding:4px 2px;min-height:32px;overflow-wrap:anywhere}
+.flow small{color:var(--muted);font-size:var(--fs-2xs);font-weight:400}.flow small.bad{color:var(--bad)}
+.flow-n{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.flow-n>span{flex:1 1 160px;display:grid;gap:2px}

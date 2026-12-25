@@ -34,7 +34,7 @@ function wsDates0(){ const L = [], E = S.E || [], until = TODAY;
   E.filter(e => e.live && e.start && e.start > until && wsIn(e.start, WS_DAYS)).sort((a, b) => a.start.localeCompare(b.start))
     .forEach(e => L.push({ d:e.start, k:"gold", t:`يبدأ ${e.type || "نشاط"}${e.comm ? " · " + e.comm : ""}`, s:`${wsWhen(e.start)}${e.mosName ? " · " + e.mosName : ""}`, nx:"تأكّد من التصريح والمحاضر", open:`act:${e.id}`, l:"فتح النشاط" }));
   const byAct = new Map(); (S.permits || []).filter(p => !p.revoked && p.act_id && p.until).forEach(p => { const o = byAct.get(p.act_id); if (!o || p.until > o.until) byAct.set(p.act_id, p); });
-  byAct.forEach(p => { const e = S.byId?.get(p.act_id); if (!e || !e.live || !wsIn(p.until, WS_DAYS) || (e.end && e.end <= p.until)) return;
+  byAct.forEach(p => { const e = S.byId?.get(p.act_id); if (!e || !e.live || !wsIn(p.until, WS_DAYS) || (e.end && e.end <= p.until) || !staffPermit(p.act_id, p.until)) return;
     L.push({ d:p.until, k:diffDays(TODAY, p.until) <= 3 ? "bad" : "warn", t:`ينتهي التصريح ${p.no || ""}`.trim(), s:`${wsWhen(p.until)}${e.mosName ? " · " + e.mosName : ""}`, nx:"أصدر تصريحًا جديدًا", open:`act:${e.id}`, l:"فتح النشاط" }); });
   const off = typeof BK_OFF !== "undefined" ? BK_OFF : ["ملغى"];
   (S.bks || []).filter(b => !off.includes(b.status) && wsIn(b.day, WS_DAYS)).forEach(b => { const h = typeof hallBy !== "undefined" ? hallBy[b.hall] : null;

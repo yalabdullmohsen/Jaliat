@@ -13,7 +13,7 @@ TITLES.deptperm = "الموظفون والصلاحيات";
 /*DH-PURE*/
 const DH_ACT = { grant:"منح دائم", revoke:"سحب", temp_grant:"منح مؤقت", temp_revoke:"إنهاء منح مؤقت", expire:"انتهاء المدة", deleg_create:"تفويض إجازة",
   deleg_cancel:"إلغاء تفويض", deleg_end:"انتهاء تفويض", task_move:"نقل مهام بالتفويض", tpl_save:"حفظ مجموعة", tpl_archive:"أرشفة مجموعة", tpl_apply:"تطبيق مجموعة",
-  head_assign:"تعيين رئيس القسم", head_end:"إنهاء رئاسة القسم" };
+  limit:"تقييد في مجال", unlimit:"رفع التقييد", head_assign:"تعيين رئيس القسم", head_end:"إنهاء رئاسة القسم" };
 const DH_CAP = { head:"رئيس القسم", director:"مدير الإدارة العامة", owner:"قرار المالك", system:"تلقائي" };
 const DH_FILTERS = [["all", "الكل"], ["active", "فعّال"], ["off", "موقوف"], ["temp", "لديه مؤقت أو تفويض"], ["none", "بلا صلاحيات"]];
 /* الدالة غير موجودة في الخادم بعد (قبل تطبيق B10) */
@@ -70,7 +70,7 @@ const dhGate = t => `<div class="panel dh-gate">${esc(t)}</div>`;
 /* ---------- تحميل ---------- */
 async function dhLoad(force){ if (DH.busy || (!force && DH.sp && Date.now() - DH.spAt < 6e4)) return; DH.busy = true;
   const { data, error } = await dhRpc("dept_staff_perms"); DH.busy = false; DH.spAt = Date.now();
-  DH.spErr = error ? dhMsg(error, "تعذّر تحميل موظفي القسم الآن") : ""; if (!error) DH.sp = data || {};
+  DH.spErr = error ? dhMsg(error, "تعذّر تحميل موظفي القسم الآن") : ""; if (!error) { DH.sp = data || {}; const l = await sb.rpc("dept_perm_limits", { p_dept:DH.sp.dept || null }); DH.lim = l.error ? null : l.data || []; }
   if (DH.sel && !dhStaff(DH.sel)) { DH.sel = null; DH.pend = {}; } }
 async function dhLoadLog(){ const d = DH.sp?.dept; if (!d) return;
   const { data, error } = await sb.from("perm_log").select("id,at,actor,actor_cap,target,action,perm,reason,expires_at,after").eq("dept", d).order("id", { ascending:false }).limit(300);
@@ -106,12 +106,21 @@ function dhQset(s, cat){ const ks = dhAreaOps(cat); if (ks.length < 2 || !s.mana
   const btn = (mode, label) => `<button type="button" class="btn btn-ghost dh-qb" data-dh="qset" data-area="${esc(area)}" data-mode="${esc(mode)}">${esc(label)}</button>`;
   return `<div class="dh-qset" role="group" aria-label="ضبط سريع لـ${esc(cat)}"><span class="dh-ql">ضبط سريع:</span>
       ${btn("all", "الكل")}${has("edit") ? btn("edit", "تعديل فقط") : ""}${has("add") ? btn("add", "إضافة فقط") : ""}${btn("none", "لا شيء")}</div>`; }
+/* v712: المحرر يعمل بصلاحيات دوره كاملة، والتقييد في مجال بعينه قرار صريح مستقل عن المنح */
+const dhLimited = (uid, area) => (DH.lim || []).some(x => x.user_id === uid && x.area === area);
+function dhLimitRow(s, cat){ const area = (DH.sp.keys || []).find(k => k.category === cat && k.area)?.area; if (!area || s.role !== "editor" || !DH.lim) return "";
+  const on = dhLimited(s.id, area);
+  return `<div class="dh-qset"><span class="dh-ql">${on ? "مقيَّد: يعمل هنا بما هو مفعّل أدناه فقط" : "يعمل هنا بصلاحيات المحرر كاملة"}</span>${s.manageable && s.active ? `<button type="button" class="btn btn-ghost dh-qb" data-dh="limit" data-area="${esc(area)}" data-k="${esc(cat)}">${on ? "رفع التقييد" : "تقييد"}</button>` : ""}</div>`; }
+async function dhLimit(area, cat){ const s = dhStaff(DH.sel); if (!s) return; const on = !dhLimited(s.id, area);
+  const reason = await dhReason(on ? `تقييد ${s.name} في «${cat}»؟` : `رفع التقييد عن ${s.name} في «${cat}»؟`, on ? "لن يعمل في هذا المجال إلا بما هو مفعّل له بالاسم." : "تعود له صلاحيات المحرر كاملة في هذا المجال.", on ? "تقييد" : "رفع التقييد"); if (reason === null) return;
+  const { error } = await dhRpc("dept_perm_limit", { p_uid:s.id, p_area:area, p_on:on, p_reason:reason }); if (error) return toast(dhMsg(error, "تعذّر حفظ التقييد"));
+  toast(on ? "قُيّد في هذا المجال" : "رُفع التقييد"); DH.log = null; await dhRefresh(); }
 function dhDetail(){ const s = dhStaff(DH.sel); if (!s) return `<div class="panel dh-det dh-hint">اختر موظفًا لعرض صلاحياته وتعديلها.</div>`;
   const eff = dhEff(s.perms), cats = [...new Set(DH.sp.keys.map(k => k.category))], ch = dhChanges(eff, DH.pend), tpls = DH.sp.templates || [];
   return `<section class="panel dh-det" aria-label="صلاحيات ${esc(s.name)}">
       <header class="dh-dh"><div><h3>${esc(s.name)}</h3><div class="dh-sc">${dhChip(s)}</div></div>
         ${s.manageable && s.active && tpls.length ? `<button type="button" class="btn btn-ghost" data-dh="tplapply">تطبيق مجموعة</button>` : ""}</header>
-      ${cats.map(c => `<div class="dh-cat"><h4>${esc(c)}</h4>${dhQset(s, c)}${DH.sp.keys.filter(k => k.category === c).map(k => dhKeyRow(s, k, eff)).join("")}</div>`).join("")}
+      ${cats.map(c => `<div class="dh-cat"><h4>${esc(c)}</h4>${dhLimitRow(s, c)}${dhQset(s, c)}${DH.sp.keys.filter(k => k.category === c).map(k => dhKeyRow(s, k, eff)).join("")}</div>`).join("")}
       ${ch.length ? `<div class="dh-bar" role="status"><span>${arCount(ch.length, DH_N.chg)} ${ch.length > 2 ? "لم تُحفظ" : "لم يُحفظ"}</span><span class="dh-bb"><button type="button" class="btn btn-ghost" data-dh="undo">تراجع</button><button type="button" class="btn btn-primary" data-dh="save">معاينة وحفظ</button></span></div>` : ""}</section>`; }
 function dhCompare(){ const L = DH.cmp.map(dhStaff).filter(Boolean); if (L.length < 2) return `<div class="panel dh-det dh-hint">اختر موظفَين أو ثلاثة من القائمة للمقارنة.</div>`;
   const E = L.map(s => dhEff(s.perms));
@@ -331,6 +340,7 @@ document.addEventListener("click", ev => { const g = ev.target.closest("[data-dh
       const on = D.mode === "all" ? true : D.mode === "none" ? false : k.op === D.mode, cur = !!eff[k.key]?.perm;
       if (on === cur) delete DH.pend[k.key]; else DH.pend[k.key] = on; }
     return render(); }
+  if (a === "limit") return run(dhLimit(D.area, D.k));
   if (a === "undo") { DH.pend = {}; return render(); }
   if (a === "save") return run(dhSave());
   if (a === "temp") return run(dhTemp(D.k));

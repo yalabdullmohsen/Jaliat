@@ -849,6 +849,7 @@
    "dhKeyChecks(t.perms)": 1,
    "dhList()": 1,
    "dhQset(s, c)": 1,
+   "dhLimitRow(s, c)": 1,
    "dhT(\"الجمعة القادمة بلا خطيب\", n(\"fri_next_miss\"), \"bad\", \"radar\")": 1,
    "dhT(\"بلا تاريخ\", n(\"act_nodate\"), \"bad\", \"fix\")": 1,
    "dhT(\"تستحق هذا الأسبوع\", ob.week || 0, \"warn\", \"oblig\")": 1,

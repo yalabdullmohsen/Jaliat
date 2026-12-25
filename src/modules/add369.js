@@ -11,7 +11,7 @@ async function lkShow(kind, tbl, id){ if (!id) return; const { data, error } = a
   const b = $(".drawer-b"); if (!(data || []).length || !b || !S.form || S.form.kind !== kind || S.form.id !== id || b.querySelector(".lk-log")) return;
   b.insertAdjacentHTML("beforeend", `<details class="lk-log"><summary>${esc("سجل التغييرات المنتقلة تلقائيًا")} <span class="chip">${esc(String(data.length))}</span></summary><ol>` + data.map(lkItem).join("") + `</ol></details>`); }
 /* نوافذ النشاط والتصريح والحجز: تُفتح ثم يظهر سجل تغييراتها */
-const lkAfter = (r, kind, tbl, id) => { if (id) Promise.resolve(r).then(() => setTimeout(() => lkShow(kind, tbl, id), 60), () => {}); return r; };
+const lkAfter = (r, kind, tbl, id) => { if (id) Promise.resolve(r).then(() => setTimeout(() => { hookRun("lkAfter", kind, id); lkShow(kind, tbl, id); }, 60), () => {}); return r; };
 function actForm(id){ return lkAfter(actFormPc(...arguments), "act", "acts", id); }
 function permitView(id){ return lkAfter(permitOpen(id), "permitv", "permits", id); }
 function bkForm(id){ return lkAfter(bkFormPc(...arguments), "bk", "bookings", id); }

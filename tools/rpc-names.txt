@@ -21,6 +21,8 @@ coord_move_decide
 coord_move_list
 coord_suggest
 dept_backup_get
+dept_perm_limit
+dept_perm_limits
 epoch_set
 exec_dashboard
 fin_export_log
@@ -154,6 +156,7 @@ subst_preview
 take_dept_backup
 team_backup
 trk_list
+tx_flow
 tx_list
 tx_timeline
 vapid_public

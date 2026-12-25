@@ -382,7 +382,7 @@ async function iaAnswerSem(q){ const n = iaNorm(q);
   IA.frame = { dom:r.dom, f:r.f, by:r.by, ops:r.ops, ids:A.ids || null, title:A.title };
   A.noCp = true; return A; };
 /* المحادثة الجديدة تبدأ بإطار سياق فارغ (عزل بين المحادثات) */
-function iaNew(){ IA.frame = null; return iaNew0.apply(this, arguments); }
+function iaNew(){ IA.frame = null; IA.flowRef = ""; return iaNew0.apply(this, arguments); }
 
 /* ======================= 5) الواجهة: إجابة تبدأ بالنتيجة، رسم بياني عند فائدته، نطاق البيانات، مصادر مطوية، اقتراحات مرتبطة بالموضوع ======================= */
 const IA2_IC = { doc:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z M14 3v5h5 M9.5 13h7 M9.5 16.5h7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>`,

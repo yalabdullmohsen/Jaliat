@@ -584,7 +584,7 @@ document.addEventListener("click", ev => { const t = ev.target.closest("#ia-btn,
   if (D.iacopy) { const a = IA.msgs[ix("iacopy")]?.ans; return a && navigator.clipboard?.writeText(iaPlain(a)).then(() => toast("نُسخت الإجابة"), () => toast("تعذّر النسخ")); }
   if (D.iacsv) { const a = IA.msgs[ix("iacsv")]?.ans; if (a?.table) iaDownload(`مساعد-إنجاز-${iaToday()}.csv`, iaCSV(a.table.cols, a.table.rows), "text/csv;charset=utf-8"); return; }
   if (D.iaprint) return iaPrint(ix("iaprint"));
-  if (D.iasrc) { const [i, j] = D.iasrc.split(":").map(Number), s = IA.msgs[i]?.ans?.src?.[j]; if (s?.go) { if (iaMobile()) iaToggle(false); go(s.go); } return; }
+  if (D.iasrc) { const [i, j] = D.iasrc.split(":").map(Number), s = IA.msgs[i]?.ans?.src?.[j]; if (s?.go) { if (iaMobile()) iaToggle(false); s.tok ? openLink(s.tok) : go(s.go); } return; }
   if (D.iago) { if (iaMobile()) iaToggle(false); return go(D.iago); }
   if (D.iacpgo) return iaCpGo(ix("iacpgo"));
   if (D.iapaste) { const i = ix("iapaste"); return navigator.clipboard?.readText ? navigator.clipboard.readText().then(x => { const el = $("#ia-rp-" + i); if (el) el.value = x; }, () => toast("اسمح بقراءة الحافظة أو الصق يدويًا (Ctrl+V)")) : toast("الصق يدويًا (Ctrl+V)"); }

@@ -13,8 +13,7 @@ const TYPES = { ".html":"text/html", ".js":"text/javascript", ".css":"text/css",
     await ctx.route("**/vendor/supabase-js@2.45.4/supabase.js", rt => rt.fulfill({ status:200, contentType:"text/javascript", body:"" }));
     await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); sessionStorage.setItem("sri-retry", "1"); });
     await ctx.addInitScript({ path:path.join(__dirname, "seed.js") }); await ctx.addInitScript({ path:path.join(__dirname, "fake.js") });
-    await ctx.addInitScript(() => { const iso = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
-      const D = window.__DB; D.acts = [...(D.acts || []), { id:"cx1", dept:"com_m", data:{ type:"درس", title:"درس التجربة", comm:"الهندية", lect:"محاضر تجريبي", days:[1], time:"19:00", start:iso(-3), end:iso(60), status:"مجدول", notes:"" } }];
+    await ctx.addInitScript(() => { const D = window.__DB;
       const F = ["2027-01-01", "2027-01-08"], R = [];
       for (let i = 0; i < 14; i++) for (const f of F) { const st = i === 2 ? "norec" : i === 5 ? "look" : "ready";
         R.push({ fri:f, kh_id:"kx" + i, mosque:"مسجد التجربة " + (i + 1), comm:"الجالية " + (i % 4 + 1), plan:i === 7 ? "other" : "pri", plan_name:"خطيب " + (i + 1), plan_pid:"", plan_src:"الأساسي", who:st === "norec" ? "pri" : i === 5 ? "bak" : i === 7 ? "other" : "pri",
@@ -36,11 +35,16 @@ const TYPES = { ".html":"text/html", ".js":"text/javascript", ".css":"text/css",
     await p.locator('[data-rvf="done"]').click(); await p.waitForTimeout(150); assert.match(await p.locator(".rv-t").innerText(), /شهد المنسق/);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي " + w);
     // تعارض الحفظ: زميل غيّر الحقل نفسه والحقل الآخر بعد فتح النافذة
-    cur = "conflict"; const id = "cx1"; await p.evaluate(i => { go("acts"); actForm(i); }, id); await p.waitForSelector("#drawer [data-save]");
-    const f = await p.evaluate(id => { const D = window.__DB, r = D.acts.find(x => x.id === id); r.data = { ...r.data, notes:"كتبه الزميل", x_other:"تعديل آخر" }; const el = document.querySelector('#drawer [name="notes"],#drawer #f-notes,#drawer [data-f="notes"]'); if (!el) return [...document.querySelectorAll("#drawer input,#drawer textarea")].map(e => e.id || e.name).join(); el.value = "كتبته أنا"; el.dispatchEvent(new Event("input", { bubbles:true })); return "ok"; }, id);
-    assert.equal(f, "ok", f); await p.locator("#drawer [data-save]").first().click(); await p.waitForSelector(".cf-b", { timeout:6000 }); await p.screenshot({ path:`${OUT}/conflict-${w}.png` });
+    cur = "conflict"; const id = "n_com"; await p.evaluate(i => { go("notes"); noteForm(i); }, id); await p.waitForSelector("#drawer [data-save]");
+    await p.evaluate(id => { const r = window.__DB.notes.find(x => x.id === id); r.data = { ...r.data, body:"كتبه الزميل", x_other:"تعديل آخر" }; }, id); await p.locator("#n-body").fill("كتبته أنا"); await p.locator("#drawer [data-save]").first().click(); await p.waitForSelector(".cf-b", { timeout:6000 }); await p.screenshot({ path:`${OUT}/conflict-${w}.png` });
     assert.match(await p.locator(".cf-b").innerText(), /كتبه الزميل/); await p.locator('[data-cf="mine"]').click(); await p.waitForTimeout(900);
-    const d = await p.evaluate(id => window.__DB.acts.find(x => x.id === id).data, id); assert.equal(d.notes, "كتبته أنا"); assert.equal(d.x_other, "تعديل آخر", "تعديل الزميل الآخر باقٍ");
+    const d = await p.evaluate(id => window.__DB.notes.find(x => x.id === id).data, id); assert.equal(d.body, "كتبته أنا"); assert.equal(d.x_other, "تعديل آخر", "تعديل الزميل الآخر باقٍ");
+    // مسار المعاملة داخل السجل
+    cur = "flow"; await p.evaluate(() => { window.__DB.rpcFns.tx_flow = x => ({ ref:"ap:900-2", no:"900-2", kind:"موافقة", status:"بانتظار التصريح", open:true, next:"إصدار التصريح", tok:"pact:a1", why:"", owner:"u1", due:"2026-12-20", late:5, steps:[
+      { t:"request", l:"طلب المنسق", st:"done", tok:"req:1", at:"2026-12-01" }, { t:"wq", l:"كتاب الطلب", st:"done", tok:"wq:1", n:"900-1" }, { t:"approval", l:"الموافقة", st:"done", tok:"doc:900-2", n:"900-2", at:"2026-12-10" }, { t:"act", l:"النشاط", st:"done", n:2 }, { t:"permit", l:"التصريح", st:"now", n:"1 من 2" }] });
+      closeDrawer(); S.canWrite = true; window.jlSec = () => "com_m"; S.form = { kind:"act", id:"a1" }; openDrawer("نشاط رقم 12", "<p>بيانات النشاط</p>"); S.form = { kind:"act", id:"a1" }; return flowShow("act", "a1", "act:a1"); });
+    await p.waitForSelector(".flow", { timeout:4000 }); await p.waitForTimeout(500); assert.equal(await p.locator('.flow [aria-current="step"]').count(), 1); assert.match(await p.locator(".flow").innerText(), /إصدار التصريح[\s\S]*متأخرة/); await p.screenshot({ path:`${OUT}/flow-${w}.png` });
+    assert.ok(await p.evaluate(() => { const f = document.querySelector(".flow"); return f.scrollWidth <= f.clientWidth + 1; }), "المسار لا يتجاوز عرض النافذة");
     await ctx.close(); console.log("✓ " + w);
   }
   await b.close(); srv.close(); assert.deepEqual(errs, []); console.log("OK");

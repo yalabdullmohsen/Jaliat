@@ -104,7 +104,8 @@ function ia4Chat(messages, o){ o = o || {}; const run = async () => {
 async function ia4Plan(q){ try { const prev = IA.frame?.title || ""; const raw = await ia4Chat(ia4PlanMsgs(q, prev), { json:IA4_SCHEMA, t:0, max:160 }); return JSON.parse(raw); } catch (e) { logErr("ia4:plan", e); return null; } }
 
 /* الربط بالمحرك: القواعد تحسم المنع والحقن والنوايا الواضحة، والنموذج يفهم ما بقي ويكتب الإجابة */
-async function iaAnswer(q){ if (IA4.st !== "ready" || ia2Split(q).length > 1) return iaAnswerSem(q);
+async function iaAnswer(q){ if (!IA_BLOCKED.test(iaNorm(q)) && ia2Split(q).length < 2) { const f = await iaFlow(q); if (f) return f; }
+  if (IA4.st !== "ready" || ia2Split(q).length > 1) return iaAnswerSem(q);
   const n = iaNorm(q), ctx = iaCtx(), N = ia2Names();
   const dc = ia2Decide(q, { oldFn:x => iaRoute(x, { today:ia2T() }), frame:IA.frame || null, view:ctx.view, names:N, today:ia2T(), hasEnt:typeof iaEnt === "function" && iaHasEnt(iaEnt(q)), wqx:!!IA.wqx, blocked:IA_BLOCKED.test(n) });
   if (dc.kind === "blocked" || dc.kind === "guard") return iaAnswerSem(q);

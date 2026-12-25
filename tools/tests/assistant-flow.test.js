@@ -1,0 +1,12 @@
+// v712: المساعد يميّز سؤال «أين وصلت المعاملة» عن الأسئلة العامة، ويعرف المقصود أو يسأل عنه.
+const { test } = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), M = path.join(__dirname, "../../src/modules");
+const cut = (f, a, b) => { const s = fs.readFileSync(path.join(M, f), "utf8"); return s.slice(s.indexOf(a), s.indexOf(b)); };
+const iaNorm = new Function(cut("add290.js", "/*IA-PURE*/", "/* جذع تقريبي") + "; return iaNorm;")();
+const { iafNo, iafPick, iafLines } = new Function(cut("add454.js", "/*IAF-PURE*/", "/*IAF-PURE-END*/") + "; return { iafNo, iafPick, iafLines };")();
+const pick = (q, ent, last) => iafPick(iaNorm(q), iafNo(q), ent, last), E = { t:"act", v:"a1" };
+test("فصحى وخليجية عن السجل المفتوح", () => { for (const q of ["وين وصلت المعاملة؟", "أين وصل الطلب؟", "ليش متأخرة؟", "لماذا تأخرت المعاملة", "منو المسؤول؟", "من المسؤول عنها؟", "وش الناقص؟", "شنو باقي؟", "ما الخطوة التالية؟", "شنو بعدها", "ما حالة هذه المعاملة", "ايش الناقص"]) assert.deepEqual(pick(q, E), E, q); });
+test("الرقم المكتوب يسبق السجل المفتوح", () => { assert.deepEqual(pick("وين وصلت 2611-7001؟", E), { t:"no", v:"2611-7001" }); assert.deepEqual(pick("حالة المعاملة ٢٦١١-٧٠٠١"), { t:"no", v:"2611-7001" }); assert.deepEqual(pick("وين وصل طلب 41؟"), { t:"req", v:"41" }); assert.deepEqual(pick("ليش متأخر ط-41"), { t:"req", v:"41" }); });
+test("سؤال لاحق يبقى على المعاملة نفسها، وبلا سياق يسأل", () => { assert.deepEqual(pick("ومن المسؤول؟", null, "ap:1-2"), { t:"ref", v:"ap:1-2" }); assert.deepEqual(pick("وين وصلت المعاملة؟"), { t:"ask" }); });
+test("الأسئلة العامة لا تتحول إلى معاملة واحدة", () => { for (const q of ["المعاملات التي تحتاج رئيس القسم", "كم عدد الكتب؟", "التصاريح المتأخرة", "ما المطلوب مني اليوم؟", "ما البيانات الناقصة؟", "كيف أصدر تصريح درس؟", "أنشطة الجالية الهندية", "شنو ناقص كشف المكافآت"]) assert.equal(pick(q, E), null, q); });
+test("الجواب يذكر المرحلة والسبب والمسؤول والمهلة", () => { const f = { open:true, status:"بانتظار التصريح", next:"إصدار التصريح", why:"1 نشاط جارٍ بلا تصريح", due:"2026-12-20", late:5, steps:[{ l:"الموافقة", n:"9-1", st:"done" }, { l:"النشاط", n:2, st:"done" }, { l:"التصريح", n:"1 من 2", st:"now" }] };
+  const L = iafLines(f, "", d => d, k => k + " أيام").join("\n"); for (const x of ["وصلت إلى: التصريح 1 من 2", "تمّ: الموافقة 9-1، النشاط 2", "المطلوب الآن: إصدار التصريح", "لا مسؤول محدَّد", "متأخرة 5 أيام"]) assert.ok(L.includes(x), x + "\n" + L); });
