@@ -13,8 +13,6 @@ function auditRun(){ const R = [], since = addDays(TODAY, -45), act = gActive();
   for (const [c, L] of Object.entries(grp)) R.push({ sev:"warn", area:"الجاليات", t:`${arCount(L.length, "نشاط", { adj:"مسجّل" })} باسم المجموعة «${c}»`, d:"اربطها بالجالية الدقيقة حتى يُحسم المنسق", go:"fix" });
   /* 3) أنشطة ناقصة أو مخالفة */
   const nm = act.filter(e => !e.mosque).length; if (nm) R.push({ sev:"warn", area:"الأنشطة", t:`${arCount(nm, "نشاط")} بلا مسجد`, d:"يمنع كشف التعارض وإصدار التصريح", go:"fix" });
-  const exp = {}; for (const e of act) { const d = docBy[e.doc]; if (e.doc && d?.end && d.end < TODAY) (exp[e.doc] = exp[e.doc] || []).push(e); }
-  for (const [no, L] of Object.entries(exp)) R.push({ sev:"bad", area:"الموافقات", t:`الموافقة ${no} منتهية وفيها ${arCount(L.length, "نشاط", { adj:"جارٍ" })}`, d:`انتهت ${fmt(docBy[no].end)}، جدّد أو أوقف الأنشطة`, go:"renew" });
   const nd = act.filter(e => e.doc && !docBy[e.doc]).length; if (nd) R.push({ sev:"warn", area:"الموافقات", t:`${arCount(nd, "نشاط")} برقم موافقة غير موجود في الموافقات`, d:"تحقق من رقم الموافقة", go:"fix" });
   /* 4) منسقون وجاليات */
   const live = (S.coords || []).filter(c => c.status !== "سابق"), byPh = {}; for (const c of live) if (c.phone) (byPh[c.phone] = byPh[c.phone] || new Set()).add(c.name);
@@ -22,9 +20,8 @@ function auditRun(){ const R = [], since = addDays(TODAY, -45), act = gActive();
   for (const c of live) { if (!c.comm) R.push({ sev:"warn", area:"المنسقون", t:`المنسق ${c.name} بلا جالية`, d:"اربطه بجاليته من صفحة المنسقين", go:"coords" }); else if (!commNames.includes(c.comm)) R.push({ sev:"warn", area:"المنسقون", t:`المنسق ${c.name}: الجالية «${c.comm}» غير مسجلة`, d:"", go:"coords" }); }
   const dup = {}; for (const n of commNames) (dup[nzG(n)] = dup[nzG(n)] || []).push(n); for (const L of Object.values(dup)) if (L.length > 1) R.push({ sev:"warn", area:"الجاليات", t:`جاليات متشابهة الاسم: ${L.join(" / ")}`, d:"قد تكون مكررة، قرّر الدمج", go:"coords" });
   return R; }
-const gSend = async (x, c) => { if (!c || new Set(x.coords.map(k => k.comm)).size < 2) return true; return uiConfirm(`«${x.comm}» تضم ${arCount(new Set(x.coords.map(k => k.comm)).size, "جالية", { acc:1 })} ولم يتحدد صاحب الموافقة ${x.d?.no || ""}.`, { title:`هل ${c.name} (${c.comm}) هو صاحبها فعلًا؟`, ok:"نعم، أرسل له", tone:"warn" }); };
+const gSend = async (x, c) => { if (!c || new Set(x.coords.map(k => k.comm)).size < 2) return true; return uiConfirm(`«${x.comm}» تضم ${arCount(new Set(x.coords.map(k => k.comm)).size, "جالية", { acc:1 })} ولم يتحدد منسقها.`, { title:`هل ${c.name} (${c.comm}) هو المقصود؟`, ok:"نعم، أرسل له", tone:"warn" }); };
 
-async function rtSend(spec, copyOnly, markOnly){ if (!copyOnly && !markOnly) { const [kind, key, i] = spec.split("|"), x = rtItems(kind).find(y => rtKey(kind, y) === key); if (x && !(await gSend(x, x.coords[+i]))) return; } return rtSend0(spec, copyOnly, markOnly); }
 
 /* ================= التحديث المركزي: كل حفظ للقوائم يمر من T.ref، وإعادة تسمية جالية ينشرها الخادم إلى كل السجلات التابعة ================= */
 S.renamed = S.renamed || {};

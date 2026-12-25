@@ -22,7 +22,7 @@ const ntGram = s => String(s || "").replace(/(^|\s)(\d+) نشاط مرتبط ب�
 /* رقم الكتاب أو الطلب كتلة واحدة لا تنكسر بين سطرين */
 const ntNo = s => esc(s).replace(/\d{4}-\d{4,5}(?:-\d{1,2})?/g, m => `<bdi dir="ltr" class="nt-no">${m}</bdi>`);
 /* عنوان المجموعة لما يتكرر نوعه */
-const NT_GROUP = { wq_new:"كتب جديدة في وثيقة", wq_ok:"موافقات جديدة من وثيقة", wqx_approval:"موافقات جديدة من وثيقة", wq_no:"اعتذارات من وثيقة", doc_expiring:"موافقات تنتهي قريبًا", permit_missing:"موافقات تحتاج استكمالًا قبل التصريح", booking_new:"حجوزات جديدة", kh_missing:"بيانات خطباء ناقصة", health:"تنبيهات صحة النظام", act_changed:"تعديلات على الأنشطة", account_request:"طلبات إنشاء حساب", sermon_rec:"تسجيلات جديدة" };
+const NT_GROUP = { wq_new:"كتب جديدة في وثيقة", wq_ok:"موافقات جديدة من وثيقة", wqx_approval:"موافقات جديدة من وثيقة", wq_no:"اعتذارات من وثيقة", permit_missing:"موافقات تحتاج استكمالًا قبل التصريح", booking_new:"حجوزات جديدة", kh_missing:"بيانات خطباء ناقصة", health:"تنبيهات صحة النظام", act_changed:"تعديلات على الأنشطة", account_request:"طلبات إنشاء حساب", sermon_rec:"تسجيلات جديدة" };
 /* عدة دروس في إشعار واحد: العدد والسبب مرة واحدة ثم الأسماء، لا سطر كامل لكل درس */
 function ntPermit(b){ const L = [...new Set(b.split("\n").map(x => x.trim()).filter(Boolean))].map(x => x.split(" · ")), R = L.filter(x => x.length > 2);
   const why = [...new Set(L.map(x => x.slice(x.length > 2 ? 2 : 0).join("، ").replace("على النشاط ملاحظة تحذير تحتاج قرارًا: ", "")))].join("؛ ");

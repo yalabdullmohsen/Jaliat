@@ -6,7 +6,7 @@ const NK = [
   ["task_new", "مهمة جديدة مسندة لي"], ["task_seen", "اطّلاع الموظف على المهمة", true], ["task_progress", "استلام المهمة وبدء تنفيذها", true], ["task_due", "تذكير بمواعيد المهام والمتأخر منها"], ["task_done", "إنجاز المهام التي أسندتها", true],
   ["mention", "ذكري في تعليق"], ["comment", "تعليق على ما عدّلته"], ["act_changed", "تعديل أو حذف نشاط عدّلته"], ["note_new", "ملاحظات الفريق الجديدة"],
   ["booking_new", "حجوزات القاعات الجديدة"], ["booking_changed", "تعديل على حجوزاتي"], ["booking_today", "تذكير بحجوزات اليوم والمبدئية"],
-  ["doc_expiring", "موافقات تقترب من الانتهاء (14/7/3/1 يوم)"], ["sermon_missing", "خطب جمعة غير مسجلة", true]];
+  ["sermon_missing", "خطب جمعة غير مسجلة", true]];
 /* v247: الوقت النسبي من الدالة المركزية arAgo (add241) */
 const ago = iso => arAgo(iso);
 
@@ -250,7 +250,6 @@ function taskFrom(kind, id){
   if (kind === "note") { const n = S.notes.get(id); if (!n) return; return taskForm(null, { title:n.title || "متابعة ملاحظة", details:n.body || "", due:addDays(TODAY, 3), link:`#note:${id}` }); }
   if (kind === "cf") { const e = S.byId.get(id); if (!e) return; const others = e.cf.map(c => `#${c.o.n} (${c.k === "lect" ? "نفس المحاضر" : "نفس المسجد"}، ${c.o.mosName}، ${daysText(c.o)} ${c.o.time || ""})`).join("، ");
     return taskForm(null, { title:`حل تعارض النشاط #${e.n} مع ${e.cf.map(c => "#" + c.o.n).join("، ")}`, details:`النشاط #${e.n}: ${e.comm}، ${e.mosName}، ${daysText(e)} ${e.time || ""}، ${e.lect || ""}\nيتعارض مع: ${others}\nالمطلوب: التنسيق مع المنسق وتعديل الوقت أو المكان أو المحاضر.`, due:addDays(TODAY, 3), link:`#act:${id}` }); }
-  if (kind === "doc") { const d = docBy[id]; if (!d) return; return taskForm(null, { title:`تجديد الموافقة ${d.no}، ${d.comm || ""}`, details:`الموافقة تنتهي ${fmt(d.end)} وعليها ${arCount(S.E.filter(e => e.doc === d.no && e.live).length, "نشاط")}.\nالمطلوب: إعداد كتاب التجديد في وثيقة ومتابعته.`, due:d.end && d.end > TODAY ? addDays(d.end, -3) : addDays(TODAY, 2), link:`#doc:${d.no}` }); }
   if (kind === "req") { const r = S.reqs.find(x => x.id === id); if (!r) return; return taskForm(null, { title:`متابعة الطلب ${rqNo(r)}، ${r.data?.org || r.data?.comm || ""}`, details:`المطلوب: مراجعة الطلب، إعداد كتاب وثيقة، وإبلاغ المنسق ${r.data?.coord || ""}.`, due:addDays(TODAY, 2), link:`#req:${id}` }); }
 }
 function cfPairs(){ const seen = new Set(), out = []; for (const e of S.E) for (const c of e.cf) { const k = [e.n, c.o.n].sort((a, b) => a - b).join("-"); if (seen.has(k) || !RUN(e)) continue; seen.add(k); out.push({ a:e, b:c.o, k:c.k, key:k }); } return out; }

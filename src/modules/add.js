@@ -51,10 +51,6 @@ function smartInsights(){
   if (cf.length) out.push({ lv:"bad", ic:"!", t:`تعارض في المحاضر أو المسجد (${arCount(cf.length, "نشاط")})`, s:"افتح أي نشاط منها وستجد مواعيد بديلة خالية من التعارض", go:"acts", f:F0({ st:"cf" }) });
   const miss = fixRows().length;
   if (miss) out.push({ lv:"bad", ic:"✎", t:`بيانات ناقصة (${miss})`, s:"كل سجل وما ينقصه بالضبط، أكملها لتظهر في التقويم والإحصاءات بدقة", go:"fix" });
-  const ending = E.filter(e => e.live && in7(e.end) && e.status !== "مكتمل");
-  if (ending.length) out.push({ lv:"warn", ic:"i-hourglass", t:`أنشطة تنتهي خلال 7 أيام (${ending.length})`, s:"جدّد الموافقة أو اجعل الحالة «مكتمل»", go:"acts", f:F0({ st:"ينتهي قريباً" }) });
-  const docsSoon = S.docs.filter(d => d.end && d.end >= TODAY && diffDays(TODAY, d.end) <= 14);
-  if (docsSoon.length) { const linked = E.filter(e => docsSoon.some(d => d.no === e.doc)).length; out.push({ lv:"warn", ic:"▤", t:`وثائق تنتهي خلال أسبوعين (${docsSoon.length})`, s:linked ? `الأنشطة المرتبطة بها: ${linked}` : "", go:"docs" }); }
   const starting = E.filter(e => e.live && e.start > TODAY && in7(e.start));
   if (starting.length) out.push({ lv:"info", ic:"▶", t:`أنشطة تبدأ خلال أسبوع (${starting.length})`, s:[...new Set(starting.map(e => e.comm).filter(Boolean))].slice(0, 4).join("، "), go:"acts", f:F0({ st:"قادم" }) });
   const runComms = new Set(run.map(e => e.comm)); const idle = commNames.filter(c => !runComms.has(c));
@@ -86,7 +82,6 @@ function vHome0(){
   const upc = E.filter(e => e.st === "قادم").length;
   const cf = conflicts().length;
   const today = E.filter(e => onDay(e, now)).sort(bySlot);
-  const expDocs = S.docs.filter(d => d.end && d.end >= TODAY && diffDays(TODAY, d.end) <= WARN_DAYS).sort((a, b) => a.end < b.end ? -1 : 1);
   const t = TYPES.map(x => [x, E.filter(e => e.type === x).length]);
   const wk = weekDays().map(d => { const L = E.filter(e => onDay(e, d)); return { d, n:L.length, t:TYPES.map(x => L.filter(e => e.type === x).length) }; });
   const ins = smartInsights();
@@ -122,7 +117,6 @@ function vHome0(){
       <div class="panel"><div class="panel-h"><h3>آخر التعديلات</h3><button class="btn btn-ghost" data-go="audit">السجل الكامل</button></div><div class="list">
         ${S.audit.slice(0, 6).map(x => `<div class="li"><span class="chip ${axColor(x.action)}">${esc(axLabel(x.action))}</span><span><span class="t">${esc(whoName(x.user_id))}</span><br><span class="s">${esc(x.summary || "")}</span></span><span class="s num">${fmtTime(x.at)}</span></div>`).join("") || `<div class="empty">لا تعديلات بعد</div>`}
       </div></div>
-      ${expDocs.length ? `<div class="panel"><div class="panel-h"><h3>وثائق تنتهي قريبًا</h3></div><div class="list">${expDocs.slice(0, 5).map(d => `<button class="li" data-open="doc:${esc(d.no)}"><span class="n">${esc(d.no)}</span><span class="s">${esc(d.subj)}</span><span class="chip warn">${arCount(diffDays(TODAY, d.end), "يوم")}</span></button>`).join("")}</div></div>` : ""}
     </div>
   </div></div>`;
 }

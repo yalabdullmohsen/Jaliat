@@ -210,7 +210,9 @@ async function obLoad(){ if (!OB.busy) { OB.busy = true;
   const { data, error } = await rpcList("obligations_list", null, ["kind", "ref"]); OB.busy = false; OB.loaded = true; OB.at = Date.now();
   OB.err = error ? rpcErr(error, "تعذّر تحميل الالتزامات الآن، وبقية الصفحات تعمل كالمعتاد") : "";
   if (!error) OB.list = [...(data || [])].sort((a, b) => String(a.due || "9").localeCompare(String(b.due || "9"))); }
-  OB.all = (OB.list || []).slice(); akObFilter(); }
+  if ((OB.list || []).some(x => x.kind === "permit_expiry") && !S.permits.length) await loadPermits();
+  OB.list = (OB.list || []).filter(x => { if (x.kind !== "permit_expiry") return true; const p = S.permits.find(y => y.no === x.ref); return !!p && staffPermit(p.act_id, p.until); }).map(noRenewTx);
+  OB.all = OB.list.slice(); akObFilter(); }
 function obEnsure(){ if (OB.busy || !S.me || (OB.loaded && Date.now() - OB.at < 3e5)) return;
   obLoad().then(() => { ibBadges(true); if (S.view === "oblig" && $("#drawer").hidden) render(); }); }
 function obOpen(r){ if (!r) return; const ref = String(r.ref || "");

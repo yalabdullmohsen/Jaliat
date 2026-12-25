@@ -41,8 +41,6 @@ function prioBase(){
   if (unseen.length) P.push({ w:90, k:"gold", t:`${arCount(unseen.length, "مهمة", { adj:"جديد" })} لم تفتحها`, s:"رئيس القسم يرى أنك لم تطّلع عليها بعد", act:{ go:"tasks", l:"فتح" } });
   const newReq = (S.reqs || []).filter(r => !r.data?.ack && r.status !== "مرفوض");
   if (newReq.length) P.push({ w:85, k:"gold", t:`${arCount(newReq.length, "طلب", { tail:"منسق" })} بلا تأكيد استلام للمنسق`, s:"أكّد الاستلام برقم الطلب عبر واتساب", act:{ go:"inbox", l:"الطلبات" } });
-  const exp = S.docs.filter(d => d.end && d.end >= TODAY && d.end <= addDays(TODAY, 10) && S.E.some(e => e.doc === d.no && e.live) && !(S.tasks || []).some(t => t.link === `#doc:${d.no}` && TK_OPEN.includes(t.status)));
-  if (exp.length) P.push({ w:80, k:"warn", t:`${arCount(exp.length, "موافقة")} تنتهي خلال 10 أيام بلا مهمة تجديد`, s:exp.slice(0, 3).map(d => `${d.no} (${fmt(d.end)})`).join("، "), act:S.admin ? { tkfrom:`doc|${exp[0].no}`, l:"إسناد تجديد" } : { open:`doc:${exp[0].no}`, l:"فتح" } });
   const tent = (S.bks || []).filter(b => b.status === "مبدئي" && b.day >= TODAY && b.day <= addDays(TODAY, 3));
   if (tent.length) P.push({ w:70, k:"warn", t:`${arCount(tent.length, "حجز", { tail:"قاعة", adj:"مبدئي" })} خلال 3 أيام يحتاج تأكيد`, s:"", act:{ go:"halls", l:"الحجوزات" } });
   if (TODAY > SERM_SINCE && (td === 6 || td === 0) && typeof SR !== "undefined") { const d = dOf(TODAY); d.setDate(d.getDate() - ((d.getDay() + 2) % 7)); const fri = isoOf(d); const miss = [...S.khatibs.keys()].filter(k => !SR.rows.has(fri + "|" + k)).length; if (miss && S.khatibs.size) P.push({ w:65, k:"t1", t:`سجّل خطب جمعة ${fmt(fri)} (${miss} غير مسجلة)`, s:"زر «تعبئة تلقائية» يسجّل الخطيب الأساسي لكل مسجد", act:{ go:"rewards", l:"المكافآت" } }); }

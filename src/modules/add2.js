@@ -69,8 +69,7 @@ async function delComment(id, btn){
  hookOn("noteForm", (_r, id) => { if (id && S.form?.kind === "note") attachCmts("notes", id); }, "add2:noteForm");
  hookOn("listForm", (_r, kind, key) => {
   if ((kind === "mos" || kind === "doc") && key !== undefined && S.form?.i >= 0) attachCmts(kind === "mos" ? "mosques" : "docs", String(key));
-  if (kind === "doc" && key !== undefined && docBy[key]) $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost cp-ask" type="button" data-iaopen>${icon("i-spark")} اسأل المساعد</button>`);
-  if (kind === "doc" && tkMgr() && docBy[key]) $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost" type="button" data-tkfrom="doc|${esc(key)}">إسناد مهمة تجديد</button>`); }, "add2:listForm");
+  if (kind === "doc" && key !== undefined && docBy[key]) $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost cp-ask" type="button" data-iaopen>${icon("i-spark")} اسأل المساعد</button>`); }, "add2:listForm");
 
 /* ---------- private notebook ---------- */
 const MCOL = { "":"var(--surface)", g:"var(--oks)", y:"var(--gold-soft)", b:"var(--t1s)", r:"var(--bads)", p:"var(--t2s)" };

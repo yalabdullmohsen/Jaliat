@@ -135,7 +135,7 @@ const IA_IC = { copy:`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y=
 function iaSnap(){ const t0 = iaToday(), E = S.E || [], byId = S.byId || new Map(), safe = f => { try { return f(); } catch (e) { logErr("ia:snap", e); return 0; } };
   return [
     { k:"تعارضات", n:safe(() => iaConflicts(E).length), q:"ما التعارضات؟", tone:"bad" },
-    { k:"تجديد قريب", n:safe(() => iaRenew(E, t0, Math.max(iaWarn("act.renew"), 30)).length), q:"الأنشطة التي تحتاج تجديدًا", tone:"warn" },
+    { k:"طلبات مفتوحة", n:safe(() => (S.reqs || []).filter(r => ["جديد", "قيد المراجعة"].includes(r.status)).length), q:"ما المطلوب مني اليوم؟", tone:"warn" },
     { k:"تصاريح منتهية", n:safe(() => (S.permits || []).filter(p => !p.revoked && p.until && p.until < t0 && IA_LIVE.includes(byId.get(p.act_id)?.st)).length), q:"التصاريح المتأخرة", tone:"warn" },
     { k:"بيانات ناقصة", n:safe(() => iaMissing(E).length), q:"البيانات الناقصة", tone:"warn" } ]; }
 function iaGroups(){ const cm = iaComms()[0], G = [

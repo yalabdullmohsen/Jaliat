@@ -15,6 +15,8 @@ declare const EdgeRuntime: any;
 let T0 = Date.now();
 const TRACE: string[] = [];
 const left = () => BUDGET - (Date.now() - T0);
+const SLOW = /انتهت مهلة|لم تستجب|timed? ?out/i;
+const SPENT = (m: string) => SLOW.test(m) || /ردّ معطوب|ترجمة ناقصة/.test(m);   // محاولة استُهلكت فعلًا: تُحسب، فتبدأ التالية بنموذج آخر
 class Busy extends Error {}
 class NoKey extends Error {}   // المفتاح غائب أو أُبطل: لا تكرار للمحاولة، والحالة waiting_key حتى يُضاف مفتاح صالح
 function tf(url: string, opts: RequestInit = {}, ms = 30000) { const lim = Math.min(ms, left() - 3000); if (lim < 2000) throw new Busy("انتهت مهلة هذه المحاولة، وستُعاد تلقائياً"); return fetch(url, { ...opts, signal: AbortSignal.timeout(lim) }); }
@@ -99,7 +101,8 @@ Deno.serve(async (req) => {
       let uri = r.file_uri as string | null, seg = r.seg || 0, ar = r.translation as string | null;
       const finOnly = !!(r.segs && seg >= r.segs && ar);
       if (!finOnly) {
-        if (!uri || seg === 0) {
+        /* الملف المرفوع يصلح للمحاولة التالية بعد المهلة، فلا يُستهلك وقتها في رفعه من جديد */
+        if (!uri || (seg === 0 && !SPENT(r.err || ""))) {
           const { data: blob, error } = await sb.storage.from("requests").download(r.path); if (error || !blob) throw new Error("تعذّر تحميل التسجيل");
           uri = await gemUpload(blob, mime); seg = 0;
           const segs = r.secs ? Math.max(1, Math.ceil(r.secs / SEG)) : null;
@@ -110,7 +113,9 @@ Deno.serve(async (req) => {
         const parts = [{ file_data: { mime_type: mime, file_uri: uri } }, { text:
           `هذا تسجيل ${r.kind === "lesson" ? "درس ديني" : "خطبة جمعة"} لجالية مسلمة في الكويت${r.lang ? ` (اللغة المتوقعة: ${r.lang})` : ""}.\nاستمع فقط للمقطع من ${mm(from)} إلى ${mm(to)} من التسجيل، من أوله إلى آخر كلمة فيه.\nأعد JSON بالمفاتيح:\nlanguage: اسم لغة الكلام بالعربية.\ntranscript: كل كلمة منطوقة حرفياً وبالترتيب، بلغة المتحدث الأصلية وبخطها الأصلي (مثلاً التلغو بالخط التلغوي)، ولا تُكتب بالعربية إلا الجمل المنطوقة بالعربية فعلاً. ممنوع التلخيص والحذف ووضع نقاط (...). إن لم تتضح كلمة فاكتب [غير واضح] وأكمل ما بعدها.\ntranslation: ترجمة عربية فصحى أمينة لكل جملة في transcript دون تلخيص، والآيات والأحاديث بنصها العربي المعروف.\nend: true إذا انتهى التسجيل قبل ${mm(to)} أو لم يبق كلام بعد هذا المقطع.\nإن كان المقطع صامتاً أو خارج مدة التسجيل فأعد نصوصاً فارغة و end=true.` }];
         await sb.from("sermon_recs").update({ touched_at: new Date().toISOString() }).eq("id", id);   // نبض: لا يبدأ sermon_watch نسخة ثانية أثناء العمل
-        let out = await gem(parts, true, 100000, await audioModels());
+        // كل محاولة تبدأ بنموذج مختلف: كان النموذج البطيء يستهلك وقت كل محاولة وحده، فلا يُجرَّب غيره أبدًا (25/12: خطبة علقت أكثر من 4 ساعات)
+        const AM = await audioModels(), turn = Math.max(0, (r.tries || 1) - 1) % AM.length;
+        let out = await gem(parts, true, 100000, [...AM.slice(turn), ...AM.slice(0, turn)]);
         // لا نص في مقطع فيه كلام متوقع: تُجرَّب النماذج الأخرى، ولا تُعتمد خطبة فارغة أبدًا (18/12: خطبتان «مترجمتان» بلا نص)
         if (!out.transcript && (r.secs || 0) - from >= 20) {
           const tried = MODEL;
@@ -162,7 +167,7 @@ Deno.serve(async (req) => {
     const msg = String((e as Error).message || e).slice(0, 300);
     if (id && e instanceof NoKey) { await sb.from("sermon_recs").update({ status: "waiting_key", err: null, seg: 0, tries: 0 }).eq("id", id); return new Response("waiting key", { status: 503 }); }
     if (id && (e instanceof Busy || (e as Error).name === "TimeoutError")) { const { data: t } = await sb.from("sermon_recs").select("tries").eq("id", id).maybeSingle(); const quota = /الحد المجاني/.test(msg);   /* الحد اليومي لكل النماذج: كل محاولة تستهلك الحصة نفسها، فالمحاولة التالية بعد 45 دقيقة */
-      await sb.from("sermon_recs").update({ err: msg, tries: Math.max(0, (t?.tries || 1) - 1), ...(quota ? { touched_at: new Date(Date.now() + 45 * 60000).toISOString() } : {}) }).eq("id", id);   /* ازدحام مؤقت (الحد المجاني أو مهلة) لا يُحسب من المحاولات */ return new Response(msg, { status: 503 }); }
+      await sb.from("sermon_recs").update({ err: msg, tries: SPENT(msg) ? t?.tries || 1 : Math.max(0, (t?.tries || 1) - 1), ...(quota ? { touched_at: new Date(Date.now() + 45 * 60000).toISOString() } : {}) }).eq("id", id);   /* ازدحام مؤقت (الحد المجاني) لا يُحسب من المحاولات، والمهلة والرد المعطوب يُحسبان فيتوقف sermon_watch بعد 12 */ return new Response(msg, { status: 503 }); }
     if (id) await sb.from("sermon_recs").update({ status: "error", err: msg, seg: 0 }).eq("id", id);
     return new Response(String(e), { status: 500 });
   }

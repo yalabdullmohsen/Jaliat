@@ -1,4 +1,4 @@
-// v391: التجديد مرتبط بالتصاريح: درس تصريحه ساري أو جُدِّد لا يُطلب تجديده في البوابة ولا يظهر في تذكيرات الموظف ولا في كتاب التجديد
+// v391: درس تصريحه ساري أو جُدِّد لا يُطلب تجديده في البوابة ولا يدخل كتاب التجديد. v711: لا مطالبة بالتجديد عند الموظف في أي شاشة
 // التشغيل: node tools/e2e/renew-cover.e2e.js   |   SHOTS=/tmp/shots node tools/e2e/renew-cover.e2e.js
 const path = require("node:path"), http = require("node:http"), fs = require("node:fs");
 const { chromium } = require(process.env.PW || "/opt/npm-tools/node_modules/playwright");
@@ -41,12 +41,14 @@ const DAY = n => new Date(Date.now() + n * 864e5 + 108e5).toISOString().slice(0,
     await ctx.route(u => !u.href.startsWith(base), rt => rt.fulfill({ status:200, contentType:/\.css|fonts\.g/.test(rt.request().url()) ? "text/css" : "text/javascript", body:"" }));
     await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); localStorage.setItem("vd", "com_m"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); sessionStorage.setItem("sri-retry", "1"); });
     await ctx.addInitScript({ path:path.join(__dirname, "seed.js") }); await ctx.addInitScript(d => { const D = window.__DB; D.rpcFns = Object.assign(D.rpcFns || {}, { staff_lesson_cover:() => [{ act:"zA", until:d, pid:"p", pno:"JL-T-1", by:"zN", n:"900", doc:"Z-2" }] }); }, DAY(170)); await ctx.addInitScript({ path:path.join(__dirname, "fake.js") });
-    const p = await ctx.newPage(); p.on("pageerror", e => errs.push(`${w}: ${e.message}`)); const T = s => p.waitForTimeout(s || 400), shot = n => SHOTS && p.screenshot({ path:path.join(SHOTS, `rc-${n}-staff-${w}.png`) });
+    const p = await ctx.newPage(); p.on("pageerror", e => errs.push(`${w}: ${e.message} ${(e.stack || "").split("\n").slice(1, 4).join(" ")}`)); const T = s => p.waitForTimeout(s || 400), shot = n => SHOTS && p.screenshot({ path:path.join(SHOTS, `rc-${n}-staff-${w}.png`) });
     await p.goto(`${base}/index.html`); await p.waitForFunction(() => typeof S === "object" && S.me && document.querySelector("#nav .ng230"), null, { timeout:20000 }); await T(900);
-    await p.evaluate(async () => { await lcLoad(); const c = S.E.find(e => e.comm)?.comm, mk = (id, doc, m) => ({ ...S.E[0], id, doc, n:id, comm:c, mosName:m, lect:"محاضر " + m, status:"مجدول", live:true, gov:"حولي" });
-      S.docs.unshift({ no:"Z-1", comm:c, end:addDays(TODAY, 5) }, { no:"Z-3", comm:c, end:addDays(TODAY, 6) }); S.E.push(mk("zA", "Z-1", "المغطى"), mk("zB", "Z-3", "الباقي"), { ...mk("zA", "Z-3", "المغطى") }); S.rtTab = "soon"; go("renew"); }); await T(900); await shot("renew");
-    const r = await p.evaluate(() => ({ L:rtItems("soon").map(x => x.d.no + ":" + x.acts.map(e => e.id)), t:document.querySelector("#view, main").innerText, k:rnLetters("Z-3").map(x => x.n + x.html).join(), q:renewList().map(x => x.d.no), b:rnBlock("Z-3") }));
-    ok(!r.L.some(x => x.startsWith("Z-1")) && r.L.includes("Z-3:zB") && !r.q.includes("Z-1"), `${w}: التذكيرات ${r.L.slice(0, 4)}`); ok(/مستثناة من التذكير/.test(r.t), `${w}: لا تنبيه في البطاقة`); ok(/الباقي/.test(r.k) && !/المغطى/.test(r.k), `${w}: كتاب التجديد فيه درس مغطى`); ok(/JL-T-1/.test(r.b), `${w}: صندوق الكتاب`);
+    await p.evaluate(async () => { await lcLoad(); const c = S.E.find(e => e.comm)?.comm, mk = (id, doc, m) => ({ cf:[], issues:[], days:[], ...S.E[0], id, doc, n:id, comm:c, mosName:m, lect:"محاضر " + m, status:"مجدول", live:true, gov:"حولي" });
+      S.docs.unshift({ no:"Z-1", comm:c, end:addDays(TODAY, 5) }, { no:"Z-3", comm:c, end:addDays(TODAY, 6) }); S.E.push(mk("zA", "Z-1", "المغطى"), mk("zB", "Z-3", "الباقي"), { ...mk("zA", "Z-3", "المغطى") }); go("home"); }); await T(900); await shot("renew");
+    const r = await p.evaluate(() => ({ k:rnLetters("Z-3").map(x => x.n + x.html).join(), b:rnBlock("Z-3") }));
+    ok(/الباقي/.test(r.k) && !/المغطى/.test(r.k), `${w}: كتاب التجديد فيه درس مغطى`); ok(/JL-T-1/.test(r.b), `${w}: صندوق الكتاب`);
+    for (const v of ["home", "renew", "docs", "acts", "tasks", "radar"]) { const t = await p.evaluate(async v => { go(v); await new Promise(r => setTimeout(r, 700)); return document.querySelector("#view").innerText; }, v); await shot("staff-" + v);
+      const m = /[^\n]*(جدّد|تذكير التجديد|بلا مهمة تجديد|لا طلب تجديد|تذكير المنسق|تنتهي خلال \d+ يومًا ولم)[^\n]*/.exec(t); ok(!m, `${w} ${v}: مطالبة بالتجديد عند الموظف: ${m && m[0]}`); }
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${w}: تمرير أفقي`); await ctx.close(); }
   await b.close(); srv.close(); if (errs.length) { console.error("FAIL renew-cover\n" + errs.join("\n")); process.exit(1); } console.log("PASS renew-cover");
 })().catch(e => { console.error(e); process.exit(1); });

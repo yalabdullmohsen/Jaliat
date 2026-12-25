@@ -1,5 +1,5 @@
 /* v352 (طلب يوسف 14/12/2026): زر «تم طلب التجديد» بجانب «فتح» و«نسخ كتاب» و«لا يرغب بالتجديد»
-   في «طلبات البوابة» (تجديد موافقة وطلبات تجديد) وفي «تذكيرات المنسقين». للموظفين فقط: لا يصل المنسق ولا تراه البوابة.
+   في «طلبات البوابة» (تجديد موافقة وطلبات تجديد). للموظفين فقط: لا يصل المنسق ولا تراه البوابة.
    بعد الضغط يختفي البند من الشاشة. السجل في صف داخلي واحد بجدول الملاحظات (للموظفين فقط)، لا يظهر في شاشة الملاحظات. */
 const RRM_ID = "sys:renew-requested";
 const RRM = { marks:{} };
@@ -10,20 +10,17 @@ async function rrmMark(k, comm, kind){
   const marks = { ...RRM.marks, [k]:{ at:new Date().toISOString(), by:S.me?.id || null, comm:comm || "", ...(kind ? { kind } : {}) } };
   const body = { title:"سجل داخلي: تم طلب التجديد (للموظفين فقط)", status:"مغلقة", sys:true, marks };
   await T.put("notes", RRM_ID, body); RRM.marks = marks; S.notes.delete(RRM_ID); if (!kind) await sent346Coord(k, true); }
-/* تذكيرات المنسقين */
-{  hookOn("rtItems", (L, kind) => { return kind === "update" ? L : L.filter(x => !rrmHas("doc:" + x.d.no)); }, "add341:rtItems"); }
-{  hookOn("rtCard", (h, kind, x) => { if (kind === "update" || !S.canWrite) return h;
-  return h.replace(/<div class="rt-more">/, m => m + rrmBtn("doc:" + x.d.no, x.d.comm)); }, "add341:rtCard"); }
+hookOn("rtItems", (L, kind) => kind === "update" ? L : L.filter(x => !rrmHas("doc:" + x.d.no)), "add341:rtItems");
 /* طلبات البوابة: صفوف «تجديد موافقة» وطلبات «تجديد» */
 function rrmKey(k, id){ if (k === "renew") return "doc:" + id; const r = (S.reqs || []).find(x => x.id === id); return r && r.data?.kind === "تجديد" ? "req:" + id : ""; }
 document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-rrm]"); if (!t) return; ev.stopImmediatePropagation(); ev.preventDefault();
   if (!S.canWrite || t.disabled) return;
   const pin = t.closest(".pin-r")?.dataset.pin;
   if (pin) { const [k,id]=pin.split("|"); if (!pinRenewRow(t,k,id) || rrmKey(k,id)!==t.dataset.rrm) return; }
-  else if (!t.closest(".rt-c")) return;
+  else return;
   if (!t.dataset.armed) { t.dataset.armed = "1"; t.textContent = "اضغط مرة ثانية للتأكيد"; t.classList.add("rt-arm"); setTimeout(() => { if (t.isConnected && !t.disabled) { delete t.dataset.armed; t.textContent = "تم تأكيد الطلب"; t.classList.remove("rt-arm"); } }, 4000); return; }
   t.disabled = true; const key = t.dataset.rrm;
   try { await rrmMark(key, t.dataset.rrmc); } catch (e) { t.disabled = false; return writeFail(e); }
-  t.closest(".pin-r")?.remove(); t.closest(".rt-c")?.remove();
+  t.closest(".pin-r")?.remove();
   pinBadge();
   toast("تم تأكيد الطلب: انتقل إلى «المعاملات المؤكدة»، ويظهر للمنسق «جاري عمل اللازم»"); if ($("#drawer").hidden) render(); }, true);

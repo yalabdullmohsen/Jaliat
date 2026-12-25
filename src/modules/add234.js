@@ -124,7 +124,7 @@ const AXK = {
       ["issued_at","تاريخ الإصدار",p => axD(p.issued_at)],["until","ساري حتى",p => axD(p.until)],["revoked","الحالة",p => p.revoked ? "ملغى" : p.until && p.until < TODAY ? "منتهي" : "ساري"],["act_id","النشاط المرتبط",p => p.act_id ? "رقم " + (S.byId?.get?.(p.act_id)?.n ?? "—") : ""]],
     core:["sheikh","mosque","until","act_id"],
     next:p => { if (p.revoked) return []; const l = axLeft(p.until);
-      return [l != null && l < 0 && ["انتهى التصريح: إن استمر الدرس فيلزم تصريح جديد", "ساري حتى"], l != null && l >= 0 && l <= slaWarn("permit.renew") && [`ينتهي بعد ${arCount(l, "يوم", { acc:1 })}: راجع حاجة التجديد`, "ساري حتى"], !p.act_id && ["غير مرتبط بنشاط مسجّل: اربطه لتسهل متابعته", "النشاط المرتبط"]].filter(Boolean); } },
+      return [l != null && l < 0 && ["انتهى التصريح: إن استمر الدرس فيلزم تصريح جديد", "ساري حتى"], l != null && l >= 0 && l <= slaWarn("permit.renew") && [`ينتهي بعد ${arCount(l, "يوم", { acc:1 })}`, "ساري حتى"], !p.act_id && ["غير مرتبط بنشاط مسجّل: اربطه لتسهل متابعته", "النشاط المرتبط"]].filter(Boolean); } },
   req: { label:"طلب وارد", tbl:"requests", get:id => (S.reqs || []).find(r => String(r.id) === String(id)), head:r => `طلب وارد: ${r.data?.subj || r.title || ""}`,
     fields:[["subj","الموضوع",r => r.data?.subj || r.subject],["comm","الجالية",r => r.data?.comm],["coord","المنسق",r => r.data?.coord],["org","الجهة",r => r.data?.org],["date","التاريخ",r => axD(r.data?.date)],
       ["status","الحالة"],["created_at","تاريخ الورود",r => axD(r.created_at)],["files","المرفقات",r => Array.isArray(r.files) ? arCount(r.files.length, "ملف") : ""]],

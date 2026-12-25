@@ -331,7 +331,6 @@ function attBlock(e){
 function alerts0(){
   const A = [];
   const nReq = S.reqs.filter(r => r.status === "جديد").length; if (nReq) A.push({ k:"gold", t:`${arCount(nReq, "طلب", { adj:"وارد جديد" })}`, go:"inbox" });
-  const exp = S.docs.filter(d => d.end && d.end >= TODAY && d.end <= addDays(TODAY, 14) && S.E.some(e => e.doc === d.no && e.live)); if (exp.length) A.push({ k:"warn", t:`${arCount(exp.length, "موافقة")} تنتهي خلال 14 يومًا`, s:exp.slice(0, 4).map(d => d.no + " (" + fmt(d.end) + ")").join("، "), go:"docs" });
   const cf = S.E.filter(e => e.cf.length && RUN(e)).length; if (cf) A.push({ k:"bad", t:`${arCount(Math.round(cf / 2) || 1, "تعارض")} في الأنشطة الجارية`, go:"acts", f:{ cf:1 } });
   if (typeof SR !== "undefined" && SR.loaded !== false) { const d = dOf(TODAY); d.setDate(d.getDate() - ((d.getDay() + 2) % 7)); const fri = isoOf(d); const miss = [...S.khatibs.keys()].filter(k => !SR.rows.has(fri + "|" + k)).length; if (fri < TODAY && miss && S.khatibs.size) A.push({ k:"t1", t:`${arCount(miss, "خطبة", { adj:"غير مسجل" })} لجمعة ${fmt(fri)}`, go:"rewards" }); }
   const today = S.E.filter(e => e.live && e.start <= TODAY && e.end >= TODAY && e.days.includes(dOf(TODAY).getDay())).length; A.push({ k:"ok", t:`${arCount(today, "نشاط")} اليوم`, go:"weekly" });
@@ -342,8 +341,6 @@ function alerts0(){
   { const mine = S.tasks.filter(t => t.assignee === S.me?.id && TK_OPEN.includes(t.status)); if (mine.length) A.unshift({ k:mine.some(late) ? "bad" : "gold", t:`${arCount(mine.length, "مهمة", { adj:"مفتوح" })} عليك${mine.some(late) ? ` (${mine.filter(late).length} متأخرة)` : ""}`, go:"tasks" }); }
   { const n = qOpen().length; if (n) A.unshift({ k:"gold", t:`${arCount(n, "سؤال", { adj:"موجّه" })} لك بانتظار إجابتك`, go:"questions" }); }
   if (S.canWrite) { const E = S.E;
-  const exp = S.docs.filter(d => d.end && d.end >= TODAY && diffDays(TODAY, d.end) <= 14 && E.some(e => e.doc === d.no && e.live));
-  if (exp.length) A.push({ k:"warn", t:`${arCount(exp.length, "موافقة")} تنتهي خلال 14 يومًا ولها أنشطة سارية`, s:exp.slice(0, 3).map(d => d.no).join("، "), go:"docs" });
   const P = S.permits || [], pc = apprCtx(), noPerm = E.filter(e => RUN(e) && permitDue(e, pc) && !P.some(p => p.act_id === e.id && pStatus(p)[0] === "ساري"));
   if (noPerm.length && P.length) A.push({ k:"gold", t:`${arCount(noPerm.length, "نشاط", { adj:"جارٍ" })} بلا تصريح ساري`, s:"أصدر التصاريح من صفحة الأنشطة", go:"acts", f:{ st:"run" } });
   const byM = new Map(); E.filter(e => e.now && e.cf.length && e.mosque).forEach(e => byM.set(e.mosque, (byM.get(e.mosque) || 0) + 1));

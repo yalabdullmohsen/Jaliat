@@ -1,66 +1,48 @@
-/* v91 — «تذكيرات المنسقين»: ثلاثة أنواع واضحة (تجديد قريب · انتهت · تحديث بيانات)، رسالة واتساب مرتبة بلا تكرار أسماء وبلا رابط، وإرسال بضغطة */
-Object.assign(TITLES, { renew:"تذكيرات المنسقين" });
-S.rtTab = S.rtTab || "soon";
+/* «تحديث بيانات المنسقين»: رسالة واتساب مرتبة تطلب من المنسق مراجعة بيانات أنشطته، وقرار رئيس القسم في درس انتهت موافقته (add365).
+   v711 (أمر يوسف 25/12/2026): التجديد يطلبه المنسق من البوابة، وهي التي تذكّره؛ لا تذكير ولا مطالبة بالتجديد عند الموظفين في أي شاشة */
+Object.assign(TITLES, { renew:"تحديث بيانات المنسقين" });
 const RT_KINDS = {
-  soon:{ label:"تذكير تجديد", tab:"تنتهي قريبًا", d:"موافقات قاربت على الانتهاء: نذكّر المنسق يجدّدها قبل ما تنتهي.", btn:"إرسال تذكير التجديد", cls:"k-soon" },
-  expired:{ label:"إشعار انتهاء", tab:"انتهت", d:"موافقات انتهت وأنشطتها لسا مسجلة عليها: نبلّغ المنسق ونطلب التجديد.", btn:"إرسال إشعار الانتهاء", cls:"k-exp" },
-  update:{ label:"تحديث بيانات", tab:"تحديث البيانات", d:"نطلب من منسق كل جالية يراجع بيانات أنشطته (المحاضرين، المساجد، الأوقات) ويبلّغنا بأي تغيير.", btn:"إرسال طلب التحديث", cls:"k-upd" } };
-const RT_DB = { soon:"renew", expired:"expired", update:"update" };
+  update:{ label:"تحديث بيانات", tab:"تحديث البيانات", d:"نطلب من منسق كل جالية يراجع بيانات أنشطته (المحاضرين، المساجد، الأوقات) ويبلّغنا بأي تغيير.", cls:"k-upd" },
+  expired:{ label:"انتهت الموافقة", tab:"قرار رئيس القسم", d:"أنشطة انتهت موافقتها ولم تصل الجديدة: تستمر مؤقتًا أو تتوقف بقرارك، ويُبلَّغ المنسق.", cls:"k-exp" } };
 const rtKey = (kind, x) => kind === "update" ? "upd:" + x.comm : x.d.no;
-const rtSent = (kind, key) => S.renewLog.find(r => r.doc_no === key && (r.kind || "renew") === RT_DB[kind] && (kind !== "update" || (Date.now() - new Date(r.sent_at)) < 30 * 864e5));
+const rtSent = key => S.renewLog.find(r => r.doc_no === key && r.kind === "update" && (Date.now() - new Date(r.sent_at)) < 30 * 864e5);
 function rtBuild(d){ const acts = S.E.filter(e => e.doc === d.no && !["ملغى", "مكتمل"].includes(e.status)), comm = d.comm || acts[0]?.comm || "";
   return { d, acts, comm, coords:coFor(comm, acts), left:diffDays(TODAY, d.end) }; }
 function rtItems(kind){ return hookPipe("rtItems", rtItems0, ...arguments); }
 function rtItems0(kind){
-  if (kind === "soon") { const lim = addDays(TODAY, +S.renewDays); return S.docs.filter(d => d.end && d.end >= TODAY && d.end <= lim).map(rtBuild).filter(x => x.acts.length || x.coords.length).sort((a, b) => a.d.end.localeCompare(b.d.end)); }
   if (kind === "expired") return S.docs.filter(d => d.end && d.end < TODAY && d.end >= addDays(TODAY, -90)).map(rtBuild).filter(x => x.acts.length).sort((a, b) => b.d.end.localeCompare(a.d.end));
   const by = new Map(); for (const e of S.E) { if (["ملغى", "مكتمل"].includes(e.status) || !e.comm) continue; (by.get(e.comm) || by.set(e.comm, []).get(e.comm)).push(e); }
   return [...by.entries()].map(([comm, acts]) => ({ comm, acts, coords:coFor(comm, acts) }))
-    .sort((a, b) => (rtSent("update", rtKey("update", a)) ? 1 : 0) - (rtSent("update", rtKey("update", b)) ? 1 : 0) || b.acts.length - a.acts.length); }
+    .sort((a, b) => (rtSent(rtKey("update", a)) ? 1 : 0) - (rtSent(rtKey("update", b)) ? 1 : 0) || b.acts.length - a.acts.length); }
 /* الأنشطة مجمّعة حسب المحاضر: كل اسم مرة واحدة فقط */
 function rtActLines(acts){ const by = new Map(); for (const e of acts) { const k = (e.lect || "").replace(/\s+/g, " ").trim() || "محاضر غير محدد"; const w = `${[e.mosName, e.area].filter(Boolean).join("، ") || "مسجد غير محدد"}، ${[daysText(e), e.time].filter(Boolean).join(" ")}`.replace(/،\s*$/, "").trim(); const L = by.get(k) || by.set(k, []).get(k); if (!L.includes(w)) L.push(w); }
   const out = []; let n = 0; for (const [lect, L] of by) { if (++n > 25) { out.push(`… و${by.size - 25} محاضرين آخرين`); break; } out.push(`• ${lect}\n${L.map(w => `  - ${w}`).join("\n")}`); } return out.join("\n"); }
-function rtMsg(kind, x, c){
-  const who = c ? waTo(c.name) : `منسق الجالية ${commBase(x.comm)}`, X = x.acts.length ? ["*الأنشطة:*", rtActLines(x.acts)] : [], cm = ["الجالية", commBase(x.comm)];
-  if (kind === "update") return waMsg({ t:"تحديث بيانات الأنشطة", who, s:"نرجو مراجعة أنشطة الجالية المسجلة لدينا، وإفادتنا بأي تغيير.", d:[cm], x:X, n:"إن لم يتغير شيء فيكفي الرد بـ «لا تغيير»." });
-  const gone = kind === "expired", no = ["رقم الموافقة", x.d.no];
-  return waMsg({ t:gone ? "انتهاء الموافقة" : "تجديد الموافقة", who, s:gone ? "انتهت موافقة أنشطتكم، ولم تُسجَّل موافقة جديدة." : `موافقة أنشطتكم تنتهي ${x.left === 0 ? "اليوم" : arIn(x.left)}.`, d:[no, cm, [gone ? "انتهت في" : "تنتهي في", fmt(x.d.end)]], x:X, n:`أرسلوا طلب التجديد هنا ${gone ? "في أقرب وقت" : "قبل الانتهاء"}، مع أي تعديل على الأنشطة.`, end:WA_W }); }
+const rtMsg = (x, c) => waMsg({ t:"تحديث بيانات الأنشطة", who:c ? waTo(c.name) : `منسق الجالية ${commBase(x.comm)}`, s:"نرجو مراجعة أنشطة الجالية المسجلة لدينا، وإفادتنا بأي تغيير.", d:[["الجالية", commBase(x.comm)]], x:x.acts.length ? ["*الأنشطة:*", rtActLines(x.acts)] : [], n:"إن لم يتغير شيء فيكفي الرد بـ «لا تغيير»." });
 function rtCard(kind, x){ return hookPipe("rtCard", rtCard0, ...arguments); }
-function rtCard0(kind, x){ const K = RT_KINDS[kind], key = rtKey(kind, x), s = rtSent(kind, key);
-  const left = kind === "soon" ? `<span class="rt-left ${x.left <= 7 ? "bad" : x.left <= 14 ? "warn" : "ok"}">${x.left === 0 ? "تنتهي اليوم" : arIn(x.left)}</span>` : kind === "expired" ? `<span class="rt-left bad">${arAgoDays(-x.left)}</span>` : "";
-  const sub = kind === "update" ? `${arCount(x.acts.length, "نشاط", { adj:"مسجّل" })}` : `موافقة <bdi dir="ltr">${esc(x.d.no)}</bdi> · ${kind === "expired" ? "انتهت" : "تنتهي"} ${fmt(x.d.end)} · ${arCount(x.acts.length, "نشاط")}`;
-  let h = `<div class="rt-c${s ? " sent" : ""}"><div class="rt-top"><span class="rt-badge ${K.cls}">${K.label}</span>${left}${s ? `<span class="rt-ok">✓ أُرسل ${ago(s.sent_at)}، ${esc(pname(s.sent_by) || "")}</span>` : ""}</div>
+/* الإرسال البارز للمنسق الأول فقط، والنسخ داخل «معاينة الرسالة» */
+function rtCard0(kind, x){ const K = RT_KINDS[kind], key = rtKey(kind, x), upd = kind === "update", s = upd && rtSent(key);
+  const sub = upd ? arCount(x.acts.length, "نشاط", { adj:"مسجّل" }) : `موافقة <bdi dir="ltr">${esc(x.d.no)}</bdi> · انتهت ${fmt(x.d.end)} · ${arCount(x.acts.length, "نشاط")}`;
+  return `<div class="rt-c${s ? " sent" : ""}"><div class="rt-top"><span class="rt-badge ${K.cls}">${K.label}</span>${upd ? "" : `<span class="rt-left bad">${arAgoDays(-x.left)}</span>`}${s ? `<span class="rt-ok">✓ أُرسل ${ago(s.sent_at)}، ${esc(pname(s.sent_by) || "")}</span>` : ""}</div>
     <div class="rt-t"><b>${esc(x.comm || "—")}</b><span>${sub}</span></div>
-    ${new Set(x.coords.map(c => c.comm)).size > 1 ? `<div class="rn-none">تنبيه: «${esc(x.comm)}» تضم ${arCount(new Set(x.coords.map(c => c.comm)).size, "جالية", { acc:1 })} ولم يتحدد صاحب الموافقة، تأكد من المنسق قبل الإرسال.</div>` : ""}${x.coords.length ? `<div class="rt-co">${x.coords.map((c, i) => `<div class="rt-p"><span class="rt-av">${esc((c.name || "؟").trim().charAt(0))}</span><div class="rt-pn"><b>${esc(c.name)}</b><span>${esc(c.role || "منسق")} · <bdi dir="ltr">${esc(c.phone)}</bdi></span></div>
-        <button type="button" class="btn ${s ? "" : "btn-primary"} rt-send" data-rtsend="${kind}|${esc(key)}|${i}">${icon("i-wa")} ${s ? "إعادة الإرسال" : K.btn}</button>${s ? "" : `<button type="button" class="btn rt-done" data-rtdone="${kind}|${esc(key)}|${i}">✓ تم إرسال التذكير</button>`}<button type="button" class="btn btn-ghost" data-rtcopy="${kind}|${esc(key)}|${i}">نسخ</button></div>`).join("")}</div>`
-      : `<div class="rn-none">لا يوجد رقم منسق لهذه الجالية، <button type="button" class="lnk" data-go="coords">أضف المنسق</button></div>`}
-    <div class="rt-more"><details class="rn-pre"><summary>معاينة الرسالة</summary><pre>${esc(rtMsg(kind, x, x.coords[0]))}</pre></details>${kind !== "update" ? `<button type="button" class="btn btn-ghost" data-letter="renew:${esc(x.d.no)}">${icon("i-doc")} كتاب التجديد</button>` : ""}</div></div>`; if (kind !== "update" && x.d) { if (!S.wqOutR) rnLoad(); h = h.replace(/(<div class="rt-t">.*?<\/div>)/s, `$1${rnStrip(x.d.no)}`); }
-  if (kind !== "update" && x.d) h = h.replace('<div class="rt-c', `<div data-rtno="${esc(x.d.no)}" class="rt-c${S.rtFocus === x.d.no ? " rt-focus" : ""}`)
-    .replace(/(<\/ol>)/, `$1<div class="rn2-now"><b>الآن:</b> ${esc(rnNext(x.d.no))}</div>`);
-  /* النسخ ينتقل إلى «معاينة الرسالة»، والإرسال البارز للمنسق الأول فقط */
-  let first = true;
-  h = h.replace(/<button type="button" class="btn btn-ghost" data-rtcopy="([^"]+)">نسخ<\/button>/g, "")
-    .replace(/<button type="button" class="btn btn-primary rt-send"/g, m => { if (first) { first = false; return m; } return '<button type="button" class="btn rt-send"'; })
-    .replace(/<summary>معاينة الرسالة<\/summary>/, () => { const k = kind === "update" ? rtKey(kind, x) : x.d.no; return `<summary>معاينة الرسالة ونسخها</summary><button type="button" class="btn btn-ghost" data-rtcopy="${esc(kind)}|${esc(k)}|0">نسخ نص الرسالة</button>`; });
-  return h;
-}
+    ${x.coords.length ? `<div class="rt-co">${x.coords.map((c, i) => `<div class="rt-p"><span class="rt-av">${esc((c.name || "؟").trim().charAt(0))}</span><div class="rt-pn"><b>${esc(c.name)}</b><span>${esc(c.role || "منسق")} · <bdi dir="ltr">${esc(c.phone)}</bdi></span></div>
+        ${upd ? `<button type="button" class="btn ${s || i ? "" : "btn-primary"} rt-send" data-rtsend="${esc(key)}|${i}">${icon("i-wa")} ${s ? "إعادة الإرسال" : "إرسال طلب التحديث"}</button>${s ? "" : `<button type="button" class="btn rt-done" data-rtdone="${esc(key)}|${i}">✓ تم الإرسال</button>`}` : ""}</div>`).join("")}</div>` : `<div class="rn-none">لا يوجد رقم منسق لهذه الجالية، <button type="button" class="lnk" data-go="coords">أضف المنسق</button></div>`}
+    <div class="rt-more">${upd ? `<details class="rn-pre"><summary>معاينة الرسالة ونسخها</summary><button type="button" class="btn btn-ghost" data-rtcopy="${esc(key)}|0">نسخ نص الرسالة</button><pre>${esc(rtMsg(x, x.coords[0]))}</pre></details>` : ""}</div></div>`; }
 function vRenew(){ return hookPipe("vRenew", vRenew0); }
-const vRenew0 = function(){ const tab = RT_KINDS[S.rtTab] ? S.rtTab : "soon", K = RT_KINDS[tab], all = { soon:rtItems("soon"), expired:rtItems("expired"), update:rtItems("update") }, L = [...all[tab]].sort((a, b) => (rtSent(tab, rtKey(tab, a)) ? 1 : 0) - (rtSent(tab, rtKey(tab, b)) ? 1 : 0));
-  const todo = L.filter(x => !rtSent(tab, rtKey(tab, x))).length;
-  return `<div class="rt"><div class="rt-tabs">${Object.entries(RT_KINDS).map(([k, v]) => { const n = all[k].filter(x => !rtSent(k, rtKey(k, x))).length; return `<button type="button" class="rt-tab ${v.cls}${k === tab ? " on" : ""}" data-rttab="${k}"><b>${n}</b><span>${v.tab}</span><small>${n ? "لم يُرسل لها" : "الكل أُرسل ✓"}</small></button>`; }).join("")}</div>
+function vRenew0(){ const tab = S.rtTab === "expired" && dcHead() ? "expired" : "update", K = RT_KINDS[tab], all = { update:rtItems("update"), expired:dcHead() ? rtItems("expired") : [] }, L = all[tab], todo = all.update.filter(x => !rtSent(rtKey("update", x))).length;
+  return `<div class="rt">${dcHead() ? `<div class="rt-tabs">${Object.entries(RT_KINDS).map(([k, v]) => `<button type="button" class="rt-tab ${v.cls}${k === tab ? " on" : ""}" data-rttab="${k}"><b>${esc(k === "update" ? todo : all[k].length)}</b><span>${v.tab}</span></button>`).join("")}</div>` : ""}
     <div class="rt-info"><div><span class="rt-badge ${K.cls}">${K.label}</span><p>${K.d}</p></div></div>
-    <div class="rt-sum"><span>${arCount(L.length, tab === "update" ? "جالية" : "موافقة", { num:v => `<b>${v}</b>` })}</span><span><b>${todo}</b> باقي عليها إرسال</span></div>
-    ${L.map(x => rtCard(tab, x)).join("") || `<div class="rn-empty"><b>${tab === "soon" ? `لا توجد موافقات تنتهي خلال ${arCount(S.renewDays, "يوم", { acc:1 })}` : tab === "expired" ? "لا توجد موافقات منتهية تحتاج متابعة" : "لا توجد أنشطة مسجلة"} ✓</b></div>`}</div>`; };
-/* زر الإرسال يفتح الواتساب فقط؛ التسجيل «أُرسل» بزر «تم إرسال التذكير» بعد أن يرسل الموظف فعلًا */
-async function rtSend0(spec, copyOnly, markOnly){ const [kind, key, i] = spec.split("|"), x = rtItems(kind).find(y => rtKey(kind, y) === key); if (!x) return; const c = x.coords[+i], msg = rtMsg(kind, x, c);
-  if (copyOnly) { const ok = await cpCopy(msg); return toast(ok ? "نُسخت الرسالة" : "تعذّر النسخ"); }
-  if (!markOnly) return waOpen(c?.phone || "", msg);
-  if (rtSent(kind, key)) return;
-  const { data } = await sb.from("renew_reminders").insert({ doc_no:key, doc_end:x.d?.end || null, phone:c?.phone || "", coord:c?.name || "", sent_by:S.me.id, kind:RT_DB[kind] }).select().single();
-  if (data) { S.renewLog = [data, ...S.renewLog]; toast("سُجّل: تم إرسال التذكير"); if (S.view === "renew" && $("#drawer").hidden) render(); } else toast("تعذّر التسجيل، حاول مرة أخرى"); }
+    <div class="rt-sum"><span>${arCount(L.length, tab === "update" ? "جالية" : "موافقة", { num:v => `<b>${v}</b>` })}</span>${tab === "update" ? `<span><b>${todo}</b> باقي عليها إرسال</span>` : ""}</div>
+    ${L.map(x => rtCard(tab, x)).join("") || `<div class="rn-empty"><b>${tab === "expired" ? "لا أنشطة تنتظر قرارك" : "لا توجد أنشطة مسجلة"} ✓</b></div>`}</div>`; }
+/* زر الإرسال يفتح الواتساب فقط؛ التسجيل «أُرسل» بزر «تم الإرسال» بعد أن يرسل الموظف فعلًا */
+async function rtSend(spec, mode){ const [key, i] = spec.split("|"), x = rtItems("update").find(y => rtKey("update", y) === key); if (!x) return; const c = x.coords[+i], msg = rtMsg(x, c);
+  if (mode === "copy") return toast(await cpCopy(msg) ? "نُسخت الرسالة" : "تعذّر النسخ");
+  if (mode !== "mark") return await gSend(x, c) ? waOpen(c?.phone || "", msg) : void 0;
+  if (rtSent(key)) return;
+  const { data } = await sb.from("renew_reminders").insert({ doc_no:key, doc_end:null, phone:c?.phone || "", coord:c?.name || "", sent_by:S.me.id, kind:"update" }).select().single();
+  if (data) { S.renewLog = [data, ...S.renewLog]; toast("سُجّل: تم الإرسال"); if (S.view === "renew" && $("#drawer").hidden) render(); } else toast("تعذّر التسجيل، حاول مرة أخرى"); }
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t || S.view !== "renew") return; const D = t.dataset;
   if (D.rttab) { S.rtTab = D.rttab; return render(); }
-  if (D.rtsend) return rtSend(D.rtsend); if (D.rtdone) return rtSend(D.rtdone, false, true); if (D.rtcopy) return rtSend(D.rtcopy, true); });
+  if (D.rtsend) return rtSend(D.rtsend); if (D.rtdone) return rtSend(D.rtdone, "mark"); if (D.rtcopy) return rtSend(D.rtcopy, "copy"); });
 
 /* v91 — التفويض بضغطة: أول ما يفتح الموظف النظام وعنده تفويض يطلع له نموذج التصريح معبّأ مباشرة، يراجع ويضغط إصدار */
 (() => { const seen = (id) => { try { return sessionStorage.getItem("pg-auto-" + id); } catch (_) { return "1"; } }, mark = (id) => { try { sessionStorage.setItem("pg-auto-" + id, "1"); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } };

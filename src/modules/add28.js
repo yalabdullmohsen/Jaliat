@@ -1,19 +1,5 @@
-/* ================= v28: «تذكير التجديد»، approvals ending soon → the coordinator, a ready WhatsApp message, one tap ================= */
-Object.assign(TITLES, { renew:"تذكير التجديد" });
-S.renewLog = []; S.renewDays = WARN_DAYS;
+/* v28: سجل رسائل المنسقين (renew_reminders). تذكير التجديد يصل المنسق من البوابة وحدها (أمر يوسف 25/12/2026، v711) */
+S.renewLog = [];
 async function loadRenew(){ const { data } = await sbAll("renew_reminders", { order:[["sent_at", false]] }); S.renewLog = data || S.renewLog || []; }
-const renewSent = no => S.renewLog.find(r => r.doc_no === no);
-function renewList0(){
-  const lim = addDays(TODAY, +S.renewDays);
-  return S.docs.filter(d => d.end && d.end >= addDays(TODAY, -7) && d.end <= lim).map(d => {
-    const acts = S.E.filter(e => e.doc === d.no && !["ملغى", "مكتمل"].includes(e.status));
-    const comm = d.comm || acts[0]?.comm || "";
-    const coords = coFor(comm, acts);
-    return { d, acts, comm, coords, left:diffDays(TODAY, d.end) };
-  }).filter(x => x.acts.length || x.coords.length).sort((a, b) => a.d.end.localeCompare(b.d.end));
-}
 let rnCh = null;
 hookOn("boot9", bootLate(() => { loadRenew().then(() => { if (rnCh) sb.removeChannel(rnCh); rnCh = sb.channel("rn").on("postgres_changes", { event:"INSERT", schema:"public", table:"renew_reminders" }, p => { if (!S.renewLog.some(r => r.id === p.new.id)) S.renewLog = [p.new, ...S.renewLog]; if (S.view === "renew" && $("#drawer").hidden) render(); }).subscribe(); if (S.view === "renew") render(); }); }), "add28:_boot9r28");
-hookOn("priorities", P0 => { const P = P0; const L = renewList().filter(x => !renewSent(x.d.no) && x.left <= 14 && x.coords.length); if (L.length) P.push({ w:93, k:"warn", t:`${arCount(L.length, "موافقة")} تنتهي قريبًا ولم يُذكَّر منسقها`, s:L.slice(0, 3).map(x => x.comm).join("، "), act:{ go:"renew", l:"تذكير بالواتساب" } }); return P.sort((a, b) => b.w - a.w); }, "add28:_prio28");
-hookOn("answer", q => { const t = norm(q); if (/تجديد|تنتهي|ينتهي|انتهاء/.test(t) && /تذكير|منسق|ارسل|رساله|رسالة|واتس/.test(t)) { const L = renewList(); return { title:`موافقات تنتهي قريبًا (${L.length})`, items:L.map(x => ({ t:`${x.comm}، ${x.d.no}`, s:`تنتهي ${fmt(x.d.end)}${renewSent(x.d.no) ? " · ذُكِّر ✓" : " · لم يُذكَّر"}`, go:"renew" })), extra:"افتح «تذكير التجديد» وأرسل لكل منسق بضغطة." }; } }, "add28:answer");
-hookOn("palAll", A0 => { const A = A0; A.unshift({ g:"إجراءات", t:"تذكير المنسقين بانتهاء الموافقات (واتساب)", s:"", ic:"i-wa", run:() => go("renew"), txt:"تذكير تجديد انتهاء موافقة منسق واتساب" }); return A; }, "add28:_palAll28");

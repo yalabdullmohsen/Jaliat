@@ -57,7 +57,7 @@ const PIN = {
     if (x.k === "pin") return (s.role === "شيخ" ? "خطيب أو محاضر" : s.role === "نائب" ? "نائب منسق" : "منسق") + (s.ready ? " · يطلب رقمًا سريًا جديدًا" : " · لم يفعّل حسابه بعد");
     return ""; },
   /* إلى شاشة الاعتماد القائمة */
-  link(x) { return { signup:{ pvt:"sign" }, profile:{ pvt:"upd" }, creport:{ pvt:"reps" }, request:{ open:"#req:" + x.id }, renew:{ go:"renew" }, pin:{ pinset:x.aid } }[x.k] || {}; },
+  link(x) { return { signup:{ pvt:"sign" }, profile:{ pvt:"upd" }, creport:{ pvt:"reps" }, request:{ open:"#req:" + x.id }, renew:{ open:"#doc:" + (x.sum?.doc || x.id) }, pin:{ pinset:x.aid } }[x.k] || {}; },
   hasReply(r) {
     const d=r?.data, v=typeof d?.reply==="string"?d.reply.trim():"";
     if (!v) return false;

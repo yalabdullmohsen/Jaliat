@@ -9,7 +9,7 @@ S.ntfLive = null; S.ntfCount = null; /* ntfLive: هل عمود الأرشفة م
 /* التحميل: غير المؤرشف فقط، والعدّ من الخادم */
 async function loadNtf(){
   const uid=S.me?.id;if(!uid)return;
-  let q = await sb.from("notifications").select("*").eq("user_id", uid).is("archived_at", null).order("created_at", { ascending:false }).limit(150);
+  let q = await sb.from("notifications").select("*").eq("user_id", uid).is("archived_at", null).neq("kind", "doc_expiring").order("created_at", { ascending:false }).limit(150);
   if(S.me?.id!==uid)return;
   if (q.error && /archived_at/.test(q.error.message || "")) { S.ntfLive = false; q = await sb.from("notifications").select("*").eq("user_id", uid).order("created_at", { ascending:false }).limit(150); }
   else if (!q.error) S.ntfLive = true;
@@ -19,7 +19,7 @@ async function loadNtf(){
 }
 async function ntfCountLoad(){
   const uid=S.me?.id;if(!uid)return;
-  let q = sb.from("notifications").select("id", { count:"exact", head:true }).eq("user_id", uid).is("read_at", null).not("kind", "in", `(${NT_INFO.join(",")})`);
+  let q = sb.from("notifications").select("id", { count:"exact", head:true }).eq("user_id", uid).is("read_at", null).not("kind", "in", `(${[...NT_INFO, "doc_expiring"].join(",")})`);
   if (S.ntfLive) q = q.is("archived_at", null);
   const { count, error } = await q;if(S.me?.id!==uid)return;
   S.ntfCount = error ? null : Math.max(0, count - ntfLocal(false)); /* ما هو خارج المحمّل فقط */

@@ -4,12 +4,9 @@ const rnReq = no => S.reqs.filter(r => r.status !== "مرفوض" && ((r.data?.re
 const rnOut = no => (S.wqOutR || []).filter(o => o.src === "renew:" + no && o.status !== "cancelled").sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0];
 async function rnLoad(){ if (S.wqOutR || S.wqOutRBusy) return; S.wqOutRBusy = true; try { const { data } = await sb.from("watheqa_outbox").select("id,no,status,src,created_at").order("created_at", { ascending:false }).limit(150); S.wqOutR = data || S.wqOutR || []; } catch (_) { S.wqOutR = []; } S.wqOutRBusy = false; if (["renew", "docs", "inbox"].includes(S.view) && $("#drawer")?.hidden !== false) render(); }
 
-/* بطاقات التذكير: مسار التجديد تحت العنوان */
 /* صفحة الوثائق: عمود «التجديد» للموافقات القريبة من الانتهاء أو المنتهية */
 hookOn("vDocs", h => { if (!S.wqOutR) rnLoad(); const live = d => d.end && diffDays(TODAY, d.end) <= WARN_DAYS && diffDays(TODAY, d.end) >= -90;
   h = h.replace(/(<th>الأن[^<]*<\/th>)(<\/tr>)/, "$1<th>التجديد</th>$2");
   return h.replace(/<tr data-open="doc:([^"]*)">(.*?)<\/tr>/gs, (m, no, body) => { no = no.replace(/&quot;/g, '"'); const d = S.docs.find(x => x.no === no); let c = "";
-    if (d && live(d)) { const rq = rnReq(no), ou = rnOut(no); c = rq ? `<span class="chip ${RQC[rq.status] || "ok"}">وصل طلب تجديد</span>` : `<span class="chip warn">لا طلب تجديد</span>`; if (ou?.status === "drafted") c += ` <span class="chip ok">مسودة وثيقة</span>`; }
+    if (d && live(d)) { const rq = rnReq(no), ou = rnOut(no); c = rq ? `<span class="chip ${RQC[rq.status] || "ok"}">وصل طلب تجديد</span>` : ""; if (ou?.status === "drafted") c += ` <span class="chip ok">مسودة وثيقة</span>`; }
     return `<tr data-open="doc:${no}">${body}<td>${c}</td></tr>`; }); }, "add67:vDocs");
-/* الرئيسية: موافقات قريبة بلا طلب تجديد */
-hookOn("priorities", P0 => { const P = P0; const L = S.docs.filter(d => d.end && diffDays(TODAY, d.end) >= 0 && diffDays(TODAY, d.end) <= 14 && !rnReq(d.no)); if (S.admin && L.length) P.push({ w:78, k:"warn", t:`${arCount(L.length, "موافقة")} تنتهي خلال 14 يومًا ولم يصل لها طلب تجديد`, s:L.slice(0, 3).map(d => `${d.no} (${esc(d.comm || "")})`).join("، "), act:{ go:"renew", l:"تذكير المنسق" } }); return P.sort((a, b) => b.w - a.w); }, "add67:_prio97");

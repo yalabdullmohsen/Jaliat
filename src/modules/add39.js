@@ -15,7 +15,7 @@ hookOn("priorities", P0 => { const P = P0; if (!S.wq?.length) return P; const re
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-wqts]"); if (!t) return; const [st, id] = t.dataset.wqts.split(":"); wqtSet(id, st); });
 
 /* ================= v40: sidebar search، type to find any page ================= */
-const NAV_KW = { docs:"موافقات وثائق تصاريح", fix:"ناقص بيانات توزيع", rewards:"مكافآت رواتب بنوك ايبان", khatibs:"خطباء جمعة", watheqa:"كتب مراسلات", halls:"قاعات حجز مسرح", renew:"تجديد انتهاء", avail:"تعارض وقت متاح", portal:"بوابة منسقين رابط", whatsapp:"واتساب", decisions:"قرارات تعميم", recs:"توصيات اقتراح", report:"تقرير شهري", stats:"إحصائيات", backups:"نسخ احتياطي", users:"مستخدمين صلاحيات حسابات" };
+const NAV_KW = { docs:"موافقات وثائق تصاريح", fix:"ناقص بيانات توزيع", rewards:"مكافآت رواتب بنوك ايبان", khatibs:"خطباء جمعة", watheqa:"كتب مراسلات", halls:"قاعات حجز مسرح", renew:"تحديث بيانات منسقين", avail:"تعارض وقت متاح", portal:"بوابة منسقين رابط", whatsapp:"واتساب", decisions:"قرارات تعميم", recs:"توصيات اقتراح", report:"تقرير شهري", stats:"إحصائيات", backups:"نسخ احتياطي", users:"مستخدمين صلاحيات حسابات" };
 function navSearchMount(){ const nav = $("#nav"); if (!nav || $("#nav-q")) return;
   nav.insertAdjacentHTML("afterbegin", `<div class="nav-q"><svg><use href="#i-search"/></svg><input id="nav-q" type="search" placeholder="ابحث في القائمة…" autocomplete="off" aria-label="ابحث في القائمة"></div>`); }
 function navFilter(q){ const k = nkey(q || ""), nav = $("#nav"); if (!nav) return; nav.classList.toggle("q-on", !!k);

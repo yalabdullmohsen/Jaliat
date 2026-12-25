@@ -47,7 +47,7 @@ test("كل نوع يفتح شاشة اعتماده القائمة", () => {
   assert.deepEqual(PIN.link({ k: "signup" }), { pvt: "sign" });
   assert.deepEqual(PIN.link({ k: "profile" }), { pvt: "upd" });
   assert.deepEqual(PIN.link({ k: "request", id: "u1" }), { open: "#req:u1" });
-  assert.deepEqual(PIN.link({ k: "renew" }), { go: "renew" });
+  assert.deepEqual(PIN.link({ k: "renew", id: "9", sum: { doc: "2612-1" } }), { open: "#doc:2612-1" });
   assert.deepEqual(PIN.link({ k: "creport" }), { pvt: "reps" });
   assert.deepEqual(PIN.link({ k: "creport" }), { pvt: "reps" });
 });

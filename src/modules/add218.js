@@ -21,7 +21,11 @@ async function rdLoad(){ if (RD.busy) return; RD.busy = true;
   if (error) return;
   RD2.all = (data || []).map(r => ({ st:"open", score:0, ...r })).sort((a, b) => (b.score || 0) - (a.score || 0) || rdRank(b) - rdRank(a) || String(a.due || "9").localeCompare(String(b.due || "9")));
   RD2.stats = st && !st.error ? (st.data || [])[0] || null : null;
+  RD2.all = RD2.all.filter(r => r.kind !== "permit_expiring" || staffPermit(r.ref, r.due)).map(noRenewTx);
   RD.list = RD2.all.filter(r => r.st === "open"); }
+/* v711: التجديد يطلبه المنسق (بند بلا تاريخ يبقى ظاهرًا). تصريح ينتهي بانتهاء موافقته ليس عملًا للموظف، ويبقى ما موافقته أطول منه: يصدر له تصريح جديد */
+function staffPermit(act, until){ const e = S.byId?.get(act), end = e && docBy[e.doc]?.end; return !until || !!end && end > addDays(until, 1); }
+const noRenewTx = r => /جدّد/.test((r.action || "") + (r.root || "")) ? { ...r, action:"أصدر تصريحًا جديدًا", root:/جدّد/.test(r.root || "") ? "" : r.root } : r;
 async function rd2Board(force){ if (RD2.board && !force) return; const { data, error } = await rpcList("booking_board", null, "id"); RD2.board = error ? [] : (data || []); }
 
 /* الإحاطة: الأهم بالترجيح (لا الأقدم) + مقياس «عولجت فعليًا» في رأسها */

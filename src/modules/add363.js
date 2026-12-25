@@ -14,15 +14,11 @@ const lcWith = (no, fn) => { const E = S.E; try { S.E = E.filter(e => e.doc !== 
 /* التذكيرات: الدرس المغطّى يخرج منها، والموافقة التي جُدِّدت كل دروسها لا تظهر */
 const lcCut = L => L.map(x => { const acts = x.acts.filter(e => !lcOn(e)); return acts.length === x.acts.length ? x : { ...x, acts, lcN:x.acts.length - acts.length }; }).filter(x => x.acts.length || !x.lcN);
 {  hookOn("rtItems", (L, kind) => { return kind === "update" ? L : lcCut(L); }, "add363:rtItems");
-   hookOn("rtCard", (h, kind, x) => { if (kind === "update") return h; const own = x.acts.map(e => lcOf(e.id)).filter(c => c && !c.by && c.until > x.d.end);
-    const t = [x.lcN ? `دروس مستثناة من التذكير لأن تصريحها ساري: ${x.lcN}` : "", own.length ? lcTx(own[0]) : ""].filter(Boolean).join(" · ");
-    return t ? h.replace('<div class="rt-more">', `<p class="s lc-n">${esc(t)}</p><div class="rt-more">`) : h; }, "add363:rtCard");
    hookOn("rnBlock", (h, no) => { const C = S.E.filter(e => e.doc === no && !["ملغى", "مكتمل"].includes(e.status) && lcOn(e)); return C.length ? lcBox(C.map(e => [e.mosName || "درس", lcTx(lcOf(e.id))]), "دروس لا تحتاج تجديدًا، ولم تدخل في الكتاب") + h : h; }, "add363:rnBlock");
 }
 const lcBox = (L, t) => `<div class="check warn lc-b"><b>${esc(t)}</b><span>${esc(L.map(x => x.join(": ")).join("\n"))}</span></div>`;
 /* طلب من البوابة لدرس قائم تصريحه ساري: تنبيه للموظف قبل الاعتماد (القرار له) */
 { hookOn("reqForm", async id => { const r = S.reqs.find(x => x.id === id), C = r?.data?.cover; if (!Array.isArray(C) || !C.length || S.form?.id !== id) return;
   $(".drawer-b")?.insertAdjacentHTML("afterbegin", lcBox(C.map(c => [c.mosque || "درس", `النشاط رقم ${c.n}، التصريح ${c.pno} ساري حتى ${fmt(c.until)}`]), "في الطلب درس مسجل وتصريحه ساري")); }, "add363"); }
-function renewList(){ return lcCut(renewList0()); }
 function rnLetters(no){ return lcWith(no, () => rnLetters0(no)); }
 function iaRenew(E, today, warn){ return iaRenew0((E || []).filter(e => !lcOn(e)), today, warn); }

@@ -4,7 +4,7 @@ Object.assign(TITLES, { fix:"إكمال البيانات", report:"التقري�
 /* ---------- 2) «إكمال البيانات» ---------- */
 const fixCount = () => fixRows().length;
 
-/* ---------- 4) renewal letter (Watheqa format) from «تذكير التجديد» ---------- */
+/* ---------- 4) renewal letter (Watheqa format) for a coordinator's renewal request ---------- */
 function letterRenew(no){ const d = S.docs.find(x => x.no === no); if (!d) return null;
   const acts = S.E.filter(e => e.doc === no && !["ملغى", "مكتمل"].includes(e.status)); const co = S.coords.find(c => c.comm === d.comm && c.status !== "سابق");
   return { comm:d.comm, coord:co?.name || "", org:"", renew:no, acts:acts.map(e => ({ ...S.acts.get(e.id), mosque:e.mosque, gov:e.gov })) }; }
