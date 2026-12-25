@@ -124,11 +124,12 @@ if (typeof window !== "undefined") {
   window.addEventListener("message", async e => {
     if (e.source !== window || e.origin !== location.origin || e.data?.type !== "jaliyat-auth-req" || typeof e.data.n !== "string") return;
     const n = e.data.n, post = o => window.postMessage({ type:"jaliyat-auth", n, ...o }, location.origin);
-    S.brSched = { state:e.data.state === "login" ? "login" : "ok", at:Date.now() };
+    const was = S.brSched?.due; S.brSched = { state:e.data.state === "login" ? "login" : "ok", at:Date.now(), due:was };
     try {
       if (!S.me || !S.canWrite || S.me.active === false) return post({ none:true });
       const { data: { session } } = await sb.auth.getSession(); if (!session?.access_token) return post({ none:true });
       const by = await brRows(); WQS.sched = by.wq_sync_schedule || WQS.sched;
+      S.brSched.due = S.brSched.state === "login" && !!WQS_PLAN(by.wq_sync_schedule, by.watheqa_sync?.last || "", Date.now()).due; if (!!was !== S.brSched.due && S.view === "home" && $("#drawer").hidden) render();
       post({ token:session.access_token, anon:SB_KEY, dev:devId311(), sched:by.wq_sync_schedule || null, last:by.watheqa_sync?.last || "", since:WQNOW.since(by.watheqa_sync || null) });
     } catch (er) { logErr("add312:auth", er); post({ none:true }); } });
   // دخول جديد في «إنجاز» يرفع إيقاف الجدولة على هذا الجهاز

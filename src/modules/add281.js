@@ -29,11 +29,12 @@ function hfData(){ let T = [], A = [], D = [];
   const W = typeof WSK === "object" ? WSK : null, keep = W && [W.seen, W.muted]; if (W) { W.seen = new Set(); W.muted = 0; }
   try { T = wsTasks(); } catch (e) { logErr("hf281.tasks", e); } try { A = wsActions(); } catch (e) { logErr("hf281.actions", e); } try { D = wsDates(); } catch (e) { logErr("hf281.dates", e); }
   if (W) { W.seen = keep[0]; W.muted = keep[1]; }
+  if (S.canWrite && wqSyncInfo().auto) D = [{ k:"warn", t:"مزامنة وثيقة اليومية تنتظر دخولك", s:"وثيقة", nx:"ادخل وثيقة على هذا الجهاز، وتكتمل وحدها خلال دقيقة", l:"فتح وثيقة", ext:WATHEQA }, ...D];
   return { T, A, D, ...hfTop(T, A, D) }; }
 function hfTile(n, label, ic, open, k){ return `<button type="button" class="hf-t${k ? " " + k : ""}" data-hfopen="${esc(open)}"><span class="hf-ti">${ei(ic)}</span><b class="num">${esc(n)}</b><span>${esc(label)}</span></button>`; }
 function hfRow(x, i){ const k = hfKind(x);
   return `<li class="hf-i" data-st-edge data-st-k="${k}"><div class="hf-x"><span class="hf-m">${stBadge(k)}<span class="hf-s">${esc(x.s || "")}</span></span><b>${esc(x.t)}</b>${x.nx ? `<span class="hf-nx">${esc(x.nx)}</span>` : ""}</div>
-    <button type="button" class="btn${i === 0 ? " btn-primary" : ""} hf-go" data-wsopen="${esc(x.open)}">${esc(x.l || "فتح")}</button></li>`; }
+    <button type="button" class="btn${i === 0 ? " btn-primary" : ""} hf-go" ${x.ext ? `data-ext="${esc(x.ext)}"` : `data-wsopen="${esc(x.open)}"`}>${esc(x.l || "فتح")}</button></li>`; }
 function hfHtml(){ if (!S.me) return "";
   const d = hfData(), first = (S.me.name || S.me.username || "").trim().split(" ")[0];
   const run = (S.E || []).filter(typeof RUN === "function" ? RUN : e => e.live).length;

@@ -1,7 +1,7 @@
 // D-14: لا خلفية فاتحة ثابتة ولا متغير لون غير معرّف ببديل ثابت: كلاهما يبقى فاتحًا في المظهر الداكن فيختفي نصه.
 // المسموح: ما يمثّل ورقة مطبوعة (pm-*، ومعاينة الملف)، وفقاعة واتساب ولها لون نص ثابت، وقائمة add4 (زر مايكروسوفت) والشريط الفاتح side-lt، ورمز الربط المقروء بالكاميرا mfa-qr.
 const { test } = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
-const MOD = path.join(__dirname, "..", "..", "src", "modules"), OK = /^\.pm-|\.kh-file-preview|\.wa-b\.out|\.ms-btn|\.side-lt|\.mfa-qr/;
+const MOD = path.join(__dirname, "..", "..", "src", "modules"), OK = /^\.pm-|\.kh-file-preview|\.wa-b\.out|\.ms-btn|\.side-lt/;
 const css = fs.readdirSync(MOD).filter(f => f.endsWith(".css") && f !== "tokens.css").map(f => [f, fs.readFileSync(path.join(MOD, f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "")]);
 const lightHex = h => { h = h.length === 3 ? [...h].map(c => c + c).join("") : h; if (h.length !== 6) return false; const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); return .3 * r + .59 * g + .11 * b > 180; };
 const isLight = v => { const p = v.match(/^var\(--pal-(?!white)[a-z]+-(\d+)/); if (p) return +p[1] >= 70; const h = v.match(/^#([0-9a-f]{3,6})\b/i); return !!h && lightHex(h[1]); };

@@ -1,4 +1,4 @@
-// v715: ما كُتب ولم يُحفظ يعود بعد التحديث ومعه الحقول الحساسة، ولا يُقرأ من التخزين؛ وشاشة الخطوة الثانية ورموز الاستعادة. متصفح حقيقي وبيانات وهمية.
+// v715: ما كُتب ولم يُحفظ يعود بعد التحديث ومعه الحقول الحساسة، ولا يُقرأ من التخزين. متصفح حقيقي وبيانات وهمية.
 const assert = require("node:assert/strict"), path = require("node:path"), http = require("node:http"), fs = require("node:fs");
 const { chromium } = require(process.env.PW || "/opt/npm-tools/node_modules/playwright");
 const ROOT = path.join(__dirname, "..", ".."), OUT = process.argv[2] || "/tmp/rm-shots"; fs.mkdirSync(OUT, { recursive:true });
@@ -31,13 +31,10 @@ const TYPES = { ".html":"text/html", ".js":"text/javascript", ".css":"text/css",
     await p.goto(base + "/index.html"); await up(p); await form("k1");
     await p.waitForTimeout(700); await p.evaluate(() => { localStorage.setItem("uid2", "x"); const me = S.me; S.me = { ...me, id:"other" }; return TabVault.waiting().then(L => { S.me = me; window.__o = L.length; }); }); assert.equal(await p.evaluate(() => __o), 0, "لا يراها حساب آخر");
     await p.evaluate(() => TabVault.wipe()); assert.equal(await p.evaluate(() => Object.keys(sessionStorage).filter(k => k.startsWith("tv1:")).length), 0, "الخروج يمسحها"); await ctx.close();
-    // الخطوة الثانية: مطفأة لا يظهر شيء، ومشغّلة يُربط الجهاز وتظهر الرموز، والدخول يطلب الرمز
-    const m = await open(w, h, () => { const D = window.__DB; window.__on = localStorage.getItem("mfaon") === "1"; D.rpcFns = Object.assign(D.rpcFns || {}, { mfa_state:() => ({ on:window.__on, factor:false, codes:0 }), mfa_codes_new:() => ({ codes:Array.from({ length:10 }, (_, i) => "abcd2345ef" + (i + 22)) }), mfa_ready:a => ({ ok:a.p_code.replace(/-/g, "") === "abcd2345ef22", msg:"ليس من رموزك. اكتبه كما حفظته" }), mfa_recover:a => ({ ok:a.p_code === "abcd2345ef22", msg:"الرمز غير صحيح أو مستعمل" }) });
-      const c0 = window.supabase.createClient; window.supabase = { createClient:(...a) => { const c = c0(...a); c.auth.mfa = { listFactors:async () => ({ data:{ all:[] } }), enroll:async () => ({ data:{ id:"f1", totp:{ qr_code:"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='9' height='9'><rect width='9' height='9'/></svg>", secret:"TESTSECRET" } } }), challengeAndVerify:async x => ({ error:x.code === "123456" ? null : { message:"bad" } }), unenroll:async () => ({}) }; c.auth.refreshSession = async () => ({}); return c; } }; });
-    const q = m.p; await q.goto(base + "/index.html"); await up(q); await q.evaluate(() => passForm()); await q.waitForTimeout(400); assert.equal(await q.locator("#mfa-box").count(), 0, "مطفأة: لا يظهر شيء");
-    await q.evaluate(() => { closeDrawer(); window.__on = true; passForm(); }); await q.waitForSelector("#mfa-box"); await q.locator('[data-mfa="link"]').click(); await q.waitForSelector("#mfa-n"); await q.locator("#mfa-n").fill("123456"); await q.locator('[data-mfa="verify"]').click(); await q.waitForSelector(".mfa-codes"); assert.equal(await q.locator(".mfa-codes li").count(), 10); await q.locator("#mfa-box").screenshot({ path:`${OUT}/codes-${w}.png` }); await q.locator("#mfa-p").fill("abcd-2345-ef22"); await q.locator('[data-mfa="prove"]').click(); await q.waitForSelector("#mfa-box .check.ok");
-    await q.evaluate(() => { closeDrawer(); const t = "x." + btoa(JSON.stringify({ aal:"aal1" })) + ".x"; return mfaAsk({ access_token:t, user:{ factors:[{ id:"f1", status:"verified", factor_type:"totp" }] } }); }); await q.waitForSelector("#mfa-f"); await q.locator("#mfa-c").fill("000000"); await q.locator("#mfa-f [type=submit]").click(); await q.waitForSelector("#mfa-e:not([hidden])"); await q.screenshot({ path:`${OUT}/ask-${w}.png` });
-    assert.equal(await q.evaluate(() => mfaAsk({ access_token:"x." + btoa(JSON.stringify({ aal:"aal2" })) + ".x", user:{ factors:[{ id:"f1", status:"verified", factor_type:"totp" }] } })), false, "بعد الخطوة الثانية لا يُسأل"); assert.equal(await q.evaluate(() => mfaAsk({ access_token:"t", user:{} })), false, "من لم يربط لا يُسأل");
-    await m.ctx.close(); console.log("✓ " + w); }
+    // المزامنة اليومية تنتظر الدخول: بند ظاهر في «يحتاج تدخلي الآن»، ويختفي حين تكتمل
+    { const { ctx: c2, p: h1 } = await open(w, h); await h1.goto(base + "/index.html"); await up(h1); const EX = h1.locator(".hf-l [data-ext]");
+      await h1.evaluate(() => { S.wqSync = { last:new Date(Date.now() - 20 * 36e5).toISOString() }; S.brSched = { state:"login", due:true }; go("home"); render(); }); await EX.waitFor(); assert.equal(await EX.count(), 1); await h1.waitForTimeout(500); await h1.screenshot({ path:`${OUT}/wq-${w}.png` });
+      await h1.evaluate(() => { S.brSched.due = false; render(); }); await EX.waitFor({ state:"detached" }); await c2.close(); }
+    console.log("✓ " + w); }
   await b.close(); srv.close(); assert.deepEqual(errs, []); console.log("OK");
 })().catch(e => { console.error(e); process.exit(1); });

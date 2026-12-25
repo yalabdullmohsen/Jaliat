@@ -9,7 +9,7 @@ function my347Box(){ const me = S.me || {}, fixed = !!(S.auth?.owner || S.auth?.
     <button type="button" class="btn btn-primary" data-mysave>حفظ الاسم واسم المستخدم</button></div><h3 class="my347-pw">تغيير كلمة المرور</h3>`; }
 function passForm(){ passForm0();
   const t = $("#drawer .drawer-h h3"); if (t) t.textContent = "حسابي";
-  const b = $("#drawer .drawer-b"); if (b && !b.querySelector(".my347")) b.insertAdjacentHTML("afterbegin", my347Box()); void mfaBox(); }
+  const b = $("#drawer .drawer-b"); if (b && !b.querySelector(".my347")) b.insertAdjacentHTML("afterbegin", my347Box()); }
 async function my347Save(btn){
   const name = $("#my-name")?.value.trim(), user = $("#my-user")?.value.trim().toLowerCase(), me = S.me || {};
   const body = { action:"rename_self" }; if (name && name !== me.name) body.name = name; if (user && user !== me.username) body.username = user;
