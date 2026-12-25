@@ -192,7 +192,7 @@
    "d": "الوظائف",
    "t": "لوحة رئيس القسم الموحدة",
    "do": "file:src/modules/add291.js#ibDecCard",
-   "test": "file:tools/e2e/functional.e2e.js",
+   "test": "file:tools/e2e/head-dash.e2e.js",
    "live": "live:714",
    "why": "ينتظر النشر"
   },
