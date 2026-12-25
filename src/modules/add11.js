@@ -15,7 +15,7 @@ const reqAccountScope = () => S.me?.id ? S.me.id + ":" + (typeof jlSec === "func
 async function loadReqs(){ const scope=reqAccountScope();if(!scope)return false;
   const { data, error } = await sbAll("requests", { order:[["created_at", false]] });
   if (error || reqAccountScope()!==scope) return false;
-  S.reqs = data || []; S.reqLoadedScope=scope; S.reqLoadedAt=Date.now(); return true; }
+  S.reqs = data || S.reqs || []; S.reqLoadedScope=scope; S.reqLoadedAt=Date.now(); return true; }
 let x11Channel = null;
 function live11(){
   if (x11Channel) sb.removeChannel(x11Channel);

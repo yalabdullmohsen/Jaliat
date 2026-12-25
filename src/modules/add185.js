@@ -17,7 +17,7 @@ if (typeof module !== "undefined") module.exports = HREV;
 
 if (typeof window !== "undefined") {
   S.hrev = [];
-  async function hrevLoad(){ if (!S.canWrite) return; const { data, error } = await sb.from("watheqa_hall_review").select("*").eq("dismissed", false); if (!error) S.hrev = data || []; }
+  async function hrevLoad(){ if (!S.canWrite) return; const { data, error } = await sb.from("watheqa_hall_review").select("*").eq("dismissed", false); if (!error) S.hrev = data || S.hrev || []; }
     hookOn("vHalls", h => { const L = HREV.view(S.hrev); if (!S.canWrite) return h; if (!L.length) return hrevTimeline() + h;
     const row = r => `<div class="hl-i hrev-i"><span class="hl-t"><b>${esc(r.subj || "")}</b><span class="s">${esc(r.no || "")} · ${esc(r.reason)}</span></span>
       <span class="br-acts"><button type="button" class="btn btn-ghost" data-wq="${esc(r.doc_id)}">الكتاب</button>${(r.conflict_ids || []).map((id, i, all) => `<button type="button" class="btn btn-ghost" data-bk="${esc(id)}">الحجز المتعارض${all.length > 1 ? " " + (i + 1) : ""}</button>`).join("")}<button type="button" class="btn btn-ghost" data-hrev-x="${esc(r.doc_id)}">تجاهل</button></span></div>`;

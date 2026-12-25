@@ -1,7 +1,7 @@
 /* ================= v28: «تذكير التجديد»، approvals ending soon → the coordinator, a ready WhatsApp message, one tap ================= */
 Object.assign(TITLES, { renew:"تذكير التجديد" });
 S.renewLog = []; S.renewDays = WARN_DAYS;
-async function loadRenew(){ const { data } = await sbAll("renew_reminders", { order:[["sent_at", false]] }); S.renewLog = data || []; }
+async function loadRenew(){ const { data } = await sbAll("renew_reminders", { order:[["sent_at", false]] }); S.renewLog = data || S.renewLog || []; }
 const renewSent = no => S.renewLog.find(r => r.doc_no === no);
 function renewList0(){
   const lim = addDays(TODAY, +S.renewDays);

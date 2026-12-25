@@ -66,7 +66,8 @@ function axLayout(){ const V = document.getElementById("view"); if (!V || S.view
   list.hidden = false; }
 document.addEventListener("click", ev => { const f = ev.target.closest(".fx-btn"); if (f) { const v = S.view; FX.open[v] = !FX.open[v]; fxLS.set("fx282:" + v, FX.open[v] ? "1" : "0"); fxAll(); return; }
   const m = ev.target.closest("[data-axmode]"); if (m) { fxLS.set(AX_KEY, m.dataset.axmode); axLayout(); } });
-document.addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches && ev.target.matches(".ax-c")) { ev.preventDefault(); ev.target.click(); } });
+/* لوحة المفاتيح لكل بطاقة بدور زر في أي صفحة: Enter أو المسافة = ضغطة */
+document.addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && !ev.defaultPrevented && !ev.repeat && ev.target.matches?.(".ax-c,[role=button]:not(button)")) { ev.preventDefault(); ev.target.click(); } });
 function fxRun(){ try { fxAll(); axLayout(); } catch (e) { logErr("fx282", e); } }
 hookOn("afterRender", () => fxRun(), "add282:fx");
 (function(){ let q = 0; const start = () => { const V = document.getElementById("view"); if (!V) return;

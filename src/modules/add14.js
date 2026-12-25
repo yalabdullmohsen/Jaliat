@@ -120,7 +120,7 @@ reqFormHook(async function(id){ const r = S.reqs.find(x => x.id === id); if (!r 
 
 /* =============== tasks & achievements =============== */
 const TK_ST = ["جديدة", "تم الاستلام", "قيد التنفيذ", "منجزة", "ملغاة"], TK_OPEN = ["جديدة", "تم الاستلام", "قيد التنفيذ"], TK_C = { "جديدة":"gold", "تم الاستلام":"t2", "قيد التنفيذ":"t1", "منجزة":"ok", "ملغاة":"" }, PRIO = ["عالية", "متوسطة", "منخفضة"];
-async function loadTasks(){ const { data, error } = await sbAll("tasks", { order:[["created_at", false]] }); if (!error) S.tasks = data || []; tkPrune(); }
+async function loadTasks(){ const { data, error } = await sbAll("tasks", { order:[["created_at", false]] }); if (!error) S.tasks = data || S.tasks || []; tkPrune(); }
 let tkCh = null;
 function liveTasks(){ if (tkCh) sb.removeChannel(tkCh); tkCh = sb.channel("tk").on("postgres_changes", { event:"*", schema:"public", table:"tasks" }, p => { S.tasks = p.eventType === "DELETE" ? S.tasks.filter(x => x.id !== p.old?.id) : [p.new, ...S.tasks.filter(x => x.id !== p.new.id)]; navBadge(); if (S.view === "tasks" && $("#drawer").hidden) render(); }).subscribe(); }
 const late = t => t.due && t.due < TODAY && TK_OPEN.includes(t.status);

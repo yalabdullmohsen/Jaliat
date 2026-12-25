@@ -20,7 +20,7 @@ S.bks = [];
 const hm = t => { const [h, m] = String(t || "0:0").slice(0, 5).split(":").map(Number); return h * 60 + (m || 0); };
 const t12 = t => { if (!t) return ""; let [h, m] = String(t).slice(0, 5).split(":").map(Number); const ap = h < 12 ? "ص" : "م"; h = h % 12 || 12; return `${h}:${pad(m || 0)} ${ap}`; };
 const bkSpan = b => `${t12(b.t_from)}، ${t12(b.t_to)}`;
-async function loadBks(){ const { data, error } = await sb.from("bookings").select("*").gte("day", addDays(TODAY, -120)).order("day").order("t_from"); if (!error) S.bks = data || []; }
+async function loadBks(){ const { data, error } = await sb.from("bookings").select("*").gte("day", addDays(TODAY, -120)).order("day").order("t_from"); if (!error) S.bks = data || S.bks || []; }
 let bkChannel = null;
 function liveBks(){
   if (bkChannel) sb.removeChannel(bkChannel);

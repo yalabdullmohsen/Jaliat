@@ -23,7 +23,7 @@ hookOn("priorities", P0 => { const P = P0; const L = S.reqs.filter(r => OPEN_ST(
 /* ---------- sermon recordings (from the coordinators' portal) ---------- */
 S.srecs = []; S.ftopics = [];
 function srecLoad(){ return Promise.all([srecRows(), caLoad(), glLoad()]); }
-async function srecRows(){ sb.from("friday_topics").select("*").order("fri", { ascending:false }).limit(30).then(({ data }) => { S.ftopics = data || []; if (S.view === "sermrec" && $("#drawer").hidden) render(); }); const { data } = await sb.from("sermon_recs").select("*").neq("comm", "__test__").order("created_at", { ascending:false }).limit(300); S.srecs = data || [];
+async function srecRows(){ sb.from("friday_topics").select("*").order("fri", { ascending:false }).limit(30).then(({ data }) => { S.ftopics = data || S.ftopics || []; if (S.view === "sermrec" && $("#drawer").hidden) render(); }); const { data } = await sb.from("sermon_recs").select("*").neq("comm", "__test__").order("created_at", { ascending:false }).limit(300); S.srecs = data || S.srecs || [];
   const m = srMonthState70(); if (S.view === "sermrec") { if (m.loaded && !m.error) srMonthMerge70(m.rows); await srMonthLoad70(true); } }
 hookOn("boot9", () => { srecLoad().then(() => { if ($("#drawer").hidden && ["sermrec", "home"].includes(S.view)) render(); }); }, "add43:_boot9s53");
 const SREC_ST = { new:["بانتظار التفريغ", ""], working:["جارٍ التفريغ والترجمة", "warn"], done:["مترجمة", "ok"], error:["تعذّرت الترجمة", "bad"], waiting_key:["الترجمة غير مفعّلة", "warn"] };

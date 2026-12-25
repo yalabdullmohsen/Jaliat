@@ -298,6 +298,9 @@ async function explore(view, cap){
   fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringify(report, null, 1));
   /* الفشل الصارم: أخطاء JS، تسرّب صلاحيات، تمرير أفقي، التخزين */
   for (const r of report) for (const i of r.iss) if (/^أخطاء JS|^خطأ نقر|إجراء كتابة ظاهر|آيبان ظاهر|تصدير مالي ظاهر|تمرير أفقي|شاشة بيضاء/.test(i)) fail.push(`${r.v} (${r.role}): ${i}`);
+  /* زر أو بطاقة لا تفعل شيئًا تُسقط الفحص (بطاقات الموظفين بقيت لا تُفتح 10 أيام لأنها كانت «ملاحظة»). المستثنى: قائمتان تُقرآن عند ضغط «استبدال خطيب»، ورابط مصدر الخريطة الخارجي */
+  const QUIET = /select#sw355-[mf]|Natural Earth/;
+  for (const r of report) for (const i of r.iss) if (/^بلا أثر/.test(i)) for (const x of i.replace(/^بلا أثر[^:]*: /, "").split("، ")) if (/^\w+[.#\[]/.test(x) && !QUIET.test(x)) fail.push(`${r.v} (${r.role}): لا يفعل شيئًا ${x}`);
   const issues = report.filter(r => r.iss.length).length;
   console.log(`الشاشات: ${new Set(report.map(r => r.v)).size}، صفوف التقرير: ${report.length}، صفوف بملاحظات: ${issues}\nالتقرير: ${path.join(OUT, "report.json")}\nالصور: ${shots.length} في ${OUT}`);
   if (fail.length) { console.error("فشل:\n- " + [...new Set(fail)].join("\n- ")); process.exit(1); }

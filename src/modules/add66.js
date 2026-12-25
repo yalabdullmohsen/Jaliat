@@ -66,23 +66,27 @@ document.addEventListener("click", ev => { const t = ev.target.closest("button")
 (() => { const seen = (id) => { try { return sessionStorage.getItem("pg-auto-" + id); } catch (_) { return "1"; } }, mark = (id) => { try { sessionStorage.setItem("pg-auto-" + id, "1"); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } };
   setInterval(() => { try { if (S.admin || !S.me?.id || !$("#drawer")?.hidden || document.hidden || typeof myGrants !== "function") return; const g = myGrants().find(x => !x.permit_id && !seen(x.id)); if (!g) return; mark(g.id); toast("فوّضك رئيس القسم بإصدار تصريح، البيانات جاهزة"); grantUse(g.id); } catch (e) { logErr("add66:57", e); } }, 4000); })();
 
-/* v92 — الربط التلقائي: أي بيانات تدخل تُربط ببعضها بدون طلب (للمدير ورئيس القسم): الجالية من الموافقة أو من محاضرها، الموافقة من أنشطتها، والتصريح بنشاطه */
-const autoLinkRun = (() => { let busy = false, last = 0;
-  const one = t => String(t || "").split(" / ")[0].replace(/\s+/g, " ").trim();
-  return async function(){ if (busy || !S.admin || !S.acts || !S.permits || Date.now() - last < 20000) return; last = Date.now(); if (!(await jobLease("auto_link", 120))) return; busy = true; const done = []; let lerr = null;
-    try {
-      const A = [...S.acts].map(([id, a]) => ({ ...a, id }));
-      const commOf = new Map(); for (const a of A) if (a.comm && one(a.lect)) { const k = one(a.lect); (commOf.get(k) || commOf.set(k, new Set()).get(k)).add(a.comm); }
-      for (const a of A) { if (a.comm || !a.id) continue; let c = docBy[a.doc]?.comm; if (!c) { const s = commOf.get(one(a.lect)); if (s && s.size === 1) c = [...s][0]; } if (!c) continue;
-        const { data:r } = await sb.from("acts").select("data").eq("id", a.id).maybeSingle(); if (!r || r.data?.comm) continue; const { error } = await sb.from("acts").update({ data:{ ...r.data, comm:c } }).eq("id", a.id); if (!error) done.push("نشاط " + a.id); }
-      const byDoc = new Map(); for (const a of A) if (a.doc && a.comm) (byDoc.get(a.doc) || byDoc.set(a.doc, new Set()).get(a.doc)).add(a.comm);
-      const L = S.docs.map(d => { if (d.comm) return d; const s = byDoc.get(d.no); return s && s.size === 1 ? { ...d, comm:[...s][0] } : d; });
-      if (L.some((d, i) => d !== S.docs[i])) { await T.ref("docs", L); done.push("موافقات"); }
-      const used = new Set(S.permits.filter(p => !p.revoked && p.act_id).map(p => p.act_id)), nk = t => String(t || "").replace(/\s+/g, " ").trim();
-      for (const p of S.permits) { if (p.revoked || p.act_id) continue; const sh = nk(String(p.data?.sheikh || "").split("  -  ")[0]), mo = nk(String(p.data?.mosque || "").split("،")[0]);
-        const m = S.E.filter(e => !used.has(e.id) && !["ملغى", "مكتمل"].includes(e.status) && nk(one(e.lect)) === sh && e.mosName && (mo === nk(e.mosName) || mo === nk(e.mosName.replace(/^مسجد /, ""))));
-        if (m.length === 1) { const { error } = await sb.from("permits").update({ act_id:m[0].id }).eq("id", p.id); if (!error) { p.act_id = m[0].id; used.add(m[0].id); done.push("تصريح " + p.no); } } }
-    } catch (e) { lerr = e; logErr("auto_link", e); } finally { busy = false; jobDone("auto_link", done.length, lerr); }
+/* v92 — الربط التلقائي: أي بيانات تدخل تُربط ببعضها بدون طلب (للمدير ورئيس القسم): الجالية من الموافقة أو من محاضرها، الموافقة من أنشطتها، والتصريح بنشاطه.
+   v708: العمل يُحسب محليًا أولًا، والقفل الخادمي (job_lease) يُطلب حين يوجد ما يُربط فقط: كانت كل نافذة مفتوحة تطلبه كل 30 ثانية (7 آلاف طلب يوميًا بلا عمل) */
+function autoLinkPlan(){ const one = t => String(t || "").split(" / ")[0].replace(/\s+/g, " ").trim(), nk = t => String(t || "").replace(/\s+/g, " ").trim();
+  const A = [...S.acts].map(([id, a]) => ({ ...a, id })), commOf = new Map(), byDoc = new Map(), commAdd = (m, k, v) => (m.get(k) || m.set(k, new Set()).get(k)).add(v), only = s => s && s.size === 1 ? [...s][0] : "";
+  for (const a of A) if (a.comm) { if (one(a.lect)) commAdd(commOf, one(a.lect), a.comm); if (a.doc) commAdd(byDoc, a.doc, a.comm); }
+  const acts = A.filter(a => !a.comm && a.id).map(a => ({ id:a.id, comm:docBy[a.doc]?.comm || only(commOf.get(one(a.lect))) })).filter(x => x.comm);
+  const docs = S.docs.filter(d => !d.comm && only(byDoc.get(d.no))).map(d => ({ no:d.no, comm:only(byDoc.get(d.no)) }));
+  const used = new Set(S.permits.filter(p => !p.revoked && p.act_id).map(p => p.act_id)), permits = [];
+  for (const p of S.permits) { if (p.revoked || p.act_id) continue; const sh = nk(String(p.data?.sheikh || "").split("  -  ")[0]), mo = nk(String(p.data?.mosque || "").split("،")[0]);
+    const m = S.E.filter(e => !used.has(e.id) && !["ملغى", "مكتمل"].includes(e.status) && nk(one(e.lect)) === sh && e.mosName && (mo === nk(e.mosName) || mo === nk(e.mosName.replace(/^مسجد /, ""))));
+    if (m.length === 1) { used.add(m[0].id); permits.push({ p, act:m[0].id }); } }
+  return { acts, docs, permits }; }
+const autoLinkRun = (() => { let busy = false; const tried = new Set();
+  return async function(){ if (busy || !S.admin || !S.acts || !S.permits) return; const P = autoLinkPlan(), W = { acts:P.acts.filter(x => !tried.has("a" + x.id)), docs:P.docs.filter(x => !tried.has("d" + x.no)), permits:P.permits.filter(x => !tried.has("p" + x.p.id)) };
+    if (!W.acts.length && !W.docs.length && !W.permits.length) return; busy = true; const done = []; let lerr = null;   /* البند نفسه لا يُحاوَل مرتين في الجلسة: ما رُفض يبقى لمراجعة الموظف */
+    try { if (!(await jobLease("auto_link", 120))) return; W.acts.forEach(x => tried.add("a" + x.id)); W.docs.forEach(x => tried.add("d" + x.no)); W.permits.forEach(x => tried.add("p" + x.p.id));
+      try {
+        for (const a of W.acts) { const { data:r } = await sb.from("acts").select("data").eq("id", a.id).maybeSingle(); if (!r || r.data?.comm) continue; const { error } = await sb.from("acts").update({ data:{ ...r.data, comm:a.comm } }).eq("id", a.id); if (!error) done.push("نشاط " + a.id); }
+        if (W.docs.length) { const by = new Map(W.docs.map(d => [d.no, d.comm])); await T.ref("docs", S.docs.map(d => !d.comm && by.has(d.no) ? { ...d, comm:by.get(d.no) } : d)); done.push("موافقات"); }
+        for (const { p, act } of W.permits) { const { error } = await sb.from("permits").update({ act_id:act }).eq("id", p.id); if (!error) { p.act_id = act; done.push("تصريح " + p.no); } }
+      } catch (e) { lerr = e; logErr("auto_link", e); } finally { jobDone("auto_link", done.length, lerr); } } finally { busy = false; }
     if (done.length) { try { toast(`ربط تلقائي: ${arCount(done.length, "عنصر")}`); } catch (_) { /* لا يُسجَّل فشل الإبلاغ نفسه حتى لا يتكرر */ } } };
 })();
 setInterval(() => { try { autoLinkRun(); } catch (e) { logErr("add66:78", e); } }, 30000); setTimeout(() => { try { autoLinkRun(); } catch (e) { logErr("add66:78", e); } }, 9000);

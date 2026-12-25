@@ -115,6 +115,11 @@ if (typeof window !== "undefined") {
 
   /* ---------- الجسر 3.0.1 ---------- */
   const br301 = () => { const d = document.documentElement.dataset; return d.copilotBridge === "ready" && d.copilotBridgeSched === "1"; };
+  /* الجسر يسأل كل دقيقة: الجدولة وآخر مزامنة تُقرآن من الخادم كل 5 دقائق، وفورًا إن حان الموعد حتى لا تتكرر دورة تمت على جهاز آخر */
+  let brC = null;
+  async function brRows(){ const by = brC?.by; if (by && Date.now() - brC.at < 3e5 && !WQS_PLAN(by.wq_sync_schedule, by.watheqa_sync?.last || "", Date.now()).due) return by;
+    const { data, error } = await sb.from("settings").select("key,value").in("key", ["wq_sync_schedule", "watheqa_sync"]); if (error) { brC = null; return {}; }
+    brC = { at:Date.now(), by:Object.fromEntries((data || []).map(r => [r.key, r.value])) }; return brC.by; }
   // سؤال الجسر عند موعد المزامنة: الجلسة الحالية والجدولة وآخر مزامنة. للكاتبين فقط؛ الرمز لا يُحفظ في الإضافة
   window.addEventListener("message", async e => {
     if (e.source !== window || e.origin !== location.origin || e.data?.type !== "jaliyat-auth-req" || typeof e.data.n !== "string") return;
@@ -123,8 +128,7 @@ if (typeof window !== "undefined") {
     try {
       if (!S.me || !S.canWrite || S.me.active === false) return post({ none:true });
       const { data: { session } } = await sb.auth.getSession(); if (!session?.access_token) return post({ none:true });
-      const { data } = await sb.from("settings").select("key,value").in("key", ["wq_sync_schedule", "watheqa_sync"]);
-      const by = Object.fromEntries((data || []).map(r => [r.key, r.value])); WQS.sched = by.wq_sync_schedule || WQS.sched;
+      const by = await brRows(); WQS.sched = by.wq_sync_schedule || WQS.sched;
       post({ token:session.access_token, anon:SB_KEY, dev:devId311(), sched:by.wq_sync_schedule || null, last:by.watheqa_sync?.last || "", since:WQNOW.since(by.watheqa_sync || null) });
     } catch (er) { logErr("add312:auth", er); post({ none:true }); } });
   // دخول جديد في «إنجاز» يرفع إيقاف الجدولة على هذا الجهاز
