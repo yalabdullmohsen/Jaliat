@@ -77,15 +77,23 @@ function autoLinkPlan(){ const one = t => String(t || "").split(" / ")[0].replac
   for (const p of S.permits) { if (p.revoked || p.act_id) continue; const sh = nk(String(p.data?.sheikh || "").split("  -  ")[0]), mo = nk(String(p.data?.mosque || "").split("،")[0]);
     const m = S.E.filter(e => !used.has(e.id) && !["ملغى", "مكتمل"].includes(e.status) && nk(one(e.lect)) === sh && e.mosName && (mo === nk(e.mosName) || mo === nk(e.mosName.replace(/^مسجد /, ""))));
     if (m.length === 1) { used.add(m[0].id); permits.push({ p, act:m[0].id }); } }
-  return { acts, docs, permits }; }
+  /* v710: درس جُدّد وصدر تصريحه من الموافقة الجديدة: ينتقل إليها يوم تنتهي القديمة، وإلا ظهر «منتهيًا» وتصريحه ساري.
+     لا ينتقل إلا إذا طابقت نهاية الموافقة المسجلة نهاية التصريح (كتاب إضافة محاضر مثلًا ليس تجديدًا)،
+     ولا ينتقل وللدرس تصريح آخر ساري: مزامنة القاعدة تمدّد التصريح الساري القديم إلى نهاية الموافقة الجديدة */
+  const sameEnd = (a, b) => a && b && Math.abs(diffDays(a, b)) <= 1, rolls = A.filter(a => a.status === "مجدول" && docBy[a.doc]?.end && docBy[a.doc].end < TODAY).map(a => {
+    const L = S.permits.filter(p => p.act_id === a.id && !p.revoked && p.until >= TODAY), to = [...new Set(L.map(p => p.data?.book?.no || ""))], d = to.length === 1 && to[0] !== a.doc && docBy[to[0]];
+    return { id:a.id, from:a.doc, to:d && d.start && d.start <= TODAY && L.every(p => sameEnd(p.until, d.end)) ? d.no : "" }; }).filter(x => x.to);
+  return { acts, docs, permits, rolls }; }
 const autoLinkRun = (() => { let busy = false; const tried = new Set();
-  return async function(){ if (busy || !S.admin || !S.acts || !S.permits) return; const P = autoLinkPlan(), W = { acts:P.acts.filter(x => !tried.has("a" + x.id)), docs:P.docs.filter(x => !tried.has("d" + x.no)), permits:P.permits.filter(x => !tried.has("p" + x.p.id)) };
-    if (!W.acts.length && !W.docs.length && !W.permits.length) return; busy = true; const done = []; let lerr = null;   /* البند نفسه لا يُحاوَل مرتين في الجلسة: ما رُفض يبقى لمراجعة الموظف */
-    try { if (!(await jobLease("auto_link", 120))) return; W.acts.forEach(x => tried.add("a" + x.id)); W.docs.forEach(x => tried.add("d" + x.no)); W.permits.forEach(x => tried.add("p" + x.p.id));
+  return async function(){ if (busy || !S.admin || !S.acts || !S.permits) return; const P = autoLinkPlan(), W = { acts:P.acts.filter(x => !tried.has("a" + x.id)), docs:P.docs.filter(x => !tried.has("d" + x.no)), permits:P.permits.filter(x => !tried.has("p" + x.p.id)), rolls:P.rolls.filter(x => !tried.has("r" + x.id + x.to)) };
+    if (!W.acts.length && !W.docs.length && !W.permits.length && !W.rolls.length) return; busy = true; const done = []; let lerr = null;   /* البند نفسه لا يُحاوَل مرتين في الجلسة: ما رُفض يبقى لمراجعة الموظف */
+    try { if (!(await jobLease("auto_link", 120))) return; W.acts.forEach(x => tried.add("a" + x.id)); W.docs.forEach(x => tried.add("d" + x.no)); W.permits.forEach(x => tried.add("p" + x.p.id)); W.rolls.forEach(x => tried.add("r" + x.id + x.to));
       try {
         for (const a of W.acts) { const { data:r } = await sb.from("acts").select("data").eq("id", a.id).maybeSingle(); if (!r || r.data?.comm) continue; const { error } = await sb.from("acts").update({ data:{ ...r.data, comm:a.comm } }).eq("id", a.id); if (!error) done.push("نشاط " + a.id); }
         if (W.docs.length) { const by = new Map(W.docs.map(d => [d.no, d.comm])); await T.ref("docs", S.docs.map(d => !d.comm && by.has(d.no) ? { ...d, comm:by.get(d.no) } : d)); done.push("موافقات"); }
         for (const { p, act } of W.permits) { const { error } = await sb.from("permits").update({ act_id:act }).eq("id", p.id); if (!error) { p.act_id = act; done.push("تصريح " + p.no); } }
+        for (const x of W.rolls) { const { data:r } = await sb.from("acts").select("data").eq("id", x.id).maybeSingle(); if (!r || r.data?.doc !== x.from) continue; const end = r.data.end && r.data.end <= docBy[x.from].end ? "" : r.data.end || "", start = r.data.start && r.data.start < docBy[x.to].start ? "" : r.data.start || "";
+          const { error } = await sb.from("acts").update({ data:{ ...r.data, doc:x.to, doc_prev:x.from, start, end } }).eq("id", x.id).eq("data->>doc", x.from); if (!error) done.push("تجديد " + x.id); }
       } catch (e) { lerr = e; logErr("auto_link", e); } finally { jobDone("auto_link", done.length, lerr); } } finally { busy = false; }
     if (done.length) { try { toast(`ربط تلقائي: ${arCount(done.length, "عنصر")}`); } catch (_) { /* لا يُسجَّل فشل الإبلاغ نفسه حتى لا يتكرر */ } } };
 })();

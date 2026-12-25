@@ -513,6 +513,8 @@ const stChip = st => { const c = {"جارٍ":"ok","ينتهي قريباً":"war
 
 /* ---------------- derived model ---------------- */
 let docBy = {}, mosBy = {}, commNames = [];
+/* أنشطة الموافقة: المسجلة برقمها، والدروس المجدَّدة التي صدر تصريحها منها ولم تبدأ مدتها بعد */
+function docActs(no){ const by = new Set((S.permits || []).filter(p => !p.revoked && p.act_id && p.data?.book?.no === no).map(p => p.act_id)); return S.E.filter(e => e.doc === no || by.has(e.id)); }
 function derive(){
   docBy = Object.fromEntries(S.docs.map(d => [d.no, d]));
   mosBy = Object.fromEntries(S.mosques.map(m => [m.id, m]));
@@ -665,13 +667,12 @@ function barList(rows, total, colorFn){
 
 function vDocs(){ return hookPipe("vDocs", vDocs0); }
 function vDocs0(){
-  const cnt = {}; S.E.forEach(e => { if (e.doc) cnt[e.doc] = (cnt[e.doc]||0) + 1; });
   const st = d => !d.end ? ["—",""] : d.end < TODAY ? ["منتهية","bad"] : d.start > TODAY ? ["لم تبدأ","gold"] : diffDays(TODAY, d.end) <= WARN_DAYS ? ["تنتهي قريبًا","warn"] : ["سارية","ok"];
   const rows = [...S.docs].sort((a,b) => (a.end||"") < (b.end||"") ? -1 : 1);
   return `<div class="toolbar">${S.canWrite ? `<button class="btn btn-primary" data-new="doc"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة وثيقة</button>` : ""}<span class="count">${arCount(rows.length, "وثيقة")}</span></div>
   <div class="panel"><div class="table-wrap"><table><thead><tr><th>رقم الوثيقة</th><th>الموضوع</th><th>من</th><th>إلى</th><th>المتبقي</th><th>الحالة</th><th>الأنشطة</th></tr></thead><tbody>
   ${rows.map(d => { const [s,c] = st(d); return `<tr data-open="doc:${esc(d.no)}"><td class="num">${esc(d.no)}</td><td>${esc(d.subj)}<span class="s">${esc(d.notes||"")}</span></td><td class="num">${fmt(d.start)}</td><td class="num">${fmt(d.end)}</td>
-    <td class="num">${d.end && d.end >= TODAY ? arCount(diffDays(TODAY, d.end), "يوم") : ""}</td><td><span class="chip ${c}">${s}</span></td><td class="num">${cnt[d.no]||""}</td></tr>`; }).join("")}</tbody></table></div></div>`;
+    <td class="num">${d.end && d.end >= TODAY ? arCount(diffDays(TODAY, d.end), "يوم") : ""}</td><td><span class="chip ${c}">${s}</span></td><td class="num">${docActs(d.no).length||""}</td></tr>`; }).join("")}</tbody></table></div></div>`;
 }
 
 function vNotes0(){

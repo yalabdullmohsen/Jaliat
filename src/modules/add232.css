@@ -51,7 +51,7 @@ button.p3-li{cursor:pointer}button.p3-li:hover{border-color:var(--primary);backg
 .sim-wrap{margin-top:12px}
 .sim-box{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--surface)}
 .sim-h{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--primary)}
-.sim-box .p3-li{grid-template-columns:minmax(0,1fr);margin-top:6px}
+.sim-box .p3-li,.p3-dl .p3-li{grid-template-columns:minmax(0,1fr);margin-top:6px}
 .sim-box .p3-tx b,.sim-box .p3-tx>span{white-space:normal}
 @media (max-width:700px){
   .p3-li{grid-template-columns:auto minmax(0,1fr) auto;row-gap:2px}
