@@ -1,5 +1,5 @@
 {
- "live": 714,
+ "live": 716,
  "db": ["v712_safe_save_perms", "v712c_permit_mixed", "v712d_permit_pdf_retry", "v712f_tx_flow", "v712g_fast_refs", "v712h_read_pack", "v712e_reward_review_1", "v712f_req_journey_acts", "v712e_reward_review_2", "v712b_old_client_guard", "v714a_session_hash", "v715a_roles_registry", "v715b_sync_and_bookings", "v715c_mfa_ready", "v715f_office_by_role", "v715g_kuwait_today"],
  "finance": {"sermons": "505/10100/762ce7e9815083c36fbe6dc06db1d1e2", "reward_history": "2284/5a44cee5803dccaed261e44f3cae0698", "reward_approvals": 0},
  "items": [
@@ -24,7 +24,7 @@
   {"d": "الوظائف", "t": "قائمة المساجد تختفي بعد الاختيار", "do": "file:portal.html#pkShow", "test": "file:tools/e2e/phones.e2e.js", "live": "live:712", "seen": "seen:نُشر 712 وتحقق منه 25/12/2026"},
   {"d": "الوظائف", "t": "صندوق عمل واحد", "do": "file:src/modules/add231.js", "test": "file:tools/e2e/fit.e2e.js", "live": "live:713", "why": "يبقى التحقق الفعلي"},
   {"d": "الوظائف", "t": "المساعد: أين وصلت ولماذا ومن المسؤول", "do": "file:src/modules/add454.js", "test": "file:tools/sql-tests/safe_save/flow.py", "live": "live:713", "why": "يبقى التحقق الفعلي"},
-  {"d": "الوظائف", "t": "توحيد البحث والفلاتر والجداول والنماذج", "do": "file:src/modules/add240.js#nameFilters", "test": "file:tools/tests/reports-search.test.js", "live": "live:715", "why": "حُصرت 58 شاشة. ينتظر نشر 715"},
+  {"d": "الوظائف", "t": "توحيد البحث والفلاتر والجداول والنماذج", "do": "file:src/modules/add240.js#nameFilters", "test": "file:tools/tests/reports-search.test.js", "live": "live:715", "why": "حُصرت 58 شاشة ونُشر في 716. يبقى التحقق الفعلي"},
   {"d": "الوظائف", "t": "لوحة رئيس القسم الموحدة", "do": "file:src/modules/add291.js#ibDecCard", "test": "file:tools/e2e/head-dash.e2e.js", "live": "live:714", "why": "نُشرت في 714. يبقى التحقق بحساب رئيس القسم"},
   {"d": "الوظائف", "t": "إقفال حجوزات القاعات التي مضت", "do": "file:docs/migrations/2026-12-25_v715b_sync_and_bookings.sql", "test": "file:tools/sql-tests/safe_save/roles_mfa.py#الحجوزات", "live": "db:v715b_sync_and_bookings", "seen": "seen:الحجز المؤكد الماضي صُنّف منتهيًا على الإنتاج وحالته وتاريخه محفوظان"},
   {"d": "التشغيل", "t": "اختبار جسر وثيقة كاملًا", "do": "file:bridge", "test": "file:tools/e2e/bridge3.e2e.js", "live": "live:712", "seen": "seen:وصلت كتب من الجسر في كل أيام العمل حتى 24/12/2026 ولا كتاب فاشلًا في الطابور"},
@@ -38,7 +38,7 @@
   {"d": "البنية والجودة", "t": "بيانات متعارضة مصنفة للمعالجة", "why": "تنتظر أجوبة إدارية"},
   {"d": "التصميم واللغة", "t": "شاشات البرنامج على الجوال والتابلت والكمبيوتر", "do": "file:tools/e2e/fit.e2e.js", "test": "file:tools/e2e/ci-smoke.e2e.js", "live": "live:713", "why": "يبقى التحقق الفعلي"},
   {"d": "التصميم واللغة", "t": "العربية الفصيحة بلا عامية", "do": "file:tools/e2e/lang.e2e.js", "test": "file:tools/e2e/lang.e2e.js", "live": "live:712", "seen": "seen:بوابة النشر 712 اجتازت 25/12/2026"},
-  {"d": "الوظائف", "t": "استعادة ما لم يُحفظ بعد التحديث ومعه الحقول الحساسة", "do": "file:src/modules/add455.js", "test": "file:tools/e2e/restore-mfa.e2e.js", "live": "live:715", "why": "ينتظر نشر 715"},
+  {"d": "الوظائف", "t": "استعادة ما لم يُحفظ بعد التحديث ومعه الحقول الحساسة", "do": "file:src/modules/add455.js", "test": "file:tools/e2e/restore-mfa.e2e.js", "live": "live:715", "why": "نُشر في 716. يبقى التحقق بحساب موظف"},
   {"d": "التشغيل", "t": "حكم صحيح على نتيجة مزامنة وثيقة", "do": "file:docs/migrations/2026-12-25_v715b_sync_and_bookings.sql", "test": "file:tools/sql-tests/safe_save/roles_mfa.py", "live": "db:v715b_sync_and_bookings", "why": "يُغلق مع أول مزامنة في يوم عمل"},
   {"d": "الأمن", "t": "إدارة الحسابات وقفل الهوية بالسجل لا بالاسم", "do": "file:docs/migrations/2026-12-26_v715f_office_by_role.sql", "test": "file:tools/tests/edge-office.test.js", "live": "db:v715f_office_by_role", "why": "نُشرت الدالة 17 مطابقة للمستودع. يبقى أول استعمال فعلي"},
   {"d": "المالية", "t": "دليل التسجيل محمي ولا تُصرف خطبة رُفض تسجيلها", "do": "file:docs/migrations/2026-12-26_v715e_review_fixes.sql", "test": "file:tools/sql-tests/safe_save/review.py", "live": "db:v715e_review_fixes", "why": "ينتظر موافقة المالك على التطبيق"}
