@@ -1526,6 +1526,9 @@
   },
   "src/modules/add452.js": {
    "rvCell(r)": 2
+  },
+  "src/modules/add456.js": {
+   "fld(\"mfa-n\", \"الأرقام الستة\", `<input class=\"f\" id=\"mfa-n\" inputmode=\"numeric\" autocomplete=\"one-time-code\" dir=\"ltr\" maxlength=\"6\">`)": 1
   }
  }
 }

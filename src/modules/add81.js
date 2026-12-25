@@ -14,7 +14,7 @@ const dpName = c => DP.depts.find(d => d.code === c)?.name || c;
 const dpShort = c => dpName(c).replace(/^قسم\s+/, "").replace("الجاليات ورعاية المهتدين وطلبة البعوث", "الجاليات");
 const dpOpen = x => x.status !== "منجز" && x.status !== "ملغى";
 const dpLate = x => dpOpen(x) && x.data?.due && x.data.due < TODAY;
-const dpOwner = () => ["yousef"].includes(S.me?.username);
+const dpOwner = () => !!S.auth.owner;
 /* الأقسام التي يراها المستخدم (أقسام فعلية فقط، بلا المراقبات) */
 function dpVisible(){
   const me = dpMe(), leaf = DP.depts.filter(d => d.parent && d.parent !== "all");
@@ -237,6 +237,7 @@ async function start(session){
 async function startUser(session){
   /* D-01: بقية الكود (app-more.js) تصل قبل أي بيانات، فلا يتوقف الإقلاع على دالة لم تصل */
   if(typeof $P!=="undefined"&&!await $P){showStartupAssetError(void 0,()=>location.reload());return;}
+  if(await mfaAsk(session))return;   /* من ربط جهازه لا يدخل بكلمة المرور وحدها */
   const ask=()=>within(sb.from("profiles").select("*").eq("id",session.user.id).maybeSingle(),11000).catch(error=>({error,late:true}));
   /* v672: من له ملف محفوظ على جهازه يبدأ به فورًا، ويُتحقق منه في الخلفية: الموقوف يُخرَج، ومن تغيّر دوره أو قسمه يُعاد فتح النظام له. الصلاحيات الفعلية في الخادم (RLS) */
   const old=lcRead(session.user.id)?.prof, sc=old?.active&&old.id===session.user.id?{data:old}:await ask();

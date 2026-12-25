@@ -1,6 +1,6 @@
 /* ================= v23: account requests approved by Yousef only + safer password change ================= */
-const OWNERS_U = ["yousef", "fayez"]; /* v370: يوسف مدير النظام كله، وفايز لطلبات قسم الجاليات رجال فقط (الخادم يفرض ذلك) */
-const isOwner = () => OWNERS_U.includes(S.me?.username) && S.admin;
+/* مالك النظام لكل الأقسام، ورئيس قسم الجاليات لطلبات قسمه (الخادم يفرض ذلك) */
+const isOwner = () => !!(S.auth.owner || S.auth.head) && S.admin;
 S.acctReqs = [];
 const ARK = "enjaz-acct-req";
 const arGet = () => { try { return JSON.parse(localStorage.getItem(ARK) || "null"); } catch (_) { return null; } };
@@ -103,7 +103,7 @@ async function arDecide(id, ok, btn){
   closeDrawer(); toast(ok ? "أُنشئ الحساب ✓، يقدر صاحبه يدخل الآن" : "رُفض الطلب"); if (/مسبقًا/.test("")) {}; if (ok) loadProfiles?.(); render();
 }
 let arCh = null;
-hookOn("boot9", () => { if (!isOwner()) return; loadAcctReqs().then(() => { if ($("#drawer").hidden && ["users", "home"].includes(S.view)) render(); });
+hookOn("authReady", () => { if (!isOwner()) return; loadAcctReqs().then(() => { if ($("#drawer").hidden && ["users", "home"].includes(S.view)) render(); });
   if (arCh) sb.removeChannel(arCh); arCh = sb.channel("acr").on("postgres_changes", { event:"*", schema:"public", table:"account_requests" }, () => loadAcctReqs().then(() => { if ($("#drawer").hidden && ["users", "home"].includes(S.view)) render(); })).subscribe(); }, "add23:_boot9a");
 
 hookOn("priorities", P0 => { const P = P0; const n = isOwner() ? arPending().length : 0; if (n) P.push({ w:97, k:"gold", t:`${arCount(n, "طلب", { tail:"إنشاء حساب" })} بانتظار موافقتك`, s:arPending().map(r => r.name).join("، "), act:{ go:"users", l:"مراجعة" } }); return P.sort((a, b) => b.w - a.w); }, "add23:_prio23");

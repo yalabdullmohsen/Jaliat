@@ -92,6 +92,7 @@ const rpcs = {
     const { links, ...tx } = r; return { tx, links, events: ev, next: { step:r.next_step, tok:r.next_tok, why:r.why, due:r.due, late:r.late } }; },
   exec_dashboard: () => me()?.role === "admin" || (me()?.role === "viewer" && me().dept === "all") ? D.exec || {} : err("لوحة القيادة للمدير ورئيس القسم فقط"),
   set_view_dept: a => { me().view_dept = a.p; return a.p; },
+  my_authority: () => { const by = u => D.profiles.find(p => p.username === u)?.id || null, o = by("yousef"), h = by("fayez"); return { owner: !!uid && uid === o, head: !!uid && uid === h, owner_id: o, head_id: h }; },   // v715: الدور من الخادم؛ الأسماء هنا بيانات الاختبار
   set_user_dept: a => { D.profiles.find(p => p.id === a.p_uid).dept = a.p_dept; return null; },
   // v250 (P0): تقليد الدوال المحروسة بنفس قواعد الخادم (docs/migrations/2026-12-10_p0_*.sql)
   backup_status: () => me()?.role !== "admin" ? err("حالة النسخ للمدير فقط") : { list: (D.backups || []).map(b => ({ id: b.id, at: b.at, bytes: 1000 })), kept: (D.backups || []).length, can_download: me().dept === "all" },

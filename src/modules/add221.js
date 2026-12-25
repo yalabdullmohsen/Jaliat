@@ -53,7 +53,7 @@ function txFilters(){
   const owners = [...new Set(A.map(r => r.owner).filter(Boolean))].map(id => [id, txOwner(id)]).filter(x => x[1]).sort((a, b) => a[1].localeCompare(b[1], "ar"));
   const late = A.filter(r => r.late > 0).length;
   let h = `<div class="tx-f">
-    <label class="tx-q"><svg width="16" height="16" aria-hidden="true"><use href="#i-search"/></svg><input class="f" id="txq" type="search" placeholder="بحث برقم الكتاب أو الجهة أو الموضوع" value="${esc(TX.f.q)}" aria-label="بحث في المعاملات" autocomplete="off"></label>
+    <div class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input class="f" id="txq" type="search" placeholder="بحث برقم الكتاب أو الجهة أو الموضوع" value="${esc(TX.f.q)}" aria-label="بحث في المعاملات" autocomplete="off"></div>
     <div class="seg tx-seg" role="group" aria-label="نوع المعاملة">${[["", "الكل"], ...Object.entries(TX_SRC)].filter(([k]) => !k || cnt(k)).map(([k, l]) => `<button type="button" data-txsrc="${k}" aria-pressed="${TX.f.src === k}">${l} <span class="num">${cnt(k)}</span></button>`).join("")}</div>
     <div class="tx-f2">
       <select class="f" id="txst" aria-label="الحالة"><option value="">كل الحالات</option>${sts.map(s => `<option${TX.f.status === s ? " selected" : ""}>${esc(s)}</option>`).join("")}</select>

@@ -222,15 +222,18 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
     if (scanAll) { scanAll = false; for (const t of document.querySelectorAll("table:not([data-tx])")) { t.dataset.tx = "0"; if (eligible(t)) { try { setup(t); } catch (e) { console.warn("tx240", e); } } } }
     for (const t of dirtyTables) if (t.isConnected && info.has(t)) { try { refresh(t); const s = sortMem.get(info.get(t).key); if (s && info.get(t).sortable) applySort(t, s.c, s.dir, true); } catch (e) { console.warn("tx240", e); } }
     dirtyTables.clear(); obs.takeRecords();
-    markReq(); formScan();
+    markReq(); nameFilters(); formScan();
   }
+  /* v715: كل فلتر بلا اسم يأخذ اسمه من خياره الأول («كل الجاليات») أو من نوعه، فيُقرأ بقارئ الشاشة في كل الشاشات */
+  const FN = { date:"التاريخ", month:"الشهر", time:"الوقت", number:"العدد" };
+  function nameFilters(){ for (const el of document.querySelectorAll("#view select:not([aria-label]),#view input:is([type=date],[type=month],[type=time],[type=number]):not([aria-label])")) if (!el.labels?.length && !el.closest("label")) el.setAttribute("aria-label", el.title || (el.tagName === "SELECT" ? el.options[0]?.text.trim() : FN[el.type]) || "فلتر"); }
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(flush); } };
   const obs = new MutationObserver(recs => {
     for (const m of recs) {
       if (m.type !== "childList" || !m.addedNodes.length && !m.removedNodes.length) continue;
       const tg = m.target;
       if (tg.nodeType === 1 && (tg.tagName === "TBODY" || tg.tagName === "TABLE")) { const t = tg.closest("table.tx"); if (t) { dirtyTables.add(t); continue; } }
-      for (const n of m.addedNodes) if (n.nodeType === 1 && (n.tagName === "TABLE" || n.firstElementChild && n.getElementsByTagName("table").length || n.tagName === "FORM" || n.getElementsByTagName("input").length)) { scanAll = true; break; }
+      for (const n of m.addedNodes) if (n.nodeType === 1 && (n.tagName === "TABLE" || n.firstElementChild && n.getElementsByTagName("table").length || n.tagName === "FORM" || n.tagName === "SELECT" || n.querySelector("input,select"))) { scanAll = true; break; }
     }
     /* في نفس نقطة المهام الدقيقة (قبل أول تخطيط للمحتوى الجديد) لا في إطار لاحق */
     if (scanAll || dirtyTables.size) { try { flush(); } catch (e) { console.warn("tx240", e); } }
@@ -316,7 +319,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
     const f = ev.target; if (!(f instanceof HTMLFormElement) || f.closest("[data-tx-off]")) return;
     const bad = validateScope(f);
     if (bad) { ev.preventDefault(); ev.stopImmediatePropagation(); focusFirst(bad); return; }
-    const st = stateOf(f); if (st) { st.dirty = false; lsDel("d:" + st.key); }
+    const st = stateOf(f); if (st) { st.dirty = false; drDel(st.key); }
   }, true);
   let invT = 0, invFirst = null;
   window.addEventListener("invalid", ev => { const el = ev.target; ev.preventDefault(); touched.add(el); showErr(el);
@@ -327,7 +330,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
   function fieldsOf(sc){ return [...sc.querySelectorAll(FIELD)].filter(el => isData(el) && (el.id || el.name)); }
   function snap(sc){ const v = {}; for (const el of fieldsOf(sc)) { const k = el.id || el.name; if (el.type === "checkbox") v[k] = el.checked ? "1" : ""; else if (el.type === "radio") { if (el.checked) v[k] = el.value; else if (!(k in v)) v[k] = ""; } else v[k] = el.value; } return v; }
   function keyOf(sc){ const ttl = sc.id === "drawer" ? (sc.querySelector(".drawer-h h3")?.textContent || "") : (sc.id || sc.className || "");
-    return TX240.hash((sc.id === "drawer" ? "dr" : "fm") + "|" + ttl + "|" + fieldsOf(sc).map(e => e.id || e.name).join(",")); }
+    return TX240.hash((sc.id === "drawer" ? "dr:" + ((typeof S !== "undefined" && S.form?.id) || "") : "fm") + "|" + ttl + "|" + fieldsOf(sc).map(e => e.id || e.name).join(",")); }
   function stateOf(sc){ return sc && states.get(sc.id === "drawer" ? sc.firstElementChild || sc : sc); }
   /* الدرج يعاد بناؤه بكل فتح: نربط الحالة بأول عنصر فيه (رأس الدرج) فتسقط تلقائيًا بالفتح التالي */
   function ensure(sc){
@@ -336,10 +339,12 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
     if (!st) { const n = fieldsOf(sc).length; st = { dirty:false, key:keyOf(sc), long: n >= 6, t:0 }; states.set(anchor, st); }
     return st;
   }
+  const drDel = k => { lsDel("d:" + k); TabVault.del(k); };
   function hasSaveBtn(sc){ return !!sc.querySelector("[data-save],button[type=submit],.btn-primary"); }
   function markDirty(el){
     const sc = scopeOf(el); if (!sc || sc.closest("[data-tx-off]") || !hasSaveBtn(sc)) return;
     const st = ensure(sc); if (!st) return; st.dirty = true;
+    clearTimeout(st.tv); st.tv = setTimeout(() => { if (sc.isConnected && st.dirty) void TabVault.put(st.key, sc.querySelector(".drawer-h h3")?.textContent || "", snap(sc)); }, 500);   /* كل الحقول، مشفّرة في هذه الصفحة وحدها */
     if (st.long) { clearTimeout(st.t); st.t = setTimeout(() => { if (!sc.isConnected || !st.dirty) return; const v = safeSnap(sc); if (v) lsSet("d:" + st.key, { at:Date.now(), v }); else lsDel("d:" + st.key); pruneDrafts(); }, 700); }
   }
   /* v248: لا مسودة لنماذج المكافآت والبنوك والمستخدمين، ولا حقول محظورة (الآيبان، المدني، الهاتف، البريد، المبالغ، كلمات المرور) */
@@ -354,27 +359,31 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
     items.forEach(([k, at]) => { if (!(now - at < TX240.DRAFT_TTL)) localStorage.removeItem(k); });
     items.filter(([, at]) => now - at < TX240.DRAFT_TTL).sort((a, b) => b[1] - a[1]).slice(30).forEach(([k]) => localStorage.removeItem(k)); } catch (_) { /* قيمة محفوظة تالفة: تبقى القيمة الافتراضية */ } }
   pruneDrafts();
-  /* عرض المسودة للاستعادة عند ظهور نموذج طويل له مسودة أحدث */
+  /* عرض المسودة للاستعادة: كاملة من خزنة الصفحة بعد التحديث (وفيها الحقول الحساسة)، وإلا من مسودة الجهاز للنماذج الطويلة */
   function formScan(){
     const scopes = []; const d = document.getElementById("drawer"); if (d && !d.hidden && d.firstElementChild) scopes.push(d);
     document.querySelectorAll("#view form").forEach(f => scopes.push(f));
     for (const sc of scopes) {
       if (sc.closest("[data-tx-off]") || !hasSaveBtn(sc)) continue;
-      const st = ensure(sc); if (!st || st.offered || !st.long) continue; st.offered = true;
-      const dr = lsGet("d:" + st.key, null); const cur = snap(sc);
-      if (!TX240.draftUsable(dr, cur, Date.now())) { if (dr) lsDel("d:" + st.key); continue; }
-      const bar = document.createElement("div"); bar.className = "tx-draft"; bar.setAttribute("role", "status");
-      bar.innerHTML = `<span>توجد مسودة غير محفوظة لهذا النموذج (${arAgo(+dr.at)}).</span><button type="button" class="btn btn-primary" data-txdraft="1">استعادة</button><button type="button" class="btn btn-ghost" data-txdraft="0">تجاهل</button>`;
-      const host = sc.id === "drawer" ? sc.querySelector(".drawer-b") || sc : sc; host.insertBefore(bar, host.firstChild);
-      bar.addEventListener("click", ev => { const b = ev.target.closest("[data-txdraft]"); if (!b) return;
-        if (b.dataset.txdraft === "1") { for (const el of fieldsOf(sc)) { const k = el.id || el.name; if (!(k in dr.v)) continue;
-            if (el.type === "checkbox") el.checked = dr.v[k] === "1"; else if (el.type === "radio") el.checked = el.value === dr.v[k]; else el.value = dr.v[k];
-            el.dispatchEvent(new Event("input", { bubbles:true })); el.dispatchEvent(new Event("change", { bubbles:true })); }
-          st.dirty = true; say("استُعيدت المسودة؛ راجعها ثم احفظ"); }
-        else lsDel("d:" + st.key);
-        bar.remove(); obs.takeRecords(); });
-      obs.takeRecords();
+      const st = ensure(sc); if (!st || st.offered) continue; st.offered = true;
+      void TabVault.get(st.key).then(full => { if (sc.isConnected && !st.dirty && stateOf(sc) === st) offerDraft(sc, st, full); });
     }
+  }
+  function offerDraft(sc, st, full){
+    const cur = snap(sc); let dr = full;
+    if (!TX240.draftUsable(dr, cur, Date.now())) { if (full) TabVault.del(st.key); dr = st.long ? lsGet("d:" + st.key, null) : null; }
+    if (!TX240.draftUsable(dr, cur, Date.now())) { if (dr) drDel(st.key); return; }
+    const bar = document.createElement("div"); bar.className = "tx-draft"; bar.setAttribute("role", "status");
+    bar.innerHTML = `<span>توجد مسودة غير محفوظة لهذا النموذج (${arAgo(+dr.at)}).</span><button type="button" class="btn btn-primary" data-txdraft="1">استعادة</button><button type="button" class="btn btn-ghost" data-txdraft="0">تجاهل</button>`;
+    const host = sc.id === "drawer" ? sc.querySelector(".drawer-b") || sc : sc; host.insertBefore(bar, host.firstChild);
+    bar.addEventListener("click", ev => { const b = ev.target.closest("[data-txdraft]"); if (!b) return;
+      if (b.dataset.txdraft === "1") { for (const el of fieldsOf(sc)) { const k = el.id || el.name; if (!(k in dr.v)) continue;
+          if (el.type === "checkbox") el.checked = dr.v[k] === "1"; else if (el.type === "radio") el.checked = el.value === dr.v[k]; else el.value = dr.v[k];
+          el.dispatchEvent(new Event("input", { bubbles:true })); el.dispatchEvent(new Event("change", { bubbles:true })); }
+        st.dirty = true; say("استُعيدت المسودة؛ راجعها ثم احفظ"); }
+      else drDel(st.key);
+      bar.remove(); obs.takeRecords(); });
+    obs.takeRecords();
   }
   /* تأكيد قبل الإغلاق بتعديلات غير محفوظة: يعترض طرق الإغلاق التي يبدؤها المستخدم فقط (× وإلغاء والخلفية وEsc)،
      ولا يعترض الإغلاق البرمجي بعد الحفظ الناجح */
@@ -385,16 +394,16 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
     if (typeof uiConfirmOpen === "function" && uiConfirmOpen()) return;
     const st = drawerDirty(); if (!st) return;
     ev.preventDefault(); ev.stopImmediatePropagation();
-    uiConfirm("لديك تعديلات غير محفوظة في هذا النموذج.", ASK_CLOSE).then(ok => { if (!ok) return; st.dirty = false; lsDel("d:" + st.key); redo(); });
+    uiConfirm("لديك تعديلات غير محفوظة في هذا النموذج.", ASK_CLOSE).then(ok => { if (!ok) return; st.dirty = false; drDel(st.key); redo(); });
   }
   window.addEventListener("click", ev => { const t = ev.target; if (!(t instanceof Element)) return;
     if (t.id === "scrim" || t.closest("#drawer [data-close]")) { const el = t.id === "scrim" ? t : t.closest("#drawer [data-close]"); guard(ev, () => el.click()); }
     else if (t.closest("[data-nav],[data-go]") && !t.closest("#drawer")) { const f = [...document.querySelectorAll("#view form")].find(x => stateOf(x)?.dirty);
       if (f) { ev.preventDefault(); ev.stopImmediatePropagation(); const el = t.closest("[data-nav],[data-go]");
-        uiConfirm("لديك تعديلات غير محفوظة في هذه الصفحة.", { ...ASK_CLOSE, title:"الانتقال وتجاهل التعديلات؟", ok:"انتقال وتجاهلها" }).then(ok => { if (!ok) return; const st = stateOf(f); st.dirty = false; lsDel("d:" + st.key); el.click(); }); } } }, true);
+        uiConfirm("لديك تعديلات غير محفوظة في هذه الصفحة.", { ...ASK_CLOSE, title:"الانتقال وتجاهل التعديلات؟", ok:"انتقال وتجاهلها" }).then(ok => { if (!ok) return; const st = stateOf(f); st.dirty = false; drDel(st.key); el.click(); }); } } }, true);
   window.addEventListener("keydown", ev => { if (ev.key === "Escape" && !pop) guard(ev, () => closeDrawer()); }, true);
   window.addEventListener("beforeunload", ev => { if (drawerDirty() || [...document.querySelectorAll("#view form")].some(x => stateOf(x)?.dirty)) { ev.preventDefault(); ev.returnValue = ""; } });
   /* الإغلاق البرمجي (بعد الحفظ) يمسح مسودة النموذج */
   if (typeof closeDrawer === "function") { const _cd240 = closeDrawer; closeDrawer = function(){ const d = document.getElementById("drawer"); const st = d && stateOf(d);
-    if (st) { clearTimeout(st.t); if (st.dirty && Date.now() - saving < 15000) lsDel("d:" + st.key); st.dirty = false; } return _cd240.apply(this, arguments); }; }
+    if (st) { clearTimeout(st.t); if (st.dirty && Date.now() - saving < 15000) drDel(st.key); st.dirty = false; } return _cd240.apply(this, arguments); }; }
 })();

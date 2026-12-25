@@ -35,10 +35,14 @@ issue_edge_token
 job_done
 job_lease
 kh_staff_save
+mfa_codes_new
+mfa_recover
+mfa_state
 mosque_comm_list
 mosque_comm_set
 mosque_geo_list
 mosque_geo_set
+my_authority
 my_export
 my_perms
 notify_me_test

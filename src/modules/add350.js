@@ -5,8 +5,8 @@
    الفصل الحقيقي في القاعدة: سياسة profiles (dept_ok) ودالة profile_names (أسماء نطاقي فقط). ================= */
 const AC350_NAMES = () => ({ ...Object.fromEntries((typeof DEPT_LIST !== "undefined" ? DEPT_LIST : []).map(([c, n]) => [c, n.replace(/^قسم /, "")])),
   com_m:"الجاليات (رجال)", com_w:"الجاليات (نساء)", daw_w:"التعريف بالإسلام (نساء)", daw_m:"التعريف بالإسلام (رجال)", all:"الإدارة العامة", ctl_com:"مراقبة الجاليات", ctl_ext:"مراقبة العلاقات الخارجية" });
-const ac350Role = p => p.role === "admin" ? (p.dept === "all" ? (p.username === "yousef" ? "مدير النظام" : "مدير الإدارة") : "مدير القسم") : (ROLE_AR[p.role] || "—");
-const ac350Sys = () => S.me?.username === "yousef" && S.admin;
+const ac350Role = p => p.role === "admin" ? (p.dept === "all" ? (p.id === S.auth.owner_id ? "مدير النظام" : "مدير الإدارة") : "مدير القسم") : (ROLE_AR[p.role] || "—");
+const ac350Sys = () => !!S.auth.owner && S.admin;
 const ac350Mon = () => !S.admin && !!S.me && (S.me.dept === "all" || String(S.me.dept || "").startsWith("ctl_"));
 const ac350Scope = p => { const me = S.me?.dept || "com_m", c = p.dept || "com_m"; if (me === "all") return true; if (me === c) return true; return (typeof DP !== "undefined" ? DP.depts : []).some(d => d.code === c && d.parent === me); };
 function ac350Body(ro){

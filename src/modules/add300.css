@@ -3,8 +3,6 @@
 .wqx > summary::-webkit-details-marker, .wqx-mon > summary::-webkit-details-marker { display: none; }
 .wqx > summary .s, .wqx-mon > summary .s { color: var(--color-text-muted); font-size: var(--fs-xs); }
 .wqx-tools { display: flex; gap: var(--space-2); align-items: center; margin-bottom: var(--space-2); }
-.wqx-q { flex: 1; min-width: 0; min-height: 44px; padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text); font: inherit; }
-.wqx-q:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .wqx-seg { display: flex; gap: var(--space-1); overflow-x: auto; scrollbar-width: none; padding-bottom: var(--space-1); -webkit-overflow-scrolling: touch; }
 .wqx-seg::-webkit-scrollbar { display: none; }
 .wqx-seg button { flex: 0 0 auto; min-height: 40px; white-space: nowrap; }
@@ -78,7 +76,7 @@
 }
 @media (max-width: 560px) {
   .wqx-tools { flex-wrap: wrap; }
-  .wqx-q { flex-basis: 100%; }
+  .wqx-tools .search { flex-basis: 100%; }
   .wqx-tools .btn { flex: 1 1 auto; }
 }
 /* رابط بهيئة زر (عام): بلا خط سفلي */

@@ -22,5 +22,5 @@ function pfList(q){ const W = nkey(q || "").split(/\s+/).filter(Boolean); if (!W
   const L = pfAll().filter(x => { const h = nkey(x.t + " " + x.s); return W.every(w => h.includes(w)); });
   return L.length ? `<p class="s">${esc(L.length > 30 ? "أول 30 نتيجة، أكمل الاسم لتضييقها" : arCount(L.length, "نتيجة"))}</p><div class="pf-l">` + L.slice(0, 30).map(x => p3Chip({ k:x.k, id:x.id, l:x.t, why:x.s })).join("") + `</div>` : `<div class="empty">لا نتيجة بهذا الاسم.</div>`; }
 function pfPick(){ return `<div class="panel pf-b"><h3>ابحث عن ملف</h3><p class="s">كل ما يخص خطيبًا أو منسقًا أو جالية أو مسجدًا في صفحة واحدة: البيانات والأنشطة والتصاريح والخطب والمهام.</p>
-  <input class="f" id="pf-q" type="search" placeholder="اكتب الاسم…" aria-label="ابحث عن خطيب أو منسق أو جالية أو مسجد" value="${esc(P3.q || "")}"><div id="pf-r">` + pfList(P3.q) + `</div></div>`; }
+  <div class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input class="f" id="pf-q" type="search" placeholder="اكتب الاسم…" aria-label="ابحث عن خطيب أو منسق أو جالية أو مسجد" value="${esc(P3.q || "")}"></div><div id="pf-r">` + pfList(P3.q) + `</div></div>`; }
 document.addEventListener("input", ev => { if (ev.target.id !== "pf-q") return; P3.q = ev.target.value; const r = $("#pf-r"); if (r) r.innerHTML = pfList(P3.q); });

@@ -414,7 +414,7 @@ function packItem(u, o){ if (PACK.off || o.signal) return null; let x; try { x =
     else if (k === "limit" || k === "offset") { if (!/^\d+$/.test(v)) return null; j[k === "limit" ? "lim" : "off"] = +v; }
     else { const z = /^(eq|neq|gt|gte|lt|lte|is)\.([\s\S]*)$/.exec(v); if (!z || !/^\w+$/.test(k) || ["or", "and", "on_conflict", "columns"].includes(k)) return null; j.f.push([k, z[1], z[2]]); } }
   return { key, name:m[2], j }; }
-const PACK_RPC = new Set(["comms_retired", "perm_admin_cap", "portal_live_comms", "obligations_list", "sla_list", "trk_list", "wq_dir_review", "staff_portal_accounts", "staff_portal_signups", "staff_profile_requests", "staff_portal_inbox", "staff_portal_followup", "rec_open_list",
+const PACK_RPC = new Set(["my_authority", "comms_retired", "perm_admin_cap", "portal_live_comms", "obligations_list", "sla_list", "trk_list", "wq_dir_review", "staff_portal_accounts", "staff_portal_signups", "staff_profile_requests", "staff_portal_inbox", "staff_portal_followup", "rec_open_list",
   "mosque_geo_list", "my_perms", "staff_lesson_cover", "profile_names", "permit_assets_get", "radar_stats", "rec_del_list", "coord_suggest", "coord_move_list", "sermon_window_now", "wqx_available", "injaz_approval_policy", "reward_can_amount", "reward_can_approve"]);
 const packAdd = (it, url, o) => new Promise((ok, no) => { PACK.q.push({ ...it, url, o, ok, no }); PACK.t ||= setTimeout(packFlush, performance.now() < 12000 ? 30 : 8); });
 function packFlush(){ PACK.t = 0; const G = new Map(); for (const x of PACK.q.splice(0)) { if (!G.has(x.key)) G.set(x.key, []); G.get(x.key).push(x); }
@@ -427,7 +427,12 @@ async function packSend(b){ const solo = () => b.forEach(x => plainFetch(x.url, 
   b.forEach((x, i) => { const z = R[i], hd = { "content-type":"application/json; charset=utf-8" }; if (z.e) return x.ok(new Response(JSON.stringify(z.e), { status:z.e.code === "42501" ? 403 : 400, headers:hd }));
     if (!x.j.rpc) { const k = z.d.length, f = x.j.off || 0; hd["content-range"] = (k ? f + "-" + (f + k - 1) : "*") + "/" + (z.n ?? "*"); }
     x.ok(new Response(JSON.stringify(z.d ?? null), { status:200, headers:hd })); }); }
-const readFetch = (url, o) => { const it = packItem(String(url?.url || url), o); return it ? packAdd(it, url, o) : plainFetch(url, o); };
+/* قراءة مطابقة لأخرى لم يصل ردها بعد: تأخذ الرد نفسه. وأي كتابة تلغي المشاركة فلا يُقرأ ما قبلها */
+const SAME = new Map();
+const readFetch = (url, o) => { const u = String(url?.url || url), go1 = () => { const it = packItem(u, o); return it ? packAdd(it, url, o) : plainFetch(url, o); };
+  if (!isRead(u, o)) { if (/\/rest\/v1\//.test(u) && String(o.method || "GET").toUpperCase() !== "GET") SAME.clear(); return go1(); }
+  if (o.signal) return go1(); const H = new Headers(o.headers || {}), k = [o.method || "GET", u, o.body || "", H.get("authorization"), H.get("x-dept"), H.get("prefer"), H.get("range"), H.get("accept")].join("|"), was = SAME.get(k); if (was) return was.then(r => r.clone());
+  const p = go1(); SAME.set(k, p); const readDone = () => { if (SAME.get(k) === p) SAME.delete(k); }; p.then(readDone, readDone); return p.then(r => r.clone()); };
 const plainFetch = async (url, o) => { const u = String(url?.url || url), rd = isRead(u, o); let r;
   try { r = await fetch(url, o).catch(e => { if (e?.name === "AbortError" || o.signal?.aborted || !rd) throw e; return new Promise(ok => setTimeout(ok, 800)).then(() => fetch(url, o)); }); }
   catch (e) { if (rd && e?.name !== "AbortError" && !o.signal?.aborted) netMark(u, true); throw e; }

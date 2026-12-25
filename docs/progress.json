@@ -1,5 +1,5 @@
 {
- "live": 713,
+ "live": 714,
  "db": [
   "v712_safe_save_perms",
   "v712c_permit_mixed",
@@ -11,7 +11,10 @@
   "v712f_req_journey_acts",
   "v712e_reward_review_2",
   "v712b_old_client_guard",
-  "v714a_session_hash"
+  "v714a_session_hash",
+  "v715a_roles_registry",
+  "v715b_sync_and_bookings",
+  "v715c_mfa_ready"
  ],
  "finance": {
   "sermons": "505/10100/762ce7e9815083c36fbe6dc06db1d1e2",
@@ -62,11 +65,18 @@
   {
    "d": "الأمن",
    "t": "التحقق بخطوتين للمدير ورئيس القسم",
-   "why": "يحتاج تفعيلًا من صاحب الحساب"
+   "do": "file:docs/migrations/2026-12-25_v715c_mfa_ready.sql",
+   "test": "file:tools/e2e/restore-mfa.e2e.js",
+   "live": "db:v715d_mfa_activate",
+   "why": "جاهز ومطفأ. التفعيل بموافقة المالك"
   },
   {
    "d": "الأمن",
-   "t": "الصلاحيات العليا بالدور لا باسم الدخول"
+   "t": "الصلاحيات العليا بالدور لا باسم الدخول",
+   "do": "file:docs/migrations/2026-12-25_v715a_roles_registry.sql",
+   "test": "file:tools/sql-tests/safe_save/roles_mfa.py",
+   "live": "db:v715a_roles_registry",
+   "seen": "seen:صفر فروق بين الدور والاختصاص السابق لكل الحسابات على الإنتاج 25/12/2026"
   },
   {
    "d": "المالية",
@@ -183,10 +193,10 @@
   {
    "d": "الوظائف",
    "t": "توحيد البحث والفلاتر والجداول والنماذج",
-   "do": "file:src/modules/add81.js#qhas(",
+   "do": "file:src/modules/add240.js#nameFilters",
    "test": "file:tools/tests/reports-search.test.js",
-   "live": "live:714",
-   "why": "خانات البحث وُحدت، وينتظر النشر"
+   "live": "live:715",
+   "why": "حُصرت 58 شاشة. ينتظر نشر 715"
   },
   {
    "d": "الوظائف",
@@ -194,12 +204,15 @@
    "do": "file:src/modules/add291.js#ibDecCard",
    "test": "file:tools/e2e/head-dash.e2e.js",
    "live": "live:714",
-   "why": "ينتظر النشر"
+   "why": "نُشرت في 714. يبقى التحقق بحساب رئيس القسم"
   },
   {
    "d": "الوظائف",
    "t": "إقفال حجوزات القاعات التي مضت",
-   "why": "حجز مؤكد واحد مضى، ومراجعته بعد الموعد قائمة في النظام"
+   "do": "file:docs/migrations/2026-12-25_v715b_sync_and_bookings.sql",
+   "test": "file:tools/sql-tests/safe_save/roles_mfa.py#الحجوزات",
+   "live": "db:v715b_sync_and_bookings",
+   "seen": "seen:الحجز المؤكد الماضي صُنّف منتهيًا على الإنتاج وحالته وتاريخه محفوظان"
   },
   {
    "d": "التشغيل",
@@ -207,7 +220,7 @@
    "do": "file:bridge",
    "test": "file:tools/e2e/bridge3.e2e.js",
    "live": "live:712",
-   "why": "لم تُشاهد مزامنة فعلية بعده؛ الجدولة متوقفة"
+   "seen": "seen:وصلت كتب من الجسر في كل أيام العمل حتى 24/12/2026 ولا كتاب فاشلًا في الطابور"
   },
   {
    "d": "التشغيل",
@@ -227,7 +240,8 @@
   {
    "d": "التشغيل",
    "t": "تقليل الاعتماد على أجهزة الموظفين في وثيقة",
-   "why": "لا وصول معتمدًا لوثيقة من الخادم"
+   "do": "file:docs/WATHEQA_SYNC.md",
+   "why": "التشخيص جاهز. الإزالة الكاملة تحتاج وصولًا معتمدًا من وثيقة"
   },
   {
    "d": "البنية والجودة",
@@ -248,12 +262,13 @@
    "d": "البنية والجودة",
    "t": "خريطة مصادر الحقيقة والوثائق",
    "do": "file:docs/DATABASE.md",
-   "why": "يبقى التحقق الفعلي"
+   "why": "وثائق لا اختبار لها"
   },
   {
    "d": "البنية والجودة",
    "t": "الدوال والجداول غير المستعملة",
-   "why": "26 دالة و38 جدولًا، والحذف بقرار المالك"
+   "do": "file:docs/DEPENDENCY_AUDIT.md",
+   "why": "الحصر والتوصية جاهزان، والحذف بقرار المالك"
   },
   {
    "d": "البنية والجودة",
@@ -275,6 +290,22 @@
    "test": "file:tools/e2e/lang.e2e.js",
    "live": "live:712",
    "seen": "seen:بوابة النشر 712 اجتازت 25/12/2026"
+  },
+  {
+   "d": "الوظائف",
+   "t": "استعادة ما لم يُحفظ بعد التحديث ومعه الحقول الحساسة",
+   "do": "file:src/modules/add455.js",
+   "test": "file:tools/e2e/restore-mfa.e2e.js",
+   "live": "live:715",
+   "why": "ينتظر نشر 715"
+  },
+  {
+   "d": "التشغيل",
+   "t": "حكم صحيح على نتيجة مزامنة وثيقة",
+   "do": "file:docs/migrations/2026-12-25_v715b_sync_and_bookings.sql",
+   "test": "file:tools/sql-tests/safe_save/roles_mfa.py",
+   "live": "db:v715b_sync_and_bookings",
+   "why": "يُغلق مع أول مزامنة في يوم عمل"
   }
  ]
 }

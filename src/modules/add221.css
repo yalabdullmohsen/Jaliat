@@ -2,10 +2,8 @@
 .tx-split{display:grid;grid-template-columns:minmax(330px,420px) minmax(0,1fr);gap:14px;align-items:start}
 .tx-pane{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0}
 .tx-lp{display:flex;flex-direction:column;position:sticky;top:12px;max-height:calc(100vh - 110px)}
+.tx-f>.search{flex:none}
 .tx-f{display:flex;flex-direction:column;gap:8px;padding:12px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--gold-soft) 0,var(--surface) 100%);border-radius:var(--r) var(--r) 0 0}
-.tx-q{position:relative;display:block}
-.tx-q svg{position:absolute;inset-inline-start:11px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
-.tx-q .f{width:100%;padding-inline-start:34px}
 .tx-seg{display:flex;flex-wrap:wrap;gap:2px}
 .tx-seg button{flex:1 1 auto;white-space:nowrap;font-size:12.5px;padding:5px 8px}
 .tx-seg button[aria-pressed="true"]{background:var(--surface);color:var(--primary);font-weight:700;box-shadow:0 1px 3px var(--pal-black-a08)}

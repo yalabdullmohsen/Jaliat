@@ -1,0 +1,4 @@
+/* v715: التحقق بخطوتين */
+.mfa-qr{display:block;width:180px;height:180px;margin:12px auto;padding:8px;background:#fff;border-radius:var(--r)}
+.mfa-codes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0;padding:0;list-style:none}
+.mfa-codes li{padding:10px;border:1px solid var(--line);border-radius:var(--r);text-align:center;font-weight:600}

@@ -2,8 +2,8 @@
 const { test } = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
 const src = fs.readFileSync(path.join(__dirname, "../../src/base/index.html"), "utf8"), a = src.indexOf("const isRead ="), b = src.indexOf("\n", src.indexOf("const authFetch =", a));
 let marks = [];
-const run = async (url, o, errs) => { let n = 0; marks = []; const fetch = async () => { const e = errs[n++]; if (e) throw e; return "ok"; };
-  const f = new Function("fetch", "setTimeout", "clearTimeout", "netMark", src.slice(a, b) + "; return authFetch;")(fetch, fn => fn(), () => {}, (u, bad) => marks.push(!!bad)); const r = await f(url, o).catch(e => e.name); return [r, n]; };
+const run = async (url, o, errs) => { let n = 0; marks = []; const fetch = async () => { const e = errs[n++]; if (e) throw e; return { clone:() => "ok", toString:() => "ok" }; };
+  const f = new Function("fetch", "setTimeout", "clearTimeout", "netMark", src.slice(a, b) + "; return authFetch;")(fetch, fn => fn(), () => {}, (u, bad) => marks.push(!!bad)); const r = await f(url, o).catch(e => e.name); return [String(r), n]; };
 const R = "https://x/rest/v1/", drop = new TypeError("Load failed"), ab = Object.assign(new Error("x"), { name:"AbortError" });
 test("القراءة تُعاد مرة", async () => {
   assert.deepEqual(await run(R + "acts?select=*", {}, [drop]), ["ok", 2]);
