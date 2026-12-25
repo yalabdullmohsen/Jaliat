@@ -71,6 +71,3 @@ body.ia-wide .ia-gw{grid-template-columns:1fr 1fr}
 :root[data-theme="dark"] .ia-logo .ia-lg-b{fill:var(--pal-green-30)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="dark"]) .ia-logo .ia-lg-b{fill:var(--pal-green-30)}}
 /* داخل الزر المفتوح (خلفية خضراء): الأيقونة معكوسة عاجية */
-.ia-btn[aria-expanded="true"] .ia-logo .ia-lg-b{fill:var(--pal-gold-84)}
-.ia-btn[aria-expanded="true"] .ia-logo .ia-lg-s{fill:var(--pal-gold-36)}
-.ia-btn[aria-expanded="true"] .ia-logo .ia-lg-c,.ia-btn[aria-expanded="true"] .ia-logo .ia-lg-k{fill:var(--pal-green-19)}

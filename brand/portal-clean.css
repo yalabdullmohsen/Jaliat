@@ -1,18 +1,6 @@
 /* بوابة إنجاز — نفس تحديث «إنجاز» (28/11/2026): خط واحد، ترويسة عاجية شفافة، أقل شرح، قوائم مختصرة
    © 2026 يوسف عبد المحسن المطيري */
 
-/* الخط نفسه في إنجاز (العربية)، وبقية اللغات تأخذ خطها الافتراضي */
-:root{--f-ui:"Cairo","IBM Plex Sans Arabic",-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif}
-body,button,input,select,textarea{font-family:var(--f-ui)!important}
-h1,h2,.sec h2,.sec-h,.bar-t b{font-weight:700;letter-spacing:-.005em}
-
-/* الترويسة: عاجية شفافة مثل إنجاز */
-.bar{background:color-mix(in srgb,var(--bg) 88%,transparent)!important;backdrop-filter:saturate(1.2) blur(10px);-webkit-backdrop-filter:saturate(1.2) blur(10px)}
-
-/* البطاقات والأزرار */
-.card{border-radius:18px}
-.btn.p{box-shadow:0 8px 18px -10px color-mix(in srgb,var(--g) 70%,transparent)!important}
-
 /* أقل شرح: الملاحظات الإرشادية الطويلة تُخفى أو تُختصر لسطر */
 p.note,.sec>.note{display:none}
 .row .sub{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
@@ -27,11 +15,11 @@ p.note,.sec>.note{display:none}
 
 /* v387: التصاريح حسب الدرس */
 .pl-l{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));align-items:start}
-.pl-c{padding:14px 16px;margin:0;display:grid;gap:10px;min-width:0}.pl-c h3{margin:0;font-size:16px;line-height:1.5}.pl-c.off{opacity:.82}.pl-c.wait{border-inline-start:3px solid var(--w)}
-.pl-d{margin:0;display:grid;gap:4px}.pl-d>div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;font-size:14px}.pl-d dt{color:var(--mu)}.pl-d dd{margin:0;overflow-wrap:anywhere}
-.pl-w{background:var(--ws);color:var(--w);border-radius:10px;padding:9px 12px;display:grid;gap:2px;font-size:13.5px}
-.pl-pm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:10px}.pl-pm .tx{flex:1 1 150px;min-width:0;display:grid;font-size:13.5px}.pl-pm a.btn{text-decoration:none}.pl-pm .btn{flex:0 0 auto;width:auto;min-height:40px}
-.pl-old>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px}.pl-old>summary{font-size:13.5px;color:var(--mu)}.pl-old .pl-pm{padding-block:8px}.pl-m{font-size:14px;color:var(--mu);margin:14px 4px 8px;font-weight:600}
+.pl-c{padding:14px 16px;margin:0;display:grid;gap:10px;min-width:0}.pl-c h3{margin:0;font-size:var(--fs-lg);line-height:1.5}.pl-c.off{opacity:.82}.pl-c.wait{border-inline-start:3px solid var(--w)}
+.pl-d{margin:0;display:grid;gap:4px}.pl-d>div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;font-size:var(--fs-md)}.pl-d dt{color:var(--mu)}.pl-d dd{margin:0;overflow-wrap:anywhere}
+.pl-w{background:var(--ws);color:var(--w);border-radius:var(--radius-sm);padding:9px 12px;display:grid;gap:2px;font-size:var(--fs-sm)}
+.pl-pm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:10px}.pl-pm .tx{flex:1 1 150px;min-width:0;display:grid;font-size:var(--fs-sm)}.pl-pm a.btn{text-decoration:none}.pl-pm .btn{flex:0 0 auto;width:auto;min-height:40px}
+.pl-old>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px}.pl-old>summary{font-size:var(--fs-sm);color:var(--mu)}.pl-old .pl-pm{padding-block:8px}.pl-m{font-size:var(--fs-md);color:var(--mu);margin:14px 4px 8px;font-weight:600}
 /* فاصل واحد بين البطاقات المتجاورة، والشريط العلوي لا يتجاوز عرض الجوال حين يظهر «رجوع» */
 .ph-svc+.stats,.rep+.card{margin-top:12px}.haw-rule[role="status"]{margin-bottom:12px}
 @media (max-width:480px){.bk:not([hidden])~.lg.named{width:44px;padding:0;font-size:0;gap:0;justify-content:center}}

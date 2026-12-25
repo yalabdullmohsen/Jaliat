@@ -1,6 +1,4 @@
 /* ===== v70: «عاجي ملكي» — approved light theme: ivory, royal green, gold + home hero ===== */
-(function(){ if (document.getElementById("kufi-f")) return; const l = document.createElement("link"); l.id = "kufi-f"; l.rel = "stylesheet";
-  l.href = "https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;700&display=swap"; document.head.appendChild(l); })();
 function heroCard(){ return hookPipe("heroCard", heroCard0); }
 function heroCard0(){ if (!S.me) return "";
   const P = (typeof priorities === "function" ? priorities() : []).filter(p => p.w >= 50), N = P.length;

@@ -28,10 +28,10 @@ async function srXlsBase(){ if (!(await finExportGuard("sermon_rewards_xls"))) r
   const A = [
     [C("وزارة الشؤون الإسلامية", st({ font:{ bold:true, sz:14 } }))],
     [C("إدارة العلاقات الخارجية، قسم الجاليات ورعاية المهتدين وطلبة البعوث", st({ font:{ sz:12 } }))],
-    [C(`مسودة كشف مكافآت خطباء الجاليات عن شهر ${MONTHS[m]} ${y}`, st({ font:{ bold:true, sz:16, color:{ rgb:"0F5440" } } }))],
+    [C(`مسودة كشف مكافآت خطباء الجاليات عن شهر ${MONTHS[m]} ${y}`, st({ font:{ bold:true, sz:16, color:{ rgb:"17654D" } } }))],
     [C(`قيمة الخطبة الواحدة: ${SR.amtHidden ? "محجوبة" : kd(SR_KWD) + " د.ك"}`, st({ font:{ sz:11, color:{ rgb:"5F6B65" } } }))],
     [],
-    head.map(h => C(h, st({ font:{ bold:true, color:{ rgb:"FFFFFF" } }, fill:"0F5440", box:true }))),
+    head.map(h => C(h, st({ font:{ bold:true, color:{ rgb:"FFFFFF" } }, fill:"17654D", box:true }))),
     ...R.map((r, i) => { const z = i % 2 ? "F4F7F5" : "FFFFFF";
       return [C(i + 1, st({ fill:z, box:true })), C(r.name, st({ fill:z, box:true, al:{ horizontal:"right" }, ...(r.sub.length ? { font:{ bold:true, color:{ rgb:"1F5FA8" } } } : {}) })), C(r.pid, st({ fill:z, box:true })),
         C(r.iban || "", st({ fill:z, box:true, font:{ name:"Consolas", sz:11, ...(ibanOk(r.iban) ? {} : { color:{ rgb:"A63F33" } }) } })),

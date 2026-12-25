@@ -4,9 +4,8 @@ index.html يُختم داخل البناء (src/build.py). الترويسات (
 import base64, hashlib, os, re, sys
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SB = "https://nybuospfwbbtejvjivhd.supabase.co"; CDN = "https://cdn.jsdelivr.net/npm/"
-FONT = "https://fonts.googleapis.com"
 def policy(scripts="", connect="", frame="", worker="'self'"):
-    return {"default-src": "'self'", "script-src": "'self'" + scripts, "style-src": f"'self' 'unsafe-inline' {FONT}", "font-src": "'self' data: https://fonts.gstatic.com",
+    return {"default-src": "'self'", "script-src": "'self'" + scripts, "style-src": "'self' 'unsafe-inline'", "font-src": "'self' data:",
             "img-src": f"'self' data: blob: {SB}", "media-src": f"'self' data: blob: {SB}", "connect-src": f"'self' data: blob: {SB} {SB.replace('https', 'wss')} {SB.replace('.supabase', '.storage.supabase')}" + connect,
             "frame-src": "'self' blob: data:" + frame, "worker-src": worker, "object-src": "'none'", "base-uri": "'self'", "form-action": "'self'"}
 LIBS = "".join(" " + CDN + p for p in ("tesseract.js@5.1.1/", "tesseract.js@v5.1.1/", "tesseract.js-core@v5.1.1/", "tesseract.js-core@5.1.1/", "@azure/msal-browser@3.27.0/", "html2canvas-pro@1.5.8/", "xlsx-js-style@1.2.0/", "@supabase/supabase-js@2.45.4/"))

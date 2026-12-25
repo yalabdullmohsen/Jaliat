@@ -1,35 +1,35 @@
 /* JL-PORTAL-NAV: البحث في الرأس، والتصاريح، والتنقل العلوي على الحاسوب. رموز الهوية فقط فيتبع المظهر (نهاري/ليلي) */
 .pn-ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.pn-s{height:36px;min-width:36px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mu);display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 9px;cursor:pointer;font:inherit;font-size:13px;flex:none}
+.pn-s{height:36px;min-width:36px;border-radius:var(--radius-pill);border:1px solid var(--line);background:var(--card);color:var(--mu);display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 9px;cursor:pointer;font:inherit;font-size:var(--fs-sm);flex:none}
 .pn-s span{display:none}.pn-s[hidden]{display:none}
 @media (min-width:700px){.pn-s{min-width:200px;justify-content:flex-start;padding:0 12px}.pn-s span{display:inline}}
 #av.on{box-shadow:0 0 0 2px var(--g)}
 .pn-soon{margin:12px 0;border-color:color-mix(in srgb,var(--w) 40%,var(--line))}.pn-soon>.pn-ic{width:24px;height:24px;color:var(--w)}.pn-soon .btn{width:auto;flex:none}
 .pn-links{display:flex;flex-wrap:wrap;gap:8px 16px}
-.pn-body{display:grid;gap:4px}.pn-body b{font-size:14px}.pn-body p{margin:0;font-size:13.5px;line-height:1.9;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;max-height:40vh;overflow:auto}.pn-body p.note{background:none;border:0;padding:0}
+.pn-body{display:grid;gap:4px}.pn-body b{font-size:var(--fs-md)}.pn-body p{margin:0;font-size:var(--fs-sm);line-height:1.9;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-md);padding:10px 12px;max-height:40vh;overflow:auto}.pn-body p.note{background:none;border:0;padding:0}
 .pn-apx{display:grid;gap:12px}
 #pn-q{height:48px}
 .pn-r{display:grid;gap:6px}.pn-r .empty{padding:12px}
-.pn-ri{display:flex;align-items:center;gap:10px;text-align:start;width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit}
-.pn-ri:hover,.pn-ri:focus-visible{background:var(--gs);outline:0}.pn-ri .pn-ic{color:var(--g)}.pn-ri span{display:grid;min-width:0}.pn-ri b{font-size:14px}.pn-ri small{font-size:12.5px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pn-ri{display:flex;align-items:center;gap:10px;text-align:start;width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:var(--radius-md);padding:10px 12px;cursor:pointer;font:inherit}
+.pn-ri:hover,.pn-ri:focus-visible{background:var(--gs);outline:0}.pn-ri .pn-ic{color:var(--g)}.pn-ri span{display:grid;min-width:0}.pn-ri b{font-size:var(--fs-md)}.pn-ri small{font-size:var(--fs-xs);color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stat.apd{cursor:pointer}
 /* الحاسوب: الشريط تنقل علوي تحت الرأس مباشرة */
 @media (min-width:1000px){
   .tabs{top:calc(59px + env(safe-area-inset-top));bottom:auto;border-top:0;border-bottom:1px solid var(--line);padding:4px 16px}
   .tabs-in{display:flex!important;justify-content:center;gap:4px;max-width:680px}
-  .tabs button{grid-auto-flow:column;gap:8px;padding:9px 16px;font-size:14px}.tabs svg{width:19px;height:19px}
+  .tabs button{grid-auto-flow:column;gap:8px;padding:9px 16px;font-size:var(--fs-md)}.tabs svg{width:19px;height:19px}
   .tabs button.on{background:var(--gs)}
   main.w{padding-top:72px;padding-bottom:40px}
 }
 
 /* v401: خانة الرجوع الواحدة، وعارض التصريح داخل البوابة */
-.bk{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--g);font:inherit;font-size:15px;font-weight:700;cursor:pointer;flex:none}.bk[hidden]{display:none}
+.bk{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px 0 10px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--card);color:var(--g);font:inherit;font-size:var(--fs-md);font-weight:700;cursor:pointer;flex:none}.bk[hidden]{display:none}
 .bk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}[dir="ltr"] .bk svg{transform:scaleX(-1)}
 .has-bk .mark{display:none}
 .pv{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:var(--bg)}.pv-on{overflow:hidden}
-.pv-b{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--card);border-bottom:1px solid var(--line)}.pv-b b{font-size:16px}
-.pv iframe{flex:1;width:100%;border:0;background:#FAF7F0}
-.rn-s{margin:0 0 12px;padding:12px 14px;border-radius:12px;background:var(--gs);color:var(--g);font-weight:600;line-height:1.8}.pmf{margin-top:8px;justify-self:start}
+.pv-b{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--card);border-bottom:1px solid var(--line)}.pv-b b{font-size:var(--fs-lg)}
+.pv iframe{flex:1;width:100%;border:0;background:var(--bg)}
+.rn-s{margin:0 0 12px;padding:12px 14px;border-radius:var(--radius-md);background:var(--gs);color:var(--g);font-weight:600;line-height:1.8}.pmf{margin-top:8px;justify-self:start}
 
 /* v402: التجديد: متاح، أو غير متاح ومعه السبب */
 .rn-x{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.rn-x .btn{flex:none}.rn-x .sub{flex:1 1 180px;min-width:0;line-height:1.7}.rn-x [aria-disabled=true]{opacity:.55}.sh-g+.rn-x{margin-bottom:12px}
@@ -38,6 +38,6 @@
 main.w,main.w>*,.card{min-width:0}.card{max-width:100%}.tabs-in{grid-template-columns:repeat(5,minmax(0,1fr))}.tabs button{min-width:0;overflow-wrap:anywhere}
 .seg{display:flex;flex-wrap:wrap}.seg button,.seg a{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 /* v402: الجوال الضيق: أيقونة اللغة وحدها ليظهر اسم البوابة والجالية كاملين */
-@media (max-width:374px){#lgb{font-size:0;gap:0;padding:0;width:42px;height:42px;justify-content:center;flex:none}.bar-in{gap:8px}html:not([lang="ar"]) .tabs button{font-size:10.5px;line-height:1.35}}
+@media (max-width:374px){#lgb{font-size:0;gap:0;padding:0;width:42px;height:42px;justify-content:center;flex:none}.bar-in{gap:8px}html:not([lang="ar"]) .tabs button{font-size:var(--fs-2xs);line-height:1.35}}
 
 /* زرا التصريح معًا: يلتفّان كوحدة على الجوال */.pl-f{display:inline-flex;gap:8px}@media (max-width:480px){.pl-f{flex:1 1 100%}.pl-f .btn.p{flex:1;justify-content:center}}

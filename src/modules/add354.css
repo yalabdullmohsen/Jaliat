@@ -1,5 +1,5 @@
 /* v384: جدول الحالي والمطلوب في طلب تعديل النشاط */
-.ae354-t{width:100%;border-collapse:collapse;background:var(--color-surface);border-radius:10px;overflow:hidden;table-layout:fixed}
+.ae354-t{width:100%;border-collapse:collapse;background:var(--color-surface);border-radius:var(--radius-sm);overflow:hidden;table-layout:fixed}
 .ae354-t th,.ae354-t td{padding:8px 10px;text-align:start;border-bottom:1px solid var(--color-border-subtle);overflow-wrap:anywhere;font-size:var(--fs-sm)}
 .ae354-t th{color:var(--color-text-muted);font-weight:600}.ae354-t th:first-child{width:24%}.ae354-t tr:last-child td{border-bottom:0}
 .ae354-n{margin:4px 0 0;white-space:pre-line}.ae354 .fld{display:grid;gap:4px}
@@ -8,6 +8,6 @@
 .pv-dec .sg-need{border-color:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 18%,transparent)}
 
 /* v384 (طلب يوسف 16/12/2026): إشارة زرقاء على الخطيب البديل في كشف المكافآت، وتظهر في الطباعة */
-.sub-mk{display:inline-flex;align-items:center;gap:5px;padding:1px 9px;border-radius:999px;background:var(--color-info-soft);color:var(--color-info);font-size:var(--fs-xs);font-weight:700;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sub-mk{display:inline-flex;align-items:center;gap:5px;padding:1px 9px;border-radius:var(--radius-pill);background:var(--color-info-soft);color:var(--color-info);font-size:var(--fs-xs);font-weight:700;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .sub-mk::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--color-info);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .sub-lg{margin:0;color:var(--color-text-muted);font-size:var(--fs-sm)}

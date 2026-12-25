@@ -8,30 +8,29 @@
 
 /* 2) نصوص الشرح تحت العناوين تُخفى (الشرح في «دليل الصفحة» و«؟») */
 .panel-h .s,.prs>.s,.pt-info>.s{display:none}
-.panel-h{padding:12px 16px}
-.panel-h h3{font-size:15px}
+
 .panel-b{padding:14px 16px}
 
 /* 3) سطر الوصف داخل القوائم: سطر واحد هادئ بلا التفاف */
-.prs-i .s,.li-m .s,.wq-t .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;color:var(--muted);font-size:.82rem}
+.prs-i .s,.li-m .s,.wq-t .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;color:var(--muted);font-size:var(--fs-sm)}
 
 /* 4) مسافات أهدأ بين البطاقات */
 #view>.panel,#view>.prs{box-shadow:none}
 
 /* 5) بطاقة «تصاريح جاهزة للإرسال» مختصرة */
 .prs{gap:8px;padding:12px;border-color:var(--line);background:var(--surface)}
-.prs-h{font-size:1rem}
+.prs-h{font-size:var(--fs-lg)}
 .prs-c{gap:8px;padding:10px 12px;border-radius:var(--radius-md)}
-.prs-top>b{font-weight:600;font-size:.95rem;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prs-top>b{font-weight:600;font-size:var(--fs-md);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prs-co,.prs-co.warn{padding:0;border:0;background:none;gap:6px 10px}
-.prs-co>b{font-size:.95rem}
+.prs-co>b{font-size:var(--fs-md)}
 .prs-co.warn>b{color:var(--warn)}
-.prs-ph{font-size:.95rem}
+.prs-ph{font-size:var(--fs-md)}
 .prs-v,.prs-co.warn .prs-v{display:none}
-.prs-cb .btn{padding:4px 10px;font-size:.82rem}
-.prs-ld>summary{cursor:pointer;color:var(--primary);font-size:.85rem;font-weight:600;padding:2px 0;list-style:none}
+.prs-cb .btn{padding:4px 10px;font-size:var(--fs-sm)}
+.prs-ld>summary{cursor:pointer;color:var(--primary);font-size:var(--fs-sm);font-weight:600;padding:2px 0;list-style:none}
 .prs-ld>summary::-webkit-details-marker{display:none}
-.prs-ld>summary::before{content:"▾ ";display:inline-block;transition:transform .15s}
+.prs-ld>summary::before{content:"▾ ";display:inline-block;transition:transform var(--t-fast)}
 .prs-ld:not([open])>summary::before{transform:rotate(90deg)}
 .prs-ld[open]>summary{margin-bottom:6px}
 .prs-l{gap:2px}
@@ -40,14 +39,14 @@
 .prs-f .btn{padding:6px 12px}
 
 /* «موافقات تحتاج تصريح»: مجموعات أخف */
-.pt-lang{margin:0;padding:12px 16px 2px;font-size:.88rem;color:var(--muted);font-weight:600}
+.pt-lang{margin:0;padding:12px 16px 2px;font-size:var(--fs-sm);color:var(--muted);font-weight:600}
 .pt-lang span{font-weight:400}
 .pt-gh{padding:8px 16px!important;background:none!important;border:0!important}
-.pt-gh h4{font-size:.95rem}
+.pt-gh h4{font-size:var(--fs-md)}
 .pt-gh .s{display:none}
 .pn-co{padding:0 16px}
 .cph{padding:4px 0;gap:8px}
-.cph-b{padding:3px 10px!important;font-size:.8rem!important}
+.cph-b{padding:3px 10px!important;font-size:var(--fs-xs)!important}
 
 /* الرئيسية: لا بطاقة يتيمة، وقوائم طويلة بارتفاع محدود */
 .ht-stats{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))!important}
@@ -79,7 +78,7 @@ td .s{-webkit-line-clamp:1}
 
 /* شريط «ابدأ الجولة التعليمية» مختصر */
 .tr-start{padding:8px 12px}
-.tr-start>span{font-size:.85rem}
+.tr-start>span{font-size:var(--fs-sm)}
 
 /* 6) لوحات قابلة للطي (تُطوى ما لا يُستعمل يومياً) */
 .c170>.panel-h{cursor:pointer}

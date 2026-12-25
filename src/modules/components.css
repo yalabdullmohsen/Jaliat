@@ -1,0 +1,173 @@
+/* =====================================================================
+   مكوّنات إنجاز المشتركة (v719، أمر يوسف 26/12/2026): المصدر الوحيد لشكل كل مكوّن يتكرر بين الشاشات.
+   الهوية: عاجي ملكي، أخضر مؤسسي، ذهبي للتأكيد فقط، خط القاهرة. فخامة هادئة: حدّ رفيع، ظل خفيف، فراغ كافٍ، بلا تدرّجات ولا شرائط جانبية.
+   آخر ملف تنسيق في البناء، وقيمه من tokens.css وحدها. تعديل شكل أي مكوّن هنا يسري على كل الشاشات؛ ملفات الوحدات لما يخصها فقط.
+   1 الأساس  2 النص  3 الأسطح  4 الأزرار  5 الحقول  6 التبويبات  7 الشارات  8 التنبيهات  9 المؤشرات  10 الجداول والصفوف
+   11 الفراغ والتحميل  12 النافذة الجانبية  13 الشريط العلوي  14 القائمة  15 الحركة
+   ===================================================================== */
+
+/* ---------- 1) الأساس ---------- */
+html{accent-color:var(--color-primary);scrollbar-color:color-mix(in srgb,var(--color-text) 18%,transparent) transparent}
+body,button,input,select,textarea{font-family:var(--font-body)}
+body{font-size:var(--fs-md);line-height:1.7;background:var(--color-bg);color:var(--color-text);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+::selection{background:color-mix(in srgb,var(--color-accent) 24%,transparent)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--color-text) 20%,transparent);border-radius:var(--radius-pill);border:3px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,var(--color-text) 34%,transparent)}
+/* تركيز لوحة المفاتيح: خط واحد واضح في كل مكان */
+:root :focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+:root summary:focus-visible{border-radius:var(--radius-sm)}
+
+/* ---------- 2) النص: أربع درجات (عنوان الصفحة، القسم، البطاقة، المتن) ---------- */
+h1,h2,h3,h4{font-weight:700;letter-spacing:0;color:var(--color-text);line-height:1.45}
+:root #title{font-size:var(--fs-2xl);font-weight:700;line-height:1.35;letter-spacing:0;color:var(--color-text)}
+@media (max-width:700px){:root #title{font-size:var(--fs-lg)}}
+:root #view h2{font-size:var(--fs-xl)}
+:root #view h3,:root .panel-h h3,:root .panel-h>b{font-size:var(--fs-lg)}
+:root #view h4{font-size:var(--fs-md)}
+:root #view .s,:root #drawer .s,:root .hint{color:var(--color-text-muted);font-size:var(--fs-sm);line-height:1.7}
+:root .num,td{font-variant-numeric:tabular-nums}
+
+/* ---------- 3) الأسطح: بطاقة واحدة، وما داخلها بلا ظل ---------- */
+:root :is(.panel,.card,.mw,.wq-tile,.dc,.rc,.lt,.hall-c,.pv-list,.ccard,.hm,.ex-sec,.ws-today){background:var(--color-surface);border:1px solid var(--color-card-border);border-radius:var(--radius-md);box-shadow:var(--shadow-card)}
+:root :is(.panel,.card) :is(.panel,.card){box-shadow:none}
+:root :is(.wo-i,.wq-i,.tk,.rq,.hl-i,.ws-i,.mw-i,.ob-card,.rd-card,.tx-row,.ib-row,.hf-i){background:var(--color-surface);border:1px solid var(--color-card-border);border-radius:var(--radius-sm);box-shadow:none;transition:border-color var(--t-fast),background-color var(--t-fast)}
+@media (hover:hover){:root :is(.wo-i,.wq-i,.tk,.rq,.hl-i,.ws-i,.mw-i,.ob-card,.tx-row,.ib-row,.hf-i,.ccard):hover{border-color:color-mix(in srgb,var(--color-primary) 32%,var(--color-border))}}
+:root .panel-h{border-bottom:0;padding:var(--space-4) var(--space-4) var(--space-2);min-height:0}
+:root .panel-h :is(.s,small){font-weight:400}
+
+/* ---------- 4) الأزرار: أساسي واحد في المنطقة، ثانوي بحدّ، وثالث نصّي ---------- */
+:root .btn{min-height:40px;padding:0 16px;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-surface);color:var(--color-text);box-shadow:none;
+  font-size:var(--fs-sm);font-weight:600;line-height:1.4;letter-spacing:0;gap:var(--space-2);white-space:nowrap;transition:background-color var(--t-fast),border-color var(--t-fast),color var(--t-fast),transform var(--t-fast)}
+:root .btn svg{width:var(--icon-size);height:var(--icon-size);flex:none}
+:root .btn:hover{background:var(--color-surface-2);border-color:color-mix(in srgb,var(--color-primary) 34%,var(--color-border))}
+:root .btn:is(.btn-primary,.btn-ok,.btn-done){background:var(--color-primary);border-color:var(--color-primary);color:var(--color-on-primary)}
+:root .btn:is(.btn-primary,.btn-ok,.btn-done):hover{background:var(--color-primary-strong);border-color:var(--color-primary-strong);filter:none}
+:root .btn.btn-ghost{background:transparent;border-color:transparent;color:var(--color-primary)}
+:root .btn.btn-ghost:hover{background:var(--color-primary-soft)}
+:root .btn:is(.btn-danger,.bad-t){color:var(--color-danger)}
+:root .btn.btn-danger{border-color:color-mix(in srgb,var(--color-danger) 28%,var(--color-border))}
+:root .btn:is(.btn-danger,.bad-t):hover{background:var(--color-danger-soft)}
+:root .btn:is(.sm,.btn-sm){min-height:34px;padding-inline:12px;font-size:var(--fs-xs)}
+:root .btn:not(:disabled):active{transform:scale(.985)}
+:root .btn:is(:disabled,[aria-disabled="true"]){opacity:.5;cursor:not-allowed;transform:none}
+@media (max-width:700px){:root :is(.check,.odx) .btn{white-space:normal}:root :is(#view,#drawer) .btn:not(.sm):not(.btn-sm){min-height:44px}}
+
+/* ---------- 5) الحقول: ارتفاع وحدّ وتركيز واحد ---------- */
+:root .f{min-height:42px;border:1px solid var(--color-border);border-radius:var(--radius-sm);background-color:var(--color-surface);color:var(--color-text);box-shadow:none;font-size:var(--fs-md);transition:border-color var(--t-fast),box-shadow var(--t-fast)}
+:root .f:hover{border-color:color-mix(in srgb,var(--color-primary) 34%,var(--color-border))}
+:root .f:is(:focus,:focus-visible){outline:0;border-color:var(--color-primary);box-shadow:var(--focus-ring)}
+:root .f::placeholder{color:var(--color-text-subtle);opacity:1}
+:root :is(.drawer,.panel) .fld>label{font-size:var(--fs-xs);font-weight:600;color:var(--color-text-muted);margin-bottom:6px}
+@media (max-width:700px){:root .f{font-size:16px}}  /* أقل من 16 يكبّر الآيفون الصفحة عند الكتابة */
+
+/* ---------- 6) التبويبات والمبدّلات: مسار عاجي والمختار سطح أبيض ---------- */
+:root :is(.seg,.vg-bar,.stabs,.rn-seg,.wq-tabs,.pt-tabs,.avx-seg){gap:3px;padding:4px;max-width:100%;border:1px solid var(--color-border-subtle);border-radius:var(--radius-md);background:var(--color-surface-2);box-shadow:none}
+:root :is(.seg,.vg-bar,.stabs,.rn-seg,.wq-tabs,.pt-tabs){display:flex;flex-wrap:wrap}
+:root :is(.seg,.vg-bar,.stabs,.rn-seg,.wq-tabs,.pt-tabs,.avx-seg) button{min-height:36px;padding:5px 14px;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--color-text-muted);box-shadow:none;font-size:var(--fs-sm);font-weight:600;transition:background-color var(--t-base),color var(--t-base),box-shadow var(--t-base)}
+:root :is(.seg,.vg-bar,.stabs,.rn-seg,.wq-tabs,.pt-tabs,.avx-seg) button:hover{color:var(--color-text)}
+:root :is(.seg,.vg-bar,.stabs,.rn-seg,.wq-tabs,.pt-tabs,.avx-seg) button:is(.on,[aria-pressed="true"],[aria-selected="true"],[aria-current="page"]){background:var(--color-surface);color:var(--color-primary);box-shadow:var(--shadow-xs),0 0 0 1px var(--color-border)}
+/* مرشّحات بعدّاد: حبّات مستقلة بالحالة نفسها */
+:root :is(.av-f,.fx2-c,.pt-chip,.ap-f,.pv-tabs button){min-height:36px;padding:4px 14px;border:1px solid var(--color-border);border-radius:var(--radius-pill);background:var(--color-surface);color:var(--color-text-muted);font-size:var(--fs-sm);font-weight:600;transition:background-color var(--t-base),color var(--t-base),border-color var(--t-base)}
+:root :is(.av-f,.fx2-c,.pt-chip,.ap-f,.pv-tabs button):is(.on,[aria-pressed="true"],[aria-selected="true"]){background:var(--color-primary-soft);border-color:color-mix(in srgb,var(--color-primary) 30%,var(--color-border));color:var(--color-primary)}
+@media (max-width:700px){:root :is(.seg,.vg-bar,.stabs,.rn-seg,.wq-tabs,.pt-tabs,.avx-seg) button,:root :is(.av-f,.fx2-c,.pt-chip,.ap-f,.pv-tabs button){min-height:40px;padding-inline:12px}}
+
+/* ---------- 7) الشارات: محايدة، واللون للدلالة فقط ---------- */
+:root .chip,:root [data-st]{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border:0;border-radius:var(--radius-pill);font-size:var(--fs-2xs);font-weight:600;line-height:1.7;letter-spacing:0;white-space:nowrap}
+:root .chip{background:var(--color-surface-2);color:var(--color-text-muted)}
+:root .chip:not(td *){width:fit-content;max-width:100%;justify-self:start}
+:root .chip.ok{background:var(--color-success-soft);color:var(--color-success)}
+:root .chip.warn{background:var(--color-warning-soft);color:var(--color-warning)}
+:root .chip.bad{background:var(--color-danger-soft);color:var(--color-danger)}
+:root .chip.gold{background:var(--color-accent-soft);color:var(--color-accent)}
+:root .chip.info{background:var(--color-info-soft);color:var(--color-info)}
+:root .chip.t1{background:var(--color-cat-1-soft);color:var(--color-cat-1)}
+:root .chip.t2{background:var(--color-cat-2-soft);color:var(--color-cat-2)}
+:root .chip.t3{background:var(--color-cat-3-soft);color:var(--color-cat-3)}
+
+/* ---------- 8) التنبيهات داخل الصفحة ---------- */
+:root .check{padding:var(--space-3) var(--space-4);gap:4px;border:1px solid var(--chk-line,var(--color-card-border));border-radius:var(--radius-md);background:var(--chk-soft,var(--color-surface));color:var(--color-text);box-shadow:none;font-size:var(--fs-sm)}
+:root .check.ok{--chk:var(--color-success);--chk-soft:var(--color-success-soft)}
+:root .check.warn{--chk:var(--color-warning);--chk-soft:var(--color-warning-soft)}
+:root .check.bad{--chk:var(--color-danger);--chk-soft:var(--color-danger-soft)}
+:root .check:is(.ok,.warn,.bad){--chk-line:color-mix(in srgb,var(--chk) 18%,var(--color-border-subtle))}
+:root .check>b{color:var(--chk,var(--color-text))}
+:root .check>span{color:var(--color-text-muted)}
+:root .check:is(.ok,.warn,.bad)>span{color:var(--color-text)}
+:root :is(div,p).err:not(:empty):not([hidden]){padding:var(--space-2) var(--space-3);border:1px solid color-mix(in srgb,var(--color-danger) 20%,var(--color-border-subtle));border-radius:var(--radius-sm);background:var(--color-danger-soft);color:var(--color-danger)}
+
+/* ---------- 9) المؤشرات: سطح أبيض وحدّ رفيع، والدلالة في الرقم وحده ---------- */
+:root :is(.kpi,.ex-t,.ws-k,.rd2-m,.ht-s,.mc96-i){padding:var(--space-4);min-width:0;min-height:0;border:1px solid var(--color-card-border);border-radius:var(--radius-md);background:var(--color-surface);box-shadow:none;text-align:start;transition:border-color var(--t-fast),background-color var(--t-fast)}
+:root :is(.panel,.ex-sec) :is(.kpi,.ex-t,.ws-k,.rd2-m,.ht-s,.mc96-i){background:var(--color-surface-2);border-color:transparent}
+@media (hover:hover){:root :is(.kpi,.ex-t,.ws-k,.ht-s,.mc96-i):hover{border-color:color-mix(in srgb,var(--color-primary) 32%,var(--color-border))}}
+:root :is(.ex-l,.kpi>span,.ws-k span,.rd2-m span){font-size:var(--fs-xs);font-weight:600;color:var(--color-text-muted);line-height:1.5}
+:root :is(.ex-n,.kpi>b,.ws-k b,.rd2-m b){font-size:var(--fs-2xl);font-weight:700;line-height:1.3;color:var(--color-text)}
+:root :is(.ex-t.bad .ex-n,.ws-k.bad b,.rd2-m.bad b){color:var(--color-danger)}
+:root :is(.ex-t.warn .ex-n,.ws-k.warn b,.rd2-m.warn b){color:var(--color-warning)}
+:root :is(.ex-t.ok .ex-n,.rd2-m.ok b){color:var(--color-success)}
+@media (max-width:700px){:root :is(.kpi,.ex-t,.ws-k,.rd2-m,.ht-s){padding:var(--space-3)}}
+
+:root :is(.rt-tab,.rk-t){border:1px solid var(--color-card-border);border-radius:var(--radius-md);background:var(--color-surface);box-shadow:none}
+:root :is(.rt-tab,.rk-t).on{border-color:color-mix(in srgb,var(--color-primary) 45%,var(--color-border));background:var(--color-primary-soft)}
+
+/* ---------- 10) الجداول: رأس هادئ، صفوف مريحة، وتمييز خفيف ---------- */
+:root thead th{background:var(--color-surface-2);color:var(--color-text-muted);font-size:var(--fs-xs);font-weight:600;border-bottom:1px solid var(--color-border)}
+:root tbody td{border-bottom:1px solid var(--color-border-subtle)}
+:root tbody tr:last-child>td{border-bottom:0}
+@media (hover:hover){:root tbody tr:hover>td{background:color-mix(in srgb,var(--color-surface-2) 70%,transparent)}}
+
+/* ---------- 11) الفراغ والتحميل ---------- */
+:root .empty{text-align:center;color:var(--color-text-muted);font-size:var(--fs-sm);line-height:1.8;padding:var(--space-6) var(--space-4)}
+:root .empty b{display:block;color:var(--color-text);font-size:var(--fs-md);margin-bottom:2px}
+:root :is(.panel,.card,.list)>.empty:only-child::before,:root #view>.empty::before{content:"";display:block;width:40px;height:40px;margin:0 auto var(--space-3);border-radius:var(--radius-md);
+  background:radial-gradient(circle,var(--color-accent) 0 2.5px,transparent 3px),var(--color-accent-soft)}
+.loading{display:flex;flex-direction:column;align-items:center;gap:var(--space-3);color:var(--color-text-muted)}
+.loading::before{content:"";width:26px;height:26px;border-radius:50%;border:2.5px solid var(--color-primary-soft);border-top-color:var(--color-primary);animation:ui-spin .9s linear infinite}
+@keyframes ui-spin{to{transform:rotate(360deg)}}
+
+/* ---------- 12) النافذة الجانبية والرسائل ---------- */
+:root .drawer{background:var(--color-surface);box-shadow:var(--shadow-md);border-inline-end:1px solid var(--color-card-border);border-radius:0 var(--radius-lg) var(--radius-lg) 0}
+:root .drawer-h{border-bottom:1px solid var(--color-border-subtle)}
+:root .drawer-h h3{font-size:var(--fs-lg);font-weight:700}
+:root .drawer-f{border-top:1px solid var(--color-border-subtle)}
+:root .toast{padding:10px 18px;border-radius:var(--radius-md);background:var(--color-text);color:var(--color-bg);box-shadow:var(--shadow-md);font-size:var(--fs-sm);font-weight:600}
+@media (max-width:700px){:root #drawer{border:0;border-radius:0}}
+
+/* ---------- 13) الشريط العلوي: العنوان أولًا، والأدوات أيقونات بحجم واحد ---------- */
+:root .top{background:var(--color-bg);border-top:0;border-bottom:1px solid var(--color-border-subtle);box-shadow:none}
+:root .top :is(.btn,.menu-btn,.back-btn,.finder):not(.btn-primary){background:var(--color-surface);border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);box-shadow:none}
+:root .top .btn{min-height:40px}
+:root .top .finder{background:var(--color-surface-2)}
+:root .top :is(.btn,.menu-btn,.back-btn):not(.btn-primary):hover{border-color:color-mix(in srgb,var(--color-primary) 34%,var(--color-border))}
+.top .finder>span:not(.kbd){min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--fs-sm)}
+@media (max-width:760px){.top .finder{width:auto;padding-inline:var(--space-3);justify-content:flex-start;gap:var(--space-2)}.top .finder>span:not(.kbd){flex:1 1 auto}}
+@media (max-width:560px){:root .top .finder>span:not(.kbd){display:none}}
+
+@media (min-width:1280px) and (max-width:1799px){body.ia-open #add-act>span{display:none}:root body.ia-open .top #add-act{width:40px;flex:none;padding:0}}  /* المساعد مفتوح: الزر أيقونة فلا يُقصّ */
+
+/* ---------- 14) القائمة الجانبية ---------- */
+:root #side{background:var(--color-surface);border-inline-start:0;border-inline-end:1px solid var(--color-border-subtle);box-shadow:none}
+:root #side .nav button{min-height:38px;border-radius:var(--radius-sm);font-size:var(--fs-sm);transition:background-color var(--t-fast),color var(--t-fast)}
+:root #side .nav button[aria-current="page"]{background:var(--color-primary-soft);color:var(--color-primary);font-weight:700;box-shadow:none}
+:root #side .nav .sep{font-size:var(--fs-2xs);letter-spacing:0;color:var(--color-nav-label)}
+:root #side.side .nav-q input{height:40px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);background:var(--color-surface-2);box-shadow:none}
+:root :is(.nf-b,.nb,.ng-n){border-radius:var(--radius-pill)}
+
+/* شريط الجوال والتابلت السفلي */
+@media (max-width:900px){
+.tabbar:not([hidden]){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;position:fixed;inset:auto 12px calc(env(safe-area-inset-bottom,0px) + 10px);z-index:15;padding:4px;background:var(--color-surface);border:1px solid var(--color-card-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-md)}
+.tabbar button{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;min-width:0;min-height:50px;padding:5px 2px;border:0;border-radius:var(--radius-md);background:none;color:var(--color-text-muted);font-size:var(--fs-2xs);font-weight:500;line-height:1.3;white-space:nowrap;transition:background-color var(--t-fast),color var(--t-fast)}
+.tabbar button svg{width:21px;height:21px}
+.tabbar button[aria-current="page"]{background:var(--color-primary-soft);color:var(--color-primary);font-weight:700}
+.tabbar .add span.plus{display:grid;place-items:center;width:30px;height:30px;border-radius:var(--radius-sm);background:var(--color-primary);color:var(--color-on-primary)}
+.tabbar button .nb{position:absolute;top:3px;inset-inline-start:calc(50% + 6px);min-width:18px;height:18px;margin:0;padding:0 5px;font-style:normal;line-height:18px}
+.tabbar button .nb[hidden]{display:none}
+}
+@media (max-width:360px){.tabbar{inset-inline:6px}.tabbar button{padding-inline:0;font-size:10px}}
+
+/* ---------- 15) الحركة: قصيرة وناعمة، وتتوقف لمن طلب تقليلها ---------- */
+@media (prefers-reduced-motion:no-preference){:root .drawer:not([hidden]){animation:ui-side .28s cubic-bezier(.22,.72,.24,1)}}
+@media (prefers-reduced-motion:no-preference){#view.fx-enter{animation:ui-in var(--t-base) var(--ease)}}
+@keyframes ui-in{from{opacity:.35}}
+@keyframes ui-side{from{opacity:0;transform:translateX(-18px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation-duration:.01s!important;animation-iteration-count:1!important}}

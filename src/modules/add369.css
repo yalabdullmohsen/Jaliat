@@ -1,5 +1,5 @@
 /* v402: سجل الترابط وأيقونة التعاميم */
 .lk-log{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.lk-log summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center;gap:8px}.lk-log ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:12px}.lk-log li{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}.lk-f b{color:var(--muted);font-weight:600}
-#circ-b svg,#circ-q svg{width:20px;height:20px;flex:none}#circ-q{display:none;align-items:center;gap:8px;flex:none}#circ-q .bn:not([hidden]){min-width:20px;border-radius:10px;background:var(--bad);color:var(--pal-white);text-align:center;font-size:var(--fs-sm);padding:0 6px}
+#circ-b svg,#circ-q svg{width:20px;height:20px;flex:none}#circ-q{display:none;align-items:center;gap:8px;flex:none}#circ-q .bn:not([hidden]){min-width:20px;border-radius:var(--radius-sm);background:var(--bad);color:var(--pal-white);text-align:center;font-size:var(--fs-sm);padding:0 6px}
 @media (max-width:900px){#circ-b{display:none}#circ-q{display:inline-flex}}
 .cr-a{display:flex;flex-wrap:wrap;gap:8px}.cr-d .check{margin-top:12px}

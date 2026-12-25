@@ -1,18 +1,18 @@
 /* JL-PORTAL-CAL: التقويم في البوابة. رموز الهوية فقط (نهاري/ليلي)، وبلاطات الخريطة تُعتَّم في الليلي */
 .pc-top{margin:0 0 12px}.pc-v{margin:0 0 12px}
-.pc-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 2px 10px}.pc-bar b{font-size:15.5px;flex:1;text-align:center;min-width:120px}.pc-bar .btn.sm{width:auto;min-width:40px}.pc-bar .sub{font-size:12.5px;color:var(--mu)}
+.pc-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 2px 10px}.pc-bar b{font-size:var(--fs-lg);flex:1;text-align:center;min-width:120px}.pc-bar .btn.sm{width:auto;min-width:40px}.pc-bar .sub{font-size:var(--fs-xs);color:var(--mu)}
 .pc-month{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:8px}
-.pc-hd{text-align:center;font-size:11.5px;font-weight:700;color:var(--mu);padding:4px 0}
-.pc-d{position:relative;aspect-ratio:1/1.05;border:1px solid transparent;border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;display:grid;align-content:start;justify-items:center;gap:2px;padding:5px 2px;min-width:0}
-.pc-d b{font-size:14px;font-variant-numeric:tabular-nums}.pc-d.out{opacity:.4}.pc-d.today{border-color:var(--g)}.pc-d.sel{background:var(--g);color:#fff}.pc-d.sel small{color:#fff}
+.pc-hd{text-align:center;font-size:var(--fs-2xs);font-weight:700;color:var(--mu);padding:4px 0}
+.pc-d{position:relative;aspect-ratio:1/1.05;border:1px solid transparent;border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;display:grid;align-content:start;justify-items:center;gap:2px;padding:5px 2px;min-width:0}
+.pc-d b{font-size:var(--fs-md);font-variant-numeric:tabular-nums}.pc-d.out{opacity:.4}.pc-d.today{border-color:var(--g)}.pc-d.sel{background:var(--g);color:#fff}.pc-d.sel small{color:#fff}
 .pc-d i{display:flex;gap:2px;justify-content:center}.pc-d s{width:5px;height:5px;border-radius:50%;background:var(--g);text-decoration:none}.pc-d.sel s{background:#fff}
-.pc-d small{font-size:10.5px;color:var(--mu);font-variant-numeric:tabular-nums}
+.pc-d small{font-size:var(--fs-2xs);color:var(--mu);font-variant-numeric:tabular-nums}
 @media (min-width:700px){.pc-d{aspect-ratio:auto;min-height:64px}}
-.pc-gov{font-size:11.5px;font-weight:600;border-radius:999px;padding:3px 10px;background:color-mix(in srgb,var(--c) 14%,var(--card));color:var(--c);border:1px solid color-mix(in srgb,var(--c) 35%,transparent);flex:none;white-space:nowrap}
+.pc-gov{font-size:var(--fs-2xs);font-weight:600;border-radius:var(--radius-pill);padding:3px 10px;background:color-mix(in srgb,var(--c) 14%,var(--card));color:var(--c);border:1px solid color-mix(in srgb,var(--c) 35%,transparent);flex:none;white-space:nowrap}
 :root[data-theme="dark"] .pc-gov{color:color-mix(in srgb,var(--c) 45%,#fff)}
 .pc-now{color:var(--g)}.pc-e{padding:12px}
 .pc-map{overflow:hidden;padding:0}#pc-map{height:420px;width:100%;background:var(--km-sea,var(--bg))}@media (max-width:480px){#pc-map{height:340px}}
-.pc-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 2px;font-size:12.5px}.pc-leg span{display:inline-flex;align-items:center;gap:6px}.pc-leg i,.pc-dot{width:11px;height:11px;border-radius:50%;display:inline-block;border:1.5px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.pc-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 2px;font-size:var(--fs-xs)}.pc-leg span{display:inline-flex;align-items:center;gap:6px}.pc-leg i,.pc-dot{width:11px;height:11px;border-radius:50%;display:inline-block;border:1.5px solid #fff;box-shadow:0 0 0 1px var(--line)}
 .pc-dot{margin-inline-end:6px;vertical-align:-1px}
 .pc-pop{display:grid;gap:4px;min-width:170px;font-family:inherit}.pc-pop .link{text-align:start}
 /* v223 JL-ACT-VIEWS: المنتهي في يومه الأصلي باهت بشارة «منتهٍ»؛ نقطة المنتهي مفرغة؛ فلاتر «أنشطتي» */
@@ -21,7 +21,7 @@
 .row.pc-past{background:color-mix(in srgb,var(--bg) 70%,transparent)}.row.pc-past b{color:var(--mu)}
 .pc-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pc-tags .pill{margin:0}
 .pill.pc-nx{background:transparent;border:1px dashed var(--line);color:var(--mu)}
-.av-seg{margin:0 0 12px;overflow-x:auto;scrollbar-width:none;grid-auto-columns:minmax(max-content,1fr)}.av-seg::-webkit-scrollbar{display:none}.av-seg button{white-space:nowrap;flex:1 0 auto}.av-seg .sub{font-size:12px;color:var(--mu);margin-inline-start:4px}.av-seg .on .sub{color:inherit}
+.av-seg{margin:0 0 12px;overflow-x:auto;scrollbar-width:none;grid-auto-columns:minmax(max-content,1fr)}.av-seg::-webkit-scrollbar{display:none}.av-seg button{white-space:nowrap;flex:1 0 auto}.av-seg .sub{font-size:var(--fs-xs);color:var(--mu);margin-inline-start:4px}.av-seg .on .sub{color:inherit}
 .pill.nx{background:color-mix(in srgb,var(--gold) 14%,var(--card));color:var(--gold)}
-.leaflet-tooltip.lm-gov{background:transparent;border:0;box-shadow:none;color:inherit;opacity:.7;font:inherit;font-weight:700;font-size:13px}
+.leaflet-tooltip.lm-gov{background:transparent;border:0;box-shadow:none;color:inherit;opacity:.7;font:inherit;font-weight:700;font-size:var(--fs-sm)}
 .leaflet-tooltip.lm-gov::before{display:none}

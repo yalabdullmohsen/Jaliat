@@ -1,4 +1,4 @@
 /* v713: مراجعة الشهر */
 .rv-t td{vertical-align:top}.rv-t .s{display:block;font-weight:400}.rv-t .s.bad{color:var(--bad)}.rv-t input[type=checkbox],.rv-all input{width:20px;height:20px;accent-color:var(--primary)}.rv-w{display:grid;gap:6px;min-width:170px}.rv-w .f{width:100%}
-.rv-bar{position:sticky;bottom:0;z-index:5;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.rv-bar{position:sticky;bottom:0;z-index:5;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);padding:10px 14px}
 .rv-all{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600}.rv-bar .count{margin-inline-end:auto}

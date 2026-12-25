@@ -1,1 +1,1 @@
-.kh-file-preview{display:block;width:100%;max-width:900px;height:auto;margin:12px auto 0;background:#fff;border:1px solid var(--line);border-radius:8px}
+.kh-file-preview{display:block;width:100%;max-width:900px;height:auto;margin:12px auto 0;background:#fff;border:1px solid var(--line);border-radius:var(--radius-xs)}

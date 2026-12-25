@@ -1,8 +1,8 @@
 /* v328: كتاب التجديد الجاهز وقرار حجز القاعة في طلب البوابة */
-.rn2{display:grid;gap:10px;padding:12px 14px;margin-bottom:12px;border:1px solid var(--color-primary);border-radius:14px;background:var(--color-primary-soft)}
+.rn2{display:grid;gap:10px;padding:12px 14px;margin-bottom:12px;border:1px solid var(--color-primary);border-radius:var(--radius-md);background:var(--color-primary-soft)}
 .rn2-h{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .rn2-l{display:grid;gap:8px;padding-top:8px;border-top:1px solid var(--color-border-subtle)}
-.rn2-m{display:grid;gap:2px;font-size:13px}
+.rn2-m{display:grid;gap:2px;font-size:var(--fs-sm)}
 
 .sp-any{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
 .sp-any select.f{min-width:200px}

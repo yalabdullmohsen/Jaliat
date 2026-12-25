@@ -5,5 +5,5 @@
 .fld.pi-err .f{border-color:var(--bad,var(--pal-red-41));box-shadow:0 0 0 2px rgba(179,38,30,.15)}
 .pi-act{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.pi-act .btn{margin-inline-start:auto}
 .pt-gh .pi-all{margin-inline-start:auto}
-.pi-bl{display:flex;flex-direction:column;gap:6px}.pi-br{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line,var(--pal-gold-86));border-radius:10px;cursor:pointer}
+.pi-bl{display:flex;flex-direction:column;gap:6px}.pi-br{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line,var(--pal-gold-86));border-radius:var(--radius-sm);cursor:pointer}
 .pi-br input{margin-top:5px}.pi-br .s{display:block;color:var(--muted)}

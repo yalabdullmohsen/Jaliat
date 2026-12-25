@@ -1,5 +1,5 @@
 /* add373: ملخص الخطبة ظاهر في بطاقة التسجيل، وداخل «الترجمة العربية كاملة» الملخص بجانب النص (فوقه في الجوال) */
-.sr-i>.sr-sum{flex:1 1 100%;border-inline-start:3px solid var(--primary);background:var(--surface-2);border-radius:var(--r);padding:10px 12px;min-width:0}
+.sr-i>.sr-sum{flex:1 1 100%;background:var(--surface-2);border-radius:var(--r);padding:10px 12px;min-width:0}
 .sr-sum b,.sr-ts b{display:block;font-size:var(--fs-sm);color:var(--color-text-muted)}
 .sr-sum p,.sr-ts p{margin:4px 0 0;line-height:1.9;font-size:var(--fs-md);overflow-wrap:anywhere}
 .sr-tw{display:grid;gap:12px;margin-top:8px}

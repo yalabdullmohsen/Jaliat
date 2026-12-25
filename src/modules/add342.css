@@ -1,16 +1,15 @@
 /* add342: بطاقة حالة النسخ الاحتياطية */
 .bk342{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
 .bk342-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.bk342-st{display:flex;flex-direction:column;gap:3px;padding-inline-start:12px;border-inline-start:4px solid var(--color-success)}
-.bk342-st.warn{border-inline-start-color:var(--color-warning)}
-.bk342-st b{font-size:1.05rem}
-.bk342-st span{color:var(--color-text-muted);font-size:.9rem}
+.bk342-st{display:flex;flex-direction:column;gap:3px;padding-inline-start:12px}
+.bk342-st b{font-size:var(--fs-lg)}
+.bk342-st span{color:var(--color-text-muted);font-size:var(--fs-sm)}
 .bk342-n{display:flex;flex-direction:column;align-items:center;min-width:90px}
 .bk342-n b{font-size:1.6rem;line-height:1.1}
-.bk342-n span{font-size:.8rem;color:var(--color-text-muted)}
-.bk342-in{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.9rem}
-.bk342-out{margin:0;font-size:.85rem;color:var(--color-text-muted)}
-.bk342-sz{font-size:.8rem;margin-inline-start:6px}
+.bk342-n span{font-size:var(--fs-xs);color:var(--color-text-muted)}
+.bk342-in{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:var(--fs-sm)}
+.bk342-out{margin:0;font-size:var(--fs-sm);color:var(--color-text-muted)}
+.bk342-sz{font-size:var(--fs-xs);margin-inline-start:6px}
 .bk342{padding-inline-end:20px}
 .bk342-more{margin-top:16px}
 .bk342-more>summary{cursor:pointer;font-weight:700;padding:10px 4px;color:var(--color-text-muted)}

@@ -89,7 +89,7 @@ function bk342SheetName(n, used){ let s = String(n).replace(/[\[\]:*?/\\]/g, " "
 function bk342Book(D, at){
   const X = window.XLSX, wb = X.utils.book_new(); wb.Workbook = { Views:[{ RTL:true }] };
   const F = "Arial", Bd = { style:"thin", color:{ rgb:"C9D2CD" } }, BOX = { top:Bd, bottom:Bd, left:Bd, right:Bd };
-  const HEAD = { font:{ name:F, sz:11, bold:true, color:{ rgb:"FFFFFF" } }, fill:{ patternType:"solid", fgColor:{ rgb:"0F5440" } }, alignment:{ horizontal:"center", vertical:"center", wrapText:true, readingOrder:2 }, border:BOX };
+  const HEAD = { font:{ name:F, sz:11, bold:true, color:{ rgb:"FFFFFF" } }, fill:{ patternType:"solid", fgColor:{ rgb:"17654D" } }, alignment:{ horizontal:"center", vertical:"center", wrapText:true, readingOrder:2 }, border:BOX };
   const CELL = z => ({ font:{ name:F, sz:10 }, alignment:{ horizontal:"right", vertical:"top", wrapText:true, readingOrder:2 }, border:BOX, ...(z ? { fill:{ patternType:"solid", fgColor:{ rgb:"FAF7EF" } } } : {}) });
   BK342_WHO = new Map((D?.profiles || []).map(p => [p.id, p.name || p.full_name || p.data?.name || p.username]).filter(x => x[1]));
   BK342_DEPT = new Map((D?.depts || []).map(d => [d.code, d.name]).filter(x => x[0] && x[1])); BK342_DEPT.set("all", "كل الأقسام");
@@ -125,14 +125,14 @@ function bk342Book(D, at){
   ws["!merges"] = [{ s:{ r:0, c:0 }, e:{ r:0, c:3 } }, { s:{ r:6, c:1 }, e:{ r:6, c:3 } }];
   ws["!cols"] = [{ wch:16 }, { wch:30 }, { wch:24 }, { wch:14 }];
   ws["!rows"] = [{ hpt:34 }];
-  ws.A1.s = { font:{ name:F, sz:16, bold:true, color:{ rgb:"0F5440" } }, alignment:{ horizontal:"center", vertical:"center", readingOrder:2 } };
+  ws.A1.s = { font:{ name:F, sz:16, bold:true, color:{ rgb:"17654D" } }, alignment:{ horizontal:"center", vertical:"center", readingOrder:2 } };
   for (let i = 2; i <= 6; i++) { const a = "A" + (i + 1), b = "B" + (i + 1);
     if (ws[a]) ws[a].s = { font:{ name:F, sz:11, bold:true }, fill:{ patternType:"solid", fgColor:{ rgb:"EEF3F0" } }, alignment:{ horizontal:"right", readingOrder:2 }, border:BOX };
     if (ws[b]) ws[b].s = { font:{ name:F, sz:11, ...(i === 6 ? { color:{ rgb:"A63F33" } } : {}) }, alignment:{ horizontal:"right", wrapText:true, readingOrder:2 }, border:BOX }; }
   ws["!rows"][6] = { hpt:32 };
   for (let j = 0; j < 4; j++) { const a = X.utils.encode_cell({ r:H0, c:j }); ws[a].s = HEAD; }
   for (let i = H0 + 1; i < aoa.length; i++) for (let j = 0; j < 4; j++) { const a = X.utils.encode_cell({ r:i, c:j }); if (!ws[a]) continue; ws[a].s = { ...CELL(i % 2 === 0), alignment:{ horizontal:j === 1 || j === 2 ? "right" : "center", vertical:"center", readingOrder:2 } };
-    if (j === 1) { ws[a].l = { Target:`#'${aoa[i][1]}'!A1`, Tooltip:"فتح الورقة" }; ws[a].s.font = { name:F, sz:10, color:{ rgb:"0F5440" }, underline:true }; } }
+    if (j === 1) { ws[a].l = { Target:`#'${aoa[i][1]}'!A1`, Tooltip:"فتح الورقة" }; ws[a].s.font = { name:F, sz:10, color:{ rgb:"17654D" }, underline:true }; } }
   wb.SheetNames.unshift("الفهرس"); wb.Sheets["الفهرس"] = ws;
   return { wb, total, sheets:idx.length };
 }

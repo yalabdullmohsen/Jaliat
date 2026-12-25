@@ -78,7 +78,7 @@ function wqViewer(id){ const w = wqById(id); if (!w) return; S.form = { kind:"wq
   openDrawer(`الكتاب ⁦${w.no || ""}⁩`, wqPaper(w), `<button class="btn btn-primary" type="button" data-wqpdf="${esc(id)}">${icon("i-doc")} تنزيل / مشاركة PDF</button><button class="btn" type="button" data-wqback="${esc(id)}">رجوع للكتاب</button><button class="btn btn-ghost" data-close>إغلاق</button>`); }
 async function wqPdf(id){ const w = wqById(id), src = $("#wq-paper"); if (!w || !src) return null;
   await loadScript("https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js"); await loadScript("vendor/jspdf@2.5.1/jspdf.umd.min.js");
-  await Promise.all(['700 40px Amiri', '400 16px "IBM Plex Sans Arabic"'].map(f => document.fonts.load(f, "كتاب"))).catch(() => {});
+  await Promise.all(['700 40px Cairo', '400 16px Cairo'].map(f => document.fonts.load(f, "كتاب"))).catch(() => {});
   const host = document.createElement("div"); host.style.cssText = "position:fixed;left:-10000px;top:0;width:794px;background:#fff;z-index:-1"; const el = src.cloneNode(true); el.removeAttribute("id"); el.style.cssText = "width:794px;max-width:none;margin:0;box-sizing:border-box;min-height:1123px;box-shadow:none;border:0"; host.appendChild(el); document.body.appendChild(host);
   const cv = await html2canvas(el, { scale:2, width:794, windowWidth:794, backgroundColor:"#ffffff", useCORS:true, logging:false }).finally(() => host.remove());
   const { jsPDF } = window.jspdf, pdf = new jsPDF({ unit:"mm", format:"a4", compress:true }), m = 8, pw = 210 - 2 * m, k = pw / cv.width, pagePx = Math.floor((297 - 2 * m) / k);

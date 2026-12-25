@@ -10,7 +10,7 @@
 .wd .h{display:grid!important;gap:2px}
 .wd .h b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:760px){.wd .h b{font-size:var(--fs-sm);letter-spacing:-.2px}.wd{padding:10px 6px!important}}
-.wd-d{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.wd-d{font-size:var(--fs-2xs);color:var(--muted);white-space:nowrap}
 .wd .c{line-height:1.1}
 .wd-u{font-size:var(--fs-2xs);color:var(--muted);margin-top:-4px}
 /* «أنشطة اليوم»: المنطقة لا تنفصل عن اسم المسجد */
@@ -24,9 +24,9 @@
 .cf87 .cf-b{border:1px solid var(--line);border-radius:var(--radius-md);padding:12px;margin-top:10px;display:grid;gap:8px;background:var(--surface)}
 .cf87 .cf-t{color:var(--bad,#B4412F)}
 .cf87 .cf-g{display:grid;gap:4px}
-.cf87 .cf-r{display:grid;grid-template-columns:92px 1fr;gap:8px;font-size:13.5px;line-height:1.6}
+.cf87 .cf-r{display:grid;grid-template-columns:92px 1fr;gap:8px;font-size:var(--fs-sm);line-height:1.6}
 .cf87 .cf-r span{color:var(--muted)}
-.cf87 .cf-why{margin:0;padding-inline-start:18px;font-size:12.5px;color:var(--muted)}
+.cf87 .cf-why{margin:0;padding-inline-start:18px;font-size:var(--fs-xs);color:var(--muted)}
 .cf87 .cf-steps{margin:0;padding-inline-start:20px;display:grid;gap:10px}
 .cf87 .cf-steps li{display:grid;gap:6px}
 .cf87 .cf-wa{display:flex;flex-wrap:wrap;gap:6px}

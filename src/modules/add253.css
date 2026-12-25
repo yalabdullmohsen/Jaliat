@@ -18,7 +18,7 @@ dialog.ucf .ucf-a .btn.btn-danger:hover{background:color-mix(in srgb,var(--color
 .ucf .btn:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 /* قائمة أسباب منع التصدير */
 .xp-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.xp-l li{display:grid;gap:2px;padding:10px 12px;border-radius:var(--radius-md);background:var(--color-danger-soft);border-inline-start:3px solid var(--color-danger)}
+.xp-l li{display:grid;gap:2px;padding:10px 12px;border-radius:var(--radius-md);background:var(--color-danger-soft)}
 .xp-l li b{font-size:var(--fs-sm);color:var(--color-text)}
 .xp-l li span{font-size:var(--fs-xs);color:var(--color-text-muted);line-height:1.7}
 .xp-d{display:grid;gap:6px;padding:12px;border-radius:var(--radius-md);border:1px dashed var(--color-warning);background:var(--color-warning-soft)}

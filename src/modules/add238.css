@@ -1,15 +1,15 @@
 /* v238: مساعد إكمال المعاملة وربط الرادار — بمتغيرات الهوية (العاجي الملكي، الأخضر المؤسسي، الذهبي الهادئ) */
-.pc-bar{display:grid;gap:10px;margin:0 0 14px;padding:12px 14px;border:1px solid color-mix(in srgb,var(--gold) 30%,var(--line));border-radius:var(--r);background:linear-gradient(180deg,var(--gold-soft) 0,var(--surface) 72px)}
+.pc-bar{display:grid;gap:10px;margin:0 0 14px;padding:12px 14px;border:1px solid color-mix(in srgb,var(--gold) 30%,var(--line));border-radius:var(--r);background:var(--color-surface)}
 .pc-bar.is-late{border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
 .pc-h{display:flex;align-items:center;gap:8px}
-.pc-h b{flex:1;font-family:var(--f-display);font-size:14.5px;font-weight:700;color:var(--primary)}
+.pc-h b{flex:1;font-family:var(--f-display);font-size:var(--fs-md);font-weight:700;color:var(--primary)}
 .pc-n{font-size:var(--fs-xs);font-weight:700;color:var(--primary);background:var(--primary-soft);border-radius:var(--radius-pill);padding:1px 9px}
 .pc-steps{list-style:none;margin:0;padding:0;display:flex;gap:4px;counter-reset:none}
 .pc-s{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;text-align:center;font-size:var(--fs-xs);color:var(--muted)}
 .pc-s::before{content:"";position:absolute;top:13px;inset-inline-start:calc(50% + 15px);inset-inline-end:calc(-50% + 15px);height:2px;background:var(--line)}
 .pc-s:last-child::before{display:none}
 .pc-s.done::before{background:var(--primary)}
-.pc-s>i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:12.5px;background:var(--surface);border:1.5px solid var(--line);color:var(--muted);position:relative;z-index:1}
+.pc-s>i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:var(--fs-xs);background:var(--surface);border:1.5px solid var(--line);color:var(--muted);position:relative;z-index:1}
 .pc-s>span{line-height:1.35;overflow-wrap:anywhere}
 .pc-s.done>i{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
 .pc-s.done>span{color:var(--ink)}
@@ -22,10 +22,10 @@
 .pc-late{color:var(--bad)!important}
 .pc-ok{color:var(--ok);font-weight:700}.pc-end{color:var(--muted);font-weight:600}
 .pc-here{font-size:var(--fs-xs);color:var(--primary);background:var(--primary-soft);border-radius:var(--radius-pill);padding:1px 9px}
-.pc-go{margin-inline-start:auto;padding:6px 14px;font-size:13.5px}
+.pc-go{margin-inline-start:auto;padding:6px 14px;font-size:var(--fs-sm)}
 .pc-hum{margin:0;font-size:var(--fs-xs);color:var(--gold);font-weight:600}
 /* الرادار: سطر الخطوة والمسؤول فوق الإجراء */
-.pc-rd{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12.5px;color:var(--muted);padding:6px 10px;border-radius:var(--radius-sm);background:var(--surface-2)}
+.pc-rd{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:var(--fs-xs);color:var(--muted);padding:6px 10px;border-radius:var(--radius-sm);background:var(--surface-2)}
 .pc-rd b{color:var(--ink);font-weight:600}
 /* الإحاطة: المسؤول تحت السبب، و«انتقل للمعالجة» بدل السهم */
 .rd-tx .pc-bw{font-size:var(--fs-xs);color:var(--primary);white-space:normal;overflow-wrap:anywhere}

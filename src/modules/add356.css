@@ -8,5 +8,5 @@
 .seg.rq346,.toolbar>.seg{width:fit-content;max-width:100%}.seg.rq346>button{flex:0 0 auto}
 .pin-r{min-width:0}.pin-r .pv-n>*{max-width:100%;min-width:0}.pin-r .pv-n>.chip{white-space:normal;overflow-wrap:anywhere;text-align:start;justify-self:start}.pin-r .pv-b{flex-wrap:wrap;max-width:100%;min-width:0}
 /* v690: رقم الطلب ظاهر تحت العنوان، والصفوف متصلة داخل إطار القائمة بلا زوايا بيضاء بينها */
-.pin-r .pin-no{justify-self:start;color:var(--ink);font-size:14px}.pin-r .pin-no b{color:var(--primary)}
+.pin-r .pin-no{justify-self:start;color:var(--ink);font-size:var(--fs-md)}.pin-r .pin-no b{color:var(--primary)}
 .pin-list>.pin-r{border-radius:0}

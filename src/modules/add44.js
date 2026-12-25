@@ -37,7 +37,7 @@ function lmapDraw0(){ const el = $("#lmap"); if (!el || !window.L) return; if (L
   live.forEach(e => { const m = e.mos || mosBy?.[e.mosque]; if (!m) return; (by[m.id || m.name] = by[m.id || m.name] || { m, L:[] }).L.push(e); });
   let n = 0, miss = 0;
   Object.values(by).forEach(({ m, L:ls }) => { const p = areaXY(m); if (!p) { miss++; return; } n++;
-    const mk = L.circleMarker(p, { radius:Math.min(16, 6 + ls.length * 1.5), color:"#fff", weight:1.5, fillColor:GOV_C[m.gov] || "#0F5440", fillOpacity:.85 }).addTo(LMAP)
+    const mk = L.circleMarker(p, { radius:Math.min(16, 6 + ls.length * 1.5), color:"#fff", weight:1.5, fillColor:GOV_C[m.gov] || "#17654D", fillOpacity:.85 }).addTo(LMAP)
       .bindPopup(`<div dir="rtl" style="font-family:inherit;min-width:200px"><b>${esc(m.name)}</b><br><span class="km-m">${esc(m.area || "")}، ${esc(m.gov || "")}</span><hr class="km-hr">${ls.slice(0, 8).map(e => `<div style="margin:3px 0"><b>${esc(e.comm || "")}</b> · ${esc(e.type || "درس")}<br><span class="km-m">${esc(daysText(e))} ${esc(e.time || "")}${e.lect ? " · " + esc(e.lect) : ""}</span></div>`).join("")}${ls.length > 8 ? `<div class="km-m">و${ls.length - 8} أخرى</div>` : ""}</div>`);
     items.push({ t:m.name, s:[m.area, m.gov].filter(Boolean).join("، "), p, mk }); });
   KWMAP.search(LMAP, items);
@@ -48,9 +48,9 @@ hookOn("afterRender:chain", function(v){ if (S.view === "lmap") setTimeout(lmapL
 
 /* ---------- (6) certificates of appreciation ---------- */
 function certHTML(a){ const mName = new Date(a.month + "-01T00:00").toLocaleDateString("ar-KW-u-nu-latn", { month:"long", year:"numeric" });
-  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>شهادة شكر</title><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet"><sty`+`le>@page{size:A4 landscape;margin:0}body{margin:0;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;background:#F6F5F0}
-  .c{width:297mm;height:210mm;box-sizing:border-box;padding:18mm;display:grid;place-items:center}.f{width:100%;height:100%;box-sizing:border-box;border:2px solid #A47E35;outline:8px solid #0F5440;outline-offset:6px;background:#fff;display:grid;align-content:center;justify-items:center;gap:14px;text-align:center;padding:20mm}
-  .o{color:#5F6B65;font-size:15px;line-height:1.9}.t{font-size:44px;font-weight:700;color:#0F5440;margin:6px 0}.p{font-size:30px;font-weight:700;color:#14201B}.r{font-size:18px;color:#14201B;max-width:190mm;line-height:2}.m{color:#A47E35;font-weight:600}.s{margin-top:18px;color:#5F6B65;font-size:15px}</sty`+`le></head>
+  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>شهادة شكر</title><link rel="stylesheet" href="${location.origin}/brand/tokens.css"><sty`+`le>@page{size:A4 landscape;margin:0}body{margin:0;font-family:Cairo,Tahoma,sans-serif;background:#F6F5F0}
+  .c{width:297mm;height:210mm;box-sizing:border-box;padding:18mm;display:grid;place-items:center}.f{width:100%;height:100%;box-sizing:border-box;border:2px solid #A47E35;outline:8px solid #17654D;outline-offset:6px;background:#fff;display:grid;align-content:center;justify-items:center;gap:14px;text-align:center;padding:20mm}
+  .o{color:#5F6B65;font-size:15px;line-height:1.9}.t{font-size:44px;font-weight:700;color:#17654D;margin:6px 0}.p{font-size:30px;font-weight:700;color:#14201B}.r{font-size:18px;color:#14201B;max-width:190mm;line-height:2}.m{color:#A47E35;font-weight:600}.s{margin-top:18px;color:#5F6B65;font-size:15px}</sty`+`le></head>
   <body><div class="c"><div class="f"><div class="o">وزارة الشؤون الإسلامية<br>إدارة العلاقات الخارجية · قسم الجاليات ورعاية المهتدين وطلبة البعوث</div><div class="t">شهادة شكر وتقدير</div><div class="o">يتقدّم قسم الجاليات بخالص الشكر والتقدير إلى</div><div class="p">${esc(a.person)}</div><div class="o">${a.kind === "khatib" ? "خطيب" : "منسق"} ${esc(a.comm)}</div><div class="r">${esc(a.reason || "")}</div><div class="m">${mName}</div><div class="s">قسم الجاليات ورعاية المهتدين وطلبة البعوث</div></div></div><scr`+`ipt>onload=()=>setTimeout(()=>print(),400)</scr`+`ipt></body></html>`; }
 function certOpen(a){ const w = window.open("", "_blank"); if (!w) return toast("اسمح بالنوافذ المنبثقة"); w.document.write(certHTML(a)); w.document.close(); }
 

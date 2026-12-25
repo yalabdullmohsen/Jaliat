@@ -14,7 +14,7 @@ const isDark = () => { const t = document.documentElement.dataset.theme; return 
 function applyTheme(t){
   if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
   const b = $("#theme span"); if (b) b.textContent = isDark() ? "الوضع النهاري" : "الوضع الليلي";
-  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = isDark() ? "#08120E" : "#0B3A2B";
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = isDark() ? "#101613" : "#F8F6F0";
 }
 function toggleTheme(){ const t = isDark() ? "light" : "dark"; LS.set("theme", t); applyTheme(t); }
 function toggleMini(){ const on = !$("#app").classList.contains("mini"); $("#app").classList.toggle("mini", on); LS.set("mini", on); }

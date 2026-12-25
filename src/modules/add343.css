@@ -1,5 +1,5 @@
 /* add343: مصدر بند التجديد وزر الحذف */
-.rn343-src{display:block;margin-top:4px;padding:3px 8px;border-radius:6px;font-size:.85rem;font-weight:600;width:fit-content;max-width:100%}
+.rn343-src{display:block;margin-top:4px;padding:3px 8px;border-radius:var(--radius-xs);font-size:var(--fs-sm);font-weight:600;width:fit-content;max-width:100%}
 .rn343-src.yes{background:var(--color-success-soft);color:var(--color-success)}
 .rn343-src.sug{background:var(--color-warning-soft);color:var(--color-warning)}
 .rt-c>.rn343-src{margin:6px 0 2px}

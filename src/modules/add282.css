@@ -24,7 +24,7 @@ body[data-view="acts"] #view>.av-bar>.av-f{flex:none}
 .ax-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--space-3)}
 .ax-list[hidden]{display:none}
 .ax-list>.empty{grid-column:1 / -1;padding:28px 18px;background:var(--color-surface);border:1px dashed var(--color-border);border-radius:var(--radius-md)}
-.ax-c{display:flex;flex-direction:column;gap:var(--space-2);padding:14px 16px;cursor:pointer;background:var(--color-surface);border:1px solid var(--color-card-border);border-radius:var(--radius-md);box-shadow:var(--shadow-card);transition:border-color .15s}
+.ax-c{display:flex;flex-direction:column;gap:var(--space-2);padding:14px 16px;cursor:pointer;background:var(--color-surface);border:1px solid var(--color-card-border);border-radius:var(--radius-md);box-shadow:var(--shadow-card);transition:border-color var(--t-fast)}
 .ax-c:hover{border-color:color-mix(in srgb,var(--color-primary) 40%,var(--color-border))}
 .ax-h{display:flex;align-items:center;gap:var(--space-2);min-width:0}
 .ax-h>b{flex:1;min-width:0;font-size:var(--fs-lg);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

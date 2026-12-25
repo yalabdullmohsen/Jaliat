@@ -17,5 +17,5 @@ header.top{box-shadow:inset 0 3px 0 var(--sec348,transparent)}
 .sw348-cur{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 12px;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
 .sw348-cur .sw348-dot{background:var(--sec348,var(--color-primary))}
 .sw348-cur span{flex:1;min-width:0;display:grid;gap:1px}.sw348-cur small{font-size:var(--fs-2xs);color:var(--color-text-muted)}.sw348-cur b{font-size:var(--fs-xs);font-weight:600;line-height:1.5;color:var(--color-text)}
-.sw348-cur svg{width:16px;height:16px;flex:none;color:var(--color-text-muted);transform:rotate(90deg);transition:transform .15s}.sw348.open .sw348-cur svg{transform:rotate(-90deg)}
+.sw348-cur svg{width:16px;height:16px;flex:none;color:var(--color-text-muted);transform:rotate(90deg);transition:transform var(--t-fast)}.sw348.open .sw348-cur svg{transform:rotate(-90deg)}
 .sw348 .jl-sw-b{padding:0 8px 8px}.sw348:not(.open):not(.pkg-need) .jl-sw-b{display:none}.sw348.pkg-need .sw348-cur,.sw348:not(.pkg-need) [data-jlsec].on{display:none}.sw348.pkg-need .jl-sw-b{padding-top:8px}.sw348 .pkg-need-n{padding:0 12px 10px;margin:0}

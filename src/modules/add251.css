@@ -21,29 +21,23 @@ body[data-view] #view>[hidden]{display:none}
 :root .ex-sum,:root .ib-head .s,:root .ib-head p{color:var(--color-text-muted);font-size:var(--fs-sm)}
 
 /* ---------- 3) مكوّن المؤشر الموحد: سطح خفيف بلا حد، الرقم بلون دلالي مقتصد ومؤشر جانبي رفيع ---------- */
-:root .ex-t,:root .ws-k,:root .rd2-m,:root .ht-s,:root .kpi,:root .mc96-i,:root .ws-mi{
-  background:var(--color-surface-2);border:0;border-inline-start:3px solid transparent;border-radius:var(--radius-md);box-shadow:none;
-  padding:var(--space-3) var(--space-4);text-align:start;min-width:0;transition:background-color .15s,border-color .15s}
+:root .ws-mi{background:var(--color-surface-2);border:0;border-radius:var(--radius-md);box-shadow:none;text-align:start;min-width:0;transition:background-color var(--t-fast),border-color var(--t-fast)}
 :root .ex-t:hover,:root .ws-k:hover,:root .ht-s:hover,:root .kpi:hover,:root .mc96-i:hover,:root .ws-mi:hover{background:color-mix(in srgb,var(--color-primary-soft) 70%,var(--color-surface-2))}
-:root .ex-l,:root .ws-k span,:root .rd2-m span,:root .ws-mi span{font-size:var(--fs-xs);font-weight:600;color:var(--color-text-muted);line-height:1.45}
-:root .ex-n,:root .ws-k b,:root .rd2-m b,:root .ws-mi b{font-size:var(--fs-2xl);font-weight:700;line-height:1.2;color:var(--color-text)}
-:root .ex-t.bad,:root .ws-k.bad,:root .rd2-m.bad{border-inline-start-color:var(--color-danger);background:var(--color-surface-2)}
-:root .ex-t.warn,:root .ws-k.warn,:root .rd2-m.warn{border-inline-start-color:var(--color-warning);background:var(--color-surface-2)}
-:root .ex-t.gold{border-inline-start-color:var(--color-accent);background:var(--color-surface-2)}
-:root .ex-t.ok,:root .rd2-m.ok{border-inline-start-color:var(--color-success)}
-:root .ex-t.bad .ex-n,:root .ws-k.bad b,:root .rd2-m.bad b{color:var(--color-danger)}
-:root .ex-t.warn .ex-n,:root .ws-k.warn b,:root .rd2-m.warn b{color:var(--color-warning)}
-:root .ex-t.ok .ex-n,:root .rd2-m.ok b{color:var(--color-success)}
+:root .ws-mi span{font-size:var(--fs-xs);font-weight:600;color:var(--color-text-muted);line-height:1.45}
+:root .ws-mi b{font-weight:700;line-height:1.2;color:var(--color-text)}
+:root .ex-t.bad,:root .ws-k.bad,:root .rd2-m.bad{background:var(--color-surface-2)}
+:root .ex-t.warn,:root .ws-k.warn,:root .rd2-m.warn{background:var(--color-surface-2)}
+:root .ex-t.gold{background:var(--color-surface-2)}
+
 :root .rd2-ms{gap:var(--space-3)}
 
 /* ---------- 4) الأقسام: حد واحد خفيف، ظل البطاقة الموحد، عنوان القسم بتسلسل واضح ---------- */
-:root .ex-sec{border:1px solid var(--color-card-border);box-shadow:var(--shadow-card);border-radius:var(--radius-md);padding:var(--space-4) var(--space-5) var(--space-5);gap:var(--space-4)}
+:root .ex-sec{padding:var(--space-4) var(--space-5) var(--space-5);gap:var(--space-4)}
 :root .ex-h{border-bottom:0;padding-bottom:0}
 :root .ex-h h3{font-size:var(--fs-lg)}
 :root .ex-grid{gap:var(--space-4)}
 :root .ws-col{background:var(--color-surface-2);border:0;border-radius:var(--radius-md);padding:var(--space-3)}
-:root .ws-i{background:var(--color-surface)}
-:root .ws-today{background:var(--color-surface);border-color:var(--color-card-border)}
+
 :root .ws-h h2,:root .ws-h h3{color:var(--color-text)}
 :root .ws-h h2{font-size:var(--fs-xl)}
 
@@ -79,12 +73,10 @@ body[data-view] #view>[hidden]{display:none}
 #side .nav .ng-b button:not([aria-current="page"]):hover{background:color-mix(in srgb,var(--color-primary-soft) 60%,transparent)}
 #side .nav .nb,#side .nav .ng-n{min-width:20px;height:20px;padding:0 6px;font-size:var(--fs-2xs);font-weight:700;line-height:20px;display:inline-grid;place-items:center}
 /* الشريط السفلي للجوال: نفس لغة الحالة النشطة */
-.tabbar button svg{width:20px;height:20px;stroke-width:1.75}
-.tabbar button .nb{min-width:18px;height:18px;font-size:10px}
 
 /* ---------- 7) الأدراج والنماذج: رأس وتذييل ثابتان، ترتيب ثابت للأزرار ---------- */
 .drawer-h{position:sticky;top:0;z-index:2;background:var(--color-surface);min-height:60px;padding-block:var(--space-3)}
-.drawer-h h3{font-size:var(--fs-lg);font-weight:700;color:var(--color-text);line-height:1.45}
+.drawer-h h3{color:var(--color-text);line-height:1.45}
 .drawer-h .x{width:36px;height:36px;border-radius:var(--radius-sm);display:grid;place-items:center;flex:none}
 .drawer-h .x:hover{background:var(--color-surface-2)}
 .drawer-b{gap:var(--space-4)}
@@ -95,7 +87,7 @@ body[data-view] #view>[hidden]{display:none}
 .drawer-f>[data-close]{order:8;margin-inline-start:auto}
 .drawer-f>.btn-danger,.drawer-f>.bad-t,.drawer-f>:has(>.btn-danger){order:9}
 .drawer-f>[data-close]~.btn-danger,.drawer-f>[data-close]~.bad-t{margin-inline-start:0}
-.drawer .fld>label{font-size:var(--fs-xs);font-weight:600;color:var(--color-text-muted);margin-bottom:6px}
+
 .drawer .fld .hint{font-size:var(--fs-xs);color:var(--color-text-subtle)}
 
 /* ---------- 8) الأجهزة اللوحية والجوال ---------- */
@@ -111,7 +103,7 @@ body[data-view] #view>[hidden]{display:none}
   .ws-mo{padding:0 var(--space-3) var(--space-2)}
   .ws-h{flex-wrap:wrap}
   /* الأدراج بملء الشاشة */
-  :root #drawer{width:100%;max-width:100%;inset:0;border-radius:0;height:100dvh}
+  :root #drawer{width:100%;max-width:100%;inset:0;height:100dvh}
   .drawer-h{min-height:56px;padding-inline:var(--space-4)}
   .drawer-f{padding-bottom:calc(var(--space-3) + env(safe-area-inset-bottom))}
   .drawer-f>.btn-primary,.drawer-f>.btn-done,.drawer-f>.btn-ok{flex:1 1 auto;justify-content:center}

@@ -1,15 +1,15 @@
 /* v172 (JL-CLOCK): ساعة الترويسة؛ ألوان الهوية عبر المتغيرات فتعمل فاتحًا وداكنًا */
 .hclock{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;flex:none;line-height:1.15;padding:4px 12px;border-inline-start:1px solid var(--line);margin-inline-start:4px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;user-select:none}
-.hclock .hc-t{display:inline-flex;align-items:baseline;gap:4px;font-weight:700;font-size:20px;letter-spacing:.2px}
+.hclock .hc-t{display:inline-flex;align-items:baseline;gap:4px;font-weight:700;font-size:var(--fs-xl);letter-spacing:.2px}
 .hclock .hc-n{direction:ltr;unicode-bidi:isolate;min-width:4.6ch;text-align:end}
 .hclock .hc-a{font-size:var(--fs-xs);font-weight:600;color:var(--muted)}
-.hclock .hc-d{font-size:11.5px;color:var(--muted);margin-top:2px}
+.hclock .hc-d{font-size:var(--fs-2xs);color:var(--muted);margin-top:2px}
 /* v664: ارتفاع الشريط العلوي واحد في كل الشاشات فلا تقفز الصفحة عند التنقل، والتاريخ سطر واحد تحت عنوان الرئيسية (لا يتكرر بجانب الساعة) */
 header.top:has(#title .sub) .hclock .hc-d{display:none}
 header.top #title .sub :is(bdi,i){display:inline}:root header.top{min-height:78px}
 @media (max-width:560px){:root header.top{min-height:65px}}
 @media (max-width:1100px){.hclock .hc-d{display:none}}
-@media (max-width:700px){.hclock{padding:2px 8px;margin-inline-start:0;border:0}.hclock .hc-t{font-size:15px}.hclock .hc-a{font-size:10.5px}.hclock .hc-n{min-width:4.2ch}}
+@media (max-width:700px){.hclock{padding:2px 8px;margin-inline-start:0;border:0}.hclock .hc-t{font-size:var(--fs-md)}.hclock .hc-a{font-size:var(--fs-2xs)}.hclock .hc-n{min-width:4.2ch}}
 @media (max-width:360px){.hclock .hc-a{display:none}}
 /* v382: الصفحات الداخلية على الجوال فيها زر «رجوع»، وشريط الهاتف يعرض الساعة أصلًا: تُخفى هنا ليظهر عنوان الصفحة كاملًا */
 @media (max-width:560px){header.top:has(#back-btn:not([hidden])) .hclock{display:none}}

@@ -1,8 +1,8 @@
 /* v347: تبويبات شاشة «وثيقة» */
-.wq-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:4px;margin:4px 0 14px;background:var(--color-surface);border:1px solid var(--color-border-subtle);border-radius:14px;position:sticky;top:var(--top-h,64px);z-index:5}
+.wq-tabs{overflow-x:auto;scrollbar-width:none;margin:4px 0 14px;position:sticky;top:var(--top-h,64px);z-index:5}
 .wq-tabs::-webkit-scrollbar{display:none}
-.wq-tabs button{flex:1 0 auto;min-height:40px;padding:6px 10px;border:0;border-radius:10px;background:transparent;color:var(--color-text-muted);font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
-.wq-tabs button.on{background:var(--color-primary-soft);color:var(--color-primary-strong)}
+.wq-tabs button{flex:1 0 auto;font:inherit;cursor:pointer;white-space:nowrap}
+
 #view[data-wqtab="list"] > [data-wqt]:not([data-wqt="top"]):not([data-wqt="list"]){display:none}
 #view[data-wqtab="follow"] > [data-wqt]:not([data-wqt="top"]):not([data-wqt="follow"]){display:none}
 #view[data-wqtab="out"] > [data-wqt]:not([data-wqt="top"]):not([data-wqt="out"]){display:none}
