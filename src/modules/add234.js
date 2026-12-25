@@ -91,7 +91,7 @@ const AXK = {
   act: { label:"نشاط", tbl:"acts", get:id => S.byId?.get?.(id),
     head:e => `نشاط رقم ${e.n ?? "—"}`,
     fields:[["type","النوع"],["comm","الجالية"],["mosName","المسجد"],["area","المنطقة"],["gov","المحافظة"],["lect","المحاضر"],["lang","اللغة"],["days","الأيام",e => e.daily ? "يوميًا" : (e.days || []).map(d => DAYS[d]).join("، ")],
-      ["time","الوقت"],["start","البداية",e => axD(e.start)],["end","النهاية",e => axD(e.end)],["st","الحالة المحسوبة"],["doc","رقم الوثيقة"],["status","الحالة المسجلة"]],
+      ["time","الوقت"],["start","البداية",e => axD(e.start)],["end","النهاية",e => axD(e.end)],["st","الحالة المحسوبة"],["doc","رقم الموافقة"],["status","الحالة المسجلة"]],
     core:["type","comm","mosName","lect","days","time","start","end","doc"],
     next:e => { const R = [];
       const miss = (e.issues || []).filter(i => i.t.startsWith("ناقص")); if (miss.length) R.push([`أكمل ${miss.map(i => i.t.replace("ناقص: ", "")).join("، ")} قبل أي إجراء آخر`, "قواعد التحقق في النظام"]);

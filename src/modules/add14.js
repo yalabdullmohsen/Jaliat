@@ -41,7 +41,7 @@ window.addEventListener("hashchange", () => { const h = location.hash.slice(1); 
 navigator.serviceWorker?.addEventListener("message", e => { if (e.data?.type === "open") openLink(e.data.link); });
 
 /* ---------- notifications data ---------- */
-async function loadPrefs(){ const { data } = await sb.from("notif_prefs").select("*").eq("user_id", S.me.id).maybeSingle(); S.prefs = data || { off:[] }; const c = no351Clean(S.prefs?.nav);
+async function loadPrefs(){ const { data, error } = await sb.from("notif_prefs").select("*").eq("user_id", S.me.id).maybeSingle(); if (error) return logErr("prefs", error);   /* قراءة فاشلة لا تُعدّ «بلا تفضيلات»، وإلا محاها أول حفظ */ S.prefs = data || { off:[] }; const c = no351Clean(S.prefs?.nav);
   if (JSON.stringify(c) !== JSON.stringify(NO351.cfg)) { no351Set(c); no351Apply(); } if (c) LS.set(no351Key(), c); else { try { localStorage.removeItem(no351Key()); } catch (_) { /* بلا تخزين محلي */ } } }
 let ntfCh = null;
 function liveNtf(){
@@ -183,7 +183,8 @@ function taskFormBase(id, preset){
     `${t && (mine || mgr) && !["منجزة", "ملغاة"].includes(t.status) ? `<button class="btn btn-done" data-tkdone>${ei("check")}تم الإنجاز</button>` : ""}${t && t.status === "منجزة" ? `<b class="tk-isdone">${ei("check")}منجزة${t.done_at ? " · " + fmt(t.done_at.slice(0, 10)) : ""}</b>` : ""}${t && mine && t.status === "جديدة" ? `<button class="btn btn-primary" data-tkstep="تم الاستلام">${ei("inbox")}استلمت المهمة</button>` : ""}${t && mine && ["جديدة", "تم الاستلام"].includes(t.status) ? `<button class="btn" data-tkstep="قيد التنفيذ">${ei("hourglass")}بدأت التنفيذ</button>` : ""}${mgr || (mine && t?.status === "منجزة") ? `<button class="btn ${t ? "" : "btn-primary"}" data-tksave>${t ? "حفظ" : "إسناد المهمة"}</button>` : ""}${t && tkMgr("task_del") ? `<button class="btn btn-ghost bad-t" data-tkdel>حذف</button>` : ""}<button class="btn btn-ghost" data-close>إغلاق</button>`);
   if (t && mine && !t.seen_at) { t.seen_at = new Date().toISOString(); sb.from("tasks").update({ seen_at:t.seen_at }).eq("id", t.id).then(() => {}); }
 }
-async function taskSave(done){
+async function taskSave(done){ const F = S.form; if (!F || F.saving) return; F.saving = true; try { return await taskSave0(done); } finally { F.saving = false; } }   /* ضغطتان لا تنشئان مهمتين */
+async function taskSave0(done){
   const id = S.form?.id; const v = k => $("#" + k)?.value.trim() || "";
   if (!id) { if (!v("tk-title")) return toast("اكتب المهمة"); const row = { title:v("tk-title"), details:v("tk-det"), assignee:v("tk-who"), due:v("tk-due") || null, prio:v("tk-prio") || "متوسطة" };
     if (S.form?.link) row.link = S.form.link;

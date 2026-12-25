@@ -1,4 +1,4 @@
-// JL-PIN: «تغيير الرقم السري» للموظف و«نسيت الرقم السري؟» في البوابة. بيانات وهمية فقط.
+// JL-PIN: «تغيير الرمز السري» للموظف و«نسيت الرمز السري؟» في البوابة. بيانات وهمية فقط.
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -11,9 +11,9 @@ const UI = rd("src/modules/add189.js");
 const PORTAL = rd("portal.html");
 const fn = n => MIG.slice(MIG.indexOf("function public." + n), MIG.indexOf("$f$;", MIG.indexOf("function public." + n)));
 
-test("الصندوق: طلب «نسيت الرقم السري» يفتح نافذة تغيير الرقم للحساب نفسه", () => {
+test("الصندوق: طلب «نسيت الرمز السري» يفتح نافذة تغيير الرقم للحساب نفسه", () => {
   const x = { k:"pin", id:"r1", aid:"a1", at:"2026-11-30T08:00:00Z", comm:"جالية تجريبية", who:"اسم تجريبي", pk:"p1", sum:{ role:"شيخ", ready:true } };
-  assert.equal(PIN.KIND.pin, "نسيت الرقم السري");
+  assert.equal(PIN.KIND.pin, "نسيت الرمز السري");
   assert.deepEqual(PIN.link(x), { pinset:"a1" });
   assert.match(PIN.what(x), /خطيب أو محاضر/);
   assert.equal(PIN.rank([x], "2026-12-01")[0].k, "pin");
@@ -32,7 +32,7 @@ test("الموظف: الدالة لكل موظفي القسم بفحص الصن�
   assert.match(UI, /sb\.rpc\("staff_portal_set_pin", \{ p_id:id, p_pin:n \}\)/);
   assert.match(UI, /\^\\d\{4,8\}\$/);
   assert.match(UI, /p1 !== p2/);
-  assert.match(UI, />تغيير الرقم السري</);
+  assert.match(UI, />تغيير الرمز السري</);
 });
 
 test("البوابة: رد محايد واحد، وحد للمحاولات، ورابط في شاشة الدخول", () => {
@@ -43,11 +43,11 @@ test("البوابة: رد محايد واحد، وحد للمحاولات، و�
   assert.match(f, /civil = c and not ok and at > now\(\) - interval '15 minutes'\) >= 5/);
   assert.match(f, /insert into portal_login_log\(ok, civil\) values \(false, c\)/);
   assert.ok(PORTAL.includes(`const FP_MSG="${neutral}"`), "النص المعروض مطابق لرد الخادم");
-  assert.match(PORTAL, /data-mode="fp"[^>]*>نسيت الرقم السري؟</);
+  assert.match(PORTAL, /data-mode="fp"[^>]*>نسيت الرمز السري؟</);
   assert.match(PORTAL, /rpc\("portal_pin_forgot",\{p_civil:c,p_phone:v\("fp-p"\)\}\)/);
   for (const l of fs.readdirSync(require.resolve("../../portal-i18n/en.json").replace(/en\.json$/, ""))) {
     const d = JSON.parse(rd("portal-i18n/" + l));
-    for (const k of [neutral, "نسيت الرقم السري؟", "تم استلام طلبك"]) assert.ok(d[k], `${l}: ${k}`);
+    for (const k of [neutral, "نسيت الرمز السري؟", "تم استلام طلبك"]) assert.ok(d[k], `${l}: ${k}`);
   }
 });
 

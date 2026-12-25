@@ -163,7 +163,7 @@ async function ibPrivateFinish(id,undo,button){
     if(result.error)return toast("تعذّر حفظ المتابعة. الطلب لم يتغير.");
     if(undo)IB_PRIVATE.rows.delete(key);else IB_PRIVATE.rows.add(key);
     IB_PRIVATE.changed=true;
-    toast(undo ? "أُعيد إلى صندوقك" : "تم عمل اللازم في صندوقك فقط");
+    toast(undo ? "أُعيد إلى صندوقك" : "أُنهيت متابعتك، والطلب لم يتغير");
     ibBadges(true); if(S.view==="myinbox")render();
   }catch(e){ if(reqAccountScope()===scope)toast("تعذّر حفظ المتابعة. الطلب لم يتغير."); }
   finally{IB_PRIVATE.writes.delete(busy);if(button.isConnected)button.disabled=false;}
@@ -173,7 +173,7 @@ const ibPrivateReqCard = (r,done,available) => `<article class="ib-row">
     <b>${esc(r.data?.subj || "متابعة طلب منسق")}</b></div>
   <div class="ib-acts"><button type="button" class="btn btn-ghost" data-ibprivateopen="${esc(String(r.id))}">فتح الطلب</button>
   ${available ? (done ? `<button type="button" class="btn btn-ghost" data-ibprivateundo="${esc(String(r.id))}">إعادة إلى صندوقي</button>`
-    : `<button type="button" class="btn btn-primary" data-ibprivatefinish="${esc(String(r.id))}">تم عمل اللازم</button>`) : ""}</div></article>`;
+    : `<button type="button" class="btn btn-primary" data-ibprivatefinish="${esc(String(r.id))}">إنهاء متابعتي</button>`) : ""}</div></article>`;
 function vMyInbox(){ return hookPipe("vMyInbox", vMyInbox0); }
 /* قرارات تنتظر المستخدم نفسه (رئيس القسم): كل وحدة تضيف بنودها بـ hookOn("ibDecisions", L => […L, { k, t, s, at, go }]). كانت تُجمع في قائمة لا تُعرض منذ صار الصندوق للمسند وحده */
 const ibDecisions = () => hookPipe("ibDecisions", () => []);
@@ -191,8 +191,8 @@ function vMyInbox0(){
   const requestCards=(done ? L.finished : L.pending).map(r=>ibPrivateReqCard(r,done,can)).join("");
   const decCards=done ? "" : dec.map(ibDecCard).join("");
   const taskCards=done ? "" : L.tasks.map(t=>taskCard(t,false)).join("");
-  const intro=`<div class="ib-head panel ib-private-head"><div><b>صندوق عملي · ${count ? esc(arCount(count, "معاملة")) : "لا شيء مفتوح"}</b><span class="s">كل ما ينتظر إجراء في مكان واحد، والمسند إليك أولًا. «تم عمل اللازم» ينهي متابعتك هنا، ولا يغلق الطلب أو يعتمد الحجز.</span></div>
-    <button type="button" class="btn btn-ghost" data-go="portal">طلبات المنسقين</button></div>
+  const intro=`<div class="ib-head panel ib-private-head"><div><b>صندوق عملي · ${count ? esc(arCount(count, "معاملة")) : "لا شيء مفتوح"}</b><span class="s">كل ما ينتظر إجراء في مكان واحد، والمسند إليك أولًا. «إنهاء متابعتي» يخرجه من صندوقك وحده، ولا يغلق الطلب ولا يبلغ المنسق.</span></div>
+    <button type="button" class="btn btn-ghost" data-go="inbox">طلبات المنسقين</button></div>
     <div class="seg"><button type="button" data-ibprivatetab="open" aria-pressed="${!done}" class="${done ? "" : "on"}">تحتاج مني إجراء</button><button type="button" data-ibprivatetab="done" aria-pressed="${done}" class="${done ? "on" : ""}">أنهيته في صندوقي</button><button type="button" data-ibprivateref class="btn btn-ghost">تحديث</button></div>`;
   const note=IB_PRIVATE.error ? '<p class="err">تعذّر تحميل سجل المتابعة الشخصية؛ فتح الطلبات متاح.</p>' : IB_PRIVATE.busy ? '<p class="s">جارٍ تحميل المتابعة الشخصية…</p>' : "";
   const empty=done ? "لا متابعات منتهية في صندوقك" : "لا شيء ينتظر إجراء";

@@ -22,7 +22,6 @@ function rq445(b){ const box = b.querySelector(".rd5"); if (!box) return; const 
   /* السجل والمسار والإسناد: مطوي تحت عنوان واحد (يُفتح عند الحاجة) */
   const lg = box.querySelector('[data-rd5="log"]'); if (lg && lg.tagName !== "DETAILS") { const d = document.createElement("details"); d.className = lg.className + " rq445-fold"; d.dataset.rd5 = "log";
     d.innerHTML = `<summary>سجل المعاملة والإسناد</summary>`; [...lg.children].filter(x => x.tagName !== "H3").forEach(x => d.appendChild(x)); lg.replaceWith(d); }
-  box.querySelectorAll(".rq-done [data-rqdone],.rq-done .btn").forEach(x => { if (/^✓?\s*تم عمل اللازم$/.test(x.textContent.trim())) x.textContent = "إبلاغ المنسق: جارٍ العمل على طلبه"; });
   const ed = box.querySelector(".rd5-e"), sv = $(".drawer-f [data-rqsave]");
   if (sv) { sv.textContent = "حفظ التعديلات"; const sync = () => { sv.hidden = !ed?.open; }; sync(); ed?.addEventListener("toggle", sync); } }
 /* الاستبدال: قرار واحد واضح. البيانات مطابقة ← زر واحد «استلام واعتماد الاستبدال» (الاعتماد يبلّغ المنسق بنفسه).

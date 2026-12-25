@@ -168,6 +168,7 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
   document.addEventListener("change", ev => { if (!ev.target.closest || !ev.target.closest('form[data-form="req"]')) return; saveSoon(); if (ev.target.dataset.k) { DR.touched.add(ev.target.dataset.i + ":" + ev.target.dataset.k); setTimeout(marks, 0); } });
   document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("button"); if (!b) return; const D = b.dataset;
     if (D.day !== undefined && b.closest('form[data-form="req"]')) { DR.touched.add(D.i + ":days"); saveSoon(); setTimeout(marks, 0); return; }
+    if (D.kind !== undefined) { DR.tried = false; DR.touched.clear(); }   /* نوع آخر: نموذج جديد بلا أخطاء سابقة */
     if (D.kind !== undefined || b.id === "add" || D.rm !== undefined) { setTimeout(save, 0); return; }
     if (D.phclr !== undefined) { clearDraft(); kind = "جديد"; ref = ""; acts = [{}]; FILES = []; DR.loaded = true; draw(); return; }
     if (D.phcp !== undefined) { const a = PH_.recent(I, TYPES, TIMES)[+D.phcp]; if (!a) return; const c = { ...a, days: a.days.slice() };

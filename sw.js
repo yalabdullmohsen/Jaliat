@@ -2,7 +2,7 @@ const C='jaliyat-v719';
 const ROOT=new URL('./',self.registration.scope);
 const CORE_SDK=new URL('vendor/supabase-js@2.45.4/supabase.js',ROOT).href;
 const NOCACHE=/\/(rest|auth|storage|functions|realtime|graphql)\/v1\/|\/api\/|\.gz$|\/sw\.js$/;
-const FIXED=/^https:\/\/(cdn\.jsdelivr\.net\/npm\/[^/]+@\d|cdnjs\.cloudflare\.com\/ajax\/libs\/[^/]+\/\d|fonts\.gstatic\.com\/)/;
+const FIXED=/^https:\/\/(cdn\.jsdelivr\.net\/npm\/[^/]+@\d|cdnjs\.cloudflare\.com\/ajax\/libs\/[^/]+\/\d)/;
 const isHome=(u)=>u.origin===ROOT.origin&&(u.pathname===ROOT.pathname||u.pathname===new URL('index.html',ROOT).pathname);
 const cacheable=r=>!!r&&(r.ok||r.type==='opaque')&&!/no-store/i.test(r.headers.get('cache-control')||'');
 function forNetwork(url,cache='reload'){
@@ -95,7 +95,7 @@ self.addEventListener('message',e=>{
 });
 self.addEventListener('fetch',e=>{
  const q=e.request,u=new URL(q.url);if(q.method!=='GET'||q.headers.has('authorization')||q.headers.has('apikey')||NOCACHE.test(u.pathname))return;
- if(u.origin!==ROOT.origin&&!FIXED.test(q.url)&&u.hostname!=='fonts.googleapis.com')return;
+ if(u.origin!==ROOT.origin&&!FIXED.test(q.url))return;
  async function currentHit(k){return (await caches.open(C)).match(k);}
  /* الرد يُسلَّم للصفحة فورًا، والحفظ بعده: انتظار الحفظ قبل التسليم يعلّق سفاري بلا خطأ (اختبار WebKit، 23/12/2026) */
  function save(k,r){if(cacheable(r)){const copy=r.clone();try{e.waitUntil(caches.open(C).then(c=>c.put(k,copy)).catch(()=>{}));}catch(_){}}return r;}

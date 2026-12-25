@@ -261,7 +261,7 @@ function vRewards0(){
     <div class="seg" style="flex:none"><button type="button" data-srtab="grid" aria-pressed="${SR.tab === "grid"}">تسجيل الخطب</button><button type="button" data-srtab="sheet" aria-pressed="${SR.tab === "sheet"}">كشف المكافآت</button></div>
     <button class="btn btn-ghost" data-srm="1">‹ السابق</button><h3 class="sr-month">${MONTHS[m]} ${y}</h3><button class="btn btn-ghost" data-srm="-1">التالي ›</button><button class="btn btn-ghost" data-srm="0">الشهر الحالي</button>
     <span class="sr-rate">قيمة الخطبة: <b class="num">${SR.amtHidden ? "محجوبة" : kd(SR_KWD) + " د.ك"}</b></span></div>`;
-  const kpis = `<div class="kpis">${[["خطب الشهر", FR.length + " جمعة"], ["المسجّل", `${done} / ${total}`], ["خطب مستحقة", cnt], ["إجمالي المكافآت", SR.amtHidden ? "محجوب" : kd(sum) + " د.ك"]].map(([a, b], i) => `<div class="kpi"${i === 3 ? ' style="--k:var(--gold)"' : ""}><span>${a}</span><b class="num" style="font-size:26px">${b}</b></div>`).join("")}</div>`;
+  const kpis = `<div class="kpis">${[["خطب الشهر", arCount(FR.length, "جمعة")], ["المسجّل", `${done} / ${total}`], ["خطب مستحقة", cnt], ["إجمالي المكافآت", SR.amtHidden ? "محجوب" : kd(sum) + " د.ك"]].map(([a, b], i) => `<div class="kpi"${i === 3 ? ' style="--k:var(--gold)"' : ""}><span>${a}</span><b class="num" style="font-size:26px">${b}</b></div>`).join("")}</div>`;
   const before = FR.at(-1) < SERM_SINCE;   /* قبل بدء العمل بالنظام: للاطلاع، ولا يُطلب من الموظف شيء */
   const warn = (before ? `<div class="check"><b>التسجيل والمكافآت بالنظام من ${fmt(SERM_SINCE)}</b><span>هذا الشهر للاطلاع فقط، ولا يُطلب تسجيل خطبه.</span></div>` : "")
     + srIssues(y, m).map(x => `<div class="check warn"><b>${esc(x.t)}</b><span>${esc(x.d)}</span></div>`).join("");
@@ -283,6 +283,9 @@ async function srSet(key, who, other, note = ""){
   if (!who) { const r = SR.rows.get(key); if (!r) return; return scClearOne(key,r); }
   const per = who === "other" ? { name:other?.name || "", pid:other?.pid || "" } : srPerson(k, who);
   const row = { fri, kh_id:kh, who, name:per.name, pid:per.pid, amount:who === "none" ? 0 : SR_KWD, note, src:null }; /* تعديل يدوي: لم تعد تعبئة تلقائية */
+  /* عدّلها زميل بعد أن عُرضت هنا: يُعرض ما سجّله ولا يُكتب فوقه */
+  const { data:cur, error:e0 } = await sb.from("sermons").select("*").eq("fri", fri).eq("kh_id", kh).maybeSingle(); if (e0) return writeFail(e0);
+  if (cur && cur.updated_at !== SR.rows.get(key)?.updated_at) { SR.rows.set(key, cur); render(); return toast(`تغيّر تسجيل هذه الخطبة${cur.name ? " إلى «" + cur.name + "»" : ""} قبل حفظك. راجعه ثم أعد الاختيار`); }
   const { data, error } = await sb.from("sermons").upsert(row, { onConflict:"fri,kh_id" }).select().single();
   if (error?.hint === "enjaz_need_reason") return srAskWhy(key, who, other);
   if (error) return writeFail(error);

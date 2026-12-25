@@ -7,7 +7,7 @@
    2) البحث في «كشوف البنوك المعتمدة» إذا لم يجد في الكشف يعرض نتائج سجل الآيبان تحته مباشرة. */
 const IB = { q:"" };
 /* (طلب يوسف 08/12/2026) تعديل الآيبان لفايز ويوسف وعبدالكريم فقط: الصلاحية iban_edit في الخادم (سياسات khatib_bank)، والواجهة تتبعها */
-const canIban = () => (S.perms || []).includes("iban_edit"), IB_ONLY = "تعديل الآيبان لفايز ويوسف وعبدالكريم فقط";
+const canIban = () => (S.perms || []).includes("iban_edit"), IB_ONLY = "تعديل الآيبان لمن لديه صلاحيته، اطلبها من مدير النظام";
 function ibKhMap(){ const M = new Map(); for (const [id, k] of (S.khatibs || new Map())) {
   for (const [who, cidF, nameF, phF] of [["pri", "pid", "pri", "pph"], ["bak", "bid", "bak", "bph"]]) { const cid = String(k[cidF] || "").trim(); if (!/^\d{6,}$/.test(cid)) continue;
     if (!M.has(cid)) M.set(cid, { name:k[nameF] || "", phone:k[phF] || "", roles:[] }); M.get(cid).roles.push({ id, who, mosque:k.mosque || "", comm:k.comm || k.label || "", n:k.n }); } }
@@ -232,5 +232,5 @@ async function khDelGo(){ const F = S.form; if (F?.kind !== "khdel" || !F.o) ret
     else { const z = F.o === "pri" ? { pri:"", pph:"", pid:"" } : { bak:"", bph:"", bid:"" }; await T.put("khatibs", F.id, { ...k, ...z }); }
     closeDrawer(); render(); toast("حُذف ✓"); } catch (e) { writeFail(e); } }
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-khdel],[data-kdo],[data-kdgo]"); if (!t) return; ev.preventDefault(); ev.stopPropagation(); const D = t.dataset;
-  if (D.khdel) return canKhDel() ? khDelAsk(D.khdel) : toast("الحذف لفايز ويوسف وإبراهيم");
+  if (D.khdel) return canKhDel() ? khDelAsk(D.khdel) : toast("الحذف لمن لديه صلاحيته، اطلبها من مدير النظام");
   if (D.kdo) return khDelPick(D.kdo); if (D.kdgo !== undefined) return khDelGo(); }, true);

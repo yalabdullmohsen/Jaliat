@@ -39,7 +39,7 @@ function tolAct(src, base = {}){
   }
   return a;
 }
-const actLine = a => [a.type, a.mosque && mosBy[a.mosque] ? "مسجد " + mosBy[a.mosque].name : a.mosRaw ? "مسجد " + a.mosRaw + " (غير مسجل)" : "", a.gov, a.daily ? "يوميًا" : (a.days || []).map(d => DAYS[d]).join("، "), a.time, a.lect].filter(Boolean).join(" · ");
+const actLine = a => [a.type, a.mosque && mosBy[a.mosque] ? "مسجد " + mosBy[a.mosque].name : a.mosRaw ? /^مسجد\s/.test(a.mosRaw) ? a.mosRaw + " (غير مسجل)" : "مسجد " + a.mosRaw + " (غير مسجل)" : "", a.gov, a.daily ? "يوميًا" : (a.days || []).map(d => DAYS[d]).join("، "), a.time, a.lect].filter(Boolean).join(" · ");
 /* find an existing activity that matches (duplicate / already added) */
 function actMatch(a){
   if (!a.mosque) return null; const sl = slot(a.time);
@@ -119,13 +119,13 @@ async function reqDrawer0(id){
     <div class="g2">${fld("rq-coord", "المنسق / الموقّع", `<input class="f" id="rq-coord" value="${esc(d.coord || "")}" list="rq-cl"><datalist id="rq-cl">${coords.map(c => `<option value="${esc(c.name)}">`).join("")}</datalist>`)}${fld("rq-phone", "الهاتف", `<input class="f num" id="rq-phone" dir="ltr" value="${esc(d.phone || coords.find(c => c.name === d.coord)?.phone || "")}">`)}</div>
     <div class="g2">${fld("rq-date", "تاريخ الطلب", `<input class="f" type="date" id="rq-date" value="${esc(d.date || "")}">`)}${fld("rq-st", "الحالة", sel("rq-st", RQ_ST, r.status))}</div>
     ${fld("rq-subj", "الموضوع", `<input class="f" id="rq-subj" value="${esc(d.subj || "")}">`)}
-    <div class="rq-sec"><b>بعد صدور الموافقة</b><div class="g3">${fld("rq-doc", "رقم الوثيقة", `<input class="f num" id="rq-doc" dir="ltr" placeholder="2609-0000" value="${esc(d.doc || "")}" list="rq-dl"><datalist id="rq-dl">${S.docs.slice(-300).map(x => `<option value="${esc(x.no)}">`).join("")}</datalist>`)}${fld("rq-s", "من", `<input class="f" type="date" id="rq-s" value="${esc(d.start || "")}">`)}${fld("rq-e", "إلى", `<input class="f" type="date" id="rq-e" value="${esc(d.end || "")}">`, "لا تتجاوز 6 أشهر")}</div></div>
+    <div class="rq-sec"><b>بعد صدور الموافقة</b><div class="g3">${fld("rq-doc", "رقم الموافقة", `<input class="f num" id="rq-doc" dir="ltr" placeholder="2609-0000" value="${esc(d.doc || "")}" list="rq-dl"><datalist id="rq-dl">${S.docs.slice(-300).map(x => `<option value="${esc(x.no)}">`).join("")}</datalist>`)}${fld("rq-s", "من", `<input class="f" type="date" id="rq-s" value="${esc(d.start || "")}">`)}${fld("rq-e", "إلى", `<input class="f" type="date" id="rq-e" value="${esc(d.end || "")}">`, "لا تتجاوز 6 أشهر")}</div></div>
     <div class="rq-sec"><div class="rq-sh"><b>الأنشطة المطلوبة</b><button type="button" class="btn btn-ghost" data-rqadd>${icon("i-plus")} نشاط</button></div><div id="rq-acts"></div></div>
     ${d.issues ? `<div class="check warn"><b>نواقص لاحظها Copilot</b><span>${esc(d.issues)}</span></div>` : ""}
     ${fld("rq-notes", "ملاحظات", `<textarea class="f" id="rq-notes" rows="2">${esc(d.notes || "")}</textarea>`)}
     ${d.ai ? `<details class="ocr-src"><summary>${icon("i-spark", 14)} تحليل Copilot</summary><pre>${esc(d.ai)}</pre></details>` : d.text ? `<details class="ocr-src"><summary>النص المقروء</summary><pre>${esc(d.text)}</pre></details>` : ""}
     <div class="rq-tools"><button type="button" class="btn" data-letter="req">${icon("i-doc")} مسودة كتاب وثيقة</button><button type="button" class="btn" data-wa="req">${icon("i-wa")} واتساب للمنسق</button>${S.canWrite ? `<button type="button" class="btn btn-ghost bad-t" data-rqdel>حذف الطلب</button>` : ""}</div>`,
-    `${S.canWrite ? `<button class="btn btn-primary" data-rqsave>حفظ</button>` : ""}${d.kind === "استفسار" || !S.canWrite ? "" : `<button class="btn btn-ok" data-rqapprove>${icon("i-plus")} اعتماد وإضافة الأنشطة للنظام</button>`}<button class="btn btn-ghost" data-close>إغلاق</button>`);
+    `${S.canWrite ? `<button class="btn btn-primary" data-rqsave>حفظ</button>` : ""}${d.kind === "استفسار" || !S.canWrite || (r && !rq5Open(r)) ? "" : `<button class="btn btn-ok" data-rqapprove>${icon("i-plus")} اعتماد وإضافة الأنشطة للنظام</button>`}<button class="btn btn-ghost" data-close>إغلاق</button>`);
   rqActsRender();
   if (S.canWrite && d.kind !== "استفسار" && !(d.kind === "حجز قاعة" && d.src === "portal")) void rqApprovalUi(r);
   if ((r.files || []).length) { const box = $("#rq-files"), scope=reqAccountScope(), F = r.files.filter(p => reqFileOk(r, p)), hid=r.files.length-F.length;
@@ -209,9 +209,10 @@ const actClean = ({ mosRaw, alt, spare, ...x }) => ({ ...x, ...(alt || spare ? {
 async function rqApprove(){
   const r = S.reqs.find(x => x.id === S.form?.id);
   if (!r || r.data?.kind === "استفسار" || !S.canWrite || !(await rqApprovalAllowed(r)) || S.form?.id !== r.id) return;
-  const f = rqRead(); if (!f.comm) return toast("اختر الجالية أولًا");
-  if (!f.doc) return toast("اكتب رقم الوثيقة (الموافقة) أولًا");
-  if (!docBy[f.doc] && !(f.start && f.end)) return toast("الوثيقة غير مسجلة، حدّد تاريخ البداية والنهاية");
+  const f = rqRead(); const miss = (id, m) => { const x = $("#" + id), d = x?.closest("details"); if (d) d.open = true; x?.scrollIntoView({ block:"center" }); x?.focus(); toast(m); };   /* الحقل الناقص قد يكون في قسم مطوي */
+  if (!f.comm) return miss("rq-comm", "اختر الجالية أولًا");
+  if (!f.doc) return miss("rq-doc", "اكتب رقم الموافقة أولًا");
+  if (!docBy[f.doc] && !(f.start && f.end)) return miss("rq-s", "الموافقة غير مسجلة، حدّد تاريخ البداية والنهاية");
   const todo = ntActs(r, S.rqActs).filter(a => !actMatch({ ...a, comm:f.comm })); const bad = todo.filter(a => !a.mosque || !(a.days || []).length);
   if (bad.length) return toast(`أكمل المسجد واليوم لـ ${arCount(bad.length, "نشاط", { acc:1 })} (مراجعة وإضافة)`);
   try {

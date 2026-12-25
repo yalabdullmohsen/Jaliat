@@ -23,7 +23,7 @@ function wsTasks0(){ const me = S.me?.id; if (!me || typeof TK_OPEN === "undefin
 function wsActions0(){ const L = [];
   if (tkMgr()) (S.tasks || []).filter(t => t.waiting === "mgr" && t.status !== "منجزة").forEach(t => L.push({ k:"warn", t:t.title, s:`م-${t.no ?? t.id} · ${pname(t.assignee)} ينتظر ردك`, nx:"ردّ على الموظف ليكمل المهمة", open:`task:${t.id}`, l:"الرد" }));
   if (S.canWrite) { const R = (S.reqs || []).filter(r => !["معتمد", "مرفوض"].includes(r.status));
-    R.filter(r => S.admin && r.status === "بانتظار الموافقة").forEach(r => L.push({ k:"warn", t:r.data?.org || r.data?.subj || "طلب منسق", s:[r.data?.comm, "بانتظار الموافقة"].filter(Boolean).join(" · "), nx:"اعتمد الطلب أو ارفضه", open:`req:${r.id}`, l:"فتح الطلب" }));
+    R.filter(r => S.admin && r.status === "بانتظار الموافقة").forEach(r => L.push({ k:"warn", t:r.data?.org || r.data?.subj || "طلب منسق", s:[r.data?.comm, "بانتظار الموافقة"].filter(Boolean).join(" · "), nx:"سجّل رقم الموافقة عند وصول رد الجهة", open:`req:${r.id}`, l:"فتح الطلب" }));
     R.filter(r => !r.data?.ack && !(S.admin && r.status === "بانتظار الموافقة")).forEach(r => L.push({ k:"gold", t:r.data?.org || r.data?.subj || "طلب منسق", s:[r.data?.comm, r.status].filter(Boolean).join(" · "), nx:r.data?.kind === "استفسار" ? "اكتب الرد وأغلق الاستفسار" : "أكّد استلام الطلب للمنسق برقمه", open:`req:${r.id}`, l:r.data?.kind === "استفسار" ? "الرد" : "فتح الطلب" }));
     const wq = typeof wqPendList === "function" ? wqPendList() : [];
     if (wq.length) L.push({ k:"warn", t:`${arCount(wq.length, "رد")} من وثيقة ${arAgree(wq.length, "ينتظر", "ينتظران", "تنتظر")} إبلاغ المنسق`, s:"موافقة أو اعتذار وصل من وثيقة", nx:"أبلغ المنسق بالرد", open:"watheqa", l:"وثيقة" });

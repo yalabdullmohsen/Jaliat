@@ -91,7 +91,7 @@ async function agtCfg(force){ if (!force && AGT.cfg && Date.now() - AGT.at < 6e4
 async function agtSave(raw){ if (!cpmGM()) return toast("حفظ رابط الوكيل لمدير الإدارة العامة فقط");
   const p = agtParse(raw); if (!p.ok) return toast(p.why);
   const r = await setSave("copilot_agent", { url:p.url, title_id:p.titleId, by:S.me.id, by_name:S.me.name || "", at:new Date().toISOString() });
-  if (r?.error) return toast("تعذّر الحفظ: " + (r.error.message || "غير مصرح"));
+  if (r?.error) return toast(arFail("تعذّر الحفظ", r.error));
   cpmLog({ kind:"حفظ رابط الوكيل" }); AGT.edit = false; await agtCfg(true); toast(p.warn || "حُفظ رابط وكيل إنجاز"); cpmPaint(); }
 async function agtClear(){ if (!cpmGM() || !(await uiConfirm("مسح رابط وكيل إنجاز؟ سيُفتح Copilot Chat العام بدلًا منه."))) return;
   const r = await setSave("copilot_agent", { url:"", by:S.me.id, by_name:S.me.name || "", at:new Date().toISOString() });

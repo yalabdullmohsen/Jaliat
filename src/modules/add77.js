@@ -19,8 +19,9 @@ const permitActSweep = (() => { let busy = false; const failed = new Set();
       const doc = (JSON.stringify(d).match(/\b2[5-9]\d{2}-\d{4}\b/) || [""])[0], rep = d.rep && !["weekly", "once"].includes(d.rep) ? d.rep : "", time = clean(d.prayer || (d.time_mode === "none" ? "" : d.time));
       const body = { n:Math.max(0, ...[...S.acts.values()].map(a => a.n || 0)) + 1, type:typeOf(d.topic), comm:docBy[doc]?.comm || commOf(names), mosque:m?.id || "", gov:m?.gov || mp.gov, days, daily:false, time, lect:names.join(" / "),
         title:/^(درس|دروس|درس ديني|دروس دينية|درس شهري)$/.test(clean(d.topic)) ? typeOf(d.topic) : clean(d.topic), start:d.date || "", end:p.until || "", status:"مجدول", doc, notes:`أُضيف تلقائيًا من التصريح ${p.no}`, ...(rep ? { rep } : {}), ...(d.lang ? { lang:d.lang } : {}) };
-      await T.put("acts", id, body); S.acts.set(id, body); derive(); act = id; }
-    const { error } = await sb.from("permits").update({ act_id:act }).eq("id", p.id); if (error) throw error; p.act_id = act; return true; }
+      const { error } = await sb.from("acts").insert({ id, data:body, dept:jlSec() }); if (error && error.code !== "23505") throw error;   /* معرّف ثابت من التصريح: متصفح آخر سبق إليه */
+      S.acts.set(id, body); derive(); act = id; }
+    const { data, error } = await sb.from("permits").update({ act_id:act }).eq("id", p.id).select("id"); if (error) throw error; if (!data?.length) { failed.add(p.id); return false; } p.act_id = act; return true; }
   return async function(){ if (busy || !S.canWrite || !S.permits || !S.E.length) return; const L = S.permits.filter(p => !p.revoked && !p.act_id && !failed.has(p.id) && (!p.until || p.until >= TODAY)); if (!L.length) return;
     if (!(await jobLease("permit_act", 120))) return;
     busy = true; let n = 0, ferr = null; try { for (const p of [...L].reverse()) { try { if (await linkOne(p)) n++; } catch (e) { failed.add(p.id); ferr = e; logErr("permit_act", e); } } } finally { busy = false; jobDone("permit_act", n, ferr); }

@@ -59,7 +59,7 @@ b,strong{font-weight:600}
 .seg .num{color:var(--muted);font-weight:500}
 
 /* ---------- inputs ---------- */
-.f{background:var(--surface)}
+
 input.f,select.f,textarea.f{border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink);transition:border-color var(--t-fast),box-shadow var(--t-fast)}
 input.f,select.f{min-height:42px}
 
@@ -81,8 +81,7 @@ tbody tr:hover{background:color-mix(in srgb,var(--primary-soft) 45%,transparent)
   .top .finder span,.top .back-btn span{display:none}
   #title{font-size:var(--fs-lg);flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #title .sub{display:none}
-  .wq-tile b,.kpi b{font-size:var(--fs-3xl)}
-  .panel,.card,.check,.wq-tile,.kpi,.pv-list{border-radius:var(--radius-md)}
+  .wq-tile b,.kpi b{font-size:var(--fs-3xl)}.wq-tile,.pv-list{border-radius:var(--radius-md)}
 }
 /* stripe cleanup: every variant, every side */
 .prio-i::before{display:none!important}
@@ -229,7 +228,6 @@ tbody tr:hover{background:color-mix(in srgb,var(--primary-soft) 45%,transparent)
 
 /* ===================== v70: «عاجي ملكي» (approved) — light theme only ===================== */
 
-/* headings in Kufi */
 .side-lt .top h1,.side-lt .panel-h h3,.side-lt .mw-top h2,.side-lt h2.pg,.side-lt .brand b,.side-lt .brand strong,.side-lt .hx h2{font-weight:700;letter-spacing:-.005em}
 .side-lt .panel-h h3{font-size:var(--fs-lg)}
 /* sidebar: white, royal green current page with gold icon */

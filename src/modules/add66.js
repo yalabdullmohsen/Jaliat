@@ -117,7 +117,7 @@ hookOn("permitIssue:guard", () => { const E = pGate(); if (E.length) { if (!wind
 
 /* v96: PDF لبيانات الطلب لإرفاقه بالكتاب الموجه لإدارة المساجد */
 async function rqPdf(id){ const r = S.reqs.find(x => x.id === id); if (!r) return; const d = r.data || {}, acts = d.acts || [];
-  const box = document.createElement("div"); box.dir = "rtl"; box.style.cssText = "position:fixed;left:-9999px;top:0;width:760px;background:#fff;color:#111;font-family:Tajawal,Cairo,Arial,sans-serif;padding:28px;line-height:1.8;font-size:14px";
+  const box = document.createElement("div"); box.dir = "rtl"; box.style.cssText = "position:fixed;left:-9999px;top:0;width:760px;background:#fff;color:#111;font-family:Cairo,Arial,sans-serif;padding:28px;line-height:1.8;font-size:14px";
   const row = (k, v) => v ? `<tr><td style="border:1px solid #999;padding:5px 8px;background:#e8f3ec;width:150px;font-weight:700">${k}</td><td style="border:1px solid #999;padding:5px 8px">${esc(v)}</td></tr>` : "";
   box.innerHTML = `<h2 style="text-align:center;color:#006C35;margin:0 0 4px">بيانات طلب نشاط</h2><div style="text-align:center;margin-bottom:12px">رقم الطلب ${esc(rqNo ? rqNo(r) : "")} · ${esc(fmt(d.date || (r.created_at || "").slice(0, 10)))}</div>
   <table style="width:100%;border-collapse:collapse;margin-bottom:14px">${row("الجهة الطالبة", d.org)}${row("الجالية", d.comm)}${row("المنسق", d.coord)}${row("الهاتف", d.phone)}${row("الموضوع", d.subj)}</table>

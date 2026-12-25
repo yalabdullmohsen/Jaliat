@@ -79,7 +79,7 @@ function rq340Flow(r){
   const s2 = st(2, !!own, "المسؤول عن الطلب", (own ? `<span class="rf-m">${who(own.id)}${own.by && own.by !== own.id ? `، أسنده ${who(own.by)}` : ""}</span>` : `<span class="rf-m">لم يُسند لأحد</span>`)
     + (S.canWrite && !done && (!own || S.admin) ? `<span class="rf-a"><select class="f" data-rf340own aria-label="إسناد الطلب"><option value="">${own ? "تغيير المسؤول…" : "إسناد إلى…"}</option>${people.map(p => `<option value="${esc(p.id)}">${esc(p.name || p.username || "")}${p.id === S.me.id ? " (أنا)" : ""}</option>`).join("")}</select></span>` : ""));
   const s3 = st(3, !!done, "الإنجاز", done ? `<span class="rf-m">${esc(r.status === "مرفوض" ? "اعتُذر عن الطلب" : "تم عمل اللازم")}${d.done?.at ? ` في ${fmt(String(d.done.at).slice(0, 10))}` : ""}${d.done?.by ? ` بواسطة ${who(d.done.by)}` : ""}</span>`
-    : `<span class="rf-m">${k === "حجز قاعة" ? "بعد التنفيذ: «تأكيد الحجز» أو «اعتذار» في بطاقة الحجز" : r.status === "بانتظار الموافقة" ? "تم عمل اللازم، بانتظار الموافقة" : "بعد التنفيذ اضغط «تم عمل اللازم» أسفل التفاصيل"}</span>`);
+    : `<span class="rf-m">${k === "حجز قاعة" ? "بعد التنفيذ: «تأكيد الحجز» أو «اعتذار» في بطاقة الحجز" : r.status === "بانتظار الموافقة" ? "تم عمل اللازم، بانتظار الموافقة" : "بعد التنفيذ استعمل بطاقة «بعد إنجاز ما يلزم للطلب»"}</span>`);
   return `<section class="rf340" aria-label="مسار الطلب"><div class="rf-h"><b>مسار الطلب</b><span class="chip ${RQ_C?.[r.status] || ""}">${esc(r.status || "جديد")}</span></div><ol>${s1}${s2}${s3}</ol></section>`;
 }
 /* مقارنة الفريق المرسل بما في النظام */
@@ -104,7 +104,7 @@ function rq340Team(r){
     <div class="tc-w"><table class="tc-t"><thead><tr><th>الاسم كما كتبه المنسق</th><th>الصفة</th><th>الهاتف</th><th>النتيجة</th></tr></thead><tbody>${
       rows.map(([t, m, c, why]) => `<tr class="tc-${c}"><td>${esc(t.name || "—")}</td><td>${esc(t.role || "")}</td><td><bdi dir="ltr">${esc(t.phone || "—")}</bdi></td><td><span class="tc-b">${esc(why)}</span></td></tr>`).join("")}${
       miss.map(c => `<tr class="tc-miss"><td>${esc(c.name || "")}</td><td>${esc(c.role || "")}</td><td><bdi dir="ltr">${esc(c.phone || "—")}</bdi></td><td><span class="tc-b">في النظام ولم يذكره المنسق</span></td></tr>`).join("")}</tbody></table></div>
-    <p class="tc-n">الطلب لا يغيّر النظام وحده. بعد المراجعة عدّل «المنسقون» ثم اضغط «تم عمل اللازم».</p>
+    <p class="tc-n">الطلب لا يغيّر النظام وحده. بعد المراجعة عدّل «المنسقون» ثم اضغط «تم عمل اللازم وإغلاق الطلب».</p>
     <div class="br-acts"><button type="button" class="btn" data-go="coords">فتح «المنسقون»</button></div></section>`;
 }
 hookOn("reqForm", async id => { const r = S.reqs.find(x => x.id === id); if (!r || S.form?.id !== id) return;

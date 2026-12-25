@@ -7,7 +7,7 @@
    المنطق الصرف بين العلامتين يُختبر في tools/tests/portal-inbox.test.js */
 /*PIN>*/
 const PIN = {
-  KIND: { signup:"طلب حساب", profile:"تحديث بيانات", request:"طلب", renew:"تجديد موافقة", creport:"تقرير شهري", pin:"نسيت الرقم السري", tell:"قرار لم يُبلَّغ صاحبه" },
+  KIND: { signup:"طلب حساب", profile:"تحديث بيانات", request:"طلب", renew:"تجديد موافقة", creport:"تقرير شهري", pin:"نسيت الرمز السري", tell:"قرار لم يُبلَّغ صاحبه" },
   FIELD: { name:"الاسم", phone:"الهاتف", civil:"الرقم المدني", iban:"الآيبان" },
   /* أنواع الطلبات العامة المتعارضة إذا جاءت من الجالية نفسها معًا */
   CLASH: [["تجديد", "إيقاف"], ["تعديل", "إيقاف"], ["جديد", "إيقاف"]],
@@ -95,7 +95,7 @@ if (typeof module !== "undefined") module.exports = PIN;
 S.pin = []; S.pinAt = 0;
 S.pfu = [];
 async function pinLoad(){ const [{ data, error }, F] = await Promise.all([sb.rpc("staff_portal_inbox"), sb.rpc("staff_portal_followup")]);
-  if (error) { S.pin = []; if (!/غير مصرح/.test(error.message || "")) writeFail(error); return; } /* v385: ما رُفع وينتظر الموافقة لا ينتظر الموظف: مكانه «المعاملات المؤكدة» وحدها */
+  S.pinErr = !!error; if (error) { if (!/غير مصرح/.test(error.message || "")) writeFail(error); return; } /* v385: ما رُفع وينتظر الموافقة لا ينتظر الموظف: مكانه «المعاملات المؤكدة» وحدها */
   S.pin = (data || []).filter(x => !(x.k === "request" && x.sum?.status === "بانتظار الموافقة"));
   /* v405: نسيت الرقم وما لم يُبلَّغ صاحبه من مصدر المتابعة، ولا يخرج من العدّاد حتى يُعلَّم */
   if (F.error) logErr("add188:followup", F.error); else { S.pfu = Array.isArray(F.data) ? F.data : []; S.pin = S.pin.filter(x => x.k !== "pin").concat(S.pfu.filter(x => x.stage !== "sent").map(x => ({ ...x, pk:x.aid || x.id }))); } S.pinAt = Date.now(); pinBadge(); }
@@ -127,6 +127,7 @@ function pinBody(){ const v = pinView(), A = PIN.rank(v.open, TODAY), C = A.filt
   if (tab === "rep") return tabs + `<div class="sg-list">${v.rep.map(pinDoneRequest).join("") || `<div class="panel empty">لا طلبات رُدّ عليها وبقي إجراؤها.</div>`}</div>`;
   if (tab === "done") return tabs + `<div class="sg-list">${D.map(x => x.request ? pinDoneRequest(x.request) : pfCard(x)).join("") || `<div class="panel empty">لا إجراءات منجزة في آخر 90 يومًا.</div>`}</div>`;
   const top = tabs + (C.length ? `<div class="sg-list pf-l">${C.map(pfCard).join("")}</div>` : "");
+  if (S.pinErr) return top + `<div class="check warn"><b>تعذّر تحميل الطلبات</b><span>قد لا تكون القائمة كاملة. اضغط «تحديث» أو أعد المحاولة بعد قليل.</span></div>` + (L.length ? `<div class="pv-list pin-list">` + L.map(x => pinRow(x, v)).join("") + `</div>` : "");
   if (!L.length) return C.length ? top : top + `<div class="rk-0"><b>كل الطلبات منجزة ✓</b><span>بارك الله في جهودكم، لا طلب ينتظركم الآن. أي طلب جديد يظهر هنا فورًا.</span></div>`;
   return top + `<div class="pv-list pin-list">` + L.map(x => pinRow(x, v)).join("") + `</div>`; }
 function pinOpenN(){ return pinView().open.length; }

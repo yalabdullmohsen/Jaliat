@@ -711,7 +711,7 @@
 "أُحيل إلى الطلب {0}": "Referred to request {0}",
 "اطّلع عليه القسم": "Seen by the Section",
 "بانتظار اطّلاع القسم": "Awaiting the Section's review",
-"نسيت الرقم السري؟": "Forgot your PIN?",
+"نسيت الرمز السري؟": "Forgot your PIN?",
 "اكتب رقمك المدني ورقم الهاتف المسجّل لدى القسم، ويصل طلبك إلى القسم ليعيّن لك رقمًا سريًا جديدًا.": "Enter your Civil ID and the phone number registered with the Section, and your request will reach the Section to set a new PIN for you.",
 "تم استلام طلبك": "Your request has been received",
 "إن كانت البيانات مطابقة لحساب مسجّل فقد وصل طلبك إلى القسم، ويتواصل معك لتعيين رقم سري جديد": "If the details match a registered account, your request has reached the Section, and they will contact you to set a new PIN",

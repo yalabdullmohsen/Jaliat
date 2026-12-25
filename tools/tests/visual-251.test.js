@@ -47,17 +47,15 @@ test("الرادار: لا مؤشرات تكرر أعداد التبويبات،
 test("CSS: رموز فقط، بلا !important ولا ألوان مباشرة، والأدراج بملء الشاشة على الجوال", () => {
   const c = css.replace(/\/\*[\s\S]*?\*\//g, "");
   assert.doesNotMatch(c, /!\s*important/); assert.doesNotMatch(c, /#[0-9a-fA-F]{3,8}\b|rgba?\(/);
-  assert.match(c, /@media \(max-width:700px\)\{[\s\S]*:root #drawer\{width:100%;max-width:100%;inset:0;border-radius:0;height:100dvh\}/);
+  assert.match(c, /@media \(max-width:700px\)\{[\s\S]*:root #drawer\{width:100%;max-width:100%;inset:0;height:100dvh\}/);
   assert.match(c, /\.drawer-f>\.btn-primary,\.drawer-f>\.btn-done,\.drawer-f>\.btn-ok\{order:-1\}/);
   assert.match(c, /\.drawer-f>\[data-close\]\{order:8;margin-inline-start:auto\}/);
   for (const v of (c.match(/var\(--[a-z0-9-]+/g) || []).map(x => x.slice(4))) if (/^--(color|space|radius|fs|shadow|pal)-/.test(v)) assert.ok(tok.includes(v + ":"), "رمز غير معرف " + v);
 });
 
-test("البوابة: رموزها مطابقة لرموز النظام الداخلي (فاتح وداكن)", () => {
-  const root = portal.match(/:root\{(--g:[^}]*)\}/)[1], dark = portal.match(/\[data-theme="dark"\]\{(--bg:[^}]*)\}/)[1];
-  const v = (s, k) => (s.match(new RegExp(`--${k}:([^;]+)`)) || [])[1];
-  const t = k => (tok.match(new RegExp(`--${k}:\\s*(#[0-9A-Fa-f]{6})`)) || [])[1];
-  assert.equal(v(root, "g"), t("color-primary")); assert.equal(v(root, "gs"), t("color-primary-soft")); assert.equal(v(root, "ink"), t("color-text"));
-  assert.equal(v(root, "bg"), t("color-bg")); assert.equal(v(root, "line"), t("color-border")); assert.equal(v(root, "bad"), t("color-danger"));
-  assert.equal(v(dark, "bg"), "#0C1411"); assert.equal(v(dark, "card"), "#131E19"); assert.equal(v(dark, "line"), "#24352C");
+test("البوابة: لا لوحة ألوان خاصة بها، وتقرأ رموز النظام الداخلي المولّدة منه", () => {
+  const gen = fs.readFileSync(path.join(ROOT, "brand/tokens.css"), "utf8"), v = (s, k) => (s.match(new RegExp(`--${k}:\\s*(#[0-9A-Fa-f]{6})`)) || [])[1];
+  for (const k of ["color-bg", "color-primary", "color-primary-soft", "color-text", "color-border", "color-danger"]) assert.equal(v(gen, k), v(tok, k), k);
+  for (const f of ["portal.html", "verify.html", "sermon.html"]) { const h = fs.readFileSync(path.join(ROOT, f), "utf8");
+    assert.match(h, /href="\.?\/?brand\/tokens\.css/, f); assert.doesNotMatch(h, /:root(\[[^\]]*\])?\{[^}]*--(bg|g|ink|line|card):\s*#/, f + ": لوحة ألوان خاصة"); }
 });

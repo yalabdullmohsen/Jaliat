@@ -1,6 +1,6 @@
 /* ================= v30: replies inside a task، the employee can answer or ask the head for what he needs to finish ================= */
 S.tkr = {};
-async function tkrLoad(id){ const { data } = await sb.from("task_replies").select("*").eq("task_id", id).order("created_at"); S.tkr[id] = data || []; tkrPaint(id); }
+async function tkrLoad(id){ const { data, error } = await sb.from("task_replies").select("*").eq("task_id", id).order("created_at"); if (error) { logErr("tkr", error); const b = $("#tkr-l"); if (b && !S.tkr[id]) b.innerHTML = `<div class="err">تعذّر تحميل الردود، أعد فتح المهمة</div>`; return; } S.tkr[id] = data || []; tkrPaint(id); }
 function tkrHTML(id){ const L = S.tkr[id];
   if (!L) return `<div class="s">جارٍ التحميل…</div>`;
   return L.map(r => `<div class="tkr-m ${r.user_id === S.me.id ? "me" : ""} ${r.kind === "need" ? "need" : ""}"><span class="tkr-w">${r.kind === "need" ? "" + ei("hand") + "يحتاج لإكمال المهمة · " : ""}${esc(pname(r.user_id))} · ${fmtTime(r.created_at)}</span><div>${esc(r.body).replace(/\n/g, "<br>")}</div></div>`).join("") || `<div class="s">لا توجد ردود بعد، اكتب أول رد.</div>`; }

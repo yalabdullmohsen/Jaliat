@@ -96,7 +96,7 @@ function dpBackupsView(){
 /* v259: نسخة قسم فارغة (لا جداول أو كلها بلا صفوف): ملف Excel صالح بورقة «لا بيانات لهذا القسم» بدل تعطل writeFile على مصنف بلا أوراق */
 function dpBkEnsureSheet(X, wb){ if (!wb.SheetNames || !wb.SheetNames.length) X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([["لا بيانات لهذا القسم"]]), "لا بيانات لهذا القسم"); return wb; }
 async function dpBkXlsxLegacy(id){
-  const { data, error } = await sb.from("dept_backups").select("*").eq("id", id).single(); if (error) return toast("تعذّر التنزيل: " + error.message);
+  const { data, error } = await sb.from("dept_backups").select("*").eq("id", id).single(); if (error) return toast(arFail("تعذّر التنزيل", error));
   await loadXLSX(); const wb = XLSX.utils.book_new(); wb.Workbook = { Views:[{ RTL:true }] };
   const NM = { dept_items:"السجلات", notes:"الملاحظات", feature_requests:"طلبات الإضافة" };
   const flat = r => { const o = {}; for (const [k, v] of Object.entries({ ...r, ...(r.data && typeof r.data === "object" ? r.data : {}) })) if (k !== "data") o[k] = v && typeof v === "object" ? JSON.stringify(v) : v; return o; };
@@ -110,6 +110,6 @@ document.addEventListener("click", async ev => {
   const t = ev.target.closest("[data-dpxprint],[data-dpbknow],[data-dpbkx]"); if (!t) return;
   if (t.dataset.dpxprint !== undefined) return window.print();
   if (t.dataset.dpbkx) return dpBkXlsx(t.dataset.dpbkx);
-  if (t.dataset.dpbknow !== undefined) { t.disabled = true; const { error } = await sb.rpc("take_dept_backup", { p_dept:dpMe() }); t.disabled = false; if (error) return toast("تعذّرت النسخة: " + error.message); toast("أُخذت نسخة احتياطية"); dpBkLoad(); }
+  if (t.dataset.dpbknow !== undefined) { t.disabled = true; const { error } = await sb.rpc("take_dept_backup", { p_dept:dpMe() }); t.disabled = false; if (error) return toast(arFail("تعذّرت النسخة", error)); toast("أُخذت نسخة احتياطية"); dpBkLoad(); }
 });
 document.addEventListener("change", ev => { if (ev.target.id === "dpx-m") { DPX.rep = ev.target.value; render(); } });

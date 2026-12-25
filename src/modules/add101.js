@@ -31,6 +31,10 @@ function ksFormBase(fri, id){ if (!KS.ok) return toast("الاستبدال يح�
     `<button class="btn btn-primary" data-ksgo>استبدال بالاسم المكتوب</button><button class="btn" data-ksnone>بلا بديل الآن</button><button class="btn btn-ghost" data-close>إلغاء</button>`);
   S.form.cands = C; }
 async function ksSave(sub, phone, cid){ const f = S.form; if (f?.kind !== "kswap") return; const k = S.khatibs.get(f.id), reason = $(".ks-r .on")?.dataset.ksr || "اعتذار";
+  /* استبدال سجّله زميل أو اعتُمد من طلب المنسق بعد فتح النافذة: لا يُكتب فوقه إلا بتأكيد */
+  const { data:now, error:e0 } = await sb.from("khatib_swaps").select("sub_name,req_id").eq("fri", f.fri).eq("kh_id", f.id).maybeSingle(); if (e0) return writeFail(e0); if (S.form !== f) return;
+  const seen = KS.swaps.get(f.fri + "|" + f.id);
+  if (now && now.sub_name && now.sub_name !== (sub || "") && (now.req_id || now.sub_name !== (seen?.sub_name || "")) && !(await uiConfirm(now.req_id ? `اعتُمد ${now.sub_name} بطلب المنسق. الاستبدال الجديد يحل محله.` : `سجّل زميلك ${now.sub_name} لهذه الجمعة. الاستبدال الجديد يحل محله.`, { title:"يوجد بديل مسجّل", ok:"استبداله", danger:true }))) return;
   const row = { fri:f.fri, kh_id:f.id, orig_name:k.pri || "", sub_name:sub || "", sub_phone:phone || "", reason, sub_cid:/^\d{12}$/.test(cid || "") ? cid : null, req_id:null, note:"" };   /* v384: لا يبقى رقم بديل سابق على سطر تغيّر بديله */
   const { data, error } = await sb.from("khatib_swaps").upsert(row, { onConflict:"fri,kh_id" }).select().single(); if (error) return writeFail(error);
   KS.swaps.set(f.fri + "|" + f.id, data || row); srInvalidateSubstitutes(); closeDrawer(); render(); if (sub) ksAfter(f.fri, f.id, sub, phone, reason); else toast("سُجّل الاعتذار، والجمعة في التنبيه العاجل حتى يُكلَّف بديل"); }

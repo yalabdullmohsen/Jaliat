@@ -4,7 +4,7 @@ S.seen = null;
 const nfFresh = f => !f[5] || f[5] >= addDays(TODAY, -21);
 const nfVisible = () => NEWF.filter(f => nfFresh(f) && (!f[4] || S.admin) && (f[1].startsWith("nav:") ? $(`#nav [data-nav="${f[1].slice(4)}"]`) : true));
 const nfUnseen = () => S.seen ? nfVisible().filter(f => !S.seen.has(f[0])) : [];
-async function loadSeen(){ const { data } = await sb.from("seen_features").select("keys").maybeSingle(); S.seen = new Set(data?.keys || []); nfPaint(); if (S.view === "home" && $("#drawer").hidden) render(); }
+async function loadSeen(){ const { data, error } = await sb.from("seen_features").select("keys").maybeSingle(); if (error) return logErr("seen", error); S.seen = new Set(data?.keys || []); nfPaint(); if (S.view === "home" && $("#drawer").hidden) render(); }
 let nfT = null;
 function markSeen(keys){ if (!S.seen) return; keys.forEach(k => S.seen.add(k)); nfPaint(); clearTimeout(nfT);
   nfT = setTimeout(() => sb.from("seen_features").upsert({ user_id:S.me.id, keys:[...S.seen], updated_at:new Date().toISOString() }).then(() => {}), 300); }

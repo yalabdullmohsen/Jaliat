@@ -14,6 +14,7 @@ test("بالغلاف، بلا شبكة ولا <style> حرفي ولا حذف ع�
 });
 
 test("الطبقة المشتركة بالرموز فقط: بلا ألوان مباشرة، وتركيز ظاهر، وألوان .check الدلالية", () => {
+  const css = rd("src/modules/components.css");
   assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ""), /#[0-9a-f]{3,8}\b|rgba?\(/i);
   assert.match(css, /:focus-visible\{outline:2px solid var\(--color-focus\)/);
   for (const k of ["ok", "warn", "bad"]) assert.match(css, new RegExp(`\\.check\\.${k}\\{--chk:`));

@@ -297,7 +297,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <button class="menu-btn" id="menu" aria-label="القائمة"><svg width="20" height="20"><use href="#i-menu"/></svg></button>
       <h2 id="title"></h2>
       <span class="ro" id="ro" hidden>عرض فقط</span>
-      <button class="btn btn-primary" id="add-act" hidden><svg width="18" height="18"><use href="#i-plus"/></svg><span>إضافة نشاط</span></button>
+      <button class="btn btn-primary" id="add-act" aria-label="إضافة نشاط" hidden><svg width="18" height="18"><use href="#i-plus"/></svg><span>إضافة نشاط</span></button>
     </header>
     <section class="view" id="view"><div class="loading">جارٍ تحميل بيانات القسم…</div></section>
   </div>
@@ -613,7 +613,7 @@ function issues(e){
   for (const c of e.cf) out.push({lv:"bad", t: (c.k === "lect" ? "المحاضر نفسه في نشاط آخر بالوقت نفسه" : "نشاط آخر في المسجد نفسه بالوقت نفسه") + ` (رقم ${c.o.n})`});
   if (!e.sl && e.time !== undefined) out.push({lv:"warn", t:"الوقت غير محدد بدقة"});
   if (!e.lect) out.push({lv:"warn", t:"المحاضر غير مذكور"});
-  if (e.doc && !e.doc_) out.push({lv:"warn", t:"الوثيقة غير مسجلة"});
+  if (e.doc && !e.doc_) out.push({lv:"warn", t:"الموافقة غير مسجلة"});
   if ((e.notes||"").includes("⚠")) out.push({lv:"warn", t:"تنبيه في الملاحظات"}); // emoji-ok: بيانات/نص رسالة لا عرض
   for (const c of e.cf) { const r = monthWeek(e.rep) || monthWeek(c.o.rep); const lab = r && PREP.find(x => x[0] === r)?.[1]; if (lab) { const i = out.find(z => z.t.endsWith(`(رقم ${c.o.n})`)); if (i) i.t += `، في «${lab}» فقط`; } }
   for (const o of S.E || []) if (sameLectElsewhere(e, o)) out.push({ lv:"warn", t:`المحاضر نفسه في ${o.mosName || "مسجد آخر"} بالوقت نفسه (رقم ${o.n})، ليس تعارضًا إن كان عنده بديل` });
@@ -726,8 +726,8 @@ function vDocs(){ return hookPipe("vDocs", vDocs0); }
 function vDocs0(){
   const st = d => !d.end ? ["—",""] : d.end < TODAY ? ["منتهية","bad"] : d.start > TODAY ? ["لم تبدأ","gold"] : diffDays(TODAY, d.end) <= WARN_DAYS ? ["تنتهي قريبًا","warn"] : ["سارية","ok"];
   const rows = [...S.docs].sort((a,b) => (a.end||"") < (b.end||"") ? -1 : 1);
-  return `<div class="toolbar">${S.canWrite ? `<button class="btn btn-primary" data-new="doc"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة وثيقة</button>` : ""}<span class="count">${arCount(rows.length, "وثيقة")}</span></div>
-  <div class="panel"><div class="table-wrap"><table><thead><tr><th>رقم الوثيقة</th><th>الموضوع</th><th>من</th><th>إلى</th><th>المتبقي</th><th>الحالة</th><th>الأنشطة</th></tr></thead><tbody>
+  return `<div class="toolbar">${S.canWrite ? `<button class="btn btn-primary" data-new="doc"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة موافقة</button>` : ""}<span class="count">${arCount(rows.length, "موافقة")}</span></div>
+  <div class="panel"><div class="table-wrap"><table><thead><tr><th>رقم الموافقة</th><th>الموضوع</th><th>من</th><th>إلى</th><th>المتبقي</th><th>الحالة</th><th>الأنشطة</th></tr></thead><tbody>
   ${rows.map(d => { const [s,c] = st(d); return `<tr data-open="doc:${esc(d.no)}"><td class="num">${esc(d.no)}</td><td>${esc(d.subj)}<span class="s">${esc(d.notes||"")}</span></td><td class="num">${fmt(d.start)}</td><td class="num">${fmt(d.end)}</td>
     <td class="num">${d.end && d.end >= TODAY ? arCount(diffDays(TODAY, d.end), "يوم") : ""}</td><td><span class="chip ${c}">${s}</span></td><td class="num">${docActs(d.no).length||""}</td></tr>`; }).join("")}</tbody></table></div></div>`;
 }
@@ -784,7 +784,7 @@ function actForm0(id){
   const gov = a.gov || mos?.gov || "";
   const e = id ? S.byId.get(id) : null;
   openDrawer(id ? `نشاط رقم ${a.n}` : "إضافة نشاط", `
-    ${fld("f-doc", "رقم الوثيقة", inp("f-doc", a.doc, ' list="dl-docs" placeholder="مثال: 2609-4783" autocomplete="off"'), " ")}
+    ${fld("f-doc", "رقم الموافقة", inp("f-doc", a.doc, ' list="dl-docs" placeholder="مثال: 2609-4783" autocomplete="off"'), " ")}
     <div class="fld"><span class="lbl">نوع النشاط</span><div class="seg" id="f-type">${TYPES.map(t => `<button type="button" data-type="${t}" aria-pressed="${t === S.form.type}"${dis()}>${t}</button>`).join("")}</div></div>
     ${fld("f-comm", "الجالية", `<select class="f" id="f-comm"${dis()}>${opts(commNames, a.comm, "اختر الجالية")}</select>`)}
     <div class="two">${fld("f-gov", "المحافظة", `<select class="f" id="f-gov"${dis()}>${opts(GOVS, gov, "اختر المحافظة")}</select>`)}
@@ -795,8 +795,8 @@ function actForm0(id){
       ${fld("f-time2", "اكتب الوقت", inp("f-time2", timeKnown ? "" : a.time, ' placeholder="مثال: من 7:00 إلى 8:00 م"'))}</div>
     ${fld("f-lect", "المحاضر", inp("f-lect", a.lect, ' list="dl-lects" autocomplete="off" placeholder="أكثر من محاضر؟ افصل بينهم بـ /"'))}
     ${fld("f-title", "العنوان أو الموضوع", inp("f-title", a.title, ' placeholder="اختياري"'))}
-    <div class="two">${fld("f-start", "من تاريخ", `<input type="date" class="f" id="f-start" value="${esc(a.start||"")}"${dis()}>`, "فارغ = من الوثيقة")}
-      ${fld("f-end", "إلى تاريخ", `<input type="date" class="f" id="f-end" value="${esc(a.end||"")}"${dis()}>`, "فارغ = من الوثيقة")}</div>
+    <div class="two">${fld("f-start", "من تاريخ", `<input type="date" class="f" id="f-start" value="${esc(a.start||"")}"${dis()}>`, "فارغ = من الموافقة")}
+      ${fld("f-end", "إلى تاريخ", `<input type="date" class="f" id="f-end" value="${esc(a.end||"")}"${dis()}>`, "فارغ = من الموافقة")}</div>
     ${fld("f-status", "الحالة", `<select class="f" id="f-status"${dis()}>${opts(STATUS_IN, a.status || "مجدول")}</select>`)}
     ${fld("f-notes", "ملاحظات", `<textarea class="f" id="f-notes" rows="3"${dis()}>${esc(a.notes||"")}</textarea>`)}
     <div id="f-check"></div>
@@ -813,9 +813,9 @@ function mosOpts(gov, sel){
 }
 function docHint(){
   const h = $("#f-doc-h"); if (!h) return; const no = $("#f-doc").value.trim(); const d = docBy[no];
-  h.innerHTML = !no ? "اختر الرقم لتُؤخذ تواريخ السريان تلقائيًا" : d ? `<span class="chip ok">مسجلة</span> ${esc(d.subj)} · ${fmt(d.start)} ← ${fmt(d.end)}` : `<span class="chip warn">غير مسجلة</span> اكتب التاريخين أدناه وستُضاف للوثائق عند الحفظ`;
+  h.innerHTML = !no ? "اختر الرقم لتُؤخذ تواريخ السريان تلقائيًا" : d ? `<span class="chip ok">مسجلة</span> ${esc(d.subj)} · ${fmt(d.start)} ← ${fmt(d.end)}` : `<span class="chip warn">غير مسجلة</span> اكتب التاريخين أدناه وستُضاف للموافقات عند الحفظ`;
   ["f-start","f-end"].forEach(k => { const el = $("#" + k); if (el) el.title = d ? fmt(k === "f-start" ? d.start : d.end) : ""; });
-  const hs = $("#f-start-h"), he = $("#f-end-h"); if (hs) hs.textContent = d ? "فارغ = " + fmt(d.start) : "فارغ = من الوثيقة"; if (he) he.textContent = d ? "فارغ = " + fmt(d.end) : "فارغ = من الوثيقة";
+  const hs = $("#f-start-h"), he = $("#f-end-h"); if (hs) hs.textContent = d ? "فارغ = " + fmt(d.start) : "فارغ = من الموافقة"; if (he) he.textContent = d ? "فارغ = " + fmt(d.end) : "فارغ = من الموافقة";
 }
 function readAct0(){
   const F = S.form; const t = $("#f-time").value;
@@ -854,6 +854,8 @@ async function saveAct0(){
     closeDrawer(); toast(F.id ? "حُفظ التعديل" : `أُضيف النشاط رقم ${n}`);
   } catch (err) { writeFail(err); }
 }
+/* نص الخادم يظهر إن كان عربيًا مفهومًا، وإلا عبارة عامة: لا إنجليزية ولا رموز للموظف */
+const arFail = (what, e) => { const m = String(e?.message || ""); return /[\u0600-\u06FF]/.test(m) && m.length < 160 ? `${what}: ${m}` : `${what}، حاول مرة أخرى`; };
 function writeFail0(err){
   console.error(err);
   if (err?.code === "ENJ409") return saveConflict(err);
@@ -891,7 +893,7 @@ function listForm(kind, key){ const up = kind === "co" && !S.admin && canCC(); i
 function listForm0(kind, key){
   const conf = {
     mos: {title:"مسجد", ref:"mosques", find:L => L.findIndex(m => m.id === key), fields:[["name","اسم المسجد (بدون كلمة مسجد)"],["area","المنطقة"],["gov","المحافظة",GOVS]]},
-    doc: {title:"وثيقة", ref:"docs", find:L => L.findIndex(d => d.no === key), fields:[["no","رقم الوثيقة"],["subj","الموضوع"],["comm","الجالية",commNames],["date","تاريخ الكتاب","date"],["start","بداية السريان","date"],["end","نهاية السريان","date"],["notes","ملاحظات"]]},
+    doc: {title:"موافقة", ref:"docs", find:L => L.findIndex(d => d.no === key), fields:[["no","رقم الموافقة"],["subj","الموضوع"],["comm","الجالية",commNames],["date","تاريخ الكتاب","date"],["start","بداية السريان","date"],["end","نهاية السريان","date"],["notes","ملاحظات"]]},
     co:  {admin:true, title:"منسق", ref:"coords", find:() => key === undefined ? -1 : +key, fields:[["name","الاسم"],["role","الصفة",["منسق","نائب منسق"]],["comm","الجالية",commNames],["lang","اللغة"],["phone","الهاتف"],["email","البريد الإلكتروني"],["status","الحالة",["نشط","موقوف","سابق"]]]},
   }[kind];
   if (!conf) return logErr("listForm", new Error("نوع غير معروف: " + kind));

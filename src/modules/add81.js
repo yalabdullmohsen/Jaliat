@@ -148,7 +148,7 @@ async function dpSave(f){
   const row = { kind:fd.kind, title, status:fd.status, data, updated_at:at };
   const b = f.querySelector("[type=submit]"); if (b) b.disabled = true;
   const r = old ? await sb.from("dept_items").update(row).eq("id", id).select().single() : await sb.from("dept_items").insert({ ...row, dept:f.dataset.dept }).select().single();
-  if (r.error) { if (b) b.disabled = false; return toast("تعذّر الحفظ: " + r.error.message); }
+  if (r.error) { if (b) b.disabled = false; return toast(arFail("تعذّر الحفظ", r.error)); }
   DP.items = [r.data, ...DP.items.filter(x => x.id !== r.data.id)];
   $("#dp-dlg").close(); toast("حُفظ السجل ✓");
 }
@@ -165,7 +165,7 @@ async function dpFreqSave(f){
   const fd = Object.fromEntries(new FormData(f)); const title = String(fd.title || "").trim(); if (!title) return toast("اكتب ما تحتاجه");
   const dept = DP.cur || dpMe();
   const { data, error } = await sb.from("feature_requests").insert({ title, details:String(fd.details || "").trim(), dept }).select().single();
-  if (error) return toast("تعذّر الإرسال: " + error.message);
+  if (error) return toast(arFail("تعذّر الإرسال", error));
   DP.freq = [data, ...DP.freq.filter(x => x.id !== data.id)]; $("#dp-dlg").close(); toast("وصل طلبك لمدير النظام ✓");
 }
 function vFreq(){
@@ -193,10 +193,10 @@ document.addEventListener("click", async ev => {
   if (ds.dpopen) return dpForm(DP.items.find(x => x.id === ds.dpopen));
   if (ds.dpfreq !== undefined) return dpFreqForm();
   if (ds.dpclose !== undefined) return $("#dp-dlg")?.close();
-  if (ds.dpdel) { if (!(await uiConfirm("لا يمكن التراجع عن الحذف.", { title:"حذف هذا السجل نهائيًا؟", ok:"حذف", danger:true }))) return; const { error } = await sb.from("dept_items").delete().eq("id", ds.dpdel); if (error) return toast("تعذّر الحذف: " + error.message); DP.items = DP.items.filter(x => x.id !== ds.dpdel); $("#dp-dlg").close(); return toast("حُذف"); }
+  if (ds.dpdel) { if (!(await uiConfirm("لا يمكن التراجع عن الحذف.", { title:"حذف هذا السجل نهائيًا؟", ok:"حذف", danger:true }))) return; const { error } = await sb.from("dept_items").delete().eq("id", ds.dpdel); if (error) return toast(arFail("تعذّر الحذف", error)); DP.items = DP.items.filter(x => x.id !== ds.dpdel); $("#dp-dlg").close(); return toast("حُذف"); }
   if (ds.dpfq) { const [id, st] = ds.dpfq.split("|"); const reply = $("#dp-rp-" + id)?.value.trim() || null;
     const { data, error } = await sb.from("feature_requests").update({ status:st, reply, decided_at:new Date().toISOString() }).eq("id", id).select().single();
-    if (error) return toast("تعذّر الحفظ: " + error.message); DP.freq = DP.freq.map(x => x.id === data.id ? data : x); dpNavBadge(); render(); return toast("حُفظ ✓"); }
+    if (error) return toast(arFail("تعذّر الحفظ", error)); DP.freq = DP.freq.map(x => x.id === data.id ? data : x); dpNavBadge(); render(); return toast("حُفظ ✓"); }
 });
 document.addEventListener("submit", ev => {
   if (ev.target.id === "dp-f") { ev.preventDefault(); dpSave(ev.target); }
@@ -207,7 +207,7 @@ document.addEventListener("change", async ev => {
   if (ev.target.id === "dp-st") { DP.st = ev.target.value; return render(); }
   const u = ev.target.dataset?.dpuser; if (!u) return;
   const { error } = await sb.rpc("set_user_dept", { p_uid:u, p_dept:ev.target.value });
-  if (error) return toast("تعذّر التغيير: " + error.message);
+  if (error) return toast(arFail("تعذّر التغيير", error));
   const p = S.profiles.find(x => x.id === u); if (p) p.dept = ev.target.value; toast("نُقل الموظف إلى " + dpName(ev.target.value));
 });
 

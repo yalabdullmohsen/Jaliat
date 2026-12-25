@@ -27,7 +27,7 @@ S.portal = [];
 async function loadPortal(){ const { data } = await sb.from("coord_links").select("*"); S.portal = data || S.portal || []; }
 const portalURL = comm => { const l = S.portal.find(x => x.comm === comm && x.active); return l ? `${location.origin}${location.pathname.replace(/[^/]*$/, "")}portal.html${jlPortalQ()}` : ""; };
 
-const portalMsg = (c, co) => waMsg({ t:"بوابة إنجاز", who:co ? waTo(co.name) : `منسق الجالية ${commBase(c)}`, s:"صارت طلبات الجالية تُقدَّم وتُتابع من بوابة إنجاز.", d:[["تقدّمون منها", "الدروس الجديدة والتجديد والتعديل والإيقاف"], ["أول مرة", "اختاروا «طلب حساب جديد»، وبعد اعتماده تدخلون بالرقم المدني والرمز السري"], ["للاستفسار", "97512995"]], l:["رابط البوابة", portalURL(c)], end:WA_W });
+const portalMsg = (c, co) => waMsg({ t:"بوابة إنجاز", who:co ? waTo(co.name) : `منسق الجالية ${commBase(c)}`, s:"صارت طلبات الجالية تُقدَّم وتُتابع من بوابة إنجاز.", d:[["تقدّمون منها", "الدروس الجديدة والتجديد والتعديل والإيقاف"], ["أول مرة", "اختاروا «منسق جالية» تحت «ليس لديك حساب؟»، وبعد اعتماده تدخلون بالرقم المدني والرمز السري"], ["للاستفسار", "97512995"]], l:["رابط البوابة", portalURL(c)], end:WA_W });
 // renewal reminders now carry the portal link so the coordinator can renew in one tap
 
 /* ---------- wiring ---------- */

@@ -45,7 +45,7 @@ function readAct(){ const v = readAct0(); if (v && isMulti(v.comm)) v.lang = $("
 function slot(t){ const m = /من\s*(\d{1,2}):(\d{2})\s*([صم])\s*إلى\s*(\d{1,2}):(\d{2})\s*([صم])/.exec(t || ""); if (m) { const f = (h, mi, ap) => ((+h % 12) + (ap === "م" ? 12 : 0)) * 60 + +mi; const a = f(m[1], m[2], m[3]), b = f(m[4], m[5], m[6]); if (b > a) return [a, b]; } return slot0(t); }
 /* نشاط جديد حُفظ (أُغلقت نافذته): تُمحى مسودته */
 async function saveActRow(){ const wasNew = !S.form?.id; await saveAct0(); if (wasNew && !S.form) LS.del("draft"); }
-async function saveAct(){ if (S.form?.type !== NADWA) return saveActRow();
+async function saveAct(){ if (S.form?.type !== NADWA) { const was = S.form?.id ? S.acts.get(S.form.id) : null; await saveActRow(); if (!S.form && bkStill(was)) toast(BK_STILL); return; }
   const v = readAct(), hall = hallOfMos(v.mosque);
   if (!v.comm) return toast("اختر الجالية");
   if (!hall) return toast("اختر القاعة");
@@ -64,8 +64,12 @@ async function saveAct(){ if (S.form?.type !== NADWA) return saveActRow();
 const _tput205 = T.put;
 T.put = function(tbl, id, body){ if (tbl === "acts" && S.form?.kind === "act" && S.form.type === NADWA && S.form.bk) body = { ...body, bk:S.form.bk }; return _tput205.call(this, tbl, id, body); };
 document.addEventListener("click", ev => { if (ev.target.closest("#f-type [data-type]")) setTimeout(ndToggle, 0); });
-/* حذف الندوة يلغي حجز قاعتها */
+/* حذف الندوة يلغي حجز قاعتها: يُحذف النشاط أولًا، فإن مُنع الحذف بقي الحجز، وإن تعذّر الإلغاء قيل للموظف */
 async function doDelete(){ const F = S.form, a = F?.kind === "act" && F.id ? S.acts.get(F.id) : null;
-  if (a?.bk) { const { error } = await sb.from("bookings").update({ status:"ملغى", updated_at:new Date().toISOString() }).eq("id", a.bk); if (!error) { const o = S.bks.find(b => b.id === a.bk); if (o) o.status = "ملغى"; } }
-  return doDelete0(); }
+  await doDelete0(); if (!a?.bk || S.form === F) return;
+  const { data, error } = await sb.from("bookings").update({ status:"ملغى", updated_at:new Date().toISOString() }).eq("id", a.bk).select("id");
+  if (error || !data?.length) { logErr("bk:cancel", error || "0"); return toast(BK_STILL); } const o = S.bks.find(b => b.id === a.bk); if (o) o.status = "ملغى"; }
+/* النشاط لم يعد ندوة قائمة وحجز قاعته ما زال مؤكدًا: يُنبَّه الموظف ولا يُلغى الحجز وحده */
+const BK_STILL = "حجز القاعة ما زال قائمًا، ألغه من «حجز القاعات» إن لم تعد تحتاجه";
+const bkStill = a => !!a?.bk && S.bks.some(b => b.id === a.bk && !BK_OFF.includes(b.status));
 { const st = document.createElement("style"); st.textContent = `.dot.gold{background:var(--gold)}.tb.gold,.pill.gold{background:var(--gold-soft,#f6eedb);color:var(--gold)}`; document.head.appendChild(st); }

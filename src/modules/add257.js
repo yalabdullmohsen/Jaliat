@@ -110,7 +110,7 @@ function pkgProbe(){
 async function dpBkXlsx(id){
   const r = await sb.rpc("dept_backup_get", { p_id:+id });
   if (pkgMissing(r.error)) return dpBkXlsxLegacy(id);
-  if (r.error) return toast(r.error.code === "42501" ? "تنزيل محتوى نسخ القسم لمدير القسم فقط" : "تعذّر التنزيل: " + r.error.message);
+  if (r.error) return toast(r.error.code === "42501" ? "تنزيل محتوى نسخ القسم لمدير القسم فقط" : arFail("تعذّر التنزيل", r.error));
   const data = r.data;
   await loadXLSX(); const wb = XLSX.utils.book_new(); wb.Workbook = { Views:[{ RTL:true }] };
   const NM = { dept_items:"السجلات", notes:"الملاحظات", feature_requests:"طلبات الإضافة", audit:"سجل التعديلات" };
@@ -143,7 +143,7 @@ function pkgDeptPrompt(){
 async function jlSwitch(code){
   if (!needsDeptChoice()) return jlSwitchBase(code);
   const { error } = await sb.rpc("set_view_dept", { p:code });
-  if (error) return toast("تعذّر التبديل: " + error.message); secMoved(code);
+  if (error) return toast(arFail("تعذّر التبديل", error)); secMoved(code);
   toast("جارٍ فتح قسم " + JL_NAMES[code] + "…"); location.hash = ""; location.reload();
 };
 function pkgDeptBanner(){

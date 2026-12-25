@@ -36,7 +36,7 @@ hookOn("reqForm", async id => { if (S.form?.id === id) await sb353Show(id); }, "
 async function sb353Ok(r, t){ if (!(await rqApprovalAllowed(r)) || !t.isConnected || S.form?.id !== r.id) return; const kh = $("#sb353-kh"), c = $("#sb353-cid"), cid = (c?.value || "").replace(/\s/g, "");
   if (kh && !kh.value) return toast("اختر المسجد من كشف الخطباء"); if (c && !/^\d{12}$/.test(cid)) return toast("اكتب الرقم المدني للبديل (12 رقمًا)");
   t.disabled = true; const { data, error } = await sb.rpc("subst_approve", { p_req:r.id, p_kh:kh?.value || null, p_cid:cid || null });
-  if (error) { t.disabled = false; return toast(/[\u0600-\u06FF]/.test(error.message || "") ? error.message : "تعذّر اعتماد الاستبدال، حاول مرة أخرى"); }
+  if (error) { t.disabled = false; return toast(arFail("تعذّر اعتماد الاستبدال", error)); }
   Object.assign(r, data || { status:"معتمد" }); srInvalidateSubstitutes();
   closeDrawer(); render(); toast("✓ اعتُمد الاستبدال وأُبلغ المنسق. يظهر البديل كمقترح في المكافآت");
   Promise.all([ksLoad(), srLoad()]).then(() => { if ($("#drawer").hidden) render(); }, e => logErr("add353:reload", e)); }

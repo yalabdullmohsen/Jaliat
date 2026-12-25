@@ -162,7 +162,6 @@ s = s.replace('</style>\n\n</head>', '.nav .sep{font-weight:700;padding:14px 12p
 # --- v22 speed: no Excel library on start, early connections, fewer font files ---
 s = s.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>', '')
 assert 'xlsx.full.min.js" defer' not in s
-s = s.replace('<link rel="preconnect" href="https://fonts.googleapis.com">', '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://nybuospfwbbtejvjivhd.supabase.co" crossorigin>', 1)
 s = s.replace('family=Readex+Pro:wght@400;500;600;700', 'family=Readex+Pro:wght@500;600')
 s = s.replace('if (!window.XLSX)', 'if (!window.XLSX && (loadXLSX(), 1))')
 s = re.sub(r'مكتبة إكسل لم تُحمّل( بعد)?', 'جارٍ تجهيز إكسل — اضغط مرة أخرى بعد ثانيتين', s)

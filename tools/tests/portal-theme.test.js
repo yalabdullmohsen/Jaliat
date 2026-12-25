@@ -9,7 +9,7 @@ const head = html.slice(0, html.indexOf("</head>"));
 const code = head.match(/<script>(\/\* JL-THEME[\s\S]*?)<\/script>/)[1];
 
 function run(stored, dark) {
-  const attrs = {}, meta = { content: "#FFFFFF", setAttribute(k, v) { this[k] = v; } }, store = { ...(stored ? { "pc-theme": stored } : {}) }, L = [];
+  const attrs = {}, meta = { content: "#F8F6F0", setAttribute(k, v) { this[k] = v; } }, store = { ...(stored ? { "pc-theme": stored } : {}) }, L = [];
   const mq = { matches: !!dark, addEventListener: (_, f) => L.push(f) };
   const w = { matchMedia: () => mq };
   const ctx = { window: w, matchMedia: w.matchMedia, localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } },
@@ -20,20 +20,20 @@ function run(stored, dark) {
 }
 
 test("الافتراضي نهاري ولو كان الجهاز ليليًا، ولون الشريط فاتح", () => {
-  const r = run(null, true); assert.equal(r.attrs["data-theme"], "light"); assert.equal(r.cs(), "light"); assert.equal(r.meta.content, "#FFFFFF"); assert.equal(r.P.get(), "light");
+  const r = run(null, true); assert.equal(r.attrs["data-theme"], "light"); assert.equal(r.cs(), "light"); assert.equal(r.meta.content, "#F8F6F0"); assert.equal(r.P.get(), "light");
   assert.equal(run("قيمة غريبة", true).attrs["data-theme"], "light");
 });
 
 test("الحفظ: «ليلي» يُحفظ على الجهاز ويُطبَّق فورًا وفي الفتح التالي، و«نهاري» يمسح المفتاح", () => {
   const r = run(null, false); r.P.set("dark");
-  assert.equal(r.store["pc-theme"], "dark"); assert.equal(r.attrs["data-theme"], "dark"); assert.equal(r.meta.content, "#121715");
+  assert.equal(r.store["pc-theme"], "dark"); assert.equal(r.attrs["data-theme"], "dark"); assert.equal(r.meta.content, "#101613");
   assert.equal(run(r.store["pc-theme"], false).attrs["data-theme"], "dark", "يبقى بعد إعادة الفتح");
   r.P.set("light"); assert.equal(r.store["pc-theme"], undefined); assert.equal(r.attrs["data-theme"], "light");
 });
 
 test("«حسب الجهاز» يتبع prefers-color-scheme ويتغيّر حيًا، والاختيار الصريح لا يتأثر بتغيّر الجهاز", () => {
   const a = run("auto", true); assert.equal(a.attrs["data-theme"], "dark");
-  a.flip(false); assert.equal(a.attrs["data-theme"], "light"); a.flip(true); assert.equal(a.attrs["data-theme"], "dark"); assert.equal(a.meta.content, "#121715");
+  a.flip(false); assert.equal(a.attrs["data-theme"], "light"); a.flip(true); assert.equal(a.attrs["data-theme"], "dark"); assert.equal(a.meta.content, "#101613");
   const l = run("light", false); l.flip(true); assert.equal(l.attrs["data-theme"], "light");
   const d = run("dark", true); d.flip(false); assert.equal(d.attrs["data-theme"], "dark");
 });
@@ -44,10 +44,10 @@ test("التطبيق قبل الرسم: السكربت في الرأس قبل ك
   assert.ok(head.indexOf('<meta name="theme-color"') < s, "theme-color قبل السكربت ليُحدَّث");
   assert.equal((html.match(/<meta name="theme-color"/g) || []).length, 1);
   assert.doesNotMatch(html, /prefers-color-scheme:\s*dark\)\s*\{\s*:root\{/, "لا @media داكن مباشر في البوابة");
-  assert.match(html, /:root\[data-theme="dark"\]\{--bg:#0C1411/, "v251: مطابقة --color-bg الداكن في tokens.css");
+  assert.match(html, /<link rel="stylesheet" href="brand\/tokens\.css\?v=\d+">/, "v719: ألوان البوابة من رموز النظام نفسها");
   for (const f of ["brand/portal-clean.css"]) assert.doesNotMatch(fs.readFileSync(require.resolve("../../" + f), "utf8"), /prefers-color-scheme/, f);
-  const ui = fs.readFileSync(require.resolve("../../brand/ui.css"), "utf8");
-  assert.match(ui, /@media \(prefers-color-scheme:dark\)\{:root:not\(\[data-theme="light"\]\)\{/, "النهاري المختار يمنع داكن الجهاز");
+  const ui = fs.readFileSync(require.resolve("../../brand/tokens.css"), "utf8");
+  assert.match(ui, /@media \(prefers-color-scheme: ?dark\)\{:root:not\(\[data-theme="light"\]\)/, "النهاري المختار يمنع داكن الجهاز");
   assert.match(ui, /:root\[data-theme="dark"\]\{/, "الليلي المختار يُفرض على جهاز نهاري");
 });
 

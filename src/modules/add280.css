@@ -10,11 +10,9 @@
 
 /* ---------- 2) الأسطح: بطاقة واحدة بحدّ خفيف وظل ناعم ---------- */
 
-/* ---------- 3) الأزرار: أساسي واحد في المنطقة، ثانوي بحدّ، وثالث نصّي ---------- */
 
-:root .btn.btn-ghost{box-shadow:none}
 :root .btn.btn-ghost:hover{border-color:transparent}
-:root .btn.btn-danger{background:var(--color-surface);box-shadow:none}
+
 
 @media (max-width:700px){:root #view .btn:not(.sm):not(.btn-sm),:root #drawer .btn:not(.sm):not(.btn-sm){min-height:42px}}
 
@@ -39,8 +37,7 @@
 
 /* ---------- 6) حالة الفراغ: هادئة وموحّدة ---------- */
 
-/* ---------- 7) الحقول ---------- */
-:root .f{background:var(--color-surface)}
+
 :root select.f,:root input.f,:root textarea.f{border-radius:var(--radius-sm);border-color:var(--color-border);background:var(--color-surface)}
 
 /* ---------- 8) قسم قابل للطي موحّد (.fold280): عنوان، ملخص قصير، عدّاد، سهم ---------- */
