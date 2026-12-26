@@ -1,5 +1,5 @@
 // v257 e2e: توافق الواجهة مع الحزمة الأمنية قبل تطبيقها وبعده (تقليد ردود الخادم)، مع صور. التشغيل: node tools/e2e/pkg-ui.e2e.js
-const { chromium } = require("/opt/npm-tools/node_modules/playwright");
+const { chromium } = require(process.env.PW || "/opt/npm-tools/node_modules/playwright");
 const fs=require("fs"),path=require("path"),http=require("http");
 const OUTW=process.env.W||"";const ROOT=process.env.ROOT||path.join(__dirname,"../.."), OUT=process.env.OUT||"/tmp/pkg-ui-shots"; fs.mkdirSync(OUT,{recursive:true});
 const T={".html":"text/html",".js":"text/javascript",".css":"text/css",".json":"application/json",".png":"image/png",".svg":"image/svg+xml",".webmanifest":"application/json"};
@@ -46,5 +46,10 @@ const scen={
   if (k==="post_admin_all_noview") { await p.evaluate(()=>writeFail({message:"حدّد القسم أولًا"})); await p.waitForTimeout(500); r.prompt=await p.evaluate(()=>/اختر القسم أولًا/.test(document.body.innerText)); await p.screenshot({path:`${OUT}/${k}${OUTW?"-"+OUTW:""}-prompt.png`}); }
   res[k]=r; await ctx.close();
  }
- console.log(JSON.stringify(res,null,1)); await b.close(); srv.close();
+ await b.close(); srv.close();
+ /* الحكم: من لا يملك رؤية المبالغ تُحجب عنه في الصفحتين والتصدير ولا يُرسلها، ومن يملكها يراها */
+ const F=["rewardsHidden","rhHidden","srAmtHidden","xlsBlocked"], want={pre_admin:false,post_editor:true,post_admin_com:false,post_admin_all_noview:true}, bad=[];
+ for (const [k,hide] of Object.entries(want)) { const r=res[k]; if (!r) { bad.push(k+": لم يعمل"); continue; } if (r.errs.length) bad.push(k+": "+r.errs[0]); F.forEach(f=>{ if (r[f]!==hide) bad.push(`${k}: ${f}=${r[f]}`); }); if (r.srSaveOk!==true) bad.push(k+": لم يُحفظ"); if (r.upsertSentAmount!==(k==="pre_admin")) bad.push(k+": إرسال المبلغ"); }
+ if (!res.post_admin_all_noview?.prompt) bad.push("لا طلب لاختيار القسم");
+ console.log(bad.length?"FAIL pkg-ui\n"+bad.join("\n"):"PASS pkg-ui"); process.exit(bad.length?1:0);
 })();

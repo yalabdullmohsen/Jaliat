@@ -47,11 +47,10 @@ jobs:
         run: |
           if git cat-file -e "$BASE^{commit}" 2>/dev/null; then python3 tools/pii_scan.py --commits HEAD --not "$BASE"; else python3 tools/pii_scan.py --commits -1 HEAD; fi
   e2e:
-    # QA-02 (v256): اختبار متصفح حقيقي (Chromium عبر Playwright) ببيانات اصطناعية بلا شبكة ولا أسرار: كل شاشات الواجهة على 1440 و390
-    # (tools/e2e/ci-smoke.e2e.js). يفشل عند أي خطأ JavaScript أو شاشة ترمي أو فارغة أو طلب خارجي. الزمن المعتاد: دقيقة للتثبيت ودقيقة للفحص.
-    # أطلس الشاشات (QA-04) محليًا: ATLAS=/tmp/atlas node tools/e2e/ci-smoke.e2e.js
+    # النواة الإلزامية (QA-02): كل شاشات الواجهة على 1440 و390، والاختبار السلبي، ومصفوفة الأدوار. متصفح حقيقي ببيانات اصطناعية بلا شبكة ولا أسرار.
+    # تعمل معًا (tools/e2e/pool.js): لكل اختبار مهلة، والفاشل يُعاد مرة واحدة ويُعلن. الأزمنة في docs/SPEED.md.
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -59,15 +58,12 @@ jobs:
           node-version: 22
       - name: تثبيت Playwright بإصدار ثابت (1.63.0) ومتصفح Chromium واعتمادياته
         run: bash tools/ci-browser.sh chromium
-      - name: كل الشاشات في متصفح حقيقي (1440 و390)
+      - name: النواة الإلزامية في متصفح حقيقي
         env:
           PW: /tmp/pw/node_modules/playwright
-        run: |
-          set -e
-          ATLAS=/tmp/atlas node tools/e2e/ci-smoke.e2e.js
-          node tools/e2e/ci-smoke-negative.e2e.js
-          node tools/e2e/role-matrix.e2e.js
-          node tools/e2e/boot-hang.e2e.js   # v681: لا تُنشر نسخة يعلق فتحها، أو لا يصل إصلاحها لجهاز عالق
+          ATLAS: /tmp/atlas
+          LIMIT: 200
+        run: node tools/e2e/pool.js ci-smoke ci-smoke-negative role-matrix
       - name: أطلس الشاشات الحقيقي (بيانات اصطناعية)
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -75,20 +71,73 @@ jobs:
           name: atlas
           path: /tmp/atlas
           if-no-files-found: error
-  webkit:
-    # محرك سفاري: أغلب المنسقين والموظفين على آيفون، والفتح يُجرَّب عليه أيضًا (v681، 23/12/2026)
+  boot:
+    # v681: لا تُنشر نسخة يعلق فتحها، أو لا يصل إصلاحها لجهاز عالق. ومحرك سفاري لأن أغلب المنسقين والموظفين على آيفون
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 8
+    strategy:
+      fail-fast: true
+      matrix:
+        engine: [chromium, webkit]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - name: WebKit
-        run: bash tools/ci-browser.sh webkit
-      - name: الفتح لا يعلق في محرك سفاري
+      - name: المتصفح
+        run: bash tools/ci-browser.sh ${{ matrix.engine }}
+      - name: الفتح لا يعلق
         env:
           PW: /tmp/pw/node_modules/playwright
-          ENGINE: webkit
-          REPEAT: 5
-        run: node tools/e2e/boot-hang.e2e.js
+          ENGINE: ${{ matrix.engine }}
+          REPEAT: ${{ matrix.engine == 'webkit' && 5 || 2 }}
+          PROCS: 5   # أغلبها انتظار مقصود لا حساب
+          LIMIT: 200
+        run: node tools/e2e/pool.js boot-hang
+  plan:
+    # تصنيف التعديل (بسيط أو متوسط أو جوهري) واختيار اختباراته: tools/affected.js
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+      shards: ${{ steps.p.outputs.shards }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - id: p
+        env:
+          LEVEL: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'جوهري' || '' }}
+          BASE: ${{ github.ref == 'refs/heads/main' && github.event.before || 'origin/main' }}
+        run: |
+          set -e
+          node tools/affected.js "$BASE"
+          M=$(node tools/affected.js "$BASE" --matrix); echo "matrix=$M" >> "$GITHUB_OUTPUT"
+          echo "shards=$(node -p 'JSON.stringify(JSON.parse(process.argv[1]).shards)' "$M")" >> "$GITHUB_OUTPUT"
+  related:
+    needs: plan
+    if: needs.plan.outputs.shards != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: المتصفح والأدوات
+        run: bash tools/ci-browser.sh chromium && npm install --prefix /tmp/eb --no-save --no-audit --no-fund esbuild@0.28.2 acorn@8.15.0 acorn-walk@8.3.4
+      - name: الاختبارات المرتبطة بالتعديل
+        env:
+          PW: /tmp/pw/node_modules/playwright
+          NPM_TOOLS: /tmp/eb
+          ESBUILD_PATH: /tmp/eb/node_modules/esbuild
+          SHARD: ${{ matrix.shard }}
+          TESTS: ${{ fromJSON(needs.plan.outputs.matrix).tests }}
+        run: node tools/e2e/pool.js $TESTS
+      - name: السجلات عند الفشل
+        if: failure()
+        run: tail -n 40 /tmp/e2e/*.log | tail -c 20000
   live:
     # المواقع المنشورة تعمل فعلًا: إنجاز يرد 200 بنسخته الحالية، وخريطة zadigi.com غير فارغة وروابطها صفحات حية
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'

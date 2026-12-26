@@ -1,0 +1,3 @@
+/* استقرار الشاشة: ظهر محتواها ولم يتغير شيء فيها 150 م.ث، بحد أقصى ثانية ونصف. يلتقط الخطأ الذي يظهر بعد العنوان بلحظة */
+module.exports = () => new Promise(done => { const e = document.getElementById("view"), t0 = performance.now(); let last = t0; const o = new MutationObserver(() => { last = performance.now(); }); if (e) o.observe(e, { childList:true, subtree:true, characterData:true });
+  const tick = () => { const n = performance.now(), full = e && (e.innerText || "").trim().length >= 8 && !e.querySelector(".loading"); if ((full && n - last >= 150) || n - t0 > 1500) { o.disconnect(); done(); } else setTimeout(tick, 25); }; tick(); });
