@@ -25,3 +25,7 @@ test("الكشف بطاقات: صفحة المساجد قالب واحد في ad
   const app = (rd("app.js") + rd("app-more.js"));
   assert.ok(app.includes("mq-card") && app.includes("بيانات المسجد"));
 });
+test("ربط الخطباء بالمساجد يتبع تصحيح الاسم فورًا ولو بقي العدد نفسه", () => {
+  const a = rd("src/modules/add70.js"), i = a.indexOf("const mkM ="), S = { khatibs:new Map([["k1", { mosque:"مسجد النور الكبير" }]]), mosques:[{ id:"m1", name:"الهدى" }] };
+  const f = new Function("S", "nkey", a.slice(i, a.indexOf("return { ids, lost }; }", i) + 23) + "; return mosLink;")(S, x => String(x).trim());
+  assert.deepEqual(f().lost, ["مسجد النور الكبير"]); S.mosques = [{ id:"m1", name:"النور الكبير" }]; assert.deepEqual(f().lost, []); assert.deepEqual(f().ids.get("m1"), ["k1"]); });

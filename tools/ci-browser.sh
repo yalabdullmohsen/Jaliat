@@ -4,6 +4,6 @@
 set -u
 npm install --prefix /tmp/pw --no-save --no-audit --no-fund playwright@1.63.0 || exit 1
 cd /tmp/pw || exit 1
-# المحاولة الأولى قصيرة: التنزيل المعتاد 8 ثوان، وخادم واحد بطيء (115ث، v733) أخّر النشر كله. اتصال جديد أسرع من انتظار القديم
+# المحاولة الأولى قصيرة: التجهيز كله نحو 20ث و41 على الأكثر، وخادم واحد عالق في التنزيل (v733) أو في تثبيت المكتبات (v734) أخّر النشر كله. اتصال جديد أسرع من انتظار القديم
 try() { local n t; for n in 1 2 3; do t=$1; [ $n = 1 ] && t=45; timeout -k 5 "$t" "${@:2}" && return 0; echo "تعذّرت المحاولة $n: ${*:2}"; sudo pkill -x apt-get; sudo pkill -x dpkg; sleep 2; sudo dpkg --configure -a || true; done; return 1; }
 try 150 npx --no-install playwright install "$1" && try 170 npx --no-install playwright install-deps "$1"
