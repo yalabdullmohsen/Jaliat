@@ -128,8 +128,8 @@ async function bkSave1(F){
   const rep = +($("#bk-rep")?.value || 1); const rows = [], skipped = [];
   for (let i = 0; i < rep; i++) { const day = addDays(f.day, 7 * i); if (f.status !== "ملغى" && bkClash(f.hall, day, f.t_from, f.t_to, F["nid" + i]).length) { skipped.push(day); continue; } rows.push({ ...f, day, id:formId(F, "nid" + i) }); }
   if (!rows.length) return toast("القاعة محجوزة في هذا الوقت");
-  let { data, error } = await sb.from("bookings").insert(rows).select();
-  if (error?.code === "23505" || error?.code === "23P01") { const w = await sb.from("bookings").select("*").in("id", rows.map(r => r.id)); if (w.data?.length === rows.length) { data = w.data; error = null; } }   /* حُفظت في محاولة ضاع ردها */
+  const same = sentSame(F.nid0, rows); let { data, error } = await sb.from("bookings").insert(rows).select();
+  if (error) { const w = await sb.from("bookings").select("*").in("id", rows.map(r => r.id)); if (w.data?.length) { if (!same || w.data.length !== rows.length) return writeFail(SENT_OLD); data = w.data; error = null; } }   /* حُفظت في محاولة ضاع ردها */
   if (error) return bkErr(error); const ids = new Set(rows.map(r => r.id));
   S.bks = [...S.bks.filter(b => !ids.has(b.id)), ...(data || rows)].sort((a, b) => (a.day + a.t_from).localeCompare(b.day + b.t_from));
   closeForm(F); render(); toast(rows.length > 1 ? `تم ${arCount(rows.length, "حجز")}${skipped.length ? `، تُخطّي ${skipped.length} لوجود تعارض (${skipped.map(fmt).join("، ")})` : ""}` : "تم الحجز ✓");

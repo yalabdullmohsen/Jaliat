@@ -29,6 +29,7 @@ if (typeof module !== "undefined") module.exports = PP;
 if (typeof window !== "undefined" && typeof vMeSh === "function") {
   const P = { d: null, busy: false, s: null };
   const LB = { name: "الاسم", phone: "رقم الهاتف", civil: "الرقم المدني", iban: "الآيبان" };
+  document.addEventListener("pc:who", () => { P.d = P.s = null; P.busy = false; });
   function load() { if (P.busy) return; P.busy = true;
     rpc("portal_me_profile", { p_s: S_ }).then(j => { P.d = j && j.ok ? j : { ok: false }; P.busy = false; if (tab === "me") { const y = scrollY; draw(); scrollTo(0, y); } }).catch(() => { P.busy = false; }); }
   const row = (k, v) => '<div class="row"><div class="tx"><span class="sub">' + _t(LB[k]) + '</span><b><bdi dir="' + (k === "name" ? "auto" : "ltr") + '">' + e(v || "—") + '</bdi></b></div></div>';

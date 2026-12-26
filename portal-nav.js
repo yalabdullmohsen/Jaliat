@@ -54,6 +54,7 @@ if (typeof module !== "undefined") module.exports = PN;
 
 if (typeof window !== "undefined" && typeof draw === "function") {
   const V = { pm: null, pmFull: false, ap: {}, pend: null, sup: 0, opening: 0, pushed: false };
+  document.addEventListener("pc:who", () => { V.pm = V.pmPend = null; V.pmFull = false; V.ap = {}; });
   const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   const PIC = { permits: '<path d="M7 3h10a2 2 0 012 2v16l-7-3-7 3V5a2 2 0 012-2z"/><path d="M9 9l2 2 4-4"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
     act: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>', ap: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 14l2 2 4-4"/>', bell: '<path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/>' };

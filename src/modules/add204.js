@@ -39,7 +39,8 @@ function ibForm(cid){ const r = ibRows().find(x => x.cid === cid) || { cid:"", n
     ${fld("ib-bank", "البنك", `<select class="f" id="ib-bank"><option value="">اختر</option>${[...new Set([...BANK_ORD, r.bank].filter(Boolean))].map(b => `<option${b === r.bank ? " selected" : ""}>${esc(b)}</option>`).join("")}</select>`)}
     ${fld("ib-issue", "ملاحظة (اختياري)", `<input class="f" id="ib-issue" value="${esc(r.issue)}">`)}`,
     `<button class="btn btn-primary" data-ibsave>حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>`); }
-async function ibSave(){ const F = S.form; return saveOnce(F, () => ibSave0(F)); }
+const IBF = {};   /* نموذج الآيبان بلا S.form: حالة الحفظ هنا */
+async function ibSave(){ const F = S.form; return saveOnce(IBF, () => ibSave0(F)); }
 async function ibSave0(F){ if (canIbanView()) BRV.list = null; if (!canIban()) return toast(IB_ONLY); const cid = $("#ib-cid").value.replace(/\D/g, ""), iban = $("#ib-iban").value.replace(/\s/g, "").toUpperCase(), name = $("#ib-name").value.trim(), bank = $("#ib-bank").value;
   if (!/^\d{12}$/.test(cid)) return toast("الرقم المدني 12 رقمًا");
   if (!name) return toast("اكتب الاسم");

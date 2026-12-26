@@ -34,8 +34,8 @@ const iaToks = s => iaNorm(s).split(" ").filter(Boolean);
 const IA_C = {
   today:["اليوم","الحين","هالحين","الحين","الان","حاليا","هاليوم","باجر"],
   me:["مني","علي","عندي","لي","حقي","حقتي","ابي","اسوي","سوي","شغلي","مهامي","انا"],
-  need:["مطلوب","المطلوب","لازم","يبيله","يبي","تبي","يحتاج","تحتاج","يحتاجون","اولويات","الاولويات","سوي","اسوي","اعمل","شغل"],
-  renew:["تجديد","يجدد","تجدد","التجديد","تنتهي","ينتهي","ينتهون","منتهيه","تخلص","يخلص","قارب","قاربت","قربت","انتهاء"],
+  need:["مطلوب","المطلوب","لازم","يبيله","يبي","تبي","يحتاج","تحتاج","يحتاجون","اولويات","الاولويات","سوي","اسوي","اعمل","شغل","شكو"],
+  renew:["تجديد","يجدد","نجدد","تجدد","التجديد","تنتهي","ينتهي","ينتهون","منتهيه","تخلص","يخلص","قارب","قاربت","قربت","انتهاء"],
   act:["نشاط","انشطه","الانشطه","نشاطات","دروس","درس","محاضره","محاضرات","دوره","دورات","حلقات"],
   permit:["تصريح","تصاريح","التصاريح","التصريح","تصريحات"],
   late:["متاخر","متاخره","المتاخره","متاخرين","تاخر","تاخرت","فات","فاتت","ناقصه","بدون","بلا","ماله","مالها","منتهي","المنتهيه","منتهيه"],
@@ -269,11 +269,11 @@ const IA_TOOLS = {
       empty:L.length ? "" : "لا تعارضات بين الأنشطة.", src:[iaSrc("الأنشطة (acts): الأيام والوقت والمسجد", "acts"), iaSrc("قاعدة التعارض")] }); },
   async kh_rank(q){ const M = iaMonths(q, iaToday()), r = M[0] ? iaMonRange(M[0]) : [null, null];
     if (!(typeof SR === "object" && SR.loaded) && typeof srLoad === "function") { try { await srLoad(); } catch (e) { logErr("ia:srLoad", e); } }
-    const rows = typeof SR === "object" && SR.rows ? [...SR.rows.values()] : [];
+    const at = iaEnt(q).mos, rows = (typeof SR === "object" && SR.rows ? [...SR.rows.values()] : []).filter(x => !at || iaNorm(S.khatibs?.get?.(x.kh_id)?.mosque).includes(iaNorm(at)));
     if (!rows.length) return iaA("ترتيب الخطباء", { empty:"لا سجلات خطب متاحة لحسابك (sermons).", src:[iaSrc("مكافآت الخطباء", "rewards")] });
     const L = iaKhRank(rows, id => S.khatibs?.get?.(id), r[0], r[1]);
-    return iaA("ترتيب الخطباء بعدد الخطب" + (M[0] ? " · " + iaMonLabel(M[0]) : ""), { lines:[`${arCount(L.length, "خطيب")}، مجموع ${arCount(L.reduce((s, x) => s + x.n, 0), "خطبة")}.`],
-      table:{ cols:[["i","#"],["name","الخطيب"],["n","عدد الخطب"],["mos","المساجد"],["last","آخر جمعة"]], rows:L.map((x, i) => ({ ...x, i:i + 1, last:x.last ? fmt(x.last) : "—" })) },
+    return iaA("ترتيب الخطباء بعدد الخطب" + (at ? " · مسجد " + at : "") + (M[0] ? " · " + iaMonLabel(M[0]) : ""), { lines:[`${arCount(L.length, "خطيب")}، مجموع ${arCount(L.reduce((s, x) => s + x.n, 0), "خطبة")}.`],
+      table:{ cols:[["i","#"],["name","الخطيب"],["n","عدد الخطب"],["mosN","المساجد"],["last","آخر جمعة"]], rows:L.map((x, i) => ({ ...x, i:i + 1, mosN:x.mos, last:x.last ? fmt(x.last) : "—" })) },
       src:[iaSrc("سجل الخطب (sermons)", "rewards"), iaSrc("خطباء الجاليات (khatibs)", "khatibs")] }); },
   async dist(){ const L = iaDist(S.E || []);
     return iaA("توزيع الأنشطة على الجاليات", { lines:[`${arCount(L.reduce((s, r) => s + r.n, 0), "نشاط")} قائم أو قادم على ${arCount(L.length, "جالية")}.`],
@@ -437,7 +437,7 @@ async function iaAnswerRules(q){ const c = iaCtx(), n = iaNorm(q);
   const kb = await iaKb(q); if (kb) return kb;
   /* أمر تنقل وفلترة («أنشطة الأسبوع القادم للجالية الفلبينية») عبر قاموس الأوامر القائم */
   if (typeof axParse === "function" && typeof axRun === "function") { try { const p = axParse(q, { comms:typeof commNames !== "undefined" ? commNames : [], govs:typeof GOVS !== "undefined" ? GOVS : [], types:typeof TYPES !== "undefined" ? TYPES : [], titles:TITLES, today:iaToday() });
-    if (p.view) return iaFromAx(axRun(q), "data"); } catch (e) { logErr("ia:axRun", e); } }
+    if (p.view && /^(افتح|اعرض|روح|ودني|وريني|فلتر)/.test(n)) return iaFromAx(axRun(q), "data"); } catch (e) { logErr("ia:axRun", e); } }
   return iaHelp(); }
 function iaFromAx(o, route){ return { route:route || "data", title:o.t, lines:o.body || [], src:(o.src || []).map(s => iaSrc(s)) }; }
 function iaHelp(){ return { route:"help", title:"لم أجد إجابة مؤكدة", lines:["لم أجد ذلك في بيانات إنجاز ولا في قاعدة المعرفة. جرّب صياغة أخرى أو أحد الأسئلة المقترحة، أو اطلب «صغ…» لنقله إلى Copilot."],

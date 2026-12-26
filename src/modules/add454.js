@@ -36,7 +36,8 @@ async function iaFlow(q){ const n = iaNorm(q), p = iafPick(n, iafNo(q), iafOpenR
   if (t === "ref") { const k = v.split(":")[0], id = v.slice(k.length + 1); t = { ap:"doc", rq:"request", wq:"wq" }[k]; v = id; if (!t) return null; }
   const { data:f, error } = await sb.rpc("tx_flow", { p_t:t, p_id:String(v) });
   if (error) { logErr("ia:flow", error); return iafSay("تعذّر قراءة المعاملة الآن", ["أعد المحاولة بعد قليل."]); }
-  if (!f) return iafSay("لا معاملة لهذا السجل بعد", [t === "act" ? "النشاط بلا رقم موافقة مسجّل، فلا يُعرف مساره." : "السجل غير مربوط بطلب أو كتاب أو موافقة."]);
+  if (!f && t === "act" && S.byId.get(v)) { const a = ia2ActAns(q, S.byId.get(v)); a.lines.push("بلا رقم موافقة مسجّل، فلا يُعرف مساره."); return a; }
+  if (!f) return iafSay("لا معاملة لهذا السجل بعد", ["السجل غير مربوط بطلب أو كتاب أو موافقة."]);
   const ctx = S.form?.kind === "act" ? S.byId.get(S.form.id) : null;
   if (!iafNo(q) && iafOther(n, { f, comm:ctx?.comm, mos:ctx?.mosName, req:t === "request" ? (S.reqs || []).find(x => x.id === v)?.data : null, doc:t === "doc" ? docBy[v] : null, acts:S.E.filter(e => e.doc && e.doc === f.no).map(e => [e.comm, e.mosName]) }, iafNames())) return iafSay("أي معاملة تقصد؟", ["سؤالك عن معاملة غير المفتوحة أمامك. اكتب رقم الموافقة أو الكتاب أو رقم الطلب (ط-41)، أو افتح السجل ثم اسأل."]);
   IA.flowRef = f.ref; return iafSay(`${f.kind} ${f.no || ""}`.trim(), iafLines(f, f.owner ? whoName(f.owner) : "", fmt, k => arCount(k, "يوم", { acc:1 })), [iaSrc("مركز المعاملات: المسار والخط الزمني", "txc", "tx:" + f.ref)]); }

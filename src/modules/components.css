@@ -60,7 +60,7 @@ h1,h2,h3,h4{font-weight:700;letter-spacing:0;color:var(--color-text);line-height
 :root .drawer-f .btn-primary:not([hidden])~.btn:is(.btn-ok,.btn-done){background:var(--color-primary-soft);border-color:color-mix(in srgb,var(--color-primary) 16%,transparent);color:var(--color-primary)}
 :root :is(.pt-act,.fx2-r,.ib-acts,.rd-act,.sd-f,.pv-b,.snt-act,tbody td) .btn:is(.btn-primary,.btn-ok):hover,
 :root body:has(#view .btn-primary:not(:is(.pt-act,.fx2-r,.ib-acts,.rd-act,.sd-f,.pv-b,.snt-act,tbody td) *)) .top .btn-primary:hover,
-:root .drawer:has(.drawer-f .btn:is(.btn-primary,.btn-ok,.btn-done):not([hidden])) .drawer-b .btn:is(.btn-primary,.btn-ok),
+:root .drawer:has(.drawer-f .btn:is(.btn-primary,.btn-ok,.btn-done):not([hidden])) .drawer-b .btn:is(.btn-primary,.btn-ok):hover,
 :root .drawer-f .btn-primary:not([hidden])~.btn:is(.btn-ok,.btn-done):hover{background:color-mix(in srgb,var(--color-primary) 14%,var(--color-surface));border-color:color-mix(in srgb,var(--color-primary) 34%,transparent)}
 
 /* ---------- 5) الحقول: ارتفاع وحدّ وتركيز واحد ---------- */
