@@ -11,7 +11,7 @@ test("قراءة فاشلة لا تمحو قائمة ولا تفضيلًا ول�
   assert.doesNotMatch(m("add188.js"), /if \(error\) \{ S\.pin = \[\]/); assert.match(m("add188.js"), /if \(S\.pinErr\) return top \+/);
   assert.match(m("add14.js"), /if \(error\) return logErr\("prefs", error\)/); assert.match(m("add24.js"), /if \(error\) return logErr\("seen", error\)/); });
 test("الحفظ المتزامن: مهمة واحدة عند ضغطتين، والخطبة والاستبدال لا يُكتب فوق تعديل زميل", () => {
-  assert.match(m("add14.js"), /if \(!F \|\| F\.saving\) return; F\.saving = true/); assert.match(m("add9.js"), /cur\.updated_at !== SR\.rows\.get\(key\)\?\.updated_at/); assert.match(m("add101.js"), /select\("sub_name,req_id"\)/); });
+  assert.match(m("add14.js"), /if \(!F \|\| F\.saving\) return; F\.saving = true/); assert.match(m("add9.js"), /cur\.updated_at !== SR\.rows\.get\(key\)\?\.updated_at/); assert.match(m("add101.js"), /select\("sub_name,req_id,note"\)/); });
 test("الندوة: يُحذف النشاط قبل إلغاء حجزه، والتعذّر يُقال", () => { const s = m("add205.js"); assert.ok(s.indexOf("await doDelete0()") < s.indexOf('update({ status:"ملغى"')); assert.match(s, /return toast\(BK_STILL\)/); });
 test("نشاط التصريح يُدرج صراحة، ولا نجاح بلا صف", () => { const s = m("add77.js"); assert.match(s, /from\("acts"\)\.insert\(\{ id, data:body/); assert.match(s, /eq\("id", p\.id\)\.select\("id"\)/); });
 test("البوابة: إعادة الإرسال تحمل معرّف الطلب نفسه", () => assert.match(rd("portal.html"), /if\(SUB\.key!==key\)SUB=\{key,rid:/));

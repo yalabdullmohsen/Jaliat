@@ -15,7 +15,7 @@ const PH_ = {
     /* 22/12: تصريح صدر حديثًا ولم يُفتح بعد على هذا الجهاز: أول ما يراه المنسق */
     const N = (pm || []).filter(p => { const d = p.issued ? PH_.days(p.issued, today) : -99; return d <= 0 && d >= -5 && !S.has("p:" + p.id); });
     if (N.length) out.push({ k: "pnew", N });
-    (I.approvals || []).forEach(a => { if (a.due === false || (typeof apNone === "function" && apNone(a))) return; /* v391: التصريح ساري، أو نشاط أُقيم وانتهى */ const d = PH_.days(a.due && a.rend || a.end, today); if (d <= 14 && d >= -90 && a.answer !== "لا") out.push({ k: a.answer ? "ans" : "renew", d, a }); });
+    (I.approvals || []).forEach(a => { if (a.due === false || (typeof apNone === "function" && apNone(a))) return; /* v391: التصريح ساري، أو نشاط أُقيم وانتهى */ const d = PH_.days(a.due && a.rend || a.end, today); if (d <= 14 && d >= -90 && (a.answer !== "لا" || a.clash || (a.mine === false && !a.decided))) out.push({ k: a.answer ? "ans" : "renew", d, a }); });
     (I.requests || []).forEach(q => {
       if (q.kind === "استفسار") { if (q.reply && !S.has(String(q.no))) out.push({ k: "msg", q }); return; }
       if (q.reply && !q.done && !PH_.FINAL.includes(q.status)) out.push({ k: "reply", q });
@@ -74,7 +74,7 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
     if (x.k === "pnew") { const N = x.N, p = N[0], one = N.length === 1;
       return '<div class="ph-r ph-pnew"><span class="ph-dot i" aria-hidden="true"></span><div class="tx"><b>' + _t("✓ صدر التصريح") + '</b><span class="sub">' + (one ? '<bdi dir="ltr">' + e(p.no) + '</bdi> · <bdi>' + e(p.place || "") + '</bdi> · ' + _t("حتى {0}", fd(p.until)) : _t("{0} تصريح", N.length) + " · <bdi>" + e([...new Set(N.map(y => y.sheikh).filter(Boolean))].slice(0, 3).join("\u060C ")) + "</bdi>") + '</span></div><div class="ph-act"><button type="button" class="btn p sm" data-pseen="' + e(N.map(y => y.id).join(",")) + '" data-rt="' + (one ? "permit/" + e(p.id) : "permits") + '">' + _t("عرض التصريح") + '</button></div></div>'; }
     if (x.k === "renew" || x.k === "ans") { const a = x.a; t = where(a); s = (x.d < 0 ? _t("انتهت في {0}", fd(apEnd(a))) : _t("تنتهي في {0}", fd(apEnd(a))) + " · " + _t("بعد {0} يومًا", x.d)); s += '<button type="button" class="ph-det" data-apd="' + e(a.no) + '">' + _t("التفاصيل") + ' ‹</button>';
-      act = x.k === "ans" ? '<span class="pill ' + (a.answer === "لا" ? "mu" : "") + '">' + (a.answer === "نعم" ? _t("طلبت التجديد") : _t("لن تُجدَّد")) + '</span><button type="button" class="btn ghost sm" data-rc="1" data-no="' + e(a.no) + '">' + _t("إلغاء") + '</button>'
+      act = x.k === "ans" ? rnState(a)
         : '<button type="button" class="btn p sm" data-ra="نعم" data-no="' + e(a.no) + '">' + _t("تجديد") + '</button><button type="button" class="btn ghost sm" data-ra="لا" data-no="' + e(a.no) + '">' + _t("لا") + '</button>'; }
     else if (x.k === "reply" || x.k === "msg") { const q = x.q; t = x.k === "msg" ? _t("رسالة جديدة من القسم") : _t("ردّ القسم على طلبك"); s = _t("طلب رقم {0}", rqn(q.no)) + " · <bdi>" + e(q.subj || "") + "</bdi>";
       act = '<button type="button" class="btn ' + (x.k === "msg" ? "s" : "p") + ' sm" data-jr="' + e(q.no) + '">' + (x.k === "msg" ? _t("قراءة") : (reqHasJourney(q) ? _t("متابعة الطلب") : _t("التفاصيل"))) + '</button>'; }

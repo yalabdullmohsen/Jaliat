@@ -32,21 +32,27 @@ function ksFormBase(fri, id){ if (!KS.ok) return toast("الاستبدال يح�
   S.form.cands = C; }
 async function ksSave(sub, phone, cid){ const f = S.form; if (f?.kind !== "kswap") return; const k = S.khatibs.get(f.id), reason = $(".ks-r .on")?.dataset.ksr || "اعتذار";
   /* استبدال سجّله زميل أو اعتُمد من طلب المنسق بعد فتح النافذة: لا يُكتب فوقه إلا بتأكيد */
-  const { data:now, error:e0 } = await sb.from("khatib_swaps").select("sub_name,req_id").eq("fri", f.fri).eq("kh_id", f.id).maybeSingle(); if (e0) return writeFail(e0); if (S.form !== f) return;
+  const { data:now, error:e0 } = await sb.from("khatib_swaps").select("sub_name,req_id,note").eq("fri", f.fri).eq("kh_id", f.id).maybeSingle(); if (e0) return writeFail(e0); if (S.form !== f) return;
   const seen = KS.swaps.get(f.fri + "|" + f.id);
   if (now && now.sub_name && now.sub_name !== (sub || "") && (now.req_id || now.sub_name !== (seen?.sub_name || "")) && !(await uiConfirm(now.req_id ? `اعتُمد ${now.sub_name} بطلب المنسق. الاستبدال الجديد يحل محله.` : `سجّل زميلك ${now.sub_name} لهذه الجمعة. الاستبدال الجديد يحل محله.`, { title:"يوجد بديل مسجّل", ok:"استبداله", danger:true }))) return;
-  const row = { fri:f.fri, kh_id:f.id, orig_name:k.pri || "", sub_name:sub || "", sub_phone:phone || "", reason, sub_cid:/^\d{12}$/.test(cid || "") ? cid : null, req_id:null, note:"" };   /* v384: لا يبقى رقم بديل سابق على سطر تغيّر بديله */
+  const was = /ط-(\d+)/.exec(now?.note || "")?.[1]; let old = null; if (now?.req_id || was) { const q = await sb.from("requests").select("id,no").eq(now.req_id ? "id" : "no", now.req_id || +was).maybeSingle(); if (q.error) return writeFail(q.error); old = q.data; if (S.form !== f) return; }
+  const row = { fri:f.fri, kh_id:f.id, orig_name:k.pri || "", sub_name:sub || "", sub_phone:phone || "", reason, sub_cid:/^\d{12}$/.test(cid || "") ? cid : null, req_id:null, note:old ? `بدل البديل المعتمد بالطلب ط-${old.no}` : "" };   /* v384: لا يبقى رقم بديل سابق على سطر تغيّر بديله */
   const { data, error } = await sb.from("khatib_swaps").upsert(row, { onConflict:"fri,kh_id" }).select().single(); if (error) return writeFail(error);
-  KS.swaps.set(f.fri + "|" + f.id, data || row); srInvalidateSubstitutes(); closeDrawer(); render(); if (sub) ksAfter(f.fri, f.id, sub, phone, reason); else toast("سُجّل الاعتذار، والجمعة في التنبيه العاجل حتى يُكلَّف بديل"); }
-/* بعد الاستبدال: رسالتان جاهزتان (البديل، منسق الجالية)، ووثيقة التكليف تُحدَّث تلقائيًا لأنها تقرأ الخطيب من fsCell */
-function ksAfter(fri, id, sub, phone, reason){ const k = S.khatibs.get(id), co = coFor(k.comm)[0];
+  KS.swaps.set(f.fri + "|" + f.id, data || row); srInvalidateSubstitutes(); closeDrawer(); render(); if (sub || old) ksAfter(f.fri, f.id, sub, phone, reason, old); else toast("سُجّل الاعتذار، والجمعة في التنبيه العاجل حتى يُكلَّف بديل"); }
+/* بعد الاستبدال: رسالتان جاهزتان (البديل، منسق الجالية)، وإن حلّ محل بديل اعتُمد بطلب المنسق فالموظف يقرر إبلاغه في البوابة (v721)، ووثيقة التكليف تُحدَّث تلقائيًا لأنها تقرأ الخطيب من fsCell */
+function ksAfter(fri, id, sub, phone, reason, old){ const k = S.khatibs.get(id), co = coFor(k.comm)[0];
   const d = [["الجمعة", fmt(fri)], ["المسجد", waMos(k.mosque, k.area)]];
-  const toSub = waMsg({ t:"تكليف بخطبة الجمعة", who:waTo(sub), s:"نكلّفكم بإلقاء خطبة الجمعة.", d:[...d, ["الجالية", commBase(k.comm)], ["بدل", k.pri]], n:"نرجو التأكيد بالرد على هذه الرسالة." });
-  const toCo = co ? waMsg({ t:"تغيير خطيب الجمعة", who:waTo(co.name), s:"تغيّر خطيب الجمعة في المسجد الآتي.", d:[...d, ["الخطيب", sub], ["بدل", k.pri], ["السبب", reason]], end:WA_W }) : "";
-  openDrawer("تم الاستبدال", `<div class="check ok"><b>${esc(sub)} بدل ${esc(k.pri || "")} · الجمعة ${fmt(fri)}</b><span>السبب: ${esc(reason)}. تبقى الخطبة في سجل ${esc(k.pri || "الخطيب")} ملغاة بهذا السبب.</span></div>`,
-    `${phone ? `<button class="btn btn-primary" data-kswa="sub">${icon("i-wa")} رسالة البديل</button>` : ""}${co?.phone ? `<button class="btn" data-kswa="co">${icon("i-wa")} رسالة المنسق</button>` : ""}<button class="btn" data-khl="${esc(id)}" data-fri="${fri}">${icon("i-doc")} وثيقة التكليف</button><button class="btn btn-ghost" data-close>إغلاق</button>`);
-  S.form = { kind:"kswapdone", msgs:{ sub:[phone, toSub], co:[co?.phone, toCo] } }; }
-document.addEventListener("click", ev => { const t = ev.target.closest("[data-ksopen],[data-ksr],[data-ksc],[data-ksgo],[data-ksnone],[data-kswa],[data-ksrdel],[data-ksradd]"); if (!t) return; const D = t.dataset;
+  const toSub = !sub ? "" : waMsg({ t:"تكليف بخطبة الجمعة", who:waTo(sub), s:"نكلّفكم بإلقاء خطبة الجمعة.", d:[...d, ["الجالية", commBase(k.comm)], ["بدل", k.pri]], n:"نرجو التأكيد بالرد على هذه الرسالة." });
+  const toCo = co && sub ? waMsg({ t:"تغيير خطيب الجمعة", who:waTo(co.name), s:"تغيّر خطيب الجمعة في المسجد الآتي.", d:[...d, ["الخطيب", sub], ["بدل", k.pri], ["السبب", reason]], end:WA_W }) : "";
+  openDrawer(sub ? "تم الاستبدال" : "سُجّل الاعتذار", `<div class="check ok"><b>${sub ? `${esc(sub)} بدل ${esc(k.pri || "")}` : "بلا بديل حتى الآن"} · الجمعة ${fmt(fri)}</b><span>السبب: ${esc(reason)}. تبقى الخطبة في سجل ${esc(k.pri || "الخطيب")} ملغاة بهذا السبب.</span></div>${old ? `<div class="check warn ks-tell"><b>البديل السابق اعتُمد بطلب المنسق ط-${esc(old.no)}</b><span>المنسق لم يُبلَّغ بالتغيير. القرار لك.</span><button type="button" class="btn" data-kstell="${esc(old.id)}">إبلاغ المنسق في البوابة</button></div>` : ""}`,
+    `${phone ? `<button class="btn btn-primary" data-kswa="sub">${icon("i-wa")} رسالة البديل</button>` : ""}${co?.phone && sub ? `<button class="btn" data-kswa="co">${icon("i-wa")} رسالة المنسق</button>` : ""}${sub ? `<button class="btn" data-khl="${esc(id)}" data-fri="${fri}">${icon("i-doc")} وثيقة التكليف</button>` : ""}<button class="btn btn-ghost" data-close>إغلاق</button>`);
+  S.form = { kind:"kswapdone", fri, id, msgs:{ sub:[phone, toSub], co:[co?.phone, toCo] } }; }
+async function ksTell(t){ const f = S.form; if (f?.kind !== "kswapdone" || t.disabled) return; t.disabled = true;
+  const { data, error } = await sb.rpc("swap_tell_coord", { p_req:t.dataset.kstell, p_kh:f.id, p_fri:f.fri }); if (error) { t.disabled = false; return writeFail(error); }
+  if (!data?.ok) { t.disabled = false; return toast("لم يفعّل المنسق إشعارات البوابة. أرسل له رسالة واتساب."); }
+  t.textContent = "أُبلغ المنسق"; toast("أُرسل الإشعار إلى المنسق"); }
+document.addEventListener("click", ev => { const t = ev.target.closest("[data-kstell],[data-ksopen],[data-ksr],[data-ksc],[data-ksgo],[data-ksnone],[data-kswa],[data-ksrdel],[data-ksradd]"); if (!t) return; const D = t.dataset;
+  if (D.kstell) return ksTell(t);
   if (D.ksopen) { const [fri, id] = D.ksopen.split("|"); return ksForm(fri, id); }
   if (D.ksr) { document.querySelectorAll(".ks-r button").forEach(b => b.classList.toggle("on", b === t)); return; }
   if (D.ksc !== undefined) { const c = S.form?.cands?.[+D.ksc]; if (c) ksSave(c.name, c.phone); return; }

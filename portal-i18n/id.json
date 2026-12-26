@@ -1057,5 +1057,12 @@
 "تحديد كمقروء": "Tandai sudah dibaca",
 "تعذّر تحميل تنبيهات التعاميم. أعد المحاولة.": "Notifikasi surat edaran gagal dimuat. Coba lagi.",
 "لم تتأكد قراءة التعميم. حاول مرة أخرى.": "Status sudah dibaca belum terkonfirmasi. Coba lagi.",
-"يصلك إشعار عند نشر تعميم لك أو ردّ القسم أو اعتماد الطلب أو قرب انتهاء الموافقة.": "Dapatkan notifikasi surat edaran baru, balasan bagian, persetujuan permohonan, dan persetujuan yang hampir kedaluwarsa."
+"يصلك إشعار عند نشر تعميم لك أو ردّ القسم أو اعتماد الطلب أو قرب انتهاء الموافقة.": "Dapatkan notifikasi surat edaran baru, balasan bagian, persetujuan permohonan, dan persetujuan yang hampir kedaluwarsa.",
+"جوابان مختلفان، يحسمه القسم": "Dua jawaban berbeda, bagian akan memutuskan",
+"قرر القسم التجديد": "Bagian memutuskan untuk memperpanjang",
+"قرر القسم عدم التجديد": "Bagian memutuskan untuk tidak memperpanjang",
+"طلب التجديد منسق آخر": "Koordinator lain meminta perpanjangan",
+"لا يرغب به منسق آخر": "Koordinator lain tidak ingin memperpanjang",
+"أرغب بالتجديد": "Saya ingin memperpanjang",
+"لا أرغب بالتجديد": "Saya tidak ingin memperpanjang"
 }

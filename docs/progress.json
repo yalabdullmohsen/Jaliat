@@ -1,6 +1,6 @@
 {
  "live": 720,
- "db": ["v712_safe_save_perms", "v712c_permit_mixed", "v712d_permit_pdf_retry", "v712f_tx_flow", "v712g_fast_refs", "v712h_read_pack", "v712e_reward_review_1", "v712f_req_journey_acts", "v712e_reward_review_2", "v712b_old_client_guard", "v714a_session_hash", "v715a_roles_registry", "v715b_sync_and_bookings", "v715c_mfa_ready", "v715f_office_by_role", "v715g_kuwait_today", "v715e_review_fixes", "v719a_review_fixes", "v720a_hall_links"],
+ "db": ["v712_safe_save_perms", "v712c_permit_mixed", "v712d_permit_pdf_retry", "v712f_tx_flow", "v712g_fast_refs", "v712h_read_pack", "v712e_reward_review_1", "v712f_req_journey_acts", "v712e_reward_review_2", "v712b_old_client_guard", "v714a_session_hash", "v715a_roles_registry", "v715b_sync_and_bookings", "v715c_mfa_ready", "v715f_office_by_role", "v715g_kuwait_today", "v715e_review_fixes", "v719a_review_fixes", "v720a_hall_links", "v721a_staff_decides"],
  "finance": {"sermons": "505/10100/762ce7e9815083c36fbe6dc06db1d1e2", "reward_history": "2284/5a44cee5803dccaed261e44f3cae0698", "reward_approvals": 0},
  "items": [
   {"d": "الأمن", "t": "الصلاحيات في الخادم: تعديل النشاط والإيقاف والاستبدال للموظف في قسمه", "do": "file:docs/migrations/2026-12-25_v712_safe_save_perms.sql", "test": "file:tools/sql-tests/safe_save/check.py", "live": "db:v712_safe_save_perms", "seen": "seen:فحص تراجعي على الإنتاج 25/12/2026"},
@@ -46,6 +46,7 @@
   {"d": "التشغيل", "t": "تنبيهات الصحة لا تُغلق قبل الإشعار، ولا طلب مكرر بعد انقطاع", "do": "file:docs/migrations/2026-12-26_v719a_review_fixes.sql", "test": "file:tools/tests/v719-review.test.js", "live": "db:v719a_review_fixes", "seen": "seen:طُبّق 26/12/2026، ونص الدوال على الإنتاج مطابق لما اختُبر، والأعداد والبصمات المالية كما كانت"},
   {"d": "الوظائف", "t": "لا تكرار ولا نجاح كاذب ولا ضياع تعديل زميل في كل مسارات الحفظ", "do": "file:src/base/index.html#insOnce", "test": "file:tools/e2e/integrity.e2e.js", "live": "live:720"},
   {"d": "الوظائف", "t": "ترابط القاعة والندوة وطلب المنسق", "do": "file:docs/migrations/2026-12-26_v720a_hall_links.sql", "test": "file:tools/sql-tests/safe_save/v720.py", "live": "db:v720a_hall_links", "seen": "seen:طُبّق 26/12/2026 بعد تجربة على الإنتاج أُلغي أثرها"},
+  {"d": "الوظائف", "t": "الموظف يحسم جواب التجديد المختلف ويقرر إبلاغ المنسق بتغيير البديل", "do": "file:docs/migrations/2026-12-26_v721a_staff_decides.sql", "test": "file:tools/sql-tests/safe_save/v721.py", "live": "live:721", "seen": "seen:جُرّب الحسم على الإنتاج 26/12/2026 داخل معاملة أُلغي أثرها"},
   {"d": "التصميم واللغة", "t": "إصلاحات المراجعة البصرية المستقلة لكل الشاشات", "do": "file:src/modules/components.css", "test": "file:tools/e2e/same-style.e2e.js", "live": "live:720"}
  ],
  "cancelled": [{"t": "التحقق بخطوتين للمدير ورئيس القسم", "why": "قرار المالك 26/12/2026: ما له داعي"}]

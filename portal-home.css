@@ -9,8 +9,8 @@
 .ph-chips{display:flex;flex-wrap:wrap;gap:6px}
 .ph-chip{font-size:var(--fs-xs);font-weight:600;border-radius:var(--radius-pill);padding:4px 11px;background:var(--ws);color:var(--w)}
 .ph-chip.msg{background:var(--gs);color:var(--g)}
-.ph-list{display:grid;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--card);overflow:hidden}
-.ph-r{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;padding:12px 14px}
+.ph-list{display:grid;grid-template-columns:minmax(0,1fr);border:1px solid var(--line);border-radius:var(--radius-md);background:var(--card);overflow:hidden}
+.ph-r{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;padding:12px 14px}
 .ph-r+.ph-r{border-top:1px solid var(--line)}
 .ph-r .tx{display:grid;gap:2px;min-width:0}
 .ph-r .tx b{font-size:var(--fs-md);line-height:1.45;overflow-wrap:anywhere}
@@ -20,12 +20,13 @@
 .ph-dot.i{background:var(--g);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 15%,transparent)}
 .ph-act{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .ph-act .btn{width:auto;min-width:88px}
+.ph-act{min-width:0}.ph-act .pill{white-space:normal;flex:0 1 auto;min-width:0;border-radius:var(--radius-md)}
 .ph-foot{margin:0}
 .ph-calm{grid-template-columns:auto 1fr;align-items:center;gap:12px;background:var(--card);border-color:var(--line)}
 .ph-calm .tx{display:grid;gap:2px}.ph-calm .sub{font-size:var(--fs-sm);color:var(--mu)}
 .ph-ok{width:40px;height:40px;border-radius:50%;background:var(--gs);display:grid;place-items:center}
 .ph-ok svg{width:20px;height:20px;fill:none;stroke:var(--g);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-@media (min-width:700px){.ph-r{grid-template-columns:auto 1fr auto}.ph-act{grid-column:auto;justify-content:flex-end}}
+@media (min-width:700px){.ph-r{grid-template-columns:auto minmax(0,1fr) auto}.ph-act{grid-column:auto;justify-content:flex-end}}
 
 /* طلب جديد: المسودة والنسخ والتحقق */
 .ph-draft{display:flex;align-items:center;gap:12px;padding:12px 14px;border-color:color-mix(in srgb,var(--g) 35%,var(--line));background:color-mix(in srgb,var(--gs) 70%,var(--card))}

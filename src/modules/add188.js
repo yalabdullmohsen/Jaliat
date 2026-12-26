@@ -16,6 +16,7 @@ const PIN = {
   ageTx(n) { return arAgoDays(n); },
   /* درجة الإلحاح 0..100: التجديد بقرب انتهاء الموافقة، والباقي بعمر الانتظار؛ التقارير أخف من الطلبات التي تنتظر قرارًا */
   score(x, today) {
+    if (x.k === "renew" && x.sum?.two) return 96;
     if (x.k === "renew") { const d = x.due ? PIN.days(today, x.due) : 99; return d <= 0 ? 100 : d <= 14 ? 92 : d <= 30 ? 75 : 45; }
     if (x.k === "pin") return 90;   /* صاحبه لا يستطيع الدخول حتى يصله الرقم */
     const a = PIN.age(x, today);
@@ -111,17 +112,25 @@ function pinBadge(){ const b = document.querySelector('#nav [data-nav="portal"]'
   let s = b.querySelector(".nb"); if (!s) { s = document.createElement("span"); s.className = "nb"; b.appendChild(s); } s.textContent = n || ""; s.hidden = !n; }
 /* صف الطلب بكل أزراره في مكان واحد (v664، كانت ست وحدات تعدّله بعد الرسم): التجديد: نسخ الكتاب (add328)، تم التأكيد (add341)، لا يرغب (add335)، حذف (add343). والطلب: من أنجزه (add333) و«تم عمل اللازم» (add336) */
 function pinRow(x, v){ const w = PIN.what(x), hot = x.score >= 85, id = String(x.id), pin = x.k + "|" + id, r = x.k === "request" ? v.R.get(id) : null, rk = r || (x.k === "request" ? (S.reqs || []).find(q => String(q.id) === id) : null);
-  const rn = pinRenewScope(x.k, id, v), key = rn ? rrmKey(x.k, id) : "", ed = key && S.canWrite, done = rqDoneTx(rk);
+  const two = x.k === "renew" && x.sum?.two, rn = !two && pinRenewScope(x.k, id, v), key = rn ? rrmKey(x.k, id) : "", ed = key && S.canWrite, done = rqDoneTx(rk);
   /* 21/12/2026 (تسهيل «تحتاج إجراء»): الصف كله يفتح الطلب، والشارة نوع الطلب الفعلي، وحالة الرد تظهر فقط إن رُدّ ولم يكتمل الإجراء */
   return `<div class="pv-r pin-r${hot ? " pv-new" : ""}" data-pin="${esc(pin)}"><div class="pv-n"><b><span class="chip ${hot ? "bad" : x.score >= 60 ? "warn" : ""}">${esc(rk ? rq5Kind(rk) : PIN.KIND[x.k] || x.k)}</span> ${esc(x.comm || "")}${x.who ? ` · ${esc(x.who)}` : ""}</b>${x.no ? `<span class="pin-no">رقم الطلب <b class="num">ط-${esc(x.no)}</b></span>` : ""}
       ${w ? `<span dir="auto" class="pin-w">${esc(w)}</span>` : ""}${r && PIN.hasReply(r) ? `<span class="chip ok">${esc(PIN.requestState(r))}</span>` : ""}
       <span class="s">${esc(x.k !== "renew" && x.at && String(x.at).length > 10 ? `أُرسل ${fmtTime(x.at)} · ` : "")}${PIN.ageTx(x.age)}${x.k === "renew" && x.due ? ` · ${PIN.days(TODAY, x.due) < 0 ? "انتهت الموافقة" : `بقي ${arCount(PIN.days(TODAY, x.due), "يوم")}`}` : ""}</span>`
     + (key ? rn343Line(rn343Src(x.k === "renew" ? id : "", rk)) : "")
+    + (two ? `<span class="chip bad">جوابان مختلفان</span>${two.map(y => `<span>${esc(y.comm)}: <b>${y.answer === "نعم" ? "يريد التجديد" : "لا يريد التجديد"}</b></span>`).join("")}` : "")
     + (x.dup ? `<span class="chip warn">${esc(x.dup)}</span>` : "") + (x.clash ? `<span class="chip bad">متعارض: ${esc(x.clash)}</span>` : "") + (done ? `<span class="chip ok rq-dn">${esc(done)}</span>` : "")
     + `</div><div class="pv-b"><button type="button" class="btn btn-primary" data-pin="${esc(pin)}">فتح</button>`
     + (rn && x.k === "renew" ? `<button type="button" class="btn" data-rn2no="${esc(id)}">نسخ كتاب التجديد</button>` : "")
+    + (two && S.canWrite ? `<button type="button" class="btn" data-rndec="نعم|${esc(id)}">يُجدَّد</button><button type="button" class="btn" data-rndec="لا|${esc(id)}">لا يُجدَّد</button>` : "")
     + (ed ? rrmBtn(key, x.comm) + `<button type="button" class="btn btn-ghost rt-no" data-pinno="${esc(pin)}">لا يرغب بالتجديد</button>` + rn343Btn(key, x.comm) : "")
     + `</div>` + (rk && rqDqOk(rk) ? rqDqBtn(rk) : "") + `</div>`; }
+/* جوابان مختلفان من جاليتين على موافقة مشتركة: الموظف يحسم، والخادم يحفظ من حسم والجوابين (v721) */
+async function rnDecide(t){ const [ans, no] = t.dataset.rndec.split("|"); if (!S.canWrite || t.disabled) return;
+  if (!(await uiConfirm(`الموافقة ${no}: ${ans === "نعم" ? "تُجدَّد" : "لا تُجدَّد"}. يظهر القرار للمنسقَين في البوابة.`, { title:"حسم التجديد", ok:ans === "نعم" ? "يُجدَّد" : "لا يُجدَّد" }))) return;
+  t.disabled = true; const { data, error } = await sb.rpc("renew_decide", { p_doc:no, p_answer:ans }); if (error) { t.disabled = false; return writeFail(error); }
+  if (data) S.renewAns.set(no, data); await pinLoad(); render(); toast(ans === "نعم" ? "حُسم: تُجدَّد الموافقة" : "حُسم: لا تُجدَّد الموافقة"); }
+document.addEventListener("click", ev => { const t = ev.target.closest("[data-rndec]"); if (!t) return; ev.stopImmediatePropagation(); rnDecide(t); }, true);
 function pinBody(){ const v = pinView(), A = PIN.rank(v.open, TODAY), C = A.filter(x => x.stage), L = A.filter(x => !x.stage), D = v.followDone.concat(v.done.map(r => ({request:r,sat:r.updated_at || r.created_at}))).sort((a, b) => String(b.sat).localeCompare(String(a.sat))), tab = ["rep", "done"].includes(S.f.pft) ? S.f.pft : "open";
   const tabs = `<nav class="rk-k pin3" role="tablist">${[["open", "لم يُرد عليها", A.length, "hand", "act"], ["rep", "تم الرد", v.rep.length, "chat", "wait"], ["done", "تم الإجراء", D.length, "checksq", "ok"]].map(([k, l, n, ic, cls]) => `<button type="button" role="tab" aria-selected="${k === tab}" class="rk-t ${esc(cls)}${k === tab ? " on" : ""}" data-pft="${k}"><span class="rk-ic">${ei(ic)}</span><b class="num">${n}</b><span class="rk-l">${esc(l)}</span></button>`).join("")}</nav>`;
   if (tab === "rep") return tabs + `<div class="sg-list">${v.rep.map(pinDoneRequest).join("") || `<div class="panel empty">لا طلبات رُدّ عليها وبقي إجراؤها.</div>`}</div>`;

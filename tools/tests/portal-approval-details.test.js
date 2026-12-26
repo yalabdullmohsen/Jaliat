@@ -17,7 +17,7 @@ function load(approvals, today = "2026-11-29") {
     daysTxt: a => (a.days || []).map(d => ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"][d]).join("، "),
     kwYmd: ms => new Date(ms + 108e5).toISOString().slice(0, 10), $: () => null, document: { addEventListener: (t, f) => (L[t] = L[t] || []).push(f) },
   };
-  vm.runInNewContext(REN + code + ";this.apState = apState;this.apDue = apDue;this.apActs = apActs;this.rnAny = rnAny;", ctx); const shown = []; ctx.sheet = (t, b) => shown.push({ t, b });
+  vm.runInNewContext(REN + code + ";this.apState = apState;this.apDue = apDue;this.apActs = apActs;this.rnAny = rnAny;this.rnState = rnState;", ctx); const shown = []; ctx.sheet = (t, b) => shown.push({ t, b });
   return { ctx, shown, L };
 }
 const A = [{ no: "2611-6148", subj: "درس أسبوعي للجالية", start: "2026-06-01", end: "2026-12-04", answer: null,
@@ -54,7 +54,7 @@ test("المواضع: لا يُفتح الكتاب من الرئيسية ولا 
   assert.doesNotMatch(html, /<h2>موافقات تقترب من نهايتها<\/h2>/);
   assert.match(html, /<h2>أنشطة تقترب نهاية موافقتها<\/h2><\/div><div class="card list">'\+soon\.map\(a=>\{const d=left\(apEnd\(a\)\);return'<div class="row"><div class="tx">/);
   assert.doesNotMatch(html, /\["ap","الموافقات"\]/);
-  assert.match(html, /data-ra="نعم"|data-ra=/); assert.match(html, /if\(D\.ra\)\{t\.disabled=true;try\{await rpc\("portal_me_renew"/);
+  assert.match(html, /data-ra="نعم"|data-ra=/); assert.match(html, /if\(D\.ra\)\{t\.disabled=true;try\{const z=await rpc\("portal_me_renew"/);
   assert.match(html, /ev\.target\.closest\("button,a,select,input,textarea"\)\)return;apDetails/);
 });
 
@@ -73,4 +73,14 @@ test("v395: محاضرة ليوم واحد انتهت وموافقتها سار�
   const { ctx, shown } = load([{ no: "9", end: "2027-01-01", due: true, rend: "2027-01-01", acts: [{ id: "x1", type: "محاضرة دينية", mosque: "عبيد", due: true }] }]);
   ctx.I.acts = [{ id: "x1", grp: "past" }]; assert.equal(ctx.apDue(ctx.I.approvals[0]), false); ctx.apDetails("9"); assert.match(shown[0].b, /عبيد/);
   ctx.I.acts = [{ id: "x1", grp: "now" }]; assert.equal(ctx.apDue(ctx.I.approvals[0]), true);
+});
+
+test("v721: موافقة مشتركة: من لم يجب يستطيع أن يخالف، والتعارض عند القسم، والمحسوم لا يُلغى", () => {
+  const { ctx } = load([]), a = { no: "9", end: "2026-12-04", answer: "نعم" };
+  assert.match(ctx.rnState({ ...a, mine: true }), /طلبت التجديد.*data-rc="1"/);
+  assert.match(ctx.rnState({ ...a, mine: false }), /طلب التجديد منسق آخر.*data-ra="لا"/); assert.match(ctx.rnState({ ...a, answer: "لا", mine: false }), /data-ra="نعم"/);
+  for (const mine of [true, false]) assert.match(ctx.rnState({ ...a, mine, clash: true }), /جوابان مختلفان، يحسمه القسم.*data-rc="1"/);
+  const d = ctx.rnState({ ...a, mine: true, decided: true }); assert.match(d, /قرر القسم التجديد/); assert.doesNotMatch(d, /<button/);
+  assert.match(ctx.apState({ ...a, clash: true }), /يحسمه القسم/); assert.match(ctx.rnState(a), /data-rc="1"/, "رد خادم قديم بلا الحقول الجديدة");
+  const H = fs.readFileSync(require.resolve("../../portal-home.js"), "utf8"); assert.match(H, /a\.clash \|\| \(a\.mine === false && !a\.decided\)/, "«لا» من منسق آخر تظهر لزميله ليخالفها");
 });

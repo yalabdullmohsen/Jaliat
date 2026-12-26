@@ -1057,5 +1057,12 @@
 "تحديد كمقروء": "Markahan bilang nabasa",
 "تعذّر تحميل تنبيهات التعاميم. أعد المحاولة.": "Hindi ma-load ang mga abiso. Subukan muli.",
 "لم تتأكد قراءة التعميم. حاول مرة أخرى.": "Hindi nakumpirma na nabasa ang sirkular. Subukan muli.",
-"يصلك إشعار عند نشر تعميم لك أو ردّ القسم أو اعتماد الطلب أو قرب انتهاء الموافقة.": "Makatanggap ng abiso tungkol sa bagong sirkular, sagot ng departamento, pag-apruba, at nalalapit na pag-expire."
+"يصلك إشعار عند نشر تعميم لك أو ردّ القسم أو اعتماد الطلب أو قرب انتهاء الموافقة.": "Makatanggap ng abiso tungkol sa bagong sirkular, sagot ng departamento, pag-apruba, at nalalapit na pag-expire.",
+"جوابان مختلفان، يحسمه القسم": "Magkaibang sagot, ang departamento ang magpapasya",
+"قرر القسم التجديد": "Nagpasya ang departamento na i-renew",
+"قرر القسم عدم التجديد": "Nagpasya ang departamento na huwag i-renew",
+"طلب التجديد منسق آخر": "Humiling ng renewal ang ibang coordinator",
+"لا يرغب به منسق آخر": "Ayaw ng ibang coordinator ng renewal",
+"أرغب بالتجديد": "Gusto kong i-renew",
+"لا أرغب بالتجديد": "Ayaw kong i-renew"
 }

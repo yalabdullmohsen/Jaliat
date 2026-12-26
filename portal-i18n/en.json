@@ -1057,5 +1057,12 @@
 "تحديد كمقروء": "Mark as read",
 "تعذّر تحميل تنبيهات التعاميم. أعد المحاولة.": "Couldn't load circular alerts. Try again.",
 "لم تتأكد قراءة التعميم. حاول مرة أخرى.": "Couldn't confirm that the circular was read. Try again.",
-"يصلك إشعار عند نشر تعميم لك أو ردّ القسم أو اعتماد الطلب أو قرب انتهاء الموافقة.": "Get notified about new circulars, department replies, request approvals, and approvals nearing expiry."
+"يصلك إشعار عند نشر تعميم لك أو ردّ القسم أو اعتماد الطلب أو قرب انتهاء الموافقة.": "Get notified about new circulars, department replies, request approvals, and approvals nearing expiry.",
+"جوابان مختلفان، يحسمه القسم": "Two different answers, the department will decide",
+"قرر القسم التجديد": "The department decided to renew",
+"قرر القسم عدم التجديد": "The department decided not to renew",
+"طلب التجديد منسق آخر": "Another coordinator requested renewal",
+"لا يرغب به منسق آخر": "Another coordinator does not want renewal",
+"أرغب بالتجديد": "I want renewal",
+"لا أرغب بالتجديد": "I do not want renewal"
 }
