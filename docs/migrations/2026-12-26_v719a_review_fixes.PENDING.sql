@@ -7,6 +7,11 @@ select private.fn_patch('public.health_check()',
     and (key not in ('permit_auto','permit_pdf','dept_sep','policy_fn') or (key = 'permit_auto' and last_seen < now() - interval '2 hours'));
   update health_events set notified = false where status = 'مغلق' and notified;$b$);
 
+--    وتعثّر عابر لمهمة نجحت بعده مباشرة (مثل job startup timeout لثانية) ليس خللًا يُشعَر به.
+select private.fn_patch('public.health_check()',
+  $a$where d.status = 'failed' and d.start_time > now() - interval '2 hours' group by j.jobname$a$,
+  $b$where d.status = 'failed' and d.start_time > now() - interval '2 hours' and not exists (select 1 from cron.job_run_details o where o.jobid = d.jobid and o.status = 'succeeded' and o.start_time > d.start_time) group by j.jobname$b$);
+
 -- 2) إعادة إرسال المنسق بعد انقطاع الشبكة لا تنشئ طلبًا ثانيًا: معرّف إرسال من المتصفح، والطلب الأول يُعاد رقمه
 select private.fn_patch('public.portal_submit(text,jsonb)',
   $a$|| case when cv is null then '{}'::jsonb else jsonb_build_object('cover', cv) end)$a$,
