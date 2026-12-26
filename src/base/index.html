@@ -409,18 +409,18 @@ const PACK_RPC = new Set(["my_authority", "comms_retired", "perm_admin_cap", "po
 /* v731 (قياس 26/12/2026): الفتح يُخرج نحو 35 طلبًا في لحظة واحدة، وعلى خادم صغير يخنق بعضها بعضًا (من 16 إلى 25 ثانية بدل ثانيتين). فلا يعمل أكثر من 3 قراءات معًا:
    العاجل أولًا، ثم ما تجمّع في حزم، ثم الثقيل الذي لا ينتظره أحد. والكتابة لا تنتظر أبدًا. ومكان المعلّق يُحرَّر بعد 12 ثانية فلا يتوقف الصف */
 const GATE = { n:0, max:3, hi:[], lo:[] }, GATE_LOW = /\/rest\/v1\/(rpc\/(radar_sync|sla_log_list|act_exec|sermon_amounts|permit_assets_get|radar_stats)|watheqa_docs|audit|page_views|push_subs|od_saves)(\?|$)/;
-const gateTake = () => { GATE.n++; let held = true, t = 0; const free = () => { if (!held) return; held = false; clearTimeout(t); GATE.n--; gatePump(); }; t = setTimeout(free, 12000); return free; };
-const gated = (fn, low) => new Promise((ok, no) => { (low ? GATE.lo : GATE.hi).push(() => { const free = gateTake(); Promise.resolve().then(fn).then(ok, no).finally(free); }); gatePump(); });
+const gateTake = () => { GATE.n++; let held = true, t = 0; const leaveGate = () => { if (!held) return; held = false; clearTimeout(t); GATE.n--; gatePump(); }; t = setTimeout(leaveGate, 12000); return leaveGate; };
+const gated = (fn, low) => new Promise((ok, no) => { (low ? GATE.lo : GATE.hi).push(() => { const leaveGate = gateTake(); Promise.resolve().then(fn).then(ok, no).finally(leaveGate); }); gatePump(); });
 function gatePump(){ while (GATE.n < GATE.max) { const next = GATE.hi.shift() || packTake() || (!PACK.t && GATE.n < GATE.max - 1 ? GATE.lo.shift() : null);   /* الثقيل لا يسبق حزمة تتجمع، ويترك مكانًا للعاجل */ if (!next) return; next(); } }
 const packAdd = (it, url, o) => new Promise((ok, no) => { PACK.q.push({ ...it, url, o, ok, no }); PACK.t ||= setTimeout(packFlush, performance.now() < 12000 ? 30 : 8); });
 function packFlush(){ PACK.t = 0; PACK.due = PACK.q.length; gatePump(); }
 /* حزمة واحدة لكل مكان يفرغ: 14 قراءة من صاحب واحد، فيها ثقيلتان على الأكثر. وما وصل أثناء الانتظار ينضم إليها */
 function packTake(){ if (!PACK.due || !PACK.q.length) return null; const key = PACK.q[0].key, b = []; let hv = 0; PACK.q = PACK.q.filter(x => { const h = PACK.heavy.has(x.name); if (x.key !== key || b.length >= 14 || (h && hv >= 2)) return true; if (h) hv++; b.push(x); return false; });
-  PACK.due = PACK.q.length; return () => { const free = gateTake(); void packSend(b, free); }; }
-async function packSend(b, free){ const solo = () => { free(); b.forEach(x => (b.length < 2 ? plainFetch(x.url, x.o) : inLane(() => plainFetch(x.url, x.o, fn => fn()))).then(x.ok, x.no)); }; if (b.length < 2) return solo();
+  PACK.due = PACK.q.length; return () => { void packSend(b, gateTake()); }; }
+async function packSend(b, done){ const solo = () => { done(); b.forEach(x => (b.length < 2 ? plainFetch(x.url, x.o) : inLane(() => plainFetch(x.url, x.o, fn => fn()))).then(x.ok, x.no)); }; if (b.length < 2) return solo();
   let R = null; try { const H = new Headers(b[0].o.headers || {}); for (const k of ["prefer", "range", "accept-profile"]) H.delete(k); H.set("content-type", "application/json"); H.set("content-profile", "public");
     const r = await calm(() => fetch(SB_URL + "/rest/v1/rpc/read_pack", { method:"POST", headers:H, body:JSON.stringify({ p:b.map(x => x.j) }) })); if (r.status === 404) PACK.off = true; if (r.ok) R = await r.json(); } catch (_) { /* يُرسل كل طلب وحده */ }
-  if (!Array.isArray(R) || R.length !== b.length) return solo(); free();
+  if (!Array.isArray(R) || R.length !== b.length) return solo(); done();
   b.forEach((x, i) => { const z = R[i], hd = { "content-type":"application/json; charset=utf-8" }; if (z.e) return x.ok(new Response(JSON.stringify(z.e), { status:z.e.code === "42501" ? 403 : 400, headers:hd }));
     if (!x.j.rpc) { const k = z.d.length, f = x.j.off || 0; hd["content-range"] = (k ? f + "-" + (f + k - 1) : "*") + "/" + (z.n ?? "*"); }
     x.ok(new Response(JSON.stringify(z.d ?? null), { status:200, headers:hd })); }); }
