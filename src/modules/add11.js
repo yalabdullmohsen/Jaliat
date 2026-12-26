@@ -338,7 +338,7 @@ function alerts0(){
   const cf = S.E.filter(e => e.cf.length && RUN(e)).length; if (cf) A.push({ k:"bad", t:`${arCount(Math.round(cf / 2) || 1, "تعارض")} في الأنشطة الجارية`, go:"acts", f:{ cf:1 } });
   if (typeof SR !== "undefined" && SR.loaded !== false) { const d = dOf(TODAY); d.setDate(d.getDate() - ((d.getDay() + 2) % 7)); const fri = isoOf(d); const miss = [...S.khatibs.keys()].filter(k => !SR.rows.has(fri + "|" + k)).length; if (fri < TODAY && miss && S.khatibs.size) A.push({ k:"t1", t:`${arCount(miss, "خطبة", { adj:"غير مسجل" })} لجمعة ${fmt(fri)}`, go:"rewards" }); }
   const today = S.E.filter(e => e.live && e.start <= TODAY && e.end >= TODAY && e.days.includes(dOf(TODAY).getDay())).length; A.push({ k:"ok", t:`${arCount(today, "نشاط")} اليوم`, go:"weekly" });
-  /* يضم هنا أغلفة add12 وadd13 وadd15 وadd96 بالترتيب نفسه (مع add14 بين add13 وadd15): D-02 */
+  /* يضم هنا أغلفة add12 وadd14 وadd15 وadd96 بهذا الترتيب: D-02 */
   { const t = bkLive().filter(b => b.day === TODAY); const tent = bkLive().filter(b => b.status === "مبدئي" && b.day >= TODAY && b.day <= addDays(TODAY, 7));
   if (tent.length) A.splice(1, 0, { k:"warn", t:`${arCount(tent.length, "حجز", { tail:"قاعة", adj:"مبدئي" })} يحتاج تأكيد هذا الأسبوع`, go:"halls" });
   A.push({ k:"ok", t:`${arCount(t.length, "حجز", { tail:"قاعة" })} اليوم`, s:t.map(b => `${hallBy[b.hall]?.name || "قاعة"} ${t12(b.t_from)}`).join("، "), go:"halls" }); }

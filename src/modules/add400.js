@@ -12,7 +12,7 @@ const axColor = a => (AX_LABEL[a] || ["", ""])[1];
 
 /* ---- الوقت بتوقيت الكويت، نظام 12 ساعة، أرقام لاتينية وص/م ----
    مصدر واحد لتفضيل المالك (Asia/Kuwait، 12 ساعة). يقبل Date أو نصًّا زمنيًّا أو مللي-ثانية.
-   كانت صيغة toLocaleTimeString نفسها مكرَّرة حرفيًّا في add25/26/57/59/220. */
+   كانت صيغة toLocaleTimeString نفسها مكرَّرة حرفيًّا في وحدات عدة. */
 const kwClock = v => {
   const d = v instanceof Date ? v : new Date(v);
   return isNaN(d) ? "" : d.toLocaleTimeString("ar-KW-u-nu-latn", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Kuwait" });

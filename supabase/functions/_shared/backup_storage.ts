@@ -30,13 +30,15 @@ export async function listBucket(st: any, bucket: string): Promise<F[]> {
   return files.sort((a, b) => (a.path < b.path ? -1 : 1));
 }
 // known: ما لدى الماك من قبل ({bucket,path,etag}) ← لا رابط لما لم يتغيّر (نسخ تفاضلي). بلا known = كل الملفات الدائمة.
-export async function inventory(st: any, buckets: { id: string }[], opt: { known?: any[]; transient?: boolean } = {}) {
+export async function inventory(st: any, buckets: { id: string }[], opt: { known?: any[]; transient?: boolean; kept?: string[] } = {}) {
   const key = (b: unknown, p: unknown, e: unknown) => JSON.stringify([b, p, e]);
   const known = new Set((Array.isArray(opt.known) ? opt.known : []).map((k) => key(k?.bucket, k?.path, k?.etag)));
+  const kept = new Set(opt.kept ?? []);
   const files: F[] = [], skipped: { bucket: string; note: string }[] = [];
   for (const b of buckets) {
     if (TRANSIENT.includes(b.id) && !opt.transient) { skipped.push({ bucket: b.id, note: "transient" }); continue; }
-    const L = await listBucket(st, b.id), need = L.filter((f) => !f.etag || !known.has(key(f.bucket, f.path, f.etag)));
+    // صوت ثبت حفظه على جهاز الويندوز (rec_audio_kept): خارج نسخة الماك بقرار المالك 26/12/2026
+    const all = await listBucket(st, b.id), L = b.id === "requests" ? all.filter((f) => !kept.has(f.path)) : all, need = L.filter((f) => !f.etag || !known.has(key(f.bucket, f.path, f.etag)));
     L.forEach((f) => { if (!need.includes(f)) f.unchanged = true; });
     for (let i = 0; i < need.length; i += 500) {
       const part = need.slice(i, i + 500), { data, error } = await st.from(b.id).createSignedUrls(part.map((f) => f.path), SIGN_TTL);
@@ -45,6 +47,7 @@ export async function inventory(st: any, buckets: { id: string }[], opt: { known
       // رابط ناقص = فشل صريح: لا تُعلن نسخة مكتملة وفيها ملف بلا رابط
       for (const f of part) { f.url = (by.get(f.path) as string) ?? null; if (!f.url) throw new Error("sign"); }
     }
+    if (all.length > L.length) skipped.push({ bucket: b.id, note: `audio ${all.length - L.length}` });
     files.push(...L);
   }
   return { files, skipped };

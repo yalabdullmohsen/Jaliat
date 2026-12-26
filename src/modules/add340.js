@@ -5,7 +5,7 @@
       مع «المنسقون» في النظام (جديد، تغيّر الهاتف، مطابق، مكرر، ناقص، وفي النظام ولم يُذكر).
    3) زر «اعتماد وإضافة الأنشطة للنظام» لا يظهر لطلب بلا أنشطة (تحديث بيانات، حجز قاعة). */
 const RQ340_DONE = ["معتمد", "مرفوض", "مكتمل", "ملغى"];
-const ph340 = p => String(p || "").replace(/\D/g, "").slice(-8);
+const phTail = p => String(p || "").replace(/\D/g, "").slice(-8);
 const nm340 = s => String(s || "").replace(/[ً-ٰٟ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").trim();
 function rq340Owner(r){ const o = r.data?.owner; return o?.id ? o : null; }
 /* The request is the source of truth; these are not additional tasks or database writes. */
@@ -88,14 +88,14 @@ function rq340Team(r){
   const comm = commBase(String(d.comm || "").split(" - ")[0]);
   const sys = (S.coords || []).filter(c => commBase(String(c.comm || "").split(" - ")[0]) === comm && c.status !== "سابق");
   const seen = new Set(), used = new Set(), rows = [];
-  sent.forEach(t => { const key = nm340(t.name) + "|" + ph340(t.phone);
-    if (seen.has(nm340(t.name)) && !ph340(t.phone)) { rows.push([t, null, "dup", "مكرر في الطلب (بلا هاتف)"]); return; }
+  sent.forEach(t => { const key = nm340(t.name) + "|" + phTail(t.phone);
+    if (seen.has(nm340(t.name)) && !phTail(t.phone)) { rows.push([t, null, "dup", "مكرر في الطلب (بلا هاتف)"]); return; }
     if (seen.has(key)) { rows.push([t, null, "dup", "مكرر في الطلب"]); return; } seen.add(key); seen.add(nm340(t.name));
-    const m = sys.find(c => nm340(c.name) === nm340(t.name)) || (ph340(t.phone) && sys.find(c => ph340(c.phone) === ph340(t.phone)));
+    const m = sys.find(c => nm340(c.name) === nm340(t.name)) || (phTail(t.phone) && sys.find(c => phTail(c.phone) === phTail(t.phone)));
     if (m) used.add(m);
-    if (!ph340(t.phone)) rows.push([t, m, "warn", "الهاتف غير مكتوب"]);
+    if (!phTail(t.phone)) rows.push([t, m, "warn", "الهاتف غير مكتوب"]);
     else if (!m) rows.push([t, null, "new", "جديد، غير موجود في النظام"]);
-    else if (ph340(m.phone) !== ph340(t.phone)) rows.push([t, m, "chg", `تغيّر الهاتف (في النظام ${m.phone || "—"})`]);
+    else if (phTail(m.phone) !== phTail(t.phone)) rows.push([t, m, "chg", `تغيّر الهاتف (في النظام ${m.phone || "—"})`]);
     else if (nm340(m.name) !== nm340(t.name)) rows.push([t, m, "chg", `الاسم في النظام: ${m.name}`]);
     else rows.push([t, m, "same", "مطابق للنظام"]); });
   const miss = sys.filter(c => !used.has(c));

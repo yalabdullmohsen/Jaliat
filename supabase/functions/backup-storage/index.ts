@@ -20,7 +20,8 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({})) || {};
     const { data: buckets, error } = await sb.storage.listBuckets();
     if (error) throw error;
-    const t0 = Date.now(), r = await inventory(sb.storage, buckets ?? [], { known: body.known, transient: body.transient === true });
+    const k = await sb.rpc("rec_audio_kept"); // تعذّره = لا استثناء، فتُنسخ كل الملفات
+    const t0 = Date.now(), r = await inventory(sb.storage, buckets ?? [], { known: body.known, transient: body.transient === true, kept: k.error ? [] : (k.data as string[]) });
     console.log("backup-storage", r.files.length, "files", Date.now() - t0, "ms");
     return json({ buckets: (buckets ?? []).map((b) => ({ id: b.id, public: b.public, file_size_limit: b.file_size_limit, allowed_mime_types: b.allowed_mime_types })), files: r.files, skipped: r.skipped });
   } catch (e) { console.error("backup-storage", (e as Error).message); return json({ error: "storage" }, 500); }

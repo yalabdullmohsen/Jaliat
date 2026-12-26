@@ -187,3 +187,5 @@ wqx_timeline
 renew_decide
 swap_tell_coord
 reward_sheet_review
+rec_audio_list
+rec_audio_saved

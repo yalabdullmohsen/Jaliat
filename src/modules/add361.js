@@ -4,8 +4,7 @@
    3) تسجيل تراجع عنه المنسق قبل اطلاع القسم: يبقى محفوظًا بعلامة واضحة، ولا يُعد جديدًا. */
 const CA = { asks:[] };
 /* اسم جالية عام («الهندية – الأوردية») له أكثر من منسق: المرشحون منسقو المجموعة نفسها */
-const caKey = s => String(s || "").replace(/[–—]/g, "-").replace(/\s+/g, " ").trim();
-const caCands = cm => (S.comms || []).filter(c => c.group && caKey(c.group) === caKey(cm)).map(c => c.name);
+const caCands = cm => (S.comms || []).filter(c => c.group && dsh(c.group) === dsh(cm)).map(c => c.name);
 const caOpen = cm => !commNames.includes(cm) && caCands(cm).length > 0;
 const caOpts = (cm, first) => { const C = caCands(cm), R = commNames.filter(c => !C.includes(c)); return `<option value="">${esc(first)}</option>` + (C.length ? `<optgroup label="منسقو ${esc(cm)}">${C.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("")}</optgroup>` : "") + `<optgroup label="كل الجاليات">${R.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("")}</optgroup>`; };
 function caPanel(){ if (!S.canWrite) return ""; const K = [...S.khatibs].filter(([, k]) => caOpen(k.comm)), A = S.E.filter(e => e.now && caOpen(e.comm)), by = new Map(); if (!K.length && !A.length) return "";

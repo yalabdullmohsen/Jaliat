@@ -47,3 +47,4 @@ test("الجسر 3.1: MD5 يطابق مكتبة Node على أحجام حدّي�
   const { md5 } = wqFns(), c = require("node:crypto");
   for (const n of [0, 1, 55, 56, 57, 63, 64, 65, 119, 120, 1000, 1048577]) { const b = c.randomBytes(n); assert.equal(md5(new Uint8Array(b)), c.createHash("md5").update(b).digest("hex"), "n=" + n); }
 });
+test("backup-storage: صوت محفوظ على الويندوز لا يُنسخ إلى الماك، وغيره يُنسخ", async () => { const { inventory } = await mod; const r = await inventory(fake({ requests: { "a.m4a": "1", "b.m4a": "2" } }), [{ id: "requests" }], { kept: ["a.m4a"] }); assert.deepEqual(r.files.map(f => f.path), ["b.m4a"]); assert.equal(r.skipped[0].note, "audio 1"); });
