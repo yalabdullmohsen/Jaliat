@@ -1,0 +1,26 @@
+// v735: الحفظ البطيء والرد الضائع. تُشغَّل الدوال الفعلية من src/base/index.html
+const { test } = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
+const R = path.join(__dirname, "../.."), B = fs.readFileSync(path.join(R, "src/base/index.html"), "utf8"), rd = f => fs.readFileSync(path.join(R, f), "utf8");
+const SRC = B.slice(B.indexOf("const closeForm = "), B.indexOf("const dis = ()"));
+const mk = (sb = {}) => { const S = { form:null }, log = [], document = { querySelectorAll:() => [] };
+  return { S, log, ...new Function("S", "closeDrawer", "document", "toast", "sb", "crypto", SRC + "; return { closeForm, saveOnce, formId, insNew, latest };")(S, () => { S.form = null; log.push("close"); }, document, m => log.push(m), sb, globalThis.crypto) }; };
+test("رد متأخر لا يغلق نموذجًا آخر", () => { const x = mk(), A = {}, C = {}; x.S.form = C; assert.equal(x.closeForm(A), false); assert.equal(x.S.form, C); assert.equal(x.closeForm(C), true); assert.deepEqual(x.log, ["close"]); });
+test("ضغطتان أثناء الحفظ: كتابة واحدة، وبعد الفشل تُتاح الإعادة", async () => { const x = mk(), F = {}; let n = 0; x.S.form = F; const go = () => x.saveOnce(F, async () => { n++; await new Promise(r => setTimeout(r, 5)); });
+  await Promise.all([go(), go(), go()]); assert.equal(n, 1); await go(); assert.equal(n, 2); });
+test("الإعادة بعد ضياع الرد: المعرّف نفسه، والسجل المحفوظ يرجع بدل تكراره", async () => { const db = new Map(), sb = { from:() => ({ insert:row => ({ select:() => ({ single:async () => db.has(row.id) ? { data:null, error:{ code:"23505" } } : (db.set(row.id, row), { data:row, error:null }) }) }), select:() => ({ eq:(_, id) => ({ maybeSingle:async () => ({ data:db.get(id) || null }) }) }) }) };
+  const x = mk(sb), F = {}, a = await x.insNew("tasks", { id:x.formId(F), t:1 }), b = await x.insNew("tasks", { id:x.formId(F), t:1 }); assert.equal(db.size, 1); assert.equal(b.error, null); assert.equal(b.data, a.data); assert.notEqual(x.formId({}), F.nid);
+  const c = await x.insNew("tasks", { id:x.formId(F), t:2 }); assert.equal(c.data, null); assert.equal(c.error.code, "ENJ_FIRST", "نموذج عُدّل بعد المحاولة الأولى لا يقول تم"); assert.equal(db.get(F.nid).t, 1); });
+test("قراءة أقدم وصلت متأخرة تُهمل", () => { const x = mk(), a = x.latest("t"), b = x.latest("t"), c = x.latest("u"); assert.equal(a(), false); assert.equal(b(), true); assert.equal(c(), true); });
+test("الشاشات تستعمل هذه الدوال: لا إغلاق غير مشروط بعد إنشاء مهمة أو حجز أو سؤال أو تصريح أو تعميم", () => {
+  for (const [f, a, b] of [["add14.js", "async function taskSave0", "function tkXlsx"], ["add12.js", "async function bkSave1", "function bkErr"], ["add15.js", "async function qSend0", "linkOn("], ["add63.js", "async function permitIssue0", "function grantForm83"], ["add367.js", "async function circSend", "function circNo"]]) {
+    const s = rd("src/modules/" + f), c = s.slice(s.indexOf(a), s.indexOf(b, s.indexOf(a))); assert.ok(c.length > 200, f); assert.ok(!/closeDrawer\(\)/.test(c), f); assert.match(c, /closeForm\(F\)/); } });
+test("البوابة: رد حساب سابق يُهمل، والتبديل يصفّر بيانات كل الصفحات، وانتهاء الجلسة يبقي المسودة", async () => {
+  const h = rd("portal.html"), src = h.slice(h.indexOf("const arMsg="), h.indexOf("return j};", h.indexOf("const arMsg=")) + 10); let S_ = "a", rel;
+  const w = { get S_(){ return S_; } }, f = new Function("w", "fetch", "U", "K", "rpcSig", "logout", `with(w){${src};return {rpc,rpcAs,arMsg}}`);
+  const X = f(w, () => new Promise(r => { rel = () => r({ ok:true, json:async () => ({ v:1 }) }); }), "", "", () => null, () => {});
+  let got = 0; X.rpc("x", { p_s:"a" }).then(() => got++); S_ = "b"; rel(); await new Promise(r => setTimeout(r, 5)); assert.equal(got, 0, "رد الحساب السابق"); X.rpc("x", { p_s:"b" }).then(() => got++); rel(); await new Promise(r => setTimeout(r, 5)); assert.equal(got, 1);
+  S_ = "a"; X.rpcAs("x", { p_s:"a" }).then(() => got++); S_ = "b"; rel(); await new Promise(r => setTimeout(r, 5)); assert.equal(got, 2, "المزامنة تنتهي دائمًا");
+  assert.equal(X.arMsg("canceling statement due to statement timeout"), "تعذّر الاتصال، أعد المحاولة"); assert.equal(X.arMsg("اكتب الاسم"), "اكتب الاسم");
+  for (const p of ["portal-khat.js", "portal-reclink.js", "portal-home.js", "portal-profile.js", "portal-cal.js", "portal-nav.js"]) assert.match(rd(p), /addEventListener\("pc:who"/, p);
+  assert.match(h, /if\(ended\)LS\.s\("I",""\);else LS\.out\(\)/); const uj = new Function(h.slice(h.indexOf("const upJson="), h.indexOf(",upOk=")) + ";return upJson")(); for (const st of [500, 401, 429]) await assert.rejects(uj({ status:st, json:async () => ({ ok:false, msg:"تعذّر تجهيز الرفع" }) }), TypeError, "يُحفظ التسجيل ولا يسقط"); assert.equal((await uj({ status:200, json:async () => ({ ok:false, msg:"رفض" }) })).msg, "رفض");
+  assert.match(h, /if\(isNet\(x\)\)return qKeep\(blob,REC\)/); });

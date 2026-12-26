@@ -13,8 +13,8 @@ const DEPT = "إدارة العلاقات الخارجية، قسم الجالي
 const rqAt = r => r?.created_at ? `${r.data?.src === "portal" ? "أُرسل" : "سُجّل"} ${fmtTime(r.created_at)}` : fmt(r?.data?.date || "");
 const reqAccountScope = () => S.me?.id ? S.me.id + ":" + (typeof jlSec === "function" ? jlSec() : "") : "";
 async function loadReqs(){ const scope=reqAccountScope();if(!scope)return false;
-  const { data, error } = await sbAll("requests", { order:[["created_at", false]] });
-  if (error || reqAccountScope()!==scope) return false;
+  const now = latest("reqs"), { data, error } = await sbAll("requests", { order:[["created_at", false]] });
+  if (error || !now() || reqAccountScope()!==scope) return false;
   S.reqs = data || S.reqs || []; S.reqLoadedScope=scope; S.reqLoadedAt=Date.now(); return true; }
 let x11Channel = null;
 function live11(){
@@ -206,8 +206,8 @@ async function rqDeleteInquiry(r){
 }
 /* النشاط كما يُسجل: بلا اسم المسجد الخام، والبدلاء المذكورون في ملاحظات المنسق في ملاحظات النشاط */
 const actClean = ({ mosRaw, alt, spare, ...x }) => ({ ...x, ...(alt || spare ? { notes:[x.notes, alt && `البديل: ${alt.join("، ")}`, spare && `الاحتياط: ${spare.join("، ")}`].filter(Boolean).join(" · ") } : {}) });
-async function rqApprove(){ const F = S.form; if (!F || F.saving) return; F.saving = true; try { await rqApprove1(); } finally { F.saving = false; } }   /* ضغطتان لا تضيفان النشاط مرتين */
-async function rqApprove1(){
+async function rqApprove(){ return saveOnce(S.form, rqApprove1); }   /* ضغطتان لا تضيفان النشاط مرتين */
+async function rqApprove1(){ const F = S.form;
   const r = S.reqs.find(x => x.id === S.form?.id);
   if (!r || r.data?.kind === "استفسار" || !S.canWrite || !(await rqApprovalAllowed(r)) || S.form?.id !== r.id) return;
   const f = rqRead(); const miss = (id, m) => { const x = $("#" + id), d = x?.closest("details"); if (d) d.open = true; x?.scrollIntoView({ block:"center" }); x?.focus(); toast(m); };   /* الحقل الناقص قد يكون في قسم مطوي */
@@ -220,7 +220,7 @@ async function rqApprove1(){
     if (!docBy[f.doc]) await T.ref("docs", [...S.docs, { no:f.doc, date:f.date || f.start, subj:f.subj || `موافقة ${todo[0]?.type || "نشاط"}، ${f.comm}`, comm:f.comm, start:f.start, end:f.end, notes:f.coord ? "المنسق: " + f.coord : "" }]);
     let n = Math.max(0, ...[...S.acts.values()].map(a => a.n || 0));
     for (const a of todo) { n++; const x = actClean(a); await T.put("acts", null, { ...x, comm:f.comm, doc:f.doc, start:"", end:"", status:"مجدول", n }); }
-    $("#rq-st").value = "معتمد"; if (!(await rqSave(true))) return; closeDrawer(); toast(`اعتُمد الطلب وأُضيف ${arCount(todo.length, "نشاط")}`); render();
+    $("#rq-st").value = "معتمد"; if (!(await rqSave(true))) return; closeForm(F); toast(`اعتُمد الطلب وأُضيف ${arCount(todo.length, "نشاط")}`); render();
   } catch (e) { writeFail(e); }
 }
 
@@ -345,7 +345,7 @@ function alerts0(){
   { const n = qOpen().length; if (n) A.unshift({ k:"gold", t:`${arCount(n, "سؤال", { adj:"موجّه" })} لك بانتظار إجابتك`, go:"questions" }); }
   if (S.canWrite) { const E = S.E;
   const P = S.permits || [], pc = apprCtx(), noPerm = E.filter(e => RUN(e) && permitDue(e, pc) && !P.some(p => p.act_id === e.id && pStatus(p)[0] === "ساري"));
-  if (noPerm.length && P.length) A.push({ k:"gold", t:`${arCount(noPerm.length, "نشاط", { adj:"جارٍ" })} بلا تصريح ساري`, s:"أصدر التصاريح من صفحة الأنشطة", go:"acts", f:{ st:"run" } });
+  if (noPerm.length && P.length) A.push({ k:"gold", t:`${arCount(noPerm.length, "نشاط", { adj:"جارٍ" })} بلا تصريح سارٍ`, s:"أصدر التصاريح من صفحة الأنشطة", go:"acts", f:{ st:"run" } });
   const byM = new Map(); E.filter(e => e.now && e.cf.length && e.mosque).forEach(e => byM.set(e.mosque, (byM.get(e.mosque) || 0) + 1));
   const rep = [...byM].filter(([, n]) => n >= 3);
   if (rep.length) A.push({ k:"bad", t:`${arCount(rep.length, "مسجد")} بتعارض متكرر`, s:rep.slice(0, 3).map(([id, n]) => `${mosBy[id]?.name || id} (${n})`).join("، "), go:"acts", f:{ st:"cf" } }); }

@@ -77,7 +77,9 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
   const lsSet = (k, v) => { const L = lsP(); if (L) L.set(lsSc(k), "tx240:" + k, v); };
   const lsDel = k => { const L = lsP(); if (L) L.del(lsSc(k), "tx240:" + k); };
   const say = m => { try { toast(m); } catch (_) { /* لا يُسجَّل فشل الإبلاغ نفسه حتى لا يتكرر */ } };
-  const narrowMQ = window.matchMedia ? window.matchMedia("(max-width:700px)") : { matches:false, addEventListener(){} };
+  const MQ = q => window.matchMedia ? window.matchMedia(q) : { matches:false, addEventListener(){} }, narrowMQ = MQ("(max-width:700px)"), tabletMQ = MQ("(min-width:701px) and (max-width:1100px)");
+  /* الجوال: بطاقات دائمًا. اللوحي: حين يفيض الجدول عن مكانه فقط (يُقاس وهو جدول) */
+  const asCards = t => narrowMQ.matches || tabletMQ.matches && (() => { t.classList.remove("tx-cards"); const w = t.parentElement; return !!w && w.clientWidth > 0 && t.scrollWidth > w.clientWidth + 2; })();
   const CLICK_ROW = "tr[data-open],tr[data-user],tr[data-tkp],tr[data-khid],tr[data-fri],tr[data-comm],tr[data-id]";
   const SKIP_CLS = /(^|[\s-])(grid|mtx|cal|bk|sr-grid)([\s-]|$)/;
 
@@ -129,7 +131,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
     const wrap = t.parentElement && t.parentElement.classList.contains("table-wrap") ? t.parentElement : null;
     if (wrap) wrap.classList.toggle("tx-tall", real.length > 14 && !t.closest("#drawer"));
     for (const r of t.querySelectorAll(CLICK_ROW)) if (!r.hasAttribute("tabindex")) r.tabIndex = 0;
-    if (I.cards && narrowMQ.matches) labelize(t, I, real);
+    if (I.cards && asCards(t)) labelize(t, I, real);
   }
   function labelize(t, I, rows){
     t.classList.add("tx-cards");
@@ -243,8 +245,8 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
   /* الشاشات تُرسم عبر render() ثم يُفرض تخطيط فورًا (scrollTo في go)؛ نحسّن الجداول داخل render نفسها قبل أول تخطيط
      فلا يُعاد حساب جدول من 2000 صف مرتين. المراقب يبقى لما يُرسم خارجها (الدرج، التحميل اللاحق) */
   hookOn("render:post", () => { scanAll = true; flush(); }, "add240:tables");
-  narrowMQ.addEventListener?.("change", () => { document.querySelectorAll("table.tx").forEach(t => { const I = info.get(t); if (!I) return;
-    if (narrowMQ.matches) refresh(t); else t.classList.remove("tx-cards"); }); obs.takeRecords(); });
+  for (const q of [narrowMQ, tabletMQ]) q.addEventListener?.("change", () => { document.querySelectorAll("table.tx").forEach(t => { const I = info.get(t); if (!I) return;
+    t.classList.remove("tx-cards"); refresh(t); }); obs.takeRecords(); });
   queue();
 
   document.addEventListener("click", ev => {

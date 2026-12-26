@@ -191,3 +191,4 @@ rec_audio_list
 rec_audio_gone
 rec_audio_back
 rec_audio_saved
+permit_replies_ok

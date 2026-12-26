@@ -5,6 +5,8 @@
 :root input.f{height:auto;line-height:1.6}:root textarea.f{height:auto;line-height:1.7}
 /* الشريط السفلي لا يغطي آخر القائمة، والعلوي لا يزدحم */
 @media (max-width:900px){:root .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}:root #view{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}}
+/* مع نافذة مفتوحة: الرسالة على رأسها لا فوق أزرارها ولا فوق زر النسخ الثابت */
+:root body:has(#drawer:not([hidden])) .toast{bottom:auto;top:calc(10px + env(safe-area-inset-top,0px))}
 @media (max-width:560px){:root #hclock{display:none}}
 /* طلبات الحسابات */
 .sg-tabs{display:flex;width:100%;margin:4px 0 12px}.sg-tabs button{flex:1 1 0;min-width:0;min-height:44px;white-space:normal;line-height:1.4}

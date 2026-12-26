@@ -128,6 +128,8 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
 
   /* ===== 2) طلب جديد: مسودة، ونسخ من نشاط سابق، وتحقق فوري ===== */
   const DR = { loaded: false, org: "", nt: "", at: "", restored: false, tried: false, touched: new Set(), t: 0, last: "" };
+  document.addEventListener("pc:who", () => { clearTimeout(DR.t); Object.assign(DR, { loaded:false, org:"", nt:"", at:"", restored:false, tried:false, last:"" }); DR.touched.clear(); });
+  document.addEventListener("pc:sent", () => { clearDraft(); kind = "جديد"; ref = ""; acts = [{}]; DR.last = ""; });
   const lsGet = k => { try { return JSON.parse(LS.g(k) || "null"); } catch (_) { return null; } };
   const lsSet = (k, v) => { try { LS.s(k, v ? JSON.stringify(v) : ""); } catch (_) { /* التخزين ممتلئ أو ممنوع: تبقى المسودة في الذاكرة */ } };
   const pristine = () => acts.length === 1 && !Object.keys(acts[0] || {}).length;

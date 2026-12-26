@@ -1,5 +1,6 @@
 /* v389 (طلبات يوسف 16/12/2026): «المساجد والخطباء» للمنسق بكل إجراءاتها، وفتح تسجيل الدرس حسب الموافقة والتصريح أو بموافقة القسم، والتراجع عن تسجيل أُرسل */
 let KH = null, KHV = false, LR = null, KHN = null;
+document.addEventListener("pc:who", () => { KH = LR = KHN = null; KHV = false; });
 const khOn = () => !SH() && !RO();
 /* v410 (طلب يوسف 17/12/2026): مساجد المنسق من أنشطته الجارية والقادمة، لا مساجد الخطب وحدها. المفتاح الاسم والمنطقة لأن أسماء بعض المساجد مكررة */
 const khNm = s => PN.norm(String(s || "").replace(/^مسجد\s+/, ""));
@@ -36,8 +37,8 @@ document.addEventListener("click", ev => { const b = ev.target.closest && ev.tar
   if (D.khr) { if (REC && (REC.on || REC.url)) return say(_t("أكمل التسجيل الحالي أولًا")); SMODE = "serm"; LS.s("sm", k.mosque || ""); tab = "msg"; sub.msg = "serm"; KHN = { m: k.mosque, n: k.pri || "" }; draw(); return; }
   RLK = "sermon"; RLM = k.mosque || ""; RLV = k.pri || k.bak || ""; RLP = String(k.pph || "").replace(/\D/g, ""); RLO = true; RLN = null; tab = "me"; sub.me = "acc"; draw(); document.querySelector("[data-rldet]")?.scrollIntoView({ block: "start" }); }, true);
 document.addEventListener("submit", async ev => { const f = ev.target; if (!f.dataset || f.dataset.form !== "khed") return; ev.preventDefault(); ev.stopImmediatePropagation(); const k = khIt(f.dataset.kh), t = f.querySelector("textarea").value.trim(), er = f.querySelector(".err"), b = f.querySelector("button[type=submit]"), bad = m => { er.textContent = _t(m); er.hidden = false; }; if (!k || b.disabled) return;
-  if (t.length < 3) return bad("اكتب التعديل المطلوب"); b.disabled = true;
-  try { const j = await rpc("portal_me_submit", { p_s: S_, p: { kind: 'تحديث بيانات', subj: 'تحديث بيانات مسجد ' + (k.mosque || "") + ' وخطيبه', notes: 'المسجد: ' + (k.mosque || "") + '\nالخطيب الحالي: ' + (k.pri || "—") + '\nالاحتياط الحالي: ' + (k.bak || "—") + '\n\nالمطلوب: ' + t, acts: [], team: [], files: [] } }); if (!j || j.ok === false) throw new Error(j && j.msg || ""); done(j.no, _t("وصل طلبك")); }
+  if (t.length < 3) return bad("اكتب التعديل المطلوب"); b.disabled = true; if (f.dataset.txt !== t) { f.dataset.txt = t; f.dataset.rid = crypto.randomUUID?.() || ""; }   /* الإعادة بعد ضياع الرد لا تكرر الطلب */
+  try { const j = await rpc("portal_me_submit", { p_s: S_, p: { ...(f.dataset.rid ? { rid: f.dataset.rid } : {}), kind: 'تحديث بيانات', subj: 'تحديث بيانات مسجد ' + (k.mosque || "") + ' وخطيبه', notes: 'المسجد: ' + (k.mosque || "") + '\nالخطيب الحالي: ' + (k.pri || "—") + '\nالاحتياط الحالي: ' + (k.bak || "—") + '\n\nالمطلوب: ' + t, acts: [], team: [], files: [] } }); if (!j || j.ok === false) throw new Error(j && j.msg || ""); done(j.no, _t("وصل طلبك")); }
   catch (x) { b.disabled = false; bad(x.message || "تعذّر الإرسال. حاول مرة أخرى."); } }, true);
 
 /* ===== فتح تسجيل الدرس ===== */

@@ -56,10 +56,12 @@ h1,h2,h3,h4{font-weight:700;letter-spacing:0;color:var(--color-text);line-height
 /* أخضر ممتلئ واحد في المنطقة: زر الصف، وزر الشريط حين يكون للصفحة زر أساسي، وأزرار جسم النافذة حين يكون الأساسي في أسفلها */
 :root :is(.pt-act,.fx2-r,.ib-acts,.rd-act,.sd-f,.pv-b,.snt-act,tbody td) .btn:is(.btn-primary,.btn-ok),
 :root body:has(#view .btn-primary:not(:is(.pt-act,.fx2-r,.ib-acts,.rd-act,.sd-f,.pv-b,.snt-act,tbody td) *)) .top .btn-primary,
-:root .drawer:has(.drawer-f .btn-primary:not([hidden])) .drawer-b .btn:is(.btn-primary,.btn-ok){background:var(--color-primary-soft);border-color:color-mix(in srgb,var(--color-primary) 16%,transparent);color:var(--color-primary)}
+:root .drawer:has(.drawer-f .btn:is(.btn-primary,.btn-ok,.btn-done):not([hidden])) .drawer-b .btn:is(.btn-primary,.btn-ok),
+:root .drawer-f .btn-primary:not([hidden])~.btn:is(.btn-ok,.btn-done){background:var(--color-primary-soft);border-color:color-mix(in srgb,var(--color-primary) 16%,transparent);color:var(--color-primary)}
 :root :is(.pt-act,.fx2-r,.ib-acts,.rd-act,.sd-f,.pv-b,.snt-act,tbody td) .btn:is(.btn-primary,.btn-ok):hover,
 :root body:has(#view .btn-primary:not(:is(.pt-act,.fx2-r,.ib-acts,.rd-act,.sd-f,.pv-b,.snt-act,tbody td) *)) .top .btn-primary:hover,
-:root .drawer:has(.drawer-f .btn-primary:not([hidden])) .drawer-b .btn:is(.btn-primary,.btn-ok):hover{background:color-mix(in srgb,var(--color-primary) 14%,var(--color-surface));border-color:color-mix(in srgb,var(--color-primary) 34%,transparent)}
+:root .drawer:has(.drawer-f .btn:is(.btn-primary,.btn-ok,.btn-done):not([hidden])) .drawer-b .btn:is(.btn-primary,.btn-ok):hover,
+:root .drawer-f .btn-primary:not([hidden])~.btn:is(.btn-ok,.btn-done):hover{background:color-mix(in srgb,var(--color-primary) 14%,var(--color-surface));border-color:color-mix(in srgb,var(--color-primary) 34%,transparent)}
 
 /* ---------- 5) الحقول: ارتفاع وحدّ وتركيز واحد ---------- */
 :root .f{min-height:42px;border:1px solid var(--color-border);border-radius:var(--radius-sm);background-color:var(--color-surface);color:var(--color-text);box-shadow:none;font-size:var(--fs-md);transition:border-color var(--t-fast),box-shadow var(--t-fast)}
@@ -162,7 +164,7 @@ h1,h2,h3,h4{font-weight:700;letter-spacing:0;color:var(--color-text);line-height
 @media (max-width:760px){.top .finder{width:auto;padding-inline:var(--space-3);justify-content:flex-start;gap:var(--space-2)}.top .finder>span:not(.kbd){flex:1 1 auto}}
 @media (max-width:560px){:root .top .finder>span:not(.kbd){display:none}}
 
-@media (min-width:1280px){body.ia-open .top .btn-primary>span{display:none}:root body.ia-open .top .btn-primary{width:40px;flex:none;padding:0}}  /* المساعد مفتوح: الزر أيقونة فلا يُقصّ */
+@media (min-width:1500px){body.ia-open .top .btn-primary>span{display:none}:root body.ia-open .top .btn-primary{width:40px;flex:none;padding:0}}  /* المساعد مفتوح: الزر أيقونة فلا يُقصّ */
 
 /* الجوال: مساحة لمس 40 على الأقل حول أيقونات الشريط دون أن يضيق العنوان */
 @media (max-width:700px){:root .top>:is(button,.finder){position:relative}:root .top>:is(button,.finder):not(#bell)::after{content:"";position:absolute;inset:-3px -2px}

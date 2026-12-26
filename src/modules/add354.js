@@ -14,6 +14,7 @@ function ae354Html(r, m){
     ${open && !ok ? `<div class="check warn"><b>يلزم قبل الاعتماد</b><span>${esc(m.issues.join("؛ "))}</span></div>` : ""}<div class="sb353-fix"></div>
     ${open && warnDoc ? `<div class="check warn"><b>راجع المنسق</b><span>${esc("الموافقة " + m.doc + " مسجلة باسم: " + m.doc_comm)}</span></div>` : ""}
     ${open && m.permits ? `<div class="check warn"><b>للنشاط تصريح سارٍ بالبيانات الحالية</b><span>بعد الاعتماد راجع التصريح وأصدر بديلًا إن لزم</span></div>` : ""}
+    ${r.status === "معتمد" && r.data?.kind === "إيقاف" ? S.permits.filter(p => p.act_id === d.act_ref && !p.revoked && p.until >= TODAY).map(p => `<div class="check warn"><b>توقف النشاط وتصريحه ما زال ساريًا</b><span>التصريح ${esc(p.no)} حتى ${fmt(p.until)}</span><button type="button" class="btn" data-permit="${esc(p.id)}">فتح التصريح لإلغائه</button></div>`).join("") : ""}
     ${open && S.canWrite ? `<div class="rn2-act"><button type="button" class="btn btn-ok" data-ae354="ok" disabled>${m.ed === "stop" ? "اعتماد الإيقاف" : "اعتماد وتطبيق"}</button><button type="button" class="btn btn-ghost bad-t" data-ae354="no">رفض الطلب</button></div><span class="s">الاعتماد يطبّق المطلوب على النشاط في النظام مباشرة ويبلغ المنسق.</span>` : ""}</div>`; }
 function ae354Fix(r, m){ if (!SB353.open(r.status) || !S.canWrite) return "";
   const opt = (id, lab, L) => `<label class="fld"><span>${esc(lab)}</span><select class="f" id="${esc(id)}"><option value="">اختر</option>${L.map(x => `<option value="${esc(x[0])}">${esc(x[1])}</option>`).join("")}</select></label>`;

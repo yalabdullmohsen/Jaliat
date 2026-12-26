@@ -27,6 +27,7 @@ if (typeof module !== "undefined") module.exports = PC;
 
 if (typeof window !== "undefined" && typeof vActs === "function" && typeof KWMAP !== "undefined") {
   const C = { E: null, full: false, y: null, m: null, sel: null, wo: 0, map: null };
+  document.addEventListener("pc:who", () => { C.E = null; C.full = false; });
   const today = () => PC.iso(new Date());
   const DN = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"], WK = [6, 0, 1, 2, 3, 4, 5];
   function load() { if (C.E) return C.E; C.E = (I.acts || []).map(a => PC.norm(a, I.starts));

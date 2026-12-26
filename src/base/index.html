@@ -97,7 +97,7 @@ button.kpi:hover{box-shadow:var(--shadow)}
 .grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}
 
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--muted)}
-.dot.t1{background:var(--t1)} .dot.t2{background:var(--t2)} .dot.t3{background:var(--t3)}
+.dot.t1{background:var(--t1)} .dot.t2{background:var(--t2)} .dot.t3{background:var(--t3)} .dot.t4{background:var(--color-info)}
 .list{display:grid}
 .li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:11px 18px;border-bottom:1px solid var(--line);text-align:right;background:none;border-left:0;border-right:0;border-top:0;width:100%}
 .li:last-child{border-bottom:0}
@@ -566,7 +566,8 @@ const within = (p, ms) => { let t; return Promise.race([p, new Promise((_, no) =
 const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: "jaliyat-auth", lock: authLock }, global: { fetch: authFetch } });
 const T = {
   /* الحفظ يرسل ما كان الموظف يراه وما يريده، والخادم يطبّق الفرق وحده: تعديل زميله في حقل آخر يبقى، وفي الحقل نفسه يُعرض عليه */
-  async put(tbl, id, data){ if (!id) { const { error } = await sb.from(tbl).insert({ data, dept:jlSec() }); if (error) throw error; return; }   /* القسم المعروض صراحة: صفحة أخرى بدّلت القسم لا تحوّل السجل إليه */ await T.save(tbl, id, T.base(tbl, id), data); },
+  async put(tbl, id, data, nid){ if (!id) { const row = { ...(nid ? { id:nid } : {}), data, dept:jlSec() }, same = !nid || sentSame(nid, { ...data, n:0 }), { error } = await sb.from(tbl).insert(row);
+      if (error) { if (!nid || !(await sb.from(tbl).select("id").eq("id", nid).maybeSingle()).data) throw error; if (!same) throw SENT_OLD; } return; }   /* القسم المعروض صراحة: صفحة أخرى بدّلت القسم لا تحوّل السجل إليه */ await T.save(tbl, id, T.base(tbl, id), data); },
   base(tbl, id){ if (tbl === "refs") id = String(id).replace(/^.*:/, "");
     const k = tbl + ":" + id, t = S.snap?.get(k) ?? SRV.get(k); return t !== undefined ? JSON.parse(t) : T.row(tbl, id)?.data ?? null; },
   /* السجل كما كان لحظة فتح النافذة (التصاريح والحجوزات والطلبات)، ومنه الحقول المستقلة كالقاعة والوقت والمدة */
@@ -807,7 +808,7 @@ function vCal(){
   const mName = first.toLocaleDateString("ar-EG-u-nu-latn",{month:"long", year:"numeric"});
   const selD = dOf(sel); const dayList = S.E.filter(e => onDay(e, selD)).sort((a,b) => (a.sl?.[0] ?? 9999) - (b.sl?.[0] ?? 9999));
   const ft = S.f.caltype || "";
-  return `<div class="toolbar"><button class="btn btn-ghost" data-cal="-1">الشهر السابق</button><h3 style="font-size:18px;min-width:140px;text-align:center">${esc(mName)}</h3><button class="btn btn-ghost" data-cal="1">الشهر التالي</button>
+  return `<div class="toolbar"><button class="btn btn-ghost" data-cal="-1" aria-label="الشهر السابق">‹ السابق</button><h3 style="font-size:18px;min-width:140px;text-align:center">${esc(mName)}</h3><button class="btn btn-ghost" data-cal="1" aria-label="الشهر التالي">التالي ›</button>
     <button class="btn btn-ghost" data-cal="0">اليوم</button><select class="f" data-fk="caltype">${opts(TYPES, ft, "كل الأنواع")}</select>
     <span class="legend" style="margin-inline-start:auto">${TYPES.map(t => `<span><i class="dot ${TK[t]}"></i>${esc(t)}</span>`).join("")}</span></div>
   <div class="grid2"><div class="panel panel-b"><div class="cal">${WEEK.map(d => `<div class="hd">${DAYS[d]}</div>`).join("")}
@@ -879,6 +880,23 @@ function openDrawer(title, body, foot){
 function closeDrawer(){ const F = S.form; if (F?.kind === "mine" && F.dirty) { F.dirty = false; mineSave(false).then(() => { if (S.view === "mine") render(); }); }   /* الملاحظة الخاصة تُحفظ عند الإغلاق */
   $("#drawer").hidden = true; $("#scrim").hidden = true; $("#drawer").innerHTML = ""; S.form = null; S.snap = S.snapL = null;
   if (S.cmDirty) { S.cmDirty = false; setTimeout(render, 0); } }
+/* بعد انتهاء الحفظ: تُغلق نافذة النموذج الذي حُفظ وحده. إن فتح الموظف نموذجًا آخر أثناء الانتظار يبقى كما هو */
+const closeForm = F => { if ((S.form || null) !== (F || null)) return false; closeDrawer(); return true; };
+/* حفظ واحد للنموذج: الزر يقول إنه يحفظ، والضغطة الثانية لا تكرر، والرد الذي تأخر نصف دقيقة يُقال للموظف */
+async function saveOnce(F, fn){ if (!F || F.saving) return; F.saving = true;
+  const L = S.form === F ? [...document.querySelectorAll("#drawer .drawer-f .btn:not([data-close])")].filter(b => !b.disabled) : [], main = L.find(b => b.matches(".btn-primary")) || L[0], was = main?.innerHTML;
+  for (const b of L) b.disabled = true; if (main) main.textContent = "جارٍ الحفظ…";
+  const t = setTimeout(() => toast("لم يتأكد الحفظ بعد، انتظر قليلًا ثم راجع القائمة"), 30000);
+  try { return await fn(); } finally { clearTimeout(t); F.saving = false; if (main?.isConnected) main.innerHTML = was; for (const b of L) b.disabled = false; } }
+/* معرّف السجل يولد مع النموذج: إن حفظ الخادم وضاع رده، فالإعادة تجد السجل نفسه ولا تكرره */
+const newId = () => crypto.randomUUID(), formId = (F, k = "nid") => F ? F[k] ||= newId() : newId();
+const SENT = new Map(), sentSame = (id, row) => { const j = JSON.stringify(row), was = SENT.get(id); SENT.set(id, was === undefined || was === j ? j : "≠"); return SENT.get(id) !== "≠"; };
+/* وُجد السجل محفوظًا من محاولة سابقة. إن تغيّر النموذج بين المحاولتين لا يُقال «تم» على نسخة غير التي على الشاشة */
+const SENT_OLD = { code:"ENJ_FIRST", message:"حُفظت نسختك الأولى، وما عدّلته بعدها لم يُحفظ. افتح السجل من القائمة وعدّله منه" };
+async function insNew(tbl, row){ const same = sentSame(row.id, row), r = await sb.from(tbl).insert(row).select().single(); if (!r.error) return r;
+  const w = await sb.from(tbl).select("*").eq("id", row.id).maybeSingle(); return !w.data ? r : same ? { data:w.data, error:null } : { data:null, error:SENT_OLD }; }
+/* آخر تحميل للقائمة هو المعتمد: رد قديم وصل متأخرًا لا يمحو ما بعده */
+const LOADN = {}, latest = k => { const n = LOADN[k] = (LOADN[k] || 0) + 1; return () => LOADN[k] === n; };
 const dis = () => S.canWrite ? "" : " disabled";
 const fld = (id, label, input, hint) => `<div class="fld"><label for="${id}">${label}</label>${input}${hint ? `<span class="hint" id="${id}-h">${hint}</span>` : ""}</div>`;
 const inp = (id, v, extra = "") => `<input class="f" id="${id}" value="${esc(v ?? "")}"${extra}${dis()}>`;
@@ -938,7 +956,8 @@ function liveCheck0(){
   const draft = readAct(); const e = effAct(S.form.id || "__draft", { ...draft, n: S.form.id ? S.acts.get(S.form.id).n : "جديد" });
   for (const o of S.E) { if (o.id === S.form.id) continue; const k = clash(e, o); if (k) e.cf.push({o, k}); }
   const iss = issues(e); const bad = iss.filter(i => i.lv === "bad"), warn = iss.filter(i => i.lv === "warn");
-  box.innerHTML = bad.length ? `<div class="check bad"><b>انتبه</b>${bad.map(i => `<span>${esc(i.t)}${i.t.includes("رقم") ? "" : ""}</span>`).join("")}</div>`
+  const fresh = !S.form.id && !draft.comm && !draft.mosque && !draft.lect;   /* لم يبدأ التعبئة بعد */
+  box.innerHTML = fresh ? `<div class="check"><b>المطلوب لحفظ النشاط</b><span>الجالية والمسجد والمحاضر واليوم والوقت</span></div>` : bad.length ? `<div class="check bad"><b>انتبه</b>${bad.map(i => `<span>${esc(i.t)}${i.t.includes("رقم") ? "" : ""}</span>`).join("")}</div>`
     : warn.length ? `<div class="check warn"><b>ملاحظات</b>${warn.map(i => `<span>${esc(i.t)}</span>`).join("")}</div>` : `<div class="check ok"><b>سليم</b><span>لا تعارض مع بقية الأنشطة</span></div>`;
 }
 async function saveAct0(){
@@ -960,8 +979,8 @@ async function saveAct0(){
   const body = { ...(F.id ? S.acts.get(F.id) : {}), ...v, n }; if (!body.rep) delete body.rep;   /* ما لا تعرضه الاستمارة (كالفئة) يبقى */
   try {
     for (const op of ops) await op();
-    await T.put("acts", F.id, body);
-    closeDrawer(); toast(F.id ? "حُفظ التعديل" : `أُضيف النشاط رقم ${n}`);
+    await T.put("acts", F.id, body, F.id ? "" : F.nid ||= "a" + newId().replaceAll("-", ""));
+    closeForm(F); toast(F.id ? "حُفظ التعديل" : `أُضيف النشاط رقم ${n}`);
   } catch (err) { writeFail(err); }
 }
 /* نص الخادم يظهر إن كان عربيًا مفهومًا، وإلا عبارة عامة: لا إنجليزية ولا رموز للموظف */
@@ -972,8 +991,10 @@ function writeFail0(err){
   console.error(err);
   if (err?.code === "ENJ0") return toast("لم يُنفَّذ: السجل حُذف أو تغيّرت حالته أو لا تملك صلاحيته. حدّث الصفحة وراجعه");
   if (err?.code === "ENJ409") return saveConflict(err);
+  if (err?.code === "ENJ_FIRST") return toast(err.message);
   if (err?.code === "42501") toast(/[\u0600-\u06FF]/.test(err.message || "") && err.message.length < 160 ? err.message : "لا تملك صلاحية هذه العملية، اطلبها من مدير النظام");
   else if (err?.code === "23503" && /[\u0600-\u06FF]/.test(err.message || "")) toast(err.message);   /* الخادم يذكر ما يعتمد على السجل */
+  else if (/jwt|PGRST30[13]/i.test((err?.code || "") + (err?.message || ""))) toast("انتهت جلسة الدخول. ما كتبته باقٍ في النموذج، سجّل الدخول من صفحة أخرى ثم احفظ");
   else if (/fetch|network/i.test(err?.message || "")) toast("لا يوجد اتصال بالإنترنت، حاول مرة أخرى");
   else toast("تعذّر الحفظ، حاول مرة أخرى");
 }
@@ -1141,7 +1162,7 @@ function applyRole(){
 const whoName = id => { const p = S.profiles.find(x => x.id === id); return p ? (p.name || p.username) : "—"; };
 const whoTitle = id => S.profiles.find(x => x.id === id)?.title || "";
 const TITLES_SUG = ["مدير إدارة العلاقات الخارجية","مدير إدارة","رئيس القسم","مراقب","باحث دراسات","باحث","منسق جاليات","موظف إداري","مدخل بيانات"];
-const fmtTime = iso => { if (!iso) return ""; const t0 = new Date(iso).getTime(); if (isNaN(t0)) return ""; const d = kwNow(t0);   /* v252: التاريخ والساعة بتوقيت الكويت لا الجهاز */ return `${fmt(isoOf(d))} ${d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",hour12:true}).replace("AM","ص").replace("PM","م")}`; };
+const fmtTime = iso => { if (!iso) return ""; const t0 = new Date(iso).getTime(); if (isNaN(t0)) return ""; const d = kwNow(t0);   /* v252: التاريخ والساعة بتوقيت الكويت لا الجهاز */ return `${fmt(isoOf(d))} ${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")} ${d.getHours() < 12 ? "ص" : "م"}`; };
 function vAudit0(){
   const A = AX_LABEL;   /* COH-1: أفعال التدقيق من المصدر الموحّد (add400) */
   const TB = {acts:"نشاط", khatibs:"خطيب", notes:"ملاحظة", refs:"سجل"};

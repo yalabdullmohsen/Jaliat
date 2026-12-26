@@ -58,7 +58,7 @@ function iaLookup(q, o){ const c = iaConcepts(q), E = S.E || [], byId = S.byId |
     const lines = [[e.type, e.comm && "الجالية " + e.comm, e.mosName, e.time].filter(Boolean).join("، ") + ".",
       e.lect ? "المحاضر: " + e.lect + "." : "", `من ${e.start ? fmt(e.start) : "—"} إلى ${e.end ? fmt(e.end) : "—"}.`,
       pm ? `التصريح ${pm.no || ""} ${pm.until && pm.until < iaToday() ? "منتهٍ في" : "ساري حتى"} ${pm.until ? fmt(pm.until) : "—"}.` : "لا تصريح صادر لهذا النشاط.",
-      ...(e.issues || []).filter(i => /^ناقص/.test(i.t || "")).slice(0, 2).map(i => i.t + ".")].filter(Boolean);
+      ...(e.issues || []).filter(i => /^ناقص|غير مذكور|غير محدد/.test(i.t || "")).slice(0, 2).map(i => i.t + ".")].filter(Boolean);
     return iaA(`النشاط رقم ${e.n}`, { lines, table:{ cols:[["n","رقم"],["st","الحالة"],["end","ينتهي"]], rows:[iaActRow(e)] }, src:[...src, ...(pm ? [iaSrc("تصاريح الدروس (permits)", "permits")] : [])] }); }
   if (o.permit) { const p = (S.permits || []).find(x => String(x.no || "").toUpperCase() === o.permit), e = p && byId.get(p.act_id);
     if (!p) return iaA(`التصريح ${o.permit}`, { empty:"لا يوجد تصريح بهذا الرقم ضمن صلاحياتك.", src:[iaSrc("تصاريح الدروس (permits)", "permits")] });
@@ -137,7 +137,7 @@ function iaSnap(){ const t0 = iaToday(), E = S.E || [], byId = S.byId || new Map
     { k:"تعارضات", n:safe(() => iaConflicts(E).length), q:"ما التعارضات؟", tone:"bad" },
     { k:"طلبات مفتوحة", n:safe(() => (S.reqs || []).filter(r => ["جديد", "قيد المراجعة"].includes(r.status)).length), q:"ما المطلوب مني اليوم؟", tone:"warn" },
     { k:"تصاريح منتهية", n:safe(() => (S.permits || []).filter(p => !p.revoked && p.until && p.until < t0 && IA_LIVE.includes(byId.get(p.act_id)?.st)).length), q:"التصاريح المتأخرة", tone:"warn" },
-    { k:"بيانات ناقصة", n:safe(() => iaMissing(E).length), q:"البيانات الناقصة", tone:"warn" } ]; }
+    { k:"بيانات ناقصة", n:safe(fixCount), q:"البيانات الناقصة", tone:"warn" } ]; }
 function iaGroups(){ const cm = iaComms()[0], G = [
   { t:"يومك", ic:"i-home", q:["ما المطلوب مني اليوم؟", "المعاملات التي تحتاج رئيس القسم"] },
   { t:"الأنشطة والتصاريح", ic:"i-cal", q:["ما التعارضات؟", "التصاريح المتأخرة", "الأنشطة التي تنتهي قريبًا", "البيانات الناقصة"] },

@@ -102,7 +102,7 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
 function wqTodo0(){ if (!S.canWrite) return []; const out = [];
   for (const w of S.wq) { if (wqDate(w) < WQ_FROM || S.wqn.has(w.id) || wqDir(w) !== "in") continue;
     const comm = (typeof wqComm === "function" && wqComm(w)) || "";
-    if (!wqIsApproval(w)) { if (wqOutcome(w) === "اعتذار") out.push({ w, comm, k:3, step:"اعتذار: أبلغ المنسق", btn:`<button class="btn btn-ok" type="button" data-wnq="${esc(w.id)}">أبلغ المنسق</button>` }); continue; }
+    if (!wqIsApproval(w)) { if (wqOutcome(w) === "اعتذار") out.push({ w, comm, k:3, step:wqPermitsOf(w, wqActsOf(w)).some(p => !p.revoked && p.until >= TODAY) ? "اعتذار وله تصريح ساري: راجع التصريح ثم أبلغ المنسق" : "اعتذار: أبلغ المنسق", btn:`<button class="btn btn-ok" type="button" data-wnq="${esc(w.id)}">أبلغ المنسق</button>` }); continue; }
     const acts = wqActsOf(w), inSys = wqRegNo(w), perms = wqPermitsOf(w, acts), can = canPermit(), pend = can && inSys ? pWqItems(w).length : 0;
     if (!inSys) out.push({ w, comm, k:0, step:"١. تسجيل الموافقة", btn:`<button class="btn btn-primary" type="button" data-wqap="${esc((w.approval ? w : (wqKids(w).find(k => k.approval) || w)).id)}">سجّل الموافقة</button>` });
     else if (!perms.length || pend) out.push({ w, comm, k:1, step:"٢ إصدار التصريح", btn: !can ? `<span class="s">بانتظار من يصدر التصريح</span>` : pend > 1 ? `<button class="btn btn-primary" type="button" data-pwball="${esc(w.id)}">أصدر التصاريح (${pend})</button>` : `<button class="btn btn-primary" type="button" data-pwball="${esc(w.id)}">أصدر التصريح</button>` });
@@ -110,5 +110,5 @@ function wqTodo0(){ if (!S.canWrite) return []; const out = [];
     else out.push({ w, comm, k:2, step:"٣ إرسال التصريح للمنسق", btn: perms.length === 1 ? `<button class="btn btn-ok" type="button" data-permit="${esc(perms[0].id)}">أرسله للمنسق</button>` : `<button class="btn btn-ok" type="button" data-wqsendall="${esc(w.id)}">أرسلها للمنسق (${perms.length})</button>` }); }
   return wqCaseTodo(out).sort((a, b) => a.k - b.k || wqDate(b.w).localeCompare(wqDate(a.w))); }
 function wqTodoBox(){ const L = wqTodo(); if (!S.canWrite) return "";
-  if (!L.length) return `<div class="wqtodo ok">${ei("check")}<b>لا يوجد كتاب ينتظر إجراءً منك</b></div>`; wqCaseTimes(L);
+  if (!L.length) return wqSyncInfo().late ? `<div class="wqtodo ok wait">${ei("hourglass")}<b>لا يمكن التأكد من الكتب الجديدة قبل اكتمال المزامنة</b></div>` : `<div class="wqtodo ok">${ei("check")}<b>لا يوجد كتاب ينتظر إجراءً منك</b></div>`; wqCaseTimes(L);
   return `<section class="wqtodo" aria-label="المطلوب منك الآن"><h2 class="wqtodo-h">المطلوب منك الآن <span class="num">${L.length}</span></h2>${L.slice(0, 12).map((t, i) => t.c ? wqCaseCard(t, i) : `<div class="wqt-r"><button type="button" class="wqt-t" data-wq="${esc(t.w.id)}"><b>${esc(t.w.subj || "")}</b><span class="s">${esc(t.step)}</span></button>` + t.btn + `</div>`).join("")}${L.length > 12 ? `<span class="s">و${arCount(L.length - 12, "كتاب", { adj:"آخر" })} تظهر بعد إنجاز ما فوق.</span>` : ""}</section>`; }

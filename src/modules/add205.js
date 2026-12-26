@@ -5,7 +5,7 @@
    المكان يُحفظ في النشاط mosque = "hall:<id>" فيعمل كشف التعارض بين ندوتين في القاعة نفسها كما يعمل للمساجد. */
 const NADWA = "ندوة";
 if (!TYPES.includes(NADWA)) TYPES.push(NADWA);
-TK[NADWA] = "gold"; TPL[NADWA] = "ندوات"; TCOUNT[NADWA] = { one:"ندوة واحدة", two:"ندوتان", few:"ندوات", many:"ندوة", s:"ندوة" };
+TK[NADWA] = "t4"; TPL[NADWA] = "ندوات"; TCOUNT[NADWA] = { one:"ندوة واحدة", two:"ندوتان", few:"ندوات", many:"ندوة", s:"ندوة" };
 const isHallMos = m => String(m || "").startsWith("hall:");
 const hallOfMos = m => isHallMos(m) ? String(m).slice(5) : "";
 
@@ -45,7 +45,7 @@ function readAct(){ const v = readAct0(); if (v && isMulti(v.comm)) v.lang = $("
 function slot(t){ const m = /من\s*(\d{1,2}):(\d{2})\s*([صم])\s*إلى\s*(\d{1,2}):(\d{2})\s*([صم])/.exec(t || ""); if (m) { const f = (h, mi, ap) => ((+h % 12) + (ap === "م" ? 12 : 0)) * 60 + +mi; const a = f(m[1], m[2], m[3]), b = f(m[4], m[5], m[6]); if (b > a) return [a, b]; } return slot0(t); }
 /* نشاط جديد حُفظ (أُغلقت نافذته): تُمحى مسودته */
 async function saveActRow(){ const wasNew = !S.form?.id; await saveAct0(); if (wasNew && !S.form) LS.del("draft"); }
-async function saveAct(){ const F = S.form; if (!F || F.saving) return; F.saving = true; try { await saveAct1(F); } finally { F.saving = false; } }   /* ضغطتان لا تنشئان نشاطين */
+async function saveAct(){ const F = S.form; return saveOnce(F, () => saveAct1(F)); }   /* ضغطتان لا تنشئان نشاطين */
 async function saveAct1(F){ if (S.form?.type !== NADWA) { const was = S.form?.id ? S.acts.get(S.form.id) : null; await saveActRow(); if (!S.form && bkStill(was)) toast(BK_STILL); return; }
   const v = readAct(), hall = hallOfMos(v.mosque);
   if (!v.comm) return toast("اختر الجالية");

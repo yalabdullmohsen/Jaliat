@@ -14,10 +14,10 @@
 :root td .chip{white-space:normal;max-width:100%;height:auto}.fs-a{flex-wrap:wrap}.fs-a .btn{flex:1 1 auto;min-width:0}
 .prs-top>b{order:3;flex:1 1 100%;min-width:0}.prs-top>.chip:last-child{margin-inline-start:auto}.prs-i{flex-wrap:wrap}.prs-i b{white-space:normal}.prs-i .s{flex:1 1 100%;white-space:normal}.prs-l{padding:0;list-style:none}.prs-f .btn{flex:1 1 auto}}
 
-/* 3) حتى 700: الجداول العريضة (data-cards: الخطباء، تسجيل الخطب، حجز القاعات) بطاقات بدل السحب الجانبي */
-@media screen and (max-width:700px){
-:root table.tx-cards[data-cards]{min-width:0}:root table.tx-cards[data-cards] td{border:0!important;text-align:start;white-space:normal;min-width:0}:root table.tx-cards[data-cards] td.n{display:none}
-:root .kh-wrap:has(>.tx-cards){max-height:none;min-height:0}:root table.tx-cards.kh-t td.kh-x{white-space:normal;min-width:0}:root table.tx-cards.kh-t tbody tr>td{background:none!important}
+/* 3) حتى 1100: الجداول العريضة (data-cards: الخطباء، تسجيل الخطب، حجز القاعات) بطاقات بدل السحب الجانبي */
+@media screen and (max-width:1100px){
+:root table.tx-cards[data-cards]{min-width:0}:root table.tx-cards[data-cards] td{border:0!important;}:root table.tx-cards[data-cards] td.n{display:none}
+:root .kh-wrap:has(>.tx-cards){max-height:none;min-height:0}:root table.tx-cards.kh-t tbody tr>td{background:none!important}
 :root table.tx-cards.sr-grid tbody tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:4px 8px}:root table.tx-cards.sr-grid td:not(.c){grid-column:1/-1}:root table.tx-cards.sr-grid .sr-cell{width:100%;min-width:0;padding-inline:2px}
 :root table.tx-cards.sr-grid td.c,:root table.tx-cards.bk-grid td:not([colspan]){flex-direction:column;align-items:stretch;gap:2px}:root table.tx-cards.sr-grid td.c::before,:root table.tx-cards.bk-grid td::before{max-width:none;flex:none}
 :root table.tx-cards.bk-grid tbody tr{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;min-width:0}:root table.tx-cards.bk-grid :is(th,td[colspan]){display:block;grid-column:1/-1;position:static;min-width:0;width:auto;text-align:start}:root table.tx-cards.bk-grid td{height:auto;min-height:0}:root table.tx-cards.bk-grid td[colspan]::before{display:none}
@@ -26,7 +26,7 @@
 /* 4) حتى 560 */
 @media (max-width:560px){
 /* العناوين كاملة */
-:root body header.top>#title{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.3;font-size:var(--fs-lg)}
+:root body header.top>#title{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.6;font-size:var(--fs-lg)}
 :root :is(.wq-t,.lk-t,.fx-t,.hf-t)>:is(b,span){white-space:normal;overflow:visible;text-overflow:clip}:root .hl-w :is(b,.t){white-space:normal}:root .pc-s>span{-webkit-line-clamp:4}:root .ex-r>.ex-rl{white-space:normal;overflow:visible}
 /* أشرطة التبويب تلتف ولا يختفي آخرها خلف الحافة */
 :root #view :is(.seg,.stabs,.rn-seg){flex-wrap:wrap;overflow:visible;flex-shrink:1}:root body #view>.av-bar,:root .rx-filters,:root .wq-tabs{flex-wrap:wrap;overflow:visible}
@@ -44,3 +44,6 @@
 :root .panel .week,:root .hf-week .week{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px;overflow:visible}:root .week>*{min-width:0;padding-inline:6px}}
 
 /* 5) أصغر الجوالات */
+.lm-k{white-space:nowrap}
+table.tx-cards tr.tx-empty .tx-state{flex:1;width:100%}
+@media (max-width:560px){:root #view .sr-sheet .sr-h,:root #view .print-area .sr-h{flex-direction:column}:root .sr-h h2{white-space:normal}:root .sr-h div span{white-space:normal;text-wrap:pretty}}
