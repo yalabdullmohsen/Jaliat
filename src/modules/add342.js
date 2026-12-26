@@ -157,21 +157,19 @@ async function bk342Json(id){
 }
 const bk342Size = b => !b ? "" : b >= 1048576 ? (b / 1048576).toFixed(1) + " م.ب" : Math.max(1, Math.round(b / 1024)) + " ك.ب";
 const BK342_IN = ["الأنشطة والتصاريح والحجوزات", "الخطباء والخطب والمكافآت", "الجاليات والمنسقون والمساجد وحسابات البوابة", "كتب وثيقة ومتابعتها", "المهام والملاحظات", "الإعدادات والصلاحيات وسجل التعديلات"];
-hookOn("vBackups", h => {
-  
-  if (!S.bk) return h;
+function bk342Card(){
   const L = S.bk, last = L[0], fresh = last && (Date.now() - new Date(last.at)) < 36e5 * 30;
-  const card = `<div class="panel bk342"><div class="bk342-top"><div class="bk342-st ${fresh ? "ok" : "warn"}"><b>${last ? (fresh ? "النسخ تعمل بانتظام" : "آخر نسخة قديمة") : "لا توجد نسخ بعد"}</b>
+  return `<div class="panel bk342"><div class="bk342-top"><div class="bk342-st ${fresh ? "ok" : "warn"}"><b>${last ? (fresh ? "النسخ تعمل بانتظام" : "آخر نسخة قديمة") : "لا توجد نسخ بعد"}</b>
       <span>${last ? `آخر نسخة: <span class="num">${esc(fmtTime(last.at))}</span>${last.bytes ? ` · <span class="bk342-nw">الحجم ${esc(bk342Size(last.bytes))}</span>` : ""}` : "اضغط «نسخة احتياطية الآن»"}</span></div>
     <div class="bk342-n"><b class="num">${L.length}</b><span>نسخة محفوظة</span></div></div>
     <div class="bk342-in"><b>تشمل كل بيانات العمل:</b> ${BK342_IN.map(x => `<span class="chip">${x}</span>`).join("")}</div>
     <p class="bk342-out">لا تشمل كلمات المرور ولا الأرقام السرية ولا الجلسات. ملف الإكسل مرتّب بفهرس وأوراق بأسماء عربية، وملف JSON للاسترجاع الكامل.</p></div>`;
-  h = h.replace(`<div class="toolbar"><span class="count">نسخة احتياطية تلقائية`, card + `<div class="toolbar"><span class="count">نسخة احتياطية تلقائية`);
-  /* الترتيب: الحالة والنسخ أولًا، والأدوات الإضافية (OneDrive، نسختي، المفاتيح، صحة النظام) في قسم مطوي تحتها */
-  const t = document.createElement("div"); t.innerHTML = h;
-  const c342 = t.querySelector(".bk342"); if (!c342) return h;
-  const kids = [...t.children], i = kids.indexOf(c342), main = kids.slice(i), more = kids.slice(0, i);
-  return main.map(e => e.outerHTML).join("") + (more.length ? `<details class="bk342-more"${S.bk342More ? " open" : ""}><summary>أدوات إضافية: OneDrive، نسخة بياناتي، صحة النظام</summary>${more.map(e => e.outerHTML).join("")}</details>` : "");
-}, "add342:vBackups");
+}
+const bkRow = (t, btn) => `<div class="panel" style="margin-bottom:12px"><div class="toolbar" style="margin:0"><span class="count">${t}</span>${btn}</div></div>`;
+/* الحالة والنسخ أولًا، والأدوات الإضافية في قسم مطوي تحتها */
+function vBackups(){ if (!S.bk) bkLoad();
+  const more = (S.admin ? bkRow("صحة النظام: المهام المجدولة والنسخ والأخطاء والتنبيهات.", `<button type="button" class="btn btn-ghost" data-health>فتح صحة النظام</button>`) + bkRow("مفتاح شخصي لسكربت سهل (عداد علمني الإسلام والإحالة للجنة).", `<button type="button" class="btn btn-ghost" data-edgetok>إصدار مفتاح</button>`) : "")
+    + bkRow("احفظ على جهازك نسخة إكسل من كل البيانات المتاحة لحسابك (وفق صلاحياتك).", `<button class="btn btn-primary" type="button" data-myx>${icon("i-down")} حفظ نسخة من بياناتي</button>`);
+  return !S.bk ? more + `<div class="empty">جارٍ التحميل…</div>` : bk342Card() + bkList() + `<details class="bk342-more"${S.bk342More ? " open" : ""}><summary>أدوات إضافية: OneDrive، نسخة بياناتي، صحة النظام</summary>${more}${part(odCard)}</details>`; }
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-bkjs]"); if (b) { ev.preventDefault(); bk342Json(+b.dataset.bkjs); } });
 document.addEventListener("toggle", ev => { if (ev.target?.classList?.contains("bk342-more")) S.bk342More = ev.target.open; }, true);

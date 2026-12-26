@@ -20,9 +20,6 @@
 /* panel headers: short gold rule under the title — the finishing touch */
 
 /* hero: month ring labelled, softer pattern */
-.hx{box-shadow:0 24px 48px -30px rgba(14,77,58,.55)}
-.hx h2{letter-spacing:-.01em}
-.hx-b{transition:transform var(--t-fast),box-shadow var(--t-fast)}.hx-b:hover{transform:translateY(-1px);box-shadow:0 8px 18px -10px rgba(0,0,0,.45)}
 
 /* help «؟» pins sit inside the card corner, quiet until needed */
 .g-pin{opacity:0!important;transition:opacity var(--t-fast);z-index:2}

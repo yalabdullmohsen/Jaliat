@@ -10,28 +10,19 @@
  "files": {
   "src/modules/add.js": {
    "actsTable(list)": 1,
-   "cmHomePanel()": 1,
-   "go": 1,
    "goAttrs(x)": 1,
    "html": 1,
-   "kpi(\"أنشطة اليوم\", today.length, \"t1\", \"cal\", null, esc(DAYS[now.getDay()]))": 1,
-   "kpi(\"الجارية الآن\", running, \"ok\", \"acts\", F0({ st:\"run\" }))": 1,
-   "kpi(\"القادمة\", upc, \"gold\", \"acts\", F0({ st:\"قادم\" }))": 1,
-   "kpi(\"تعارضات\", cf, \"bad\", \"acts\", F0({ st:\"cf\" }))": 1,
-   "kpi(\"كل الأنشطة\", E.length, \"\", \"acts\", F0({ st:\"\" }))": 1,
-   "kpi(`تنتهي خلال ${arCount(WARN_DAYS, \"يوم\", { acc:1 })}`, soon, \"warn\", \"acts\", F0({ st:\"ينتهي قريباً\" }))": 1,
    "l": 1,
-   "lbl": 1,
    "onlineHTML() || `<span class=\"s\">—</span>`": 1,
    "opts(GOVS, f.gov, \"كل المحافظات\")": 1,
    "opts(TYPES, f.type, \"كل الأنواع\")": 1,
    "opts(WEEK.map(d => [String(d), DAYS[d]]), f.day, \"كل الأيام\")": 1,
    "opts([[\"run\", \"الجارية\"], [\"ينتهي قريباً\", \"تنتهي قريبًا\"], [\"قادم\", \"القادمة\"], [\"منتهٍ\", \"المنتهية\"], [\"cf\", \"فيها تعارض\"], [\"miss\", \"بياناتها ناقصة\"]], f.st, \"كل الحالات\")": 1,
    "opts(commNames, f.comm, \"كل الجاليات\")": 1,
+   "part(cmHomePanel)": 1,
    "s": 3,
    "showComm ? thS(\"comm\", \"الجالية\") : \"\"": 1,
    "stChip(e.st)": 1,
-   "sub": 1,
    "thS(\"day\", \"اليوم والوقت\")": 1,
    "thS(\"lect\", \"المحاضر\")": 1,
    "thS(\"mos\", \"المسجد\")": 1,
@@ -221,10 +212,14 @@
    "fld(\"pa-sig\", \"صورة التوقيع\", `<input class=\"f\" type=\"file\" id=\"pa-sig\" accept=\"image/*\">`)": 1,
    "fld(\"pa-stamp\", \"صورة الختم\", `<input class=\"f\" type=\"file\" id=\"pa-stamp\" accept=\"image/*\">`)": 1,
    "grantsPanel()": 1,
+   "kd ? \" k-\" + kd[1] : \"\"": 1,
    "l": 1,
    "lock": 3,
    "p.code.slice(0, 4)": 2,
    "p.code.slice(4)": 2,
+   "part(woPanel)": 1,
+   "part(wqParentLine, w)": 1,
+   "part(wqTodoBox)": 1,
    "permitKind(p).noun": 3,
    "permitKind(p).title": 1,
    "permitKind(p).verb": 1,
@@ -236,10 +231,8 @@
    "sc": 1,
    "st": 1,
    "t": 1,
-   "woPanel()": 1,
-   "wqParentLine(w)": 1,
    "wqSyncLine()": 1,
-   "wqTodoBox()": 1
+   "wqkPane()": 1
   },
   "src/modules/add173.js": {
    "aiBriefCard()": 1,
@@ -355,17 +348,12 @@
   },
   "src/modules/add20.js": {
    "arStatus(st)": 1,
+   "at": 2,
    "body": 1,
    "c": 1,
    "chip || \"\"": 1,
-   "go": 1,
-   "gr ? it(\"permits\", \"تفويضات معلّقة\", gr, \"--t3\") : \"\"": 1,
    "icon_": 1,
-   "it(\"inbox\", \"طلبات مفتوحة\", rq, \"--t1\")": 1,
-   "it(\"permits\", \"تصاريح سارية\", live, \"--ok\")": 1,
-   "it(\"tasks\", \"مهام قيد العمل\", tk, \"--t2\")": 1,
-   "it(\"watheqa\", \"موافقات وثيقة غير مسجلة\", pend, \"--gold\")": 1,
-   "label": 1,
+   "l": 2,
    "rows.join(\"\")": 1
   },
   "src/modules/add204.js": {
@@ -444,15 +432,17 @@
   },
   "src/modules/add217.js": {
    "(RD_P[r.prio] || [0, \"\"])[1]": 2,
-   "S.admin ? colR(\"قرارات تحتاجك\", mgr, \"لا قرارات معلّقة\") : mgr.length ? `<div class=\"rd-col\"><div class=\"rd-ch\"><span>بانتظار قرار المدير</span><b class=\"num\">${mgr.length}</b></div></div>` : \"\"": 1,
    "crit": 1,
-   "dup === L.length ? (dup > 1 ? \"كلها\" : \"مذكورة\") : \"و\" + dup": 1,
    "empty": 1,
+   "main || (top.length ? \"\" : `<div class=\"rd-none\">كل شيء على ما يرام ✓</div>`)": 1,
+   "part(aiBriefCard)": 3,
    "rdChip(r)": 1,
    "rdTx(meta)": 1,
    "rdTx(r.reason)": 1,
-   "since ? colR(\"الجديد منذ آخر دخول\", fresh, \"لا جديد منذ آخر دخول\") : `<div class=\"rd-col\"><div class=\"rd-ch\"><span>الجديد منذ آخر دخول</span></div><div class=\"rd-none\">أول دخول من هذا الجهاز، يظهر الجديد من الدخول القادم</div></div>`": 1,
-   "soonCol": 1
+   "rep === L.length ? (rep > 1 ? \"كلها\" : \"مذكورة\") : \"و\" + rep": 1,
+   "s.resolved_30": 1,
+   "s.resolved_7": 1,
+   "side": 1
   },
   "src/modules/add218.js": {
    "(RD_P[r.prio] || [0, \"\"])[1]": 2,
@@ -481,8 +471,6 @@
    "rdTx(r.evidence)": 1,
    "rdTx(r.reason)": 1,
    "s ? m(s.resolved_7, \"عولجت فعليًا خلال 7 أيام\", \"ok\", \"زالت من مصدرها ولم تعد\") + m(s.resolved_30, \"عولجت فعليًا خلال 30 يومًا\", \"ok\", \"زالت من مصدرها ولم تعد\") + (s.avg_open_days != null ? m(String(s.avg_open_days), \"متوسط أيام البقاء\") : \"\") : \"\"": 1,
-   "s.resolved_30": 1,
-   "s.resolved_7": 1,
    "stLine": 1,
    "tags": 1,
    "tone || \"\"": 1,
@@ -600,10 +588,11 @@
    "m[0]": 1
   },
   "src/modules/add230.js": {
-   "brief": 1,
+   "akMutedNote(WSK.muted, \"الرئيسية\")": 1,
    "cl": 1,
    "crit == null ? \"\" : kp(crit, \"حالة حرجة في الرادار\", \"radar\", crit ? \"bad\" : \"\")": 1,
    "go": 1,
+   "homeStats()": 1,
    "inner.replace(/(<b>[\\s\\S]*?<\\/b>)/, `$1${akTags(x._ak, \"home\")}`)": 1,
    "kp((S.permits || []).filter(p => !p.revoked && (!p.until || p.until >= TODAY)).length, \"تصريح ساري\", \"permits\")": 1,
    "kp(late.length, \"مهمة متأخرة\", \"tasks\", late.length ? \"bad\" : \"\")": 1,
@@ -611,8 +600,8 @@
    "kp(reqs, \"طلب منسق مفتوح\", \"inbox\", reqs ? \"warn\" : \"\")": 1,
    "kp(run, \"نشاط جارٍ\", \"acts\")": 1,
    "l": 1,
-   "mid": 1,
    "more": 1,
+   "part(h251Month)": 1,
    "pinned": 1,
    "urgent": 1,
    "wsCol(\"تحتاج تدخلي\", \"hand\", A, \"لا معاملات معلّقة عليك\", S.canWrite ? \"inbox\" : \"tasks\")": 1,
@@ -702,8 +691,6 @@
    "btn": 1,
    "c": 1,
    "info": 1,
-   "inner .replace(/<\\/span><\\/span>(<span class=\"rd-ar\")/, `</span>${who ? `<span class=\"pc-bw\">${esc(who)}</span>` : \"\"}</span>$1`) .replace(/<span class=\"rd-ar\" aria-hidden=\"true\">‹<\\/span>/, `<span class=\"pc-goi\"><span>انتقل للمعالجة</span> ‹</span>`)": 1,
-   "inner": 1,
    "k.replace(/[.*+?^${}()|[\\]\\\\]/g, \"\\\\$&\")": 1,
    "li": 1,
    "pcDue(c)": 1,
@@ -714,14 +701,9 @@
    "pl": 1
   },
   "src/modules/add244.js": {
-   "a1": 1,
-   "a2": 1,
-   "attr": 1,
-   "inner": 1,
    "inner.replace(/(<span class=\"ob-kind\">[\\s\\S]*?<\\/span>)/, `$1${akTags(x._ak, \"oblig\")}`)": 1,
    "r.cls": 1,
-   "s": 1,
-   "sm || \"\"": 1
+   "s": 1
   },
   "src/modules/add246.js": {
    "c": 1,
@@ -779,9 +761,21 @@
    "l": 1
   },
   "src/modules/add281.js": {
+   "cls": 1,
+   "hfFold(\"brief\", \"إحاطة اليوم\", hfText(brief, /class=\"rd-sum\">([\\s\\S]*?)<\\/span>/), brief)": 1,
+   "hfFold(\"dept\", \"حالة القسم\", flags ? arCount(flags, HF_FLAG) : \"كل المؤشرات سليمة\", dept)": 1,
+   "hfFold(\"mine\", \"كل ما عليّ\", hfText(today, /class=\"ws-sum\">([\\s\\S]*?)<\\/span><\\/div>/), today)": 1,
+   "hfLS.get(key)": 1,
+   "key": 1,
    "line": 1,
+   "part(homeGrid)": 1,
+   "part(homeWeek)": 1,
+   "part(nfCard)": 1,
+   "part(wsShortcuts)": 1,
+   "setup": 1,
    "stBadge(k)": 1,
-   "tiles": 1
+   "tiles": 1,
+   "title": 1
   },
   "src/modules/add282.js": {
    "row(\"cal\", when)": 1,
@@ -795,7 +789,7 @@
   "src/modules/add29.js": {
    "MN(m)": 1,
    "m": 1,
-   "repAdminBox()": 1
+   "part(repAdminBox)": 1
   },
   "src/modules/add290.js": {
    "IA.side === \"hist\" ? iaHistHTML() : IA.side === \"set\" ? iaSetHTML() : IA.msgs.length ? IA.msgs.map(iaMsgHTML).join(\"\") : iaWelcome(c)": 1,
@@ -966,6 +960,12 @@
    "t": 1,
    "who(own.id)": 1
   },
+  "src/modules/add342.js": {
+   "btn": 1,
+   "more": 1,
+   "part(odCard)": 1,
+   "t": 1
+  },
   "src/modules/add344.js": {
    "c": 1,
    "rows": 1
@@ -1084,8 +1084,6 @@
   "src/modules/add47.js": {
    "cnt(t)": 1,
    "no": 1,
-   "q[0]": 1,
-   "q[1]": 1,
    "t[0]": 1,
    "t[1]": 1,
    "wqDayHTML(base)": 1
@@ -1106,13 +1104,8 @@
   "src/modules/add55.js": {
    "aprBtn(aprNow())": 1,
    "iss": 1,
-   "s": 1,
-   "srHeldBox()": 1
-  },
-  "src/modules/add57.js": {
-   "hi": 1,
-   "off": 1,
-   "ttl": 1
+   "part(srHeldBox)": 1,
+   "s": 1
   },
   "src/modules/add58.js": {
    "fld(\"cm-c\", \"اسم المنسق\", `<input class=\"f\" id=\"cm-c\">`)": 1,
@@ -1287,27 +1280,16 @@
    "m.ontime === null ? \"—\" : m.ontime + \"٪\"": 1
   },
   "src/modules/add87.js": {
-   "S.admin ? col(\"pm-others\", \"تصاريح غيري هذا الشهر\", \"باسم من أصدرها\", W.permOthers.map(p => ({ t:permLine(p), s:`أصدره ${pname(p.issued_by)} · ${dAr(p.issued_at)}`, a:`data-permit=\"${esc(p.id)}\"` })), \"لا تصاريح من غيرك هذا الشهر\") : \"\"": 1,
    "avBadge(e)": 1,
    "blocks.join(\"\")": 1,
-   "cls": 1,
-   "col(\"done\", \"أنجزته هذا الشهر\", \"مهام أنجزتها وتصاريح أصدرتها\", W.done, \"لم تُنجز شيئًا هذا الشهر بعد\")": 1,
-   "col(\"now\", \"المطلوب منك الآن\", \"متأخر، أو اليوم، أو جديد\", W.now, \"لا يوجد شيء عاجل ✓\")": 1,
-   "col(\"pm-mine\", \"تصاريحي هذا الشهر\", \"التصاريح التي أصدرتها أنت\", W.permMine.map(p => ({ t:permLine(p), s:`أصدرته ${dAr(p.issued_at)}`, a:`data-permit=\"${esc(p.id)}\"` })), \"لم تُصدر تصاريح هذا الشهر\")": 1,
-   "col(\"rest\", \"المتبقي\", \"مهام مفتوحة مواعيدها لاحقًا\", W.rest, \"لا توجد مهام متبقية\")": 1,
-   "empty": 1,
-   "perm": 1,
    "row(\"المسجد\", esc(c.k === \"lect\" ? `${e.mosName || \"—\"} / ${o.mosName || \"—\"}` : e.mosName || \"—\"))": 1,
    "row(\"المنسق\", co.length ? esc(co.map(x => x.name).join(\"، \")) : \"غير مسجّل\")": 1,
    "row(\"النشاط الأول\", actTxt(e))": 1,
    "row(\"النشاط الثاني\", actTxt(o))": 1,
    "row(\"اليوم والوقت\", esc(`${days} · ${e.time || \"—\"}${o.time && o.time !== e.time ? \" / \" + o.time : \"\"}`))": 1,
    "steps.join(\"\")": 1,
-   "sub": 1,
-   "title": 1,
    "typeChip(e.type)": 1,
-   "waNum(x.phone)": 1,
-   "x.a": 1
+   "waNum(x.phone)": 1
   },
   "src/modules/add9.js": {
    "a": 1,

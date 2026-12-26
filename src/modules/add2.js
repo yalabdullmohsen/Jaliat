@@ -155,5 +155,5 @@ function listFormExtra(kind, key){
   if (kind === "doc" && key !== undefined && docBy[key]) $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost cp-ask" type="button" data-iaopen>${icon("i-spark")} اسأل المساعد</button>`); }
 /* آخر التعليقات في الرئيسية (vHome0) */
 function cmHomePanel(){ const L = S.cm.slice(0, 6);
-  return `<div class="panel"><div class="panel-h"><h3>آخر التعليقات</h3><span class="chip">${S.cm.filter(c => !c.private).length}</span></div><div class="list">
+  return `<div class="panel${L.length ? "" : " ht-hide"}"><div class="panel-h"><h3>آخر التعليقات</h3><span class="chip">${S.cm.filter(c => !c.private).length}</span></div><div class="list">
     ${L.map(c => { const tg = cmTarget(c.tbl, c.row_id); return `<button class="li"${tg.open ? ` data-open="${esc(tg.open)}"` : ""}><span class="av-s">${esc(whoName(c.user_id).trim().charAt(0))}</span><span style="min-width:0"><span class="t">${esc(whoName(c.user_id))}</span> <span class="s">على ${esc(tg.l)}${c.private ? " · خاصة" : ""}</span><br><span class="s cm-1">${esc(c.body)}</span></span><span class="s num">${fmtTime(c.created_at).split(" ")[0]}</span></button>`; }).join("") || `<div class="empty">لا تعليقات بعد، افتح أي نشاط واكتب تعليقًا في أسفله</div>`}</div></div>`; }

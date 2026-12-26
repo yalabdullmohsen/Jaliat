@@ -81,7 +81,7 @@ function txDetailHTML(){
   const tl = !T ? `<div class="tx-empty">جارٍ تحميل الخط الزمني…</div>` : T.err ? `<div class="tx-empty">تعذّر تحميل الخط الزمني</div>` : !ev.length ? `<div class="tx-empty">لا أحداث مسجلة</div>`
     : `<ol class="tx-tl">${ev.map(e => { const w = e.who ? txOwner(e.who) : "", tag = e.tok ? "button" : "div";
         return `<li class="${e.future ? "fut" : ""}"><${tag}${e.tok ? ` type="button" data-txdo="${esc(e.tok)}"` : ""} class="tx-ev"><span class="tx-evd num">${esc(txWhen(e.at))}${e.future ? ` <em>قادم</em>` : ""}</span><b>${txTx(e.title)}</b>${e.detail ? `<span class="tx-evx">${txTx(e.detail)}</span>` : ""}<span class="tx-evs"><span class="chip">${esc(e.src)}</span>${w ? `<span>${esc(w)}</span>` : ""}</span></${tag}></li>`; }).join("")}</ol>`;
-  const w = r.wid ? wqById(String(r.wid)) : null, path = w ? wqPathLine(w) : "";
+  const w = r.wid ? wqById(String(r.wid)) : null, path = w ? part(wqPathLine, w) : "";
   const html = `<article class="tx-d" aria-label="تفاصيل المعاملة">
     <button type="button" class="btn btn-ghost tx-back" data-txback>‹ رجوع إلى القائمة</button>
     <header class="tx-dh"><div class="tx-dk"><span class="tx-kind">${esc(r.kind)}</span>${txNo(r.no)}<span class="chip ${txTone(r)}">${esc(r.status)}</span>${r.late > 0 ? `<span class="chip bad">متأخرة ${arCount(r.late, "يوم", { acc:1 })}</span>` : ""}</div>

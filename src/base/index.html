@@ -735,7 +735,7 @@ const TITLES = {home:"الرئيسية", khatibs:"خطباء الجاليات", 
   mosques:"المساجد", docs:"الوثائق", coords:"المنسقون", notes:"الملاحظات", users:"المستخدمون والصلاحيات", audit:"سجل التعديلات"};
 /* التنقل: go:to يحوّل الاسم (صفحة محذوفة أو مدموجة) أو يوقفه بقيمة فارغة، ثم go:pre قبل الرسم وgo:done بعده */
 function go(v, opt){
-  iaCloseMobile(); v = hookPipe("go:to", x => x, v); if (!v) return;
+  part(iaCloseMobile); v = hookPipe("go:to", x => x, v); if (!v) return;
   hookRun("go:pre", v); S.view = v; if (opt) Object.assign(S.f, opt);
   document.querySelectorAll("#nav button,#tabbar button[data-nav]").forEach(b => b.setAttribute("aria-current", b.dataset.nav === (v === "comm" ? "comms" : v) ? "page" : "false"));
   try { history.replaceState(null, "", "#" + v); } catch (e) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ }

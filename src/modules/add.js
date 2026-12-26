@@ -74,33 +74,16 @@ const goAttrs = x => x.go ? ` data-go="${x.go}"${x.f ? ` data-f="${esc(JSON.stri
 
 /* ---------- home ---------- */
 function weekDays(){ const b = dOf(TODAY); return Array.from({ length:7 }, (_, i) => new Date(b.getFullYear(), b.getMonth(), b.getDate() + i)); }
-function vHome(){ hookRun("vHome:pre"); return hookPipe("vHome", vHome0); }
-function vHome0(){
-  const E = S.E, now = dOf(TODAY);
-  const running = E.filter(e => e.st === "جارٍ" || e.st === "ينتهي قريباً").length;
-  const soon = E.filter(e => e.st === "ينتهي قريباً").length;
-  const upc = E.filter(e => e.st === "قادم").length;
-  const cf = conflicts().length;
-  const today = E.filter(e => onDay(e, now)).sort(bySlot);
-  const t = TYPES.map(x => [x, E.filter(e => e.type === x).length]);
-  const wk = weekDays().map(d => { const L = E.filter(e => onDay(e, d)); return { d, n:L.length, t:TYPES.map(x => L.filter(e => e.type === x).length) }; });
-  const ins = smartInsights(), fri = S.khatibs?.size || 0;
-  const kpi = (lbl, n, k, go, f, sub) => `<button class="kpi"${k ? ` style="--k:var(--${k})"` : ""} data-go="${go}"${f ? ` data-f="${esc(JSON.stringify(f))}"` : ""}><span>${lbl}</span><b>${n}</b>${sub ? `<small>${sub}</small>` : ""}</button>`;
-  return `<div class="home">
-  <div class="kpis k6">
-    ${kpi("كل الأنشطة", E.length, "", "acts", F0({ st:"" }))}
-    ${kpi("الجارية الآن", running, "ok", "acts", F0({ st:"run" }))}
-    ${kpi("أنشطة اليوم", today.length, "t1", "cal", null, esc(DAYS[now.getDay()]))}
-    ${kpi(`تنتهي خلال ${arCount(WARN_DAYS, "يوم", { acc:1 })}`, soon, "warn", "acts", F0({ st:"ينتهي قريباً" }))}
-    ${kpi("القادمة", upc, "gold", "acts", F0({ st:"قادم" }))}
-    ${kpi("تعارضات", cf, "bad", "acts", F0({ st:"cf" }))}
-  </div>
-  <div class="panel"><div class="panel-h"><h3 class="wk-h">الأيام السبعة القادمة</h3><span class="legend wk-lg">${TYPES.map(x => `<span><i class="dot ${TK[x]}"></i>${esc(x)}</span>`).join("")}</span></div>
+/* أجزاء الرئيسية: الأيام السبعة، وبقية اللوحات تحت «المزيد». ترتيبها كله في vHome (add281) */
+function homeWeek(){ const fri = S.khatibs?.size || 0, wk = weekDays().map(d => { const L = S.E.filter(e => onDay(e, d)); return { d, n:L.length, t:TYPES.map(x => L.filter(e => e.type === x).length) }; });
+  return `<div class="panel hf-week"><div class="panel-h"><h3 class="wk-h">الأيام السبعة القادمة</h3><span class="legend wk-lg">${TYPES.map(x => `<span><i class="dot ${TK[x]}"></i>${esc(x)}</span>`).join("")}</span></div>
     <div class="panel-b"><div class="week">${wk.map(w => { const s = isoOf(w.d); return `<button class="wd${s === TODAY ? " today" : ""}" data-wday="${s}">
-      <span class="h"><b>${esc(DAYS[w.d.getDay()])}</b><span class="wd-d">${w.d.getDate()} ${MONTHS[w.d.getMonth()]}</span></span><span class="c num">${w.n}</span>${w.d.getDay() === 5 && fri ? `<span class="s fs-hk" title="خطب الجمعة مستقلة عن الدروس">+ ${arCount(fri, "خطبة")}</span>` : ""}<span class="wd-u">${arNoun(w.n, "نشاط")}</span><span class="stack">${w.t.map((n, i) => n ? `<i style="width:${n / Math.max(1, w.n) * 100}%;background:var(--t${i + 1})"></i>` : "").join("")}</span></button>`; }).join("")}</div></div></div>
-  <div class="home-grid">
+      <span class="h"><b>${esc(DAYS[w.d.getDay()])}</b><span class="wd-d">${w.d.getDate()} ${MONTHS[w.d.getMonth()]}</span></span><span class="c num">${w.n}</span>${w.d.getDay() === 5 && fri ? `<span class="s fs-hk" title="خطب الجمعة مستقلة عن الدروس">+ ${arCount(fri, "خطبة")}</span>` : ""}<span class="wd-u">${arNoun(w.n, "نشاط")}</span><span class="stack">${w.t.map((n, i) => n ? `<i style="width:${n / Math.max(1, w.n) * 100}%;background:var(--t${i + 1})"></i>` : "").join("")}</span></button>`; }).join("")}</div></div></div>`; }
+const homeToday = () => S.E.filter(e => onDay(e, dOf(TODAY))).sort(bySlot);
+function homeGrid(){ const E = S.E, today = homeToday(), t = TYPES.map(x => [x, E.filter(e => e.type === x).length]), ins = smartInsights();
+  return `<div class="home-grid">
     <div class="home-col">
-      <div class="panel"><div class="panel-h"><h3>أنشطة اليوم</h3><span class="chip">${today.length}</span><button class="btn btn-ghost" data-go="cal">التقويم</button></div>
+      <div class="panel${today.length ? "" : " ht-hide"}"><div class="panel-h"><h3>أنشطة اليوم</h3><span class="chip">${today.length}</span><button class="btn btn-ghost" data-go="cal">التقويم</button></div>
         <div class="list">${today.length ? today.slice(0, 14).map(actRow).join("") : `<div class="empty">لا توجد أنشطة اليوم</div>`}</div>
         ${today.length > 14 ? `<div class="panel-b"><button class="btn btn-ghost" data-go="cal">عرض الكل (${today.length})</button></div>` : ""}</div>
     </div>
@@ -112,13 +95,12 @@ function vHome0(){
       </div></div>
     </div>
     <div class="home-col">
-      ${cmHomePanel()}<div class="panel"><div class="panel-h"><h3>المتصلون الآن</h3><span class="chip ok">${S.online.length}</span></div><div class="panel-b" style="display:grid;gap:8px">${onlineHTML() || `<span class="s">—</span>`}</div></div>
+      ${part(cmHomePanel)}<div class="panel"><div class="panel-h"><h3>المتصلون الآن</h3><span class="chip ok">${S.online.length}</span></div><div class="panel-b" style="display:grid;gap:8px">${onlineHTML() || `<span class="s">—</span>`}</div></div>
       <div class="panel"><div class="panel-h"><h3>آخر التعديلات</h3><button class="btn btn-ghost" data-go="audit">السجل الكامل</button></div><div class="list">
         ${S.audit.slice(0, 6).map(x => `<div class="li"><span class="chip ${axColor(x.action)}">${esc(axLabel(x.action))}</span><span><span class="t">${esc(whoName(x.user_id))}</span><br><span class="s">${esc(x.summary || "")}</span></span><span class="s num">${fmtTime(x.at)}</span></div>`).join("") || `<div class="empty">لا تعديلات بعد</div>`}
       </div></div>
     </div>
-  </div></div>`;
-}
+  </div>`; }
 
 /* ---------- sortable activities table + filtered export ---------- */
 S.sort = LS.get("sort", { k:"n", asc:true });

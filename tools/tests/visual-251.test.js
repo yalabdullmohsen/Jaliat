@@ -8,11 +8,8 @@ const js = rd("src/modules/add251.js"), css = rd("src/modules/add251.css"), port
 
 test("أغلفة فقط، بلا شبكة ولا <style> حرفي ولا حذف عناصر الواجهة", () => {
   for (const f of ["h251Actions", "h251Dates"]) assert.ok(js.includes(`function ${f}(L)`), f);
-  assert.match(js, /function homeMore\(\)\{ try \{ home251\(\); \}/, "استدعاءات add243 تذهب للترتيب الجديد");
   assert.doesNotMatch(js, /<style/i);
   assert.doesNotMatch(js, /sb\.(from|rpc)\(|sbAll\(|rpcAll\(|fetch\(/);
-  assert.doesNotMatch(js, /\.remove\(\)/, "المكرر يُخفى ويُحفظ ولا يُحذف");
-  assert.match(js, /hm-store/); assert.match(js, /store\.hidden = true/);
 });
 
 test("الأولويات: الفريد يُدمج في «تحتاج تدخلي» والمكرر لا يُعاد، والقائمة كاملة متاحة", () => {
@@ -33,10 +30,9 @@ test("الأولويات: الفريد يُدمج في «تحتاج تدخلي»
   assert.match(js, /b\.dataset\.go = a\.go; if \(a\.f\) b\.dataset\.f = JSON\.stringify\(a\.f\)/, "الإجراء نفسه بسمات «أولويات اليوم»");
 });
 
-test("مواعيد الرادار تُدمج بالمفتاح الموحد، وعمود مواعيد الإحاطة المكرر يُخفى", () => {
+test("مواعيد الرادار تُدمج بالمفتاح الموحد، ولا عمود مواعيد مكرر في الإحاطة", () => {
   assert.match(js, /akKey\(r, "radar", c\)/); assert.match(js, /WSK\.seen\.has\(k\)/); assert.match(js, /akMuted\(k\)/);
-  assert.match(js, /\/\^مواعيد قريبة\/[\s\S]{0,80}c\.hidden = true/);
-  assert.match(js, /\[today, brief, !brief \? ai : null, nf, week, sc, dept\]/, "الترتيب: اليوم ← الإحاطة ← المواعيد ← الاختصارات ← حالة القسم");
+  assert.doesNotMatch(rd("src/modules/add217.js"), /مواعيد قريبة/, "لا عمود مواعيد مكرر في الإحاطة");
 });
 
 test("الرادار: لا مؤشرات تكرر أعداد التبويبات، ورؤوس الصفحات الكبيرة لها وصف", () => {

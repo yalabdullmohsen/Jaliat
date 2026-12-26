@@ -24,21 +24,6 @@ function wqNowItem(){ const L = S.canWrite && typeof wqPendList === "function" ?
   const what = [ok ? arCount(ok, "موافقة") : "", no ? arCount(no, "اعتذار") : ""].filter(Boolean).join(" و");
   return { k:"warn", t:`أبلغ المنسقين بـ${arCount(L.length, "رد")} من وثيقة`, s:`وصل من وثيقة رد على طلبات الجاليات (${what})، والمطلوب منك إرسال القرار لمنسق كل جالية`, a:'data-go="watheqa"', btn:"إبلاغ المنسقين" }; }
 
-function myWorkCard(){ const W = myWork(); if (!W) return "";
-  const pm = canPermit() ? W.permMine.length + (S.admin ? W.permOthers.length : 0) : 0;
-  if (!(W.now.length + W.rest.length + W.done.length + pm)) return "";
-  const item = x => `<button type="button" class="mw-i ${x.k || ""}" ${x.a}><b>${esc(x.t)}</b><span>${esc(x.s)}</span>${x.btn ? `<span class="mw-go">${esc(x.btn)} ←</span>` : ""}</button>`;
-  const col = (cls, title, sub, L, empty) => `<div class="mw-c ${cls}"><div class="mw-h"><b>${title}</b><span class="num">${L.length}</span></div><small>${sub}</small>
-    <div class="mw-l">${L.slice(0, 6).map(item).join("") || `<div class="mw-e">${empty}</div>`}${L.length > 6 ? `<button type="button" class="lnk" data-go="${cls === "done" && !W.done.some(x => x.a.startsWith("data-task")) ? "permits" : "tasks"}">+ ${L.length - 6} أخرى</button>` : ""}</div></div>`;
-  const tot = W.doneN + W.openN, pct = tot ? Math.round(W.doneN / tot * 100) : null;
-  const perm = canPermit() ? `<div class="mw-pm">${col("pm-mine", "تصاريحي هذا الشهر", "التصاريح التي أصدرتها أنت", W.permMine.map(p => ({ t:permLine(p), s:`أصدرته ${dAr(p.issued_at)}`, a:`data-permit="${esc(p.id)}"` })), "لم تُصدر تصاريح هذا الشهر")}${S.admin ? col("pm-others", "تصاريح غيري هذا الشهر", "باسم من أصدرها", W.permOthers.map(p => ({ t:permLine(p), s:`أصدره ${pname(p.issued_by)} · ${dAr(p.issued_at)}`, a:`data-permit="${esc(p.id)}"` })), "لا تصاريح من غيرك هذا الشهر") : ""}</div>` : "";
-  return `<section class="mw panel"><div class="mw-top"><div><h2>لوحتي، ${esc((S.me.name || S.me.username || "").split(" ")[0])}</h2><span class="s">ما المطلوب منك الآن، وما المتبقي، وما أنجزته هذا الشهر</span></div>
-    <div class="mw-p"><div class="mw-ring" style="--p:${pct ?? 0}"><b class="num">${pct == null ? "—" : pct + "%"}</b></div><span>${pct == null ? "لا مهام هذا الشهر" : "إنجاز الشهر"}</span></div></div>
-    <div class="mw-g">${col("now", "المطلوب منك الآن", "متأخر، أو اليوم، أو جديد", W.now, "لا يوجد شيء عاجل ✓")}${col("rest", "المتبقي", "مهام مفتوحة مواعيدها لاحقًا", W.rest, "لا توجد مهام متبقية")}${col("done", "أنجزته هذا الشهر", "مهام أنجزتها وتصاريح أصدرتها", W.done, "لم تُنجز شيئًا هذا الشهر بعد")}</div>${perm}</section>`; }
-
-/* 4-د) حلقة الإنجاز في البطاقة العلوية: بلا مهام ولا معلّقات لا تعرض 100%، والمعلّقات تُحسب */
-if (typeof heroCard === "function") {   }
-
 /* تُعرض التصاريح فور تحميلها إن كانت الصفحة الرئيسية مفتوحة */
 
 /* 3) «عرض الحل»: ما يتعارض بالضبط، ثم خطوات حل بالترتيب، ثم زر التنفيذ بعد الاتفاق، بلا «حل جاهز» */

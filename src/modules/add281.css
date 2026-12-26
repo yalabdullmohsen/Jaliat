@@ -58,3 +58,5 @@ body[data-view="home"] #view{display:flex;flex-direction:column}
   .hf-fold{padding:12px 14px}.hf-fold>small{display:none}
 }
 .ws-sc-p .ws-h .ws-sum{display:none}
+/* لا عمود فارغ في شبكة «المزيد» */
+.home-grid>.home-col:not(:has(>:not(.ht-hide))){display:none}

@@ -7,16 +7,14 @@ const rd = (...p) => fs.readFileSync(path.join(ROOT, ...p), "utf8");
 const js = rd("src/modules/add230.js"), css = rd("src/modules/add230.css");
 
 test("بالأغلفة، بلا <style> حرفي، وبلا أي طلب شبكة جديد", () => {
-  assert.match(js, /hookOn\("vHome", h =>/);
-  assert.match(js, /function rdBrief230\(h\)\{ WS\.brief = h; return h; \}/, "طبقة rdBrief صارت دالة مسماة في سلسلة rdBrief (add238)");
   assert.doesNotMatch(js, /<style/i);
   assert.doesNotMatch(js, /sb\.(from|rpc)\(|sbAll\(|rpcAll\(|fetch\(/, "البيانات المحمّلة أصلًا فقط");
   assert.match(js, /try \{ localStorage\.setItem/); assert.match(js, /try \{ const v = localStorage\.getItem/);
 });
 
 test("إحاطة اليوم تُعاد استعمالها مرة واحدة لا تُكرر", () => {
-  assert.match(js, /WS\.brief = h/);
-  assert.match(js, /h\.slice\(0, i\) \+ h\.slice\(i \+ WS\.brief\.length\)/);
+  const v = rd("src/modules/add281.js"); assert.equal(v.split("part(rdBrief)").length, 2);
+  assert.ok(v.indexOf("part(wsToday)") < v.indexOf("part(rdBrief)"), "«ماذا عليّ اليوم» قبل الإحاطة، وإلا تكررت البنود");
   assert.doesNotMatch(js, /sb\.rpc\("radar_items"\)/);
 });
 
@@ -49,7 +47,7 @@ test("الخطوة التالية: مهامي المتأخرة قبل القري
 });
 
 test("بنود الرئيسية: ما تضيفه الوحدات (الأولويات ومواعيد الرادار) يصل فعلًا، بعد منع التكرار", () => {
-  const a = rd("src/modules/add244.js"), i = a.indexOf("const WSK ="), j = a.indexOf('hookOn("vHome:pre"');
+  const a = rd("src/modules/add244.js"), i = a.indexOf("const WSK ="), j = a.indexOf("/* ----------", i);
   const actions = L => [...L, { t:"أولوية" }], dates = L => [...L, { t:"موعد رادار" }];
   const f = new Function("akCtx", "akKey", "akMuted", "h251Actions", "h251Dates", "wsTasks0", "wsActions0", "wsDates0", a.slice(i, j) + "; return { t:wsTasks(), a:wsActions(), d:wsDates() };");
   const r = f(() => ({}), x => x.t, () => false, actions, dates, () => [{ t:"مهمة" }], () => [{ t:"مهمة" }, { t:"كتاب" }], () => [{ t:"درس" }]);

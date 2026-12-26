@@ -17,9 +17,9 @@
 .li-m{min-width:0}
 .li .nw{white-space:nowrap}
 /* «المطلوب منك الآن»: زر الإجراء داخل البند */
-.mw-i .mw-go{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:var(--radius-pill);background:var(--primary);color:var(--primary-ink);font-size:var(--fs-xs);font-weight:600;justify-self:start}
+
 /* «تصاريحي» و«تصاريح غيري» */
-.mw-pm{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px}
+
 /* لوحة حل التعارض */
 .cf87 .cf-b{border:1px solid var(--line);border-radius:var(--radius-md);padding:12px;margin-top:10px;display:grid;gap:8px;background:var(--surface)}
 .cf87 .cf-t{color:var(--bad,#B4412F)}
@@ -32,4 +32,4 @@
 .cf87 .cf-wa{display:flex;flex-wrap:wrap;gap:6px}
 @media (max-width:560px){.cf87 .cf-r{grid-template-columns:1fr;gap:0}}
 /* عناوين بنود «لوحتي» حتى سطرين بدل قصّها في سطر واحد (الأعمدة الضيقة على الحاسوب) */
-.mw-i b{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+

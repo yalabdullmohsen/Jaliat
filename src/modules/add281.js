@@ -18,11 +18,6 @@ const hfHello = h => h < 12 ? "صباح الخير" : h < 17 ? "طاب يومك"
 /*HF-PURE-END*/
 const HF_N = { one:"أمر واحد", two:"أمران", few:"أمور", many:"أمرًا", f:false };
 const HF_FLAG = { one:"مؤشر واحد يحتاج انتباهًا", two:"مؤشران يحتاجان انتباهًا", few:"مؤشرات تحتاج انتباهًا", many:"مؤشرًا يحتاج انتباهًا", f:false };
-const HF_FOLDS = [   /* [المفتاح، محدِّد القسم، العنوان] بترتيب الظهور */
-  ["mine", ".ws-top > .ws-today", "كل ما عليّ"],
-  ["brief", ".ws-top > .rd-brief", "إحاطة اليوم"],
-  ["dept", ".ws-top > .ws-dept", "حالة القسم"],
-  ["wq", ":scope > .wqsy-card", "وثيقة"]];
 const hfLS = { get(k){ try { return localStorage.getItem("hf281:" + k) === "1"; } catch (e) { return false; } }, set(k, v){ try { localStorage.setItem("hf281:" + k, v ? "1" : "0"); } catch (e) { /* التخزين المحلي غير متاح: الطي يعمل بلا حفظ */ } } };
 function hfData(){ let T = [], A = [], D = [];
   /* v244 يمنع تكرار البند في الرسم الواحد (WSK.seen): نحسب على مجموعة مؤقتة ثم نعيد حالته كما كانت */
@@ -48,35 +43,17 @@ function hfHtml(){ if (!S.me) return "";
     <div class="hf-now panel"><div class="hf-nh"><h3>يحتاج تدخلي الآن</h3>${d.total > d.top.length ? `<button type="button" class="btn btn-ghost sm" data-hfall>عرض الكل (${d.total})</button>` : ""}</div>
       ${d.top.length ? `<ul class="hf-l">${d.top.map(hfRow).join("")}</ul>` : `<div class="empty"><b>لا شيء ينتظرك</b>أنجزت كل ما عليك. المواعيد القادمة في الأيام السبعة أدناه.</div>`}</div>
   </section>`; }
-hookOn("vHome", h => hfHtml() + h, "add281:vHome");
-
-function hfSum(key, el){ const t = s => (el.querySelector(s)?.textContent || "").replace(/\s+/g, " ").trim();
-  if (key === "mine") return t(".ws-sum"); if (key === "brief") return t(".rd-sum");
-  if (key === "dept") { const n = el.querySelectorAll(".ws-k.bad, .ws-k.warn").length; return n ? arCount(n, HF_FLAG) : "كل المؤشرات سليمة"; }
-  if (key === "wq") return t(".wqsy"); return ""; }
-function hfFoldBtn(key, title){ const b = document.createElement("button"); b.type = "button"; b.className = "hf-fold"; b.dataset.hf = key;
-  b.setAttribute("aria-expanded", String(hfLS.get(key))); b.innerHTML = `<b>${esc(title)}</b><small></small>`; return b; }
-function hfLayout(){ const V = document.getElementById("view"); if (!V || document.body.dataset.view !== "home" || !V.querySelector(":scope > .hf")) return;
-  const W = V.querySelector(":scope > .ws-top");
-  if (W) { /* الظاهر أولًا: الأيام السبعة ثم الاختصارات */
-    const wk = [...W.children].find(c => c.matches(".panel") && c.querySelector(".week")), sc = W.querySelector(":scope > .ws-sc-p");
-    if (wk && W.firstElementChild !== wk) W.prepend(wk); if (wk) wk.classList.add("hf-week");
-    if (sc && wk && wk.nextElementSibling !== sc) wk.after(sc); }
-  for (const [key, sel, title] of HF_FOLDS) { const el = sel.startsWith(":scope") ? V.querySelector(sel) : V.querySelector(":scope > " + sel); if (!el) continue;
-    let b = el.previousElementSibling; if (!b || !b.matches(`.hf-fold[data-hf="${key}"]`)) { el.parentNode.querySelectorAll(`:scope > .hf-fold[data-hf="${key}"]`).forEach(x => x.remove()); b = hfFoldBtn(key, title); el.before(b); }
-    const sm = b.querySelector("small"), tx = hfSum(key, el); if (sm.textContent !== tx) sm.textContent = tx; }
-  /* «المزيد»: بقية الرئيسية القديمة كما هي تحت عنوان واحد */
-  const rest = V.querySelector(":scope > .home"), more = V.querySelector(":scope > details.hm");
-  const firstRest = [more, rest].filter(Boolean).sort((a, b) => a.compareDocumentPosition(b) & 4 ? -1 : 1)[0];
-  if (firstRest) { let b = V.querySelector(':scope > .hf-fold[data-hf="rest"]'); if (!b) { b = hfFoldBtn("rest", "المزيد"); b.classList.add("hf-rest"); b.querySelector("small").textContent = "الرؤى، التوزيع حسب النوع، المتصلون، آخر التعديلات"; }
-    if (firstRest.previousElementSibling !== b) firstRest.before(b); } }
+/* قسم مطوي: عنوان وملخص (نص مهروب من القسم نفسه) قصير يفتحان ما بعدهما، وحالته محفوظة على الجهاز */
+const hfFold = (key, title, sum, h, cls = "") => !h ? "" : `<button type="button" class="hf-fold${cls}" data-hf="${key}" aria-expanded="${hfLS.get(key)}"><b>${title}</b><small>${sum}</small></button>${h}`;
+const hfText = (h, re) => (h.match(re)?.[1] || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+/* الرئيسية كلها في قالب واحد بترتيبها النهائي: لا طبقة تعيد ترتيبها بعد الرسم. «ماذا عليّ اليوم» تُرسم قبل الإحاطة لأن الإحاطة لا تعيد ما ظهر فيها (WSK.seen) */
+function vHome(){ WSK.seen = new Set(); WSK.muted = 0; AK.at = 0;
+  const now = part(hfHtml), today = part(wsToday), brief = part(rdBrief), dept = part(wsDept), wq = part(wqSyncCard), flags = (dept.match(/class="ws-k (?:bad|warn)"/g) || []).length, setup = part(pushCard);
+  return part(circTop) + now + `<div class="ws-top">${part(homeWeek)}${part(wsShortcuts)}${hfFold("mine", "كل ما عليّ", hfText(today, /class="ws-sum">([\s\S]*?)<\/span><\/div>/), today)}${hfFold("brief", "إحاطة اليوم", hfText(brief, /class="rd-sum">([\s\S]*?)<\/span>/), brief)}${part(nfCard)}${hfFold("dept", "حالة القسم", flags ? arCount(flags, HF_FLAG) : "كل المؤشرات سليمة", dept)}</div>`
+    + hfFold("wq", "وثيقة", hfText(wq, /class="wqsy [^"]*">([\s\S]*?)<\/span>/), wq)
+    + hfFold("rest", "المزيد", "الرؤى، التوزيع حسب النوع، المتصلون، آخر التعديلات", `<div class="home ht">${setup ? `<div class="ht-setup">${setup}</div>` : ""}${part(homeGrid)}</div>`, " hf-rest"); }
 document.addEventListener("click", ev => { const f = ev.target.closest(".hf-fold"); if (f) { const o = f.getAttribute("aria-expanded") !== "true"; f.setAttribute("aria-expanded", String(o)); hfLS.set(f.dataset.hf, o); return; }
   const t = ev.target.closest("[data-hfopen],[data-hfall]"); if (!t) return; ev.preventDefault();
   if (t.dataset.hfall !== undefined) { const b = document.querySelector('.hf-fold[data-hf="mine"]'); if (b) { b.setAttribute("aria-expanded", "true"); hfLS.set("mine", true); b.scrollIntoView({ block:"start", behavior:"smooth" }); } return; }
   const v = t.dataset.hfopen; if (v === "#bell") { const b = document.getElementById("bell"); if (b) { ev.stopPropagation(); b.click(); } return; }
   go(v); });
-/* بعض أقسام الرئيسية تُرسم أو تُنقل بعد اكتمال التحميل: مراقبة خفيفة تعيد الترتيب (الدالة لا تغيّر شيئًا إن كان مرتبًا) */
-(function(){ let q = 0; const run = () => { q = 0; try { hfLayout(); } catch (e) { logErr("hf281.layout", e); } };
-  const start = () => { const V = document.getElementById("view"); if (!V) return; new MutationObserver(() => { if (document.body.dataset.view === "home" && !q) q = requestAnimationFrame(run); }).observe(V, { childList:true, subtree:true }); };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start(); })();
-hookOn("afterRender", v => { if (v === "home") hfLayout(); }, "add281:hfLayout");

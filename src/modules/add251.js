@@ -27,38 +27,6 @@ function h251Month(){ const W = typeof myWork === "function" ? myWork() : null; 
   const it = (v, l, go) => `<button type="button" class="ws-mi" data-wsopen="${go}"><b class="num">${esc(String(v))}</b><span>${esc(l)}</span></button>`;
   return `<div class="ws-mo" role="group" aria-label="إنجازي هذا الشهر">${it(pct == null ? "—" : pct + "%", "إنجاز الشهر", "tasks")}${it(W.doneN, "مهام أنجزتها هذا الشهر", "tasks")}${pm == null ? "" : it(pm, "تصاريح أصدرتها هذا الشهر", "permits")}</div>`; }
 
-function home251(){
-  const V = document.getElementById("view"); if (!V) return; const top = V.querySelector(":scope > .ws-top"); if (!top) return;
-  const today = top.querySelector(":scope > .ws-today");
-  let store = V.querySelector(":scope > .hm-store");
-  if (!store) { store = document.createElement("div"); store.className = "hm-store"; store.hidden = true; store.setAttribute("aria-hidden", "true"); V.appendChild(store); }
-  /* الإحاطة دائمًا بعد «ماذا عليّ اليوم» (كانت تسقط أسفل الرئيسية إذا رُسمت بعد تحميل الرادار) */
-  const brief = V.querySelector(".rd-brief");
-  const ai = V.querySelector(":scope .ai-card:not(.ask-card)");
-  if (ai && brief) { ai.classList.add("ai251"); const bh = brief.querySelector(":scope > .rd-bh"); if (bh && bh.nextElementSibling !== ai) bh.after(ai); }
-  brief?.querySelectorAll(".rd-side > .rd-col").forEach(c => { if (/^مواعيد قريبة/.test((c.querySelector(".rd-ch > span")?.textContent || "").trim())) c.hidden = true; });
-  const H = V.querySelector(":scope > .home");
-  const nf = V.querySelector(".nf-card");
-  const week = H || top ? [...V.querySelectorAll(".panel")].find(p => /الأيام السبعة/.test(p.querySelector(".panel-h h3")?.textContent || "")) : null;
-  const sc = top.querySelector(":scope > .ws-sc-p");
-  let dept = top.querySelector(":scope > .ws-dept");
-  const st = V.querySelector(".ht-stats");
-  if (st && dept && !dept.classList.contains("ws251-st")) store.appendChild(st);
-  else if (st && !dept) { dept = document.createElement("section"); dept.className = "panel ws-dept ws251-st"; dept.setAttribute("aria-label", "أرقام القسم");
-    dept.innerHTML = `<div class="ws-h"><div><h3>أرقام القسم</h3><span class="ws-sum">صورة سريعة لما يجري في القسم الآن</span></div></div>`; dept.appendChild(st); }
-  /* المكرر وظيفيًا يُحفظ مخفيًا: الترحيب والأولويات ولوحتي (بنودها الفريدة صارت في «ماذا عليّ اليوم») */
-  V.querySelectorAll(":scope .hx, :scope .ht-duo").forEach(el => { if (el.parentElement !== store) store.appendChild(el); });
-  if (ai && !brief && today && ai.parentElement !== top) today.after(ai);
-  top.append(...[today, brief, !brief ? ai : null, nf, week, sc, dept].filter(Boolean));
-  V.querySelector(":scope > details.hm")?.setAttribute("hidden", "");
-  if (today && !today.querySelector(".ws-mo")) { const h = today.querySelector(":scope > .ws-h");
-    h?.insertAdjacentHTML("afterend", h251Month());
-    const all = h?.querySelector(":scope > .ws-all");
-    if (all) { const box = document.createElement("div"); box.className = "ws-ha"; all.before(box); box.insertAdjacentHTML("beforeend", `<button type="button" class="btn btn-ghost ws-all" data-ws251prio>كل الأولويات</button>`); box.appendChild(all); } }
-}
-/* add243 يستدعي homeMore بعد الرسم وبعد 400 و1500 ملي ثانية: نفس الاستدعاءات تذهب للترتيب الجديد */
-function homeMore(){ try { home251(); } catch (e) { console.warn("home251", e); } }
-
 /* تنفيذ إجراء بند أولوية بالسمات نفسها التي تستعملها «أولويات اليوم» (data-go/data-f، data-prio-open، data-tkfrom) */
 function h251Act(p){ if (!p || !p.act) return; const a = p.act, b = document.createElement("button"); b.type = "button"; b.hidden = true;
   if (a.go) { b.dataset.go = a.go; if (a.f) b.dataset.f = JSON.stringify(a.f); } else if (a.open) b.dataset.prioOpen = a.open; else if (a.tkfrom) b.dataset.tkfrom = a.tkfrom; else return;

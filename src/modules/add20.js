@@ -28,15 +28,15 @@ reqFormHook(async function(id){ const r = S.reqs.find(x => x.id === id); if (!r 
 /* community page: its whole picture in one place */
 
 
-/* home: one connected snapshot of every part of the system */
-function linkStrip(){
+/* أرقام القسم في الرئيسية لغير المدير: بلا صفر ولا رقم مكرر للصفحة نفسها */
+function homeStats(){ const E = S.E, now = dOf(TODAY), byS = x => E.filter(e => e.st === x).length, soon = byS("ينتهي قريباً"), F = s => ({ f:F0({ st:s }) });
   const pend = S.wq.filter(w => w.approval && !docBy[w.no] && !(w.refs || []).some(r => docBy[r])).length;
-  const live = S.permits.filter(p => pStatus(p)[0] === "ساري").length, gr = S.grants.filter(gOpen).length;
-  const rq = S.reqs.filter(r => !["معتمد", "مرفوض"].includes(r.status)).length, tk = S.tasks.filter(t => TK_OPEN.includes(t.status)).length;
-  const it = (go, label, n, k) => `<button type="button" class="ls-i" data-go="${go}" style="--k:var(${k})"><b class="num">${n}</b><span>${label}</span></button>`;
-  return `<div class="ls">${it("inbox", "طلبات مفتوحة", rq, "--t1")}${it("tasks", "مهام قيد العمل", tk, "--t2")}${it("watheqa", "موافقات وثيقة غير مسجلة", pend, "--gold")}${it("permits", "تصاريح سارية", live, "--ok")}${gr ? it("permits", "تفويضات معلّقة", gr, "--t3") : ""}</div>`;
-}
-hookOn("vHome", h => { const i = h.indexOf('<div class="kpis'); return i >= 0 ? h.slice(0, i) + linkStrip() + h.slice(i) : linkStrip() + h; }, "add20:vHome");
+  const L = [["كل الأنشطة", E.length, "", "acts", F("")], ["الجارية الآن", byS("جارٍ") + soon, "ok", "acts", F("run")], ["أنشطة اليوم", homeToday().length, "t1", "cal", { sub:DAYS[now.getDay()] }],
+    [`تنتهي خلال ${arCount(WARN_DAYS, "يوم", { acc:1 })}`, soon, "warn", "acts", F("ينتهي قريباً")], ["القادمة", byS("قادم"), "gold", "acts", F("قادم")], ["تعارضات", conflicts().length, "bad", "acts", F("cf")],
+    ["طلبات مفتوحة", S.reqs.filter(r => !["معتمد", "مرفوض"].includes(r.status)).length, "t1", "inbox"], ["مهام قيد العمل", S.tasks.filter(t => TK_OPEN.includes(t.status)).length, "t2", "tasks"],
+    ["موافقات وثيقة غير مسجلة", pend, "gold", "watheqa"], ["تصاريح سارية", S.permits.filter(p => pStatus(p)[0] === "ساري").length, "ok", "permits"], ["تفويضات معلّقة", S.grants.filter(gOpen).length, "t3", "permits"]], seen = new Set();
+  return L.filter(([, n, , go]) => n && !seen.has(go + n) && seen.add(go + n)).map(([l, n, k, go, o]) => { const at = `data-go="${go}"${k ? ` style="--k:var(--${k})"` : ""}`;
+    return o ? `<button class="kpi ht-s" ${at}${o.f ? ` data-f="${esc(JSON.stringify(o.f))}"` : ""}><span>${l}</span><b>${n}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ""}</button>` : `<button type="button" class="ls-i ht-s" ${at}><b class="num">${n}</b><span>${l}</span></button>`; }).join(""); }
 
 /* assistant: knows the new parts too */
 hookOn("answer", q => { const t = norm(q); const R = (title, items, extra) => ({ title, items:items || [], extra:extra || "" });

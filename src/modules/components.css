@@ -29,10 +29,10 @@ h1,h2,h3,h4{font-weight:700;letter-spacing:0;color:var(--color-text);line-height
 :root .num,td{font-variant-numeric:tabular-nums}
 
 /* ---------- 3) الأسطح: بطاقة واحدة، وما داخلها بلا ظل ---------- */
-:root :is(.panel,.card,.mw,.wq-tile,.dc,.rc,.lt,.hall-c,.pv-list,.ccard,.hm,.ex-sec,.ws-today){background:var(--color-surface);border:1px solid var(--color-card-border);border-radius:var(--radius-md);box-shadow:var(--shadow-card)}
+:root :is(.panel,.card,.wq-tile,.dc,.rc,.lt,.hall-c,.pv-list,.ccard,.ex-sec,.ws-today){background:var(--color-surface);border:1px solid var(--color-card-border);border-radius:var(--radius-md);box-shadow:var(--shadow-card)}
 :root :is(.panel,.card) :is(.panel,.card){box-shadow:none}
-:root :is(.wo-i,.wq-i,.tk,.rq,.hl-i,.ws-i,.mw-i,.ob-card,.rd-card,.tx-row,.ib-row,.hf-i){background:var(--color-surface);border:1px solid var(--color-card-border);border-radius:var(--radius-sm);box-shadow:none;transition:border-color var(--t-fast),background-color var(--t-fast)}
-@media (hover:hover){:root :is(.wo-i,.wq-i,.tk,.rq,.hl-i,.ws-i,.mw-i,.ob-card,.tx-row,.ib-row,.hf-i,.ccard):hover{border-color:color-mix(in srgb,var(--color-primary) 32%,var(--color-border))}}
+:root :is(.wo-i,.wq-i,.tk,.rq,.hl-i,.ws-i,.ob-card,.rd-card,.tx-row,.ib-row,.hf-i){background:var(--color-surface);border:1px solid var(--color-card-border);border-radius:var(--radius-sm);box-shadow:none;transition:border-color var(--t-fast),background-color var(--t-fast)}
+@media (hover:hover){:root :is(.wo-i,.wq-i,.tk,.rq,.hl-i,.ws-i,.ob-card,.tx-row,.ib-row,.hf-i,.ccard):hover{border-color:color-mix(in srgb,var(--color-primary) 32%,var(--color-border))}}
 :root .panel-h{border-bottom:0;padding:var(--space-4) var(--space-4) var(--space-2);min-height:0}
 :root .panel-h :is(.s,small){font-weight:400}
 

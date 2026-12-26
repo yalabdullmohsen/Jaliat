@@ -75,7 +75,7 @@ function crRender(r){ const now = Date.now(), inc = crIncidents(r.incidents), op
   <div class="cr-two"><section class="cr-sec"><h4>النسخ الاحتياطي</h4><div class="cr-card ${bst}"><div class="cr-jh"><b>النسخة الكاملة اليومية</b><span class="${CR_CHIP[bst]}">${CR_TXT[bst]}</span></div>
     <dl class="cr-dl"><dt>آخر نجاح</dt><dd>${esc(hcT(b.last_ok))}</dd><dt>نسخ 7 أيام</dt><dd>${crNum(b.count_7d)}</dd><dt>المحفوظ</dt><dd>${arCount(crNum(b.kept), "نسخة")}</dd>
     <dt>نسخ الأقسام</dt><dd>${arCount(crNum(b.dept_count_1d), "قسم")} آخر يوم · ${esc(crAge(b.dept_last_ok, now))}</dd><dt>الحجم</dt><dd>${crBytes(b.bytes)}</dd>
-    <dt>آخر فشل للمهمة</dt><dd>${b.job_last_fail ? esc(hcT(b.job_last_fail)) : "لا يوجد"}</dd></dl></div></section>${crHbCard(r.heartbeat, now)}
+    <dt>آخر فشل للمهمة</dt><dd>${b.job_last_fail ? esc(hcT(b.job_last_fail)) : "لا يوجد"}</dd></dl></div>${crHbCard(r.heartbeat, now)}</section>
     <section class="cr-sec"><h4>حجم الجداول الأساسية</h4><div class="cr-szs">${sizes}</div></section></div>
   <section class="cr-sec"><h4>سجل التنظيف الآلي</h4><div class="cr-scroll"><table class="tbl cr-tbl"><thead><tr><th>الوقت</th><th>الهدف</th><th>القاعدة</th><th>حُذف</th><th>مستثنى</th></tr></thead>
     <tbody>${clean || `<tr><td colspan="5"><div class="cr-none">لم يُحذف شيء بعد (أول تنظيف متوقع منتصف يناير 2027)</div></td></tr>`}</tbody></table></div></section>

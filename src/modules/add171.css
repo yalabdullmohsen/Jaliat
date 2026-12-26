@@ -50,10 +50,10 @@
 
 /* الرئيسية: لا بطاقة يتيمة، وقوائم طويلة بارتفاع محدود */
 .ht-stats{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))!important}
-.ht-setup .check>span,.mw-top .s,.mw-c>small{display:none}
+.ht-setup .check>span{display:none}
 .ht-setup .check{padding:10px 14px;align-items:center}
-.mw-i>span:not(.mw-go),.prio .s{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-.mw-l,.home-grid .list{max-height:420px;overflow:auto;scrollbar-width:thin}
+.prio .s{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.home-grid .list{max-height:420px;overflow:auto;scrollbar-width:thin}
 
 /* وثيقة: أقل شرح، والردود المتعددة سطر واحد */
 .wo .panel-b>.s:not(.bad-t){display:none}

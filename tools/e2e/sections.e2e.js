@@ -27,7 +27,8 @@ const addStaff = () => { const D = window.__DB, P = (id, username, name, role, d
     p.on("console", m => { if (m.type() === "error" && /TypeError|ReferenceError|SyntaxError|RangeError/.test(m.text())) errs.push(`${role}/${w}/${p.cur}: ${m.text().slice(0, 200)}`); });
     await p.goto(`${base}/index.html`); await p.waitForFunction(() => typeof S === "object" && S.me && document.querySelector("#nav .ng230"), null, { timeout:20000 }); await p.waitForTimeout(900);
     await p.evaluate(() => document.getElementById("tg")?.remove()); return { ctx, p }; };
-  for (const role of Object.keys(ROLES).filter(r => !process.env.ROLE || r.includes(process.env.ROLE))) for (const w of WIDTHS) {
+  const SL = (process.env.SLICE || "0/1").split("/").map(Number);
+  for (const role of Object.keys(ROLES).filter((r, i) => (!process.env.ROLE || r.includes(process.env.ROLE)) && i % SL[1] === SL[0] % SL[1])) for (const w of WIDTHS) {
     const { ctx, p } = await open(role, w);
     const keys = await p.evaluate(() => [...document.querySelectorAll("#nav button[data-nav]")].filter(b => no351Shown(b)).map(b => b.dataset.nav)); nav[role] = keys;
     for (const v of new Set(keys)) { if (v === "copilot") continue;   /* يفتح لوحة المساعد لا صفحة */ p.cur = v; const er = await p.evaluate(v => { try { closeDrawer?.(); } catch (_) { /* لا درج */ } try { go(v); return null; } catch (e) { return String(e.message || e); } }, v); if (er) errs.push(`${role}/${w}/${v}: ${er}`);
@@ -37,7 +38,7 @@ const addStaff = () => { const D = window.__DB, P = (id, username, name, role, d
       if (SHOTS) await p.screenshot({ path:path.join(SHOTS, `${role}-${v}-${w}.png`) }); }
     await ctx.close(); }
   /* المراقبة تسند مهمة لموظفة القسم المفتوح فقط، ولا تكتب في غيرها */
-  if (!process.env.ROLE) {
+  if (!process.env.ROLE && SL[0] < 2) {
     const { ctx, p } = await open("observer_daw_w", 390); p.cur = "assign"; await p.evaluate(() => go("tasks")); await p.waitForTimeout(400);
     await p.click(".toolbar [data-tknew]"); const who = await p.$$eval("#tk-who option", o => o.map(x => x.value)); if (!who.includes("s4") || who.includes("s3") || who.includes("u5") || who.includes("s1")) errs.push("assign: قائمة المكلّفين غير محصورة في القسم: " + who);
     await p.fill("#tk-title", "مهمة من المراقبة"); await p.selectOption("#tk-who", "s4"); if (SHOTS) await p.screenshot({ path:path.join(SHOTS, "x-assign.png") }); await p.click("[data-tksave]"); await p.waitForTimeout(400);
