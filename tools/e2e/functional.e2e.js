@@ -133,7 +133,7 @@ async function explore(view, cap){
     await p.evaluate(() => { try { tourEnd(); } catch (e) {} document.querySelectorAll("#tg,.tour,.wn-pop,.whatsnew,#tr-card,#tr-ov").forEach(x => x.remove()); });
     return { ctx, p, errs };
   };
-  const views = async p => (await p.evaluate(() => Object.keys(TITLES).filter(v => v !== "comm"))).filter(v => !ONLY.length || ONLY.includes(v));
+  const views = async p => (await p.evaluate(() => Object.keys(TITLES).filter(v => v !== "comm"))).filter(v => !ONLY.length || ONLY.includes(v)).filter((_, i) => !process.env.HALF || i % 2 === process.env.HALF % 2);   /* HALF=1 أو 2: نصف الشاشات لعملية مستقلة */
   const EN = /\b(?!(?:PDF|XLSX?|CSV|IBAN|ID|OK|AI|URL|API|SMS|PIN|QR|KW|OneDrive|Excel|Word|WhatsApp|Copilot|Microsoft|Google|Chrome|Supabase|Meta|Cloud|Webhook|Callback|Verify|Phone|Business|Account|Access|App|token|secret|number|Configuration|messages|Developers|EAA|Agent|Builder|Graph|Teams|Outlook|SharePoint)\b)[A-Za-z]{4,}(?:\s+[A-Za-z]{3,})+\b/;
   const scan = async (p, v, role, w) => {
     const r = await p.evaluate(() => { const V = document.getElementById("view"), t = V.innerText;

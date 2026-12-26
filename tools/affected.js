@@ -1,0 +1,24 @@
+// تصنيف التعديل واختيار اختباراته (برنامج السرعة، 26/12/2026). node tools/affected.js [أساس المقارنة، الافتراضي origin/main] [--json]
+//   بسيط: اختبار موجه للمكوّن المتأثر. متوسط: كل الاختبارات المرتبطة. جوهري: كل الاختبارات على خوادم متوازية ومراجعة مستقلة.
+//   المستوى يُرفع يدويًا (LEVEL=جوهري) ولا يُخفض. والنواة الإلزامية في البوابة تعمل دائمًا مهما كان المستوى.
+const { execFileSync } = require("node:child_process"), fs = require("node:fs"), path = require("node:path"), ROOT = path.join(__dirname, ".."), { all } = require("./e2e/pool.js");
+const git = (...a) => execFileSync("git", ["-C", ROOT, ...a], { encoding:"utf8", maxBuffer:1 << 28 }), NAMES = ["بسيط", "متوسط", "جوهري"];
+/* مولّد من البناء أو توثيق: لا يحمل تعديلًا بنفسه */
+const GEN = /^(app(-more)?\.js|app-parts\/|index\.html|sw\.js|src\/(app|app-more)\.js|src\/index\.html|brand\/tokens\.css|manifest|docs\/(?!migrations\/)|CLAUDE\.md|README)/;
+const MAJOR = /^(src\/base\/|src\/[^/]+\.(py|js)$|src\/modules\/(tokens|components)\.css|docs\/migrations\/|supabase\/|bridge\/|\.github\/|\.githooks\/|auth\.html|tools\/(rel|publish|ship|ci[-_]\w+|pii_scan|affected|csp)\.|tools\/e2e\/(pool|fake|seed))/;
+/* مال وتصاريح وحسابات وصلاحيات: كتابتها جوهرية مهما صغر السطر */
+const GRAVE = /reward_\w*(approve|save|decide|pay)|iban|khatib_bank|permit_\w*(issue|revoke|save|sign)|permits"\)\s*\.(insert|update|delete)|perm_(set|grant)|\bprofiles"\)\s*\.(insert|update)|signInWith|setSession|my_role\(|is_owner|wq_docs_merge/, WRITE = /\.rpc\(|\.(insert|update|delete|upsert)\(|canWrite|canPermit/;
+function classify(files, diff){ const why = [], src = files.filter(f => !GEN.test(f) && !/^tools\/(tests|e2e|sql-tests)\//.test(f) || MAJOR.test(f)); let lv = 0; const up = (n, t) => { if (n > lv) lv = n; if (n) why.push(t); };
+  for (const f of src) if (MAJOR.test(f)) up(2, "ملف أساس: " + f); const ch = diff.split("\n").filter(l => /^[+-](?![+-]{2} )/.test(l)).join("\n");
+  if (GRAVE.test(ch)) up(2, "يمس مالًا أو تصريحًا أو صلاحية: " + ch.match(GRAVE)[0]); if (WRITE.test(ch)) up(1, "يمس كتابة أو صلاحية عرض: " + ch.match(WRITE)[0]);
+  if (src.filter(f => /^src\/modules\//.test(f)).length > 3) up(1, "أكثر من 3 وحدات"); if (src.some(f => /^(portal|sermon|verify|bawaba)/.test(f))) up(1, "صفحة عامة"); return { lv, why:[...new Set(why)].slice(0, 5), src }; }
+/* الاختبار المرتبط: يذكر ما يعرّفه الملف المتغيّر أو يستعمله (دالة، سمة data، معرّف). والنادر بين الاختبارات أدل من الشائع */
+const words = s => new Set([...s.matchAll(/\bfunction\s+([\w$]{4,})|\bconst\s+([\w$]{4,})\s*=|(data-[a-z][\w-]{2,})|\bid="([\w-]{4,})"|\bgo\("(\w+)"\)|\bv === "(\w+)"/g)].map(m => m.slice(1).find(Boolean)));
+function related(src, files, max){ const T = all().map(t => [t, fs.readFileSync(path.join(__dirname, "e2e", t + ".e2e.js"), "utf8")]), W = new Set(); for (const f of src) if (/\.(js|html)$/.test(f) && fs.existsSync(path.join(ROOT, f)) && !/^tools\//.test(f)) for (const w of words(fs.readFileSync(path.join(ROOT, f), "utf8"))) W.add(w);
+  const score = new Map(); for (const w of W) { const re = new RegExp("(?<![\\w-])" + w.replace(/\$/g, "\\$") + "(?![\\w-])"), hit = T.filter(([, s]) => re.test(s)); if (hit.length && hit.length <= 12) hit.forEach(([t]) => score.set(t, (score.get(t) || 0) + 1 / hit.length)); }
+  const own = files.map(f => (f.match(/^tools\/e2e\/(.+)\.e2e\.js$/) || [])[1]).filter(t => t && all().includes(t)); return [...new Set([...own, ...[...score].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(x => x[0])])].slice(0, Math.max(max, own.length)); }
+function plan(base = "origin/main"){ const mb = git("merge-base", base, "HEAD").trim(), files = [...new Set([...git("diff", "--name-only", mb).split("\n"), ...git("ls-files", "--others", "--exclude-standard").split("\n")].filter(Boolean))], hand = files.filter(f => !GEN.test(f) || MAJOR.test(f));
+  const c = classify(files, hand.length ? git("diff", "-U0", mb, "--", ...hand.filter(f => !/^tools\//.test(f)), ":(exclude)tools") : ""), lv = Math.max(c.lv, NAMES.indexOf(process.env.LEVEL || "")); return { level:NAMES[lv], why:c.why, tests:lv === 2 ? all() : c.src.length || files.some(f => /^tools\/e2e\//.test(f)) ? related(c.src, files, lv ? 20 : 6) : [], files:hand }; }
+module.exports = { classify, related, plan, NAMES };
+if (require.main === module) { const a = process.argv.slice(2), P = plan(a.find(x => !x.startsWith("--"))); if (a.includes("--matrix")) { const { expand } = require("./e2e/pool.js"), n = expand(P.tests).length, k = P.level === "جوهري" ? 8 : Math.ceil(n / 7); console.log(JSON.stringify({ tests:P.tests.join(" "), shards:Array.from({ length:k }, (_, i) => `${i + 1}/${k}`) })); }
+  else if (a.includes("--json")) console.log(JSON.stringify(P)); else console.log(`المستوى: ${P.level}${P.why.length ? " (" + P.why.join("؛ ") + ")" : ""}\nالاختبارات المرتبطة (${P.tests.length}): ${P.tests.join(" ") || "لا شيء"}`); }
