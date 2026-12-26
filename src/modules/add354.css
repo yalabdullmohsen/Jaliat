@@ -3,7 +3,6 @@
 .ae354-t th,.ae354-t td{padding:8px 10px;text-align:start;border-bottom:1px solid var(--color-border-subtle);overflow-wrap:anywhere;font-size:var(--fs-sm)}
 .ae354-t th{color:var(--color-text-muted);font-weight:600}.ae354-t th:first-child{width:24%}.ae354-t tr:last-child td{border-bottom:0}
 .ae354-n{margin:4px 0 0;white-space:pre-line}.ae354 .fld{display:grid;gap:4px}
-#drawer .ae354 .check span{display:block;overflow:visible;-webkit-line-clamp:none}
 /* طلب حساب بلا جالية: القائمة المطلوب اختيارها */
 .pv-dec .sg-need{border-color:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 18%,transparent)}
 

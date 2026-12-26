@@ -37,5 +37,5 @@
 .cav.m{background:var(--primary);color:var(--primary-ink)}
 .cn{display:grid;min-width:0}.cn b{font-size:var(--fs-md)}.cn .s{font-size:var(--fs-xs);color:var(--muted)}
 .ph{color:var(--primary);text-decoration:none;font-size:var(--fs-md);font-weight:600}
-@media (max-width:700px){.tbig{gap:8px}.tb{padding:12px 6px}.tb b{font-size:var(--fs-3xl)}.stabs button{padding:8px 10px;font-size:var(--fs-sm)}}
+@media (max-width:700px){.tbig{gap:8px}.tb{padding:12px 6px}.tb b{font-size:var(--fs-3xl)}}
 @media print{.stabs{display:none}.panel{break-inside:avoid}}

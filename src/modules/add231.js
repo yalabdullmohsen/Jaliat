@@ -192,8 +192,8 @@ function vMyInbox0(){
   const decCards=done ? "" : dec.map(ibDecCard).join("");
   const taskCards=done ? "" : L.tasks.map(t=>taskCard(t,false)).join("");
   const intro=`<div class="ib-head panel ib-private-head"><div><b>صندوق عملي · ${count ? esc(arCount(count, "معاملة")) : "لا شيء مفتوح"}</b><span class="s">كل ما ينتظر إجراء في مكان واحد، والمسند إليك أولًا. «إنهاء متابعتي» يخرجه من صندوقك وحده، ولا يغلق الطلب ولا يبلغ المنسق.</span></div>
-    <button type="button" class="btn btn-ghost" data-go="inbox">طلبات المنسقين</button></div>
-    <div class="seg"><button type="button" data-ibprivatetab="open" aria-pressed="${!done}" class="${done ? "" : "on"}">تحتاج مني إجراء</button><button type="button" data-ibprivatetab="done" aria-pressed="${done}" class="${done ? "on" : ""}">أنهيته في صندوقي</button><button type="button" data-ibprivateref class="btn btn-ghost">تحديث</button></div>`;
+    <button type="button" class="btn btn-ghost" data-go="inbox">طلبات المنسقين</button><button type="button" class="btn btn-ghost" data-ibprivateref>تحديث</button></div>
+    <div class="seg"><button type="button" data-ibprivatetab="open" aria-pressed="${!done}" class="${done ? "" : "on"}">تحتاج مني إجراء</button><button type="button" data-ibprivatetab="done" aria-pressed="${done}" class="${done ? "on" : ""}">أنهيته في صندوقي</button></div>`;
   const note=IB_PRIVATE.error ? '<p class="err">تعذّر تحميل سجل المتابعة الشخصية؛ فتح الطلبات متاح.</p>' : IB_PRIVATE.busy ? '<p class="s">جارٍ تحميل المتابعة الشخصية…</p>' : "";
   const empty=done ? "لا متابعات منتهية في صندوقك" : "لا شيء ينتظر إجراء";
   return intro + note + (requestCards || taskCards || decCards || (!done && dept.length) ? (decCards ? '<h3>تنتظر قرارك</h3><div class="ib-list">'+decCards+'</div>' : "") + (taskCards ? '<h3>مهامي الوظيفية</h3><div class="ib-list">'+taskCards+'</div>' : "") +

@@ -1,5 +1,5 @@
 /* v93: جدول خطباء الجمعة */
-.fs-bar .seg{flex-wrap:wrap}.fs-t{margin:10px 0}.fs-t .wq-tile.on{outline:2px solid var(--primary)}
+.fs-t{margin:10px 0}.fs-t .wq-tile.on{outline:2px solid var(--primary)}
 .fs-tb tr.fs-gap td,.fs-tb tr.fs-dup td,.fs-tb td.fs-gap,.fs-tb td.fs-dup,.fs-tb td.fs-none{background:rgba(179,38,30,.07)}
 .fs-tb td.fs-plan{color:var(--muted)}.fs-tb:not(.tx-cards) .fs-a{min-width:19em;line-height:1}@media screen and (min-width:701px){.fs-tb:not(.tx-cards) :is(td,th){padding-inline:6px}}.fs-a .btn{padding-inline:8px;min-height:32px;height:32px;margin:2px;font-size:var(--fs-sm)}
 .fs-hk{display:block;font-size:var(--fs-2xs);color:var(--muted)}

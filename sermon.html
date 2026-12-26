@@ -28,7 +28,7 @@ h1{font-size:21px;margin:0;text-align:center}
 .ft{text-align:center;color:var(--mu);font-size:var(--fs-xs)}
 </style><link rel="stylesheet" href="brand/ui.css?v=5"></head><body><main class="card"><div class="lgrow"><label class="lg"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><select id="lg" aria-label="Language"></select></label></div>
 <div class="org"><span class="mn" data-t>وزارة الشؤون الإسلامية</span><span data-t>إدارة العلاقات الخارجية</span><b data-t>قسم الجاليات ورعاية المهتدين وطلبة البعوث</b></div><div class="rule"></div>
-<h1 data-t>تأكيد خطبة الجمعة</h1><div id="a" aria-live="polite"><p class="m" data-t>جارٍ التحميل…</p></div><div class="ft">Enjaz</div></main>
+<h1 data-t>تأكيد خطبة الجمعة</h1><div id="a" aria-live="polite"><p class="m" data-t>جارٍ التحميل…</p></div><div class="ft">Injaz</div></main>
 <script>
 const U="https://nybuospfwbbtejvjivhd.supabase.co/rest/v1/rpc/",K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im55YnVvc3Bmd2JidGVqdmppdmhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIzNTM2NzUsImV4cCI6MjEwNzkyOTY3NX0.raSv5v4repFqwam7C7l0d5mWABVH44REq_oRfDYzgF4",TK=decodeURIComponent(location.hash.slice(1));
 const rpc=(f,b)=>fetch(U+f,{method:"POST",headers:{"Content-Type":"application/json",apikey:K,Authorization:"Bearer "+K},body:JSON.stringify(b)}).then(r=>r.json());

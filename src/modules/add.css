@@ -32,7 +32,7 @@
 /* home */
 .home{display:grid;gap:20px}
 .kpis.k6{grid-template-columns:repeat(3,minmax(0,1fr))}
-.kpi small{font-size:var(--fs-xs);color:var(--muted)}
+
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
 .wd{background:var(--color-surface-2);border:1px solid transparent;border-radius:var(--radius-md);text-align:right;display:grid;gap:6px;}
 .wd:hover{box-shadow:var(--shadow)}

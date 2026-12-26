@@ -44,13 +44,13 @@ function axCard(tr){ const id = String(tr.dataset.open || "").slice(4), e = S.by
     <header class="ax-h"><span class="chip t1" data-st-no>${esc(e.type || "نشاط")}</span><b>${esc(e.comm || "—")}</b>${stBadge("", st)}</header>
     <div class="ax-b">${row("dome", [e.mosName, e.area].filter(Boolean).join(" · "))}${row("cal", when)}${row("people", e.lect)}</div>
     <footer class="ax-f">${nx.t ? `<span class="ax-nx" data-st="${nx.k}">${esc(nx.t)}</span>` : `<span class="ax-ok">لا إجراء مطلوب</span>`}<span class="ax-go">فتح${ei("chev")}</span></footer></article>`; }
-function axLayout(){ const V = document.getElementById("view"); if (!V || S.view !== "acts") return;
+function axLayout(){ const V = document.getElementById("view"); if (!V) return; if (S.view !== "acts") return V.classList.remove("ax-simple");   /* كان يبقى فيخفي جداول الشاشات التالية */
   const tb = V.querySelector(":scope > .toolbar"), av = V.querySelector(":scope > .av-bar"), ap = V.querySelector(":scope > .ap-bar"), tbl = V.querySelector("table.cardify.tx, .panel table"); if (!tb) return;
   const panel = tb.parentNode.querySelector(":scope > .fx-panel");
   if (panel) { if (ap) { ap.classList.add("fx-ap"); panel.appendChild(ap); }
     /* قائمة الحالة تكرر تبويبات الحالة أعلاه: تبقى في الصفحة مخفية (قيمتها مربوطة بالتبويبات) */
     if (av) panel.querySelectorAll('select[data-fk="st"]').forEach(s => { s.hidden = true; }); fxBar(tb); }
-  const mode = axMode(fxLS.get(AX_KEY), matchMedia("(max-width:700px)").matches);
+  const mode = axMode(fxLS.get(AX_KEY), matchMedia("(max-width:820px)").matches);
   let sw = tb.querySelector(":scope > .ax-sw");
   if (!sw) { sw = document.createElement("div"); sw.className = "seg ax-sw"; sw.setAttribute("role", "group"); sw.setAttribute("aria-label", "طريقة العرض");
     sw.innerHTML = `<button type="button" data-axmode="simple">مبسّط</button><button type="button" data-axmode="full">تفصيلي</button>`; const c = tb.querySelector(":scope > .count"); if (c) c.before(sw); else tb.appendChild(sw); }

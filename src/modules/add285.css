@@ -24,6 +24,6 @@
 
 :root .seg>button.on,:root .seg>button[aria-pressed="true"],:root .seg>button[aria-selected="true"]{background:var(--color-surface);color:var(--color-text);font-weight:700;box-shadow:var(--shadow-xs)}
 /* ---------- مؤشرات KPI: رقم بارز ووصف هادئ ---------- */
-:root .kpi b{font-weight:700;letter-spacing:-.01em}
+
 :root .ws-k b,:root .rd2-m b{letter-spacing:-.01em}
-:root .kpi span{color:var(--color-text-muted);font-size:var(--fs-sm)}
+

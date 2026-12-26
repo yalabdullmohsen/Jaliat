@@ -16,7 +16,7 @@
 #side .nav button .nb{background:var(--color-primary);color:var(--color-on-primary);box-shadow:none}
 /* ---------- عناوين المجموعات والعنصر النشط ---------- */
 #side .nav .ng230>.sep230{font-weight:700}
-#side .nav .ng-b>button[data-nav]{border-radius:var(--radius-sm)}
+
 /* ---------- القسم المعروض: أوضح وأهدأ ---------- */
 #side .jl-sw{background:var(--color-surface-2);border-color:var(--color-border)}
 #side .jl-sw.pkg-need{border-color:var(--color-border)}

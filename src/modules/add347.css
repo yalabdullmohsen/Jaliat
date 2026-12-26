@@ -1,4 +1,4 @@
 /* add347: «حسابي» */
-.my347{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.my347{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;padding:var(--space-4)}
 .my347 h3,.my347-pw{margin:0 0 4px;font-size:var(--fs-lg)}
 .my347 .btn{align-self:flex-start}

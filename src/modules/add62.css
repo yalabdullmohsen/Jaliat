@@ -12,9 +12,9 @@
 
 /* stat tiles: royal number, gold hairline, gentle lift */
 .ht-stats .kpi{position:relative;overflow:hidden;transition:transform var(--t-base),box-shadow var(--t-base),border-color var(--t-base)}
-.ht-stats .kpi b{color:var(--k,var(--primary));font-weight:700}
+
 :root[data-theme="dark"] .ht-stats .kpi b{color:var(--k,var(--ink))}
-.ht-stats .kpi span{color:var(--muted);font-weight:600}
+
 @media (hover:hover){.ht-stats .kpi:hover,.panel.prio .prio-i:hover{transform:translateY(-2px);box-shadow:var(--shadow-h)!important;border-color:color-mix(in srgb,var(--gold) 35%,var(--line))!important}}
 
 /* panel headers: short gold rule under the title — the finishing touch */

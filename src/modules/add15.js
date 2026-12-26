@@ -97,7 +97,7 @@ function vQuestions(){
   const open = L.filter(q => !q.answer), done = L.filter(q => q.answer);
   return `<div class="toolbar"><div class="seg"><button type="button" data-qt="in" class="${tab === "in" ? "on" : ""}">واردة لي <span class="num">${qOpen().length}</span></button><button type="button" data-qt="out" class="${tab === "out" ? "on" : ""}">أرسلتها</button>${S.admin ? `<button type="button" data-qt="all" class="${tab === "all" ? "on" : ""}">كل الأسئلة</button>` : ""}</div><button class="btn btn-primary" type="button" data-qnew>${icon("i-plus")} سؤال جديد</button></div>
     <h3 class="q-h">بانتظار الإجابة (${open.length})</h3><div class="tk-grid">${open.map(qCard).join("") || `<div class="empty">لا توجد أسئلة بانتظار الإجابة ✓</div>`}</div>
-    <h3 class="q-h">تمت الإجابة (${done.length})</h3><div class="tk-grid">${done.slice(0, 60).map(qCard).join("") || `<div class="empty s">—</div>`}</div>`;
+    <h3 class="q-h">تمت الإجابة (${done.length})</h3><div class="tk-grid">${done.slice(0, 60).map(qCard).join("") || `<div class="empty">لا أسئلة أُجيب عنها بعد</div>`}</div>`;
 }
 function qForm(id, preset){
   const q = id ? S.qs.find(x => x.id === id) : null; if (id && !q) return toast("السؤال غير متاح لك");

@@ -130,6 +130,10 @@ h1,h2,h3,h4{font-weight:700;letter-spacing:0;color:var(--color-text);line-height
 :root .drawer-h{border-bottom:1px solid var(--color-border-subtle)}
 :root .drawer-h h3{font-size:var(--fs-lg);font-weight:700}
 :root .drawer-f{border-top:1px solid var(--color-border-subtle)}
+:root .df-more{position:relative}:root .df-more>summary{list-style:none;cursor:pointer}:root .df-more>summary::-webkit-details-marker{display:none}
+:root .df-more>div{position:absolute;bottom:calc(100% + 8px);inset-inline-start:0;z-index:5;display:grid;gap:2px;min-width:210px;max-width:min(300px,80vw);padding:6px;border:1px solid var(--color-card-border);border-radius:var(--radius-md);background:var(--color-surface);box-shadow:var(--shadow-md)}
+@media (max-width:700px){:root .df-more{position:static}:root .df-more>div{inset-inline:12px;max-width:none}}
+:root .df-more>div .btn{justify-content:flex-start;width:100%;border-color:transparent}
 :root .toast{padding:10px 18px;border-radius:var(--radius-md);background:var(--color-text);color:var(--color-bg);box-shadow:var(--shadow-md);font-size:var(--fs-sm);font-weight:600}
 @media (max-width:700px){:root #drawer{border:0;border-radius:0}}
 
@@ -145,11 +149,16 @@ h1,h2,h3,h4{font-weight:700;letter-spacing:0;color:var(--color-text);line-height
 
 @media (min-width:1280px){body.ia-open .top .btn-primary>span{display:none}:root body.ia-open .top .btn-primary{width:40px;flex:none;padding:0}}  /* المساعد مفتوح: الزر أيقونة فلا يُقصّ */
 
+/* الجوال: مساحة لمس 40 على الأقل حول أيقونات الشريط دون أن يضيق العنوان */
+@media (max-width:700px){:root .top>:is(button,.finder){position:relative}:root .top>:is(button,.finder):not(#bell)::after{content:"";position:absolute;inset:-3px -2px}
+:root :is(.ia-ib,.ia-send,.kh-ben,#side .side-foot button){min-width:40px;min-height:40px}:root :is(#view,#drawer,#ia) summary{min-height:40px;align-content:center}:root #side .nav button[data-nav]{min-height:40px}}
+
 /* ---------- 14) القائمة الجانبية ---------- */
 :root #side{background:var(--color-surface);border-inline-start:0;border-inline-end:1px solid var(--color-border-subtle);box-shadow:none}
 :root #side .nav button{min-height:38px;border-radius:var(--radius-sm);font-size:var(--fs-sm);transition:background-color var(--t-fast),color var(--t-fast)}
 :root #side .nav button[aria-current="page"]{background:var(--color-primary-soft);color:var(--color-primary);font-weight:700;box-shadow:none}
 :root #side .nav .sep{font-size:var(--fs-2xs);letter-spacing:0;color:var(--color-nav-label)}
+:root .brand .collapse svg{width:16px;height:16px}
 :root #side.side .nav-q input{height:40px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);background:var(--color-surface-2);box-shadow:none}
 :root :is(.nf-b,.nb,.ng-n){border-radius:var(--radius-pill)}
 

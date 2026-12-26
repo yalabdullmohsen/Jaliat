@@ -115,7 +115,7 @@ function passForm0(){
   openDrawer("تغيير كلمة المرور", `${fld("pw-old", "كلمة المرور الحالية", `<input class="f" id="pw-old" type="password" dir="ltr" autocomplete="current-password">`)}
     ${fld("pw-new", "كلمة المرور الجديدة", `<input class="f" id="pw-new" type="password" dir="ltr" autocomplete="new-password" placeholder="${PW_HINT}" minlength="${PW_MIN}">`)}
     ${fld("pw-new2", "أعد كتابة الجديدة", `<input class="f" id="pw-new2" type="password" dir="ltr" autocomplete="new-password">`)}
-    <label class="pw-show"><input type="checkbox" id="pw-show"> إظهار كلمات المرور</label><div class="pw-meter" id="pw-meter"><i></i></div><span class="hint" id="pw-hint">استخدم 8 أحرف أو أكثر مع أرقام.</span>`,
+    <label class="pw-show"><input type="checkbox" id="pw-show"> إظهار كلمات المرور</label><div class="pw-meter" id="pw-meter"><i></i></div><span class="hint" id="pw-hint">${PW_HINT}، ويُفضّل مزج الأرقام بالحروف.</span>`,
     `<button class="btn btn-primary" data-pwsave>تغيير كلمة المرور</button><button class="btn btn-ghost" data-close>إلغاء</button>`);
 }
 async function pwSave(btn){

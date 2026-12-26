@@ -19,7 +19,6 @@
 .pal-tier{display:none}
 .pal-i .kbd{opacity:0}
 .pal-i[aria-selected="true"]{background:var(--surface-2)}
-.pal-i[aria-selected="true"]::before{content:"";position:absolute;inset-inline-start:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--primary)}
 .pal-i[aria-selected="true"] .ic{background:var(--primary);color:var(--primary-ink)}
 .pal-i[aria-selected="true"] .kbd{opacity:.75}
 .pal-rec{padding:2px 12px 10px}
@@ -27,6 +26,6 @@
 .pal-f{padding:10px 18px;font-size:var(--fs-2xs);gap:16px;background:color-mix(in srgb,var(--surface-2) 50%,var(--surface))}
 .pal-l .empty{padding:28px;text-align:center;color:var(--muted)}
 /* زر البحث في الشريط العلوي */
-.top .finder{border-radius:var(--radius-md);border:1px solid transparent;transition:border-color var(--t-fast),background var(--t-fast)}
+
 .top .finder:hover{background:var(--surface);border-color:var(--line)}
 @media(max-width:700px){.pal{border-radius:var(--radius-lg)}.pal-in input{font-size:var(--fs-lg)}.pal-f{display:none}}

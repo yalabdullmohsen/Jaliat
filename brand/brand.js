@@ -33,7 +33,7 @@
     '.ij-fam span.on{opacity:1}' +
     '.ij-fam .ij-mark{border-radius:6px;flex:none}' +
     '.ij-copy{margin:0;opacity:.6}.ij-nw{white-space:nowrap}' +
-    '.ij-copy-inline{display:block;margin-top:10px;font-size:11.5px;line-height:1.5;opacity:.6;text-align:center}';
+    '.ij-copy-inline{display:block;margin-top:10px;font-size:11.5px;line-height:1.5;color:var(--color-text-muted,#5A645D);text-align:center}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   function footer() {

@@ -38,8 +38,8 @@ body[data-view] #view>[hidden]{display:none}
 :root .ex-grid{gap:var(--space-4)}
 :root .ws-col{background:var(--color-surface-2);border:0;border-radius:var(--radius-md);padding:var(--space-3)}
 
-:root .ws-h h2,:root .ws-h h3{color:var(--color-text)}
-:root .ws-h h2{font-size:var(--fs-xl)}
+
+
 
 /* ---------- 5) الرئيسية المركّزة ---------- */
 .ws-top{gap:var(--space-4);margin-bottom:var(--space-4)}
@@ -107,8 +107,8 @@ body[data-view] #view>[hidden]{display:none}
   .drawer-h{min-height:56px;padding-inline:var(--space-4)}
   .drawer-f{padding-bottom:calc(var(--space-3) + env(safe-area-inset-bottom))}
   .drawer-f>.btn-primary,.drawer-f>.btn-done,.drawer-f>.btn-ok{flex:1 1 auto;justify-content:center}
-  :root .ex-n,:root .ws-k b,:root .rd2-m b{font-size:var(--fs-xl)}
-  :root .ex-t,:root .ws-k,:root .rd2-m{padding:10px var(--space-3)}
+  
+  
 }
 @media (prefers-reduced-motion:reduce){:root .ex-t,:root .ws-k,:root .ws-mi{transition:none}}
 /* غرفة التحكم: الرأس والمؤشرات باللغة نفسها */

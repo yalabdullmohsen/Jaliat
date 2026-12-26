@@ -6,7 +6,7 @@
 .sla-head .s{margin:8px 0 0;color:var(--muted);font-size:var(--fs-sm);line-height:1.7}
 .sla-gd{margin:8px 0 0;font-size:var(--fs-sm);line-height:1.7;color:var(--ink);padding:8px 12px;border-radius:var(--radius-sm);background:var(--primary-soft)}
 .sla-ro{margin:8px 0 0;font-size:var(--fs-xs);color:var(--gold);font-weight:600}
-.sla-bar{margin:0}.sla-bar .seg{flex-wrap:wrap}
+.sla-bar{margin:0}
 .sla-tw{padding:0;overflow:auto}
 .sla-t{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
 .sla-t th{position:sticky;top:0;background:var(--surface-2);color:var(--muted);font-weight:700;font-size:var(--fs-xs);text-align:start;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}

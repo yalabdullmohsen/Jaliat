@@ -5,7 +5,7 @@
 .av-f:hover{border-color:var(--primary)}
 .av-f.on b{color:inherit}
 .av-f.ok:not(.on) b{color:var(--ok)}.av-f.gold:not(.on) b{color:var(--gold)}
-@media (max-width:700px){.av-bar{gap:6px}.av-f{padding:6px 12px;font-size:var(--fs-sm)}}
+@media (max-width:700px){.av-bar{gap:6px}}
 /* صفوف المنتهية والملغاة: باهتة مع بقاء الشارات واضحة */
 tr[data-avg="past"] td,tr[data-avg="off"] td{color:var(--muted)}
 tr[data-avg="past"] .chip:not(.av-x),tr[data-avg="off"] .chip{opacity:.85}

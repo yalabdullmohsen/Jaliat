@@ -5,7 +5,7 @@
 :where(#view,#drawer,.drawer) :where(b,strong,p,span,small,h2,h3,h4,li,dd,td,a){overflow-wrap:break-word}
 :where(#view,#drawer) :where(bdi[dir="ltr"],.num){flex-shrink:0}
 :where(#view,#drawer) :where(.li,.li>:not(.chip,.btn,.time,.num,svg),.check>*,.grid2>*,.list>*,.cards>*,.ccard,.toolbar){min-width:0;max-width:100%}
-.li-m .s{display:block}.check>.btn{white-space:normal;justify-self:start}
+.li-m .s:not(.nw){display:block}.check>.btn{white-space:normal;justify-self:start}
 .coh{flex-wrap:wrap}.coh>h3{flex:1 1 auto;min-width:min(100%,10em)}
 .bk342{padding:16px 20px}
 

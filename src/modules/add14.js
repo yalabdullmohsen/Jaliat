@@ -49,7 +49,7 @@ function liveNtf(){
   ntfCh = sb.channel("ntf-" + S.me.id).on("postgres_changes", { event:"INSERT", schema:"public", table:"notifications", filter:`user_id=eq.${S.me.id}` }, p => {
     S.ntf = [p.new, ...S.ntf.filter(x => x.id !== p.new.id)].slice(0, 80); bellRefresh();
     if (!document.hidden) toast(p.new.title); else if (!S.push.on) localNote(p.new);
-    const pop = $("#bell-pop"); if (pop) { pop.remove(); bellOpen(); }
+    if (bellClose()) bellOpen();
   }).on("postgres_changes", { event:"UPDATE", schema:"public", table:"notifications", filter:`user_id=eq.${S.me.id}` }, p => { S.ntf = S.ntf.map(x => x.id === p.new.id ? p.new : x); bellRefresh(); }).subscribe();
 }
 async function localNote(n){ if (!("Notification" in window) || Notification.permission !== "granted") return; try { const reg = await navigator.serviceWorker?.getRegistration(); reg?.showNotification(n.title, { body:n.body, icon:"icon-v2-192.png", badge:"icon-v2-192.png", dir:"rtl", lang:"ar", tag:"n" + n.id, data:{ link:n.link } }); } catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ } }
@@ -73,7 +73,7 @@ async function pushSync(ask){
 /* ---------- bell: personal notifications + live summary ---------- */
 
 function nSettings(){
-  $("#bell-pop")?.remove(); S.form = { kind:"nset" };
+  bellClose(); S.form = { kind:"nset" };
   const off = new Set(S.prefs.off || []);
   openDrawer("إعدادات الإشعارات", `
     <div class="check ${S.push.on ? "ok" : "warn"}"><b>${S.push.on ? "الإشعارات مفعّلة على هذا الجهاز ✓" : "الإشعارات غير مفعّلة على هذا الجهاز"}</b><span>${S.push.sup ? (S.push.on ? "تصلك التنبيهات حتى والنظام مغلق. فعّلها أيضًا على جوالك وأي جهاز آخر تستخدمه." : Notification.permission === "denied" ? "المتصفح يمنع الإشعارات: اضغط على القفل بجانب الرابط ← الإشعارات ← سماح، ثم حدّث الصفحة." : "اضغط «تفعيل» واختر «سماح».") : "هذا المتصفح لا يدعم الإشعارات. على الآيفون: ثبّت النظام على الشاشة الرئيسية (مشاركة ← إضافة للشاشة الرئيسية) ثم افتحه منها."}</span>
@@ -216,11 +216,11 @@ hookOn("boot9", () => { Promise.all([loadNtf(), loadPrefs(), loadTasks(), pushSy
 }, "add14:_boot9n");
 document.addEventListener("click", async ev => {
   const t = ev.target.closest("button,[data-task],[data-tkp]"); if (!t) return; const D = t.dataset;
-  if (D.nlink !== undefined) { ntfRead([+D.nid]); $("#bell-pop")?.remove(); return openLink(D.nlink); }
-  if (D.nall !== undefined) { ntfRead(S.ntf.filter(x => !x.read_at).map(x => x.id)); $("#bell-pop")?.remove(); return bellOpen(); }
+  if (D.nlink !== undefined) { ntfRead([+D.nid]); bellClose(); return openLink(D.nlink); }
+  if (D.nall !== undefined) { ntfRead(S.ntf.filter(x => !x.read_at).map(x => x.id)); bellClose(); return bellOpen(); }
   if (D.nset !== undefined) return prefsReady().then(ok => { if (ok) nSettings(); });
   if (D.nsave !== undefined) return nSave();
-  if (D.pushon !== undefined) { const ok = await pushSync(true); toast(ok ? "فُعّلت الإشعارات على هذا الجهاز ✓" : Notification.permission === "denied" ? "المتصفح يمنع الإشعارات، اسمح بها من القفل بجانب الرابط" : "تعذّر التفعيل"); bellRefresh(); if (S.form?.kind === "nset") nSettings(); else { $("#bell-pop")?.remove(); } return; }
+  if (D.pushon !== undefined) { const ok = await pushSync(true); toast(ok ? "فُعّلت الإشعارات على هذا الجهاز ✓" : Notification.permission === "denied" ? "المتصفح يمنع الإشعارات، اسمح بها من القفل بجانب الرابط" : "تعذّر التفعيل"); bellRefresh(); if (S.form?.kind === "nset") nSettings(); else { bellClose(); } return; }
   if (D.ntest !== undefined) { const { error } = await sb.rpc("notify_me_test"); return toast(error ? "تعذّر الإرسال" : "أُرسل إشعار التجربة، يصلك خلال ثوانٍ"); }
   if (D.rqack) return rqAck(D.rqack);
   if (D.tkt) { S.f.tkt = D.tkt; return render(); }

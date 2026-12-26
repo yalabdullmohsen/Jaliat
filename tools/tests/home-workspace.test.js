@@ -33,7 +33,7 @@ test("القائمة: ست مجموعات بالأسماء المطلوبة، و
 
 test("طي المجموعات على الجوال فقط وإبراز المجموعة الحالية، والتجاوب", () => {
   assert.match(js, /max-width:900px/); assert.match(js, /const cl = mob && !cur/);
-  assert.match(css, /\.cur230/); assert.match(css, /@media \(max-width:700px\)/);
+  assert.match(rd("src/modules/add251.css"), /\.cur230/); assert.match(css, /@media \(max-width:700px\)/);
   assert.doesNotMatch(css, /#[0-9a-f]{3,6}\b/i, "متغيرات الهوية فقط");
 });
 

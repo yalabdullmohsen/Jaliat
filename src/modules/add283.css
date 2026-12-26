@@ -37,6 +37,6 @@
   body[data-view="radar"] #view>.rd2-ms{display:flex;overflow-x:auto;scrollbar-width:none;gap:var(--space-2)}
   body[data-view="radar"] #view>.rd2-ms>.rd2-m{flex:0 0 132px}
   .ib-head .s{display:none}
-  :root #view .ib-acts .btn,:root #view .rd-act .btn{min-height:40px}
+  
   :root .ib-row{padding:12px}
 }

@@ -51,8 +51,12 @@ function ntGroup(G, col){ if (G.length === 1) return ntCard(G[0], col); const u 
     <span class="nt-b"><span class="nt-t">${ntNo(ntPlural(G))} <span class="nt-c">${G.length}</span></span><span class="nt-d">${ntNo(ntGroupBody(G))}</span><span class="nt-m"><time>${ntRel(G[0].created_at)}</time></span></span><i class="nt-ch" aria-hidden="true"></i></summary>
     <div class="nt-gl">${G.map(x => ntCard(x, col)).join("")}</div></details>`; }
 const ntPushOff = () => { try { return localStorage.getItem("ntPushX") === "1"; } catch (_) { return false; } };
+/* إغلاق واحد للوحة: زرها، وEscape، والانتقال إلى صفحة، وفتح نافذة */
+function bellClose(){ const p = $("#bell-pop"); p?.remove(); $("#nc-scrim")?.remove(); return !!p; }
+hookOn("go:pre", bellClose, "add150:close");
+document.addEventListener("keydown", ev => { if (ev.key === "Escape" && bellClose()) { ev.stopPropagation(); $("#bell")?.focus(); } }, true);
 function bellOpen(){
-  const old = $("#bell-pop"); if (old) { old.remove(); $("#nc-scrim")?.remove(); return; }
+  if (bellClose()) return;
   const f = ["all", "urgent", "action", "info"].includes(S.ncF) ? S.ncF : "all", A = alerts().filter(a => !/^[٠0]\s/.test(String(a.t || ""))), u = ntfUnread();
   const T = { urgent:[], action:[], info:[] }; S.ntf.filter(ntVisible).forEach(n => (T[nTier(n)] || T.info).push(n));
   const ntRowsOf = (k, read) => T[k].filter(n => !n.read_at !== read), cnt = k => ntRowsOf(k, false).length + (k === "action" ? rq340Notices().filter(n => n.unread).length : 0);

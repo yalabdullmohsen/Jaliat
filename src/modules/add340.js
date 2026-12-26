@@ -61,7 +61,7 @@ document.addEventListener("click", ev=>{
   const rows=personal ? rq340Tasks() : (S.f.tkt || (tkMgr() ? "team" : "mine")) === "team" ? tkPeople().flatMap(p=>rq340Tasks(p.id)) : rq340Tasks();
   const r=rows.find(x=>String(x.id)===id);
   if (!r) return toast("هذا الطلب غير مسند حاليًا أو أُنجز.");
-  if (personal) { rq340NoticeRead([r]); $("#bell-pop")?.remove(); $("#nc-scrim")?.remove(); bellRefresh(); }
+  if (personal) { rq340NoticeRead([r]); bellClose(); bellRefresh(); }
   return openNoticeRequest(id);
 });
 function ibSaveFollowup(user,dept,key,undo){

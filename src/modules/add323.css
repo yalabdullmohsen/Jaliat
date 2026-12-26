@@ -114,7 +114,6 @@
 .ia-row{border-radius:var(--radius-lg);padding:5px 5px 5px var(--space-2);background:var(--color-surface);border-color:var(--color-border);box-shadow:var(--shadow-xs)}
 .ia-row:focus-within{border-color:var(--color-primary);box-shadow:0 0 0 3px var(--color-primary-soft)}
 .ia-send{width:38px;height:38px;border-radius:50%}
-.ia-kh{opacity:.8}
 /* مؤشر التحميل: سطر هادئ بنقاط */
 .ia-wait{border-style:dashed}
 @media (max-width:700px){

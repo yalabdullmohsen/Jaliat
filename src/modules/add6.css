@@ -47,7 +47,7 @@
 .bk-grid{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;min-width:900px}
 .bk-grid th,.bk-grid td{border-bottom:1px solid var(--line);border-inline-start:1px solid var(--line);padding:6px;vertical-align:top;font-size:var(--fs-sm)}
 .bk-grid thead th{background:var(--surface-2);font-weight:700;text-align:center}.bk-grid thead th .num{color:var(--muted);font-weight:500;font-size:var(--fs-xs)}
-.bk-grid tbody th{width:130px;text-align:start;font-weight:700;border-inline-start:4px solid var(--hc,var(--primary))}
+.bk-grid tbody th{width:130px;text-align:start;font-weight:700}.bk-grid tbody th::before{content:"";display:inline-block;width:8px;height:8px;margin-inline-end:6px;border-radius:50%;background:var(--hc,var(--primary))}
 .bk-grid tbody th.t1{--hc:var(--t1)}.bk-grid tbody th.t2{--hc:var(--t2)}.bk-grid tbody th.t3{--hc:var(--t3)}.bk-grid tbody th.gold{--hc:var(--gold)}
 .bk-grid .bk-v td{background:var(--surface-2);font-weight:700;color:var(--primary);font-size:var(--fs-sm);padding:8px 10px}
 .bk-grid td.today,.bk-grid th.today{background:color-mix(in srgb,var(--primary) 6%,var(--surface))}.bk-grid td.past{opacity:.55}
@@ -72,7 +72,7 @@
 .nb{margin-inline-start:auto;min-width:20px;height:20px;background:var(--color-primary);color:var(--color-on-primary);font-size:var(--fs-2xs);font-weight:700;display:inline-grid;place-items:center;padding:0 5px}
 .tk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:14px}
 .tk{display:grid;gap:6px;text-align:start;padding:12px;color:var(--ink)}
-.tk .s{color:var(--muted);font-size:var(--fs-xs)}.tk.done{opacity:.85}
+.tk.done{opacity:.85}
 .tk-cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:6px}.tk-col .panel-h{gap:8px}.tk-list{display:grid;gap:8px;padding:10px}
 .pbar{position:relative;height:20px;background:var(--surface-2);border-radius:var(--radius-sm);overflow:hidden;min-width:120px}.pbar i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--ok);border-radius:var(--radius-sm)}.pbar span{position:relative;display:block;text-align:center;font-size:var(--fs-xs);font-weight:700;line-height:20px}
 

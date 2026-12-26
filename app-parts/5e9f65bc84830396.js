@@ -80,7 +80,6 @@
       ${r.src?`<span class="s">المصدر: ${esc(r.src)}</span>`:""}
       <button type="button" class="btn btn-ghost notes-open" data-open="note:${esc(i)}" aria-label="عرض الملاحظة: ${esc(c)}">عرض الملاحظة</button>
     </article>`}).join("")||`<div class="empty notes-empty">${esc(o)}</div>`}</div>`},
-"znbnRjd":function(t,e,n){const s=$("#drawer");s.classList.contains("rd5-w")||s.classList.remove("rd5-on"),s.innerHTML=`<div class="drawer-h"><h3>${esc(t)}</h3><button class="x" data-close aria-label="إغلاق">×</button></div><div class="drawer-b">${e}</div><div class="drawer-f">${n||""}</div>`,s.hidden=!1,$("#scrim").hidden=!1,S.snap=new Map(SRV),S.snapL=Object.fromEntries(Object.values(SRV_L).map(o=>[o,[...S[o]||[]]]));const a=s.querySelector("input,select,textarea");a&&S.canWrite&&a.focus(),axDrawer()},
 "zUM9rgn":function(){const t=S.form;t?.kind==="mine"&&t.dirty&&(t.dirty=!1,mineSave(!1).then(()=>{S.view==="mine"&&render()})),$("#drawer").hidden=!0,$("#scrim").hidden=!0,$("#drawer").innerHTML="",S.form=null,S.snap=S.snapL=null,S.cmDirty&&(S.cmDirty=!1,setTimeout(render,0))},
 "IMv3Oph":(t,e,n,s)=>`<div class="fld"><label for="${t}">${e}</label>${n}${s?`<span class="hint" id="${t}-h">${s}</span>`:""}</div>`,
 "iYfa1Qk":(t,e,n="")=>`<input class="f" id="${t}" value="${esc(e??"")}"${n}${dis()}>`,

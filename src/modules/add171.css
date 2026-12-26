@@ -65,7 +65,7 @@
 
 /* شروح مقدّمات الصفحات والبطاقات: تُخفى أو تُختصر لسطر */
 .ft-h .s,.rt-info p,.kpi .kdef{display:none}
-.check>span,td .s,.ccard .s[style*="pre-line"]{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+td .s,.ccard .s[style*="pre-line"]{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 td .s{-webkit-line-clamp:1}
 .ccard .s[style*="pre-line"]{-webkit-line-clamp:3}
 

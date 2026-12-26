@@ -23,7 +23,7 @@ function addRefreshBtn(){ if ($("#refresh-btn")) return; const anchor = $("#bell
 hookOn("afterRender:chain", function(v){ addRefreshBtn(); }, "add21:ar1");
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return; const D = t.dataset;
   if (t.id === "refresh-btn") return hardRefresh(t);
-  if (D.ncx !== undefined) { $("#bell-pop")?.remove(); $("#nc-scrim")?.remove(); return; }
-  if (D.ncf) { S.ncF = D.ncf; $("#bell-pop")?.remove(); $("#nc-scrim")?.remove(); return bellOpen(); }
+  if (D.ncx !== undefined) { bellClose(); return; }
+  if (D.ncf) { S.ncF = D.ncf; bellClose(); return bellOpen(); }
   if (D.nlink !== undefined || D.nset !== undefined) $("#nc-scrim")?.remove();
 });

@@ -3,4 +3,3 @@
 .rq-dq.lt353{border-color:var(--color-primary);color:var(--color-primary)}
 .sb353 .fld{display:grid;gap:4px}
 .sb353-fix:empty{display:none}.sb353-fix{display:grid;gap:10px}
-#drawer .sb353 .check span{display:block;overflow:visible;-webkit-line-clamp:none;max-height:none;white-space:normal}

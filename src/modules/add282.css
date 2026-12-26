@@ -18,8 +18,8 @@ body[data-view="acts"] #view>.av-bar{display:flex;flex-wrap:nowrap;gap:var(--spa
 body[data-view="acts"] #view>.av-bar::-webkit-scrollbar{display:none}
 body[data-view="acts"] #view>.av-bar>.av-f{flex:none}
 .ax-sw{flex:none}
-#view.ax-simple>.toolbar .tx-colbtn{display:none}
-#view.ax-simple>.panel:has(table.tx){display:none}
+body[data-view="acts"] #view.ax-simple>.toolbar .tx-colbtn{display:none}
+body[data-view="acts"] #view.ax-simple>.panel:has(table.tx){display:none}
 /* ---------- بطاقة النشاط ---------- */
 .ax-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--space-3)}
 .ax-list[hidden]{display:none}

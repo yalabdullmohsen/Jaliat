@@ -35,7 +35,7 @@ async function ntfReadAll(){ const now = new Date().toISOString(); S.ntf.forEach
 /* 2) تجميع المتشابه: نفس النوع في نفس اليوم (3 فأكثر) صف واحد يتوسّع */
 
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return;
-  if (t.dataset.nall !== undefined) { ev.stopImmediatePropagation(); ev.preventDefault(); ntfReadAll().then(() => { $("#bell-pop")?.remove(); bellOpen(); }); return; }
+  if (t.dataset.nall !== undefined) { ev.stopImmediatePropagation(); ev.preventDefault(); ntfReadAll().then(() => { bellClose(); bellOpen(); }); return; }
 }, true);
 
 /* 3) إعداد لكل مستخدم: الإشعار الفوري للعاجل فقط أو للكل */
