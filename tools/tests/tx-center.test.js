@@ -31,7 +31,7 @@ test("المعاملة من الروابط الموجودة فعلًا، وال�
 
 test("الوحدة add221 بعد add217 في البناء، بالأغلفة، وبلا <style> حرفي", () => {
   const b = rd("src/build.py");
-  assert.match(b, /def _auto\(ext\)/); /* v227: add218+ تُضم تلقائيًا بعد add217 */
+  assert.match(b, /num\(f\) >= 218/); /* v227: add218+ تُضم تلقائيًا بعد add217 */
   assert.match(js, /pageOn\("exec", \{ draw:[\s\S]*?pageOn\("txc", \{ draw:/, "سجل الصفحات");
   assert.match(js, /hookOn\("palAll", A0? => \{[\s\S]*?\}, "add221:_palAll221"/, "palAll عبر السجل (ARC-02)");
   assert.match(js, /hookOn\("afterRender:(chain|pre)", function\(v\)\{[\s\S]*?"add221:ar1(:pre)?"\)/, "afterRender عبر سجل hooks (ARC-02)");

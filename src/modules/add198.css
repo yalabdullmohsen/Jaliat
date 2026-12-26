@@ -44,4 +44,3 @@
 .vg-bar.mk181{display:grid;grid-template-columns:1fr 1fr;width:min(100%,560px);margin-bottom:0}
 .vg-bar.mk181 button{display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;line-height:1.4;padding:8px 10px}
 .vg-bar.mk181 .num{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 6px;border-radius:var(--radius-pill);background:var(--primary-soft);color:var(--primary);font-size:var(--fs-xs)}
-@media (max-width:760px){}

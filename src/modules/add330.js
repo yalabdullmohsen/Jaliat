@@ -3,7 +3,7 @@
    2) بطاقة «تفاصيل الطلب» أعلى الطلب لكل الأنواع: النوع، المرسل وهاتفه، التاريخ، الموضوع، كل الملاحظات، الأنشطة المطلوبة سطرًا سطرًا، بيانات الفريق.
    3) «اعتذار» عن حجز القاعة يحتاج ضغطة تأكيد ثانية، حتى لا يصل المنسقَ اعتذار بضغطة خاطئة. */
 /* نافذة الطلب: فتحها ثم مراحل بنائها بترتيب التسجيل (hookOn("reqForm", async id => …)) */
-async function reqForm(id){ hookRun("reqForm:pre", id); try { await reqOpen330(id); } catch (e) { logErr("add330:open", e); } await hookSeq("reqForm", id); }
+async function reqForm(id){ $("#drawer")?.classList.add("rd5-on", "rd5-w"); try { await reqOpen330(id); } catch (e) { logErr("add330:open", e); } await hookSeq("reqForm", id); }
 const reqOpen330 = async function(id){
   if (!S.reqs.some(x => x.id === id)) {
     const { data, error } = await sb.from("requests").select("*").eq("id", id).maybeSingle();

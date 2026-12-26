@@ -10,14 +10,6 @@ const apRenewed = d => { const c = apComm(d); return !!c && S.docs.some(x => x !
 function apGroups(){ const G = { valid:[], soon:[], expired:[], renewed:0 };
   for (const d of S.docs) { const k = apCat(d); if (k === "expired" && apRenewed(d)) { G.renewed++; continue; } G[k].push(d); }
   G.expired.sort((a, b) => (b.end || "").localeCompare(a.end || "")); return G; }
-hookOn("vDocs", h => { const G = apGroups(), tab = ["valid", "soon", "expired"].includes(S.f.aptab) ? S.f.aptab : "valid";
-  const tabs = `<div class="toolbar ap-tabs"><div class="seg">${[["valid", "سارية"], ["soon", `تنتهي خلال ${arCount(AP_SOON, "يوم", { acc:1 })}`], ["expired", "منتهية"]].map(([k, l]) =>
-    `<button type="button" class="${tab === k ? "on" : ""}" data-aptab="${k}">${l} <span class="num">${G[k].length}</span></button>`).join("")}</div></div>`;
-  if (tab === "expired") return h.replace(/<div class="panel"><div class="table-wrap">[\s\S]*$/, "") + tabs + apExpired(G);
-  /* السارية والقريبة: الجدول نفسه (بعمود التجديد) مقصورًا على القسم المختار */
-  if (!G[tab].length) return h.replace(/<div class="panel"><div class="table-wrap">[\s\S]*$/, "") + tabs + `<div class="empty">${tab === "soon" ? "لا موافقات تنتهي قريبًا ✓" : "لا موافقات سارية في هذا القسم بعد."}</div>`;
-  const keep = new Set(G[tab].map(d => d.no));
-  return h.replace(/(<div class="panel"><div class="table-wrap">)/, tabs + "$1").replace(/<tr data-open="doc:([^"]*)">[\s\S]*?<\/tr>/g, (m, no) => keep.has(no.replace(/&quot;/g, '"')) ? m : ""); }, "add94:vDocs");
 function apExpired(G){ if (!G.expired.length) return `<div class="empty">لا موافقات منتهية غير مجدَّدة ✓${G.renewed ? ` (${G.renewed} منتهية جُدِّدت بموافقة أحدث)` : ""}</div>`;
   return `<div class="panel ap-exp"><div class="panel-h"><h3>موافقات منتهية لم يصل تجديدها</h3><span class="s">من الأحدث انتهاءً${G.renewed ? ` · لا تشمل ${G.renewed} جُدِّدت بموافقة أحدث` : ""}</span></div><div class="pv-list">${G.expired.map(d => {
     const x = rtBuild(d), c = x.coords[0], n = x.acts.length;

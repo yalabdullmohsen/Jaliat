@@ -11,7 +11,7 @@ function rnLetters0(no){ const x = rnDates(no); if (!x) return [];
   const by = {}; for (const e of acts) { const g = e.gov || mosBy[e.mosque]?.gov || "غير محددة"; (by[g] = by[g] || []).push(e); }
   const D = { comm, start:x.start, end:x.end, renewOf:no, renewEnd:x.d.end || "" };   /* v386: صيغة كتب وثيقة نفسها (add339) */
   return Object.entries(by).map(([g, L]) => ({ g, n:L.length, to:ISNAD_TO, subj:lt339Subj(D, g, L), html:letterHTML(D, g, L) })); }
-function rnBlock(no){ return hookPipe("rnBlock", rnBlock0, ...arguments); }
+function rnBlock(no){ return rnClosedBox(no) + rnBlock0(no); }
 function rnBlock0(no){ const x = rnDates(no);
   if (!x) return `<div class="check warn"><b>طلب تجديد الموافقة ${esc(no || "")}</b><span>الموافقة غير مسجلة في «الموافقات»؛ سجّلها أولًا ليُجهَّز كتاب التجديد.</span></div>`;
   const L = rnLetters(no);

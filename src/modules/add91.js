@@ -40,11 +40,6 @@ document.addEventListener("input", ev => { if (ev.target.closest("#drawer") && S
 document.addEventListener("change", ev => { if (ev.target.closest("#drawer") && S.form?.kind === "permit") piPreview(); });
 
 /* ===== الإصدار الجماعي: زر «إصدار الكل» لكل منسق في «تحتاج تصريح» ← معاينة بقائمة قابلة للتحديد ← إصدار ← تحديدها للإرسال PDF ===== */
-hookOn("vPermits:list", h => { if (!canPermit() || (S.f.ptab && S.f.ptab !== "need")) return h;
-  /* كل مجموعة منسق: زر بعدد أنشطتها (من أزرار data-pact داخلها) */
-  return h.replace(/<section class="pt-g([^"]*)">([\s\S]*?)<\/section>/g, (m, cls, inner) => { const ids = [...inner.matchAll(/data-pact="([^"]+)"/g)].map(x => x[1]);
-    if (ids.length < 2) return m;
-    return `<section class="pt-g${cls}">` + inner.replace(/(<\/header>)/, `<button type="button" class="btn btn-primary pi-all" data-pbulk="${esc(ids.join(","))}">إصدار الكل (${ids.length})</button>$1`) + `</section>`; }); }, "add91:vPermits");
 function piBulkPreview0(ids){ const L = ids.map(id => S.byId.get(id)).filter(Boolean); if (!L.length) return;
   openDrawer(`إصدار ${arCount(L.length, "تصريح", { acc:1 })} دفعة واحدة`, `<div class="check"><b>راجع القائمة ثم اضغط «إصدار المحدد»</b><span>كل تصريح يتعبّأ من موافقته كما في الإصدار الفردي، وتُحدَّد بعدها لإرسالها PDF بضغطة.</span></div>
     <div class="pi-bl">${L.map(e => `<label class="pi-br"><input type="checkbox" value="${esc(e.id)}" checked><span><b>${esc(e.lect || "—")}</b><span class="s">${esc([e.mosName, e.area || e.gov].filter(Boolean).join("، "))} · ${esc([daysText(e) !== "—" && daysText(e), e.time].filter(Boolean).join(" · "))}</span></span></label>`).join("")}</div>`,

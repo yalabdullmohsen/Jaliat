@@ -73,4 +73,3 @@ async function doDelete(){ const F = S.form, a = F?.kind === "act" && F.id ? S.a
 /* النشاط لم يعد ندوة قائمة وحجز قاعته ما زال مؤكدًا: يُنبَّه الموظف ولا يُلغى الحجز وحده */
 const BK_STILL = "حجز القاعة ما زال قائمًا، ألغه من «حجز القاعات» إن لم تعد تحتاجه";
 const bkStill = a => !!a?.bk && S.bks.some(b => b.id === a.bk && !BK_OFF.includes(b.status));
-{ const st = document.createElement("style"); st.textContent = `.dot.gold{background:var(--gold)}.tb.gold,.pill.gold{background:var(--gold-soft,#f6eedb);color:var(--gold)}`; document.head.appendChild(st); }

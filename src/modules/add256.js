@@ -31,6 +31,9 @@ function hookPipe(name, base, ...a){ const L = (hookStore()[name] || []).slice()
   for (; i < L.length; i++) { const h = L[i]; try { v = h.fn(v, ...a); } catch (e) { try { logErr("hook:" + name + (h.key ? ":" + h.key : ""), e); } catch (_) { /* المسجّل نفسه غير متاح أثناء الإقلاع المبكر */ } } }
   return v; }
 
+/* جزء ثانوي داخل شاشة: خطؤه يُسجَّل ويغيب وحده، ولا تتوقف الشاشة */
+function part(fn, ...a){ try { return fn(...a) ?? ""; } catch (e) { logErr("part:" + fn.name, e); return ""; } }
+
 /* أول جواب: من الأحدث إلى الأقدم، وأول hook يعيد قيمة تُعتمد. لا يبتلع الأخطاء عمدًا: حارس يرمي يوقف العملية ولا يمررها */
 function hookFirst(name, ...a){ const L = hookStore()[name] || []; for (let i = L.length - 1; i >= 0; i--) { const v = L[i].fn(...a); if (v !== undefined) return v; } }
 

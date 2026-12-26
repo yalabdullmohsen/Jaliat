@@ -348,12 +348,7 @@ if (typeof window !== "undefined") {
     if (!b.querySelector(".rx")) b.insertAdjacentHTML("afterbegin", rxPanel(w)); return r; }, "add316:wqForm");
 
   /* مركز المراسلات (add300): فلاتر ذكية محسوبة محليًا من المحرك */
-  const RX_BOXES = [["rx_wait", "تنتظر الرد"], ["rx_ok", "موافق عليها"], ["rx_cond", "بشروط"], ["rx_part", "جزئيًا"], ["rx_more", "تحتاج استكمال"], ["rx_review", "تحتاج مراجعة"], ["rx_late", "تجاوزت مدة الانتظار"]];
   if (!WQX_TONE["جزئية"]) WQX_TONE["جزئية"] = "warn"; if (!WQX_TONE["بحاجة لمراجعة"]) WQX_TONE["بحاجة لمراجعة"] = "warn";
-    hookOn("wqxPanel", h => { if (!S.wq?.length) return h;
-    const rows = wqxLocalRows(S.wq, []), C = Object.fromEntries(RX_BOXES.map(([k]) => [k, rows.filter(r => rxBox(r.rx, k)).length]));
-    const seg = `<div class="rx-filters" role="group" aria-label="فلاتر ذكية لنتيجة الرد"><span class="s">نتيجة الرد</span>${RX_BOXES.map(([k, t]) => `<button type="button" class="rx-fb${WQX.box === k ? " on" : ""}" aria-pressed="${WQX.box === k}" data-wqxbox="${esc(k)}">${esc(t)} <span class="num">${C[k]}</span></button>`).join("")}</div>`;
-    return h.replace(/(<div class="seg wqx-seg")/, seg + "$1"); }, "add316:wqxPanel");
 }
 /* القائمة: العنوان القصير لنتيجة الرد */
 function wqStateView(w, reply){ if (w?.dir !== "out") return wqState(w, reply); const R = rxOf(w);
@@ -377,3 +372,7 @@ if (typeof window !== "undefined") hookOn("wqForm", (r, id) => { const w = wqByI
   const ws = b.querySelector(".wqs > span"); if (ws && /بانتظار رد/.test(ws.textContent)) ws.textContent = `أُرسل ${fmt(wqDate(w))}، ${R.label}`;
   b.querySelectorAll(".wqk > span.s").forEach(x => { if (/^لا يوجد رد بعد/.test(x.textContent)) x.textContent = `لا يوجد كتاب موافقة مرتبط. ${R.label} (انظر «نتيجة الرد»).`; });
   return r; }, "add316:wqFormText");
+const RX_BOXES = [["rx_wait", "تنتظر الرد"], ["rx_ok", "موافق عليها"], ["rx_cond", "بشروط"], ["rx_part", "جزئيًا"], ["rx_more", "تحتاج استكمال"], ["rx_review", "تحتاج مراجعة"], ["rx_late", "تجاوزت مدة الانتظار"]];
+/* فلاتر نتيجة الرد فوق صناديق المراسلات (wqxPanel) */
+function wqxReplySeg(){ if (!S.wq?.length) return ""; const rows = wqxLocalRows(S.wq, []);
+  return `<div class="rx-filters" role="group" aria-label="فلاتر ذكية لنتيجة الرد"><span class="s">نتيجة الرد</span>${RX_BOXES.map(([k, t]) => `<button type="button" class="rx-fb${WQX.box === k ? " on" : ""}" aria-pressed="${WQX.box === k}" data-wqxbox="${esc(k)}">${esc(t)} <span class="num">${rows.filter(r => rxBox(r.rx, k)).length}</span></button>`).join("")}</div>`; }

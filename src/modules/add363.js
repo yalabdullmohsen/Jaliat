@@ -14,7 +14,6 @@ const lcWith = (no, fn) => { const E = S.E; try { S.E = E.filter(e => e.doc !== 
 /* التذكيرات: الدرس المغطّى يخرج منها، والموافقة التي جُدِّدت كل دروسها لا تظهر */
 const lcCut = L => L.map(x => { const acts = x.acts.filter(e => !lcOn(e)); return acts.length === x.acts.length ? x : { ...x, acts, lcN:x.acts.length - acts.length }; }).filter(x => x.acts.length || !x.lcN);
 {  hookOn("rtItems", (L, kind) => { return kind === "update" ? L : lcCut(L); }, "add363:rtItems");
-   hookOn("rnBlock", (h, no) => { const C = S.E.filter(e => e.doc === no && !["ملغى", "مكتمل"].includes(e.status) && lcOn(e)); return C.length ? lcBox(C.map(e => [e.mosName || "درس", lcTx(lcOf(e.id))]), "دروس لا تحتاج تجديدًا، ولم تدخل في الكتاب") + h : h; }, "add363:rnBlock");
 }
 const lcBox = (L, t) => `<div class="check warn lc-b"><b>${esc(t)}</b><span>${esc(L.map(x => x.join(": ")).join("\n"))}</span></div>`;
 /* طلب من البوابة لدرس قائم تصريحه ساري: تنبيه للموظف قبل الاعتماد (القرار له) */
@@ -22,3 +21,5 @@ const lcBox = (L, t) => `<div class="check warn lc-b"><b>${esc(t)}</b><span>${es
   $(".drawer-b")?.insertAdjacentHTML("afterbegin", lcBox(C.map(c => [c.mosque || "درس", `النشاط رقم ${c.n}، التصريح ${c.pno} ساري حتى ${fmt(c.until)}`]), "في الطلب درس مسجل وتصريحه ساري")); }, "add363"); }
 function rnLetters(no){ return lcWith(no, () => rnLetters0(no)); }
 function iaRenew(E, today, warn){ return iaRenew0((E || []).filter(e => !lcOn(e)), today, warn); }
+/* دروس منتهية لا تدخل كتاب التجديد (rnBlock) */
+function rnClosedBox(no){ const C = S.E.filter(e => e.doc === no && !["ملغى", "مكتمل"].includes(e.status) && lcOn(e)); return C.length ? lcBox(C.map(e => [e.mosName || "درس", lcTx(lcOf(e.id))]), "دروس لا تحتاج تجديدًا، ولم تدخل في الكتاب") : ""; }

@@ -77,11 +77,10 @@ test("v263: بطاقة «أشهر تحتاج مراجعة»: للمدير فقط
   assert.doesNotMatch(M, /from\("reward_(history|approvals|month_status)"\)|rpc\("reward_approve"/, "البطاقة لا تنشئ أي سجل مالي");
 });
 
-test("الربط: الزر يُستبدل في vRewards، وrhApprove نفسها محروسة، والشهر من TODAY (يوم الكويت)", () => {
-  assert.match(M, /vRewardsAll\(\)\.replace\(\/<button class="btn btn-ok" type="button" data-rhapprove>\[\^<\]\*<\\\/button>\/,\s*\(\)=>aprBtn\(aprNow\(\)\)\)/);
+test("الربط: زر الكشف من aprBtn وحده، وrhApprove نفسها محروسة، والشهر من TODAY (يوم الكويت)", () => {
+  assert.match(fs.readFileSync(path.join(__dirname, "../../src/modules/add55.js"), "utf8"), /data-srxls>[^`]*?\$\{aprBtn\(aprNow\(\)\)\}/, "زر الاعتماد من حالة الشهر مباشرة في الكشف");
   assert.match(M, /async function rhApprove\(\)\{[\s\S]*if\(aprNow\(\)!=="approve"\)return toast/);
   assert.match(M, /today:TODAY/);
   assert.match(M, /const aprMgr = \(\) => !!S\.admin && !\(typeof needsDeptChoice === "function" && needsDeptChoice\(\)\);/);
   assert.doesNotMatch(M, /rpc\("reward_approve_capacity"\)/, "لا نداء مرفوض: reward_can_approve مباشرة");
-  assert.match(fs.readFileSync(path.join(__dirname, "../../src/modules/add38.js"), "utf8"), /<button class="btn btn-ok" type="button" data-rhapprove>/, "نص الزر الأصلي الذي يُستبدل");
 });

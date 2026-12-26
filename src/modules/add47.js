@@ -10,14 +10,9 @@ function wqDayHTML(base){
   const row = w => `<button type="button" class="wqk-r" data-wq="${esc(w.id)}"><span class="chip ${WQK[w.kind]?.[1] || ""}">${WQK[w.kind]?.[0] || ""}</span><b>${esc(w.subj || "")}</b><span class="s">${w.dir === "out" ? "إلى " + esc(wqWhoTo(w)) : "من " + esc(wqFrom(w))} · <bdi dir="ltr">${esc(w.no || "")}</bdi></span></button>`;
   return `<div class="wqk-day"><div class="wqk-h"><b>اليوم في وثيقة</b><span>أرسلنا ${arCount(out.length, "طلب", { acc:1 })} لإدارات المساجد · وصلنا ${arCount(ok, "موافقة", { acc:1 })} و${no} رفض${rep.length - ok - no ? ` و${arCount(rep.length - ok - no, "رد", { acc:1, adj:"آخر" })}` : ""}</span></div>
     ${out.length + rep.length ? `<div class="wqk-l">${[...rep, ...out].map(row).join("")}</div>` : `<span class="s">لا جديد اليوم.</span>`}</div>`; }
-function wqkTab(list){ const all = S.wq, base = all.filter(wqIsJal), k = WQK_TABS.find(t => t[0] === (S.f.wqk || "")) || WQK_TABS[0];
-  const cnt = t => t[2] ? base.filter(w => t[2].includes(w.kind)).length : base.length;
-  if (k[2]) S.wq = all.filter(w => k[2].includes(w.kind));
-  let h; try { h = list(); } finally { S.wq = all; }
-  const by = new Map(all.map(w => [String(w.id), w]));
-  h = h.replace(/data-wq="([^"]+)"><span class="wq-d"><b>(صادر|وارد)<\/b>/g, (m, id, b) => { const w = by.get(id), q = w && WQK[w.kind]; return q ? `data-wq="${id}"><span class="wq-d k-${q[1]}"><b>${q[0]}</b>` : m; });
-  const pane = `<div class="wqk panel"><div class="panel-b">${wqDayHTML(base)}
-    <div class="seg wqk-seg">${WQK_TABS.map(t => `<button type="button" class="${t === k ? "on" : ""}" data-wqk="${t[0]}">${t[1]} <span class="num">${cnt(t)}</span></button>`).join("")}</div></div></div>`;
-  const i = h.indexOf('<div class="wq-tiles">'); return i < 0 ? pane + h : h.slice(0, i) + pane + h.slice(i); }
+const wqkNow = () => WQK_TABS.find(t => t[0] === (S.f.wqk || "")) || WQK_TABS[0];
+function wqkPane(){ const base = S.wq.filter(wqIsJal), k = wqkNow(), cnt = t => t[2] ? base.filter(w => t[2].includes(w.kind)).length : base.length;
+  return `<div class="wqk panel"><div class="panel-b">${wqDayHTML(base)}
+    <div class="seg wqk-seg">${WQK_TABS.map(t => `<button type="button" class="${t === k ? "on" : ""}" data-wqk="${t[0]}">${t[1]} <span class="num">${cnt(t)}</span></button>`).join("")}</div></div></div>`; }
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-wqk]"); if (!t) return; S.f.wqk = t.dataset.wqk; S.f.wqt = "all"; render(); });
 

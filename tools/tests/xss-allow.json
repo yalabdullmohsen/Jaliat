@@ -27,6 +27,7 @@
    "opts(WEEK.map(d => [String(d), DAYS[d]]), f.day, \"كل الأيام\")": 1,
    "opts([[\"run\", \"الجارية\"], [\"ينتهي قريباً\", \"تنتهي قريبًا\"], [\"قادم\", \"القادمة\"], [\"منتهٍ\", \"المنتهية\"], [\"cf\", \"فيها تعارض\"], [\"miss\", \"بياناتها ناقصة\"]], f.st, \"كل الحالات\")": 1,
    "opts(commNames, f.comm, \"كل الجاليات\")": 1,
+   "part(cmHomePanel)": 1,
    "s": 3,
    "showComm ? thS(\"comm\", \"الجالية\") : \"\"": 1,
    "stChip(e.st)": 1,
@@ -53,7 +54,6 @@
    "fld(\"ks-n\", \"أو بديل آخر\", `<div class=\"g2\"><input class=\"f\" id=\"ks-n\" placeholder=\"اسم الخطيب\"><input class=\"f\" id=\"ks-p\" placeholder=\"هاتفه\" dir=\"ltr\"></div>`)": 1,
    "fld(\"ks-r\", \"السبب\", `<div class=\"seg ks-r\">${KS_REASONS.map((r, i) => `<button type=\"button\" class=\"${i === 2 ? \"on\" : \"\"}\" data-ksr=\"${r}\">${r}</button>`).join(\"\")}</div>`)": 1,
    "fri": 1,
-   "opts(commNames, \"\", \"الجالية\")": 1,
    "r": 2
   },
   "src/modules/add11.js": {
@@ -180,28 +180,25 @@
    "tkrHTML(id)": 1,
    "toMe || S.admin ? fld(\"q-ans\", q.answer ? `الإجابة${q.answered_at ? \"، \" + fmtTime(q.answered_at) : \"\"}` : \"إجابتك\", `<textarea class=\"f\" id=\"q-ans\" rows=\"5\" placeholder=\"اكتب الإجابة…\">${esc(q.answer || \"\")}</textarea>`) : q.answer ? `<div class=\"q-ans\"><b>${ei(\"chat\")}الإجابة</b><span class=\"s\">${fmtTime(q.answered_at)}</span><div>${esc(q.answer).replace(/\\n/g, \"<br>\")}</div></div>` : `<div class=\"empty s\">لم تصل إجابة بعد</div>`": 1
   },
-  "src/modules/add443.js": {
-   "g.some(y => PAU_LIVE.includes(y.state)) ? pauAssign(g) : \"\"": 1
-  },
   "src/modules/add150.js": {
    "body": 1,
    "c": 1,
+   "col": 2,
+   "l": 2,
    "m": 1,
+   "nKind(G[0].kind)[1]": 1,
+   "nKind(n.kind)[1]": 1,
    "ntNo(b)": 1,
    "ntNo(ntGroupBody(G))": 1,
    "ntNo(ntPlural(G))": 1,
    "ntNo(ntTitle(n))": 1,
-   "col": 2,
-   "l": 2,
-   "nKind(G[0].kind)[1]": 1,
-   "nKind(n.kind)[1]": 1,
    "ntRel(G[0].created_at)": 1,
    "ntRel(n.created_at)": 1,
    "u > 99 ? \"99+\" : u": 1
   },
   "src/modules/add161.js": {
-   "nowBtn()": 2,
-   "nowLine()": 1
+   "wqNowBtn()": 1,
+   "wqNowLine()": 1
   },
   "src/modules/add17.js": {
    "((sd) => `${DAYS[dOf(sd).getDay()]} ${fmt(sd)}، ${esc(H.format(dOf(sd)))}`)(d.date || p.issued_at.slice(0, 10))": 1,
@@ -220,25 +217,31 @@
    "fld(\"p-sheikh\", \"اسم المحاضر\", `<input class=\"f\" id=\"p-sheikh\" value=\"${esc(d.sheikh)}\" list=\"p-lects\"${lock}><datalist id=\"p-lects\">${[...new Set(S.E.flatMap(e => (e.lect || \"\").split(\" / \")).filter(Boolean))].slice(0, 400).map(l => `<option value=\"${esc(l)}\">`).join(\"\")}</datalist>`)": 1,
    "fld(\"p-to\", \"إلى\", `<input class=\"f\" type=\"time\" id=\"p-to\" value=\"${esc(d.t_to)}\">`)": 1,
    "fld(\"p-topic\", \"عنوان الدرس (اختياري)\", `<input class=\"f\" id=\"p-topic\" value=\"${esc(d.topic)}\">`)": 1,
+   "fld(\"pa-head\", \"اسم المعتمِد الافتراضي\", `<input class=\"f\" id=\"pa-head\" value=\"${esc(permitHead())}\">`)": 1,
    "fld(\"pa-sig\", \"صورة التوقيع\", `<input class=\"f\" type=\"file\" id=\"pa-sig\" accept=\"image/*\">`)": 1,
    "fld(\"pa-stamp\", \"صورة الختم\", `<input class=\"f\" type=\"file\" id=\"pa-stamp\" accept=\"image/*\">`)": 1,
    "grantsPanel()": 1,
+   "kd ? \" k-\" + kd[1] : \"\"": 1,
    "l": 1,
    "lock": 3,
    "p.code.slice(0, 4)": 2,
    "p.code.slice(4)": 2,
+   "part(woPanel)": 1,
+   "part(wqParentLine, w)": 1,
+   "part(wqTodoBox)": 1,
    "permitKind(p).noun": 3,
    "permitKind(p).title": 1,
    "permitKind(p).verb": 1,
    "permitListRow(p)": 1,
    "permitOpenButton(p)": 1,
    "permitSelection(p)": 1,
+   "permitWhenF(d)": 1,
    "s": 1,
    "sc": 1,
    "st": 1,
    "t": 1,
-   "permitWhenF(d)": 1,
-   "fld(\"pa-head\", \"اسم المعتمِد الافتراضي\", `<input class=\"f\" id=\"pa-head\" value=\"${esc(permitHead())}\">`)": 1
+   "wqSyncLine()": 1,
+   "wqkPane()": 1
   },
   "src/modules/add173.js": {
    "aiBriefCard()": 1,
@@ -319,6 +322,7 @@
    "cell(k, \"pph\", 1)": 1,
    "cell(k, \"pri\", 0, 1)": 1,
    "cl": 1,
+   "khActs(id)": 1,
    "khHl(k.label || k.comm, Q)": 1,
    "khHl(k.note, Q)": 1,
    "khHl(v, Q, true)": 1,
@@ -369,7 +373,6 @@
   "src/modules/add204.js": {
    "L.length ? ibTable(L) : \"\"": 1,
    "L.length ? ibTable(L) : `<div class=\"empty\">لا نتيجة لهذا البحث</div>`": 1,
-   "a": 2,
    "bad": 1,
    "fld(\"bn-ar\", \"المنطقة\", `<input class=\"f\" id=\"bn-ar\" value=\"${esc(k.area || \"\")}\">`)": 1,
    "fld(\"bn-cm\", \"الجالية\", `<select class=\"f\" id=\"bn-cm\">${opts([...new Set([...commNames, k.comm].filter(Boolean))], k.comm, \"اختر\")}</select>`)": 1,
@@ -387,7 +390,6 @@
    "opts([...new Set([...commNames, k.comm].filter(Boolean))], k.comm, \"اختر\")": 1,
    "p": 7,
    "r.roles.length ? r.roles.map(x => `${esc(x.mosque)} <span class=\"chip\">${x.who === \"pri\" ? \"أساسي\" : \"احتياط\"}</span>`).join(\"<br>\") : `<span class=\"s\">ليس في قائمة الخطب حاليًا</span>`": 1,
-   "seg": 1,
    "t": 2
   },
   "src/modules/add205.js": {
@@ -413,7 +415,6 @@
    "t": 1
   },
   "src/modules/add208.js": {
-   "a": 1,
    "c": 1,
    "fld(\"kt-f\", \"من تاريخ\", `<input class=\"f\" id=\"kt-f\" type=\"date\" value=\"${sun}\">`)": 1,
    "fld(\"kt-n\", \"ملاحظة\", `<textarea class=\"f\" id=\"kt-n\" rows=\"2\" placeholder=\"سبب الفترة، مثل: إجازة الخطيب الأساسي\"></textarea>`)": 1,
@@ -498,13 +499,9 @@
    "b(\"off\", \"الملغاة والمؤجلة\", \"mu\")": 1,
    "b(\"past\", \"المنتهية\", \"mu\")": 1,
    "cls ? \" \" + cls : \"\"": 1,
-   "cls": 1,
-   "inner": 1,
    "key": 1,
    "n(k)": 1,
    "opts(AV_OPTS, cur, \"كل الحالات\")": 1,
-   "p": 2,
-   "s": 1,
    "t": 2,
    "x && inner.includes(chip) ? inner.replace(chip, chip + x) : inner": 1
   },
@@ -573,10 +570,12 @@
    "n(k)": 1,
    "open2": 1,
    "open3": 1,
+   "path": 1,
    "r.natt || 0": 1,
    "rd": 1,
    "t": 1,
    "tag": 2,
+   "tags": 1,
    "tl": 1,
    "tok": 1,
    "txDetailHTML()": 1,
@@ -608,6 +607,7 @@
    "crit == null ? \"\" : kp(crit, \"حالة حرجة في الرادار\", \"radar\", crit ? \"bad\" : \"\")": 1,
    "go": 1,
    "inner.replace(/(<b>[\\s\\S]*?<\\/b>)/, `$1${akTags(x._ak, \"home\")}`)": 1,
+   "kp((S.permits || []).filter(p => !p.revoked && (!p.until || p.until >= TODAY)).length, \"تصريح ساري\", \"permits\")": 1,
    "kp(late.length, \"مهمة متأخرة\", \"tasks\", late.length ? \"bad\" : \"\")": 1,
    "kp(open.length, \"مهمة مفتوحة\", \"tasks\")": 1,
    "kp(reqs, \"طلب منسق مفتوح\", \"inbox\", reqs ? \"warn\" : \"\")": 1,
@@ -650,6 +650,7 @@
    "bars": 1,
    "bst": 1,
    "clean || `<tr><td colspan=\"5\"><div class=\"cr-none\">لم يُحذف شيء بعد (أول تنظيف متوقع منتصف يناير 2027)</div></td></tr>`": 1,
+   "crHbCard(r.heartbeat, now)": 1,
    "crSpark(t.days)": 1,
    "i.s": 1,
    "incRows || `<tr><td colspan=\"6\"><div class=\"cr-none\">لا حوادث في آخر 30 يومًا</div></td></tr>`": 1,
@@ -718,16 +719,11 @@
    "a1": 1,
    "a2": 1,
    "attr": 1,
-   "cl": 1,
    "inner": 1,
    "inner.replace(/(<span class=\"ob-kind\">[\\s\\S]*?<\\/span>)/, `$1${akTags(x._ak, \"oblig\")}`)": 1,
    "r.cls": 1,
-   "ref": 1,
-   "rest": 1,
    "s": 1,
-   "sm || \"\"": 1,
-   "t ? inner.replace(/(<span class=\"tx-subj\">)/, `<span class=\"tx-akr\">${t}</span>$1`) : inner": 1,
-   "t": 1
+   "sm || \"\"": 1
   },
   "src/modules/add246.js": {
    "c": 1,
@@ -800,7 +796,8 @@
   },
   "src/modules/add29.js": {
    "MN(m)": 1,
-   "m": 1
+   "m": 1,
+   "part(repAdminBox)": 1
   },
   "src/modules/add290.js": {
    "IA.side === \"hist\" ? iaHistHTML() : IA.side === \"set\" ? iaSetHTML() : IA.msgs.length ? IA.msgs.map(iaMsgHTML).join(\"\") : iaWelcome(c)": 1,
@@ -820,9 +817,9 @@
    "dhChip(s)": 2,
    "dhKeyChecks([], held)": 1,
    "dhKeyChecks(t.perms)": 1,
+   "dhLimitRow(s, c)": 1,
    "dhList()": 1,
    "dhQset(s, c)": 1,
-   "dhLimitRow(s, c)": 1,
    "dhT(\"الجمعة القادمة بلا خطيب\", n(\"fri_next_miss\"), \"bad\", \"radar\")": 1,
    "dhT(\"بلا تاريخ\", n(\"act_nodate\"), \"bad\", \"fix\")": 1,
    "dhT(\"تستحق هذا الأسبوع\", ob.week || 0, \"warn\", \"oblig\")": 1,
@@ -893,6 +890,7 @@
    "wqxNo(o.no)": 1,
    "wqxNo(q.no)": 1,
    "wqxNo(x.no)": 1,
+   "wqxReplySeg()": 1,
    "wqxWhen(a.at)": 1,
    "wqxWhen(e.at)": 1,
    "wqxWhen(x.versions[x.versions.length - 1].at)": 1,
@@ -999,11 +997,11 @@
    "sgV(/^\\d+$/.test(x.now || \"\") ? \"phone\" : \"\", x.now)": 1,
    "sgV(k, a[k])": 1,
    "sgV(k, b[k])": 1,
+   "sgV(k, me[k])": 1,
    "sgV(k, v)": 1,
-   "t.v[0]": 1,
-   "v[0]": 1,
    "sgV(k, y[k])": 1,
-   "sgV(k, me[k])": 1
+   "t.v[0]": 1,
+   "v[0]": 1
   },
   "src/modules/add38.js": {
    "a": 1,
@@ -1011,24 +1009,14 @@
    "bad": 1,
    "c": 1,
    "m": 1,
-   "rhPeriod(RH.m)": 1,
-   "seg": 1
+   "rhFound()": 1,
+   "rhPeriod(RH.m)": 1
   },
   "src/modules/add4.js": {
    "all": 1,
-   "barList(byGov)": 1,
-   "barList(slots, 0, () => \"var(--gold)\")": 1,
-   "barList(sts, 0, k => ({ \"جارٍ\":\"var(--ok)\", \"ينتهي قريباً\":\"var(--warn)\", \"منتهٍ\":\"var(--bad)\", \"بلا تاريخ\":\"var(--bad)\", \"قادم\":\"var(--gold)\" }[k] || \"var(--muted)\"))": 1,
-   "kp(\"الجارية الآن\", run, \"ok\", pct(run, E.length) + \"%\")": 1,
-   "kp(\"الجاليات النشطة\", activeC, \"t3\", `من ${arCount(commNames.length, \"جالية\", { acc:1 })}`)": 1,
-   "kp(\"المحاضرون\", lects, \"t1\")": 1,
-   "kp(\"المساجد المستخدمة\", mos, \"gold\", `من ${arCount(S.mosques.length, \"مسجد\", { acc:1 })}`)": 1,
-   "kp(\"كل الأنشطة\", E.length)": 1,
-   "kp(\"مساجد خطبة الجمعة\", S.khatibs.size, \"t2\")": 1,
    "l": 2,
    "mtx(GOVS.map(g => [g, g]), TYPES.map(t => [t, TPL[t]]), (g, t) => E.filter(e => e.gov === g && e.type === t).length)": 1,
    "mtx(WEEK.map(d => [d, DAYS[d]]), SL.map(s => [s, s]), (d, s) => E.filter(e => RUN(e) && e.days.includes(d) && slotName(e.time) === s).length)": 1,
-   "n / maxD * 100": 1,
    "n / mx * 100": 1,
    "n ? .12 + n / mx * .6 : 0": 1,
    "r.kh || `<span class=\"z\">—</span>`": 1,
@@ -1050,8 +1038,8 @@
    "x.reqs || \"—\"": 1
   },
   "src/modules/add42.js": {
-   "vSermRec()": 1,
-   "l": 1
+   "l": 1,
+   "vSermRec()": 1
   },
   "src/modules/add43.js": {
    "S.canWrite ? `<div class=\"sr-f\">${!r.reviewed_at ? `<input class=\"f\" id=\"srn-${r.id}\" placeholder=\"ملاحظة القسم (اختياري)\"><button type=\"button\" class=\"btn btn-primary\" data-srok=\"${r.id}\">اطّلعت</button>` : r.review_note ? `<span class=\"s\">ملاحظة القسم: ${esc(r.review_note)}</span>` : \"\"}${[\"error\", \"waiting_key\"].includes(r.status) ? `<button type=\"button\" class=\"btn\" data-srretry=\"${r.id}\">إعادة الترجمة</button>` : \"\"}${r.translation && r.fri && S.ftopics.some(t => t.fri === r.fri) ? `<button type=\"button\" class=\"btn\" data-srcmp=\"${r.id}\">${r.adherence ? \"إعادة المقارنة\" : \"مقارنة بموضوع الخطبة\"}</button>` : \"\"}</div>` : \"\"": 1,
@@ -1079,18 +1067,25 @@
    "when": 1
   },
   "src/modules/add44.js": {
-   "location.origin": 1,
    "c": 1,
    "g": 1,
+   "location.origin": 1,
    "mName": 1,
    "r.adherence_score != null ? \" \" + r.adherence_score + \"%\" : \"\"": 1,
    "x.off": 1
   },
+  "src/modules/add443.js": {
+   "g.some(y => PAU_LIVE.includes(y.state)) ? pauAssign(g) : \"\"": 1
+  },
+  "src/modules/add452.js": {
+   "rvCell(r)": 2
+  },
+  "src/modules/add457.js": {
+   "auHits()": 1
+  },
   "src/modules/add47.js": {
    "cnt(t)": 1,
    "no": 1,
-   "q[0]": 1,
-   "q[1]": 1,
    "t[0]": 1,
    "t[1]": 1,
    "wqDayHTML(base)": 1
@@ -1109,7 +1104,9 @@
    "p": 1
   },
   "src/modules/add55.js": {
+   "aprBtn(aprNow())": 1,
    "iss": 1,
+   "part(srHeldBox)": 1,
    "s": 1
   },
   "src/modules/add57.js": {
@@ -1142,7 +1139,7 @@
   "src/modules/add62.js": {
    "btn(p)": 1,
    "title": 1,
-   "wqLinkChip(lc)": 1
+   "wqLinkChip(wqLinkConf(w, p))": 1
   },
   "src/modules/add63.js": {
    "D ? pDoneList() : `<div class=\"empty\">لا يوجد شيء بعد. عند الضغط على «✓ تم الإصدار» في أي موافقة تظهر هنا.</div>`": 1,
@@ -1158,6 +1155,7 @@
    "p": 1,
    "pNeedBtns(e, delegated)": 1,
    "pmMissHtml(e)": 1,
+   "rows": 1,
    "via": 1,
    "waNum(c.phone)": 1
   },
@@ -1184,13 +1182,9 @@
    "row(\"عنوان الدرس\", a.title)": 1,
    "sub": 1,
    "todo": 1,
+   "upd ? \"\" : extBox(x)": 1,
    "v.cls": 1,
    "v.tab": 1
-  },
-  "src/modules/add67.js": {
-   "body": 1,
-   "c": 1,
-   "no": 1
   },
   "src/modules/add68.js": {
    "act": 1,
@@ -1199,7 +1193,8 @@
    "st[0]": 1,
    "st[1]": 1,
    "state": 1,
-   "sub": 1
+   "sub": 1,
+   "woWait(o)": 1
   },
   "src/modules/add69.js": {
    "[\"يناير\",\"فبراير\",\"مارس\",\"أبريل\",\"مايو\",\"يونيو\",\"يوليو\",\"أغسطس\",\"سبتمبر\",\"أكتوبر\",\"نوفمبر\",\"ديسمبر\"][+m.slice(5) - 1]": 1,
@@ -1227,9 +1222,9 @@
    "opts(AUD, audOf(a))": 1
   },
   "src/modules/add78.js": {
-   "vAvail0()": 1,
    "cls": 1,
-   "ic": 1
+   "ic": 1,
+   "vAvail0()": 1
   },
   "src/modules/add79.js": {
    "S.canWrite && st !== \"done\" ? fld(\"wqt-n\", \"ملاحظة المتابعة (اختياري)\", `<input class=\"f\" id=\"wqt-n\" placeholder=\"مثال: تم الاتصال بالإدارة وأفادوا بالموافقة\" value=\"${esc(tr?.note || \"\")}\">`) : \"\"": 1,
@@ -1293,7 +1288,6 @@
   },
   "src/modules/add87.js": {
    "S.admin ? col(\"pm-others\", \"تصاريح غيري هذا الشهر\", \"باسم من أصدرها\", W.permOthers.map(p => ({ t:permLine(p), s:`أصدره ${pname(p.issued_by)} · ${dAr(p.issued_at)}`, a:`data-permit=\"${esc(p.id)}\"` })), \"لا تصاريح من غيرك هذا الشهر\") : \"\"": 1,
-   "[\"يناير\",\"فبراير\",\"مارس\",\"أبريل\",\"مايو\",\"يونيو\",\"يوليو\",\"أغسطس\",\"سبتمبر\",\"أكتوبر\",\"نوفمبر\",\"ديسمبر\"][+mo - 1]": 1,
    "avBadge(e)": 1,
    "blocks.join(\"\")": 1,
    "cls": 1,
@@ -1301,7 +1295,6 @@
    "col(\"now\", \"المطلوب منك الآن\", \"متأخر، أو اليوم، أو جديد\", W.now, \"لا يوجد شيء عاجل ✓\")": 1,
    "col(\"pm-mine\", \"تصاريحي هذا الشهر\", \"التصاريح التي أصدرتها أنت\", W.permMine.map(p => ({ t:permLine(p), s:`أصدرته ${dAr(p.issued_at)}`, a:`data-permit=\"${esc(p.id)}\"` })), \"لم تُصدر تصاريح هذا الشهر\")": 1,
    "col(\"rest\", \"المتبقي\", \"مهام مفتوحة مواعيدها لاحقًا\", W.rest, \"لا توجد مهام متبقية\")": 1,
-   "d": 1,
    "empty": 1,
    "perm": 1,
    "row(\"المسجد\", esc(c.k === \"lect\" ? `${e.mosName || \"—\"} / ${o.mosName || \"—\"}` : e.mosName || \"—\"))": 1,
@@ -1327,11 +1320,12 @@
    "srAudioBadge(fri, id, \"approved\", s)": 1,
    "srAudioBadge(fri, id, \"bak\", sub)": 1,
    "srAudioBadge(fri, id, \"pri\", sub)": 1,
+   "srSeg()": 2,
    "srSubOption(fri, id)": 1,
+   "t": 1,
    "w ? w[1] : \"\"": 1
   },
   "src/modules/add91.js": {
-   "cls": 1,
    "fail.map(esc).join(\"<br>\")": 1
   },
   "src/modules/add92.js": {
@@ -1347,12 +1341,9 @@
    "opts(commNames, f.fscomm, \"كل الجاليات\")": 1,
    "s": 1
   },
-  "src/modules/add94.js": {
-   "l": 1
-  },
   "src/modules/add95.js": {
-   "o.no": 2,
-   "woWait(o)": 1,
+   "wqNowBtn()": 1,
+   "wqNowLine()": 1,
    "wqSyncLine()": 1
   },
   "src/modules/add96.js": {
@@ -1380,6 +1371,7 @@
    "lkPanel(\"الجاليات\", [...new Set(L.map(e => e.comm).filter(Boolean))].map(c => `<button type=\"button\" class=\"lk-i\" data-comm=\"${esc(c)}\"><svg><use href=\"#i-users\"/></svg><span class=\"lk-t\"><b>${esc(c)}</b></span></button>`))": 1,
    "lkPanel(\"المساجد\", [...new Set(L.map(e => e.mosque).filter(Boolean))].map(id => lkRow(\"i-dome\", \"مسجد \" + (mosBy[id]?.name || id), mosBy[id]?.area || \"\", `mos:${id}`)))": 1,
    "lkPanel(\"تصاريحه\", pm.slice(0, 10).map(pmRow))": 1,
+   "n / maxD * 100": 1,
    "n / mx * 100": 1
   },
   "src/modules/add99.js": {
@@ -1387,6 +1379,7 @@
   },
   "src/base/index.html": {
    "!S.form.daily && S.form.days.has(d)": 1,
+   "!c ? \"\" : avBar(filterAp(S.E.filter(e => e.comm === c), { type:f.ctype, day:f.cday, gov:f.cgov, st:\"\" }), f.cst !== undefined ? f.cst : \"active\", \"cst\")": 1,
    "[\"t1\",\"t2\",\"t3\"][i]": 1,
    "actsTable(list, false)": 1,
    "body": 1,
@@ -1434,7 +1427,9 @@
    "hint": 1,
    "i+1": 3,
    "input": 1,
+   "l": 1,
    "label": 1,
+   "lkComm()": 1,
    "mosOpts(gov, a.mosque)": 1,
    "n/max*100": 1,
    "opts(GOVS, f.cgov, \"كل المحافظات\")": 1,
@@ -1453,18 +1448,14 @@
    "opts(commNames, n.comm, \"عامة\")": 1,
    "opts(t, it[k], \"اختر\")": 1,
    "p/max*100": 1,
+   "past": 1,
    "r": 1,
+   "rnDocCell(d)": 1,
    "s": 2,
    "s.cf": 1,
    "s.kh": 1,
    "s.run": 1,
    "t": 2
-  },
-  "src/modules/add452.js": {
-   "rvCell(r)": 2
-  },
-  "src/modules/add457.js": {
-   "auHits()": 1
   }
  }
 }

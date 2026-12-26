@@ -58,7 +58,7 @@ const aprNow = () => { const [y,m]=srMonth(),ym=ymOf(y,m);return aprState({cap:a
 function vRewardsApr(){
   aprReset();void aprLoad();
   const [y,m]=srMonth(),ym=ymOf(y,m);if(aprMonNeeded(ym)&&!APR.mon.has(ym))void aprMonLoad(ym);
-  return vRewardsAll().replace(/<button class="btn btn-ok" type="button" data-rhapprove>[^<]*<\/button>/,()=>aprBtn(aprNow()))+rmrCard();
+  return vRewardsAll()+rmrCard();
 }
 let aprWorking=false;
 async function rhApprove(){

@@ -38,17 +38,16 @@ const WQNOW = {
 };
 if (typeof module !== "undefined") module.exports = WQNOW;
 
+let wqNowBtn, wqNowLine;   /* زر «مزامنة الآن» وسطر حالته: بطاقة الرئيسية (add95) وصفحة وثيقة */
 if (typeof window !== "undefined") {
   S.wqReq = null; S.wqStep = "";
   const busy = () => ["pending", "running"].includes(WQNOW.state(S.wqReq, S.wqSync, Date.now()).phase);
-  const nowBtn = () => `<button type="button" class="btn" data-wqnow ${busy() ? "disabled" : ""}>${busy() ? "جارٍ…" : "مزامنة الآن"}</button>`;
-  const nowLine = () => { const st = WQNOW.state(S.wqReq, S.wqSync, Date.now(), S.wqStep);
+  wqNowBtn = () => `<button type="button" class="btn" data-wqnow ${busy() ? "disabled" : ""}>${busy() ? "جارٍ…" : "مزامنة الآن"}</button>`;
+  wqNowLine = () => { const st = WQNOW.state(S.wqReq, S.wqSync, Date.now(), S.wqStep);
     return st.text ? `<span class="s wqnow ${st.phase === "failed" ? "bad-t" : ""}" role="status">${esc(st.text)}</span>` : ""; };
 
-    hookOn("wqSyncCard", h => { if (!h) return h;
-    return h.replace(`<div class="br-acts">`, `<div class="br-acts">${nowBtn()}`).replace(/(<\/div>\s*<div class="br-acts">)/, `${nowLine()}$1`); }, "add161:wqSyncCard");
 
-  hookOn("vWatheqa", h => !S.canWrite ? h : `<div class="panel wqsy-card"><div class="panel-b"><div><b>مزامنة وثيقة</b> ${nowLine()}</div><div class="br-acts">${nowBtn()}</div></div></div>` + h, "add161:vWatheqa");
+  hookOn("vWatheqa", h => !S.canWrite ? h : `<div class="panel wqsy-card"><div class="panel-b"><div><b>مزامنة وثيقة</b> ${wqNowLine()}</div><div class="br-acts">${wqNowBtn()}</div></div></div>` + h, "add161:vWatheqa");
 
   let timer = null;
   async function wqNowTick(){

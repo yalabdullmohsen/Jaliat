@@ -15,6 +15,7 @@ async function flowShow(t, id, own){ if (!id || !S.canWrite || !["com_m", "com_w
   FLOW.c.set(k, { f:data, at:Date.now() }); flowPut(data); }
 reqFormHook(async id => { if (S.form?.kind === "req" && S.form.id === id) void flowShow("request", id, "req:" + id); });
 hookOn("listForm:done", (kind, id) => { if (kind === "doc" && id !== undefined) void flowShow("doc", id, "doc:" + id); }, "add453:listForm");
-hookOn("lkAfter", (kind, id) => { const t = { act:"act", permitv:"permit", bk:"booking" }[kind]; if (t && S.form?.kind === kind && S.form.id === id) void flowShow(t, id, (t === "act" ? "act:" : t === "permit" ? "permit:" : "bk:") + id); }, "add453:lkAfter");
 document.addEventListener("click", ev => { const t = ev.target.closest?.("[data-flow],[data-flowtx]"); if (!t) return; ev.preventDefault();
   if (t.dataset.flow) return void openLink(t.dataset.flow); closeDrawer(); openLink("tx:" + t.dataset.flowtx); });
+/* مسار المعاملة داخل السجل المفتوح (lkOpen) */
+function flowAfter(kind, id){ const t = { act:"act", permitv:"permit", bk:"booking" }[kind]; if (t && S.form?.kind === kind && S.form.id === id) void flowShow(t, id, (t === "act" ? "act:" : t === "permit" ? "permit:" : "bk:") + id); }

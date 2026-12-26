@@ -30,9 +30,11 @@ hookOn("permitForm", (r, p, g) => {
 const crsDedupe = ids => { const seen = new Set(); return ids.filter(id => { const e = S.byId.get(id); if (!e) return true; const k = crsGroup(e)[0].id; if (seen.has(k)) return false; seen.add(k); return true; }); };
 function piBulkRun(ids){ return piBulkRun0.call(this, crsDedupe(ids || [])); }
 function piBulkPreview(ids){ return piBulkPreview0.call(this, crsDedupe(ids || [])); }
-if (typeof pWqItems === "function") {  hookOn("pWqItems", (L, w) => { const seen = new Set(), out = [];
+if (typeof pWqItems === "function") {  }
+/* دروس الدورة الواحدة في المسجد نفسه تصريح واحد (pWqItems) */
+function crsMerge(L, w){ const seen = new Set(), out = [];
   for (const it of L) { if (it.e) { const k = crsGroup(it.e)[0].id; if (seen.has(k)) continue; seen.add(k); out.push(it); continue; }
     const a = it.a, k = [it.w?.no, a?.mosque || a?.mosRaw, (a?.days || []).join(","), a?.time].join("|"), prev = out.find(x => x.k === k);
     if (prev && a?.lect) { prev.a = { ...prev.a, lect:[...new Set([...String(prev.a.lect || "").split(" / "), ...String(a.lect).split(" / ")].filter(Boolean))].join(" / ") }; continue; }
     out.push({ ...it, k }); }
-  return out; }, "add203:pWqItems"); }
+  return out; }

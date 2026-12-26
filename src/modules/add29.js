@@ -11,12 +11,11 @@ function letterRenew(no){ const d = S.docs.find(x => x.no === no); if (!d) retur
 
 /* ---------- 5) monthly report → PDF ---------- */
 S.repMonth = S.repMonth || addMonths(TODAY.slice(0, 7) + "-01", -1).slice(0, 7);
-function vReport(){ return hookPipe("vReport", vReport0); }
-function vReport0(){
+function vReport(){
   const months = Array.from({ length:12 }, (_, i) => addMonths(TODAY.slice(0, 7) + "-01", -i).slice(0, 7));
   const MN = ym => ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"][+ym.slice(5) - 1] + " " + ym.slice(0, 4);
-  return `<div class="rp"><div class="rp-bar"><select class="f" id="rp-m">${months.map(m => `<option value="${m}"${m === S.repMonth ? " selected" : ""}>${MN(m)}</option>`).join("")}</select>
-    <button type="button" class="btn btn-primary" data-rppdf>طباعة / حفظ PDF</button><button type="button" class="btn" data-rpword>${icon("i-doc")} نسخة Word</button></div>
+  return part(repSermBox) + `<div class="rp"><div class="rp-bar"><select class="f" id="rp-m">${months.map(m => `<option value="${m}"${m === S.repMonth ? " selected" : ""}>${MN(m)}</option>`).join("")}</select>
+    <button type="button" class="btn btn-primary" data-rppdf>طباعة / حفظ PDF</button><button type="button" class="btn" data-rpword>${icon("i-doc")} نسخة Word</button></div>${part(repAdminBox)}
     <iframe class="rp-frame" id="rp-frame" title="التقرير الشهري"></iframe></div>`;
 }
 function rpFill(){ const f = $("#rp-frame"); if (f) f.srcdoc = reportHTML(S.repMonth).replace("<\/head>", "<style>body{max-width:820px;margin:24px auto;padding:0 24px;background:#fff}@media print{body{margin:0}}<\/style><\/head>"); }

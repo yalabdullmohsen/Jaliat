@@ -1,3 +1,4 @@
 /* v345 (طلب المالك 14/12/2026: «سهّل النظام ورتّبه»): على الجوال (≤700) لوحة «مساعد إنجاز» تغطي الشاشة كلها،
    وكانت تبقى مفتوحة بعد الانتقال لشاشة أخرى فتُخفيها. القاعدة العامة: أي انتقال على الجوال يغلق اللوحة أولًا. */
-hookOn("go:start", () => { if (typeof iaMobile === "function" && iaMobile() && typeof IA === "object" && IA && IA.open) iaToggle(false); }, "add337:ia");
+/* على الجوال يغلق أي انتقال لوحة المساعد (go) */
+function iaCloseMobile(){ if (typeof iaMobile === "function" && iaMobile() && typeof IA === "object" && IA && IA.open) iaToggle(false); }

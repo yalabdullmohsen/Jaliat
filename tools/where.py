@@ -62,6 +62,16 @@ def main(q):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "--topic":   # موضوع ← وحداته وأول سطر من كل وحدة
+        import re
+        q = " ".join(sys.argv[2:])
+        for l in open(os.path.join(ROOT, "tools", "topics.txt"), encoding="utf8"):
+            if l.startswith("#") or q not in l: continue
+            k, ar, mods = [x.strip() for x in l.split("|")]; print(f"{ar} ({k})")
+            for m in mods.split():
+                s = open(os.path.join(ROOT, "src", "modules", m + ".js"), encoding="utf8").read(); c = re.search(r"/\*(.*?)\*/", s[:1500], re.S)
+                print(f"  {m}.js ", " ".join((c.group(1) if c else "").replace("=", "").split())[:110])
+        sys.exit(0)
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     sys.exit(main(sys.argv[1]))

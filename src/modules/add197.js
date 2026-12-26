@@ -40,6 +40,10 @@ function khRows(f){ const Q = khQ(f.kq || ""), all = [...S.khatibs.entries()];
   const miss = base.filter(([, k]) => khMiss(k).length).length;
   return { Q, areas, area, miss, rows:khSort(f.kmiss ? base.filter(([, k]) => khMiss(k).length) : base, f.ksort, f.kdir) }; }
 const KH_MISS = `<span class="kh-miss">ناقص</span>`;
+/* أزرار الصف: تعديل بيانات المستفيد، والخطيب المؤقت وملاحظاته، والحذف لصاحب صلاحيته */
+function khActs(id){ const t = ktActive(id, TODAY), up = !t && ktFor(id).some(x => x.d_from > TODAY), tip = t ? `خطيب مؤقت: ${t.name} حتى ${fmt(t.d_to)}` : "خطيب مؤقت وملاحظات";
+  return `<button type="button" class="kh-ben" data-khben="${esc(id)}" title="تعديل بيانات المستفيد" aria-label="تعديل بيانات المستفيد">${icon("i-users")}</button><button type="button" class="kh-ben kh-kt${t ? " on" : up ? " up" : ""}" data-ktopen="${esc(id)}" title="${esc(tip)}" aria-label="خطيب مؤقت وملاحظات">${KT_ICON}</button>${canKhDel() ? `<button type="button" class="kh-ben kh-del" data-khdel="${esc(id)}" title="حذف" aria-label="حذف">${KH_DEL_ICON}</button>` : ""}`; }
+const KH_DEL_ICON = `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>`;
 function khView(){ const f = S.f, { Q, areas, area, miss, rows } = khRows(f);
   const cell = (k, c, num, g) => { const v = String(k[c] ?? "").trim(), cl = (num ? "kh-n" : "kh-x") + (g ? " kh-g" : "");
     return `<td class="${cl}">${!v ? (KH_REQ.includes(c) ? KH_MISS : "") : num ? `<bdi dir="ltr">${khHl(v, Q, true)}</bdi>` : khHl(v, Q)}</td>`; };
@@ -49,17 +53,13 @@ function khView(){ const f = S.f, { Q, areas, area, miss, rows } = khRows(f);
     <div class="search"><svg><use href="#i-search"/></svg><input id="kq" class="f" placeholder="ابحث بالاسم أو الهاتف أو المدني أو المسجد أو الجالية…" value="${esc(f.kq || "")}" data-fk="kq" autocomplete="off">${f.kq ? `<button type="button" class="kh-clr" data-kclr aria-label="مسح البحث" title="مسح البحث">✕</button>` : ""}</div>
     <select class="f" data-fk="kgov">${opts(GOVS, f.kgov, "كل المحافظات")}</select>
     <select class="f" data-fk="karea">${opts(areas, area, "كل المناطق")}</select>
-    <select class="f" data-fk="kcomm">${opts(commNames, f.kcomm, "كل الجاليات")}</select>
-    <button type="button" class="btn kh-only${f.kmiss ? " on" : ""}" data-kmiss aria-pressed="${!!f.kmiss}">ناقص فقط</button>
-    ${S.canWrite ? `<button class="btn btn-primary" data-new="kh"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة خطيب</button>` : ""}
-    <button type="button" class="btn" data-kprint>${icon("i-down")} طباعة / PDF</button>
-    <span class="count">${arCount(rows.length, "مسجد")}</span></div>
-  <div class="kh-top"><button type="button" class="kh-cnt${miss ? "" : " ok"}${f.kmiss ? " on" : ""}" data-kmiss aria-pressed="${!!f.kmiss}">${miss ? `بيانات ناقصة: <b class="num">${miss}</b>` : "لا بيانات ناقصة"}</button>${f.kmiss ? `<span class="s">يظهر الآن الناقص فقط، اضغط مرة أخرى لعرض الكل</span>` : ""}</div></div>
+    <select class="f" data-fk="kcomm">${opts(commNames, f.kcomm, "كل الجاليات")}</select></div>
+  <div class="kh-row2"><button type="button" class="kh-cnt${miss ? "" : " ok"}${f.kmiss ? " on" : ""}" data-kmiss aria-pressed="${!!f.kmiss}">${miss ? `بيانات ناقصة: <b class="num">${miss}</b>` : "لا بيانات ناقصة"}</button>${f.kmiss ? `<span class="s">يظهر الآن الناقص فقط، اضغط مرة أخرى لعرض الكل</span>` : ""}<span class="count">${arCount(rows.length, "مسجد")}</span><span class="sp"></span><button type="button" class="btn" data-kprint>${icon("i-down")} طباعة / PDF</button>${S.canWrite ? `<button class="btn btn-primary" data-new="kh"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة خطيب</button>` : ""}</div></div>
   <div class="panel print-area kh-p" id="kh-sheet" style="overflow:hidden"><div class="kt-title">جدول خطباء الجاليات</div><div class="kt-sub">وزارة الشؤون الإسلامية · إدارة العلاقات الخارجية · قسم الجاليات ورعاية المهتدين وطلبة البعوث</div>
   <div class="table-wrap kh-wrap"><table class="kt kh-t" data-cards="م|الأساسي|هاتفه|مدنيه|الاحتياط|هاتف الاحتياط|مدني الاحتياط|الجالية|المسجد|المحافظة|المنطقة|ملاحظات"><thead><tr class="kh-h1"><th rowspan="2" class="kh-i">م</th><th colspan="3" class="kh-g">الخطيب الأساسي</th><th colspan="3" class="kh-g">الخطيب الاحتياط</th>
-    ${th("comm", "الجالية", ' rowspan="2" class="kh-g"')}${th("mosque", "المسجد", ' rowspan="2"')}${th("gov", "المحافظة", ' rowspan="2"')}${th("area", "المنطقة", ' rowspan="2"')}${th("note", "ملاحظات", ' rowspan="2"')}</tr>
+    ${th("comm", "الجالية", ' rowspan="2" class="kh-g"')}${th("mosque", "المسجد", ' rowspan="2"')}${th("gov", "المحافظة", ' rowspan="2"')}${th("area", "المنطقة", ' rowspan="2"')}${th("note", "ملاحظات", ' rowspan="2"')}${S.canWrite ? `<th rowspan="2" class="kh-bh">إجراءات</th>` : ""}</tr>
     <tr class="kh-h2">${th("pri", "الاسم", ' class="kh-g"')}${th("pph", "الهاتف")}${th("pid", "المدني")}${th("bak", "الاسم", ' class="kh-g"')}${th("bph", "الهاتف")}${th("bid", "المدني")}</tr></thead><tbody>
-  ${rows.map(([id, k], i) => `<tr data-open="kh:${esc(id)}"${khMiss(k).length ? ' class="kh-gap"' : ""}><td class="n kh-i">${i + 1}</td>${cell(k, "pri", 0, 1)}${cell(k, "pph", 1)}${cell(k, "pid", 1)}${cell(k, "bak", 0, 1)}${cell(k, "bph", 1)}${cell(k, "bid", 1)}<td class="kh-x kh-g">${khHl(k.label || k.comm, Q)}</td>${cell(k, "mosque")}${cell(k, "gov")}${cell(k, "area")}<td class="kh-x kh-note">${khHl(k.note, Q)}</td></tr>`).join("")}
+  ${rows.map(([id, k], i) => `<tr data-open="kh:${esc(id)}"${khMiss(k).length ? ' class="kh-gap"' : ""}><td class="n kh-i">${i + 1}</td>${cell(k, "pri", 0, 1)}${cell(k, "pph", 1)}${cell(k, "pid", 1)}${cell(k, "bak", 0, 1)}${cell(k, "bph", 1)}${cell(k, "bid", 1)}<td class="kh-x kh-g">${khHl(k.label || k.comm, Q)}</td>${cell(k, "mosque")}${cell(k, "gov")}${cell(k, "area")}<td class="kh-x kh-note">${khHl(k.note, Q)}</td>${S.canWrite ? `<td class="kh-bc">${khActs(id)}</td>` : ""}</tr>`).join("")}
   </tbody></table>${rows.length ? "" : `<div class="empty">لا نتائج بهذا البحث أو التصفية.</div>`}</div></div>`; }
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-ksort],[data-kmiss],[data-kclr],[data-kprint]"); if (!t) return; const D = t.dataset, f = S.f;
   if (D.ksort) { if (f.ksort === D.ksort) f.kdir = f.kdir < 0 ? 1 : -1; else { f.ksort = D.ksort; f.kdir = 1; } return render(); }

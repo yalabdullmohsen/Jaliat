@@ -25,8 +25,9 @@ const dcHead = () => RCD.head || isOwner();
 const dcErr = (e, t) => toast(/[؀-ۿ]/.test(e?.message || "") ? e.message : t);
 /* س8: انتهت الموافقة ولم تصل الجديدة: رئيس القسم يقرر الاستمرار المؤقت أو الإيقاف */
 const extTx = e => e.ext?.until ? `يستمر مؤقتًا حتى ${fmt(e.ext.until)} بقرار رئيس القسم` : e.ext?.stop ? "موقوف بقرار رئيس القسم حتى تصل الموافقة" : "";
-{  hookOn("rtCard", (h, kind, x) => { if (kind !== "expired" || !x.acts.length) return h; const no = x.d.no, now = [...new Set(x.acts.map(extTx))].join("، ");
-  return h.replace('<div class="rt-more">', `<div class="check dc-x"><b>${esc(now || "بانتظار قرار رئيس القسم")}</b>` + (dcHead() ? `<div class="dc-a"><input type="date" class="f" id="${esc("dc-" + no)}" aria-label="يستمر حتى" min="${esc(TODAY)}" max="${esc(addDays(TODAY, 92))}" value="${esc(addDays(TODAY, 30))}"><button type="button" class="btn btn-ok" data-dcext="${esc(no)}">يستمر مؤقتًا</button><button type="button" class="btn btn-ghost bad-t" data-dcstop="${esc(no)}">إيقاف</button></div>` : "") + `</div><div class="rt-more">`); }, "add365:rtCard"); }
+function extBox(x){ if (!x.acts.length) return ""; const no = x.d.no, now = [...new Set(x.acts.map(extTx))].join("، ");
+  return `<div class="check dc-x"><b>${esc(now || "بانتظار قرار رئيس القسم")}</b>` + (dcHead() ? `<div class="dc-a"><input type="date" class="f" id="${esc("dc-" + no)}" aria-label="يستمر حتى" min="${esc(TODAY)}" max="${esc(addDays(TODAY, 92))}" value="${esc(addDays(TODAY, 30))}"><button type="button" class="btn btn-ok" data-dcext="${esc(no)}">يستمر مؤقتًا</button><button type="button" class="btn btn-ghost bad-t" data-dcstop="${esc(no)}">إيقاف</button></div>` : "") + `</div>`; }
+
 /* س13 وس14: تسجيل خارج المسجد أو متكرر بلا موقع */
 const refPend = () => S.srecs.filter(r => r.proof?.ref && !r.proof.ref_dec && !r.proof.withdrawn);
 const refTx = p => p.ref === "out" ? `خارج المسجد، يبعد نحو ${glTx(p.ref_m || 0)}` : `التسجيل رقم ${p.ref_n || 3} بلا موقع خلال 90 يومًا`;

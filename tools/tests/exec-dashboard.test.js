@@ -41,7 +41,7 @@ test("كل مؤشر في الخادم له انتقال إلى سجلاته في
 
 test("الوحدة add220 بعد add217 في البناء، بالأغلفة، وبلا <style> حرفي، وعبء العمل بلا تقييم", () => {
   const b = rd("src/build.py");
-  assert.match(b, /def _auto\(ext\)/);
+  assert.match(b, /num\(f\) >= 218/);
   /* غلاف render لـ exec دُمج في موزّع add221 (D-02) */
   assert.match(rd("src/modules/add221.js"), /pageOn\("exec"[^\n]*pageOn\("txc"/);
   /* غلاف vStats دُمج في vStats الأصلية (add4، D-02): الرابط باقٍ وlا غلاف في add220 */

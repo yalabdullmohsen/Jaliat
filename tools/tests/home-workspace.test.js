@@ -23,8 +23,8 @@ test("إحاطة اليوم تُعاد استعمالها مرة واحدة لا
 test("القائمة: ست مجموعات بالأسماء المطلوبة، وكل صفحات القائمة الحالية لها مجموعة", () => {
   const g = new Function("$", "S", js.slice(js.indexOf("const NAV230 ="), js.indexOf("const navMobile")) + "; return { NAV230, NAV230_OF };")();
   assert.deepEqual(g.NAV230.map(x => x[1]), ["العمل اليومي", "الأنشطة والتصاريح", "المراسلات والمعاملات", "الخطباء والمكافآت", "التقارير", "الإدارة"]);
-  const b = rd("src/build.py"), m = b.match(/_groups = \[(.*?)\]\n/s)[1];
-  const keys = [...m.matchAll(/"([a-z]+)"/g)].map(x => x[1]);
+  const b = rd("src/base/index.html"), m = b.match(/<nav class="nav" id="nav">([\s\S]*?)<\/nav>/)[1];
+  const keys = [...m.matchAll(/data-nav="([a-z]+)"/g)].map(x => x[1]);
   for (const k of [...keys, "aihub", "dept", "freq", "fsched", "khdb"]) assert.ok(g.NAV230_OF[k], "بلا مجموعة: " + k);
   const all = g.NAV230.flatMap(x => x[2]); assert.equal(new Set(all).size, all.length, "لا تكرار");
   assert.match(js, /: "work"\)/, "غير المعروف لا يُحذف بل يذهب للعمل اليومي");
@@ -50,8 +50,8 @@ test("الخطوة التالية: مهامي المتأخرة قبل القري
 
 test("بنود الرئيسية: ما تضيفه الوحدات (الأولويات ومواعيد الرادار) يصل فعلًا، بعد منع التكرار", () => {
   const a = rd("src/modules/add244.js"), i = a.indexOf("const WSK ="), j = a.indexOf('hookOn("vHome:pre"');
-  const H = { wsActions:L => [...L, { t:"أولوية" }], wsDates:L => [...L, { t:"موعد رادار" }] };
-  const f = new Function("akCtx", "akKey", "akMuted", "hookPipe", "wsTasks0", "wsActions0", "wsDates0", a.slice(i, j) + "; return { t:wsTasks(), a:wsActions(), d:wsDates() };");
-  const r = f(() => ({}), x => x.t, () => false, (n, base) => H[n](base()), () => [{ t:"مهمة" }], () => [{ t:"مهمة" }, { t:"كتاب" }], () => [{ t:"درس" }]);
+  const actions = L => [...L, { t:"أولوية" }], dates = L => [...L, { t:"موعد رادار" }];
+  const f = new Function("akCtx", "akKey", "akMuted", "h251Actions", "h251Dates", "wsTasks0", "wsActions0", "wsDates0", a.slice(i, j) + "; return { t:wsTasks(), a:wsActions(), d:wsDates() };");
+  const r = f(() => ({}), x => x.t, () => false, actions, dates, () => [{ t:"مهمة" }], () => [{ t:"مهمة" }, { t:"كتاب" }], () => [{ t:"درس" }]);
   assert.deepEqual(r.a.map(x => x.t), ["كتاب", "أولوية"]); assert.deepEqual(r.d.map(x => x.t), ["درس", "موعد رادار"]);
 });

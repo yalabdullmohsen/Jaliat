@@ -17,8 +17,8 @@ test("انحدار التمرير: جسم النافذة شبكة صفوفها m
 
 test("الكشف بطاقات: add198 آخر مراحل vMosques، ومضمّن في البناء والنسخة المنشورة", () => {
   const b = rd("src/build.py");
-  assert.match(b, /"add197\.js", "add198\.js"[,)]/);
-  assert.match(b, /"add198\.css"/);
+  assert.match(b, /JS_ORDER[\s\S]*\badd197 add198\b/);
+  assert.match(b, /CSS_ORDER = """[^"]*\badd198\b/);
   const js = rd("src/modules/add198.js");
   assert.match(js, /function vMosques\(\)\{ return mosCards198\(mosTabs\(\)\); \}/);
   for (const col of ["م", "المسجد", "المنطقة", "المحافظة", "الأنشطة", "المنسق", "مكافآت الخطب"]) assert.ok(js.includes(`"${col}"`), "البطاقة تقرأ عمود " + col);
