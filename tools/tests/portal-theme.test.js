@@ -47,7 +47,7 @@ test("التطبيق قبل الرسم: السكربت في الرأس قبل ك
   assert.match(html, /<link rel="stylesheet" href="brand\/tokens\.css\?v=\d+">/, "v719: ألوان البوابة من رموز النظام نفسها");
   for (const f of ["brand/portal-clean.css"]) assert.doesNotMatch(fs.readFileSync(require.resolve("../../" + f), "utf8"), /prefers-color-scheme/, f);
   const ui = fs.readFileSync(require.resolve("../../brand/tokens.css"), "utf8");
-  assert.match(ui, /@media \(prefers-color-scheme: ?dark\)\{:root:not\(\[data-theme="light"\]\)/, "النهاري المختار يمنع داكن الجهاز");
+  assert.match(ui, /@media screen and \(prefers-color-scheme: ?dark\)\{:root:not\(\[data-theme="light"\]\)/, "النهاري المختار يمنع داكن الجهاز");
   assert.match(ui, /:root\[data-theme="dark"\]\{/, "الليلي المختار يُفرض على جهاز نهاري");
 });
 

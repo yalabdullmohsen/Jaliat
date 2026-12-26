@@ -1,11 +1,10 @@
-.inq{display:grid;gap:12px}.inq-top{border:1px solid var(--line,var(--pal-gold-84-2));display:grid;}
-.inq-top>b{font-size:var(--fs-lg)}.inq-top>span{color:var(--muted);font-size:var(--fs-sm);line-height:1.7}.inq-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.inq-row select{flex:1;}
+.inq{display:grid;gap:12px}.inq-top{border:1px solid var(--line,var(--pal-gold-84-2));display:grid;}.inq-top>span{color:var(--muted);font-size:var(--fs-sm);line-height:1.7}.inq-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.inq-row select{flex:1;}
 .inq-top textarea{width:100%;resize:vertical}.inq-out{display:grid;gap:10px}.inq-st{padding:10px 12px;border-radius:var(--radius-sm);background:var(--surface);border:1px dashed var(--line,var(--pal-gold-84-2))}
 .inq-sum{padding:12px 14px;border-radius:var(--radius-md);display:grid;gap:2px;border:1px solid}.inq-sum span{font-size:var(--fs-sm);opacity:.8}
 .inq-sum.ok,.inq-c.ok{background:var(--oks);border-color:var(--ok)}.inq-sum.warn,.inq-c.warn{background:var(--warns);border-color:var(--warn)}.inq-sum.bad,.inq-c.bad{background:var(--bads);border-color:var(--bad)}
 .inq-c{border:1px solid;border-radius:var(--radius-md);padding:10px 12px}.inq-h{display:flex;gap:10px;align-items:center}.inq-h div{display:grid}.inq-h span:not(.inq-ic){font-size:var(--fs-sm);opacity:.8}
 .inq-ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--surface);flex:none}
 .inq-c ul{margin:8px 0 0;padding:0 18px 0 0;display:grid;gap:5px;font-size:var(--fs-sm)}.inq-c li.b{color:var(--bad)}.inq-c li.w{color:var(--warn)}.inq-c li.o{color:var(--ok)}
-.inq-lk{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.inq-sub{margin:10px 2px 0;font-size:var(--fs-md);color:var(--muted)}
+.inq-lk{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.inq-sub{margin:10px 2px 0;}
 
 .inq-nm{padding:8px 12px;border-radius:var(--radius-sm);background:var(--gold-soft);border:1px solid var(--line,var(--pal-gold-84-2));overflow-wrap:anywhere;font-size:var(--fs-sm)}

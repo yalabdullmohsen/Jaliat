@@ -150,7 +150,8 @@
 }
 
 /* ---------- 2) الألوان الدلالية: الوضع الداكن (مختار يدويًا، أو من النظام ما لم يُختر الفاتح) ---------- */
-:root[data-theme="dark"]{
+/* ألوان الليل للشاشة وحدها: الطباعة نهارية دائمًا */
+@media screen{:root[data-theme="dark"]{
   --color-bg:#101613; --color-surface:#171F1B; --color-surface-2:#1E2823; --color-seg-on:#2D3832; --color-band:#222B25;
   --color-text:#EAEBE3; --color-text-muted:#AEB7AD; --color-text-subtle:#8C978E;
   --color-border:#2D3832; --color-border-subtle:#242E29;
@@ -169,9 +170,9 @@
   --shadow-sm:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.22);
   --shadow-md:0 2px 4px rgba(0,0,0,.35),0 12px 32px rgba(0,0,0,.35);
   --shadow-hover:0 2px 4px rgba(0,0,0,.4),0 22px 40px -26px rgba(0,0,0,.7);
-}
+}}
 /* الداكن من إعداد الجهاز: القيم نفسها (كان النظامان المتوازيان يعطيان ظلال الفاتح هنا، وُحّدت في v221) */
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="dark"]){
+@media screen and (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="dark"]){
   --color-bg:#101613; --color-surface:#171F1B; --color-surface-2:#1E2823; --color-seg-on:#2D3832; --color-band:#222B25;
   --color-text:#EAEBE3; --color-text-muted:#AEB7AD; --color-text-subtle:#8C978E;
   --color-border:#2D3832; --color-border-subtle:#242E29;

@@ -8,9 +8,7 @@
 #side .nav .ng-b>.nv-more svg{width:14px;height:14px;transform:rotate(90deg);transition:transform var(--t-base)}
 #side .nav .ng-b>.nv-more[aria-expanded="true"] svg{transform:rotate(-90deg)}
 #side .nav .ng-b>.nv-more i{font-style:normal;font-size:var(--fs-2xs);padding:0 6px;border-radius:var(--radius-pill);background:var(--color-surface-2);color:var(--color-text-muted)}
-#side .nav .ng-b>.nv-more i[hidden]{display:none}
 .nv-none{margin:var(--space-2) var(--space-2) 0;padding:var(--space-3);border:1px dashed var(--color-border);border-radius:var(--radius-sm);color:var(--color-nav-muted);font-size:var(--fs-sm);line-height:1.7;text-align:center}
-.nv-none[hidden]{display:none}
 /* ---------- العدادات: الأحمر لما ينتظر المستخدم نفسه فقط ---------- */
 /* الشارات بالأخضر الملكي لا الأحمر (أمر يوسف 21/12/2026)، وتختفي عند دخول القسم (add444) */
 #side .nav button .nb{background:var(--color-primary);color:var(--color-on-primary);box-shadow:none}

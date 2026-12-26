@@ -23,7 +23,7 @@ function scan(files){ const F = files || order(), R = F.flatMap(([f, s]) => rule
     for (const d of D) { const x = L[d.n]; if (x && (x.imp || !d.imp) && !(NEW.test(x.v) && !NEW.test(d.v))) dead.push({ f:r.f, k:r.k, a:d.a, e:d.e, t:d.n + ":" + d.v }); else cur[d.n] = d; }
     for (const n in cur) if (!L[n] || !L[n].imp || cur[n].imp) L[n] ||= cur[n]; }
   return dead.reverse(); }
-module.exports = { scan, order };
+module.exports = { scan, order, rules, decls, only, blank, NEW };
 if (require.main === module) { const D = scan();
   if (process.argv.includes("--fix")) for (const [f, s0] of order()) { let s = s0; for (const d of D.filter(x => x.f === f).sort((a, b) => b.a - a.a)) s = s.slice(0, d.a) + s.slice(d.e); const cut = f.endsWith(".html") ? [s.lastIndexOf("<style", s.indexOf("</style>\n\n</head>")), s.indexOf("</style>\n\n</head>")] : [0, s.length], pre = s.slice(0, cut[0]), post = s.slice(cut[1]); s = s.slice(...cut); { let p; do { p = s; s = s.replace(/(^|[}\n{])(?:@media[^{}\n]+|[^{}@;\/\n]+)\{\s*\}\n?/g, "$1"); } while (p !== s); } s = pre + s + post; if (s !== s0) fs.writeFileSync(path.join(M, f), s); }
   else D.slice(0, +process.argv[2] || 40).forEach(d => console.log(d.f, d.k, d.t)); console.log("المجموع", D.length); }

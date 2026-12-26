@@ -97,7 +97,7 @@ body.print-any:has(> #permit-print.on)>:not(#permit-print){display:none!importan
 #pdf-chip .pc-f:active{cursor:grabbing}
 #pdf-chip .pc-f svg{width:20px;height:20px}
 #pdf-chip button{border:0;background:none;font-size:var(--fs-xl);line-height:1;color:var(--muted);cursor:pointer}
-.pn-co{grid-column:1/-1;display:grid;gap:6px;padding-top:8px;border-top:1px solid var(--line)}
+.pn-co{grid-column:1/-1;display:grid;gap:6px;border-top:1px solid var(--line)}
 .pn-co.none{font-size:var(--fs-xs);color:var(--muted)}
 .cph{display:flex;align-items:center;flex-wrap:wrap}
 .cph-n{display:flex;flex-direction:column;min-width:120px}.cph-n small{color:var(--muted);font-size:var(--fs-2xs)}
@@ -115,7 +115,7 @@ body.print-any:has(> #permit-print.on)>:not(#permit-print){display:none!importan
 .pt-chip{font:inherit;cursor:pointer}
 .pt-chip b{margin-inline-start:4px;color:var(--gold)}.pt-chip.on b{color:inherit}
 .pt-g{border:1px solid var(--line);border-radius:var(--radius-md);margin:0 0 14px;overflow:hidden;background:var(--surface)}
-.pt-gh{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line)}
+.pt-gh{display:flex;align-items:center;justify-content:space-between;gap:10px;}
 .pt-gh h4{margin:0;}.pt-gh .s{font-size:var(--fs-xs)}
 .pt-g .pn-co{margin:0;padding:8px 16px;border-bottom:1px solid var(--line)}
 .pt-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px}
@@ -125,7 +125,7 @@ body.print-any:has(> #permit-print.on)>:not(#permit-print){display:none!importan
 @media(max-width:560px){.pt-tab{flex:1 1 auto;justify-content:center;padding:8px 10px;font-size:var(--fs-sm)}.pt-act{width:100%}.pt-act .btn{flex:1 1 auto}}
 .pt-p .panel-h{flex-wrap:wrap;gap:4px 12px}.pt-p .panel-h h3{white-space:nowrap}
 .pt-lang{display:flex;gap:6px;align-items:baseline}.pt-lang span{color:var(--muted);font-size:var(--fs-sm)}.pt-lang:first-of-type{margin-top:4px}
-.pt-un{border-style:dashed}.pt-un .pt-gh{background:var(--gold-soft)}
+.pt-un{border-style:dashed}
 .pt-via{align-self:flex-start;font-size:var(--fs-2xs)}
 /* Copilot: زر عائم + لوحة جانبية في كل الصفحات */
 
@@ -148,7 +148,7 @@ body.print-any:has(> #permit-print.on)>:not(#permit-print){display:none!importan
 .kh-p .kt-sub{background:var(--surface-2);padding:4px 12px 10px;margin:0}
 .kh-wrap{max-height:calc(100dvh - 250px);min-height:260px;overflow:auto;-webkit-overflow-scrolling:touch}
 .kt.kh-t{border-collapse:separate;border-spacing:0;width:100%;font-size:var(--fs-md);line-height:1.5;font-variant-numeric:tabular-nums}
-:root .kt.kh-t thead th{position:sticky;top:0;z-index:2;background:var(--color-surface-2)!important;color:var(--color-text-muted)!important;border:0!important;border-inline-start:1px solid var(--color-border-subtle)!important;border-bottom:1px solid var(--color-border)!important;font-size:var(--fs-xs);font-weight:600;padding:0;white-space:nowrap;text-align:center;vertical-align:middle}
+:root .kt.kh-t thead th{position:sticky;top:0;z-index:2;background:var(--color-surface-2)!important;color:var(--color-text-muted)!important;border:0!important;border-inline-start:1px solid var(--color-border-subtle)!important;border-bottom:1px solid var(--color-border)!important;font-weight:600;padding:0;white-space:nowrap;text-align:center;vertical-align:middle}
 :root .kt.kh-t thead .kh-h1 th{height:38px;box-sizing:border-box}
 :root .kt.kh-t thead .kh-h2 th{top:38px}
 :root .kt.kh-t thead th[colspan]{padding:8px 10px;letter-spacing:.2px}

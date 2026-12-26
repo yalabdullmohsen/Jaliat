@@ -13,7 +13,7 @@
 .top .finder .kbd{flex:none}
 .side-tools .btn{white-space:nowrap;font-size:var(--fs-sm);padding-inline:8px}
 
-.kbd{font-family:var(--f-display);border-bottom-width:2px;padding:0 6px;line-height:18px;white-space:nowrap}
+.kbd{font-family:var(--f-display);padding:0 6px;line-height:18px;white-space:nowrap}
 .side .kbd{background:var(--pal-white-a06);border-color:var(--pal-white-a14);color:var(--side-muted)}
 /* collapsed sidebar (desktop) */
 @media (min-width:901px){
@@ -31,7 +31,6 @@
 }
 /* home */
 .home{display:grid;gap:20px}
-.kpis.k6{grid-template-columns:repeat(3,minmax(0,1fr))}
 
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
 .wd{background:var(--color-surface-2);border:1px solid transparent;border-radius:var(--radius-md);text-align:right;display:grid;gap:6px;}
@@ -93,14 +92,14 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px}
 .typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
 @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
 
-@media (max-width:900px){.ai{min-height:auto}.top .finder{flex:1 1 auto}.top .finder .kbd{display:none}}
-@media (max-width:700px){.week{grid-template-columns:repeat(7,minmax(64px,1fr));overflow-x:auto;padding-bottom:4px}.kpis.k6{grid-template-columns:repeat(2,minmax(0,1fr))}.top .finder span{display:none}.top .finder{flex:0 0 auto}}
+@media (max-width:900px){.ai{min-height:auto}.top .finder{flex:1 1 auto}}
+@media (max-width:700px){.week{grid-template-columns:repeat(7,minmax(64px,1fr));overflow-x:auto;padding-bottom:4px}.top .finder span{display:none}.top .finder{flex:0 0 auto}}
 @media (max-width:1100px){.home-grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:700px){.home .home-col:first-child .li{grid-template-columns:auto minmax(0,1fr)}.home .home-col:first-child .li > .chip:last-child{display:none}}
 /* wide desktop */
-@media (min-width:1280px){.kpis.k6{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (min-width:1280px){.kpis.k6{}}
 @media (min-width:1500px){
-  body{font-size:var(--fs-lg)}
+
   .shell{grid-template-columns:272px 1fr}
   .view{padding-left:36px;padding-right:36px}
   .top{padding-left:36px;padding-right:36px}
@@ -115,6 +114,5 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px}
 @media print{
   .side,.top,.tabbar,.toolbar,.drawer,.scrim,.ai-box{display:none!important}
   .shell{display:block}.view{padding:0}.panel{border:0}
-  body{background:var(--pal-white);color:var(--pal-black)}
   th{position:static}
 }

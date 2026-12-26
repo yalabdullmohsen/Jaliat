@@ -1,5 +1,5 @@
 /* v96 (JL-5): تعريف الأرقام والمقارنة الشهرية والتوزيعات القابلة للنقر */
-.kpi .kdef{display:block;font-size:var(--fs-2xs);line-height:1.4;color:var(--muted);font-weight:400;margin-top:2px}
+.kpi .kdef{font-size:var(--fs-2xs);line-height:1.4;color:var(--muted);font-weight:400;margin-top:2px}
 button.kpi{cursor:pointer;text-align:start}
 .mc96{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding:12px}
 .mc96-i{display:flex;flex-direction:column;gap:2px;align-items:flex-start;color:var(--ink);cursor:pointer}

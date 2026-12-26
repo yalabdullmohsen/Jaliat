@@ -69,7 +69,7 @@ test("نقاط الكسر من السلم الموحد فقط (موثّق أعل
 test("الوضعان الفاتح والداكن يعرّفان الألوان الدلالية نفسها", () => {
   const block = re => new Set([...(TOKENS.match(re) || [""])[0].matchAll(/(--color-[\w-]+)\s*:/g)].map(m => m[1]));
   const light = block(/\n:root\{\n\s*\/\* -+ 2\)[\s\S]*?\n\}/), dark = block(/:root\[data-theme="dark"\]\{[\s\S]*?\n\}/);
-  const auto = block(/@media \(prefers-color-scheme: dark\)\{[\s\S]*?\n\}\}/);
+  const auto = block(/@media screen and \(prefers-color-scheme: dark\)\{[\s\S]*?\n\}\}/);
   assert.ok(light.size >= 30, "الوضع الفاتح: " + light.size);
   assert.deepEqual([...light].filter(x => !dark.has(x)), [], "ناقص في الداكن");
   assert.deepEqual([...dark].filter(x => !auto.has(x)), [], "ناقص في الداكن التلقائي");

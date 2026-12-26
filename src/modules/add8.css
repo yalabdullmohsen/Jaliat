@@ -12,16 +12,10 @@
 
 /* top bar: quiet, one strong action */
 
-
-
 /* surfaces */
 .mw-c{box-shadow:none!important;border-color:var(--line)}
 
-
-
 /* buttons: solid only for the page's main action; actions inside lists/cards are soft */
-
-.bad-t{color:var(--bad)!important}
 
 /* chips & badges: quiet tints */
 
@@ -43,7 +37,6 @@
 
 /* inputs */
 
-
 /* drawer */
 
 /* sidebar footer: smaller, calmer */
@@ -62,18 +55,16 @@
 
 /* tiles & columns use the calm tokens, thin edges */
 
-.wq-tile b{font-weight:600;font-size:var(--fs-3xl)}
 .mw-ring{background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0)!important}
 
 .upd-bar{position:fixed;inset-inline:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:300;background:var(--primary);color:var(--primary-ink);border:0;border-radius:var(--radius-md);padding:12px 16px;font:inherit;font-weight:600;box-shadow:0 6px 20px var(--pal-black-a15)}
 @media (min-width:901px){.upd-bar{inset-inline:auto 24px;bottom:24px}}
 /* sidebar: easier to scan and to hit */
 
-
 .nav-q input{height:38px}
 /* phones: lighter header and a compact «لوحتي» */
 @media (max-width:700px){
-  #title .sub{display:block;font-size:var(--fs-xs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+  #title .sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
   
   .mw-top .s,.mw-c small,.mw-e{display:none}
   .mw-g{gap:8px}.mw-c{padding:10px}.mw-p{transform:scale(.85)}
@@ -94,7 +85,7 @@
 .pv-t{margin:12px 0 4px}.pv-t .wq-tile b{font-size:var(--fs-2xl)}
 .pv-q{max-width:320px;flex:1;min-width:180px}
 .pv-list{display:grid;overflow:hidden;margin-top:8px}
-.pv-r{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}.pv-r:first-child{border-top:0}.pv-r[hidden]{display:none}
+.pv-r{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}.pv-r:first-child{border-top:0}
 .pv-n{display:grid;gap:1px;flex:1;min-width:0}.pv-n b{font-size:var(--fs-md)}.pv-n>span{font-size:var(--fs-xs);color:var(--muted)}.pv-n .s{font-size:var(--fs-xs)}
 .pv-b{display:flex;gap:4px;flex:none}.pv-b .btn{padding:6px 10px;min-height:0;font-size:var(--fs-sm)}
 .pv-r>.chip{flex:none}

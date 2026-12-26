@@ -11,7 +11,7 @@
 .sr-i .btn svg{width:14px;height:14px}
 .sr-i .chip{font-size:var(--fs-2xs);padding:1px 8px}
 .sr-i .sr-a,.sr-i>details.sr-d{display:inline-block;vertical-align:top;margin:0 0 0 6px}
-.sr-i>details.sr-d[open]{display:block;width:100%;margin:4px 0}
+.sr-i>details.sr-d[open]{display:block;width:100%;}
 .sr-i .sr-f .f{min-height:32px;padding:4px 10px;font-size:var(--fs-sm)}
 .sr-i .sr-h b{font-size:var(--fs-md)}.sr-i .sr-c{gap:4px}
 .sr-i{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:6px!important}

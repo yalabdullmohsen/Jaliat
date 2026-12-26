@@ -22,7 +22,6 @@
 :root .rd-card h4,:root .ob-card h4{font-size:var(--fs-md);line-height:1.5}
 :root .rd-dl{gap:2px var(--space-2);font-size:var(--fs-sm);color:var(--color-text)}
 :root .rd-dl dt{font-weight:500;color:var(--color-text-subtle)}
-.rd-dl [hidden]{display:none}
 :root .pc-rd{background:transparent;padding:0;gap:2px var(--space-4);font-size:var(--fs-sm)}
 :root .rd-act{border-top:0;padding-top:2px;gap:var(--space-2)}
 :root .rd-act .btn,:root .ib-acts .btn{min-height:36px;font-size:var(--fs-sm)}

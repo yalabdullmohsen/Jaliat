@@ -5,8 +5,7 @@
 .prs-c{display:grid;border:1px solid var(--line);background:var(--surface)}
 .prs-c.sent{opacity:.8}
 .prs-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.prs-top>b{flex:1;line-height:1.6}
-.prs-co{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--surface))}
-.prs-co.warn{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--surface))}
+.prs-co{display:flex;align-items:center;flex-wrap:wrap;border-radius:var(--radius-md);}
 .prs-co>small{color:var(--muted)}
 .prs-lb{font-size:var(--fs-xs);color:var(--muted)}
 .prs-ph{font-weight:700;letter-spacing:.5px;color:var(--primary)}

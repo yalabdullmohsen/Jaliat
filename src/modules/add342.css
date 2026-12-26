@@ -10,7 +10,6 @@
 .bk342-in{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:var(--fs-sm)}
 .bk342-out{margin:0;font-size:var(--fs-sm);color:var(--color-text-muted)}
 .bk342-sz{font-size:var(--fs-xs);margin-inline-start:6px}
-.bk342{padding-inline-end:20px}
 .bk342-more{margin-top:16px}
 .bk342-more>summary{cursor:pointer;font-weight:700;padding:10px 4px;color:var(--color-text-muted)}
 .bk342-more[open]>summary{margin-bottom:10px}

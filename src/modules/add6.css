@@ -91,7 +91,6 @@
 .prio{margin-bottom:16px;border:1px solid color-mix(in srgb,var(--primary) 30%,var(--line))}.prio .panel-h .s{color:var(--muted);font-size:var(--fs-xs);margin-inline-start:auto}
 .prio-l{display:grid;padding:10px}
 .prio-i{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
-.prio-i.bad{border-color:var(--bad)}.prio-i.warn{border-color:var(--warn)}.prio-i.gold{border-color:var(--gold)}.prio-i.ok{border-color:var(--ok)}.prio-i.t1{border-color:var(--t1)}
 .pr-n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:var(--fs-xs);}.pr-t .s{color:var(--muted);font-size:var(--fs-xs)}
 .ai-an{display:grid;gap:8px;border:1px solid color-mix(in srgb,var(--pal-blue-57) 40%,var(--line));background:color-mix(in srgb,var(--pal-blue-57) 6%,var(--surface));border-radius:var(--radius-md);padding:12px;margin-bottom:12px;font-size:var(--fs-md)}
 .ai-an .s{color:var(--muted);font-size:var(--fs-xs)}

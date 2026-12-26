@@ -46,7 +46,6 @@ table.tx[data-txh~="1"] :is(td,th):nth-child(1),table.tx[data-txh~="2"] :is(td,t
   table.tx-cards thead{display:none}
   table.tx-cards,table.tx-cards tbody,table.tx-cards tr,table.tx-cards td{display:block;width:100%}
   table.tx-cards tbody tr{border:1px solid var(--color-card-border);border-radius:var(--radius-md);box-shadow:var(--shadow-card);margin:0 0 10px;padding:10px 14px;background:var(--surface);content-visibility:auto;contain-intrinsic-size:auto 200px}
-  table.tx-cards tbody tr:hover>td{background:none}
   table.tx-cards tbody tr:hover,table.tx-cards tbody tr:focus-visible{background:var(--surface-2)}
   table.tx-cards td{border:0!important;padding:3px 0!important;min-width:0!important;max-width:none!important;display:flex;gap:12px;align-items:baseline;text-align:start!important;white-space:normal!important;background:none!important}
   table.tx-cards td[dir=ltr]{flex-direction:row-reverse}
