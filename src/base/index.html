@@ -391,7 +391,7 @@ const isRead = (u, o) => { const m = String(o.method || "GET").toUpperCase(); re
 /* قراءة فشلت (بعد إعادة المحاولة) تُعلن بشريط بدل قائمة فارغة توهم أنه لا بيانات؛ ويختفي الشريط حين تنجح القراءة نفسها */
 /* v713 (أمر يوسف 25/12/2026): القراءات التي تخرج في اللحظة نفسها تُجمع في طلب واحد (read_pack) وتعود كل نتيجة لصاحبها كما كانت.
    ما لا يُعرف شكله يذهب وحده، وإن تعذّر الجمع أُرسل كل طلب مباشرة: لا قراءة تضيع. كتب وثيقة لكبرها تبقى مستقلة. */
-const PACK = { q:[], t:0, off:false, solo:new Set(["watheqa_docs"]), heavy:new Set(["obligations_list", "staff_portal_inbox", "staff_portal_signups", "staff_lesson_cover", "audit", "acts"]) };
+const PACK = { q:[], t:0, due:0, off:false, solo:new Set(["watheqa_docs"]), heavy:new Set(["obligations_list", "staff_portal_inbox", "staff_portal_signups", "staff_lesson_cover", "audit", "acts"]) };
 function packItem(u, o){ if (PACK.off || o.signal) return null; let x; try { x = new URL(u); } catch (_) { return null; }
   const m = /^\/rest\/v1\/(rpc\/)?(\w+)$/.exec(x.pathname), H = new Headers(o.headers || {}), meth = String(o.method || "GET").toUpperCase(); if (!m || /pgrst\.object|csv/.test(H.get("accept") || "")) return null;
   const pref = H.get("prefer") || "", key = [H.get("authorization"), H.get("x-dept"), H.get("accept-profile")].join("|");
@@ -406,14 +406,23 @@ function packItem(u, o){ if (PACK.off || o.signal) return null; let x; try { x =
   return { key, name:m[2], j }; }
 const PACK_RPC = new Set(["my_authority", "comms_retired", "perm_admin_cap", "portal_live_comms", "obligations_list", "sla_list", "trk_list", "wq_dir_review", "staff_portal_accounts", "staff_portal_signups", "staff_profile_requests", "staff_portal_inbox", "staff_portal_followup", "rec_open_list",
   "mosque_geo_list", "my_perms", "staff_lesson_cover", "profile_names", "permit_assets_get", "radar_stats", "rec_del_list", "coord_suggest", "coord_move_list", "sermon_window_now", "wqx_available", "injaz_approval_policy", "reward_can_amount", "reward_can_approve"]);
+/* v731 (قياس 26/12/2026): الفتح يُخرج نحو 35 طلبًا في لحظة واحدة، وعلى خادم صغير يخنق بعضها بعضًا (من 16 إلى 25 ثانية بدل ثانيتين). فلا يعمل أكثر من 3 قراءات معًا:
+   العاجل أولًا، ثم ما تجمّع في حزم، ثم الثقيل الذي لا ينتظره أحد. والكتابة لا تنتظر أبدًا. ومكان المعلّق يُحرَّر بعد 12 ثانية فلا يتوقف الصف */
+const GATE = { n:0, max:3, hi:[], lo:[] }, GATE_LOW = /\/rest\/v1\/(rpc\/(radar_sync|sla_log_list|act_exec|sermon_amounts|permit_assets_get|radar_stats)|watheqa_docs|audit|page_views)(\?|$)/;
+const gateTake = () => { GATE.n++; let held = true, t = 0; const leaveGate = () => { if (!held) return; held = false; clearTimeout(t); GATE.n--; gatePump(); }; t = setTimeout(leaveGate, 12000); return leaveGate; };
+const gated = (fn, low) => new Promise((ok, no) => { (low ? GATE.lo : GATE.hi).push(() => { const leaveGate = gateTake(); Promise.resolve().then(fn).then(ok, no).finally(leaveGate); }); gatePump(); });
+function gatePump(){ while (GATE.n < GATE.max) { const next = GATE.hi.shift() || packTake() || (!PACK.t && GATE.n < GATE.max - 1 ? GATE.lo.shift() : null);   /* الثقيل لا يسبق حزمة تتجمع، ويترك مكانًا للعاجل */ if (!next) return; next(); } }
 const packAdd = (it, url, o) => new Promise((ok, no) => { PACK.q.push({ ...it, url, o, ok, no }); PACK.t ||= setTimeout(packFlush, performance.now() < 12000 ? 30 : 8); });
-function packFlush(){ PACK.t = 0; const G = new Map(); for (const x of PACK.q.splice(0)) { if (!G.has(x.key)) G.set(x.key, []); G.get(x.key).push(x); }
-  for (const L of G.values()) { const hv = L.filter(x => PACK.heavy.has(x.name)), n = Math.max(1, Math.ceil(L.length / 14), Math.min(hv.length, 4)), B = Array.from({ length:n }, () => []);
-    [...hv, ...L.filter(x => !PACK.heavy.has(x.name))].forEach((x, i) => B[i % n].push(x)); for (const b of B) void packSend(b); } }
-async function packSend(b){ const solo = () => b.forEach(x => (b.length < 2 ? plainFetch(x.url, x.o) : inLane(() => plainFetch(x.url, x.o, fn => fn()))).then(x.ok, x.no)); if (b.length < 2) return solo();
+function packFlush(){ PACK.t = 0; PACK.due = PACK.q.length; gatePump(); }
+/* حزمة واحدة لكل مكان يفرغ: 14 قراءة من صاحب واحد، فيها ثقيلتان على الأكثر. وما وصل أثناء الانتظار ينضم إليها */
+function packTake(){ if (!PACK.due || !PACK.q.length) return null; const key = PACK.q[0].key, b = []; let hv = 0; PACK.q = PACK.q.filter(x => { const h = PACK.heavy.has(x.name); if (x.key !== key || b.length >= 14 || (h && hv >= 2)) return true; if (h) hv++; b.push(x); return false; });
+  PACK.due = PACK.q.length; return () => { void packSend(b, gateTake()); }; }
+async function packSend(b, done){ const solo = () => { done(); b.forEach(x => (b.length < 2 ? plainFetch(x.url, x.o) : inLane(() => plainFetch(x.url, x.o, fn => fn()))).then(x.ok, x.no)); }; if (b.length < 2) return solo();
   let R = null; try { const H = new Headers(b[0].o.headers || {}); for (const k of ["prefer", "range", "accept-profile"]) H.delete(k); H.set("content-type", "application/json"); H.set("content-profile", "public");
-    const r = await calm(() => fetch(SB_URL + "/rest/v1/rpc/read_pack", { method:"POST", headers:H, body:JSON.stringify({ p:b.map(x => x.j) }) })); if (r.status === 404) PACK.off = true; if (r.ok) R = await r.json(); } catch (_) { /* يُرسل كل طلب وحده */ }
-  if (!Array.isArray(R) || R.length !== b.length) return solo();
+    let once = true; const packPost = () => fetch(SB_URL + "/rest/v1/rpc/read_pack", { method:"POST", headers:H, body:JSON.stringify({ p:b.map(x => x.j) }) });
+    /* المكان للمحاولة الواحدة لا للانتظار بين المحاولات، وإلا انتظرت الحزم والقراءات المعادة بعضها بعضًا */
+    const r = await calm(() => { if (!once) return gated(packPost); once = false; return packPost().finally(done); }); if (r.status === 404) PACK.off = true; if (r.ok) R = await r.json(); } catch (_) { /* يُرسل كل طلب وحده */ }
+  if (!Array.isArray(R) || R.length !== b.length) return solo(); done();
   b.forEach((x, i) => { const z = R[i], hd = { "content-type":"application/json; charset=utf-8" }; if (z.e) return x.ok(new Response(JSON.stringify(z.e), { status:z.e.code === "42501" ? 403 : 400, headers:hd }));
     if (!x.j.rpc) { const k = z.d.length, f = x.j.off || 0; hd["content-range"] = (k ? f + "-" + (f + k - 1) : "*") + "/" + (z.n ?? "*"); }
     x.ok(new Response(JSON.stringify(z.d ?? null), { status:200, headers:hd })); }); }
@@ -426,7 +435,7 @@ const readFetch = (url, o) => { const u = String(url?.url || url), go1 = () => {
 /* v726 (جوال يوسف 26/12/2026): الخادم يتأخر أول ثوانٍ بعد خمول فتنتهي مهلة قراءات عدة معًا. القراءة تُعاد وحدها مرتين، وواحدة بعد واحدة، فلا يُخنق الخادم ولا تظهر رسالة عن عطل عابر */
 const LANE = { p:Promise.resolve() }, inLane = fn => { const p = LANE.p.then(fn, fn); LANE.p = p.catch(() => {}); return p; };
 const calm = async (send1, o, lane = inLane) => { let r = await send1(); for (const ms of [1500, 4000]) { if (!(r?.status >= 500) || o?.signal?.aborted) break; await new Promise(ok => setTimeout(ok, ms)); r = await lane(send1); } return r; };
-const plainFetch = async (url, o, lane) => { const u = String(url?.url || url), rd = isRead(u, o), netGo = () => fetch(url, o); let r;
+const plainFetch = async (url, o, lane) => { const u = String(url?.url || url), rd = isRead(u, o), low = GATE_LOW.test(u) && (rd || /\/(rpc\/\w+|page_views)(\?|$)/.test(u) || String(o.method || "GET").toUpperCase() === "GET"), netGo = () => rd || low ? gated(() => fetch(url, o), low) : fetch(url, o); let r;
   try { r = await (rd ? calm(netGo, o, lane) : netGo()).catch(e => { if (e?.name === "AbortError" || o.signal?.aborted || !rd) throw e; return new Promise(ok => setTimeout(ok, 800)).then(() => fetch(url, o)); }); }
   catch (e) { if (rd && e?.name !== "AbortError" && !o.signal?.aborted) netMark(u, true); throw e; }
   if (rd) netMark(u, r?.status >= 500); return r; };

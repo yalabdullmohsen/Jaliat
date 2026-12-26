@@ -188,4 +188,6 @@ renew_decide
 swap_tell_coord
 reward_sheet_review
 rec_audio_list
+rec_audio_gone
+rec_audio_back
 rec_audio_saved
