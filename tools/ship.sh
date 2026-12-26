@@ -1,5 +1,5 @@
 #!/bin/bash
-# ship.sh "رسالة التغيير للموظفين" ["رسالة commit"] : المسار الواحد من تعديل جاهز إلى نسخة منشورة، ويطبع زمن كل مرحلة ويسجله في docs/SPEED.tsv مع النسخة التالية.
+# ship.sh "رسالة التغيير للموظفين" ["رسالة commit"] : المسار الواحد من تعديل جاهز إلى نسخة منشورة، ويطبع زمن كل مرحلة ويسجله في docs/SPEED.md مع النسخة التالية.
 #   تصنيف ← بناء واختبارات الوحدة ← حفظ ← بوابة النشر الإلزامية (وفيها اختبارات المتصفح المرتبطة بالتعديل) . CHECK=1 يتوقف قبل الحفظ.
 set -uo pipefail; cd "$(dirname "$0")/.." || exit 1; [ -n "${1:-}" ] || { sed -n 2,3p "$0"; exit 2; }
 exec 9>/tmp/ship.lock; flock -n 9 || { echo "نشر آخر يعمل الآن"; exit 1; }
@@ -12,4 +12,4 @@ NEXT_MSG="$1" timeout 580 bash tools/rel.sh "$v" "$i" > /tmp/rel.log 2>&1 || { e
 lap "البناء والوحدة" t1; [ -n "${CHECK:-}" ] && { echo "جاهزة v$v (لم تُحفظ)"; exit 0; }
 git add -A && git commit -qm "v$v: ${2:-$1}" || { echo "توقف: الحفظ"; exit 1; }
 timeout 1500 bash tools/publish.sh | tee /tmp/publish.log | tail -1; [ "${PIPESTATUS[0]}" = 0 ] || exit 1
-lap "البوابة" t2; printf '%s\tv%s\t%s\t%s\t%s\n' "$(TZ=Asia/Kuwait date +%F)" "$v" "$lv" "$t1" "$t2" >> docs/SPEED.tsv; git fetch -q origin main; echo "المجموع $((t1+t2))ث"
+lap "البوابة" t2; printf '| %s | v%s | %s | %s | %s |\n' "$(TZ=Asia/Kuwait date +%F)" "$v" "$lv" "$t1" "$t2" >> docs/SPEED.md; git fetch -q origin main; echo "المجموع $((t1+t2))ث"

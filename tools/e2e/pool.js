@@ -6,7 +6,7 @@
 const { spawn } = require("node:child_process"), fs = require("node:fs"), os = require("node:os"), path = require("node:path");
 const OUT = process.env.OUT || "/tmp/e2e", LIM = +process.env.LIMIT || 420, N = +process.env.PROCS || Math.max(1, os.cpus().length - (os.cpus().length > 2 ? 1 : 0)); fs.mkdirSync(OUT, { recursive:true });
 /* مقارنات تحتاج بناءً قديمًا، وقائمة أجهزة ليست اختبارًا */
-const SKIP = new Set(["same-views", "same-style", "same-layout"]), SPLIT = { "boot-hang":["PART=0", "PART=1234", "PART=58", "PART=79", "PART=6"], fit:[320, 360, 375, 393, 430, 768, 844, 1024].map(w => "WS=" + w), functional:["ROLES=u1;SKIP_EXTRA=1;HALF=1", "ROLES=u1;SKIP_EXTRA=1;HALF=2", "ROLES=u5;SKIP_EXTRA=1", "ROLES=u6;SKIP_EXTRA=1", "ROLES=u7;SKIP_EXTRA=1", "ROLES=-"] };
+const SKIP = new Set(["same-views", "same-style", "same-layout"]), SPLIT = { "boot-hang":["PART=0", "PART=1234", "PART=58", "PART=79", "PART=6"], fit:[320, 360, 375, 393, 430, 768, 844, 1024].map(w => "WS=" + w), functional:["ROLES=u1;SKIP_EXTRA=1;HALF=1", "ROLES=u1;SKIP_EXTRA=1;HALF=2", ...["u5", "u6", "u7"].flatMap(u => [1, 2].map(h => `ROLES=${u};SKIP_EXTRA=1;HALF=${h}`)), "ROLES=-"] };
 const all = () => fs.readdirSync(__dirname).filter(f => f.endsWith(".e2e.js")).map(f => f.slice(0, -7)).filter(t => !SKIP.has(t)).sort();
 const expand = L => L.flatMap(t => t.includes("@") || !SPLIT[t] ? [t] : SPLIT[t].map(v => t + "@" + v));
 let TIME = {}; try { TIME = JSON.parse(fs.readFileSync(path.join(__dirname, "times.json"), "utf8")); } catch (_) { /* أول تشغيل */ }
@@ -15,7 +15,9 @@ const killAll = p => { try { process.kill(-p, "SIGKILL"); } catch (_) { /* ان�
 const sec = t => TIME[t] || 30;
 /* التوزيع: الأطول أولًا على أقل حصة حملًا، فتنتهي الحصص معًا وتبقى القائمة كاملة بلا تكرار */
 const shard = (L, i, n) => { const S = Array.from({ length:n }, () => ({ s:0, L:[] })); for (const t of [...L].sort((a, b) => sec(b) - sec(a) || a.localeCompare(b))) { const m = S.reduce((x, y) => y.s < x.s ? y : x); m.L.push(t); m.s += sec(t); } return S[i - 1].L; };
-module.exports = { all, expand, shard, SKIP, CORE };
+/* عدد الخوادم من مجموع الأزمنة المقيسة لا من عدد الاختبارات: نحو دقيقة ونصف لكل خادم، و12 على الأكثر */
+const servers = L => Math.min(12, L.length, Math.ceil(L.reduce((n, t) => n + sec(t), 0) / 180));
+module.exports = { all, expand, shard, servers, SKIP, CORE };
 const run = t => new Promise(done => { const [name, v = ""] = t.split("@"), env = { ...process.env }; for (const k of ["SHARD", "PROCS", "LIMIT", "OUT"]) delete env[k]; for (const p of v.split(";").filter(Boolean)) { const i = p.indexOf("="); env[p.slice(0, i)] = p.slice(i + 1); }
   const log = path.join(OUT, t.replace(/[^\w.-]+/g, "_") + ".log"), fd = fs.openSync(log, "w"), at = Date.now(), args = [path.join(__dirname, name + ".e2e.js")]; if (name === "functional") args.push(path.join(OUT, "func-" + v.replace(/\W+/g, "_")));
   const c = spawn(process.execPath, args, { env, stdio:["ignore", fd, fd], detached:true }), kill = setTimeout(() => { killAll(c.pid); fs.appendFileSync(log, `\nتجاوز المهلة ${LIM} ث`); }, LIM * 1000);
