@@ -63,7 +63,7 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-pv
 /* v726: بحث واحد لكل تبويبات البوابة: نص الصف بلا أزراره، ويبقى بعد التحديث، ويختفي في قائمة قصيرة */
 const pvText = r => { const c = r.cloneNode(true); c.querySelectorAll("button,select,input").forEach(x => x.remove()); return c.textContent; };
 function pvFind(){ const q = $("#pv-q"); if (!q) return; const v = S.f.pvq || "", L = [...document.querySelectorAll("#view .pv-list>.pv-r,#view .sg-list>:not(.empty),#view .pv-bar~* tbody>tr:not(.tx-empty)")]; q.hidden = !v && L.length < 6;
-  let n = 0; L.forEach(r => { r.hidden = !!v && !qhas(pvText(r), v); if (!r.hidden) n++; }); $("#pv-0")?.remove(); if (v && !n) q.closest(".pv-bar").insertAdjacentHTML("afterend", `<div class="panel empty" id="pv-0">لا نتيجة لهذا البحث في هذا التبويب.</div>`); }
+  let n = 0; L.forEach(r => { r.hidden = !!v && !qhas(pvText(r), v); if (!r.hidden) n++; }); $("#pv-0")?.remove(); if (v) q.closest(".pv-bar").insertAdjacentHTML("afterend", n ? `<p class="s" id="pv-0" role="status">${esc(arCount(n, "نتيجة"))}</p>` : `<div class="panel empty" id="pv-0" role="status">لا نتيجة لهذا البحث في هذا التبويب.</div>`); }
 document.addEventListener("input", ev => { if (ev.target.id !== "pv-q") return; S.f.pvq = ev.target.value; pvFind(); });
 hookOn("afterRender:chain", v => { if (v === "portal") pvFind(); }, "add42:find");
 
