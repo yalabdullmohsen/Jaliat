@@ -59,7 +59,7 @@ async function ksTell(t){ if (t.disabled) return; const [fri, id] = t.dataset.ks
   const { data, error } = await sb.rpc("swap_tell_coord", { p_req:r.data.id, p_kh:id, p_fri:fri }); if (error) { t.disabled = false; return writeFail(error); }
   if (!data?.ok) { t.disabled = false; return toast("لم يفعّل المنسق إشعارات البوابة. أرسل له رسالة واتساب."); }
   const sw = KS.swaps.get(fri + "|" + id); if (sw) sw.note += "، أُبلغ المنسق"; t.textContent = "أُبلغ المنسق"; toast("أُرسل الإشعار إلى المنسق"); }
-document.addEventListener("click", ev => { const t = ev.target.closest("[data-kstell],[data-ksopen],[data-ksr],[data-ksc],[data-ksgo],[data-ksnone],[data-ksback],[data-kswa],[data-ksrdel],[data-ksradd]"); if (!t) return; const D = t.dataset;
+document.addEventListener("click", ev => { const t = ev.target.closest("[data-kstell],[data-ksopen],[data-ksr],[data-ksc],[data-ksgo],[data-ksnone],[data-ksback],[data-kswa]"); if (!t) return; const D = t.dataset;
   if (D.kstell !== undefined) return ksTell(t);
   if (D.ksopen) { const [fri, id] = D.ksopen.split("|"); return ksForm(fri, id); }
   if (D.ksr) { document.querySelectorAll(".ks-r button").forEach(b => b.classList.toggle("on", b === t)); return; }
@@ -67,7 +67,7 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-ks
   if (D.ksgo !== undefined) { const n = $("#ks-n")?.value.trim(); if (!n) { $("#ks-n")?.focus(); return toast("اكتب اسم البديل أو اختر من المقترحين"); } return ksSave(n, $("#ks-p")?.value.trim()); }
   if (D.ksnone !== undefined) return ksSave("", ""); if (D.ksback !== undefined) return void ksBack();
   if (D.kswa) { const m = S.form?.msgs?.[D.kswa]; if (m?.[0]) waOpen(m[0], m[1]); return; }
-  if (D.ksrdel) return ksResDel(D.ksrdel); if (D.ksradd !== undefined) return ksResAdd(); });
+  });
 /* زر «استبدال الخطيب» في كل صف من جدول الجمعة */
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender101) */
 hookOn("afterRender:chain", function(v){ if (v !== "fsched" && v !== "khatibs") return; if (!KS.loaded) { ksLoad().then(() => { if (["fsched", "khatibs"].includes(S.view)) render(); }); return; }
@@ -77,14 +77,6 @@ hookOn("afterRender:chain", function(v){ if (v !== "fsched" && v !== "khatibs") 
     a.insertAdjacentHTML("afterbegin", `<button type="button" class="btn btn-ghost ks-b" data-ksopen="${esc(tr.dataset.fri)}|${esc(tr.dataset.khid)}">استبدال الخطيب</button>${ksUntold(sw) ? `<button type="button" class="btn btn-ghost" data-kstell data-kskey="${esc(tr.dataset.fri)}|${esc(tr.dataset.khid)}">إبلاغ المنسق بالتغيير</button>` : ""}${sw ? `<span class="chip gold" title="${esc(sw.orig_name)}">${esc(sw.reason)}</span>` : ""}`); }); }, "add101:ar1");
 
 /* قائمة خطباء الاحتياط لكل جالية في تبويب «الخطباء» */
-hookOn("vKhatibs", h => { if (!KS.loaded || !KS.ok) return h; const by = {}; KS.reserve.forEach(r => (by[r.comm] = by[r.comm] || []).push(r));
-  return h + `<div class="panel ks-res"><div class="panel-h"><h3>خطباء الاحتياط لكل لغة</h3><span class="s">يُقترحون أولًا عند استبدال خطيب من الجالية نفسها</span></div>
-    ${S.canWrite ? `<div class="g3 ks-add"><select class="f" id="ksr-c">${opts(commNames, "", "الجالية")}</select><input class="f" id="ksr-n" placeholder="اسم الخطيب"><input class="f" id="ksr-p" placeholder="هاتفه" dir="ltr"><button type="button" class="btn btn-primary" data-ksradd>إضافة</button></div>` : ""}
-    <div class="pv-list">${Object.keys(by).sort((a, b) => a.localeCompare(b, "ar")).map(c => `<div class="pv-r"><div class="pv-n"><b>${esc(c)}</b><span>${by[c].map(r => `${esc(r.name)}${r.phone ? ` · <bdi dir="ltr">${esc(r.phone)}</bdi>` : ""}${S.canWrite ? ` <button type="button" class="btn btn-ghost ks-x" data-ksrdel="${esc(r.id)}" title="حذف من الاحتياط">✕</button>` : ""}`).join("، ")}</span></div></div>`).join("") || `<div class="empty">لا احتياط بعد. أضف لكل جالية خطيبًا أو أكثر.</div>`}</div></div>`; }, "add101:vKhatibs");
-async function ksResAdd(){ const comm = $("#ksr-c")?.value, name = $("#ksr-n")?.value.trim(), phone = $("#ksr-p")?.value.trim() || "";
-  if (!comm || !name) return toast(!comm ? "اختر الجالية" : "اكتب اسم الخطيب");
-  const { data, error } = await sb.from("khatib_reserve").insert({ comm, name, phone }).select().single(); if (error) return writeFail(error); KS.reserve.push(data); render(); toast("أُضيف إلى الاحتياط"); }
-async function ksResDel(id){ const { error } = await dbHit(sb.from("khatib_reserve").delete().eq("id", id)); if (error) return writeFail(error); KS.reserve = KS.reserve.filter(r => r.id !== id); render(); toast("حُذف من الاحتياط"); }
 
 /* تنبيه عاجل: جمعة قادمة (خلال 7 أيام) فيها مسجد بلا خطيب بعد اعتذار */
 hookOn("priorities", P0 => { const P = P0; if (!S.canWrite) return P; const next = fsFris()[0]; if (!next || diffDays(TODAY, next) > 7) return P;

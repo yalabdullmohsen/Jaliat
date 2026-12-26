@@ -97,7 +97,6 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px}
 @media (max-width:1100px){.home-grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:700px){.home .home-col:first-child .li{grid-template-columns:auto minmax(0,1fr)}.home .home-col:first-child .li > .chip:last-child{display:none}}
 /* wide desktop */
-@media (min-width:1280px){.kpis.k6{}}
 @media (min-width:1500px){
 
   .shell{grid-template-columns:272px 1fr}

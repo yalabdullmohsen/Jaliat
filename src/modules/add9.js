@@ -249,7 +249,10 @@ function srProposalPanel(FR, L){
   return `<details class="panel sr-proposals"><summary class="panel-h"><b>مقترحات الخطباء ومكان الإلقاء</b><span class="chip">${esc(String(list.length))}</span></summary><div class="sr-h"><span class="s">المقترحات لا تملأ خانة المكافأة. تُحتسب الخطبة فقط بعد أن يسجّل الموظف من ألقاها.</span>${SR_REC.loading ? '<span class="s">جارٍ تحميل بيانات التسجيلات…</span>' : SR_REC.err ? '<span class="s">لم يكتمل تحميل التسجيلات. أعد تحميل الصفحة للمراجعة.</span>' : ""}</div>${list.length ? `<div class="table-wrap"><table class="stbl"><thead><tr><th>الجمعة</th><th>المسجد</th><th>الخطيب المقترح</th><th>حالة الإلقاء</th></tr></thead><tbody>${list.map(x => `<tr><td>${esc(fmt(x.fri))}</td><td>${esc(x.mosque || "—")}</td><td>${esc(x.text || "—")}</td><td>${esc(x.status)}${S.canWrite && x.key && x.fri <= TODAY ? ` <button type="button" class="btn btn-ghost" data-src="${esc(x.key)}">مراجعة الإلقاء</button>` : ""}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">لا مقترحات في هذا العرض</div>`}</details>`;
 }
 function vRewardsAll(){ return hookPipe("vRewards", vRewards0); }
+const SR_TABS = [["review", "مراجعة الشهر"], ["grid", "تسجيل الخطب"], ["sheet", "كشف المكافآت"], ["hist", "كشوف البنوك المعتمدة"], ["iban", "سجل الآيبان"]];
+const srSeg = () => `<div class="seg" style="flex:none">${SR_TABS.map(([k, t]) => `<button type="button" data-srtab="${k}" aria-pressed="${SR.tab === k}">${t}</button>`).join("")}</div>`;
 function vRewards0(){
+  if (SR.tab === "hist" || SR.tab === "iban") { if (!SR.loaded) srLoad().then(() => { srLive(); if (S.view === "rewards") render(); }); return `<div class="toolbar sr-bar">${srSeg()}</div>` + (SR.tab === "hist" ? vRewardHist() : vIbanReg()); }
   if (!SR.loaded) { srLoad().then(() => { srLive(); if (S.view === "rewards") render(); }); return `<div class="loading">جارٍ تحميل سجل الخطب…</div>`; }
   if (!SR.ok) return `<div class="check warn"><b>لم يكتمل تحميل سجل الخطب</b><span>لا يُعرض كشف ولا إجمالي من بيانات ناقصة.</span><button type="button" class="btn" data-srretry>إعادة التحميل</button></div>`;
   const [y, m] = srMonth(); const FR = fridays(y, m); const L = srFilter(khList());
@@ -258,17 +261,17 @@ function vRewards0(){
   const proposals = srProposalPanel(FR, SR.tab === "sheet" ? khList() : L);
   const sheet = srSheet(); const sum = sheet.reduce((s, p) => s + p.sum, 0), cnt = sheet.reduce((s, p) => s + p.n, 0);
   const head = `<div class="toolbar sr-bar">
-    <div class="seg" style="flex:none"><button type="button" data-srtab="grid" aria-pressed="${SR.tab === "grid"}">تسجيل الخطب</button><button type="button" data-srtab="sheet" aria-pressed="${SR.tab === "sheet"}">كشف المكافآت</button></div>
+    ${srSeg()}
     <button class="btn btn-ghost" data-srm="1">‹ السابق</button><h3 class="sr-month">${MONTHS[m]} ${y}</h3><button class="btn btn-ghost" data-srm="-1">التالي ›</button><button class="btn btn-ghost" data-srm="0">الشهر الحالي</button>
-    <span class="sr-rate">قيمة الخطبة: <b class="num">${SR.amtHidden ? "محجوبة" : kd(SR_KWD) + " د.ك"}</b></span></div>`;
+    ${SR.tab === "review" ? "" : `<span class="sr-rate">قيمة الخطبة: <b class="num">${SR.amtHidden ? "محجوبة" : kd(SR_KWD) + " د.ك"}</b></span>`}</div>`;
   const kpis = `<div class="kpis">${[["خطب الشهر", arCount(FR.length, "جمعة")], ["المسجّل", `${done} / ${total}`], ["خطب مستحقة", cnt], ["إجمالي المكافآت", SR.amtHidden ? "محجوب" : kd(sum) + " د.ك"]].map(([a, b], i) => `<div class="kpi"${i === 3 ? ' style="--k:var(--gold)"' : ""}><span>${a}</span><b class="num" style="font-size:26px">${b}</b></div>`).join("")}</div>`;
   const before = FR.at(-1) < SERM_SINCE;   /* قبل بدء العمل بالنظام: للاطلاع، ولا يُطلب من الموظف شيء */
   const warn = (before ? `<div class="check"><b>التسجيل والمكافآت بالنظام من ${fmt(SERM_SINCE)}</b><span>هذا الشهر للاطلاع فقط، ولا يُطلب تسجيل خطبه.</span></div>` : "")
     + srIssues(y, m).map(x => `<div class="check warn"><b>${esc(x.t)}</b><span>${esc(x.d)}</span></div>`).join("");
-  if (SR.tab === "review") return head;   /* add452 يرسم المراجعة */
+  if (SR.tab === "review") return head + vReview();
   if (SR.tab === "sheet") { const miss = before ? [] : srMissing(sheet);
     return head + kpis + warn + proposals + srSheetHTML(sheet, y, m, sum, cnt) + (miss.length ? `<div class="panel sr-miss"><div class="sr-h"><b>لم يسلّموا تقرير الشهر (${miss.length})</b><span class="s">خطباء مسجّلون ليس لهم أي خطبة في هذا الشهر</span></div><div class="table-wrap"><table class="stbl"><thead><tr><th>م</th><th>الخطيب</th><th>المسجد</th><th>الهاتف</th></tr></thead><tbody>${miss.map((k, i) => `<tr><td class="n">${i + 1}</td><td class="nm">${esc(k.pri || "—")}</td><td class="s2">${esc(k.mosque || "")}</td><td class="num">${esc(k.pph || "")}</td></tr>`).join("")}</tbody></table></div></div>` : ""); }
-  return head + kpis + warn + proposals + `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input id="srq" class="f" placeholder="ابحث بالمسجد أو الخطيب…" value="${esc(SR.q)}"></div>
+  return head + khProofBar() + kpis + warn + proposals + `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input id="srq" class="f" placeholder="ابحث بالمسجد أو الخطيب…" value="${esc(SR.q)}"></div>
     <select class="f" id="srgov">${opts(GOVS, SR.gov, "كل المحافظات")}</select>
     ${S.canWrite ? `${srAutoRows().length ? `<button class="btn btn-ghost" data-srunauto>${icon("i-ban")} إلغاء التعبئة التلقائية (${srAutoRows().length})</button>` : ""}` : ""}
     <span class="legend">${Object.entries(WHO).map(([k, [l, c]]) => `<span><i class="dot" style="background:var(--${c === "t1" ? "t1" : c})"></i>${l}</span>`).join("")}</span></div>

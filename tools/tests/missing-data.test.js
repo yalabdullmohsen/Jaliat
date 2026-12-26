@@ -23,6 +23,6 @@ test("كل مداخل «البيانات الناقصة» تعدّ بـ fixRows 
   assert.match(m("add29.js"), /const fixCount = \(\) => fixRows\(\)\.length/);
   assert.match(fx, /c\.pending/, "الجاليات المشتركة القديمة لا تُعدّ جاليات بلا منسق");
   assert.match(fx, /e\.st !== "منتهٍ"/, "الأنشطة المنتهية لا تُعدّ");
-  assert.ok(fs.readFileSync(path.join(SRC, "build.py"), "utf8").includes('"add191.js"'));
+  assert.ok(fs.readFileSync(path.join(SRC, "build.py"), "utf8").includes("add191"));
   assert.ok(["app.js", "app-more.js"].map(f => fs.readFileSync(path.join(__dirname, "../..", f), "utf8")).join("").includes("البيانات الناقصة"), "app.js مبني من المصدر");
 });

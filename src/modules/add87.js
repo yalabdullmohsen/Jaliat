@@ -37,8 +37,7 @@ function myWorkCard(){ const W = myWork(); if (!W) return "";
     <div class="mw-g">${col("now", "المطلوب منك الآن", "متأخر، أو اليوم، أو جديد", W.now, "لا يوجد شيء عاجل ✓")}${col("rest", "المتبقي", "مهام مفتوحة مواعيدها لاحقًا", W.rest, "لا توجد مهام متبقية")}${col("done", "أنجزته هذا الشهر", "مهام أنجزتها وتصاريح أصدرتها", W.done, "لم تُنجز شيئًا هذا الشهر بعد")}</div>${perm}</section>`; }
 
 /* 4-د) حلقة الإنجاز في البطاقة العلوية: بلا مهام ولا معلّقات لا تعرض 100%، والمعلّقات تُحسب */
-if (typeof heroCard === "function") {   hookOn("heroCard", h => { const W = myWork(); if (!W || W.doneN + W.openN) return h;
-    return h.replace(/stroke-dashoffset="\d+"/, 'stroke-dashoffset="314"').replace(/<b class="num">\d+%<\/b><span>إنجاز الشهر<\/span>/, '<b class="num">—</b><span>لا مهام هذا الشهر</span>'); }, "add87:heroCard"); }
+if (typeof heroCard === "function") {   }
 
 /* تُعرض التصاريح فور تحميلها إن كانت الصفحة الرئيسية مفتوحة */
 
@@ -78,6 +77,3 @@ function actRow(e){
   return (i < 0 || j < 0 ? h : h.slice(0, j) + `<span class="av-l">${avBadge(e)}</span>` + h.slice(j)).replace('<button class="li"', '<button class="li av-past"'); }
 
 /* 4-أ،ب،ج) «الأيام السبعة القادمة»: العنوان سطر واحد، والبطاقات كاملة، والتاريخ والعدد مفهومان */
-hookOn("vHome", h => h.replace(/<span class="h"><b>([^<]+)<\/b><span class="num">(\d+)\/(\d+)<\/span><\/span>\s*<span class="c num">(\d+)<\/span>/g,
-  (m, day, d, mo, n) => `<span class="h"><b>${day}</b><span class="wd-d">${d} ${["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"][+mo - 1]}</span></span><span class="c num">${n}</span><span class="wd-u">${arNoun(+n, "نشاط")}</span>`)
-  .replace('<h3>الأيام السبعة القادمة</h3><span class="legend">', '<h3 class="wk-h">الأيام السبعة القادمة</h3><span class="legend wk-lg">'), "add87:vHome");

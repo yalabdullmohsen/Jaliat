@@ -53,12 +53,6 @@ async function rvGo(btn){
   RV.left = new Map(data.left.map(x => [x.fri + "|" + x.kh_id, x.why])); for (const r of rows) if (!RV.left.has(rvKey(r))) { RV.sel.delete(rvKey(r)); RV.who.delete(rvKey(r)); }
   toast(rvSaid(data));
   return rvReload(); }
-hookOn("vRewards", h => {
-  h = h.replace('<div class="seg" style="flex:none">', `<div class="seg" style="flex:none"><button type="button" data-srtab="review" aria-pressed="${SR.tab === "review"}">مراجعة الشهر</button>`);
-  if (SR.tab === "sheet") { const N = [...SR.rows.values()].filter(r => r.fri.startsWith(rvMonth()) && (r.src === "held" || /^استثناء معتمد:/.test(r.note || "")));
-    return N.length ? h.replace('<div class="panel sr-sheet"', `<details class="panel"><summary class="panel-h"><b>خطب بلا تسجيل: المعلّق لا يُحتسب</b><span class="chip">${N.length}</span></summary><div class="list">${N.map(r => `<div class="li"><span class="t">${esc(r.name)}</span><span class="s">${esc((r.src === "held" ? "معلّقة · " : "محتسبة · ") + fmt(r.fri) + " · " + r.note)}</span></div>`).join("")}</div></details>$&`) : h; }
-  if (SR.tab !== "review") return h;
-  const bar = (h.match(/<div class="toolbar sr-bar">[\s\S]*?<span class="sr-rate">/) || [""])[0].replace(/<span class="sr-rate">$/, "") + "</div>"; return bar + vReview(); }, "add452:vRewards");
 document.addEventListener("click", ev => { const t = ev.target.closest?.("[data-rvf],[data-rvload],[data-rvgo],[data-srwhy],[data-rvhold]"); if (!t) return; const d = t.dataset;
   if (d.rvf) { RV.f = d.rvf; return render(); } if (d.rvload !== undefined) { RV.m = ""; return render(); } if (d.rvgo !== undefined) return void rvGo(t);
   if (d.rvhold) return void rvHold(d.rvhold, !!d.ok);
@@ -81,3 +75,6 @@ hookOn("ibDecisions", L => { if (!RCD.head) return L; const n = [...SR.rows.valu
 function srAskWhy(key, who, other){
   openDrawer("خطبة بلا تسجيل", `<div class="check warn"><b>لا تسجيل صوتي يثبت هذه الخطبة</b><span>التسجيل شرط للمكافأة. تُحفظ معلّقة بسببها ولا تُحتسب ما لم يقرر رئيس القسم.</span></div><label>السبب<input class="f" id="sr-why" maxlength="200"></label>`,
     `<button class="btn btn-primary" data-srwhy="${esc(JSON.stringify([key, who, other || null]))}">حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>`); }
+/* المعلّق والمستثنى من شرط التسجيل، فوق كشف الشهر (srSheetHTML) */
+function srHeldBox(){ const N = [...SR.rows.values()].filter(r => r.fri.startsWith(rvMonth()) && (r.src === "held" || /^استثناء معتمد:/.test(r.note || ""))); if (!N.length) return "";
+  return `<details class="panel"><summary class="panel-h"><b>خطب بلا تسجيل: المعلّق لا يُحتسب</b><span class="chip">${N.length}</span></summary><div class="list">${N.map(r => `<div class="li"><span class="t">${esc(r.name)}</span><span class="s">${esc((r.src === "held" ? "معلّقة · " : "محتسبة · ") + fmt(r.fri) + " · " + r.note)}</span></div>`).join("")}</div></details>`; }

@@ -26,25 +26,7 @@ reqFormHook(async function(id){ const r = S.reqs.find(x => x.id === id); if (!r 
   const html = lkPanel("مرتبط بهذا الطلب", [...uniq([...LK.wqDoc(d.doc), ...LK.wqText(d.coord)]).slice(0, 5).map(wqRow), ...LK.tasks(`#req:${id}`).map(tkRow)]);
   if (html) $("#drawer .rq-tools")?.insertAdjacentHTML("beforebegin", html); });
 /* community page: its whole picture in one place */
-hookOn("vComm", h => { const c = S.comm; const acts = S.E.filter(e => e.comm === c);
-  const perms = uniq(acts.flatMap(LK.permAct)).filter(p => pStatus(p)[0] === "ساري");
-  const docs = S.docs.filter(d => d.comm === c && d.end >= TODAY);
-  const body = [lkPanel("موافقات سارية", docs.map(d => lkRow("i-doc", `${d.no}، ${d.subj || ""}`, `حتى ${fmt(d.end)}`, `doc:${d.no}`))),
-    lkPanel("كتب وثيقة", LK.wqComm(c).slice(0, 8).map(wqRow)), lkPanel("طلبات مفتوحة", LK.reqsComm(c).map(rqRow)),
-    lkPanel("تصاريح سارية", perms.map(pmRow))].join("");
-  if (!body) return h;
-  const i = h.indexOf('<div class="toolbar">'); const box = `<div class="lk-grid">${body}</div>`; return i > 0 ? h.slice(0, i) + box + h.slice(i) : h + box; }, "add20:vComm");
 
-/* Watheqa page: register every pending approval in one tap (admin) */
-async function wqAddAll(){
-  const L = S.wq.filter(w => w.approval && w.no && !docBy[w.no] && !(w.refs || []).some(r => docBy[r]));
-  if (!L.length) return toast("لا توجد موافقات غير مسجلة");
-  const add = L.map(w => { const start = wqDate(w) || TODAY; return { no:w.no, date:start, subj:w.subj || "موافقة", comm:wqComm(w), start, end:addMonths(start, 6), notes:"من نظام وثيقة، " + (w.signer || "") }; });
-  try { await T.ref("docs", [...S.docs, ...add]); toast(`سُجّلت ${arCount(add.length, "موافقة")} في النظام`); render(); } catch (e) { writeFail(e); }
-}
-hookOn("vWatheqa:list", h => { const n = S.wq.filter(w => w.approval && w.no && !docBy[w.no] && !(w.refs || []).some(r => docBy[r])).length;
-  if (n && S.canWrite) h = h.replace('<button type="button" class="btn btn-ghost" data-wqhelp>', `<button type="button" class="btn btn-primary" data-wqall>تسجيل كل الموافقات (${n})</button><button type="button" class="btn btn-ghost" data-wqhelp>`);
-  return h; }, "add20:vWatheqa");
 
 /* home: one connected snapshot of every part of the system */
 function linkStrip(){
@@ -61,5 +43,11 @@ hookOn("answer", q => { const t = norm(q); const R = (title, items, extra) => ({
   if (/تصريح|تصاريح/.test(t) && !/تفويض/.test(t)) { const L = S.permits.filter(p => pStatus(p)[0] === "ساري"); return R(`التصاريح السارية (${L.length})`, L.map(p => ({ t:`${p.no}، ${p.data?.sheikh || ""}`, s:`${p.data?.mosque || ""} · حتى ${fmt(p.until)}`, open:`permit:${p.id}` })), S.admin ? "لإصدار تصريح جديد: صفحة «تصاريح الدروس»." : ""); }
   if (/تفويض/.test(t)) { const L = S.grants.filter(gOpen); return R(`التفويضات المعلّقة (${L.length})`, L.map(g => ({ t:`${g.preset?.sheikh || ""}، ${pname(g.grantee)}`, s:`${g.preset?.mosque || ""} · حتى ${fmt(g.expires)}`, open:`pgrant:${g.id}` }))); } }, "add20:answer");
 SUGG.splice(5, 0, ["التصاريح السارية", "i-qr", "التصاريح السارية"]);
-
-document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return; if (t.dataset.wqall !== undefined) wqAddAll(); });
+/* كل ما يخص الجالية: موافقات وكتب وطلبات وتصاريح (vComm) */
+function lkComm(){ const c = S.comm; const acts = S.E.filter(e => e.comm === c);
+  const perms = uniq(acts.flatMap(LK.permAct)).filter(p => pStatus(p)[0] === "ساري");
+  const docs = S.docs.filter(d => d.comm === c && d.end >= TODAY);
+  const body = [lkPanel("موافقات سارية", docs.map(d => lkRow("i-doc", `${d.no}، ${d.subj || ""}`, `حتى ${fmt(d.end)}`, `doc:${d.no}`))),
+    lkPanel("كتب وثيقة", LK.wqComm(c).slice(0, 8).map(wqRow)), lkPanel("طلبات مفتوحة", LK.reqsComm(c).map(rqRow)),
+    lkPanel("تصاريح سارية", perms.map(pmRow))].join("");
+  return body ? `<div class="lk-grid">${body}</div>` : ""; }

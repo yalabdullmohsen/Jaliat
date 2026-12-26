@@ -48,7 +48,6 @@ document.addEventListener("click", ev => { const m = ev.target.closest("[data-wn
 
 
 /* Watheqa page: banner + filter for replies still waiting to be passed on */
-hookOn("vWatheqa:list", h => { const ban = wqTodoBox(), i = h.indexOf('<div class="toolbar">'); return i < 0 ? ban + h : h.slice(0, i) + ban + h.slice(i); }, "add37:vWatheqa");
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender37) */
 hookOn("afterRender:chain", function(v){ if (S.view !== "watheqa") return;
   document.querySelectorAll(".wq-i[data-wq]:not(.wq2)").forEach(b => { if (b.querySelector(".wn-c")) return; const w = S.wq.find(x => x.id === b.dataset.wq); if (!w || wqDate(w) < WQ_FROM) return; const oc = wqOutcome(w); if (!oc) return;

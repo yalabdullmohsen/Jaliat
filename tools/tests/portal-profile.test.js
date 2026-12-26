@@ -65,7 +65,7 @@ test("الخادم: الفحص نفسه، والآيبان مرفوض لغير �
 
 test("الربط: البوابة تحمّل الوحدة، وإنجاز يبني add187، ولا أرقام مدنية حقيقية في الملفات الجديدة", () => {
   assert.match(rd("portal.html"), /<script src="portal-profile\.js\?v=\d+"><\/script>/);
-  assert.match(rd("src/build.py"), /"add187\.js"/);
+  assert.match(rd("src/build.py"), /\badd187\b/);
   assert.match((rd("app.js") + rd("app-more.js")), /staff_profile_decide/);
   for (const f of ["portal-profile.js", "src/modules/add187.js", "tools/tests/portal-profile.test.js"]) {
     const ids = (rd(f).match(/\b\d{12}\b/g) || []).filter(x => !x.startsWith("999"));

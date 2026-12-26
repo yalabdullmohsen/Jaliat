@@ -3,11 +3,11 @@
 const fs = require("node:fs"), path = require("node:path"), M = path.join(__dirname, "../src/modules");
 const NEW = /\b\d+[ds]v[hw]\b|color-mix\(|\bclip\b|fit-content|env\(|\bmin\(|\bmax\(|clamp\(/, num = f => +((f.match(/\d+/) || [0])[0]);
 /* ترتيب البناء نفسه (src/build.py): تنسيق الملف الأساسي، ثم القائمة المكتوبة فيه، ثم بقية الوحدات بأرقامها */
-const order = () => { const b = fs.readFileSync(path.join(M, "../build.py"), "utf8"), i = b.indexOf("css = open("), L = [...b.slice(i, b.indexOf("\n", i)).matchAll(/"(\w+\.css)"/g)].map(m => m[1]).filter(f => f !== "components.css");
+const order = () => { const b = fs.readFileSync(path.join(M, "../build.py"), "utf8"), L = /CSS_ORDER = """([\s\S]*?)"""/.exec(b)[1].trim().split(/\s+/).map(n => n + ".css");
   const rest = fs.readdirSync(M).filter(f => /^add\d+\.css$/.test(f) && !L.includes(f)).sort((a, b) => num(a) - num(b));
   return ["../base/index.html", ...L, ...rest, "components.css"].map(f => [f, fs.readFileSync(path.join(M, f), "utf8")]); };
 /* من الملف الأساسي يُقرأ آخر <style> وحده (إليه تُضاف تنسيقات الوحدات)، وغيره فراغ بالطول نفسه فلا تتغير المواضع */
-const only = (f, s) => { if (!f.endsWith(".html")) return s; const e = s.indexOf("</style>\n\n</head>"), a = s.lastIndexOf("<style", e), b = s.indexOf(">", a) + 1; return " ".repeat(b) + s.slice(b, e); };
+const only = (f, s) => { if (!f.endsWith(".html")) return s; const e = s.indexOf("/*__CSS__*/"), a = s.lastIndexOf("<style", e), b = s.indexOf(">", a) + 1; return " ".repeat(b) + s.slice(b, e); };
 const blank = s => s.replace(/\/\*[\s\S]*?\*\//g, c => " ".repeat(c.length));
 function rules(s, off, ctx, f, out){ let i = 0;
   while (i < s.length) { const o = s.indexOf("{", i); if (o < 0) break; let h0 = s.slice(i, o); const semi = h0.lastIndexOf(";"), st = i + semi + 1, head = h0.slice(semi + 1).trim(); let d = 1, j = o + 1;

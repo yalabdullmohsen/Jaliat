@@ -64,5 +64,3 @@ hookOn("afterRender:chain", function(v){ const nav = $("#nav"); if (!nav || nav.
   b?.insertAdjacentHTML("afterend", `<button data-nav="fsched"${v === "fsched" ? ' aria-current="page"' : ""}><svg><use href="#i-cal"/></svg><span>جدول الجمعة</span></button>`); }, "add93:ar1");
 
 /* الرئيسية: عدد يوم الجمعة في «الأيام السبعة القادمة» دروس فقط؛ تُضاف الخطب بجانبه رقمًا مستقلًا (كان السؤال: هل 119 تشمل الخطب؟ لا) */
-hookOn("vHome", h => { const n = S.khatibs?.size || 0; if (!n) return h;
-  return h.replace(/(<span class="h"><b>الجمعة<\/b>[\s\S]*?<span class="c num">\d+<\/span>)/, `$1<span class="s fs-hk" title="خطب الجمعة مستقلة عن الدروس">+ ${arCount(n, "خطبة")}</span>`); }, "add93:vHome");

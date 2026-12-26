@@ -13,11 +13,6 @@ function no351Set(c){ NO351.cfg = no351Clean(c); const top = NO351.cfg?.top || N
   const at = k => { const i = g.indexOf(k); return i < 0 ? 50 + NO351.g0.indexOf(k) : i; };
   NAV230.sort((a, b) => at(a[0]) - at(b[0])); }
 function no351Apply(){ if (!$("#nav")) return; nav230(); nav339(); nvRun(); }
-hookOn("nvLayout", () => { const nav = $("#nav"), o = NO351.cfg?.o; if (!nav) return;
-  if (o) for (const [g, L] of Object.entries(o)) { const box = nav.querySelector(`.ng230[data-g="n230-${g}"] > .ng-b`); if (!box || !L.length) continue;
-    box.querySelectorAll(":scope > button[data-nav], :scope > button[data-ext]").forEach(b => { const i = L.indexOf(no351Of(b)); b.classList.remove("nv-2"); b.style.order = String(i < 0 ? 80 : i); });
-    const more = box.querySelector(":scope > .nv-more"); if (more) more.hidden = true; }
-  no351Btn(nav); }, "add351:nvLayout");
 function no351Btn(nav){ let b = nav.querySelector(":scope > .no351-b"); if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "no351-b"; b.dataset.navord = "";
     b.innerHTML = `<svg aria-hidden="true"><use href="#i-menu"/></svg><span>ترتيب القائمة</span>`; }
   if (nav.lastElementChild !== b) nav.appendChild(b); }
@@ -69,3 +64,9 @@ document.addEventListener("pointerdown", ev => { const h = ev.target.closest && 
     const L = [...ul.querySelectorAll(".no351-r")].map(x => x.dataset.nok); if (g === "top") NO351.d.top = L; else NO351.d.o[g] = L; no351Paint(); };
   document.addEventListener("pointermove", mv); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up); });
 hookOn("palAll", A0 => { const A = A0; A.push({ g:"إجراءات", t:"ترتيب القائمة الجانبية", s:"رتّب الصفحات كما تريد", ic:"i-menu", run:no351Open, txt:"ترتيب القائمه الجانبيه الصفحات الاقسام سحب تثبيت تقديم تاخير" }); return A; }, "add351:pal");
+/* ترتيب الموظف لقائمته بعد توزيعها (nvLayout) */
+function navMyOrder(){ const nav = $("#nav"), o = NO351.cfg?.o; if (!nav) return;
+  if (o) for (const [g, L] of Object.entries(o)) { const box = nav.querySelector(`.ng230[data-g="n230-${g}"] > .ng-b`); if (!box || !L.length) continue;
+    box.querySelectorAll(":scope > button[data-nav], :scope > button[data-ext]").forEach(b => { const i = L.indexOf(no351Of(b)); b.classList.remove("nv-2"); b.style.order = String(i < 0 ? 80 : i); });
+    const more = box.querySelector(":scope > .nv-more"); if (more) more.hidden = true; }
+  no351Btn(nav); }

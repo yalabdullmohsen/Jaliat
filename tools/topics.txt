@@ -1,0 +1,35 @@
+# فهرس المواضيع: أي وحدات تخص أي موضوع (src/modules/addNNN.js و.css). python3 tools/where.py --topic المكافآت
+# الوحدة الجديدة تُضاف هنا في النسخة نفسها، واختبار topics يفرض ذلك.
+kit | الأساس والأدوات المشتركة | add add5 add45 add56 add84 add170 add171 add172 add212 add213 add241 add249 add250 add252 add253 add256 add264 add280 add400 add446 add449
+start | الإقلاع والتخزين المحلي | add22 add248 add455
+notifications | الإشعارات والمهام | add14 add21 add95 add150 add244 add283 add318 add329 add444
+guide | الدليل وسجل التحديثات | add24 add26 add32 add50 add51 add99
+home | الرئيسية | add40 add57 add87 add230 add243 add251 add281
+radar | الرادار وصندوق عملي والمهل | add217 add218 add231 add246
+nav | القائمة والتنقل | add98 add100 add202 add284 add337 add339 add348 add351
+search | البحث | add97 add183 add235
+activities | الأنشطة | add3 add15 add20 add61 add73 add74 add76 add123 add205 add219 add236 add282 add354 add456
+permits | التصاريح | add18 add53 add54 add63 add65 add77 add85 add91 add126 add160 add184 add203 add358 add365 add443
+renewals | التجديد وواتساب | add28 add35 add41 add66 add67 add94 add335 add341 add343 add346 add363
+watheqa | وثيقة والمراسلات | add17 add37 add39 add47 add62 add68 add71 add78 add79 add121 add161 add182 add201 add300 add311 add312 add313 add315 add316 add317 add334 add338 add447 add450
+requests | طلبات المنسقين | add11 add69 add86 add122 add125 add328 add330 add332 add333 add336 add340 add352 add353 add359 add360 add372 add445
+portal | البوابة وحساباتها | add42 add187 add188 add189 add364 add370
+khatibs | خطباء الجمعة | add44 add93 add101 add197 add200 add204 add207 add208 add209 add355 add361 add366 add368 add441
+sermons | التسجيلات والخطب | add43 add70 add195 add356 add362 add373 add440 add448 add457
+rewards | المكافآت والآيبان | add9 add38 add55 add214 add215 add237 add257 add262 add344 add452
+communities | الجاليات والمنسقون | add34 add58 add75 add92 add192 add196 add326 add327
+fix | إكمال البيانات | add29 add46 add191 add325
+mosques | المساجد | add27 add181 add198
+halls | القاعات | add12 add185
+staff | الملاحظات ونشاط الموظفين والتعاميم | add2 add30 add59 add367
+departments | الأقسام | add81 add82 add199 add349
+users | المستخدمون والصلاحيات | add23 add291 add345 add347 add350
+backup | النسخ الاحتياطي | add49 add206 add342 add442
+reports | التقارير والإحصائيات | add4 add96 add216 add220 add233
+transactions | المعاملات والملف الشامل | add221 add232 add238 add369 add451 add453
+assistant | مساعد إنجاز | add10 add16 add120 add124 add173 add190 add234 add290 add322 add323 add324 add454
+copilot | Copilot | add6 add254 add255 add263 add265
+tables | الجداول والنماذج المشتركة | add240 add285
+whatsapp | واتساب | add19 add180
+files | قراءة الملفات | add60 add211
+gone | صفحات حُذفت | add48

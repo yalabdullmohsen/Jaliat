@@ -47,11 +47,6 @@ async function ibSave(){ if (canIbanView()) BRV.list = null; if (!canIban()) ret
   if (error) return writeFail(error);
   await rhLoad(); closeDrawer?.(); render(); toast("حُفظ الآيبان ✓"); }
 
-hookOn("vRewards", h => {
-  const btn = `<button type="button" data-srtab="iban" aria-pressed="${SR.tab === "iban"}">سجل الآيبان</button>`;
-  if (!h.includes('data-srtab="iban"')) h = h.replace(/(<div class="seg" style="flex:none">[\s\S]*?)(<\/div>)/, `$1${btn}$2`);
-  if (SR.tab === "iban") { const seg = (h.match(/<div class="seg" style="flex:none">[\s\S]*?<\/div>/) || [""])[0]; return `<div class="toolbar sr-bar">${seg}</div>` + vIbanReg(); }
-  return h; }, "add204:vRewards");
 /* البحث في الكشوف المعتمدة: إن لم يجد، يعرض من سجل الآيبان */
 hookOn("vRewardHist", h => { if (!RH.loaded || !RH.q.trim()) return h;
   /* v357: البحث يشمل كل الأشهر (add344)؛ سجل الآيبان يظهر فقط إذا لم يوجد في أي كشف معتمد */
@@ -66,13 +61,6 @@ document.addEventListener("input", ev => { if (ev.target.id === "ibq") { IB.q = 
 /* ================= v204ب (طلب يوسف 08/12/2026): «أضف في الخطباء أيقونة تعديل بيانات المستفيد، كل شيء، حتى يسهل التعديل».
    زر في كل صف من جدول خطباء الجاليات يفتح نموذجًا واحدًا للخطيبين الأساسي والاحتياط:
    الاسم والهاتف والرقم المدني والآيبان والبنك. يحفظ في جدول الخطباء وسجل الآيبان معًا، فيظهر التعديل في كل مكان (الكشف، كشوف البنوك، سجل الآيبان). */
-{ const st = document.createElement("style"); st.textContent = `.kh-ben{width:34px;height:34px;display:inline-grid;place-items:center;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--primary);cursor:pointer}
-.kh-ben:hover{background:var(--primary-soft)}.kh-ben svg{width:17px;height:17px}th.kh-bh,td.kh-bc{width:44px;text-align:center}
-.bn-sec{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}.bn-sec h4{margin:0 0 8px;font-size:14px}
-@media print{th.kh-bh,td.kh-bc{display:none}}`; document.head.appendChild(st); }
-hookOn("vKhatibs", h => { if (!S.canWrite) return h;
-  h = h.replace('<tr class="kh-h1"><th rowspan="2" class="kh-i">م</th>', '<tr class="kh-h1"><th rowspan="2" class="kh-i">م</th><th rowspan="2" class="kh-bh">تعديل</th>');
-  return h.replace(/(<tr data-open="kh:([^"]+)"[^>]*><td class="n kh-i">\d+<\/td>)/g, (m, a, id) => `${a}<td class="kh-bc"><button type="button" class="kh-ben" data-khben="${id}" title="تعديل بيانات المستفيد" aria-label="تعديل بيانات المستفيد">${icon("i-users")}</button></td>`); }, "add204:vKhatibs");
 async function benForm(id){ const k=S.khatibs.get(id), rev=S.meta.get("khatibs:"+id)?.at, uid=S.me?.id, dept=jlSec(); if (!k) return; if (!RH.loaded) await rhLoad();
   if(uid!==S.me?.id || dept!==jlSec() || S.khatibs.get(id)!==k) return;
   const sec = (p, t, nm, ph, ci) => { const b = RH.kb.get(String(k[ci] || "").trim()) || {};
@@ -212,10 +200,6 @@ async function saveKh(){
    زر حذف في كل صف من جدول خطباء الجاليات (لمن له الحذف: المدراء وصلاحية kh_delete) يفتح نافذة تأكيد صغيرة فيها ثلاثة خيارات:
    حذف الخطيب الأساسي فقط، أو الاحتياط فقط (تُمسح بياناته ويبقى المسجد)، أو حذف المسجد كاملًا بالخطيبين. */
 const canKhDel = () => !!S.admin || (S.perms || []).includes("kh_delete");
-{ const st = document.createElement("style"); st.textContent = `.kh-ben.kh-del{color:var(--bad);margin-inline-start:4px}.kh-ben.kh-del:hover{background:#fdecec}.kd-o{display:flex;flex-direction:column;gap:10px}.kd-o .btn{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:start;white-space:normal;height:auto;min-height:0;padding:12px 14px}.kd-o .btn.on{outline:2px solid var(--bad)}.kd-o .btn span{display:block;font-weight:400;font-size:12.5px;opacity:.8}`; document.head.appendChild(st); }
-hookOn("vKhatibs", h => { if (!canKhDel()) return h;
-  return h.replace(/(<button type="button" class="kh-ben" data-khben="([^"]+)"[\s\S]*?<\/button>)/g, (m, a, id) => `${a}<button type="button" class="kh-ben kh-del" data-khdel="${id}" title="حذف" aria-label="حذف"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>`)
-    .replace('<th rowspan="2" class="kh-bh">تعديل</th>', '<th rowspan="2" class="kh-bh" style="width:84px">تعديل / حذف</th>'); }, "add204:vKhatibs:2");
 function khDelAsk(id){ const k = S.khatibs.get(id); if (!k) return; S.form = { kind:"khdel", id };
   const has = x => x && !/^لا يوجد$/.test(String(x).trim());
   openDrawer("حذف · " + (k.mosque || "مسجد"), `<p class="s" style="margin-top:0">اختر ما تريد حذفه، ثم أكّد:</p><div class="kd-o">

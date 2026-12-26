@@ -22,8 +22,8 @@ test("radar_items بصلاحيات المستدعي، وكل القواعد ال
 
 test("الوحدة add217 بعد add215 في البناء، بالأغلفة، وبلا <style> حرفي", () => {
   const b = rd("src/build.py");
-  assert.ok(b.indexOf("\"add217.js\"") > b.indexOf("\"add215.js\"") && b.indexOf("\"add215.js\"") > 0);
-  assert.match(b, /add217\.css/);
+  assert.match(b, /JS_ORDER[\s\S]*\badd215\s+add216\s+add217\b/);
+  assert.match(b, /CSS_ORDER = """[^"]*\badd217\b/);
   assert.match(js, /pageOn\("radar", \{ draw:/, "سجل الصفحات");
   /* غلاف vHome دُمج في غلاف add217 الواحد (D-02) */
   assert.match(js, /hookOn\("vHome", h => rdBrief\(\) \+ aiBriefCard\(\) \+ wqSyncCard\(\) \+ h/, "vHome");
@@ -72,7 +72,7 @@ test("ترحيل الرادار 2: بصلاحيات المستدعي، جدول�
 
 test("add218 مسجّلة بعد add217 بنمط الأغلفة وبلا <style> حرفي", () => {
   const b = rd("src/build.py");
-  assert.match(b, /def _auto\(ext\)/); /* v227: add218+ تُضم تلقائيًا بترتيب رقمي بعد add217 */
+  assert.match(b, /num\(f\) >= 218/); /* v227: add218+ تُضم تلقائيًا بترتيب رقمي بعد add217 */
   assert.doesNotMatch(js2, /<style/i);
   assert.match(js2, /rpcList\("radar_sync", null, \["kind", "ref"\]\)/); /* v249 */
   assert.match(js2, /rpcList\("radar_items", null, \["kind", "ref"\]\)/, "رجوع إلى v220 عند تعذّر المزامنة");

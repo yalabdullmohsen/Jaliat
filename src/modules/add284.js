@@ -12,7 +12,7 @@ function nvSplit(g, keys, used){ const top = NV_TOP[g] || [], u = used || {};
   const sec = keys.filter(k => !prim.includes(k));
   return !prim.length || sec.length < NV_MIN_FOLD ? { prim:keys.slice(), sec:[] } : { prim, sec }; }
 /*NV-PURE-END*/
-function nvLayout(){ return hookPipe("nvLayout", nvLayout0); }
+function nvLayout(){ nvLayout0(); navMyOrder(); }
 function nvLayout0(){ const nav = document.getElementById("nav"); if (!nav || document.body.classList.contains("dp-only")) return;
   const used = wsLS.get("navf", {}) || {}, open = wsLS.get("nav284", {}) || {};
   nav.querySelectorAll(":scope > .ng230").forEach(el => { const g = String(el.dataset.g || "").replace("n230-", ""), box = el.querySelector(":scope > .ng-b"); if (!box) return;

@@ -139,14 +139,15 @@ function taskCardBase(t, mgr){
 function tkMgr(op){ return !!S.admin || (S.perms || []).includes(op || "task_add"); }
 function tkPeople(keep){ const sec = typeof jlSec === "function" ? jlSec() : "com_m", wide = S.me?.dept === "all" || String(S.me?.dept || "").startsWith("ctl_");
   return S.profiles.filter(p => p.id === keep || (p.active && !p._ext && p.role !== "viewer" && (!wide || (p.dept || "com_m") === sec || (sec === "com_m" && p.dept === "all" && p.role === "admin")))); }
-function vTasks(){ tkPrune(); return hookPipe("vTasks", vTasks0); }
+function vTasks(){ tkPrune(); return vTasks0(); }
 function vTasks0(){
   const me = S.me.id, tab = S.f.tkt || (tkMgr() ? "team" : "mine");
   const mine = S.tasks.filter(t => t.assignee === me), open = mine.filter(t => TK_OPEN.includes(t.status)), done = mine.filter(t => t.status === "منجزة").sort((a, b) => (b.done_at || "").localeCompare(a.done_at || ""));
   const assigned = rq340Tasks(), openCount = open.length + assigned.length;
   const assignedCards = rq340TaskCards(assigned);
   const seg = `<div class="seg">${S.me ? `<button type="button" data-tkt="team" class="${tab === "team" ? "on" : ""}">مهام الفريق</button><button type="button" data-tkt="ach" class="${tab === "ach" ? "on" : ""}">سجل إنجاز الموظفين</button>` : ""}<button type="button" data-tkt="mine" class="${tab === "mine" ? "on" : ""}">مهامي <span class="num">${esc(String(openCount))}</span></button><button type="button" data-tkt="mydone" class="${tab === "mydone" ? "on" : ""}">إنجازاتي <span class="num">${done.length}</span></button></div>`;
-  const bar = `<div class="toolbar">${seg}${tkMgr() ? `<button class="btn btn-primary" type="button" data-tknew>${icon("i-plus")} إسناد مهمة</button>` : ""}</div>`;
+  const cfN = tkMgr() ? cfPairs().filter(x => !cfTasked(x.key)).length : 0;
+  const bar = `<div class="toolbar">${seg}${tkMgr() ? `<button class="btn btn-primary" type="button" data-tknew>${icon("i-plus")} إسناد مهمة</button>${cfN ? `<button class="btn" type="button" data-tkcf>${ei("warn")}إسناد التعارضات<span class="chip bad">${esc(cfN)}</span></button>` : ""}` : ""}</div>`;
   if (tab === "mine") return (bar + `<div class="kpis"><div class="kpi"><span>مهام مفتوحة</span><b>${esc(String(openCount))}</b></div><div class="kpi" style="--k:var(--bad)"><span>متأخرة</span><b>${open.filter(late).length}</b></div><div class="kpi" style="--k:var(--ok)"><span>منجزة هذا الشهر</span><b>${done.filter(t => (t.done_at || "").slice(0, 7) === TODAY.slice(0, 7)).length}</b></div><div class="kpi"><span>نسبة الإنجاز في الموعد</span><b>${done.length ? Math.round(done.filter(onTime).length * 100 / done.length) : 0}%</b></div></div>
     <div class="tk-grid">${open.sort((a, b) => (a.due || "9").localeCompare(b.due || "9")).map(t => taskCard(t)).join("") || `<div class="empty">لا توجد مهام مفتوحة عليك ✓</div>`}</div>`).replace(open.length ? '<div class="tk-grid">' : '<div class="tk-grid"><div class="empty">لا توجد مهام مفتوحة عليك ✓</div>', match=>!assignedCards ? match : '<div class="tk-grid">' + assignedCards);
   if (tab === "mydone") return bar + achList(done, false);
@@ -202,7 +203,7 @@ async function taskSave0(done){
   const { data, error } = await dbHit(sb.from("tasks").update(up).eq("id", id)); if (error) return writeFail(error);
   if (data?.[0]) Object.assign(t, data[0]); if (up.status === "منجزة") ntfRead(S.ntf.filter(n => !n.read_at && n.link === `#task:${id}`).map(n => n.id)); closeDrawer(); render(); navBadge(); toast(up.status === "منجزة" && t.assignee === S.me.id ? "أحسنت! أُضيفت لسجل إنجازك ✓" : up.status === "تم الاستلام" ? `تم، وصل إلى ${pname(t.assigner)} أنك استلمت المهمة` : up.status === "قيد التنفيذ" ? `تم، وصل إلى ${pname(t.assigner)} أنك بدأت التنفيذ` : "حُفظت المهمة");
 }
-function tkXlsx(){ if (!window.XLSX) return toast("مكتبة إكسل لم تُحمّل");
+function tkXlsx(){ if (!window.XLSX && (loadXLSX(), 1)) return toast("جارٍ تجهيز إكسل، اضغط مرة أخرى بعد ثانيتين");
   const rows = S.tasks.map(t => ({ "الرقم":"م-" + t.no, "المهمة":t.title, "المكلّف":pname(t.assignee), "أسندها":pname(t.assigner), "الأولوية":t.prio, "الحالة":t.status, "الموعد":t.due || "", "تاريخ الإسناد":(t.created_at || "").slice(0, 10), "تاريخ الإنجاز":(t.done_at || "").slice(0, 10), "في الموعد":t.status === "منجزة" ? (onTime(t) ? "نعم" : "لا") : "", "ملاحظة الإنجاز":t.done_note || "" }));
   const wb = XLSX.utils.book_new(); wb.Workbook = { Views:[{ RTL:true }] }; XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "المهام"); XLSX.writeFile(wb, `المهام-والإنجاز-${TODAY}.xlsx`); }
 
@@ -284,7 +285,6 @@ hookOn("actForm", (_r, id, preset) => { const e = id && S.byId.get(id); if (!tkM
   $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", t ? `<button class="btn btn-ghost" type="button" data-task="${t.id}">مسندة إلى ${esc(pname(t.assignee))}</button>` : `<button class="btn btn-ghost" type="button" data-tkfrom="act|${esc(id)}">${icon("i-users")} إسناد</button>`); }, "add14:actForm");
 
 /* v353: إسناد الطلب صار من «مسار الطلب» (المسؤول عن الطلب، add340)، فلا زر «إسناد مهمة متابعة» مكرر هنا. */
-hookOn("vTasks", h => { if (tkMgr()) { const n = cfPairs().filter(x => !cfTasked(x.key)).length; if (n) h = h.replace(`${icon("i-plus")} إسناد مهمة</button>`, `${icon("i-plus")} إسناد مهمة</button><button class="btn" type="button" data-tkcf>${ei("warn")}إسناد التعارضات<span class="chip bad">${esc(n)}</span></button>`); } return h; }, "add14:vTasks");
 /* the head of section can route anything to the concerned employee */
 const linkedTask = l => S.tasks.find(t => t.link === l && TK_OPEN.includes(t.status));
 const assignedChip = l => { const t = linkedTask(l); return t ? `<span class="chip t1">مسندة إلى ${esc(pname(t.assignee))}</span>` : ""; };

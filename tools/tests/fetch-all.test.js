@@ -114,7 +114,7 @@ test("قرار المالك: لا حذف مباشر لسجل خطبة من ال�
   assert.match(t, /sermon_correction_request/); assert.match(t, /sermon_correction_decide/);
   assert.match(t, /async function srSet/); assert.match(t, /async function srUnAuto/);
   assert.doesNotMatch(t, /from\("sermons"\)\.delete\(/);
-  const b = fs.readFileSync(path.join(__dirname, "../../src/build.py"), "utf8"); assert.ok(b.indexOf("add214.js") > b.indexOf("add9.js"));
+  const b = fs.readFileSync(path.join(__dirname, "../../src/build.py"), "utf8"); assert.ok(/\badd9 [\s\S]*\badd214\b/.test(b));
 });
 
 test("قرار المالك: الآيبان الكامل لا يُقرأ مباشرة؛ غير المخولين يرون آخر 4 أرقام، والتصدير المالي محروس", async () => {

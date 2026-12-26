@@ -48,7 +48,7 @@ function smartInsights(){
   const run = E.filter(e => e.st === "جارٍ" || e.st === "ينتهي قريباً");
   const in7 = d => d && d >= TODAY && diffDays(TODAY, d) <= 7;
   const cf = conflicts();
-  if (cf.length) out.push({ lv:"bad", ic:"!", t:`تعارض في المحاضر أو المسجد (${arCount(cf.length, "نشاط")})`, s:"افتح أي نشاط منها وستجد مواعيد بديلة خالية من التعارض", go:"acts", f:F0({ st:"cf" }) });
+  if (cf.length) out.push({ lv:"bad", ic:"!", t:`تعارض في المسجد نفسه (${arCount(cf.length, "نشاط")})`, s:"افتح أي نشاط منها وستجد مواعيد بديلة خالية من التعارض", go:"acts", f:F0({ st:"cf" }) });
   const miss = fixRows().length;
   if (miss) out.push({ lv:"bad", ic:"✎", t:`بيانات ناقصة (${miss})`, s:"كل سجل وما ينقصه بالضبط، أكملها لتظهر في التقويم والإحصاءات بدقة", go:"fix" });
   const starting = E.filter(e => e.live && e.start > TODAY && in7(e.start));
@@ -84,7 +84,7 @@ function vHome0(){
   const today = E.filter(e => onDay(e, now)).sort(bySlot);
   const t = TYPES.map(x => [x, E.filter(e => e.type === x).length]);
   const wk = weekDays().map(d => { const L = E.filter(e => onDay(e, d)); return { d, n:L.length, t:TYPES.map(x => L.filter(e => e.type === x).length) }; });
-  const ins = smartInsights();
+  const ins = smartInsights(), fri = S.khatibs?.size || 0;
   const kpi = (lbl, n, k, go, f, sub) => `<button class="kpi"${k ? ` style="--k:var(--${k})"` : ""} data-go="${go}"${f ? ` data-f="${esc(JSON.stringify(f))}"` : ""}><span>${lbl}</span><b>${n}</b>${sub ? `<small>${sub}</small>` : ""}</button>`;
   return `<div class="home">
   <div class="kpis k6">
@@ -95,10 +95,9 @@ function vHome0(){
     ${kpi("القادمة", upc, "gold", "acts", F0({ st:"قادم" }))}
     ${kpi("تعارضات", cf, "bad", "acts", F0({ st:"cf" }))}
   </div>
-  <div class="panel"><div class="panel-h"><h3>الأيام السبعة القادمة</h3><span class="legend">${TYPES.map(x => `<span><i class="dot ${TK[x]}"></i>${esc(x)}</span>`).join("")}</span></div>
+  <div class="panel"><div class="panel-h"><h3 class="wk-h">الأيام السبعة القادمة</h3><span class="legend wk-lg">${TYPES.map(x => `<span><i class="dot ${TK[x]}"></i>${esc(x)}</span>`).join("")}</span></div>
     <div class="panel-b"><div class="week">${wk.map(w => { const s = isoOf(w.d); return `<button class="wd${s === TODAY ? " today" : ""}" data-wday="${s}">
-      <span class="h"><b>${esc(DAYS[w.d.getDay()])}</b><span class="num">${w.d.getDate()}/${w.d.getMonth() + 1}</span></span>
-      <span class="c num">${w.n}</span><span class="stack">${w.t.map((n, i) => n ? `<i style="width:${n / Math.max(1, w.n) * 100}%;background:var(--t${i + 1})"></i>` : "").join("")}</span></button>`; }).join("")}</div></div></div>
+      <span class="h"><b>${esc(DAYS[w.d.getDay()])}</b><span class="wd-d">${w.d.getDate()} ${MONTHS[w.d.getMonth()]}</span></span><span class="c num">${w.n}</span>${w.d.getDay() === 5 && fri ? `<span class="s fs-hk" title="خطب الجمعة مستقلة عن الدروس">+ ${arCount(fri, "خطبة")}</span>` : ""}<span class="wd-u">${arNoun(w.n, "نشاط")}</span><span class="stack">${w.t.map((n, i) => n ? `<i style="width:${n / Math.max(1, w.n) * 100}%;background:var(--t${i + 1})"></i>` : "").join("")}</span></button>`; }).join("")}</div></div></div>
   <div class="home-grid">
     <div class="home-col">
       <div class="panel"><div class="panel-h"><h3>أنشطة اليوم</h3><span class="chip">${today.length}</span><button class="btn btn-ghost" data-go="cal">التقويم</button></div>
@@ -113,7 +112,7 @@ function vHome0(){
       </div></div>
     </div>
     <div class="home-col">
-      <div class="panel"><div class="panel-h"><h3>المتصلون الآن</h3><span class="chip ok">${S.online.length}</span></div><div class="panel-b" style="display:grid;gap:8px">${onlineHTML() || `<span class="s">—</span>`}</div></div>
+      ${cmHomePanel()}<div class="panel"><div class="panel-h"><h3>المتصلون الآن</h3><span class="chip ok">${S.online.length}</span></div><div class="panel-b" style="display:grid;gap:8px">${onlineHTML() || `<span class="s">—</span>`}</div></div>
       <div class="panel"><div class="panel-h"><h3>آخر التعديلات</h3><button class="btn btn-ghost" data-go="audit">السجل الكامل</button></div><div class="list">
         ${S.audit.slice(0, 6).map(x => `<div class="li"><span class="chip ${axColor(x.action)}">${esc(axLabel(x.action))}</span><span><span class="t">${esc(whoName(x.user_id))}</span><br><span class="s">${esc(x.summary || "")}</span></span><span class="s num">${fmtTime(x.at)}</span></div>`).join("") || `<div class="empty">لا تعديلات بعد</div>`}
       </div></div>
@@ -163,7 +162,7 @@ function actsSheetRows(list){ const R = list.map(e => ({ "م":e.n, "رقم ال�
     for (const [k, v] of Object.entries(r)) { o[k] = v; if (k === "الحالة") { o["التصنيف"] = ACT_GRP[e.grp] || ""; o["تأكيد التنفيذ"] = e.grp === "past" ? avExecTxt(actExec(e.id)) : ""; } }
     return o; }); }
 function exportFiltered(){
-  if (!window.XLSX) { toast("مكتبة إكسل لم تُحمّل بعد"); return; }
+  if (!window.XLSX && (loadXLSX(), 1)) { toast("جارٍ تجهيز إكسل، اضغط مرة أخرى بعد ثانيتين"); return; }
   const list = sortList(filterActs(S.E, S.f)); if (!list.length) return toast("لا توجد نتائج للتصدير");
   const wb = XLSX.utils.book_new(); wb.Workbook = { Views:[{ RTL:true }] };
   const ws = XLSX.utils.json_to_sheet(actsSheetRows(list)); ws["!cols"] = Object.keys(actsSheetRows(list.slice(0, 1))[0]).map(() => ({ wch:20 }));
@@ -267,7 +266,7 @@ function subseq(n, t){ /* letters of t in order inside one word-span of n, allow
   return 0;
 }
 function openPal(){ SX.sig = "";   /* فتح اللوحة يعيد بناء الفهرس مرة */
-  return hookPipe("openPal", openPal0); }
+  openPal0(); palReady(); }
 function openPal0(){
   if (!S.me || PAL.open) return;
   PAL.open = true;

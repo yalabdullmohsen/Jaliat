@@ -174,7 +174,6 @@ const ibPrivateReqCard = (r,done,available) => `<article class="ib-row">
   <div class="ib-acts"><button type="button" class="btn btn-ghost" data-ibprivateopen="${esc(String(r.id))}">فتح الطلب</button>
   ${available ? (done ? `<button type="button" class="btn btn-ghost" data-ibprivateundo="${esc(String(r.id))}">إعادة إلى صندوقي</button>`
     : `<button type="button" class="btn btn-primary" data-ibprivatefinish="${esc(String(r.id))}">إنهاء متابعتي</button>`) : ""}</div></article>`;
-function vMyInbox(){ return hookPipe("vMyInbox", vMyInbox0); }
 /* قرارات تنتظر المستخدم نفسه (رئيس القسم): كل وحدة تضيف بنودها بـ hookOn("ibDecisions", L => […L, { k, t, s, at, go }]). كانت تُجمع في قائمة لا تُعرض منذ صار الصندوق للمسند وحده */
 const ibDecisions = () => hookPipe("ibDecisions", () => []);
 /* v713 (أمر يوسف 25/12/2026): صندوق واحد. ما جمعه ibCollect لكل القسم (طلبات جديدة، تصاريح، حجوزات، تحديثات البوابة) يظهر هنا بعد المسند إلى الموظف، بلا تكرار */
@@ -185,7 +184,7 @@ const ibDeptCard = x => `<article class="ib-row ${esc(ibCls(x.due, TODAY))}"><di
   <div class="ib-acts"><button type="button" class="btn btn-primary" data-ibgo="${esc(x.key)}">فتح</button></div></article>`;
 const ibDecCard = d => `<article class="ib-row"><div class="ib-main"><div class="ib-top"><span class="ib-kind">${esc(d.k)}</span>${d.at ? `<span class="chip">${esc(fmt(String(d.at).slice(0, 10)))}</span>` : ""}</div><b>${esc(d.t)}</b><span class="s">${esc(d.s.filter(Boolean).join(" · "))}</span></div>
   <div class="ib-acts"><button type="button" class="btn btn-primary" data-go="${esc(d.go)}">مراجعة وقرار</button></div></article>`;
-function vMyInbox0(){
+function vMyInbox(){
   ibPrivateEnsure();
   const L=ibPrivateNow(), done=IB_PRIVATE.finished, dec=ibDecisions(), dept=ibDeptRows(L), count=L.pending.length+L.tasks.length+dec.length+dept.length, can=IB_PRIVATE.loaded && !IB_PRIVATE.error;
   const requestCards=(done ? L.finished : L.pending).map(r=>ibPrivateReqCard(r,done,can)).join("");

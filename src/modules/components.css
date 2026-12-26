@@ -170,7 +170,7 @@ h1,h2,h3,h4{font-weight:700;letter-spacing:0;color:var(--color-text);line-height
 
 /* ---------- 14) القائمة الجانبية ---------- */
 :root #side{background:var(--color-surface);border-inline-start:0;border-inline-end:1px solid var(--color-border-subtle);box-shadow:none}
-:root #side .nav button{min-height:38px;border-radius:var(--radius-sm);font-size:var(--fs-sm);transition:background-color var(--t-fast),color var(--t-fast)}
+:root #side .nav button:where(:not(.sep)){min-height:38px}:root #side .nav button{border-radius:var(--radius-sm);font-size:var(--fs-sm);transition:background-color var(--t-fast),color var(--t-fast)}
 :root #side .nav button[aria-current="page"]{background:var(--color-primary-soft);color:var(--color-primary);font-weight:700;box-shadow:none}
 :root #side .nav .sep{font-size:var(--fs-2xs);letter-spacing:0;color:var(--color-nav-label)}
 :root .brand .collapse svg{width:16px;height:16px}

@@ -21,9 +21,9 @@ test("كل ميزات الإصدارات المنشورة موجودة في ال
   for (const [v, ms] of Object.entries(MARKERS)) for (const m of ms) { assert.ok(SRC.includes(m), `${v}: ${m} مفقود من src/app.js`); assert.ok(APP.includes(m), `${v}: ${m} مفقود من app.js المنشور`); }
 });
 test("كل وحدة addNNN في المجلد مضمومة في البناء مرة واحدة وبترتيب رقمي للجديدة", () => {
-  const b = R("src/build.py"), dir = path.join(__dirname, "../../src/modules");
+  const b = R("src/build.py").match(/JS_ORDER = """([\s\S]*?)"""/)[1].trim().split(/\s+/), dir = path.join(__dirname, "../../src/modules");
   const js = fs.readdirSync(dir).filter(f => /^add\d*\.js$/.test(f));
-  for (const f of js) { const n = +(f.match(/\d+/) || [0])[0]; if (n < 218) assert.ok(b.includes(`"${f}"`), `${f} غير مضمومة`); else assert.ok(!b.includes(`"${f}"`), `${f} مكررة يدويًا مع الضم التلقائي`); }
+  for (const f of js) { const n = +(f.match(/\d+/) || [0])[0]; if (n < 218) assert.ok(b.filter(x => x + ".js" === f).length === 1, `${f} غير مضمومة`); else assert.ok(!b.includes(f.slice(0, -3)), `${f} مكررة يدويًا مع الضم التلقائي`); }
 });
 /* مطابقة المنشور للبناء يفحصها ci_check (البيئة تعيد البناء فلا يصح فحصها هنا) */
 test("مفاتيح سجل التحديثات فريدة وصالحة", () => { const raw = R("src/modules/chlog_ar.json"); const keys = [...raw.matchAll(/^\s*"([^"]+)":/gm)].map(m => m[1]); assert.equal(new Set(keys).size, keys.length, "مفتاح مكرر في chlog_ar.json"); JSON.parse(raw); });

@@ -56,14 +56,8 @@ function wqSyncInfo(){ const other = typeof jlSec === "function" && jlSec() !== 
   return { last, late:late || login, auto, since, why }; }
 function wqSyncLine(){ const I = wqSyncInfo(); if (I.none) return `<span class="wqsy">وثيقة غير مربوطة بهذا القسم بعد</span>`;
   return `<span class="wqsy ${I.late ? "late" : "ok"}">${I.late ? "⚠ لم تتم المزامنة" : "✓ آخر مزامنة"}${I.last ? `: ${I.since} (${esc(fmtTime(I.last))})` : ""}</span>`; }
-function wqSyncCard(){ return hookPipe("wqSyncCard", wqSyncCard0); }
-function wqSyncCard0(){ if (!S.canWrite) return ""; const I = wqSyncInfo(); if (I.none) return "";
-  return `<div class="panel wqsy-card ${I.late ? "late" : ""}"><div class="panel-b"><div><b>وثيقة</b> ${wqSyncLine()}${I.why ? `<span class="s">${esc(I.why)}</span>` : ""}</div>
-    <div class="br-acts">${I.late ? `<button type="button" class="btn" data-ext="${WATHEQA}">فتح وثيقة</button>` : ""}<button type="button" class="btn btn-ghost" data-go="watheqa">صفحة وثيقة</button></div></div></div>`; }
-hookOn("vWatheqa", h => { const I = wqSyncInfo();
-  return h.replace(/(<span class="s">)(?:⚠ جلسة وثيقة منتهية[^·]*|آخر مزامنة: [^·]*)·/, `$1${wqSyncLine()}${I.why ? ` ${esc(I.why)}` : ""} ·`); }, "add95:vWatheqa");
+function wqSyncCard(){ if (!S.canWrite) return ""; const I = wqSyncInfo(); if (I.none) return "";
+  return `<div class="panel wqsy-card ${I.late ? "late" : ""}"><div class="panel-b"><div><b>وثيقة</b> ${wqSyncLine()}${I.why ? `<span class="s">${esc(I.why)}</span>` : ""}${wqNowLine()}</div>
+    <div class="br-acts">${wqNowBtn()}${I.late ? `<button type="button" class="btn" data-ext="${WATHEQA}">فتح وثيقة</button>` : ""}<button type="button" class="btn btn-ghost" data-go="watheqa">صفحة وثيقة</button></div></div></div>`; }
 /* كل كتاب لم يُحفظ بعد في وثيقة: وسم «لم تتم مزامنته» ومدة الانتظار */
 const woWait = o => { const h = (Date.now() - new Date(o.created_at)) / 36e5; return h < 1 ? `${arCount(Math.max(1, Math.round(h * 60)), "دقيقة")}` : h < 48 ? `${arCount(Math.round(h), "ساعة")}` : `${arCount(Math.floor(h / 24), "يوم")}`; };
-hookOn("woPanel", h => { if (!S.wqOut) return h;
-  for (const o of S.wqOut.filter(o => o.status === "pending" || o.status === "working")) h = h.replace(`<span class="num">ك-${o.no}</span>`, `<span class="num">ك-${o.no}</span><span class="chip ${(Date.now() - new Date(o.created_at)) / 36e5 > WQ_LATE_H ? "bad" : "warn"}">لم تتم مزامنته · ينتظر ${woWait(o)}</span>`);
-  return h; }, "add95:woPanel");

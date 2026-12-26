@@ -44,8 +44,7 @@ function crBackupState(b, now){ const h = crAgeH(b?.last_ok, now);
   if (!isFinite(h) || h > 48) return "bad"; if (h > 26 || (b.job_last_fail && new Date(b.job_last_fail) > new Date(b.last_ok))) return "warn"; return "ok"; }
 const CR_CHIP = { ok:"chip ok", warn:"chip warn", bad:"chip bad", idle:"chip" }, CR_TXT = { ok:"سليم", warn:"انتبه", bad:"متعطل", idle:"خامل" };
 
-function crRender(r){ return hookPipe("crRender", crRender0, ...arguments); }
-function crRender0(r){ const now = Date.now(), inc = crIncidents(r.incidents), open = inc.filter(i => i.open),
+function crRender(r){ const now = Date.now(), inc = crIncidents(r.incidents), open = inc.filter(i => i.open),
     T = (r.trends || []).map(t => ({ ...t, st:crJobStats(t.days) })).sort((a, b) => (b.st.f - a.st.f) || crJob(a.job).localeCompare(crJob(b.job), "ar")),
     failing = T.filter(t => t.st.f > 0).length, IG = (r.integrations || []).map(i => ({ ...i, ...crIntegState(i, now) })),
     bst = crBackupState(r.backup || {}, now), igBad = IG.filter(i => i.s === "bad" || i.s === "warn").length, maxB = Math.max(1, ...(r.sizes || []).map(s => s.bytes || 0));
@@ -76,7 +75,7 @@ function crRender0(r){ const now = Date.now(), inc = crIncidents(r.incidents), o
   <div class="cr-two"><section class="cr-sec"><h4>النسخ الاحتياطي</h4><div class="cr-card ${bst}"><div class="cr-jh"><b>النسخة الكاملة اليومية</b><span class="${CR_CHIP[bst]}">${CR_TXT[bst]}</span></div>
     <dl class="cr-dl"><dt>آخر نجاح</dt><dd>${esc(hcT(b.last_ok))}</dd><dt>نسخ 7 أيام</dt><dd>${crNum(b.count_7d)}</dd><dt>المحفوظ</dt><dd>${arCount(crNum(b.kept), "نسخة")}</dd>
     <dt>نسخ الأقسام</dt><dd>${arCount(crNum(b.dept_count_1d), "قسم")} آخر يوم · ${esc(crAge(b.dept_last_ok, now))}</dd><dt>الحجم</dt><dd>${crBytes(b.bytes)}</dd>
-    <dt>آخر فشل للمهمة</dt><dd>${b.job_last_fail ? esc(hcT(b.job_last_fail)) : "لا يوجد"}</dd></dl></div></section>
+    <dt>آخر فشل للمهمة</dt><dd>${b.job_last_fail ? esc(hcT(b.job_last_fail)) : "لا يوجد"}</dd></dl></div></section>${crHbCard(r.heartbeat, now)}
     <section class="cr-sec"><h4>حجم الجداول الأساسية</h4><div class="cr-szs">${sizes}</div></section></div>
   <section class="cr-sec"><h4>سجل التنظيف الآلي</h4><div class="cr-scroll"><table class="tbl cr-tbl"><thead><tr><th>الوقت</th><th>الهدف</th><th>القاعدة</th><th>حُذف</th><th>مستثنى</th></tr></thead>
     <tbody>${clean || `<tr><td colspan="5"><div class="cr-none">لم يُحذف شيء بعد (أول تنظيف متوقع منتصف يناير 2027)</div></td></tr>`}</tbody></table></div></section>

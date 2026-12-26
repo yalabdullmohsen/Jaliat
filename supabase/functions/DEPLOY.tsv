@@ -18,4 +18,3 @@ wq-att-clean	false	المستودع (x-cron-key من app_secrets، يرسله pr
 rec-audio-clean	false	المستودع (x-cron-key من app_secrets؛ v393)
 permit-pdf	false	المستودع (x-cron-key من app_secrets للبناء، وجلسة بوابة تتحقق منها permit_pdf_for للتسليم)
 permit-old-clean	false	المستودع (x-cron-key من app_secrets؛ تشغيل يدوي بلا جدولة)
-rec-archive	false	المستودع (رمز إعداد يُستعمل مرة ثم x-device-key عشوائي للجهاز، وبصمتاهما في private.audio_device؛ لا أمر حذف؛ v732a)

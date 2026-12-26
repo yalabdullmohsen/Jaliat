@@ -45,7 +45,7 @@ test("الافتراضي «الحالية والقادمة» والفلاتر ا
   for (const k of ["active", "now", "next", "past", "off"]) assert.match(MOD, new RegExp(`\\b${k}:\\[`));
   for (const t of ["الحالية والقادمة", "الحالية", "القادمة", "المنتهية", "الملغاة والمؤجلة", "الكل"]) assert.ok(MOD.includes(`"${t}"`), t);
   assert.match(rd("src/modules/add.js"), /st:"active", \.\.\.o/, "F0 الافتراضي active");
-  assert.match(rd("src/build.py"), /def _auto\(ext\)/, "add219 تُضم تلقائيًا (v227)");
+  assert.match(rd("src/build.py"), /num\(f\) >= 218/, "add219 تُضم تلقائيًا (v227)");
   assert.ok(!/<style/i.test(MOD), "لا <style> داخل JS");
   assert.match(CSS, /\.av-bar/); assert.match(CSS, /tr\[data-avg="past"\]/); assert.match(CSS, /\.av-all/);
 });

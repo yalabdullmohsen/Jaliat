@@ -72,7 +72,7 @@ test("التشخيص لكل موظف مفعّل ولا يكشف صلاحية ا�
   }
 });
 test("البيانات ظاهرة في قائمة العمل للجميع وليست ضمن الإدارة",()=>{
-  const build=load("src/build.py"), nav=load("src/modules/add230.js"), compact=load("src/modules/add284.js");
+  const build=load("src/base/index.html"), nav=load("src/modules/add230.js"), compact=load("src/modules/add284.js");
   assert.match(build,/datacenter:vDataCenter/);
   assert.match(build,/data-nav="datacenter">/);
   assert.doesNotMatch(build,/data-nav="datacenter" class="admin-only"/);

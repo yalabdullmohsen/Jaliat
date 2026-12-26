@@ -311,7 +311,6 @@ tbody tr:hover{background:color-mix(in srgb,var(--primary-soft) 45%,transparent)
 .ht-setup .check>b{grid-column:1;font-size:var(--fs-sm)}.ht-setup .check>span{grid-column:1;color:var(--muted);font-size:var(--fs-xs);-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .ht-setup .check .br-acts{grid-column:2;grid-row:1/3;display:flex;gap:6px;margin:0}.ht-setup .check .btn{min-height:34px;padding:6px 12px;font-size:var(--fs-xs)}
 .ht-stats{display:grid;gap:10px}
-@media (min-width:1280px){.ht-stats{}}
 .ht-stats .ht-s{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:0!important;padding:12px 14px!important;margin:0;text-align:right;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md)}
 .ht-stats .ht-s b{order:-1;font-size:var(--fs-2xl);line-height:1.15;font-family:var(--f-display)}.ht-stats .ht-s span{font-size:var(--fs-xs);color:var(--muted)}.ht-stats .ht-s small{display:none}
 .ht-duo{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}

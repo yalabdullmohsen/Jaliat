@@ -105,8 +105,8 @@ const akWs = L => { const c = akCtx(), out = [];
   return out; };
 /* بلا تكرار أولًا، ثم ما تضيفه الوحدات (الأولويات ومواعيد الرادار، add251) */
 function wsTasks(){ return akWs(wsTasks0()); }
-function wsActions(){ return hookPipe("wsActions", () => akWs(wsActions0())); }
-function wsDates(){ return hookPipe("wsDates", () => akWs(wsDates0())); }
+function wsActions(){ return h251Actions(akWs(wsActions0())); }
+function wsDates(){ return h251Dates(akWs(wsDates0())); }
 hookOn("vHome:pre", () => { WSK.seen = new Set(); WSK.muted = 0; AK.at = 0; }, "add244:vHome");
 hookOn("vHome", h => {
   /* الإحاطة: سطر الرادار الذي ظهر في «ماذا عليّ اليوم» يُحذف منها، والباقي يحمل مفتاحه */
@@ -141,10 +141,6 @@ async function txFetch(){
   AK.at = 0;
   if (matchMedia("(min-width: 761px)").matches && !TX.list.some(r => r.ref === TX.sel)) TX.sel = TX.list[0]?.ref || "";
   if (TX.sel) txTimeline(TX.sel); }
-hookOn("txListHTML", h => { const by = new Map(TX.list.map(r => [r.ref, r]));
-  return h.replace(/<button type="button" class="tx-row([^"]*)" data-txsel="([^"]*)"([^>]*)>([\s\S]*?)<\/button>/g, (m, cl, ref, rest, inner) => {
-    const r = by.get(ref.replace(/&quot;/g, '"').replace(/&amp;/g, "&")); if (!r) return m; const k = alertKey(r, "tx"), t = r.open ? akTags(k, "tx") : "";
-    return `<button type="button" class="tx-row${cl}${r.cls ? " tx-k-" + esc(r.cls) : ""}" data-txsel="${ref}"${rest} data-ak="${esc(k)}">${t ? inner.replace(/(<span class="tx-subj">)/, `<span class="tx-akr">${t}</span>$1`) : inner}</button>`; }); }, "add244:txListHTML");
 const txCanClose = () => !!S.me && S.canWrite && (S.admin || S.role === "editor" || S.me.role === "editor" || S.me.role === "admin");
 const txIsAdmin = () => !!S.admin || S.role === "admin" || S.me?.role === "admin";
 function txAcBox(r){

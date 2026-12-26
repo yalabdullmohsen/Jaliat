@@ -37,26 +37,6 @@ function monthCmp(){ const m = monthNow(), p = mPrev(), E = S.E, R = S.reqs || [
   return `<div class="panel"><div class="panel-h"><h3>هذا الشهر مقارنة بالشهر السابق</h3><span class="s">${esc(monLabel(m))} ← ${esc(monLabel(p))}</span></div><div class="mc96">${rows.map(([l, a, b, go, f]) => {
     const d = a - b, c = d > 0 ? "ok" : d < 0 ? "bad" : "";
     return goBtn(go, f, `<span>${esc(l)}</span><b class="num">${a}</b><small class="${c}">${d > 0 ? "▲ " + d : d < 0 ? "▼ " + -d : "بلا تغيير"} <span class="s">(السابق ${b})</span></small>`, "mc96-i"); }).join("")}</div></div>`; }
-hookOn("vStatsAll", h => { const E = S.E;
-  const run = E.filter(RUN).length, cf = E.filter(e => e.cf.length).length, miss = fixRows().length;
-  const mos = new Set(E.map(e => e.mosque).filter(Boolean)).size, lects = new Set(E.flatMap(e => e.names)).size, activeC = new Set(E.map(e => e.comm).filter(Boolean)).size;
-  const kp = `<div class="kpis k6">${kpiB("كل الأنشطة", E.length, "acts", F0({ st:"" }))}${kpiB("الجارية الآن", run, "acts", F0({ st:"run" }), "ok", pct(run, E.length) + "%")}
-    ${kpiB("تعارضات", cf, "acts", F0({ st:"cf" }), "bad")}${kpiB("ناقصة البيانات", miss, "fix", null, "warn")}
-    ${kpiB("المساجد المستخدمة", mos, "stats", { stab:"mos", small:"" }, "gold", `من ${arCount(S.mosques.length, "مسجد", { acc:1 })}`)}${kpiB("الجاليات النشطة", activeC, "stats", { stab:"comms" }, "t3", `من ${arCount(commNames.length, "جالية", { acc:1 })}`)}
-    ${kpiB("المحاضرون", lects, "stats", { stab:"acts" }, "t1")}</div>`;
-  const cnt = (L, k) => { const m = new Map(); L.forEach(e => { const v = k(e); if (v !== undefined) m.set(v, (m.get(v) || 0) + 1); }); return [...m].sort((a, b) => b[1] - a[1]); };
-  const live = E.filter(RUN);
-  const byMos = cnt(live.filter(e => e.mosque), e => e.mosque).slice(0, 10), byLect = cnt(live.flatMap(e => e.names.map(n => ({ n }))), x => x.n).slice(0, 10);
-  const grid = `<div class="sgrid">
-    ${distPanel("حسب الجالية (الجارية)", cnt(live, e => e.comm || "").slice(0, 12), "acts", k => F0({ comm:k, st:"run" }))}
-    ${distPanel("حسب المحافظة (الجارية)", cnt(live, e => e.gov || ""), "acts", k => F0({ gov:k, st:"run" }))}
-    ${distPanel("حسب النوع (الجارية)", cnt(live, e => e.type || ""), "acts", k => F0({ type:k, st:"run" }))}
-    ${distPanel("حسب اللغة (الجارية)", cnt(live, e => langOfComm(e.comm)), "stats", () => ({ stab:"comms" }), "اللغة من الجالية")}
-    <div class="panel"><div class="panel-h"><h3>أكثر المساجد نشاطًا (الجارية)</h3></div><div class="list">${byMos.map(([id, n], i) => `<button type="button" class="li" data-open="mos:${esc(id)}"><span class="rk num">${i + 1}</span><span><span class="t">مسجد ${esc(mosBy[id]?.name || id)}</span><br><span class="s">${esc([mosBy[id]?.area, mosBy[id]?.gov].filter(Boolean).join("، "))}</span></span><span class="pill">${arCount(n, "نشاط")}</span></button>`).join("") || `<div class="empty">—</div>`}</div></div>
-    <div class="panel"><div class="panel-h"><h3>أكثر المحاضرين نشاطًا (الجارية)</h3></div><div class="list">${byLect.map(([l, n], i) => `<button type="button" class="li" data-lect="${esc(l)}"><span class="rk num">${i + 1}</span><span class="t">${esc(l)}</span><span class="pill">${arCount(n, "نشاط")}</span></button>`).join("") || `<div class="empty">—</div>`}</div></div>
-  </div>`;
-  const tail = h.indexOf('<div class="panel"><div class="panel-h"><h3>الأنشطة الجارية خلال أيام الأسبوع');
-  return kp + monthCmp() + grid + (tail >= 0 ? h.slice(tail) : ""); }, "add96:vStatsAll");
 
 /* 3) الربط: المسجد ← أنشطته وجالياته وخطباؤه وتصاريحه وتعارضاته؛ المحاضر ← أنشطته وتصاريحه؛ النشاط ← مسجده ومحاضره وجاليته وتعارضاته */
 const actLk = e => lkRow("i-cal", `${e.title || e.type || "نشاط"} · ${e.comm || "بلا جالية"}`, [e.lect, e.time, e.st].filter(Boolean).join(" · "), `act:${e.id}`, e.cf.length ? `<span class="chip bad">تعارض</span>` : "");
@@ -87,3 +67,25 @@ hookOn("actForm", (_r, id, preset) => { const e = id && S.byId.get(id); if (!e |
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-lect]"); if (!t) return; ev.stopPropagation(); lectForm(t.dataset.lect); }, true);
 
 /* 4) تنبيهات من البيانات داخل «ملخص الآن» في الجرس (لا إشعارات إضافية) */
+/* «الإجمالي» في الإحصائيات: الأرقام، ومقارنة الشهر، والتوزيعات، وأيام الأسبوع */
+function vStatsAll(){ const E = S.E;
+  const run = E.filter(RUN).length, cf = E.filter(e => e.cf.length).length, miss = fixRows().length;
+  const mos = new Set(E.map(e => e.mosque).filter(Boolean)).size, lects = new Set(E.flatMap(e => e.names)).size, activeC = new Set(E.map(e => e.comm).filter(Boolean)).size;
+  const kp = `<div class="kpis k6">${kpiB("كل الأنشطة", E.length, "acts", F0({ st:"" }))}${kpiB("الجارية الآن", run, "acts", F0({ st:"run" }), "ok", pct(run, E.length) + "%")}
+    ${kpiB("تعارضات", cf, "acts", F0({ st:"cf" }), "bad")}${kpiB("ناقصة البيانات", miss, "fix", null, "warn")}
+    ${kpiB("المساجد المستخدمة", mos, "stats", { stab:"mos", small:"" }, "gold", `من ${arCount(S.mosques.length, "مسجد", { acc:1 })}`)}${kpiB("الجاليات النشطة", activeC, "stats", { stab:"comms" }, "t3", `من ${arCount(commNames.length, "جالية", { acc:1 })}`)}
+    ${kpiB("المحاضرون", lects, "stats", { stab:"acts" }, "t1")}</div>`;
+  const cnt = (L, k) => { const m = new Map(); L.forEach(e => { const v = k(e); if (v !== undefined) m.set(v, (m.get(v) || 0) + 1); }); return [...m].sort((a, b) => b[1] - a[1]); };
+  const live = E.filter(RUN);
+  const byMos = cnt(live.filter(e => e.mosque), e => e.mosque).slice(0, 10), byLect = cnt(live.flatMap(e => e.names.map(n => ({ n }))), x => x.n).slice(0, 10);
+  const grid = `<div class="sgrid">
+    ${distPanel("حسب الجالية (الجارية)", cnt(live, e => e.comm || "").slice(0, 12), "acts", k => F0({ comm:k, st:"run" }))}
+    ${distPanel("حسب المحافظة (الجارية)", cnt(live, e => e.gov || ""), "acts", k => F0({ gov:k, st:"run" }))}
+    ${distPanel("حسب النوع (الجارية)", cnt(live, e => e.type || ""), "acts", k => F0({ type:k, st:"run" }))}
+    ${distPanel("حسب اللغة (الجارية)", cnt(live, e => langOfComm(e.comm)), "stats", () => ({ stab:"comms" }), "اللغة من الجالية")}
+    <div class="panel"><div class="panel-h"><h3>أكثر المساجد نشاطًا (الجارية)</h3></div><div class="list">${byMos.map(([id, n], i) => `<button type="button" class="li" data-open="mos:${esc(id)}"><span class="rk num">${i + 1}</span><span><span class="t">مسجد ${esc(mosBy[id]?.name || id)}</span><br><span class="s">${esc([mosBy[id]?.area, mosBy[id]?.gov].filter(Boolean).join("، "))}</span></span><span class="pill">${arCount(n, "نشاط")}</span></button>`).join("") || `<div class="empty">—</div>`}</div></div>
+    <div class="panel"><div class="panel-h"><h3>أكثر المحاضرين نشاطًا (الجارية)</h3></div><div class="list">${byLect.map(([l, n], i) => `<button type="button" class="li" data-lect="${esc(l)}"><span class="rk num">${i + 1}</span><span class="t">${esc(l)}</span><span class="pill">${arCount(n, "نشاط")}</span></button>`).join("") || `<div class="empty">—</div>`}</div></div>
+  </div>`;
+  const byDay = WEEK.map(d => [DAYS[d], E.filter(e => e.now && e.days.includes(d)).length]); const maxD = Math.max(1, ...byDay.map(r => r[1]));
+  return kp + monthCmp() + grid + `<div class="panel"><div class="panel-h"><h3>الأنشطة الجارية خلال أيام الأسبوع</h3></div><div class="panel-b"><div class="vbars">
+    ${byDay.map(([d, n]) => `<div class="vbar"><span class="num">${n}</span><span class="col" style="height:${n / maxD * 100}%"></span><span>${esc(d)}</span></div>`).join("")}</div></div></div>`; }

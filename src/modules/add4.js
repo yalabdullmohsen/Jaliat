@@ -17,27 +17,6 @@ function commRows(){
       govs:[...new Set(L.map(e => e.gov).filter(Boolean))] };
   }).sort((a, b) => b.L.length - a.L.length || b.kh - a.kh);
 }
-function vStatsAll(){ return hookPipe("vStatsAll", vStatsAll0); }
-function vStatsAll0(){
-  const E = S.E, run = E.filter(RUN).length;
-  const mos = new Set(E.map(e => e.mosque).filter(Boolean)).size, lects = new Set(E.flatMap(e => e.names)).size;
-  const activeC = new Set(E.map(e => e.comm).filter(Boolean)).size;
-  const byType = TYPES.map(t => [t, E.filter(e => e.type === t).length]);
-  const byGov = GOVS.map(g => [g, E.filter(e => e.gov === g).length]).sort((a, b) => b[1] - a[1]);
-  const byDay = WEEK.map(d => [DAYS[d], E.filter(e => e.now && e.days.includes(d)).length]); const maxD = Math.max(1, ...byDay.map(r => r[1]));
-  const slots = ["الفجر", "الصباح", "الجمعة", "العصر", "المغرب", "العشاء", "غير محدد"].map(s => [s, E.filter(e => slotName(e.time) === s).length]).filter(r => r[1]);
-  const sts = ["جارٍ", "ينتهي قريباً", "قادم", "منتهٍ", "بلا تاريخ", "مكتمل", "مؤجل", "ملغى"].map(s => [s, E.filter(e => e.st === s).length]).filter(r => r[1]);
-  return `<div class="kpis k6">${kp("كل الأنشطة", E.length)}${kp("الجارية الآن", run, "ok", pct(run, E.length) + "%")}${kp("المساجد المستخدمة", mos, "gold", `من ${arCount(S.mosques.length, "مسجد", { acc:1 })}`)}
-    ${kp("الجاليات النشطة", activeC, "t3", `من ${arCount(commNames.length, "جالية", { acc:1 })}`)}${kp("المحاضرون", lects, "t1")}${kp("مساجد خطبة الجمعة", S.khatibs.size, "t2")}</div>
-  <div class="sgrid">
-    <div class="panel"><div class="panel-h"><h3>حسب نوع النشاط</h3></div><div class="panel-b"><div class="tbig">${byType.map(([t, n]) => `<div class="tb ${TK[t]}"><b class="num">${n}</b><span>${esc(TPL[t])}</span><small>${pct(n, E.length)}%</small></div>`).join("")}</div></div></div>
-    <div class="panel"><div class="panel-h"><h3>حسب الحالة</h3></div><div class="panel-b">${barList(sts, 0, k => ({ "جارٍ":"var(--ok)", "ينتهي قريباً":"var(--warn)", "منتهٍ":"var(--bad)", "بلا تاريخ":"var(--bad)", "قادم":"var(--gold)" }[k] || "var(--muted)"))}</div></div>
-    <div class="panel"><div class="panel-h"><h3>حسب المحافظة</h3></div><div class="panel-b">${barList(byGov)}</div></div>
-    <div class="panel"><div class="panel-h"><h3>حسب وقت الصلاة</h3></div><div class="panel-b">${barList(slots, 0, () => "var(--gold)")}</div></div>
-  </div>
-  <div class="panel"><div class="panel-h"><h3>الأنشطة الجارية خلال أيام الأسبوع</h3></div><div class="panel-b"><div class="vbars">
-    ${byDay.map(([d, n]) => `<div class="vbar"><span class="num">${n}</span><span class="col" style="height:${n / maxD * 100}%"></span><span>${esc(d)}</span></div>`).join("")}</div></div></div>`;
-}
 function vStatsComms(){
   const R = commRows(); const mx = Math.max(1, ...R.map(r => r.L.length));
   const tot = TYPES.map((_, i) => R.reduce((s, r) => s + r.t[i], 0));

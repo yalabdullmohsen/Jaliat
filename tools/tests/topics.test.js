@@ -1,0 +1,6 @@
+// كل وحدة في موضوع واحد من tools/topics.txt، فيوصل where.py --topic إلى ملفاته مباشرة
+const { test } = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), R = path.join(__dirname, "../..");
+test("فهرس المواضيع كامل بلا تكرار", () => { const L = fs.readFileSync(path.join(R, "tools/topics.txt"), "utf8").split("\n").filter(l => l && l[0] !== "#").flatMap(l => l.split("|")[2].trim().split(/\s+/)), F = fs.readdirSync(path.join(R, "src/modules")).filter(f => /^add\d*\.js$/.test(f)).map(f => f.slice(0, -3)); assert.deepEqual([...L].sort(), F.sort()); });
+/* شاشة تُعدَّل في قالبها لا بعد رسمها: hookOn لشاشة (v…) يضيف قبلها أو بعدها، ولا يعيد تركيب نصها بـreplace */
+test("لا ترقيع لنص شاشة بعد رسمها", () => { const M = path.join(R, "src/modules"), bad = []; for (const f of fs.readdirSync(M).filter(f => f.endsWith(".js"))) { const s = fs.readFileSync(path.join(M, f), "utf8"); for (const m of s.matchAll(/hookOn\("(v[A-Z][\w:]*)", h =>/g)) { const b = s.slice(m.index, s.indexOf(`"add`, m.index)); if (/\bh ?= ?h\.replace\(|return h\.replace\(/.test(b)) bad.push(f + " " + m[1]); } }
+  assert.deepEqual(bad.sort(), ["add244.js vHome", "add342.js vBackups"]); });

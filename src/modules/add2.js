@@ -67,9 +67,6 @@ async function delComment(id, btn){
   if (id && S.form?.kind === "act") $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost cp-ask" type="button" data-iaopen>${icon("i-spark")} اسأل المساعد</button>`); }, "add2:actForm");
  hookOn("khForm", (_r, id) => { if (id && S.form?.kind === "kh") attachCmts("khatibs", id); }, "add2:khForm");
  hookOn("noteForm", (_r, id) => { if (id && S.form?.kind === "note") attachCmts("notes", id); }, "add2:noteForm");
- hookOn("listForm", (_r, kind, key) => {
-  if ((kind === "mos" || kind === "doc") && key !== undefined && S.form?.i >= 0) attachCmts(kind === "mos" ? "mosques" : "docs", String(key));
-  if (kind === "doc" && key !== undefined && docBy[key]) $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost cp-ask" type="button" data-iaopen>${icon("i-spark")} اسأل المساعد</button>`); }, "add2:listForm");
 
 /* ---------- private notebook ---------- */
 const MCOL = { "":"var(--surface)", g:"var(--oks)", y:"var(--gold-soft)", b:"var(--t1s)", r:"var(--bads)", p:"var(--t2s)" };
@@ -122,14 +119,6 @@ async function mineDelete(btn){
 }
 
 /* ---------- home panel: latest comments ---------- */
-hookOn("vHome", h => {
-  
-  const L = S.cm.slice(0, 6);
-  const panel = `<div class="panel"><div class="panel-h"><h3>آخر التعليقات</h3><span class="chip">${S.cm.filter(c => !c.private).length}</span></div><div class="list">
-    ${L.map(c => { const tg = cmTarget(c.tbl, c.row_id); return `<button class="li"${tg.open ? ` data-open="${esc(tg.open)}"` : ""}><span class="av-s">${esc(whoName(c.user_id).trim().charAt(0))}</span><span style="min-width:0"><span class="t">${esc(whoName(c.user_id))}</span> <span class="s">على ${esc(tg.l)}${c.private ? " · خاصة" : ""}</span><br><span class="s cm-1">${esc(c.body)}</span></span><span class="s num">${fmtTime(c.created_at).split(" ")[0]}</span></button>`; }).join("") || `<div class="empty">لا تعليقات بعد، افتح أي نشاط واكتب تعليقًا في أسفله</div>`}</div></div>`;
-  const k = '<div class="panel"><div class="panel-h"><h3>المتصلون الآن</h3>';
-  return h.includes(k) ? h.replace(k, panel + k) : h + panel;
-}, "add2:vHome");
 /* comment count in the activities table */
 function actsTable2(list, showComm){
   const h = actsTableBase(list, showComm);
@@ -160,3 +149,11 @@ document.addEventListener("input", ev => {
 });
 document.addEventListener("keydown", ev => { if (ev.target.id === "cm-in" && ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); addComment(); } });
 hookOn("boot9", () => { Promise.all([loadComments(), loadMine()]).then(() => { liveComments(); if ($("#drawer").hidden && S.view !== "ai") render(); }); }, "add2:_boot9b");
+/* ملاحظات المسجد والموافقة، وزر المساعد، بعد رسم النافذة (listForm) */
+function listFormExtra(kind, key){
+  if ((kind === "mos" || kind === "doc") && key !== undefined && S.form?.i >= 0) attachCmts(kind === "mos" ? "mosques" : "docs", String(key));
+  if (kind === "doc" && key !== undefined && docBy[key]) $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost cp-ask" type="button" data-iaopen>${icon("i-spark")} اسأل المساعد</button>`); }
+/* آخر التعليقات في الرئيسية (vHome0) */
+function cmHomePanel(){ const L = S.cm.slice(0, 6);
+  return `<div class="panel"><div class="panel-h"><h3>آخر التعليقات</h3><span class="chip">${S.cm.filter(c => !c.private).length}</span></div><div class="list">
+    ${L.map(c => { const tg = cmTarget(c.tbl, c.row_id); return `<button class="li"${tg.open ? ` data-open="${esc(tg.open)}"` : ""}><span class="av-s">${esc(whoName(c.user_id).trim().charAt(0))}</span><span style="min-width:0"><span class="t">${esc(whoName(c.user_id))}</span> <span class="s">على ${esc(tg.l)}${c.private ? " · خاصة" : ""}</span><br><span class="s cm-1">${esc(c.body)}</span></span><span class="s num">${fmtTime(c.created_at).split(" ")[0]}</span></button>`; }).join("") || `<div class="empty">لا تعليقات بعد، افتح أي نشاط واكتب تعليقًا في أسفله</div>`}</div></div>`; }

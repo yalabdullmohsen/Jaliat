@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>نظام أنشطة الجاليات</title><meta name="description" content="نظام إدارة أنشطة الجاليات في وزارة الشؤون الإسلامية."><meta property="og:type" content="website"><meta property="og:site_name" content="إنجاز"><meta property="og:locale" content="ar_KW"><meta property="og:title" content="إنجاز · قسم الجاليات"><meta property="og:description" content="نظام إدارة أنشطة الجاليات في وزارة الشؤون الإسلامية."><meta property="og:url" content="https://injazkwt.com/"><meta property="og:image" content="https://injazkwt.com/brand/og-injaz.jpg?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="إنجاز · قسم الجاليات"><meta name="twitter:card" content="summary_large_image">
+<title>إنجاز — قسم الجاليات</title><meta name="description" content="نظام إدارة أنشطة الجاليات في وزارة الشؤون الإسلامية."><meta property="og:type" content="website"><meta property="og:site_name" content="إنجاز"><meta property="og:locale" content="ar_KW"><meta property="og:title" content="إنجاز · قسم الجاليات"><meta property="og:description" content="نظام إدارة أنشطة الجاليات في وزارة الشؤون الإسلامية."><meta property="og:url" content="https://injazkwt.com/"><meta property="og:image" content="https://injazkwt.com/brand/og-injaz.jpg?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="إنجاز · قسم الجاليات"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F8F6F0">
 <script>/* منع تضمين الصفحة داخل موقع آخر (clickjacking): الإطار المسموح من الموقع نفسه فقط */
 if(self!==top){var ok=false;try{ok=top.location.origin===location.origin}catch(_){/* إطار من موقع آخر */}if(!ok){document.documentElement.style.display="none";throw new Error("frame")}}
@@ -14,11 +14,13 @@ if(self!==top){var ok=false;try{ok=top.location.origin===location.origin}catch(_
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="أنشطة الجاليات">
+<meta name="apple-mobile-web-app-title" content="إنجاز">
 <meta name="robots" content="noindex,nofollow">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/icon-180.png">
-<link rel="icon" href="/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-v2-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon-96.png?v=2">
+<link rel="shortcut icon" href="favicon.ico?v=2">
 <link rel="preload" href="/brand/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Layout: fixed right sidebar (RTL) + working area of panels; drawer slides from the left for forms. */
@@ -41,9 +43,9 @@ h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
 .login-card{width:min(440px,calc(100vw - 32px));min-width:0;grid-template-columns:minmax(0,1fr);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-xl);box-shadow:var(--shadow);padding:36px 32px;display:grid;gap:18px;text-align:center}
 .lg-form{display:grid;gap:14px;text-align:right}
 .lg-form .f{width:100%;font-size:var(--fs-lg);padding:12px 14px}
-.login-card .mark{width:64px;height:64px;margin:0 auto;color:var(--primary)}
+.login-card .mark{margin:0 auto;color:var(--primary)}
 .login-card .org{color:var(--muted);font-size:var(--fs-sm);margin:0}
-.login-card h1{font-size:var(--fs-3xl);font-weight:600}
+.login-card h1{font-weight:600}
 .login-card .dept{margin:-8px 0 0;color:var(--gold);font-weight:600;font-size:var(--fs-md)}
 .who{display:flex;align-items:center;gap:12px;background:var(--surface-2);border-radius:var(--radius-md);padding:12px 14px;text-align:right}
 .who img{width:42px;height:42px;border-radius:50%;flex:none}
@@ -58,8 +60,8 @@ h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
 .shell{display:grid;grid-template-columns:248px 1fr;min-height:100%}
 .side{color:var(--side-ink);display:flex;flex-direction:column;gap:6px;padding:20px 14px;position:sticky;top:0;height:100vh;height:100dvh;overflow:auto}
 .brand{display:flex;gap:10px;align-items:center;padding:4px 8px 16px;margin-bottom:8px}
-.brand svg{width:34px;height:34px;color:var(--gold);flex:none}
-.brand b{font-family:var(--f-display);font-weight:600;font-size:var(--fs-lg);display:block;line-height:1.3}
+.brand svg{flex:none}
+.brand b{font-family:var(--f-display);font-weight:600;display:block;line-height:1.3}
 .brand span{font-size:var(--fs-2xs);color:var(--side-muted)}
 .nav{display:grid;gap:2px}
 .nav button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:9px 12px;text-align:right;font-size:var(--fs-md)}
@@ -182,7 +184,7 @@ td .s{font-size:var(--fs-xs);color:var(--muted)}
 #net-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 16px 0;padding:8px 14px;background:var(--color-warning-soft);color:var(--ink);border-radius:var(--radius-md);font-size:var(--fs-sm)}
 #net-bar .btn{flex:none}
 .loading{padding:60px 0;text-align:center}
-@media (max-width:1100px){.kpis{}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1100px){.grid2{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:900px){
   .shell{grid-template-columns:1fr}
   .side{position:fixed;inset:0 0 0 auto;width:270px;z-index:25;height:auto;transform:translateX(100%);transition:transform var(--t-base);padding-top:calc(20px + env(safe-area-inset-top,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
@@ -218,14 +220,31 @@ td .s{font-size:var(--fs-xs);color:var(--muted)}
   .drawer-h,.drawer-b,.drawer-f{padding-left:16px;padding-right:16px}
 }
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.brand svg{color:#fff;width:38px;height:38px}
+.brand b{font-size:21px;letter-spacing:.3px}
+.login-card .mark{width:76px;height:76px}
+.login-card h1{font-size:34px}
+.sys-tag{margin:-6px 0 8px;color:var(--muted);font-size:14px;text-align:center}
+.nav .sep{font-weight:700;padding:14px 12px 4px;display:flex;align-items:center;gap:6px;width:100%;min-height:0;background:none;border:0;color:var(--side-muted);font-size:11.5px;letter-spacing:.04em;cursor:pointer;text-align:right}
+.nav .sep:hover{color:var(--side-ink);background:none}
+.nav .sep span{flex:1}
+#nav .sep .ng-ch{width:12px;height:12px;transition:transform .2s;transform:rotate(90deg)}
+.nav .ng.cl .ng-ch{transform:rotate(180deg)}
+.nav .ng.cl .ng-b{display:none}
+.nav .ng-n{background:var(--side-hi);color:var(--side-ink);border-radius:999px;font-size:10.5px;padding:0 7px;letter-spacing:0}
+/*__CSS__*/
 </style>
 
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="star" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><rect x="14" y="14" width="36" height="36" rx="2"/><rect x="14" y="14" width="36" height="36" rx="2" transform="rotate(45 32 32)"/><circle cx="32" cy="32" r="7"/></g></symbol>
+  <symbol id="star" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="6"/><path d="M32 8a24 24 0 1 1-22.6 16" fill="none" stroke="#d9b54a" stroke-width="6" stroke-linecap="round"/><path d="M22 33l7 7 14-15" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></g></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 21v-5h-5"/></g></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></g></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M17 20h4v-3M14 20h.01"/></g></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-people" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.6-.2 4.6 1.4 5.4 4.4"/></g></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></symbol>
@@ -241,6 +260,37 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.2 4-6.5 8-6.5s7 2.3 8 6.5"/></g></symbol>
   <symbol id="i-log" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></g></symbol>
+ <symbol id="i-cam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="4"/></g></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></g></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/></g></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></g></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.8z"/><path d="M9 8.5c0 3.5 2.5 6.5 6.5 6.5l1-1.6-2-1-1 .8c-1-.4-2.3-1.7-2.7-2.7l.8-1-1-2z"/></g></symbol>
+  <symbol id="i-hall" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 20h18M5 20V9l7-5 7 5v11"/><path d="M9 20v-5h6v5M9 11h6"/></g></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></g></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/></g></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></g></symbol>
+  <symbol id="i-checksq" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12.5l2.7 2.7L16 9.8"/></g></symbol>
+  <symbol id="i-hourglass" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10M7 21h10"/><path d="M8 3v3a4 4 0 0 0 8 0V3M8 21v-3a4 4 0 0 1 8 0v3"/></g></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-7 7 6 6 0 0 1-5-3l-2-3.5a1.5 1.5 0 0 1 2.6-1.5L8 15"/></g></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L3 10.5l7 2.5 2.5 7z"/><path d="M10 13L21 3"/></g></symbol>
+  <symbol id="i-clipb" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/></g></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></g></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></g></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 11H5v10h14V11h-2"/></g></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></g></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></g></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/></g></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></g></symbol>
+  <symbol id="i-ban" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></g></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></g></symbol>
+  <symbol id="i-paperclip" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5l-8.3 8.3a5 5 0 0 1-7.1-7.1l8.8-8.8a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-2.8-2.8l7.8-7.8"/></g></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
@@ -251,7 +301,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   <div class="login-card">
     <svg class="mark"><use href="#star"/></svg>
     <p class="org">وزارة الشؤون الإسلامية · إدارة العلاقات الخارجية</p>
-    <h1>نظام أنشطة الجاليات</h1>
+    <h1>إنجاز</h1><p class="sys-tag">منصة إدارة العلاقات الخارجية: الأقسام والمهام والإنجاز</p>
     <p class="dept">ادخل بحسابك، ويفتح لك قسمك مباشرة</p>
     <form id="lg-form" class="lg-form" autocomplete="on" novalidate>
       <div class="fld"><label for="lg-user">اسم المستخدم</label><input class="f" id="lg-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr" required></div>
@@ -265,35 +315,74 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 <div id="app" class="shell" hidden>
   <aside class="side" id="side">
-    <div class="brand"><svg><use href="#star"/></svg><div><b>أنشطة الجاليات</b><span>قسم الجاليات ورعاية المهتدين</span></div></div>
+    <div class="brand"><svg><use href="#star"/></svg><div><b>إنجاز</b><span>قسم الجاليات ورعاية المهتدين</span></div><button class="collapse" id="collapse" title="طي القائمة الجانبية" aria-label="طي القائمة"><svg><use href="#i-chev"/></svg></button></div>
     <nav class="nav" id="nav">
-      <button data-nav="home"><svg><use href="#i-home"/></svg>الرئيسية</button>
-      <button data-nav="khatibs"><svg><use href="#i-mic"/></svg>خطباء الجاليات</button>
-      <button data-nav="acts"><svg><use href="#i-list"/></svg>الأنشطة</button>
-      <button data-nav="comms"><svg><use href="#i-people"/></svg>الجاليات</button>
-      <button data-nav="cal"><svg><use href="#i-cal"/></svg>التقويم</button>
-      <button data-nav="stats"><svg><use href="#i-chart"/></svg>الإحصائيات</button>
-      <div class="sep">السجلات</div>
-      <button data-nav="mosques"><svg><use href="#i-dome"/></svg>المساجد</button>
-      <button data-nav="docs"><svg><use href="#i-doc"/></svg>الوثائق</button>
-      <button data-nav="coords"><svg><use href="#i-badge"/></svg>المنسقون</button>
-      <button data-nav="notes"><svg><use href="#i-note"/></svg>الملاحظات</button>
-      <div class="sep admin-only" hidden>الإدارة</div>
-      <button data-nav="users" class="admin-only" hidden><svg><use href="#i-users"/></svg>المستخدمون والصلاحيات</button>
-      <button data-nav="audit"><svg><use href="#i-log"/></svg>سجل التعديلات</button>
+      <button data-nav="home"><svg><use href="#i-home"/></svg><span>الرئيسية</span></button>
+      <button data-nav="inbox"><svg><use href="#i-req"/></svg><span>طلبات المنسقين</span></button>
+      <button data-nav="acts"><svg><use href="#i-list"/></svg><span>الأنشطة</span></button>
+      <button data-nav="permits"><svg><use href="#i-qr"/></svg><span>التصاريح</span></button>
+      <button data-nav="sermrec"><svg><use href="#i-mic"/></svg><span>تسجيلات الخطب</span></button>
+      <button data-nav="watheqa"><svg><use href="#i-doc"/></svg><span>وثيقة</span></button>
+      <div class="ng" data-g="1"><button type="button" class="sep" data-ng="1" aria-expanded="true"><span>المتابعة اليومية</span><svg class="ng-ch"><use href="#i-chev"/></svg></button><div class="ng-b">
+      <button data-nav="tasks"><svg><use href="#i-list"/></svg><span>المهام</span></button>
+      <button data-nav="fix"><svg><use href="#i-note"/></svg><span>بيانات ناقصة</span></button>
+      <button data-nav="avail"><svg><use href="#i-cal"/></svg><span>هل المسجد متاح؟</span></button>
+      <button data-nav="halls"><svg><use href="#i-hall"/></svg><span>حجز القاعات</span></button>
+      <button data-nav="questions"><svg><use href="#i-chat"/></svg><span>الأسئلة</span></button>
+      </div></div>
+      <div class="ng" data-g="2"><button type="button" class="sep" data-ng="2" aria-expanded="true"><span>الجدول</span><svg class="ng-ch"><use href="#i-chev"/></svg></button><div class="ng-b">
+      <button data-nav="cal"><svg><use href="#i-cal"/></svg><span>التقويم</span></button>
+      <button data-nav="weekly"><svg><use href="#i-cal"/></svg><span>الجدول الأسبوعي</span></button>
+      <button data-nav="lmap"><svg><use href="#i-pin"/></svg><span>خريطة الدروس</span></button>
+      <button data-nav="docs"><svg><use href="#i-doc"/></svg><span>الوثائق</span></button>
+      </div></div>
+      <div class="ng" data-g="3"><button type="button" class="sep" data-ng="3" aria-expanded="true"><span>الجاليات والخطباء</span><svg class="ng-ch"><use href="#i-chev"/></svg></button><div class="ng-b">
+      <button data-nav="comms"><svg><use href="#i-people"/></svg><span>الجاليات</span></button>
+      <button data-nav="coords"><svg><use href="#i-badge"/></svg><span>المنسقون</span></button>
+      <button data-nav="mosques"><svg><use href="#i-dome"/></svg><span>المساجد</span></button>
+      <button data-nav="khatibs"><svg><use href="#i-mic"/></svg><span>خطباء الجاليات</span></button>
+      <button data-nav="rewards"><svg><use href="#i-badge"/></svg><span>مكافآت الخطباء</span></button>
+      <button data-nav="coordeval"><svg><use href="#i-chart"/></svg><span>تقييم المنسقين</span></button>
+      <button data-nav="portal"><svg><use href="#i-link"/></svg><span>بوابة المنسقين</span></button>
+      </div></div>
+      <div class="ng" data-g="4"><button type="button" class="sep" data-ng="4" aria-expanded="true"><span>التواصل</span><svg class="ng-ch"><use href="#i-chev"/></svg></button><div class="ng-b">
+      <button data-nav="whatsapp"><svg><use href="#i-wa"/></svg><span>واتساب القسم</span></button>
+      <button data-nav="renew"><svg><use href="#i-bell"/></svg><span>تذكيرات المنسقين</span></button>
+      </div></div>
+      <div class="ng" data-g="5"><button type="button" class="sep" data-ng="5" aria-expanded="true"><span>التقارير</span><svg class="ng-ch"><use href="#i-chev"/></svg></button><div class="ng-b">
+      <button data-nav="report"><svg><use href="#i-chart"/></svg><span>التقرير الشهري</span></button>
+      <button data-nav="stats"><svg><use href="#i-chart"/></svg><span>الإحصائيات</span></button>
+      <button data-nav="notes"><svg><use href="#i-note"/></svg><span>الملاحظات</span></button>
+      <button data-nav="mine"><svg><use href="#i-lock"/></svg><span>ملاحظاتي الخاصة</span></button>
+      <button data-nav="odsave"><svg><use href="#i-down"/></svg><span>حفظ في OneDrive</span></button>
+      </div></div>
+      <div class="ng" data-g="6"><button type="button" class="sep" data-ng="6" aria-expanded="true"><span>المساعدة</span><svg class="ng-ch"><use href="#i-chev"/></svg></button><div class="ng-b">
+      <button data-nav="datacenter"><svg><use href="#i-doc"/></svg><span>البيانات</span></button>
+      <button data-nav="guide"><svg><use href="#i-doc"/></svg><span>الدليل</span></button>
+      <button data-nav="copilot" class="cp-nav"><svg><use href="#i-spark"/></svg><span>Copilot</span></button>
+      <button data-nav="changes"><svg><use href="#i-log"/></svg><span>سجل التحديثات</span></button>
+      </div></div>
+      <div class="ng admin-only" data-g="7" hidden><button type="button" class="sep" data-ng="7" aria-expanded="true"><span>الإدارة</span><svg class="ng-ch"><use href="#i-chev"/></svg></button><div class="ng-b">
+      <button data-nav="staffday"><svg><use href="#i-users"/></svg><span>نشاط الموظفين</span></button>
+      <button data-nav="users" class="admin-only" hidden><svg><use href="#i-users"/></svg><span>المستخدمون والصلاحيات</span></button>
+      <button data-nav="backups" class="admin-only" hidden><svg><use href="#i-shield"/></svg><span>النسخ الاحتياطية</span></button>
+      <button data-nav="audit"><svg><use href="#i-log"/></svg><span>سجل التعديلات</span></button>
+      </div></div>
     </nav>
     <div class="side-foot">
-      <button class="btn" id="install" hidden>تثبيت النظام على هذا الجهاز</button>
-      <button class="btn" id="export"><svg width="16" height="16"><use href="#i-down"/></svg>تصدير إلى إكسل</button>
+      <button class="btn" id="install" hidden><span>تثبيت النظام على هذا الجهاز</span></button>
+      <div class="side-tools"><button class="btn" id="export" title="تصدير إلى إكسل"><svg width="16" height="16"><use href="#i-down"/></svg><span>إكسل</span></button><button class="btn" id="theme" title="تبديل الوضع الليلي"><svg width="16" height="16"><use href="#i-moon"/></svg><span>الوضع الليلي</span></button></div>
       <div class="online" id="online"></div>
       <div class="me"><span class="av" id="me-av"></span><div><span id="me-name"></span><small id="me-role"></small></div></div>
-      <div style="display:flex;gap:8px"><button class="btn" id="mypass" style="flex:1">كلمة المرور</button><button class="btn" id="logout" style="flex:1">خروج</button></div>
+      <div style="display:flex;gap:8px"><button class="btn" id="mypass" style="flex:1" title="كلمة المرور"><span>كلمة المرور</span></button><button class="btn" id="logout" style="flex:1" title="خروج"><span>خروج</span></button></div>
     </div>
   </aside>
   <div class="main">
     <header class="top">
       <button class="menu-btn" id="menu" aria-label="القائمة"><svg width="20" height="20"><use href="#i-menu"/></svg></button>
       <h2 id="title"></h2>
+      <button class="finder" id="finder" type="button" aria-label="البحث الذكي"><svg><use href="#i-search"/></svg><span>ابحث في كل شيء…</span><span class="kbd">Ctrl K</span></button>
+      <button class="btn bell" id="bell" type="button" title="التنبيهات" aria-label="التنبيهات"><svg width="16" height="16"><use href="#i-bell"/></svg><span class="bn" hidden></span></button>
       <span class="ro" id="ro" hidden>عرض فقط</span>
       <button class="btn btn-primary" id="add-act" aria-label="إضافة نشاط" hidden><svg width="18" height="18"><use href="#i-plus"/></svg><span>إضافة نشاط</span></button>
     </header>
@@ -541,7 +630,7 @@ const kwNow = ms => { const t = ms == null ? Date.now() : +ms; const s = new Dat
   const fix = new Date(t).getTimezoneOffset() - s.getTimezoneOffset(); return fix ? new Date(s.getTime() - fix * 6e4) : s; };
 const kwToday = () => isoOf(kwNow());
 const kwIso = ts => { const t = Date.parse(ts); return isNaN(t) ? "" : isoOf(kwNow(t)); };
-const TODAY = isoOf(new Date());
+let TODAY = isoOf(new Date());
 TODAY = kwToday();   /* v252: build.py يحوّل السطر السابق إلى let؛ القيمة الفعلية يوم الكويت */
 const diffDays = (a,b) => Math.round((dOf(b) - dOf(a)) / 864e5);
 let HIJ = null; try { HIJ = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"long",year:"numeric"}); } catch (e) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ }
@@ -646,7 +735,7 @@ const TITLES = {home:"الرئيسية", khatibs:"خطباء الجاليات", 
   mosques:"المساجد", docs:"الوثائق", coords:"المنسقون", notes:"الملاحظات", users:"المستخدمون والصلاحيات", audit:"سجل التعديلات"};
 /* التنقل: go:to يحوّل الاسم (صفحة محذوفة أو مدموجة) أو يوقفه بقيمة فارغة، ثم go:pre قبل الرسم وgo:done بعده */
 function go(v, opt){
-  hookRun("go:start"); v = hookPipe("go:to", x => x, v); if (!v) return;
+  iaCloseMobile(); v = hookPipe("go:to", x => x, v); if (!v) return;
   hookRun("go:pre", v); S.view = v; if (opt) Object.assign(S.f, opt);
   document.querySelectorAll("#nav button,#tabbar button[data-nav]").forEach(b => b.setAttribute("aria-current", b.dataset.nav === (v === "comm" ? "comms" : v) ? "page" : "false"));
   try { history.replaceState(null, "", "#" + v); } catch (e) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ }
@@ -664,8 +753,9 @@ function renderPage(){
   $("#title").innerHTML = esc(v === "comm" && S.comm ? S.comm : TITLES[v]) + (v === "home" ? `<span class="sub"><bdi>${esc(kwNow().toLocaleDateString("ar-EG-u-nu-latn",{weekday:"long"}))} ${fmt(TODAY)} م</bdi> <i aria-hidden="true">·</i> <bdi>${esc(hijri(kwNow()))}</bdi></span>` : "");
   if (!ready) { if (!$("#view").dataset.snap || v !== "home") $("#view").innerHTML = `<div class="loading">جارٍ تحميل بيانات القسم…</div>`; return; }
   delete $("#view").dataset.snap;
-  const fn = {home:vHome, khatibs:vKhatibs, acts:vActs, comms:vComms, comm:vComm, cal:vCal, stats:vStats, mosques:vMosques, docs:vDocs, coords:vCoords, notes:vNotes, users:vUsers, audit:vAudit}[v] || vHome;
+  const fn = {home:vHome, khatibs:vKhatibs, acts:vActs, comms:vComms, comm:vComm, cal:vCal, stats:vStats, mosques:vMosques, docs:vDocs, coords:vCoords, notes:vNotes, users:vUsers, audit:vAudit, mine:vMine, rewards:vRewards, inbox:vInbox, weekly:vWeekly, backups:vBackups, datacenter:vDataCenter, odsave:vOdSave, guide:vGuide, staffday:vStaffDay, halls:vHalls, tasks:vTasks, questions:vQuestions, watheqa:vWatheqa, permits:vPermits, whatsapp:vWhatsApp, changes:vChanges, avail:vAvail, renew:vRenew, fix:vFix, report:vReport, portal:vPortal, coordeval:vCoordEval, sermrec:vSermRec, lmap:vLmap}[v] || vHome;
   $("#view").innerHTML = fn();
+  if (typeof afterRender === "function") afterRender(v);
   refocus();
 }
 function refocus(){ const fo = document.getElementById(S.focus); if (fo) { fo.focus(); try { fo.setSelectionRange(fo.value.length, fo.value.length); } catch (e) { /* خانة بلا مؤشر: لا أثر على البيانات */ } } }
@@ -698,7 +788,7 @@ function vComm0(){
   </div></div>
   <div class="kpis"><div class="kpi"><span>الأنشطة</span><b>${s.n}</b></div><div class="kpi" style="--k:var(--ok)"><span>الجارية الآن</span><b>${s.run}</b></div>
     ${jlFri() ? `<div class="kpi" style="--k:var(--gold)"><span>مساجد خطبة الجمعة</span><b>${s.kh}</b></div>` : ""}<div class="kpi" style="--k:var(--bad)"><span>تعارضات</span><b>${s.cf}</b></div></div>
-  <div class="toolbar"><select class="f" data-fk="ctype">${opts(TYPES, f.ctype, "كل الأنواع")}</select><select class="f" data-fk="cday">${opts(WEEK.map(d => [String(d), DAYS[d]]), f.cday, "كل الأيام")}</select>
+  ${lkComm()}${!c ? "" : avBar(filterAp(S.E.filter(e => e.comm === c), { type:f.ctype, day:f.cday, gov:f.cgov, st:"" }), f.cst !== undefined ? f.cst : "active", "cst")}<div class="toolbar"><select class="f" data-fk="ctype">${opts(TYPES, f.ctype, "كل الأنواع")}</select><select class="f" data-fk="cday">${opts(WEEK.map(d => [String(d), DAYS[d]]), f.cday, "كل الأيام")}</select>
     <select class="f" data-fk="cgov">${opts(GOVS, f.cgov, "كل المحافظات")}</select><span class="count">${arCount(list.length, "نشاط")}</span></div>
   <div class="panel">${actsTable(list, false)}</div>
   ${jlFri() ? `<div class="panel"><div class="panel-h"><h3>مساجد خطبة الجمعة</h3><span class="chip">${kh.length}</span></div>
@@ -707,11 +797,9 @@ function vComm0(){
     </tbody></table></div>` : `<div class="empty">لا توجد خطبة جمعة مسجلة لهذه الجالية</div>`}</div>` : ""}`;
 }
 
-function vKhatibs(){ return cmPanel() + caPanel() + hookPipe("vKhatibs", vKhatibs0); }
-function vKhatibs0(){ return khView(); } /* JL-KHT: الجدول والبحث والفرز والنقص في src/modules/add197.js */
+function vKhatibs(){ return cmPanel() + caPanel() + khView(); }
 
-function vCal(){ return hookPipe("vCal", vCal0); }
-function vCal0(){
+function vCal(){
   if (!S.cal) { const n = kwNow(); S.cal = {y:n.getFullYear(), m:n.getMonth(), sel:TODAY}; }
   const {y, m, sel} = S.cal;
   const first = new Date(y, m, 1);
@@ -724,10 +812,10 @@ function vCal0(){
     <span class="legend" style="margin-inline-start:auto">${TYPES.map(t => `<span><i class="dot ${TK[t]}"></i>${esc(t)}</span>`).join("")}</span></div>
   <div class="grid2"><div class="panel panel-b"><div class="cal">${WEEK.map(d => `<div class="hd">${DAYS[d]}</div>`).join("")}
     ${cells.slice(0, last).map(d => { const s = isoOf(d); const L = S.E.filter(e => (!ft || e.type === ft) && onDay(e, d));
-      const c = TYPES.map(t => L.filter(e => e.type === t).length);
+      const c = TYPES.map(t => L.filter(e => e.type === t).length), past = L.filter(e => e.grp === "past").length;
       let hd = ""; try { hd = HIJD ? HIJD.format(d) : ""; } catch (e) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ }
-      return `<button class="day${d.getMonth() !== m ? " out" : ""}${s === TODAY ? " today" : ""}${s === sel ? " sel" : ""}" data-day="${s}"><span class="d"><b>${d.getDate()}</b><small>${esc(hd)}</small></span>
-        <span class="c" data-n="${L.length || ""}">${L.length ? `<span>${arCount(L.length, "نشاط")}</span>` : ""}</span><span class="ds">${c.map((n,i) => n ? `<i class="dot t${i+1}"></i>`.repeat(Math.min(n,4)) : "").join("")}</span></button>`; }).join("")}
+      return `<button class="day${d.getMonth() !== m ? " out" : ""}${s === TODAY ? " today" : ""}${s === sel ? " sel" : ""}${past && past === L.length ? " av-all" : ""}" data-day="${s}"${past ? ` title="${past} منتهٍ من ${L.length}"` : ""}><span class="d"><b>${d.getDate()}</b><small>${esc(hd)}</small></span>
+        <span class="c" data-n="${L.length || ""}">${L.length ? `<span>${arCount(L.length, "نشاط")}</span>` : ""}</span><span class="ds">${c.map((n,i) => n ? `<i class="dot t${i+1}"></i>`.repeat(Math.min(n,4)) : "").join("")}</span>${past ? `<span class="av-c">${past} منتهٍ</span>` : ""}</button>`; }).join("")}
   </div></div>
   <div class="panel"><div class="panel-h"><h3>${esc(selD.toLocaleDateString("ar-EG-u-nu-latn",{weekday:"long"}))} ${fmt(sel)}</h3><span class="chip">${dayList.filter(e => !ft || e.type === ft).length}</span></div>
     <div class="panel-b" style="padding-top:8px;padding-bottom:0;color:var(--muted);font-size:13px">${esc(hijri(selD))}</div>
@@ -739,14 +827,19 @@ function barList(rows, total, colorFn){
   return `<div class="bars">${rows.map(([k, n, parts]) => `<div class="bar"><span>${esc(arStatus(k))}</span><span class="track">${parts ? parts.map((p,i) => `<i style="width:${p/max*100}%;background:var(--t${i+1})"></i>`).join("") : `<i style="width:${n/max*100}%;background:${colorFn ? colorFn(k) : "var(--primary)"}"></i>`}</span><span class="v">${n}</span></div>`).join("")}</div>`;
 }
 
-function vDocs(){ return hookPipe("vDocs", vDocs0); }
-function vDocs0(){
+function vDocs(){
+  if (!S.wqOutR) rnLoad();
   const st = d => !d.end ? ["—",""] : d.end < TODAY ? ["منتهية","bad"] : d.start > TODAY ? ["لم تبدأ","gold"] : diffDays(TODAY, d.end) <= WARN_DAYS ? ["تنتهي قريبًا","warn"] : ["سارية","ok"];
-  const rows = [...S.docs].sort((a,b) => (a.end||"") < (b.end||"") ? -1 : 1);
-  return `<div class="toolbar">${S.canWrite ? `<button class="btn btn-primary" data-new="doc"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة موافقة</button>` : ""}<span class="count">${arCount(rows.length, "موافقة")}</span></div>
-  <div class="panel"><div class="table-wrap"><table><thead><tr><th>رقم الموافقة</th><th>الموضوع</th><th>من</th><th>إلى</th><th>المتبقي</th><th>الحالة</th><th>الأنشطة</th></tr></thead><tbody>
+  const G = apGroups(), tab = ["valid", "soon", "expired"].includes(S.f.aptab) ? S.f.aptab : "valid", keep = new Set(G[tab].map(d => d.no));
+  const rows = tab === "expired" ? [] : S.docs.filter(d => keep.has(d.no)).sort((a,b) => (a.end||"") < (b.end||"") ? -1 : 1);
+  const top = `<div class="toolbar">${S.canWrite ? `<button class="btn btn-primary" data-new="doc"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة موافقة</button>` : ""}<span class="count">${arCount(S.docs.length, "موافقة")}</span></div>
+  <div class="toolbar ap-tabs"><div class="seg">${[["valid", "سارية"], ["soon", `تنتهي خلال ${arCount(AP_SOON, "يوم", { acc:1 })}`], ["expired", "منتهية"]].map(([k, l]) =>
+    `<button type="button" class="${tab === k ? "on" : ""}" data-aptab="${k}">${l} <span class="num">${G[k].length}</span></button>`).join("")}</div></div>`;
+  if (tab === "expired") return top + apExpired(G);
+  if (!rows.length) return top + `<div class="empty">${tab === "soon" ? "لا موافقات تنتهي قريبًا ✓" : "لا موافقات سارية في هذا القسم بعد."}</div>`;
+  return top + `<div class="panel"><div class="table-wrap"><table><thead><tr><th>رقم الموافقة</th><th>الموضوع</th><th>من</th><th>إلى</th><th>المتبقي</th><th>الحالة</th><th>الأنشطة</th><th>التجديد</th></tr></thead><tbody>
   ${rows.map(d => { const [s,c] = st(d); return `<tr data-open="doc:${esc(d.no)}"><td class="num">${esc(d.no)}</td><td>${esc(d.subj)}<span class="s">${esc(d.notes||"")}</span></td><td class="num">${fmt(d.start)}</td><td class="num">${fmt(d.end)}</td>
-    <td class="num">${d.end && d.end >= TODAY ? arCount(diffDays(TODAY, d.end), "يوم") : ""}</td><td><span class="chip ${c}">${s}</span></td><td class="num">${docActs(d.no).length||""}</td></tr>`; }).join("")}</tbody></table></div></div>`;
+    <td class="num">${d.end && d.end >= TODAY ? arCount(diffDays(TODAY, d.end), "يوم") : ""}</td><td><span class="chip ${c}">${s}</span></td><td class="num">${docActs(d.no).length||""}</td><td>${rnDocCell(d)}</td></tr>`; }).join("")}</tbody></table></div></div>`;
 }
 
 function vNotes0(){
@@ -909,7 +1002,7 @@ function khForm0(id){
 }
 // التعريف التنفيذي الوحيد في add204.js
 /* نموذج المنسق للمديرين، ويُفتح أيضًا لمن مُنح صلاحية إضافة المنسقين */
-function listForm(kind, key){ const up = kind === "co" && !S.admin && canCC(); if (up) S.admin = true; try { hookPipe("listForm", listForm0, kind, key); } finally { if (up) S.admin = false; } hookRun("listForm:done", kind, key); }
+function listForm(kind, key){ const up = kind === "co" && !S.admin && canCC(); if (up) S.admin = true; try { listForm0(kind, key); listFormExtra(kind, key); } finally { if (up) S.admin = false; } hookRun("listForm:done", kind, key); }
 function listForm0(kind, key){
   const conf = {
     mos: {title:"مسجد", ref:"mosques", find:L => L.findIndex(m => m.id === key), fields:[["name","اسم المسجد (بدون كلمة مسجد)"],["area","المنطقة"],["gov","المحافظة",GOVS]]},
@@ -978,7 +1071,7 @@ async function doDelete0(){
 
 /* ---------------- export ---------------- */
 async function exportXlsx(){
-  if (!window.XLSX) { toast("مكتبة إكسل لم تُحمّل"); return; }
+  if (!window.XLSX && (loadXLSX(), 1)) { toast("جارٍ تجهيز إكسل، اضغط مرة أخرى بعد ثانيتين"); return; }
   const wb = XLSX.utils.book_new(); wb.Workbook = {Views:[{RTL:true}]};
   const add = (name, rows) => { const ws = XLSX.utils.json_to_sheet(rows); ws["!cols"] = Object.keys(rows[0] || {}).map(() => ({wch:20})); XLSX.utils.book_append_sheet(wb, ws, name); };
   add("الأنشطة", S.E.map(e => ({"م":e.n,"رقم الوثيقة":e.doc,"النوع":e.type,"الجالية":e.comm,"المحافظة":e.gov,"المسجد":e.mosName,"المنطقة":e.area,"اليوم":daysText(e),"الوقت":e.time,"المحاضر":e.lect,"العنوان":e.title,"من":fmt(e.start),"إلى":fmt(e.end),"الحالة":e.st,"التنبيه":e.issues.map(i => i.t).join(" | "),"ملاحظات":e.notes})));
@@ -1121,7 +1214,7 @@ document.addEventListener("click", ev => {
 
 /* ---------------- data loading & live updates ---------------- */
 let dirty = false;
-function schedule(){ if (dirty) return; dirty = true; requestAnimationFrame(() => { dirty = false; derive(); if (!$("#app").hidden && !(S.form && !$("#drawer").hidden && document.activeElement && $("#drawer").contains(document.activeElement))) render(); }); }
+function schedule(){ if (dirty) return; dirty = true; requestAnimationFrame(() => { dirty = false; derive(); if (!$("#app").hidden && S.view !== "ai" && S.view !== "copilot" && !(S.form && !$("#drawer").hidden && document.activeElement && $("#drawer").contains(document.activeElement))) render(); }); }
 function putRow0(tbl, row){
   SRV.set(tbl + ":" + row.id, JSON.stringify(row.data));
   if (tbl === "refs") { S[row.id] = row.data?.list || []; S.got.add(row.id); return; }
@@ -1135,13 +1228,14 @@ function live(){
     if (p.eventType === "DELETE") { if (t !== "refs") { S[t].delete(p.old.id); SRV.delete(t + ":" + p.old.id); } }
     else putRow(t, p.new);
     schedule(); loadAuditSoon();
+    if (typeof onRemote === "function") onRemote(t, p);
   });
   channel.subscribe();
 }
 async function importSeed(){
   $("#view").innerHTML = `<div class="loading">جارٍ تجهيز بيانات القسم لأول مرة…</div>`;
-  const r = await fetch("/seed.gz", { cache:"no-store" });
-  const txt = await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).text();
+  const { data: sd, error: se } = await sb.from("private_seed").select("b64").eq("id", 1).single(); if (se) throw se; const b = Uint8Array.from(atob(sd.b64), c => c.charCodeAt(0));
+  const txt = (b[0] === 0x1f && b[1] === 0x8b) ? await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text() : new TextDecoder().decode(b);
   const d = JSON.parse(txt);
   const ins = async (t, rows) => { for (let i = 0; i < rows.length; i += 100) { const { error } = await sb.from(t).upsert(rows.slice(i, i + 100)); if (error) throw error; } };
   await ins("acts", Object.entries(d.acts).map(([id, data]) => ({ id, data })));
@@ -1167,6 +1261,7 @@ async function start0(session, profileResult){
     if (empty && S.admin) { await importSeed(); await loadAll(); }
     derive(); live(); void loadProfiles().then(joinPresence); loadAudit();
     go(S.view);
+    if (typeof boot9 === "function") boot9();
   } catch (e) { console.error(e); $("#view").innerHTML = `<div class="empty">تعذّر تحميل البيانات. تأكد من الاتصال بالإنترنت ثم أعد فتح النظام.</div>`; }
 }
 function showLogin0(msg){
@@ -1199,9 +1294,11 @@ $("#install").addEventListener("click", async () => {
     <span>1. افتح النظام في متصفح <b>Safari</b>.</span><span>2. اضغط زر <b>المشاركة</b> (المربع والسهم للأعلى) أسفل الشاشة.</span>
     <span>3. اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>«إضافة»</b>.</span><span class="hint">يظهر النظام كأيقونة ويفتح كتطبيق مستقل.</span></div>`, `<button class="btn btn-ghost" data-close>تم</button>`);
 });
-if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 
 let startupAuthWatch=false;
+/* ===== v9 ===== */
+/*__JS__*/
 (async function boot(){
   /* D-01: من عنده الملفان محفوظان ينتظر app-more.js من الجهاز، فلا تُطلب دالة قبل وصوله ولو كان بلا اتصال (src/split.js) */
   if(typeof $R!=="undefined")await $R;
@@ -1218,5 +1315,6 @@ let startupAuthWatch=false;
 })();
 
 </script>
+<script src="brand/brand.js" data-app="injaz" defer></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 
 .stabs .pr{margin-inline-start:auto;border:1px solid var(--line)}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:20px}
-.tbig{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+
 .tb{border-radius:var(--radius-md);padding:16px;display:grid;gap:2px;text-align:center}
 .tb b{font-size:34px;font-family:var(--f-display);line-height:1.1}
 .tb span{font-weight:600}.tb small{font-size:var(--fs-xs);opacity:.8}
@@ -37,5 +37,5 @@
 .cav.m{background:var(--primary);color:var(--primary-ink)}
 .cn{display:grid;min-width:0}.cn b{font-size:var(--fs-md)}.cn .s{font-size:var(--fs-xs);color:var(--muted)}
 .ph{color:var(--primary);text-decoration:none;font-size:var(--fs-md);font-weight:600}
-@media (max-width:700px){.tbig{gap:8px}.tb{padding:12px 6px}.tb b{font-size:var(--fs-3xl)}}
+@media (max-width:700px){.tb{padding:12px 6px}.tb b{font-size:var(--fs-3xl)}}
 @media print{.panel{break-inside:avoid}}
