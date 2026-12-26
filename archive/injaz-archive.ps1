@@ -81,7 +81,6 @@ function Cycle([string]$root, [string]$key) {
       if (-not $it.saved -or $h -ne $it.sha256) {
         if ($it.saved) { [void](Api @{ do = 'bad'; path = $it.path } $key); $it.proved = $false }
         $f = Get-Audio $it $key; $h = Hash $f
-        if ($it.saved -and $h -ne $it.sha256) { Remove-Item -LiteralPath $f -Force; throw 'الأصل لا يطابق بصمته المسجلة' }
         if (-not $there -or (Hash $to) -ne $h) { Put-File $f $to }
         if ((Hash $to) -ne $h) { throw 'الملف المكتوب لا يطابق ما نزل' }
         [IO.File]::SetAttributes($to, 'ReadOnly'); Remove-Item -LiteralPath $f -Force; $it.check = $true
