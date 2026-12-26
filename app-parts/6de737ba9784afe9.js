@@ -1,3 +1,21 @@
+  <div class="kpis k6">
+    ${u("كل الأنشطة",t.length,"","acts",F0({st:""}))}
+    ${u("الجارية الآن",n,"ok","acts",F0({st:"run"}))}
+    ${u("أنشطة اليوم",i.length,"t1","cal",null,esc(DAYS[e.getDay()]))}
+    ${u(`تنتهي خلال ${arCount(WARN_DAYS,"يوم",{acc:1})}`,s,"warn","acts",F0({st:"ينتهي قريباً"}))}
+    ${u("القادمة",a,"gold","acts",F0({st:"قادم"}))}
+    ${u("تعارضات",o,"bad","acts",F0({st:"cf"}))}
+  </div>
+  <div class="panel"><div class="panel-h"><h3>الأيام السبعة القادمة</h3><span class="legend">${TYPES.map(d=>`<span><i class="dot ${TK[d]}"></i>${esc(d)}</span>`).join("")}</span></div>
+    <div class="panel-b"><div class="week">${c.map(d=>{const p=isoOf(d.d);return`<button class="wd${p===TODAY?" today":""}" data-wday="${p}">
+      <span class="h"><b>${esc(DAYS[d.d.getDay()])}</b><span class="num">${d.d.getDate()}/${d.d.getMonth()+1}</span></span>
+      <span class="c num">${d.n}</span><span class="stack">${d.t.map((f,m)=>f?`<i style="width:${f/Math.max(1,d.n)*100}%;background:var(--t${m+1})"></i>`:"").join("")}</span></button>`}).join("")}</div></div></div>
+  <div class="home-grid">
+    <div class="home-col">
+      <div class="panel"><div class="panel-h"><h3>أنشطة اليوم</h3><span class="chip">${i.length}</span><button class="btn btn-ghost" data-go="cal">التقويم</button></div>
+        <div class="list">${i.length?i.slice(0,14).map(actRow).join(""):'<div class="empty">لا توجد أنشطة اليوم</div>'}</div>
+        ${i.length>14?`<div class="panel-b"><button class="btn btn-ghost" data-go="cal">عرض الكل (${i.length})</button></div>`:""}</div>
+    </div>
     <div class="home-col">
       <div class="panel"><div class="panel-h"><h3>رؤى ذكية</h3><span class="spark">تُحدَّث تلقائيًا</span></div>
         <div class="list ins">${l.map(d=>`<button class="li"${goAttrs(d)}><span class="ic ${d.lv}">${/^i-/.test(d.ic)?icon(d.ic,15):esc(d.ic)}</span><span><span class="t">${esc(d.t)}</span>${d.s?`<br><span class="s">${esc(d.s)}</span>`:""}</span><span class="go">‹</span></button>`).join("")}</div></div>

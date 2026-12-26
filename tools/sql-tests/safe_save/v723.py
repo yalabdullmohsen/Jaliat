@@ -1,0 +1,32 @@
+# v723a: لا حذف لصوت إلا بإثبات خارجي حديث مطابق لبصمة الملف نفسه
+import os, json, uuid, psycopg2
+c = psycopg2.connect(host="/tmp", port=5460, user="postgres", dbname="postgres"); c.autocommit = True; k = c.cursor()
+def q(s, a=()):
+    try: k.execute(s, a); r = k.fetchone() if k.description else None; return r[0] if r else None
+    except psycopg2.Error as e: return "ERR " + str(e).split("\n")[0]
+fails = []
+def ok(x, t): print(("  ✓ " if x else "  ✗ ") + t); x or fails.append(t)
+H = "a" * 64; q("set session_replication_role=replica")
+def rec(days=20, st="done", proof={}, etag='"e1"'):
+    p = f"portal/{uuid.uuid4()}/{uuid.uuid4()}.m4a"
+    r = q("insert into storage.objects(bucket_id,name,metadata,created_at,updated_at) values ('requests',%s,%s::jsonb,now()-%s*interval '1 day',now()-%s*interval '1 day') returning name", (p, json.dumps({"eTag": etag, "size": 100}), days, days))
+    r2 = q("insert into sermon_recs(comm,khatib,mosque,fri,path,secs,status,kind,proof,created_at,recorded_at,dept) values ('الغربية','خ','م',current_date,%s,60,%s,'sermon',%s::jsonb,now()-%s*interval '1 day',now()-%s*interval '1 day','com_m') returning path", (p, st, json.dumps(proof), days, days))
+    if r != p or r2 != p: print("  !", r, r2)
+    return p
+note = lambda p, etag='"e1"', size=100, off=True, sha=H: q("select private.audio_archive_note(%s::jsonb)", (json.dumps([{"path": p, "etag": etag, "size": size, "sha256": sha, "enc_sha256": H, "offsite": off}]),))
+due = lambda p: q("select exists(select 1 from rec_audio_due(200) where path=%s)", (p,)) is True
+p = rec(); ok(not due(p), "قديم بلا إثبات: لا يُحذف"); ok(note(p) == 1 and due(p), "قديم ومثبت: يُحذف")
+p = rec(200); ok(not due(p), "ولو مضت أشهر بلا إثبات: لا يُحذف")
+p = rec(); ok(note(p, etag='"zz"') == 0 and not due(p), "بصمة مختلفة: الإثبات مرفوض"); ok(note(p, size=99) == 0 and not due(p), "حجم مختلف: مرفوض"); ok(note(p, sha="x") == 0, "بصمة ناقصة: مرفوضة")
+p = rec(); note(p, off=False); ok(not due(p), "على الماك فقط ولم يصل iCloud: لا يُحذف"); note(p); ok(due(p), "وصل iCloud: يُحذف")
+q("update storage.objects set metadata=%s::jsonb where name=%s", (json.dumps({"eTag": '"e2"', "size": 100}), p)); ok(not due(p), "تغيّر الملف بعد إثباته: لا يُحذف")
+p = rec(); note(p); q("update private.audio_archive set verified_at=now()-interval '13 hours' where path=%s", (p,)); ok(not due(p), "إثبات من الليلة السابقة فقط: لا يُحذف")
+p = rec(13); note(p); ok(not due(p), "أحدث من 14 يومًا: لا يُحذف")
+p = rec(proof={"ref": "out"}); note(p); ok(not due(p), "مُحال ينتظر قرارًا: لا يُحذف"); q("update sermon_recs set proof=proof||'{\"ref_dec\":{\"ok\":true}}' where path=%s", (p,)); ok(due(p), "وبعد القرار: يُحذف")
+p = rec(st="error"); note(p); ok(not due(p), "تعذّر تفريغه: لا يُحذف")
+p = rec(); note(p); ok(q("select rec_audio_done(array[%s])", (p,)) == 0, "لا يُسجَّل حذف والملف موجود"); q("delete from storage.objects where name=%s", (p,)); ok(q("select rec_audio_done(array[%s])", (p,)) == 1 and q("select proof ? 'audio_gone' from sermon_recs where path=%s", (p,)) is True, "ويُسجَّل بعد غيابه")
+for r in ("anon", "authenticated"): ok(q("select has_function_privilege(%s,'private.audio_archive_note(jsonb)','execute') or has_function_privilege(%s,'public.rec_audio_due(int)','execute') or has_table_privilege(%s,'private.audio_archive','select')", (r,) * 3) is False, f"{r} بلا أي صلاحية")
+F = "select string_agg(md5(prosrc)||coalesce(proacl::text,''),'|' order by proname) from pg_proc where proname in ('rec_audio_due','rec_audio_done','audio_archive_note')"
+M = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../docs/migrations/"); rd = lambda f: open(M + f, encoding="utf8").read()
+a = q(F); k.execute(rd("2026-12-26_v723a_down.sql")); b = q(F); k.execute(rd("2026-12-26_v723a_audio_proof.sql")); ok(a != b and q(F) == a, "التراجع ثم إعادة التطبيق مطابقان")
+print("\n" + ("فشل: " + " | ".join(fails) if fails else "نجحت كل الفحوص")); raise SystemExit(1 if fails else 0)

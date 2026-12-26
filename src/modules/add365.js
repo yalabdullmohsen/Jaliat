@@ -35,7 +35,7 @@ hookOn("vSermRec", h => { const L = refPend(); if (!L.length) return h;
     (dcHead() ? `<div class="sw-a"><button type="button" class="btn btn-ok" data-dcok="${esc(r.id)}">يُحتسب</button><button type="button" class="btn btn-ghost bad-t" data-dcno="${esc(r.id)}">لا يُحتسب</button></div>` : `<div class="sw-a"><span class="chip warn">بانتظار رئيس القسم</span></div>`) + `</article>`).join("") + `</section>` + h; }, "add365:vSermRec");
 hookOn("ibDecisions", L => RCD.head ? [...L, ...refPend().map(r => ({ k:"تسجيل مُحال", t:`تسجيل يحتاج قرارك: ${r.khatib || ""}`, s:[refTx(r.proof), r.mosque], at:r.created_at, go:"sermrec" }))] : L, "add365:dec");
 hookOn("afterRender:chain", function(v){ if (v !== "sermrec") return; for (const r of S.srecs) { const p = r.proof || {}, b = document.getElementById("sra-" + r.id); if (!b) continue;
-  if (p.audio_gone) b.innerHTML = `<span class="s">${esc("حُذف ملف الصوت بعد 6 أشهر، وبقي السجل والترجمة")}</span>`;
+  if (p.audio_gone) b.innerHTML = `<span class="s">${esc("نُقل ملف الصوت إلى الأرشيف، وبقي السجل والترجمة")}</span>`;
   if (p.ref_dec && !b.querySelector(".dc-c")) b.insertAdjacentHTML("beforeend", `<span class="chip dc-c ${p.ref_dec.ok ? "ok" : "bad"}">${p.ref_dec.ok ? "احتسبه رئيس القسم" : "لم يحتسبه رئيس القسم"}</span>`); } }, "add365:recs");
 document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-dcext],[data-dcstop],[data-dcok],[data-dcno]"); if (!t || t.disabled) return; const D = t.dataset, no = D.dcext || D.dcstop, rec = D.dcok || D.dcno;
   if (!t.dataset.sure) { t.dataset.sure = "1"; t.textContent = "اضغط مرة ثانية للتأكيد"; return; } t.disabled = true;

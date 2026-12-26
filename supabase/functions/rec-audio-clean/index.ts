@@ -1,4 +1,4 @@
-// rec-audio-clean (v393، قرار يوسف 16/12/2026): حذف ملفات صوت الخطب والدروس بعد 6 أشهر، ويبقى السجل والترجمة.
+// rec-audio-clean (v723a، قرار يوسف 26/12/2026): حذف صوت الخطب والدروس بعد 14 يومًا وبإثبات حفظه خارجيًا لكل ملف، ويبقى السجل والترجمة.
 // القاعدة وحدها تختار (rec_audio_due)، وتؤكد الغياب (rec_audio_done). لا مدخلات من المستدعي، ولا يُسجَّل اسم ملف.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
