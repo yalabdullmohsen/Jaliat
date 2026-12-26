@@ -340,7 +340,7 @@ function alerts0(){
   /* يضم هنا أغلفة add12 وadd13 وadd15 وadd96 بالترتيب نفسه (مع add14 بين add13 وadd15): D-02 */
   { const t = bkLive().filter(b => b.day === TODAY); const tent = bkLive().filter(b => b.status === "مبدئي" && b.day >= TODAY && b.day <= addDays(TODAY, 7));
   if (tent.length) A.splice(1, 0, { k:"warn", t:`${arCount(tent.length, "حجز", { tail:"قاعة", adj:"مبدئي" })} يحتاج تأكيد هذا الأسبوع`, go:"halls" });
-  A.push({ k:"ok", t:`${arCount(t.length, "حجز", { tail:"قاعة" })} اليوم`, s:t.map(b => `${HALLS.find(h => h.id === b.hall)?.name} ${t12(b.t_from)}`).join("، "), go:"halls" }); }
+  A.push({ k:"ok", t:`${arCount(t.length, "حجز", { tail:"قاعة" })} اليوم`, s:t.map(b => `${hallBy[b.hall]?.name || "قاعة"} ${t12(b.t_from)}`).join("، "), go:"halls" }); }
   { const mine = S.tasks.filter(t => t.assignee === S.me?.id && TK_OPEN.includes(t.status)); if (mine.length) A.unshift({ k:mine.some(late) ? "bad" : "gold", t:`${arCount(mine.length, "مهمة", { adj:"مفتوح" })} عليك${mine.some(late) ? ` (${mine.filter(late).length} متأخرة)` : ""}`, go:"tasks" }); }
   { const n = qOpen().length; if (n) A.unshift({ k:"gold", t:`${arCount(n, "سؤال", { adj:"موجّه" })} لك بانتظار إجابتك`, go:"questions" }); }
   if (S.canWrite) { const E = S.E;

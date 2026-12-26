@@ -40,7 +40,10 @@
   {"d": "الوظائف", "t": "استعادة ما لم يُحفظ بعد التحديث ومعه الحقول الحساسة", "do": "file:src/modules/add455.js", "test": "file:tools/e2e/restore-drafts.e2e.js", "live": "live:715", "later": "نُشر في 716. يبقى التحقق بحساب موظف"},
   {"d": "التشغيل", "t": "حكم صحيح على نتيجة مزامنة وثيقة", "do": "file:docs/migrations/2026-12-25_v715b_sync_and_bookings.sql", "test": "file:tools/sql-tests/safe_save/roles_mfa.py", "live": "db:v715b_sync_and_bookings", "later": "يُغلق مع أول مزامنة في يوم عمل"},
   {"d": "الأمن", "t": "إدارة الحسابات وقفل الهوية بالسجل لا بالاسم", "do": "file:docs/migrations/2026-12-26_v715f_office_by_role.sql", "test": "file:tools/tests/edge-office.test.js", "live": "db:v715f_office_by_role", "later": "نُشرت الدالة 17 مطابقة للمستودع. يبقى أول استعمال فعلي"},
-  {"d": "المالية", "t": "دليل التسجيل محمي ولا تُصرف خطبة رُفض تسجيلها", "do": "file:docs/migrations/2026-12-26_v715e_review_fixes.sql", "test": "file:tools/sql-tests/safe_save/review.py", "live": "db:v715e_review_fixes", "seen": "seen:حساب موظف على الإنتاج مُنع من تعديل التسجيل وحذفه وبقيت له الملاحظة، والبصمات المالية مطابقة 26/12/2026"}
+  {"d": "المالية", "t": "دليل التسجيل محمي ولا تُصرف خطبة رُفض تسجيلها", "do": "file:docs/migrations/2026-12-26_v715e_review_fixes.sql", "test": "file:tools/sql-tests/safe_save/review.py", "live": "db:v715e_review_fixes", "seen": "seen:حساب موظف على الإنتاج مُنع من تعديل التسجيل وحذفه وبقيت له الملاحظة، والبصمات المالية مطابقة 26/12/2026"},
+  {"d": "التصميم واللغة", "t": "نظام تصميم مركزي موحد بخط القاهرة", "do": "file:src/modules/components.css", "test": "file:tools/tests/ui-components.test.js", "live": "live:719"},
+  {"d": "الوظائف", "t": "إصلاحات المراجعة الاستباقية في الواجهة", "do": "file:src/modules/add454.js#iafOther", "test": "file:tools/tests/v719-review.test.js", "live": "live:719"},
+  {"d": "التشغيل", "t": "تنبيهات الصحة لا تُغلق قبل الإشعار، ولا طلب مكرر بعد انقطاع", "do": "file:docs/migrations/2026-12-26_v719a_review_fixes.PENDING.sql", "test": "file:tools/tests/v719-review.test.js", "live": "db:v719a_review_fixes", "later": "ينتظر موافقة المالك"}
  ],
  "cancelled": [{"t": "التحقق بخطوتين للمدير ورئيس القسم", "why": "قرار المالك 26/12/2026: ما له داعي"}]
 }

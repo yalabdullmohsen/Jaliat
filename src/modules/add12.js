@@ -136,7 +136,7 @@ function bkWaText(b){ const d = b.data || {};
 /* ---------- Copilot, palette, alerts, data file ---------- */
 const hallByText = t => { const k = nkey(t || ""); return HALLS.find(h => k && (nkey(h.name + h.venue).includes(k) || k.includes(nkey(h.name)))) || (/ثنيان|الغانم/.test(t) ? HALLS[0] : null); };
 hookOn("palAll", A0 => { const A = A0; if (S.canWrite) A.unshift({ g:"إجراءات", t:"حجز قاعة", s:"ثنيان الغانم · المسجد الكبير", ic:"i-hall", run:() => bkForm(), txt:"حجز قاعه مسرح ثنيان الغانم المسجد الكبير النساء الاداره" });
-  for (const b of bkLive().filter(x => x.day >= TODAY).slice(0, 100)) A.push({ g:"حجوزات القاعات", t:`${b.data?.title || "حجز"}، ${HALLS.find(h => h.id === b.hall)?.name}`, s:`${fmt(b.day)} · ${bkSpan(b)}`, ic:"i-hall", run:() => bkForm(b.id), txt:[b.data?.title, b.data?.comm, b.data?.coord, hallName(b.hall)].join(" ") });
+  for (const b of bkLive().filter(x => x.day >= TODAY).slice(0, 100)) A.push({ g:"حجوزات القاعات", t:`${b.data?.title || "حجز"}، ${hallBy[b.hall]?.name || "قاعة"}`, s:`${fmt(b.day)} · ${bkSpan(b)}`, ic:"i-hall", run:() => bkForm(b.id), txt:[b.data?.title, b.data?.comm, b.data?.coord, hallName(b.hall)].join(" ") });
   return A; }, "add12:_palAll12");
 hookOn("boot9", () => { loadBks().then(() => { liveBks(); bellRefresh(); if (S.view === "halls" && $("#drawer").hidden) render(); }); }, "add12:_boot9h");
 

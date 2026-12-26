@@ -1,6 +1,6 @@
 # تسليم «إنجاز»: ملف واحد يكفي لبدء دردشة جديدة
 
-آخر تحديث: 26/12/2026، v718. راجع `sw.js` و`docs/RELEASES.md` للرقم الفعلي قبل العمل.
+آخر تحديث: 26/12/2026، v719. راجع `sw.js` و`docs/RELEASES.md` للرقم الفعلي قبل العمل.
 السجل الكامل القديم (للبحث فقط، لا يُقرأ كاملًا): `docs/archive/HANDOVER-full-2026-12-24.md`.
 
 ## 1. المشروع
@@ -114,3 +114,5 @@
 3. قبل كل نشر: `git fetch … main`؛ إن سبقتك نافذة أخرى فادمج عملها، ولا force push.
 4. البوابة: ci-smoke وci-smoke-negative وrole-matrix ولا تُتخطى. سقف الطبقات `python3 tools/layer_budget.py` لا يزيد. الترحيلات `python3 tools/migration_parity.py`. الفروع في `docs/BRANCH_TRIAGE.md` بلا حذف.
 5. أي جدول جديد يُسجَّل في `data_sources`، وإلا ظهر تنبيه في فحص الصحة.
+- التصميم (v719): الرموز في `src/modules/tokens.css` والمكوّنات المشتركة في `src/modules/components.css` وحدهما، والبوابة تقرأ `brand/tokens.css` المولّد. التفاصيل في `docs/BRAND.md`. أداة `tools/csslayers.js` لا تمس `components.css`.
+- ترحيل `v719a_review_fixes.PENDING.sql` جاهز ومختبر على الإنتاج مع تراجع، ولم يُطبَّق: ينتظر موافقة يوسف. الواجهة تعمل قبله وبعده.

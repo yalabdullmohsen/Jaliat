@@ -50,7 +50,7 @@ const setup = () => { const at = new Date().toISOString(); S.me = S.me || { id:"
       let s = b.querySelector(".nb"); if (!s) { s = document.createElement("span"); s.className = "nb"; b.appendChild(s); } go("home"); await w(300); s.textContent = "5"; await w(100); const a = [s.textContent, s.hidden];
       go("sent"); await w(400); const c = [s.textContent, s.hidden]; go("home"); await w(300); s.textContent = "5"; await w(100); const d = [s.textContent, s.hidden]; s.textContent = "7"; await w(100);
       return JSON.stringify([a, c, d, [s.textContent, s.hidden], getComputedStyle(s).backgroundColor]); });
-    await shot("nav"); ok(nb.startsWith('[["5",false],["",true],["",true],["2",false],"rgb(21, 111, 84)"]'), `${w}: شارة القسم: ${nb}`);
+    await shot("nav"); ok(nb.startsWith('[["5",false],["",true],["",true],["2",false],"rgb(23, 101, 77)"]'), `${w}: شارة القسم: ${nb}`);
     ok(bulk.join() === "1,true,0", `${w}: أنشطة كتاب التجديد للإصدار الجماعي: ${bulk}`);
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${w}: تمرير أفقي`);
     await ctx.close(); }

@@ -65,12 +65,12 @@ input,select{height:48px}textarea{resize:vertical;min-height:96px}
 input:focus,select:focus,textarea:focus{border-color:var(--g);box-shadow:0 0 0 3px color-mix(in srgb,var(--g) 15%,transparent)}
 select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%236B7671' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 14px center;padding-left:36px}
 input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--mu) 70%,transparent)}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:420px){.g2{grid-template-columns:1fr}}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media (max-width:420px){.g2{grid-template-columns:minmax(0,1fr)}}.f,.f select,.f input,.f textarea{min-width:0;max-width:100%}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-md);padding:3px;gap:3px}
 .seg button{border:0;background:none;border-radius:var(--radius-sm);padding:9px 6px;font-size:var(--fs-sm);font-weight:600;color:var(--mu);cursor:pointer}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.days{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.days button{border:1px solid var(--line);background:var(--card);border-radius:var(--radius-sm);padding:9px 2px;font-size:var(--fs-sm);font-weight:600;color:var(--mu);cursor:pointer}
+.days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}@media (max-width:360px){.days{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.days button{border:1px solid var(--line);background:var(--card);border-radius:var(--radius-sm);padding:9px 2px;min-width:0;overflow-wrap:anywhere;font-size:var(--fs-sm);font-weight:600;color:var(--mu);cursor:pointer}
 .days button.on{background:var(--g);border-color:var(--g);color:#fff}
 .ah{display:flex;align-items:center;justify-content:space-between}.ah b{font-size:var(--fs-md)}
 .btn{border:0;border-radius:var(--radius-md);height:48px;padding:0 18px;font-weight:600;font-size:var(--fs-md);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%}

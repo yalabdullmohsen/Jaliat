@@ -28,7 +28,7 @@ const TYPES = { ".html":"text/html", ".js":"text/javascript", ".css":"text/css",
       DH.sp = DH.sp || { staff:[] }; DH.dash = { dept_name:"قسم تجريبي", at:"2026-12-25T20:00:00Z", exec:{}, waiting:{ requests:2, portal:1 }, tx:{ total:9, open:4, late:1, by_status:[] }, obligations:{ total:3, week:1, late:0, by_kind:[] }, perms:{}, workload:[], reward:[], recent:[] };
       SR.rows.set("t1", { fri:"2027-01-01", kh_id:"k1", src:"held", name:"خطيب تجريبي", note:"بلا تسجيل: تجربة" }); go("depthead"); });
     cur = "dash"; await p.waitForTimeout(900); await p.evaluate(() => document.querySelectorAll(".np,.notif-pop").forEach(x => x.remove())); await p.screenshot({ path:`${OUT}/dash-${w}.png` });
-    assert.match(await p.locator("#view").innerText(), /ينتظر قرارك[\s\S]*مستحقة استثناءً أم لا/); assert.match(await p.locator(".ex-sum").innerText(), /4/); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    assert.match(await p.locator("#view").innerText(), /ينتظر قرارك[\s\S]*مستحقة استثناءً أم لا/); assert.match(await p.locator(".ex-sum").innerText(), /^بندان ينتظران قرارك/); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     await p.locator('#view [data-go="rewards"]').first().click(); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => S.view), "rewards");
     await ctx.close(); console.log("✓ " + w);
   }

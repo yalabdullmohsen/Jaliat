@@ -111,7 +111,7 @@ body.print-any:has(> #permit-print.on)>:not(#permit-print){display:none!importan
 
 .pt-tab{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;font-size:var(--fs-md);padding:8px 14px;border-radius:var(--radius-sm);cursor:pointer}
 .pt-tab.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px var(--pal-black-a12)}
-.pt-chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.pt-chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;padding-inline:16px}
 .pt-chip{font:inherit;cursor:pointer}
 .pt-chip b{margin-inline-start:4px;color:var(--gold)}.pt-chip.on b{color:inherit}
 .pt-g{border:1px solid var(--line);border-radius:var(--radius-md);margin:0 0 14px;overflow:hidden;background:var(--surface)}
