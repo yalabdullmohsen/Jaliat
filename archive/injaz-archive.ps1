@@ -96,7 +96,7 @@ function Install {
     $pick = $Folder
     if (-not $pick) { Add-Type -AssemblyName System.Windows.Forms; $d = New-Object Windows.Forms.FolderBrowserDialog; $d.Description = 'اختر مكان حفظ تسجيلات الخطب على هذا الجهاز (مرة واحدة فقط)'; $d.SelectedPath = $(if (Test-Path 'D:\') { 'D:\' } else { $env:USERPROFILE }); if ($d.ShowDialog() -ne 'OK') { return }; $pick = $d.SelectedPath }
     $full = [IO.Path]::GetFullPath($pick).TrimEnd('\') + '\'
-    foreach ($c in $env:OneDrive, $env:OneDriveCommercial, $env:OneDriveConsumer) { if ($c -and $full.StartsWith($c.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) { Say 'هذا المجلد يُرفع إلى OneDrive. شغّل الملف من جديد واختر مجلدًا على الجهاز نفسه، مثل القرص D أو مجلد خارج المستندات وسطح المكتب.' 'Warning'; return } }
+    foreach ($c in $env:OneDrive, $env:OneDriveCommercial, $env:OneDriveConsumer) { if ($c -and $full.StartsWith([IO.Path]::GetFullPath($c).TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) { Say 'هذا المجلد يُرفع إلى OneDrive. شغّل الملف من جديد واختر مجلدًا على الجهاز نفسه، مثل القرص D أو مجلد خارج المستندات وسطح المكتب.' 'Warning'; return } }
     if ($full -match '\\(Dropbox|Google Drive|My Drive|iCloudDrive)\\') { Say 'هذا المجلد يُرفع إلى خدمة سحابية. شغّل الملف من جديد واختر مجلدًا على الجهاز نفسه.' 'Warning'; return }
     $root = if ((Split-Path $full.TrimEnd('\') -Leaf) -eq $Top) { $full.TrimEnd('\') } else { Join-Path $full $Top }
   }
