@@ -44,23 +44,28 @@ function vPortal(){
   const rows = commNames.filter(c => S.portal.some(x => x.comm === c && x.active)).map(c => ({ c, co:S.coords.find(k => k.comm === c && k.phone && k.status !== "سابق"), acc:accBy[c] || [] }))
     .sort((x, y) => (!!y.co - !!x.co) || x.c.localeCompare(y.c, "ar"));
   const T = [["inbox", "طلبات البوابة", pinOpenN()], ["sent", "المعاملات المؤكدة", sent346().length + (S.reqs || []).filter(SENT346_REQ).length], ["sign", "طلبات الحسابات", PV_NEW.sign()], ["upd", "تحديث البيانات", PV_NEW.upd() || (S.pupd || []).length], ["comms", "الجاليات", rows.length], ["accs", "الحسابات", A.length], ["srec", "التسجيلات", PV_NEW.srec() ? PV_NEW.srec() + " جديد" : (S.srecs || []).length]];
-  const head = `<div class="pv-bar"><div class="pv-tabs">${T.map(([k, l, n]) => `<button type="button" class="${tab === k ? "on" : ""}" data-pvt="${k}">${l}${n ? ` <span class="num">${esc(String(n))}</span>` : ""}</button>`).join("")}</div>${tab === "comms" ? `<input class="f pv-q" id="pv-q" placeholder="ابحث باسم الجالية أو المنسق" autocomplete="off"><button type="button" class="btn btn-ghost" data-ptone>نسخ رابط البوابة</button>` : ""}</div>`;
+  const head = `<div class="pv-bar"><div class="pv-tabs">${T.map(([k, l, n]) => `<button type="button" class="${tab === k ? "on" : ""}" data-pvt="${k}">${l}${n ? ` <span class="num">${esc(String(n))}</span>` : ""}</button>`).join("")}</div>${tab === "srec" ? "" : `<input type="search" class="f pv-q" id="pv-q" value="${esc(S.f.pvq || "")}" placeholder="${tab === "comms" ? "ابحث باسم الجالية أو المنسق" : "ابحث بالاسم أو الجالية أو الهاتف"}" aria-label="بحث" autocomplete="off">`}${tab === "comms" ? `<button type="button" class="btn btn-ghost" data-ptone>نسخ رابط البوابة</button>` : ""}</div>`;
   let body = "";
   if (tab === "inbox") body = pinBody();
   if (tab === "sent") body = sent346Body();
   if (tab === "upd") body = puBody();
   if (tab === "srec") body = `<div class="pv-srec">${vSermRec()}</div>`;
   if (tab === "comms") body = `<div class="pv-list">${rows.map(({ c, co, acc }) => { const on = acc.filter(a => a.ready).length;
-    return `<div class="pv-r" data-k="${esc(c + " " + (co?.name || ""))}"><div class="pv-n"><b>${esc(c)}</b><span>${co ? `${esc(co.name)} · <span dir="ltr">${esc(co.phone)}</span>` : "لا يوجد منسق برقم"}</span></div>
+    return `<div class="pv-r"><div class="pv-n"><b>${esc(c)}</b><span>${co ? `${esc(co.name)} · <span dir="ltr">${esc(co.phone)}</span>` : "لا يوجد منسق برقم"}</span></div>
       <span class="chip ${on ? "ok" : ""}">${on ? arCount(on, "حساب", { adj:"مفعّل" }) : "لم يفعّل"}</span>
       <div class="pv-b"><button type="button" class="btn btn-ghost" data-ptopen="${esc(c)}" title="فتح بوابتهم">فتح</button>${co ? `<button type="button" class="btn btn-ghost" data-ptwa="${esc(c)}" title="إرسال الرابط بالواتساب">${icon("i-wa")}</button>` : ""}</div></div>`; }).join("")}</div>`;
   if (tab === "sign") body = sgView();   /* add370 */
-  if (tab === "accs") body = Object.keys(accBy).length ? `<div class="pv-list">${Object.keys(accBy).sort().map(c => accBy[c].map(a => `<div class="pv-r"><div class="pv-n"><b>${esc(a.name)}</b><span>${esc(a.role === "نائب" ? "نائب منسق" : a.role === "شيخ" ? paLect(a.name, a.civil) : "منسق")} · ${esc(c)}${a.by ? ` · أضافه ${esc(a.by)}` : ""}</span><span dir="ltr" class="s">${esc(a.civil)}${a.phone ? " · " + esc(a.phone) : ""}</span></div>
+  if (tab === "accs") body = Object.keys(accBy).length ? `<div class="pv-list">${Object.keys(accBy).sort().map(c => accBy[c].map(a => `<div class="pv-r pv-acc"><div class="pv-n"><b>${esc(a.name)}</b><span>${esc(a.role === "نائب" ? "نائب منسق" : a.role === "شيخ" ? paLect(a.name, a.civil) : "منسق")} · ${esc(c)}${a.by ? ` · أضافه ${esc(a.by)}` : ""}</span><span dir="ltr" class="s">${esc(a.civil)}${a.phone ? " · " + esc(a.phone) : ""}</span></div>
       <span class="chip ${a.ready ? "ok" : "warn"}">${a.ready ? (a.last ? "آخر دخول " + fmt(String(a.last).slice(0, 10)) : "مفعّل") : "بانتظار التفعيل"}</span>
-      <div class="pv-b"><button type="button" class="btn btn-ghost" data-pacts="${esc(a.id)}">نشاطاته</button></div>${S.canWrite ? `<div class="pv-b"><button type="button" class="btn btn-ghost" data-pareset="${a.id}">إعادة الرمز</button><button type="button" class="btn btn-ghost bad-t" data-paoff="${a.id}">إيقاف</button></div>` : ""}</div>`).join("")).join("")}</div>` : `<div class="empty">لم يفعّل أي منسق حسابه بعد. أرسل لهم الرابط من تبويب «الجاليات».</div>`;
+      <div class="pv-b"><button type="button" class="btn btn-ghost" data-pacts="${esc(a.id)}">نشاطاته</button>${S.canWrite ? `<button type="button" class="btn btn-ghost" data-pareset="${a.id}">إعادة الرمز</button><button type="button" class="btn btn-ghost bad-t" data-paoff="${a.id}">إيقاف</button>` : ""}</div></div>`).join("")).join("")}</div>` : `<div class="empty">لم يفعّل أي منسق حسابه بعد. أرسل لهم الرابط من تبويب «الجاليات».</div>`;
   return head + body; }
-document.addEventListener("click", ev => { const t = ev.target.closest("[data-pvt]"); if (!t) return; S.f.pvt = t.dataset.pvt; render(); });
-document.addEventListener("input", ev => { if (ev.target.id !== "pv-q") return; document.querySelectorAll(".pv-r[data-k]").forEach(r => { r.hidden = !qhas(r.dataset.k, ev.target.value); }); });
+document.addEventListener("click", ev => { const t = ev.target.closest("[data-pvt]"); if (!t) return; S.f.pvt = t.dataset.pvt; S.f.pvq = ""; render(); });
+/* v726: بحث واحد لكل تبويبات البوابة: نص الصف بلا أزراره، ويبقى بعد التحديث، ويختفي في قائمة قصيرة */
+const pvText = r => { const c = r.cloneNode(true); c.querySelectorAll("button,select,input").forEach(x => x.remove()); return c.textContent; };
+function pvFind(){ const q = $("#pv-q"); if (!q) return; const v = S.f.pvq || "", L = [...document.querySelectorAll("#view .pv-list>.pv-r,#view .sg-list>:not(.empty),#view .pv-bar~* tbody>tr:not(.tx-empty)")]; q.hidden = !v && L.length < 6;
+  let n = 0; L.forEach(r => { r.hidden = !!v && !qhas(pvText(r), v); if (!r.hidden) n++; }); $("#pv-0")?.remove(); if (v && !n) q.closest(".pv-bar").insertAdjacentHTML("afterend", `<div class="panel empty" id="pv-0">لا نتيجة لهذا البحث في هذا التبويب.</div>`); }
+document.addEventListener("input", ev => { if (ev.target.id !== "pv-q") return; S.f.pvq = ev.target.value; pvFind(); });
+hookOn("afterRender:chain", v => { if (v === "portal") pvFind(); }, "add42:find");
 
 /* account requests: approve / reject / tell the coordinator */
 /* v401: الرفض بسبب يصل لصاحب الطلب: رسالة واتساب جاهزة، ويراه في البوابة ومعه زر «تعديل البيانات وإعادة الإرسال» */

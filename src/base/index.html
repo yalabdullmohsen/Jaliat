@@ -179,7 +179,7 @@ td .s{font-size:var(--fs-xs);color:var(--muted)}
   
 .err{color:var(--bad);font-size:var(--fs-sm)}
 .toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;translate:-50% 0;z-index:30}
-#net-bar{position:fixed;inset-block-start:calc(8px + env(safe-area-inset-top,0px));inset-inline:12px;margin-inline:auto;width:fit-content;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:12px;padding:8px 14px;z-index:31;background:var(--ink);color:var(--bg);border-radius:var(--radius-md);font-weight:600;font-size:var(--fs-md)}
+#net-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 16px 0;padding:8px 14px;background:var(--color-warning-soft);color:var(--ink);border-radius:var(--radius-md);font-size:var(--fs-sm)}
 #net-bar .btn{flex:none}
 .loading{padding:60px 0;text-align:center}
 @media (max-width:1100px){.kpis{}.grid2{grid-template-columns:minmax(0,1fr)}}
@@ -410,9 +410,9 @@ const packAdd = (it, url, o) => new Promise((ok, no) => { PACK.q.push({ ...it, u
 function packFlush(){ PACK.t = 0; const G = new Map(); for (const x of PACK.q.splice(0)) { if (!G.has(x.key)) G.set(x.key, []); G.get(x.key).push(x); }
   for (const L of G.values()) { const hv = L.filter(x => PACK.heavy.has(x.name)), n = Math.max(1, Math.ceil(L.length / 14), Math.min(hv.length, 4)), B = Array.from({ length:n }, () => []);
     [...hv, ...L.filter(x => !PACK.heavy.has(x.name))].forEach((x, i) => B[i % n].push(x)); for (const b of B) void packSend(b); } }
-async function packSend(b){ const solo = () => b.forEach(x => plainFetch(x.url, x.o).then(x.ok, x.no)); if (b.length < 2) return solo();
+async function packSend(b){ const solo = () => b.forEach(x => (b.length < 2 ? plainFetch(x.url, x.o) : inLane(() => plainFetch(x.url, x.o, fn => fn()))).then(x.ok, x.no)); if (b.length < 2) return solo();
   let R = null; try { const H = new Headers(b[0].o.headers || {}); for (const k of ["prefer", "range", "accept-profile"]) H.delete(k); H.set("content-type", "application/json"); H.set("content-profile", "public");
-    const r = await fetch(SB_URL + "/rest/v1/rpc/read_pack", { method:"POST", headers:H, body:JSON.stringify({ p:b.map(x => x.j) }) }); if (r.status === 404) PACK.off = true; if (r.ok) R = await r.json(); } catch (_) { /* يُرسل كل طلب وحده */ }
+    const r = await calm(() => fetch(SB_URL + "/rest/v1/rpc/read_pack", { method:"POST", headers:H, body:JSON.stringify({ p:b.map(x => x.j) }) })); if (r.status === 404) PACK.off = true; if (r.ok) R = await r.json(); } catch (_) { /* يُرسل كل طلب وحده */ }
   if (!Array.isArray(R) || R.length !== b.length) return solo();
   b.forEach((x, i) => { const z = R[i], hd = { "content-type":"application/json; charset=utf-8" }; if (z.e) return x.ok(new Response(JSON.stringify(z.e), { status:z.e.code === "42501" ? 403 : 400, headers:hd }));
     if (!x.j.rpc) { const k = z.d.length, f = x.j.off || 0; hd["content-range"] = (k ? f + "-" + (f + k - 1) : "*") + "/" + (z.n ?? "*"); }
@@ -423,8 +423,11 @@ const readFetch = (url, o) => { const u = String(url?.url || url), go1 = () => {
   if (!isRead(u, o)) { if (!/\/rest\/v1\//.test(u) || String(o.method || "GET").toUpperCase() === "GET") return go1(); SAME.clear(); return go1().finally(() => SAME.clear()); }
   if (o.signal) return go1(); const H = new Headers(o.headers || {}), k = [o.method || "GET", u, o.body || "", H.get("authorization"), H.get("x-dept"), H.get("prefer"), H.get("range"), H.get("accept")].join("|"), was = SAME.get(k); if (was && performance.now() - was.at < 50) return was.p.then(r => r.clone());
   const p = go1(); SAME.set(k, { p, at:performance.now() }); const readDone = () => { if (SAME.get(k)?.p === p) SAME.delete(k); }; p.then(readDone, readDone); return p.then(r => r.clone()); };
-const plainFetch = async (url, o) => { const u = String(url?.url || url), rd = isRead(u, o); let r;
-  try { r = await fetch(url, o).catch(e => { if (e?.name === "AbortError" || o.signal?.aborted || !rd) throw e; return new Promise(ok => setTimeout(ok, 800)).then(() => fetch(url, o)); }); }
+/* v726 (جوال يوسف 26/12/2026): الخادم يتأخر أول ثوانٍ بعد خمول فتنتهي مهلة قراءات عدة معًا. القراءة تُعاد وحدها مرتين، وواحدة بعد واحدة، فلا يُخنق الخادم ولا تظهر رسالة عن عطل عابر */
+const LANE = { p:Promise.resolve() }, inLane = fn => { const p = LANE.p.then(fn, fn); LANE.p = p.catch(() => {}); return p; };
+const calm = async (send1, o, lane = inLane) => { let r = await send1(); for (const ms of [1500, 4000]) { if (!(r?.status >= 500) || o?.signal?.aborted) break; await new Promise(ok => setTimeout(ok, ms)); r = await lane(send1); } return r; };
+const plainFetch = async (url, o, lane) => { const u = String(url?.url || url), rd = isRead(u, o), netGo = () => fetch(url, o); let r;
+  try { r = await (rd ? calm(netGo, o, lane) : netGo()).catch(e => { if (e?.name === "AbortError" || o.signal?.aborted || !rd) throw e; return new Promise(ok => setTimeout(ok, 800)).then(() => fetch(url, o)); }); }
   catch (e) { if (rd && e?.name !== "AbortError" && !o.signal?.aborted) netMark(u, true); throw e; }
   if (rd) netMark(u, r?.status >= 500); return r; };
 /* إدراج مطابق حرفيًا وصل قبل اكتمال سابقه أو خلال ثانية ونصف (ضغطتان): يأخذ رد الأول ولا يُرسل ثانية. يشمل كل شاشة، ومعه قفل النوافذ */
@@ -439,8 +442,8 @@ const authFetch = (url, o = {}) => { if (o.signal || !/\/auth\/v1\//.test(String
 const NET_BAD = new Set();
 function netMark(u, bad){ if (bad) NET_BAD.add(u); else if (!NET_BAD.delete(u)) return;
   let b = document.getElementById("net-bar"); if (!NET_BAD.size) { b?.remove(); return; } if (b || document.hidden || !document.body) return;
-  b = document.createElement("div"); b.id = "net-bar"; b.setAttribute("role", "status"); b.innerHTML = `<span>تعذّر تحميل بعض البيانات، فقد تكون القوائم ناقصة</span><button type="button" class="btn" data-netretry>إعادة المحاولة</button>`; document.body.appendChild(b); }
-document.addEventListener("click", ev => { if (ev.target.closest?.("[data-netretry]")) location.reload(); });
+  b = document.createElement("div"); b.id = "net-bar"; b.setAttribute("role", "status"); b.innerHTML = `<span>تعذّر تحديث بعض البيانات</span><button type="button" class="btn" data-netretry>إعادة المحاولة</button>`; const v = document.getElementById("view"); if (v) v.before(b); else document.body.appendChild(b); }
+document.addEventListener("click", ev => { if (!ev.target.closest?.("[data-netretry]")) return; const b = document.getElementById("refresh-btn"); if (!b) return location.reload(); NET_BAD.clear(); document.getElementById("net-bar")?.remove(); b.click(); });
 /* v687 (جوال يوسف 23/12/2026، ترحيل iCloud الخاص): الملفات تصل وخادم البيانات لا يرد ولا يرفض. تظهر رسالة بالسبب ونتيجة الفحص، ويُعاد الفحص كل 4 ثوانٍ، ويُفتح النظام وحده فور الرد */
 const bootPing = async u => { const c = new AbortController(), t = setTimeout(() => c.abort(), 6000), at = performance.now(); try { await fetch(u, { cache:"no-store", signal:c.signal, headers:u.startsWith(SB_URL) ? { apikey:SB_KEY } : {} }); return Math.round(performance.now() - at); } catch (_) { return 0; } finally { clearTimeout(t); } };
 function bootWait(retry){
