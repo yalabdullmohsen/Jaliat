@@ -1179,7 +1179,6 @@
    "row(\"الوقت\", a.time)": 1,
    "row(\"عنوان الدرس\", a.title)": 1,
    "sub": 1,
-   "todo": 1,
    "upd ? \"\" : extBox(x)": 1,
    "v.cls": 1,
    "v.tab": 1

@@ -137,7 +137,7 @@ function iaSnap(){ const t0 = iaToday(), E = S.E || [], byId = S.byId || new Map
     { k:"تعارضات", n:safe(() => iaConflicts(E).length), q:"ما التعارضات؟", tone:"bad" },
     { k:"طلبات مفتوحة", n:safe(() => (S.reqs || []).filter(r => ["جديد", "قيد المراجعة"].includes(r.status)).length), q:"ما المطلوب مني اليوم؟", tone:"warn" },
     { k:"تصاريح منتهية", n:safe(() => (S.permits || []).filter(p => !p.revoked && p.until && p.until < t0 && IA_LIVE.includes(byId.get(p.act_id)?.st)).length), q:"التصاريح المتأخرة", tone:"warn" },
-    { k:"بيانات ناقصة", n:safe(() => iaMissing(E).length), q:"البيانات الناقصة", tone:"warn" } ]; }
+    { k:"بيانات ناقصة", n:safe(fixCount), q:"البيانات الناقصة", tone:"warn" } ]; }
 function iaGroups(){ const cm = iaComms()[0], G = [
   { t:"يومك", ic:"i-home", q:["ما المطلوب مني اليوم؟", "المعاملات التي تحتاج رئيس القسم"] },
   { t:"الأنشطة والتصاريح", ic:"i-cal", q:["ما التعارضات؟", "التصاريح المتأخرة", "الأنشطة التي تنتهي قريبًا", "البيانات الناقصة"] },

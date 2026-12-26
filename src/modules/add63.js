@@ -25,8 +25,8 @@ const pDocNo = () => S.form?.doc || (S.form?.act ? S.byId?.get?.(S.form.act)?.do
 const pCap = u => { const d = docBy[pDocNo()], from = $("#p-date")?.value || TODAY; return d?.end && d.end >= from && u > d.end ? d.end : u; };
 /* الإصدار: الحرّاس (permitIssue:guard) من الأحدث إلى الأقدم وأول من يعيد قيمة يوقفه، ثم الحفظ، ثم permitIssue:done إن صدر تصريح جديد */
 async function permitIssue(){ const n0 = S.permits.length, nd = S.form?.newDoc; if (hookFirst("permitIssue:guard") !== undefined) return null;
-  const r = await permitIssue0(); if (S.permits.length > n0) await hookSeq("permitIssue:done", nd); return r; }
-async function permitIssue0(){ const v = id => $("#" + id)?.value.trim() || "", days = typeof pdGet === "function" ? pdGet() : [];
+  const r = window.PBULK ? await permitIssue0() : await saveOnce(S.form, permitIssue0); if (S.permits.length > n0) await hookSeq("permitIssue:done", nd); return r; }
+async function permitIssue0(){ const F = S.form, v = id => $("#" + id)?.value.trim() || "", days = typeof pdGet === "function" ? pdGet() : [];
   if (!v("p-sheikh") || !v("p-mosque") || !v("p-date")) return toast("أكمل اسم المحاضر والمسجد والتاريخ");
   const mode = v("p-pray"), rep = v("p-rep") || "weekly", prayer = PRAYERS.includes(mode) ? mode : "";
   if (prayer === "بعد صلاة الجمعة" && days.length && !days.every(x => x === 5)) return toast("«بعد صلاة الجمعة» يكون يوم الجمعة فقط");
@@ -37,12 +37,12 @@ async function permitIssue0(){ const v = id => $("#" + id)?.value.trim() || "", 
   const data = { sheikh:v("p-sheikh"), mosque:v("p-mosque"), topic:v("p-topic"), lang:v("p-lang"), date:v("p-date"), t_from:mode === "clock" ? v("p-from") : "", t_to:mode === "clock" ? v("p-to") : "",
     time_mode:mode, prayer, days, rep, ...(rep in PNTH ? { nth:PNTH[rep] } : {}), ...(rep === "once" ? { once:true } : {}), time, dur:rep === "once" ? `يوم ${permitKind({ act_id:S.form?.act }).noun} فقط` : dur[1], kind:permitKind({ act_id:S.form?.act }).type, head:v("p-head"), note:v("p-note"), ...pBookD() };
   if (S.form?.edit) { if (!S.admin) return toast("تعديل التصريح لرئيس القسم أو مدير النظام"); const eid = S.form.edit; let er; try { er = await T.save("permits", eid, T.base("permits", eid), { ...T.base("permits", eid), ...data }, { until }, { until:T.row("permits", eid)?.until }); } catch (e) { return writeFail(e); }
-    closeDrawer(); toast(`تعدّل التصريح ${er.no}، نفس الرقم والباركود`); render(); return permitView(er.id); }
+    const mine = closeForm(F); toast(`تعدّل التصريح ${er.no}، نفس الرقم والباركود`); render(); return mine ? permitView(er.id) : null; }
   { const nk = t => String(t || "").replace(/\s+/g, " ").trim();
     const dup = S.permits.find(x => !x.revoked && (nk(x.data?.sheikh) === nk(data.sheikh) && nk(String(x.data?.mosque || "").split("،")[0]) === nk(String(data.mosque || "").split("،")[0]) && x.data?.date === data.date && nk(x.data?.time) === nk(data.time)));
     if (dup) { if (!window.PBULK) { toast(`يوجد تصريح مطابق تمامًا (${dup.no})، ما يتكرر`); render(); } return null; } }
-  const { data:row, error } = await sb.from("permits").insert({ data, until, act_id:S.form?.act || "", ...(S.form?.grant ? { grant_id:S.form.grant } : {}) }).select().single(); if (error) return writeFail(error);
-  S.permits = [row, ...S.permits]; if (row.grant_id) { const g = S.grants.find(x => x.id === row.grant_id); if (g) g.permit_id = row.id; } if (window.PBULK) { window.PBULK.push(row); return row; } closeDrawer(); toast(`صدر التصريح ${row.no}`); render(); permitView(row.id); }
+  const { data:row, error } = await insNew("permits", { id:formId(F), data, until, act_id:F?.act || "", ...(F?.grant ? { grant_id:F.grant } : {}) }); if (error) return writeFail(error);
+  S.permits = [row, ...S.permits.filter(x => x.id !== row.id)]; if (row.grant_id) { const g = S.grants.find(x => x.id === row.grant_id); if (g) g.permit_id = row.id; } if (window.PBULK) { window.PBULK.push(row); return row; } const mine = closeForm(F); toast(`صدر التصريح ${row.no}`); render(); if (mine) permitView(row.id); }
 /* the delegation form (head of section) gets the same flexible schedule; the employee's permit inherits it */
 function grantForm83(preset){ const fw = $("#p-from")?.closest(".fld"); if (!fw || $("#p-pray")) return;
   const act = preset?.act_id ? S.byId?.get(preset.act_id) : null, cur = prayerOf(preset?.prayer || act?.time || "") || "none";
@@ -53,7 +53,8 @@ function grantForm83(preset){ const fw = $("#p-from")?.closest(".fld"); if (!fw 
     ${fld("p-rep", "التكرار (اختياري)", `<select class="f" id="p-rep">${PREP.map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select>`)}
     <div class="fld"><label>أيام الدرس <span class="s">(اختياري — بدونها يصلح أي يوم)</span></label><div class="pd-days" id="pd-days">${PD_ALL.map(x => `<button type="button" class="pd-d${days.includes(x) ? " on" : ""}" data-pdd="${x}">${DAYS[x]}</button>`).join("")}</div></div></div>`);
   if (cur === "none") $("#p-pray").value = "none"; pTimeSync(); }
-async function grantSave(){ { const e = $("#p-date2")?.value, d = $("#p-date")?.value; if (e && d) { if (e < d) return toast("تاريخ «إلى» قبل تاريخ «من»");
+async function grantSave(){ const F = S.form; return saveOnce(F, () => grantSave0(F)); }
+async function grantSave0(F){ { const e = $("#p-date2")?.value, d = $("#p-date")?.value; if (e && d) { if (e < d) return toast("تاريخ «إلى» قبل تاريخ «من»");
     const n = Math.round((dOf(e) - dOf(d)) / 864e5) + 1, k = "rng" + e; if (!DUR.find(x => x[0] === k)) DUR.push([k, `حتى ${fmt(e)}`, n, e]); const sel = $("#p-dur"); if (sel && !sel.querySelector(`[value="${k}"]`)) sel.insertAdjacentHTML("beforeend", `<option value="${k}">حتى ${fmt(e)}</option>`); if (sel) sel.value = k; } }
   const v = id => $("#" + id)?.value.trim() || "", days = pdGet();
   if (!v("g-to") || !v("p-sheikh") || !v("p-mosque") || !v("p-date")) return toast("اختر الموظف وأكمل اسم المحاضر والمسجد والتاريخ");
@@ -66,7 +67,7 @@ async function grantSave(){ { const e = $("#p-date2")?.value, d = $("#p-date")?.
   const { data:g, error } = await sb.from("permit_grants").insert({ grantee:v("g-to"), preset, source:S.form?.src || "", note:v("g-note"), expires:addDays(v("p-date"), 3) }).select().single(); if (error) return writeFail(error);
   const { data:t, error:e2 } = await sb.from("tasks").insert({ title:`إصدار ${permitKind(preset?.act_id ? { act_id:preset.act_id } : null).title}، ${preset.sheikh}`, details:`${preset.mosque}\nتاريخ الدرس: ${fmt(preset.date)}${when ? "\nالموعد: " + when : ""}${g.note ? "\nملاحظات: " + g.note : ""}\nصلاحيتك على هذا التصريح فقط.`, assignee:g.grantee, due:preset.date, prio:"عالية", link:`#pgrant:${g.id}` }).select().single();
   if (!e2 && t) { await sb.from("permit_grants").update({ task_id:t.id }).eq("id", g.id); g.task_id = t.id; S.tasks = [t, ...S.tasks]; }
-  S.grants = [g, ...S.grants.filter(x => x.id !== g.id)]; closeDrawer(); render(); toast(`فُوِّض ${pname(g.grantee)} بإصدار التصريح ووصله إشعار`); }
+  S.grants = [g, ...S.grants.filter(x => x.id !== g.id)]; closeForm(F); render(); toast(`فُوِّض ${pname(g.grantee)} بإصدار التصريح ووصله إشعار`); }
 /* auto-fill: pick the activity (or its approval) and every field is filled — the head only reviews and issues/sends */
 const pActLabel = e => `#${e.n} · ${e.lect || "—"} · ${e.mosName || ""}${e.area ? "، " + e.area : ""} · ${daysText(e) || ""} ${e.time || ""}${e.doc ? " · موافقة " + e.doc : ""}`;
 

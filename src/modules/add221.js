@@ -37,7 +37,7 @@ const txRow = r => { const o = txOwner(r.owner), du = txDue(r), k = alertKey(r, 
   return `<button type="button" class="tx-row${TX.sel === r.ref ? " on" : ""}${r.cls ? " tx-k-" + esc(r.cls) : ""}" data-txsel="${esc(r.ref)}" aria-current="${TX.sel === r.ref}" data-ak="${esc(k)}">
     <span class="tx-r1"><span class="tx-kind">${esc(r.kind)}</span>${txNo(r.no)}<span class="chip ${txTone(r)} tx-st">${esc(r.status)}</span></span>
     ${tags ? `<span class="tx-akr">${tags}</span>` : ""}<span class="tx-subj">${txTx(r.subj || "")}</span>
-    <span class="tx-r3">${r.party ? `<span class="tx-party">${txTx(r.party)}</span>` : ""}<span class="tx-meta">${r.at ? fmt(r.at) : ""}${du ? ` · <b class="${r.late > 0 ? "tx-late" : ""}">${esc(du)}</b>` : ""}${o ? ` · ${esc(o)}` : ""}${r.natt ? ` · ${arCount(r.natt, "مرفق")}` : ""}${r.nconf ? ` · ${r.nconf} مرتبط` : ""}</span></span>
+    <span class="tx-r3">${r.party ? `<span class="tx-party">${txTx(r.party)}</span>` : ""}<span class="tx-meta">${r.at ? fmt(r.at) : ""}${du ? ` · <b class="${r.late > 0 ? "tx-late" : ""}">${esc(du)}</b>` : ""}${o ? ` · ${esc(o)}` : ""}${r.natt ? ` · ${arCount(r.natt, "مرفق")}` : ""}${r.nconf ? ` · ${arCount(r.nconf, "سجل", { adj:"مرتبط" })}` : ""}</span></span>
     ${r.open ? `<span class="tx-next">${txTx(r.next_step)}</span>` : ""}</button>`; };
 function txListHTML(){
   if (!TX.loaded) return `<div class="tx-empty">جارٍ تحميل المعاملات…</div>`;

@@ -30,7 +30,7 @@ function rtCard(kind, x){ const K = RT_KINDS[kind], key = rtKey(kind, x), upd = 
 function vRenew(){ const tab = S.rtTab === "expired" && dcHead() ? "expired" : "update", K = RT_KINDS[tab], all = { update:rtItems("update"), expired:dcHead() ? rtItems("expired") : [] }, L = all[tab], todo = all.update.filter(x => !rtSent(rtKey("update", x))).length;
   return `<div class="rt">${dcHead() ? `<div class="rt-tabs">${Object.entries(RT_KINDS).map(([k, v]) => `<button type="button" class="rt-tab ${v.cls}${k === tab ? " on" : ""}" data-rttab="${k}"><b>${esc(k === "update" ? todo : all[k].length)}</b><span>${v.tab}</span></button>`).join("")}</div>` : ""}
     <div class="rt-info"><div><span class="rt-badge ${K.cls}">${K.label}</span><p>${K.d}</p></div></div>
-    <div class="rt-sum"><span>${arCount(L.length, tab === "update" ? "جالية" : "موافقة", { num:v => `<b>${v}</b>` })}</span>${tab === "update" ? `<span><b>${todo}</b> باقي عليها إرسال</span>` : ""}</div>
+    <div class="rt-sum"><span>${arCount(L.length, tab === "update" ? "جالية" : "موافقة", { num:v => `<b>${v}</b>` })}</span>${tab === "update" ? `<span>${todo ? `بقي الإرسال إلى ${arCount(todo, "جالية", { acc:1, num:v => `<b>${v}</b>` })}` : "أُرسل إلى كل الجاليات"}</span>` : ""}</div>
     ${L.map(x => rtCard(tab, x)).join("") || `<div class="rn-empty"><b>${tab === "expired" ? "لا أنشطة تنتظر قرارك" : "لا توجد أنشطة مسجلة"} ✓</b></div>`}</div>`; }
 /* زر الإرسال يفتح الواتساب فقط؛ التسجيل «أُرسل» بزر «تم الإرسال» بعد أن يرسل الموظف فعلًا */
 async function rtSend(spec, mode){ const [key, i] = spec.split("|"), x = rtItems("update").find(y => rtKey("update", y) === key); if (!x) return; const c = x.coords[+i], msg = rtMsg(x, c);

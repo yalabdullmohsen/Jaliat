@@ -24,7 +24,8 @@
 /* help «؟» pins sit inside the card corner, quiet until needed */
 .g-pin{opacity:0!important;transition:opacity var(--t-fast);z-index:2}
 *:hover>.g-pin,.g-pin:focus-visible{opacity:1!important}
-@media (hover:none){.g-pin{opacity:.45!important}}
+/* اللمس: لا مرور بالفأرة، فكانت تلتصق بالنص. دليل الصفحة يغني عنها */
+@media (hover:none){.g-pin{display:none!important}}
 
 /* tables: readable rows, calm hover */
 

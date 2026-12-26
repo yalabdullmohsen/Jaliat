@@ -26,7 +26,10 @@
   body.print-sheet #sr-sheet,body.print-sheet #sr-sheet *{visibility:visible}
   body.print-sheet #sr-sheet{position:absolute;inset:0;border:0;padding:0}
   body.print-sheet .table-wrap{overflow:visible}
-  @page{size:A4 landscape;margin:12mm}
+  /* اتجاه الورقة من هنا وحده: الجداول العريضة بالعرض، والتقارير طولية، والتصريح بلا هامش */
+  @page{size:A4;margin:12mm} @page wide{size:A4 landscape;margin:10mm} @page permit{size:A4;margin:0}
+  body.print-sheet,body.print-any:has(:is(#wk-sheet,#bk-sheet,#kh-sheet).on){page:wide} body.print-any:has(#permit-print.on){page:permit}
+  body:is(.print-sheet,.print-any) th.tx-s::after{display:none!important}
 }
 .cpx{display:grid;gap:8px;border:1px solid color-mix(in srgb,var(--pal-blue-57) 40%,var(--line));background:color-mix(in srgb,var(--pal-blue-57) 7%,var(--surface));border-radius:var(--radius-md);padding:10px 12px;font-size:var(--fs-sm)}
 .cpx-i{display:grid;gap:4px;background:var(--surface);border-radius:var(--radius-sm);padding:8px 10px;border:1px solid var(--line)}

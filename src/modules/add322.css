@@ -60,7 +60,7 @@ body.ia-wide .ia-gw{grid-template-columns:1fr 1fr}
 }
 
 /* عرض افتراضي أوسع قليلًا (460) وخلايا أكثف حتى تتسع الجداول ذات الأعمدة الخمسة دون تمرير أفقي */
-@media (min-width:1280px){.ia{width:var(--ia-w,460px)} body.ia-open:not(.ia-wide) .main{margin-inline-end:var(--ia-w,460px)}}
+@media (min-width:1280px){.ia{width:var(--ia-w,460px)}} @media (min-width:1500px){body.ia-open:not(.ia-wide) .main{margin-inline-end:var(--ia-w,460px)}}
 .ia-t th,.ia-t td{padding:var(--space-2) var(--space-1)}
 .ia-t th:first-child,.ia-t td:first-child{padding-inline-start:var(--space-2)}
 

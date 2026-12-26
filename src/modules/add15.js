@@ -80,7 +80,7 @@ hookOn("palAll", A0 => { const A = A0; A.unshift({ g:"إجراءات", t:"فتح
 /* ================= questions between colleagues ================= */
 TITLES.questions = "الأسئلة";
 S.qs = [];
-async function loadQs(){ const { data, error } = await sbAll("questions", { order:[["created_at", false]] }); if (!error) S.qs = data || S.qs || []; }
+async function loadQs(){ const now = latest("qs"), { data, error } = await sbAll("questions", { order:[["created_at", false]] }); if (!now()) return; if (!error) S.qs = data || S.qs || []; }
 let qCh = null;
 function liveQs(){ if (qCh) sb.removeChannel(qCh); qCh = sb.channel("qs").on("postgres_changes", { event:"*", schema:"public", table:"questions" }, p => { S.qs = p.eventType === "DELETE" ? S.qs.filter(x => x.id !== p.old?.id) : [p.new, ...S.qs.filter(x => x.id !== p.new.id)]; qBadge(); if (S.view === "questions" && $("#drawer").hidden) render(); }).subscribe(); }
 const qOpen = () => S.qs.filter(q => q.to_id === S.me?.id && !q.answer);
@@ -127,16 +127,18 @@ document.addEventListener("click", async ev => { const t = ev.target.closest && 
   if (t.dataset.qdo !== undefined) { S.form.opt = +t.dataset.qdo; document.querySelectorAll("[data-qdo]").forEach(b => { const on = b === t; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); }); const b = $("[data-qdsave]"); if (b) b.disabled = false; return; }
   const o = q.opts[S.form.opt]; if (!o) return; t.disabled = true; const { data, error } = await sb.from("questions").update({ answer:o.t }).eq("id", q.id).select(); if (error) { t.disabled = false; return writeFail(error); }
   Object.assign(q, data?.[0] || { answer:o.t }); qBadge(); closeDrawer(); toast("✓ سُجّلت إجابتك"); await loadQs(); if (S.view === "questions") render(); });
-async function qSend(){
+async function qSend(){ const F = S.form; return saveOnce(F, () => qSend0(F)); }
+async function qSend0(F){
   const body = $("#q-body").value.trim(); if (!body) return toast("اكتب السؤال");
-  const row = { to_id:$("#q-to").value, body, link:S.form?.link || "" };
-  const { data, error } = await sb.from("questions").insert(row).select(); if (error) return writeFail(error);
-  S.qs = [...(data || []), ...S.qs]; closeDrawer(); toast(`أُرسل السؤال إلى ${pname(row.to_id)}`); if (S.view === "questions") render();
+  const row = { id:formId(F), to_id:$("#q-to").value, body, link:F.link || "" };
+  const { data, error } = await insNew("questions", row); if (error) return writeFail(error);
+  S.qs = [data, ...S.qs.filter(x => x.id !== data.id)]; closeForm(F); toast(`أُرسل السؤال إلى ${pname(row.to_id)}`); if (S.view === "questions") render();
 }
-async function qAnswer(){
-  const id = S.form?.id, answer = $("#q-ans").value.trim(); if (!answer) return toast("اكتب الإجابة");
+async function qAnswer(){ const F = S.form; return saveOnce(F, () => qAnswer0(F)); }
+async function qAnswer0(F){
+  const id = F.id, answer = $("#q-ans").value.trim(); if (!answer) return toast("اكتب الإجابة");
   const { data, error } = await sb.from("questions").update({ answer }).eq("id", id).select(); if (error) return writeFail(error);
-  const q = S.qs.find(x => x.id === id); if (q && data?.[0]) Object.assign(q, data[0]); closeDrawer(); qBadge(); toast("أُرسلت الإجابة"); if (S.view === "questions") render();
+  const q = S.qs.find(x => x.id === id); if (q && data?.[0]) Object.assign(q, data[0]); closeForm(F); qBadge(); toast("أُرسلت الإجابة"); if (S.view === "questions") render();
 }
 linkOn("q", id => { if (S.view !== "questions") go("questions"); return qForm(id); });
 /* ask from any task */

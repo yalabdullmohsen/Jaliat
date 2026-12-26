@@ -25,9 +25,9 @@ function circForm(d, ed){ if (ed && (!d || !circApprover())) return; if (!circCa
     + fld("cr-a", "يصل إلى", `<select class="f" id="cr-a">${Object.entries(CIRC_AUD).map(([k, l]) => `<option value="${esc(k)}"${d?.aud === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`, H ? "بهذا الإجراء تعتمد التعميم وتُرسله فورًا" : "لا يصل التعميم للمستلمين إلا بعد اعتماد واحد من رئيس القسم المعيّن أو مسؤول النظام المخوّل"),
     `<button type="button" class="btn btn-primary" data-crsend>${ed ? "اعتماد وإرسال" : H ? "اعتماد وإرسال التعميم" : "إرسال للاعتماد"}</button><button type="button" class="btn btn-ghost" data-close>إلغاء</button>`); }
 async function circSend(b){ const v = i => ($("#" + i)?.value || "").trim(), t = v("cr-t"), x = v("cr-x"); if (t.length < 2) { $("#cr-t")?.focus(); return toast("اكتب عنوان التعميم"); } if (x.length < 2) { $("#cr-x")?.focus(); return toast("اكتب نص التعميم"); }
-  const id = S.form?.draft, H = circApprover(), a = v("cr-a") || "all"; b.disabled = true;
+  const F = S.form, id = F?.draft, H = circApprover(), a = v("cr-a") || "all"; b.disabled = true;
   const { data, error } = id ? await sb.rpc("circ_decide", { p_id:id, p_ok:true, p_title:t, p_body:x, p_aud:a }) : await sb.rpc(H ? "circ_add" : "circ_propose", { p_title:t, p_body:x, p_aud:a }); if (error) { b.disabled = false; return writeFail(error); }
-  closeDrawer(); await circLoad(); go("circ"); const saved = CIRC.D.find(d => d.id === data);
+  const mine = closeForm(F); await circLoad(); if (mine) go("circ"); const saved = CIRC.D.find(d => d.id === data);
   toast(id || H ? "✓ أُرسل التعميم" : saved?.status === "بانتظار" ? "✓ أُضيف لقائمة الاعتماد ولم يُرسل للمستلمين" : "✓ حُفظ التعميم؛ راجع حالته في القائمة"); }
 function circNo(id){ if (!circApprover()) return; const d = CIRC.D.find(x => x.id === id); if (!d) return; S.form = { kind:"circ", draft:id };
   openDrawer("رفض التعميم", `<div class="check warn"><b>${esc(d.title)}</b><span>${esc("كتبه " + whoName(d.by))}</span></div>` + fld("cr-r", "سبب الرفض", `<textarea class="f" id="cr-r" rows="4" maxlength="600"></textarea>`, "يصل السبب لكاتب التعميم فيعدّله ويعيد إرساله"),

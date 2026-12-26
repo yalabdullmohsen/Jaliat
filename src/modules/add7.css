@@ -17,7 +17,7 @@ button.kpi{transition:box-shadow var(--t-fast),transform var(--t-fast)} button.k
 /* ===== lesson permit (A4) ===== */
 .permit-wrap{flex:none;background:var(--surface-2);border-radius:var(--radius-md);padding:12px}
 #permit-print{display:none}
-@media print{body.print-any #permit-print.on{display:block}@page{size:A4;margin:8mm}}
+@media print{body.print-any #permit-print.on{display:block}}
 .search input.f{padding-inline-start:40px}
 .f[readonly]{background:var(--surface-2);color:var(--muted);cursor:not-allowed}
 /* ===== WhatsApp ===== */

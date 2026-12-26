@@ -84,7 +84,7 @@ button,[data-open],[data-go],a,label,summary{-webkit-tap-highlight-color:transpa
 .pm-bottom .pm-qr{flex:0 0 144px;margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:var(--fs-xs);color:var(--pal-gray-33-2)}
 .pm-qr .pm-qrsvg{width:144px;height:144px;border:0}
 .pm-qr b{font-family:monospace;font-size:var(--fs-xs);color:var(--pal-gray-12-2);letter-spacing:.08em}
-@media print{@page{size:A4;margin:0}body.print-any #permit-print .permit{zoom:var(--pmz,1)!important;width:calc(794px / var(--pmz,1));height:calc(1120px / var(--pmz,1));min-height:0;margin:0;overflow:hidden;break-after:page}body.print-any #permit-print .permit:last-child{break-after:auto}
+@media print{body.print-any #permit-print .permit{zoom:var(--pmz,1)!important;width:calc(794px / var(--pmz,1));height:calc(1120px / var(--pmz,1));min-height:0;margin:0;overflow:hidden;break-after:page}body.print-any #permit-print .permit:last-child{break-after:auto}
 /* بقية الصفحة مخفية بـvisibility فقط فكانت تحجز طولها وتضيف صفحات بيضاء بعد التصريح؛ عند طباعة التصريح تُزال من التخطيط */
 body.print-any:has(> #permit-print.on)>:not(#permit-print){display:none!important}body.print-any #permit-print.on{position:static}}
 .permit-wrap{min-width:0;max-width:100%;overflow:visible;overflow-x:clip}
@@ -155,7 +155,7 @@ body.print-any:has(> #permit-print.on)>:not(#permit-print){display:none!importan
 :root .kt.kh-t thead th.kh-g{border-inline-start:1px solid var(--color-border)!important}
 :root .kt.kh-t thead th.kh-i{padding:8px 6px;width:1%}
 .kh-s{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:36px;padding:7px 6px;cursor:pointer;font:inherit;color:inherit}
-.kh-s i{font-style:normal;font-size:var(--fs-xs);opacity:.7}.kh-s.on i{opacity:1;color:var(--color-accent)}
+.kh-s i{font-style:normal;font-size:var(--fs-xs);opacity:.7}@media (max-width:1280px){.kh-s:not(.on) i{display:none}}.kh-s.on i{opacity:1;color:var(--color-accent)}
 .kh-s:hover{color:var(--color-text)}.kh-s:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 .kt.kh-t tbody td{background:var(--kh-a)!important;border:0!important;border-bottom:1px solid var(--kh-ln)!important;border-inline-start:1px solid var(--kh-ln)!important;padding:7px 10px;font-size:var(--fs-md);vertical-align:middle;color:var(--ink)}
 .kt.kh-t tbody tr:nth-child(even) td{background:var(--kh-b)!important}
