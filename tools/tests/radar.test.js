@@ -25,8 +25,6 @@ test("الوحدة add217 بعد add215 في البناء، بالأغلفة، �
   assert.match(b, /JS_ORDER[\s\S]*\badd215\s+add216\s+add217\b/);
   assert.match(b, /CSS_ORDER = """[^"]*\badd217\b/);
   assert.match(js, /pageOn\("radar", \{ draw:/, "سجل الصفحات");
-  /* غلاف vHome دُمج في غلاف add217 الواحد (D-02) */
-  assert.match(js, /hookOn\("vHome", h => rdBrief\(\) \+ aiBriefCard\(\) \+ wqSyncCard\(\) \+ h/, "vHome");
   assert.match(js, /hookOn\("palAll", A0? => \{[\s\S]*?\}, "add217:_palAll217"/, "palAll عبر السجل (ARC-02)");
   assert.doesNotMatch(js, /<style/i);
   assert.match(js, /localStorage/, "آخر دخول في localStorage فقط");
@@ -77,7 +75,7 @@ test("add218 مسجّلة بعد add217 بنمط الأغلفة وبلا <style>
   assert.match(js2, /rpcList\("radar_sync", null, \["kind", "ref"\]\)/); /* v249 */
   assert.match(js2, /rpcList\("radar_items", null, \["kind", "ref"\]\)/, "رجوع إلى v220 عند تعذّر المزامنة");
   for (const f of ["radar_snooze", "radar_close", "booking_review_close", "booking_board", "radar_stats"]) assert.ok(js2.includes(`"${f}"`), f);
-  assert.match(js2, /function rdBrief218\(h\)/); /* سلسلة دوال مسماة بدل الغلاف (D-02) */
+  assert.match(js, /عولجت فعليًا: <b class="num">\$\{s\.resolved_7\}/, "مقياس المعالجة في رأس الإحاطة");
   assert.match(css2, /\.rd2-ms/);
 });
 

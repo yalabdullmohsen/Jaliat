@@ -394,9 +394,8 @@ async function bkLoad(){ if (S.bkBusy) return; S.bkBusy = true; S.bkErr = "";
   if (S.view === "backups") render(); }
 async function bkGet(id){ const r = await sb.rpc("backup_get", { p_id:id ?? null }); if (!p0Missing(r.error)) return r;
   const q = sb.from("backups").select("*"); return id == null ? q.order("at", { ascending:false }).limit(1).single() : q.eq("id", id).single(); }
-function vBackupsBase(){
-  if (!S.bk) { bkLoad(); return `<div class="empty">جارٍ التحميل…</div>`; }
-  return odCard() + `<div class="toolbar"><span class="count">نسخة احتياطية تلقائية كل ليلة الساعة 3:00 ص، وتُحفظ آخر 45 يومًا</span><button class="btn btn-primary" type="button" data-bknow>نسخة احتياطية الآن</button></div>
+function bkList(){
+  return `<div class="toolbar"><span class="count">نسخة احتياطية تلقائية كل ليلة الساعة 3:00 ص، وتُحفظ آخر 45 يومًا</span><button class="btn btn-primary" type="button" data-bknow>نسخة احتياطية الآن</button></div>
   ${S.bkErr ? `<div class="check warn"><b>${esc(S.bkErr)}</b></div>` : !S.bkCan ? `<div class="check"><b>تنزيل محتوى النسخ لمدير الإدارة العامة فقط</b><span>لأن النسخ تحوي بيانات شخصية؛ هنا حالتها وتواريخها.</span></div>` : ""}
   <div class="panel"><div class="list">${S.bk.map(b => `<div class="li"><span><span class="t num">${fmtTime(b.at)}</span>${b.bytes ? ` <span class="muted bk342-sz">${esc(bk342Size(b.bytes))}</span>` : ""}</span>${S.bkCan ? `<span class="bk342-acts"><button type="button" class="btn" data-bkxl="${+b.id}">${icon("i-down")} إكسل مرتّب</button><button type="button" class="btn btn-ghost" data-bkjs="${+b.id}">JSON كامل</button></span>` : `<span class="chip">محفوظة</span>`}</div>`).join("") || `<div class="empty">${S.bkErr ? "—" : "لا توجد نسخ بعد"}</div>`}</div></div>`;
 }

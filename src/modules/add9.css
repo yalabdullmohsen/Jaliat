@@ -11,7 +11,7 @@ b,strong{font-weight:600}
 .kpi b,.wq-tile b,.stat b{font-variant-numeric:tabular-nums}
 
 /* ---------- no coloured edge stripes anywhere: status rides on dots and numbers ---------- */
-.check:not(.ok):not(.warn):not(.bad),.prio-i,.as-i,.avx-act,.ls-i,.mw-i.bad,.mw-i.warn,.mw-i.gold,.mw-i.t1,.pv-new{box-shadow:none}
+.check:not(.ok):not(.warn):not(.bad),.prio-i,.as-i,.avx-act,.ls-i,.pv-new{box-shadow:none}
 .pv-new{background:color-mix(in srgb,var(--gold-soft) 55%,var(--surface))}
 
 /* ---------- top bar: solid, never translucent ---------- */
@@ -80,13 +80,10 @@ tbody tr:hover{background:color-mix(in srgb,var(--primary-soft) 45%,transparent)
 /* stripe cleanup: every variant, every side */
 
 .prio-i .n,.prio-i>span:first-child{background:var(--surface-2);color:var(--ink);border-radius:var(--radius-sm)}
-.mw-c{background:var(--surface-2)!important;border-radius:var(--radius-md)!important}
 
-.mw-c.now,.mw-c.rest,.mw-c.done,.wq-tile.t1,.wq-tile.t2,.wq-tile.t3{border-color:var(--line)!important}
+.wq-tile.t1,.wq-tile.t2,.wq-tile.t3{border-color:var(--line)!important}
 .wq-tile.t1::before{background:var(--t1)}
-.mw-c>:first-child b:first-child,.mw-c h4{position:relative}
-.mw-c.now .mw-h::before,.mw-c.rest .mw-h::before,.mw-c.done .mw-h::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:8px;vertical-align:middle}
-.mw-c.now .mw-h::before{background:var(--bad)}.mw-c.rest .mw-h::before{background:var(--pal-gold-54)}.mw-c.done .mw-h::before{background:var(--ok)}
+
 /* request journey (drawer) */
 .jr2{border:1px solid var(--line);border-radius:var(--radius-md);padding:12px 14px;background:var(--surface-2);display:grid;gap:10px;margin-bottom:12px}
 .jr2-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:var(--fs-sm)}.jr2-h b{font-size:var(--fs-md)}.jr2-h span{color:var(--muted)}
@@ -222,7 +219,7 @@ tbody tr:hover{background:color-mix(in srgb,var(--primary-soft) 45%,transparent)
 
 /* ===================== v70: «عاجي ملكي» (approved) — light theme only ===================== */
 
-.side-lt .top h1,.side-lt .panel-h h3,.side-lt .mw-top h2,.side-lt h2.pg,.side-lt .brand b,.side-lt .brand strong,.side-lt .hx h2{font-weight:700;letter-spacing:-.005em}
+.side-lt .top h1,.side-lt .panel-h h3,.side-lt h2.pg,.side-lt .brand b,.side-lt .brand strong{font-weight:700;letter-spacing:-.005em}
 
 /* sidebar: white, royal green current page with gold icon */
 .side-lt #side.side{background:var(--color-surface);border-inline-end:1px solid var(--pal-gold-88)!important;box-shadow:none}
@@ -242,23 +239,10 @@ tbody tr:hover{background:color-mix(in srgb,var(--primary-soft) 45%,transparent)
 .side-lt .btn-primary{box-shadow:0 8px 18px -10px var(--pal-green-18-a70)}
 
 /* home hero */
-.hx{position:relative;overflow:hidden;border-radius:var(--radius-xl);padding:26px 30px;color:var(--pal-white);display:grid;grid-template-columns:1fr auto;gap:22px;align-items:center;margin-bottom:16px}
-.hx:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 12% 30%,var(--pal-white-a10),transparent 40%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.06'%3E%3Cpath d='M40 0l11.7 28.3L80 40 51.7 51.7 40 80 28.3 51.7 0 40l28.3-11.7z'/%3E%3C/g%3E%3C/svg%3E")}
-.hx-t{position:relative;z-index:1;min-width:0}
-.hx h2{font-size:25px;line-height:1.5;margin:4px 0 6px;color:var(--pal-white)}
-.hx-a{display:flex;flex-wrap:wrap;}
-.hx-b{border:0;background:var(--pal-white);color:var(--pal-green-14);border-radius:var(--radius-md);padding:9px 16px;font:inherit;font-weight:700;font-size:var(--fs-sm);cursor:pointer}
-.hx-b.o{background:var(--pal-white-a12);color:var(--pal-white);border:1px solid var(--pal-white-a22)}
-.hx-r{position:relative;z-index:1;}
-.hx-r svg{width:100%;height:100%}
-.hx-r b{position:absolute;inset:0;display:grid;place-items:center;font-size:27px;color:var(--pal-white)}
-.hx-r span{position:absolute;bottom:26px;width:100%;text-align:center;font-size:var(--fs-2xs);opacity:.8}
-.hx ~ .mw .mw-p{display:none}
-@media (max-width:700px){.hx{padding:20px;border-radius:var(--radius-xl);gap:12px}.hx h2{font-size:var(--fs-xl)}.hx-r span{bottom:14px;font-size:var(--fs-2xs)}}
 
 /* ===================== v71: «عاجي ملكي» night version — same design, dark ===================== */
 
-.side-dk .top h1,.side-dk .panel-h h3,.side-dk .mw-top h2,.side-dk h2.pg,.side-dk .brand b,.side-dk .brand strong{font-weight:700}
+.side-dk .top h1,.side-dk .panel-h h3,.side-dk h2.pg,.side-dk .brand b,.side-dk .brand strong{font-weight:700}
 
 .side-dk #side.side{background:var(--color-nav-bg);border-inline-end:1px solid var(--pal-gray-15)!important;box-shadow:none}
 .side-dk #side .brand,.side-dk #side .side-foot{border-color:var(--pal-gray-15)}
@@ -313,15 +297,12 @@ tbody tr:hover{background:color-mix(in srgb,var(--primary-soft) 45%,transparent)
 .ht-stats{display:grid;gap:10px}
 .ht-stats .ht-s{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:0!important;padding:12px 14px!important;margin:0;text-align:right;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md)}
 .ht-stats .ht-s b{order:-1;font-size:var(--fs-2xl);line-height:1.15;font-family:var(--f-display)}.ht-stats .ht-s span{font-size:var(--fs-xs);color:var(--muted)}.ht-stats .ht-s small{display:none}
-.ht-duo{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
-.ht-duo>*{margin:0!important}
-.ht-duo:has(>:only-child){grid-template-columns:minmax(0,1fr)}
+
 .ht-cut .ht-x{display:none!important}
 .ht-more{display:block;margin:4px auto 12px;font-size:var(--fs-sm)}
-.mw .mw-g{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important;align-items:start}
-.mw-c.ht-empty{opacity:.7}.mw-c.ht-empty small,.mw-c.ht-empty .mw-l{display:none}
+
 .home.ht .ht-hide{display:none!important}
-@media (max-width:1100px){.ht-duo{grid-template-columns:minmax(0,1fr)}}
+
 @media (max-width:700px){.ht-stats{gap:8px}.ht-stats .ht-s{padding:10px 12px!important}.ht-stats .ht-s b{font-size:var(--fs-xl)}.ht-setup .check{grid-template-columns:1fr}.ht-setup .check .br-acts{grid-column:1;grid-row:auto}}
 body:not([data-view="odsave"]) #odx-bar,body.ia-open #odx-bar{display:none!important}
 /* ===== إرفاق: ما تعلّمه Copilot ===== */

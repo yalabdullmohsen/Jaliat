@@ -3,7 +3,7 @@
    ثم «إحاطة اليوم» نفسها من add217 (تُنقل كما هي ولا تُكرر)، ثم الاختصارات المثبتة والأكثر استخدامًا، وللمدير ملخص حالة القسم، ثم بقية الرئيسية كما كانت.
    المصدر: البيانات المحمّلة أصلًا (S.tasks وS.reqs وS.E وS.docs وS.permits وS.bks وRD.list) بلا أي طلب شبكة جديد.
    القائمة: الأزرار نفسها تُنقل إلى ست مجموعات (لا حذف ولا تغيير روابط)، المجموعة الحالية مُبرزة، وعلى الجوال تُطوى المجموعات عدا الحالية. */
-const WS = { edit:false, brief:"" };
+const WS = { edit:false };
 const WS_DAYS = 7, WS_MAX = 5;
 const wsLS = { get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } } };
@@ -52,7 +52,7 @@ function wsToday(){ if (!S.me) return "";
   const first = (S.me.name || S.me.username || "").trim().split(" ")[0];
   const sum = T.length + A.length + D.length ? `${arCount(T.length, "مهمة")} · ${arCount(A.length, "معاملة")} · ${arCount(D.length, "موعد")} خلال ${arCount(WS_DAYS, "يوم", { acc:1 })}` : "لا شيء ينتظرك الآن";
   return `<section class="panel ws-today" aria-label="ماذا عليّ اليوم"><div class="ws-h"><div><h2>ماذا عليّ اليوم${first ? `، ${esc(first)}` : ""}</h2><span class="ws-sum">${esc(sum)}${urgent ? ` · <b class="ws-urg">${urgent} عاجل</b>` : ""}</span></div>
-    <button type="button" class="btn btn-ghost ws-all" data-wsopen="tasks">كل المهام</button></div>
+    <div class="ws-ha"><button type="button" class="btn btn-ghost ws-all" data-ws251prio>كل الأولويات</button><button type="button" class="btn btn-ghost ws-all" data-wsopen="tasks">كل المهام</button></div></div>${part(h251Month)}${akMutedNote(WSK.muted, "الرئيسية")}
     <div class="ws-g">${wsCol("مهامي", "list", T, "لا مهام متأخرة أو قريبة", "tasks")}${wsCol("تحتاج تدخلي", "hand", A, "لا معاملات معلّقة عليك", S.canWrite ? "inbox" : "tasks")}${wsCol("مواعيد قريبة", "cal", D, "لا مواعيد خلال الأسبوع", "cal")}</div></section>`; }
 
 /* ---- الاختصارات: المثبتة (لكل مستخدم في هذا الجهاز) والأكثر استخدامًا (عدّاد التنقل navf من v48) ---- */
@@ -77,7 +77,7 @@ function wsShortcuts(){ if (!S.me) return "";
 function wsTogglePin(k){ if (!wsOk(k)) return; const p = wsPins(); const i = p.indexOf(k); if (i >= 0) p.splice(i, 1); else p.push(k); wsLS.set(wsPinKey(), p.slice(0, 16)); render(); }
 
 /* ---- للمدير: ملخص حالة القسم من البيانات المحمّلة ---- */
-function wsDept(){ if (!S.admin && !isObserver()) return "";
+function wsDept(){ if (!S.admin && !isObserver()) return `<section class="panel ws-dept ws251-st" aria-label="أرقام القسم"><div class="ws-h"><div><h3>أرقام القسم</h3><span class="ws-sum">صورة سريعة لما يجري في القسم الآن</span></div></div><div class="ht-stats">${homeStats()}</div></section>`;
   const E = S.E || [], run = E.filter(typeof RUN === "function" ? RUN : e => e.live).length;
   const open = (S.tasks || []).filter(t => typeof TK_OPEN !== "undefined" && TK_OPEN.includes(t.status)), late = open.filter(t => t.due && t.due < TODAY);
   const reqs = (S.reqs || []).filter(r => !["معتمد", "مرفوض"].includes(r.status)).length;
@@ -89,15 +89,6 @@ function wsDept(){ if (!S.admin && !isObserver()) return "";
     <div class="ws-kg">${kp(run, "نشاط جارٍ", "acts")}${kp(open.length, "مهمة مفتوحة", "tasks")}${kp(late.length, "مهمة متأخرة", "tasks", late.length ? "bad" : "")}${kp(reqs, "طلب منسق مفتوح", "inbox", reqs ? "warn" : "")}${crit == null ? "" : kp(crit, "حالة حرجة في الرادار", "radar", crit ? "bad" : "")}${kp((S.permits || []).filter(p => !p.revoked && (!p.until || p.until >= TODAY)).length, "تصريح ساري", "permits")}</div>
     ${who.length ? `<div class="ws-who"><span class="ws-rl">أكثر التأخير لدى</span>${who.map(([u, n]) => `<span class="chip">${esc(pname(u))} <b class="num">${n}</b></span>`).join("")}</div>` : ""}</section>`; }
 
-/* ---- ترتيب الرئيسية: ماذا عليّ اليوم ← إحاطة اليوم ← الاختصارات ← حالة القسم ← بقية الرئيسية كما هي ---- */
-function rdBrief230(h){ WS.brief = h; return h; }
-hookOn("vHome:pre", () => { WS.brief = ""; }, "add230:vHome");
-hookOn("vHome", h => {
-  let brief = "", rest = h; const i = WS.brief ? h.indexOf(WS.brief) : -1;
-  if (i >= 0) { brief = WS.brief; rest = h.slice(0, i) + h.slice(i + WS.brief.length); }
-  let top = ""; try { top = wsToday(); } catch (e) { top = ""; }
-  let mid = ""; try { mid = wsShortcuts() + wsDept(); } catch (e) { mid = ""; }
-  return `<div class="ws-top">${top}${brief}${mid}</div>` + rest; }, "add230:vHome");
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-wsopen],[data-wspin],[data-wsedit]"); if (!t) return; ev.preventDefault();
   if (t.dataset.wspin !== undefined) return wsTogglePin(t.dataset.wspin);
   if (t.dataset.wsedit !== undefined) { WS.edit = !WS.edit; return render(); }

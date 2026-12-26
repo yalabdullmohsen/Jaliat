@@ -4,7 +4,7 @@ kit | الأساس والأدوات المشتركة | add add5 add45 add56 add8
 start | الإقلاع والتخزين المحلي | add22 add248 add455
 notifications | الإشعارات والمهام | add14 add21 add95 add150 add244 add283 add318 add329 add444
 guide | الدليل وسجل التحديثات | add24 add26 add32 add50 add51 add99
-home | الرئيسية | add40 add57 add87 add230 add243 add251 add281
+home | الرئيسية | add40 add57 add87 add230 add251 add281
 radar | الرادار وصندوق عملي والمهل | add217 add218 add231 add246
 nav | القائمة والتنقل | add98 add100 add202 add284 add337 add339 add348 add351
 search | البحث | add97 add183 add235

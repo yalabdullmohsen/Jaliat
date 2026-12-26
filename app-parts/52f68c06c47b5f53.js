@@ -18,7 +18,6 @@
 "CLSrN6c":t=>{if(!t.target.closest("[data-forgot]"))return;t.preventDefault();let e=$("#lg-help");e||($("#lg-err")?.insertAdjacentHTML("afterend",'<p id="lg-help" style="margin:0;padding:10px 12px;border-radius:12px;background:var(--surface-2,#f4f1e8);color:var(--ink,#11241D);font-size:13.5px;line-height:1.7"></p>'),e=$("#lg-help")),e.textContent=`اطلب من مدير القسم (فايز أو يوسف) تعيين كلمة مرور جديدة لك من صفحة «المستخدمين» (${PW_HINT})، ثم غيّرها بنفسك بعد الدخول من «تغيير كلمة المرور».`},
 "j2hMDSQ":t=>nfFresh(t)&&(!t[4]||S.admin)&&(t[1].startsWith("nav:")?$(`#nav [data-nav="${t[1].slice(4)}"]`):!0),
 "n19LkjL":function(t){S.seen&&(t.forEach(e=>S.seen.add(e)),nfPaint(),clearTimeout(nfT),nfT=setTimeout(()=>sb.from("seen_features").upsert({user_id:S.me.id,keys:[...S.seen],updated_at:new Date().toISOString()}).then(()=>{}),300))},
-"B7jB49F":e=>`<button type="button" class="nf-i" ${e[1].startsWith("nav:")?`data-nfgo="${e[1].slice(4)}"`:""} data-nfk="${e[0]}"><span class="nf-b">جديد</span><span class="nf-t"><b>${esc(e[2])}</b><span>${esc(e[3])}</span></span></button>`,
 "WNMU53f":function(t,e){const n=String(t[3]||"").split(`
 `);n.length>6&&(t=[t[0],t[1],t[2],n.slice(0,6).join(`
 `)+`

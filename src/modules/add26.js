@@ -12,7 +12,6 @@ function vChanges(){
     return `<div class="cl-i"><i class="cl-dot"></i><span>${esc(clTitle(c[2]))}</span><time>${kwClock(c[1])}</time>${fresh ? `<span class="nf-b">جديد</span>` : ""}</div>`; }).join("")}</div>`).join("") || `<div class="empty">لا توجد تحديثات</div>`}</div></div>`;
 }
 hookOn("render:post", () => { if (S.view === "changes" && S.seen) { const ks = (typeof CHANGELOG !== "undefined" ? CHANGELOG : []).map(c => "c-" + c[0]).filter(k => !S.seen.has(k)); if (ks.length) setTimeout(() => markSeen(ks), 1500); } }, "add26:render");
-function nfCard(){ const h = nfCardBase(); return h ? h.replace('<button type="button" class="btn btn-ghost" data-nfall>', '<button type="button" class="btn btn-ghost" data-go="changes">كل التحديثات</button><button type="button" class="btn btn-ghost" data-nfall>') : h; };
 hookOn("palAll", A0 => { const A = A0; A.push({ g:"إجراءات", t:"سجل التحديثات", s:"كل ما أُضيف وعُدّل في النظام", ic:"i-log", run:() => go("changes"), txt:"تحديثات جديد ما الجديد سجل" }); return A; }, "add26:_palAll26");
 /* assistant knows the newest parts too */
 hookOn("answer", q => { const t = norm(q); const R = (title, items, extra) => ({ title, items:items || [], extra:extra || "" });

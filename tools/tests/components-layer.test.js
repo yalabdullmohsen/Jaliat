@@ -1,17 +1,10 @@
-// v243: «المزيد من الرئيسية» يطوي البطاقات القديمة المكررة وظيفيًا (لا يحذفها) + طبقة المكوّنات المشتركة
+// طبقة المكوّنات المشتركة (v243)
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path");
 const ROOT = path.join(__dirname, "../..");
 const rd = (...p) => fs.readFileSync(path.join(ROOT, ...p), "utf8");
-const js = rd("src/modules/add243.js"), css = rd("src/modules/add243.css"), tok = rd("src/modules/tokens.css");
-
-test("بالغلاف، بلا شبكة ولا <style> حرفي ولا حذف عناصر", () => {
-  assert.match(js, /hookOn\("afterRender:(chain|pre)", function\(v\)\{[\s\S]*?"add243:ar1(:pre)?"\)/, "afterRender عبر سجل hooks (ARC-02)");
-  assert.doesNotMatch(js, /<style/i);
-  assert.doesNotMatch(js, /sb\.(from|rpc)\(|sbAll\(|rpcAll\(|fetch\(/);
-  assert.doesNotMatch(js, /\.remove\(\)|innerHTML\s*=\s*["'`]{2}/, "نقل لا حذف");
-});
+const tok = rd("src/modules/tokens.css");
 
 test("الطبقة المشتركة بالرموز فقط: بلا ألوان مباشرة، وتركيز ظاهر، وألوان .check الدلالية", () => {
   const css = rd("src/modules/components.css");

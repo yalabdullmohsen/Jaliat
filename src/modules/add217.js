@@ -28,44 +28,39 @@ const rdDue = d => d ? `${diffDays(TODAY, d) === 0 ? "اليوم" : diffDays(TOD
 const rdChip = r => `<span class="chip ${(RD_P[r.prio] || [0, ""])[1]} rd-p">${esc(r.prio)}</span>`;
 /* التواريخ في نصوص الخادم (YYYY-MM-DD) تُعرض بصيغة النظام */
 const rdTx = v => esc(arFix(v)).replace(/\b(\d{4})-(\d{2})\b/g, (m, y, mo) => `${+mo}/${y}`);
-/* سطر في «الأهم الآن»: الأولوية والوصف والسبب؛ والسطر المضغوط في الأعمدة الجانبية بنقطة لون فقط. الضغط ينقل لموضع المعالجة */
-const rdLine = r => `<button type="button" class="rd-li" data-rdgo="${esc(rdKey(r))}">${rdChip(r)}<span class="rd-tx"><b>${esc(r.title)}</b><span>${rdTx(r.reason)}</span></span><span class="rd-ar" aria-hidden="true">‹</span></button>`;
-const rdMini = (r, meta) => `<button type="button" class="rd-li sm" data-rdgo="${esc(rdKey(r))}"><i class="rd-dot ${(RD_P[r.prio] || [0, ""])[1]}" title="${esc(r.prio)}"></i><b>${esc(r.title)}</b>${meta ? `<span class="rd-meta">${rdTx(meta)}</span>` : ""}</button>`;
-function rdBriefBase(){
+/* سطر الإحاطة: الكبير في «الأهم الآن» بالأولوية والسبب والخطوة، والصغير في الأعمدة الجانبية. ما ظهر في «ماذا عليّ اليوم» لا يُعاد ويُعدّ في dup */
+function rdBriefLine(r, c, dup, meta){ const ak = akKey(r, "radar", c), k = esc(rdKey(r)); if (WSK.seen.has(ak)) { dup.add(ak); return ""; }
+  const pc = r.kind !== "booking_stale", I = pc ? pcRdInfo(r) : null, who = pc ? [I.cur ? "الخطوة: " + I.cur.name : "", I.owner ? "المسؤول: " + I.owner : ""].filter(Boolean).join(" · ") : "";
+  if (meta !== undefined) return `<button type="button" class="rd-li sm" ${pc ? `data-pcrd="${k}" title="${esc(who ? who + " · انتقل للمعالجة" : "انتقل للمعالجة")}"` : `data-rdgo="${k}"`} data-ak="${esc(ak)}"><i class="rd-dot ${(RD_P[r.prio] || [0, ""])[1]}" title="${esc(r.prio)}"></i><b>${esc(r.title)}</b>${meta ? `<span class="rd-meta">${rdTx(meta)}</span>` : ""}</button>`;
+  return `<button type="button" class="rd-li" ${pc ? `data-pcrd="${k}" aria-label="${esc(r.title + "، انتقل للمعالجة")}"` : `data-rdgo="${k}"`} data-ak="${esc(ak)}">${rdChip(r)}<span class="rd-tx"><b>${esc(r.title)}</b><span>${rdTx(r.reason)}</span>${who ? `<span class="pc-bw">${esc(who)}</span>` : ""}</span>${pc ? `<span class="pc-goi"><span>انتقل للمعالجة</span> ‹</span>` : `<span class="rd-ar" aria-hidden="true">‹</span>`}</button>`; }
+function rdBrief(){
   rdEnsure(); const since = rdSince();
-  if (!RD.loaded) return `<section class="panel rd-brief" aria-label="إحاطة اليوم"><div class="rd-bh"><h3>إحاطة اليوم</h3></div><div class="rd-empty">جارٍ تجهيز الإحاطة…</div></section>`;
-  if (RD.err) return `<section class="panel rd-brief" aria-label="إحاطة اليوم"><div class="rd-bh"><h3>إحاطة اليوم</h3></div><div class="rd-empty">${esc(RD.err)}</div></section>`;
+  if (!RD.loaded) return `<section class="panel rd-brief" aria-label="إحاطة اليوم"><div class="rd-bh"><h3>إحاطة اليوم</h3></div>${part(aiBriefCard)}<div class="rd-empty">جارٍ تجهيز الإحاطة…</div></section>`;
+  if (RD.err) return `<section class="panel rd-brief" aria-label="إحاطة اليوم"><div class="rd-bh"><h3>إحاطة اليوم</h3></div>${part(aiBriefCard)}<div class="rd-empty">${esc(RD.err)}</div></section>`;
   const me = S.me?.id, L = S.admin ? RD.list : [...RD.list].sort((a, b) => (rdRank(b) * 2 + (b.owner === me)) - (rdRank(a) * 2 + (a.owner === me))); /* الموظف: ما يخصه أولًا داخل كل أولوية */
   const top = L.slice(0, 5), fresh = since ? RD.list.filter(r => r.at && r.at > since && new Date(r.at) <= new Date()) : [];
-  const soon = RD.list.filter(r => r.due && r.due >= TODAY && diffDays(TODAY, r.due) <= 7).sort((a, b) => a.due.localeCompare(b.due));
-  const bks = (S.bks || []).filter(b => !BK_OFF.includes(b.status) && b.day >= TODAY && diffDays(TODAY, b.day) <= 3);
   const mgr = RD.list.filter(r => r.needs_mgr), crit = RD.list.filter(r => r.prio === "حرج").length;
   /* بلا تكرار: ما ظهر في «الأهم الآن» لا يُعاد في الأعمدة الجانبية، ويُذكر عدده فقط */
-  const shown = new Set(top.map(rdKey));
-  const colR = (h, L, empty, meta) => { const R = L.filter(r => !shown.has(rdKey(r))), dup = L.length - R.length;
-    return `<div class="rd-col"><div class="rd-ch"><span>${h}</span>${L.length ? `<b class="num">${L.length}</b>` : ""}</div>${R.slice(0, 3).map(r => rdMini(r, meta ? meta(r) : "")).join("")}${dup ? `<div class="rd-dup">${dup === L.length ? (dup > 1 ? "كلها" : "مذكورة") : "و" + dup} ضمن «الأهم الآن»</div>` : ""}${!L.length && empty ? `<div class="rd-none">${empty}</div>` : ""}</div>`; };
-  const bkHTML = bks.slice(0, 2).map(b => `<button type="button" class="rd-li sm" data-rdbk="${esc(b.id)}"><i class="rd-dot t1"></i><b>${esc(b.data?.title || "حجز قاعة")}</b><span class="rd-meta">${esc(rdDue(b.day))} · ${esc(t12(b.t_from))}</span></button>`).join("");
-  const soonCol = colR("مواعيد قريبة", soon, bks.length ? "" : "لا مواعيد خلال 7 أيام", r => rdDue(r.due)).replace(/<\/div>$/, bkHTML + "</div>");
+  const shown = new Set(top.map(rdKey)), c = akCtx(), dup = new Set(), s = RD2.stats, main = top.map(r => rdBriefLine(r, c, dup)).join("");
+  const colR = (h, L, empty) => { const R = L.filter(r => !shown.has(rdKey(r))), rep = L.length - R.length;
+    return `<div class="rd-col"><div class="rd-ch"><span>${h}</span>${L.length ? `<b class="num">${L.length}</b>` : ""}</div>${R.slice(0, 3).map(r => rdBriefLine(r, c, dup, "")).join("")}${rep ? `<div class="rd-dup">${rep === L.length ? (rep > 1 ? "كلها" : "مذكورة") : "و" + rep} ضمن «الأهم الآن»</div>` : ""}${!L.length && empty ? `<div class="rd-none">${empty}</div>` : ""}</div>`; };
+  const side = (since ? colR("الجديد منذ آخر دخول", fresh, "لا جديد منذ آخر دخول") : `<div class="rd-col"><div class="rd-ch"><span>الجديد منذ آخر دخول</span></div><div class="rd-none">أول دخول من هذا الجهاز، يظهر الجديد من الدخول القادم</div></div>`)
+    + (S.admin ? colR("قرارات تحتاجك", mgr, "لا قرارات معلّقة") : mgr.length ? `<div class="rd-col"><div class="rd-ch"><span>بانتظار قرار المدير</span><b class="num">${mgr.length}</b></div></div>` : ""), n = dup.size;
   return `<section class="panel rd-brief" aria-label="إحاطة اليوم">
     <div class="rd-bh"><h3>إحاطة اليوم</h3><span class="rd-sum">${RD.list.length ? `${arCount(RD.list.length, "حالة")} تحتاج تدخلًا${crit ? ` · <b class="rd-crit">${crit} حرجة</b>` : ""}` : "لا حالات تحتاج تدخلًا"}</span>
-      <button type="button" class="btn btn-ghost rd-all" data-go="radar">الرادار كاملًا</button></div>
+      ${s ? `<span class="rd2-fix" title="حالات زالت فعليًا من مصدرها ولم تعد">عولجت فعليًا: <b class="num">${s.resolved_7}</b> خلال 7 أيام · <b class="num">${s.resolved_30}</b> خلال 30 يومًا</span>` : ""}<button type="button" class="btn btn-ghost rd-all" data-go="radar">الرادار كاملًا</button></div>${part(aiBriefCard)}
     <div class="rd-grid">
-      <div class="rd-col rd-main"><div class="rd-ch"><span>الأهم الآن</span></div>${top.map(rdLine).join("") || `<div class="rd-none">كل شيء على ما يرام ✓</div>`}</div>
+      <div class="rd-col rd-main"><div class="rd-ch"><span>الأهم الآن</span></div>${n ? `<div class="ak-dupn">${arCount(n, "بند")} من الرادار ${arAgree(n, "مذكور", "مذكوران", "مذكورة")} أعلاه في «ماذا عليّ اليوم» بوسم «الرادار»</div>` : ""}${main || (top.length ? "" : `<div class="rd-none">كل شيء على ما يرام ✓</div>`)}</div>
       <div class="rd-side">
-        ${since ? colR("الجديد منذ آخر دخول", fresh, "لا جديد منذ آخر دخول") : `<div class="rd-col"><div class="rd-ch"><span>الجديد منذ آخر دخول</span></div><div class="rd-none">أول دخول من هذا الجهاز، يظهر الجديد من الدخول القادم</div></div>`}
-        ${soonCol}
-        ${S.admin ? colR("قرارات تحتاجك", mgr, "لا قرارات معلّقة") : mgr.length ? `<div class="rd-col"><div class="rd-ch"><span>بانتظار قرار المدير</span><b class="num">${mgr.length}</b></div></div>` : ""}
+        ${side}
       </div></div></section>`; }
 
 TITLES.radar = "الرادار الإداري";
 
 pageOn("radar", { draw:() => vRadar() });
-/* دُمجت أغلفة البطاقات الثلاثة (add95 وadd120 وهذه) في دالة واحدة بالترتيب نفسه */
-hookOn("vHome", h => rdBrief() + aiBriefCard() + wqSyncCard() + h, "add217:vHome");
 hookOn("palAll", A0 => { const A = A0; A.unshift({ g:"الصفحات", t:"الرادار الإداري", s:"حالات تحتاج تدخلًا", ic:"i-list", run:() => go("radar"), txt:"رادار الرادار حالات متأخر حرج تدخل احاطة إحاطة" }); return A; }, "add217:_palAll217");
-document.addEventListener("click", ev => { const t = ev.target.closest("[data-rdgo],[data-rdp],[data-rdref],[data-rdbk]"); if (!t) return; ev.preventDefault();
+document.addEventListener("click", ev => { const t = ev.target.closest("[data-rdgo],[data-rdp],[data-rdref]"); if (!t) return; ev.preventDefault();
   if (t.dataset.rdgo !== undefined) return rdOpen(RD.list.find(r => rdKey(r) === t.dataset.rdgo));
-  if (t.dataset.rdbk !== undefined) return openLink("bk:" + t.dataset.rdbk);
   if (t.dataset.rdp !== undefined) { RD.fp = t.dataset.rdp; return render(); }
   RD.at = 0; rdLoad().then(render); });
 document.addEventListener("change", ev => { if (ev.target.id === "rdk") { RD.fk = ev.target.value; render(); } });

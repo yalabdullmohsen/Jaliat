@@ -54,7 +54,7 @@ body[data-view] #view>*{margin-block:0}
 .rd-brief .ai251 .ai-h>b{font-size:var(--fs-sm)}
 .rd-brief .ai251 .s{font-size:var(--fs-sm);color:var(--color-text-muted)}
 .rd-brief .ai251 .ai-lines{flex-basis:100%;margin:0}
-.hm-store{display:none}
+
 #drawer .prio251>.panel{border:0;box-shadow:none;margin:0}
 #drawer .prio251>.panel>.panel-h{display:none}
 
@@ -102,8 +102,7 @@ body[data-view] #view>*{margin-block:0}
   .drawer-h{min-height:56px;padding-inline:var(--space-4)}
   .drawer-f{padding-bottom:calc(var(--space-3) + env(safe-area-inset-bottom))}
   .drawer-f>.btn-primary,.drawer-f>.btn-done,.drawer-f>.btn-ok{flex:1 1 auto;justify-content:center}
-  
-  
+
 }
 @media (prefers-reduced-motion:reduce){:root .ex-t,:root .ws-k,:root .ws-mi{transition:none}}
 /* غرفة التحكم: الرأس والمؤشرات باللغة نفسها */

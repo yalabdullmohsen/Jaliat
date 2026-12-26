@@ -11,6 +11,7 @@ const ROOT = path.join(__dirname, "..", ".."), OUT = process.argv[2] || "/tmp/fu
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/json" };
 fs.mkdirSync(OUT, { recursive: true });
 const ONLY = (process.env.ONLY || "").split(",").filter(Boolean), ROLES = (process.env.ROLES || "u1,u5,u6,u7").split(",").filter(r => /^u\d+$/.test(r));   /* ROLES=- للأقسام الإضافية فقط */
+const SL = (process.env.SLICE || "0/1").split("/").map(Number);   /* SLICE=2/4: ربع الشاشات، وMODE=empty حالة استثنائية واحدة: لعمليات مستقلة متوازية */
 const CAP = +process.env.CAP || 30, CAP2 = +process.env.CAP2 || 12;   /* المدير u1 بعمق، والأدوار الأخرى بعمق أقل (الصلاحيات تُفحص بالمسح المباشر) */   /* أقصى عدد عناصر تُنقر في الشاشة الواحدة لكل دور */
 
 /* بيانات اصطناعية إضافية (أسماء وأرقام وهمية؛ التواريخ نسبية لليوم) */
@@ -133,7 +134,7 @@ async function explore(view, cap){
     await p.evaluate(() => { try { tourEnd(); } catch (e) {} document.querySelectorAll("#tg,.tour,.wn-pop,.whatsnew,#tr-card,#tr-ov").forEach(x => x.remove()); });
     return { ctx, p, errs };
   };
-  const views = async p => (await p.evaluate(() => Object.keys(TITLES).filter(v => v !== "comm"))).filter(v => !ONLY.length || ONLY.includes(v)).filter((_, i) => !process.env.HALF || i % 2 === process.env.HALF % 2);   /* HALF=1 أو 2: نصف الشاشات لعملية مستقلة */
+  const views = async p => (await p.evaluate(() => Object.keys(TITLES).filter(v => v !== "comm"))).filter(v => !ONLY.length || ONLY.includes(v)).filter((_, i) => i % SL[1] === SL[0] % SL[1]);
   const EN = /\b(?!(?:PDF|XLSX?|CSV|IBAN|ID|OK|AI|URL|API|SMS|PIN|QR|KW|OneDrive|Excel|Word|WhatsApp|Copilot|Microsoft|Google|Chrome|Supabase|Meta|Cloud|Webhook|Callback|Verify|Phone|Business|Account|Access|App|token|secret|number|Configuration|messages|Developers|EAA|Agent|Builder|Graph|Teams|Outlook|SharePoint)\b)[A-Za-z]{4,}(?:\s+[A-Za-z]{3,})+\b/;
   const scan = async (p, v, role, w) => {
     const r = await p.evaluate(() => { const V = document.getElementById("view"), t = V.innerText;
@@ -209,9 +210,10 @@ async function explore(view, cap){
       catch (x) { add(v, "مدير 390", "تعطّل", ["خطأ نقر: تعطّلت الصفحة: " + String(x.message).slice(0, 80)]); await C.close().catch(() => {}); ({ ctx: C, p: P, errs: ER } = await open("u1", 390, 844)); } }
     await C.close(); }
 
+  const XP = process.env.EXTRA;   /* EXTRA=empty أو error أو partial أو rest: جزء واحد من الأقسام الإضافية */
   if (!process.env.SKIP_EXTRA) {
   /* 3) الحالات الاستثنائية للمدير: قائمة فارغة، خطأ خادم، جلب ناقص */
-  for (const mode of ["empty", "error", "partial"]) { let { ctx, p, errs } = await open("u1", 1440, 900, mode);
+  for (const mode of ["empty", "error", "partial"].filter(m => !XP || XP === m)) { let { ctx, p, errs } = await open("u1", 1440, 900, mode);
     for (const v of await views(p)) { const t0 = Date.now();
      try { const e0 = errs.length; await p.evaluate(v => { try { closeDrawer(); go(v); } catch (e) { window.__goErr = String(e); } }, v); await p.waitForTimeout(500);
       const iss = []; if (errs.length > e0) iss.push("أخطاء JS: " + [...new Set(errs.slice(e0))].slice(0, 2).join(" | "));
@@ -223,6 +225,7 @@ async function explore(view, cap){
     if (mode !== "partial") { const f = path.join(OUT, `mode-${mode}-acts.png`); await p.evaluate(() => go("acts")).catch(() => {}); await p.waitForTimeout(300); await p.screenshot({ path: f }).catch(() => {}); shots.push(f); }
     await ctx.close(); }
 
+  if (!XP || XP === "rest") {
   /* 4) التخزين المحلي: مفاتيح قديمة حساسة على «جهاز» سابق تُحذف عند التحديث، ولا بيانات حساسة في CacheStorage وIndexedDB */
   { const pre = () => { if (sessionStorage.getItem("pre")) return; sessionStorage.setItem("pre", "1");
       const set = (k, v) => localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v));
@@ -293,7 +296,7 @@ async function explore(view, cap){
     if (errs.length) iss.push("أخطاء JS: " + [...new Set(errs)].slice(0, 3).join(" | ")); if (dead.length) iss.push("بلا أثر: " + dead.join("، "));
     add("(البوابة)", "منسق " + w, `${n} زرًا (الرئيسية والدخول)`, iss); await ctx.close(); }
 
-  }
+  } }
   await b.close(); srv.close();
   fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringify(report, null, 1));
   /* الفشل الصارم: أخطاء JS، تسرّب صلاحيات، تمرير أفقي، التخزين */

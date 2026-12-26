@@ -16,9 +16,11 @@ function nfPaint(){
     el.classList.add("nf-host"); el.insertAdjacentHTML("beforeend", `<span class="nf-b" data-place="${pl}">جديد</span>`);
   }
 }
-function nfCardBase(){ const L = nfUnseen(); if (!L.length) return "";
-  return `<div class="panel nf-card"><div class="panel-h"><h3>${ei("spark")}ما الجديد في «إنجاز»</h3><span class="s">تحديثات ${L.length}</span><button type="button" class="btn btn-ghost" data-nfall>تم، إخفاء</button></div>
-    <div class="panel-b nf-list">${L.map(f => `<button type="button" class="nf-i" ${f[1].startsWith("nav:") ? `data-nfgo="${f[1].slice(4)}"` : ""} data-nfk="${f[0]}"><span class="nf-b">جديد</span><span class="nf-t"><b>${esc(f[2])}</b><span>${esc(f[3])}</span></span></button>`).join("")}</div></div>`; }
+function nfCard(){ const L = nfUnseen(); if (!L.length) return "";
+  const more = L.length > 4;
+  return `<div class="panel nf-card${more && !S.nfAll ? " ht-cut" : ""}"><div class="panel-h"><h3>${ei("spark")}ما الجديد في «إنجاز»</h3><span class="s">تحديثات ${L.length}</span><button type="button" class="btn btn-ghost" data-go="changes">كل التحديثات</button><button type="button" class="btn btn-ghost" data-nfall>تم، إخفاء</button></div>
+    <div class="panel-b nf-list">${L.map((f, i) => `<button type="button" class="nf-i${i > 3 ? " ht-x" : ""}" ${f[1].startsWith("nav:") ? `data-nfgo="${f[1].slice(4)}"` : ""} data-nfk="${f[0]}"><span class="nf-b">جديد</span><span class="nf-t"><b>${esc(f[2])}</b><span>${esc(f[3])}</span></span></button>`).join("")}</div>${more ? `<button type="button" class="btn btn-ghost ht-more" data-nfmore>${S.nfAll ? "عرض أقل" : `عرض كل الجديد (${L.length})`}</button>` : ""}</div>`; }
+document.addEventListener("click", ev => { if (ev.target.closest("[data-nfmore]")) { S.nfAll = !S.nfAll; render(); } });
 function nfTip(f, el){
   const L = String(f[3] || "").split("\n");
   if (L.length > 6) f = [f[0], f[1], f[2], L.slice(0, 6).join("\n") + `\n… و${L.length - 6} غيرها في «سجل التحديثات»`];

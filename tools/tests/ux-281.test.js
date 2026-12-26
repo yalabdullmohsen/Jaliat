@@ -18,10 +18,10 @@ test("الأهم أولًا: العاجل ثم ما يحتاج تدخلًا ثم
 });
 
 test("بالأغلفة وبلا طلبات شبكة، والأقسام تُطوى في مكانها (لا حذف ولا نقل خارج الحاويات)", () => {
-  assert.match(js, /hookOn\("vHome", h => hfHtml\(\) \+ h/); assert.match(js, /hookOn\("afterRender", v => \{ if \(v === "home"\) hfLayout\(\); \}, "add281:hfLayout"\)/);
+  assert.match(js, /function vHome\(\)/); assert.doesNotMatch(js, /MutationObserver|setTimeout/, "الترتيب من القالب لا بعد الرسم");
   assert.doesNotMatch(js, /sb\.(from|rpc)\(|sbAll\(|rpcAll\(|fetch\(|<style/);
   assert.match(js, /W\.seen = keep\[0\]; W\.muted = keep\[1\]/, "حالة منع التكرار في v244 تُعاد كما كانت");
-  for (const k of ["mine", "brief", "dept", "wq"]) assert.match(js, new RegExp(`\\["${k}", "`));
+  for (const k of ["mine", "brief", "dept", "wq"]) assert.match(js, new RegExp(`hfFold\\("${k}", "`));
   assert.match(css, /\.hf-fold\[aria-expanded="false"\]\+\*\{display:none\}/);
   const c = css.replace(/\/\*[\s\S]*?\*\//g, ""); assert.doesNotMatch(c, /#[0-9a-f]{3,8}\b|rgba?\(|!\s*important/i);
 });

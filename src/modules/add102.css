@@ -8,11 +8,8 @@
 /* البطاقات واللوحات: زاوية وظل واحد، وحدود أخف، ومسافة داخلية من السلّم */
 .pv-r{border-radius:var(--r)}
 
-
-
 /* سلّم الخطوط */
 
-  
 #view small{font-size:var(--t-label);color:var(--n1)}
 
 /* الأزرار: أساسي مملوء، وثانوي بإطار خفيف، وشبحي بلا إطار؛ ارتفاع وزاوية ومقاس أيقونة واحد */
@@ -22,7 +19,6 @@
 .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
 
 /* الرقائق والوسوم بألوان الحالة الموحّدة */
-   
 
 /* أيقونات القائمة بمقاس واحد */
 #nav button svg{width:18px;height:18px}
@@ -40,38 +36,11 @@
 
 /* ===== تعديلات يوسف على JL-9: البطاقة الخضراء بلا زخرفة وبهندسة واضحة، وتوحيد الألوان الشاذة ===== */
 /* البطاقة الخضراء أعلى الرئيسية: خلفية مصمتة بتدرّج خفيف جدًا من الدرجة نفسها، بلا نقش ولا لمعة (كان :after نقشًا هندسيًا) */
-:root .hx{background:var(--color-primary-strong)!important;box-shadow:var(--sh-2)!important;border-radius:var(--r-l)!important;
-  padding:var(--s5) var(--s6);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s5);align-items:center}
-:root .hx:after{content:none;background:none}
-.hx-t{display:flex;flex-direction:column;gap:var(--s2)}
-.hx small{color:var(--pal-gold-78);font-weight:600;font-size:var(--fs-sm);letter-spacing:0}
-:root .hx h2{font-size:var(--fs-3xl);line-height:1.4;font-weight:700;margin:0;color:var(--pal-white)}
-.hx p{opacity:1;color:var(--pal-gray-92);font-size:var(--fs-md);line-height:1.7;margin:0;max-width:620px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.hx-a{gap:var(--s3);margin-top:var(--s2)}
-:root .hx-b{min-height:44px;padding:0 var(--s5);border-radius:var(--radius-sm)!important;font-size:var(--fs-md);font-weight:700;display:inline-flex;align-items:center;justify-content:center;background:var(--pal-white);color:var(--pal-green-17);border:1px solid var(--pal-white)}
-:root .hx-b.o{background:transparent;color:var(--pal-white);border:1px solid rgba(255,255,255,.55)}
-.hx-r{width:112px;height:112px;align-self:center}
-@media (max-width:700px){
-  :root .hx{padding:var(--s4);grid-template-columns:minmax(0,1fr) 64px;gap:var(--s3);align-items:start}
-  :root .hx h2{font-size:var(--fs-xl)}
-  .hx p{font-size:var(--fs-sm)}
-  .hx-r{width:64px;height:64px;grid-row:1;grid-column:2;align-self:start}
-  .hx-r b{font-size:var(--fs-lg)} .hx-r span{display:none}
-  .hx-a{display:grid;grid-template-columns:1fr 1fr}
-  :root .hx-b{padding:0 var(--s3)}
-}
 
 /* ألوان أنواع الأنشطة (أشرطة الأيام، ووسوم الأنواع، وأرقام البطاقات): بدل الأزرق والبنفسجي والبني، ثلاث درجات هادئة من اللوحة */
 
 /* البلاطات والمؤشرات بألوان الحالة الموحّدة بدل الأخضر والأصفر الزاهيين */
 /* التحية بلونها الذهبي الفاتح واضحة، والملخص سطران، وتسمية الحلقة تحتها لا داخلها (كانت تخرج من حدود البطاقة) */
-#view .hx small{color:var(--pal-gold-78);opacity:1;font-size:var(--fs-sm)}
-:root .hx p{-webkit-line-clamp:2;line-clamp:2}
-:root .hx-r{height:auto;display:flex;flex-direction:column;align-items:center;gap:var(--s2)}
-:root .hx-r svg{width:112px;height:112px}
-:root .hx-r b{inset:0 0 auto 0;height:112px}
-:root .hx-r span{position:static;opacity:1;color:var(--pal-gray-92);font-size:var(--fs-xs);text-align:center;max-width:140px;line-height:1.4}
-@media (max-width:700px){ :root .hx-r svg{width:64px;height:64px} :root .hx-r b{height:64px} :root .hx-r span{display:none} :root .hx-b{white-space:nowrap;font-size:var(--fs-sm)} }
 
 /* ===== القائمة السفلية على الجوال (طلب يوسف: «واضحة وليس مقصوصة… صغّرها… أوضح وأبعد شوي وأجمل») ===== */
 /* عائمة ومدمجة: هامش جانبي وسفلي فوق المنطقة الآمنة، زوايا مستديرة وظل خفيف، خلفية مصمتة فلا يظهر المحتوى خلفها،
