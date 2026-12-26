@@ -34,8 +34,6 @@
 .prio-l{gap:0!important}
 .prio-i{border-radius:0!important;border:0!important;padding:12px 14px!important;position:relative}
 .prio-i:last-child{border-bottom:0!important}
-.prio-i::before{content:"";position:absolute;inset-inline-start:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:var(--muted)}
-.prio-i.bad::before{background:var(--bad)}.prio-i.warn::before,.prio-i.gold::before{background:var(--warn)}.prio-i.ok::before{background:var(--ok)}
 .pr-n{background:var(--surface-2)!important;color:var(--muted);font-weight:600}
 .prio-i .btn{min-width:96px}
 

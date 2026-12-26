@@ -4,7 +4,7 @@ function khActsLeft(){ const t = document.querySelector("table.kh-t"); if (!t) r
   t.querySelectorAll("tbody tr").forEach(tr => { const c = tr.querySelector(":scope > td.kh-bc"); if (c && c !== tr.lastElementChild) tr.appendChild(c); }); }
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender210) */
 hookOn("afterRender:chain", function(v){ if (v === "khatibs") khActsLeft(); }, "add210:ar1");
-{ const st = document.createElement("style"); st.textContent = `.kt.kh-t td.kh-bc{border-inline-start:2px solid var(--kh-sep)!important}:root .kt.kh-t thead th.kh-bh{border-inline-start:2px solid rgba(255,255,255,.42)!important}`; document.head.appendChild(st); }
+{ const st = document.createElement("style"); st.textContent = `.kt.kh-t td.kh-bc{border-inline-start:1px solid var(--color-border)!important}:root .kt.kh-t thead th.kh-bh{border-inline-start:2px solid rgba(255,255,255,.42)!important}`; document.head.appendChild(st); }
 
 /* ================= v210ج (طلب يوسف 09/12/2026): إلغاء قسم «خطباء الاحتياط لكل لغة» من صفحة الخطباء، وترتيب رأس الصفحة.
    القسم يُخفى فقط (بياناته في khatib_reserve هي «المعتمدون بلا مسجد» في قاعدة الخطباء، ولا تُحذف).

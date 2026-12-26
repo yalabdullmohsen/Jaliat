@@ -39,7 +39,9 @@ const PAU_LIVE = ["review", "waiting", "excluded"];
 /* دروس استثنتها الجهة في ردها على هذا الكتاب (قرار الخادم لكل درس) */
 const pauCut = w => (PAU.L || []).filter(x => (x.letter_id === w.id || x.reply_id === w.id) && ["no", "time"].includes(x.detail?.dec) && ["excluded", "dismissed"].includes(x.state));
 async function pauLoad(){ if (PAU.busy || PAU.off || Date.now() - PAU.at < 3e4) return; PAU.busy = true;
-  try { const { data, error } = await sb.from("permit_auto").select("*").order("id", { ascending:false }).limit(200); if (error) { PAU.off = true; return; } PAU.L = data || []; PAU.at = Date.now(); if (S.view === "permits" && $("#drawer").hidden) pauShow("permits"); } finally { PAU.busy = false; } }
+  try { /* ما ينتظر قرارًا يُقرأ كله مهما قدم، والصادر أحدثه */
+    const [a, b] = await Promise.all([sb.from("permit_auto").select("*").order("id", { ascending:false }).limit(200), sbAll("permit_auto", { filter:q => q.in("state", PAU_LIVE) })]); if (a.error) { PAU.off = true; return; }
+    const seen = new Set((a.data || []).map(x => x.id)); PAU.L = [...(a.data || []), ...(b.data || []).filter(x => !seen.has(x.id))]; PAU.at = Date.now(); if (S.view === "permits" && $("#drawer").hidden) pauShow("permits"); } finally { PAU.busy = false; } }
 /* المستثنى بطاقة مفهومة: من، وموعده، وسببه، والمطلوب. لا زر أحمر ولا نص متناقض (v667) */
 const pauExRow = x => `<div class="fx2-r pau-ex">` + ansCut(x) + `<div class="permit-list-actions"><button type="button" class="btn btn-ghost" data-pau="book" data-pauid="${esc(String(x.id))}">فتح الكتاب</button>${canPermit() ? `<button type="button" class="btn" data-pau="no" data-pauid="${esc(String(x.id))}">أبلغت المنسق</button>` : ""}</div></div>`;
 const pauRow = x => { const d = x.detail || {}, st = PAU_ST[x.state] || [x.state, ""], live = PAU_LIVE.includes(x.state); if (x.state === "excluded") return pauExRow(x);

@@ -5,7 +5,9 @@
       وزر «إرجاع» يعيده إلى «طلبات البوابة». البنود المحذوفة من القائمة (add343) لا تظهر هنا. */
 const SENT346_STAFF = "تم تأكيد الطلب، بانتظار موافقة إدارة المساجد";
 const SENT346_COORD = "جاري عمل اللازم";
-const sent346 = () => Object.entries(RRM.marks || {}).filter(([, m]) => m && m.kind !== "حذف من القائمة").sort((a, b) => String(b[1].at).localeCompare(String(a[1].at)));
+/* صدر تصريح كتاب التجديد: خرج من المؤكدة */
+const sent346Done = k => { if (!k.startsWith("doc:")) return false; const w = sent443Letter(k, null); return !!w && S.permits.some(p => !p.revoked && p.data?.book?.no === w.no); };
+const sent346 = () => Object.entries(RRM.marks || {}).filter(([k, m]) => m && m.kind !== "حذف من القائمة" && !sent346Done(k)).sort((a, b) => String(b[1].at).localeCompare(String(a[1].at)));
 /* حالة يراها المنسق: على رد «نعم» للموافقة نفسها */
 async function sent346Coord(key, on){ if (!key.startsWith("doc:")) return;
   const { error } = await sb.from("renew_answers").update(on ? { staff_state:SENT346_COORD, staff_at:new Date().toISOString() } : { staff_state:null, staff_at:null }).eq("doc_no", key.slice(4)).eq("answer", "نعم");

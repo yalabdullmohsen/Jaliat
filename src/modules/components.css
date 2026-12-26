@@ -53,10 +53,19 @@ h1,h2,h3,h4{font-weight:700;letter-spacing:0;color:var(--color-text);line-height
 :root .btn:is(:disabled,[aria-disabled="true"]){opacity:.5;cursor:not-allowed;transform:none}
 @media (max-width:700px){:root :is(.check,.odx) .btn{white-space:normal}:root :is(#view,#drawer) .btn:not(.sm):not(.btn-sm){min-height:44px}}
 
+/* أخضر ممتلئ واحد في المنطقة: زر الصف، وزر الشريط حين يكون للصفحة زر أساسي، وأزرار جسم النافذة حين يكون الأساسي في أسفلها */
+:root :is(.pt-act,.fx2-r,.ib-acts,.rd-act,.sd-f,.pv-b,.snt-act,tbody td) .btn:is(.btn-primary,.btn-ok),
+:root body:has(#view .btn-primary:not(:is(.pt-act,.fx2-r,.ib-acts,.rd-act,.sd-f,.pv-b,.snt-act,tbody td) *)) .top .btn-primary,
+:root .drawer:has(.drawer-f .btn-primary:not([hidden])) .drawer-b .btn:is(.btn-primary,.btn-ok){background:var(--color-primary-soft);border-color:color-mix(in srgb,var(--color-primary) 16%,transparent);color:var(--color-primary)}
+:root :is(.pt-act,.fx2-r,.ib-acts,.rd-act,.sd-f,.pv-b,.snt-act,tbody td) .btn:is(.btn-primary,.btn-ok):hover,
+:root body:has(#view .btn-primary:not(:is(.pt-act,.fx2-r,.ib-acts,.rd-act,.sd-f,.pv-b,.snt-act,tbody td) *)) .top .btn-primary:hover,
+:root .drawer:has(.drawer-f .btn-primary:not([hidden])) .drawer-b .btn:is(.btn-primary,.btn-ok):hover{background:color-mix(in srgb,var(--color-primary) 14%,var(--color-surface));border-color:color-mix(in srgb,var(--color-primary) 34%,transparent)}
+
 /* ---------- 5) الحقول: ارتفاع وحدّ وتركيز واحد ---------- */
 :root .f{min-height:42px;border:1px solid var(--color-border);border-radius:var(--radius-sm);background-color:var(--color-surface);color:var(--color-text);box-shadow:none;font-size:var(--fs-md);transition:border-color var(--t-fast),box-shadow var(--t-fast)}
 :root .f:hover{border-color:color-mix(in srgb,var(--color-primary) 34%,var(--color-border))}
 :root .f:is(:focus,:focus-visible){outline:0;border-color:var(--color-primary);box-shadow:var(--focus-ring)}
+:root .f{text-overflow:ellipsis}
 :root .f::placeholder{color:var(--color-text-subtle);opacity:1}
 :root :is(.drawer,.panel) .fld>label{font-size:var(--fs-xs);font-weight:600;color:var(--color-text-muted);margin-bottom:6px}
 @media (max-width:700px){:root .f{font-size:16px}}  /* أقل من 16 يكبّر الآيفون الصفحة عند الكتابة */
@@ -66,7 +75,10 @@ h1,h2,h3,h4{font-weight:700;letter-spacing:0;color:var(--color-text);line-height
 :root :is(.seg,.vg-bar,.stabs,.rn-seg,.wq-tabs,.pt-tabs){display:flex;flex-wrap:wrap}
 :root :is(.seg,.vg-bar,.stabs,.rn-seg,.wq-tabs,.pt-tabs,.avx-seg) button{min-height:36px;padding:5px 14px;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--color-text-muted);box-shadow:none;font-size:var(--fs-sm);font-weight:600;transition:background-color var(--t-base),color var(--t-base),box-shadow var(--t-base)}
 :root :is(.seg,.vg-bar,.stabs,.rn-seg,.wq-tabs,.pt-tabs,.avx-seg) button:hover{color:var(--color-text)}
-:root :is(.seg,.vg-bar,.stabs,.rn-seg,.wq-tabs,.pt-tabs,.avx-seg) button:is(.on,[aria-pressed="true"],[aria-selected="true"],[aria-current="page"]){background:var(--color-surface);color:var(--color-primary);box-shadow:var(--shadow-xs),0 0 0 1px var(--color-border)}
+:root :is(.seg,.vg-bar,.stabs,.rn-seg,.wq-tabs,.pt-tabs,.avx-seg) button:is(.on,[aria-pressed="true"],[aria-selected="true"],[aria-current="page"]){background:var(--color-seg-on);color:var(--color-primary);box-shadow:var(--shadow-xs),0 0 0 1px var(--color-border)}
+/* المستوى الثاني تحت شريط رئيسي: بلا مسار، والمختار بخلفية خضراء خفيفة، فيتضح أيهما الأول */
+:root #view .vg-bar~* .seg:not(.ks-r),:root #view .vg-bar~.seg{padding:0;border-color:transparent;background:transparent}
+:root #view :is(.vg-bar~* .seg:not(.ks-r),.vg-bar~.seg) button:is(.on,[aria-pressed="true"],[aria-selected="true"]){background:var(--color-primary-soft);box-shadow:none}
 /* مرشّحات بعدّاد: حبّات مستقلة بالحالة نفسها */
 :root :is(.av-f,.fx2-c,.pt-chip,.ap-f,.pv-tabs button){min-height:36px;padding:4px 14px;border:1px solid var(--color-border);border-radius:var(--radius-pill);background:var(--color-surface);color:var(--color-text-muted);font-size:var(--fs-sm);font-weight:600;transition:background-color var(--t-base),color var(--t-base),border-color var(--t-base)}
 :root :is(.av-f,.fx2-c,.pt-chip,.ap-f,.pv-tabs button):is(.on,[aria-pressed="true"],[aria-selected="true"]){background:var(--color-primary-soft);border-color:color-mix(in srgb,var(--color-primary) 30%,var(--color-border));color:var(--color-primary)}
@@ -119,8 +131,11 @@ h1,h2,h3,h4{font-weight:700;letter-spacing:0;color:var(--color-text);line-height
 /* ---------- 11) الفراغ والتحميل ---------- */
 :root .empty{text-align:center;color:var(--color-text-muted);font-size:var(--fs-sm);line-height:1.8;padding:var(--space-6) var(--space-4)}
 :root .empty b{display:block;color:var(--color-text);font-size:var(--fs-md);margin-bottom:2px}
-:root :is(.panel,.card,.list)>.empty:only-child::before,:root #view>.empty::before{content:"";display:block;width:40px;height:40px;margin:0 auto var(--space-3);border-radius:var(--radius-md);
+:root #view .empty:not(.panel .empty,.card .empty,.drawer .empty,td .empty)::before,:root :is(.panel,.card,.list)>.empty:only-child::before{content:"";display:block;width:40px;height:40px;margin:0 auto var(--space-3);border-radius:var(--radius-md);
   background:radial-gradient(circle,var(--color-accent) 0 2.5px,transparent 3px),var(--color-accent-soft)}
+/* سطر «لا شيء هنا» داخل بطاقة: هادئ بلا أيقونة ولا حدّ متقطع */
+:root :is(.rd-none,.ws-e,.tx-none,.ex-none,.ex-empty,.cr-none,.sla-empty){padding:var(--space-4);border:0;border-radius:var(--radius-sm);background:var(--color-surface-2);color:var(--color-text-muted);font-size:var(--fs-sm);text-align:center}
+:root :is(.pt-un,.sr-cell,.tx-link.sug,.av-ex.no,.rd-card.rd2-off,.rd2-grp.wide,.fx2-au,.ak-muted){border-style:solid;border-color:var(--color-border-subtle)}
 .loading{display:flex;flex-direction:column;align-items:center;gap:var(--space-3);color:var(--color-text-muted)}
 .loading::before{content:"";width:26px;height:26px;border-radius:50%;border:2.5px solid var(--color-primary-soft);border-top-color:var(--color-primary);animation:ui-spin .9s linear infinite}
 @keyframes ui-spin{to{transform:rotate(360deg)}}

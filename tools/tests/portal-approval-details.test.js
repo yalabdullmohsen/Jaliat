@@ -82,5 +82,5 @@ test("v721: موافقة مشتركة: من لم يجب يستطيع أن يخا
   for (const mine of [true, false]) assert.match(ctx.rnState({ ...a, mine, clash: true }), /جوابان مختلفان، يحسمه القسم.*data-rc="1"/);
   const d = ctx.rnState({ ...a, mine: true, decided: true }); assert.match(d, /قرر القسم التجديد/); assert.doesNotMatch(d, /<button/);
   assert.match(ctx.apState({ ...a, clash: true }), /يحسمه القسم/); assert.match(ctx.rnState(a), /data-rc="1"/, "رد خادم قديم بلا الحقول الجديدة");
-  const H = fs.readFileSync(require.resolve("../../portal-home.js"), "utf8"); assert.match(H, /a\.clash \|\| \(a\.mine === false && !a\.decided\)/, "«لا» من منسق آخر تظهر لزميله ليخالفها");
+  const H = fs.readFileSync(require.resolve("../../portal-home.js"), "utf8"); assert.match(H, /a\.clash \|\| a\.mine === false \|\| a\.decided/, "«لا» من منسق آخر تظهر لزميله ليخالفها");
 });

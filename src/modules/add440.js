@@ -106,7 +106,7 @@ function srfEdit(c,p,ref){
    if(chosen.size>(txt?240000:2097152)){file.value="";return toast("الملف أكبر من الحد المسموح.");}
    state.textContent="جارٍ قراءة الملف…";
    try{const value=txt?await chosen.text():await skPdf(chosen);if(!srfValid(c)||seq!==c.seq||file.files?.[0]!==chosen)return;
-   if(value.length>60000){file.value="";state.textContent="";return toast("النص أطول من ٦٠ ألف حرف.");}
+   if(value.length>60000){file.value="";state.textContent="";return toast("النص أطول من 60 ألف حرف.");}
    if(SK.words(value).length<40){state.textContent="الملف صورة ممسوحة لا نص فيها. ألصق نص الخطبة في الخانة، ويُحفظ الملف معها.";return;}
    body.value=value;title.value===auto&&(title.value="");read();state.textContent="قُرئ الملف. راجع العنوان والمحاور ثم احفظ.";if(txt)file.value="";
    }catch(e){logErr("sermonRef:read",e);if(srfValid(c))state.textContent="تعذّرت قراءة الملف. ألصق نص الخطبة في الخانة.";}

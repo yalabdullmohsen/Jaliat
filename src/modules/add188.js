@@ -100,9 +100,9 @@ async function pinLoad(){ const [{ data, error }, F] = await Promise.all([sb.rpc
   S.pin = (data || []).filter(x => !(x.k === "request" && x.sum?.status === "بانتظار الموافقة"));
   /* v405: نسيت الرقم وما لم يُبلَّغ صاحبه من مصدر المتابعة، ولا يخرج من العدّاد حتى يُعلَّم */
   if (F.error) logErr("add188:followup", F.error); else { S.pfu = Array.isArray(F.data) ? F.data : []; S.pin = S.pin.filter(x => x.k !== "pin").concat(S.pfu.filter(x => x.stage !== "sent").map(x => ({ ...x, pk:x.aid || x.id }))); } S.pinAt = Date.now(); pinBadge(); }
-/* مصدر واحد للعدد والقائمة والشارة والرئيسية: ما أكّده الموظف أو حذفه من القائمة (add341) لا يُعدّ ولا يُعرض (v663) */
+/* مصدر واحد للعدد والقائمة والشارة والرئيسية: ما أكّده الموظف أو حذفه من القائمة (add341) لا يُعدّ ولا يُعرض (v663)، إلا جوابين متعارضين ينتظران حسمه (v722) */
 const pinView = () => {
-  return PIN.partition((S.pin || []).filter(x => !rrmHas(rrmKey(x.k, String(x.id)))), S.pfu, S.reqs, S.me ? jlSec() : "", addDays(TODAY,-90));
+  return PIN.partition((S.pin || []).filter(x => x.sum?.two || !rrmHas(rrmKey(x.k, String(x.id)))), S.pfu, S.reqs, S.me ? jlSec() : "", addDays(TODAY,-90));
 };
 function pinDoneRequest(r){
   const d=r.data||{}, state=PIN.requestState(r), status=(r.status==="مرفوض"||r.status==="ملغى")?r.status:PIN.inquiryAnswered(r)&&!["معتمد","مكتمل"].includes(r.status)?"مكتمل":r.status;

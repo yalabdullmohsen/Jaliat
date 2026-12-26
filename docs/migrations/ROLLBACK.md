@@ -22,3 +22,5 @@
 | v719a_review_fixes | ملف: 2026-12-26_v719a_down.sql |
 | v720a_hall_links | ملف: 2026-12-26_v720a_down.sql |
 | v721a_staff_decides | ملف: 2026-12-26_v721a_down.sql |
+| v722a_calm_server | ملف: 2026-12-26_v722a_down.sql |
+| v722b_flow_fixes | ملف: 2026-12-26_v722b_down.sql |

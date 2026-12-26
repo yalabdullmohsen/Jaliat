@@ -44,7 +44,7 @@ function from(t) {
       return q.one ? { data: res[0], error: null } : { data: res, error: null };
     }
     if (q.op === "update") { out.forEach(r => { Object.assign(r, q.patch); if (["notes", "dept_items"].includes(t)) audit(t, r, "UPDATE", r.dept, r.title || r.data?.title); }); return { data: q.one ? out[0] : out, error: null }; }
-    if (q.op === "delete") { out.forEach(r => { rows.splice(rows.indexOf(r), 1); if (["notes", "dept_items"].includes(t)) audit(t, r, "DELETE", r.dept, r.title || r.data?.title); }); return { data: null, error: null, count: out.length }; }
+    if (q.op === "delete") { out.forEach(r => { rows.splice(rows.indexOf(r), 1); if (["notes", "dept_items"].includes(t)) audit(t, r, "DELETE", r.dept, r.title || r.data?.title); }); return { data: out, error: null, count: out.length }; }
   };
   const api = {
     select() { return api; }, insert(r) { q.op = "insert"; q.rows = r; return api; }, upsert(r) { q.op = "upsert"; q.rows = r; return api; },

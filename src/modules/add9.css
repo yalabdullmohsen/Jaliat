@@ -84,7 +84,7 @@ tbody tr:hover{background:color-mix(in srgb,var(--primary-soft) 45%,transparent)
   .wq-tile,.pv-list{border-radius:var(--radius-md)}
 }
 /* stripe cleanup: every variant, every side */
-.prio-i::before{display:none!important}
+
 .prio-i .n,.prio-i>span:first-child{background:var(--surface-2);color:var(--ink);border-radius:var(--radius-sm)}
 .mw-c{background:var(--surface-2)!important;border-radius:var(--radius-md)!important}
 

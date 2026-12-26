@@ -38,7 +38,7 @@ ren(A, "لا"); ren(A, "نعم"); ok(row().get("alt") is None or row().get("a") 
 q("delete from renew_answers where doc_no=%s", (DOC,)); ren(A, "لا"); ren(B, "نعم"); ren(A, "نعم"); ok(row().get("alt") is None and row().get("a") == "نعم", f"رجوع الأول إلى جواب الثاني يرفع التعارض {row()}")
 q("delete from renew_answers where doc_no=%s", (DOC,)); ren(A, "لا"); ren(B, "نعم"); d = dec("نعم"); w = row()
 ok(isinstance(d, dict) and w.get("a") == "نعم" and w.get("c") == B and w.get("d") == "نعم" and w.get("alt") is None and w.get("no"), f"الموظف يحسم بالتجديد {str(d)[:90]} {w}")
-ok("ERR" in str(ren(A, "لا")) and "ERR" in str(can(B)) and app(A).get("decided"), "بعد الحسم لا يغيّره المنسق"); ok("ERR" in str(dec("لا")), "لا حسم بلا تعارض قائم")
+ok("ERR" in str(ren(A, "لا")) and "ERR" in str(can(B)) and app(A).get("decided"), "بعد الحسم لا يغيّره المنسق"); q("update renew_answers set decided=null where doc_no=%s", (DOC,)); ok("ERR" in str(dec("لا")), "لا حسم بلا تعارض قائم")
 # البديل
 kh = q("select id::text from khatibs where dept='com_m' limit 1"); fri = q("select (current_date+((5-extract(dow from current_date)::int+7)%%7)+7)::text"); c0 = A
 req = q("insert into requests(data,status,dept) values (%s::jsonb,'جديد','com_m') returning id::text", (json.dumps({"src": "portal", "kind": "استبدال خطيب", "comm": c0}),)); no = q("select no from requests where id=%s", (req,))
@@ -50,5 +50,5 @@ r = tell(); ok(r == {"ok": True} and calls() == c1 + 1, f"الموظف أبلغ 
 q("update khatib_swaps set note='' where kh_id=%s and fri=%s", (kh, fri)); ok("ERR" in str(tell()), "لا إبلاغ عن استبدال لا يخص الطلب")
 FN = "select string_agg(md5(p.prosrc)||coalesce(p.proacl::text,'')||p.proowner::regrole, '|' order by p.oid::regprocedure::text) from pg_proc p where proname in ('portal_renew','portal_me_renew_cancel','jlm_staff_portal_inbox','portal_info','jlm_staff_comm_rename','renew_decide','swap_tell_coord')"
 M = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../docs/migrations/"); rd = lambda f: open(M + f, encoding="utf8").read()
-now = q(FN); k.execute(rd("2026-12-26_v721a_down.sql")); down = q(FN); k.execute(rd("2026-12-26_v721a_staff_decides.sql")); ok(down != now and q(FN) == now, "التراجع ثم إعادة التطبيق مطابقان")
+k.execute(rd("2026-12-26_v722b_down.sql")); now = q(FN); k.execute(rd("2026-12-26_v721a_down.sql")); down = q(FN); k.execute(rd("2026-12-26_v721a_staff_decides.sql")); ok(down != now and q(FN) == now, "التراجع ثم إعادة التطبيق مطابقان (الأحدث أولًا: v722b)"); k.execute(rd("2026-12-26_v722b_flow_fixes.sql"))
 print("\n" + ("فشل: " + " | ".join(fails) if fails else "نجحت كل الفحوص")); raise SystemExit(1 if fails else 0)

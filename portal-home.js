@@ -15,7 +15,7 @@ const PH_ = {
     /* 22/12: تصريح صدر حديثًا ولم يُفتح بعد على هذا الجهاز: أول ما يراه المنسق */
     const N = (pm || []).filter(p => { const d = p.issued ? PH_.days(p.issued, today) : -99; return d <= 0 && d >= -5 && !S.has("p:" + p.id); });
     if (N.length) out.push({ k: "pnew", N });
-    (I.approvals || []).forEach(a => { if (a.due === false || (typeof apNone === "function" && apNone(a))) return; /* v391: التصريح ساري، أو نشاط أُقيم وانتهى */ const d = PH_.days(a.due && a.rend || a.end, today); if (d <= 14 && d >= -90 && (a.answer !== "لا" || a.clash || (a.mine === false && !a.decided))) out.push({ k: a.answer ? "ans" : "renew", d, a }); });
+    (I.approvals || []).forEach(a => { if (a.due === false || (typeof apNone === "function" && apNone(a))) return; /* v391: التصريح ساري، أو نشاط أُقيم وانتهى */ const d = PH_.days(a.due && a.rend || a.end, today); if (d <= 14 && d >= -90 && (a.answer !== "لا" || a.clash || a.mine === false || a.decided)) out.push({ k: a.answer ? "ans" : "renew", d, a }); });
     (I.requests || []).forEach(q => {
       if (q.kind === "استفسار") { if (q.reply && !S.has(String(q.no))) out.push({ k: "msg", q }); return; }
       if (q.reply && !q.done && !PH_.FINAL.includes(q.status)) out.push({ k: "reply", q });

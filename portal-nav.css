@@ -35,9 +35,10 @@
 .rn-x{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.rn-x .btn{flex:none}.rn-x .sub{flex:1 1 180px;min-width:0;line-height:1.7}.rn-x [aria-disabled=true]{opacity:.55}.sh-g+.rn-x{margin-bottom:12px}
 /* v402: الكلمات الطويلة في اللغات الأخرى تلتف داخل خانتها بدل أن توسّع الصفحة (320) */
 .stats>*,.stat,.stat span{min-width:0;overflow-wrap:anywhere}
-main.w,main.w>*,.card{min-width:0}.card{max-width:100%}.tabs-in{grid-template-columns:repeat(5,minmax(0,1fr))}.tabs button{min-width:0;overflow-wrap:anywhere}
+main.w,main.w>*,.card{min-width:0}.card{max-width:100%}.tabs-in{grid-template-columns:repeat(5,minmax(0,1fr))}.tabs button{min-width:0;align-content:start}
 .seg{display:flex;flex-wrap:wrap}.seg button,.seg a{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
-/* v402: الجوال الضيق: أيقونة اللغة وحدها ليظهر اسم البوابة والجالية كاملين */
-@media (max-width:374px){#lgb{font-size:0;gap:0;padding:0;width:42px;height:42px;justify-content:center;flex:none}.bar-in{gap:8px}html:not([lang="ar"]) .tabs button{font-size:var(--fs-2xs);line-height:1.35}}
+/* الجوال: أيقونة اللغة وحدها ليظهر اسم البوابة والجالية كاملين */
+@media (max-width:560px){#lgb{font-size:0;gap:0;padding:0;width:42px;height:42px;justify-content:center;flex:none}.bar-in{gap:8px}}
+@media (max-width:374px){html:not([lang="ar"]) .tabs button{font-size:var(--fs-2xs);line-height:1.35}}
 
 /* زرا التصريح معًا: يلتفّان كوحدة على الجوال */.pl-f{display:inline-flex;gap:8px}@media (max-width:480px){.pl-f{flex:1 1 100%}.pl-f .btn.p{flex:1;justify-content:center}}

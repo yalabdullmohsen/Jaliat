@@ -300,7 +300,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
     for (const el of sc.querySelectorAll(FIELD)) { if (!el.willValidate || !visible(el) || !constrained(el)) continue; touched.add(el); if (!showErr(el) && !first) first = el; }
     return first;
   }
-  function focusFirst(el){ try { el.scrollIntoView({ block:"center", behavior:"smooth" }); } catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ } el.focus({ preventScroll:true }); say("يرجى تصحيح الحقول المظلّلة قبل الحفظ"); }
+  function focusFirst(el){ try { el.scrollIntoView({ block:"center", behavior:"smooth" }); } catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ } el.focus({ preventScroll:true }); if (!el.closest("#login")) say("يرجى تصحيح الحقول المظلّلة قبل الحفظ"); }
   document.addEventListener("focusout", ev => { const el = ev.target; if (el.matches?.(FIELD) && touched.has(el) && constrained(el)) showErr(el); }, true);
   document.addEventListener("input", ev => { const el = ev.target; if (!el.matches?.(FIELD)) return;
     if (ev.isTrusted) touched.add(el);

@@ -54,6 +54,9 @@ async function rhApprove0(){ if(!aprHeadCurrent())return toast("الاعتماد
   const miss = sheet.filter(p => !RH.kb.get(String(p.pid))?.iban);
   if (miss.length) return toast(`لا يُعتمد الكشف قبل إكمال الآيبان: ${miss.slice(0, 4).map(p => p.name).join("، ")}${miss.length > 4 ? " وغيرهم" : ""}`);   /* الخادم يعتمد الكشف كاملًا أو لا يعتمده */
   const rows = sheet.map(p => { const k = RH.kb.get(String(p.pid)); return { month:ym, cid:String(p.pid), name:k.name || p.name, bank:k.bank, iban:k.iban, count:p.n, amount:p.sum, source:"system" }; });
+  /* ما لم يُراجع يسقط من الكشف، والتصحيح بعد القفل بقيد تسوية: يُذكر العدد ويُطلب التأكيد (v722) */
+  const rv = await sb.rpc("reward_sheet_review", { p_month:ym }); if (rv.error) return writeFail(rv.error); const un = Number(rv.data?.unreviewed || 0), ur = Number(rv.data?.unreviewed_rec || 0);
+  if (un && !(await uiConfirm(`${arCount(un, "خطبة")} لم تُراجع بعد${ur ? `، منها ${ur} لها تسجيل` : ""}. لن تدخل في الكشف، ولا تُضاف بعد القفل إلا بقيد تسوية.`, { title:"خطب لم تُراجع", ok:"اعتماد بدونها", danger:true }))) return;
   /* DATA-07: الاعتماد في الخادم (reward_approve): يتحقق من الآيبان مقابل سجل البنك، ويسجّل من اعتمد ومتى والنسخة، ويقفل الشهر، ويطابق مع الخطب */
   if(scope!==aprScope()||ym!==ymOf(...srMonth())||!aprHeadCurrent())return;
   if(!rows.length)return toast("لا يوجد مستحق مؤهل في الكشف.");

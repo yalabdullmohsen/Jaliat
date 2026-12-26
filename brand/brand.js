@@ -32,8 +32,8 @@
     '.ij-fam span{display:inline-flex;align-items:center;gap:6px;font-weight:600;opacity:.55}' +
     '.ij-fam span.on{opacity:1}' +
     '.ij-fam .ij-mark{border-radius:6px;flex:none}' +
-    '.ij-copy{margin:0;opacity:.6}.ij-nw{white-space:nowrap}' +
-    '.ij-copy-inline{display:block;margin-top:10px;font-size:11.5px;line-height:1.5;color:var(--color-text-muted,#5A645D);text-align:center}';
+    '.ij-copy{margin:0;color:var(--color-text-muted,#5A645D)}.ij-nw{white-space:nowrap}' +
+    '.ij-copy-inline{display:block;margin-top:10px;font-size:var(--fs-2xs,12px);line-height:1.5;color:var(--color-text-muted,#5A645D);text-align:center}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   function footer() {

@@ -718,7 +718,7 @@ function vCal0(){
       const c = TYPES.map(t => L.filter(e => e.type === t).length);
       let hd = ""; try { hd = HIJD ? HIJD.format(d) : ""; } catch (e) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ }
       return `<button class="day${d.getMonth() !== m ? " out" : ""}${s === TODAY ? " today" : ""}${s === sel ? " sel" : ""}" data-day="${s}"><span class="d"><b>${d.getDate()}</b><small>${esc(hd)}</small></span>
-        <span class="c">${L.length ? arCount(L.length, "نشاط") : ""}</span><span class="ds">${c.map((n,i) => n ? `<i class="dot t${i+1}"></i>`.repeat(Math.min(n,4)) : "").join("")}</span></button>`; }).join("")}
+        <span class="c" data-n="${L.length || ""}">${L.length ? `<span>${arCount(L.length, "نشاط")}</span>` : ""}</span><span class="ds">${c.map((n,i) => n ? `<i class="dot t${i+1}"></i>`.repeat(Math.min(n,4)) : "").join("")}</span></button>`; }).join("")}
   </div></div>
   <div class="panel"><div class="panel-h"><h3>${esc(selD.toLocaleDateString("ar-EG-u-nu-latn",{weekday:"long"}))} ${fmt(sel)}</h3><span class="chip">${dayList.filter(e => !ft || e.type === ft).length}</span></div>
     <div class="panel-b" style="padding-top:8px;padding-bottom:0;color:var(--muted);font-size:13px">${esc(hijri(selD))}</div>
