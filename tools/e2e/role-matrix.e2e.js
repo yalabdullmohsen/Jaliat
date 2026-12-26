@@ -4,6 +4,7 @@
 // التشغيل: node tools/e2e/role-matrix.e2e.js   (CHROME وPW اختياريان)
 const path = require("node:path"), http = require("node:http"), fs = require("node:fs");
 const { chromium } = require(process.env.PW || "/opt/npm-tools/node_modules/playwright");
+const settle = require("./settle.js");
 const ROOT = path.join(__dirname, "..", ".."), SNAP = path.join(__dirname, "role-matrix.json");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/json", ".woff2": "font/woff2" };
 const SEVEN = ["accts", "avail", "backups", "coordeval", "lmap", "odsave", "staffday"];
@@ -32,7 +33,7 @@ const USERS = ["u1", "u2", "u3", "u4", "u5", "u6", "u7"];   /* u6 مشاهد/all
     const views = await p.evaluate(() => Object.keys(TITLES)); matrix[uid] = {};
     for (const v of views) {
       cur = v;
-      await p.evaluate(v => { try { closeDrawer?.(); } catch (_) { /* لا درج */ } go(v); }, v); await p.waitForFunction(() => { const e = document.getElementById("view"); return e && (e.innerText || "").trim().length >= 8 && !e.querySelector(".loading"); }, null, { timeout:1500, polling:40 }).catch(() => {}); await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
+      await p.evaluate(v => { try { closeDrawer?.(); } catch (_) { /* لا درج */ } go(v); }, v); await p.evaluate(settle);
       const st = await p.evaluate(() => { const el = document.getElementById("view"); return { view: S.view, chars: (el?.innerText || "").trim().length, acts: el.querySelectorAll("button,a[href],[data-go],[data-act],input,select,textarea").length, login: !document.getElementById("login").hidden }; });
       if (st.login) errs.push(`${uid}/${v}: شاشة الدخول ظاهرة`);
       matrix[uid][v] = st.view === v ? "ok" : "redirect:" + st.view;

@@ -1,5 +1,5 @@
 // v257 e2e: توافق الواجهة مع الحزمة الأمنية قبل تطبيقها وبعده (تقليد ردود الخادم)، مع صور. التشغيل: node tools/e2e/pkg-ui.e2e.js
-const { chromium } = require("/opt/npm-tools/node_modules/playwright");
+const { chromium } = require(process.env.PW || "/opt/npm-tools/node_modules/playwright");
 const fs=require("fs"),path=require("path"),http=require("http");
 const OUTW=process.env.W||"";const ROOT=process.env.ROOT||path.join(__dirname,"../.."), OUT=process.env.OUT||"/tmp/pkg-ui-shots"; fs.mkdirSync(OUT,{recursive:true});
 const T={".html":"text/html",".js":"text/javascript",".css":"text/css",".json":"application/json",".png":"image/png",".svg":"image/svg+xml",".webmanifest":"application/json"};

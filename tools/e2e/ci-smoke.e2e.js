@@ -4,6 +4,7 @@
 // وatlas.html للتصفح. التشغيل: node tools/e2e/ci-smoke.e2e.js   |   ATLAS=/tmp/atlas node tools/e2e/ci-smoke.e2e.js
 const path = require("node:path"), http = require("node:http"), fs = require("node:fs");
 const { chromium } = require(process.env.PW || "/opt/npm-tools/node_modules/playwright");
+const settle = require("./settle.js");
 const ROOT = path.join(__dirname, "..", ".."), ATLAS = process.env.ATLAS || "";
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/json", ".woff2": "font/woff2" };
 const BREAK = process.env.SMOKE_BREAK === "1";   /* اختبار سلبي: يعطّل الدخول الاصطناعي عمدًا فيجب أن يفشل الاختبار */
@@ -45,7 +46,7 @@ if (ATLAS) fs.mkdirSync(ATLAS, { recursive: true });
       cur = v; const s = Date.now();
       const thrown = await p.evaluate(v => { try { closeDrawer?.(); } catch (_) { /* لا درج */ } try { go(v); return null; } catch (e) { return String(e && e.message || e); } }, v);
       if (thrown) errs.push(`${w}/${v}: go رمى ${thrown}`);
-      await p.waitForFunction(() => { const e = document.getElementById("view"); return e && (e.innerText || "").trim().length >= 8 && !e.querySelector(".loading"); }, null, { timeout:1500, polling:40 }).catch(() => {}); await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
+      await p.evaluate(settle);
       const st = await p.evaluate(v => { const el = document.getElementById("view"), r = el?.getBoundingClientRect(), lg = document.getElementById("login"), app = document.getElementById("app");
         return { n: el ? el.querySelectorAll("*").length : 0, txt: (el?.innerText || "").trim().length, title: document.getElementById("title")?.innerText || "", shown: !!r && r.width > 0 && r.height > 0 && getComputedStyle(el).display !== "none",
           login: !!lg && !lg.hidden && getComputedStyle(lg).display !== "none", appHidden: !app || app.hidden, view: typeof S !== "undefined" ? S.view : null,
