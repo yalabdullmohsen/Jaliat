@@ -46,7 +46,7 @@ function no351Open(){ if (!$("#nav")) return; NO351.d = no351Read(); S.form = { 
   S.form = { kind:"navord" }; }
 const no351List = g => g === "top" ? NO351.d.top : NO351.d.o[g];
 const no351Swap = (L, i, j) => { if (i < 0 || j < 0 || j >= L.length) return; const [x] = L.splice(i, 1); L.splice(j, 0, x); };
-async function no351Save(reset, btn){ const d = NO351.d, nav = reset ? null : { top:d.top, g:d.g, o:Object.fromEntries(Object.entries(d.o).filter(([, L]) => L.length)) };
+async function no351Save(reset, btn){ if (!(await prefsReady())) return; const d = NO351.d, nav = reset ? null : { top:d.top, g:d.g, o:Object.fromEntries(Object.entries(d.o).filter(([, L]) => L.length)) };
   btn.disabled = true; const { error } = await sb.from("notif_prefs").upsert({ user_id:S.me.id, off:S.prefs?.off || [], nav }, { onConflict:"user_id" }); btn.disabled = false;
   if (error) return writeFail(error);
   S.prefs = { ...(S.prefs || { off:[] }), nav }; no351Set(nav); if (nav) LS.set(no351Key(), NO351.cfg); else { try { localStorage.removeItem(no351Key()); } catch (_) { /* بلا تخزين محلي */ } }

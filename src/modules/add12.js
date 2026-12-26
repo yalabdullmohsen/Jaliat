@@ -20,7 +20,7 @@ S.bks = [];
 const hm = t => { const [h, m] = String(t || "0:0").slice(0, 5).split(":").map(Number); return h * 60 + (m || 0); };
 const t12 = t => { if (!t) return ""; let [h, m] = String(t).slice(0, 5).split(":").map(Number); const ap = h < 12 ? "ص" : "م"; h = h % 12 || 12; return `${h}:${pad(m || 0)} ${ap}`; };
 const bkSpan = b => `${t12(b.t_from)}، ${t12(b.t_to)}`;
-async function loadBks(){ const { data, error } = await sb.from("bookings").select("*").gte("day", addDays(TODAY, -120)).order("day").order("t_from"); if (!error) S.bks = data || S.bks || []; }
+async function loadBks(){ const { data, error } = await sb.from("bookings").select("*").gte("day", addDays(TODAY, -120)).order("day").order("t_from"); S.bksErr = !!error; if (error) logErr("bks", error); else S.bks = data || S.bks || []; }
 let bkChannel = null;
 function liveBks(){
   if (bkChannel) sb.removeChannel(bkChannel);
@@ -50,7 +50,8 @@ function vHalls0(){
       <span class="hall-st ${cur ? "busy" : ""}">${paused ? "الحجز موقوف مؤقتًا" : cur ? `محجوز الآن حتى ${t12(cur.t_to)}` : next ? `متاح، الحجز القادم ${t12(next.t_from)}` : "متاح اليوم"}</span><span class="s">${arCount(wk, "حجز")} هذا الأسبوع</span></button>`; };
   const venues = [...new Set(HALLS.map(h => h.venue))];
   const up = bkLive().filter(b => b.day >= TODAY && b.day <= addDays(TODAY, 30));
-  return `<div class="check warn" role="status"><b>${esc(BK_PAUSE)}</b><span>الحجوزات القائمة تبقى مسجّلة، وبقية القاعات متاحة حسب جدولها.</span></div><div class="hall-cards">${HALLS.map(card).join("")}</div>
+  const bad = S.bksErr ? `<div class="check bad" role="alert"><b>تعذّر تحميل الحجوزات</b><span>القائمة قد تكون ناقصة، فلا تعتمد على «متاح» قبل التحديث.</span></div>` : "";
+  return bad + `<div class="check warn" role="status"><b>${esc(BK_PAUSE)}</b><span>الحجوزات القائمة تبقى مسجّلة، وبقية القاعات متاحة حسب جدولها.</span></div><div class="hall-cards">${HALLS.map(card).join("")}</div>
   <div class="toolbar"><div class="seg"><button type="button" data-hwo="-1">‹ السابق</button><button type="button" data-hwo="0" class="${!S.f.hwo ? "on" : ""}">هذا الأسبوع</button><button type="button" data-hwo="1">التالي ›</button></div>
     <span class="count">من ${fmt(days[0])} إلى ${fmt(days[6])}</span>
     ${S.canWrite ? `<button class="btn btn-primary" type="button" data-bknew="">${icon("i-plus")} حجز جديد</button>` : ""}<button class="btn" type="button" data-bkprint>${icon("i-down")} طباعة</button></div>
@@ -111,7 +112,10 @@ function bkAvail0(){
     ${free.length ? `<span>أوقات متاحة في نفس اليوم: ${free.map(([a, z]) => `<button type="button" class="chip ok" data-bkslot="${a}|${z}">${t12(a)}، ${t12(z)}</button>`).join(" ")}</span>` : ""}
     ${other.length ? `<span>قاعات متاحة في نفس الوقت: ${other.map(h => `<button type="button" class="chip" data-bkhall="${h.id}">${esc(h.name)}، ${esc(h.venue)}</button>`).join(" ")}</span>` : ""}</div>`;
 }
-async function bkSave(){
+/* نشاط قائم ما زال مرتبطًا بحجز أُلغي: يُنبَّه الموظف ولا يُغيَّر النشاط وحده */
+const bkOrphan = id => { const a = [...S.acts.values()].find(x => x.bk === id && !["ملغى", "مكتمل"].includes(x.status)); return a ? `، والنشاط رقم ${a.n} ما زال مجدولًا في القاعة، راجعه` : ""; };
+async function bkSave(){ const F = S.form; if (!F || F.saving) return; F.saving = true; try { await bkSave1(); } finally { F.saving = false; } }
+async function bkSave1(){
   const f = bkRead(); if (!f.day || !f.t_from || !f.t_to) return toast("حدّد التاريخ والوقت"); if (hm(f.t_to) <= hm(f.t_from)) return toast("وقت النهاية قبل البداية");
   if (!f.data.title && !f.data.comm) return toast("اكتب عنوان الفعالية أو اختر الجالية");
   const id = S.form?.id;
@@ -120,7 +124,7 @@ async function bkSave(){
   if (id) { const o0 = T.row("bookings", id); f.data = { ...(o0?.data || {}), ...f.data };
     if (!BK_OFF.includes(f.status) && bkClash(f.hall, f.day, f.t_from, f.t_to, id).length) return toast("القاعة محجوزة في هذا الوقت");
     const o = S.bks.find(x => x.id === id), was = o?.status, { data:fd, ...fc } = f;
-    try { await T.save("bookings", id, o0.data, fd, fc, Object.fromEntries(Object.keys(fc).map(k => [k, o0[k]]))); } catch (e) { return bkErr(e); } if (was !== f.status) await bkReqSync(o); closeDrawer(); render(); return toast("حُفظ الحجز"); }
+    try { await T.save("bookings", id, o0.data, fd, fc, Object.fromEntries(Object.keys(fc).map(k => [k, o0[k]]))); } catch (e) { return bkErr(e); } if (was !== f.status) await bkReqSync(o); closeDrawer(); render(); return toast("حُفظ الحجز" + (BK_OFF.includes(f.status) ? bkOrphan(id) : "")); }
   const rep = +($("#bk-rep")?.value || 1); const rows = [], skipped = [];
   for (let i = 0; i < rep; i++) { const day = addDays(f.day, 7 * i); if (f.status !== "ملغى" && (bkClash(f.hall, day, f.t_from, f.t_to).length)) { skipped.push(day); continue; } rows.push({ ...f, day }); }
   if (!rows.length) return toast("القاعة محجوزة في هذا الوقت");
@@ -151,7 +155,10 @@ document.addEventListener("click", async ev => {
   if (D.bkhall) { $("#bk-hall").value = D.bkhall; return bkAvail(); }
   if (D.bkwa !== undefined) { const b = S.bks.find(x => x.id === S.form?.id); if (!b) return; const ph = b.data?.phone || S.coords.find(c => c.name === b.data?.coord)?.phone; if (!ph) { const ok = await cpCopy(bkWaText(b)); return toast(ok ? "لا يوجد رقم، نُسخت الرسالة" : "لا يوجد رقم هاتف"); } return waOpen(ph, bkWaText(b)); }
   if (D.bkdup !== undefined) { const b = S.bks.find(x => x.id === S.form?.id); if (b) bkForm(null, { hall:b.hall, day:addDays(b.day, 7), t_from:b.t_from, t_to:b.t_to, data:b.data }); return; }
-  if (D.bkdel !== undefined) { if (D.sure !== "1") { D.sure = "1"; t.textContent = "اضغط مرة أخرى للتأكيد"; return; } const id = S.form?.id; const { error } = await sb.from("bookings").delete().eq("id", id); if (error) return writeFail(error); S.bks = S.bks.filter(x => x.id !== id); closeDrawer(); render(); return toast("حُذف الحجز"); }
+  if (D.bkdel !== undefined) { if (D.sure !== "1") { D.sure = "1"; t.textContent = "اضغط مرة أخرى للتأكيد"; return; } const id = S.form?.id, b = S.bks.find(x => x.id === id), left = bkOrphan(id);
+    /* حجز جاء من طلب منسق: يُلغى ولا يُحذف، فيصل المنسق الاعتذار ويبقى الطلب مطابقًا للقاعة */
+    if (b?.data?.src === "portal" && b.data.req && b.status !== "ملغى") { const { data, error } = await dbHit(sb.from("bookings").update({ status:"ملغى", updated_at:new Date().toISOString() }).eq("id", id)); if (error) return writeFail(error); Object.assign(b, data[0]); await bkReqSync(b); closeDrawer(); render(); return toast("أُلغي الحجز وأُبلغ المنسق" + left); }
+    const { error } = await dbHit(sb.from("bookings").delete().eq("id", id)); if (error) return writeFail(error); S.bks = S.bks.filter(x => x.id !== id); closeDrawer(); render(); return toast("حُذف الحجز" + left); }
 });
 document.addEventListener("input", ev => { if (/^bk-(hall|day|from|to|st)$/.test(ev.target.id)) bkAvail(); });
 document.addEventListener("change", ev => { if (/^bk-(hall|day|from|to|st)$/.test(ev.target.id)) bkAvail(); if (ev.target.id === "bk-coord") { const c = S.coords.find(x => x.name === ev.target.value); if (c) { if (c.phone && !$("#bk-phone").value) $("#bk-phone").value = c.phone; if (c.comm && !$("#bk-comm").value) $("#bk-comm").value = c.comm; } } });

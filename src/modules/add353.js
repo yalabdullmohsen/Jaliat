@@ -30,7 +30,7 @@ async function sb353Show(id){ const r = S.reqs.find(x => x.id === id); if (!isSu
   if (t) try {
     const p = await rqApprovalPolicy(r);
     if (!t.isConnected || S.form?.id !== id) return;
-    t.disabled = p?.can_approve !== true;
+    t.disabled = !rqMayDecide(p, r);   /* قرار v713: الموظف المخوّل في قسمه يعتمد هذا النوع */
   } catch (e) { logErr("sb353:approval-policy", e); } }
 hookOn("reqForm", async id => { if (S.form?.id === id) await sb353Show(id); }, "add353");
 async function sb353Ok(r, t){ if (!(await rqApprovalAllowed(r)) || !t.isConnected || S.form?.id !== r.id) return; const kh = $("#sb353-kh"), c = $("#sb353-cid"), cid = (c?.value || "").replace(/\s/g, "");

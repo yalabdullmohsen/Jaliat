@@ -43,7 +43,7 @@ async function ktSave(){ const F = S.form; if (F?.kind !== "ktemp") return; cons
   KT.list.push(data); kdbBind(p, F.id); closeDrawer(); render(); toast("حُفظت الفترة وتظهر كمقترح في المكافآت دون تسجيل تلقائي"); }
 async function ktEnd(tid){ const t = KT.list.find(x => x.id === tid); if (!t) return; const y = addDays(TODAY, -1);
   const q = t.d_from > TODAY || y < t.d_from ? sb.from("khatib_temp").delete().eq("id", tid) : sb.from("khatib_temp").update({ d_to:y }).eq("id", tid);
-  const { error } = await q; if (error) return writeFail(error); if (t.d_from > TODAY || y < t.d_from) KT.list = KT.list.filter(x => x.id !== tid); else t.d_to = y; ktForm(S.form.id); render(); toast("انتهت الفترة، ويرجع الأساسي من اليوم"); }
+  const { error } = await dbHit(q); if (error) return writeFail(error); if (t.d_from > TODAY || y < t.d_from) KT.list = KT.list.filter(x => x.id !== tid); else t.d_to = y; ktForm(S.form.id); render(); toast("انتهت الفترة، ويرجع الأساسي من اليوم"); }
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-ktopen],[data-ktpk],[data-ktsave],[data-ktend]"); if (!t) return; ev.preventDefault(); ev.stopPropagation(); const D = t.dataset;
   if (D.ktopen) return ktForm(D.ktopen);
   if (D.ktpk && S.form?.kind === "ktemp") { const p = kdbAll().find(x => x.key === D.ktpk); if (!p) return; S.form.pick = p; $("#kt-sel").innerHTML = `المختار: <b>${esc(p.name)}</b>`; document.querySelectorAll("[data-ktpk]").forEach(b => b.classList.toggle("on", b === t)); return; }

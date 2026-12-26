@@ -115,4 +115,5 @@
 4. البوابة: ci-smoke وci-smoke-negative وrole-matrix ولا تُتخطى. سقف الطبقات `python3 tools/layer_budget.py` لا يزيد. الترحيلات `python3 tools/migration_parity.py`. الفروع في `docs/BRANCH_TRIAGE.md` بلا حذف.
 5. أي جدول جديد يُسجَّل في `data_sources`، وإلا ظهر تنبيه في فحص الصحة.
 - التصميم (v719): الرموز في `src/modules/tokens.css` والمكوّنات المشتركة في `src/modules/components.css` وحدهما، والبوابة تقرأ `brand/tokens.css` المولّد. التفاصيل في `docs/BRAND.md`. أداة `tools/csslayers.js` لا تمس `components.css`.
-- ترحيل `v719a_review_fixes.PENDING.sql` جاهز ومختبر على الإنتاج مع تراجع، ولم يُطبَّق: ينتظر موافقة يوسف. الواجهة تعمل قبله وبعده.
+- ترحيل `v719a_review_fixes` مطبّق على الإنتاج (26/12/2026) بموافقة يوسف، وتراجعه `2026-12-26_v719a_down.sql` مجرّب ومطابق حرفيًا.
+- قرار يوسف 26/12/2026: تبقى عبارة «فضيلة الشيخ» في التصاريح الرسمية وصفحة التحقق منها، ولا يُحذف جدول أو دالة قبل إثبات عدم الحاجة إليه.

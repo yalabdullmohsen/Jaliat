@@ -58,7 +58,7 @@ function wqStateBase(w, reply){ if (wqDir(w) === "out") { const r = reply.get(w.
   const r = wqRes(w); return r === "ok" ? [w.appr_scope ? "موافقة جزئية" : "موافقة", "ok", null] : r === "no" ? ["اعتذار", "bad", null] : [w.action_state === "لم يُتخذ إجراء" ? "بانتظار إجراء" : "", w.action_state === "لم يُتخذ إجراء" ? "warn" : "", null]; }
 /* v314: حالة العرض (القائمة وكتب القاعات) منفصلة عن wqState الذي يقرأ منه مسار الموافقات؛ add314 يبدّلها بالحكم الموحّد لنتيجة الرد */
 S.wqt = new Map();
-async function wqtLoad(){ const { data } = await sbAll("wq_track", { key:"wq_id" }); S.wqt = new Map((data || []).map(r => [r.wq_id, r])); }
+async function wqtLoad(){ const { data, error } = await sbAll("wq_track", { key:"wq_id" }); if (error) return logErr("wqt", error); S.wqt = new Map((data || []).map(r => [r.wq_id, r])); }
 const WQ_TRK = "2026-10-01";
 function wqStage(w, reply){ const tr = S.wqt.get(w.id); if (tr) return tr.state; if (wqDate(w) < WQ_TRK) return "";
   if (wqDir(w) === "out") { const r = reply.get(w.id); if (!r) return "follow"; return !wqIsJal(w) || S.wqn?.has(r.id) || S.wqn?.has(w.id) || (typeof wqNeeds === "function" && !wqNeeds(r)) ? "done" : "follow"; }
@@ -238,7 +238,7 @@ document.addEventListener("click", async ev => {
     /* اسم ملف PDF الافتراضي = رقم هذا التصريح، فلا يختلط بملف قديم محفوظ */
     const no = (src.textContent.match(/JL-\d{4,8}-\d{3,4}/) || [])[0], t0 = document.title; if (no) { document.title = no; setTimeout(() => { document.title = t0; }, 4000); } return printArea("#permit-print"); }
   if (D.pwa) { const p = S.permits.find(x => x.id === D.pwa); if (!p) return; const q = p.data || {}, txt = waMsg({ t:permitKind(p).title, s:"هذا تصريح نشاطكم.", d:[["رقم التصريح", p.no], ["المحاضر", q.sheikh], ["المسجد", q.mosque], ["الموعد", q.time], ["التاريخ", permitDated(p) ? fmt(q.date) : ""], ["المدة", permitDated(p) ? "" : q.dur], ["ساري حتى", p.until ? fmt(p.until) : ""]], l:["التحقق من التصريح", VERIFY(`${p.id}.${p.code}`)], end:WA_W }); if (navigator.share) { try { await navigator.share({ text:txt }); return; } catch (_) { return; } } const ok = await cpCopy(txt); return toast(ok ? "نُسخ نص التصريح ورابط التحقق" : "تعذّر النسخ"); }
-  if (D.prevoke) { if (D.sure !== "1") { D.sure = "1"; t.textContent = "اضغط مرة أخرى للتأكيد"; return; } const { error } = await sb.from("permits").update({ revoked:true }).eq("id", D.prevoke); if (error) return writeFail(error); const p = S.permits.find(x => x.id === D.prevoke); if (p) p.revoked = true; toast("أُلغي التصريح، يظهر للإمام «ملغى» عند المسح"); return permitView(D.prevoke); }
+  if (D.prevoke) { if (D.sure !== "1") { D.sure = "1"; t.textContent = "اضغط مرة أخرى للتأكيد"; return; } const { error } = await dbHit(sb.from("permits").update({ revoked:true }).eq("id", D.prevoke)); if (error) return writeFail(error); const p = S.permits.find(x => x.id === D.prevoke); if (p) p.revoked = true; toast("أُلغي التصريح، ويظهر «ملغى» عند المسح" + (p?.act_id ? "، ويصل المنسق إشعار" : "")); return permitView(D.prevoke); }
 });
 
 /* PWA updates finish downloading without interrupting any open view. */

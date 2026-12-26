@@ -42,5 +42,5 @@ document.addEventListener("click", async ev => {
   if (D.pgfrom) { try { return grantForm(JSON.parse(D.pd)); } catch (_) { return grantForm(); } }
   if (D.pgsave !== undefined) return grantSave();
   if (D.pguse) return grantUse(D.pguse);
-  if (D.pgrevoke) { if (D.sure !== "1") { D.sure = "1"; t.textContent = "اضغط للتأكيد"; return; } const g = S.grants.find(x => x.id === D.pgrevoke); const { error } = await sb.from("permit_grants").update({ revoked:true }).eq("id", D.pgrevoke); if (error) return writeFail(error); if (g) { g.revoked = true; if (g.task_id) await sb.from("tasks").update({ status:"ملغاة" }).eq("id", g.task_id); } toast("سُحب التفويض"); return render(); }
+  if (D.pgrevoke) { if (D.sure !== "1") { D.sure = "1"; t.textContent = "اضغط للتأكيد"; return; } const g = S.grants.find(x => x.id === D.pgrevoke); const { error } = await dbHit(sb.from("permit_grants").update({ revoked:true }).eq("id", D.pgrevoke)); if (error) return writeFail(error); if (g) { g.revoked = true; if (g.task_id) await sb.from("tasks").update({ status:"ملغاة" }).eq("id", g.task_id); } toast("سُحب التفويض"); return render(); }
 });

@@ -193,7 +193,7 @@ document.addEventListener("click", async ev => {
   if (ds.dpopen) return dpForm(DP.items.find(x => x.id === ds.dpopen));
   if (ds.dpfreq !== undefined) return dpFreqForm();
   if (ds.dpclose !== undefined) return $("#dp-dlg")?.close();
-  if (ds.dpdel) { if (!(await uiConfirm("لا يمكن التراجع عن الحذف.", { title:"حذف هذا السجل نهائيًا؟", ok:"حذف", danger:true }))) return; const { error } = await sb.from("dept_items").delete().eq("id", ds.dpdel); if (error) return toast(arFail("تعذّر الحذف", error)); DP.items = DP.items.filter(x => x.id !== ds.dpdel); $("#dp-dlg").close(); return toast("حُذف"); }
+  if (ds.dpdel) { if (!(await uiConfirm("لا يمكن التراجع عن الحذف.", { title:"حذف هذا السجل نهائيًا؟", ok:"حذف", danger:true }))) return; const { error } = await dbHit(sb.from("dept_items").delete().eq("id", ds.dpdel)); if (error) return toast(arFail("تعذّر الحذف", error)); DP.items = DP.items.filter(x => x.id !== ds.dpdel); $("#dp-dlg").close(); return toast("حُذف"); }
   if (ds.dpfq) { const [id, st] = ds.dpfq.split("|"); const reply = $("#dp-rp-" + id)?.value.trim() || null;
     const { data, error } = await sb.from("feature_requests").update({ status:st, reply, decided_at:new Date().toISOString() }).eq("id", id).select().single();
     if (error) return toast(arFail("تعذّر الحفظ", error)); DP.freq = DP.freq.map(x => x.id === data.id ? data : x); dpNavBadge(); render(); return toast("حُفظ ✓"); }

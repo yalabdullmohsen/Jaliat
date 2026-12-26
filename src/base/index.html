@@ -429,7 +429,15 @@ const plainFetch = async (url, o) => { const u = String(url?.url || url), rd = i
   try { r = await fetch(url, o).catch(e => { if (e?.name === "AbortError" || o.signal?.aborted || !rd) throw e; return new Promise(ok => setTimeout(ok, 800)).then(() => fetch(url, o)); }); }
   catch (e) { if (rd && e?.name !== "AbortError" && !o.signal?.aborted) netMark(u, true); throw e; }
   if (rd) netMark(u, r?.status >= 500); return r; };
-const authFetch = (url, o = {}) => { if (o.signal || !/\/auth\/v1\//.test(String(url?.url || url))) return readFetch(url, o); const c = new AbortController(), t = setTimeout(() => c.abort(), 12000); return fetch(url, { ...o, signal:c.signal }).finally(() => clearTimeout(t)); };
+/* إدراج مطابق حرفيًا وصل قبل اكتمال سابقه أو خلال ثانية ونصف (ضغطتان): يأخذ رد الأول ولا يُرسل ثانية. يشمل كل شاشة، ومعه قفل النوافذ */
+const INS = new Map();
+const insOnce = (url, o) => { const u = String(url?.url || url), tb = (u.match(/\/rest\/v1\/(?!rpc\/)([\w-]+)/) || [])[1], wr = o.method && o.method !== "GET" && o.method !== "HEAD";
+  const up = u.includes("on_conflict=") || /resolution=/.test(new Headers(o.headers || {}).get("prefer") || "");
+  if (tb && wr && (o.method !== "POST" || up)) for (const k of INS.keys()) if (k.startsWith(tb + "|")) INS.delete(k);   /* حُذف السجل أو تغيّر: إدراجه من جديد مقصود */
+  if (!tb || o.method !== "POST" || up || typeof o.body !== "string") return readFetch(url, o);
+  const k = tb + "|" + u + "|" + o.body, was = INS.get(k); if (was) return was.then(r => r.clone());
+  const p = readFetch(url, o), insEnd = ms => setTimeout(() => { if (INS.get(k) === p) INS.delete(k); }, ms); INS.set(k, p); p.then(r => insEnd(r.ok ? 1500 : 0), () => insEnd(0)); return p.then(r => r.clone()); };
+const authFetch = (url, o = {}) => { if (o.signal || !/\/auth\/v1\//.test(String(url?.url || url))) return insOnce(url, o); const c = new AbortController(), t = setTimeout(() => c.abort(), 12000); return fetch(url, { ...o, signal:c.signal }).finally(() => clearTimeout(t)); };
 const NET_BAD = new Set();
 function netMark(u, bad){ if (bad) NET_BAD.add(u); else if (!NET_BAD.delete(u)) return;
   let b = document.getElementById("net-bar"); if (!NET_BAD.size) { b?.remove(); return; } if (b || document.hidden || !document.body) return;
@@ -856,8 +864,11 @@ async function saveAct0(){
 }
 /* نص الخادم يظهر إن كان عربيًا مفهومًا، وإلا عبارة عامة: لا إنجليزية ولا رموز للموظف */
 const arFail = (what, e) => { const m = String(e?.message || ""); return /[\u0600-\u06FF]/.test(m) && m.length < 160 ? `${what}: ${m}` : `${what}، حاول مرة أخرى`; };
+/* تعديل أو حذف لم يصب صفًا (حُذف السجل، أو تغيّرت حالته، أو منعته الصلاحية) ليس نجاحًا: يرجع خطأً يُقال للموظف */
+const dbHit = async q => { const { data, error } = await q.select(); return { data, error:error || (data?.length ? null : { code:"ENJ0", message:"لم يتغير شيء" }) }; };
 function writeFail0(err){
   console.error(err);
+  if (err?.code === "ENJ0") return toast("لم يُنفَّذ: السجل حُذف أو تغيّرت حالته أو لا تملك صلاحيته. حدّث الصفحة وراجعه");
   if (err?.code === "ENJ409") return saveConflict(err);
   if (err?.code === "42501") toast(/[\u0600-\u06FF]/.test(err.message || "") && err.message.length < 160 ? err.message : "لا تملك صلاحية هذه العملية، اطلبها من مدير النظام");
   else if (err?.code === "23503" && /[\u0600-\u06FF]/.test(err.message || "")) toast(err.message);   /* الخادم يذكر ما يعتمد على السجل */

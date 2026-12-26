@@ -206,7 +206,8 @@ async function rqDeleteInquiry(r){
 }
 /* النشاط كما يُسجل: بلا اسم المسجد الخام، والبدلاء المذكورون في ملاحظات المنسق في ملاحظات النشاط */
 const actClean = ({ mosRaw, alt, spare, ...x }) => ({ ...x, ...(alt || spare ? { notes:[x.notes, alt && `البديل: ${alt.join("، ")}`, spare && `الاحتياط: ${spare.join("، ")}`].filter(Boolean).join(" · ") } : {}) });
-async function rqApprove(){
+async function rqApprove(){ const F = S.form; if (!F || F.saving) return; F.saving = true; try { await rqApprove1(); } finally { F.saving = false; } }   /* ضغطتان لا تضيفان النشاط مرتين */
+async function rqApprove1(){
   const r = S.reqs.find(x => x.id === S.form?.id);
   if (!r || r.data?.kind === "استفسار" || !S.canWrite || !(await rqApprovalAllowed(r)) || S.form?.id !== r.id) return;
   const f = rqRead(); const miss = (id, m) => { const x = $("#" + id), d = x?.closest("details"); if (d) d.open = true; x?.scrollIntoView({ block:"center" }); x?.focus(); toast(m); };   /* الحقل الناقص قد يكون في قسم مطوي */
@@ -463,8 +464,8 @@ document.addEventListener("click", async ev => {
   if (D.rq) return reqForm(D.rq);
   if (D.rqsave !== undefined) return rqSave();
   if (D.rqapprove !== undefined) return rqApprove();
-  if (D.rqcancelall !== undefined) { if (!S.canWrite) return; const ids = S.reqs.filter(r => !["معتمد", "مرفوض"].includes(r.status)).map(r => r.id); if (!ids.length) return; if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.textContent = `اضغط مرة أخرى لإلغاء ${arCount(ids.length, "طلب", { acc:1 })}`; return; } t.disabled = true; const { error } = await sb.from("requests").update({ status:"مرفوض", updated_at:new Date().toISOString() }).in("id", ids); if (error) { t.disabled = false; return writeFail(error); } await loadReqs(); render(); return toast(`أُلغي ${arCount(ids.length, "طلب")} (حالتها: مرفوض، لم تُحذف)`); }
-  if (D.rqdel !== undefined) { if (!S.form?.id) return; if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.textContent = "اضغط مرة أخرى للتأكيد"; return; } const { error } = await sb.from("requests").delete().eq("id", S.form.id); if (error) return writeFail(error); S.reqs = S.reqs.filter(r => r.id !== S.form.id); closeDrawer(); render(); return toast("حُذف الطلب"); }
+  if (D.rqcancelall !== undefined) { if (!S.canWrite) return; const ids = S.reqs.filter(rq5Open).map(r => r.id); if (!ids.length) return; if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.textContent = `اضغط مرة أخرى لإلغاء ${arCount(ids.length, "طلب", { acc:1 })}`; return; } t.disabled = true; const { data:hit, error } = await sb.from("requests").update({ status:"مرفوض", updated_at:new Date().toISOString() }).in("id", ids).not("status", "in", '("معتمد","مرفوض","مكتمل","ملغى")').select("id"); if (error) { t.disabled = false; return writeFail(error); } await loadReqs(); render(); return toast(`أُلغي ${arCount(hit?.length || 0, "طلب")} (حالتها: مرفوض، لم تُحذف)`); }
+  if (D.rqdel !== undefined) { if (!S.form?.id) return; if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.textContent = "اضغط مرة أخرى للتأكيد"; return; } const { error } = await dbHit(sb.from("requests").delete().eq("id", S.form.id)); if (error) return writeFail(error); S.reqs = S.reqs.filter(r => r.id !== S.form.id); closeDrawer(); render(); return toast("حُذف الطلب"); }
   if (D.rqadd !== undefined) { S.rqActs.push(tolAct({ comm:$("#rq-comm").value })); return rqActsRender(); }
   if (D.rqrm !== undefined) { S.rqActs.splice(+D.rqrm, 1); return rqActsRender(); }
   if (D.rqedit !== undefined) { const r = await rqSave(true); if (!r) return; const f = rqRead(); const a = { ...actClean(ntActs(r, S.rqActs)[+D.rqedit]), comm:f.comm, doc:f.doc || "", start:docBy[f.doc] ? "" : f.start, end:docBy[f.doc] ? "" : f.end }; S.rqBack = r.id; closeDrawer(); actForm(undefined, a); S.rqBack = null; return; }

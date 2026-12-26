@@ -45,13 +45,14 @@ function readAct(){ const v = readAct0(); if (v && isMulti(v.comm)) v.lang = $("
 function slot(t){ const m = /من\s*(\d{1,2}):(\d{2})\s*([صم])\s*إلى\s*(\d{1,2}):(\d{2})\s*([صم])/.exec(t || ""); if (m) { const f = (h, mi, ap) => ((+h % 12) + (ap === "م" ? 12 : 0)) * 60 + +mi; const a = f(m[1], m[2], m[3]), b = f(m[4], m[5], m[6]); if (b > a) return [a, b]; } return slot0(t); }
 /* نشاط جديد حُفظ (أُغلقت نافذته): تُمحى مسودته */
 async function saveActRow(){ const wasNew = !S.form?.id; await saveAct0(); if (wasNew && !S.form) LS.del("draft"); }
-async function saveAct(){ if (S.form?.type !== NADWA) { const was = S.form?.id ? S.acts.get(S.form.id) : null; await saveActRow(); if (!S.form && bkStill(was)) toast(BK_STILL); return; }
+async function saveAct(){ const F = S.form; if (!F || F.saving) return; F.saving = true; try { await saveAct1(F); } finally { F.saving = false; } }   /* ضغطتان لا تنشئان نشاطين */
+async function saveAct1(F){ if (S.form?.type !== NADWA) { const was = S.form?.id ? S.acts.get(S.form.id) : null; await saveActRow(); if (!S.form && bkStill(was)) toast(BK_STILL); return; }
   const v = readAct(), hall = hallOfMos(v.mosque);
   if (!v.comm) return toast("اختر الجالية");
   if (!hall) return toast("اختر القاعة");
   if (!v.start) return toast("اختر تاريخ الندوة");
   if (!v.tf || !v.tt || hm(v.tt) <= hm(v.tf)) return toast("حدّد وقت الندوة من وإلى");
-  await loadBks(); const old = S.form.id ? S.acts.get(S.form.id) || {} : {}, bid = old.bk || null;
+  await loadBks(); const old = S.form.id ? S.acts.get(S.form.id) || {} : {}, bid = S.form.bk || old.bk || null;   /* حجز ثبت في محاولة لم يكتمل نشاطها: يُستعمل نفسه ولا يُعدّ تعارضًا */
   if (bkClash(hall, v.start, v.tf, v.tt, bid).length) return toast(`${hallName(hall)} محجوزة في هذا الوقت`);
   const row = { hall, day:v.start, t_from:v.tf, t_to:v.tt, status:v.status === "ملغى" ? "ملغى" : "مؤكد", data:{ title:v.title || "ندوة", comm:v.comm, coord:"", phone:"", count:"", src:"act", lect:v.lect || "" } };
   try { let id = bid;
@@ -59,7 +60,7 @@ async function saveAct(){ if (S.form?.type !== NADWA) { const was = S.form?.id ?
     else { const { data, error } = await sb.from("bookings").insert(row).select().single(); if (error) throw error; id = data.id; S.bks.push(data); }
     S.form.bk = id;
   } catch (e) { return bkErr(e); }
-  return saveActRow(); }
+  await saveActRow(); if (S.form === F && !old.bk) toast("لم يُحفظ النشاط، وحجز القاعة ثبت. أعد الحفظ وسيُستعمل الحجز نفسه"); }
 /* رقم الحجز يُحفظ مع النشاط ليُحدَّث الحجز عند التعديل */
 const _tput205 = T.put;
 T.put = function(tbl, id, body){ if (tbl === "acts" && S.form?.kind === "act" && S.form.type === NADWA && S.form.bk) body = { ...body, bk:S.form.bk }; return _tput205.call(this, tbl, id, body); };

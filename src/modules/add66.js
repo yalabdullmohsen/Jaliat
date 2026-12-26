@@ -73,7 +73,7 @@ const autoLinkRun = (() => { let busy = false; const tried = new Set();
       try {
         for (const a of W.acts) { const { data:r } = await sb.from("acts").select("data").eq("id", a.id).maybeSingle(); if (!r || r.data?.comm) continue; await T.save("acts", a.id, r.data, { ...r.data, comm:a.comm }); done.push("نشاط " + a.id); }
         if (W.docs.length) { const by = new Map(W.docs.map(d => [d.no, d.comm])); await T.ref("docs", S.docs.map(d => !d.comm && by.has(d.no) ? { ...d, comm:by.get(d.no) } : d)); done.push("موافقات"); }
-        for (const { p, act } of W.permits) { const { error } = await sb.from("permits").update({ act_id:act }).eq("id", p.id); if (!error) { p.act_id = act; done.push("تصريح " + p.no); } }
+        for (const { p, act } of W.permits) { const { error } = await dbHit(sb.from("permits").update({ act_id:act }).eq("id", p.id)); if (!error) { p.act_id = act; done.push("تصريح " + p.no); } }
         for (const x of W.rolls) { const { data:r } = await sb.from("acts").select("data").eq("id", x.id).maybeSingle(); if (!r || r.data?.doc !== x.from) continue; const end = r.data.end && r.data.end <= docBy[x.from].end ? "" : r.data.end || "", start = r.data.start && r.data.start < docBy[x.to].start ? "" : r.data.start || "";
           await T.save("acts", x.id, r.data, { ...r.data, doc:x.to, doc_prev:x.from, start, end }); done.push("تجديد " + x.id); }
       } catch (e) { lerr = e; logErr("auto_link", e); } finally { jobDone("auto_link", done.length, lerr); } } finally { busy = false; }

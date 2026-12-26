@@ -59,7 +59,7 @@ async function addComment(){
 }
 async function delComment(id, btn){
   if (btn.dataset.sure !== "1") { btn.dataset.sure = "1"; btn.textContent = "تأكيد الحذف"; btn.classList.add("sure"); setTimeout(() => { if (btn.isConnected) { btn.dataset.sure = ""; btn.textContent = "×"; btn.classList.remove("sure"); } }, 3000); return; }
-  const { error } = await sb.from("comments").delete().eq("id", id); if (error) return writeFail(error);
+  const { error } = await dbHit(sb.from("comments").delete().eq("id", id)); if (error) return writeFail(error);
   S.cm = S.cm.filter(c => c.id !== +id); refreshCmts(); toast("حُذف التعليق");
 }
 /* attach to every record form */
@@ -117,7 +117,7 @@ async function mineSave(close){
 async function mineDelete(btn){
   if (btn.dataset.sure !== "1") { btn.dataset.sure = "1"; btn.textContent = "تأكيد الحذف"; return; }
   const id = S.form?.id; if (!id) return closeDrawer();
-  const { error } = await sb.from("my_notes").delete().eq("id", id); if (error) return writeFail(error);
+  const { error } = await dbHit(sb.from("my_notes").delete().eq("id", id)); if (error) return writeFail(error);
   S.mine = S.mine.filter(x => x.id !== id); closeDrawer(); toast("حُذفت الملاحظة"); if (S.view === "mine") render();
 }
 

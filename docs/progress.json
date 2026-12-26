@@ -43,7 +43,7 @@
   {"d": "المالية", "t": "دليل التسجيل محمي ولا تُصرف خطبة رُفض تسجيلها", "do": "file:docs/migrations/2026-12-26_v715e_review_fixes.sql", "test": "file:tools/sql-tests/safe_save/review.py", "live": "db:v715e_review_fixes", "seen": "seen:حساب موظف على الإنتاج مُنع من تعديل التسجيل وحذفه وبقيت له الملاحظة، والبصمات المالية مطابقة 26/12/2026"},
   {"d": "التصميم واللغة", "t": "نظام تصميم مركزي موحد بخط القاهرة", "do": "file:src/modules/components.css", "test": "file:tools/tests/ui-components.test.js", "live": "live:719"},
   {"d": "الوظائف", "t": "إصلاحات المراجعة الاستباقية في الواجهة", "do": "file:src/modules/add454.js#iafOther", "test": "file:tools/tests/v719-review.test.js", "live": "live:719"},
-  {"d": "التشغيل", "t": "تنبيهات الصحة لا تُغلق قبل الإشعار، ولا طلب مكرر بعد انقطاع", "do": "file:docs/migrations/2026-12-26_v719a_review_fixes.PENDING.sql", "test": "file:tools/tests/v719-review.test.js", "live": "db:v719a_review_fixes", "later": "ينتظر موافقة المالك"}
+  {"d": "التشغيل", "t": "تنبيهات الصحة لا تُغلق قبل الإشعار، ولا طلب مكرر بعد انقطاع", "do": "file:docs/migrations/2026-12-26_v719a_review_fixes.sql", "test": "file:tools/tests/v719-review.test.js", "live": "db:v719a_review_fixes", "seen": "seen:طُبّق 26/12/2026، ونص الدوال على الإنتاج مطابق لما اختُبر، والأعداد والبصمات المالية كما كانت"}
  ],
  "cancelled": [{"t": "التحقق بخطوتين للمدير ورئيس القسم", "why": "قرار المالك 26/12/2026: ما له داعي"}]
 }

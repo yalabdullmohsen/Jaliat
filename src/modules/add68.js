@@ -45,4 +45,4 @@ window.addEventListener("message", async e => { if (e.source !== window || e.ori
 setInterval(() => { try { wqTick(); } catch (e) { logErr("add68:42", e); } }, 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) wqTick().catch(e => logErr("add68:vis", e)); });
 document.addEventListener("click", async ev => { const t = ev.target.closest("button[data-woretry]"); if (!t) return; t.disabled = true;
-  const { error } = await sb.from("watheqa_outbox").update({ status:"pending", step:null, result:null }).eq("id", t.dataset.woretry); if (error) { t.disabled = false; return writeFail(error); } woLoad(); toast("أُعيد للانتظار"); });
+  const { error } = await dbHit(sb.from("watheqa_outbox").update({ status:"pending", step:null, result:null }).eq("id", t.dataset.woretry)); if (error) { t.disabled = false; return writeFail(error); } woLoad(); toast("أُعيد للانتظار"); });

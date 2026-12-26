@@ -1,6 +1,6 @@
 /* ================= v13: personal notifications (push), request receipt, tasks & achievements, bridge card ================= */
 Object.assign(TITLES, { tasks:"المهام والإنجاز" });
-S.ntf = []; S.tasks = []; S.prefs = { off:[] }; S.push = { on:false, sup:"serviceWorker" in navigator && "PushManager" in window };
+S.ntf = []; S.tasks = []; S.prefs = { off:[] }; S.prefsErr = true; S.push = { on:false, sup:"serviceWorker" in navigator && "PushManager" in window };
 const NK = [
   ["request_new", "طلب وارد جديد"], ["request_status", "تغيّر حالة طلب استلمته"], ["request_ack", "تذكير بتأكيد استلام الطلب"], ["request_waiting", "طلبات متأخرة بدون إجراء", true],
   ["task_new", "مهمة جديدة مسندة لي"], ["task_seen", "اطّلاع الموظف على المهمة", true], ["task_progress", "استلام المهمة وبدء تنفيذها", true], ["task_due", "تذكير بمواعيد المهام والمتأخر منها"], ["task_done", "إنجاز المهام التي أسندتها", true],
@@ -41,7 +41,7 @@ window.addEventListener("hashchange", () => { const h = location.hash.slice(1); 
 navigator.serviceWorker?.addEventListener("message", e => { if (e.data?.type === "open") openLink(e.data.link); });
 
 /* ---------- notifications data ---------- */
-async function loadPrefs(){ const { data, error } = await sb.from("notif_prefs").select("*").eq("user_id", S.me.id).maybeSingle(); if (error) return logErr("prefs", error);   /* قراءة فاشلة لا تُعدّ «بلا تفضيلات»، وإلا محاها أول حفظ */ S.prefs = data || { off:[] }; const c = no351Clean(S.prefs?.nav);
+async function loadPrefs(){ const { data, error } = await sb.from("notif_prefs").select("*").eq("user_id", S.me.id).maybeSingle(); S.prefsErr = !!error; if (error) return logErr("prefs", error);   /* قراءة فاشلة لا تُعدّ «بلا تفضيلات»، وإلا محاها أول حفظ */ S.prefs = data || { off:[] }; const c = no351Clean(S.prefs?.nav);
   if (JSON.stringify(c) !== JSON.stringify(NO351.cfg)) { no351Set(c); no351Apply(); } if (c) LS.set(no351Key(), c); else { try { localStorage.removeItem(no351Key()); } catch (_) { /* بلا تخزين محلي */ } } }
 let ntfCh = null;
 function liveNtf(){
@@ -88,7 +88,9 @@ function nSettings(){
     <span class="hint">«للعلم» لا يصل فوريًا أبدًا، ويظهر في ملخص يومي داخل الجرس.</span></div>`);
   document.querySelector("#drawer .drawer-b")?.insertAdjacentHTML("beforeend", `<span class="hint">المقروء والمنتهي يُؤرشف تلقائيًا بعد 7 أيام، و«للعلم» لا يُحسب في الشارة ويظهر في تصفية «للعلم».</span>`);
 }
-async function nSave(){
+/* التفضيلات لم تُقرأ بعد: لا يُعرض نموذج فارغ ولا يُحفظ فوق المحفوظ */
+const prefsReady = async () => { if (S.prefsErr) await loadPrefs(); if (S.prefsErr) toast("تعذّر قراءة تفضيلاتك، حاول مرة أخرى"); return !S.prefsErr; };
+async function nSave(){ if (S.prefsErr) return toast("تعذّر قراءة تفضيلاتك، أغلق النافذة وافتحها من جديد");
   const v = document.querySelector('input[name="npm"]:checked')?.value;
   if (v && v !== (S.prefs.push_mode || "all")) { const { error } = await sb.from("notif_prefs").upsert({ user_id:S.me.id, off:S.prefs.off || [], push_mode:v }, { onConflict:"user_id" });
     if (error) return /push_mode/.test(error.message || "") ? toast("إعداد الإشعار الفوري يعمل بعد تحديث قاعدة البيانات") : writeFail(error);
@@ -167,7 +169,7 @@ function achList(L, mgr, who){
 }
 function taskFormBase(id, preset){
   const t = id ? S.tasks.find(x => x.id === id) : null; if (id && !t) return toast("المهمة غير متاحة لك");
-  const mgr = t ? tkMgr("task_edit") || (tkMgr() && t.assigner === S.me.id) : tkMgr(), mine = t && t.assignee === S.me.id; S.form = { kind:"task", id:id || null, link:preset?.link || "" };
+  const mgr = t ? tkMgr("task_edit") || (tkMgr() && t.assigner === S.me.id) : tkMgr(), mine = t && t.assignee === S.me.id; S.form = { kind:"task", id:id || null, link:preset?.link || "", was:t ? { ...t } : null };
   if (!t && !mgr) return toast("إسناد المهام لرئيس القسم أو المراقبة");
   const people = tkPeople(t?.assignee);
   const ro = mgr ? "" : " disabled";
@@ -193,7 +195,11 @@ async function taskSave0(done){
   const ed = tkMgr("task_edit") || (tkMgr() && t.assigner === S.me.id);
   if (ed && !v("tk-title")) { $("#tk-title")?.focus(); return toast("اكتب المهمة"); }   /* v252: لا تُحفظ مهمة قائمة بعنوان فارغ */
   if (ed) Object.assign(up, { title:v("tk-title"), details:v("tk-det"), assignee:v("tk-who"), due:v("tk-due") || null, prio:v("tk-prio") || t.prio });
-  const { data, error } = await sb.from("tasks").update(up).eq("id", id).select(); if (error) return writeFail(error);
+  /* يُرسل ما غيّره هذا الموظف وحده، وما غيّره زميله في الحقل نفسه بعد فتح النافذة يُعرض ولا يُمحى */
+  const was = S.form.was || t; for (const k of Object.keys(up)) if (up[k] === (was[k] ?? (up[k] === null ? null : ""))) delete up[k]; if (!Object.keys(up).length) { closeDrawer(); return toast("لا تغيير يُحفظ"); }
+  const { data:now, error:e0 } = await sb.from("tasks").select("*").eq("id", id).maybeSingle(); if (e0) return writeFail(e0); if (!now) return writeFail({ code:"ENJ0" });
+  if (Object.keys(up).some(k => (now[k] ?? null) !== (was[k] ?? null) && now[k] !== up[k])) { Object.assign(t, now); closeDrawer(); render(); taskForm(id); return toast("عدّل زميلك هذه المهمة قبل حفظك، وهذه نسختها الحالية"); }
+  const { data, error } = await dbHit(sb.from("tasks").update(up).eq("id", id)); if (error) return writeFail(error);
   if (data?.[0]) Object.assign(t, data[0]); if (up.status === "منجزة") ntfRead(S.ntf.filter(n => !n.read_at && n.link === `#task:${id}`).map(n => n.id)); closeDrawer(); render(); navBadge(); toast(up.status === "منجزة" && t.assignee === S.me.id ? "أحسنت! أُضيفت لسجل إنجازك ✓" : up.status === "تم الاستلام" ? `تم، وصل إلى ${pname(t.assigner)} أنك استلمت المهمة` : up.status === "قيد التنفيذ" ? `تم، وصل إلى ${pname(t.assigner)} أنك بدأت التنفيذ` : "حُفظت المهمة");
 }
 function tkXlsx(){ if (!window.XLSX) return toast("مكتبة إكسل لم تُحمّل");
@@ -212,7 +218,7 @@ document.addEventListener("click", async ev => {
   const t = ev.target.closest("button,[data-task],[data-tkp]"); if (!t) return; const D = t.dataset;
   if (D.nlink !== undefined) { ntfRead([+D.nid]); $("#bell-pop")?.remove(); return openLink(D.nlink); }
   if (D.nall !== undefined) { ntfRead(S.ntf.filter(x => !x.read_at).map(x => x.id)); $("#bell-pop")?.remove(); return bellOpen(); }
-  if (D.nset !== undefined) return nSettings();
+  if (D.nset !== undefined) return prefsReady().then(ok => { if (ok) nSettings(); });
   if (D.nsave !== undefined) return nSave();
   if (D.pushon !== undefined) { const ok = await pushSync(true); toast(ok ? "فُعّلت الإشعارات على هذا الجهاز ✓" : Notification.permission === "denied" ? "المتصفح يمنع الإشعارات، اسمح بها من القفل بجانب الرابط" : "تعذّر التفعيل"); bellRefresh(); if (S.form?.kind === "nset") nSettings(); else { $("#bell-pop")?.remove(); } return; }
   if (D.ntest !== undefined) { const { error } = await sb.rpc("notify_me_test"); return toast(error ? "تعذّر الإرسال" : "أُرسل إشعار التجربة، يصلك خلال ثوانٍ"); }
@@ -228,7 +234,7 @@ document.addEventListener("click", async ev => {
   if (D.tkcf !== undefined) return cfBulk();
   if (D.cfgo !== undefined) return cfCreate();
   if (D.tkfrom) { const [kind, id] = D.tkfrom.split("|"); return taskFrom(kind, id); }
-  if (D.tkdel !== undefined) { if (D.sure !== "1") { D.sure = "1"; t.textContent = "اضغط مرة أخرى للتأكيد"; return; } const { error } = await sb.from("tasks").delete().eq("id", S.form.id); if (error) return writeFail(error); S.tasks = S.tasks.filter(x => x.id !== S.form.id); closeDrawer(); render(); return toast("حُذفت المهمة"); }
+  if (D.tkdel !== undefined) { if (D.sure !== "1") { D.sure = "1"; t.textContent = "اضغط مرة أخرى للتأكيد"; return; } const { error } = await dbHit(sb.from("tasks").delete().eq("id", S.form.id)); if (error) return writeFail(error); S.tasks = S.tasks.filter(x => x.id !== S.form.id); closeDrawer(); render(); return toast("حُذفت المهمة"); }
   if (D.tkxl !== undefined) return tkXlsx();
 });
 document.addEventListener("change", ev => { if (ev.target.id === "tk-m") { S.f.tkm = ev.target.value; render(); } });

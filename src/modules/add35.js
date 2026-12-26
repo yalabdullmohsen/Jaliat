@@ -36,5 +36,5 @@ async function woSyncLoad(){ try { const { data } = await sb.from("settings").se
 hookOn("vWatheqa:list", h => { const i = h.indexOf('<div class="toolbar">'); return i < 0 ? woPanel() + h : h.slice(0, i) + woPanel() + h.slice(i); }, "add35:vWatheqa");
 document.addEventListener("click", async ev => { const t = ev.target.closest("button"); if (!t) return;
   if (t.dataset.ltq !== undefined) return woQueue(t);
-  if (t.dataset.wocancel) { const { error } = await sb.from("watheqa_outbox").update({ status:"cancelled" }).eq("id", t.dataset.wocancel).eq("status", "pending"); if (error) return writeFail(error); woLoad(); toast("أُلغي الكتاب"); }
+  if (t.dataset.wocancel) { const { error } = await dbHit(sb.from("watheqa_outbox").update({ status:"cancelled" }).eq("id", t.dataset.wocancel).eq("status", "pending")); woLoad(); if (error?.code === "ENJ0") return toast("بدأ حفظ الكتاب في وثيقة قبل الإلغاء، راجع المسودة هناك"); if (error) return writeFail(error); toast("أُلغي الكتاب"); }
 });

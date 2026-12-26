@@ -70,7 +70,7 @@ hookOn("vKhatibs", h => { if (!KS.loaded || !KS.ok) return h; const by = {}; KS.
 async function ksResAdd(){ const comm = $("#ksr-c")?.value, name = $("#ksr-n")?.value.trim(), phone = $("#ksr-p")?.value.trim() || "";
   if (!comm || !name) return toast(!comm ? "اختر الجالية" : "اكتب اسم الخطيب");
   const { data, error } = await sb.from("khatib_reserve").insert({ comm, name, phone }).select().single(); if (error) return writeFail(error); KS.reserve.push(data); render(); toast("أُضيف إلى الاحتياط"); }
-async function ksResDel(id){ const { error } = await sb.from("khatib_reserve").delete().eq("id", id); if (error) return writeFail(error); KS.reserve = KS.reserve.filter(r => r.id !== id); render(); toast("حُذف من الاحتياط"); }
+async function ksResDel(id){ const { error } = await dbHit(sb.from("khatib_reserve").delete().eq("id", id)); if (error) return writeFail(error); KS.reserve = KS.reserve.filter(r => r.id !== id); render(); toast("حُذف من الاحتياط"); }
 
 /* تنبيه عاجل: جمعة قادمة (خلال 7 أيام) فيها مسجد بلا خطيب بعد اعتذار */
 hookOn("priorities", P0 => { const P = P0; if (!S.canWrite) return P; const next = fsFris()[0]; if (!next || diffDays(TODAY, next) > 7) return P;
