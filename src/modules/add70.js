@@ -99,20 +99,11 @@ function srecMonth70(){ const m=srMonthState70();void srMonthIndex70(); if(m.cho
 
   const keep = S.srecs; S.srecs = L; try { return head + warning + srecTour() + vSermRec0(); } finally { S.srecs = keep; } }
 
-/* ---- كشف المساجد: عمود المنسق، من الأنشطة المسجّلة في كل مسجد (والمتوفر فقط، والباقي يُترك فارغًا) ---- */
-function mosCoordCol70(h){
-  const comms = {}; S.E.forEach(e => { if (e.mosque && e.comm) (comms[e.mosque] = comms[e.mosque] || new Set()).add(e.comm); });
-  const who = c => { const L = S.coords.filter(k => k.comm === c && k.status !== "سابق" && k.name), M = L.filter(k => k.role === "منسق"); return (M.length ? M : L).map(k => k.name); };
-  const cell = id => [...(comms[id] || [])].map(c => { const n = who(c); return n.length ? `${n.map(esc).join("، ")} <span class="s">(${esc(c)})</span>` : ""; }).filter(Boolean).join("<br>");
-  h = h.replace("<th>الأنشطة</th>", "<th>الأنشطة</th><th>المنسق</th>");
-  S.mosques.forEach(m => { const re = new RegExp(`(<tr data-open="mos:${String(esc(m.id)).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}">[\\s\\S]*?)</tr>`); h = h.replace(re, `$1<td>${cell(m.id)}</td></tr>`); });
-  return h; }
-
-/* ---- كشف المساجد: فلتر «نوع المسجد» (دروس فقط / خطب فقط / الاثنان) + عمود مكافآت الخطب لمساجد الخطباء فقط ---- */
+/* ---- ربط مساجد الخطباء بكشف المساجد (صفحة المساجد نفسها في add198) ---- */
 const mkM = m => nkey(String(m).replace(/^مسجد\s+/, ""));
 /* ربط مساجد الخطباء (وهي نفسها مساجد مكافآت الخطب) بكشف المساجد: تطابق تام، ثم تطابق جزئي إن كان وحيدًا */
-let _mk = null;
-function mosLink(){ if (_mk && _mk.n === S.khatibs.size && _mk.m === S.mosques.length) return _mk.v; const byKey = new Map(), ids = new Map(), lost = []; S.mosques.forEach(m => { const k = mkM(m.name); if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(m); });
+/* بلا ذاكرة: تصحيح اسم مسجد أو خطيب يظهر فورًا ولو وصل من موظف آخر، والحساب مرة واحدة في كل رسم */
+function mosLink(){ const byKey = new Map(), ids = new Map(), lost = []; S.mosques.forEach(m => { const k = mkM(m.name); if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(m); });
   /* أسماء متكررة (مثل «الصحابة» في أبو حليفة والشرق): يُفضَّل المسجد الذي تطابق منطقته أو محافظته */
   const pick = (L, k) => !L ? null : L.length === 1 ? L[0] : L.find(m => k.area && (m.area || "").includes(k.area)) || L.find(m => k.area && k.area.includes(m.area || "\u0000")) || L.find(m => k.gov && m.gov === k.gov) || null;
   /* JL-MOS-BLK: رقم القطعة في اسم مسجد الخطيب («مزيد هلال العتيبي ق7» أو «(ق7)») يُفصل عن الاسم ويُرجَّح به المسجد الذي منطقته أو اسمه فيه القطعة نفسها */
@@ -121,16 +112,4 @@ function mosLink(){ if (_mk && _mk.n === S.khatibs.size && _mk.m === S.mosques.l
   for (const [id, k] of S.khatibs) { const raw = String(k.mosque || ""), b = blkOf((raw.match(blkRe) || [""])[0]), key = mkM(b ? raw.replace(blkRe, "") : raw); let m = pickB(byKey.get(key), k, b);
     if (!m && key.length >= 3) { const c = S.mosques.filter(x => { const a = mkM(x.name); return a.length >= 3 && (a.includes(key) || key.includes(a)); }); if (c.length === 1) m = c[0]; }
     if (m) { if (!ids.has(m.id)) ids.set(m.id, []); ids.get(m.id).push(String(id)); } else lost.push(k.mosque || String(id)); }
-  _mk = { n:S.khatibs.size, m:S.mosques.length, v:{ ids, lost } }; return _mk.v; }
-function mosKinds(){ const L = mosLink(), les = new Set(); S.E.forEach(e => { if (e.mosque && !/خطبة/.test(String(e.type || ""))) les.add(e.mosque); });
-  return m => { const k = L.ids.get(m.id), l = les.has(m.id); return { ids:k || [], kind:k && l ? "both" : k ? "kh" : l ? "les" : "" }; }; }
-function mosKind(){ const keep = S.mosques, f = S.f.mkind || "", kd0 = mosKinds(), info = new Map(keep.map(m => [m.id, kd0(m)]));
-  S.mosques = f ? keep.filter(m => info.get(m.id).kind === f) : keep; let h; try { h = mosCoordCol70(mosTable()); } finally { S.mosques = keep; }
-  const sel = `<select class="f" data-fk="mkind">${[["", "كل المساجد"], ["les", "مساجد الدروس فقط"], ["kh", "مساجد الخطباء فقط"], ["both", "مساجد الدروس والخطباء"]].map(([k, l]) => `<option value="${k}"${k === f ? " selected" : ""}>${l}</option>`).join("")}</select>`;
-  h = h.replace('<span class="count">', sel + '<span class="count">');
-  const [y, mo] = srMonth(), F = new Set(fridays(y, mo));
-  const rew = ids => { let n = 0; for (const [, r] of SR.rows) if (ids.includes(String(r.kh_id)) && F.has(r.fri) && r.who !== "none") n++; return n ? `${arCount(n, "خطبة")}${SR.amtHidden ? "" : ` · ${kd(n * SR_KWD)} د.ك`}` : "—"; };
-  h = h.replace("<th>الأنشطة</th>", "<th>الأنشطة</th><th>مكافآت الخطب</th>");
-  S.mosques.filter(m => !f || info.get(m.id).kind === f).forEach(m => { const re = new RegExp(`(<tr data-open="mos:${String(esc(m.id)).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}">[\\s\\S]*?)</tr>`), i = info.get(m.id); h = h.replace(re, `$1<td>${i.ids.length ? rew(i.ids) : ""}</td></tr>`); });
-  const lost = mosLink().lost; if (lost.length) h = h.replace('<div class="toolbar">', `<div class="check warn"><b>مساجد في كشف الخطباء غير مربوطة بقائمة المساجد: ${lost.length}</b><span>${lost.slice(0, 12).map(esc).join("، ")}${lost.length > 12 ? "…" : ""}. الاسم مختلف عن المسجّل في القائمة.</span></div><div class="toolbar">`);
-  return h; }
+  return { ids, lost }; }

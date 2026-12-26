@@ -1,22 +1,27 @@
 /* ================= v198 (JL-MOSQUES-UI): صفحة المساجد أوضح وأبسط (طلب يوسف 01/12/2026)
    1) الكشف بطاقات بدل جدول عريض يخرج عن الشاشة: الاسم بارز، والمنطقة والمحافظة تحته، والمنسق، وعدد الأنشطة ومكافآت الخطب جانبًا.
-      البطاقات تُبنى من الجدول الذي تنتجه الأغلفة السابقة نفسها (الترقيم والمنسق ومكافآت الخطب والفلاتر)، فلا تضيع معلومة ولا يتكرر منطق.
+      v734: الصفحة كلها (اللسانان والفلاتر والبطاقات) من vMosques وحدها، بمرور واحد على الأنشطة.
    2) نافذة المسجد: ملخص في رأسها، وحقول مجمّعة (الاسم، ثم المنطقة والمحافظة جنبًا إلى جنب)، والروابط قبل التعليقات.
       سبب تعذّر التمرير فيها (مصلَح في add198.css): جسم النافذة شبكة بارتفاع محدد، ولوحات الروابط overflow:hidden
       فحدّها الأدنى صفر، فكانت الشبكة تضغطها إلى 11px بدل أن يطول المحتوى، فلا يبقى ما يُمرَّر. ================= */
-function mosCards198(h){ const t = document.createElement("template"); t.innerHTML = h;
-  const wrap = t.content.querySelector(".table-wrap"), tb = wrap?.querySelector("table"); if (!tb) return h;
-  const heads = [...tb.querySelectorAll("thead th")].map(th => th.textContent.trim());
-  const cards = [...tb.querySelectorAll("tbody tr[data-open]")].map(tr => { const td = [...tr.children], cell = n => td[heads.indexOf(n)] || null, txt = n => (cell(n)?.textContent || "").trim();
-    const no = txt("م"), name = txt("المسجد"), loc = [txt("المنطقة"), txt("المحافظة")].filter(s => s && s !== "—").join(" · "), acts = +txt("الأنشطة") || 0;
-    const coord = (cell("المنسق")?.innerHTML || "").trim(), rew = txt("مكافآت الخطب");
-    return `<button type="button" class="mq-card" data-open="${esc(tr.dataset.open)}" aria-label="${esc([name, loc, acts + " " + (acts === 1 ? "نشاط" : "أنشطة")].filter(Boolean).join("، "))}">${no ? `<span class="mq-no num">${esc(no)}</span>` : ""}
-      <span class="mq-body"><span class="mq-name">${esc(name)}</span><span class="mq-loc">${esc(loc || "بلا منطقة")}</span>${coord ? `<span class="mq-coord"><svg><use href="#i-users"/></svg><span>${coord}</span></span>` : ""}</span>
-      <span class="mq-side"><span class="mq-acts${acts ? "" : " none"}"><b class="num">${acts}</b><small>${acts === 1 ? "نشاط" : "أنشطة"}</small></span>${rew && rew !== "—" ? `<span class="mq-rew">${esc(rew)}</span>` : ""}</span></button>`; });
-  /* سفاري يرفض outerHTML لعنصر أبوه template، فكانت صفحة المساجد لا تفتح على الآيفون */
-  const out = document.createElement("template"); out.innerHTML = cards.length ? `<div class="mq-grid">${cards.join("")}</div>` : `<div class="empty">لا توجد مساجد مطابقة</div>`;
-  wrap.closest(".panel").replaceWith(out.content); return t.innerHTML; }
-function vMosques(){ return mosCards198(mosTabs()); }
+function vMosques(){ const f = S.f, fri = jlFri(), t = f.mk181 === "les" ? "les" : "kh", q = nkey(f.mq || ""), ty = f.mtype || "", link = mosLink(), cnt = {}, byT = {}, comms = {}, lessons = new Set();
+  for (const e of S.E) { if (!e.mosque) continue; const m = e.mosque, type = String(e.type || ""); cnt[m] = (cnt[m] || 0) + 1; (byT[m] ||= []).push(type + " " + String(e.title || "")); if (e.comm) (comms[m] ||= new Set()).add(e.comm); if (!/خطبة/.test(type)) lessons.add(m); }
+  const inTab = { kh:m => !fri || link.ids.has(m.id), les:m => lessons.has(m.id) }, n = k => S.mosques.filter(inTab[k]).length, num = m => +(String(m.id).match(/\d+/) || [0])[0];
+  const rows = S.mosques.filter(m => inTab[t](m) && (!f.mgov || m.gov === f.mgov) && (!q || qhas(m.name + m.area, q)) && (!ty || (ty === "خطبة" ? link.ids.has(m.id) : (byT[m.id] || []).some(x => x.includes(ty))))).sort((a, b) => num(a) - num(b));
+  /* المنسق: من جاليات الأنشطة المسجّلة في المسجد. ومكافآت الخطب: خطب الشهر المعروض لخطباء المسجد */
+  const who = {}, coords = c => who[c] ??= (L => (M => (M.length ? M : L).map(k => esc(k.name)).join("، "))(L.filter(k => k.role === "منسق")))(S.coords.filter(k => k.comm === c && k.status !== "سابق" && k.name));
+  const [y, mo] = srMonth(), F = new Set(fridays(y, mo)), done = {}; for (const [, r] of SR.rows) if (F.has(r.fri) && r.who !== "none") done[r.kh_id] = (done[r.kh_id] || 0) + 1;
+  const mosq = (m, i) => { const acts = cnt[m.id] || 0, loc = [m.area, m.gov].map(x => String(x || "").trim()).filter(x => x && x !== "—").join(" · "), name = `مسجد ${String(m.name || "").trim()}`, unit = arNoun(acts, "نشاط");
+    const co = [...(comms[m.id] || [])].map(c => coords(c) ? `${coords(c)} <span class="s">(${esc(c)})</span>` : "").filter(Boolean).join("<br>"), rew = (link.ids.get(m.id) || []).reduce((a, id) => a + (done[id] || 0), 0);
+    return `<button type="button" class="mq-card" data-open="mos:${esc(m.id)}" aria-label="${esc([name, loc, `${acts} ${unit}`].filter(Boolean).join("، "))}"><span class="mq-no num">${i + 1}</span>
+      <span class="mq-body"><span class="mq-name">${esc(name)}</span><span class="mq-loc">${esc(loc || "بلا منطقة")}</span>${co ? `<span class="mq-coord"><svg><use href="#i-users"/></svg><span>${co}</span></span>` : ""}</span>
+      <span class="mq-side"><span class="mq-acts${acts ? "" : " none"}"><b class="num">${acts}</b><small>${unit}</small></span>${rew ? `<span class="mq-rew">${arCount(rew, "خطبة")}${SR.amtHidden ? "" : ` · ${esc(kd(rew * SR_KWD))} د.ك`}</span>` : ""}</span></button>`; };
+  const tab = (k, l) => `<button type="button" role="tab" aria-selected="${k === t}" class="${k === t ? "on" : ""}" data-mk181="${k}">${l} <span class="num">${n(k)}</span></button>`, lost = fri && t === "kh" ? link.lost : [];
+  return `<div class="vg-bar mk181" role="tablist" aria-label="المساجد">${tab("kh", fri ? "مساجد الجاليات (خطب الجمعة)" : "كل المساجد")}${tab("les", "مساجد الدروس والدورات")}</div>
+  ${lost.length ? `<div class="check warn"><b>مساجد في كشف الخطباء غير مربوطة بقائمة المساجد: ${lost.length}</b><span>${lost.slice(0, 12).map(esc).join("، ")}${lost.length > 12 ? "…" : ""}. الاسم مختلف عن المسجّل في القائمة.</span></div>` : ""}<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input id="mq" class="f" placeholder="ابحث باسم المسجد أو المنطقة…" value="${esc(f.mq || "")}" data-fk="mq"></div>
+    <select class="f" data-fk="mgov">${opts(GOVS, f.mgov, "كل المحافظات")}</select>
+    <select class="f" data-fk="mtype">${MQ_TYPES.map(([v, l]) => `<option value="${v}"${v === ty ? " selected" : ""}>${l}</option>`).join("")}</select>${S.canWrite ? `<button class="btn btn-primary" data-new="mos"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة مسجد</button>` : ""}<span class="count">${arCount(rows.length, "مسجد")}</span></div>
+  ${rows.length ? `<div class="mq-grid">${rows.map(mosq).join("")}</div>` : `<div class="empty">لا توجد مساجد مطابقة</div>`}`; }
 
 hookOn("listForm:done", (kind, key) => { if (kind !== "mos" || S.form?.kind !== "list") return;
   const b = $("#drawer .drawer-b"); if (!b) return; const f = id => b.querySelector(`#${id}`)?.closest(".fld");

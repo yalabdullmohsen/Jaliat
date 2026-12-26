@@ -9,16 +9,13 @@
  },
  "files": {
   "src/modules/add.js": {
-   "actsTable(list)": 1,
+   "apBadge(e, ap)": 1,
+   "avExecChip(e)": 1,
    "goAttrs(x)": 1,
    "html": 1,
    "l": 1,
+   "nc": 1,
    "onlineHTML() || `<span class=\"s\">—</span>`": 1,
-   "opts(GOVS, f.gov, \"كل المحافظات\")": 1,
-   "opts(TYPES, f.type, \"كل الأنواع\")": 1,
-   "opts(WEEK.map(d => [String(d), DAYS[d]]), f.day, \"كل الأيام\")": 1,
-   "opts([[\"run\", \"الجارية\"], [\"ينتهي قريباً\", \"تنتهي قريبًا\"], [\"قادم\", \"القادمة\"], [\"منتهٍ\", \"المنتهية\"], [\"cf\", \"فيها تعارض\"], [\"miss\", \"بياناتها ناقصة\"]], f.st, \"كل الحالات\")": 1,
-   "opts(commNames, f.comm, \"كل الجاليات\")": 1,
    "part(cmHomePanel)": 1,
    "s": 3,
    "showComm ? thS(\"comm\", \"الجالية\") : \"\"": 1,
@@ -48,7 +45,6 @@
    "r": 2
   },
   "src/modules/add11.js": {
-   "avExecChip(e)": 1,
    "cv": 1,
    "dis()": 1,
    "fld(\"rq-comm\", \"الجالية\", sel(\"rq-comm\", commNames, d.comm))": 1,
@@ -62,7 +58,6 @@
    "fld(\"rq-s\", \"من\", `<input class=\"f\" type=\"date\" id=\"rq-s\" value=\"${esc(d.start || \"\")}\">`)": 1,
    "fld(\"rq-st\", \"الحالة\", sel(\"rq-st\", RQ_ST, r.status))": 1,
    "fld(\"rq-subj\", \"الموضوع\", `<input class=\"f\" id=\"rq-subj\" value=\"${esc(d.subj || \"\")}\">`)": 1,
-   "inner.replace(/^(<td class=\"num\">[^<]*)<\\/td>/, `$1<span class=\"av-b av-bn\">${esc(e.st === \"مكتمل\" ? \"مكتمل\" : \"منتهٍ\")}</span></td>`)": 1,
    "jlFri() ? tbl([\"الأنشطة الجارية\", \"أنشطة جديدة\", \"موافقات جديدة\", \"طلبات واردة\", \"خطب الجمعة المسجلة\"], [[act.length, nw.length, docs.length, reqs.length, serm.filter(r => r.who !== \"none\").length]]) : tbl([\"الأنشطة الجارية\", \"أنشطة جديدة\", \"موافقات جديدة\", \"طلبات واردة\"], [[act.length, nw.length, docs.length, reqs.length]])": 1,
    "lastRun(e)": 1,
    "ph || \"—\"": 1,
@@ -249,10 +244,6 @@
    "l": 1,
    "permitWhenF(d)": 1
   },
-  "src/modules/add181.js": {
-   "c": 1,
-   "l": 1
-  },
   "src/modules/add183.js": {
    "m[1]": 1
   },
@@ -280,6 +271,7 @@
   },
   "src/modules/add191.js": {
    "FX_K[(sel && r.k.includes(sel)) ? sel : r.k[0]].f": 1,
+   "S.canWrite && r.kind === \"act\" && r.k.includes(\"comm\") ? fxCommSel(String(r.key)) : \"\"": 1,
    "btn(r)": 1,
    "fxAudit()": 1,
    "nSplit": 1,
@@ -336,15 +328,20 @@
   },
   "src/modules/add198.js": {
    "acts": 1,
-   "cards.join(\"\")": 1,
-   "coord": 1
+   "co": 1,
+   "coords(c)": 1,
+   "l": 2,
+   "n(k)": 1,
+   "opts(GOVS, f.mgov, \"كل المحافظات\")": 1,
+   "tab(\"kh\", fri ? \"مساجد الجاليات (خطب الجمعة)\" : \"كل المساجد\")": 1,
+   "tab(\"les\", \"مساجد الدروس والدورات\")": 1,
+   "unit": 1
   },
   "src/modules/add199.js": {
    "c": 1
   },
   "src/modules/add2.js": {
-   "fmtTime(c.created_at).split(\" \")[0]": 1,
-   "inner.replace(/<\\/td>$/, `<span class=\"cm-n\" title=\"تعليقات\">${icon(\"i-chat\", 13)}${n}</span></td>`)": 1
+   "fmtTime(c.created_at).split(\" \")[0]": 1
   },
   "src/modules/add20.js": {
    "arStatus(st)": 1,
@@ -447,6 +444,7 @@
   "src/modules/add218.js": {
    "(RD_P[r.prio] || [0, \"\"])[1]": 2,
    "(RD_P[top.prio] || [0, \"\"])[1]": 1,
+   "ak ? akTags(ak, \"radar\") : \"\"": 1,
    "body || `<div class=\"panel rd-empty\">لا حالات ${RD.fp || RD.fk ? \"بهذه التصفية\" : RD2.st === \"active\" ? \"تحتاج تدخلًا\" : RD2.st === \"snoozed\" ? \"مؤجلة\" : \"مغلقة يدويًا\"} ✓</div>`": 1,
    "body": 1,
    "btns": 1,
@@ -477,6 +475,9 @@
    "tone": 1
   },
   "src/modules/add219.js": {
+   "actsTable(list)": 1,
+   "apBar()": 1,
+   "avBar(filterAp(S.E, { ...f, st:\"\" }), cur, \"st\")": 1,
    "avExecChip(e)": 1,
    "b(\"\", \"الكل\")": 1,
    "b(\"active\", \"الحالية والقادمة\")": 1,
@@ -485,11 +486,15 @@
    "b(\"off\", \"الملغاة والمؤجلة\", \"mu\")": 1,
    "b(\"past\", \"المنتهية\", \"mu\")": 1,
    "cls ? \" \" + cls : \"\"": 1,
+   "f.axf ? axChip(`فلتر المساعد: من ${fmt(f.axf)} إلى ${fmt(f.axt)}`, \"act\") : \"\"": 1,
    "key": 1,
    "n(k)": 1,
-   "opts(AV_OPTS, cur, \"كل الحالات\")": 1,
-   "t": 2,
-   "x && inner.includes(chip) ? inner.replace(chip, chip + x) : inner": 1
+   "opts(AV_ALL, cur, \"كل الحالات\")": 1,
+   "opts(GOVS, f.gov, \"كل المحافظات\")": 1,
+   "opts(TYPES, f.type, \"كل الأنواع\")": 1,
+   "opts(WEEK.map(d => [String(d), DAYS[d]]), f.day, \"كل الأيام\")": 1,
+   "opts(commNames, f.comm, \"كل الجاليات\")": 1,
+   "t": 2
   },
   "src/modules/add220.js": {
    "attn": 1,
@@ -559,6 +564,7 @@
    "path": 1,
    "r.natt || 0": 1,
    "rd": 1,
+   "seg": 1,
    "t": 1,
    "tag": 2,
    "tags": 1,
@@ -589,11 +595,9 @@
   },
   "src/modules/add230.js": {
    "akMutedNote(WSK.muted, \"الرئيسية\")": 1,
-   "cl": 1,
    "crit == null ? \"\" : kp(crit, \"حالة حرجة في الرادار\", \"radar\", crit ? \"bad\" : \"\")": 1,
    "go": 1,
    "homeStats()": 1,
-   "inner.replace(/(<b>[\\s\\S]*?<\\/b>)/, `$1${akTags(x._ak, \"home\")}`)": 1,
    "kp((S.permits || []).filter(p => !p.revoked && (!p.until || p.until >= TODAY)).length, \"تصريح ساري\", \"permits\")": 1,
    "kp(late.length, \"مهمة متأخرة\", \"tasks\", late.length ? \"bad\" : \"\")": 1,
    "kp(open.length, \"مهمة مفتوحة\", \"tasks\")": 1,
@@ -606,14 +610,17 @@
    "urgent": 1,
    "wsCol(\"تحتاج تدخلي\", \"hand\", A, \"لا معاملات معلّقة عليك\", S.canWrite ? \"inbox\" : \"tasks\")": 1,
    "wsCol(\"مهامي\", \"list\", T, \"لا مهام متأخرة أو قريبة\", \"tasks\")": 1,
-   "wsCol(\"مواعيد قريبة\", \"cal\", D, \"لا مواعيد خلال الأسبوع\", \"cal\")": 1
+   "wsCol(\"مواعيد قريبة\", \"cal\", D, \"لا مواعيد خلال الأسبوع\", \"cal\")": 1,
+   "x._ak ? akTags(x._ak, \"home\") : \"\"": 1
   },
   "src/modules/add231.js": {
    "OB.list.indexOf(r)": 1,
+   "akMutedNote(OB.muted, \"الالتزامات\")": 1,
    "c": 1,
    "cols": 1,
    "ibCls(r.due, TODAY) || \"t1\"": 1,
-   "l": 2
+   "l": 2,
+   "r._ak ? akTags(r._ak, \"oblig\") : \"\"": 1
   },
   "src/modules/add232.js": {
    "L.length - lim": 1,
@@ -691,7 +698,6 @@
    "btn": 1,
    "c": 1,
    "info": 1,
-   "k.replace(/[.*+?^${}()|[\\]\\\\]/g, \"\\\\$&\")": 1,
    "li": 1,
    "pcDue(c)": 1,
    "st.nDone": 1
@@ -701,7 +707,6 @@
    "pl": 1
   },
   "src/modules/add244.js": {
-   "inner.replace(/(<span class=\"ob-kind\">[\\s\\S]*?<\\/span>)/, `$1${akTags(x._ak, \"oblig\")}`)": 1,
    "r.cls": 1,
    "s": 1
   },
@@ -737,6 +742,8 @@
   },
   "src/modules/add254.js": {
    "CPM.pane === \"status\" ? cpmStatusHTML() : cpmChatHTML()": 1,
+   "agtPathsHTML()": 1,
+   "agtRouteHTML()": 1,
    "cpmStatusChip()": 1,
    "cpmTabs()": 1,
    "l": 1,
@@ -750,7 +757,8 @@
    "tools": 1
   },
   "src/modules/add255.js": {
-   "S.admin ? `<section class=\"cpm-gm agk\"><b>حزمة معرفة الوكيل (OneDrive)</b> <span>تولّد ملفات غير حساسة (الدليل، المهل الاسترشادية، خطوات الإجراءات، الحالات، مركز المعرفة غير المصنف، المصطلحات) وترفعها إلى مجلد «${AGT_DIR}» في OneDrive حسابك بإذن الرفع القائم.${CPM.dataOn ? \" يُضاف ملخص تشغيلي بأعداد مجمّعة فقط لأن إرسال البيانات مفعّل.\" : \" بلا أي بيانات تشغيلية (إرسال البيانات غير مفعّل).\"}</span> ${pk ? `<span class=\"agt-by\">آخر تحديث: ${esc(fmtTime(pk.at))} · عدد الملفات: ${esc(String(pk.n))}${pk.acct ? ` · <span dir=\"ltr\">${esc(pk.acct)}</span>` : \"\"}</span>` : `<span class=\"agt-by\">لم تُرفع بعد من هذا المتصفح.</span>`} ${AGT.err ? `<span class=\"cpm-note\">${esc(AGT.err)}</span>` : \"\"} <div class=\"agt-row\"><button type=\"button\" class=\"btn btn-primary\" data-agkrun ${AGT.busy ? \"disabled\" : \"\"}>${AGT.busy ? \"جارٍ الرفع…\" : \"تحديث حزمة معرفة الوكيل\"}</button>${pk?.url ? `<button type=\"button\" class=\"btn btn-ghost\" data-agkurl>نسخ رابط المجلد</button>` : \"\"}<button type=\"button\" class=\"btn btn-ghost\" data-agkdl>تنزيل الحزمة</button></div></section>` : \"\"": 1
+   "S.admin ? `<section class=\"cpm-gm agk\"><b>حزمة معرفة الوكيل (OneDrive)</b> <span>تولّد ملفات غير حساسة (الدليل، المهل الاسترشادية، خطوات الإجراءات، الحالات، مركز المعرفة غير المصنف، المصطلحات) وترفعها إلى مجلد «${AGT_DIR}» في OneDrive حسابك بإذن الرفع القائم.${CPM.dataOn ? \" يُضاف ملخص تشغيلي بأعداد مجمّعة فقط لأن إرسال البيانات مفعّل.\" : \" بلا أي بيانات تشغيلية (إرسال البيانات غير مفعّل).\"}</span> ${pk ? `<span class=\"agt-by\">آخر تحديث: ${esc(fmtTime(pk.at))} · عدد الملفات: ${esc(String(pk.n))}${pk.acct ? ` · <span dir=\"ltr\">${esc(pk.acct)}</span>` : \"\"}</span>` : `<span class=\"agt-by\">لم تُرفع بعد من هذا المتصفح.</span>`} ${AGT.err ? `<span class=\"cpm-note\">${esc(AGT.err)}</span>` : \"\"} <div class=\"agt-row\"><button type=\"button\" class=\"btn btn-primary\" data-agkrun ${AGT.busy ? \"disabled\" : \"\"}>${AGT.busy ? \"جارٍ الرفع…\" : \"تحديث حزمة معرفة الوكيل\"}</button>${pk?.url ? `<button type=\"button\" class=\"btn btn-ghost\" data-agkurl>نسخ رابط المجلد</button>` : \"\"}<button type=\"button\" class=\"btn btn-ghost\" data-agkdl>تنزيل الحزمة</button></div></section>${agkVerHTML()}` : \"\"": 1,
+   "agkVerHTML()": 1
   },
   "src/modules/add27.js": {
    "alts": 1,
@@ -1156,9 +1164,6 @@
    "t": 1
   },
   "src/modules/add66.js": {
-   "cnt[m.id] || \"\"": 1,
-   "l": 1,
-   "opts(GOVS, f.mgov, \"كل المحافظات\")": 1,
    "row(\"اعتماد المحاضر\", a.lectOk)": 1,
    "row(\"الأيام\", (a.days || []).join(\"، \"))": 1,
    "row(\"الجالية\", d.comm)": 1,
@@ -1194,20 +1199,12 @@
    "frGroup(F)": 1,
    "m.slice(0, 4)": 1
   },
-  "src/modules/add70.js": {
-   "String(esc(m.id)).replace(/[.*+?^${}()|[\\]\\\\]/g, \"\\\\$&\")": 2,
-   "cell(m.id)": 1,
-   "i.ids.length ? rew(i.ids) : \"\"": 1,
-   "l": 1
-  },
   "src/modules/add73.js": {
-   "apBadge(e, c)": 1,
    "cls": 1,
    "coPhones(cm)": 1,
    "fld(\"ce-g\", \"المجموعة\", `<select class=\"f\" id=\"ce-g\">${groups.map(g => `<option${g === c.group ? \" selected\" : \"\"}>${esc(g)}</option>`).join(\"\")}<option value=\"__new\">مجموعة جديدة…</option></select>`)": 1,
    "fld(\"ce-gn\", \"اسم المجموعة الجديدة\", `<input class=\"f\" id=\"ce-gn\">`)": 1,
    "fld(\"ce-l\", \"اللغة\", `<input class=\"f\" id=\"ce-l\" value=\"${esc(c.lang || \"\")}\">`)": 1,
-   "inner.replace(/<td>(?:(?!<td>)[\\s\\S])*<\\/td>\\s*$/, t => `<td class=\"ap-c\"><div class=\"ap-w\">${apBadge(e, c)}</div></td>` + t)": 1,
    "t": 1
   },
   "src/modules/add76.js": {

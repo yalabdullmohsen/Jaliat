@@ -35,7 +35,7 @@ test("derive: issues يُحسب مرة واحدة لكل نشاط، وبعد ت�
 
 test("actsTable: القوائم القصيرة كما هي، والطويلة تُرسم منها الصفوف التي قد يُظهرها «عرض المزيد» (add171) فقط وبالترتيب نفسه", () => {
   const seen = [], more = new Map(); const c = sandbox({ clash(){}, derive(){}, issues(){ return []; }, afterRender(){}, C170_STEP:30, c170More:more,
-    sortList:L => [...L].sort((a, b) => a.n - b.n), actsTable219:L => { seen.push(L.length); return `<table>${L.map(e => e.n).join(",")}</table>`; } });
+    sortList:L => [...L].sort((a, b) => a.n - b.n), actsTableHTML:L => { seen.push(L.length); return `<table>${L.map(e => e.n).join(",")}</table>`; } });
   const short = Array.from({ length:400 }, (_, i) => ({ n:i })); assert.equal(c.actsTable(short), `<table>${short.map(e => e.n).join(",")}</table>`);
   const long = Array.from({ length:1200 }, (_, i) => ({ n:1199 - i }));
   const h = c.actsTable(long); assert.equal(seen.at(-1), 530, "30 ظاهرة + 500 احتياطًا"); assert.ok(h.startsWith("<table>0,1,2,"));

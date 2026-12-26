@@ -28,7 +28,8 @@ function staffPermit(act, until){ const e = S.byId?.get(act), end = e && docBy[e
 const noRenewTx = r => /جدّد/.test((r.action || "") + (r.root || "")) ? { ...r, action:"أصدر تصريحًا جديدًا", root:/جدّد/.test(r.root || "") ? "" : r.root } : r;
 async function rd2Board(force){ if (RD2.board && !force) return; const { data, error } = await rpcList("booking_board", null, "id"); RD2.board = error ? [] : (data || []); }
 
-function rd2CardBase(r){
+/* البطاقة: زر واحد «انتقل للمعالجة»، وفوقه سطر الخطوة والمسؤول (procState، add238)، ووسم المصادر الأخرى */
+function rd2Card(r){
   const o = rdOwner(r), f = RD2.form, fk = f && f.key === r.skey ? f.type : "", grp = r.st !== "open";
   const tags = [r.st === "open" ? `<span class="rd2-tag">${rd2Age(r.age_days)}</span>` : "",
     r.escalated ? `<span class="rd2-tag up" title="تجاوزت مهلة نوعها">صُعّدت من ${esc(r.base_prio)}</span>` : "",
@@ -36,8 +37,10 @@ function rd2CardBase(r){
     r.st === "snoozed" ? `<span class="rd2-tag snz">مؤجلة حتى ${esc(rd2Day(r.snooze_until))}</span>` : "",
     r.st === "closed" ? `<span class="rd2-tag snz">مغلقة يدويًا</span>` : ""].join("");
   const stLine = grp && r.st_reason ? `<div class="rd2-stl">${r.st === "snoozed" ? "سبب التأجيل" : "سبب الإغلاق"}: ${esc(r.st_reason)}${rd2Who(r.st_by) ? ` · ${esc(rd2Who(r.st_by))}` : ""}${r.st_at ? ` · ${esc(rd2Day(r.st_at))}` : ""}</div>` : "";
-  const isBk = r.kind === "booking_stale";
-  const btns = [`<button type="button" class="btn ${S.canWrite ? "btn-primary" : ""}" ${isBk ? "data-rd2bk" : `data-rdgo="${esc(rdKey(r))}"`}>${isBk ? (RD2.bkOpen ? "إخفاء المراجعة" : "مراجعة الحجوزات") : S.canWrite ? "معالجة" : "عرض"}</button>`,
+  const isBk = r.kind === "booking_stale", ak = alertKey(r, "radar"), I = isBk ? {} : pcRdInfo(r);
+  /* المسؤول يظهر باسمه في التفاصيل إن وُجد، فالسطر يضيف دور الخطوة فقط */
+  const step = I.cur ? `<div class="pc-rd"><span>الخطوة: <b>${esc(I.cur.name)}</b>${I.cur.late ? ` · <b class="pc-late">${esc(slaLate(I.cur.sla || { kind: I.cur.op ? "" : "رسمية" }, I.cur.lateDays))}</b>` : ""}</span><span>${I.name ? "الدور" : "المسؤول"}: <b>${esc(I.cur.role)}</b></span></div>` : "";
+  const btns = [`<button type="button" class="btn ${S.canWrite ? "btn-primary" : ""}" ${isBk ? "data-rd2bk" : `data-pcrd="${esc(rdKey(r))}"`}>${isBk ? (RD2.bkOpen ? "إخفاء المراجعة" : "مراجعة الحجوزات") : "انتقل للمعالجة"}</button>`,
     S.canWrite && (S.admin || !SLA_FIN_KINDS.includes(r.kind)) && r.st === "open" && r.prio !== "حرج" && r.skey ? `<button type="button" class="btn btn-ghost" data-rd2f="snz" data-k="${esc(r.skey)}">تأجيل</button>` : "",
     S.admin && r.st === "open" && r.prio !== "حرج" && r.skey ? `<button type="button" class="btn btn-ghost" data-rd2f="cls" data-k="${esc(r.skey)}">إغلاق</button>` : "",
     S.canWrite && grp && r.skey ? `<button type="button" class="btn btn-ghost" data-rd2reopen="${esc(r.skey)}">${r.st === "snoozed" ? "إلغاء التأجيل" : "إعادة فتح"}</button>` : ""].join("");
@@ -45,12 +48,12 @@ function rd2CardBase(r){
       ${fk === "snz" ? `<label>المدة<select class="f" id="rd2-days">${[[1, "يوم"], [3, "3 أيام"], [7, "أسبوع"], [14, "أسبوعان"], [30, "شهر"]].map(([v, l]) => `<option value="${v}"${v === 3 ? " selected" : ""}>${l}</option>`).join("")}</select></label>` : ""}
       <label class="rd2-grow">${fk === "snz" ? "سبب التأجيل" : "سبب الإغلاق"} (إلزامي)<input class="f" id="rd2-why" maxlength="300" placeholder="${fk === "snz" ? "مثال: بانتظار رد الجهة المختصة" : "مثال: عولجت خارج النظام بكتاب رسمي"}"></label>
       <button type="button" class="btn btn-primary" data-rd2ok="${fk}" data-k="${esc(r.skey)}">${fk === "snz" ? "تأجيل" : "إغلاق"}</button><button type="button" class="btn btn-ghost" data-rd2x>إلغاء</button></div>` : "";
-  return `<article class="rd-card ${(RD_P[r.prio] || [0, ""])[1]}${grp ? " rd2-off" : ""}${isBk && RD2.bkOpen ? " rd2-wide" : ""}">
-    <div class="rd-top">${rdChip(r)}<span class="rd-kind">${esc(RD_K[r.kind] || r.kind)}</span>${r.due ? `<span class="rd-due num">${esc(rdDue(r.due))}</span>` : ""}</div>
+  return `<article class="rd-card ${(RD_P[r.prio] || [0, ""])[1]}${grp ? " rd2-off" : ""}${isBk && RD2.bkOpen ? " rd2-wide" : ""}"${ak ? ` data-ak="${esc(ak)}"` : ""}>
+    <div class="rd-top">${rdChip(r)}<span class="rd-kind">${esc(RD_K[r.kind] || r.kind)}</span>${ak ? akTags(ak, "radar") : ""}${r.due ? `<span class="rd-due num">${esc(rdDue(r.due))}</span>` : ""}</div>
     <h4>${esc(r.title)}</h4>${tags ? `<div class="rd2-tags">${tags}</div>` : ""}
     <dl class="rd-dl"><dt>السبب</dt><dd>${rdTx(r.reason)}</dd><dt>الدليل</dt><dd>${rdTx(r.evidence)}</dd>${r.impact ? `<dt>الأثر</dt><dd>${esc(r.impact)}</dd>` : ""}${o ? `<dt>المسؤول</dt><dd>${esc(o)}</dd>` : ""}${r.why ? `<dt>سبب الترجيح</dt><dd class="rd2-why">${esc(r.why)}</dd>` : ""}</dl>
     ${stLine}${isBk && RD2.bkOpen ? rd2BkPanel() : ""}
-    <div class="rd-act"><span>${esc(r.action || "")}</span>${btns}</div>${form}</article>`; }
+    ${step}<div class="rd-act"><span>${esc(r.action || "")}</span>${btns}</div>${form}</article>`; }
 
 /* لوحة مراجعة الحجوزات داخل التنبيه المجمّع: تصنيف كل الحجوزات، وقائمة ما انتهى موعده دون بت مع قرار إغلاق لكل حجز */
 function rd2BkPanel(){

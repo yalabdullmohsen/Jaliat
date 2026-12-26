@@ -229,11 +229,11 @@ function obOpen(r){ if (!r) return; const ref = String(r.ref || "");
   go(r.view || "home"); }
 const obOwner = r => r.owner && typeof whoName === "function" && whoName(r.owner) !== "—" ? `${whoName(r.owner)} (${r.owner_label || ""})` : (r.owner_label || "");
 TITLES.oblig = "الالتزامات والاستحقاقات";
-function vObligBase(){ obEnsure();
+function vOblig(){ if (OB.loaded) akObFilter(); obEnsure();
   if (!OB.loaded) return `<div class="loading">جارٍ حساب الالتزامات…</div>`;
   const L = OB.list.filter(r => !OB.fk || r.kind === OB.fk), kinds = [...new Set(OB.list.map(r => r.kind))];
-  const card = (r, i) => `<article class="ob-card">
-      <div class="ob-top"><span class="ob-kind">${esc(OB_K[r.kind] || r.kind)}</span><span class="chip ${ibCls(r.due, TODAY) || "t1"} num">${esc(ibDue(r.due, TODAY))}</span></div>
+  const card = (r, i) => `<article class="ob-card"${r._ak ? ` data-ak="${esc(r._ak)}"` : ""}>
+      <div class="ob-top"><span class="ob-kind">${esc(OB_K[r.kind] || r.kind)}</span>${r._ak ? akTags(r._ak, "oblig") : ""}<span class="chip ${ibCls(r.due, TODAY) || "t1"} num">${esc(ibDue(r.due, TODAY))}</span></div>
       <h4>${esc(r.title)}</h4>
       <dl class="rd-dl"><dt>السبب</dt><dd>${esc(arFix(r.reason))}</dd><dt>الدليل</dt><dd>${/^\d{4}-\d{2}$/.test(r.ref || "") ? `الشهر ${esc(+r.ref.slice(5) + "/" + r.ref.slice(0, 4))}` : `<bdi class="num">${esc(r.ref || "")}</bdi>${r.ref_date ? ` · ${esc(fmt(r.ref_date))}` : ""}`}</dd><dt>الاستحقاق</dt><dd>${esc(fmt(r.due))}</dd><dt>المسؤول</dt><dd>${esc(obOwner(r))}</dd></dl>
       <div class="rd-act"><span>${esc(r.action || "")}</span><button type="button" class="btn ${S.canWrite ? "btn-primary" : ""}" data-obo="${OB.list.indexOf(r)}">${S.canWrite ? "معالجة" : "عرض"}</button></div></article>`;
@@ -243,7 +243,7 @@ function vObligBase(){ obEnsure();
       <select class="f" id="obk" aria-label="نوع الالتزام" style="max-width:240px"><option value="">كل الأنواع (${OB.list.length})</option>${kinds.map(k => `<option value="${esc(k)}"${OB.fk === k ? " selected" : ""}>${esc(OB_K[k] || k)} (${OB.list.filter(r => r.kind === k).length})</option>`).join("")}</select>
       <button type="button" class="btn btn-ghost" data-obref>تحديث</button><button type="button" class="btn btn-ghost" data-go="myinbox">${ei("inbox")}صندوق عملي</button></div>
     ${OB.err ? `<div class="check warn">${esc(OB.err)}</div>` : ""}
-    <div class="ob-grid">${cols}</div>
+    ${akMutedNote(OB.muted, "الالتزامات")}<div class="ob-grid">${cols}</div>
     ` + slaNoteOblig(); }
 
 /* ---------- القائمة: زرّان بعدّاد بعد «الرئيسية» ---------- */

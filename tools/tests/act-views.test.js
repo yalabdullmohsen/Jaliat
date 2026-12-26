@@ -97,5 +97,5 @@ test("v223b: شارة البوابة من الحالة المشتقة، والع
   assert.ok(!PORTAL.includes('_t("{0} نشاط مسجّل لدى القسم",L.length)'));
   for (const k of ["نشاط واحد مسجّل لدى القسم", "نشاطان مسجّلان لدى القسم", "{0} أنشطة مسجّلة لدى القسم", "{0} نشاطًا مسجّلًا لدى القسم", "لا أنشطة مسجّلة لدى القسم"]) assert.ok(PORTAL.includes(`_t("${k}"`), k);
   assert.ok(!/\.ap-c\{[^}]*display:flex/.test(rd("src/modules/add66.css")), "td لا تكون flex");
-  assert.match(rd("src/modules/add73.js"), /<td class="ap-c"><div class="ap-w">/);
+  assert.match(rd("src/modules/add.js"), /<td class="ap-c"><div class="ap-w">/);
 });

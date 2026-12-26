@@ -55,23 +55,26 @@ function avBar(base, cur, key){
   const b = (k, t, cls) => `<button type="button" class="av-f${cls ? " " + cls : ""}${cur === k ? " on" : ""}" data-avst="${key}:${k}" aria-pressed="${cur === k}">${t} <b class="num">${n(k)}</b></button>`;
   return `<div class="av-bar" role="group" aria-label="حالة الأنشطة">${b("active", "الحالية والقادمة")}${b("now", "الحالية", "ok")}${b("next", "القادمة", "gold")}${b("past", "المنتهية", "mu")}${b("off", "الملغاة والمؤجلة", "mu")}${b("", "الكل")}</div>`;
 }
+const AV_ALL = [...AV_OPTS, ["cf", "فيها تعارض"], ["miss", "بياناتها ناقصة"], ["ap_need", "تمت الموافقة · متبقي تصريح"], ["ap_no", "لم تتم الموافقة"], ["ap_issued", "صدر / أُرسل التصريح"]];
 function vActs(){
-  const cur = S.f.st !== undefined ? S.f.st : "active", h = vActs0();
-  const base = filterAp(S.E, { ...S.f, st:"" });
-  const sel = `<select class="f" data-fk="st">${opts(AV_OPTS, cur, "كل الحالات")}`;
-  const out = avBar(base, cur, "st") + h.replace(/<select class="f" data-fk="st">[\s\S]*?(?=<option value="cf")/, sel);
-  return S.f.axf ? axChip(`فلتر المساعد: من ${fmt(S.f.axf)} إلى ${fmt(S.f.axt)}`, "act") + out : out; /* add234 دُمج هنا */
+  const f = S.f, cur = f.st !== undefined ? f.st : "active", list = filterActs(S.E, f);
+  const any = ["q", "type", "comm", "gov", "day", "st"].some(k => k === "st" ? f.st !== undefined && f.st !== "active" : f[k]);
+  return `${f.axf ? axChip(`فلتر المساعد: من ${fmt(f.axf)} إلى ${fmt(f.axt)}`, "act") : ""}${avBar(filterAp(S.E, { ...f, st:"" }), cur, "st")}${apBar()}<div class="toolbar">
+    <div class="search"><svg><use href="#i-search"/></svg><input id="q" class="f" placeholder="ابحث: مسجد، محاضر، جالية، رقم وثيقة…  ( / )" value="${esc(f.q || "")}" data-fk="q"></div>
+    <select class="f" data-fk="type">${opts(TYPES, f.type, "كل الأنواع")}</select>
+    <select class="f" data-fk="comm">${opts(commNames, f.comm, "كل الجاليات")}</select>
+    <select class="f" data-fk="gov">${opts(GOVS, f.gov, "كل المحافظات")}</select>
+    <select class="f" data-fk="day">${opts(WEEK.map(d => [String(d), DAYS[d]]), f.day, "كل الأيام")}</select>
+    <select class="f" data-fk="st">${opts(AV_ALL, cur, "كل الحالات")}</select>
+    ${any ? `<button class="btn btn-ghost" data-go="acts" data-f="${esc(JSON.stringify(F0({})))}">مسح الفلاتر</button>` : ""}
+    <button class="btn btn-ghost" data-xf>${icon("i-down")}تصدير النتائج</button>
+    <span class="count">${list.length} من ${S.E.length}</span>
+  </div>
+  <div class="panel">${actsTable(list)}</div>`;
 }
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-avst]"); if (!b) return; ev.preventDefault();
   const i = b.dataset.avst.indexOf(":"), k = b.dataset.avst.slice(0, i), v = b.dataset.avst.slice(i + 1); S.f[k] = v; render(); });
 
-/* ---------- الجدول: شارة التنفيذ وصف باهت للمنتهية والملغاة ---------- */
-function actsTable219(list, showComm){
-  const h = actsTable73(list, showComm);
-  return h.replace(/<tr data-open="act:([^"]+)">([\s\S]*?)<\/tr>/g, (m, id, inner) => { const e = S.byId?.get(id); if (!e || e.grp === "now" || e.grp === "next") return m;
-    const chip = stChip(e.st), x = avExecChip(e);
-    return `<tr data-open="act:${id}" data-avg="${esc(e.grp)}">${x && inner.includes(chip) ? inner.replace(chip, chip + x) : inner}</tr>`; });
-}
 /* التصدير: المجموعة وتأكيد التنفيذ بجانب الحالة */
 
 /* ---------- التقويم: المنتهية في أيامها الأصلية بتمييز واضح ---------- */
