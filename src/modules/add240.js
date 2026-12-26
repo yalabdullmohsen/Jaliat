@@ -140,6 +140,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
     if (emptyT.has(t)) return;
     emptyT.set(t, setTimeout(() => { emptyT.delete(t); if (!t.isConnected) return; let b = t.tBodies[0];
       if (b && [...b.rows].length) return;
+      if ([t, t.closest(".table-wrap")].some(x => x?.nextElementSibling?.matches(".empty"))) return; /* للصفحة رسالتها: لا تتكرر */
       if (!b) b = t.createTBody();
       const r = document.createElement("tr"); r.className = "tx-empty";
       r.innerHTML = `<td colspan="${Math.max(1, info.get(t)?.heads.length || 1)}"><div class="tx-state">لا توجد بيانات للعرض</div></td>`;
