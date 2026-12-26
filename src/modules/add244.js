@@ -93,10 +93,6 @@ const akMutedNote = (n, what) => n ? `<p class="ak-muted">${ei("hourglass")}${ar
 
 /* ---------- الالتزامات: القائمة الخام OB.all، والظاهر OB.list بلا تكرار ولا مكتوم (الفهرس والعدّاد يقرآن الظاهر نفسه) ---------- */
 function akObFilter(){ if (!OB.all) OB.all = (OB.list || []).slice(); const c = akCtx(), r = akDedupe(OB.all, x => (x._ak = akKey(x, "oblig", c)), akMuted); OB.list = r.list; OB.muted = r.hidden; }
-function vOblig(){ if (OB.loaded) akObFilter(); const h = vObligBase.apply(this, arguments);
-  return h.replace(/<article class="ob-card">([\s\S]*?)<\/article>/g, (m, inner) => { const i = (inner.match(/data-obo="(\d+)"/) || [])[1], x = i != null ? OB.list[+i] : null;
-      if (!x || !x._ak) return m; return `<article class="ob-card" data-ak="${esc(x._ak)}">${inner.replace(/(<span class="ob-kind">[\s\S]*?<\/span>)/, `$1${akTags(x._ak, "oblig")}`)}</article>`; })
-    .replace(`<div class="ob-grid">`, akMutedNote(OB.muted, "الالتزامات") + `<div class="ob-grid">`); }
 
 /* ---------- الرئيسية: «ماذا عليّ اليوم» أولًا بلا تكرار، والإحاطة لا تعيد ما ظهر فوقها ---------- */
 const WSK = { seen:new Set(), muted:0 };

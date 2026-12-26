@@ -55,13 +55,9 @@ function agkVerHTML(){ const m = AGK.man, d = AGK.diff;
   const ch = !d ? (AGK.busy ? "جارٍ الفحص…" : "") : !d.dirty ? "كل الملفات مطابقة للإجراءات والمهل الحالية." :
     `تحتاج تحديثًا: ${[...d.changed, ...d.added].join("، ") || "—"}${d.removed.length ? "؛ لم تعد موجودة: " + d.removed.join("، ") : ""}. اضغط «تحديث حزمة معرفة الوكيل»، ثم أرفق أي ملف جديد بالمشروع في Copilot.`;
   return `<div class="agk-ver"><b>إصدار المعرفة</b><span>${esc(st)}</span>${ch ? `<span class="${d && d.dirty ? "agk-dirty" : "agk-ok"}">${esc(ch)}</span>` : ""}<button type="button" class="btn btn-ghost" data-agkchk>${AGK.busy ? "جارٍ الفحص…" : "افحص التغييرات"}</button></div>`; }
-function agtPathsHTML(){ let h = agtPathsHTMLBase();
-  h = h.replace("بعد إنشاء الوكيل: Share ثم Copy chat link، والصقه هنا. صيغته الرسمية m365.cloud.microsoft/chat/?titleId=…",
-    "الصق رابط الوكيل (m365.cloud.microsoft/chat/?titleId=…) أو رابط مشروع «مساعد إنجاز» في Copilot (copilot.cloud.microsoft/home/projects#/projects/…).");
-  if (agpIsProj()) h = h.replace(/مضبوط(?: \(تحقق من الرابط\))?/, "مضبوط: مشروع «مساعد إنجاز» في Copilot Chat");
+function agkWatch(){
   if (!AGK.man && !AGK.loaded) agkManLoad().then(() => cpmPaint()).catch(e => logErr("agk:manload", e));
-  if (S.admin && !AGK.busy && Date.now() - AGK.diffAt > 3e5) { AGK.diffAt = Date.now(); setTimeout(agkCheck, 0); }
-  return S.admin ? h + agkVerHTML() : h; }
+  if (S.admin && !AGK.busy && Date.now() - AGK.diffAt > 3e5) { AGK.diffAt = Date.now(); setTimeout(agkCheck, 0); } }
 document.addEventListener("click", ev => { if (ev.target.closest?.("[data-agkchk]")) { ev.preventDefault(); agkCheck(); } }, true);
 
 /* 2) أسئلة مقترحة لكل شاشة، وإجراءات تخصصية */

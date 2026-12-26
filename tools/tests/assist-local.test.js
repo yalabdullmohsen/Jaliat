@@ -24,7 +24,7 @@ test("لا أي إرسال خارجي ولا كتابة في القاعدة من
   assert.match(js, /مسودة — تحتاج مراجعة/);
   assert.match(js, /المصدر:/);
   /* غلاف vActs دُمج في add219 (D-02): يُتحقق منه هناك */
-  assert.match(fs.readFileSync(path.join(ROOT, "src/modules/add219.js"), "utf8"), /S\.f\.axf \? axChip\(/, "فلتر المساعد في vActs");
+  assert.match(fs.readFileSync(path.join(ROOT, "src/modules/add219.js"), "utf8"), /\$\{f\.axf \? axChip\(/, "فلتر المساعد في vActs");
   assert.match(fs.readFileSync(path.join(ROOT, "src/modules/add219.js"), "utf8"), /axInRange\(e, f\.axf, f\.axt\)/, "مدى المساعد في filterActs"); assert.match(js, /hookOn\("afterRender:(chain|pre)", function\(v\)\{[\s\S]*?"add234:ar1(:pre)?"\)/, "afterRender عبر سجل hooks (ARC-02)");
   assert.match(css, /@media \(max-width:900px\)/);
 });

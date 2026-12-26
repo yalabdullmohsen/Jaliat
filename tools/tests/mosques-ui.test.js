@@ -15,13 +15,13 @@ test("انحدار التمرير: جسم النافذة شبكة صفوفها m
   assert.match(rd("src/base/index.html"), /\.drawer\{position:fixed;top:0;bottom:0;/, "النافذة بين أعلى الشاشة وأسفلها (لا 100vh) فيبقى زر الحفظ ظاهرًا في Safari");
 });
 
-test("الكشف بطاقات: add198 آخر مراحل vMosques، ومضمّن في البناء والنسخة المنشورة", () => {
+test("الكشف بطاقات: صفحة المساجد قالب واحد في add198، ومضمّن في البناء والنسخة المنشورة", () => {
   const b = rd("src/build.py");
   assert.match(b, /JS_ORDER[\s\S]*\badd197 add198\b/);
   assert.match(b, /CSS_ORDER = """[^"]*\badd198\b/);
   const js = rd("src/modules/add198.js");
-  assert.match(js, /function vMosques\(\)\{ return mosCards198\(mosTabs\(\)\); \}/);
-  for (const col of ["م", "المسجد", "المنطقة", "المحافظة", "الأنشطة", "المنسق", "مكافآت الخطب"]) assert.ok(js.includes(`"${col}"`), "البطاقة تقرأ عمود " + col);
+  assert.match(js, /function vMosques\(\)\{/); assert.doesNotMatch(js, /S\.mosques = /, "لا تُستبدل القائمة أثناء الرسم: كان تحذير «غير مربوطة» يكذب في تبويب الدروس");
+  for (const c of ["mq-no", "mq-name", "mq-loc", "mq-acts", "mq-coord", "mq-rew"]) assert.ok(js.includes(c), "البطاقة تعرض " + c);
   const app = (rd("app.js") + rd("app-more.js"));
-  assert.ok(app.includes("mosCards198") && app.includes("mq-card") && app.includes("بيانات المسجد"));
+  assert.ok(app.includes("mq-card") && app.includes("بيانات المسجد"));
 });

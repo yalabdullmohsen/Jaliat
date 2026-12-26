@@ -178,16 +178,6 @@ function pcRdInfo(r){ const m = procFromRadar(r), st = m ? procState(m.kind, m.e
   return { st, cur: st && st.cur, name: o, owner: o || (st && st.cur ? st.cur.role : "") }; }
 function pcRdGo(r){ const m = procFromRadar(r), st = m ? procState(m.kind, m.ent) : null;
   if (st && st.cur && st.cur.open) return pcGo(st.cur.open); return rdOpen(r); }
-/* البطاقة: زر واحد «انتقل للمعالجة» بدل «معالجة/عرض»، وسطر الخطوة والمسؤول فوق الإجراء */
-function rd2Card(r){ let h = rd2CardBase(r); if (r.kind !== "booking_stale") {
-  const k = esc(rdKey(r)), I = pcRdInfo(r);
-  /* البطاقة تعرض اسم المسؤول في تفاصيلها إن وُجد، فالسطر يضيف دور الخطوة فقط بلا تكرار */
-  const line = I.cur ? `<div class="pc-rd"><span>الخطوة: <b>${esc(I.cur.name)}</b>${I.cur.late ? ` · <b class="pc-late">${esc(slaLate(I.cur.sla || { kind: I.cur.op ? "" : "رسمية" }, I.cur.lateDays))}</b>` : ""}</span><span>${I.name ? "الدور" : "المسؤول"}: <b>${esc(I.cur.role)}</b></span></div>` : "";
-  h = h.replace(new RegExp(`data-rdgo="${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}">(?:معالجة|عرض)</button>`), `data-pcrd="${k}">انتقل للمعالجة</button>`)
-    .replace(/<div class="rd-act">/, line + `<div class="rd-act">`); }
-  const ak = alertKey(r, "radar"); if (!ak) return h;
-  return h.replace(/(<span class="rd-kind">[\s\S]*?<\/span>)/, `$1${akTags(ak, "radar")}`).replace(/^<article class="rd-card([^"]*)"/, `<article class="rd-card$1" data-ak="${esc(ak)}"`); };
-
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-pcgo],[data-pcrd]"); if (!t) return; ev.preventDefault(); ev.stopPropagation();
   if (t.dataset.pcgo !== undefined) return pcGo(t.dataset.pcgo);
   const r = pcRdFind(t.dataset.pcrd); if (r) pcRdGo(r); });

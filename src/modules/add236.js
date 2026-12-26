@@ -20,10 +20,10 @@ const c170Lim236 = () => { let m = typeof C170_STEP === "number" ? C170_STEP : 3
   if (typeof c170More === "object" && c170More) for (const [k, v] of c170More) if (String(k).startsWith(S.view + "#view tbody")) m = Math.max(m, +v || 0);
   return m; };
 function actsTable(list, showComm){
-  if (!Array.isArray(list) || list.length <= ACTS_LONG) return actsTable219.apply(this, arguments);
+  if (!Array.isArray(list) || list.length <= ACTS_LONG) return actsTableHTML(list, showComm);
   const all = typeof sortList === "function" ? sortList(list) : list, n = Math.min(all.length, Math.max(ACTS_FIRST, c170Lim236() + ACTS_AHEAD));
   actsCap236 = { view:S.view, n, total:all.length };
-  return actsTable219.call(this, n < all.length ? all.slice(0, n) : all, showComm);
+  return actsTableHTML(n < all.length ? all.slice(0, n) : all, showComm);
 }
 const actsCapped236 = () => actsCap236 && actsCap236.view === S.view && actsCap236.n < actsCap236.total;
 function actsMoreFix236(){ if (!actsCapped236()) return;

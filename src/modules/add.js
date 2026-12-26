@@ -112,32 +112,17 @@ function sortList(list){
   return [...list].sort((a, b) => { const x = f(a), y = f(b); if (emp(x) !== emp(y)) return emp(x) ? 1 : -1; const r = typeof x === "number" ? x - y : String(x).localeCompare(String(y), "ar"); return s.asc ? r : -r; });
 }
 const thS = (k, l) => `<th data-sort="${k}" class="${S.sort.k === k ? "on" + (S.sort.asc ? " asc" : "") : ""}">${l}</th>`;
-function actsTableBase(list, showComm = true){
+/* الصف كله هنا: الموافقة والتصريح (add73) وتأكيد التنفيذ (add219) وعدد التعليقات */
+function actsTableHTML(list, showComm = true){
   if (!list.length) return `<div class="empty">لا توجد أنشطة مطابقة</div>`;
-  list = sortList(list);
-  return `<div class="table-wrap"><table class="cardify"><thead><tr>${thS("n", "#")}${thS("type", "النوع")}${showComm ? thS("comm", "الجالية") : ""}${thS("mos", "المسجد")}${thS("day", "اليوم والوقت")}${thS("lect", "المحاضر")}${thS("start", "الفترة")}${thS("st", "الحالة / آخر تعديل")}<th></th></tr></thead><tbody>
-  ${list.map(e => { const mt = S.meta.get("acts:" + e.id); return `<tr data-open="act:${esc(e.id)}"><td class="n">${e.n}</td><td>${typeChip(e.type)}</td>${showComm ? `<td class="wide">${esc(e.comm || "—")}</td>` : ""}
+  list = sortList(list); const ap = apprCtx();
+  return `<div class="table-wrap"><table class="cardify"><thead><tr>${thS("n", "#")}${thS("type", "النوع")}${showComm ? thS("comm", "الجالية") : ""}${thS("mos", "المسجد")}${thS("day", "اليوم والوقت")}${thS("lect", "المحاضر")}${thS("start", "الفترة")}${thS("st", "الحالة / آخر تعديل")}<th>الموافقة والتصريح</th><th></th></tr></thead><tbody>
+  ${list.map(e => { const mt = S.meta.get("acts:" + e.id), nc = cmCount("acts", e.id); return `<tr data-open="act:${esc(e.id)}"${["past", "off"].includes(e.grp) ? ` data-avg="${e.grp}"` : ""}><td class="n">${e.n}</td><td>${typeChip(e.type)}</td>${showComm ? `<td class="wide">${esc(e.comm || "—")}</td>` : ""}
     <td class="wide">${esc(e.mosName || "—")}<span class="s">${esc([e.area, e.gov].filter(Boolean).join(" · "))}</span></td>
     <td class="wide">${esc(daysText(e))} · ${esc(e.time || "—")}</td><td class="wide">${esc(e.lect || "—")}</td>
-    <td class="num hide-m" style="white-space:nowrap;font-size:13px">${fmt(e.start)}<span class="s">${fmt(e.end)}</span></td><td>${stChip(e.st)}${mt?.by ? `<span class="s">${esc(whoName(mt.by))}</span>` : ""}</td>
-    <td>${hasBad(e) ? `<span class="flag" title="${esc(e.issues.filter(i => i.lv === "bad").map(i => i.t).join(" | "))}">!</span>` : ""}</td></tr>`; }).join("")}
+    <td class="num hide-m" style="white-space:nowrap;font-size:13px">${fmt(e.start)}<span class="s">${fmt(e.end)}</span></td><td>${stChip(e.st)}${avExecChip(e)}${mt?.by ? `<span class="s">${esc(whoName(mt.by))}</span>` : ""}</td>
+    <td class="ap-c"><div class="ap-w">${apBadge(e, ap)}</div></td><td>${hasBad(e) ? `<span class="flag" title="${esc(e.issues.filter(i => i.lv === "bad").map(i => i.t).join(" | "))}">!</span>` : ""}${nc ? `<span class="cm-n" title="تعليقات">${icon("i-chat", 13)}${nc}</span>` : ""}</td></tr>`; }).join("")}
   </tbody></table></div>`;
-}
-function vActsBase(){
-  const f = S.f; const list = filterActs(S.E, f);
-  const any = ["q", "type", "comm", "gov", "day", "st"].some(k => k === "st" ? f.st !== undefined && f.st !== "active" : f[k]);
-  return `<div class="toolbar">
-    <div class="search"><svg><use href="#i-search"/></svg><input id="q" class="f" placeholder="ابحث: مسجد، محاضر، جالية، رقم وثيقة…  ( / )" value="${esc(f.q || "")}" data-fk="q"></div>
-    <select class="f" data-fk="type">${opts(TYPES, f.type, "كل الأنواع")}</select>
-    <select class="f" data-fk="comm">${opts(commNames, f.comm, "كل الجاليات")}</select>
-    <select class="f" data-fk="gov">${opts(GOVS, f.gov, "كل المحافظات")}</select>
-    <select class="f" data-fk="day">${opts(WEEK.map(d => [String(d), DAYS[d]]), f.day, "كل الأيام")}</select>
-    <select class="f" data-fk="st">${opts([["run", "الجارية"], ["ينتهي قريباً", "تنتهي قريبًا"], ["قادم", "القادمة"], ["منتهٍ", "المنتهية"], ["cf", "فيها تعارض"], ["miss", "بياناتها ناقصة"]], f.st, "كل الحالات")}</select>
-    ${any ? `<button class="btn btn-ghost" data-go="acts" data-f="${esc(JSON.stringify(F0({})))}">مسح الفلاتر</button>` : ""}
-    <button class="btn btn-ghost" data-xf>${icon("i-down")}تصدير النتائج</button>
-    <span class="count">${list.length} من ${S.E.length}</span>
-  </div>
-  <div class="panel">${actsTable(list)}</div>`;
 }
 function actsSheetRows(list){ const R = list.map(e => ({ "م":e.n, "رقم الوثيقة":e.doc, "النوع":e.type, "الجالية":e.comm, "المحافظة":e.gov, "المسجد":e.mosName, "المنطقة":e.area, "اليوم":daysText(e), "الوقت":e.time, "المحاضر":e.lect, "العنوان":e.title, "من":fmt(e.start), "إلى":fmt(e.end), "الحالة":e.st, "التنبيه":e.issues.map(i => i.t).join(" | "), "ملاحظات":e.notes }));
   return R.map((r, i) => { const e = list[i]; if (!e) return r; const o = {};

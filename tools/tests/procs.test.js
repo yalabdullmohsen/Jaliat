@@ -109,7 +109,7 @@ test("اعتماد المكافآت: الخطب مسجلة وطلبات تصحي
 
 test("الوحدة: أغلفة على دوال الفتح والرادار، procState مكشوف، بلا <style> ولا كتابة ولا مراسلة", () => {
   for (const [n, f] of [["actFormPc", "actFormAll"], ["reqFormPc", "reqDrawer"], ["permitPc", "permitSheet"], ["bkFormPc", "bkFormAll"]]) assert.match(js, new RegExp(`const ${n} = pcWrap\\(${f},`), f);
-  assert.match(js, /function rd2Card\(r\)\{ let h = rd2CardBase\(r\)/); /* دُمج الغلاف في D-02 */
+  assert.match(rd("src/modules/add218.js"), /data-pcrd="\$\{esc\(rdKey\(r\)\)\}"/, "بطاقة الرادار تمر بمحرك الإجراءات");
   assert.match(rd("src/modules/add217.js"), /pcRdInfo\(r\)[\s\S]*data-pcrd="\$\{k\}"/, "سطر الإحاطة يمر بمحرك الإجراءات");
   assert.match(js, /Object\.assign\(window, \{ PROC_DEFS, procState, procOpen, procFromRadar \}\)/);
   assert.doesNotMatch(js, /<style/i);

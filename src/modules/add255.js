@@ -127,8 +127,8 @@ function agtMsgHTML(m, i){ const tg = m.target || agtTarget();
     <ol class="agt-steps"><li>اضغط «انسخ وافتح ${esc(tg)}»</li><li>الصق في المحادثة (Ctrl+V أو ⌘V) ثم أرسل</li><li>راجع الرد قبل استعماله، فهو مسودة</li></ol>
     <div class="cpm-tl"><button type="button" class="btn btn-primary" data-agtgo="${i}">${m.opened ? "انسخ وافتح مرة أخرى" : "انسخ وافتح " + esc(tg)}</button><button type="button" class="btn btn-ghost" data-cpmcp="${i}">نسخ فقط</button></div>
     ${m.manual ? `<textarea class="f agt-man" readonly rows="6" aria-label="النص للنسخ اليدوي">${esc(m.text)}</textarea>` : `<details class="agt-pv"><summary>ما الذي سيُلصق؟</summary><pre dir="auto">${esc(m.text)}</pre></details>`}
-    ${!AGT.url ? `<p class="cpm-note">لم يُضبط رابط وكيل إنجاز بعد، فيُفتح Copilot Chat العام بالسياق نفسه.${cpmGM() ? " اضبطه من «حالة تكامل Copilot»." : ""}</p>` : ""}</div>`;
-  if (!m.opened) return h;
+    ${!AGT.url ? `<p class="cpm-note">لم يُضبط رابط وكيل إنجاز بعد، فيُفتح Copilot Chat العام بالسياق نفسه.${cpmGM() ? " اضبطه من «حالة تكامل Copilot»." : ""}</p>` : ""}`;
+  if (!m.opened) return h + "</div>";
   const last = CPM.chat.map((x, k) => x.role === "agent" ? k : -1).filter(k => k >= 0).pop() === i;
   const box = m.back ? `<p class="agp-done">${ei("spark")}${esc(m.back)}</p>`
     : `<details class="agp-back"${m.backOpen ? " open" : ""} data-agpdet="${i}"><summary>رجعت بالرد؟ انقله إلى إنجاز بعد مراجعته</summary>
@@ -137,26 +137,20 @@ function agtMsgHTML(m, i){ const tg = m.target || agtTarget();
       <label class="agp-ok"><input type="checkbox" id="agp-ok-${i}"> راجعتُ الرد بنفسي، وأعرف أنه مسودة لا تُعتمد إلا من الموظف المختص</label>
       <div class="cpm-tl"><button type="button" class="btn btn-primary" data-agpback="${i}" data-to="note">احفظه ملاحظة للفريق</button><button type="button" class="btn btn-ghost" data-agpback="${i}" data-to="acts">اعرض أوامر التعديل فيه</button></div>
       ${last ? `<div id="cpx"></div>` : ""}</details>`;
-  return h.replace(/<\/div>\s*$/, box + "</div>"); }
+  return h + box + "</div>"; }
 function agtRouteHTML(){ const r = agtRoute();
   if (r === "agent") return `<div class="agt-route"><b>${ei("spark")}المسار الحالي: ${esc(agtTarget())}</b><span>يُجهَّز سؤالك مع السياق المصرّح (بعد الحجب)، ثم تنسخه وتفتح ${AGT.url ? "الوكيل" : "Copilot Chat"} بضغطة وتلصقه. لا يحتاج موافقة مسؤول.${AGT.apiFail ? " مسار الرد داخل إنجاز غير متاح الآن: " + esc(AGT.apiFail) + "." : ""}</span></div>`;
   return `<div class="agt-route api"><span>الرد داخل إنجاز عبر Copilot Chat API، ويمكنك دائمًا فتح السؤال في ${esc(agtTarget())}.</span><button type="button" class="btn btn-ghost" data-agtask="bar">افتح في ${esc(agtTarget())}</button></div>`; }
-function cpmChatHTML(){ let h = cpmChatHTMLBase(); const r = agtRoute();
-  const k = h.indexOf("</div>"); if (k > 0) h = h.slice(0, k + 6) + agtRouteHTML() + h.slice(k + 6);
-  if (r === "agent") {
-    h = h.replace('<p>سجّل الدخول بحساب الوزارة (Microsoft 365) لتصل إلى Copilot بصلاحياتك أنت فقط.</p><button type="button" class="btn btn-primary" data-cpmin>', '<p>اختياري: سجّل الدخول ليظهر رد Copilot داخل إنجاز (قد يحتاج موافقة تقنية المعلومات). المساعد يعمل بدونه.</p><button type="button" class="btn btn-ghost" data-cpmin>')
-      .replace('<button type="submit" class="btn btn-primary">إرسال</button>', `<button type="submit" class="btn btn-primary">جهّز ${esc(agtFor())}</button>`)
-      .replace('placeholder="اسأل مساعد إنجاز الذكي…"', `placeholder="اكتب سؤالك ليُجهَّز مع السياق ${esc(agtFor())}…"`); }
-  return h; }
-function agtPathsHTMLBase(){ const lic = CPM.st.lic || "", apiOk = /^مؤكد/.test(lic) && !AGT.apiFail, gm = cpmGM(), P = agtParse(AGT.cfg?.url), pk = LS.get(agkKey(), null);
+function agtPathsHTML(){ agkWatch();
+  const lic = CPM.st.lic || "", apiOk = /^مؤكد/.test(lic) && !AGT.apiFail, gm = cpmGM(), P = agtParse(AGT.cfg?.url), pk = LS.get(agkKey(), null);
   const apiSt = apiOk ? "متاح ومؤكد بحسابك" : AGT.apiFail ? "غير متاح: " + AGT.apiFail : !MS.account ? "لم يُجرَّب (اختياري: سجّل الدخول ثم «فحص الآن»)" : "لم يُفحص بعد";
-  const agSt = P.ok ? `مضبوط${P.titleId ? "" : " (تحقق من الرابط)"}` : "لم يُضبط بعد: يُفتح Copilot Chat العام بالسياق نفسه";
+  const agSt = P.ok ? agpIsProj() ? "مضبوط: مشروع «مساعد إنجاز» في Copilot Chat" : `مضبوط${P.titleId ? "" : " (تحقق من الرابط)"}` : "لم يُضبط بعد: يُفتح Copilot Chat العام بالسياق نفسه";
   return `<div class="agt-paths" role="list">
       <div class="agt-path ${P.ok ? "ok" : "warn"}" role="listitem"><b>المسار أ (الافتراضي): وكيل إنجاز</b><span>${esc(agSt)}</span><small>وكيل Agent Builder بحساب الوزارة وترخيصه الحاليين، بلا موافقة مسؤول. السياق المصرّح يُنسخ ويُلصق.</small></div>
       <div class="agt-path ${apiOk ? "ok" : "warn"}" role="listitem"><b>المسار ب: الرد داخل إنجاز (Chat API)</b><span>${esc(apiSt)}</span><small>واجهة Graph في المعاينة؛ أذوناتها المفوّضة قد تحتاج موافقة مسؤول Entra، فهي اختيارية.</small></div>
       <div class="agt-path" role="listitem"><b>المسار الحالي</b><span>${agtRoute() === "api" ? "ب: الرد داخل إنجاز" : "أ: " + esc(agtTarget())}</span><small>يتحول تلقائيًا إلى المسار أ عند تعذّر المسار ب.</small></div></div>
     <section class="cpm-gm agt-cfg"><b>رابط وكيل إنجاز</b>
-      ${P.ok && !AGT.edit ? `<span class="agt-url" dir="ltr">${esc(P.url)}</span><span class="agt-by">${AGT.cfg?.by_name ? "حفظه " + esc(AGT.cfg.by_name) : ""}${AGT.cfg?.at ? " في " + esc(fmtTime(AGT.cfg.at)) : ""}</span>${P.warn ? `<span class="cpm-note">${esc(P.warn)}</span>` : ""}` : `<span>${gm ? "بعد إنشاء الوكيل: Share ثم Copy chat link، والصقه هنا. صيغته الرسمية m365.cloud.microsoft/chat/?titleId=…" : "لم يضبطه مدير الإدارة العامة بعد."}</span>`}
+      ${P.ok && !AGT.edit ? `<span class="agt-url" dir="ltr">${esc(P.url)}</span><span class="agt-by">${AGT.cfg?.by_name ? "حفظه " + esc(AGT.cfg.by_name) : ""}${AGT.cfg?.at ? " في " + esc(fmtTime(AGT.cfg.at)) : ""}</span>${P.warn ? `<span class="cpm-note">${esc(P.warn)}</span>` : ""}` : `<span>${gm ? "الصق رابط الوكيل (m365.cloud.microsoft/chat/?titleId=…) أو رابط مشروع «مساعد إنجاز» في Copilot (copilot.cloud.microsoft/home/projects#/projects/…)." : "لم يضبطه مدير الإدارة العامة بعد."}</span>`}
       ${gm ? (P.ok && !AGT.edit ? `<div class="agt-row"><button type="button" class="btn btn-ghost" data-agtedit>تغيير الرابط</button><button type="button" class="btn btn-ghost" data-agtclr>مسح</button></div>`
         : `<form class="agt-row" data-agtform><input class="f" id="agt-url" dir="ltr" inputmode="url" autocomplete="off" placeholder="https://m365.cloud.microsoft/chat/?titleId=…" aria-label="رابط وكيل إنجاز" value="${esc(AGT.cfg?.url || "")}"><button type="submit" class="btn btn-primary">حفظ الرابط</button></form>`) : ""}
       <span class="agt-doc">خطوات الإنشاء: docs/copilot-agent/SETUP-STEPS.md (التعليمات جاهزة للنسخ في AGENT-INSTRUCTIONS.md).</span></section>
@@ -164,7 +158,7 @@ function agtPathsHTMLBase(){ const lic = CPM.st.lic || "", apiOk = /^مؤكد/.t
       <span>تولّد ملفات غير حساسة (الدليل، المهل الاسترشادية، خطوات الإجراءات، الحالات، مركز المعرفة غير المصنف، المصطلحات) وترفعها إلى مجلد «${AGT_DIR}» في OneDrive حسابك بإذن الرفع القائم.${CPM.dataOn ? " يُضاف ملخص تشغيلي بأعداد مجمّعة فقط لأن إرسال البيانات مفعّل." : " بلا أي بيانات تشغيلية (إرسال البيانات غير مفعّل)."}</span>
       ${pk ? `<span class="agt-by">آخر تحديث: ${esc(fmtTime(pk.at))} · عدد الملفات: ${esc(String(pk.n))}${pk.acct ? ` · <span dir="ltr">${esc(pk.acct)}</span>` : ""}</span>` : `<span class="agt-by">لم تُرفع بعد من هذا المتصفح.</span>`}
       ${AGT.err ? `<span class="cpm-note">${esc(AGT.err)}</span>` : ""}
-      <div class="agt-row"><button type="button" class="btn btn-primary" data-agkrun ${AGT.busy ? "disabled" : ""}>${AGT.busy ? "جارٍ الرفع…" : "تحديث حزمة معرفة الوكيل"}</button>${pk?.url ? `<button type="button" class="btn btn-ghost" data-agkurl>نسخ رابط المجلد</button>` : ""}<button type="button" class="btn btn-ghost" data-agkdl>تنزيل الحزمة</button></div></section>` : ""}`; }
+      <div class="agt-row"><button type="button" class="btn btn-primary" data-agkrun ${AGT.busy ? "disabled" : ""}>${AGT.busy ? "جارٍ الرفع…" : "تحديث حزمة معرفة الوكيل"}</button>${pk?.url ? `<button type="button" class="btn btn-ghost" data-agkurl>نسخ رابط المجلد</button>` : ""}<button type="button" class="btn btn-ghost" data-agkdl>تنزيل الحزمة</button></div></section>${agkVerHTML()}` : ""}`; }
 /* تعذّر Chat API (أذونات أو ترخيص أو معاينة غير مفعّلة) ⇒ التحول للمسار أ */
 function cpmWhy(e){ const r = cpmWhyBase(e); if ([401, 403, 404].includes(e?.status) || e?.code === "noapp" || /موافقة مسؤول|ترخيص|غير مهيأ/.test(r)) AGT.apiFail = r; return r; };
 

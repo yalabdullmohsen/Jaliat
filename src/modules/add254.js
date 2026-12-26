@@ -205,30 +205,29 @@ const cpmEsc = s => esc(s).replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/\
 function cpmMsg(m, i){
   if (m.role === "agent") return agtMsgHTML(m, i);
   if (m.role === "user") return `<div class="cpm-m u"><span class="cpm-who">أنت</span><div>${esc(m.text)}</div></div>`;
-  const tools = m.wait ? "" : `<div class="cpm-tl">${m.text && !m.err ? `<button type="button" class="btn btn-ghost" data-cpmcp="${i}">نسخ</button>` : ""}${m.fallback ? `<button type="button" class="btn btn-ghost" data-cpmop="${i}">نسخ وفتح Copilot (بديل غير متكامل)</button><button type="button" class="btn btn-ghost" data-cpmloc>المساعد المحلي</button>` : ""}</div>`;
-  let h = `<div class="cpm-m a${m.err ? " err" : ""}"><span class="cpm-who">${ei("spark")}مساعد إنجاز الذكي${m.act === "draft" ? ` <span class="cpm-tag">مسودة — تحتاج مراجعة</span>` : ""}</span>
+  const tools = m.wait ? "" : `<div class="cpm-tl">${m.text && !m.err ? `<button type="button" class="btn btn-ghost" data-cpmcp="${i}">نسخ</button>` : ""}${m.fallback ? `<button type="button" class="btn btn-primary" data-agtask="${i}">افتح في ${esc(agtTarget())}</button><button type="button" class="btn btn-ghost" data-cpmop="${i}">نسخ وفتح Copilot (بديل غير متكامل)</button><button type="button" class="btn btn-ghost" data-cpmloc>المساعد المحلي</button>` : ""}</div>`;
+  return `<div class="cpm-m a${m.err ? " err" : ""}"><span class="cpm-who">${ei("spark")}مساعد إنجاز الذكي${m.act === "draft" ? ` <span class="cpm-tag">مسودة — تحتاج مراجعة</span>` : ""}</span>
     <div class="cpm-t">${m.wait && !m.text ? `<span class="cpm-dots" aria-label="جارٍ الرد"><i></i><i></i><i></i></span>` : cpmEsc(m.text)}</div>
     ${m.note ? `<p class="cpm-note">${esc(m.note)}</p>` : ""}
     ${m.refs?.length ? `<div class="cpm-refs"><b>من سجلات إنجاز:</b>${m.refs.map(r => `<button type="button" class="cpm-ref" data-cpmref="${i}:${r.n}">ر${r.n} · ${esc(r.label)}</button>`).join("")}</div>` : ""}
-    ${m.cites?.length ? `<div class="cpm-refs"><b>مصادر Microsoft 365:</b>${m.cites.map(c => `<a class="cpm-ref" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.title || "مصدر")}</a>`).join("")}</div>` : ""}${tools}</div>`;
-  if (m.fallback) h = h.replace('<button type="button" class="btn btn-ghost" data-cpmop=', `<button type="button" class="btn btn-primary" data-agtask="${i}">افتح في ${esc(agtTarget())}</button><button type="button" class="btn btn-ghost" data-cpmop=`);
-  return h; }
+    ${m.cites?.length ? `<div class="cpm-refs"><b>مصادر Microsoft 365:</b>${m.cites.map(c => `<a class="cpm-ref" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.title || "مصدر")}</a>`).join("")}</div>` : ""}${tools}</div>`; }
 function cpmStatusChip(){ const on = !!MS.account; return `<button type="button" class="cpm-chip ${CPM.dataOn ? "ok" : "off"}" data-cpmst title="حالة تكامل Copilot">${on ? "متصل" : "غير متصل"} · ${CPM.dataOn ? "البيانات مفعّلة" : "سياق وصفي فقط"}</button>`; }
-function cpmChatHTMLBase(){ const rec = cpmRecord(), sug = CPM_SUG[S.view] || CPM_SUG._, hasRec = rec.rows.length > 0;
-  return `<div class="cpm-bar">${cpmStatusChip()}${CPM.chat.length ? `<button type="button" class="btn btn-ghost" data-cpmnew>محادثة جديدة</button>${S.canWrite ? `<button type="button" class="btn btn-ghost" data-cpmexp>تصدير</button>` : ""}` : ""}</div>
+/* مساران: الوكيل (نسخ ولصق، agent) والرد داخل إنجاز (add255) */
+function cpmChatHTML(){ const viaAgent = agtRoute() === "agent", rec = cpmRecord(), sug = CPM_SUG[S.view] || CPM_SUG._, hasRec = rec.rows.length > 0;
+  return `<div class="cpm-bar">${cpmStatusChip()}${CPM.chat.length ? `<button type="button" class="btn btn-ghost" data-cpmnew>محادثة جديدة</button>${S.canWrite ? `<button type="button" class="btn btn-ghost" data-cpmexp>تصدير</button>` : ""}` : ""}</div>${agtRouteHTML()}
     ${!CPM.dataOn ? `<p class="cpm-gate">إرسال بيانات إنجاز الفعلية غير مفعّل بعد: يُرسل سؤالك (بعد حجب المصنّف) ووصف الشاشة فقط، بلا قيم ولا مرفقات.</p>` : ""}
-    ${!MS.account ? `<div class="cpm-sign"><p>سجّل الدخول بحساب الوزارة (Microsoft 365) لتصل إلى Copilot بصلاحياتك أنت فقط.</p><button type="button" class="btn btn-primary" data-cpmin>تسجيل الدخول بحساب الوزارة</button></div>` : ""}
+    ${!MS.account ? `<div class="cpm-sign"><p>${viaAgent ? "اختياري: سجّل الدخول ليظهر رد Copilot داخل إنجاز (قد يحتاج موافقة تقنية المعلومات). المساعد يعمل بدونه." : "سجّل الدخول بحساب الوزارة (Microsoft 365) لتصل إلى Copilot بصلاحياتك أنت فقط."}</p><button type="button" class="btn ${viaAgent ? "btn-ghost" : "btn-primary"}" data-cpmin>تسجيل الدخول بحساب الوزارة</button></div>` : ""}
     <div class="cpm-log" id="cpm-log" aria-live="polite">${CPM.chat.length ? CPM.chat.map(cpmMsg).join("") : `<p class="ax-hint">اسأل عن هذه الشاشة أو السجل المفتوح. يُرسل ما يخص سؤالك فقط، بعد التحقق من صلاحيتك وإخفاء البيانات الحساسة.</p>`}</div>
     ${hasRec ? `<div class="cpm-acts" role="group" aria-label="إجراءات على السجل">${CPM_ACTS.map(([k, l]) => `<button type="button" class="btn btn-ghost" data-cpmact="${k}">${l}</button>`).join("")}</div>` : ""}
     <div class="cpm-sug">${sug.map((s, i) => `<button type="button" data-cpmsug="${i}">${esc(s)}</button>`).join("")}</div>
     ${CPM.dataOn ? `<div class="cpm-files">${CPM.files.map((f, i) => `<span class="cpm-file">${esc(f.name)}<button type="button" data-cpmfx="${i}" aria-label="إزالة">×</button></span>`).join("")}<button type="button" class="btn btn-ghost" data-cpmfile>إرفاق ملف من OneDrive</button></div><div id="cpm-pick"></div>` : ""}
-    <form class="cpm-form" data-cpmform><textarea class="f" id="cpm-q" rows="2" placeholder="اسأل مساعد إنجاز الذكي…" aria-label="سؤال لمساعد إنجاز الذكي"></textarea>
-      ${CPM.busy ? `<button type="button" class="btn" data-cpmstop>إيقاف</button>` : `<button type="submit" class="btn btn-primary">إرسال</button>`}</form>
+    <form class="cpm-form" data-cpmform><textarea class="f" id="cpm-q" rows="2" placeholder="${viaAgent ? `اكتب سؤالك ليُجهَّز مع السياق ${esc(agtFor())}…` : "اسأل مساعد إنجاز الذكي…"}" aria-label="سؤال لمساعد إنجاز الذكي"></textarea>
+      ${CPM.busy ? `<button type="button" class="btn" data-cpmstop>إيقاف</button>` : `<button type="submit" class="btn btn-primary">${viaAgent ? `جهّز ${esc(agtFor())}` : "إرسال"}</button>`}</form>
     <p class="ax-foot">يعمل عبر Copilot بحسابك في الوزارة. إجاباته للاطلاع فقط: لا يرسل ولا يعتمد ولا يعدّل شيئًا.</p>`; }
 function cpmStatusHTML(){ const st = CPM.st, have = new Set(st.scopes.map(s => s.toLowerCase())), L = cpmLogGet(), f = CPM.flag || {};
   const row = (k, v, cls) => `<dt>${k}</dt><dd${cls ? ` class="${cls}"` : ""}>${v}</dd>`;
-  let h = `<div class="cpm-bar"><button type="button" class="btn btn-ghost" data-cpmback>رجوع للمحادثة</button><button type="button" class="btn" data-cpmprobe>فحص الآن</button></div>
-    <section class="cpm-st"><h4>حالة تكامل Copilot</h4><dl>
+  return `<div class="cpm-bar"><button type="button" class="btn btn-ghost" data-cpmback>رجوع للمحادثة</button><button type="button" class="btn" data-cpmprobe>فحص الآن</button></div>
+    <section class="cpm-st"><h4>حالة تكامل Copilot</h4>${agtPathsHTML()}<dl>
       ${row("المصادقة", MS.account ? `متصل: <span dir="ltr">${esc(MS.account.username)}</span>` : "لم يُسجَّل الدخول بحساب الوزارة", MS.account ? "ok" : "warn")}
       ${row("الترخيص المكتشف", esc(st.lic || "لم يُفحص بعد (يُكتشف بإنشاء محادثة Copilot؛ يتطلب ترخيص Microsoft 365 Copilot لكل مستخدم)"), /^مؤكد/.test(st.lic) ? "ok" : "warn")}
       ${row("الأذونات الممنوحة", st.scopes.length ? CPM_SCOPES.map(s => `<span dir="ltr" class="cpm-sc ${have.has(s.toLowerCase()) ? "ok" : "no"}">${have.has(s.toLowerCase()) ? "✓" : "✗"} ${s}</span>`).join("") : "غير معروفة قبل الحصول على توكن (تتطلب موافقة مسؤول Entra)")}
@@ -237,11 +236,8 @@ function cpmStatusHTML(){ const st = CPM.st, have = new Set(st.scopes.map(s => s
       ${row("آخر خطأ", esc(st.err || "لا يوجد"))}
     </dl>
     ${cpmGM() ? `<div class="cpm-gm"><b>لمدير الإدارة العامة</b><span>فعّل الإرسال فقط بعد التحقق من الترخيص والأذونات ونطاق اعتماد الوزارة. التغيير يُسجّل في سجل الإعدادات الحساسة.</span><button type="button" class="btn ${f.on ? "" : "btn-primary"}" data-cpmflag="${f.on ? 0 : 1}">${f.on ? "إيقاف إرسال البيانات" : "تفعيل إرسال البيانات المصرّحة"}</button></div>` : ""}
-    <div class="cpm-gm"><b>موافقة مسؤول Entra</b><span>المتطلبات كاملة في docs/COPILOT-ADMIN-REQUEST.md. رابط الموافقة الإدارية جاهز للإرسال لتقنية المعلومات.</span><button type="button" class="btn btn-ghost" data-cpmconsent>نسخ رابط موافقة المسؤول</button></div>
-    <h4>آخر الاستخدامات (بلا محتوى)</h4>${L.length ? `<ul class="cpm-use">${L.slice(0, 8).map(x => `<li>${esc(fmtTime(x.at))} · ${esc(x.kind)} · ${esc(x.mode || "")}${x.chars ? ` · ${x.chars} حرف` : ""}${x.keys?.length ? " · " + esc(x.keys.map(k => CPM_LBL[k] || k).join("، ")) : ""}${x.ok === false ? " · تعذّر" : ""}</li>`).join("")}</ul>` : `<p class="ax-hint">لا استخدام بعد.</p>`}</section>`; const mk = "<h4>حالة تكامل Copilot</h4>", k = h.indexOf(mk);
-  if (k >= 0) h = h.slice(0, k + mk.length) + agtPathsHTML() + h.slice(k + mk.length);
-  return h.replace("<b>موافقة مسؤول Entra</b>", "<b>موافقة مسؤول Entra (للمسار ب فقط، اختيارية)</b>");
-}
+    <div class="cpm-gm"><b>موافقة مسؤول Entra (للمسار ب فقط، اختيارية)</b><span>المتطلبات كاملة في docs/COPILOT-ADMIN-REQUEST.md. رابط الموافقة الإدارية جاهز للإرسال لتقنية المعلومات.</span><button type="button" class="btn btn-ghost" data-cpmconsent>نسخ رابط موافقة المسؤول</button></div>
+    <h4>آخر الاستخدامات (بلا محتوى)</h4>${L.length ? `<ul class="cpm-use">${L.slice(0, 8).map(x => `<li>${esc(fmtTime(x.at))} · ${esc(x.kind)} · ${esc(x.mode || "")}${x.chars ? ` · ${x.chars} حرف` : ""}${x.keys?.length ? " · " + esc(x.keys.map(k => CPM_LBL[k] || k).join("، ")) : ""}${x.ok === false ? " · تعذّر" : ""}</li>`).join("")}</ul>` : `<p class="ax-hint">لا استخدام بعد.</p>`}</section>`; }
 const cpmLogGet = () => S.me ? LS.get(cpmLogKey(), []) : [];
 function cpmTabs(){ return `<div class="cpm-tabs" role="tablist"><button type="button" role="tab" data-cpmtab="local" aria-selected="${CPM.tab !== "cp"}">المساعد المحلي</button><button type="button" role="tab" data-cpmtab="cp" aria-selected="${CPM.tab === "cp"}">${ei("spark")}Copilot</button></div>`; }
 function cpmPaintLog(){ const l = $("#cpm-log"), p = $("#ax-panel"); if (!l) return; l.innerHTML = CPM.chat.map(cpmMsg).join(""); if (p) p.scrollTop = p.scrollHeight; }
