@@ -12,3 +12,6 @@
 .rn2-dl>div{display:flex;gap:8px;min-width:0}.rn2-dl dt{flex:0 0 104px;color:var(--color-text-muted);font-size:var(--fs-sm)}.rn2-dl dd{margin:0;flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
 .rn2-need{border-top:1px solid var(--color-border-subtle);padding-top:10px}.rn2-need ul{margin:6px 0 0;padding-inline-start:20px;line-height:1.8}
 .rn2-act{display:flex;gap:8px;flex-wrap:wrap}.rn2-act .btn{flex:1 1 160px;justify-content:center}
+/* سبب إلغاء الحجز */
+.ho-p{display:grid;gap:10px;padding:12px;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface)}
+.ho-c{display:flex;flex-wrap:wrap;gap:8px}.ho-m{margin:0;overflow-wrap:anywhere}#bk-ho:empty,[data-hobox]:empty{display:none}

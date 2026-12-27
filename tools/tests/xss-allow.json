@@ -75,6 +75,7 @@
   "src/modules/add12.js": {
    "!id ? fld(\"bk-rep\", \"تكرار أسبوعي\", `<select class=\"f\" id=\"bk-rep\">${[1, 2, 3, 4, 6, 8, 12].map(n => `<option value=\"${n}\">${n === 1 ? \"مرة واحدة\" : `${arCount(n, \"أسبوع\")} (نفس اليوم والوقت)`}</option>`).join(\"\")}</select>`) : \"\"": 1,
    "a": 1,
+   "b && b.status === \"ملغى\" ? hoPanel(b) : \"\"": 1,
    "bkSpan(b)": 1,
    "d": 1,
    "fld(\"bk-cnt\", \"العدد المتوقع\", `<input class=\"f num\" type=\"number\" min=\"0\" id=\"bk-cnt\" value=\"${esc(d.count || \"\")}\"${ro}>`)": 1,

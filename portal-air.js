@@ -34,15 +34,17 @@ async function micGet() { const md = navigator.mediaDevices; if (!md || !md.getU
   try { if (navigator.audioSession) navigator.audioSession.type = "play-and-record"; } catch (_) { /* غير مدعومة: لا أثر */ }
   let why = ""; for (const audio of [{ channelCount:1, echoCancellation:false, noiseSuppression:false, autoGainControl:true }, true]) { try { const st = await md.getUserMedia({ audio }); micSet(""); return st; } catch (x) { why = micWhy(x); if (why !== "busy") break; } }
   micSet(why, true); return null; }
+const micQuiet = () => { try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (_) { /* غير مدعومة: لا أثر */ } };
 /* قبل الخطبة: إن كان الميكروفون ممنوعًا تظهر الخطوات عند فتح الشاشة، وتختفي فور السماح */
 async function micPeek() { try { const p = await navigator.permissions.query({ name:"microphone" }); const f = () => { if (p.state === "denied") { if (!MICS) micSet("deny"); } else if (MICS === "deny") micSet(""); }; p.onchange = f; f(); } catch (_) { /* المتصفح لا يخبر بالإذن: يُعرف عند التسجيل */ } }
-document.addEventListener("click", async ev => { const b = ev.target.closest && ev.target.closest("[data-mictry]"); if (!b) return; b.disabled = true; const st = await micGet(); if (st) { st.getTracks().forEach(t => t.stop()); say("الميكروفون جاهز، اضغط الزر الأحمر عند بداية الخطبة"); } });
+document.addEventListener("click", async ev => { const b = ev.target.closest && ev.target.closest("[data-mictry]"); if (!b) return; b.disabled = true; const st = await micGet(); b.disabled = false; if (st) { st.getTracks().forEach(t => t.stop()); micQuiet(); say("الميكروفون جاهز، اضغط الزر الأحمر عند بداية الخطبة"); } });
 
 /* ===== الصفحة المفتوحة منذ أيام تأخذ آخر نسخة وحدها (v748) =====
    كانت تبقى على نسختها القديمة حتى تُغلق، فلا يصل صاحبها أي إصلاح. تُعاد عند الرجوع إليها فقط، ولا تُعاد أثناء التسجيل ولا والمستخدم يكتب */
-let UPAT = 0, UPTY = 0;
+let UPAT = 0, UPTY = 0, UPGO = false;
 document.addEventListener("input", () => { UPTY = Date.now(); }, true);
-const upBusy = () => !!REC || RECBUSY || QBUSY || Date.now() - UPTY < 18e5;
+/* مشغولة: تسجيل أو نسخته أو إرسال أو مرفقات أو أي نموذج مفتوح، وحساب المسجّل. وشاشة التسجيل لا تُعاد إلا إن فُتحت منذ نصف يوم */
+const upBusy = () => !!REC || RECBUSY || QBUSY || !!REC_COPY || FILES.length > 0 || RO() || Date.now() - UPTY < 18e5 || [...document.querySelectorAll("form[data-form]")].some(f => f.dataset.form !== "serm" || Date.now() - performance.timeOrigin < 432e5);
 async function upCheck() { if (document.visibilityState !== "visible" || !navigator.onLine || Date.now() - UPAT < 6e5) return; UPAT = Date.now();
-  try { const r = await fetch(location.pathname, { method:"HEAD", cache:"no-store" }), h = r.ok && r.headers.get("last-modified"), at = h ? Date.parse(h) : 0; if (!at || at <= Date.parse(document.lastModified) + 2000 || sessionStorage.getItem("up") === h || upBusy()) return; sessionStorage.setItem("up", h); location.reload(); } catch (_) { /* لا اتصال أو تخزين ممنوع: يُعاد الفحص عند الرجوع التالي */ } }
+  try { const r = await fetch(location.pathname, { method:"HEAD", cache:"no-store" }), h = r.ok && r.headers.get("last-modified"), at = h ? Date.parse(h) : 0; if (!at || at <= Date.parse(document.lastModified) + 2000 || sessionStorage.getItem("up") === h || upBusy()) return; sessionStorage.setItem("up", h); UPGO = true; setTimeout(() => { UPGO = false; }, 15e3); location.reload(); } catch (_) { /* لا اتصال أو تخزين ممنوع: يُعاد الفحص عند الرجوع التالي */ } }
 document.addEventListener("visibilitychange", upCheck); addEventListener("pageshow", upCheck); addEventListener("focus", upCheck);
