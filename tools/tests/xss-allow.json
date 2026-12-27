@@ -1126,10 +1126,15 @@
    "auHits()": 1
   },
   "src/modules/add459.js": {
+   "full && r.D ? peCard(r, W) : \"\"": 1,
    "opts(GOVS, f.dbg, \"كل المحافظات\")": 1,
    "opts(commNames, f.dbc, \"كل الجاليات\")": 1,
    "r.a": 1,
    "x[1]": 1
+  },
+  "src/modules/add460.js": {
+   "b[0]": 1,
+   "d.ed": 1
   },
   "src/modules/add47.js": {
    "cnt(t)": 1,

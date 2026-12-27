@@ -33,4 +33,4 @@ tables | الجداول والنماذج المشتركة | add240 add285
 whatsapp | واتساب | add19 add180
 files | قراءة الملفات | add60 add211
 gone | صفحات حُذفت | add48
-dbase | قاعدة البيانات والبحث | add459
+dbase | قاعدة البيانات والبحث | add459 add460
