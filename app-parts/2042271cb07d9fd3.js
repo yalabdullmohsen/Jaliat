@@ -23,6 +23,7 @@
 "DBIKkvd":function(t,e,n){const s=SRV_L[e];if(t.row){if(!s)putRow(e,t.row);else if(t.ok&&S[s])for(const a of[S,S.snapL])a?.[s]&&(a[s]=a[s].map(o=>o.id===t.row.id?{...o,...t.row}:o))}if(!t.ok)throw{code:"ENJ409",tbl:e,id:n,gone:!!t.gone,conflicts:t.conflicts||[],row:t.row};return srvSnap(e,n),t.row},
 "v3EUZhL":async function(t,e){const{error:n,count:s}=await sb.from(t).delete({count:"exact"}).eq("id",e);if(n)throw n;if(s===0)throw{code:"42501"}},
 "swnWSdQ":async function(t,e){const n=refOps(t,T.base("refs",jlRef(t))?.list||[],e);if(!n.length)return{};const{data:s,error:a}=await sb.rpc("ref_save",{p_ref:jlRef(t),p_ops:n});if(a)throw a;return T.done(s,"refs",jlRef(t)),s.ids||{}},
+"UXjiqBb":t=>norm(String(t||"")).replace(/[\s\-–—_ـ.]/g,"").replace(/^ال/,""),
 "SxTIj6H":(t,e)=>{t==="refs"&&(e=String(e).replace(/^.*:/,""));const n=t+":"+e;S.snap&&SRV.has(n)&&S.snap.set(n,SRV.get(n))},
 "Y0Pm08C":(t,e)=>t==="mosques"?e.id:t==="docs"?e.no:t==="comms"?e.name:[e.comm||"",e.phone||"",e.name||""].join("|"),
 "ItVsB4A":function(t,e,n){const s=JSON.stringify,a=[],o=[...e],i=l=>{const u=o.findIndex(l);return u<0?null:o.splice(u,1)[0]},c=n.map((l,u)=>[l,u]).filter(([l])=>{const u=s(l);return!i(d=>s(d)===u)}).filter(([l])=>{const u=refKey(t,l),d=i(p=>refKey(t,p)===u);return d&&a.push({op:"set",base:d,next:l}),!d});for(const[l,u]of c){const d=e.length===n.length?i(p=>p===e[u]):null;a.push(d?{op:"set",base:d,next:l}:{op:"add",item:l})}for(const l of o)a.push({op:"del",base:l});return a},

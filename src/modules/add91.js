@@ -49,8 +49,7 @@ async function piBulkRun0(ids){ const L = ids.map(id => S.byId.get(id)).filter(B
       await new Promise(r => setTimeout(r, 40)); const miss = piMissing(); if (miss.length) { fail.push(`${e.lect || "—"}: ناقص ${miss.map(x => x[1]).join("، ")}`); continue; }
       const n = rows.length; try { await permitIssue(); } catch (e) { logErr("add91:63", e); } if (rows.length === n) fail.push(`${e.lect || "—"}: ${(typeof pGate === "function" && pGate()[0]) || "تعذّر الإصدار"}`); } }
   finally { window.PBULK = null; }
-  closeDrawer(); render();
-  for (let i = 0; i < rows.length; i++) { toast(`يجهّز ملف PDF ${i + 1} من ${rows.length}…`); try { await permitView(rows[i].id); await permitPdf(rows[i].id); } catch (e) { logErr("add91:66", e); } }
+  await pBulkFiles(rows);
   pBulkSummary({ no:"" }, rows, fail.length);
   const h = $(".drawer-h h3"); if (h) h.textContent = `صدر ${arCount(rows.length, "تصريح")}`;
   if (fail.length) $(".drawer-b .check")?.insertAdjacentHTML("afterend", `<div class="check warn"><b>لم يصدر ${fail.length}</b><span>${fail.map(esc).join("<br>")}</span></div>`); }

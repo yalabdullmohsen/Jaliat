@@ -84,7 +84,7 @@ async function loadQs(){ const now = latest("qs"), { data, error } = await sbAll
 let qCh = null;
 function liveQs(){ if (qCh) sb.removeChannel(qCh); qCh = sb.channel("qs").on("postgres_changes", { event:"*", schema:"public", table:"questions" }, p => { S.qs = p.eventType === "DELETE" ? S.qs.filter(x => x.id !== p.old?.id) : [p.new, ...S.qs.filter(x => x.id !== p.new.id)]; qBadge(); if (S.view === "questions" && $("#drawer").hidden) render(); }).subscribe(); }
 const qOpen = () => S.qs.filter(q => q.to_id === S.me?.id && !q.answer);
-function qBadge(){ const b = document.querySelector('#nav [data-nav="questions"]'); if (!b) return; let s = b.querySelector(".nb"); if (!s) { s = document.createElement("span"); s.className = "nb"; b.appendChild(s); } const n = qOpen().length; s.textContent = n || ""; s.hidden = !n; }
+function qBadge(){ navCount("questions", qOpen().length); }
 function qCard(q){
   const mine = q.from_id === S.me?.id, toMe = q.to_id === S.me?.id;
   return `<button type="button" class="tk ${q.answer ? "done" : toMe ? "late" : ""}" data-q="${q.id}"><div class="rq-h"><b class="num rq-no">س-${q.no}</b>${q.answer ? `<span class="chip ok">أُجيب</span>` : q.seen_at ? `<span class="chip t1">قُرئ</span>` : `<span class="chip gold">لم يُقرأ</span>`}<span class="s">${ago(q.created_at)}</span></div>

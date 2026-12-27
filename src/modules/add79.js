@@ -39,8 +39,7 @@ function wqPath(w, acts, inSys){
 /* العلامة يضعها المستخدم بنفسه فقط، والمنسق يُؤخذ من جالية التصريح لا من تخمين النص */
 async function wqMarkSent0(id){ const w = wqById(id); if (!w) return; const acts = wqActsOf(w), cm = (acts.find(e => e.comm) || {}).comm || wqPermitsOf(w, acts).map(p => p.data?.comm).find(Boolean) || "";
   const c = coFor(cm).sort((a, b) => (a.role === "منسق" ? 0 : 1) - (b.role === "منسق" ? 0 : 1))[0]; if (!c) return toast("ما لقيت منسقًا بهاتف لهذه الجالية");
-  const { data, error } = await sb.from("wq_notify").insert({ wq_id:w.id, outcome:"موافقة", coord:c.name, phone:waNum(c.phone), comm:c.comm || cm || null }).select().single(); if (error) return writeFail(error);
-  S.wqn.set(w.id, data); toast(`عُلِّم: أُبلغ ${c.name} ✓`); wqForm(w.id); }
+  if (await wnSave(w, c, "موافقة", c.comm || cm)) wqForm(w.id); }
 
 /* ---------- نافذة الكتاب ---------- */
 /* PERF31: actions لا تُحمَّل مع القائمة؛ تُجلب عند فتح الكتاب ثم تُعاد النافذة نفسها إن بقيت مفتوحة */

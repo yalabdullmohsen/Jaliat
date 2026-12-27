@@ -39,9 +39,10 @@ async function wnSend(){ const w = S.wq.find(x => x.id === S.wqF?.id); if (!w) r
   waGo(c.phone, $("#wn-t").value, null, c.name);
   toast("بعد ما ترسل في واتساب اضغط «تم الإبلاغ» لتعلّمها"); }
 /* العلامة يضعها المستخدم بنفسه فقط، النظام لا يعرف هل أُرسلت الرسالة فعلًا */
+async function wnSave(w, c, outcome, comm){ const { data, error } = await sb.from("wq_notify").insert({ wq_id:w.id, outcome, coord:c.name, phone:waNum(c.phone), comm:comm || null }).select().single(); if (error) { writeFail(error); return false; }
+  S.wqn.set(w.id, data); toast(`عُلِّم: أُبلغ ${c.name} ✓`); return true; }
 async function wnMark(id, byForm){ const w = S.wq.find(x => x.id === id); if (!w) return; const c = wqCoords(w)[byForm ? wnIdx() : 0]; if (!c) return toast("اختر المنسق أولًا");
-  const { data, error } = await sb.from("wq_notify").insert({ wq_id:w.id, outcome:(byForm && S.wqF?.oc) || wqOutcome(w) || "ملاحظات", coord:c.name, phone:waNum(c.phone), comm:c.comm || null }).select().single(); if (error) return writeFail(error);
-  S.wqn.set(w.id, data); toast(`عُلِّم: أُبلغ ${c.name} ✓`); if (byForm) wqForm(w.id); else render(); }
+  if (!(await wnSave(w, c, (byForm && S.wqF?.oc) || wqOutcome(w) || "ملاحظات", c.comm))) return; if (byForm) wqForm(w.id); else render(); }
 async function wnUnmark(id){ const { error } = await sb.from("wq_notify").delete().eq("wq_id", id); if (error) return writeFail(error); S.wqn.delete(id); toast("أُلغيت علامة الإبلاغ"); wqForm(id); }
 document.addEventListener("click", ev => { const m = ev.target.closest("[data-wnmark],[data-wnmk],[data-wnunmark]"); if (!m) return; ev.preventDefault(); ev.stopPropagation(); if (m.dataset.wnunmark) return wnUnmark(m.dataset.wnunmark); wnMark(m.dataset.wnmark || m.dataset.wnmk, !!m.dataset.wnmark); }, true);
 

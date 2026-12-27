@@ -9,7 +9,6 @@
 "6vYRgvc":t=>{const e=t.target.closest("[data-prsend]");if(e)return t.preventDefault(),prSend(e.dataset.prsend);const n=t.target.closest("[data-prdone]");if(n)return t.preventDefault(),prDone(n.dataset.prdone)},
 "TmR5SyZ":t=>{const e=prsBox();if(!e)return t;const n=t.indexOf('<div class="toolbar">');return n<0?e+t:t.slice(0,n)+e+t.slice(n)},
 "l0HTB7Y":t=>{const e=prCoord(wqPermitsOf(t.w,wqActsOf(t.w)));return e?.ok?{...t,comm:`${e.name} (${e.phone})`}:t},
-"A8lM88Z":async function(t){const e=wqById(t),n=e&&prCoord(wqPermitsOf(e,wqActsOf(e)));if(!n?.ok)return wqMarkSent0(t);const{data:s,error:a}=await sb.from("wq_notify").insert({wq_id:e.id,outcome:"موافقة",coord:n.name,phone:waNum(n.phone),comm:n.comm||null}).select().single();if(a)return writeFail(a);S.wqn.set(e.id,s),toast(`عُلِّم: أُبلغ ${n.name} ✓`),wqForm(e.id)},
 "JEpCMt9":async t=>{const e=t.target.closest("[data-prundo]");if(!e)return;t.preventDefault(),t.stopPropagation();const{error:n}=await sb.from("wq_notify").delete().eq("wq_id",e.dataset.prundo);if(n)return writeFail(n);S.wqn.delete(e.dataset.prundo),toast("رجعت البطاقة لقائمة «جاهزة للإرسال»"),render()},
 "vv3JRay":t=>(String(t.link||"").match(/^#?req:([0-9a-f-]{36})$/i)||[])[1]||"",
 "ViG4Zlz":function(t){if(t.archived_at)return!1;const e=ntReqId(t),n=Date.parse(t.created_at||"");return!(e&&S.reqLoadedScope&&S.reqLoadedScope===reqAccountScope()&&n<=S.reqLoadedAt&&!(S.reqs||[]).some(s=>String(s.id)===e))},

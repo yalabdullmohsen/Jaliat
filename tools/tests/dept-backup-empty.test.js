@@ -24,6 +24,8 @@ test("نسخة فيها بيانات لا تُضاف لها الورقة", () =>
 
 test("مسارا التنزيل (القديم والمحروس) يمرّان بالحارس ولا يتوقفان عند النسخة الفارغة", () => {
   const n257 = fs.readFileSync(path.join(ROOT, "src/modules/add257.js"), "utf8");
-  assert.match(src, /dpBkEnsureSheet\(XLSX, wb\);\n\s*XLSX\.writeFile/); assert.match(n257, /dpBkEnsureSheet\(XLSX, wb\);[^\n]*\n\s*XLSX\.writeFile/);
+  assert.match(src, /dpBkEnsureSheet\(XLSX, wb\);[^\n]*\n\s*XLSX\.writeFile/);
+  /* ملف واحد يبنيه dpBkFile للمسارين */
+  assert.match(src, /async function dpBkXlsxLegacy\(id\)\{[\s\S]*?return dpBkFile\(data\)/); assert.match(n257, /return dpBkFile\(r\.data\)/); assert.doesNotMatch(n257, /XLSX\.writeFile/);
   assert.doesNotMatch(n257, /toast\("النسخة فارغة"\)/);
 });

@@ -122,7 +122,9 @@ function liveTasks(){ if (tkCh) sb.removeChannel(tkCh); tkCh = sb.channel("tk").
 const late = t => t.due && t.due < TODAY && TK_OPEN.includes(t.status);
 const onTime = t => t.status === "منجزة" && (!t.due || (t.done_at || "").slice(0, 10) <= t.due);
 const pname = id => whoName(id) || "—";
-function navBadge(){ const b = document.querySelector('#nav [data-nav="tasks"]'); if (!b) return; const n = S.tasks.filter(t => t.assignee === S.me?.id && TK_OPEN.includes(t.status)).length; let s = b.querySelector(".nb"); if (!s) { s = document.createElement("span"); s.className = "nb"; b.appendChild(s); } s.textContent = n || ""; s.hidden = !n; }
+/* عدّاد بجانب زر القائمة: يختفي عند الصفر */
+function navCount(v, n){ const b = document.querySelector(`#nav [data-nav="${v}"]`); if (!b) return; let s = b.querySelector(".nb"); if (!s) { s = document.createElement("span"); s.className = "nb"; b.appendChild(s); } s.textContent = n || ""; s.hidden = !n; }
+function navBadge(){ navCount("tasks", S.tasks.filter(t => t.assignee === S.me?.id && TK_OPEN.includes(t.status)).length); }
 function taskCard(t, mgr){
   return `<button type="button" class="tk ${t.seen_at ? "" : "unseen"} ${late(t) ? "late" : ""} ${t.status === "منجزة" ? "done" : ""}" data-task="${t.id}"><div class="rq-h"><b class="num rq-no">م-${esc(t.no ?? t.id)}</b><span class="chip ${TK_C[t.status]}">${esc(t.status)}</span>${t.prio === "عالية" ? `<span class="chip bad">عالية</span>` : ""}${late(t) ? `<span class="chip bad">متأخرة</span>` : ""}${t.waiting === "mgr" && t.status !== "منجزة" ? `<span class="chip warn">${ei("hand")}${mgr ? "يحتاج ردك" : "بانتظار الرد"}</span>` : ""}</div>
     <b>${esc(t.title)}</b>${t.details ? `<span class="s">${esc(t.details.slice(0, 120))}</span>` : ""}

@@ -44,14 +44,16 @@ function pRowPermit(r, w, forThis){ const d = WC.days(r.day, DAYS), need = addDa
 /* ما يصدر الآن: لا يدخل فيه درس يخالف وقته شرط الرد */
 const pReady = w => pWqItems(w).filter(it => !pIshaBad(w, it.row?.time || it.e?.time || it.a?.time));
 function pItemForm(it){ if (it.e && !it.top) return permitForm({ act_id:it.e.id }); permitForm({}); if (it.e) return pUse(it.e, it.top, it.row); pFind(it.w.no); $("#p-act-pick")?.remove(); pFillPlan(it.a, it.w); }
+/* بعد الإصدار الجماعي: ملف PDF لكل تصريح */
+async function pBulkFiles(rows){ closeDrawer(); render();
+  for (let i = 0; i < rows.length; i++) { toast(`يجهّز ملف PDF ${i + 1} من ${rows.length}…`); try { await permitView(rows[i].id); await permitPdf(rows[i].id); } catch (e) { logErr("add65:31", e); } } }
 async function pBulk(wid){ const w = wqById(wid); if (!w) return; if (!PAU.L) await pauLoad(); const items = pReady(w); if (!items.length) return toast(pWqItems(w).length ? "الباقي في هذا الكتاب وقته يخالف شرط الرد، اتفق مع المنسق على وقت آخر أولًا" : "كل أنشطة هذا الكتاب صدرت لها تصاريح");
   closeDrawer(); if (items.length === 1) return setTimeout(() => pItemForm(items[0]), 60); const rows = [], fail = []; window.PBULK = rows;
   try { for (let i = 0; i < items.length; i++) { const it = items[i]; toast(`يصدر التصريح ${i + 1} من ${items.length}…`);
       pItemForm(it);
       await new Promise(r => setTimeout(r, 40)); const n = rows.length; try { await permitIssue(); } catch (e) { logErr("add65:28", e); } if (rows.length === n) fail.push(it); } }
   finally { window.PBULK = null; }
-  closeDrawer(); render();
-  for (let i = 0; i < rows.length; i++) { toast(`يجهّز ملف PDF ${i + 1} من ${rows.length}…`); try { await permitView(rows[i].id); await permitPdf(rows[i].id); } catch (e) { logErr("add65:31", e); } }
+  await pBulkFiles(rows);
   pBulkSummary(w, rows, fail.length); }
 function pBulkSummary(w, rows, failed){ S.form = { kind:"pbulk", ids:rows.map(r => r.id) };
   openDrawer(`تصاريح الكتاب ${w.no}`, `<div class="check ${failed ? "warn" : "ok"}"><b>صدر ${arCount(rows.length, "تصريح")}${failed ? ` · تعذّر ${failed}، أصدره من نفس الكتاب` : ""}</b><span>لكل نشاط تصريح مستقل برقمه وباركوده وملف PDF خاص.</span></div>

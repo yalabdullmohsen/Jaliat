@@ -70,6 +70,8 @@ document.addEventListener("click", ev => { const f = ev.target.closest(".fx-btn"
 document.addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && !ev.defaultPrevented && !ev.repeat && ev.target.matches?.(".ax-c,[role=button]:not(button)")) { ev.preventDefault(); ev.target.click(); } });
 function fxRun(){ try { fxAll(); axLayout(); } catch (e) { logErr("fx282", e); } }
 hookOn("afterRender", () => fxRun(), "add282:fx");
-(function(){ let q = 0; const start = () => { const V = document.getElementById("view"); if (!V) return;
-    new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; fxRun(); }); }).observe(V, { childList:true, subtree:true }); };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start(); })();
+/* عند تغيّر محتوى الشاشة: مرة واحدة لكل إطار */
+function onViewChange(fn){ let q = 0; const start = () => { const V = document.getElementById("view"); if (!V) return;
+    new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; fn(); }); }).observe(V, { childList:true, subtree:true }); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start(); }
+onViewChange(() => fxRun());

@@ -77,8 +77,7 @@ hookOn("vPermits:list", h => canPermit() || S.canWrite ? prsInto(h) : h, "add126
 function wqTodo(){ return wqTodo0().map(t => { const c = prCoord(wqPermitsOf(t.w, wqActsOf(t.w))); return c?.ok ? { ...t, comm:`${c.name} (${c.phone})` } : t; }); }
 async function wqMarkSent(id){ const w = wqById(id); const c = w && prCoord(wqPermitsOf(w, wqActsOf(w)));
   if (!c?.ok) return wqMarkSent0(id);
-  const { data, error } = await sb.from("wq_notify").insert({ wq_id:w.id, outcome:"موافقة", coord:c.name, phone:waNum(c.phone), comm:c.comm || null }).select().single(); if (error) return writeFail(error);
-  S.wqn.set(w.id, data); toast(`عُلِّم: أُبلغ ${c.name} ✓`); wqForm(w.id); }
+  if (await wnSave(w, c, "موافقة", c.comm)) wqForm(w.id); }
 
 /* تراجع عن «تم الإبلاغ» من البطاقة نفسها (ضُغطت بالغلط) */
 document.addEventListener("click", async ev => { const u = ev.target.closest("[data-prundo]"); if (!u) return; ev.preventDefault(); ev.stopPropagation();

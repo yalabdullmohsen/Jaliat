@@ -17,7 +17,7 @@ portal | البوابة وحساباتها | add42 add187 add188 add189 add364 a
 khatibs | خطباء الجمعة | add44 add93 add101 add197 add200 add204 add207 add208 add209 add355 add361 add366 add368 add441
 sermons | التسجيلات والخطب | add43 add70 add195 add356 add373 add440 add448 add457
 rewards | المكافآت والآيبان | add9 add38 add55 add214 add215 add237 add257 add262 add344 add452
-communities | الجاليات والمنسقون | add34 add58 add75 add92 add192 add196 add326 add327
+communities | الجاليات والمنسقون | add34 add58 add75 add92 add196 add326 add327
 fix | إكمال البيانات | add29 add46 add191 add325
 mosques | المساجد | add27 add181 add198
 halls | القاعات | add12 add185

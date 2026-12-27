@@ -42,12 +42,7 @@ function dpLive(){
     .on("postgres_changes", { event:"*", schema:"public", table:"feature_requests" }, p => { DP.freq = up(DP.freq, p); dpNavBadge(); dpRefresh(); }).subscribe();
 }
 const dpRefresh = () => { if ((S.view === "dept" || S.view === "freq") && !$("#dp-dlg")?.open) render(); };
-function dpNavBadge(){
-  const b = $('#nav [data-nav="freq"]'); if (!b) return;
-  const n = dpOwner() ? DP.freq.filter(x => x.status === "جديد").length : 0;
-  let s = b.querySelector(".nb"); if (!s) { s = document.createElement("span"); s.className = "nb"; b.appendChild(s); }
-  s.textContent = n || ""; s.hidden = !n;
-}
+function dpNavBadge(){ navCount("freq", dpOwner() ? DP.freq.filter(x => x.status === "جديد").length : 0); }
 
 /* ---------- الواجهة ---------- */
 const dpChip = st => `<span class="dp-st" style="--c:${DP_STC[st] || "var(--muted)"}">${esc(st)}</span>`;

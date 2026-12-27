@@ -592,12 +592,33 @@ const T = {
     if (!r.ok) throw { code:"ENJ409", tbl, id, gone:!!r.gone, conflicts:r.conflicts || [], row:r.row };
     srvSnap(tbl, id); return r.row; },
   async del(tbl, id){ const { error, count } = await sb.from(tbl).delete({ count: "exact" }).eq("id", id); if (error) throw error; if (count === 0) throw { code: "42501" }; },
-  /* القوائم: يُرسل ما أُضيف وما عُدّل وما حُذف، لا القائمة كلها. يعيد أرقام المساجد التي بدّلها الخادم لأن زميلًا سبق إليها */
+  /* القوائم: يُرسل ما أُضيف وما عُدّل وما حُذف، لا القائمة كلها. يعيد أرقام المساجد التي بدّلها الخادم لأن زميلًا سبق إليها.
+     دالة واحدة (v754): كانت حولها طبقتان، إحداهما تُسقط هذا الرد فيتعطل حفظ نشاط بمسجد غير مسجل */
   async ref(r, list){
+    if (r === "comms") commDupGuard(list);
+    if (r === "coords") list = list.map(k => S.renamed?.[k.comm] ? { ...k, comm:S.renamed[k.comm] } : k);   /* حفظ قديم متأخر لا يعيد الاسم القديم */
+    const old = r === "comms" ? (S.comms || []).slice() : null, ids = await this.refSave(r, list);
+    if (old) commRenamed(old, list);
+    try { derive(); } catch (e) { logErr("ref:derive", e); }
+    return ids; },
+  async refSave(r, list){
     const ops = refOps(r, T.base("refs", jlRef(r))?.list || [], list); if (!ops.length) return {};
     const { data:x, error } = await sb.rpc("ref_save", { p_ref:jlRef(r), p_ops:ops }); if (error) throw error;
     T.done(x, "refs", jlRef(r)); return x.ids || {}; },
 };
+/* الجالية لا تتكرر باسم شبه مطابق (طلب يوسف 1/12/2026): «نيبالية - فلان» هي «النيبالية - فلان» */
+const commKey = s => norm(String(s || "")).replace(/[\s\-–—_ـ.]/g, "").replace(/^ال/, "");
+function commDupGuard(list){ const old = new Set((S.comms || []).map(c => c.name)), seen = new Map();
+  for (const c of list) { const k = commKey(c?.name); if (!k) continue; const o = seen.get(k);
+    if (o && o !== c.name && (!old.has(c.name) || !old.has(o))) throw new Error(`الجالية «${c.name}» موجودة باسم «${o}»، عدّل الموجودة بدل إضافة جديدة`);
+    if (!o) seen.set(k, c.name); } }
+/* إعادة تسمية جالية: الخادم ينقل الاسم (ref_source_sync) إلى المنسقين والموافقات والأنشطة والخطباء وحسابات البوابة؛ وهنا تُحدَّث النسخة المعروضة وحدها */
+function commRenamed(old, list){ const ren = {}; for (const n of list) { const o = old.find(x => x.no === n.no); if (o && o.name !== n.name) ren[o.name] = n.name; }
+  if (!Object.keys(ren).length) return;
+  S.renamed = { ...S.renamed, ...ren }; setTimeout(() => { for (const k of Object.keys(ren)) delete S.renamed[k]; }, 6e4);
+  const nw = L => (L || []).map(x => ren[x.comm] ? { ...x, comm:ren[x.comm] } : x); S.coords = nw(S.coords); S.docs = nw(S.docs);
+  let n = 0; for (const M of [S.acts, S.khatibs]) for (const [id, a] of M || []) if (ren[a.comm]) { M.set(id, { ...a, comm:ren[a.comm] }); if (M === S.acts) n++; }
+  toast(`حُدّث الاسم تلقائيًا في المنسقين والأنشطة (${arCount(n, "نشاط")})`); }
 /* آخر ما وصل من الخادم لكل سجل (نصًا، فلا يتغير بتعديل الكائن)، وS.snap نسخته لحظة فتح النافذة */
 const SRV = new Map();
 const SRV_L = { requests:"reqs", permits:"permits", bookings:"bks" };   /* قوائم تُحمَّل بمصفوفات لا بخرائط */

@@ -1,7 +1,10 @@
 // مصدر حقيقة واحد (أمر يوسف 22/12/2026): الواجهة تعتمد معرّف الخادم، ولا تنشر نسخًا بنفسها، وتعرض التعارض ولا تصلحه
 const { test } = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs");
 const R = f => fs.readFileSync(f, "utf8"), M = f => R("src/modules/" + f);
-test("تسمية الجالية ينشرها الخادم وحده", () => { const s = M("add74.js"), i = s.indexOf('if (r === "comms")'), b = s.slice(i, i + 1400); assert.doesNotMatch(b, /T\.put\(/); assert.doesNotMatch(b, /_ref74\("(coords|docs)"/); });
+test("تسمية الجالية ينشرها الخادم وحده", () => { const s = R("src/base/index.html"), i = s.indexOf("function commRenamed("), b = s.slice(i, i + 1200); assert.ok(i > 0); assert.doesNotMatch(b, /T\.(put|ref)\(/); });
+test("حفظ القوائم دالة واحدة لا يلفها غيرها، ويرجع رد الخادم لمن ناداه (v754: ضاع الرد فتعطل حفظ نشاط بمسجد غير مسجل)", () => {
+  for (const f of fs.readdirSync("src/modules").filter(x => x.endsWith(".js"))) assert.doesNotMatch(M(f), /(^|[^.\w])T\.ref = /, f);
+  const s = R("src/base/index.html"), i = s.indexOf("async ref(r, list){"); assert.match(s.slice(i, i + 900), /ids = await this\.refSave\(r, list\);[\s\S]*return ids; \}/); });
 test("كل جدول موثّق مرة واحدة، والوثيقة مطابقة للسجل", () => { const q = R("docs/migrations/2026-12-22_single_source.sql"), t = [...q.matchAll(/'\{([a-z0-9_,]+)\}'\)/g)].flatMap(m => m[1].split(","));
   assert.ok(t.length > 140); assert.equal(new Set(t).size, t.length); const d = R("docs/DATA_SOURCES.md"); for (const l of [...q.matchAll(/^  \('[a-z_]+', '([^']+)'/gm)]) assert.ok(d.includes("| " + l[1] + " |"), l[1]); });
 test("كشف التعارض للعرض فقط", () => { const s = M("add191.js"), b = s.slice(s.indexOf("const SCF = {")); assert.match(b, /source_conflicts/); assert.doesNotMatch(b, /\.(update|insert|upsert|delete)\(|T\.(put|del|ref)/); assert.match(b, /esc\(r\.subject/); });

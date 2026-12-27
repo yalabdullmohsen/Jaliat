@@ -111,13 +111,7 @@ async function dpBkXlsx(id){
   const r = await sb.rpc("dept_backup_get", { p_id:+id });
   if (pkgMissing(r.error)) return dpBkXlsxLegacy(id);
   if (r.error) return toast(r.error.code === "42501" ? "تنزيل محتوى نسخ القسم لمدير القسم فقط" : arFail("تعذّر التنزيل", r.error));
-  const data = r.data;
-  await loadXLSX(); const wb = XLSX.utils.book_new(); wb.Workbook = { Views:[{ RTL:true }] };
-  const NM = { dept_items:"السجلات", notes:"الملاحظات", feature_requests:"طلبات الإضافة", audit:"سجل التعديلات" };
-  const flat = x => { const o = {}; for (const [k, v] of Object.entries({ ...x, ...(x.data && typeof x.data === "object" ? x.data : {}) })) if (k !== "data") o[k] = v && typeof v === "object" ? JSON.stringify(v) : v; return o; };
-  for (const [t, rows] of Object.entries(data?.data?.tables || {})) if (rows?.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.map(flat)), NM[t] || t);
-  dpBkEnsureSheet(XLSX, wb);   /* v259: نسخة فارغة = ملف صالح بورقة «لا بيانات لهذا القسم» */
-  XLSX.writeFile(wb, `نسخة-${dpShort(data?.dept)}-${String(data?.at || TODAY).slice(0, 10)}.xlsx`);
+  return dpBkFile(r.data);
 }
 
 /* توزيع الموظفين: لمدير الإدارة العامة فقط، ولا يُمنح «كل الإدارة» من الواجهة */

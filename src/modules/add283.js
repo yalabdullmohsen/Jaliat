@@ -36,6 +36,4 @@ function alRun(){ const V = document.getElementById("view"); if (!V) return;
   try { alTrim(V); for (const c of AL_LISTS) if (S.view === c.view) V.querySelectorAll(c.list).forEach(l => alGroup(l, c)); } catch (e) { logErr("al283", e); } }
 document.addEventListener("click", ev => { const b = ev.target.closest(".al-more"); if (!b) return; AL.open.add(b.dataset.alg); alRun(); });
 hookOn("afterRender", () => alRun(), "add283:al");
-(function(){ let q = 0; const start = () => { const V = document.getElementById("view"); if (!V) return;
-    new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; alRun(); }); }).observe(V, { childList:true, subtree:true }); };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start(); })();
+onViewChange(() => alRun());
