@@ -8,6 +8,8 @@
    3) السلالم: الخطوط (--fs-*)، المسافات (--space-*)، الزوايا (--radius-*)، الظلال (--shadow-*).
    4) أسماء مستعارة قديمة (--bg و--ink و--primary و--mac-sh ...) تشير إلى الجديد، كي لا ينكسر شيء.
    v666 (أمر يوسف: أنعم وأهدأ): حدود وظلال أخف، زوايا أنعم، خلفيات الحالات أفتح، وأثقل وزن للخط 700.
+   v737 (أمر يوسف 27/12/2026: تهدئة الإضاءة): لا أبيض ناصعًا في الشاشة. السطح عاجي دافئ والخلفية أهدأ، والنص أخف من الأسود، والليلي أقل توهجًا.
+      الأبيض الصريح للأوراق وحدها (التصريح والكتب) وللطباعة.
       لا تعرّف أي متغير على :root في ملف آخر: اختبار design-tokens يرفض ذلك.
 
    v719 (أمر يوسف 26/12/2026): مصدر واحد للنظام والبوابة والتحقق من التصريح وتأكيد الخطبة. البناء يكتب منه brand/tokens.css لبقية الصفحات.
@@ -62,35 +64,35 @@
 
 :root{
   /* ---------- 2) الألوان الدلالية: الوضع الفاتح ---------- */
-  --color-bg:#F8F6F0;              /* خلفية الصفحة (v280: عاجي محايد بدل الرمادي المخضر) */
-  --color-surface:#FFFFFF;         /* البطاقات واللوحات */
-  --color-surface-2:#F5F2EA;       /* سطح ثانوي: حقول، أزرار هادئة */
-  --color-seg-on:#FFFFFF;          /* التبويب المختار فوق مساره؛ في الليل أفتح من المسار ليبرز */
-  --color-band:#F4EFE3;            /* شريط عاجي (رؤوس الجداول والأقسام) */
-  --color-text:#1B2A24;            /* النص الأساسي */
-  --color-text-muted:#5A645D;      /* نص ثانوي */
-  --color-text-subtle:#646D66;     /* نص خافت (تلميحات)؛ v243: كان #8A968F (2.8:1) فصار 4.6:1 على الخلفية (AA) */
-  --color-border:#E6E1D5;          /* الحدود */
-  --color-border-subtle:#EFEBE1;   /* فواصل داخلية */
-  --color-card-border:#EAE6DB;     /* v243: حدّ البطاقات الموحّد (add63.css) */
+  --color-bg:#F1EDE3;              /* خلفية الصفحة (v280: عاجي محايد بدل الرمادي المخضر) */
+  --color-surface:#FCFAF5;         /* البطاقات واللوحات */
+  --color-surface-2:#F5F1E7;       /* سطح ثانوي: حقول، أزرار هادئة */
+  --color-seg-on:#FFFDF8;          /* التبويب المختار فوق مساره؛ في الليل أفتح من المسار ليبرز */
+  --color-band:#ECE6D8;            /* شريط عاجي (رؤوس الجداول والأقسام) */
+  --color-text:#22302A;            /* النص الأساسي */
+  --color-text-muted:#545E58;      /* نص ثانوي */
+  --color-text-subtle:#5A635D;     /* نص خافت (تلميحات)؛ v243: كان #8A968F (2.8:1) فصار 4.6:1 على الخلفية (AA) */
+  --color-border:#DED8C9;          /* الحدود */
+  --color-border-subtle:#E9E4D8;   /* فواصل داخلية */
+  --color-card-border:#E2DCCE;     /* v243: حدّ البطاقات الموحّد (add63.css) */
   --color-focus:#14614A;           /* v243: حلقة تركيز لوحة المفاتيح (6.5:1) */
   --color-primary:#17654D;         /* الأخضر المؤسسي (v280: أخف كثافة، 6:1 على الأبيض) */
   --color-primary-strong:#0E4636;
   --color-on-primary:#FFFFFF;
-  --color-primary-soft:#EAF2EC;
-  --color-accent:#8C6410;          /* الذهبي الهادئ */
-  --color-accent-soft:#F8F1DF;
-  --color-success:#1B7A4B;  --color-success-soft:#E9F5EE;
-  --color-warning:#8A5A00;  --color-warning-soft:#FCF5E3;
-  --color-danger:#B02A1E;   --color-danger-soft:#FCEDEA;
-  --color-info:#1F5FA8;     --color-info-soft:#EAF2FB;
-  --color-neutral:#55615B;  --color-neutral-soft:#EFEDE6;   /* v280: حالات محايدة (مؤجل، منتهٍ، تاريخي) */
-  --color-review:#66508F;   --color-review-soft:#F0EBF7;    /* v280: يحتاج مراجعة */
-  --color-cat-1:#1C6B5C;    --color-cat-1-soft:#E1F0EC;   /* تصنيفات الأنشطة */
-  --color-cat-2:#8C6410;    --color-cat-2-soft:#F6EDD5;
-  --color-cat-3:#4E5D57;    --color-cat-3-soft:#EDECE5;
-  --color-nav-bg:#FFFFFF;          /* القائمة الجانبية */
-  --color-nav-bg-2:#FFFFFF;
+  --color-primary-soft:#E2ECE4;
+  --color-accent:#7D580D;          /* الذهبي الهادئ */
+  --color-accent-soft:#F4ECD8;
+  --color-success:#1A7146;  --color-success-soft:#E2EFE7;
+  --color-warning:#7F5300;  --color-warning-soft:#F8F0DC;
+  --color-danger:#A62A1F;   --color-danger-soft:#F8E7E3;
+  --color-info:#1F5A9E;     --color-info-soft:#E4EDF6;
+  --color-neutral:#55615B;  --color-neutral-soft:#E8E5DC;   /* v280: حالات محايدة (مؤجل، منتهٍ، تاريخي) */
+  --color-review:#66508F;   --color-review-soft:#EAE4F2;    /* v280: يحتاج مراجعة */
+  --color-cat-1:#1A6356;    --color-cat-1-soft:#DAEAE5;   /* تصنيفات الأنشطة */
+  --color-cat-2:#7D580D;    --color-cat-2-soft:#F1E7CE;
+  --color-cat-3:#4E5D57;    --color-cat-3-soft:#E6E4DB;
+  --color-nav-bg:#FAF7F0;          /* القائمة الجانبية */
+  --color-nav-bg-2:#FAF7F0;
   --color-nav-active:#0E4D3A;
   --color-nav-text:#1C1A15;
   --color-nav-muted:#5E574A;
@@ -98,10 +100,10 @@
 
   /* ---------- 3) الظلال (نظام واحد) ---------- */
   --shadow-xs:0 1px 2px rgba(48,38,16,.04);
-  --shadow-card:0 1px 2px rgba(48,38,16,.03),0 10px 28px -20px rgba(48,38,16,.16); /* v243/v280: ظل البطاقات الموحّد الأنعم */
+  --shadow-card:0 1px 2px rgba(48,38,16,.03),0 10px 28px -20px rgba(48,38,16,.12); /* v243/v280: ظل البطاقات الموحّد الأنعم */
   --shadow-sm:0 1px 2px rgba(48,38,16,.04),0 8px 22px -12px rgba(48,38,16,.10);
-  --shadow-md:0 2px 6px rgba(48,38,16,.05),0 20px 48px -18px rgba(48,38,16,.20);
-  --shadow-hover:0 2px 5px rgba(48,38,16,.04),0 18px 36px -22px rgba(48,38,16,.24);
+  --shadow-md:0 2px 6px rgba(48,38,16,.05),0 20px 48px -18px rgba(48,38,16,.15);
+  --shadow-hover:0 2px 5px rgba(48,38,16,.04),0 18px 36px -22px rgba(48,38,16,.17);
   --shadow-hairline:0 0 0 1px var(--color-border);
   --shadow-raised:var(--shadow-card);
   --shadow-raised-hover:var(--shadow-hover);
@@ -151,20 +153,21 @@
 
 /* ---------- 2) الألوان الدلالية: الوضع الداكن (مختار يدويًا، أو من النظام ما لم يُختر الفاتح) ---------- */
 /* ألوان الليل للشاشة وحدها: الطباعة نهارية دائمًا */
+@media print{:root{--color-bg:#FFFFFF; --color-surface:#FFFFFF; --color-nav-bg:#FFFFFF}}
 @media screen{:root[data-theme="dark"]{
-  --color-bg:#101613; --color-surface:#171F1B; --color-surface-2:#1E2823; --color-seg-on:#2D3832; --color-band:#222B25;
-  --color-text:#EAEBE3; --color-text-muted:#AEB7AD; --color-text-subtle:#8C978E;
-  --color-border:#2D3832; --color-border-subtle:#242E29;
-  --color-card-border:#28332D; --color-focus:#7CCBA9;
-  --color-primary:#5DB592; --color-primary-strong:#7CC7A8; --color-on-primary:#0A1711; --color-primary-soft:#1C3429;
-  --color-accent:#D9B870; --color-accent-soft:#312A17;
-  --color-success:#6FC79C; --color-success-soft:#1A3125;
-  --color-warning:#E0B65E; --color-warning-soft:#322A17;
-  --color-danger:#EE9A8D;  --color-danger-soft:#391F1B;
-  --color-info:#9ABCEB;    --color-info-soft:#1B2C40;
+  --color-bg:#141B17; --color-surface:#1B2420; --color-surface-2:#222C27; --color-seg-on:#303B35; --color-band:#252F29;
+  --color-text:#DCDED5; --color-text-muted:#A7B0A6; --color-text-subtle:#939D94;
+  --color-border:#2F3A34; --color-border-subtle:#27312C;
+  --color-card-border:#2B3630; --color-focus:#7CCBA9;
+  --color-primary:#5AAA89; --color-primary-strong:#74BA9C; --color-on-primary:#0A1711; --color-primary-soft:#1C3429;
+  --color-accent:#CBAE6C; --color-accent-soft:#312A17;
+  --color-success:#6ABB93; --color-success-soft:#1A3125;
+  --color-warning:#D2AC5C; --color-warning-soft:#322A17;
+  --color-danger:#E29386;  --color-danger-soft:#391F1B;
+  --color-info:#92B2DF;    --color-info-soft:#1B2C40;
   --color-neutral:#A9B6AF; --color-neutral-soft:#252E2A; --color-review:#C5B0EA; --color-review-soft:#261F38;
   --color-cat-1:#6CC7B0; --color-cat-1-soft:#12302A; --color-cat-2:#E0B858; --color-cat-2-soft:#33290F; --color-cat-3:#B7C4BD; --color-cat-3-soft:#1E2A25;
-  --color-nav-bg:#141B17; --color-nav-bg-2:#141B17; --color-nav-active:#1C3429; --color-nav-text:#ECE6D8; --color-nav-muted:#A39B88; --color-nav-label:#A39B88;
+  --color-nav-bg:#171F1B; --color-nav-bg-2:#171F1B; --color-nav-active:#1C3429; --color-nav-text:#DFDACD; --color-nav-muted:#A39B88; --color-nav-label:#A39B88;
   --shadow-xs:none;
   --shadow-card:0 1px 2px rgba(0,0,0,.28),0 8px 22px -12px rgba(0,0,0,.5);
   --shadow-sm:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.22);
@@ -173,19 +176,19 @@
 }}
 /* الداكن من إعداد الجهاز: القيم نفسها (كان النظامان المتوازيان يعطيان ظلال الفاتح هنا، وُحّدت في v221) */
 @media screen and (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="dark"]){
-  --color-bg:#101613; --color-surface:#171F1B; --color-surface-2:#1E2823; --color-seg-on:#2D3832; --color-band:#222B25;
-  --color-text:#EAEBE3; --color-text-muted:#AEB7AD; --color-text-subtle:#8C978E;
-  --color-border:#2D3832; --color-border-subtle:#242E29;
-  --color-card-border:#28332D; --color-focus:#7CCBA9;
-  --color-primary:#5DB592; --color-primary-strong:#7CC7A8; --color-on-primary:#0A1711; --color-primary-soft:#1C3429;
-  --color-accent:#D9B870; --color-accent-soft:#312A17;
-  --color-success:#6FC79C; --color-success-soft:#1A3125;
-  --color-warning:#E0B65E; --color-warning-soft:#322A17;
-  --color-danger:#EE9A8D;  --color-danger-soft:#391F1B;
-  --color-info:#9ABCEB;    --color-info-soft:#1B2C40;
+  --color-bg:#141B17; --color-surface:#1B2420; --color-surface-2:#222C27; --color-seg-on:#303B35; --color-band:#252F29;
+  --color-text:#DCDED5; --color-text-muted:#A7B0A6; --color-text-subtle:#939D94;
+  --color-border:#2F3A34; --color-border-subtle:#27312C;
+  --color-card-border:#2B3630; --color-focus:#7CCBA9;
+  --color-primary:#5AAA89; --color-primary-strong:#74BA9C; --color-on-primary:#0A1711; --color-primary-soft:#1C3429;
+  --color-accent:#CBAE6C; --color-accent-soft:#312A17;
+  --color-success:#6ABB93; --color-success-soft:#1A3125;
+  --color-warning:#D2AC5C; --color-warning-soft:#322A17;
+  --color-danger:#E29386;  --color-danger-soft:#391F1B;
+  --color-info:#92B2DF;    --color-info-soft:#1B2C40;
   --color-neutral:#A9B6AF; --color-neutral-soft:#252E2A; --color-review:#C5B0EA; --color-review-soft:#261F38;
   --color-cat-1:#6CC7B0; --color-cat-1-soft:#12302A; --color-cat-2:#E0B858; --color-cat-2-soft:#33290F; --color-cat-3:#B7C4BD; --color-cat-3-soft:#1E2A25;
-  --color-nav-bg:#141B17; --color-nav-bg-2:#141B17; --color-nav-active:#1C3429; --color-nav-text:#ECE6D8; --color-nav-muted:#A39B88; --color-nav-label:#A39B88;
+  --color-nav-bg:#171F1B; --color-nav-bg-2:#171F1B; --color-nav-active:#1C3429; --color-nav-text:#DFDACD; --color-nav-muted:#A39B88; --color-nav-label:#A39B88;
   --shadow-xs:none;
   --shadow-card:0 1px 2px rgba(0,0,0,.28),0 8px 22px -12px rgba(0,0,0,.5);
   --shadow-sm:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.22);

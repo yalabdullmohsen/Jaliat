@@ -3,6 +3,6 @@ const isMulti = n => S.comms.some(c => c.name === n && c.multi);
 const MLANGS = ["البنغالية","الأوردية","المليبارية","مالايالم","التاميلية","التلغو","السنهالية","الإنجليزية","الفلبينية","الإندونيسية","النيبالية","الفارسية","الفرنسية","السواحلية","الأمهرية","الصينية","أخرى"];
 function fLangSync(v){ const c = $("#f-comm"); if (!c) return; let w = $("#f-lang-w");
   if (!isMulti(c.value)) { w?.remove(); return; }
-  if (!w) { const box = c.closest(".fld") || c.parentElement; box.insertAdjacentHTML("afterend", `<div class="fld" id="f-lang-w"><label for="f-lang">لغة النشاط</label><select class="f" id="f-lang"><option value="">— اختر اللغة —</option>${MLANGS.map(l => `<option>${l}</option>`).join("")}</select></div>`); }
+  if (!w) { const box = c.closest(".fld") || c.parentElement; box.insertAdjacentHTML("afterend", `<div class="fld" id="f-lang-w"><label for="f-lang">لغة النشاط</label><select class="f" id="f-lang"${dis()}><option value="">— اختر اللغة —</option>${MLANGS.map(l => `<option>${l}</option>`).join("")}</select></div>`); }
   if (v !== undefined) $("#f-lang").value = v || ""; }
 
