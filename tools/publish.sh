@@ -6,7 +6,7 @@ G=yalabdullmohsen/Jaliat; R=https://github.com/$G.git; H=$(git rev-parse HEAD); 
 git fetch -q $R +main:refs/tmp/main || { echo "تعذّر الوصول إلى GitHub"; exit 1; }
 [ "$(git rev-parse refs/tmp/main)" = "$H" ] && { echo "نُشر: $V (منشورة من قبل، لا إعادة)"; exit 0; }
 git merge-base --is-ancestor refs/tmp/main HEAD || { echo "main ليس سلفًا لعملك: ادمجه أولًا"; exit 1; }
-run() { timeout 30 gh run list -R $G -b release -L 5 --json status,conclusion,headSha,databaseId -q "[.[]|select(.headSha==\"$H\")][0]|\"\(.status) \(.conclusion) \(.databaseId)\"" 2>/dev/null; }
+run() { timeout 30 gh run list -R $G -w gate.yml -b release -L 5 --json status,conclusion,headSha,databaseId -q "[.[]|select(.headSha==\"$H\")][0]|\"\(.status) \(.conclusion) \(.databaseId)\"" 2>/dev/null; }
 case "$(run)" in queued*|in_progress*|waiting*|pending*) echo "هذه النسخة تُفحص الآن: انتظار نتيجتها بلا دفع ثانٍ";; *)
   python3 tools/pii_scan.py || { echo "لم يُدفع: بيانات حساسة في الملفات"; exit 1; }   # بعد commit: يشمل الملفات الجديدة قبل الدفع
   python3 tools/pii_scan.py --commits HEAD --not refs/tmp/main || { echo "لم يُدفع: بيانات حساسة في تاريخ ما سيُدفع"; exit 1; }

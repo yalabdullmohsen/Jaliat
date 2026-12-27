@@ -2,7 +2,3 @@
    حتى لا يتكرر العمل على طلب واحد: على كل طلب أُنجز ما يلزمه (كُتب كتابه) شارة «✓ تم اتخاذ اللازم: فلان، متى»
    في «طلبات المنسقين» وفي «صندوق البوابة» وداخل الطلب نفسه. المصدر data.done {at, by} الذي يكتبه زر «تم عمل اللازم». */
 const rqDoneTx = r => { const d = r?.data?.done; return d ? `✓ تم اتخاذ اللازم: ${whoName(d.by) || "موظف"}، ${fmtTime(d.at)}` : ""; };
-/* داخل الطلب: من أنجزه ومتى */
-hookOn("reqForm", async id => { const r = S.reqs.find(x => x.id === id), t = rqDoneTx(r); if (!t || S.form?.id !== id) return;
-  const box = document.querySelector(".drawer-b .rq-done b"); if (box) box.textContent = t + (r.status === "بانتظار الموافقة" ? "، بانتظار الموافقة" : "");
-  else document.querySelector(".drawer-b .rqd")?.insertAdjacentHTML("afterend", `<div class="check rq-done"><b>${esc(t)}</b></div>`); }, "add333");

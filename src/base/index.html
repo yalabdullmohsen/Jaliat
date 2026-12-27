@@ -883,7 +883,7 @@ function vNotes0(){
 /* ---------------- drawer & forms ---------------- */
 let DRWN = 0;   /* رقم النافذة المفتوحة: يتغير مع كل فتح */
 function openDrawer(title, body, foot){ DRWN++;
-  const d = $("#drawer"); if (!d.classList.contains("rd5-w")) d.classList.remove("rd5-on");
+  const d = $("#drawer"); d.classList.remove("rd5-on");
   d.innerHTML = `<div class="drawer-h"><h3>${esc(title)}</h3><button class="x" data-close aria-label="إغلاق">×</button></div><div class="drawer-b">${body}</div><div class="drawer-f">${foot || ""}</div>`;
   bellClose(); d.hidden = false; $("#scrim").hidden = false; S.snap = new Map(SRV); S.snapL = Object.fromEntries(Object.values(SRV_L).map(l => [l, [...(S[l] || [])]]));
   const first = d.querySelector("input,select,textarea"); if (first && S.canWrite) first.focus();

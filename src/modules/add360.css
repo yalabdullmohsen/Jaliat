@@ -1,6 +1,6 @@
 /* v389: صفحة تفاصيل الطلب */
 :root .drawer.rd5-on{width:min(860px,100%)}
-.rd5-w .drawer-b>*{visibility:hidden}.rd5-w .drawer-b::before{content:"جارٍ تجهيز الطلب…";display:block;padding:24px;color:var(--color-text-muted)}
+.rd5-wait{padding:24px;color:var(--color-text-muted)}
 .rd5{display:grid;gap:14px;min-width:0}.rd5>*{min-width:0}
 .rd5-h{display:grid;gap:5px;padding:14px 16px;border:1px solid var(--color-border-subtle);border-radius:var(--r);background:var(--color-primary-soft)}
 .rd5-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rd5-k{font-weight:700;color:var(--color-primary);font-size:var(--fs-md)}.rd5-w{font-size:var(--fs-lg);line-height:1.5}
@@ -20,3 +20,20 @@ details.rd5-e{display:block}.rd5-e>summary{cursor:pointer;font-weight:700;min-he
 @media (max-width:560px){.rd5-n .btn{grid-column:1}.rd5-n,.rd5-m{grid-template-columns:minmax(0,1fr);gap:2px}.rd5-s{padding:12px}.rk-dl>div{grid-template-columns:100px minmax(0,1fr)}}
 .rd5-ml{white-space:pre-line}
 .rd5-q{margin:0;white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere}
+/* تنبيهات بطاقة القرار أسطر قصيرة، والطلب المعاد بعد رفض سطر مطوي */
+.rq445-n { margin: 0; font-size: var(--fs-sm); line-height: 1.6; color: var(--color-warning); }
+.rq445-n.ok { color: var(--color-success); }
+.rq445-n.bad { color: var(--color-danger); }
+.rd5 .rq445-prev > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; cursor: pointer; }
+.rd5 .rq445-prev[open] > summary { margin-bottom: 8px; }
+.rd5 .rq445-prev .sg-df { margin: 6px 0; }
+.rd5 .rn2-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* «تحتاج إجراء»: الصف كله يفتح الطلب، والنص سطران على الأكثر */
+.pin-r[data-pin] { cursor: pointer; }
+.pin-r .pin-w { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* أقسام مطوية بعنوان واحد، وعنوان خانات الإكمال */
+.rd5 .rq445-fold > summary { cursor: pointer; font-weight: 700; }
+.rd5 .rq445-fold[open] > summary { margin-bottom: 10px; }
+.rd5 .rq445-t { margin: 0; font-weight: 700; }
+.rd5 .rn2-act { display: flex; flex-wrap: wrap; gap: 8px; }
+.rd5 .rn2-act .btn { flex: 1 1 140px; }

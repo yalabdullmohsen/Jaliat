@@ -11,7 +11,7 @@
 
 ## الطبقات
 لا طبقات متبقية (v705): لا دالة يُعاد تعريفها في وحدة لاحقة، واختبار `no-wrappers` يمنع عودتها. الإضافة إلى دالة قائمة بـ`hookOn`، أو بتعديل مرحلتها.
-مراحل الدوال الكبيرة: `vMosques` (mosTable ← mosKind ← mosTabs)، `permitView` (permitSheet ← permitPc ← permitPage ← permitOpen)، `reqForm` (reqDrawer0 ← reqDrawer ← reqFormPc ← reqOpen330)، `iaAnswer` (iaAnswerRules ← iaAnswerFind ← iaAnswerSem)، `vRewards` (vRewardsAll ← vRewardsApr).
+مراحل الدوال الكبيرة: `vMosques` (mosTable ← mosKind ← mosTabs)، `permitView` (permitSheet ← permitPc ← permitPage ← permitOpen)، `iaAnswer` (iaAnswerRules ← iaAnswerFind ← iaAnswerSem)، `vRewards` (vRewardsAll ← vRewardsApr).
 
 ## لا يُحذف آليًا
 مفاتيح ترجمة البوابة: حُذف 34 مفتاحًا لا ذكر لها في الواجهة ولا الدوال الخادمية ولا القاعدة (v406). الباقي خارج الكود نصه من الخادم أو من صيغ الجمع، فيبقى.
@@ -87,4 +87,4 @@
 ## v737 (27/12/2026): نموذج النشاط قالب واحد
 - `actFormAll` في `src/base/index.html` بترتيبه النهائي، بدل قالب تعيد 20 إضافة في 18 وحدة ترتيبه بعد رسمه. ما يخص موضوعًا آخر دالة باسمها في وحدته (`actPermitBtns`، `actTaskBtn`، `actExecBox`، `actHallBox`، `actRepField`، `actLinks`، `actGoto`، `actPermitAsk`)، وتُستدعى بـ`part` فلا يُسقط خطؤها النموذج.
 - الإثبات: 39 حالة (3 أدوار، جديد ونسخ ومسودة وندوة وتعارض وتصريح ناقص ومهمة) مطابقة حرفيًا.
-- الباقي: نموذج طلب المنسق (`reqDrawer`): 14 خطوة `reqFormHook` و16 خطاف `reqForm`، بعضها ينتظر الخادم ويحكم أزرار الاعتماد. يُحوَّل في نسخة مستقلة بمقارنة كل أنواع الطلبات وحالاتها وأدوارها.
+- v741: نموذج طلب المنسق كان 14 خطوة `reqFormHook` و16 خطاف `reqForm`، وصار قالبًا واحدًا (`rd5Body` في add360) وكل قسم دالة باسمها. الإثبات: 150 حالة (50 نوعًا وحالة × 3 أدوار) مقارنة حرفيًا مع v740، والفروق كلها مقصودة. لا يبقى نموذج بطبقات.

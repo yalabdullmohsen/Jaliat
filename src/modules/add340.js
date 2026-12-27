@@ -69,13 +69,13 @@ function ibSaveFollowup(user,dept,key,undo){
   return undo ? tbl.delete().eq("user_id",user).eq("dept",dept).eq("request_key",key)
     : tbl.upsert({user_id:user,dept,request_key:key},{onConflict:"user_id,dept,request_key",ignoreDuplicates:true});
 }
-function rq340Flow(r){
+function rq340Flow(r, ackBtn = true){
   const d = r.data || {}, ack = d.ack, own = rq340Owner(r), done = RQ340_DONE.includes(r.status) || d.done, k = d.kind || "جديد";
   const st = (n, on, t, body) => `<li class="rf-s ${on ? "ok" : ""}"><span class="rf-n">${on ? "✓" : n}</span><div><b>${t}</b>${body}</div></li>`;
   const who = id => esc(pname(id) || "—");
   const people = (S.profiles || []).filter(p => p.id && p.active !== false);
   const s1 = st(1, !!ack, "الاستلام", ack ? `<span class="rf-m">استُلم ${ack.at ? fmt(String(ack.at).slice(0, 10)) : ""}${ack.by ? ` بواسطة ${who(ack.by)}` : ""}، والمنسق يرى: «تم استلام طلبكم، وجاري عمل اللازم»</span>`
-    : (S.canWrite && !done ? `<span class="rf-m">لم يُبلَّغ المنسق بعد</span><button type="button" class="btn btn-primary" data-rf340="ack">تم الاستلام</button>` : `<span class="rf-m">—</span>`));
+    : (S.canWrite && !done ? `<span class="rf-m">لم يُبلَّغ المنسق بعد</span>${ackBtn ? `<button type="button" class="btn btn-primary" data-rf340="ack">تم الاستلام</button>` : ""}` : `<span class="rf-m">—</span>`));
   const s2 = st(2, !!own, "المسؤول عن الطلب", (own ? `<span class="rf-m">${who(own.id)}${own.by && own.by !== own.id ? `، أسنده ${who(own.by)}` : ""}</span>` : `<span class="rf-m">لم يُسند لأحد</span>`)
     + (S.canWrite && !done && (!own || S.admin) ? `<span class="rf-a"><select class="f" data-rf340own aria-label="إسناد الطلب"><option value="">${own ? "تغيير المسؤول…" : "إسناد إلى…"}</option>${people.map(p => `<option value="${esc(p.id)}">${esc(p.name || p.username || "")}${p.id === S.me.id ? " (أنا)" : ""}</option>`).join("")}</select></span>` : ""));
   const s3 = st(3, !!done, "الإنجاز", done ? `<span class="rf-m">${esc(r.status === "مرفوض" ? "اعتُذر عن الطلب" : "تم عمل اللازم")}${d.done?.at ? ` في ${fmt(String(d.done.at).slice(0, 10))}` : ""}${d.done?.by ? ` بواسطة ${who(d.done.by)}` : ""}</span>`
@@ -107,23 +107,12 @@ function rq340Team(r){
     <p class="tc-n">الطلب لا يغيّر النظام وحده. بعد المراجعة عدّل «المنسقون» ثم اضغط «تم عمل اللازم وإغلاق الطلب».</p>
     <div class="br-acts"><button type="button" class="btn" data-go="coords">فتح «المنسقون»</button></div></section>`;
 }
-hookOn("reqForm", async id => { const r = S.reqs.find(x => x.id === id); if (!r || S.form?.id !== id) return;
-  const b = $(".drawer-b"); if (!b) return; b.querySelector(".rf340")?.remove(); b.querySelector(".tc340")?.remove();
-  const top = b.querySelector(".rq339"); if (top) top.insertAdjacentHTML("afterend", rq340Flow(r)); else b.insertAdjacentHTML("afterbegin", rq340Flow(r));
-  /* ما كتبه المنسق */
-  const sm = b.querySelector(".rqd summary b"); if (sm) sm.textContent = `ما كتبه المنسق في الطلب ${rqNo(r)}`;
-  const tc = rq340Team(r); if (tc) { const rqd = b.querySelector(".rqd"); rqd?.querySelectorAll(".rqd-n").forEach(n => { if (/بيانات الفريق المرسلة/.test(n.querySelector("span")?.textContent || "")) n.remove(); });
-    (rqd || b.querySelector(".rf340")).insertAdjacentHTML("afterend", tc); }
-  if (!(r.data?.acts || []).length && ["تحديث بيانات", "حجز قاعة"].includes(r.data?.kind)) document.querySelector(".drawer-f [data-rqapprove]")?.setAttribute("hidden", "");
-  /* بطاقة «معاملة نشاط جالية» تخص طلبات الأنشطة فقط */
-  if (["تحديث بيانات", "حجز قاعة"].includes(r.data?.kind)) b.querySelector(":scope > .pc-bar")?.remove();
-}, "add340");
 async function rq340SetOwner(id, uid){ const r = S.reqs.find(x => x.id === id); if (!r) return; const now = new Date().toISOString();
   const data = { ...r.data, owner:uid ? { id:uid, by:S.me.id, at:now } : null };
   if (!(await rqPatch(r, data))) return;
   bellRefresh(); ibBadges(true); toast(uid ? `أُسند الطلب إلى ${pname(uid)}، ويظهر في «صندوق عملي» عنده` : "أُلغي الإسناد"); reqForm(r.id); render(); }
 document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-rf340]"); if (!t) return;
-  if (t.dataset.rf340 === "ack") { t.disabled = true; await rqAck(""); } });
+  if (t.dataset.rf340 === "ack") { t.disabled = true; await rqAck(); } });
 document.addEventListener("change", ev => { const s = ev.target.closest && ev.target.closest("[data-rf340own]"); if (!s || !s.value || !S.form?.id) return; rq340SetOwner(S.form.id, s.value); });
 
 

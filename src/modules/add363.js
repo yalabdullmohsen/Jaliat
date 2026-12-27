@@ -17,8 +17,7 @@ const lcCut = L => L.map(x => { const acts = x.acts.filter(e => !lcOn(e)); retur
 }
 const lcBox = (L, t) => `<div class="check warn lc-b"><b>${esc(t)}</b><span>${esc(L.map(x => x.join(": ")).join("\n"))}</span></div>`;
 /* طلب من البوابة لدرس قائم تصريحه ساري: تنبيه للموظف قبل الاعتماد (القرار له) */
-{ hookOn("reqForm", async id => { const r = S.reqs.find(x => x.id === id), C = r?.data?.cover; if (!Array.isArray(C) || !C.length || S.form?.id !== id) return;
-  $(".drawer-b")?.insertAdjacentHTML("afterbegin", lcBox(C.map(c => [c.mosque || "درس", `النشاط رقم ${c.n}، التصريح ${c.pno} ساري حتى ${fmt(c.until)}`]), "في الطلب درس مسجل وتصريحه ساري")); }, "add363"); }
+const rqCoverBox = r => { const C = r.data?.cover; return Array.isArray(C) && C.length ? lcBox(C.map(c => [c.mosque || "درس", `النشاط رقم ${c.n}، التصريح ${c.pno} ساري حتى ${fmt(c.until)}`]), "في الطلب درس مسجل وتصريحه ساري") : ""; };
 function rnLetters(no){ return lcWith(no, () => rnLetters0(no)); }
 function iaRenew(E, today, warn){ return iaRenew0((E || []).filter(e => !lcOn(e)), today, warn); }
 /* دروس منتهية لا تدخل كتاب التجديد (rnBlock) */

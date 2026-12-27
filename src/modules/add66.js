@@ -100,21 +100,3 @@ function pGate(){ const g = id => document.querySelector("#" + id)?.value || "",
   return E; }
 hookOn("permitIssue:guard", () => { const E = pGate(); if (E.length) { if (!window.PBULK) toast("دقّق قبل الإصدار: " + E[0] + (E.length > 1 ? ` (+${E.length - 1})` : "")); return null; } }, "add66:gate");
 
-/* v96: PDF لبيانات الطلب لإرفاقه بالكتاب الموجه لإدارة المساجد */
-async function rqPdf(id){ const r = S.reqs.find(x => x.id === id); if (!r) return; const d = r.data || {}, acts = d.acts || [];
-  const box = document.createElement("div"); box.dir = "rtl"; box.style.cssText = "position:fixed;left:-9999px;top:0;width:760px;background:#fff;color:#111;font-family:Cairo,Arial,sans-serif;padding:28px;line-height:1.8;font-size:14px";
-  const row = (k, v) => v ? `<tr><td style="border:1px solid #999;padding:5px 8px;background:#e8f3ec;width:150px;font-weight:700">${k}</td><td style="border:1px solid #999;padding:5px 8px">${esc(v)}</td></tr>` : "";
-  box.innerHTML = `<h2 style="text-align:center;color:#006C35;margin:0 0 4px">بيانات طلب نشاط</h2><div style="text-align:center;margin-bottom:12px">رقم الطلب ${esc(rqNo ? rqNo(r) : "")} · ${esc(fmt(d.date || (r.created_at || "").slice(0, 10)))}</div>
-  <table style="width:100%;border-collapse:collapse;margin-bottom:14px">${row("الجهة الطالبة", d.org)}${row("الجالية", d.comm)}${row("المنسق", d.coord)}${row("الهاتف", d.phone)}${row("الموضوع", d.subj)}</table>
-  ${acts.map((a, i) => `<table style="width:100%;border-collapse:collapse;margin-bottom:12px"><tr><td colspan="2" style="background:#006C35;color:#fff;padding:5px 8px;font-weight:700">النشاط ${i + 1}</td></tr>${row("النوع", a.type)}${row("عنوان الدرس", a.title)}${row("النبذة", a.summary)}${row("المسجد", a.mosRaw || a.mosque)}${row("المحافظة", a.gov)}${row("الأيام", (a.days || []).join("، "))}${row("الوقت", a.time)}${row("المحاضر", a.lect)}${row("اعتماد المحاضر", a.lectOk)}</table>`).join("")}
-  ${d.notes ? `<p><b>ملاحظات:</b> ${esc(d.notes)}</p>` : ""}`;
-  document.body.appendChild(box); toast("يجهّز PDF…");
-  try { await loadScript("https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js"); await loadScript("vendor/jspdf@2.5.1/jspdf.umd.min.js");
-    const cv = await html2canvas(box, { scale:2, backgroundColor:"#ffffff", logging:false }); const { jsPDF } = window.jspdf; const pdf = new jsPDF({ unit:"mm", format:"a4", compress:true });
-    const W = 210, H = 297, m = 8, pw = W - 2 * m, ph = cv.height * pw / cv.width, pageH = H - 2 * m; let y = 0;
-    while (y < ph) { if (y) pdf.addPage(); const sh = Math.min(pageH, ph - y), c2 = document.createElement("canvas"); c2.width = cv.width; c2.height = Math.ceil(sh * cv.width / pw); c2.getContext("2d").drawImage(cv, 0, Math.floor(y * cv.width / pw), cv.width, c2.height, 0, 0, cv.width, c2.height); pdf.addImage(c2.toDataURL("image/jpeg", .92), "JPEG", m, m, pw, sh); y += pageH; }
-    const f = new File([pdf.output("blob")], `Request-${String(r.no || id).replace(/[^A-Za-z0-9-]/g, "") || "req"}.pdf`, { type:"application/pdf" });
-    const u = URL.createObjectURL(f), a = document.createElement("a"); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 8000); toast("تم تنزيل PDF الطلب");
-  } catch (e) { toast("تعذر إنشاء PDF"); } finally { box.remove(); } }
-reqFormHook(async function(id){ if (S.form?.id !== id) return; const f = $(".drawer-f"); if (f && !f.querySelector("[data-rqpdf]")) f.insertAdjacentHTML("afterbegin", `<button type="button" class="btn" data-rqpdf="${id}">${icon("i-doc")} تحميل PDF للطلب</button>`); });
-document.addEventListener("click", ev => { const b = ev.target.closest("[data-rqpdf]"); if (b) { ev.preventDefault(); rqPdf(b.dataset.rqpdf); } });

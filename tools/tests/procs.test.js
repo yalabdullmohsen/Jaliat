@@ -108,7 +108,8 @@ test("اعتماد المكافآت: الخطب مسجلة وطلبات تصحي
 });
 
 test("الوحدة: أغلفة على دوال الفتح والرادار، procState مكشوف، بلا <style> ولا كتابة ولا مراسلة", () => {
-  for (const [n, f] of [["actFormPc", "actFormAll"], ["reqFormPc", "reqDrawer"], ["permitPc", "permitSheet"], ["bkFormPc", "bkFormAll"]]) assert.match(js, new RegExp(`const ${n} = pcWrap\\(${f},`), f);
+  for (const [n, f] of [["actFormPc", "actFormAll"], ["permitPc", "permitSheet"], ["bkFormPc", "bkFormAll"]]) assert.match(js, new RegExp(`const ${n} = pcWrap\\(${f},`), f);
+  assert.match(rd("src/modules/add360.js"), /pcBar\(procState\("activity", \{ req:r \}\), "req:" \+ r\.id\)/, "خطوات المعاملة داخل نافذة الطلب");
   assert.match(rd("src/modules/add218.js"), /data-pcrd="\$\{esc\(rdKey\(r\)\)\}"/, "بطاقة الرادار تمر بمحرك الإجراءات");
   assert.match(rd("src/modules/add217.js"), /pcRdInfo\(r\)[\s\S]*data-pcrd="\$\{k\}"/, "سطر الإحاطة يمر بمحرك الإجراءات");
   assert.match(js, /Object\.assign\(window, \{ PROC_DEFS, procState, procOpen, procFromRadar \}\)/);
