@@ -50,12 +50,12 @@
    "fld(\"rq-comm\", \"الجالية\", sel(\"rq-comm\", commNames, d.comm))": 1,
    "fld(\"rq-coord\", \"المنسق / الموقّع\", `<input class=\"f\" id=\"rq-coord\" value=\"${esc(d.coord || \"\")}\" list=\"rq-cl\"><datalist id=\"rq-cl\">${coords.map(c => `<option value=\"${esc(c.name)}\">`).join(\"\")}</datalist>`)": 1,
    "fld(\"rq-date\", \"تاريخ الطلب\", `<input class=\"f\" type=\"date\" id=\"rq-date\" value=\"${esc(d.date || \"\")}\">`)": 1,
-   "fld(\"rq-doc\", \"رقم الموافقة\", `<input class=\"f num\" id=\"rq-doc\" dir=\"ltr\" placeholder=\"2609-0000\" value=\"${esc(d.doc || \"\")}\" list=\"rq-dl\"><datalist id=\"rq-dl\">${S.docs.slice(-300).map(x => `<option value=\"${esc(x.no)}\">`).join(\"\")}</datalist>`)": 1,
-   "fld(\"rq-e\", \"إلى\", `<input class=\"f\" type=\"date\" id=\"rq-e\" value=\"${esc(d.end || \"\")}\">`, \"لا تتجاوز 6 أشهر\")": 1,
+   "fld(\"rq-doc\", \"رقم الموافقة\", `<input class=\"f num\" id=\"rq-doc\" dir=\"ltr\" placeholder=\"2609-0000\" value=\"${esc(d.doc || un && a.docNo || \"\")}\" list=\"rq-dl\"><datalist id=\"rq-dl\">${S.docs.slice(-300).map(x => `<option value=\"${esc(x.no)}\">`).join(\"\")}</datalist>`)": 1,
+   "fld(\"rq-e\", \"إلى\", `<input class=\"f\" type=\"date\" id=\"rq-e\" value=\"${esc(d.end || un && a.end || \"\")}\">`, \"لا تتجاوز 6 أشهر\")": 1,
    "fld(\"rq-notes\", \"ملاحظات\", `<textarea class=\"f\" id=\"rq-notes\" rows=\"2\">${esc(d.notes || \"\")}</textarea>`)": 1,
    "fld(\"rq-org\", \"الجهة الطالبة\", `<input class=\"f\" id=\"rq-org\" value=\"${esc(d.org || \"\")}\"${dis()}>`)": 1,
    "fld(\"rq-phone\", \"الهاتف\", `<input class=\"f num\" id=\"rq-phone\" dir=\"ltr\" value=\"${esc(d.phone || coords.find(c => c.name === d.coord)?.phone || \"\")}\">`)": 1,
-   "fld(\"rq-s\", \"من\", `<input class=\"f\" type=\"date\" id=\"rq-s\" value=\"${esc(d.start || \"\")}\">`)": 1,
+   "fld(\"rq-s\", \"من\", `<input class=\"f\" type=\"date\" id=\"rq-s\" value=\"${esc(d.start || un && a.start || \"\")}\">`)": 1,
    "fld(\"rq-st\", \"الحالة\", sel(\"rq-st\", RQ_ST, r.status))": 1,
    "fld(\"rq-subj\", \"الموضوع\", `<input class=\"f\" id=\"rq-subj\" value=\"${esc(d.subj || \"\")}\">`)": 1,
    "jlFri() ? tbl([\"الأنشطة الجارية\", \"أنشطة جديدة\", \"موافقات جديدة\", \"طلبات واردة\", \"خطب الجمعة المسجلة\"], [[act.length, nw.length, docs.length, reqs.length, serm.filter(r => r.who !== \"none\").length]]) : tbl([\"الأنشطة الجارية\", \"أنشطة جديدة\", \"موافقات جديدة\", \"طلبات واردة\"], [[act.length, nw.length, docs.length, reqs.length]])": 1,
@@ -111,7 +111,7 @@
    "aiNote": 1
   },
   "src/modules/add122.js": {
-   "aiBtn(`data-aireq=\"${esc(id)}\"`, \"لخّص الطلب\", \"سطر واحد مع المطلوب من المساعد الذكي\")": 1,
+   "aiBtn(`data-aireq=\"${esc(r.id)}\"`, \"لخّص الطلب\", \"سطر واحد مع المطلوب من المساعد الذكي\")": 1,
    "aiNote": 1
   },
   "src/modules/add123.js": {
@@ -119,7 +119,7 @@
    "alts.map(a => esc(a.label)).join(\"<br>\")": 1
   },
   "src/modules/add125.js": {
-   "aiBtn(`data-aitr=\"${esc(id)}\"`, \"ترجمة إلى العربية\", \"ترجمة نصوص الطلب من المساعد الذكي\")": 1,
+   "aiBtn(`data-aitr=\"${esc(r.id)}\"`, \"ترجمة إلى العربية\", \"ترجمة نصوص الطلب من المساعد الذكي\")": 1,
    "aiNote": 1
   },
   "src/modules/add126.js": {
@@ -146,7 +146,6 @@
    "r.all": 1,
    "r.ontime": 1,
    "ro": 4,
-   "rqNo(r)": 1,
    "s": 1,
    "seg": 1,
    "sel(\"tk-m\", months, ym, \"كل الفترات\")": 1,
@@ -925,17 +924,10 @@
   "src/modules/add326.js": {
    "extra || \"\"": 1
   },
-  "src/modules/add330.js": {
-   "acts": 1,
-   "l": 1,
-   "row(\"الجالية\", esc(d.comm || \"\"))": 1,
-   "row(\"الجهة المنظمة\", esc(d.org || \"\"))": 1,
-   "row(\"المرسل\", esc([d.by?.name || d.coord, d.by?.role].filter(Boolean).join(\"، \")))": 1,
-   "row(\"الموضوع\", esc(d.subj || \"\"))": 1,
-   "row(\"الهاتف\", d.phone && d.phone !== \"-\" ? `<bdi dir=\"ltr\">${esc(d.phone)}</bdi>` : \"\")": 1,
-   "row(\"تجديد الموافقة\", esc(d.renew_of || \"\"))": 1,
-   "row(\"وقت الطلب\", esc(rqAt(r)))": 1,
-   "team": 1
+  "src/modules/add328.js": {
+   "open && RQ340_DONE.includes(r.status) ? rnNote(`سبق تسجيل الطلب «${r.status}»، والقاعة لم يُحسم أمرها: قرارك هنا هو النهائي، ويصل إلى المنسق`) : \"\"": 1,
+   "paused ? rnNote(BK_PAUSE) : clash?.length ? rnNote(\"تعارض: القاعة محجوزة لنشاط آخر في الوقت نفسه\") : \"\"": 1,
+   "t.html": 1
   },
   "src/modules/add334.js": {
    "wqxHtml(v.body)": 1
@@ -985,8 +977,46 @@
   "src/modules/add350.js": {
    "tabs": 1
   },
+  "src/modules/add353.js": {
+   "fix": 1,
+   "m.cid4 && !m.bank ? rnNote(\"لا حساب بنكي مسجل للبديل: إذا تأكّد إلقاؤه وسُجّل، يلزم إضافة حسابه قبل اعتماد كشف الشهر\") : \"\"": 1,
+   "must ? rnNote((fix ? \"السبب: \" : \"لا يمكن الاعتماد بهذا البديل: \") + must) : \"\"": 1
+  },
+  "src/modules/add354.js": {
+   "ae354Fix(r, m)": 1,
+   "open && !ok ? rnNote(\"يلزم قبل الاعتماد: \" + m.issues.join(\"؛ \")) : \"\"": 1,
+   "open && m.permits ? rnNote(\"للنشاط تصريح سارٍ بالبيانات الحالية: بعد الاعتماد راجع التصريح وأصدر بديلًا إن لزم\") : \"\"": 1,
+   "open && warnDoc ? rnNote(`راجع المنسق: الموافقة ${m.doc} مسجلة باسم: ${m.doc_comm}`) : \"\"": 1
+  },
   "src/modules/add358.js": {
    "permitOpenButton(p)": 1
+  },
+  "src/modules/add360.js": {
+   "[\"حجز قاعة\", \"استبدال خطيب\", \"استفسار\", \"تحديث بيانات\"].includes(k) ? \"\" : part(rqPermitBox, r)": 1,
+   "acts": 1,
+   "aiReqRow(r)": 1,
+   "body": 2,
+   "go": 1,
+   "own ? rd5Fold(\"reply\", \"رد نصي للمنسق (اختياري)\", reply) : rd5Sec(\"reply\", \"الرد على المنسق\", 0, reply)": 1,
+   "part(aiTrRow, r)": 1,
+   "part(relRow, relReq(r))": 2,
+   "part(reqLinks, r)": 1,
+   "part(rqAckBox, r)": 1,
+   "part(rqCoverBox, r)": 1,
+   "part(rqRestBox, r)": 1,
+   "part(rqaBox, r)": 2,
+   "q.more": 1,
+   "rd5Files(r)": 2,
+   "rd5Fold(\"log\", \"بيانات المنسق وسجل المعاملة\", rd5WhoList(rd5Who(r).filter(x => x[0] !== \"الموضوع\")) + part(rq340Flow, r, false) + rd5Log(r))": 1,
+   "rd5Fold(\"log\", \"سجل المعاملة والإسناد\", part(rq340Flow, r, !own) + rd5Log(r) + (staffReqHasJourney(r) && k !== \"تحديث بيانات\" ? part(() => pcBar(procState(\"activity\", { req:r }), \"req:\" + r.id)) : \"\"))": 1,
+   "rd5Head(r, null, own)": 1,
+   "rd5Head(r, { t:sq(tx).startsWith(sq(sj)) ? \"\" : sj, x:tx, more:rd5Act(r) + (live && !/[ء-ي]{3}/.test(tx) ? part(aiTrRow, r) : \"\") })": 1,
+   "rd5Sec(\"reply\", \"الرد على المنسق\", 0, live ? `<textarea class=\"f\" id=\"rq-reply\" rows=\"5\" aria-label=\"الرد على المنسق\" placeholder=\"اكتب الرد، ويظهر للمنسق في البوابة\">${esc(d.reply || \"\")}</textarea>` : `<p class=\"rd5-q\" dir=\"auto\">${esc(d.reply || \"لا يوجد رد\")}</p>`)": 1,
+   "rd5Sec(\"who\", \"مقدم الطلب\", 0, rd5WhoList(who))": 1,
+   "reqEdit(r)": 1,
+   "reqTools(r)": 1,
+   "rqCopyBar(r)": 1,
+   "what ? rd5Sec(\"what\", k === \"استفسار\" ? \"نص الاستفسار\" : \"ما يطلبه المنسق\", A > 1 ? A : 0, what) : \"\"": 1
   },
   "src/modules/add37.js": {
    "fld(\"wn-c\", \"المنسق\", `<select class=\"f\" id=\"wn-c\">${L.sure ? \"\" : `<option value=\"\" selected>— اختر المنسق (لم يتضح من الكتاب) —</option>`}${L.map((c, i) => `<option value=\"${i}\"${L.sure && !i ? \" selected\" : \"\"}>${i < L.hit ? \"\" : \"\"}${esc(c.name)}، ${esc(c.comm || c.lang || \"\")}${c.role && c.role !== \"منسق\" ? \" (\" + esc(c.role) + \")\" : \"\"}</option>`).join(\"\")}</select>`)": 1,
@@ -995,7 +1025,9 @@
   },
   "src/modules/add370.js": {
    "all ? sgMark(\"ok\").replace(\"مطابق لسجلاتنا\", \"كل بياناته مطابقة لسجلاتنا\") : \"\"": 1,
+   "body": 1,
    "c ? sgMark(s) : \"\"": 1,
+   "chip[0]": 1,
    "our": 1,
    "sgNum(String(f.phone?.ours || g.phone).split(\"،\")[0])": 1,
    "sgV(/^[\\d،\\s]+$/.test(c.ours) ? \"phone\" : \"\", c.ours)": 1,
@@ -1006,8 +1038,7 @@
    "sgV(k, me[k])": 1,
    "sgV(k, v)": 1,
    "sgV(k, y[k])": 1,
-   "t.v[0]": 1,
-   "v[0]": 1
+   "t.v[0]": 1
   },
   "src/modules/add38.js": {
    "a": 1,
@@ -1165,20 +1196,6 @@
    "t": 1
   },
   "src/modules/add66.js": {
-   "row(\"اعتماد المحاضر\", a.lectOk)": 1,
-   "row(\"الأيام\", (a.days || []).join(\"، \"))": 1,
-   "row(\"الجالية\", d.comm)": 1,
-   "row(\"الجهة الطالبة\", d.org)": 1,
-   "row(\"المحاضر\", a.lect)": 1,
-   "row(\"المحافظة\", a.gov)": 1,
-   "row(\"المسجد\", a.mosRaw || a.mosque)": 1,
-   "row(\"المنسق\", d.coord)": 1,
-   "row(\"الموضوع\", d.subj)": 1,
-   "row(\"النبذة\", a.summary)": 1,
-   "row(\"النوع\", a.type)": 1,
-   "row(\"الهاتف\", d.phone)": 1,
-   "row(\"الوقت\", a.time)": 1,
-   "row(\"عنوان الدرس\", a.title)": 1,
    "sub": 1,
    "upd ? \"\" : extBox(x)": 1,
    "v.cls": 1,
@@ -1193,11 +1210,6 @@
    "state": 1,
    "sub": 1,
    "woWait(o)": 1
-  },
-  "src/modules/add69.js": {
-   "[\"يناير\",\"فبراير\",\"مارس\",\"أبريل\",\"مايو\",\"يونيو\",\"يوليو\",\"أغسطس\",\"سبتمبر\",\"أكتوبر\",\"نوفمبر\",\"ديسمبر\"][+m.slice(5) - 1]": 1,
-   "frGroup(F)": 1,
-   "m.slice(0, 4)": 1
   },
   "src/modules/add73.js": {
    "cls": 1,

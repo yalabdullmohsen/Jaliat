@@ -19,10 +19,8 @@ const rqRow = r => lkRow("i-req", `طلب ط-${r.no}، ${r.data?.subj || r.data?
 const actLinks = e => lkPanel("مرتبط بهذا النشاط", [
     ...(e.doc && docBy[e.doc] ? [lkRow("i-doc", `الموافقة ${e.doc}`, `${fmt(docBy[e.doc].start)} ← ${fmt(docBy[e.doc].end)}`, `doc:${e.doc}`)] : []),
     ...LK.wqDoc(e.doc).slice(0, 4).map(wqRow), ...LK.permAct(e).slice(0, 4).map(pmRow), ...LK.tasks(`#act:${e.id}`).map(tkRow)]);
-/* request drawer: Watheqa letters, chat, tasks */
-reqFormHook(async function(id){ const r = S.reqs.find(x => x.id === id); if (!r || S.form?.kind !== "req") return; const d = r.data || {};
-  const html = lkPanel("مرتبط بهذا الطلب", [...uniq([...LK.wqDoc(d.doc), ...LK.wqText(d.coord)]).slice(0, 5).map(wqRow), ...LK.tasks(`#req:${id}`).map(tkRow)]);
-  if (html) $("#drawer .rq-tools")?.insertAdjacentHTML("beforebegin", html); });
+/* نافذة الطلب: كتب وثيقة والمهام المرتبطة به */
+const reqLinks = r => lkPanel("مرتبط بهذا الطلب", [...uniq([...LK.wqDoc(r.data?.doc), ...LK.wqText(r.data?.coord)]).slice(0, 5).map(wqRow), ...LK.tasks(`#req:${r.id}`).map(tkRow)]);
 /* community page: its whole picture in one place */
 
 

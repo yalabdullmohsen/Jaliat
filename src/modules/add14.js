@@ -104,21 +104,15 @@ async function nSave(){ const shut = drawerNow(); if (S.prefsErr) return toast("
 const rqNo = r => r?.no ? `ط-${r.no}` : "";
 function receiptText(r){ const f = rqRead();
   return waMsg({ t:"استلام الطلب", who:waTo(f.coord), s:"استلمنا طلبكم، وسنوافيكم بالرد.", d:[["رقم الطلب", rqNo(r)], ["الموضوع", f.subj]], n:"اذكروا رقم الطلب عند المتابعة." }); }
-async function rqAck(via){
+async function rqAck(){
   const r = await rqSave(true); if (!r) return;
-  if (via === "wa") { const f = rqRead(); const list = f.phone ? [{ name:f.coord, phone:f.phone }] : coFor(f.comm); if (!list.length) { const ok = await cpCopy(receiptText(r)); toast(ok ? "لا يوجد رقم، نُسخ نص التأكيد" : "لا يوجد رقم هاتف"); } else waPick(list, () => receiptText(r)); }
-  const ack = { at:new Date().toISOString(), by:S.me.id, via };
+  const ack = { at:new Date().toISOString(), by:S.me.id, via:"" };
   /* v371: يصل المنسق في «طلباتي» ردّ القسم «تم استلام طلبكم، وجاري عمل اللازم» (ما لم يُكتب ردّ قبله) */
   /* v401: من يستلم الطلب يصير مسؤوله (والخادم يثبّته) */
   const data = { ...r.data, ack, ...(r.data?.owner?.id ? {} : { owner:{ id:ack.by, by:ack.by, at:ack.at } }), ...(r.data?.reply ? {} : { reply:"تم استلام طلبكم، وجاري عمل اللازم." }) }; const st = r.status === "جديد" ? "قيد المراجعة" : r.status;
   if (!(await rqPatch(r, data, st))) return;
   toast(`أُكّد استلام الطلب ${rqNo(r)}، المسؤول: ${pname(data.owner.id)}`); reqForm(r.id);
 }
-reqFormHook(async function(id){ const r = S.reqs.find(x => x.id === id); if (!r || S.form?.id !== id) return;
-  const ack = r.data?.ack; const h = $(".drawer-h h3"); if (h) h.textContent = `طلب منسق ${rqNo(r)}`;
-  $(".drawer-b")?.insertAdjacentHTML("afterbegin", ack ? `<div class="check ok"><b>✓ تم تأكيد استلام الطلب للمنسق</b><span>${fmtTime(ack.at)}، بواسطة ${esc(whoName(ack.by))}${ack.via === "wa" ? " عبر واتساب" : ""}</span></div>`
-    : `<div class="check warn rq-ack"><b>لم يُؤكد استلام الطلب للمنسق بعد</b><span>أرسل له رسالة تأكيد برقم الطلب ${rqNo(r)}</span><span class="br-acts"><button type="button" class="btn btn-primary" data-rqack="wa">${icon("i-wa")} تأكيد الاستلام عبر واتساب</button><button type="button" class="btn" data-rqack="other">أُكّد بطريقة أخرى</button></span></div>`);
-});
 
 /* =============== tasks & achievements =============== */
 const TK_ST = ["جديدة", "تم الاستلام", "قيد التنفيذ", "منجزة", "ملغاة"], TK_OPEN = ["جديدة", "تم الاستلام", "قيد التنفيذ"], TK_C = { "جديدة":"gold", "تم الاستلام":"t2", "قيد التنفيذ":"t1", "منجزة":"ok", "ملغاة":"" }, PRIO = ["عالية", "متوسطة", "منخفضة"];
@@ -223,7 +217,6 @@ document.addEventListener("click", async ev => { const shut = drawerNow();
   if (D.nsave !== undefined) return nSave();
   if (D.pushon !== undefined) { const ok = await pushSync(true); toast(ok ? "فُعّلت الإشعارات على هذا الجهاز ✓" : Notification.permission === "denied" ? "المتصفح يمنع الإشعارات، اسمح بها من القفل بجانب الرابط" : "تعذّر التفعيل"); bellRefresh(); if (S.form?.kind === "nset") nSettings(); else { bellClose(); } return; }
   if (D.ntest !== undefined) { const { error } = await sb.rpc("notify_me_test"); return toast(error ? "تعذّر الإرسال" : "أُرسل إشعار التجربة، يصلك خلال ثوانٍ"); }
-  if (D.rqack) return rqAck(D.rqack);
   if (D.tkt) { S.f.tkt = D.tkt; return render(); }
   if (D.tkp) { S.f.tkp = S.f.tkp === D.tkp ? "" : D.tkp; return render(); }
   if (D.tknew !== undefined) return taskForm(null, D.tknew ? { assignee:D.tknew } : null);
@@ -291,6 +284,5 @@ function bkFormAll(id, preset){ bkFormBase(id, preset); if (id && tkMgr()) { con
   const b = id && (S.bks || []).find(x => x.id === id), r = b?.status === "طلب بلا موافقة" && b.data?.src === "portal" && (S.reqs || []).find(x => String(x.no) === String(b.data.req));
   if (r && S.form?.kind === "bk" && S.form.id === id) { const bar = $(".drawer-b > .pc-bar"); if (bar) bar.insertAdjacentHTML("afterend", hallBlock(r)); else $(".drawer-b")?.insertAdjacentHTML("afterbegin", hallBlock(r)); } };
 hookOn("noteForm", (_r, id) => { if (!id || !tkMgr()) return; $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost" type="button" data-tkfrom="note|${esc(id)}">${icon("i-users")} إسناد كمهمة</button>`); }, "add14:noteForm");
-reqFormHook(async function(id){ const t = linkedTask(`#req:${id}`); if (t && S.form?.id === id) { const b = document.querySelector(`[data-tkfrom="req|${id}"]`); if (b) b.outerHTML = `<button type="button" class="btn" data-task="${t.id}">مسندة إلى ${esc(pname(t.assignee))}</button>`; } });
 
 /* ================= Copilot on phones / tablets / any device without the bridge ================= */

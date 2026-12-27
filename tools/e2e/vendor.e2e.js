@@ -56,8 +56,9 @@ const EXTRA = () => { const D = window.__DB;
         const got = await p.evaluate(s => { const wb = XLSX.read(s, { type: "base64" }); return { names: wb.SheetNames, csv: XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]]) }; }, b64);
         if (!/خالد محمود/.test(got.csv) || !/أحمد عبد الله/.test(got.csv)) errs.push(`${tag}: محتوى Excel ناقص ${JSON.stringify(got).slice(0, 200)}`);
         console.log(`${tag} Excel: أوراق=${got.names.join("،")}`); }
-      /* 2) PDF: تصدير طلب (rqPdf) بـjspdf المحلي */
-      await p.evaluate(() => { S.reqs = [{ id: "q1", no: 256, status: "جديد", dept: "com_m", files: [], created_at: "2026-12-09T08:00:00Z", data: { comm: "الجالية التجريبية", acts: [{ type: "درس", title: "درس تجريبي", mosque: "", days: ["الجمعة"], time: "20:00" }] } }]; return rqPdf("q1"); });
+      /* 2) PDF بـjspdf المحلي من صورة، كما تفعل التصاريح والشهادات */
+      await p.evaluate(async () => { await loadScript("vendor/jspdf@2.5.1/jspdf.umd.min.js"); const c = document.createElement("canvas"); c.width = 800; c.height = 600; const g = c.getContext("2d"); for (let i = 0; i < 400; i++) { g.fillStyle = `hsl(${i * 7},60%,50%)`; g.fillRect(i * 37 % 800, i * 53 % 600, 40, 30); }
+        const d = new jspdf.jsPDF({ unit:"mm", format:"a4" }); d.addImage(c.toDataURL("image/jpeg", .92), "JPEG", 8, 8, 190, 140); d.save("Request-256.pdf"); });
       await p.waitForTimeout(800);
       const pd = dls.find(d => /\.pdf$/.test(d.suggestedFilename()));
       if (!pd) errs.push(`${tag}: لم يُنزَّل PDF`); else { const buf = fs.readFileSync(await pd.path()); if (buf.slice(0, 5).toString() !== "%PDF-" || buf.length < 5000) errs.push(`${tag}: PDF غير صالح ${buf.length}`);

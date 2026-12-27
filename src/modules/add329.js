@@ -2,12 +2,9 @@
    في كل مكان فيه إبلاغ المنسق (تأكيد استلام طلب البوابة، ورد وثيقة في الكتاب، وزر «أبلغ المنسق» في «المطلوب منك الآن»):
    1) زر الإبلاغ يفتح واتساب برسالة جاهزة ولا يعلّم شيئًا وحده.
    2) يظهر بعده زر واضح «✓ تم الإبلاغ»؛ الضغط عليه يسجّل الإبلاغ، ويختفي الصندوق نهائيًا ولا يظهر بعدها. */
-/* 1) تأكيد استلام طلب البوابة */
-reqFormHook(async function(id){ const r = S.reqs.find(x => x.id === id); if (!r || S.form?.id !== id) return;
-  const box = document.querySelector(".drawer-b .rq-ack"), done = [...document.querySelectorAll(".drawer-b .check.ok")].find(x => /تم تأكيد استلام الطلب/.test(x.textContent));
-  if (r.data?.ack) { done?.remove(); return; }
-  if (box) box.innerHTML = `<b>بلّغ المنسق باستلام طلبه ${esc(rqNo(r))}</b><span>اضغط «إبلاغ المنسق» فتفتح رسالة واتساب جاهزة، وبعد الإرسال اضغط «تم الإبلاغ».</span>
-    <span class="br-acts"><button type="button" class="btn btn-ok" data-rq2wa>${icon("i-wa")} إبلاغ المنسق</button><button type="button" class="btn btn-primary nt-done" data-rq2done hidden>✓ تم الإبلاغ</button><button type="button" class="btn btn-ghost" data-rq2done="other">أُبلغ بطريقة أخرى</button></span>`; });
+/* 1) تأكيد استلام طلب البوابة: داخل «تعديل بيانات الطلب»، ولا يظهر لمن لا يملك الكتابة ولا لطلب انتهى */
+const rqAckBox = r => r.data?.ack || !S.canWrite || !rq5Open(r) ? "" : `<div class="check warn rq-ack"><b>بلّغ المنسق باستلام طلبه ${esc(rqNo(r))}</b><span>اضغط «إبلاغ المنسق» فتفتح رسالة واتساب جاهزة، وبعد الإرسال اضغط «تم الإبلاغ».</span>
+    <span class="br-acts"><button type="button" class="btn btn-ok" data-rq2wa>${icon("i-wa")} إبلاغ المنسق</button><button type="button" class="btn btn-primary nt-done" data-rq2done hidden>✓ تم الإبلاغ</button><button type="button" class="btn btn-ghost" data-rq2done="other">أُبلغ بطريقة أخرى</button></span></div>`;
 async function rq2Wa(){ const r = await rqSave(true); if (!r) return; const f = rqRead(), list = f.phone ? [{ name:f.coord, phone:f.phone }] : coFor(f.comm);
   const reachable = list.filter(x => waNum(x.phone));
   if (!reachable.length) { const ok = await cpCopy(receiptText(r)); toast(ok ? "تعذّر فتح واتساب؛ نُسخ نص الإبلاغ" : "تعذّر فتح واتساب؛ أبْلغ المنسق داخل إنجاز"); return; }

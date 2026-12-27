@@ -11,13 +11,15 @@ function rnLetters0(no){ const x = rnDates(no); if (!x) return [];
   const by = {}; for (const e of acts) { const g = e.gov || mosBy[e.mosque]?.gov || "غير محددة"; (by[g] = by[g] || []).push(e); }
   const D = { comm, start:x.start, end:x.end, renewOf:no, renewEnd:x.d.end || "" };   /* v386: صيغة كتب وثيقة نفسها (add339) */
   return Object.entries(by).map(([g, L]) => ({ g, n:L.length, to:ISNAD_TO, subj:lt339Subj(D, g, L), html:letterHTML(D, g, L) })); }
+/* سطر تنبيه داخل بطاقة القرار */
+const rnNote = t => `<p class="rq445-n warn">${esc(t)}</p>`;
 function rnBlock(no){ return rnClosedBox(no) + rnBlock0(no); }
 function rnBlock0(no){ const x = rnDates(no);
   if (!x) return `<div class="check warn"><b>طلب تجديد الموافقة ${esc(no || "")}</b><span>الموافقة غير مسجلة في «الموافقات»؛ سجّلها أولًا ليُجهَّز كتاب التجديد.</span></div>`;
   const L = rnLetters(no);
   return `<div class="rn2"><div class="rn2-h"><b>كتاب التجديد جاهز للنسخ</b><span class="s">الموافقة ${esc(no)} · المدة الجديدة من ${fmt(x.start)} إلى ${fmt(x.end)}</span></div>
     ${L.length ? L.map((t, i) => `<div class="rn2-l"><div class="rn2-m"><span><b>إلى:</b> ${esc(t.to)}</span><span><b>الموضوع:</b> ${esc(t.subj)}</span></div>
-      <div class="lt-b" data-rn2v="${i}"></div>
+      <div class="lt-b">${t.html}</div>
       <div class="br-acts"><button type="button" class="btn btn-primary" data-rn2c="${i}" data-rn2d="${esc(no)}">نسخ نص الكتاب</button><button type="button" class="btn" data-rn2s="${esc(t.subj)}">نسخ الموضوع</button></div></div>`).join("")
       : `<div class="s">لا أنشطة جارية على هذه الموافقة؛ راجع أنشطتها قبل التجديد.</div>`}
     <button type="button" class="btn btn-ghost" data-letter="renew:${esc(no)}">${icon("i-doc")} مسودة كتاب وثيقة منسّقة</button></div>`; }
@@ -39,18 +41,15 @@ function hallBlock(r){ const h = r.data?.hall || {}, b = bkOfReq(r), st = b?.sta
   /* ما كتبه المنسق من تجهيزات، بلا الأسطر التي تكرر العنوان والموعد والعدد */
   const need = String(d.notes || "").split("\n").map(x => x.trim()).filter(x => x && !x.startsWith(`${h.title} (`) && !x.startsWith(`${h.day} من`) && !x.startsWith("الحضور المتوقع"));
   const rows = [["وقت الطلب", rqAt(r)], ["مقدم الطلب", d.coord || d.by?.name], ["الجالية", d.comm], ["القاعة", h.name], ["الموعد", dt], ["الوقت", h.from ? `من ${t12(h.from)} إلى ${t12(h.to)}` : ""], ["نوع النشاط", h.type], ["الحضور المتوقع", h.people ? arCount(h.people, "شخص") : ""], ["الهاتف", d.phone === "-" ? "" : d.phone]].filter(x => x[1]);
-  return `<div class="rn2 rn2-hall"><div class="rn2-h"><b>طلب حجز قاعة: ${esc(h.title || "")}</b><span class="chip ${st === "مؤكد" ? "ok" : st === "ملغى" ? "bad" : "warn"}">${esc(open ? "بانتظار قرارك" : st)}</span></div>
+  return `<div class="rn2 rn2-hall"><div class="rn2-h"><b>طلب حجز قاعة: ${esc(h.title || "")}</b><span class="chip ${st === "مؤكد" ? "ok" : st === "ملغى" ? "bad" : "warn"}">${esc(open ? "بانتظار قرارك" : st)}</span>${open && !paused && !clash?.length ? `<span class="chip ok">القاعة متاحة في هذا الوقت</span>` : ""}</div>
     <dl class="rn2-dl">${rows.map(x => `<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join("")}</dl>
     ${need.length ? `<div class="rn2-need"><b>التجهيزات التي طلبها</b><ul>${need.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
-    ${open && RQ340_DONE.includes(r.status) ? `<div class="check warn"><b>سبق تسجيل الطلب «${esc(r.status)}»، والقاعة لم يُحسم أمرها</b><span>قرارك هنا هو النهائي، ويصل إلى المنسق</span></div>` : ""}
-    ${paused ? `<div class="check warn"><b>${esc(BK_PAUSE)}</b></div>` : clash?.length ? `<div class="check warn"><b>تعارض</b><span>القاعة محجوزة لنشاط آخر في الوقت نفسه</span></div>` : open ? `<div class="check ok"><b>القاعة متاحة في هذا الوقت</b></div>` : ""}
+    ${open && RQ340_DONE.includes(r.status) ? rnNote(`سبق تسجيل الطلب «${r.status}»، والقاعة لم يُحسم أمرها: قرارك هنا هو النهائي، ويصل إلى المنسق`) : ""}
+    ${paused ? rnNote(BK_PAUSE) : clash?.length ? rnNote("تعارض: القاعة محجوزة لنشاط آخر في الوقت نفسه") : ""}
     ${d.hall_approval_stage && st === "مؤكد" ? `<span class="s">مرحلة الاعتماد: ${esc(d.hall_approval_stage)}</span>` : ""}
     ${open && S.canWrite ? `<div class="rn2-act">${!paused && hall328CanConfirm(r) ? `<button type="button" class="btn btn-ok" data-hlok="${esc(r.id)}">اعتماد وتأكيد الحجز</button>` : ""}<button type="button" class="btn btn-ghost bad-t" data-hlno="${esc(r.id)}">إلغاء الحجز والاعتذار</button></div><span class="s">${!paused && (!hall328Policy || hall328Policy.dept !== (r.dept || b?.dept)) ? "تعذّر التحقق من صلاحية التأكيد. أعد فتح الطلب." : !paused && !hall328CanConfirm(r) ? "اعتماد الحجز لرئيس القسم المعيّن أو مدير النظام فقط." : !paused ? "تأكيد الحجز يعتمد الطلب ويبلّغ المنسق." : "الإلغاء يترك القاعة متاحة ويبلّغ المنسق بالاعتذار."}</span>` : !b ? `<span class="s">لم يُعثر على سجل الحجز</span>` : ""}</div>`; }
-reqFormHook(async function(id){ const r = S.reqs.find(x => x.id === id); if (!r || S.form?.id !== id) return; const d = r.data || {};
-  if (d.kind === "حجز قاعة" && !bkOfReq(r)) { const { data } = await sb.from("bookings").select("*").eq("data->>req", String(r.no)).limit(1); if (data?.[0]) { S.bks = [...(S.bks || []).filter(x => x.id !== data[0].id), data[0]]; } if (S.form?.id !== id) return; }
-  if (d.kind === "حجز قاعة" && S.canWrite) { await hall328ReadPolicy(); if (S.form?.id !== id) return; }
-  const html = d.kind === "تجديد" && d.renew_of ? rnBlock(d.renew_of) : d.kind === "حجز قاعة" ? hallBlock(r) : ""; if (!html) return;
-  const b = $(".drawer-b"); if (b) b.insertAdjacentHTML("afterbegin", html); if (d.kind === "تجديد") { const L = rnLetters(d.renew_of); b?.querySelectorAll("[data-rn2v]").forEach((x, i) => { if (L[i]) x.innerHTML = L[i].html; }); } });
+/* ما يلزم بطاقة الحجز من الخادم قبل رسمها: سجل الحجز إن لم يكن محمّلًا، وصلاحية التأكيد */
+const hallRead = r => Promise.all([bkOfReq(r) ? 0 : sb.from("bookings").select("*").eq("data->>req", String(r.no)).limit(1).then(({ data }) => { if (data?.[0]) S.bks = [...(S.bks || []).filter(x => x.id !== data[0].id), data[0]]; }), S.canWrite ? hall328ReadPolicy() : 0]);
 /* طلب البوابة ينتظر الحجز الفعلي. يُكتب القرار مرة واحدة على سجل القاعة، ويحدّث الخادم الطلب في نفس المعاملة. */
 async function hallDecide(id, ok){ const shut = drawerNow(); const r = S.reqs.find(x => x.id === id), b = r && bkOfReq(r); if (!b) return;
   if (ok && bkPaused(b.hall || r.data?.hall?.id)) return toast(BK_PAUSE);

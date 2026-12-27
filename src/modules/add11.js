@@ -109,35 +109,25 @@ function prepImage(file){ /* Otsu threshold + upscale small images */
 }
 /* =============== 2) Request form (القائمة في add359) =============== */
 const sel = (id, opts, v, ph) => `<select class="f" id="${id}"><option value="">${ph || "—"}</option>${opts.map(o => `<option${o === v ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
-async function reqDrawer0(id){
-  const r = S.reqs.find(x => x.id === id); if (!r) return;
-  const d = r.data || {}; S.form = { kind:"req", id }; S.rqActs = (d.acts || []).map(a => ({ ...a }));
-  const coords = S.coords.filter(c => c.comm && c.comm === d.comm);
-  openDrawer("طلب منسق", `
-    ${(r.files || []).length ? `<div class="rq-files" id="rq-files">${r.files.map(() => `<span class="rq-ph"></span>`).join("")}</div>` : ""}
-    <div class="g2">${fld("rq-org", "الجهة الطالبة", `<input class="f" id="rq-org" value="${esc(d.org || "")}"${dis()}>`)}${fld("rq-comm", "الجالية", sel("rq-comm", commNames, d.comm))}</div>
+/* خانات «تعديل بيانات الطلب» داخل نافذة الطلب (reqForm في add360) */
+function reqEdit(r){ const d = r.data || {}, a = (d.acts || [])[0] || {}, un = isUnreg(r), coords = S.coords.filter(c => c.comm && c.comm === d.comm);
+  return `<div class="g2">${fld("rq-org", "الجهة الطالبة", `<input class="f" id="rq-org" value="${esc(d.org || "")}"${dis()}>`)}${fld("rq-comm", "الجالية", sel("rq-comm", commNames, d.comm))}</div>
     <div class="g2">${fld("rq-coord", "المنسق / الموقّع", `<input class="f" id="rq-coord" value="${esc(d.coord || "")}" list="rq-cl"><datalist id="rq-cl">${coords.map(c => `<option value="${esc(c.name)}">`).join("")}</datalist>`)}${fld("rq-phone", "الهاتف", `<input class="f num" id="rq-phone" dir="ltr" value="${esc(d.phone || coords.find(c => c.name === d.coord)?.phone || "")}">`)}</div>
     <div class="g2">${fld("rq-date", "تاريخ الطلب", `<input class="f" type="date" id="rq-date" value="${esc(d.date || "")}">`)}${fld("rq-st", "الحالة", sel("rq-st", RQ_ST, r.status))}</div>
     ${fld("rq-subj", "الموضوع", `<input class="f" id="rq-subj" value="${esc(d.subj || "")}">`)}
-    <div class="rq-sec"><b>بعد صدور الموافقة</b><div class="g3">${fld("rq-doc", "رقم الموافقة", `<input class="f num" id="rq-doc" dir="ltr" placeholder="2609-0000" value="${esc(d.doc || "")}" list="rq-dl"><datalist id="rq-dl">${S.docs.slice(-300).map(x => `<option value="${esc(x.no)}">`).join("")}</datalist>`)}${fld("rq-s", "من", `<input class="f" type="date" id="rq-s" value="${esc(d.start || "")}">`)}${fld("rq-e", "إلى", `<input class="f" type="date" id="rq-e" value="${esc(d.end || "")}">`, "لا تتجاوز 6 أشهر")}</div></div>
-    <div class="rq-sec"><div class="rq-sh"><b>الأنشطة المطلوبة</b><button type="button" class="btn btn-ghost" data-rqadd>${icon("i-plus")} نشاط</button></div><div id="rq-acts"></div></div>
+    <div class="rq-sec"><b>بعد صدور الموافقة</b><div class="g3">${fld("rq-doc", "رقم الموافقة", `<input class="f num" id="rq-doc" dir="ltr" placeholder="2609-0000" value="${esc(d.doc || un && a.docNo || "")}" list="rq-dl"><datalist id="rq-dl">${S.docs.slice(-300).map(x => `<option value="${esc(x.no)}">`).join("")}</datalist>`)}${fld("rq-s", "من", `<input class="f" type="date" id="rq-s" value="${esc(d.start || un && a.start || "")}">`)}${fld("rq-e", "إلى", `<input class="f" type="date" id="rq-e" value="${esc(d.end || un && a.end || "")}">`, "لا تتجاوز 6 أشهر")}</div></div>
+    ${isSubst(r) ? "" : `<div class="rq-sec"><div class="rq-sh"><b>الأنشطة المطلوبة</b>${S.canWrite ? `<button type="button" class="btn btn-ghost" data-rqadd>${icon("i-plus")} نشاط</button>` : ""}</div><div id="rq-acts"></div></div>`}
     ${d.issues ? `<div class="check warn"><b>نواقص لاحظها Copilot</b><span>${esc(d.issues)}</span></div>` : ""}
     ${fld("rq-notes", "ملاحظات", `<textarea class="f" id="rq-notes" rows="2">${esc(d.notes || "")}</textarea>`)}
-    ${d.ai ? `<details class="ocr-src"><summary>${icon("i-spark", 14)} تحليل Copilot</summary><pre>${esc(d.ai)}</pre></details>` : d.text ? `<details class="ocr-src"><summary>النص المقروء</summary><pre>${esc(d.text)}</pre></details>` : ""}
-    <div class="rq-tools"><button type="button" class="btn" data-letter="req">${icon("i-doc")} مسودة كتاب وثيقة</button><button type="button" class="btn" data-wa="req">${icon("i-wa")} واتساب للمنسق</button>${S.canWrite ? `<button type="button" class="btn btn-ghost bad-t" data-rqdel>حذف الطلب</button>` : ""}</div>`,
-    `${S.canWrite ? `<button class="btn btn-primary" data-rqsave>حفظ</button>` : ""}${d.kind === "استفسار" || !S.canWrite || (r && !rq5Open(r)) ? "" : `<button class="btn btn-ok" data-rqapprove>${icon("i-plus")} اعتماد وإضافة الأنشطة للنظام</button>`}<button class="btn btn-ghost" data-close>إغلاق</button>`);
-  rqActsRender();
-  if (S.canWrite && d.kind !== "استفسار" && !(d.kind === "حجز قاعة" && d.src === "portal")) void rqApprovalUi(r);
-  if ((r.files || []).length) { const box = $("#rq-files"), scope=reqAccountScope(), F = r.files.filter(p => reqFileOk(r, p)), hid=r.files.length-F.length;
-    if (hid) logErr("add11.sec13", new Error(`مرفقات خارج نطاق الطلب أو القسم: ${hid}`));
-    const urls=await Promise.all(F.map(p => sb.storage.from("requests").createSignedUrl(p,3600)
-      .then(x=>x.data?.signedUrl||null).catch(e=>{logErr("add11:attachment-link", new Error("تعذّر تجهيز رابط المرفق"));return null;})));
-    if(box?.isConnected && S.form?.id===id && reqAccountScope()===scope)box.innerHTML=rqAttachmentLinks(F,urls,hid);
-  }
+    ${d.ai ? `<details class="ocr-src"><summary>${icon("i-spark", 14)} تحليل Copilot</summary><pre>${esc(d.ai)}</pre></details>` : d.text ? `<details class="ocr-src"><summary>النص المقروء</summary><pre>${esc(d.text)}</pre></details>` : ""}`; }
+const reqTools = r => `<div class="rq-tools">${isSubst(r) ? "" : `<button type="button" class="btn" data-letter="req">${icon("i-doc")} مسودة كتاب وثيقة</button>`}<button type="button" class="btn" data-wa="req">${icon("i-wa")} واتساب للمنسق</button>${S.canWrite ? `<button type="button" class="btn btn-ghost bad-t" data-rqdel>حذف الطلب</button>` : ""}</div>`;
+/* المرفقات: روابطها مؤقتة من الخادم، ولا يُعرض ما هو خارج نطاق الطلب أو القسم */
+async function reqFiles(r){ const box = $("#rq-files"); if (!box) return; const scope=reqAccountScope(), F = r.files.filter(p => reqFileOk(r, p)), hid=r.files.length-F.length;
+  if (hid) logErr("add11.sec13", new Error(`مرفقات خارج نطاق الطلب أو القسم: ${hid}`));
+  const urls=await Promise.all(F.map(p => sb.storage.from("requests").createSignedUrl(p,3600)
+    .then(x=>x.data?.signedUrl||null).catch(e=>{logErr("add11:attachment-link", new Error("تعذّر تجهيز رابط المرفق"));return null;})));
+  if(box.isConnected && S.form?.id===r.id && reqAccountScope()===scope)box.innerHTML=rqAttachmentLinks(F,urls,hid);
 }
-/* D-02: سلسلة reqForm الطويلة (13 غلافًا بعد الأصل تضيف عناصر للدرج بعد رسمه) صارت سجل خطّافات بالترتيب نفسه؛ كل خطّاف يُنفَّذ بعد الأصل وقبل أغلفة add330 وما بعده */
-const REQ_HOOKS = []; function reqFormHook(h){ REQ_HOOKS.push(h); }
-async function reqDrawer(id){ await reqDrawer0(id); for (const h of REQ_HOOKS) await h(id); }
 function rqAttachmentLinks(files, urls, hidden){
   const unavailable=hidden ? `<p class="s rq-hid">${arCount(hidden,"مرفق")} خارج نطاق قسمك لا يُعرض</p>` : "";
   return unavailable+files.map((p,i)=>urls[i]
@@ -148,7 +138,7 @@ function rqActsRender(){
   const box = $("#rq-acts"); if (!box) return;
   box.innerHTML = S.rqActs.map((a, i) => { const m = actMatch(a); return `<div class="rq-act"><span>${esc(actLine(a) || "—")}${a.title ? `<br><span class="s">${esc(a.title)}</span>` : ""}</span>
     ${m ? `<span class="chip ok" title="مسجل في النظام">#${m.n} ✓</span>` : !a.mosque ? `<span class="chip warn">المسجد غير مسجل</span>` : ""}
-    <button type="button" class="btn btn-ghost" data-rqedit="${i}">مراجعة وإضافة</button><button type="button" class="x" data-rqrm="${i}" aria-label="حذف">×</button></div>`; }).join("") || `<div class="empty">لا توجد أنشطة، أضف نشاطًا أو حلّل الطلب بـ Copilot</div>`;
+    ${S.canWrite ? `<button type="button" class="btn btn-ghost" data-rqedit="${i}">مراجعة وإضافة</button><button type="button" class="x" data-rqrm="${i}" aria-label="حذف">×</button>` : ""}</div>`; }).join("") || `<div class="empty">لا توجد أنشطة، أضف نشاطًا أو حلّل الطلب بـ Copilot</div>`;
 }
 function rqRead(){
   const v = id => $("#" + id)?.value.trim() || "";
@@ -171,18 +161,12 @@ async function rqApprovalAllowed(r){
   } catch (e) { logErr("rqApprovalPolicy", e); toast("تعذّر التحقق من صلاحية الاعتماد"); }
   return false;
 }
-async function rqApprovalUi(r){
-  const id = r.id, button = $("[data-rqapprove]");
-  if (button) button.disabled = true;
-  try {
-    const p = await rqApprovalPolicy(r);
-    if (S.form?.id !== id || !(button?.isConnected)) return;
-    if (rqMayDecide(p, r)) { button.disabled = false; return; }
-    button.hidden = true;
-    const select = $("#rq-st");
-    if (r.status !== "معتمد" && select) [...select.options].find(x => x.value === "معتمد")?.remove();
-    button.insertAdjacentHTML("beforebegin", `<span class="s rq-head-policy">${!p ? "تعذّر التحقق من صلاحية الاعتماد" : "الاعتماد الرسمي لرئيس القسم المكلّف أو مدير النظام"}</span>`);
-  } catch (e) { logErr("rqApprovalPolicy", e); }
+/* زر الاعتماد يبقى مقفلًا حتى يرد الخادم بالصلاحية. ومن لا يملكها لا يرى الزر ولا يختار «معتمد» من الحالة */
+async function rqApprovalUi(r, policy){ const F = S.form, p = await policy; if (S.form !== F || !F) return;
+  const button = $("[data-rqapprove]"); if (rqMayDecide(p, r)) { if (button) button.disabled = false; return; }
+  const select = $("#rq-st"); if (r.status !== "معتمد" && select) [...select.options].find(x => x.value === "معتمد")?.remove();
+  if (button) button.hidden = true; if (!rq5Open(r)) return;
+  $(".drawer-f [data-close]")?.insertAdjacentHTML("beforebegin", `<span class="s rq-head-policy">${!p ? "تعذّر التحقق من صلاحية الاعتماد" : "الاعتماد الرسمي لرئيس القسم المكلّف أو مدير النظام"}</span>`);
 }
 /* تعديل واحد على طلب: يحفظ الفرق وحده، ولا يمحو ما كتبه المنسق أو زميل بعد فتحه */
 async function rqPatch(r, data, status){

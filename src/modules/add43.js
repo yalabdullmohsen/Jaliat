@@ -8,10 +8,6 @@ function jrHTML(j){ if (!j?.stages) return ""; const S = j.stages, cur = j.cur |
     <div class="jr2-r">${S.map((s, i) => { const c = i === cur && !j.rejected && i < S.length - 1, dn = !!s.at && !c;
       const ln = !!S[i + 1]?.at && i + 1 <= cur; return `<div class="jr2-s${dn ? " done" : ""}${c ? " cur" : ""}${ln ? " ln" : ""}" title="${esc(JR_DESC[s.k] || "")}"><i>${dn ? "✓" : i + 1}</i><b>${esc(s.t)}</b><span>${s.at ? fmt(String(s.at).slice(0, 10)) : i > cur ? "عادةً " + dd(s.typ) : ""}</span></div>`; }).join("")}</div></div>`; }
 const staffReqHasJourney = r => !!r && !["استفسار", "حجز قاعة", "استبدال خطيب"].includes(r.data?.kind);
-reqFormHook(async function(id){ const r = S.reqs.find(x => x.id === id);
-  if (S.form?.id !== id || !staffReqHasJourney(r)) return;
-  const { data } = await sb.rpc("req_journey", { p_id:id }); if (!data || S.form?.id !== id) return;
-  const host = $("#rq-org")?.closest(".g2"); if (host) host.insertAdjacentHTML("beforebegin", jrHTML(data)); });
 
 /* ---------- delay indicator on incoming requests ---------- */
 const OPEN_ST = s => !["معتمد", "مرفوض", "مكتمل", "ملغى"].includes(s);
