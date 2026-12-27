@@ -35,3 +35,4 @@
 | v749a_hall_reason | ملف: 2026-12-27_v749a_down.sql |
 | v750a_permit_match | ملف: 2026-12-27_v750a_down.sql |
 | v751a_permit_push_text | ملف: 2026-12-27_v751a_down.sql |
+| v752a_edit_was_now | ملف: 2026-12-27_v752a_down.sql |

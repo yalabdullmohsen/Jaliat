@@ -981,8 +981,9 @@
   },
   "src/modules/add354.js": {
    "ae354Fix(r, m)": 1,
+   "diff": 1,
    "open && !ok ? rnNote(\"يلزم قبل الاعتماد: \" + m.issues.join(\"؛ \")) : \"\"": 1,
-   "open && m.permits ? rnNote(\"للنشاط تصريح سارٍ بالبيانات الحالية: بعد الاعتماد راجع التصريح وأصدر بديلًا إن لزم\") : \"\"": 1,
+   "open && m.permits ? rnNote(\"التصريح الساري \" + (P.map(p => p.no).join(\"، \") || \"للنشاط\") + \" صادر بالبيانات السابقة: بعد الاعتماد راجعه وأصدر بديلًا إن لزم\") + P.map(p => `<button type=\"button\" class=\"btn\" data-permit=\"${esc(p.id)}\">عرض التصريح ${esc(p.no)}</button>`).join(\"\") : \"\"": 1,
    "open && warnDoc ? rnNote(`راجع المنسق: الموافقة ${m.doc} مسجلة باسم: ${m.doc_comm}`) : \"\"": 1
   },
   "src/modules/add358.js": {
@@ -994,7 +995,7 @@
    "two ? `<span class=\"chip bad\">جوابان مختلفان</span>${two.map(y => `<span class=\"s\">${esc(y.comm)}: ${y.answer === \"نعم\" ? \"يريد التجديد\" : \"لا يريد التجديد\"}</span>`).join(\"\")}` : \"\"": 1
   },
   "src/modules/add360.js": {
-   "[\"حجز قاعة\", \"استبدال خطيب\", \"استفسار\", \"تحديث بيانات\"].includes(k) ? \"\" : part(rqPermitBox, r)": 1,
+   "[\"حجز قاعة\", \"استبدال خطيب\", \"استفسار\", \"تحديث بيانات\"].includes(k) || (ed && open) ? \"\" : part(rqPermitBox, r)": 1,
    "acts": 1,
    "aiReqRow(r)": 1,
    "body": 2,
@@ -1018,7 +1019,7 @@
    "reqEdit(r)": 1,
    "reqTools(r)": 1,
    "rqCopyBar(r)": 1,
-   "what ? rd5Sec(\"what\", k === \"استفسار\" ? \"نص الاستفسار\" : \"ما يطلبه المنسق\", A > 1 ? A : 0, what) : \"\"": 1
+   "what ? rd5Sec(\"what\", k === \"استفسار\" ? \"نص الاستفسار\" : ed ? \"النشاط\" : \"ما يطلبه المنسق\", A > 1 ? A : 0, what) : \"\"": 1
   },
   "src/modules/add37.js": {
    "fld(\"wn-c\", \"المنسق\", `<select class=\"f\" id=\"wn-c\">${L.sure ? \"\" : `<option value=\"\" selected>— اختر المنسق (لم يتضح من الكتاب) —</option>`}${L.map((c, i) => `<option value=\"${i}\"${L.sure && !i ? \" selected\" : \"\"}>${i < L.hit ? \"\" : \"\"}${esc(c.name)}، ${esc(c.comm || c.lang || \"\")}${c.role && c.role !== \"منسق\" ? \" (\" + esc(c.role) + \")\" : \"\"}</option>`).join(\"\")}</select>`)": 1,
