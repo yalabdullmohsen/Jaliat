@@ -409,7 +409,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
       if (f) { ev.preventDefault(); ev.stopImmediatePropagation(); const el = t.closest("[data-nav],[data-go]");
         uiConfirm("لديك تعديلات غير محفوظة في هذه الصفحة.", { ...ASK_CLOSE, title:"الانتقال وتجاهل التعديلات؟", ok:"انتقال وتجاهلها" }).then(ok => { if (!ok) return; const st = stateOf(f); st.dirty = false; drDel(st.key); el.click(); }); } } }, true);
   window.addEventListener("keydown", ev => { if (ev.key === "Escape" && !pop) guard(ev, () => closeDrawer()); }, true);
-  window.addEventListener("beforeunload", ev => { if (drawerDirty() || [...document.querySelectorAll("#view form")].some(x => stateOf(x)?.dirty)) { ev.preventDefault(); ev.returnValue = ""; } });
+  window.addEventListener("beforeunload", ev => { if (UPD.go) return; /* التحديث الإجباري بلا سؤال، وما كُتب محفوظ في الخزنة */ if (drawerDirty() || [...document.querySelectorAll("#view form")].some(x => stateOf(x)?.dirty)) { ev.preventDefault(); ev.returnValue = ""; } });
   /* الإغلاق البرمجي (بعد الحفظ) يمسح مسودة النموذج */
   if (typeof closeDrawer === "function") { const _cd240 = closeDrawer; closeDrawer = function(){ const d = document.getElementById("drawer"); const st = d && stateOf(d);
     if (st) { clearTimeout(st.t); if (st.dirty && Date.now() - saving < 15000) drDel(st.key); st.dirty = false; } return _cd240.apply(this, arguments); }; }

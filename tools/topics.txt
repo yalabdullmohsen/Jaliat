@@ -1,13 +1,13 @@
 # فهرس المواضيع: أي وحدات تخص أي موضوع (src/modules/addNNN.js و.css). python3 tools/where.py --topic المكافآت
 # الوحدة الجديدة تُضاف هنا في النسخة نفسها، واختبار topics يفرض ذلك.
 kit | الأساس والأدوات المشتركة | add add5 add45 add56 add84 add170 add171 add172 add212 add213 add241 add249 add250 add252 add253 add256 add264 add280 add400 add446 add449
-start | الإقلاع والتخزين المحلي | add22 add248 add455
+start | الإقلاع والتخزين المحلي | add22 add248 add455 add463
 notifications | الإشعارات والمهام | add14 add21 add95 add150 add244 add283 add318 add329 add444
 guide | الدليل وسجل التحديثات | add24 add26 add32 add50 add51 add99
 home | الرئيسية | add40 add57 add87 add230 add251 add281
 radar | الرادار وصندوق عملي والمهل | add217 add218 add231 add246
 nav | القائمة والتنقل | add98 add100 add202 add284 add337 add339 add348 add351
-search | البحث | add97 add183 add235
+search | البحث | add97 add235
 activities | الأنشطة | add3 add15 add20 add61 add73 add74 add76 add123 add205 add219 add236 add282 add354 add456
 permits | التصاريح | add18 add53 add54 add63 add65 add77 add85 add91 add126 add160 add184 add203 add358 add365 add443
 renewals | التجديد وواتساب | add28 add35 add41 add66 add67 add94 add335 add341 add343 add346 add363

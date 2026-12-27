@@ -19,7 +19,8 @@ Deno.serve(async (req) => {
     const k = await secrets();
     if (!(await safeEq(req.headers.get("x-hook"), k.hook))) return new Response("forbidden", { status: 403 });
     const n = await req.json();
-    const { data: subs } = await sb.from("push_subs").select("*").eq("user_id", n.user_id);
+    const { data: subs, error } = await sb.from("push_subs").select("*").eq("user_id", n.user_id);
+    if (error) throw new Error("push_subs " + error.code);
     const payload = JSON.stringify({ title: n.title, body: n.body || "", link: n.link || "", tag: `${n.kind}-${n.id}`, id: n.id });
     let sent = 0;
     await Promise.all((subs || []).map(async (s: { endpoint: string; p256dh: string; auth: string }) => {

@@ -13,7 +13,7 @@ function ibanWhy(v){ const i = String(v || "").replace(/\s/g, "").toUpperCase();
 const rhMonths = () => [...new Set(RH.rows.map(r => r.month))].sort().reverse();
 const ymOf = (y, m) => `${y}-${String(m + 1).padStart(2, "0")}`;
 const monLabel = ym => { const [y, m] = ym.split("-"); return `${MONTHS[+m - 1]} ${y}`; };
-function rhGroups(ym){ const q = String(RH.q || "").trim(); const L = RH.rows.filter(r => r.month === ym && (!q || qhas(r.name + " " + r.cid + " " + (r.iban || ""), q)));
+function rhGroups(ym, all){ const q = all ? "" : String(RH.q || "").trim();   /* all: الملف الرسمي كامل ولو كان في الشاشة بحث */ const L = RH.rows.filter(r => r.month === ym && (!q || qhas(r.name + " " + r.cid + " " + (r.iban || ""), q)));
   const G = new Map(); for (const r of L) { const b = r.bank || "بنك غير محدد"; if (!G.has(b)) G.set(b, []); G.get(b).push(r); }
   for (const l of G.values()) l.sort((a, b) => a.name.localeCompare(b.name, "ar"));
   return [...G.entries()].sort((a, b) => (BANK_ORD.indexOf(a[0]) + 1 || 99) - (BANK_ORD.indexOf(b[0]) + 1 || 99)); }
@@ -25,7 +25,7 @@ function vRewardHist0(){
   if (!RH.loaded) { rhLoad().then(() => S.view === "rewards" && render()); return `<div class="loading">جارٍ التحميل…</div>`; }
   const M = rhMonths(); if (!RH.m || !M.includes(RH.m)) RH.m = M[0] || ""; if (!RH.m) return `<div class="empty">لا توجد كشوفات معتمدة بعد</div>`;
   const G = rhGroups(RH.m), all = G.flatMap(g => g[1]), sum = all.reduce((s, r) => s + +r.amount, 0), cnt = all.reduce((s, r) => s + r.count, 0), bad = all.filter(r => !ibanOk(r.iban)).length;
-  const prev = M[M.indexOf(RH.m) + 1], pr = prev ? RH.rows.filter(r => r.month === prev).reduce((s, r) => s + +r.amount, 0) : null;
+  const prev = String(RH.q || "").trim() ? "" : M[M.indexOf(RH.m) + 1], pr = prev ? RH.rows.filter(r => r.month === prev).reduce((s, r) => s + +r.amount, 0) : null;
   return `<div class="toolbar rh-bar"><div class="seg rh-ms">${M.map(m => `<button type="button" data-rhm="${m}" class="${m === RH.m ? "on" : ""}">${monLabel(m)}</button>`).join("")}</div>
       <div class="search"><svg><use href="#i-search"/></svg><input type="search" class="f" id="rhq" placeholder="ابحث بالاسم أو الرقم المدني أو الآيبان…" value="${esc(RH.q)}"></div>
       <button class="btn btn-primary" type="button" data-rhprint>${icon("i-doc")} طباعة كشوف البنوك</button><button class="btn" type="button" data-rhxls>${icon("i-down")} إكسل (ورقة لكل بنك)</button></div>${rhFound()}
@@ -43,7 +43,7 @@ function rhPerson0(cid){ const L = RH.rows.filter(r => r.cid === cid).sort((a, b
   openDrawer(esc(k.name), `<div class="q-meta"><span>الرقم المدني: <b class="num">${esc(cid)}</b></span><span>${esc(k.bank || "")} · <span class="num" dir="ltr">${esc(k.iban || "")}</span>${ibanOk(k.iban) ? "" : ` <span class="chip warn">آيبان يحتاج تحقق</span>`}</span></div>
     <div class="kpis"><div class="kpi"><span>المكافآت</span><b class="num">${RH.amtHidden ? "محجوب" : kd(sum) + " د.ك"}</b></div><div class="kpi"><span>الخطب</span><b class="num">${cnt}</b></div><div class="kpi"><span>الأشهر</span><b class="num">${L.length}</b></div></div>
     <div class="list">${L.map(r => `<div class="li"><span class="t">${monLabel(r.month)}</span><span class="num">${arCount(r.count, "خطبة")} · ${RH.amtHidden ? "المبلغ محجوب" : kd(r.amount) + " د.ك"}</span></div>`).join("")}</div>`, `<button class="btn btn-ghost" data-close>إغلاق</button>`); }
-async function rhXls0(){ if (!rhGuard() || !(await finExportGuard("reward_history_xls"))) return; await loadXLSX(); const G = rhGroups(RH.m); const wb = XLSX.utils.book_new(); wb.Workbook = { Views:[{ RTL:true }] };
+async function rhXls0(){ if (!rhGuard() || !(await finExportGuard("reward_history_xls"))) return; await loadXLSX(); const G = rhGroups(RH.m, true); const wb = XLSX.utils.book_new(); wb.Workbook = { Views:[{ RTL:true }] };
   for (const [b, L] of G) { const A = [[`${b} - شهر ${+RH.m.slice(5)}/${RH.m.slice(0, 4)}`], ["م", "الاسم", "رقم الايبان", "الرقم المدني", "عدد الخطب", "المبلغ"], ...L.map((r, i) => [i + 1, r.name, r.iban, r.cid, r.count, +r.amount]), ["", "الإجمالي", "", "", L.reduce((s, r) => s + r.count, 0), L.reduce((s, r) => s + +r.amount, 0)], [], ["محاسب", "", "مدقق حسابات"]];
     const ws = XLSX.utils.aoa_to_sheet(A); ws["!cols"] = [{ wch:5 }, { wch:34 }, { wch:34 }, { wch:16 }, { wch:10 }, { wch:10 }]; XLSX.utils.book_append_sheet(wb, ws, b.slice(0, 30)); }
   XLSX.writeFile(wb, `كشوف-مكافآت-الخطباء-${RH.m}.xlsx`); }
@@ -71,6 +71,6 @@ document.addEventListener("click", ev => { const t = ev.target.closest("button")
   if (D.rhp) return rhPerson(D.rhp);
   if (D.rhxls !== undefined) return rhXls().catch(writeFail);
   if (D.rhapprove !== undefined) return rhApprove();
-  if (D.rhprint !== undefined) { printSheet(); }
+  if (D.rhprint !== undefined) { if (String(RH.q || "").trim()) { RH.q = ""; render(); } printSheet(); }   /* كشف موقّع: يُطبع كاملًا لا نتيجة البحث */
 });
 document.addEventListener("input", ev => { if (ev.target.id === "rhq") { RH.q = ev.target.value; const p = ev.target.selectionStart; render(); const i = $("#rhq"); if (i) { i.focus(); i.setSelectionRange(p, p); } } });

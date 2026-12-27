@@ -47,7 +47,10 @@ Deno.serve(async (req) => {
   if (typeof sec?.v !== "string" || sec.v.length < 32 || (await sha(sec.v)) !== (await sha(ck))) return J({ ok: false }, 403);
   // الأصول قبل الحجز: تعذّر الموقع لا يستهلك محاولات التصاريح
   let make; try { make = await paper(); } catch (e) { console.error("assets", String((e as Error).message)); return J({ ok: false, error: "assets" }, 502); }
-  const [{ data: list, error }, { data: st }] = await Promise.all([sb.rpc("permit_pdf_next", { p_limit: 2 }), sb.from("settings").select("value").eq("key", "permit_assets").maybeSingle()]);
+  // التوقيع والختم قبل الحجز: تعذّر قراءتهما يوقف الدورة، ولا يُبنى تصريح بلا توقيع
+  const { data: st, error: e0 } = await sb.from("settings").select("value").eq("key", "permit_assets").maybeSingle();
+  if (e0) { console.error("permit_assets", e0.code); return J({ ok: false, error: "settings" }, 502); }
+  const { data: list, error } = await sb.rpc("permit_pdf_next", { p_limit: 2 });
   if (error) { console.error("next", error.code); return J({ ok: false, error: "next" }, 500); }
   let made = 0;
   for (const p of list || []) {

@@ -13,7 +13,7 @@ setInterval(() => { if (S.view === "sermrec" && !document.hidden && $("#drawer")
 const SR70 = [["sermon", "تسجيل الخطب"], ["lesson", "تسجيل الدروس"], ["all", "الكل"]];
 const srKind = r => r.kind || "sermon", srTab = () => SR70.some(x => x[0] === S.f.srtab) || S.f.srtab === "kh" ? S.f.srtab : "all";
 /* التسجيلات بشهر الحدث في الكويت. لا نعتبر العينة الحديثة أرشيفًا كاملاً. */
-const SRM70={scope:"",choice:"",month:"",options:[],rows:[],gen:0};
+const SRM70={scope:"",choice:"",auto:false,month:"",options:[],rows:[],gen:0};
 const SRM_NAMES70=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const srMonthScope70=()=>String(S.me?.id||"")+"|"+jlSec(), srMonthDept70=(r,dept)=>!r.dept||r.dept===dept, srMonthValid70=s=>/^\d{4}-(0[1-9]|1[0-2])$/.test(s);
 function srMonthDate70(s){
@@ -32,7 +32,7 @@ const srMonthLabel70=x=>SRM_NAMES70[Number(x.slice(5))-1]+" "+x.slice(0,4);
 const srMonthClean70=r=>{if(r.error||r.complete===false)throw Error("recordings-incomplete");return r.data||[];};
 function srMonthState70(){
  const scope=srMonthScope70();
- if(SRM70.scope!==scope)Object.assign(SRM70,{scope,choice:"",month:"",options:[],rows:[],loaded:false,pending:false,error:false,indexError:false,indexDone:false,indexPending:false,gen:SRM70.gen+1});
+ if(SRM70.scope!==scope)Object.assign(SRM70,{scope,choice:"",auto:false,month:"",options:[],rows:[],loaded:false,pending:false,error:false,indexError:false,indexDone:false,indexPending:false,gen:SRM70.gen+1});
  return SRM70;
 }
 function srMonthRender70(){if(S.view==="sermrec"&&$("#drawer")?.hidden)render()}
@@ -49,7 +49,7 @@ async function srMonthIndex70(){
  }catch(_){if(scope!==m.scope)return;m.indexError=true}
  finally {if(scope===m.scope&&scope===srMonthScope70()){
   m.indexPending=false;m.indexDone=true;
-  if(!m.choice){const actual=srMonthDate70(new Date());m.choice=m.options.includes(actual)?actual:m.options[0]||actual;}
+  if(!m.choice){const actual=srMonthDate70(new Date());m.choice=m.options.includes(actual)?actual:m.options[0]||actual;m.auto=true;}
   void srMonthLoad70();srMonthRender70();
  }}
 }
@@ -76,7 +76,7 @@ function srMonthControl70(m){
 }
 document.addEventListener("change",ev=>{
  const t=ev.target;if(t.id!=="sr-month-filter"||!(t.value==="recent"||srMonthValid70(t.value)))return;
- const m=srMonthState70(); if(m.choice===t.value)return;m.choice=t.value; m.month="";m.pending=m.loaded=m.error=false;++m.gen;
+ const m=srMonthState70(); if(m.choice===t.value)return;m.choice=t.value; m.auto=false; m.month="";m.pending=m.loaded=m.error=false;++m.gen;
  void srMonthLoad70();render();
 });
 document.addEventListener("click",ev=>{
@@ -89,7 +89,9 @@ function srFiltered(source=S.srecs){ const f = S.f, q = String(f.srq || "").trim
     && (!q || qhas([r.khatib, r.comm, r.mosque, r.summary, r.translation, r.flags, r.proof?.by, (cn[r.comm] || []).join(" ")].filter(Boolean).join(" "), q))); }
 document.addEventListener("input", ev => { if (ev.target.id !== "sr-q") return; S.f.srq = ev.target.value; clearTimeout(window.__srqT); window.__srqT = setTimeout(() => { render(); const e = $("#sr-q"); if (e) { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } }, 250); });
 document.addEventListener("click", ev => { if (!ev.target.closest("[data-srclr]")) return; delete S.f.srcm; render(); });
-function srecMonth70(){ const m=srMonthState70();void srMonthIndex70(); if(m.choice&&m.month!==m.choice)void srMonthLoad70(); const t = srTab(), dept=jlSec(), all = S.srecs.filter(r => srMonthDept70(r,dept) && r.comm !== "__test__" && (m.choice==="recent" || (m.loaded && srMonthKey70(r)===m.choice))).slice(0,m.choice==="recent"?300:undefined), n = k => k === "all" ? all.length : all.filter(r => srKind(r) === k).length;
+/* شهر اختاره النظام لا الموظف: ينتقل إلى الشهر الجديد مع وصول أول تسجيل فيه */
+function srMonthRoll70(m){ const now=srMonthDate70(new Date()),dept=jlSec(); if(m.auto&&m.choice<now&&S.srecs.some(r=>r.comm!=="__test__"&&srMonthDept70(r,dept)&&srMonthKey70(r)===now))m.choice=now; }
+function srecMonth70(){ const m=srMonthState70();void srMonthIndex70(); srMonthRoll70(m); if(m.choice&&m.month!==m.choice)void srMonthLoad70(); const t = srTab(), dept=jlSec(), all = S.srecs.filter(r => srMonthDept70(r,dept) && r.comm !== "__test__" && (m.choice==="recent" || (m.loaded && srMonthKey70(r)===m.choice))).slice(0,m.choice==="recent"?300:undefined), n = k => k === "all" ? all.length : all.filter(r => srKind(r) === k).length;
   const head = srMonthControl70(m) + `<div class="toolbar sr-fl"><div class="seg">${SR70.map(x => `<button type="button" class="${t === x[0] ? "on" : ""}" data-srtab="${esc(x[0])}">${esc(x[1])} <span class="num">${esc(String(n(x[0])))}</span></button>`).join("")}</div>
     <div class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input class="f" id="sr-q" type="search" placeholder="ابحث: خطيب، مسجد، جالية، منسق، أو كلمة من الترجمة" value="${esc(S.f.srq || "")}" autocomplete="off"></div>${S.f.srcm ? `<button type="button" class="btn" data-srclr>${esc(S.f.srcm)} ×</button>` : ""}</div>`;
   if (t === "kh") return head + vKhRecord();   /* يُفتح من تنبيه صفحة المكافآت */

@@ -193,7 +193,7 @@ function altSuggest(){
 }
 
 /* ---------- command palette (Ctrl/⌘ + K) ---------- */
-const PAL = { open:false, items:[], sel:0, el:null };
+const PAL = { open:false, items:[], sel:0, el:null, back:null };
 function palAll(){ return hookPipe("palAll", palBase); }   /* ARC-02 (B14): الأساس ثم التحويلات المسجّلة */
 function palBase(){
   const A = [];
@@ -225,9 +225,9 @@ function openPal(){ SX.sig = "";   /* فتح اللوحة يعيد بناء ال
   openPal0(); palReady(); }
 function openPal0(){
   if (!S.me || PAL.open) return;
-  PAL.open = true;
+  PAL.open = true; PAL.back = document.activeElement;
   const w = document.createElement("div"); w.className = "pal-scrim"; w.id = "pal";
-  w.innerHTML = `<div class="pal" role="dialog" aria-modal="true" aria-label="البحث الذكي"><div class="pal-in">${icon("i-search", 20)}<input id="pal-q" placeholder="ابحث في كل شيء أو اكتب سؤالًا للمساعد…" autocomplete="off" spellcheck="false"><span class="kbd">Esc</span></div><div class="pal-l" id="pal-l" role="listbox"></div>
+  w.innerHTML = `<div class="pal" role="dialog" aria-modal="true" aria-label="البحث الذكي"><div class="pal-in">${icon("i-search", 20)}<input id="pal-q" role="combobox" aria-expanded="true" aria-controls="pal-l" aria-autocomplete="list" aria-label="ابحث في كل شيء" placeholder="ابحث في كل شيء أو اكتب سؤالًا للمساعد…" autocomplete="off" spellcheck="false"><span class="kbd">Esc</span></div><div class="pal-l" id="pal-l" role="listbox" aria-label="نتائج البحث"></div>
     <div class="pal-f"><span><span class="kbd">↑</span> <span class="kbd">↓</span> للتنقل</span><span><span class="kbd">Enter</span> للفتح</span><span><span class="kbd">Ctrl</span>+<span class="kbd">K</span> للفتح من أي مكان</span><span><span class="kbd">N</span> نشاط جديد</span></div></div>`;
   document.body.appendChild(w); PAL.el = w;
   w.addEventListener("mousedown", ev => { if (ev.target === w) closePal(); });
@@ -235,16 +235,18 @@ function openPal0(){
   inp.addEventListener("input", () => palRender(inp.value));
   palRender(""); inp.focus();
 }
-function closePal(){ if (!PAL.open) return; PAL.open = false; PAL.el?.remove(); PAL.el = null; }
+function closePal(){ if (!PAL.open) return; PAL.open = false; PAL.el?.remove(); PAL.el = null; focusBack(PAL.back); PAL.back = null; }
+/* النتيجة المختارة: يراها النظر ويقرؤها قارئ الشاشة، والكتابة تبقى في خانة البحث */
+function palSel(i){ PAL.sel = i; document.querySelectorAll("#pal-l .pal-i").forEach(b => b.setAttribute("aria-selected", +b.dataset.pi === i));
+  const q = $("#pal-q"); if (PAL.items.length) q?.setAttribute("aria-activedescendant", "pal-o" + i); else q?.removeAttribute("aria-activedescendant"); }
 function palMove(d){
   const n = PAL.items.length; if (!n) return;
-  PAL.sel = (PAL.sel + d + n) % n;
-  document.querySelectorAll("#pal-l .pal-i").forEach(b => b.setAttribute("aria-selected", +b.dataset.pi === PAL.sel));
+  palSel((PAL.sel + d + n) % n);
   document.querySelector(`#pal-l [data-pi="${PAL.sel}"]`)?.scrollIntoView({ block:"nearest" });
 }
 function palRun(i){ if (PAL.q) palRemember(PAL.q); const x = PAL.items[i]; if (!x) return; closePal(); if (!$("#drawer").hidden && !/^(i-list|i-mic|i-note|i-dome|i-doc|i-badge|i-plus|i-users)$/.test(x.ic)) closeDrawer(); x.run(); }
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-pi]"); if (b && PAL.open) { ev.stopPropagation(); palRun(+b.dataset.pi); } }, true);
-document.addEventListener("mousemove", ev => { const b = ev.target.closest?.("[data-pi]"); if (b && PAL.open && +b.dataset.pi !== PAL.sel) { PAL.sel = +b.dataset.pi; document.querySelectorAll("#pal-l .pal-i").forEach(x => x.setAttribute("aria-selected", x === b)); } });
+document.addEventListener("mousemove", ev => { const b = ev.target.closest?.("[data-pi]"); if (b && PAL.open && +b.dataset.pi !== PAL.sel) palSel(+b.dataset.pi); });
 
 /* ---------- keyboard ---------- */
 document.addEventListener("keydown", ev => {

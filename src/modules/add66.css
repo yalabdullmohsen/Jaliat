@@ -30,7 +30,6 @@
 .wq-dir b{display:block;font-size:var(--fs-xl);line-height:1.4}.wq-dir span{font-size:var(--fs-sm);color:var(--muted)}
 .wq-cp{display:inline-flex;align-items:center;gap:8px;font-weight:700}.wq-cp bdi{font-size:var(--fs-lg);letter-spacing:.03em}.wq-cp span{font-size:var(--fs-xs);font-weight:500;color:var(--muted)}
 
-body:has(#drawer:not([hidden])) .upd-bar{display:none}
 
 .rt-p .rt-done{background:var(--oks);color:var(--ok);border:1px solid var(--ok);font-weight:700}
 .rt-p .rt-done:hover{background:color-mix(in srgb,var(--ok) 18%,var(--oks))}

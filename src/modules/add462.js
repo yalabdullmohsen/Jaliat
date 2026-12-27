@@ -3,10 +3,10 @@
    المصدر kh_id الذي يربطه الخادم (rec_kh_find). ما لم يُربط بمسجد في كشف الخطباء يظهر وحده، فلا يضيع على صاحبه. لا قرار هنا ولا احتساب. */
 const REC_MIN = 300;   /* أقصر من خمس دقائق تجربة لا خطبة */
 /* قراءة خفيفة كاملة لثلاث جمع: القائمة الظاهرة محدودة بـ300 تسجيل، فلا يُبنى عليها «لم يسجّل» */
-const RCV = { k:"", rows:null, at:0, busy:false };
+const RCV = { k:"", rows:null, at:0, busy:false, err:false };
 async function recLoad(){ const k = jlSec(); if (RCV.busy || (RCV.k === k && Date.now() - RCV.at < 6e4)) return; RCV.busy = true;
   try { const { data, error, complete } = await sbAll("sermon_recs", { select:"id,fri,mosque,khatib,secs,kh_id,kind,proof", filter:q => q.eq("kind", "sermon").eq("dept", k).neq("comm", "__test__").gte("fri", recFris()[2]) });
-    RCV.at = Date.now(); if (error || complete === false) return logErr("recLoad", error || new Error("قراءة ناقصة")); RCV.k = k; RCV.rows = data || []; if (S.view === "sermrec" && $("#drawer").hidden) render(); }
+    RCV.at = Date.now(); const bad = !!error || complete === false; if (bad) logErr("recLoad", error || new Error("قراءة ناقصة")); if (RCV.k !== k) RCV.rows = null; RCV.k = k; RCV.err = bad; if (!bad) RCV.rows = data || []; if (S.view === "sermrec" && $("#drawer").hidden) render(); }
   finally { RCV.busy = false; } }
 const recOf = fri => (RCV.rows || []).filter(r => r.fri === fri && !r.proof?.withdrawn && (r.secs || 0) >= REC_MIN);
 function recCover(fri){ const R = recOf(fri), has = new Set(R.map(r => r.kh_id).filter(Boolean)), K = [...S.khatibs].filter(([, k]) => k.mosque), miss = K.filter(([id]) => !has.has(id)), by = new Map();
@@ -15,12 +15,15 @@ function recCover(fri){ const R = recOf(fri), has = new Set(R.map(r => r.kh_id).
 /* آخر جمعة مضى وقت خطبتها، ثم التي قبلها */
 const recFris = () => { const n = nextFri(), last = n === TODAY && kwNow().getHours() >= 13 ? n : addDays(n, -7); return [last, addDays(last, -7), addDays(last, -14)]; };
 const recMsg = (co, fri, L) => waMsg({ t:"تسجيل خطبة الجمعة", who:waTo(co?.name), s:`لم يصلنا تسجيل خطبة الجمعة ${fmt(fri)} من ${L.length > 1 ? "المساجد الآتية" : "المسجد الآتي"}.`, x:L.map(x => `• ${waMos(x.k.mosque, x.k.area)}${x.k.pri ? `، الخطيب: ${x.k.pri}` : ""}`), l:["رابط التسجيل", recPubURL()], n:`التسجيل مطلوب كل جمعة ابتداءً من ${fmt("2027-01-01")}. من لا حساب له ينشئه من الرابط باسمه ورقم هاتفه.`, end:WA_W });
-function recPanel(){ if (S.view === "sermrec") void recLoad(); if (!S.khatibs?.size || !RCV.rows || RCV.k !== jlSec()) return ""; const F = recFris(), fri = F.includes(S.f.rcfri) ? S.f.rcfri : F[0], C = recCover(fri), left = C.n - C.ok;
+function recPanel(){ if (S.view === "sermrec") void recLoad(); if (!S.khatibs?.size || RCV.k !== jlSec()) return "";
+  const rcvBad = RCV.err ? `<div class="check warn"><b>تعذّر تحديث «من لم يسجّل الخطبة»</b><span>${RCV.rows ? "المعروض آخر قراءة مكتملة." : "لا يُعرض عدد من قراءة ناقصة."}</span><button type="button" class="btn" data-rcvgo>إعادة المحاولة</button></div>` : ""; if (!RCV.rows) return rcvBad;
+  const F = recFris(), fri = F.includes(S.f.rcfri) ? S.f.rcfri : F[0], C = recCover(fri), left = C.n - C.ok;
   const rcvRow = ([cm, L]) => { const co = coFor(cm).find(c => c.role === "منسق") || coFor(cm)[0], ph = waNum(co?.phone);
     return `<div class="rcv-r"><div><b>${esc(cm)}</b><span class="s">${esc(L.map(x => waMos(x.k.mosque, x.k.area)).join(" · "))}</span></div><span class="chip warn">${esc(arCount(L.length, "مسجد"))}</span>${ph ? `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${esc(ph)}?text=${esc(encodeURIComponent(recMsg(co, fri, L)))}">${icon("i-wa")} رسالة للمنسق</a>` : `<span class="s">لا هاتف مسجل للمنسق</span>`}</div>`; };
-  return `<details class="panel rcv"${S.f.rcop ? " open" : ""} data-rcv><summary><b>من لم يسجّل الخطبة</b><span class="chip${left ? " warn" : " ok"}">${esc(`سجّل ${C.ok} من ${C.n}`)}</span>${C.loose.length ? `<span class="chip bad">${esc(`${arCount(C.loose.length, "تسجيل")} بلا مسجد في الكشف`)}</span>` : ""}</summary>
+  return rcvBad + `<details class="panel rcv"${S.f.rcop ? " open" : ""} data-rcv><summary><b>من لم يسجّل الخطبة</b><span class="chip${left ? " warn" : " ok"}">${esc(`سجّل ${C.ok} من ${C.n}`)}</span>${C.loose.length ? `<span class="chip bad">${esc(`${arCount(C.loose.length, "تسجيل")} بلا مسجد في الكشف`)}</span>` : ""}</summary>
     <div class="toolbar"><label class="fld"><span>الجمعة</span><select class="f" data-rcfri>${F.map(f => `<option value="${esc(f)}"${f === fri ? " selected" : ""}>${esc(fmt(f))}</option>`).join("")}</select></label></div>
     ${C.loose.map(r => `<div class="check warn"><b>${esc(`${r.khatib || "خطيب"}، ${r.mosque || "مسجد غير مكتوب"}`)}</b><span>وصل تسجيله، وهذا المسجد ليس في كشف الخطباء، فلا يُحتسب حتى يُضاف المسجد أو يُصحح اسمه.</span></div>`).join("")}
     ${left ? C.by.map(rcvRow).join("") : `<div class="empty">كل المساجد سجّلت خطبة هذه الجمعة</div>`}</details>`; }
+document.addEventListener("click", ev => { const t = ev.target.closest?.("[data-rcvgo]"); if (!t) return; t.disabled = true; RCV.at = 0; void recLoad(); });
 document.addEventListener("toggle", ev => { if (ev.target.dataset?.rcv !== undefined) S.f.rcop = ev.target.open ? 1 : ""; }, true);
 document.addEventListener("change", ev => { if (ev.target.dataset?.rcfri === undefined) return; S.f.rcfri = ev.target.value; const y = scrollY; render(); scrollTo(0, y); });

@@ -37,6 +37,8 @@ if (typeof module !== "undefined") module.exports = WT;
 /* قرار الجهة لكل درس في هذا الكتاب: { all, ok, cut } أو null قبل وصول القرار */
 function wqAns(w){ const p = wqParent(w) || w, all = (PAU.L || []).filter(x => x.letter_id === p.id || x.reply_id === w.id); if (!all.length) return null;
   const cut = pauCut(p).concat(pauCut(w)).filter((x, i, A) => A.findIndex(y => y.id === x.id) === i); return { all, cut, ok:all.filter(x => ["issued", "skipped"].includes(x.state)) }; }
+/* الكتاب كله مستثنى: لا شيء يصدر منه */
+const wqAllCut = w => { const A = wqAns(w); return !!A?.cut.length && A.cut.length === A.all.length; };
 const ansTitle = A => A.ok.length ? (A.cut.length === 1 ? "تمت الموافقة باستثناء درس واحد" : "تمت الموافقة، والمستثنى " + arCount(A.cut.length, "درس")) : "لم تتم الموافقة على " + (A.cut.length === 1 ? "هذا الدرس" : "هذه الدروس");
 /* سبب الاستثناء بكلام مفهوم: رفض الموعد غير رفض الدرس */
 const pauWhy = x => { if (x.detail?.dec !== "time") return x.reason || ""; const m = /(لمخالفة[^،.]*)/.exec(x.reason || ""); return `الموعد فقط غير مقبول${m ? " " + m[1] : ""}، والدرس نفسه غير مرفوض`; };

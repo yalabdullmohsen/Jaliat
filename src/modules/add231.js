@@ -252,9 +252,10 @@ function ibNav(){ const nav = $("#nav"); if (!nav || nav.querySelector('[data-na
 function ibBadge(v, n, title){ const b = document.querySelector(`#nav [data-nav="${v}"]`); if (!b) return; let s = b.querySelector(".nb");
   if (!n) { s?.remove(); return; } if (!s) { s = document.createElement("span"); s.className = "nb"; b.appendChild(s); } s.textContent = n; s.title = title; }
 /* العدّاد يُحسب من البيانات المحمّلة؛ مرة كل 5 ثوانٍ على الأكثر خارج صفحة الصندوق حتى لا يثقل الرسم */
+/* عدد «صندوق عملي»: واحد في الشارة واختصار الرئيسية والصندوق نفسه */
+function ibCount(){ try { const L = ibPrivateNow(); return L.pending.length + L.tasks.length + ibDecisions().length + ibDeptRows(L).length; } catch (e) { logErr("ib:count", e); return 0; } }
 function ibBadges(force){ if (!S.me) return; const now = Date.now(); if (!force && S.view !== "myinbox" && now - (WB.bAt || 0) < 5e3) return; WB.bAt = now;
-  let n = 0; try { const L=ibPrivateNow(); n=L.pending.length+L.tasks.length+ibDecisions().length+ibDeptRows(L).length; } catch (e) { n = 0; }
-  ibBadge("myinbox", n, "بنود تنتظرك"); ibBadge("oblig", OB.list.filter(r => r.due && ibDays(TODAY, r.due) < 0).length, "التزامات متأخرة"); }
+  const n = ibCount(); ibBadge("myinbox", n, "بنود تنتظرك"); hfTileSet("myinbox", n, "warn"); ibBadge("oblig", OB.list.filter(r => r.due && ibDays(TODAY, r.due) < 0).length, "التزامات متأخرة"); }
 
 pageOn("myinbox", { draw:() => vMyInbox() }); pageOn("oblig", { draw:() => vOblig() });
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender231) */

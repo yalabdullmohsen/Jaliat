@@ -327,3 +327,11 @@ input.f[type=date],input.f[type=time]{min-width:128px}
 .sr-proposals summary{cursor:pointer;gap:8px}
 .sr-proposals .sr-h{padding:8px 14px}
 .sr-proposals .stbl td{white-space:normal}
+/* المطبوع كامل. زر «عرض المزيد» (add171) يخفي ما بعد 30 صفًا على الشاشة، وكان يخفيه من الكشف المطبوع أيضًا فيخرج ناقصًا بإجمالي كامل.
+   والإجمالي مرة واحدة في آخر الجدول لا في كل ورقة. */
+@media print{
+  #view tr.c170-h{display:table-row!important}
+  #view .c170-more{display:none}
+  #sr-sheet tfoot{display:table-row-group}
+  #sr-sheet tr,#sr-sheet .sr-sign,#sr-sheet .rh-sign{break-inside:avoid}
+}

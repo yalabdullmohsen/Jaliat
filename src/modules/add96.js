@@ -21,7 +21,7 @@ function kdefApply(root){ root.querySelectorAll(".kpi, .ls-i").forEach(k => { if
 hookOn("afterRender:chain", function(v){ const r = $("#view"); if (r) kdefApply(r); }, "add96:ar1");
 
 /* 2) نظرة عامة: كل رقم يفتح قائمته، ومقارنة بالشهر السابق، وتوزيعات قابلة للنقر، والأكثر نشاطًا */
-const mPrev = () => { const d = new Date(TODAY + "T12:00:00"); d.setMonth(d.getMonth() - 1); return isoOf(d).slice(0, 7); };
+const mPrev = () => addDays(TODAY.slice(0, 8) + "01", -1).slice(0, 7);   /* من أول الشهر: يوم 31 ناقص شهر يعود إلى الشهر نفسه */
 const langOfComm = c => S.comms.find(x => x.name === c)?.lang || "";
 const goBtn = (go, f, inner, cls = "", title = "") => `<button type="button" class="${cls}" data-go="${go}"${f ? ` data-f="${esc(JSON.stringify(f))}"` : ""}${title ? ` title="${esc(title)}"` : ""}>${inner}</button>`;
 const kpiB = (l, n, go, f, c, sub) => goBtn(go, f, `<span>${esc(l)}</span><b class="num">${n}</b>${sub ? `<small>${esc(sub)}</small>` : ""}`, "kpi", KDEF[l]).replace('class="kpi"', `class="kpi"${c ? ` style="--k:var(--${c})"` : ""}`);

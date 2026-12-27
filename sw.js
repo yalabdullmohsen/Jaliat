@@ -1,4 +1,5 @@
-const C='jaliyat-v760';
+const C='jaliyat-v761';
+const APP='fca86ba571.1994330540';   /* بصمتا app.js وapp-more.js لهذه النسخة، يكتبها tools/app_parts.js */
 const ROOT=new URL('./',self.registration.scope);
 const CORE_SDK=new URL('vendor/supabase-js@2.45.4/supabase.js',ROOT).href;
 const NOCACHE=/\/(rest|auth|storage|functions|realtime|graphql)\/v1\/|\/api\/|\.gz$|\/sw\.js$/;
@@ -51,6 +52,8 @@ async function wholeBundle(url,v){
  throw Error('startup dependency unavailable');
 }
 async function installShell(){
+ /* خوادم النشر قد تختلف لحظة: عامل أقدم من المثبّت لا يعود بالصفحة إلى الوراء، وعامل جديد لا يحفظ صفحة قديمة. الفشل هنا يُعاد وحده بعد دقيقتين */
+ const mine=Number(C.slice(9));if((await caches.keys()).some(k=>/^jaliyat-v\d+$/.test(k)&&Number(k.slice(9))>mine))throw Error('older release');
  const cache=await caches.open(C);
  // Cache the matching shell, app bundle and verified local SDK together.
  // An incomplete install does not replace a working release.
@@ -61,6 +64,7 @@ async function installShell(){
  if(!match)throw Error('versioned app bundle absent');
  const rest=shell.match(/data-more=["'](app-more\.js\?v=([0-9a-f]+))["']/i);
  if(!rest)throw Error('versioned app rest absent');
+ if(APP&&APP!==match[2]+'.'+rest[2])throw Error('shell of another release');
  const list=await forNetwork(PARTS).then(r=>r.ok?r.json():null).catch(()=>null), have=await storedParts().catch(()=>new Map());
  const load=async([,file,v],m)=>{
    const parts=listed(m,v), url=new URL(file,ROOT).href;

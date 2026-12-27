@@ -39,12 +39,25 @@ const micQuiet = () => { try { if (navigator.audioSession) navigator.audioSessio
 async function micPeek() { try { const p = await navigator.permissions.query({ name:"microphone" }); const f = () => { if (p.state === "denied") { if (!MICS) micSet("deny"); } else if (MICS === "deny") micSet(""); }; p.onchange = f; f(); } catch (_) { /* المتصفح لا يخبر بالإذن: يُعرف عند التسجيل */ } }
 document.addEventListener("click", async ev => { const b = ev.target.closest && ev.target.closest("[data-mictry]"); if (!b) return; b.disabled = true; const st = await micGet(); b.disabled = false; if (st) { st.getTracks().forEach(t => t.stop()); micQuiet(); say("الميكروفون جاهز، اضغط الزر الأحمر عند بداية الخطبة"); } });
 
-/* ===== الصفحة المفتوحة منذ أيام تأخذ آخر نسخة وحدها (v748) =====
-   كانت تبقى على نسختها القديمة حتى تُغلق، فلا يصل صاحبها أي إصلاح. تُعاد عند الرجوع إليها فقط، ولا تُعاد أثناء التسجيل ولا والمستخدم يكتب */
-let UPAT = 0, UPTY = 0, UPGO = false;
+/* ===== التحديث إجباري (v761، أمر يوسف 27/12/2026): لا خيار للبقاء على نسخة سابقة =====
+   يُفحص كل ثلاث دقائق وعند الرجوع إلى الصفحة. الصفحة المتاحة تتحدث فورًا، ومن يكتب يُمهل ثلاث دقائق بعد آخر حرف (وعشرًا على الأكثر) بعدّاد بلا زر إلغاء.
+   ولا يُقطع تسجيل خطبة ولا إرسالها أبدًا: يُنتظر حتى ينتهي ثم تتحدث الصفحة وحدها. */
+let UPAT = 0, UPTY = 0, UPN = 0, UPNA = 0, UPGO = false, UPH = "", UPS = 0, UPT = 0;
 document.addEventListener("input", () => { UPTY = Date.now(); }, true);
-/* مشغولة: تسجيل أو نسخته أو إرسال أو مرفقات أو أي نموذج مفتوح، وحساب المسجّل. وشاشة التسجيل لا تُعاد إلا إن فُتحت منذ نصف يوم */
-const upBusy = () => !!REC || RECBUSY || QBUSY || !!REC_COPY || FILES.length > 0 || RO() || Date.now() - UPTY < 18e5 || [...document.querySelectorAll("form[data-form]")].some(f => f.dataset.form !== "serm" || Date.now() - performance.timeOrigin < 432e5);
-async function upCheck() { if (document.visibilityState !== "visible" || !navigator.onLine || Date.now() - UPAT < 6e5) return; UPAT = Date.now();
-  try { const r = await fetch(location.pathname, { method:"HEAD", cache:"no-store" }), h = r.ok && r.headers.get("last-modified"), at = h ? Date.parse(h) : 0; if (!at || at <= Date.parse(document.lastModified) + 2000 || sessionStorage.getItem("up") === h || upBusy()) return; sessionStorage.setItem("up", h); UPGO = true; setTimeout(() => { UPGO = false; }, 15e3); location.reload(); } catch (_) { /* لا اتصال أو تخزين ممنوع: يُعاد الفحص عند الرجوع التالي */ } }
-document.addEventListener("visibilitychange", upCheck); addEventListener("pageshow", upCheck); addEventListener("focus", upCheck);
+/* إرسال جارٍ (طلب أو مرفق): يُنتظر حتى يكتمل وتمضي بعده ثلاث ثوانٍ */
+{ const send = window.fetch; window.fetch = function (u, o) { const p = send.apply(this, arguments); if (o && o.method && !/^(GET|HEAD)$/i.test(o.method)) { UPN++; const end = () => { UPN--; UPNA = Date.now(); }; p.then(end, end); } return p; }; }
+/* وقت خطبة الجمعة وشاشة التسجيل مفتوحة: لا تُعاد الصفحة بين يدي الخطيب */
+const upFri = () => { const k = new Date(Date.now() + 108e5), h = k.getUTCHours(); return k.getUTCDay() === 5 && h >= 10 && h < 14 && (RO() || !!document.querySelector('form[data-form="serm"]')); };
+/* تسجيل جارٍ أو لم يُرسل، أو نسخة صاحبه خلال ساعتين منه */
+const upBusy = () => !!REC || RECBUSY || QBUSY || UPN > 0 || Date.now() - UPNA < 3000 || (!!REC_COPY && Date.now() - Date.parse(REC_COPY.started) < 72e5) || upFri();
+const upTyped = () => FILES.length > 0 || (UPTY > 0 && [...document.querySelectorAll("form input,form textarea")].some(x => !/^(checkbox|radio|search|hidden|file)$/.test(x.type) && x.value !== x.defaultValue));
+function upBar(t) { let b = document.getElementById("up-bar"); if (!t) return b && b.remove(); if (!b) { b = document.createElement("div"); b.id = "up-bar"; b.setAttribute("role", "status"); document.body.appendChild(b); } b.textContent = t; }
+function upTick() { if (!UPH || UPGO) return; if (!navigator.onLine || upBusy()) return upBar("");
+  const left = Math.min(UPS + 6e5, Math.max(UPS, UPTY) + 18e4) - Date.now();
+  if (upTyped() && left > 0) { const s = Math.ceil(left / 1000); return upBar(_t("صدر تحديث للبوابة. أرسل ما كتبته الآن، وتتحدث الصفحة تلقائيًا خلال {0}", Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"))); }
+  UPGO = true; clearInterval(UPT); try { sessionStorage.setItem("up", UPH + "|" + Date.now()); } catch (_) { /* التخزين ممنوع */ } upBar(_t("جارٍ تحديث البوابة إلى آخر نسخة")); setTimeout(() => location.reload(), 150); }
+async function upCheck() { if (UPH || document.visibilityState !== "visible" || !navigator.onLine || Date.now() - UPAT < 6e4) return; UPAT = Date.now();
+  try { const r = await fetch(location.pathname, { method:"HEAD", cache:"no-store" }), h = r.ok && r.headers.get("last-modified"), at = h ? Date.parse(h) : 0; if (!at || at <= Date.parse(document.lastModified) + 2000) return;
+    const [was, t] = String(sessionStorage.getItem("up") || "").split("|"); if (was === h && Date.now() - t < 6e5) return;   /* أُعيدت لهذه النسخة قبل قليل ولم تصل بعد كل الخوادم: لا دوران */
+    UPH = h; UPS = Date.now(); UPT = setInterval(upTick, 1000); upTick(); } catch (_) { /* لا اتصال أو تخزين ممنوع: يُعاد الفحص */ } }
+document.addEventListener("visibilitychange", upCheck); addEventListener("pageshow", upCheck); addEventListener("focus", upCheck); setInterval(upCheck, 18e4);

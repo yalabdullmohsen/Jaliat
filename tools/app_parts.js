@@ -21,11 +21,13 @@ module.exports = { split, manifest, index, sha };
 if (require.main === module) {
   const ROOT = path.join(__dirname, ".."), DIR = path.join(ROOT, "app-parts"), bufs = ["app.js", "app-more.js"].map(f => fs.readFileSync(path.join(ROOT, f)));
   const files = new Map(bufs.flatMap(split).map(p => [sha(p, 16) + ".js", p])); files.set("index.json", Buffer.from(JSON.stringify(index(...bufs))));
+  const SW = path.join(ROOT, "sw.js"), sw = fs.readFileSync(SW, "utf8"), sw2 = sw.replace(/const APP='[^']*'/, `const APP='${bufs.map(b => sha(b, 10)).join(".")}'`);
   const have = fs.existsSync(DIR) ? fs.readdirSync(DIR) : [];
   if (process.argv.includes("--check")) {
-    const bad = [...files].filter(([n, b]) => !have.includes(n) || !fs.readFileSync(path.join(DIR, n)).equals(b)).map(x => x[0]).concat(have.filter(n => !files.has(n)));
+    const bad = [...files].filter(([n, b]) => !have.includes(n) || !fs.readFileSync(path.join(DIR, n)).equals(b)).map(x => x[0]).concat(have.filter(n => !files.has(n)), sw === sw2 ? [] : ["sw.js"]);
     if (bad.length) { console.error("app-parts لا يطابق app.js وapp-more.js: شغّل node tools/app_parts.js — " + bad.slice(0, 5).join("، ")); process.exit(1); }
   } else {
+    if (sw !== sw2) fs.writeFileSync(SW, sw2);
     fs.mkdirSync(DIR, { recursive: true }); have.filter(n => !files.has(n)).forEach(n => fs.unlinkSync(path.join(DIR, n)));
     for (const [n, b] of files) if (!have.includes(n) || n === "index.json") fs.writeFileSync(path.join(DIR, n), b);
     console.log("app-parts:", files.size - 1, "جزءًا");

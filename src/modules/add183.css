@@ -15,7 +15,6 @@
 .pal-i .t{font-size:var(--fs-md);font-weight:600;color:var(--ink)}
 .pal-i .s{font-size:var(--fs-xs);margin-top:1px}
 .pal-i .pid{font-size:var(--fs-2xs);font-weight:500;color:var(--muted);margin-inline-end:6px;font-variant-numeric:tabular-nums}
-.pal-i mark{background:color-mix(in srgb,var(--gold) 22%,transparent);color:inherit;border-radius:var(--radius-xs);padding:0 1px}
 .pal-tier{display:none}
 .pal-i .kbd{opacity:0}
 .pal-i[aria-selected="true"]{background:var(--surface-2)}

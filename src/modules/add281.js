@@ -27,6 +27,8 @@ function hfData(){ let T = [], A = [], D = [];
   if (S.canWrite && wqSyncInfo().auto) D = [{ k:"warn", t:"مزامنة وثيقة اليومية تنتظر دخولك", s:"وثيقة", nx:"ادخل وثيقة على هذا الجهاز، وتكتمل وحدها خلال دقيقة", l:"فتح وثيقة", ext:WATHEQA }, ...D];
   return { T, A, D, ...hfTop(T, A, D) }; }
 function hfTile(n, label, ic, open, k){ return `<button type="button" class="hf-t${k ? " " + k : ""}" data-hfopen="${esc(open)}"><span class="hf-ti">${ei(ic)}</span><b class="num">${esc(n)}</b><span>${esc(label)}</span></button>`; }
+/* الاختصار يتبع شارته: يتغير العدد لحظة وصول الإشعار أو تغير الصندوق، لا عند الرسم التالي */
+function hfTileSet(open, n, k){ const t = document.querySelector(`.hf-t[data-hfopen="${open}"]`); if (!t) return; t.querySelector("b").textContent = n; t.classList.toggle(k, String(n) !== "0"); }
 function hfRow(x, i){ const k = hfKind(x);
   return `<li class="hf-i" data-st-edge data-st-k="${k}"><div class="hf-x"><span class="hf-m">${stBadge(k)}<span class="hf-s">${esc(x.s || "")}</span></span><b>${esc(x.t)}</b>${x.nx ? `<span class="hf-nx">${esc(x.nx)}</span>` : ""}</div>
     <button type="button" class="btn${i === 0 ? " btn-primary" : ""} hf-go" ${x.ext ? `data-ext="${esc(x.ext)}"` : `data-wsopen="${esc(x.open)}"`}>${esc(x.l || "فتح")}</button></li>`; }
@@ -34,9 +36,9 @@ function hfHtml(){ if (!S.me) return "";
   const d = hfData(), first = (S.me.name || S.me.username || "").trim().split(" ")[0];
   const run = (S.E || []).filter(typeof RUN === "function" ? RUN : e => e.live).length;
   const myT = (S.tasks || []).filter(t => t.assignee === S.me.id && typeof TK_OPEN !== "undefined" && TK_OPEN.includes(t.status)).length;
-  const bell = (document.querySelector("#bell .bn")?.textContent || "").trim() || "0";
+  const bell = bellText(ntfUnread()), inbox = ibCount();
   const line = d.need ? `${arCount(d.need, HF_N)} ${arAgree(d.need, "يحتاج", "يحتاجان", "تحتاج")} تدخلك الآن${d.urgent ? `، منها <b class="hf-u">${esc(d.urgent)} عاجل</b>` : ""}` : d.total ? "لا شيء عاجل، وأمامك مواعيد قريبة" : "لا شيء ينتظرك الآن";
-  const tiles = hfTile(myT, "مهامي", "list", "tasks", d.T.some(x => x.k === "bad") ? "bad" : "") + hfTile(d.A.length, "معاملات تنتظرني", "hand", typeof TITLES !== "undefined" && TITLES.myinbox ? "myinbox" : "inbox", d.A.length ? "warn" : "") + hfTile(run, "أنشطة جارية", "cal", "acts") + hfTile(bell, "إشعارات", "bell", "#bell", bell !== "0" ? "gold" : "");
+  const tiles = hfTile(myT, "مهامي", "list", "tasks", d.T.some(x => x.k === "bad") ? "bad" : "") + hfTile(inbox, "معاملات تنتظرني", "hand", "myinbox", inbox ? "warn" : "") + hfTile(run, "أنشطة جارية", "cal", "acts") + hfTile(bell, "إشعارات", "bell", "#bell", bell !== "0" ? "gold" : "");
   return `<section class="hf" aria-label="الآن">
     <header class="hf-h"><div><small>${esc(hfHello(new Date().getHours()))}${first ? `، ${esc(first)}` : ""}</small><h2>${line}</h2></div></header>
     <div class="hf-ts">${tiles}</div>

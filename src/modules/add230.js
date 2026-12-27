@@ -39,7 +39,8 @@ function wsDates0(){ const L = [], E = S.E || [], until = TODAY;
   const off = typeof BK_OFF !== "undefined" ? BK_OFF : ["ملغى"];
   (S.bks || []).filter(b => !off.includes(b.status) && wsIn(b.day, WS_DAYS)).forEach(b => { const h = typeof hallBy !== "undefined" ? hallBy[b.hall] : null;
     L.push({ d:b.day, k:b.status === "مبدئي" ? "warn" : "", t:`حجز ${h?.name || "قاعة"}${b.data?.title ? ": " + b.data.title : ""}`, s:`${wsWhen(b.day)}${b.t_from ? " · " + (typeof t12 === "function" ? t12(b.t_from) : b.t_from) : ""}`, nx:b.status === "مبدئي" ? "أكّد الحجز أو ألغه" : "جهّز القاعة وأبلغ المنسق", open:`bk:${b.id}`, l:"فتح الحجز" }); });
-  return L.sort((a, b) => a.d.localeCompare(b.d)); }
+  /* المطّلع يرى المواعيد ولا يُطلب منه إصدار ولا تأكيد لا يملكه */
+  return (S.canWrite ? L : L.map(x => ({ ...x, k:x.k && "gold", nx:"" }))).sort((a, b) => a.d.localeCompare(b.d)); }
 
 const wsItem = x => `<li class="ws-i ${x.k || ""}"${x._ak ? ` data-ak="${esc(x._ak)}"` : ""}><span class="ws-dot" aria-hidden="true"></span><span class="ws-tx"><b>${esc(x.t)}</b>${x._ak ? akTags(x._ak, "home") : ""}<span class="ws-s">${esc(x.s || "")}</span>${x.nx ? `<span class="ws-nx">${ei("chev")}${esc(x.nx)}</span>` : ""}</span><button type="button" class="btn ws-go" data-wsopen="${esc(x.open)}">${esc(x.l || "فتح")}</button></li>`;
 function wsCol(title, ic, L, empty, more){ const n = L.length;
@@ -121,8 +122,8 @@ function nav230(){ const nav = $("#nav"); if (!nav || document.body.classList.co
       if (!el.querySelector(":scope > .ng-b")) el.appendChild(Object.assign(document.createElement("div"), { className:"ng-b" }));
       G[g] = el; }
     nav._g230 = G; }
-  const anchor = nav.querySelector(":scope > .nav-q");
-  let prev = anchor; for (const [g] of NAV230) { const el = G[g]; if (prev) prev.after(el); else nav.prepend(el); prev = el; }
+  const anchor = nav.querySelector(":scope > .ng339") || nav.querySelector(":scope > .nav-q");   /* «الأكثر استخدامًا» أولًا في الصفحة كما في العين، فيمر عليها Tab أولًا */
+  let prev = anchor; for (const [g] of NAV230) { const el = G[g]; if (prev) { if (prev.nextElementSibling !== el) prev.after(el); } else nav.prepend(el); prev = el; }
   /* كل زر تنقل في القائمة (عدا «الأكثر استخدامًا» القديمة) يُنقل لمجموعته بترتيبها؛ غير المعروف يذهب إلى «العمل اليومي» */
   const btns = [...nav.querySelectorAll("button[data-nav], button[data-ext]")].filter(b => !(b.closest(".ng339-b") && NAV339_TOP.includes(b.dataset.nav)));   /* ما في «الأكثر استخدامًا» يبقى مكانه: كان يُنقل ويُعاد مع كل رسم */
   const order = k => { const g = NAV230.find(x => x[0] === NAV230_OF[k]); return g ? g[2].indexOf(k) : 99; };
@@ -133,7 +134,8 @@ function nav230(){ const nav = $("#nav"); if (!nav || document.body.classList.co
     if (g !== "adm" && !S.admin && b.closest(".ng") === G.adm) g = "adm";
     buckets[g].push(b); }
   for (const [g] of NAV230) { const box = G[g].querySelector(":scope > .ng-b"); buckets[g].sort((a, b) => order(a.dataset.nav) - order(b.dataset.nav));
-    buckets[g].forEach(b => { if (b.parentElement !== box || box.lastElementChild !== b) box.appendChild(b); }); }
+    const have = [...box.querySelectorAll(":scope > button[data-nav], :scope > button[data-ext]")], more = box.querySelector(":scope > .nv-more");
+    if (have.length !== buckets[g].length || have.some((b, i) => b !== buckets[g][i])) buckets[g].forEach(b => box.insertBefore(b, more)); }
   /* المجموعات القديمة الفارغة والعناوين المنفصلة تُخفى (لا تُحذف عناصر القائمة) */
   nav.querySelectorAll(":scope > .ng:not(.ng230)").forEach(o => { if (!o.querySelector("button[data-nav],button[data-ext]")) o.classList.add("n230-off"); });
   nav.querySelectorAll(":scope > .sep").forEach(s => s.classList.add("n230-off"));

@@ -1074,5 +1074,7 @@
 "كيف تتابع تصاريحك؟": "How to follow your permits",
 "افتح «التصاريح» من قائمة البوابة.": "Open “Permits” from the portal menu.",
 "اضغط التصريح لعرضه أو تنزيل ملفه.": "Tap a permit to view it or download its file.",
-"كل تصريح جديد يظهر لك هنا عند دخولك.": "Every new permit appears here when you sign in."
+"كل تصريح جديد يظهر لك هنا عند دخولك.": "Every new permit appears here when you sign in.",
+"جارٍ تحديث البوابة إلى آخر نسخة": "Updating the portal to the latest version",
+"صدر تحديث للبوابة. أرسل ما كتبته الآن، وتتحدث الصفحة تلقائيًا خلال {0}": "The portal has been updated. Send what you have written now. The page will refresh automatically in {0}"
 }

@@ -42,3 +42,5 @@ main.w,main.w>*,.card{min-width:0}.card{max-width:100%}.tabs-in{grid-template-co
 @media (max-width:360px){html:not([lang="ar"]) .tabs button{font-size:var(--fs-2xs);line-height:1.35}}
 
 /* زرا التصريح معًا: يلتفّان كوحدة على الجوال */.pl-f{display:inline-flex;gap:8px}@media (max-width:560px){.pl-f{flex:1 1 100%}.pl-f .btn.p{flex:1;justify-content:center}}
+
+/* التحديث الإجباري (portal-air.js): شريط بلا زر، لا يحجب الإرسال */#up-bar{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom,0px));inset-inline:16px;margin-inline:auto;width:fit-content;max-width:min(440px,calc(100% - 32px));z-index:2147483000;background:var(--g,#17654B);color:#fff;border-radius:14px;padding:12px 16px;text-align:center;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.15);pointer-events:none}

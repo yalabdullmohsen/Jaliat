@@ -31,7 +31,7 @@ function prMsg(g, c){ const ps = g.ps.filter(p => prComm(p) === c.comm), one = !
 async function prTell(b, k){ if (!PAU.L) await pauLoad(); if (!PAU.L) return toast("تعذّر التأكد من الدروس المستثناة، أعد المحاولة"); const g = prGroups().find(x => x.b === b), c = g && prPeople(g).find(x => x.k === k); if (!c) return toast("تغيّرت بيانات المنسق، حدّث الصفحة"); waGo(c.phone, prMsg(g, c), null, c.name); }
 document.addEventListener("click", ev => { const b = ev.target.closest?.("[data-prmsg]"); if (!b) return; ev.preventDefault(); prTell(b.dataset.prmsg, b.dataset.k); });
 function prGroups(){ const since = addDays(TODAY, -10), G = new Map();
-  for (const p of S.permits || []) { if (p.revoked || String(p.issued_at || "").slice(0, 10) < since) continue; const b = prBook(p); if (!b) continue; if (!G.has(b)) G.set(b, []); G.get(b).push(p); }
+  for (const p of S.permits || []) { if (p.revoked || kwIso(p.issued_at) < since) continue; const b = prBook(p); if (!b) continue; if (!G.has(b)) G.set(b, []); G.get(b).push(p); }
   const out = []; for (const [b, ps] of G) { const w = prDocOf(b); ps.sort((a, z) => String(a.no).localeCompare(String(z.no)));
     const g = { ps, mix:new Set(ps.map(prComm)).size > 1 }, first = prPeople(g)[0];   /* mix: أكثر من جالية، فلا تُفتح محادثة واحدة لكل ملفاته */
     out.push({ ...g, b, w, c:first ? { ...first, ok:!first.warn } : null, sent:prSentOf(w), live:ps.every(plvOf), last:ps.map(p => p.issued_at).sort().pop() || "" }); }

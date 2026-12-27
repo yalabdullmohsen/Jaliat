@@ -6,7 +6,7 @@ const JR_DESC = { in:"استلم القسم الطلب", study:"مراجعة ا�
 function jrHTML(j){ if (!j?.stages) return ""; const S = j.stages, cur = j.cur || 0, dd = n => arSpan("", Math.max(1, Math.round(+n || 0)));
   return `<div class="jr2"><div class="jr2-h"><b>رحلة الطلب</b><span>${j.rejected ? `<span class="chip bad">لم يُعتمد</span>` : j.eta ? `الاكتمال المتوقع ${fmt(j.eta)}${j.est ? " (تقديري)" : ""}` : `<span class="chip ok">اكتملت</span>`}</span></div>
     <div class="jr2-r">${S.map((s, i) => { const c = i === cur && !j.rejected && i < S.length - 1, dn = !!s.at && !c;
-      const ln = !!S[i + 1]?.at && i + 1 <= cur; return `<div class="jr2-s${dn ? " done" : ""}${c ? " cur" : ""}${ln ? " ln" : ""}" title="${esc(JR_DESC[s.k] || "")}"><i>${dn ? "✓" : i + 1}</i><b>${esc(s.t)}</b><span>${s.at ? fmt(String(s.at).slice(0, 10)) : i > cur ? "عادةً " + dd(s.typ) : ""}</span></div>`; }).join("")}</div></div>`; }
+      const ln = !!S[i + 1]?.at && i + 1 <= cur; return `<div class="jr2-s${dn ? " done" : ""}${c ? " cur" : ""}${ln ? " ln" : ""}" title="${esc(JR_DESC[s.k] || "")}"><i>${dn ? "✓" : i + 1}</i><b>${esc(s.t)}</b><span>${esc(s.at ? fmt(kwIso(s.at)) : i > cur ? "عادةً " + dd(s.typ) : "")}</span></div>`; }).join("")}</div></div>`; }
 const staffReqHasJourney = r => !!r && !["استفسار", "حجز قاعة", "استبدال خطيب"].includes(r.data?.kind);
 
 /* ---------- delay indicator on incoming requests ---------- */

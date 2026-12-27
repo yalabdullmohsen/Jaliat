@@ -175,10 +175,10 @@ async function permitViewBase(id){
     <div class="permit-wrap"><div class="permit print-area" id="permit-paper">
       <div class="pm-h"><img class="pm-logo" src="brand/kw-logo.png" alt="شعار دولة الكويت" crossorigin="anonymous"><div class="pm-org"><span class="pm-st gold">دولة الكويت</span><b class="gold">وزارة الشؤون الإسلامية</b><span>إدارة العلاقات الخارجية</span><strong>${esc(secName())}</strong></div><img class="pm-logo2" src="brand/kw-new.png" alt="شعار الكويت الجديدة" crossorigin="anonymous"></div>
       <div class="pm-rule"></div>
-      <div class="pm-meta"><div><span>رقم التصريح</span><b dir="ltr">${esc(p.no)}</b></div><div><span>تاريخ الإصدار</span><b>${fmt(p.issued_at.slice(0, 10))}</b></div><div><span>الموافق</span><b>${esc(H.format(new Date(p.issued_at)))}</b></div>${p.issued_by ? `<div><span>أصدره</span><b data-pf="issuer">${esc(pname(p.issued_by))}</b></div>` : ""}</div>
+      <div class="pm-meta"><div><span>رقم التصريح</span><b dir="ltr">${esc(p.no)}</b></div><div><span>تاريخ الإصدار</span><b>${fmt(kwIso(p.issued_at))}</b></div><div><span>الموافق</span><b>${esc(H.format(new Date(p.issued_at)))}</b></div>${p.issued_by ? `<div><span>أصدره</span><b data-pf="issuer">${esc(pname(p.issued_by))}</b></div>` : ""}</div>
       <div class="pm-ttl"><h2 class="pm-title gold">${permitKind(p).title}</h2><div class="pm-sub">يُبرِز لإمام المسجد عند إقامة ${permitKind(p).noun}</div></div>
       <p class="pm-lead">تُصرِّح إدارة العلاقات الخارجية (${esc(secName())}) ${String(d.sheikh || "").split(/\s+و\s+|\s*[\/،]\s*/).filter(Boolean).length > 1 ? "لأصحاب الفضيلة المشايخ" : "لفضيلة الشيخ"} / <strong data-pf="sheikh">${esc(d.sheikh)}</strong> ب${permitKind(p).verb} في <strong data-pf="mosque">${esc(d.mosque)}</strong>، وفق البيانات الموضحة أدناه.</p>
-      <table class="pm-t"><tr><th>اسم الشيخ</th><td data-pf="sheikh">${esc(d.sheikh)}</td></tr><tr><th>المسجد</th><td data-pf="mosque">${esc(d.mosque)}</td></tr><tr><th>عنوان ${permitKind(p).noun}</th><td data-pf="topic">${esc(permitTopic(d.topic))}</td></tr>${d.lang ? `<tr><th>لغة ${permitKind(p).noun}</th><td data-pf="lang">${esc(d.lang)}</td></tr>` : ""}${permitDated(p) ? `<tr><th>التاريخ</th><td data-pd="date">${((sd) => `${DAYS[dOf(sd).getDay()]} ${fmt(sd)}، ${esc(H.format(dOf(sd)))}`)(d.date || p.issued_at.slice(0, 10))}</td></tr>` : ""}<tr><th>الوقت</th><td data-pf="time">${esc(d.time || "")}</td></tr>${d.book ? `<tr><th>كتاب الموافقة</th><td data-pf="book">رقم <bdi dir="ltr">${esc(d.book.no)}</bdi>${d.book.date ? " بتاريخ " + fmt(d.book.date) : ""}${d.book.to ? "، سارٍ حتى " + fmt(d.book.to) : ""}</td></tr>` : ""}${d.note && !pmNoteDup(d) ? `<tr><th>ملاحظات</th><td data-pf="note">${esc(d.note)}</td></tr>` : ""}</table>
+      <table class="pm-t"><tr><th>اسم الشيخ</th><td data-pf="sheikh">${esc(d.sheikh)}</td></tr><tr><th>المسجد</th><td data-pf="mosque">${esc(d.mosque)}</td></tr><tr><th>عنوان ${permitKind(p).noun}</th><td data-pf="topic">${esc(permitTopic(d.topic))}</td></tr>${d.lang ? `<tr><th>لغة ${permitKind(p).noun}</th><td data-pf="lang">${esc(d.lang)}</td></tr>` : ""}${permitDated(p) ? `<tr><th>التاريخ</th><td data-pd="date">${esc((sd => `${DAYS[dOf(sd).getDay()]} ${fmt(sd)}، ${H.format(dOf(sd))}`)(d.date || kwIso(p.issued_at)))}</td></tr>` : ""}<tr><th>الوقت</th><td data-pf="time">${esc(d.time || "")}</td></tr>${d.book ? `<tr><th>كتاب الموافقة</th><td data-pf="book">رقم <bdi dir="ltr">${esc(d.book.no)}</bdi>${d.book.date ? " بتاريخ " + fmt(d.book.date) : ""}${d.book.to ? "، سارٍ حتى " + fmt(d.book.to) : ""}</td></tr>` : ""}${d.note && !pmNoteDup(d) ? `<tr><th>ملاحظات</th><td data-pf="note">${esc(d.note)}</td></tr>` : ""}</table>
       <div class="pm-valid"><div><span>مدة التصريح</span><b>${esc(d.dur || "")}</b></div><div><span>ينتهي العمل به</span><b data-pd="until">${fmt(p.until)}، 11:59 م</b></div></div>
       <p class="pm-note">يُعدّ هذا التصريح رسميًا ونافذًا خلال مدته فقط ويُلغى تلقائيًا بانتهائها. على إمام المسجد مسح الباركود للتحقق الفوري من صحته وصلاحيته عبر نظام «إنجاز».</p>
       <div class="pm-bottom"><div class="pm-appr"><span>اعتماد رئيس ${esc(secName())}</span><b data-pf="head">${esc(d.head || "")}</b>
@@ -251,64 +251,3 @@ document.addEventListener("click", async ev => {
   if (D.pwa) { const p = S.permits.find(x => x.id === D.pwa); if (!p) return; const q = p.data || {}, txt = waMsg({ t:permitKind(p).title, s:"هذا تصريح نشاطكم.", d:[["رقم التصريح", p.no], ["المحاضر", q.sheikh], ["المسجد", q.mosque], ["الموعد", q.time], ["التاريخ", permitDated(p) ? fmt(q.date) : ""], ["المدة", permitDated(p) ? "" : q.dur], ["ساري حتى", p.until ? fmt(p.until) : ""]], l:["التحقق من التصريح", VERIFY(`${p.id}.${p.code}`)], end:WA_W }); if (navigator.share) { try { await navigator.share({ text:txt }); return; } catch (_) { return; } } const ok = await cpCopy(txt); return toast(ok ? "نُسخ نص التصريح ورابط التحقق" : "تعذّر النسخ"); }
   if (D.prevoke) { if (D.sure !== "1") { D.sure = "1"; t.textContent = "اضغط مرة أخرى للتأكيد"; return; } const { error } = await dbHit(sb.from("permits").update({ revoked:true }).eq("id", D.prevoke)); if (error) return writeFail(error); const p = S.permits.find(x => x.id === D.prevoke); if (p) p.revoked = true; toast("أُلغي التصريح، ويظهر «ملغى» عند المسح" + (p?.act_id ? "، ويصل المنسق إشعار" : "")); return permitView(D.prevoke); }
 });
-
-/* PWA updates finish downloading without interrupting any open view. */
-if ("serviceWorker" in navigator) {
-  const worker = navigator.serviceWorker;
-  let requested=false, working=false, lastCheck=0, waitTimer=null, hasUpdate=false;
-  const editing=()=>$("#drawer")?.hidden===false ||
-    (!!document.activeElement && !!document.activeElement.closest?.("input,textarea,select,[contenteditable=true]"));
-  /* نافذة منسية في الخلفية تنتقل إلى الإصدار الجديد وحدها: مخفية ربع ساعة، بلا نموذج مفتوح ولا نص مكتوب ولا صوت يعمل */
-  let hidAt=document.hidden?Date.now():0;
-  const idle=()=>document.hidden&&hidAt&&Date.now()-hidAt>15*60_000&&$("#drawer")?.hidden!==false&&!document.querySelector("dialog[open]")&&
-    ![...document.querySelectorAll("#view input:not([type=checkbox],[type=radio]),#view textarea")].some(x=>x.value!==x.defaultValue)&&![...document.querySelectorAll("audio,video")].some(x=>!x.paused);
-  const notify=()=>{
-    hasUpdate=true;
-    if($("#upd-bar"))return;
-    const b=document.createElement("button"); b.type="button";b.id="upd-bar";b.className="upd-bar";
-    b.textContent="يتوفر تحديث لإنجاز · اضغط لتطبيقه";
-    b.addEventListener("click",async ()=>{
-      if(working||requested)return;
-      if(editing())return toast("احفظ التغييرات وأغلق النموذج قبل التحديث.");
-      working=true;
-      try{
-        const r=await worker.getRegistration();
-        if(editing())return toast("احفظ التغييرات وأغلق النموذج قبل التحديث.");
-        if(r?.waiting){
-          requested=true;r.waiting.postMessage({type:"ACTIVATE_APP_UPDATE"});
-          waitTimer=setTimeout(()=>{requested=false;toast("التحديث جاهز. جرّب مرة أخرى بعد لحظات.");},9000);
-        }else if(hasUpdate)location.reload();
-      }catch(_){toast("تعذّر تطبيق التحديث الآن.");}
-      finally{working=false;}
-    });
-    document.body.appendChild(b);
-  };
-  // First-install claim and background activation must never reload this document.
-  const hadController=!!worker.controller;
-  worker.addEventListener("controllerchange",()=>{
-    if(!requested){if(hadController)notify();return;}
-    requested=false;clearTimeout(waitTimer);
-    if(editing()){notify();return;}
-    location.reload();
-  });
-  const check=async ()=>{
-    if(hasUpdate&&idle())return location.reload();
-    if(Date.now()-lastCheck<(document.hidden?30*60_000:90_000))return;
-    lastCheck=Date.now();
-    try{
-      const r=await worker.getRegistration();
-      if(!r)return;
-      if(r.waiting)notify();
-      r.addEventListener("updatefound",()=>{
-        const w=r.installing;
-        if(!w)return;
-        w.addEventListener("statechange",()=>{if(w.state==="installed"&&worker.controller)notify();});
-      },{once:true});
-      await r.update();
-      if(r.waiting)notify();
-    }catch(_){ /* opening the app does not depend on the update request */ }
-  };
-  setTimeout(check,12000);
-  document.addEventListener("visibilitychange",()=>{hidAt=document.hidden?Date.now():0;if(!document.hidden)void check();});
-  setInterval(check,10*60*1000);
-}

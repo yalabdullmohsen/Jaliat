@@ -7,12 +7,12 @@ const TYPES = { ".html":"text/html", ".js":"text/javascript", ".mjs":"text/javas
 const ME = { ok:true, comm:"الهندية", dept:"com_m", me:{ id:"a1", name:"خطيب تجريبي", role:"شيخ", civil:"", phone:"" }, mosques:[{ name:"مسجد الاختبار" }], acts:[], team:[], permits:[], sermons:[], requests:[], news:[] };
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]).replace(/^\/+/, "") || "portal.html"); fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type":TYPES[path.extname(f)] || "application/octet-stream" }); r.end(b); }); }).listen(0);
-  await new Promise(r => srv.on("listening", r)); const base = `http://localhost:${srv.address().port}`, fail = [], sent = [], ups = [];
+  await new Promise(r => srv.on("listening", r)); const base = `http://localhost:${srv.address().port}`, fail = [], sent = [], ups = []; let full = false, ended = false;
   const b = await chromium.launch({ ...(process.env.CHROMIUM_EXEC ? {executablePath:process.env.CHROMIUM_EXEC} : {}), args:["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
   const ctx = await b.newContext({ viewport:{ width:390, height:844 }, permissions:["microphone"], locale:"ar", serviceWorkers:"block" }), p = await ctx.newPage();
   p.on("pageerror", e => fail.push("JS: " + e.message)); const says = []; p.on("dialog", d => { fail.push("نافذة متصفح: " + d.message()); d.accept(); }); await p.exposeFunction("__say", t => { says.push(t); }); await p.addInitScript(() => addEventListener("DOMContentLoaded", () => new MutationObserver(() => { const t = document.getElementById("say-l")?.textContent; if (t && t !== window.__last) { window.__last = t; window.__say(t); } }).observe(document.body, { childList:true, subtree:true, characterData:true })));
   await ctx.route(/supabase\.co|jsdelivr|cdnjs|googleapis|gstatic/, async rt => { const q = rt.request(), u = q.url(), fn = (/\/rpc\/(\w+)/.exec(u) || [])[1]; let body = {};
-    if (q.method() === "PUT") { ups.push((q.postDataBuffer() || []).length); } else if (/portal-upload/.test(u)) body = { ok:true, path:"portal/a1/x.webm", url:"https://nybuospfwbbtejvjivhd.supabase.co/put" };
+    if (q.method() === "PUT") { if (full) return rt.fulfill({ status:413, headers:{ "access-control-allow-origin":"*" }, body:"{}" }); ups.push((q.postDataBuffer() || []).length); } else if (/portal-upload/.test(u) && ended) body = { ok:false, msg:"انتهت الجلسة، سجّل الدخول من جديد" }; else if (/portal-upload/.test(u)) body = { ok:true, path:"portal/a1/x.webm", url:"https://nybuospfwbbtejvjivhd.supabase.co/put" };
     else if (fn === "portal_me") body = ME; else if (fn === "portal_me_sermon") { sent.push(JSON.parse(q.postData()).p); body = { ok:true }; }
     else if (fn === "portal_sermon_window") body = { ok:true, open:true, now:new Date().toISOString(), opens:new Date(Date.now() - 6e4).toISOString(), closes:new Date(Date.now() + 36e5).toISOString(), fri:"2026-12-15", done:[] };
     else if (fn === "portal_sermon_start") body = { ok:true, ticket:"t1", now:new Date().toISOString(), closes:new Date(Date.now() + 36e5).toISOString() }; else if (fn) body = [];
@@ -41,6 +41,12 @@ const ME = { ok:true, comm:"الهندية", dept:"com_m", me:{ id:"a1", name:"�
   /* 3) انقطاع الصوت: ملف صغير مقابل عدّاد طويل ⇒ المدة الحقيقية تُرسل مع مدة العدّاد */
   await show(); await fill(); await p.evaluate(() => recToggle()); await p.waitForTimeout(2300); await p.evaluate(() => { REC.mr.pause(); clearInterval(REC.tm); REC.secs = 120; }); await p.evaluate(() => recToggle()); await p.waitForTimeout(5000);
   const rc = await p.evaluate(() => REC && ({ secs:REC.secs, wall:REC.wall, path:REC.path })); if (!rc || rc.wall !== 120 || !(rc.secs >= 1 && rc.secs <= 5) || !rc.path) fail.push("المدة الحقيقية لم تُحسب: " + JSON.stringify(rc)); if (!says.some(x => /توقف الميكروفون/.test(x))) fail.push("لم يُنبَّه الخطيب لانقطاع الميكروفون");
+  /* 4) التخزين رفض الملف والخطيب متصل: يبقى التسجيل على الجوال مع زر الإعادة، ويصل بعد زوال السبب */
+  { full = true; const k0 = sent.length; await p.evaluate(() => { REC = null; }); await show(); await fill(); await p.evaluate(() => recToggle()); await p.waitForTimeout(5600); await p.evaluate(() => recToggle());
+    await p.waitForFunction(() => QL.some(x => x.bad), null, { timeout:8000 }).catch(() => fail.push("ضاع التسجيل حين رفضه التخزين"));
+    if (!await p.locator(".rep-a [data-qsync]").count()) fail.push("لا زر إعادة لتسجيل رفضه التخزين"); if (SHOTS) await p.screenshot({ path:path.join(SHOTS, "full.png") });
+    full = false; await p.locator(".rep-a [data-qsync]").first().click({ timeout:3000 }).catch(() => {}); await p.waitForFunction(() => !QL.length, null, { timeout:8000 }).catch(() => {}); if (sent.length !== k0 + 1) fail.push("لم يصل التسجيل بعد زوال رفض التخزين"); await show();
+    await fill(); await p.evaluate(() => recToggle()); await p.waitForTimeout(2300); await p.evaluate(() => recToggle()); await p.waitForTimeout(1500); }
   /* النسخة المحلية لا تضيف رفعًا أو إرسالًا، وبعد تبديل الجلسة لا يظهر زرها. */
   const [orig, d0, u0] = [await p.evaluate(()=>REC_COPY?.blob?.size||0),sent.length,ups.length];
   if (orig > 0) {
@@ -62,5 +68,8 @@ const ME = { ok:true, comm:"الهندية", dept:"com_m", me:{ id:"a1", name:"�
   if(await p.locator('[data-form="serm"] input[type="file"]').count())fail.push("النموذج يقبل ملفات من الجهاز");
   await p.evaluate(()=>{REC=null; logout(true);});
   if(await p.locator("[data-rec-copy]").count())fail.push("بقيت النسخة بعد الخروج");
+  /* 5) انتهت الجلسة عند الرفع: يُحفظ التسجيل ولا يُحذف */
+  { ended = true; await p.goto(`${base}/portal.html?z#s=22222222-2222-2222-2222-222222222222`); await p.waitForTimeout(2000); await show(); await fill(); await p.evaluate(() => recToggle()); await p.waitForTimeout(5600); await p.evaluate(() => recToggle()); await p.waitForFunction(() => !S_, null, { timeout:8000 }).catch(() => fail.push("الجلسة المنتهية لم تُخرج صاحبها"));
+    if (!await p.evaluate(async () => (await QD.all()).some(x => x.kind === "sermon" && x.size > 1000))) fail.push("ضاع التسجيل بانتهاء الجلسة عند الرفع"); }
   await b.close(); srv.close(); if (fail.length) { console.error("FAIL portal-rec\n" + fail.join("\n")); process.exit(1); } console.log("PASS portal-rec: إعادة الإرسال، والتسجيل دون اتصال، وتنبيه انقطاع الميكروفون");
 })().catch(e => { console.error(e); process.exit(1); });

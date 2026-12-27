@@ -22,8 +22,10 @@ Deno.serve(async(req)=>{
   const slug=conf.slug,secret=conf.secret,from=Number(conf.from_id||0);
   const b=await req.json().catch(()=>({}));
   if(b.probe){const out:any[]=[];for(const id of b.probe){const path=`/api/webhooks/seekers/${slug}/status/sahl-${id}`;const t=Math.floor(Date.now()/1000);const r=await fetch(BASE+path,{headers:{'X-NSM-Signature':`t=${t},v1=${await hmac(secret,`${t}.GET.${path}`)}`}});out.push({id,http:r.status,body:(await r.text()).slice(0,200)})}return j({probe:out});}
-  const {data:done}=await sb.from('ipc_deliveries').select('id,http').eq('slug',slug);
-  const sent=new Set((done||[]).filter((x:any)=>x.http===202||x.http===409).map((x:any)=>x.id));
+  // ما أُرسل سابقًا من هذه الدفعة وحدها. تعذّر قراءته يوقف الإرسال: لا يُعاد طلب سبق تسليمه
+  const ask=[...new Set((b.seekers||[]).map((s:any)=>Number(s.id)).filter((x:number)=>Number.isInteger(x)&&x>=from))] as number[],done:any[]=[];
+  for(let i=0;i<ask.length;i+=200){const {data,error}=await sb.from('ipc_deliveries').select('id,http').eq('slug',slug).in('id',ask.slice(i,i+200));if(error)return j({error:'log'},500);done.push(...(data||[]))}
+  const sent=new Set(done.filter((x:any)=>x.http===202||x.http===409).map((x:any)=>x.id));
   const results:any[]=[];
   for(const s of (b.seekers||[])){
     const id=Number(s.id);if(!Number.isInteger(id)||id<from||sent.has(id))continue;
@@ -35,9 +37,10 @@ Deno.serve(async(req)=>{
     const body=JSON.stringify(data);const t=Math.floor(Date.now()/1000);
     let http=0,res:any=null;
     try{const r=await fetch(`${BASE}/api/webhooks/seekers/${slug}`,{method:'POST',headers:{'Content-Type':'application/json','X-NSM-Event-Id':`sahl-${id}`,'X-NSM-Signature':`t=${t},v1=${await hmac(secret,`${t}.${body}`)}`},body});http=r.status;res=await r.json().catch(()=>null)}catch(e){http=0}
-    await sb.from('ipc_deliveries').upsert({slug,id,http,delivery_id:res?.delivery_id??null,sent_at:new Date().toISOString()});
-    results.push({id,http,error:res?.error,delivery_id:res?.delivery_id});
-    if(http===429)break;
+    const row={slug,id,http,delivery_id:res?.delivery_id??null,sent_at:new Date().toISOString()};
+    let {error:le}=await sb.from('ipc_deliveries').upsert(row);if(le)({error:le}=await sb.from('ipc_deliveries').upsert(row));
+    results.push({id,http,error:res?.error||(le?'log':undefined),delivery_id:res?.delivery_id});
+    if(http===429||le)break; // تسليم لم يُسجَّل: لا يُرسل ما بعده
   }
   let synced=0;
   const {data:pend}=await sb.from('ipc_deliveries').select('id').eq('slug',slug).in('http',[202,409]).order('checked_at',{ascending:true,nullsFirst:true}).limit(15);

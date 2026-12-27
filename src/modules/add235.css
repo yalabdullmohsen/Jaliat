@@ -1,5 +1,5 @@
 /* v235: إبراز المطابقة في البحث المؤسسي + منشئ التقارير — بمتغيرات الهوية (العاجي الملكي، الأخضر المؤسسي، الذهبي الهادئ) */
-mark.sx-hl{background:color-mix(in srgb,var(--gold) 30%,transparent);color:inherit;border-radius:3px;padding:0 1px;box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--gold) 70%,transparent)}
+mark.sx-hl{background:color-mix(in srgb,var(--gold) 30%,transparent);color:var(--ink);border-radius:3px;padding:0 1px;box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--gold) 70%,transparent)}
 .pal-i[aria-selected="true"] mark.sx-hl{background:color-mix(in srgb,var(--gold) 42%,transparent)}
 .sx-g{display:flex;align-items:center;gap:6px}
 .sx-n{background:var(--primary-soft);color:var(--primary);border-radius:var(--radius-pill);padding:0 7px;font-size:var(--fs-2xs);line-height:17px;font-weight:700}

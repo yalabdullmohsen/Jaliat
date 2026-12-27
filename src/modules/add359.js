@@ -39,11 +39,13 @@ function rq5What(r){ const d = r.data || {}, k = rqKind(r), A = ntActs(r, d.acts
   const m = rq5Mos(a); return { t:[a.type, a.title && a.title !== a.type ? a.title : ""].filter(Boolean).join(" · ") || d.subj || "نشاط", s:[[m.name, m.area || m.gov].filter(Boolean).join("، "), [rq5Days(a), a.time].filter(Boolean).join("، "), a.lect ? `المحاضر: ${a.lect}` : "", k === "تجديد" && d.renew_of ? `الموافقة ${d.renew_of}` : ""], more:A.length - 1 }; }
 /* كتاب الطلب في وثيقة: يربطه الخادم من يوم إرساله (data.letters، v757). ما ليس له كتاب يظهر صريحًا فلا يُنسى */
 const rq5Cut = r => (r.data?.letters || []).some(x => (x.cut || []).length);
-function rq5Let(r){ if (r.rn || r.status !== "بانتظار الموافقة" || !["جديد", "تجديد", "نشاط غير مسجل"].includes(rqKind(r))) return null; const L = r.data?.letters || [], n = (r.data?.acts || []).length - new Set(L.flatMap(x => x.acts || [])).size;
+/* أنشطة الطلب التي لم يظهر لها كتاب */
+const rq5NoLet = r => (r.data?.acts || []).length - new Set((r.data?.letters || []).flatMap(x => x.acts || [])).size;
+function rq5Let(r){ if (r.rn || r.status !== "بانتظار الموافقة" || !["جديد", "تجديد", "نشاط غير مسجل"].includes(rqKind(r))) return null; const L = r.data?.letters || [], n = rq5NoLet(r);
   if (!L.length) return ["لم يظهر كتابه في وثيقة", "warn"]; if (rq5Cut(r)) return ["استثنته الجهة", "bad"]; if (n > 0) return [`${arCount(n, "نشاط")} بلا كتاب`, "warn"];
   return [`ننتظر الرد ${arAgoDays(Math.round((dOf(TODAY) - dOf(L[0].date)) / 864e5))}`, "info"]; }
 /* الإجراء التالي كما في مسار النوع (RQ_FLOW) */
-function rq5Next(r){ if (!rq5Open(r)) return ""; if (r.x) return r.x.sum?.two ? "حسم الجوابين: يُجدَّد أو لا يُجدَّد" : "نسخ كتاب التجديد وإرساله في وثيقة، ثم «تم تأكيد الطلب»"; if (r.status === "بانتظار الموافقة") return rq5Cut(r) ? "الاتفاق مع المنسق على موعد آخر، ثم تعديله في الطلب وإرسال كتاب جديد" : (r.data?.letters || []).length ? "انتظار رد الجهة، وبعده يصدر التصريح" : rq5Let(r) ? "تأكد من إرسال كتابه في وثيقة" : "انتظار رد الجهة ثم تسجيل الموافقة"; const i = rqStep(r), F = RQ_FLOW[rqKind(r)] || RQ_FLOW["جديد"]; return i >= 0 && F[i] ? F[i] : ""; }
+function rq5Next(r){ if (!rq5Open(r)) return ""; if (r.x) return r.x.sum?.two ? "حسم الجوابين: يُجدَّد أو لا يُجدَّد" : "نسخ كتاب التجديد وإرساله في وثيقة، ثم «تم تأكيد الطلب»"; if (r.status === "بانتظار الموافقة") return rq5Cut(r) ? "الاتفاق مع المنسق على موعد آخر، ثم تعديله في الطلب وإرسال كتاب جديد" : (r.data?.letters || []).length ? rq5Let(r) && rq5NoLet(r) > 0 ? `تأكد من إرسال كتاب ${rq5NoLet(r) === 1 ? "النشاط الباقي" : "الأنشطة الباقية"} في وثيقة، والمُرسل بانتظار رد الجهة` : "انتظار رد الجهة، وبعده يصدر التصريح" : rq5Let(r) ? "تأكد من إرسال كتابه في وثيقة" : "انتظار رد الجهة ثم تسجيل الموافقة"; const i = rqStep(r), F = RQ_FLOW[rqKind(r)] || RQ_FLOW["جديد"]; return i >= 0 && F[i] ? F[i] : ""; }
 const rq5Owner = r => { const o = rq340Owner(r); return o ? pname(o.id) : ""; };
 
 /* ---------- تجديد الموافقات مع الطلبات (طلب يوسف 27/12/2026) ----------
@@ -64,8 +66,8 @@ function rq5RenewBtns(r){ if (r.x) return pinRenewBtns(r.x, pinView()); return r
 
 /* ---------- التصفية ---------- */
 function rq5List(){ const f = S.f, q = f.rqq || "", g = q.trim() ? "all" : rq5G() /* البحث يشمل كل الحالات */, n = rqQn(q), from = f.rxd ? addDays(TODAY, 1 - +f.rxd) : "";
-  const hit = r => !q.trim() || (n ? String(r.no) === n : qhas([rqNo(r), rq5Kind(r), r.status, r.data?.subj, r.data?.comm, r.data?.coord, r.data?.by?.name, r.data?.org, r.data?.phone, r.data?.doc, r.data?.renew_of, r.data?.notes, r.data?.hall?.name, r.data?.hall?.title, ...(r.data?.acts || []).flatMap(a => [rq5Mos(a).name, rq5Mos(a).area, a.lect, a.sub, a.khatib, a.title, a.type])].filter(Boolean).join(" "), q));
-  const L = rq5All().filter(r => rq5In(g, r) && (!f.rqk || rqKind(r) === f.rqk) && (!from || String(r.created_at || "").slice(0, 10) >= from) && (!f.rxo || (f.rxo === "me" ? rq340Owner(r)?.id === S.me?.id || r.data?.ack?.by === S.me?.id : !rq340Owner(r))) && hit(r));
+  const hit = r => !q.trim() || (n ? String(r.no) === n : qhas([rqNo(r), rq5Kind(r), r.status, r.data?.subj, r.data?.comm, r.data?.coord, r.data?.by?.name, r.data?.org, r.data?.phone, r.data?.doc, r.data?.renew_of, ...(r.data?.letters || []).map(x => x.no), r.data?.notes, r.data?.hall?.name, r.data?.hall?.title, ...(r.data?.acts || []).flatMap(a => [rq5Mos(a).name, rq5Mos(a).area, a.lect, a.sub, a.khatib, a.title, a.type])].filter(Boolean).join(" "), q));
+  const L = rq5All().filter(r => rq5In(g, r) && (!f.rqk || rqKind(r) === f.rqk) && (!from || kwIso(r.created_at) >= from) && (!f.rxo || (f.rxo === "me" ? rq340Owner(r)?.id === S.me?.id || r.data?.ack?.by === S.me?.id : !rq340Owner(r))) && hit(r));
   const up = r => String(r.updated_at || r.created_at || ""), cr = r => String(r.created_at || ""), s = f.rxs || "";
   return L.sort((a, b) => s === "old" ? cr(a).localeCompare(cr(b)) : s === "upd" ? up(b).localeCompare(up(a)) : s === "new" ? cr(b).localeCompare(cr(a)) : (rq5Act(b) - rq5Act(a)) || (rq5Late(b) - rq5Late(a)) || cr(b).localeCompare(cr(a))); }
 const rq5When = iso => { const t = fmtTime(iso).split(" "); return [t[0] || "", t.slice(1).join("\u00A0")].join(" ").trim(); };

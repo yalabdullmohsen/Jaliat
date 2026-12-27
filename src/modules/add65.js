@@ -47,7 +47,7 @@ function pItemForm(it){ if (it.e && !it.top) return permitForm({ act_id:it.e.id 
 /* بعد الإصدار الجماعي: ملف PDF لكل تصريح */
 async function pBulkFiles(rows){ closeDrawer(); render();
   for (let i = 0; i < rows.length; i++) { toast(`يجهّز ملف PDF ${i + 1} من ${rows.length}…`); try { await permitView(rows[i].id); await permitPdf(rows[i].id); } catch (e) { logErr("add65:31", e); } } }
-async function pBulk(wid){ const w = wqById(wid); if (!w) return; if (!PAU.L) await pauLoad(); const items = pReady(w); if (!items.length) return toast(pWqItems(w).length ? "الباقي في هذا الكتاب وقته يخالف شرط الرد، اتفق مع المنسق على وقت آخر أولًا" : "كل أنشطة هذا الكتاب صدرت لها تصاريح");
+async function pBulk(wid){ const w = wqById(wid); if (!w) return; if (!PAU.L) await pauLoad(); const items = pReady(w); if (!items.length) return toast(pWqItems(w).length ? "الباقي في هذا الكتاب وقته يخالف شرط الرد، اتفق مع المنسق على وقت آخر أولًا" : wqAllCut(w) ? "استثنت الجهة كل دروس هذا الكتاب، فلا يصدر لها تصريح" : "كل أنشطة هذا الكتاب صدرت لها تصاريح");
   closeDrawer(); if (items.length === 1) return setTimeout(() => pItemForm(items[0]), 60); const rows = [], fail = []; window.PBULK = rows;
   try { for (let i = 0; i < items.length; i++) { const it = items[i]; toast(`يصدر التصريح ${i + 1} من ${items.length}…`);
       pItemForm(it);

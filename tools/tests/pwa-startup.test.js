@@ -3,9 +3,9 @@ const fs=require("node:fs"),crypto=require("node:crypto"),read=p=>fs.readFileSyn
 const origin="https://enjaz.example",root=origin+"/",version=read("sw.js").match(/const C='(jaliyat-v\d+)'/)[1];
 const v=Number(version.slice(9)),older="jaliyat-v"+(v-2),previous="jaliyat-v"+(v-1);
 const {split,manifest,index,sha}=require("../app_parts.js"),APP=Buffer.from("network-app;\n"),AV=sha(APP,10),MORE=Buffer.from("network-rest;\n"),MV=sha(MORE,10);
-function worker({broken=false,net={},old={}}={}){
+function worker({broken=false,net={},old={},app="",as=version}={}){
  const H={},bins=new Map([["unrelated-app",new Map()],[older,new Map()],[previous,new Map()]]),
-   sw=read("sw.js"),calls=[], deleted=[]; let claims=0, skips=0;
+   sw=read("sw.js").replace(/const C='jaliyat-v\d+'/,"const C='"+as+"'").replace(/const APP='[^']*'/,"const APP='"+app+"'"),calls=[], deleted=[]; let claims=0, skips=0;
  const key=k=>typeof k==="string"?k:k.url;
  const content=(body,ok=true)=>({ok,type:"basic",headers:{get:()=>""},clone(){return content(body,ok)},async text(){return String(body);},async json(){return JSON.parse(String(body))},async arrayBuffer(){return new Uint8Array(Buffer.from(body)).buffer;}});
  for(const [k,b] of Object.entries(old))bins.get(previous).set(root+k,content(b));
@@ -48,13 +48,20 @@ test("ملف تشغيل ناقص لا يفعّل نسخة معطلة، ومكت�
  a.ok(!w.bins.get(version).has(root));
  a.equal(crypto.createHash("sha384").update(fs.readFileSync("vendor/supabase-js@2.45.4/supabase.js")).digest("base64"),"0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o");
 });
-test("لا يعاد تحميل الصفحة عند تحديث الخلفية، ولا يُطبّق التحديث في نموذج مفتوح",()=>{
- const m=read("src/modules/add17.js"), legacy=read("src/modules/add40.js"),base=read("src/base/index.html"),dep=read("src/modules/add81.js");
- a.match(m,/if\(!requested\)\{if\(hadController\)notify\(\);return;\}/);
- a.match(m,/if\(editing\(\)\)\{notify\(\);return;\}/);
+test("التحديث إجباري بلا زر، وسؤال المتصفح لا يوقفه",()=>{
+ const m=read("src/modules/add463.js"),legacy=read("src/modules/add40.js"),base=read("src/base/index.html"),dep=read("src/modules/add81.js");
+ a.doesNotMatch(read("src/modules/add17.js"),/upd-bar|serviceWorker/);a.doesNotMatch(m,/createElement\("button"\)|<button|addEventListener\("click"/);
+ a.match(read("src/modules/add240.js"),/if \(UPD\.go\) return;/);
  a.doesNotMatch(legacy,/sw\.js\?t=|setTimeout\(\(\) => location\.reload\(\)/);
  a.match(base,/if\(error\)\{showStartupAssetError/);
  a.match(dep,/start0\(session,sc\)/);
+});
+
+test("خوادم النشر المختلفة لحظة: عامل أقدم لا يعود بالصفحة، وعامل جديد لا يحفظ صفحة نسخة أخرى",async()=>{
+ await a.rejects(worker({as:"jaliyat-v"+(v-3)}).emit("install"),/older release/);
+ await a.rejects(worker({app:"aaaaaaaaaa.bbbbbbbbbb"}).emit("install"),/another release/);
+ const w=worker({app:AV+"."+MV});await w.emit("install");a.equal(w.count().skips,1);
+ const m=JSON.parse(read("app-parts/index.json"));a.equal(/const APP='([^']*)'/.exec(read("sw.js"))[1],m.v+"."+m.more.v,"البصمة المكتوبة هي المنشورة");
 });
 
 const big=edit=>Buffer.from(Array.from({length:9000},(_,i)=>`function f${i}(a){return a*${i}+${i===5000&&edit?7:1}}`).join("\n")+"\n");

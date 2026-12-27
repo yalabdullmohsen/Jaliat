@@ -24,7 +24,7 @@ JS_ORDER = """
     add66 add67 add68 add69 add70 add71 add73 add74 add75 add76 add77 add78 add79 add81
     add82 add84 add85 add86 add87 add91 add92 add93 add94 add95 add96 add97 add98 add99
     add100 add101 add120 add121 add122 add123 add124 add125 add126 add150 add160 add161 add170 add171
-    add172 add173 add180 add181 add182 add183 add184 add185 add187 add188 add189 add190 add191
+    add172 add173 add180 add181 add182 add184 add185 add187 add188 add189 add190 add191
     add195 add196 add197 add198 add199 add200 add201 add202 add203 add204 add205 add206 add207 add208
     add209 add211 add212 add213 add214 add215 add216 add217
 """
