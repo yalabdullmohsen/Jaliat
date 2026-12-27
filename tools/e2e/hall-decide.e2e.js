@@ -40,6 +40,15 @@ const seed = () => { const D = window.__DB, day = new Date(Date.now() + 17 * 864
     /* المتصفح يكتب الحجز وحده؛ الطلب والرد يكتبهما الخادم (hall_bk_sync) فلا يختلفان */
     x = await p.evaluate(() => ({ b:__DB.bookings.find(b => b.id === "bk2").status, l:S.bks.find(b => b.id === "bk2").status, r:__DB.requests.find(r => r.id === "rq2").status, n:ibCollect().some(o => o.key === "bk:bk2") }));
     ok(x.b === "مؤكد" && x.l === "مؤكد" && x.r === "قيد المراجعة" && !x.n, `${w}: القرار لم يُسجل، أو كتب المتصفح الطلب بنفسه: ${JSON.stringify(x)}`);
+    /* v749: الاعتذار بسبب: يُقترح السبب من الواقع، ويُختار أو يُكتب أو يُترك، ويُحفظ مع الحجز */
+    await p.evaluate(() => { document.querySelector("#drawer [data-close]")?.click(); openLink("req:rq1"); }); await T(600); await p.click("[data-hlno]"); await T();
+    ok(await p.evaluate(() => __DB.bookings.find(b => b.id === "bk1").status) === "طلب بلا موافقة" && await p.locator('[data-hop] [aria-pressed="true"]').innerText() === "القاعة موقوفة مؤقتًا", `${w}: لا سبب مقترح، أو أُلغي قبل التأكيد`);
+    await p.click('[data-howhy^="تعارض"]'); await p.fill("[data-hotxt]", "فعالية للوزارة."); await T(); ok(/السبب: تعارض مع حجز آخر في الوقت نفسه، فعالية للوزارة\. يمكنكم/.test(await p.locator(".ho-m").innerText()), `${w}: معاينة الرسالة`); await shot("why");
+    ok(await p.evaluate(() => { const d = document.querySelector(".drawer-b"); return d.scrollWidth <= d.clientWidth + 1; }), `${w}: خانة السبب تتجاوز العرض`);
+    await p.click("[data-hlno]"); await T(); x = await p.evaluate(() => __DB.bookings.find(b => b.id === "bk1")); ok(x.status === "ملغى" && x.data.off_reason === "تعارض مع حجز آخر في الوقت نفسه، فعالية للوزارة" && x.data.req === 28, `${w}: السبب لم يُحفظ: ${JSON.stringify(x)}`);
+    /* من نموذج الحجز المؤكد: ضغطتان، وبلا سبب جائز */
+    await p.evaluate(() => bkForm("bk2")); await T(); await p.click("[data-bkdel]"); await T(); ok(await p.locator("#bk-ho [data-hop]").isVisible(), `${w}: لا خانة سبب في نموذج الحجز`); await shot("why-form"); await p.click("[data-bkdel]"); await T();
+    x = await p.evaluate(() => __DB.bookings.find(b => b.id === "bk2")); ok(x.status === "ملغى" && !("off_reason" in x.data) && x.data.src === "portal", `${w}: الإلغاء بلا سبب: ${JSON.stringify(x)}`);
     await p.evaluate(()=>go("halls")); await T();
     ok(await p.locator('button.hall-c[data-bknew^="gm-"][disabled]').count()===3,`${w}: إحدى قاعات المسجد الكبير لا تزال متاحة`);
     ok(await p.locator('button.hall-c[data-bknew="thunayan"]:not([disabled])').count()===1,`${w}: توقفت قاعة ثنيان خطأً`);

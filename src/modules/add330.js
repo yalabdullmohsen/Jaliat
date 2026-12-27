@@ -1,6 +1,3 @@
-/* اعتذار الحجز: ضغطة تأكيد */
-document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-hlno]"); if (!t || t.dataset.sure === "1") return;
-  ev.stopImmediatePropagation(); ev.preventDefault(); t.dataset.sure = "1"; t.textContent = "اضغط مرة أخرى لتأكيد الاعتذار"; t.classList.add("btn-danger"); }, true);
 /* ===== تنظيم «طلبات المنسقين» (طلب يوسف 14/12/2026): تصفية بالنوع، وعلى كل طلب خطوته التالية، وداخل الطلب الإجراءات الصحيحة بالترتيب ===== */
 const RQ_FLOW = {
   "جديد":["تأكيد الاستلام للمنسق", "مراجعة الأنشطة والمساجد", "كتاب وثيقة للموافقة", "اعتماد وإضافة الأنشطة للنظام", "إبلاغ المنسق بالنتيجة"],

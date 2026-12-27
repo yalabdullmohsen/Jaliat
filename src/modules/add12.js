@@ -64,6 +64,27 @@ function vHalls0(){
   <div class="panel" style="margin-top:16px"><div class="panel-h"><h3>الحجوزات القادمة (30 يومًا)</h3><span class="chip">${up.length}</span></div><div class="list">${up.map(b => `<button class="li" data-bk="${b.id}"><span><span class="t">${esc(b.data?.title || "حجز")}، ${esc(hallName(b.hall))}</span><br><span class="s">${esc([DAYS[dOf(b.day).getDay()] + " " + fmt(b.day), bkSpan(b), b.data?.comm, b.data?.coord].filter(Boolean).join(" · "))}</span></span>${b.status === "مبدئي" ? `<span class="chip warn">مبدئي</span>` : `<span class="chip ok">مؤكد</span>`}</button>`).join("") || `<div class="empty">لا توجد حجوزات قادمة</div>`}</div></div>`;
 }
 
+/* ---------- سبب الإلغاء والاعتذار (طلب يوسف 27/12/2026): اختيار جاهز أو كتابة أو بلا سبب ----------
+   السبب يُحفظ مع الحجز (off_reason)، ويضيفه الخادم إلى رد المنسق وإشعاره (hall_bk_sync). */
+const HO_WHY = ["تعارض مع حجز آخر في الوقت نفسه", "القاعة موقوفة مؤقتًا", "القاعة غير متاحة في هذا اليوم", "الطلب مقدّم متأخرًا", "بيانات الطلب غير مكتملة", "العدد لا يناسب القاعة", "بطلب من المنسق"];
+const hoAuto = b => bkPaused(b.hall) ? HO_WHY[1] : bkClash(b.hall, b.day, b.t_from, b.t_to, b.id).length ? HO_WHY[0] : "";
+const hoReq = b => b?.data?.src === "portal" && !!b.data.req;
+function hoPanel(b, val){ const v = val ?? b.data?.off_reason ?? (b.status === "ملغى" ? "" : hoAuto(b)), pick = HO_WHY.find(x => v === x || v.startsWith(x + "، ")) || "", txt = pick ? v.slice(pick.length + 2) : v;
+  return `<div class="ho-p" data-hop="${esc(b.id)}"><b>سبب الإلغاء</b><div class="ho-c" role="group" aria-label="سبب الإلغاء">${HO_WHY.map(x => `<button type="button" class="av-f" data-howhy="${esc(x)}" aria-pressed="${x === pick}">${esc(x)}</button>`).join("")}</div>
+    <textarea class="f" rows="2" maxlength="200" data-hotxt aria-label="تفاصيل السبب" placeholder="سبب آخر أو تفاصيل (اختياري)">${esc(txt)}</textarea>${hoReq(b) && b.status !== "ملغى" ? `<p class="s ho-m" aria-live="polite">${esc(hoMsg(v))}</p>` : ""}</div>`; }
+const hoRead = root => { const p = (root || document).querySelector("[data-hop]"); return p ? [p.querySelector("[data-howhy][aria-pressed=true]")?.dataset.howhy, p.querySelector("[data-hotxt]").value.trim().replace(/\s+/g, " ").replace(/[.،\s]+$/, "")].filter(Boolean).join("، ") : ""; };
+const hoMsg = v => `يصل المنسق: نعتذر عن حجز القاعة في الموعد المطلوب.${v ? ` السبب: ${v}.` : ""}${v.startsWith(HO_WHY[6]) ? "" : " يمكنكم اختيار موعد آخر."}`;
+const hoSync = p => { const m = p.querySelector(".ho-m"); if (m) m.textContent = hoMsg(hoRead(p.parentElement)); };
+document.addEventListener("click", ev => { const t = ev.target.closest?.("[data-howhy]"); if (!t) return; const p = t.closest("[data-hop]"), on = t.getAttribute("aria-pressed") !== "true"; p.querySelectorAll("[data-howhy]").forEach(x => x.setAttribute("aria-pressed", String(x === t && on))); hoSync(p); });
+document.addEventListener("input", ev => { if (ev.target.matches?.("[data-hotxt]")) hoSync(ev.target.closest("[data-hop]")); });
+/* إلغاء حجز قائم: يُقرأ من الخادم أولًا فلا يضيع تعديل غيره، ويُكتب مع سببه مرة واحدة. only: حالة لا يُلغى إلا منها */
+async function hallOff(b, why, only){ const { data:c, error:e0 } = await sb.from("bookings").select("status,data,updated_at").eq("id", b.id).maybeSingle(); if (e0) { bkErr(e0); return false; }
+  if (!c || c.status === "ملغى" || (only && c.status !== only)) { toast("تغيّرت حالة الحجز. أعد فتحه للاطلاع"); return false; }
+  const d = { ...c.data }; if (why) d.off_reason = why; else delete d.off_reason;
+  const { data, error } = await sb.from("bookings").update({ status:"ملغى", data:d, updated_at:new Date().toISOString() }).eq("id", b.id).eq("status", c.status).eq("updated_at", c.updated_at).select("*").maybeSingle();
+  if (error) { bkErr(error); return false; } if (!data) { toast("تغيّر الحجز الآن. أعد فتحه للاطلاع"); return false; }
+  Object.assign(b, data); await bkReqSync(b); return true; }
+
 /* ---------- form ---------- */
 function bkFormBase(id, preset){
   if (!id && bkPaused(preset?.hall)) return toast(BK_PAUSE);
@@ -77,6 +98,7 @@ function bkFormBase(id, preset){
     <div class="g2">${fld("bk-hall", "القاعة", `<select class="f" id="bk-hall"${ro}>${opt}</select>`)}${fld("bk-day", "التاريخ", `<input class="f" type="date" id="bk-day" value="${v.day}"${ro}>`)}</div>
     <div class="g3">${fld("bk-from", "من الساعة", `<input class="f" type="time" id="bk-from" value="${esc(v.t_from)}" step="900"${ro}>`)}${fld("bk-to", "إلى الساعة", `<input class="f" type="time" id="bk-to" value="${esc(v.t_to)}" step="900"${ro}>`)}${fld("bk-st", "الحالة", sel("bk-st", ["مؤكد", "مبدئي", "ملغى"], v.status).replace("<option value=\"\">—</option>", ""))}</div>
     <div id="bk-av"></div>
+    <div id="bk-ho">${b && b.status === "ملغى" ? hoPanel(b) : ""}</div>
     ${fld("bk-title", "عنوان الفعالية", `<input class="f" id="bk-title" value="${esc(d.title || "")}" placeholder="مثال: محاضرة للجالية الفلبينية"${ro}>`)}
     <div class="g2">${fld("bk-type", "نوع الفعالية", sel("bk-type", BK_TYPES, d.type))}${fld("bk-comm", "الجالية", sel("bk-comm", commNames, d.comm))}</div>
     <div class="g2">${fld("bk-org", "الجهة المنظمة", `<input class="f" id="bk-org" value="${esc(d.org || "")}"${ro}>`)}${fld("bk-cnt", "العدد المتوقع", `<input class="f num" type="number" min="0" id="bk-cnt" value="${esc(d.count || "")}"${ro}>`)}</div>
@@ -119,9 +141,10 @@ async function bkSave1(F){
   const f = bkRead(); if (!f.day || !f.t_from || !f.t_to) return toast("حدّد التاريخ والوقت"); if (hm(f.t_to) <= hm(f.t_from)) return toast("وقت النهاية قبل البداية");
   if (!f.data.title && !f.data.comm) return toast("اكتب عنوان الفعالية أو اختر الجالية");
   const id = F.id;
+  if (f.status === "ملغى") f.data.off_reason = hoRead($("#bk-ho"));
   if (bkPausedChange(f,S.bks.find(b => b.id === id)) || (!id && bkPaused(f.hall))) return toast(BK_PAUSE);
   /* v382: ما لا يعرضه النموذج (ربط الطلب والمصدر ورقم وثيقة) يبقى، وكان الحفظ يمسحه */
-  if (id) { const o0 = T.row("bookings", id); f.data = { ...(o0?.data || {}), ...f.data };
+  if (id) { const o0 = T.row("bookings", id); f.data = { ...(o0?.data || {}), ...f.data }; if (!f.data.off_reason || f.status !== "ملغى") delete f.data.off_reason;
     if (!BK_OFF.includes(f.status) && bkClash(f.hall, f.day, f.t_from, f.t_to, id).length) return toast("القاعة محجوزة في هذا الوقت");
     const o = S.bks.find(x => x.id === id), was = o?.status, { data:fd, ...fc } = f;
     try { await T.save("bookings", id, o0.data, fd, fc, Object.fromEntries(Object.keys(fc).map(k => [k, o0[k]]))); } catch (e) { return bkErr(e); } if (was !== f.status) await bkReqSync(o); closeForm(F); render(); return toast("حُفظ الحجز" + (BK_OFF.includes(f.status) ? bkOrphan(id) : "")); }
@@ -157,10 +180,12 @@ document.addEventListener("click", async ev => { const shut = drawerNow();
   if (D.bkhall) { $("#bk-hall").value = D.bkhall; return bkAvail(); }
   if (D.bkwa !== undefined) { const b = S.bks.find(x => x.id === S.form?.id); if (!b) return; const ph = b.data?.phone || S.coords.find(c => c.name === b.data?.coord)?.phone; if (!ph) { const ok = await cpCopy(bkWaText(b)); return toast(ok ? "لا يوجد رقم، نُسخت الرسالة" : "لا يوجد رقم هاتف"); } return waOpen(ph, bkWaText(b)); }
   if (D.bkdup !== undefined) { const b = S.bks.find(x => x.id === S.form?.id); if (b) bkForm(null, { hall:b.hall, day:addDays(b.day, 7), t_from:b.t_from, t_to:b.t_to, data:b.data }); return; }
-  if (D.bkdel !== undefined) { if (D.sure !== "1") { D.sure = "1"; t.textContent = "اضغط مرة أخرى للتأكيد"; return; } const id = S.form?.id, b = S.bks.find(x => x.id === id), left = bkOrphan(id);
-    /* حجز جاء من طلب منسق: يُلغى ولا يُحذف، فيصل المنسق الاعتذار ويبقى الطلب مطابقًا للقاعة */
-    if (b?.data?.src === "portal" && b.data.req && b.status !== "ملغى") { const { data, error } = await dbHit(sb.from("bookings").update({ status:"ملغى", updated_at:new Date().toISOString() }).eq("id", id)); if (error) return writeFail(error); Object.assign(b, data[0]); await bkReqSync(b); shut(); render(); return toast("أُلغي الحجز وأُبلغ المنسق" + left); }
+  /* حجز جاء من طلب منسق يُلغى بسببه ولا يُحذف، فيصل المنسق الاعتذار ويبقى الطلب مطابقًا للقاعة */
+  if (D.bkdel !== undefined) { const id = S.form?.id, b = S.bks.find(x => x.id === id), off = hoReq(b) && b.status !== "ملغى";
+    if (D.sure !== "1") { D.sure = "1"; t.textContent = off ? "تأكيد الإلغاء والاعتذار" : "اضغط مرة أخرى للتأكيد"; if (off && !$("#bk-ho [data-hop]")) { const h = $("#bk-ho"); h.innerHTML = hoPanel(b); t.closest(".rq-tools").before(h); t.scrollIntoView({ block:"end" }); } return; }
+    const left = bkOrphan(id);
+    if (off) { t.disabled = true; if (!await hallOff(b, hoRead($("#bk-ho")))) { t.disabled = false; return; } shut(); render(); return toast("أُلغي الحجز وأُبلغ المنسق" + left); }
     const { error } = await dbHit(sb.from("bookings").delete().eq("id", id)); if (error) return writeFail(error); S.bks = S.bks.filter(x => x.id !== id); shut(); render(); return toast("حُذف الحجز" + left); }
 });
 document.addEventListener("input", ev => { if (/^bk-(hall|day|from|to|st)$/.test(ev.target.id)) bkAvail(); });
-document.addEventListener("change", ev => { if (/^bk-(hall|day|from|to|st)$/.test(ev.target.id)) bkAvail(); if (ev.target.id === "bk-coord") { const c = S.coords.find(x => x.name === ev.target.value); if (c) { if (c.phone && !$("#bk-phone").value) $("#bk-phone").value = c.phone; if (c.comm && !$("#bk-comm").value) $("#bk-comm").value = c.comm; } } });
+document.addEventListener("change", ev => { if (/^bk-(hall|day|from|to|st)$/.test(ev.target.id)) bkAvail(); if (ev.target.id === "bk-st" && S.form?.id) { const b = S.bks.find(x => x.id === S.form.id); if (b) $("#bk-ho").innerHTML = ev.target.value === "ملغى" ? hoPanel(b) : ""; } if (ev.target.id === "bk-coord") { const c = S.coords.find(x => x.name === ev.target.value); if (c) { if (c.phone && !$("#bk-phone").value) $("#bk-phone").value = c.phone; if (c.comm && !$("#bk-comm").value) $("#bk-comm").value = c.comm; } } });

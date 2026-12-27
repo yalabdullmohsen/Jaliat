@@ -8,3 +8,9 @@
 .dbp mark{background:var(--color-primary-soft);color:inherit;border-radius:3px}.db-o>summary{padding:10px 0;color:var(--color-text-muted);cursor:pointer}
 @media (pointer:coarse){.db-x{min-height:40px}.db-t{min-height:40px}}
 @media (min-width:1101px){.db-ls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* بيانات الشخص (add460) */
+.pe-d{grid-column:1/-1;margin:4px 0 0;display:grid;border-top:1px solid var(--color-border-subtle)}.pe-d>div{display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:4px 10px;align-items:center;min-height:44px;padding:4px 0;border-bottom:1px solid var(--color-border-subtle)}.pe-d>div:last-child{border-bottom:0}
+.pe-d dt{color:var(--color-text-muted);font-size:var(--fs-sm)}.pe-d dd{margin:0;font-weight:600;overflow-wrap:anywhere}.pe-d dd.num{text-align:right}.pe-0{color:var(--color-warning)}
+.pe-e{min-height:40px;padding:4px 12px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-md);background:none;color:var(--color-primary);font:inherit;font-size:var(--fs-sm);font-weight:600;cursor:pointer}
+.pe-add{display:flex;flex-wrap:wrap;gap:8px}.pe-add .btn{flex:0 1 auto;padding-inline:12px}.nv-new{font-style:normal}.db-k2 button{min-height:36px;padding:4px 12px;font-size:var(--fs-sm)}@media (pointer:coarse){.db-k2 button{min-height:40px}}
+.nv-new{margin-inline-start:auto;padding:1px 8px;border-radius:var(--radius-pill);background:var(--color-primary-soft);color:var(--color-primary);font-size:var(--fs-xs);font-weight:700}

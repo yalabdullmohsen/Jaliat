@@ -75,6 +75,7 @@
   "src/modules/add12.js": {
    "!id ? fld(\"bk-rep\", \"تكرار أسبوعي\", `<select class=\"f\" id=\"bk-rep\">${[1, 2, 3, 4, 6, 8, 12].map(n => `<option value=\"${n}\">${n === 1 ? \"مرة واحدة\" : `${arCount(n, \"أسبوع\")} (نفس اليوم والوقت)`}</option>`).join(\"\")}</select>`) : \"\"": 1,
    "a": 1,
+   "b && b.status === \"ملغى\" ? hoPanel(b) : \"\"": 1,
    "bkSpan(b)": 1,
    "d": 1,
    "fld(\"bk-cnt\", \"العدد المتوقع\", `<input class=\"f num\" type=\"number\" min=\"0\" id=\"bk-cnt\" value=\"${esc(d.count || \"\")}\"${ro}>`)": 1,
@@ -1125,10 +1126,15 @@
    "auHits()": 1
   },
   "src/modules/add459.js": {
+   "full && r.D ? peCard(r, W) : \"\"": 1,
    "opts(GOVS, f.dbg, \"كل المحافظات\")": 1,
    "opts(commNames, f.dbc, \"كل الجاليات\")": 1,
    "r.a": 1,
    "x[1]": 1
+  },
+  "src/modules/add460.js": {
+   "b[0]": 1,
+   "d.ed": 1
   },
   "src/modules/add47.js": {
    "cnt(t)": 1,
