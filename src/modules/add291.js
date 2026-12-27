@@ -194,10 +194,7 @@ async function dhTemp(k){ const s = dhStaff(DH.sel), key = dhKey(k); if (!s || !
   const { error } = await dhRpc("dept_perm_temp", { p_uid:s.id, p_perm:k, p_expires:until, p_reason:reason });
   if (error) return toast(dhMsg(error, "تعذّر المنح المؤقت")); toast("مُنحت الصلاحية مؤقتًا"); DH.log = null; await dhRefresh(); }
 /* سبب مكتوب لإجراء واحد (إنهاء، إلغاء، أرشفة) */
-async function dhReason(title, msg, ok){ let reason = "";
-  const v = await uiDialog({ title, msg, ok, tone:"warn", html:`<label class="fld dh-rs"><span class="lbl">السبب (يُسجَّل)</span><textarea class="f dh-reason" rows="2" maxlength="500" data-autofocus></textarea><small class="dh-err" hidden>اكتب السبب في خمسة أحرف على الأقل</small></label>`,
-    onAction:(x, dlg) => { reason = (dlg.querySelector(".dh-reason")?.value || "").trim(); if (reason.length < 5) { dlg.querySelector(".dh-err").hidden = false; return false; } } });
-  return v === "ok" ? reason : null; }
+const dhReason = (title, msg, ok) => whyAsk({ title, msg, ok, min:5 });
 async function dhTempEnd(id, k){ const reason = await dhReason("إنهاء المنح المؤقت الآن؟", `«${dhKeyLabel(k)}» تسقط فورًا، ويبقى السطر في السجل.`, "إنهاء المنح"); if (reason === null) return;
   const { error } = await dhRpc("dept_perm_temp_revoke", { p_id:+id, p_reason:reason }); if (error) return toast(dhMsg(error, "تعذّر إنهاء المنح")); toast("أُنهي المنح المؤقت"); DH.log = null; await dhRefresh(); }
 async function dhTplApply(){ const s = dhStaff(DH.sel), T = DH.sp.templates || []; if (!s || !T.length) return; let id = "", day = "";
@@ -296,11 +293,9 @@ function vDeptHead(){
   const sRec = dhSec("ex-w6", "آخر العمليات", "من سجل أعمال القسم", rec.length ? `<ul class="dh-rec">${rec.map(r => `<li><span class="num">${esc(dhWhen(r.at))}</span><b>${esc(whoName(r.by))}</b><span>${esc(AA[String(r.action || "").toUpperCase()] || r.action || "")}${r.summary ? ": " + esc(r.summary) : ""}</span></li>`).join("")}</ul>` : `<div class="ex-none">لا عمليات مسجّلة</div>`);
   return `<div class="ex dh-ex">${head}<div class="ex-grid">${sWait}${sTx}${sOb}${sRw}${sAct}${sWl}${sPm}${sRec}</div>
     <p class="ex-foot">كل رقم يُحسب في الخادم وفق قسمك وصلاحياتك. للمؤشرات التفصيلية افتح <button type="button" class="dh-lnk" data-dhgo="exec">لوحة القيادة</button>.</p></div>`; }
-async function dhRwReturn(kind, month){ const scope=aprScope();await aprLoad(true);if(scope!==aprScope()||!aprHeadCurrent())return toast("قرار الكشف لرئيس القسم المعيّن أو مدير النظام فقط."); let reason = ""; const ret = kind === "return";
-  const v = await uiDialog({ title:ret ? "إعادة الكشف للموظف لاستكمال النواقص؟" : "رفض اعتماد الكشف؟", msg:`كشف ${typeof monLabel === "function" ? monLabel(month) : month}. السبب يُسجَّل ويراه فريق القسم، ولا يتغيّر شيء في الكشف نفسه.`, ok:ret ? "إعادة الكشف" : "رفض الاعتماد", tone:"warn",
-    html:`<label class="fld dh-rs"><span class="lbl">السبب</span><textarea class="f dh-reason" rows="3" maxlength="1000" data-autofocus placeholder="اكتب ما ينقص الكشف"></textarea><small class="dh-err" hidden>اكتب السبب في عشرة أحرف على الأقل</small></label>`,
-    onAction:(x, dlg) => { reason = (dlg.querySelector(".dh-reason")?.value || "").trim(); if (reason.length < 10) { dlg.querySelector(".dh-err").hidden = false; return false; } } });
-  if (v !== "ok") return;
+async function dhRwReturn(kind, month){ const scope=aprScope();await aprLoad(true);if(scope!==aprScope()||!aprHeadCurrent())return toast("قرار الكشف لرئيس القسم المعيّن أو مدير النظام فقط."); const ret = kind === "return";
+  const reason = await whyAsk({ title:ret ? "إعادة الكشف للموظف لاستكمال النواقص؟" : "رفض اعتماد الكشف؟", msg:`كشف ${typeof monLabel === "function" ? monLabel(month) : month}. السبب يُسجَّل ويراه فريق القسم، ولا يتغيّر شيء في الكشف نفسه.`, ok:ret ? "إعادة الكشف" : "رفض الاعتماد", set:"sheet", min:10, max:1000, hint:"ما ينقص الكشف" });
+  if (reason === null) return;
   const { error } = await dhRpc("reward_sheet_return", { p_month:month, p_action:kind, p_reason:reason });
   if (error) return toast(dhMsg(error, "تعذّر تسجيل الإجراء")); toast(ret ? "أُعيد الكشف للموظف" : "سُجّل رفض الاعتماد"); await dhLoadDash(true); if (S.view === "depthead") render(); }
 

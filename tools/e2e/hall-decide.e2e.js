@@ -42,7 +42,7 @@ const seed = () => { const D = window.__DB, day = new Date(Date.now() + 17 * 864
     ok(x.b === "مؤكد" && x.l === "مؤكد" && x.r === "قيد المراجعة" && !x.n, `${w}: القرار لم يُسجل، أو كتب المتصفح الطلب بنفسه: ${JSON.stringify(x)}`);
     /* v749: الاعتذار بسبب: يُقترح السبب من الواقع، ويُختار أو يُكتب أو يُترك، ويُحفظ مع الحجز */
     await p.evaluate(() => { document.querySelector("#drawer [data-close]")?.click(); openLink("req:rq1"); }); await T(600); await p.click("[data-hlno]"); await T();
-    ok(await p.evaluate(() => __DB.bookings.find(b => b.id === "bk1").status) === "طلب بلا موافقة" && await p.locator('[data-hop] [aria-pressed="true"]').innerText() === "القاعة موقوفة مؤقتًا", `${w}: لا سبب مقترح، أو أُلغي قبل التأكيد`);
+    ok(await p.evaluate(() => __DB.bookings.find(b => b.id === "bk1").status) === "طلب بلا موافقة" && await p.locator('[data-hop] [aria-pressed="true"]').getAttribute("data-howhy") === "القاعة موقوفة مؤقتًا", `${w}: لا سبب مقترح، أو أُلغي قبل التأكيد`);
     await p.click('[data-howhy^="تعارض"]'); await p.fill("[data-hotxt]", "فعالية للوزارة."); await T(); ok(/السبب: تعارض مع حجز آخر في الوقت نفسه، فعالية للوزارة\. يمكنكم/.test(await p.locator(".ho-m").innerText()), `${w}: معاينة الرسالة`); await shot("why");
     ok(await p.evaluate(() => { const d = document.querySelector(".drawer-b"); return d.scrollWidth <= d.clientWidth + 1; }), `${w}: خانة السبب تتجاوز العرض`);
     await p.click("[data-hlno]"); await T(); x = await p.evaluate(() => __DB.bookings.find(b => b.id === "bk1")); ok(x.status === "ملغى" && x.data.off_reason === "تعارض مع حجز آخر في الوقت نفسه، فعالية للوزارة" && x.data.req === 28, `${w}: السبب لم يُحفظ: ${JSON.stringify(x)}`);

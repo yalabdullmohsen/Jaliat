@@ -14,4 +14,4 @@ function ceClean(s){
     .replace(/(^|\D)(\+?965)?[124569]\d{7}(?!\d)/g, "$1<tel>")
     .replace(/([?&](token|p_s|code|key|access_token|refresh_token)=)[^&\s"]+/gi, "$1<redacted>");
 }
-function logErr(ctx, e){ try { console.warn(ctx, e?.message || e); ceLog(`[${ctx}] ${e?.message || e}`, e?.stack); } catch (_) { /* لا يُسجَّل فشل الإبلاغ نفسه حتى لا يتكرر */ } }
+function logErr(ctx, e){ try { const m = e?.message && e.message !== "{}" ? e.message : e?.name || String(e); /* خطأ شبكة من المخزن رسالته «{}» */ console.warn(ctx, m); ceLog(`[${ctx}] ${m}`, e?.stack); } catch (_) { /* لا يُسجَّل فشل الإبلاغ نفسه حتى لا يتكرر */ } }

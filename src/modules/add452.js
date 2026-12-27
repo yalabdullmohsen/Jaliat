@@ -65,7 +65,7 @@ document.addEventListener("change", ev => { const t = ev.target, d = t.dataset |
 document.addEventListener("input", ev => { const t = ev.target; if (t.dataset?.rvwhy) return void RV.why.set(t.dataset.rvwhy, t.value);
   if (t.id === "rvq") { RV.q = t.value; S.focus = "rvq"; clearTimeout(RV.t); RV.t = setTimeout(render, 200); } });
 async function rvHold(k, ok){ const r = RV.data?.rows.find(x => rvKey(x) === k); if (!r?.saved?.held) return;
-  const reason = await dhReason(ok ? "قبول الخطبة استثناءً؟" : "الخطبة غير مستحقة؟", ok ? `${r.saved.name || ""}: تدخل كشف المكافآت بلا تسجيل صوتي. الاعتماد المالي للكشف خطوة مستقلة.` : `${r.saved.name || ""}: تبقى خارج الكشف.`, ok ? "قبول استثناءً" : "غير مستحقة"); if (reason === null) return;
+  const reason = await whyAsk({ title:ok ? "قبول الخطبة استثناءً؟" : "الخطبة غير مستحقة؟", msg:ok ? `${r.saved.name || ""}: تدخل كشف المكافآت بلا تسجيل صوتي. الاعتماد المالي للكشف خطوة مستقلة.` : `${r.saved.name || ""}: تبقى خارج الكشف.`, ok:ok ? "قبول استثناءً" : "غير مستحقة", set:ok ? "holdok" : "holdno", min:5 }); if (reason === null) return;
   const { error } = await sb.rpc("reward_hold_decide", { p_id:r.saved.id, p_ok:ok, p_reason:reason, p_seen:r.saved.at }); if (error) return writeFail(error);
   toast(ok ? "دخلت الكشف استثناءً" : "سُجّلت غير مستحقة"); return rvReload(); }
 /* خطب معلّقة تنتظر رئيس القسم تظهر في صندوق عمله */
@@ -73,7 +73,7 @@ hookOn("ibDecisions", L => { if (!RCD.head) return L; const n = [...SR.rows.valu
   return n ? [...L, { k:"المكافآت", t:`${arCount(n, "خطبة")} بلا تسجيل صوتي: مستحقة استثناءً أم لا؟`, s:["لا تُحتسب قبل قرارك"], at:"", go:"rewards" }] : L; }, "add452:held");
 /* من الجدول القديم: الخادم يطلب سببًا لخطبة بلا تسجيل، فيُسأل عنه الموظف ويُعاد الحفظ به */
 function srAskWhy(key, who, other){
-  openDrawer("خطبة بلا تسجيل", `<div class="check warn"><b>لا تسجيل صوتي يثبت هذه الخطبة</b><span>التسجيل شرط للمكافأة. تُحفظ معلّقة بسببها ولا تُحتسب ما لم يقرر رئيس القسم.</span></div><label>السبب<input class="f" id="sr-why" maxlength="200"></label>`,
+  openDrawer("خطبة بلا تسجيل", `<div class="check warn"><b>لا تسجيل صوتي يثبت هذه الخطبة</b><span>التسجيل شرط للمكافأة. تُحفظ معلّقة بسببها ولا تُحتسب ما لم يقرر رئيس القسم.</span></div><div class="fld"><label for="sr-why">السبب</label>${whyChips("norec", "sr-why")}<input class="f" id="sr-why" maxlength="200"></div>`,
     `<button class="btn btn-primary" data-srwhy="${esc(JSON.stringify([key, who, other || null]))}">حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>`); }
 /* المعلّق والمستثنى من شرط التسجيل، فوق كشف الشهر (srSheetHTML) */
 function srHeldBox(){ const N = [...SR.rows.values()].filter(r => r.fri.startsWith(rvMonth()) && (r.src === "held" || /^استثناء معتمد:/.test(r.note || ""))); if (!N.length) return "";

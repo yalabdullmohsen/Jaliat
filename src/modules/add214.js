@@ -3,9 +3,8 @@
    الخادم يمنع الحذف المباشر (sermons_guard) ويقفل الأشهر المعتمدة. */
 const SC = { list:[], loaded:false };
 async function scLoad(){ const { data } = await sbAll("sermon_corrections", { filter:q => q.eq("status", "pending"), order:[["requested_at", false]] }); SC.list = data || SC.list || []; SC.loaded = true; }
-async function scRequest(ids, reasonDefault){
-  const reason = (prompt("سبب الإلغاء (يُرسل لرئيس القسم أو مدير النظام للاعتماد):", reasonDefault || "") || "").trim();
-  if (reason.length < 3) return toast("لم يُرسل الطلب: اكتب سببًا واضحًا");
+async function scRequest(ids, reasonDefault){ const scope = aprScope();
+  const reason = await whyAsk({ title:"طلب إلغاء قيد الخطبة", msg:"يُرسل لرئيس القسم أو مدير النظام للاعتماد، ويبقى القيد حتى يُعتمد.", ok:"إرسال الطلب", set:"sermdel", pre:reasonDefault || "" }); if (reason === null || scope !== aprScope()) return;
   const { data, error } = await sb.rpc("sermon_correction_request", { p_ids:ids, p_reason:reason }); if (error) return writeFail(error);
   await scLoad(); render(); toast(data ? `أُرسل طلب إلغاء ${arCount(data, "سجل", { acc:1 })} لصاحب صلاحية الاعتماد ✓ (يبقى السجل حتى الاعتماد)` : "يوجد طلب معلّق لهذا السجل"); }
 /*SC-DIRECT-PURE*/
@@ -31,9 +30,8 @@ async function scClearOne(key, r){
     if(scope!==aprScope()||SR.rows.get(key)?.id!==r.id)return;
     if(check.error||!check.data||check.data.dept!==dept) return toast("تعذّر التحقق من الصلاحية. حدّث الصفحة قبل المحاولة.");
     if(!scDirectEligible(check,dept))return await scRequest([r.id],"");
-    const input=prompt("سبب مسح قيد الخطبة (يُحفظ في السجل، ولا يتطلب اعتمادًا إضافيًا):","");
-    if(input===null)return;
-    const reason=input.trim();
+    const reason=await whyAsk({ title:"مسح قيد الخطبة؟", msg:"يُمسح القيد مباشرة، ويُحفظ أصله والسبب في السجل.", ok:"مسح القيد", set:"sermdel", max:600 });
+    if(reason===null)return;
     if(reason.length<3||reason.length>600)return toast(scClearProblem({code:"22023"}));
     if(scope!==aprScope()||SR.rows.get(key)?.id!==r.id)return;
     const {data,error}=await sb.rpc("sermon_clear_now",{p_id:r.id,p_expected_updated_at:r.updated_at??null,p_reason:reason});
@@ -58,7 +56,7 @@ async function scOpen(){ await Promise.all([scLoad(),aprLoad()]); openDrawer("ط
 async function scDecide(ok){ const shut = drawerNow();
   const scope=aprScope(); await aprLoad(true); if(scope!==aprScope()||!aprHeadCurrent()) return toast("اعتماد طلب إلغاء قيد الخطبة لرئيس القسم المعيّن أو مدير النظام فقط.");
   const ids = [...document.querySelectorAll("[data-scsel]:checked")].map(x => +x.dataset.scsel); if (!ids.length) return toast("حدّد طلبًا واحدًا على الأقل");
-  const note = ok ? "" : (prompt("سبب الرفض (اختياري):", "") || "");
+  const note = ok ? "" : await whyAsk({ title:"رفض طلب الإلغاء؟", msg:"يبقى قيد الخطبة كما هو، ويرى الموظف السبب.", ok:"رفض الطلب", set:"sermno" }); if (note === null || scope !== aprScope()) return;
   const { data, error } = await sb.rpc("sermon_correction_decide", { p_ids:ids, p_approve:!!ok, p_note:note }); if (error) return writeFail(error);
   if (ok) { await srLoad(); } await scLoad(); shut(); render(); toast(`${ok ? "اعتُمد" : "رُفض"} ${arCount(data, "طلب")} ✓`); }
 hookOn("vRewards", h => { const n = SC.list.length;

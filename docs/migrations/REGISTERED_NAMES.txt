@@ -449,3 +449,4 @@ v752a_edit_was_now
 v753a_permit_seen
 v754a_push_hook
 v755a_permit_own_time
+v756a_note_replies

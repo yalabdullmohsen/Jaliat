@@ -37,8 +37,9 @@ async function ae354Ok(r, t){ const shut = drawerNow(); if (!(await rqApprovalAl
   if (!data?.req) { t.disabled = false; return toast("لم يُرجع الخادم حالة الطلب. أعد فتحه للتحقق."); }
   Object.assign(r, data.req); if (data?.act) { S.acts.set(data.act.id, data.act.data); derive(); }
   shut(); render(); toast("✓ طُبّق على النشاط في النظام وأُبلغ المنسق" + (data?.act?.data?.status === "ملغى" && bkStill(data.act.data) ? "، و" + BK_STILL : "")); }
-async function ae354No(r, t){ const shut = drawerNow(); if (!t.dataset.sure) { t.dataset.sure = "1"; t.textContent = "اضغط مرة أخرى لتأكيد الرفض"; return; } t.disabled = true;
-  const data = { ...r.data, reply:"نعتذر عن تنفيذ التعديل المطلوب على النشاط. للاستفسار راسلوا القسم من البوابة." };
+async function ae354No(r, t){ const shut = drawerNow(); if (!t.dataset.sure) { t.dataset.sure = "1"; t.textContent = "تأكيد الرفض وإرسال السبب"; t.closest(".rn2-act").insertAdjacentHTML("beforebegin", rqNoBox("edit", $("#rq-reply")?.value.trim())); return; }
+  const why = ($("#sb353-why")?.value || "").trim(); if (!why) { $("#sb353-why")?.focus(); return toast("اختر سبب الرفض أو اكتبه"); } t.disabled = true;
+  const data = { ...r.data, reject_reason:why, reply:`نعتذر عن تنفيذ المطلوب على النشاط، والسبب: ${why.replace(/[.،\s]+$/, "")}. للاستفسار راسلوا القسم من البوابة.` };
   if (!(await rqPatch(r, data, "مرفوض"))) { t.disabled = false; return; }
   shut(); render(); toast("رُفض الطلب وأُبلغ المنسق"); }
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-ae354]"); if (!t || t.disabled) return; const r = S.reqs.find(x => x.id === S.form?.id); if (r) return t.dataset.ae354 === "ok" ? ae354Ok(r, t) : ae354No(r, t); });

@@ -248,9 +248,10 @@
    "st(b)": 1
   },
   "src/modules/add187.js": {
-   "pend && puCan() ? `<div class=\"pv-dec\"><input class=\"f\" id=\"pu-r-${q.id}\" placeholder=\"سبب الرفض (عند الرفض)\"></div><div id=\"pu-p-${q.id}\"></div>` : apDone(\"profile\", q.id) + pfMark(\"profile\", q.id)": 1,
+   "pend && puCan() ? `<div class=\"pv-dec\"><details class=\"sg-log\"><summary>سبب الرفض</summary>${whyChips(\"profile\", \"pu-r-\" + q.id)}<input class=\"f\" id=\"pu-r-${q.id}\" aria-label=\"سبب الرفض\" placeholder=\"اختر سببًا أو اكتبه\"></details></div><div id=\"pu-p-${q.id}\"></div>` : apDone(\"profile\", q.id) + pfMark(\"profile\", q.id)": 1,
    "st[0]": 1,
-   "st[1]": 1
+   "st[1]": 1,
+   "whyChips(\"profile\", \"pu-r-\" + q.id)": 1
   },
   "src/modules/add188.js": {
    "PIN.ageTx(x.age)": 1
@@ -469,7 +470,8 @@
    "stLine": 1,
    "tags": 1,
    "tone || \"\"": 1,
-   "tone": 1
+   "tone": 1,
+   "whyChips(\"radar\", \"rd2-why\")": 2
   },
   "src/modules/add219.js": {
    "actsTable(list)": 1,
@@ -977,7 +979,8 @@
   "src/modules/add353.js": {
    "fix": 1,
    "m.cid4 && !m.bank ? rnNote(\"لا حساب بنكي مسجل للبديل: إذا تأكّد إلقاؤه وسُجّل، يلزم إضافة حسابه قبل اعتماد كشف الشهر\") : \"\"": 1,
-   "must ? rnNote((fix ? \"السبب: \" : \"لا يمكن الاعتماد بهذا البديل: \") + must) : \"\"": 1
+   "must ? rnNote((fix ? \"السبب: \" : \"لا يمكن الاعتماد بهذا البديل: \") + must) : \"\"": 1,
+   "whyChips(set, \"sb353-why\")": 1
   },
   "src/modules/add354.js": {
    "ae354Fix(r, m)": 1,
@@ -985,6 +988,9 @@
    "open && !ok ? rnNote(\"يلزم قبل الاعتماد: \" + m.issues.join(\"؛ \")) : \"\"": 1,
    "open && m.permits ? rnNote(\"التصريح الساري \" + (P.map(p => p.no).join(\"، \") || \"للنشاط\") + \" صادر بالبيانات السابقة: بعد الاعتماد راجعه وأصدر بديلًا إن لزم\") + P.map(p => `<button type=\"button\" class=\"btn\" data-permit=\"${esc(p.id)}\">عرض التصريح ${esc(p.no)}</button>`).join(\"\") : \"\"": 1,
    "open && warnDoc ? rnNote(`راجع المنسق: الموافقة ${m.doc} مسجلة باسم: ${m.doc_comm}`) : \"\"": 1
+  },
+  "src/modules/add356.js": {
+   "whyChips(\"recdel\", \"rd-r\")": 1
   },
   "src/modules/add358.js": {
    "permitOpenButton(p)": 1
@@ -1000,6 +1006,7 @@
    "aiReqRow(r)": 1,
    "body": 2,
    "go": 1,
+   "open && S.canWrite && ![\"حجز قاعة\", \"استبدال خطيب\", \"إيقاف\"].includes(k) && !d.edit ? whyChips(whyFor(r), \"rq-reply\") : \"\"": 1,
    "own ? rd5Fold(\"reply\", \"رد نصي للمنسق (اختياري)\", reply) : rd5Sec(\"reply\", \"الرد على المنسق\", 0, reply)": 1,
    "part(aiTrRow, r)": 1,
    "part(rd5Head, r, null, own)": 1,
@@ -1014,17 +1021,22 @@
    "rd5Files(r)": 2,
    "rd5Fold(\"log\", \"بيانات المنسق وسجل المعاملة\", rd5WhoList(rd5Who(r).filter(x => x[0] !== \"الموضوع\")) + part(rq340Flow, r, false) + rd5Log(r))": 1,
    "rd5Fold(\"log\", \"سجل المعاملة والإسناد\", part(rq340Flow, r, !own) + rd5Log(r) + (staffReqHasJourney(r) && k !== \"تحديث بيانات\" ? part(() => pcBar(procState(\"activity\", { req:r }), \"req:\" + r.id)) : \"\"))": 1,
-   "rd5Sec(\"reply\", \"الرد على المنسق\", 0, live ? `<textarea class=\"f\" id=\"rq-reply\" rows=\"5\" aria-label=\"الرد على المنسق\" placeholder=\"اكتب الرد، ويظهر للمنسق في البوابة\">${esc(d.reply || \"\")}</textarea>` : `<p class=\"rd5-q\" dir=\"auto\">${esc(d.reply || \"لا يوجد رد\")}</p>`)": 1,
+   "rd5Sec(\"reply\", \"الرد على المنسق\", 0, live ? `${whyChips(\"ask\", \"rq-reply\")}<textarea class=\"f\" id=\"rq-reply\" rows=\"5\" aria-label=\"الرد على المنسق\" placeholder=\"اكتب الرد، ويظهر للمنسق في البوابة\">${esc(d.reply || \"\")}</textarea>` : `<p class=\"rd5-q\" dir=\"auto\">${esc(d.reply || \"لا يوجد رد\")}</p>`)": 1,
    "rd5Sec(\"who\", \"مقدم الطلب\", 0, rd5WhoList(who))": 1,
    "reqEdit(r)": 1,
    "reqTools(r)": 1,
    "rqCopyBar(r)": 1,
-   "what ? rd5Sec(\"what\", k === \"استفسار\" ? \"نص الاستفسار\" : ed ? \"النشاط\" : \"ما يطلبه المنسق\", A > 1 ? A : 0, what) : \"\"": 1
+   "what ? rd5Sec(\"what\", k === \"استفسار\" ? \"نص الاستفسار\" : ed ? \"النشاط\" : \"ما يطلبه المنسق\", A > 1 ? A : 0, what) : \"\"": 1,
+   "whyChips(\"ask\", \"rq-reply\")": 1
+  },
+  "src/modules/add367.js": {
+   "whyChips(\"circ\", \"cr-r\")": 1
   },
   "src/modules/add37.js": {
    "fld(\"wn-c\", \"المنسق\", `<select class=\"f\" id=\"wn-c\">${L.sure ? \"\" : `<option value=\"\" selected>— اختر المنسق (لم يتضح من الكتاب) —</option>`}${L.map((c, i) => `<option value=\"${i}\"${L.sure && !i ? \" selected\" : \"\"}>${i < L.hit ? \"\" : \"\"}${esc(c.name)}، ${esc(c.comm || c.lang || \"\")}${c.role && c.role !== \"منسق\" ? \" (\" + esc(c.role) + \")\" : \"\"}</option>`).join(\"\")}</select>`)": 1,
    "fld(\"wn-t\", \"نص الرسالة\", `<textarea class=\"f\" id=\"wn-t\" rows=\"9\">${esc(wqMsg(w, oc, L.sure ? L[0] : null))}</textarea>`)": 1,
-   "fld(\"wn-why\", \"السبب / الملاحظات (اختياري)\", `<textarea class=\"f\" id=\"wn-why\" rows=\"2\"></textarea>`)": 1
+   "fld(\"wn-why\", \"السبب / الملاحظات (اختياري)\", `${whyChips(\"letter\", \"wn-why\")}<textarea class=\"f\" id=\"wn-why\" rows=\"2\"></textarea>`)": 1,
+   "whyChips(\"letter\", \"wn-why\")": 1
   },
   "src/modules/add370.js": {
    "all ? sgMark(\"ok\").replace(\"مطابق لسجلاتنا\", \"كل بياناته مطابقة لسجلاتنا\") : \"\"": 1,
@@ -1121,7 +1133,8 @@
    "g.some(y => PAU_LIVE.includes(y.state)) ? pauAssign(g) : \"\"": 1
   },
   "src/modules/add452.js": {
-   "rvCell(r)": 2
+   "rvCell(r)": 2,
+   "whyChips(\"norec\", \"sr-why\")": 1
   },
   "src/modules/add457.js": {
    "auHits()": 1
@@ -1136,6 +1149,10 @@
   "src/modules/add460.js": {
    "b[0]": 1,
    "d.ed": 1
+  },
+  "src/modules/add461.js": {
+   "set ? whyChips(set, \"why-in\") : \"\"": 1,
+   "set": 1
   },
   "src/modules/add47.js": {
    "cnt(t)": 1,
