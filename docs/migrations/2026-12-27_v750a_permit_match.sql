@@ -123,6 +123,24 @@ begin
   return case when ar is not null then coalesce(nullif(regexp_replace(c, ar || '(ق[0-9]+|قطعه[0-9]+)?$', ''), ''), '؟' || c) else '؟' || c end;   -- «؟»: المنطقة غير معروفة، فلا يُحسم به استثناء
 end $f$;
 
+/* عبارة استثناء تعدّ أكثر من مسجد وكلمة «مسجد» مرة واحدة («عدا مسجد السداح والمثال»): كل مسجد من صفوفنا ورد فيها يُقرأ ولا يُعدّ موافقًا عليه، واسم لا نعرفه يوقف الكتاب كله حتى يقرأه الموظف */
+create or replace function private.wq_ex_more(p_t text, p_rows jsonb, p_hits jsonb) returns jsonb language plpgsql immutable set search_path to 'pg_catalog', 'public' as $f$
+declare h jsonb := coalesce(p_hits, '{}'); all_ text := private.pa_cmp(p_t); r text; x text; z text; i int := 0; ns text[];
+begin
+  if public.wqx_norm(p_t) !~ '(مسجد|جامع)' then return p_hits; end if;
+  select h || coalesce(jsonb_object_agg(e->>'n', 1), '{}') into h from jsonb_array_elements(p_rows) e, lateral (select replace(coalesce(e->>'cell', private.pa_cmp(e->>'mosque'), ''), '؟', '') c) q where length(q.c) > 3 and strpos(all_, q.c) > 0 and not h ? (e->>'n')
+    and not exists (select 1 from jsonb_array_elements(p_rows) f where h ? (f->>'n') and replace(coalesce(f->>'cell', private.pa_cmp(f->>'mosque'), ''), '؟', '') = q.c or h->>(f->>'n') = '2' and strpos(all_, private.pa_cmp(f->>'mosque')) > 0 and strpos(private.pa_cmp(f->>'mosque'), q.c) > 0);   -- درس آخر في المسجد نفسه حسمه المحاضر أو الموعد
+  r := (regexp_match(public.wqx_norm(p_t), '(?:مسجد|جامع)[ (:]+(.*)$'))[1];
+  r := regexp_replace(coalesce(r, ''), '[،, ]*(?:وذلك |و)?(?:نظرا|بسبب|لوجود|لمخالف|لتعارض|للتعارض|لعدم|لكون|حيث|لان|لانه|لما |ف?انه |ف?انها |فهو |تجنبا|حرصا|وذلك|(?:لل|ال)شيخ|(?:لل|ال)محاضر|يوم |ايام |بعد |قبل |في |ب?منطقه|ب?محافظه|مع |علي ).*$', '');
+  for x in select btrim(regexp_replace(y, '[^ء-ي ]', ' ', 'g')) from regexp_split_to_table(r, '[،,/؛+]|\s-\s| و(?=[ء-ي]{3})') y loop
+    i := i + 1; z := private.pa_cmp(x); continue when i = 1 or length(z) < 3 or x ~ '^(?:ال|لل|ب|في )?(?:مسجد|جامع|درس|دروس|محاضر)';
+    continue when exists (select 1 from jsonb_array_elements(p_rows) f where h->>(f->>'n') = '2' and strpos(private.pa_cmp(f->>'mosque'), z) > 0 and strpos(all_, private.pa_cmp(f->>'mosque')) > 0);   -- «فهد ولؤلؤة العثمان» اسم واحد
+    ns := array(select e->>'n' from jsonb_array_elements(p_rows) e, lateral (select replace(coalesce(e->>'cell', private.pa_cmp(e->>'mosque'), ''), '؟', '') c) q where length(q.c) > 3 and (strpos(q.c, z) > 0 or strpos(z, q.c) > 0));
+    if cardinality(ns) = 0 then ns := array(select e->>'n' from jsonb_array_elements(p_rows) e); end if;
+    select h || coalesce(jsonb_object_agg(q, 1), '{}') into h from unnest(ns) q where not h ? q; end loop;
+  return h;
+end $f$;
+
 /* قرار الجهة في درس بعينه من كتاب بعينه، من نص الرد نفسه لا من سجل سابق: سبب الاستثناء أو null. يقرؤه حارس الإصدار فلا يصدر لمستثنى تصريح من أي زر */
 create or replace function private.permit_cut_why(p_dept text, p_book text, p jsonb) returns text language plpgsql stable security definer set search_path to 'pg_catalog', 'public' as $f$
 declare l public.watheqa_docs; w record; rj jsonb; r record; v jsonb; d text; o text; bk text := regexp_replace(translate(coalesce(p_book, ''), '٠١٢٣٤٥٦٧٨٩', '0123456789'), '[^0-9-]', '', 'g'); ds int[] := private.pa_int_days(p); tm text := private.pa_cmp(regexp_replace(coalesce(p->>'time', ''), '^.*،', '')); ms text[]; rt text;
@@ -159,22 +177,23 @@ begin
     'left', (select count(*) from public.permit_auto where dept = dp and state in ('review', 'waiting')), 'synced', (select max(synced_at) from public.watheqa_docs where dept = dp));
 end $f$;
 revoke all on function public.permit_sync_now() from public, anon; grant execute on function public.permit_sync_now() to authenticated;
-revoke all on function private.pa_cell(text, text), private.permit_cut_why(text, text, jsonb), private.pa_row_raw(text, integer, text), private.pa_when(text), private.pa_row_days(text), private.pa_dates_past(text), private.pa_covered(text, text[], text, jsonb, date), private.pa_row_read(text, text, text, text, jsonb) from public, anon, authenticated;
+revoke all on function private.wq_ex_more(text, jsonb, jsonb), private.pa_cell(text, text), private.permit_cut_why(text, text, jsonb), private.pa_row_raw(text, integer, text), private.pa_when(text), private.pa_row_days(text), private.pa_dates_past(text), private.pa_covered(text, text[], text, jsonb, date), private.pa_row_read(text, text, text, text, jsonb) from public, anon, authenticated;
 
 -- الربط في مسار الإصدار
 do $do$ declare r record; d text; begin
   for r in select * from (values
-    (0, $x$private.wq_cond_odd(text)$x$, $x$select nullif(btrim(regexp_replace(regexp_replace(' ' || regexp_replace(regexp_replace(x, '(^| )[0-9]{1,2} ?[-–.)]', ' ', 'g'),$x$, $x$select nullif(btrim(regexp_replace(regexp_replace(' ' || regexp_replace(regexp_replace(regexp_replace(x, '(الاتي|التالي|الاتيه|التاليه)[ :]*[0-9]{1,2} *$', '\1'), '(^|[ :])[0-9]{1,2} ?[-–.)]', ' ', 'g'),$x$),
-    (1, $x$private.wq_cond_odd(text)$x$, $x$|اعتبارا من التاريخ المذكور( اعلاه)?|$x$, $x$|اعتبارا من التاريخ المذكور( اعلاه)?|(و)?(اعتبارا )?من تاريخ (ال)?موافقه|$x$),
-    (2, $x$private.wq_cond_odd(text)$x$, $x$'\s(بشرط|شريطه|علي|ان|مع|$x$, $x$'\s(بشرط|شريطه|علي|ان|مع|ومع|$x$),
-    (3, $x$private.permit_auto_issue(public.acts,public.watheqa_docs,public.watheqa_docs,date,date,text,uuid)$x$, $x$x := jsonb_build_object('rep', 'weekly') || jsonb_strip_nulls(jsonb_build_object('rep', prev->'rep', 'nth', prev->'nth'))$x$, $x$if prev is null and a->>'rep' in ('n1', 'n2', 'n3', 'n4', 'last') and jsonb_array_length(ds) = 1 then
+    (0, $x$public.permit_read(text,jsonb,text)$x$, $x$ex boolean := false; pin boolean$x$, $x$ex boolean := false; exo boolean := false; pin boolean$x$),
+    (1, $x$private.wq_cond_odd(text)$x$, $x$select nullif(btrim(regexp_replace(regexp_replace(' ' || regexp_replace(regexp_replace(x, '(^| )[0-9]{1,2} ?[-–.)]', ' ', 'g'),$x$, $x$select nullif(btrim(regexp_replace(regexp_replace(' ' || regexp_replace(regexp_replace(regexp_replace(x, '(الاتي|التالي|الاتيه|التاليه)[ :]*[0-9]{1,2} *$', '\1'), '(^|[ :])[0-9]{1,2} ?[-–.)]', ' ', 'g'),$x$),
+    (2, $x$private.wq_cond_odd(text)$x$, $x$|اعتبارا من التاريخ المذكور( اعلاه)?|$x$, $x$|اعتبارا من التاريخ المذكور( اعلاه)?|(و)?(اعتبارا )?من تاريخ (ال)?موافقه|$x$),
+    (3, $x$private.wq_cond_odd(text)$x$, $x$'\s(بشرط|شريطه|علي|ان|مع|$x$, $x$'\s(بشرط|شريطه|علي|ان|مع|ومع|$x$),
+    (4, $x$private.permit_auto_issue(public.acts,public.watheqa_docs,public.watheqa_docs,date,date,text,uuid)$x$, $x$x := jsonb_build_object('rep', 'weekly') || jsonb_strip_nulls(jsonb_build_object('rep', prev->'rep', 'nth', prev->'nth'))$x$, $x$if prev is null and a->>'rep' in ('n1', 'n2', 'n3', 'n4', 'last') and jsonb_array_length(ds) = 1 then
     prev := jsonb_build_object('rep', a->>'rep', 'nth', case a->>'rep' when 'last' then -1 else right(a->>'rep', 1)::int end, 'time', (array['أول', 'ثاني', 'ثالث', 'رابع', 'آخر'])[case a->>'rep' when 'last' then 5 else right(a->>'rep', 1)::int end] || ' ' || (array['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'])[(ds->>0)::int + 1] || ' من كل شهر');
     d := greatest(p_start, t); while extract(dow from d)::int <> (ds->>0)::int or case a->>'rep' when 'last' then extract(month from d + 7) = extract(month from d) else ceil(extract(day from d) / 7.0) <> right(a->>'rep', 1)::int end loop d := d + 1; end loop; end if;
   x := jsonb_build_object('rep', 'weekly') || jsonb_strip_nulls(jsonb_build_object('rep', prev->'rep', 'nth', prev->'nth'))$x$),
-    (4, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$msg text; n_cut int := 0;
+    (5, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$msg text; n_cut int := 0;
 begin$x$, $x$msg text; n_cut int := 0; raw text; wn jsonb; cov boolean; covno text; covrv boolean; covok boolean;
 begin$x$),
-    (5, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$    lbl_ := private.pa_row_label(dp, l.body, r.n);
+    (6, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$    lbl_ := private.pa_row_label(dp, l.body, r.n);
 $x$, $x$    continue when p_by is null and p_key is null and exists (select 1 from public.permit_auto x where x.letter_id = l.id and x.detail->>'row' = r.n::text and x.state in ('issued', 'skipped', 'dismissed'));   -- حُسم سابقًا
     lbl_ := private.pa_row_label(dp, l.body, r.n); raw := private.pa_row_raw(l.body, r.n, r.seg); wn := private.pa_when(raw); cov := false;
     -- صف بتاريخ محدد: التصريح لذلك اليوم وحده. وما مضى تاريخه لا تصريح له
@@ -183,7 +202,7 @@ $x$, $x$    continue when p_by is null and p_key is null and exists (select 1 fr
     if m3 is null and wn ? 'date' then s := (wn->>'date')::date; e := s; m3 := array['1']; if s < t then why := 'انتهى موعده في ' || to_char(s, 'DD/MM/YYYY'); end if;
     elsif r.n = 0 and private.pa_dates_past(l.body) < t then why := 'انتهى موعده في ' || to_char(private.pa_dates_past(l.body), 'DD/MM/YYYY'); end if;
 $x$),
-    (6, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$      if cnt = 1 then select * into a from public.acts where id = k; k := 'act:' || a.id;
+    (7, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$      if cnt = 1 then select * into a from public.acts where id = k; k := 'act:' || a.id;
 $x$, $x$      -- نشاط ليوم واحد بتاريخ آخر ليس هذا الصف
       if cnt = 1 and wn is not null and exists (select 1 from public.acts x where x.id = k and x.data->>'start' = x.data->>'end' and x.data->>'end' is distinct from wn->>'date') then cnt := 0; end if;
       if cnt = 0 then select z.no, z.act, z.revoked, z.sure into covno, other, covrv, covok from private.pa_covered(dp, array_remove(array[l.no, w.no, ren] || array(select z2[1] from regexp_matches(coalesce(l.subj, ''), '(\d{4}-\d{4})', 'g') z2), null), r.seg, wn, e) z; cov := covno is not null; end if;
@@ -192,24 +211,24 @@ $x$, $x$      -- نشاط ليوم واحد بتاريخ آخر ليس هذا ا
       elsif cov then select * into a from public.acts where id = other; k := 'row:' || r.n; why := case when covrv then 'ألغى موظف تصريحه ' else 'له تصريح ساري: ' end || covno; st := 'skipped';
       elsif cnt = 1 then select * into a from public.acts where id = k; k := 'act:' || a.id;
 $x$),
-    (7, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$        else ra := private.pa_row_new(dp, l.actions, lbl_, r.seg);   -- درس جديد كامل البيانات في كتابنا الرسمي: يُسجَّل نشاطه منه
+    (8, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$        else ra := private.pa_row_new(dp, l.actions, lbl_, r.seg);   -- درس جديد كامل البيانات في كتابنا الرسمي: يُسجَّل نشاطه منه
           if ra is null then why := coalesce(why, 'لا نشاط ولا طلب بوابة يطابق الصف ' || r.n || ' في كتابنا'); end if; end if;$x$, $x$        elsif ra ? 'why' then why := coalesce(why, ra->>'why'); ra := null; end if;   -- درس جديد كامل البيانات في كتابنا الرسمي: يُسجَّل نشاطه منه$x$),
-    (8, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$        -- طلب بوابة مفتوح يطابق الصف
+    (9, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$        -- طلب بوابة مفتوح يطابق الصف
         select count(*) into cnt$x$, $x$        -- طلب بوابة مفتوح يطابق الصف، وإلا فالصف نفسه إن كملت خاناته (ra)
         select count(*) into cnt$x$),
-    (9, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$        'start', greatest(s, t)::text, 'end', e::text, 'status', 'مجدول',$x$, $x$        'start', greatest(s, t)::text, 'end', e::text, 'status', 'مجدول', 'rep', ra->>'rep',$x$),
-    (10, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$' على الطلب ط-' || rq.no, ''));
+    (10, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$        'start', greatest(s, t)::text, 'end', e::text, 'status', 'مجدول',$x$, $x$        'start', greatest(s, t)::text, 'end', e::text, 'status', 'مجدول', 'rep', ra->>'rep',$x$),
+    (11, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$' على الطلب ط-' || rq.no, ''));
     end if;$x$, $x$' على الطلب ط-' || rq.no, '')); a.data := jsonb_strip_nulls(a.data);
     end if;$x$),
-    (11, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$!~ 'درس' and m is null and m3 is null then why$x$, $x$!~ 'درس' and m is null and m3 is null and not coalesce((ra->>'clear')::boolean, false) then why$x$),
-    (12, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$not in ('', 'weekly') and not exists (select 1 from public.permits q where q.act_id = a.id) then why$x$, $x$not in ('', 'weekly', 'n1', 'n2', 'n3', 'n4', 'last') and not exists (select 1 from public.permits q where q.act_id = a.id) then why$x$),
-    (13, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$    det := det || jsonb_strip_nulls(jsonb_build_object('lbl',$x$, $x$    -- ما مضى موعده لا يحتاج تصريحًا ولا قرارًا
+    (12, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$!~ 'درس' and m is null and m3 is null then why$x$, $x$!~ 'درس' and m is null and m3 is null and not coalesce((ra->>'clear')::boolean, false) then why$x$),
+    (13, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$not in ('', 'weekly') and not exists (select 1 from public.permits q where q.act_id = a.id) then why$x$, $x$not in ('', 'weekly', 'n1', 'n2', 'n3', 'n4', 'last') and not exists (select 1 from public.permits q where q.act_id = a.id) then why$x$),
+    (14, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$    det := det || jsonb_strip_nulls(jsonb_build_object('lbl',$x$, $x$    -- ما مضى موعده لا يحتاج تصريحًا ولا قرارًا
     if st is null and why ~ '^(مدة الموافقة انتهت|موعد المحاضرة مضى|انتهى موعده)' then st := 'skipped'; can := false; end if;
     det := det || jsonb_strip_nulls(jsonb_build_object('lbl',$x$),
-    (14, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$        if hit = 0 then why := 'لم يَرِد هذا الموعد$x$, $x$        if hit = 0 and not coalesce(r.seg = any (rrows), false) then why := 'لم يَرِد هذا الموعد$x$),
-    (15, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$      if mid is null then why := 'المسجد «'$x$, $x$      mid := coalesce(ra->>'mid', mid); if mid is null then why := 'المسجد «'$x$),
-    (16, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$'gov', coalesce((select q.gov from public.mosques_n q where q.dept = dp and q.id = mid)$x$, $x$'gov', coalesce((select nullif(q.gov, '') from public.mosques_n q where q.dept = dp and q.id = mid)$x$),
-    (17, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$    -- المحاضر لا يكون في مسجدين في وقت واحد:$x$, $x$    -- ألغى موظف تصريح هذا الكتاب: لا يعيده النظام، ويصدره المخوّل إن أراد
+    (15, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$        if hit = 0 then why := 'لم يَرِد هذا الموعد$x$, $x$        if hit = 0 and not coalesce(r.seg = any (rrows), false) then why := 'لم يَرِد هذا الموعد$x$),
+    (16, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$      if mid is null then why := 'المسجد «'$x$, $x$      mid := coalesce(ra->>'mid', mid); if mid is null then why := 'المسجد «'$x$),
+    (17, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$'gov', coalesce((select q.gov from public.mosques_n q where q.dept = dp and q.id = mid)$x$, $x$'gov', coalesce((select nullif(q.gov, '') from public.mosques_n q where q.dept = dp and q.id = mid)$x$),
+    (18, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$    -- المحاضر لا يكون في مسجدين في وقت واحد:$x$, $x$    -- ألغى موظف تصريح هذا الكتاب: لا يعيده النظام، ويصدره المخوّل إن أراد
     if a.id is not null and st is null and p_by is null then
       select p2.no into other from public.permits p2 where p2.act_id = a.id and coalesce(p2.revoked, false) and (p2.data->'book'->>'no' in (l.no, w.no) or coalesce(p2.data->'book'->>'no', '') = '' and a.data->>'doc' in (l.no, w.no)) limit 1;
       if found then if why is null then can := true; end if; why := concat_ws('. ', why, 'ألغى موظف تصريحه ' || other); end if; end if;
@@ -220,12 +239,12 @@ $x$),
         and strpos(r.seg, private.pa_cmp(regexp_replace(b.name, '^(مسجد|جامع)\s+', '')) || private.pa_cmp(b.area)) > 0 and strpos(r.seg, private.pa_cmp(regexp_replace(q.name, '^(مسجد|جامع)\s+', '')) || private.pa_cmp(q.area)) = 0
         and strpos(private.pa_cmp(b.name), private.pa_cmp(regexp_replace(q.name, '^(مسجد|جامع)\s+', ''))) > 0 and not private.mosque_same(dp, q.id, b.id)) then why := 'المسجد في الكتاب غير مسجد النشاط المسجل، راجعه'; end if;
     -- المحاضر لا يكون في مسجدين في وقت واحد:$x$),
-    (18, $x$public.permit_auto_run()$x$, $x$where w.dir = 'in' and w.parent is not null and (w.kind$x$, $x$where w.dir = 'in' and w.parent is not null and (coalesce(current_setting('app.pauto_dept', true), '') in ('', w.dept)) and (w.kind$x$),
-    (19, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$where x.dept = dp and x.data->>'doc' in (l.no, ren) and coalesce(x.data->>'status', '') not in ('ملغى', 'مكتمل') and$x$, $x$where x.dept = dp and x.data->>'doc' in (l.no, ren) and coalesce(x.data->>'status', '') not in ('ملغى', 'مكتمل') and not (wn is not null and x.data->>'start' = x.data->>'end' and x.data->>'end' is distinct from wn->>'date') and$x$),
-    (20, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$if a.id is not null and why is null and coalesce(a.data->>'rep', 'weekly') in ('', 'weekly') then$x$, $x$if a.id is not null and why is null then   -- والشهري أيضًا$x$),
-    (21, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$a.data->>'mosque') and p2.until >= e - 30 into other, same_$x$, $x$a.data->>'mosque') and p2.until >= e - 30 and coalesce(nullif(x.data->>'rep', ''), 'weekly') = coalesce(nullif(a.data->>'rep', ''), 'weekly') into other, same_$x$),
-    (22, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$private.pa_cmp(x.data->>'time') = private.pa_cmp(a.data->>'time') and coalesce(x.data->>'rep', 'weekly') in ('', 'weekly') order by 2 desc nulls last limit 1;$x$, $x$private.pa_cmp(x.data->>'time') = private.pa_cmp(a.data->>'time') and (coalesce(nullif(x.data->>'rep', ''), 'weekly') = coalesce(nullif(a.data->>'rep', ''), 'weekly') or 'weekly' in (coalesce(nullif(x.data->>'rep', ''), 'weekly'), coalesce(nullif(a.data->>'rep', ''), 'weekly'))) order by 2 desc nulls last limit 1;$x$),
-    (23, $x$public.permit_read(text,jsonb,text)$x$, $x$    if dk <> 'retime' or c.k <> 'ok' then tg := private.wq_target(c.t, p_rows); end if;
+    (19, $x$public.permit_auto_run()$x$, $x$where w.dir = 'in' and w.parent is not null and (w.kind$x$, $x$where w.dir = 'in' and w.parent is not null and (coalesce(current_setting('app.pauto_dept', true), '') in ('', w.dept)) and (w.kind$x$),
+    (20, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$where x.dept = dp and x.data->>'doc' in (l.no, ren) and coalesce(x.data->>'status', '') not in ('ملغى', 'مكتمل') and$x$, $x$where x.dept = dp and x.data->>'doc' in (l.no, ren) and coalesce(x.data->>'status', '') not in ('ملغى', 'مكتمل') and not (wn is not null and x.data->>'start' = x.data->>'end' and x.data->>'end' is distinct from wn->>'date') and$x$),
+    (21, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$if a.id is not null and why is null and coalesce(a.data->>'rep', 'weekly') in ('', 'weekly') then$x$, $x$if a.id is not null and why is null then   -- والشهري أيضًا$x$),
+    (22, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$a.data->>'mosque') and p2.until >= e - 30 into other, same_$x$, $x$a.data->>'mosque') and p2.until >= e - 30 and coalesce(nullif(x.data->>'rep', ''), 'weekly') = coalesce(nullif(a.data->>'rep', ''), 'weekly') into other, same_$x$),
+    (23, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$private.pa_cmp(x.data->>'time') = private.pa_cmp(a.data->>'time') and coalesce(x.data->>'rep', 'weekly') in ('', 'weekly') order by 2 desc nulls last limit 1;$x$, $x$private.pa_cmp(x.data->>'time') = private.pa_cmp(a.data->>'time') and (coalesce(nullif(x.data->>'rep', ''), 'weekly') = coalesce(nullif(a.data->>'rep', ''), 'weekly') or 'weekly' in (coalesce(nullif(x.data->>'rep', ''), 'weekly'), coalesce(nullif(a.data->>'rep', ''), 'weekly'))) order by 2 desc nulls last limit 1;$x$),
+    (24, $x$public.permit_read(text,jsonb,text)$x$, $x$    if dk <> 'retime' or c.k <> 'ok' then tg := private.wq_target(c.t, p_rows); end if;
 $x$, $x$    if dk <> 'retime' or c.k <> 'ok' then tg := private.wq_target(c.t, p_rows); end if;
     /* «ما عدا مسجد محمد جاسم السداح» وصفنا «العباس (السداح)»: لقب المسجد المستثنى ورد في خانة المسجد لصف واحد، فهو المستثنى وحده والباقي موافق عليه (v750).
        ولا يُحسم إن ذُكر مسجدان، أو يوم أو صلاة ليسا في الصف */
@@ -237,16 +256,23 @@ $x$, $x$    if dk <> 'retime' or c.k <> 'ok' then tg := private.wq_target(c.t, p
         if cardinality(nmw) = 1 and not exists (select 1 from jsonb_array_elements(p_rows) e where e->>'n' = nmw[1] and strpos(e->>'cell', n) > 0 and e->>'cell' !~ '؟') then nmw := null; end if;
         if cardinality(nmw) = 1 and not exists (select 1 from jsonb_array_elements(p_rows) e where e->>'n' = nmw[1] and (not private.pa_days(e->>'seg') @> private.pa_days(private.pa_cmp(replace(c.t, 'صلاه الجمعه', ''))) or exists (select 1 from regexp_matches(c.t, 'صلاه (الفجر|الظهر|العصر|المغرب|العشاء|الجمعه)', 'g') g where strpos(e->>'seg', 'صلاه' || g[1]) = 0))) then
           tg := jsonb_build_object('hits', jsonb_build_object(nmw[1], 2)); end if; end if; end if;
+    if c.k in ('no', 'ex') and tg->'hits' is not null and tg->'hits' <> '{}' then tg := jsonb_set(tg, '{hits}', private.wq_ex_more(c.t, p_rows, tg->'hits')); end if;
 $x$),
-    (24, $x$private.pa_row_info(text,text[],integer,text)$x$, $x$jsonb_build_object('n', p_n, 'seg', p_seg,$x$, $x$jsonb_build_object('n', p_n, 'seg', p_seg, 'cell', private.pa_cell(p_dept, p_seg),$x$),
-    (25, $x$public.permit_excluded_guard()$x$, $x$declare a public.permit_auto; dup text;
+    (25, $x$private.pa_row_info(text,text[],integer,text)$x$, $x$jsonb_build_object('n', p_n, 'seg', p_seg,$x$, $x$jsonb_build_object('n', p_n, 'seg', p_seg, 'cell', private.pa_cell(p_dept, p_seg),$x$),
+    (26, $x$public.permit_excluded_guard()$x$, $x$declare a public.permit_auto; dup text;
 begin
 $x$, $x$declare a public.permit_auto; dup text;
 begin
   -- المستثنى في رد الجهة لا يصدر له تصريح من أي زر، ولو لم يكن له نشاط أو كُتب رقم الرد بدل كتابنا (طلب يوسف 27/12/2026)
   if tg_op = 'INSERT' and not coalesce(new.revoked, false) then dup := private.permit_cut_why(new.dept, coalesce(nullif(btrim(new.data->'book'->>'no'), ''), (select x.data->>'doc' from public.acts x where x.id = new.act_id)), new.data); if dup is not null then raise exception 'لا يصدر تصريح لدرس استثنته الجهة. %', dup using errcode = '22023'; end if; end if;
 $x$),
-    (26, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$and public.permit_read(w2.body, rj, null)->'rows'->(r.n::text)->>'d' in ('no', 'time', 'retime') limit 1;$x$, $x$and exists (select 1 from (select public.permit_read(w2.body, rj, null) v) z where z.v->'rows'->(r.n::text)->>'d' in ('no', 'time', 'retime') or (z.v->>'partial')::boolean and z.v->'rows'->(r.n::text)->>'d' = 'unclear') limit 1;$x$)
+    (27, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$and public.permit_read(w2.body, rj, null)->'rows'->(r.n::text)->>'d' in ('no', 'time', 'retime') limit 1;$x$, $x$and exists (select 1 from (select public.permit_read(w2.body, rj, null) v) z where z.v->'rows'->(r.n::text)->>'d' in ('no', 'time', 'retime') or (z.v->>'partial')::boolean and z.v->'rows'->(r.n::text)->>'d' = 'unclear') limit 1;$x$),
+    (28, $x$public.permit_read(text,jsonb,text)$x$, $x$    if c.k = 'text' then continue; end if;
+$x$, $x$    -- قائمة الاستثناء قد تنقسم بنقطة أو سطر أو ترقيم: ما يليها ويبدأ برقم أو بمسجد أو درس، أو يذكر مسجد صف عندنا، بقية الاستثناء
+    if c.k = 'text' and exo and (c.t ~ '^(?:و)?(?:(?:ال|لل|ب|في )?(?:مسجد|جامع|درس|دروس)|[0-9]{1,2} ?[-–.)])' or exists (select 1 from jsonb_array_elements(p_rows) e, lateral (select replace(coalesce(e->>'cell', private.pa_cmp(e->>'mosque'), ''), '؟', '') z) q where length(q.z) > 3 and strpos(private.pa_cmp(c.t), q.z) > 0)) then c.k := 'ex'; end if;
+    exo := c.k in ('no', 'ex') or exo and c.k = 'text';
+    if c.k = 'text' then continue; end if;
+$x$)
   ) x(i, f, a, b) order by i loop
     d := pg_get_functiondef(r.f::regprocedure);
     if length(d) - length(replace(d, r.a, '')) <> length(r.a) then raise exception 'v750a: % ليست كما هو متوقع (%)', r.f, r.i; end if;
