@@ -113,6 +113,9 @@ function ia2NameAll(q, names){ const toks0 = IA2_N(q).split(" ").map(t => { cons
 const ia2Name = (q, names) => ia2NameAll(q, names).pop() || null;
 /* المقطع المركب: «كم عدد الكتب وكم منها متأخر» ⇒ سؤالان، الثاني يُبنى على الأول */
 function ia2Split(q){ const s = String(q || "").replace(/\s+/g, " ").trim(); if (!s) return [];
+  /* «قارن بين الأنشطة والمهام»: موضوعان لا فترتان، فيُجاب عن كلٍّ بعدده */
+  const two = s.match(/^(?:قارن|قارنلي|مقارنه|مقارنة|الفرق|ما الفرق|شنو الفرق)\s+(?:لي\s+)?بين\s+(\S+)\s+(?:و|وبين\s+)\s*(\S+?)[؟?]*$/), dom = x => IA2_DOM.find(k => ia2Hits(x).H["d_" + k]);
+  if (two && dom(two[1]) && dom(two[2]) && dom(two[1]) !== dom(two[2])) return ["كم عدد " + two[1], "كم عدد " + two[2]];
   const parts = s.split(/[؟?]+|\s+(?:ثم|بعدين|وبعدين)\s+|[\n؛;]+/).map(x => x.trim()).filter(Boolean), out = [];
   for (const p of parts) { const sub = p.split(/\s+و(?=(?:كم|جم|شكثر|عدد|اجمالي|وش|شنو|ليش|هل|اعرض|رتب|رتبها|لخص|عطني|ما|ماذا)\s)/); out.push(...sub.map(x => x.trim()).filter(Boolean)); }
   /* جزء بلا عملية ولا إشارة (مثل «المحاضر 12») يُعاد إلى ما قبله: ليس سؤالًا مستقلًا */

@@ -30,7 +30,7 @@ function ksFormBase(fri, id){ if (!KS.ok) return toast("الاستبدال يح�
     <span class="hint">الضغط على بديل يستبدل فورًا. «بلا بديل الآن» يسجّل الاعتذار ويُبقي الجمعة في التنبيه العاجل.</span>`,
     `<button class="btn btn-primary" data-ksgo>استبدال بالاسم المكتوب</button><button class="btn" data-ksnone>بلا بديل الآن</button>${KS.swaps.has(fri + "|" + id) && !SR.rows.has(fri + "|" + id) ? `<button class="btn" data-ksback>إرجاع الأساسي</button>` : ""}<button class="btn btn-ghost" data-close>إلغاء</button>`);
   S.form.cands = C; }
-async function ksSave(sub, phone, cid){ const f = S.form; if (f?.kind !== "kswap") return; const k = S.khatibs.get(f.id), reason = $(".ks-r .on")?.dataset.ksr || "اعتذار";
+async function ksSave(sub, phone, cid){ const shut = drawerNow(); const f = S.form; if (f?.kind !== "kswap") return; const k = S.khatibs.get(f.id), reason = $(".ks-r .on")?.dataset.ksr || "اعتذار";
   /* استبدال سجّله زميل أو اعتُمد من طلب المنسق بعد فتح النافذة: لا يُكتب فوقه إلا بتأكيد */
   const { data:now, error:e0 } = await sb.from("khatib_swaps").select("sub_name,req_id,note").eq("fri", f.fri).eq("kh_id", f.id).maybeSingle(); if (e0) return writeFail(e0); if (S.form !== f) return;
   const seen = KS.swaps.get(f.fri + "|" + f.id);
@@ -38,7 +38,7 @@ async function ksSave(sub, phone, cid){ const f = S.form; if (f?.kind !== "kswap
   const was = /ط-(\d+)/.exec(now?.note || "")?.[1]; let old = null; if (now?.req_id || was) { const q = await sb.from("requests").select("id,no").eq(now.req_id ? "id" : "no", now.req_id || +was).maybeSingle(); if (q.error) return writeFail(q.error); old = q.data; if (S.form !== f) return; }
   const row = { fri:f.fri, kh_id:f.id, orig_name:k.pri || "", sub_name:sub || "", sub_phone:phone || "", reason, sub_cid:/^\d{12}$/.test(cid || "") ? cid : null, req_id:null, note:old ? `بدل البديل المعتمد بالطلب ط-${old.no}` : "" };   /* v384: لا يبقى رقم بديل سابق على سطر تغيّر بديله */
   const { data, error } = await sb.from("khatib_swaps").upsert(row, { onConflict:"fri,kh_id" }).select().single(); if (error) return writeFail(error);
-  KS.swaps.set(f.fri + "|" + f.id, data || row); srInvalidateSubstitutes(); closeDrawer(); render(); if (sub || old) ksAfter(f.fri, f.id, sub, phone, reason, old); else toast("سُجّل الاعتذار، والجمعة في التنبيه العاجل حتى يُكلَّف بديل"); }
+  KS.swaps.set(f.fri + "|" + f.id, data || row); srInvalidateSubstitutes(); shut(); render(); if (sub || old) ksAfter(f.fri, f.id, sub, phone, reason, old); else toast("سُجّل الاعتذار، والجمعة في التنبيه العاجل حتى يُكلَّف بديل"); }
 /* بعد الاستبدال: رسالتان جاهزتان (البديل، منسق الجالية)، وإن حلّ محل بديل اعتُمد بطلب المنسق فالموظف يقرر إبلاغه في البوابة (v721)، ووثيقة التكليف تُحدَّث تلقائيًا لأنها تقرأ الخطيب من fsCell */
 function ksAfter(fri, id, sub, phone, reason, old){ const k = S.khatibs.get(id), co = coFor(k.comm)[0];
   const d = [["الجمعة", fmt(fri)], ["المسجد", waMos(k.mosque, k.area)]];
@@ -48,10 +48,10 @@ function ksAfter(fri, id, sub, phone, reason, old){ const k = S.khatibs.get(id),
     `${phone ? `<button class="btn btn-primary" data-kswa="sub">${icon("i-wa")} رسالة البديل</button>` : ""}${co?.phone && sub ? `<button class="btn" data-kswa="co">${icon("i-wa")} رسالة المنسق</button>` : ""}${sub ? `<button class="btn" data-khl="${esc(id)}" data-fri="${fri}">${icon("i-doc")} وثيقة التكليف</button>` : ""}<button class="btn btn-ghost" data-close>إغلاق</button>`);
   S.form = { kind:"kswapdone", msgs:{ sub:[phone, toSub], co:[co?.phone, toCo] } }; }
 /* استبدال سُجّل خطأً: يُحذف سطره وحده فيعود الأساسي للجمعة */
-async function ksBack(){ const f = S.form, sw = f && KS.swaps.get(f.fri + "|" + f.id), k = f && S.khatibs.get(f.id); if (f?.kind !== "kswap" || !sw) return;
+async function ksBack(){ const shut = drawerNow(); const f = S.form, sw = f && KS.swaps.get(f.fri + "|" + f.id), k = f && S.khatibs.get(f.id); if (f?.kind !== "kswap" || !sw) return;
   if (!(await uiConfirm(`يعود ${k?.pri || "الخطيب الأساسي"} لجمعة ${fmt(f.fri)}${sw.sub_name ? `، ويُلغى تكليف ${sw.sub_name}` : ""}.${sw.req_id ? " التكليف معتمد بطلب المنسق، فأبلغه بالتغيير." : ""}`, { title:"إرجاع الأساسي", ok:"إرجاع", danger:!!sw.req_id }))) return;
   if (S.form !== f) return; const { error } = await dbHit(sb.from("khatib_swaps").delete().eq("id", sw.id)); if (error) return writeFail(error);
-  KS.swaps.delete(f.fri + "|" + f.id); srInvalidateSubstitutes(); closeDrawer(); render(); toast("عاد الخطيب الأساسي لهذه الجمعة"); }
+  KS.swaps.delete(f.fri + "|" + f.id); srInvalidateSubstitutes(); shut(); render(); toast("عاد الخطيب الأساسي لهذه الجمعة"); }
 /* بديل حلّ محل المعتمد بطلب المنسق ولم يُبلَّغ بعد */
 const ksUntold = sw => !!sw && !sw.req_id && /ط-\d+/.test(sw.note || "") && !/أُبلغ المنسق/.test(sw.note);
 async function ksTell(t){ if (t.disabled) return; const [fri, id] = t.dataset.kskey.split("|"), no = /ط-(\d+)/.exec(KS.swaps.get(fri + "|" + id)?.note || "")?.[1]; t.disabled = true;

@@ -74,10 +74,10 @@ function cmEditForm(name){ const c = S.comms.find(x => x.name === name); if (!c)
   const chk = $(".drawer-b .check"); if (chk) chk.innerHTML = `<b>تغيير الاسم يشمل كل الأنشطة والكتب والتصاريح والحسابات</b><span>يُحدَّث الاسم في كل مكان تلقائيًا. تقدر أيضًا تغيّر اللغة والمجموعة.</span>`;
   $(".drawer-b")?.insertAdjacentHTML("afterbegin", fld("ce-n", "اسم الجالية", `<input class="f" id="ce-n" value="${esc(name)}">`));
   $(".drawer-f")?.insertAdjacentHTML("beforeend", `<span style="margin-inline-start:auto"><button class="btn btn-danger" data-cmdrop="${esc(name)}">إلغاء الجالية</button></span>`); }
-async function cmEditSave(btn){ const c = S.comms.find(x => x.name === S.form?.name); if (!c) return; const g0 = $("#ce-g").value, grp = g0 === "__new" ? $("#ce-gn").value.trim() : g0, lang = $("#ce-l").value.trim();
+async function cmEditSave(btn){ const shut = drawerNow(); const c = S.comms.find(x => x.name === S.form?.name); if (!c) return; const g0 = $("#ce-g").value, grp = g0 === "__new" ? $("#ce-gn").value.trim() : g0, lang = $("#ce-l").value.trim();
   if (!grp || !lang) return toast("اكتب المجموعة واللغة"); btn.disabled = true;
   const C = S.comms.map(x => x.name === c.name ? { ...x, group:grp, lang } : x), K = S.coords.map(x => x.comm === c.name ? { ...x, lang } : x);
-  try { await T.ref("comms", C); await T.ref("coords", K); S.comms = C; S.coords = K; closeDrawer(); toast("حُفظ تعديل الجالية ✓"); render(); } catch (e) { btn.disabled = false; writeFail(e); } }
+  try { await T.ref("comms", C); await T.ref("coords", K); S.comms = C; S.coords = K; shut(); toast("حُفظ تعديل الجالية ✓"); render(); } catch (e) { btn.disabled = false; writeFail(e); } }
 document.addEventListener("change", ev => { if (ev.target.id === "ce-g") { const w = $("#ce-gn-w"); if (w) w.hidden = ev.target.value !== "__new"; } });
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return;
   if (t.dataset.cmedit) return cmEditForm(t.dataset.cmedit); if (t.dataset.cesave !== undefined) return cmEditSave(t);
@@ -93,4 +93,4 @@ document.addEventListener("click", ev => { const t = ev.target.closest("button")
   if (t.dataset.cmlsave !== undefined) { ev.stopImmediatePropagation(); const g0 = $("#cm-g").value, grp = g0 === "__new" ? $("#cm-gn").value.trim() : g0, lang = $("#cm-l").value.trim(), co = $("#cm-c").value.trim(), ph = $("#cm-p").value.replace(/\D/g, "");
     if (!grp || !lang || !co) return toast("اكتب المجموعة واللغة واسم المنسق"); const name = `${lang} - ${co}`; if (S.comms.some(c => c.name === name)) return toast("هذه الجالية موجودة"); t.disabled = true;
     const idx = new Set(S.form.link || []), C = [...S.comms, { no:Math.max(0, ...S.comms.map(c => +c.no || 0)) + 1, lang, name, coord:co, group:grp }], K = S.coords.map((c, i) => idx.has(i) ? { ...c, comm:name, lang: c.lang || lang, ...(c.role === "منسق" ? { name:co, ...(ph ? { phone:ph } : {}) } : {}) } : c);
-    Promise.all([T.ref("comms", C), T.ref("coords", K)]).then(() => { S.comms = C; S.coords = K; derive?.(); closeDrawer(); toast("أُنشئت الجالية وربط المنسق بها ✓"); render(); }).catch(e => { t.disabled = false; writeFail(e); }); } }, true);
+    const shut = drawerNow(); Promise.all([T.ref("comms", C), T.ref("coords", K)]).then(() => { S.comms = C; S.coords = K; derive?.(); shut(); toast("أُنشئت الجالية وربط المنسق بها ✓"); render(); }).catch(e => { t.disabled = false; writeFail(e); }); } }, true);

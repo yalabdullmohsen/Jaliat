@@ -197,11 +197,11 @@ function assetsForm(){
     `<button class="btn btn-primary" data-pasave>حفظ</button><button class="btn btn-ghost" data-close>إغلاق</button>`);
 }
 const readImg = f => new Promise(res => { if (!f) return res(null); compressImg(f, 600, .92).then(({ canvas }) => flatImg(canvas.toDataURL("image/png")).then(res)).catch(() => res(null)); });
-async function assetsSave(){
+async function assetsSave(){ const shut = drawerNow();
   const sig = await readImg($("#pa-sig").files[0]), stamp = await readImg($("#pa-stamp").files[0]);
   const v = { ...S.pAssets, head:$("#pa-head").value.trim() }; if (sig) v.sig = sig; if (stamp) v.stamp = stamp;
   const { error } = await setSave("permit_assets", v); if (error) return writeFail(error);
-  S.pAssets = v; closeDrawer(); toast("حُفظ التوقيع والختم");
+  S.pAssets = v; shut(); toast("حُفظ التوقيع والختم");
 }
 
 /* ---------- wiring ---------- */

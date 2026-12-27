@@ -188,13 +188,13 @@ async function rqApprovalUi(r){
 async function rqPatch(r, data, status){
   try { const row = await T.save("requests", r.id, r.data, data, status && status !== r.status ? { status } : {}, status ? { status:r.status } : {});
     Object.assign(r, { data:row.data, status:row.status, updated_at:row.updated_at }); return row; } catch (e) { writeFail(e); return null; } }
-async function rqSave(quiet){
+async function rqSave(quiet){ const shut = drawerNow();
   const r = S.reqs.find(x => x.id === S.form?.id); if (!r) return;
   const { status, ...f } = rqRead(), r0 = T.row("requests", r.id); const data = { ...r0.data, ...f, acts:S.rqActs };   /* الفرق عمّا رآه الموظف وحده */
   if (status === "معتمد" && r.status !== "معتمد" && !(r.data?.kind === "حجز قاعة" && r.data?.src === "portal")
       && (!(await rqApprovalAllowed(r)) || S.form?.id !== r.id)) return;
   let saved; try { saved = await T.save("requests", r.id, r0.data, data, status !== r0.status ? { status } : {}, { status:r0.status }); } catch (e) { writeFail(e); return; }
-  Object.assign(r, saved); if (!quiet) { toast("حُفظ الطلب"); closeDrawer(); render(); } return r;
+  Object.assign(r, saved); if (!quiet) { toast("حُفظ الطلب"); shut(); render(); } return r;
 }
 async function rqDeleteInquiry(r){
     const dept=r.dept;
@@ -454,7 +454,7 @@ hookOn("boot9", () => {
 }, "add11:_boot9x");
 function onRemote(t, p){ onRemote0(t, p); bellRefresh(); }
 
-document.addEventListener("click", async ev => {
+document.addEventListener("click", async ev => { const shut = drawerNow();
   const t = ev.target.closest("button,[data-rq]"); if (!t) return;
   const D = t.dataset;
   if (t.id === "bell") return bellOpen();
@@ -463,10 +463,10 @@ document.addEventListener("click", async ev => {
   if (D.rqsave !== undefined) return rqSave();
   if (D.rqapprove !== undefined) return rqApprove();
   if (D.rqcancelall !== undefined) { if (!S.canWrite) return; const ids = S.reqs.filter(rq5Open).map(r => r.id); if (!ids.length) return; if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.textContent = `اضغط مرة أخرى لإلغاء ${arCount(ids.length, "طلب", { acc:1 })}`; return; } t.disabled = true; const { data:hit, error } = await sb.from("requests").update({ status:"مرفوض", updated_at:new Date().toISOString() }).in("id", ids).not("status", "in", '("معتمد","مرفوض","مكتمل","ملغى")').select("id"); if (error) { t.disabled = false; return writeFail(error); } await loadReqs(); render(); return toast(`أُلغي ${arCount(hit?.length || 0, "طلب")} (حالتها: مرفوض، لم تُحذف)`); }
-  if (D.rqdel !== undefined) { if (!S.form?.id) return; if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.textContent = "اضغط مرة أخرى للتأكيد"; return; } const { error } = await dbHit(sb.from("requests").delete().eq("id", S.form.id)); if (error) return writeFail(error); S.reqs = S.reqs.filter(r => r.id !== S.form.id); closeDrawer(); render(); return toast("حُذف الطلب"); }
+  if (D.rqdel !== undefined) { const id = S.form?.id; if (!id) return; if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.textContent = "اضغط مرة أخرى للتأكيد"; return; } const { error } = await dbHit(sb.from("requests").delete().eq("id", id)); if (error) return writeFail(error); S.reqs = S.reqs.filter(r => r.id !== id); shut(); render(); return toast("حُذف الطلب"); }
   if (D.rqadd !== undefined) { S.rqActs.push(tolAct({ comm:$("#rq-comm").value })); return rqActsRender(); }
   if (D.rqrm !== undefined) { S.rqActs.splice(+D.rqrm, 1); return rqActsRender(); }
-  if (D.rqedit !== undefined) { const r = await rqSave(true); if (!r) return; const f = rqRead(); const a = { ...actClean(ntActs(r, S.rqActs)[+D.rqedit]), comm:f.comm, doc:f.doc || "", start:docBy[f.doc] ? "" : f.start, end:docBy[f.doc] ? "" : f.end }; S.rqBack = r.id; closeDrawer(); actForm(undefined, a); S.rqBack = null; return; }
+  if (D.rqedit !== undefined) { const r = await rqSave(true); if (!r) return; const f = rqRead(); const a = { ...actClean(ntActs(r, S.rqActs)[+D.rqedit]), comm:f.comm, doc:f.doc || "", start:docBy[f.doc] ? "" : f.start, end:docBy[f.doc] ? "" : f.end }; S.rqBack = r.id; shut(); actForm(undefined, a); S.rqBack = null; return; }
   if (D.letter) return letterOpen(D.letter);
   if (D.ltcopy !== undefined) { const x = S.letters[+D.ltcopy]; const tmp = document.createElement("div"); tmp.innerHTML = x.html; return toast(await copyRich(x.html, tmp.innerText) ? "نُسخ نص الكتاب بتنسيقه، الصقه في وثيقة" : "تعذّر النسخ"); }
   if (D.ltsubj !== undefined) { const ok = await cpCopy(S.letters[+D.ltsubj].subj); return toast(ok ? "نُسخ الموضوع" : "تعذّر النسخ"); }

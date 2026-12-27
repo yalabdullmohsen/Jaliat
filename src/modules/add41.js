@@ -22,14 +22,14 @@ function wqApprove0(id){ const w = S.wq.find(x => x.id === id); if (!w) return; 
     `<button class="btn btn-primary" type="button" data-apgo>اعتماد وتسجيل</button><button class="btn btn-ghost" data-close>إلغاء</button>`);
   $(".drawer-f [data-apgo]")?.insertAdjacentHTML("beforebegin", `<button class="btn btn-ok" type="button" data-apgowa>اعتماد وإبلاغ المنسق</button>`);
   const P2 = S.form?.plan; if (P2?.from) $(".drawer-b .rq-sec b")?.insertAdjacentHTML("afterend", `<span class="chip gold">الأوقات والمساجد من الكتاب الأصلي ${esc(P2.from)}</span>`); }
-async function wqApproveGo(){ const F = S.form; if (F?.kind !== "wqap" || F.busy) return; const w = S.wq.find(x => x.id === F.id); const comm = $("#ap-comm").value; if (!comm) return toast("اختر الجالية");
+async function wqApproveGo(){ const shut = drawerNow(); const F = S.form; if (F?.kind !== "wqap" || F.busy) return; const w = S.wq.find(x => x.id === F.id); const comm = $("#ap-comm").value; if (!comm) return toast("اختر الجالية");
   F.busy = true; document.querySelectorAll(".drawer-f .btn").forEach(b => { b.disabled = true; });   /* v692: ضغطتان سجّلتا الموافقة ونشاطها مرتين */
   let s = $("#ap-s").value || TODAY, e = $("#ap-e").value || addMonths(s, 6); if (e > addMonths(s, 6)) e = addMonths(s, 6);
   const pick = [...document.querySelectorAll("[data-api]")].filter(x => x.checked).map(x => F.plan.acts[+x.dataset.api]);
   try { if (!wqRegNo(w)) { const D = [...S.docs, { no:w.no, date:wqApDate(w) || s, subj:w.subj || "موافقة", comm, start:s, end:e, notes:"من نظام وثيقة، " + (wqFrom(w) || "") }]; await T.ref("docs", D); S.docs = D; }   /* فورًا: موافقة ثانية قبل وصول التحديث الحي كانت تُسقط الأولى */
     const fx = F.c ? await wcFixApply(F.c) : 0; let n = Math.max(0, ...[...S.acts.values()].map(a => a.n || 0));
     for (const a of pick) { if ([...S.acts.values()].some(x => x.doc === w.no && x.mosque === a.mosque && x.lect === a.lect && x.time === a.time && String(x.days) === String(a.days))) continue; n++; const { mosRaw, ...x } = a; await T.put("acts", null, { ...x, comm, doc:w.no, start:"", end:"", status:"مجدول", n, notes:[x.notes, mosRaw && !x.mosque ? "المسجد كما ورد: " + mosRaw : ""].filter(Boolean).join(" · ") }); }
-    closeDrawer(); toast(`سُجّلت الموافقة ${w.no}${pick.length ? ` و${arCount(pick.length, "نشاط")}` : ""}${fx ? ` وحُدّث ${arCount(fx, "درس")}` : ""} ✓`); setTimeout(() => wqForm(w.id), 400); } catch (er) { F.busy = false; document.querySelectorAll(".drawer-f .btn").forEach(b => { b.disabled = false; }); writeFail(er); } }
+    shut(); toast(`سُجّلت الموافقة ${w.no}${pick.length ? ` و${arCount(pick.length, "نشاط")}` : ""}${fx ? ` وحُدّث ${arCount(fx, "درس")}` : ""} ✓`); setTimeout(() => { if ($("#drawer").hidden) wqForm(w.id); }, 400); } catch (er) { F.busy = false; document.querySelectorAll(".drawer-f .btn").forEach(b => { b.disabled = false; }); writeFail(er); } }
 
 /* ---------- (3) renewals: the coordinator answers from the portal, the letter is prepared in one tap ---------- */
 

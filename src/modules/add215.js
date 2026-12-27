@@ -34,11 +34,11 @@ hookOn("vRewardHist", h => {
   if (!FG.list.length) return h;
   return `<div class="check warn" style="margin-bottom:10px"><b>فجوات في سجل المكافآت (${FG.list.length})</b><span>${FG.list.map(g => `${esc(g.ym)}: ${esc(g.status)}${g.note ? ` (${esc(g.note)})` : ""}`).join(" · ")}</span></div>` + h; }, "add215:vRewardHist");
 /* DATA-08: قيد التسوية للمدير على شهر معتمد مقفل (reward_adjust): سبب إلزامي، والقيم قبل/بعد محفوظة، ولا يُطمس السجل */
-document.addEventListener("click", async ev => { const t = ev.target.closest("[data-adjgo]"); if (!t) return; ev.preventDefault();
+document.addEventListener("click", async ev => { const shut = drawerNow(); const t = ev.target.closest("[data-adjgo]"); if (!t) return; ev.preventDefault();
   const reason = $("#adj-r").value.trim(); if (reason.length < 5) return toast("اكتب سبب التسوية");
   if (!(await uiConfirm("تُحفظ القيم السابقة والسبب واسمك.", { title:"تسجيل قيد تسوية على كشف معتمد؟", ok:"تسجيل القيد", tone:"warn" }))) return;
   const { data, error } = await sb.rpc("reward_adjust", { p_month:$("#adj-m").value, p_cid:t.dataset.adjgo, p_count:+$("#adj-n").value, p_amount:+$("#adj-a").value, p_reason:reason });
-  if (error) return writeFail(error); await rhLoad(); closeDrawer(); render(); toast(`سُجّل قيد التسوية: ${data.before.amount} ← ${data.after.amount} د.ك ✓`); });
+  if (error) return writeFail(error); await rhLoad(); shut(); render(); toast(`سُجّل قيد التسوية: ${data.before.amount} ← ${data.after.amount} د.ك ✓`); });
 /* قيد التسوية للشهر المقفل في ملف المستفيد (rhPerson) */
 function rhAdjustBox(cid){ if (!S.admin) return;
   const L = RH.rows.filter(r => r.cid === cid).sort((a, b) => b.month.localeCompare(a.month)); if (!L.length) return;

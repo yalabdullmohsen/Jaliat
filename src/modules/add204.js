@@ -213,10 +213,10 @@ function khDelPick(o){ const F = S.form; if (F?.kind !== "khdel") return; F.o = 
   const t = o === "all" ? `حذف مسجد «${esc(k.mosque || "")}» كاملًا؟` : `حذف الخطيب ${o === "pri" ? "الأساسي" : "الاحتياط"} «${esc(o === "pri" ? k.pri : k.bak)}»؟`;
   document.querySelectorAll("[data-kdo]").forEach(b => b.classList.toggle("on", b.dataset.kdo === o));
   const w = $("#kd-ok"); w.hidden = false; w.innerHTML = `<div class="check warn"><b>${t}</b><span>آيبانه يبقى في «سجل الآيبان».</span></div><button type="button" class="btn btn-danger" data-kdgo style="margin-top:8px">نعم، احذف</button>`; }
-async function khDelGo(){ const F = S.form; if (F?.kind !== "khdel" || !F.o) return; const k = S.khatibs.get(F.id); if (!k) return;
+async function khDelGo(){ const shut = drawerNow(); const F = S.form; if (F?.kind !== "khdel" || !F.o) return; const k = S.khatibs.get(F.id); if (!k) return;
   try { if (F.o === "all") await T.del("khatibs", F.id);
     else { const z = F.o === "pri" ? { pri:"", pph:"", pid:"" } : { bak:"", bph:"", bid:"" }; await T.put("khatibs", F.id, { ...k, ...z }); }
-    closeDrawer(); render(); toast("حُذف ✓"); } catch (e) { writeFail(e); } }
+    shut(); render(); toast("حُذف ✓"); } catch (e) { writeFail(e); } }
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-khdel],[data-kdo],[data-kdgo]"); if (!t) return; ev.preventDefault(); ev.stopPropagation(); const D = t.dataset;
   if (D.khdel) return canKhDel() ? khDelAsk(D.khdel) : toast("الحذف لمن لديه صلاحيته، اطلبها من مدير النظام");
   if (D.kdo) return khDelPick(D.kdo); if (D.kdgo !== undefined) return khDelGo(); }, true);

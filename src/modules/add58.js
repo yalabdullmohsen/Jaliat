@@ -18,13 +18,13 @@ function cmForm(){ const groups = [...new Set(S.comms.map(c => c.group).filter(B
     ${fld("cm-p", "هاتف المنسق", `<input class="f num" id="cm-p" inputmode="tel" dir="ltr">`)}
     <span class="hint">اسم الجالية يُكتب تلقائيًا «اللغة - المنسق»، ويُضاف المنسق إلى «المنسقون» معها.</span>`,
     `<button class="btn btn-primary" data-cmsave>حفظ الجالية</button><button class="btn btn-ghost" data-close>إلغاء</button>`); }
-async function cmSave(btn){ const g0 = $("#cm-g").value, grp = g0 === "__new" ? $("#cm-gn").value.trim() : g0, lang = $("#cm-l").value.trim(), co = $("#cm-c").value.trim(), ph = $("#cm-p").value.replace(/\D/g, "");
+async function cmSave(btn){ const shut = drawerNow(); const g0 = $("#cm-g").value, grp = g0 === "__new" ? $("#cm-gn").value.trim() : g0, lang = $("#cm-l").value.trim(), co = $("#cm-c").value.trim(), ph = $("#cm-p").value.replace(/\D/g, "");
   if (!grp || !lang || !co) return toast("اكتب المجموعة واللغة واسم المنسق"); if (ph && ph.length < 8) return toast("رقم الهاتف غير صحيح");
   const name = `${lang} - ${co}`; if (S.comms.some(c => c.name === name)) return toast("هذه الجالية موجودة");
   btn.disabled = true;
   const C = [...S.comms, { no:Math.max(0, ...S.comms.map(c => +c.no || 0)) + 1, lang, name, coord:co, group:grp }];
   const K = [...S.coords, { comm:name, lang, name:co, role:"منسق", phone:ph, status:"نشط" }];
-  try { await T.ref("comms", C); await T.ref("coords", K); S.comms = C; S.coords = K; closeDrawer(); toast("أُضيفت الجالية ومنسقها ✓"); render(); }
+  try { await T.ref("comms", C); await T.ref("coords", K); S.comms = C; S.coords = K; shut(); toast("أُضيفت الجالية ومنسقها ✓"); render(); }
   catch (e) { btn.disabled = false; writeFail(e); } }
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return;
   if (t.dataset.cmnew !== undefined) return cmForm(); if (t.dataset.cmsave !== undefined) return cmSave(t); });

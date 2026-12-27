@@ -95,13 +95,13 @@ function rmrForm(month){ const r = (RMR.rows || []).find(x => x.month === month)
   openDrawer(`مراجعة ${monLabel(r.month)}`, `${fld("rmr-st", "الحالة", `<select class="f" id="rmr-st">${Object.entries(RMR_ST).map(([k, v]) => `<option value="${k}"${k === r.status ? " selected" : ""}>${esc(v[0])}</option>`).join("")}</select>`)}
     ${fld("rmr-note", "ملاحظة المراجعة", `<textarea class="f" id="rmr-note" rows="4" maxlength="1000">${esc(r.note || "")}</textarea>`, "تُسجَّل الحالة والملاحظة واسم المراجِع والوقت فقط؛ لا يُنشأ كشف ولا اعتماد ولا مبلغ.")}`,
     `<button class="btn btn-ghost" data-close>إلغاء</button><button class="btn btn-primary" type="button" data-rmrsave="${esc(r.month)}">حفظ</button>`); }
-async function rmrSave(month, btn){
+async function rmrSave(month, btn){ const shut = drawerNow();
   const st = $("#rmr-st")?.value, note = $("#rmr-note")?.value || "", bad = rmrNoteErr(note);
   if (!RMR_ST[st]) return toast("اختر الحالة"); if (bad) { $("#rmr-note")?.focus(); return toast(bad); }
   if (btn) btn.disabled = true;
   const { error } = await sb.rpc("reward_month_review_set", { p_month:month, p_status:st, p_note:note.trim() });
   if (btn) btn.disabled = false; if (error) return writeFail(error);
-  RMR.rows = null; closeDrawer(); await rmrLoad(); render(); toast("حُفظت مراجعة الشهر");
+  RMR.rows = null; shut(); await rmrLoad(); render(); toast("حُفظت مراجعة الشهر");
 }
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-rmredit],[data-rmrsave]"); if (!t) return;
   if (t.dataset.rmredit) return rmrForm(t.dataset.rmredit);

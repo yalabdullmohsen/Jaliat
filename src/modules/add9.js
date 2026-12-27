@@ -262,7 +262,7 @@ function vRewards0(){
   const sheet = srSheet(); const sum = sheet.reduce((s, p) => s + p.sum, 0), cnt = sheet.reduce((s, p) => s + p.n, 0);
   const head = `<div class="toolbar sr-bar">
     ${srSeg()}
-    <button class="btn btn-ghost" data-srm="1">‹ السابق</button><h3 class="sr-month">${MONTHS[m]} ${y}</h3><button class="btn btn-ghost" data-srm="-1">التالي ›</button><button class="btn btn-ghost" data-srm="0">الشهر الحالي</button>
+    <span class="sr-mon"><button class="btn btn-ghost" data-srm="1">‹ السابق</button><h3 class="sr-month">${MONTHS[m]} ${y}</h3><button class="btn btn-ghost" data-srm="-1">التالي ›</button></span><button class="btn btn-ghost" data-srm="0">الشهر الحالي</button>
     ${SR.tab === "review" ? "" : `<span class="sr-rate">قيمة الخطبة: <b class="num">${SR.amtHidden ? "محجوبة" : kd(SR_KWD) + " د.ك"}</b></span>`}</div>`;
   const kpis = `<div class="kpis">${[["خطب الشهر", arCount(FR.length, "جمعة")], ["المسجّل", `${done} / ${total}`], ["خطب مستحقة", cnt], ["إجمالي المكافآت", SR.amtHidden ? "محجوب" : kd(sum) + " د.ك"]].map(([a, b], i) => `<div class="kpi"${i === 3 ? ' style="--k:var(--gold)"' : ""}><span>${a}</span><b class="num" style="font-size:26px">${b}</b></div>`).join("")}</div>`;
   const before = FR.at(-1) < SERM_SINCE;   /* قبل بدء العمل بالنظام: للاطلاع، ولا يُطلب من الموظف شيء */

@@ -173,7 +173,9 @@ function apprOf0(e, c){ if (!e.doc) return { k:"none", label:"بلا رقم كت
 function permitSince(){ const s = String(S.permitEpoch || "").slice(0, 10); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : addDays(TODAY, -45); }
 function permitFresh(d){ return (d || "") >= permitSince(); }
 function permitDue(e, c){ const a = apprOf(e, c); return a.k === "ok" && permitFresh(a.date); }
-function permitNeeds(){ const since = permitSince(), has = new Set(S.permits.filter(p => !p.revoked).map(p => p.act_id).filter(Boolean)), gr = new Set((S.grants || []).filter(g => !g.permit_id).map(g => g.preset?.act_id).filter(Boolean)), c = apprCtx();
+/* تُطلب مرات في الرسم الواحد (العداد والتبويب والأولويات): تُحسب مرة لكل رسم */
+let PNEED = null; function permitNeeds(){ const k = PNEED?.k; if (!k || k[0] !== S.permits || k[1] !== S.E || k[2] !== S.pdone?.size || k[3] !== S.grants) { const m = PNEED = { k:[S.permits, S.E, S.pdone?.size, S.grants], L:permitNeedsNow() }; queueMicrotask(() => { if (PNEED === m) PNEED = null; }); } return PNEED.L.slice(); }
+function permitNeedsNow(){ const since = permitSince(), has = new Set(S.permits.filter(p => !p.revoked).map(p => p.act_id).filter(Boolean)), gr = new Set((S.grants || []).filter(g => !g.permit_id).map(g => g.preset?.act_id).filter(Boolean)), c = apprCtx();
   const L = S.E.filter(e => e.doc && !["ملغى", "مكتمل"].includes(e.status) && !has.has(e.id) && !S.pdone?.has(e.id)).map(e => ({ e, delegated:gr.has(e.id), ap:apprOf(e, c) }))
     .filter(x => x.ap.k === "ok" && (x.ap.date || "") >= since && (!x.ap.end || x.ap.end >= TODAY)).sort((a, b) => (b.ap.date || "").localeCompare(a.ap.date || ""));
   const seen = new Set();
@@ -242,9 +244,9 @@ function pDoneForm(id){ const e = S.E.find(x => x.id === id); if (!e) return;
     <button type="button" class="btn btn-done tk-open" data-pdset="issued" data-pid="${esc(id)}"><svg class="ei" aria-hidden="true"><use href="#i-doc"/></svg>تم إصدار التصريح</button>
     <button type="button" class="btn btn-primary tk-open" style="margin-top:10px" data-pdset="sent" data-pid="${esc(id)}"><svg class="ei" aria-hidden="true"><use href="#i-send"/></svg>تم إرسال التصريح</button>`,
     `<button class="btn btn-ghost" data-close>إغلاق</button>`); }
-async function pDoneSet(id, st){ const v = { st, at:new Date().toISOString(), by:S.me?.name || S.me?.username || "" };
+async function pDoneSet(id, st){ const shut = drawerNow(); const v = { st, at:new Date().toISOString(), by:S.me?.name || S.me?.username || "" };
   const { error } = await setSave("pdone:" + id, v); if (error) return writeFail(error);
-  (S.pdone = S.pdone || new Map()).set(id, v); closeDrawer(); render(); toast(st === "sent" ? "تم تأكيد إرسال التصريح، واختفت من القائمة" : "تم تأكيد إصدار التصريح، واختفت من القائمة"); }
+  (S.pdone = S.pdone || new Map()).set(id, v); shut(); render(); toast(st === "sent" ? "تم تأكيد إرسال التصريح، واختفت من القائمة" : "تم تأكيد إصدار التصريح، واختفت من القائمة"); }
 async function pDoneUndo(id){ const { error } = await setDel("pdone:" + id); if (error) return writeFail(error); S.pdone?.delete(id); render(); toast("رجعت للقائمة"); }
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-pdone],[data-pdset],[data-pundo]"); if (!t) return;
   if (t.dataset.pdone) return pDoneForm(t.dataset.pdone);

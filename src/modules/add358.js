@@ -25,12 +25,12 @@ function pmAttachForm(id){ const e = S.byId?.get(id); if (!e) return; const from
     + fld("pa-n", "رقم التصريح (اختياري)", `<input class="f num" id="pa-n" dir="ltr" autocomplete="off">`)
     + `<div class="g2">` + fld("pa-s", "ساري من", `<input class="f" type="date" id="pa-s" value="${esc(from)}">`) + fld("pa-e", "حتى", `<input class="f" type="date" id="pa-e" value="${esc(to)}">`, "لا يتجاوز 6 أشهر") + `</div>`,
     `<button class="btn btn-primary" data-pmatgo>إرفاق وإظهاره للمنسق</button><button class="btn btn-ghost" data-close>إلغاء</button>`); }
-async function pmAttachSave(t){ const f = $("#pa-f")?.files?.[0], s = $("#pa-s")?.value, u = $("#pa-e")?.value, id = S.form?.id, ext = PMAT_T[f?.type]; if (!f) return toast("اختر ملف التصريح"); if (!ext) return toast("المسموح PDF أو صورة"); if (f.size > 10485760) return toast("حجم الملف أكبر من 10 ميغابايت");
+async function pmAttachSave(t){ const shut = drawerNow(); const f = $("#pa-f")?.files?.[0], s = $("#pa-s")?.value, u = $("#pa-e")?.value, id = S.form?.id, ext = PMAT_T[f?.type]; if (!f) return toast("اختر ملف التصريح"); if (!ext) return toast("المسموح PDF أو صورة"); if (f.size > 10485760) return toast("حجم الملف أكبر من 10 ميغابايت");
   if (!s || !u || u < s) return toast("اكتب تاريخ البداية والنهاية"); if (u > addMonths(s, 6)) return toast("مدة التصريح لا تتجاوز 6 أشهر"); t.disabled = true; const bad = (e, x) => { t.disabled = false; toast(/[؀-ۿ]/.test(e?.message || "") ? e.message : x); };
   const path = `permits/${String(id).replace(/[^A-Za-z0-9_-]/g, "")}/${crypto.randomUUID()}.${ext}`, B = sb.storage.from("requests"), up = await B.upload(path, f, { contentType:f.type }); if (up.error) return bad(up.error, "تعذّر رفع الملف، حاول مرة أخرى");
   const secs = Math.max(3600, Math.round((new Date(u + "T23:59:59+03:00") - Date.now()) / 1000)), sg = await B.createSignedUrl(path, secs); if (sg.error || !sg.data?.signedUrl) return bad(sg.error, "تعذّر تجهيز رابط الملف، حاول مرة أخرى");
   const { data, error } = await sb.rpc("permit_attach", { p_act:id, p_path:path, p_no:$("#pa-n")?.value.trim() || "", p_from:s, p_until:u, p_url:sg.data.signedUrl }); if (error) return bad(error, "تعذّر حفظ التصريح، حاول مرة أخرى");
-  S.permits = [data, ...S.permits.filter(x => x.id !== data.id)]; closeDrawer(); render(); toast("✓ أُرفق التصريح ويظهر الآن عند المنسق"); }
+  S.permits = [data, ...S.permits.filter(x => x.id !== data.id)]; shut(); render(); toast("✓ أُرفق التصريح ويظهر الآن عند المنسق"); }
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-pmat],[data-pmatgo],[data-pmfile]"); if (!t || t.disabled) return; const D = t.dataset; if (D.pmat) return pmAttachForm(D.pmat); if (D.pmatgo !== undefined) return void pmAttachSave(t);
   void openPermitAttachment(t, D.pmfile);
 });

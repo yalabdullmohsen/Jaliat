@@ -90,14 +90,14 @@ function nSettings(){
 }
 /* التفضيلات لم تُقرأ بعد: لا يُعرض نموذج فارغ ولا يُحفظ فوق المحفوظ */
 const prefsReady = async () => { if (S.prefsErr) await loadPrefs(); if (S.prefsErr) toast("تعذّر قراءة تفضيلاتك، حاول مرة أخرى"); return !S.prefsErr; };
-async function nSave(){ if (S.prefsErr) return toast("تعذّر قراءة تفضيلاتك، أغلق النافذة وافتحها من جديد");
+async function nSave(){ const shut = drawerNow(); if (S.prefsErr) return toast("تعذّر قراءة تفضيلاتك، أغلق النافذة وافتحها من جديد");
   const v = document.querySelector('input[name="npm"]:checked')?.value;
   if (v && v !== (S.prefs.push_mode || "all")) { const { error } = await sb.from("notif_prefs").upsert({ user_id:S.me.id, off:S.prefs.off || [], push_mode:v }, { onConflict:"user_id" });
     if (error) return /push_mode/.test(error.message || "") ? toast("إعداد الإشعار الفوري يعمل بعد تحديث قاعدة البيانات") : writeFail(error);
     S.prefs.push_mode = v; }
   const off =[...document.querySelectorAll("[data-nk]")].filter(x => !x.checked).map(x => x.dataset.nk);
   const { error } = await sb.from("notif_prefs").upsert({ user_id:S.me.id, off }, { onConflict:"user_id" }); if (error) return writeFail(error);
-  S.prefs.off = off; closeDrawer(); toast("حُفظت إعدادات الإشعارات");
+  S.prefs.off = off; shut(); toast("حُفظت إعدادات الإشعارات");
 }
 
 /* =============== request receipt confirmation =============== */
@@ -215,7 +215,7 @@ hookOn("palAll", A0 => { const A = A0; if (tkMgr()) A.unshift({ g:"إجراءا�
 /* =============== wiring =============== */
 hookOn("boot9", () => { Promise.all([loadNtf(), loadPrefs(), loadTasks(), pushSync(false)]).then(() => { liveNtf(); liveTasks(); bellRefresh(); navBadge(); if ($("#drawer").hidden && S.view === "tasks") render(); const h = location.hash.slice(1); if (h.includes(":")) setTimeout(() => openLink(h), 300); });
 }, "add14:_boot9n");
-document.addEventListener("click", async ev => {
+document.addEventListener("click", async ev => { const shut = drawerNow();
   const t = ev.target.closest("button,[data-task],[data-tkp]"); if (!t) return; const D = t.dataset;
   if (D.nlink !== undefined) { ntfRead([+D.nid]); bellClose(); return openLink(D.nlink); }
   if (D.nall !== undefined) { ntfRead(S.ntf.filter(x => !x.read_at).map(x => x.id)); bellClose(); return bellOpen(); }
@@ -231,11 +231,11 @@ document.addEventListener("click", async ev => {
   if (D.tksave !== undefined) return taskSave(false);
   if (D.tkdone !== undefined) return taskSave(true);
   if (D.tkstep) return taskSave(D.tkstep);
-  if (D.tklink) { closeDrawer(); return openLink(D.tklink); }
+  if (D.tklink) { shut(); return openLink(D.tklink); }
   if (D.tkcf !== undefined) return cfBulk();
   if (D.cfgo !== undefined) return cfCreate();
   if (D.tkfrom) { const [kind, id] = D.tkfrom.split("|"); return taskFrom(kind, id); }
-  if (D.tkdel !== undefined) { if (D.sure !== "1") { D.sure = "1"; t.textContent = "اضغط مرة أخرى للتأكيد"; return; } const { error } = await dbHit(sb.from("tasks").delete().eq("id", S.form.id)); if (error) return writeFail(error); S.tasks = S.tasks.filter(x => x.id !== S.form.id); closeDrawer(); render(); return toast("حُذفت المهمة"); }
+  if (D.tkdel !== undefined) { if (D.sure !== "1") { D.sure = "1"; t.textContent = "اضغط مرة أخرى للتأكيد"; return; } const id = S.form?.id; if (!id) return; const { error } = await dbHit(sb.from("tasks").delete().eq("id", id)); if (error) return writeFail(error); S.tasks = S.tasks.filter(x => x.id !== id); shut(); render(); return toast("حُذفت المهمة"); }
   if (D.tkxl !== undefined) return tkXlsx();
 });
 document.addEventListener("change", ev => { if (ev.target.id === "tk-m") { S.f.tkm = ev.target.value; render(); } });
@@ -271,12 +271,12 @@ function cfBulk(){
     `<button class="btn btn-primary" data-cfgo>إسناد المحدد</button><button class="btn btn-ghost" data-close>إلغاء</button>`);
   S.cfP = P;
 }
-async function cfCreate(){
+async function cfCreate(){ const shut = drawerNow();
   const sel2 = [...document.querySelectorAll("[data-cfi]")].filter(x => x.checked).map(x => S.cfP[+x.dataset.cfi]); if (!sel2.length) return toast("حدّد تعارضًا واحدًا على الأقل");
   const who = $("#cf-who").value, due = $("#cf-due").value || null;
   const rows = sel2.map(x => ({ title:`حل تعارض النشاط #${x.a.n} مع #${x.b.n}`, details:`${x.k === "lect" ? "نفس المحاضر" : "نفس المسجد"} في نفس الوقت.\n#${x.a.n}: ${x.a.comm}، ${x.a.mosName}، ${daysText(x.a)} ${x.a.time || ""}، ${x.a.lect || ""}\n#${x.b.n}: ${x.b.comm}، ${x.b.mosName}، ${daysText(x.b)} ${x.b.time || ""}، ${x.b.lect || ""}\nالمطلوب: التنسيق وتعديل أحدهما.`, assignee:who, due, prio:"عالية", link:`#act:${x.a.id}` }));
   const { data, error } = await sb.from("tasks").insert(rows).select(); if (error) return writeFail(error);
-  S.tasks = [...(data || []), ...S.tasks]; closeDrawer(); render(); toast(`أُسندت ${arCount(rows.length, "مهمة")} إلى ${pname(who)} ووصله إشعار`);
+  S.tasks = [...(data || []), ...S.tasks]; shut(); render(); toast(`أُسندت ${arCount(rows.length, "مهمة")} إلى ${pname(who)} ووصله إشعار`);
 }
 /* buttons on activity / approval / request forms */
 hookOn("actForm", (_r, id, preset) => { const e = id && S.byId.get(id); if (!tkMgr() || S.form?.kind !== "act") return;

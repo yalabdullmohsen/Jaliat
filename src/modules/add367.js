@@ -32,7 +32,7 @@ async function circSend(b){ const v = i => ($("#" + i)?.value || "").trim(), t =
 function circNo(id){ if (!circApprover()) return; const d = CIRC.D.find(x => x.id === id); if (!d) return; S.form = { kind:"circ", draft:id };
   openDrawer("رفض التعميم", `<div class="check warn"><b>${esc(d.title)}</b><span>${esc("كتبه " + whoName(d.by))}</span></div>` + fld("cr-r", "سبب الرفض", `<textarea class="f" id="cr-r" rows="4" maxlength="600"></textarea>`, "يصل السبب لكاتب التعميم فيعدّله ويعيد إرساله"),
     `<button type="button" class="btn btn-primary" data-crnos>إرسال السبب</button><button type="button" class="btn btn-ghost" data-close>إلغاء</button>`); }
-async function circAct(b, fn, arg, msg){ b.disabled = true; const { error } = await sb.rpc(fn, arg); if (error) { b.disabled = false; return writeFail(error); } closeDrawer(); await circLoad(); S.view === "circ" ? render() : go("circ"); toast(msg); }
+async function circAct(b, fn, arg, msg){ const shut = drawerNow(); b.disabled = true; const { error } = await sb.rpc(fn, arg); if (error) { b.disabled = false; return writeFail(error); } shut(); await circLoad(); S.view === "circ" ? render() : go("circ"); toast(msg); }
 /* عرض التعاميم صار في render الخاص بـadd355 (دُمج الغلاف هناك) */
 /* الرئيسية: آخر تعميم خلال أسبوعين */
 function circTop(){ if (!CIRC.loaded) { circLoad().then(() => CIRC.L.length && S.view === "home" && render()); return ""; }

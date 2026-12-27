@@ -97,7 +97,7 @@ function mineForm(id){
     `<button class="btn btn-primary" data-msave>حفظ وإغلاق</button><button class="btn btn-ghost" data-close>إغلاق</button>${id ? `<span style="margin-inline-start:auto"><button class="btn btn-danger" id="m-del">حذف</button></span>` : ""}`);
   if (!id) $("#m-title").focus();
 }
-async function mineSave(close){
+async function mineSave(close){ const shut = drawerNow();
   const F = S.form; if (!F || F.kind !== "mine") return;
   const row = { title:$("#m-title").value.trim(), body:$("#m-body").value, color:F.color, pinned:F.pinned, updated_at:new Date().toISOString() };
   if (!F.id && !row.title && !row.body.trim()) { if (close) closeDrawer(); return; }
@@ -109,13 +109,13 @@ async function mineSave(close){
   const d = res.data || { ...row, id:F.id }; if (!F.id) F.id = d.id;
   S.mine = [d, ...S.mine.filter(x => x.id !== d.id)];
   if (st) st.textContent = "حُفظ تلقائيًا " + fmtTime(d.updated_at || row.updated_at).split(" ").slice(1).join(" ");
-  if (close) { closeDrawer(); toast("حُفظت الملاحظة الخاصة"); if (S.view === "mine") render(); }
+  if (close) { shut(); toast("حُفظت الملاحظة الخاصة"); if (S.view === "mine") render(); }
 }
-async function mineDelete(btn){
+async function mineDelete(btn){ const shut = drawerNow();
   if (btn.dataset.sure !== "1") { btn.dataset.sure = "1"; btn.textContent = "تأكيد الحذف"; return; }
   const id = S.form?.id; if (!id) return closeDrawer();
   const { error } = await dbHit(sb.from("my_notes").delete().eq("id", id)); if (error) return writeFail(error);
-  S.mine = S.mine.filter(x => x.id !== id); closeDrawer(); toast("حُذفت الملاحظة"); if (S.view === "mine") render();
+  S.mine = S.mine.filter(x => x.id !== id); shut(); toast("حُذفت الملاحظة"); if (S.view === "mine") render();
 }
 
 /* ---------- home panel: latest comments ---------- */

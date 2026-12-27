@@ -31,11 +31,11 @@ function ktForm(id){ const k = S.khatibs.get(id); if (!k) return; if (!kdbOk() |
     ${fld("kt-n", "ملاحظة", `<textarea class="f" id="kt-n" rows="2" placeholder="سبب الفترة، مثل: إجازة الخطيب الأساسي"></textarea>`)}
     <span class="hint">داخل الفترة يظهر خطيبًا للمسجد في جدول الجمعة، ويظهر كمقترح في المكافآت حتى يُؤكّد الموظف الإلقاء. بعد نهايتها يرجع الأساسي تلقائيًا.</span>`,
     `<button class="btn btn-primary" data-ktsave>حفظ الفترة</button><button class="btn btn-ghost" data-close>إغلاق</button>`); }
-async function ktSave(){ const F = S.form; if (F?.kind !== "ktemp") return; const p = F.pick, f = $("#kt-f").value, t = $("#kt-t").value;
+async function ktSave(){ const shut = drawerNow(); const F = S.form; if (F?.kind !== "ktemp") return; const p = F.pick, f = $("#kt-f").value, t = $("#kt-t").value;
   if (!p) return toast("اختر الخطيب المؤقت من نتائج البحث"); if (!f || !t) return toast("حدّد بداية الفترة ونهايتها"); if (t < f) return toast("نهاية الفترة قبل بدايتها");
   const clash = ktFor(F.id).find(x => x.d_from <= t && x.d_to >= f); if (clash) return toast(`تتداخل مع فترة ${clash.name} (${fmt(clash.d_from)} إلى ${fmt(clash.d_to)})`);
   const { data, error } = await sb.from("khatib_temp").insert({ kh_id:F.id, name:p.name, cid:p.cid || null, phone:p.phone || "", d_from:f, d_to:t, note:$("#kt-n").value.trim() }).select().single(); if (error) return writeFail(error);
-  KT.list.push(data); kdbBind(p, F.id); closeDrawer(); render(); toast("حُفظت الفترة وتظهر كمقترح في المكافآت دون تسجيل تلقائي"); }
+  KT.list.push(data); kdbBind(p, F.id); shut(); render(); toast("حُفظت الفترة وتظهر كمقترح في المكافآت دون تسجيل تلقائي"); }
 async function ktEnd(tid){ const t = KT.list.find(x => x.id === tid); if (!t) return; const y = addDays(TODAY, -1);
   const q = t.d_from > TODAY || y < t.d_from ? sb.from("khatib_temp").delete().eq("id", tid) : sb.from("khatib_temp").update({ d_to:y }).eq("id", tid);
   const { error } = await dbHit(q); if (error) return writeFail(error); if (t.d_from > TODAY || y < t.d_from) KT.list = KT.list.filter(x => x.id !== tid); else t.d_to = y; ktForm(S.form.id); render(); toast("انتهت الفترة، ويرجع الأساسي من اليوم"); }

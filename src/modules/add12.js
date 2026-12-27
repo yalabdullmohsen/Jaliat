@@ -146,7 +146,7 @@ hookOn("palAll", A0 => { const A = A0; if (S.canWrite) A.unshift({ g:"إجراء
   return A; }, "add12:_palAll12");
 hookOn("boot9", () => { loadBks().then(() => { liveBks(); bellRefresh(); if (S.view === "halls" && $("#drawer").hidden) render(); }); }, "add12:_boot9h");
 
-document.addEventListener("click", async ev => {
+document.addEventListener("click", async ev => { const shut = drawerNow();
   const t = ev.target.closest("button"); if (!t) return; const D = t.dataset;
   if (D.bknew !== undefined) { if (!S.canWrite) return toast("صلاحيتك عرض فقط"); return bkForm(null, { hall:D.bknew || undefined, day:D.bkday }); }
   if (D.bk) return bkForm(D.bk);
@@ -159,8 +159,8 @@ document.addEventListener("click", async ev => {
   if (D.bkdup !== undefined) { const b = S.bks.find(x => x.id === S.form?.id); if (b) bkForm(null, { hall:b.hall, day:addDays(b.day, 7), t_from:b.t_from, t_to:b.t_to, data:b.data }); return; }
   if (D.bkdel !== undefined) { if (D.sure !== "1") { D.sure = "1"; t.textContent = "اضغط مرة أخرى للتأكيد"; return; } const id = S.form?.id, b = S.bks.find(x => x.id === id), left = bkOrphan(id);
     /* حجز جاء من طلب منسق: يُلغى ولا يُحذف، فيصل المنسق الاعتذار ويبقى الطلب مطابقًا للقاعة */
-    if (b?.data?.src === "portal" && b.data.req && b.status !== "ملغى") { const { data, error } = await dbHit(sb.from("bookings").update({ status:"ملغى", updated_at:new Date().toISOString() }).eq("id", id)); if (error) return writeFail(error); Object.assign(b, data[0]); await bkReqSync(b); closeDrawer(); render(); return toast("أُلغي الحجز وأُبلغ المنسق" + left); }
-    const { error } = await dbHit(sb.from("bookings").delete().eq("id", id)); if (error) return writeFail(error); S.bks = S.bks.filter(x => x.id !== id); closeDrawer(); render(); return toast("حُذف الحجز" + left); }
+    if (b?.data?.src === "portal" && b.data.req && b.status !== "ملغى") { const { data, error } = await dbHit(sb.from("bookings").update({ status:"ملغى", updated_at:new Date().toISOString() }).eq("id", id)); if (error) return writeFail(error); Object.assign(b, data[0]); await bkReqSync(b); shut(); render(); return toast("أُلغي الحجز وأُبلغ المنسق" + left); }
+    const { error } = await dbHit(sb.from("bookings").delete().eq("id", id)); if (error) return writeFail(error); S.bks = S.bks.filter(x => x.id !== id); shut(); render(); return toast("حُذف الحجز" + left); }
 });
 document.addEventListener("input", ev => { if (/^bk-(hall|day|from|to|st)$/.test(ev.target.id)) bkAvail(); });
 document.addEventListener("change", ev => { if (/^bk-(hall|day|from|to|st)$/.test(ev.target.id)) bkAvail(); if (ev.target.id === "bk-coord") { const c = S.coords.find(x => x.name === ev.target.value); if (c) { if (c.phone && !$("#bk-phone").value) $("#bk-phone").value = c.phone; if (c.comm && !$("#bk-comm").value) $("#bk-comm").value = c.comm; } } });

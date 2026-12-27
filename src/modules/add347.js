@@ -10,7 +10,7 @@ function my347Box(){ const me = S.me || {}, fixed = !!(S.auth?.owner || S.auth?.
 function passForm(){ passForm0();
   const t = $("#drawer .drawer-h h3"); if (t) t.textContent = "حسابي";
   const b = $("#drawer .drawer-b"); if (b && !b.querySelector(".my347")) b.insertAdjacentHTML("afterbegin", my347Box()); }
-async function my347Save(btn){
+async function my347Save(btn){ const shut = drawerNow();
   const name = $("#my-name")?.value.trim(), user = $("#my-user")?.value.trim().toLowerCase(), me = S.me || {};
   const body = { action:"rename_self" }; if (name && name !== me.name) body.name = name; if (user && user !== me.username) body.username = user;
   if (!body.name && !body.username) return toast("لا يوجد تغيير");
@@ -20,7 +20,7 @@ async function my347Save(btn){
   if (m) return toast(m);
   if (data?.name) me.name = data.name; if (data?.username) me.username = data.username;
   const p = (S.profiles || []).find(x => x.id === me.id); if (p) Object.assign(p, { name:me.name, username:me.username });
-  toast(data?.username ? `حُفظ ✓ ادخل في المرة القادمة باسم المستخدم «${data.username}»` : "حُفظ الاسم ✓"); closeDrawer(); render();
+  toast(data?.username ? `حُفظ ✓ ادخل في المرة القادمة باسم المستخدم «${data.username}»` : "حُفظ الاسم ✓"); shut(); render();
 }
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-mysave]"); if (b) { ev.preventDefault(); my347Save(b); } });
 hookOn("palAll", A0 => { const A = A0; A.unshift({ g:"إجراءات", t:"حسابي: الاسم واسم المستخدم", s:"تغيير الاسم الظاهر واسم الدخول", ic:"i-users", run:passForm, txt:"حسابي تغيير اسم المستخدم الاسم يوزر username اعدادات" }); return A; }, "add347:pal");

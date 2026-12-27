@@ -870,7 +870,8 @@ function vNotes0(){
 }
 
 /* ---------------- drawer & forms ---------------- */
-function openDrawer(title, body, foot){
+let DRWN = 0;   /* رقم النافذة المفتوحة: يتغير مع كل فتح */
+function openDrawer(title, body, foot){ DRWN++;
   const d = $("#drawer"); if (!d.classList.contains("rd5-w")) d.classList.remove("rd5-on");
   d.innerHTML = `<div class="drawer-h"><h3>${esc(title)}</h3><button class="x" data-close aria-label="إغلاق">×</button></div><div class="drawer-b">${body}</div><div class="drawer-f">${foot || ""}</div>`;
   bellClose(); d.hidden = false; $("#scrim").hidden = false; S.snap = new Map(SRV); S.snapL = Object.fromEntries(Object.values(SRV_L).map(l => [l, [...(S[l] || [])]]));
@@ -881,6 +882,7 @@ function closeDrawer(){ const F = S.form; if (F?.kind === "mine" && F.dirty) { F
   $("#drawer").hidden = true; $("#scrim").hidden = true; $("#drawer").innerHTML = ""; S.form = null; S.snap = S.snapL = null;
   if (S.cmDirty) { S.cmDirty = false; setTimeout(render, 0); } }
 /* بعد انتهاء الحفظ: تُغلق نافذة النموذج الذي حُفظ وحده. إن فتح الموظف نموذجًا آخر أثناء الانتظار يبقى كما هو */
+const drawerNow = () => { const n = DRWN; return () => DRWN === n && !$("#drawer").hidden && (closeDrawer(), true); };   /* تُؤخذ قبل الانتظار، وتغلق تلك النافذة وحدها */
 const closeForm = F => { if ((S.form || null) !== (F || null)) return false; closeDrawer(); return true; };
 /* حفظ واحد للنموذج: الزر يقول إنه يحفظ، والضغطة الثانية لا تكرر، والرد الذي تأخر نصف دقيقة يُقال للموظف */
 async function saveOnce(F, fn){ if (!F || F.saving) return; F.saving = true;
@@ -1038,14 +1040,14 @@ function listForm0(kind, key){
     + (kind === "mos" && i >= 0 ? `<div class="hint">الأنشطة في هذا المسجد: ${S.E.filter(e => e.mosque === it.id).length}</div>` : ""), footSave(i >= 0 && kind !== "mos"));
   S.canWrite = keep;
 }
-async function saveList0(){
+async function saveList0(){ const shut = drawerNow();
   const {conf, key} = S.form; const L = [...S[conf.ref]], i = key == null ? -1 : L.findIndex(x => refKey(conf.ref, x) === key);   /* القائمة قد يتغيّر ترتيبها والنافذة مفتوحة */
   if (key != null && i < 0) return toast("حذفه زميلك قبل حفظك");
   const it = i >= 0 ? {...L[i]} : {}; for (const [k] of conf.fields) it[k] = ($("#l-" + k).value || "").trim();
   if (conf.ref === "mosques" && i < 0) it.id = "m" + String(Math.max(0, ...L.map(m => +m.id.slice(1) || 0)) + 1).padStart(3,"0");
   if (!it[conf.fields[0][0]]) { toast("اكتب " + conf.fields[0][1]); return; }
   if (i >= 0) L[i] = it; else L.push(it);
-  try { await T.ref(conf.ref, L); closeDrawer(); toast("حُفظ"); } catch (e) { writeFail(e); }
+  try { await T.ref(conf.ref, L); shut(); toast("حُفظ"); } catch (e) { writeFail(e); }
 }
 function noteForm(id){ return hookPipe("noteForm", noteForm0, ...arguments); }
 function noteForm0(id){
@@ -1078,7 +1080,7 @@ async function saveNote(){
     if (button && S.form === F) { button.disabled = false; button.textContent = "حفظ"; }
   }
 }
-async function doDelete0(){
+async function doDelete0(){ const shut = drawerNow();
   const F = S.form; if (!F) return;
   try {
     if (F.kind === "act") await T.del("acts", F.id);
@@ -1086,7 +1088,7 @@ async function doDelete0(){
     else if (F.kind === "note") await T.del("notes", F.id);
     else if (F.kind === "user") { await callUsers({ action:"delete", id:F.id }); }
     else if (F.kind === "list") await T.ref(F.conf.ref, S[F.conf.ref].filter((x, i, L) => i !== (refKey(F.conf.ref, L[F.i] || {}) === F.key ? F.i : L.findIndex(y => refKey(F.conf.ref, y) === F.key))));
-    closeDrawer(); toast("حُذف");
+    shut(); toast("حُذف");
   } catch (e) { if (S.form?.kind === "user") toast(e.message); else writeFail(e); }
 }
 
@@ -1214,7 +1216,7 @@ function userForm(id){
     `<button class="btn btn-primary" data-save>حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>${id && id !== S.me.id ? `<span style="margin-inline-start:auto" id="delwrap"><button class="btn btn-danger" data-del>حذف الحساب</button></span>` : ""}`);
   S.form.role = u.role; S.form.active = u.active;
 }
-async function saveUser(){
+async function saveUser(){ const shut = drawerNow();
   const F = S.form; const name = $("#u-name").value.trim(), pass = $("#u-pass").value, title = $("#u-title").value.trim();
   if (pass && pwWeak(pass)) return toast(`كلمة المرور ${PW_HINT}`);
   if (!F.id && !pass) return toast(`اكتب كلمة المرور (${PW_HINT})`);
@@ -1222,7 +1224,7 @@ async function saveUser(){
   try {
     if (F.id) await callUsers({ action:"update", id:F.id, name, title, username:$("#u-user").value.trim().toLowerCase(), role:F.role, active:F.active, password: pass || undefined });
     else await callUsers({ action:"create", username:$("#u-user").value.trim().toLowerCase(), name, title, password:pass, role:F.role });
-    closeDrawer(); toast(F.id ? "حُفظ المستخدم" : "أُنشئ الحساب");
+    shut(); toast(F.id ? "حُفظ المستخدم" : "أُنشئ الحساب");
   } catch (e) { toast(e.message); btn.disabled = false; }
 }
 document.addEventListener("click", ev => {
