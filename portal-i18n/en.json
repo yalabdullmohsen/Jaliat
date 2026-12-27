@@ -628,7 +628,6 @@
 "مؤجل": "Postponed",
 "مواقع تقريبية حسب المنطقة: {0} مسجد": "Approximate locations by area: {0} mosques",
 "هذا الأسبوع": "This week",
-"لم يُسمح باستخدام الميكروفون. فعّله من إعدادات المتصفح.": "Microphone access was not allowed. Enable it in your browser settings.",
 "رُفض التسجيل": "Recording rejected",
 "انتهت الجلسة": "Session expired",
 "المسموح صور أو ملفات PDF أو تسجيلات صوتية أو مقاطع فيديو": "Only images, PDF files, audio recordings or videos are allowed",
@@ -1054,5 +1053,17 @@
 "+ إضافة محاضر آخر": "+ Add another lecturer",
 "المحاضر {0}": "Lecturer {0}",
 "إن كان أحد المحاضرين غير معتمد فاختر «غير معتمد» وأرفق سيرته الذاتية.": "If any lecturer is not approved, choose “Not approved” and attach their CV.",
-"أسماء المحاضرين طويلة، اختصرها.": "The lecturers’ names are too long; please shorten them."
+"أسماء المحاضرين طويلة، اختصرها.": "The lecturers’ names are too long; please shorten them.",
+"افتح إعدادات الجوال، ثم التطبيقات، ثم Safari، ثم الميكروفون، واختر «السماح»": "Open phone Settings, then Apps, then Safari, then Microphone, and choose “Allow”",
+"اضغط العلامة التي بجانب عنوان الموقع أعلى الشاشة، ثم «الأذونات»، ثم «الميكروفون»، واختر «السماح»": "Tap the icon next to the site address at the top, then “Permissions”, then “Microphone”, and choose “Allow”",
+"إن لم يظهر لك ذلك: افتح إعدادات الجوال، ثم التطبيقات، ثم Chrome، ثم الأذونات، ثم الميكروفون، واختر «السماح»": "If you don't see it: open phone Settings, then Apps, then Chrome, then Permissions, then Microphone, and choose “Allow”",
+"الجوال يمنع الميكروفون عن هذا الموقع": "Your phone is blocking the microphone for this site",
+"ارجع إلى هنا واضغط «حاول مرة ثانية»": "Come back here and tap “Try again”",
+"الميكروفون مشغول": "The microphone is in use",
+"أنهِ المكالمة أو أغلق التطبيق الذي يستخدم الميكروفون، ثم حاول مرة ثانية": "End the call or close the app using the microphone, then try again",
+"هذا المتصفح لا يصل إلى الميكروفون": "This browser cannot reach the microphone",
+"افتح البوابة من Chrome أو Safari، لا من داخل واتساب": "Open the portal in Chrome or Safari, not inside WhatsApp",
+"حاول مرة ثانية": "Try again",
+"الميكروفون جاهز، اضغط الزر الأحمر عند بداية الخطبة": "The microphone is ready. Tap the red button when the sermon starts",
+"بانتظار السماح بالميكروفون": "Waiting for microphone permission"
 }

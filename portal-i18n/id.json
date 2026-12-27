@@ -628,7 +628,6 @@
 "مؤجل": "Ditunda",
 "مواقع تقريبية حسب المنطقة: {0} مسجد": "Perkiraan lokasi menurut wilayah: {0} masjid",
 "هذا الأسبوع": "Minggu ini",
-"لم يُسمح باستخدام الميكروفون. فعّله من إعدادات المتصفح.": "Akses mikrofon tidak diizinkan. Aktifkan melalui pengaturan browser.",
 "رُفض التسجيل": "Rekaman ditolak",
 "انتهت الجلسة": "Sesi telah berakhir",
 "المسموح صور أو ملفات PDF أو تسجيلات صوتية أو مقاطع فيديو": "Hanya gambar, file PDF, rekaman audio, atau video yang diizinkan",
@@ -1054,5 +1053,17 @@
 "+ إضافة محاضر آخر": "+ Tambah pemateri lain",
 "المحاضر {0}": "Pemateri {0}",
 "إن كان أحد المحاضرين غير معتمد فاختر «غير معتمد» وأرفق سيرته الذاتية.": "Jika ada pemateri yang belum disetujui, pilih “Belum disetujui” dan lampirkan CV-nya.",
-"أسماء المحاضرين طويلة، اختصرها.": "Nama pemateri terlalu panjang, mohon disingkat."
+"أسماء المحاضرين طويلة، اختصرها.": "Nama pemateri terlalu panjang, mohon disingkat.",
+"افتح إعدادات الجوال، ثم التطبيقات، ثم Safari، ثم الميكروفون، واختر «السماح»": "Buka Pengaturan ponsel, lalu Aplikasi, lalu Safari, lalu Mikrofon, dan pilih “Izinkan”",
+"اضغط العلامة التي بجانب عنوان الموقع أعلى الشاشة، ثم «الأذونات»، ثم «الميكروفون»، واختر «السماح»": "Ketuk ikon di samping alamat situs di bagian atas, lalu “Izin”, lalu “Mikrofon”, dan pilih “Izinkan”",
+"إن لم يظهر لك ذلك: افتح إعدادات الجوال، ثم التطبيقات، ثم Chrome، ثم الأذونات، ثم الميكروفون، واختر «السماح»": "Jika tidak muncul: buka Pengaturan ponsel, lalu Aplikasi, lalu Chrome, lalu Izin, lalu Mikrofon, dan pilih “Izinkan”",
+"الجوال يمنع الميكروفون عن هذا الموقع": "Ponsel memblokir mikrofon untuk situs ini",
+"ارجع إلى هنا واضغط «حاول مرة ثانية»": "Kembali ke sini dan ketuk “Coba lagi”",
+"الميكروفون مشغول": "Mikrofon sedang digunakan",
+"أنهِ المكالمة أو أغلق التطبيق الذي يستخدم الميكروفون، ثم حاول مرة ثانية": "Akhiri panggilan atau tutup aplikasi yang memakai mikrofon, lalu coba lagi",
+"هذا المتصفح لا يصل إلى الميكروفون": "Peramban ini tidak dapat mengakses mikrofon",
+"افتح البوابة من Chrome أو Safari، لا من داخل واتساب": "Buka portal di Chrome atau Safari, bukan di dalam WhatsApp",
+"حاول مرة ثانية": "Coba lagi",
+"الميكروفون جاهز، اضغط الزر الأحمر عند بداية الخطبة": "Mikrofon siap. Ketuk tombol merah saat khotbah dimulai",
+"بانتظار السماح بالميكروفون": "Menunggu izin mikrofon"
 }

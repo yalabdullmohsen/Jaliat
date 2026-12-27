@@ -16,18 +16,28 @@ function liveWq(){ if (wqCh) sb.removeChannel(wqCh); wqCh = sb.channel("wq").on(
 const wqDate = w => { const m = (w.doc_date || "").match(/(\d{2})\/(\d{2})\/(\d{4})/); return m ? `${m[3]}-${m[2]}-${m[1]}` : (w.created || "").replace(/\//g, "-").slice(0, 10); };
 /* تاريخ الموافقة = تاريخ صدورها من الجهة (كتاب الرد «لا مانع»)، لا تاريخ إرسال طلبنا */
 const wqApDate = w => { if (w.approval) return wqDate(w); const r = S.wq.filter(x => x.approval && (x.refs || []).includes(w.no)).sort((a, b) => wqDate(a).localeCompare(wqDate(b)))[0]; return r ? wqDate(r) : wqDate(w); };
-/* v79: match a Watheqa letter to its community by the community/language name only (spelling-tolerant), never by a coordinator's first name */
-const wqSkel = s => norm(s).replace(/^(وال|بال|لل|ال)/, "").replace(/[ايوهء]/g, "");
-const WQ_GEN = new Set(["هند", "جل", "لغ", "نطق", "سلم", "متعدد", "لغت", "جمع", "جمعت", "خير", "خرت", "مركز", "مجمع", "مجمعت"]);
-function wqCommAll(w){ const txt = norm((w.subj || "") + " " + (w.body || "")), words = new Set(txt.split(/[^\u0621-\u064Aa-z]+/i).filter(x => x.length > 2).map(wqSkel));
-  const keys = c => { const cc = S.comms.find(x => x.name === c) || {}; return [String(c).split(" - ")[0], cc.lang, cc.group].filter(Boolean).flatMap(s => norm(s).split(/[\s–-]+/)).filter(x => x.length > 3).map(wqSkel).filter(k => k.length >= 3 && !WQ_GEN.has(k)); };
-  const M = commNames.filter(c => { const k = keys(c); return k.length && k.some(x => words.has(x)); });
-  const named = c => S.coords.some(co => co.comm === c && co.name && norm(co.name).length > 6 && txt.includes(norm(co.name)));
-  const N = commNames.filter(named);
-  return { M, N }; }
-const wqComm = w => { const { M, N } = wqCommAll(w); if (N.length === 1) return N[0];
-  const real = M.filter(c => !S.comms.find(x => x.name === c)?.pending), pend = M.filter(c => S.comms.find(x => x.name === c)?.pending);
-  if (real.length === 1 && !pend.length) return real[0]; if (pend.length === 1) return pend[0]; return real[0] || pend[0] || ""; };
+/* جالية الكتاب (v748). كانت تُستنتج من كلمة واحدة تشبه اسمها، فكل كتاب فيه «علمًا بأن» يُنسب إلى «مركز العلم». القاعدة الآن:
+   المركز أو الجمعية باسمها الكامل، والجالية بلغتها أو بلدها في الموضوع ثم في النص، والمنسق باسمه، ثم محاضرو الكتاب المسجلون. وما بقي له أكثر من احتمال يُترك فارغًا ليختاره الموظف. */
+const WQ_FAM = [["مليبار|مالايالم", "مليبار|مالايالم|ماليالم|مليالم|كيرل|كيلاوي"], ["اوردي", "اوردي|اردي|اوردو|اردو"], ["تامل|تاميل", "تاميل|تاملي"], ["تلغو", "تلغو|تيلغو|تلجو"], ["باكستان", "باكستان"], ["بنغلاديش", "بنغل|بنجل|بنغال"], ["سريلانك", "سريلانك|سيلاني"], ["افغان", "افغان"], ["صين", "صيني"],
+  ["مورو", "مورو(?!ث)|بانجسامور|بانغسامور|فلبين"], ["تجالوج", "تجالوج|تاجالوج|فلبين"], ["اندونيس", "اندونيس"], ["فارسي", "فارسي|ايراني"], ["اثيوب", "اثيوب|امهري|حبشي"], ["نيبال", "نيبال"], ["(^|[^م])غربي", "انجليزي|انكليزي"]].map(([n, t]) => [new RegExp(n), new RegExp("(^|[^\\u0621-\\u064A])(وال|بال|لل|ال|ب|ل|و)?(" + t + ")")]);
+const WQ_GHR = WQ_FAM[WQ_FAM.length - 1];
+const WQ_LANG = /(?:^|\s)(?:و?(?:بال|لل|ال|ب|ل))?(?:لغه|ناطقه|ناطقين|جاليه|جاليات)[^\n.،؛:]{0,40}/g;   /* في النص: ما يلي «لغة» أو «الجالية» وحده، فلا يُقرأ اسم شخص أو شارع أو جنسية محاضر */
+const wqBare = s => norm(s).replace(/[\u064B-\u0652]/g, "");
+const WQ_ORG = /^(مركز|لجنه|جمعيه|مجموعه|هيئه|IMWA)/i, wqHead = c => norm(String(c).split(" - ")[0]);
+function wqCommAll(w){ const subj = wqBare(w.subj), txt = wqBare((w.subj || "") + " " + (w.body || "")), low = txt.toLowerCase(), org = commNames.filter(c => { const h = wqHead(c).toLowerCase(); if (!WQ_ORG.test(h)) return false; for (let i = low.indexOf(h); i >= 0; i = low.indexOf(h, i + 1)) if (!/[\u0621-\u064Aa-z]/.test(low[i + h.length] || " ")) return true; return false; });
+  const nat = t => commNames.filter(c => { const h = wqHead(c); if (WQ_ORG.test(h)) return false; const F = WQ_FAM.filter(x => x[0].test(h)); return F.length ? F.some(x => x[1].test(t) || (x === WQ_GHR && /(جاليه|جاليات|لغه|ناطقه)\s+(ال|لل)غربي/.test(t))) : h.split(/[^\u0621-\u064A]+/).map(k => k.replace(/^ال/, "")).some(k => k.length > 3 && !/^(ناطق|جالي|لغ|تعريف|اسلام|متعدد)/.test(k) && new RegExp("(^|[^\\u0621-\\u064A])(وال|بال|لل|ال)?" + k + "(?![\\u0621-\\u064A])").test(t)); });
+  const said = (txt.match(WQ_LANG) || []).join(" | ");
+  let M = nat(subj); if (M.length !== 1 && org.length) M = org; if (!M.length) M = nat(said);
+  const N = commNames.filter(c => S.coords.some(co => co.comm === c && co.name && norm(co.name).length > 6 && txt.includes(norm(co.name))));
+  /* اسم المنسق يرجّح بين جاليات الموضوع ولا يخالفها: اسم محاضر يشبه اسم منسق لا ينقل الكتاب إلى جالية أخرى */
+  const real = M.filter(c => !S.comms.find(x => x.name === c)?.pending); return { M, N:real.length ? N.filter(c => real.includes(c)) : N }; }
+/* من أكثر من منسق للغة نفسها: من كان محاضرو الكتاب مسجلين عنده وحده */
+const WQC = { m:new WeakMap(), sig:[], L:[] };
+function wqByLect(w, M){ const t = norm(w.body), hit = new Set(WQC.L.filter(x => M.includes(x[1]) && t.includes(x[0])).map(x => x[1])); return hit.size === 1 ? [...hit][0] : ""; }
+function wqComm(w){ const sig = [S.comms, S.coords, S.E]; if (sig.some((x, i) => x !== WQC.sig[i])) { WQC.sig = sig; WQC.m = new WeakMap(); WQC.L = [...new Set((S.E || []).filter(e => e.status !== "ملغى" && e.comm).flatMap(e => String(e.lect || "").split(" / ").map(n => norm(n) + "|" + e.comm)))].map(x => x.split("|")).filter(x => x[0].length > 8); }
+  const c = WQC.m.get(w); if (c && c.b === w.body && c.s === w.subj) return c.v; const v = wqComm0(w); WQC.m.set(w, { b:w.body, s:w.subj, v }); return v; }
+function wqComm0(w){ const { M, N } = wqCommAll(w), pend = c => !!S.comms.find(x => x.name === c)?.pending; if (N.length === 1) return N[0];
+  const real = M.filter(c => !pend(c)), P = M.filter(pend); if (real.length === 1) return real[0]; if (real.length) return wqByLect(w, real); return P.length === 1 ? P[0] : ""; }
 
 /* ---------- Watheqa page ---------- */
 /* ---------- Watheqa page (v39): clear, community letters first, request ↔ reply in one card ---------- */
