@@ -2,7 +2,9 @@
 # تثبيت Playwright 1.63.0 ومتصفح واحد في خادم الفحص. التنزيل علق مرتين (23/12/2026): كل محاولة لها مهلة، والعملية العالقة تُنهى قبل إعادتها حتى لا تحبس القفل.
 # الاستعمال: bash tools/ci-browser.sh chromium|webkit
 set -u
-npm install --prefix /tmp/pw --no-save --no-audit --no-fund playwright@1.63.0 || exit 1
+npm install --prefix /tmp/pw --no-save --no-audit --no-fund playwright@1.63.0 dejavu-fonts-ttf@2.37.3 || exit 1
+# خط عربي للخادم من npm لا من apt: بلا خط عربي يخرج نص ملف PDF في الاختبار مكسورًا
+mkdir -p ~/.fonts && cp /tmp/pw/node_modules/dejavu-fonts-ttf/ttf/*.ttf ~/.fonts/ && fc-cache -f ~/.fonts || true
 cd /tmp/pw || exit 1
 # خادم تنزيلات Ubuntu يتوقف أحيانًا بلا رد فيعلق apt (v734 و27/12): اتصال ساكن 10 ثوان يُترك، وتُعاد المحاولة على الخادم التالي في قائمة GitHub
 printf 'Acquire::Retries "4";\nAcquire::http::Timeout "10";\nAcquire::https::Timeout "10";\n' | sudo tee /etc/apt/apt.conf.d/99-injaz >/dev/null
