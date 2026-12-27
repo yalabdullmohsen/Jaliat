@@ -14,16 +14,33 @@ function prSentOf(w){ if (!w) return null; const ids = [w.id, wqParent(w)?.id, .
 function prCoord(ps){ const c = ps.map(p => p.data?.coord).find(x => x && x.phone); if (c) return { ...c, ok:true };
   const cm = ps.map(p => p.data?.comm).find(Boolean) || ""; const L = typeof coFor === "function" ? coFor(cm) : []; const g = L.sort((a, b) => (a.role === "منسق" ? 0 : 1) - (b.role === "منسق" ? 0 : 1))[0];
   return g ? { name:g.name, phone:g.phone, comm:g.comm, ok:false } : null; }
+/* من يُبلَّغ بالتصريح: لكل جالية في الكتاب منسقها ثم كل نائب، ولكل واحد رسالته بتصاريح جاليته وحدها (طلب يوسف 27/12/2026). من السجل الحالي؛ والمحفوظ في التصريح إن لم يكن للجالية أحد في السجل ولم يصر «سابقًا» */
+const prComm = p => S.byId?.get(p.act_id)?.comm || p.data?.comm || "";
+function prPeople(g){ const out = [], rank = c => c.role === "منسق" ? 0 : 1, seen = new Set();
+  for (const cm of new Set(g.ps.map(prComm).filter(Boolean))) { let L = S.coords.filter(c => c.comm === cm && c.status !== "سابق" && waNum(c.phone)).sort((x, y) => rank(x) - rank(y));
+    if (!L.length) { const c = g.ps.filter(p => prComm(p) === cm).map(p => p.data?.coord).find(x => x && waNum(x.phone) && !S.coords.some(o => waNum(o.phone) === waNum(x.phone) && o.status === "سابق")); if (c) L = [{ role:"منسق", ...c, comm:cm, warn:true }]; }
+    for (const c of L) { const k = cm + "|" + waNum(c.phone); if (!seen.has(k)) { seen.add(k); out.push({ ...c, k }); } } }
+  return out; }
+/* المستثنى يُكتب لجاليته: في كتاب فيه أكثر من جالية لا يُذكر إلا ما عُرف نشاطه */
+function prMsg(g, c){ const ps = g.ps.filter(p => prComm(p) === c.comm), one = !g.mix && (!g.w || [g.w, wqParent(g.w)].every(w => !w || wqCommAll(w).N.length < 2)), url = portalURL(c.comm);
+  const cut = (g.w ? pauCut(g.w) : []).filter(x => { const k = S.byId?.get(x.act_id)?.comm; return k ? k === c.comm : one; }).map(x => `- ${[x.detail?.lect, x.detail?.mosque].filter(Boolean).join("، ")}: ${x.reason}`);
+  return waMsg({ t:"تمت الموافقة وصدر التصريح", who:waTo(c.name), s:ps.length > 1 ? "تمت الموافقة على دروس الجالية وصدرت تصاريحها." : "تمت الموافقة على درس الجالية وصدر تصريحه.", d:[["رقم الكتاب", g.b], ["عدد التصاريح", ps.length > 1 ? ps.length : ""]],
+    x:["*التصاريح:*", ...ps.map(p => `- ${[p.no, p.data?.sheikh, String(p.data?.mosque || "").split("،").slice(0, 2).join("،"), p.data?.time].filter(Boolean).join("، ")}`), ...(cut.length ? ["*استُثني من الموافقة:*", ...cut] : [])],
+    n:url ? "ملفات التصاريح في «بوابة إنجاز»، خانة «التصاريح»." : "", l:["رابط البوابة", url], end:WA_W }); }
+/* لا رسالة قبل معرفة المستثنى: رسالة ناقصة تُفهم أن كل الدروس موافق عليها */
+async function prTell(b, k){ if (!PAU.L) await pauLoad(); if (!PAU.L) return toast("تعذّر التأكد من الدروس المستثناة، أعد المحاولة"); const g = prGroups().find(x => x.b === b), c = g && prPeople(g).find(x => x.k === k); if (!c) return toast("تغيّرت بيانات المنسق، حدّث الصفحة"); waGo(c.phone, prMsg(g, c), null, c.name); }
+document.addEventListener("click", ev => { const b = ev.target.closest?.("[data-prmsg]"); if (!b) return; ev.preventDefault(); prTell(b.dataset.prmsg, b.dataset.k); });
 function prGroups(){ const since = addDays(TODAY, -10), G = new Map();
   for (const p of S.permits || []) { if (p.revoked || String(p.issued_at || "").slice(0, 10) < since) continue; const b = prBook(p); if (!b) continue; if (!G.has(b)) G.set(b, []); G.get(b).push(p); }
   const out = []; for (const [b, ps] of G) { const w = prDocOf(b); ps.sort((a, z) => String(a.no).localeCompare(String(z.no)));
-    out.push({ b, w, ps, c:prCoord(ps), sent:prSentOf(w), live:ps.every(plvOf), last:ps.map(p => p.issued_at).sort().pop() || "" }); }
+    const g = { ps, mix:new Set(ps.map(prComm)).size > 1 }, first = prPeople(g)[0];   /* mix: أكثر من جالية، فلا تُفتح محادثة واحدة لكل ملفاته */
+    out.push({ ...g, b, w, c:first ? { ...first, ok:!first.warn } : null, sent:prSentOf(w), live:ps.every(plvOf), last:ps.map(p => p.issued_at).sort().pop() || "" }); }
   return out.sort((a, z) => (!!a.sent - !!z.sent) || String(z.last).localeCompare(String(a.last))); }
 
-function prCard(g){ const c = g.c, subj = g.w?.subj || g.ps[0]?.data?.topic || "";
-  const co = c ? `<div class="prs-co${c.ok ? "" : " warn"}"><span class="prs-lb">يُرسل إلى</span><b>${esc(c.name)}</b><small>${esc(c.comm || "")}</small><bdi dir="ltr" class="prs-ph">${esc(c.phone)}</bdi>
-      <span class="prs-cb"><button type="button" class="btn btn-ghost" data-cpph="${esc(c.phone)}">نسخ الرقم</button><a class="btn" href="whatsapp://send?phone=${waNum(c.phone)}">${icon("i-wa")} محادثته</a></span>
-      <span class="prs-v">${c.ok ? `✓ مؤكَّد من ${esc(c.src || "ملاحظة الكتاب في وثيقة")}` : "" + ei("warn") + "غير مؤكَّد: مأخوذ من جالية التصريح، تأكد قبل الإرسال"}</span></div>`
+function prCard(g){ const subj = g.w?.subj || g.ps[0]?.data?.topic || "";
+  const who = prPeople(g), co = who.length ? who.map(x => `<div class="prs-co${x.warn ? " warn" : ""}"><span class="prs-lb">${esc(x.role === "منسق" ? "المنسق" : "النائب")}</span><b>${esc(x.name)}</b><small>${esc(x.comm)}</small><bdi dir="ltr" class="prs-ph">${esc(x.phone)}</bdi>
+      <span class="prs-cb"><button type="button" class="btn" data-prmsg="${esc(g.b)}" data-k="${esc(x.k)}">${icon("i-wa")} ${x.role === "منسق" ? "رسالة المنسق" : "رسالة النائب"}</button></span>${x.warn ? `
+      <span class="prs-v">${ei("warn")}غير مسجل في سجل المنسقين، تأكد قبل الإرسال</span>` : ""}</div>`).join("")
     : `<div class="prs-co warn"><b>لا يوجد منسق محدد لهذا الكتاب</b><span class="prs-v">${ei("warn")}لا ترسل قبل التأكد من المنسق</span></div>`;
   const list = `<ol class="prs-l">${g.ps.map(p => `<li><button type="button" class="prs-i" data-permit="${esc(p.id)}"><bdi dir="ltr" class="num">${esc(p.no)}</bdi><b>${esc(p.data?.sheikh || "—")}</b><span class="s">${esc(p.data?.mosque || "")} · ${esc(p.data?.time || "")}</span></button></li>`).join("")}</ol>`;
   const foot = g.sent ? `<div class="prs-f"><span class="prs-done">✓ أُبلغ ${esc(g.sent.coord || "")} · ${fmtTime(g.sent.sent_at)}</span><button class="btn btn-ghost" type="button" data-prsend="${esc(g.b)}">إعادة الإرسال</button><button class="btn btn-ghost" type="button" data-prundo="${esc(g.sent.wq_id)}">↺ تراجع: لم أرسلها</button></div>`
@@ -31,12 +48,12 @@ function prCard(g){ const c = g.c, subj = g.w?.subj || g.ps[0]?.data?.topic || "
   const h = `<div class="prs-c${g.sent ? " sent" : ""}"><div class="prs-top"><button type="button" class="chip t1 num" ${g.w ? `data-wq="${esc(g.w.id)}"` : ""}><bdi dir="ltr">${esc(g.b)}</bdi></button><b>${esc(subj)}</b><span class="chip">${arCount(g.ps.length, "تصريح")}</span></div>${co}${list}${foot}</div>`;
   /* يضم هنا غلافي add171 (طيّ قائمة التصاريح) وadd184 (نص زر الإرسال): D-02 */
   const h2 = g.ps.length < 2 ? h : h.replace('<ol class="prs-l">', `<details class="prs-ld"><summary>عرض التصاريح (${g.ps.length})</summary><ol class="prs-l">`).replace("</ol>", "</ol></details>");
-  return h2.replace(/(data-prsend="[^"]*">[\s\S]*?)إرسال الكل PDF \((\d+)\)/, "$1أرسل للمنسق ($2)"); }
+  return h2.replace(/(data-prsend="[^"]*">[\s\S]*?)إرسال الكل PDF \((\d+)\)/, "$1ملفات PDF ($2)"); }
 
 function prsBox(){ if (!S.canWrite) return ""; const G = prGroups(), todo = G.filter(g => !g.sent && !g.live), live = G.filter(g => !g.sent && g.live), done = G.filter(g => g.sent);
   if (!G.length) return "";
   return `<div class="prs" id="prs"><div class="prs-h"><b>تصاريح جاهزة للإرسال</b><span class="chip warn">${arCount(todo.length, "كتاب")} · ${arCount(todo.reduce((n, g) => n + g.ps.length, 0), "تصريح")}</span></div>
-    <span class="s">اضغط «إرسال الكل PDF»، وأرسل كل ملف بواتساب للرقم المكتوب في بطاقته، ثم اضغط «✓ تم الإبلاغ».</span>
+    <span class="s">التصريح يظهر وحده في بوابة المنسق ونائبه. أرسل لكل منهما رسالته، ثم اضغط «✓ تم الإبلاغ».</span>
     ${todo.map(prCard).join("") || `<div class="check ok"><b>لا يوجد تصريح ينتظر الإرسال ✓</b></div>`}
     ${live.length ? `<details class="prs-old"><summary>وصلت حسابات المنسقين في البوابة (${live.length})</summary>${live.map(prCard).join("")}</details>` : ""}
     ${done.length ? `<details class="prs-old"><summary>أُبلغ بها (${done.length})</summary>${done.map(prCard).join("")}</details>` : ""}</div>`; }
@@ -44,7 +61,7 @@ function prsBox(){ if (!S.canWrite) return ""; const G = prGroups(), todo = G.fi
 async function prSend0(b){ const ps = (prGroups().find(g => g.b === b) || {}).ps || []; if (!ps.length) return; closeDrawer();
   for (let i = 0; i < ps.length; i++) { toast(`يجهّز ملف PDF ${i + 1} من ${ps.length}…`); try { await permitView(ps[i].id); await permitPdf(ps[i].id); } catch (e) { logErr("add126:35", e); } }
   closeDrawer(); const g = prGroups().find(x => x.b === b); pBulkSummary({ no:b }, ps, 0);
-  if (g?.c) $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<div class="prs-co"><span class="prs-lb">أرسلها إلى</span><b>${esc(g.c.name)}</b><bdi dir="ltr" class="prs-ph">${esc(g.c.phone)}</bdi></div>`); }
+  if (g?.c && !g.mix) $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<div class="prs-co"><span class="prs-lb">أرسلها إلى</span><b>${esc(g.c.name)}</b><bdi dir="ltr" class="prs-ph">${esc(g.c.phone)}</bdi></div>`); }
 async function prDone(b){ const g = prGroups().find(x => x.b === b); if (!g?.w) return; if (!g.c) return toast("حدّد المنسق أولًا");
   const { data, error } = await sb.from("wq_notify").insert({ wq_id:g.w.id, outcome:"موافقة", coord:g.c.name, phone:waNum(g.c.phone), comm:g.c.comm || null }).select().single(); if (error) return writeFail(error);
   S.wqn.set(g.w.id, data); toast(`عُلِّم: أُبلغ ${g.c.name} ✓`); render(); }
