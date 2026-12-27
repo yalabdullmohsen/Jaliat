@@ -1,10 +1,3 @@
-    <div class="panel-b"><div class="week">${e.map(n=>{const s=isoOf(n.d);return`<button class="wd${s===TODAY?" today":""}" data-wday="${s}">
-      <span class="h"><b>${esc(DAYS[n.d.getDay()])}</b><span class="wd-d">${n.d.getDate()} ${MONTHS[n.d.getMonth()]}</span></span><span class="c num">${n.n}</span>${n.d.getDay()===5&&t?`<span class="s fs-hk" title="خطب الجمعة مستقلة عن الدروس">+ ${arCount(t,"خطبة")}</span>`:""}<span class="wd-u">${arNoun(n.n,"نشاط")}</span><span class="stack">${n.t.map((a,o)=>a?`<i style="width:${a/Math.max(1,n.n)*100}%;background:var(--t${o+1})"></i>`:"").join("")}</span></button>`}).join("")}</div></div></div>`}const homeToday=()=>S.E.filter(t=>onDay(t,dOf(TODAY))).sort(bySlot);function homeGrid(){const t=S.E,e=homeToday(),n=TYPES.map(a=>[a,t.filter(o=>o.type===a).length]),s=smartInsights();return`<div class="home-grid">
-    <div class="home-col">
-      <div class="panel${e.length?"":" ht-hide"}"><div class="panel-h"><h3>أنشطة اليوم</h3><span class="chip">${e.length}</span><button class="btn btn-ghost" data-go="cal">التقويم</button></div>
-        <div class="list">${e.length?e.slice(0,14).map(actRow).join(""):'<div class="empty">لا توجد أنشطة اليوم</div>'}</div>
-        ${e.length>14?`<div class="panel-b"><button class="btn btn-ghost" data-go="cal">عرض الكل (${e.length})</button></div>`:""}</div>
-    </div>
     <div class="home-col">
       <div class="panel"><div class="panel-h"><h3>رؤى ذكية</h3><span class="spark">تُحدَّث تلقائيًا</span></div>
         <div class="list ins">${s.map(a=>`<button class="li"${goAttrs(a)}><span class="ic ${a.lv}">${/^i-/.test(a.ic)?icon(a.ic,15):esc(a.ic)}</span><span><span class="t">${esc(a.t)}</span>${a.s?`<br><span class="s">${esc(a.s)}</span>`:""}</span><span class="go">‹</span></button>`).join("")}</div></div>
