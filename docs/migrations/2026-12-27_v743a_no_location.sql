@@ -31,3 +31,4 @@ drop function private.rec_ref(text, text, text, jsonb);
 drop function private.geo_m(numeric, numeric, numeric, numeric);
 drop function public.rec_geo(jsonb);
 drop table public.mosque_geo;
+update public.data_sources set tables = array_remove(tables, 'mosque_geo') where entity = 'mosques';

@@ -119,3 +119,4 @@ $b$),
     if length(d) - length(replace(d, r.a, '')) <> length(r.a) then raise exception 'تراجع v743a: % ليس كما هو متوقع (%)', r.f, r.i; end if;
     execute replace(d, r.a, r.b);
   end loop; end $mig$;
+update public.data_sources set tables = array_append(tables, 'mosque_geo') where entity = 'mosques' and not 'mosque_geo' = any (tables);

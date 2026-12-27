@@ -35,7 +35,7 @@ const PH_ = {
     }
     return [...m.values()];
   },
-  lects(I) { return [...new Set([...(I.acts || []), ...(I.acts_off || [])].flatMap(a => String(a && a.lect || "").split("/").map(x => x.trim())).filter(Boolean))].slice(0, 40); },
+  lects(I) { return [...new Set([...(I.acts || []), ...(I.acts_off || [])].flatMap(a => String(a && a.lect || "").split(/\s+\/\s+/).map(x => x.trim())).filter(Boolean))].slice(0, 40); },
   /* أخطاء نشاط واحد: [[المفتاح، الرسالة]] بالترتيب نفسه لتحقق الإرسال في portal.html */
   check(a, hasPdf, unreg) {
     const r = [], s = k => String(a[k] || "").trim();
