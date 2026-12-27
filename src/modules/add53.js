@@ -24,4 +24,4 @@ document.addEventListener("change", ev => { if (ev.target.id === "p-pray") prPra
 /* the signature & stamp on permits belong to the head of section: only he can change them (also enforced in the database) */
 const isHead = () => !!S.auth.head;
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-passets],[data-pasave]"); if (!t || isHead()) return; ev.preventDefault(); ev.stopImmediatePropagation(); toast("التوقيع والختم يغيّرهما رئيس القسم فقط"); }, true);
-/* ARC-02: سجل hooks بدل الغلاف (_afterRender64) */ hookOn("afterRender:chain", function(v){ if (v === "permits" && !isHead()) { const b = $("[data-passets]"); if (b) { b.disabled = true; b.title = "يغيّرهما رئيس القسم فقط"; b.innerHTML = ei("lock") + "التوقيع والختم (رئيس القسم)"; } } }, "add53:ar1");
+

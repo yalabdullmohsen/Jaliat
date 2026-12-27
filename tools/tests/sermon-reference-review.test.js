@@ -13,7 +13,7 @@ test("المقارنة مربوطة بتسجيل الجمعة ونسخة الم�
  assert.match(sql,/strpos\(coalesce\(case when p_source='transcript'/);
  assert.match(js,/مرتبطة بنسخة سابقة/);
  assert.match(js,/لا يوجد تفريغ أو ترجمة متاحة/);
- assert.match(js,/ليس قرارًا معتمدًا/);
+ assert.match(fs.readFileSync("src/modules/add43.js","utf8"),/ليس قرارًا معتمدًا/);
 });
 test("الواجهة تمنع تحديث نافذة مختلفة بعد تبديل الحساب أو القسم أو الموضوع",()=>{
  assert.match(js,/SRF===c&&S\.form===c\.form&&aprScope\(\)===c\.scope/);

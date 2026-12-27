@@ -16,16 +16,13 @@ const paLects = () => { const m = new Map(); for (const e of S.E) for (const l o
 /* صفحة المنسقين: تبويب المنسقون / المحاضرون، وزر الأنشطة بجانب كل منسق */
 function vCoords(){ const tab = S.f.cotab === "lect" ? "lect" : "co";
   const seg = `<div class="seg pa-seg"><button type="button" data-cotab="co" class="${tab === "co" ? "on" : ""}">المنسقون</button><button type="button" data-cotab="lect" class="${tab === "lect" ? "on" : ""}">المحاضرون</button></div>`;
-  if (tab === "co") return seg + vCoordsRows().replace(/(<div class="corow" role="button" tabindex="0" data-open="co:(\d+)">[\s\S]*?)(<\/div>)(?=\s*(?:<div class="corow"|<\/div>))/g, (m, body, i, end) => {
-    const c = S.coords[+i]; if (!c) return m; const n = paCo(c).length; return body + `<button type="button" class="chip pa-b" data-pa="co" data-pak="${i}" title="عرض أنشطة الجالية">${arCount(n, "نشاط")}</button>` + end; });
+  if (tab === "co") return seg + vCoordsRows();
   const q = nkey(S.f.paq || ""), L = paLects().filter(x => !q || qhas(x.name + " " + x.L.map(e => e.comm).join(" "), q)).sort((a, b) => b.L.filter(RUN).length - a.L.filter(RUN).length || b.L.length - a.L.length);
   return seg + `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input class="f" id="paq" placeholder="ابحث باسم المحاضر أو الجالية…" value="${esc(S.f.paq || "")}" data-fk="paq"></div><span class="count">${arCount(L.length, "محاضر")}</span></div>
     <div class="panel"><div class="list">${L.map((x, i) => `<button type="button" class="li" data-pa="lect" data-pak="${esc(x.name)}"><span class="rk num">${i + 1}</span><span><span class="t">${esc(x.name)}</span><br><span class="s">${esc([...new Set(x.L.map(e => e.comm).filter(Boolean))].join("، "))}</span></span><span class="pill">${arCount(x.L.length, "نشاط")}</span></button>`).join("") || `<div class="empty">لا نتائج</div>`}</div></div>`; };
 /* قاعدة الخطباء: زر الأنشطة بجانب اسم كل خطيب */
-hookOn("afterRender:chain", function(v){ if (v !== "khdb") return;
-  document.querySelectorAll(".kdb-t tbody tr td.nm").forEach(td => { if (td.querySelector(".pa-b")) return; const name = (td.firstChild && td.firstChild.nodeType === 3 ? td.firstChild.nodeValue : td.textContent).trim(); if (!name) return;
-    const n = S.E.filter(e => paMatch(name, e)).length, k = [...S.khatibs.values()].filter(x => nkey(x.pri) === nkey(name) || nkey(x.bak) === nkey(name)).length;
-    const b = document.createElement("button"); b.type = "button"; b.className = "chip pa-b"; b.dataset.pa = "kh"; b.dataset.pak = name; b.textContent = n ? arCount(n, "نشاط") : k ? "خطبه" : "لا أنشطة"; td.appendChild(document.createTextNode(" ")); td.appendChild(b); }); }, "add326:kh");
+function khActsBtn(name){ if (!String(name || "").trim()) return ""; const n = S.E.filter(e => paMatch(name, e)).length, k = [...S.khatibs.values()].some(x => nkey(x.pri) === nkey(name) || nkey(x.bak) === nkey(name));
+  return ` <button type="button" class="chip pa-b" data-pa="kh" data-pak="${esc(name)}">${n ? arCount(n, "نشاط") : k ? "خطبه" : "لا أنشطة"}</button>`; }
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-pa],[data-cotab]"); if (!t) return; ev.stopPropagation(); const D = t.dataset;
   if (D.cotab) { S.f.cotab = D.cotab; return render(); }
   if (D.pa === "co") { const c = S.coords[+D.pak]; if (!c) return; return paSheet(`أنشطة ${c.name}`, `${c.role || "منسق"} · ${c.comm || "بلا جالية"}`, paCo(c)); }

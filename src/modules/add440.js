@@ -137,16 +137,5 @@ async function srfDownload(c,id,b){
   const anchor=document.createElement("a");anchor.href=url;anchor.download="مرجع-خطبة-"+c.fri+".pdf";document.body.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
  }catch(_){if(srfValid(c)&&seq===c.seq)toast(srfError());}finally{b.disabled=false}
 }
-hookOn("afterRender:chain",v=>{
- if(v!=="sermrec"||jlSec()!=="com_m")return;
- const view=$("#view");if(!view||view.querySelector("[data-srf-toolbar]"))return;
- const wrap=srfEl("div","","toolbar");wrap.dataset.srfToolbar="";
- wrap.append(srfBtn("خطبة الجمعة",()=>void srfOpen(null),"btn btn-ghost"));view.prepend(wrap);
- for(const old of view.querySelectorAll("[data-srcmp]"))old.remove();
- for(const item of view.querySelectorAll(".sr-i")){
-   const p=item.querySelector("[data-srplay]"), r=S.srecs.find(z=>String(z.id)===p?.dataset.srplay);
-   if(!r?.fri||r.kind!=="sermon"||r.proof?.withdrawn)continue;
-   p?.parentElement?.append(srfBtn("مقارنة بالخطبة",()=>void srfOpen(r),"btn btn-ghost"));
-   const legacy=item.querySelector(".sr-adh");if(legacy){legacy.prepend(srfEl("small","مؤشر آلي سابق؛ ليس قرارًا معتمدًا.","s"));}
- }
-},"add440:sermonReference");
+hookOn("vSermRec",h=>S.view==="sermrec"&&jlSec()==="com_m"?'<div class="toolbar"><button type="button" class="btn btn-ghost" data-srref="">خطبة الجمعة</button></div>'+h:h,"add440:sermonReference");
+document.addEventListener("click",ev=>{const t=ev.target.closest&&ev.target.closest("[data-srref]");if(t)void srfOpen(t.dataset.srref?S.srecs.find(r=>String(r.id)===t.dataset.srref):null);});

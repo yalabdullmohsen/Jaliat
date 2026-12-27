@@ -35,13 +35,11 @@
    "c": 1,
    "x.st || \"\"": 1
   },
-  "src/modules/add100.js": {
-   "fri": 2
-  },
   "src/modules/add101.js": {
    "fld(\"ks-n\", \"أو بديل آخر\", `<div class=\"g2\"><input class=\"f\" id=\"ks-n\" placeholder=\"اسم الخطيب\"><input class=\"f\" id=\"ks-p\" placeholder=\"هاتفه\" dir=\"ltr\"></div>`)": 1,
    "fld(\"ks-r\", \"السبب\", `<div class=\"seg ks-r\">${KS_REASONS.map((r, i) => `<button type=\"button\" class=\"${i === 2 ? \"on\" : \"\"}\" data-ksr=\"${r}\">${r}</button>`).join(\"\")}</div>`)": 1,
    "fri": 1,
+   "key": 2,
    "r": 2
   },
   "src/modules/add11.js": {
@@ -277,9 +275,6 @@
    "r.go": 1,
    "splitHTML()": 1
   },
-  "src/modules/add195.js": {
-   "nw": 1
-  },
   "src/modules/add196.js": {
    "it(\"acts\", \"الأنشطة\", E.length)": 1,
    "it(\"docs\", \"الموافقات\", docs.length)": 1,
@@ -391,6 +386,7 @@
    "fld(\"kdb-p\", \"الهاتف\", `<input class=\"f num\" id=\"kdb-p\" dir=\"ltr\" inputmode=\"tel\" value=\"${esc(r?.phone || p?.phone || \"\")}\">`)": 1,
    "kdbPick(id, \"\", \"data-kspk\", cur)": 1,
    "kdbPick(khId, \"\", \"data-srpk\")": 1,
+   "khActsBtn(p.name)": 1,
    "l": 1,
    "opts(commNames, r?.comm || \"\", \"اختر الجالية\")": 1,
    "opts(groups, KDB.comm, \"كل الجاليات\")": 1,
@@ -1056,6 +1052,7 @@
   },
   "src/modules/add4.js": {
    "all": 1,
+   "coBtns(c)": 1,
    "l": 2,
    "mtx(GOVS.map(g => [g, g]), TYPES.map(t => [t, TPL[t]]), (g, t) => E.filter(e => e.gov === g && e.type === t).length)": 1,
    "mtx(WEEK.map(d => [d, DAYS[d]]), SL.map(s => [s, s]), (d, s) => E.filter(e => RUN(e) && e.days.includes(d) && slotName(e.time) === s).length)": 1,
@@ -1084,7 +1081,7 @@
    "vSermRec()": 1
   },
   "src/modules/add43.js": {
-   "S.canWrite ? `<div class=\"sr-f\">${!r.reviewed_at ? `<input class=\"f\" id=\"srn-${r.id}\" placeholder=\"ملاحظة القسم (اختياري)\"><button type=\"button\" class=\"btn btn-primary\" data-srok=\"${r.id}\">اطّلعت</button>` : r.review_note ? `<span class=\"s\">ملاحظة القسم: ${esc(r.review_note)}</span>` : \"\"}${[\"error\", \"waiting_key\"].includes(r.status) ? `<button type=\"button\" class=\"btn\" data-srretry=\"${r.id}\">إعادة الترجمة</button>` : \"\"}${r.translation && r.fri && S.ftopics.some(t => t.fri === r.fri) ? `<button type=\"button\" class=\"btn\" data-srcmp=\"${r.id}\">${r.adherence ? \"إعادة المقارنة\" : \"مقارنة بموضوع الخطبة\"}</button>` : \"\"}</div>` : \"\"": 1,
+   "S.canWrite ? `<div class=\"sr-f\">${!r.reviewed_at ? `<input class=\"f\" id=\"srn-${r.id}\" placeholder=\"ملاحظة القسم (اختياري)\"><button type=\"button\" class=\"btn btn-primary\" data-srok=\"${r.id}\">اطّلعت</button>` : r.review_note ? `<span class=\"s\">ملاحظة القسم: ${esc(r.review_note)}</span>` : \"\"}${[\"error\", \"waiting_key\"].includes(r.status) ? `<button type=\"button\" class=\"btn\" data-srretry=\"${r.id}\">إعادة الترجمة</button>` : \"\"}</div>` : \"\"": 1,
    "kwD(st)": 1,
    "kwT(en)": 1,
    "kwT(p.sent || r.created_at)": 1,
@@ -1099,6 +1096,7 @@
    "r.secs ? \" · \" + mmss2(r.secs) : \"\"": 1,
    "r.secs || 1": 1,
    "s.at ? fmt(String(s.at).slice(0, 10)) : i > cur ? \"عادةً \" + dd(s.typ) : \"\"": 1,
+   "srActs(r)": 1,
    "srProof(r)": 1,
    "src": 1,
    "st[0]": 1,
@@ -1327,6 +1325,8 @@
   "src/modules/add93.js": {
    "c.st": 2,
    "fri": 4,
+   "fsKhBtns(id, fri, k, c)": 1,
+   "fsSwapBtns(id, fri)": 1,
    "n(s)": 1,
    "opts(GOVS, f.fsgov, \"كل المحافظات\")": 1,
    "opts(areas, f.fsarea, \"كل المناطق\")": 1,
