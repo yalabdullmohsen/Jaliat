@@ -88,9 +88,9 @@ function srfView(c,d){
 function srfAll(c,ref){
  const L=(S.srecs||[]).filter(r=>r.fri===c.fri&&r.kind==="sermon"&&!r.proof?.withdrawn), k=srfEl("section","","sk-card");
  k.append(srfEl("h3","تسجيلات هذه الجمعة"),srfEl("p",L.length?"وصل "+arCount(L.length,"تسجيل")+(ref?".":". تظهر المقارنة بعد حفظ الخطبة."):"لم يصل تسجيل بعد. تظهر التسجيلات هنا فور إرسالها من البوابة.","s"));
- const rate=r=>{const t=r.translation||r.transcript||"",n=SK.words(t).length;if(!t.trim())return {o:-1,l:r.status==="error"?"تعذّر التفريغ":"لم يُفرّغ بعد",k:""};if(n<60||(r.secs>300&&n/(r.secs/60)<25))return {o:0,l:"التفريغ ناقص",k:"warn"};if(!ref)return {o:1,l:"جاهز للمقارنة",k:"ok"};const m=SK.match(ref.body,t),a=m.yes.length,z=a+m.no.length;return {o:1+m.pct,l:"ورد "+a+" من "+z,k:m.pct>=50?"ok":"warn"};};
+ const rate=r=>{if(r.lite)return {o:-1,l:"جارٍ التحميل",k:""};const t=r.translation||r.transcript||"",n=SK.words(t).length;if(!t.trim())return {o:-1,l:r.status==="error"?"تعذّر التفريغ":"لم يُفرّغ بعد",k:""};if(n<60||(r.secs>300&&n/(r.secs/60)<25))return {o:0,l:"التفريغ ناقص",k:"warn"};if(!ref)return {o:1,l:"جاهز للمقارنة",k:"ok"};const m=SK.match(ref.body,t),a=m.yes.length,z=a+m.no.length;return {o:1+m.pct,l:"ورد "+a+" من "+z,k:m.pct>=50?"ok":"warn"};};
  const u=srfEl("div","","sk-all");for(const [rec,g] of L.map(x=>[x,rate(x)]).sort((x,y)=>y[1].o-x[1].o)){const b=srfBtn("",()=>void srfOpen(rec),"sk-one"),t=srfEl("span");t.append(srfEl("b",rec.mosque||"مسجد غير محدد"),srfEl("span",[rec.khatib,rec.secs?arCount(Math.max(1,Math.round(rec.secs/60)),"دقيقة"):""].filter(Boolean).join(" · "),"s"));b.append(t,srfEl("span",g.l,"chip "+g.k));u.append(b);}
- k.append(u);return k;
+ k.append(u);if(L.some(r=>r.lite))void srecText(L).then(ok=>{if(ok&&k.isConnected)k.replaceWith(srfAll(c,ref));});return k;
 }
 function srfEdit(c,p,ref){
  /* خطوتان: ارفع الملف (أو ألصق النص)، ثم راجع ما فهمه النظام واحفظ */

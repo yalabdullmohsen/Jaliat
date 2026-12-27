@@ -184,7 +184,9 @@ function wqxLive(){ if (WQX.ch || !sb.channel) return;
   WQX.ch = sb.channel("wqx").on("postgres_changes", { event:"INSERT", schema:"public", table:"wqx_events" }, p => { const e = p.new || {};
     if (!e.event_key || WQX.seen.has(e.event_key)) return; WQX.seen.add(e.event_key); WQX.at = 0; WQX.hAt = 0;
     if (WQX_EV[e.kind] && !["doc_new", "status_change"].includes(e.kind)) toast(`وثيقة: ${WQX_EV[e.kind]}${e.payload?.no ? " · " + e.payload.no : ""}`);
-    if (S.view === "watheqa" && $("#drawer").hidden) wqxLoad().then(() => render()); }).subscribe(); }
+    wqxSoon(); }).subscribe(); }
+/* مزامنة دفعة كتب تصل حدثًا لكل كتاب: قراءة واحدة كل خمس ثوانٍ على الأكثر، ولا تبدأ وأخرى جارية (27/12 11:40 ص: 12 قراءة معًا، فشل منها 7) */
+function wqxSoon(){ if (WQX.soon) return; WQX.soon = setTimeout(() => { WQX.soon = 0; if (S.view !== "watheqa" || !$("#drawer").hidden) return; if (WQX.busy) return wqxSoon(); wqxLoad().then(() => render()); }, Math.max(1500, 5000 - (Date.now() - (WQX.lv || 0)))); WQX.lv = Date.now(); }
 
 /* ---------- الربط بالصفحة ---------- */
 hookOn("vWatheqa", h => { const top = wqxMonitor() + wqxPanel(), i = h.indexOf('<div class="wqk panel">');

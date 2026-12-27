@@ -3,7 +3,7 @@ let srecCh = null;
 function srecLive(){ try { if (srecCh) sb.removeChannel(srecCh);
   srecCh = sb.channel("srecs").on("postgres_changes", { event:"*", schema:"public", table:"sermon_recs" }, p => { const n = p.new;
     if (p.eventType === "DELETE") S.srecs = S.srecs.filter(x => x.id !== p.old?.id);
-    else if (n?.id && n.comm !== "__test__" && (!n.dept || n.dept === jlSec())) { const o = S.srecs.find(x => x.id === n.id); S.srecs = [{ ...(o || {}), ...n }, ...S.srecs.filter(x => x.id !== n.id)].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))); }
+    else if (n?.id && n.comm !== "__test__" && (!n.dept || n.dept === jlSec())) { const o = S.srecs.find(x => x.id === n.id); S.srecs = [{ ...(o || {}), ...n, lite:n.translation === undefined && !!o?.lite }, ...S.srecs.filter(x => x.id !== n.id)].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))); }
     if (S.view === "sermrec" && $("#drawer").hidden) render(); }).subscribe(); } catch (e) { logErr("add70:8", e); } }
 hookOn("boot9", () => { srecLive(); }, "add70:_boot70");
 /* احتياط إن لم يُفعَّل البث الفوري على الجدول: تحديث كل دقيقة والصفحة مفتوحة */
@@ -62,7 +62,7 @@ async function srMonthLoad70(force=false){
   const terms="and(fri.gte."+a+",fri.lt."+z+"),and(fri.is.null,recorded_at.gte."+from+",recorded_at.lt."+until+"),and(fri.is.null,recorded_at.is.null,created_at.gte."+from+",created_at.lt."+until+")";
   const r=srMonthClean70(await sbAll("sermon_recs",{filter:q=>q.eq("dept",dept).neq("comm","__test__").or(terms),order:[["created_at",false]]}));
   if(gen!==m.gen||scope!==srMonthScope70())return;
-  const next=r.filter(x=>srMonthDept70(x,dept)&&srMonthKey70(x)===ym),ids=new Set(next.map(x=>x.id));S.srecs=S.srecs.slice(0,300).filter(x=>srMonthKey70(x)!==ym||ids.has(x.id));
+  const next=r.filter(x=>srMonthDept70(x,dept)&&srMonthKey70(x)===ym),ids=new Set(next.map(x=>x.id));S.srecs=S.srecs.filter(x=>srMonthKey70(x)!==ym||ids.has(x.id));
   m.rows=next;srMonthMerge70(next);m.loaded=true;
  }catch(_){if(gen===m.gen&&scope===srMonthScope70())m.error=true}
  finally{if(gen===m.gen&&scope===srMonthScope70()){m.pending=false;srMonthRender70()}}
@@ -91,7 +91,7 @@ document.addEventListener("input", ev => { if (ev.target.id !== "sr-q") return; 
 document.addEventListener("click", ev => { if (!ev.target.closest("[data-srclr]")) return; delete S.f.srcm; render(); });
 /* شهر اختاره النظام لا الموظف: ينتقل إلى الشهر الجديد مع وصول أول تسجيل فيه */
 function srMonthRoll70(m){ const now=srMonthDate70(new Date()),dept=jlSec(); if(m.auto&&m.choice<now&&S.srecs.some(r=>r.comm!=="__test__"&&srMonthDept70(r,dept)&&srMonthKey70(r)===now))m.choice=now; }
-function srecMonth70(){ const m=srMonthState70();void srMonthIndex70(); srMonthRoll70(m); if(m.choice&&m.month!==m.choice)void srMonthLoad70(); const t = srTab(), dept=jlSec(), all = S.srecs.filter(r => srMonthDept70(r,dept) && r.comm !== "__test__" && (m.choice==="recent" || (m.loaded && srMonthKey70(r)===m.choice))).slice(0,m.choice==="recent"?300:undefined), n = k => k === "all" ? all.length : all.filter(r => srKind(r) === k).length;
+function srecMonth70(){ const m=srMonthState70();void srMonthIndex70(); srMonthRoll70(m); if(m.choice&&m.month!==m.choice)void srMonthLoad70(); if(m.choice==="recent"&&!m.txt&&S.srecs.some(r=>r.lite)){m.txt=true;void srecText(S.srecs.slice(0,300)).then(ok=>{m.txt=!ok;if(ok)srMonthRender70();});} const t = srTab(), dept=jlSec(), all = S.srecs.filter(r => srMonthDept70(r,dept) && r.comm !== "__test__" && (m.choice==="recent" || (m.loaded && srMonthKey70(r)===m.choice))).slice(0,m.choice==="recent"?300:undefined), n = k => k === "all" ? all.length : all.filter(r => srKind(r) === k).length;
   const head = srMonthControl70(m) + `<div class="toolbar sr-fl"><div class="seg">${SR70.map(x => `<button type="button" class="${t === x[0] ? "on" : ""}" data-srtab="${esc(x[0])}">${esc(x[1])} <span class="num">${esc(String(n(x[0])))}</span></button>`).join("")}</div>
     <div class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input class="f" id="sr-q" type="search" placeholder="ابحث: خطيب، مسجد، جالية، منسق، أو كلمة من الترجمة" value="${esc(S.f.srq || "")}" autocomplete="off"></div>${S.f.srcm ? `<button type="button" class="btn" data-srclr>${esc(S.f.srcm)} ×</button>` : ""}</div>`;
   if (t === "kh") return head + vKhRecord();   /* يُفتح من تنبيه صفحة المكافآت */
