@@ -58,12 +58,10 @@ function lectForm(name){ const k = nkey(name), L = S.E.filter(e => e.names.some(
     ${lkPanel("المساجد", [...new Set(L.map(e => e.mosque).filter(Boolean))].map(id => lkRow("i-dome", "مسجد " + (mosBy[id]?.name || id), mosBy[id]?.area || "", `mos:${id}`)))}
     ${lkPanel("الجاليات", [...new Set(L.map(e => e.comm).filter(Boolean))].map(c => `<button type="button" class="lk-i" data-comm="${esc(c)}"><svg><use href="#i-users"/></svg><span class="lk-t"><b>${esc(c)}</b></span></button>`))}
     ${lkPanel("تصاريحه", pm.slice(0, 10).map(pmRow))}`, `<button class="btn btn-ghost" data-close>إغلاق</button>`); }
-hookOn("actForm", (_r, id, preset) => { const e = id && S.byId.get(id); if (!e || S.form?.kind !== "act") return;
-  const rows = [e.mosque && mosBy[e.mosque] ? lkRow("i-dome", "مسجد " + mosBy[e.mosque].name, [mosBy[e.mosque].area, mosBy[e.mosque].gov].filter(Boolean).join("، "), `mos:${e.mosque}`) : "",
+const actGoto = e => lkPanel("انتقل إلى", [e.mosque && mosBy[e.mosque] ? lkRow("i-dome", "مسجد " + mosBy[e.mosque].name, [mosBy[e.mosque].area, mosBy[e.mosque].gov].filter(Boolean).join("، "), `mos:${e.mosque}`) : "",
     ...e.names.map(n => `<button type="button" class="lk-i" data-lect="${esc(n)}"><svg><use href="#i-people"/></svg><span class="lk-t"><b>المحاضر: ${esc(n)}</b></span></button>`),
     e.comm ? `<button type="button" class="lk-i" data-comm="${esc(e.comm)}"><svg><use href="#i-users"/></svg><span class="lk-t"><b>الجالية: ${esc(e.comm)}</b></span></button>` : "",
-    ...e.cf.map(c => lkRow("i-cal", `يتعارض مع نشاط ${c.o.n}`, [c.o.comm, c.o.lect, c.o.time].filter(Boolean).join(" · "), `act:${c.o.id}`, `<span class="chip bad">تعارض</span>`))];
-  const html = lkPanel("انتقل إلى", rows); if (html) $("#drawer .drawer-b")?.insertAdjacentHTML("beforeend", html); }, "add96:actForm");
+    ...e.cf.map(c => lkRow("i-cal", `يتعارض مع نشاط ${c.o.n}`, [c.o.comm, c.o.lect, c.o.time].filter(Boolean).join(" · "), `act:${c.o.id}`, `<span class="chip bad">تعارض</span>`))]);
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-lect]"); if (!t) return; ev.stopPropagation(); lectForm(t.dataset.lect); }, true);
 
 /* 4) تنبيهات من البيانات داخل «ملخص الآن» في الجرس (لا إشعارات إضافية) */

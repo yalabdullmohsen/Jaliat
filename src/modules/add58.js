@@ -30,9 +30,7 @@ document.addEventListener("click", ev => { const t = ev.target.closest("button")
   if (t.dataset.cmnew !== undefined) return cmForm(); if (t.dataset.cmsave !== undefined) return cmSave(t); });
 document.addEventListener("change", ev => { if (ev.target.id === "cm-g") { const w = $("#cm-gn-w"); if (w) w.hidden = ev.target.value !== "__new"; } });
 /* every employee can delete an activity (Yousef's decision) */
-hookOn("actForm", (r, id, preset) => {
-  if (id && !S.admin && S.canWrite && S.form?.kind === "act" && !$("#delwrap")) $(".drawer-f")?.insertAdjacentHTML("beforeend", `<span style="margin-inline-start:auto" id="delwrap"><button class="btn btn-danger" data-del>حذف</button></span>`);
-  return r; }, "add58:actForm");
+
 /* sermon recordings page now also holds religious lessons recorded from the portal */
 TITLES.sermrec = "تسجيلات الخطب والدروس";
 (function(){ const s = document.querySelector('#nav [data-nav="sermrec"] span'); if (s) s.textContent = "تسجيلات الخطب والدروس"; })();

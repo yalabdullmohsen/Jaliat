@@ -12,10 +12,7 @@ hookOn("priorities", P0 => { const P = P0; if (!canPermit()) return P; const L =
   return P; }, "add91:_prio91");
 
 /* بطاقة النشاط: إن وصلت موافقته ولم يصدر تصريحه يظهر زر الإصدار أعلاها */
-hookOn("actForm", (r, id) => {
-  if (id && canPermit() && S.form?.kind === "act" && permitNeeds().some(x => x.e.id === id)) $("#drawer .drawer-b")?.insertAdjacentHTML("afterbegin",
-    `<div class="check ok pi-act"><b>تمت الموافقة على هذا النشاط ولم يصدر تصريحه</b><span>البيانات تتعبّأ من الموافقة تلقائيًا.</span><button type="button" class="btn btn-primary" data-pact="${esc(id)}">إصدار تصريح</button></div>`);
-  return r; }, "add91:actForm");
+const actPermitAsk = id => canPermit() && permitNeeds().some(x => x.e.id === id) ? `<div class="check ok pi-act"><b>تمت الموافقة على هذا النشاط ولم يصدر تصريحه</b><span>البيانات تتعبّأ من الموافقة تلقائيًا.</span><button type="button" class="btn btn-primary" data-pact="${esc(id)}">إصدار تصريح</button></div>` : "";
 
 /* الحقول المطلوبة بأسمائها كما يراها المستخدم */
 const PI_REQ = [["p-sheikh", "اسم المحاضر"], ["p-mosque", "المسجد"], ["p-date", "تاريخ الدرس"]];

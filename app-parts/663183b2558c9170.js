@@ -24,7 +24,6 @@
 "a8arscS":t=>{if(!(!S.me||t.data?.uid!==S.me.id||t.data.sec===jlSec())){if($("#drawer").hidden)return location.reload();toast("بدّلت القسم في صفحة أخرى. أكمل أو أغلق النموذج ثم حدّث هذه الصفحة")}},
 "KIJI2UL":function(t){draftsWipe(),secTabs?.postMessage({uid:S.me?.id,sec:t})},
 "8dSq1XX":function(){const t=$("#drawer .drawer-f");if(!t||S.form?.kind!=="act")return;const e=a=>a.matches(".btn-primary,.btn-ok,.btn-done,[data-close],.df-more"+(isTouch()||innerWidth<700?"":",.btn-danger,.bad-t,#delwrap,[data-pfrom]"))||a.hidden,n=[...t.children].filter(a=>!e(a));let s=t.querySelector(":scope > .df-more");if(!(!s&&n.length<3||!n.length)){s||(s=document.createElement("details"),s.className="df-more",s.innerHTML='<summary class="btn">المزيد</summary><div></div>',t.appendChild(s));for(const a of n)!a.textContent.trim()&&(a.title||a.getAttribute("aria-label"))&&a.append(" "+(a.title||a.getAttribute("aria-label"))),s.lastElementChild.appendChild(a)}},
-"vG94VW2":()=>{footFold();const t=$("#drawer .drawer-f");t&&new MutationObserver(footFold).observe(t,{childList:!0})},
 "F4kujaV":t=>{const e=$(".df-more[open]");e&&!t.target.closest(".df-more>summary")&&(e.open=!1)},
 "Qp2EyJy":async t=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",t))].map(e=>e.toString(16).padStart(2,"0")).join(""),
 "NeFUo16":t=>[t.day,t.khatib,t.mosque].filter(Boolean).join(" ").replace(/[\\/:*?"<>|\u0000-\u001f]+/g," ").replace(/\s+/g," ").trim().slice(0,90)+` ${t.etag.slice(0,10)}.${t.path.split(".").pop()}`,

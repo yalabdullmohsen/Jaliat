@@ -9,7 +9,7 @@ const head = html.slice(0, html.indexOf("</head>"));
 const code = head.match(/<script>(\/\* JL-THEME[\s\S]*?)<\/script>/)[1];
 
 function run(stored, dark) {
-  const attrs = {}, meta = { content: "#F8F6F0", setAttribute(k, v) { this[k] = v; } }, store = { ...(stored ? { "pc-theme": stored } : {}) }, L = [];
+  const attrs = {}, meta = { content: "#F1EDE3", setAttribute(k, v) { this[k] = v; } }, store = { ...(stored ? { "pc-theme": stored } : {}) }, L = [];
   const mq = { matches: !!dark, addEventListener: (_, f) => L.push(f) };
   const w = { matchMedia: () => mq };
   const ctx = { window: w, matchMedia: w.matchMedia, localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } },
@@ -20,20 +20,20 @@ function run(stored, dark) {
 }
 
 test("الافتراضي نهاري ولو كان الجهاز ليليًا، ولون الشريط فاتح", () => {
-  const r = run(null, true); assert.equal(r.attrs["data-theme"], "light"); assert.equal(r.cs(), "light"); assert.equal(r.meta.content, "#F8F6F0"); assert.equal(r.P.get(), "light");
+  const r = run(null, true); assert.equal(r.attrs["data-theme"], "light"); assert.equal(r.cs(), "light"); assert.equal(r.meta.content, "#F1EDE3"); assert.equal(r.P.get(), "light");
   assert.equal(run("قيمة غريبة", true).attrs["data-theme"], "light");
 });
 
 test("الحفظ: «ليلي» يُحفظ على الجهاز ويُطبَّق فورًا وفي الفتح التالي، و«نهاري» يمسح المفتاح", () => {
   const r = run(null, false); r.P.set("dark");
-  assert.equal(r.store["pc-theme"], "dark"); assert.equal(r.attrs["data-theme"], "dark"); assert.equal(r.meta.content, "#101613");
+  assert.equal(r.store["pc-theme"], "dark"); assert.equal(r.attrs["data-theme"], "dark"); assert.equal(r.meta.content, "#141B17");
   assert.equal(run(r.store["pc-theme"], false).attrs["data-theme"], "dark", "يبقى بعد إعادة الفتح");
   r.P.set("light"); assert.equal(r.store["pc-theme"], undefined); assert.equal(r.attrs["data-theme"], "light");
 });
 
 test("«حسب الجهاز» يتبع prefers-color-scheme ويتغيّر حيًا، والاختيار الصريح لا يتأثر بتغيّر الجهاز", () => {
   const a = run("auto", true); assert.equal(a.attrs["data-theme"], "dark");
-  a.flip(false); assert.equal(a.attrs["data-theme"], "light"); a.flip(true); assert.equal(a.attrs["data-theme"], "dark"); assert.equal(a.meta.content, "#101613");
+  a.flip(false); assert.equal(a.attrs["data-theme"], "light"); a.flip(true); assert.equal(a.attrs["data-theme"], "dark"); assert.equal(a.meta.content, "#141B17");
   const l = run("light", false); l.flip(true); assert.equal(l.attrs["data-theme"], "light");
   const d = run("dark", true); d.flip(false); assert.equal(d.attrs["data-theme"], "dark");
 });

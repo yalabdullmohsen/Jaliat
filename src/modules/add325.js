@@ -16,5 +16,5 @@ document.addEventListener("click", async ev => { const b = ev.target.closest && 
 /* قوائم الجالية في النماذج: المعتمدة فقط (مع إبقاء القيمة الحالية إن كانت قديمة) */
 function fxPruneComm(sel){ const el = $(sel); if (!el) return; const pend = new Set((S.comms || []).filter(c => c.pending).map(c => c.name));
   [...el.options].forEach(o => { if (o.value && pend.has(o.value) && o.value !== el.value) o.remove(); }); }
-hookOn("actForm", r => { fxPruneComm("#f-comm"); return r; }, "add325:actForm");
+
 hookOn("listForm:done", () => fxPruneComm("#l-comm"), "add325:listForm");
