@@ -69,9 +69,9 @@ function vHalls0(){
 const HO_WHY = ["تعارض مع حجز آخر في الوقت نفسه", "القاعة موقوفة مؤقتًا", "القاعة غير متاحة في هذا اليوم", "الطلب مقدّم متأخرًا", "بيانات الطلب غير مكتملة", "العدد لا يناسب القاعة", "بطلب من المنسق"];
 const hoAuto = b => bkPaused(b.hall) ? HO_WHY[1] : bkClash(b.hall, b.day, b.t_from, b.t_to, b.id).length ? HO_WHY[0] : "";
 const hoReq = b => b?.data?.src === "portal" && !!b.data.req;
-function hoPanel(b, val){ const v = val ?? b.data?.off_reason ?? hoAuto(b), pick = HO_WHY.find(x => v === x || v.startsWith(x + "، ")) || "", txt = pick ? v.slice(pick.length + 2) : v;
+function hoPanel(b, val){ const v = val ?? b.data?.off_reason ?? (b.status === "ملغى" ? "" : hoAuto(b)), pick = HO_WHY.find(x => v === x || v.startsWith(x + "، ")) || "", txt = pick ? v.slice(pick.length + 2) : v;
   return `<div class="ho-p" data-hop="${esc(b.id)}"><b>سبب الإلغاء</b><div class="ho-c" role="group" aria-label="سبب الإلغاء">${HO_WHY.map(x => `<button type="button" class="av-f" data-howhy="${esc(x)}" aria-pressed="${x === pick}">${esc(x)}</button>`).join("")}</div>
-    <textarea class="f" rows="2" maxlength="200" data-hotxt aria-label="تفاصيل السبب" placeholder="سبب آخر أو تفاصيل (اختياري)">${esc(txt)}</textarea>${hoReq(b) ? `<p class="s ho-m" aria-live="polite">${esc(hoMsg(v))}</p>` : ""}</div>`; }
+    <textarea class="f" rows="2" maxlength="200" data-hotxt aria-label="تفاصيل السبب" placeholder="سبب آخر أو تفاصيل (اختياري)">${esc(txt)}</textarea>${hoReq(b) && b.status !== "ملغى" ? `<p class="s ho-m" aria-live="polite">${esc(hoMsg(v))}</p>` : ""}</div>`; }
 const hoRead = root => { const p = (root || document).querySelector("[data-hop]"); return p ? [p.querySelector("[data-howhy][aria-pressed=true]")?.dataset.howhy, p.querySelector("[data-hotxt]").value.trim().replace(/\s+/g, " ").replace(/[.،\s]+$/, "")].filter(Boolean).join("، ") : ""; };
 const hoMsg = v => `يصل المنسق: نعتذر عن حجز القاعة في الموعد المطلوب.${v ? ` السبب: ${v}.` : ""}${v.startsWith(HO_WHY[6]) ? "" : " يمكنكم اختيار موعد آخر."}`;
 const hoSync = p => { const m = p.querySelector(".ho-m"); if (m) m.textContent = hoMsg(hoRead(p.parentElement)); };

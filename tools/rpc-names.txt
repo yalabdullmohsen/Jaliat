@@ -45,6 +45,7 @@ obligations_list
 permit_assets_get
 permit_attach
 permit_auto_decide
+permit_sync_now
 portal_circular_alert_read
 portal_comms
 portal_coord_signup

@@ -119,7 +119,7 @@ function permitListRow(p, action = ""){
   const details = [d.mosque, d.date ? fmt(d.date) : "", d.time].filter(Boolean).join(" · ");
   return `<article class="wq-i permit-list-row"><bdi dir="ltr" class="num wq-no">${esc(p.no)}</bdi><span class="wq-t"><b>${esc(d.sheikh || "—")}</b>${details ? `<span class="s">${esc(details)}</span>` : ""}</span><span class="wq-m"><span class="chip ${esc(tone)}">${esc(arStatus(status))}</span><span class="s">حتى ${fmt(p.until)}</span>${p.issued_at ? `<span class="s pl-by">${pname(p.issued_by) ? `أصدره ${esc(pname(p.issued_by))}` : "أُصدر"}<br>${esc(fmtTime(p.issued_at))}</span>` : ""}</span><div class="permit-list-actions">${permitOpenButton(p)}${action}</div></article>`;
 }
-function vPermits(){ return hookPipe("vPermits", () => axPermitsView(() => hookPipe("vPermits:list", vPermits0))); }
+function vPermits(){ return pauBox() + hookPipe("vPermits", () => axPermitsView(() => hookPipe("vPermits:list", vPermits0))); }
 function vPermits0(){
   const q = String(S.f.pq || "").trim(); const L = S.permits.filter(p => !q || qhas([p.no, p.data?.sheikh, p.data?.mosque, p.data?.topic].join(" "), q));
   return `${canPermit() ? `<div class="check ok" id="pn-tour"><span><b>جولة التصاريح</b><br><span class="s">شرح على الشاشة: كيف تصدر وتعدّل وترسل، وكيف تصدر لكتاب فيه أكثر من مسجد.</span></span><button class="btn btn-primary" type="button" data-tour="permits-new">ابدأ الجولة</button></div>` : ""}<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input type="search" class="f" id="pq" data-fk="pq" placeholder="ابحث برقم التصريح أو المحاضر أو المسجد…" value="${esc(S.f.pq || "")}"></div>
