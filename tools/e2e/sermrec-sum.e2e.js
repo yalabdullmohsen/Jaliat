@@ -31,6 +31,13 @@ const seed = () => { const D = window.__DB, now = new Date().toISOString(), T = 
     await p.click(`.sr-i:has([data-srplay="s2"]) details.sr-tr > summary`); await T();
     const g = await p.$eval(`.sr-i:has([data-srplay="s2"]) .sr-tw`, e => { const a = e.querySelector(".sr-ts").getBoundingClientRect(), t = e.querySelector("p:not(.sr-ts p)").getBoundingClientRect(); return { side:Math.abs(a.top - t.top) < 4 && a.right <= t.left + 2, hid:a.height === 0 }; });
     ok(w > 820 ? g.side : g.hid, `${w}: الملخص بجانب النص في الحاسوب، وغير مكرر في الجوال ${JSON.stringify(g)}`);
+    /* v760: من لم يسجّل، ورسالة لكل منسق. التسجيل القصير والمسحوب لا يُحسبان، والذي بلا مسجد في الكشف يظهر */
+    await p.evaluate(() => { const F = recFris()[0], R = (id, kh, secs, proof) => ({ id, kind:"sermon", fri:F, kh_id:kh, secs, proof:proof || {}, khatib:"خطيب " + id, mosque:"مسجد " + id }); S.khatibs = new Map([["h1", "الأول", "أ"], ["h2", "الثاني", "أ"], ["h3", "الثالث", "ب"], ["h4", "الرابع", "ب"]].map(([id, m, c]) => [id, { mosque:"تجربة " + m, area:"السالمية", pri:"خطيب " + m, comm:"جالية " + c + " - منسق " + c }]));
+      S.coords = [{ name:"منسق أ", comm:"جالية أ - منسق أ", role:"منسق", phone:"50000001", status:"أساسي" }]; Object.assign(RCV, { k:jlSec(), at:Date.now() + 1e6, rows:[R("a", "h1", 900), R("b", "h2", 20), R("c", "h3", 900, { withdrawn:"2026-12-27" }), R("d", null, 900)] }); S.f.rcop = 1; render(); }); await T();
+    const rc = await p.$eval(".rcv", e => e.innerText), wa = decodeURIComponent(await p.$eval(".rcv a[href*='wa.me']", e => e.href));
+    ok(/سجّل 1 من 4/.test(rc) && /تسجيل واحد بلا مسجد|تسجيل بلا مسجد/.test(rc) && /لا هاتف مسجل للمنسق/.test(rc) && !/تجربة الأول/.test(rc), `${w}: تغطية التسجيل: ${rc}`);
+    ok(/96550000001/.test(wa) && /تجربة الثاني/.test(wa) && !/تجربة الأول|الثالث/.test(wa) && /#rec/.test(wa) && /وفقكم الله/.test(wa), `${w}: رسالة المنسق: ${wa}`);
+    if (SHOTS) await (await p.$(".rcv")).screenshot({ path:path.join(SHOTS, `rcv-${w}.png`) });
     if (SHOTS) { await (await p.$(`.sr-i:has([data-srplay="s1"])`)).screenshot({ path:path.join(SHOTS, `sr-short-${w}.png`) }); await (await p.$(`.sr-i:has([data-srplay="s2"])`)).screenshot({ path:path.join(SHOTS, `sr-open-${w}.png`) }); }
     await ctx.close(); }
   await b.close(); srv.close();
