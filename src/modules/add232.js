@@ -276,8 +276,7 @@ function docLessons(no){ const L = docActs(no), b = $(".drawer-b"); if (!L.lengt
   if (r) r.insertAdjacentHTML("afterend", h); else b.insertAdjacentHTML("afterbegin", h); }
 hookOn("listForm:done", (kind, key) => { if (S.form?.kind !== "list" || !(S.form.i >= 0)) return;
   if (kind === "co") relPut([["co", S.form.i, "الملف الشامل للمنسق"], ["comm", S.coords[S.form.i]?.comm, "الجالية: " + S.coords[S.form.i]?.comm]]); else if (kind === "doc") { relPut(relComm(docBy[key]?.comm)); docLessons(key); } else if (kind === "mos") relPut([["mos", key, "الملف الشامل للمسجد"]]); }, "add232:listForm");
-hookOn("actForm", (r, id, preset) => { const e = id && S.byId?.get(id); if (!e || S.form?.kind !== "act" || $("#sim-wrap-act")) return r;
-  $(".drawer-b")?.insertAdjacentHTML("beforeend", `<div id="sim-wrap-act">${simBtn("act", id)}</div>`); setTimeout(() => S.form?.kind === "act" && S.form.id === id && relPut(relActs([e])), 0); return r; }, "add232:actForm");
+
 if (typeof wqForm === "function") { hookOn("wqForm", (r, id) => { if (S.form?.kind === "wq" && !$(".drawer-b [data-sim]") && !$("#sim-box")) $(".drawer-b")?.insertAdjacentHTML("beforeend", simBtn("wq", id)); return r; }, "add232:wqForm"); }
 hookOn("palAll", A0 => { const A = A0;
   A.push({ g:"الصفحات", t:"مركز المعرفة", s:"التعاميم والقرارات والأدلة والكتب", ic:"i-doc", run:() => go("kb"), txt:"مركز المعرفه الذاكره المؤسسيه تعاميم تعميم قرارات ادله دليل اجراءات بحث" });

@@ -115,7 +115,6 @@
    "aiNote": 1
   },
   "src/modules/add123.js": {
-   "aiBtn(`data-aicf=\"${esc(id)}\"`, \"اقترح حلًّا للتعارض\", \"بديل متاح من بيانات المنصة يختاره المساعد الذكي\")": 1,
    "aiNote": 1,
    "alts.map(a => esc(a.label)).join(\"<br>\")": 1
   },
@@ -215,6 +214,7 @@
    "part(woPanel)": 1,
    "part(wqParentLine, w)": 1,
    "part(wqTodoBox)": 1,
+   "pd": 2,
    "permitKind(p).noun": 3,
    "permitKind(p).title": 1,
    "permitKind(p).verb": 1,
@@ -376,10 +376,11 @@
    "t": 2
   },
   "src/modules/add205.js": {
-   "dis()": 3,
+   "dis()": 4,
    "fld(\"f-hall\", \"القاعة\", `<select class=\"f\" id=\"f-hall\"${dis()}><option value=\"\">اختر القاعة</option>${HALLS.map(h => `<option value=\"${h.id}\"${h.id === hid ? \" selected\" : \"\"}>${esc(h.name)}، ${esc(h.venue)}</option>`).join(\"\")}</select>`)": 1,
    "fld(\"f-tf\", \"من الساعة\", `<input type=\"time\" class=\"f\" id=\"f-tf\" value=\"${esc(a.tf || \"\")}\"${dis()}>`)": 1,
-   "fld(\"f-tt\", \"إلى الساعة\", `<input type=\"time\" class=\"f\" id=\"f-tt\" value=\"${esc(a.tt || \"\")}\"${dis()}>`)": 1
+   "fld(\"f-tt\", \"إلى الساعة\", `<input type=\"time\" class=\"f\" id=\"f-tt\" value=\"${esc(a.tt || \"\")}\"${dis()}>`)": 1,
+   "l": 1
   },
   "src/modules/add207.js": {
    "attr": 1,
@@ -636,7 +637,6 @@
    "p3Kpis(ent, I)": 1,
    "p3Rel(ent)": 1,
    "rule": 1,
-   "simBtn(\"act\", id)": 1,
    "snip(x)": 1
   },
   "src/modules/add233.js": {
@@ -1206,10 +1206,6 @@
    "fld(\"ce-l\", \"اللغة\", `<input class=\"f\" id=\"ce-l\" value=\"${esc(c.lang || \"\")}\">`)": 1,
    "t": 1
   },
-  "src/modules/add76.js": {
-   "dis()": 1,
-   "opts(AUD, audOf(a))": 1
-  },
   "src/modules/add78.js": {
    "cls": 1,
    "ic": 1,
@@ -1360,12 +1356,16 @@
    "!c ? \"\" : avBar(filterAp(S.E.filter(e => e.comm === c), { type:f.ctype, day:f.cday, gov:f.cgov, st:\"\" }), f.cst !== undefined ? f.cst : \"active\", \"cst\")": 1,
    "[\"t1\",\"t2\",\"t3\"][i]": 1,
    "actsTable(list, false)": 1,
+   "aiBtn(`data-aicf=\"${esc(id)}\"`, \"اقترح حلًّا للتعارض\", \"بديل متاح من بيانات المنصة يختاره المساعد الذكي\")": 1,
    "body": 1,
    "c": 2,
    "colorFn ? colorFn(k) : \"var(--primary)\"": 1,
    "d": 1,
-   "dis()": 22,
+   "dis()": 23,
+   "e ? part(actExecBox, e) + part(actPermitAsk, id) + (e.cf?.length ? part(cfPanel, e) + part(actCfTask, e) : \"\") : \"\"": 1,
+   "e ? part(actLinks, e) + part(actGoto, e) + (e.cf?.length && S.canWrite ? `<div class=\"ai-row\">${aiBtn(`data-aicf=\"${esc(id)}\"`, \"اقترح حلًّا للتعارض\", \"بديل متاح من بيانات المنصة يختاره المساعد الذكي\")}<div class=\"ai-host\"></div></div>` : \"\") + `<div id=\"sim-wrap-act\">${simBtn(\"act\", id)}</div>` : \"\"": 1,
    "extra": 1,
+   "fld(\"f-aud\", \"الفئة\", `<select class=\"f\" id=\"f-aud\"${dis()}>${opts(AUD, audOf(saved))}</select>`)": 1,
    "fld(\"f-comm\", \"الجالية\", `<select class=\"f\" id=\"f-comm\"${dis()}>${opts(commNames, a.comm, \"اختر الجالية\")}</select>`)": 1,
    "fld(\"f-doc\", \"رقم الموافقة\", inp(\"f-doc\", a.doc, ' list=\"dl-docs\" placeholder=\"مثال: 2609-4783\" autocomplete=\"off\"'), \" \")": 1,
    "fld(\"f-end\", \"إلى تاريخ\", `<input type=\"date\" class=\"f\" id=\"f-end\" value=\"${esc(a.end||\"\")}\"${dis()}>`, \"فارغ = من الموافقة\")": 1,
@@ -1404,12 +1404,15 @@
    "foot || \"\"": 1,
    "hint": 1,
    "i+1": 3,
+   "id ? part(cmBlock, \"acts\", id) : \"\"": 1,
+   "id || preset ? \"\" : part(actDraftBox)": 1,
    "input": 1,
    "l": 1,
    "label": 1,
    "lkComm()": 1,
    "mosOpts(gov, a.mosque)": 1,
    "n/max*100": 1,
+   "opts(AUD, audOf(saved))": 1,
    "opts(GOVS, f.cgov, \"كل المحافظات\")": 1,
    "opts(GOVS, gov, \"اختر المحافظة\")": 1,
    "opts(GOVS, k.gov, \"اختر\")": 1,
@@ -1426,6 +1429,10 @@
    "opts(commNames, n.comm, \"عامة\")": 1,
    "opts(t, it[k], \"اختر\")": 1,
    "p/max*100": 1,
+   "part(actHallBox, saved)": 1,
+   "part(actPermitBtns, e)": 1,
+   "part(actRepField, id ? a.rep : preset?.rep)": 1,
+   "part(actTaskBtn, id)": 1,
    "past": 1,
    "r": 1,
    "rnDocCell(d)": 1,
@@ -1433,6 +1440,7 @@
    "s.cf": 1,
    "s.kh": 1,
    "s.run": 1,
+   "simBtn(\"act\", id)": 1,
    "t": 2
   }
  }

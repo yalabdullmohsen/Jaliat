@@ -26,7 +26,7 @@ async function applyFix(f){ const shut = drawerNow();
   const a = S.acts.get(f.id); if (!a) return;
   try { await T.put("acts", f.id, { ...a, ...f.patch }); toast(`تم: ${f.label}`); if (shut()) setTimeout(() => { const e = S.byId.get(f.id); if (e && $("#drawer").hidden) actForm(f.id); }, 600); } catch (e) { writeFail(e); }
 }
-hookOn("actForm", (_r, id, preset) => { const e = id && S.byId.get(id); if (e?.cf?.length && S.form?.kind === "act") $(".drawer-b")?.insertAdjacentHTML("afterbegin", cfPanel(e)); }, "add15:actForm");
+
 
 /* ---------- today's priorities: one ranked, actionable list ---------- */
 function priorities(){ return hookPipe("priorities", prioBase); }   /* ARC-02 (B14): الأساس ثم التحويلات المسجّلة */

@@ -279,10 +279,9 @@ async function cfCreate(){ const shut = drawerNow();
   S.tasks = [...(data || []), ...S.tasks]; shut(); render(); toast(`أُسندت ${arCount(rows.length, "مهمة")} إلى ${pname(who)} ووصله إشعار`);
 }
 /* buttons on activity / approval / request forms */
-hookOn("actForm", (_r, id, preset) => { const e = id && S.byId.get(id); if (!tkMgr() || S.form?.kind !== "act") return;
-  if (e && e.cf.length) $(".drawer-b")?.insertAdjacentHTML("afterbegin", `<div class="check bad"><b>هذا النشاط عليه ${arCount(e.cf.length, "تعارض")}</b><span class="br-acts"><button type="button" class="btn btn-primary" data-tkfrom="cf|${esc(id)}">إسناد مهمة لحل التعارض</button></span></div>`);
-  if (!id) return; const t = linkedTask(`#act:${id}`);
-  $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", t ? `<button class="btn btn-ghost" type="button" data-task="${t.id}">مسندة إلى ${esc(pname(t.assignee))}</button>` : `<button class="btn btn-ghost" type="button" data-tkfrom="act|${esc(id)}">${icon("i-users")} إسناد</button>`); }, "add14:actForm");
+/* إسناد النشاط أو تعارضه إلى موظف */
+const actCfTask = e => tkMgr() && e?.cf.length ? `<div class="check bad"><b>هذا النشاط عليه ${arCount(e.cf.length, "تعارض")}</b><span class="br-acts"><button type="button" class="btn btn-primary" data-tkfrom="cf|${esc(e.id)}">إسناد مهمة لحل التعارض</button></span></div>` : "";
+const actTaskBtn = id => { if (!tkMgr()) return ""; const t = linkedTask(`#act:${id}`); return t ? `<button class="btn btn-ghost" type="button" data-task="${t.id}">مسندة إلى ${esc(pname(t.assignee))}</button>` : `<button class="btn btn-ghost" type="button" data-tkfrom="act|${esc(id)}">${icon("i-users")} إسناد</button>`; };
 
 /* v353: إسناد الطلب صار من «مسار الطلب» (المسؤول عن الطلب، add340)، فلا زر «إسناد مهمة متابعة» مكرر هنا. */
 /* the head of section can route anything to the concerned employee */

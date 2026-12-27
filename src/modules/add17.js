@@ -205,10 +205,12 @@ async function assetsSave(){ const shut = drawerNow();
 }
 
 /* ---------- wiring ---------- */
-hookOn("actForm", (_r, id, preset) => { const e = id && S.byId.get(id); if (!e || !canPermit() || S.form?.kind !== "act") return;
+/* أزرار التصريح في نموذج النشاط: أول موعد قادم للنشاط */
+function actPermitBtns(e){ if (!e || !canPermit()) return "";
   const nextD = (() => { for (let i = 0; i < 14; i++) { const iso = addDays(TODAY, i); if (e.days.includes(dOf(iso).getDay())) return iso; } return addDays(TODAY, 1); })();
   const sl = e.sl || [1140, 1200], hhmm = m => `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`;
-  $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost" type="button" data-pfrom="${esc(id)}" data-pd="${esc(JSON.stringify({ sheikh:(e.lect || "").split(" / ")[0], mosque:`${e.mosName}${e.area ? "، " + e.area : ""}`, topic:e.title || "", date:nextD, t_from:hhmm(sl[0]), t_to:hhmm(sl[1]), act_id:id }))}">تصريح</button>`); }, "add17:actForm");
+  const pd = esc(JSON.stringify({ sheikh:(e.lect || "").split(" / ")[0], mosque:`${e.mosName}${e.area ? "، " + e.area : ""}`, topic:e.title || "", date:nextD, t_from:hhmm(sl[0]), t_to:hhmm(sl[1]), act_id:e.id }));
+  return `<button class="btn btn-ghost" type="button" data-pfrom="${esc(e.id)}" data-pd="${pd}">تصريح</button>${S.admin ? `<button class="btn btn-ghost" type="button" data-pgfrom="1" data-pd="${pd}">تفويض تصريح</button>` : ""}`; }
 linkOn("permit", id => { if (S.view !== "permits") go("permits"); return permitView(id); });
 linkOn("wq", id => { if (S.view !== "watheqa") go("watheqa"); return wqForm(id); });
 hookOn("answer", q => { const m = String(q).match(/\d{4}\s*-\s*\d{4}/); if (m) { const no = m[0].replace(/\s/g, ""); const L = S.wq.filter(w => w.no === no || (w.refs || []).includes(no)); const d = docBy[no];

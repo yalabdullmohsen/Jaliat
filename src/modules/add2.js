@@ -63,8 +63,7 @@ async function delComment(id, btn){
   S.cm = S.cm.filter(c => c.id !== +id); refreshCmts(); toast("حُذف التعليق");
 }
 /* attach to every record form */
- hookOn("actForm", (_r, id, preset) => { if (id && S.form?.kind === "act") attachCmts("acts", id);
-  if (id && S.form?.kind === "act") $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost cp-ask" type="button" data-iaopen>${icon("i-spark")} اسأل المساعد</button>`); }, "add2:actForm");
+ 
  hookOn("khForm", (_r, id) => { if (id && S.form?.kind === "kh") attachCmts("khatibs", id); }, "add2:khForm");
  hookOn("noteForm", (_r, id) => { if (id && S.form?.kind === "note") attachCmts("notes", id); }, "add2:noteForm");
 

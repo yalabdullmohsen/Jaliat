@@ -24,16 +24,12 @@ function ndToggle(){ const nd = S.form?.kind === "act" && S.form.type === NADWA;
   const e = $("#f-end")?.closest(".fld"); if (e) e.hidden = nd;
   const s = $("#f-start")?.closest(".fld")?.querySelector(".lbl,label"); if (s) s.textContent = nd ? "تاريخ الندوة" : "من تاريخ"; }
 /* التكرار: كل أسبوع أو أسبوع محدد من الشهر. قبل v701 لم يكن في النموذج، فكان تعديل نشاط شهري يعيده أسبوعيًا */
-hookOn("actForm", (_r, id, preset) => { const days = $("#f-days")?.closest(".fld"); if (S.form?.kind !== "act" || !days) return;
-  days.insertAdjacentHTML("afterend", fld("f-rep", "التكرار", '<select class="f" id="f-rep"></select>')); const el = $("#f-rep"), rep = (id ? S.acts.get(id) : preset)?.rep || "";
-  [["", "كل أسبوع"], ...PREP.filter(x => PORD[x[0]])].forEach(([k, l]) => el.add(new Option(l, k, false, k === rep))); el.disabled = !S.canWrite; }, "add205:rep");
-hookOn("actForm", (_r, id) => { if (S.form?.kind !== "act") return;
-  const a = id ? S.acts.get(id) || {} : {}, hid = hallOfMos(a.mosque);
-  const row = $("#f-mos")?.closest(".two"); if (!row) return;
-  row.insertAdjacentHTML("afterend", `<div id="f-nd" hidden><div class="two">${fld("f-hall", "القاعة", `<select class="f" id="f-hall"${dis()}><option value="">اختر القاعة</option>${HALLS.map(h => `<option value="${h.id}"${h.id === hid ? " selected" : ""}>${esc(h.name)}، ${esc(h.venue)}</option>`).join("")}</select>`)}
+const actRepField = rep => fld("f-rep", "التكرار", `<select class="f" id="f-rep"${dis()}>${[["", "كل أسبوع"], ...PREP.filter(x => PORD[x[0]])].map(([k, l]) => `<option value="${k}"${k === (rep || "") ? " selected" : ""}>${l}</option>`).join("")}</select>`);
+/* قاعة الندوة ووقتها: تظهر لنوع «ندوة» وحده (ndToggle) */
+function actHallBox(a){ const hid = hallOfMos(a.mosque);
+  return `<div id="f-nd" hidden><div class="two">${fld("f-hall", "القاعة", `<select class="f" id="f-hall"${dis()}><option value="">اختر القاعة</option>${HALLS.map(h => `<option value="${h.id}"${h.id === hid ? " selected" : ""}>${esc(h.name)}، ${esc(h.venue)}</option>`).join("")}</select>`)}
       <div class="two">${fld("f-tf", "من الساعة", `<input type="time" class="f" id="f-tf" value="${esc(a.tf || "")}"${dis()}>`)}${fld("f-tt", "إلى الساعة", `<input type="time" class="f" id="f-tt" value="${esc(a.tt || "")}"${dis()}>`)}</div></div>
-    <div class="hint" id="f-nd-h">تُحجز القاعة تلقائيًا في «حجز القاعات» عند الحفظ.</div></div>`);
-  ndToggle(); }, "add205:actForm");
+    <div class="hint" id="f-nd-h">تُحجز القاعة تلقائيًا في «حجز القاعات» عند الحفظ.</div></div>`; }
 /* يضم هنا ما كان في غلافي add61 (اللغة للجاليات المتعددة) وadd76 (الجمهور) بالترتيب نفسه: D-02 */
 function readAct(){ const v = readAct0(); if (v && isMulti(v.comm)) v.lang = $("#f-lang")?.value || "";
   if (v) { const s = $("#f-aud")?.value; v.aud = s ? (s === "رجال" ? "" : s) : (S.acts.get(S.form?.id)?.aud || ""); }

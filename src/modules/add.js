@@ -141,19 +141,8 @@ function exportFiltered(){
 }
 
 /* ---------- smart activity form ---------- */
-hookOn("actForm", (_r, id, preset) => {
-  
-  if (!S.form || S.form.kind !== "act") return;
-  const chk = $("#f-check");
-  $("#f-time").closest(".two").after(chk);
-  chk.insertAdjacentHTML("afterend", `<div id="f-alt"></div>`);
-  $("#f-lect").closest(".fld").insertAdjacentHTML("afterend", `<div id="f-smart"></div>`);
-  $(".drawer-b").insertAdjacentHTML("afterbegin", `<div id="f-draft"></div>`);
-  if (id && S.canWrite) $(".drawer-f [data-close]")?.insertAdjacentHTML("afterend", `<button class="btn btn-ghost" data-dup>نسخ كنشاط جديد</button>`);
-  if (preset) fillAct(preset);
-  else if (!id) { const dr = LS.get("draft", null); if (dr && dr.v && Date.now() - dr.at < 7 * 864e5 && (dr.v.comm || dr.v.lect || dr.v.mosque || dr.v.doc)) $("#f-draft").innerHTML = `<div class="smart"><b>مسودة غير محفوظة</b><span>من ${esc(fmtTime(new Date(dr.at).toISOString()))}</span><button class="btn" type="button" data-draft="1">استعادة</button><button class="btn" type="button" data-draft="0">تجاهل</button></div>`; }
-  liveCheck();
-}, "add:actForm");
+/* المسودة غير المحفوظة لنشاط جديد (أسبوع) */
+function actDraftBox(){ const dr = LS.get("draft", null); return dr && dr.v && Date.now() - dr.at < 7 * 864e5 && (dr.v.comm || dr.v.lect || dr.v.mosque || dr.v.doc) ? `<div class="smart"><b>مسودة غير محفوظة</b><span>من ${esc(fmtTime(new Date(dr.at).toISOString()))}</span><button class="btn" type="button" data-draft="1">استعادة</button><button class="btn" type="button" data-draft="0">تجاهل</button></div>` : ""; }
 function smartBox(html){ const b = $("#f-smart"); if (b) b.innerHTML = html ? `<div class="smart">${html}</div>` : ""; }
 function fillAct(v){
   if (!S.form) return;

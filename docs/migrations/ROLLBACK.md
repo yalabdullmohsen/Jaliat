@@ -30,4 +30,3 @@
 | v731a_audio_restore | ملف: 2026-12-26_v731a_down.sql |
 | v735a_flow_loops | ملف: 2026-12-27_v735a_down.sql |
 | v736a_one_notice | ملف: 2026-12-27_v736a_down.sql |
-| v732a_local_archive | ملف: 2026-12-26_v732a_down.sql |

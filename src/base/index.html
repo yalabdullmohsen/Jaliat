@@ -530,12 +530,22 @@ const plainFetch = async (url, o, lane) => { const u = String(url?.url || url), 
   if (rd) netMark(u, r?.status >= 500); return r; };
 /* إدراج مطابق حرفيًا وصل قبل اكتمال سابقه أو خلال ثانية ونصف (ضغطتان): يأخذ رد الأول ولا يُرسل ثانية. يشمل كل شاشة، ومعه قفل النوافذ */
 const INS = new Map();
+/* إعادة الإرسال بعد ضياع الرد: الطلب نفسه يحمل المعرّف نفسه عشر دقائق، فإن كان الخادم قد حفظه يرجع السجل المحفوظ بدل سجل ثانٍ. للجداول التي معرّفها uuid */
+const INS_ID = new Set(["awards", "bookings", "dept_items", "kb_items", "khatib_reserve", "khatib_temp", "permit_grants", "requests", "tasks", "watheqa_outbox", "wq_notify"]), INS_TRY = new Map();
+async function insSafe(tb, k, url, o){ let B = null; if (INS_ID.has(tb)) try { B = JSON.parse(o.body); } catch (_) { B = null; }
+  const L = Array.isArray(B) ? B : B ? [B] : []; if (!L.length || L.some(x => x.id)) return readFetch(url, o);
+  let was = INS_TRY.get(k); if (!was || performance.now() - was.at > 6e5) INS_TRY.set(k, was = { at:performance.now(), ids:L.map(() => crypto.randomUUID()) }); else was.again = true;
+  L.forEach((x, i) => { x.id = was.ids[i]; }); const U = new URL(String(url?.url || url)), cols = U.searchParams.get("columns"); if (cols) U.searchParams.set("columns", cols + ',"id"');
+  const r = await readFetch(U.href, { ...o, body:JSON.stringify(B) }); if (r.ok) { INS_TRY.delete(k); return r; } if (r.status >= 500 || !was.again) { if (r.status < 500) INS_TRY.delete(k); return r; }
+  INS_TRY.delete(k); U.searchParams.delete("columns"); U.searchParams.set("id", `in.(${was.ids.join(",")})`); const H = new Headers(o.headers || {}), min = !U.searchParams.has("select"); H.delete("content-type"); H.delete("prefer"); if (min) U.searchParams.set("select", "id");
+  const one = /vnd\.pgrst\.object/.test(H.get("accept") || ""); H.set("accept", "application/json"); const w = await readFetch(U.href, { method:"GET", headers:H }), rows = w.ok ? await w.json() : []; if (rows.length !== L.length) return r;
+  return new Response(min ? null : JSON.stringify(one ? rows[0] : rows), { status:201, headers:{ "content-type":"application/json" } }); }
 const insOnce = (url, o) => { const u = String(url?.url || url), tb = (u.match(/\/rest\/v1\/(?!rpc\/)([\w-]+)/) || [])[1], wr = o.method && o.method !== "GET" && o.method !== "HEAD";
   const up = u.includes("on_conflict=") || /resolution=/.test(new Headers(o.headers || {}).get("prefer") || "");
   if (tb && wr && (o.method !== "POST" || up)) for (const k of INS.keys()) if (k.startsWith(tb + "|")) INS.delete(k);   /* حُذف السجل أو تغيّر: إدراجه من جديد مقصود */
   if (!tb || o.method !== "POST" || up || typeof o.body !== "string") return readFetch(url, o);
   const k = tb + "|" + u + "|" + o.body, was = INS.get(k); if (was) return was.then(r => r.clone());
-  const p = readFetch(url, o), insEnd = ms => setTimeout(() => { if (INS.get(k) === p) INS.delete(k); }, ms); INS.set(k, p); p.then(r => insEnd(r.ok ? 1500 : 0), () => insEnd(0)); return p.then(r => r.clone()); };
+  const p = insSafe(tb, k, url, o), insEnd = ms => setTimeout(() => { if (INS.get(k) === p) INS.delete(k); }, ms); INS.set(k, p); p.then(r => insEnd(r.ok ? 1500 : 0), () => insEnd(0)); return p.then(r => r.clone()); };
 const authFetch = (url, o = {}) => { if (o.signal || !/\/auth\/v1\//.test(String(url?.url || url))) return insOnce(url, o); const c = new AbortController(), t = setTimeout(() => c.abort(), 12000); return fetch(url, { ...o, signal:c.signal }).finally(() => clearTimeout(t)); };
 const NET_BAD = new Set();
 function netMark(u, bad){ if (bad) NET_BAD.add(u); else if (!NET_BAD.delete(u)) return;
@@ -904,37 +914,47 @@ const fld = (id, label, input, hint) => `<div class="fld"><label for="${id}">${l
 const inp = (id, v, extra = "") => `<input class="f" id="${id}" value="${esc(v ?? "")}"${extra}${dis()}>`;
 const footSave = (del) => S.canWrite ? `<button class="btn btn-primary" data-save>حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>${del && S.admin ? `<span style="margin-inline-start:auto" id="delwrap"><button class="btn btn-danger" data-del>حذف</button></span>` : ""}` : `<button class="btn btn-ghost" data-close>إغلاق</button>`;
 
-function actFormAll(id){ return hookPipe("actForm", actForm0, ...arguments); }
-function actForm0(id){
+/* نموذج النشاط: قالب واحد بترتيبه النهائي. كل قسم من موضوع آخر دالة باسمها، وخطأ أحدها لا يُسقط النموذج (part) */
+function actFormAll(id, preset){
   const a = id ? S.acts.get(id) : { type:"درس ديني", days:[], daily:false, status:"مجدول" };
   if (!a) return;
   S.form = { kind:"act", id, days:new Set(a.days||[]), daily:!!a.daily, type:a.type || "درس ديني" };
   const timeKnown = !a.time || TIMES.includes(a.time);
   const mos = a.mosque ? mosBy[a.mosque] : null;
   const gov = a.gov || mos?.gov || "";
-  const e = id ? S.byId.get(id) : null;
-  openDrawer(id ? `نشاط رقم ${a.n}` : "إضافة نشاط", `
+  const e = id ? S.byId.get(id) : null, saved = id ? a : {}, close = `<button class="btn btn-ghost" data-close>${S.canWrite ? "إلغاء" : "إغلاق"}</button>`;
+  if (preset && S.rqBack) S.form.rq = S.rqBack;
+  const foot = `${S.canWrite ? `<button class="btn btn-primary" data-save>حفظ</button>` : ""}${close}${id ? `${part(actPermitBtns, e)}${part(actTaskBtn, id)}${e ? `<button class="btn btn-ghost" type="button" data-wa="act:${esc(id)}" title="واتساب للمنسق">${icon("i-wa")}</button><button class="btn btn-ghost" type="button" data-letter="${esc(id)}" title="مسودة كتاب وثيقة">${icon("i-doc")}</button>` : ""}
+    <button class="btn btn-ghost cp-ask" type="button" data-iaopen>${icon("i-spark")} اسأل المساعد</button>${S.canWrite ? `<button class="btn btn-ghost" data-dup>نسخ كنشاط جديد</button><span style="margin-inline-start:auto" id="delwrap"><button class="btn btn-danger" data-del>حذف</button></span>` : ""}` : ""}`;
+  openDrawer(id ? `نشاط رقم ${a.n}` : "إضافة نشاط", `${e ? part(actExecBox, e) + part(actPermitAsk, id) + (e.cf?.length ? part(cfPanel, e) + part(actCfTask, e) : "") : ""}<div id="f-draft">${id || preset ? "" : part(actDraftBox)}</div>
     ${fld("f-doc", "رقم الموافقة", inp("f-doc", a.doc, ' list="dl-docs" placeholder="مثال: 2609-4783" autocomplete="off"'), " ")}
     <div class="fld"><span class="lbl">نوع النشاط</span><div class="seg" id="f-type">${TYPES.map(t => `<button type="button" data-type="${t}" aria-pressed="${t === S.form.type}"${dis()}>${t}</button>`).join("")}</div></div>
     ${fld("f-comm", "الجالية", `<select class="f" id="f-comm"${dis()}>${opts(commNames, a.comm, "اختر الجالية")}</select>`)}
     <div class="two">${fld("f-gov", "المحافظة", `<select class="f" id="f-gov"${dis()}>${opts(GOVS, gov, "اختر المحافظة")}</select>`)}
       ${fld("f-mos", "المسجد", `<select class="f" id="f-mos"${dis()}>${mosOpts(gov, a.mosque)}</select>`)}</div>
+    ${part(actHallBox, saved)}
     <div class="two" id="newmos" hidden>${fld("f-mname", "اسم المسجد الجديد", inp("f-mname", "", ' placeholder="بدون كلمة مسجد"'))}${fld("f-marea", "المنطقة", inp("f-marea", ""))}</div>
     <div class="fld"><span class="lbl">اليوم</span><div class="days" id="f-days"><button type="button" data-daily aria-pressed="${S.form.daily}"${dis()}>يوميًا</button>${WEEK.map(d => `<button type="button" data-d="${d}" aria-pressed="${!S.form.daily && S.form.days.has(d)}"${dis()}>${DAYS[d]}</button>`).join("")}</div></div>
+    ${part(actRepField, id ? a.rep : preset?.rep)}
     <div class="two">${fld("f-time", "الوقت", `<select class="f" id="f-time"${dis()}>${opts(TIMES, timeKnown ? a.time : "__o", "اختر الوقت")}<option value="__o"${timeKnown ? "" : " selected"}>وقت آخر…</option></select>`)}
       ${fld("f-time2", "اكتب الوقت", inp("f-time2", timeKnown ? "" : a.time, ' placeholder="مثال: من 7:00 إلى 8:00 م"'))}</div>
+    <div id="f-check"></div><div id="f-alt"></div>
     ${fld("f-lect", "المحاضر", inp("f-lect", a.lect, ' list="dl-lects" autocomplete="off" placeholder="أكثر من محاضر؟ افصل بينهم بـ /"'))}
+    ${fld("f-aud", "الفئة", `<select class="f" id="f-aud"${dis()}>${opts(AUD, audOf(saved))}</select>`)}<div id="f-smart"></div>
     ${fld("f-title", "العنوان أو الموضوع", inp("f-title", a.title, ' placeholder="اختياري"'))}
     <div class="two">${fld("f-start", "من تاريخ", `<input type="date" class="f" id="f-start" value="${esc(a.start||"")}"${dis()}>`, "فارغ = من الموافقة")}
       ${fld("f-end", "إلى تاريخ", `<input type="date" class="f" id="f-end" value="${esc(a.end||"")}"${dis()}>`, "فارغ = من الموافقة")}</div>
     ${fld("f-status", "الحالة", `<select class="f" id="f-status"${dis()}>${opts(STATUS_IN, a.status || "مجدول")}</select>`)}
     ${fld("f-notes", "ملاحظات", `<textarea class="f" id="f-notes" rows="3"${dis()}>${esc(a.notes||"")}</textarea>`)}
-    <div id="f-check"></div>
     <div id="f-who" class="hint" style="font-size:12.5px;color:var(--muted)"></div>
     <datalist id="dl-docs">${S.docs.map(d => `<option value="${esc(d.no)}">${esc(d.subj)}</option>`).join("")}</datalist>
-    <datalist id="dl-lects">${[...new Set(S.E.flatMap(x => (x.lect||"").split(" / ")).filter(Boolean))].sort().map(l => `<option value="${esc(l)}">`).join("")}</datalist>`, footSave(!!id));
+    <datalist id="dl-lects">${[...new Set(S.E.flatMap(x => (x.lect||"").split(" / ")).filter(Boolean))].sort().map(l => `<option value="${esc(l)}">`).join("")}</datalist>${id ? part(cmBlock, "acts", id) : ""}${e ? part(actLinks, e) + part(actGoto, e)
+      + (e.cf?.length && S.canWrite ? `<div class="ai-row">${aiBtn(`data-aicf="${esc(id)}"`, "اقترح حلًّا للتعارض", "بديل متاح من بيانات المنصة يختاره المساعد الذكي")}<div class="ai-host"></div></div>` : "") + `<div id="sim-wrap-act">${simBtn("act", id)}</div>` : ""}`, foot);
   $("#f-time2").closest(".fld").hidden = timeKnown;
-  docHint(); liveCheck();
+  if (preset) fillAct(preset);
+  ndToggle(); docHint(); fxPruneComm("#f-comm"); liveCheck(); $("#f-aud").addEventListener("change", liveCheck);
+  footFold(); new MutationObserver(footFold).observe($("#drawer .drawer-f"), { childList:true });
+  const F = S.form; setTimeout(() => { if (S.form !== F) return; fLangSync(saved.lang); $("#f-comm")?.addEventListener("change", () => fLangSync()); if (e) relPut(relActs([e])); }, 0);
   const mt = id && S.meta.get("acts:" + id); if (mt) $("#f-who").textContent = `آخر تعديل: ${whoName(mt.by)} · ${fmtTime(mt.at)}`;
 }
 function mosOpts(gov, sel){

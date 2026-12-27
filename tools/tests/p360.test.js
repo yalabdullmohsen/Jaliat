@@ -72,7 +72,7 @@ test("ترحيل kb_items: RLS بالقسم، إضافة وتعديل للمدي
   assert.match(sql, /enable row level security/); assert.match(sql, /cur_dept\(\)/); assert.match(sql, /dept_ok/);
   assert.match(sql, /'admin','editor'/); assert.doesNotMatch(sql, /for delete/i); assert.match(sql, /التراجع/); assert.match(sql, /drop table if exists public\.kb_items/);
   assert.match(sql, /revoke all on public\.kb_items from anon/);
-  assert.match(js, /pageOn\("kb", \{ ready:true/); assert.match(js, /hookOn\("actForm"/); assert.match(js, /hookOn\("listForm:done"/);
+  assert.match(js, /pageOn\("kb", \{ ready:true/); assert.match(fs.readFileSync(path.join(__dirname, "../../src/base/index.html"), "utf8"), /simBtn\("act", id\)/); assert.match(js, /hookOn\("listForm:done"/);
   assert.doesNotMatch(js, /khForm = function/); assert.match(fs.readFileSync(path.join(__dirname, "../../src/modules/add204.js"), "utf8"), /relPut\(/, "روابط الخطيب في سطر «مرتبط به» الموحد");
   assert.match(js, /hookOn\("palAll", A0? => \{[\s\S]*?\}, "add232:_palAll232"/, "palAll عبر السجل (ARC-02)");
   assert.doesNotMatch(js, /<style/i); assert.match(css, /@media \(max-width:700px\)/);
