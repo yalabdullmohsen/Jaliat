@@ -85,6 +85,9 @@ const LANGS = (process.env.LANGS || "ar,en,id,ur").split(",");
       let nq = null; const nh = q => { if (/portal_me_submit/.test(q.url())) nq = q.postData(); }; p.on("request", nh);
       await p.locator('[data-i="0"][data-k="lect"]').first().fill("محاضر أول"); for (const n of ["ثانٍ", "ثالث"]) { await p.locator("[data-lca]").first().click(); await p.keyboard.type("محاضر " + n); }
       await p.selectOption('[data-i="0"][data-k="lectOk"]', "معتمد"); await p.evaluate(() => draw()); await p.waitForTimeout(300); await shot(p, `new-lect-${lang}-${w}`); if (await p.locator('[data-i="0"][data-k="lect"]').count() !== 3) fail.push(lang + ": المحاضرون لم يبقوا بعد إعادة الرسم");
+      { const g = await p.evaluate(() => [lcJoin("د/ محمد العلي"), lcJoin("أحمد / د/ محمد"), lcJoin("أحمد / أحمد")]); if (g.join("|") !== "د/ محمد العلي|أحمد / د/ محمد|أحمد") fail.push(lang + ": «د/ فلان» انقسم: " + g.join("|"));
+        await p.locator("[data-lca]").first().click(); await p.keyboard.type("يُحذف"); await p.waitForTimeout(900); await p.locator("[data-lcx]").nth(3).click(); await p.waitForTimeout(900);
+        if (await p.evaluate(() => Object.keys(localStorage).some(k => /draft-/.test(k) && /يُحذف/.test(localStorage.getItem(k))))) fail.push(lang + ": المحاضر المحذوف بقي في المسودة"); }
       for (let i = 0; i < 2; i++) await p.locator("[data-lca]").first().click(); if (await p.locator("[data-lca]").first().isVisible()) fail.push(lang + ": لا حد لعدد المحاضرين");
       await p.locator('form[data-form="req"] button[type="submit"]').click(); await p.waitForTimeout(800);
       p.off("request", nh); const lx = (JSON.parse(nq || "{}").p?.acts || [])[0]?.lect; if (lx !== "محاضر أول / محاضر ثانٍ / محاضر ثالث") fail.push(lang + ": محاضرو الطلب: " + lx);
