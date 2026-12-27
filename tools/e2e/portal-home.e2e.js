@@ -81,7 +81,13 @@ const LANGS = (process.env.LANGS || "ar,en,id,ur").split(",");
       if (!(await p.locator('.f.inv [data-k="summary"], .f.inv .ph-e').count())) fail.push(lang + ": الإرسال الناقص لم يعلّم الحقول");
       await shot(p, `new-${lang}-${w}`);
       await p.fill('[data-i="0"][data-k="summary"]', "نبذة تجريبية"); await p.selectOption('[data-i="0"][data-k="lectOk"]', "معتمد");  await p.selectOption('[data-i="0"][data-k="people"]', { index: 2 });
+      /* v743: أكثر من محاضر في الطلب، ويبقى بعد إعادة الرسم، والحد خمسة */
+      let nq = null; const nh = q => { if (/portal_me_submit/.test(q.url())) nq = q.postData(); }; p.on("request", nh);
+      await p.locator('[data-i="0"][data-k="lect"]').first().fill("محاضر أول"); for (const n of ["ثانٍ", "ثالث"]) { await p.locator("[data-lca]").first().click(); await p.keyboard.type("محاضر " + n); }
+      await p.selectOption('[data-i="0"][data-k="lectOk"]', "معتمد"); await p.evaluate(() => draw()); await p.waitForTimeout(300); await shot(p, `new-lect-${lang}-${w}`); if (await p.locator('[data-i="0"][data-k="lect"]').count() !== 3) fail.push(lang + ": المحاضرون لم يبقوا بعد إعادة الرسم");
+      for (let i = 0; i < 2; i++) await p.locator("[data-lca]").first().click(); if (await p.locator("[data-lca]").first().isVisible()) fail.push(lang + ": لا حد لعدد المحاضرين");
       await p.locator('form[data-form="req"] button[type="submit"]').click(); await p.waitForTimeout(800);
+      p.off("request", nh); const lx = (JSON.parse(nq || "{}").p?.acts || [])[0]?.lect; if (lx !== "محاضر أول / محاضر ثانٍ / محاضر ثالث") fail.push(lang + ": محاضرو الطلب: " + lx);
       const left = await p.evaluate(() => Object.keys(localStorage).filter(k => /^pc-(u:[^:]+:)?draft-/.test(k)) /* v248: مفتاح بهوية المنسق */.length);
       if (left) fail.push(lang + ": المسودة لم تُمسح بعد الإرسال الناجح");
       if (!calls.includes("portal_me_submit")) fail.push(lang + ": لم يُرسل الطلب");
@@ -91,6 +97,10 @@ const LANGS = (process.env.LANGS || "ar,en,id,ur").split(",");
         await go1(); await p.waitForTimeout(300); if (q0) fail.push(lang + ": أُرسل تعديل بلا تغيير");
         await p.fill("#ch-l", "محاضر آخر"); await p.locator('[data-chd="5"]').click(); await go1(); await p.waitForTimeout(700);
         const d = JSON.parse(q0 || "{}").p || {}, a0 = (d.acts || [])[0] || {}; if (a0.ed !== "edit" || a0.lect !== "محاضر آخر" || !a0.days?.includes(5) || a0.time || a0.mosque || !/المحاضر: محاضر آخر/.test(d.notes || "")) fail.push(lang + ": بيانات التعديل: " + JSON.stringify(a0) + (d.notes || ""));
+        /* v743: «تعديل المحاضر» وحده، وأكثر من محاضر */
+        await tab(p, "acts"); await p.locator("[data-chg]").first().click(); await p.selectOption("#ch-ed", "lect"); if (await p.locator("#ch-m").isVisible() || !(await p.locator("#ch-l").isVisible())) fail.push(lang + ": «تعديل المحاضر» لا يعرض المحاضر وحده");
+        await p.fill("#ch-l", "محاضر أول"); await p.click("[data-lca]"); await p.keyboard.type("محاضر ثانٍ"); await p.click("[data-lca]"); await p.keyboard.type("محاضر ثالث"); await p.locator("[data-lcx]").nth(0).click(); await shot(p, `chg-lect-${lang}-${w}`); q0 = null; await go1(); await p.waitForTimeout(700);
+        const l0 = (JSON.parse(q0 || "{}").p?.acts || [])[0] || {}; if (l0.ed !== "edit" || l0.lect !== "محاضر ثانٍ / محاضر ثالث" || l0.days || l0.mosque) fail.push(lang + ": أكثر من محاضر: " + JSON.stringify(l0));
         await tab(p, "acts"); await p.locator("[data-chg]").first().click(); await p.selectOption("#ch-ed", "notmine"); if (await p.locator("#ch-l").isVisible()) fail.push(lang + ": الحقول ظاهرة مع «ليس تابعًا لي»"); q0 = null; await go1(); await p.waitForTimeout(600); if (!/"ed":"notmine"/.test(q0 || "")) fail.push(lang + ": «ليس تابعًا لي» لم يُرسل"); p.off("request", h); }
       // v383: استبدال الخطيب: الرقم المدني للبديل إلزامي ويُرسل مع الطلب ولا يبقى في الجهاز
       await tab(p, "new"); await p.locator('[data-kind="استبدال"]').click(); await p.waitForTimeout(400);
