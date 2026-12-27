@@ -214,14 +214,14 @@ const rbFmtPct = (c, p) => { const v = rbPct(c, p); return v == null ? "جديد
 const rbKeyLabel = (grp, k) => grp === "month" && /^\d{4}-\d{2}$/.test(k) ? `${MONTHS[+k.slice(5) - 1]} ${k.slice(0, 4)}` : k;
 function rbStatuses(){ const c = RB.cache[RB.src]; return c ? [...new Set(c.rows.map(r => r.status).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ar")) : []; }
 function rbComms(){ const c = RB.cache[RB.src]; const A = new Set((S.comms || []).map(x => x.name)); if (c) c.rows.forEach(r => r.comm && A.add(r.comm)); return [...A].sort((a, b) => a.localeCompare(b, "ar")); }
-const rbHead = () => `<div class="rb-ph only-print"><div class="rb-ph-org"><b>وزارة الشؤون الإسلامية</b><span>إدارة العلاقات الخارجية</span><span>قسم الجاليات ورعاية المهتدين وطلبة البعوث</span></div>
+const rbHead = () => `<div class="rb-ph only-print"><div class="rb-ph-org"><b>وزارة الشؤون الإسلامية</b><span>إدارة العلاقات الخارجية</span><span>${esc(secName())}</span></div>
   <div class="rb-ph-t"><h2>${esc(RB.name || "تقرير " + RB_SRC[RB.src].l)}</h2><span>${esc(RB.res ? `من ${fmt(RB.res.P.from)} إلى ${fmt(RB.res.P.to)} م` : "")}</span><span>تاريخ الإصدار ${fmt(TODAY)} م</span></div></div>`;
 function vRbuild(){
   const sel = (id, cur, opts, lab) => `<label class="rb-f"><span>${lab}</span><select class="f" id="${id}">${opts.map(([v, l]) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`;
   if (!rbGrps(RB.src).includes(RB.grp)) RB.grp = "comm";
   const P = rbPeriod(rbCfg(), TODAY), saved = rbSaved(), R = RB.res;
   const ctrl = `<div class="panel rb-ctl no-print"><div class="rb-row">
-    ${sel("rb-src", RB.src, Object.entries(RB_SRC).map(([k, v]) => [k, v.l]), "المصدر")}
+    ${sel("rb-src", RB.src, Object.entries(RB_SRC).filter(([k]) => k !== "sermons" || jlFri()).map(([k, v]) => [k, v.l]), "المصدر")}
     ${sel("rb-pre", RB.preset, Object.entries(RB_PRE), "الفترة")}
     ${RB.preset === "custom" ? `<label class="rb-f"><span>من</span><input class="f" type="date" id="rb-from" value="${esc(RB.from || P.from)}"></label><label class="rb-f"><span>إلى</span><input class="f" type="date" id="rb-to" value="${esc(RB.to || P.to)}"></label>` : ""}
     ${sel("rb-grp", RB.grp, rbGrps(RB.src).map(g => [g, rbGrpLabel(RB.src, g)]), "التجميع حسب")}
@@ -264,7 +264,7 @@ function rbOpen(k, side){
 async function rbXlsx(){
   const R = RB.res; if (!R) return toast("أصدر التقرير أولًا");
   try { await loadXLSX(); } catch (e) { return toast("تعذّر تحميل أداة Excel، تحقق من الاتصال"); }
-  const gl = rbGrpLabel(R.src, R.grp), head = [["وزارة الشؤون الإسلامية — إدارة العلاقات الخارجية — قسم الجاليات ورعاية المهتدين وطلبة البعوث"], [RB.name || "تقرير " + RB_SRC[R.src].l], [`الفترة: ${fmt(R.P.from)} إلى ${fmt(R.P.to)} · المقارنة: ${fmt(R.P.pfrom)} إلى ${fmt(R.P.pto)}`], []];
+  const gl = rbGrpLabel(R.src, R.grp), head = [["وزارة الشؤون الإسلامية، إدارة العلاقات الخارجية، " + secName()], [RB.name || "تقرير " + RB_SRC[R.src].l], [`الفترة: ${fmt(R.P.from)} إلى ${fmt(R.P.to)} · المقارنة: ${fmt(R.P.pfrom)} إلى ${fmt(R.P.pto)}`], []];
   const sum = [...head, [gl, "الفترة الحالية", "الفترة السابقة", "الفرق", "التغير"], ...R.groups.map(g => [sxMask(rbKeyLabel(R.grp, g.k)), g.cur.length, g.prev.length, g.cur.length - g.prev.length, rbFmtPct(g.cur.length, g.prev.length)]), ["الإجمالي", R.cur, R.prev, R.cur - R.prev, rbFmtPct(R.cur, R.prev)]];
   const recs = side => R.groups.flatMap(g => g[side].map(r => { const o = { [gl]:sxMask(rbKeyLabel(R.grp, g.k)) }; for (const [c, v] of Object.entries(r.cols)) o[c] = sxMask(v); return o; }));
   const wb = XLSX.utils.book_new(); wb.Workbook = { Views:[{ RTL:true }] };

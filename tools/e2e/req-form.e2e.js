@@ -47,7 +47,10 @@ const setup = LAG => { S.me = S.me || { id:"u1", role:"admin", name:"موظف ا
     /* 6) رد متأخر لطلب سابق لا يكتب فوق ما فُتح بعده، ولا يعيد فتح نافذة أُغلقت */
     await p.evaluate(() => { const a = reqForm("f4"), b = reqForm("f6"); return Promise.all([a, b]); }); await p.waitForTimeout(LAG + 200); ok(/ط-906/.test(await tx(".drawer-h h3")) && !await has(".ae354") && await has("#rq-reply") && !await has("[data-rqsave]"), `${w}: طلب متأخر كتب فوق المفتوح`); await shot("inq");
     await p.evaluate(() => { const a = reqForm("f4"); closeDrawer(); return a; }); await p.waitForTimeout(200); ok(await p.evaluate(() => $("#drawer").hidden && !S.form), `${w}: طلب متأخر أعاد فتح النافذة`);
-    /* 7) اطلاع فقط: بلا أزرار تغيّر الطلب */
+    /* 7) نشاط تالف في البيانات: الطلب يُفتح ولا يعلق على «جارٍ التجهيز» */
+    for (const bad of [[null], [{ days:"1" }], [{ alt:"x" }]]) { await p.evaluate(bad => { S.reqs[0].data.acts = bad; return reqForm("f1"); }, bad); ok(!await has(".rd5-wait") && (await has("[data-rqdel]") || await has(".drawer-b .check.bad")), `${w}: بيانات تالفة علّقت الطلب ${JSON.stringify(bad)}`); }
+    await p.evaluate(() => { S.reqs[0].data.acts = []; });
+    /* 8) اطلاع فقط: بلا أزرار تغيّر الطلب */
     await p.evaluate(() => { S.canWrite = false; return reqForm("f1"); }); ok(!await p.evaluate(() => document.querySelector("#drawer").querySelector("[data-rqadd],[data-rqedit],[data-rqrm],[data-rq2wa],[data-rqdone],[data-rqsave],[data-rqapprove],[data-rf340],[data-rqdel]")), `${w}: أزرار كتابة لحساب اطلاع`);
     await ctx.close(); }
   await b.close(); srv.close(); if (errs.length) { console.error("FAIL\n" + errs.join("\n")); process.exit(1); } console.log("req-form: ok");

@@ -45,7 +45,7 @@ function fsMonth(F){ const ids = fsRows(F[0]).map(x => x.id);
   return `<div class="panel fs-p" id="fs-sheet"><div class="kt-title">جدول خطباء الجاليات · ${fmt(F[0])} إلى ${fmt(F[F.length - 1])}</div><div class="table-wrap"><table class="kt fs-tb"><thead><tr><th>المسجد</th><th>الجالية</th>${F.map(x => `<th>${fmt(x)}</th>`).join("")}</tr></thead><tbody>
     ${ids.map(id => { const k = S.khatibs.get(id); return `<tr><td>${esc(k.mosque || "")}</td><td>${esc(k.comm || "")}</td>${F.map(x => { const c = fsRows(x).find(r => r.id === id)?.c || fsCell(x, id, k); return `<td class="fs-${c.st}">${esc(c.name || "—")}</td>`; }).join("")}</tr>`; }).join("")}
     </tbody></table></div></div>`; }
-const fsWaText = fri => { const R = fsRows(fri); return `*جدول خطباء الجاليات*\nالجمعة ${fmt(fri)}\n\n` + R.map((x, i) => `${i + 1}. ${x.k.mosque || ""} (${[x.k.area, x.k.gov].filter(Boolean).join("، ")}): ${x.c.name || "بلا خطيب"}`).join("\n") + `\n\n${WA_W}\n${waSign()}`; };
+const fsWaText = fri => { const R = fsRows(fri); return `*جدول خطباء الجاليات*\nالجمعة ${fmt(fri)}\n\n` + R.map((x, i) => `${i + 1}. ${x.k.mosque || ""} (${[x.k.area, x.k.gov].filter(Boolean).join("، ")}): ${x.c.name || "بلا خطيب"}`).join("\n") + `\n\n${WA_W}\n${secName()}`; };
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-fsfri],[data-fsmonth],[data-fsst],[data-fsprint],[data-fswa],[data-fsbak],[data-fspri]"); if (!t) return; const D = t.dataset;
   if (D.fsfri) { FS.fri = D.fsfri; FS.month = false; return render(); }
   if (D.fsmonth !== undefined) { FS.month = !FS.month; return render(); }

@@ -10,7 +10,7 @@ const ME = { ok:true, comm:"الهندية", dept:"com_m", me:{ id:"a1", name:"�
   await new Promise(r => srv.on("listening", r)); const base = `http://localhost:${srv.address().port}`, fail = [], sent = [], ups = [];
   const b = await chromium.launch({ ...(process.env.CHROMIUM_EXEC ? {executablePath:process.env.CHROMIUM_EXEC} : {}), args:["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
   const ctx = await b.newContext({ viewport:{ width:390, height:844 }, permissions:["microphone"], locale:"ar", serviceWorkers:"block" }), p = await ctx.newPage();
-  p.on("pageerror", e => fail.push("JS: " + e.message)); const says = []; p.on("dialog", d => { says.push(d.message()); d.accept(); });
+  p.on("pageerror", e => fail.push("JS: " + e.message)); const says = []; p.on("dialog", d => { fail.push("نافذة متصفح: " + d.message()); d.accept(); }); await p.exposeFunction("__say", t => { says.push(t); }); await p.addInitScript(() => addEventListener("DOMContentLoaded", () => new MutationObserver(() => { const t = document.getElementById("say-l")?.textContent; if (t && t !== window.__last) { window.__last = t; window.__say(t); } }).observe(document.body, { childList:true, subtree:true, characterData:true })));
   await ctx.route(/supabase\.co|jsdelivr|cdnjs|googleapis|gstatic/, async rt => { const q = rt.request(), u = q.url(), fn = (/\/rpc\/(\w+)/.exec(u) || [])[1]; let body = {};
     if (q.method() === "PUT") { ups.push((q.postDataBuffer() || []).length); } else if (/portal-upload/.test(u)) body = { ok:true, path:"portal/a1/x.webm", url:"https://nybuospfwbbtejvjivhd.supabase.co/put" };
     else if (fn === "portal_me") body = ME; else if (fn === "portal_me_sermon") { sent.push(JSON.parse(q.postData()).p); body = { ok:true }; }

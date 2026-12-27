@@ -53,7 +53,7 @@ async function dcLatestBackup(button){
     if (error || !data?.at || !data?.data || typeof data.data !== "object") return toast("تعذّر تنزيل النسخة المحفوظة. راجع النسخ الاحتياطية.");
     const counts = {};
     for (const [key, value] of Object.entries(data.data)) if (Array.isArray(value)) counts[key] = value.length;
-    dcDownload({system:"إنجاز",dept:"قسم الجاليات",at:data.at,format:2,counts,data:data.data}, bk342Name(data.at, "json"));
+    dcDownload({system:"إنجاز",dept:"كل الأقسام",at:data.at,format:2,counts,data:data.data}, bk342Name(data.at, "json"));
     toast("نُزّلت آخر نسخة محفوظة للاستخدام الداخلي");
   } catch (_) { toast("تعذّر تنزيل النسخة المحفوظة. حاول مرة أخرى."); }
   finally { dcBackupBusy = false; button.disabled = false; button.removeAttribute("aria-busy"); }

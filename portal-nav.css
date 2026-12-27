@@ -2,7 +2,7 @@
 .pn-ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .pn-s{height:36px;min-width:36px;border-radius:var(--radius-pill);border:1px solid var(--line);background:var(--card);color:var(--mu);display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 9px;cursor:pointer;font:inherit;font-size:var(--fs-sm);flex:none}
 .pn-s span{display:none}.pn-s[hidden]{display:none}
-@media (min-width:700px){.pn-s{min-width:200px;justify-content:flex-start;padding:0 12px}.pn-s span{display:inline}}
+@media (min-width:701px){.pn-s{min-width:200px;justify-content:flex-start;padding:0 12px}.pn-s span{display:inline}}
 #av.on{box-shadow:0 0 0 2px var(--g)}
 .pn-soon{margin:12px 0;border-color:color-mix(in srgb,var(--w) 40%,var(--line))}.pn-soon>.pn-ic{width:24px;height:24px;color:var(--w)}.pn-soon .btn{width:auto;flex:none}
 .pn-links{display:flex;flex-wrap:wrap;gap:8px 16px}
@@ -14,7 +14,7 @@
 .pn-ri:hover,.pn-ri:focus-visible{background:var(--gs);outline:0}.pn-ri .pn-ic{color:var(--g)}.pn-ri span{display:grid;min-width:0}.pn-ri b{font-size:var(--fs-md)}.pn-ri small{font-size:var(--fs-xs);color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stat.apd{cursor:pointer}
 /* الحاسوب: الشريط تنقل علوي تحت الرأس مباشرة */
-@media (min-width:1000px){
+@media (min-width:901px){
   .tabs{top:calc(59px + env(safe-area-inset-top));bottom:auto;border-top:0;border-bottom:1px solid var(--line);padding:4px 16px}
   .tabs-in{display:flex!important;justify-content:center;gap:4px;max-width:680px}
   .tabs button{grid-auto-flow:column;gap:8px;padding:9px 16px;font-size:var(--fs-md)}.tabs svg{width:19px;height:19px}
@@ -39,6 +39,6 @@ main.w,main.w>*,.card{min-width:0}.card{max-width:100%}.tabs-in{grid-template-co
 .seg{display:flex;flex-wrap:wrap}.seg button,.seg a{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 /* الجوال: أيقونة اللغة وحدها ليظهر اسم البوابة والجالية كاملين */
 @media (max-width:560px){#lgb{font-size:0;gap:0;padding:0;width:42px;height:42px;justify-content:center;flex:none}.bar-in{gap:8px}}
-@media (max-width:374px){html:not([lang="ar"]) .tabs button{font-size:var(--fs-2xs);line-height:1.35}}
+@media (max-width:360px){html:not([lang="ar"]) .tabs button{font-size:var(--fs-2xs);line-height:1.35}}
 
-/* زرا التصريح معًا: يلتفّان كوحدة على الجوال */.pl-f{display:inline-flex;gap:8px}@media (max-width:480px){.pl-f{flex:1 1 100%}.pl-f .btn.p{flex:1;justify-content:center}}
+/* زرا التصريح معًا: يلتفّان كوحدة على الجوال */.pl-f{display:inline-flex;gap:8px}@media (max-width:560px){.pl-f{flex:1 1 100%}.pl-f .btn.p{flex:1;justify-content:center}}

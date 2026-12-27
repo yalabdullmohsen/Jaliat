@@ -14,7 +14,7 @@
 "wIdRyrm":function(){return SLA.log===null?'<div class="sla-empty">جارٍ تحميل السجل…</div>':SLA.logErr?`<div class="check warn">${esc(SLA.logErr)}</div>`:SLA.log.length?`<ol class="sla-log">${SLA.log.map(t=>{const e=SLA_DEF[t.key];return`<li><div class="sla-lh"><b>${esc(t.after&&t.after.label||e&&e.label||t.key)}</b><span class="num">${esc(typeof fmtTime=="function"?fmtTime(t.at):String(t.at||"").slice(0,16))}</span><span>${esc(t.by_name||"—")}</span></div>
       <ul>${(t.changed||[]).map(n=>`<li><span>${esc(SLA_F[n]||n)}:</span> <s>${esc(slaVal(n,t.before&&t.before[n]))}</s> ← <b>${esc(slaVal(n,t.after&&t.after[n]))}</b></li>`).join("")}</ul>
       <p class="sla-why"><span>السبب:</span> ${esc(t.reason||"")}</p></li>`}).join("")}</ol>`:'<div class="sla-empty">لا تعديلات بعد. كل تعديل يُسجَّل هنا بسببه وقيمته السابقة، ولا يُحذف.</div>'},
-"hMamr4b":function(){slaLoad();const t=slaAll(),e=[...new Set(t.map(i=>i.proc))],n=SLA.f,s=n?t.filter(i=>i.proc===n):t,a=slaCanEdit(),o=t.filter(i=>i.kind!=="رسمية").length;return`<div class="sla-page">
+"xlur4B2":function(){slaLoad();const t=slaAll().filter(i=>jlFri()||!/^(?:sc|rewards|friday)\./.test(i.key)),e=[...new Set(t.map(i=>i.proc))],n=SLA.f,s=n?t.filter(i=>i.proc===n):t,a=slaCanEdit(),o=t.filter(i=>i.kind!=="رسمية").length;return`<div class="sla-page">
     <section class="panel sla-head">
       <div class="sla-ht"><b>إعدادات المهل</b><span class="chip gold">${slaN(t.length)} قاعدة</span><span class="chip">${slaN(o)} تشغيلية استرشادية</span></div>
       <p class="s">مرجع واحد لكل المهل في النظام: الرادار والالتزامات ومركز المعاملات ومساعد إكمال المعاملة والمساعد المحلي تقرأ من هذا الجدول، فلا تختلف المهلة بين شاشة وأخرى.</p>

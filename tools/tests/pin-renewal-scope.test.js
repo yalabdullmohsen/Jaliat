@@ -17,6 +17,6 @@ test("أزرار التجديد للبند الصحيح فقط، وليس لحج
  assert.ok(!X.pinRenewRow(button("request|missing"),"request","missing"));
 });
 test("صف الطلب وأزراره من pinRow وحدها، ولا وحدة تعدّله بعد الرسم",()=>{
- const row=read(188); for(const s of ["data-rn2no","rrmBtn(","data-pinno","rn343Btn(","rqDoneTx(","rqDqBtn("]) assert.ok(row.slice(row.indexOf("function pinRow"),row.indexOf("function pinBody")).includes(s),s);
+ const row=read(188); for(const s of ["data-rn2no","rrmBtn(","data-pinno","rn343Btn(","rqDoneTx(","rqDqBtn("]) assert.ok(row.slice(row.indexOf("function pinRenewBtns"),row.indexOf("function pinBody")).includes(s),s);
  for(const n of [328,333,335,336,341,343]) assert.doesNotMatch(read(n),/querySelectorAll\([^)]*(pin-r|data-pin)/,"add"+n);
 });

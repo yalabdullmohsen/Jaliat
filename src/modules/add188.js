@@ -111,8 +111,13 @@ function pinDoneRequest(r){
 function pinBadge(){ const b = document.querySelector('#nav [data-nav="portal"]'); if (!b) return; const n = pinView().open.length;
   let s = b.querySelector(".nb"); if (!s) { s = document.createElement("span"); s.className = "nb"; b.appendChild(s); } s.textContent = n || ""; s.hidden = !n; }
 /* صف الطلب بكل أزراره في مكان واحد (v664، كانت ست وحدات تعدّله بعد الرسم): التجديد: نسخ الكتاب (add328)، تم التأكيد (add341)، لا يرغب (add335)، حذف (add343). والطلب: من أنجزه (add333) و«تم عمل اللازم» (add336) */
+/* أزرار طلب التجديد في «طلبات البوابة» و«طلبات المنسقين»: نسخ الكتاب، والحسم عند جوابين، وتم التأكيد، ولا يرغب، وحذف من القائمة */
+function pinRenewBtns(x, v){ const id = String(x.id), two = x.k === "renew" && x.sum?.two, rn = !two && pinRenewScope(x.k, id, v), key = rn ? rrmKey(x.k, id) : "";
+  return (rn && x.k === "renew" ? `<button type="button" class="btn" data-rn2no="${esc(id)}">نسخ كتاب التجديد</button>` : "")
+    + (two && S.canWrite ? `<button type="button" class="btn" data-rndec="نعم|${esc(id)}">يُجدَّد</button><button type="button" class="btn" data-rndec="لا|${esc(id)}">لا يُجدَّد</button>` : "")
+    + (key && S.canWrite ? rrmBtn(key, x.comm) + `<button type="button" class="btn btn-ghost rt-no" data-pinno="${esc(x.k + "|" + id)}">لا يرغب بالتجديد</button>` + rn343Btn(key, x.comm) : ""); }
 function pinRow(x, v){ const w = PIN.what(x), hot = x.score >= 85, id = String(x.id), pin = x.k + "|" + id, r = x.k === "request" ? v.R.get(id) : null, rk = r || (x.k === "request" ? (S.reqs || []).find(q => String(q.id) === id) : null);
-  const two = x.k === "renew" && x.sum?.two, rn = !two && pinRenewScope(x.k, id, v), key = rn ? rrmKey(x.k, id) : "", ed = key && S.canWrite, done = rqDoneTx(rk);
+  const two = x.k === "renew" && x.sum?.two, rn = !two && pinRenewScope(x.k, id, v), key = rn ? rrmKey(x.k, id) : "", done = rqDoneTx(rk);
   /* 21/12/2026 (تسهيل «تحتاج إجراء»): الصف كله يفتح الطلب، والشارة نوع الطلب الفعلي، وحالة الرد تظهر فقط إن رُدّ ولم يكتمل الإجراء */
   return `<div class="pv-r pin-r${hot ? " pv-new" : ""}" data-pin="${esc(pin)}"><div class="pv-n"><b><span class="chip ${hot ? "bad" : x.score >= 60 ? "warn" : ""}">${esc(rk ? rq5Kind(rk) : PIN.KIND[x.k] || x.k)}</span> ${esc(x.comm || "")}${x.who ? ` · ${esc(x.who)}` : ""}</b>${x.no ? `<span class="pin-no">رقم الطلب <b class="num">ط-${esc(x.no)}</b></span>` : ""}
       ${w ? `<span dir="auto" class="pin-w">${esc(w)}</span>` : ""}${r && PIN.hasReply(r) ? `<span class="chip ok">${esc(PIN.requestState(r))}</span>` : ""}
@@ -121,10 +126,7 @@ function pinRow(x, v){ const w = PIN.what(x), hot = x.score >= 85, id = String(x
     + (two ? `<span class="chip bad">جوابان مختلفان</span>${two.map(y => `<span>${esc(y.comm)}: <b>${y.answer === "نعم" ? "يريد التجديد" : "لا يريد التجديد"}</b></span>`).join("")}` : "")
     + (x.dup ? `<span class="chip warn">${esc(x.dup)}</span>` : "") + (x.clash ? `<span class="chip bad">متعارض: ${esc(x.clash)}</span>` : "") + (done ? `<span class="chip ok rq-dn">${esc(done)}</span>` : "")
     + `</div><div class="pv-b"><button type="button" class="btn btn-primary" data-pin="${esc(pin)}">فتح</button>`
-    + (rn && x.k === "renew" ? `<button type="button" class="btn" data-rn2no="${esc(id)}">نسخ كتاب التجديد</button>` : "")
-    + (two && S.canWrite ? `<button type="button" class="btn" data-rndec="نعم|${esc(id)}">يُجدَّد</button><button type="button" class="btn" data-rndec="لا|${esc(id)}">لا يُجدَّد</button>` : "")
-    + (ed ? rrmBtn(key, x.comm) + `<button type="button" class="btn btn-ghost rt-no" data-pinno="${esc(pin)}">لا يرغب بالتجديد</button>` + rn343Btn(key, x.comm) : "")
-    + `</div>` + (rk && rqDqOk(rk) ? rqDqBtn(rk) : "") + `</div>`; }
+    + pinRenewBtns(x, v) + `</div>` + (rk && rqDqOk(rk) ? rqDqBtn(rk) : "") + `</div>`; }
 /* جوابان مختلفان من جاليتين على موافقة مشتركة: الموظف يحسم، والخادم يحفظ من حسم والجوابين (v721) */
 async function rnDecide(t){ const [ans, no] = t.dataset.rndec.split("|"); if (!S.canWrite || t.disabled) return;
   if (!(await uiConfirm(`الموافقة ${no}: ${ans === "نعم" ? "تُجدَّد" : "لا تُجدَّد"}. يظهر القرار للمنسقَين في البوابة.`, { title:"حسم التجديد", ok:ans === "نعم" ? "يُجدَّد" : "لا يُجدَّد" }))) return;
@@ -140,7 +142,7 @@ function pinBody(){ const v = pinView(), A = PIN.rank(v.open, TODAY), C = A.filt
   if (!L.length) return C.length ? top : top + `<div class="rk-0"><b>كل الطلبات منجزة ✓</b><span>بارك الله في جهودكم، لا طلب ينتظركم الآن. أي طلب جديد يظهر هنا فورًا.</span></div>`;
   return top + `<div class="pv-list pin-list">` + L.map(x => pinRow(x, v)).join("") + `</div>`; }
 function pinOpenN(){ return pinView().open.length; }
-document.addEventListener("click", ev => { const t = ev.target.closest("[data-pin],[data-pvt='inbox']"); if (!t) return;
+document.addEventListener("click", ev => { const t = ev.target.closest("[data-pin],[data-pvt='inbox']"); if (!t || ev.target.closest("[data-rn2no]")) return;
   if (t.dataset.pvt) { pinLoad().then(() => { if (S.view === "portal" && S.f.pvt === "inbox") render(); }); return; }
   const [k, ...r] = t.dataset.pin.split("|"), x = [...pinView().open, ...[...pinView().rep, ...pinView().done].map(q => ({k:"request",id:q.id}))].find(y => y.k === k && String(y.id) === r.join("|")); if (!x) return;
   const L = PIN.link(x);
@@ -161,11 +163,11 @@ let pinCh = null, pinT = 0;
 /* بصمة ما يُعرض: مزامنة بلا جديد لا ترسم شيئًا */
 const pinSig = () => JSON.stringify([S.pin, S.pfu, S.psign, S.pacc, S.pupd, (S.reqs || []).map(r => [r.id, r.status, r.updated_at])]);
 let pinDrawn = "";
-function pinSoon(){ clearTimeout(pinT); pinT = setTimeout(() => paLoad().then(() => { if (pinSig() === pinDrawn) return; if ($("#drawer").hidden && ["home", "portal"].includes(S.view)) render(); else if (!$("#drawer").hidden) S.cmDirty = true; }), 250); }
+function pinSoon(){ clearTimeout(pinT); pinT = setTimeout(() => paLoad().then(() => { if (pinSig() === pinDrawn) return; if ($("#drawer").hidden && ["home", "portal", "inbox"].includes(S.view)) render(); else if (!$("#drawer").hidden) S.cmDirty = true; }), 250); }
 function pinLive(){ if (!S.me || pinCh) return;
   pinCh = sb.channel("pin-" + S.me.id).on("postgres_changes", { event:"INSERT", schema:"public", table:"notifications", filter:`user_id=eq.${S.me.id}` }, p => { if (PIN_NT.includes(p.new?.kind)) pinSoon(); })
     .on("postgres_changes", { event:"*", schema:"public", table:"requests" }, p => { if ((p.new || p.old)?.data?.src === "portal" || p.eventType === "DELETE") pinSoon(); }).subscribe(); }
 setInterval(() => { if (S.me && !document.hidden && Date.now() - S.pinAt > 85e3) pinSoon(); }, 30e3);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && S.me && Date.now() - S.pinAt > 20e3) pinSoon(); });
 hookOn("boot9", () => { pinLive(); }, "add188:_boot9s188");
-/* ARC-02: سجل hooks بدل الغلاف (_after188) */ hookOn("afterRender:chain", function(v){ pinBadge(); if (v === "home" || v === "portal") pinDrawn = pinSig(); }, "add188:ar1");
+/* ARC-02: سجل hooks بدل الغلاف (_after188) */ hookOn("afterRender:chain", function(v){ pinBadge(); if (["home", "portal", "inbox"].includes(v)) pinDrawn = pinSig(); }, "add188:ar1");

@@ -60,14 +60,14 @@
 "WSK76PH":function(t){const e=fsRows(t[0]).map(n=>n.id);return`<div class="panel fs-p" id="fs-sheet"><div class="kt-title">جدول خطباء الجاليات · ${fmt(t[0])} إلى ${fmt(t[t.length-1])}</div><div class="table-wrap"><table class="kt fs-tb"><thead><tr><th>المسجد</th><th>الجالية</th>${t.map(n=>`<th>${fmt(n)}</th>`).join("")}</tr></thead><tbody>
     ${e.map(n=>{const s=S.khatibs.get(n);return`<tr><td>${esc(s.mosque||"")}</td><td>${esc(s.comm||"")}</td>${t.map(a=>{const o=fsRows(a).find(i=>i.id===n)?.c||fsCell(a,n,s);return`<td class="fs-${o.st}">${esc(o.name||"—")}</td>`}).join("")}</tr>`}).join("")}
     </tbody></table></div></div>`},
-"I0x0fUd":t=>{const e=fsRows(t);return`*جدول خطباء الجاليات*
+"HrISygo":t=>{const e=fsRows(t);return`*جدول خطباء الجاليات*
 الجمعة ${fmt(t)}
 
 `+e.map((n,s)=>`${s+1}. ${n.k.mosque||""} (${[n.k.area,n.k.gov].filter(Boolean).join("، ")}): ${n.c.name||"بلا خطيب"}`).join(`
 `)+`
 
 ${WA_W}
-${waSign()}`},
+${secName()}`},
 "UUIJTOo":t=>{const e=t.target.closest("[data-fsfri],[data-fsmonth],[data-fsst],[data-fsprint],[data-fswa],[data-fsbak],[data-fspri]");if(!e)return;const n=e.dataset;if(n.fsfri)return FS.fri=n.fsfri,FS.month=!1,render();if(n.fsmonth!==void 0)return FS.month=!FS.month,render();if(n.fsst)return S.f.fsst=S.f.fsst===n.fsst?"":n.fsst,render();if(n.fsprint!==void 0){document.body.classList.add("fs-printing"),window.print(),setTimeout(()=>document.body.classList.remove("fs-printing"),500);return}const s=FS.fri&&fsFris().includes(FS.fri)?FS.fri:fsFris()[0];if(n.fswa!==void 0){const i=fsWaText(s);return navigator.clipboard?.writeText(i).then(()=>toast("نُسخ الجدول، ألصقه في واتساب"),()=>waOpen("",i))}const a=S.khatibs.get(n.fsbak||n.fspri);if(!a)return;const o=[["الجمعة",fmt(n.fri)],["المسجد",waMos(a.mosque,a.area)]];return n.fsbak?waOpen(a.bph,waMsg({t:"تكليف بخطبة الجمعة",who:waTo(a.bak),s:"نرجو إلقاء خطبة الجمعة بدل الخطيب الأساسي.",d:o,n:"نرجو التأكيد بالرد على هذه الرسالة."})):waOpen(a.pph,waMsg({t:"تذكير بخطبة الجمعة",who:waTo(a.pri),s:"تذكير بموعد خطبتكم.",d:o,n:"إن تعذّر الحضور فأبلغونا مبكرًا لنرتّب البديل.",end:WA_W}))},
 "RjqDWtz":t=>t.end?t.end<TODAY?"expired":diffDays(TODAY,t.end)<=AP_SOON?"soon":"valid":"valid",
 "LFzEHRi":t=>{const e=apComm(t);return!!e&&S.docs.some(n=>n!==t&&n.end&&n.end>=TODAY&&apComm(n)===e&&(n.start||n.date||"")>=addDays(t.end,-60))},

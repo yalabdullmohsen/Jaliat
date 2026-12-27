@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="brand/tokens.css?v=4"><style>
 :root{--gd:var(--color-accent);--ln:var(--color-border);--pl:var(--color-surface-2);--gold:#C9A65A}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);min-height:100vh;display:grid;place-items:center;padding:16px;line-height:1.7}
-.card{position:relative;background:#fff;border-radius:6px;max-width:480px;width:100%;padding:30px 24px 22px;box-shadow:0 8px 30px rgba(0,0,0,.10)}
+.card{position:relative;background:#fff;border-radius:6px;max-width:560px;width:100%;padding:30px 24px 22px;box-shadow:0 8px 30px rgba(0,0,0,.10)}
 .card::before{content:"";position:absolute;inset:7px;border:2px solid var(--gold);border-radius:12px;pointer-events:none}
 .card::after{content:"";position:absolute;inset:12px;border:1px solid var(--gold);border-radius:8px;pointer-events:none}
 .card>*{position:relative;z-index:1}
@@ -28,9 +28,9 @@ body{padding:16px 12px calc(16px + env(safe-area-inset-bottom));background:radia
 dl{border-radius:12px}dt,dd{padding:9px 14px;overflow-wrap:anywhere}dd{font-weight:600}
 .im{gap:12px}.im input,.im textarea{min-height:48px;border-color:var(--ln)}.im input:focus,.im textarea:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px rgba(20,97,74,.14)}
 .yn button{min-height:48px;cursor:pointer}.go{min-height:52px;cursor:pointer;box-shadow:0 8px 20px -12px var(--g)}.go:disabled{opacity:.7}
-@media (max-width:420px){.card:not(.pdf){padding:26px 18px 20px}.card:not(.pdf) .hd img{height:44px}.card:not(.pdf) .org .st2{font-size:19px}.card:not(.pdf) .g2{grid-template-columns:1fr}.card:not(.pdf) dl{grid-template-columns:minmax(92px,auto) 1fr;font-size:14.5px}.card:not(.pdf) dt,.card:not(.pdf) dd{padding:8px 11px}}
+@media (max-width:560px){.card:not(.pdf){padding:26px 18px 20px}.card:not(.pdf) .hd img{height:44px}.card:not(.pdf) .org .st2{font-size:19px}.card:not(.pdf) .g2{grid-template-columns:1fr}.card:not(.pdf) dl{grid-template-columns:minmax(92px,auto) 1fr;font-size:14.5px}.card:not(.pdf) dt,.card:not(.pdf) dd{padding:8px 11px}}
 @media print{body{background:#fff}.im{display:none}}
-</style><link rel="stylesheet" href="brand/ui.css?v=5"><style>
+</style><link rel="stylesheet" href="brand/ui.css?v=6"><style>
 /* v401 (طلب يوسف 16/12/2026): نفس التصريح الرسمي بترتيبه (add17 permitView) بخط القاهرة، فاتح دائمًا، مع حكم اليوم في أعلاه */
 :root{--gd:#8A6414;--ln:#E3D9C4;--fill:#FAF6EC}
 .card{max-width:560px;padding:32px 28px 26px}.card::before{border-radius:10px}
@@ -54,7 +54,7 @@ body{align-content:start;justify-items:center}.dl{position:sticky;bottom:calc(10
 /* نسخة PDF: صفحة A4 بلا حكم اليوم، لأنه يتغير */.pdf{width:794px!important;max-width:none!important;margin:0!important;padding:40px 48px 34px!important;box-shadow:none!important}.pdf .st,.pdf .im{display:none!important}.pdf,.pdf *{letter-spacing:0!important}
 @media print{.dl,.bk0{display:none!important}.st{display:none}}
 .bk0{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:5;justify-self:start;min-height:44px;margin-bottom:10px;padding:0 16px;border:1px solid var(--ln);border-radius:12px;background:#fff;color:var(--g);font:inherit;font-weight:700}
-@media (max-width:480px){.card:not(.pdf){padding:28px 20px 24px}.card:not(.pdf) .hd{gap:8px}.card:not(.pdf) .hd img{height:52px}.card:not(.pdf) .org{font-size:12px}.card:not(.pdf) .org .st2{font-size:19px}.card:not(.pdf) .org strong{font-size:12px}.card:not(.pdf) .pt h1{font-size:25px}.card:not(.pdf) .meta{grid-template-columns:1fr 1fr;row-gap:8px}.card:not(.pdf) .meta div:first-child{grid-column:1/-1;border-bottom:1px solid var(--ln);padding-bottom:8px}.card:not(.pdf) .meta div:nth-child(2){border:0}.card:not(.pdf) dl{grid-template-columns:106px 1fr}.card:not(.pdf) dt,.card:not(.pdf) dd{padding:9px 12px}.card:not(.pdf) .vl{gap:8px}.card:not(.pdf) .vl .box{padding:9px 12px}.card:not(.pdf) .vl b{font-size:14.5px}.card:not(.pdf) .qr,.card:not(.pdf) .qr svg{width:112px}.card:not(.pdf) .qr{flex-basis:112px}.card:not(.pdf) .qr svg{height:112px}.card:not(.pdf) .bt .ap b{font-size:17px}}
+@media (max-width:560px){.card:not(.pdf){padding:28px 20px 24px}.card:not(.pdf) .hd{gap:8px}.card:not(.pdf) .hd img{height:52px}.card:not(.pdf) .org{font-size:12px}.card:not(.pdf) .org .st2{font-size:19px}.card:not(.pdf) .org strong{font-size:12px}.card:not(.pdf) .pt h1{font-size:25px}.card:not(.pdf) .meta{grid-template-columns:1fr 1fr;row-gap:8px}.card:not(.pdf) .meta div:first-child{grid-column:1/-1;border-bottom:1px solid var(--ln);padding-bottom:8px}.card:not(.pdf) .meta div:nth-child(2){border:0}.card:not(.pdf) dl{grid-template-columns:106px 1fr}.card:not(.pdf) dt,.card:not(.pdf) dd{padding:9px 12px}.card:not(.pdf) .vl{gap:8px}.card:not(.pdf) .vl .box{padding:9px 12px}.card:not(.pdf) .vl b{font-size:14.5px}.card:not(.pdf) .qr,.card:not(.pdf) .qr svg{width:112px}.card:not(.pdf) .qr{flex-basis:112px}.card:not(.pdf) .qr svg{height:112px}.card:not(.pdf) .bt .ap b{font-size:17px}}
 </style></head><body><main class="card"><div class="hd"><img src="brand/kw-logo.png" alt="شعار دولة الكويت"><div class="org"><span class="gold st1">دولة الكويت</span><span class="gold st2">وزارة الشؤون الإسلامية</span><span>إدارة العلاقات الخارجية</span><strong>قسم الجاليات ورعاية المهتدين وطلبة البعوث</strong></div><img src="brand/kw-new.png" alt="شعار الكويت الجديدة"></div><div class="rule"></div><div class="sub">التحقق من التصريح</div>
 <div id="r"><div class="st"><span>جارٍ التحقق…</span></div></div><div class="ft">نظام «إنجاز»</div></main><div class="dl" id="dl" hidden><button type="button" id="dlb">تنزيل التصريح PDF</button></div>
 <script>function pt(t){t=String(t||"").replace(/\s+/g," ").trim();return!t||/^(طلب|موافقة|كتاب)(\s|$|[\(:\-–])/.test(t)||/(تجديد|إقامة|اقامة|إيقاف|تعديل)\s+(دروس|أنشطة|انشطة|نشاط)/.test(t)||/^(درس|دروس|محاضرة|دورة|نشاط)$/.test(t)?"درس ديني":t}

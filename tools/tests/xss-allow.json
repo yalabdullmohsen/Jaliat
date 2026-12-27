@@ -684,7 +684,7 @@
    "rbHead()": 1,
    "sel(\"rb-grp\", RB.grp, rbGrps(RB.src).map(g => [g, rbGrpLabel(RB.src, g)]), \"التجميع حسب\")": 1,
    "sel(\"rb-pre\", RB.preset, Object.entries(RB_PRE), \"الفترة\")": 1,
-   "sel(\"rb-src\", RB.src, Object.entries(RB_SRC).map(([k, v]) => [k, v.l]), \"المصدر\")": 1,
+   "sel(\"rb-src\", RB.src, Object.entries(RB_SRC).filter(([k]) => k !== \"sermons\" || jlFri()).map(([k, v]) => [k, v.l]), \"المصدر\")": 1,
    "sel(\"rb-st\", RB.st, [[\"\", \"كل الحالات\"], ...rbStatuses().map(s => [s, s])], \"الحالة\")": 1,
    "side": 1,
    "tier": 1,
@@ -991,6 +991,11 @@
   "src/modules/add358.js": {
    "permitOpenButton(p)": 1
   },
+  "src/modules/add359.js": {
+   "at": 2,
+   "r.rn ? part(rq5RenewBtns, r) : lt353Ok(r) ? `<button type=\"button\" class=\"btn btn-ghost\" data-lt353=\"${esc(r.id)}\">نسخ الكتاب</button>` : \"\"": 1,
+   "two ? `<span class=\"chip bad\">جوابان مختلفان</span>${two.map(y => `<span class=\"s\">${esc(y.comm)}: ${y.answer === \"نعم\" ? \"يريد التجديد\" : \"لا يريد التجديد\"}</span>`).join(\"\")}` : \"\"": 1
+  },
   "src/modules/add360.js": {
    "[\"حجز قاعة\", \"استبدال خطيب\", \"استفسار\", \"تحديث بيانات\"].includes(k) ? \"\" : part(rqPermitBox, r)": 1,
    "acts": 1,
@@ -999,6 +1004,8 @@
    "go": 1,
    "own ? rd5Fold(\"reply\", \"رد نصي للمنسق (اختياري)\", reply) : rd5Sec(\"reply\", \"الرد على المنسق\", 0, reply)": 1,
    "part(aiTrRow, r)": 1,
+   "part(rd5Head, r, null, own)": 1,
+   "part(rd5Head, r, { t:sq(tx).startsWith(sq(sj)) ? \"\" : sj, x:tx, more:rd5Act(r) + (live && !/[ء-ي]{3}/.test(tx) ? part(aiTrRow, r) : \"\") })": 1,
    "part(relRow, relReq(r))": 2,
    "part(reqLinks, r)": 1,
    "part(rqAckBox, r)": 1,
@@ -1009,8 +1016,6 @@
    "rd5Files(r)": 2,
    "rd5Fold(\"log\", \"بيانات المنسق وسجل المعاملة\", rd5WhoList(rd5Who(r).filter(x => x[0] !== \"الموضوع\")) + part(rq340Flow, r, false) + rd5Log(r))": 1,
    "rd5Fold(\"log\", \"سجل المعاملة والإسناد\", part(rq340Flow, r, !own) + rd5Log(r) + (staffReqHasJourney(r) && k !== \"تحديث بيانات\" ? part(() => pcBar(procState(\"activity\", { req:r }), \"req:\" + r.id)) : \"\"))": 1,
-   "rd5Head(r, null, own)": 1,
-   "rd5Head(r, { t:sq(tx).startsWith(sq(sj)) ? \"\" : sj, x:tx, more:rd5Act(r) + (live && !/[ء-ي]{3}/.test(tx) ? part(aiTrRow, r) : \"\") })": 1,
    "rd5Sec(\"reply\", \"الرد على المنسق\", 0, live ? `<textarea class=\"f\" id=\"rq-reply\" rows=\"5\" aria-label=\"الرد على المنسق\" placeholder=\"اكتب الرد، ويظهر للمنسق في البوابة\">${esc(d.reply || \"\")}</textarea>` : `<p class=\"rd5-q\" dir=\"auto\">${esc(d.reply || \"لا يوجد رد\")}</p>`)": 1,
    "rd5Sec(\"who\", \"مقدم الطلب\", 0, rd5WhoList(who))": 1,
    "reqEdit(r)": 1,
