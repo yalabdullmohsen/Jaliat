@@ -23,7 +23,7 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
 
 /* ---------- صفحة البوابة: التبويبات ثم محتواها مباشرة، ونسخ الرابط في تبويب «الجاليات» (v663) ---------- */
 /* كل تبويب: المفتاح والعنوان والعدد. يفتح على أول نوع فيه جديد، وإلا على طلبات البوابة. التقارير الشهرية أُلغيت (16/12/2026) */
-const PV_NEW = { inbox:() => (S.pin || []).length, sign:() => (S.psign || []).filter(g => g.status === "pending").length, upd:() => (S.pupd || []).filter(q => q.status === "pending").length, srec:() => (S.srecs || []).filter(r => !r.reviewed_at).length };
+const PV_NEW = { inbox:() => (S.pin || []).length, sign:() => (S.psign || []).filter(g => g.status === "pending").length, upd:() => (S.pupd || []).filter(q => q.status === "pending").length, srec:() => (S.srecs || []).filter(srIsNew).length };
 const pvTab = () => { if (!S.f.pvt || ["reps", "ana"].includes(S.f.pvt)) S.f.pvt = Object.keys(PV_NEW).find(k => PV_NEW[k]()) || "inbox"; return S.f.pvt; };
 function vPortal(){
   const tab = pvTab(), A = S.pacc, accBy = {}; A.forEach(a => (accBy[a.comm] = accBy[a.comm] || []).push(a));

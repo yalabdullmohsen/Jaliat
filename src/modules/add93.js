@@ -15,7 +15,7 @@ function fsCell(fri, id, k){ const r = SR.rows.get(fri + "|" + id), sw = KS.swap
   if (c.sw || (c.st !== "plan" && c.st !== "gap")) return c;   /* الاعتذار المسجّل لهذه الجمعة يغلب الخطيب المؤقت */
   const t = ktActive(id, fri); return t ? { name:t.name, st:"temp", who:"other", kt:t } : c; }
 const FS_ST = { ok:["مؤكد (مسجّل)", "ok"], plan:["بانتظار التأكيد", "gold"], gap:["بلا خطيب", "bad"], none:["لم تُلقَ", "bad"], dup:["خطيب على مسجدين", "bad"] };
-function fsRows(fri){ const f = S.f, q = nkey(f.fsq || "");
+function fsRows(fri){ const f = S.f, q = String(f.fsq || "").trim();
   const L = [...S.khatibs.entries()].map(([id, k]) => ({ id, k, c:fsCell(fri, id, k) }));
   /* خطيب واحد على أكثر من مسجد في الجمعة نفسها */
   const cnt = new Map(); L.forEach(x => { const n = fsName(x.c.name); if (n) cnt.set(n, (cnt.get(n) || 0) + 1); });
@@ -28,7 +28,7 @@ function vFsched(){ if (!SR.loaded) { srLoad().then(() => { SR.loaded = true; if
   const areas = [...new Set(all.filter(k => !f.fsgov || k.gov === f.fsgov).map(k => k.area).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ar"));
   const R = fsRows(fri), n = s => R.filter(x => x.c.st === s).length;
   const bar = `<div class="toolbar fs-bar"><div class="seg">${F.map(x => `<button type="button" class="${x === fri && !FS.month ? "on" : ""}" data-fsfri="${x}">${fmt(x)}</button>`).join("")}<button type="button" class="${FS.month ? "on" : ""}" data-fsmonth>الشهر</button></div>
-    <div class="search"><svg><use href="#i-search"/></svg><input class="f" data-fk="fsq" placeholder="ابحث بالمسجد أو الخطيب أو الجالية…" value="${esc(f.fsq || "")}"></div>
+    <div class="search"><svg><use href="#i-search"/></svg><input type="search" class="f" data-fk="fsq" placeholder="ابحث بالمسجد أو الخطيب أو الجالية…" value="${esc(f.fsq || "")}"></div>
     <select class="f" data-fk="fsgov">${opts(GOVS, f.fsgov, "كل المحافظات")}</select><select class="f" data-fk="fsarea">${opts(areas, f.fsarea, "كل المناطق")}</select>
     <select class="f" data-fk="fscomm">${opts(commNames, f.fscomm, "كل الجاليات")}</select>
     <button type="button" class="btn" data-fsprint>${icon("i-down")} PDF</button><button type="button" class="btn" data-fswa>${icon("i-wa")} واتساب</button></div>`;
@@ -38,7 +38,7 @@ function vFsched(){ if (!SR.loaded) { srLoad().then(() => { SR.loaded = true; if
     <div class="table-wrap"><table class="kt fs-tb"><thead><tr><th>م</th><th>المسجد</th><th>المنطقة</th><th>الجالية</th><th>الخطيب</th><th>الاحتياط</th><th>الحالة</th><th class="no-print"></th></tr></thead><tbody>
     ${R.map(({ id, k, c }, i) => `<tr class="fs-${c.st}" data-khid="${esc(id)}" data-fri="${fri}"><td class="n">${i + 1}</td><td>${esc(k.mosque || "")}</td><td>${esc([k.area, k.gov].filter(Boolean).join("، "))}</td><td>${esc(k.comm || "")}</td>
       <td>${esc(c.name || "—")}</td><td>${esc(k.bak || "—")}</td><td><span class="chip ${FS_ST[c.st][1]}">${FS_ST[c.st][0]}</span></td>
-      <td class="no-print fs-a">${S.canWrite && fri <= TODAY ? `<button type="button" class="btn btn-ghost" data-src="${fri}|${esc(id)}">تسجيل / تبديل</button>` : ""}${k.bak && k.bph ? `<button type="button" class="btn btn-ghost" data-fsbak="${esc(id)}" data-fri="${fri}" title="إبلاغ الاحتياط">${icon("i-wa")} الاحتياط</button>` : ""}${k.pph ? `<button type="button" class="btn btn-ghost" data-fspri="${esc(id)}" data-fri="${fri}" title="تذكير الخطيب">${icon("i-wa")}</button>` : ""}</td></tr>`).join("")}
+      <td class="no-print fs-a">${fsSwapBtns(id, fri)}${fsKhBtns(id, fri, k, c)}${S.canWrite && fri <= TODAY ? `<button type="button" class="btn btn-ghost" data-src="${fri}|${esc(id)}">تسجيل / تبديل</button>` : ""}${k.bak && k.bph ? `<button type="button" class="btn btn-ghost" data-fsbak="${esc(id)}" data-fri="${fri}" title="إبلاغ الاحتياط">${icon("i-wa")} الاحتياط</button>` : ""}${k.pph ? `<button type="button" class="btn btn-ghost" data-fspri="${esc(id)}" data-fri="${fri}" title="تذكير الخطيب">${icon("i-wa")}</button>` : ""}</td></tr>`).join("")}
     </tbody></table></div>${R.length ? "" : `<div class="empty">لا مساجد بهذه التصفية.</div>`}</div>`; }
 /* الشهر: صف لكل مسجد وعمود لكل جمعة بحالة مختصرة */
 function fsMonth(F){ const ids = fsRows(F[0]).map(x => x.id);

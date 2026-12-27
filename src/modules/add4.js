@@ -30,12 +30,12 @@ function vStatsComms(){
   <p class="fine">اضغط على أي جالية لعرض أنشطتها ومساجدها بالتفصيل.</p>`;
 }
 function vStatsMos(){
-  const q = nkey(S.f.smq || ""); const all = !!S.f.small; const KM = khMos();
+  const q = String(S.f.smq || "").trim(); const all = !!S.f.small; const KM = khMos();
   const use = {}; S.E.forEach(e => { if (!e.mosque) return; (use[e.mosque] = use[e.mosque] || []).push(e); });
   const rows = S.mosques.map(m => ({ m, L:use[m.id] || [], kh:KM.has(nkey(m.name)) })).filter(r => (all || r.L.length || r.kh) && (!q || qhas(m_txt(r.m), q)));
   function m_txt(m){ return m.name + " " + m.area + " " + m.gov; }
   const groups = GOVS.concat([""]).map(g => [g, rows.filter(r => (r.m.gov || "") === g).sort((a, b) => b.L.length - a.L.length || a.m.area.localeCompare(b.m.area, "ar"))]).filter(([, L]) => L.length);
-  return `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input id="smq" class="f" placeholder="ابحث عن مسجد أو منطقة…" value="${esc(S.f.smq || "")}" data-fk="smq"></div>
+  return `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input type="search" id="smq" class="f" placeholder="ابحث عن مسجد أو منطقة…" value="${esc(S.f.smq || "")}" data-fk="smq"></div>
     <div class="seg" style="flex:none"><button type="button" data-small="0" aria-pressed="${!all}">المساجد المستخدمة</button><button type="button" data-small="1" aria-pressed="${all}">كل المساجد (${S.mosques.length})</button></div><span class="count">${arCount(rows.length, "مسجد")}</span></div>
   <div class="govs">${groups.map(([g, L]) => `<div class="panel"><div class="panel-h"><h3>${esc(g || "محافظة غير محددة")}</h3><span class="chip">${arCount(L.length, "مسجد")}</span><span class="chip ok">${arCount(L.reduce((s, r) => s + r.L.length, 0), "نشاط")}</span></div>
     <div class="table-wrap"><table class="stbl"><thead><tr><th>المسجد</th><th>المنطقة</th><th class="c">الأنشطة</th><th>الجاليات</th><th class="c">جمعة</th></tr></thead><tbody>
@@ -68,16 +68,16 @@ function vStats(){
 
 /* ---------- coordinators grouped by community ---------- */
 function vCoordsRows(){
-  const q = nkey(S.f.coq || "");
+  const q = String(S.f.coq || "").trim();
   const idx = S.coords.map((c, i) => ({ ...c, i })).filter(c => !q || qhas([c.name, c.comm, c.lang, c.phone].join(" "), q));
   const groups = commNames.map(cn => [cn, idx.filter(c => c.comm === cn)]).filter(([, L]) => L.length);
   const other = idx.filter(c => !commNames.includes(c.comm)); if (other.length) groups.push(["جالية غير محددة", other]);
   const nC = idx.filter(c => c.role === "منسق").length;
-  return `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input id="coq" class="f" placeholder="ابحث باسم المنسق أو الجالية أو الهاتف…" value="${esc(S.f.coq || "")}" data-fk="coq"></div>
+  return `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input type="search" id="coq" class="f" placeholder="ابحث باسم المنسق أو الجالية أو الهاتف…" value="${esc(S.f.coq || "")}" data-fk="coq"></div>
     ${S.admin ? `<button class="btn btn-primary" data-new="co">${icon("i-plus")}إضافة منسق</button>` : ""}<span class="count">${arCount(groups.length, "جالية")} · ${arCount(nC, "منسق")} · ${arCount(idx.length - nC, "نائب")}</span></div>
   <div class="cgrid">${groups.map(([cn, L]) => { L.sort((a, b) => (a.role === "منسق" ? 0 : 1) - (b.role === "منسق" ? 0 : 1)); const lang = [...new Set(L.map(c => c.lang).filter(Boolean))].join("، ");
     return `<div class="cocard"><div class="coh"><h3>${esc(cn)}</h3>${lang ? `<span class="s">${esc(lang)}</span>` : ""}<span class="chip">${L.length}</span></div>
-      ${L.map(c => `<div class="corow" role="button" tabindex="0" data-open="co:${c.i}"><span class="cav ${c.role === "منسق" ? "m" : ""}">${esc((c.name || "؟").trim().charAt(0))}</span><span class="cn"><b>${esc(c.name)}</b><span class="s">${c.role === "منسق" ? "منسق" : "نائب منسق"}${c.status && c.status !== "نشط" ? " · " + esc(c.status) : ""}</span></span><a class="ph num" href="tel:${esc(c.phone)}" dir="ltr">${esc(c.phone || "")}</a></div>`).join("")}</div>`; }).join("") || `<div class="empty">لا نتائج</div>`}</div>`;
+      ${L.map(c => `<div class="corow" role="button" tabindex="0" data-open="co:${c.i}"><span class="cav ${c.role === "منسق" ? "m" : ""}">${esc((c.name || "؟").trim().charAt(0))}</span><span class="cn"><b>${esc(c.name)}</b><span class="s">${c.role === "منسق" ? "منسق" : "نائب منسق"}${c.status && c.status !== "نشط" ? " · " + esc(c.status) : ""}</span></span><a class="ph num" href="tel:${esc(c.phone)}" dir="ltr">${esc(c.phone || "")}</a>${coBtns(c)}</div>`).join("")}</div>`; }).join("") || `<div class="empty">لا نتائج</div>`}</div>`;
 }
 document.addEventListener("click", ev => {
   const t = ev.target.closest("button,a"); if (!t) return;

@@ -58,8 +58,8 @@ const rq5All = () => RQ5L || [...(S.reqs || []), ...part(rq5Renews)];
 function rq5RenewBtns(r){ if (r.x) return pinRenewBtns(r.x, pinView()); return r.status === "بانتظار الموافقة" && S.canWrite ? `<button type="button" class="btn btn-ghost" data-sent346back="${esc("doc:" + r.rn)}">إرجاع</button>` : ""; }
 
 /* ---------- التصفية ---------- */
-function rq5List(){ const f = S.f, q = f.rqq || "", g = q.trim() ? "all" : rq5G() /* البحث يشمل كل الحالات */, n = rqQn(q), k = nkey(q), from = f.rxd ? addDays(TODAY, 1 - +f.rxd) : "";
-  const hit = r => !q.trim() || (n ? String(r.no) === n : qhas([rqNo(r), rq5Kind(r), r.status, r.data?.subj, r.data?.comm, r.data?.coord, r.data?.by?.name, r.data?.org, r.data?.phone, r.data?.doc, r.data?.renew_of, r.data?.notes, r.data?.hall?.name, r.data?.hall?.title, ...(r.data?.acts || []).flatMap(a => [rq5Mos(a).name, rq5Mos(a).area, a.lect, a.sub, a.khatib, a.title, a.type])].filter(Boolean).join(" "), k));
+function rq5List(){ const f = S.f, q = f.rqq || "", g = q.trim() ? "all" : rq5G() /* البحث يشمل كل الحالات */, n = rqQn(q), from = f.rxd ? addDays(TODAY, 1 - +f.rxd) : "";
+  const hit = r => !q.trim() || (n ? String(r.no) === n : qhas([rqNo(r), rq5Kind(r), r.status, r.data?.subj, r.data?.comm, r.data?.coord, r.data?.by?.name, r.data?.org, r.data?.phone, r.data?.doc, r.data?.renew_of, r.data?.notes, r.data?.hall?.name, r.data?.hall?.title, ...(r.data?.acts || []).flatMap(a => [rq5Mos(a).name, rq5Mos(a).area, a.lect, a.sub, a.khatib, a.title, a.type])].filter(Boolean).join(" "), q));
   const L = rq5All().filter(r => rq5In(g, r) && (!f.rqk || rqKind(r) === f.rqk) && (!from || String(r.created_at || "").slice(0, 10) >= from) && (!f.rxo || (f.rxo === "me" ? rq340Owner(r)?.id === S.me?.id || r.data?.ack?.by === S.me?.id : !rq340Owner(r))) && hit(r));
   const up = r => String(r.updated_at || r.created_at || ""), cr = r => String(r.created_at || ""), s = f.rxs || "";
   return L.sort((a, b) => s === "old" ? cr(a).localeCompare(cr(b)) : s === "upd" ? up(b).localeCompare(up(a)) : s === "new" ? cr(b).localeCompare(cr(a)) : (rq5Act(b) - rq5Act(a)) || (rq5Late(b) - rq5Late(a)) || cr(b).localeCompare(cr(a))); }

@@ -28,10 +28,6 @@ const extTx = e => e.ext?.until ? `يستمر مؤقتًا حتى ${fmt(e.ext.un
 function extBox(x){ if (!x.acts.length) return ""; const no = x.d.no, now = [...new Set(x.acts.map(extTx))].join("، ");
   return `<div class="check dc-x"><b>${esc(now || "بانتظار قرار رئيس القسم")}</b>` + (dcHead() ? `<div class="dc-a"><input type="date" class="f" id="${esc("dc-" + no)}" aria-label="يستمر حتى" min="${esc(TODAY)}" max="${esc(addDays(TODAY, 92))}" value="${esc(addDays(TODAY, 30))}"><button type="button" class="btn btn-ok" data-dcext="${esc(no)}">يستمر مؤقتًا</button><button type="button" class="btn btn-ghost bad-t" data-dcstop="${esc(no)}">إيقاف</button></div>` : "") + `</div>`; }
 
-/* حالة الصوت وقرار رئيس القسم السابق على التسجيل */
-hookOn("afterRender:chain", function(v){ if (v !== "sermrec") return; for (const r of S.srecs) { const p = r.proof || {}, b = document.getElementById("sra-" + r.id); if (!b) continue;
-  if (p.audio_gone) b.innerHTML = `<span class="s">${esc("ملف الصوت محفوظ على جهاز الوزارة، وبقي السجل والترجمة هنا")}</span>`;
-  if (p.ref_dec && !b.querySelector(".dc-c")) b.insertAdjacentHTML("beforeend", `<span class="chip dc-c ${p.ref_dec.ok ? "ok" : "bad"}">${p.ref_dec.ok ? "احتسبه رئيس القسم" : "لم يحتسبه رئيس القسم"}</span>`); } }, "add365:recs");
 document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-dcext],[data-dcstop]"); if (!t || t.disabled) return; const D = t.dataset, no = D.dcext || D.dcstop;
   if (!t.dataset.sure) { t.dataset.sure = "1"; t.textContent = "اضغط مرة ثانية للتأكيد"; return; } t.disabled = true;
   const x = rtItems("expired").find(y => y.d.no === no), until = D.dcext ? document.getElementById("dc-" + no)?.value || null : null; if (!x || (D.dcext && !until)) { t.disabled = false; return toast("اختر التاريخ"); }

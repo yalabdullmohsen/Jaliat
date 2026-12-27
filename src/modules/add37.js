@@ -45,12 +45,6 @@ async function wnMark(id, byForm){ const w = S.wq.find(x => x.id === id); if (!w
 async function wnUnmark(id){ const { error } = await sb.from("wq_notify").delete().eq("wq_id", id); if (error) return writeFail(error); S.wqn.delete(id); toast("أُلغيت علامة الإبلاغ"); wqForm(id); }
 document.addEventListener("click", ev => { const m = ev.target.closest("[data-wnmark],[data-wnmk],[data-wnunmark]"); if (!m) return; ev.preventDefault(); ev.stopPropagation(); if (m.dataset.wnunmark) return wnUnmark(m.dataset.wnunmark); wnMark(m.dataset.wnmark || m.dataset.wnmk, !!m.dataset.wnmark); }, true);
 
-
-/* Watheqa page: banner + filter for replies still waiting to be passed on */
-/* ARC-02: سجل hooks بدل الغلاف (_afterRender37) */
-hookOn("afterRender:chain", function(v){ if (S.view !== "watheqa") return;
-  document.querySelectorAll(".wq-i[data-wq]:not(.wq2)").forEach(b => { if (b.querySelector(".wn-c")) return; const w = S.wq.find(x => x.id === b.dataset.wq); if (!w || wqDate(w) < WQ_FROM) return; const oc = wqOutcome(w); if (!oc) return;
-    const n = S.wqn.get(w.id); b.insertAdjacentHTML("beforeend", `<span class="chip wn-c ${n ? "ok" : "warn"}">${n ? "أُبلغ المنسق ✓" : oc === "موافقة" ? "موافقة، أبلغ المنسق" : "اعتذار، أبلغ المنسق"}</span>`); }); }, "add37:ar1");
 hookOn("priorities", P0 => { const P = P0; const n = S.canWrite ? wqTodo().length : 0; if (n) P.push({ w:90, k:"warn", t:`كتب وثيقة تحتاج إجراء منك: ${n}`, s:"سجّل الموافقة، أصدر التصريح، أرسله للمنسق", act:{ go:"watheqa", l:"افتحها" } }); return P.sort((a, b) => b.w - a.w); }, "add37:_prio37");
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return; const D = t.dataset;
   if (D.wnoc) { S.wqF.oc = D.wnoc; document.querySelectorAll("#wn-oc button").forEach(x => x.classList.toggle("on", x === t)); return wnRefresh(); }

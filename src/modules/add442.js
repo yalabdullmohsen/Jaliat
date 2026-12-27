@@ -1,5 +1,4 @@
-/* صفحة البيانات: حزمة تشخيص محلية ببيانات اصطناعية؛ النسخة الرسمية منفصلة ويحميها الخادم. */
-TITLES.datacenter = "البيانات";
+/* أسفل «قاعدة البيانات» (add459): حزمة تشخيص محلية ببيانات اصطناعية؛ النسخة الرسمية منفصلة ويحميها الخادم. */
 const dcStaff = () => !!S.me?.id && S.me.active === true;
 const dcBackupAllowed = () => dcStaff() && !!S.admin && S.me.role === "admin" && S.me.dept === "all";
 let dcBackupBusy = false;

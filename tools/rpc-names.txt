@@ -147,7 +147,6 @@ staff_portal_signups
 staff_portal_told
 staff_profile_decide
 staff_profile_requests
-staff_sermon_compare
 staff_sermon_retry
 staff_topic_save
 staff_tour_done

@@ -12,8 +12,10 @@ const PN = {
   tabsFor(sh) { const L = sh ? PN.TABS.filter(t => PN.SH_TABS.includes(t[0])) : PN.TABS; return L.slice(0, PN.MAX_TABS); },
   norm(s) { return String(s ?? "").replace(/[ً-ٰٟـ]/g, "").replace(/[أإآٱ]/g, "\u0627").replace(/ة/g, "\u0647").replace(/ى/g, "\u064A").replace(/ؤ/g, "\u0648").replace(/ئ/g, "\u064A")
     .replace(/[٠-٩]/g, c => c.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, c => c.charCodeAt(0) - 0x6F0).toLowerCase().replace(/[\s ]+/g, " ").trim(); },
-  /* كل كلمات البحث موجودة في النص (بعد التطبيع)، والرقم يُطابق بلا شرطات أيضًا */
-  match(q, hay) { const H = PN.norm(hay), Hd = H.replace(/[-\s]/g, ""); return PN.norm(q).split(" ").filter(Boolean).every(w => H.includes(w) || (/\d/.test(w) && Hd.includes(w.replace(/-/g, "")))); },
+  /* كل كلمات البحث في النص بأي ترتيب، بلا اعتبار للهمزات والمسافات و«ال»، ويُسامح حرف واحد في الكلمة */
+  match(q, hay) { const H = PN.norm(hay), Hd = H.replace(/[-\s]/g, ""); return PN.norm(q).split(" ").filter(Boolean).every(w => { const b = w.length > 4 && w.startsWith('ال') ? w.slice(2) : w; return H.includes(b) || Hd.includes(w.replace(/-/g, "")) || (b.length > 3 && !/\d/.test(b) && H.split(" ").some(x => x.replace(/^ال/, '')[0] === b[0] && PN.near(x.startsWith('ال') ? x.slice(2) : x, b))); }); },
+  /* حرف واحد زائد أو ناقص أو مختلف */
+  near(a, b) { if (Math.abs(a.length - b.length) > 1) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++; const x = a.slice(i), y = b.slice(i); return x.slice(1) === y.slice(1) || x === y.slice(1) || x.slice(1) === y; },
   search(q, D, n = 20) { if (PN.norm(q).length < 2) return []; const out = [], nq = PN.norm(q).replace(/[-\s]/g, "");
     const add = (kind, id, no, title, sub, hay) => { if (!PN.match(q, [no, title, sub, hay].join(" "))) return; out.push({ kind, id, no, title, sub, exact: PN.norm(no).replace(/[-\s]/g, "") === nq }); };
     for (const a of (D.acts || [])) add("activity", a.id, "", [a.type, a.title].filter(Boolean).join(" · "), [a.mosque, a.lect].filter(Boolean).join(" · "), [a.id, a.area, a.doc].join(" "));

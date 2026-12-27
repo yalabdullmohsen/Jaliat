@@ -68,13 +68,10 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-ks
   if (D.ksnone !== undefined) return ksSave("", ""); if (D.ksback !== undefined) return void ksBack();
   if (D.kswa) { const m = S.form?.msgs?.[D.kswa]; if (m?.[0]) waOpen(m[0], m[1]); return; }
   });
-/* زر «استبدال الخطيب» في كل صف من جدول الجمعة */
-/* ARC-02: سجل hooks بدل الغلاف (_afterRender101) */
-hookOn("afterRender:chain", function(v){ if (v !== "fsched" && v !== "khatibs") return; if (!KS.loaded) { ksLoad().then(() => { if (["fsched", "khatibs"].includes(S.view)) render(); }); return; }
-  if (v !== "fsched" || !S.canWrite) return;
-  document.querySelectorAll(".fs-tb tbody tr[data-khid]").forEach(tr => { const a = tr.querySelector(".fs-a"); if (!a || a.querySelector("[data-ksopen]")) return;
-    const sw = KS.swaps.get(tr.dataset.fri + "|" + tr.dataset.khid);
-    a.insertAdjacentHTML("afterbegin", `<button type="button" class="btn btn-ghost ks-b" data-ksopen="${esc(tr.dataset.fri)}|${esc(tr.dataset.khid)}">استبدال الخطيب</button>${ksUntold(sw) ? `<button type="button" class="btn btn-ghost" data-kstell data-kskey="${esc(tr.dataset.fri)}|${esc(tr.dataset.khid)}">إبلاغ المنسق بالتغيير</button>` : ""}${sw ? `<span class="chip gold" title="${esc(sw.orig_name)}">${esc(sw.reason)}</span>` : ""}`); }); }, "add101:ar1");
+hookOn("afterRender:chain", function(v){ if (v !== "fsched" && v !== "khatibs") return; if (!KS.loaded) { ksLoad().then(() => { if (["fsched", "khatibs"].includes(S.view)) render(); }); } }, "add101:ar1");
+/* أزرار الاستبدال في صف جدول الجمعة */
+function fsSwapBtns(id, fri){ if (!S.canWrite || !KS.loaded) return ""; const sw = KS.swaps.get(fri + "|" + id), key = esc(fri + "|" + id);
+  return `<button type="button" class="btn btn-ghost ks-b" data-ksopen="${key}">استبدال الخطيب</button>${ksUntold(sw) ? `<button type="button" class="btn btn-ghost" data-kstell data-kskey="${key}">إبلاغ المنسق بالتغيير</button>` : ""}${sw ? `<span class="chip gold" title="${esc(sw.orig_name)}">${esc(sw.reason)}</span>` : ""}`; }
 
 /* قائمة خطباء الاحتياط لكل جالية في تبويب «الخطباء» */
 
