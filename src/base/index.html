@@ -357,7 +357,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <button data-nav="odsave"><svg><use href="#i-down"/></svg><span>حفظ في OneDrive</span></button>
       </div></div>
       <div class="ng" data-g="6"><button type="button" class="sep" data-ng="6" aria-expanded="true"><span>المساعدة</span><svg class="ng-ch"><use href="#i-chev"/></svg></button><div class="ng-b">
-      <button data-nav="datacenter"><svg><use href="#i-doc"/></svg><span>البيانات</span></button>
+      <button data-nav="datacenter"><svg><use href="#i-search"/></svg><span>قاعدة البيانات</span></button>
       <button data-nav="guide"><svg><use href="#i-doc"/></svg><span>الدليل</span></button>
       <button data-nav="copilot" class="cp-nav"><svg><use href="#i-spark"/></svg><span>Copilot</span></button>
       <button data-nav="changes"><svg><use href="#i-log"/></svg><span>سجل التحديثات</span></button>
@@ -654,14 +654,19 @@ const nkey = s => norm(s).replace(/^(الشيخ|مولانا|الدكتور|د\.
    و«ال» والمسافات والرموز، ويقبل الأرقام العربية والهندية، ويسامح خطأ حرف واحد في الكلمات من 4 أحرف فأكثر. */
 const QH_DIG = "٠١٢٣٤٥٦٧٨٩", QH_DIG2 = "۰۱۲۳۴۵۶۷۸۹";
 const qn = s => norm(s).replace(/[ً-ٰٟۖ-ۭ]/g, "").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/ٱ/g, "ا")
-  .replace(/[٠-٩۰-۹]/g, d => String(Math.max(QH_DIG.indexOf(d), QH_DIG2.indexOf(d)))).toLowerCase().replace(/[^\p{L}\p{N}]/gu, "").replace(/ال/g, "");
+  .replace(/[٠-٩۰-۹]/g, d => String(Math.max(QH_DIG.indexOf(d), QH_DIG2.indexOf(d)))).toLowerCase()
+  /* «ال» في أول الكلمة وحدها: «سالم» لا يصير «سم». و«عبدالله» و«عبد الله» و«عبدالرحمن» و«عبد الرحمن» سواء */
+  .replace(/عبد\s*ال/g, "عبد ").replace(/(^|[^\p{L}\p{N}])([وبكف]?)ال(?=\p{L}{2})/gu, "$1$2").replace(/[^\p{L}\p{N}]/gu, "");
 function qhLev1(a, b){ if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, e = 0;
   while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++e > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
   return e + (a.length - i) + (b.length - j) <= 1; }
-function qhas(hay, q){ const Q = qn(q); if (!Q) return true; const H = qn(hay); if (H.includes(Q)) return true;
-  if (Q.length < 4 || /^\d+$/.test(Q)) return false;
-  for (let i = 0; i + Q.length - 1 <= H.length; i++) for (const L of [Q.length - 1, Q.length, Q.length + 1]) if (i + L <= H.length && qhLev1(H.substr(i, L), Q)) return true;
+/* كل كلمة تُطابق وحدها بأي ترتيب (v747)، فيجد «محمد السالمية» من اسمه محمد ومنطقته السالمية. واللقب وكلمة «مسجد» لا يمنعان النتيجة */
+const QH_SKIP = new Set(["شيخ", "مولانا", "دكتور", "د", "مسجد", "جامع"].map(qn));
+const qWords = q => { const W = String(q || "").trim().split(/\s+/).map(qn).filter(Boolean), K = W.filter(w => !QH_SKIP.has(w)); return K.length ? K : W; };
+function qhHit(H, w){ if (H.includes(w)) return true; if (w.length < 4 || /^\d+$/.test(w)) return false;
+  for (let i = 0; i + w.length - 1 <= H.length; i++) for (const L of [w.length - 1, w.length, w.length + 1]) if (H[i] === w[0] && i + L <= H.length && qhLev1(H.substr(i, L), w)) return true;   /* أول حرف صحيح: «محمد» لا يجلب «أحمد» */
   return false; }
+function qhas(hay, q){ const W = qWords(q); if (!W.length) return true; const H = qn(hay); return H.includes(W.join("")) || W.every(w => qhHit(H, w)); }
 const lectNames = s => String(s||"").split(/[\/،؛]/).map(nkey).filter(x => x.length > 3);
 function slot0(t){
   t = t || ""; const h = w => t.includes(w);
@@ -765,7 +770,7 @@ function renderPage(){
   $("#title").innerHTML = esc(v === "comm" && S.comm ? S.comm : TITLES[v]) + (v === "home" ? `<span class="sub"><bdi>${esc(kwNow().toLocaleDateString("ar-EG-u-nu-latn",{weekday:"long"}))} ${fmt(TODAY)} م</bdi> <i aria-hidden="true">·</i> <bdi>${esc(hijri(kwNow()))}</bdi></span>` : "");
   if (!ready) { if (!$("#view").dataset.snap || v !== "home") $("#view").innerHTML = `<div class="loading">جارٍ تحميل بيانات القسم…</div>`; return; }
   delete $("#view").dataset.snap;
-  const fn = {home:vHome, khatibs:vKhatibs, acts:vActs, comms:vComms, comm:vComm, cal:vCal, stats:vStats, mosques:vMosques, docs:vDocs, coords:vCoords, notes:vNotes, users:vUsers, audit:vAudit, mine:vMine, rewards:vRewards, inbox:vInbox, weekly:vWeekly, backups:vBackups, datacenter:vDataCenter, odsave:vOdSave, guide:vGuide, staffday:vStaffDay, halls:vHalls, tasks:vTasks, questions:vQuestions, watheqa:vWatheqa, permits:vPermits, whatsapp:vWhatsApp, changes:vChanges, avail:vAvail, renew:vRenew, fix:vFix, report:vReport, portal:vPortal, coordeval:vCoordEval, sermrec:vSermRec, lmap:vLmap}[v] || vHome;
+  const fn = {home:vHome, khatibs:vKhatibs, acts:vActs, comms:vComms, comm:vComm, cal:vCal, stats:vStats, mosques:vMosques, docs:vDocs, coords:vCoords, notes:vNotes, users:vUsers, audit:vAudit, mine:vMine, rewards:vRewards, inbox:vInbox, weekly:vWeekly, backups:vBackups, datacenter:vDbase, odsave:vOdSave, guide:vGuide, staffday:vStaffDay, halls:vHalls, tasks:vTasks, questions:vQuestions, watheqa:vWatheqa, permits:vPermits, whatsapp:vWhatsApp, changes:vChanges, avail:vAvail, renew:vRenew, fix:vFix, report:vReport, portal:vPortal, coordeval:vCoordEval, sermrec:vSermRec, lmap:vLmap}[v] || vHome;
   $("#view").innerHTML = fn();
   if (typeof afterRender === "function") afterRender(v);
   refocus();
@@ -774,7 +779,7 @@ function refocus(){ const fo = document.getElementById(S.focus); if (fo) { fo.fo
 
 function opts(list, sel, all){ return (all !== undefined ? `<option value="">${esc(all)}</option>` : "") + list.map(x => { const [v,l] = Array.isArray(x) ? x : [x,x]; return `<option value="${esc(v)}"${v === sel ? " selected" : ""}>${esc(l)}</option>`; }).join(""); }
 function filterActs0(E, f){
-  const q = nkey(f.q || "");
+  const q = String(f.q || "").trim();
   return E.filter(e => (!f.type || e.type === f.type) && (!f.comm || e.comm === f.comm) && (!f.gov || e.gov === f.gov)
     && (f.day === "" || f.day === undefined || e.days.includes(+f.day))
     && (!f.st || (f.st === "run" ? (e.st === "جارٍ" || e.st === "ينتهي قريباً") : f.st === "cf" ? e.cf.length : f.st === "miss" ? e.issues.some(i => i.t.startsWith("ناقص")) : e.st === f.st))
@@ -783,7 +788,10 @@ function filterActs0(E, f){
 
 function commStats(c){ const L = S.E.filter(e => e.comm === c); return { n:L.length, t:TYPES.map(x => L.filter(e => e.type === x).length), run:L.filter(e => e.st === "جارٍ" || e.st === "ينتهي قريباً").length, cf:L.filter(e => e.cf.length).length, kh:[...S.khatibs.values()].filter(k => k.comm === c).length }; }
 function vComms0(){
-  return `<div class="cards">${S.comms.map(c => { const s = commStats(c.name); const co = S.coords.filter(x => x.comm === c.name && x.role === "منسق" && x.status !== "سابق").map(x => x.name);
+  const q = String(S.f.cmq || "").trim(), cmText = c => [c.name, c.group, c.lang, ...S.coords.filter(x => x.comm === c.name).flatMap(x => [x.name, x.phone, x.lang]), ...[...S.khatibs.values()].filter(k => k.comm === c.name).flatMap(k => [k.mosque, k.pri, k.bak])].join(" "), L = q ? S.comms.filter(c => qhas(cmText(c), q)) : S.comms;
+  const bar = `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input class="f" id="cmq" type="search" autocomplete="off" data-fk="cmq" aria-label="بحث في الجاليات" placeholder="ابحث عن جالية أو منسق أو مسجد" value="${esc(S.f.cmq || "")}"></div><span class="count">${esc(q ? `${L.length} من ${S.comms.length}` : arCount(L.length, "جالية"))}</span></div>`;
+  if (!L.length) return bar + `<div class="empty">لا جالية تطابق «${esc(q)}». جرّب كلمة أقصر أو جزءًا من الاسم.</div>`;
+  return bar + `<div class="cards">${L.map(c => { const s = commStats(c.name); const co = S.coords.filter(x => x.comm === c.name && x.role === "منسق" && x.status !== "سابق").map(x => x.name);
     return `<button class="ccard" data-comm="${esc(c.name)}"><div><h3>${esc(c.name)}</h3><span class="s">${esc(co.join("، ") || "بلا منسق مسجل")}</span></div>
       <div class="row">${s.t.map((n,i) => n ? `<span class="chip ${["t1","t2","t3"][i]}">${esc(arCount(n, TCOUNT[TYPES[i]]))}</span>` : "").join("") || `<span class="chip">لا أنشطة</span>`}
       ${s.kh ? `<span class="chip gold">${arCount(s.kh, "خطبة", { tail:"جمعة" })}</span>` : ""}${s.cf ? `<span class="chip bad">${arCount(s.cf, "تعارض")}</span>` : ""}</div></button>`; }).join("")}</div>`;

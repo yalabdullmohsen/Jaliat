@@ -16,7 +16,7 @@ function ibRows(){ const K = ibKhMap(), out = [];
   for (const [cid, b] of RH.kb) out.push({ cid, name:b.name || K.get(cid)?.name || "", iban:b.iban || "", bank:b.bank || "", issue:b.issue || "", roles:K.get(cid)?.roles || [], has:true });
   for (const [cid, k] of K) if (!RH.kb.has(cid)) out.push({ cid, name:k.name, iban:"", bank:"", issue:"", roles:k.roles, has:false });
   return out; }
-function ibMatch(L, q){ q = nkey(q); return !q ? L : L.filter(r => qhas([r.name, r.cid, r.iban, r.bank, ...r.roles.map(x => x.mosque + " " + x.comm)].join(" "), q)); }
+function ibMatch(L, q){ return !String(q || "").trim() ? L : L.filter(r => qhas([r.name, r.cid, r.iban, r.bank, ...r.roles.map(x => x.mosque + " " + x.comm)].join(" "), q)); }
 function ibTable(L){ return `<div class="table-wrap"><table class="stbl rh-t"><thead><tr><th>م</th><th>اسم الخطيب</th><th>آيبان</th><th>الرقم المدني</th><th>البنك</th><th>المسجد</th></tr></thead><tbody>
   ${L.map((r, i) => `<tr><td class="n">${i + 1}</td><td class="nm">${canIban() ? `<button type="button" class="lnk" data-ibed="${esc(r.cid)}">${esc(r.name || "—")}</button>` : esc(r.name || "—")}</td>
     <td class="num iban${r.iban && ibanOk(r.iban) ? "" : " bad-i"}" dir="ltr">${r.iban ? esc(r.iban) : `<span class="chip warn">بلا آيبان</span>`}${r.issue ? `<br><span class="s">${esc(r.issue)}</span>` : ""}</td>
@@ -26,7 +26,7 @@ function ibTable(L){ return `<div class="table-wrap"><table class="stbl rh-t"><t
 function vIbanReg(){
   if (!RH.loaded) { rhLoad().then(() => S.view === "rewards" && render()); return `<div class="loading">جارٍ التحميل…</div>`; }
   const all = ibRows(), L = ibMatch(all, IB.q).sort((a, b) => (a.has - b.has) || a.name.localeCompare(b.name, "ar")), miss = all.filter(r => !r.has && r.roles.length).length, bad = all.filter(r => r.has && !ibanOk(r.iban)).length;
-  return `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input class="f" id="ibq" placeholder="ابحث بالاسم أو الرقم المدني أو الآيبان أو المسجد…" value="${esc(IB.q)}"></div>
+  return `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input type="search" class="f" id="ibq" placeholder="ابحث بالاسم أو الرقم المدني أو الآيبان أو المسجد…" value="${esc(IB.q)}"></div>
     ${canIban() ? `<button class="btn btn-primary" type="button" data-ibed="">${icon("i-plus")} إضافة آيبان</button>` : `<span class="s">${IB_ONLY}</span>`}<span class="count">${L.length} من ${all.length}</span></div>
     ${miss ? `<div class="check warn"><b>${arCount(miss, "خطيب")} في قائمة الخطب بلا آيبان</b><span>تظهر أولًا في الجدول${canIban() ? "، اضغط الاسم لإضافة الآيبان" : ""}.</span></div>` : ""}
     ${bad ? `<div class="check warn"><b>${bad} آيبان يحتاج تحقق</b><span>الآيبان الكويتي 30 خانة ورقمه التحققي صحيح؛ المظلل بالأصفر فيه خطأ.</span></div>` : ""}

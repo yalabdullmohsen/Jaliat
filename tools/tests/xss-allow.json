@@ -388,16 +388,17 @@
    "kdbPick(khId, \"\", \"data-srpk\")": 1,
    "khActsBtn(p.name)": 1,
    "l": 1,
+   "lnkMos(r.mosque)": 1,
    "opts(commNames, r?.comm || \"\", \"اختر الجالية\")": 1,
    "opts(groups, KDB.comm, \"كل الجاليات\")": 1,
-   "p.roles.length ? p.roles.map(r => `${esc(r.mosque)} <span class=\"s\">${r.who === \"pri\" ? \"أساسي\" : \"احتياط\"}</span>`).join(\"<br>\") : `<span class=\"s\">بلا مسجد</span>`": 1,
+   "p.roles.length ? p.roles.map(r => `${lnkMos(r.mosque)} <span class=\"s\">${r.who === \"pri\" ? \"أساسي\" : \"احتياط\"}</span>`).join(\"<br>\") : `<span class=\"s\">بلا مسجد</span>`": 1,
    "t": 1
   },
   "src/modules/add208.js": {
    "c": 1,
    "fld(\"kt-f\", \"من تاريخ\", `<input class=\"f\" id=\"kt-f\" type=\"date\" value=\"${sun}\">`)": 1,
    "fld(\"kt-n\", \"ملاحظة\", `<textarea class=\"f\" id=\"kt-n\" rows=\"2\" placeholder=\"سبب الفترة، مثل: إجازة الخطيب الأساسي\"></textarea>`)": 1,
-   "fld(\"kt-q\", \"الخطيب المؤقت\", `<input class=\"f\" id=\"kt-q\" placeholder=\"ابحث بالاسم أو الرقم المدني\" autocomplete=\"off\"><div id=\"kt-sel\" class=\"s\"></div><div class=\"kdb-res\" id=\"kt-res\">${kdbPick(id, \"\", \"data-ktpk\", fsName(k.pri))}</div>`, \"من نفس الجالية، وليس خطيبًا أساسيًا في مسجد\")": 1,
+   "fld(\"kt-q\", \"الخطيب المؤقت\", `<input type=\"search\" class=\"f\" id=\"kt-q\" placeholder=\"ابحث بالاسم أو الرقم المدني\" autocomplete=\"off\"><div id=\"kt-sel\" class=\"s\"></div><div class=\"kdb-res\" id=\"kt-res\">${kdbPick(id, \"\", \"data-ktpk\", fsName(k.pri))}</div>`, \"من نفس الجالية، وليس خطيبًا أساسيًا في مسجد\")": 1,
    "fld(\"kt-t\", \"إلى تاريخ\", `<input class=\"f\" id=\"kt-t\" type=\"date\">`)": 1,
    "kdbPick(id, \"\", \"data-ktpk\", fsName(k.pri))": 1,
    "s": 1,
@@ -1122,6 +1123,12 @@
   },
   "src/modules/add457.js": {
    "auHits()": 1
+  },
+  "src/modules/add459.js": {
+   "opts(GOVS, f.dbg, \"كل المحافظات\")": 1,
+   "opts(commNames, f.dbc, \"كل الجاليات\")": 1,
+   "r.a": 1,
+   "x[1]": 1
   },
   "src/modules/add47.js": {
    "cnt(t)": 1,

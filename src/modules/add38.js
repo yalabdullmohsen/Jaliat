@@ -13,7 +13,7 @@ function ibanWhy(v){ const i = String(v || "").replace(/\s/g, "").toUpperCase();
 const rhMonths = () => [...new Set(RH.rows.map(r => r.month))].sort().reverse();
 const ymOf = (y, m) => `${y}-${String(m + 1).padStart(2, "0")}`;
 const monLabel = ym => { const [y, m] = ym.split("-"); return `${MONTHS[+m - 1]} ${y}`; };
-function rhGroups(ym){ const q = nkey(RH.q); const L = RH.rows.filter(r => r.month === ym && (!q || qhas(r.name + " " + r.cid + " " + (r.iban || ""), q)));
+function rhGroups(ym){ const q = String(RH.q || "").trim(); const L = RH.rows.filter(r => r.month === ym && (!q || qhas(r.name + " " + r.cid + " " + (r.iban || ""), q)));
   const G = new Map(); for (const r of L) { const b = r.bank || "بنك غير محدد"; if (!G.has(b)) G.set(b, []); G.get(b).push(r); }
   for (const l of G.values()) l.sort((a, b) => a.name.localeCompare(b.name, "ar"));
   return [...G.entries()].sort((a, b) => (BANK_ORD.indexOf(a[0]) + 1 || 99) - (BANK_ORD.indexOf(b[0]) + 1 || 99)); }
@@ -27,7 +27,7 @@ function vRewardHist0(){
   const G = rhGroups(RH.m), all = G.flatMap(g => g[1]), sum = all.reduce((s, r) => s + +r.amount, 0), cnt = all.reduce((s, r) => s + r.count, 0), bad = all.filter(r => !ibanOk(r.iban)).length;
   const prev = M[M.indexOf(RH.m) + 1], pr = prev ? RH.rows.filter(r => r.month === prev).reduce((s, r) => s + +r.amount, 0) : null;
   return `<div class="toolbar rh-bar"><div class="seg rh-ms">${M.map(m => `<button type="button" data-rhm="${m}" class="${m === RH.m ? "on" : ""}">${monLabel(m)}</button>`).join("")}</div>
-      <div class="search"><svg><use href="#i-search"/></svg><input class="f" id="rhq" placeholder="ابحث بالاسم أو الرقم المدني أو الآيبان…" value="${esc(RH.q)}"></div>
+      <div class="search"><svg><use href="#i-search"/></svg><input type="search" class="f" id="rhq" placeholder="ابحث بالاسم أو الرقم المدني أو الآيبان…" value="${esc(RH.q)}"></div>
       <button class="btn btn-primary" type="button" data-rhprint>${icon("i-doc")} طباعة كشوف البنوك</button><button class="btn" type="button" data-rhxls>${icon("i-down")} إكسل (ورقة لكل بنك)</button></div>${rhFound()}
     <div class="kpis">${[["إجمالي المكافآت", RH.amtHidden ? "محجوب" : kd(sum) + " د.ك"], ["عدد الخطباء", all.length], ["عدد الخطب", cnt], ["البنوك", G.length]].map(([a, b], i) => `<div class="kpi"><span>${a}</span><b class="num">${b}</b>${i === 0 && pr !== null && !RH.amtHidden ? `<span class="s">${sum >= pr ? "▲" : "▼"} ${kd(Math.abs(sum - pr))} عن ${monLabel(prev)}</span>` : ""}</div>`).join("")}</div>
     ${bad ? `<div class="check warn"><b>${bad} آيبان يحتاج تحقق</b><span>طول الآيبان الكويتي 30 خانة، المظلل بالأصفر أقصر أو أطول (كما ورد في الكشف الأصلي).</span></div>` : ""}

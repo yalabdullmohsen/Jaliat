@@ -66,9 +66,9 @@ function coordScores(){ return S.comms.filter(c => !c.pending && c.coord).map(c 
     let score = 60 + Math.min(20, acts.length * 2) + Math.min(10, ans.length * 5) + (permits.length ? Math.round(10 * conf / permits.length) : 5) - lapsed.length * 15 - actsNoDoc().filter(e => e.comm === c.name).length * 5;
     score = Math.max(0, Math.min(100, score));
     return { c, live:live.length, lapsed:lapsed.length, acts:acts.length, ans:ans.length, reqs:reqs.length, score }; }).sort((a, b) => b.score - a.score); }
-function vCoordEval(){ const L = coordScores(); const q = nkey(S.f.ceq || "");
+function vCoordEval(){ const L = coordScores(); const q = String(S.f.ceq || "").trim();
   const h = `<div class="check"><b>تقييم المنسقين</b><span>مؤشر تقريبي من 100: نشاط الجالية، والرد على التجديد، وتأكيد الدروس من المساجد، ويُخصم للموافقات التي انتهت دون تجديد والأنشطة بلا موافقة.</span></div>
-    <div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input class="f" id="ceq" data-fk="ceq" placeholder="ابحث باسم المنسق أو الجالية…" value="${esc(S.f.ceq || "")}"></div></div>
+    <div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input type="search" class="f" id="ceq" data-fk="ceq" placeholder="ابحث باسم المنسق أو الجالية…" value="${esc(S.f.ceq || "")}"></div></div>
     <div class="panel"><div class="table-wrap"><table class="stbl ce-t"><thead><tr><th>المنسق والجالية</th><th class="c">التقييم</th><th class="c">أنشطة جارية</th><th class="c">موافقات سارية</th><th class="c">انتهت دون تجديد</th><th class="c">ردود التجديد</th><th class="c">طلبات</th></tr></thead><tbody>
     ${L.filter(x => !q || qhas(x.c.name + " " + x.c.coord, q)).map(x => `<tr><td class="nm"><b>${esc(x.c.coord)}</b><span class="s">${esc(x.c.name)}</span></td><td class="c"><span class="ce-s ${x.score >= 80 ? "ok" : x.score >= 60 ? "warn" : "bad"}">${x.score}</span></td><td class="c num">${x.acts}</td><td class="c num">${x.live}</td><td class="c num">${x.lapsed || "—"}</td><td class="c num">${x.ans || "—"}</td><td class="c num">${x.reqs || "—"}</td></tr>`).join("")}</tbody></table></div></div>`;
   const top = coordScores().slice(0, 3), m = ym0(), done = S.awards.filter(a => a.month === m);

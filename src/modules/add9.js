@@ -31,7 +31,7 @@ function srLive(){
   }).subscribe();
 }
 const khList = () => [...S.khatibs.entries()].sort((a, b) => (a[1].n || 0) - (b[1].n || 0));
-function srFilter(L){ const q = nkey(SR.q); return L.filter(([, k]) => (!SR.gov || k.gov === SR.gov) && (!q || qhas([k.mosque, k.pri, k.bak, k.area, k.comm, k.label].join(" "), q))); }
+function srFilter(L){ const q = String(SR.q || "").trim(); return L.filter(([, k]) => (!SR.gov || k.gov === SR.gov) && (!q || qhas([k.mosque, k.pri, k.bak, k.area, k.comm, k.label].join(" "), q))); }
 function srPerson(k, who, row){ /* v397: من ألقى الخطبة هو المسجل في سطرها؛ استبدال خطيب المسجد لا ينقل خطب السابق إلى الجديد */
   const cur = String((who === "pri" ? k.pid : who === "bak" ? k.bid : "") || "").trim(); if (who !== "other" && row?.pid && cur && String(row.pid).trim() !== cur) return { name:row.name || "", pid:row.pid, ph:"" };
   if (who === "pri") return { name:k.pri || "", pid:k.pid || "", ph:k.pph || "" }; if (who === "bak") return { name:k.bak || "", pid:k.bid || "", ph:k.bph || "" }; if (who === "other") return { name:row?.name || "", pid:row?.pid || "", ph:"" }; return { name:"", pid:"", ph:"" }; }
@@ -271,7 +271,7 @@ function vRewards0(){
   if (SR.tab === "review") return head + vReview();
   if (SR.tab === "sheet") { const miss = before ? [] : srMissing(sheet);
     return head + kpis + warn + proposals + srSheetHTML(sheet, y, m, sum, cnt) + (miss.length ? `<div class="panel sr-miss"><div class="sr-h"><b>لم يسلّموا تقرير الشهر (${miss.length})</b><span class="s">خطباء مسجّلون ليس لهم أي خطبة في هذا الشهر</span></div><div class="table-wrap"><table class="stbl"><thead><tr><th>م</th><th>الخطيب</th><th>المسجد</th><th>الهاتف</th></tr></thead><tbody>${miss.map((k, i) => `<tr><td class="n">${i + 1}</td><td class="nm">${esc(k.pri || "—")}</td><td class="s2">${esc(k.mosque || "")}</td><td class="num">${esc(k.pph || "")}</td></tr>`).join("")}</tbody></table></div></div>` : ""); }
-  return head + part(khProofBar) + kpis + warn + proposals + `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input id="srq" class="f" placeholder="ابحث بالمسجد أو الخطيب…" value="${esc(SR.q)}"></div>
+  return head + part(khProofBar) + kpis + warn + proposals + `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input type="search" id="srq" class="f" placeholder="ابحث بالمسجد أو الخطيب…" value="${esc(SR.q)}"></div>
     <select class="f" id="srgov">${opts(GOVS, SR.gov, "كل المحافظات")}</select>
     ${S.canWrite ? `${srAutoRows().length ? `<button class="btn btn-ghost" data-srunauto>${icon("i-ban")} إلغاء التعبئة التلقائية (${srAutoRows().length})</button>` : ""}` : ""}
     <span class="legend">${Object.entries(WHO).map(([k, [l, c]]) => `<span><i class="dot" style="background:var(--${c === "t1" ? "t1" : c})"></i>${l}</span>`).join("")}</span></div>

@@ -18,7 +18,7 @@ async function rvLoad(){ if (RV.busy) return; RV.busy = true; const m = rvMonth(
   if (RV.m !== m) { RV.sel.clear(); RV.who.clear(); RV.why.clear(); RV.left.clear(); RV.fri = ""; }
   RV.m = m; RV.data = error ? null : data; RV.err = error ? (/[\u0600-\u06FF]/.test(error.message || "") ? error.message : "تعذّر تحميل المراجعة") : "";
   if (S.view === "rewards" && SR.tab === "review") render(); }
-function rvRows(){ const L = RV.data.rows.filter(r => r.state !== "future"), q = nkey(RV.q);
+function rvRows(){ const L = RV.data.rows.filter(r => r.state !== "future"), q = String(RV.q || "").trim();
   return L.filter(r => rvGroup(r) === RV.f && (!RV.fri || r.fri === RV.fri) && (!q || qhas([r.mosque, r.comm, r.name, r.plan_name].join(" "), q))); }
 const rvCell = r => `<td class="num">${esc(fmt(r.fri).slice(0, 5))}</td><td class="nm">${esc(r.mosque || "")}<span class="s">${esc(r.comm || "")}</span></td>`;
 function rvRow(r, lock){ const k = rvKey(r), w = rvPick(r), done = r.saved?.done, opt = ["pri", "bak", ...(r.plan === "other" ? ["other"] : []), "none"];

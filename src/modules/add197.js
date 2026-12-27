@@ -50,7 +50,7 @@ function khView(){ const f = S.f, { Q, areas, area, miss, rows } = khRows(f);
   const th = (c, l, x) => { const on = f.ksort === c, d = on && f.kdir < 0 ? "descending" : "ascending";
     return `<th${x || ""}${on ? ` aria-sort="${d}"` : ""}><button type="button" class="kh-s${on ? " on" : ""}" data-ksort="${c}" title="فرز">${l}<i aria-hidden="true">${on ? (f.kdir < 0 ? "▼" : "▲") : "↕"}</i></button></th>`; };
   return `<div class="kh-head"><div class="toolbar kh-bar">
-    <div class="search"><svg><use href="#i-search"/></svg><input id="kq" class="f" placeholder="ابحث بالاسم أو الهاتف أو المدني أو المسجد أو الجالية…" value="${esc(f.kq || "")}" data-fk="kq" autocomplete="off">${f.kq ? `<button type="button" class="kh-clr" data-kclr aria-label="مسح البحث" title="مسح البحث">✕</button>` : ""}</div>
+    <div class="search"><svg><use href="#i-search"/></svg><input type="search" id="kq" class="f" placeholder="ابحث بالاسم أو الهاتف أو المدني أو المسجد أو الجالية…" value="${esc(f.kq || "")}" data-fk="kq" autocomplete="off">${f.kq ? `<button type="button" class="kh-clr" data-kclr aria-label="مسح البحث" title="مسح البحث">✕</button>` : ""}</div>
     <select class="f" data-fk="kgov">${opts(GOVS, f.kgov, "كل المحافظات")}</select>
     <select class="f" data-fk="karea">${opts(areas, area, "كل المناطق")}</select>
     <select class="f" data-fk="kcomm">${opts(commNames, f.kcomm, "كل الجاليات")}</select></div>

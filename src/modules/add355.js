@@ -16,9 +16,9 @@ function sw355Actual(s, row){
   return !!name && name === nkey(row.name || "");
 }
 /* بحث واحد (طلب يوسف 22/12/2026): يرشّح القوائم الثلاث، ويعرض المساجد المطابقة لاستبدال خطيبها بضغطة */
-const sw355Hit = (...v) => { const q = nkey(SW355.q); return !q || qhas(v.filter(Boolean).join(" "), q); };
+const sw355Hit = (...v) => { const q = String(SW355.q || "").trim(); return !q || qhas(v.filter(Boolean).join(" "), q); };
 const sw355Kh = id => { const k = S.khatibs.get(id) || {}; return [k.mosque, k.area, k.comm, k.pri, k.bak, k.pph, k.bph, k.pid, k.bid]; };
-function sw355Pick(){ if (!nkey(SW355.q)) return ""; const L = [...S.khatibs.keys()].filter(id => sw355Hit(...sw355Kh(id))).sort((a, b) => sw355Mos(a).localeCompare(sw355Mos(b), "ar"));
+function sw355Pick(){ if (!String(SW355.q || "").trim()) return ""; const L = [...S.khatibs.keys()].filter(id => sw355Hit(...sw355Kh(id))).sort((a, b) => sw355Mos(a).localeCompare(sw355Mos(b), "ar"));
   return `<div class="panel sw-res">${L.slice(0, 8).map(id => `<button type="button" class="li" data-sw355mos="${esc(id)}"><span><b>${esc(sw355Mos(id))}</b><br><span class="s">${esc(["الخطيب: " + (S.khatibs.get(id)?.pri || "غير محدد"), S.khatibs.get(id)?.comm].filter(Boolean).join(" · "))}</span></span></button>`).join("") || `<div class="empty">لا مسجد مطابق</div>`}${L.length > 8 ? `<div class="s">${esc(arCount(L.length - 8, "مسجد"))} غيرها، اكتب اسمًا أدق</div>` : ""}</div>`; }
 function vSwaps(){
   if (!KS.loaded || !KT.loaded || !SR.loaded) { ktReady().then(() => { if (S.view === "swaps") render(); }).catch(e => logErr("add355:load", e)); return `<div class="loading">جارٍ تحميل الاستبدالات…</div>`; }
@@ -36,7 +36,7 @@ function vSwaps(){
     return sw355Row(fmt(s.fri), sw355Mos(s.kh_id), s.orig_name, s.sub_name, [s.reason, no(s.req_id)].filter(Boolean).join(" · "), chip, ""); }).join("");
   const fr = []; for (let d = nextFri(), i = 0; i < 12; i++, d = addDays(d, 7)) fr.push(d);
   const opt = (v, l, on) => `<option value="${esc(v)}"${on ? " selected" : ""}>${esc(l)}</option>`;
-  const none = x => nkey(SW355.q) ? "لا نتيجة مطابقة للبحث" : x;
+  const none = x => String(SW355.q || "").trim() ? "لا نتيجة مطابقة للبحث" : x;
   return summary + `<div class="toolbar sw-find"><div class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input class="f" id="sw355-q" type="search" autocomplete="off" aria-label="بحث في الاستبدالات" placeholder="ابحث بالمسجد أو الخطيب أو البديل أو رقم الطلب" value="${esc(SW355.q)}"></div></div>` + (W ? sw355Pick() : "") + `${W ? `<div class="toolbar sw-new"><select class="f" id="sw355-m" aria-label="المسجد"><option value="">اختر المسجد</option>${[...S.khatibs.keys()].map(id => [id, sw355Mos(id)]).sort((a, b) => a[1].localeCompare(b[1], "ar")).map(x => opt(x[0], x[1], x[0] === SW355.m)).join("")}</select>
       <select class="f" id="sw355-f" aria-label="الجمعة">${fr.map(f => opt(f, "الجمعة " + fmt(f), f === SW355.f)).join("")}</select><button type="button" class="btn btn-primary" data-sw355new>استبدال خطيب</button></div>` : ""}` + sw355Sec("بانتظار الاعتماد من البوابة", rq.length, reqs, none("لا طلبات استبدال معلقة"))
     + sw355Sec("الاستبدالات القادمة", up.length + tmp.length, upH, none("لا استبدالات قادمة")) + sw355Sec("السابقة (آخر 4 أشهر)", old.length, oldH, none("لا استبدالات سابقة")); }

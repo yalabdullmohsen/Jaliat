@@ -60,7 +60,7 @@ function vActs(){
   const f = S.f, cur = f.st !== undefined ? f.st : "active", list = filterActs(S.E, f);
   const any = ["q", "type", "comm", "gov", "day", "st"].some(k => k === "st" ? f.st !== undefined && f.st !== "active" : f[k]);
   return `${f.axf ? axChip(`فلتر المساعد: من ${fmt(f.axf)} إلى ${fmt(f.axt)}`, "act") : ""}${avBar(filterAp(S.E, { ...f, st:"" }), cur, "st")}${apBar()}<div class="toolbar">
-    <div class="search"><svg><use href="#i-search"/></svg><input id="q" class="f" placeholder="ابحث: مسجد، محاضر، جالية، رقم وثيقة…  ( / )" value="${esc(f.q || "")}" data-fk="q"></div>
+    <div class="search"><svg><use href="#i-search"/></svg><input type="search" id="q" class="f" placeholder="ابحث: مسجد، محاضر، جالية، رقم وثيقة…  ( / )" value="${esc(f.q || "")}" data-fk="q"></div>
     <select class="f" data-fk="type">${opts(TYPES, f.type, "كل الأنواع")}</select>
     <select class="f" data-fk="comm">${opts(commNames, f.comm, "كل الجاليات")}</select>
     <select class="f" data-fk="gov">${opts(GOVS, f.gov, "كل المحافظات")}</select>

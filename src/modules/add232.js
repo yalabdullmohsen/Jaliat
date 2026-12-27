@@ -206,7 +206,7 @@ function vKb(){ if (!KB.loaded) { kbLoad().then(() => S.view === "kb" && render(
   const L = all.filter(x => (!KB.src || x.src === KB.src) && hit(x)).sort((a, b) => String(b.d || "").localeCompare(String(a.d || "")));
   const cnt = s => all.filter(x => x.src === s).length, canAdd = !!S.canWrite;
   const snip = x => { if (!Q.length || !x.body) return ""; const b = String(x.body), nb = kbN(b), i = nb.indexOf(Q[0]); if (i < 0) return ""; const st = Math.max(0, Math.round(i * b.length / Math.max(nb.length, 1)) - 40); return `<span class="kb-sn">…${esc(b.slice(st, st + 160))}…</span>`; };
-  return `<div class="toolbar kb-bar"><div class="search"><svg><use href="#i-search"/></svg><input id="kbq" class="f" placeholder="ابحث في التعاميم والقرارات والكتب…" title="بحث بلا اعتبار للهمزات والتشكيل وأل التعريف" value="${esc(KB.q)}" autocomplete="off"></div>
+  return `<div class="toolbar kb-bar"><div class="search"><svg><use href="#i-search"/></svg><input type="search" id="kbq" class="f" placeholder="ابحث في التعاميم والقرارات والكتب…" title="بحث بلا اعتبار للهمزات والتشكيل وأل التعريف" value="${esc(KB.q)}" autocomplete="off"></div>
     <select class="f" id="kbsrc" aria-label="المصدر"><option value="">كل المصادر (${all.length})</option>${Object.entries(KB_SRC).filter(([k]) => k !== "topic" || p3Fri()).map(([k, l]) => `<option value="${k}"${KB.src === k ? " selected" : ""}>${l} (${cnt(k)})</option>`).join("")}</select>
     ${canAdd ? `<button type="button" class="btn btn-primary" data-kbnew>${icon("i-plus")} إضافة قرار أو دليل</button>` : ""}<span class="count">${L.length}</span></div>
   ${KB.err ? `<div class="check warn">${esc(KB.err)}</div>` : ""}

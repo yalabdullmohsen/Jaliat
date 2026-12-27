@@ -74,11 +74,11 @@ function wqWho2(w){ const d = docBy[w.no] || (w.refs || []).map(r => docBy[r]).f
 function wqKey(w){ let k = _wqK.get(w); if (!k) { k = qn([w.no, w.subj, w.sender, w.to_whom, w.body, ...wqWho2(w)].join(" ")); _wqK.set(w, k); } return k; }
 function vWatheqa(){ return hookPipe("vWatheqa", vWatheqa0); }
 function vWatheqa0(){
-  const reply = wqIndex(), q = qn(S.f.wqq || ""), tab = S.f.wqt || "all", kinds = wqkNow()[2];   /* الرد يُبحث عنه في كل الكتب، والمعروض ما يخص التبويب */
+  const reply = wqIndex(), q = qWords(S.f.wqq), tab = S.f.wqt || "all", kinds = wqkNow()[2];   /* الرد يُبحث عنه في كل الكتب، والمعروض ما يخص التبويب */
   const base = S.wq.filter(w => wqIsJal(w) && (!kinds || kinds.includes(w.kind)));
   const ST = new Map(base.map(w => [w.id, wqStage(w, reply)]));
   const C = { sent:base.filter(w => wqDir(w) === "out" && wqDate(w) >= WQ_TRK), follow:base.filter(w => ST.get(w.id) === "follow"), done:base.filter(w => ST.get(w.id) === "done"), in:base.filter(w => wqDir(w) === "in"), wait:base.filter(w => wqDir(w) === "out" && !reply.has(w.id) && ST.get(w.id) === "follow") };
-  let L = tab === "all" ? base : C[tab] || base; if (q) L = L.filter(w => wqKey(w).includes(q));
+  let L = tab === "all" ? base : C[tab] || base; if (q.length) L = L.filter(w => { const K = wqKey(w); return q.every(x => K.includes(x)); });
   L = [...L].sort((a, b) => wqDate(b).localeCompare(wqDate(a)));
   const I = wqSyncInfo();
   const tiles = [["sent", "الكتب المرسلة", "منذ بداية أكتوبر", C.sent.length, ""], ["follow", "قيد المتابعة", `${C.wait.length} بانتظار الرد · والباقي وصل ردها وتحتاج إبلاغ المنسق`, C.follow.length, "warn"], ["done", "المنجزة", "وصل الرد وأُبلغ المنسق أو وصل حسابه", C.done.length, "ok"], ["in", "الواردة", "كتب وصلتنا من الإدارات", C.in.length, "t1"]];
@@ -90,7 +90,7 @@ function vWatheqa0(){
   return `<div class="wq-head panel"><div class="panel-b"><div><b>وثيقة، كتب الجاليات</b><span class="s">${wqSyncLine()}${I.why ? ` ${esc(I.why)}` : ""} · ${arCount(base.length, "كتاب")}</span></div>
       <div class="br-acts"><button type="button" class="btn" data-ext="${WATHEQA}">فتح وثيقة</button></div></div></div>
     ${wqkPane()}<div class="wq-tiles">${tiles.map(([k, t, s, n, c]) => `<button type="button" class="wq-tile ${c}${tab === k ? " on" : ""}" data-wqt="${tab === k ? "all" : k}"><b class="num">${n}</b><span>${t}</span><small>${s}</small></button>`).join("")}</div>
-    ${part(woPanel)}${part(wqTodoBox)}<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input class="f" id="wqq" data-fk="wqq" placeholder="ابحث برقم الكتاب أو الجالية أو اسم المنسق أو المسجد…" value="${esc(S.f.wqq || "")}"></div>
+    ${part(woPanel)}${part(wqTodoBox)}<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input type="search" class="f" id="wqq" data-fk="wqq" placeholder="ابحث برقم الكتاب أو الجالية أو اسم المنسق أو المسجد…" value="${esc(S.f.wqq || "")}"></div>
       ${tab !== "all" ? `<button type="button" class="btn btn-ghost" data-wqt="all">عرض الكل (${base.length})</button>` : ""}</div>
     <div class="wq-list">${groups.map(([m, G]) => `<div class="wq-mh">${m ? monLabel(m) : "بدون تاريخ"} <span class="num">${G.length}</span></div>${G.map(card).join("")}`).join("") || `<div class="empty">لا توجد كتب في هذا التصنيف</div>`}</div>`;
 }
@@ -111,8 +111,8 @@ function permitListRow(p, action = ""){
 }
 function vPermits(){ return hookPipe("vPermits", () => axPermitsView(() => hookPipe("vPermits:list", vPermits0))); }
 function vPermits0(){
-  const q = nkey(S.f.pq || ""); const L = S.permits.filter(p => !q || qhas([p.no, p.data?.sheikh, p.data?.mosque, p.data?.topic].join(" "), q));
-  return `${canPermit() ? `<div class="check ok" id="pn-tour"><span><b>جولة التصاريح</b><br><span class="s">شرح على الشاشة: كيف تصدر وتعدّل وترسل، وكيف تصدر لكتاب فيه أكثر من مسجد.</span></span><button class="btn btn-primary" type="button" data-tour="permits-new">ابدأ الجولة</button></div>` : ""}<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input class="f" id="pq" data-fk="pq" placeholder="ابحث برقم التصريح أو المحاضر أو المسجد…" value="${esc(S.f.pq || "")}"></div>
+  const q = String(S.f.pq || "").trim(); const L = S.permits.filter(p => !q || qhas([p.no, p.data?.sheikh, p.data?.mosque, p.data?.topic].join(" "), q));
+  return `${canPermit() ? `<div class="check ok" id="pn-tour"><span><b>جولة التصاريح</b><br><span class="s">شرح على الشاشة: كيف تصدر وتعدّل وترسل، وكيف تصدر لكتاب فيه أكثر من مسجد.</span></span><button class="btn btn-primary" type="button" data-tour="permits-new">ابدأ الجولة</button></div>` : ""}<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input type="search" class="f" id="pq" data-fk="pq" placeholder="ابحث برقم التصريح أو المحاضر أو المسجد…" value="${esc(S.f.pq || "")}"></div>
     ${canPermit() ? `<button class="btn btn-primary" type="button" data-pnew>${icon("i-plus")} إصدار تصريح</button>${S.admin ? `<button class="btn" type="button" data-pgnew>تفويض موظف بتصريح</button>${isHead() ? `<button class="btn btn-ghost" type="button" data-passets>التوقيع والختم</button>` : `<button class="btn btn-ghost" type="button" data-passets disabled title="يغيّرهما رئيس القسم فقط">${ei("lock")}التوقيع والختم (رئيس القسم)</button>`}` : ""}` : ""}<span class="count">${S.permits.filter(p => pStatus(p)[0] === "ساري").length} ساري · ${S.permits.length} إجمالي</span></div>
     ${grantsPanel()}${!canPermit() && !myGrants().length ? `<div class="check"><b>إصدار التصاريح لرئيس القسم ومدير النظام</b><span>أو لمن يفوّضه رئيس القسم بتصريح محدد، ويظهر لك هنا عند التفويض.</span></div>` : ""}
     ${L.length && canPermit() ? psBar() : ""}

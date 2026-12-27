@@ -95,7 +95,7 @@ function dpSection(code){
       <button class="kpi" style="--k:var(--warn)" data-dpst="بانتظار رد"><span>بانتظار رد</span><b>${c.wait}</b></button>
       <button class="kpi" style="--k:var(--ok)" data-dpst="منجز"><span>منجزة هذا الشهر</span><b>${c.done}</b></button></div>
     <div class="dp-kinds"><button class="dp-k${DP.kind ? "" : " on"}" data-dpkind="">الكل</button>${kinds.map(k => `<button class="dp-k${DP.kind === k ? " on" : ""}" data-dpkind="${esc(k)}">${esc(k)} <small>${DP.items.filter(x => x.dept === code && x.kind === k && dpOpen(x)).length}</small></button>`).join("")}</div>
-    <div class="toolbar dp-tb"><input class="f" id="dp-q" placeholder="ابحث بالعنوان أو رقم الكتاب أو الجهة أو المسؤول…" value="${esc(DP.q)}">
+    <div class="toolbar dp-tb"><input type="search" class="f" id="dp-q" placeholder="ابحث بالعنوان أو رقم الكتاب أو الجهة أو المسؤول…" value="${esc(DP.q)}">
       <select class="f" id="dp-st"><option value="open"${DP.st === "open" ? " selected" : ""}>المفتوحة</option><option value="late"${DP.st === "late" ? " selected" : ""}>المتأخرة</option><option value=""${DP.st === "" ? " selected" : ""}>الكل</option>${DP_ST.map(s => `<option${DP.st === s ? " selected" : ""}>${s}</option>`).join("")}</select></div>
     ${L.length ? `<div class="dp-list">${L.map(dpRow).join("")}</div>` : `<div class="empty">${DP.items.some(x => x.dept === code) ? "لا سجلات بهذا التصفية." : "لا سجلات بعد. ابدأ بـ«سجل جديد»، وما تحتاجه من صفحات أو أزرار اطلبه من «طلب إضافة»."}</div>`}`;
 }

@@ -15,7 +15,7 @@ function fsCell(fri, id, k){ const r = SR.rows.get(fri + "|" + id), sw = KS.swap
   if (c.sw || (c.st !== "plan" && c.st !== "gap")) return c;   /* الاعتذار المسجّل لهذه الجمعة يغلب الخطيب المؤقت */
   const t = ktActive(id, fri); return t ? { name:t.name, st:"temp", who:"other", kt:t } : c; }
 const FS_ST = { ok:["مؤكد (مسجّل)", "ok"], plan:["بانتظار التأكيد", "gold"], gap:["بلا خطيب", "bad"], none:["لم تُلقَ", "bad"], dup:["خطيب على مسجدين", "bad"] };
-function fsRows(fri){ const f = S.f, q = nkey(f.fsq || "");
+function fsRows(fri){ const f = S.f, q = String(f.fsq || "").trim();
   const L = [...S.khatibs.entries()].map(([id, k]) => ({ id, k, c:fsCell(fri, id, k) }));
   /* خطيب واحد على أكثر من مسجد في الجمعة نفسها */
   const cnt = new Map(); L.forEach(x => { const n = fsName(x.c.name); if (n) cnt.set(n, (cnt.get(n) || 0) + 1); });
@@ -28,7 +28,7 @@ function vFsched(){ if (!SR.loaded) { srLoad().then(() => { SR.loaded = true; if
   const areas = [...new Set(all.filter(k => !f.fsgov || k.gov === f.fsgov).map(k => k.area).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ar"));
   const R = fsRows(fri), n = s => R.filter(x => x.c.st === s).length;
   const bar = `<div class="toolbar fs-bar"><div class="seg">${F.map(x => `<button type="button" class="${x === fri && !FS.month ? "on" : ""}" data-fsfri="${x}">${fmt(x)}</button>`).join("")}<button type="button" class="${FS.month ? "on" : ""}" data-fsmonth>الشهر</button></div>
-    <div class="search"><svg><use href="#i-search"/></svg><input class="f" data-fk="fsq" placeholder="ابحث بالمسجد أو الخطيب أو الجالية…" value="${esc(f.fsq || "")}"></div>
+    <div class="search"><svg><use href="#i-search"/></svg><input type="search" class="f" data-fk="fsq" placeholder="ابحث بالمسجد أو الخطيب أو الجالية…" value="${esc(f.fsq || "")}"></div>
     <select class="f" data-fk="fsgov">${opts(GOVS, f.fsgov, "كل المحافظات")}</select><select class="f" data-fk="fsarea">${opts(areas, f.fsarea, "كل المناطق")}</select>
     <select class="f" data-fk="fscomm">${opts(commNames, f.fscomm, "كل الجاليات")}</select>
     <button type="button" class="btn" data-fsprint>${icon("i-down")} PDF</button><button type="button" class="btn" data-fswa>${icon("i-wa")} واتساب</button></div>`;

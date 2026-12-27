@@ -40,19 +40,19 @@ function vKhdb(){ if (!kdbEnsure() || !SR.loaded) { if (!SR.loaded) srLoad().the
   const [y, m] = srMonth(), FR = new Set(fridays(y, m)), all = kdbAll();
   const month = [...SR.rows.values()].filter(r => FR.has(r.fri) && r.who !== "none");
   const cnt = new Map(); for (const r of month) { const k = S.khatibs.get(r.kh_id) || {}, per = r.who === "other" ? { name:r.name, cid:r.pid } : r.who === "pri" ? { name:k.pri, cid:k.pid } : { name:k.bak, cid:k.bid }; const key = kdbKey(per.cid, per.name); cnt.set(key, (cnt.get(key) || 0) + 1); }
-  const q = nkey(KDB.q), L = all.filter(p => (!KDB.cat || p.cat === KDB.cat) && (!KDB.comm || kdbGroups(p).has(KDB.comm)) && (!q || qhas([p.name, p.cid, p.phone, ...p.comms, ...p.roles.map(r => r.mosque)].join(" "), q)))
+  const q = String(KDB.q || "").trim(), L = all.filter(p => (!KDB.cat || p.cat === KDB.cat) && (!KDB.comm || kdbGroups(p).has(KDB.comm)) && (!q || qhas([p.name, p.cid, p.phone, ...p.comms, ...p.roles.map(r => r.mosque)].join(" "), q)))
     .sort((a, b) => ({ pri:0, bak:1, res:2 })[a.cat] - ({ pri:0, bak:1, res:2 })[b.cat] || a.name.localeCompare(b.name, "ar"));
   const n = c => all.filter(p => p.cat === c).length, groups = [...new Set(all.flatMap(p => [...kdbGroups(p)]))].sort((a, b) => a.localeCompare(b, "ar"));
   const temps = month.filter(r => r.who === "other").sort((a, b) => a.fri.localeCompare(b.fri));
   return `<div class="toolbar"><div class="seg" style="flex:none"><button type="button" data-srm="1" aria-label="الشهر السابق">‹</button><button type="button" data-srm="0">${MONTHS[m]} ${y}</button><button type="button" data-srm="-1" aria-label="الشهر التالي">›</button></div>
       <div class="seg" style="flex:none">${[["", `الكل ${all.length}`], ["pri", `أساسي ${n("pri")}`], ["bak", `احتياط ${n("bak")}`], ["res", `معتمد بلا مسجد ${n("res")}`]].map(([c, l]) => `<button type="button" data-kdbcat="${c}" aria-pressed="${KDB.cat === c}">${l}</button>`).join("")}</div>
       <select class="f" id="kdbcomm" style="max-width:200px">${opts(groups, KDB.comm, "كل الجاليات")}</select>
-      <div class="search"><svg><use href="#i-search"/></svg><input class="f" id="kdbq" placeholder="ابحث بالاسم أو الرقم المدني أو المسجد…" value="${esc(KDB.q)}"></div>
+      <div class="search"><svg><use href="#i-search"/></svg><input type="search" class="f" id="kdbq" placeholder="ابحث بالاسم أو الرقم المدني أو المسجد…" value="${esc(KDB.q)}"></div>
       ${S.canWrite ? `<button class="btn btn-primary" type="button" data-kdbadd="">${icon("i-plus")} خطيب معتمد</button>` : ""}<span class="count">${L.length}</span></div>
     <div class="panel"><div class="table-wrap"><table class="stbl kdb-t"><thead><tr><th>م</th><th>الخطيب</th><th>الفئة</th><th>الجالية</th><th>المسجد</th><th>الهاتف والرقم المدني</th><th>الآيبان</th><th>خطب ${MONTHS[m]}</th></tr></thead><tbody>
     ${L.map((p, i) => `<tr class="kdb-r"${p.roles.length ? ` data-open="kh:${esc(p.roles[0].id)}"` : S.canWrite ? ` data-kdbadd="${esc(p.key)}"` : ""}><td class="n">${i + 1}</td><td class="nm">${esc(p.name)}${khActsBtn(p.name)}</td><td><span class="chip ${KDB_CAT[p.cat][1]}">${KDB_CAT[p.cat][0]}</span></td>
-      <td>${p.comms.size ? esc([...p.comms].join("، ")) : `<span class="s">غير محددة</span>`}</td>
-      <td>${p.roles.length ? p.roles.map(r => `${esc(r.mosque)} <span class="s">${r.who === "pri" ? "أساسي" : "احتياط"}</span>`).join("<br>") : `<span class="s">بلا مسجد</span>`}</td>
+      <td>${p.comms.size ? [...p.comms].map(lnkComm).join("، ") : `<span class="s">غير محددة</span>`}</td>
+      <td>${p.roles.length ? p.roles.map(r => `${lnkMos(r.mosque)} <span class="s">${r.who === "pri" ? "أساسي" : "احتياط"}</span>`).join("<br>") : `<span class="s">بلا مسجد</span>`}</td>
       <td class="num"><bdi dir="ltr">${esc(p.phone || "—")}</bdi><br><span class="s">${esc(p.cid || "بلا رقم مدني")}</span></td>
       <td>${p.cid && RH.kb.get(p.cid)?.iban ? `<span class="chip ok">✓</span>` : `<span class="chip warn">بلا آيبان</span>`}</td>
       <td class="c num">${cnt.get(p.key) || ""}</td></tr>`).join("") || `<tr><td colspan="8" class="empty">لا نتيجة</td></tr>`}
