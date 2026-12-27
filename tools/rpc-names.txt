@@ -189,6 +189,10 @@ swap_tell_coord
 reward_sheet_review
 rec_audio_list
 rec_audio_gone
+rec_audio_state
+rec_audio_pair
+rec_audio_unpair
+rec_audio_want
 rec_audio_back
 rec_audio_saved
 permit_replies_ok
