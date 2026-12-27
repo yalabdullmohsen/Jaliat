@@ -684,7 +684,7 @@
    "rbHead()": 1,
    "sel(\"rb-grp\", RB.grp, rbGrps(RB.src).map(g => [g, rbGrpLabel(RB.src, g)]), \"التجميع حسب\")": 1,
    "sel(\"rb-pre\", RB.preset, Object.entries(RB_PRE), \"الفترة\")": 1,
-   "sel(\"rb-src\", RB.src, Object.entries(RB_SRC).map(([k, v]) => [k, v.l]), \"المصدر\")": 1,
+   "sel(\"rb-src\", RB.src, Object.entries(RB_SRC).filter(([k]) => k !== \"sermons\" || jlFri()).map(([k, v]) => [k, v.l]), \"المصدر\")": 1,
    "sel(\"rb-st\", RB.st, [[\"\", \"كل الحالات\"], ...rbStatuses().map(s => [s, s])], \"الحالة\")": 1,
    "side": 1,
    "tier": 1,
@@ -990,6 +990,11 @@
   },
   "src/modules/add358.js": {
    "permitOpenButton(p)": 1
+  },
+  "src/modules/add359.js": {
+   "at": 2,
+   "r.rn ? part(rq5RenewBtns, r) : lt353Ok(r) ? `<button type=\"button\" class=\"btn btn-ghost\" data-lt353=\"${esc(r.id)}\">نسخ الكتاب</button>` : \"\"": 1,
+   "two ? `<span class=\"chip bad\">جوابان مختلفان</span>${two.map(y => `<span class=\"s\">${esc(y.comm)}: ${y.answer === \"نعم\" ? \"يريد التجديد\" : \"لا يريد التجديد\"}</span>`).join(\"\")}` : \"\"": 1
   },
   "src/modules/add360.js": {
    "[\"حجز قاعة\", \"استبدال خطيب\", \"استفسار\", \"تحديث بيانات\"].includes(k) ? \"\" : part(rqPermitBox, r)": 1,

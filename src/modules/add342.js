@@ -117,7 +117,7 @@ function bk342Book(D, at){
   }
   /* الفهرس */
   const total = idx.reduce((s, x) => s + x[2], 0), when = bk342Date(at || D?._meta?.at || new Date().toISOString());
-  const top = [["نظام إنجاز | نسخة احتياطية شاملة"], [], ["تاريخ النسخة", when], ["الجهة", "قسم الجاليات"], ["عدد الأوراق", idx.length], ["عدد السجلات", total],
+  const top = [["نظام إنجاز | نسخة احتياطية شاملة"], [], ["تاريخ النسخة", when], ["الجهة", "إدارة العلاقات الخارجية، كل الأقسام"], ["عدد الأوراق", idx.length], ["عدد السجلات", total],
     ["ملاحظة", "لا تتضمن كلمات المرور ولا الأرقام السرية ولا الجلسات ولا الرموز. البيانات شخصية: تُحفظ في مكان آمن ولا تُرسل."], [],
     ["م", "الورقة", "القسم", "عدد السجلات"]];
   const aoa = top.concat(idx.map((x, i) => [i + 1, x[0], x[1], x[2]]));
@@ -151,7 +151,7 @@ async function bk342Json(id){
   const { data, error } = await bkGet(id); if (error) return writeFail(error);
   const D = data.data || {}, counts = {};
   for (const [k, v] of Object.entries(D)) if (Array.isArray(v)) counts[k] = v.length;
-  const blob = new Blob([JSON.stringify({ system:"إنجاز", dept:"قسم الجاليات", at:data.at, format:2, counts, data:D }, null, 1)], { type:"application/json" });
+  const blob = new Blob([JSON.stringify({ system:"إنجاز", dept:"كل الأقسام", at:data.at, format:2, counts, data:D }, null, 1)], { type:"application/json" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = bk342Name(data.at, "json"); document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast("نُزّل ملف الاسترجاع الكامل");
 }

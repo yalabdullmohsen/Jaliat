@@ -20,7 +20,7 @@ function vMosques(){ const f = S.f, fri = jlFri(), t = f.mk181 === "les" ? "les"
   return `<div class="vg-bar mk181" role="tablist" aria-label="المساجد">${tab("kh", fri ? "مساجد الجاليات (خطب الجمعة)" : "كل المساجد")}${tab("les", "مساجد الدروس والدورات")}</div>
   ${lost.length ? `<div class="check warn"><b>مساجد في كشف الخطباء غير مربوطة بقائمة المساجد: ${lost.length}</b><span>${lost.slice(0, 12).map(esc).join("، ")}${lost.length > 12 ? "…" : ""}. الاسم مختلف عن المسجّل في القائمة.</span></div>` : ""}<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input id="mq" class="f" placeholder="ابحث باسم المسجد أو المنطقة…" value="${esc(f.mq || "")}" data-fk="mq"></div>
     <select class="f" data-fk="mgov">${opts(GOVS, f.mgov, "كل المحافظات")}</select>
-    <select class="f" data-fk="mtype">${MQ_TYPES.map(([v, l]) => `<option value="${v}"${v === ty ? " selected" : ""}>${l}</option>`).join("")}</select>${S.canWrite ? `<button class="btn btn-primary" data-new="mos"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة مسجد</button>` : ""}<span class="count">${arCount(rows.length, "مسجد")}</span></div>
+    <select class="f" data-fk="mtype">${MQ_TYPES.filter(x => fri || x[0] !== "خطبة").map(([v, l]) => `<option value="${v}"${v === ty ? " selected" : ""}>${l}</option>`).join("")}</select>${S.canWrite ? `<button class="btn btn-primary" data-new="mos"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة مسجد</button>` : ""}<span class="count">${arCount(rows.length, "مسجد")}</span></div>
   ${rows.length ? `<div class="mq-grid">${rows.map(mosq).join("")}</div>` : `<div class="empty">لا توجد مساجد مطابقة</div>`}`; }
 
 hookOn("listForm:done", (kind, key) => { if (kind !== "mos" || S.form?.kind !== "list") return;

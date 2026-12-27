@@ -28,4 +28,4 @@ p.note,.sec>.note{display:none}
 .pl-old>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px}.pl-old>summary{font-size:var(--fs-sm);color:var(--mu)}.pl-old .pl-pm{padding-block:8px}.pl-m{font-size:var(--fs-md);color:var(--mu);margin:14px 4px 8px;font-weight:600}
 /* فاصل واحد بين البطاقات المتجاورة، والشريط العلوي لا يتجاوز عرض الجوال حين يظهر «رجوع» */
 .ph-svc+.stats,.rep+.card{margin-top:12px}.haw-rule[role="status"]{margin-bottom:12px}
-@media (max-width:480px){.bk:not([hidden])~.lg.named{width:44px;padding:0;font-size:0;gap:0;justify-content:center}}
+@media (max-width:560px){.bk:not([hidden])~.lg.named{width:44px;padding:0;font-size:0;gap:0;justify-content:center}}

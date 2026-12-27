@@ -37,3 +37,8 @@ button,input,select,textarea{font-family:inherit}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--color-text) 20%,transparent);border-radius:var(--radius-pill);border:3px solid transparent;background-clip:content-box}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* الرسائل */
+.say{position:fixed;inset-block-start:calc(12px + env(safe-area-inset-top,0px));inset-inline:12px;z-index:200;max-width:520px;margin-inline:auto;padding:12px 16px;border:0;border-radius:var(--radius-md);background:var(--color-primary-strong);color:var(--color-on-primary);font-size:var(--fs-sm);font-weight:600;line-height:1.7;text-align:center;white-space:pre-line;overflow-wrap:anywhere;box-shadow:var(--shadow-md);cursor:pointer}
+.say[hidden]{display:none}
+.say-l{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

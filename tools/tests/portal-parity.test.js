@@ -1,0 +1,11 @@
+// v742 (أمر يوسف 27/12/2026): ما نُفّذ في نظام الموظفين يسري على البوابة وكل الأقسام، ولا يعود الفرق
+const { test } = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), R = path.join(__dirname, "../.."), rd = f => fs.readFileSync(path.join(R, f), "utf8");
+const JS = fs.readdirSync(R).filter(f => /^portal-.*\.js$/.test(f)), CSS = ["portal.html", "verify.html", "sermon.html", ...fs.readdirSync(R).filter(f => /^portal-.*\.css$/.test(f)), "brand/portal-clean.css", "brand/ui.css"], P = rd("portal.html");
+test("نقاط الكسر في البوابة وصفحاتها من السلم الموحد نفسه", () => { const A = { max:[360, 560, 700, 760, 820, 900, 1100, 1280], min:[701, 761, 821, 901, 1101, 1280] }, bad = [];
+  for (const f of CSS) for (const m of rd(f).matchAll(/@media[^{]*/g)) for (const w of m[0].matchAll(/(max|min)-width\s*:\s*(\d+)px/g)) if (!A[w[1]].includes(+w[2])) bad.push(`${f}: ${w[0]}`); assert.deepEqual(bad, []); });
+test("لا تنسيق ملغى في البوابة", () => assert.deepEqual(require("../portalcss.js").dead().map(d => `${d.k} ${d.t}`), []));
+test("لا نافذة متصفح توقف البوابة: الرسالة داخل الصفحة والتأكيد بضغطة ثانية", () => { for (const f of ["portal.html", ...JS]) assert.doesNotMatch(rd(f), /(?<![\w.$])(?:window\.)?(?:alert|confirm|prompt)\(/, f); assert.match(P, /"role","status"/); });
+test("رد بلا ساعة الخادم لا يجعل كل التصاريح منتهية", () => { assert.match(P, /if\(Number\.isFinite\(o\)\)\{WOFF=o;ancSet\(w\.now\)\}/); assert.doesNotMatch(P, /WOFF=new Date\(w\.now\)/); });
+test("ختام الرسائل موحد في البوابة", () => { for (const f of ["portal.html", ...JS, "sermon.html"]) assert.doesNotMatch(rd(f), /جزاك الله|شكرًا لتعاون/, f); });
+test("اسم القسم في الأوراق والتصدير من القسم المفتوح، لا مكتوبًا في الكود", () => { const N = "قسم الجاليات ورعاية المهتدين وطلبة البعوث", ok = new Set(["add23.js", "add348.js" /* قوائم الأقسام */, "add38.js", "add55.js", "add100.js" /* المكافآت وتكليف الخطيب: قسم الرجال وحده */, "add263.js" /* تعريف المساعد */]);
+  const M = path.join(R, "src/modules"); assert.deepEqual(fs.readdirSync(M).filter(f => f.endsWith(".js") && !ok.has(f) && fs.readFileSync(path.join(M, f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").includes(N)), []); });

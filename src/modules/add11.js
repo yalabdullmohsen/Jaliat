@@ -6,7 +6,8 @@ const RQ_C = { "جديد":"gold", "قيد المراجعة":"t1", "بانتظا�
 
 const addDays = (iso, n) => { const d = dOf(iso); d.setDate(d.getDate() + n); return isoOf(d); };
 const addMonths = (iso, n) => { const d = dOf(iso); d.setMonth(d.getMonth() + n); return isoOf(d); };
-const DEPT = "إدارة العلاقات الخارجية، قسم الجاليات ورعاية المهتدين وطلبة البعوث";
+/* اسم القسم المفتوح في كل ورقة وتصدير وتوقيع: مصدر واحد، فلا يحمل كشف قسم ترويسة قسم آخر */
+const secName = () => "قسم " + JL_NAMES[jlSec()].replace(/ \((?:رجال|نساء)\)$/, ""), secOrg = () => "إدارة العلاقات الخارجية، " + secName();
 
 /* ---------- data ---------- */
 /* v386: متى أُرسل الطلب بالضبط (بوابة المنسق)، أو متى سُجّل إن أدخله الموظف */
@@ -251,11 +252,10 @@ const commBase = c => String(c || "").split(/\s+[-–—]\s+/)[0].trim();
 /* رسائل النسخ وواتساب (اختيار يوسف 22/12/2026: الأسلوب المنظّم المختصر، والختام دعاء بلا عبارات شكر). مصدر واحد للصياغة، والكتب الرسمية خارجه.
    t العنوان، who المخاطب، s الجملة، d البيانات [[الاسم، القيمة]]، x أسطر حرة، l [عنوان الرابط، الرابط]، n ملاحظة، end الختام */
 const WA_W = "وفقكم الله", WA_B = "بارك الله فيكم";
-const waSign = () => "قسم " + JL_NAMES[jlSec()].replace(/ \((?:رجال|نساء)\)$/, "");
 const waTo = name => `الأخ الفاضل${name ? " / " + String(name).trim() : ""}`;
 const waMos = (name, area) => [String(name || "المسجد").replace(/^مسجد\s+/, ""), area].filter(Boolean).join("، ");
 function waMsg({ t, who, s, d, x, l, n, end }){ const D = (d || []).filter(r => r && r[1] !== "" && r[1] != null);
-  return [`*${t}*`, ["السلام عليكم ورحمة الله وبركاته", who].filter(Boolean).join("\n"), s, D.map(([k, v]) => `*${k}:* ${v}`).join("\n"), (x || []).join("\n"), l && l[1] ? `*${l[0]}:*\n${l[1]}` : "", n, `${end || WA_B}\n${waSign()}`].filter(Boolean).join("\n\n"); }
+  return [`*${t}*`, ["السلام عليكم ورحمة الله وبركاته", who].filter(Boolean).join("\n"), s, D.map(([k, v]) => `*${k}:* ${v}`).join("\n"), (x || []).join("\n"), l && l[1] ? `*${l[0]}:*\n${l[1]}` : "", n, `${end || WA_B}\n${secName()}`].filter(Boolean).join("\n\n"); }
 function waAct(e, c){ return waMsg({ t:"تفاصيل النشاط", who:waTo(c?.name), s:"هذه تفاصيل النشاط، ونرجو تأكيدها.", end:WA_W,
   d:[["النشاط", e.type], ["الجالية", commBase(e.comm)], ["المسجد", waMos(e.mosName, e.area)], ["الموعد", [daysText(e), e.time].filter(Boolean).join("، ")], ["المحاضر", e.lect], ["المدة", e.start ? `من ${fmt(e.start)} إلى ${fmt(e.end)}` : ""], ["رقم الموافقة", e.doc]] }); }
 function waReq(){ const f = rqRead(), ok = f.status === "معتمد", A = S.rqActs;
@@ -286,7 +286,7 @@ function vWeekly(){
     ${sel("wk-c", commNames, S.f.wkc, "كل الجاليات")}${sel("wk-g", GOVS, S.f.wkg, "كل المحافظات")}
     <span class="count">${arCount(tot, "موعد")}</span><button class="btn" type="button" data-wktxt>${icon("i-wa")} نسخ للواتساب</button><button class="btn btn-primary" type="button" data-wkprint>${icon("i-down")} طباعة / PDF</button></div>
   <div class="panel print-area" id="wk-sheet"><div class="panel-b">
-    <div class="sr-h"><div><b>وزارة الشؤون الإسلامية</b><span>${DEPT}</span></div><div style="text-align:end"><h2>الجدول الأسبوعي للأنشطة${S.f.wkc ? "، " + esc(S.f.wkc) : ""}${S.f.wkg ? "، محافظة " + esc(S.f.wkg) : ""}</h2><span>من الأحد ${fmt(isoOf(s))} إلى السبت ${fmt(isoOf(e))} م</span></div></div>
+    <div class="sr-h"><div><b>وزارة الشؤون الإسلامية</b><span>${esc(secOrg())}</span></div><div style="text-align:end"><h2>الجدول الأسبوعي للأنشطة${S.f.wkc ? "، " + esc(S.f.wkc) : ""}${S.f.wkg ? "، محافظة " + esc(S.f.wkg) : ""}</h2><span>من الأحد ${fmt(isoOf(s))} إلى السبت ${fmt(isoOf(e))} م</span></div></div>
     ${W.map(x => `<div class="wk-day"><div class="wk-dh"><b>${DAYS[x.d.getDay()]}</b><span class="num">${fmt(x.iso)}</span><span class="chip">${x.L.length}</span></div>
       ${x.L.length ? `<div class="table-wrap"><table class="tbl sr-tbl"><thead><tr><th>#</th><th>الوقت</th><th>الجالية</th><th>المسجد</th><th>المنطقة</th><th>المحاضر</th><th>النوع</th></tr></thead><tbody>${x.L.map(a => { const past = a.grp === "past"; /* الشارة في عمود الرقم لأنه يبقى ظاهرًا على الجوال، وتأكيد التنفيذ في آخر عمود */
         return `<tr data-open="act:${esc(a.id)}"${past ? ` data-avg="past"` : ""}><td class="num">${a.n}${past ? `<span class="av-b av-bn">${a.st === "مكتمل" ? "مكتمل" : "منتهٍ"}</span>` : ""}</td><td>${esc(a.time || "")}</td><td>${esc(a.comm || "")}</td><td>${esc(a.mosName)}</td><td>${esc(a.area)}</td><td>${esc(a.lect || "")}</td><td>${esc(a.type)}${past ? ` ${avExecChip(a)}` : ""}</td></tr>`; }).join("")}</tbody></table></div>` : `<div class="empty s">لا توجد أنشطة</div>`}</div>`).join("")}
@@ -294,7 +294,7 @@ function vWeekly(){
 }
 function weekText(){
   const W = weekRows();
-  return `*جدول أنشطة ${S.f.wkc || "الجاليات"}*\nمن ${fmt(W[0].iso)} إلى ${fmt(W[6].iso)}\n` + W.filter(x => x.L.length).map(x => `\n*${DAYS[x.d.getDay()]} ${fmt(x.iso)}*\n` + x.L.map(a => `• ${a.time || ""}، ${a.mosName} (${a.area})، ${a.lect || ""}${S.f.wkc ? "" : "، " + a.comm}`).join("\n")).join("\n") + `\n\n${WA_W}\n${waSign()}`;
+  return `*جدول أنشطة ${S.f.wkc || "الجاليات"}*\nمن ${fmt(W[0].iso)} إلى ${fmt(W[6].iso)}\n` + W.filter(x => x.L.length).map(x => `\n*${DAYS[x.d.getDay()]} ${fmt(x.iso)}*\n` + x.L.map(a => `• ${a.time || ""}، ${a.mosName} (${a.area})، ${a.lect || ""}${S.f.wkc ? "" : "، " + a.comm}`).join("\n")).join("\n") + `\n\n${WA_W}\n${secName()}`;
 }
 function printArea(sel2){ document.querySelectorAll(".print-area.on").forEach(x => x.classList.remove("on")); const el = $(sel2); if (!el) return; el.classList.add("on"); document.body.classList.add("print-any"); setTimeout(() => { window.print(); setTimeout(() => { document.body.classList.remove("print-any"); el.classList.remove("on"); }, 500); }, 50); }
 
@@ -353,7 +353,7 @@ function reportHTML(ym){
   const MN = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"][m - 1];
   const amt = serm.reduce((s, r) => s + (+r.amount || 0), 0);
   return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>تقرير ${MN} ${y}</title><style>body{font-family:'Simplified Arabic',Arial;direction:rtl}h1,h2{color:#1d4d3a}h2{font-size:15pt;border-bottom:2px solid #c9a227;padding-bottom:3px;margin-top:18px}</style></head><body dir="rtl">
-<p style="text-align:center;margin:0">وزارة الشؤون الإسلامية<br>${DEPT}</p>
+<p style="text-align:center;margin:0">وزارة الشؤون الإسلامية<br>${esc(secOrg())}</p>
 <h1 style="text-align:center;font-size:20pt">التقرير الشهري لأنشطة الجاليات، ${MN} ${y} م</h1>
 <h2>ملخص الشهر</h2>${jlFri() ? tbl(["الأنشطة الجارية", "أنشطة جديدة", "موافقات جديدة", "طلبات واردة", "خطب الجمعة المسجلة"], [[act.length, nw.length, docs.length, reqs.length, serm.filter(r => r.who !== "none").length]]) : tbl(["الأنشطة الجارية", "أنشطة جديدة", "موافقات جديدة", "طلبات واردة"], [[act.length, nw.length, docs.length, reqs.length]])}
 <h2>الأنشطة حسب الجالية</h2>${tbl(["الجالية", "الأنشطة الجارية", "الجديدة هذا الشهر"], Object.entries(byC).sort((a, b) => b[1].a - a[1].a).map(([c, o]) => [c, o.a, o.n]))}

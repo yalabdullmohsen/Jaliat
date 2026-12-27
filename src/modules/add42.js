@@ -9,7 +9,7 @@ document.addEventListener("click", ev => { if (!ev.target.closest("[data-ptone]"
 S.pacc = [];
 async function paLoad(){ await Promise.all([(async () => { const [a, b] = await Promise.all([sb.rpc("staff_portal_accounts"), sb.rpc("staff_portal_signups")]); S.pacc = a.data || S.pacc || []; S.psign = b.data || S.psign || []; })(), puLoad(), typeof pinLoad === "function" ? pinLoad() : null]); }
 S.psign = [];
-hookOn("boot9", () => { paLoad().then(() => { if ($("#drawer").hidden && S.view === "portal") render(); }); }, "add42:_boot9s50b");
+hookOn("boot9", () => { paLoad().then(() => { if ($("#drawer").hidden && ["portal", "inbox"].includes(S.view)) render(); }); }, "add42:_boot9s50b");
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-pareset],[data-paoff]"); if (!t) return;
   if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.textContent = "اضغط للتأكيد"; return; }
   const { error } = await sb.rpc("staff_portal_reset", { p_id:t.dataset.pareset || t.dataset.paoff, p_off:!!t.dataset.paoff }); if (error) return writeFail(error);

@@ -136,7 +136,7 @@ function rq339Print(r){ const d = r.data || {}, k = d.kind || "جديد", h = d.
     table{border-collapse:collapse;width:100%}.kv th{width:28%;background:#f1f6f3;text-align:start;font-weight:700}.kv th,.kv td{border:1px solid #9bb5a8;padding:6px 9px}
     .t{font-size:11pt}.t th{background:#1d4d3a;color:#fff;border:1px solid #1d4d3a;padding:5px}.t td{border:1px solid #9bb5a8;padding:5px;text-align:center}
     .ft{margin-top:22px;font-size:10pt;color:#555;text-align:center}</${"st" + "yle"}></head><body>
-    <div class="hd"><img src="${esc(logo)}" alt=""><div><b>وزارة الشؤون الإسلامية</b><span>إدارة العلاقات الخارجية</span><span>قسم الجاليات ورعاية المهتدين وطلبة البعوث</span></div></div>
+    <div class="hd"><img src="${esc(logo)}" alt=""><div><b>وزارة الشؤون الإسلامية</b><span>إدارة العلاقات الخارجية</span><span>${esc(secName())}</span></div></div>
     <h1>طلب منسق${r.no ? ` رقم ط-${esc(String(r.no))}` : ""}</h1>
     <table class="kv">${row("نوع الطلب", k)}${row("الجالية", lt339Comm(d.comm))}${row("المنسق", d.coord)}${row("الهاتف", d.phone)}${row("الجهة المنظمة", d.org)}${row("وقت الطلب", rqAt(r))}${row("الحالة", r.status)}${row("الموضوع", d.subj)}</table>
     ${hall}${at}${d.notes ? `<h2>ملاحظات</h2><p>${esc(d.notes)}</p>` : ""}${d.reply ? `<h2>رد القسم</h2><p>${esc(d.reply)}</p>` : ""}

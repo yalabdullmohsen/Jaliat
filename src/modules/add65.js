@@ -22,7 +22,8 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-pe
 /* v88 — كتاب موافقة فيه أكثر من مسجد/شيخ/موعد: تصريح مستقل لكل نشاط بضغطة وحدة (ملف PDF لكل تصريح) */
 /* كتاب التجديد (أو رده): أنشطته أنشطة الموافقة التي يجددها، وتصريحها يُعدّ صادرًا إن صدر بهذا الكتاب نفسه لا بالموافقة القديمة */
 /* الرقم قد يسبق كلمة «تجديد»: «وإلى كتابنا رقم 2605-4217 المنتهية موافقته… يرجى تجديد الدروس». يُقبل في كتاب موضوعه تجديد فقط */
-const pRenOf = x => { if (!x) return ""; const t = `${x.subj || ""} ${x.body0 ?? x.body ?? ""}`.replace(/[\u200e\u200f\u2066-\u2069]/g, ""); return pNo((t.match(RN443) || (/تجديد/.test(x.subj || "") && t.match(/كتابنا\s*(?:رقم|المرقم)?\s*\(?\s*(\d{4}\s*-\s*\d{4})/)) || [])[1]); };
+const PRN = new WeakMap(); /* نتيجة كل كتاب محفوظة ما دام نصه لم يتغير */
+const pRenOf = x => { if (!x) return ""; const b = x.body0 ?? x.body ?? "", c = PRN.get(x); if (c && c.b === b && c.s === x.subj) return c.v; const t = `${x.subj || ""} ${b}`.replace(/[\u200e\u200f\u2066-\u2069]/g, ""); const v = pNo((t.match(RN443) || (/تجديد/.test(x.subj || "") && t.match(/كتابنا\s*(?:رقم|المرقم)?\s*\(?\s*(\d{4}\s*-\s*\d{4})/)) || [])[1]); PRN.set(x, { b, s:x.subj, v }); return v; };
 function pWqItems(w){ return crsMerge(pWqItems0(w), w); }
 function pWqItems0(w){ const par = wqParent(w), top = par || w, nos = new Set([w.no, par?.no, ...wqKids(top).map(k => k.no)].filter(Boolean)), ren = pRenOf(top);
   const forThis = p => nos.has(p.data?.book?.no) || [...nos].some(n => String(p.data?.note || "").includes(n));

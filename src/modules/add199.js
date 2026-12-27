@@ -17,7 +17,7 @@ function putRow(tbl, row){
 function jlMount(){
   if (!S.me || !JL_SECS.includes(jlSec())) return;
   const sec = jlSec(); document.body.dataset.sec = sec;
-  if (sec !== "com_m") { const s = $(".brand span"); if (s) s.textContent = "قسم " + JL_NAMES[sec]; }
+  if (sec !== "com_m") { const s = $(".brand span"); if (s) s.textContent = "قسم " + JL_NAMES[sec]; document.title = "إنجاز، قسم " + JL_NAMES[sec]; }
   if (!jlCanSwitch() || $("#jl-sw")) return;
   const nav = $("#nav"); if (!nav) return;
   nav.insertAdjacentHTML("beforebegin", `<div id="jl-sw" class="jl-sw" role="group" aria-label="القسم المعروض">

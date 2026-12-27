@@ -15,7 +15,7 @@ function letterOpen99(src){ letterOpen36(src); if (!S.letters?.length || !S.canW
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-aiwq],[data-ailt],[data-aicopy]"); if (!t) return;
   if (t.dataset.aicopy) { const o = t.closest(".ai-host")?._ai; if (!o) return; const ok = await cpCopy(String(o[t.dataset.aicopy] || "")); return toast(ok ? "نُسخ" : "تعذّر النسخ"); }
   if (t.dataset.aiwq) { const w = (S.wq || []).find(x => String(x.id) === t.dataset.aiwq), host = t.parentElement.querySelector(".ai-host"); if (!w || !host) return;
-    aiBusy(t, true); const r = await aiCall("wq_draft", { mode:"reply", original_subject:w.subj || "", original_from:w.sender || "", original_no:w.no || "", original_body:String(w.body || "").slice(0, 3500), staff_idea:$("#ai-wq-n")?.value || "", from:"قسم الجاليات ورعاية المهتدين وطلبة البعوث" });
+    aiBusy(t, true); const r = await aiCall("wq_draft", { mode:"reply", original_subject:w.subj || "", original_from:w.sender || "", original_no:w.no || "", original_body:String(w.body || "").slice(0, 3500), staff_idea:$("#ai-wq-n")?.value || "", from:secName() });
     aiBusy(t, false); return aiDraftBox(host, r); }
   if (t.dataset.ailt !== undefined) { const x = S.letters?.[+t.dataset.ailt], host = t.closest(".lt")?.querySelector(".ai-host"); if (!x || !host) return;
     aiBusy(t, true); const r = await aiCall("wq_draft", { mode:"letter", to:x.to, subject:x.subj, current_text:aiPlain(x.html).slice(0, 4000), keep:"احتفظ بكل البيانات (الأنشطة والمساجد والأوقات والتواريخ) كما هي، وحسّن الصياغة فقط" });

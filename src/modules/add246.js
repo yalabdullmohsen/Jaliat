@@ -152,7 +152,7 @@ function slaLogHtml(){
       <ul>${(l.changed || []).map(k => `<li><span>${esc(SLA_F[k] || k)}:</span> <s>${esc(slaVal(k, l.before && l.before[k]))}</s> ← <b>${esc(slaVal(k, l.after && l.after[k]))}</b></li>`).join("")}</ul>
       <p class="sla-why"><span>السبب:</span> ${esc(l.reason || "")}</p></li>`; }).join("")}</ol>`; }
 function vSla(){ slaLoad();
-  const L = slaAll(), procs = [...new Set(L.map(r => r.proc))], f = SLA.f, V = f ? L.filter(r => r.proc === f) : L, ed = slaCanEdit();
+  const L = slaAll().filter(r => jlFri() || !/^(?:sc|rewards|friday)\./.test(r.key)), procs = [...new Set(L.map(r => r.proc))], f = SLA.f, V = f ? L.filter(r => r.proc === f) : L, ed = slaCanEdit();
   const nOp = L.filter(r => r.kind !== "رسمية").length;
   return `<div class="sla-page">
     <section class="panel sla-head">
