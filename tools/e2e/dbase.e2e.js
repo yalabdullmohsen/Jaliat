@@ -30,6 +30,7 @@ const setup = () => { S.me = S.me || { id:"u1", role:"admin" }; S.admin = S.canW
     let L = await find("محمد السالميه"); await shot("find"); ok(L.some(t => t === "محمد التجريبي") && L.some(t => /#11/.test(t)) && L.some(t => /أحمد الجابر/.test(t)) === false, `${w}: كلمتان غير متجاورتين: ${L}`); ok(await p.$$eval(".dbp mark", A => A.length) > 0, `${w}: لا إبراز`);
     for (const [q, re] of [["عبدالله", /عبد الله المبارك/], ["الرميثيه", /الهدى/], ["تجريبى اول", /خطيب تجريبي أول/], ["280010112345", /خطيب تجريبي أول/], ["٢٦١٢-١٠٠١", /موافقة 2612-1001/], ["مسجد احمد الجابري", /أحمد الجابر/], ["زائر بيان", /ط-77/], ["عبارة نادرة", /كتاب 2612-5700/]]) { L = await find(q); ok(L.some(t => re.test(t)), `${w}: «${q}»: ${L.slice(0, 5)}`); }
     L = await find("محمدد"); ok(L.some(t => /محمد التجريبي/.test(t)) && /أقرب النتائج/.test(await p.textContent(".dbp")), `${w}: حرف زائد: ${L}`);
+    ok(await p.evaluate(() => { S.reqs[0].status = "معتمد"; return dbRows().find(r => r.k === "req").st === "معتمد"; }), `${w}: حالة الطلب قديمة`);
     const ms = await p.evaluate(() => { S.f.dbq = "محمد المبارك"; const t = performance.now(); vDbase(); return performance.now() - t; }); ok(ms < 400, `${w}: البحث بطيء: ${Math.round(ms)}`);
     L = await find("لا وجود لهذا"); ok(!L.length && /لا سجل يطابق/.test(await p.textContent(".dbp")), `${w}: بلا نتيجة`); await p.click("[data-dbclr]"); await T(); ok(await p.inputValue("#dbq") === "" && (await titles()).length >= 10, `${w}: المسح`);
     /* الضغط: المكان يبحث، والاسم يفتح ملفه، والسجل نافذته */

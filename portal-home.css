@@ -63,8 +63,8 @@
  .f input,.f select,.f textarea{font-size:var(--fs-lg)}
 }
 
-/* الشريط العلوي على الجوال: اسم لغة طويل (Bahasa Indonesia) لا يزاحم عنوان البوابة */
-@media (max-width:560px){#lgb.named span{max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+/* عنوان البوابة سطر واحد على الجوال */
+@media (max-width:560px){.bar-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 
 /* حجز قاعة (14/12/2026): خيارات القاعة كبطاقات اختيار */
 .hl-seg{display:grid;gap:8px;margin-top:6px;background:none;padding:0}

@@ -174,7 +174,7 @@ body.print-any:has(> #permit-print.on)>:not(#permit-print){display:none!importan
 .kh-cnt.ok{background:var(--oks);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,var(--line))}
 .kh-cnt.on,.kh-only.on{background:var(--warn);color:var(--pal-white);border-color:var(--warn)}
 .kh-bar .search{position:relative}.kh-clr{position:absolute;left:8px;top:50%;translate:0 -50%;border:0;background:var(--surface-2);color:var(--muted);width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:var(--fs-sm);line-height:1}
-.kh-bar .search input{padding-left:40px}
+.kh-bar .search input{padding-left:40px}.kh-bar .search input::-webkit-search-cancel-button{display:none}
 @media(max-width:700px){.kh-wrap{max-height:calc(100dvh - 300px)}.kt.kh-t tbody td{padding:7px 10px}}
 @media print{
   .kh-wrap{max-height:none!important;min-height:0;overflow:visible!important}

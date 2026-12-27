@@ -654,7 +654,9 @@ const nkey = s => norm(s).replace(/^(الشيخ|مولانا|الدكتور|د\.
    و«ال» والمسافات والرموز، ويقبل الأرقام العربية والهندية، ويسامح خطأ حرف واحد في الكلمات من 4 أحرف فأكثر. */
 const QH_DIG = "٠١٢٣٤٥٦٧٨٩", QH_DIG2 = "۰۱۲۳۴۵۶۷۸۹";
 const qn = s => norm(s).replace(/[ً-ٰٟۖ-ۭ]/g, "").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/ٱ/g, "ا")
-  .replace(/[٠-٩۰-۹]/g, d => String(Math.max(QH_DIG.indexOf(d), QH_DIG2.indexOf(d)))).toLowerCase().replace(/[^\p{L}\p{N}]/gu, "").replace(/ال/g, "");
+  .replace(/[٠-٩۰-۹]/g, d => String(Math.max(QH_DIG.indexOf(d), QH_DIG2.indexOf(d)))).toLowerCase()
+  /* «ال» في أول الكلمة وحدها: «سالم» لا يصير «سم». و«عبدالله» و«عبد الله» و«عبدالرحمن» و«عبد الرحمن» سواء */
+  .replace(/عبد\s*ال/g, "عبد ").replace(/(^|[^\p{L}\p{N}])([وبكف]?)ال(?=\p{L}{2})/gu, "$1$2").replace(/[^\p{L}\p{N}]/gu, "");
 function qhLev1(a, b){ if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, e = 0;
   while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++e > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
   return e + (a.length - i) + (b.length - j) <= 1; }
@@ -980,11 +982,13 @@ function readAct0(){
     days:F.daily ? [0,1,2,3,4,5,6] : [...F.days].sort(), daily:F.daily, time:t === "__o" ? $("#f-time2").value.trim() : t, lect:$("#f-lect").value.trim().replace(/\s*\/\s*/g," / "),
     title:$("#f-title").value.trim(), start:$("#f-start").value, end:$("#f-end").value, status:$("#f-status").value, notes:$("#f-notes").value.trim(), rep:F.daily || F.type === "ندوة" ? "" : $("#f-rep")?.value || "" };
 }
+/* محاضر كل أنشطته الأخرى عند جالية واحدة غير المختارة: غالبًا اختيرت الجالية خطأً (v748) */
+function lectOtherComm(e){ if (!e.comm || !e.names?.length) return ""; const mine = new Set(e.names.map(nkey)), cs = new Set((S.E || []).filter(o => o.id !== S.form?.id && o.status !== "ملغى" && o.comm && (o.names || []).some(n => mine.has(nkey(n)))).map(o => o.comm)); return cs.size === 1 && !cs.has(e.comm) ? [...cs][0] : ""; }
 function liveCheck0(){
   const box = $("#f-check"); if (!box || !S.form) return;
   const draft = readAct(); const e = effAct(S.form.id || "__draft", { ...draft, n: S.form.id ? S.acts.get(S.form.id).n : "جديد" });
   for (const o of S.E) { if (o.id === S.form.id) continue; const k = clash(e, o); if (k) e.cf.push({o, k}); }
-  const iss = issues(e); const bad = iss.filter(i => i.lv === "bad"), warn = iss.filter(i => i.lv === "warn");
+  const iss = issues(e), oc = lectOtherComm(e); if (oc) iss.push({ lv:"warn", t:`أنشطة هذا المحاضر الأخرى كلها عند «${oc}»، تأكّد من الجالية` }); const bad = iss.filter(i => i.lv === "bad"), warn = iss.filter(i => i.lv === "warn");
   const fresh = !S.form.id && !draft.comm && !draft.mosque && !draft.lect;   /* لم يبدأ التعبئة بعد */
   box.innerHTML = fresh ? `<div class="check"><b>المطلوب لحفظ النشاط</b><span>الجالية والمسجد والمحاضر واليوم والوقت</span></div>` : bad.length ? `<div class="check bad"><b>انتبه</b>${bad.map(i => `<span>${esc(i.t)}${i.t.includes("رقم") ? "" : ""}</span>`).join("")}</div>`
     : warn.length ? `<div class="check warn"><b>ملاحظات</b>${warn.map(i => `<span>${esc(i.t)}</span>`).join("")}</div>` : `<div class="check ok"><b>سليم</b><span>لا تعارض مع بقية الأنشطة</span></div>`;
