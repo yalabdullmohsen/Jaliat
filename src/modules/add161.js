@@ -38,7 +38,7 @@ const WQNOW = {
 };
 if (typeof module !== "undefined") module.exports = WQNOW;
 
-let wqNowBtn, wqNowLine;   /* زر «مزامنة الآن» وسطر حالته: بطاقة الرئيسية (add95) وصفحة وثيقة */
+let wqNowBtn, wqNowLine, wqNowGo;   /* زر «مزامنة الآن» وسطر حالته: بطاقة الرئيسية (add95) وصفحة وثيقة */
 if (typeof window !== "undefined") {
   S.wqReq = null; S.wqStep = "";
   const busy = () => ["pending", "running"].includes(WQNOW.state(S.wqReq, S.wqSync, Date.now()).phase);
@@ -56,7 +56,7 @@ if (typeof window !== "undefined") {
       if (data) S.wqReq = data;
       await woSyncLoad();
     } catch (e) { logErr("add161", e); }
-    if (!busy()) { clearInterval(timer); timer = null; S.wqStep = ""; }
+    if (!busy()) { clearInterval(timer); timer = null; S.wqStep = ""; WQNOW.after?.(WQNOW.state(S.wqReq, S.wqSync, Date.now()).phase === "done"); }
     render();
   }
   // الجسر يبلّغ بخطواته: «فتح وثيقة» ← «قراءة الكتب…» ← تمّ/تعذّر (الفشل يُسجَّل على الطلب ليراه الجميع)
@@ -84,16 +84,13 @@ if (typeof window !== "undefined") {
     S.wqStep = "فتح وثيقة على هذا الجهاز"; render();
     window.postMessage({ type: "jaliyat-wq-sync", job: { id: req.id, url: `${SB_URL}/functions/v1/watheqa-ingest`, token: session.access_token, anon: SB_KEY, since: WQNOW.since(S.wqSync), max: 300, att_ids: wqAttPendingIds() } }, location.origin);
   }
-  document.addEventListener("click", async ev => { const b = ev.target.closest("[data-wqnow]"); if (!b) return; ev.preventDefault();
-    if (busy()) return;
-    b.disabled = true;
+  /* يطلب المزامنة (زر وثيقة وزر التصاريح)؛ يعيد false إن لم يُسجَّل الطلب */
+  wqNowGo = async () => { if (busy()) return true;
     const { data, error } = await sb.rpc("wq_sync_now");
-    if (error || !data) {
-      // PGRST202: الدالة غير موجودة بعد (ترحيل 2026-11-28_wq_sync_now.sql ينتظر تطبيقه)
-      toast(error?.code === "42501" ? "لا تملك صلاحية طلب المزامنة" : error?.code === "PGRST202" ? "«مزامنة الآن» تنتظر تفعيلها في قاعدة البيانات" : "تعذّر تسجيل طلب المزامنة، حاول مرة أخرى");
-      b.disabled = false; return; }
+    if (error || !data) { toast(error?.code === "42501" ? "لا تملك صلاحية طلب المزامنة" : "تعذّر تسجيل طلب المزامنة، حاول مرة أخرى"); return false; }
     S.wqReq = data; S.wqStep = ""; render();
     if (WQNOW.bridgeOk(document.documentElement.dataset)) await syncHere(data);
-    clearInterval(timer); timer = setInterval(wqNowTick, WQNOW.POLL_MS);
-  });
+    clearInterval(timer); timer = setInterval(wqNowTick, WQNOW.POLL_MS); return true; };
+  document.addEventListener("click", async ev => { const b = ev.target.closest("[data-wqnow]"); if (!b) return; ev.preventDefault(); if (busy()) return;
+    b.disabled = true; if (!await wqNowGo()) b.disabled = false; });
 }

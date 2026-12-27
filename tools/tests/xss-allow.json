@@ -1117,6 +1117,7 @@
    "x.off": 1
   },
   "src/modules/add443.js": {
+   "chip": 1,
    "g.some(y => PAU_LIVE.includes(y.state)) ? pauAssign(g) : \"\"": 1
   },
   "src/modules/add452.js": {

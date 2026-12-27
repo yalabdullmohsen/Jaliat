@@ -33,3 +33,4 @@
 | v732a_local_archive | ملف: 2026-12-26_v732a_down.sql |
 | v743a_no_location | ملف: 2026-12-27_v743a_down.sql |
 | v749a_hall_reason | ملف: 2026-12-27_v749a_down.sql |
+| v750a_permit_match | ملف: 2026-12-27_v750a_down.sql |

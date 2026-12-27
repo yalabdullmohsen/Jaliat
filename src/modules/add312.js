@@ -34,6 +34,10 @@ const WQS_PLAN = (() => {
     return { enabled: true, due: now >= t, next: t };
   };
 })();
+/* مزامنة كل ساعة وقت الدوام (قرار يوسف 27/12/2026): hourly_to آخر ساعة. تُترجم إلى موعد الساعة الجارية، أو القادمة إن تمت الجارية، فيفهمها الجسر المثبّت كما هو. ولا مزامنة خارج work_days */
+const wqsHour = (s, last, now) => { const hr24 = x => /^(\d{1,2}):00$/.exec(String(x || ""))?.[1], a = hr24(s?.daily_at), b = hr24(s?.hourly_to); if (a == null || b == null) return s;
+  const k = new Date(now + 108e5), slot = Math.min(Math.max(k.getUTCHours(), +a), +b), at = Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate(), slot) - 108e5, h = Date.parse(last || "") >= at ? (slot < +b ? slot + 1 : +a) : slot;
+  return { ...s, daily_at: String(h).padStart(2, "0") + ":00" }; };
 const WQS_RUN = [["inserted", "جديد"], ["updated", "محدَّث"], ["unchanged", "بلا تغيير"], ["excluded", "مستبعد"], ["incomplete", "ناقص"], ["denied_dept", "لقسم آخر"], ["failed", "فشل"]];
 const WQS_EXCL = { excluded:"ليس من شأن القسم", incomplete:"بلا محتوى", denied_dept:"لقسم آخر", failed:"فشل الحفظ", held_review:"محجوز للمراجعة" };
 const WQS_Q = [["unchecked", "لم يُفحص"], ["in_progress", "جارٍ"], ["complete", "مكتمل"], ["none_verified", "بلا مرفقات (متحقق)"], ["temp_failed", "فشل مؤقت"], ["needs_review", "بحاجة لمراجعة"]];
@@ -42,7 +46,7 @@ const WQS_OUT = { complete:"مكتملة", partial:"جزئية", att_pending:"م
 /* بطاقات اللوحة من رد wq_sync_health وحده (دالة صرفة تُختبر). لا تقرأ إلا الأعداد والأوقات والحالات المعروفة؛ أي مفتاح غير معروف يُهمل */
 function wqsCards(H, sched, now){ if (!H || typeof H !== "object") return null;
   const N = v => Math.max(0, Math.round(+v || 0)), C = H.last_run?.counts || {}, Q = H.att_queue || {}, X = H.excluded_24h || {}, R = H.requests_24h || {};
-  const pl = WQS_PLAN(sched, H.last_sync, now), lastMs = Date.parse(H.last_sync || ""), ageH = lastMs > 0 ? (now - lastMs) / 36e5 : null;
+  const pl = WQS_PLAN(wqsHour(sched, H.last_sync, now), H.last_sync, now), lastMs = Date.parse(H.last_sync || ""), ageH = lastMs > 0 ? (now - lastMs) / 36e5 : null;
   const sum = o => Object.values(o).reduce((a, b) => a + N(b), 0);
   return {
     last: { at: lastMs > 0 ? new Date(lastMs).toISOString() : null, tone: ageH == null ? "" : ageH < 6 ? "ok" : ageH < 24 ? "warn" : "bad" },
@@ -56,7 +60,7 @@ function wqsCards(H, sched, now){ if (!H || typeof H !== "object") return null;
     reqOpen: N(H.requests_open), req24: Object.keys(WQS_OUT).filter(k => N(R[k])).map(k => [WQS_OUT[k], N(R[k])]), req24n: sum(Object.fromEntries(Object.keys(WQS_OUT).map(k => [k, R[k]]))),
     docs: N(H.docs) }; }
 /*WQS-PURE-END*/
-if (typeof module !== "undefined") module.exports = { plan: WQS_PLAN, cards: wqsCards };
+if (typeof module !== "undefined") module.exports = { hour: wqsHour, plan: WQS_PLAN, cards: wqsCards };
 
 if (typeof window !== "undefined") {
   const WQS = { h:null, at:0, busy:false, off:false, sched:null, holds:null, hAt:0, hOff:false };
@@ -117,7 +121,8 @@ if (typeof window !== "undefined") {
   const br301 = () => { const d = document.documentElement.dataset; return d.copilotBridge === "ready" && d.copilotBridgeSched === "1"; };
   /* الجسر يسأل كل دقيقة: الجدولة وآخر مزامنة تُقرآن من الخادم كل 5 دقائق، وفورًا إن حان الموعد حتى لا تتكرر دورة تمت على جهاز آخر */
   let brC = null;
-  async function brRows(){ const by = brC?.by; if (by && Date.now() - brC.at < 3e5 && !WQS_PLAN(by.wq_sync_schedule, by.watheqa_sync?.last || "", Date.now()).due) return by;
+  const brSc = by => wqsHour(by.wq_sync_schedule, by.watheqa_sync?.last || "", Date.now()), brDue = by => !!WQS_PLAN(brSc(by), by.watheqa_sync?.last || "", Date.now()).due;
+  async function brRows(){ const by = brC?.by; if (by && Date.now() - brC.at < 3e5 && !brDue(by)) return by;
     const { data, error } = await sb.from("settings").select("key,value").in("key", ["wq_sync_schedule", "watheqa_sync"]); if (error) { brC = null; return {}; }
     brC = { at:Date.now(), by:Object.fromEntries((data || []).map(r => [r.key, r.value])) }; return brC.by; }
   // سؤال الجسر عند موعد المزامنة: الجلسة الحالية والجدولة وآخر مزامنة. للكاتبين فقط؛ الرمز لا يُحفظ في الإضافة
@@ -129,8 +134,8 @@ if (typeof window !== "undefined") {
       if (!S.me || !S.canWrite || S.me.active === false) return post({ none:true });
       const { data: { session } } = await sb.auth.getSession(); if (!session?.access_token) return post({ none:true });
       const by = await brRows(); WQS.sched = by.wq_sync_schedule || WQS.sched;
-      S.brSched.due = S.brSched.state === "login" && !!WQS_PLAN(by.wq_sync_schedule, by.watheqa_sync?.last || "", Date.now()).due; if (!!was !== S.brSched.due && S.view === "home" && $("#drawer").hidden) render();
-      post({ token:session.access_token, anon:SB_KEY, dev:devId311(), sched:by.wq_sync_schedule || null, last:by.watheqa_sync?.last || "", since:WQNOW.since(by.watheqa_sync || null) });
+      S.brSched.due = S.brSched.state === "login" && brDue(by); if (!!was !== S.brSched.due && S.view === "home" && $("#drawer").hidden) render();
+      post({ token:session.access_token, anon:SB_KEY, dev:devId311(), sched:brSc(by) || null, last:by.watheqa_sync?.last || "", since:WQNOW.since(by.watheqa_sync || null) });
     } catch (er) { logErr("add312:auth", er); post({ none:true }); } });
   // دخول جديد في «إنجاز» يرفع إيقاف الجدولة على هذا الجهاز
   try { Promise.resolve(typeof $P === "undefined" || $P).then(() => sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_IN" && br301()) window.postMessage({ type:"jaliyat-signed-in" }, location.origin); })); } catch (e) { logErr("add312:auth-ev", e); }

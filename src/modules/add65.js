@@ -30,8 +30,8 @@ function pWqItems0(w){ const par = wqParent(w), top = par || w, nos = new Set([w
   const cutE = new Set([top, w].flatMap(x => pauCut(x)).map(x => x.act_id)), T = WC.kind(top.subj) !== "add" && [top, w].map(x => ({ x, R:wtRead(x)?.rows || [] })).find(t => t.R.length);
   /* v692: جدول الكتاب هو المرجع صفًا صفًا: ما له تصريح ساري يُترك ولو كان على نشاط آخر، وما لم يُسجَّل نشاطه يصدر من صفه */
   if (T) { const live = S.E.filter(e => !["ملغى", "مكتمل"].includes(e.status)), near = live.filter(e => nos.has(e.doc) || (ren && e.doc === ren)), own = wqRowActs(T.x);
-    /* قرار الصف نفسه في قاعدة البيانات يغلب: المستثنى لا يصدر، وما صدر لا يُعاد */
-    const dec = i => (PAU.L || []).find(x => [top.id, w.id].includes(x.letter_id) && x.detail?.row === i + 1), skip = i => { const x = dec(i); return !!x && (x.state === "excluded" || (x.state === "issued" && S.permits.some(p => !p.revoked && (p.id === x.permit_id || (x.act_id && p.act_id === x.act_id))))); };
+    /* قرار الصف نفسه في قاعدة البيانات يغلب: المستثنى والملتبس والمتعارض والملغى لا يدخل في «إصدار الكل»، ويُحسم وحده من لوحة التصاريح (v750) */
+    const dec = i => (PAU.L || []).find(x => [top.id, w.id].includes(x.letter_id) && x.detail?.row === i + 1), skip = i => { const x = dec(i); return !!x && (["excluded", "skipped", "dismissed", "waiting"].includes(x.state) || (x.state === "review" && (x.detail?.dec !== "ok" || /تعارض|ألغى موظف|قريب منه|استثنى/.test(x.reason || ""))) || (x.state === "issued" && S.permits.some(p => !p.revoked && (p.id === x.permit_id || (x.act_id && p.act_id === x.act_id))))); };
     return T.R.flatMap((row, i) => { if (skip(i) || pRowPermit(row, w, forThis)) return []; const hit = WC.match(row, near.map(pMini), DAYS) || WC.match(row, live.filter(e => WC.norm(e.time) === WC.norm(row.time) && WC.days(row.day, DAYS).some(d => e.daily || (e.days || []).includes(d))).map(pMini), DAYS), e = hit && S.byId.get(hit.id); return e && cutE.has(e.id) ? [] : [e ? { e, row, top } : { a:own[i], row, w:T.x }]; }); }
   const allE = S.E.filter(e => (nos.has(e.doc) || (ren && e.doc === ren)) && !["ملغى", "مكتمل"].includes(e.status));
   if (allE.length) { const has = new Set(S.permits.filter(p => !p.revoked && p.act_id && (!ren || forThis(p))).map(p => p.act_id)); return allE.filter(e => !has.has(e.id) && !cutE.has(e.id)).map(e => ({ e, top:ren ? top : null })); }
@@ -44,7 +44,7 @@ function pRowPermit(r, w, forThis){ const d = WC.days(r.day, DAYS), need = addDa
 /* ما يصدر الآن: لا يدخل فيه درس يخالف وقته شرط الرد */
 const pReady = w => pWqItems(w).filter(it => !pIshaBad(w, it.row?.time || it.e?.time || it.a?.time));
 function pItemForm(it){ if (it.e && !it.top) return permitForm({ act_id:it.e.id }); permitForm({}); if (it.e) return pUse(it.e, it.top, it.row); pFind(it.w.no); $("#p-act-pick")?.remove(); pFillPlan(it.a, it.w); }
-async function pBulk(wid){ const w = wqById(wid); if (!w) return; const items = pReady(w); if (!items.length) return toast(pWqItems(w).length ? "الباقي في هذا الكتاب وقته يخالف شرط الرد، اتفق مع المنسق على وقت آخر أولًا" : "كل أنشطة هذا الكتاب صدرت لها تصاريح");
+async function pBulk(wid){ const w = wqById(wid); if (!w) return; if (!PAU.L) await pauLoad(); const items = pReady(w); if (!items.length) return toast(pWqItems(w).length ? "الباقي في هذا الكتاب وقته يخالف شرط الرد، اتفق مع المنسق على وقت آخر أولًا" : "كل أنشطة هذا الكتاب صدرت لها تصاريح");
   closeDrawer(); if (items.length === 1) return setTimeout(() => pItemForm(items[0]), 60); const rows = [], fail = []; window.PBULK = rows;
   try { for (let i = 0; i < items.length; i++) { const it = items[i]; toast(`يصدر التصريح ${i + 1} من ${items.length}…`);
       pItemForm(it);

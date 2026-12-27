@@ -15,7 +15,7 @@ test("الغامض لا يُربط، ومن لم يحصل على القفل يع
   const x = make({ acts:{ a1:{ comm:"س", lect:"محمد" }, a2:{ comm:"ص", lect:"محمد" }, a3:{ comm:"", lect:"محمد" } } }); await x.run(); assert.deepEqual(x.calls, []);
   const y = make({ acts:{ a1:{ comm:"س", lect:"محمد" }, a3:{ comm:"", lect:"محمد" } }, lease:false }); await y.run(); await y.run(); assert.equal(y.calls.length, 2); assert.deepEqual(y.upd, []);
 });
-test("لا مؤقت يطلب الخادم أسرع من كل دقيقة بلا سبب", () => { assert.match(rd("add68.js"), /wqTick\(\); \} catch \(e\) \{ logErr\("add68:42", e\); \} \}, 60000\)/); assert.match(rd("add312.js"), /< 3e5 && !WQS_PLAN\(/); });
+test("لا مؤقت يطلب الخادم أسرع من كل دقيقة بلا سبب", () => { assert.match(rd("add68.js"), /wqTick\(\); \} catch \(e\) \{ logErr\("add68:42", e\); \} \}, 60000\)/); assert.match(rd("add312.js"), /< 3e5 && !brDue\(/); });
 
 /* v710: الدرس المجدَّد ينتقل إلى موافقته الجديدة يوم تنتهي القديمة */
 const RN = o => ({ acts:{ a1:{ comm:"س", lect:"زيد", doc:"1", status:"مجدول", start:"2026-07-01", end:"" } }, docs:[{ no:"1", comm:"س", start:"2026-07-30", end:"2027-01-29" }, { no:"2", comm:"س", start:"2027-01-30", end:"2027-07-29" }], permits:[{ id:"p1", act_id:"a1", until:"2027-01-29", data:{} }, { id:"p2", act_id:"a1", until:"2027-07-29", data:{ book:{ no:"2" } } }], ...o });
