@@ -786,7 +786,7 @@ function filterActs0(E, f){
 
 function commStats(c){ const L = S.E.filter(e => e.comm === c); return { n:L.length, t:TYPES.map(x => L.filter(e => e.type === x).length), run:L.filter(e => e.st === "جارٍ" || e.st === "ينتهي قريباً").length, cf:L.filter(e => e.cf.length).length, kh:[...S.khatibs.values()].filter(k => k.comm === c).length }; }
 function vComms0(){
-  const q = String(S.f.cmq || "").trim(), find = c => [c.name, c.group, c.lang, ...S.coords.filter(x => x.comm === c.name).flatMap(x => [x.name, x.phone, x.lang]), ...[...S.khatibs.values()].filter(k => k.comm === c.name).flatMap(k => [k.mosque, k.pri, k.bak])].join(" "), L = q ? S.comms.filter(c => qhas(find(c), q)) : S.comms;
+  const q = String(S.f.cmq || "").trim(), cmText = c => [c.name, c.group, c.lang, ...S.coords.filter(x => x.comm === c.name).flatMap(x => [x.name, x.phone, x.lang]), ...[...S.khatibs.values()].filter(k => k.comm === c.name).flatMap(k => [k.mosque, k.pri, k.bak])].join(" "), L = q ? S.comms.filter(c => qhas(cmText(c), q)) : S.comms;
   const bar = `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input class="f" id="cmq" type="search" autocomplete="off" data-fk="cmq" aria-label="بحث في الجاليات" placeholder="ابحث عن جالية أو منسق أو مسجد" value="${esc(S.f.cmq || "")}"></div><span class="count">${esc(q ? `${L.length} من ${S.comms.length}` : arCount(L.length, "جالية"))}</span></div>`;
   if (!L.length) return bar + `<div class="empty">لا جالية تطابق «${esc(q)}». جرّب كلمة أقصر أو جزءًا من الاسم.</div>`;
   return bar + `<div class="cards">${L.map(c => { const s = commStats(c.name); const co = S.coords.filter(x => x.comm === c.name && x.role === "منسق" && x.status !== "سابق").map(x => x.name);
