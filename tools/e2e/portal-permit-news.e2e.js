@@ -27,6 +27,9 @@ const P = (n, issued) => ({ id:`10000000-0000-0000-0000-00000000000${n}`, no:`JL
   /* النائب بحسابه، والزر يفتح صفحة التصاريح */
   const dep = new Set(); s = await open({ permits:[...L, P(4, -1), P(5, -1), P(6, -1), P(7, -1)], seen:dep, role:"نائب", w:1280 }); ok(/وتصاريح أخرى: 3/.test(await s.p.locator("#sh").innerText()), "النائب: العدد الباقي"); if (SHOTS) await s.p.screenshot({ path:SHOTS + "/news-1280.png" });
   await s.p.click('#sh [data-rt="permits"]'); await s.p.waitForTimeout(500); ok(await s.p.evaluate(() => tab) === "permits" && !await s.p.locator("#sh").count() && dep.size === 6, "زر عرض التصاريح"); await s.ctx.close();
+  /* v755: تصريحان لنشاط واحد بموعدين: بطاقتان، لكل موعده */
+  s = await open({ permits:[P(1, -9), { ...P(2, -9), act:"a1", own:true, time:"بعد صلاة العصر" }], seen:new Set(["10000000-0000-0000-0000-000000000001", "10000000-0000-0000-0000-000000000002"]) }); await s.p.evaluate(() => { tab = "permits"; draw(); }); await s.p.waitForTimeout(400);
+  t = await s.p.locator("#app").innerText(); ok(/بعد صلاة العشاء/.test(t) && /بعد صلاة العصر/.test(t), "موعد التصريح الثاني لا يظهر"); await s.ctx.close();
   s = await open({ permits:L, seen:new Set(), role:"شيخ" }); ok(!await s.p.locator("#ph-nw").count(), "ظهرت للخطيب"); await s.ctx.close();
   o = { permits:[], seen:new Set() }; s = await open(o); ok(!await s.p.locator("#sh").count(), "نافذة فارغة");
   /* يصدر تصريح والبوابة مفتوحة: يظهر بوصول الإشعار بلا إعادة تحميل */

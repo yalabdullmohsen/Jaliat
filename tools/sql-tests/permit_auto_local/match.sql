@@ -78,4 +78,7 @@ select R('R81b','2600-0081-03','L81','تمت الموافقة'); update permit_a
 do $$ begin perform set_config('t.uid','00000000-0000-0000-0000-000000000009',false); perform permit_sync_now(); raise exception 'FAIL: مزامنة بلا صلاحية'; exception when insufficient_privilege then null; end $$;
 do $$ begin perform set_config('t.uid','00000000-0000-0000-0000-000000000001',false); end $$;
 select ok((permit_sync_now()->>'left')::int >= 1 and not has_function_privilege('anon','permit_sync_now()','execute') and not has_function_privilege('authenticated','private.pa_row_read(text,text,text,text,jsonb)','execute'),'المزامنة'); do $$ begin perform set_config('t.uid','',false); end $$;
+-- شرط «يلغى إن لم يبدأ خلال شهرين» بصيغه (كتاب 24/12/2026) لا يوقف الإصدار، ومدة أخرى أو شرط غيره يعود للموظف
+select ok(private.wq_cond_odd(norm_ar(x)) is null, 'شرط الشهرين: '||coalesce(private.wq_cond_odd(norm_ar(x)),'')) from unnest(array['مع ضرورة الالتزام بآداب المسجد وعدم مخالفة ميثاق المسجد ويعتبر هذا التصريح ملغيا إذا لم تبدأ الجهة بعملها خلال شهرين.','ويعتبر ملغيا إذا لم يبدأ العمل به خلال شهرين','وتعتبر الموافقة ملغية إذا لم يبدأ العمل بها خلال شهرين']) x;
+select ok(private.wq_cond_odd(norm_ar(x)) is not null, 'مدة أخرى: '||x) from unnest(array['ويعتبر هذا التصريح ملغيا إذا لم تبدأ الجهة بعملها خلال أسبوع','ويعتبر هذا التصريح ملغيا بعد شهرين']) x;
 select ok((select count(*) from health_events)=0, 'أعطال v750: ' || coalesce((select string_agg(message,';') from health_events),''));

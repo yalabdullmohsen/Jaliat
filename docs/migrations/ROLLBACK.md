@@ -38,3 +38,4 @@
 | v752a_edit_was_now | ملف: 2026-12-27_v752a_down.sql |
 | v753a_permit_seen | ملف: 2026-12-27_v753a_down.sql |
 | v754a_push_hook | ملف: 2026-12-27_v754a_down.sql |
+| v755a_permit_own_time | ملف: 2026-12-27_v755a_down.sql |

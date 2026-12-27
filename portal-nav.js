@@ -92,7 +92,8 @@ if (typeof window !== "undefined" && typeof draw === "function") {
   const plMos = p => { const x = String(p.place || "").split("\u060C").map(t => t.trim()).filter(Boolean); return { mos: x[0] || "", area: x[1] || "" }; };
   const plTopic = (k, t) => { t = String(t || "").trim(); return t && t !== String(k || "").trim() && !["درس ديني", "درس", "محاضرة"].includes(t) ? t : ""; };
   function plList() { const M = new Map(), T = today(), st = p => PN.pstate(p, T).st;
-    pmList().forEach(p => { const m = plMos(p), k = p.act || [p.sheikh, m.mos, p.kind].join("|"); if (!M.has(k)) M.set(k, { k, type: p.kind || "درس ديني", title: plTopic(p.kind, p.topic), lect: p.sheikh, mos: m.mos, area: m.area, days: p.days, daily: p.daily, time: p.time, P: [] }); M.get(k).P.push(p); });
+    pmList().forEach(p => { const m = plMos(p), k = p.act ? p.act + (p.own ? "|" + p.id : "") : [p.sheikh, m.mos, p.kind].join("|");   /* own: موعد التصريح غير موعد نشاطه، فبطاقته وحدها */
+      if (!M.has(k)) M.set(k, { k, type: p.kind || "درس ديني", title: plTopic(p.kind, p.topic), lect: p.sheikh, mos: m.mos, area: m.area, days: p.days, daily: p.daily, time: p.time, P: [] }); M.get(k).P.push(p); });
     (V.pmPend || []).forEach(a => { const k = a.act || a.k, o = M.get(k) || { k, P: [] }; M.set(k, { ...o, type: a.type, title: plTopic(a.type, a.title), lect: a.lect, mos: a.mosque ? (/^(مسجد|جامع|مسرح|قاعة)/.test(a.mosque) ? a.mosque : "مسجد " + a.mosque) : "", area: a.area || "", days: a.days, daily: a.daily, time: a.time, pend: a.since || T }); });
     const L = [...M.values()]; L.forEach(l => { l.P.sort((a, b) => (st(b) === "ساري") - (st(a) === "ساري") || String(b.until).localeCompare(String(a.until))); const c = l.P[0]; l.live = !!c && st(c) === "ساري"; l.fresh = l.pend || (l.live && c.issued && PN.days(T, c.issued) <= 14 && PN.days(T, c.issued) >= -1 ? c.issued : ""); });
     return L; }
