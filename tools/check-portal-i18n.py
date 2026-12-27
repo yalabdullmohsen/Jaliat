@@ -5,7 +5,7 @@ import glob, json, re, sys
 src = open('portal.html', encoding='utf8').read()
 js = src[src.index('<script>'):]
 ar = re.compile('[؀-ۿ]')
-keys = set(re.findall(r'\b(?:_t|field|say|err)\("([^"]+)"', js))
+keys = set(re.findall(r'\b(?:_t|field|say|bad|err)\("([^"]+)"', js))
 keys |= set(m.strip() for m in re.findall(r'(?:placeholder|aria-label|title)="([^"]*[؀-ۿ][^"]*)"', js))
 keys |= set(m.strip() for m in re.findall(r'>([^<>\'"+]*[؀-ۿ][^<>\'"+]*)<', js))
 # وحدات البوابة كل نصوصها العربية واجهة، فتُفحص كل سلاسلها بعد حذف التعليقات
@@ -25,7 +25,7 @@ def js_strings(t):
             i = j + 1; continue
         i += 1
     return out
-for f in ('portal-nav.js', 'portal-khat.js', 'portal-geo.js', 'portal-cal.js', 'portal-profile.js', 'portal-reqs.js', 'portal-reclink.js', 'portal-home.js', 'sermon.html'):
+for f in ('portal-nav.js', 'portal-khat.js', 'portal-air.js', 'portal-cal.js', 'portal-profile.js', 'portal-reqs.js', 'portal-reclink.js', 'portal-home.js', 'sermon.html'):
     t = open(f, encoding='utf8').read(); t = t[t.index('<script>'):] if f.endswith('.html') else t  # صفحة تأكيد الخطبة: سكربتها فقط
     keys |= set(x.strip() for x in js_strings(t) if ar.search(x))
 # نصوص شهادة الشكر الرسمية تبقى بالعربية

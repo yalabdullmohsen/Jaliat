@@ -966,12 +966,6 @@
 "اطّلع القسم على التسجيل، ولا يمكن التراجع عنه": "The section has reviewed the recording, so it cannot be undone",
 "دروس أرسلتها": "Lessons you sent",
 "استُعيد بعد إغلاق الصفحة": "Recovered after the page closed",
-"الموقع غير مسموح. فعّله للمتصفح من إعدادات الجوال.": "Location is not allowed. Enable it for the browser in your phone settings.",
-"تحديد الموقع": "Get location",
-"جارٍ تحديد موقعك… يعمل في وضع الطيران أيضًا، وقد يتأخر داخل المسجد.": "Finding your location… It also works in airplane mode and may take longer inside the mosque.",
-"حُدد موقعك التقريبي، بدقة {0} مترًا": "Approximate location found, accurate to {0} m",
-"متصفحك لا يدعم تحديد الموقع.": "Your browser does not support location.",
-"يصل موقعك التقريبي للقسم مع التسجيل.": "Your approximate location is sent to the section with the recording.",
 "تظهر هنا الدروس التي حان تجديدها فقط. ما تصريحه ساري يُفتح طلب تجديده قبل نهايته بـ14 يومًا.": "Only lessons due for renewal appear here. If a permit is still valid, renewal opens 14 days before it ends.",
 "لا دروس تحتاج تجديدًا الآن، فالتصاريح والموافقات سارية. يُفتح طلب التجديد قبل النهاية بـ14 يومًا.": "No lessons need renewal now; permits and approvals are valid. Renewal opens 14 days before the end date.",
 "جُدِّدت": "Renewed",
@@ -1064,5 +1058,10 @@
 "طلب التجديد منسق آخر": "Another coordinator requested renewal",
 "لا يرغب به منسق آخر": "Another coordinator does not want renewal",
 "أرغب بالتجديد": "I want renewal",
-"لا أرغب بالتجديد": "I do not want renewal"
+"لا أرغب بالتجديد": "I do not want renewal",
+"تعديل المحاضر": "Change the lecturer",
+"+ إضافة محاضر آخر": "+ Add another lecturer",
+"المحاضر {0}": "Lecturer {0}",
+"إن كان أحد المحاضرين غير معتمد فاختر «غير معتمد» وأرفق سيرته الذاتية.": "If any lecturer is not approved, choose “Not approved” and attach their CV.",
+"أسماء المحاضرين طويلة، اختصرها.": "The lecturers’ names are too long; please shorten them."
 }

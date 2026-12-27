@@ -37,8 +37,6 @@ job_lease
 kh_staff_save
 mosque_comm_list
 mosque_comm_set
-mosque_geo_list
-mosque_geo_set
 my_authority
 my_export
 my_perms
@@ -106,7 +104,6 @@ rec_del_list
 rec_del_request
 rec_open_decide
 rec_open_list
-rec_ref_decide
 ref_save
 req_changes
 req_journey

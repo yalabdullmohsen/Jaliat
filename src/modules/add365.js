@@ -1,6 +1,6 @@
 /* ================= v393 (قرارات يوسف على أسئلة الدليل، 16/12/2026) =================
    س9: شرط الموافقة يُكتب في التصريح. س10: موافقة على جزء من الطلب: كتاب جديد جاهز للباقي. س23: إضافة منسق أو تغييره بكتاب رسمي.
-   (س25: الأقسام الخمسة بلا موظفين مخفية عبر DEPT_OFF في add23؛ س4: فتح موقع التسجيل في خرائط Google في add362) */
+   (س25: الأقسام الخمسة بلا موظفين مخفية عبر DEPT_OFF في add23) */
 /* نص الشرط من ملاحظات الموافقة: من «بشرط/شريطة/الشروط» إلى نهاية الجملة */
 function docCond(d){ const m = /(?:الشروط\s*[:：]|بشرط|شريطة|على أن)\s*[^]*/.exec(String(d?.notes || "")); return m ? m[0].replace(/^الشروط\s*[:：]\s*/, "").replace(/\s+/g, " ").replace(/[.،\s]+$/, "").slice(0, 400) : ""; }
 function pFill(e){ pFill0(e); const c = docCond(docBy[e?.doc]), x = $($("#g-note") ? "#g-note" : "#p-note"); if (c && x && !x.value.includes(c)) x.value = [x.value, `الشروط: ${c}`].filter(Boolean).join(" · "); }
@@ -28,22 +28,15 @@ const extTx = e => e.ext?.until ? `يستمر مؤقتًا حتى ${fmt(e.ext.un
 function extBox(x){ if (!x.acts.length) return ""; const no = x.d.no, now = [...new Set(x.acts.map(extTx))].join("، ");
   return `<div class="check dc-x"><b>${esc(now || "بانتظار قرار رئيس القسم")}</b>` + (dcHead() ? `<div class="dc-a"><input type="date" class="f" id="${esc("dc-" + no)}" aria-label="يستمر حتى" min="${esc(TODAY)}" max="${esc(addDays(TODAY, 92))}" value="${esc(addDays(TODAY, 30))}"><button type="button" class="btn btn-ok" data-dcext="${esc(no)}">يستمر مؤقتًا</button><button type="button" class="btn btn-ghost bad-t" data-dcstop="${esc(no)}">إيقاف</button></div>` : "") + `</div>`; }
 
-/* س13 وس14: تسجيل خارج المسجد أو متكرر بلا موقع */
-const refPend = () => S.srecs.filter(r => r.proof?.ref && !r.proof.ref_dec && !r.proof.withdrawn);
-const refTx = p => p.ref === "out" ? `خارج المسجد، يبعد نحو ${glTx(p.ref_m || 0)}` : `التسجيل رقم ${p.ref_n || 3} بلا موقع خلال 90 يومًا`;
-hookOn("vSermRec", h => { const L = refPend(); if (!L.length) return h;
-  return `<section class="panel dc-r"><div class="panel-h"><h3>تسجيلات أُحيلت إلى رئيس القسم</h3><span class="chip warn">${esc(String(L.length))}</span></div>` + L.map(r => `<article class="sw-r"><div class="sw-m"><b>${esc([r.khatib, r.mosque].filter(Boolean).join(" · "))}</b><span>${esc(refTx(r.proof))}</span><span class="s">${esc([r.kind === "lesson" ? "درس" : "خطبة", fmt(r.fri), r.comm].filter(Boolean).join(" · "))}</span></div>` +
-    (dcHead() ? `<div class="sw-a"><button type="button" class="btn btn-ok" data-dcok="${esc(r.id)}">يُحتسب</button><button type="button" class="btn btn-ghost bad-t" data-dcno="${esc(r.id)}">لا يُحتسب</button></div>` : `<div class="sw-a"><span class="chip warn">بانتظار رئيس القسم</span></div>`) + `</article>`).join("") + `</section>` + h; }, "add365:vSermRec");
-hookOn("ibDecisions", L => RCD.head ? [...L, ...refPend().map(r => ({ k:"تسجيل مُحال", t:`تسجيل يحتاج قرارك: ${r.khatib || ""}`, s:[refTx(r.proof), r.mosque], at:r.created_at, go:"sermrec" }))] : L, "add365:dec");
+/* حالة الصوت وقرار رئيس القسم السابق على التسجيل */
 hookOn("afterRender:chain", function(v){ if (v !== "sermrec") return; for (const r of S.srecs) { const p = r.proof || {}, b = document.getElementById("sra-" + r.id); if (!b) continue;
   if (p.audio_gone) b.innerHTML = `<span class="s">${esc("ملف الصوت محفوظ على جهاز الوزارة، وبقي السجل والترجمة هنا")}</span>`;
   if (p.ref_dec && !b.querySelector(".dc-c")) b.insertAdjacentHTML("beforeend", `<span class="chip dc-c ${p.ref_dec.ok ? "ok" : "bad"}">${p.ref_dec.ok ? "احتسبه رئيس القسم" : "لم يحتسبه رئيس القسم"}</span>`); } }, "add365:recs");
-document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-dcext],[data-dcstop],[data-dcok],[data-dcno]"); if (!t || t.disabled) return; const D = t.dataset, no = D.dcext || D.dcstop, rec = D.dcok || D.dcno;
+document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-dcext],[data-dcstop]"); if (!t || t.disabled) return; const D = t.dataset, no = D.dcext || D.dcstop;
   if (!t.dataset.sure) { t.dataset.sure = "1"; t.textContent = "اضغط مرة ثانية للتأكيد"; return; } t.disabled = true;
-  if (no) { const x = rtItems("expired").find(y => y.d.no === no), until = D.dcext ? document.getElementById("dc-" + no)?.value || null : null; if (!x || (D.dcext && !until)) { t.disabled = false; return toast("اختر التاريخ"); }
-    const { error } = await sb.rpc("act_ext_set", { p_acts:x.acts.map(e => e.id), p_until:until }); if (error) { t.disabled = false; return dcErr(error, "تعذّر حفظ القرار، حاول مرة أخرى"); }
-    for (const e of x.acts) { const a = S.acts.get(e.id); if (a) S.acts.set(e.id, { ...a, ext:until ? { until } : { stop:true } }); } derive(); render(); return toast(until ? "✓ يستمر النشاط مؤقتًا وأُبلغ المنسق" : "✓ أُوقف النشاط وأُبلغ المنسق"); }
-  const { error } = await sb.rpc("rec_ref_decide", { p_rec:rec, p_ok:!!D.dcok }); if (error) { t.disabled = false; return dcErr(error, "تعذّر حفظ القرار، حاول مرة أخرى"); } await srecLoad(); render(); toast("✓ حُفظ القرار وأُبلغ المنسق"); });
+  const x = rtItems("expired").find(y => y.d.no === no), until = D.dcext ? document.getElementById("dc-" + no)?.value || null : null; if (!x || (D.dcext && !until)) { t.disabled = false; return toast("اختر التاريخ"); }
+  const { error } = await sb.rpc("act_ext_set", { p_acts:x.acts.map(e => e.id), p_until:until }); if (error) { t.disabled = false; return dcErr(error, "تعذّر حفظ القرار، حاول مرة أخرى"); }
+  for (const e of x.acts) { const a = S.acts.get(e.id); if (a) S.acts.set(e.id, { ...a, ext:until ? { until } : { stop:true } }); } derive(); render(); return toast(until ? "✓ يستمر النشاط مؤقتًا وأُبلغ المنسق" : "✓ أُوقف النشاط وأُبلغ المنسق"); });
 /* س15: خطبة مسجلة في الكشف بلا تسجيل صوتي: تُراجع قبل الاعتماد، ابتداءً من 1/1/2027 (أمر يوسف 16/12/2026). لا حذف ولا خصم تلقائي */
 const RM = { ym:"", L:[] };
 async function rmLoad(ym, a, z){ RM.ym = ym; RM.L = null; const { data, error } = await sb.from("sermon_recs").select("fri,mosque,proof,kh_id").eq("kind", "sermon").gte("fri", a).lte("fri", z).limit(1000); if (error) return logErr("add365:rm", error); RM.L = data || []; if (S.view === "rewards" && $("#drawer").hidden) render(); }

@@ -111,7 +111,6 @@
 | `private.sermon_ref_review` | قائم بلا بيانات بعد | 0 | 0 | sermon_ref_get، sermon_ref_review_save |
 | `public.khatib_temp` | قائم بلا بيانات بعد | 0 | 0 | exec_dashboard، kh_civil_check، kh_civil_target |
 | `public.khatib_links` | قائم بلا بيانات بعد | 29 | 0 | sermon_confirm، sermon_info |
-| `public.mosque_geo` | قائم بلا بيانات بعد | 2 | 0 | kh_sync، mosque_geo_list، mosque_geo_set |
 | `public.reward_sheet_returns` | قائم بلا بيانات بعد | 0 | 0 | dept_head_dashboard، reward_sheet_return |
 | `private.acct_delegate` | قائم بلا بيانات بعد | 0 | 0 | acct_approver، acct_delegate_guard، acct_is_delegate |
 | `public.copilot_identity` | قائم بلا بيانات بعد | 0 | 0 | copilot_resolve |
