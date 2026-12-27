@@ -58,7 +58,7 @@ const pfMark = (k, id) => { const x = pfFind(k, id); return !x ? "" : x.stage ==
 function pfText(x){ if (x.k === "pin") return pfMsg(x, "……"); const g = x.of === "signup" ? (S.psign || []).find(y => y.id === x.id) : (S.pupd || []).find(y => y.id === x.id);
   if (g) return x.of === "signup" ? sgMsg(g) : puMsg(g, x.dec === "approved", x.reason || "");
   return waMsg({ t:"طلبكم في بوابة إنجاز", who:waTo(x.who || x.name), s:x.dec === "approved" ? "تم اعتماد طلبكم في بوابة إنجاز." : "لم يُعتمد طلبكم في بوابة إنجاز.", d:[["السبب", x.dec === "approved" ? "" : x.reason]], l:["رابط البوابة", pfLink(x)] }); }
-document.addEventListener("click", async ev => { const t = ev.target.closest("[data-papin],[data-ppgen],[data-ppwa],[data-ppcopy],[data-pfwa],[data-pftold],[data-pft]"); if (!t) return; const D = t.dataset, box = t.closest(".pf"), num = () => $("#pf-num")?.textContent || "";
+document.addEventListener("click", async ev => { const shut = drawerNow(); const t = ev.target.closest("[data-papin],[data-ppgen],[data-ppwa],[data-ppcopy],[data-pfwa],[data-pftold],[data-pft]"); if (!t) return; const D = t.dataset, box = t.closest(".pf"), num = () => $("#pf-num")?.textContent || "";
   if (D.papin) return paPinOpen(D.papin);
   if (D.pft) { S.f.pft = D.pft; return render(); }
   if (D.ppgen !== undefined) return ppKeep(box.dataset.ppid, pinGen(), t);
@@ -75,5 +75,5 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
   if (!box && D.sure !== "1") { D.sure = "1"; t.textContent = "اضغط مرة ثانية للتأكيد"; return; }
   t.disabled = true; const { data, error } = await sb.rpc("staff_portal_told", { p_kind:k, p_id:id }); if (error) { t.disabled = false; return writeFail(error); }
   if (data?.ok) { if (x) x.stage = "sent"; S.pin = (S.pin || []).filter(y => !(y.id === id && y.stage)); }
-  if (box) closeDrawer(); render(); toast(data?.ok ? (k === "pin" ? "✓ سُجّل إرسال الرمز الجديد باسمك" : "✓ سُجّل الإبلاغ باسمك") : data?.msg || "لم يُسجَّل"); await paLoad(); if ($("#drawer").hidden) render(); });
+  if (box) shut(); render(); toast(data?.ok ? (k === "pin" ? "✓ سُجّل إرسال الرمز الجديد باسمك" : "✓ سُجّل الإبلاغ باسمك") : data?.msg || "لم يُسجَّل"); await paLoad(); if ($("#drawer").hidden) render(); });
 /* ARC-02: سجل hooks بدل الغلاف (_after189) */ hookOn("afterRender:chain", function(v){ paPinBtns(); }, "add189:ar1");

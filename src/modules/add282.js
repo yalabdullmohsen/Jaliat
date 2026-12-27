@@ -50,7 +50,7 @@ function axLayout(){ const V = document.getElementById("view"); if (!V) return; 
   if (panel) { if (ap) { ap.classList.add("fx-ap"); panel.appendChild(ap); }
     /* قائمة الحالة تكرر تبويبات الحالة أعلاه: تبقى في الصفحة مخفية (قيمتها مربوطة بالتبويبات) */
     if (av) panel.querySelectorAll('select[data-fk="st"]').forEach(s => { s.hidden = true; }); fxBar(tb); }
-  const mode = axMode(fxLS.get(AX_KEY), matchMedia("(max-width:820px)").matches);
+  const mode = axMode(fxLS.get(AX_KEY), matchMedia("(max-width:1100px)").matches);
   let sw = tb.querySelector(":scope > .ax-sw");
   if (!sw) { sw = document.createElement("div"); sw.className = "seg ax-sw"; sw.setAttribute("role", "group"); sw.setAttribute("aria-label", "طريقة العرض");
     sw.innerHTML = `<button type="button" data-axmode="simple">مبسّط</button><button type="button" data-axmode="full">تفصيلي</button>`; const c = tb.querySelector(":scope > .count"); if (c) c.before(sw); else tb.appendChild(sw); }

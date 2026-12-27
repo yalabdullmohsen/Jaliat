@@ -15,9 +15,12 @@ function clash(a, b){ if (!a || !b || !a.mosque || a.mosque !== b.mosque) return
 /* أنشطة الدورة نفسها (مع النشاط نفسه)، مرتبة برقمها */
 function crsGroup(e){ if (!e?.mosque) return e ? [e] : []; return [e, ...S.E.filter(o => crsLive(o) && crsSame(e, o) && crsOverlap(e, o))].sort((a, b) => (+a.n || 0) - (+b.n || 0)); }
 const crsNames = L => [...new Set(L.flatMap(e => String(e.lect || "").split(/\s*\/\s*|\s+و\s+(?=\S)/).map(x => x.trim()).filter(Boolean)))];
+/* التصاريح السارية بحسب مسجد نشاطها: تُبنى مرة لكل قائمة، بدل المرور على كل التصاريح لكل نشاط */
+let CRSP = null; function crsPermits(){ if (CRSP?.L === S.permits && CRSP.E === S.byId && CRSP.n === S.permits.length && CRSP.d === TODAY) return CRSP.m; const m = new Map();
+  for (const p of S.permits) { if (p.revoked || (p.until && p.until < TODAY) || !p.act_id) continue; const k = S.byId?.get?.(p.act_id)?.mosque; if (k) m.has(k) ? m.get(k).push(p) : m.set(k, [p]); } CRSP = { L:S.permits, E:S.byId, n:S.permits.length, d:TODAY, m }; return m; }
 /* نشاط مغطّى بتصريح صدر لدورته ويذكر اسم شيخه */
 function crsCovered(e){ const keys = (e.names || []).length ? e.names : lectNames(e.lect || ""); if (!keys.length) return false;
-  return S.permits.some(p => { if (p.revoked || (p.until && p.until < TODAY) || !p.act_id || p.act_id === e.id) return false; const a = S.byId?.get?.(p.act_id);
+  return (crsPermits().get(e.mosque) || []).some(p => { if (p.revoked || p.act_id === e.id) return false; const a = S.byId?.get?.(p.act_id);
     if (!a || !crsSame(a, e) || !crsOverlap(a, e)) return false; const sk = nkey(p.data?.sheikh || ""); return keys.some(k => k && sk.includes(k)); }); }
 /* 2) تصريح واحد بكل أسماء الدورة */
 hookOn("permitForm", (r, p, g) => {

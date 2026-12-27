@@ -33,15 +33,15 @@ async function sb353Show(id){ const r = S.reqs.find(x => x.id === id); if (!isSu
     t.disabled = !rqMayDecide(p, r);   /* قرار v713: الموظف المخوّل في قسمه يعتمد هذا النوع */
   } catch (e) { logErr("sb353:approval-policy", e); } }
 hookOn("reqForm", async id => { if (S.form?.id === id) await sb353Show(id); }, "add353");
-async function sb353Ok(r, t){ if (!(await rqApprovalAllowed(r)) || !t.isConnected || S.form?.id !== r.id) return; const kh = $("#sb353-kh"), c = $("#sb353-cid"), cid = (c?.value || "").replace(/\s/g, "");
+async function sb353Ok(r, t){ const shut = drawerNow(); if (!(await rqApprovalAllowed(r)) || !t.isConnected || S.form?.id !== r.id) return; const kh = $("#sb353-kh"), c = $("#sb353-cid"), cid = (c?.value || "").replace(/\s/g, "");
   if (kh && !kh.value) return toast("اختر المسجد من كشف الخطباء"); if (c && !/^\d{12}$/.test(cid)) return toast("اكتب الرقم المدني للبديل (12 رقمًا)");
   t.disabled = true; const { data, error } = await sb.rpc("subst_approve", { p_req:r.id, p_kh:kh?.value || null, p_cid:cid || null });
   if (error) { t.disabled = false; return toast(arFail("تعذّر اعتماد الاستبدال", error)); }
   Object.assign(r, data || { status:"معتمد" }); srInvalidateSubstitutes();
-  closeDrawer(); render(); toast("✓ اعتُمد الاستبدال وأُبلغ المنسق. يظهر البديل كمقترح في المكافآت");
+  shut(); render(); toast("✓ اعتُمد الاستبدال وأُبلغ المنسق. يظهر البديل كمقترح في المكافآت");
   Promise.all([ksLoad(), srLoad()]).then(() => { if ($("#drawer").hidden) render(); }, e => logErr("add353:reload", e)); }
 /* الرفض بسبب مكتوب (21/12/2026): أول ضغطة تُظهر خانة السبب معبّأة بالملاحظة، والثانية ترسله للمنسق في الرد */
-async function sb353No(r, t){ const card = t.closest(".sb353");
+async function sb353No(r, t){ const shut = drawerNow(); const card = t.closest(".sb353");
   if (!t.dataset.sure) { t.dataset.sure = "1"; t.textContent = "تأكيد الرفض وإرسال السبب";
     const pre = (card?.dataset.why || "").trim() || ($("#rq-reply")?.value || "").trim();
     t.closest(".rn2-act").insertAdjacentHTML("beforebegin", `<label class="fld sb353-why"><span>سبب الرفض (يصل للمنسق)</span><textarea class="f" id="sb353-why" rows="3">${esc(pre)}</textarea></label>`);
@@ -49,7 +49,7 @@ async function sb353No(r, t){ const card = t.closest(".sb353");
   const why = ($("#sb353-why")?.value || "").trim(); if (!why) { $("#sb353-why")?.focus(); return toast("اكتب سبب الرفض"); } t.disabled = true;
   const data = { ...r.data, reject_reason:why, reply:`نعتذر عن اعتماد استبدال الخطيب المطلوب، والسبب: ${why.replace(/[.،\s]+$/, "")}. ويمكنكم تقديم طلب ببديل آخر.` };
   if (!(await rqPatch(r, data, "مرفوض"))) { t.disabled = false; return; }
-  closeDrawer(); render(); toast("رُفض الطلب وأُبلغ المنسق"); }
+  shut(); render(); toast("رُفض الطلب وأُبلغ المنسق"); }
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-sb353]"); if (!t || t.disabled) return; const r = S.reqs.find(x => x.id === S.form?.id); if (r) return t.dataset.sb353 === "ok" ? sb353Ok(r, t) : sb353No(r, t); });
 
 /* ---- نسخ الكتاب من القائمة بلا فتح الطلب ---- */

@@ -70,13 +70,13 @@ function kdbForm(key){ const p = key ? kdbAll().find(x => x.key === key) : null,
     <div class="two">${fld("kdb-cid", "الرقم المدني", `<input class="f num" id="kdb-cid" inputmode="numeric" value="${esc(r?.cid || p?.cid || "")}">`, "يربطه بآيبانه في سجل الآيبان")}
     ${fld("kdb-p", "الهاتف", `<input class="f num" id="kdb-p" dir="ltr" inputmode="tel" value="${esc(r?.phone || p?.phone || "")}">`)}</div>`,
     `<button class="btn btn-primary" data-kdbsave>حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>`); }
-async function kdbSave(){ const F = S.form; if (F?.kind !== "kdb") return; const name = $("#kdb-n").value.trim(), comm = $("#kdb-c").value, cid = $("#kdb-cid").value.replace(/\D/g, ""), phone = $("#kdb-p").value.trim();
+async function kdbSave(){ const shut = drawerNow(); const F = S.form; if (F?.kind !== "kdb") return; const name = $("#kdb-n").value.trim(), comm = $("#kdb-c").value, cid = $("#kdb-cid").value.replace(/\D/g, ""), phone = $("#kdb-p").value.trim();
   if (!name) return toast("اكتب اسم الخطيب"); if (!comm) return toast("اختر الجالية"); if (cid && !/^\d{12}$/.test(cid)) return toast("الرقم المدني 12 رقمًا");
   const dup = kdbAll().find(x => x.key === kdbKey(cid, name) && x.cat === "pri"); if (dup) return toast("هذا خطيب أساسي في مسجد، لا يُضاف معتمدًا بلا مسجد");
   const row = { name, comm, cid:cid || null, phone };
   const q = F.resId ? sb.from("khatib_reserve").update(row).eq("id", F.resId).select().single() : sb.from("khatib_reserve").insert(row).select().single();
   const { data, error } = await q; if (error) return writeFail(/duplicate|unique/i.test(error.message) ? { message:"هذا الخطيب مضاف لهذه الجالية من قبل" } : error);
-  KS.reserve = (KS.reserve || []).filter(x => x.id !== data.id).concat(data); closeDrawer(); render(); toast("حُفظ في قاعدة الخطباء ✓"); }
+  KS.reserve = (KS.reserve || []).filter(x => x.id !== data.id).concat(data); shut(); render(); toast("حُفظ في قاعدة الخطباء ✓"); }
 
 /* ---------- الخطيب المؤقت بالبحث ---------- */
 /* (طلب يوسف 09/12/2026) قائمة كاملة مقسّمة بلا حد أعلى: احتياط الجالية، ثم معتمدو الجالية، ثم المعتمدون بلا مسجد ولا جالية؛ والبحث يصفّيها */

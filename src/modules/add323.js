@@ -113,6 +113,9 @@ function ia2NameAll(q, names){ const toks0 = IA2_N(q).split(" ").map(t => { cons
 const ia2Name = (q, names) => ia2NameAll(q, names).pop() || null;
 /* المقطع المركب: «كم عدد الكتب وكم منها متأخر» ⇒ سؤالان، الثاني يُبنى على الأول */
 function ia2Split(q){ const s = String(q || "").replace(/\s+/g, " ").trim(); if (!s) return [];
+  /* «قارن بين الأنشطة والمهام»: موضوعان لا فترتان، فيُجاب عن كلٍّ بعدده */
+  const two = s.match(/^(?:قارن|قارنلي|مقارنه|مقارنة|الفرق|ما الفرق|شنو الفرق)\s+(?:لي\s+)?بين\s+(\S+)\s+(?:و|وبين\s+)\s*(\S+?)[؟?]*$/), dom = x => IA2_DOM.find(k => ia2Hits(x).H["d_" + k]);
+  if (two && dom(two[1]) && dom(two[2]) && dom(two[1]) !== dom(two[2])) return ["كم عدد " + two[1], "كم عدد " + two[2]];
   const parts = s.split(/[؟?]+|\s+(?:ثم|بعدين|وبعدين)\s+|[\n؛;]+/).map(x => x.trim()).filter(Boolean), out = [];
   for (const p of parts) { const sub = p.split(/\s+و(?=(?:كم|جم|شكثر|عدد|اجمالي|وش|شنو|ليش|هل|اعرض|رتب|رتبها|لخص|عطني|ما|ماذا)\s)/); out.push(...sub.map(x => x.trim()).filter(Boolean)); }
   /* جزء بلا عملية ولا إشارة (مثل «المحاضر 12») يُعاد إلى ما قبله: ليس سؤالًا مستقلًا */
@@ -149,7 +152,7 @@ function ia2Neg(q, o){ const n = IA2_N(q), m = n.match(IA2_NEG); if (!m || /^(ر
   if (e && !(miss && e[1] === "person")) return { rest:cut(e[0].test(one) ? 1 : 2), dom:e[1] === "bak" ? "khatibs" : dom, f:{ empty:e[1], l:e[2] } };
   return miss ? { rest:cut(1), dom, f:{ none:rel[miss][0], l:rel[miss][1] } } : null; }
 /* رقم السجل: «الطلب رقم 42» «المهمة 78» «الكتاب 2612-1005» */
-function ia2No(n){ const m = n.match(/(?:^| )(\d{4}-\d{2,6})(?= |$)/) || n.match(/رقم #?(\d{1,6})(?= |$)/) || n.match(/(?:طلب|مهمه|حجز|نشاط|درس|تصريح|كتاب) #?(\d{1,5})(?= |$)/); return m ? m[1] : ""; }
+function ia2No(n){ const m = n.match(/(?:^| )(\d{4}-\d{2,6})(?= |$)/) || n.match(/رقم #?(\d+)(?= |$)/) || n.match(/(?:طلب|مهمه|حجز|نشاط|درس|تصريح|كتاب) #?(\d{1,5})(?= |$)/); return m ? m[1] : ""; }
 /* عنوان سجل مذكور بنصه: كلمتان فأكثر؛ والعنوان القصير لا يغلب موضوعًا آخر صريحًا */
 function ia2Title(q, titles){ const n = " " + IA2_N(q) + " "; let best = null;
   for (const x of titles || []) { const k = IA2_N(x.t), w = k.split(" ").length; if (w < 2 || k.length < 8 || !n.includes(" " + k + " ")) continue; if (w < 3 && ia2Dom1(n.replace(k, " ")) !== x.dom && ia2Dom1(n)) continue; if (!best || k.length > best.k.length) best = { ...x, k }; }
@@ -158,7 +161,7 @@ function ia2Title(q, titles){ const n = " " + IA2_N(q) + " "; let best = null;
 function ia2Left(q, p, o){ const names = " " + IA2_N([...(p.names || []), p.f.title || ""].join(" ")) + " ", per = IA2_MON.concat(IA2_MON_EN, ["اليوم","امس","البارحه","باجر","بكره","الاسبوع","الشهر","السنه","العام","اسبوع","هالاسبوع","هالشهر","هالسنه","هاليوم","today","yesterday","week","month","year","last","this","next","فات","الفايت"]).concat(p.f.period || p.f.next ? ["الماضي","السابق","الحالي","القادم","القادمه","الجاي","الجايه","المقبل","المقبله"] : []);
   const phr = Object.values(IA2_VN).flat().filter(w => w.includes(" ") && (" " + IA2_N(q) + " ").includes(" " + w + " ")).join(" ").split(" "), old = typeof IA_CS === "object" ? IA_CS : {};
   /* «الخطباء اللي ما خطبوا»: نفي لم تفسّره القاعدة يُصرَّح به */
-  const no = p.f.neg ? null : IA2_N(q).match(/ (ما (?!ال|ه[يو]( |$))\S{3,})/), un = no && !phr.includes(no[1].split(" ")[1]) ? [no[1]] : [];
+  const no = p.f.neg ? null : IA2_N(q).match(/ (ما (?!ال|ه[يو]( |$))\S{3,})/) || IA2_N(q).match(/^(ما (?:عند|له|لها|لهم|في|علي)\S*)/), un = no && !phr.includes(no[1].split(" ")[1]) ? [no[1]] : [];
   const neg = p.f.neg ? (IA2_N(q).match(IA2_NEG) || ["", ""])[1].split(" ") : [], orig = t => String(q).split(/[\s؟?،؛!.]+/).find(w => IA2_N(w) === t) || t;   /* تُعرض الكلمة كما كتبها الموظف */
   return un.concat([...new Set(IA2_N(q).split(" ").filter(t => { const b = ia2Bare(t), f = ia2Fix(ia2Strip(t)); if (t.length < 3 || /\d/.test(t) || neg.includes(t) || ia2IsFill(t) || IA2_WORDS.has(f) || phr.includes(t) || per.includes(t) || per.includes(b) || per.includes(t.replace(/^[وبلف]/, ""))) return false;
     if (names.includes(" " + t + " ") || names.includes(" ال" + b + " ") || (names.trim() && ia2NameAll(t, p.names).length) || IA2_ALIAS["ال" + b]) return false;
@@ -453,7 +456,7 @@ function ia2Summary(f){ const T = []; let acts = 0;
   const top = []; for (const dom of ["wq","acts","permits","tasks","reqs"]) (ia2Rows(dom, { f:f || {} }) || []).filter(x => x.late || x.iss.some(i => i.lv === "bad")).forEach(x => top.push({ ...x, dom }));
   top.sort((a, b) => b.prio - a.prio);
   return { route:"data", intent:"sem:summary", title:"الملخص التنفيذي" + (f?.period ? " · " + f.period.label : ""), sem:true,
-    lines:[`${arCount(acts, "بند")} يحتاج تدخلًا: ` + T.filter(x => x.late || x.bad).map(x => `${x.k} (${x.late ? "متأخر " + x.late : ""}${x.late && x.bad ? "، " : ""}${x.bad ? "خطأ " + x.bad : ""})`).join("، ") + "."],
+    lines:[!acts ? "لا بنود تحتاج تدخلًا." : `${arCount(acts, "بند")} يحتاج تدخلًا: ` + T.filter(x => x.late || x.bad).map(x => `${x.k} (${x.late ? "متأخر " + x.late : ""}${x.late && x.bad ? "، " : ""}${x.bad ? "خطأ " + x.bad : ""})`).join("، ") + "."],
     table:{ cols:[["k","الموضوع"],["n","الإجمالي"],["open","القائم"],["late","المتأخر"],["bad","فيه خطأ"]], rows:T },
     top:top.slice(0, 5).map(x => ({ t:x.t, why:x.why || x.iss[0]?.t || "", tok:x.tok || "", go:x.go || "" })),
     src:[iaSrc("الأنشطة", "acts"), iaSrc("وثيقة", "watheqa"), iaSrc("المهام", "tasks"), iaSrc("طلبات المنسقين", "inbox")] }; }

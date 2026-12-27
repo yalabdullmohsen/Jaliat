@@ -5,12 +5,12 @@
    تلقائيًا في أول نافذة إنجاز مفتوحة في كروم بحسابه. */
 /* زر «إنشاء الكتاب في وثيقة تلقائيًا» يستبدل الرابط داخل wqxDraftForm نفسها في add300 (دُمج في D-02) */
 const wqxHtml = t => String(t || "").split(/\n{2,}/).map(p => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
-async function wqxQueue(btn){ const v = wqxDraftVals(); if (!v.to_whom || !v.subj || !v.body) return toast("اكتب الجهة والموضوع والنص أولًا");
+async function wqxQueue(btn){ const shut = drawerNow(); const v = wqxDraftVals(); if (!v.to_whom || !v.subj || !v.body) return toast("اكتب الجهة والموضوع والنص أولًا");
   const cfg = await wqCfgLoad(), mode = (cfg.direct || []).includes(S.me?.id) ? "send" : "draft";
   btn.disabled = true; btn.textContent = "جارٍ التجهيز…";
   const { error } = await sb.from("watheqa_outbox").insert({ src:"wqx", to_whom:v.to_whom, subj:v.subj, html:`<div dir="rtl">${wqxHtml(v.body)}</div>`, attach:[], mode });
   if (error) { btn.disabled = false; btn.textContent = "إنشاء الكتاب في وثيقة تلقائيًا"; if (error.code === "23505") return toast("الكتاب نفسه قيد التجهيز في وثيقة الآن"); return writeFail(error); }
-  closeDrawer(); woLoad();
+  shut(); woLoad();
   toast(wqBridge() === "ok" ? (mode === "send" ? "تُفتح وثيقة الآن والكتاب معبّأ، راجعه واضغط «إرسال»" : "يُحفظ الكتاب مسودة في وثيقة خلال لحظات") : "جُهّز الكتاب، ويُنشأ في وثيقة تلقائيًا عند فتح إنجاز في كروم (فيه إضافة جسر إنجاز)");
   setTimeout(() => { try { wqTick(); } catch (e) { logErr("add334", e); } }, 500); }
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-wqxdq]"); if (t) wqxQueue(t); });

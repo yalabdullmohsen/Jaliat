@@ -52,14 +52,14 @@ reqFormHook(async function(id){ const r = S.reqs.find(x => x.id === id); if (!r 
   const html = d.kind === "تجديد" && d.renew_of ? rnBlock(d.renew_of) : d.kind === "حجز قاعة" ? hallBlock(r) : ""; if (!html) return;
   const b = $(".drawer-b"); if (b) b.insertAdjacentHTML("afterbegin", html); if (d.kind === "تجديد") { const L = rnLetters(d.renew_of); b?.querySelectorAll("[data-rn2v]").forEach((x, i) => { if (L[i]) x.innerHTML = L[i].html; }); } });
 /* طلب البوابة ينتظر الحجز الفعلي. يُكتب القرار مرة واحدة على سجل القاعة، ويحدّث الخادم الطلب في نفس المعاملة. */
-async function hallDecide(id, ok){ const r = S.reqs.find(x => x.id === id), b = r && bkOfReq(r); if (!b) return;
+async function hallDecide(id, ok){ const shut = drawerNow(); const r = S.reqs.find(x => x.id === id), b = r && bkOfReq(r); if (!b) return;
   if (ok && bkPaused(b.hall || r.data?.hall?.id)) return toast(BK_PAUSE);
   if (ok && !hall328CanConfirm(r)) return toast("تأكيد الحجز يتطلب الصلاحية المحددة للقسم");
   const { data, error } = await sb.from("bookings").update({ status:ok ? "مؤكد" : "ملغى", updated_at:new Date().toISOString() })
     .eq("id", b.id).eq("status", "طلب بلا موافقة").select("status").maybeSingle();
   if (error) return bkErr(error);
   if (!data) return toast("تغيّرت حالة الحجز. أعد فتح الطلب للاطلاع.");
-  b.status = data.status; await bkReqSync(b); toast(ok ? "✓ أُكّد الحجز وأُبلغ المنسق في البوابة" : "سُجّل الاعتذار وأُبلغ المنسق"); closeDrawer(); render(); }
+  b.status = data.status; await bkReqSync(b); toast(ok ? "✓ أُكّد الحجز وأُبلغ المنسق في البوابة" : "سُجّل الاعتذار وأُبلغ المنسق"); shut(); render(); }
 /* بعد تغيير الحالة من نموذج الحجز: الخادم يحدّث الطلب، فنقرأه هنا */
 async function bkReqSync(b){ const r = b?.data?.src === "portal" && (S.reqs || []).find(x => String(x.no) === String(b.data.req)); if (!r) return;
   const { data } = await sb.from("requests").select("*").eq("id", r.id).limit(1); if (data?.[0]) Object.assign(r, data[0]); }

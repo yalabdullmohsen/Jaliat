@@ -223,7 +223,7 @@ function slaPatch(R){
   put("exceptions", String(v("sf-exc") || "").trim(), R.exceptions); put("source", String(v("sf-src") || "").trim(), R.source);
   put("holidays", hol, (R.holidays || []).map(h => String(h).slice(0, 10)));
   return { P }; }
-async function slaSave(key, btn){
+async function slaSave(key, btn){ const shut = drawerNow();
   if (!slaCanEdit()) return toast("تعديل المهل للمدير فقط");
   const R = slaAll().find(x => x.key === key); if (!R) return;
   const why = String(($("#sf-why") || {}).value || "").trim(); if (why.length < 5) { toast("اكتب سبب التعديل (5 أحرف على الأقل)"); $("#sf-why")?.focus(); return; }
@@ -232,7 +232,7 @@ async function slaSave(key, btn){
   const { error } = await sb.rpc("sla_set", { p_key:key, p_patch:P, p_reason:why });
   btn.disabled = false;
   if (error) return toast(/function|schema cache|does not exist/i.test(error.message || "") ? "جدول المهل غير مفعّل بعد في الخادم" : (error.message || "تعذر الحفظ"));
-  toast("حُفظت المهلة وسُجّل التعديل"); closeDrawer(); await slaLoad(true); }
+  toast("حُفظت المهلة وسُجّل التعديل"); shut(); await slaLoad(true); }
 
 function slaEpForm(kind){
   if (!slaCanEdit()) return toast("تعديل حدود التتبع للمدير فقط");
@@ -242,12 +242,12 @@ function slaEpForm(kind){
     <label class="sla-fl req">الدليل<textarea class="f" id="se-ev" rows="2" maxlength="400">${esc(e.evidence)}</textarea><small>أول سجل أو أول استخدام فعلي للميزة.</small></label>
     <label class="sla-fl req">سبب التعديل<textarea class="f" id="se-why" rows="2" maxlength="300"></textarea></label></div>`,
     `<button type="button" class="btn btn-primary" data-slaepsave="${esc(kind)}">حفظ</button><button type="button" class="btn btn-ghost" data-close>إلغاء</button>`); }
-async function slaEpSave(kind, btn){
+async function slaEpSave(kind, btn){ const shut = drawerNow();
   const since = ($("#se-since") || {}).value, ev = String(($("#se-ev") || {}).value || "").trim(), why = String(($("#se-why") || {}).value || "").trim();
   if (!since) return toast("اختر التاريخ"); if (ev.length < 5) return toast("اذكر الدليل"); if (why.length < 5) return toast("اكتب سبب التعديل (5 أحرف على الأقل)");
   btn.disabled = true; const { error } = await sb.rpc("epoch_set", { p_kind:kind, p_since:since, p_evidence:ev, p_reason:why }); btn.disabled = false;
   if (error) return toast(/function|schema cache|does not exist/i.test(error.message || "") ? "حدود التتبع غير مفعّلة بعد في الخادم" : (error.message || "تعذر الحفظ"));
-  toast("حُفظ الحد وسُجّل التعديل"); closeDrawer(); await slaLoad(true); }
+  toast("حُفظ الحد وسُجّل التعديل"); shut(); await slaLoad(true); }
 
 /* ---------- ملاحظة الالتزامات: النص من القواعد لا من أرقام ثابتة ---------- */
 const slaNoteOblig = () => howBox("كيف تُحسب المواعيد؟") + `<p>المدد من «إعدادات المهل» (تشغيلية استرشادية): تصريح ينتهي ونشاطه مستمر، موافقة مسجلة بلا تصريح (${slaDaysTxt(slaGet("permit.issue").days)} أو بداية النشاط)، شهر فيه خطب بلا كشف مكافآت معتمد (${slaDaysTxt(slaGet("rewards.approve").days)} بعد نهاية الشهر)، طلب بلا رد (${slaDaysTxt(slaGet("req.reply").days)})، كتاب وثيقة وارد بلا رد ولا متابعة ولا تسجيل (${slaDaysTxt(slaGet("wq.in").days)}). مرور الموعد لا يُعدّ تنفيذًا، ويبقى البند قائمًا حتى يظهر دليل تنفيذه.</p><button type="button" class="btn btn-ghost" data-go="sla">إعدادات المهل</button></details>`;

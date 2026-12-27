@@ -218,10 +218,10 @@ function dhTplForm(id){ const t = (DH.sp.templates || []).find(x => String(x.id)
       <div class="fld"><span class="lbl">الصلاحيات</span>${dhKeyChecks(t.perms)}</div>
       <label class="fld"><span class="lbl">ملاحظة (اختياري)</span><input class="f" name="note" maxlength="300" value="${esc(t.note || "")}"></label></form>`,
     `<button type="button" class="btn btn-ghost" data-close>إلغاء</button><button type="button" class="btn btn-primary" data-dh="tplsave">حفظ المجموعة</button>`); }
-async function dhTplSave(){ const f = $("#dh-tf"); if (!f) return; const name = f.name.value.trim(), perms = [...f.querySelectorAll(".dh-cks input:checked")].map(x => x.value);
+async function dhTplSave(){ const shut = drawerNow(); const f = $("#dh-tf"); if (!f) return; const name = f.name.value.trim(), perms = [...f.querySelectorAll(".dh-cks input:checked")].map(x => x.value);
   if (name.length < 2) return toast("اكتب اسم المجموعة"); if (!perms.length) return toast("اختر صلاحية واحدة على الأقل");
   const { error } = await dhRpc("perm_template_save", { p_id:f.dataset.id ? +f.dataset.id : null, p_name:name, p_perms:perms, p_note:f.note.value.trim() || null, p_dept:DH.sp.dept });
-  if (error) return toast(dhMsg(error, "تعذّر حفظ المجموعة")); closeDrawer(); toast("حُفظت المجموعة"); DH.log = null; await dhRefresh(); }
+  if (error) return toast(dhMsg(error, "تعذّر حفظ المجموعة")); shut(); toast("حُفظت المجموعة"); DH.log = null; await dhRefresh(); }
 async function dhTplArch(id){ const t = (DH.sp.templates || []).find(x => String(x.id) === String(id)); if (!t) return;
   const reason = await dhReason(`أرشفة مجموعة «${t.name}»؟`, "لا تُحذف، وما مُنح بها يبقى كما هو.", "أرشفة"); if (reason === null) return;
   const { error } = await dhRpc("perm_template_archive", { p_id:t.id, p_reason:reason }); if (error) return toast(dhMsg(error, "تعذّرت الأرشفة")); toast("أُرشفت المجموعة"); DH.log = null; await dhRefresh(); }
@@ -245,7 +245,7 @@ async function dhDelegOpen(from){ if (from) DH_DL.from = from; else if (!DH_DL.f
   if (DH_DL.from) { const { data, error } = await sb.from("tasks").select("id,title,status,due").eq("assignee", DH_DL.from).in("status", ["جديدة", "تم الاستلام", "قيد التنفيذ"]).order("due", { ascending:true }).limit(100);
     if (error) logErr("dh:tasks", error); else DH_DL.tasks = data || []; }
   dhDelegForm(); }
-async function dhDelegSave(){ const f = $("#dh-df"); if (!f) return; const from = f.from.value, to = f.to?.value || "", d1 = f.d1.value, d2 = f.d2.value, reason = f.reason.value.trim();
+async function dhDelegSave(){ const shut = drawerNow(); const f = $("#dh-df"); if (!f) return; const from = f.from.value, to = f.to?.value || "", d1 = f.d1.value, d2 = f.d2.value, reason = f.reason.value.trim();
   const perms = [...f.querySelectorAll(".dh-cks input:checked:not([data-task])")].map(x => x.value), tasks = [...f.querySelectorAll("input[data-task]:checked")].map(x => x.value);
   if (!to) return toast("اختر البديل"); if (!perms.length && !tasks.length) return toast("اختر صلاحية أو مهمة واحدة على الأقل");
   if (!dhStartISO(d1) || !dhUntilISO(d2) || d2 < d1) return toast("راجع تاريخي البدء والانتهاء"); if (reason.length < 5) return toast("اكتب سبب التفويض");
@@ -254,7 +254,7 @@ async function dhDelegSave(){ const f = $("#dh-df"); if (!f) return; const from 
       ${tasks.length ? `<h5>مهام تنتقل إليه ثم تعود</h5><p class="dh-pvn">${arCount(tasks.length, "مهمة")}. ما ينجزه البديل لا يُعاد.</p>` : ""}<p class="dh-pvn">ينتهي التفويض تلقائيًا في موعده، ويمكن إلغاؤه قبل ذلك.</p></div>` });
   if (!ok) return;
   const { error } = await dhRpc("perm_delegation_create", { p_from:from, p_to:to, p_perms:perms, p_task_ids:tasks, p_starts:d1 > dhDayPlus(0) ? dhStartISO(d1) : null, p_ends:dhUntilISO(d2), p_reason:reason });
-  if (error) return toast(dhMsg(error, "تعذّر إنشاء التفويض")); closeDrawer(); toast("أُنشئ التفويض"); DH.log = null; await dhRefresh(); }
+  if (error) return toast(dhMsg(error, "تعذّر إنشاء التفويض")); shut(); toast("أُنشئ التفويض"); DH.log = null; await dhRefresh(); }
 async function dhDelegCancel(id){ const reason = await dhReason("إلغاء التفويض الآن؟", "تسقط صلاحيات البديل فورًا وتعود المهام المفتوحة لصاحبها.", "إلغاء التفويض"); if (reason === null) return;
   const { error } = await dhRpc("perm_delegation_cancel", { p_id:+id, p_reason:reason }); if (error) return toast(dhMsg(error, "تعذّر إلغاء التفويض")); toast("أُلغي التفويض"); DH.log = null; await dhRefresh(); }
 

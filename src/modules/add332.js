@@ -12,7 +12,7 @@ hookOn("reqForm", async id => { const r = S.reqs.find(x => x.id === id); if (!r 
       <span class="br-acts"><button type="button" class="btn btn-primary" data-rqdone="${needs ? "wait" : "close"}">${needs ? "إبلاغ المنسق: جارٍ العمل على طلبه" : "✓ تم عمل اللازم وإغلاق الطلب"}</button></span></div>`;
   const b = $(".drawer-b"), at = b?.querySelector(".rqd"); if (!b) return; if (at) at.insertAdjacentHTML("afterend", html); else b.insertAdjacentHTML("afterbegin", html);
   if (wait) document.querySelector("[data-rqapprove]")?.classList.add("nt-pulse"); }, "add332");
-async function rqDone(btn){ const r = S.reqs.find(x => x.id === S.form?.id); if (!r || !S.canWrite || !rq5Open(r)) return;
+async function rqDone(btn){ const shut = drawerNow(); const r = S.reqs.find(x => x.id === S.form?.id); if (!r || !S.canWrite || !rq5Open(r)) return;
   const k = r.data?.kind || "جديد", mode = RQ_NEEDS_OK.has(k) ? "wait" : "close";
   if (k === "حجز قاعة" || (k === "استفسار" && r.data?.src === "portal") || r.status === "بانتظار الموافقة") return;
   btn.disabled = true;
@@ -27,7 +27,7 @@ async function rqDone(btn){ const r = S.reqs.find(x => x.id === S.form?.id); if 
     if (error) return writeFail(error);
     if (!result) return toast("تغيّر الطلب أو تعذّر إنهاء الإجراء. أعد فتحه.");
     Object.assign(S.reqs.find(x => x.id === result.id) || saved,result);
-    if (S.form?.id === saved.id) closeDrawer(); render();
+    if (S.form?.id === saved.id) shut(); render();
     toast(mode === "wait" ? "حُفظ الإجراء في المنجزة؛ والطلب بانتظار الموافقة" : "أُغلق الطلب وانتقل إلى الإجراءات المنجزة");
   } catch(e) { writeFail(e); } finally { btn.disabled = false; }
 }

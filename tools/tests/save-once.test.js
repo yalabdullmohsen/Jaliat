@@ -24,3 +24,14 @@ test("البوابة: رد حساب سابق يُهمل، والتبديل يص�
   for (const p of ["portal-khat.js", "portal-reclink.js", "portal-home.js", "portal-profile.js", "portal-cal.js", "portal-nav.js"]) assert.match(rd(p), /addEventListener\("pc:who"/, p);
   assert.match(h, /if\(ended\)LS\.s\("I",""\);else LS\.out\(\)/); const uj = new Function(h.slice(h.indexOf("const upJson="), h.indexOf(",upOk=")) + ";return upJson")(); for (const st of [500, 401, 429]) await assert.rejects(uj({ status:st, json:async () => ({ ok:false, msg:"تعذّر تجهيز الرفع" }) }), TypeError, "يُحفظ التسجيل ولا يسقط"); assert.equal((await uj({ status:200, json:async () => ({ ok:false, msg:"رفض" }) })).msg, "رفض");
   assert.match(h, /if\(isNet\(x\)\)return qKeep\(blob,REC\)/); });
+test("كل حفظ ينتظر الخادم يغلق نافذته وحدها (drawerNow)، لا ما فتحه الموظف بعدها", () => {
+  const S = { form:null }, d = { hidden:false }, i = B.indexOf("const drawerNow = "), mkD = new Function("$", "closeDrawer", "let DRWN = 0; const open = () => { DRWN++; };" + B.slice(i, B.indexOf("\n", i)) + "; return { open, drawerNow };"), x = mkD(() => d, () => { d.hidden = true; });
+  x.open(); const a = x.drawerNow(); x.open(); assert.equal(a(), false, "نافذة أخرى مفتوحة"); assert.equal(d.hidden, false); assert.equal(x.drawerNow()(), true); assert.equal(d.hidden, true);
+  /* دوال تفتح نوافذها بنفسها أثناء العمل، أو تحرس الإغلاق بمطابقة النموذج */
+  const OK = /async function (prSend0|pBulk|ocrRun)\b|S\.form\s*===\s*(F|form)\)|S\.form\?\.id === r\.id\)|S\.form\.id===r\.id\)/, bad = [];
+  for (const f of [...fs.readdirSync(path.join(R, "src/modules")).filter(f => f.endsWith(".js") && f !== "add85.js").map(f => "src/modules/" + f), "src/base/index.html"]) { const s = rd(f);
+    const c = s.replace(/`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\/\*[\s\S]*?\*\//g, x => " ".repeat(x.length));
+    for (const m of c.matchAll(/closeDrawer\(\)/g)) { let d = 0, k = m.index, head = "";
+      while (--k > 0) { if (c[k] === "}") d++; else if (c[k] === "{") { if (d) d--; else { head = c.slice(Math.max(0, k - 160), k); if (/(=>|\))\s*$/.test(head) && /(async\s+)?(function[^{};]*|\([^(){}]*\)\s*=>|\b\w+\s*=>)\s*$/.test(head) && !/\b(if|for|while|catch|switch)\s*\([^{}]*\)\s*$/.test(head)) break; } } }
+      if (k > 0 && /async\s+(function[^{};]*|\([^(){}]*\)\s*=>|\w+\s*=>)\s*$/.test(head) && /\bawait /.test(c.slice(k, m.index)) && !OK.test(head.slice(-120) + s.slice(k, m.index).slice(-60))) bad.push(f + ": " + s.slice(m.index - 60, m.index + 13).replace(/\s+/g, " ")); } }
+  assert.deepEqual(bad, [], "استعمل const shut = drawerNow() قبل الانتظار ثم shut()"); });

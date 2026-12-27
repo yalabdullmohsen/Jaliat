@@ -90,7 +90,7 @@ function arView(id){
     if (sel) { [...sel.options].forEach(o => { if (o.value !== d) o.remove(); }); sel.value = d; sel.disabled = true; }
     $(".q-meta")?.insertAdjacentHTML("afterend", `<div class="check"><b>حساب لقسم التعريف بالإسلام</b><span>يُنشأ في قسمه فقط، ولا يرى بيانات قسم الجاليات.</span></div>`); }
 }
-async function arDecide(id, ok, btn){
+async function arDecide(id, ok, btn){ const shut = drawerNow();
   btn.disabled = true;
   const { data, error } = await sb.functions.invoke("manage-users", { body:{ action:ok ? "approve_request" : "reject_request", id, role:$("#ar-role")?.value || "editor" } });
   btn.disabled = false;
@@ -100,7 +100,7 @@ async function arDecide(id, ok, btn){
   if (ok && r && dept) { const { data:pr } = await sb.from("profiles").select("id").eq("username", r.username.toLowerCase()).maybeSingle();
     const e2 = pr ? (await sb.rpc("set_user_dept", { p_uid:pr.id, p_dept:dept })).error : { message:"لم يُعثر على الحساب" };
     if (e2) toast("أُنشئ الحساب، لكن تعذّر تحديد قسمه: " + e2.message + "، حدّده من «أقسام الإدارة»"); }
-  closeDrawer(); toast(ok ? "أُنشئ الحساب ✓، يقدر صاحبه يدخل الآن" : "رُفض الطلب"); if (/مسبقًا/.test("")) {}; if (ok) loadProfiles?.(); render();
+  shut(); toast(ok ? "أُنشئ الحساب ✓، يقدر صاحبه يدخل الآن" : "رُفض الطلب"); if (/مسبقًا/.test("")) {}; if (ok) loadProfiles?.(); render();
 }
 let arCh = null;
 hookOn("authReady", () => { if (!isOwner()) return; loadAcctReqs().then(() => { if ($("#drawer").hidden && ["users", "home"].includes(S.view)) render(); });
@@ -118,7 +118,7 @@ function passForm0(){
     <label class="pw-show"><input type="checkbox" id="pw-show"> إظهار كلمات المرور</label><div class="pw-meter" id="pw-meter"><i></i></div><span class="hint" id="pw-hint">${PW_HINT}، ويُفضّل مزج الأرقام بالحروف.</span>`,
     `<button class="btn btn-primary" data-pwsave>تغيير كلمة المرور</button><button class="btn btn-ghost" data-close>إلغاء</button>`);
 }
-async function pwSave(btn){
+async function pwSave(btn){ const shut = drawerNow();
   const o = $("#pw-old").value, a = $("#pw-new").value, b = $("#pw-new2").value;
   if (!o) return toast("اكتب كلمة المرور الحالية"); if (pwWeak(a)) return toast(`الجديدة ${PW_HINT}`); if (a !== b) return toast("الكلمتان الجديدتان غير متطابقتين"); if (a === o) return toast("الجديدة مثل الحالية");
   btn.disabled = true;
@@ -127,7 +127,7 @@ async function pwSave(btn){
   if (e1) { btn.disabled = false; return toast(/invalid/i.test(e1.message) ? "كلمة المرور الحالية غير صحيحة" : authMsg(e1)); }
   const { error } = await sb.auth.updateUser({ password:a }); btn.disabled = false;
   if (error) return toast(authMsg(error, "تعذّر التغيير"));
-  closeDrawer(); toast("تغيّرت كلمة المرور ✓");
+  shut(); toast("تغيّرت كلمة المرور ✓");
 }
 hookOn("palAll", A0 => { const A = A0; A.unshift({ g:"إجراءات", t:"تغيير كلمة المرور", s:"", ic:"i-lock", run:passForm, txt:"تغيير كلمة المرور باسورد" }); return A; }, "add23:_palAll23");
 

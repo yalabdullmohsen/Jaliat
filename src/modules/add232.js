@@ -226,13 +226,13 @@ function kbForm(id){ const r = id ? KB.rows.find(x => x.id === id) : null, canEd
     <label class="fld"><span class="lbl">كلمات مفتاحية (مفصولة بفاصلة)</span><input class="f" id="kb-tags" value="${esc((r?.tags || []).join("، "))}"></label>
     <label class="fld"><span class="lbl">النص</span><textarea class="f" id="kb-body" rows="10" maxlength="20000">${esc(r?.body || "")}</textarea></label></div>`,
     `<button type="button" class="btn btn-primary" data-kbsave>حفظ</button><button type="button" class="btn btn-ghost" data-close>إلغاء</button>`); }
-async function kbSave(btn){ const v = s => ($(s)?.value || "").trim(), title = v("#kb-title");
+async function kbSave(btn){ const shut = drawerNow(); const v = s => ($(s)?.value || "").trim(), title = v("#kb-title");
   if (title.length < 3) return toast("اكتب عنوانًا واضحًا");
   const row = { kind:v("#kb-kind"), title, ref_no:v("#kb-ref") || null, issued_on:v("#kb-date") || null, body:v("#kb-body"), tags:v("#kb-tags").split(/[،,]/).map(s => s.trim()).filter(Boolean).slice(0, 20) };
   btn.disabled = true; const id = S.form?.id;
   const q = id ? sb.from("kb_items").update({ ...row, updated_by:S.me?.id, updated_at:new Date().toISOString() }).eq("id", id) : sb.from("kb_items").insert(row);
   const { error } = await q; btn.disabled = false; if (error) return writeFail(error);
-  closeDrawer(); KB.loaded = false; await kbLoad(); render(); toast("حُفظ في مركز المعرفة ✓"); }
+  shut(); KB.loaded = false; await kbLoad(); render(); toast("حُفظ في مركز المعرفة ✓"); }
 
 /* ---------- حالات مشابهة (قواعد شفافة) ---------- */
 function simActs(id){ const e = S.byId?.get(id); if (!e) return [];

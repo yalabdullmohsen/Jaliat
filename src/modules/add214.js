@@ -55,12 +55,12 @@ function scView(){
     <div style="overflow:auto"><table class="tbl"><thead><tr><th></th><th>الجمعة</th><th>المسجد</th><th>الخطيب</th><th>المبلغ</th><th>السبب</th><th>الطلب</th></tr></thead><tbody>${rows || `<tr><td colspan="7">لا طلبات معلّقة</td></tr>`}</tbody></table></div>
     ${aprHeadCurrent() && rows ? `<div class="toolbar" style="margin-top:10px"><button type="button" class="btn btn-ok" data-scdo="1">اعتماد المحدد</button><button type="button" class="btn btn-ghost" data-scdo="0">رفض المحدد</button></div>` : ""}</div>`; }
 async function scOpen(){ await Promise.all([scLoad(),aprLoad()]); openDrawer("طلبات إلغاء سجلات الخطب", scView()); }
-async function scDecide(ok){
+async function scDecide(ok){ const shut = drawerNow();
   const scope=aprScope(); await aprLoad(true); if(scope!==aprScope()||!aprHeadCurrent()) return toast("اعتماد طلب إلغاء قيد الخطبة لرئيس القسم المعيّن أو مدير النظام فقط.");
   const ids = [...document.querySelectorAll("[data-scsel]:checked")].map(x => +x.dataset.scsel); if (!ids.length) return toast("حدّد طلبًا واحدًا على الأقل");
   const note = ok ? "" : (prompt("سبب الرفض (اختياري):", "") || "");
   const { data, error } = await sb.rpc("sermon_correction_decide", { p_ids:ids, p_approve:!!ok, p_note:note }); if (error) return writeFail(error);
-  if (ok) { await srLoad(); } await scLoad(); closeDrawer(); render(); toast(`${ok ? "اعتُمد" : "رُفض"} ${arCount(data, "طلب")} ✓`); }
+  if (ok) { await srLoad(); } await scLoad(); shut(); render(); toast(`${ok ? "اعتُمد" : "رُفض"} ${arCount(data, "طلب")} ✓`); }
 hookOn("vRewards", h => { const n = SC.list.length;
   if (!SC.loaded) { SC.loaded = true; scLoad().then(() => { if (SC.list.length && S.view === "rewards" && $("#drawer").hidden) render(); }); }
   return n && SR.tab !== "review" ? `<div class="panel" style="margin-bottom:10px"><div class="toolbar" style="margin:0"><span class="count">${arCount(n, "طلب", { tail:"إلغاء سجل خطبة" })} بانتظار ${aprHeadCurrent() ? "اعتمادك" : "اعتماد رئيس القسم أو مدير النظام"}</span><button type="button" class="btn" data-scopen>عرض الطلبات</button></div></div>` + h : h; }, "add214:vRewards");

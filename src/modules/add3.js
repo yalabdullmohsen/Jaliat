@@ -127,14 +127,14 @@ function ocrReview(){
     <details class="ocr-src"><summary>النص المقروء من ${esc(o.from)}</summary><pre>${esc(o.text.trim())}</pre></details>`,
     `<button class="btn btn-primary" id="ocr-addall">إضافة المحدد</button><button class="btn btn-ghost" data-close>إلغاء</button>`);
 }
-async function ocrAddAll(){
+async function ocrAddAll(){ const shut = drawerNow();
   const o = S.ocr; const sel = [...document.querySelectorAll("[data-oc]")].filter(x => x.checked).map(x => o.acts[+x.dataset.oc]);
   if (!sel.length) return toast("حدّد نشاطًا واحدًا على الأقل");
   const bad = sel.filter(a => !a.comm); if (bad.length) return toast("الجالية غير معروفة، اضغط «مراجعة» واخترها");
   const b = $("#ocr-addall"); b.disabled = true;
   let n = Math.max(0, ...[...S.acts.values()].map(a => a.n || 0));
   try { for (const a of sel) { n++; const d = docBy[a.doc]; const body = { ...a, n }; if (d) { if (body.start === d.start) body.start = ""; if (body.end === d.end) body.end = ""; } await T.put("acts", null, body); }
-    closeDrawer(); toast(`أُضيف ${arCount(sel.length, "نشاط")} من ${esc(o.from)}`); }
+    shut(); toast(`أُضيف ${arCount(sel.length, "نشاط")} من ${esc(o.from)}`); }
   catch (e) { b.disabled = false; writeFail(e); }
 }
 document.addEventListener("click", ev => {

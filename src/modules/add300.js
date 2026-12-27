@@ -196,7 +196,7 @@ let wqxQT = 0;
 document.addEventListener("input", ev => { const t = ev.target.closest?.("[data-wqxq]"); if (!t) return; clearTimeout(wqxQT);
   wqxQT = setTimeout(() => { WQX.q = t.value; WQX.more = 30; wqxLoad().then(() => { render(); const n = $("[data-wqxq]"); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }, 350); });
 document.addEventListener("toggle", ev => { if (ev.target.matches?.("[data-wqxfold]")) S.f.wqxc = ev.target.open ? "1" : "0"; }, true);
-document.addEventListener("click", async ev => {
+document.addEventListener("click", async ev => { const shut = drawerNow();
   const b = ev.target.closest("[data-wqxbox],[data-wqxopen],[data-wqxmore],[data-wqxconf],[data-wqxrev],[data-wqxdraft],[data-wqxdsave],[data-wqxdcopy],[data-wqxadm],[data-wqxfill],[data-wqxfillx]"); if (!b) return;
   if (b.dataset.wqxbox != null) { WQX.box = b.dataset.wqxbox; WQX.more = 30; if (WQX.avail) { WQX.data = WQX.data && { ...WQX.data, rows:null }; render(); await wqxLoad(); } else await wqxLoad(); return render(); }
   if (b.dataset.wqxopen != null) return wqxOpen(b.dataset.wqxopen);
@@ -206,7 +206,7 @@ document.addEventListener("click", async ev => {
   if (b.dataset.wqxconf != null) { const id = b.dataset.wqxconf, oc = $(`[data-wqxoc="${CSS.escape(id)}"]`)?.value; b.disabled = true;
     const { error } = await sb.rpc("wqx_outcome_confirm", { p_doc:id, p_outcome:oc }); toast(error ? "تعذّر التأكيد" : "سُجّل تأكيدك للنتيجة"); WQX.at = 0; return wqxOpen(id); }
   if (b.dataset.wqxrev != null) { b.disabled = true; const { error } = await sb.rpc("wqx_review_decide", { p_id:+b.dataset.wqxrev, p_accept:b.dataset.ok === "1", p_note:null, p_outcome:null });
-    toast(error ? "تعذّر حفظ القرار" : "حُفظ قرارك"); WQX.at = 0; WQX.hAt = 0; const f = Object.keys(WQX.tl).pop(); return f ? wqxOpen(f) : closeDrawer(); }
+    toast(error ? "تعذّر حفظ القرار" : "حُفظ قرارك"); WQX.at = 0; WQX.hAt = 0; const f = Object.keys(WQX.tl).pop(); return f ? wqxOpen(f) : shut(); }
   if (b.dataset.wqxdraft != null) return wqxDraftForm(b.dataset.wqxdraft);
   if (b.dataset.wqxdcopy != null) { const v = wqxDraftVals(); try { await navigator.clipboard.writeText(`${v.subj}\n\n${v.body}`); toast("نُسخ الموضوع والنص؛ الصقهما في وثيقة"); } catch (e) { logErr("wqx_copy", e); toast("تعذّر النسخ، انسخ النص يدويًا"); } return; }
   if (b.dataset.wqxdsave != null) { const v = wqxDraftVals(); if (!v.to_whom || !v.subj) return toast("الجهة والموضوع مطلوبان");

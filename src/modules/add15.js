@@ -21,10 +21,10 @@ function cfWhy(e, c){
   root.push(`فترة التداخل: من ${fmt(from)} إلى ${fmt(to)}`);
   return { why, root };
 }
-async function applyFix(f){
+async function applyFix(f){ const shut = drawerNow();
   if (!S.canWrite) return toast("صلاحيتك عرض فقط");
   const a = S.acts.get(f.id); if (!a) return;
-  try { await T.put("acts", f.id, { ...a, ...f.patch }); toast(`تم: ${f.label}`); closeDrawer(); setTimeout(() => { const e = S.byId.get(f.id); if (e) actForm(f.id); }, 600); } catch (e) { writeFail(e); }
+  try { await T.put("acts", f.id, { ...a, ...f.patch }); toast(`تم: ${f.label}`); if (shut()) setTimeout(() => { const e = S.byId.get(f.id); if (e && $("#drawer").hidden) actForm(f.id); }, 600); } catch (e) { writeFail(e); }
 }
 hookOn("actForm", (_r, id, preset) => { const e = id && S.byId.get(id); if (e?.cf?.length && S.form?.kind === "act") $(".drawer-b")?.insertAdjacentHTML("afterbegin", cfPanel(e)); }, "add15:actForm");
 
@@ -123,10 +123,10 @@ function qDecForm(q, toMe){ const can = toMe && !q.outcome, P = q.body.split("\n
     ${q.outcome ? `<div class="check ok"><b>القرار المعتمد</b><span>${esc(q.outcome)}</span></div>` : `<span class="hint">${esc(q.answer ? "سُجّلت الإجابة، ويُعتمد القرار بعد إجابة الجميع." : "يُعتمد القرار بعد إجابة الجميع، وعند الاختلاف يُعتمد جواب رئيس القسم.")}</span>`}`,
     `${can ? `<button class="btn btn-primary" data-qdsave disabled>${q.answer ? "تغيير الإجابة" : "اعتماد الإجابة"}</button>` : ""}<button class="btn btn-ghost" data-close>إغلاق</button>`);
   if (toMe && !q.seen_at) { q.seen_at = new Date().toISOString(); sb.from("questions").update({ seen_at:q.seen_at }).eq("id", q.id).then(() => {}); } }
-document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-qdo],[data-qdsave]"); if (!t || t.disabled) return; const q = S.qs.find(x => x.id === S.form?.id); if (!q?.opts) return;
+document.addEventListener("click", async ev => { const shut = drawerNow(); const t = ev.target.closest && ev.target.closest("[data-qdo],[data-qdsave]"); if (!t || t.disabled) return; const q = S.qs.find(x => x.id === S.form?.id); if (!q?.opts) return;
   if (t.dataset.qdo !== undefined) { S.form.opt = +t.dataset.qdo; document.querySelectorAll("[data-qdo]").forEach(b => { const on = b === t; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); }); const b = $("[data-qdsave]"); if (b) b.disabled = false; return; }
   const o = q.opts[S.form.opt]; if (!o) return; t.disabled = true; const { data, error } = await sb.from("questions").update({ answer:o.t }).eq("id", q.id).select(); if (error) { t.disabled = false; return writeFail(error); }
-  Object.assign(q, data?.[0] || { answer:o.t }); qBadge(); closeDrawer(); toast("✓ سُجّلت إجابتك"); await loadQs(); if (S.view === "questions") render(); });
+  Object.assign(q, data?.[0] || { answer:o.t }); qBadge(); shut(); toast("✓ سُجّلت إجابتك"); await loadQs(); if (S.view === "questions") render(); });
 async function qSend(){ const F = S.form; return saveOnce(F, () => qSend0(F)); }
 async function qSend0(F){
   const body = $("#q-body").value.trim(); if (!body) return toast("اكتب السؤال");

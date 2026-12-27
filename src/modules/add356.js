@@ -18,10 +18,10 @@ function rcdForm(id){ const r = S.srecs.find(x => x.id === id); if (!r) return; 
   openDrawer("حذف تسجيل", `<div class="check warn"><b>${esc([rcdKind(r), r.khatib, r.mosque].filter(Boolean).join(" · "))}</b><span>لا يُحذف الآن. يصل الطلب إلى رئيس القسم، وبعد اعتماده يُحذف التسجيل وصوته نهائيًا.</span></div>` + fld("rd-r", "سبب الحذف", `<textarea class="f" id="rd-r" rows="3" placeholder="مثال: تسجيل تجريبي، أو بلا صوت"></textarea>`),
     `<button class="btn btn-danger" data-rdsend>رفع طلب الحذف</button><button class="btn btn-ghost" data-close>إلغاء</button>`); }
 const rcdMsg = (e, t) => /[؀-ۿ]/.test(e?.message || "") ? e.message : t;
-document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-rddel],[data-rdsend],[data-rdok],[data-rdno]"); if (!t || t.disabled) return; const D = t.dataset;
+document.addEventListener("click", async ev => { const shut = drawerNow(); const t = ev.target.closest && ev.target.closest("[data-rddel],[data-rdsend],[data-rdok],[data-rdno]"); if (!t || t.disabled) return; const D = t.dataset;
   if (D.rddel) return rcdForm(D.rddel);
   if (D.rdsend !== undefined) { const v = $("#rd-r")?.value.trim() || ""; if (v.length < 3) { $("#rd-r")?.focus(); return toast("اكتب سبب الحذف"); } t.disabled = true; const { error } = await sb.rpc("rec_del_request", { p_rec:S.form.id, p_reason:v });
-    if (error) { t.disabled = false; return toast(rcdMsg(error, "تعذّر رفع الطلب، حاول مرة أخرى")); } await rcdLoad(); closeDrawer(); render(); return toast("رُفع الطلب إلى رئيس القسم"); }
+    if (error) { t.disabled = false; return toast(rcdMsg(error, "تعذّر رفع الطلب، حاول مرة أخرى")); } await rcdLoad(); shut(); render(); return toast("رُفع الطلب إلى رئيس القسم"); }
   if (!D.sure) { D.sure = "1"; t.textContent = D.rdok ? "تأكيد الحذف النهائي" : "تأكيد الرفض"; return; }
   t.disabled = true; const { data, error } = await sb.rpc("rec_del_decide", { p_id:+(D.rdok || D.rdno), p_ok:!!D.rdok, p_note:null }); if (error) { t.disabled = false; return toast(rcdMsg(error, "تعذّر حفظ القرار، حاول مرة أخرى")); }
   const x = RCD.items.find(i => String(i.id) === (D.rdok || D.rdno)), gone = data?.path ? await rcdFile(data.path) : true; if (D.rdok && x) S.srecs = S.srecs.filter(r => r.id !== x.rec_id);

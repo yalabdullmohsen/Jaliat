@@ -46,10 +46,10 @@ function cfPanel(e){
       <span class="s">خطوات الحل بالترتيب:</span><ol class="cf-steps">${steps.join("")}</ol></div>`; });
   return `<div class="ai-an cf87"><b>ما يتعارض بالضبط وكيف يُحل</b>${blocks.join("")}
     ${S.admin ? `<button type="button" class="btn btn-ghost" data-tkfrom="cf|${esc(e.id)}">أو أسند حل التعارض لموظف</button>` : ""}</div>`; }
-document.addEventListener("click", async ev => { const b = ev.target.closest("[data-cfstop]"); if (!b) return;
+document.addEventListener("click", async ev => { const shut = drawerNow(); const b = ev.target.closest("[data-cfstop]"); if (!b) return;
   if (!S.canWrite) return toast("صلاحيتك عرض فقط"); const id = b.dataset.cfstop, a = S.acts.get(id), e = S.byId.get(id); if (!a) return;
   if (!(await uiConfirm("ستصبح حالته «ملغى» ويمكن إرجاعه بتعديل الحالة.", { title:`إيقاف النشاط #${e?.n ?? ""} لأنه مكرر؟`, ok:"إيقاف النشاط", danger:true }))) return;
-  try { await T.put("acts", id, { ...a, status:"ملغى" }); toast(`أُوقف النشاط #${e?.n ?? ""}${bkStill(a) ? "، و" + BK_STILL : ""}`); closeDrawer(); } catch (err) { writeFail(err); } });
+  try { await T.put("acts", id, { ...a, status:"ملغى" }); toast(`أُوقف النشاط #${e?.n ?? ""}${bkStill(a) ? "، و" + BK_STILL : ""}`); shut(); } catch (err) { writeFail(err); } });
 hookOn("priorities", P0 => { return P0.map(p => p.act?.l === "عرض الحل" ? { ...p, s:"افتح التعارض لترى ما يتعارض بالضبط وخطوات حله مع المنسق" } : p); }, "add87:_prio87");
 
 /* 4-هـ) «أنشطة اليوم»: «· المنطقة» تلتصق باسم المسجد فلا تبقى النقطة وحدها في سطر */
