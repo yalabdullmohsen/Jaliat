@@ -120,23 +120,29 @@ declare c text := (regexp_match(p_seg, '^.*(?:ديني|دينيه|اسبوعي|�
 begin
   if c is null then return null; end if;
   select a into ar from (select distinct regexp_replace(private.pa_cmp(q.area), 'ق[0-9]+$', '') a from public.mosques_n q where q.dept = p_dept) z where length(a) > 2 and c ~ (a || '(ق[0-9]+|قطعه[0-9]+)?$') order by length(a) desc limit 1;
-  return case when ar is not null then nullif(regexp_replace(c, ar || '(ق[0-9]+|قطعه[0-9]+)?$', ''), '') end;
+  return case when ar is not null then coalesce(nullif(regexp_replace(c, ar || '(ق[0-9]+|قطعه[0-9]+)?$', ''), ''), '؟' || c) else '؟' || c end;   -- «؟»: المنطقة غير معروفة، فلا يُحسم به استثناء
 end $f$;
 
 /* قرار الجهة في درس بعينه من كتاب بعينه، من نص الرد نفسه لا من سجل سابق: سبب الاستثناء أو null. يقرؤه حارس الإصدار فلا يصدر لمستثنى تصريح من أي زر */
 create or replace function private.permit_cut_why(p_dept text, p_book text, p jsonb) returns text language plpgsql stable security definer set search_path to 'pg_catalog', 'public' as $f$
-declare l public.watheqa_docs; w record; rj jsonb; r record; v jsonb; ds int[] := private.pa_int_days(p); tm text := private.pa_cmp(regexp_replace(coalesce(p->>'time', ''), '^.*،', '')); ms text[];
+declare l public.watheqa_docs; w record; rj jsonb; r record; v jsonb; d text; o text; bk text := regexp_replace(translate(coalesce(p_book, ''), '٠١٢٣٤٥٦٧٨٩', '0123456789'), '[^0-9-]', '', 'g'); ds int[] := private.pa_int_days(p); tm text := private.pa_cmp(regexp_replace(coalesce(p->>'time', ''), '^.*،', '')); ms text[]; rt text;
 begin
-  if coalesce(p_book, '') = '' then return null; end if;
-  select x.* into l from public.watheqa_docs x where x.dept = p_dept and x.dir = 'out' and (x.no = p_book or x.id in (select y.parent from public.watheqa_docs y where y.dept = p_dept and y.no = p_book and y.dir = 'in')) limit 1; if not found then return null; end if;
+  if bk = '' then return null; end if;
+  select x.* into l from public.watheqa_docs x where x.dept = p_dept and x.dir = 'out' and (x.no = bk or x.id in (select y.parent from public.watheqa_docs y where y.dept = p_dept and y.no = bk and y.dir = 'in')) limit 1; if not found then return null; end if;
   select jsonb_agg(private.pa_row_info(p_dept, array[l.no], z.n, z.seg) order by z.n) into rj from private.pa_rows(l.body) z; if rj is null then return null; end if;
   ms := array(select private.pa_cmp(z) from regexp_split_to_table(regexp_replace(split_part(p->>'mosque', '،', 1), '(^مسجد|^جامع|[()])', ' ', 'g'), '\s+') z where length(private.pa_cmp(z)) > 3);
-  for w in select y.* from public.watheqa_docs y where y.parent = l.id and y.dir = 'in' and coalesce(y.body, '') <> '' loop
-    v := public.permit_read(w.body, rj, concat_ws(E'\n', w.actions, w.att_text))->'rows';
-    for r in select z.n, z.seg from private.pa_rows(l.body) z loop
-      if v->(r.n::text)->>'d' in ('no', 'time') and exists (select 1 from regexp_split_to_table(p->>'sheikh', '\s*[/،]\s*|\s+و\s+|\s+-\s+') z where length(private.pa_cmp(z)) > 6 and strpos(r.seg, private.pa_cmp(z)) > 0)
-        and exists (select 1 from unnest(ms) z where strpos(r.seg, z) > 0) and (cardinality(ds) = 0 or private.pa_row_days(r.seg) && ds) and (tm !~ '^بعدصلاه' or strpos(r.seg, tm) > 0) then
-        return 'الرد ' || w.no || ': ' || coalesce(v->(r.n::text)->>'why', 'استثنى هذا الدرس'); end if; end loop; end loop;
+  for r in select z.n, z.seg from private.pa_rows(l.body) z loop
+    -- الصف نفسه: المسجد كله (أو بعضه مع المحاضر نفسه)، واليوم، والوقت
+    continue when cardinality(ds) > 0 and not private.pa_row_days(r.seg) && ds or cardinality(ms) = 0;
+    continue when not (select bool_and(strpos(r.seg, z) > 0) from unnest(ms) z) and not (exists (select 1 from unnest(ms) z where strpos(r.seg, z) > 0) and exists (select 1 from regexp_split_to_table(p->>'sheikh', '\s*[/،]\s*|\s+و\s+|\s+-\s+') z where length(private.pa_cmp(z)) > 6 and strpos(r.seg, private.pa_cmp(regexp_replace(z, '^\s*(فضيلة )?(الشيخ|الدكتور|الأستاذ|الحافظ)\s*/?\s*', ''))) > 0));
+    if tm ~ '^بعدصلاه' then continue when strpos(r.seg, tm) = 0;
+    elsif tm <> '' then rt := private.pa_cmp(private.pa_when(private.pa_row_raw(l.body, r.n, r.seg))->>'time'); continue when r.seg ~ 'بعدصلاه' or rt is not null and rt <> tm; end if;
+    -- آخر رد حسم الصف هو الحكم: اعتذار بعد موافقة يمنع، وموافقة صريحة بعد اعتذار تفتح
+    o := null;
+    for w in select y.* from public.watheqa_docs y where y.parent = l.id and y.dir = 'in' and coalesce(y.body, '') <> '' order by public.permit_wq_date(y.doc_date) nulls first, y.no loop
+      v := public.permit_read(w.body, rj, concat_ws(E'\n', w.actions, w.att_text))->'rows'->(r.n::text); d := v->>'d';
+      if d in ('no', 'time') then o := 'الرد ' || w.no || ': ' || coalesce(v->>'why', 'استثنى هذا الدرس'); elsif d = 'ok' and w.kind = 'موافقة' then o := null; end if; end loop;
+    if o is not null then return o; end if; end loop;
   return null;
 end $f$;
 
@@ -225,8 +231,10 @@ $x$, $x$    if dk <> 'retime' or c.k <> 'ok' then tg := private.wq_target(c.t, p
        ولا يُحسم إن ذُكر مسجدان، أو يوم أو صلاة ليسا في الصف */
     if c.k in ('no', 'ex') and not exists (select 1 from jsonb_each_text(coalesce(tg->'hits', '{}')) z where z.value = '2') and (select count(*) from regexp_matches(c.t, '(^|[^ء-ي])(ال|لل|ب|و)?مسجد', 'g')) = 1 then
       nmw := regexp_split_to_array(btrim(coalesce((regexp_match(private.wq_sp(c.t), ' (?:ال|لل|ب)?مسجد ((?:(?!للشيخ|الشيخ|بعد |يوم |في |فانه|بمنطقه|الذي|نظرا|بسبب|لوجود|وذلك|لتعارض|حيث)[ء-ي]+ ){1,5})'))[1], '')), ' '); n := nmw[cardinality(nmw)];
-      if length(n) > 3 and n !~ '^(محمد|احمد|محمود|خالد|عبدالله|عبدالرحمن|عبدالعزيز|الرحمن|العزيز|ابراهيم|سالم|سليمان|يوسف|جاسم|ناصر|الكبير|الجديد|الله)$' then
-        select array_agg(e->>'n') into nmw from jsonb_array_elements(p_rows) e where strpos(coalesce(e->>'cell', ''), n) > 0;
+      if length(n) > 3 and not exists (select 1 from unnest(nmw[2:]) z where z ~ '^و[ء-ي]{3}') and n !~ '^(محمد|احمد|محمود|خالد|عبدالله|عبدالرحمن|عبدالعزيز|الرحمن|العزيز|ابراهيم|سالم|سليمان|يوسف|جاسم|ناصر|الكبير|الجديد|الله)$' then
+        -- صف واحد فيه اللقب ومنطقته معروفة، ولا كلمة من الاسم في خانة مسجد لصف آخر
+        select array_agg(e->>'n') into nmw from jsonb_array_elements(p_rows) e where exists (select 1 from unnest(nmw) z where length(z) > 2 and strpos(coalesce(e->>'cell', e->>'seg', ''), z) > 0);
+        if cardinality(nmw) = 1 and not exists (select 1 from jsonb_array_elements(p_rows) e where e->>'n' = nmw[1] and strpos(e->>'cell', n) > 0 and e->>'cell' !~ '؟') then nmw := null; end if;
         if cardinality(nmw) = 1 and not exists (select 1 from jsonb_array_elements(p_rows) e where e->>'n' = nmw[1] and (not private.pa_days(e->>'seg') @> private.pa_days(private.pa_cmp(replace(c.t, 'صلاه الجمعه', ''))) or exists (select 1 from regexp_matches(c.t, 'صلاه (الفجر|الظهر|العصر|المغرب|العشاء|الجمعه)', 'g') g where strpos(e->>'seg', 'صلاه' || g[1]) = 0))) then
           tg := jsonb_build_object('hits', jsonb_build_object(nmw[1], 2)); end if; end if; end if;
 $x$),
@@ -236,7 +244,7 @@ begin
 $x$, $x$declare a public.permit_auto; dup text;
 begin
   -- المستثنى في رد الجهة لا يصدر له تصريح من أي زر، ولو لم يكن له نشاط أو كُتب رقم الرد بدل كتابنا (طلب يوسف 27/12/2026)
-  if tg_op = 'INSERT' and not coalesce(new.revoked, false) then dup := private.permit_cut_why(new.dept, new.data->'book'->>'no', new.data); if dup is not null then raise exception 'لا يصدر تصريح لدرس استثنته الجهة. %', dup using errcode = '22023'; end if; end if;
+  if tg_op = 'INSERT' and not coalesce(new.revoked, false) then dup := private.permit_cut_why(new.dept, coalesce(nullif(btrim(new.data->'book'->>'no'), ''), (select x.data->>'doc' from public.acts x where x.id = new.act_id)), new.data); if dup is not null then raise exception 'لا يصدر تصريح لدرس استثنته الجهة. %', dup using errcode = '22023'; end if; end if;
 $x$),
     (26, $x$private.permit_auto_reply(text,text,uuid)$x$, $x$and public.permit_read(w2.body, rj, null)->'rows'->(r.n::text)->>'d' in ('no', 'time', 'retime') limit 1;$x$, $x$and exists (select 1 from (select public.permit_read(w2.body, rj, null) v) z where z.v->'rows'->(r.n::text)->>'d' in ('no', 'time', 'retime') or (z.v->>'partial')::boolean and z.v->'rows'->(r.n::text)->>'d' = 'unclear') limit 1;$x$)
   ) x(i, f, a, b) order by i loop

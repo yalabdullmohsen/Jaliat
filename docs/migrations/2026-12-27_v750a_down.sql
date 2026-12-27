@@ -5,7 +5,7 @@ do $do$ declare r record; d text; begin
     (1, $x$public.permit_excluded_guard()$x$, $x$declare a public.permit_auto; dup text;
 begin
   -- المستثنى في رد الجهة لا يصدر له تصريح من أي زر، ولو لم يكن له نشاط أو كُتب رقم الرد بدل كتابنا (طلب يوسف 27/12/2026)
-  if tg_op = 'INSERT' and not coalesce(new.revoked, false) then dup := private.permit_cut_why(new.dept, new.data->'book'->>'no', new.data); if dup is not null then raise exception 'لا يصدر تصريح لدرس استثنته الجهة. %', dup using errcode = '22023'; end if; end if;
+  if tg_op = 'INSERT' and not coalesce(new.revoked, false) then dup := private.permit_cut_why(new.dept, coalesce(nullif(btrim(new.data->'book'->>'no'), ''), (select x.data->>'doc' from public.acts x where x.id = new.act_id)), new.data); if dup is not null then raise exception 'لا يصدر تصريح لدرس استثنته الجهة. %', dup using errcode = '22023'; end if; end if;
 $x$, $x$declare a public.permit_auto; dup text;
 begin
 $x$),
@@ -15,8 +15,10 @@ $x$),
        ولا يُحسم إن ذُكر مسجدان، أو يوم أو صلاة ليسا في الصف */
     if c.k in ('no', 'ex') and not exists (select 1 from jsonb_each_text(coalesce(tg->'hits', '{}')) z where z.value = '2') and (select count(*) from regexp_matches(c.t, '(^|[^ء-ي])(ال|لل|ب|و)?مسجد', 'g')) = 1 then
       nmw := regexp_split_to_array(btrim(coalesce((regexp_match(private.wq_sp(c.t), ' (?:ال|لل|ب)?مسجد ((?:(?!للشيخ|الشيخ|بعد |يوم |في |فانه|بمنطقه|الذي|نظرا|بسبب|لوجود|وذلك|لتعارض|حيث)[ء-ي]+ ){1,5})'))[1], '')), ' '); n := nmw[cardinality(nmw)];
-      if length(n) > 3 and n !~ '^(محمد|احمد|محمود|خالد|عبدالله|عبدالرحمن|عبدالعزيز|الرحمن|العزيز|ابراهيم|سالم|سليمان|يوسف|جاسم|ناصر|الكبير|الجديد|الله)$' then
-        select array_agg(e->>'n') into nmw from jsonb_array_elements(p_rows) e where strpos(coalesce(e->>'cell', ''), n) > 0;
+      if length(n) > 3 and not exists (select 1 from unnest(nmw[2:]) z where z ~ '^و[ء-ي]{3}') and n !~ '^(محمد|احمد|محمود|خالد|عبدالله|عبدالرحمن|عبدالعزيز|الرحمن|العزيز|ابراهيم|سالم|سليمان|يوسف|جاسم|ناصر|الكبير|الجديد|الله)$' then
+        -- صف واحد فيه اللقب ومنطقته معروفة، ولا كلمة من الاسم في خانة مسجد لصف آخر
+        select array_agg(e->>'n') into nmw from jsonb_array_elements(p_rows) e where exists (select 1 from unnest(nmw) z where length(z) > 2 and strpos(coalesce(e->>'cell', e->>'seg', ''), z) > 0);
+        if cardinality(nmw) = 1 and not exists (select 1 from jsonb_array_elements(p_rows) e where e->>'n' = nmw[1] and strpos(e->>'cell', n) > 0 and e->>'cell' !~ '؟') then nmw := null; end if;
         if cardinality(nmw) = 1 and not exists (select 1 from jsonb_array_elements(p_rows) e where e->>'n' = nmw[1] and (not private.pa_days(e->>'seg') @> private.pa_days(private.pa_cmp(replace(c.t, 'صلاه الجمعه', ''))) or exists (select 1 from regexp_matches(c.t, 'صلاه (الفجر|الظهر|العصر|المغرب|العشاء|الجمعه)', 'g') g where strpos(e->>'seg', 'صلاه' || g[1]) = 0))) then
           tg := jsonb_build_object('hits', jsonb_build_object(nmw[1], 2)); end if; end if; end if;
 $x$, $x$    if dk <> 'retime' or c.k <> 'ok' then tg := private.wq_target(c.t, p_rows); end if;
