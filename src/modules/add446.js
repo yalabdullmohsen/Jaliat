@@ -33,7 +33,7 @@ function build446(v, draw){ const D = document, all = D.querySelectorAll, one = 
   try { return draw(); } finally { delete D.querySelectorAll; delete D.querySelector; delete D.getElementById; } }
 /* v715: موضع الصفحة وعرضها يُعرفان من المتصفح حين يتغيران، بلا قياس قسري يعيد ترتيب الصفحة كلها قبل كل رسم */
 const B446 = { x:0, w:0 }, seen446 = new ResizeObserver(L => { const r = L[0].target; B446.w = r.offsetWidth; B446.x = r.getBoundingClientRect().left; });
-function patch446(v, draw){ if (!B446.w) { seen446.observe(v); B446.x = v.getBoundingClientRect().left; B446.w = v.offsetWidth; } R446.busy = true; v.id = "view-live"; const t = document.createElement("section"); t.className = v.className; t.id = "view"; t.setAttribute("aria-hidden", "true"); t.style.cssText = `position:fixed;top:0;left:${B446.x}px;width:${B446.w}px;height:0;overflow:hidden;visibility:hidden;pointer-events:none`; v.after(t); let out;
+function patch446(v, draw){ if (!B446.w) { seen446.observe(v); B446.x = v.getBoundingClientRect().left; B446.w = v.offsetWidth; } R446.busy = true; v.id = "view-live"; const t = document.createElement(v.tagName); t.className = v.className; t.id = "view"; t.setAttribute("aria-hidden", "true"); t.style.cssText = `position:fixed;top:0;left:${B446.x}px;width:${B446.w}px;height:0;overflow:hidden;visibility:hidden;pointer-events:none`; v.after(t); let out;
   try { out = build446(v, draw); } finally { t.remove(); v.id = "view"; R446.busy = false; }
   if (S.view === R446.view) { base446(t); if (diff446(v, t)) return out; }
   v.replaceChildren(...t.childNodes); R446.view = S.view; base446(v); return out; }
@@ -46,7 +46,7 @@ function render(){ const a = document.activeElement, v = $("#view");
   if (quiet446(v)) return patch446(v, () => renderNow());
   R446.view = S.view; R446.comm = S.comm; if (v) v.__b = null;
   if (R446.busy || !a || !/^(INPUT|TEXTAREA)$/.test(a.tagName) || /^(checkbox|radio|file|button|submit)$/.test(a.type || "") || !v?.contains(a) || !a.id) { const out = renderNow(); if (!R446.busy && v && S.got.size >= 7) { R446.view = S.view; base446(v); } return out; }
-  R446.busy = true; const val = a.value, ss = a.selectionStart, se = a.selectionEnd; v.id = "view-live"; const t = document.createElement("section"); t.className = v.className; t.id = "view"; t.hidden = true; v.after(t); let out;
+  R446.busy = true; const val = a.value, ss = a.selectionStart, se = a.selectionEnd; v.id = "view-live"; const t = document.createElement(v.tagName); t.className = v.className; t.id = "view"; t.hidden = true; v.after(t); let out;
   try { out = build446(v, () => renderNow()); } finally { t.remove(); v.id = "view"; R446.busy = false; }
   if (!morph446(v, t, a, true)) { v.replaceChildren(...t.childNodes); const b = document.getElementById(a.id); if (b) { b.value = val; b.focus(); } return out; }
   if (a.value !== val) a.value = val; if (document.activeElement !== a) a.focus({ preventScroll:true }); try { a.setSelectionRange(ss, se); } catch (e) { /* خانة بلا مؤشر (مثل البريد): لا أثر */ }
