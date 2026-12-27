@@ -170,6 +170,6 @@ const bkRow = (t, btn) => `<div class="panel" style="margin-bottom:12px"><div cl
 function vBackups(){ if (!S.bk) bkLoad();
   const more = (S.admin ? bkRow("صحة النظام: المهام المجدولة والنسخ والأخطاء والتنبيهات.", `<button type="button" class="btn btn-ghost" data-health>فتح صحة النظام</button>`) + bkRow("مفتاح شخصي لسكربت سهل (عداد علمني الإسلام والإحالة للجنة).", `<button type="button" class="btn btn-ghost" data-edgetok>إصدار مفتاح</button>`) : "")
     + bkRow("احفظ على جهازك نسخة إكسل من كل البيانات المتاحة لحسابك (وفق صلاحياتك).", `<button class="btn btn-primary" type="button" data-myx>${icon("i-down")} حفظ نسخة من بياناتي</button>`);
-  return !S.bk ? more + `<div class="empty">جارٍ التحميل…</div>` : bk342Card() + bkList() + `<details class="bk342-more"${S.bk342More ? " open" : ""}><summary>أدوات إضافية: OneDrive، نسخة بياناتي، صحة النظام</summary>${more}${part(odCard)}</details>`; }
+  return part(auPanel) + (!S.bk ? more + `<div class="empty">جارٍ التحميل…</div>` : bk342Card() + bkList() + `<details class="bk342-more"${S.bk342More ? " open" : ""}><summary>أدوات إضافية: OneDrive، نسخة بياناتي، صحة النظام</summary>${more}${part(odCard)}</details>`); }
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-bkjs]"); if (b) { ev.preventDefault(); bk342Json(+b.dataset.bkjs); } });
 document.addEventListener("toggle", ev => { if (ev.target?.classList?.contains("bk342-more")) S.bk342More = ev.target.open; }, true);
