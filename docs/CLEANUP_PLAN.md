@@ -32,7 +32,7 @@
 - حُذفت دوال لا تفعل شيئًا مع نداءاتها: ftCard وbridgeCard وdailyDigest وdevNotify وloadAtt، ونافذة كلمة المرور القديمة (passForm الأساسية وsavePass)، وfixActs وfixComms وfixCoords.
 
 ## v705 (24/12/2026)
-- دُمجت الأغلفة الـ32 الباقية، وغلافا `vSerm` و`draw` داخل `portal.html`. يبقى في البوابة تركيب `draw` في `portal-geo.js` و`portal-nav.js` لأنهما ملفان يُحمَّلان بعد الصفحة.
+- دُمجت الأغلفة الـ32 الباقية، وغلافا `vSerm` و`draw` داخل `portal.html`. يبقى في البوابة تركيب `draw` في `portal-nav.js` لأنه ملف يُحمَّل بعد الصفحة.
 - حُذف add314 (محرك الرد القديم) واختباره: كل حالاته في `reply-engine.test.js` على المحرك الساري.
 - درس: تسليم الأساس (`wsActions0`) لغلاف يتجاوز `hookPipe`، فتسقط الإضافات المسجلة بصمت (خلل الرئيسية من v696). اختباره في `home-workspace.test.js`.
 

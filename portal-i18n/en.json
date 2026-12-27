@@ -1063,11 +1063,5 @@
 "+ إضافة محاضر آخر": "+ Add another lecturer",
 "المحاضر {0}": "Lecturer {0}",
 "إن كان أحد المحاضرين غير معتمد فاختر «غير معتمد» وأرفق سيرته الذاتية.": "If any lecturer is not approved, choose “Not approved” and attach their CV.",
-"أسماء المحاضرين طويلة، اختصرها.": "The lecturers’ names are too long; please shorten them.",
-"الموقع غير مسموح. فعّله للمتصفح من إعدادات الجوال.": "Location is not allowed. Enable it for the browser in your phone settings.",
-"تحديد الموقع": "Get location",
-"جارٍ تحديد موقعك… يعمل في وضع الطيران أيضًا، وقد يتأخر داخل المسجد.": "Finding your location… It also works in airplane mode and may take longer inside the mosque.",
-"حُدد موقعك التقريبي، بدقة {0} مترًا": "Approximate location found, accurate to {0} m",
-"متصفحك لا يدعم تحديد الموقع.": "Your browser does not support location.",
-"يصل موقعك التقريبي للقسم مع التسجيل.": "Your approximate location is sent to the section with the recording."
+"أسماء المحاضرين طويلة، اختصرها.": "The lecturers’ names are too long; please shorten them."
 }
