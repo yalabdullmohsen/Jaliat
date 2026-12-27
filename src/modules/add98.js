@@ -34,9 +34,11 @@ hookOn("go:to", v => VG_HIDDEN[v] || v, "add98:hidden");
 hookOn("render:pre", () => { if (VG_HIDDEN[S.view]) S.view = VG_HIDDEN[S.view]; }, "add98:hidden");
 hookOn("render:post", () => { const g = vgOf(S.view), A = g ? vgAllowed(g) : [], view = $("#view"); if (A.length < 2 || !view || view.querySelector(":scope > .vg-bar")) return;
   view.insertAdjacentHTML("afterbegin", `<div class="vg-bar" role="tablist" aria-label="${esc(g.title)}">${A.map(([k, l]) => `<button type="button" role="tab" aria-selected="${k === S.view}" class="${k === S.view ? "on" : ""}" data-vgtab="${k}">${esc(l)}</button>`).join("")}</div>`);
-  const t = $("#title"); if (t && !t.querySelector(".sub")) t.textContent = g.title; }, "add98:bar");
+  const t = $("#title"); if (t && !t.querySelector(".sub")) t.textContent = g.title; if (VGK.on && document.activeElement === document.body) vgFocus(); }, "add98:bar");
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-vgtab]"); if (!t) return; go(t.dataset.vgtab); if (!ev.detail) vgFocus(); });
 /* لوحة المفاتيح: السهمان ينقلان بين التبويبات، والتركيز يبقى على التبويب بعد فتح صفحته */
+const VGK = { on:false };   /* on: لوحة المفاتيح على التبويب، فيعود إليه التركيز إن أعادت بيانات متأخرة رسم الصفحة */
+document.addEventListener("focusin", ev => { VGK.on = !!ev.target.closest?.("[data-vgtab]"); }); document.addEventListener("pointerdown", () => { VGK.on = false; }, true);
 const vgFocus = () => document.querySelector("#view > .vg-bar [data-vgtab][aria-selected=true]")?.focus({ preventScroll:true });
 document.addEventListener("keydown", ev => { const t = ev.target.closest?.("[data-vgtab]"), d = { ArrowLeft:1, ArrowRight:-1 }[ev.key]; if (!t || !d) return; ev.preventDefault();
   const L = [...t.parentElement.querySelectorAll("[data-vgtab]")]; go(L[(L.indexOf(t) + d + L.length) % L.length].dataset.vgtab); vgFocus(); });
