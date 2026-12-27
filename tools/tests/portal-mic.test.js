@@ -1,0 +1,6 @@
+// v748: رفض الميكروفون يعرض سببه وخطوات حله، ولا يحجز وقت الخطبة قبله، والصفحة القديمة تتحدث وحدها دون أن تقطع تسجيلًا
+const { test } = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), R = path.join(__dirname, "..", "..");
+const html = fs.readFileSync(path.join(R, "portal.html"), "utf8"), air = fs.readFileSync(path.join(R, "portal-air.js"), "utf8"), i = html.indexOf("async function recStart("), rec = html.slice(i, html.indexOf("\nfunction", i));
+test("الميكروفون قبل حجز الوقت", () => { for (const k of ["portal_lesson_start", "portal_sermon_start"]) { const j = rec.indexOf(k); assert.ok(j > 0 && rec.lastIndexOf("micGet()", j) > 0, k); } assert.doesNotMatch(html, /getUserMedia/); });
+test("لكل سبب رسالته", () => { const why = new Function(air.match(/const micWhy = .*/)[0] + "return micWhy")(); assert.equal(why({ name:"NotAllowedError" }), "deny"); assert.equal(why({ name:"NotReadableError" }), "busy"); assert.equal(why({ name:"NotFoundError" }), "none"); });
+test("لا تحديث أثناء التسجيل أو الكتابة", () => { const b = air.match(/const upBusy = .*/)[0]; for (const k of ["REC", "RECBUSY", "QBUSY", "UPTY"]) assert.ok(b.includes(k), k); assert.ok(air.indexOf("upBusy()) return") > 0); });

@@ -28,6 +28,10 @@ const ME = { ok:true, comm:"الهندية", dept:"com_m", me:{ id:"a1", name:"�
   await p.evaluate(async () => { await QD.del("old2"); await qLoad(); }); await show();
   /* 2) تسجيل دون اتصال لثوانٍ ثم عودة الإنترنت */
   const fill = async () => { for (const [id, v] of [["sm", "مسجد الاختبار"], ["sk", "خطيب تجريبي"]]) if (await p.locator("#" + id).count() && await p.locator("#" + id).isEditable()) await p.fill("#" + id, v); };
+  /* 2أ) الميكروفون ممنوع: السبب والخطوات في مكانها، ولا يُحجز وقت، ثم السماح يزيلها */
+  await fill(); await p.evaluate(() => { const md = navigator.mediaDevices; window.__gum = md.getUserMedia.bind(md); md.getUserMedia = async () => { throw new DOMException("x", "NotAllowedError"); }; recToggle(); }); await p.waitForTimeout(700);
+  if (await p.locator("#mic-h li").count() < 2 || !await p.locator("[data-mictry]").isVisible() || await p.evaluate(() => !!REC || RECBUSY)) fail.push("رفض الميكروفون بلا خطوات حل"); if (SHOTS) await p.screenshot({ path:path.join(SHOTS, "mic.png") });
+  await p.evaluate(() => { navigator.mediaDevices.getUserMedia = window.__gum; }); await p.click("[data-mictry]"); await p.waitForTimeout(700); if (await p.locator("#mic-h li").count()) fail.push("بقيت خطوات الميكروفون بعد السماح"); await show();
   await fill(); await ctx.setOffline(true); await p.evaluate(() => recToggle()); await p.waitForTimeout(6500);
   if (!await p.locator("#rec-ov").isVisible().catch(() => false)) fail.push("شاشة التسجيل لم تُفتح: " + says.join(" | "));
   if (await p.locator("#ov-w").isVisible()) fail.push("تنبيه الميكروفون ظهر والصوت سليم"); await p.evaluate(() => recWarn(true)); if (SHOTS) await p.screenshot({ path:path.join(SHOTS, "warn.png") }); await p.evaluate(() => recWarn(false));

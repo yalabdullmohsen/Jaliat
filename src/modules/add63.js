@@ -183,6 +183,7 @@ function permitNeedsNow(){ const since = permitSince(), has = new Set(S.permits.
 /* أرقام منسقي الجالية: نسخ الرقم أو فتح المحادثة مباشرة في تطبيق واتساب */
 /* منسقو جالية النشاط: تطابق تام، وإلا فبالجالية الأساسية («الهندية – المليبارية» ← كل منسقي المليبارية ونوابهم) */
 function coFor(comm, acts){ const live = c => c.status !== "سابق" && c.phone, all = (S.coords || []).filter(live), cm = String(comm || "").trim();
+  if (!cm) return [];   /* بلا جالية لا منسق: لا يُختار منسق محفوظ بلا جالية */
   const nz = x => String(x || "").replace(/[\u064B-\u0652\u0640]/g, "").replace(/[إأآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/\s+/g, " ").trim().replace(/(^|\s)ال/g, "$1");
   let L = all.filter(c => c.comm === cm); if (L.length) return L;
   const gm = new Set((S.comms || []).filter(g => g.group && nz(g.group) === nz(cm)).map(g => g.name)); if (gm.size) { L = all.filter(c => gm.has(c.comm));

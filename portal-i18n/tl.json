@@ -628,7 +628,6 @@
 "مؤجل": "Ipinagpaliban",
 "مواقع تقريبية حسب المنطقة: {0} مسجد": "Tinatayang lokasyon ayon sa lugar: {0} masjid",
 "هذا الأسبوع": "Ngayong linggo",
-"لم يُسمح باستخدام الميكروفون. فعّله من إعدادات المتصفح.": "Hindi pinayagan ang paggamit ng mikropono. I-on ito sa settings ng browser.",
 "رُفض التسجيل": "Tinanggihan ang recording",
 "انتهت الجلسة": "Nag-expire na ang session",
 "المسموح صور أو ملفات PDF أو تسجيلات صوتية أو مقاطع فيديو": "Mga larawan, PDF file, audio recording o video lamang ang pinapayagan",
@@ -1054,5 +1053,16 @@
 "+ إضافة محاضر آخر": "+ Magdagdag ng isa pang tagapagturo",
 "المحاضر {0}": "Tagapagturo {0}",
 "إن كان أحد المحاضرين غير معتمد فاختر «غير معتمد» وأرفق سيرته الذاتية.": "Kung may tagapagturong hindi aprubado, piliin ang “Hindi aprubado” at ilakip ang kanyang CV.",
-"أسماء المحاضرين طويلة، اختصرها.": "Masyadong mahaba ang mga pangalan ng tagapagturo, paikliin."
+"أسماء المحاضرين طويلة، اختصرها.": "Masyadong mahaba ang mga pangalan ng tagapagturo, paikliin.",
+"افتح إعدادات الجوال، ثم التطبيقات، ثم Safari، ثم الميكروفون، واختر «السماح»": "Buksan ang Settings ng telepono, saka Apps, saka Safari, saka Microphone, at piliin ang “Allow”",
+"اضغط العلامة التي بجانب عنوان الموقع أعلى الشاشة، ثم «الأذونات»، ثم «الميكروفون»، واختر «السماح»": "Pindutin ang icon sa tabi ng address ng site sa itaas, saka “Permissions”, saka “Microphone”, at piliin ang “Allow”",
+"إن لم يظهر لك ذلك: افتح إعدادات الجوال، ثم التطبيقات، ثم Chrome، ثم الأذونات، ثم الميكروفون، واختر «السماح»": "Kung hindi ito makita: buksan ang Settings ng telepono, saka Apps, saka Chrome, saka Permissions, saka Microphone, at piliin ang “Allow”",
+"الجوال يمنع الميكروفون عن هذا الموقع": "Hinaharang ng telepono ang mikropono para sa site na ito",
+"ارجع إلى هنا واضغط «حاول مرة ثانية»": "Bumalik dito at pindutin ang “Subukan muli”",
+"الميكروفون مشغول": "Ginagamit ang mikropono",
+"أنهِ المكالمة أو أغلق التطبيق الذي يستخدم الميكروفون، ثم حاول مرة ثانية": "Tapusin ang tawag o isara ang app na gumagamit ng mikropono, saka subukan muli",
+"هذا المتصفح لا يصل إلى الميكروفون": "Hindi maabot ng browser na ito ang mikropono",
+"افتح البوابة من Chrome أو Safari، لا من داخل واتساب": "Buksan ang portal sa Chrome o Safari, hindi sa loob ng WhatsApp",
+"حاول مرة ثانية": "Subukan muli",
+"الميكروفون جاهز، اضغط الزر الأحمر عند بداية الخطبة": "Handa na ang mikropono. Pindutin ang pulang button sa simula ng khutbah"
 }
