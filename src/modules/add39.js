@@ -1,7 +1,7 @@
 /* ================= v39: letter follow-up (sent → in follow-up → done) + hall-booking letters on the halls page ================= */
-async function wqtSet(id, state){ const shut = drawerNow(); const note = $("#wqt-n")?.value.trim() || null;
+async function wqtSet(id, state){ const note = $("#wqt-n")?.value.trim() || null;
   const { data, error } = await sb.from("wq_track").upsert({ wq_id:id, state, note, by_user:S.me.id, at:new Date().toISOString() }).select().single(); if (error) return writeFail(error);
-  S.wqt.set(id, data); toast(state === "done" ? "سُجّل الكتاب منجزًا ✓" : "أُعيد الكتاب لقيد المتابعة"); shut(); render(); }
+  S.wqt.set(id, data); toast(state === "done" ? "سُجّل الكتاب منجزًا ✓" : "أُعيد الكتاب لقيد المتابعة"); if (S.form?.kind === "wq" && S.form.id === id) closeDrawer();   /* الكتاب قد يُعاد رسمه أثناء الحفظ */ render(); }
 
 /* halls page: letters we sent to book halls, with their state */
 const WQ_HALL = /حجز|قاعة|قاعه|مسرح|خيمة|خيمه/;

@@ -28,7 +28,7 @@ test("كل حفظ ينتظر الخادم يغلق نافذته وحدها (draw
   const S = { form:null }, d = { hidden:false }, i = B.indexOf("const drawerNow = "), mkD = new Function("$", "closeDrawer", "let DRWN = 0; const open = () => { DRWN++; };" + B.slice(i, B.indexOf("\n", i)) + "; return { open, drawerNow };"), x = mkD(() => d, () => { d.hidden = true; });
   x.open(); const a = x.drawerNow(); x.open(); assert.equal(a(), false, "نافذة أخرى مفتوحة"); assert.equal(d.hidden, false); assert.equal(x.drawerNow()(), true); assert.equal(d.hidden, true);
   /* دوال تفتح نوافذها بنفسها أثناء العمل، أو تحرس الإغلاق بمطابقة النموذج */
-  const OK = /async function (prSend0|pBulk|ocrRun)\b|S\.form\s*===\s*(F|form)\)|S\.form\?\.id === r\.id\)|S\.form\.id===r\.id\)/, bad = [];
+  const OK = /async function (prSend0|pBulk|piBulkRun0|ocrRun)\b|S\.form\s*===\s*(F|form)\)|S\.form\?\.id === r\.id\)|S\.form\.id===r\.id\)|S\.form\.id === id\)/, bad = [];
   for (const f of [...fs.readdirSync(path.join(R, "src/modules")).filter(f => f.endsWith(".js") && f !== "add85.js").map(f => "src/modules/" + f), "src/base/index.html"]) { const s = rd(f);
     const c = s.replace(/`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\/\*[\s\S]*?\*\//g, x => " ".repeat(x.length));
     for (const m of c.matchAll(/closeDrawer\(\)/g)) { let d = 0, k = m.index, head = "";
