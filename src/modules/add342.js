@@ -136,7 +136,7 @@ function bk342Book(D, at){
   wb.SheetNames.unshift("الفهرس"); wb.Sheets["الفهرس"] = ws;
   return { wb, total, sheets:idx.length };
 }
-const bk342Name = (at, ext) => `إنجاز - نسخة احتياطية - ${String(at || TODAY).slice(0, 10)}.${ext}`;
+const bk342Name = (at, ext) => `إنجاز - نسخة احتياطية - ${kwIso(at || TODAY)}.${ext}`;
 async function bk342Styled(){ if (!window.XLSX?.__styled) { await loadScript(BK342_STYLE); window.XLSX.__styled = true; } }
 /* تنزيل نسخة إكسل مرتّبة (يستدعيه bkXlsx في add11؛ وbk342Book يبني الملف نفسه لـ OneDrive) */
 async function bk342Xlsx(id){

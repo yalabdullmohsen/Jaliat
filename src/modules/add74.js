@@ -4,7 +4,7 @@ const gActive = () => S.E.filter(e => !["ملغى", "مكتمل"].includes(e.sta
 const isGroupName = c => (S.comms || []).some(x => x.group && nzG(x.group) === nzG(c)) && !(S.comms || []).find(x => x.name === c && x.group);
 function auditRun(){ const R = [], since = addDays(TODAY, -45), act = gActive();
   /* 1) تذكير أُرسل لمنسق ليس صاحب الموافقة */
-  for (const r of S.renewLog || []) { if ((r.kind || "renew") !== "renew" || String(r.sent_at || "").slice(0, 10) < since) continue;
+  for (const r of S.renewLog || []) { if ((r.kind || "renew") !== "renew" || kwIso(r.sent_at) < since) continue;
     const acts = S.E.filter(e => e.doc === r.doc_no); if (!acts.length) continue; const comms = [...new Set(acts.map(e => e.comm).filter(Boolean))];
     const ok = comms.some(c => coFor(c, acts).some(k => k.phone === r.phone)); if (!ok) R.push({ sev:"bad", area:"تذكيرات", t:`تذكير الموافقة ${r.doc_no} أُرسل إلى ${r.coord || r.phone}`, d:`ليس من منسقي «${comms.join("، ")}»، تأكد وصحّح مع المنسق`, go:"renew" });
     else if (comms.some(c => isGroupName(c)) && new Set(coFor(comms[0], acts).map(k => k.comm)).size > 1) R.push({ sev:"warn", area:"تذكيرات", t:`الموافقة ${r.doc_no}: المنسق غير محسوم`, d:`الأنشطة باسم مجموعة تضم أكثر من جالية`, go:"renew" }); }

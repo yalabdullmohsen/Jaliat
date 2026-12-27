@@ -97,7 +97,7 @@ function slaClass(o, today){ o = o || {};
   if (!o.open) return "done";
   if (o.snoozed) return "snoozed";
   if (o.review) return "review";
-  if (o.since && o.at && String(o.at).slice(0, 10) < o.since) return "hist";
+  if (o.since && o.at && kwIso(o.at) < o.since) return "hist";
   if (o.due && String(o.due).slice(0, 10) < (today || SLA_TODAY)) return "late";
   return "follow"; }
 /* رموز مركز المعاملات القائمة ← التصنيف الموحد (open = تحتاج متابعة) */

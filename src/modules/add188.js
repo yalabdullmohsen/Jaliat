@@ -85,7 +85,7 @@ const PIN = {
       const r = R.get(String(x.id));
       return r ? !PIN.requestDone(r) && !PIN.replied(r) && r.status !== "بانتظار الموافقة" : x.sum?.status !== "بانتظار الموافقة";
     });
-    const done = scoped.filter(r => (PIN.requestDone(r) || PIN.sentForApproval(r)) && String(r.updated_at || r.created_at || "").slice(0,10) >= since);
+    const done = scoped.filter(r => (PIN.requestDone(r) || PIN.sentForApproval(r)) && kwIso(r.updated_at || r.created_at) >= since);
     return { open, rep:scoped.filter(PIN.replied), done, followDone:(follow || []).filter(x => x.stage === "sent"), R };
   },
   counts(L) { const c = {}; for (const x of L || []) c[x.k] = (c[x.k] || 0) + 1; return c; },

@@ -344,7 +344,7 @@ function reportHTML(ym){
   const nw = S.E.filter(e => e.start >= from && e.start <= to);
   const docs = S.docs.filter(d => (d.date || d.start || "") >= from && (d.date || d.start || "") <= to);
   const att = S.att.filter(x => x.day >= from && x.day <= to);
-  const reqs = S.reqs.filter(r => (r.created_at || "").slice(0, 10) >= from && (r.created_at || "").slice(0, 10) <= to);
+  const reqs = S.reqs.filter(r => kwIso(r.created_at) >= from && kwIso(r.created_at) <= to);
   const serm = typeof SR !== "undefined" ? [...SR.rows.values()].filter(r => r.fri >= from && r.fri <= to && !srPendingReward(r)) : [];   /* كما في كشف المكافآت: المعلّق والمقترح لا يُحتسبان */
   const byC = {}; for (const e of act) { const o = byC[e.comm || "—"] = byC[e.comm || "—"] || { a:0, n:0, c:0, v:0 }; o.a++; } for (const e of nw) (byC[e.comm || "—"] = byC[e.comm || "—"] || { a:0, n:0, c:0, v:0 }).n++;
   for (const x of att) { const e = S.byId.get(x.act_id); const o = byC[e?.comm || "—"] = byC[e?.comm || "—"] || { a:0, n:0, c:0, v:0 }; o.c += x.cnt; o.v += x.converts; }

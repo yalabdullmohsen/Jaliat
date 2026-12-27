@@ -102,12 +102,12 @@ function pcActivityCtx(ent, V){
   const nf = need[0] ? permsOf(need[0]).filter(p => p.until >= today).sort((a, b) => String(b.until).localeCompare(String(a.until)))[0] : null;
   const permitDue = nf ? nf.until : reg && reg.date ? slaAdd("permit.issue", reg.date) : "";
   return { today, doc, docReg: !!reg, docDate: (reg && reg.date) || "", permitDue, start, end,
-    req: req ? { id: req.id, status: req.status || "جديد", created: String(req.created_at || "").slice(0, 10) } : null,
+    req: req ? { id: req.id, status: req.status || "جديد", created: kwIso(req.created_at) } : null,
     act: act ? { id: act.id, status: act.status || "", st: act.st || "" } : null, first: focus ? { id: focus.id } : null,
     wq: wq ? { id: wq.id } : null, need: need[0] ? { id: need[0].id } : null,
     permit: { cover: live.length > 0 && !need.length, id: P[0] ? P[0].id : "", n: P.length },
     exec: { n: ex.reduce((s, x) => s + (x.n || 0), 0), last: ex.map(x => x.last).sort().pop() || "" } }; }
-const pcScCtx = (c, V) => ({ today: V.today, sc: c ? { id: c.id, status: c.status || "pending", requested: String(c.requested_at || "").slice(0, 10) } : null });
+const pcScCtx = (c, V) => ({ today: V.today, sc: c ? { id: c.id, status: c.status || "pending", requested: kwIso(c.requested_at) } : null });
 const pcBkCtx = (b, V) => ({ today: V.today, bk: b ? { id: b.id, status: b.status || "", day: b.day || "" } : null, reviewed: !!(b && (V.reviewed || []).includes(b.id)) });
 function pcRwCtx(m, V){ const ym = String(m.ym || m || "").slice(0, 7), y = +ym.slice(0, 4), mo = +ym.slice(5, 7);
   const ymEnd = y && mo ? new Date(Date.UTC(y, mo, 0)).toISOString().slice(0, 10) : "";

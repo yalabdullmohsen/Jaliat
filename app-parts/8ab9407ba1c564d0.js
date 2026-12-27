@@ -91,7 +91,7 @@
 "lNgPZdC":t=>{t.target.id==="dp-f"&&(t.preventDefault(),dpSave(t.target)),t.target.id==="dp-fr"&&(t.preventDefault(),dpFreqSave(t.target))},
 "GB9lK9i":t=>{t.target.id==="dp-q"&&(DP.q=t.target.value,clearTimeout(DP.qt),DP.qt=setTimeout(()=>{render();const e=$("#dp-q");e&&(e.focus(),e.setSelectionRange(e.value.length,e.value.length))},250))},
 "uBJnogr":async t=>{if(t.target.id==="dp-st")return DP.st=t.target.value,render();const e=t.target.dataset?.dpuser;if(!e)return;const{error:n}=await sb.rpc("set_user_dept",{p_uid:e,p_dept:t.target.value});if(n)return toast(arFail("تعذّر التغيير",n));const s=S.profiles.find(a=>a.id===e);s&&(s.dept=t.target.value),toast("نُقل الموظف إلى "+dpName(t.target.value))},
-"q0Bm3LV":t=>t.data?.done_at||(t.status==="منجز"?(t.updated_at||"").slice(0,10):""),
+"B0TWOEv":t=>t.data?.done_at||(t.status==="منجز"?kwIso(t.updated_at):""),
 "Gv1ao9U":(t,e)=>Math.max(0,Math.round((new Date(e)-new Date(t))/864e5)),
 "gXb2sV3":async function(t,e,n){if(t!=="notes"||!dpOnly())return _tput82.call(T,t,e,n);if(e)await _tput82.call(T,t,e,n);else{const{error:s}=await sb.from("notes").insert({data:n,dept:dpMe()});if(s)throw s}await dpLoadNotes()},
 "1DgxfhP":async function(t,e){await _tdel82.call(T,t,e),t==="notes"&&dpOnly()&&await dpLoadNotes()},

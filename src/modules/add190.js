@@ -28,7 +28,7 @@ function askSnapshot(){ const parts = [];
   safe("khatibs", () => askSection("خطباء الجمعة", S.khatibs, ["name","mosque","comm","area","gov","lang","status","approval"]));
   safe("docs", () => askSection("الموافقات (الوثائق)", S.docs, ["no","comm","coord","start","end","date","lect","mosque","note"]));
   safe("permits", () => askSection("التصاريح", (S.permits || []).map(p => ({ code:p.code || p.no || p.id, comm:p.comm, sheikh:p.data?.sheikh || p.lect, mosque:p.data?.mosque || p.mosque,
-      days:p.data?.days || p.days, time:p.data?.time || p.time, issued_at:(p.issued_at || "").slice(0, 10), status:p.revoked ? "ملغى" : "ساري" })), null, 1500));
+      days:p.data?.days || p.days, time:p.data?.time || p.time, issued_at:kwIso(p.issued_at), status:p.revoked ? "ملغى" : "ساري" })), null, 1500));
   safe("reqs", () => askSection("الطلبات الواردة", S.reqs, ["id","kind","comm","coord","status","created_at","title","subject","note"]));
   safe("tasks", () => askSection("المهام", (S.tasks || []).map(t => ({ title:t.title, status:t.status, due:t.due, prio:t.prio,
       assignee:(S.profiles || []).find(p => p.id === t.assignee)?.name || "", by:(S.profiles || []).find(p => p.id === t.assigner)?.name || "" }))));

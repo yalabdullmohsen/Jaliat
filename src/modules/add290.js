@@ -291,7 +291,7 @@ const IA_TOOLS = {
   async head_wait(){ const T = (S.tasks || []).filter(t => t.waiting === "mgr" && (typeof TK_OPEN === "undefined" || TK_OPEN.includes(t.status)));
     const Q = (S.reqs || []).filter(r => /بانتظار/.test(r.status || ""));
     let tx = null; try { const { data, error } = typeof rpcList === "function" ? await rpcList("tx_list", { p_filter:{ open:true } }, "ref") : { data:null, error:true }; if (!error && Array.isArray(data)) tx = data.filter(x => x.open && /رئيس|اعتماد|بانتظار/.test((x.next_step || "") + (x.status || ""))); } catch (e) { logErr("ia:tx_list", e); }
-    const rows = [...T.map(t => ({ _tok:"task:" + t.id, k:"مهمة", t:t.title || "—", at:t.due ? fmt(t.due) : "—" })), ...Q.map(r => ({ _tok:"req:" + r.id, k:"طلب منسق", t:r.data?.subj || r.title || "—", at:fmt(String(r.created_at || "").slice(0, 10)) })),
+    const rows = [...T.map(t => ({ _tok:"task:" + t.id, k:"مهمة", t:t.title || "—", at:t.due ? fmt(t.due) : "—" })), ...Q.map(r => ({ _tok:"req:" + r.id, k:"طلب منسق", t:r.data?.subj || r.title || "—", at:fmt(kwIso(r.created_at)) })),
       ...(tx || []).map(x => ({ _tok:"tx:" + x.ref, k:x.kind || "معاملة", t:x.subj || "—", at:x.due ? fmt(x.due) : "—" }))];
     return iaA("المعاملات التي تحتاج رئيس القسم", { lines:[`${arCount(rows.length, "معاملة")} بانتظار رئيس القسم.`], table:rows.length ? { cols:[["k","النوع"],["t","الموضوع"],["at","الموعد/التاريخ"]], rows } : null,
       empty:rows.length ? "" : "لا معاملات بانتظار رئيس القسم.", src:[iaSrc("المهام (waiting = mgr)", "tasks"), iaSrc("طلبات المنسقين", "inbox"), ...(tx ? [iaSrc("مركز المعاملات", "txc")] : [])] }); },
@@ -389,7 +389,7 @@ async function iaKbLoad(){ if (IA.kb && Date.now() - IA.kbAt < 10 * 6e4) return 
   if (!Array.isArray(files)) files = [];
   IA.kb = { secs:iaKbSections(files.filter(f => /^0[1-8]-/.test(f.name || ""))), ver:man?.ver || null, at:man?.at || man?.date || "", n:files.length }; IA.kbAt = Date.now(); return IA.kb; }
 async function iaKb(q){ const K = await iaKbLoad(), R = iaKbSearch(K.secs, q, 4);
-  const ver = K.ver ? `حزمة المعرفة الإصدار ${K.ver}${K.at ? "، مراجعة " + fmt(String(K.at).slice(0, 10)) : ""}` : "حزمة المعرفة (لم تُصدر نسخة بعد)";
+  const ver = K.ver ? `حزمة المعرفة الإصدار ${K.ver}${K.at ? "، مراجعة " + fmt(kwIso(K.at)) : ""}` : "حزمة المعرفة (لم تُصدر نسخة بعد)";
   if (!R.length) return null;
   return { route:"kb", title:"من قاعدة المعرفة", lines:[], kb:R.map(r => ({ file:r.file, title:r.title, snip:iaSnippet(r.text, q) })), src:[iaSrc(ver), iaSrc("مركز المعرفة", "kb")] }; }
 

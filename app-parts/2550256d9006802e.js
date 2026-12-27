@@ -82,7 +82,7 @@
 "tTBWRvu":f=>({k:"warn",t:f.title,s:`م-${f.no} · موعدها اليوم`,a:`data-task="${f.id}"`}),
 "Tb5hPrh":f=>({k:"gold",t:`جديدة: ${f.title}`,s:`م-${f.no} · من ${pname(f.assigner)}`,a:`data-task="${f.id}"`}),
 "1P7nqdl":f=>({t:f.title,s:`م-${f.no} · ${f.status}${f.due?" · الموعد "+fmt(f.due):""}`,a:`data-task="${f.id}"`}),
-"An6S7mP":f=>({t:f.title,s:`م-${f.no} · ${fmt(f.done_at.slice(0,10))}`,a:`data-task="${f.id}"`}),
+"rjatcu5":f=>({t:f.title,s:`م-${f.no} · ${fmt(kwIso(f.done_at))}`,a:`data-task="${f.id}"`}),
 "EQy5CpZ":function(){if(!$("#drawer").hidden)return closeDrawer();const t=S.backStack.pop();t&&(S._goingBack=!0,go(t))},
 "jHSRt2X":async t=>{if(t.target.closest("[data-pushlater]")){try{localStorage.setItem("push-later",Date.now()+7*864e5)}catch{}return render()}t.target.closest(".pc [data-pushon]")&&setTimeout(()=>S.view==="home"&&render(),1500)},
 "M12M4PV":function(t){const e=(()=>{try{return parseActs(t.body||"")}catch{return{acts:[]}}})(),n=typeof wqComm=="function"&&wqComm(t)||"",s=wqApDate(t)||TODAY,a=addMonths(s,6),o=(e.acts||[]).map(i=>{try{return tolAct(i,{comm:n})}catch{return null}}).filter(i=>i&&(i.mosque||i.mosRaw));return{no:t.no,comm:n,start:s,end:a,acts:o}},

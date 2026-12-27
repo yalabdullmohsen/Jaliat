@@ -23,7 +23,7 @@ function sent443Letter(key, r){ const out = w => w.dir === "out" && !wqParent(w)
   if (r?.data?.doc) return S.wq.find(w => w.no === pNo(r.data.doc)) || null;
   const old = key?.startsWith("doc:") ? key.slice(4) : r?.data?.renew_of || "";
   if (old) return S.wq.filter(w => out(w) && pRenOf(w) === old).sort((a, b) => wqDate(b).localeCompare(wqDate(a)))[0] || null;
-  const a = (r?.data?.acts || [])[0], nm = String(a?.lect || "").trim(), mo = String(a?.mosRaw || mosBy[a?.mosque]?.name || "").trim(), since = String(r?.created_at || "").slice(0, 10);
+  const a = (r?.data?.acts || [])[0], nm = String(a?.lect || "").trim(), mo = String(a?.mosRaw || mosBy[a?.mosque]?.name || "").trim(), since = kwIso(r?.created_at);
   if (!nm || !mo) return null;
   return S.wq.filter(w => out(w) && wqDate(w) >= since && (w.body || "").includes(nm) && (w.body || "").includes(mo)).sort((a, b) => wqDate(a).localeCompare(wqDate(b)))[0] || null; }
 /* خانة الكتاب وحالته، وزر التصريح مستقل ليجتمع مع أزرار الصف */

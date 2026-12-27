@@ -105,7 +105,7 @@ async function cpmSource(k, q, rec){ const W = cpmWords(q);
     if (k === "record") return { label:"السجل المفتوح", rows:rec.rows };
     if (k === "screen") return { label:"الشاشة", rows:[] };
     if (k === "timeline") { const ref = rec.ref; if (!ref) return null; const { data, error } = await sb.rpc("tx_timeline", { p_ref:ref }); if (error || !data) return null;
-      return { label:"الخط الزمني للمعاملة", rows:(data.events || []).slice(-10).map(ev => ({ label:ev.title, view:"txc", ref, text:`${String(ev.at || "").slice(0, 10)} · ${ev.title || ""}${ev.detail ? ": " + ev.detail : ""}${ev.src ? " (" + ev.src + ")" : ""}` })) }; }
+      return { label:"الخط الزمني للمعاملة", rows:(data.events || []).slice(-10).map(ev => ({ label:ev.title, view:"txc", ref, text:`${kwIso(ev.at)} · ${ev.title || ""}${ev.detail ? ": " + ev.detail : ""}${ev.src ? " (" + ev.src + ")" : ""}` })) }; }
     if (k === "tx") { let L = typeof TX === "object" && TX.loaded ? TX.all : null; if (!L) { const r = await rpcList("tx_list", { p_filter:{} }, "ref"); if (r.error) return null; L = r.data || []; }
       return { label:"المعاملات", rows:cpmTop(L, W, r => [r.no, r.kind, r.party, r.subj, r.status].join(" ")).map(r => ({ label:`معاملة ${r.no || r.ref}`, view:"txc", ref:r.ref, text:`${r.no || ""} · ${r.kind || ""} · ${r.party || ""} · ${r.subj || ""} · ${r.status || ""}${r.late > 0 ? ` · متأخرة ${arCount(r.late, "يوم", { acc:1 })}` : ""} · التالي: ${r.next_step || "—"}` })) }; }
     if (k === "obl") { const r = await rpcList("obligations_list", {}, "ref"); if (r.error) return null;

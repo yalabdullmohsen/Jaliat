@@ -55,7 +55,7 @@ const rowsOf = fri => new Map(W.map(([id, who, s]) => [fri + "|" + id, { fri, kh
 
 test("«خطب في الكشف بلا تسجيل» لا تعدّ ما لم تُلقَ ولا المعلّق ولا المقترح", () => {
   const s = src(365), i = s.indexOf("function vRewards()"), f = "2027-01-01", kh = W.map(([id]) => [id, { mosque:"مسجد " + id, pri:"الأساسي " + id }]);
-  const ctx = { vRewardsApr:() => "", SR:{ loaded:true, rows:rowsOf(f) }, srMonth:() => [2027, 0], fridays:() => [f], SERM_SINCE:"2027-01-01", TODAY:"2027-01-02", RM:{ ym:"2027-01", L:[] }, rmLoad(){}, nkey:x => x, khList:() => kh, esc:x => x, fmt:x => x };
+  const ctx = { vRewardsApr:() => "", SR:{ loaded:true, rows:rowsOf(f) }, srMonth:() => [2027, 0], fridays:() => [f], SERM_SINCE:"2027-01-01", TODAY:"2027-01-02", RM:{ ym:"2027-01", L:[], at:Date.now() }, rmLoad(){}, nkey:x => x, khList:() => kh, esc:x => x, fmt:x => x };
   const h = new Function(...Object.keys(ctx), `${PEND}\n${s.slice(i)}\nreturn vRewards();`)(...Object.values(ctx));
   assert.match(h, /chip warn">1</); assert.match(h, /خطيب a/); assert.doesNotMatch(h, /مسجد [bcd]/);
 });
@@ -75,3 +75,8 @@ test("تذكير جمعة 1/1/2027: يعدّ ما ينتظر الموظف وحد
   assert.doesNotMatch(P[0].s, /تعبئة تلقائية/); for (const b of ["مراجعة الشهر", "تأكيد المحدَّد"]) { assert.ok(P[0].s.includes(b)); assert.ok((src(9) + src(452)).includes(b)); }
   assert.equal(run({ loaded:true, ok:false, rows:new Map() }).length, 0, "قراءة لم تكتمل لا تُعدّ نقصًا");
 });
+test("فحص الخطب بلا تسجيل: فشله يُقال ويُعاد، ويتجدد بعد دقيقة", async () => { const s = src(365), i = s.indexOf("const RM ="), f = "2027-01-01"; let now = 1e6, calls = 0, err = { message:"x" }, renders = 0;
+  const q = { select:() => q, eq:() => q, gte:() => q, lte:() => q, limit:async () => { calls++; return err ? { error:err } : { data:[] }; } };
+  const ctx = { vRewardsApr:() => "", SR:{ loaded:true, rows:new Map([[f + "|k1", { who:"pri", name:"خطيب" }]]) }, srMonth:() => [2027, 0], fridays:() => [f], SERM_SINCE:"2027-01-01", TODAY:"2027-01-02", sb:{ from:() => q }, logErr(){}, S:{ view:"rewards" }, $:() => ({ hidden:true }), render:() => renders++, srPendingReward:() => false, nkey:x => x, khList:() => [["k1", { mosque:"مسجد" }]], esc:x => x, fmt:x => x, Date:{ now:() => now } };
+  const v = new Function(...Object.keys(ctx), s.slice(i) + "\nreturn vRewards;")(...Object.values(ctx)), tick = () => new Promise(r => setImmediate(r));
+  assert.equal(v(), ""); await tick(); assert.equal(renders, 1); assert.match(v(), /تعذّر فحص/); assert.equal(calls, 1, "لا إعادة قبل دقيقة"); err = null; now += 61e3; v(); await tick(); assert.equal(calls, 2); assert.match(v(), /خطب في الكشف بلا تسجيل/); });

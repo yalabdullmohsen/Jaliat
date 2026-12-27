@@ -9,7 +9,7 @@ const ym0 = () => TODAY.slice(0, 7);
 /* ---------- (1) khatib record ---------- */
 function khRecord(){ const by = {};
   SERM().forEach(r => { const k = (r.khatib || "—") + "|" + r.comm; const x = by[k] = by[k] || { name:r.khatib || "—", comm:r.comm, n:0, sc:[], off:0, offRecent:0, last:"" }; x.n++; if (r.adherence_score != null) x.sc.push(r.adherence_score);
-    if (r.adherence && r.adherence !== "ملتزم") { x.off++; if ((r.fri || r.created_at.slice(0, 10)) >= addDays(TODAY, -60)) x.offRecent++; } x.last = [x.last, r.fri || r.created_at.slice(0, 10)].sort().pop(); });
+    if (r.adherence && r.adherence !== "ملتزم") { x.off++; if ((r.fri || kwIso(r.created_at)) >= addDays(TODAY, -60)) x.offRecent++; } x.last = [x.last, r.fri || kwIso(r.created_at)].sort().pop(); });
   return Object.values(by).map(x => ({ ...x, avg:x.sc.length ? Math.round(x.sc.reduce((a, b) => a + b, 0) / x.sc.length) : null })).sort((a, b) => b.offRecent - a.offRecent || (a.avg ?? 101) - (b.avg ?? 101)); }
 const khWarned = () => khRecord().filter(x => x.offRecent >= 2);
 function vKhRecord(){ const L = khRecord();
