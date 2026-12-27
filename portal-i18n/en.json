@@ -1066,5 +1066,13 @@
 "افتح البوابة من Chrome أو Safari، لا من داخل واتساب": "Open the portal in Chrome or Safari, not inside WhatsApp",
 "حاول مرة ثانية": "Try again",
 "الميكروفون جاهز، اضغط الزر الأحمر عند بداية الخطبة": "The microphone is ready. Tap the red button when the sermon starts",
-"بانتظار السماح بالميكروفون": "Waiting for microphone permission"
+"بانتظار السماح بالميكروفون": "Waiting for microphone permission",
+"صدرت تصاريح أنشطتكم التالية، وتجدونها مع ملفاتها في «التصاريح».": "Permits have been issued for the activities below. You will find them with their files in “Permits”.",
+"وتصاريح أخرى: {0}": "Other permits: {0}",
+"عرض التصاريح": "View permits",
+"فعّل التنبيهات ليصلك التصريح فور صدوره": "Enable notifications to get each permit as soon as it is issued",
+"كيف تتابع تصاريحك؟": "How to follow your permits",
+"افتح «التصاريح» من قائمة البوابة.": "Open “Permits” from the portal menu.",
+"اضغط التصريح لعرضه أو تنزيل ملفه.": "Tap a permit to view it or download its file.",
+"كل تصريح جديد يظهر لك هنا عند دخولك.": "Every new permit appears here when you sign in."
 }

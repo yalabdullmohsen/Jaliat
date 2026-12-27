@@ -75,6 +75,12 @@ if (typeof window !== "undefined" && typeof draw === "function") {
   /* ===== التصاريح ===== */
   const pmFallback = () => (I.permits || []).map(p => { const a = (I.acts || []).find(x => x.id === p.act); return { id: p.id, no: p.no, act: p.act, kind: (a && a.type) || "درس ديني", place: p.mosque, topic: p.topic, sheikh: p.sheikh, date: p.date, time: p.time, until: p.until }; });
   function pmLoad() { if (V.pm) return; V.pm = pmFallback(); rpc("portal_me_permits", { p_s: S_ }).then(j => { if (j && j.ok) { V.pm = j.permits || []; V.pmPend = j.pending || []; V.pmFull = true; staleOk("permits"); if (tab === "permits" || tab === "home") redraw(); const c = PN.parse(location.hash); if (c && c.kind === "renew" && $("sh")) openDetail(c); } else staleSet("permits", j && j.msg, () => { V.pm = null; }); }).catch(x => staleSet("permits", x, () => { V.pm = null; })); }
+  /* v753: التصريح يظهر فور صدوره والبوابة مفتوحة: عند وصول الإشعار، وعند الرجوع إليها، وكل دقيقتين وهي ظاهرة. لا يُعاد الرسم إلا بتصريح تغيّر */
+  let pmAt = Date.now(), pmT = 0; const pmLater = () => { clearTimeout(pmT); pmT = setTimeout(() => pmFresh(true), 3000); };
+  function pmFresh(now) { if (!S_ || !I || !V.pmFull || document.hidden || (!now && Date.now() - pmAt < 110000)) return; if ($("sh")) return pmLater();   /* نافذة مفتوحة: يُطبَّق بعد إغلاقها */
+    pmAt = Date.now(); const s = S_, key = L => (L || []).map(p => p.id + p.until).sort().join();
+    rpc("portal_me_permits", { p_s: s }).then(j => { if (!j || !j.ok || s !== S_ || key(j.permits) === key(V.pm)) return; if ($("sh")) return pmLater(); V.pm = j.permits || []; V.pmPend = j.pending || []; if (["home", "permits"].includes(tab) && !V.inner) redraw(); }).catch(() => { /* المحاولة التالية بعد دقيقتين */ }); }
+  setInterval(pmFresh, 120000); document.addEventListener("visibilitychange", () => pmFresh());
   /* v402: ما انتهى لا يُعرض، ولو كان في نسخة محفوظة أو بقيت الصفحة مفتوحة بعد منتصف الليل */
   const pmList = () => { pmLoad(); const T = today(); return (V.pm || []).filter(p => !p.until || String(p.until) >= T); };
   window.pmIssued = pmList;   // الرئيسية: «صدر التصريح» لما صدر حديثًا
@@ -192,7 +198,7 @@ if (typeof window !== "undefined" && typeof draw === "function") {
     if (ev.target.closest("#bk")) { if (V.inner) return st("pi") ? history.back() : inner(); tab = "home"; draw(); } });
   document.addEventListener("keydown", ev => { if (ev.key === "Escape" && $("pv")) { ev.stopImmediatePropagation(); st("pv") ? history.back() : pvClose(); } }, true);
   function redraw() { if (V.inner) return; const y = scrollY; V.sup = 1; try { draw(); } finally { V.sup = 0; } scrollTo(0, y); }
-  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", ev => { const d = ev.data || {}; if (d.type === "open" && /#/.test(d.link || "")) { const h = "#" + String(d.link).split("#")[1]; if (h !== location.hash) location.hash = h; else route(); } });
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", ev => { const d = ev.data || {}; if (d.type === "fresh") return pmFresh(true); if (d.type === "open" && /#/.test(d.link || "")) { const h = "#" + String(d.link).split("#")[1]; if (h !== location.hash) location.hash = h; else route(); } });
 
   /* ===== البحث السريع ===== */
   const kindName = k => k === "activity" ? _t("نشاط") : k === "approval" ? _t("موافقة") : k === "request" ? _t("طلب") : _t("تصريح");

@@ -446,3 +446,4 @@ v749a_hall_reason
 v750a_permit_match
 v751a_permit_push_text
 v752a_edit_was_now
+v753a_permit_seen
