@@ -755,7 +755,7 @@ function issues(e){
   const miss = [!e.type && "النوع", !e.comm && "الجالية", !e.mosque && "المسجد", (!e.start || !e.end) && "التاريخ", (!e.daily && !e.days.length) && "اليوم"].filter(Boolean);
   if (miss.length) out.push({lv:"bad", t:"ناقص: " + miss.join("، ")});
   if (e.start && e.end && e.end < e.start) out.push({lv:"bad", t:"تاريخ النهاية قبل البداية"});
-  for (const c of e.cf) out.push({lv:"bad", t: (c.k === "lect" ? "المحاضر نفسه في نشاط آخر بالوقت نفسه" : "نشاط آخر في المسجد نفسه بالوقت نفسه") + ` (رقم ${c.o.n})`});
+  for (const c of e.cf) out.push({lv:"bad", t: (c.k === "lect" ? "المحاضر نفسه في نشاط آخر بالوقت نفسه" : c.o.mosque !== e.mosque ? `نشاط آخر بالوقت نفسه في «${c.o.mosName}»، وقد يكون المسجد نفسه باسم آخر` : "نشاط آخر في المسجد نفسه بالوقت نفسه") + ` (رقم ${c.o.n})`});
   if (!e.sl && e.time !== undefined) out.push({lv:"warn", t:"الوقت غير محدد بدقة"});
   if (!e.lect) out.push({lv:"warn", t:"المحاضر غير مذكور"});
   if (e.doc && !e.doc_) out.push({lv:"warn", t:"الموافقة غير مسجلة"});

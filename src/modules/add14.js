@@ -251,7 +251,7 @@ function taskFrom(kind, id){
   if (kind === "act") { const e = S.byId.get(id); if (!e) return; return taskForm(null, { title:`متابعة النشاط #${e.n}، ${e.comm || ""}`, details:`${e.type}، ${e.mosName}، ${daysText(e)} ${e.time || ""}، ${e.lect || ""}\nالمطلوب: `, due:addDays(TODAY, 3), link:`#act:${id}` }); }
   if (kind === "bk") { const b = S.bks.find(x => x.id === id); if (!b) return; return taskForm(null, { title:`تجهيز ${hallName(b.hall)}، ${fmt(b.day)}`, details:`${b.data?.title || ""}، من ${t12(b.t_from)} إلى ${t12(b.t_to)}${(b.data?.equip || []).length ? "\nالتجهيزات: " + b.data.equip.join("، ") : ""}`, due:addDays(b.day, -1) < TODAY ? TODAY : addDays(b.day, -1), link:`#bk:${id}` }); }
   if (kind === "note") { const n = S.notes.get(id); if (!n) return; return taskForm(null, { title:n.title || "متابعة ملاحظة", details:n.body || "", due:addDays(TODAY, 3), link:`#note:${id}` }); }
-  if (kind === "cf") { const e = S.byId.get(id); if (!e) return; const others = e.cf.map(c => `#${c.o.n} (${c.k === "lect" ? "نفس المحاضر" : "نفس المسجد"}، ${c.o.mosName}، ${daysText(c.o)} ${c.o.time || ""})`).join("، ");
+  if (kind === "cf") { const e = S.byId.get(id); if (!e) return; const others = e.cf.map(c => `#${c.o.n} (${c.k === "lect" ? "نفس المحاضر" : cfMos(e, c.o)}، ${c.o.mosName}، ${daysText(c.o)} ${c.o.time || ""})`).join("، ");
     return taskForm(null, { title:`حل تعارض النشاط #${e.n} مع ${e.cf.map(c => "#" + c.o.n).join("، ")}`, details:`النشاط #${e.n}: ${e.comm}، ${e.mosName}، ${daysText(e)} ${e.time || ""}، ${e.lect || ""}\nيتعارض مع: ${others}\nالمطلوب: التنسيق مع المنسق وتعديل الوقت أو المكان أو المحاضر.`, due:addDays(TODAY, 3), link:`#act:${id}` }); }
   if (kind === "req") { const r = S.reqs.find(x => x.id === id); if (!r) return; return taskForm(null, { title:`متابعة الطلب ${rqNo(r)}، ${r.data?.org || r.data?.comm || ""}`, details:`المطلوب: مراجعة الطلب، إعداد كتاب وثيقة، وإبلاغ المنسق ${r.data?.coord || ""}.`, due:addDays(TODAY, 2), link:`#req:${id}` }); }
 }
@@ -262,14 +262,14 @@ function cfBulk(){
   const people = tkPeople();
   openDrawer(`إسناد مهام حل التعارضات (${P.length})`, `
     <div class="g2">${fld("cf-who", "إسناد إلى", `<select class="f" id="cf-who">${people.map(p => `<option value="${p.id}">${esc(p.name || p.username)}</option>`).join("")}</select>`)}${fld("cf-due", "الموعد", `<input class="f" type="date" id="cf-due" value="${addDays(TODAY, 3)}">`)}</div>
-    <div class="list ocr-list">${P.map((x, i) => { const done = cfTasked(x.key); return `<label class="li"><input type="checkbox" data-cfi="${i}"${done ? "" : " checked"}><span><b>#${x.a.n} ↔ #${x.b.n}</b>، ${x.k === "lect" ? "نفس المحاضر" : "نفس المسجد"}<br><span class="s">${esc([x.a.mosName, daysText(x.a), x.a.time].join(" · "))} / ${esc([x.b.mosName, daysText(x.b), x.b.time].join(" · "))}</span></span>${done ? `<span class="chip ok">عليه مهمة</span>` : ""}</label>`; }).join("") || `<div class="empty">لا توجد تعارضات جارية ✓</div>`}</div>`,
+    <div class="list ocr-list">${P.map((x, i) => { const done = cfTasked(x.key); return `<label class="li"><input type="checkbox" data-cfi="${i}"${done ? "" : " checked"}><span><b>#${x.a.n} ↔ #${x.b.n}</b>، ${x.k === "lect" ? "نفس المحاضر" : cfMos(x.a, x.b)}<br><span class="s">${esc([x.a.mosName, daysText(x.a), x.a.time].join(" · "))} / ${esc([x.b.mosName, daysText(x.b), x.b.time].join(" · "))}</span></span>${done ? `<span class="chip ok">عليه مهمة</span>` : ""}</label>`; }).join("") || `<div class="empty">لا توجد تعارضات جارية ✓</div>`}</div>`,
     `<button class="btn btn-primary" data-cfgo>إسناد المحدد</button><button class="btn btn-ghost" data-close>إلغاء</button>`);
   S.cfP = P;
 }
 async function cfCreate(){ const shut = drawerNow();
   const sel2 = [...document.querySelectorAll("[data-cfi]")].filter(x => x.checked).map(x => S.cfP[+x.dataset.cfi]); if (!sel2.length) return toast("حدّد تعارضًا واحدًا على الأقل");
   const who = $("#cf-who").value, due = $("#cf-due").value || null;
-  const rows = sel2.map(x => ({ title:`حل تعارض النشاط #${x.a.n} مع #${x.b.n}`, details:`${x.k === "lect" ? "نفس المحاضر" : "نفس المسجد"} في نفس الوقت.\n#${x.a.n}: ${x.a.comm}، ${x.a.mosName}، ${daysText(x.a)} ${x.a.time || ""}، ${x.a.lect || ""}\n#${x.b.n}: ${x.b.comm}، ${x.b.mosName}، ${daysText(x.b)} ${x.b.time || ""}، ${x.b.lect || ""}\nالمطلوب: التنسيق وتعديل أحدهما.`, assignee:who, due, prio:"عالية", link:`#act:${x.a.id}` }));
+  const rows = sel2.map(x => ({ title:`حل تعارض النشاط #${x.a.n} مع #${x.b.n}`, details:`${x.k === "lect" ? "نفس المحاضر" : cfMos(x.a, x.b)} في نفس الوقت.\n#${x.a.n}: ${x.a.comm}، ${x.a.mosName}، ${daysText(x.a)} ${x.a.time || ""}، ${x.a.lect || ""}\n#${x.b.n}: ${x.b.comm}، ${x.b.mosName}، ${daysText(x.b)} ${x.b.time || ""}، ${x.b.lect || ""}\nالمطلوب: التنسيق وتعديل أحدهما.`, assignee:who, due, prio:"عالية", link:`#act:${x.a.id}` }));
   const { data, error } = await sb.from("tasks").insert(rows).select(); if (error) return writeFail(error);
   S.tasks = [...(data || []), ...S.tasks]; shut(); render(); toast(`أُسندت ${arCount(rows.length, "مهمة")} إلى ${pname(who)} ووصله إشعار`);
 }

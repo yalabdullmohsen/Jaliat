@@ -126,4 +126,5 @@ select ok(RS(104)='بانتظار الموافقة/0' and RS(105)='بانتظا�
 \ir match.sql
 \ir notes.sql
 \ir letters.sql
+\ir kin.sql
 create table done(x int); insert into done values(1);

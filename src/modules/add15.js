@@ -13,7 +13,7 @@ function cfWhy(e, c){
   const from = e.start > o.start ? e.start : o.start, to = e.end < o.end ? e.end : o.end;
   const why = c.k === "lect"
     ? `المحاضر «${(e.lect || "").split(" / ").find(l => (o.lect || "").includes(l.trim())) || e.lect}» مسجّل في نشاطين بنفس الوقت: #${e.n} في ${e.mosName || "—"} و#${o.n} في ${o.mosName || "—"}، يوم ${days} (${e.time || "—"} / ${o.time || "—"}). لا يمكنه حضور الاثنين.`
-    : `${e.mosName} يستضيف نشاطين بنفس الوقت: #${e.n} للجالية ${e.comm || "—"} و#${o.n} للجالية ${o.comm || "—"}، يوم ${days} (${e.time || "—"} / ${o.time || "—"}).`;
+    : (o.mosque !== e.mosque ? `«${e.mosName}» و«${o.mosName}» قد يكونان مسجدًا واحدًا مسجلًا باسمين. ` : "") + `${e.mosName} يستضيف نشاطين بنفس الوقت: #${e.n} للجالية ${e.comm || "—"} و#${o.n} للجالية ${o.comm || "—"}، يوم ${days} (${e.time || "—"} / ${o.time || "—"}).`;
   const root = [];
   if (e.doc && e.doc === o.doc) root.push("النشاطان على نفس الموافقة، غالبًا أُدخل الوقت نفسه لهما عند التسجيل");
   else if (e.doc && o.doc) root.push(`الموافقتان مختلفتان (${e.doc} و${o.doc}) وصدرتا دون فحص تعارض بينهما`);

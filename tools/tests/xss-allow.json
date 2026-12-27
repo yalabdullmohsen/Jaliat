@@ -151,7 +151,8 @@
    "t?.link ? linkBtn(t.link) : preset?.link ? `<span class=\"hint\">مرتبطة بـ ${esc(linkName(preset.link))}</span>` : \"\"": 1,
    "tkDoneSec()": 1,
    "tkTrack(t, false)": 1,
-   "tkTrack(t, true)": 1
+   "tkTrack(t, true)": 1,
+   "x.k === \"lect\" ? \"نفس المحاضر\" : cfMos(x.a, x.b)": 1
   },
   "src/modules/add15.js": {
    "fld(\"q-body\", \"السؤال\", `<textarea class=\"f\" id=\"q-body\" rows=\"5\" placeholder=\"اكتب سؤالك بوضوح…\">${esc(preset?.body || \"\")}</textarea>`)": 1,
@@ -1321,7 +1322,7 @@
   "src/modules/add87.js": {
    "avBadge(e)": 1,
    "blocks.join(\"\")": 1,
-   "row(\"المسجد\", esc(c.k === \"lect\" ? `${e.mosName || \"—\"} / ${o.mosName || \"—\"}` : e.mosName || \"—\"))": 1,
+   "row(\"المسجد\", esc(c.k === \"lect\" || o.mosque !== e.mosque ? `${e.mosName || \"—\"} / ${o.mosName || \"—\"}` : e.mosName || \"—\"))": 1,
    "row(\"المنسق\", co.length ? esc(co.map(x => x.name).join(\"، \")) : \"غير مسجّل\")": 1,
    "row(\"النشاط الأول\", actTxt(e))": 1,
    "row(\"النشاط الثاني\", actTxt(o))": 1,

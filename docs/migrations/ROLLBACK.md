@@ -41,3 +41,4 @@
 | v755a_permit_own_time | ملف: 2026-12-27_v755a_down.sql |
 | v756a_note_replies | ملف: 2026-12-27_v756a_down.sql |
 | v757a_req_letters | ملف: 2026-12-27_v757a_down.sql |
+| v759a_mosque_kin | ملف: 2026-12-27_v759a_down.sql |
