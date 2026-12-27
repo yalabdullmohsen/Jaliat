@@ -68,7 +68,7 @@ async function reqForm(id){
   if (!now()) return; const b = $(".drawer-b");
   try { b.innerHTML = inq ? rd5Inquiry(r) : rd5Body(r, dec); $(".drawer-f").innerHTML = inq ? rd5InqFoot(r) : rd5Foot(r, dec); b.scrollTop = 0; rqActsRender(); }
   catch (e) { logErr("reqForm:body", e); if (!b.querySelector(".rd5")) b.innerHTML = `<div class="check bad"><b>تعذّر عرض هذا الطلب</b><span>بياناته غير مكتملة. أبلغ مدير النظام برقم الطلب ${esc(rqNo(r))}</span></div>`; }
-  if (!inq) void flowShow("request", id, "req:" + id, b.querySelector('[data-rd5="log"] > summary'));
+  if (!inq) void flowShow("request", id, "req:" + id, b.querySelector(".rd5-h"));
   await Promise.allSettled([asks && rqApprovalUi(r, policy), reqFiles(r), rqPlan(r),
     Promise.all([log, jr]).then(([L, j]) => { const box = b.isConnected && now() && b.querySelector('[data-rd5="log"]'); if (!box) return; const ol = box.querySelector(".rd5-l"); if (ol) ol.outerHTML = rd5Log(r, L); if (j) box.insertAdjacentHTML("beforeend", jrHTML(j)); }).catch(e => logErr("reqForm:log", e))]); }
 /* «حفظ التعديلات» يظهر مع فتح «تعديل بيانات الطلب» وحده */
