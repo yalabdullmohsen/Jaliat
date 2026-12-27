@@ -11,7 +11,7 @@ const PM = [{ id: ID, no: "JL-77-1", code: "AAAABBBB", act: "a1", kind: "درس 
   for (const [w, dark] of [[390, 0], [1440, 1]]) {
     const ctx = await b.newContext({ bypassCSP:true, viewport: { width: w, height: 844 }, locale: "ar-KW", colorScheme: dark ? "dark" : "light" }), p = await ctx.newPage(), sent = []; let mode = "ok", said = "";
     await ctx.addInitScript(d => { localStorage.setItem("pc-tg1", "1"); localStorage.setItem("pc-tg2", "1"); if (d) localStorage.setItem("pc-theme", "dark"); }, dark);
-    p.on("pageerror", e => errs.push(e.message)); p.on("dialog", d => { said = d.message(); d.accept(); });
+    p.on("pageerror", e => errs.push(e.message)); p.on("dialog", d => { errs.push("نافذة متصفح: " + d.message()); d.accept(); });
     await ctx.route(/supabase\.co|jsdelivr|cdnjs|googleapis|gstatic/, rt => { const u = rt.request().url(), fn = (/\/rpc\/(\w+)/.exec(u) || [])[1], j = o => rt.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(o) });
       if (/functions\/v1\/permit-pdf/.test(u)) { sent.push(rt.request().postDataJSON()); return j(mode === "ok" ? { ok: true, url: SB + "/storage/v1/object/sign/permits/x.pdf?token=t", name: "Tasreeh.pdf" } : { ok: false, why: mode }); }
       if (/object\/sign\/permits/.test(u)) return rt.fulfill({ status: 200, contentType: "application/pdf", headers: { "content-disposition": 'attachment; filename="Tasreeh.pdf"' }, body: "%PDF-1.7\n" });
@@ -20,7 +20,7 @@ const PM = [{ id: ID, no: "JL-77-1", code: "AAAABBBB", act: "a1", kind: "درس 
     const btn = p.locator("[data-ppdf]").first(); await btn.waitFor({ timeout: 8000 }); assert.ok((await btn.boundingBox()).height >= 36);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "تجاوز أفقي " + w); if (SHOTS) await p.waitForTimeout(1200); if (SHOTS) await p.screenshot({ path: `${SHOTS}/portal-permits-${w}.png` });
     const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 8000 }), btn.click()]); assert.equal(dl.suggestedFilename(), "Tasreeh.pdf"); assert.deepEqual(sent[0], { s: "abcdef0123456789abcdef0123456789", id: ID }, "الجلسة والمعرّف وحدهما");
-    mode = "denied"; await btn.click(); for (let i = 0; i < 40 && !said; i++) await p.waitForTimeout(50); assert.ok(said, "رسالة عند الرفض"); assert.match(p.url(), /portal\.html/);
+    mode = "denied"; await btn.click(); await p.locator("#say").waitFor({ timeout: 4000 }); said = await p.locator("#say").innerText(); assert.ok(said, "رسالة عند الرفض"); assert.match(p.url(), /portal\.html/);
     mode = "pending"; await btn.click(); await p.waitForURL(/verify\.html#/, { timeout: 8000 }); await ctx.close();
   }
   await b.close(); srv.close(); assert.deepEqual(errs, []); console.log("permit-pdf PASS");

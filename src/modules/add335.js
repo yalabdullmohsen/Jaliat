@@ -18,4 +18,4 @@ document.addEventListener("click", async ev => { const t = ev.target.closest && 
   if (no) { const { data, error } = await sb.from("renew_answers").upsert({ doc_no:no, comm, answer:"لا", note, alt:null, at:new Date().toISOString() }).select().single();
     if (error) { t.disabled = false; return toast("تعذّر التسجيل، حاول مرة أخرى"); } S.renewAns.set(no, data); }
   S.pin = (S.pin || []).filter(x => !(x.k === k && String(x.id) === id)); t.closest(".pin-r")?.remove(); if (typeof pinBadge === "function") pinBadge();
-  toast("سُجّل: لا يرغب بالتجديد، لن يظهر مرة أخرى"); });
+  toast("سُجّل: لا يرغب بالتجديد، لن يظهر مرة أخرى"); if ($("#drawer").hidden) render(); });

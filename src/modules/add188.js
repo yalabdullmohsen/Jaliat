@@ -99,7 +99,11 @@ async function pinLoad(){ const [{ data, error }, F] = await Promise.all([sb.rpc
   S.pinErr = !!error; if (error) { if (!/غير مصرح/.test(error.message || "")) writeFail(error); return; } /* v385: ما رُفع وينتظر الموافقة لا ينتظر الموظف: مكانه «المعاملات المؤكدة» وحدها */
   S.pin = (data || []).filter(x => !(x.k === "request" && x.sum?.status === "بانتظار الموافقة"));
   /* v405: نسيت الرقم وما لم يُبلَّغ صاحبه من مصدر المتابعة، ولا يخرج من العدّاد حتى يُعلَّم */
-  if (F.error) logErr("add188:followup", F.error); else { S.pfu = Array.isArray(F.data) ? F.data : []; S.pin = S.pin.filter(x => x.k !== "pin").concat(S.pfu.filter(x => x.stage !== "sent").map(x => ({ ...x, pk:x.aid || x.id }))); } S.pinAt = Date.now(); pinBadge(); }
+  if (F.error) logErr("add188:followup", F.error); else { S.pfu = Array.isArray(F.data) ? F.data : []; S.pin = S.pin.filter(x => x.k !== "pin").concat(S.pfu.filter(x => x.stage !== "sent").map(x => ({ ...x, pk:x.aid || x.id }))); } S.pinAt = Date.now();
+  /* جواب التجديد الواصل بعد فتح الصفحة: اسم مقدمه ورقمه ووقته من سجله لا من الموافقة */
+  const late = S.pin.filter(x => x.k === "renew" && +new Date(S.renewAns.get(String(x.id))?.at || 0) !== +new Date(x.at || 0)).map(x => String(x.id));
+  if (late.length) { const A = await sb.from("renew_answers").select("*").in("doc_no", late); if (A.error) logErr("add188:renewAns", A.error); else for (const a of A.data || []) S.renewAns.set(a.doc_no, a); }
+  pinBadge(); }
 /* مصدر واحد للعدد والقائمة والشارة والرئيسية: ما أكّده الموظف أو حذفه من القائمة (add341) لا يُعدّ ولا يُعرض (v663)، إلا جوابين متعارضين ينتظران حسمه (v722) */
 const pinView = () => {
   return PIN.partition((S.pin || []).filter(x => x.sum?.two || !rrmHas(rrmKey(x.k, String(x.id)))), S.pfu, S.reqs, S.me ? jlSec() : "", addDays(TODAY,-90));
@@ -142,7 +146,7 @@ function pinBody(){ const v = pinView(), A = PIN.rank(v.open, TODAY), C = A.filt
   if (!L.length) return C.length ? top : top + `<div class="rk-0"><b>كل الطلبات منجزة ✓</b><span>بارك الله في جهودكم، لا طلب ينتظركم الآن. أي طلب جديد يظهر هنا فورًا.</span></div>`;
   return top + `<div class="pv-list pin-list">` + L.map(x => pinRow(x, v)).join("") + `</div>`; }
 function pinOpenN(){ return pinView().open.length; }
-document.addEventListener("click", ev => { const t = ev.target.closest("[data-pin],[data-pvt='inbox']"); if (!t || ev.target.closest("[data-rn2no]")) return;
+document.addEventListener("click", ev => { const t = ev.target.closest("[data-pin],[data-pvt='inbox']"); if (!t || ev.target.closest("[data-rn2no],[data-pinno]")) return;
   if (t.dataset.pvt) { pinLoad().then(() => { if (S.view === "portal" && S.f.pvt === "inbox") render(); }); return; }
   const [k, ...r] = t.dataset.pin.split("|"), x = [...pinView().open, ...[...pinView().rep, ...pinView().done].map(q => ({k:"request",id:q.id}))].find(y => y.k === k && String(y.id) === r.join("|")); if (!x) return;
   const L = PIN.link(x);

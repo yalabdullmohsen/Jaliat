@@ -53,17 +53,17 @@ const FILES = [
       const body = fn === "portal_me" ? ME : fn && /comms|sermons|requests|permits|reclinks|awards|recreqs|journey|_inbox|signups|accounts|news|acts|team/.test(fn) ? [] : fn ? { ok: true } : {};
       await rt.fulfill({ status: 200, contentType: fn ? "application/json" : "text/javascript", body: fn ? JSON.stringify(body) : "" }); });
     await ctx.route(/__put/, rt => rt.fulfill({ status: 200, body: "" }));
-    const p = await ctx.newPage(), errs = [], says = []; p.on("pageerror", e => errs.push(e.message)); p.on("dialog", d => { says.push(d.message()); d.dismiss().catch(() => {}); });
+    const p = await ctx.newPage(), errs = [], says = []; p.on("pageerror", e => errs.push(e.message)); p.on("dialog", d => { errs.push("نافذة متصفح: " + d.message()); d.dismiss().catch(() => {}); });
     await p.goto(`${base}/portal.html#s=11111111-1111-1111-1111-111111111111`); await p.waitForTimeout(2200);
     const r = { lib: await p.evaluate(() => typeof UPCHK) };
     r.run = await p.evaluate(async ([png, DOCX]) => { const bin = Uint8Array.from(atob(png), c => c.charCodeAt(0));
       await addFiles([new File(["not a pdf"], "a.pdf", { type: "application/pdf" }), new File([bin], "a.jpg", { type: "image/jpeg" }), new File(["PK\u0003\u0004"], "a.docm", { type: "application/pdf" }), new File(["%PDF-1.4\n"], "ok.pdf", { type: "application/pdf" })]);
       return { files: FILES.length }; }, [PNG.toString("base64"), DOCX]).catch(e => ({ err: String(e.message) }));
-    r.says = says; r.ups = ups; r.errs = errs; res.portal = r; await p.screenshot({ path: `${OUT}/portal.png` });
+    says.push(...(await p.evaluate(() => document.getElementById("say")?.innerText || "")).split("\n")); r.says = says; r.ups = ups; r.errs = errs; res.portal = r; await p.screenshot({ path: `${OUT}/portal.png` });
     if (r.lib !== "object") fail.push("البوابة: الفاحص لم يُحمَّل");
     if (r.run.err) fail.push("البوابة: " + r.run.err);
     if (ups.length !== 1 || ups[0] !== "application/pdf") fail.push("البوابة: طلبات الرفع " + JSON.stringify(ups) + " والمتوقع ملف PDF السليم فقط");
-    if (says.filter(s => /لا يطابق امتداده|ماكرو/.test(s)).length !== 3) fail.push("البوابة: رسائل الرفض " + JSON.stringify(says));
+    if (says.filter(s => /لا يطابق امتداده|ماكرو/.test(s)).length !== 3 || !["a.pdf", "a.jpg", "a.docm"].every(n => says.some(s => s.includes(n)))) fail.push("البوابة: رسائل الرفض " + JSON.stringify(says));
     if (errs.length) fail.push("البوابة: أخطاء JS " + errs[0]);
     await ctx.close(); }
   console.log(JSON.stringify(res, null, 1)); await b.close(); srv.close();

@@ -52,7 +52,8 @@ function rq5Renews(){ if (!S.me || !S.renewAns) return []; const own = new Set((
   for (const x of pinView().open) if (x.k === "renew") out.set(String(x.id), rq5Renew(String(x.id), "جديد", null, x));
   for (const [k, m] of Object.entries(RRM.marks || {})) { const doc = k.startsWith("doc:") ? k.slice(4) : ""; if (!doc || !m || m.kind === "حذف من القائمة" || out.has(doc) || own.has(doc)) continue; out.set(doc, rq5Renew(doc, sent346Done(k) ? "معتمد" : "بانتظار الموافقة", m)); }
   return [...out.values()]; }
-const rq5All = () => [...(S.reqs || []), ...part(rq5Renews)];
+let RQ5L = null; /* تُحسب مرة واحدة في رسم الصفحة (vInbox) */
+const rq5All = () => RQ5L || [...(S.reqs || []), ...part(rq5Renews)];
 /* أزرار التجديد في الصف: المفتوح بأزرار «طلبات البوابة»، والمؤكد يُرجَع إن أُكّد خطأ */
 function rq5RenewBtns(r){ if (r.x) return pinRenewBtns(r.x, pinView()); return r.status === "بانتظار الموافقة" && S.canWrite ? `<button type="button" class="btn btn-ghost" data-sent346back="${esc("doc:" + r.rn)}">إرجاع</button>` : ""; }
 
@@ -98,7 +99,8 @@ function rq5Body(g, on){ const L = rq5List(), lim = S.rxn || 25, t = ([...RX_T, 
   return `<section class="rk-in">` + (on || late || RX_ST.some(x => x[0] === g) ? `<div class="rk-h">` + (!on && !RX_ST.some(x => x[0] === g) ? "" : `<h3>${esc((S.f.rqq || "").trim() ? "نتائج البحث" : t)} <span class="num">${esc(String(L.length))}</span></h3>`) + (late ? `<span class="chip bad">${esc("متأخرة: " + late)}</span>` : "") + `</div>` : "") + `
     <div class="rk-tb">` + L.slice(0, lim).map(rq5Row).join("") + `${L.length ? "" : `<div class="rk-0"><b>${esc(on ? "لا طلبات تطابق البحث أو التصفية" : g === "act" ? "لا طلبات تنتظر ردّك ✓" : "لا طلبات هنا")}</b><span>${esc(on ? "جرّب كلمة أخرى أو امسح التصفية" : "تصل طلبات المنسقين من البوابة إلى هنا فورًا")}</span></div>`}</div>
     <div class="rk-ft"><span class="s">${esc(L.length > lim ? `يظهر ${lim} من ${L.length}` : "")}</span>${L.length > lim ? `<button type="button" class="btn" data-rxn>عرض المزيد</button>` : ""}${S.canWrite && g === "open" && !on && L.some(r => !r.rn) ? `<button type="button" class="btn btn-ghost bad-t" data-rqcancelall>إلغاء كل الطلبات المفتوحة (${esc(String(L.filter(r => !r.rn).length))})</button>` : ""}</div></section>`; }
-function vInbox(){ const on = rq5On(), g = rq5G(), sg = (S.psign || []).filter(x => x.status === "pending").length;
+function vInbox(){ RQ5L = rq5All(); try { return rq5Page(); } finally { RQ5L = null; } }
+function rq5Page(){ const on = rq5On(), g = rq5G(), sg = (S.psign || []).filter(x => x.status === "pending").length;
   return `<div class="rkb">` + rq5Nav((S.f.rqq || "").trim() ? "all" : g) + rq5Find(on, g) + rq5Body(g, on) + `${sg && S.canWrite ? `<div class="check warn pa-sg"><b>${esc(`${arCount(sg, "طلب", { tail:"حساب", adj:"جديد" })} في بوابة إنجاز بانتظار موافقتك`)}</b><button type="button" class="btn" data-go="portal" data-pvt-go="sign">مراجعة الطلبات</button></div>` : ""}</div>`; }
 document.addEventListener("change", ev => { if (ev.target.dataset?.rxst !== undefined) { S.f.rqt = ev.target.value; S.rxn = 25; return render(); } const k = ev.target.dataset?.rxf; if (!k) return; S.f[k] = ev.target.value; S.rxn = 25; render(); });
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-rqt],[data-rxx],[data-rxn],[data-rxclr],[data-rxfo],[data-nav='inbox'],[data-go='inbox']"); if (!t) return; const D = t.dataset, clr = () => { for (const k of ["rqq", "rqk", "rxd", "rxo", "rxs"]) S.f[k] = ""; S.rxn = 25; };

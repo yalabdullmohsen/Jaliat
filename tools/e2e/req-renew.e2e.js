@@ -43,6 +43,12 @@ const setup = () => { S.me = S.me || { id:"u1", role:"admin", name:"موظف ا�
     /* الضغط على الصف يفتح الموافقة، ونسخ الكتاب لا يفتح شيئًا */
     await p.click('.rk-t[data-rqt="act"]'); await p.waitForTimeout(300); await p.evaluate(() => { window.__open = []; openLink = l => window.__open.push(l); lt339Copy = async () => { window.__open.push("copy"); }; });
     await p.click('.rk-r[data-pin="renew|9101"] [data-rn2no]'); await p.waitForTimeout(150); ok((await p.evaluate(() => window.__open.join())) === "copy", `${w}: نسخ الكتاب: ${await p.evaluate(() => window.__open.join())}`); await p.click('.rk-r[data-pin="renew|9101"] .rk-tt'); await p.waitForTimeout(150); ok(/#doc:9101$/.test(await p.evaluate(() => window.__open.at(-1))), `${w}: الصف لا يفتح الموافقة`);
+    /* «لا يرغب»: ضغطة أولى تطلب التأكيد دون فتح الموافقة، والثانية تسجّل وتحدّث العدد؛ والصفحة تحسب التجديدات مرة واحدة */
+    const no = '.rk-r[data-pin="renew|9101"] [data-pinno]', n0 = await p.evaluate(() => { window.__open = []; return rq5Cnt("act"); }); await p.click(no); await p.waitForTimeout(150);
+    ok(await p.evaluate(() => !window.__open.length && $("#drawer").hidden), `${w}: «لا يرغب» يفتح الموافقة`); await p.evaluate(() => { window.__gone = ["9101"]; }); await p.click(no); await p.waitForTimeout(500);
+    ok(await p.evaluate(() => document.querySelector('.rk-t[data-rqt="act"] .num').textContent) === String(n0 - 1), `${w}: العدد لم يتحدث بعد «لا يرغب»`);
+    /* جواب وصل بعد فتح الصفحة: اسم مقدمه ورقمه من سجله */
+    ok(await p.evaluate(async () => { const a = { ...S.renewAns.get("9102"), note:"مقدم جديد (نائب المنسق)" }; __DB.renew_answers = [a]; S.renewAns.delete("9102"); await pinLoad(); const r = rq5Renews().find(x => x.rn === "9102"); return r?.data.by.name === "مقدم جديد" && r.data.by.role === "نائب"; }), `${w}: الجواب الجديد بلا اسم مقدمه`);
     /* اطلاع فقط */
     await p.evaluate(() => { S.canWrite = false; render(); }); L = await rows(); ok(!L.some(x => x.b.some(b => /تأكيد|لا يرغب|حذف|يُجدَّد|إرجاع/.test(b))), `${w}: أزرار كتابة لحساب اطلاع`);
     await ctx.close(); }
