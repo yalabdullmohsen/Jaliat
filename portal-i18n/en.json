@@ -860,6 +860,7 @@
 "تمت الموافقة": "Approved",
 "جارٍ اتخاذ اللازم، بانتظار الموافقة": "In progress, awaiting approval",
 "✓ صدر التصريح": "✓ Permit issued",
+"✓ تمت الموافقة وصدر التصريح": "✓ Approved, permit issued",
 "اختر العدد": "Choose",
 "أقل من 20": "Fewer than 20",
 "من 20 إلى 50": "20 to 50",

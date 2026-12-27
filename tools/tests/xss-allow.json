@@ -124,8 +124,7 @@
   "src/modules/add126.js": {
    "co": 1,
    "foot": 1,
-   "list": 1,
-   "waNum(c.phone)": 1
+   "list": 1
   },
   "src/modules/add14.js": {
    "S.f.tkp ? `<h3 style=\"margin:18px 0 8px\">إنجازات ${esc(pname(S.f.tkp))}</h3>` + achList(S.tasks.filter(t => t.assignee === S.f.tkp && t.status === \"منجزة\" && (!ym || (t.done_at || \"\").startsWith(ym))), true) : `<p class=\"hint\">اضغط على اسم الموظف لعرض سجل إنجازه.</p>`": 1,
