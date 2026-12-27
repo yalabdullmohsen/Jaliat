@@ -43,3 +43,4 @@
 | v757a_req_letters | ملف: 2026-12-27_v757a_down.sql |
 | v759a_mosque_kin | ملف: 2026-12-27_v759a_down.sql |
 | v761a_races | ملف: 2026-12-27_v761a_down.sql |
+| v768a_radar_fast | ملف: 2026-12-28_v768a_down.sql |
