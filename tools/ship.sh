@@ -8,7 +8,7 @@ num() { grep -o 'jaliyat-v[0-9]*' | head -1 | tr -dc 0-9; }; live=$(git show ori
  i=$(git show origin/main:portal.html | grep -o '\.json?v=[0-9]*' | head -1 | tr -dc 0-9)
 git diff --quiet origin/main -- portal-i18n || i=$((i+1))
 node tools/affected.js origin/main || exit 1; lv=$(node tools/affected.js origin/main --json | node -p 'JSON.parse(require("fs").readFileSync(0)).level')
-[ "$lv" = "جوهري" ] && echo "جوهري: تلزمه مراجعة مستقلة قبل النشر، والبوابة تشغّل كل اختبارات المتصفح"
+[ "$lv" = "جوهري" ] && echo "جوهري: تلزمه مراجعة مستقلة قبل النشر"
 NEXT_MSG="$1" timeout 580 bash tools/rel.sh "$v" "$i" > /tmp/rel.log 2>&1 || { echo "توقف: البناء أو الاختبارات"; grep -E "ERROR|^not ok|error:|FAIL|    [+-] " /tmp/rel.log | cut -c1-240 | head -30; exit 1; }
 lap "البناء والوحدة" t1; [ -n "${CHECK:-}" ] && { echo "جاهزة v$v (لم تُحفظ)"; exit 0; }
 git add -A && git commit -qm "v$v: ${2:-$1}" || { echo "توقف: الحفظ"; exit 1; }

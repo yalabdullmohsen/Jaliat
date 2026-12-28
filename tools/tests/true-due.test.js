@@ -8,3 +8,5 @@ test("رد بالموافقة على كتاب مسجل: لا إجراء", () => 
 test("طلب كتابه عند الجهة ليس التزامًا ولا تنبيه رادار، والمستثنى وما وصل رده وما بقي له درس بلا كتاب يبقى", () => { const s = last(/function public\.req_at_agency/);
   assert.match(s, /count\(distinct i\.v\)[\s\S]*>= jsonb_array_length\(p->'acts'\)/); assert.match(s, /l\.j->'cut' is not null or exists/);
   assert.equal((last(/obligations_list\(\)/).match(/not req_at_agency\(q\.status, q\.data\)/g) || []).length, 2, "الالتزامات والرادار من المصدر نفسه"); });
+test("«تسجيل الأنشطة» لا يُطلب لما صدر تصريحه الساري ولا لحجز قاعة، والعنوان العام لا يُخفى", () => { const s = last(/تسجيل الأنشطة من الموافقة'/); assert.match(s, /and nx\.why is null then 'تسجيل الأنشطة من الموافقة'/);
+  assert.match(s, /not coalesce\(bp\.revoked, false\) and bp\.data->'book'/); assert.match(s, /~ 'حجز' and \(/); });

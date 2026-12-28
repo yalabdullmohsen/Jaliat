@@ -46,3 +46,4 @@
 | v768a_radar_fast | ملف: 2026-12-28_v768a_down.sql |
 | v769a_tick_fast | ملف: 2026-12-28_v769a_down.sql |
 | v770a_true_due | ملف: 2026-12-28_v770a_down.sql |
+| v771a_appr_acts | ملف: 2026-12-28_v771a_down.sql |
