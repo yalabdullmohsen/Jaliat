@@ -1,4 +1,4 @@
-const C='jaliyat-v786';
+const C='jaliyat-v788';
 const APP='593e99c0c8.16aa097c18';   /* بصمتا app.js وapp-more.js لهذه النسخة، يكتبها tools/app_parts.js */
 const ROOT=new URL('./',self.registration.scope);
 const CORE_SDK=new URL('vendor/supabase-js@2.45.4/supabase.js',ROOT).href;
