@@ -70,3 +70,4 @@
 | v780f_permit_no_time_title | ملف: 2026-12-28_v780f_down.sql |
 | v780g_reply_of_ours | ملف: 2026-12-28_v780g_down.sql |
 | v780h_unread_replies | ملف: 2026-12-28_v780h_down.sql |
+| v781a_counter_auto | ملف: 2026-12-28_v781a_down.sql |

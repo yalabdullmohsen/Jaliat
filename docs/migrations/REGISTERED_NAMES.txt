@@ -480,3 +480,4 @@ v780e_fn_costs
 v780f_permit_no_time_title
 v780g_reply_of_ours
 v780h_unread_replies
+v781a_counter_auto
