@@ -16,11 +16,13 @@ function wqPlace(w, o){ const R = o.rows, N = o.norm; if (!R.length) return null
   const dec = notes.some(x => WP_YES.test(x.n) || WP_DEC.test(x.n) && !WP_ASK.test(x.n)), ask = notes.findLast(x => WP_ASK.test(x.n) && !WP_YES.test(x.n));
   if (i < 0) return { k:o.reply || dec ? "written" : ask ? "ask" : days > 3 ? "late" : "wait", at:last, days, note:dec ? "" : ask?.t || "" };
   if (o.reply || dec) return null; return { k:ask ? "ask" : "back", at:wpDay(R[i]), days:wpWork(wpDay(R[i]), o.today), note:ask?.t || "" }; }
+/* كتاب بمواعيد مؤرخة بلا مدة ممتدة: آخرها، وإلا فارغ (كحارس القاعدة permit_dates_why) */
 /* مواعيده كلها مضت (محاضرة أو حجز بتاريخ، بلا مدة ممتدة): المتابعة لا تفيد. تواريخ الكتب السابقة المشار إليها لا تُحسب مواعيد */
-function wpPast(body, from, today){ if (/لمدة|[أا]شهر|[أا]سبوعي|تجديد|اعتبار|ابتداء/.test(body || "")) return false;
-  const D = [...String(body || "").matchAll(/(\d{1,2})\/(\d{1,2})\/(20\d\d)/g)].map(m => `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`).filter(d => d > from); return D.length > 0 && D.every(d => d < today); }
+function wpOnce(body, from){ if (/لمدة (?:سنة|عام|شهر)|[0-9ةه)] ?[أا]شهر(?![ء-ي])|شهرين|شهور|كل [أا]سبوع|[أا]سبوعي|[أا]سابيع|تجديد|اعتبار|ابتداء/.test(body || "")) return "";
+  const D = [...String(body || "").matchAll(/(\d{1,2})\/(\d{1,2})\/(20\d\d)/g)].map(m => `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`).filter(d => d > from); return D.sort().at(-1) || ""; }
+function wpPast(body, from, today){ const d = wpOnce(body, from); return !!d && d < today; }
 /* WQPLACE-PURE-END */
-if (typeof module !== "undefined") module.exports = { wqPlace, wpWork, wpPast, WP };
+if (typeof module !== "undefined") module.exports = { wqPlace, wpWork, wpPast, wpOnce, WP };
 
 /* الحركات لا تُحمَّل مع القائمة: تُجلب دفعة واحدة لما ينتظر وحده */
 const WPL = { asked:new Set(), busy:false };
