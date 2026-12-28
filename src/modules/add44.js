@@ -39,7 +39,7 @@ function lmapDraw0(){ const el = $("#lmap"); if (!el || !window.L) return; if (L
   Object.values(by).forEach(({ m, L:ls }) => { const p = areaXY(m); if (!p) { miss++; return; } n++;
     const mk = L.circleMarker(p, { radius:Math.min(16, 6 + ls.length * 1.5), color:"#fff", weight:1.5, fillColor:GOV_C[m.gov] || "#17654D", fillOpacity:.85 }).addTo(LMAP)
       .bindPopup(`<div dir="rtl" style="font-family:inherit;min-width:200px"><b>${esc(m.name)}</b><br><span class="km-m">${esc(m.area || "")}، ${esc(m.gov || "")}</span><hr class="km-hr">${ls.slice(0, 8).map(e => `<div style="margin:3px 0"><b>${esc(e.comm || "")}</b> · ${esc(e.type || "درس")}<br><span class="km-m">${esc(daysText(e))} ${esc(e.time || "")}${e.lect ? " · " + esc(e.lect) : ""}</span></div>`).join("")}${ls.length > 8 ? `<div class="km-m">و${ls.length - 8} أخرى</div>` : ""}</div>`);
-    items.push({ t:m.name, s:[m.area, m.gov].filter(Boolean).join("، "), p, mk }); });
+    items.push({ t:m.name, s:locTx(m, "، "), p, mk }); });
   KWMAP.search(LMAP, items);
   const s = $("#lm-s"); if (s) s.textContent = `${arCount(live.length, "نشاط", { adj:"جارٍ" })} في ${arCount(n, "مسجد", { acc:1 })}${miss ? `، و${arCount(miss, "مسجد")} بلا منطقة معروفة` : ""}.`; }
 function lmapLoad(){ KWMAP.loadMap(lmapDraw); }

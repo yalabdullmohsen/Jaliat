@@ -51,7 +51,7 @@ function rq340NoticeHtml(heading){
   const head=heading ? '<div class="nt-h">طلبات مسندة إليك</div>' : "";
   return head + '<div class="nt-l">' + rows.map(({r,unread})=>`<button type="button" class="nt-i${unread ? " new" : ""}" data-jl-assigned-notice="${esc(String(r.id))}" style="--c:var(--gold)">
     <span class="nt-ic"><svg><use href="#i-req"/></svg></span>
-    <span class="nt-b"><span class="nt-t">أُسند إليك الطلب ${esc(rqNo(r))}</span><span class="nt-d">${esc([r.data?.kind || "طلب منسق", r.data?.comm].filter(Boolean).join("، "))}</span><span class="nt-m"><span class="nt-cta">فتح الطلب ‹</span></span></span>${unread ? `<i class="nt-dot" aria-label="غير مقروء"></i>` : ""}</button>`).join("") + '</div>';
+    <span class="nt-b"><span class="nt-t">أُسند إليك الطلب ${esc(rqNo(r))}</span><span class="nt-d">${esc([r.data?.kind || "طلب منسق", r.data?.comm].filter(Boolean).join("، "))}</span><span class="nt-m"><span class="nt-cta">فتح الطلب ›</span></span></span>${unread ? `<i class="nt-dot" aria-label="غير مقروء"></i>` : ""}</button>`).join("") + '</div>';
 }
 document.addEventListener("click", ev=>{
   const b=ev.target.closest?.("[data-jl-assigned-open],[data-jl-assigned-notice]");

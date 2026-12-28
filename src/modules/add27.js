@@ -52,7 +52,7 @@ function avAnswer(){
 function avPicks(){
   const q = nkey(S.av.q || ""); if (!q || avM()) return "";
   const L = S.mosques.filter(m => nkey(m.name + " " + (m.area || "") + " " + (m.gov || "")).includes(q.replace(/^مسجد\s*/, ""))).slice(0, 7);
-  return L.length ? L.map(m => `<button type="button" class="avx-pick" data-avmos="${m.id}"><b>مسجد ${esc(m.name)}</b><span>${esc([m.area, m.gov].filter(Boolean).join(" · "))}</span></button>`).join("") : `<div class="avx-none">لا يوجد مسجد بهذا الاسم</div>`;
+  return L.length ? L.map(m => `<button type="button" class="avx-pick" data-avmos="${m.id}"><b>مسجد ${esc(m.name)}</b><span>${esc(locTx(m))}</span></button>`).join("") : `<div class="avx-none">لا يوجد مسجد بهذا الاسم</div>`;
 }
 function vAvail0(){
   const a = S.av, m = avM();
@@ -61,7 +61,7 @@ function vAvail0(){
   return `<div class="avx">
     <div class="avx-top" id="av-out">${avAnswer()}</div>
     <div class="avx-step"><label>المسجد</label>
-      ${m ? `<button type="button" class="avx-chosen" data-avclear><span><b>مسجد ${esc(m.name)}</b><small>${esc([m.area, m.gov].filter(Boolean).join(" · "))}</small></span><i>تغيير</i></button>`
+      ${m ? `<button type="button" class="avx-chosen" data-avclear><span><b>مسجد ${esc(m.name)}</b><small>${esc(locTx(m))}</small></span><i>تغيير</i></button>`
         : `<div class="avx-search"><svg><use href="#i-search"/></svg><input id="av-q" placeholder="اكتب اسم المسجد أو المنطقة" autocomplete="off" value="${esc(a.q || "")}"></div><div class="avx-picks" id="av-picks">${avPicks()}</div>`}</div>
     <div class="avx-step"><label>اليوم</label><div class="avx-seg">${days.map(([l, d]) => `<button type="button" class="${a.date === d ? "on" : ""}" data-avdate="${d}">${l}</button>`).join("")}
       <label class="avx-date${custom ? " on" : ""}"><input type="date" id="av-date" value="${esc(a.date)}"><span>${custom ? fmt(a.date) : "تاريخ آخر"}</span></label></div></div>

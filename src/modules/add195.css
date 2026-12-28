@@ -2,7 +2,7 @@
 .sr-g{border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface);margin-bottom:8px}
 .sr-g>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;cursor:pointer;list-style:none}
 .sr-g>summary::-webkit-details-marker{display:none}
-.sr-g>summary::after{content:"‹";font-size:var(--fs-xl);color:var(--muted);transition:transform var(--t-base)}.sr-g[open]>summary::after{transform:rotate(-90deg)}
+.sr-g>summary::after{content:"›";font-size:var(--fs-xl);color:var(--muted);transition:transform var(--t-base)}.sr-g[open]>summary::after{transform:rotate(-90deg)}
 .sr-gt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.sr-gt small{color:var(--muted);font-size:var(--fs-xs)}
 .sr-gc{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .sr-gb{padding:0 10px 10px;display:grid;gap:8px}

@@ -1,3 +1,11 @@
+"3WtrT69":function(t,e){const n=t.dataset.ia2rid,s=String(t.value||"").trim().slice(0,60);IA.ren=null,e&&s&&LS.set(iaHKey(),iaHist().map(a=>a.id===n?{...a,title:s,named:!0}:a)),iaPaint()},
+"TLD45Is":function(t){let e=[];try{e=iaSnap()}catch(r){logErr("ia3:snap",r)}const n=String(S.me?.name||"").trim().split(/\s+/)[0],a=+new Date().toLocaleString("en-US",{hour:"numeric",hour12:!1,timeZone:"Asia/Kuwait"})<12?"صباح الخير":"مساء الخير",o=t.title||"الرئيسية",i=[...new Set([...iaSuggest(t).filter(r=>!/^صغ خطاب شكر/.test(r)).slice(0,3),"كم عدد الكتب؟","ملخص الوضع"])].slice(0,5);return`<div class="ia3-hello">
+    <div class="ia3-hero">${IA_LOGO}<div><h3>${esc(a+(n?"، "+n:""))}</h3><p>اسألني عن أي شيء في إنجاز، وأجيبك من بياناتك مباشرة.</p></div></div>
+    ${e.length?`<div class="ia3-snap" role="list">${e.map(r=>`<button type="button" role="listitem" class="ia3-st${r.n?" ia3-"+esc(r.tone):" ia3-zero"}" data-iasug="${esc(r.q)}"><i aria-hidden="true"></i><b>${esc(r.n)}</b><span>${esc(r.k)}</span></button>`).join("")}</div>`:""}
+    <section class="ia3-sec"><h4>ابدأ بسؤال · ${esc(o)}</h4><div class="ia3-sug">${i.map(r=>`<button type="button" data-iasug="${esc(r)}"><span>${esc(r)}</span>${IA3_CHEV}</button>`).join("")}</div></section>
+    <details class="ia-all"><summary>كل ما أستطيع مساعدتك فيه</summary><div class="ia-gw">${iaGroups().map(r=>`<section class="ia-grp"><h5><svg aria-hidden="true"><use href="#${esc(r.ic)}"/></svg>${esc(r.t)}</h5><ul>${r.q.map(c=>`<li><button type="button" data-iasug="${esc(c)}">${esc(c)}</button></li>`).join("")}</ul></section>`).join("")}</div></details></div>`},
+"HJ1szE0":function(t,e){const s=`أنت محلل أسئلة في نظام «إنجاز» لقسم الجاليات بوزارة الشؤون الإسلامية في الكويت. حوّل سؤال الموظف (بالفصحى أو اللهجة الكويتية أو الإنجليزية، وقد يحوي أخطاء إملائية) إلى خطة JSON فقط.
+الموضوعات (dom):
 ${Object.entries(IA4_DOMS).map(([i,r])=>`${i} = ${r}`).join(`
 `)}
 العمليات (ops): count عدد، list عرض، late المتأخر، missing البيانات الناقصة، errors تدقيق الأخطاء، conflict التعارضات، dist توزيع حسب بُعد، why أسباب التأخير، sort ترتيب حسب الأهمية، summary ملخص، compare مقارنة.

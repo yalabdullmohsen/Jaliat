@@ -65,7 +65,7 @@ function txFilters(){
 
 /* ---------- التفاصيل ---------- */
 function txLinkBtn(l){ const lbl = `<span class="tx-lt">${esc(TX_LINK[l.t] || l.t)}</span><b>${txTx(l.label)}</b><span class="tx-via">${esc(l.via)}</span>`;
-  return `<button type="button" class="tx-link ${l.st === "مقترح" ? "sug" : ""}" data-txlink="${esc(l.t)}:${esc(l.id)}">${lbl}<span class="tx-ar" aria-hidden="true">‹</span></button>`; }
+  return `<button type="button" class="tx-link ${l.st === "مقترح" ? "sug" : ""}" data-txlink="${esc(l.t)}:${esc(l.id)}">${lbl}<span class="tx-ar" aria-hidden="true">›</span></button>`; }
 function txDetailHTML(){
   const r = txFind(TX.sel);
   if (!r) return `<div class="tx-empty tx-pick">${TX.loaded ? "اختر معاملة من القائمة لعرض تفاصيلها وخطها الزمني" : ""}</div>`;
