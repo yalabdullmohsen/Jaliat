@@ -53,6 +53,8 @@ test("JL-SYNC-2: نافذة القراءة يومان قبل آخر مزامنة
   const now = Date.parse("2026-12-28T07:00:00Z"), sync = { last: "2026-12-28T06:49:00Z" }, L = (id, la, no) => ({ id, dir:"out", no:no || "2612-000" + id, last_action:la });
   assert.equal(W.since(sync, [], now), "2026-12-26T09:49");
   assert.equal(W.since(sync, [L("1", "2026/12/21 11:06"), L("2", "2026/12/08 10:08"), { id:"9", dir:"in", parent:"2" }, L("3", "2026/11/01 08:00"), L("4", "2026/12/10 08:00", "2612-0004-02")], now), "2026-12-21T11:06");
+  assert.equal(W.since(sync, [L("2", "2026/12/17 09:26"), { id:"9", dir:"in", parent:"2", doc_date:"24/12/2026" }], now), "2026-12-17T09:26", "رده مكتوب ولم نرَ رجوعه: يبقى في النافذة");
+  assert.equal(W.since(sync, [L("2", "2026/12/25 09:26"), { id:"9", dir:"in", parent:"2", doc_date:"24/12/2026" }], now), "2026-12-26T09:49", "رجع: يخرج منها");
 });
 test("B15: انتهاء عقد الإيجار على الخادم = توقف الجهاز الذي التقطها، فتُتاح «مزامنة الآن» لاستئنافها", () => {
   const req = { status: "running", requested_at: new Date(T0 - 60e3).toISOString(), claimed_at: new Date(T0 - 50e3).toISOString() };

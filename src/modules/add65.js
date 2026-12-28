@@ -25,7 +25,7 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-pe
 const PRN = new WeakMap(); /* نتيجة كل كتاب محفوظة ما دام نصه لم يتغير */
 const pRenOf = x => { if (!x) return ""; const b = x.body0 ?? x.body ?? "", c = PRN.get(x); if (c && c.b === b && c.s === x.subj) return c.v; const t = `${x.subj || ""} ${b}`.replace(/[\u200e\u200f\u2066-\u2069]/g, ""); const v = pNo((t.match(RN443) || (/تجديد/.test(x.subj || "") && t.match(/كتابنا\s*(?:رقم|المرقم)?\s*\(?\s*(\d{4}\s*-\s*\d{4})/)) || [])[1]); PRN.set(x, { b, s:x.subj, v }); return v; };
 function pWqItems(w){ return crsMerge(pWqItems0(w), w); }
-function pWqItems0(w){ const par = wqParent(w), top = par || w, nos = new Set([w.no, par?.no, ...wqKids(top).map(k => k.no)].filter(Boolean)), ren = pRenOf(top);
+function pWqItems0(w){ if (pauHeldW(w)) return []; const par = wqParent(w), top = par || w, nos = new Set([w.no, par?.no, ...wqKids(top).map(k => k.no)].filter(Boolean)), ren = pRenOf(top);
   const forThis = p => nos.has(p.data?.book?.no) || [...nos].some(n => String(p.data?.note || "").includes(n));
   const cutE = new Set([top, w].flatMap(x => pauCut(x)).map(x => x.act_id)), T = WC.kind(top.subj) !== "add" && [top, w].map(x => ({ x, R:wtRead(x)?.rows || [] })).find(t => t.R.length);
   /* v692: جدول الكتاب هو المرجع صفًا صفًا: ما له تصريح ساري يُترك ولو كان على نشاط آخر، وما لم يُسجَّل نشاطه يصدر من صفه */
@@ -47,7 +47,7 @@ function pItemForm(it){ if (it.e && !it.top) return permitForm({ act_id:it.e.id 
 /* بعد الإصدار الجماعي: ملف PDF لكل تصريح */
 async function pBulkFiles(rows){ closeDrawer(); render();
   for (let i = 0; i < rows.length; i++) { toast(`يجهّز ملف PDF ${i + 1} من ${rows.length}…`); try { await permitView(rows[i].id); await permitPdf(rows[i].id); } catch (e) { logErr("add65:31", e); } } }
-async function pBulk(wid){ const w = wqById(wid); if (!w) return; if (!PAU.L) await pauLoad(); const items = pReady(w); if (!items.length) return toast(pWqItems(w).length ? "الباقي في هذا الكتاب وقته يخالف شرط الرد، اتفق مع المنسق على وقت آخر أولًا" : wqAllCut(w) ? "استثنت الجهة كل دروس هذا الكتاب، فلا يصدر لها تصريح" : "كل أنشطة هذا الكتاب صدرت لها تصاريح");
+async function pBulk(wid){ const w = wqById(wid); if (!w) return; if (!PAU.L) await pauLoad(); if (!PAU.L) return toast("تعذّر التأكد من الموافقات المحجوزة، أعد المحاولة"); const hold = pauHeldW(w); if (hold) return toast(hold.reason); const items = pReady(w); if (!items.length) return toast(pWqItems(w).length ? "الباقي في هذا الكتاب وقته يخالف شرط الرد، اتفق مع المنسق على وقت آخر أولًا" : wqAllCut(w) ? "استثنت الجهة كل دروس هذا الكتاب، فلا يصدر لها تصريح" : "كل أنشطة هذا الكتاب صدرت لها تصاريح");
   closeDrawer(); if (items.length === 1) return setTimeout(() => pItemForm(items[0]), 60); const rows = [], fail = []; window.PBULK = rows;
   try { for (let i = 0; i < items.length; i++) { const it = items[i]; toast(`يصدر التصريح ${i + 1} من ${items.length}…`);
       pItemForm(it);

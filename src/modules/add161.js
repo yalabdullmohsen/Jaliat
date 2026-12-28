@@ -38,7 +38,9 @@ const WQNOW = {
   OPEN_DAYS: 25,
   since(sync, docs, now){ const l = sync && sync.last ? new Date(sync.last).getTime() : NaN; if (!(l > 0)) return "";
     const wqT = t => new Date(t + 3 * 36e5).toISOString().slice(0, 16), base = wqT(l - 2 * 864e5), min = wqT((now || Date.now()) - WQNOW.OPEN_DAYS * 864e5);
-    const L = Array.isArray(docs) ? docs : [], done = new Set(L.filter(w => w.dir === "in" && w.parent).map(w => String(w.parent)));
+    const L = Array.isArray(docs) ? docs : [], wnD = s => String(s || "").replace(/^(\d{2})\/(\d{2})\/(\d{4}).*/, "$3-$2-$1"), rep = new Map(L.filter(w => w.dir === "in" && w.parent).map(w => [String(w.parent), wnD(w.doc_date)]));
+    /* وصل رده وحركة كتابه عندنا أقدم من الرد: كُتب ولم نرَ رجوعه، فيبقى في النافذة حتى تُقرأ عودته (وعليها ينتظر تصريحه) */
+    const wnD0 = min.slice(0, 10), done = { has:id => rep.has(id) && !(rep.get(id) >= wnD0 && rep.get(id) >= wnA(L.find(w => String(w.id) === id)?.last_action)) }, wnA = s => String(s || "").slice(0, 10).replace(/\//g, "-");
     return L.filter(w => w.dir === "out" && /^\d{4}-\d{4}$/.test(w.no || "") && !done.has(String(w.id)))
       .map(w => (/^(\d{4})\/(\d{2})\/(\d{2}) (\d{2}:\d{2})/.exec(w.last_action || "") || []).slice(1)).filter(m => m.length).map(m => `${m[0]}-${m[1]}-${m[2]}T${m[3]}`)
       .filter(t => t >= min).reduce((a, t) => t < a ? t : a, base); }
@@ -49,7 +51,7 @@ let wqNowBtn, wqNowLine, wqNowGo;   /* زر «مزامنة الآن» وسطر �
 if (typeof window !== "undefined") {
   S.wqReq = null; S.wqStep = "";
   const busy = () => ["pending", "running"].includes(WQNOW.state(S.wqReq, S.wqSync, Date.now()).phase);
-  wqNowBtn = () => !S.canWrite ? "" : `<button type="button" class="btn" data-wqnow ${busy() ? "disabled" : ""}>${busy() ? "جارٍ…" : "مزامنة الآن"}</button>`;
+  wqNowBtn = () => !S.canWrite || S.me?.dept === "com_w" ? "" : `<button type="button" class="btn" data-wqnow ${busy() ? "disabled" : ""}>${busy() ? "جارٍ…" : "مزامنة الآن"}</button>`;
   wqNowLine = () => { if (!S.canWrite) return ""; const st = WQNOW.state(S.wqReq, S.wqSync, Date.now(), S.wqStep);
     return st.text ? `<span class="s wqnow ${st.phase === "failed" ? "bad-t" : ""}" role="status">${esc(st.text)}</span>` : ""; };
 
@@ -69,7 +71,7 @@ if (typeof window !== "undefined") {
     if (e.data.state === "working") { S.wqStep = String(e.data.step || ""); wqRenew(); render(); return; }
     if (e.data.state === "failed") await sb.rpc("wq_sync_fail_me", S.wqLease ? { p_id: S.wqReq.id, p_error: String(e.data.error || ""), p_token: S.wqLease } : { p_id: S.wqReq.id, p_error: String(e.data.error || "") });
     S.wqLease = null;
-    if (e.data.state === "done") toast(`✓ تمت المزامنة: قُرئ ${arCount(e.data.read || 0, "كتاب")} وحُفظ ${e.data.n || 0} في إنجاز`);
+    if (e.data.state === "done") toast(e.data.miss?.length ? `تمت المزامنة، ولم يُفتح ${arCount(e.data.miss.length, "رد")}: ${e.data.miss.join("، ")}` : `✓ تمت المزامنة: قُرئ ${arCount(e.data.read || 0, "كتاب")}${e.data.subs ? `، والردود كلها (${e.data.subs} من ${e.data.subs})` : ""}`);
     wqNowTick();
   });
   // تجديد عقد الإيجار ما دام الجسر يبلّغ بخطوات (كل دقيقة على الأكثر)
@@ -86,7 +88,7 @@ if (typeof window !== "undefined") {
     const { data: { session } } = await sb.auth.getSession();
     if (!session?.access_token) return;
     S.wqStep = "فتح وثيقة على هذا الجهاز"; render();
-    window.postMessage({ type: "jaliyat-wq-sync", job: { id: req.id, url: `${SB_URL}/functions/v1/watheqa-ingest`, token: session.access_token, anon: SB_KEY, since: WQNOW.since(S.wqSync, S.wq), max: 300, att_ids: wqAttPendingIds() } }, location.origin);
+    window.postMessage({ type: "jaliyat-wq-sync", job: { id: req.id, url: `${SB_URL}/functions/v1/watheqa-ingest`, token: session.access_token, anon: SB_KEY, since: WQNOW.since(S.wqSync, S.wq), max: 300, ids: await wqHeldIds() } }, location.origin);
   }
   /* يطلب المزامنة (زر وثيقة وزر التصاريح)؛ يعيد false إن لم يُسجَّل الطلب */
   wqNowGo = async () => { if (busy()) return true;

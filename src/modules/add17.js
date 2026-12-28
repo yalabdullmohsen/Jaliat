@@ -10,9 +10,14 @@ async function loadWqBase(){ const [r, s] = await Promise.all([sbAll("watheqa_do
 async function wqLoadActions(w){ if (!w || w.actions !== undefined) return false; const { data, error } = await sb.from("watheqa_docs").select("actions").eq("id", w.id).maybeSingle(); if (error) return false; w.actions = data?.actions ?? null; return true; }
 async function loadPermitsBase(){ const now = latest("permits"), { data, error } = await sbAll("permits", { order:[["issued_at", false]] }); if (!error && now()) S.permits = data || S.permits || []; let a = womenOnly() ? { data:null } : await sb.rpc("permit_assets_get"); if (p0Missing(a.error)) { const x = await sb.from("settings").select("value").eq("key", "permit_assets").maybeSingle(); a = { data:x.data?.value }; } S.pAssets = (!a.error && a.data) || {}; const g = await sbAll("permit_grants", { order:[["created_at", false]], max:500 }); if (!g.error) S.grants = g.data || S.grants || []; }
 let wqCh = null;
-function liveWq(){ if (wqCh) sb.removeChannel(wqCh); wqCh = sb.channel("wq").on("postgres_changes", { event:"*", schema:"public", table:"watheqa_docs" }, p => { if (p.new?.id) S.wq = [wqAttJoin(p.new), ...S.wq.filter(x => x.id !== p.new.id)]; if (S.view === "watheqa" && $("#drawer").hidden) render(); })
-  .on("postgres_changes", { event:"*", schema:"public", table:"permits" }, p => { S.permits = p.eventType === "DELETE" ? S.permits.filter(x => x.id !== p.old?.id) : [p.new, ...S.permits.filter(x => x.id !== p.new.id)]; if (S.view === "permits" && $("#drawer").hidden) render(); })
-  .on("postgres_changes", { event:"*", schema:"public", table:"permit_grants" }, p => { if (p.new?.id) S.grants = [p.new, ...S.grants.filter(x => x.id !== p.new.id)]; if (["permits", "tasks", "home"].includes(S.view) && $("#drawer").hidden) render(); }).subscribe(); }
+/* v790: التحديث المباشر لا يحمل النص الطويل الذي لم يتغير (نص الكتاب، نص المرفقات، الحركات): يبقى ما قُرئ منه بدل أن يسقط جدول الكتاب من الشاشة */
+function wqLiveRow(n){ const o = S.wq.find(x => x.id === n.id); if (o) for (const c of [...WQ_COLS.split(","), "actions"]) if (n[c] === undefined) { const v = c === "body" ? o.body0 ?? o.body : o[c]; if (v !== undefined) n[c] = v; }
+  return wqAttJoin(n); }
+/* المزامنة تصل حدثًا لكل كتاب: الصفحة تُرسم مرة للدفعة لا مرة لكل كتاب، ومثلها إصدار التصاريح دفعة */
+let wqLvT = 0; const wqLvV = new Set(); function wqLiveSoon(...views){ views.forEach(v => wqLvV.add(v)); wqLvT ||= setTimeout(() => { wqLvT = 0; const hit = wqLvV.has(S.view); wqLvV.clear(); if (hit && $("#drawer").hidden) render(); }, 400); }
+function liveWq(){ if (wqCh) sb.removeChannel(wqCh); wqCh = sb.channel("wq").on("postgres_changes", { event:"*", schema:"public", table:"watheqa_docs" }, p => { if (p.new?.id) S.wq = [wqLiveRow(p.new), ...S.wq.filter(x => x.id !== p.new.id)]; wqLiveSoon("watheqa"); })
+  .on("postgres_changes", { event:"*", schema:"public", table:"permits" }, p => { S.permits = p.eventType === "DELETE" ? S.permits.filter(x => x.id !== p.old?.id) : [p.new, ...S.permits.filter(x => x.id !== p.new.id)]; wqLiveSoon("permits"); })
+  .on("postgres_changes", { event:"*", schema:"public", table:"permit_grants" }, p => { if (p.new?.id) S.grants = [p.new, ...S.grants.filter(x => x.id !== p.new.id)]; wqLiveSoon("permits", "tasks", "home"); }).subscribe(); }
 const wqDate = w => { const m = (w.doc_date || "").match(/(\d{2})\/(\d{2})\/(\d{4})/); return m ? `${m[3]}-${m[2]}-${m[1]}` : (w.created || "").replace(/\//g, "-").slice(0, 10); };
 /* تاريخ الموافقة = تاريخ صدورها من الجهة (كتاب الرد «لا مانع»)، لا تاريخ إرسال طلبنا */
 const wqApDate = w => { if (w.approval) return wqDate(w); const r = S.wq.filter(x => x.approval && (x.refs || []).includes(w.no)).sort((a, b) => wqDate(a).localeCompare(wqDate(b)))[0]; return r ? wqDate(r) : wqDate(w); };
@@ -100,7 +105,7 @@ function vWatheqa0(){
   return `<div class="wq-head panel"><div class="panel-b"><div>${wqSyncLine()}<span class="s">${esc(I.why || arCount(base.length, "كتاب"))}</span>${wqNowLine()}</div>
       <div class="br-acts">${wqNowBtn()}<button type="button" class="btn" data-ext="${WATHEQA}">فتح وثيقة</button></div></div></div>
     ${wqkPane()}<div class="wq-tiles">${tiles.map(([k, t, s, n, c]) => `<button type="button" class="wq-tile ${c}${tab === k ? " on" : ""}" data-wqt="${tab === k ? "all" : k}"><b class="num">${n}</b><span>${t}</span><small>${s}</small></button>`).join("")}</div>
-    ${part(woPanel)}${part(wqTodoBox)}<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input type="search" class="f" id="wqq" data-fk="wqq" placeholder="ابحث برقم الكتاب أو الجالية أو اسم المنسق أو المسجد…" value="${esc(S.f.wqq || "")}"></div>
+    ${part(woPanel)}${part(wqTodoBox)}${part(wpBox)}<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input type="search" class="f" id="wqq" data-fk="wqq" placeholder="ابحث برقم الكتاب أو الجالية أو اسم المنسق أو المسجد…" value="${esc(S.f.wqq || "")}"></div>
       ${tab !== "all" ? `<button type="button" class="btn btn-ghost" data-wqt="all">عرض الكل (${base.length})</button>` : ""}</div>
     <div class="wq-list">${groups.map(([m, G]) => `<div class="wq-mh">${m ? monLabel(m) : "بدون تاريخ"} <span class="num">${G.length}</span></div>${G.map(card).join("")}`).join("") || `<div class="empty">لا توجد كتب في هذا التصنيف</div>`}</div>`;
 }

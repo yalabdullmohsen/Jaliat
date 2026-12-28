@@ -1308,7 +1308,7 @@ function live(){
   channel = sb.channel("all");
   for (const t of ["acts","khatibs","notes","refs"]) channel.on("postgres_changes", { event:"*", schema:"public", table:t }, p => {
     if (p.eventType === "DELETE") { if (t !== "refs") { S[t].delete(p.old.id); SRV.delete(t + ":" + p.old.id); } }
-    else putRow(t, p.new);
+    else if (p.new.data !== undefined) putRow(t, p.new);   /* v790: بيانات لم تتغير لا تصل مع التحديث، فلا تُفرَّغ القائمة */
     schedule(); loadAuditSoon();
     if (typeof onRemote === "function") onRemote(t, p);
   });

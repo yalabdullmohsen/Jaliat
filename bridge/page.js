@@ -15,7 +15,7 @@ window.addEventListener("message", e => {
   // «مزامنة الآن» من هذا الجهاز (يقرأ وثيقة بجلسة الموظف ويرسل الكتب بجلسة «إنجاز»)
   if (e.data?.type === "jaliyat-wq-sync" && e.data.job && typeof e.data.job === "object") {
     const j = e.data.job;
-    chrome.runtime.sendMessage({ type: "wq-sync", job: { id: String(j.id), url: String(j.url || ""), token: String(j.token || ""), anon: String(j.anon || ""), since: String(j.since || ""), max: +j.max || 300, att_ids: Array.isArray(j.att_ids) ? j.att_ids.map(String).filter(x => /^\d+$/.test(x)).slice(0, 80) : [] } },
+    chrome.runtime.sendMessage({ type: "wq-sync", job: { id: String(j.id), url: String(j.url || ""), token: String(j.token || ""), anon: String(j.anon || ""), since: String(j.since || ""), max: +j.max || 300, ids: Array.isArray(j.ids) ? j.ids.map(String) : [] } },
       r => { if (!r?.ok) window.postMessage({ type: "jaliyat-wq-sync-status", id: String(j.id), state: "failed", error: r?.busy ? "مزامنة أخرى جارية على هذا الجهاز، انتظر اكتمالها" : "لم تستجب إضافة الجسر" }, location.origin); });
   }
   // 3.0.1: فتح وثيقة من الخلفية (مسار داخل وثيقة فقط)، وإشعار الدخول الجديد في «إنجاز» يرفع إيقاف الجدولة
@@ -23,7 +23,7 @@ window.addEventListener("message", e => {
   if (e.data?.type === "jaliyat-signed-in") chrome.runtime.sendMessage({ type: "wq-signed-in" });
   // رد «إنجاز» على سؤال الجدولة: الجلسة للدورة الحالية فقط (لا تُخزَّن)، والجدولة وآخر مزامنة
   if (e.data?.type === "jaliyat-auth" && AUTHQ.has(e.data.n)) { const d = e.data, f = AUTHQ.get(d.n); AUTHQ.delete(d.n);
-    f(d.none ? null : { token: String(d.token || ""), anon: String(d.anon || ""), dev: String(d.dev || ""), since: String(d.since || ""), last: String(d.last || ""),
+    f(d.none ? null : { token: String(d.token || ""), anon: String(d.anon || ""), dev: String(d.dev || ""), since: String(d.since || ""), ids: Array.isArray(d.ids) ? d.ids.map(String) : [], last: String(d.last || ""),
       sched: d.sched && typeof d.sched === "object" ? JSON.parse(JSON.stringify(d.sched)) : null }); }
 });
 const AUTHQ = new Map();
@@ -35,5 +35,5 @@ chrome.runtime.onMessage.addListener((m, _s, reply) => {
   if (m?.type === "wq-sync-status") window.postMessage({ ...m, type: "jaliyat-wq-sync-status" }, location.origin);
 });
 // v3.0.1 (كقيود 3.0.0): بلا تعديل ترويسات ولا تضمين، أضيق صلاحيات، تجهيز الكتب دون إرسال آلي، طلبات موقّعة دائمًا، فحص المرفقات بمحتواها
-document.documentElement.dataset.copilotBridgeV = "3.2.0";
+document.documentElement.dataset.copilotBridgeV = "4.0.0";
 document.documentElement.dataset.copilotBridgeSched = "1"; // 3.0.1: جدولة ذاتية وطابور مرفقات وفتح وثيقة من الخلفية

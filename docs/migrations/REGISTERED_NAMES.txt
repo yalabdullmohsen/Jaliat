@@ -485,3 +485,5 @@ v785a_staff_pw_forgot
 v786a_reply_refs_batch
 v786b_reply_refs_once
 v788a_portal_notices
+v790a_permit_after_return
+v791a_wq_women

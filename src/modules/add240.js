@@ -97,7 +97,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
   function eligible(t){
     if (t.closest("[data-tx-off]") || t.parentElement?.closest("table")) return false;
     if (t.dataset.cards) return !!t.tHead;   /* v408: جدول عريض مركّب الرأس يعطي تسميات أعمدته بنفسه فيصير بطاقات على الجوال */
-    if (SKIP_CLS.test(t.className || "") || t.closest(".cal,.cal-grid,#tr-card")) return false;
+    if (SKIP_CLS.test(t.className || "") || t.closest(".cal,.cal-grid,#tr-card,.lt-b")) return false;
     return !!headRow(t);
   }
   function setup(t){

@@ -29,7 +29,7 @@ function crsCovered(e){ const keys = (e.names || []).length ? e.names : lectName
 hookOn("permitForm", (r, p, g) => {
   try { const e = S.form?.kind === "permit" && !S.form.edit && S.form.act ? S.byId.get(S.form.act) : null; if (!e || apprOf(e).k === "no") return r;
     /* الكتاب هو الأصل: لا يُكتب مع زملائه من استثنته الجهة، ولا من لم تصل موافقته أو انتهت */
-    const crsWhy = o => { const a = apprOf(o); return a.k === "no" ? "استثنته الجهة" : o.id === e.id || o.doc && o.doc === e.doc ? "" : a.k !== "ok" ? "لم تصل موافقته" : a.end && a.end < TODAY ? "انتهت موافقته" : ""; };
+    const crsWhy = o => { const a = apprOf(o); return a.k === "no" ? "استثنته الجهة" : o.id === e.id || o.doc && o.doc === e.doc ? "" : a.k !== "ok" ? "لم تصل موافقته" : pauHeldOf(o.id, o.doc) ? "لم ترجع موافقته رسميًا" : a.end && a.end < TODAY ? "انتهت موافقته" : ""; };
     const all = crsGroup(e).filter(o => o.id === e.id || !crsCovered(o)), G = all.filter(o => !crsWhy(o));
     S.form.held = { act:e.id, t:all.filter(crsWhy).map(o => `${o.lect || "#" + o.n} (${crsWhy(o)})`).join("، ") };   /* يظهر في بطاقة المراجعة (add91) */
     if (G.length < 2) return r;

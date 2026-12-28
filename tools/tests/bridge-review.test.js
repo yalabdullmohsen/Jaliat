@@ -52,7 +52,7 @@ function boot({ session = {}, fetchImpl, wq = {}, alive = () => true, sys = {} }
 }
 const ok = (body, status = 200, hdr = {}) => ({ ok: status < 300, status, json: async () => body, headers: { get: k => hdr[String(k).toLowerCase()] ?? null }, arrayBuffer: async () => new ArrayBuffer(4) });
 const bin = (buf, status = 200) => ({ ok: status < 300, status, headers: { get: () => "text/html" }, arrayBuffer: async () => Uint8Array.from(buf).buffer });
-const syncJob = (o = {}) => ({ type: "wq-sync", job: { id: "s1", url: INGEST, token: "JWT", anon: "ANON", since: "", max: 300, att_ids: [], ...o } });
+const syncJob = (o = {}) => ({ type: "wq-sync", job: { id: "s1", url: INGEST, token: "JWT", anon: "ANON", since: "", max: 300, ids: ["900"], ...o } });
 const lastStatus = (b, t = "wq-status") => b.sent.filter(m => m.type === t).pop();
 const UPCHK_DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
@@ -69,7 +69,7 @@ test("مصدر الرسائل: المزامنة والكتب والتسجيل م
 
 test("(1)(2) لا تعديل ترويسات ولا تضمين: لا declarativeNetRequest ولا Copilot ولا واتساب، وأضيق صلاحيات", () => {
   const m = JSON.parse(SRC("manifest.json"));
-  assert.equal(m.version, "3.2.0"); assert.match(SRC("page.js"), /copilotBridgeV = "3\.2\.0"/);
+  assert.equal(m.version, "4.0.0"); assert.match(SRC("page.js"), /copilotBridgeV = "4\.0\.0"/);
   assert.deepEqual(m.permissions, ["storage", "alarms"], "storage.session لحالة العمل الجاري فقط، وalarms للجدولة الذاتية (3.0.1)");
   assert.deepEqual(m.host_permissions, ["https://watheqa.awqaf.gov.kw/*", SB + "/*"]);
   assert.equal(m.optional_permissions, undefined); assert.equal(m.optional_host_permissions, undefined);
@@ -127,7 +127,7 @@ test("(6) 3.0.1 المزامنة: الكتب بلا مرفقات، ثم الطا
     wq: { "wq-read": m => ({ ok: true, docs: [{ id: "11", noatt: m.job.noatt, att_files: [{ path: "11/9.pdf", b64: b64(PDF) }] }] }), "wq-att": m => att[m.id] }
   });
   assert.deepEqual(await b.send(syncJob(), SYS), { ok: true });
-  assert.deepEqual(await b.send(syncJob({ id: "s2" }), SYS), { ok: false, busy: true });
+  assert.deepEqual(await b.send(syncJob({ id: "s2" }), SYS), { ok: true, joined: true });
   b.loaded(100, "https://watheqa.awqaf.gov.kw/Inbox"); await settle(400);
   const posts = b.fetches.filter(f => f.u === INGEST);
   assert.equal(posts.length, 2); assert.notEqual(posts[0].o.headers["x-nonce"], posts[1].o.headers["x-nonce"]);
@@ -382,4 +382,39 @@ test("3.2.0: الرد الفرعي تُفتح مرفقاته من رابط كت�
   assert.deepEqual(await run({ token:"t" }, ["844611", "150001", "9"]), { 844611:"162403" }); assert.match(url, /watheqa_docs\?select=id,no,parent/);
   const fail = new Function("SB", "fetch", fn + "; return subParents;")("https://x", async () => { throw new Error("net"); }); assert.deepEqual(await fail({}, ["1"]), {});
   assert.match(SRC("wq.js"), /id=\$\{encodeURIComponent\(parent \|\| id\)\}\$\{parent \? "&archive="/);
+});
+test("3.2.1: الأحدث حركة أولًا من كل الصناديق، وحد الردود الفرعية يتسع لها كلها", () => {
+  const wq = SRC("wq.js"), pick = n => wq.split("\n").find(l => l.trim().startsWith(`const ${n} = `));
+  const newest = new Function(pick("lastOf") + pick("newest") + "return newest;")(), d = (id, t) => ({ id, row:["", "", "", "", "", "", "", t, ""] });
+  const own = Array.from({ length:200 }, (_, i) => d("o" + i, "2026/12/10 08:00")), mgr = [d("m1", "2026/12/17 12:02"), d("m2", "2026/12/28 08:45")];
+  assert.deepEqual(newest([...own, ...mgr], "2026-12-08T00:00", 5).slice(0, 2).map(x => x.id), ["m2", "m1"]); assert.equal(newest(mgr, "2026-12-20T00:00", 5).length, 1);
+  assert.doesNotMatch(wq, /subs\.length < \d/, "لا حد للردود الفرعية: كانت 154 والحد 80");
+});
+test("4.0: الرد الفرعي يُجرَّب بكل الإنابات، والشبكة تُعاد مرة، وما لم يُفتح يعود بسببه", async () => {
+  const wq = SRC("wq.js"), src = wq.slice(wq.indexOf("  async function readSub"), wq.indexOf("  // ===== v2.7 (JL-ATT)")); class Stop extends Error {}
+  const mk = f => new Function("readView", "Stop", src + "return readSub;")(f, Stop), calls = [];
+  const a = await mk(async d => { calls.push(d.viewAs); return d.viewAs === "9" ? { ...d, body:"نص" } : d; })({ id:"1", viewAs:"" }, ["8", "9"]); assert.equal(a.g.body, "نص"); assert.deepEqual(calls, ["", "8", "9"]);
+  let n = 0; const b = await mk(async d => { if (!n++) throw new Error("net"); return { ...d, body:"نص" }; })({ id:"1", viewAs:"8" }, []); assert.ok(b.g); assert.equal(n, 2);
+  assert.deepEqual(await mk(async d => d)({ id:"1" }, ["8"]), { g:null, why:"no_access" }); await assert.rejects(mk(async () => { throw new Stop("login"); })({ id:"1" }, []));
+});
+
+test("(4.0) الدفعات: كل دفعة غير الأخيرة تحمل more، ومن يطلب بعد بدء الإرسال يُرفض «busy» لا «تمت»، وفشل الثانية لا يُعلن نجاحًا", async () => {
+  const docs = Array.from({ length: 310 }, (_, i) => ({ id: String(i + 1) })), run = async failAt => { let n = 0, late = null, b = null;
+    b = boot({ fetchImpl: u => { if (u === INGEST) { if (++n === 2) late = b.send(syncJob({ id: "77" }), SYS); return n === failAt ? ok({ ok: false, error: "رفض" }, 400) : ok({ ok: true, n: 150 }); } return ok([]); }, wq: { "wq-read": () => ({ ok: true, docs }) } });
+    await b.send(syncJob(), SYS); b.loaded(100, "https://watheqa.awqaf.gov.kw/Inbox"); await settle(200);
+    return { posts: b.fetches.filter(f => f.u === INGEST).map(f => JSON.parse(f.o.body)), late: await late, end: lastStatus(b, "wq-sync-status") }; };
+  const a = await run(0);
+  assert.deepEqual(a.posts.map(p => [p.docs.length, p.more]), [[150, true], [150, true], [10, false]]);
+  assert.deepEqual(a.late, { ok: false, busy: true }); assert.equal(a.end.state, "done"); assert.equal(a.end.read, 310);
+  const f = await run(2); assert.equal(f.posts.length, 2); assert.ok(f.posts.every(p => p.more === true), "لا دفعة أخيرة فلا إغلاق للطلب"); assert.equal(f.end.state, "failed");
+  const srv = fs.readFileSync(path.join(ROOT, "supabase/functions/watheqa-ingest/index.ts"), "utf8");
+  assert.match(srv, /if \(parsed\.more !== true\) await sb\.from\("settings"\)\.upsert\(\{ key: "watheqa_sync"/);
+});
+test("4.0: كتاب ينتظر رجوعه رسميًا يُقرأ مهما قدم تاريخه وبالإنابات، ومعه ردوده، وما لا يُفتح لا يُرسل فارغًا", async () => {
+  const wq = SRC("wq.js"), src = wq.slice(wq.indexOf("  async function read(job) {"), wq.indexOf("  // ===== 3.0.1: مرفقات كتاب واحد")), asked = [];
+  const readSub = async (d, as) => { asked.push([d.id, as.join()]); return d.id === "900" ? { g: { id: "900", body: "نص", actions: "رجع", viewAs: "8", subs: [{ id: "901", parent: "900" }] } } : d.id === "901" ? { g: { ...d, body: "رد" } } : { g: null, why: "no_access" }; };
+  const read = new Function("say", "secretaries", "readInbox", "newest", "readView", "readSub", "Stop", "ATT_BUDGET", "let NOATT;" + src + "return read;")(() => {}, async () => ["8"], async () => [{ id: "1" }], () => [{ id: "1" }], async d => ({ ...d, body: "x" }), readSub, class extends Error {}, {});
+  const r = await read({ since: "2026-12-26T00:00", ids: ["900", "902", "1", "x"] });
+  assert.equal(r.ok, true, r.error); assert.deepEqual(r.docs.map(d => d.id).sort(), ["1", "900", "901"]); assert.deepEqual(asked.map(a => a[0]), ["900", "902", "901"]); assert.deepEqual(r.miss.map(m => [m.id, m.why]), [["902", "no_access"]], "المتعذر يُذكر"); assert.ok(!("viewAs" in r.docs.find(d => d.id === "900")));
+  const page = SRC("page.js"), sw = SRC("sw.js"); assert.equal((page.match(/ids: Array\.isArray\(/g) || []).length, 2, "المزامنة اليدوية والمجدولة"); assert.match(sw, /ids: s\.job\.ids \|\| \[\]/); assert.match(sw, /ids: a\.ids \|\| \[\]/);
 });

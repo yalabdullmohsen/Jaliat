@@ -42,6 +42,11 @@ const pauSt = x => x.state !== "skipped" ? PAU_ST[x.state] || [x.state, ""] : /^
 const PAU_LIVE = ["review", "waiting", "excluded"];
 /* دروس استثنتها الجهة في ردها على هذا الكتاب (قرار الخادم لكل درس) */
 const pauIsCut = x => ["no", "time"].includes(x.detail?.dec) && ["excluded", "dismissed"].includes(x.state);
+/* v790: موافقة لا تصدر جماعيًا: كتابها لم يرجع رسميًا، أو معلّقة على موافقة جهة أخرى. تُحسم وحدها من لوحة التصاريح */
+const pauHeld = x => x?.state === "review" && /لم يرجع كتابه|معلّقة على/.test(x.reason || "");
+/* المحجوز فعلًا: رد أحدث على الكتاب نفسه صدر تصريحه يُسقط حجز الأقدم */
+const pauHeldL = () => (PAU.L || []).filter(x => pauHeld(x) && !PAU.L.some(y => y.letter_id === x.letter_id && +y.reply_id > +x.reply_id && y.state === "issued"));
+const pauHeldOf = (act, no) => !!act && pauHeldL().some(x => x.act_id === act && (!no || x.letter_no === no)), pauHeldW = w => pauHeldL().find(x => x.letter_id === (wqParent(w) || w).id);
 const pauCut = w => (PAU.L || []).filter(x => (x.letter_id === w.id || x.reply_id === w.id) && pauIsCut(x));
 /* النشاط نفسه في الكتاب نفسه، كحارس القاعدة permit_excluded_guard: يُقال السبب في النموذج قبل الضغط لا بعد رفض الخادم */
 const pauCutOf = (act, no) => act && no ? (PAU.L || []).find(x => x.act_id === act && x.letter_no === no && pauIsCut(x)) : undefined;

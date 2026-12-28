@@ -180,9 +180,9 @@ function permitSince(){ const s = String(S.permitEpoch || "").slice(0, 10); retu
 function permitFresh(d){ return (d || "") >= permitSince(); }
 function permitDue(e, c){ const a = apprOf(e, c); return a.k === "ok" && permitFresh(a.date); }
 /* تُطلب مرات في الرسم الواحد (العداد والتبويب والأولويات): تُحسب مرة لكل رسم */
-let PNEED = null; function permitNeeds(){ const k = PNEED?.k; if (!k || k[0] !== S.permits || k[1] !== S.E || k[2] !== S.pdone?.size || k[3] !== S.grants) { const m = PNEED = { k:[S.permits, S.E, S.pdone?.size, S.grants], L:permitNeedsNow() }; queueMicrotask(() => { if (PNEED === m) PNEED = null; }); } return PNEED.L.slice(); }
+let PNEED = null; function permitNeeds(){ const k = PNEED?.k; if (!k || k[0] !== S.permits || k[1] !== S.E || k[2] !== S.pdone?.size || k[3] !== S.grants || k[4] !== PAU.L) { const m = PNEED = { k:[S.permits, S.E, S.pdone?.size, S.grants, PAU.L], L:permitNeedsNow() }; queueMicrotask(() => { if (PNEED === m) PNEED = null; }); } return PNEED.L.slice(); }
 function permitNeedsNow(){ const since = permitSince(), has = new Set(S.permits.filter(p => !p.revoked).map(p => p.act_id).filter(Boolean)), gr = new Set((S.grants || []).filter(g => !g.permit_id).map(g => g.preset?.act_id).filter(Boolean)), c = apprCtx();
-  const L = S.E.filter(e => e.doc && !["ملغى", "مكتمل"].includes(e.status) && !has.has(e.id) && !S.pdone?.has(e.id)).map(e => ({ e, delegated:gr.has(e.id), ap:apprOf(e, c) }))
+  const L = S.E.filter(e => e.doc && !["ملغى", "مكتمل"].includes(e.status) && !has.has(e.id) && !S.pdone?.has(e.id) && !pauHeldOf(e.id, e.doc)).map(e => ({ e, delegated:gr.has(e.id), ap:apprOf(e, c) }))
     .filter(x => x.ap.k === "ok" && (x.ap.date || "") >= since && (!x.ap.end || x.ap.end >= TODAY)).sort((a, b) => (b.ap.date || "").localeCompare(a.ap.date || ""));
   const seen = new Set();
   return L.filter(x => { if (crsCovered(x.e)) return false; const G = crsGroup(x.e); if (G.length < 2) return true; const k = G[0].id; if (seen.has(k)) return false; seen.add(k); return true; }); }
