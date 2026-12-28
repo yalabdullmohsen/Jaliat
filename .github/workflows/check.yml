@@ -148,7 +148,7 @@ jobs:
           path: /tmp/injaz-debs
           key: fonts-v1
       - name: المتصفح والأدوات
-        run: bash tools/ci-browser.sh chromium && npm install --prefix /tmp/eb --no-save --no-audit --no-fund esbuild@0.28.2 acorn@8.15.0 acorn-walk@8.3.4
+        run: bash tools/ci-browser.sh chromium && npm install --prefix /tmp/eb --no-save --no-audit --no-fund esbuild@0.28.2 acorn@8.15.0 acorn-walk@8.3.4 axe-core@4.14.1
       - name: الاختبارات المرتبطة بالتعديل
         env:
           PW: /tmp/pw/node_modules/playwright

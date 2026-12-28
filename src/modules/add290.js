@@ -512,7 +512,7 @@ function iaPaint(){ const box = $("#ia-in"); if (box) { const c = iaCtx(), keep 
     <div class="ia-ctx"><span>${esc(c.title)}</span>${c.line ? `<span>· ${esc(c.line)}</span>` : ""}</div>
     <div class="ia-body" id="ia-body" aria-live="polite">${IA.side === "hist" ? iaHistHTML() : IA.side === "set" ? iaSetHTML() : IA.msgs.length ? IA.msgs.map(iaMsgHTML).join("") : iaWelcome(c)}</div>
     <form class="ia-form" data-iaform>${IA.att ? `<div class="ia-att"><span>${esc(IA.att.name)}</span><button type="button" class="ia-ib" data-iaattx aria-label="إزالة المرفق">${IA_X}</button></div>` : ""}
-      <div class="ia-row"><label class="ia-ib" title="إرفاق ملف" aria-label="إرفاق ملف"><svg><use href="#i-paperclip"/></svg><input type="file" id="ia-file" accept=".pdf,.txt,.csv,.docx,.xlsx,.png,.jpg,.jpeg,.webp,.heic" hidden></label>
+      <div class="ia-row"><label class="ia-ib" title="إرفاق ملف"><svg><use href="#i-paperclip"/></svg><input type="file" id="ia-file" class="sr-only" aria-label="إرفاق ملف" accept=".pdf,.txt,.csv,.docx,.xlsx,.png,.jpg,.jpeg,.webp,.heic"></label>
       <textarea id="ia-q" class="ia-q" rows="1" placeholder="اسأل عن بيانات إنجاز أو الإجراءات…" aria-label="سؤالك لمساعد إنجاز" enterkeyhint="send">${esc(keep)}</textarea>
       ${iaVoiceOk() ? `<button type="button" class="ia-ib${IA.voice ? " on" : ""}" data-iamic title="إملاء صوتي" aria-label="إملاء صوتي"><svg><use href="#i-mic"/></svg></button>` : ""}
       <button type="submit" class="ia-send" aria-label="إرسال"${IA.busy ? " disabled" : ""}><svg><use href="#i-send"/></svg></button></div></form>`;

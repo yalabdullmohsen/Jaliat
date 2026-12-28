@@ -104,8 +104,8 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
       act = '<button type="button" class="btn ' + (x.k === "msg" ? "s" : "p") + ' sm" data-jr="' + e(q.no) + '">' + (x.k === "msg" ? _t("قراءة") : (reqHasJourney(q) ? _t("متابعة الطلب") : _t("التفاصيل"))) + '</button>'; }
     else { const p = x.p; t = _t("التصريح {0}", '<bdi dir="ltr">' + e(p.no) + '</bdi>'); s = e(p.mosque || "") + " · " + _t("حتى {0}", fd(p.until)); act = '<button type="button" class="btn ghost sm" data-pmd="' + e(p.id) + '">' + _t("عرض") + '</button>'; }
     /* (طلب يوسف 14/12/2026) بند الموافقة التي تحتاج تجديدًا يُضغط فيفتح تفاصيلها وأنشطتها (نافذة apDetails نفسها) */
-    const ap = (x.k === "renew" || x.k === "ans") && x.a && x.a.no ? ' apd" data-apd="' + e(x.a.no) + '" role="button" tabindex="0" title="' + e(_t("عرض الأنشطة")) : "";
-    return '<div class="ph-r ph-' + x.k + ap + '"><span class="ph-dot ' + DOT[x.k] + '" aria-hidden="true"></span><div class="tx"><b>' + t + '</b><span class="sub">' + s + '</span>' + (x.k === "reply" ? reqContext(x.q) + reqReply(x.q) : "") + '</div><div class="ph-act">' + act + '</div></div>';
+    const ap = (x.k === "renew" || x.k === "ans") && x.a && x.a.no ? ' apd" data-apd="' + e(x.a.no) + '" title="' + e(_t("عرض الأنشطة")) : "";
+    return '<div class="ph-r ph-' + x.k + ap + '"><span class="ph-dot ' + DOT[x.k] + '" aria-hidden="true"></span><div class="tx"><b' + (ap ? ' role="button" tabindex="0"' : "") + '>' + t + '</b><span class="sub">' + s + '</span>' + (x.k === "reply" ? reqContext(x.q) + reqReply(x.q) : "") + '</div><div class="ph-act">' + act + '</div></div>';
   }
   function chips(L) {
     const n = k => L.filter(x => x.k === k).length, C = [["renew", "{0} موافقة تحتاج ردك"], ["reply", "{0} طلب فيه ردّ من القسم"], ["msg", "{0} رسالة جديدة"], ["permit", "{0} تصريح ينتهي قريبًا"]];

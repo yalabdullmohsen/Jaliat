@@ -78,4 +78,5 @@
     <dt>المعرفة</dt><dd>${esc(e?(e.ver?`الإصدار ${e.ver}`:"بلا إصدار منشور")+` · ${arCount(e.secs.length,"قسم")}`:"لم تُحمّل بعد")}</dd>
     <dt>أدوات الخادم</dt><dd>${esc(IA.b11?"دوال المساعد (B11) مفعّلة":"القراءات القائمة (دوال B11 غير مطبقة بعد)")}</dd></dl>
     <button type="button" class="btn btn-ghost" data-iacpset>إعدادات تكامل Copilot وحزمة المعرفة</button></div>`},
-"WIF4sgg":function(){const t=$("#ia-in");if(t){const e=iaCtx(),n=$("#ia-q")?.value||"";t.innerHTML=`<header class="ia-h">${IA_LOGO}<h2 id="ia-ttl">مساعد إنجاز</h2>
+"IhMBUHs":(e,n)=>{e.ans?.ai&&!e.ans.ai.done&&!e.ans.ai.run&&ia4Run(n)},
+"fA3M2IX":function(){const t=$("#ia-q");t&&(t.style.height="auto",t.style.height=Math.min(t.scrollHeight,140)+"px")},

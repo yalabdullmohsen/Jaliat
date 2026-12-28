@@ -48,8 +48,6 @@
 "PIvtauy":async function(){if(EX.busy)return;EX.busy=!0;const{data:t,error:e}=await sb.rpc("exec_dashboard");EX.busy=!1,EX.at=Date.now(),EX.err=e?e.code==="42501"?"لوحة القيادة للمدير ورئيس القسم والمراقبة فقط":"تعذّر تحميل لوحة القيادة الآن، وبقية الصفحات تعمل كالمعتاد":"",e||(EX.d=t||{})},
 "EBSGjIA":function(){EX.busy||EX.at&&Date.now()-EX.at<18e4||exLoad().then(()=>{S.view==="exec"&&$("#drawer").hidden&&render()})},
 "xA7omX5":(t,e="")=>{const n=String(t||""),s=n.indexOf(": ");return`<span class="ex-src${e}">${s>0?`<code dir="ltr">${esc(n.slice(0,s))}</code> ${esc(n.slice(s+2))}`:esc(n)}</span>`},
-"BNEVs4q":(t,e,n,s={})=>{const a=EX.d?.[t]||{},o=s.v??a.n??0;return`<button type="button" class="ex-t${n&&+o>0?" "+n:""}" data-exgo="${esc(t)}" aria-label="${esc(e)}: ${esc(String(o))}">
-    <span class="ex-l">${esc(e)}</span><b class="ex-n num">${esc(String(o))}</b>${s.sub?`<span class="ex-sub">${esc(s.sub)}</span>`:""}${exSrc(a.src)}</button>`},
 "oqn4crG":(t,e,n,s)=>`<section class="ex-sec ${t}" aria-label="${esc(e)}"><header class="ex-h"><h3>${esc(e)}</h3>${n?`<span class="ex-note">${n}</span>`:""}</header>${s}</section>`,
 "hfp0FIm":t=>{const e=t.reduce((n,s)=>n+s[1],0)||1;return`<div class="ex-bar" role="img" aria-label="${esc(t.map(n=>`${n[0]} ${n[1]}`).join("، "))}">${t.filter(n=>n[1]>0).map(n=>`<i class="${n[2]}" style="width:${(n[1]/e*100).toFixed(2)}%" title="${esc(n[0])}: ${n[1]}"></i>`).join("")}</div>`},
 "MD82GM7":(t,e)=>{const n=e?Math.round(t/e*100):0;return`<div class="ex-meter" role="img" aria-label="${n}%"><i style="width:${n}%"></i></div>`},
