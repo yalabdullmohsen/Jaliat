@@ -1142,5 +1142,8 @@
 "يخطب عنك بديل: {0}": "Pengganti Anda pada: {0}",
 "ابحث بالمسجد أو المحاضر أو الرقم": "Cari menurut masjid, pemateri, atau nomor",
 "أحد دروسك لا يظهر هنا؟": "Ada kajian Anda yang tidak tampil di sini?",
-"أبلغ منسق جاليتك ليضيفه، أو راسل القسم.": "Minta koordinator komunitas Anda menambahkannya, atau kirim pesan ke Bagian."
+"أبلغ منسق جاليتك ليضيفه، أو راسل القسم.": "Minta koordinator komunitas Anda menambahkannya, atau kirim pesan ke Bagian.",
+"انتهى التسجيل، ولم يصل القسم بعد": "Rekaman selesai, tetapi belum sampai ke Bagian",
+"تسجيلك لم يصل القسم بعد": "Rekaman Anda belum sampai ke Bagian",
+"أُغلقت الصفحة قبل الإرسال. اضغط «إرسال الآن» ليصل القسم.": "Halaman tertutup sebelum dikirim. Tekan “Kirim sekarang” agar sampai ke Bagian."
 }
