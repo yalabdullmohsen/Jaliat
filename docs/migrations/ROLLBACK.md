@@ -85,3 +85,4 @@
 | v805b_rec_unsent_match | ملف: 2026-12-28_v805b_down.sql |
 | v808a_match_wait | ملف: 2026-12-29_v808a_down.sql |
 | v808b_portal_fast | ملف: 2026-12-29_v808b_down.sql |
+| v810a_row_read | ملف: 2026-12-29_v810a_down.sql |
