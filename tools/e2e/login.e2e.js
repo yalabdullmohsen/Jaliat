@@ -18,5 +18,10 @@ fs.mkdirSync(OUT, { recursive: true });
   await go("\u200f Test٥ "); ok(/^test5@/.test(await p.evaluate(() => window.__M[0])), "الاسم لم يُنظَّف: " + await p.evaluate(() => window.__M[0])); ok(!(await on()), "برز الرابط من أول خطأ");
   await go("test5"); ok(await on(), "لم يبرز الرابط بعد خطأين"); ok(await p.evaluate(() => document.querySelector("#lg-portal").getBoundingClientRect().bottom < innerHeight), "الرابط خارج الشاشة وقت الخطأ"); await p.screenshot({ path: path.join(OUT, "login.png") });
   await p.evaluate(() => { showLogin.n = 0; document.querySelector("#lg-portal").classList.remove("on"); }); await go("50000000"); ok(await on(), "من كتب رقمه لم يُدل على البوابة");
+  /* من أعادت إرسال طلب حسابها من الجهاز نفسه يبقى معها الطلب الأول، فلا تعلق على «بانتظار الموافقة» بعد اعتماده */
+  const ar = await p.evaluate(async () => { const st = {}, real = sb.rpc.bind(sb); sb.rpc = async (f, a) => f === "request_account" ? { data:{ id:"second" } } : f === "account_request_status" ? { data:st[a.p_id] || "pending" } : real(f, a); window.pwLeaked = async () => false;
+    const send = async () => { arForm(); for (const [k, v] of Object.entries({ "ar-name":"موظفة تجريبية", "ar-user":"testuser", "ar-pass":"Abcdefgh-12345", "ar-pass2":"Abcdefgh-12345" })) document.getElementById(k).value = v; document.getElementById("ar-dept").value = "com_m"; document.getElementById("ar-form").requestSubmit(); await new Promise(r => setTimeout(r, 400)); };
+    arSet({ id:"first", u:"testuser" }); st.first = "approved"; await send(); const t = document.getElementById("ar-st")?.textContent || ""; st.first = "rejected"; st.second = "approved"; arBack(); await new Promise(r => setTimeout(r, 200)); return { t, t2:document.getElementById("ar-st")?.textContent || "" }; });
+  ok(/تمت الموافقة/.test(ar.t) && /تمت الموافقة/.test(ar.t2), "الطلب المكرر من الجهاز نفسه: " + JSON.stringify(ar));
   await b.close(); srv.close(); if (errs.length) { console.error("FAIL\n- " + errs.join("\n- ")); process.exit(1); } console.log("PASS login");
 })().catch(e => { console.error("FAIL", e); process.exit(1); });

@@ -26,7 +26,7 @@ test("الفشل بسببه: جلسة منتهية، وسبب من الجهاز 
 
 test("المهلة: لا التقاط خلال دقيقتين = جهاز غير متصل، ولا اكتمال خلال 10 دقائق", () => {
   const off = W.state(req(), {}, T0 + (W.CLAIM_S + 1) * 1e3);
-  assert.equal(off.phase, "failed"); assert.match(off.text, /لم يلتقط الطلب أي جهاز/);
+  assert.equal(off.phase, "failed"); assert.match(off.text, /لا كمبيوتر متصل بوثيقة/);
   const slow = W.state(req({ status: "running", claimed_at: "2026-11-28T10:00:30Z" }), {}, T0 + 30e3 + (W.RUN_S + 1) * 1e3);
   assert.equal(slow.phase, "failed"); assert.match(slow.text, /لم تكتمل/);
 });

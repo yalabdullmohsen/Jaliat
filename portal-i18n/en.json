@@ -270,6 +270,7 @@
 "العودة للرئيسية": "Back to Home",
 "انتظر اكتمال رفع المرفقات": "Please wait for attachments to finish uploading",
 "الرقم المدني يتكوّن من 12 رقمًا": "The Civil ID number must be 12 digits",
+"في الرقم المدني خطأ، راجعه من البطاقة المدنية": "There is a mistake in the Civil ID number. Check it on your Civil ID card",
 "الرمزان غير متطابقين": "The PINs do not match",
 "الرمز السري من 4 إلى 8 أرقام": "The PIN must be 4 to 8 digits",
 "اختر الجالية": "Choose the community",

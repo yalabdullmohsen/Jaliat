@@ -19,7 +19,7 @@ const WQNOW = {
     if (sync && sync.state === "login") return { phase:"failed", text:`✗ ${WQNOW.LOGIN}` };
     if (req.status === "pending")
       return (now - at) / 1e3 > WQNOW.CLAIM_S
-        ? { phase:"failed", text:`✗ لم يلتقط الطلب أي جهاز متصل بوثيقة خلال دقيقتين. ثبّت جسر إنجاز ${WQNOW.BRIDGE_V} على هذا الجهاز وافتح وثيقة فيه، ثم أعد المحاولة` }
+        ? { phase:"failed", text:`✗ لم تبدأ المزامنة: لا كمبيوتر متصل بوثيقة الآن. افتح «إنجاز» ووثيقة على كمبيوتر عليه الجسر، واضغط «مزامنة الآن» منه` }
         : { phase:"pending", text:"جارٍ… بانتظار جهاز متصل بوثيقة" };
     // B15-bridge: عقد إيجار على الخادم؛ انتهاؤه = الجهاز الذي التقط الطلب توقف (إغلاق المتصفح مثلًا)، فيُستأنف بضغطة جديدة من أي جهاز
     if (req.status === "running" && req.lease_until && t(req.lease_until) < now)

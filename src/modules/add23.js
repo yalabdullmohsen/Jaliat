@@ -22,10 +22,10 @@ async function arStatusLine(){
   const lf = $("#lg-form"); if (lf && !$("#lg-new")) lf.insertAdjacentHTML("afterend", `<button type="button" class="btn btn-lg lg-new" id="lg-new" data-arnew>موظف أو موظفة جديدة؟ أنشئ حسابك</button><p class="lg-new-s">باسم مستخدم وكلمة مرور تختارها بنفسك، بلا رقم مدني. يُفعَّل بعد موافقة مدير النظام.</p>`);
   f.innerHTML = `النظام خاص بموظفي الإدارة. <button type="button" class="lnk" data-forgot>نسيت كلمة المرور؟</button>`;
   if (!r) return;
-  const { data } = await sb.rpc("account_request_status", { p_id:r.id, p_username:r.u }).catch(() => ({}));
-  const m = { pending:["warn", "طلبك بانتظار موافقة مدير النظام"], approved:["ok", `تمت الموافقة على حسابك ✓، ادخل باسم المستخدم «${r.u}» وكلمة المرور التي اخترتها`], rejected:["bad", "لم تتم الموافقة على طلب الحساب"] }[data];
+  const all = await Promise.all([...(r.old || []), r.id].map(id => sb.rpc("account_request_status", { p_id:id, p_username:r.u }).then(x => x.data, e => { logErr("add23:status", e); return null; }))), data = all.includes("approved") ? "approved" : all.at(-1);
+  const m = { pending:["warn", "طلبك بانتظار موافقة مدير النظام. إن كان لك حساب من قبل فلا تنتظر: ادخل باسم المستخدم وكلمة المرور"], approved:["ok", `تمت الموافقة على حسابك ✓، ادخل باسم المستخدم «${r.u}» وكلمة المرور التي اخترتها`], rejected:["bad", "لم تتم الموافقة على طلب الحساب"] }[data];
   if (!m) return;
-  f.insertAdjacentHTML("beforebegin", `<div class="ar-st ${m[0]}" id="ar-st">${esc(m[1])}${data !== "pending" ? ` <button type="button" class="lnk" data-arclear>إخفاء</button>` : ""}</div>`);
+  f.insertAdjacentHTML("beforebegin", `<div class="ar-st ${m[0]}" id="ar-st">${esc(m[1])} <button type="button" class="lnk" data-arclear>إخفاء</button></div>`);
   if (data === "approved") { $("#lg-user").value = r.u; }
 }
 function arForm(){
@@ -60,7 +60,8 @@ document.addEventListener("submit", async ev => {
   if (error && /مفتوح/.test(error.message || "")) { const u = ((error.message || "").match(/«([^»]+)»/) || [])[1] || v("ar-user").toLowerCase(); arSet(null); arBack(); $("#lg-user").value = u; $("#lg-pass").focus();
     const e2 = $("#lg-err"); if (e2) { e2.textContent = `حسابك «${u}» مفتوح ✓ ادخل بكلمة المرور التي اخترتها`; e2.hidden = false; e2.classList.add("ok"); } return; }
   if (error) return err(/fetch|network/i.test(error.message) ? "لا يوجد اتصال بالإنترنت" : authMsg(error, error.message));
-  arSet({ id:data.id, u:v("ar-user").toLowerCase() });
+  /* أعاد الإرسال من الجهاز نفسه: المسجل أحد الطلبين والخادم لا يقول أيهما، فيُحفظان معًا ويُعتمد ما وُوفق عليه (28/12/2026) */
+  const was = arGet(), nu = v("ar-user").toLowerCase(); arSet({ id:data.id, u:nu, old:was?.u === nu ? [...(was.old || []), was.id].slice(-3) : [] });
   /* v364/v366 (بتفويض يوسف): حسابات الأقسام النسائية (التعريف بالإسلام والجاليات) تُفتح فورًا بلا مراجعة (manage-users: self_approve) */
   if (["daw_w", "com_w"].includes(v("ar-dept"))) { b.disabled = true; b.textContent = "جارٍ فتح الحساب…";
     const r = await sb.functions.invoke("manage-users", { body:{ action:"self_approve", id:data.id, username:v("ar-user") } }).catch(e => ({ error:e }));
