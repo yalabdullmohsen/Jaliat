@@ -42,7 +42,11 @@ const dispatch=(body,key="fixture-hook")=>handler(new Request("https://fixture.i
  table.decisions[0].cancelled=false;table.decisions[0].aud="staff";
  assert.deepEqual(await (await dispatch({mode:"circular",circular_id:ID})).json(),{sent:0});
  assert.equal(sends.length,0);
- assert.deepEqual(await (await dispatch({comm:"same",title:"legacy",body:"ordinary notice"})).json(),{sent:4});
- assert.deepEqual(sends.map(x=>x[0]).sort(),["fixture:1","fixture:3","fixture:4","fixture:6"]);
+ assert.deepEqual(await (await dispatch({comm:"same",title:"legacy",body:"ordinary notice"})).json(),{sent:3});
+ assert.deepEqual(sends.map(x=>x[0]).sort(),["fixture:1","fixture:3","fixture:6"],"الخطيب لا يصله إشعار الجالية");
+ // v788: المستقبلون من القاعدة بأعيانهم، والرابط الإشعار نفسه وحده
+ accounts[3].id="00000000-0000-4000-8000-000000000004"; table.portal_push[3].account_id=accounts[3].id; sends=[];
+ assert.deepEqual(await (await dispatch({comm:"same",title:"sermon",accounts:[accounts[3].id,"x"],link:"portal.html#n/"+ID})).json(),{sent:1}); assert.equal(sends[0][1].link,"portal.html#n/"+ID);
+ sends=[]; await dispatch({comm:"same",title:"x",accounts:[accounts[3].id],link:"https://evil.invalid/#n/"+ID}); assert.equal(sends[0][1].link,"portal.html"); assert.deepEqual(await (await dispatch({comm:"same",title:"x",accounts:[]})).json(),{sent:0});
  console.log("PASS real Edge handler with synthetic adapters: hook, circular scope, stable tag, legacy branch");
 })().catch(e=>{console.error(e);process.exit(1)});

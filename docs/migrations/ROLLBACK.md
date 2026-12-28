@@ -74,3 +74,4 @@
 | v785a_staff_pw_forgot | ملف: 2026-12-28_v785a_down.sql |
 | v786a_reply_refs_batch | ملف: 2026-12-28_v786a_down.sql |
 | v786b_reply_refs_once | ملف: 2026-12-28_v786b_down.sql |
+| v788a_portal_notices | ملف: 2026-12-28_v788a_down.sql |

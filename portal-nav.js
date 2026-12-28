@@ -38,7 +38,8 @@ const PN = {
     if (k === "acts" && !id) return { tab: "acts", sub: "list" };
     if (k === "calendar") return ["", "month", "week", "map"].includes(id) ? { tab: "acts", sub: "cal", view: id || "month" } : null;
     if (k === "msg" && id === "circ") return { tab: "msg", sub: "circ" };
-    if (["home", "new", "permits", "msg", "me"].includes(k) && !id) return { tab: k };
+    if (["home", "new", "permits", "msg", "me", "notices"].includes(k) && !id) return { tab: k };
+    if (k === "n" && /^[0-9a-f-]{36}$/.test(id)) return { tab: "notices", kind: "notice", id };
     if (k === "approvals" && !id) return { tab: "acts", sub: "list" }; /* JL-BOOKS: صفحة الموافقات أُلغيت */
     if (k === "activity" && id) return { tab: "acts", kind: "activity", id };
     if (k === "permit" && id) return { tab: "permits", kind: "permit", id };
@@ -156,7 +157,7 @@ if (typeof window !== "undefined" && typeof draw === "function") {
       return plCard({ type: x.type, title: plTopic(x.type, x.title), lect: x.lect, mos: x.mosque ? (/^(مسجد|جامع)/.test(x.mosque) ? x.mosque : "مسجد " + x.mosque) : "", area: x.area || "", days: x.days, daily: x.daily, time: x.time, live: true, rn: false, P: P ? [P] : [] }) .replace("</article>", P ? "</article>" : '<p class="note">' + _t("لا تصريح لهذا الدرس بعد.") + '</p></article>'); }).join("") + '</div>' : '')); V.rnw = doc; }
   /* عرض ملف التصريح مباشرة من أي شاشة */
   function fileOpen(id) { const p = pmList().find(x => String(x.id) === String(id)); if (p && p.code) return pvOpen(_t("التصريح"), "verify.html#" + encodeURIComponent(p.id + "." + p.code)); go("#permit/" + encodeURIComponent(id)); }
-  function openDetail(r) { V.opening = 1; try { r.kind === "approval" ? apSheet(r.id) : r.kind === "permit" ? permitSheet(r.id) : r.kind === "renew" ? renewSheet(r.id) : actSheet(r.id); } finally { V.opening = 0; } }
+  function openDetail(r) { V.opening = 1; try { r.kind === "approval" ? apSheet(r.id) : r.kind === "permit" ? permitSheet(r.id) : r.kind === "renew" ? renewSheet(r.id) : r.kind === "notice" ? void ntOpen(r.id) : actSheet(r.id); } finally { V.opening = 0; } }
 
   /* ===== الروابط والرجوع ===== */
   const go = h => { if (location.hash === h) return route(); V.pushed = true; location.hash = h; };

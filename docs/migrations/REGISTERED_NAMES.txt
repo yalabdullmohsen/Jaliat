@@ -484,3 +484,4 @@ v781a_counter_auto
 v785a_staff_pw_forgot
 v786a_reply_refs_batch
 v786b_reply_refs_once
+v788a_portal_notices
