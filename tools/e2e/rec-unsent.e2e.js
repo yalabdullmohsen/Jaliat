@@ -1,5 +1,5 @@
 // JL-REC-UNSENT (v801): بعد الإيقاف زر الإرسال أمام العين، وشريط «لم يصل القسم بعد» في كل الصفحات، والمستعاد بعد إغلاق الصفحة ينبه صاحبه ولا يقال عنه «يُرسل تلقائيًا».
-// سببه: 25/12/2026 رُفعت 4 خطب كاملة ولم تُرسل لأن الزر كان أسفل الشاشة. التشغيل: node tools/e2e/rec-unsent.e2e.js (و SHOTS=/tmp/x)
+// سببه: 25/12/2026 رُفعت 4 خطب (3 كاملة وواحدة ناقصة) ولم تُرسل لأن الزر كان أسفل الشاشة. التشغيل: node tools/e2e/rec-unsent.e2e.js (و SHOTS=/tmp/x)
 const path = require("node:path"), http = require("node:http"), fs = require("node:fs"), { chromium } = require(process.env.PW || "/opt/npm-tools/node_modules/playwright");
 const ROOT = process.env.ROOT || path.join(__dirname, "../.."), SHOTS = process.env.SHOTS || "", TY = { ".html":"text/html", ".js":"text/javascript", ".css":"text/css", ".json":"application/json" }, M = "مسجد التجربة", SID = "11111111-1111-1111-1111-111111111111";
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive:true });
