@@ -8,6 +8,8 @@ const DP_LEGACY = "com_m"; /* قسم الجاليات - رجال: صفحاته �
 const DP = { depts:[], items:[], freq:[], loaded:false, loading:null, cur:"", kind:"", st:"open", q:"", ch:null };
 const dpMe = () => S.me?.dept || DP_LEGACY;
 /* JL-WOMEN: الأقسام ذات صفحات الجاليات الكاملة (بياناتها مفصولة بعمود dept في قاعدة البيانات) */
+/* موظفة قسم نسائي: الخادم يرفض لها بيانات قسم الرجال، فلا تُطلب */
+const womenOnly = () => ["daw_w", "com_w"].includes(S.me?.dept);
 const JL_SECS = ["com_m", "daw_w", "com_w"]; /* v366: قسم الجاليات (نساء) قسم كامل ببيانات منفصلة (jl_secs في الخادم) */
 const dpJL = c => JL_SECS.includes(c);
 const dpName = c => DP.depts.find(d => d.code === c)?.name || c;

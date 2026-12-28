@@ -262,7 +262,7 @@ const IA_TOOLS = {
       ...need.map(x => ({ _tok:"act:" + x.e.id, kind:"موافقة سارية بلا تصريح", no:"—", n:x.e.n, comm:x.e.comm || "—", d:x.ap?.date ? fmt(x.ap.date) : "—" }))];
     return iaA("التصاريح المتأخرة", { lines:[`${arCount(exp.length, "تصريح")} انتهى ونشاطه مستمر، و${arCount(need.length, "نشاط")} بموافقة سارية لم يصدر له تصريح.`],
       table:rows.length ? { cols:[["kind","الحالة"],["no","التصريح"],["n","النشاط"],["comm","الجالية"],["d","التاريخ"]], rows } : null,
-      empty:rows.length ? "" : "لا تصاريح متأخرة.", src:[iaSrc("تصاريح الدروس (permits)", "permits"), iaSrc("الأنشطة (acts)", "acts")] }); },
+      empty:rows.length ? "" : "لا تصاريح متأخرة.", src:[iaSrc("التصاريح (permits)", "permits"), iaSrc("الأنشطة (acts)", "acts")] }); },
   async conflicts(){ const L = iaConflicts(S.E || []);
     return iaA("تعارض الأنشطة", { lines:[`${arCount(L.length, "تعارض")} بين الأنشطة القائمة (نفس المسجد والوقت والفئة، أو المحاضر نفسه).`],
       table:L.length ? { cols:[["a","النشاط"],["b","يتعارض مع"],["k","السبب"],["mos","المسجد"],["time","الوقت"]], rows:L.map(x => ({ _tok:"act:" + x.a.id, a:"#" + x.a.n, b:"#" + (x.b.n ?? "—"), k:x.k === "lect" ? "المحاضر نفسه" : "المسجد نفسه", mos:x.a.mosName || "—", time:x.a.time || "—" })) } : null,

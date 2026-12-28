@@ -56,3 +56,6 @@
 | v776f_sent_not_replied | ملف: 2026-12-28_v776f_down.sql |
 | v776g_no_reply_logged | ملف: 2026-12-28_v776g_down.sql |
 | v777a_sent_overdue | ملف: 2026-12-28_v777a_down.sql |
+| v778a_staff_deeds | ملف: 2026-12-28_v778a_down.sql |
+| v778b_permit_mosque_text | ملف: 2026-12-28_v778b_down.sql |
+| v778c_deeds_once | ملف: 2026-12-28_v778c_down.sql |

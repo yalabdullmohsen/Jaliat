@@ -95,8 +95,9 @@ function pkgProbe(){
   if(PKG.ready&&!PKG.probed)return PKG.ready;
   PKG.probed=false; PKG.canAmt=null;
   const execute=(fn,args)=>Promise.resolve().then(()=>sb.rpc(fn,args));
-  PKG.ready=Promise.allSettled([execute("reward_can_amount"),execute("sermon_amounts",{p_month:"1900-01"})]).then(([a,b])=>{
-    const r=a.status==="fulfilled"?a.value:null, s=b.status==="fulfilled"?b.value:null;
+  /* الجواب الصريح بنعم أو لا يكفي: لا تُطلب المبالغ ممن قال الخادم إنه غير مخوّل */
+  PKG.ready=execute("reward_can_amount").catch(()=>null).then(async r=>{
+    const s=typeof r?.data==="boolean"?{data:[]}:await execute("sermon_amounts",{p_month:"1900-01"}).catch(()=>null);
     PKG.canAmt=r?.error?(r.error.code==="42501"?false:null):(typeof r?.data==="boolean"?r.data:null);
     PKG.p09b=PKG.p09b||!!s&&(Array.isArray(s.data)||s.error?.code==="42501");
     PKG.probed=true;

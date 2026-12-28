@@ -66,6 +66,15 @@ test("خطأ غير متعلق بالأعمدة لا يُعاد، والفشل �
 
 test("الربط: sb.from(\"sermons\").select يمر بالقراءة المؤجلة، وpkgProbe يعرّض وعده PKG.ready", () => {
   assert.match(M, /if \(sel\) q\.select = \(c, o\) => pkgLazyRead\(\(\) => _from\("sermons"\), c, o, PKG\);/);
-  assert.match(M, /PKG\.ready=Promise\.allSettled\(/);
+  assert.match(M, /PKG\.ready=execute\("reward_can_amount"\)/);
   assert.match(fs.readFileSync(path.join(__dirname, "../../src/modules/add81.js"), "utf8"), /void pkgProbe\(\);[^\n]*\n\s*await startUser\(session\);/);
+});
+
+test("من قال الخادم إنه غير مخوّل بالمبالغ لا تُطلب له، والجواب المتعذر وحده يُستكشف", async () => {
+  const src = M.match(/function pkgProbe\(\)\{[\s\S]*?\n\}/)[0];
+  const run = async (ans) => { const calls = [], PKG = { p09b:false }; const sb = { rpc: async f => { calls.push(f); return f === "reward_can_amount" ? ans : { error:{ code:"42501" } }; } };
+    await new Function("PKG", "sb", src + "; return pkgProbe();")(PKG, sb); return [calls.length, PKG.canAmt, PKG.p09b, PKG.probed]; };
+  assert.deepEqual(await run({ data:false }), [1, false, true, true]);
+  assert.deepEqual(await run({ data:true }), [1, true, true, true]);
+  assert.deepEqual(await run({ error:{ code:"PGRST202" } }), [2, null, true, true]);
 });

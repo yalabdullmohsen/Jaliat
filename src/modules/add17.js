@@ -1,5 +1,5 @@
 /* ================= v16: Watheqa data inside «إنجاز» + lesson permits with verifiable barcode ================= */
-Object.assign(TITLES, { watheqa:"وثيقة", permits:"تصاريح الدروس" });
+Object.assign(TITLES, { watheqa:"وثيقة", permits:"التصاريح" });
 const WQ_VIEW = id => `https://watheqa.awqaf.gov.kw/Documents/View?id=${encodeURIComponent(id)}`;
 S.wq = []; S.wqSync = null; S.permits = []; S.pAssets = {}; S.grants = [];
 /* PERF31 (طلب يوسف 2026-11-29): كل الأعمدة عدا actions (نحو 30% من الحمولة)، فهي لا تُقرأ إلا في نافذة الكتاب (wqLinksBox)
@@ -8,7 +8,7 @@ const WQ_COLS = "id,no,subj,body,dir,doc_date,kind,parent,parent_by,refs,links,s
 async function loadWqBase(){ const [r, s] = await Promise.all([sbAll("watheqa_docs", { select:WQ_COLS, order:[["id", false]] }), sb.from("settings").select("value").eq("key", "watheqa_sync").maybeSingle()]);
   if (!r.error) S.wq = r.data || S.wq || []; S.wqSync = s.data?.value || null; }
 async function wqLoadActions(w){ if (!w || w.actions !== undefined) return false; const { data, error } = await sb.from("watheqa_docs").select("actions").eq("id", w.id).maybeSingle(); if (error) return false; w.actions = data?.actions ?? null; return true; }
-async function loadPermitsBase(){ const now = latest("permits"), { data, error } = await sbAll("permits", { order:[["issued_at", false]] }); if (!error && now()) S.permits = data || S.permits || []; let a = await sb.rpc("permit_assets_get"); if (p0Missing(a.error)) { const x = await sb.from("settings").select("value").eq("key", "permit_assets").maybeSingle(); a = { data:x.data?.value }; } S.pAssets = (!a.error && a.data) || {}; const g = await sbAll("permit_grants", { order:[["created_at", false]], max:500 }); if (!g.error) S.grants = g.data || S.grants || []; }
+async function loadPermitsBase(){ const now = latest("permits"), { data, error } = await sbAll("permits", { order:[["issued_at", false]] }); if (!error && now()) S.permits = data || S.permits || []; let a = womenOnly() ? { data:null } : await sb.rpc("permit_assets_get"); if (p0Missing(a.error)) { const x = await sb.from("settings").select("value").eq("key", "permit_assets").maybeSingle(); a = { data:x.data?.value }; } S.pAssets = (!a.error && a.data) || {}; const g = await sbAll("permit_grants", { order:[["created_at", false]], max:500 }); if (!g.error) S.grants = g.data || S.grants || []; }
 let wqCh = null;
 function liveWq(){ if (wqCh) sb.removeChannel(wqCh); wqCh = sb.channel("wq").on("postgres_changes", { event:"*", schema:"public", table:"watheqa_docs" }, p => { if (p.new?.id) S.wq = [wqAttJoin(p.new), ...S.wq.filter(x => x.id !== p.new.id)]; if (S.view === "watheqa" && $("#drawer").hidden) render(); })
   .on("postgres_changes", { event:"*", schema:"public", table:"permits" }, p => { S.permits = p.eventType === "DELETE" ? S.permits.filter(x => x.id !== p.old?.id) : [p.new, ...S.permits.filter(x => x.id !== p.new.id)]; if (S.view === "permits" && $("#drawer").hidden) render(); })

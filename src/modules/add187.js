@@ -3,7 +3,7 @@
    يصل هنا طلبًا (الحالي ← الجديد) في تبويب «تحديث البيانات»، ولا يُطبَّق إلا بموافقة موظف من القسم عبر staff_profile_decide
    (يحدّث حسابات البوابة، وللخطيب سجل الآيبان khatib_bank وكشف الخطباء). الهجرة: docs/migrations/2026-12-01_portal_profile_update.sql */
 S.pupd = [];
-async function puLoad(){ const { data, error } = await sb.rpc("staff_profile_requests");
+async function puLoad(){ if (womenOnly()) return; const { data, error } = await sb.rpc("staff_profile_requests");
   if (error) { S.pupd = []; if (!/غير مصرح/.test(error.message || "")) writeFail(error); return; } S.pupd = data || S.pupd || []; }
 /* قرار يوسف 2026-12-01 «جميع الموظفون»: كل موظف في قسم الجاليات يعتمد أو يرفض (الخادم: my_role() و dept_ok('com_m')) */
 const puCan = () => !!S.me;

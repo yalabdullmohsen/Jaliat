@@ -34,7 +34,7 @@
 :root #view .cards{grid-template-columns:minmax(0,1fr)!important}.ax-h{flex-wrap:wrap}.ax-h>b{order:3;flex:1 1 100%;white-space:normal}.ax-h>.chip:last-child{margin-inline-start:auto}.ax-r>span{white-space:normal}
 :root #view .li:has(>.time){display:flex;flex-wrap:wrap;gap:6px 8px;justify-content:space-between}:root #view .li:has(>.time)>.li-m{order:3;flex:1 1 100%}.li .s{white-space:normal}.li .nw{display:none}
 .check>.btn{height:auto;min-height:40px;padding-block:8px}:root .wqstep{grid-template-columns:30px minmax(0,1fr)}:root .wqstep>.btn{grid-column:1/-1}:root #view .sw-new .f{flex:1 1 100%;max-width:none}
-.sd-h>div:first-child{flex:1 1 100%}.sd-k{flex:1 1 100%;justify-content:space-between}.kb-list .p3-tx{grid-column:1/-1;order:3}.kb-list .p3-li .p3-dt{grid-column:auto;order:2;text-align:end}
+.kb-list .p3-tx{grid-column:1/-1;order:3}.kb-list .p3-li .p3-dt{grid-column:auto;order:2;text-align:end}
 .cl-i{grid-template-columns:14px minmax(0,1fr) auto}.cl-i>span:not(.nf-b,.cl-dot){grid-column:2/-1}.cl-i time{grid-column:2;grid-row:2}.cl-i .nf-b{grid-column:3;grid-row:2}
 /* الجداول */
 :root table.tx-cards,:root table.tx-cards :is(tbody,tr){min-width:0;max-width:100%}:root table.tx-cards td>*{min-width:0;max-width:100%}:root .tx-cards td .s{white-space:normal;overflow:visible}:root .tx-cards td:has(>br+.s){flex-wrap:wrap}:root .tx-cards td br{display:none}

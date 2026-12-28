@@ -10,7 +10,7 @@ const VGROUPS = [
   { title:"الجاليات", tabs:[["comms", "الجاليات"], ["coords", "المنسقون"], ["coordeval", "التقييم"]] },
   { title:"الملاحظات", tabs:[["notes", "مشتركة"], ["mine", "خاصة"]] },
   { title:"النسخ الاحتياطي", tabs:[["backups", "النسخ الآلية"], ["odsave", "OneDrive"]] },
-  { title:"السجل", tabs:[["audit", "كل التعديلات"], ["staffday", "يوم كل موظف"]] },
+  { title:"السجل", tabs:[["audit", "كل التعديلات"], ["staffday", "إنجاز الموظفين"]] },
   { title:"المساجد والقاعات", tabs:[["avail", "هل المسجد متاح؟"], ["halls", "حجز القاعات"]] },
   { title:"التقارير", tabs:[["stats", "الإحصائيات"], ["report", "التقرير الشهري"]] },
   { title:"المهام", tabs:[["tasks", "المهام"], ["questions", "الأسئلة"]] },

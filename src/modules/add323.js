@@ -319,7 +319,7 @@ const IA2_DS = {
         return { id:e.id, tok:"act:" + e.id, n:e.n, t:(e.type || "نشاط") + " #" + e.n, type:e.type || "—", comm:e.comm || "", mos:e.mosName || "", gov:e.gov || "", time:e.time || "", days:e.days, pmN:pm ? 1 : 0, e:e.end || "", person:e.lect || "", d:e.start || "", el:ia2Fmt(e.end),
           st:typeof arStatus === "function" ? arStatus(e.st) : (e.status || e.st || "—"), open:live, late, lateD:pmExp ? ia2Days(pm.until, T0) : 0,
           why:pmExp ? "انتهى تصريحه في " + ia2Fmt(pm.until) : (late ? "ينتهي خلال " + arCount(left, "يوم") : ""), iss, prio:iss.filter(i => i.lv === "bad").length * 40 + (late ? 30 : 0) + iss.length * 5 }; }); } },
-  permits:{ g:"m", t:"التصاريح", one:"تصريح", src:["تصاريح الدروس", "permits"], cols:[["no","التصريح"],["n","النشاط"],["comm","الجالية"],["ul","حتى"],["st","الحالة"]],
+  permits:{ g:"m", t:"التصاريح", one:"تصريح", src:["التصاريح", "permits"], cols:[["no","التصريح"],["n","النشاط"],["comm","الجالية"],["ul","حتى"],["st","الحالة"]],
     rows(){ const T0 = ia2T(), byId = S.byId || new Map(); return (S.permits || []).map(p => { const e = byId.get(p.act_id) || {}, live = typeof IA_LIVE !== "undefined" ? IA_LIVE.includes(e.st) : false, exp = p.until && p.until < T0;
         const iss = []; if (!p.no) iss.push({ lv:"gap", t:"بلا رقم" }); if (!p.until) iss.push({ lv:"gap", t:"بلا تاريخ انتهاء" }); if (p.until && p.issued_at && p.until < kwIso(p.issued_at)) iss.push({ lv:"bad", t:"الانتهاء قبل الإصدار" });
         if (p.until && p.issued_at && ia2Days(kwIso(p.issued_at), p.until) > 186 && !(docBy[S.byId?.get(p.act_id)?.doc]?.end >= p.until)) iss.push({ lv:"bad", t:"مدته أطول من 6 أشهر" });

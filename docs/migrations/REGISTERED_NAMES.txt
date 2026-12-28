@@ -466,3 +466,6 @@ v776e_one_waiting
 v776f_sent_not_replied
 v776g_no_reply_logged
 v777a_sent_overdue
+v778a_staff_deeds
+v778b_permit_mosque_text
+v778c_deeds_once

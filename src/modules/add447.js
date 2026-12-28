@@ -22,7 +22,9 @@ const WT = {
       o.day = WT.ws(d[0]).replace(/([\u0621-\u064A])(?=ال(?:سبت|[أا]حد|[إا]ثنين|ثلاثاء|[أا]ربعاء|خميس|جمعة))/g, (z, c) => c === "و" ? z : z + " "); o.time = WT.ws(t.slice(d.index + d[0].length)).replace(/^[،\-\s]+/, ""); t = WT.ws(t.slice(0, d.index));
       if (inCols("المحافظة")) { o.gov = suf(t, WT.GOV); t = WT.ws(t.slice(0, t.length - o.gov.length)); }
       if (inCols("المنطقة")) { const q = (/\s*\(?\s*ق\s*\d+\s*\)?(?:\s*ش\s*\d+)?$/.exec(t) || [""])[0], u = t.slice(0, t.length - q.length), a = suf(u, [...(areas || []), ...WT.AREA]) || suf(u, WT.GOV); if (a) { o.area = WT.ws(a + " " + q); t = WT.ws(u.slice(0, u.length - a.length)); } }
-      const g = WT.PROG.exec(t); if (inCols("البرنامج") && g && g.index > 2) { o.lect = WT.ws(t.slice(0, g.index)); o.prog = g[0]; o.mosque = WT.ws(t.slice(g.index + g[0].length)); }
+      const g = WT.PROG.exec(t); if (inCols("البرنامج") && g && g.index > 2) { o.lect = WT.ws(t.slice(0, g.index)); o.prog = g[0]; o.mosque = WT.ws(t.slice(g.index + g[0].length));
+        /* «درس ديني: عنوان الدرس» ملتصق باسم المسجد (28/12/2026: صدر تصريح باسم «: تعليم القرآن - جزء عمبلقيس…»): الاسم من سجل المساجد وحده، وإلا لا يُقرأ الجدول */
+        if (/^[:：\-–]/.test(o.mosque)) { const r = o.mosque.replace(/^[:：\-–\s]+/, ""), m = suf(r, mosques || []); if (!m) return null; o.title = WT.ws(r.slice(0, r.length - m.length).replace(/مسجد\s*$/, "")); o.mosque = m; } }
       else { const q = t.search(/مسجد(?=\s)/), n = q > 2 ? t.slice(q) : suf(t, mosques || []); o.mosque = WT.ws(n); o.lect = WT.ws(t.slice(0, t.length - n.length)); }
       o.mosque = o.mosque.replace(/^مسجد\s+/, ""); o.time = o.time.replace(/([\u0621-\u064A])(?=بعد صلاة)/g, (z, c) => c === "و" ? z : z + "، ").replace(/(\d{4})\s*م?(?=من)/, "$1، "); o.prog = o.prog.replace(/(ديني|دينية|علمية)(?=دائم|أسبوعي)/, "$1 "); if (!o.mosque && !inCols("البرنامج")) { o.lect = t; o.glue = true; } return o.lect.length > 3 && (o.mosque.length > 1 || o.glue) && o.time ? o : null; });
     return rows.length && rows.every(Boolean) ? { pre:s.slice(0, m.index).trim(), rows, post } : null; },

@@ -26,7 +26,7 @@ function askSnapshot(){ const parts = [];
   safe("coords", () => askSection("المنسقون", S.coords, ["comm","name","role","lang","gov"]));
   safe("mosques", () => askSection("المساجد", S.mosques, ["id","name","area","gov","kind","imam"]));
   safe("khatibs", () => askSection("خطباء الجمعة", S.khatibs, ["name","mosque","comm","area","gov","lang","status","approval"]));
-  safe("docs", () => askSection("الموافقات (الوثائق)", S.docs, ["no","comm","coord","start","end","date","lect","mosque","note"]));
+  safe("docs", () => askSection("الموافقات", S.docs, ["no","comm","coord","start","end","date","lect","mosque","note"]));
   safe("permits", () => askSection("التصاريح", (S.permits || []).map(p => ({ code:p.code || p.no || p.id, comm:p.comm, sheikh:p.data?.sheikh || p.lect, mosque:p.data?.mosque || p.mosque,
       days:p.data?.days || p.days, time:p.data?.time || p.time, issued_at:kwIso(p.issued_at), status:p.revoked ? "ملغى" : "ساري" })), null, 1500));
   safe("reqs", () => askSection("الطلبات الواردة", S.reqs, ["id","kind","comm","coord","status","created_at","title","subject","note"]));

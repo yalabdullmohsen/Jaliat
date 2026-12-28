@@ -38,7 +38,7 @@ function onRemote0(t, p){
   if (t === "acts" && row.data?.n) what = `النشاط رقم ${row.data.n}`;
   if (t === "khatibs" && row.data?.mosque) what = `خطيب ${row.data.mosque}`;
   if (t === "notes" && row.data?.title) what = `ملاحظة «${String(row.data.title).slice(0, 40)}»`;
-  if (t === "refs") what = "سجل " + ({ mosques:"المساجد", docs:"الوثائق", comms:"الجاليات", coords:"المنسقين" }[row.id] || "");
+  if (t === "refs") what = "سجل " + ({ mosques:"المساجد", docs:"الموافقات", comms:"الجاليات", coords:"المنسقين" }[row.id] || "");
   toast(`${whoName(by)} ${p.eventType === "INSERT" ? "أضاف" : "عدّل"} ${what}`);
 }
 
@@ -111,10 +111,13 @@ function sortList(list){
   const emp = v => v === "" || v === "9999";
   return [...list].sort((a, b) => { const x = f(a), y = f(b); if (emp(x) !== emp(y)) return emp(x) ? 1 : -1; const r = typeof x === "number" ? x - y : String(x).localeCompare(String(y), "ar"); return s.asc ? r : -r; });
 }
+document.addEventListener("click", ev => { if (ev.target.closest("[data-addact]")) actForm(); });
 const thS = (k, l) => `<th data-sort="${k}" class="${S.sort.k === k ? "on" + (S.sort.asc ? " asc" : "") : ""}">${l}</th>`;
 /* الصف كله هنا: الموافقة والتصريح (add73) وتأكيد التنفيذ (add219) وعدد التعليقات */
 function actsTableHTML(list, showComm = true){
-  if (!list.length) return `<div class="empty">لا توجد أنشطة مطابقة</div>`;
+  /* قسم لم يُسجَّل فيه نشاط بعد: يُقال ذلك ومعه زر البدء، لا «لا نتائج مطابقة» */
+  if (!list.length) return S.E.length ? `<div class="empty">لا توجد أنشطة مطابقة</div>`
+    : `<div class="empty">لا أنشطة مسجّلة في هذا القسم بعد.${S.canWrite ? `<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn btn-primary" data-addact>إضافة نشاط</button></div>` : ""}</div>`;
   list = sortList(list); const ap = apprCtx();
   return `<div class="table-wrap"><table class="cardify"><thead><tr>${thS("n", "#")}${thS("type", "النوع")}${showComm ? thS("comm", "الجالية") : ""}${thS("mos", "المسجد")}${thS("day", "اليوم والوقت")}${thS("lect", "المحاضر")}${thS("start", "الفترة")}${thS("st", "الحالة / آخر تعديل")}<th>الموافقة والتصريح</th><th></th></tr></thead><tbody>
   ${list.map(e => { const mt = S.meta.get("acts:" + e.id), nc = cmCount("acts", e.id); return `<tr data-open="act:${esc(e.id)}"${["past", "off"].includes(e.grp) ? ` data-avg="${e.grp}"` : ""}><td class="n">${e.n}</td><td>${typeChip(e.type)}</td>${showComm ? `<td class="wide">${esc(e.comm || "—")}</td>` : ""}
@@ -211,7 +214,7 @@ function palBase(){
   for (const [id, k] of S.khatibs) A.push({ g:"خطباء الجمعة", t:k.mosque || "—", s:[k.pri, k.bak, k.label || k.comm, k.area].filter(Boolean).join(" · "), ic:"i-mic", run:() => khForm(id), txt:[k.mosque, k.pri, k.bak, k.pph, k.bph, k.comm, k.label, k.area, k.gov].join(" ") });
   for (const c of S.comms) A.push({ g:"الجاليات", t:c.name, s:"", ic:"i-people", run:() => { S.comm = c.name; go("comm"); }, txt:c.name });
   for (const m of S.mosques) A.push({ g:"المساجد", t:"مسجد " + m.name, s:[m.area, m.gov].filter(Boolean).join(" · "), ic:"i-dome", run:() => listForm("mos", m.id), txt:"مسجد " + m.name + " " + m.area + " " + m.gov });
-  for (const d of S.docs) A.push({ g:"الوثائق", t:d.no, s:d.subj || "", ic:"i-doc", run:() => listForm("doc", d.no), txt:d.no + " " + d.subj + " " + (d.comm || "") });
+  for (const d of S.docs) A.push({ g:"الموافقات", t:d.no, s:d.subj || "", ic:"i-doc", run:() => listForm("doc", d.no), txt:d.no + " " + d.subj + " " + (d.comm || "") });
   for (const [id, n] of S.notes) A.push({ g:"الملاحظات", t:n.title || "—", s:[n.status, n.prio, fmt(n.date)].filter(Boolean).join(" · "), ic:"i-note", run:() => noteForm(id), txt:n.title + " " + n.body + " " + (n.comm || "") });
   S.coords.forEach((c, i) => A.push({ g:"المنسقون", t:c.name, s:[c.role, c.comm, c.phone].filter(Boolean).join(" · "), ic:"i-badge", run:() => listForm("co", i), txt:[c.name, c.role, c.comm, c.lang, c.phone].join(" ") }));
   return A;

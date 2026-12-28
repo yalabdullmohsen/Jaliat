@@ -77,7 +77,8 @@ const rpcs = {
       else if (o.op === "del") { if (i >= 0) L.splice(i, 1); }
       else if (i < 0) conflicts.push({ f:k, why:"gone" }); else { const x = merge3(L[i], o.base, o.next); if (x.conflicts.length) conflicts.push(...x.conflicts.map(c => ({ ...c, item:k }))); else L[i] = x.m; } }
     if (conflicts.length) return { ok:false, conflicts, row:{ ...r } }; r.data = { list:L }; r.updated_by = uid; return { ok:true, row:{ ...r }, ids }; },
-  staff_activity: () => D.profiles.filter(p => p.active && deptOk(p.dept)).map(p => ({ id: p.id, name: p.name, role: p.role, n: D.audit.filter(a => a.user_id === p.id).length, items: [], by: {} })),
+  staff_deeds: a => { const adm = ((D.profiles.find(p => p.id === localStorage.getItem("uid")) || {}).role === "admin"), me = localStorage.getItem("uid"), P = D.profiles.filter(p => p.active && (p.id === me || adm && deptOk(p.dept || "com_m")));
+    return { since:"2026-10-18", adm, people:P.map(p => ({ id:p.id, name:p.name, title:p.title || null, role:p.role, last:adm ? "2026-12-15T06:00:00Z" : null })), rows:(D.deeds || []).filter(r => P.some(p => p.id === r[0]) && r[3].slice(0, 10) >= a.p_from && r[3].slice(0, 10) <= a.p_to) }; },
   team_backup: () => deptOk("com_m") ? { at: now(), tables: { acts: D.acts || [], notes: D.notes } } : { at: now(), tables: { dept_items: scopeItems("dept_items"), notes: scopeItems("notes"), feature_requests: scopeItems("feature_requests") } },
   take_dept_backup: a => { if (!deptOk(a.p_dept) || !["admin", "editor"].includes(me().role)) return err("not allowed"); D.dept_backups.push({ id: D.dept_backups.length + 1, dept: a.p_dept, at: now(), data: { tables: { dept_items: scopeItems("dept_items", a.p_dept), notes: scopeItems("notes", a.p_dept) } } }); return null; },
   // v225: مركز المعاملات — تقليد tx_list(p_filter) وtx_timeline(p_ref) على بيانات seed الاصطناعية

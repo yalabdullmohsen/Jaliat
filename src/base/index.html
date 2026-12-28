@@ -334,7 +334,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <button data-nav="cal"><svg><use href="#i-cal"/></svg><span>التقويم</span></button>
       <button data-nav="weekly"><svg><use href="#i-cal"/></svg><span>الجدول الأسبوعي</span></button>
       <button data-nav="lmap"><svg><use href="#i-pin"/></svg><span>خريطة الدروس</span></button>
-      <button data-nav="docs"><svg><use href="#i-doc"/></svg><span>الوثائق</span></button>
+      <button data-nav="docs"><svg><use href="#i-doc"/></svg><span>الموافقات</span></button>
       </div></div>
       <div class="ng" data-g="3"><button type="button" class="sep" data-ng="3" aria-expanded="true"><span>الجاليات والخطباء</span><svg class="ng-ch"><use href="#i-chev"/></svg></button><div class="ng-b">
       <button data-nav="comms"><svg><use href="#i-people"/></svg><span>الجاليات</span></button>
@@ -363,7 +363,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <button data-nav="changes"><svg><use href="#i-log"/></svg><span>سجل التحديثات</span></button>
       </div></div>
       <div class="ng admin-only" data-g="7" hidden><button type="button" class="sep" data-ng="7" aria-expanded="true"><span>الإدارة</span><svg class="ng-ch"><use href="#i-chev"/></svg></button><div class="ng-b">
-      <button data-nav="staffday"><svg><use href="#i-users"/></svg><span>نشاط الموظفين</span></button>
+      <button data-nav="staffday"><svg><use href="#i-users"/></svg><span>سجل إنجاز الموظفين</span></button>
       <button data-nav="users" class="admin-only" hidden><svg><use href="#i-users"/></svg><span>المستخدمون والصلاحيات</span></button>
       <button data-nav="backups" class="admin-only" hidden><svg><use href="#i-shield"/></svg><span>النسخ الاحتياطية</span></button>
       <button data-nav="audit"><svg><use href="#i-log"/></svg><span>سجل التعديلات</span></button>
@@ -772,7 +772,7 @@ const conflicts = () => S.E.filter(e => e.cf.length);
 
 /* ---------------- views ---------------- */
 const TITLES = {home:"الرئيسية", khatibs:"خطباء الجاليات", acts:"الأنشطة", comms:"الجاليات", comm:"الجالية", cal:"التقويم", stats:"الإحصائيات",
-  mosques:"المساجد", docs:"الوثائق", coords:"المنسقون", notes:"الملاحظات", users:"المستخدمون والصلاحيات", audit:"سجل التعديلات"};
+  mosques:"المساجد", docs:"الموافقات", coords:"المنسقون", notes:"الملاحظات", users:"المستخدمون والصلاحيات", audit:"سجل التعديلات"};
 /* التنقل: go:to يحوّل الاسم (صفحة محذوفة أو مدموجة) أو يوقفه بقيمة فارغة، ثم go:pre قبل الرسم وgo:done بعده */
 function go(v, opt){
   part(iaCloseMobile); v = hookPipe("go:to", x => x, v); if (!v) return;
@@ -1158,7 +1158,7 @@ async function exportXlsx(){
   add("خطباء الجاليات", [...S.khatibs.values()].sort((a,b) => a.n - b.n).map((k,i) => ({"م":i+1,"الخطيب الأساسي":k.pri,"هاتف الأساسي":k.pph,"مدني الأساسي":k.pid,"الخطيب الاحتياط":k.bak,"هاتف الاحتياط":k.bph,"مدني الاحتياط":k.bid,"الجالية":k.label||k.comm,"المسجد":k.mosque,"المحافظة":k.gov,"المنطقة":k.area,"ملاحظات":k.note})));
   add("المنسقون", S.coords.map(c => ({"الاسم":c.name,"الصفة":c.role,"الجالية":c.comm,"اللغة":c.lang,"الهاتف":c.phone,"الحالة":c.status})));
   add("المساجد", S.mosques.map(m => ({"المسجد":"مسجد " + m.name,"المنطقة":m.area,"المحافظة":m.gov})));
-  add("الوثائق", S.docs.map(d => ({"رقم الوثيقة":d.no,"الموضوع":d.subj,"من":fmt(d.start),"إلى":fmt(d.end),"ملاحظات":d.notes})));
+  add("الموافقات", S.docs.map(d => ({"رقم الموافقة":d.no,"الموضوع":d.subj,"من":fmt(d.start),"إلى":fmt(d.end),"ملاحظات":d.notes})));
   add("الملاحظات", [...S.notes.values()].map(n => ({"التاريخ":fmt(n.date),"العنوان":n.title,"التفاصيل":n.body,"الأولوية":n.prio,"الحالة":n.status,"المصدر":n.src||""})));
   const data = XLSX.write(wb, {type:"array", bookType:"xlsx"});
   const url = URL.createObjectURL(new Blob([data], {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
@@ -1225,7 +1225,7 @@ const fmtTime = iso => { if (!iso) return ""; const t0 = new Date(iso).getTime()
 function vAudit0(){
   const A = AX_LABEL;   /* COH-1: أفعال التدقيق من المصدر الموحّد (add400) */
   const TB = {acts:"نشاط", khatibs:"خطيب", notes:"ملاحظة", refs:"سجل"};
-  const RF = {mosques:"المساجد", docs:"الوثائق", comms:"الجاليات", coords:"المنسقون"};
+  const RF = {mosques:"المساجد", docs:"الموافقات", comms:"الجاليات", coords:"المنسقون"};
   return `<div class="toolbar"><button class="btn btn-ghost" id="audit-reload">تحديث</button><span class="count">آخر ${arCount(S.audit.length, "عملية")}</span></div>
   <div class="panel"><div class="table-wrap"><table><thead><tr><th>الوقت</th><th>المستخدم</th><th>المنصب</th><th>العملية</th><th>النوع</th><th>التفاصيل</th></tr></thead><tbody>
   ${S.audit.map(x => `<tr${x.tbl === "acts" && S.acts.has(x.row_id) ? ` data-open="act:${esc(x.row_id)}"` : ""}><td class="num" style="white-space:nowrap">${fmtTime(x.at)}</td><td style="font-weight:600">${esc(whoName(x.user_id))}</td><td style="color:var(--muted)">${esc(whoTitle(x.user_id))}</td>
