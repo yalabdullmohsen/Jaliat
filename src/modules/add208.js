@@ -23,7 +23,7 @@ async function ktReady(){ await Promise.all([RH.loaded ? 0 : rhLoad(), KS.loaded
 function ktForm(id){ const k = S.khatibs.get(id); if (!k) return; if (!kdbOk() || !KT.loaded) return void ktReady().then(() => ktForm(id));
   S.form = { kind:"ktemp", id, pick:null }; const L = ktFor(id).sort((a, b) => b.d_from.localeCompare(a.d_from)), sun = addDays(TODAY, 0);
   openDrawer(`خطيب مؤقت وملاحظات · ${k.mosque || ""}`, `
-    <div class="check"><b>الخطيب الأساسي: ${esc(k.pri || "—")}</b><span>${esc([k.comm, k.area, k.gov].filter(Boolean).join(" · "))}</span></div>
+    <div class="check"><b>الخطيب الأساسي: ${esc(k.pri || "—")}</b><span>${esc([k.comm, locTx(k)].filter(Boolean).join(" · "))}</span></div>
     ${L.length ? `<h4 class="pa-h">الفترات</h4><div class="pa-l">${L.map(t => { const [s, c] = ktState(t); return `<div class="li kt-li"><span><b>${esc(t.name)}</b> <span class="chip ${c}">${s}</span><br><span class="s">من ${fmt(t.d_from)} إلى ${fmt(t.d_to)}${t.note ? " · " + esc(t.note) : ""}</span></span>${t.d_to >= TODAY ? `<button type="button" class="btn btn-ghost" data-ktend="${t.id}">${t.d_from > TODAY ? "إلغاء" : "إنهاء اليوم"}</button>` : ""}</div>`; }).join("")}</div>` : ""}
     <h4 class="pa-h">إضافة خطيب مؤقت لفترة</h4>
     ${fld("kt-q", "الخطيب المؤقت", `<input type="search" class="f" id="kt-q" placeholder="ابحث بالاسم أو الرقم المدني" autocomplete="off"><div id="kt-sel" class="s"></div><div class="kdb-res" id="kt-res">${kdbPick(id, "", "data-ktpk", fsName(k.pri))}</div>`, "من نفس الجالية، وليس خطيبًا أساسيًا في مسجد")}

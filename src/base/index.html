@@ -753,7 +753,7 @@ function effAct0(id, a){
            sl: slot(a.time), names: lectNames(a.lect), cf: [] };
 }
 /* المنطقة والمحافظة: تُذكران مرة واحدة إن تطابق الاسمان (حولي، الأحمدي، الجهراء، الفروانية) */
-const locTx = (o, sep = " · ") => [...new Set([o.area, o.gov].filter(Boolean))].join(sep);
+const locTx = (o, sep = " · ") => [...new Set([o.area, o.gov].map(x => String(x || "").trim()).filter(Boolean))].join(sep);
 function sameLect(A, B){ for (const x of A) for (const y of B) { if (x === y) return true; if (x.length > 7 && y.length > 7 && (x.includes(y) || y.includes(x))) return true; } return false; }
 var clash;
 function issues(e){

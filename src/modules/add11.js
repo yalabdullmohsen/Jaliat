@@ -310,7 +310,7 @@ function attBlock(e){
   const tot = L.reduce((s, x) => s + x.cnt, 0), cv = L.reduce((s, x) => s + x.converts, 0);
   return `<div class="att"><div class="rq-sh"><b>سجل الحضور</b><span class="s">${arCount(L.length, "جلسة")} · متوسط ${L.length ? Math.round(tot / L.length) : 0} حاضر · ${cv} مهتدٍ</span></div>
     ${S.canWrite ? `<div class="att-f"><input class="f" type="date" id="att-d" value="${lastRun(e)}"><input class="f num" type="number" min="0" id="att-c" placeholder="الحضور"><input class="f num" type="number" min="0" id="att-v" placeholder="مهتدون جدد"><input class="f" id="att-n" placeholder="ملاحظة"><button type="button" class="btn btn-primary" data-attsave="${e.id}">تسجيل</button></div>` : ""}
-    ${L.length ? `<div class="att-l">${L.slice(0, 8).map(x => `<span><b class="num">${fmt(x.day)}</b> · ${x.cnt} حاضر${x.converts ? ` · <span class="ok-t">${x.converts} مهتدٍ</span>` : ""}${x.note ? ` · ${esc(x.note)}` : ""}</span>`).join("")}</div>` : ""}</div>`;
+    ${L.length ? `<div class="att-l">${capRows(L.map(x => `<span><b class="num">${fmt(x.day)}</b> · ${x.cnt} حاضر${x.converts ? ` · <span class="ok-t">${x.converts} مهتدٍ</span>` : ""}${x.note ? ` · ${esc(x.note)}` : ""}</span>`))}</div>` : ""}</div>`;
 }
 
 

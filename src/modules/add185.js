@@ -24,7 +24,7 @@ if (typeof window !== "undefined") {
     const nConf = L.filter(HREV.isConflict).length;
     return `<div class="panel hl-w hrev"><div class="panel-b"><div class="hl-h"><b>${ei("mail")}من وثيقة: يحتاج مراجعة</b><span class="chip warn">${L.length}${nConf ? ` · ${arCount(nConf, "تعارض")}` : ""}</span></div>
       <span class="s">موافقات لم يُسجَّل حجزها تلقائيًا لنقص في الوقت أو القاعة أو التاريخ، أو لتعارضها مع حجز مؤكد. سجّلها يدويًا أو تجاهلها.</span>
-      <div class="hl-l">${L.slice(0, 12).map(row).join("")}</div></div></div>` + hrevTimeline() + h; }, "add185:vHalls");
+      <div class="hl-l">${capRows(L.map(row), 12)}</div></div></div>` + hrevTimeline() + h; }, "add185:vHalls");
   function hrevTimeline(){ const T = HREV.timeline(S.bks, S.hrev, TODAY); if (!T.length) return "";
     const st = b => b.status === "مؤكد" ? `<span class="chip ok">مؤكد</span>` : b.status === "ملغى" ? `<span class="chip">ملغى</span>` : `<span class="chip warn">مبدئي</span>`;
     return `<details class="panel hl-w"><summary class="panel-b"><span class="hl-h"><b>${ei("mail")}حجوزات من موافقات وثيقة (من اليوم وقادمًا)</b><span class="chip">${T.length}</span></span></summary><div class="hl-l">${T.map(b => `<button type="button" class="hl-i" data-bk="${esc(b.id)}"><span class="hl-t"><b>${esc(fmt(b.day))} · ${esc(bkSpan(b))} · ${esc(hallName(b.hall))}</b><span class="s">${esc(b.data.title || "")} · ${esc((b.data.watheqa_docs || []).join("، "))}</span></span>${st(b)}${b.conflict ? `<span class="chip warn">تعارض</span>` : ""}</button>`).join("")}</div></details>`; }
