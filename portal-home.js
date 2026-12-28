@@ -50,6 +50,7 @@ const PH_ = {
       if (!a.time) r.push(["time", "اختر الوقت"]);
       if (!a.lectOk) r.push(["lectOk", "اختر هل المحاضر معتمد من الوزارة"]);
     }
+    if (typeof jumBad === "function" && jumBad(a)) r.push(["days", JUM_ONLY]);
     if (unreg) { if (!a.start) r.push(["start", "اكتب تاريخ بداية النشاط"]); else if (a.end && a.end < a.start) r.push(["end", "تاريخ النهاية قبل البداية"]); }
     return r;
   },
@@ -168,7 +169,7 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
   const when = s => { try { return new Date(s).toLocaleString(LOC(), { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Kuwait" }); } catch (_) { return ""; } };
   function prefillBox() { const R = PH_.recent(I, TYPES, TIMES); if (!R.length) return "";
     return '<details class="card pad ph-copy"' + (pristine() && !DR.restored ? " open" : "") + '><summary>' + _t("نسخ من نشاط سابق") + '</summary><p class="note">' + _t("اختر نشاطًا سابقًا لتعبئة بياناته، ثم عدّل ما يلزم.") + '</p><div class="ph-cp">' +
-      R.map((a, i) => '<button type="button" data-phcp="' + i + '"><b><bdi>' + e(a.mosRaw) + '</bdi></b><small>' + [_t(a.type), a.title ? "«" + a.title + "»" : "", a.time ? _t(a.time) : "", a.lect].filter(Boolean).map(e).join(" · ") + '</small></button>').join("") + '</div></details>'; }
+      R.map((a, i) => '<button type="button" data-phcp="' + i + '"><b><bdi>' + e(a.mosRaw) + '</bdi></b><small>' + [_t(a.type), a.title ? "«" + a.title + "»" : "", a.days.length ? daysTxt(a) : "", a.time ? _t(a.time) : "", a.lect].filter(Boolean).map(e).join(" · ") + '</small></button>').join("") + '</div></details>'; }
   const _vNew = vNew;
   vNew = function () {
     if (kind !== "استبدال") restore();
