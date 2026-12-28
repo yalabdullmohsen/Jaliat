@@ -10,10 +10,11 @@ printf 'Acquire::Retries "4";\nAcquire::http::Timeout "10";\nAcquire::https::Tim
 try() { local n t; for n in 1 2 3; do t=$1; [ $n = 1 ] && t=45; timeout -k 5 "$t" "${@:2}" && return 0; echo "تعذّرت المحاولة $n: ${*:2}"; sudo pkill -x apt-get; sudo pkill -x dpkg; sleep 2; sudo dpkg --configure -a || true; done; return 1; }
 try 150 npx --no-install playwright install "$1" || exit 1
 # خادم GitHub فيه مكتبات Chromium كلها، والناقص 5 خطوط فقط، وكان كل خادم يحدّث قوائم أوبونتو من الشبكة لأجلها (28/12: 6 دقائق في خادم واحد).
-# الخطوط نفسها تُحفظ في كاش GitHub وتُثبَّت محليًا بلا شبكة. إن نقصت مكتبة أو تعذّر الكاش: المسار الكامل كما كان. Safari ينقصه كثير فيبقى على المسار الكامل
+# الخطوط نفسها تُحفظ في كاش GitHub وتُثبَّت محليًا بلا شبكة. إن نقصت مكتبة أو تعذّر الكاش: المسار الكامل كما كان. Safari ينقصه كثير فيبقى على المسار الكامل.
+# عند ترقية Playwright أو صورة الخادم، أو إن تلف الكاش: ارفع fonts-v1 في check.yml
 D=/tmp/injaz-debs FONTS="fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf fonts-unifont fonts-wqy-zenhei"
 libs_ok() { local b n=0; while read -r b; do n=1; ldd "$b" 2>&1 | grep -q 'not found' && return 1; done < <(find ~/.cache/ms-playwright -type f \( -name chrome -o -name chrome-headless-shell -o -name headless_shell \)); [ $n = 1 ]; }
-if [ "$1" = chromium ] && [ "$(ls $D/*.deb 2>/dev/null | wc -l)" = 5 ] && libs_ok && timeout 60 sudo dpkg -i $D/*.deb && dpkg -s $FONTS >/dev/null; then echo "الخطوط من الكاش بلا شبكة"; exit 0; fi
+if [ "$1" = chromium ] && [ "$(ls $D/*.deb 2>/dev/null | wc -l)" = 5 ] && libs_ok && timeout 60 sudo dpkg -i $D/*.deb && dpkg -s $FONTS fonts-noto-color-emoji fonts-liberation >/dev/null; then echo "الخطوط من الكاش بلا شبكة"; exit 0; fi
 try 170 npx --no-install playwright install-deps "$1" || exit 1
 # نسخة للمرات القادمة، وتعذّرها لا يوقف الفحص
 if [ "$1" = chromium ]; then rm -rf $D; mkdir -p $D; (cd $D && timeout 60 apt-get download $FONTS) || rm -rf $D; fi
