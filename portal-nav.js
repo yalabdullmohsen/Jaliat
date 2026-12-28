@@ -164,7 +164,7 @@ if (typeof window !== "undefined" && typeof draw === "function") {
   const _cs = closeSheet;
   closeSheet = function () { const had = !!$("sh"); _cs(); if (!had || V.opening) return; const r = PN.parse(location.hash);
     if (r && r.kind) { if (V.pushed) { V.pushed = false; history.back(); } else history.replaceState(null, "", tab === "home" ? location.pathname : "#" + tab); } };
-  function route() { const r = PN.parse(location.hash); if (!r) return;
+  function route() { let r = PN.parse(location.hash); if (!r) return; if (r.tab === "new" && SH()) r = { tab: "home" };   /* الطلبات للمنسق ونائبه */
     if (!S_ || !I) { V.pend = r; V.pendH = location.hash; try { sessionStorage.setItem("pc-route", location.hash); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } return; }
     if (r.view) sub.calv = r.view;
     if (r.tab && (r.tab !== tab || (r.sub && sub[r.tab] !== r.sub) || r.view)) { tab = r.tab; if (r.sub) sub[r.tab] = r.sub; V.sup = 1; try { draw(); } finally { V.sup = 0; } }
