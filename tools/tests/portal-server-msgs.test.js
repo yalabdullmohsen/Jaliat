@@ -2,8 +2,8 @@
 const { test } = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
 const root = path.join(__dirname, "../.."), html = fs.readFileSync(path.join(root, "portal.html"), "utf8"), dir = path.join(root, "portal-i18n");
 const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); assert.ok(i > 0 && j > i, a); return html.slice(i, j); };
-const code = cut("const TNW=", "const SEP=") + cut("async function langLoad", "function langApply");
-const load = async c => { const f = new Function("fetch", "ARN", "RN_WHY", "let LG='ar',DICT={};" + code + "return async c=>{await langLoad(c);LG=c;return _t}")(async () => ({ ok:true, json:async () => JSON.parse(fs.readFileSync(path.join(dir, c + ".json"), "utf8")) }), x => x, "موافقتك سارية حتى {0}. يفتح التجديد في {1}، قبل انتهائها بأسبوعين."); return f(c); };
+const code = "const SEP=()=>\", \";" + cut("const TNW=", "const SEP=") + cut("async function langLoad", "function langApply");
+const load = async c => { const f = new Function("fetch", "ARN", "RN_WHY", "let LG='ar',DICT={};" + code + "return async c=>{await langLoad(c);LG=c;return Object.assign(_t,{commTx})}")(async () => ({ ok:true, json:async () => JSON.parse(fs.readFileSync(path.join(dir, c + ".json"), "utf8")) }), x => x, "موافقتك سارية حتى {0}. يفتح التجديد في {1}، قبل انتهائها بأسبوعين."); return f(c); };
 const MSG = ["أوقف القسم هذا الحساب، تواصل معه للاستفسار", "تعذّرت إضافة هذا الرقم المدني، تواصل مع القسم", "طلب هذا النائب قيد المراجعة لدى القسم", "وصل طلبك إلى القسم، ويُضاف النائب بعد الموافقة", "هذا الدرس ملغى", "حسم القسم جواب هذه الموافقة. راسل القسم لتغييره.", "هذا جواب جالية أخرى في الموافقة نفسها. سجّل جوابك إن كان مختلفًا.", "التسجيل غير موجود", "أعاد القسم تعيين رمزك، اختر رمزًا جديدًا", "وصل طلبك إلى القسم. بعد الموافقة ادخل برقم هاتفك ورمزك السري", "اختر جمعة واحدة على الأقل (حتى 30 جمعة)", "غير متاح",
   // التنوين كما يكتبه الخادم
   "أضف نشاطاً واحداً على الأقل", "الرقم المدني 12 رقماً", "اكتب رقم الهاتف كاملاً", "اكتب الاسم كاملاً بحروف عربية أو لاتينية", "طلبات كثيرة، حاول غداً", "لديك طلب تحديث قيد المراجعة، ألغه أولاً لتقديم طلب جديد"];
@@ -11,3 +11,7 @@ for (const f of fs.readdirSync(dir)) { const c = f.slice(0, -5); test("رسائ�
   for (const m of MSG) assert.notEqual(t(m), m, m);
   const x = t("درس الحمد تصريحه 900-12 ساري حتى 05/03/2027، فلا يحتاج تجديدًا الآن. احذفه من الطلب ثم أرسل الباقي.");
   for (const v of ["الحمد", "900-12", "05/03/2027"]) assert.ok(x.includes(v), x); assert.ok(!/احذفه|\{\d\}/.test(x), x); }); }
+test("الأوقات المركبة والجاليات الفعلية تُترجم، والاسم يبقى، والعربية كما هي", async () => { const en = await load("en"), ar = await load("ar");
+  assert.equal(en("بعد صلاة الجمعة"), "After Friday prayer"); for (const x of ["بعد صلاة الفجر وبعد العصر", "بعد صلاة الجمعة وبعد صلاة المغرب", "بعد صلاة الفجر والجمعة والعصر والمغرب"]) { assert.ok(!/[\u0600-\u06FF]/.test(en(x)), en(x)); assert.equal(ar(x), x); }
+  assert.equal(en("بعد المغرب وتنتهي قبل العشاء"), "بعد المغرب وتنتهي قبل العشاء"); 
+  assert.equal(en.commTx("المليبارية - عبد العزيز"), "Malayalam - عبد العزيز"); assert.equal(en.commTx("الهندية، الأوردية"), "Indian, Urdu"); assert.equal(ar.commTx("المليبارية - فلان"), "المليبارية - فلان"); });

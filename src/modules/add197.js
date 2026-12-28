@@ -76,7 +76,7 @@ function khView(){ const f = S.f, { Q, areas, area, miss, rows } = khRows(f);
         (S.canWrite ? '<td class="kh-bc">' + khActs(id) + "</td>" : "") + "</tr>";
     }).join("") + "</tbody></table>";
   return `<div class="kh-head"><div class="toolbar kh-bar">
-    <div class="search"><svg><use href="#i-search"/></svg><input type="search" id="kq" class="f" placeholder="ابحث بالاسم أو الهاتف أو المدني أو المسجد أو الجالية…" value="${esc(f.kq || "")}" data-fk="kq" autocomplete="off">${f.kq ? `<button type="button" class="kh-clr" data-kclr aria-label="مسح البحث" title="مسح البحث">✕</button>` : ""}</div>
+    <div class="search"><svg><use href="#i-search"/></svg><input type="search" id="kq" class="f" placeholder="اسم، هاتف، مدني، مسجد، جالية…" value="${esc(f.kq || "")}" data-fk="kq" autocomplete="off">${f.kq ? `<button type="button" class="kh-clr" data-kclr aria-label="مسح البحث" title="مسح البحث">✕</button>` : ""}</div>
     <select class="f" data-fk="kgov">${opts(GOVS, f.kgov, "كل المحافظات")}</select>
     <select class="f" data-fk="karea">${opts(areas, area, "كل المناطق")}</select>
     <select class="f" data-fk="kcomm">${opts(commNames, f.kcomm, "كل الجاليات")}</select></div>
