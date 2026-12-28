@@ -7,7 +7,7 @@ const khNm = s => PN.norm(String(s || "").replace(/^مسجد\s+/, ""));
 function khMos() { const M = new Map(), td = kwToday(), ST = (I && I.starts) || {}; for (const a of (I && I.acts) || []) { if (!a.mosque || actGrp({ ...a, start: a.start || ST[a.id] }, td) === "past" || ["ملغى", "مؤجل", "مكتمل", "موقوف"].includes(a.status)) continue;
     const k = khNm(a.mosque) + "|" + khNm(a.area), m = M.get(k) || { name: a.mosque, area: a.area || "", gov: ((I.mosques || []).find(x => x.name === a.mosque && (x.area || "") === (a.area || "")) || {}).gov || "", acts: [] }; m.acts.push(a); M.set(k, m); } return M; }
 const khActs = A => '<div class="kh-ac"><span class="sub">' + _t("الأنشطة") + ' (' + A.length + ')</span>' + A.map(a => '<button type="button" data-actd="' + e(a.id) + '"><b>' + e(_t(a.type || "درس ديني")) + '</b><span>' + [e(daysTxt(a)), a.time ? e(_t(a.time)) : "", a.lect ? '<bdi>' + e(a.lect) + '</bdi>' : ""].filter(Boolean).join(" · ") + '</span></button>').join("") + '</div>';
-const khMosCard = m => '<article class="card pl-c"><h3><bdi>' + e(m.name) + '</bdi></h3>' + ([m.area, m.gov].some(Boolean) ? '<dl class="pl-d"><div><dt>' + _t("المنطقة") + '</dt><dd><bdi>' + e([...new Set([m.area, m.gov].filter(Boolean))].join('، ')) + '</bdi></dd></div></dl>' : '') + khActs(m.acts) + '</article>';
+const khMosCard = m => '<article class="card pl-c"><h3><bdi>' + e(m.name) + '</bdi></h3>' + ([m.area, m.gov].some(Boolean) ? '<dl class="pl-d"><div><dt>' + _t("المنطقة") + '</dt><dd><bdi>' + e([...new Set([m.area, m.gov].map(x => String(x || "").trim()).filter(Boolean))].join('، ')) + '</bdi></dd></div></dl>' : '') + khActs(m.acts) + '</article>';
 const khRe = () => { if (tab === "acts" || tab === "msg") { const y = scrollY; draw(); scrollTo(0, y); } };
 function khLoad() { KH = { busy: 1, items: [] }; rpc("portal_me_khatibs", { p_s: S_ }).then(x => { KH = x && x.ok ? x : { items: [], err: 1 }; khRe(); }).catch(() => { KH = { items: [], err: 1 }; khRe(); }); }
 /* حالة تسجيل كل درس من الخادم؛ تعذّرها لا يقفل شيئًا، والخادم يتحقق عند البدء */
@@ -15,7 +15,7 @@ function lrec() { if (LR === null) { LR = {}; LR.busy = 1; rpc("portal_me_lesson
 
 /* ===== المساجد والخطباء ===== */
 const khPh = p => p ? ' · <a class="link" href="tel:' + e(String(p).replace(/[^\d+]/g, "")) + '"><bdi dir="ltr">' + e(p) + '</bdi></a>' : "";
-const khCard = k => '<article class="card pl-c' + (k.shared ? " wait" : "") + '"><h3><bdi>' + e(k.mosque || "") + '</bdi></h3><dl class="pl-d">' + ([k.area, k.gov].some(Boolean) ? '<div><dt>' + _t("المنطقة") + '</dt><dd><bdi>' + e([...new Set([k.area, k.gov].filter(Boolean))].join('، ')) + '</bdi></dd></div>' : '') +
+const khCard = k => '<article class="card pl-c' + (k.shared ? " wait" : "") + '"><h3><bdi>' + e(k.mosque || "") + '</bdi></h3><dl class="pl-d">' + ([k.area, k.gov].some(Boolean) ? '<div><dt>' + _t("المنطقة") + '</dt><dd><bdi>' + e([...new Set([k.area, k.gov].map(x => String(x || "").trim()).filter(Boolean))].join('، ')) + '</bdi></dd></div>' : '') +
   '<div><dt>' + _t("الخطيب") + '</dt><dd>' + (k.pri ? '<bdi>' + e(k.pri) + '</bdi>' + khPh(k.pph) : _t("غير مسجل")) + '</dd></div><div><dt>' + _t("الاحتياط") + '</dt><dd>' + (k.bak ? '<bdi>' + e(k.bak) + '</bdi>' + khPh(k.bph) : _t("غير مسجل")) + '</dd></div></dl>' +
   ((k.swaps || []).length ? '<div class="pl-w"><b>' + _t("استبدال معتمد") + '</b><span>' + k.swaps.map(s => '<bdi>' + e(s.name || "") + '</bdi> · ' + fd(s.fri)).join("<br>") + '</span></div>' : '') +
   (k.acts ? khActs(k.acts) : '') +

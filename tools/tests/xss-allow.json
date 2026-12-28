@@ -305,7 +305,8 @@
    "c": 1
   },
   "src/modules/add2.js": {
-   "fmtTime(c.created_at).split(\" \")[0]": 1
+   "fmtTime(c.created_at).split(\" \")[0]": 1,
+   "capRows(myCm.map(c => { const tg = cmTarget(c.tbl, c.row_id); return `<button class=\"li\"${tg.open ? ` data-open=\"${esc(tg.open)}\"` : \"\"}><span class=\"chip gold\">${esc(tg.l)}</span><span class=\"s\" style=\"white-space:pre-line\">${esc(c.body.slice(0, 200))}</span><span class=\"s num\">${fmtTime(c.created_at)}</span></button>`; }), 50)": 1
   },
   "src/modules/add20.js": {
    "arStatus(st)": 1,

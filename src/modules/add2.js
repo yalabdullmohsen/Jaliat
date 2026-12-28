@@ -80,7 +80,7 @@ function vMine(){
       <div class="row">${n.pinned ? `<span class="chip gold">مثبّتة</span>` : ""}<span class="s num" style="margin-inline-start:auto">${fmtTime(n.updated_at)}</span></div>
       <h3>${esc(n.title || "بدون عنوان")}</h3><span class="s" style="white-space:pre-line">${esc((n.body || "").slice(0, 260))}${(n.body || "").length > 260 ? "…" : ""}</span></button>`).join("") || `<div class="empty">لا توجد ملاحظات خاصة بعد. اضغط «ملاحظة خاصة جديدة».</div>`}</div>
   ${myCm.length ? `<div class="panel"><div class="panel-h"><h3>ملاحظاتك الخاصة على السجلات</h3><span class="chip">${myCm.length}</span></div><div class="list">
-    ${myCm.slice(0, 50).map(c => { const tg = cmTarget(c.tbl, c.row_id); return `<button class="li"${tg.open ? ` data-open="${esc(tg.open)}"` : ""}><span class="chip gold">${esc(tg.l)}</span><span class="s" style="white-space:pre-line">${esc(c.body.slice(0, 200))}</span><span class="s num">${fmtTime(c.created_at)}</span></button>`; }).join("")}</div></div>` : ""}`;
+    ${capRows(myCm.map(c => { const tg = cmTarget(c.tbl, c.row_id); return `<button class="li"${tg.open ? ` data-open="${esc(tg.open)}"` : ""}><span class="chip gold">${esc(tg.l)}</span><span class="s" style="white-space:pre-line">${esc(c.body.slice(0, 200))}</span><span class="s num">${fmtTime(c.created_at)}</span></button>`; }), 50)}</div></div>` : ""}`;
 }
 function mineForm(id){
   const n = id ? S.mine.find(x => x.id === id) : { title:"", body:"", color:"", pinned:false };

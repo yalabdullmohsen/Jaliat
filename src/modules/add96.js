@@ -60,7 +60,7 @@ function lectForm(name){ const k = nkey(name), L = S.E.filter(e => e.names.some(
     ${lkPanel("المساجد", [...new Set(L.map(e => e.mosque).filter(Boolean))].map(id => lkRow("i-dome", "مسجد " + (mosBy[id]?.name || id), mosBy[id]?.area || "", `mos:${id}`)))}
     ${lkPanel("الجاليات", [...new Set(L.map(e => e.comm).filter(Boolean))].map(lkCommBtn))}
     ${lkPanel("تصاريحه", pm.map(pmRow))}`, `<button class="btn btn-ghost" data-close>إغلاق</button>`); }
-const actGoto = e => lkPanel("انتقل إلى", [e.mosque && mosBy[e.mosque] ? lkRow("i-dome", "مسجد " + mosBy[e.mosque].name, [mosBy[e.mosque].area, mosBy[e.mosque].gov].filter(Boolean).join("، "), `mos:${e.mosque}`) : "",
+const actGoto = e => lkPanel("انتقل إلى", [e.mosque && mosBy[e.mosque] ? lkRow("i-dome", "مسجد " + mosBy[e.mosque].name, locTx(mosBy[e.mosque], "، "), `mos:${e.mosque}`) : "",
     ...lectShow(e.lect).map(n => `<button type="button" class="lk-i" data-lect="${esc(n)}"><svg><use href="#i-people"/></svg><span class="lk-t"><b>المحاضر: ${esc(n)}</b></span></button>`),
     e.comm ? `<button type="button" class="lk-i" data-comm="${esc(e.comm)}"><svg><use href="#i-users"/></svg><span class="lk-t"><b>الجالية: ${esc(e.comm)}</b></span></button>` : "",
     ...e.cf.map(c => lkRow("i-cal", `يتعارض مع نشاط ${c.o.n}`, [c.o.comm, c.o.lect, c.o.time].filter(Boolean).join(" · "), `act:${c.o.id}`, `<span class="chip bad">تعارض</span>`))]);
@@ -83,7 +83,7 @@ function vStatsAll(){ const E = S.E;
     ${distPanel("حسب المحافظة (الجارية)", cnt(live, e => e.gov || ""), "acts", k => F0({ gov:k, st:"run" }))}
     ${distPanel("حسب النوع (الجارية)", cnt(live, e => e.type || ""), "acts", k => F0({ type:k, st:"run" }))}
     ${distPanel("حسب اللغة (الجارية)", cnt(live, e => langOfComm(e.comm)), "stats", () => ({ stab:"comms" }), "اللغة من الجالية")}
-    <div class="panel"><div class="panel-h"><h3>أكثر المساجد نشاطًا (الجارية)</h3></div><div class="list">${byMos.map(([id, n], i) => `<button type="button" class="li" data-open="mos:${esc(id)}"><span class="rk num">${i + 1}</span><span><span class="t">مسجد ${esc(mosBy[id]?.name || id)}</span><br><span class="s">${esc([mosBy[id]?.area, mosBy[id]?.gov].filter(Boolean).join("، "))}</span></span><span class="pill">${arCount(n, "نشاط")}</span></button>`).join("") || `<div class="empty">—</div>`}</div></div>
+    <div class="panel"><div class="panel-h"><h3>أكثر المساجد نشاطًا (الجارية)</h3></div><div class="list">${byMos.map(([id, n], i) => `<button type="button" class="li" data-open="mos:${esc(id)}"><span class="rk num">${i + 1}</span><span><span class="t">مسجد ${esc(mosBy[id]?.name || id)}</span><br><span class="s">${esc(locTx(mosBy[id] || {}, "، "))}</span></span><span class="pill">${arCount(n, "نشاط")}</span></button>`).join("") || `<div class="empty">—</div>`}</div></div>
     <div class="panel"><div class="panel-h"><h3>أكثر المحاضرين نشاطًا (الجارية)</h3></div><div class="list">${byLect.map(([l, n], i) => `<button type="button" class="li" data-lect="${esc(l)}"><span class="rk num">${i + 1}</span><span class="t">${esc(l)}</span><span class="pill">${arCount(n, "نشاط")}</span></button>`).join("") || `<div class="empty">—</div>`}</div></div>
   </div>`;
   const byDay = WEEK.map(d => [DAYS[d], E.filter(e => e.now && e.days.includes(d)).length]); const maxD = Math.max(1, ...byDay.map(r => r[1]));

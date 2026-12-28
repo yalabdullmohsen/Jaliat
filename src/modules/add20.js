@@ -11,7 +11,7 @@ const uniq = (a, k = x => x.id) => { const s = new Set(); return a.filter(x => {
 function lkRow(icon_, t, s, open, chip){ return `<button type="button" class="lk-i" ${open.startsWith("go:") ? `data-go="${open.slice(3)}"` : `data-prio-open="${esc(open)}"`}><svg><use href="#${icon_}"/></svg><span class="lk-t"><b>${esc(t)}</b>${s ? `<span class="s">${esc(s)}</span>` : ""}</span>${chip || ""}</button>`; }
 /* قائمة طويلة: يظهر أولها، والباقي مطوي تحت زر بعدده، فلا تُقص بصمت. قاعدة كل القوائم في النوافذ واللوحات */
 function capRows(rows, cap = 8){ const n = rows.length, cut = n > cap + 1 ? cap : n;
-  return rows.slice(0, cut).join("") + (cut < n ? `<details class="cap-rest"><summary>عرض الباقي (${n - cut})</summary><div>${rows.slice(cut).join("")}</div></details>` : ""); }
+  return rows.slice(0, cut).join("") + (cut < n ? `<details class="cap-rest"><summary><span>عرض الباقي (${n - cut})</span><span>إخفاء الباقي</span></summary><div>${rows.slice(cut).join("")}</div></details>` : ""); }
 function lkPanel(title, rows){ rows = rows.filter(Boolean);
   return rows.length ? `<div class="lk"><div class="lk-h">${icon("i-link", 15)} ${esc(title)} <span class="num">${rows.length}</span></div>${capRows(rows)}</div>` : ""; }
 const wqRow = w => lkRow("i-doc", `${w.no}، ${w.subj || ""}`, `${fmt(wqDate(w))} · ${w.sender || ""}`, `wq:${w.id}`, w.approval ? `<span class="chip ok">لا مانع</span>` : "");

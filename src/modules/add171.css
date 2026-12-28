@@ -7,7 +7,7 @@
 .top .finder{max-width:260px}
 
 /* 2) نصوص الشرح تحت العناوين تُخفى (الشرح في «دليل الصفحة» و«؟») */
-.panel-h .s,.prs>.s,.pt-info>.s{display:none}
+.panel-h .s,.prs>.s{display:none}
 
 .panel-b{padding:14px 16px}
 
