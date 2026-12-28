@@ -1,0 +1,16 @@
+create role anon; create role authenticated; create schema private; create schema extensions; create schema auth; create extension pgcrypto schema extensions;
+create function pa_digits(t text) returns text language sql immutable as $$ select regexp_replace(translate(coalesce(t,''),'٠١٢٣٤٥٦٧٨٩','0123456789'),'\D','','g') $$;
+create table auth.users(id uuid primary key, encrypted_password text, updated_at timestamptz); create table auth.sessions(user_id uuid);
+create function auth.uid() returns uuid language sql as $$ select nullif(current_setting('t.uid', true), '')::uuid $$;
+create table profiles(id uuid primary key references auth.users on delete cascade, username text, name text, title text default '', active boolean default true);
+create table account_requests(id uuid primary key default gen_random_uuid(), username text, phone text, status text, created_at timestamptz default now());
+create table notifications(user_id uuid, kind text, title text, body text, link text);
+create table sensitive_audit(actor uuid, actor_role text, tbl text, row_key text, op text, new_v jsonb);
+create table private.acct_req_tries(src text, at timestamptz default now());
+create function private.owner_id() returns uuid language sql as $$ select '00000000-0000-0000-0000-000000000001'::uuid $$;
+create function is_owner() returns boolean language sql as $$ select auth.uid() = private.owner_id() $$;
+insert into auth.users select ('00000000-0000-0000-0000-00000000000' || n)::uuid, 'old' from generate_series(1, 5) n;
+insert into profiles(id, username, name, active) select id, 'user' || right(id::text, 1), 'موظف ' || right(id::text, 1), right(id::text, 1) <> '5' from auth.users;
+insert into account_requests(username, phone, status) values ('user1','50000000','approved'),('user2','٥٠٠٠٠٠٠١','approved'),('user5','50000003','approved'),('ghost','50000002','approved');
+insert into auth.sessions select id from auth.users;
+create function private.minute_tick() returns void language plpgsql as $f$ declare s text; begin foreach s in array array['select 1', 'select private.req_letters_tick()'] loop if s !~ 'req_letters' then execute s; end if; end loop; end $f$;

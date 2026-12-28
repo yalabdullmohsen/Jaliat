@@ -24,3 +24,4 @@ test("مرشّحات وثيقة الثقيلة تُحسب بعد الفحوص ا
 test("رد الجهة على كتاب من كتبنا لا يُسقطه مرشّح الصلة، وما لم يدخل يظهر في التعارضات", () => {
   const g = last(/v780g: /); assert.match(g, /ref := private\.wq_reply_ref\(/); assert.match(g, /coalesce\(m ->> .body., old\.body\)/); assert.match(g, /كتابنا رقم/); assert.match(g, /w\.dir = 'out'/);
   assert.match(last(/v780h: /), /'wq_unread'/); });
+test("نسيت كلمة المرور: لا تُطبق إلا بموافقة المالك، ولا تبقى بصمة بعد القرار", () => { const s = last(/function public\.staff_pw_decide/); assert.match(s, /if not is_owner\(\) then raise/); assert.match(s, /for update;/); assert.match(s, /pass_hash = null, decided_by = auth\.uid\(\)/); assert.match(s, /pid = private\.owner_id\(\) then return/); });

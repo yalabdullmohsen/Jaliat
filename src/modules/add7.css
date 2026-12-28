@@ -61,7 +61,7 @@ button.kpi{transition:box-shadow var(--t-fast),transform var(--t-fast)} button.k
 @media (pointer:coarse){.lnk{min-height:44px;padding-inline:4px}#login .btn-lg{min-height:44px}}
 #login .lg-new{white-space:normal;line-height:1.5;height:auto;padding-block:9px}
 .ar-h{font-family:var(--f-display);font-size:var(--fs-xl);font-weight:600;margin:0;text-align:center}.ar-s{margin:-6px 0 4px;color:var(--muted);font-size:var(--fs-sm);text-align:center}
-#ar-form .lnk{justify-self:center;margin-top:2px}
+#ar-form .lnk,#pwf-form .lnk{justify-self:center;margin-top:2px}
 .ar-st{border-radius:var(--radius-md);padding:10px 12px;font-size:var(--fs-sm);line-height:1.7}.ar-st.warn{background:var(--warns);color:var(--warn)}.ar-st.ok{background:var(--oks);color:var(--ok)}.ar-st.bad{background:var(--bads);color:var(--bad)}
 .pw-show{display:flex;gap:8px;align-items:center;font-size:var(--fs-sm);color:var(--muted)}
 .pw-meter{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}.pw-meter i{display:block;height:100%;width:0;transition:width var(--t-base),background var(--t-base)}

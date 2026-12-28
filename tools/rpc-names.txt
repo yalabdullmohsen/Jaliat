@@ -194,3 +194,7 @@ rec_audio_want
 rec_audio_back
 rec_audio_saved
 permit_replies_ok
+staff_pw_forgot
+staff_pw_status
+staff_pw_list
+staff_pw_decide

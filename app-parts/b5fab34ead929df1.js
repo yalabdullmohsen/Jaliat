@@ -14,7 +14,6 @@
       <div class="ac350-f">${l.active?'<span class="chip ok">فعّال</span>':'<span class="chip bad">موقوف</span>'}${S.online.includes(l.id)?'<span class="chip ok">متصل الآن</span>':""}</div></div>`;return`${t?'<div class="check"><b>اطلاع فقط</b><span>تعرض لك حسابات الأقسام التابعة لك. الإضافة والتعديل لمدير القسم.</span></div>':""}${r}
     <div class="toolbar">${t?"":'<button class="btn btn-primary" data-new="user"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة مستخدم</button>'}<span class="count">${arCount(o.length,"مستخدم")}</span></div>
     <div class="ac350-g">${o.map(c).join("")||'<div class="empty">لا توجد حسابات.</div>'}</div>`},
-"HoXvcOU":function(){return(typeof arPanel=="function"?arPanel():"")+ac350Body(!1)},
 "vrQgbMK":t=>{const e=t.target.closest&&t.target.closest("[data-acs]");e&&(S.f.acs=e.dataset.acs,render())},
 "ckcXbCb":t=>Array.isArray(t)?[...new Set(t.filter(e=>typeof e=="string"&&e.length<40))]:[],
 "MMQpTA0":function(){$("#nav")&&(nav230(),nav339(),nvRun())},
