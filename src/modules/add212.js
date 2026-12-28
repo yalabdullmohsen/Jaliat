@@ -4,7 +4,7 @@
    2) logErr: بديل catch الصامت؛ يرسل الخطأ إلى client_errors بعد التنقية.
    3) تنقية كل ما يُرسل إلى client_errors: لا أرقام مدنية ولا آيبانات ولا هواتف ولا رموز جلسات أو مفاتيح. */
 async function jobLease(name, ttl){ try { const { data, error } = await sb.rpc("job_lease", { p_name:name, p_ttl:ttl || 60 }); return !error && data === true; } catch (_) { return false; } }
-function jobDone(name, n, err){ try { sb.rpc("job_done", { p_name:name, p_n:n || 0, p_err:err ? ceClean(err.message || String(err)).slice(0, 200) : null }).then(() => {}, e => (logErr("add212", e))); } catch (e) { logErr("add212", e); } }
+function jobDone(name, n, err){ try { sb.rpc("job_done", { p_name:name, p_n:n || 0, p_err:err ? ceClean(errTx(err)).slice(0, 200) : null }).then(() => {}, e => (logErr("add212", e))); } catch (e) { logErr("add212", e); } }
 function ceClean(s){
   return String(s == null ? "" : s)
     .replace(/eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*/g, "<jwt>")
@@ -14,4 +14,6 @@ function ceClean(s){
     .replace(/(^|\D)(\+?965)?[124569]\d{7}(?!\d)/g, "$1<tel>")
     .replace(/([?&](token|p_s|code|key|access_token|refresh_token)=)[^&\s"]+/gi, "$1<redacted>");
 }
-function logErr(ctx, e){ try { const m = e?.message && e.message !== "{}" ? e.message : e?.name || String(e); /* خطأ شبكة من المخزن رسالته «{}» */ console.warn(ctx, m); ceLog(`[${ctx}] ${m}`, e?.stack); } catch (_) { /* لا يُسجَّل فشل الإبلاغ نفسه حتى لا يتكرر */ } }
+/* نص الخطأ: خطأ شبكة من المخزن رسالته «{}» فيُكتب اسمه، وكائن بلا رسالة يُكتب رمزه */
+function errTx(e){ return e?.message && e.message !== "{}" ? e.message : e?.name || e?.code || String(e); }
+function logErr(ctx, e){ try { const m = errTx(e); console.warn(ctx, m); ceLog(`[${ctx}] ${m}`, e?.stack); } catch (_) { /* لا يُسجَّل فشل الإبلاغ نفسه حتى لا يتكرر */ } }
