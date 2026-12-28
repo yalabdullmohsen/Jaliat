@@ -84,7 +84,7 @@ function homeGrid(){ const E = S.E, today = homeToday(), t = TYPES.map(x => [x, 
   return `<div class="home-grid">
     <div class="home-col">
       <div class="panel${today.length ? "" : " ht-hide"}"><div class="panel-h"><h3>أنشطة اليوم</h3><span class="chip">${today.length}</span><button class="btn btn-ghost" data-go="cal">التقويم</button></div>
-        <div class="list">${today.length ? today.slice(0, 14).map(actRow).join("") : `<div class="empty">لا توجد أنشطة اليوم</div>`}</div>
+        <div class="list">${today.length ? capRows(today.map(actRow), 14) : `<div class="empty">لا توجد أنشطة اليوم</div>`}</div>
         ${today.length > 14 ? `<div class="panel-b"><button class="btn btn-ghost" data-go="cal">عرض الكل (${today.length})</button></div>` : ""}</div>
     </div>
     <div class="home-col">

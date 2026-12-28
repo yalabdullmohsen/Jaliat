@@ -29,7 +29,8 @@
    "thS(\"type\", \"النوع\")": 1,
    "typeChip(e.type)": 1,
    "typeChip(x)": 1,
-   "x.lv": 1
+   "x.lv": 1,
+   "today.length ? capRows(today.map(actRow), 14) : `<div class=\"empty\">لا توجد أنشطة اليوم</div>`": 1
   },
   "src/modules/add10.js": {
    "c": 1,
@@ -40,7 +41,8 @@
    "fld(\"ks-r\", \"السبب\", `<div class=\"seg ks-r\">${KS_REASONS.map((r, i) => `<button type=\"button\" class=\"${i === 2 ? \"on\" : \"\"}\" data-ksr=\"${r}\">${r}</button>`).join(\"\")}</div>`)": 1,
    "fri": 1,
    "key": 2,
-   "r": 2
+   "r": 2,
+   "capRows(C.map((c, i) => `<button type=\"button\" class=\"li ks-c\" data-ksc=\"${i}\"><span><b>${esc(c.name)}</b>${c.phone ? ` · <bdi dir=\"ltr\">${esc(c.phone)}</bdi>` : \"\"}<br><span class=\"s\">${esc(c.why)}</span></span></button>`), 12) || `<div class=\"empty\">لا بديل متاح في هذه الجمعة؛ أضف احتياطًا للجالية أو اكتب الاسم.</div>`": 1
   },
   "src/modules/add11.js": {
    "cv": 1,
@@ -70,7 +72,8 @@
    "th": 1,
    "v.t": 1,
    "x.converts": 1,
-   "x.html": 1
+   "x.html": 1,
+   "capRows(L.map(x => `<span><b class=\"num\">${fmt(x.day)}</b> · ${x.cnt} حاضر${x.converts ? ` · <span class=\"ok-t\">${x.converts} مهتدٍ</span>` : \"\"}${x.note ? ` · ${esc(x.note)}` : \"\"}</span>`))": 1
   },
   "src/modules/add12.js": {
    "!id ? fld(\"bk-rep\", \"تكرار أسبوعي\", `<select class=\"f\" id=\"bk-rep\">${[1, 2, 3, 4, 6, 8, 12].map(n => `<option value=\"${n}\">${n === 1 ? \"مرة واحدة\" : `${arCount(n, \"أسبوع\")} (نفس اليوم والوقت)`}</option>`).join(\"\")}</select>`) : \"\"": 1,
@@ -139,7 +142,8 @@
    "q.link ? linkBtn(q.link) : \"\"": 1,
    "q.no": 1,
    "tkrHTML(id)": 1,
-   "toMe || S.admin ? fld(\"q-ans\", q.answer ? `الإجابة${q.answered_at ? \"، \" + fmtTime(q.answered_at) : \"\"}` : \"إجابتك\", `<textarea class=\"f\" id=\"q-ans\" rows=\"5\" placeholder=\"اكتب الإجابة…\">${esc(q.answer || \"\")}</textarea>`) : q.answer ? `<div class=\"q-ans\"><b>${ei(\"chat\")}الإجابة</b><span class=\"s\">${fmtTime(q.answered_at)}</span><div>${esc(q.answer).replace(/\\n/g, \"<br>\")}</div></div>` : `<div class=\"empty s\">لم تصل إجابة بعد</div>`": 1
+   "toMe || S.admin ? fld(\"q-ans\", q.answer ? `الإجابة${q.answered_at ? \"، \" + fmtTime(q.answered_at) : \"\"}` : \"إجابتك\", `<textarea class=\"f\" id=\"q-ans\" rows=\"5\" placeholder=\"اكتب الإجابة…\">${esc(q.answer || \"\")}</textarea>`) : q.answer ? `<div class=\"q-ans\"><b>${ei(\"chat\")}الإجابة</b><span class=\"s\">${fmtTime(q.answered_at)}</span><div>${esc(q.answer).replace(/\\n/g, \"<br>\")}</div></div>` : `<div class=\"empty s\">لم تصل إجابة بعد</div>`": 1,
+   "capRows(done.map(qCard), 60) || `<div class=\"empty\">لا أسئلة أُجيب عنها بعد</div>`": 1
   },
   "src/modules/add150.js": {
    "body": 1,
@@ -214,7 +218,8 @@
    "permitWhenF(d)": 1
   },
   "src/modules/add185.js": {
-   "st(b)": 1
+   "st(b)": 1,
+   "capRows(L.map(row), 12)": 1
   },
   "src/modules/add187.js": {
    "pend && puCan() ? `<div class=\"pv-dec\"><details class=\"sg-log\"><summary>سبب الرفض</summary>${whyChips(\"profile\", \"pu-r-\" + q.id)}<input class=\"f\" id=\"pu-r-${q.id}\" aria-label=\"سبب الرفض\" placeholder=\"اختر سببًا أو اكتبه\"></details></div><div id=\"pu-p-${q.id}\"></div>` : apDone(\"profile\", q.id) + pfMark(\"profile\", q.id)": 1,
@@ -310,7 +315,9 @@
    "chip || \"\"": 1,
    "icon_": 1,
    "l": 2,
-   "rows.join(\"\")": 1
+   "n - cut": 1,
+   "rows.slice(cut).join(\"\")": 1,
+   "capRows(rows)": 1
   },
   "src/modules/add204.js": {
    "L.length ? ibTable(L) : \"\"": 1,
@@ -1047,7 +1054,8 @@
    "x.ans || \"—\"": 1,
    "x.lapsed || \"—\"": 1,
    "x.live": 1,
-   "x.reqs || \"—\"": 1
+   "x.reqs || \"—\"": 1,
+   "L.length ? capRows(L.map(r => `<div class=\"imr-i\"><span class=\"chip ${r.held === false ? \"bad\" : \"ok\"}\">${r.held === false ? \"لم يُقم\" : \"أُقيم\"}</span><span><b>${fmt(r.day)}</b>${r.attend ? ` · الحضور ${r.attend}` : \"\"}<br><span class=\"s\">${esc(r.imam || \"\")}${r.phone ? ` · <span class=\"num\">${esc(r.phone)}</span>` : \"\"}</span>${r.note ? `<br>${esc(r.note)}` : \"\"}</span>${r.phone ? `<button type=\"button\" class=\"btn btn-ghost\" data-imwa=\"${esc(r.phone)}|${esc(r.imam || \"\")}\">تواصل</button>` : \"\"}</div>`), 8) : `<span class=\"s\">لم يصل تقرير بعد، إمام المسجد يمسح الباركود ويكتب تقريره (أُقيم الدرس أم لا، الحضور، الملاحظات).</span>`": 1
   },
   "src/modules/add42.js": {
    "l": 1,
@@ -1208,7 +1216,9 @@
    "st[1]": 1,
    "state": 1,
    "sub": 1,
-   "woWait(o)": 1
+   "woWait(o)": 1,
+   "capRows(X.map(row), 20)": 1,
+   "D.length ? capRows(D.map(row), 20) : `<span class=\"s\">لا يوجد شيء بعد.</span>`": 1
   },
   "src/modules/add73.js": {
    "cls": 1,
@@ -1355,12 +1365,12 @@
    "kpiB(\"كل الأنشطة\", E.length, \"acts\", F0({ st:\"\" }))": 1,
    "kpiB(\"كل الأنشطة\", L.length, \"acts\", F0({ q:name }))": 1,
    "kpiB(\"ناقصة البيانات\", miss, \"fix\", null, \"warn\")": 1,
-   "lkPanel(\"أنشطته\", L.sort((a, b) => RUN(b) - RUN(a)).slice(0, 20).map(actLk))": 1,
    "lkPanel(\"المساجد\", [...new Set(L.map(e => e.mosque).filter(Boolean))].map(id => lkRow(\"i-dome\", \"مسجد \" + (mosBy[id]?.name || id), mosBy[id]?.area || \"\", `mos:${id}`)))": 1,
-   "lkPanel(\"تصاريحه\", pm.slice(0, 10).map(pmRow))": 1,
    "n / maxD * 100": 1,
    "n / mx * 100": 1,
-   "lkPanel(\"الجاليات\", [...new Set(L.map(e => e.comm).filter(Boolean))].map(lkCommBtn))": 1
+   "lkPanel(\"الجاليات\", [...new Set(L.map(e => e.comm).filter(Boolean))].map(lkCommBtn))": 1,
+   "lkPanel(\"أنشطته\", L.sort((a, b) => RUN(b) - RUN(a)).map(e => actLk(e, \"mos\")))": 1,
+   "lkPanel(\"تصاريحه\", pm.map(pmRow))": 1
   },
   "src/modules/add99.js": {
    "cls": 1
@@ -1458,6 +1468,12 @@
   },
   "src/modules/add54.js": {
    "pdBtns(days)": 1
+  },
+  "src/modules/add100.js": {
+   "P.length ? capRows(P.map(p => `<button type=\"button\" class=\"li\" data-permit=\"${esc(p.id)}\"><span><bdi dir=\"ltr\">${esc(p.no || \"\")}</bdi> · ${esc(p.data?.mosque || \"\")} · حتى ${fmt(p.until)}</span></button>`), 10) : `<div class=\"empty\">لا تصاريح</div>`": 1
+  },
+  "src/modules/add39.js": {
+   "capRows(L.map(({ w, r, st, v }) => `<button type=\"button\" class=\"hl-i\" data-wq=\"${esc(w.id)}\"><span class=\"hl-t\"><b>${esc(w.subj)}</b><span class=\"s\">إلى: ${esc(wqClean(w.to_whom).replace(/^مدير\\s+/, \"\"))} · أُرسل ${fmt(wqDate(w))}</span></span><span class=\"chip ${esc(st === \"done\" && !r ? \"ok\" : v[1] || \"warn\")}\">${st === \"done\" && !r ? \"منجز\" : esc(v[0])}</span></button>`), 8)": 1
   }
  }
 }
