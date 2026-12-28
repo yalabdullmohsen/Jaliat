@@ -33,7 +33,7 @@ function vFsched(){ if (!SR.loaded) { srLoad().then(() => { SR.loaded = true; if
     <select class="f" data-fk="fscomm">${opts(commNames, f.fscomm, "كل الجاليات")}</select>
     <button type="button" class="btn" data-fsprint>${icon("i-down")} PDF</button><button type="button" class="btn" data-fswa>${icon("i-wa")} واتساب</button></div>`;
   if (FS.month) return bar + fsMonth(F);
-  const tiles = `<div class="wq-tiles fs-t">${["gap", "dup", "plan", "ok"].map(s => `<button type="button" class="wq-tile ${FS_ST[s][1] === "bad" ? "bad" : FS_ST[s][1] === "ok" ? "ok" : ""}${f.fsst === s ? " on" : ""}" data-fsst="${s}"><b>${n(s)}</b><span>${FS_ST[s][0]}</span></button>`).join("")}</div>`;
+  const tiles = `<div class="wq-tiles fs-t">${["gap", "dup", "plan", "ok"].map(s => `<button type="button" class="wq-tile ${n(s) && FS_ST[s][1] !== "gold" ? FS_ST[s][1] : ""}${f.fsst === s ? " on" : ""}" data-fsst="${s}"><b>${n(s)}</b><span>${FS_ST[s][0]}</span></button>`).join("")}</div>`;
   return bar + tiles + `<div class="panel fs-p" id="fs-sheet"><div class="kt-title">جدول خطباء الجاليات · الجمعة ${fmt(fri)}</div>
     <div class="table-wrap"><table class="kt fs-tb"><thead><tr><th>م</th><th>المسجد</th><th>المنطقة</th><th>الجالية</th><th>الخطيب</th><th>الاحتياط</th><th>الحالة</th><th class="no-print"></th></tr></thead><tbody>
     ${R.map(({ id, k, c }, i) => `<tr class="fs-${c.st}" data-khid="${esc(id)}" data-fri="${fri}"><td class="n">${i + 1}</td><td>${esc(k.mosque || "")}</td><td>${esc([k.area, k.gov].filter(Boolean).join("، "))}</td><td>${esc(k.comm || "")}</td>

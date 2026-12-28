@@ -47,7 +47,7 @@ test("الوحدة add220 بعد add217 في البناء، بالأغلفة، �
   /* غلاف vStats دُمج في vStats الأصلية (add4، D-02): الرابط باقٍ وlا غلاف في add220 */
   assert.doesNotMatch(js, /vStats = function/); assert.match(rd("src/modules/add4.js"), /function vStats\(\)\{[\s\S]*?ex-link/);
   assert.match(js, /hookOn\("palAll", A0? => \{[\s\S]*?\}, "add220:_palAll220"/, "palAll عبر السجل (ARC-02)");
-  assert.match(js, /hookOn\("afterRender:(chain|pre)", function\(v\)\{[\s\S]*?"add220:ar1(:pre)?"\)/, "afterRender عبر سجل hooks (ARC-02)");
+  assert.match(js, /hookOn\("afterRender:(chain|pre)", function\(v?\)\{[\s\S]*?"add220:ar1(:pre)?"\)/, "afterRender عبر سجل hooks (ARC-02)");
   assert.doesNotMatch(js, /<style/i);
   assert.match(js, /sb\.rpc\("exec_dashboard"\)/);
   assert.doesNotMatch(js, /page_views|pvLog|navf/, "لا مقياس نقرات");

@@ -15,10 +15,6 @@ function myWorkBase(){ const me = S.me?.id; if (!me) return null;
   const done = doneM.sort((a, b) => (b.done_at || "").localeCompare(a.done_at || "")).map(t => ({ t:t.title, s:`م-${t.no} · ${fmt(kwIso(t.done_at))}`, a:`data-task="${t.id}"` }));
   return { now, rest, done, openN:open.length, doneN:doneM.length, totalM:T.filter(t => (t.created_at || "").startsWith(monthNow())).length }; }
 
-/* bridge for every employee on a computer: one card until it is installed */
-document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return;
-});
-
 /* ================= v43: «رجوع»، back to the previous page (works in the installed app window too) ================= */
 S.backStack = [];
 hookOn("go:pre", v => { const from = S.view; if (!S._goingBack && from && from !== v) { S.backStack.push(from); if (S.backStack.length > 30) S.backStack.shift(); } S._goingBack = false; }, "add40:back");
@@ -30,7 +26,7 @@ document.addEventListener("click", ev => { if (ev.target.closest("#back-btn")) g
 document.addEventListener("keydown", ev => { if (ev.altKey && ev.key === "ArrowLeft") { ev.preventDefault(); goBack(); } });
 document.addEventListener("mouseup", ev => { if (ev.button === 3) { ev.preventDefault(); goBack(); } });
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender43) */
-hookOn("afterRender:chain", function(v){ backBtn(); }, "add40:ar1");
+hookOn("afterRender:chain", function(){ backBtn(); }, "add40:ar1");
 
 /* ================= v47: notifications on EVERY device، a clear card until this device receives them ================= */
 const isIOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);

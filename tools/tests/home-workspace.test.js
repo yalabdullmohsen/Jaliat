@@ -23,7 +23,7 @@ test("القائمة: ست مجموعات بالأسماء المطلوبة، و
   assert.deepEqual(g.NAV230.map(x => x[1]), ["العمل اليومي", "الأنشطة والتصاريح", "المراسلات والمعاملات", "الخطباء والمكافآت", "التقارير", "الإدارة"]);
   const b = rd("src/base/index.html"), m = b.match(/<nav class="nav" id="nav">([\s\S]*?)<\/nav>/)[1];
   const keys = [...m.matchAll(/data-nav="([a-z]+)"/g)].map(x => x[1]);
-  for (const k of [...keys, "aihub", "dept", "freq", "fsched", "khdb"]) assert.ok(g.NAV230_OF[k], "بلا مجموعة: " + k);
+  for (const k of [...keys, "dept", "freq", "fsched", "khdb"]) assert.ok(g.NAV230_OF[k], "بلا مجموعة: " + k);
   const all = g.NAV230.flatMap(x => x[2]); assert.equal(new Set(all).size, all.length, "لا تكرار");
   assert.match(js, /: "work"\)/, "غير المعروف لا يُحذف بل يذهب للعمل اليومي");
   assert.doesNotMatch(js, /\.remove\(\)/, "لا حذف لعناصر القائمة");

@@ -28,7 +28,6 @@ function ibCollect(){
   /* 1) مهامي المفتوحة: الخطوة التالية بنفس دالة المهام (taskSave) */
   for (const t of S.tasks || []) {
     if (t.assignee === me && TK_OPEN.includes(t.status)) {
-      const nx = t.status === "جديدة" ? ["تم الاستلام", "استلمت"] : t.status === "تم الاستلام" ? ["قيد التنفيذ", "بدأت التنفيذ"] : [true, "تم الإنجاز"];
       add({ k:"task", id:t.id, t:t.title, s:[t.no ? `م-${t.no}` : "", t.status, t.assigner && t.assigner !== me ? `من ${pname(t.assigner)}` : ""], due:t.due, at:t.created_at,
         base:IB_BASE.task + (t.prio === "عالية" ? 1 : 0), open:() => taskForm(t.id) });
     } else if (tkMgr() && t.waiting === "mgr" && TK_OPEN.includes(t.status) && t.assignee !== me)
@@ -50,7 +49,7 @@ function ibCollect(){
   if (typeof myGrants === "function") for (const g of myGrants())
     add({ k:"permit", id:g.id, t:g.preset?.sheikh ? `تصريح ${g.preset.sheikh}` : "تصريح فوّضك رئيس القسم بإصداره", s:[g.preset?.mosque || "", g.note || "", g.expires ? `التفويض حتى ${fmt(g.expires)}` : ""], due:g.expires, at:g.created_at,
       open:() => grantUse(g.id) });
-  if (typeof canPermit === "function" && canPermit() && typeof wqTodo === "function") { let W = []; try { W = wqTodo().filter(x => x.k === 1); } catch (e) { W = []; }
+  if (typeof canPermit === "function" && canPermit() && typeof wqTodo === "function") { let W; try { W = wqTodo().filter(x => x.k === 1); } catch (e) { W = []; }
     for (const x of W) add({ k:"permit", id:"wq" + x.w.id, t:String(x.w.subj || "").replace(/^بشأن\s*:?\s*/, "").slice(0, 90) || "موافقة بلا تصريح", s:[x.comm || "", x.w.no || "", "موافقة مسجلة بلا تصريح"], due:ibAdd3(wqDate(x.w)), at:wqDate(x.w),
       open:() => openLink("wq:" + x.w.id), qh:x.btn }); }
   /* 6) حجوزات قادمة بلا قرار (مبدئي / طلب بلا موافقة): نموذج الحجز نفسه للتأكيد أو الإلغاء */
@@ -232,7 +231,7 @@ TITLES.oblig = "الالتزامات والاستحقاقات";
 function vOblig(){ if (OB.loaded) akObFilter(); obEnsure();
   if (!OB.loaded) return `<div class="loading">جارٍ حساب الالتزامات…</div>`;
   const L = OB.list.filter(r => !OB.fk || r.kind === OB.fk), kinds = [...new Set(OB.list.map(r => r.kind))];
-  const card = (r, i) => `<article class="ob-card"${r._ak ? ` data-ak="${esc(r._ak)}"` : ""}>
+  const card = r => `<article class="ob-card"${r._ak ? ` data-ak="${esc(r._ak)}"` : ""}>
       <div class="ob-top"><span class="ob-kind">${esc(OB_K[r.kind] || r.kind)}</span>${r._ak ? akTags(r._ak, "oblig") : ""}<span class="chip ${ibCls(r.due, TODAY) || "t1"} num">${esc(ibDue(r.due, TODAY))}</span></div>
       <h4>${esc(r.title)}</h4>
       <dl class="rd-dl"><dt>السبب</dt><dd>${esc(arFix(r.reason))}</dd><dt>الدليل</dt><dd>${/^\d{4}-\d{2}$/.test(r.ref || "") ? `الشهر ${esc(+r.ref.slice(5) + "/" + r.ref.slice(0, 4))}` : `<bdi class="num">${esc(r.ref || "")}</bdi>${r.ref_date ? ` · ${esc(fmt(r.ref_date))}` : ""}`}</dd><dt>الاستحقاق</dt><dd>${esc(fmt(r.due))}</dd><dt>المسؤول</dt><dd>${esc(obOwner(r))}</dd></dl>
@@ -259,7 +258,7 @@ function ibBadges(force){ if (!S.me) return; const now = Date.now(); if (!force 
 
 pageOn("myinbox", { draw:() => vMyInbox() }); pageOn("oblig", { draw:() => vOblig() });
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender231) */
-hookOn("afterRender:pre", function(v){ ibNav(); }, "add231:ar1:pre"), hookOn("afterRender:chain", function(v){ if (S.me && S.reqLoadedScope === reqAccountScope()) ibBadge("inbox", rq5Cnt("act"), "طلبات لم يُرد عليها"); if(S.me && S.reqLoadedScope===reqAccountScope())ibPrivateEnsure(); obEnsure(); ibBadges(); }, "add231:ar1");
+hookOn("afterRender:pre", function(){ ibNav(); }, "add231:ar1:pre"), hookOn("afterRender:chain", function(){ if (S.me && S.reqLoadedScope === reqAccountScope()) ibBadge("inbox", rq5Cnt("act"), "طلبات لم يُرد عليها"); if(S.me && S.reqLoadedScope===reqAccountScope())ibPrivateEnsure(); obEnsure(); ibBadges(); }, "add231:ar1");
 hookOn("palAll", A0 => { const A = A0.filter(x => !(x.g === "الصفحات" && ["صندوق عملي", "الالتزامات والاستحقاقات"].includes(x.t))); /* بدل المدخل التلقائي من القائمة: وصف وكلمات بحث */
   A.unshift({ g:"الصفحات", t:"صندوق عملي", s:"كل ما ينتظرك مرتبًا بالأولوية", ic:"i-inbox", run:() => go("myinbox"), txt:"صندوق عملي المطلوب مني مهامي ينتظرني وارد اجراء إجراء" },
     { g:"الصفحات", t:"الالتزامات والاستحقاقات", s:"المتأخر وهذا الأسبوع وهذا الشهر", ic:"i-hourglass", run:() => go("oblig"), txt:"التزامات استحقاقات مواعيد متأخر انتهاء تصاريح مكافآت مهلة" });

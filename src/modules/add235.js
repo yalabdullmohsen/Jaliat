@@ -123,7 +123,7 @@ function palScore(x, q, toks, dq){
   if (n.t === q || n.tj === tj || n.core === tj) return [500, 0];
   if (toks.every(k => n.hay.includes(" " + k))) return [300 + (n.tw.some(w => w.startsWith(toks[0])) ? 20 : 0), 1];
   if (toks.every(k => n.hay.includes(k))) return [100, 2];
-  const fz = toks.every(k => k.length >= 3 && (subseq(n.hay, k) || n.all.some(w => w.length >= 3 && lev1(w, k))));
+  const fz = toks.every(k => k.length >= 3 && (subseq(n.hay, k) || n.all.some(w => w.length >= 3 && qhLev1(w, k))));
   return fz ? [20, 3] : [0, -1];
 }
 /* العرض: نسخة add97 نفسها مع إبراز المطابقة */
@@ -285,7 +285,7 @@ hookOn("render:pre", () => rbNav(), "add235:nav"); pageOn("rbuild", { title:() =
 function rbNav(){ const nav = $("#nav"); if (!nav || nav.querySelector('[data-nav="rbuild"]')) return; const st = nav.querySelector('button[data-nav="stats"]'); if (!st) return;
   st.insertAdjacentHTML("afterend", `<button data-nav="rbuild">${icon("i-chart")}<span>منشئ التقارير</span></button>`); }
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender235) */
-hookOn("afterRender:pre", function(v){ rbNav(); }, "add235:ar1:pre");
+hookOn("afterRender:pre", function(){ rbNav(); }, "add235:ar1:pre");
 linkOn("rbuild", null);
 document.addEventListener("change", ev => { const t = ev.target; if (!t.id || !t.id.startsWith("rb-") || S.view !== "rbuild") return;
   const k = { "rb-src":"src", "rb-pre":"preset", "rb-from":"from", "rb-to":"to", "rb-grp":"grp", "rb-comm":"comm", "rb-st":"st" }[t.id]; if (!k) return;

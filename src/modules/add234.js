@@ -179,10 +179,10 @@ function axGaps(c){ const e = c.ent;
   return { t:"النواقص", body:M.length || extra.length ? [...M.map(r => "حقل جوهري فارغ: " + r[1]), ...extra.map(x => "ملاحظة تحقق: " + x)] : ["الحقول الجوهرية مكتملة."],
     src:[`الحقول الجوهرية لـ${e.spec.label}: ${R.filter(r => e.spec.core.includes(r[0])).map(r => r[1]).join("، ")}`].concat(extra.length ? ["قواعد التحقق في النظام"] : []) }; }
 function axNext0(c){ const e = c.ent;
-  if (!e || e.kind === "dom") { const L = axScreenNext(c.view); return { t:"الخطوة التالية المقترحة", body:L.map(x => x[0]), src:L.map(x => x[1]).filter((x, i, a) => a.indexOf(x) === i) }; }
+  if (!e || e.kind === "dom") { const L = axScreenNext(); return { t:"الخطوة التالية المقترحة", body:L.map(x => x[0]), src:L.map(x => x[1]).filter((x, i, a) => a.indexOf(x) === i) }; }
   const L = e.spec.next(e.rec) || [];
   return { t:"الخطوة التالية المقترحة", body:L.length ? L.map(x => x[0]) : ["لا إجراء تقترحه القواعد على هذا السجل الآن."], src:L.length ? L.map(x => x[1]).filter((x, i, a) => a.indexOf(x) === i) : ["قواعد " + e.spec.label] }; }
-function axScreenNext(view){ const E = S.E || [], R = [];
+function axScreenNext(){ const E = S.E || [], R = [];
   const cf = E.filter(e => e.cf.length).length, miss = E.filter(e => e.issues?.some(i => i.t.startsWith("ناقص"))).length, soon = E.filter(e => e.st === "ينتهي قريباً").length;
   const late = (S.tasks || []).filter(t => t.assignee === S.me?.id && (typeof TK_OPEN === "undefined" || TK_OPEN.includes(t.status)) && t.due && t.due < TODAY).length;
   if (cf) R.push([`${arCount(cf, "نشاط")} فيها تعارض: ابدأ بها (أمر: «الأنشطة فيها تعارض»)`, "التعارضات المحسوبة من الأيام والوقت والفترة"]);
@@ -271,7 +271,7 @@ function axMount(){ if ($("#ax-fab")) return;
 function axSync(){ axMount(); const app = $("#app"), b = $("#ax-fab"); if (b) b.hidden = !app || app.hidden;
   if (AX.open) { const c = axCtx(), line = $("#ax-panel .ax-ctx"); if (line) line.innerHTML = `<span>الشاشة: <b>${esc(c.title)}</b></span><span>السجل: <b>${esc(axCtxLine(c))}</b></span>`; } }
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender234) */
-hookOn("afterRender:chain", function(v){ axSync(); }, "add234:ar1");
+hookOn("afterRender:chain", function(){ axSync(); }, "add234:ar1");
 /* داخل الدرج: زر «المساعد» في رأسه بدل الزر العائم حتى لا يغطي أزرار الحفظ، ويتابع المساعد الكيان المفتوح */
 function axDrawer(){ const d = $("#drawer"), on = !!d && !d.hidden; document.body.classList.toggle("ax-dr", on);
   const h = d?.querySelector(".drawer-h"); if (on && h && !h.querySelector(".ax-dbtn")) h.querySelector("[data-close],.x")?.insertAdjacentHTML("beforebegin", `<button type="button" class="btn btn-ghost ax-dbtn" data-axd title="المساعد: ملخص هذا السجل ونواقصه">${ei("spark")}<span>المساعد</span></button>`);

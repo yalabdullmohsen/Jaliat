@@ -18,7 +18,7 @@ function kdefApply(root){ root.querySelectorAll(".kpi, .ls-i").forEach(k => { if
   const d = KDEF[l] || (/^تنتهي خلال/.test(l || "") ? "أنشطة سارية تنتهي قبل هذا الموعد" : ""); if (!d) return;
   k.dataset.kdef = "1"; k.title = d; k.setAttribute("aria-description", d); if (k.classList.contains("kpi")) k.insertAdjacentHTML("beforeend", `<small class="kdef">${esc(d)}</small>`); }); }
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender96) */
-hookOn("afterRender:chain", function(v){ const r = $("#view"); if (r) kdefApply(r); }, "add96:ar1");
+hookOn("afterRender:chain", function(){ const r = $("#view"); if (r) kdefApply(r); }, "add96:ar1");
 
 /* 2) نظرة عامة: كل رقم يفتح قائمته، ومقارنة بالشهر السابق، وتوزيعات قابلة للنقر، والأكثر نشاطًا */
 const mPrev = () => addDays(TODAY.slice(0, 8) + "01", -1).slice(0, 7);   /* من أول الشهر: يوم 31 ناقص شهر يعود إلى الشهر نفسه */
@@ -47,16 +47,17 @@ hookOn("listForm:done", (kind, key) => { if (kind !== "mos" || key === undefined
   const cf = L.filter(e => e.cf.length);
   const html = lkPanel("خطباء الجمعة", kh.map(([id, k]) => lkRow("i-mic", k.pri || "خطيب", [k.comm, k.bak ? "الاحتياط: " + k.bak : ""].filter(Boolean).join(" · "), `kh:${id}`, S.canWrite ? `<span class="chip gold">تعديل</span>` : "")))
     + lkPanel("أنشطة هذا المسجد", L.sort((a, b) => (RUN(b) - RUN(a))).slice(0, 15).map(actLk))
-    + lkPanel("الجاليات فيه", [...new Set(L.map(e => e.comm).filter(Boolean))].map(c => `<button type="button" class="lk-i" data-comm="${esc(c)}"><svg><use href="#i-users"/></svg><span class="lk-t"><b>${esc(c)}</b></span></button>`))
+    + lkPanel("الجاليات فيه", [...new Set(L.map(e => e.comm).filter(Boolean))].map(lkCommBtn))
     + lkPanel("تصاريح سارية", pm.slice(0, 8).map(pmRow)) + (cf.length ? lkPanel("أنشطة متعارضة", cf.map(actLk)) : "");
   $("#drawer .drawer-b")?.insertAdjacentHTML("beforeend", html); }, "add96:listForm");
+const lkCommBtn = c => `<button type="button" class="lk-i" data-comm="${esc(c)}"><svg><use href="#i-users"/></svg><span class="lk-t"><b>${esc(c)}</b></span></button>`;
 function lectForm(name){ const k = nkey(name), L = S.E.filter(e => e.names.some(n => nkey(n) === k));
   const pm = (S.permits || []).filter(p => nkey(p.data?.sheikh || "") === k).sort((a, b) => String(b.issued_at || "").localeCompare(String(a.issued_at || "")));
   S.form = { kind:"lect" };
   openDrawer(`المحاضر: ${name}`, `<div class="kpis">${kpiB("كل الأنشطة", L.length, "acts", F0({ q:name }))}${kpiB("الجارية الآن", L.filter(RUN).length, "acts", F0({ q:name, st:"run" }), "ok")}</div>
     ${lkPanel("أنشطته", L.sort((a, b) => RUN(b) - RUN(a)).slice(0, 20).map(actLk))}
     ${lkPanel("المساجد", [...new Set(L.map(e => e.mosque).filter(Boolean))].map(id => lkRow("i-dome", "مسجد " + (mosBy[id]?.name || id), mosBy[id]?.area || "", `mos:${id}`)))}
-    ${lkPanel("الجاليات", [...new Set(L.map(e => e.comm).filter(Boolean))].map(c => `<button type="button" class="lk-i" data-comm="${esc(c)}"><svg><use href="#i-users"/></svg><span class="lk-t"><b>${esc(c)}</b></span></button>`))}
+    ${lkPanel("الجاليات", [...new Set(L.map(e => e.comm).filter(Boolean))].map(lkCommBtn))}
     ${lkPanel("تصاريحه", pm.slice(0, 10).map(pmRow))}`, `<button class="btn btn-ghost" data-close>إغلاق</button>`); }
 const actGoto = e => lkPanel("انتقل إلى", [e.mosque && mosBy[e.mosque] ? lkRow("i-dome", "مسجد " + mosBy[e.mosque].name, [mosBy[e.mosque].area, mosBy[e.mosque].gov].filter(Boolean).join("، "), `mos:${e.mosque}`) : "",
     ...lectShow(e.lect).map(n => `<button type="button" class="lk-i" data-lect="${esc(n)}"><svg><use href="#i-people"/></svg><span class="lk-t"><b>المحاضر: ${esc(n)}</b></span></button>`),

@@ -9,7 +9,7 @@
 
 /* ---- 1) القائمة الجانبية ---- */
 const NAV339_TOP = ["home", "datacenter", "tasks", "inbox", "portal", "watheqa", "docs", "permits", "acts", "khatibs"];
-const NAV339_OFF = ["aihub", "notes", "mine", "changes", "rbuild", "odsave", "lmap", "questions", "coordeval", "staffday", "freq"];
+const NAV339_OFF = ["notes", "mine", "changes", "rbuild", "odsave", "lmap", "questions", "coordeval", "staffday", "freq"];
 function nav339(){
   const nav = $("#nav"); if (!nav) return;
   NAV339_OFF.forEach(k => nav.querySelectorAll(`[data-nav="${k}"]`).forEach(b => b.classList.add("nv339-off")));
@@ -103,7 +103,7 @@ function lt339Groups(r, L0){ const L = L0 || lt339Renew(r, letterData("req")); i
   return Object.entries(by).map(([g, A]) => ({ g, to:ISNAD_TO, subj:lt339Subj(L, g, A), html:letterHTML(L, g, A) })); }
 /* مسودة كتاب وثيقة (الشاشة القائمة): المرسل إليه والموضوع بصيغة الإسناد */
 function letterOpen(src){ const r = src === "req" ? S.reqs.find(x => x.id === S.form?.id) : null; LT339.kind = String(src).startsWith("renew:") ? "تجديد" : r?.data?.kind || "جديد";
-  const out = letterOpen99(src); const L = src === "req" ? lt339Renew(r, letterData(src)) : letterData(src);
+  const out = letterOpen36(src); const L = src === "req" ? lt339Renew(r, letterData(src)) : letterData(src);
   if (S.letters && L) S.letters.forEach((x, i) => { const A = L.acts.filter(a => (a.gov || mosBy[a.mosque]?.gov || "غير محددة") === x.g); x.to = ISNAD_TO; x.subj = lt339Subj(L, x.g, A); x.html = letterHTML(L, x.g, A);
     const el = document.querySelectorAll(".drawer-b .lt")[i]; if (el) { const h = el.querySelector(".lt-h b"); if (h) h.textContent = x.to; const s = el.querySelector(".lt-m span"); if (s) s.innerHTML = `<b>الموضوع:</b> ${esc(x.subj)}`; const bx = el.querySelector(".lt-b"); if (bx) bx.innerHTML = x.html; } });
   return out; }

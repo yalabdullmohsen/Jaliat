@@ -20,7 +20,7 @@ async function hardRefresh(btn){
 function addRefreshBtn(){ if ($("#refresh-btn")) return; const anchor = $("#bell"); if (!anchor) return;
   anchor.insertAdjacentHTML("beforebegin", `<button class="btn refresh-btn" id="refresh-btn" type="button" title="تحديث الصفحة" aria-label="تحديث الصفحة"><svg><use href="#i-refresh"/></svg></button>`); }
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender21) */
-hookOn("afterRender:chain", function(v){ addRefreshBtn(); }, "add21:ar1");
+hookOn("afterRender:chain", function(){ addRefreshBtn(); }, "add21:ar1");
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return; const D = t.dataset;
   if (t.id === "refresh-btn") return hardRefresh(t);
   if (D.ncx !== undefined) { bellClose(); return; }

@@ -102,7 +102,7 @@ function rq340Team(r){
   const nNew = rows.filter(x => x[2] === "new").length, nChg = rows.filter(x => x[2] === "chg").length;
   return `<section class="tc340"><div class="tc-h"><b>الفريق: ما أرسله المنسق مقارنة بالنظام</b><span class="tc-sum">${arCount(nNew, "اسم جديد")}، ${arCount(nChg, "تعديل")}${miss.length ? `، ${arCount(miss.length, "اسم")} في النظام لم يُذكر` : ""}</span></div>
     <div class="tc-w"><table class="tc-t"><thead><tr><th>الاسم كما كتبه المنسق</th><th>الصفة</th><th>الهاتف</th><th>النتيجة</th></tr></thead><tbody>${
-      rows.map(([t, m, c, why]) => `<tr class="tc-${c}"><td>${esc(t.name || "—")}</td><td>${esc(t.role || "")}</td><td><bdi dir="ltr">${esc(t.phone || "—")}</bdi></td><td><span class="tc-b">${esc(why)}</span></td></tr>`).join("")}${
+      rows.map(([t, , c, why]) => `<tr class="tc-${c}"><td>${esc(t.name || "—")}</td><td>${esc(t.role || "")}</td><td><bdi dir="ltr">${esc(t.phone || "—")}</bdi></td><td><span class="tc-b">${esc(why)}</span></td></tr>`).join("")}${
       miss.map(c => `<tr class="tc-miss"><td>${esc(c.name || "")}</td><td>${esc(c.role || "")}</td><td><bdi dir="ltr">${esc(c.phone || "—")}</bdi></td><td><span class="tc-b">في النظام ولم يذكره المنسق</span></td></tr>`).join("")}</tbody></table></div>
     <p class="tc-n">الطلب لا يغيّر النظام وحده. بعد المراجعة عدّل «المنسقون» ثم اضغط «تم عمل اللازم وإغلاق الطلب».</p>
     <div class="br-acts"><button type="button" class="btn" data-go="coords">فتح «المنسقون»</button></div></section>`;

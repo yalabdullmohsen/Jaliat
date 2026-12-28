@@ -7,9 +7,9 @@ const js = rd("src/modules/add284.js"), css = rd("src/modules/add284.css");
 const P = new Function(js.slice(js.indexOf("/*NV-PURE*/"), js.indexOf("/*NV-PURE-END*/")) + "; return { NV_TOP, nvSplit };")();
 
 test("الأساسي أولًا بترتيبه، والبقية ثانوية، ولا يضيع أي عنصر", () => {
-  const keys = ["home", "aihub", "tasks", "fix", "notes", "copilot", "guide", "sla", "exec", "myinbox", "oblig", "txc"];
+  const keys = ["home", "tasks", "fix", "notes", "copilot", "guide", "sla", "exec", "myinbox", "oblig", "txc"];
   const r = P.nvSplit("work", keys, {});
-  assert.deepEqual(r.prim, ["home", "myinbox", "tasks", "txc", "oblig", "aihub"]);
+  assert.deepEqual(r.prim, ["home", "myinbox", "tasks", "txc", "oblig"]);
   assert.deepEqual([...r.prim, ...r.sec].sort(), keys.slice().sort());
   assert.deepEqual(P.nvSplit("work", keys, { fix:9 }).prim.at(-1), "fix", "ما يكثر المستخدم فتحه يصير أساسيًا");
 });

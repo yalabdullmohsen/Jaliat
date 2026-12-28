@@ -12,7 +12,7 @@ function letterTime(e){ if (!e) return ""; const nz = x => String(x || "").repla
   const keys = [mos, lec].filter(k => k.length >= 4); let all = new Set(), hit = new Set();
   for (const w of W) for (const seg of nz(w.body).split(/[\n.؛;]+/)) { if (BAN.test(seg)) continue; const t = pick(seg); t.forEach(x => all.add(x)); if (keys.some(k => seg.includes(k))) t.forEach(x => hit.add(x)); }
   if (hit.size === 1) return [...hit][0]; if (hit.size > 1) return ""; return all.size === 1 ? [...all][0] : ""; }
-hookOn("permitForm", (_r, preset, grant) => { if (S.form?.kind !== "permit") return;
+hookOn("permitForm", (_r, preset) => { if (S.form?.kind !== "permit") return;
   const act = preset?.act_id ? S.byId?.get(preset.act_id) : null, own = prayerOf(preset?.prayer || act?.time || preset?.t_from), lt = own ? "" : letterTime(act), cur = own || lt; if (lt && preset) preset.prayer = lt;
   const fw = $("#p-from")?.closest(".fld"), tw = $("#p-to")?.closest(".fld");
   fw?.insertAdjacentHTML("beforebegin", `<div class="pr-pray-w">${fld("p-pray", "الوقت", `<select class="f" id="p-pray">${PRAYERS.map(p => `<option${p === cur ? " selected" : ""}>${p}</option>`).join("")}</select>`)}${lt ? `<span class="hint">قرأته من نص الكتاب، راجعه</span>` : !cur && act ? `<span class="hint">ما قدرت أحدد الوقت من الكتاب، اختره</span>` : ""}</div>`);

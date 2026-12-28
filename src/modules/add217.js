@@ -35,8 +35,8 @@ function rdBriefLine(r, c, dup, meta){ const ak = akKey(r, "radar", c), k = esc(
   return `<button type="button" class="rd-li" ${pc ? `data-pcrd="${k}" aria-label="${esc(r.title + "، انتقل للمعالجة")}"` : `data-rdgo="${k}"`} data-ak="${esc(ak)}">${rdChip(r)}<span class="rd-tx"><b>${esc(r.title)}</b><span>${rdTx(r.reason)}</span>${who ? `<span class="pc-bw">${esc(who)}</span>` : ""}</span>${pc ? `<span class="pc-goi"><span>انتقل للمعالجة</span> ‹</span>` : `<span class="rd-ar" aria-hidden="true">‹</span>`}</button>`; }
 function rdBrief(){
   rdEnsure(); const since = rdSince();
-  if (!RD.loaded) return `<section class="panel rd-brief" aria-label="إحاطة اليوم"><div class="rd-bh"><h3>إحاطة اليوم</h3></div>${part(aiBriefCard)}<div class="rd-empty">جارٍ تجهيز الإحاطة…</div></section>`;
-  if (RD.err) return `<section class="panel rd-brief" aria-label="إحاطة اليوم"><div class="rd-bh"><h3>إحاطة اليوم</h3></div>${part(aiBriefCard)}<div class="rd-empty">${esc(RD.err)}</div></section>`;
+  if (!RD.loaded) return `<section class="panel rd-brief" aria-label="إحاطة اليوم"><div class="rd-bh"><h3>إحاطة اليوم</h3></div><div class="rd-empty">جارٍ تجهيز الإحاطة…</div></section>`;
+  if (RD.err) return `<section class="panel rd-brief" aria-label="إحاطة اليوم"><div class="rd-bh"><h3>إحاطة اليوم</h3></div><div class="rd-empty">${esc(RD.err)}</div></section>`;
   const me = S.me?.id, L = S.admin ? RD.list : [...RD.list].sort((a, b) => (rdRank(b) * 2 + (b.owner === me)) - (rdRank(a) * 2 + (a.owner === me))); /* الموظف: ما يخصه أولًا داخل كل أولوية */
   const top = L.slice(0, 5), fresh = since ? RD.list.filter(r => r.at && r.at > since && new Date(r.at) <= new Date()) : [];
   const mgr = RD.list.filter(r => r.needs_mgr), crit = RD.list.filter(r => r.prio === "حرج").length;
@@ -48,7 +48,7 @@ function rdBrief(){
     + (S.admin ? colR("قرارات تحتاجك", mgr, "لا قرارات معلّقة") : mgr.length ? `<div class="rd-col"><div class="rd-ch"><span>بانتظار قرار المدير</span><b class="num">${mgr.length}</b></div></div>` : ""), n = dup.size;
   return `<section class="panel rd-brief" aria-label="إحاطة اليوم">
     <div class="rd-bh"><h3>إحاطة اليوم</h3><span class="rd-sum">${RD.list.length ? `${arCount(RD.list.length, "حالة")} تحتاج تدخلًا${crit ? ` · <b class="rd-crit">${crit} حرجة</b>` : ""}` : "لا حالات تحتاج تدخلًا"}</span>
-      ${s ? `<span class="rd2-fix" title="حالات زالت فعليًا من مصدرها ولم تعد">عولجت فعليًا: <b class="num">${s.resolved_7}</b> خلال 7 أيام · <b class="num">${s.resolved_30}</b> خلال 30 يومًا</span>` : ""}<button type="button" class="btn btn-ghost rd-all" data-go="radar">الرادار كاملًا</button></div>${part(aiBriefCard)}
+      ${s ? `<span class="rd2-fix" title="حالات زالت فعليًا من مصدرها ولم تعد">عولجت فعليًا: <b class="num">${s.resolved_7}</b> خلال 7 أيام · <b class="num">${s.resolved_30}</b> خلال 30 يومًا</span>` : ""}<button type="button" class="btn btn-ghost rd-all" data-go="radar">الرادار كاملًا</button></div>
     <div class="rd-grid">
       <div class="rd-col rd-main"><div class="rd-ch"><span>الأهم الآن</span></div>${n ? `<div class="ak-dupn">${arCount(n, "بند")} من الرادار ${arAgree(n, "مذكور", "مذكوران", "مذكورة")} أعلاه في «ماذا عليّ اليوم» بوسم «الرادار»</div>` : ""}${main || (top.length ? "" : `<div class="rd-none">كل شيء على ما يرام ✓</div>`)}</div>
       <div class="rd-side">

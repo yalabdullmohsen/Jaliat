@@ -43,9 +43,6 @@ hookOn("palAll", A0 => { const A = A0, E = S.E || [];
 
 /* 3) الترتيب: المطابقة التامة ثم بداية الكلمة ثم الجزئية، والمجموعة صاحبة أفضل نتيجة أولًا */
 const PAL_TIER = ["تطابق تام", "يبدأ بما كتبت", "يحتوي ما كتبت", "قريب مما كتبت"];
-function lev1(a, b){ if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, e = 0; /* خطأ حرف واحد */
-  while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++e > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
-  return e + (a.length - i) + (b.length - j) <= 1; }
 function palSearch(raw){
   const pin = out => { if (PAL.direct) { const i = out.indexOf(PAL.direct); if (i > 0) { out.splice(i, 1); out.unshift(PAL.direct); } else if (i < 0) out.unshift(PAL.direct); } return out; };
   const q = sNorm(raw).replace(/^#/, ""), toks = sWords(q), dq = sDigits(raw), all = palAll();
@@ -82,6 +79,6 @@ document.addEventListener("keydown", ev => { if (!PAL.open || ev.key !== "Enter"
 /* حسابات البوابة وطلباتها تُحمَّل عند أول فتح للبحث (دوال القاعدة تتحقق من الصلاحية) */
 /* زر البحث في الترويسة اسمه واضح */
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender97) */
-hookOn("afterRender:chain", function(v){ const f = $("#finder"); if (f && !f.dataset.j7) { f.dataset.j7 = "1"; f.title = "ابحث في كل شيء (Ctrl+K)"; f.setAttribute("aria-label", "ابحث في كل شيء"); } }, "add97:ar1");
+hookOn("afterRender:chain", function(){ const f = $("#finder"); if (f && !f.dataset.j7) { f.dataset.j7 = "1"; f.title = "ابحث في كل شيء (Ctrl+K)"; f.setAttribute("aria-label", "ابحث في كل شيء"); } }, "add97:ar1");
 /* حسابات البوابة ونص البحث بعد فتح اللوحة (openPal) */
 function palReady(){ if (S.canWrite && !S.pacc && typeof paLoad === "function") paLoad().then(() => { const inp = $("#pal-q"); if (PAL.open && inp?.value) palRender(inp.value); }).catch(e => console.warn("paLoad", e)); const inp = $("#pal-q"); if (inp) inp.placeholder = "ابحث عن جالية، منسق، محاضر، مسجد، نشاط، رقم موافقة أو تصريح، كتاب وثيقة، هاتف أو رقم مدني…"; }

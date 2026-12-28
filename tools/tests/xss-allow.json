@@ -1,7 +1,7 @@
 {
  "_doc": "SEC-08 (v253): إدراجات في قوالب HTML لم يستطع الماسح الثابت إثبات سلامتها آليًا، رُوجعت وأُبقيت. أي إدراج جديد غير مُثبت يُفشل الاختبار: مرّره بـ esc() أو بدالة آمنة معروفة، أو أضفه هنا بعد مراجعة يدوية مع فئته.",
  "_categories": {
-  "html_helper": "دوال مساعدة داخلية تبني HTML وتُهرّب مدخلاتها النصية بنفسها (fld, inp, opts, sel, kp, kpi, exT, it, cell, row, tbl, rdTx, txTx, khHl, p3Btn, coPhones, distPanel, barList, aiBtn وأمثالها). رُوجعت تعاريفها: كل قيمة نصية تمر بـ esc.",
+  "html_helper": "دوال مساعدة داخلية تبني HTML وتُهرّب مدخلاتها النصية بنفسها (fld, inp, opts, sel, kp, kpi, exT, it, cell, row, tbl, rdTx, txTx, khHl, p3Btn, coPhones, distPanel, barList وأمثالها). رُوجعت تعاريفها: كل قيمة نصية تمر بـ esc.",
   "html_var": "متغيرات محلية تحمل HTML مبنيًا من قوالب أخرى يفحصها الماسح بدوره (body, rows, inner, h, l, c, s, t...).",
   "number": "أعداد ونسب ونواتج حساب أو عدّ (o.s, c.wait, r.ontime, x.converts...) وتواريخ ISO من الخادم.",
   "const": "قيم من جداول ثوابت داخل الكود (st[0], CR_TXT[i.s], MONTHS[m]...) أو أسماء أصناف CSS وسمات مبنية داخليًا (cls, dis(), ro, x.a).",
@@ -99,28 +99,6 @@
    "t12(f.t_to)": 1,
    "t12(z)": 1
   },
-  "src/modules/add120.js": {
-   "aiBtn(\"data-aibrief\", b ? \"تحديث\" : \"لخّص يومي\", \"ملخص اليوم من المساعد الذكي\")": 1,
-   "aiNote": 1,
-   "attrs": 1,
-   "body": 1
-  },
-  "src/modules/add121.js": {
-   "aiBtn(`data-aiwq=\"${esc(id)}\"`, \"صياغة رد رسمي\", \"مسودة رد رسمي من المساعد الذكي\")": 1,
-   "aiNote": 1
-  },
-  "src/modules/add122.js": {
-   "aiBtn(`data-aireq=\"${esc(r.id)}\"`, \"لخّص الطلب\", \"سطر واحد مع المطلوب من المساعد الذكي\")": 1,
-   "aiNote": 1
-  },
-  "src/modules/add123.js": {
-   "aiNote": 1,
-   "alts.map(a => esc(a.label)).join(\"<br>\")": 1
-  },
-  "src/modules/add125.js": {
-   "aiBtn(`data-aitr=\"${esc(r.id)}\"`, \"ترجمة إلى العربية\", \"ترجمة نصوص الطلب من المساعد الذكي\")": 1,
-   "aiNote": 1
-  },
   "src/modules/add126.js": {
    "co": 1,
    "foot": 1,
@@ -180,7 +158,6 @@
    "u > 99 ? \"99+\" : u": 1
   },
   "src/modules/add17.js": {
-   "((sd) => `${DAYS[dOf(sd).getDay()]} ${fmt(sd)}، ${esc(H.format(dOf(sd)))}`)(d.date || p.issued_at.slice(0, 10))": 1,
    "L.length && canPermit() ? psBar() : \"\"": 1,
    "action": 1,
    "arStatus(st)": 1,
@@ -226,11 +203,6 @@
    "wqNowBtn()": 1,
    "wqNowLine()": 1
   },
-  "src/modules/add173.js": {
-   "aiBriefCard()": 1,
-   "ctx": 1,
-   "qaBox()": 1
-  },
   "src/modules/add18.js": {
    "act": 1,
    "fld(\"g-note\", \"ملاحظات (اختياري)\", `<input class=\"f\" id=\"g-note\" placeholder=\"مثال: ثاني جمعة من كل شهر، أو كل ثلاثاء بعد المغرب\">`)": 1,
@@ -261,9 +233,6 @@
    "sgNum(x.phone)": 1,
    "st[0]": 1
   },
-  "src/modules/add190.js": {
-   "m.r": 1
-  },
   "src/modules/add191.js": {
    "FX_K[(sel && r.k.includes(sel)) ? sel : r.k[0]].f": 1,
    "S.canWrite && r.kind === \"act\" && r.k.includes(\"comm\") ? fxCommSel(String(r.key)) : \"\"": 1,
@@ -285,7 +254,6 @@
    "sub": 1
   },
   "src/modules/add197.js": {
-   "!v ? (KH_REQ.includes(c) ? KH_MISS : \"\") : num ? `<bdi dir=\"ltr\">${khHl(v, Q, true)}</bdi>` : khHl(v, Q)": 1,
    "c": 1,
    "cell(k, \"area\")": 1,
    "cell(k, \"bak\", 0, 1)": 1,
@@ -296,7 +264,6 @@
    "cell(k, \"pid\", 1)": 1,
    "cell(k, \"pph\", 1)": 1,
    "cell(k, \"pri\", 0, 1)": 1,
-   "cl": 1,
    "khActs(id)": 1,
    "khHl(k.label || k.comm, Q)": 1,
    "khHl(k.note, Q)": 1,
@@ -389,7 +356,6 @@
    "lnkMos(r.mosque)": 1,
    "opts(commNames, r?.comm || \"\", \"اختر الجالية\")": 1,
    "opts(groups, KDB.comm, \"كل الجاليات\")": 1,
-   "p.roles.length ? p.roles.map(r => `${lnkMos(r.mosque)} <span class=\"s\">${r.who === \"pri\" ? \"أساسي\" : \"احتياط\"}</span>`).join(\"<br>\") : `<span class=\"s\">بلا مسجد</span>`": 1,
    "t": 1
   },
   "src/modules/add208.js": {
@@ -427,7 +393,6 @@
    "crit": 1,
    "empty": 1,
    "main || (top.length ? \"\" : `<div class=\"rd-none\">كل شيء على ما يرام ✓</div>`)": 1,
-   "part(aiBriefCard)": 3,
    "rdChip(r)": 1,
    "rdTx(meta)": 1,
    "rdTx(r.reason)": 1,
@@ -999,14 +964,11 @@
   "src/modules/add360.js": {
    "[\"حجز قاعة\", \"استبدال خطيب\", \"استفسار\", \"تحديث بيانات\"].includes(k) || (ed && open) ? \"\" : part(rqPermitBox, r)": 1,
    "acts": 1,
-   "aiReqRow(r)": 1,
    "body": 2,
    "go": 1,
    "open && S.canWrite && ![\"حجز قاعة\", \"استبدال خطيب\", \"إيقاف\"].includes(k) && !d.edit ? whyChips(whyFor(r), \"rq-reply\") : \"\"": 1,
    "own ? rd5Fold(\"reply\", \"رد نصي للمنسق (اختياري)\", reply) : rd5Sec(\"reply\", \"الرد على المنسق\", 0, reply)": 1,
-   "part(aiTrRow, r)": 1,
    "part(rd5Head, r, null, own)": 1,
-   "part(rd5Head, r, { t:sq(tx).startsWith(sq(sj)) ? \"\" : sj, x:tx, more:rd5Act(r) + (live && !/[ء-ي]{3}/.test(tx) ? part(aiTrRow, r) : \"\") })": 1,
    "part(relRow, relReq(r))": 2,
    "part(reqLinks, r)": 1,
    "part(rqAckBox, r)": 1,
@@ -1023,7 +985,8 @@
    "reqTools(r)": 1,
    "rqCopyBar(r)": 1,
    "what ? rd5Sec(\"what\", k === \"استفسار\" ? \"نص الاستفسار\" : ed ? \"النشاط\" : \"ما يطلبه المنسق\", A > 1 ? A : 0, what) : \"\"": 1,
-   "whyChips(\"ask\", \"rq-reply\")": 1
+   "whyChips(\"ask\", \"rq-reply\")": 1,
+   "part(rd5Head, r, { t:sq(tx).startsWith(sq(sj)) ? \"\" : sj, x:tx, more:rd5Act(r) })": 1
   },
   "src/modules/add367.js": {
    "whyChips(\"circ\", \"cr-r\")": 1
@@ -1105,7 +1068,6 @@
    "r.mosque ? \" · \" + (typeof lnkMos === \"function\" ? lnkMos(r.mosque) : esc(r.mosque)) : \"\"": 1,
    "r.secs ? \" · \" + mmss2(r.secs) : \"\"": 1,
    "r.secs || 1": 1,
-   "s.at ? fmt(String(s.at).slice(0, 10)) : i > cur ? \"عادةً \" + dd(s.typ) : \"\"": 1,
    "srActs(r)": 1,
    "srProof(r)": 1,
    "src": 1,
@@ -1226,7 +1188,8 @@
    "pmMissHtml(e)": 1,
    "rows": 1,
    "via": 1,
-   "waNum(c.phone)": 1
+   "waNum(c.phone)": 1,
+   "pdBtns(days)": 1
   },
   "src/modules/add65.js": {
    "t": 1
@@ -1393,11 +1356,11 @@
    "kpiB(\"كل الأنشطة\", L.length, \"acts\", F0({ q:name }))": 1,
    "kpiB(\"ناقصة البيانات\", miss, \"fix\", null, \"warn\")": 1,
    "lkPanel(\"أنشطته\", L.sort((a, b) => RUN(b) - RUN(a)).slice(0, 20).map(actLk))": 1,
-   "lkPanel(\"الجاليات\", [...new Set(L.map(e => e.comm).filter(Boolean))].map(c => `<button type=\"button\" class=\"lk-i\" data-comm=\"${esc(c)}\"><svg><use href=\"#i-users\"/></svg><span class=\"lk-t\"><b>${esc(c)}</b></span></button>`))": 1,
    "lkPanel(\"المساجد\", [...new Set(L.map(e => e.mosque).filter(Boolean))].map(id => lkRow(\"i-dome\", \"مسجد \" + (mosBy[id]?.name || id), mosBy[id]?.area || \"\", `mos:${id}`)))": 1,
    "lkPanel(\"تصاريحه\", pm.slice(0, 10).map(pmRow))": 1,
    "n / maxD * 100": 1,
-   "n / mx * 100": 1
+   "n / mx * 100": 1,
+   "lkPanel(\"الجاليات\", [...new Set(L.map(e => e.comm).filter(Boolean))].map(lkCommBtn))": 1
   },
   "src/modules/add99.js": {
    "cls": 1
@@ -1407,14 +1370,12 @@
    "!c ? \"\" : avBar(filterAp(S.E.filter(e => e.comm === c), { type:f.ctype, day:f.cday, gov:f.cgov, st:\"\" }), f.cst !== undefined ? f.cst : \"active\", \"cst\")": 1,
    "[\"t1\",\"t2\",\"t3\"][i]": 1,
    "actsTable(list, false)": 1,
-   "aiBtn(`data-aicf=\"${esc(id)}\"`, \"اقترح حلًّا للتعارض\", \"بديل متاح من بيانات المنصة يختاره المساعد الذكي\")": 1,
    "body": 1,
    "c": 2,
    "colorFn ? colorFn(k) : \"var(--primary)\"": 1,
    "d": 1,
    "dis()": 23,
    "e ? part(actExecBox, e) + part(actPermitAsk, id) + (e.cf?.length ? part(cfPanel, e) + part(actCfTask, e) : \"\") : \"\"": 1,
-   "e ? part(actLinks, e) + part(actGoto, e) + (e.cf?.length && S.canWrite ? `<div class=\"ai-row\">${aiBtn(`data-aicf=\"${esc(id)}\"`, \"اقترح حلًّا للتعارض\", \"بديل متاح من بيانات المنصة يختاره المساعد الذكي\")}<div class=\"ai-host\"></div></div>` : \"\") + `<div id=\"sim-wrap-act\">${simBtn(\"act\", id)}</div>` : \"\"": 1,
    "extra": 1,
    "fld(\"f-aud\", \"الفئة\", `<select class=\"f\" id=\"f-aud\"${dis()}>${opts(AUD, audOf(saved))}</select>`)": 1,
    "fld(\"f-comm\", \"الجالية\", `<select class=\"f\" id=\"f-comm\"${dis()}>${opts(commNames, a.comm, \"اختر الجالية\")}</select>`)": 1,
@@ -1492,7 +1453,11 @@
    "s.kh": 1,
    "s.run": 1,
    "simBtn(\"act\", id)": 1,
-   "t": 2
+   "t": 2,
+   "e ? part(actLinks, e) + part(actGoto, e) + (e.cf?.length && S.canWrite ? cfAltBtn(id) : \"\") + `<div id=\"sim-wrap-act\">${simBtn(\"act\", id)}</div>` : \"\"": 1
+  },
+  "src/modules/add54.js": {
+   "pdBtns(days)": 1
   }
  }
 }

@@ -99,7 +99,7 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-ws
 
 /* ================= القائمة الرئيسية: ست مجموعات واضحة ================= */
 const NAV230 = [
-  ["work", "العمل اليومي", ["home", "circ", "aihub", "tasks", "fix", "notes", "mine", "datacenter", "copilot", "guide", "changes"]],
+  ["work", "العمل اليومي", ["home", "circ", "tasks", "fix", "notes", "mine", "datacenter", "copilot", "guide", "changes"]],
   ["acts", "الأنشطة والتصاريح", ["acts", "halaqat", "permits", "docs", "cal", "weekly", "lmap", "avail", "halls", "comms", "coords", "mosques"]],
   ["msgs", "المراسلات والمعاملات", ["inbox", "watheqa", "portal", "whatsapp", "renew", "questions"]],
   ["khat", "الخطباء والمكافآت", ["khatibs", "fsched", "swaps", "khdb", "rewards", "sermrec", "coordeval"]],
@@ -156,5 +156,5 @@ document.addEventListener("click", ev => { const b = ev.target.closest("#nav [da
   if (!navMobile()) return; const g = b.dataset.ng230, el = b.closest(".ng230"); const st = wsLS.get("nav230", {}) || {};
   st[g] = !el.classList.contains("c230"); wsLS.set("nav230", st); nav230State(); }, true);
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender230) */
-hookOn("afterRender:chain", function(v){ try { nav230(); } catch (e) { console.warn("nav230", e); } }, "add230:ar1");
+hookOn("afterRender:chain", function(){ try { nav230(); } catch (e) { console.warn("nav230", e); } }, "add230:ar1");
 matchMedia("(max-width:900px)").addEventListener?.("change", () => { try { nav230State(); } catch (e) { logErr("add230:172", e); } });
