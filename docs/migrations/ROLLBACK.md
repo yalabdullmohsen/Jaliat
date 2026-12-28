@@ -80,3 +80,4 @@
 | v798_ipc_pull_off | ملف: 2026-12-28_v798_ipc_pull_off_down.sql |
 | v800a_portal_my_mosques | ملف: 2026-12-28_v800a_down.sql |
 | v800b_my_mosques_cover | ملف: 2026-12-28_v800b_down.sql |
+| v800c_my_mosques_swap_first | ملف: 2026-12-28_v800c_down.sql |
