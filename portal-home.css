@@ -95,3 +95,4 @@ form .seg:has(> [data-kind]){display:grid;grid-template-columns:repeat(3,1fr);ga
 .kh-ac{display:grid;gap:6px}.kh-ac button{display:grid;gap:2px;text-align:start;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);padding:10px 12px;cursor:pointer;min-width:0;min-height:44px}.kh-ac b{font-size:var(--fs-md)}.kh-ac button span{font-size:var(--fs-sm);color:var(--mu);overflow-wrap:anywhere}
 /* v753: نافذة التصاريح الجديدة عند الدخول */
 .ph-nw{display:grid;gap:10px}.ph-nw p{margin:0}.ph-nw .btn{width:100%;min-height:44px}.ph-how{display:grid;gap:4px;font-size:var(--fs-sm)}.ph-how ol{margin:0;padding-inline-start:20px;display:grid;gap:2px}
+.hb-no{padding:10px 12px;border-radius:var(--radius-sm);background:var(--ws);color:var(--w);font-weight:600}

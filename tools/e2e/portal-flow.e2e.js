@@ -87,8 +87,8 @@ const C = {
   async win(S, ok, shot) { const { ctx, p } = await S.mk(395, "ar", { portal_sermon_window: "abort" }); await open(S, p); await go(p, "msg", "serm");
     ok(await until(p, () => /التسجيل مفتوح/.test(document.querySelector("#wbox")?.innerText || ""), null, 3000), "«جارٍ التحقق من وقت الخطبة» باقية بلا إنترنت"); await shot(p, "win");
     await p.click('[data-smode="lesson"]'); const a = await p.innerText("#wbox"); await p.evaluate(() => wBox()); ok(await p.innerText("#wbox") === a, "صندوق الدروس استُبدل بصندوق الخطبة"); await ctx.close(); },
-  async hall(S, ok) { const { ctx, p } = await S.mk(395, "en", { portal_me_hall_busy: [{ hall: "thunayan", from: "10:00", to: "12:00" }] }); await open(S, p); await go(p, "new", "", "قاعة"); await p.fill("#hd", D(5)); await p.locator("#hd").dispatchEvent("change");
-    await until(p, () => /10:00/.test($("hb").textContent)); const t = await p.innerText("#hb"); ok(/10:00/.test(t) && !/[\u0600-\u06ff]/.test(t), "أوقات القاعة المحجوزة غير مترجمة: " + t); await ctx.close(); },
+  async hall(S, ok) { const { ctx, p } = await S.mk(395, "en", { portal_me_hall_busy: [{ hall: "thunayan", from: "17:00", to: "21:30" }] }); await open(S, p); await go(p, "new", "", "قاعة"); await p.fill("#hd", D(5)); await p.locator("#hd").dispatchEvent("change");
+    await until(p, () => /5:00/.test($("hb").textContent)); const t = await p.innerText("#hb"); if (process.env.SHOTS) await p.locator("#hb").screenshot({ path: path.join(process.env.SHOTS, "hall-busy.png") }); ok(/\b5:00/.test(t) && !/17:00/.test(t) && await p.evaluate(() => $("hb").classList.contains("hb-no")) && !/[\u0600-\u06ff]/.test(t), "أوقات القاعة المحجوزة غير مترجمة: " + t); await ctx.close(); },
 };
 (async () => { const S = await start(), bad = [], SH = process.env.SHOTS; if (SH) fs.mkdirSync(SH, { recursive: true });
   const shot = (p, n) => SH ? p.waitForTimeout(800).then(() => p.screenshot({ path: path.join(SH, n + ".png"), fullPage: true })) : null;

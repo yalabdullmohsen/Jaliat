@@ -10,3 +10,4 @@ test("طلب كتابه عند الجهة ليس التزامًا ولا تنب�
   assert.equal((last(/obligations_list\(\)/).match(/not req_at_agency\(q\.status, q\.data\)/g) || []).length, 2, "الالتزامات والرادار من المصدر نفسه"); });
 test("«تسجيل الأنشطة» لا يُطلب لما صدر تصريحه الساري ولا لحجز قاعة، والعنوان العام لا يُخفى", () => { const s = last(/تسجيل الأنشطة من الموافقة'/); assert.match(s, /and nx\.why is null then 'تسجيل الأنشطة من الموافقة'/);
   assert.match(s, /not coalesce\(bp\.revoked, false\) and bp\.data->'book'/); assert.match(s, /~ 'حجز' and \(/); });
+test("إشغال القاعة في البوابة يشمل ما وصل رده بكتاب رسمي ولم يُسجَّل حجزًا بعد، بلا رقم كتاب ولا جهة", () => { const s = last(/function public\.portal_me_hall_busy/); assert.match(s, /r\.kind = 'booking_sync' and r\.state = 'open'/); assert.match(s, /jsonb_build_object\('hall', x\.hall, 'from', [^)]*\), 'to', [^)]*\)\)/); });
