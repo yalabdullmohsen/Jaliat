@@ -62,3 +62,11 @@
 | v779a_hall_available | ملف: 2026-12-28_v779a_down.sql |
 | v779b_no_objection | ملف: 2026-12-28_v779b_down.sql |
 | v779c_outcome_edges | ملف: 2026-12-28_v779c_down.sql |
+| v780a_deeds_no_cancelled | ملف: 2026-12-28_v780a_down.sql |
+| v780b_permit_vs_act | ملف: 2026-12-28_v780b_down.sql |
+| v780c_permit_act_text | ملف: 2026-12-28_v780c_down.sql |
+| v780d_permit_act_taraweeh | ملف: 2026-12-28_v780d_down.sql |
+| v780e_fn_costs | ملف: 2026-12-28_v780e_down.sql |
+| v780f_permit_no_time_title | ملف: 2026-12-28_v780f_down.sql |
+| v780g_reply_of_ours | ملف: 2026-12-28_v780g_down.sql |
+| v780h_unread_replies | ملف: 2026-12-28_v780h_down.sql |

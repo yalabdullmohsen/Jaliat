@@ -472,3 +472,11 @@ v778c_deeds_once
 v779a_hall_available
 v779b_no_objection
 v779c_outcome_edges
+v780a_deeds_no_cancelled
+v780b_permit_vs_act
+v780c_permit_act_text
+v780d_permit_act_taraweeh
+v780e_fn_costs
+v780f_permit_no_time_title
+v780g_reply_of_ours
+v780h_unread_replies

@@ -33,8 +33,15 @@ const WQNOW = {
   /* يزامن هذا الجهاز بنفسه إن كان عليه جسر 2.6 فأعلى */
   bridgeOk(ds){ return !!ds && ds.copilotBridge === "ready" && parseFloat(ds.copilotBridgeV || "0") >= WQNOW.BRIDGE_V; },
   /* بداية نافذة القراءة: يومان قبل آخر مزامنة (بتوقيت الكويت كما يعرضه وارد وثيقة)، وبلا مزامنة سابقة يقرأ الكل */
-  since(sync){ const l = sync && sync.last ? new Date(sync.last).getTime() : NaN; if (!(l > 0)) return "";
-    return new Date(l - 2 * 864e5 + 3 * 36e5).toISOString().slice(0, 16); }
+  /* الجسر يفتح ما تغيّر «آخر إجراء» فيه بعد هذا الموعد فقط، وكتابنا يبقى تاريخه يوم إرساله ولو وصل رده. فتبدأ النافذة من أقدم كتاب
+     ينتظر ردًا خلال 25 يومًا (حد الجسر 150 كتابًا في المزامنة)، فيُفتح كل كتاب بلا رد في كل مزامنة */
+  OPEN_DAYS: 25,
+  since(sync, docs, now){ const l = sync && sync.last ? new Date(sync.last).getTime() : NaN; if (!(l > 0)) return "";
+    const wqT = t => new Date(t + 3 * 36e5).toISOString().slice(0, 16), base = wqT(l - 2 * 864e5), min = wqT((now || Date.now()) - WQNOW.OPEN_DAYS * 864e5);
+    const L = Array.isArray(docs) ? docs : [], done = new Set(L.filter(w => w.dir === "in" && w.parent).map(w => String(w.parent)));
+    return L.filter(w => w.dir === "out" && /^\d{4}-\d{4}$/.test(w.no || "") && !done.has(String(w.id)))
+      .map(w => (/^(\d{4})\/(\d{2})\/(\d{2}) (\d{2}:\d{2})/.exec(w.last_action || "") || []).slice(1)).filter(m => m.length).map(m => `${m[0]}-${m[1]}-${m[2]}T${m[3]}`)
+      .filter(t => t >= min).reduce((a, t) => t < a ? t : a, base); }
 };
 if (typeof module !== "undefined") module.exports = WQNOW;
 
@@ -79,7 +86,7 @@ if (typeof window !== "undefined") {
     const { data: { session } } = await sb.auth.getSession();
     if (!session?.access_token) return;
     S.wqStep = "فتح وثيقة على هذا الجهاز"; render();
-    window.postMessage({ type: "jaliyat-wq-sync", job: { id: req.id, url: `${SB_URL}/functions/v1/watheqa-ingest`, token: session.access_token, anon: SB_KEY, since: WQNOW.since(S.wqSync), max: 300, att_ids: wqAttPendingIds() } }, location.origin);
+    window.postMessage({ type: "jaliyat-wq-sync", job: { id: req.id, url: `${SB_URL}/functions/v1/watheqa-ingest`, token: session.access_token, anon: SB_KEY, since: WQNOW.since(S.wqSync, S.wq), max: 300, att_ids: wqAttPendingIds() } }, location.origin);
   }
   /* يطلب المزامنة (زر وثيقة وزر التصاريح)؛ يعيد false إن لم يُسجَّل الطلب */
   wqNowGo = async () => { if (busy()) return true;

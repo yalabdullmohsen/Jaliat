@@ -52,7 +52,6 @@
 "ztRsSFI":t=>{const e=t.target.closest("[data-ntpushx]");if(e){t.stopPropagation();try{localStorage.setItem("ntPushX","1")}catch{}e.closest(".nt-push")?.remove()}},
 "5OrqLUW":function(t){const e=t?.act_id&&S.byId?.get(t.act_id),n=t?.data?.kind||e?.type||"درس ديني";return/(^|\s)حلق/.test(n)||/^\s*حلق/.test(e?.title||"")?{type:/(^|\s)حلق/.test(n)?n:"حلقة",...HALAQA}:{type:n,...PERMIT_KINDS[n]||{title:`تصريح ${n}`,verb:`إقامة ${n}`,noun:"النشاط"}}},
 "G1lxG78":function(t){return!!t&&t.copilotBridge==="ready"&&parseFloat(t.copilotBridgeV||"0")>=WQNOW.BRIDGE_V},
-"VrpqqSF":function(t){const e=t&&t.last?new Date(t.last).getTime():NaN;return e>0?new Date(e-2*864e5+3*36e5).toISOString().slice(0,16):""},
 "bb7JQRO":t=>{const e=t.target.closest(".c170>.panel-h");if(!e||t.target.closest("button,a,input,select,label"))return;const n=e.parentElement;n.classList.toggle("open")?c170Open.add(n.dataset.c170):c170Open.delete(n.dataset.c170)},
 "JYRkYtb":function(t){const e=t.querySelector(":scope>.prs"),n=t.querySelector(":scope>.pr-re");if(!e)return;[...t.children].filter(a=>a!==e&&a!==n).forEach(a=>t.appendChild(a)),t.appendChild(e),n&&t.appendChild(n)},
 "N5sZSe5":c=>{let l=c.nextElementSibling,d=!1;for(;l&&!l.classList.contains("wq-mh");)l.classList.contains("c170-h")||(d=!0),l=l.nextElementSibling;c.classList.toggle("c170-h",!d)},
