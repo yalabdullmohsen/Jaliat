@@ -32,11 +32,13 @@ test("notify-push: تعذّر قراءة الأجهزة خطأ لا «لا مس�
   assert.equal((await run("push_subs")).status, 500); assert.deepEqual(await (await run(null)).json(), { sent:1 });
 });
 test("ipc-forward: لا يُعاد طلب سُلّم، ولا يُرسل شيء حين يتعذر السجل", async () => {
-  const S = [1, 2, 3].map(id => ({ id, name:"اسم تجريبي", tel:"0" })), run = async o => { const log = [], sent = [];
+  const S = [1, 2, 3].map(id => ({ id, name:"اسم تجريبي", tel:"0" })), run = async (o, body = { manual:true, seekers:S }) => { const log = [], sent = [];
     const h = load("ipc-forward", { createClient:() => db({ log, ...o, rows:{ ipc_deliveries:[{ slug:"s", id:1, http:202 }] }, rpc:{ edge_token_check:true, ipc_conf:{ slug:"s", secret:"x", from_id:0 } } }) },
       { fetch:async (u, i) => { if (i.method === "POST") sent.push(JSON.parse(i.body).external_id); return new Response("{}", { status:i.method === "POST" ? 202 : 429 }); } });
-    const r = await post(h, { "x-token":"t" }, { seekers:S }); return { r, sent, log }; };
-  assert.deepEqual((await run({})).sent, ["2", "3"]);
+    const r = await post(h, { "x-token":"t" }, body); return { r, sent, log }; };
+  const g = await run({}); assert.deepEqual(g.sent, ["2", "3"]); assert.equal((await g.r.json()).results.find(x => x.id === 1).error, "already_sent");
+  assert.deepEqual((await run({}, { seekers:S })).sent, [], "بلا اختيار يدوي (سكربت قديم) لا يخرج شيء");
+  assert.deepEqual((await run({}, { manual:"true", seekers:S })).sent, []); assert.deepEqual((await run({}, { manual:true, seekers:[S[1], S[1]] })).sent, ["2"], "المكرر في الدفعة مرة واحدة");
   const f = await run({ fail:"ipc_deliveries" }); assert.equal(f.r.status, 500); assert.deepEqual(f.sent, []);
-  const w = await run({ noWrite:"ipc_deliveries" }); assert.deepEqual(w.sent, ["2"], "تسليم لم يُسجَّل يوقف ما بعده"); assert.equal((await w.r.json()).results[0].error, "log");
+  const w = await run({ noWrite:"ipc_deliveries" }); assert.deepEqual(w.sent, ["2"], "تسليم لم يُسجَّل يوقف ما بعده"); assert.equal((await w.r.json()).results.find(x => x.id === 2).error, "log");
 });
