@@ -309,6 +309,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <p class="err" id="lg-err" hidden></p>
       <button id="lg-go" class="btn btn-primary btn-lg" type="submit">الدخول إلى النظام</button>
     </form>
+    <a class="lg-portal" id="lg-portal" href="portal.html">منسق أو خطيب أو محاضر؟ <b>ادخل من البوابة</b></a>
     <p class="fine">النظام خاص بموظفي الإدارة. الحسابات ينشئها مدير النظام.</p>
   </div>
 </div>
@@ -1351,13 +1352,16 @@ function showLogin0(msg){
 }
 $("#lg-form").addEventListener("submit", async ev => {
   ev.preventDefault();
-  const u = $("#lg-user").value.trim().toLowerCase(), p = $("#lg-pass").value;
+  /* لوحة المفاتيح العربية تكتب ٠-٩، والنسخ يضيف مسافات وعلامات اتجاه لا تُرى */
+  const u = $("#lg-user").value.replace(/[\s\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "").replace(/[٠-٩]/g, d => QH_DIG.indexOf(d)).replace(/[۰-۹]/g, d => QH_DIG2.indexOf(d)).toLowerCase(), p = $("#lg-pass").value;
   if (!u || !p) return showLogin("اكتب اسم المستخدم وكلمة المرور");
   const btn = $("#lg-go"); btn.disabled = true; btn.textContent = "جارٍ الدخول…";
   const email = u.includes("@") ? u : `${u}@${DOMAIN}`;
   const { data, error } = await sb.auth.signInWithPassword({ email, password: p });
   btn.disabled = false; btn.textContent = "الدخول إلى النظام";
-  if (error) return showLogin(authMsg(error, "اسم المستخدم أو كلمة المرور غير صحيحة"));
+  if (error) { showLogin(authMsg(error, "اسم المستخدم أو كلمة المرور غير صحيحة"));
+    /* رقم مدني أو هاتف مكان الاسم، أو محاولتان خاطئتان: غالبًا منسق أو خطيب فتح صفحة الموظفين */
+    if (/^\d{8,12}$/.test(u) || (showLogin.n = (showLogin.n || 0) + 1) > 1) { const l = $("#lg-portal"); l.classList.add("on"); $("#lg-err").after(l); } return; }
   $("#lg-pass").value = ""; start(data.session);
 });
 $("#logout").addEventListener("click", async () => { if (channel) sb.removeChannel(channel); if (presence) sb.removeChannel(presence); S.me = null; await leaveDevice(); location.hash = ""; location.reload(); });

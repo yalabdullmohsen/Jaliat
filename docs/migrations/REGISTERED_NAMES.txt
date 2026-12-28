@@ -469,3 +469,6 @@ v777a_sent_overdue
 v778a_staff_deeds
 v778b_permit_mosque_text
 v778c_deeds_once
+v779a_hall_available
+v779b_no_objection
+v779c_outcome_edges

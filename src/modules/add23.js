@@ -30,7 +30,7 @@ async function arStatusLine(){
 }
 function arForm(){
   const card = $("#login .login-card"); if (!card) return; $("#ar-st")?.remove();
-  $("#lg-form").hidden = true; lgFine().hidden = true; document.querySelectorAll("#lg-new,.lg-new-s").forEach(e => { e.hidden = true; });
+  $("#lg-form").hidden = true; lgFine().hidden = true; document.querySelectorAll("#lg-new,.lg-new-s,#lg-portal").forEach(e => { e.hidden = true; });
   card.insertAdjacentHTML("beforeend", `<form class="lg-form" id="ar-form" novalidate>
     <h2 class="ar-h">طلب إنشاء حساب</h2><p class="ar-s">سجّل باسم مستخدم وكلمة مرور تختارها بنفسك، بلا رقم مدني. يصل طلبك لمدير النظام ويُفعَّل الحساب بعد موافقته.</p>
     <div class="fld"><label for="ar-name">الاسم الكامل</label><input class="f" id="ar-name" autocomplete="name"></div>
@@ -44,7 +44,7 @@ function arForm(){
     <button class="btn btn-primary btn-lg" type="submit" id="ar-go">إرسال الطلب</button><button type="button" class="lnk" data-arback>رجوع لتسجيل الدخول</button></form>`);
   $("#ar-name").focus();
 }
-function arBack(){ $("#lg-err")?.classList.remove("ok"); $("#ar-form")?.remove(); $("#lg-form").hidden = false; lgFine().hidden = false; document.querySelectorAll("#lg-new,.lg-new-s").forEach(e => { e.hidden = false; }); arStatusLine(); }
+function arBack(){ $("#lg-err")?.classList.remove("ok"); $("#ar-form")?.remove(); $("#lg-form").hidden = false; lgFine().hidden = false; document.querySelectorAll("#lg-new,.lg-new-s,#lg-portal").forEach(e => { e.hidden = false; }); arStatusLine(); }
 document.addEventListener("submit", async ev => {
   if (ev.target.id !== "ar-form") return; ev.preventDefault();
   const v = id => $("#" + id).value.trim(), err = m => { const e = $("#ar-err"); e.textContent = m; e.hidden = !m; };

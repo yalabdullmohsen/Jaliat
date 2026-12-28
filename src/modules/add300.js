@@ -207,8 +207,11 @@ document.addEventListener("click", async ev => { const shut = drawerNow();
   if (b.dataset.wqxfillx != null) { ACT_FILL_Q.delete(b.dataset.wqxfillx); return render(); }
   if (b.dataset.wqxconf != null) { const id = b.dataset.wqxconf, oc = $(`[data-wqxoc="${CSS.escape(id)}"]`)?.value; b.disabled = true;
     const { error } = await sb.rpc("wqx_outcome_confirm", { p_doc:id, p_outcome:oc }); toast(error ? "تعذّر التأكيد" : "سُجّل تأكيدك للنتيجة"); WQX.at = 0; return wqxOpen(id); }
-  if (b.dataset.wqxrev != null) { b.disabled = true; const { error } = await sb.rpc("wqx_review_decide", { p_id:+b.dataset.wqxrev, p_accept:b.dataset.ok === "1", p_note:null, p_outcome:null });
-    toast(error ? "تعذّر حفظ القرار" : "حُفظ قرارك"); WQX.at = 0; WQX.hAt = 0; const f = Object.keys(WQX.tl).pop(); return f ? wqxOpen(f) : shut(); }
+  if (b.dataset.wqxrev != null) { b.disabled = true; const { data, error } = await sb.rpc("wqx_review_decide", { p_id:+b.dataset.wqxrev, p_accept:b.dataset.ok === "1", p_note:null, p_outcome:null });
+    toast(error ? "تعذّر حفظ القرار" : "حُفظ قرارك"); WQX.at = 0; WQX.hAt = 0;
+    /* الكتاب لا يحمل اسم الجالية: يُطلب فورًا، وإلا بقي الحجز بلا صاحب (28/12/2026) */
+    if (!error && data?.hall === "booked") { await loadBks(); const n = S.bks.filter(x => x.data?.src === "watheqa" && !x.data.comm && Date.now() - new Date(x.created_at) < 6e5).at(-1); if (n) { shut(); go("halls"); bkForm(n.id); return toast("سُجّل الحجز. اختر الجالية ثم احفظ"); } }
+    const f = Object.keys(WQX.tl).pop(); return f ? wqxOpen(f) : shut(); }
   if (b.dataset.wqxdraft != null) return wqxDraftForm(b.dataset.wqxdraft);
   if (b.dataset.wqxdcopy != null) { const v = wqxDraftVals(); try { await navigator.clipboard.writeText(`${v.subj}\n\n${v.body}`); toast("نُسخ الموضوع والنص؛ الصقهما في وثيقة"); } catch (e) { logErr("wqx_copy", e); toast("تعذّر النسخ، انسخ النص يدويًا"); } return; }
   if (b.dataset.wqxdsave != null) { const v = wqxDraftVals(); if (!v.to_whom || !v.subj) return toast("الجهة والموضوع مطلوبان");

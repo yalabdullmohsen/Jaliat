@@ -38,6 +38,15 @@ const seed = () => { const D = window.__DB, day = new Date(Date.now() + 17 * 864
     { const txt = await p.locator(".drawer-b").innerText(); ok(/جالية الاختبار/.test(txt) && /8:00 م/.test(txt), `${w}: بيانات الحجز بلا جالية أو وقت نهاية`); }
     ok(await p.evaluate(() => document.querySelector(".rd5>.rd5-go").firstElementChild.matches(".rn2-hall") && [...document.querySelectorAll(".rn2-need li")].map(x => x.textContent).join() === "طاولة وثلاثة كراسٍ"), `${w}: بيانات الطلب ليست أولًا أو التجهيزات ناقصة`);
     { const lt = await p.locator(".rn2-lt").allInnerTexts(); ok(lt.length === 1 && /2699-0001/.test(lt[0]) && /القاعة متاحة في هذا اليوم/.test(lt[0]), `${w}: كتاب الحجز ورده لا يظهران في الطلب: ${JSON.stringify(lt)}`); }
+    { const v = await p.evaluate(() => { const r = { created_at: "2026-12-21T09:00:00Z" }, w = d => ({ id: "z", no: "2699-0009", doc_date: d }), ok = { id: "y", no: "2699-0009-02", doc_date: "10/12/2026", body: "تاريخ الحجز متاح" }, no = { ...ok, body: "نعتذر، القاعة محجوزة" };
+        return [hallPrior(r, { w: w("09/12/2026"), rep: ok }), hallPrior(r, { w: w("27/12/2026"), rep: ok }), hallPrior(r, { w: w("09/12/2026"), rep: no }), /سبق طلب هذا الموعد/.test(hallLetterRow({ w: w("09/12/2026"), rep: ok }, r))]; });
+      ok(JSON.stringify(v) === "[true,false,false,true]", `${w}: حجز سابق لجهة أخرى: ${JSON.stringify(v)}`); }
+    /* اعتماد حجز من كتاب وثيقة: تُفتح بطاقته لاختيار الجالية */
+    { const v = await p.evaluate(async () => { const r0 = sb.rpc, l0 = loadBks, v0 = S.view; sb.rpc = (f, a) => f === "wqx_review_decide" ? Promise.resolve({ data: { ok: true, hall: "booked" } }) : r0.call(sb, f, a);
+        loadBks = async () => { S.bks = [...S.bks.filter(x => x.id !== "wqb"), { id: "wqb", hall: HALLS[0].id, day: addDays(TODAY, 9), t_from: "17:00:00", t_to: "18:00:00", status: "مؤكد", created_at: new Date().toISOString(), data: { src: "watheqa", title: "حجز" } }]; };
+        const b = document.createElement("button"); b.dataset.wqxrev = "1"; b.dataset.ok = "1"; document.body.append(b); b.click(); await new Promise(z => setTimeout(z, 500)); const out = [S.view, S.form?.kind, S.form?.id];
+        b.remove(); sb.rpc = r0; loadBks = l0; S.bks = S.bks.filter(x => x.id !== "wqb"); closeDrawer(); go(v0); return out; });
+      ok(JSON.stringify(v) === '["halls","bk","wqb"]', `${w}: بطاقة الحجز لا تُفتح بعد اعتماده من وثيقة: ${JSON.stringify(v)}`); await p.evaluate(() => openLink("req:rq2")); await T(600); }
     ok(await p.$("[data-hlok]") && await p.$("[data-hlno]"), `${w}: لا زر قرار`); await p.click("[data-hlok]"); await T();
     /* المتصفح يكتب الحجز وحده؛ الطلب والرد يكتبهما الخادم (hall_bk_sync) فلا يختلفان */
     x = await p.evaluate(() => ({ b:__DB.bookings.find(b => b.id === "bk2").status, l:S.bks.find(b => b.id === "bk2").status, r:__DB.requests.find(r => r.id === "rq2").status, n:ibCollect().some(o => o.key === "bk:bk2") }));

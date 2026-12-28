@@ -16,3 +16,5 @@ test("تنبيه انقطاع وثيقة في الدوام وحده، ولا ي�
 test("الطلب الوارد المتأخر له تنبيه واحد يذكر رقمه", () => { const s = last(/jln_section_daily_alert\(\)/); assert.match(s, /string_agg\('ط-' \|\| no/); assert.match(s, /b := \$b\$from requests where status = 'قيد المراجعة' and created_at/); });
 test("كتاب صادر بلا رد لا يظهر «تم الرد»", () => { const s = last(/وصل رد على الكتاب/); assert.match(s, /v\.dir <> 'out'\)\) then 'وصل رد' else/); assert.match(last(/أُرسل، لا رد مسجل/), /tx_rows/); assert.match(s, /'وصل رد على الكتاب' else 'لا رد مسجل على الكتاب' end/); });
 test("كتاب مرسل تجاوز مهلته بلا رد يُتابع، إلا ما يتابعه طلب المنسق", () => { const s = last(/v777a/); assert.match(s, /or sla_at\(\(select sla_rule\('wq\.out', 14\)\), w\.dt\) < td/); assert.match(s, /lt->>'id' = w\.id/); });
+test("رد القاعات «متاح» موافقة و«غير متاح» اعتذار", () => { const s = last(/v779a: /); assert.match(s, /تاريخ الحجز \[0-9\/ \]\{6,16\}م\? \?متاح\)/); assert.match(s, /غير متاح/); });
+test("«ليس لديها مانع» موافقة، و«ما عدا» جزئية", () => { const s = last(/v779b: /); assert.match(s, /ليس لدي\[\^ \]\* \(اي \)\?مانع/); assert.match(s, /o <> 'موافقة جزئية'/); });

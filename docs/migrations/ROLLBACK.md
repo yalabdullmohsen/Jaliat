@@ -59,3 +59,6 @@
 | v778a_staff_deeds | ملف: 2026-12-28_v778a_down.sql |
 | v778b_permit_mosque_text | ملف: 2026-12-28_v778b_down.sql |
 | v778c_deeds_once | ملف: 2026-12-28_v778c_down.sql |
+| v779a_hall_available | ملف: 2026-12-28_v779a_down.sql |
+| v779b_no_objection | ملف: 2026-12-28_v779b_down.sql |
+| v779c_outcome_edges | ملف: 2026-12-28_v779c_down.sql |
