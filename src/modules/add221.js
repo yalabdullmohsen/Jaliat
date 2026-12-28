@@ -51,15 +51,15 @@ function txFilters(){
   const sts = [...new Set(A.filter(r => !TX.f.src || r.src === TX.f.src).map(r => r.status))].sort((a, b) => a.localeCompare(b, "ar"));
   const owners = [...new Set(A.map(r => r.owner).filter(Boolean))].map(id => [id, txOwner(id)]).filter(x => x[1]).sort((a, b) => a[1].localeCompare(b[1], "ar"));
   const late = A.filter(r => r.late > 0).length;
-  /* tx_list القديمة بلا تصنيف: لا شريط */
-  const n = k => AA.filter(r => r.cls === k).length, seg = AA.some(r => r.cls) ? `<div class="seg tx-cls" role="group" aria-label="التصنيف">${TX_CLS.map(([k, l]) => `<button type="button" data-txcls="${k}" aria-pressed="${TX.f.cls === k}" class="tx-c-${k}">${l} <span class="num">${n(k)}</span></button>`).join("")}</div>` : "";
+  /* شريط التصنيف لما فيه تاريخي أو مغلق، وزر «المتأخر» حين لا شريط: لا يُعرض المرشح نفسه مرتين */
+  const n = k => AA.filter(r => r.cls === k).length, seg = n("hist") || n("closed") || TX.f.cls ? `<div class="seg tx-cls" role="group" aria-label="التصنيف">${TX_CLS.filter(([k]) => n(k) || TX.f.cls === k).map(([k, l]) => `<button type="button" data-txcls="${k}" aria-pressed="${TX.f.cls === k}" class="tx-c-${k}">${l} <span class="num">${n(k)}</span></button>`).join("")}</div>` : "";
   return `<div class="tx-f">
     <div class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input class="f" id="txq" type="search" placeholder="بحث برقم الكتاب أو الجهة أو الموضوع" value="${esc(TX.f.q)}" aria-label="بحث في المعاملات" autocomplete="off"></div>
     <div class="seg tx-seg" role="group" aria-label="نوع المعاملة">${[["", "الكل"], ...Object.entries(TX_SRC)].filter(([k]) => !k || cnt(k)).map(([k, l]) => `<button type="button" data-txsrc="${k}" aria-pressed="${TX.f.src === k}">${l} <span class="num">${cnt(k)}</span></button>`).join("")}</div>
     ${seg}<div class="tx-f2">
       <select class="f" id="txst" aria-label="الحالة"><option value="">كل الحالات</option>${sts.map(s => `<option${TX.f.status === s ? " selected" : ""}>${esc(s)}</option>`).join("")}</select>
       <select class="f" id="txow" aria-label="المسؤول"><option value="">كل المسؤولين</option><option value="me"${TX.f.owner === "me" ? " selected" : ""}>مسؤوليتي</option>${owners.map(([id, n]) => `<option value="${esc(id)}"${TX.f.owner === id ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>
-      <button type="button" class="btn tx-latebtn${TX.f.late ? " on" : ""}" data-txlate aria-pressed="${TX.f.late}">المتأخر <span class="num">${late}</span></button>
+      ${seg && !TX.f.late ? "" : `<button type="button" class="btn tx-latebtn${TX.f.late ? " on" : ""}" data-txlate aria-pressed="${TX.f.late}">المتأخر <span class="num">${late}</span></button>`}
       ${txFilterOn(TX.f) || seg && TX.f.cls ? `<button type="button" class="btn btn-ghost" data-txclear>مسح التصفية</button>` : ""}
     </div></div>`; }
 

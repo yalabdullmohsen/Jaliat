@@ -52,7 +52,7 @@ function vKhdb(){ if (!kdbEnsure() || !SR.loaded) { if (!SR.loaded) srLoad().the
     <div class="panel"><div class="table-wrap"><table class="stbl kdb-t"><thead><tr><th>م</th><th>الخطيب</th><th>الفئة</th><th>الجالية</th><th>المسجد</th><th>الهاتف والرقم المدني</th><th>الآيبان</th><th>خطب ${MONTHS[m]}</th></tr></thead><tbody>
     ${L.map((p, i) => `<tr class="kdb-r"${p.roles.length ? ` data-open="kh:${esc(p.roles[0].id)}"` : S.canWrite ? ` data-kdbadd="${esc(p.key)}"` : ""}><td class="n">${i + 1}</td><td class="nm">${esc(p.name)}${khActsBtn(p.name)}</td><td><span class="chip ${KDB_CAT[p.cat][1]}">${KDB_CAT[p.cat][0]}</span></td>
       <td>${p.comms.size ? [...p.comms].map(lnkComm).join("، ") : `<span class="s">غير محددة</span>`}</td>
-      <td>${p.roles.length ? p.roles.map(r => `${lnkMos(r.mosque)} <span class="s">${r.who === "pri" ? "أساسي" : "احتياط"}</span>`).join("<br>") : `<span class="s">بلا مسجد</span>`}</td>
+      <td>${p.roles.length ? `<div>${p.roles.map(r => `<div>${lnkMos(r.mosque)} <span class="s">${r.who === "pri" ? "أساسي" : "احتياط"}</span></div>`).join("")}</div>` : `<span class="s">بلا مسجد</span>`}</td>
       <td class="num"><bdi dir="ltr">${esc(p.phone || "—")}</bdi><br><span class="s">${esc(p.cid || "بلا رقم مدني")}</span></td>
       <td>${p.cid && RH.kb.get(p.cid)?.iban ? `<span class="chip ok">✓</span>` : `<span class="chip warn">بلا آيبان</span>`}</td>
       <td class="c num">${cnt.get(p.key) || ""}</td></tr>`).join("") || `<tr><td colspan="8" class="empty">لا نتيجة</td></tr>`}

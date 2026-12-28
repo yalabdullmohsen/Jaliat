@@ -454,3 +454,4 @@ v757a_req_letters
 v759a_mosque_kin
 v761a_races
 v768a_radar_fast
+v769a_tick_fast

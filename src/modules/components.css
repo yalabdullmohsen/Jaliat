@@ -51,6 +51,8 @@ h1,h2,h3,h4{font-weight:700;letter-spacing:0;color:var(--color-text);line-height
 :root .btn:is(.sm,.btn-sm){min-height:34px;padding-inline:12px;font-size:var(--fs-xs)}
 :root .btn:not(:disabled):active{transform:scale(.985)}
 :root .btn:is(:disabled,[aria-disabled="true"]){opacity:.5;cursor:not-allowed;transform:none}
+/* الروابط النصية الصغيرة على الجوال: مساحة لمس أوسع من الحرف بلا تغيير الشكل */
+@media (max-width:700px){:is(.xl,.rk-tt,.pa-b){position:relative}:is(.xl,.rk-tt,.pa-b)::after{content:"";position:absolute;inset:-9px -4px}}
 @media (max-width:700px){:root :is(.check,.odx) .btn{white-space:normal}:root :is(#view,#drawer) .btn:not(.sm):not(.btn-sm){min-height:44px}}
 
 /* أخضر ممتلئ واحد في المنطقة: زر الصف، وزر الشريط حين يكون للصفحة زر أساسي، وأزرار جسم النافذة حين يكون الأساسي في أسفلها */
