@@ -38,7 +38,7 @@ function hall328CanConfirm(r) {
 /* كتاب الحجز الرسمي لليوم نفسه والقاعة نفسها ورده: الموظف يقرر والجواب أمامه، ولا يبقى الطلب معلقًا وقد وصل رده (ط-66، 28/12/2026) */
 function hallLettersOn(hall, day){ const h = HALLS.find(x => x.id === hall), [y, m, d] = String(day || "").split("-").map(Number); if (!h || !d) return [];
   const at = new RegExp(`(^|[^0-9])0?${d}\\s*/\\s*0?${m}\\s*/\\s*${y}(?![0-9])`), here = t => hall === "thunayan" ? /ثنيان/.test(t) : nkey(t).includes(nkey(h.name));
-  return hallLetters().filter(({ w }) => { const t = `${w.subj || ""} ${w.body0 ?? w.body ?? ""}`; return at.test(t) && here(t); }).map(({ w, r }) => ({ w, rep:r })); }   /* القائمة وردودها من add39 */
+  return hallLetters().filter(({ w }) => { const t = `${w.subj || ""} ${w.body0 ?? w.body ?? ""}`; return at.test(t) && here(t); }).map(({ w, r }) => ({ w, rep:r || (S.wq || []).find(z => z.parent === w.id && z.dir === "in") })); }   /* القائمة من add39، والرد برقم المرجع أو بالربط المباشر */
 const hallSaid = z => { const t = z.body0 ?? z.body ?? ""; return /غير متاح|نعتذر|لا يمكن|يتعذر|محجوز/.test(t) ? "اعتذرت الجهة أو القاعة محجوزة" : /متاح|لا ?مانع|موافق/.test(t) ? "القاعة متاحة في هذا اليوم" : "وصل الرد"; };
 const hallLetterRow = ({ w, rep }) => `<div class="rn2-lt"><span><b>كتابنا <bdi dir="ltr">${esc(w.no || "")}</bdi></b> للقاعة نفسها في اليوم نفسه${w.subj ? `: ${esc(w.subj)}` : ""}<small>${rep ? `${esc(hallSaid(rep))}، بكتاب <bdi dir="ltr">${esc(rep.no || "")}</bdi> في ${fmt(wqDate(rep))}` : "لم يصل رده بعد"}</small></span><button type="button" class="btn btn-ghost" data-flow="wq:${esc((rep || w).id)}">${rep ? "فتح الرد" : "فتح الكتاب"}</button></div>`;
 function hallBlock(r){ const h = r.data?.hall || {}, b = bkOfReq(r), st = b?.status || "طلب بلا موافقة";
