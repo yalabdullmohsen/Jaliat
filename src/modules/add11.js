@@ -81,7 +81,9 @@ function loadScript0(src, again){ if (/^vendor\//.test(src)) src = vendorUrl(src
   const pr = new Promise((res, rej) => { const old = !again && [...document.scripts].find(s => s.src === src);
     if (old) { if (old.dataset.ready === "1") return res(); old.addEventListener("load", () => { old.dataset.ready = "1"; res(); }, { once:true }); old.addEventListener("error", () => rej(new Error("load")), { once:true }); return; }
     const s = document.createElement("script"); s.src = src; sriApply(s); s.onload = () => { s.dataset.ready = "1"; res(); };
-    s.onerror = () => { s.remove(); if (s.integrity && !again) return sriHeal(src).then(() => loadScript(src, true)).then(res, rej); rej(new Error("load")); }; document.head.appendChild(s); });
+    s.onerror = () => { s.remove(); if (again) return rej(new Error("load"));
+      /* v795: انقطاع لحظي في الشبكة: إعادة واحدة بعد ثانية قبل إبلاغ الموظف (28/12 12:34 م: فاحص المرفقات لم يُحمَّل فرُفض الملف) */
+      (s.integrity ? sriHeal(src) : new Promise(r => setTimeout(r, 1000))).then(() => loadScript(src, true)).then(res, rej); }; document.head.appendChild(s); });
   LS_PENDING.set(src, pr); pr.catch(() => LS_PENDING.delete(src)); return pr; }
 async function pdfText(file){
   await loadScript("vendor/pdfjs-dist@3.11.174/pdf.min.js");

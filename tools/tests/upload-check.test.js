@@ -86,8 +86,9 @@ test("الربط: النظام (طبقتان) والبوابة يمران بال
   assert.match(m, /sb\.storage\.from = function\(bucket\)[\s\S]*UPCHK\.check\(body, \{ name:String\(path \|\| ""\), type:\(opt && opt\.contentType\) \|\| body\.type \|\| "", strict:true \}\)/);
   assert.match(m, /if \(!\(await upReady\(\)\)\) \{ toast\(UP_OFF\); return \{ data:null, error:/, "تعذّر الفاحص ⇒ لا رفع");
   assert.ok(p.indexOf('src="upload-check.js') > 0 && p.indexOf('src="upload-check.js') < p.indexOf("UPCHK.check(f0,{strict:true})"));
-  assert.ok(p.indexOf("UPCHK.check(f0,{strict:true})") < p.indexOf("FILES.push(it)"), "الفحص قبل الإضافة والرفع");
-  for (const k of ["تعذّر تحميل فاحص المرفقات، أعد تحميل الصفحة", "الملف يحتوي ماكرو، والمرفقات بماكرو مرفوضة", "محتوى الملف لا يطابق امتداده أو نوعه، فلم يُقبل", "الملف فارغ"]) { assert.ok(p.includes(`bad("${k}")`), k);
+  assert.ok(p.indexOf("UPCHK.check(f0,{strict:true})") < p.indexOf("await fetch(FN,"), "الفحص قبل الرفع");
+  assert.match(p, /if\(!await\(rdy\|\|\(rdy=upLoad\(\)\)\)\)\{bad\([^)]*\);continue\}\s*\{const c=await UPCHK\.check/, "تعذّر الفاحص في البوابة ⇒ لا رفع");
+  for (const k of ["تعذّر رفع الملف، أعد المحاولة", "الملف يحتوي ماكرو، والمرفقات بماكرو مرفوضة", "محتوى الملف لا يطابق امتداده أو نوعه، فلم يُقبل", "الملف فارغ"]) { assert.ok(p.includes(`bad("${k}")`), k);
     for (const l of fs.readdirSync(path.join(ROOT, "portal-i18n"))) assert.ok(JSON.parse(fs.readFileSync(path.join(ROOT, "portal-i18n", l), "utf8"))[k], l + ": " + k); }
   assert.doesNotMatch(lib.replace(/\/\*[\s\S]*?\*\//g, ""), /https?:\/\/(?!schemas\.)|import\s|require\(/, "لا مكتبة ولا عنوان خارجي");
 });
