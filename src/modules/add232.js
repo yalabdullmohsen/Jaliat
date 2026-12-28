@@ -53,7 +53,7 @@ function p3Ent(kind, id){
     return { kind, id, name:c.name, c, sub:co.filter(x => x.role === "منسق").map(x => x.name).join("، ") || "بلا منسق مسجل",
       ident:[["اللغة", c.lang], ["المجموعة", c.group], ["المنسقون", co.map(x => x.name).join("، ")]] }; }
   if (kind === "mos") { const m = (S.mosques || []).find(x => String(x.id) === String(id)); if (!m) return null;
-    return { kind, id:m.id, name:m.name ? "مسجد " + m.name : "مسجد", m, sub:[m.area, m.gov].filter(Boolean).join(" · "), ident:[["المنطقة", m.area], ["المحافظة", m.gov]] }; }
+    return { kind, id:m.id, name:m.name ? "مسجد " + m.name : "مسجد", m, sub:locTx(m), ident:[["المنطقة", m.area], ["المحافظة", m.gov]] }; }
   return null; }
 
 /* ---------- الخط الزمني: عناصر موحدة { d, k, t, s, open, prob } ---------- */
@@ -153,7 +153,7 @@ function p3Kpis(ent, I){ const y = kwNow(); y.setFullYear(y.getFullYear() - 1); 
   const tasks = I.filter(x => x.k === "task" && !/منجزة|ملغاة/.test(x.s)).length;
   return k("الأنشطة", A.length) + k("الجارية الآن", run, "ok") + k("تصاريح سارية", perm, "gold") + (ent.kind !== "co" && p3Fri() ? k("خطب آخر 12 شهرًا", serm) : k("مهام مفتوحة", tasks, "bad")); }
 function p3Line0(x){ const inner = `<span class="p3-dt num">${x.d ? esc(fmt(p3D(x.d))) : "—"}</span><span class="chip p3-c p3-${esc(x.k)}">${esc(P3_TK[x.k] || x.k)}</span><span class="p3-tx"><b>${esc(x.t)}</b>${x.s ? `<span>${esc(x.s)}</span>` : ""}</span>`;
-  return x.open ? `<button type="button" class="p3-li" data-open="${esc(x.open)}">${inner}<span class="rd-ar" aria-hidden="true">‹</span></button>` : `<div class="p3-li">${inner}</div>`; }
+  return x.open ? `<button type="button" class="p3-li" data-open="${esc(x.open)}">${inner}<span class="rd-ar" aria-hidden="true">›</span></button>` : `<div class="p3-li">${inner}</div>`; }
 function p3Chip(n){ return `<button type="button" class="p3-ent" ${p3Attr(n.k, n.id)}>${icon(P3_IC[n.k] || "i-list", 14)}<b>${esc(n.l)}</b>${n.why ? `<small>${esc(n.why)}</small>` : ""}</button>`; }
 function p3Rel(ent){ const L1 = p3Nb(ent.kind, ent.id), seen = new Set([ent.kind + "|" + ent.id, ...L1.map(n => n.k + "|" + n.id)]);
   if (!L1.length) return `<div class="empty">لا كيانات مرتبطة بالمعرّفات المسجلة.</div>`;
@@ -180,8 +180,8 @@ function vP360(){ const ent = p3Ent(P3.kind, P3.id);
     ${L.length > lim ? `<div class="p3-mr"><button type="button" class="btn btn-ghost" data-p3more>عرض المزيد (${L.length - lim})</button></div>` : ""}</section>`}
   ${P.length ? `<section class="panel p3-sec p3-prob"><div class="panel-h"><h3>احتمال تطابق — يحتاج مراجعة</h3><span class="chip warn">${P.length}</span></div>
     <p class="p3-note">سجلات تشبهه بالاسم فقط وليس بينها معرّف مشترك؛ لم تُضم إلى الملف ولا تُدمج تلقائيًا. افتح كل سجل وتحقق يدويًا.</p>
-    <div class="p3-tl">${P.map(x => x.p3 ? `<button type="button" class="p3-li" ${p3Attr(x.p3[0], x.p3[1])}><span class="chip warn p3-c">مراجعة</span><span class="p3-tx"><b>${esc(x.t)}</b><span>${esc(x.why)}</span></span><span class="rd-ar">‹</span></button>`
-      : `<button type="button" class="p3-li" data-open="${esc(x.open)}"><span class="chip warn p3-c">مراجعة</span><span class="p3-tx"><b>${esc(x.t)}</b><span>${esc(x.why)}</span></span><span class="rd-ar">‹</span></button>`).join("")}</div></section>` : ""}`; }
+    <div class="p3-tl">${P.map(x => x.p3 ? `<button type="button" class="p3-li" ${p3Attr(x.p3[0], x.p3[1])}><span class="chip warn p3-c">مراجعة</span><span class="p3-tx"><b>${esc(x.t)}</b><span>${esc(x.why)}</span></span><span class="rd-ar">›</span></button>`
+      : `<button type="button" class="p3-li" data-open="${esc(x.open)}"><span class="chip warn p3-c">مراجعة</span><span class="p3-tx"><b>${esc(x.t)}</b><span>${esc(x.why)}</span></span><span class="rd-ar">›</span></button>`).join("")}</div></section>` : ""}`; }
 
 /* ---------- الذاكرة المؤسسية: مركز المعرفة ---------- */
 const KB = { rows:[], dec:[], loaded:false, busy:false, err:"", q:"", src:"" };
@@ -283,7 +283,7 @@ hookOn("palAll", A0 => { const A = A0;
   (S.comms || []).forEach(c => A.push({ g:"الملف الشامل", t:"الملف الشامل: جالية " + c.name, s:"", ic:"i-users", run:() => p3Open("comm", c.name), txt:"ملف شامل 360 جاليه " + c.name }));
   (S.coords || []).forEach((c, i) => { if (c.status !== "سابق") A.push({ g:"الملف الشامل", t:"الملف الشامل: " + c.name, s:[c.role, c.comm].filter(Boolean).join(" · "), ic:"i-users", run:() => p3Open("co", i), txt:"ملف شامل 360 منسق " + c.name + " " + (c.comm || "") }); });
   if (p3Fri()) p3KhPeople().forEach(p => A.push({ g:"الملف الشامل", t:"الملف الشامل: " + p.name, s:"خطيب جمعة", ic:"i-mic", run:() => p3Open("kh", p.id), txt:"ملف شامل 360 خطيب " + p.name }));
-  (S.mosques || []).forEach(m => A.push({ g:"الملف الشامل", t:"الملف الشامل: مسجد " + m.name, s:[m.area, m.gov].filter(Boolean).join(" · "), ic:"i-dome", run:() => p3Open("mos", m.id), txt:"ملف شامل 360 مسجد " + m.name }));
+  (S.mosques || []).forEach(m => A.push({ g:"الملف الشامل", t:"الملف الشامل: مسجد " + m.name, s:locTx(m), ic:"i-dome", run:() => p3Open("mos", m.id), txt:"ملف شامل 360 مسجد " + m.name }));
   return A; }, "add232:_palAll232");
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-p360],[data-p3pick],[data-p3tab],[data-p3fk],[data-p3more],[data-kbnew],[data-kbopen],[data-kbdec],[data-kbsave],[data-sim]"); if (!t) return; const D = t.dataset;
   ev.preventDefault(); ev.stopPropagation();

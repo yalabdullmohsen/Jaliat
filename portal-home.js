@@ -96,7 +96,7 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
     let t = "", s = "", act = "";
     if (x.k === "pnew") { const N = x.N, p = N[0], one = N.length === 1;
       return '<div class="ph-r ph-pnew"><span class="ph-dot i" aria-hidden="true"></span><div class="tx"><b>' + _t("✓ تمت الموافقة وصدر التصريح") + '</b><span class="sub">' + (one ? '<bdi dir="ltr">' + e(p.no) + '</bdi> · <bdi>' + e(p.place || "") + '</bdi> · ' + _t("حتى {0}", fd(p.until)) : _t("{0} تصريح", N.length) + " · <bdi>" + e([...new Set(N.map(y => y.sheikh).filter(Boolean))].slice(0, 3).join("\u060C ")) + "</bdi>") + '</span></div><div class="ph-act"><button type="button" class="btn p sm" data-pseen="' + e(N.map(y => y.id).join(",")) + '" data-rt="' + (one ? "permit/" + e(p.id) : "permits") + '">' + _t("عرض التصريح") + '</button></div></div>'; }
-    if (x.k === "renew" || x.k === "ans") { const a = x.a; t = where(a); s = (x.d < 0 ? _t("انتهت في {0}", fd(apEnd(a))) : _t("تنتهي في {0}", fd(apEnd(a))) + " · " + _t("بعد {0} يومًا", x.d)); s += '<button type="button" class="ph-det" data-apd="' + e(a.no) + '">' + _t("التفاصيل") + ' ‹</button>';
+    if (x.k === "renew" || x.k === "ans") { const a = x.a; t = where(a); s = (x.d < 0 ? _t("انتهت في {0}", fd(apEnd(a))) : _t("تنتهي في {0}", fd(apEnd(a))) + " · " + _t("بعد {0} يومًا", x.d)); s += '<button type="button" class="ph-det" data-apd="' + e(a.no) + '">' + _t("التفاصيل") + ' ›</button>';
       act = x.k === "ans" ? rnState(a)
         : '<button type="button" class="btn p sm" data-ra="نعم" data-no="' + e(a.no) + '">' + _t("تجديد") + '</button><button type="button" class="btn ghost sm" data-ra="لا" data-no="' + e(a.no) + '">' + _t("لا") + '</button>'; }
     else if (x.k === "reply" || x.k === "msg") { const q = x.q; t = x.k === "msg" ? _t("رسالة جديدة من القسم") : _t("ردّ القسم على طلبك"); s = _t("طلب رقم {0}", rqn(q.no)) + " · <bdi>" + e(q.subj || "") + "</bdi>";
@@ -165,7 +165,7 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
     if (["جديد", "تجديد", UNREG].includes(d.kind)) kind = d.kind; ref = d.ref || ""; acts = d.acts.map(a => ({ ...a })); if (!acts.length) acts = [{}];
     DR.org = d.org || ""; DR.nt = d.nt || ""; DR.at = d.at || ""; DR.restored = true; }
   function clearDraft() { lsSet(PH_.key(I), null); DR.org = DR.nt = ""; DR.restored = false; DR.tried = false; DR.touched.clear(); }
-  const when = s => { try { return new Date(s).toLocaleString(LOC(), { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); } catch (_) { return ""; } };
+  const when = s => { try { return new Date(s).toLocaleString(LOC(), { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Kuwait" }); } catch (_) { return ""; } };
   function prefillBox() { const R = PH_.recent(I, TYPES, TIMES); if (!R.length) return "";
     return '<details class="card pad ph-copy"' + (pristine() && !DR.restored ? " open" : "") + '><summary>' + _t("نسخ من نشاط سابق") + '</summary><p class="note">' + _t("اختر نشاطًا سابقًا لتعبئة بياناته، ثم عدّل ما يلزم.") + '</p><div class="ph-cp">' +
       R.map((a, i) => '<button type="button" data-phcp="' + i + '"><b><bdi>' + e(a.mosRaw) + '</bdi></b><small>' + [_t(a.type), a.title ? "«" + a.title + "»" : "", a.time ? _t(a.time) : "", a.lect].filter(Boolean).map(e).join(" · ") + '</small></button>').join("") + '</div></details>'; }

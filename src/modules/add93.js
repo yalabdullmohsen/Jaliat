@@ -36,7 +36,7 @@ function vFsched(){ if (!SR.loaded) { srLoad().then(() => { SR.loaded = true; if
   const tiles = `<div class="wq-tiles fs-t">${["gap", "dup", "plan", "ok"].map(s => `<button type="button" class="wq-tile ${n(s) && FS_ST[s][1] !== "gold" ? FS_ST[s][1] : ""}${f.fsst === s ? " on" : ""}" data-fsst="${s}"><b>${n(s)}</b><span>${FS_ST[s][0]}</span></button>`).join("")}</div>`;
   return bar + tiles + `<div class="panel fs-p" id="fs-sheet"><div class="kt-title">جدول خطباء الجاليات · الجمعة ${fmt(fri)}</div>
     <div class="table-wrap"><table class="kt fs-tb"><thead><tr><th>م</th><th>المسجد</th><th>المنطقة</th><th>الجالية</th><th>الخطيب</th><th>الاحتياط</th><th>الحالة</th><th class="no-print"></th></tr></thead><tbody>
-    ${R.map(({ id, k, c }, i) => `<tr class="fs-${c.st}" data-khid="${esc(id)}" data-fri="${fri}"><td class="n">${i + 1}</td><td>${esc(k.mosque || "")}</td><td>${esc([k.area, k.gov].filter(Boolean).join("، "))}</td><td>${esc(k.comm || "")}</td>
+    ${R.map(({ id, k, c }, i) => `<tr class="fs-${c.st}" data-khid="${esc(id)}" data-fri="${fri}"><td class="n">${i + 1}</td><td>${esc(k.mosque || "")}</td><td>${esc(locTx(k, "، "))}</td><td>${esc(k.comm || "")}</td>
       <td>${esc(c.name || "—")}</td><td>${esc(k.bak || "—")}</td><td><span class="chip ${FS_ST[c.st][1]}">${FS_ST[c.st][0]}</span></td>
       <td class="no-print fs-a">${fsSwapBtns(id, fri)}${fsKhBtns(id, fri, k, c)}${S.canWrite && fri <= TODAY ? `<button type="button" class="btn btn-ghost" data-src="${fri}|${esc(id)}">تسجيل / تبديل</button>` : ""}${k.bak && k.bph ? `<button type="button" class="btn btn-ghost" data-fsbak="${esc(id)}" data-fri="${fri}" title="إبلاغ الاحتياط">${icon("i-wa")} الاحتياط</button>` : ""}${k.pph ? `<button type="button" class="btn btn-ghost" data-fspri="${esc(id)}" data-fri="${fri}" title="تذكير الخطيب">${icon("i-wa")}</button>` : ""}</td></tr>`).join("")}
     </tbody></table></div>${R.length ? "" : `<div class="empty">لا مساجد بهذه التصفية.</div>`}</div>`; }
@@ -45,7 +45,7 @@ function fsMonth(F){ const ids = fsRows(F[0]).map(x => x.id);
   return `<div class="panel fs-p" id="fs-sheet"><div class="kt-title">جدول خطباء الجاليات · ${fmt(F[0])} إلى ${fmt(F[F.length - 1])}</div><div class="table-wrap"><table class="kt fs-tb"><thead><tr><th>المسجد</th><th>الجالية</th>${F.map(x => `<th>${fmt(x)}</th>`).join("")}</tr></thead><tbody>
     ${ids.map(id => { const k = S.khatibs.get(id); return `<tr><td>${esc(k.mosque || "")}</td><td>${esc(k.comm || "")}</td>${F.map(x => { const c = fsRows(x).find(r => r.id === id)?.c || fsCell(x, id, k); return `<td class="fs-${c.st}">${esc(c.name || "—")}</td>`; }).join("")}</tr>`; }).join("")}
     </tbody></table></div></div>`; }
-const fsWaText = fri => { const R = fsRows(fri); return `*جدول خطباء الجاليات*\nالجمعة ${fmt(fri)}\n\n` + R.map((x, i) => `${i + 1}. ${x.k.mosque || ""} (${[x.k.area, x.k.gov].filter(Boolean).join("، ")}): ${x.c.name || "بلا خطيب"}`).join("\n") + `\n\n${WA_W}\n${secName()}`; };
+const fsWaText = fri => { const R = fsRows(fri); return `*جدول خطباء الجاليات*\nالجمعة ${fmt(fri)}\n\n` + R.map((x, i) => `${i + 1}. ${x.k.mosque || ""} (${locTx(x.k, "، ")}): ${x.c.name || "بلا خطيب"}`).join("\n") + `\n\n${WA_W}\n${secName()}`; };
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-fsfri],[data-fsmonth],[data-fsst],[data-fsprint],[data-fswa],[data-fsbak],[data-fspri]"); if (!t) return; const D = t.dataset;
   if (D.fsfri) { FS.fri = D.fsfri; FS.month = false; return render(); }
   if (D.fsmonth !== undefined) { FS.month = !FS.month; return render(); }

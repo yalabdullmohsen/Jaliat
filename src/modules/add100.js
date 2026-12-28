@@ -28,7 +28,7 @@ function khLetter(id, fri){ const k = S.khatibs.get(id); if (!k) return; const n
     <h1>تكليف خطيب جمعة</h1><p class="s">قسم الجاليات ورعاية المهتدين وطلبة البعوث</p>
     <p>الأخ الفاضل / <b>${esc(name)}</b> حفظه الله</p><p>السلام عليكم ورحمة الله وبركاته، وبعد:</p>
     <p>نكلّفكم بإلقاء خطبة الجمعة بلغة الجالية في المسجد الموضّح أدناه، شاكرين تعاونكم.</p>
-    <table><tr><td>المسجد</td><td>${esc(k.mosque || "")}</td></tr><tr><td>المنطقة</td><td>${esc([k.area, k.gov].filter(Boolean).join("، "))}</td></tr><tr><td>الجالية</td><td>${esc(k.comm || "")}</td></tr><tr><td>يوم الجمعة</td><td>${fmt(fri)}</td></tr>${k.bak ? `<tr><td>الخطيب الاحتياط</td><td>${esc(k.bak)}</td></tr>` : ""}</table>
+    <table><tr><td>المسجد</td><td>${esc(k.mosque || "")}</td></tr><tr><td>المنطقة</td><td>${esc(locTx(k, "، "))}</td></tr><tr><td>الجالية</td><td>${esc(k.comm || "")}</td></tr><tr><td>يوم الجمعة</td><td>${fmt(fri)}</td></tr>${k.bak ? `<tr><td>الخطيب الاحتياط</td><td>${esc(k.bak)}</td></tr>` : ""}</table>
     <p>نرجو إبلاغ القسم مبكرًا إن تعذّر الحضور ليُكلَّف الاحتياط.</p><div class="f"><span>رئيس القسم</span><span>التاريخ: ${fmt(TODAY)}</span></div>
     <p class="n">هذه وثيقة تكليف داخلية للتنظيم، وليست تصريحًا رسميًا.</p></body></html>`;
   const w = window.open("", "_blank"); if (!w) return toast("اسمح بالنوافذ المنبثقة لطباعة التكليف"); w.document.write(html); w.document.close(); w.focus(); setTimeout(() => w.print(), 300); }

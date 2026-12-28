@@ -779,7 +779,7 @@
 "{0} تصريح ينتهي قريبًا": "{0} permit(s) expiring soon",
 "{0} رسالة جديدة": "{0} new message(s)",
 "{0} طلب فيه ردّ من القسم": "{0} request(s) with a reply from the Section",
-"{0} موافقة تحتاج ردك": "{0} approval(s) need your answer",
+"{0} موافقة تحتاج ردك": "{0} approval(s) awaiting your answer",
 "اختر نشاطًا سابقًا لتعبئة بياناته، ثم عدّل ما يلزم.": "Choose a previous activity to fill in its details, then edit as needed.",
 "اختر هل المحاضر معتمد من الوزارة": "Choose whether the lecturer is approved by the Ministry",
 "اختر يومًا واحدًا على الأقل": "Choose at least one day",

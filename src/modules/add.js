@@ -78,7 +78,7 @@ function weekDays(){ const b = dOf(TODAY); return Array.from({ length:7 }, (_, i
 function homeWeek(){ const fri = S.khatibs?.size || 0, wk = weekDays().map(d => { const L = S.E.filter(e => onDay(e, d)); return { d, n:L.length, t:TYPES.map(x => L.filter(e => e.type === x).length) }; });
   return `<div class="panel hf-week"><div class="panel-h"><h3 class="wk-h">الأيام السبعة القادمة</h3><span class="legend wk-lg">${TYPES.map(x => `<span><i class="dot ${TK[x]}"></i>${esc(x)}</span>`).join("")}</span></div>
     <div class="panel-b"><div class="week">${wk.map(w => { const s = isoOf(w.d); return `<button class="wd${s === TODAY ? " today" : ""}" data-wday="${s}">
-      <span class="h"><b>${esc(DAYS[w.d.getDay()])}</b><span class="wd-d">${w.d.getDate()} ${MONTHS[w.d.getMonth()]}</span></span><span class="c num">${w.n}</span>${w.d.getDay() === 5 && fri ? `<span class="s fs-hk" title="خطب الجمعة مستقلة عن الدروس">+ ${arCount(fri, "خطبة")}</span>` : ""}<span class="wd-u">${arNoun(w.n, "نشاط")}</span><span class="stack">${w.t.map((n, i) => n ? `<i style="width:${n / Math.max(1, w.n) * 100}%;background:var(--t${i + 1})"></i>` : "").join("")}</span></button>`; }).join("")}</div></div></div>`; }
+      <span class="h"><b>${esc(DAYS[w.d.getDay()])}</b><span class="wd-d">${w.d.getDate()} ${MONTHS[w.d.getMonth()]}</span></span><span class="c num">${w.n}</span><span class="wd-u">${arNoun(w.n, "نشاط")}</span>${w.d.getDay() === 5 && fri ? `<span class="s fs-hk" title="خطب الجمعة مستقلة عن الدروس">+ ${arCount(fri, "خطبة")}</span>` : ""}<span class="stack">${w.t.map((n, i) => n ? `<i style="width:${n / Math.max(1, w.n) * 100}%;background:var(--t${i + 1})"></i>` : "").join("")}</span></button>`; }).join("")}</div></div></div>`; }
 const homeToday = () => S.E.filter(e => onDay(e, dOf(TODAY))).sort(bySlot);
 function homeGrid(){ const E = S.E, today = homeToday(), t = TYPES.map(x => [x, E.filter(e => e.type === x).length]), ins = smartInsights();
   return `<div class="home-grid">
@@ -89,7 +89,7 @@ function homeGrid(){ const E = S.E, today = homeToday(), t = TYPES.map(x => [x, 
     </div>
     <div class="home-col">
       <div class="panel"><div class="panel-h"><h3>رؤى ذكية</h3><span class="spark">تُحدَّث تلقائيًا</span></div>
-        <div class="list ins">${ins.map(x => `<button class="li"${goAttrs(x)}><span class="ic ${x.lv}">${/^i-/.test(x.ic) ? icon(x.ic, 15) : esc(x.ic)}</span><span><span class="t">${esc(x.t)}</span>${x.s ? `<br><span class="s">${esc(x.s)}</span>` : ""}</span><span class="go">‹</span></button>`).join("")}</div></div>
+        <div class="list ins">${ins.map(x => `<button class="li"${goAttrs(x)}><span class="ic ${x.lv}">${/^i-/.test(x.ic) ? icon(x.ic, 15) : esc(x.ic)}</span><span><span class="t">${esc(x.t)}</span>${x.s ? `<br><span class="s">${esc(x.s)}</span>` : ""}</span><span class="go">›</span></button>`).join("")}</div></div>
       <div class="panel"><div class="panel-h"><h3>حسب النوع</h3></div><div class="panel-b bars">
         ${t.map(([x, n]) => `<div class="bar"><span>${typeChip(x)}</span><span class="track"><i style="width:${E.length ? n / E.length * 100 : 0}%;background:var(--${TK[x]})"></i></span><span class="v">${n}</span></div>`).join("")}
       </div></div>
@@ -121,7 +121,7 @@ function actsTableHTML(list, showComm = true){
   list = sortList(list); const ap = apprCtx();
   return `<div class="table-wrap"><table class="cardify"><thead><tr>${thS("n", "#")}${thS("type", "النوع")}${showComm ? thS("comm", "الجالية") : ""}${thS("mos", "المسجد")}${thS("day", "اليوم والوقت")}${thS("lect", "المحاضر")}${thS("start", "الفترة")}${thS("st", "الحالة / آخر تعديل")}<th>الموافقة والتصريح</th><th></th></tr></thead><tbody>
   ${list.map(e => { const mt = S.meta.get("acts:" + e.id), nc = cmCount("acts", e.id); return `<tr data-open="act:${esc(e.id)}"${["past", "off"].includes(e.grp) ? ` data-avg="${e.grp}"` : ""}><td class="n">${e.n}</td><td>${typeChip(e.type)}</td>${showComm ? `<td class="wide">${esc(e.comm || "—")}</td>` : ""}
-    <td class="wide">${esc(e.mosName || "—")}<span class="s">${esc([e.area, e.gov].filter(Boolean).join(" · "))}</span></td>
+    <td class="wide">${esc(e.mosName || "—")}<span class="s">${esc(locTx(e))}</span></td>
     <td class="wide">${esc(daysText(e))} · ${esc(e.time || "—")}</td><td class="wide">${esc(e.lect || "—")}</td>
     <td class="num hide-m" style="white-space:nowrap;font-size:13px">${fmt(e.start)}<span class="s">${fmt(e.end)}</span></td><td>${stChip(e.st)}${avExecChip(e)}${mt?.by ? `<span class="s">${esc(whoName(mt.by))}</span>` : ""}</td>
     <td class="ap-c"><div class="ap-w">${apBadge(e, ap)}</div></td><td>${hasBad(e) ? `<span class="flag" title="${esc(e.issues.filter(i => i.lv === "bad").map(i => i.t).join(" | "))}">!</span>` : ""}${nc ? `<span class="cm-n" title="تعليقات">${icon("i-chat", 13)}${nc}</span>` : ""}</td></tr>`; }).join("")}
@@ -213,7 +213,7 @@ function palBase(){
   for (const e of S.E) A.push({ g:"الأنشطة", t:`#${e.n} · ${e.mosName || "مسجد غير محدد"}`, s:[e.comm, e.lect, daysText(e) + " " + (e.time || ""), e.st].filter(Boolean).join(" · "), ic:"i-list", run:() => actForm(e.id), txt:[e.n, e.mosName, e.area, e.gov, e.comm, e.lect, e.doc, e.title, e.time, e.type, e.st].join(" "), n:e.n });
   for (const [id, k] of S.khatibs) A.push({ g:"خطباء الجمعة", t:k.mosque || "—", s:[k.pri, k.bak, k.label || k.comm, k.area].filter(Boolean).join(" · "), ic:"i-mic", run:() => khForm(id), txt:[k.mosque, k.pri, k.bak, k.pph, k.bph, k.comm, k.label, k.area, k.gov].join(" ") });
   for (const c of S.comms) A.push({ g:"الجاليات", t:c.name, s:"", ic:"i-people", run:() => { S.comm = c.name; go("comm"); }, txt:c.name });
-  for (const m of S.mosques) A.push({ g:"المساجد", t:"مسجد " + m.name, s:[m.area, m.gov].filter(Boolean).join(" · "), ic:"i-dome", run:() => listForm("mos", m.id), txt:"مسجد " + m.name + " " + m.area + " " + m.gov });
+  for (const m of S.mosques) A.push({ g:"المساجد", t:"مسجد " + m.name, s:locTx(m), ic:"i-dome", run:() => listForm("mos", m.id), txt:"مسجد " + m.name + " " + m.area + " " + m.gov });
   for (const d of S.docs) A.push({ g:"الموافقات", t:d.no, s:d.subj || "", ic:"i-doc", run:() => listForm("doc", d.no), txt:d.no + " " + d.subj + " " + (d.comm || "") });
   for (const [id, n] of S.notes) A.push({ g:"الملاحظات", t:n.title || "—", s:[n.status, n.prio, fmt(n.date)].filter(Boolean).join(" · "), ic:"i-note", run:() => noteForm(id), txt:n.title + " " + n.body + " " + (n.comm || "") });
   S.coords.forEach((c, i) => A.push({ g:"المنسقون", t:c.name, s:[c.role, c.comm, c.phone].filter(Boolean).join(" · "), ic:"i-badge", run:() => listForm("co", i), txt:[c.name, c.role, c.comm, c.lang, c.phone].join(" ") }));

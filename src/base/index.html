@@ -752,6 +752,8 @@ function effAct0(id, a){
   return { ...a, id, start, end, st, live, now: !!live && end >= TODAY && st !== "مكتمل", days, doc_: d, mos: m, mosName: m ? "مسجد " + m.name : "", area: m?.area || "", gov: a.gov || m?.gov || "",
            sl: slot(a.time), names: lectNames(a.lect), cf: [] };
 }
+/* المنطقة والمحافظة: تُذكران مرة واحدة إن تطابق الاسمان (حولي، الأحمدي، الجهراء، الفروانية) */
+const locTx = (o, sep = " · ") => [...new Set([o.area, o.gov].filter(Boolean))].join(sep);
 function sameLect(A, B){ for (const x of A) for (const y of B) { if (x === y) return true; if (x.length > 7 && y.length > 7 && (x.includes(y) || y.includes(x))) return true; } return false; }
 var clash;
 function issues(e){
