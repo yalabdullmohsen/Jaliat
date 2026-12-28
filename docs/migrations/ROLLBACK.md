@@ -77,3 +77,4 @@
 | v788a_portal_notices | ملف: 2026-12-28_v788a_down.sql |
 | v790a_permit_after_return | ملف: 2026-12-28_v790a_down.sql |
 | v791a_wq_women | ملف: 2026-12-28_v791a_down.sql |
+| v798_ipc_pull_off | ملف: 2026-12-28_v798_ipc_pull_off_down.sql |

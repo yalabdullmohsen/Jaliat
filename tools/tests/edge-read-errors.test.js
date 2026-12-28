@@ -8,8 +8,8 @@ const load = (fn, args, env) => { const src = fs.readFileSync(path.join(__dirnam
 const db = ({ rows = {}, rpc = {}, fail, noWrite, log }) => ({
   rpc:async (n, p) => { log.push(["rpc", n]); return { data:typeof rpc[n] === "function" ? rpc[n](p) : rpc[n], error:null }; },
   storage:{ from:() => ({ upload:async () => { log.push(["upload"]); return { error:null }; } }) },
-  from(t){ let L = rows[t] || [], one = false, w = null; const q = { select:() => q, order:() => q, limit:n => { L = L.slice(0, n); return q; }, update:() => { w = "update"; return q; }, delete:() => { w = "delete"; return q; },
-    upsert:r => { w = "upsert"; log.push(["upsert", t, r.id]); return q; }, eq:(k, v) => { L = L.filter(r => r[k] === v); return q; }, in:(k, v) => { L = L.filter(r => v.includes(r[k])); return q; }, maybeSingle:() => { one = true; return q; },
+  from(t){ let L = rows[t] || [], one = false, w = null; const q = { select:() => q, order:() => q, limit:n => { L = L.slice(0, n); return q; }, update:r => { w = "update"; log.push(["update", t, r, q]); return q; }, delete:() => { w = "delete"; return q; },
+    upsert:r => { w = "upsert"; log.push(["upsert", t, r.id]); return q; }, eq:(k, v) => { L = L.filter(r => r[k] === v); return q; }, in:(k, v) => { q.ids = v; L = L.filter(r => v.includes(r[k])); return q; }, maybeSingle:() => { one = true; return q; },
     then:(ok, no) => Promise.resolve(w ? { data:null, error:noWrite === t ? { code:"57014" } : null } : fail === t ? { data:null, error:{ code:"57014" } } : { data:one ? L[0] || null : L, error:null }).then(ok, no) }; return q; } });
 const post = (h, headers, body) => h(new Request("https://fixture.invalid", { method:"POST", headers, body:JSON.stringify(body || {}) }));
 
@@ -41,6 +41,16 @@ test("ipc-forward: لا يُعاد طلب سُلّم، ولا يُرسل شيء 
   assert.deepEqual((await run({}, { manual:"true", seekers:S })).sent, []); assert.deepEqual((await run({}, { manual:true, seekers:[S[1], S[1]] })).sent, ["2"], "المكرر في الدفعة مرة واحدة");
   const f = await run({ fail:"ipc_deliveries" }); assert.equal(f.r.status, 500); assert.deepEqual(f.sent, []);
   const w = await run({ noWrite:"ipc_deliveries" }); assert.deepEqual(w.sent, ["2"], "تسليم لم يُسجَّل يوقف ما بعده"); assert.equal((await w.r.json()).results.find(x => x.id === 2).error, "log");
+});
+test("ipc-forward: كتابة واحدة لكل حالة لا لكل طلب، وكل طلب يأخذ حالته، وتعذّر الكتابة يُقال", async () => {
+  const ids = Array.from({ length:41 }, (_, i) => i + 1), st = i => i % 3 ? "new" : "closed", run = async (noWrite, body = { refresh:true }) => { const log = []; let out = 0;
+    const h = load("ipc-forward", { createClient:() => db({ log, noWrite, rows:{ ipc_deliveries:ids.map(id => ({ slug:"s", id, http:202 })) }, rpc:{ edge_token_check:true, ipc_conf:{ slug:"s", secret:"x", from_id:0 } } }) },
+      { fetch:async (u, i) => { out++; assert.notEqual(i.method, "POST", "السحب لا يرسل شيئًا"); return new Response(JSON.stringify({ results:[...ids.map(i => ({ event_id:String(i), status:st(i), assigned:i % 3 === 0 })), { event_id:"x1", status:"new" }] })); } });
+    const r = await (await post(h, { "x-token":"t" }, body)).json(); return { log:log.filter(x => x[0] === "update"), r, out }; };
+  const g = await run(); assert.equal(g.log.length, 2); assert.deepEqual([g.r.synced, g.r.sync], [41, "ok"]);
+  for (const [, , set, q] of g.log) for (const i of q.ids) assert.deepEqual([set.ipc_status, set.assigned], [st(i), i % 3 === 0]); assert.equal(g.log.flatMap(x => x[3].ids).length, 41);
+  const w = await run("ipc_deliveries"); assert.deepEqual([w.r.synced, w.r.sync], [0, "log"]);
+  const q = await run(null, {}); assert.deepEqual([q.out, q.log.length, q.r.ok, q.r.deliveries.length], [0, 0, true, 41], "بلا زر التحديث: المحفوظ وحده، لا اتصال ولا كتابة");
 });
 test("سكربت سهل: تعثّر القاعدة 503 بعد إعادة المحاولة، و401 للمفتاح غير المعتمد وحده (واقعة 28/12)", async () => {
   for (const fn of ["ipc-forward", "counter-ingest"]) { let n = 0; const run = (seq, H = { "x-token":"t" }) => { n = 0; const D = db({ log:[], rows:{ ipc_deliveries:[] }, rpc:{ ipc_conf:{ slug:"s", secret:"x", from_id:0 } } }), rpc0 = D.rpc;
