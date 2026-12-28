@@ -1,0 +1,37 @@
+// v788 (طلب يوسف 28/12/2026): قائمة الإشعارات في البوابة، وفتح الإشعار نفسه من إشعار الجوال (ولو قبل الدخول)، والخروج بتأكيد. أسماء وهمية
+const path = require("node:path"), http = require("node:http"), fs = require("node:fs"), assert = require("node:assert/strict");
+const { chromium } = require(process.env.PW || "/opt/npm-tools/node_modules/playwright");
+const ROOT = path.join(__dirname, "..", ".."), SHOTS = process.env.SHOTS || "/tmp/nt-shots"; fs.mkdirSync(SHOTS, { recursive:true });
+const TYPES = { ".html":"text/html", ".js":"text/javascript", ".css":"text/css", ".json":"application/json" }, ID = n => `20000000-0000-4000-8000-00000000000${n}`, ago = h => new Date(Date.now() - h * 36e5).toISOString();
+(async () => {
+  const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]).replace(/^\/+/, "") || "portal.html"); fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type":TYPES[path.extname(f)] || "application/octet-stream" }); r.end(b); }); }).listen(0);
+  await new Promise(r => srv.on("listening", r)); const base = `http://127.0.0.1:${srv.address().port}`, b = await chromium.launch(), errs = [];
+  const open = async (o) => { const ctx = await b.newContext({ viewport:{ width:o.w || 390, height:844 }, deviceScaleFactor:o.w ? 1 : 2, serviceWorkers:"block" });
+    await ctx.addInitScript(o => { localStorage.setItem("pc-tg1", "1"); localStorage.setItem("pc-tg2", "1"); if (o.lang) localStorage.setItem("pc-lang", o.lang); if (o.s) localStorage.setItem("pc-s", o.s); }, { lang:o.lang || "", s:o.link ? "11111111-1111-1111-1111-111111111111" : "" });
+    await ctx.route(/supabase\.co|jsdelivr|cdnjs|googleapis|gstatic/, async rt => { const fn = (/\/rpc\/([\w]+)/.exec(rt.request().url()) || [])[1]; let body = {};
+      if (fn === "portal_me") body = { ok:true, comm:"جالية تجريبية", dept:"com_m", me:{ name:"حساب تجريبي", role:o.role || "منسق" }, mosques:[], acts:[], approvals:[], permits:[], requests:[], team:[], news:[], circulars:[], accounts:[] };
+      else if (fn === "portal_me_notices") { const a = rt.request().postDataJSON(); (o.calls ||= []).push(a); for (const n of o.L) if (a.p_all || (a.p_read || []).includes(n.id)) n.read = true; body = { ok:true, unread:o.L.filter(n => !n.read).length, list:o.L }; }
+      else if (fn === "portal_logout") { o.out = true; body = { ok:true }; }
+      else if (fn === "portal_me_permit_seen") body = { ok:true, seen:[] };
+      else if (fn && /comms|sermons|reclinks|awards|recreqs|_inbox|calendar|alerts/.test(fn)) body = []; else if (fn) body = { ok:true };
+      await rt.fulfill({ status:200, contentType:"application/json", body:JSON.stringify(body) }); });
+    const p = await ctx.newPage(); p.on("pageerror", x => errs.push(x.message)); await p.goto(`${base}/portal.html${o.link || "#s=11111111-1111-1111-1111-111111111111"}`); await p.waitForSelector(".ph-todo, .card, .hello", { timeout:15000 }).catch(async e => { await p.screenshot({ path:SHOTS + "/fail.png" }); throw new Error((o.link || "") + (o.role || "") + errs.join("; ") + e.message); }); await p.waitForSelector("#nt-b:not([hidden])"); return { p, ctx }; };
+  const list = () => [{ id:ID(1), title:"تمت الموافقة على طلبكم", body:"طلب رقم ط-66: تمت الموافقة، ويصلكم التصريح فور إصداره.", link:"request/66", at:ago(1), read:false }, { id:ID(2), title:"تمت الموافقة وصدر تصريح نشاطكم", body:"مسجد تجريبي، المحاضر: محاضر <b>تجريبي</b>، ساري حتى 01/06/2027.\nاضغط هنا للعرض والتنزيل، وللمتابعة لاحقًا: بوابة إنجاز ثم «التصاريح».", link:"permits", at:ago(30), read:false }, { id:ID(3), title:"تعميم جديد من القسم", body:"تعميم تجريبي", link:"msg/circ", at:ago(80), read:true }];
+  let o = { L:list() }, s = await open(o); await s.p.waitForFunction(() => document.querySelector("#nt-b .nt-n")?.textContent === "2");
+  await s.p.click("#nt-b"); await s.p.waitForSelector(".nt-r"); assert.equal(await s.p.locator(".nt-r").count(), 3); assert.equal(await s.p.locator(".nt-r.un").count(), 2); assert.equal(new URL(s.p.url()).hash, "#notices"); assert.ok(await s.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "تجاوز عرضي"); await s.p.screenshot({ path:SHOTS + "/list-390.png" });
+  await s.p.locator(".nt-r").first().click(); await s.p.waitForSelector("#sh [data-ntgo]"); assert.match(await s.p.locator("#sh").innerText(), /ط-66[\s\S]*عرض الطلب/); await s.p.waitForFunction(() => document.querySelector("#nt-b .nt-n")?.textContent === "1"); assert.ok(o.calls.some(c => c.p_read.includes(ID(1)))); await s.p.screenshot({ path:SHOTS + "/one-390.png" });
+  await s.p.click("#sh .sh-x"); await s.p.waitForTimeout(250); assert.equal(await s.p.locator("#sh").count(), 0); await s.p.locator(".nt-r").nth(1).click(); assert.match(await s.p.locator("#sh").innerText(), /<b>تجريبي<\/b>/); await s.p.click("#sh [data-ntgo]"); await s.p.waitForFunction(() => tab === "permits"); await s.p.goBack(); await s.ctx.close();
+  o = { L:list() }; s = await open(o); await s.p.click("#nt-b"); await s.p.click("[data-ntall]"); await s.p.waitForFunction(() => !document.querySelector("#nt-b .nt-n") && !document.querySelector(".nt-r.un")); 
+  /* الخروج: لا يخرج إلا بعد التأكيد */
+  await s.p.evaluate(() => { tab = "me"; draw(); }); await s.p.locator("[data-out]").first().click(); await s.p.waitForSelector("[data-outok]"); assert.ok(!o.out); await s.p.waitForTimeout(300); await s.p.screenshot({ path:SHOTS + "/out-390.png" }); await s.p.click("[data-outno]"); await s.p.waitForTimeout(150); assert.ok(!o.out && await s.p.evaluate(() => !!S_));
+  await s.p.locator("[data-out]").first().click(); await s.p.click("[data-outok]"); await s.p.waitForFunction(() => !S_); assert.ok(o.out); assert.ok(await s.p.locator("#nt-b").evaluate(e => e.hidden), "الجرس بقي بعد الخروج"); await s.ctx.close();
+  /* إشعار الجوال: رابطه يفتح الإشعار نفسه */
+  o = { L:list(), link:"#n/" + ID(2) }; s = await open(o); await s.p.waitForSelector("#sh .nt-f", { timeout:8000 }); assert.match(await s.p.locator("#sh").innerText(), /مسجد تجريبي/); assert.equal(await s.p.evaluate(() => tab), "notices");
+  /* والبوابة مفتوحة: برسالة من sw.js */
+  await s.p.evaluate(id => navigator.serviceWorker.dispatchEvent(new MessageEvent("message", { data:{ type:"open", link:"portal.html#n/" + id } })), ID(1)); await s.p.waitForFunction(() => /ط-66/.test(document.querySelector("#sh")?.innerText || "")); await s.ctx.close();
+  o = { L:list(), link:"#n/" + ID(9) }; s = await open(o); await s.p.waitForSelector("#sh"); await s.p.waitForTimeout(400); await s.p.screenshot({ path:SHOTS + "/gone.png" }); assert.match(await s.p.locator("#sh").innerText(), /لم يعد متاحًا/); await s.ctx.close();
+  /* الخطيب: القائمة بلا أزرار لا تخصه */
+  o = { L:[{ id:ID(4), title:"موضوع خطبة الجمعة", body:"موضوع تجريبي", link:"", at:ago(2), read:false }], role:"شيخ" }; s = await open(o); await s.p.click("#nt-b"); await s.p.locator(".nt-r").click(); assert.match(await s.p.locator("#sh").innerText(), /موضوع تجريبي/); assert.equal(await s.p.locator("[data-ntgo]").count(), 0); await s.ctx.close();
+  o = { L:[], lang:"en", w:1280 }; s = await open(o); await s.p.click("#nt-b"); await s.p.waitForFunction(() => /No notifications yet/.test(document.querySelector("#app").innerText)); await s.p.screenshot({ path:SHOTS + "/empty-1280.png" }); await s.ctx.close();
+  assert.deepEqual(errs, []); await b.close(); srv.close(); console.log("PASS portal-notices");
+})().catch(e => { console.error("FAIL", (e.stack || e).slice(0, 700)); process.exit(1); });

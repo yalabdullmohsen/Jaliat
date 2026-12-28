@@ -25,6 +25,9 @@ const PH_ = {
     out.sort((x, y) => R[x.k] - R[y.k] || (x.d ?? 0) - (y.d ?? 0));
     return { items: out, wait: out.filter(x => !["ans", "pnew"].includes(x.k)).length };
   },
+  /* ما صدر خلال 30 يومًا ولم يره هذا الحساب بعد (portal_me_permit_seen)، الأحدث أولًا */
+  news(pm, today, seen) { const S = new Set(seen || []);
+    return (pm || []).filter(p => { const d = p.issued ? PH_.days(p.issued, today) : -99; return d <= 0 && d >= -30 && !S.has(p.id); }).sort((x, y) => String(y.issued).localeCompare(String(x.issued))); },
   /* نشاطات سابقة للجالية تصلح قالبًا: فريدة بالنوع والمسجد والوقت والمحاضر */
   recent(I, types, times) {
     const m = new Map();
@@ -65,6 +68,26 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
   const seen = () => { try { return JSON.parse(LS.g("seen") || "[]"); } catch (_) { return []; } };
   document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-jr],[data-pseen]"); if (!b) return;
     const L = seen(), K = b.dataset.jr ? [b.dataset.jr] : b.dataset.pseen.split(",").map(x => "p:" + x); LS.s("seen", JSON.stringify([...new Set([...L, ...K])].slice(-300))); }, true);
+
+  /* ===== عند الدخول: «تمت الموافقة وصدر التصريح» (طلب يوسف 27/12/2026) =====
+     لمن لم يفعّل الإشعارات: نافذة بما صدر له ولم يره. تُسجَّل الرؤية لحسابه عند إغلاقها أو فتح «التصاريح»، فلا تعود ولو دخل من جهاز آخر. */
+  let NW = { s: "", seen: null };
+  const nwList = () => NW.seen && NW.s === S_ && typeof pmIssued === "function" ? PH_.news(pmIssued(), today(), NW.seen) : [];
+  function nwMark(L) { if (!L.length) return; NW.seen = NW.seen.concat(L); rpc("portal_me_permit_seen", { p_s: S_, p_ids: L }).catch(() => { /* تعود في الدخول القادم */ }); }
+  function nwShow() {
+    if (!S_ || !I || SH()) return;
+    if (NW.s !== S_) { const s = S_; NW = { s, seen: null }; rpc("portal_me_permit_seen", { p_s: s, p_ids: [] }).then(j => { if (j && j.ok && NW.s === s) { NW.seen = j.seen || []; nwShow(); } }).catch(() => { /* تبقى بطاقة الرئيسية */ }); return; }
+    if (tab === "permits") return nwMark(nwList().map(p => p.id));
+    if (tab !== "home" || TGON || !LS.g("tg1") || $("sh") || $("pv") || $("lg-sh")) return;
+    const N = nwList(), off = N.length && pushCard(); if (!N.length) return;
+    NW.at = N.map(p => p.id); sheet(_t("✓ تمت الموافقة وصدر التصريح"), '<div id="ph-nw" class="ph-nw"><p>' + _t("صدرت تصاريح أنشطتكم التالية، وتجدونها مع ملفاتها في «التصاريح».") + '</p>' + N.slice(0, 3).map(p => '<div class="sh-a"><b><bdi>' + e(p.place || p.topic || "") + '</bdi></b><span><bdi>' + e(p.sheikh || "") + '</bdi></span><span><bdi dir="ltr">' + e(p.no) + '</bdi> · ' + _t("حتى {0}", fd(p.until)) + '</span></div>').join("") +
+      (N.length > 3 ? '<p class="sub">' + _t("وتصاريح أخرى: {0}", N.length - 3) + '</p>' : "") + '<button type="button" class="btn p" data-shx data-rt="permits">' + _t("عرض التصاريح") + '</button>' +
+      '<div class="ph-how"><b>' + _t("كيف تتابع تصاريحك؟") + '</b><ol><li>' + _t("افتح «التصاريح» من قائمة البوابة.") + '</li><li>' + _t("اضغط التصريح لعرضه أو تنزيل ملفه.") + '</li><li>' + _t("كل تصريح جديد يظهر لك هنا عند دخولك.") + '</li></ol></div>' +
+      (/data-pushon/.test(off) ? '<button type="button" class="btn ghost" data-nwpush>' + _t("فعّل التنبيهات ليصلك التصريح فور صدوره") + '</button>' : off) + '</div>'); }
+  { const d0 = draw; draw = function (x) { const out = d0.apply(this, arguments); if (!x) nwShow(); return out; };
+    const c0 = closeSheet; closeSheet = function () { if ($("ph-nw")) nwMark(NW.at || []);   /* ما عُرض فيها وحده: ما وصل وهي مفتوحة يظهر بعدها */
+      return c0.apply(this, arguments); }; }
+  document.addEventListener("click", async ev => { const b = ev.target.closest && ev.target.closest("[data-nwpush]"); if (!b) { if (nwList().length) setTimeout(nwShow, 400); return; }   /* بعد الجولة التعريفية أو إغلاق نافذة أخرى */ await pushOn(b); if (LS.g("push") === "1") b.remove(); });
 
   /* ===== 1) ما ينتظرك ===== */
   const DOT = { pnew: "i", renew: "w", reply: "w", msg: "i", permit: "w", ans: "" };

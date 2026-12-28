@@ -23,7 +23,7 @@ test("PERF31: loadWq بلا actions (تُجلب عند فتح الكتاب)، و
   assert.doesNotMatch(a17, /from\("watheqa_docs"\)\.select\("\*"\)/);
   assert.match(a79, /function wqFormBase\(id\)\{ const w = wqById\(id\); wqForm0\(id\); if \(w && w\.actions === undefined\) wqLoadActions\(w\)/);
   const users = fs.readdirSync(require.resolve("../../src/modules/add17.js").replace(/add17\.js$/, "")).filter(f => f.endsWith(".js") && /\bw\.actions\b|wqActSnip\(/.test(src(f)));
-  assert.deepEqual(users.sort(), ["add17.js", "add62.js", "add79.js"], "add17: الجلب نفسه، add62/add79: نافذة الكتاب");
+  assert.deepEqual(users.sort(), ["add17.js", "add465.js", "add62.js", "add79.js"], "add17: الجلب نفسه، add465: دفعة واحدة لما ينتظر الرد وحده، add62/add79: نافذة الكتاب");
 });
 
 const NPM = process.env.NPM_TOOLS || "/tmp/eb"; process.env.ESBUILD_PATH ||= require("node:path").join(fs.existsSync(NPM + "/node_modules/acorn") ? NPM : "/opt/npm-tools", "node_modules/esbuild");

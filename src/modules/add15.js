@@ -13,7 +13,7 @@ function cfWhy(e, c){
   const from = e.start > o.start ? e.start : o.start, to = e.end < o.end ? e.end : o.end;
   const why = c.k === "lect"
     ? `المحاضر «${(e.lect || "").split(" / ").find(l => (o.lect || "").includes(l.trim())) || e.lect}» مسجّل في نشاطين بنفس الوقت: #${e.n} في ${e.mosName || "—"} و#${o.n} في ${o.mosName || "—"}، يوم ${days} (${e.time || "—"} / ${o.time || "—"}). لا يمكنه حضور الاثنين.`
-    : `${e.mosName} يستضيف نشاطين بنفس الوقت: #${e.n} للجالية ${e.comm || "—"} و#${o.n} للجالية ${o.comm || "—"}، يوم ${days} (${e.time || "—"} / ${o.time || "—"}).`;
+    : (o.mosque !== e.mosque ? `«${e.mosName}» و«${o.mosName}» قد يكونان مسجدًا واحدًا مسجلًا باسمين. ` : "") + `${e.mosName} يستضيف نشاطين بنفس الوقت: #${e.n} للجالية ${e.comm || "—"} و#${o.n} للجالية ${o.comm || "—"}، يوم ${days} (${e.time || "—"} / ${o.time || "—"}).`;
   const root = [];
   if (e.doc && e.doc === o.doc) root.push("النشاطان على نفس الموافقة، غالبًا أُدخل الوقت نفسه لهما عند التسجيل");
   else if (e.doc && o.doc) root.push(`الموافقتان مختلفتان (${e.doc} و${o.doc}) وصدرتا دون فحص تعارض بينهما`);
@@ -43,7 +43,7 @@ function prioBase(){
   if (newReq.length) P.push({ w:85, k:"gold", t:`${arCount(newReq.length, "طلب", { tail:"منسق" })} بلا تأكيد استلام للمنسق`, s:"أكّد الاستلام برقم الطلب عبر واتساب", act:{ go:"inbox", l:"الطلبات" } });
   const tent = (S.bks || []).filter(b => b.status === "مبدئي" && b.day >= TODAY && b.day <= addDays(TODAY, 3));
   if (tent.length) P.push({ w:70, k:"warn", t:`${arCount(tent.length, "حجز", { tail:"قاعة", adj:"مبدئي" })} خلال 3 أيام يحتاج تأكيد`, s:"", act:{ go:"halls", l:"الحجوزات" } });
-  if (TODAY > SERM_SINCE && (td === 6 || td === 0) && typeof SR !== "undefined") { const d = dOf(TODAY); d.setDate(d.getDate() - ((d.getDay() + 2) % 7)); const fri = isoOf(d); const miss = [...S.khatibs.keys()].filter(k => !SR.rows.has(fri + "|" + k)).length; if (miss && S.khatibs.size) P.push({ w:65, k:"t1", t:`سجّل خطب جمعة ${fmt(fri)} (${miss} غير مسجلة)`, s:"زر «تعبئة تلقائية» يسجّل الخطيب الأساسي لكل مسجد", act:{ go:"rewards", l:"المكافآت" } }); }
+  if (TODAY > SERM_SINCE && (td === 6 || td === 0) && SR.loaded && SR.ok) { const d = dOf(TODAY); d.setDate(d.getDate() - ((d.getDay() + 2) % 7)); const fri = isoOf(d); const miss = [...S.khatibs.keys()].filter(k => { const r = SR.rows.get(fri + "|" + k); return !r || (srPendingReward(r) && r.src !== "held"); }).length; if (miss && S.khatibs.size) P.push({ w:65, k:"t1", t:`سجّل خطب جمعة ${fmt(fri)} (${miss} غير مسجلة)`, s:"من «مراجعة الشهر» حدّد الخطب ثم اضغط «تأكيد المحدَّد»", act:{ go:"rewards", l:"المكافآت" } }); }
   const miss = fixRows().length;
   if (miss) P.push({ w:50, k:"", t:`${arCount(miss, "سجل")} بياناته ناقصة`, s:"البيانات الناقصة تُخفي التعارضات وتضعف الإحصاءات", act:{ go:"fix", l:"إكمالها" } });
   const run = S.E.filter(RUN); const lc = {}; run.forEach(e => (e.lect || "").split(" / ").filter(Boolean).forEach(l => { (lc[l] = lc[l] || new Set()).add(e.days.join()); }));
@@ -84,7 +84,7 @@ async function loadQs(){ const now = latest("qs"), { data, error } = await sbAll
 let qCh = null;
 function liveQs(){ if (qCh) sb.removeChannel(qCh); qCh = sb.channel("qs").on("postgres_changes", { event:"*", schema:"public", table:"questions" }, p => { S.qs = p.eventType === "DELETE" ? S.qs.filter(x => x.id !== p.old?.id) : [p.new, ...S.qs.filter(x => x.id !== p.new.id)]; qBadge(); if (S.view === "questions" && $("#drawer").hidden) render(); }).subscribe(); }
 const qOpen = () => S.qs.filter(q => q.to_id === S.me?.id && !q.answer);
-function qBadge(){ const b = document.querySelector('#nav [data-nav="questions"]'); if (!b) return; let s = b.querySelector(".nb"); if (!s) { s = document.createElement("span"); s.className = "nb"; b.appendChild(s); } const n = qOpen().length; s.textContent = n || ""; s.hidden = !n; }
+function qBadge(){ navCount("questions", qOpen().length); }
 function qCard(q){
   const mine = q.from_id === S.me?.id, toMe = q.to_id === S.me?.id;
   return `<button type="button" class="tk ${q.answer ? "done" : toMe ? "late" : ""}" data-q="${q.id}"><div class="rq-h"><b class="num rq-no">س-${q.no}</b>${q.answer ? `<span class="chip ok">أُجيب</span>` : q.seen_at ? `<span class="chip t1">قُرئ</span>` : `<span class="chip gold">لم يُقرأ</span>`}<span class="s">${ago(q.created_at)}</span></div>

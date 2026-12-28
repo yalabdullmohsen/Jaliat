@@ -19,7 +19,7 @@ const WQNOW = {
     if (sync && sync.state === "login") return { phase:"failed", text:`✗ ${WQNOW.LOGIN}` };
     if (req.status === "pending")
       return (now - at) / 1e3 > WQNOW.CLAIM_S
-        ? { phase:"failed", text:`✗ لم يلتقط الطلب أي جهاز متصل بوثيقة خلال دقيقتين. ثبّت جسر إنجاز ${WQNOW.BRIDGE_V} على هذا الجهاز وافتح وثيقة فيه، ثم أعد المحاولة` }
+        ? { phase:"failed", text:`✗ لم تبدأ المزامنة: لا كمبيوتر متصل بوثيقة الآن. افتح «إنجاز» ووثيقة على كمبيوتر عليه الجسر، واضغط «مزامنة الآن» منه` }
         : { phase:"pending", text:"جارٍ… بانتظار جهاز متصل بوثيقة" };
     // B15-bridge: عقد إيجار على الخادم؛ انتهاؤه = الجهاز الذي التقط الطلب توقف (إغلاق المتصفح مثلًا)، فيُستأنف بضغطة جديدة من أي جهاز
     if (req.status === "running" && req.lease_until && t(req.lease_until) < now)
@@ -33,8 +33,17 @@ const WQNOW = {
   /* يزامن هذا الجهاز بنفسه إن كان عليه جسر 2.6 فأعلى */
   bridgeOk(ds){ return !!ds && ds.copilotBridge === "ready" && parseFloat(ds.copilotBridgeV || "0") >= WQNOW.BRIDGE_V; },
   /* بداية نافذة القراءة: يومان قبل آخر مزامنة (بتوقيت الكويت كما يعرضه وارد وثيقة)، وبلا مزامنة سابقة يقرأ الكل */
-  since(sync){ const l = sync && sync.last ? new Date(sync.last).getTime() : NaN; if (!(l > 0)) return "";
-    return new Date(l - 2 * 864e5 + 3 * 36e5).toISOString().slice(0, 16); }
+  /* الجسر يفتح ما تغيّر «آخر إجراء» فيه بعد هذا الموعد فقط، وكتابنا يبقى تاريخه يوم إرساله ولو وصل رده. فتبدأ النافذة من أقدم كتاب
+     ينتظر ردًا خلال 25 يومًا (حد الجسر 150 كتابًا في المزامنة)، فيُفتح كل كتاب بلا رد في كل مزامنة */
+  OPEN_DAYS: 25,
+  since(sync, docs, now){ const l = sync && sync.last ? new Date(sync.last).getTime() : NaN; if (!(l > 0)) return "";
+    const wqT = t => new Date(t + 3 * 36e5).toISOString().slice(0, 16), base = wqT(l - 2 * 864e5), min = wqT((now || Date.now()) - WQNOW.OPEN_DAYS * 864e5);
+    const L = Array.isArray(docs) ? docs : [], wnD = s => String(s || "").replace(/^(\d{2})\/(\d{2})\/(\d{4}).*/, "$3-$2-$1"), rep = new Map(L.filter(w => w.dir === "in" && w.parent).map(w => [String(w.parent), wnD(w.doc_date)]));
+    /* وصل رده وحركة كتابه عندنا أقدم من الرد: كُتب ولم نرَ رجوعه، فيبقى في النافذة حتى تُقرأ عودته (وعليها ينتظر تصريحه) */
+    const wnD0 = min.slice(0, 10), done = { has:id => rep.has(id) && !(rep.get(id) >= wnD0 && rep.get(id) >= wnA(L.find(w => String(w.id) === id)?.last_action)) }, wnA = s => String(s || "").slice(0, 10).replace(/\//g, "-");
+    return L.filter(w => w.dir === "out" && /^\d{4}-\d{4}$/.test(w.no || "") && !done.has(String(w.id)))
+      .map(w => (/^(\d{4})\/(\d{2})\/(\d{2}) (\d{2}:\d{2})/.exec(w.last_action || "") || []).slice(1)).filter(m => m.length).map(m => `${m[0]}-${m[1]}-${m[2]}T${m[3]}`)
+      .filter(t => t >= min).reduce((a, t) => t < a ? t : a, base); }
 };
 if (typeof module !== "undefined") module.exports = WQNOW;
 
@@ -42,12 +51,9 @@ let wqNowBtn, wqNowLine, wqNowGo;   /* زر «مزامنة الآن» وسطر �
 if (typeof window !== "undefined") {
   S.wqReq = null; S.wqStep = "";
   const busy = () => ["pending", "running"].includes(WQNOW.state(S.wqReq, S.wqSync, Date.now()).phase);
-  wqNowBtn = () => `<button type="button" class="btn" data-wqnow ${busy() ? "disabled" : ""}>${busy() ? "جارٍ…" : "مزامنة الآن"}</button>`;
-  wqNowLine = () => { const st = WQNOW.state(S.wqReq, S.wqSync, Date.now(), S.wqStep);
+  wqNowBtn = () => !S.canWrite || S.me?.dept === "com_w" ? "" : `<button type="button" class="btn" data-wqnow ${busy() ? "disabled" : ""}>${busy() ? "جارٍ…" : "مزامنة الآن"}</button>`;
+  wqNowLine = () => { if (!S.canWrite) return ""; const st = WQNOW.state(S.wqReq, S.wqSync, Date.now(), S.wqStep);
     return st.text ? `<span class="s wqnow ${st.phase === "failed" ? "bad-t" : ""}" role="status">${esc(st.text)}</span>` : ""; };
-
-
-  hookOn("vWatheqa", h => !S.canWrite ? h : `<div class="panel wqsy-card"><div class="panel-b"><div><b>مزامنة وثيقة</b> ${wqNowLine()}</div><div class="br-acts">${wqNowBtn()}</div></div></div>` + h, "add161:vWatheqa");
 
   let timer = null;
   async function wqNowTick(){
@@ -65,7 +71,7 @@ if (typeof window !== "undefined") {
     if (e.data.state === "working") { S.wqStep = String(e.data.step || ""); wqRenew(); render(); return; }
     if (e.data.state === "failed") await sb.rpc("wq_sync_fail_me", S.wqLease ? { p_id: S.wqReq.id, p_error: String(e.data.error || ""), p_token: S.wqLease } : { p_id: S.wqReq.id, p_error: String(e.data.error || "") });
     S.wqLease = null;
-    if (e.data.state === "done") toast(`✓ تمت المزامنة: قُرئ ${arCount(e.data.read || 0, "كتاب")} وحُفظ ${e.data.n || 0} في إنجاز`);
+    if (e.data.state === "done") toast(e.data.miss?.length ? `تمت المزامنة، ولم يُفتح ${arCount(e.data.miss.length, "رد")}: ${e.data.miss.join("، ")}` : `✓ تمت المزامنة: قُرئ ${arCount(e.data.read || 0, "كتاب")}${e.data.subs ? `، والردود كلها (${e.data.subs} من ${e.data.subs})` : ""}`);
     wqNowTick();
   });
   // تجديد عقد الإيجار ما دام الجسر يبلّغ بخطوات (كل دقيقة على الأكثر)
@@ -82,7 +88,7 @@ if (typeof window !== "undefined") {
     const { data: { session } } = await sb.auth.getSession();
     if (!session?.access_token) return;
     S.wqStep = "فتح وثيقة على هذا الجهاز"; render();
-    window.postMessage({ type: "jaliyat-wq-sync", job: { id: req.id, url: `${SB_URL}/functions/v1/watheqa-ingest`, token: session.access_token, anon: SB_KEY, since: WQNOW.since(S.wqSync), max: 300, att_ids: wqAttPendingIds() } }, location.origin);
+    window.postMessage({ type: "jaliyat-wq-sync", job: { id: req.id, url: `${SB_URL}/functions/v1/watheqa-ingest`, token: session.access_token, anon: SB_KEY, since: WQNOW.since(S.wqSync, S.wq), max: 300, ids: await wqHeldIds() } }, location.origin);
   }
   /* يطلب المزامنة (زر وثيقة وزر التصاريح)؛ يعيد false إن لم يُسجَّل الطلب */
   wqNowGo = async () => { if (busy()) return true;

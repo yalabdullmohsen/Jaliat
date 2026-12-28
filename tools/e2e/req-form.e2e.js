@@ -32,7 +32,7 @@ const setup = LAG => { S.me = S.me || { id:"u1", role:"admin", name:"موظف ا
     let x = await p.evaluate(() => { window.__p = reqForm("f1"); return new Promise(r => setTimeout(() => r({ body:!!document.querySelector(".rd5-h"), ap:document.querySelector("[data-rqapprove]")?.disabled }), 100)); });
     ok(x.body, `${w}: محتوى الطلب انتظر الخادم بلا حاجة`); ok(x.ap === true, `${w}: زر الاعتماد مفتوح قبل رد الخادم`);
     await p.evaluate(() => window.__p); ok(await p.evaluate(() => document.querySelector("[data-rqapprove]").disabled === false), `${w}: زر الاعتماد لم يُفتح للمخوّل`);
-    await p.waitForFunction(() => document.querySelector('#drawer [data-rd5="log"] .flow'), null, { timeout:5000 }).catch(() => errs.push(`${w}: مسار المعاملة ليس في سجل المعاملة`));
+    await p.waitForFunction(() => document.querySelector('#drawer .rd5-h + .flow'), null, { timeout:5000 }).catch(() => errs.push(`${w}: مسار المعاملة ليس بعد ملخص الطلب`));
     ok(!await has(".rd5-e .flow") && await has('[data-rd5="log"] .jr2') && await has('[data-rd5="log"] .rd5-l li'), `${w}: السجل ناقص`); ok(!await has("[data-aitr]"), `${w}: زر الترجمة على طلب عربي`); await shot("new");
     /* 2) تجديد موافقة غير مسجلة: التنبيه ظاهر لا داخل قسم مطوي */
     await p.evaluate(() => reqForm("f2")); ok(/غير مسجلة في «الموافقات»/.test(await tx(".rd5-go")), `${w}: تنبيه الموافقة غير المسجلة مخفي`); await shot("renew");

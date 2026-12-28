@@ -46,7 +46,7 @@ function rd2Card(r){
     S.canWrite && grp && r.skey ? `<button type="button" class="btn btn-ghost" data-rd2reopen="${esc(r.skey)}">${r.st === "snoozed" ? "إلغاء التأجيل" : "إعادة فتح"}</button>` : ""].join("");
   const form = fk ? `<div class="rd2-form" data-k="${esc(r.skey)}">
       ${fk === "snz" ? `<label>المدة<select class="f" id="rd2-days">${[[1, "يوم"], [3, "3 أيام"], [7, "أسبوع"], [14, "أسبوعان"], [30, "شهر"]].map(([v, l]) => `<option value="${v}"${v === 3 ? " selected" : ""}>${l}</option>`).join("")}</select></label>` : ""}
-      <label class="rd2-grow">${fk === "snz" ? "سبب التأجيل" : "سبب الإغلاق"} (إلزامي)<input class="f" id="rd2-why" maxlength="300" placeholder="${fk === "snz" ? "مثال: بانتظار رد الجهة المختصة" : "مثال: عولجت خارج النظام بكتاب رسمي"}"></label>
+      ${whyChips("radar", "rd2-why")}<label class="rd2-grow">${fk === "snz" ? "سبب التأجيل" : "سبب الإغلاق"} (إلزامي)<input class="f" id="rd2-why" maxlength="300"></label>
       <button type="button" class="btn btn-primary" data-rd2ok="${fk}" data-k="${esc(r.skey)}">${fk === "snz" ? "تأجيل" : "إغلاق"}</button><button type="button" class="btn btn-ghost" data-rd2x>إلغاء</button></div>` : "";
   return `<article class="rd-card ${(RD_P[r.prio] || [0, ""])[1]}${grp ? " rd2-off" : ""}${isBk && RD2.bkOpen ? " rd2-wide" : ""}"${ak ? ` data-ak="${esc(ak)}"` : ""}>
     <div class="rd-top">${rdChip(r)}<span class="rd-kind">${esc(RD_K[r.kind] || r.kind)}</span>${ak ? akTags(ak, "radar") : ""}${r.due ? `<span class="rd-due num">${esc(rdDue(r.due))}</span>` : ""}</div>
@@ -66,7 +66,7 @@ function rd2BkPanel(){
       ${b.cls === "stale" && S.canWrite && !on ? `<button type="button" class="btn btn-ghost" data-rd2f="bk" data-k="${esc(b.id)}">إغلاق بقرار مراجعة</button>` : ""}
       ${b.cls === "reviewed" && S.admin ? `<button type="button" class="btn btn-ghost" data-rd2bkro="${esc(b.id)}">إعادة فتح</button>` : ""}
       <button type="button" class="btn btn-ghost rd2-open" data-rd2bkgo="${esc(b.id)}" aria-label="فتح الحجز">فتح</button>
-      ${on ? `<div class="rd2-form"><label class="rd2-grow">سبب الإغلاق (إلزامي)<input class="f" id="rd2-why" maxlength="300" placeholder="مثال: لم يُعقد النشاط، أو عُقد بموافقة شفهية"></label>
+      ${on ? `<div class="rd2-form">${whyChips("radar", "rd2-why")}<label class="rd2-grow">سبب الإغلاق (إلزامي)<input class="f" id="rd2-why" maxlength="300" placeholder="مثال: لم يُعقد النشاط، أو عُقد بموافقة شفهية"></label>
         <label>تاريخ الإجراء<input class="f" type="date" id="rd2-date" value="${TODAY}" max="${TODAY}"></label>
         <button type="button" class="btn btn-primary" data-rd2ok="bk" data-k="${esc(b.id)}">حفظ القرار</button><button type="button" class="btn btn-ghost" data-rd2x>إلغاء</button></div>` : ""}</li>`; };
   const stale = B.filter(b => b.cls === "stale").sort((a, b) => a.day.localeCompare(b.day)), done = B.filter(b => b.cls === "reviewed");
@@ -120,8 +120,7 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-rd
   if (D.rd2x !== undefined) { RD2.form = null; return render(); }
   if (D.rd2bkgo !== undefined) return openLink("bk:" + D.rd2bkgo);
   if (D.rd2reopen !== undefined) return rd2Do("radar_reopen", { p_skey:D.rd2reopen }, "أُعيد التنبيه إلى النشطة");
-  if (D.rd2bkro !== undefined) { const why = prompt("سبب إعادة فتح الحجز للمراجعة (إلزامي)"); if (!why || why.trim().length < 5) return toast("السبب إلزامي (5 أحرف على الأقل)");
-    return rd2Do("booking_review_reopen", { p_id:D.rd2bkro, p_reason:why.trim() }, "أُعيد الحجز إلى قائمة المراجعة"); }
+  if (D.rd2bkro !== undefined) { return whyAsk({ title:"إعادة فتح الحجز للمراجعة؟", msg:"يعود الحجز إلى قائمة المراجعة.", ok:"إعادة الفتح", set:"reopen", min:5 }).then(why => why === null ? null : rd2Do("booking_review_reopen", { p_id:D.rd2bkro, p_reason:why }, "أُعيد الحجز إلى قائمة المراجعة")); }
   if (D.rd2ok !== undefined) { const why = ($("#rd2-why")?.value || "").trim(); if (why.length < 5) { $("#rd2-why")?.focus(); return toast("السبب إلزامي (5 أحرف على الأقل)"); }
     if (D.rd2ok === "snz") return rd2Do("radar_snooze", { p_skey:D.k, p_days:+($("#rd2-days")?.value || 3), p_reason:why }, "أُجّل التنبيه");
     if (D.rd2ok === "cls") return rd2Do("radar_close", { p_skey:D.k, p_reason:why }, "أُغلق التنبيه");

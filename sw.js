@@ -1,4 +1,5 @@
-const C='jaliyat-v751';
+const C='jaliyat-v790';
+const APP='bf1f8c7229.78b298e7e2';   /* بصمتا app.js وapp-more.js لهذه النسخة، يكتبها tools/app_parts.js */
 const ROOT=new URL('./',self.registration.scope);
 const CORE_SDK=new URL('vendor/supabase-js@2.45.4/supabase.js',ROOT).href;
 const NOCACHE=/\/(rest|auth|storage|functions|realtime|graphql)\/v1\/|\/api\/|\.gz$|\/sw\.js$/;
@@ -51,6 +52,8 @@ async function wholeBundle(url,v){
  throw Error('startup dependency unavailable');
 }
 async function installShell(){
+ /* خوادم النشر قد تختلف لحظة: عامل أقدم من المثبّت لا يعود بالصفحة إلى الوراء، وعامل جديد لا يحفظ صفحة قديمة. الفشل هنا يُعاد وحده بعد دقيقتين */
+ const mine=Number(C.slice(9));if((await caches.keys()).some(k=>/^jaliyat-v\d+$/.test(k)&&Number(k.slice(9))>mine))throw Error('older release');
  const cache=await caches.open(C);
  // Cache the matching shell, app bundle and verified local SDK together.
  // An incomplete install does not replace a working release.
@@ -61,6 +64,7 @@ async function installShell(){
  if(!match)throw Error('versioned app bundle absent');
  const rest=shell.match(/data-more=["'](app-more\.js\?v=([0-9a-f]+))["']/i);
  if(!rest)throw Error('versioned app rest absent');
+ if(APP&&APP!==match[2]+'.'+rest[2])throw Error('shell of another release');
  const list=await forNetwork(PARTS).then(r=>r.ok?r.json():null).catch(()=>null), have=await storedParts().catch(()=>new Map());
  const load=async([,file,v],m)=>{
    const parts=listed(m,v), url=new URL(file,ROOT).href;
@@ -120,5 +124,5 @@ self.addEventListener('fetch',e=>{
  e.waitUntil(net.catch(()=>{}));
  e.respondWith(hit.then(h=>h||net));
 });
-self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(_){d={title:'إنجاز',body:e.data&&e.data.text()}}e.waitUntil(self.registration.showNotification(d.title||'إنجاز',{body:d.body||'',icon:'icon-v2-192.png',badge:'icon-v2-192.png',dir:'rtl',lang:'ar',tag:d.tag||undefined,renotify:true,data:{link:d.link||''}}))});
+self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(_){d={title:'إنجاز',body:e.data&&e.data.text()}}e.waitUntil(self.registration.showNotification(d.title||'إنجاز',{body:d.body||'',icon:'icon-v2-192.png',badge:'icon-v2-192.png',dir:'rtl',lang:'ar',tag:d.tag||undefined,renotify:true,data:{link:d.link||''}}).then(()=>/^portal\.html#(permits$|n\/)/.test(d.link||'')?self.clients.matchAll({type:'window',includeUncontrolled:true}).then(L=>L.forEach(c=>/portal\.html/.test(c.url)&&c.postMessage({type:'fresh'}))):0))});
 self.addEventListener('notificationclick',e=>{e.notification.close();const link=(e.notification.data&&e.notification.data.link)||'';const pg=/^[a-z]+\.html/.test(link);const url=new URL('./'+(link&&(link[0]==='#'||pg)?link:''),self.registration.scope).href;e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{/* JL-PORTAL-NAV: رابط البوابة العميق (portal.html#permit/…) يُفتح في نافذة البوابة المفتوحة نفسها برسالة، وإلا في نافذة جديدة بالرابط كاملًا */for(const c of cs){if(pg?c.url.includes(link.split('#')[0]):c.url.startsWith(self.registration.scope)&&!/^(portal|verify|sermon)\.html/.test(c.url.slice(self.registration.scope.length))){c.focus();if(!pg||link.includes('#'))c.postMessage({type:'open',link});return}}return self.clients.openWindow(url)}))});

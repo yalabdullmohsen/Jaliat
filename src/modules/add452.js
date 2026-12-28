@@ -2,7 +2,7 @@
    الخادم (reward_review) يوصي بمن خطب من التسجيل والتكليف، ويذكر سبب كل حالة تحتاج نظرًا. لا يُحتسب إلا ما يحدّده الموظف ويؤكده (reward_mark_batch).
    التسجيل الصوتي شرط للاستحقاق: ما لا يثبته تسجيل يُحفظ معلّقًا بسببه ولا يُحتسب، والقرار فيه لرئيس القسم (reward_hold_decide).
    الأسماء والأرقام من سجلات القسم، وما عدّله زميل بعد العرض لا يُكتب فوقه. الاعتماد المالي خطوة مستقلة. */
-const RV = { m:"", data:null, err:"", busy:false, f:"ready", fri:"", q:"", sel:new Set(), who:new Map(), why:new Map(), left:new Map() };
+const RV = { m:"", data:null, err:"", busy:false, f:"ready", fri:"", q:"", at:0, sel:new Set(), who:new Map(), why:new Map(), left:new Map() };
 const RV_F = [["ready", "جاهزة"], ["look", "تحتاج نظرًا"], ["norec", "بلا تسجيل"], ["held", "معلّقة"], ["done", "مؤكدة"]];
 const RV_W = { pri:"الأساسي", bak:"الاحتياط", other:"البديل المعتمد", none:"لم تُلقَ" };
 const rvKey = r => r.fri + "|" + r.kh_id, rvMonth = () => ymOf(...srMonth());
@@ -16,7 +16,7 @@ async function rvLoad(){ if (RV.busy) return; RV.busy = true; const m = rvMonth(
   const { data, error } = await sb.rpc("reward_review", { p_month:m }); RV.busy = false;
   if (scope !== aprScope() || m !== rvMonth()) return S.view === "rewards" && render();
   if (RV.m !== m) { RV.sel.clear(); RV.who.clear(); RV.why.clear(); RV.left.clear(); RV.fri = ""; }
-  RV.m = m; RV.data = error ? null : data; RV.err = error ? (/[\u0600-\u06FF]/.test(error.message || "") ? error.message : "تعذّر تحميل المراجعة") : "";
+  RV.m = m; RV.at = Date.now(); RV.data = error ? null : data; RV.err = error ? (/[\u0600-\u06FF]/.test(error.message || "") ? error.message : "تعذّر تحميل المراجعة") : "";
   if (S.view === "rewards" && SR.tab === "review") render(); }
 function rvRows(){ const L = RV.data.rows.filter(r => r.state !== "future"), q = String(RV.q || "").trim();
   return L.filter(r => rvGroup(r) === RV.f && (!RV.fri || r.fri === RV.fri) && (!q || qhas([r.mosque, r.comm, r.name, r.plan_name].join(" "), q))); }
@@ -53,7 +53,8 @@ async function rvGo(btn){
   RV.left = new Map(data.left.map(x => [x.fri + "|" + x.kh_id, x.why])); for (const r of rows) if (!RV.left.has(rvKey(r))) { RV.sel.delete(rvKey(r)); RV.who.delete(rvKey(r)); }
   toast(rvSaid(data));
   return rvReload(); }
-document.addEventListener("click", ev => { const t = ev.target.closest?.("[data-rvf],[data-rvload],[data-rvgo],[data-srwhy],[data-rvhold]"); if (!t) return; const d = t.dataset;
+document.addEventListener("click", ev => { const t = ev.target.closest?.('[data-srtab="review"],[data-rvf],[data-rvload],[data-rvgo],[data-srwhy],[data-rvhold]'); if (!t) return; const d = t.dataset;
+  if (d.srtab) { if (RV.m === rvMonth() && Date.now() - RV.at > 6e4) void rvLoad(); return; }   /* العودة إلى المراجعة تقرأ ما وصل من تسجيلات */
   if (d.rvf) { RV.f = d.rvf; return render(); } if (d.rvload !== undefined) { RV.m = ""; return render(); } if (d.rvgo !== undefined) return void rvGo(t);
   if (d.rvhold) return void rvHold(d.rvhold, !!d.ok);
   const why = $("#sr-why").value.trim(); if (why.length < 3) return toast("اكتب السبب"); const [k, w, o] = JSON.parse(d.srwhy); closeDrawer(); void srSet(k, w, o, why); });
@@ -65,7 +66,7 @@ document.addEventListener("change", ev => { const t = ev.target, d = t.dataset |
 document.addEventListener("input", ev => { const t = ev.target; if (t.dataset?.rvwhy) return void RV.why.set(t.dataset.rvwhy, t.value);
   if (t.id === "rvq") { RV.q = t.value; S.focus = "rvq"; clearTimeout(RV.t); RV.t = setTimeout(render, 200); } });
 async function rvHold(k, ok){ const r = RV.data?.rows.find(x => rvKey(x) === k); if (!r?.saved?.held) return;
-  const reason = await dhReason(ok ? "قبول الخطبة استثناءً؟" : "الخطبة غير مستحقة؟", ok ? `${r.saved.name || ""}: تدخل كشف المكافآت بلا تسجيل صوتي. الاعتماد المالي للكشف خطوة مستقلة.` : `${r.saved.name || ""}: تبقى خارج الكشف.`, ok ? "قبول استثناءً" : "غير مستحقة"); if (reason === null) return;
+  const reason = await whyAsk({ title:ok ? "قبول الخطبة استثناءً؟" : "الخطبة غير مستحقة؟", msg:ok ? `${r.saved.name || ""}: تدخل كشف المكافآت بلا تسجيل صوتي. الاعتماد المالي للكشف خطوة مستقلة.` : `${r.saved.name || ""}: تبقى خارج الكشف.`, ok:ok ? "قبول استثناءً" : "غير مستحقة", set:ok ? "holdok" : "holdno", min:5 }); if (reason === null) return;
   const { error } = await sb.rpc("reward_hold_decide", { p_id:r.saved.id, p_ok:ok, p_reason:reason, p_seen:r.saved.at }); if (error) return writeFail(error);
   toast(ok ? "دخلت الكشف استثناءً" : "سُجّلت غير مستحقة"); return rvReload(); }
 /* خطب معلّقة تنتظر رئيس القسم تظهر في صندوق عمله */
@@ -73,7 +74,7 @@ hookOn("ibDecisions", L => { if (!RCD.head) return L; const n = [...SR.rows.valu
   return n ? [...L, { k:"المكافآت", t:`${arCount(n, "خطبة")} بلا تسجيل صوتي: مستحقة استثناءً أم لا؟`, s:["لا تُحتسب قبل قرارك"], at:"", go:"rewards" }] : L; }, "add452:held");
 /* من الجدول القديم: الخادم يطلب سببًا لخطبة بلا تسجيل، فيُسأل عنه الموظف ويُعاد الحفظ به */
 function srAskWhy(key, who, other){
-  openDrawer("خطبة بلا تسجيل", `<div class="check warn"><b>لا تسجيل صوتي يثبت هذه الخطبة</b><span>التسجيل شرط للمكافأة. تُحفظ معلّقة بسببها ولا تُحتسب ما لم يقرر رئيس القسم.</span></div><label>السبب<input class="f" id="sr-why" maxlength="200"></label>`,
+  openDrawer("خطبة بلا تسجيل", `<div class="check warn"><b>لا تسجيل صوتي يثبت هذه الخطبة</b><span>التسجيل شرط للمكافأة. تُحفظ معلّقة بسببها ولا تُحتسب ما لم يقرر رئيس القسم.</span></div><div class="fld"><label for="sr-why">السبب</label>${whyChips("norec", "sr-why")}<input class="f" id="sr-why" maxlength="200"></div>`,
     `<button class="btn btn-primary" data-srwhy="${esc(JSON.stringify([key, who, other || null]))}">حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>`); }
 /* المعلّق والمستثنى من شرط التسجيل، فوق كشف الشهر (srSheetHTML) */
 function srHeldBox(){ const N = [...SR.rows.values()].filter(r => r.fri.startsWith(rvMonth()) && (r.src === "held" || /^استثناء معتمد:/.test(r.note || ""))); if (!N.length) return "";

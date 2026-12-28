@@ -155,6 +155,7 @@
     const cells = COLS.map((c, i) => { const td = tr.querySelector(":scope > td" + c); return !td || i === 0 ? "" : txt(td) || td.querySelector("[title]")?.getAttribute("title") || ""; });
     return { id, no: txt(tr.querySelector(".inbox-docno")), subj: txt(tr.querySelector(".subject-line")), row: cells }; };
   const lastOf = d => { const m = /(\d{4})\/(\d{2})\/(\d{2})(?: (\d{2}):(\d{2}))?/.exec(d.row[7] || ""); return m ? `${m[1]}-${m[2]}-${m[3]}T${m[4] || "23"}:${m[5] || "59"}` : ""; };
+  const newest = (L, since, n) => L.filter(d => !since || !lastOf(d) || lastOf(d) >= since).sort((x, y) => lastOf(y).localeCompare(lastOf(x))).slice(0, n);
   // 3.2.0: قائمة الإنابات تُقرأ مرة لكل خمس دقائق (كانت تُطلب مع كل كتاب)
   let SEC = null;
   const secretaries = () => { if (!SEC || Date.now() - SEC.at > 300000) { const p = html("/Secretaries").then(({ t }) => [...new Set([...parseDoc(t).querySelectorAll('a[href*="/Inbox?viewAs="]')].map(a => (/viewAs=(\d+)/.exec(a.getAttribute("href")) || [])[1]).filter(Boolean))]); SEC = { at: Date.now(), p }; p.catch(() => { SEC = null; }); } return SEC.p; };
@@ -184,6 +185,12 @@
     const subj = d.subj || ((/الموضوع\s*:\s*([^\n]+)/.exec(sheet) || [])[1] || "").trim(), no = d.no || ((/(\d{4}-\d{4}(?:-\d{1,3})?)/.exec(txt(v.querySelector(".letter-dates")) || sheet) || [])[1] || "");
     return { ...d, no, subj, subs, date, to: txt(v.querySelector(".letter-intro")), body, signer: [txt(v.querySelector(".letter-sender-name")), txt(v.querySelector(".letter-sender-role"))].filter(Boolean).join("\n ") || txt(v.querySelector(".letter-sender")), actions, links, ...(NOATT ? {} : await attOf(v, d.id, body)) };
   }
+  // رد واحد: صلاحية كتابه أولًا ثم البقية. الدخول المنتهي يوقف المزامنة كلها، وخطأ الشبكة يُعاد مرة
+  async function readSub(d, as) { let why = "no_access";
+    for (const who of [...new Set([d.viewAs || "", "", ...as])]) for (let t = 0; t < 2; t++) {
+      try { const g = await readView({ ...d, viewAs: who }); if (g.body) return { g }; break; }
+      catch (e) { if (e instanceof Stop) throw e; why = "net"; } }
+    return { g: null, why }; }
   // ===== v2.7 (JL-ATT): مرفقات الكتاب. بيانات الأنشطة (الشيخ، المسجد، الأيام، الوقت) كثيرًا ما تكون في المرفق لا في نص الكتاب =====
   // تُنزَّل بجلسة الموظف نفسه وتُرسل للإضافة (sw.js) لترفعها إلى إنجاز؛ يقرأ نصها متصفح الموظف في إنجاز (pdf.js أو OCR).
   const ATT_RE = /attach|download|getfile|\/files?\/|handler=(?:file|att)|\.(?:pdf|jpe?g|png|gif|tiff?|bmp|webp|docx?|xlsx?)(?:[?#]|$)/i;
@@ -256,20 +263,22 @@
       const seen = new Map();
       const boxes = await Promise.all(["", ...as].map(who => readInbox(who, since, max))); // الصناديق معًا، والأولوية بترتيبها كما كانت
       for (const box of boxes) for (const d of box) if (!seen.has(d.id)) seen.set(d.id, d);
-      const list = [...seen.values()], fresh = list.filter(d => !since || !lastOf(d) || lastOf(d) >= since).slice(0, +job.views || 150);
-      // كتب سابقة لم تُقرأ مرفقاتها بعد (يرسلها إنجاز في att_ids): تُقرأ صفحاتها أيضًا حتى تكتمل بياناتها
+      // 4.0 (28/12/2026): الأحدث حركة أولًا من كل الصناديق معًا. كان صندوق المدير يُقرأ أخيرًا فتسقط ردوده عند الحد (6 موافقات لم تصل)
+      const list = [...seen.values()], fresh = newest(list, since, +job.views || 300);
       ATT_BUDGET.left = 35e6; // رسائل الإضافة حدها 64 ميغابايت (والملفات تُرسل base64)
-      const ids = new Set(fresh.map(d => d.id));
-      for (const id of (Array.isArray(job.att_ids) ? job.att_ids : []).map(String).filter(x => /^\d+$/.test(x)).slice(0, 80)) if (!ids.has(id)) { ids.add(id); fresh.push(seen.get(id) || { id }); }
-      for (let i = 0; i < fresh.length; i += 4) { say(`قراءة الكتب ومرفقاتها ${Math.min(i + 4, fresh.length)} من ${fresh.length}`);
-        const got = await Promise.all(fresh.slice(i, i + 4).map(d => readView(d).catch(() => d))); got.forEach(g => seen.set(g.id, g)); }
-      // 3.0.3 (طلب يوسف 14/12/2026): الكتب الفرعية في سلسلة كل كتاب (روابط «.doc-switch-row») تُقرأ أيضًا ولو لم تكن في الوارد،
-      // بصلاحية من فتح الكتاب الأصلي نفسه. الخادم يقرر صلتها (wq_is_jaliyat: كلماتها، أو ذكرها رقم كتاب للجاليات).
+      // كتب تنتظر رجوعها رسميًا (يرسلها إنجاز في ids): تُقرأ مهما قدم تاريخ إرسالها، وبكل الإنابات لأن رقمها وحده قد لا يُفتح
+      const have = new Set(fresh.map(d => d.id)), held = new Set((Array.isArray(job.ids) ? job.ids : []).map(String).filter(x => /^\d{1,12}$/.test(x) && !have.has(x)).slice(0, 60));
+      for (const id of held) fresh.push(seen.get(id) || { id });
+      const miss = [];
+      for (let i = 0; i < fresh.length; i += 4) { say(`قراءة الكتب ${Math.min(i + 4, fresh.length)} من ${fresh.length}`);
+        const got = await Promise.all(fresh.slice(i, i + 4).map(d => held.has(d.id) ? readSub(d, as).then(x => x.g || (miss.push({ id: d.id, no: d.no, why: x.why }), null)) : readView(d).catch(() => d))); got.forEach(g => g && seen.set(g.id, g)); }
+      // 4.0: كل رد فرعي في سلسلة أي كتاب (روابط «.doc-switch-row») يُقرأ بلا حد، بصلاحية من فتح كتابنا ثم بقية الإنابات.
+      // ما لم يُفتح لا يسقط بصمت: يعود في miss برقمه وسببه، فيُعرف أن المزامنة ناقصة. الخادم يقرر الصلة (wq_is_jaliyat).
       const done = new Set(fresh.map(d => d.id)), subs = [];
-      for (const d of fresh) { const g = seen.get(d.id) || d; for (const x of (g.subs || [])) if (!done.has(x.id) && subs.length < 80) { done.add(x.id); subs.push({ ...x, viewAs: g.viewAs || d.viewAs || "" }); } }
-      for (let i = 0; i < subs.length; i += 4) { say(`قراءة الكتب الفرعية ${Math.min(i + 4, subs.length)} من ${subs.length}`);
-        const got = await Promise.all(subs.slice(i, i + 4).map(d => readView(d).catch(() => null))); got.forEach(g => { if (g && g.body) seen.set(g.id, g); }); }
-      return { ok: true, docs: [...seen.values()].map(({ viewAs, subs: _s, parent: _p, archive: _a, ...d }) => d), sources: 1 + as.length };
+      for (const d of fresh) { const g = seen.get(d.id) || d; for (const x of (g.subs || [])) if (!done.has(x.id)) { done.add(x.id); subs.push({ ...x, viewAs: g.viewAs || d.viewAs || "" }); } }
+      for (let i = 0; i < subs.length; i += 6) { say(`قراءة الردود ${Math.min(i + 6, subs.length)} من ${subs.length}`);
+        await Promise.all(subs.slice(i, i + 6).map(async d => { const { g, why } = await readSub(d, as); if (g) seen.set(g.id, g); else miss.push({ id: d.id, no: d.no, parent: d.parent, why }); })); }
+      return { ok: true, docs: [...seen.values()].map(({ viewAs, subs: _s, parent: _p, archive: _a, ...d }) => d), sources: 1 + as.length, subs: subs.length, miss };
     } catch (e) { return { ok: false, error: e instanceof Stop ? e.message : "خطأ غير متوقع: " + (e && e.message) }; }
   }
 

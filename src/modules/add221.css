@@ -5,7 +5,7 @@
 .tx-f>.search{flex:none}
 .tx-f{display:flex;flex-direction:column;gap:8px;padding:12px;border-bottom:1px solid var(--line);background:var(--color-surface);border-radius:var(--r) var(--r) 0 0}
 .tx-seg{display:flex;flex-wrap:wrap;gap:2px}
-.tx-seg button{flex:1 1 auto;white-space:nowrap;font-size:var(--fs-xs);padding:5px 8px}
+:root .seg.tx-seg button{flex:1 1 auto;white-space:nowrap;font-size:var(--fs-xs);padding:5px 6px}
 .tx-seg button[aria-pressed="true"]{background:var(--surface);color:var(--primary);font-weight:700;box-shadow:0 1px 3px var(--pal-black-a08)}
 .tx-f2{display:flex;flex-wrap:wrap;gap:6px}
 .tx-f2 .f{flex:1 1 130px;min-width:0;font-size:var(--fs-sm);padding-block:6px}
@@ -98,5 +98,5 @@ button.tx-ev:hover{background:var(--surface-2);border-color:var(--line)}
   .tx-dl{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tx-links{grid-template-columns:1fr}
   .tx-acts{width:100%}.tx-acts .btn{flex:1 1 auto}
-  .tx-f2 .f{flex:1 1 calc(50% - 3px)}.tx-latebtn{flex:1 1 auto}
+  .tx-f2 .f{flex:1 1 calc(50% - 3px)}.tx-latebtn{flex:1 1 auto}:root .seg.tx-seg button{padding-inline:3px}
 }

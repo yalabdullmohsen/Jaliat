@@ -48,3 +48,9 @@ test("الواجهة: القسم النسائي بصفحات الجاليات ا
   assert.match(rd("src/build.py"), /\badd199\b/);
   const app = (rd("app.js") + rd("app-more.js")); assert.ok(app.includes("set_view_dept") && app.includes("التعريف بالإسلام (نساء)"));
 });
+
+test("موظفة القسم النسائي: لا تُطلب لها بيانات يرفضها الخادم", () => {
+  assert.match(rd("src/modules/add188.js"), /async function pinLoad\(\)\{ if \(womenOnly\(\)\) return;/);
+  assert.match(rd("src/modules/add187.js"), /async function puLoad\(\)\{ if \(womenOnly\(\)\) return;/);
+  assert.match(rd("src/modules/add17.js"), /womenOnly\(\) \? \{ data:null \} : await sb\.rpc\("permit_assets_get"\)/);
+});

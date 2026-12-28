@@ -111,19 +111,25 @@ function pFindBase(v){ const val = String(v || "").trim(); if (!val) return;
   /* كتاب التجديد يُربط بأنشطة الموافقة التي يجدّدها، والتصريح يأخذ مدة الموافقة الجديدة */
   const top = w ? (wqParent(w) || w) : null, ren = top ? pNo(((`${top.subj || ""} ${top.body || ""}`).match(/تجديد[^0-9]{0,40}(\d{4}\s*[-ـ–]\s*\d{4})/) || [])[1]) : "";
   if (ren) rel.add(ren); if (S.form) { const dn = docBy[no] ? no : top && docBy[top.no] ? top.no : top ? wqRegNo(top) : ""; S.form.doc = dn; if (dn) S.form.book = { no:dn, to:docBy[dn].end || "", req:dn, date:docBy[dn].date || "" }; }
-  const L = S.E.filter(e => rel.has(e.doc) && !["ملغى", "مكتمل"].includes(e.status));
+  /* ما استثنته الجهة لا يُعبَّأ ولا يُعرض للاختيار، ويُقال سببه */
+  const cuts = (PAU.L || []).filter(x => pauIsCut(x) && (x.letter_no === no || x.letter_no === top?.no)), cutRows = top && cuts.length ? wqRowActs(top).filter((_, i) => cuts.some(c => c.detail.row === i + 1)) : [];
+  const pCutRow = a => cutRows.some(r => nkey(r.lect) === nkey(a.lect) && WC.norm(r.time) === WC.norm(a.time) && (!(a.days || []).length || !r.days.length || r.days.some(d => a.days.includes(d))));
+  $("#p-act-cut")?.remove(); if (cuts.length) $("#p-act")?.closest(".fld")?.insertAdjacentHTML("afterend", `<div id="p-act-cut" class="check warn"><b>${esc(cuts.length === 1 ? "استثنت الجهة درسًا من هذا الكتاب" : `استثنت الجهة ${arCount(cuts.length, "درس")} من هذا الكتاب`)}</b>${cuts.map(c => `<span>${esc([c.detail.lect || "الدرس " + c.detail.row, pauWhy(c)].filter(Boolean).join(": "))}</span>`).join("")}</div>`);
+  const all = S.E.filter(e => rel.has(e.doc) && !["ملغى", "مكتمل"].includes(e.status)), L = all.filter(e => !cuts.some(c => c.act_id === e.id));
+  if (all.length && !L.length) { $("#p-act-pick")?.remove(); return toast("استثنت الجهة كل أنشطة هذا الكتاب"); }
   if (L.length === 1) { $("#p-act-pick")?.remove(); return pFill(L[0]); }
   if (L.length > 1) { pFill(L[0]); return pPick(L.map(e => ({ k:"a:" + e.id, l:`${e.lect || "—"} · ${e.mosName || ""} · ${daysText(e) || ""} ${e.time || ""}` })), `الكتاب ${no} فيه ${arCount(L.length, "نشاط")}، مُلئت بيانات الأول، واختر غيره إن أردت:`); }
-  const src = w ? [wqParent(w), w].filter(Boolean) : []; for (const x of src) { let P = null; try { P = wqPlan(x); } catch (e) { logErr("add63:92", e); } if (P?.acts?.length) { PPLAN.set(x.no, { w:x, acts:P.acts });
+  const src = w ? [wqParent(w), w].filter(Boolean) : []; for (const x of src) { let P = null; try { P = wqPlan(x); } catch (e) { logErr("add63:92", e); } if (P?.acts?.length && cutRows.length) P = { ...P, acts:P.acts.filter(a => !pCutRow(a)) }; if (P?.acts?.length) { PPLAN.set(x.no, { w:x, acts:P.acts });
       if (P.acts.length === 1) { $("#p-act-pick")?.remove(); return pFillPlan(P.acts[0], x); }
       pFillPlan(P.acts[0], x); return pPick(P.acts.map((a, i) => ({ k:`w:${x.no}:${i}`, l:`${a.lect || "—"} · ${mosBy[a.mosque]?.name || a.mosRaw || ""} · ${daysText(a) || ""} ${a.time || ""}` })), `من الكتاب ${x.no} مُلئت بيانات الأول، واختر غيره إن أردت:`); } }
-  for (const x of src) { const R = wqRowActs(x); if (!R.length) continue; PPLAN.set(x.no, { w:x, acts:R }); pFillPlan(R[0], x); if (R.length < 2) return $("#p-act-pick")?.remove();
+  for (const x of src) { const R = wqRowActs(x).filter(a => !pCutRow(a)); if (!R.length) continue; PPLAN.set(x.no, { w:x, acts:R }); pFillPlan(R[0], x); if (R.length < 2) return $("#p-act-pick")?.remove();
     return pPick(R.map((a, i) => ({ k:`w:${x.no}:${i}`, l:`${a.lect} · ${a.mosRaw} · ${daysText(a) || ""} ${a.time}` })), `من الكتاب ${x.no} مُلئت بيانات الأول، واختر غيره إن أردت:`); }
+  if (cutRows.length) return $("#p-act-pick")?.remove();
   if (w) return pFillLetter(w);
   toast("رقم الكتاب غير موجود في إنجاز"); }
 /* دروس جدول الكتاب الواصل من وثيقة ملتصق الكلمات، بقارئ الجداول نفسه (WT) */
 const pMosId = (name, area) => { const ar = String(area || "").replace(/\(?ق\s*\d+\)?/, ""), L = S.mosques.filter(m => WC.sub(m.name, name) && (!ar || !m.area || WC.sub(m.area, ar))), X = L.filter(m => nkey(m.name) === nkey(String(name).replace(/^مسجد\s+/, ""))); return (X.length === 1 ? X[0] : L.length === 1 ? L[0] : null)?.id || ""; };   // التعدد لا يُخمَّن
-const wqRowActs = w => (wtRead(w)?.rows || []).map(r => ({ lect:r.lect, mosRaw:[r.mosque, r.area].filter(Boolean).join("، "), days:DAYS.map((d, i) => r.day.includes(d) ? i : -1).filter(i => i >= 0), time:r.time, type:r.prog, title:"", comm:wqComm(w) || "", mosque:pMosId(r.mosque, r.area) }));
+const wqRowActs = w => (wtRead(w)?.rows || []).map(r => ({ lect:r.lect, mosRaw:[r.mosque, r.area].filter(Boolean).join("، "), days:DAYS.map((d, i) => r.day.includes(d) ? i : -1).filter(i => i >= 0), time:r.time, type:r.prog, title:r.title || "", comm:wqComm(w) || "", mosque:pMosId(r.mosque, r.area) }));
 /* الشيخ والمسجد من نص الكتاب: درس واحد في الجدول يُؤخذ منه، وعدة دروس لا يُخمَّن أيها، والنص بلا جدول يُقرأ بعبارته */
 function wqLectMos(w){ const L = [wqParent(w), w].filter(Boolean); for (const x of L) { const R = wqRowActs(x); if (R.length) return R.length > 1 ? { lect:"", mos:"" } : { lect:R[0].lect, mos:"مسجد " + R[0].mosRaw }; }
   const t = L.map(x => x.body || "").join("\n"), lect = ((t.match(/(?:فضيلة\s*)?(?:الشيخ|الداعية|الدكتور)\s*\/?\s*([^\n،,.(]{4,40})/) || [])[1] || "").trim(), mos = ((t.match(/(مسجد\s*\/?\s*[^\n،,.(]{3,40})/) || [])[1] || "").trim();
@@ -174,9 +180,9 @@ function permitSince(){ const s = String(S.permitEpoch || "").slice(0, 10); retu
 function permitFresh(d){ return (d || "") >= permitSince(); }
 function permitDue(e, c){ const a = apprOf(e, c); return a.k === "ok" && permitFresh(a.date); }
 /* تُطلب مرات في الرسم الواحد (العداد والتبويب والأولويات): تُحسب مرة لكل رسم */
-let PNEED = null; function permitNeeds(){ const k = PNEED?.k; if (!k || k[0] !== S.permits || k[1] !== S.E || k[2] !== S.pdone?.size || k[3] !== S.grants) { const m = PNEED = { k:[S.permits, S.E, S.pdone?.size, S.grants], L:permitNeedsNow() }; queueMicrotask(() => { if (PNEED === m) PNEED = null; }); } return PNEED.L.slice(); }
+let PNEED = null; function permitNeeds(){ const k = PNEED?.k; if (!k || k[0] !== S.permits || k[1] !== S.E || k[2] !== S.pdone?.size || k[3] !== S.grants || k[4] !== PAU.L) { const m = PNEED = { k:[S.permits, S.E, S.pdone?.size, S.grants, PAU.L], L:permitNeedsNow() }; queueMicrotask(() => { if (PNEED === m) PNEED = null; }); } return PNEED.L.slice(); }
 function permitNeedsNow(){ const since = permitSince(), has = new Set(S.permits.filter(p => !p.revoked).map(p => p.act_id).filter(Boolean)), gr = new Set((S.grants || []).filter(g => !g.permit_id).map(g => g.preset?.act_id).filter(Boolean)), c = apprCtx();
-  const L = S.E.filter(e => e.doc && !["ملغى", "مكتمل"].includes(e.status) && !has.has(e.id) && !S.pdone?.has(e.id)).map(e => ({ e, delegated:gr.has(e.id), ap:apprOf(e, c) }))
+  const L = S.E.filter(e => e.doc && !["ملغى", "مكتمل"].includes(e.status) && !has.has(e.id) && !S.pdone?.has(e.id) && !pauHeldOf(e.id, e.doc)).map(e => ({ e, delegated:gr.has(e.id), ap:apprOf(e, c) }))
     .filter(x => x.ap.k === "ok" && (x.ap.date || "") >= since && (!x.ap.end || x.ap.end >= TODAY)).sort((a, b) => (b.ap.date || "").localeCompare(a.ap.date || ""));
   const seen = new Set();
   return L.filter(x => { if (crsCovered(x.e)) return false; const G = crsGroup(x.e); if (G.length < 2) return true; const k = G[0].id; if (seen.has(k)) return false; seen.add(k); return true; }); }
@@ -237,7 +243,7 @@ async function loadPermits(){ try { await loadPermitsBase(); { const { data, err
 function pDoneList(){ const L = [...(S.pdone || [])].sort((a, b) => (b[1].at || "").localeCompare(a[1].at || ""));
   return `<div class="pn-grid pn-dn">${L.map(([id, v]) => { const e = S.E.find(x => x.id === id), p = S.permits.find(x => x.act_id === id && !x.revoked), sent = v.st === "sent";
     return `<div class="pn-dr"><span class="pn-dw"><b>${esc(e?.lect || "نشاط محذوف أو غير موجود")}</b><span class="s">${esc([e?.mosName, e && daysText(e) !== "—" && daysText(e), e?.time].filter(Boolean).join(" · "))}</span></span>
-      <span class="chip ${sent ? "ok" : "gold"}">${sent ? "أُرسل" : "صدر"}</span><span class="s">${esc(fmt((v.at || "").slice(0, 10)))}${v.by ? " · " + esc(v.by) : ""}</span>
+      <span class="chip ${sent ? "ok" : "gold"}">${sent ? "أُرسل" : "صدر"}</span><span class="s">${esc(fmt(kwIso(v.at)))}${v.by ? " · " + esc(v.by) : ""}</span>
       <span class="pn-da">${p ? `<button type="button" class="btn" data-permit="${esc(p.id)}">فتح التصريح (تعديل / إلغاء)</button>` : ""}<button type="button" class="btn btn-ghost" data-pdset="${sent ? "issued" : "sent"}" data-pid="${esc(id)}">${sent ? "غيّرها إلى: صدر" : "غيّرها إلى: أُرسل"}</button><button type="button" class="btn btn-ghost bad-t" data-pundo="${esc(id)}">↺ تراجع وإرجاع للقائمة</button></span></div>`; }).join("")}</div>`; }
 function pDoneForm(id){ const e = S.E.find(x => x.id === id); if (!e) return;
   openDrawer("تأكيد التصريح", `<div class="card pad"><b>${esc(e.lect || "—")}</b><br><span class="s">${esc([e.mosName, daysText(e), e.time].filter(Boolean).join(" · "))}</span></div>

@@ -23,7 +23,7 @@ test("البوابة: رد حساب سابق يُهمل، والتبديل يص�
   assert.equal(X.arMsg("canceling statement due to statement timeout"), "تعذّر الاتصال، أعد المحاولة"); assert.equal(X.arMsg("اكتب الاسم"), "اكتب الاسم");
   for (const p of ["portal-khat.js", "portal-reclink.js", "portal-home.js", "portal-profile.js", "portal-cal.js", "portal-nav.js"]) assert.match(rd(p), /addEventListener\("pc:who"/, p);
   assert.match(h, /if\(ended\)LS\.s\("I",""\);else LS\.out\(\)/); const uj = new Function(h.slice(h.indexOf("const upJson="), h.indexOf(",upOk=")) + ";return upJson")(); for (const st of [500, 401, 429]) await assert.rejects(uj({ status:st, json:async () => ({ ok:false, msg:"تعذّر تجهيز الرفع" }) }), TypeError, "يُحفظ التسجيل ولا يسقط"); assert.equal((await uj({ status:200, json:async () => ({ ok:false, msg:"رفض" }) })).msg, "رفض");
-  assert.match(h, /if\(isNet\(x\)\)return qKeep\(blob,REC\)/); });
+  assert.match(h, /if\(isNet\(x\)\|\|x\.keep\)return qKeep\(blob,REC\)/); });
 test("كل حفظ ينتظر الخادم يغلق نافذته وحدها (drawerNow)، لا ما فتحه الموظف بعدها", () => {
   const S = { form:null }, d = { hidden:false }, i = B.indexOf("const drawerNow = "), mkD = new Function("$", "closeDrawer", "let DRWN = 0; const open = () => { DRWN++; };" + B.slice(i, B.indexOf("\n", i)) + "; return { open, drawerNow };"), x = mkD(() => d, () => { d.hidden = true; });
   x.open(); const a = x.drawerNow(); x.open(); assert.equal(a(), false, "نافذة أخرى مفتوحة"); assert.equal(d.hidden, false); assert.equal(x.drawerNow()(), true); assert.equal(d.hidden, true);

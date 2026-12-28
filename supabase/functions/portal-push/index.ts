@@ -13,6 +13,7 @@ async function secrets() {
 }
 type Sub = { endpoint: string; account_id: string; p256dh: string; auth: string };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const LINK = /^portal\.html#(permits|n\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
 const PAGE = 200;
 const json = (n: number) => Response.json({ sent: n });
 async function deliver(subs: Sub[], body: string) {
@@ -70,13 +71,17 @@ Deno.serve(async (req) => {
     if (n.mode !== undefined || typeof n.comm !== "string" || !n.comm || typeof n.title !== "string")
       return new Response("invalid payload", { status: 400 });
     // Existing community notices (non-circulars) retain their recipient selection and format.
-    const { data: accs, error: ae } = await sb.from("portal_accounts").select("id").eq("comm", n.comm).eq("active", true);
+    // v788: the database names the exact recipients. Without that list, only coordinators and deputies: a khatib never receives community notices.
+    const only = Array.isArray(n.accounts) ? new Set(n.accounts.filter((x: unknown) => typeof x === "string" && UUID.test(x))) : null;
+    let aq = sb.from("portal_accounts").select("id").eq("comm", n.comm).eq("active", true);
+    if (!only) aq = aq.in("role", ["منسق", "نائب"]);
+    const { data: accs, error: ae } = await aq;
     if (ae) throw ae;
-    const ids = (accs || []).map((a: { id: string }) => a.id);
+    const ids = (accs || []).map((a: { id: string }) => a.id).filter((x: string) => !only || only.has(x));
     if (!ids.length) return json(0);
     const { data: subs, error: se } = await sb.from("portal_push").select("endpoint,account_id,p256dh,auth").in("account_id", ids);
     if (se) throw se;
-    return json(await deliver(subs || [], JSON.stringify({ title: n.title, body: n.body || "", link: n.link === "portal.html#permits" ? n.link : "portal.html", tag: "portal-" + Date.now() })));
+    return json(await deliver(subs || [], JSON.stringify({ title: n.title, body: n.body || "", link: typeof n.link === "string" && LINK.test(n.link) ? n.link : "portal.html", tag: "portal-" + Date.now() })));
   } catch {
     // Never return database credentials, subscription details, endpoint URLs, or recipient lists.
     console.error("portal push dispatch failed");

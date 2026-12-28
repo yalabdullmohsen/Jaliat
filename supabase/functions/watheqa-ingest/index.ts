@@ -68,7 +68,8 @@ async function caller(req: Request, body: string): Promise<Who | null> {
   if (!u?.user) return null;
   const { data: p } = await sb.from("profiles").select("role,active,dept").eq("id", u.user.id).maybeSingle();
   // v377 (فصل الأقسام): موظف قسم يُحفظ لقسمه فقط؛ الإدارة العامة والمراقبة للجاليات رجال كما كان؛ وأي قسم آخر مرفوض (كان يسقط إلى الجاليات رجال)
-  const dept = !p ? null : JL_SECS.includes(p.dept) ? p.dept : ["all", "ctl_com"].includes(p.dept) ? "com_m" : null;
+  // v21 (28/12/2026): كتب الجاليات كلها في com_m، وقسم النساء يرى كتبه بالعلامة aud (v791a)؛ مزامنة موظفته لا تنقل كتاب الرجال إلى قسمها
+  const dept = !p ? null : p.dept === "com_w" ? "com_m" : JL_SECS.includes(p.dept) ? p.dept : ["all", "ctl_com"].includes(p.dept) ? "com_m" : null;
   if (!dept) return null;
   if (!(p?.active && ["admin", "editor"].includes(p.role))) return null;
   const n = userNonce(h);
@@ -101,7 +102,7 @@ Deno.serve(async (req) => {
         if (!open) return json({ ok: false, paused: true, error: "المزامنة الدورية متوقفة مؤقتًا (settings.wq_sync_auto)" }, 423);
       }
     }
-    let parsed: { docs?: unknown; request_id?: unknown };
+    let parsed: { docs?: unknown; request_id?: unknown; more?: unknown };
     try { parsed = JSON.parse(body); } catch { return fail(400, "bad_json"); }
     const docs = parsed?.docs;
     if (!Array.isArray(docs) || docs.length > 500) return fail(400, "bad_batch");
@@ -136,7 +137,8 @@ Deno.serve(async (req) => {
 
     const { count } = await sb.from("watheqa_docs").select("id", { count: "exact", head: true });
     // تحديث watheqa_sync يغلق طلبات «مزامنة الآن» المفتوحة (المشغل watheqa_sync_settings_close)
-    await sb.from("settings").upsert({ key: "watheqa_sync", value: { last: new Date().toISOString(), count, via: who.via, signed: !!who.nonce } });
+    // more: دفعة تتبعها دفعات؛ المزامنة تُسجَّل «تمت» مع الأخيرة وحدها
+    if (parsed.more !== true) await sb.from("settings").upsert({ key: "watheqa_sync", value: { last: new Date().toISOString(), count, via: who.via, signed: !!who.nonce } });
     return json({ ok: true, mode, raw, ...out });
   } catch (e) {
     console.error("watheqa-ingest", (e as { code?: string })?.code || "error"); // بلا محتوى

@@ -8,3 +8,4 @@
 #view[data-wqtab="out"] > [data-wqt]:not([data-wqt="top"]):not([data-wqt="out"]){display:none}
 #view[data-wqtab="sum"] > [data-wqt]:not([data-wqt="top"]):not([data-wqt="sum"]){display:none}
 #view[data-wqtab="link"] > [data-wqt]:not([data-wqt="top"]):not([data-wqt="link"]){display:none}
+@media (max-width:700px){#view .wq-tabs{flex-wrap:nowrap}#view .wq-tabs button{padding-inline:4px;min-width:0;flex:1 1 auto;white-space:nowrap}.wnq{position:relative}.wnq::after{content:"";position:absolute;inset:-9px -3px}}

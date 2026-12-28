@@ -95,8 +95,9 @@ function pkgProbe(){
   if(PKG.ready&&!PKG.probed)return PKG.ready;
   PKG.probed=false; PKG.canAmt=null;
   const execute=(fn,args)=>Promise.resolve().then(()=>sb.rpc(fn,args));
-  PKG.ready=Promise.allSettled([execute("reward_can_amount"),execute("sermon_amounts",{p_month:"1900-01"})]).then(([a,b])=>{
-    const r=a.status==="fulfilled"?a.value:null, s=b.status==="fulfilled"?b.value:null;
+  /* الجواب الصريح بنعم أو لا يكفي: لا تُطلب المبالغ ممن قال الخادم إنه غير مخوّل */
+  PKG.ready=execute("reward_can_amount").catch(()=>null).then(async r=>{
+    const s=typeof r?.data==="boolean"?{data:[]}:await execute("sermon_amounts",{p_month:"1900-01"}).catch(()=>null);
     PKG.canAmt=r?.error?(r.error.code==="42501"?false:null):(typeof r?.data==="boolean"?r.data:null);
     PKG.p09b=PKG.p09b||!!s&&(Array.isArray(s.data)||s.error?.code==="42501");
     PKG.probed=true;
@@ -111,13 +112,7 @@ async function dpBkXlsx(id){
   const r = await sb.rpc("dept_backup_get", { p_id:+id });
   if (pkgMissing(r.error)) return dpBkXlsxLegacy(id);
   if (r.error) return toast(r.error.code === "42501" ? "تنزيل محتوى نسخ القسم لمدير القسم فقط" : arFail("تعذّر التنزيل", r.error));
-  const data = r.data;
-  await loadXLSX(); const wb = XLSX.utils.book_new(); wb.Workbook = { Views:[{ RTL:true }] };
-  const NM = { dept_items:"السجلات", notes:"الملاحظات", feature_requests:"طلبات الإضافة", audit:"سجل التعديلات" };
-  const flat = x => { const o = {}; for (const [k, v] of Object.entries({ ...x, ...(x.data && typeof x.data === "object" ? x.data : {}) })) if (k !== "data") o[k] = v && typeof v === "object" ? JSON.stringify(v) : v; return o; };
-  for (const [t, rows] of Object.entries(data?.data?.tables || {})) if (rows?.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.map(flat)), NM[t] || t);
-  dpBkEnsureSheet(XLSX, wb);   /* v259: نسخة فارغة = ملف صالح بورقة «لا بيانات لهذا القسم» */
-  XLSX.writeFile(wb, `نسخة-${dpShort(data?.dept)}-${String(data?.at || TODAY).slice(0, 10)}.xlsx`);
+  return dpBkFile(r.data);
 }
 
 /* توزيع الموظفين: لمدير الإدارة العامة فقط، ولا يُمنح «كل الإدارة» من الواجهة */

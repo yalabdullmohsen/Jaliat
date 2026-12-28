@@ -32,8 +32,9 @@ function srLive(){
 }
 const khList = () => [...S.khatibs.entries()].sort((a, b) => (a[1].n || 0) - (b[1].n || 0));
 function srFilter(L){ const q = String(SR.q || "").trim(); return L.filter(([, k]) => (!SR.gov || k.gov === SR.gov) && (!q || qhas([k.mosque, k.pri, k.bak, k.area, k.comm, k.label].join(" "), q))); }
-function srPerson(k, who, row){ /* v397: من ألقى الخطبة هو المسجل في سطرها؛ استبدال خطيب المسجد لا ينقل خطب السابق إلى الجديد */
-  const cur = String((who === "pri" ? k.pid : who === "bak" ? k.bid : "") || "").trim(); if (who !== "other" && row?.pid && cur && String(row.pid).trim() !== cur) return { name:row.name || "", pid:row.pid, ph:"" };
+function srPerson(k, who, row){ /* v397: من ألقى الخطبة هو المسجل في سطرها؛ استبدال خطيب المسجد لا ينقل خطب السابق إلى الجديد، ولو كان أحدهما بلا رقم مدني */
+  if (row && who !== "other") { const own = String(row.pid || "").trim(), cur = String((who === "pri" ? k.pid : k.bid) || "").trim(), nm = who === "pri" ? k.pri : k.bak;
+    if (own ? own !== cur : row.name && nkey(row.name) !== nkey(nm || "")) return { name:row.name || "", pid:own, ph:"" }; }
   if (who === "pri") return { name:k.pri || "", pid:k.pid || "", ph:k.pph || "" }; if (who === "bak") return { name:k.bak || "", pid:k.bid || "", ph:k.bph || "" }; if (who === "other") return { name:row?.name || "", pid:row?.pid || "", ph:"" }; return { name:"", pid:"", ph:"" }; }
 function srSheet(){
   const [y, m] = srMonth(); const F = new Set(fridays(y, m));
@@ -41,7 +42,7 @@ function srSheet(){
   for (const r of SR.rows.values()) {
     if (!F.has(r.fri) || r.who === "none" || srPendingReward(r)) continue;
     const k = S.khatibs.get(r.kh_id) || {};
-    const per = r.who === "other" ? { name:r.name, pid:r.pid, ph:"" } : srPerson(k, r.who, r);
+    const per = r.who === "other" ? { name:r.name, pid:String(r.pid || "").trim(), ph:"" } : srPerson(k, r.who, r);
     const key = (per.pid || nkey(per.name || r.name)) || r.kh_id + r.who;
     const it = P.get(key) || { name:per.name || r.name, pid:per.pid || r.pid, ph:per.ph, mos:new Set(), roles:new Set(), n:0, sum:0, fr:[], sub:[] };
     if (r.who === "other" || r.src === "swap") it.sub.push(`${fmt(r.fri)}${k.mosque ? " " + k.mosque : ""}`);   /* v384: خطب ألقاها بديلًا */
@@ -73,18 +74,19 @@ function srMissing(sheet){
 const srPendingReward = row => ["swap", "temp", "auto", "khatib", "held"].includes(row?.src);   /* held: معلّقة بلا تسجيل، لا تُحتسب (قرار المالك 25/12/2026) */
 const srLegacyProposal = row => srPendingReward(row) && !["khatib", "held"].includes(row.src);
 const srRecordingKey = (fri, mosque) => fri + "|" + nkey(String(mosque || "").replace(/^مسجد\s+/, ""));
-const SR_REC = { key:"", data:[], loading:false, err:false, gen:0 };
+const SR_REC = { key:"", data:[], loading:false, err:false, gen:0, at:0, busy:false };
 async function srLoadRecordings(FR){
   const a = FR[0], z = FR.at(-1), dept = jlSec(), scope = String(S.me?.id || "") + "|" + dept + "|" + a;
-  if (SR_REC.key === scope) return;
-  const gen = ++SR_REC.gen; SR_REC.key = scope; SR_REC.data = []; SR_REC.loading = true; SR_REC.err = false;
+  /* تسجيل وصل بعد فتح الصفحة يظهر عند أول رسم بعد دقيقة، والمعروض يبقى أثناء التحديث */
+  const same = SR_REC.key === scope; if (same && (SR_REC.busy || Date.now() - SR_REC.at < 6e4)) return;
+  const gen = ++SR_REC.gen; SR_REC.key = scope; SR_REC.busy = true; if (!same) { SR_REC.data = []; SR_REC.loading = true; SR_REC.err = false; }
   try {
     const r = await sbAll("sermon_recs", { select:"id,fri,mosque,khatib,comm,proof,dept,path,secs,kh_id", filter:q => q.eq("kind", "sermon").eq("dept", dept).gte("fri", a).lte("fri", z), order:[["id",true]] });
     if (SR_REC.gen !== gen) return;
     SR_REC.err = !!r.error || r.complete === false;
-    SR_REC.data = (r.data || []).filter(x => x.mosque && x.khatib && !x.proof?.withdrawn && x.proof?.ref_dec?.ok !== false);
+    if (!SR_REC.err || !same) SR_REC.data = (r.data || []).filter(x => x.mosque && x.khatib && !x.proof?.withdrawn && x.proof?.ref_dec?.ok !== false);
   } catch (_) { if (SR_REC.gen === gen) SR_REC.err = true; }
-  finally { if (SR_REC.gen === gen) { SR_REC.loading = false; srRefreshPopEvidence(); if (S.view === "rewards" && $("#drawer").hidden && !SR.pop) render(); } }
+  finally { if (SR_REC.gen === gen) { SR_REC.loading = SR_REC.busy = false; SR_REC.at = Date.now(); srRefreshPopEvidence(); if (S.view === "rewards" && $("#drawer").hidden && !SR.pop) render(); } }
 }
 /* البديل المعتمد اختيار يدوي فقط. التواريخ من صفوف الجمع المعتمدة، لا من سجل المكافآت أو التسجيلات. */
 const SR_SUB = { key:"", rows:new Map(), loading:false, err:false, gen:0 };
@@ -310,7 +312,7 @@ function srPopBase(btn){
   const b = btn.getBoundingClientRect(); const w = 300;
   p.style.top = Math.min(window.innerHeight - p.offsetHeight - 10, b.bottom + 6) + "px";
   p.style.left = Math.max(10, Math.min(window.innerWidth - w - 10, b.left + b.width / 2 - w / 2)) + "px";
-  p.dataset.key = key;
+  p.dataset.key = key; void srLoadRecordings(fridays(...srMonth()));
 }
 function srPopClose(){ SR.pop?.remove(); SR.pop = null; const ov = document.getElementById("srp-ov"); if (ov) ov.hidden = true; }
 /* JL-SR-UNAUTO (طلب يوسف 06/12/2026): «إلغاء التعبئة التلقائية» بجانبها في السجل والمكافآت.

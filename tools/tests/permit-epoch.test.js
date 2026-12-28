@@ -6,11 +6,11 @@ const M = f => fs.readFileSync(path.join(__dirname, "../../src/modules", f), "ut
 const a63 = M("add63.js"), a73 = M("add73.js");
 const cut = (s, a, b) => s.slice(s.indexOf(a), s.indexOf(b, s.indexOf(a)));
 
-function load(S, aps){
+function load(S, aps, held = []){
   const src = cut(a63, "function permitSince(){", "/* أرقام منسقي الجالية") + "\n" + cut(a73, "function apPermit(e, a){", "function apBadge(");
   const addDays = (d, n) => { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
-  return new Function("S", "TODAY", "addDays", "apprCtx", "apprOf", "crsCovered", "crsGroup", src + "; return { permitSince, permitFresh, permitDue, permitNeeds, apPermit, apStage };")(
-    S, "2026-12-10", addDays, () => ({}), e => aps[e.id], () => false, () => []);
+  return new Function("S", "TODAY", "addDays", "apprCtx", "apprOf", "crsCovered", "crsGroup", "PAU", "pauHeldOf", src + "; return { permitSince, permitFresh, permitDue, permitNeeds, apPermit, apStage };")(
+    S, "2026-12-10", addDays, () => ({}), e => aps[e.id], () => false, () => [], { L:null }, id => held.includes(id));
 }
 const E = [{ id:"old", doc:"1-1", status:"قائم" }, { id:"new", doc:"2-2", status:"قائم" }, { id:"done", doc:"3-3", status:"قائم" }];
 const aps = { old:{ k:"ok", date:"2026-11-26" }, new:{ k:"ok", date:"2026-12-02" }, done:{ k:"ok", date:"2026-12-05" } };
@@ -60,4 +60,16 @@ test("ترحيل الخادم: كشف الحقول الناقصة السبعة،
   assert.match(up, /after insert or update of approval on public\.watheqa_docs/);
   assert.doesNotMatch(up, /delete from public\.permits|delete from permits/i, "لا يُحذف أي تصريح");
   for (const x of ["acts_permit_miss", "watheqa_docs_permit_miss", "permit_miss_log", "permit_epoch"]) assert.ok(down.includes(x), x);
+});
+
+test("v790: موافقة كتابها لم يرجع رسميًا أو معلّقة على جهة أخرى لا تدخل «إصدار الكل» من أي قائمة", () => {
+  const F = load({ E, permits:[], grants:[], pdone:new Map(), permitEpoch:"" }, aps, ["new"]);
+  assert.deepEqual(F.permitNeeds().map(x => x.e.id).sort(), ["done", "old"]);
+  const a = M("add443.js"), src = a.slice(a.indexOf("const pauHeld ="), a.indexOf("const pauCut ="));
+  const R = (letter_id, reply_id, o = {}) => ({ letter_id, reply_id, act_id:"a" + letter_id, letter_no:"n" + letter_id, state:"review", reason:"الرد مكتوب ولم يرجع كتابه رسميًا بعد", ...o });
+  const F2 = new Function("PAU", "wqParent", src + "; return { pauHeldOf, pauHeldW, pauHeldL };")({ L:[R("1", "10"), R("2", "20", { reason:"الموافقة معلّقة على موافقة جهة أخرى" }), R("3", "30", { state:"issued" }), R("4", "9"), R("4", "40", { state:"issued", reason:"" })] }, w => w.par ? { id:w.par } : null);
+  assert.deepEqual([F2.pauHeldOf("a1", "n1"), F2.pauHeldOf("a1", "x"), F2.pauHeldOf("a2"), F2.pauHeldOf("a3"), F2.pauHeldOf("")], [true, false, true, false, false]);
+  assert.equal(F2.pauHeldOf("a4"), false, "رد أحدث صدر تصريحه يُسقط حجز الأقدم"); assert.ok(F2.pauHeldW({ id:"10", par:"1" })); assert.equal(F2.pauHeldW({ id:"40", par:"4" }), undefined);
+  assert.match(M("add65.js"), /function pWqItems0\(w\)\{ if \(pauHeldW\(w\)\) return \[\];/, "الكتاب المحجوز لا يصدر منه شيء جماعيًا، بجدول أو بدونه");
+  assert.match(M("add91.js"), /piBulkRun0\(ids\)\{ if \(!PAU\.L\) await pauLoad\(\);[\s\S]*pauHeldOf\(e\.id, e\.doc\)/); assert.match(M("add203.js"), /pauHeldOf\(o\.id, o\.doc\)/);
 });

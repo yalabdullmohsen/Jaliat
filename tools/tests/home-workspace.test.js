@@ -53,3 +53,11 @@ test("بنود الرئيسية: ما تضيفه الوحدات (الأولوي�
   const r = f(() => ({}), x => x.t, () => false, actions, dates, () => [{ t:"مهمة" }], () => [{ t:"مهمة" }, { t:"كتاب" }], () => [{ t:"درس" }]);
   assert.deepEqual(r.a.map(x => x.t), ["كتاب", "أولوية"]); assert.deepEqual(r.d.map(x => x.t), ["درس", "موعد رادار"]);
 });
+
+test("المطّلع يرى الموعد القريب ولا يُطلب منه إجراء لا يملكه، والموظف يبقى له إجراؤه", () => {
+  const src = js.slice(js.indexOf("function wsDates0()"), js.indexOf("\nconst wsItem"));
+  const run = canWrite => new Function("S", "TODAY", "WS_DAYS", "wsIn", "wsWhen", "diffDays", "staffPermit", "BK_OFF", "hallBy", src + "; return wsDates0();")(
+    { canWrite, E:[], byId:new Map([["a1", { id:"a1", live:true }]]), permits:[{ act_id:"a1", no:"P-1", until:"2026-12-12" }], bks:[{ id:"b", day:"2026-12-11", status:"مبدئي", hall:"h", data:{} }] }, "2026-12-10", 7, () => true, d => d, () => 2, () => true, ["ملغى"], {});
+  assert.deepEqual(run(true).map(x => x.k), ["warn", "bad"]); assert.ok(run(true).every(x => x.nx));
+  assert.deepEqual(run(false).map(x => [x.k, x.nx]), [["gold", ""], ["gold", ""]]); assert.equal(run(false).length, 2);
+});

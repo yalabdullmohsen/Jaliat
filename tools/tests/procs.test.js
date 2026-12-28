@@ -9,7 +9,7 @@ const pure = js.slice(js.indexOf("/*PC-PURE*/"), js.indexOf("/*PC-PURE-END*/"));
 /* v246: المهل من «إعدادات المهل» (slaGet في add246) بالقيم الاحتياطية المطابقة */
 const sla = rd("src/modules/add246.js"), slaPure = sla.slice(sla.indexOf("/*SLA-PURE*/"), sla.indexOf("/*SLA-PURE-END*/"));
 const a241 = rd("src/modules/add241.js"), arPure = a241.slice(a241.indexOf("/* AR-COUNT-START */"), a241.indexOf("/* AR-COUNT-END */"));
-const G = new Function(arPure + slaPure + pure + "; return { PROC_DEFS, procEval, procStateIn, pcCond, pcActivityCtx };")();
+const G = new Function(require("./kw-time.js") + arPure + slaPure + pure + "; return { PROC_DEFS, procEval, procStateIn, pcCond, pcActivityCtx };")();
 const T = "2026-12-10";
 const env = o => ({ today: T, reqs: [], E: [], byId: new Map(), docBy: {}, permits: [], wq: [], exec: () => null, sc: [], rh: [], reviewed: [], sermons: () => null, ...o });
 const st = (k, e, o) => G.procStateIn(k, e, env(o));

@@ -124,4 +124,7 @@ select PM('ج2','شيخ ثان','الاختبار الثاني',2,'بعد صلا
 select ok(RS(104)='بانتظار الموافقة/0' and RS(105)='بانتظار الموافقة/0' and RS(106)='مرفوض/0','المتعدد والمرفوض للموظف');
 \ir full.sql
 \ir match.sql
+\ir notes.sql
+\ir letters.sql
+\ir kin.sql
 create table done(x int); insert into done values(1);

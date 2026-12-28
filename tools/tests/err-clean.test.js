@@ -24,3 +24,8 @@ test("ceLog المغلّف ينقّي الرسالة والمكدس", () => {
   M.ceLog("فشل 299999999990", "at x KW00TEST0000000000000000000000");
   assert.deepEqual(sent.at(-1), ["فشل <cid>", "at x <iban>"]);
 });
+
+test("خطأ المخزن الذي رسالته «{}» يُسجَّل باسمه لا فارغًا", () => {
+  sent.length = 0; M.logErr("wq_att", { message:"{}", name:"StorageUnknownError", stack:"" });
+  assert.match(sent[0][0], /\[wq_att\] StorageUnknownError/);
+});

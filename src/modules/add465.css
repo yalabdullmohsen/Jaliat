@@ -1,0 +1,7 @@
+/* v790: كتب تحتاج حركة */
+.wp{margin:0 0 var(--space-4)}.wp>summary{cursor:pointer;min-height:48px;display:flex;align-items:center}
+.wp-l{display:grid;gap:var(--space-2);padding-top:0}
+.wp-r{display:grid;grid-template-columns:minmax(0,1fr) 10rem 8rem;gap:var(--space-2);align-items:center;padding:var(--space-2) 0;border-top:1px solid var(--color-border)}
+.wp-t{display:grid;gap:var(--space-1);min-height:44px;padding:var(--space-1) 0;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.wp-r>.chip{justify-self:start}.wp-t:hover b{text-decoration:underline}
+@media(max-width:560px){.wp-r{grid-template-columns:minmax(0,1fr) auto}.wp-t{grid-column:1/-1}}

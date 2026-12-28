@@ -19,16 +19,16 @@ function askSection(title, list, pick, cap = 1500){ const L = (Array.isArray(lis
 function askSnapshot(){ const parts = [];
   try { const E = (S.E || []).map(e => ({ n:e.n, type:e.type, comm:e.comm, mosque:e.mosName || (S.mosques || []).find(m => m.id === e.mosque)?.name || e.mosque, gov:e.gov, area:e.area, lect:Array.isArray(e.lect) ? e.lect.join("، ") : (e.lect || (e.names || []).join("، ")), lang:e.lang,
       time:e.time, days:(e.days || []).map(d => DAYS[d]).join("،"), aud:e.aud || "رجال", start:e.start, end:e.end, status:e.st, doc:e.doc, title:e.title || e.topic,
-      conflict:(e.cf || []).length ? (e.cf || []).map(c => (c.k === "lect" ? "نفس المحاضر مع " : "نفس المسجد مع ") + (c.o?.n ?? "")).join("، ") : "" }));
+      conflict:(e.cf || []).length ? (e.cf || []).map(c => (c.k === "lect" ? "نفس المحاضر مع " : (c.o ? cfMos(e, c.o) : "نفس المسجد") + " مع ") + (c.o?.n ?? "")).join("، ") : "" }));
     parts.push(askSection("الأنشطة", E, ["n","type","comm","mosque","gov","area","lect","lang","time","days","aud","start","end","status","doc","title","conflict"], 2500)); } catch (e) { logErr("add190:24", e); }
   const safe = (t, f) => { try { const s = f(); if (s) parts.push(s); } catch (e) { console.warn("ask", t, e); } };
   safe("comms", () => askSection("الجاليات", S.comms));
   safe("coords", () => askSection("المنسقون", S.coords, ["comm","name","role","lang","gov"]));
   safe("mosques", () => askSection("المساجد", S.mosques, ["id","name","area","gov","kind","imam"]));
   safe("khatibs", () => askSection("خطباء الجمعة", S.khatibs, ["name","mosque","comm","area","gov","lang","status","approval"]));
-  safe("docs", () => askSection("الموافقات (الوثائق)", S.docs, ["no","comm","coord","start","end","date","lect","mosque","note"]));
+  safe("docs", () => askSection("الموافقات", S.docs, ["no","comm","coord","start","end","date","lect","mosque","note"]));
   safe("permits", () => askSection("التصاريح", (S.permits || []).map(p => ({ code:p.code || p.no || p.id, comm:p.comm, sheikh:p.data?.sheikh || p.lect, mosque:p.data?.mosque || p.mosque,
-      days:p.data?.days || p.days, time:p.data?.time || p.time, issued_at:(p.issued_at || "").slice(0, 10), status:p.revoked ? "ملغى" : "ساري" })), null, 1500));
+      days:p.data?.days || p.days, time:p.data?.time || p.time, issued_at:kwIso(p.issued_at), status:p.revoked ? "ملغى" : "ساري" })), null, 1500));
   safe("reqs", () => askSection("الطلبات الواردة", S.reqs, ["id","kind","comm","coord","status","created_at","title","subject","note"]));
   safe("tasks", () => askSection("المهام", (S.tasks || []).map(t => ({ title:t.title, status:t.status, due:t.due, prio:t.prio,
       assignee:(S.profiles || []).find(p => p.id === t.assignee)?.name || "", by:(S.profiles || []).find(p => p.id === t.assigner)?.name || "" }))));

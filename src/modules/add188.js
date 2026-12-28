@@ -85,7 +85,7 @@ const PIN = {
       const r = R.get(String(x.id));
       return r ? !PIN.requestDone(r) && !PIN.replied(r) && r.status !== "بانتظار الموافقة" : x.sum?.status !== "بانتظار الموافقة";
     });
-    const done = scoped.filter(r => (PIN.requestDone(r) || PIN.sentForApproval(r)) && String(r.updated_at || r.created_at || "").slice(0,10) >= since);
+    const done = scoped.filter(r => (PIN.requestDone(r) || PIN.sentForApproval(r)) && kwIso(r.updated_at || r.created_at) >= since);
     return { open, rep:scoped.filter(PIN.replied), done, followDone:(follow || []).filter(x => x.stage === "sent"), R };
   },
   counts(L) { const c = {}; for (const x of L || []) c[x.k] = (c[x.k] || 0) + 1; return c; },
@@ -95,7 +95,7 @@ if (typeof module !== "undefined") module.exports = PIN;
 
 S.pin = []; S.pinAt = 0;
 S.pfu = [];
-async function pinLoad(){ const [{ data, error }, F] = await Promise.all([sb.rpc("staff_portal_inbox"), sb.rpc("staff_portal_followup")]);
+async function pinLoad(){ if (womenOnly()) return; /* البوابة لقسم الرجال وحده في الخادم */ const [{ data, error }, F] = await Promise.all([sb.rpc("staff_portal_inbox"), sb.rpc("staff_portal_followup")]);
   S.pinErr = !!error; if (error) { if (!/غير مصرح/.test(error.message || "")) writeFail(error); return; } /* v385: ما رُفع وينتظر الموافقة لا ينتظر الموظف: مكانه «المعاملات المؤكدة» وحدها */
   S.pin = (data || []).filter(x => !(x.k === "request" && x.sum?.status === "بانتظار الموافقة"));
   /* v405: نسيت الرقم وما لم يُبلَّغ صاحبه من مصدر المتابعة، ولا يخرج من العدّاد حتى يُعلَّم */
@@ -112,8 +112,7 @@ function pinDoneRequest(r){
   const d=r.data||{}, state=PIN.requestState(r), status=(r.status==="مرفوض"||r.status==="ملغى")?r.status:PIN.inquiryAnswered(r)&&!["معتمد","مكتمل"].includes(r.status)?"مكتمل":r.status;
   return `<article class="pv-r"><div class="pv-n"><b><span class="num">${esc(rqNo(r))}</span> · ${esc(rq5Kind(r))} · ${esc(d.by?.name || d.coord || "")}</b><span>${esc(d.subj || d.comm || "")}</span><span><span class="chip ${PIN.hasReply(r) ? "ok" : ""}">${esc(state)}</span> · ${esc(status)} · ${esc(fmtTime(r.updated_at || r.created_at))}</span></div><div class="pv-b"><button type="button" class="btn btn-ghost" data-pin="request|${esc(r.id)}">عرض الطلب</button></div></article>`;
 }
-function pinBadge(){ const b = document.querySelector('#nav [data-nav="portal"]'); if (!b) return; const n = pinView().open.length;
-  let s = b.querySelector(".nb"); if (!s) { s = document.createElement("span"); s.className = "nb"; b.appendChild(s); } s.textContent = n || ""; s.hidden = !n; }
+function pinBadge(){ navCount("portal", pinView().open.length); }
 /* صف الطلب بكل أزراره في مكان واحد (v664، كانت ست وحدات تعدّله بعد الرسم): التجديد: نسخ الكتاب (add328)، تم التأكيد (add341)، لا يرغب (add335)، حذف (add343). والطلب: من أنجزه (add333) و«تم عمل اللازم» (add336) */
 /* أزرار طلب التجديد في «طلبات البوابة» و«طلبات المنسقين»: نسخ الكتاب، والحسم عند جوابين، وتم التأكيد، ولا يرغب، وحذف من القائمة */
 function pinRenewBtns(x, v){ const id = String(x.id), two = x.k === "renew" && x.sum?.two, rn = !two && pinRenewScope(x.k, id, v), key = rn ? rrmKey(x.k, id) : "";

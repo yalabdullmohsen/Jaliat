@@ -18,11 +18,11 @@ function cmForm(){ const groups = [...new Set(S.comms.map(c => c.group).filter(B
     ${fld("cm-p", "هاتف المنسق", `<input class="f num" id="cm-p" inputmode="tel" dir="ltr">`)}
     <span class="hint">اسم الجالية يُكتب تلقائيًا «اللغة - المنسق»، ويُضاف المنسق إلى «المنسقون» معها.</span>`,
     `<button class="btn btn-primary" data-cmsave>حفظ الجالية</button><button class="btn btn-ghost" data-close>إلغاء</button>`); }
-async function cmSave(btn){ const shut = drawerNow(); const g0 = $("#cm-g").value, grp = g0 === "__new" ? $("#cm-gn").value.trim() : g0, lang = $("#cm-l").value.trim(), co = $("#cm-c").value.trim(), ph = $("#cm-p").value.replace(/\D/g, "");
-  if (!grp || !lang || !co) return toast("اكتب المجموعة واللغة واسم المنسق"); if (ph && ph.length < 8) return toast("رقم الهاتف غير صحيح");
-  const name = `${lang} - ${co}`; if (S.comms.some(c => c.name === name)) return toast("هذه الجالية موجودة");
-  btn.disabled = true;
-  const C = [...S.comms, { no:Math.max(0, ...S.comms.map(c => +c.no || 0)) + 1, lang, name, coord:co, group:grp }];
+/* ما كُتب في النموذج بعد فحصه، وقائمة الجاليات بعد إضافته. لا شيء إن نقص أو تكرر (والسبب في التنبيه) */
+function cmRead(){ const g0 = $("#cm-g").value, grp = g0 === "__new" ? $("#cm-gn").value.trim() : g0, lang = $("#cm-l").value.trim(), co = $("#cm-c").value.trim(), ph = $("#cm-p").value.replace(/\D/g, ""), name = `${lang} - ${co}`;
+  const bad = !grp || !lang || !co ? "اكتب المجموعة واللغة واسم المنسق" : ph && ph.length < 8 ? "رقم الهاتف غير صحيح" : S.comms.some(c => c.name === name) ? "هذه الجالية موجودة" : ""; if (bad) { toast(bad); return null; }
+  return { lang, co, ph, name, C:[...S.comms, { no:Math.max(0, ...S.comms.map(c => +c.no || 0)) + 1, lang, name, coord:co, group:grp }] }; }
+async function cmSave(btn){ const shut = drawerNow(); const m = cmRead(); if (!m) return; const { lang, co, ph, name, C } = m; btn.disabled = true;
   const K = [...S.coords, { comm:name, lang, name:co, role:"منسق", phone:ph, status:"نشط" }];
   try { await T.ref("comms", C); await T.ref("coords", K); S.comms = C; S.coords = K; shut(); toast("أُضيفت الجالية ومنسقها ✓"); render(); }
   catch (e) { btn.disabled = false; writeFail(e); } }

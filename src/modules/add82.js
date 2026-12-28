@@ -7,7 +7,7 @@ const dpOnly = () => document.body.classList.contains("dp-only");
 const noteDept = id => S.meta.get("notes:" + id)?.dept || DP_LEGACY;
 
 const dpMyItems = () => DP.items.filter(x => x.dept === dpMe());
-const dpDoneAt = x => x.data?.done_at || (x.status === "منجز" ? (x.updated_at || "").slice(0, 10) : "");
+const dpDoneAt = x => x.data?.done_at || (x.status === "منجز" ? kwIso(x.updated_at) : "");
 const dpDays = (a, b) => Math.max(0, Math.round((new Date(b) - new Date(a)) / 864e5));
 
 async function dpLoadNotes(){
@@ -95,14 +95,17 @@ function dpBackupsView(){
 }
 /* v259: نسخة قسم فارغة (لا جداول أو كلها بلا صفوف): ملف Excel صالح بورقة «لا بيانات لهذا القسم» بدل تعطل writeFile على مصنف بلا أوراق */
 function dpBkEnsureSheet(X, wb){ if (!wb.SheetNames || !wb.SheetNames.length) X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([["لا بيانات لهذا القسم"]]), "لا بيانات لهذا القسم"); return wb; }
-async function dpBkXlsxLegacy(id){
-  const { data, error } = await sb.from("dept_backups").select("*").eq("id", id).single(); if (error) return toast(arFail("تعذّر التنزيل", error));
+async function dpBkFile(data){
   await loadXLSX(); const wb = XLSX.utils.book_new(); wb.Workbook = { Views:[{ RTL:true }] };
-  const NM = { dept_items:"السجلات", notes:"الملاحظات", feature_requests:"طلبات الإضافة" };
+  const NM = { dept_items:"السجلات", notes:"الملاحظات", feature_requests:"طلبات الإضافة", audit:"سجل التعديلات" };
   const flat = r => { const o = {}; for (const [k, v] of Object.entries({ ...r, ...(r.data && typeof r.data === "object" ? r.data : {}) })) if (k !== "data") o[k] = v && typeof v === "object" ? JSON.stringify(v) : v; return o; };
   for (const [t, rows] of Object.entries(data?.data?.tables || {})) if (rows?.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.map(flat)), NM[t] || t);
   dpBkEnsureSheet(XLSX, wb);
-  XLSX.writeFile(wb, `نسخة-${dpShort(data?.dept)}-${String(data?.at || TODAY).slice(0, 10)}.xlsx`);
+  XLSX.writeFile(wb, `نسخة-${dpShort(data?.dept)}-${kwIso(data?.at || TODAY)}.xlsx`);
+}
+async function dpBkXlsxLegacy(id){
+  const { data, error } = await sb.from("dept_backups").select("*").eq("id", id).single(); if (error) return toast(arFail("تعذّر التنزيل", error));
+  return dpBkFile(data);
 }
 for (const [v, draw] of [["report", dpReportView], ["stats", dpStatsView], ["backups", dpBackupsView]]) pageOn(v, { when:dpOnly, draw });
 

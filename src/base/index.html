@@ -309,6 +309,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <p class="err" id="lg-err" hidden></p>
       <button id="lg-go" class="btn btn-primary btn-lg" type="submit">الدخول إلى النظام</button>
     </form>
+    <a class="lg-portal" id="lg-portal" href="portal.html">منسق أو خطيب أو محاضر؟ <b>ادخل من البوابة</b></a>
     <p class="fine">النظام خاص بموظفي الإدارة. الحسابات ينشئها مدير النظام.</p>
   </div>
 </div>
@@ -321,6 +322,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <button data-nav="inbox"><svg><use href="#i-req"/></svg><span>طلبات المنسقين</span></button>
       <button data-nav="acts"><svg><use href="#i-list"/></svg><span>الأنشطة</span></button>
       <button data-nav="permits"><svg><use href="#i-qr"/></svg><span>التصاريح</span></button>
+      <button data-nav="halaqat"><svg><use href="#i-book"/></svg><span>حلقات التحفيظ</span></button>
       <button data-nav="sermrec"><svg><use href="#i-mic"/></svg><span>تسجيلات الخطب</span></button>
       <button data-nav="watheqa"><svg><use href="#i-doc"/></svg><span>وثيقة</span></button>
       <div class="ng" data-g="1"><button type="button" class="sep" data-ng="1" aria-expanded="true"><span>المتابعة اليومية</span><svg class="ng-ch"><use href="#i-chev"/></svg></button><div class="ng-b">
@@ -334,7 +336,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <button data-nav="cal"><svg><use href="#i-cal"/></svg><span>التقويم</span></button>
       <button data-nav="weekly"><svg><use href="#i-cal"/></svg><span>الجدول الأسبوعي</span></button>
       <button data-nav="lmap"><svg><use href="#i-pin"/></svg><span>خريطة الدروس</span></button>
-      <button data-nav="docs"><svg><use href="#i-doc"/></svg><span>الوثائق</span></button>
+      <button data-nav="docs"><svg><use href="#i-doc"/></svg><span>الموافقات</span></button>
       </div></div>
       <div class="ng" data-g="3"><button type="button" class="sep" data-ng="3" aria-expanded="true"><span>الجاليات والخطباء</span><svg class="ng-ch"><use href="#i-chev"/></svg></button><div class="ng-b">
       <button data-nav="comms"><svg><use href="#i-people"/></svg><span>الجاليات</span></button>
@@ -363,7 +365,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <button data-nav="changes"><svg><use href="#i-log"/></svg><span>سجل التحديثات</span></button>
       </div></div>
       <div class="ng admin-only" data-g="7" hidden><button type="button" class="sep" data-ng="7" aria-expanded="true"><span>الإدارة</span><svg class="ng-ch"><use href="#i-chev"/></svg></button><div class="ng-b">
-      <button data-nav="staffday"><svg><use href="#i-users"/></svg><span>نشاط الموظفين</span></button>
+      <button data-nav="staffday"><svg><use href="#i-users"/></svg><span>سجل إنجاز الموظفين</span></button>
       <button data-nav="users" class="admin-only" hidden><svg><use href="#i-users"/></svg><span>المستخدمون والصلاحيات</span></button>
       <button data-nav="backups" class="admin-only" hidden><svg><use href="#i-shield"/></svg><span>النسخ الاحتياطية</span></button>
       <button data-nav="audit"><svg><use href="#i-log"/></svg><span>سجل التعديلات</span></button>
@@ -380,13 +382,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   <div class="main">
     <header class="top">
       <button class="menu-btn" id="menu" aria-label="القائمة"><svg width="20" height="20"><use href="#i-menu"/></svg></button>
-      <h2 id="title"></h2>
+      <h2 id="title" aria-level="1"></h2>
       <button class="finder" id="finder" type="button" aria-label="البحث الذكي"><svg><use href="#i-search"/></svg><span>ابحث في كل شيء…</span><span class="kbd">Ctrl K</span></button>
       <button class="btn bell" id="bell" type="button" title="التنبيهات" aria-label="التنبيهات"><svg width="16" height="16"><use href="#i-bell"/></svg><span class="bn" hidden></span></button>
       <span class="ro" id="ro" hidden>عرض فقط</span>
       <button class="btn btn-primary" id="add-act" aria-label="إضافة نشاط" hidden><svg width="18" height="18"><use href="#i-plus"/></svg><span>إضافة نشاط</span></button>
     </header>
-    <section class="view" id="view"><div class="loading">جارٍ تحميل بيانات القسم…</div></section>
+    <main class="view" id="view"><div class="loading">جارٍ تحميل بيانات القسم…</div></main>
   </div>
 </div>
 
@@ -592,12 +594,33 @@ const T = {
     if (!r.ok) throw { code:"ENJ409", tbl, id, gone:!!r.gone, conflicts:r.conflicts || [], row:r.row };
     srvSnap(tbl, id); return r.row; },
   async del(tbl, id){ const { error, count } = await sb.from(tbl).delete({ count: "exact" }).eq("id", id); if (error) throw error; if (count === 0) throw { code: "42501" }; },
-  /* القوائم: يُرسل ما أُضيف وما عُدّل وما حُذف، لا القائمة كلها. يعيد أرقام المساجد التي بدّلها الخادم لأن زميلًا سبق إليها */
+  /* القوائم: يُرسل ما أُضيف وما عُدّل وما حُذف، لا القائمة كلها. يعيد أرقام المساجد التي بدّلها الخادم لأن زميلًا سبق إليها.
+     دالة واحدة (v754): كانت حولها طبقتان، إحداهما تُسقط هذا الرد فيتعطل حفظ نشاط بمسجد غير مسجل */
   async ref(r, list){
+    if (r === "comms") commDupGuard(list);
+    if (r === "coords") list = list.map(k => S.renamed?.[k.comm] ? { ...k, comm:S.renamed[k.comm] } : k);   /* حفظ قديم متأخر لا يعيد الاسم القديم */
+    const old = r === "comms" ? (S.comms || []).slice() : null, ids = await this.refSave(r, list);
+    if (old) commRenamed(old, list);
+    try { derive(); } catch (e) { logErr("ref:derive", e); }
+    return ids; },
+  async refSave(r, list){
     const ops = refOps(r, T.base("refs", jlRef(r))?.list || [], list); if (!ops.length) return {};
     const { data:x, error } = await sb.rpc("ref_save", { p_ref:jlRef(r), p_ops:ops }); if (error) throw error;
     T.done(x, "refs", jlRef(r)); return x.ids || {}; },
 };
+/* الجالية لا تتكرر باسم شبه مطابق (طلب يوسف 1/12/2026): «نيبالية - فلان» هي «النيبالية - فلان» */
+const commKey = s => norm(String(s || "")).replace(/[\s\-–—_ـ.]/g, "").replace(/^ال/, "");
+function commDupGuard(list){ const old = new Set((S.comms || []).map(c => c.name)), seen = new Map();
+  for (const c of list) { const k = commKey(c?.name); if (!k) continue; const o = seen.get(k);
+    if (o && o !== c.name && (!old.has(c.name) || !old.has(o))) throw new Error(`الجالية «${c.name}» موجودة باسم «${o}»، عدّل الموجودة بدل إضافة جديدة`);
+    if (!o) seen.set(k, c.name); } }
+/* إعادة تسمية جالية: الخادم ينقل الاسم (ref_source_sync) إلى المنسقين والموافقات والأنشطة والخطباء وحسابات البوابة؛ وهنا تُحدَّث النسخة المعروضة وحدها */
+function commRenamed(old, list){ const ren = {}; for (const n of list) { const o = old.find(x => x.no === n.no); if (o && o.name !== n.name) ren[o.name] = n.name; }
+  if (!Object.keys(ren).length) return;
+  S.renamed = { ...S.renamed, ...ren }; setTimeout(() => { for (const k of Object.keys(ren)) delete S.renamed[k]; }, 6e4);
+  const nw = L => (L || []).map(x => ren[x.comm] ? { ...x, comm:ren[x.comm] } : x); S.coords = nw(S.coords); S.docs = nw(S.docs);
+  let n = 0; for (const M of [S.acts, S.khatibs]) for (const [id, a] of M || []) if (ren[a.comm]) { M.set(id, { ...a, comm:ren[a.comm] }); if (M === S.acts) n++; }
+  toast(`حُدّث الاسم تلقائيًا في المنسقين والأنشطة (${arCount(n, "نشاط")})`); }
 /* آخر ما وصل من الخادم لكل سجل (نصًا، فلا يتغير بتعديل الكائن)، وS.snap نسخته لحظة فتح النافذة */
 const SRV = new Map();
 const SRV_L = { requests:"reqs", permits:"permits", bookings:"bks" };   /* قوائم تُحمَّل بمصفوفات لا بخرائط */
@@ -668,6 +691,8 @@ function qhHit(H, w){ if (H.includes(w)) return true; if (w.length < 4 || /^\d+$
   return false; }
 function qhas(hay, q){ const W = qWords(q); if (!W.length) return true; const H = qn(hay); return H.includes(W.join("")) || W.every(w => qhHit(H, w)); }
 const lectNames = s => String(s||"").split(/[\/،؛]/).map(nkey).filter(x => x.length > 3);
+/* أسماء المحاضرين كما كُتبت، للعرض. مفاتيح lectNames بلا مسافات فلا تُعرض */
+const lectShow = s => String(s||"").split(/[\/،؛]/).map(x => x.trim().replace(/^(?:الشيخ|مولانا|الدكتور|د\.)\s*/, "").replace(/\s+/g, " ")).filter(x => nkey(x).length > 3);
 function slot0(t){
   t = t || ""; const h = w => t.includes(w);
   if (h("الفجر") || h("الصبح")) return [270,360];
@@ -734,7 +759,7 @@ function issues(e){
   const miss = [!e.type && "النوع", !e.comm && "الجالية", !e.mosque && "المسجد", (!e.start || !e.end) && "التاريخ", (!e.daily && !e.days.length) && "اليوم"].filter(Boolean);
   if (miss.length) out.push({lv:"bad", t:"ناقص: " + miss.join("، ")});
   if (e.start && e.end && e.end < e.start) out.push({lv:"bad", t:"تاريخ النهاية قبل البداية"});
-  for (const c of e.cf) out.push({lv:"bad", t: (c.k === "lect" ? "المحاضر نفسه في نشاط آخر بالوقت نفسه" : "نشاط آخر في المسجد نفسه بالوقت نفسه") + ` (رقم ${c.o.n})`});
+  for (const c of e.cf) out.push({lv:"bad", t: (c.k === "lect" ? "المحاضر نفسه في نشاط آخر بالوقت نفسه" : c.o.mosque !== e.mosque ? `نشاط آخر بالوقت نفسه في «${c.o.mosName}»، وقد يكون المسجد نفسه باسم آخر` : "نشاط آخر في المسجد نفسه بالوقت نفسه") + ` (رقم ${c.o.n})`});
   if (!e.sl && e.time !== undefined) out.push({lv:"warn", t:"الوقت غير محدد بدقة"});
   if (!e.lect) out.push({lv:"warn", t:"المحاضر غير مذكور"});
   if (e.doc && !e.doc_) out.push({lv:"warn", t:"الموافقة غير مسجلة"});
@@ -749,7 +774,7 @@ const conflicts = () => S.E.filter(e => e.cf.length);
 
 /* ---------------- views ---------------- */
 const TITLES = {home:"الرئيسية", khatibs:"خطباء الجاليات", acts:"الأنشطة", comms:"الجاليات", comm:"الجالية", cal:"التقويم", stats:"الإحصائيات",
-  mosques:"المساجد", docs:"الوثائق", coords:"المنسقون", notes:"الملاحظات", users:"المستخدمون والصلاحيات", audit:"سجل التعديلات"};
+  mosques:"المساجد", docs:"الموافقات", coords:"المنسقون", notes:"الملاحظات", users:"المستخدمون والصلاحيات", audit:"سجل التعديلات"};
 /* التنقل: go:to يحوّل الاسم (صفحة محذوفة أو مدموجة) أو يوقفه بقيمة فارغة، ثم go:pre قبل الرسم وgo:done بعده */
 function go(v, opt){
   part(iaCloseMobile); v = hookPipe("go:to", x => x, v); if (!v) return;
@@ -890,15 +915,18 @@ function vNotes0(){
 
 /* ---------------- drawer & forms ---------------- */
 let DRWN = 0;   /* رقم النافذة المفتوحة: يتغير مع كل فتح */
+/* مكان لوحة المفاتيح قبل فتح النافذة: يعود إليه بعد إغلاقها إن بقي في الصفحة ولم ينتقل الموظف إلى غيره */
+let DR_BACK = null;
+function focusBack(el){ const a = document.activeElement; if (el && el !== document.body && el.isConnected && (!a || a === document.body)) el.focus({ preventScroll:true }); }
 function openDrawer(title, body, foot){ DRWN++;
-  const d = $("#drawer"); d.classList.remove("rd5-on");
+  const d = $("#drawer"); if (d.hidden) DR_BACK = document.activeElement; d.classList.remove("rd5-on");
   d.innerHTML = `<div class="drawer-h"><h3>${esc(title)}</h3><button class="x" data-close aria-label="إغلاق">×</button></div><div class="drawer-b">${body}</div><div class="drawer-f">${foot || ""}</div>`;
   bellClose(); d.hidden = false; $("#scrim").hidden = false; S.snap = new Map(SRV); S.snapL = Object.fromEntries(Object.values(SRV_L).map(l => [l, [...(S[l] || [])]]));
   const first = d.querySelector("input,select,textarea"); if (first && S.canWrite) first.focus();
   axDrawer();
 }
 function closeDrawer(){ const F = S.form; if (F?.kind === "mine" && F.dirty) { F.dirty = false; mineSave(false).then(() => { if (S.view === "mine") render(); }); }   /* الملاحظة الخاصة تُحفظ عند الإغلاق */
-  $("#drawer").hidden = true; $("#scrim").hidden = true; $("#drawer").innerHTML = ""; S.form = null; S.snap = S.snapL = null;
+  $("#drawer").hidden = true; $("#scrim").hidden = true; $("#drawer").innerHTML = ""; S.form = null; S.snap = S.snapL = null; focusBack(DR_BACK); DR_BACK = null;
   if (S.cmDirty) { S.cmDirty = false; setTimeout(render, 0); } }
 /* بعد انتهاء الحفظ: تُغلق نافذة النموذج الذي حُفظ وحده. إن فتح الموظف نموذجًا آخر أثناء الانتظار يبقى كما هو */
 const drawerNow = () => { const n = DRWN; return () => DRWN === n && !$("#drawer").hidden && (closeDrawer(), true); };   /* تُؤخذ قبل الانتظار، وتغلق تلك النافذة وحدها */
@@ -1132,7 +1160,7 @@ async function exportXlsx(){
   add("خطباء الجاليات", [...S.khatibs.values()].sort((a,b) => a.n - b.n).map((k,i) => ({"م":i+1,"الخطيب الأساسي":k.pri,"هاتف الأساسي":k.pph,"مدني الأساسي":k.pid,"الخطيب الاحتياط":k.bak,"هاتف الاحتياط":k.bph,"مدني الاحتياط":k.bid,"الجالية":k.label||k.comm,"المسجد":k.mosque,"المحافظة":k.gov,"المنطقة":k.area,"ملاحظات":k.note})));
   add("المنسقون", S.coords.map(c => ({"الاسم":c.name,"الصفة":c.role,"الجالية":c.comm,"اللغة":c.lang,"الهاتف":c.phone,"الحالة":c.status})));
   add("المساجد", S.mosques.map(m => ({"المسجد":"مسجد " + m.name,"المنطقة":m.area,"المحافظة":m.gov})));
-  add("الوثائق", S.docs.map(d => ({"رقم الوثيقة":d.no,"الموضوع":d.subj,"من":fmt(d.start),"إلى":fmt(d.end),"ملاحظات":d.notes})));
+  add("الموافقات", S.docs.map(d => ({"رقم الموافقة":d.no,"الموضوع":d.subj,"من":fmt(d.start),"إلى":fmt(d.end),"ملاحظات":d.notes})));
   add("الملاحظات", [...S.notes.values()].map(n => ({"التاريخ":fmt(n.date),"العنوان":n.title,"التفاصيل":n.body,"الأولوية":n.prio,"الحالة":n.status,"المصدر":n.src||""})));
   const data = XLSX.write(wb, {type:"array", bookType:"xlsx"});
   const url = URL.createObjectURL(new Blob([data], {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
@@ -1199,7 +1227,7 @@ const fmtTime = iso => { if (!iso) return ""; const t0 = new Date(iso).getTime()
 function vAudit0(){
   const A = AX_LABEL;   /* COH-1: أفعال التدقيق من المصدر الموحّد (add400) */
   const TB = {acts:"نشاط", khatibs:"خطيب", notes:"ملاحظة", refs:"سجل"};
-  const RF = {mosques:"المساجد", docs:"الوثائق", comms:"الجاليات", coords:"المنسقون"};
+  const RF = {mosques:"المساجد", docs:"الموافقات", comms:"الجاليات", coords:"المنسقون"};
   return `<div class="toolbar"><button class="btn btn-ghost" id="audit-reload">تحديث</button><span class="count">آخر ${arCount(S.audit.length, "عملية")}</span></div>
   <div class="panel"><div class="table-wrap"><table><thead><tr><th>الوقت</th><th>المستخدم</th><th>المنصب</th><th>العملية</th><th>النوع</th><th>التفاصيل</th></tr></thead><tbody>
   ${S.audit.map(x => `<tr${x.tbl === "acts" && S.acts.has(x.row_id) ? ` data-open="act:${esc(x.row_id)}"` : ""}><td class="num" style="white-space:nowrap">${fmtTime(x.at)}</td><td style="font-weight:600">${esc(whoName(x.user_id))}</td><td style="color:var(--muted)">${esc(whoTitle(x.user_id))}</td>
@@ -1280,7 +1308,7 @@ function live(){
   channel = sb.channel("all");
   for (const t of ["acts","khatibs","notes","refs"]) channel.on("postgres_changes", { event:"*", schema:"public", table:t }, p => {
     if (p.eventType === "DELETE") { if (t !== "refs") { S[t].delete(p.old.id); SRV.delete(t + ":" + p.old.id); } }
-    else putRow(t, p.new);
+    else if (p.new.data !== undefined) putRow(t, p.new);   /* v790: بيانات لم تتغير لا تصل مع التحديث، فلا تُفرَّغ القائمة */
     schedule(); loadAuditSoon();
     if (typeof onRemote === "function") onRemote(t, p);
   });
@@ -1325,13 +1353,16 @@ function showLogin0(msg){
 }
 $("#lg-form").addEventListener("submit", async ev => {
   ev.preventDefault();
-  const u = $("#lg-user").value.trim().toLowerCase(), p = $("#lg-pass").value;
+  /* لوحة المفاتيح العربية تكتب ٠-٩، والنسخ يضيف مسافات وعلامات اتجاه لا تُرى */
+  const u = $("#lg-user").value.replace(/[\s\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "").replace(/[٠-٩]/g, d => QH_DIG.indexOf(d)).replace(/[۰-۹]/g, d => QH_DIG2.indexOf(d)).toLowerCase(), p = $("#lg-pass").value;
   if (!u || !p) return showLogin("اكتب اسم المستخدم وكلمة المرور");
   const btn = $("#lg-go"); btn.disabled = true; btn.textContent = "جارٍ الدخول…";
   const email = u.includes("@") ? u : `${u}@${DOMAIN}`;
   const { data, error } = await sb.auth.signInWithPassword({ email, password: p });
   btn.disabled = false; btn.textContent = "الدخول إلى النظام";
-  if (error) return showLogin(authMsg(error, "اسم المستخدم أو كلمة المرور غير صحيحة"));
+  if (error) { showLogin(authMsg(error, "اسم المستخدم أو كلمة المرور غير صحيحة"));
+    /* رقم مدني أو هاتف مكان الاسم، أو محاولتان خاطئتان: غالبًا منسق أو خطيب فتح صفحة الموظفين */
+    if (/^\d{8,12}$/.test(u) || (showLogin.n = (showLogin.n || 0) + 1) > 1) { const l = $("#lg-portal"); l.classList.add("on"); $("#lg-err").after(l); } return; }
   $("#lg-pass").value = ""; start(data.session);
 });
 $("#logout").addEventListener("click", async () => { if (channel) sb.removeChannel(channel); if (presence) sb.removeChannel(presence); S.me = null; await leaveDevice(); location.hash = ""; location.reload(); });

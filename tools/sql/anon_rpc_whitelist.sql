@@ -12,6 +12,7 @@ declare
   wl_definer text[] := array[
     'account_request_status',   -- auth.html: حالة طلب الحساب (معرّف + اسم مستخدم)
     'request_account',          -- auth.html: طلب حساب جديد
+    'staff_pw_forgot', 'staff_pw_status', -- شاشة الدخول: طلب كلمة مرور جديدة بموافقة المالك، وحالته بمعرّفه العشوائي
     'counter_rows',             -- عدّاد عام للصفحة التعريفية (أعداد فقط)
     'injaz_public_stats',       -- about: إحصاءات عامة مجمّعة
     'has_perm',                 -- تُستدعى داخل سياسات RLS؛ لـanon تعيد false

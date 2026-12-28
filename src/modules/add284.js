@@ -38,5 +38,5 @@ document.addEventListener("input", ev => { if (ev.target.id === "nav-q") setTime
 function nvRun(){ try { nvLayout(); } catch (e) { logErr("nav284", e); } }
 hookOn("afterRender", () => setTimeout(nvRun, 0), "add284:nav");
 (function(){ let q = 0; const start = () => { const nav = document.getElementById("nav"); if (!nav) return;
-    new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; nvRun(); }); }).observe(nav, { childList:true, subtree:true }); nvRun(); };
+    new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; nvRun(); }); }).observe(nav, { childList:true, subtree:true }); if (S.me) nvRun(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start(); })();

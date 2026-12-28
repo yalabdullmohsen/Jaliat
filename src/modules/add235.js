@@ -131,16 +131,17 @@ function palRender(q){
   clearTimeout(palT); const L = $("#pal-l"); if (!L) return;
   const draw = () => {
     PAL.dym = null; PAL.direct = null; PAL.items = palSearch(q); PAL.sel = 0; PAL.q = q;
-    const toks = sWords(sNorm(q).replace(/^#/, "")), H = s => sxHighlight(s, toks, esc);
+    const toks = sWords(sNorm(q).replace(/^#/, "")), H = s => sxHighlight(s, toks, esc),
+      T = t => { const m = /^#(\d+)\s*·\s*/.exec(t); return (m ? `<span class="pid">#${esc(m[1])}</span>` : "") + H(m ? t.slice(m[0].length) : t); };   /* رقم النشاط صغير هادئ قبل الاسم */
     const rec = !String(q || "").trim() ? palRecent() : [];
     let g = "", h = rec.length ? `<div class="pal-g">آخر عمليات البحث</div><div class="pal-rec">${rec.map(r => `<button type="button" class="chip" data-palq="${esc(r)}">${esc(r)}</button>`).join("")}</div>` : "";
     if (PAL.direct) h += `<div class="pal-g">فتح مباشر</div>`;
     const cnt = {}; for (const x of PAL.items) cnt[x.g] = (cnt[x.g] || 0) + 1;
     h += PAL.items.map((x, i) => { const head = x.g !== g && !(PAL.direct && i === 0) ? `<div class="pal-g sx-g">${esc(g = x.g)}${String(q || "").trim() ? ` <span class="sx-n">${cnt[x.g]}</span>` : ""}</div>` : (PAL.direct && i === 0 ? (g = "", "") : "");
       const tier = x._tier >= 0 && String(q || "").trim() ? `<span class="pal-tier t${x._tier}">${PAL_TIER[x._tier]}</span>` : "";
-      return head + `<button class="pal-i" role="option" data-pi="${i}" aria-selected="${i === 0}"><span class="ic">${icon(x.ic)}</span><span style="min-width:0"><span class="t">${H(x.t)}</span>${x.s ? `<span class="s">${H(x.s)}</span>` : ""}</span>${tier}${i === 0 ? `<span class="kbd">Enter</span>` : ""}</button>`; }).join("");
-    if (!PAL.items.length) h += `<div class="empty">لا نتائج لـ«${esc(q)}»${PAL.dym ? `<br><button type="button" class="btn btn-ghost" data-palq="${esc(PAL.dym.t)}">هل تقصد: ${esc(PAL.dym.t)}؟</button>` : `<br><span class="s">جرّب كلمة أقصر، أو رقم الموافقة أو التصريح أو المهمة أو الهاتف.</span>`}</div>`;
-    L.innerHTML = h; };
+      return head + `<button type="button" class="pal-i" id="pal-o${i}" role="option" data-pi="${i}" aria-selected="${i === 0}"><span class="ic">${icon(x.ic)}</span><span style="min-width:0"><span class="t">` + T(x.t) + `</span>${x.s ? `<span class="s">${H(x.s)}</span>` : ""}</span>${tier}${i === 0 ? `<span class="kbd">Enter</span>` : ""}</button>`; }).join("");
+    if (!PAL.items.length) h += `<div class="empty" role="status">لا نتائج لـ«${esc(q)}»${PAL.dym ? `<br><button type="button" class="btn btn-ghost" data-palq="${esc(PAL.dym.t)}">هل تقصد: ${esc(PAL.dym.t)}؟</button>` : `<br><span class="s">جرّب كلمة أقصر، أو رقم الموافقة أو التصريح أو المهمة أو الهاتف.</span>`}</div>`;
+    L.innerHTML = h; palSel(0); };
   if (!String(q || "").trim()) return draw();
   palT = setTimeout(draw, 90);
 }
@@ -175,7 +176,7 @@ function rbMap(src, x){
   if (src === "acts") { const e = S.byId?.get(x.id) || (typeof effAct === "function" ? effAct(x.id, x.data || {}) : x.data || {});
     return { id:x.id, d1:e.start || "", d2:e.end || e.start || "", comm:e.comm || "", place:e.mosName || rbMos(e.mosque), status:e.st || e.status || "", kind:e.type || "", who:e.lect || "", link:"act:" + x.id,
       cols:{ "الرقم":e.n ?? "", "الجالية":e.comm || "", "المسجد":e.mosName || "", "النوع":e.type || "", "المحاضر":e.lect || "", "من":e.start || "", "إلى":e.end || "", "الحالة":e.st || "" } }; }
-  if (src === "permits") { const d = x.data || {}, st = typeof pStatus === "function" ? pStatus(x)[0] : (x.revoked ? "ملغى" : "ساري"), day = String(x.issued_at || "").slice(0, 10);
+  if (src === "permits") { const d = x.data || {}, st = typeof pStatus === "function" ? pStatus(x)[0] : (x.revoked ? "ملغى" : "ساري"), day = kwIso(x.issued_at);
     return { id:x.id, d1:day, comm:d.comm || "", place:d.mosque || "", status:st, kind:d.lang || "", who:d.sheikh || "", link:"permit:" + x.id,
       cols:{ "رقم التصريح":x.no || "", "المحاضر":d.sheikh || "", "الجالية":d.comm || "", "المسجد":d.mosque || "", "تاريخ الإصدار":day, "ساري حتى":x.until || "", "الحالة":st } }; }
   if (src === "sermons") { const k = S.khatibs?.get(x.kh_id) || {}, st = (typeof WHO !== "undefined" && WHO[x.who]?.[0]) || x.who || "";
@@ -185,7 +186,7 @@ function rbMap(src, x){
   if (src === "bookings") { const d = x.data || {}, hall = typeof hallName === "function" ? hallName(x.hall) : x.hall;
     return { id:x.id, d1:x.day, comm:d.comm || "", place:hall, status:x.status || "", kind:d.type || "", who:"", link:"bk:" + x.id,
       cols:{ "اليوم":x.day || "", "القاعة":hall, "الفعالية":d.title || "", "الجالية":d.comm || "", "النوع":d.type || "", "الحالة":x.status || "" } }; }
-  if (src === "tasks") { const day = String(x.created_at || "").slice(0, 10), who = typeof pname === "function" ? pname(x.assignee) : "";
+  if (src === "tasks") { const day = kwIso(x.created_at), who = typeof pname === "function" ? pname(x.assignee) : "";
     return { id:x.id, d1:day, comm:"", place:"", status:x.status || "", kind:x.prio || "", who, link:"task:" + x.id,
       cols:{ "رقم المهمة":x.no ?? "", "العنوان":x.title || "", "الموظف":who, "الأولوية":x.prio || "", "تاريخ الإسناد":day, "الاستحقاق":x.due || "", "الحالة":x.status || "" } }; }
   return null;

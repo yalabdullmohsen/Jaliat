@@ -31,7 +31,7 @@ function wqNotifyBox(w){ if (S.wqn.has(w.id)) return ""; const oc = wqOutcome(w)
   return `<div class="rq-sec wn" id="wn"><b>${ei("wa")}إبلاغ المنسق${n ? " (أُبلغ سابقًا، يمكن الإعادة)" : ""}</b>
     <div class="seg" id="wn-oc">${Object.keys(WQ_OC).map(k => `<button type="button" data-wnoc="${k}" class="${k === oc ? "on" : ""}">${WQ_OC[k][0]}</button>`).join("")}</div>
     ${fld("wn-c", "المنسق", `<select class="f" id="wn-c">${L.sure ? "" : `<option value="" selected>— اختر المنسق (لم يتضح من الكتاب) —</option>`}${L.map((c, i) => `<option value="${i}"${L.sure && !i ? " selected" : ""}>${i < L.hit ? "" : ""}${esc(c.name)}، ${esc(c.comm || c.lang || "")}${c.role && c.role !== "منسق" ? " (" + esc(c.role) + ")" : ""}</option>`).join("")}</select>`)}
-    <div id="wn-why-w" ${oc === "موافقة" ? "hidden" : ""}>${fld("wn-why", "السبب / الملاحظات (اختياري)", `<textarea class="f" id="wn-why" rows="2"></textarea>`)}</div>
+    <div id="wn-why-w" ${oc === "موافقة" ? "hidden" : ""}>${fld("wn-why", "السبب / الملاحظات (اختياري)", `${whyChips("letter", "wn-why")}<textarea class="f" id="wn-why" rows="2"></textarea>`)}</div>
     ${fld("wn-t", "نص الرسالة", `<textarea class="f" id="wn-t" rows="9">${esc(wqMsg(w, oc, L.sure ? L[0] : null))}</textarea>`)}
     <button type="button" class="btn btn-ok" data-wnsend><svg class="ei" aria-hidden="true"><use href="#i-wa"/></svg>إبلاغ المنسق بالواتساب</button>${n ? `<button type="button" class="btn btn-ghost" data-wnunmark="${esc(w.id)}">إلغاء علامة «أُبلغ»</button>` : `<button type="button" class="btn btn-primary nt-done" data-wnmark="${esc(w.id)}">✓ تم الإبلاغ</button>`}</div>`; }
 function wnRefresh(){ const w = S.wq.find(x => x.id === S.wqF?.id); if (!w) return; const c = wqCoords(w)[wnIdx()]; $("#wn-t").value = wqMsg(w, S.wqF.oc, c, $("#wn-why")?.value.trim()); const ww = $("#wn-why-w"); if (ww) ww.hidden = S.wqF.oc === "موافقة"; }
@@ -39,9 +39,10 @@ async function wnSend(){ const w = S.wq.find(x => x.id === S.wqF?.id); if (!w) r
   waGo(c.phone, $("#wn-t").value, null, c.name);
   toast("بعد ما ترسل في واتساب اضغط «تم الإبلاغ» لتعلّمها"); }
 /* العلامة يضعها المستخدم بنفسه فقط، النظام لا يعرف هل أُرسلت الرسالة فعلًا */
+async function wnSave(w, c, outcome, comm){ const { data, error } = await sb.from("wq_notify").insert({ wq_id:w.id, outcome, coord:c.name, phone:waNum(c.phone), comm:comm || null }).select().single(); if (error) { writeFail(error); return false; }
+  S.wqn.set(w.id, data); toast(`عُلِّم: أُبلغ ${c.name} ✓`); return true; }
 async function wnMark(id, byForm){ const w = S.wq.find(x => x.id === id); if (!w) return; const c = wqCoords(w)[byForm ? wnIdx() : 0]; if (!c) return toast("اختر المنسق أولًا");
-  const { data, error } = await sb.from("wq_notify").insert({ wq_id:w.id, outcome:(byForm && S.wqF?.oc) || wqOutcome(w) || "ملاحظات", coord:c.name, phone:waNum(c.phone), comm:c.comm || null }).select().single(); if (error) return writeFail(error);
-  S.wqn.set(w.id, data); toast(`عُلِّم: أُبلغ ${c.name} ✓`); if (byForm) wqForm(w.id); else render(); }
+  if (!(await wnSave(w, c, (byForm && S.wqF?.oc) || wqOutcome(w) || "ملاحظات", c.comm))) return; if (byForm) wqForm(w.id); else render(); }
 async function wnUnmark(id){ const { error } = await sb.from("wq_notify").delete().eq("wq_id", id); if (error) return writeFail(error); S.wqn.delete(id); toast("أُلغيت علامة الإبلاغ"); wqForm(id); }
 document.addEventListener("click", ev => { const m = ev.target.closest("[data-wnmark],[data-wnmk],[data-wnunmark]"); if (!m) return; ev.preventDefault(); ev.stopPropagation(); if (m.dataset.wnunmark) return wnUnmark(m.dataset.wnunmark); wnMark(m.dataset.wnmark || m.dataset.wnmk, !!m.dataset.wnmark); }, true);
 

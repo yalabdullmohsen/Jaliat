@@ -41,7 +41,7 @@ const ME = { ok: true, comm: "الهندية", dept: "com_m", me: { name: "من�
   await back();
   await btn("منسق جالية");
   const regOpen = await p.locator("#rg-c").isVisible().catch(() => false);
-  if (regOpen) { await p.fill("#rg-c", "299999999999"); await p.fill("#rg-p", "10000001"); await p.fill("#rg-k", "4829"); await p.fill("#rg-k2", "4829");
+  if (regOpen) { await p.fill("#rg-c", "2" + "9".repeat(10) + "7"); await p.fill("#rg-p", "10000001"); await p.fill("#rg-k", "4829"); await p.fill("#rg-k2", "4829");
     await p.locator("#rg-k2").press("Enter"); await p.waitForTimeout(800); }
   // حالة جهاز مشترك: الجلسة المحفوظة تخص مسجّلًا، ثم يدخل المنسق بحسابه.
   testSavedRecorder = true;

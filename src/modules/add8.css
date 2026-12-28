@@ -54,8 +54,6 @@
 
 /* tiles & columns use the calm tokens, thin edges */
 
-.upd-bar{position:fixed;inset-inline:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:300;background:var(--primary);color:var(--primary-ink);border:0;border-radius:var(--radius-md);padding:12px 16px;font:inherit;font-weight:600;box-shadow:0 6px 20px var(--pal-black-a15)}
-@media (min-width:901px){.upd-bar{inset-inline:auto 24px;bottom:24px}}
 /* sidebar: easier to scan and to hit */
 
 .nav-q input{height:38px}
@@ -98,4 +96,4 @@
 .toolbar .seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}.toolbar .seg::-webkit-scrollbar{display:none}.toolbar .seg button{white-space:nowrap;flex:none}}
 @media (max-width:560px){.toolbar{min-width:0;max-width:100%}.toolbar .seg{min-width:0;flex:1 1 100%;width:100%}.pv-t{grid-template-columns:repeat(2,1fr)}.pv-t .wq-tile span{font-size:var(--fs-sm)}}
 
-.pv-dec .sg-r{grid-column:1/-1;height:auto;min-height:60px;line-height:1.6;padding:8px 12px}.sg-q{grid-column:1/-1;}.sg-q .chip{font-size:var(--fs-sm)}.sg-why b{color:var(--bad)!important}
+.pv-dec .sg-r{grid-column:1/-1;height:auto;min-height:60px;line-height:1.6;padding:8px 12px}.sg-why b{color:var(--bad)!important}

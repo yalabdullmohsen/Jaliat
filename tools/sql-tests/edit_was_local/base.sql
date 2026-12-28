@@ -1,0 +1,10 @@
+create role anon; create role authenticated; create schema private;
+create table public.requests(id uuid primary key, no int, dept text, status text, data jsonb);
+create table public.refs(id text primary key, data jsonb);
+create table private.act_edit_log(id bigint generated always as identity primary key, req_id uuid, act_id text, before jsonb, after jsonb, at timestamptz default now());
+create function private.req_staff(p uuid, k text[]) returns public.requests language sql stable as $$ select * from public.requests where id = p $$;
+create function private.act_edit_match(r public.requests) returns jsonb language sql stable as $$ select '{"ed":"edit","changes":[],"issues":["لا تغيير"]}'::jsonb $$;
+create function public.act_edit_preview(p_req uuid) returns jsonb language sql as $$ select null::jsonb $$;
+insert into public.refs values('mosques','{"list":[{"id":"m1","name":"مسجد أول"},{"id":"m2","name":"مسجد ثان"}]}');
+insert into public.requests select ('00000000-0000-0000-0000-00000000000' || n)::uuid, n, 'com_m', s, '{"act_ref":"a1"}' from (values (1,'معتمد'),(2,'جديد'),(3,'معتمد')) v(n,s);
+insert into private.act_edit_log(req_id, act_id, before, after) select ('00000000-0000-0000-0000-00000000000' || n)::uuid, 'a1', '{"lect":"محاضر أ","mosque":"m1","daily":true,"days":[1],"time":"بعد صلاة العشاء"}', '{"lect":"محاضر ب","mosque":"m2","daily":false,"days":[4],"time":"بعد صلاة العشاء"}' from generate_series(1,2) n;

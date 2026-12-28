@@ -74,11 +74,11 @@ function rq340Flow(r, ackBtn = true){
   const st = (n, on, t, body) => `<li class="rf-s ${on ? "ok" : ""}"><span class="rf-n">${on ? "✓" : n}</span><div><b>${t}</b>${body}</div></li>`;
   const who = id => esc(pname(id) || "—");
   const people = (S.profiles || []).filter(p => p.id && p.active !== false);
-  const s1 = st(1, !!ack, "الاستلام", ack ? `<span class="rf-m">استُلم ${ack.at ? fmt(String(ack.at).slice(0, 10)) : ""}${ack.by ? ` بواسطة ${who(ack.by)}` : ""}، والمنسق يرى: «تم استلام طلبكم، وجاري عمل اللازم»</span>`
+  const s1 = st(1, !!ack, "الاستلام", ack ? `<span class="rf-m">استُلم ${ack.at ? fmt(kwIso(ack.at)) : ""}${ack.by ? ` بواسطة ${who(ack.by)}` : ""}، والمنسق يرى: «تم استلام طلبكم، وجاري عمل اللازم»</span>`
     : (S.canWrite && !done ? `<span class="rf-m">لم يُبلَّغ المنسق بعد</span>${ackBtn ? `<button type="button" class="btn btn-primary" data-rf340="ack">تم الاستلام</button>` : ""}` : `<span class="rf-m">—</span>`));
   const s2 = st(2, !!own, "المسؤول عن الطلب", (own ? `<span class="rf-m">${who(own.id)}${own.by && own.by !== own.id ? `، أسنده ${who(own.by)}` : ""}</span>` : `<span class="rf-m">لم يُسند لأحد</span>`)
     + (S.canWrite && !done && (!own || S.admin) ? `<span class="rf-a"><select class="f" data-rf340own aria-label="إسناد الطلب"><option value="">${own ? "تغيير المسؤول…" : "إسناد إلى…"}</option>${people.map(p => `<option value="${esc(p.id)}">${esc(p.name || p.username || "")}${p.id === S.me.id ? " (أنا)" : ""}</option>`).join("")}</select></span>` : ""));
-  const s3 = st(3, !!done, "الإنجاز", done ? `<span class="rf-m">${esc(r.status === "مرفوض" ? "اعتُذر عن الطلب" : "تم عمل اللازم")}${d.done?.at ? ` في ${fmt(String(d.done.at).slice(0, 10))}` : ""}${d.done?.by ? ` بواسطة ${who(d.done.by)}` : ""}</span>`
+  const s3 = st(3, !!done, "الإنجاز", done ? `<span class="rf-m">${esc(r.status === "مرفوض" ? "اعتُذر عن الطلب" : "تم عمل اللازم")}${d.done?.at ? ` في ${fmt(kwIso(d.done.at))}` : ""}${d.done?.by ? ` بواسطة ${who(d.done.by)}` : ""}</span>`
     : `<span class="rf-m">${k === "حجز قاعة" ? "بعد التنفيذ: «تأكيد الحجز» أو «اعتذار» في بطاقة الحجز" : r.status === "بانتظار الموافقة" ? "تم عمل اللازم، بانتظار الموافقة" : "بعد التنفيذ استعمل بطاقة «بعد إنجاز ما يلزم للطلب»"}</span>`);
   return `<section class="rf340" aria-label="مسار الطلب"><div class="rf-h"><b>مسار الطلب</b><span class="chip ${RQ_C?.[r.status] || ""}">${esc(r.status || "جديد")}</span></div><ol>${s1}${s2}${s3}</ol></section>`;
 }

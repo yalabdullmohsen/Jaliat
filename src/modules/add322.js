@@ -59,12 +59,12 @@ function iaLookup(q, o){ const c = iaConcepts(q), E = S.E || [], byId = S.byId |
       e.lect ? "المحاضر: " + e.lect + "." : "", `من ${e.start ? fmt(e.start) : "—"} إلى ${e.end ? fmt(e.end) : "—"}.`,
       pm ? `التصريح ${pm.no || ""} ${pm.until && pm.until < iaToday() ? "منتهٍ في" : "ساري حتى"} ${pm.until ? fmt(pm.until) : "—"}.` : "لا تصريح صادر لهذا النشاط.",
       ...(e.issues || []).filter(i => /^ناقص|غير مذكور|غير محدد/.test(i.t || "")).slice(0, 2).map(i => i.t + ".")].filter(Boolean);
-    return iaA(`النشاط رقم ${e.n}`, { lines, table:{ cols:[["n","رقم"],["st","الحالة"],["end","ينتهي"]], rows:[iaActRow(e)] }, src:[...src, ...(pm ? [iaSrc("تصاريح الدروس (permits)", "permits")] : [])] }); }
+    return iaA(`النشاط رقم ${e.n}`, { lines, table:{ cols:[["n","رقم"],["st","الحالة"],["end","ينتهي"]], rows:[iaActRow(e)] }, src:[...src, ...(pm ? [iaSrc("التصاريح (permits)", "permits")] : [])] }); }
   if (o.permit) { const p = (S.permits || []).find(x => String(x.no || "").toUpperCase() === o.permit), e = p && byId.get(p.act_id);
-    if (!p) return iaA(`التصريح ${o.permit}`, { empty:"لا يوجد تصريح بهذا الرقم ضمن صلاحياتك.", src:[iaSrc("تصاريح الدروس (permits)", "permits")] });
+    if (!p) return iaA(`التصريح ${o.permit}`, { empty:"لا يوجد تصريح بهذا الرقم ضمن صلاحياتك.", src:[iaSrc("التصاريح (permits)", "permits")] });
     return iaA(`التصريح ${p.no}`, { lines:[p.revoked ? "التصريح ملغى." : p.until && p.until < iaToday() ? `منتهٍ منذ ${fmt(p.until)}.` : `ساري حتى ${p.until ? fmt(p.until) : "—"}.`,
       [p.data?.comm && "الجالية " + p.data.comm, p.data?.mosque && "مسجد " + p.data.mosque].filter(Boolean).join("، ")].filter(Boolean),
-      table:e ? { cols:iaActCols({}), rows:[iaActRow(e)] } : null, src:[iaSrc("تصاريح الدروس (permits)", "permits"), ...src] }); }
+      table:e ? { cols:iaActCols({}), rows:[iaActRow(e)] } : null, src:[iaSrc("التصاريح (permits)", "permits"), ...src] }); }
   /* الخطباء للجالية أو المسجد */
   if (c.khatib && !c.act && (o.comm || o.mos)) { const K = S.khatibs?.values ? [...S.khatibs.values()] : [];
     const R = K.filter(k => (!o.comm || iaKeyOf(k.comm || "") === iaKeyOf(o.comm)) && (!o.mos || iaNorm(k.mosque || "").includes(iaNorm(o.mos))));
@@ -77,7 +77,7 @@ function iaLookup(q, o){ const c = iaConcepts(q), E = S.E || [], byId = S.byId |
   if (c.permit) { const ids = new Set(A.map(e => e.id)), P = (S.permits || []).filter(p => ids.has(p.act_id) && !p.revoked), t0 = iaToday();
     return iaA("التصاريح · " + lab, { lines:[`${arCount(P.length, "تصريح")}، منها ${arCount(P.filter(p => p.until && p.until < t0).length, "تصريح", { adj:"منتهٍ" })}.`],
       table:P.length ? { cols:[["no","التصريح"],["n","النشاط"],["until","حتى"],["st","الحالة"]], rows:P.map(p => { const e = byId.get(p.act_id) || {}; return { _tok:"act:" + p.act_id, no:p.no || "—", n:e.n ?? "—", until:p.until ? fmt(p.until) : "—", st:p.until && p.until < t0 ? "منتهٍ" : "ساري" }; }) } : null,
-      empty:P.length ? "" : "لا تصاريح لهذا الاختيار.", src:[iaSrc("تصاريح الدروس (permits)", "permits"), ...src] }); }
+      empty:P.length ? "" : "لا تصاريح لهذا الاختيار.", src:[iaSrc("التصاريح (permits)", "permits"), ...src] }); }
   return iaA("الأنشطة · " + lab, { lines:[all ? `${arCount(A.length, "نشاط")} مسجّل.` : `${arCount(live.length, "نشاط")} قائم أو قادم، من ${arCount(A.length, "نشاط")} مسجّل.`],
     table:R.length ? { cols:iaActCols(o), rows:R.map(iaActRow) } : null,
     empty:R.length ? "" : A.length ? "لا أنشطة قائمة الآن. اكتب «كل أنشطة…» لعرض المنتهية أيضًا." : "لا أنشطة مسجلة لهذا الاختيار ضمن صلاحياتك.", src }); }

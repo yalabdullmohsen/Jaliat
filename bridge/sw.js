@@ -132,7 +132,8 @@ async function ingestPost(s, payload) {
   }
 }
 const authErr = st => st === 401 || st === 403 ? "انتهت جلستك في «إنجاز» أو لا تملك الصلاحية: حدّث صفحة «إنجاز» وسجّل الدخول ثم أعد المزامنة" : "";
-const syncTell = (s, o) => chrome.tabs.sendMessage(s.from, { type: "wq-sync-status", id: s.job.id, ...o }).catch(() => {});
+// also: طلبات انضمت إلى المزامنة الجارية (4.0) فتصلها الخطوات والنتيجة نفسها
+const syncTell = (s, o) => [{ from: s.from, id: s.job.id }, ...(s.also || [])].forEach(x => chrome.tabs.sendMessage(x.from, { type: "wq-sync-status", id: x.id, ...o }).catch(() => {}));
 const syncEnd = (tabId, o) => { const s = SYNCS.get(tabId); if (!s) return; clearTimeout(s.timer); SYNCS.delete(tabId);
   // المجدولة: الجسر صاحب العقد يُفشل الطلب بنفسه (لا انتظار انتهاء العقد)؛ «مزامنة الآن» اليدوية تُفشلها صفحة «إنجاز» (add161)
   if (s.job.lease && o.state !== "done" && !o.auth) { const job = { ...s.job }; rest(job, "wq_sync_fail_me", { p_id: +job.id, p_error: String(o.error || "failed").slice(0, 300), p_token: job.lease })
@@ -146,10 +147,13 @@ const syncLogin = tabId => { brSet({ stop_wq: Date.now() }); syncEnd(tabId, { st
 // تجديد عقد الإيجار (B15) أثناء المزامنة المجدولة، مرة في الدقيقة على الأكثر
 function leaseRenew(s) { if (!s.job.lease || Date.now() - (s.renewAt || 0) < 60000) return; s.renewAt = Date.now();
   rest(s.job, "wq_sync_renew", { p_id: +s.job.id, p_token: s.job.lease }).then(r => { if (!r.ok) console.warn("wq_sync_renew", r.status); }, e => console.warn("wq_sync_renew", e === AUTH ? "auth" : "net")); }
+// المهلة على التوقف لا على طول القراءة: 4 دقائق بلا تقدم، و25 دقيقة حدًا أقصى
+function syncArm(tabId, s) { clearTimeout(s.timer); s.timer = setTimeout(() => syncEnd(tabId, { state: "failed", error: "توقفت قراءة وثيقة قبل أن تكتمل، أعد المزامنة (الكتب المرسلة لا تتكرر)" }), Math.max(1000, Math.min(240000, s.t0 + 1500000 - Date.now()))); }
 async function startSync(job, from) {
-  if (SYNCS.size) return { ok: false, busy: true }; // قراءة واحدة لوثيقة في كل مرة على هذا المتصفح
+  const run = [...SYNCS.values()][0]; // قراءة واحدة لوثيقة في كل مرة على هذا المتصفح؛ الطلب الثاني ينضم إليها بدل أن يفشل
+  if (run) { if (run.sending) return { ok: false, busy: true }; if (from != null && run.job.id !== job.id) (run.also ||= []).push({ from, id: job.id }); return { ok: true, joined: true }; }
   const tab = await chrome.tabs.create({ url: `${WQ}/Inbox`, active: false });
-  const s = { job, from, phase: "load", timer: setTimeout(() => syncEnd(tab.id, { state: "failed", error: "لم تكتمل قراءة وثيقة خلال 8 دقائق" }), 480000) };
+  const s = { job, from, phase: "load", t0: Date.now() }; syncArm(tab.id, s);
   SYNCS.set(tab.id, s); keepAlive(); pendSet("sync:" + tab.id, { from, id: job.id }); syncTell(s, { state: "working", step: "فتح وثيقة" });
   return { ok: true };
 }
@@ -161,20 +165,20 @@ async function syncLoaded(tabId, tab) {
   s.phase = "read"; const p = await ping(tabId);
   if (!p) return syncEnd(tabId, { state: "failed", error: "لم تستجب صفحة وثيقة للإضافة" });
   // 3.0.1: القراءة بلا مرفقات؛ المرفقات بعد حكم الدمج من الطابور فقط (لا ملف لكتاب لم يُحفظ)
-  const res = await chrome.tabs.sendMessage(tabId, { type: "wq-read", job: { since: s.job.since, max: s.job.max, noatt: true } }).catch(() => null);
+  const res = await chrome.tabs.sendMessage(tabId, { type: "wq-read", job: { since: s.job.since, max: s.job.max, ids: s.job.ids || [], noatt: true } }).catch(() => null);
   if (res?.error === "login") return syncLogin(tabId);
   if (!res?.ok || !Array.isArray(res.docs)) return syncEnd(tabId, { state: "failed", error: res?.error || "تعذّرت قراءة وثيقة" });
   res.docs.forEach(d => { delete d.att_files; delete d.att; });
-  syncTell(s, { state: "working", step: `إرسال ${res.docs.length} كتابًا إلى إنجاز` });
+  syncTell(s, { state: "working", step: `إرسال ${res.docs.length} كتابًا إلى إنجاز` }); syncArm(tabId, s); s.sending = true; // من هنا لا ينضم طلب جديد
   let n = 0, q = null;
   try {
     const rid = /^\d{1,12}$/.test(String(s.job.id)) ? +s.job.id : null;
-    for (let i = 0; i < res.docs.length || i === 0; i += 400) {
-      const { r, j, err } = await ingestPost(s, JSON.stringify({ docs: res.docs.slice(i, i + 400), request_id: rid }));
+    for (let i = 0; i < res.docs.length || i === 0; i += 150) {
+      const { r, j, err } = await ingestPost(s, JSON.stringify({ docs: res.docs.slice(i, i + 150), request_id: rid, more: i + 150 < res.docs.length }));
       if (err) return syncEnd(tabId, { state: "failed", error: err, n });
       if (authErr(r.status)) return syncAuth(tabId, n);
       if (!r.ok || !j?.ok) return syncEnd(tabId, { state: "failed", error: j?.error || `رفض الخادم الكتب (${r.status})`, n });
-      n += j.n || 0;
+      n += j.n || 0; syncArm(tabId, s);
     }
     q = await runQueue(s, tabId);
   } catch (e) {
@@ -182,7 +186,7 @@ async function syncLoaded(tabId, tab) {
     if (e === LOGIN) return syncLogin(tabId);
     return syncEnd(tabId, { state: "failed", error: "تعذّر الاتصال بإنجاز بعد 3 محاولات، أعد المزامنة عند عودة الاتصال (الكتب المرسلة لا تتكرر)", n });
   }
-  syncEnd(tabId, { state: "done", n, read: res.docs.length, att: q.ok, att_none: q.none, att_failed: q.fail, att_rejected: Object.entries(q.why).map(([k, v]) => `${WHY[k] || k}: ${v}`).join("، "), att_queue: q.skipped || "" });
+  syncEnd(tabId, { state: "done", n, read: res.docs.length, subs: res.subs || 0, miss: (res.miss || []).map(m => m.no || m.id).slice(0, 20), att: q.ok, att_none: q.none, att_failed: q.fail, att_rejected: Object.entries(q.why).map(([k, v]) => `${WHY[k] || k}: ${v}`).join("، "), att_queue: q.skipped || "" });
 }
 // ===== 3.0.1: مرفقات الطابور. الخادم يحدد الكتب (wq_att_claim بعقد 10 دقائق بلا تداخل)، والجسر يفتح صفحة كل كتاب ويرفع ملفاته المجتازة للفحص
 // ثم يبلّغ: complete بالمسارات (يتحقق الخادم من وجودها وحجمها)، none_verified فقط إن فُتحت صفحة الكتاب فعلًا ولا روابط مرفقات،
@@ -216,7 +220,7 @@ async function runQueue(s, tabId) {
     const ids = (Array.isArray(c.data) ? c.data : []).map(x => String(x && typeof x === "object" ? x.doc_id : x)).filter(x => /^\d{1,12}$/.test(x));
     if (!ids.length) break; const subs = await subParents(s.job, ids);
     await pool3(ids, async id => {
-      done++; syncTell(s, { state: "working", step: `مرفقات الكتب: ${done}` }); leaseRenew(s);
+      done++; syncTell(s, { state: "working", step: `مرفقات الكتب: ${done}` }); leaseRenew(s); syncArm(tabId, s);
       const res = await chrome.tabs.sendMessage(tabId, { type: "wq-att", id, parent: subs[id] || "" }).catch(() => null);
       if (res?.login) throw LOGIN; // يبقى الكتاب بعقده حتى ينتهي فيعود للطابور (لا تُحسب محاولة على الكتاب)
       let out = "complete", err = null; const files = [];
@@ -268,7 +272,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   // الرابط يجب أن يكون watheqa-ingest في مشروع «إنجاز» نفسه، فلا يُرسل رمز الجلسة إلى أي عنوان آخر
   if (msg?.type === "wq-sync" && fromSys(sender) && msg.job && msg.job.url === INGEST && msg.job.token) {
     startSync(msg.job, sender.tab.id).then(reply, e => reply({ ok: false, e: String(e) })); return true; }
-  if (msg?.type === "wq-progress" && fromWq(sender)) { const s = SYNCS.get(sender.tab.id); if (s) { syncTell(s, { state: "working", step: msg.step }); leaseRenew(s); } }
+  if (msg?.type === "wq-progress" && fromWq(sender)) { const s = SYNCS.get(sender.tab.id); if (s) { syncTell(s, { state: "working", step: msg.step }); leaseRenew(s); syncArm(sender.tab.id, s); } }
   // 3.0.1: فتح وثيقة من الخلفية (كعكة جلسة وثيقة SameSite=Strict: الفتح من صفحة «إنجاز» يهبط على صفحة الدخول)
   if (msg?.type === "wq-open" && fromSys(sender) && /^\/(?!\/)[A-Za-z0-9/?=&%._~-]{0,300}$/.test(String(msg.path || ""))) { chrome.tabs.create({ url: WQ + msg.path, active: true }).then(() => reply({ ok: true }), () => reply({ ok: false })); return true; }
   // دخول جديد يرفع الإيقاف: في «إنجاز» (حدث SIGNED_IN) أو في وثيقة (صفحة غير صفحة الدخول)
@@ -296,7 +300,7 @@ async function schedTick(why) {
     if (!a) return; // لا صفحة «إنجاز» مفتوحة بجلسة كاتب على هذا المتصفح: لا مزامنة مجدولة منه
     const pl = WQSCHED.plan(a.sched, a.last, Date.now());
     if (!pl.enabled || !pl.due || br.stop_enjaz || br.stop_wq) return;
-    const job = { token: a.token, anon: String(a.anon || ""), since: String(a.since || ""), max: 300, att_batch: +a.sched.att_batch || 5, att_max: +a.sched.att_max_per_hour || 60 };
+    const job = { token: a.token, anon: String(a.anon || ""), since: String(a.since || ""), ids: a.ids || [], max: 300, att_batch: +a.sched.att_batch || 5, att_max: +a.sched.att_max_per_hour || 60 };
     let req, c;
     try {
       req = await rest(job, "wq_sync_now", {}); if (!req.ok || !req.data?.id) return;

@@ -4,10 +4,11 @@
 const FLOW = { c:new Map() };
 const FLOW_ST = { done:"تمّت", now:"الحالية", wait:"لم تبدأ", none:"غير مسجّل", stop:"توقفت" };
 function flowHTML(f, own){ const o = f.owner ? whoName(f.owner) : "", due = f.open && f.due ? (f.late > 0 ? `متأخرة ${arCount(f.late, "يوم", { acc:1 })}` : `المهلة ${fmt(f.due)}`) : "";
-  const flowStep = s => { const txt = [s.l, s.n].filter(Boolean).join(" "), can = s.tok && s.st !== "none" && s.tok !== own;
-    return `<li class="${esc(s.st)}"${s.st === "now" ? ' aria-current="step"' : ""}>${can ? `<button type="button" data-flow="${esc(s.tok)}">${esc(txt)}</button>` : `<span>${esc(txt)}</span>`}<small>${esc(s.at && s.st === "done" ? fmt(s.at) : FLOW_ST[s.st] || "")}</small></li>`; };
-  return `<section class="flow" aria-label="مسار المعاملة"><ol>${f.steps.map(flowStep).join("")}</ol><div class="flow-n"><span><b>${esc(f.next || "لا إجراء مطلوب الآن")}</b>${[o, due].filter(Boolean).map(x => `<small${f.late > 0 && x === due ? ' class="bad"' : ""}>${esc(x)}</small>`).join("")}</span>
-    ${f.next && f.tok && f.tok !== own ? `<button type="button" class="btn btn-primary" data-flow="${esc(f.tok)}">تنفيذ</button>` : ""}<button type="button" class="btn btn-ghost" data-flowtx="${esc(f.ref)}">الخط الزمني</button></div></section>`; }
+  const inReq = String(own || "").startsWith("req:");   /* داخل الطلب «الإجراء المطلوب» مكتوب في رأسه، فلا يتكرر */
+  const flowStep = s => { const txt = s.l, can = s.tok && s.st !== "none" && s.tok !== own;
+    return `<li class="${esc(s.st)}"${s.st === "now" ? ' aria-current="step"' : ""}>${can ? `<button type="button" data-flow="${esc(s.tok)}">${esc(txt)}</button>` : `<span>${esc(txt)}</span>`}<small>${esc(s.n || (s.at && s.st === "done" ? fmt(s.at) : FLOW_ST[s.st] || ""))}</small></li>`; };
+  return `<section class="flow" aria-label="مسار المعاملة"><ol>${f.steps.map(flowStep).join("")}</ol><div class="flow-n"><span>${inReq ? "" : `<b>${esc(f.next || "لا إجراء مطلوب الآن")}</b>`}${[o, due].filter(Boolean).map(x => `<small${f.late > 0 && x === due ? ' class="bad"' : ""}>${esc(x)}</small>`).join("")}</span>
+    ${f.next && f.tok && f.tok !== own ? `<button type="button" class="btn btn-primary" data-flow="${esc(f.tok)}">${/^wq:/.test(f.tok) && inReq ? "فتح الكتاب" : "تنفيذ"}</button>` : ""}<button type="button" class="btn btn-ghost" data-flowtx="${esc(f.ref)}">الخط الزمني</button></div></section>`; }
 async function flowShow(t, id, own, after){   /* after: عنصر يأتي الشريط بعده، وإلا فأول النافذة */
   if (!id || !S.canWrite || !["com_m", "com_w"].includes(jlSec())) return; const F = S.form, b = $(".drawer-b"), k = t + ":" + id; if (!F || !b) return;
   const flowPut = f => { if (f && S.form === F && !$("#drawer").hidden && b.isConnected && !b.querySelector(".flow")) (after ? after.insertAdjacentHTML("afterend", flowHTML(f, own)) : b.insertAdjacentHTML("afterbegin", flowHTML(f, own))); };

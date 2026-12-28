@@ -12,19 +12,22 @@ function wqAttClean(s){ s = String(s || "").replace(/\u0000/g, "").replace(/[\u0
   .replace(/([\uD800-\uDBFF][\uDC00-\uDFFF])|[\uD800-\uDFFF]/g, "$1");
   return Array.from(s).slice(0, 60000).join(""); }
 function wqAttJoin(w){ if (!w) return w; if (w.body0 === undefined) w.body0 = w.body || ""; w.body = w.att_text ? w.body0 + WQ_ATT_TAG + w.att_text : w.body0; return w; }
-/* كتب لم تُقرأ مرفقاتها بعد: تُرسل للجسر مع «مزامنة الآن» ليقرأ صفحاتها ومرفقاتها (الأحدث أولًا) */
-function wqAttPendingIds(){ return (S.wq || []).filter(w => w.att_meta === null || w.att_meta === undefined).map(w => w.id).sort((a, b) => +b - +a).slice(0, 80); }
+/* كتبنا التي وصل ردها ولم ترجع رسميًا: يفتحها الجسر في كل مزامنة مهما قدمت، وعلى رجوعها يصدر تصريحها */
+async function wqHeldIds(){ try { if (!PAU.L) await pauLoad(); return [...new Set(pauHeldL().map(x => String(x.letter_id)))]; } catch (e) { logErr("wqHeldIds", e); return []; } }
 
-const wqAttSweep = (() => { let busy = false; const failed = new Set();
+const wqAttSweep = (() => { let busy = false; const failed = new Map();
   async function ocrCanvas(c){ const w = await getWorker(); const p = await prepImage(c); const { data } = await w.recognize(p.canvas); return data.text || ""; }
   async function textOf(blob, a){ const name = a.name || a.path || "", type = a.type || blob.type || "";
     const f = new File([blob], /\.[a-z0-9]{2,5}$/i.test(name) ? name : a.path.split("/").pop(), { type });
     if (/pdf/i.test(type) || /\.pdf$/i.test(f.name)) { const { txt, pages } = await pdfText(f); let t = txt || ""; for (const c of pages) t += "\n" + await ocrCanvas(c); return t; }
     if (/^image\//i.test(type) || /\.(png|jpe?g|gif|bmp|webp|tiff?)$/i.test(f.name)) return await ocrCanvas(f);
     try { return await attText(f); } catch (_) { return ""; } }
+  /* v790: تعثر التنزيل عابر في الغالب (شبكة أو ضغط): يُعاد مرة بعد ثانيتين، وما بقي يُستبعد عشر دقائق لا حتى إعادة فتح الصفحة */
+  async function wqAttPull(p, again = true){ const { data, error } = await sb.storage.from("wq-att").download(p); if (data && !error) return data;
+    if (!again || +error?.originalError?.status === 404) throw error || new Error("download"); await new Promise(r => setTimeout(r, 2000)); return wqAttPull(p, false); }
   async function one(w){ let out = "";
     for (const a of (w.att_meta || []).slice(0, 12)) {
-      const { data:blob, error } = await sb.storage.from("wq-att").download(a.path); if (error || !blob) throw error || new Error("download");
+      const blob = await wqAttPull(a.path);
       const t = digits(String(await textOf(blob, a) || "")).replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n").trim();
       if (t) out += (out ? "\n\n" : "") + `«${a.name || "مرفق"}»\n` + t; }
     /* v325: نص PDF قد يحوي محرف NUL أو نصف حرف (القص وسط زوج UTF-16) فيرفضه الخادم «unsupported Unicode escape sequence»؛ يُنظَّف قبل الحفظ */
@@ -32,9 +35,9 @@ const wqAttSweep = (() => { let busy = false; const failed = new Set();
     const { data:ok, error } = await sb.rpc("wq_set_att_text", { p_id:w.id, p_text:out }); if (error || !ok) throw error || new Error("save");
     w.att_text = out; wqAttJoin(w); return !!out; }
   return async function(){ if (busy || !S.canWrite || !(S.wq || []).length) return;
-    const w = S.wq.find(x => Array.isArray(x.att_meta) && x.att_meta.length && (x.att_text === null || x.att_text === undefined) && !failed.has(x.id)); if (!w) return;
+    const w = S.wq.find(x => Array.isArray(x.att_meta) && x.att_meta.length && (x.att_text === null || x.att_text === undefined) && !(failed.get(x.id) > Date.now())); if (!w) return;
     if (!(await jobLease("wq_att", 300))) return;
-    busy = true; let ok = 0, werr = null; try { if (await one(w)) { ok = 1; actFillSweep(true); if (S.view === "watheqa" && $("#drawer").hidden) render(); } } catch (e) { failed.add(w.id); werr = e; logErr("wq_att", e); } finally { busy = false; jobDone("wq_att", ok, werr); } };
+    busy = true; let ok = 0, werr = null; try { if (await one(w)) { ok = 1; actFillSweep(true); if (S.view === "watheqa" && $("#drawer").hidden) render(); } } catch (e) { failed.set(w.id, Date.now() + 6e5); werr = e; logErr("wq_att", e); } finally { busy = false; jobDone("wq_att", ok, werr); } };
 })();
 
 /* إكمال الأنشطة الناقصة من كتابها ومرفقاته — v300 (B12، قاعدة المالك: «المستخرج من نص أو صورة ينتظر موظفًا مخوّلًا»):

@@ -28,8 +28,8 @@ function wqPath(w, acts, inSys){
   const target = w.approval ? w : (wqKids(w).find(k => k.approval) || w), perms = wqPermitsOf(w, acts), pend = canPermit() ? pWqItems(w).length : 0, can = canPermit();
   const s1 = inSys ? wqStep(1, "تسجيل الموافقة في النظام", "done", `مسجّلة برقم ${esc(inSys)}`) : wqStep(1, "تسجيل الموافقة في النظام", "now", "تُسجَّل الموافقة وأنشطتها من الكتاب بضغطة", `<button class="btn btn-primary" type="button" data-wqap="${esc(target.id)}">اعتماد وتسجيل</button>`);
   const s2done = inSys && perms.length && !pend;
-  const issueBtn = !can ? "" : pend > 1 ? `<button class="btn btn-primary" type="button" data-pwball="${esc(w.id)}">إصدار كل التصاريح (${pend})</button>` : (pend === 1 || (inSys && !perms.length)) ? `<button class="btn btn-primary" type="button" data-pwball="${esc(w.id)}">إصدار التصريح</button>` : "";
-  const cutN = wqAns(w)?.cut.length || 0, s2 = wqStep(2, "إصدار التصاريح", s2done ? "done" : inSys ? "now" : "wait", !inSys ? "بعد تسجيل الموافقة" : perms.length ? esc((pend ? `صدر ${perms.length}، بقي ${pend}` : `صدرت كل التصاريح (${perms.length})`) + (cutN ? `، والمستثنى (${cutN}) لا يصدر له تصريح` : "")) : "لكل درس تصريح برقمه وباركوده وملف PDF", inSys ? issueBtn : "");
+  const allCut = !perms.length && wqAllCut(w), hold = pauHeldW(w), issueBtn = !can || allCut || hold ? "" : pend > 1 ? `<button class="btn btn-primary" type="button" data-pwball="${esc(w.id)}">إصدار كل التصاريح (${pend})</button>` : (pend === 1 || (inSys && !perms.length)) ? `<button class="btn btn-primary" type="button" data-pwball="${esc(w.id)}">إصدار التصريح</button>` : "";
+  const cutN = wqAns(w)?.cut.length || 0, s2 = wqStep(2, "إصدار التصاريح", s2done ? "done" : inSys && !allCut ? "now" : "wait", !inSys ? "بعد تسجيل الموافقة" : hold ? esc(hold.reason) : allCut ? "استثنت الجهة كل دروس هذا الكتاب، فلا يصدر لها تصريح" : perms.length ? esc((pend ? `صدر ${perms.length}، بقي ${pend}` : `صدرت كل التصاريح (${perms.length})`) + (cutN ? `، والمستثنى (${cutN}) لا يصدر له تصريح` : "")) : "لكل درس تصريح برقمه وباركوده وملف PDF", inSys ? issueBtn : "");
   const sendBtn = !perms.length ? "" : perms.length === 1 ? `<button class="btn btn-ok" type="button" data-permit="${esc(perms[0].id)}">إرسال التصريح للمنسق</button>` : `<button class="btn btn-ok" type="button" data-wqsendall="${esc(w.id)}">إرسال التصاريح (${perms.length})</button>`;
   const s3 = wqStep(3, "إرسال التصريح للمنسق", nt ? "done" : perms.length ? "now" : "wait", nt ? `${esc(nt.coord || "")} · ${fmtTime(nt.sent_at)}` : perms.length ? "إرسال التصريح PDF هو إبلاغ المنسق بالموافقة" : "بعد إصدار التصريح",
     nt ? `<button class="btn btn-ghost" type="button" data-wnunmark="${esc(w.id)}">إلغاء علامة «أُبلغ»</button>` : sendBtn);
@@ -39,8 +39,7 @@ function wqPath(w, acts, inSys){
 /* العلامة يضعها المستخدم بنفسه فقط، والمنسق يُؤخذ من جالية التصريح لا من تخمين النص */
 async function wqMarkSent0(id){ const w = wqById(id); if (!w) return; const acts = wqActsOf(w), cm = (acts.find(e => e.comm) || {}).comm || wqPermitsOf(w, acts).map(p => p.data?.comm).find(Boolean) || "";
   const c = coFor(cm).sort((a, b) => (a.role === "منسق" ? 0 : 1) - (b.role === "منسق" ? 0 : 1))[0]; if (!c) return toast("ما لقيت منسقًا بهاتف لهذه الجالية");
-  const { data, error } = await sb.from("wq_notify").insert({ wq_id:w.id, outcome:"موافقة", coord:c.name, phone:waNum(c.phone), comm:c.comm || cm || null }).select().single(); if (error) return writeFail(error);
-  S.wqn.set(w.id, data); toast(`عُلِّم: أُبلغ ${c.name} ✓`); wqForm(w.id); }
+  if (await wnSave(w, c, "موافقة", c.comm || cm)) wqForm(w.id); }
 
 /* ---------- نافذة الكتاب ---------- */
 /* PERF31: actions لا تُحمَّل مع القائمة؛ تُجلب عند فتح الكتاب ثم تُعاد النافذة نفسها إن بقيت مفتوحة */
@@ -105,6 +104,8 @@ function wqTodo0(){ if (!S.canWrite) return []; const out = [];
     if (!wqIsApproval(w)) { if (wqOutcome(w) === "اعتذار") out.push({ w, comm, k:3, step:wqPermitsOf(w, wqActsOf(w)).some(p => !p.revoked && p.until >= TODAY) ? "اعتذار وله تصريح ساري: راجع التصريح ثم أبلغ المنسق" : "اعتذار: أبلغ المنسق", btn:`<button class="btn btn-ok" type="button" data-wnq="${esc(w.id)}">أبلغ المنسق</button>` }); continue; }
     const acts = wqActsOf(w), inSys = wqRegNo(w), perms = wqPermitsOf(w, acts), can = canPermit(), pend = can && inSys ? pWqItems(w).length : 0;
     if (!inSys) out.push({ w, comm, k:0, step:"١. تسجيل الموافقة", btn:`<button class="btn btn-primary" type="button" data-wqap="${esc((w.approval ? w : (wqKids(w).find(k => k.approval) || w)).id)}">سجّل الموافقة</button>` });
+    else if (!perms.length && wqAllCut(w)) { if (wqAns(w).cut.some(x => x.state === "excluded")) out.push({ w, comm, k:3, step:"استثنته الجهة: أبلغ المنسق", btn:`<button class="btn btn-ok" type="button" data-go="permits">أبلغ المنسق</button>` }); }
+    else if (!perms.length && pauHeldW(w)) continue;   /* ينتظر رجوع الكتاب، ويصدر وحده أو يُحسم من لوحة التصاريح */
     else if (!perms.length || pend) out.push({ w, comm, k:1, step:"٢ إصدار التصريح", btn: !can ? `<span class="s">بانتظار من يصدر التصريح</span>` : pend > 1 ? `<button class="btn btn-primary" type="button" data-pwball="${esc(w.id)}">أصدر التصاريح (${pend})</button>` : `<button class="btn btn-primary" type="button" data-pwball="${esc(w.id)}">أصدر التصريح</button>` });
     else if (wqDelivered(w)) continue;
     else out.push({ w, comm, k:2, step:"٣ إرسال التصريح للمنسق", btn: perms.length === 1 ? `<button class="btn btn-ok" type="button" data-permit="${esc(perms[0].id)}">أرسله للمنسق</button>` : `<button class="btn btn-ok" type="button" data-wqsendall="${esc(w.id)}">أرسلها للمنسق (${perms.length})</button>` }); }

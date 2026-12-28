@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const rd = p => fs.readFileSync(require.resolve("../../" + p), "utf8");
 const SRC = rd("src/modules/add188.js");
-const PIN = new Function("module", SRC.slice(SRC.indexOf("/*PIN>*/"), SRC.indexOf("/*<PIN*/")) + "\nreturn PIN;")({});
+const PIN = new Function("module", require("./kw-time.js") + SRC.slice(SRC.indexOf("/*PIN>*/"), SRC.indexOf("/*<PIN*/")) + "\nreturn PIN;")({});
 const MIG = rd("docs/migrations/2026-12-01_central_link.sql");
 const DOWN = rd("docs/migrations/2026-12-01_central_link.down.sql");
 const T = "2026-12-01";

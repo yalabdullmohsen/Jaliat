@@ -12,7 +12,7 @@ function myWorkBase(){ const me = S.me?.id; if (!me) return null;
     ...(wqF.length ? [{ k:"warn", t:`${arCount(wqF.length, "رد")} من وثيقة ${arAgree(wqF.length, "ينتظر", "ينتظران", "تنتظر")} إبلاغ المنسق`, s:"موافقة أو اعتذار", a:`data-go="watheqa"` }] : [])];
   const rest = [...later.filter(t => !newT.includes(t)).map(t => ({ t:t.title, s:`م-${t.no} · ${t.status}${t.due ? " · الموعد " + fmt(t.due) : ""}`, a:`data-task="${t.id}"` })),
     ...waitMgr.map(t => ({ t:`بانتظار رئيس القسم: ${t.title}`, s:`م-${t.no}`, a:`data-task="${t.id}"` }))];
-  const done = doneM.sort((a, b) => (b.done_at || "").localeCompare(a.done_at || "")).map(t => ({ t:t.title, s:`م-${t.no} · ${fmt(t.done_at.slice(0, 10))}`, a:`data-task="${t.id}"` }));
+  const done = doneM.sort((a, b) => (b.done_at || "").localeCompare(a.done_at || "")).map(t => ({ t:t.title, s:`م-${t.no} · ${fmt(kwIso(t.done_at))}`, a:`data-task="${t.id}"` }));
   return { now, rest, done, openN:open.length, doneN:doneM.length, totalM:T.filter(t => (t.created_at || "").startsWith(monthNow())).length }; }
 
 /* bridge for every employee on a computer: one card until it is installed */

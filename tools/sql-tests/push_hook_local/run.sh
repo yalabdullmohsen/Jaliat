@@ -22,4 +22,8 @@ su postgres -c "$Q -f $W/base.sql && $Q -f $W/up.sql && $Q -c 'create trigger t 
 r=$(su postgres -c "$Q -f $W/rows.sql"); [ "$r" = "2:20000:https://x/notify-push:test 4:20000:https://x/notify-push:test" ] || { echo "FAIL up: $r"; exit 1; }
 su postgres -c "$Q -f $W/down.sql"
 r=$(su postgres -c "$Q -f $W/rows.sql"); [ "$r" = "2:5000:https://x/notify-push:test 4:5000:https://x/notify-push:test" ] || { echo "FAIL down: $r"; exit 1; }
+# v754: من لا جهاز له لا تُستدعى خدمة الإرسال لإشعاره
+N=$D/../../../docs/migrations/2026-12-27_v754a; cp ${N}_push_hook.sql $W/n.sql; cp ${N}_down.sql $W/nd.sql; chown postgres $W/n.sql $W/nd.sql; su postgres -c "$Q -c 'create table push_subs(user_id int); insert into push_subs values(1)' -f $W/n.sql"
+r=$(su postgres -c "$Q -f $W/rows.sql"); [ "$r" = "2:20000:https://x/notify-push:test" ] || { echo "FAIL v754: $r"; exit 1; }
+su postgres -c "$Q -f $W/nd.sql"; r=$(su postgres -c "$Q -f $W/rows.sql"); [ "$r" = "2:20000:https://x/notify-push:test 4:20000:https://x/notify-push:test" ] || { echo "FAIL v754 down: $r"; exit 1; }
 echo "OK: المهلة 20 ث، والترشيح والمحتوى كما هما، والتراجع سليم"

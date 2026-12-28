@@ -8,7 +8,7 @@ const js = rd("src/modules/add246.js"), css = rd("src/modules/add246.css");
 const mig = rd("docs/migrations/2026-12-10_sla_rules.sql"), mig2 = rd("docs/migrations/2026-12-10_tracking_epochs.sql");
 const pure = js.slice(js.indexOf("/*SLA-PURE*/"), js.indexOf("/*SLA-PURE-END*/"));
 const a241 = rd("src/modules/add241.js"), arPure = a241.slice(a241.indexOf("/* AR-COUNT-START */"), a241.indexOf("/* AR-COUNT-END */"));
-const G = new Function(arPure + pure + "; return { SLA_DEF, TRK_DEFAULTS, slaUse, slaGet, slaAdd, slaAddIn, slaLate, slaDueWord, slaSpan, slaClass, slaClassOf, slaClassLabel, slaKeepVisible, SLA_CLASSES };")();
+const G = new Function(require("./kw-time.js") + arPure + pure + "; return { SLA_DEF, TRK_DEFAULTS, slaUse, slaGet, slaAdd, slaAddIn, slaLate, slaDueWord, slaSpan, slaClass, slaClassOf, slaClassLabel, slaKeepVisible, SLA_CLASSES };")();
 
 /* بذور الجدول من ملف الترحيل: (key, sort, proc, label, start, opts, days, warn, owner, prio, esc, ...) */
 function seeds(){ const out = {}; const re = /\('([a-z]+\.[a-z]+)', \d+, '[^']*', '[^']*', '(\w+)', '[^']*', (-?\d+), (null(?:::int)?|\d+), '[^']*', '[^']*', (null|\d+),/g; let m;

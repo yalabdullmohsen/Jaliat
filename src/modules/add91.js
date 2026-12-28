@@ -28,7 +28,7 @@ hookOn("permitIssue:guard", () => {
 function piPreview(){ const b = $("#drawer .drawer-b"); if (!b || S.form?.kind !== "permit" || S.form.edit) return; const v = id => $("#" + id)?.value.trim() || "", F = S.form, days = pdGet(), rep = v("p-rep") || "weekly", bk = F.book, co = coFor(S.byId.get(F.act)?.comm || $("#p-lang")?.value || "").find(c => c.role === "منسق")?.name || "";
   if (!$("#pi-more")) { const box = document.createElement("details"); box.id = "pi-more"; box.innerHTML = "<summary>تعديل البيانات</summary>"; box.append(...b.childNodes); b.append(box); b.insertAdjacentHTML("afterbegin", `<div class="pi-prev" id="pi-prev" aria-live="polite"></div>`); }
   const stop = [...piMissing().map(x => x[1] + " ناقص"), ...(v("p-date") ? pGate() : [])], when = [v("p-date") && pRepText(rep, days, v("p-date")), v("p-pray") === "clock" ? v("p-from") && `من ${t12(v("p-from"))}${v("p-to") ? " إلى " + t12(v("p-to")) : ""}` : PRAYERS.includes(v("p-pray")) ? v("p-pray") : ""].filter(Boolean).join("، ");
-  const rows = [["المحاضر", v("p-sheikh")], ["المسجد", v("p-mosque")], ["الموعد", when], ["المدة", v("p-date") && (rep === "once" ? fmt(v("p-date")) : `من ${fmt(v("p-date"))} إلى ${fmt(v("p-date2") || v("p-date"))}`)], ["الموافقة", bk?.no || pDocNo()], ["المنسق", co]].filter(r => r[1]);
+  const rows = [["المحاضر", v("p-sheikh")], ["لم يُكتب معه", F.held?.act === F.act && F.held.t], ["المسجد", v("p-mosque")], ["الموعد", when], ["المدة", v("p-date") && (rep === "once" ? fmt(v("p-date")) : `من ${fmt(v("p-date"))} إلى ${fmt(v("p-date2") || v("p-date"))}`)], ["الموافقة", bk?.no || pDocNo()], ["المنسق", co]].filter(r => r[1]);
   $("#pi-prev").innerHTML = (rows.length > 1 ? `<dl>${rows.map(([k, x]) => `<div><dt>${esc(k)}</dt><dd>${k === "الموافقة" ? `<bdi dir="ltr">${esc(x)}</bdi>` : esc(x)}</dd></div>`).join("")}</dl>` : "") + (stop.length ? `<ul class="pi-no">${stop.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "");
   const more = $("#pi-more"); if (stop.length && !more.dataset.seen) more.open = true; more.dataset.seen = "1"; const go = $("#drawer [data-pissue]"); if (go) go.disabled = stop.length > 0; }
 document.addEventListener("click", ev => { if (ev.target.closest("#drawer .pd-d,#drawer [data-pfill]")) setTimeout(piPreview, 0); });
@@ -43,14 +43,13 @@ function piBulkPreview0(ids){ const L = ids.map(id => S.byId.get(id)).filter(Boo
     `<button class="btn btn-primary" data-pbgo>إصدار المحدد (${L.length})</button><button class="btn btn-ghost" data-close>إلغاء</button>`); }
 document.addEventListener("change", ev => { if (!ev.target.closest(".pi-bl")) return; const n = document.querySelectorAll(".pi-bl input:checked").length, b = $("[data-pbgo]"); if (b) { b.textContent = `إصدار المحدد (${n})`; b.disabled = !n; } });
 /* نفس آلية إصدار كتاب وثيقة الجماعي (add65: window.PBULK ثم ملف PDF لكل تصريح ثم ملخص بأزرار الإرسال) */
-async function piBulkRun0(ids){ const L = ids.map(id => S.byId.get(id)).filter(Boolean), rows = [], fail = [];
+async function piBulkRun0(ids){ if (!PAU.L) await pauLoad(); if (!PAU.L) return toast("تعذّر التأكد من الموافقات المحجوزة، أعد المحاولة"); const L = ids.map(id => S.byId.get(id)).filter(Boolean), rows = [], fail = [];
   closeDrawer(); window.PBULK = rows;
-  try { for (let i = 0; i < L.length; i++) { const e = L[i]; toast(`يصدر التصريح ${i + 1} من ${L.length}…`); permitForm({ act_id:e.id });
+  try { for (let i = 0; i < L.length; i++) { const e = L[i]; if (pauHeldOf(e.id, e.doc)) { fail.push(`${e.lect || "—"}: لم ترجع موافقته رسميًا`); continue; } toast(`يصدر التصريح ${i + 1} من ${L.length}…`); permitForm({ act_id:e.id });
       await new Promise(r => setTimeout(r, 40)); const miss = piMissing(); if (miss.length) { fail.push(`${e.lect || "—"}: ناقص ${miss.map(x => x[1]).join("، ")}`); continue; }
       const n = rows.length; try { await permitIssue(); } catch (e) { logErr("add91:63", e); } if (rows.length === n) fail.push(`${e.lect || "—"}: ${(typeof pGate === "function" && pGate()[0]) || "تعذّر الإصدار"}`); } }
   finally { window.PBULK = null; }
-  closeDrawer(); render();
-  for (let i = 0; i < rows.length; i++) { toast(`يجهّز ملف PDF ${i + 1} من ${rows.length}…`); try { await permitView(rows[i].id); await permitPdf(rows[i].id); } catch (e) { logErr("add91:66", e); } }
+  await pBulkFiles(rows);
   pBulkSummary({ no:"" }, rows, fail.length);
   const h = $(".drawer-h h3"); if (h) h.textContent = `صدر ${arCount(rows.length, "تصريح")}`;
   if (fail.length) $(".drawer-b .check")?.insertAdjacentHTML("afterend", `<div class="check warn"><b>لم يصدر ${fail.length}</b><span>${fail.map(esc).join("<br>")}</span></div>`); }

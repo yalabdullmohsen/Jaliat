@@ -5,7 +5,7 @@ const RQ_ST = ["جديد", "قيد المراجعة", "بانتظار الموا
 const RQ_C = { "جديد":"gold", "قيد المراجعة":"t1", "بانتظار الموافقة":"warn", "معتمد":"ok", "مرفوض":"bad" };
 
 const addDays = (iso, n) => { const d = dOf(iso); d.setDate(d.getDate() + n); return isoOf(d); };
-const addMonths = (iso, n) => { const d = dOf(iso); d.setMonth(d.getMonth() + n); return isoOf(d); };
+const addMonths = (iso, n) => { const d = dOf(iso); const k = d.getDate(); d.setMonth(d.getMonth() + n); if (d.getDate() !== k) d.setDate(0); return isoOf(d); };   /* 31 أغسطس + 6 أشهر = آخر فبراير، كما يحسبها الخادم */
 /* اسم القسم المفتوح في كل ورقة وتصدير وتوقيع: مصدر واحد، فلا يحمل كشف قسم ترويسة قسم آخر */
 const secName = () => "قسم " + JL_NAMES[jlSec()].replace(/ \((?:رجال|نساء)\)$/, ""), secOrg = () => "إدارة العلاقات الخارجية، " + secName();
 
@@ -344,8 +344,8 @@ function reportHTML(ym){
   const nw = S.E.filter(e => e.start >= from && e.start <= to);
   const docs = S.docs.filter(d => (d.date || d.start || "") >= from && (d.date || d.start || "") <= to);
   const att = S.att.filter(x => x.day >= from && x.day <= to);
-  const reqs = S.reqs.filter(r => (r.created_at || "").slice(0, 10) >= from && (r.created_at || "").slice(0, 10) <= to);
-  const serm = typeof SR !== "undefined" ? [...SR.rows.values()].filter(r => r.fri >= from && r.fri <= to) : [];
+  const reqs = S.reqs.filter(r => kwIso(r.created_at) >= from && kwIso(r.created_at) <= to);
+  const serm = typeof SR !== "undefined" ? [...SR.rows.values()].filter(r => r.fri >= from && r.fri <= to && !srPendingReward(r)) : [];   /* كما في كشف المكافآت: المعلّق والمقترح لا يُحتسبان */
   const byC = {}; for (const e of act) { const o = byC[e.comm || "—"] = byC[e.comm || "—"] || { a:0, n:0, c:0, v:0 }; o.a++; } for (const e of nw) (byC[e.comm || "—"] = byC[e.comm || "—"] || { a:0, n:0, c:0, v:0 }).n++;
   for (const x of att) { const e = S.byId.get(x.act_id); const o = byC[e?.comm || "—"] = byC[e?.comm || "—"] || { a:0, n:0, c:0, v:0 }; o.c += x.cnt; o.v += x.converts; }
   const th = "border:1px solid #1d4d3a;background:#1d4d3a;color:#fff;padding:6px;text-align:center", td = "border:1px solid #9bb5a8;padding:6px;text-align:center";
@@ -359,7 +359,7 @@ function reportHTML(ym){
 <h2>الأنشطة حسب الجالية</h2>${tbl(["الجالية", "الأنشطة الجارية", "الجديدة هذا الشهر"], Object.entries(byC).sort((a, b) => b[1].a - a[1].a).map(([c, o]) => [c, o.a, o.n]))}
 <h2>الأنشطة حسب المحافظة</h2>${tbl(["المحافظة", "عدد الأنشطة"], GOVS.map(g => [g, act.filter(e => e.gov === g).length]))}
 ${nw.length ? `<h2>الأنشطة الجديدة</h2>${tbl(["#", "النوع", "الجالية", "المسجد", "الأيام", "الوقت", "المحاضر"], nw.map(e => [e.n, e.type, e.comm, e.mosName, daysText(e), e.time, e.lect]))}` : ""}
-${docs.length ? `<h2>الموافقات الصادرة</h2>${tbl(["رقم الوثيقة", "الموضوع", "الجالية", "من", "إلى"], docs.map(d => [d.no, d.subj, d.comm, fmt(d.start), fmt(d.end)]))}` : ""}
+${docs.length ? `<h2>الموافقات الصادرة</h2>${tbl(["رقم الموافقة", "الموضوع", "الجالية", "من", "إلى"], docs.map(d => [d.no, d.subj, d.comm, fmt(d.start), fmt(d.end)]))}` : ""}
 ${serm.length ? `<h2>خطب الجمعة</h2>${tbl(["ألقاها الأساسي", "ألقاها الاحتياط", "بديل", "لم تُلقَ", "إجمالي المكافآت (د.ك)"], [[serm.filter(r => r.who === "pri").length, serm.filter(r => r.who === "bak").length, serm.filter(r => r.who === "other").length, serm.filter(r => r.who === "none").length, typeof SR !== "undefined" && SR.amtHidden ? "محجوب" : amt.toFixed(3)]])}` : ""}
 <br><table style="width:100%;margin-top:30px;font-size:13pt"><tr><td style="text-align:center">إعداد</td><td style="text-align:center">رئيس القسم</td><td style="text-align:center">مدير الإدارة</td></tr><tr><td style="height:60px"></td><td></td><td></td></tr></table>
 </body></html>`;

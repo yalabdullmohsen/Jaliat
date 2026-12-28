@@ -2,3 +2,5 @@
 .lg-new{width:100%;margin-top:10px;background:var(--surface);border:1.5px solid var(--primary);color:var(--primary);font-weight:700}
 .lg-new-s{margin:6px 0 0;text-align:center;font-size:var(--fs-sm);color:var(--color-text-muted)}
 #lg-err.ok{background:var(--color-success-soft);color:var(--color-success)}
+/* من فتح صفحة الموظفين خطأً يجد بوابته، ويبرز الرابط بعد فشل الدخول */
+.lg-portal{display:block;margin-top:12px;padding:10px;border-radius:var(--radius-md);text-align:center;font-size:var(--fs-sm);color:var(--color-text-muted);text-decoration:none}.lg-portal b{color:var(--primary)}.lg-portal.on{background:var(--color-warning-soft);color:inherit}

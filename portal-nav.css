@@ -42,3 +42,13 @@ main.w,main.w>*,.card{min-width:0}.card{max-width:100%}.tabs-in{grid-template-co
 @media (max-width:360px){html:not([lang="ar"]) .tabs button{font-size:var(--fs-2xs);line-height:1.35}}
 
 /* زرا التصريح معًا: يلتفّان كوحدة على الجوال */.pl-f{display:inline-flex;gap:8px}@media (max-width:560px){.pl-f{flex:1 1 100%}.pl-f .btn.p{flex:1;justify-content:center}}
+
+/* التحديث الإجباري (portal-air.js): شريط بلا زر، لا يحجب الإرسال */#up-bar{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom,0px));inset-inline:16px;margin-inline:auto;width:fit-content;max-width:min(440px,calc(100% - 32px));z-index:2147483000;background:var(--g,#17654B);color:#fff;border-radius:14px;padding:12px 16px;text-align:center;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.15);pointer-events:none}
+/* JL-NOTICES: الجرس والقائمة والإشعار */
+.nt-b{position:relative;min-width:36px!important;padding:0 8px!important;justify-content:center!important}.nt-b.on{border-color:var(--g);color:var(--g)}
+.nt-n{position:absolute;top:-6px;inset-inline-end:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--bad,#A32A22);color:#fff;font:700 11px/18px var(--f-ui,inherit);font-style:normal;text-align:center}
+.nt-l{padding:0;overflow:hidden}.nt-r{display:flex;gap:12px;align-items:flex-start;width:100%;padding:14px 16px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}.nt-r:last-child{border-bottom:0}
+.nt-r .tx{flex:1;min-width:0;display:grid;gap:3px}.nt-r b{font-weight:500}.nt-r.un b{font-weight:700}.nt-r.un{background:color-mix(in srgb,var(--g) 6%,transparent)}.nt-i{color:var(--mu);padding-top:2px}.nt-r.un .nt-i{color:var(--g)}
+.nt-x{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mu);font-size:var(--fs-sm);line-height:1.7}.nt-d{width:9px;height:9px;border-radius:50%;background:var(--g);flex:none;margin-top:8px}
+.nt-all{display:flex;justify-content:flex-end;margin:14px 2px 10px}.nt-f{line-height:1.9;margin:14px 0 6px;overflow-wrap:anywhere}.nt-o{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}#sh [data-ntgo]{margin-top:12px}
+@media (max-width:700px){.has-bk .pn-s:not(.nt-b){display:none}}

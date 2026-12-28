@@ -27,13 +27,14 @@ async function sb353Ok(r, t){ const shut = drawerNow(); if (!(await rqApprovalAl
   Object.assign(r, data || { status:"معتمد" }); srInvalidateSubstitutes();
   shut(); render(); toast("✓ اعتُمد الاستبدال وأُبلغ المنسق. يظهر البديل كمقترح في المكافآت");
   Promise.all([ksLoad(), srLoad()]).then(() => { if ($("#drawer").hidden) render(); }, e => logErr("add353:reload", e)); }
+/* خانة السبب قبل زر الرفض: للاستبدال وتعديل النشاط وإيقافه */
+const rqNoBox = (set, pre) => `<div class="fld sb353-why"><label for="sb353-why">سبب الرفض (يصل للمنسق)</label>${whyChips(set, "sb353-why")}<textarea class="f" id="sb353-why" rows="3">${esc(pre || "")}</textarea></div>`;
 /* الرفض بسبب مكتوب (21/12/2026): أول ضغطة تُظهر خانة السبب معبّأة بالملاحظة، والثانية ترسله للمنسق في الرد */
 async function sb353No(r, t){ const shut = drawerNow(); const card = t.closest(".sb353");
   if (!t.dataset.sure) { t.dataset.sure = "1"; t.textContent = "تأكيد الرفض وإرسال السبب";
     const pre = (card?.dataset.why || "").trim() || ($("#rq-reply")?.value || "").trim();
-    t.closest(".rn2-act").insertAdjacentHTML("beforebegin", `<label class="fld sb353-why"><span>سبب الرفض (يصل للمنسق)</span><textarea class="f" id="sb353-why" rows="3">${esc(pre)}</textarea></label>`);
-    const w = $("#sb353-why"); w?.focus(); return; }
-  const why = ($("#sb353-why")?.value || "").trim(); if (!why) { $("#sb353-why")?.focus(); return toast("اكتب سبب الرفض"); } t.disabled = true;
+    t.closest(".rn2-act").insertAdjacentHTML("beforebegin", rqNoBox("swap", pre)); return; }
+  const why = ($("#sb353-why")?.value || "").trim(); if (!why) { $("#sb353-why")?.focus(); return toast("اختر سبب الرفض أو اكتبه"); } t.disabled = true;
   const data = { ...r.data, reject_reason:why, reply:`نعتذر عن اعتماد استبدال الخطيب المطلوب، والسبب: ${why.replace(/[.،\s]+$/, "")}. ويمكنكم تقديم طلب ببديل آخر.` };
   if (!(await rqPatch(r, data, "مرفوض"))) { t.disabled = false; return; }
   shut(); render(); toast("رُفض الطلب وأُبلغ المنسق"); }

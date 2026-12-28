@@ -38,7 +38,8 @@ const PN = {
     if (k === "acts" && !id) return { tab: "acts", sub: "list" };
     if (k === "calendar") return ["", "month", "week", "map"].includes(id) ? { tab: "acts", sub: "cal", view: id || "month" } : null;
     if (k === "msg" && id === "circ") return { tab: "msg", sub: "circ" };
-    if (["home", "new", "permits", "msg", "me"].includes(k) && !id) return { tab: k };
+    if (["home", "new", "permits", "msg", "me", "notices"].includes(k) && !id) return { tab: k };
+    if (k === "n" && /^[0-9a-f-]{36}$/.test(id)) return { tab: "notices", kind: "notice", id };
     if (k === "approvals" && !id) return { tab: "acts", sub: "list" }; /* JL-BOOKS: صفحة الموافقات أُلغيت */
     if (k === "activity" && id) return { tab: "acts", kind: "activity", id };
     if (k === "permit" && id) return { tab: "permits", kind: "permit", id };
@@ -75,6 +76,12 @@ if (typeof window !== "undefined" && typeof draw === "function") {
   /* ===== التصاريح ===== */
   const pmFallback = () => (I.permits || []).map(p => { const a = (I.acts || []).find(x => x.id === p.act); return { id: p.id, no: p.no, act: p.act, kind: (a && a.type) || "درس ديني", place: p.mosque, topic: p.topic, sheikh: p.sheikh, date: p.date, time: p.time, until: p.until }; });
   function pmLoad() { if (V.pm) return; V.pm = pmFallback(); rpc("portal_me_permits", { p_s: S_ }).then(j => { if (j && j.ok) { V.pm = j.permits || []; V.pmPend = j.pending || []; V.pmFull = true; staleOk("permits"); if (tab === "permits" || tab === "home") redraw(); const c = PN.parse(location.hash); if (c && c.kind === "renew" && $("sh")) openDetail(c); } else staleSet("permits", j && j.msg, () => { V.pm = null; }); }).catch(x => staleSet("permits", x, () => { V.pm = null; })); }
+  /* v753: التصريح يظهر فور صدوره والبوابة مفتوحة: عند وصول الإشعار، وعند الرجوع إليها، وكل دقيقتين وهي ظاهرة. لا يُعاد الرسم إلا بتصريح تغيّر */
+  let pmAt = Date.now(), pmT = 0; const pmLater = () => { clearTimeout(pmT); pmT = setTimeout(() => pmFresh(true), 3000); };
+  function pmFresh(now) { if (!S_ || !I || !V.pmFull || document.hidden || (!now && Date.now() - pmAt < 110000)) return; if ($("sh")) return pmLater();   /* نافذة مفتوحة: يُطبَّق بعد إغلاقها */
+    pmAt = Date.now(); const s = S_, key = L => (L || []).map(p => p.id + p.until).sort().join();
+    rpc("portal_me_permits", { p_s: s }).then(j => { if (!j || !j.ok || s !== S_ || key(j.permits) === key(V.pm)) return; if ($("sh")) return pmLater(); V.pm = j.permits || []; V.pmPend = j.pending || []; if (["home", "permits"].includes(tab) && !V.inner) redraw(); }).catch(() => { /* المحاولة التالية بعد دقيقتين */ }); }
+  setInterval(pmFresh, 120000); document.addEventListener("visibilitychange", () => pmFresh());
   /* v402: ما انتهى لا يُعرض، ولو كان في نسخة محفوظة أو بقيت الصفحة مفتوحة بعد منتصف الليل */
   const pmList = () => { pmLoad(); const T = today(); return (V.pm || []).filter(p => !p.until || String(p.until) >= T); };
   window.pmIssued = pmList;   // الرئيسية: «صدر التصريح» لما صدر حديثًا
@@ -86,7 +93,8 @@ if (typeof window !== "undefined" && typeof draw === "function") {
   const plMos = p => { const x = String(p.place || "").split("\u060C").map(t => t.trim()).filter(Boolean); return { mos: x[0] || "", area: x[1] || "" }; };
   const plTopic = (k, t) => { t = String(t || "").trim(); return t && t !== String(k || "").trim() && !["درس ديني", "درس", "محاضرة"].includes(t) ? t : ""; };
   function plList() { const M = new Map(), T = today(), st = p => PN.pstate(p, T).st;
-    pmList().forEach(p => { const m = plMos(p), k = p.act || [p.sheikh, m.mos, p.kind].join("|"); if (!M.has(k)) M.set(k, { k, type: p.kind || "درس ديني", title: plTopic(p.kind, p.topic), lect: p.sheikh, mos: m.mos, area: m.area, days: p.days, daily: p.daily, time: p.time, P: [] }); M.get(k).P.push(p); });
+    pmList().forEach(p => { const m = plMos(p), k = p.act ? p.act + (p.own ? "|" + p.id : "") : [p.sheikh, m.mos, p.kind].join("|");   /* own: موعد التصريح غير موعد نشاطه، فبطاقته وحدها */
+      if (!M.has(k)) M.set(k, { k, type: p.kind || "درس ديني", title: plTopic(p.kind, p.topic), lect: p.sheikh, mos: m.mos, area: m.area, days: p.days, daily: p.daily, time: p.time, P: [] }); M.get(k).P.push(p); });
     (V.pmPend || []).forEach(a => { const k = a.act || a.k, o = M.get(k) || { k, P: [] }; M.set(k, { ...o, type: a.type, title: plTopic(a.type, a.title), lect: a.lect, mos: a.mosque ? (/^(مسجد|جامع|مسرح|قاعة)/.test(a.mosque) ? a.mosque : "مسجد " + a.mosque) : "", area: a.area || "", days: a.days, daily: a.daily, time: a.time, pend: a.since || T }); });
     const L = [...M.values()]; L.forEach(l => { l.P.sort((a, b) => (st(b) === "ساري") - (st(a) === "ساري") || String(b.until).localeCompare(String(a.until))); const c = l.P[0]; l.live = !!c && st(c) === "ساري"; l.fresh = l.pend || (l.live && c.issued && PN.days(T, c.issued) <= 14 && PN.days(T, c.issued) >= -1 ? c.issued : ""); });
     return L; }
@@ -149,7 +157,7 @@ if (typeof window !== "undefined" && typeof draw === "function") {
       return plCard({ type: x.type, title: plTopic(x.type, x.title), lect: x.lect, mos: x.mosque ? (/^(مسجد|جامع)/.test(x.mosque) ? x.mosque : "مسجد " + x.mosque) : "", area: x.area || "", days: x.days, daily: x.daily, time: x.time, live: true, rn: false, P: P ? [P] : [] }) .replace("</article>", P ? "</article>" : '<p class="note">' + _t("لا تصريح لهذا الدرس بعد.") + '</p></article>'); }).join("") + '</div>' : '')); V.rnw = doc; }
   /* عرض ملف التصريح مباشرة من أي شاشة */
   function fileOpen(id) { const p = pmList().find(x => String(x.id) === String(id)); if (p && p.code) return pvOpen(_t("التصريح"), "verify.html#" + encodeURIComponent(p.id + "." + p.code)); go("#permit/" + encodeURIComponent(id)); }
-  function openDetail(r) { V.opening = 1; try { r.kind === "approval" ? apSheet(r.id) : r.kind === "permit" ? permitSheet(r.id) : r.kind === "renew" ? renewSheet(r.id) : actSheet(r.id); } finally { V.opening = 0; } }
+  function openDetail(r) { V.opening = 1; try { r.kind === "approval" ? apSheet(r.id) : r.kind === "permit" ? permitSheet(r.id) : r.kind === "renew" ? renewSheet(r.id) : r.kind === "notice" ? void ntOpen(r.id) : actSheet(r.id); } finally { V.opening = 0; } }
 
   /* ===== الروابط والرجوع ===== */
   const go = h => { if (location.hash === h) return route(); V.pushed = true; location.hash = h; };
@@ -192,7 +200,7 @@ if (typeof window !== "undefined" && typeof draw === "function") {
     if (ev.target.closest("#bk")) { if (V.inner) return st("pi") ? history.back() : inner(); tab = "home"; draw(); } });
   document.addEventListener("keydown", ev => { if (ev.key === "Escape" && $("pv")) { ev.stopImmediatePropagation(); st("pv") ? history.back() : pvClose(); } }, true);
   function redraw() { if (V.inner) return; const y = scrollY; V.sup = 1; try { draw(); } finally { V.sup = 0; } scrollTo(0, y); }
-  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", ev => { const d = ev.data || {}; if (d.type === "open" && /#/.test(d.link || "")) { const h = "#" + String(d.link).split("#")[1]; if (h !== location.hash) location.hash = h; else route(); } });
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", ev => { const d = ev.data || {}; if (d.type === "fresh") return pmFresh(true); if (d.type === "open" && /#/.test(d.link || "")) { const h = "#" + String(d.link).split("#")[1]; if (h !== location.hash) location.hash = h; else route(); } });
 
   /* ===== البحث السريع ===== */
   const kindName = k => k === "activity" ? _t("نشاط") : k === "approval" ? _t("موافقة") : k === "request" ? _t("طلب") : _t("تصريح");

@@ -21,7 +21,7 @@ function kdefApply(root){ root.querySelectorAll(".kpi, .ls-i").forEach(k => { if
 hookOn("afterRender:chain", function(v){ const r = $("#view"); if (r) kdefApply(r); }, "add96:ar1");
 
 /* 2) نظرة عامة: كل رقم يفتح قائمته، ومقارنة بالشهر السابق، وتوزيعات قابلة للنقر، والأكثر نشاطًا */
-const mPrev = () => { const d = new Date(TODAY + "T12:00:00"); d.setMonth(d.getMonth() - 1); return isoOf(d).slice(0, 7); };
+const mPrev = () => addDays(TODAY.slice(0, 8) + "01", -1).slice(0, 7);   /* من أول الشهر: يوم 31 ناقص شهر يعود إلى الشهر نفسه */
 const langOfComm = c => S.comms.find(x => x.name === c)?.lang || "";
 const goBtn = (go, f, inner, cls = "", title = "") => `<button type="button" class="${cls}" data-go="${go}"${f ? ` data-f="${esc(JSON.stringify(f))}"` : ""}${title ? ` title="${esc(title)}"` : ""}>${inner}</button>`;
 const kpiB = (l, n, go, f, c, sub) => goBtn(go, f, `<span>${esc(l)}</span><b class="num">${n}</b>${sub ? `<small>${esc(sub)}</small>` : ""}`, "kpi", KDEF[l]).replace('class="kpi"', `class="kpi"${c ? ` style="--k:var(--${c})"` : ""}`);
@@ -59,7 +59,7 @@ function lectForm(name){ const k = nkey(name), L = S.E.filter(e => e.names.some(
     ${lkPanel("الجاليات", [...new Set(L.map(e => e.comm).filter(Boolean))].map(c => `<button type="button" class="lk-i" data-comm="${esc(c)}"><svg><use href="#i-users"/></svg><span class="lk-t"><b>${esc(c)}</b></span></button>`))}
     ${lkPanel("تصاريحه", pm.slice(0, 10).map(pmRow))}`, `<button class="btn btn-ghost" data-close>إغلاق</button>`); }
 const actGoto = e => lkPanel("انتقل إلى", [e.mosque && mosBy[e.mosque] ? lkRow("i-dome", "مسجد " + mosBy[e.mosque].name, [mosBy[e.mosque].area, mosBy[e.mosque].gov].filter(Boolean).join("، "), `mos:${e.mosque}`) : "",
-    ...e.names.map(n => `<button type="button" class="lk-i" data-lect="${esc(n)}"><svg><use href="#i-people"/></svg><span class="lk-t"><b>المحاضر: ${esc(n)}</b></span></button>`),
+    ...lectShow(e.lect).map(n => `<button type="button" class="lk-i" data-lect="${esc(n)}"><svg><use href="#i-people"/></svg><span class="lk-t"><b>المحاضر: ${esc(n)}</b></span></button>`),
     e.comm ? `<button type="button" class="lk-i" data-comm="${esc(e.comm)}"><svg><use href="#i-users"/></svg><span class="lk-t"><b>الجالية: ${esc(e.comm)}</b></span></button>` : "",
     ...e.cf.map(c => lkRow("i-cal", `يتعارض مع نشاط ${c.o.n}`, [c.o.comm, c.o.lect, c.o.time].filter(Boolean).join(" · "), `act:${c.o.id}`, `<span class="chip bad">تعارض</span>`))]);
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-lect]"); if (!t) return; ev.stopPropagation(); lectForm(t.dataset.lect); }, true);

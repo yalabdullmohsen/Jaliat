@@ -45,26 +45,50 @@ function khActs(id){ const t = ktActive(id, TODAY), up = !t && ktFor(id).some(x 
   return `<button type="button" class="kh-ben" data-khben="${esc(id)}" title="تعديل بيانات المستفيد" aria-label="تعديل بيانات المستفيد">${icon("i-users")}</button><button type="button" class="kh-ben kh-kt${t ? " on" : up ? " up" : ""}" data-ktopen="${esc(id)}" title="${esc(tip)}" aria-label="خطيب مؤقت وملاحظات">${KT_ICON}</button>${canKhDel() ? `<button type="button" class="kh-ben kh-del" data-khdel="${esc(id)}" title="حذف" aria-label="حذف">${KH_DEL_ICON}</button>` : ""}`; }
 const KH_DEL_ICON = `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>`;
 function khView(){ const f = S.f, { Q, areas, area, miss, rows } = khRows(f);
-  const cell = (k, c, num, g) => { const v = String(k[c] ?? "").trim(), cl = (num ? "kh-n" : "kh-x") + (g ? " kh-g" : "");
-    return `<td class="${cl}">${!v ? (KH_REQ.includes(c) ? KH_MISS : "") : num ? `<bdi dir="ltr">${khHl(v, Q, true)}</bdi>` : khHl(v, Q)}</td>`; };
+  const val = (k, c, num) => { const v = String(k[c] ?? "").trim();
+    return !v ? (KH_REQ.includes(c) ? KH_MISS : "") : num ? `<bdi dir="ltr">${khHl(v, Q, true)}</bdi>` : khHl(v, Q); };
+  const cell = (k, c, num, g) => `<td class="${(num ? "kh-n" : "kh-x") + (g ? " kh-g" : "")}">` + val(k, c, num) + "</td>";
   const th = (c, l, x) => { const on = f.ksort === c, d = on && f.kdir < 0 ? "descending" : "ascending";
     return `<th${x || ""}${on ? ` aria-sort="${d}"` : ""}><button type="button" class="kh-s${on ? " on" : ""}" data-ksort="${c}" title="فرز">${l}<i aria-hidden="true">${on ? (f.kdir < 0 ? "▼" : "▲") : "↕"}</i></button></th>`; };
+  const detail = () => `<table class="kt kh-t" data-cards="م|الأساسي|هاتفه|مدنيه|الاحتياط|هاتف الاحتياط|مدني الاحتياط|الجالية|المسجد|المحافظة|المنطقة|ملاحظات"><thead><tr class="kh-h1"><th rowspan="2" class="kh-i">م</th><th colspan="3" class="kh-g">الخطيب الأساسي</th><th colspan="3" class="kh-g">الخطيب الاحتياط</th>
+    ${th("comm", "الجالية", ' rowspan="2" class="kh-g"')}${th("mosque", "المسجد", ' rowspan="2"')}${th("gov", "المحافظة", ' rowspan="2"')}${th("area", "المنطقة", ' rowspan="2"')}${th("note", "ملاحظات", ' rowspan="2"')}${S.canWrite ? `<th rowspan="2" class="kh-bh">إجراءات</th>` : ""}</tr>
+    <tr class="kh-h2">${th("pri", "الاسم", ' class="kh-g"')}${th("pph", "الهاتف")}${th("pid", "المدني")}${th("bak", "الاسم", ' class="kh-g"')}${th("bph", "الهاتف")}${th("bid", "المدني")}</tr></thead><tbody>
+  ${rows.map(([id, k], i) => `<tr data-open="kh:${esc(id)}"${khMiss(k).length ? ' class="kh-gap"' : ""}><td class="n kh-i">${i + 1}</td>${cell(k, "pri", 0, 1)}${cell(k, "pph", 1)}${cell(k, "pid", 1)}${cell(k, "bak", 0, 1)}${cell(k, "bph", 1)}${cell(k, "bid", 1)}<td class="kh-x kh-g">${khHl(k.label || k.comm, Q)}</td>${cell(k, "mosque")}${cell(k, "gov")}${cell(k, "area")}<td class="kh-x kh-note">${khHl(k.note, Q)}</td>${S.canWrite ? `<td class="kh-bc">${khActs(id)}</td>` : ""}</tr>`).join("")}
+  </tbody></table>`;
+  const field = (n, body) => `<span data-kh-pdf="${esc(n)}">` + body + "</span>";
+  const person = (k, backup) => {
+    const names = backup ? ["bak", "bph", "bid"] : ["pri", "pph", "pid"], base = backup ? 4 : 1;
+    return `<div class="kh-person"><strong class="kh-person-name">` + field(base, val(k, names[0])) +
+      `</strong><div class="kh-person-meta"><span>الهاتف</span>` + field(base+1, val(k, names[1], true)) +
+      `<span>المدني</span>` + field(base+2, val(k, names[2], true)) + "</div></div>"; };
+  const compact = () => `<table class="kt kh-t kh-compact" data-cards="م|المسجد|الجالية|الخطيب الأساسي|الخطيب الاحتياط|ملاحظات|إجراءات"><thead><tr class="kh-h1"><th class="kh-i" scope="col">م</th>` +
+    th("mosque", "المسجد والموقع") + th("comm", "الجالية") + th("pri", "الخطيب الأساسي", ' class="kh-g kh-primary-h"') +
+    th("bak", "الخطيب الاحتياط", ' class="kh-g kh-backup-h"') + th("note", "ملاحظات") +
+    (S.canWrite ? '<th class="kh-bh" scope="col">إجراءات</th>' : "") + "</tr></thead><tbody>" +
+    rows.map(([id, k], i) => {
+      const govStart = i > 0 && !f.ksort && rows[i-1][1].gov !== k.gov;
+      return `<tr data-open="kh:${esc(id)}" class="${khMiss(k).length ? "kh-gap" : ""}${govStart ? " kh-gov-start" : ""}"><td class="n kh-i">` + field(0, i+1) +
+        `</td><td class="kh-x kh-place"><div class="kh-place-name">` + field(8, val(k, "mosque")) +
+        `</div><div class="kh-place-meta">` + field(9, val(k, "gov")) + field(10, val(k, "area")) +
+        `</div></td><td class="kh-x kh-community">` + field(7, khHl(k.label || k.comm, Q)) + `</td><td class="kh-x kh-g kh-primary">` +
+        person(k, false) + `</td><td class="kh-x kh-g kh-backup">` + person(k, true) +
+        `</td><td class="kh-note">` + field(11, khHl(k.note,Q)) + "</td>" +
+        (S.canWrite ? '<td class="kh-bc">' + khActs(id) + "</td>" : "") + "</tr>";
+    }).join("") + "</tbody></table>";
   return `<div class="kh-head"><div class="toolbar kh-bar">
     <div class="search"><svg><use href="#i-search"/></svg><input type="search" id="kq" class="f" placeholder="ابحث بالاسم أو الهاتف أو المدني أو المسجد أو الجالية…" value="${esc(f.kq || "")}" data-fk="kq" autocomplete="off">${f.kq ? `<button type="button" class="kh-clr" data-kclr aria-label="مسح البحث" title="مسح البحث">✕</button>` : ""}</div>
     <select class="f" data-fk="kgov">${opts(GOVS, f.kgov, "كل المحافظات")}</select>
     <select class="f" data-fk="karea">${opts(areas, area, "كل المناطق")}</select>
     <select class="f" data-fk="kcomm">${opts(commNames, f.kcomm, "كل الجاليات")}</select></div>
-  <div class="kh-row2"><button type="button" class="kh-cnt${miss ? "" : " ok"}${f.kmiss ? " on" : ""}" data-kmiss aria-pressed="${!!f.kmiss}">${miss ? `بيانات ناقصة: <b class="num">${miss}</b>` : "لا بيانات ناقصة"}</button>${f.kmiss ? `<span class="s">يظهر الآن الناقص فقط، اضغط مرة أخرى لعرض الكل</span>` : ""}<span class="count">${arCount(rows.length, "مسجد")}</span><span class="sp"></span><button type="button" class="btn" data-kprint>${icon("i-down")} طباعة / PDF</button>${S.canWrite ? `<button class="btn btn-primary" data-new="kh"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة خطيب</button>` : ""}</div></div>
+  <div class="kh-row2"><button type="button" class="kh-cnt${miss ? "" : " ok"}${f.kmiss ? " on" : ""}" data-kmiss aria-pressed="${!!f.kmiss}">${miss ? `بيانات ناقصة: <b class="num">${miss}</b>` : "لا بيانات ناقصة"}</button>${f.kmiss ? `<span class="s">يظهر الآن الناقص فقط، اضغط مرة أخرى لعرض الكل</span>` : ""}<span class="count">${arCount(rows.length, "مسجد")}</span><span class="sp"></span>${f.ksort ? `<button type="button" class="btn" data-ksortreset>ترتيب حسب المحافظة</button>` : ""}<button type="button" class="btn" data-khdetail aria-pressed="${!!f.kdetail}">${f.kdetail ? "عرض مختصر" : "عرض مفصل"}</button><button type="button" class="btn" data-kprint>${icon("i-down")} طباعة / PDF</button>${S.canWrite ? `<button class="btn btn-primary" data-new="kh"><svg width="16" height="16"><use href="#i-plus"/></svg>إضافة خطيب</button>` : ""}</div></div>
   <div class="panel print-area kh-p" id="kh-sheet" style="overflow:hidden"><div class="kt-title">جدول خطباء الجاليات</div><div class="kt-sub">وزارة الشؤون الإسلامية · إدارة العلاقات الخارجية · ${esc(secName())}</div>
-  <div class="table-wrap kh-wrap"><table class="kt kh-t" data-cards="م|الأساسي|هاتفه|مدنيه|الاحتياط|هاتف الاحتياط|مدني الاحتياط|الجالية|المسجد|المحافظة|المنطقة|ملاحظات"><thead><tr class="kh-h1"><th rowspan="2" class="kh-i">م</th><th colspan="3" class="kh-g">الخطيب الأساسي</th><th colspan="3" class="kh-g">الخطيب الاحتياط</th>
-    ${th("comm", "الجالية", ' rowspan="2" class="kh-g"')}${th("mosque", "المسجد", ' rowspan="2"')}${th("gov", "المحافظة", ' rowspan="2"')}${th("area", "المنطقة", ' rowspan="2"')}${th("note", "ملاحظات", ' rowspan="2"')}${S.canWrite ? `<th rowspan="2" class="kh-bh">إجراءات</th>` : ""}</tr>
-    <tr class="kh-h2">${th("pri", "الاسم", ' class="kh-g"')}${th("pph", "الهاتف")}${th("pid", "المدني")}${th("bak", "الاسم", ' class="kh-g"')}${th("bph", "الهاتف")}${th("bid", "المدني")}</tr></thead><tbody>
-  ${rows.map(([id, k], i) => `<tr data-open="kh:${esc(id)}"${khMiss(k).length ? ' class="kh-gap"' : ""}><td class="n kh-i">${i + 1}</td>${cell(k, "pri", 0, 1)}${cell(k, "pph", 1)}${cell(k, "pid", 1)}${cell(k, "bak", 0, 1)}${cell(k, "bph", 1)}${cell(k, "bid", 1)}<td class="kh-x kh-g">${khHl(k.label || k.comm, Q)}</td>${cell(k, "mosque")}${cell(k, "gov")}${cell(k, "area")}<td class="kh-x kh-note">${khHl(k.note, Q)}</td>${S.canWrite ? `<td class="kh-bc">${khActs(id)}</td>` : ""}</tr>`).join("")}
-  </tbody></table>${rows.length ? "" : `<div class="empty">لا نتائج بهذا البحث أو التصفية.</div>`}</div></div>`; }
-document.addEventListener("click", ev => { const t = ev.target.closest("[data-ksort],[data-kmiss],[data-kclr],[data-kprint]"); if (!t) return; const D = t.dataset, f = S.f;
+  <div class="table-wrap kh-wrap">` + (f.kdetail ? detail() : compact()) + `${rows.length ? "" : `<div class="empty">لا نتائج بهذا البحث أو التصفية.</div>`}</div></div>`; }
+document.addEventListener("click", ev => { const t = ev.target.closest("[data-ksort],[data-kmiss],[data-kclr],[data-kprint],[data-khdetail],[data-ksortreset]"); if (!t) return; const D = t.dataset, f = S.f;
   if (D.ksort) { if (f.ksort === D.ksort) f.kdir = f.kdir < 0 ? 1 : -1; else { f.ksort = D.ksort; f.kdir = 1; } return render(); }
   if (D.kmiss !== undefined) { f.kmiss = f.kmiss ? "" : "1"; return render(); }
   if (D.kclr !== undefined) { f.kq = ""; S.focus = "kq"; return render(); }
+  if (D.ksortreset !== undefined) { f.ksort = ""; f.kdir = 1; return render(); }
+  if (D.khdetail !== undefined) { f.kdetail = f.kdetail ? "" : "1"; return render(); }
   if (D.kprint !== undefined) return khOpenTablePdf(); });
 /* «البيانات الناقصة»: صف لكل مسجد جمعة ينقصه شيء، ويفتح «تعديل» نموذج الخطيب على الحقل الناقص */
 KH_REQ.forEach(c => { FX_K["kh_" + c] = { l:`${KH_L[c]} ناقص (خطب الجمعة)`, s:`${KH_L[c]} ناقص`, f:"k-" + c }; });

@@ -35,7 +35,7 @@ test("المستهلكون يقرؤون من المصدر ولا يعيدون ت
   assert.ok(read("add234.js").includes("axLabel(a.action)"), "add234 يقرأ التسمية عبر axLabel");
   assert.ok(!read("add234.js").includes('INSERT:"إنشاء"') && !read("add234.js").includes('INSERT: "إنشاء"'), "اختفت تسمية «إنشاء» المتعارضة");
   assert.ok(!/const AX_ACT = \{/.test(read("add234.js")), "لا خريطة AX_ACT محلية في add234");
-  assert.ok(read("add59.js").includes("axLabel(a)") && read("add59.js").includes("axLabel(i.act)"), "add59 يقرأ التسمية عبر axLabel");
+  assert.ok(!/INSERT/.test(read("add59.js")), "add59 يأخذ نوع الإجراء من staff_deeds لا من أفعال التدقيق");
   assert.ok(!/const SD_A = \{/.test(read("add59.js")), "لا خريطة SD_A محلية في add59");
   assert.ok(/const A = AX_LABEL/.test(fs.readFileSync(path.join(__dirname, "../../src/base/index.html"), "utf8")), "vAudit يقرأ من AX_LABEL");
   // وقت الكويت: لا نسخ حرفية باقية من صيغة toLocaleTimeString في المستهلكين الخمسة

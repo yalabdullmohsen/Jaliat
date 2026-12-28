@@ -25,6 +25,13 @@ const seed = () => { const D = window.__DB, day = n => new Date(Date.now() + n *
     const rows = await p.evaluate(() => [...document.querySelectorAll('.wq-i[data-wq]')].map(r => [r.dataset.wq, /على كتابنا/.test(r.textContent)])); assert.ok(rows.length >= 4, "صفوف " + rows.length);
     assert.ok(rows.every(([id, on]) => on === /^20/.test(id)), "سطر الربط في غير صفه: " + JSON.stringify(rows));
     assert.deepEqual(await p.evaluate(() => ["201", "203"].map(id => { const r = document.querySelector(`.wq-i[data-wq="${id}"]`); return [/منجز/.test(r.textContent), /أبلغ المنسق/.test(r.textContent)]; })), [[true, false], [false, true]], "حالة الصف تطابق القائمة");
-    if (SHOTS) await p.screenshot({ path: `${SHOTS}/wqtodo-${w}.png` }); await ctx.close(); }
+    if (SHOTS) await p.screenshot({ path: `${SHOTS}/wqtodo-${w}.png` });
+    /* v790: رد مكتوب ولم يرجع كتابه: لا زر إصدار ولا بند في القائمة، والسبب ظاهر في الكتاب */
+    const why = "الرد مكتوب ولم يرجع كتابه رسميًا بعد، يصدر وحده متى رجع";
+    const H = await p.evaluate(why => { const w = wqById("203"), t = wqParent(w) || w; S.permits = []; const n0 = pWqItems(w).length; PAU.L = [{ id:1, letter_id:t.id, reply_id:"203", letter_no:t.no, act_id:"x", state:"review", reason:why, detail:{} }];
+      render(); return { n0, n:pWqItems(w).length, todo:wqTodo().some(x => x.w.id === "203") }; }, why); assert.ok(H.n0 > 0, "بلا حجز يصدر"); assert.deepEqual([H.n, H.todo], [0, false]);
+    await p.click('.wq-i[data-wq="203"]'); await p.locator("#drawer #wn.wqpath").waitFor();
+    assert.match(await p.locator("#drawer #wn.wqpath").innerText(), new RegExp(why)); assert.equal(await p.locator("#drawer [data-pwball]").count(), 0, "لا زر إصدار");
+    if (SHOTS) { await p.locator("#drawer #wn.wqpath").scrollIntoViewIfNeeded(); await p.waitForTimeout(400); await p.screenshot({ path: `${SHOTS}/wqheld-${w}.png` }); } await ctx.close(); }
   await b.close(); srv.close(); assert.deepEqual(errs, []); console.log("wq-todo PASS");
 })().catch(e => { console.error(e); process.exit(1); });

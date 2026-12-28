@@ -7,7 +7,7 @@ const TYPES = { ".html":"text/html", ".js":"text/javascript", ".css":"text/css",
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive:true });
 const seed = () => { const D = window.__DB, at = new Date().toISOString(), b = { src:"portal", kind:"تعديل", comm:"جالية أ", coord:"منسق أ", phone:"-", date:at.slice(0, 10), acts:[], act_ref:"ax1", ack:{ at, by:"u1" } };
   const R = (id, no, d) => ({ id, no, dept:"com_m", status:"قيد المراجعة", files:[], created_at:at, updated_at:at, data:{ ...b, ...d } });
-  D.requests = [R("e1", 50, { subj:"تعديل درس", edit:{ ed:"edit" }, notes:"الوقت: بعد صلاة العصر" }), R("e2", 51, { subj:"ليس لي", edit:{ ed:"notmine" } }), R("e3", 52, { subj:"تعديل قديم", notes:"نص حر" })];
+  D.requests = [R("e1", 50, { subj:"تعديل درس", edit:{ ed:"edit", time:"بعد صلاة العصر" }, notes:"الوقت: بعد صلاة العصر" }), R("e2", 51, { subj:"ليس لي", edit:{ ed:"notmine" } }), R("e3", 52, { subj:"تعديل قديم", notes:"نص حر" })];
   D.acts = [{ id:"ax1", dept:"com_m", data:{ n:900, type:"درس ديني", lect:"محاضر قديم", time:"بعد صلاة المغرب", days:[1], comm:"جالية أ", status:"مجدول", mosque:"" } }]; D.refs = D.refs.filter(r => r.id !== "comms").concat({ id:"comms", dept:"com_m", data:{ list:[{ name:"جالية أ" }, { name:"جالية ب" }] } });
   const M = { act:"ax1", n:"900", type:"درس ديني", lect:"محاضر قديم", mosque:"مسجد الاختبار", comm:"جالية أ", permits:0, need_mosque:false };
   const S0 = (id, kind, khatib) => ({ id, dept:"com_m", kind, khatib, comm:"جالية أ", mosque:"مسجد", status:"done", created_at:at, fri:at.slice(0, 10), translation:"نص" });
@@ -28,15 +28,20 @@ const seed = () => { const D = window.__DB, at = new Date().toISOString(), b = {
     const shot = n => SHOTS && p.screenshot({ path:path.join(SHOTS, `edit-${n}-${w}.png`) }), T = s => p.waitForTimeout(s || 350);
     await p.goto(`${base}/index.html`); await p.waitForFunction(() => typeof S === "object" && S.me && document.querySelector("#nav .ng230"), null, { timeout:20000 }); await T(900);
     await p.evaluate(() => { document.getElementById("tg")?.remove(); go("inbox"); }); await T(600); await shot("list");
+    ok(/كان بعد صلاة المغرب، والمطلوب بعد صلاة العصر/.test(await p.locator("#view").innerText()), `${w}: القائمة لا تعرض ما كان والمطلوب`);
     /* الاعتماد الرسمي لرئيس القسم أو مدير النظام وحدهما (injaz_approval_policy): غيرهما يرى البطاقة وزرّها معطّل، ولا يصل قراره للخادم */
     await p.evaluate(() => { __DB.rpcFns.injaz_approval_policy = () => ({ dept:"com_m", required:true, can_approve:false, approver_role:null }); __DB.calls.length = 0; return reqForm("e1"); }); await p.waitForSelector(".ae354");
     await p.waitForFunction(() => __DB.calls.some(c => c[1] === "injaz_approval_policy")); await T();
     ok(await p.$eval('[data-ae354="ok"]', b => b.disabled), `${w}: زر الاعتماد مفعّل لغير المخوّل`);
     await p.evaluate(async () => { const b = document.querySelector('[data-ae354="ok"]'); b.disabled = false; b.click(); }); await T(); ok(await p.evaluate(() => !__DB.calls.some(c => c[1] === "act_edit_approve") && S.reqs.find(r => r.id === "e1").status !== "معتمد"), `${w}: اعتمد غير المخوّل`);
     await p.evaluate(() => { delete __DB.rpcFns.injaz_approval_policy; closeDrawer(); });
-    await p.evaluate(() => reqForm("e1")); await T(500); await shot("card"); let x = await p.evaluate(() => ({ f:document.querySelector(".rd5>.rd5-go").firstElementChild.matches(".ae354"), t:document.querySelector(".ae354-t").innerText, a:document.querySelector("[data-rqapprove]")?.offsetParent }));
+    await p.evaluate(() => reqForm("e1")); await T(500); await shot("card"); let x = await p.evaluate(() => ({ f:document.querySelector(".rd5>.rd5-go").firstElementChild.matches(".ae354"), t:document.querySelector(".ae354-t").innerText, dup:/ما كتبه المنسق|ملاحظات المنسق/.test(document.querySelector("#drawer").innerText), a:document.querySelector("[data-rqapprove]")?.offsetParent }));
     ok(x.f && /بعد صلاة العصر/.test(x.t) && /الثلاثاء، الخميس/.test(x.t), `${w}: بطاقة التعديل: ${JSON.stringify(x)}`); ok(!x.a, `${w}: زر إضافة أنشطة ظاهر في طلب تعديل`);
     await p.click('[data-ae354="ok"]'); await T(500); ok(await p.evaluate(() => S.reqs.find(r => r.id === "e1").status === "معتمد" && S.E.find(e => e.id === "ax1")?.time === "بعد صلاة العصر"), `${w}: النشاط لم يتحدث في الشاشة`);
+    /* v752 «كان» و«أصبح»: الفرق ظاهر قبل الاعتماد وبعده، ولا يتكرر في الملاحظات */
+    ok(/كان\s*بعد صلاة المغرب\s*سيصبح\s*بعد صلاة العصر/.test(x.t) && !x.dup, `${w}: كان ويصير: ${JSON.stringify(x)}`);
+    await p.evaluate(() => { const f = __DB.rpcFns.act_edit_preview; __DB.rpcFns.act_edit_preview = a => a.p_req === "e1" ? { ...f(a), issues:["لا تغيير"], done_at:new Date().toISOString() } : f(a); return reqForm("e1"); }); await T(500); await shot("was");
+    ok(/كان\s*بعد صلاة المغرب\s*أصبح\s*بعد صلاة العصر/.test(await p.locator(".ae354-t").innerText()), `${w}: الفرق اختفى بعد الاعتماد`);
     await p.evaluate(() => reqForm("e2")); await T(500); await shot("notmine"); await p.click('[data-ae354="ok"]'); await T(); ok(await p.evaluate(() => S.reqs.find(r => r.id === "e2").status) !== "معتمد", `${w}: اعتُمد بلا منسق`);
     await p.selectOption("#ae354-c", "جالية ب"); await p.click('[data-ae354="ok"]'); await T(500); ok(await p.evaluate(() => S.E.find(e => e.id === "ax1")?.comm) === "جالية ب", `${w}: لم يُنقل النشاط`);
     await p.evaluate(() => reqForm("e3")); await T(400); ok(!await p.$(".ae354") && await p.$(".rq-done:not([hidden])"), `${w}: الطلب القديم بالنص الحر تغيّر`); await p.evaluate(() => closeDrawer());
@@ -44,6 +49,10 @@ const seed = () => { const D = window.__DB, at = new Date().toISOString(), b = {
     await p.evaluate(() => actForm("ax1")); await T(); await p.evaluate(() => document.querySelector("[data-dup]").click()); await T(500); await shot("dup");
     x = await p.evaluate(() => ({ id:S.form?.id || null, lect:$("#f-lect")?.value, comm:$("#f-comm")?.value, time:readAct().time, days:readAct().days })); ok(!x.id && x.lect === "محاضر قديم" && x.comm === "جالية ب" && x.time === "بعد صلاة العصر" && x.days.length === 1, `${w}: نسخ النشاط فتح نموذجًا ناقصًا: ${JSON.stringify(x)}`); await p.evaluate(() => { closeDrawer(); LS.del?.("draft"); });
     await p.evaluate(() => { S.rqBack = "e3"; actForm(undefined, { type:"درس ديني", lect:"محاضر الطلب", comm:"جالية أ", days:[2], time:"بعد صلاة المغرب", status:"مجدول" }); S.rqBack = null; }); await T(); x = await p.evaluate(() => [$("#f-lect")?.value, S.form?.rq]); ok(x[0] === "محاضر الطلب" && x[1] === "e3", `${w}: نشاط الطلب بلا بيانات: ${x}`); await p.evaluate(() => { closeDrawer(); LS.del?.("draft"); });
+    /* v754: نشاط بمسجد غير مسجل يُحفظ مع مسجده (كان المسجد يُحفظ ثم يتوقف حفظ النشاط) */
+    await p.evaluate(() => { S.rqBack = null; closeDrawer(); actForm(undefined, { type:"درس ديني", lect:"محاضر المسجد الجديد", comm:"جالية أ", days:[2], time:"بعد صلاة المغرب", status:"مجدول", start:"2026-12-29", end:"2027-06-01" }); }); await T();
+    x = await p.evaluate(async () => { const m = document.querySelector("#f-mos"); if (![...m.options].some(o => o.value === "__new")) m.add(new Option("جديد", "__new")); m.value = "__new"; m.dispatchEvent(new Event("change", { bubbles:true })); document.querySelector("#f-mname").value = "مسجد لم يسجل"; document.querySelector("#f-marea").value = "منطقة تجريبية"; const n = __DB.acts.length; await saveAct0(); const e = __DB.acts.length > n && __DB.acts.at(-1); return { act:!!e, mos:S.mosques.find(m => m.id === e?.data?.mosque)?.name || "" }; });
+    ok(x.act && x.mos === "لم يسجل", `${w}: نشاط بمسجد جديد لم يُحفظ: ${JSON.stringify(x)}`); await p.evaluate(() => closeDrawer());
     /* v696: ما ينتظر قرار رئيس القسم يظهر في «صندوق عملي» (كان يُجمع ولا يُعرض)، ولغيره لا يظهر */
     await p.evaluate(() => { closeDrawer(); RCD.items = [{ id:"d1", rec_id:"r1", status:"pending", khatib:"خطيب واحد", reason:"تجربة", by:"موظف", at:new Date().toISOString() }]; RCD.head = false; go("myinbox"); }); await T(700); ok(!/تنتظر قرارك/.test(await p.locator("#view").innerText()), `${w}: قرار الرئيس ظهر لغيره`);
     await p.evaluate(() => { RCD.head = true; render(); }); await T(500); await shot("decide"); x = await p.locator("#view").innerText(); ok(/تنتظر قرارك/.test(x) && /خطيب واحد/.test(x), `${w}: قرار الرئيس لا يظهر: ${x.slice(0, 200)}`);

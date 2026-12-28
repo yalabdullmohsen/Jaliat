@@ -15,12 +15,12 @@ test("طبقات clash المعروفة فقط (add76 وadd203)؛ أي طبقة 
   const files = fs.readdirSync(MOD).filter(f => /^add\d+\.js$/.test(f) && /(^|[^.\w])(clash\s*=\s*function|function clash(Base)?\s*\()/m.test(fs.readFileSync(path.join(MOD, f), "utf8")));
   assert.deepEqual(files.sort(), ["add203.js", "add76.js"]);
   /* شرط «المسجد نفسه» صار في أول clash داخل add203 (دُمج غلاف add236 في D-02) */
-  assert.match(fs.readFileSync(path.join(MOD, "add203.js"), "utf8"), /function clash\(a, b\)\{ if \(!a \|\| !b \|\| !a\.mosque \|\| a\.mosque !== b\.mosque\) return null;/);
+  assert.match(fs.readFileSync(path.join(MOD, "add203.js"), "utf8"), /function clash\(a, b\)\{ if \(!a \|\| !b \|\| !mosKin\(a\.mosque, b\.mosque\)\) return null;/);
 });
 
 test("clash: مسجدان مختلفان أو بلا مسجد = لا تعارض دون استدعاء الطبقات الأدنى", () => {
   const a203 = fs.readFileSync(path.join(MOD, "add203.js"), "utf8"), i = a203.indexOf("function clash(a, b){");
-  let calls = 0; const c = { crsSame:() => false, crsOverlap:() => false, clashBase:() => { calls++; return "mos"; } };
+  let calls = 0; const c = { mosKin:(a, b) => !!a && a === b, crsSame:() => false, crsOverlap:() => false, clashBase:() => { calls++; return "mos"; } };
   vm.createContext(c); vm.runInContext(a203.slice(i, a203.indexOf("\n", i)), c);
   assert.equal(c.clash({ mosque:"m1" }, { mosque:"m2" }), null); assert.equal(c.clash({ mosque:"" }, { mosque:"" }), null); assert.equal(calls, 0);
   assert.equal(c.clash({ mosque:"m1" }, { mosque:"m1" }), "mos"); assert.equal(calls, 1);

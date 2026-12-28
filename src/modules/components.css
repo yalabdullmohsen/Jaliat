@@ -51,15 +51,17 @@ h1,h2,h3,h4{font-weight:700;letter-spacing:0;color:var(--color-text);line-height
 :root .btn:is(.sm,.btn-sm){min-height:34px;padding-inline:12px;font-size:var(--fs-xs)}
 :root .btn:not(:disabled):active{transform:scale(.985)}
 :root .btn:is(:disabled,[aria-disabled="true"]){opacity:.5;cursor:not-allowed;transform:none}
+/* الروابط النصية الصغيرة على الجوال: مساحة لمس أوسع من الحرف بلا تغيير الشكل */
+@media (max-width:700px){:is(.xl,.rk-tt,.pa-b){position:relative}:is(.xl,.rk-tt,.pa-b)::after{content:"";position:absolute;inset:-9px -4px}}
 @media (max-width:700px){:root :is(.check,.odx) .btn{white-space:normal}:root :is(#view,#drawer) .btn:not(.sm):not(.btn-sm){min-height:44px}}
 
 /* أخضر ممتلئ واحد في المنطقة: زر الصف، وزر الشريط حين يكون للصفحة زر أساسي، وأزرار جسم النافذة حين يكون الأساسي في أسفلها */
-:root :is(.pt-act,.fx2-r,.ib-acts,.rd-act,.sd-f,.pv-b,.snt-act,tbody td) .btn:is(.btn-primary,.btn-ok),
-:root body:has(#view .btn-primary:not(:is(.pt-act,.fx2-r,.ib-acts,.rd-act,.sd-f,.pv-b,.snt-act,tbody td) *)) .top .btn-primary,
+:root :is(.pt-act,.fx2-r,.ib-acts,.rd-act,.pv-b,.snt-act,tbody td) .btn:is(.btn-primary,.btn-ok),
+:root body:has(#view .btn-primary:not(:is(.pt-act,.fx2-r,.ib-acts,.rd-act,.pv-b,.snt-act,tbody td) *)) .top .btn-primary,
 :root .drawer:has(.drawer-f .btn:is(.btn-primary,.btn-ok,.btn-done):not([hidden])) .drawer-b .btn:is(.btn-primary,.btn-ok),
 :root .drawer-f .btn-primary:not([hidden])~.btn:is(.btn-ok,.btn-done){background:var(--color-primary-soft);border-color:color-mix(in srgb,var(--color-primary) 16%,transparent);color:var(--color-primary)}
-:root :is(.pt-act,.fx2-r,.ib-acts,.rd-act,.sd-f,.pv-b,.snt-act,tbody td) .btn:is(.btn-primary,.btn-ok):hover,
-:root body:has(#view .btn-primary:not(:is(.pt-act,.fx2-r,.ib-acts,.rd-act,.sd-f,.pv-b,.snt-act,tbody td) *)) .top .btn-primary:hover,
+:root :is(.pt-act,.fx2-r,.ib-acts,.rd-act,.pv-b,.snt-act,tbody td) .btn:is(.btn-primary,.btn-ok):hover,
+:root body:has(#view .btn-primary:not(:is(.pt-act,.fx2-r,.ib-acts,.rd-act,.pv-b,.snt-act,tbody td) *)) .top .btn-primary:hover,
 :root .drawer:has(.drawer-f .btn:is(.btn-primary,.btn-ok,.btn-done):not([hidden])) .drawer-b .btn:is(.btn-primary,.btn-ok):hover,
 :root .drawer-f .btn-primary:not([hidden])~.btn:is(.btn-ok,.btn-done):hover{background:color-mix(in srgb,var(--color-primary) 14%,var(--color-surface));border-color:color-mix(in srgb,var(--color-primary) 34%,transparent)}
 
@@ -179,9 +181,14 @@ h1,h2,h3,h4{font-weight:700;letter-spacing:0;color:var(--color-text);line-height
 :root #side.side .nav-q input{height:40px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);background:var(--color-surface-2);box-shadow:none}
 :root :is(.nf-b,.nb,.ng-n){border-radius:var(--radius-pill)}
 
+/* الأسباب الجاهزة فوق خانة السبب (add461) */
+.why-q{display:flex;flex-wrap:wrap;gap:8px;margin-block:2px 8px}
+:root .why-q .chip{min-height:40px;padding:0 14px;border:1px solid var(--color-border);font:inherit;font-size:var(--fs-sm);cursor:pointer;white-space:normal;text-align:start}
+:root .why-q .chip[aria-pressed="true"]{border-color:var(--color-primary);background:var(--color-primary-soft);color:var(--color-primary);font-weight:700}
+
 /* شريط الجوال والتابلت السفلي */
 @media (max-width:900px){
-.tabbar:not([hidden]){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;position:fixed;inset:auto 12px calc(env(safe-area-inset-bottom,0px) + 10px);z-index:15;padding:4px;background:var(--color-surface);border:1px solid var(--color-card-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-md)}
+.tabbar:not([hidden]){display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;position:fixed;inset:auto 12px calc(env(safe-area-inset-bottom,0px) + 10px);z-index:15;padding:4px;background:var(--color-surface);border:1px solid var(--color-card-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-md)}
 .tabbar button{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;min-width:0;min-height:50px;padding:5px 2px;border:0;border-radius:var(--radius-md);background:none;color:var(--color-text-muted);font-size:var(--fs-2xs);font-weight:500;line-height:1.3;white-space:nowrap;transition:background-color var(--t-fast),color var(--t-fast)}
 .tabbar button svg{width:21px;height:21px}
 .tabbar button[aria-current="page"]{background:var(--color-primary-soft);color:var(--color-primary);font-weight:700}

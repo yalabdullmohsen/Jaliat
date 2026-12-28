@@ -4,7 +4,7 @@ const gActive = () => S.E.filter(e => !["ملغى", "مكتمل"].includes(e.sta
 const isGroupName = c => (S.comms || []).some(x => x.group && nzG(x.group) === nzG(c)) && !(S.comms || []).find(x => x.name === c && x.group);
 function auditRun(){ const R = [], since = addDays(TODAY, -45), act = gActive();
   /* 1) تذكير أُرسل لمنسق ليس صاحب الموافقة */
-  for (const r of S.renewLog || []) { if ((r.kind || "renew") !== "renew" || String(r.sent_at || "").slice(0, 10) < since) continue;
+  for (const r of S.renewLog || []) { if ((r.kind || "renew") !== "renew" || kwIso(r.sent_at) < since) continue;
     const acts = S.E.filter(e => e.doc === r.doc_no); if (!acts.length) continue; const comms = [...new Set(acts.map(e => e.comm).filter(Boolean))];
     const ok = comms.some(c => coFor(c, acts).some(k => k.phone === r.phone)); if (!ok) R.push({ sev:"bad", area:"تذكيرات", t:`تذكير الموافقة ${r.doc_no} أُرسل إلى ${r.coord || r.phone}`, d:`ليس من منسقي «${comms.join("، ")}»، تأكد وصحّح مع المنسق`, go:"renew" });
     else if (comms.some(c => isGroupName(c)) && new Set(coFor(comms[0], acts).map(k => k.comm)).size > 1) R.push({ sev:"warn", area:"تذكيرات", t:`الموافقة ${r.doc_no}: المنسق غير محسوم`, d:`الأنشطة باسم مجموعة تضم أكثر من جالية`, go:"renew" }); }
@@ -21,25 +21,6 @@ function auditRun(){ const R = [], since = addDays(TODAY, -45), act = gActive();
   const dup = {}; for (const n of commNames) (dup[nzG(n)] = dup[nzG(n)] || []).push(n); for (const L of Object.values(dup)) if (L.length > 1) R.push({ sev:"warn", area:"الجاليات", t:`جاليات متشابهة الاسم: ${L.join(" / ")}`, d:"قد تكون مكررة، قرّر الدمج", go:"coords" });
   return R; }
 const gSend = async (x, c) => { if (!c || new Set(x.coords.map(k => k.comm)).size < 2) return true; return uiConfirm(`«${x.comm}» تضم ${arCount(new Set(x.coords.map(k => k.comm)).size, "جالية", { acc:1 })} ولم يتحدد منسقها.`, { title:`هل ${c.name} (${c.comm}) هو المقصود؟`, ok:"نعم، أرسل له", tone:"warn" }); };
-
-
-/* ================= التحديث المركزي: كل حفظ للقوائم يمر من T.ref، وإعادة تسمية جالية ينشرها الخادم إلى كل السجلات التابعة ================= */
-S.renamed = S.renamed || {};
-const _ref74 = T.ref.bind(T);
-T.ref = async function(r, list){
-  if (r === "coords") list = list.map(k => S.renamed[k.comm] ? { ...k, comm:S.renamed[k.comm] } : k); /* حفظ قديم متأخر لا يعيد الاسم القديم */
-  const old = r === "comms" ? (S.comms || []).slice() : null;
-  await _ref74(r, list);
-  if (r === "comms") {
-    const ren = {}; for (const n of list) { const o = old.find(x => x.no === n.no); if (o && o.name !== n.name) ren[o.name] = n.name; }
-    if (Object.keys(ren).length) { Object.assign(S.renamed, ren); setTimeout(() => { for (const k of Object.keys(ren)) delete S.renamed[k]; }, 6e4);
-      /* الخادم ينقل الاسم (ref_source_sync) إلى المنسقين والموافقات والأنشطة والخطباء وحسابات البوابة؛ وهنا تُحدَّث النسخة المعروضة وحدها */
-      const nw = L => (L || []).map(x => ren[x.comm] ? { ...x, comm:ren[x.comm] } : x); S.coords = nw(S.coords); S.docs = nw(S.docs);
-      let n = 0; for (const M of [S.acts, S.khatibs]) for (const [id, a] of M || []) if (ren[a.comm]) { M.set(id, { ...a, comm:ren[a.comm] }); if (M === S.acts) n++; }
-      toast(`حُدّث الاسم تلقائيًا في المنسقين والأنشطة (${arCount(n, "نشاط")})`); }
-  }
-  try { derive(); } catch (e) { console.warn("derive", e); }
-};
 
 /* ================= إصدار تصريح جديد بنفس بيانات تصريح سابق (أو من ملفه المرفق) ================= */
 function pNextDate(p){ const d = p.data || {}, wd = (d.days || [])[0], rep = d.rep || "weekly"; if (wd == null) return addDays(TODAY, 1);

@@ -65,6 +65,7 @@ portal_me_journey
 portal_me_khatibs
 portal_me_lesson_rec
 portal_me_mosque_affiliations
+portal_me_permit_seen
 portal_me_permits
 portal_me_pin
 portal_me_profile
@@ -134,7 +135,7 @@ sla_list
 sla_log_list
 sla_set
 source_conflicts
-staff_activity
+staff_deeds
 staff_comm_rename
 staff_lesson_cover
 staff_portal_accounts
@@ -193,3 +194,8 @@ rec_audio_want
 rec_audio_back
 rec_audio_saved
 permit_replies_ok
+staff_pw_forgot
+staff_pw_status
+staff_pw_list
+staff_pw_decide
+portal_me_notices

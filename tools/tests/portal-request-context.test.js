@@ -3,7 +3,7 @@ const PN=require('../../portal-nav.js');
 const html=fs.readFileSync(path.join(__dirname,'../../portal.html'),'utf8');
 const source=html.slice(html.indexOf('/* v385:'),html.indexOf('/* الرئيسية */'));
 const make=(opts={})=>{
- const app={set innerHTML(_){this.firstElementChild={};}};
+ const app={set innerHTML(_){this.firstElementChild={get isConnected(){return app.firstElementChild===this;}};}};
  const c=vm.createContext({e:s=>String(s??'').replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x])),_t:(s,...a)=>s.replace(/\{(\d+)\}/g,(_,i)=>a[i]),fd:s=>s||"", t12:()=>"", waCard:()=>"", LG:"ar", console:{warn(){}}, $:()=>app,...opts});
  new vm.Script('const JR_D={},JR_I=[];'+source).runInContext(c);
  return c;

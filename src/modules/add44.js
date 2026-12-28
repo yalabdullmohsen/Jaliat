@@ -9,7 +9,7 @@ const ym0 = () => TODAY.slice(0, 7);
 /* ---------- (1) khatib record ---------- */
 function khRecord(){ const by = {};
   SERM().forEach(r => { const k = (r.khatib || "—") + "|" + r.comm; const x = by[k] = by[k] || { name:r.khatib || "—", comm:r.comm, n:0, sc:[], off:0, offRecent:0, last:"" }; x.n++; if (r.adherence_score != null) x.sc.push(r.adherence_score);
-    if (r.adherence && r.adherence !== "ملتزم") { x.off++; if ((r.fri || r.created_at.slice(0, 10)) >= addDays(TODAY, -60)) x.offRecent++; } x.last = [x.last, r.fri || r.created_at.slice(0, 10)].sort().pop(); });
+    if (r.adherence && r.adherence !== "ملتزم") { x.off++; if ((r.fri || kwIso(r.created_at)) >= addDays(TODAY, -60)) x.offRecent++; } x.last = [x.last, r.fri || kwIso(r.created_at)].sort().pop(); });
   return Object.values(by).map(x => ({ ...x, avg:x.sc.length ? Math.round(x.sc.reduce((a, b) => a + b, 0) / x.sc.length) : null })).sort((a, b) => b.offRecent - a.offRecent || (a.avg ?? 101) - (b.avg ?? 101)); }
 const khWarned = () => khRecord().filter(x => x.offRecent >= 2);
 function vKhRecord(){ const L = khRecord();
@@ -55,7 +55,14 @@ function certHTML(a){ const mName = new Date(a.month + "-01T00:00").toLocaleDate
 function certOpen(a){ const w = window.open("", "_blank"); if (!w) return toast("اسمح بالنوافذ المنبثقة"); w.document.write(certHTML(a)); w.document.close(); }
 
 /* ---------- (7) monthly sermons report ---------- */
-function sermMonth(ym){ const L = SERM().filter(r => (r.fri || r.created_at.slice(0, 10)).startsWith(ym)), sc = L.filter(r => r.adherence_score != null).map(r => r.adherence_score);
+/* الشهر كاملًا من القاعدة: قائمة الصفحة محدودة بأحدث 300 تسجيل، و79 مسجدًا تتجاوزها في شهر واحد */
+const RSM = { k:"", rows:null, err:false, busy:false, at:0 };
+async function rsmLoad(ym){ const k = aprScope() + "|" + ym, same = RSM.k === k; if (same && (RSM.busy || Date.now() - RSM.at < 6e4)) return;
+  if (!same) Object.assign(RSM, { k, rows:null, err:false }); RSM.busy = true;
+  const r = await sbAll("sermon_recs", { select:"id,fri,khatib,comm,kind,adherence,adherence_score,adherence_note,flags,proof", filter:q => q.eq("kind", "sermon").eq("dept", jlSec()).neq("comm", "__test__").gte("fri", ym + "-01").lt("fri", addDays(ym + "-28", 7).slice(0, 7) + "-01") }).catch(error => ({ error }));
+  if (RSM.k !== k) return; const n = RSM.rows?.length; RSM.busy = false; RSM.at = Date.now(); RSM.err = !!r.error || r.complete === false; RSM.rows = RSM.err ? null : r.data.filter(x => !x.proof?.withdrawn);
+  if (RSM.rows?.length !== n || RSM.err) if (S.view === "report" && $("#drawer").hidden) render(); }
+function sermMonth(L){ const sc = L.filter(r => r.adherence_score != null).map(r => r.adherence_score);
   return { L, n:L.length, comms:new Set(L.map(r => r.comm)).size, avg:sc.length ? Math.round(sc.reduce((a, b) => a + b, 0) / sc.length) : null, off:L.filter(r => r.adherence && r.adherence !== "ملتزم"), flags:L.filter(r => r.flags && !/لا ملاحظات/.test(r.flags)) }; }
 
 /* ---------- events ---------- */
@@ -66,7 +73,12 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-srtab-go]"); if (t) S.f.srtab = t.dataset.srtabGo; }, true);
 document.addEventListener("change", ev => { if (ev.target.id === "lm-c") { S.f.lmc = ev.target.value; lmapDraw(); } });
 hookOn("priorities", P0 => { const P = P0, W = khWarned(); if (W.length) P.push({ w:72, k:"bad", t:`${arCount(W.length, "خطيب")} خرج عن موضوع الخطبة أكثر من مرة`, s:W.slice(0, 2).map(x => x.name).join(" · "), act:{ go:"sermrec", l:"السجل" } }); return P.sort((a, b) => b.w - a.w); }, "add44:_prio54");
+/* تغيير شهر التقرير (add29) يعيد رسم ما فوقه أيضًا، فلا تبقى أرقام الشهر السابق */
+document.addEventListener("change", ev => { if (ev.target.id === "rp-m") render(); });
+document.addEventListener("click", ev => { const t = ev.target.closest?.("[data-rsmgo]"); if (!t) return; t.disabled = true; RSM.at = 0; void rsmLoad(S.repMonth); });
 /* خطب الشهر أعلى التقرير الشهري (vReport) */
-function repSermBox(){ const ym = S.repMonth || ym0(), x = sermMonth(ym); if (!x.n) return "";
+function repSermBox(){ const ym = S.repMonth || ym0(); if (!jlFri()) return ""; void rsmLoad(ym);
+  if (!RSM.rows) return RSM.err ? `<div class="check warn"><b>تعذّر تحميل خطب الشهر كاملة</b><span>لا يُعرض عدد من قراءة ناقصة.</span><button type="button" class="btn" data-rsmgo>إعادة المحاولة</button></div>` : `<div class="loading">جارٍ حساب خطب الشهر…</div>`;
+  const x = sermMonth(RSM.rows); if (!x.n) return "";
   return `<div class="panel ms"><div class="panel-h"><h3>تقرير الخطب للشهر</h3></div><div class="wq-tiles pv-t"><div class="wq-tile ok"><b>${x.n}</b><span>خطبة مسجّلة</span><small>${arCount(x.comms, "جالية")}</small></div><div class="wq-tile"><b>${x.avg ?? "—"}${x.avg != null ? "%" : ""}</b><span>متوسط الالتزام بالموضوع</span></div><div class="wq-tile${x.off.length ? " bad" : ""}"><b>${x.off.length}</b><span>خرجت عن الموضوع</span></div><div class="wq-tile${x.flags.length ? " warn" : ""}"><b>${x.flags.length}</b><span>فيها ملاحظات</span></div></div>
     ${x.off.length ? `<div class="pv-list">${x.off.map(r => `<div class="pv-r"><div class="pv-n"><b>${esc(r.khatib || "")} · ${esc(r.comm)}</b><span>${fmt(r.fri)} · ${esc(r.adherence)}${r.adherence_score != null ? " " + r.adherence_score + "%" : ""}</span>${r.adherence_note ? `<span class="s">${esc(r.adherence_note)}</span>` : ""}</div></div>`).join("")}</div>` : ""}</div>`; }
