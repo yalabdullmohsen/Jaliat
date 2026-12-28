@@ -87,25 +87,19 @@ const seed = () => { const D = window.__DB, H = n => new Date(Date.now() - n * 3
       const later = { ...fresh, id:"reply-q2", no:85 };
       __DB.requests.push(...JSON.parse(JSON.stringify([fresh, later]))); S.reqs.push(fresh, later);
       __DB.rpcFns.staff_portal_inbox=()=>__DB.requests.filter(r=>r.data.src==="portal"&&!["مكتمل","معتمد","مرفوض","ملغى"].includes(r.status)).map(r=>({k:"request",id:r.id,no:r.no,at:r.created_at,comm:r.data.comm,sum:{status:r.status,kind:r.data.kind,subj:r.data.subj}}));
-      S.f.pvt="inbox";S.f.pft="";go("portal");render();
+      go("inbox",{rqt:"act"});render();
     });
-    await p.locator("[data-pvt=inbox]").click(); await p.locator('button[data-pin="request|reply-q"]').waitFor();
-    ok((await p.locator('button[data-pin="request|reply-q"]').count()) === 1, `${w}: السؤال غير المجاب ليس في قائمة الإجراء`);
-    for (const [id, no] of [["reply-q", "84"], ["reply-q2", "85"]]) {
-      const card = p.locator(`button[data-pin="request|${id}"]`).locator("xpath=../..");
-      const content = await card.innerText();
-      ok(content.includes("ط-" + no) && content.includes("استفسار تجريبي") && !content.includes("مكرر"), `${w}: لم يظهر الطلب ${id} مستقلًا: ${content}`);
-    }
-    await p.locator('button[data-pin="request|reply-q"]').click();
-    await p.fill("#rq-reply","هذا رد تجريبي ظاهر في البوابة");
-    await p.locator('[data-rd5="send"]').click();
-    await p.waitForFunction(()=>S.reqs.find(x=>x.id==="reply-q")?.status==="مكتمل");
-    ok((await p.locator('button[data-pin="request|reply-q"]').count()) === 0, `${w}: بقي السؤال المجاب في قائمة الإجراء`);
-    ok((await p.locator('button[data-pin="request|reply-q2"]').count()) === 1, `${w}: اختفى الطلب الآخر بعد الرد على الأول`);
-    await p.locator('[data-pft="done"]').click();
-    ok((await p.locator('button[data-pin="request|reply-q"]').count()) === 1, `${w}: السؤال لم ينتقل للمنجزة`);
-    ok(await p.getByText("رُفع الطلب · بانتظار الموافقة",{exact:true}).count() >= 1, `${w}: الإجراء المرفوع بلا تمييز عن القرار النهائي`);
-    if(SHOTS) await p.locator('button[data-pin="request|reply-q"]').locator("xpath=../..").screenshot({path:path.join(SHOTS,`rb-done-${w}.png`)});
+    /* v807: من القائمة نفسها إلى الرد فالمكتملة، بلا نسخة ثانية في صفحة الحسابات */
+    const row = id => p.locator(`.rk-r[data-rq="${id}"]`); await row("reply-q").waitFor();
+    for (const [id, no] of [["reply-q", "84"], ["reply-q2", "85"]]) { const content = await row(id).innerText(); ok(content.includes("ط-" + no) && content.includes("استفسار تجريبي") && !content.includes("مكرر"), `${w}: لم يظهر الطلب ${id} مستقلًا: ${content}`); }
+    await row("reply-q").locator(".rk-tt").click();
+    await p.fill("#rq-reply","هذا رد تجريبي ظاهر في البوابة"); await p.locator('[data-rd5="send"]').click();
+    await p.waitForFunction(()=>S.reqs.find(x=>x.id==="reply-q")?.status==="مكتمل"); await T(500);
+    ok((await row("reply-q").count()) === 0 && (await row("reply-q2").count()) === 1, `${w}: المجاب بقي في «لم يُرد عليها» أو اختفى الآخر`);
+    await p.locator('.rk-t[data-rqt="done"]').click(); await T(); ok((await row("reply-q").count()) === 1 && /مكتمل/.test(await row("reply-q").innerText()), `${w}: السؤال لم ينتقل للمكتملة`); ok((await row("k5").count()) === 0, `${w}: المرفوع للإدارة ظهر مكتملًا (ط-47)`);
+    if(SHOTS) await row("reply-q").screenshot({path:path.join(SHOTS,`rb-done-${w}.png`)});
+    await p.locator('.rk-t[data-rqt="بانتظار الموافقة"]').click(); await T(); ok((await row("k5").count()) === 1, `${w}: المرفوع ليس في «بانتظار الموافقة»`);
+    await p.evaluate(() => { S.f.pvt = "inbox"; go("portal"); }); await T(); ok((await p.locator("#view .rk-r, #view .pin-r").count()) === 0, `${w}: الطلبات مكررة في صفحة الحسابات`);
     await ctx.close(); }
   await b.close(); srv.close(); if (errs.length) { console.error("FAIL req-board\n" + errs.join("\n")); process.exit(1); } console.log("PASS req-board");
 })().catch(e => { console.error(errs.join("\n"), String(e).slice(0, 200)); process.exit(1); });
