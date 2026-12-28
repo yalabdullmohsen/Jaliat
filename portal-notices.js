@@ -20,8 +20,7 @@
   function ntBody() { const L = NT.L; if (!L) return NT.err ? '<div class="card empty">' + _t("تعذّر تحميل الإشعارات. حاول مرة أخرى.") + '<button type="button" class="btn ghost sm" data-ntre>' + _t("إعادة المحاولة") + '</button></div>' : '<div class="spin">' + _t("جارٍ التحميل…") + '</div>';
     return (NT.un ? '<div class="nt-all"><button type="button" class="link" data-ntall>' + _t("تعليم الكل مقروءًا") + '</button></div>' : '') + (L.length ? '<div class="card nt-l">' + L.map(ntRow).join("") + '</div>' : '<div class="card empty">' + _t("لا إشعارات بعد.") + '</div>'); }
   function ntPaint() { const b = $("nt-body"); if (b) b.innerHTML = ntBody(); }
-  const ntPush = () => { const c = pushCard(); return SH() ? c.replace(/يصلك إشعار عند نشر تعميم[^<]*/, "يصلك إشعار بموضوع الخطبة ووقت تسجيلها وملاحظات القسم عليها.") : c; };
-  const _me = vMe; vMe = function () { return tab !== "notices" ? _me() : '<div class="hello"><h1>' + _t("الإشعارات") + '</h1></div>' + ntPush() + '<div id="nt-body" aria-live="polite">' + ntBody() + '</div>'; };
+  const _me = vMe; vMe = function () { return tab !== "notices" ? _me() : '<div class="hello"><h1>' + _t("الإشعارات") + '</h1></div>' + pushCard() + '<div id="nt-body" aria-live="polite">' + ntBody() + '</div>'; };
   const _nav = nav; nav = function () { const r = _nav.apply(this, arguments); ntBadge(); if (ntOn() && !NT.at) void ntLoad(); return r; };
   const _login = login; login = function () { NT.L = null; NT.un = 0; NT.at = 0; const r = _login.apply(this, arguments); ntBadge(); return r; };
   /* موضوع الإشعار: طلب أو تصريح أو تجديد أو تعميم */

@@ -127,14 +127,15 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
   /* ===== v409: تثبيت البوابة تطبيقًا مستقلًا: أندرويد بضغطة، وآيفون بخطوات سفاري (أبل لا تسمح بالتثبيت من الزر) ===== */
   let INST = null;
   addEventListener("beforeinstallprompt", ev => { ev.preventDefault(); INST = ev; }); addEventListener("appinstalled", () => { INST = null; LS.s("inst", "1"); document.querySelectorAll(".ph-inst").forEach(x => x.remove()); });
-  const instT = () => _t(SH() ? "تثبيت البوابة كتطبيق" : "ثبّت البوابة على جوالك وفعّل الإشعارات");
-  /* من ثبّتها يرى بعدها بطاقة تفعيل الإشعارات في المكان نفسه (الإشعارات للمنسق ونائبه، لا للخطيب) */
-  const instCard = () => standalone || LS.g("inst") === "1" ? SH() || !pushCard() ? "" : '<div style="margin-bottom:14px">' + pushCard() + '</div>' : '<div class="card note-card ph-inst"><img src="brand/bawaba-192.png" alt="" width="40" height="40"><div class="tx"><b>' + instT() + '</b><span>' + _t("أيقونة على شاشة جوالك تفتح البوابة مباشرة.") + '</span></div><button type="button" class="btn p sm" data-inst>' + _t("تثبيت") + '</button><button type="button" class="ph-ix" data-instx aria-label="' + e(_t("إغلاق")) + '">×</button></div>';
+  const instT = () => _t("ثبّت البوابة على جوالك وفعّل الإشعارات");
+  /* v806: الإشعارات للخطيب أيضًا (كانت البطاقة مخفية عنه، ولم يفعّلها أحد من 47). وحيث يعمل الإشعار بلا تثبيت (أندرويد والحاسوب) تظهر بطاقته أولًا،
+     والتثبيت باقٍ في «خدمات البوابة». آيفون لا يقبل الإشعار إلا بعد الإضافة إلى الشاشة الرئيسية، فيرى بطاقة التثبيت */
+  const instCard = () => standalone || LS.g("inst") === "1" || (!iOS && /data-pushon/.test(pushCard())) ? !pushCard() ? "" : '<div style="margin-bottom:14px">' + pushCard() + '</div>' : '<div class="card note-card ph-inst"><img src="brand/bawaba-192.png" alt="" width="40" height="40"><div class="tx"><b>' + instT() + '</b><span>' + _t("أيقونة على شاشة جوالك تفتح البوابة مباشرة.") + '</span></div><button type="button" class="btn p sm" data-inst>' + _t("تثبيت") + '</button><button type="button" class="ph-ix" data-instx aria-label="' + e(_t("إغلاق")) + '">×</button></div>';
   document.addEventListener("click", async ev => { const c = ev.target.closest && ev.target.closest("[data-inst],[data-instx]"); if (!c) return;
     if (c.dataset.instx !== undefined) { LS.s("inst", "1"); return c.closest(".ph-inst").remove(); }
     if (INST) { const p = INST; INST = null; await p.prompt(); return; }
     const H = iOS ? HLP_I : /Android/.test(navigator.userAgent) ? HLP_A : HLP_I + HLP_A;
-    sheet(instT(), '<div class="hcard">' + (SH() ? H.replace(/<li>(?:(?!<li>)[\s\S])*<\/li><\/ol>/g, "</ol>") : H + HLP_N) + '</div>'); });
+    sheet(instT(), '<div class="hcard">' + H + HLP_N + '</div>'); });
   document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-svk]"); if (b) kind = b.dataset.svk; }, true);
   /* v343: «رابط تسجيل للخطيب» يفتح نموذج الرابط مباشرة في «حسابي» */
   document.addEventListener("click", ev => { if (!(ev.target.closest && ev.target.closest("[data-rlgo]"))) return; RLO = true;
