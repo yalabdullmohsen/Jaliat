@@ -44,6 +44,7 @@ const ME = { ok:true, comm:"الهندية", dept:"com_m", me:{ id:"a1", name:"�
   /* 4) التخزين رفض الملف والخطيب متصل: يبقى التسجيل على الجوال مع زر الإعادة، ويصل بعد زوال السبب */
   { full = true; const k0 = sent.length; await p.evaluate(() => { REC = null; }); await show(); await fill(); await p.evaluate(() => recToggle()); await p.waitForTimeout(5600); await p.evaluate(() => recToggle());
     await p.waitForFunction(() => QL.some(x => x.bad), null, { timeout:8000 }).catch(() => fail.push("ضاع التسجيل حين رفضه التخزين"));
+    await p.waitForSelector(".rep-a [data-qsync]", { timeout:4000 }).catch(() => { /* يُبلَّغ في السطر التالي */ });
     if (!await p.locator(".rep-a [data-qsync]").count()) fail.push("لا زر إعادة لتسجيل رفضه التخزين"); if (SHOTS) await p.screenshot({ path:path.join(SHOTS, "full.png") });
     full = false; await p.locator(".rep-a [data-qsync]").first().click({ timeout:3000 }).catch(() => {}); await p.waitForFunction(() => !QL.length, null, { timeout:8000 }).catch(() => {}); if (sent.length !== k0 + 1) fail.push("لم يصل التسجيل بعد زوال رفض التخزين"); await show();
     await fill(); await p.evaluate(() => recToggle()); await p.waitForTimeout(2300); await p.evaluate(() => recToggle()); await p.waitForTimeout(1500); }

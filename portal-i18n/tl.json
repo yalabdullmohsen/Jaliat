@@ -1142,5 +1142,8 @@
 "يخطب عنك بديل: {0}": "May kapalit ka sa: {0}",
 "ابحث بالمسجد أو المحاضر أو الرقم": "Maghanap ayon sa moske, tagapagturo o numero",
 "أحد دروسك لا يظهر هنا؟": "May aralin ka bang wala rito?",
-"أبلغ منسق جاليتك ليضيفه، أو راسل القسم.": "Sabihin sa koordineytor ng inyong komunidad na idagdag ito, o mag-mensahe sa Seksyon."
+"أبلغ منسق جاليتك ليضيفه، أو راسل القسم.": "Sabihin sa koordineytor ng inyong komunidad na idagdag ito, o mag-mensahe sa Seksyon.",
+"انتهى التسجيل، ولم يصل القسم بعد": "Tapos na ang recording, ngunit hindi pa ito nakarating sa Seksyon",
+"تسجيلك لم يصل القسم بعد": "Hindi pa nakarating sa Seksyon ang iyong recording",
+"أُغلقت الصفحة قبل الإرسال. اضغط «إرسال الآن» ليصل القسم.": "Nagsara ang pahina bago maipadala. Pindutin ang “Ipadala ngayon” para makarating sa Seksyon."
 }
