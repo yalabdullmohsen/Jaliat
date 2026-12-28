@@ -110,7 +110,7 @@ if (typeof window !== "undefined" && typeof draw === "function") {
   const plPm = p => { const s = PN.pstate(p, today()); return '<div class="pl-pm"><div class="tx"><span>' + _t("التصريح {0}", '<bdi dir="ltr">' + e(p.no || "") + '</bdi>') + '</span><span class="sub">' + (s.st === "ساري" ? _t("ينتهي في {0}", fd(p.until)) : _t("حتى {0}", fd(p.until))) + '</span></div>' + pmPill(s) + plFile(p) + '</div>'; };
   const plCard = l => { const when = [daysTxt(l), l.time ? _t(l.time) : ""].filter(Boolean).join(" · ");
     return '<article class="card pl-c' + (l.pend ? ' wait' : l.live ? '' : ' off') + '"><h3>' + e(_t(l.type || "درس ديني")) + (l.title ? ' · <bdi>' + e(l.title) + '</bdi>' : '') + '</h3><dl class="pl-d">' +
-      (l.lect ? '<div><dt>' + _t("المحاضر") + '</dt><dd><bdi>' + e(l.lect) + '</bdi></dd></div>' : '') + '<div><dt>' + _t("المسجد") + '</dt><dd><bdi>' + e([l.mos, l.area].filter(Boolean).join("\u060C ") || "—") + '</bdi></dd></div>' + (when ? '<div><dt>' + _t("الموعد") + '</dt><dd>' + e(when) + '</dd></div>' : '') + '</dl>' +
+      (l.lect && (!SH() || / \/ |،/.test(l.lect)) ? '<div><dt>' + _t("المحاضر") + '</dt><dd><bdi>' + e(l.lect) + '</bdi></dd></div>' : '') + '<div><dt>' + _t("المسجد") + '</dt><dd><bdi>' + e([l.mos, l.area].filter(Boolean).join("\u060C ") || "—") + '</bdi></dd></div>' + (when ? '<div><dt>' + _t("الموعد") + '</dt><dd>' + e(when) + '</dd></div>' : '') + '</dl>' +
       (l.pend ? '<div class="pl-w" role="status"><b>' + _t("تمت الموافقة، التصريح قيد الإصدار") + '</b><span>' + _t("يظهر هنا مع ملفه فور صدوره.") + '</span></div>' : '') + l.P.map(plPm).join("") + (l.rn !== false && l.P[0] && l.P[0].act ? rnBox(docOf(l.P[0].act), 1) : '') +
       '</article>'; };
   function vPermits() { const L = plList(), news = L.filter(l => l.fresh).sort((a, b) => !!b.pend - !!a.pend || String(b.fresh).localeCompare(String(a.fresh))), now = L.filter(l => !l.fresh && l.live), G = new Map();
@@ -164,7 +164,9 @@ if (typeof window !== "undefined" && typeof draw === "function") {
   const _cs = closeSheet;
   closeSheet = function () { const had = !!$("sh"); _cs(); if (!had || V.opening) return; const r = PN.parse(location.hash);
     if (r && r.kind) { if (V.pushed) { V.pushed = false; history.back(); } else history.replaceState(null, "", tab === "home" ? location.pathname : "#" + tab); } };
-  function route() { const r = PN.parse(location.hash); if (!r) return;
+  /* الطلبات للمنسق ونائبه وحدهما، والخادم يرفضها من الخطيب */
+  const own = r => r.tab === "new" && SH() ? { tab:"home" } : r;
+  function route() { let r = PN.parse(location.hash); if (!r) return; r = own(r);
     if (!S_ || !I) { V.pend = r; V.pendH = location.hash; try { sessionStorage.setItem("pc-route", location.hash); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } return; }
     if (r.view) sub.calv = r.view;
     if (r.tab && (r.tab !== tab || (r.sub && sub[r.tab] !== r.sub) || r.view)) { tab = r.tab; if (r.sub) sub[r.tab] = r.sub; V.sup = 1; try { draw(); } finally { V.sup = 0; } }
@@ -174,7 +176,7 @@ if (typeof window !== "undefined" && typeof draw === "function") {
   { const r0 = PN.parse(location.hash); let s0 = null; try { s0 = sessionStorage.getItem("pc-route"); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ }
     V.pend = r0 && (r0.kind || r0.tab !== "home") ? r0 : s0 ? PN.parse(s0) : null; V.pendH = V.pend ? (r0 && V.pend === r0 ? location.hash : s0) : ""; }
   const _draw = draw;
-  draw = function (x) { if (V.pend && S_ && I && !x) { const r = V.pend; V.pend = null; try { sessionStorage.removeItem("pc-route"); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ }
+  draw = function (x) { if (V.pend && S_ && I && !x) { const r = own(V.pend); V.pend = null; try { sessionStorage.removeItem("pc-route"); } catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ }
       if (r.tab) { tab = r.tab; if (r.sub) sub[r.tab] = r.sub; if (r.view) sub.calv = r.view; } const out = _draw.apply(this, arguments); history.replaceState(null, "", V.pendH || (r.tab === "home" ? location.pathname : "#" + r.tab)); V.pendH = "";
       if (r.kind) setTimeout(() => openDetail(r), 0); return out; }
     const out = _draw.apply(this, arguments);

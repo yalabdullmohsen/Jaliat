@@ -65,7 +65,7 @@
 
 /* عنوان البوابة سطر واحد على الجوال */
 /* v796: الشريط العلوي على الجوال: اسم البوابة والجالية كاملان. اسم المنسق في الرئيسية تحته مباشرة، والشعار يُخفى في أضيق الشاشات وحدها */
-@media (max-width:560px){.bar-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--fs-md)}.cm-n{display:none}html[lang="ml"] .bar-t b{font-size:var(--fs-xs)}}
+@media (max-width:560px){.bar-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--fs-md)}html[lang="ml"] .bar-t b{font-size:var(--fs-xs)}}
 @media (max-width:360px){.bar-in:has(#av:not([hidden])) .mark{display:none}}
 @media (max-width:560px){html:not([lang="ar"]):not([lang="en"]) .bar-in:has(#av:not([hidden])) .mark{display:none}
 /* حالة الطلب الطويلة تلتف (أكثرها في اللغات الأخرى)، بدل أن تضغط اسم الطلب ورقمه وتاريخه حتى تُقطع */
@@ -101,3 +101,9 @@ form .seg:has(> [data-kind]){display:grid;grid-template-columns:repeat(3,1fr);ga
 /* v753: نافذة التصاريح الجديدة عند الدخول */
 .ph-nw{display:grid;gap:10px}.ph-nw p{margin:0}.ph-nw .btn{width:100%;min-height:44px}.ph-how{display:grid;gap:4px;font-size:var(--fs-sm)}.ph-how ol{margin:0;padding-inline-start:20px;display:grid;gap:2px}
 .hb-no{padding:10px 12px;border-radius:var(--radius-sm);background:var(--ws);color:var(--w);font-weight:600}
+
+/* v800: بحث القوائم الطويلة، والزر الرابط بلا خط تحته */
+.lf{width:100%;box-sizing:border-box;min-height:46px;margin:0 0 12px;padding:0 14px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--card);color:var(--ink);font:inherit;font-size:16px}.lf:focus-visible{outline:2px solid var(--g);outline-offset:1px}
+.lf-h{display:none!important}.lf-n{margin:0 0 12px}.lf-more{width:100%;margin-top:12px}a.btn{text-decoration:none}
+/* اسم المنسق مقطوع في الشريط على الكمبيوتر أيضًا، وهو كامل تحته في الرئيسية */
+.cm-n{display:none}#home-mm:not(:empty){margin-bottom:14px}
