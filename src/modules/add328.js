@@ -35,6 +35,12 @@ hookOn("boot9", bootLate(() => hall328ReadPolicy()), "add328:approvalPolicy");
 function hall328CanConfirm(r) {
   return !!hall328Policy && hall328Policy.dept === (r.dept || bkOfReq(r)?.dept) && hall328Policy.can_approve === true;
 }
+/* كتاب الحجز الرسمي لليوم نفسه والقاعة نفسها ورده: الموظف يقرر والجواب أمامه، ولا يبقى الطلب معلقًا وقد وصل رده (ط-66، 28/12/2026) */
+function hallLettersOn(hall, day){ const h = HALLS.find(x => x.id === hall), [y, m, d] = String(day || "").split("-").map(Number); if (!h || !d) return [];
+  const at = new RegExp(`(^|[^0-9])0?${d}\\s*/\\s*0?${m}\\s*/\\s*${y}(?![0-9])`), here = t => hall === "thunayan" ? /ثنيان/.test(t) : nkey(t).includes(nkey(h.name));
+  return hallLetters().filter(({ w }) => { const t = `${w.subj || ""} ${w.body0 ?? w.body ?? ""}`; return at.test(t) && here(t); }).map(({ w, r }) => ({ w, rep:r })); }   /* القائمة وردودها من add39 */
+const hallSaid = z => { const t = z.body0 ?? z.body ?? ""; return /غير متاح|نعتذر|لا يمكن|يتعذر|محجوز/.test(t) ? "اعتذرت الجهة أو القاعة محجوزة" : /متاح|لا ?مانع|موافق/.test(t) ? "القاعة متاحة في هذا اليوم" : "وصل الرد"; };
+const hallLetterRow = ({ w, rep }) => `<div class="rn2-lt"><span><b>كتابنا <bdi dir="ltr">${esc(w.no || "")}</bdi></b> للقاعة نفسها في اليوم نفسه${w.subj ? `: ${esc(w.subj)}` : ""}<small>${rep ? `${esc(hallSaid(rep))}، بكتاب <bdi dir="ltr">${esc(rep.no || "")}</bdi> في ${fmt(wqDate(rep))}` : "لم يصل رده بعد"}</small></span><button type="button" class="btn btn-ghost" data-flow="wq:${esc((rep || w).id)}">${rep ? "فتح الرد" : "فتح الكتاب"}</button></div>`;
 function hallBlock(r){ const h = r.data?.hall || {}, b = bkOfReq(r), st = b?.status || "طلب بلا موافقة";
   const clash = b && (S.bks || []).filter(x => x.id !== b.id && x.hall === b.hall && x.day === b.day && ["مؤكد", "مبدئي"].includes(x.status) && hm(x.t_from) < hm(b.t_to) && hm(x.t_to) > hm(b.t_from));
   const d = r.data || {}, open = b && st === "طلب بلا موافقة", paused = bkPaused(b?.hall || h.id), dt = h.day ? DAYS[dOf(h.day).getDay()] + " " + fmt(h.day) : "—";
@@ -42,6 +48,7 @@ function hallBlock(r){ const h = r.data?.hall || {}, b = bkOfReq(r), st = b?.sta
   const need = String(d.notes || "").split("\n").map(x => x.trim()).filter(x => x && !x.startsWith(`${h.title} (`) && !x.startsWith(`${h.day} من`) && !x.startsWith("الحضور المتوقع"));
   const rows = [["وقت الطلب", rqAt(r)], ["مقدم الطلب", d.coord || d.by?.name], ["الجالية", d.comm], ["القاعة", h.name], ["الموعد", dt], ["الوقت", h.from ? `من ${t12(h.from)} إلى ${t12(h.to)}` : ""], ["نوع النشاط", h.type], ["الحضور المتوقع", h.people ? arCount(h.people, "شخص") : ""], ["الهاتف", d.phone === "-" ? "" : d.phone], ["سبب الإلغاء", st === "ملغى" ? b?.data?.off_reason : ""]].filter(x => x[1]);
   return `<div class="rn2 rn2-hall"><div class="rn2-h"><b>طلب حجز قاعة: ${esc(h.title || "")}</b><span class="chip ${st === "مؤكد" ? "ok" : st === "ملغى" ? "bad" : "warn"}">${esc(open ? "بانتظار قرارك" : st)}</span>${open && !paused && !clash?.length ? `<span class="chip ok">القاعة متاحة في هذا الوقت</span>` : ""}</div>
+    ${open ? hallLettersOn(b.hall, b.day).map(hallLetterRow).join("") : ""}
     <dl class="rn2-dl">${rows.map(x => `<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join("")}</dl>
     ${need.length ? `<div class="rn2-need"><b>التجهيزات التي طلبها</b><ul>${need.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
     ${open && RQ340_DONE.includes(r.status) ? rnNote(`سبق تسجيل الطلب «${r.status}»، والقاعة لم يُحسم أمرها: قرارك هنا هو النهائي، ويصل إلى المنسق`) : ""}
