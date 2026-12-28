@@ -8,4 +8,6 @@ test("لا قص قبل القائمة في نافذتي المسجد والمح�
 test("القوائم ذات العدد في رأسها لا تُقص بصمت", () => { const bad = []; for (const f of fs.readdirSync(M).filter(f => f.endsWith(".js"))) { const s = fs.readFileSync(path.join(M, f), "utf8");
   for (const m of s.matchAll(/\$\{(\w+)\.length\}[\s\S]{0,200}?\b\1\.slice\(0, (\d+)\)\.map\(/g)) if (+m[2] >= 5 && !new RegExp(`\\b${m[1]}\\.length (?:- |> )${m[2]}\\b`).test(s.slice(Math.max(0, m.index - 300), m.index + 1200))) bad.push(f + ": " + m[0].slice(-60)); } assert.deepEqual(bad, []); });
 /* v794: قاعدة لتقليل الشرح أخفت المسجد والوقت ورقم الكتاب من صفوف «تحتاج تصريح»، فتشابهت دروس المحاضر الواحد */
-test("صف «تحتاج تصريح» يعرض المسجد والوقت ورقم الكتاب", () => { for (const f of fs.readdirSync(M).filter(f => f.endsWith(".css"))) assert.doesNotMatch(fs.readFileSync(path.join(M, f), "utf8"), /\.pt-info[^{}]*\{[^}]*display:none/, f); });
+test("صف «تحتاج تصريح» يعرض المسجد والوقت ورقم الكتاب", () => { for (const f of fs.readdirSync(M).filter(f => f.endsWith(".css"))) assert.doesNotMatch(fs.readFileSync(path.join(M, f), "utf8"), /\.pt-(?:info|row)[^{}]*\{[^}]*display:\s*none/, f);
+  const row = /<div class="pt-info">.*?<\/div>/.exec(fs.readFileSync(path.join(M, "add63.js"), "utf8"))?.[0] || ""; for (const x of ["e.mosName", "daysText(e)", "e.time", "e.doc"]) assert.ok(row.includes(x), x); });
+test("زر الباقي يُظهر ويُخفي", () => { const h = lk("س", rows(12)); assert.match(h, /<summary><span>عرض الباقي \(4\)<\/span><span>إخفاء الباقي<\/span><\/summary>/); });
