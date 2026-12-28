@@ -82,6 +82,6 @@ function alxReplyLive(){
   }
   return alxReply(an, { canWrite:S.canWrite, ar:(n, u, o) => (typeof arCount === "function" ? arCount(n, u, o) : n + " " + u) });
 }
-function alerts(){ const A = alerts0(); let L = A;
+function alerts(){ const A = alerts0(); let L;
   try { L = [...A, ...alxReplyLive()]; } catch (e) { L = A; }   /* تعذّر توليد تنبيهات وثيقة: تبقى التنبيهات الأساسية */
   try { return alxSort(L, alxOff()); } catch (e) { return L; } }   /* تعذّر الفرز: ترجع القائمة كما هي */

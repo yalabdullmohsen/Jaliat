@@ -125,7 +125,7 @@ function txNavBtn(){ const nav = $("#nav"); if (!nav || nav.querySelector('[data
   a.insertAdjacentHTML("afterend", `<button data-nav="txc"${a.hidden ? " hidden" : ""}><svg><use href="#i-doc"/></svg><span>مركز المعاملات</span></button>`);
   const b = nav.querySelector('[data-nav="txc"]'); if (b) b.setAttribute("aria-current", S.view === "txc" ? "page" : "false"); }
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender221) */
-hookOn("afterRender:pre", function(v){ txNavBtn(); }, "add221:ar1:pre");
+hookOn("afterRender:pre", function(){ txNavBtn(); }, "add221:ar1:pre");
 if (typeof NAV_KW === "object") NAV_KW.txc = "معاملات كتب موافقات طلبات خط زمني";
 
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-txsel],[data-txsrc],[data-txlate],[data-txclear],[data-txlink],[data-txdo],[data-txdone],[data-txback],[data-txmore]"); if (!t) return; ev.preventDefault();

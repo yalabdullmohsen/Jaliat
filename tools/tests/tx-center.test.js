@@ -34,7 +34,7 @@ test("الوحدة add221 بعد add217 في البناء، بالأغلفة، �
   assert.match(b, /num\(f\) >= 218/); /* v227: add218+ تُضم تلقائيًا بعد add217 */
   assert.match(js, /pageOn\("exec", \{ draw:[\s\S]*?pageOn\("txc", \{ draw:/, "سجل الصفحات");
   assert.match(js, /hookOn\("palAll", A0? => \{[\s\S]*?\}, "add221:_palAll221"/, "palAll عبر السجل (ARC-02)");
-  assert.match(js, /hookOn\("afterRender:(chain|pre)", function\(v\)\{[\s\S]*?"add221:ar1(:pre)?"\)/, "afterRender عبر سجل hooks (ARC-02)");
+  assert.match(js, /hookOn\("afterRender:(chain|pre)", function\(v?\)\{[\s\S]*?"add221:ar1(:pre)?"\)/, "afterRender عبر سجل hooks (ARC-02)");
   assert.doesNotMatch(js, /<style|createElement\("style"\)/i);
   assert.match(rd("src/modules/add244.js"), /"tx_list"/); /* v402: الجلب في add244 */ assert.match(js, /sb\.rpc\("tx_timeline", \{ p_ref/);
   assert.match(js, /TITLES\.txc/); assert.match(js, /data-nav="txc"/);

@@ -986,7 +986,7 @@ function actFormAll(id, preset){
     <div id="f-who" class="hint" style="font-size:12.5px;color:var(--muted)"></div>
     <datalist id="dl-docs">${S.docs.map(d => `<option value="${esc(d.no)}">${esc(d.subj)}</option>`).join("")}</datalist>
     <datalist id="dl-lects">${[...new Set(S.E.flatMap(x => (x.lect||"").split(" / ")).filter(Boolean))].sort().map(l => `<option value="${esc(l)}">`).join("")}</datalist>${id ? part(cmBlock, "acts", id) : ""}${e ? part(actLinks, e) + part(actGoto, e)
-      + (e.cf?.length && S.canWrite ? `<div class="ai-row">${aiBtn(`data-aicf="${esc(id)}"`, "اقترح حلًّا للتعارض", "بديل متاح من بيانات المنصة يختاره المساعد الذكي")}<div class="ai-host"></div></div>` : "") + `<div id="sim-wrap-act">${simBtn("act", id)}</div>` : ""}`, foot);
+      + (e.cf?.length && S.canWrite ? cfAltBtn(id) : "") + `<div id="sim-wrap-act">${simBtn("act", id)}</div>` : ""}`, foot);
   $("#f-time2").closest(".fld").hidden = timeKnown;
   if (preset) fillAct(preset);
   ndToggle(); docHint(); fxPruneComm("#f-comm"); liveCheck(); $("#f-aud").addEventListener("change", liveCheck);
@@ -1152,11 +1152,13 @@ async function doDelete0(){ const shut = drawerNow();
 }
 
 /* ---------------- export ---------------- */
+/* صف النشاط في ملفات الإكسل كلها */
+const actSheetRow = e => ({"م":e.n,"رقم الوثيقة":e.doc,"النوع":e.type,"الجالية":e.comm,"المحافظة":e.gov,"المسجد":e.mosName,"المنطقة":e.area,"اليوم":daysText(e),"الوقت":e.time,"المحاضر":e.lect,"العنوان":e.title,"من":fmt(e.start),"إلى":fmt(e.end),"الحالة":e.st,"التنبيه":e.issues.map(i => i.t).join(" | "),"ملاحظات":e.notes});
 async function exportXlsx(){
   if (!window.XLSX && (loadXLSX(), 1)) { toast("جارٍ تجهيز إكسل، اضغط مرة أخرى بعد ثانيتين"); return; }
   const wb = XLSX.utils.book_new(); wb.Workbook = {Views:[{RTL:true}]};
   const add = (name, rows) => { const ws = XLSX.utils.json_to_sheet(rows); ws["!cols"] = Object.keys(rows[0] || {}).map(() => ({wch:20})); XLSX.utils.book_append_sheet(wb, ws, name); };
-  add("الأنشطة", S.E.map(e => ({"م":e.n,"رقم الوثيقة":e.doc,"النوع":e.type,"الجالية":e.comm,"المحافظة":e.gov,"المسجد":e.mosName,"المنطقة":e.area,"اليوم":daysText(e),"الوقت":e.time,"المحاضر":e.lect,"العنوان":e.title,"من":fmt(e.start),"إلى":fmt(e.end),"الحالة":e.st,"التنبيه":e.issues.map(i => i.t).join(" | "),"ملاحظات":e.notes})));
+  add("الأنشطة", S.E.map(actSheetRow));
   add("خطباء الجاليات", [...S.khatibs.values()].sort((a,b) => a.n - b.n).map((k,i) => ({"م":i+1,"الخطيب الأساسي":k.pri,"هاتف الأساسي":k.pph,"مدني الأساسي":k.pid,"الخطيب الاحتياط":k.bak,"هاتف الاحتياط":k.bph,"مدني الاحتياط":k.bid,"الجالية":k.label||k.comm,"المسجد":k.mosque,"المحافظة":k.gov,"المنطقة":k.area,"ملاحظات":k.note})));
   add("المنسقون", S.coords.map(c => ({"الاسم":c.name,"الصفة":c.role,"الجالية":c.comm,"اللغة":c.lang,"الهاتف":c.phone,"الحالة":c.status})));
   add("المساجد", S.mosques.map(m => ({"المسجد":"مسجد " + m.name,"المنطقة":m.area,"المحافظة":m.gov})));

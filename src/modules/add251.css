@@ -47,13 +47,6 @@ body[data-view] #view>*{margin-block:0}
 :root .ws-mi b{font-size:var(--fs-lg)}
 .ws-kg{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .ws251-st .ht-stats{display:grid;gap:var(--space-3);padding:2px var(--space-4) var(--space-4);margin:0}
-/* ملخص المساعد: سطر داخل الإحاطة */
-.rd-brief .ai251{margin:0 var(--space-4) var(--space-2);border:0;box-shadow:none;background:var(--color-surface-2);border-radius:var(--radius-sm)}
-.rd-brief .ai251>.panel-b{padding:var(--space-2) var(--space-3);display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}
-.rd-brief .ai251 .ai-h{margin:0;display:flex;align-items:center;gap:var(--space-3)}
-.rd-brief .ai251 .ai-h>b{font-size:var(--fs-sm)}
-.rd-brief .ai251 .s{font-size:var(--fs-sm);color:var(--color-text-muted)}
-.rd-brief .ai251 .ai-lines{flex-basis:100%;margin:0}
 
 #drawer .prio251>.panel{border:0;box-shadow:none;margin:0}
 #drawer .prio251>.panel>.panel-h{display:none}

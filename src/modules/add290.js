@@ -617,8 +617,7 @@ document.addEventListener("pointerdown", ev => { if (!ev.target.closest("[data-i
 const IA_OLD_VIEWS = new Set(["copilot", "aihub"]);
 hookOn("go:to", v => { if (IA_OLD_VIEWS.has(v) && S.me) { iaToggle(true); return ""; } return v; }, "add290:old");
 hookOn("afterRender", v => { iaMount();
-  const nav = $("#nav"); if (nav) { nav.querySelectorAll('[data-nav="aihub"]').forEach(b => b.hidden = true);
-    const cp = nav.querySelector('[data-nav="copilot"]'); if (cp && !cp.dataset.ia) { cp.dataset.ia = "1"; cp.classList.add("ia-nav"); cp.setAttribute("aria-label", "مساعد إنجاز"); cp.innerHTML = `${IA_LOGO}<span>مساعد إنجاز</span>`; } }
+  const nav = $("#nav"); if (nav) { const cp = nav.querySelector('[data-nav="copilot"]'); if (cp && !cp.dataset.ia) { cp.dataset.ia = "1"; cp.classList.add("ia-nav"); cp.setAttribute("aria-label", "مساعد إنجاز"); cp.innerHTML = `${IA_LOGO}<span>مساعد إنجاز</span>`; } }
   iaCtxPaint(); }, "add290:ia");
 function axToggle(on){ if (on && !IA.legacy) return iaToggle(true); IA.legacy = false; axToggle0(on); if (on && CPM.tab === "cp") cpmOpen(); }
 if (typeof palAll === "function") { hookOn("palAll", A0 => { const A = A0.filter(x => !/اسأل Copilot|المساعد الذكي|^Copilot$/.test(x.t || ""));

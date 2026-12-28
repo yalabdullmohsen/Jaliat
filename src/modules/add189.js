@@ -76,4 +76,4 @@ document.addEventListener("click", async ev => { const shut = drawerNow(); const
   t.disabled = true; const { data, error } = await sb.rpc("staff_portal_told", { p_kind:k, p_id:id }); if (error) { t.disabled = false; return writeFail(error); }
   if (data?.ok) { if (x) x.stage = "sent"; S.pin = (S.pin || []).filter(y => !(y.id === id && y.stage)); }
   if (box) shut(); render(); toast(data?.ok ? (k === "pin" ? "✓ سُجّل إرسال الرمز الجديد باسمك" : "✓ سُجّل الإبلاغ باسمك") : data?.msg || "لم يُسجَّل"); await paLoad(); if ($("#drawer").hidden) render(); });
-/* ARC-02: سجل hooks بدل الغلاف (_after189) */ hookOn("afterRender:chain", function(v){ paPinBtns(); }, "add189:ar1");
+/* ARC-02: سجل hooks بدل الغلاف (_after189) */ hookOn("afterRender:chain", function(){ paPinBtns(); }, "add189:ar1");

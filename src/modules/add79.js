@@ -43,6 +43,7 @@ async function wqMarkSent0(id){ const w = wqById(id); if (!w) return; const acts
 
 /* ---------- نافذة الكتاب ---------- */
 /* PERF31: actions لا تُحمَّل مع القائمة؛ تُجلب عند فتح الكتاب ثم تُعاد النافذة نفسها إن بقيت مفتوحة */
+function wqForm(id){ return hookPipe("wqForm", wqFormBase, ...arguments); }
 function wqFormBase(id){ const w = wqById(id); wqForm0(id); if (w && w.actions === undefined) wqLoadActions(w).then(ok => { if (ok && S.form?.kind === "wq" && S.form.id === id) wqForm(id); }); }
 function wqForm0(id){
   const w = wqById(id); if (!w) return; S.form = { kind:"wq", id };

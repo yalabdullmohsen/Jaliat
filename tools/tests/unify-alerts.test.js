@@ -34,7 +34,7 @@ test("بلا تكرار، والمؤجل أو المغلق في الرادار �
 
 test("الأغلفة على دوال الرسم فقط، ومكشوف window.alertKey، وبلا <style> حرفي ولا كتابة مباشرة", () => {
   assert.match(rd("src/modules/add231.js"), /function vOblig\(\)\{ if \(OB\.loaded\) akObFilter\(\);/); assert.match(js, /function axNext\(c\)\{ const o = axNext0\.apply/); /* الغلاف إما التقاط كلاسيكي أو دالة مسماة فوق ${f}Base (D-02) */
-  assert.match(js, /hookOn\("afterRender:(chain|pre)", function\(v\)\{[\s\S]*?"add244:ar1(:pre)?"\)/, "afterRender عبر سجل hooks (ARC-02)");
+  assert.match(js, /hookOn\("afterRender:(chain|pre)", function\(v?\)\{[\s\S]*?"add244:ar1(:pre)?"\)/, "afterRender عبر سجل hooks (ARC-02)");
   assert.match(rd("src/modules/add218.js"), /akTags\(ak, "radar"\)/, "rd2Card: وسم المصادر الأخرى في قالب البطاقة");
   assert.match(js, /Object\.assign\(window, \{ alertKey/);
   assert.match(js, /rpcList\(TX\.fn \|\| "tx_list_cls"/); /* v249 */ assert.match(js, /TX\.fn = "tx_list"/, "رجوع إلى tx_list إن لم يُطبّق الترحيل");

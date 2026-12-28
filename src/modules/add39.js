@@ -22,7 +22,7 @@ function navFilter(q){ const k = String(q || "").trim(), nav = $("#nav"); if (!n
   nav.querySelectorAll("button[data-nav]").forEach(b => { const hit = !k || qhas(b.textContent + " " + (NAV_KW[b.dataset.nav] || ""), k); b.classList.toggle("q-hide", !hit); });
   nav.querySelectorAll(".ng").forEach(g => { const any = [...g.querySelectorAll("button[data-nav]")].some(b => !b.classList.contains("q-hide")); g.classList.toggle("q-hide", !!k && !any); if (k) g.classList.toggle("q-open", any); else g.classList.remove("q-open"); }); }
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender40) */
-hookOn("afterRender:chain", function(v){ navSearchMount(); const i = $("#nav-q"); if (i?.value) navFilter(i.value); }, "add39:ar1");
+hookOn("afterRender:chain", function(){ navSearchMount(); const i = $("#nav-q"); if (i?.value) navFilter(i.value); }, "add39:ar1");
 document.addEventListener("input", ev => { if (ev.target.id === "nav-q") navFilter(ev.target.value); });
 document.addEventListener("keydown", ev => { if (ev.target.id !== "nav-q") return;
   if (ev.key === "Escape") { ev.target.value = ""; navFilter(""); ev.target.blur(); }

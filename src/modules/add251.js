@@ -12,7 +12,7 @@ const H251 = { prio:[] };
 /* بنود الأولويات التي يعرضها «ماذا عليّ اليوم» أو الإحاطة أصلًا (لا تُعاد) */
 const H251_DUP = /تعارض|عليك موعدها|لم تفتحها|بلا تأكيد استلام|ينتظر ردك|يحتاج فيها|^اليوم:|تجاوز 5 أيام|بلا خطيب|موافقة تنتهي|تنتهي قريب|حجز|بياناته ناقصة|وتحتاج تصريح|من وثيقة/;
 const h251Rank = x => x.k === "bad" ? 0 : x.k === "warn" ? 1 : 2;
-function h251Prio(){ let P = []; try { P = typeof priorities === "function" ? priorities() : []; } catch (e) { P = []; }
+function h251Prio(){ let P; try { P = typeof priorities === "function" ? priorities() : []; } catch (e) { P = []; }
   return (P || []).filter(p => p && p.act && p.k !== "ok" && !H251_DUP.test(String(p.t || ""))); }
 
 

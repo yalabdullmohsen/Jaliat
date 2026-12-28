@@ -13,8 +13,8 @@ def order(names, ext):
 CSS_ORDER = """
     tokens add add2 add3 add4 add5 add6 add7 add8 add9 add62 add63 add65 add66
     add78 add79 add81 add82 add85 add87 add91 add92 add93 add97 add98 add99 add100 add101
-    add102 add94 add95 add96 add120 add126 add150 add161 add170 add171 add172 add173 add180 add182
-    add183 add184 add185 add190 add193 add195 add196 add191 add198 add199 add210 add217
+    add102 add94 add95 add96 add123 add126 add150 add161 add170 add171 add172 add180 add182
+    add183 add184 add185 add193 add195 add196 add191 add198 add199 add210 add217
 """
 JS_ORDER = """
     add add2 add3 add4 add5 add6 add9 add10 add11 add12 add14 add15 add16 add17
@@ -23,8 +23,8 @@ JS_ORDER = """
     add50 add51 add53 add54 add55 add56 add57 add58 add59 add60 add61 add62 add63 add65
     add66 add67 add68 add69 add70 add71 add73 add74 add75 add76 add77 add78 add79 add81
     add82 add84 add85 add86 add87 add91 add92 add93 add94 add95 add96 add97 add98 add99
-    add100 add101 add120 add121 add122 add123 add124 add125 add126 add150 add160 add161 add170 add171
-    add172 add173 add180 add181 add182 add184 add185 add187 add188 add189 add190 add191
+    add100 add101 add123 add126 add150 add160 add161 add170 add171
+    add172 add180 add181 add182 add184 add185 add187 add188 add189 add191
     add195 add196 add197 add198 add199 add200 add201 add202 add203 add204 add205 add206 add207 add208
     add209 add211 add212 add213 add214 add215 add216 add217
 """

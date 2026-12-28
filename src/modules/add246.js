@@ -167,7 +167,7 @@ function vSla(){ slaLoad();
       <tbody>${V.map(slaRow).join("")}</tbody></table></div>
     <section class="panel sla-ep"><h4>حدود بدء التتبع لكل نوع</h4><p class="s">ما قبل حد النوع يُصنَّف «تاريخيًا» أو «يحتاج مراجعة» ولا يُعدّ متأخرًا؛ ولكل نوع حدّه المستقل بدليله، لا حد عام.</p>
       <div class="sla-eps">${trkAll().map(e => `<div class="sla-epi"><div><b>${esc(e.label)}</b><span class="num">${esc(fmt(e.since))}</span></div><p>${esc(e.evidence)}</p>${ed ? `<button type="button" class="btn btn-ghost sla-ed" data-slaep="${esc(e.kind)}">تعديل</button>` : ""}</div>`).join("")}</div>
-      <p class="s sla-cls">التصنيف الموحد للحالات في كل الشاشات: ${SLA_CLASSES.map(([k, l, c]) => `<span class="chip ${c}">${esc(l)}</span>`).join(" ")} — والإغلاق الإداري لا يعني اكتمال الإجراء.</p></section>
+      <p class="s sla-cls">التصنيف الموحد للحالات في كل الشاشات: ${SLA_CLASSES.map(([, l, c]) => `<span class="chip ${c}">${esc(l)}</span>`).join(" ")} — والإغلاق الإداري لا يعني اكتمال الإجراء.</p></section>
     <section class="panel sla-lg"><h4>سجل التعديلات</h4><p class="s">سجل إلحاقي: لا يُعدَّل ولا يُحذف، ويحفظ القيمة السابقة والجديدة وسبب التعديل ومن عدّل.</p>${slaLogHtml()}</section>
   </div>`; }
 pageOn("sla", { draw:() => vSla() });
@@ -258,7 +258,7 @@ function slaNavBtn(){ const nav = $("#nav"); if (!nav) return; let b = nav.query
     a.insertAdjacentHTML("afterend", `<button data-nav="sla"><svg><use href="#i-log"/></svg>إعدادات المهل</button>`); b = nav.querySelector('[data-nav="sla"]'); }
   b.setAttribute("aria-current", S.view === "sla" ? "page" : "false"); }
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender246) */
-hookOn("afterRender:pre", function(v){ slaNavBtn(); }, "add246:ar1:pre"), hookOn("afterRender:chain", function(v){ if (!SLA.loaded) slaLoad(); }, "add246:ar1");
+hookOn("afterRender:pre", function(){ slaNavBtn(); }, "add246:ar1:pre"), hookOn("afterRender:chain", function(){ if (!SLA.loaded) slaLoad(); }, "add246:ar1");
 if (typeof NAV_KW === "object") NAV_KW.sla = "مهل مهلة مدد المدة الاسترشادية التصعيد إعدادات";
 hookOn("palAll", A0 => { const A = A0.filter(x => !(x.g === "الصفحات" && x.t === TITLES.sla));
   A.push({ g:"الصفحات", t:TITLES.sla, s:"المهل التشغيلية الاسترشادية وسجل تعديلاتها", ic:"i-log", run:() => go("sla"), txt:"مهل مهلة مدد المدة الاسترشادية التصعيد اعدادات إعدادات sla" }); return A; }, "add246:_palAll246");

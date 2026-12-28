@@ -6,7 +6,7 @@ const MARKERS = {
   v213: ["sbAllOnce", "rhGuard"], v215: ["sermon_correction_request", "sermon_correction_decide"],
   v216: ["reward_iban_full", "bank_iban_full", "ibMask"], v217: ["reward_approve", "bank_upsert"],
   v218: ["health_summary", "finance_gaps", "reward_adjust"], v220: ["radar_items"],
-  v222: ["radar_sync", "booking_review_close", "radar_snooze"], v223: ["act_exec"], v226: ["fin_export_log"], v233: ["control_room"], v225: ["tx_list", "tx_timeline"], v234: ["محلي بلا إرسال"], v231: ["obligations_list"], v232: ["p360Open"], v237: ["iban_review"], v224: ["exec_dashboard"], v238: ["procState"], v241: ["arCount"], v242: ["المساعد الخارجي موقوف بقرار أمني"],
+  v222: ["radar_sync", "booking_review_close", "radar_snooze"], v223: ["act_exec"], v226: ["fin_export_log"], v233: ["control_room"], v225: ["tx_list", "tx_timeline"], v234: ["محلي بلا إرسال"], v231: ["obligations_list"], v232: ["p360Open"], v237: ["iban_review"], v224: ["exec_dashboard"], v238: ["procState"], v241: ["arCount"], 
 };
 /* العلامة يجب أن تكون في كود الوحدات لا في نص سجل التغييرات (الذي تتغير نافذته المعروضة مع كل إصدار) */
 const CODE = fs.readdirSync(path.join(__dirname, "../../src/modules")).filter(f => /\.(js|css)$/.test(f)).map(f => R("src/modules/" + f)).join("\n") + R("src/base/index.html");

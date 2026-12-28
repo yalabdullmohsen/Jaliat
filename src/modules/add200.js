@@ -6,7 +6,7 @@ function jlFri(){ return typeof jlSec !== "function" || jlSec() === "com_m"; }
 function jlFriNav(){ if (jlFri()) return; JL_FRI_VIEWS.forEach(v => document.querySelectorAll(`[data-nav="${v}"]`).forEach(b => b.remove())); }
 hookOn("render:pre", () => { if (!jlFri() && JL_FRI_VIEWS.has(S.view)) S.view = "home"; }, "add200:view"); hookOn("render:post", () => jlFriNav(), "add200:nav");
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender200) */
-hookOn("afterRender:chain", function(v){ jlFriNav(); }, "add200:ar1");
+hookOn("afterRender:chain", function(){ jlFriNav(); }, "add200:ar1");
 const JL_FRI_RX = /خطب|خطيب|الجمعة|آيبان/;
 hookOn("priorities", P0 => { const P = P0; return jlFri() ? P : P.filter(p => !JL_FRI_RX.test(`${p.t || ""} ${p.s || ""}`)); }, "add200:_prio200");
 /* رابط البوابة: حسابات القسم النسائي تُطلب من رابط ?sec=daw_w (قائمة جالياته ومنسقيه، وبلا خطب) */

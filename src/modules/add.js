@@ -127,7 +127,7 @@ function actsTableHTML(list, showComm = true){
     <td class="ap-c"><div class="ap-w">${apBadge(e, ap)}</div></td><td>${hasBad(e) ? `<span class="flag" title="${esc(e.issues.filter(i => i.lv === "bad").map(i => i.t).join(" | "))}">!</span>` : ""}${nc ? `<span class="cm-n" title="تعليقات">${icon("i-chat", 13)}${nc}</span>` : ""}</td></tr>`; }).join("")}
   </tbody></table></div>`;
 }
-function actsSheetRows(list){ const R = list.map(e => ({ "م":e.n, "رقم الوثيقة":e.doc, "النوع":e.type, "الجالية":e.comm, "المحافظة":e.gov, "المسجد":e.mosName, "المنطقة":e.area, "اليوم":daysText(e), "الوقت":e.time, "المحاضر":e.lect, "العنوان":e.title, "من":fmt(e.start), "إلى":fmt(e.end), "الحالة":e.st, "التنبيه":e.issues.map(i => i.t).join(" | "), "ملاحظات":e.notes }));
+function actsSheetRows(list){ const R = list.map(actSheetRow);
   return R.map((r, i) => { const e = list[i]; if (!e) return r; const o = {};
     for (const [k, v] of Object.entries(r)) { o[k] = v; if (k === "الحالة") { o["التصنيف"] = ACT_GRP[e.grp] || ""; o["تأكيد التنفيذ"] = e.grp === "past" ? avExecTxt(actExec(e.id)) : ""; } }
     return o; }); }
@@ -284,7 +284,7 @@ document.addEventListener("click", ev => {
   if (ds.dup !== undefined && S.form?.kind === "act") { const v = readAct(); const ty = S.form.type; closeDrawer(); actForm(undefined, { ...v, type:ty, status:"مجدول" }); toast("نسخة جديدة، عدّل ما يلزم ثم احفظ"); return; }
   if (ds.draft !== undefined) { const dr = LS.get("draft", null); $("#f-draft").innerHTML = ""; if (ds.draft === "1" && dr) fillAct(dr.v); else LS.del("draft"); return; }
   if (ds.fill !== undefined && S.form?.hist) { const h = S.form.hist; const v = { comm:h.comm, gov:h.gov, mosque:h.mosque, time:h.time, type:h.type }; if (!S.form.daily && !S.form.days.size && h.days?.length) Object.assign(v, { days:h.days, daily:h.daily }); fillAct(v); smartBox(""); toast("عُبّئت البيانات من آخر نشاط للمحاضر"); return; }
-  if (ds.alt !== undefined && S.form?.alts) { const o = S.form.alts[+ds.alt]; if (o) { fillAct(o.v); toast("طُبّق الموعد البديل"); } return; }
+  if (ds.alt !== undefined && S.form?.alts) { const o = S.form.alts[+ds.alt]; if (o) { fillAct(o.v); toast("طُبّق الموعد البديل"); } }
 });
 document.addEventListener("input", ev => {
   if (!S.form || S.form.kind !== "act" || !$("#drawer").contains(ev.target)) return;

@@ -128,4 +128,4 @@ pageOn("khdb", { draw:() => vKhdb() });
 function kdbNavBtn(){ const nav = $("#nav"); if (!nav || nav.querySelector('[data-nav="khdb"]')) return; const a = nav.querySelector('button[data-nav="khatibs"]'); if (!a) return;
   a.insertAdjacentHTML("afterend", `<button data-nav="khdb"${a.hidden ? " hidden" : ""}><svg><use href="#i-users"/></svg><span>قاعدة الخطباء</span></button>`); }
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender207) */
-hookOn("afterRender:pre", function(v){ kdbNavBtn(); }, "add207:ar1:pre");
+hookOn("afterRender:pre", function(){ kdbNavBtn(); }, "add207:ar1:pre");

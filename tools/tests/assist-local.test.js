@@ -25,7 +25,7 @@ test("لا أي إرسال خارجي ولا كتابة في القاعدة من
   assert.match(js, /المصدر:/);
   /* غلاف vActs دُمج في add219 (D-02): يُتحقق منه هناك */
   assert.match(fs.readFileSync(path.join(ROOT, "src/modules/add219.js"), "utf8"), /\$\{f\.axf \? axChip\(/, "فلتر المساعد في vActs");
-  assert.match(fs.readFileSync(path.join(ROOT, "src/modules/add219.js"), "utf8"), /axInRange\(e, f\.axf, f\.axt\)/, "مدى المساعد في filterActs"); assert.match(js, /hookOn\("afterRender:(chain|pre)", function\(v\)\{[\s\S]*?"add234:ar1(:pre)?"\)/, "afterRender عبر سجل hooks (ARC-02)");
+  assert.match(fs.readFileSync(path.join(ROOT, "src/modules/add219.js"), "utf8"), /axInRange\(e, f\.axf, f\.axt\)/, "مدى المساعد في filterActs"); assert.match(js, /hookOn\("afterRender:(chain|pre)", function\(v?\)\{[\s\S]*?"add234:ar1(:pre)?"\)/, "afterRender عبر سجل hooks (ARC-02)");
   assert.match(css, /@media \(max-width:900px\)/);
 });
 
@@ -67,4 +67,9 @@ test("المقارنة: الفرق والنسبة بلا قسمة على صفر"
   assert.equal(g.axDelta(6, 4), "بزيادة 2، بنسبة 50%");
   assert.equal(g.axDelta(1, 4), "بنقص 3، بنسبة 75%");
   assert.match(g.axDelta(3, 0), /لا نسبة/);
+});
+
+test("الذكاء الخارجي موقوف (قرار 10/12/2026): لا نداء لدالة ai من أي وحدة، ولا زر ينتظرها", () => {
+  const D = path.join(ROOT, "src/modules"), all = fs.readdirSync(D).filter(f => f.endsWith(".js")).map(f => fs.readFileSync(path.join(D, f), "utf8")).join("\n") + fs.readFileSync(path.join(ROOT, "src/base/index.html"), "utf8");
+  assert.doesNotMatch(all, /functions\.invoke\(\s*["'`]ai["'`]|functions\/v1\/ai\b|\baiCall\(|data-ai(?:wq|lt|req|tr|qa|brief)\b/);
 });

@@ -1,7 +1,6 @@
 /* ================= v290: «مساعد إنجاز» الموحد: زر الشريط العلوي واللوحة (رموز tokens.css فقط) ================= */
 /* نقاط الدخول القديمة: الأزرار العائمة لم تعد تظهر (الوحدات باقية) */
 body.ia-on #ax-fab,body.ia-on #cp-fab,body.ia-on #cppanel{display:none}
-body.ia-on #nav [data-nav="aihub"]{display:none}
 
 /* الرمز: فقاعة خضراء بنجمة ثمانية ذهبية ومركز عاجي */
 .ia-logo{width:22px;height:22px;flex:none;display:block}

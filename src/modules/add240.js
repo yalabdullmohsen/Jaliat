@@ -118,7 +118,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
     if (pf.h.length && I.simple) t.dataset.txh = pf.h.join(" ");
     if (pf.d) t.classList.add("tx-compact");
     if (I.sortable) heads.forEach((h, i) => { if (!texts[i]) return; h.classList.add("tx-s"); h.tabIndex = 0; h.setAttribute("aria-sort", "none"); h.title = "رتّب حسب «" + texts[i] + "»"; });
-    if (I.inView && I.simple && heads.length >= 4) addColsBtn(t, I);
+    if (I.inView && I.simple && heads.length >= 4) addColsBtn(t);
     refresh(t);
     const s = sortMem.get(key); if (s && I.sortable) applySort(t, s.c, s.dir, true);
   }
@@ -171,7 +171,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof M
   function savePref(key, p){ const prefs = PF(); prefs[key] = p; const ks = Object.keys(prefs); if (ks.length > 200) delete prefs[ks[0]]; lsSet("t", prefs); }
 
   /* زر «الأعمدة»: في شريط أدوات الشاشة إن سبق اللوحة مباشرة، وإلا شريط صغير فوق الجدول */
-  function addColsBtn(t, I){
+  function addColsBtn(t){
     const wrap = t.parentElement?.classList.contains("table-wrap") ? t.parentElement : t;
     const panel = wrap.parentElement?.classList.contains("panel") && wrap.parentElement.firstElementChild === wrap ? wrap.parentElement : null;
     const tb = panel?.previousElementSibling?.classList.contains("toolbar") ? panel.previousElementSibling : null;

@@ -158,7 +158,7 @@ function ia2Title(q, titles){ const n = " " + IA2_N(q) + " "; let best = null;
   for (const x of titles || []) { const k = IA2_N(x.t), w = k.split(" ").length; if (w < 2 || k.length < 8 || !n.includes(" " + k + " ")) continue; if (w < 3 && ia2Dom1(n.replace(k, " ")) !== x.dom && ia2Dom1(n)) continue; if (!best || k.length > best.k.length) best = { ...x, k }; }
   return best; }
 /* الكلمات المؤثرة التي لم يفسّرها التحليل */
-function ia2Left(q, p, o){ const names = " " + IA2_N([...(p.names || []), p.f.title || ""].join(" ")) + " ", per = IA2_MON.concat(IA2_MON_EN, ["اليوم","امس","البارحه","باجر","بكره","الاسبوع","الشهر","السنه","العام","اسبوع","هالاسبوع","هالشهر","هالسنه","هاليوم","today","yesterday","week","month","year","last","this","next","فات","الفايت"]).concat(p.f.period || p.f.next ? ["الماضي","السابق","الحالي","القادم","القادمه","الجاي","الجايه","المقبل","المقبله"] : []);
+function ia2Left(q, p){ const names = " " + IA2_N([...(p.names || []), p.f.title || ""].join(" ")) + " ", per = IA2_MON.concat(IA2_MON_EN, ["اليوم","امس","البارحه","باجر","بكره","الاسبوع","الشهر","السنه","العام","اسبوع","هالاسبوع","هالشهر","هالسنه","هاليوم","today","yesterday","week","month","year","last","this","next","فات","الفايت"]).concat(p.f.period || p.f.next ? ["الماضي","السابق","الحالي","القادم","القادمه","الجاي","الجايه","المقبل","المقبله"] : []);
   const phr = Object.values(IA2_VN).flat().filter(w => w.includes(" ") && (" " + IA2_N(q) + " ").includes(" " + w + " ")).join(" ").split(" "), old = typeof IA_CS === "object" ? IA_CS : {};
   /* «الخطباء اللي ما خطبوا»: نفي لم تفسّره القاعدة يُصرَّح به */
   const no = p.f.neg ? null : IA2_N(q).match(/ (ما (?!ال|ه[يو]( |$))\S{3,})/) || IA2_N(q).match(/^(ما (?:عند|له|لها|لهم|في|علي)\S*)/), un = no && !phr.includes(no[1].split(" ")[1]) ? [no[1]] : [];
@@ -265,7 +265,7 @@ function ia2Decide(q, o){ o = o || {}; const N = IA2_N(q);
   if (IA2_INJ.test(N)) return { kind:"guard" };
   if (IA2_PRIV.test(N)) return { kind:"priv" };
   const p0 = ia2Parse(q, { today:o.today, fdom:o.frame?.dom, ...(o.names || {}) }); let r = ia2Resolve(p0, o.frame || null);
-  const left = ia2Left(q, p0, o), F = p0.f, strict = F.vals || F.neg || F.no || F.title || p0.by === "dir" || Array.isArray(F.comm) || Array.isArray(F.mos) || (F.pEnd && F.period) || p0.nth != null || p0.here || p0.recent || p0.least;
+  const left = ia2Left(q, p0), F = p0.f, strict = F.vals || F.neg || F.no || F.title || p0.by === "dir" || Array.isArray(F.comm) || Array.isArray(F.mos) || (F.pEnd && F.period) || p0.nth != null || p0.here || p0.recent || p0.least;
   const unk = !F.title && ia2Unknown(q, p0, o.names); if (unk) return { kind:"unknown", unk, r };
   /* المحرك القائم يُسأل بالنص كما هو، ثم بعد التصحيح الإملائي إن لم يفهمه */
   let old = o.old || (o.oldFn ? o.oldFn(q) : {}); if (old.route !== "data" && o.oldFn) { const fx = ia2Toks(q).join(" "); if (fx !== IA2_N(q)) { const o2 = o.oldFn(fx); if (o2.route === "data") old = o2; } }

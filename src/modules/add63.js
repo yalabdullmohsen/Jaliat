@@ -51,7 +51,7 @@ function grantForm83(preset){ const fw = $("#p-from")?.closest(".fld"); if (!fw 
   g.insertAdjacentHTML("afterend", `<div class="p-sched">
     ${fld("p-pray", "الوقت", `<select class="f" id="p-pray"><option value="none">بدون وقت محدد</option><option value="clock">وقت محدد بالساعة</option>${PRAYERS.map(p => `<option${p === cur ? " selected" : ""}>${p}</option>`).join("")}</select>`)}
     ${fld("p-rep", "التكرار (اختياري)", `<select class="f" id="p-rep">${PREP.map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select>`)}
-    <div class="fld"><label>أيام الدرس <span class="s">(اختياري — بدونها يصلح أي يوم)</span></label><div class="pd-days" id="pd-days">${PD_ALL.map(x => `<button type="button" class="pd-d${days.includes(x) ? " on" : ""}" data-pdd="${x}">${DAYS[x]}</button>`).join("")}</div></div></div>`);
+    <div class="fld"><label>أيام الدرس <span class="s">(اختياري — بدونها يصلح أي يوم)</span></label><div class="pd-days" id="pd-days">${pdBtns(days)}</div></div></div>`);
   if (cur === "none") $("#p-pray").value = "none"; pTimeSync(); }
 async function grantSave(){ const F = S.form; return saveOnce(F, () => grantSave0(F)); }
 async function grantSave0(F){ { const e = $("#p-date2")?.value, d = $("#p-date")?.value; if (e && d) { if (e < d) return toast("تاريخ «إلى» قبل تاريخ «من»");
@@ -90,7 +90,7 @@ function pFill0(e){ if (!e) return; const set = (id, v) => { const x = $("#" + i
 const pIshaBad = (w, time) => WC.isha(w?.body0 ?? w?.body) && AP_ISHA.test(time || "");
 const pRowOf = (e, w) => (wtRead(w)?.rows || []).find(x => WC.match(x, [pMini(e)], DAYS));
 function pNewer(e){ const d = e?.doc && docBy[e.doc]; if (!e?.doc || (d && (!d.end || d.end >= TODAY))) return null;
-  return S.wq.filter(w => wqDir(w) === "out" && !wqParent(w) && pRenOf(w) === e.doc && ok443(w) && !pIshaBad(ok443(w), e.time) && (pRowOf(e, w) || apRuling(e, w, apprCtx())?.k === "ok")).sort((a, b) => wqDate(b).localeCompare(wqDate(a)))[0] || null; }
+  return S.wq.filter(w => wqDir(w) === "out" && !wqParent(w) && pRenOf(w) === e.doc && ok443(w) && !pIshaBad(ok443(w), e.time) && (pRowOf(e, w) || apRuling(e, w)?.k === "ok")).sort((a, b) => wqDate(b).localeCompare(wqDate(a)))[0] || null; }
 const pMini = e => ({ id:e.id, n:e.n, lect:e.lect, mosName:e.mosName, area:e.area, days:e.daily ? PD_ALL : e.days || [], time:e.time });
 function pUse(e, w, row){ const top = w || pNewer(e); if (top) { pFind(top.no); $("#p-act-pick")?.remove(); }
   const r = row || (top && pRowOf(e, top)), d = r ? WC.days(r.day, DAYS) : []; pFill(r ? { ...e, days:d.length ? d : e.days, daily:d.length ? false : e.daily, time:r.time || e.time } : e); }
@@ -160,14 +160,14 @@ function apPartial(e, r){ const core = cmp(String(e.mosName || "").replace(/^\s*
 const apNoLabel = p => `كتاب الموافقة ${p.no} ${p.seen.length ? "ذكر المسجد " + p.seen.map(x => "بعد " + x).join(" و") + " فقط" : "لم يذكر هذا الموعد"}`;
 /* قاعدة الحكم: ردود الإدارة على الطلب تُقرأ بالترتيب والأحدث يغلب. الرفض الذي سببه «بعد صلاة العشاء» يسقط أنشطة العشاء وحدها، والموافقة تسقط ما لم يُذكر في جدولها (apPartial). مثال: لا مانع (-02) ثم عدم موافقة بسبب دروس بعد العشاء (-03): المغرب موافَق، العشاء غير موافَق. */
 const AP_ISHA = /بعد\s*(?:صلاة\s*)?العشاء/;
-function apRuling(e, w, c){ const kids = wqKids(w).filter(x => wqDir(x) === "in").sort((a, b) => (wqDate(a) + a.no).localeCompare(wqDate(b) + b.no)); let st = null;
+function apRuling(e, w){ const kids = wqKids(w).filter(x => wqDir(x) === "in").sort((a, b) => (wqDate(a) + a.no).localeCompare(wqDate(b) + b.no)); let st = null;
   const cut = pauCut(w).find(x => x.act_id === e.id); if (cut) return { k:"no", partial:true, label:`كتاب الموافقة ${cut.reply_no}: ${cut.reason}`, r:kids.find(k => k.id === cut.reply_id) || kids[0] || w };
   for (const r of kids) { if (wqRes(r) === "no") { if (!AP_ISHA.test(r.body || "") || AP_ISHA.test(e.time || "")) st = { k:"no", r }; }
     else if (r.approval) { const p = apPartial(e, r); st = p ? { k:"no", partial:true, label:apNoLabel(p), r } : { k:"ok", r }; } }
   return st; }
 function apprOf0(e, c){ if (!e.doc) return { k:"none", label:"بلا رقم كتاب" }; c = c || apprCtx(); const d = docBy[e.doc], w = c.by.get(wqKeyNo(e.doc));
   const fin = (ok, r) => { if (ok.k !== "ok") return ok; const p = apPartial(e, r || (w && wqDir(w) === "in" ? w : w && c.reply.get(w.id))); return p ? { k:"no", partial:true, label:apNoLabel(p) } : ok; };
-  if (w && wqDir(w) === "out") { const g = apRuling(e, w, c); if (g) return g.k === "ok" ? { k:"ok", date:wqDate(g.r) || "", end:addMonths(wqDate(g.r) || TODAY, 6) } : g.partial ? g : { k:"no", label:"رفض كتاب " + (g.r.no || "") + (wqWhy(g.r) ? ": " + wqWhy(g.r) : "") }; }
+  if (w && wqDir(w) === "out") { const g = apRuling(e, w); if (g) return g.k === "ok" ? { k:"ok", date:wqDate(g.r) || "", end:addMonths(wqDate(g.r) || TODAY, 6) } : g.partial ? g : { k:"no", label:"رفض كتاب " + (g.r.no || "") + (wqWhy(g.r) ? ": " + wqWhy(g.r) : "") }; }
   if (d) return fin({ k:"ok", date:d.date || d.start || "", end:d.end || "" });
   if (!w) return { k:"wait", label:"الكتاب غير موجود في وثيقة" };
   const mk = (r, dt) => fin({ k:"ok", date:wqDate(r || w) || dt || "", end:addMonths(wqDate(r || w) || TODAY, 6) }, r);

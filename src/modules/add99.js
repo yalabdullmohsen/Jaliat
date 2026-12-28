@@ -8,4 +8,4 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-wa
 /* د) «لديك فكرة لتحسين إنجاز؟» بأيقونة 💡 في الترويسة وأعلى الدليل، بدل صفحة «طلبات الميزات» (النموذج نفسه dpFreqForm) */
 const IDEA_BTN = cls => `<button type="button" class="btn ${cls} idea-b" data-dpfreq title="أضف مقترحًا لتحسين إنجاز"><span aria-hidden="true">${ei("bulb")}</span><span class="idea-t">أضف مقترحًا</span></button>`;
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender99) */
-hookOn("afterRender:chain", function(v){ const top = document.querySelector("header.top"); if (top && !top.querySelector(".idea-b")) { const at = top.querySelector("#add-act"); at ? at.insertAdjacentHTML("beforebegin", IDEA_BTN("btn-ghost")) : top.insertAdjacentHTML("beforeend", IDEA_BTN("btn-ghost")); } }, "add99:ar1");
+hookOn("afterRender:chain", function(){ const top = document.querySelector("header.top"); if (top && !top.querySelector(".idea-b")) { const at = top.querySelector("#add-act"); at ? at.insertAdjacentHTML("beforebegin", IDEA_BTN("btn-ghost")) : top.insertAdjacentHTML("beforeend", IDEA_BTN("btn-ghost")); } }, "add99:ar1");

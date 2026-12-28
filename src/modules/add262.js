@@ -80,7 +80,7 @@ async function rhApprove(){
 const RMR = { rows:null, busy:false };
 async function rmrLoad(){
   if (RMR.busy) return; RMR.busy = true;
-  let r = null; try { r = await sb.from("reward_month_review").select("month,dept,status,note,reviewed_by,reviewed_at").order("month", { ascending:true }); } catch (e) { r = { error:e }; }
+  let r; try { r = await sb.from("reward_month_review").select("month,dept,status,note,reviewed_by,reviewed_at").order("month", { ascending:true }); } catch (e) { r = { error:e }; }
   RMR.busy = false; RMR.rows = r && !r.error ? rmrRows(r.data) : [];
   if (RMR.rows.length && S.view === "rewards" && $("#drawer").hidden) render();
 }

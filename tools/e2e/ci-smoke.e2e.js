@@ -9,7 +9,7 @@ const ROOT = path.join(__dirname, "..", ".."), ATLAS = process.env.ATLAS || "";
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/json", ".woff2": "font/woff2" };
 const BREAK = process.env.SMOKE_BREAK === "1";   /* اختبار سلبي: يعطّل الدخول الاصطناعي عمدًا فيجب أن يفشل الاختبار */
 /* شاشات تُحوَّل عمدًا للمدير في بيانات الاختبار (ميزة معطّلة بالإعداد أو شاشة لدور المراقبة فقط)؛ كل دور يُختبر في role-matrix.e2e.js ولقطته المعتمدة */
-const REDIRECT = { copilot: "mine", chat: "home", aihub: "freq", accts: "home" };
+const REDIRECT = { copilot: "mine", chat: "home", accts: "home" };
 const WIDTHS = (process.env.WIDTHS || "1440,390").split(",").map(Number);
 if (ATLAS) fs.mkdirSync(ATLAS, { recursive: true });
 (async () => {

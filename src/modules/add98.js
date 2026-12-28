@@ -43,4 +43,4 @@ const vgFocus = () => document.querySelector("#view > .vg-bar [data-vgtab][aria-
 document.addEventListener("keydown", ev => { const t = ev.target.closest?.("[data-vgtab]"), d = { ArrowLeft:1, ArrowRight:-1 }[ev.key]; if (!t || !d) return; ev.preventDefault();
   const L = [...t.parentElement.querySelectorAll("[data-vgtab]")]; go(L[(L.indexOf(t) + d + L.length) % L.length].dataset.vgtab); vgFocus(); });
 /* ARC-02: سجل hooks بدل الغلاف (_afterRender98) */
-hookOn("afterRender:chain", function(v){ vgNav(); }, "add98:ar1");
+hookOn("afterRender:chain", function(){ vgNav(); }, "add98:ar1");

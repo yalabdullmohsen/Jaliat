@@ -26,7 +26,7 @@ function crsCovered(e){ const keys = (e.names || []).length ? e.names : lectName
   return (crsPermits().get(e.mosque) || []).some(p => { if (p.revoked || p.act_id === e.id) return false; const a = S.byId?.get?.(p.act_id);
     if (!a || !crsSame(a, e) || !crsOverlap(a, e)) return false; const sk = nkey(p.data?.sheikh || ""); return keys.some(k => k && sk.includes(k)); }); }
 /* 2) تصريح واحد بكل أسماء الدورة */
-hookOn("permitForm", (r, p, g) => {
+hookOn("permitForm", r => {
   try { const e = S.form?.kind === "permit" && !S.form.edit && S.form.act ? S.byId.get(S.form.act) : null; if (!e || apprOf(e).k === "no") return r;
     /* الكتاب هو الأصل: لا يُكتب مع زملائه من استثنته الجهة، ولا من لم تصل موافقته أو انتهت */
     const crsWhy = o => { const a = apprOf(o); return a.k === "no" ? "استثنته الجهة" : o.id === e.id || o.doc && o.doc === e.doc ? "" : a.k !== "ok" ? "لم تصل موافقته" : pauHeldOf(o.id, o.doc) ? "لم ترجع موافقته رسميًا" : a.end && a.end < TODAY ? "انتهت موافقته" : ""; };
@@ -42,7 +42,7 @@ function piBulkRun(ids){ return piBulkRun0.call(this, crsDedupe(ids || [])); }
 function piBulkPreview(ids){ return piBulkPreview0.call(this, crsDedupe(ids || [])); }
 if (typeof pWqItems === "function") {  }
 /* دروس الدورة الواحدة في المسجد نفسه تصريح واحد (pWqItems) */
-function crsMerge(L, w){ const seen = new Set(), out = [];
+function crsMerge(L){ const seen = new Set(), out = [];
   for (const it of L) { if (it.e) { const k = crsGroup(it.e)[0].id; if (seen.has(k)) continue; seen.add(k); out.push(it); continue; }
     const a = it.a, k = [it.w?.no, a?.mosque || a?.mosRaw, (a?.days || []).join(","), a?.time].join("|"), prev = out.find(x => x.k === k);
     if (prev && a?.lect) { prev.a = { ...prev.a, lect:[...new Set([...String(prev.a.lect || "").split(" / "), ...String(a.lect).split(" / ")].filter(Boolean))].join(" / ") }; continue; }

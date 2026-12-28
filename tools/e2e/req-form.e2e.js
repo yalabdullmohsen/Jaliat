@@ -33,7 +33,7 @@ const setup = LAG => { S.me = S.me || { id:"u1", role:"admin", name:"موظف ا
     ok(x.body, `${w}: محتوى الطلب انتظر الخادم بلا حاجة`); ok(x.ap === true, `${w}: زر الاعتماد مفتوح قبل رد الخادم`);
     await p.evaluate(() => window.__p); ok(await p.evaluate(() => document.querySelector("[data-rqapprove]").disabled === false), `${w}: زر الاعتماد لم يُفتح للمخوّل`);
     await p.waitForFunction(() => document.querySelector('#drawer .rd5-h + .flow'), null, { timeout:5000 }).catch(() => errs.push(`${w}: مسار المعاملة ليس بعد ملخص الطلب`));
-    ok(!await has(".rd5-e .flow") && await has('[data-rd5="log"] .jr2') && await has('[data-rd5="log"] .rd5-l li'), `${w}: السجل ناقص`); ok(!await has("[data-aitr]"), `${w}: زر الترجمة على طلب عربي`); await shot("new");
+    ok(!await has(".rd5-e .flow") && await has('[data-rd5="log"] .jr2') && await has('[data-rd5="log"] .rd5-l li'), `${w}: السجل ناقص`); await shot("new");
     /* 2) تجديد موافقة غير مسجلة: التنبيه ظاهر لا داخل قسم مطوي */
     await p.evaluate(() => reqForm("f2")); ok(/غير مسجلة في «الموافقات»/.test(await tx(".rd5-go")), `${w}: تنبيه الموافقة غير المسجلة مخفي`); await shot("renew");
     /* 3) إيقاف معتمد وتصريحه سارٍ: زر فتح التصريح موجود */
@@ -42,8 +42,8 @@ const setup = LAG => { S.me = S.me || { id:"u1", role:"admin", name:"موظف ا
     /* 4) غير المخوّل: القرار مقفل والسبب مكتوب، ولا يختار «معتمد» */
     await p.evaluate(() => { window.POL = { dept:"com_m", required:true, can_approve:false, decide:[] }; return reqForm("f4"); });
     ok(await p.evaluate(() => document.querySelector('[data-ae354="ok"]')?.disabled && !document.querySelector("[data-rqapprove]") && ![...document.querySelector("#rq-st").options].some(o => o.value === "معتمد")) && /الاعتماد الرسمي لرئيس القسم/.test(await tx(".drawer-f")), `${w}: قفل الاعتماد لغير المخوّل`);
-    /* 5) نص أجنبي: زر الترجمة يظهر */
-    await p.evaluate(() => reqForm("f5")); ok(await has("[data-aitr]"), `${w}: لا زر ترجمة لنص إنجليزي`);
+    /* 5) طلب بنص أجنبي يُعرض كما كُتب */
+    await p.evaluate(() => reqForm("f5")); ok(/[A-Za-z]{3}/.test(await tx(".rd5")), `${w}: نص الطلب الأجنبي غير معروض`);
     /* 6) رد متأخر لطلب سابق لا يكتب فوق ما فُتح بعده، ولا يعيد فتح نافذة أُغلقت */
     await p.evaluate(() => { const a = reqForm("f4"), b = reqForm("f6"); return Promise.all([a, b]); }); await p.waitForTimeout(LAG + 200); ok(/ط-906/.test(await tx(".drawer-h h3")) && !await has(".ae354") && await has("#rq-reply") && !await has("[data-rqsave]"), `${w}: طلب متأخر كتب فوق المفتوح`); await shot("inq");
     await p.evaluate(() => { const a = reqForm("f4"); closeDrawer(); return a; }); await p.waitForTimeout(200); ok(await p.evaluate(() => $("#drawer").hidden && !S.form), `${w}: طلب متأخر أعاد فتح النافذة`);
