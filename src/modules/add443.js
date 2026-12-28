@@ -28,8 +28,8 @@ function sent443Letter(key, r){ const out = w => w.dir === "out" && !wqParent(w)
   return S.wq.filter(w => out(w) && wqDate(w) >= since && (w.body || "").includes(nm) && (w.body || "").includes(mo)).sort((a, b) => wqDate(a).localeCompare(wqDate(b)))[0] || null; }
 /* خانة الكتاب وحالته، وزر التصريح مستقل ليجتمع مع أزرار الصف */
 function sent443Cell(key, r){ const w = sent443Letter(key, r); if (!w) return { cell:`<span class="s">لم يُربط بكتاب بعد</span>`, act:"" };
-  const k = ok443(w), acts = r?.data?.acts || [], no = wqAllCut(w) || !!acts.length && new Set((r.data.letters || []).flatMap(x => (x.cut || []).map(c => c.act))).size >= acts.length, done = S.permits.some(p => !p.revoked && p.data?.book?.no === w.no);
-  return { cell:`<div class="snt443"><span>كتابنا <bdi dir="ltr" class="num">${esc(w.no)}</bdi></span>${no ? `<span class="chip bad">استثنته الجهة</span>` : k ? `<span class="chip ok">وصلت الموافقة</span><span class="s">الرد <bdi dir="ltr">${esc(k.no)}</bdi></span>` : `<span class="chip warn">بانتظار الموافقة</span>`}</div>`,
+  const k = ok443(w), acts = r?.data?.acts || [], no = wqAllCut(w) || !!acts.length && new Set((r.data.letters || []).flatMap(x => (x.cut || []).map(c => c.act))).size >= acts.length, done = S.permits.filter(p => !p.revoked && p.data?.book?.no === w.no).length, all = acts.length || wtRead(w)?.rows.length || 1;
+  return { cell:`<div class="snt443"><span>كتابنا <bdi dir="ltr" class="num">${esc(w.no)}</bdi></span>${no ? `<span class="chip bad">استثنته الجهة</span>` : done ? `<span class="chip ok">${done < all ? `صدر ${done} من ${all}` : "تم إصدار التصريح"}</span>` : k ? `<span class="chip ok">وصلت الموافقة</span><span class="s">الرد <bdi dir="ltr">${esc(k.no)}</bdi></span>` : `<span class="chip warn">بانتظار الموافقة</span>`}</div>`,
     act:k && !no && canPermit() ? `<button type="button" class="btn ${done ? "" : "btn-primary"}" data-sent443="${esc(w.no)}">${done ? "تصريح آخر" : "إصدار التصريح"}</button>` : "" }; }
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-sent443]"); if (!b) return; ev.preventDefault();
   permitForm({}); const x = $("#p-act"); if (!x) return; x.value = b.dataset.sent443; pFind(x.value); });
@@ -53,7 +53,7 @@ const pauCutOf = (act, no) => act && no ? (PAU.L || []).find(x => x.act_id === a
 async function pauLoad(){ if (PAU.busy || PAU.off || Date.now() - PAU.at < 3e4) return; PAU.busy = true;
   try { /* ما ينتظر قرارًا يُقرأ كله مهما قدم، والصادر أحدثه */
     const [a, b] = await Promise.all([sb.from("permit_auto").select("*").order("id", { ascending:false }).limit(200), sbAll("permit_auto", { filter:q => q.in("state", PAU_LIVE) })]); if (a.error) { PAU.off = true; return; }
-    const seen = new Set((a.data || []).map(x => x.id)), was = JSON.stringify(PAU.L); PAU.L = [...(a.data || []), ...(b.data || []).filter(x => !seen.has(x.id))]; PAU.at = Date.now(); if (S.view === "permits" && $("#drawer").hidden && !PAU.sync && JSON.stringify(PAU.L) !== was) render(); } finally { PAU.busy = false; } }
+    const seen = new Set((a.data || []).map(x => x.id)), was = JSON.stringify(PAU.L); PAU.L = [...(a.data || []), ...(b.data || []).filter(x => !seen.has(x.id))]; PAU.at = Date.now(); if (["permits", "watheqa"].includes(S.view) && $("#drawer").hidden && !PAU.sync && JSON.stringify(PAU.L) !== was) render(); } finally { PAU.busy = false; } }
 /* المستثنى بطاقة مفهومة: من، وموعده، وسببه، والمطلوب. لا زر أحمر ولا نص متناقض (v667) */
 const pauExRow = x => `<div class="fx2-r pau-ex">` + ansCut(x) + `<div class="permit-list-actions"><button type="button" class="btn btn-ghost" data-pau="book" data-pauid="${esc(String(x.id))}">فتح الكتاب</button>${canPermit() ? `<button type="button" class="btn" data-pau="no" data-pauid="${esc(String(x.id))}">أبلغت المنسق</button>` : ""}</div></div>`;
 const pauRow = x => { const d = x.detail || {}, st = pauSt(x), live = PAU_LIVE.includes(x.state); if (x.state === "excluded") return pauExRow(x);
