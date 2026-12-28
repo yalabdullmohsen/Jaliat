@@ -1,5 +1,5 @@
-const C='jaliyat-v814';
-const APP='51cc1a90d5.6984cd91a5';   /* بصمتا app.js وapp-more.js لهذه النسخة، يكتبها tools/app_parts.js */
+const C='jaliyat-v815';
+const APP='f6369e73e0.ace419dc9b';   /* بصمتا app.js وapp-more.js لهذه النسخة، يكتبها tools/app_parts.js */
 const ROOT=new URL('./',self.registration.scope);
 const CORE_SDK=new URL('vendor/supabase-js@2.45.4/supabase.js',ROOT).href;
 const NOCACHE=/\/(rest|auth|storage|functions|realtime|graphql)\/v1\/|\/api\/|\.gz$|\/sw\.js$/;
