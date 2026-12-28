@@ -44,7 +44,6 @@
 "PBaNm7E":t=>{t.target.closest("[data-hlqnew]")&&actForm(void 0,{type:"درس ديني",title:"حلقة تحفيظ القرآن الكريم",status:"مجدول"})},
 "eIwNlDv":t=>(t.unshift({g:"إجراءات",t:"حلقات التحفيظ",s:"",ic:"i-book",run:()=>go("halaqat"),txt:"حلقات تحفيظ القرآن حلقة"}),t),
 "fMbHsjo":function(t,e){let n=0;for(let s=Date.parse(t+"T00:00:00Z")+864e5,a=Date.parse(e+"T00:00:00Z");s<=a;s+=864e5)[5,6].includes(new Date(s).getUTCDay())||n++;return n},
-"LD34mai":t=>(S.wq||[]).filter(e=>e.dir==="out"&&e.kind==="طلب"&&wqIsJal(e)&&wqDate(e)>=addDays(TODAY,-60)&&!t.has(e.id)),
 "9XUTS1q":async function(t){const e=t.filter(a=>a.actions===void 0&&!WPL.asked.has(a.id));if(WPL.busy||!e.length)return;WPL.busy=!0,e.forEach(a=>WPL.asked.add(a.id));const{data:n,error:s}=await sb.from("watheqa_docs").select("id,actions").in("id",e.map(a=>a.id));if(WPL.busy=!1,s)return logErr("wpLoad",s);for(const a of n||[]){const o=wqById(a.id);o&&(o.actions=a.actions??null)}S.view==="watheqa"&&$("#drawer").hidden&&render()},
 "g65DwN8":function(t,e){const n=wqDate(t),s=wtRead(t)?.rows||[],a=o=>norm(o.lect+"|"+o.mosque);return e.find(o=>o!==t&&wqDate(o)>n&&(`${o.subj} ${o.body}`.includes(t.no)||s.length>0&&(i=>i.length>0&&s.every(r=>i.includes(a(r))))((wtRead(o)?.rows||[]).map(a))))},
 "LnZVdCk":()=>{const t=new Set(S.wq.map(e=>String(e.id)));return S.wq.filter(e=>e.dir==="out"&&wqIsJal(e)&&wqDate(e)>=addDays(TODAY,-60)&&(e.links||[]).some(n=>!t.has(String(n))))},

@@ -16,12 +16,15 @@ function wqPlace(w, o){ const R = o.rows, N = o.norm; if (!R.length) return null
   const dec = notes.some(x => WP_YES.test(x.n) || WP_DEC.test(x.n) && !WP_ASK.test(x.n)), ask = notes.findLast(x => WP_ASK.test(x.n) && !WP_YES.test(x.n));
   if (i < 0) return { k:o.reply || dec ? "written" : ask ? "ask" : days > 3 ? "late" : "wait", at:last, days, note:dec ? "" : ask?.t || "" };
   if (o.reply || dec) return null; return { k:ask ? "ask" : "back", at:wpDay(R[i]), days:wpWork(wpDay(R[i]), o.today), note:ask?.t || "" }; }
+/* مواعيده كلها مضت (محاضرة أو حجز بتاريخ، بلا مدة ممتدة): المتابعة لا تفيد. تواريخ الكتب السابقة المشار إليها لا تُحسب مواعيد */
+function wpPast(body, from, today){ if (/لمدة|[أا]شهر|[أا]سبوعي|تجديد|اعتبار|ابتداء/.test(body || "")) return false;
+  const D = [...String(body || "").matchAll(/(\d{1,2})\/(\d{1,2})\/(20\d\d)/g)].map(m => `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`).filter(d => d > from); return D.length > 0 && D.every(d => d < today); }
 /* WQPLACE-PURE-END */
-if (typeof module !== "undefined") module.exports = { wqPlace, wpWork, WP };
+if (typeof module !== "undefined") module.exports = { wqPlace, wpWork, wpPast, WP };
 
 /* الحركات لا تُحمَّل مع القائمة: تُجلب دفعة واحدة لما ينتظر وحده */
 const WPL = { asked:new Set(), busy:false };
-const wpOpen = rep => (S.wq || []).filter(w => w.dir === "out" && w.kind === "طلب" && wqIsJal(w) && wqDate(w) >= addDays(TODAY, -60) && !rep.has(w.id));
+const wpOpen = rep => (S.wq || []).filter(w => !wpPast(w.body0 ?? w.body, wqDate(w), TODAY) && w.dir === "out" && w.kind === "طلب" && wqIsJal(w) && wqDate(w) >= addDays(TODAY, -60) && !rep.has(w.id));
 async function wpLoad(L){ const N = L.filter(w => w.actions === undefined && !WPL.asked.has(w.id)); if (WPL.busy || !N.length) return; WPL.busy = true; N.forEach(w => WPL.asked.add(w.id));
   const { data, error } = await sb.from("watheqa_docs").select("id,actions").in("id", N.map(w => w.id)); WPL.busy = false; if (error) return logErr("wpLoad", error);
   for (const r of data || []) { const w = wqById(r.id); if (w) w.actions = r.actions ?? null; } if (S.view === "watheqa" && $("#drawer").hidden) render(); }

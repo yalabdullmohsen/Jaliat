@@ -1,6 +1,6 @@
 // v790: حالة الكتاب المرسل من حركاته. الأسماء وهمية، والصيغ كما وردت من وثيقة (28/12/2026)
 const { test } = require("node:test"), assert = require("node:assert/strict");
-const { wqPlace, wpWork } = require("../../src/modules/add465.js"), { rxRows, rxNorm } = require("../../src/modules/add316.js");
+const { wqPlace, wpWork, wpPast } = require("../../src/modules/add465.js"), { rxRows, rxNorm } = require("../../src/modules/add316.js");
 const M = "مدير تجريبي أول الاسم", A = "موظف جهة ثاني الاسم", B = "رئيس قسم ثالث الاسم", at = (d, h = "09:00") => `2026/12/${d} ${h}`, go = (acts, x = {}) => wqPlace({}, { rows:rxRows(acts), norm:rxNorm, today:"2026-12-28", ...x });
 const S = `جديد ${M} ${A} لعمل اللازم ${at(17)} المنسق: اسم تجريبي`;
 test("أيام العمل: الجمعة والسبت لا تُحسب", () => { assert.equal(wpWork("2026-12-24", "2026-12-27"), 1); assert.equal(wpWork("2026-12-27", "2026-12-28"), 1); });
@@ -19,3 +19,6 @@ test("حالات المراجعة: قرار قبل الرجوع، وطلب قب�
   assert.equal(go(`${S} | قيد المعالجة ${A} ${B} ${at(18)} لا مانع من إقامة النشاط`).k, "written"); assert.equal(go(`${S} | قيد المعالجة ${A} ${B} ${at(18)} يرجى إرفاق الكشف`).k, "ask");
   for (const n of ["يوجد تعارض مع درس آخر", "لا مانع ونرجو الالتزام بالوقت"]) assert.equal(go(`${S} | قيد المعالجة ${A} ${M} ${at(21)} ${n}`), null, n);
   assert.equal(go(`${S} | قيد المعالجة ${A} ${M} ${at(21)} | قيد المعالجة ${M} ${A} ${at(27)}`).k, "wait"); assert.equal(go(`${S} | قيد المعالجة ${A} ${M} ${at(21)} | قيد المعالجة ${M} زميل داخلي رابع الاسم ${at(27)} | قيد المعالجة زميل داخلي رابع الاسم موظف داخلي خامس الاسم ${at(27, "10:00")}`).k, "back"); });
+test("ما فات موعده لا يُتابع، والمدة الممتدة وتاريخ كتاب سابق ليسا موعدًا فائتًا", () => { const p = b => wpPast(b, "2026-12-01", "2026-12-28");
+  assert.equal(p("محاضرة الخميس 10/12/2026 بعد صلاة المغرب"), true); assert.equal(p("حجز 4/12/2026 و19/1/2027"), false); assert.equal(p("حجز 28/12/2026"), false, "اليوم لم يفت");
+  assert.equal(p("كتابنا بتاريخ 30/10/2026"), false); assert.equal(p("درس لمدة 6 أشهر من 06/12/2026"), false); assert.equal(p("درس اعتبارًا من 06/12/2026"), false); assert.equal(p(""), false); assert.equal(p(undefined), false); });
