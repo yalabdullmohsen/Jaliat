@@ -183,3 +183,42 @@ body.print-any:has(> #permit-print.on)>:not(#permit-print){display:none!importan
   .kt.kh-t tbody td,.kh-miss,.kh-p .kt-title{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .kh-s i{display:none}.kh-hl{background:none}.kt.kh-t{font-size:var(--fs-2xs)}.kt.kh-t tbody td{padding:4px 6px;font-size:var(--fs-2xs)}
 }
+
+/* عرض جدول الخطباء المختصر: المسجد أولاً، وخانتان واضحتان للخطيبين؛ النسخة المفصلة تبقى متاحة. */
+:root .kt.kh-compact{table-layout:fixed;min-width:850px}
+:root .kt.kh-compact thead th{height:44px}
+:root .kt.kh-compact thead th.kh-i{width:36px}
+:root .kt.kh-compact thead th:nth-child(2){width:20%}
+:root .kt.kh-compact thead th:nth-child(3){width:13%}
+:root .kt.kh-compact thead th:nth-child(4),:root .kt.kh-compact thead th:nth-child(5){width:20%}
+:root .kt.kh-compact thead th.kh-bh{width:132px}
+:root .kt.kh-compact:not(.tx-cards) tbody td{padding:11px 10px;font-size:var(--fs-md);vertical-align:top;overflow-wrap:anywhere;line-height:1.5}
+:root .kt.kh-compact tbody td.kh-i,:root .kt.kh-compact tbody td.kh-bc{vertical-align:middle}
+:root .kt.kh-compact tbody td.kh-note{font-size:var(--fs-sm);min-width:0}
+:root .kt.kh-compact tbody td.kh-x{min-width:0}
+.kh-compact .kh-place-name,.kh-compact .kh-person-name{font-weight:700;color:var(--color-text);display:block;line-height:1.55}
+.kh-compact .kh-place-meta{display:flex;gap:4px 8px;flex-wrap:wrap;margin-block-start:4px;color:var(--color-text-muted);font-size:var(--fs-sm)}
+.kh-compact .kh-place-meta>span:first-child:not(:empty){color:var(--color-primary);background:var(--color-primary-soft);padding:1px 6px;border-radius:var(--radius-xs);font-weight:600}
+.kh-compact .kh-person-meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 7px;align-items:baseline;margin-block-start:5px;font-size:var(--fs-xs);color:var(--color-text-muted);line-height:1.45}
+.kh-compact .kh-person-meta bdi{font-variant-numeric:tabular-nums;color:var(--color-text);overflow-wrap:anywhere}
+.kh-compact .kh-primary .kh-person{border-inline-start:2px solid var(--color-primary);padding-inline-start:8px}
+.kh-compact .kh-backup .kh-person{border-inline-start:2px solid var(--color-accent);padding-inline-start:8px}
+.kh-compact .kh-gov-start{--kh-ln:var(--color-border)}
+:root .kt.kh-compact:not(.tx-cards) tbody tr.kh-gov-start td{border-block-start:2px solid var(--color-border)}
+.kh-compact td.kh-bc .kh-ben{margin-inline:2px}
+@media screen and (max-width:1100px){
+  :root .kt.kh-compact.tx-cards{table-layout:auto;min-width:0}
+  :root table.tx-cards.kh-compact tbody{grid-template-columns:minmax(0,1fr)}
+  :root table.tx-cards.kh-compact td.kh-place{display:block}
+  :root table.tx-cards.kh-compact td.kh-place::before{display:none}
+  :root table.tx-cards.kh-compact td.kh-primary,:root table.tx-cards.kh-compact td.kh-backup{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+  :root table.tx-cards.kh-compact td.kh-primary::before,:root table.tx-cards.kh-compact td.kh-backup::before{max-width:none;flex:none;font-weight:700}
+  :root table.tx-cards.kh-compact .kh-person{width:100%}
+  :root table.tx-cards.kh-compact .kh-person-meta{grid-template-columns:46px minmax(0,1fr)}
+  :root table.tx-cards.kh-compact td.kh-bc{display:flex;flex-wrap:wrap}
+}
+
+@media screen and (min-width:701px) and (max-width:1100px){
+  :root table.tx-cards.kh-compact tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
+  :root table.tx-cards.kh-compact tbody td:not(.kh-primary,.kh-backup){grid-column:1/-1}
+}

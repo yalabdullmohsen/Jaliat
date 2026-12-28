@@ -41,6 +41,8 @@ function khPdfTable(){
  const src=$("#kh-sheet");
  if(!src)return null;
  const all=[...src.querySelectorAll(".kh-t tbody > tr")].map(row=>{
+   const compact=[...row.querySelectorAll("[data-kh-pdf]")];
+   if(compact.length===12)return compact.sort((a,b)=>Number(a.dataset.khPdf)-Number(b.dataset.khPdf)).map(c=>c.textContent.trim());
    return [...row.cells].filter(c=>!c.classList.contains("kh-bc")).slice(0,12).map(c=>c.textContent.trim());
  }).filter(r=>r.length===12);
  return {rows:all,title:src.querySelector(".kt-title")?.textContent.trim()||"جدول خطباء الجاليات",sub:src.querySelector(".kt-sub")?.textContent.trim()||""};
