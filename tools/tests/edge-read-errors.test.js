@@ -42,3 +42,11 @@ test("ipc-forward: لا يُعاد طلب سُلّم، ولا يُرسل شيء 
   const f = await run({ fail:"ipc_deliveries" }); assert.equal(f.r.status, 500); assert.deepEqual(f.sent, []);
   const w = await run({ noWrite:"ipc_deliveries" }); assert.deepEqual(w.sent, ["2"], "تسليم لم يُسجَّل يوقف ما بعده"); assert.equal((await w.r.json()).results.find(x => x.id === 2).error, "log");
 });
+test("سكربت سهل: تعثّر القاعدة 503 بعد إعادة المحاولة، و401 للمفتاح غير المعتمد وحده (واقعة 28/12)", async () => {
+  for (const fn of ["ipc-forward", "counter-ingest"]) { let n = 0; const run = (seq, H = { "x-token":"t" }) => { n = 0; const D = db({ log:[], rows:{ ipc_deliveries:[] }, rpc:{ ipc_conf:{ slug:"s", secret:"x", from_id:0 } } }), rpc0 = D.rpc;
+      D.rpc = async (k, p) => k === "edge_token_check" ? seq[Math.min(n++, seq.length - 1)] : rpc0(k, p);
+      return post(load(fn, { createClient:() => D }, { setTimeout:f => f(), fetch:async () => new Response("{}") }), H, {}); };
+    const bad = { data:null, error:{ code:"57014" } };
+    assert.equal((await run([bad])).status, 503, fn); assert.equal(n, 3); assert.equal((await run([bad, { data:true, error:null }])).status, 200, fn);
+    assert.equal((await run([{ data:false, error:null }])).status, 401, fn); assert.equal((await run([bad], {})).status, 401, fn); }
+});

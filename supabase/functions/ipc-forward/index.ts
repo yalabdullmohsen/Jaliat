@@ -9,10 +9,12 @@ const j=(o:any,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{...cors
 async function hmac(secret:string,msg:string){const k=await crypto.subtle.importKey('raw',enc.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);return [...new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(msg)))].map(b=>b.toString(16).padStart(2,'0')).join('')}
 const str=(v:any,n=255)=>typeof v==='string'&&v.trim()?v.trim().slice(0,n):undefined;
 const sb=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false}});
-async function authed(req:Request){const t=req.headers.get('x-token');if(!t)return false;const {data}=await sb.rpc('edge_token_check',{p_token:t,p_fn:'ipc-forward'});return data===true;}
+// تعثّر القاعدة ليس رفضًا للمفتاح: يُعاد مرتين ثم 503، و401 للمفتاح غير المعتمد وحده (واقعة 28/12/2026)
+async function tokenOk(t:string,fn:string){for(let i=0;;i++){const {data,error}=await sb.rpc('edge_token_check',{p_token:t,p_fn:fn});if(!error)return data===true;if(i===2)throw new Error('busy');await new Promise(r=>setTimeout(r,1500*(i+1)));}}
 Deno.serve(async(req)=>{
   if(req.method==='OPTIONS')return new Response('ok',{headers:cors});
-  if(!(await authed(req)))return j({error:'no'},401);
+  const tok=req.headers.get('x-token');
+  try{if(!tok||!(await tokenOk(tok,'ipc-forward')))return j({error:'no'},401)}catch(_){return j({error:'busy'},503)}
   const o=req.headers.get('origin');if(o&&o!==ORIGIN)return j({error:'origin'},403);
   const {data:conf,error:ce}=await sb.rpc('ipc_conf');if(ce||!conf)return j({error:'conf'},500);
   const slug=conf.slug,secret=conf.secret,from=Number(conf.from_id||0);
