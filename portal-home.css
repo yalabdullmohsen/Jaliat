@@ -33,7 +33,7 @@
 .ph-draft .tx{flex:1;display:grid;gap:2px;min-width:0}.ph-draft .sub{font-size:var(--fs-xs);color:var(--mu)}
 .ph-draft .btn{width:auto;flex:none}
 .ph-auto{margin:0 4px;font-size:var(--fs-xs)}
-.ph-copy summary{cursor:pointer;font-weight:700;min-height:28px;display:flex;align-items:center;gap:8px;list-style:none}
+.ph-copy summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
 .ph-copy summary::-webkit-details-marker{display:none}
 .ph-copy summary::before{content:"";width:8px;height:8px;border-inline-end:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(45deg);transition:transform var(--t-base);margin-inline-end:4px}
 .ph-copy[open] summary::before{transform:rotate(225deg)}
@@ -82,7 +82,7 @@ form .seg:has(> [data-kind]){display:grid;grid-template-columns:repeat(3,1fr);ga
 .ph-svc-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 .ph-svc-b{min-height:48px;min-width:0;overflow-wrap:anywhere;padding:10px 8px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--card);color:var(--ink);font:inherit;font-weight:600;text-align:center;cursor:pointer}
 .ph-svc-b:hover{border-color:var(--g);background:var(--gs)}
-.ph-det{display:block;margin-top:4px;padding:2px 0;border:0;background:none;color:var(--g);font:inherit;font-weight:700;font-size:var(--fs-sm);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.ph-det{display:block;min-height:40px;padding:2px 0;border:0;background:none;color:var(--g);font:inherit;font-weight:700;font-size:var(--fs-sm);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 /* طلب معتمد: التصريح تحته مباشرة */
 .rq-pm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 14px 12px;font-size:var(--fs-sm)}
 .ph-unreg{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px;border:1px dashed var(--g)}

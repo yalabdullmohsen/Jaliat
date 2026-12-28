@@ -1,0 +1,10 @@
+// v770: المتأخر المعروض متأخر فعلًا. الرد على كتاب مسجل لا يُطلب تسجيله، وطلب لا يحتاج موافقة لا يُطلب ربطه برقمها، وما عند الجهة ليس بلا رد منا
+const { test } = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
+const D = path.join(__dirname, "../../docs/migrations"), L = fs.readdirSync(D).filter(f => /^\d{4}.*\.sql$/.test(f) && !/_down\.sql$/.test(f)).sort();
+/* آخر ترحيل يعيد كتابة النص نفسه يجب أن يُبقي الشرط */
+const last = re => L.map(f => fs.readFileSync(path.join(D, f), "utf8")).filter(s => re.test(s)).pop();
+test("«ربط رقم الموافقة» لما يحتاج موافقة فقط", () => assert.match(last(/then 'ربط رقم الموافقة'/), /in \('جديد', 'تجديد', 'نشاط غير مسجل'\) then 'ربط رقم الموافقة'/));
+test("رد بالموافقة على كتاب مسجل: لا إجراء", () => assert.match(last(/then 'تسجيل الموافقة'/), /pa\.no is not null then NONE when w\.kind = 'موافقة' then 'تسجيل الموافقة'/));
+test("طلب كتابه عند الجهة ليس التزامًا ولا تنبيه رادار، والمستثنى وما وصل رده وما بقي له درس بلا كتاب يبقى", () => { const s = last(/function public\.req_at_agency/);
+  assert.match(s, /count\(distinct i\.v\)[\s\S]*>= jsonb_array_length\(p->'acts'\)/); assert.match(s, /l\.j->'cut' is not null or exists/);
+  assert.equal((last(/obligations_list\(\)/).match(/not req_at_agency\(q\.status, q\.data\)/g) || []).length, 2, "الالتزامات والرادار من المصدر نفسه"); });
