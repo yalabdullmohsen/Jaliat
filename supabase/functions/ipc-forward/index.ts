@@ -45,8 +45,9 @@ Deno.serve(async(req)=>{
     if(http===429||le)break; // تسليم لم يُسجَّل: لا يُرسل ما بعده
   }
   // سحب الحالات دفعة واحدة (حد الشريك 50). تُطلب بـ external_id (الرقم وحده): نقطة الدفعة لا تعرف sahl-<رقم> خلاف نقطة الطلب الواحد
+  // بطلب الموظف وحده، بزر «تحديث الآن» (أمر يوسف 28/12/2026). غيره يُعاد له المحفوظ بلا اتصال بالشريك ولا كتابة
   let synced=0,sync='ok';
-  const {data:pend,error:pe}=await sb.from('ipc_deliveries').select('id').eq('slug',slug).in('http',[202,409]).order('checked_at',{ascending:true,nullsFirst:true}).limit(100);
+  const {data:pend,error:pe}=b.refresh!==true?{data:[],error:null}:await sb.from('ipc_deliveries').select('id').eq('slug',slug).in('http',[202,409]).order('checked_at',{ascending:true,nullsFirst:true}).limit(100);
   if(pe)sync='log';
   const path=`/api/webhooks/seekers/${slug}/status`,ids=(pend||[]).map((p:any)=>p.id);
   for(let i=0;i<ids.length;i+=50){
@@ -54,8 +55,10 @@ Deno.serve(async(req)=>{
     try{const r=await fetch(`${BASE}${path}?event_ids=${ids.slice(i,i+50).join(',')}`,{headers:{'X-NSM-Signature':`t=${t},v1=${await hmac(secret,`${t}.GET.${path}`)}`}});
       if(!r.ok){sync=String(r.status);break}
       const now=new Date().toISOString(),x=await r.json();
-      const up=await Promise.all((x.results||[]).filter((v:any)=>/^\d+$/.test(String(v.event_id))).map((v:any)=>sb.from('ipc_deliveries').update({ipc_status:v.status,assigned:!!v.assigned,checked_at:now}).eq('slug',slug).eq('id',Number(v.event_id))));
-      synced+=up.filter((u:any)=>!u.error).length;
+      // كتابة واحدة لكل حالة لا لكل طلب: كانت 41 كتابة متزامنة كل نصف ساعة، بثانية لكل منها (28/12/2026)
+      const by=new Map<string,{set:any,ids:number[]}>();
+      for(const v of x.results||[]){if(!/^\d+$/.test(String(v.event_id)))continue;const k=`${v.status}|${!!v.assigned}`,g=by.get(k)||{set:{ipc_status:v.status,assigned:!!v.assigned,checked_at:now},ids:[]};g.ids.push(Number(v.event_id));by.set(k,g)}
+      for(const g of by.values()){const {error}=await sb.from('ipc_deliveries').update(g.set).eq('slug',slug).in('id',g.ids);if(error)sync='log';else synced+=g.ids.length}
     }catch(_){sync='network';break}
   }
   const {data:rows,error:re}=await sb.from('ipc_deliveries').select('id,http,ipc_status,sent_at').eq('slug',slug).order('id',{ascending:false}).limit(1000);

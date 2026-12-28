@@ -44,8 +44,9 @@ test("حالة التكاملات والنسخ الاحتياطي", () => {
   assert.equal(g.crIntegState({ key:"ipc-forward", last:h(2), fail_7d:0 }, now).s, "ok");
   assert.equal(g.crIntegState({ key:"ipc-forward", last:h(2), fail_7d:3 }, now).s, "warn");
   assert.equal(g.crIntegState({ key:"watheqa-sync", last:h(60) }, now).s, "warn");
+  for (const key of ["ipc-forward", "counter-ingest"]) assert.equal(g.crIntegState({ key, last:h(24 * 30) }, now).s, "ok", "يُحدَّث يدويًا: طول المدة ليس عطلًا");
   assert.equal(g.crIntegState({ key:"watheqa-sync", last:h(1), stale:1 }, now).s, "bad");
-  assert.equal(g.crIntegState({ key:"counter-ingest", last:h(24 * 9) }, now).s, "bad");
+  assert.equal(g.crIntegState({ key:"watheqa-sync", last:h(24 * 9) }, now).s, "bad");
   assert.equal(g.crIntegState({ key:"counter-ingest", last:null }, now).s, "idle");
   assert.equal(g.crBackupState({ last_ok:h(10) }, now), "ok");
   assert.equal(g.crBackupState({ last_ok:h(30) }, now), "warn");

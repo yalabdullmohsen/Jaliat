@@ -8,7 +8,7 @@ const CR_JOBS = { "jaliyat-daily-backup":"النسخة الاحتياطية ال
   "jaliyat-ai-retention":"تنظيف ذاكرة المساعد", "jaliyat-client-errors-retention":"تنظيف أخطاء المتصفح", "monthly-report":"التقرير الشهري",
   "portal-expiry-push":"تنبيه انتهاء التصاريح", "portal-sermon-window-push":"نافذة رفع الخطب",
   "portal-topic-push":"موضوع الخطبة الأسبوعي", "sermon-watch":"مراقبة الخطب" };
-const CR_INTEG = { "counter-ingest":{ t:"استقبال الكاونتر", h:72 }, "ipc-forward":{ t:"التحويل للجنة التعريف (IPC)", h:72 }, "watheqa-sync":{ t:"مزامنة وثيقة", h:48 } };
+const CR_INTEG = { "counter-ingest":{ t:"استقبال الكاونتر", man:1 }, "ipc-forward":{ t:"التحويل للجنة التعريف (IPC)", man:1 }, "watheqa-sync":{ t:"مزامنة وثيقة", h:48 } };
 const crJob = n => CR_JOBS[n] || n || "—";
 const crNum = n => n == null ? "—" : Number(n).toLocaleString("en-US");
 const crBytes = b => { b = Number(b) || 0; const u = ["ب","ك.ب","م.ب","ج.ب"]; let i = 0; while (b >= 1024 && i < 3) { b /= 1024; i++; } return `${b < 10 && i ? b.toFixed(1) : Math.round(b)} ${u[i]}`; };
@@ -36,8 +36,9 @@ function crIncidents(inc){ const L = [];
 function crIntegState(i, now){ const c = CR_INTEG[i.key] || { h:72 }, h = crAgeH(i.last, now);
   if (!isFinite(h)) return { s:"idle", why:"لا نشاط مسجّل" };
   if ((i.stale || 0) > 0) return { s:"bad", why:`${arCount(i.stale, "طلب", { adj:"عالق" })} أكثر من 15 دقيقة` };
-  if (h > 7 * 24) return { s:"bad", why:"لا نشاط منذ أكثر من أسبوع" };
+  if (h > 7 * 24 && !c.man) return { s:"bad", why:"لا نشاط منذ أكثر من أسبوع" };
   if ((i.fail_7d || 0) > 0) return { s:"warn", why:`فشل ${arCount(i.fail_7d, "مرة", { acc:1 })} في 7 أيام${i.cause ? ` · ${i.cause}` : ""}` };
+  if (c.man) return { s:"ok", why:"يُحدَّث بطلبك" };   /* أمر يوسف 28/12/2026: لا تحديث تلقائي، فطول المدة ليس عطلًا */
   if (h > c.h) return { s:"warn", why:`لا نشاط منذ ${arCount(Math.round(h), "ساعة", { acc:1 })}` };
   return { s:"ok", why:"يعمل" }; }
 function crBackupState(b, now){ const h = crAgeH(b?.last_ok, now);
