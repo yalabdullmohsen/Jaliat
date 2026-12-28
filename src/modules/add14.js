@@ -258,7 +258,7 @@ function cfBulk(){
   const people = tkPeople();
   openDrawer(`إسناد مهام حل التعارضات (${P.length})`, `
     <div class="g2">${fld("cf-who", "إسناد إلى", `<select class="f" id="cf-who">${people.map(p => `<option value="${p.id}">${esc(p.name || p.username)}</option>`).join("")}</select>`)}${fld("cf-due", "الموعد", `<input class="f" type="date" id="cf-due" value="${addDays(TODAY, 3)}">`)}</div>
-    <div class="list ocr-list">${P.map((x, i) => { const done = cfTasked(x.key); return `<label class="li"><input type="checkbox" data-cfi="${i}"${done ? "" : " checked"}><span><b>#${x.a.n} ↔ #${x.b.n}</b>، ${x.k === "lect" ? "نفس المحاضر" : cfMos(x.a, x.b)}<br><span class="s">${esc([x.a.mosName, daysText(x.a), x.a.time].join(" · "))} / ${esc([x.b.mosName, daysText(x.b), x.b.time].join(" · "))}</span></span>${done ? `<span class="chip ok">عليه مهمة</span>` : ""}</label>`; }).join("") || `<div class="empty">لا توجد تعارضات جارية ✓</div>`}</div>`,
+    <div class="list ocr-list">${P.map((x, i) => { const done = cfTasked(x.key); return `<label class="li"><input type="checkbox" data-cfi="${i}"${done ? "" : " checked"}><span><b>#${x.a.n} ↔ #${x.b.n}</b>، ${x.k === "lect" ? "نفس المحاضر" : cfMos(x.a, x.b)}<br><span class="s">${esc([x.a.mosName, daysText(x.a), x.a.time].join(" · "))} / ${esc([x.b.mosName, daysText(x.b), x.b.time].join(" · "))}</span></span>${done ? `<span class="chip ok">عليه مهمة</span>` : ""}` + (S.canWrite && x.k !== "lect" ? cfOkBtn(x.a, x.b, x.a.mosque === x.b.mosque ? "المسجد يتسع للنشاطين" : "لا تعارض") : "") + `</label>`; }).join("") || `<div class="empty">لا توجد تعارضات جارية ✓</div>`}</div>`,
     `<button class="btn btn-primary" data-cfgo>إسناد المحدد</button><button class="btn btn-ghost" data-close>إلغاء</button>`);
   S.cfP = P;
 }

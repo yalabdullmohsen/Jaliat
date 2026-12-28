@@ -72,3 +72,5 @@
 | v780h_unread_replies | ملف: 2026-12-28_v780h_down.sql |
 | v781a_counter_auto | ملف: 2026-12-28_v781a_down.sql |
 | v785a_staff_pw_forgot | ملف: 2026-12-28_v785a_down.sql |
+| v786a_reply_refs_batch | ملف: 2026-12-28_v786a_down.sql |
+| v786b_reply_refs_once | ملف: 2026-12-28_v786b_down.sql |

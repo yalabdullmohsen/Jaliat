@@ -1,0 +1,2 @@
+/* حلقات التحفيظ: النص يملأ الصف والحالة في طرفه */
+.hlq .li{display:flex;align-items:center;gap:12px;width:100%}.hlq .li-m{flex:1;min-width:0}.hlq .hlq-s{display:block;margin-top:2px}.hlq .li .chip{flex:none}

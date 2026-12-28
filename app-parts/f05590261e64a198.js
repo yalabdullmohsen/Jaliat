@@ -15,7 +15,6 @@
 "ts6BDhB":n=>`<span class="ou" title="${esc(whoTitle(n)||"")}"><i></i>${esc(String(whoName(n)||"").split(/\s+/).slice(0,2).join(" "))}</span>`,
 "af73whC":(t,e)=>!!(t&&e&&t.id!==e.id&&t.mosque&&t.mosque===e.mosque&&(t.doc&&t.doc===e.doc||t.comm&&t.comm===e.comm)),
 "8qAUaZt":(t,e)=>!(t.start&&e.end&&t.start>e.end)&&!(e.start&&t.end&&e.start>t.end)&&(t.daily||e.daily||(t.days||[]).some(n=>(e.days||[]).includes(n)))&&(!t.sl||!e.sl||t.sl[0]<e.sl[1]&&e.sl[0]<t.sl[1]),
-"yZdpMOc":function(t,e){return!t||!e||!mosKin(t.mosque,e.mosque)||crsOverlap(t,e)&&(crsSame(t,e)||t.mosque!==e.mosque&&(t.comm&&t.comm===e.comm||t.doc&&t.doc===e.doc))?null:clashBase(t,e)},
 "9JmcGa2":function(t){return t?.mosque?[t,...S.E.filter(e=>crsLive(e)&&crsSame(t,e)&&crsOverlap(t,e))].sort((e,n)=>(+e.n||0)-(+n.n||0)):t?[t]:[]},
 "hOlkIXy":t=>[...new Set(t.flatMap(e=>String(e.lect||"").split(/\s*\/\s*|\s+و\s+(?=\S)/).map(n=>n.trim()).filter(Boolean)))],
 "8SQ3OXK":function(){if(CRSP?.L===S.permits&&CRSP.E===S.byId&&CRSP.n===S.permits.length&&CRSP.d===TODAY)return CRSP.m;const t=new Map;for(const e of S.permits){if(e.revoked||e.until&&e.until<TODAY||!e.act_id)continue;const n=S.byId?.get?.(e.act_id)?.mosque;n&&(t.has(n)?t.get(n).push(e):t.set(n,[e]))}return CRSP={L:S.permits,E:S.byId,n:S.permits.length,d:TODAY,m:t},t},

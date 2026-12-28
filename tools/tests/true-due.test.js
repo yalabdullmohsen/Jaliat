@@ -22,6 +22,8 @@ test("تصريح يخالف نشاطه أو بلا وقت يظهر في التع
 test("«بعد التراويح» في التصريح ليس تصريحًا بلا وقت", () => { assert.match(last(/v780d: /), /\[0-9\]\|بعد\|قبل\|بين/); });
 test("مرشّحات وثيقة الثقيلة تُحسب بعد الفحوص الرخيصة", () => { const s = last(/v780e: /); assert.match(s, /wq_is_jaliyat\(text, text\) cost 5000/); assert.match(s, /wq_note_reply\(public\.watheqa_docs\) cost 20000/); });
 test("رد الجهة على كتاب من كتبنا لا يُسقطه مرشّح الصلة، وما لم يدخل يظهر في التعارضات", () => {
-  const g = last(/v780g: /); assert.match(g, /ref := private\.wq_reply_ref\(/); assert.match(g, /coalesce\(m ->> .body., old\.body\)/); assert.match(g, /كتابنا رقم/); assert.match(g, /w\.dir = 'out'/);
+  const g = last(/v780g: /); assert.match(g, /coalesce\(m ->> .body., old\.body\)/); assert.match(g, /كتابنا رقم/); assert.match(g, /w\.dir = 'out'/);
   assert.match(last(/v780h: /), /'wq_unread'/); });
 test("نسيت كلمة المرور: لا تُطبق إلا بموافقة المالك، ولا تبقى بصمة بعد القرار", () => { const s = last(/function public\.staff_pw_decide/); assert.match(s, /if not is_owner\(\) then raise/); assert.match(s, /for update;/); assert.match(s, /pass_hash = null, decided_by = auth\.uid\(\)/); assert.match(s, /pid = private\.owner_id\(\) then return/); });
+test("ردود كتبنا تُعرف للدفعة مرة واحدة، وفي مساري الحفظ معًا (واقعة 28/12: مهلة الحفظ أسقطت رد حلقة الشباب)", () => { const s = last(/v786a: /);
+  for (const f of ["wqx_ingest_raw", "wq_docs_merge"]) assert.match(s, new RegExp("public\\." + f + "\\(")); assert.match(s, /refs := private\.wq_reply_refs\(p_docs\)/); assert.match(s, /refs := private\.wq_reply_refs\(p_rows\)/); assert.match(s, /ref := refs ->> \(d ->> 'id'\)/); });
