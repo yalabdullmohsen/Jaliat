@@ -48,3 +48,10 @@
 | v770a_true_due | ملف: 2026-12-28_v770a_down.sql |
 | v771a_appr_acts | ملف: 2026-12-28_v771a_down.sql |
 | v774a_hall_busy | ملف: 2026-12-28_v774a_down.sql |
+| v776a_bank_other | ملف: 2026-12-28_v776a_down.sql |
+| v776b_false_reject | ملف: 2026-12-28_v776b_down.sql |
+| v776c_keep_conditional | ملف: 2026-12-28_v776c_down.sql |
+| v776d_duty_alerts | ملف: 2026-12-28_v776d_down.sql |
+| v776e_one_waiting | ملف: 2026-12-28_v776e_down.sql |
+| v776f_sent_not_replied | ملف: 2026-12-28_v776f_down.sql |
+| v776g_no_reply_logged | ملف: 2026-12-28_v776g_down.sql |

@@ -117,7 +117,6 @@
     <p class="ex-foot">كل رقم يُحسب في الخادم على كل السجلات وفق صلاحياتك وقسمك الحالي، واضغط أي رقم لفتح السجلات التي تكوّنه.</p></div>`},
 "Gb0aKqE":t=>{const e=t;return exCan()&&e.unshift({g:"الصفحات",t:"لوحة القيادة التنفيذية",s:"مؤشرات القسم للمدير",ic:"i-chart",run:()=>go("exec"),txt:"لوحة القيادة التنفيذية مؤشرات المدير رئيس القسم ملخص اداء احصاءات"}),e},
 "TEoHj09":t=>{const e=t.target.closest("[data-exgo],[data-exrd],[data-exref],[data-exsrc]");if(e){if(t.preventDefault(),e.dataset.exgo!==void 0){const n=EX_GO[e.dataset.exgo];return n&&n()}if(e.dataset.exrd!==void 0)return exRadar(e.dataset.exrd)();if(e.dataset.exsrc!==void 0)return EX.src=!EX.src,render();EX.at=0,exLoad().then(render)}},
-"TOLoi1B":t=>t.late>0?"bad":t.open?"warn":/منتهية|مرفوض/.test(t.status)?"":"ok",
 "YIMaIvT":t=>!!(t.src||t.status||t.late||t.owner||String(t.q||"").trim()),
 "8GRufeO":t=>{const e={};for(const n of["src","status","owner"])t[n]&&(e[n]=t[n]);return t.late&&(e.late=!0),String(t.q||"").trim()&&(e.q=t.q.trim()),e},
 "rzwtFJ4":t=>{if(t=String(t||""),!t)return"";const e=fmt(t.slice(0,10));return t.length>10?`${e} · ${t12(t.slice(11,16))}`:e},

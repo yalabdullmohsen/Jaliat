@@ -11,7 +11,7 @@ const TX_LINK = { approval:"موافقة", wq:"كتاب وثيقة", request:"ط
 const TX_TOK = { act:"act", permit:"permit", booking:"bk", task:"task", wq:"wq", request:"req" };
 const TX_NONE = "لا إجراء مطلوب";
 /* لون الحالة: مغلق، بانتظار، متأخر */
-const txTone = r => r.late > 0 ? "bad" : r.open ? "warn" : /منتهية|مرفوض/.test(r.status) ? "" : "ok";
+const txTone = r => r.late > 0 ? "bad" : r.open ? "warn" : /منتهية|مرفوض|لا رد مسجل/.test(r.status) ? "" : "ok";
 const txFilterOn = f => !!(f.src || f.status || f.late || f.owner || String(f.q || "").trim());
 const txPayload = f => { const p = {}; for (const k of ["src", "status", "owner"]) if (f[k]) p[k] = f[k]; if (f.late) p.late = true; if (String(f.q || "").trim()) p.q = f.q.trim(); return p; };
 /* الوقت المحلي من الخادم: YYYY-MM-DD أو YYYY-MM-DDTHH:MI، يعرض بصيغة النظام و12 ساعة */

@@ -13,13 +13,14 @@ const {chromium}=require(process.env.PW || "/opt/npm-tools/node_modules/playwrig
     await ctx.addInitScript({path:path.join(__dirname,"seed.js")});
     await ctx.addInitScript(()=>{ const D=window.__DB; D.rpcFns={...(D.rpcFns||{}),source_conflicts:()=>[
       {kind:"permit_over",title:"تصريح يمتد بعد نهاية موافقته",subject:"JL-TEST-1",detail:"التصريح حتى 2027-07-29، الموافقة 0000-0001 حتى 2027-01-29",action:"قرار بشري: اربط الموافقة الجديدة أو عدّل مدة التصريح",view:"permits",ref:"x"},
-      {kind:"bank_name",title:"اسم صاحب الآيبان يختلف عن سجل الخطباء للرقم المدني نفسه",subject:"خطيب <b>تجريبي</b>",detail:"في سجل الآيبان: اسم آخر",action:"تأكد من الاسم قبل الصرف",view:"iban",ref:"k1"},
-      {kind:"bank_name",title:"اسم صاحب الآيبان يختلف عن سجل الخطباء للرقم المدني نفسه",subject:"خطيب ثان",detail:"في سجل الآيبان: اسم ثالث",action:"تأكد من الاسم قبل الصرف",view:"iban",ref:"k2"}]}; });
+      {kind:"bank_name",title:"اسم الخطيب يختلف في سجل الآيبان",subject:"خطيب <b>تجريبي</b>",detail:"في سجل الآيبان: اسم آخر",action:"تأكد من الاسم قبل الصرف",view:"iban",ref:"k1"},
+      {kind:"bank_name",title:"اسم الخطيب يختلف في سجل الآيبان",subject:"خطيب ثان",detail:"في سجل الآيبان: اسم ثالث",action:"تأكد من الاسم قبل الصرف",view:"iban",ref:"k2"},
+      {kind:"bank_other",title:"الآيبان قد يكون باسم شخص آخر",subject:"خطيب ثالث",detail:"في سجل الآيبان: شخص آخر",action:"لا يُصرف قبل التأكد من صاحب الحساب",view:"iban",ref:"k3"}]}; });
     await ctx.addInitScript({path:path.join(__dirname,"fake.js")});
     const p=await ctx.newPage(), errors=[]; p.on("pageerror",e=>errors.push(e.message)); await p.goto(base+"/index.html");
     await p.waitForFunction(()=>typeof S==="object"&&S.me&&S.khatibs,null,{timeout:20000}); await p.evaluate(()=>{document.getElementById("tg")?.remove(); go("fix");});
-    const box=p.locator("#sc-box"); await box.waitFor(); assert.equal(await box.locator("details").count(),2); assert.match(await box.innerText(),/القرار لك/);
-    await box.locator("summary").first().click(); await box.locator("summary").nth(1).click(); assert.match(await box.innerText(),/خطيب <b>تجريبي<\/b>/); assert.doesNotMatch(await box.innerText(),/2027-07-29/);
+    const box=p.locator("#sc-box"); await box.waitFor(); assert.equal(await box.locator("details").count(),3); assert.ok(await box.locator("details").first().evaluate(d=>d.open&&/شخص آخر/.test(d.innerText)&&/لا يُصرف/.test(d.innerText)),"الآيبان باسم شخص آخر ليس أولًا ومفتوحًا"); assert.match(await box.innerText(),/القرار لك/);
+    await box.locator("summary").nth(1).click(); await box.locator("summary").nth(2).click(); assert.match(await box.innerText(),/خطيب <b>تجريبي<\/b>/); assert.doesNotMatch(await box.innerText(),/2027-07-29/);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"تجاوز عرضي "+width);
     if(SHOT){ await box.scrollIntoViewIfNeeded(); await p.screenshot({path:`${SHOT}/sc-${width}-${scheme}.png`}); }
     const w=await p.evaluate(()=>__DB.calls.filter(c=>c[0]==="from"&&c[1]!=="page_views"&&/insert|update|upsert|delete/.test(c[2]||"")).length);

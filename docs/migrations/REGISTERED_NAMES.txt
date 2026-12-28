@@ -458,3 +458,10 @@ v769a_tick_fast
 v770a_true_due
 v771a_appr_acts
 v774a_hall_busy
+v776a_bank_other
+v776b_false_reject
+v776c_keep_conditional
+v776d_duty_alerts
+v776e_one_waiting
+v776f_sent_not_replied
+v776g_no_reply_logged
