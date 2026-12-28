@@ -462,8 +462,6 @@
 "يونيو": "Hunyo",
 "يُسجَّل وقت التسجيل بالضبط ويصل للقسم": "Eksaktong itinatala ang oras ng recording at ipinapadala sa Seksyon",
 "يُقبل تسجيل الدرس المباشر في يومه فقط": "Tinatanggap lamang ang live recording ng aralin sa mismong araw nito",
-"• أرفق السيرة الذاتية للخطيب البديل إن لم يكن معتمدًا من الوزارة.": "• Ilakip ang CV ng kapalit na khatib kung hindi siya aprubado ng Ministri.",
-"• اختر جمع كل شهر تحتاج فيه البديل، ويمكن لعدة أشهر.": "• Piliin ang mga Biyernes ng bawat buwan na kailangan ninyo ng kapalit; maaaring para sa ilang buwan.",
 "تعميم": "Sirkular",
 "قرار": "Pasya",
 "أهلًا بك في بوابة إنجاز": "Maligayang pagdating sa Portal ng Injaz",
@@ -1148,5 +1146,6 @@
 "أُغلقت الصفحة قبل الإرسال. اضغط «إرسال الآن» ليصل القسم.": "Nagsara ang pahina bago maipadala. Pindutin ang “Ipadala ngayon” para makarating sa Seksyon.",
 "أبقِ هذه الصفحة مفتوحة، ويظهر لك هنا اعتماد طلبك فور صدوره.": "Panatilihing bukas ang pahinang ito; lalabas dito ang pag-apruba sa sandaling maibigay ito.",
 "للمسجد بديل معتمد: {0}. لتغييره راسل القسم.": "May aprubadong kapalit na ang moske na ito: {0}. Para baguhin, magmensahe sa Seksyon.",
-"تقديم الطلب ببديل آخر": "Isumite muli na may ibang kapalit"
+"تقديم الطلب ببديل آخر": "Isumite muli na may ibang kapalit",
+"لا يُقبل بديل غير معتمد من الوزارة.": "Hindi tatanggapin ang kapalit na hindi aprubado ng Ministri."
 }

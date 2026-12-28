@@ -462,8 +462,6 @@
 "يونيو": "June",
 "يُسجَّل وقت التسجيل بالضبط ويصل للقسم": "The exact recording time is logged and sent to the Section",
 "يُقبل تسجيل الدرس المباشر في يومه فقط": "Live lesson recordings are accepted on the lesson day only",
-"• أرفق السيرة الذاتية للخطيب البديل إن لم يكن معتمدًا من الوزارة.": "• Attach the substitute khateeb's CV if they are not approved by the Ministry.",
-"• اختر جمع كل شهر تحتاج فيه البديل، ويمكن لعدة أشهر.": "• Choose the Fridays in each month for which you need a substitute; you can select several months.",
 "تعميم": "Circular",
 "قرار": "Decision",
 "أهلًا بك في بوابة إنجاز": "Welcome to the Injaz Portal",
@@ -1148,5 +1146,6 @@
 "أُغلقت الصفحة قبل الإرسال. اضغط «إرسال الآن» ليصل القسم.": "The page closed before sending. Press “Send now” to send it to the Section.",
 "أبقِ هذه الصفحة مفتوحة، ويظهر لك هنا اعتماد طلبك فور صدوره.": "Keep this page open; your approval will appear here as soon as it is issued.",
 "للمسجد بديل معتمد: {0}. لتغييره راسل القسم.": "This mosque already has an approved substitute: {0}. To change it, message the Section.",
-"تقديم الطلب ببديل آخر": "Resubmit with another substitute"
+"تقديم الطلب ببديل آخر": "Resubmit with another substitute",
+"لا يُقبل بديل غير معتمد من الوزارة.": "A substitute not approved by the Ministry will not be accepted."
 }

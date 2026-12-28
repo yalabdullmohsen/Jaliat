@@ -462,8 +462,6 @@
 "يونيو": "Juni",
 "يُسجَّل وقت التسجيل بالضبط ويصل للقسم": "Waktu perekaman dicatat secara tepat dan diterima Bagian",
 "يُقبل تسجيل الدرس المباشر في يومه فقط": "Rekaman kajian langsung hanya diterima pada harinya",
-"• أرفق السيرة الذاتية للخطيب البديل إن لم يكن معتمدًا من الوزارة.": "• Lampirkan CV khatib pengganti jika belum disetujui Kementerian.",
-"• اختر جمع كل شهر تحتاج فيه البديل، ويمكن لعدة أشهر.": "• Pilih hari Jumat pada setiap bulan yang memerlukan pengganti; bisa untuk beberapa bulan sekaligus.",
 "تعميم": "Edaran",
 "قرار": "Keputusan",
 "أهلًا بك في بوابة إنجاز": "Selamat datang di Portal Injaz",
@@ -1148,5 +1146,6 @@
 "أُغلقت الصفحة قبل الإرسال. اضغط «إرسال الآن» ليصل القسم.": "Halaman tertutup sebelum dikirim. Tekan “Kirim sekarang” agar sampai ke Bagian.",
 "أبقِ هذه الصفحة مفتوحة، ويظهر لك هنا اعتماد طلبك فور صدوره.": "Biarkan halaman ini terbuka; persetujuan Anda akan muncul di sini segera setelah diberikan.",
 "للمسجد بديل معتمد: {0}. لتغييره راسل القسم.": "Masjid ini sudah memiliki pengganti yang disetujui: {0}. Untuk mengubahnya, kirim pesan ke Bagian.",
-"تقديم الطلب ببديل آخر": "Ajukan lagi dengan pengganti lain"
+"تقديم الطلب ببديل آخر": "Ajukan lagi dengan pengganti lain",
+"لا يُقبل بديل غير معتمد من الوزارة.": "Pengganti yang tidak disetujui Kementerian tidak akan diterima."
 }
