@@ -68,3 +68,11 @@ test("صفحة التحقق: أول سكربت ما زال يحمل مفتاح �
   const s = fs.readFileSync(path.join(root, "verify.html"), "utf8"), first = s.slice(s.indexOf("<script>"));
   assert.match(first, /apikey:"[^"]+"/); assert.match(s, /verify_permit/); assert.match(s, /permit_checkin/);
 });
+/* v799: وقت الجمعة في «طلب جديد» (40 درسًا جاريًا به ولم يكن في القائمة)، وليوم الجمعة وحده كقاعدة الموظفين */
+test("«بعد صلاة الجمعة»: في قائمة الوقت، وليوم الجمعة وحده", () => {
+  const h = fs.readFileSync(path.join(__dirname, "../../portal.html"), "utf8"), line = a => h.slice(h.indexOf(a), h.indexOf("\n", h.indexOf(a)));
+  const { TIMES, jumBad } = new Function(line("const DAYS=[") + "\n" + line("const JUM=") + ";return{TIMES,jumBad}")(), T = "بعد صلاة الجمعة";
+  assert.ok(TIMES.includes(T)); assert.equal(jumBad({ time:T, days:[5] }), false); assert.equal(jumBad({ time:T, days:[1, 5] }), true); assert.equal(jumBad({ time:T, days:[] }), false); assert.equal(jumBad({ time:"بعد صلاة العصر", days:[1] }), false);
+  assert.equal(PH.recent({ acts:[{ type:"درس ديني", mosque:"م", time:T, days:[5] }] }, ["درس ديني"], TIMES)[0].time, T, "النسخ يحفظ الوقت");
+  assert.equal((h.match(/jumBad\(/g) || []).length >= 1 && /acts\.some\(jumBad\)/.test(h), true, "الإرسال يفحصها");
+});
