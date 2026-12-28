@@ -143,7 +143,7 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
   vHome = function () {
     let h = _vHome(); if (RO() || !I) return h;
     /* v409 (طلب منسق عبر يوسف 17/12/2026): خدمات البوابة للخطباء والمشايخ أيضًا */
-    if (SH()) { const i = h.indexOf('<div class="sec"><h2>تصاريحي</h2></div>'); return i < 0 ? h + svcCard() : h.slice(0, i) + instCard() + svcCard() + h.slice(i); }
+    if (SH()) { const i = h.indexOf('<div class="sec"><h2>تصاريحي</h2>'); return i < 0 ? h + svcCard() : h.slice(0, i) + instCard() + svcCard() + h.slice(i); }
     const a = h.indexOf('<div class="sec"><h2>أنشطة تقترب نهاية موافقتها</h2></div>');
     if (a >= 0) { const n = h.indexOf('عند اختيار «تجديد»', a), z = n >= 0 ? h.indexOf("</p>", n) + 4 : -1; if (z > a) h = h.slice(0, a) + h.slice(z); }
     h = h.replace(/<div class="card note-card pn-soon"[\s\S]*?data-rt="permits">[^<]*<\/button><\/div>/, "");
@@ -169,7 +169,7 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
   const when = s => { try { return new Date(s).toLocaleString(LOC(), { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Kuwait" }); } catch (_) { return ""; } };
   function prefillBox() { const R = PH_.recent(I, TYPES, TIMES); if (!R.length) return "";
     return '<details class="card pad ph-copy"' + (pristine() && !DR.restored ? " open" : "") + '><summary>' + _t("نسخ من نشاط سابق") + '</summary><p class="note">' + _t("اختر نشاطًا سابقًا لتعبئة بياناته، ثم عدّل ما يلزم.") + '</p><div class="ph-cp">' +
-      R.map((a, i) => '<button type="button" data-phcp="' + i + '"><b><bdi>' + e(a.mosRaw) + '</bdi></b><small>' + [_t(a.type), a.title ? "«" + a.title + "»" : "", a.days.length ? daysTxt(a) : "", a.time ? _t(a.time) : "", a.lect].filter(Boolean).map(e).join(" · ") + '</small></button>').join("") + '</div></details>'; }
+      R.map((a, i) => '<button type="button" data-phcp="' + i + '"' + (i > 2 && !DR.cp ? ' hidden' : '') + '><b><bdi>' + e(a.mosRaw) + '</bdi></b><small>' + [_t(a.type), a.title ? "«" + a.title + "»" : "", a.days.length ? daysTxt(a) : "", a.time ? _t(a.time) : "", a.lect].filter(Boolean).map(e).join(" · ") + '</small></button>').join("") + '</div>' + (R.length > 3 && !DR.cp ? '<button type="button" class="link" data-phcpm>' + _t("عرض الكل") + ' (' + R.length + ')</button>' : '') + '</details>'; }
   const _vNew = vNew;
   vNew = function () {
     if (kind !== "استبدال") restore();
@@ -197,6 +197,7 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
     if (D.kind !== undefined) { DR.tried = false; DR.touched.clear(); }   /* نوع آخر: نموذج جديد بلا أخطاء سابقة */
     if (D.kind !== undefined || b.id === "add" || D.rm !== undefined) { setTimeout(save, 0); return; }
     if (D.phclr !== undefined) { clearDraft(); kind = "جديد"; ref = ""; acts = [{}]; FILES = []; DR.loaded = true; draw(); return; }
+    if (D.phcpm !== undefined) { DR.cp = true; const c = b.closest(".ph-copy"); c.querySelectorAll("[data-phcp]").forEach(x => { x.hidden = false; }); b.remove(); return; }
     if (D.phcp !== undefined) { const a = PH_.recent(I, TYPES, TIMES)[+D.phcp]; if (!a) return; const c = { ...a, days: a.days.slice() };
       const i = acts.findIndex(x => !String(x.mosRaw || "").trim() && !String(x.title || "").trim()); if (i >= 0) acts[i] = { ...acts[i], ...c }; else acts.push(c);
       const n = i >= 0 ? i : acts.length - 1; if (typeof areaFill === "function") areaFill(n); draw(); save(); const el = document.querySelector('[data-i="' + n + '"][data-k="mosRaw"]'); if (el) el.closest(".card").scrollIntoView({ block: "start", behavior: "smooth" }); } });
@@ -215,6 +216,8 @@ if (typeof window !== "undefined" && typeof vActs === "function") {
   const _vActsX = vActs;
   vActs = function () { const h = _vActsX(); if (typeof RO === "function" && RO()) return h;
     /* v344: في الأسفل بعد القائمة (القائمة أولًا) */
+    /* v800: الطلبات للمنسق ونائبه، والخادم يرفضها من الخطيب بعد أن يملأ النموذج كله */
+    if (SH()) return h + '<div class="card pad ph-unreg" style="margin-top:12px"><div class="tx"><b>' + _t("أحد دروسك لا يظهر هنا؟") + '</b><span class="sub">' + _t("أبلغ منسق جاليتك ليضيفه، أو راسل القسم.") + '</span></div><a class="btn s" href="' + SEC_WA + '" target="_blank" rel="noopener">' + _t("محادثة واتساب") + '</a></div>';
     return h + '<div class="card pad ph-unreg" style="margin-top:12px"><div class="tx"><b>' + _t("درس قائم لا يظهر في القائمة؟") + '</b><span class="sub">' + _t("أضفه ببياناته، ويعتمده القسم فيظهر هنا مفعّلًا.") + '</span></div>' +
       '<button type="button" class="btn s" data-tab="new" data-svk="نشاط غير مسجل">+ ' + _t("إضافة درس قائم") + '</button></div>'; };
 }

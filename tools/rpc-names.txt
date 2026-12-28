@@ -65,6 +65,7 @@ portal_me_journey
 portal_me_khatibs
 portal_me_lesson_rec
 portal_me_mosque_affiliations
+portal_me_mymosques
 portal_me_permit_seen
 portal_me_permits
 portal_me_pin

@@ -78,3 +78,4 @@
 | v790a_permit_after_return | ملف: 2026-12-28_v790a_down.sql |
 | v791a_wq_women | ملف: 2026-12-28_v791a_down.sql |
 | v798_ipc_pull_off | ملف: 2026-12-28_v798_ipc_pull_off_down.sql |
+| v800a_portal_my_mosques | ملف: 2026-12-28_v800a_down.sql |
