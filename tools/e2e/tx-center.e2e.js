@@ -32,11 +32,14 @@ fs.mkdirSync(OUT, { recursive: true });
   calls.push(...await run(1440, 900, "desktop", async p => {
     await shot(p, "tx-1440.png");
     await p.click('[data-txsel="wq:w7110"]'); await p.waitForTimeout(500); await shot(p, "tx-1440-wq.png");
+    if (await p.locator('[data-txdone="w7110"]').count() !== 1) errs.push("لا زر «إنهاء المتابعة» لكتاب ينتظر ردًا");
     await p.fill("#txq", "الهنديه"); await p.waitForTimeout(800);                 /* تطبيع: الهندية = الهنديه */
     const n = await p.locator(".tx-row").count(); if (n !== 1) errs.push(`البحث المطبّع أعاد ${n} بدل 1`);
     await p.fill("#txq", ""); await p.waitForTimeout(700);
     await p.click("[data-txlate]"); await p.waitForTimeout(700); await shot(p, "tx-1440-late.png");
     const m = await p.locator(".tx-row").count(); if (m !== 3) errs.push(`فلتر المتأخر أعاد ${m} بدل 3`);
+    await p.click("[data-txlate]"); await p.waitForTimeout(700); await p.click('[data-txsel="wq:w7110"]'); await p.click('[data-txdone="w7110"]'); await p.waitForTimeout(700);
+    const st = await p.evaluate(() => S.wqt.get("w7110")?.state); if (st !== "done") errs.push(`«إنهاء المتابعة» لم يُحفظ: ${st}`);
     const nav = await p.locator('#nav [data-nav="txc"]').count(); if (!nav) errs.push("لا زر في القائمة الجانبية");
   }));
   calls.push(...await run(390, 844, "mobile", async p => {

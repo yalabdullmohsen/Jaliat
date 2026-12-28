@@ -72,6 +72,8 @@ function txDetailHTML(){
   const T = TX.tl[r.ref], links = T?.links || r.links || [], conf = links.filter(l => l.st === "مؤكد"), sug = links.filter(l => l.st === "مقترح");
   const o = txOwner(r.owner);
   const act = r.open && r.next_tok ? `<button type="button" class="btn ${S.canWrite ? "btn-primary" : ""}" data-txdo="${esc(r.next_tok)}">${esc(S.canWrite ? r.next_step : "عرض")}</button>` : "";
+  /* رد وصل ولم يُربط، أو كتاب لا ينتظر ردًا: يُنهى من هنا بدل فتح الكتاب ثم خياراته */
+  const done = S.canWrite && r.open && r.src === "wq" && r.wid && r.next_step === "متابعة الرد على الكتاب" ? `<button type="button" class="btn btn-ghost" data-txdone="${esc(r.wid)}">إنهاء المتابعة</button>` : "";
   const open2 = r.wid && r.next_tok !== "wq:" + r.wid ? `<button type="button" class="btn btn-ghost" data-txdo="wq:${esc(r.wid)}">فتح الكتاب</button>` : "";
   const open3 = r.src === "request" && r.next_tok !== r.ref.replace(/^rq:/, "req:") ? `<button type="button" class="btn btn-ghost" data-txdo="${esc(r.ref.replace(/^rq:/, "req:"))}">فتح الطلب</button>` : "";
   const ev = T?.events || [];
@@ -83,10 +85,10 @@ function txDetailHTML(){
     <button type="button" class="btn btn-ghost tx-back" data-txback>‹ رجوع إلى القائمة</button>
     <header class="tx-dh"><div class="tx-dk"><span class="tx-kind">${esc(r.kind)}</span>${txNo(r.no)}<span class="chip ${txTone(r)}">${esc(r.status)}</span>${r.late > 0 ? `<span class="chip bad">متأخرة ${arCount(r.late, "يوم", { acc:1 })}</span>` : ""}</div>
       <h3>${txTx(r.subj || r.kind)}</h3>${r.party ? `<div class="tx-dp">${txTx(r.party)}</div>` : ""}</header>${path}
-    <dl class="tx-dl"><div><dt>تاريخ الورود</dt><dd>${r.at ? fmt(r.at) : "—"}</dd></div><div><dt>المسؤول</dt><dd>${esc(o || "غير محدد")}</dd></div>
+    <dl class="tx-dl"><div><dt>${r.src === "wq" ? "تاريخ الكتاب" : r.src === "approval" ? "تاريخ الموافقة" : "تاريخ الطلب"}</dt><dd>${r.at ? fmt(r.at) : "—"}</dd></div><div><dt>المسؤول</dt><dd>${esc(o || "غير محدد")}</dd></div>
       <div><dt>المهلة</dt><dd class="${r.late > 0 ? "tx-late" : ""}">${!r.due ? "—" : r.late > 0 ? `متأخرة ${arCount(r.late, "يوم", { acc:1 })}` : fmt(r.due)}</dd></div><div><dt>المرفقات</dt><dd>${r.natt || 0}</dd></div></dl>
     <section class="tx-next-box ${r.open ? (r.late > 0 ? "bad" : "warn") : "ok"}"><div><span class="tx-nl">الخطوة التالية</span><b>${esc(r.next_step || TX_NONE)}</b><span class="tx-why">${txTx(r.why || "")}</span></div>
-      <div class="tx-acts">${act}${open2}${open3}</div></section>
+      <div class="tx-acts">${act}${done}${open2}${open3}</div></section>
     <section class="tx-sec"><h4>الكيانات المرتبطة <span class="num">${conf.length}</span></h4>${conf.length ? `<div class="tx-links">${conf.map(txLinkBtn).join("")}</div>` : `<div class="tx-none">لا ربط مؤكد في البيانات</div>`}
       ${sug.length ? `<h5>ربط مقترح <span class="tx-hint">تخمين من النص، غير محفوظ ولا يُعتمد قبل التحقق</span></h5><div class="tx-links">${sug.map(txLinkBtn).join("")}</div>` : ""}</section>
     <section class="tx-sec"><h4>الخط الزمني <span class="num">${ev.length || ""}</span></h4>${tl}</section></article>`;
@@ -126,7 +128,7 @@ function txNavBtn(){ const nav = $("#nav"); if (!nav || nav.querySelector('[data
 hookOn("afterRender:pre", function(v){ txNavBtn(); }, "add221:ar1:pre");
 if (typeof NAV_KW === "object") NAV_KW.txc = "معاملات كتب موافقات طلبات خط زمني";
 
-document.addEventListener("click", ev => { const t = ev.target.closest("[data-txsel],[data-txsrc],[data-txlate],[data-txclear],[data-txlink],[data-txdo],[data-txback],[data-txmore]"); if (!t) return; ev.preventDefault();
+document.addEventListener("click", ev => { const t = ev.target.closest("[data-txsel],[data-txsrc],[data-txlate],[data-txclear],[data-txlink],[data-txdo],[data-txdone],[data-txback],[data-txmore]"); if (!t) return; ev.preventDefault();
   const d = t.dataset;
   if (d.txsel !== undefined) return txSelect(d.txsel);
   if (d.txback !== undefined) { TX.mob = "list"; return txPaint(); }
@@ -138,6 +140,7 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-tx
     if (k === "approval") { const ref = "ap:" + id; if (!txFind(ref)) TX.all.push({ ref, no:id, kind:"موافقة", status:"", links:[] }); return txSelect(ref); }
     if (k === "permit" && !(S.permits || []).some(p => p.id === id)) return toast("التصريح غير محمّل في هذه الصفحة، افتحه من صفحة التصاريح");
     return openLink(`${TX_TOK[k] || k}:${id}`); }
+  if (d.txdone !== undefined) { t.disabled = true; return wqtSet(d.txdone, "done").then(ok => { if (!ok) { t.disabled = false; return; } delete TX.tl[TX.sel]; txTimeline(TX.sel); return txLoad().then(() => txPaint()); }); }
   if (d.txdo !== undefined) { const k = d.txdo; return k === "portal" ? go("portal") : openLink(k); } });
 document.addEventListener("change", ev => { const id = ev.target.id; if (id === "txst") { TX.f.status = ev.target.value; txRefilter(); } else if (id === "txow") { TX.f.owner = ev.target.value; txRefilter(); } });
 document.addEventListener("input", ev => { if (ev.target.id === "txq") { TX.f.q = ev.target.value; txRefilter(350); } });
