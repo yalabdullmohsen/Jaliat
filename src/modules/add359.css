@@ -1,6 +1,6 @@
 /* طلبات المنسقين: ثلاثة أقسام واضحة ثم الطلبات مباشرة (v655) */
 .rkb{display:grid;gap:14px;min-width:0;max-width:980px}.rkb>*,.rk-in>*{min-width:0}.rkb .ei,.rk-k .ei{margin:0}
-.rk-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.rk-k.pin3{margin-block:4px 14px}.rkb>.rk-k{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rk-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.rk-k.pin3{margin-block:4px 14px;grid-template-columns:repeat(2,minmax(0,1fr))}.rkb>.rk-k{grid-template-columns:repeat(4,minmax(0,1fr))}
 .rk-t{--k:var(--color-primary);display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:6px 10px;min-height:84px;padding:12px 8px;color:var(--color-text-muted);font:inherit;cursor:pointer;min-width:0;transition:background-color var(--t-fast),border-color var(--t-fast)}
 .rk-t.act{--k:var(--gold)}.rk-t.wait{--k:var(--color-info)}.rk-t.ok{--k:var(--ok)}
 .rk-t:hover{border-color:color-mix(in srgb,var(--k) 45%,transparent)}.rk-t.on{color:var(--color-text)}

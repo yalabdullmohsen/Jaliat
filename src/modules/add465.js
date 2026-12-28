@@ -24,7 +24,7 @@ if (typeof module !== "undefined") module.exports = { wqPlace, wpWork, wpPast, W
 
 /* الحركات لا تُحمَّل مع القائمة: تُجلب دفعة واحدة لما ينتظر وحده */
 const WPL = { asked:new Set(), busy:false };
-const wpOpen = rep => (S.wq || []).filter(w => !wpPast(w.body0 ?? w.body, wqDate(w), TODAY) && w.dir === "out" && w.kind === "طلب" && wqIsJal(w) && wqDate(w) >= addDays(TODAY, -60) && !rep.has(w.id));
+const wpOpen = (rep, days = 60) => (S.wq || []).filter(w => !wpPast(w.body0 ?? w.body, wqDate(w), TODAY) && w.dir === "out" && w.kind === "طلب" && wqIsJal(w) && wqDate(w) >= addDays(TODAY, -days) && !rep.has(w.id));
 async function wpLoad(L){ const N = L.filter(w => w.actions === undefined && !WPL.asked.has(w.id)); if (WPL.busy || !N.length) return; WPL.busy = true; N.forEach(w => WPL.asked.add(w.id));
   const { data, error } = await sb.from("watheqa_docs").select("id,actions").in("id", N.map(w => w.id)); WPL.busy = false; if (error) return logErr("wpLoad", error);
   for (const r of data || []) { const w = wqById(r.id); if (w) w.actions = r.actions ?? null; } if (S.view === "watheqa" && $("#drawer").hidden) render(); }

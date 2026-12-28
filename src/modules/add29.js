@@ -1,5 +1,5 @@
 /* ================= v29: data completion · renewal letter · monthly PDF · coordinators portal links · admin protection ================= */
-Object.assign(TITLES, { fix:"إكمال البيانات", report:"التقرير الشهري", portal:"بوابة إنجاز" });
+Object.assign(TITLES, { fix:"إكمال البيانات", report:"التقرير الشهري", portal:"حسابات البوابة" });
 
 /* ---------- 2) «إكمال البيانات» ---------- */
 const fixCount = () => fixRows().length;

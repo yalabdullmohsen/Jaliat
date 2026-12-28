@@ -1,20 +1,9 @@
 /* add343 (v356، طلب يوسف 15/12/2026):
-   1) زر «حذف» بأيقونة سلة بجانب «فتح» و«نسخ كتاب التجديد» و«لا يرغب بالتجديد» و«تم طلب التجديد»،
-      في «طلبات البوابة». ضغطتان للتأكيد. يحذف البند من القائمة فقط (للموظفين)؛
-      لا يحذف كتابًا ولا موافقة ولا رد المنسق، ويُسجَّل في السجل الداخلي نفسه (من حذف ومتى) فيمكن الرجوع إليه.
-   2) سطر يوضح متى أرسل المنسق طلب التجديد. */
+   زر «حذف» بأيقونة سلة بجانب «فتح» و«نسخ كتاب التجديد» و«لا يرغب بالتجديد» و«تم طلب التجديد»،
+      في «طلبات المنسقين». ضغطتان للتأكيد. يحذف البند من القائمة فقط (للموظفين)؛
+      لا يحذف كتابًا ولا موافقة ولا رد المنسق، ويُسجَّل في السجل الداخلي نفسه (من حذف ومتى) فيمكن الرجوع إليه. */
 const RN343_TRASH = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>`;
 const rn343Btn = (key, comm) => `<button type="button" class="btn btn-ghost rn343-del" data-rndel="${esc(key)}" data-rndelc="${esc(comm || "")}" title="حذف من القائمة" aria-label="حذف من القائمة">${RN343_TRASH}<span>حذف</span></button>`;
-const rn343Day = s => s ? fmt(String(s).slice(0, 10)) : "";
-/* متى طلب المنسق */
-function rn343Src(no, reqRow){
-  if (reqRow) return { yes:true, t:`المنسق أرسل طلب التجديد من البوابة${reqRow.created_at ? ` بتاريخ ${rn343Day(reqRow.created_at)}` : ""}` };
-  const a = S.renewAns?.get(no);
-  if (a?.answer === "نعم") { const who = /^سجّله الموظف/.test(a.note || "") ? "سجّله الموظف نيابة عن المنسق" : "المنسق أرسل طلب التجديد بنفسه من البوابة";
-    return { yes:true, t:`${who}${a.at ? ` بتاريخ ${rn343Day(a.at)}` : ""}` }; }
-  return null;
-}
-const rn343Line = s => s ? `<span class="rn343-src yes">طلب من المنسق: ${esc(s.t)}</span>` : "";
 document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-rndel]"); if (!t) return; ev.stopImmediatePropagation(); ev.preventDefault();
   if (!S.canWrite || t.disabled) return;
   const pin = t.closest(".pin-r")?.dataset.pin;

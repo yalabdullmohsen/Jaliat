@@ -7,14 +7,16 @@ s=open(sys.argv[1]).read(); i=s.index('do $do$'); b=re.split(r'(?=^do \$do\$)',s
 open(sys.argv[2],'w').write(s[:i]+''.join(x for x in b if 'permit_auto_reply(' in x))   # tx_rows والمهام والإشعارات ليست في هذه القاعدة
 P
 cp $D/kin.sql $D/../../../docs/migrations/2026-12-27_v759a_mosque_kin.sql $W/; mv $W/2026-12-27_v759a_mosque_kin.sql $W/v759.sql; cp $D/../../../docs/migrations/2026-12-27_v759a_down.sql $W/v759d.sql; cp $D/../../../docs/migrations/2026-12-28_v769a_tick_fast.sql $W/v769.sql; cp $D/../../../docs/migrations/2026-12-28_v769a_down.sql $W/v769d.sql
-cp $D/../../../docs/migrations/2026-12-28_v790a_permit_after_return.sql $W/v790.sql; cp $D/../../../docs/migrations/2026-12-28_v790a_down.sql $W/v790d.sql; cp $D/returned.sql $W/
+cp $D/../../../docs/migrations/2026-12-28_v790a_permit_after_return.sql $W/v790.sql; cp $D/../../../docs/migrations/2026-12-28_v790a_down.sql $W/v790d.sql; cp $D/returned.sql $D/exact.sql $W/
+cp $D/../../../docs/migrations/2026-12-29_v808a_match_wait.sql $W/v807.sql; cp $D/../../../docs/migrations/2026-12-29_v808a_down.sql $W/v807d.sql
 chown -R postgres $W
 su postgres -c "/usr/lib/postgresql/16/bin/initdb -D $W/data -A trust >/dev/null && /usr/lib/postgresql/16/bin/pg_ctl -D $W/data -o '-p $PORT -k /tmp' -l $W/log -w start >/dev/null"
 trap 'su postgres -c "/usr/lib/postgresql/16/bin/pg_ctl -D $W/data -m immediate stop >/dev/null"' EXIT
 export PGOPTIONS="-c client_min_messages=warning"; Q="psql -h /tmp -p $PORT -U postgres -q -t -A -v ON_ERROR_STOP=1"
-su postgres -c "$Q -f $W/base.sql"; su postgres -c "$Q -1 -f $W/up.sql"; su postgres -c "$Q -1 -f $W/up.sql"; su postgres -c "$Q -1 -f $W/v693.sql"; su postgres -c "$Q -1 -f $W/v693d.sql"; su postgres -c "$Q -1 -f $W/v693.sql"; su postgres -c "$Q -1 -f $W/v693.sql"; su postgres -c "$Q -1 -f $W/v712c.sql" || exit 1; su postgres -c "$Q -1 -f $W/v750.sql" || exit 1; su postgres -c "$Q -1 -f $W/v750d.sql" || exit 1; su postgres -c "$Q -1 -f $W/v750.sql" || exit 1; for f in v755 v755d v755 v756 v756d v756 v757 v759 v759d v759 v769 v769d v769 v769 v790 v790d v790 v790; do su postgres -c "$Q -1 -f $W/$f.sql" || exit 1; done; su postgres -c "$Q -f $W/checks.sql" | grep -v '^$' || true
+su postgres -c "$Q -f $W/base.sql"; su postgres -c "$Q -1 -f $W/up.sql"; su postgres -c "$Q -1 -f $W/up.sql"; su postgres -c "$Q -1 -f $W/v693.sql"; su postgres -c "$Q -1 -f $W/v693d.sql"; su postgres -c "$Q -1 -f $W/v693.sql"; su postgres -c "$Q -1 -f $W/v693.sql"; su postgres -c "$Q -1 -f $W/v712c.sql" || exit 1; su postgres -c "$Q -1 -f $W/v750.sql" || exit 1; su postgres -c "$Q -1 -f $W/v750d.sql" || exit 1; su postgres -c "$Q -1 -f $W/v750.sql" || exit 1; for f in v755 v755d v755 v756 v756d v756 v757 v759 v759d v759 v769 v769d v769 v769 v790 v790d v790 v790 v807 v807d v807; do su postgres -c "$Q -1 -f $W/$f.sql" || exit 1; done; su postgres -c "$Q -f $W/checks.sql" | grep -v '^$' || true
 su postgres -c "$Q -c \"select 1 from done\"" >/dev/null
 su postgres -c "$Q -1 -f $W/returned.sql" >/dev/null || exit 1
+su postgres -c "$Q -1 -f $W/exact.sql" >/dev/null || exit 1
 # التزامن: 8 دورات معًا على رد جديد لا تصدر إلا تصريحًا واحدًا
 su postgres -c "$Q -c \"insert into watheqa_docs(id,no,subj,body,parent,parent_by,dept,dir,kind,doc_date) select 'R9','2600-0009-02','رد','تمت الموافقة',id,'thread','com_m','in','موافقة',to_char(current_date,'DD/MM/YYYY') from watheqa_docs where id='L9'; insert into wq_att_queue values('R9','none_verified',null)\""
 for i in 1 2 3 4 5 6 7 8; do su postgres -c "$Q -c \"select private.permit_auto_reply('R9')\"" >/dev/null & done; wait

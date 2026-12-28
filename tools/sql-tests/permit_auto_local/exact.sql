@@ -1,0 +1,28 @@
+-- v808a: رد نقل جدول كتابنا حرفًا بحرف (كل خانة في سطر) موافقة على كل دروسه، ولو تشابهت أسماء المساجد. وأي فرق أو استثناء يعود للقراءة
+create or replace function tb(p text) returns text language sql as $f$ select E'نعلمكم بأن الإدارة لا مانع لديها من إقامة دروس دينية للجالية الهندية\n وفقا للجدول التالي : / \n م\n اسم الشيخ\n البرنامج\n المسجد\n المنطقة\n المحافظة\n اليوم\n الوقت\n ' || p || E'\n .\nعلما أن\n هذا التصريح صالح لمدة ستة أشهر\n من  تاريخ صدوره \nمع\n ضرورة الالتزام بآداب المسجد وعدم مخالفة ميثاق المسجد' $f$;
+create or replace function rj2(p text) returns jsonb language sql as $f$ select jsonb_agg(private.pa_row_info('com_m', array['2600-0980'], z.n, z.seg) order by z.n) from private.pa_rows(p) z $f$;
+create temp table t808 as select 'م اسم الشيخ البرنامج المسجد المنطقة المحافظة اليوم الوقت1سمير تجريبيدرس دينيساري مناور التجريبيالفروانيةالفروانيةالثلاثاءبعد صلاة المغرب2محمد تجريبيدرس دينينوير ضويان التجريبيالفروانيةالفروانيةالثلاثاءبعد صلاة المغرب3محمد أشرف تجريبيدرس دينينوير ضويان التجريبيالفروانيةالفروانيةالجمعةبعد صلاة الفجر' l,
+ E'1\n سمير تجريبي\n درس ديني\n ساري مناور التجريبي\n الفروانية\n الفروانية\n الثلاثاء\n بعد صلاة المغرب\n 2\n محمد تجريبي\n درس ديني\n نوير ضويان التجريبي\n الفروانية\n الفروانية\n الثلاثاء\n بعد صلاة المغرب\n 3\n محمد أشرف تجريبي\n درس ديني\n نوير ضويان التجريبي\n الفروانية\n الفروانية\n الجمعة\n بعد صلاة الفجر' r;
+select ok((select jsonb_object_agg(key, value->>'d') from jsonb_each(public.permit_read(tb(r), rj2(l))->'rows')) = '{"1":"ok","2":"ok","3":"ok"}', 'الجدول نفسه موافقة: ' || (public.permit_read(tb(r), rj2(l))->'rows')::text) from t808;
+select ok((public.permit_read(tb(replace(r, E'الجمعة\n بعد صلاة الفجر', E'السبت\n بعد صلاة الفجر')), rj2(l))->'rows'->'3'->>'d') <> 'ok', 'يوم مختلف يعود للقراءة') from t808;
+select ok((public.permit_read(tb(r) || E'\nونعتذر عن درس محمد أشرف تجريبي', rj2(l))->'rows'->'3'->>'d') <> 'ok', 'المستثنى لا يصدر') from t808;
+-- قيد أو تغيير بعد الجدول أو قبله بأي عبارة: لا يصدر وحده
+select ok((public.permit_read(tb(r) || E'\n' || z, rj2(l))->'rows'->'3'->>'d') <> 'ok', 'قيد بعد الجدول: ' || z) from t808, unnest(array['علما بأن درس محمد أشرف تجريبي ينقل إلى يوم السبت', 'علما أن الدرس الثالث يقام بعد صلاة العصر', 'علما بأن مسجد نوير ضويان مغلق حاليا للصيانة', 'علما بأن الدرس الثالث مؤجل إلى إشعار آخر', 'علما بأن التصريح يقتصر على الدرسين الأول والثاني', 'وتفضلوا بقبول فائق الاحترام، ملاحظة: الدرس الثالث ملغى']) z;
+select ok((public.permit_read('بالإشارة إلى كتابكم المتضمن الجدول التالي م اسم الشيخ البرنامج المسجد المنطقة المحافظة اليوم الوقت ' || r || ' نفيدكم بأنه لا مانع من إقامة درس الشيخ محمد بمسجد نوير', rj2(l))->'rows'->'2'->>'d') <> 'ok', 'اقتباس جدولنا ليس موافقة عليه') from t808;
+select ok((public.permit_read(tb(split_part(r, E'\n 3\n', 1)), rj2(l))->'rows'->'3'->>'d') <> 'ok', 'صف غاب عن جدول الرد') from t808;
+-- نشاط مسجل بلا تاريخ بداية ونهاية: ليس «ليوم واحد»
+select A('zb7','محاضر بلا تاريخ','m2',1,'بعد صلاة العصر','2600-0980'); update acts set data = data || '{"start":"","end":""}' where id = 'zb7';
+select L('LZ7','2600-0981','طلب تجديد درس (تجديد 2600-0980)','1محاضر بلا تاريخدرس دينيالاختبار الثانيمنطقة ثانيةالفروانيةالاثنينبعد صلاة العصر');
+select R('RZ7','2600-0981-02','LZ7','تمت الموافقة'); do $$ begin perform private.permit_auto_reply('RZ7'); end $$;
+select ok((select state = 'issued' and act_id = 'zb7' from permit_auto where letter_id = 'LZ7'), 'بلا تاريخ: ' || coalesce((select state || ' ' || coalesce(reason, '') || ' ' || act_key from permit_auto where letter_id = 'LZ7'), 'لا صف'));
+-- نشاط ليوم واحد تاريخه في موافقته، وقيد الرد في «الموافقات» يصير قيد كتابنا ولا يتكرر
+select ok(private.act_day('com_m', '{"start":"2026-12-01","end":"2026-12-01"}') = '2026-12-01' and private.act_day('com_m', '{"start":"","end":"","doc":"لا يوجد"}') is null and private.act_day('com_m', '{"start":"2026-12-01","end":"2027-05-01"}') is null, 'يوم واحد');
+select ok(private.docs_put('[{"no":"2600-0970-02","start":"2026-12-24","end":"2027-06-24","notes":"ملاحظة"}]', 'com_m', '2600-0970-02', '{"no":"2600-0970","start":"2027-01-06","end":"2027-07-05"}') = '[{"no":"2600-0970","start":"2027-01-06","end":"2027-07-05","notes":"ملاحظة","was":{"no":"2600-0970-02","start":"2026-12-24","end":"2027-06-24","notes":"ملاحظة"}}]', 'قيد واحد');
+select ok(jsonb_array_length(private.docs_put('[{"no":"2600-0969"}]', 'com_m', '2600-0970-02', '{"no":"2600-0970"}')) = 2, 'قيد جديد');
+update refs set data = jsonb_set(data, '{list}', (data->'list') || '[{"no":"2600-0971","start":"","end":""}]') where id = private.ref_id('com_m', 'docs');
+select ok(private.act_day('com_m', '{"start":"","end":"","doc":"2600-0971"}') is null, 'موافقة مسجلة بتاريخ فارغ ليست يومًا واحدًا');
+-- مدة الجهة ستة أشهر من صدور ردها: لا يتجاوزها التصريح ولو جدّدنا من موعد أبعد
+select A('zb8','محاضر المدة','m2',0,'بعد صلاة الظهر','2600-0982'); select L('LZ8','2600-0983','طلب درس','1محاضر المدةدرس دينيالاختبار الثانيمنطقة ثانيةالفروانيةالأحدبعد صلاة الظهر');
+update watheqa_docs set body = replace(body, 'لمدة 6 أشهر', 'من ' || to_char(current_date + 21, 'DD/MM/YYYY') || ' م إلى ' || to_char((current_date + 21 + interval '6 months')::date - 1, 'DD/MM/YYYY') || ' م') where id = 'LZ8';
+select R('RZ8','2600-0983-02','LZ8', tb(E'1\n محاضر المدة\n درس ديني\n الاختبار الثاني\n منطقة ثانية\n الفروانية\n الأحد\n بعد صلاة الظهر')); do $$ begin perform private.permit_auto_reply('RZ8'); end $$;
+select ok((select p.until = (current_date + interval '6 months')::date - 1 from permits p where p.act_id = 'zb8'), 'المدة: ' || coalesce((select state || ' ' || coalesce(reason, '') || ' ' || (detail->>'end') from permit_auto where letter_id = 'LZ8'), 'لا صف'));

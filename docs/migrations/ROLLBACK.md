@@ -83,3 +83,5 @@
 | v800c_my_mosques_swap_first | ملف: 2026-12-28_v800c_down.sql |
 | v805a_rec_unsent | ملف: 2026-12-28_v805a_down.sql |
 | v805b_rec_unsent_match | ملف: 2026-12-28_v805b_down.sql |
+| v808a_match_wait | ملف: 2026-12-29_v808a_down.sql |
+| v808b_portal_fast | ملف: 2026-12-29_v808b_down.sql |

@@ -56,12 +56,12 @@ h1,h2,h3,h4{font-weight:700;letter-spacing:0;color:var(--color-text);line-height
 @media (max-width:700px){:root :is(.check,.odx) .btn{white-space:normal}:root :is(#view,#drawer) .btn:not(.sm):not(.btn-sm){min-height:44px}}
 
 /* أخضر ممتلئ واحد في المنطقة: زر الصف، وزر الشريط حين يكون للصفحة زر أساسي، وأزرار جسم النافذة حين يكون الأساسي في أسفلها */
-:root :is(.pt-act,.fx2-r,.ib-acts,.rd-act,.pv-b,.snt-act,tbody td) .btn:is(.btn-primary,.btn-ok),
-:root body:has(#view .btn-primary:not(:is(.pt-act,.fx2-r,.ib-acts,.rd-act,.pv-b,.snt-act,tbody td) *)) .top .btn-primary,
+:root :is(.pt-act,.fx2-r,.ib-acts,.rd-act,.pv-b,.rk-b,tbody td) .btn:is(.btn-primary,.btn-ok),
+:root body:has(#view .btn-primary:not(:is(.pt-act,.fx2-r,.ib-acts,.rd-act,.pv-b,.rk-b,tbody td) *)) .top .btn-primary,
 :root .drawer:has(.drawer-f .btn:is(.btn-primary,.btn-ok,.btn-done):not([hidden])) .drawer-b .btn:is(.btn-primary,.btn-ok),
 :root .drawer-f .btn-primary:not([hidden])~.btn:is(.btn-ok,.btn-done){background:var(--color-primary-soft);border-color:color-mix(in srgb,var(--color-primary) 16%,transparent);color:var(--color-primary)}
-:root :is(.pt-act,.fx2-r,.ib-acts,.rd-act,.pv-b,.snt-act,tbody td) .btn:is(.btn-primary,.btn-ok):hover,
-:root body:has(#view .btn-primary:not(:is(.pt-act,.fx2-r,.ib-acts,.rd-act,.pv-b,.snt-act,tbody td) *)) .top .btn-primary:hover,
+:root :is(.pt-act,.fx2-r,.ib-acts,.rd-act,.pv-b,.rk-b,tbody td) .btn:is(.btn-primary,.btn-ok):hover,
+:root body:has(#view .btn-primary:not(:is(.pt-act,.fx2-r,.ib-acts,.rd-act,.pv-b,.rk-b,tbody td) *)) .top .btn-primary:hover,
 :root .drawer:has(.drawer-f .btn:is(.btn-primary,.btn-ok,.btn-done):not([hidden])) .drawer-b .btn:is(.btn-primary,.btn-ok):hover,
 :root .drawer-f .btn-primary:not([hidden])~.btn:is(.btn-ok,.btn-done):hover{background:color-mix(in srgb,var(--color-primary) 14%,var(--color-surface));border-color:color-mix(in srgb,var(--color-primary) 34%,transparent)}
 

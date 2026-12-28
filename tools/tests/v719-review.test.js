@@ -8,7 +8,7 @@ test("المساعد: سؤال يسمّي جالية أخرى لا يُجاب ع
   const src = m("add454.js").match(/const iafOther = [^\n]+/)[0], f = new Function("iaNorm", src + "; return iafOther;")(x => String(x));
   assert.equal(f("وين وصلت معاملة الفلبينية", { comm:"الهندية" }, ["الهندية", "الفلبينية"]), "الفلبينية"); assert.equal(f("وين وصلت معاملة الهندية", { comm:"الهندية" }, ["الهندية", "الفلبينية"]), ""); });
 test("قراءة فاشلة لا تمحو قائمة ولا تفضيلًا ولا تقول «منجزة»", () => {
-  assert.doesNotMatch(m("add188.js"), /if \(error\) \{ S\.pin = \[\]/); assert.match(m("add188.js"), /if \(S\.pinErr\) return top \+/);
+  assert.doesNotMatch(m("add188.js"), /if \(error\) \{ S\.pin = \[\]/); assert.match(m("add188.js"), /A\.length \|\| S\.pinErr \? "" : `<div class="rk-0">/); assert.match(m("add359.js"), /S\.pinErr \? `<div class="check warn">/);
   assert.match(m("add14.js"), /if \(error\) return logErr\("prefs", error\)/); assert.match(m("add24.js"), /if \(error\) return logErr\("seen", error\)/); });
 test("الحفظ المتزامن: مهمة واحدة عند ضغطتين، والخطبة والاستبدال لا يُكتب فوق تعديل زميل", () => {
   assert.match(m("add14.js"), /return saveOnce\(F, \(\) => taskSave0/); assert.match(m("add9.js"), /cur\.updated_at !== SR\.rows\.get\(key\)\?\.updated_at/); assert.match(m("add101.js"), /select\("sub_name,req_id,note"\)/); });
