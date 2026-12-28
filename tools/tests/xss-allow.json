@@ -179,10 +179,6 @@
    "ntRel(n.created_at)": 1,
    "u > 99 ? \"99+\" : u": 1
   },
-  "src/modules/add161.js": {
-   "wqNowBtn()": 1,
-   "wqNowLine()": 1
-  },
   "src/modules/add17.js": {
    "((sd) => `${DAYS[dOf(sd).getDay()]} ${fmt(sd)}، ${esc(H.format(dOf(sd)))}`)(d.date || p.issued_at.slice(0, 10))": 1,
    "L.length && canPermit() ? psBar() : \"\"": 1,
@@ -225,7 +221,9 @@
    "st": 1,
    "t": 1,
    "wqSyncLine()": 1,
-   "wqkPane()": 1
+   "wqkPane()": 1,
+   "wqNowBtn()": 1,
+   "wqNowLine()": 1
   },
   "src/modules/add173.js": {
    "aiBriefCard()": 1,
