@@ -64,7 +64,12 @@
 }
 
 /* عنوان البوابة سطر واحد على الجوال */
-@media (max-width:560px){.bar-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+/* v796: الشريط العلوي على الجوال: اسم البوابة والجالية كاملان. اسم المنسق في الرئيسية تحته مباشرة، والشعار يُخفى في أضيق الشاشات وحدها */
+@media (max-width:560px){.bar-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--fs-md)}.cm-n{display:none}}
+@media (max-width:360px){.bar-in:has(#av:not([hidden])) .mark{display:none}}
+@media (max-width:560px){html:not([lang="ar"]):not([lang="en"]) .bar-in:has(#av:not([hidden])) .mark{display:none}
+/* حالة الطلب الطويلة تلتف (أكثرها في اللغات الأخرى)، بدل أن تضغط اسم الطلب ورقمه وتاريخه حتى تُقطع */
+.rowb .row>.pill{max-width:38%;white-space:normal;text-align:center;overflow-wrap:break-word}}
 
 /* حجز قاعة (14/12/2026): خيارات القاعة كبطاقات اختيار */
 .hl-seg{display:grid;gap:8px;margin-top:6px;background:none;padding:0}
