@@ -57,7 +57,7 @@ const EXTRA = () => { const D = window.__DB;
         if (!/خالد محمود/.test(got.csv) || !/أحمد عبد الله/.test(got.csv)) errs.push(`${tag}: محتوى Excel ناقص ${JSON.stringify(got).slice(0, 200)}`);
         console.log(`${tag} Excel: أوراق=${got.names.join("،")}`); }
       /* 1ب) إكسل المنسّق: كشف المكافآت والنسخة الاحتياطية، والألوان محفوظة في الملف نفسه */
-      for (const [n, run] of [["كشف المكافآت", () => srXlsBase()], ["النسخة الاحتياطية", () => { __DB.rpcFns = { ...__DB.rpcFns, backup_get:() => ({ id:"b1", at:"2026-12-01T00:00:00Z", data:{ acts:[{ id:"a1", dept:"com_m", data:{ title:"درس تجريبي" } }], permits:[] } }) }; return bk342Xlsx("b1"); }]]) { const k = dls.length;
+      for (const [n, run] of [["كشف المكافآت", () => srXlsBase()], ["النسخة الاحتياطية", () => { __DB.backups = [{ id:"b1", at:"2026-12-01T00:00:00Z", data:{ acts:[{ id:"a1", dept:"com_m", data:{ title:"درس تجريبي" } }], permits:[] } }]; return bk342Xlsx("b1"); }]]) { const k = dls.length;
         const r = await p.evaluate(run).then(() => "ok", e => String(e)); await p.waitForTimeout(1200); const f = dls[k]; if (!f) { errs.push(`${tag}: ${n}: لم يُنزَّل (${r})`); continue; }
         const o = await p.evaluate(s => { const wb = XLSX.read(s, { type:"base64", cellStyles:true }), c = Object.values(wb.Sheets).flatMap(w => Object.values(w)).filter(x => x?.s?.fgColor?.rgb); return { n:wb.SheetNames.length, styled:c.length, on:!!XLSX.__styled }; }, fs.readFileSync(await f.path()).toString("base64"));
         if (!o.on || !o.styled) errs.push(`${tag}: ${n}: بلا تنسيق ${JSON.stringify(o)}`); console.log(`${tag} ${n}: ${JSON.stringify(o)}`); }
