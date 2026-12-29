@@ -92,3 +92,5 @@
 | v818a_written_reply | ملف: 2026-12-29_v818a_down.sql |
 | v818b_usual_terms | ملف: 2026-12-29_v818b_down.sql |
 | v818c_late_note | ملف: 2026-12-29_v818c_down.sql |
+| v820a_note_approval | ملف: 2026-12-29_v820a_down.sql |
+| v820b_ref_typo | ملف: 2026-12-29_v820b_down.sql |
