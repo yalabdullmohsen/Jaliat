@@ -45,10 +45,10 @@ const WQNOW = {
       .map(w => (/^(\d{4})\/(\d{2})\/(\d{2}) (\d{2}:\d{2})/.exec(w.last_action || "") || []).slice(1)).filter(m => m.length).map(m => `${m[0]}-${m[1]}-${m[2]}T${m[3]}`)
       .filter(t => t >= min).reduce((a, t) => t < a ? t : a, base); },
   /* كتبنا التي تذكر صفحتها ردًا ليس عندنا (2611-5140 وافقت الجهة عليه في 23/11/2026 ولم يصل): يفتحها الجسر مهما قدمت، الأحدث أولًا.
-     وما بقي ناقصًا بعد ثلاثة أيام من المحاولة لا يُطلب ثانية (tried: رقم الكتاب ← أيام محاولته) */
+     وما بقي ناقصًا بعد المزامنة في ثلاثة أيام لا يُطلب ثانية (tried: رقم الكتاب ← أيام آخر مزامنة ناجحة وقت طلبه، وأولها يسبق المحاولة) */
   kids(docs, tried, day){ const L = Array.isArray(docs) ? docs : [], have = new Set(L.map(w => String(w.id)));
     return L.filter(w => w.dir === "out" && (w.links || []).some(k => /^\d{1,12}$/.test(k) && !have.has(String(k)))).map(w => String(w.id))
-      .filter(id => { const d = tried[id] || []; return d.includes(day) || d.length < 3; }).sort((a, b) => b - a); }
+      .filter(id => { const d = tried[id] || []; return d.includes(day) || d.length < 4; }).sort((a, b) => b - a); }
 };
 if (typeof module !== "undefined") module.exports = WQNOW;
 
@@ -93,7 +93,7 @@ if (typeof window !== "undefined") {
     const { data: { session } } = await sb.auth.getSession();
     if (!session?.access_token) return;
     S.wqStep = "فتح وثيقة على هذا الجهاز"; render();
-    window.postMessage({ type: "jaliyat-wq-sync", job: { id: req.id, url: `${SB_URL}/functions/v1/watheqa-ingest`, token: session.access_token, anon: SB_KEY, since: WQNOW.since(S.wqSync, S.wq), max: 300, ids: await wqHeldIds() } }, location.origin);
+    window.postMessage({ type: "jaliyat-wq-sync", job: { id: req.id, url: `${SB_URL}/functions/v1/watheqa-ingest`, token: session.access_token, anon: SB_KEY, since: WQNOW.since(S.wqSync, S.wq), max: 300, ids: await wqHeldIds(S.wqSync?.last) } }, location.origin);
   }
   /* يطلب المزامنة (زر وثيقة وزر التصاريح)؛ يعيد false إن لم يُسجَّل الطلب */
   wqNowGo = async () => { if (busy()) return true;

@@ -13,9 +13,10 @@ function wqAttClean(s){ s = String(s || "").replace(/\u0000/g, "").replace(/[\u0
   return Array.from(s).slice(0, 60000).join(""); }
 function wqAttJoin(w){ if (!w) return w; if (w.body0 === undefined) w.body0 = w.body || ""; w.body = w.att_text ? w.body0 + WQ_ATT_TAG + w.att_text : w.body0; return w; }
 /* كتبنا التي وصل ردها ولم ترجع رسميًا: يفتحها الجسر في كل مزامنة مهما قدمت، وعلى رجوعها يصدر تصريحها */
-async function wqHeldIds(){ let L = []; try { if (!PAU.L) await pauLoad(); L = pauHeldL().map(x => String(x.letter_id)); } catch (e) { logErr("wqHeldIds", e); }
-  const tried = LSP.get("d", "wq-kids", {}), kids = WQNOW.kids(S.wq, tried, TODAY).slice(0, 40);
-  if (kids.length) LSP.set("d", "wq-kids", Object.fromEntries([...Object.entries(tried).slice(-200), ...kids.map(id => [id, [...new Set([...(tried[id] || []), TODAY])]])]));
+/* last: آخر مزامنة ناجحة. المحاولة تُحسب بيومها لا بيوم السؤال، فلا تُستهلك ودخول وثيقة منتهٍ. وحد الجسر 60 كتابًا */
+async function wqHeldIds(last){ let L = []; try { if (!PAU.L) await pauLoad(); L = [...new Set(pauHeldL().map(x => String(x.letter_id)))]; } catch (e) { logErr("wqHeldIds", e); }
+  const day = String(last || "").slice(0, 10), tried = LSP.get("p", "wq-kids", {}), kids = WQNOW.kids(S.wq, tried, day).slice(0, Math.max(0, Math.min(40, 60 - L.length)));
+  if (kids.some(id => !(tried[id] || []).includes(day))) LSP.set("p", "wq-kids", { ...tried, ...Object.fromEntries(kids.map(id => [id, [...new Set([...(tried[id] || []), day])]])) });
   return [...new Set([...L, ...kids])]; }
 
 const wqAttSweep = (() => { let busy = false; const failed = new Map();
