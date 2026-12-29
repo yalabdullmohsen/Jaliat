@@ -14,10 +14,13 @@ let wqCh = null;
 function wqLiveRow(n){ const o = S.wq.find(x => x.id === n.id); if (o) for (const c of [...WQ_COLS.split(","), "actions"]) if (n[c] === undefined) { const v = c === "body" ? o.body0 ?? o.body : o[c]; if (v !== undefined) n[c] = v; }
   return wqAttJoin(n); }
 /* v817: كتاب ليس في الشاشة وصل ناقص النص: تُقرأ دفعته كاملة مرة واحدة بدل أن يُعرض بلا مرفقه */
-const wqLvNew = new Set(), wqLivePut = n => { S.wq = [wqLiveRow(n), ...S.wq.filter(x => x.id !== n.id)]; wqLiveSoon("watheqa"); };
-async function wqLiveFill(){ const ids = [...wqLvNew].splice(0, 100); ids.forEach(id => wqLvNew.delete(id)); const { data, error } = await sb.from("watheqa_docs").select(WQ_COLS).in("id", ids); if (error) return logErr("wqLiveFill", error); (data || []).forEach(wqLivePut); if (wqLvNew.size) await wqLiveFill(); }
+const wqLvNew = new Map(), wqLivePut = n => { S.wq = [wqLiveRow(n), ...S.wq.filter(x => x.id !== n.id)]; wqLiveSoon("watheqa"); };
+async function wqLiveFill(){ const part = [...wqLvNew].slice(0, 100); part.forEach(([id]) => wqLvNew.delete(id)); let L = null;
+  try { const { data, error } = await sb.from("watheqa_docs").select(WQ_COLS).in("id", part.map(x => x[0])); if (error) throw error; L = data || []; } catch (e) { logErr("wqLiveFill", e); }
+  (L || part.map(x => x[1])).forEach(wqLivePut);   // تعذّرت القراءة: يظهر ما وصل بدل أن يسقط الكتاب
+  if (wqLvNew.size) await wqLiveFill(); }
 function wqLiveGot(n){ if (!n?.id) return; if ((n.att_text !== undefined && n.body !== undefined) || S.wq.some(x => x.id === n.id)) return wqLivePut(n);
-  if (!wqLvNew.size) setTimeout(wqLiveFill, 600); wqLvNew.add(n.id); }
+  if (!wqLvNew.size) setTimeout(wqLiveFill, 600); wqLvNew.set(n.id, n); }
 /* المزامنة تصل حدثًا لكل كتاب: الصفحة تُرسم مرة للدفعة لا مرة لكل كتاب، ومثلها إصدار التصاريح دفعة */
 let wqLvT = 0; const wqLvV = new Set(); function wqLiveSoon(...views){ views.forEach(v => wqLvV.add(v)); wqLvT ||= setTimeout(() => { wqLvT = 0; const hit = wqLvV.has(S.view); wqLvV.clear(); if (hit && $("#drawer").hidden) render(); }, 400); }
 function liveWq(){ if (wqCh) sb.removeChannel(wqCh); wqCh = sb.channel("wq").on("postgres_changes", { event:"*", schema:"public", table:"watheqa_docs" }, p => wqLiveGot(p.new))

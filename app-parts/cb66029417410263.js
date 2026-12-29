@@ -3,7 +3,6 @@
 "nR3x2Fu":async function(t){if(!t||t.actions!==void 0)return!1;const{data:e,error:n}=await sb.from("watheqa_docs").select("actions").eq("id",t.id).maybeSingle();return n?!1:(t.actions=e?.actions??null,!0)},
 "Cnjsb7h":function(t){const e=S.wq.find(n=>n.id===t.id);if(e){for(const n of[...WQ_COLS.split(","),"actions"])if(t[n]===void 0){const s=n==="body"?e.body0??e.body:e[n];s!==void 0&&(t[n]=s)}}return wqAttJoin(t)},
 "UisdzXh":function(...t){t.forEach(e=>wqLvV.add(e)),wqLvT||(wqLvT=setTimeout(()=>{wqLvT=0;const e=wqLvV.has(S.view);wqLvV.clear(),e&&$("#drawer").hidden&&render()},400))},
-"LsYx8QM":t=>{t.new?.id&&(S.wq=[wqLiveRow(t.new),...S.wq.filter(e=>e.id!==t.new.id)]),wqLiveSoon("watheqa")},
 "CZVkYg1":t=>{S.permits=t.eventType==="DELETE"?S.permits.filter(e=>e.id!==t.old?.id):[t.new,...S.permits.filter(e=>e.id!==t.new.id)],wqLiveSoon("permits")},
 "zbbMRiA":t=>{t.new?.id&&(S.grants=[t.new,...S.grants.filter(e=>e.id!==t.new.id)]),wqLiveSoon("permits","tasks","home")},
 "UKDdb6z":t=>{const e=(t.doc_date||"").match(/(\d{2})\/(\d{2})\/(\d{4})/);return e?`${e[3]}-${e[2]}-${e[1]}`:(t.created||"").replace(/\//g,"-").slice(0,10)},

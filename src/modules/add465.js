@@ -21,15 +21,20 @@ function wqPlace(w, o){ const R = o.rows, N = o.norm; if (!R.length) return null
 function wpOnce(body, from){ if (/لمدة (?:سنة|عام|شهر)|[0-9ةه)] ?[أا]شهر(?![ء-ي])|شهرين|شهور|كل [أا]سبوع|[أا]سبوعي|[أا]سابيع|تجديد|اعتبار|ابتداء/.test(body || "")) return "";
   const D = [...String(body || "").matchAll(/(\d{1,2})\/(\d{1,2})\/(20\d\d)/g)].map(m => `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`).filter(d => d > from); return D.sort().at(-1) || ""; }
 function wpPast(body, from, today){ const d = wpOnce(body, from); return !!d && d < today; }
+/* آخر حركة: من ومع من الكتاب الآن. الاسمان ملتصقان في صف وثيقة، والمرسل هو من استلم في الصف السابق */
+function wpLast(rows){ const n = rows.length, wpNames = i => rows[i].head.split(" ").filter(x => x && !/^#?\d+$/.test(x)); if (!n || !rows[n - 1].at) return null; const at = rows[n - 1].at.split(" ")[0], b = wpNames(n - 1);
+  for (let j = n - 2; j >= 0; j--) { const a = wpNames(j); for (let k = Math.min(a.length, b.length - 1); k >= 2; k--) if (a.slice(-k).join(" ") === b.slice(0, k).join(" ")) return { at, from:b.slice(0, k).join(" "), to:b.slice(k).join(" ").replace(/ (?:لعمل|لاجراء|للاحاطة|للإحاطة|للحفظ).*$/, "") }; }
+  return { at, from:"", to:"" }; }
 /* WQPLACE-PURE-END */
-if (typeof module !== "undefined") module.exports = { wqPlace, wpWork, wpPast, wpOnce, WP };
+if (typeof module !== "undefined") module.exports = { wqPlace, wpWork, wpPast, wpOnce, wpLast, WP };
 
 /* الحركات لا تُحمَّل مع القائمة: تُجلب دفعة واحدة لما ينتظر وحده */
 const WPL = { asked:new Set(), busy:false };
 const wpOpen = (rep, days = 60) => (S.wq || []).filter(w => !wpPast(w.body0 ?? w.body, wqDate(w), TODAY) && w.dir === "out" && w.kind === "طلب" && wqIsJal(w) && wqDate(w) >= addDays(TODAY, -days) && !rep.has(w.id));
 async function wpLoad(L){ const N = L.filter(w => w.actions === undefined && !WPL.asked.has(w.id)); if (WPL.busy || !N.length) return; WPL.busy = true; N.forEach(w => WPL.asked.add(w.id));
   const { data, error } = await sb.from("watheqa_docs").select("id,actions").in("id", N.map(w => w.id)); WPL.busy = false; if (error) return logErr("wpLoad", error);
-  for (const r of data || []) { const w = wqById(r.id); if (w) w.actions = r.actions ?? null; } if (S.view === "watheqa" && $("#drawer").hidden) render(); }
+  for (const r of data || []) { const w = wqById(r.id); if (w) w.actions = r.actions ?? null; } if (["watheqa", "permits"].includes(S.view) && $("#drawer").hidden) render(); }
+const wpLastQ = new Set(), wpLastOf = w => { if (w && w.actions === undefined && !WPL.asked.has(w.id)) { if (!wpLastQ.size) setTimeout(() => { const L = [...wpLastQ]; wpLastQ.clear(); wpLoad(L); }, 0); wpLastQ.add(w); } return w?.actions ? wpLast(rxRows(w.actions)) : null; };
 /* كتاب لاحق منا يغني عن المتابعة: يذكر رقمه، أو يطلب الدروس نفسها (المحاضر والمسجد) */
 function wpNewer(w, outs){ const d = wqDate(w), R = wtRead(w)?.rows || [], wpKey = r => norm(r.lect + "|" + r.mosque);
   return outs.find(x => x !== w && wqDate(x) > d && (`${x.subj} ${x.body}`.includes(w.no) || R.length > 0 && (T => T.length > 0 && R.every(r => T.includes(wpKey(r))))((wtRead(x)?.rows || []).map(wpKey)))); }

@@ -17,6 +17,10 @@ test("v817: كتاب ليس في الشاشة وصل ناقص النص تُقر�
   const F = new Function("S", "sb", "setTimeout", "logErr", "wqLiveSoon", cut(a17, "const WQ_COLS", "/* v201") + cut(a201, "const WQ_ATT_TAG", "/* v325") + cut(a201, "function wqAttJoin", "/* كتبنا التي") + cut(a17, "function wqLiveRow", "/* المزامنة تصل") + "; return wqLiveGot;")(S, sb, f => T.push(f), () => {}, () => {});
   for (let i = 0; i < 130; i++) F({ id:"n" + i, approval:true }); F({ id:"full", body:"أول", att_text:null }); assert.equal(S.wq.length, 1); assert.equal(T.length, 1); await T[0]();
   assert.deepEqual(Q.map(x => x.length), [100, 30]); assert.equal(S.wq.length, 131); assert.match(S.wq[0].body, /جدول/); F({ id:"n1", approval:false }); assert.equal(S.wq[0].att_text, "جدول"); assert.equal(Q.length, 2); });
+test("v817: فشل قراءة الدفعة يعرض ما وصل، وما بعدها يُطلب", async () => { const S = { wq:[] }, T = []; let bad = true;
+  const sb = { from:() => ({ select:() => ({ in:(_, ids) => Promise.resolve(bad ? (bad = false, { error:{ message:"x" } }) : { data:ids.map(id => ({ id, body:"متن", att_text:"جدول" })) }) }) }) };
+  const F = new Function("S", "sb", "setTimeout", "logErr", "wqLiveSoon", cut(a17, "const WQ_COLS", "/* v201") + cut(a201, "const WQ_ATT_TAG", "/* v325") + cut(a201, "function wqAttJoin", "/* كتبنا التي") + cut(a17, "function wqLiveRow", "/* المزامنة تصل") + "; return wqLiveGot;")(S, sb, f => T.push(f), () => {}, () => {});
+  for (let i = 0; i < 130; i++) F({ id:"n" + i, approval:true }); await T.shift()(); assert.equal(S.wq.length, 130); F({ id:"z", approval:true }); assert.equal(T.length, 1); await T[0](); assert.equal(S.wq.length, 131); });
 test("v817: ملف مرفق محذوف بعد قراءته لا يُطلب، ورمز رد المخزن يظهر في السجل", () => {
   assert.match(a201, /x\.att_text === null && !\(failed/); assert.match(a201, /\[400, 404\]\.includes/);
   const a212 = R("modules/add212.js"), errTx = new Function(a212.match(/function errTx[^\n]+/)[0] + "; return errTx;")();
