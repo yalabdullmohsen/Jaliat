@@ -26,9 +26,9 @@ const wqAttSweep = (() => { let busy = false; const failed = new Map();
     if (/pdf/i.test(type) || /\.pdf$/i.test(f.name)) { const { txt, pages } = await pdfText(f); let t = txt || ""; for (const c of pages) t += "\n" + await ocrCanvas(c); return t; }
     if (/^image\//i.test(type) || /\.(png|jpe?g|gif|bmp|webp|tiff?)$/i.test(f.name)) return await ocrCanvas(f);
     try { return await attText(f); } catch (_) { return ""; } }
-  /* v790: تعثر التنزيل عابر في الغالب (شبكة أو ضغط): يُعاد مرة بعد ثانيتين، وما بقي يُستبعد عشر دقائق لا حتى إعادة فتح الصفحة */
+  /* v790: تعثر التنزيل عابر في الغالب (شبكة أو ضغط): يُعاد مرة بعد ثانيتين، وما بقي يُستبعد عشر دقائق لا حتى إعادة فتح الصفحة. والملف غير الموجود (المخزن يرده 400) لا يُعاد طلبه */
   async function wqAttPull(p, again = true){ const { data, error } = await sb.storage.from("wq-att").download(p); if (data && !error) return data;
-    if (!again || +error?.originalError?.status === 404) throw error || new Error("download"); await new Promise(r => setTimeout(r, 2000)); return wqAttPull(p, false); }
+    if (!again || [400, 404].includes(+error?.originalError?.status)) throw error || new Error("download"); await new Promise(r => setTimeout(r, 2000)); return wqAttPull(p, false); }
   async function one(w){ let out = "";
     for (const a of (w.att_meta || []).slice(0, 12)) {
       const blob = await wqAttPull(a.path);
@@ -39,7 +39,7 @@ const wqAttSweep = (() => { let busy = false; const failed = new Map();
     const { data:ok, error } = await sb.rpc("wq_set_att_text", { p_id:w.id, p_text:out }); if (error || !ok) throw error || new Error("save");
     w.att_text = out; wqAttJoin(w); return !!out; }
   return async function(){ if (busy || !S.canWrite || !(S.wq || []).length) return;
-    const w = S.wq.find(x => Array.isArray(x.att_meta) && x.att_meta.length && (x.att_text === null || x.att_text === undefined) && !(failed.get(x.id) > Date.now())); if (!w) return;
+    const w = S.wq.find(x => Array.isArray(x.att_meta) && x.att_meta.length && x.att_text === null && !(failed.get(x.id) > Date.now())); if (!w) return;
     if (!(await jobLease("wq_att", 300))) return;
     busy = true; let ok = 0, werr = null; try { if (await one(w)) { ok = 1; actFillSweep(true); if (S.view === "watheqa" && $("#drawer").hidden) render(); } } catch (e) { failed.set(w.id, Date.now() + 6e5); werr = e; logErr("wq_att", e); } finally { busy = false; jobDone("wq_att", ok, werr); } };
 })();

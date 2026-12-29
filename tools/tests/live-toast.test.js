@@ -12,3 +12,12 @@ test("دفعة مزامنة من 110 كتب ترسم صفحة وثيقة مرة 
   const f = new Function("S", "$", "render", "setTimeout", cut(a17, "let wqLvT = 0;", "function liveWq") + "; return wqLiveSoon;")({ view:"watheqa" }, () => ({ hidden:true }), () => n++, g => L.push(g));
   for (let i = 0; i < 110; i++) f("watheqa"); L.splice(0).forEach(g => g()); assert.equal(n, 1); f("permits"); L.splice(0).forEach(g => g()); assert.equal(n, 1, "شاشة أخرى لا تُرسم"); f("watheqa"); L.forEach(g => g()); assert.equal(n, 2, "ما يصل بعدها يُرسم");
   assert.ok(!/table:"watheqa_docs" \}, p => \{[^\n]*render\(\)/.test(a17)); });
+test("v817: كتاب ليس في الشاشة وصل ناقص النص تُقرأ دفعته مرة، والكامل يدخل مباشرة", async () => { const S = { wq:[] }, T = [], Q = [];
+  const sb = { from:() => ({ select:() => ({ in:(_, ids) => { Q.push(ids); return Promise.resolve({ data:ids.map(id => ({ id, body:"متن", att_text:"جدول" })) }); } }) }) };
+  const F = new Function("S", "sb", "setTimeout", "logErr", "wqLiveSoon", cut(a17, "const WQ_COLS", "/* v201") + cut(a201, "const WQ_ATT_TAG", "/* v325") + cut(a201, "function wqAttJoin", "/* كتبنا التي") + cut(a17, "function wqLiveRow", "/* المزامنة تصل") + "; return wqLiveGot;")(S, sb, f => T.push(f), () => {}, () => {});
+  for (let i = 0; i < 130; i++) F({ id:"n" + i, approval:true }); F({ id:"full", body:"أول", att_text:null }); assert.equal(S.wq.length, 1); assert.equal(T.length, 1); await T[0]();
+  assert.deepEqual(Q.map(x => x.length), [100, 30]); assert.equal(S.wq.length, 131); assert.match(S.wq[0].body, /جدول/); F({ id:"n1", approval:false }); assert.equal(S.wq[0].att_text, "جدول"); assert.equal(Q.length, 2); });
+test("v817: ملف مرفق محذوف بعد قراءته لا يُطلب، ورمز رد المخزن يظهر في السجل", () => {
+  assert.match(a201, /x\.att_text === null && !\(failed/); assert.match(a201, /\[400, 404\]\.includes/);
+  const a212 = R("modules/add212.js"), errTx = new Function(a212.match(/function errTx[^\n]+/)[0] + "; return errTx;")();
+  assert.equal(errTx({ name:"StorageUnknownError", message:"{}", originalError:{ status:400 } }), "StorageUnknownError (400)"); assert.equal(errTx(new Error("خطأ")), "خطأ"); assert.equal(errTx({ code:"42501" }), "42501"); });

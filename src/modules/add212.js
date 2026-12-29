@@ -15,5 +15,5 @@ function ceClean(s){
     .replace(/([?&](token|p_s|code|key|access_token|refresh_token)=)[^&\s"]+/gi, "$1<redacted>");
 }
 /* نص الخطأ: خطأ شبكة من المخزن رسالته «{}» فيُكتب اسمه، وكائن بلا رسالة يُكتب رمزه */
-function errTx(e){ return e?.message && e.message !== "{}" ? e.message : e?.name || e?.code || String(e); }
+function errTx(e){ const st = +e?.originalError?.status || 0; return (e?.message && e.message !== "{}" ? e.message : e?.name || e?.code || String(e)) + (st ? ` (${st})` : ""); }
 function logErr(ctx, e){ try { const m = errTx(e); console.warn(ctx, m); ceLog(`[${ctx}] ${m}`, e?.stack); } catch (_) { /* لا يُسجَّل فشل الإبلاغ نفسه حتى لا يتكرر */ } }
