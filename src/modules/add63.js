@@ -134,7 +134,7 @@ function pFindBase(v){ const val = String(v || "").trim(); if (!val) return;
   if (w) return pFillLetter(w);
   toast("رقم الكتاب غير موجود في إنجاز"); }
 /* دروس جدول الكتاب الواصل من وثيقة ملتصق الكلمات، بقارئ الجداول نفسه (WT) */
-const pMosId = (name, area) => { const ar = String(area || "").replace(/\(?ق\s*\d+\)?/, ""), L = S.mosques.filter(m => WC.sub(m.name, name) && (!ar || !m.area || WC.sub(m.area, ar))), X = L.filter(m => nkey(m.name) === nkey(String(name).replace(/^مسجد\s+/, ""))); return (X.length === 1 ? X[0] : L.length === 1 ? L[0] : null)?.id || ""; };   // التعدد لا يُخمَّن
+const pMosId = (name, area) => { const ar = String(area || "").replace(/\(?ق\s*\d+\)?/, ""), L = S.mosques.filter(m => [m.name, ...mosAka(m)].some(x => WC.sub(x, name)) && (!ar || !m.area || WC.sub(m.area, ar))), X = L.filter(m => nkey(m.name) === nkey(String(name).replace(/^مسجد\s+/, ""))); return (X.length === 1 ? X[0] : L.length === 1 ? L[0] : null)?.id || ""; };   // التعدد لا يُخمَّن
 const wqRowActs = w => (wtRead(w)?.rows || []).map(r => ({ lect:r.lect, mosRaw:[r.mosque, r.area].filter(Boolean).join("، "), days:DAYS.map((d, i) => r.day.includes(d) ? i : -1).filter(i => i >= 0), time:r.time, type:r.prog, title:r.title || "", comm:wqComm(w) || "", mosque:pMosId(r.mosque, r.area) }));
 /* الشيخ والمسجد من نص الكتاب: درس واحد في الجدول يُؤخذ منه، وعدة دروس لا يُخمَّن أيها، والنص بلا جدول يُقرأ بعبارته */
 function wqLectMos(w){ const L = [wqParent(w), w].filter(Boolean); for (const x of L) { const R = wqRowActs(x); if (R.length) return R.length > 1 ? { lect:"", mos:"" } : { lect:R[0].lect, mos:"مسجد " + R[0].mosRaw }; }
