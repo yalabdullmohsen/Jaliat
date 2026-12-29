@@ -112,7 +112,7 @@ function prepImage(file){ /* Otsu threshold + upscale small images */
 }
 /* =============== 2) Request form (القائمة في add359) =============== */
 const sel = (id, opts, v, ph) => `<select class="f" id="${id}"><option value="">${ph || "—"}</option>${opts.map(o => `<option${o === v ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
-/* خانات «تعديل بيانات الطلب» داخل نافذة الطلب (reqForm في add360) */
+/* خانات «بيانات المعاملة» داخل نافذة الطلب (reqForm في add360) */
 function reqEdit(r){ const d = r.data || {}, a = (d.acts || [])[0] || {}, un = isUnreg(r), coords = S.coords.filter(c => c.comm && c.comm === d.comm);
   return `<div class="g2">${fld("rq-org", "الجهة الطالبة", `<input class="f" id="rq-org" value="${esc(d.org || "")}"${dis()}>`)}${fld("rq-comm", "الجالية", sel("rq-comm", commNames, d.comm))}</div>
     <div class="g2">${fld("rq-coord", "المنسق / الموقّع", `<input class="f" id="rq-coord" value="${esc(d.coord || "")}" list="rq-cl"><datalist id="rq-cl">${coords.map(c => `<option value="${esc(c.name)}">`).join("")}</datalist>`)}${fld("rq-phone", "الهاتف", `<input class="f num" id="rq-phone" dir="ltr" value="${esc(d.phone || coords.find(c => c.name === d.coord)?.phone || "")}">`)}</div>

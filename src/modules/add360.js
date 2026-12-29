@@ -20,6 +20,7 @@ function rd5Cmp(r){ const d = r.data || {}; if (rqKind(r) !== "تجديد" || !d
   return `<div class="rd5-c" role="table">${[["", "الموافقة السابقة", "المطلوب"], ...R].map((y, i) => `<div role="row"${i ? "" : ` class="h"`}>${y.map((c, n) => `<span role="${n ? "cell" : "rowheader"}">${esc(c)}</span>`).join("")}</div>`).join("")}</div>`; }
 function rd5Log(r, L){ const d = r.data || {}, E = [[r.created_at, d.src === "portal" ? "أرسل المنسق الطلب" : "سُجّل الطلب", d.by?.name || ""]];
   if (d.ack?.at) E.push([d.ack.at, "تأكيد الاستلام للمنسق", whoName(d.ack.by)]); if (d.owner?.at) E.push([d.owner.at, `إسناد الطلب إلى ${pname(d.owner.id)}`, whoName(d.owner.by)]); if (d.done?.at) E.push([d.done.at, "تم عمل اللازم", whoName(d.done.by)]);
+  E.push(...rfLog(r));
   if (d.reply_at && PIN.hasReply(r)) E.push([d.reply_at, "حُفظ الرد في البوابة", ""]);
   (L || []).filter(x => x.status !== "جديد").forEach(x => E.push([x.at, `الحالة: ${x.status}`, ""]));
   return `<ol class="rd5-l">${E.filter(x => x[0]).sort((a, b) => String(a[0]).localeCompare(String(b[0]))).map(x => `<li><b>${esc(x[1])}</b><span>${esc([x[2], fmtTime(x[0])].filter(Boolean).join(" · "))}</span></li>`).join("")}</ol>`; }
@@ -50,7 +51,7 @@ function rd5Body(r, dec){ const d = r.data || {}, k = rqKind(r), open = rq5Open(
     ${rd5Sec("who", "مقدم الطلب", 0, rd5WhoList(who))}${what ? rd5Sec("what", k === "استفسار" ? "نص الاستفسار" : ed ? "النشاط" : "ما يطلبه المنسق", A > 1 ? A : 0, what) : ""}${rd5Files(r)}
     ${["حجز قاعة", "استبدال خطيب", "استفسار", "تحديث بيانات"].includes(k) || (ed && open) ? "" : part(rqPermitBox, r)}${own ? rd5Fold("reply", "رد نصي للمنسق (اختياري)", reply) : rd5Sec("reply", "الرد على المنسق", 0, reply)}
     ${rd5Fold("log", "سجل المعاملة والإسناد", part(rq340Flow, r, !own) + rd5Log(r) + (staffReqHasJourney(r) && k !== "تحديث بيانات" ? part(() => pcBar(procState("activity", { req:r }), "req:" + r.id)) : ""))}
-    <details class="rd5-s rd5-e"${r.status === "بانتظار الموافقة" ? " open" : ""}><summary>${own ? "تعديل بيانات الطلب" : open ? "تسجيل الموافقة وتعديل بيانات الطلب" : "بيانات الطلب المسجلة"}</summary>${part(rqAckBox, r)}${reqEdit(r)}${part(reqLinks, r)}${reqTools(r)}</details></div>`; }
+    <details class="rd5-s rd5-e"${r.status === "بانتظار الموافقة" ? " open" : ""}><summary>${own ? "بيانات المعاملة" : open ? "تسجيل الموافقة وبيانات المعاملة" : "بيانات الطلب المسجلة"}</summary>${part(rqAckBox, r)}${reqEdit(r)}${part(reqLinks, r)}${reqTools(r)}</details></div>`; }
 /* الاعتماد من التذييل للطلبات التي تضيف أنشطة. وما له بطاقة قرار يُعتمد منها وحدها */
 function rd5Foot(r, dec){ const k = rqKind(r), wait = r.status === "بانتظار الموافقة", no = !S.canWrite || k === "استفسار" || !rq5Open(r) || isSubst(r) || (isEdit354(r) && dec) || (["تحديث بيانات", "حجز قاعة"].includes(k) && !(r.data?.acts || []).length);
   return `<button type="button" class="btn" data-rqpdf="${esc(r.id)}">${icon("i-doc")} طباعة / PDF</button>${S.canWrite ? `<button class="btn btn-primary" data-rqsave${wait ? "" : " hidden"}>حفظ التعديلات</button>` : ""}${no ? "" : `<button class="btn btn-ok${wait ? " nt-pulse" : ""}" data-rqapprove disabled>${icon("i-plus")} اعتماد وإضافة الأنشطة للنظام</button>`}<button class="btn btn-ghost" data-close>إغلاق</button>`; }
@@ -71,7 +72,7 @@ async function reqForm(id){
   if (!inq) void flowShow("request", id, "req:" + id, b.querySelector(".rd5-h"));
   await Promise.allSettled([asks && rqApprovalUi(r, policy), reqFiles(r), rqPlan(r),
     Promise.all([log, jr]).then(([L, j]) => { const box = b.isConnected && now() && b.querySelector('[data-rd5="log"]'); if (!box) return; const ol = box.querySelector(".rd5-l"); if (ol) ol.outerHTML = rd5Log(r, L); if (j) box.insertAdjacentHTML("beforeend", jrHTML(j)); }).catch(e => logErr("reqForm:log", e))]); }
-/* «حفظ التعديلات» يظهر مع فتح «تعديل بيانات الطلب» وحده */
+/* «حفظ التعديلات» يظهر مع فتح «بيانات المعاملة» وحده */
 document.addEventListener("toggle", ev => { if (!ev.target.matches?.(".rd5-e")) return; const b = $(".drawer-f [data-rqsave]"); if (b) b.hidden = !ev.target.open; }, true);
 /* جواب الاستفسار ينهي الإجراء. ردّ على طلب تشغيلي لا يمنح الموافقة أو ينهي العمل. */
 async function rd5Reply(t){ const r = S.reqs.find(x => x.id === S.form?.id), v = $("#rq-reply")?.value.trim() || "", m = t.dataset.rd5; if (!r) return;

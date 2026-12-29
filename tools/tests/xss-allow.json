@@ -966,7 +966,6 @@
   },
   "src/modules/add359.js": {
    "at": 2,
-   "r.rn ? part(rq5RenewBtns, r) : lt353Ok(r) ? `<button type=\"button\" class=\"btn btn-ghost\" data-lt353=\"${esc(r.id)}\">نسخ الكتاب</button>` : \"\"": 1,
    "two ? `<span class=\"chip bad\">جوابان مختلفان</span>${two.map(y => `<span class=\"s\">${esc(y.comm)}: ${y.answer === \"نعم\" ? \"يريد التجديد\" : \"لا يريد التجديد\"}</span>`).join(\"\")}` : \"\"": 1
   },
   "src/modules/add360.js": {
@@ -1426,7 +1425,7 @@
    "fld(\"u-user\", \"اسم المستخدم (للدخول)\", `<input class=\"f\" id=\"u-user\" dir=\"ltr\" autocapitalize=\"none\" spellcheck=\"false\" value=\"${esc(u.username||\"\")}\" placeholder=\"ahmad\">`, \"بحروف إنجليزية صغيرة أو أرقام، بدون مسافات. تغييره يغيّر اسم الدخول فورًا\")": 1,
    "foot || \"\"": 1,
    "hint": 1,
-   "i+1": 3,
+   "i+1": 2,
    "id ? part(cmBlock, \"acts\", id) : \"\"": 1,
    "id || preset ? \"\" : part(actDraftBox)": 1,
    "input": 1,
@@ -1482,6 +1481,43 @@
    "rec ? \"\" : fld(\"ac-civil\", \"الرقم المدني\", `<input class=\"f num\" id=\"ac-civil\" dir=\"ltr\" inputmode=\"numeric\" maxlength=\"12\" value=\"${esc(x.civil)}\"${acEdit() ? \"\" : ` placeholder=\"${esc(a.civil)}\"`}${esc(off)}>`, acEdit() ? \"به يدخل البوابة\" : \"\")": 1,
    "rec ? \"\" : fld(\"ac-role\", \"الصفة\", `<select class=\"f\" id=\"ac-role\"${esc(off)}>${[\"منسق\", \"نائب\", \"شيخ\"].map(r => `<option value=\"${esc(r)}\"${r === x.role ? \" selected\" : \"\"}>${PF_ROLE[r]}</option>`).join(\"\")}</select>`)": 1,
    "fld(\"ac-comm\", \"الجالية\", `<select class=\"f\" id=\"ac-comm\"${esc(off)}>${comms.map(c => `<option${c === x.comm ? \" selected\" : \"\"}>${esc(c)}</option>`).join(\"\")}</select>`)": 1
+  },
+  "src/modules/add467.js": {
+   "d": 1,
+   "fld(\"rf-0-kh\", \"المسجد\", `<select class=\"f\" id=\"rf-0-kh\" data-was=\"${esc(cur)}\">${opts(K, cur, a.mosque || a.mosRaw || \"اختر المسجد\")}</select>`)": 1,
+   "fld(\"rf-0-reason\", \"السبب\", rfIn(\"rf-0-reason\", a.reason, ` list=\"rf-why\" maxlength=\"200\"`))": 1,
+   "fld(\"rf-0-sub\", \"الخطيب البديل\", rfIn(\"rf-0-sub\", a.sub, ` maxlength=\"120\"`), \"لا يُعتمد إلا بديل معتمد من الوزارة. وتغيير الاسم يمسح رقمه المدني المحفوظ فيُكتب عند الاعتماد\")": 1,
+   "fld(\"rf-0-subPhone\", \"هاتف البديل\", rfIn(\"rf-0-subPhone\", a.subPhone, ` dir=\"ltr\" inputmode=\"numeric\" maxlength=\"16\"`))": 1,
+   "fld(\"rf-e-lect\", \"المحاضر\", rfIn(\"rf-e-lect\", e.lect, ` list=\"rf-lects\" maxlength=\"200\"`))": 1,
+   "fld(\"rf-e-mosque\", \"المسجد\", rfIn(\"rf-e-mosque\", e.mosque, ` maxlength=\"120\"`))": 1,
+   "fld(\"rf-h-day\", \"التاريخ\", rfDate(\"rf-h-day\", h.day))": 1,
+   "fld(\"rf-h-from\", \"من الساعة\", rfIn(\"rf-h-from\", h.from, ` type=\"time\"`))": 1,
+   "fld(\"rf-h-people\", \"الحضور المتوقع\", rfIn(\"rf-h-people\", h.people, ` inputmode=\"numeric\" maxlength=\"5\"`))": 1,
+   "fld(\"rf-h-title\", \"عنوان النشاط\", rfIn(\"rf-h-title\", h.title, ` maxlength=\"200\"`))": 1,
+   "fld(\"rf-h-to\", \"إلى الساعة\", rfIn(\"rf-h-to\", h.to, ` type=\"time\"`))": 1,
+   "fld(\"rf-h-type\", \"نوع النشاط\", `<select class=\"f\" id=\"rf-h-type\">${opts([...new Set([...RF_HALL, h.type].filter(Boolean))], h.type)}</select>`)": 1,
+   "fld(rfId(i, \"area\"), \"المنطقة\", rfIn(rfId(i, \"area\"), m?.area || a.area, ` list=\"rf-areas\" maxlength=\"80\"`))": 1,
+   "fld(rfId(i, \"end\"), \"إلى تاريخ\", rfDate(rfId(i, \"end\"), a.end))": 1,
+   "fld(rfId(i, \"gov\"), \"المحافظة\", `<select class=\"f\" id=\"${esc(rfId(i, \"gov\"))}\">${opts(GOVS, a.gov || m?.gov || \"\", \"اختر المحافظة\")}</select>`)": 1,
+   "fld(rfId(i, \"lect\"), \"المحاضر\", rfIn(rfId(i, \"lect\"), a.lect, ` list=\"rf-lects\" maxlength=\"300\" placeholder=\"أكثر من محاضر؟ افصل بينهم بـ /\"`))": 1,
+   "fld(rfId(i, \"mos\"), \"المسجد\", rfIn(rfId(i, \"mos\"), m ? rfMosLabel(m) : a.mosRaw || a.mosque, ` list=\"rf-mos\" maxlength=\"160\"`))": 1,
+   "fld(rfId(i, \"people\"), \"الحضور المتوقع\", `<select class=\"f\" id=\"${esc(rfId(i, \"people\"))}\">${opts(ppl, String(a.people || \"\"), \"غير محدد\")}</select>`)": 1,
+   "fld(rfId(i, \"start\"), \"من تاريخ\", rfDate(rfId(i, \"start\"), a.start), \"للمحاضرة يومها، وللدورة بدايتها\")": 1,
+   "fld(rfId(i, \"summary\"), \"النبذة\", `<textarea class=\"f\" id=\"${esc(rfId(i, \"summary\"))}\" rows=\"2\" maxlength=\"1200\">${esc(a.summary || \"\")}</textarea>`)": 1,
+   "fld(rfId(i, \"title\"), \"العنوان\", rfIn(rfId(i, \"title\"), a.title, ` maxlength=\"200\"`))": 1,
+   "fld(rfId(i, \"type\"), \"نوع النشاط\", `<select class=\"f\" id=\"${esc(rfId(i, \"type\"))}\">${opts([...new Set([...TYPES, a.type].filter(Boolean))], a.type)}</select>`)": 1,
+   "k === \"حجز قاعة\" ? \"\" : fld(\"rf-notes\", \"ملاحظات المنسق\", `<textarea class=\"f\" id=\"rf-notes\" rows=\"3\" maxlength=\"3500\">${esc(d.notes || \"\")}</textarea>`)": 1,
+   "k === \"حجز قاعة\" ? rfHall(d.hall || {}) : k === \"استبدال خطيب\" ? rfSub(A[0] || {}) : k === \"تعديل\" ? rfEdit(d.edit) : A.map((a, i) => rfAct(a, i, A.length, k)).join(\"\")": 1,
+   "k === UNREG_KIND ? fld(rfId(i, \"docNo\"), \"رقم الموافقة\", rfIn(rfId(i, \"docNo\"), a.docNo, ` dir=\"ltr\" maxlength=\"20\"`)) : \"\"": 1,
+   "opts(GOVS, a.gov || m?.gov || \"\", \"اختر المحافظة\")": 1,
+   "opts(K, cur, a.mosque || a.mosRaw || \"اختر المسجد\")": 1,
+   "opts([...new Set([...RF_HALL, h.type].filter(Boolean))], h.type)": 1,
+   "opts([...new Set([...TYPES, a.type].filter(Boolean))], a.type)": 1,
+   "opts(ppl, String(a.people || \"\"), \"غير محدد\")": 1,
+   "rfDays(\"e\", e.days)": 1,
+   "rfDays(i, a.days)": 1,
+   "rfTime(\"rf-e-time\", e.time)": 1,
+   "rfTime(rfId(i, \"time\"), a.time)": 1
   }
  }
 }

@@ -150,7 +150,7 @@ function rq339Print(r){ const d = r.data || {}, k = d.kind || "جديد", h = d.
   w.document.close(); w.onload = () => setTimeout(() => w.print(), 250); if (w.document.readyState === "complete") setTimeout(() => w.print(), 400); }
 
 /* ---- أزرار أعلى الطلب ---- */
-const rqCopyBar = r => ["جديد", "تجديد", "نشاط غير مسجل", "حجز قاعة"].includes(rqKind(r)) ? `<div class="rq339"><button type="button" class="btn btn-primary" data-lt339="copy">${icon("i-doc")} نسخ نص الكتاب</button><button type="button" class="btn" data-lt339="subj">نسخ العنوان</button></div>` : "";
+const rqCopyBar = r => { const c = ["جديد", "تجديد", "نشاط غير مسجل", "حجز قاعة"].includes(rqKind(r)) ? `<button type="button" class="btn btn-primary" data-lt339="copy">${icon("i-doc")} نسخ نص الكتاب</button><button type="button" class="btn" data-lt339="subj">نسخ العنوان</button>` : "", e = rfBtn(r); return c || e ? `<div class="rq339">` + c + e + `</div>` : ""; };
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-rqpdf]"); if (!t) return; ev.preventDefault(); ev.stopImmediatePropagation();
   const r = S.reqs.find(x => String(x.id) === String(t.dataset.rqpdf)); if (r) rq339Print(r); }, true);
 
