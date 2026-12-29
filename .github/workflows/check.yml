@@ -66,13 +66,14 @@ jobs:
       - name: تثبيت Playwright بإصدار ثابت (1.63.0) ومتصفح Chromium واعتمادياته
         run: bash tools/ci-browser.sh chromium
       - name: النواة الإلزامية في متصفح حقيقي
+        id: core
         env:
           PW: /tmp/pw/node_modules/playwright
           ATLAS: /tmp/atlas
           LIMIT: 200
         run: node tools/e2e/pool.js ci-smoke ci-smoke-negative role-matrix
       - name: أطلس الشاشات الحقيقي (بيانات اصطناعية)
-        if: always()
+        if: always() && steps.core.outcome != 'skipped'   # عطل تجهيز المتصفح لا يُحسب فشلًا ثانيًا، فتُعاد الوظيفة وحدها (publish.sh)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: atlas

@@ -40,6 +40,11 @@ function plan(base = "origin/main"){ const mb = git("merge-base", base, "HEAD").
     c = classify(files, of(hand.filter(f => !/^tools\//.test(f)))), lv = Math.max(c.lv, up),
     /* الترحيل ودالة الخادم يبقيان جوهريين (مراجعة مستقلة واختبار قاعدته)، لكن المتصفح يعمل على قاعدة وهمية لا تقرؤهما: اختباراته بحسب تعديل الواجهة وحده */
     ui = files.filter(f => !SQL.test(f)), u = classify(ui, of(hand.filter(f => !/^tools\//.test(f) && !SQL.test(f)))), ul = Math.max(u.lv, up); return { level:NAMES[lv], why:c.why, tests:ul === 2 ? all() : u.src.length || ui.some(f => /^tools\/e2e\//.test(f)) ? related(u.src, ui, ul ? 20 : 6, ul > 0) : [], files:hand }; }
-module.exports = { classify, textOnly, related, plan, NAMES };
+/* الفحص القصير قبل الدفع (tools/preflight.sh): ما أفشل البوابة أخيرًا إن مسّ التعديل شاشات الموظف، وأقرب اختبارين، بلا الطويل */
+const TIMES = JSON.parse(fs.readFileSync(path.join(__dirname, "e2e/times.json"), "utf8")), long = t => Object.entries(TIMES).filter(([k]) => k.split("@")[0] === t.split("@")[0] && (!t.includes("@") || k === t)).reduce((n, [, v]) => n + v, 0) > 60;
+function direct(files, hot){ const ui = files.filter(f => !SQL.test(f)), src = ui.filter(f => (!GEN.test(f) || MAJOR.test(f)) && !/^tools\//.test(f)); if (!src.some(f => /^(src\/|portal|sermon|verify|auth|brand\/)/.test(f))) return [];
+  const near = related(src, ui, 6, false).filter(t => !long(t)), out = src.some(f => /^src\//.test(f)) ? hot.filter(t => all().includes(t.split("@")[0])) : []; for (const t of near.slice(0, out.length ? 2 : 4)) if (!out.some(o => o.split("@")[0] === t)) out.push(t); return out; }
+module.exports = { classify, textOnly, related, plan, direct, NAMES };
 if (require.main === module) { const a = process.argv.slice(2), P = plan(a.find(x => !x.startsWith("--"))); if (a.includes("--matrix")) { const { expand, servers, CORE } = require("./e2e/pool.js"), L = P.tests.filter(t => !CORE.has(t)), k = servers(expand(L));   /* النواة لها وظائفها الإلزامية في check.yml فلا تُعاد هنا */ console.log(JSON.stringify({ tests:L.join(" "), shards:Array.from({ length:k }, (_, i) => `${i + 1}/${k}`) })); }
+  else if (a.includes("--direct")) console.log(P.why.includes("نص فقط") ? "" : direct(P.files, fs.readFileSync(path.join(__dirname, "e2e/hot.txt"), "utf8").split("\n").filter(Boolean)).join(" "));
   else if (a.includes("--json")) console.log(JSON.stringify(P)); else console.log(`المستوى: ${P.level}${P.why.length ? " (" + P.why.join("؛ ") + ")" : ""}\nالاختبارات المرتبطة (${P.tests.length}): ${P.tests.join(" ") || "لا شيء"}`); }

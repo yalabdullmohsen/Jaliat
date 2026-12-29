@@ -19,6 +19,8 @@ python3 tools/csp.py
 python3 tools/ci_check.py
 python3 tools/check-portal-i18n.py
 # الشجرة نفسها نجحت من قبل: لا تُعاد اختباراتها محليًا (البوابة تعيدها دائمًا). أي حرف يتغير يغيّر البصمة
-ix=$(mktemp -u); tree=$(GIT_INDEX_FILE=$ix bash -c 'git read-tree HEAD && git add -A && git write-tree'); rm -f "$ix"; ok=$(git rev-parse --git-dir)/tested; if grep -qx "$tree" "$ok" 2>/dev/null; then echo "# pass (اختُبرت هذه النسخة نفسها)"; else node --test tools/tests/*.test.js; echo "$tree" >> "$ok"; fi
+ix=$(mktemp -u); tree=$(GIT_INDEX_FILE=$ix bash -c 'git read-tree HEAD && git add -A && git write-tree'); rm -f "$ix"; ok=$(git rev-parse --git-dir)/tested; if grep -qx "$tree" "$ok" 2>/dev/null; then echo "# pass (اختُبرت هذه النسخة نفسها)"; else
+  setsid bash tools/preflight.sh > /tmp/preflight.log 2>&1 9>&- & pre=$!   # يعمل مع اختبارات الوحدة لا بعدها، ومجموعته مستقلة فتتوقف كلها ولا تُبقي قفل ship.sh
+  node --test tools/tests/*.test.js || { kill -- -$pre 2>/dev/null; exit 1; }; wait $pre || { echo "FAIL الفحص القصير قبل الدفع"; grep -E "^FAIL|Error|^[0-9]+: " /tmp/preflight.log; exit 1; }; tail -1 /tmp/preflight.log; echo "$tree" >> "$ok"; fi
 git config core.hooksPath .githooks
 python3 tools/pii_scan.py
