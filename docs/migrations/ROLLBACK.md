@@ -96,3 +96,4 @@
 | v820b_ref_typo | ملف: 2026-12-29_v820b_down.sql |
 | v821a_many_prayers | ملف: 2026-12-29_v821a_down.sql |
 | v821b_no_hidden | ملف: 2026-12-29_v821b_down.sql |
+| v822a_row_ready | ملف: 2026-12-29_v822a_down.sql |
