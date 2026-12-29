@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GGAJDA/Z8gNpQIBs/275YvqN2fsFy9JuHZmUaGWkLCg='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://nybuospfwbbtejvjivhd.supabase.co; media-src 'self' data: blob: https://nybuospfwbbtejvjivhd.supabase.co; connect-src 'self' data: blob: https://nybuospfwbbtejvjivhd.supabase.co wss://nybuospfwbbtejvjivhd.supabase.co https://nybuospfwbbtejvjivhd.storage.supabase.co; frame-src 'self' blob: data:; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YYV9NGKmR9pIUov9+MzAqnFsY2rR7qSZuudxF91k9U8='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://nybuospfwbbtejvjivhd.supabase.co; media-src 'self' data: blob: https://nybuospfwbbtejvjivhd.supabase.co; connect-src 'self' data: blob: https://nybuospfwbbtejvjivhd.supabase.co wss://nybuospfwbbtejvjivhd.supabase.co https://nybuospfwbbtejvjivhd.storage.supabase.co; frame-src 'self' blob: data:; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>تأكيد خطبة الجمعة · قسم الجاليات</title><meta name="description" content="تأكيد خطبة الجمعة لدى قسم الجاليات."><meta property="og:type" content="website"><meta property="og:site_name" content="إنجاز"><meta property="og:locale" content="ar_KW"><meta property="og:title" content="تأكيد خطبة الجمعة · قسم الجاليات"><meta property="og:description" content="تأكيد خطبة الجمعة لدى قسم الجاليات."><meta property="og:url" content="https://injazkwt.com/sermon.html"><meta property="og:image" content="https://injazkwt.com/brand/og-portal.jpg?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="تأكيد خطبة الجمعة · قسم الجاليات"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><link rel="icon" href="favicon-32.png"><meta name="theme-color" content="#0F5440">
 <link rel="preload" href="brand/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="brand/tokens.css?v=4"><style>
@@ -20,7 +20,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--font-bod
 h1{font-size:21px;margin:0;text-align:center}
 .who{text-align:center;display:grid;gap:4px;padding:14px;border-radius:var(--radius-md);background:var(--gs)}
 .who b{font-size:var(--fs-xl)}.who span{color:var(--mu);font-size:var(--fs-md)}
-.go{border:0;border-radius:var(--radius-md);min-height:56px;padding:12px 16px;font:inherit;font-weight:700;font-size:var(--fs-lg);background:var(--g);color:#fff;cursor:pointer;box-shadow:0 8px 20px -12px var(--g)}
+#again{margin:14px auto 0;display:block}.go{border:0;border-radius:var(--radius-md);min-height:56px;padding:12px 16px;font:inherit;font-weight:700;font-size:var(--fs-lg);background:var(--g);color:#fff;cursor:pointer;box-shadow:0 8px 20px -12px var(--g)}
 .go:disabled{opacity:.65;cursor:default}.go.done{background:var(--gs);color:var(--g);box-shadow:none;opacity:1}
 .m{text-align:center;font-weight:600;margin:0}.ok{color:var(--g)}.no{color:var(--bad)}
 .msg{text-align:center;margin:0;padding:12px;border-radius:var(--radius-md);background:var(--bads);color:var(--bad);font-weight:600}
@@ -31,16 +31,16 @@ h1{font-size:21px;margin:0;text-align:center}
 <h1 data-t>تأكيد خطبة الجمعة</h1><div id="a" aria-live="polite"><p class="m" data-t>جارٍ التحميل…</p></div><div class="ft">Injaz</div></main>
 <script>
 const U="https://nybuospfwbbtejvjivhd.supabase.co/rest/v1/rpc/",K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im55YnVvc3Bmd2JidGVqdmppdmhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIzNTM2NzUsImV4cCI6MjEwNzkyOTY3NX0.raSv5v4repFqwam7C7l0d5mWABVH44REq_oRfDYzgF4",TK=decodeURIComponent(location.hash.slice(1));
-const rpc=(f,b)=>fetch(U+f,{method:"POST",headers:{"Content-Type":"application/json",apikey:K,Authorization:"Bearer "+K},body:JSON.stringify(b)}).then(r=>r.json());
+const rpc=(f,b)=>fetch(U+f,{method:"POST",headers:{"Content-Type":"application/json",apikey:K,Authorization:"Bearer "+K},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw Object.assign(new Error("server"),{net:1});return r.json()});   /* v831: عطل الخادم كان يُعرض «تم» */
 const e=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),f=d=>String(d||"").split("-").reverse().join("/");
 /* اللغة: ?lang= ثم لغة البوابة المحفوظة على الجهاز (pc-lang)، والترجمات من portal-i18n نفسها، والعربية عند أي تعذّر */
 const LGS=[['ar','العربية',1],['en','English',0],['ur','اردو',1],['bn','বাংলা',0],['ml','മലയാളം',0],['ta','தமிழ்',0],['te','తెలుగు',0],['tl','Filipino',0],['id','Bahasa Indonesia',0],['fa','فارسی',1],['zh','中文',0],['am','አማርኛ',0],['si','සිංහල',0]];
-let D={},LG='ar',I=null;const T=(s,...a)=>{let r=D[s]||s;a.forEach((v,i)=>{r=r.split('{'+i+'}').join(v)});return r};
+let D={},LG='ar',I=null,NET=false;const T=(s,...a)=>{let r=D[s]||s;a.forEach((v,i)=>{r=r.split('{'+i+'}').join(v)});return r};
 const lsG=k=>{try{return localStorage.getItem(k)||''}catch(_){return''}},lsS=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch (_) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ }};
 async function lang(c){const L=LGS.find(x=>x[0]===c)||LGS[0];D={};if(L[0]!=='ar'){try{const r=await fetch('portal-i18n/'+L[0]+'.json?v=40');if(!r.ok)throw 0;D=await r.json()}catch(_){return lang('ar')}}
  LG=L[0];document.documentElement.lang=LG;document.documentElement.dir=L[2]?'rtl':'ltr';document.title=T("تأكيد خطبة الجمعة")+' · '+T("قسم الجاليات");
  document.querySelectorAll('[data-t]').forEach(n=>{if(!n.dataset.t)n.dataset.t=n.textContent;n.textContent=T(n.dataset.t)})}
-function draw(){const a=document.getElementById('a');if(!I){a.innerHTML='<p class="msg">'+e(T("الرابط غير صالح، تواصل مع قسم الجاليات"))+'</p>';return}
+function draw(){const a=document.getElementById('a');if(!I&&NET){a.innerHTML='<p class="msg">'+e(T("تعذّر الاتصال، أعد المحاولة"))+'</p><button class="go" id="again">'+e(T("إعادة المحاولة"))+'</button>';document.getElementById('again').onclick=info;return}if(!I){a.innerHTML='<p class="msg">'+e(T("الرابط غير صالح، تواصل مع قسم الجاليات"))+'</p>';return}
  const dw=new Date(Date.now()+108e5).getUTCDay(),open=dw===5||dw===6;
  a.innerHTML='<div style="display:grid;gap:14px"><div class="who"><b><bdi>'+e(I.name)+'</bdi></b><span>'+T("مسجد {0}",'<bdi>'+e(String(I.mosque||'').replace(/^مسجد\s+/,''))+'</bdi>')+(I.area?' · <bdi>'+e(I.area)+'</bdi>':'')+'</span></div>'+(open?'<button class="go" id="go">'+e(T("أؤكد أنني ألقيت خطبة الجمعة اليوم"))+'</button>':'<p class="msg">'+e(T("التأكيد متاح يوم الجمعة بعد الخطبة، أو يوم السبت."))+'</p>')+'<p class="m" id="m" role="status"></p>'+(I.done&&I.done.length?'<p class="h">'+e(T("خطبك المسجّلة:"))+' <b dir="ltr">'+I.done.slice(0,6).map(f).join(" · ")+'</b></p>':'')+'</div>';
  const b=document.getElementById('go');if(b)b.onclick=async()=>{const lbl=T("أؤكد أنني ألقيت خطبة الجمعة اليوم");b.disabled=true;b.textContent=T("جارٍ التسجيل…");const m=document.getElementById('m');
@@ -49,5 +49,6 @@ function draw(){const a=document.getElementById('a');if(!I){a.innerHTML='<p clas
 (async()=>{const sel=document.getElementById('lg');let c='';try{c=new URLSearchParams(location.search).get('lang')||''}catch (_) { /* ميزة متصفح غير مدعومة أو ألغاها المستخدم: لا أثر على البيانات */ }c=c||lsG('pc-lang')||'ar';
  sel.innerHTML=LGS.map(x=>'<option value="'+x[0]+'" lang="'+x[0]+'">'+x[1]+'</option>').join('');await lang(c);sel.value=LG;
  sel.onchange=async()=>{await lang(sel.value);lsS('pc-lang',LG==='ar'?'':LG);draw()};
- try{const r=await rpc("sermon_info",{p_token:TK});if(!r||!r.ok)throw 0;I=r}catch(_){I=null}draw()})();
+ await info()})();
+async function info(){NET=false;try{const r=await rpc("sermon_info",{p_token:TK});I=r&&r.ok?r:null}catch(_){I=null;NET=true}draw()}
 </script></body></html>

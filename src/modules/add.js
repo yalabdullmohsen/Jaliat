@@ -27,7 +27,9 @@ let hiddenAt = 0;
 document.addEventListener("visibilitychange", async () => {
   if (document.hidden) { hiddenAt = Date.now(); return; }
   const away = hiddenAt ? Date.now() - hiddenAt : 0; hiddenAt = 0;
-  if (S.ready && away > 120000) { try { await loadAll(); live(); schedule(); loadAudit(); loadProfiles(); joinPresence(); } catch(e) { console.error(e); } }
+  if (S.ready && away > 120000) { try { await loadAll(); live(); schedule(); loadAudit(); loadProfiles(); joinPresence();
+    /* v831: ما تغيّر والجهاز ساكن لا يعيده الاتصال المباشر: كانت الطلبات والتصاريح والمهام والحجوزات تبقى قديمة حتى إعادة الفتح. والكتب أثقلها فبعد 10 دقائق */
+    await Promise.all([loadReqs(), loadTasks(), loadNtf(), loadBks(), loadPermits(), away > 6e5 ? loadWq() : 0]); bellRefresh(); navBadge(); schedule(); } catch(e) { console.error(e); } }
 });
 const TBL_AR = { acts:"نشاطًا", khatibs:"بيانات خطيب", notes:"ملاحظة", refs:"سجلًا" };
 function onRemote0(t, p){

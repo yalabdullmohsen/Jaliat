@@ -25,7 +25,7 @@ let bkChannel = null;
 function liveBks(){
   if (bkChannel) sb.removeChannel(bkChannel);
   bkChannel = sb.channel("bk").on("postgres_changes", { event:"*", schema:"public", table:"bookings" }, p => {
-    S.bks = p.eventType === "DELETE" ? S.bks.filter(x => x.id !== p.old?.id) : [...S.bks.filter(x => x.id !== p.new.id), p.new].sort((a, b) => (a.day + a.t_from).localeCompare(b.day + b.t_from));
+    S.bks = liveRows(S.bks, p).sort((a, b) => (a.day + a.t_from).localeCompare(b.day + b.t_from));
     if (p.eventType === "INSERT" && p.new.created_by !== S.me?.id) toast(`حجز جديد: ${hallName(p.new.hall)} ${fmt(p.new.day)}`);
     bellRefresh(); if (S.view === "halls" && $("#drawer").hidden) render();
   }).subscribe();

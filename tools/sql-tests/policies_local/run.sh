@@ -1,6 +1,6 @@
 #!/bin/bash
 # يشغّل ترحيل السياسات (D-13) وتراجعه على Postgres محلي بجداول مبسّطة: التأكد من سلامة الصياغة والتراجع ومن تغيّر الأدوار فقط.
-set -e; D=$(cd "$(dirname "$0")" && pwd); W=/tmp/pol_pg; PORT=5447; M=$D/../../../docs/migrations/2026-12-21_policies_initplan_and_roles
+set -e; D=$(cd "$(dirname "$0")" && pwd); . "$D/../pg.sh" pol; M=$D/../../../docs/migrations/2026-12-21_policies_initplan_and_roles
 rm -rf $W; mkdir -p $W; chown postgres $W
 su postgres -c "/usr/lib/postgresql/16/bin/initdb -D $W/data -A trust >/dev/null && /usr/lib/postgresql/16/bin/pg_ctl -D $W/data -o '-p $PORT -k /tmp' -l $W/log -w start >/dev/null"
 trap 'su postgres -c "/usr/lib/postgresql/16/bin/pg_ctl -D $W/data -m immediate stop >/dev/null"' EXIT

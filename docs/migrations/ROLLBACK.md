@@ -110,3 +110,5 @@
 | v829a_load | ملف: 2026-12-29_v829a_down.sql |
 | v829b_light | ملف: 2026-12-29_v829b_down.sql |
 | v830a_aka_match | ملف: 2026-12-29_v830a_down.sql |
+| v831a_late_memo | ملف: 2026-12-29_v831a_down.sql |
+| v831b_hold_dates | ملف: 2026-12-29_v831b_down.sql |

@@ -20,9 +20,8 @@ async function loadReqs(){ const scope=reqAccountScope();if(!scope)return false;
 let x11Channel = null;
 function live11(){
   if (x11Channel) sb.removeChannel(x11Channel);
-  const up = (L, p) => p.eventType === "DELETE" ? L.filter(x => x.id !== p.old?.id) : [p.new, ...L.filter(x => x.id !== p.new.id)];
   x11Channel = sb.channel("x11")
-    .on("postgres_changes", { event:"*", schema:"public", table:"requests" }, p => { if(S.reqLoadedScope!==reqAccountScope())return; S.reqs = up(S.reqs, p); if (p.eventType === "INSERT" && p.new.created_by !== S.me?.id) { toast(`طلب وارد جديد: ${p.new.data?.org || p.new.data?.comm || ""}`); } bellRefresh(); if (["inbox", "home", "tasks", "myinbox"].includes(S.view) && $("#drawer").hidden) render(); })
+    .on("postgres_changes", { event:"*", schema:"public", table:"requests" }, p => { if(S.reqLoadedScope!==reqAccountScope())return; S.reqs = liveRows(S.reqs, p); if (p.eventType === "INSERT" && p.new.created_by !== S.me?.id) { toast(`طلب وارد جديد: ${p.new.data?.org || p.new.data?.comm || ""}`); } bellRefresh(); if (["inbox", "home", "tasks", "myinbox"].includes(S.view) && $("#drawer").hidden) render(); })
     .subscribe();
 }
 
@@ -206,7 +205,7 @@ async function rqApprove1(){ const F = S.form;
   try {
     if (!docBy[f.doc]) await T.ref("docs", [...S.docs, { no:f.doc, date:f.date || f.start, subj:f.subj || `موافقة ${todo[0]?.type || "نشاط"}، ${f.comm}`, comm:f.comm, start:f.start, end:f.end, notes:f.coord ? "المنسق: " + f.coord : "" }]);
     let n = Math.max(0, ...[...S.acts.values()].map(a => a.n || 0));
-    for (const a of todo) { n++; const x = actClean(a); await T.put("acts", null, { ...x, comm:f.comm, doc:f.doc, start:"", end:"", status:"مجدول", n }); }
+    for (const a of todo) { n++; const x = actClean(a); await T.put("acts", null, { ...x, comm:f.comm, doc:f.doc, start:"", end:"", status:"مجدول", n }, nidOf(a)); }
     $("#rq-st").value = "معتمد"; if (!(await rqSave(true))) return; closeForm(F); toast(`اعتُمد الطلب وأُضيف ${arCount(todo.length, "نشاط")}`); render();
   } catch (e) { writeFail(e); }
 }

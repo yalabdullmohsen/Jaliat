@@ -21,8 +21,8 @@ insert into acts select 'a' || i, 'com_m', jsonb_build_object('n', i, 'lect', '�
   (1,'2600-0001','ج1','مجدول'), (2,'2600-0001-02','ج1','مجدول'), (3,'2600-0001','ج2','مجدول'), (4,'2600-0002','ج3','مجدول'), (5,'2600-0002','ج2','مجدول'), (6,'2600-0003','ج1','مجدول'),
   (7,'2600-0004','ج1','مجدول'), (8,'2600-0005','ج1','مجدول'), (9,'2600-0001','ج1','ملغى'), (10,'2600-0006','ج1','مجدول'), (11,'','ج1','مجدول'), (12,'2600-0001','','مجدول')) v(i, doc, cm, st);
 insert into acts values ('f1','com_f','{"n":1,"doc":"2600-0001","comm":"ن1","status":"مجدول"}');
-\i /tmp/act_coord_pg/up.sql
-\i /tmp/act_coord_pg/up.sql
+\ir up.sql
+\ir up.sql
 select ok((select string_agg(ref, ' ' order by ref) from source_conflicts()) = 'a1 a2 a5 a7', 'المختلف وحده: ' || (select string_agg(ref, ' ' order by ref) from source_conflicts()));
 select ok((select detail from source_conflicts() where ref = 'a5') = 'النشاط 5: ج2، والكتاب 2600-0002: ج1، ج3', 'هاتف مشترك بين جاليتين يُعرض بهما');
 select ok((select count(*) from private.act_coord_diff(array['com_f'])) = 0, 'كتاب قسم آخر لا يُقرأ');
@@ -34,7 +34,7 @@ select ok(act_coord_ok('a1') = 1 and act_coord_ok('a1') = 0 and act_coord_ok('a3
 select ok((select string_agg(ref, ' ' order by ref) from source_conflicts()) = 'a2 a5 a7' and (select count(*) from sensitive_audit) = 1, 'بعد «النقل مقصود» لا يعود');
 update acts set data = data || '{"comm":"ج3"}' where id = 'a1'; select ok((select count(*) from source_conflicts() where ref = 'a1') = 1, 'تغيّر المنسق بعد التأكيد يعيد التنبيه');
 select ok(not has_function_privilege('anon', 'act_coord_ok(text)', 'execute'), 'الزائر لا يستدعيها');
-\i /tmp/act_coord_pg/down.sql
+\ir down.sql
 select ok((select f from before) = pg_get_functiondef('source_conflicts()'::regprocedure) and to_regprocedure('private.act_coord_diff(text[])') is null, 'التراجع يعيد الأصل');
 select ok(to_regprocedure('act_coord_ok(text)') is null, 'التراجع يحذف الزر');
 select 'OK: منسق النشاط يطابق كتابه، والتراجع سليم';

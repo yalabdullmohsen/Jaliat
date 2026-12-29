@@ -34,26 +34,28 @@ function rd5Inquiry(r){ const d = r.data || {}, live = rq5Open(r) && S.canWrite,
     ${rd5Sec("reply", "الرد على المنسق", 0, live ? `${whyChips("ask", "rq-reply")}<textarea class="f" id="rq-reply" rows="5" aria-label="الرد على المنسق" placeholder="اكتب الرد، ويظهر للمنسق في البوابة">${esc(d.reply || "")}</textarea>` : `<p class="rd5-q" dir="auto">${esc(d.reply || "لا يوجد رد")}</p>`)}
     ${rd5Fold("log", "بيانات المنسق وسجل المعاملة", rd5WhoList(rd5Who(r).filter(x => x[0] !== "الموضوع")) + part(rq340Flow, r, false) + rd5Log(r))}</div>`; }
 const rd5InqFoot = r => rq5Open(r) && S.canWrite ? `<button type="button" class="btn btn-primary" data-rd5="send">إرسال الرد وإغلاق الاستفسار</button>${ibCanDiscardNow(r) ? `<button type="button" class="btn btn-ghost bad-t" data-ibdiscard="${esc(r.id)}">حذف بلا رد</button>` : ""}` : `<button type="button" class="btn btn-ghost" data-close>إغلاق</button>`;
+/* v831: تعذّرت بطاقة القرار: يُقال ذلك ويُعاد طلبها، ولا يظهر مكانها زر الاعتماد العام */
+const RD5_ERR = `<div class="check warn rd5-err" role="alert"><b>تعذّر تحميل بطاقة القرار</b><span>لا يُعتمد هذا الطلب قبل ظهورها.</span><button type="button" class="btn" data-rd5="again">إعادة المحاولة</button></div>`;
 /* بطاقة القرار: الحجز والاستبدال والتعديل والإيقاف تنتظر رد الخادم، وكتاب التجديد من بيانات الجهاز */
 async function rd5Decision(r, policy){ const kind = rqKind(r);
   if (kind === "حجز قاعة") { await hallRead(r); return hallBlock(r); }
   if (kind === "تجديد" && r.data.renew_of) return rnBlock(r.data.renew_of);
   const sub = isSubst(r); if (!sub && !isEdit354(r)) return "";
   const [{ data, error }, p] = await Promise.all([sb.rpc(sub ? "subst_preview" : "act_edit_preview", { p_req:r.id }), policy]);
-  if (error || !data) { logErr(sub ? "add353:preview" : "add354:preview", error || new Error("بلا نتيجة")); return ""; }
+  if (error || !data) { logErr(sub ? "add353:preview" : "add354:preview", error || new Error("بلا نتيجة")); return RD5_ERR; }
   return sub ? sb353Card(r, data, rqMayDecide(p, r)) : ae354Html(r, data, rqMayDecide(p, r)); }   /* قرار v713: الموظف المخوّل في قسمه يعتمد هذين النوعين */
-function rd5Body(r, dec){ const d = r.data || {}, k = rqKind(r), open = rq5Open(r), A = (d.acts || []).length, own = isSubst(r) && !!dec, card = dec.includes('class="rn2'), ed = isEdit354(r) && !!dec, acts = own ? "" : part(rq5Acts, r);   /* own: بطاقة الاستبدال فيها المسجد والبديل وهاتفه والسبب، فلا تتكرر */
+function rd5Body(r, dec){ const d = r.data || {}, k = rqKind(r), open = rq5Open(r), A = (d.acts || []).length, own = isSubst(r) && !!dec && dec !== RD5_ERR, card = dec.includes('class="rn2'), ed = isEdit354(r) && !!dec && dec !== RD5_ERR, acts = own ? "" : part(rq5Acts, r);   /* own: بطاقة الاستبدال فيها المسجد والبديل وهاتفه والسبب، فلا تتكرر */
   const what = (own ? "" : (acts ? `<div class="rd5-acts">${acts}</div>` : "") + part(rd5Cmp, r)) + (d.notes && !ed ? `<p class="rk-note"><b>ملاحظات المنسق</b><span dir="auto">${esc(d.notes)}</span></p>` : "") + rd5Act(r) + part(rq340Team, r);
   const reply = fld("rq-reply", "ردّ القسم للمنسق (يظهر له في البوابة)", `${open && S.canWrite && !["حجز قاعة", "استبدال خطيب", "إيقاف"].includes(k) && !d.edit ? whyChips(whyFor(r), "rq-reply") : ""}<textarea class="f" id="rq-reply" rows="4" placeholder="مثال: تم اعتماد الطلب ويصلكم التصريح">${esc(d.reply || "")}</textarea>`)
     + (open && S.canWrite ? `<div class="br-acts"><button type="button" class="btn" data-rd5="send">إرسال الرد</button>${rq5Miss(r).length ? `<button type="button" class="btn btn-ghost" data-rd5="need">كتابة النواقص في الرد</button>` : ""}${["حجز قاعة", "استبدال خطيب", "إيقاف"].includes(k) || d.edit ? "" : `<button type="button" class="btn btn-ghost bad-t" data-rd5="no">رفض الطلب وإرسال السبب</button>`}</div>` : "");
-  const go = dec + (card ? "" : part(rqDoneBox, r)), who = rd5Who(r).filter(x => !(own || ed) || x[0] !== "الموضوع");
+  const go = dec + (card || dec === RD5_ERR ? "" : part(rqDoneBox, r)), who = rd5Who(r).filter(x => !(own || ed) || x[0] !== "الموضوع");
   return `${k === "تحديث بيانات" ? `<div class="rqp"></div>` : ""}${part(rqRestBox, r)}${part(rqCoverBox, r)}<div class="rd5">${part(rd5Head, r, null, own)}${part(rqaBox, r)}${part(relRow, relReq(r))}${rqCopyBar(r)}${go ? `<div class="rd5-go">${go}</div>` : ""}
     ${rd5Sec("who", "مقدم الطلب", 0, rd5WhoList(who))}${what ? rd5Sec("what", k === "استفسار" ? "نص الاستفسار" : ed ? "النشاط" : "ما يطلبه المنسق", A > 1 ? A : 0, what) : ""}${rd5Files(r)}
-    ${["حجز قاعة", "استبدال خطيب", "استفسار", "تحديث بيانات"].includes(k) || (ed && open) ? "" : part(rqPermitBox, r)}${own ? rd5Fold("reply", "رد نصي للمنسق (اختياري)", reply) : rd5Sec("reply", "الرد على المنسق", 0, reply)}
+    ${["حجز قاعة", "استبدال خطيب", "استفسار", "تحديث بيانات"].includes(k) || ((ed || dec === RD5_ERR) && open) ? "" : part(rqPermitBox, r)}${own ? rd5Fold("reply", "رد نصي للمنسق (اختياري)", reply) : rd5Sec("reply", "الرد على المنسق", 0, reply)}
     ${rd5Fold("log", "سجل المعاملة والإسناد", part(rq340Flow, r, !own) + rd5Log(r) + (staffReqHasJourney(r) && k !== "تحديث بيانات" ? part(() => pcBar(procState("activity", { req:r }), "req:" + r.id)) : ""))}
     <details class="rd5-s rd5-e"${r.status === "بانتظار الموافقة" ? " open" : ""}><summary>${own ? "بيانات المعاملة" : open ? "تسجيل الموافقة وبيانات المعاملة" : "بيانات الطلب المسجلة"}</summary>${part(rqAckBox, r)}${reqEdit(r)}${part(reqLinks, r)}${reqTools(r)}</details></div>`; }
 /* الاعتماد من التذييل للطلبات التي تضيف أنشطة. وما له بطاقة قرار يُعتمد منها وحدها */
-function rd5Foot(r, dec){ const k = rqKind(r), wait = r.status === "بانتظار الموافقة", no = !S.canWrite || k === "استفسار" || !rq5Open(r) || isSubst(r) || (isEdit354(r) && dec) || (["تحديث بيانات", "حجز قاعة"].includes(k) && !(r.data?.acts || []).length);
+function rd5Foot(r, dec){ const k = rqKind(r), wait = r.status === "بانتظار الموافقة", no = !S.canWrite || k === "استفسار" || !rq5Open(r) || isSubst(r) || isEdit354(r) || (["تحديث بيانات", "حجز قاعة"].includes(k) && !(r.data?.acts || []).length);
   return `<button type="button" class="btn" data-rqpdf="${esc(r.id)}">${icon("i-doc")} طباعة / PDF</button>${S.canWrite ? `<button class="btn btn-primary" data-rqsave${wait ? "" : " hidden"}>حفظ التعديلات</button>` : ""}${no ? "" : `<button class="btn btn-ok${wait ? " nt-pulse" : ""}" data-rqapprove disabled>${icon("i-plus")} اعتماد وإضافة الأنشطة للنظام</button>`}<button class="btn btn-ghost" data-close>إغلاق</button>`; }
 async function reqForm(id){
   let r = S.reqs.find(x => x.id === id);
@@ -75,7 +77,7 @@ async function reqForm(id){
 /* «حفظ التعديلات» يظهر مع فتح «بيانات المعاملة» وحده */
 document.addEventListener("toggle", ev => { if (!ev.target.matches?.(".rd5-e")) return; const b = $(".drawer-f [data-rqsave]"); if (b) b.hidden = !ev.target.open; }, true);
 /* جواب الاستفسار ينهي الإجراء. ردّ على طلب تشغيلي لا يمنح الموافقة أو ينهي العمل. */
-async function rd5Reply(t){ const r = S.reqs.find(x => x.id === S.form?.id), v = $("#rq-reply")?.value.trim() || "", m = t.dataset.rd5; if (!r) return;
+async function rd5Reply(t){ const r = S.reqs.find(x => x.id === S.form?.id), v = $("#rq-reply")?.value.trim() || "", m = t.dataset.rd5; if (!r) return; if (m === "again") return reqForm(r.id);
   if (m === "need") { const L = rq5Miss(r), el = $("#rq-reply"); if (el) { el.value = `نرجو استكمال البيانات التالية في طلبكم ${rqNo(r)}:\n${L.map(x => "• " + x).join("\n")}`; el.focus(); } return toast("راجع النص ثم اضغط «إرسال الرد»"); }
   if (v.length < 3) { $("#rq-reply")?.focus(); return toast(m === "no" ? "اكتب سبب الرفض في الرد أولًا" : "اكتب الرد أولًا"); }
   if (!S.canWrite || !rq5Open(r) || (m === "no" && (["حجز قاعة", "استبدال خطيب", "إيقاف"].includes(rqKind(r)) || r.data?.edit || rq5Inq(r)))) return;

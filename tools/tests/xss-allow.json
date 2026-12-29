@@ -116,7 +116,7 @@
    "r.all": 1,
    "r.ontime": 1,
    "sel(\"tk-m\", months, ym, \"كل الفترات\")": 1,
-   "S.f.tkp ? `<h3 class=\"sd-hd\">مهام ${esc(pname(S.f.tkp))} المنجزة</h3>` + achList(S.tasks.filter(t => t.assignee === S.f.tkp && t.status === \"منجزة\" && (!ym || (t.done_at || \"\").startsWith(ym))), true) : `<p class=\"hint\">اضغط على اسم الموظف لعرض مهامه المنجزة.</p>`": 1,
+   "S.f.tkp ? `<h3 class=\"sd-hd\">مهام ${esc(pname(S.f.tkp))} المنجزة</h3>` + achList(S.tasks.filter(t => t.assignee === S.f.tkp && t.status === \"منجزة\" && (!ym || kwIso(t.done_at).startsWith(ym))), true) : `<p class=\"hint\">اضغط على اسم الموظف لعرض مهامه المنجزة.</p>`": 1,
    "achList(sh, true, true)": 1,
    "t.no": 1,
    "ro": 4,
@@ -973,7 +973,7 @@
    "two ? `<span class=\"chip bad\">جوابان مختلفان</span>${two.map(y => `<span class=\"s\">${esc(y.comm)}: ${y.answer === \"نعم\" ? \"يريد التجديد\" : \"لا يريد التجديد\"}</span>`).join(\"\")}` : \"\"": 1
   },
   "src/modules/add360.js": {
-   "[\"حجز قاعة\", \"استبدال خطيب\", \"استفسار\", \"تحديث بيانات\"].includes(k) || (ed && open) ? \"\" : part(rqPermitBox, r)": 1,
+   "[\"حجز قاعة\", \"استبدال خطيب\", \"استفسار\", \"تحديث بيانات\"].includes(k) || ((ed || dec === RD5_ERR) && open) ? \"\" : part(rqPermitBox, r)": 1,
    "acts": 1,
    "body": 2,
    "go": 1,

@@ -101,6 +101,8 @@
 "qa6PrtY":async function(t,e){if(!t||t.saving)return;t.saving=!0;const n=S.form===t?[...document.querySelectorAll("#drawer .drawer-f .btn:not([data-close])")].filter(i=>!i.disabled):[],s=n.find(i=>i.matches(".btn-primary"))||n[0],a=s?.innerHTML;for(const i of n)i.disabled=!0;s&&(s.textContent="جارٍ الحفظ…");const o=setTimeout(()=>toast("لم يتأكد الحفظ بعد، انتظر قليلًا ثم راجع القائمة"),3e4);try{return await e()}finally{clearTimeout(o),t.saving=!1,s?.isConnected&&(s.innerHTML=a);for(const i of n)i.disabled=!1}},
 "eon7sZC":(t,e)=>{const n=JSON.stringify(e),s=SENT.get(t);return SENT.set(t,s===void 0||s===n?n:"≠"),SENT.get(t)!=="≠"},
 "LyzXmQk":async function(t,e){const n=sentSame(e.id,e),s=await sb.from(t).insert(e).select().single();if(!s.error)return s;const a=await sb.from(t).select("*").eq("id",e.id).maybeSingle();return a.data?n?{data:a.data,error:null}:{data:null,error:SENT_OLD}:s},
+"yksvMiS":(t,e)=>{const n=e.new?.id??e.old?.id,s=t.find(o=>o.id===n),a=t.filter(o=>o.id!==n);return e.eventType==="DELETE"?a:[{...s,...Object.fromEntries(Object.entries(e.new).filter(o=>o[1]!==void 0))},...a]},
+"zle3uYq":t=>NIDS.get(t)||NIDS.set(t,"a"+newId().replaceAll("-","")).get(t),
 "IMv3Oph":(t,e,n,s)=>`<div class="fld"><label for="${t}">${e}</label>${n}${s?`<span class="hint" id="${t}-h">${s}</span>`:""}</div>`,
 "iYfa1Qk":(t,e,n="")=>`<input class="f" id="${t}" value="${esc(e??"")}"${n}${dis()}>`,
 "xwHwSEH":t=>S.canWrite?`<button class="btn btn-primary" data-save>حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>${t&&S.admin?'<span style="margin-inline-start:auto" id="delwrap"><button class="btn btn-danger" data-del>حذف</button></span>':""}`:'<button class="btn btn-ghost" data-close>إغلاق</button>',

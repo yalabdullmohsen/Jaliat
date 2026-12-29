@@ -46,6 +46,14 @@ jobs:
           BASE: ${{ github.event.before || github.event.pull_request.base.sha }}
         run: |
           if git cat-file -e "$BASE^{commit}" 2>/dev/null; then python3 tools/pii_scan.py --commits HEAD --not "$BASE"; else python3 tools/pii_scan.py --commits -1 HEAD; fi
+  sql:
+    # اختبارات القاعدة المعزولة (بيانات اصطناعية، Postgres 16 المثبّت على الخادم): كانت محلية فقط فلا يمنع فشلها نشرًا (v831)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: كل اختبارات القاعدة
+        run: sudo bash tools/sql-tests/all.sh
   e2e:
     # النواة الإلزامية (QA-02): كل شاشات الواجهة على 1440 و390، والاختبار السلبي، ومصفوفة الأدوار. متصفح حقيقي ببيانات اصطناعية بلا شبكة ولا أسرار.
     # تعمل معًا (tools/e2e/pool.js): لكل اختبار مهلة، والفاشل يُعاد مرة واحدة ويُعلن. الأزمنة في docs/SPEED.md.

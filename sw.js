@@ -1,5 +1,5 @@
-const C='jaliyat-v829';
-const APP='8565f71fbc.92c0767e8b';   /* بصمتا app.js وapp-more.js لهذه النسخة، يكتبها tools/app_parts.js */
+const C='jaliyat-v830';
+const APP='dd52305f7c.b7dc439d41';   /* بصمتا app.js وapp-more.js لهذه النسخة، يكتبها tools/app_parts.js */
 const ROOT=new URL('./',self.registration.scope);
 const CORE_SDK=new URL('vendor/supabase-js@2.45.4/supabase.js',ROOT).href;
 const NOCACHE=/\/(rest|auth|storage|functions|realtime|graphql)\/v1\/|\/api\/|\.gz$|\/sw\.js$/;
@@ -101,6 +101,7 @@ self.addEventListener('fetch',e=>{
  const q=e.request,u=new URL(q.url);if(q.method!=='GET'||q.headers.has('authorization')||q.headers.has('apikey')||NOCACHE.test(u.pathname))return;
  if(u.origin!==ROOT.origin&&!FIXED.test(q.url))return;
  async function currentHit(k){return (await caches.open(C)).match(k);}
+ async function anyHit(k){return (await currentHit(k))||caches.match(k);}   // ثم النسخة السابقة المحفوظة
  /* الرد يُسلَّم للصفحة فورًا، والحفظ بعده: انتظار الحفظ قبل التسليم يعلّق سفاري بلا خطأ (اختبار WebKit، 23/12/2026) */
  function save(k,r){if(cacheable(r)){const copy=r.clone();try{e.waitUntil(caches.open(C).then(c=>c.put(k,copy)).catch(()=>{}));}catch(_){}}return r;}
  if(isHome(u)&&q.mode==='navigate'){
@@ -109,7 +110,9 @@ self.addEventListener('fetch',e=>{
  }
  if(q.mode==='navigate'){
    // Other portals and public pages keep their own URLs; never fall back to the staff page.
-   e.respondWith(fetch(q,{cache:'no-store'}).then(r=>save(q,r)).catch(()=>currentHit(q)));return;
+   /* v831: ما حُفظ في النسخة السابقة يبقى صالحًا بلا شبكة: كان كل تحديث يمسح البوابة من جوال الخطيب حتى يفتحها متصلًا. وشبكة لا ترد خلال 5 ثوانٍ كالمقطوعة */
+   const page=fetch(q,{cache:'no-store'}).then(r=>save(q,r));e.waitUntil(page.catch(()=>{}));
+   e.respondWith(anyHit(q).then(h=>!h?page:Promise.race([page.then(r=>r.status>=500?h:r,()=>h),new Promise(ok=>setTimeout(()=>ok(h),5000))])));return;
  }
  if(u.origin===ROOT.origin&&/\/app(-more)?\.js$/.test(u.pathname)&&u.searchParams.has('v')){
    if(u.searchParams.has('r')){e.respondWith(fetch(q));return;}   /* إعادة الطلب عند تعثّر الفتح: من الشبكة مباشرة، ولا تُخزَّن */
@@ -122,7 +125,7 @@ self.addEventListener('fetch',e=>{
  if(fixed){e.respondWith(hit.then(h=>h||download()));return;}
  const net=download();
  e.waitUntil(net.catch(()=>{}));
- e.respondWith(hit.then(h=>h||net));
+ e.respondWith(hit.then(h=>h||net.catch(x=>caches.match(q).then(o=>{if(o)return o;throw x}))));
 });
 self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(_){d={title:'إنجاز',body:e.data&&e.data.text()}}e.waitUntil(self.registration.showNotification(d.title||'إنجاز',{body:d.body||'',icon:'icon-v2-192.png',badge:'icon-v2-192.png',dir:'rtl',lang:'ar',tag:d.tag||undefined,renotify:true,data:{link:d.link||''}}).then(()=>/^portal\.html#(permits$|n\/)/.test(d.link||'')?self.clients.matchAll({type:'window',includeUncontrolled:true}).then(L=>L.forEach(c=>/portal\.html/.test(c.url)&&c.postMessage({type:'fresh'}))):0))});
 self.addEventListener('notificationclick',e=>{e.notification.close();const link=(e.notification.data&&e.notification.data.link)||'';const pg=/^[a-z]+\.html/.test(link);const url=new URL('./'+(link&&(link[0]==='#'||pg)?link:''),self.registration.scope).href;e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{/* JL-PORTAL-NAV: رابط البوابة العميق (portal.html#permit/…) يُفتح في نافذة البوابة المفتوحة نفسها برسالة، وإلا في نافذة جديدة بالرابط كاملًا */for(const c of cs){if(pg?c.url.includes(link.split('#')[0]):c.url.startsWith(self.registration.scope)&&!/^(portal|verify|sermon)\.html/.test(c.url.slice(self.registration.scope.length))){c.focus();if(!pg||link.includes('#'))c.postMessage({type:'open',link});return}}return self.clients.openWindow(url)}))});

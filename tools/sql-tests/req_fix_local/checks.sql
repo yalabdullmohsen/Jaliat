@@ -8,8 +8,8 @@ create table requests(id uuid primary key default gen_random_uuid(), no bigint, 
 create table bookings(id uuid default gen_random_uuid(), dept text default 'com_m', hall text, day date, t_from time, t_to time, status text, data jsonb, created_at timestamptz default now(), updated_at timestamptz);
 create table audit(user_id uuid, tbl text, row_id text, action text, summary text, dept text); create table private.subst_civil(req_id uuid, cid text);
 create function ok(c boolean, m text) returns void language plpgsql as $$ begin if c is not true then raise exception 'FAIL: %', m; end if; end $$;
-\i /tmp/req_fix_pg/up.sql
-\i /tmp/req_fix_pg/up.sql
+\ir up.sql
+\ir up.sql
 insert into requests(no, data) values
  (1, '{"src":"portal","kind":"جديد","subj":"طلب درس ديني","notes":"","acts":[{"type":"درس ديني","title":"أ","gov":"حولي","area":"المهبولة","mosque":"","mosRaw":"مسجد تجريبي","days":[5],"time":"بعد صلاة الفجر","lect":"","people":"أقل من 20","lectOk":"معتمد"}]}'),
  (2, '{"src":"portal","kind":"حجز قاعة","subj":"حجز قاعة: مسرح · 2099-01-02","notes":"محاضرة تجريبية (محاضرة)\n2099-01-02 من 15:00 إلى 19:00\nالحضور المتوقع: 500\nشاشة","acts":[],"hall":{"id":"h","name":"مسرح","type":"محاضرة","title":"محاضرة تجريبية","day":"2099-01-02","from":"15:00","to":"19:00","people":500}}'),
@@ -45,5 +45,5 @@ select fx(3, 'acts', jsonb_set(cur(3, 'acts'), '{0,subPhone}', '"50000002"')) is
 select fx(3, 'acts', jsonb_build_array((cur(3, 'acts')->0) || '{"sub":"بديل ثان","mosque":"مسجد ب","kh_id":"k2"}')) is not null; select ok((select count(*) = 0 from private.subst_civil) and cur(3, 'fixes')->1->'l' = '["المسجد: مسجد أ ← مسجد ب","البديل: بديل أول ← بديل ثان"]', 'رقم البديل السابق: ' || cur(3, 'fixes')::text);
 select fx(4, 'edit', '{"ed":"edit","lect":"محاضر مصحح","days":[1]}') is not null; select ok(cur(4, 'edit')->>'lect' = 'محاضر مصحح', 'طلب تعديل'); select bad(4, 'edit', '{"ed":"notmine"}', 'خانة غير مسموحة');
 do $$ begin for i in 1..25 loop perform fx(1, 'notes', to_jsonb('ملاحظة ' || i), coalesce(cur(1, 'notes'), 'null')); end loop; end $$; select ok(jsonb_array_length(cur(1, 'fixes')) = 20 and cur(1, 'notes') = '"ملاحظة 25"', 'آخر 20 تعديلًا');
-\i /tmp/req_fix_pg/down.sql
+\ir down.sql
 select ok(to_regprocedure('req_fix(uuid,jsonb)') is null, 'التراجع'); select 'OK: تصحيح الطلب بخاناته وسجله وحجزه';

@@ -133,7 +133,7 @@ async function ocrAddAll(){ const shut = drawerNow();
   const bad = sel.filter(a => !a.comm); if (bad.length) return toast("الجالية غير معروفة، اضغط «مراجعة» واخترها");
   const b = $("#ocr-addall"); b.disabled = true;
   let n = Math.max(0, ...[...S.acts.values()].map(a => a.n || 0));
-  try { for (const a of sel) { n++; const d = docBy[a.doc]; const body = { ...a, n }; if (d) { if (body.start === d.start) body.start = ""; if (body.end === d.end) body.end = ""; } await T.put("acts", null, body); }
+  try { for (const a of sel) { n++; const d = docBy[a.doc]; const body = { ...a, n }; if (d) { if (body.start === d.start) body.start = ""; if (body.end === d.end) body.end = ""; } await T.put("acts", null, body, nidOf(a)); }
     shut(); toast(`أُضيف ${arCount(sel.length, "نشاط")} من ${esc(o.from)}`); }
   catch (e) { b.disabled = false; writeFail(e); }
 }

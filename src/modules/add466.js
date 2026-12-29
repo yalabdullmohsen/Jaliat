@@ -25,8 +25,10 @@ hookOn("go:done", () => { if (S.view === "accounts" && S.accs) acLoad(); }, "add
 /* فتح الحسابات من البحث العام وصفحة الشخص، مبحوثًا فيها باسمه */
 const acGo = q => { S.f.pvq = q || ""; S.f.pvOf = "accounts"; S.f.acf = ""; go("accounts"); render(); };
 const acFind = id => (S.accs || []).find(a => a.id === id);
-async function acOpen(id){ const a = acFind(id); if (!a) return; let x = { ...a, civil:"" };
-  if (acEdit()) { const { data, error } = await sb.rpc("staff_account_get", { p_id:id }); if (error) return writeFail(error); x = data; }
+/* v831: آخر حساب ضُغط هو الذي يُفتح، ولا يحل محل نموذج فتحه الموظف أثناء القراءة */
+let acN = 0;
+async function acOpen(id){ const a = acFind(id), n = ++acN, w = DRWN; if (!a) return; let x = { ...a, civil:"" };
+  if (acEdit()) { const { data, error } = await sb.rpc("staff_account_get", { p_id:id }); if (n !== acN || w !== DRWN) return; if (error) return writeFail(error); x = data; }
   const F = S.form = { kind:"pacc", id, was:x }, rec = a.role === "مسجّل", off = acEdit() ? "" : " disabled", comms = [...new Set([x.comm, ...(S.portal || []).filter(p => p.active).map(p => p.comm)])].filter(Boolean).sort((p, q) => p.localeCompare(q, "ar"));
   openDrawer(acEdit() ? "تعديل الحساب" : "الحساب", `<div class="check"><b>${esc(a.name || "")}</b><span>${esc(acWho(a))} · ${esc(acState(a)[1])}${a.at ? ` · أُنشئ ${fmt(kwIso(a.at))}` : ""}</span>${a.mosques ? `<span>${esc(a.mosques.map(m => "مسجد " + lt339Mos(m)).join("، "))}</span>` : ""}</div>
     ${fld("ac-name", "الاسم", `<input class="f" id="ac-name" maxlength="80" value="${esc(x.name)}"${esc(off)}>`)}

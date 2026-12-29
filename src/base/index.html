@@ -947,6 +947,11 @@ const SENT = new Map(), sentSame = (id, row) => { const j = JSON.stringify(row),
 const SENT_OLD = { code:"ENJ_FIRST", message:"حُفظت نسختك الأولى، وما عدّلته بعدها لم يُحفظ. افتح السجل من القائمة وعدّله منه" };
 async function insNew(tbl, row){ const same = sentSame(row.id, row), r = await sb.from(tbl).insert(row).select().single(); if (!r.error) return r;
   const w = await sb.from(tbl).select("*").eq("id", row.id).maybeSingle(); return !w.data ? r : same ? { data:w.data, error:null } : { data:null, error:SENT_OLD }; }
+/* v831: صف وصل بالتحديث المباشر: العمود الكبير الذي لم يتغير لا يصل، فتبقى قيمته السابقة بدل أن يفرغ السجل على الشاشة. لكل القوائم */
+const liveRows = (L, p) => { const id = (p.new?.id ?? p.old?.id), o = L.find(x => x.id === id), rest = L.filter(x => x.id !== id); if (p.eventType === "DELETE") return rest;
+  return [{ ...o, ...Object.fromEntries(Object.entries(p.new).filter(e => e[1] !== undefined)) }, ...rest]; };
+/* v831: معرّف ثابت لكل عنصر يُضاف ضمن دفعة: إعادة المحاولة بعد فشل بعضها لا تكرر ما حُفظ */
+const NIDS = new WeakMap(), nidOf = o => NIDS.get(o) || NIDS.set(o, "a" + newId().replaceAll("-", "")).get(o);
 /* آخر تحميل للقائمة هو المعتمد: رد قديم وصل متأخرًا لا يمحو ما بعده */
 const LOADN = {}, latest = k => { const n = LOADN[k] = (LOADN[k] || 0) + 1; return () => LOADN[k] === n; };
 const dis = () => S.canWrite ? "" : " disabled";

@@ -21,6 +21,8 @@ const TRACE: string[] = [];
 const left = () => BUDGET - (Date.now() - T0);
 const SLOW = /انتهت مهلة|لم تستجب|timed? ?out/i;
 const SPENT = (m: string) => SLOW.test(m) || /ردّ معطوب|ترجمة ناقصة/.test(m);   // محاولة استُهلكت فعلًا: تُحسب، فتبدأ التالية بنموذج آخر
+// v831: نص خطأ الاتصال قد يحمل العنوان كاملًا وفيه المفتاح، والعمود err يقرؤه الموظفون: يُحجب قبل الحفظ والسجل
+const clean = (s: string) => s.replace(/([?&]key=)[^&\s)"']+/g, "$1•••");
 class Busy extends Error {}
 class NoKey extends Error {}   // المفتاح غائب أو أُبطل: لا تكرار للمحاولة، والحالة waiting_key حتى يُضاف مفتاح صالح
 function tf(url: string, opts: RequestInit = {}, ms = 30000) { const lim = Math.min(ms, left() - 3000); if (lim < 2000) throw new Busy("انتهت مهلة هذه المحاولة، وستُعاد تلقائياً"); return fetch(url, { ...opts, signal: AbortSignal.timeout(lim) }); }
@@ -50,7 +52,7 @@ async function models() {
     const v = (n: string) => parseFloat(n.match(/gemini-([\d.]+)/)?.[1] || "0");
     const lite = ok.filter((n) => n.includes("lite")).sort((a, b) => v(b) - v(a)), full = ok.filter((n) => !n.includes("lite")).sort((a, b) => v(b) - v(a));
     MODELS = [...lite.slice(0, 2), ...pref.filter((p) => ALL.includes(p)), ...full.slice(0, 3)];
-  } catch (e) { TRACE.push("models: " + String((e as Error).message)); }
+  } catch (e) { TRACE.push("models: " + clean(String((e as Error).message))); }
   if (!MODELS.length) MODELS = pref; return MODELS;
 }
 async function gem(parts: unknown[], json = true, per = 55000, list?: string[], cap = 60000) {
@@ -90,9 +92,9 @@ Deno.serve(async (req) => {
     { const { data: gk } = await sb.from("app_secrets").select("v").eq("k", "gemini_key").maybeSingle(); if (gk?.v) GEM = gk.v as string; }
     const h = await hook(); if (!(await safeEq(req.headers.get("x-hook"), h))) return new Response("forbidden", { status: 403 });
     const body = await req.json(); id = body.id || "";
-    if (body.ping) { if (!GEM) return new Response(JSON.stringify({ ok: false, why: "no key" })); try { const t = await gem([{ text: "أجب بكلمة واحدة: تم" }], false, 25000); return new Response(JSON.stringify({ ok: true, t, model: MODEL, models: MODELS, all: ALL, trace: TRACE })); } catch (e) { return new Response(JSON.stringify({ ok: false, why: String((e as Error).message), models: MODELS, all: ALL, trace: TRACE })); } }
+    if (body.ping) { if (!GEM) return new Response(JSON.stringify({ ok: false, why: "no key" })); try { const t = await gem([{ text: "أجب بكلمة واحدة: تم" }], false, 25000); return new Response(JSON.stringify({ ok: true, t, model: MODEL, models: MODELS, all: ALL, trace: TRACE })); } catch (e) { return new Response(JSON.stringify({ ok: false, why: clean(String((e as Error).message)), models: MODELS, all: ALL, trace: TRACE })); } }
     if (body.topic) return new Response("topic translation disabled");   // jlm_staff_topic_save ما زال يرسلها؛ ترجمة المواضيع خارج الموافقة
-    if (body.compare) { if (!GEM) return new Response("no key"); try { await compare(id); } catch (e) { await sb.from("sermon_recs").update({ adherence_note: "تعذّرت المقارنة: " + String((e as Error).message).slice(0, 200) }).eq("id", id); } return new Response("compared"); }
+    if (body.compare) { if (!GEM) return new Response("no key"); try { await compare(id); } catch (e) { await sb.from("sermon_recs").update({ adherence_note: "تعذّرت المقارنة: " + clean(String((e as Error).message)).slice(0, 200) }).eq("id", id); } return new Response("compared"); }
     const { data: r } = await sb.from("sermon_recs").select("*").eq("id", id).maybeSingle();
     if (!r) return new Response("not found", { status: 404 });
     // تشغيلان متزامنان لنفس التسجيل كانا يمسحان ترجمة منتهية (18/12): المنتهي لا يُعاد إلا بزر «إعادة الترجمة» (يغيّر الحالة إلى new)
@@ -170,12 +172,12 @@ Deno.serve(async (req) => {
     }
 
   } catch (e) {
-    const msg = String((e as Error).message || e).slice(0, 300);
+    const msg = clean(String((e as Error).message || e)).slice(0, 300);
     console.log(JSON.stringify({ id, msg: msg.slice(0, 80), trace: TRACE }));   // أسماء النماذج وأزمنتها فقط، بلا نص من التسجيل
     if (id && e instanceof NoKey) { await sb.from("sermon_recs").update({ status: "waiting_key", err: null, seg: 0, tries: 0 }).eq("id", id); return new Response("waiting key", { status: 503 }); }
     if (id && (e instanceof Busy || (e as Error).name === "TimeoutError")) { const { data: t } = await sb.from("sermon_recs").select("tries").eq("id", id).maybeSingle(); const quota = /الحد المجاني/.test(msg);   /* الحد اليومي لكل النماذج: كل محاولة تستهلك الحصة نفسها، فالمحاولة التالية بعد 45 دقيقة */
       await sb.from("sermon_recs").update({ err: msg, tries: SPENT(msg) ? t?.tries || 1 : Math.max(0, (t?.tries || 1) - 1), ...(quota ? { touched_at: new Date(Date.now() + 45 * 60000).toISOString() } : {}) }).eq("id", id);   /* ازدحام مؤقت (الحد المجاني) لا يُحسب من المحاولات، والمهلة والرد المعطوب يُحسبان فيتوقف sermon_watch بعد 12 */ return new Response(msg, { status: 503 }); }
     if (id) await sb.from("sermon_recs").update({ status: "error", err: msg, seg: 0 }).eq("id", id);
-    return new Response(String(e), { status: 500 });
+    return new Response(msg, { status: 500 });
   }
 });

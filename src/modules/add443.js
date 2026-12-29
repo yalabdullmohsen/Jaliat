@@ -30,7 +30,7 @@ document.addEventListener("click", ev => { const b = ev.target.closest("[data-se
   permitForm({}); const x = $("#p-act"); if (!x) return; x.value = b.dataset.sent443; pFind(x.value); }, true);
 
 /* الإصدار التلقائي للتصاريح (أمر يوسف 22/12/2026): الخادم يُصدر (permit_auto_run)، وهنا سجله: ما ينتظر قرارًا وسببه، وما صدر. القرار للمخوّل بالتصاريح */
-const PAU = { L:null, at:0, busy:false, off:false };
+const PAU = { L:null, at:0, busy:false, off:false, err:false };
 const PAU_ST = { review:["يحتاج مراجعتك", "warn"], waiting:["بانتظار قراءة المرفقات", ""], issued:["صدر آليًا", "ok"], skipped:["له تصريح ساري", ""], dismissed:["لا يحتاج", ""], excluded:["مستثنى من الموافقة", "bad"] };
 /* المتخطّى: له تصريح، أو انتهى موعده، أو ألغى موظف تصريحه */
 const pauSt = x => x.state !== "skipped" ? PAU_ST[x.state] || [x.state, ""] : /^(انتهى موعده|موعد المحاضرة مضى|مدة الموافقة انتهت)/.test(x.reason || "") ? ["انتهى موعده", ""] : /^ألغى موظف/.test(x.reason || "") ? ["أُلغي", ""] : PAU_ST.skipped;
@@ -47,7 +47,8 @@ const pauCut = w => (PAU.L || []).filter(x => (x.letter_id === w.id || x.reply_i
 const pauCutOf = (act, no) => act && no ? (PAU.L || []).find(x => x.act_id === act && x.letter_no === no && pauIsCut(x)) : undefined;
 async function pauLoad(){ if (PAU.busy || PAU.off || Date.now() - PAU.at < 3e4) return; PAU.busy = true;
   try { /* ما ينتظر قرارًا يُقرأ كله مهما قدم، والصادر أحدثه */
-    const [a, b] = await Promise.all([sb.from("permit_auto").select("*").order("id", { ascending:false }).limit(200), sbAll("permit_auto", { filter:q => q.in("state", PAU_LIVE) })]); if (a.error) { PAU.off = true; return; }
+    const [a, b] = await Promise.all([sb.from("permit_auto").select("*").order("id", { ascending:false }).limit(200), sbAll("permit_auto", { filter:q => q.in("state", PAU_LIVE) })]); PAU.err = !!(a.error || b.error || b.complete === false);
+    if (PAU.err) { const e = a.error || b.error; PAU.off = ["42501", "42P01", "PGRST205"].includes(a.error?.code); PAU.at = Date.now(); if (PAU.off) PAU.err = false; else logErr("add443:load", e || new Error("قراءة ناقصة")); return; }   /* v831: خطأ عابر لا يوقف اللوحة بقية الجلسة، وما قُرئ سابقًا يبقى */
     const seen = new Set((a.data || []).map(x => x.id)), was = JSON.stringify(PAU.L); PAU.L = [...(a.data || []), ...(b.data || []).filter(x => !seen.has(x.id))]; PAU.at = Date.now(); if (["permits", "watheqa", "inbox"].includes(S.view) && $("#drawer").hidden && !PAU.sync && JSON.stringify(PAU.L) !== was) render(); } finally { PAU.busy = false; } }
 /* المستثنى بطاقة مفهومة: من، وموعده، وسببه، والمطلوب. لا زر أحمر ولا نص متناقض (v667) */
 const pauExRow = x => `<div class="fx2-r pau-ex">` + ansCut(x) + `<div class="permit-list-actions"><button type="button" class="btn btn-ghost" data-pau="book" data-pauid="${esc(String(x.id))}">فتح الكتاب</button>${canPermit() ? `<button type="button" class="btn" data-pau="no" data-pauid="${esc(String(x.id))}">أبلغت المنسق</button>` : ""}</div></div>`;
@@ -66,20 +67,22 @@ const pauGroup = g => { const x = g[0], all = (PAU.L || []).filter(y => y.letter
 const pauHas = x => !/غير مقروء/.test(x.reason || "") ? [] : S.permits.filter(p => !p.revoked && (p.until || "") >= TODAY && [x.letter_no, x.reply_no].includes(p.data?.book?.no || S.byId.get(p.act_id)?.doc));
 /* لوحة واحدة أول صفحة التصاريح في كل تبويباتها: الحال، وزر «مزامنة»، ثم ما ينتظر قرارًا، ثم السجل */
 const pauLine = () => { const st = WQNOW.state(S.wqReq, S.wqSync, Date.now(), S.wqStep), I = wqSyncInfo();
+  if (PAU.err && !PAU.sync) return PAU.L ? "تعذّرت قراءة التصاريح التلقائية، والمعروض آخر ما قُرئ. اضغط «مزامنة»" : "تعذّرت قراءة التصاريح التلقائية. اضغط «مزامنة»";
   if (PAU.msg) return PAU.msg;
   if (["pending", "running"].includes(st.phase)) return "جارٍ جلب الجديد من وثيقة…";
   return `تصدر وحدها من موافقات وثيقة${I.last ? `. آخر وصول من وثيقة ${fmtTime(I.last)}` : ""}`; };
 function pauBox(){ if (!S.canWrite && !canPermit()) return ""; const L = PAU.L || [], wait = L.filter(x => PAU_LIVE.includes(x.state)), done = L.filter(x => !PAU_LIVE.includes(x.state)).slice(0, 40), run = PAU.sync || ["pending", "running"].includes(WQNOW.state(S.wqReq, S.wqSync, Date.now()).phase);
-  const chip = !PAU.L ? "" : `<span class="chip ${wait.length ? "warn" : "ok"}">${esc(!wait.length ? "لا شيء معلّق" : wait.every(x => x.state === "excluded") ? "بقي إبلاغ المنسق" : arCount(wait.length, "درس") + " بانتظارك")}</span>`;
+  const chip = !PAU.L || PAU.err ? "" : `<span class="chip ${wait.length ? "warn" : "ok"}">${esc(!wait.length ? "لا شيء معلّق" : wait.every(x => x.state === "excluded") ? "بقي إبلاغ المنسق" : arCount(wait.length, "درس") + " بانتظارك")}</span>`;
   return `<section id="pau-box" class="panel"><div class="panel-h"><h3>التصاريح التلقائية</h3>${chip}<button type="button" class="btn btn-primary pau-sync" data-pausync ${run ? "disabled" : ""}>${icon("i-refresh")} ${run ? "جارٍ…" : "مزامنة"}</button></div><p class="s pau-line" role="status">${esc(pauLine())}</p>${wait.length ? pauGroups(wait).map(pauGroup).join("") : ""}${done.length ? `<details class="fx2-au"><summary>السجل <b class="num">${done.length}</b></summary>${pauGroups(done).map(pauGroup).join("")}</details>` : ""}</section>`; }
 /* «مزامنة»: يطلب الكتب الجديدة من وثيقة، ويراجع الخادم الموافقات الواصلة، ثم تُحدَّث التصاريح. ومتى وصلت الكتب أُعيدت المراجعة وحدها */
-async function pauReview(fresh){ let r = null; if (canPermit()) { const x = await sb.rpc("permit_sync_now"); if (x.error && x.error.code !== "PGRST202") logErr("add443:sync", x.error); r = x.data; }
+async function pauReview(fresh){ let r = null, bad = false; if (canPermit()) { const x = await sb.rpc("permit_sync_now"); if (x.error && x.error.code !== "PGRST202") { logErr("add443:sync", x.error); bad = true; } r = x.data; }
   await loadPermits(); PAU.at = 0; await pauLoad();
+  if (bad || PAU.err) { PAU.msg = "تعذّرت مراجعة التصاريح الآن، أعد المحاولة"; return false; }   /* v831: كان الفشل يُعرض «لا شيء معلّق» */
   const left = (PAU.L || []).filter(x => ["review", "waiting"].includes(x.state)).length;
-  PAU.msg = r?.off ? "الإصدار التلقائي متوقف من الإعدادات" : [r?.issued ? `صدر ${arCount(r.issued, "تصريح")} الآن` : "حُدّثت التصاريح", left ? `بقي ${arCount(left, "درس")} بانتظارك` : "ولا شيء معلّق", fresh ? "" : "ولم يتصل جهاز بوثيقة الآن لجلب كتب جديدة"].filter(Boolean).join("، "); }
+  PAU.msg = r?.off ? "الإصدار التلقائي متوقف من الإعدادات" : [r?.issued ? `صدر ${arCount(r.issued, "تصريح")} الآن` : "حُدّثت التصاريح", left ? `بقي ${arCount(left, "درس")} بانتظارك` : "ولا شيء معلّق", fresh ? "" : "ولم يتصل جهاز بوثيقة الآن لجلب كتب جديدة"].filter(Boolean).join("، "); return true; }
 async function pauSync(){ if (PAU.sync) return; PAU.sync = true; PAU.msg = "جارٍ تحديث التصاريح…"; render();
   try { WQNOW.after = async ok => { WQNOW.after = null; await pauReview(ok); if (S.view === "permits") render(); };
-    const asked = S.canWrite && await wqNowGo(); await pauReview(true); if (asked) PAU.msg = "حُدّثت التصاريح. وجارٍ جلب الجديد من وثيقة…"; else { WQNOW.after = null; if (S.canWrite) PAU.msg += "، وتعذّر طلب الكتب الجديدة من وثيقة"; }
+    const asked = S.canWrite && await wqNowGo(), ok = await pauReview(true); if (asked) { if (ok) PAU.msg = "حُدّثت التصاريح. وجارٍ جلب الجديد من وثيقة…"; } else { WQNOW.after = null; if (S.canWrite) PAU.msg += "، وتعذّر طلب الكتب الجديدة من وثيقة"; }
   } catch (e) { logErr("add443:sync", e); PAU.msg = "تعذّر التحديث، أعد المحاولة"; } finally { PAU.sync = false; render(); } }
 document.addEventListener("click", ev => { if (ev.target.closest?.("[data-pausync]")) pauSync(); });
 function pauShow(v){ if (["permits", "inbox"].includes(v) || !PAU.L && S.me) pauLoad(); }

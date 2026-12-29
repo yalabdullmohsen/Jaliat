@@ -1,6 +1,6 @@
 #!/bin/bash
 # اختبار معزول: أي تصريح يُبنى ملفه، والتجديد عند التعديل، والحجز والمحاولات، وتسليم الملف لصاحبه وحده.
-set -e; D=$(cd "$(dirname "$0")" && pwd); W=/tmp/ppdf_pg; PORT=5452; G=$D/../../../docs/migrations
+set -e; D=$(cd "$(dirname "$0")" && pwd); . "$D/../pg.sh" ppdf; G=$D/../../../docs/migrations
 rm -rf $W; mkdir -p $W; cp $G/2026-12-22_permit_auto.sql $W/a.sql; cp $G/2026-12-22_permit_pdf.sql $W/up.sql; cp $G/2026-12-22_wqx_evidence.sql $W/ev.sql; cp $G/2026-12-29_v825a.sql $W/code.sql; cp $D/../permit_auto_local/base.sql $D/more.sql $D/ev-seed.sql $D/checks.sql $W/; chown -R postgres $W
 su postgres -c "/usr/lib/postgresql/16/bin/initdb -D $W/data -A trust >/dev/null && /usr/lib/postgresql/16/bin/pg_ctl -D $W/data -o '-p $PORT -k /tmp' -l $W/log -w start >/dev/null"
 trap 'su postgres -c "/usr/lib/postgresql/16/bin/pg_ctl -D $W/data -m immediate stop >/dev/null"' EXIT
