@@ -97,3 +97,6 @@
 | v821a_many_prayers | ملف: 2026-12-29_v821a_down.sql |
 | v821b_no_hidden | ملف: 2026-12-29_v821b_down.sql |
 | v822a_row_ready | ملف: 2026-12-29_v822a_down.sql |
+| v823a_split_rows | ملف: 2026-12-29_v823a_down.sql |
+| v823b_late_fast | ملف: 2026-12-29_v823b_down.sql |
+| v824a_start_daily | ملف: 2026-12-29_v824a_down.sql |

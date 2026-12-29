@@ -128,3 +128,38 @@ select ok(x->>'comm' = 'جالية الطلب', 'جالية الطلب: ' || x::
 select ok(RD('2600-0971', '', 'فلان تجريبي جديددرس دينيسالم مثال الحمدانيالجليبالفروانيةالجمعةبعد صلاة المغرب')->>'why' ~ 'جالية', 'بلا دليل: للموظف');
 select L('LR2','2600-0972','طلب دروس','بالتعاون مع جمعية المثال الخيري');
 select ok(RD('2600-0972', 'جديد مرسل أول الاختباري جهة ثان الاختباري لعمل اللازم 2026/12/01 10:00 ق3 ط97053 الدور', 'فلان تجريبي جديددرس دينيسالم مثال الحمدانيالجليبالفروانيةالجمعةبعد صلاة المغرب')->>'why' ~ 'جالية', 'ذكر عابر للجمعية أو رقم في وسط التأشيرة: للموظف');
+-- v823a: نشاط بيومين أو صلاتين يكتبه الكتاب صفين
+update refs set data = jsonb_set(data, '{list}', data->'list' || '[{"id":"mk9","name":"صفوف المثال","area":"منطقة تاسعة","gov":"الفروانية"}]') where id = 'mosques';
+create or replace function S2(i text, no_ text, lect text, r1 text, r2 text, reply text) returns text language plpgsql as $f$ declare o text; begin
+  perform L(i, no_, 'طلب درس', '1' || lect || 'درس دينيصفوف المثالمنطقة تاسعةالفروانية' || r1 || '2' || lect || 'درس دينيصفوف المثالمنطقة تاسعةالفروانية' || r2); perform R(i || 'r', no_ || '-02', i, reply); perform private.permit_auto_reply(i || 'r');
+  select coalesce((select count(*)::text from permits where data->'book'->>'no' = no_), '0') || ' ' || coalesce(string_agg(state || ':' || coalesce(reason, ''), ' ; ' order by detail->>'row'), 'لا صف') into o from permit_auto where letter_id = i; return o; end $f$;
+select A('zs1','فلان اليومين','mk9',0,'بعد صلاة الظهر','2600-0100'); update acts set data = data || '{"days":[0,3]}' where id = 'zs1';
+select ok(x ~ '^1 issued', 'يومان في صفين: تصريح واحد: ' || x) from S2('LS1','2600-1983','فلان اليومين','الأحدبعد صلاة الظهر','الأربعاءبعد صلاة الظهر','لا مانع من إقامة الدروس') x;
+select A('zs2','فلان الصلاتين / مشارك الصلاتين','mk9',2,'بعد صلاة الفجر وبعد العصر','2600-0100');
+select ok(x ~ '^1 issued', 'صلاتان في صفين ومولانا: ' || x) from S2('LS2','2600-1984','فلان الصلاتين / مشارك الصلاتين مولانا','الثلاثاءبعد صلاة الفجر','الثلاثاءبعد صلاة العصر','لا مانع من إقامة الدروس') x;
+select A('zs3','فلان البعض','mk9',4,'بعد صلاة الظهر','2600-0100'); update acts set data = data || '{"days":[4,6]}' where id = 'zs3';
+select ok(x ~ '^0 ' and x !~ 'issued', 'موافقة على بعضها: ' || x) from S2('LS3','2600-1985','فلان البعض','الخميسبعد صلاة الظهر','السبتبعد صلاة الظهر','لا مانع من إقامة الدروس ما عدا درس يوم السبت') x;
+select ok(private.permit_cut_why('com_m','2600-1985','{"sheikh":"فلان البعض","mosque":"مسجد صفوف المثال، منطقة تاسعة","days":[4,6],"time":"كل خميس وسبت، بعد صلاة الظهر"}') is not null, 'والزر اليدوي ممنوع حتى يُعدَّل الموعد');
+select A('zs4','فلان الزيادة','mk9',5,'بعد صلاة الظهر','2600-0100'); update acts set data = data || '{"days":[5,6,1]}' where id = 'zs4';
+select ok(x ~ '^0 ' and x ~ 'تعارض', 'النشاط أوسع من الكتاب: ' || x) from S2('LS4','2600-1986','فلان الزيادة','الجمعةبعد صلاة الظهر','السبتبعد صلاة الظهر','لا مانع من إقامة الدروس') x;
+select A('zs5','فلان القبلية','mk9',1,'قبل صلاة العصر','2600-0100'); update acts set data = data || '{"days":[1,3]}' where id = 'zs5';
+select ok(x ~ '^0 ', 'قبل غير بعد: ' || x) from S2('LS5','2600-1987','فلان القبلية','الاثنينبعد صلاة العصر','الأربعاءبعد صلاة العصر','لا مانع من إقامة الدروس') x;
+select A('zs6','فلان المدى','mk9',6,'من العصر إلى المغرب','2600-0100');
+select ok(x ~ '^0 ', 'مدى غير صلاتين: ' || x) from S2('LS6','2600-1988','فلان المدى','السبتبعد صلاة العصر','السبتبعد صلاة المغرب','لا مانع من إقامة الدروس') x;
+select private.permit_auto_reply('LS3r', null, '00000000-0000-0000-0000-000000000001');
+select ok((select count(*) from permits where data->'book'->>'no' = '2600-1985') = 0 and not exists (select 1 from permit_auto where letter_id = 'LS3' and reason ~ 'لم يكتمل'), 'زر المخوّل على مجموعة ناقصة: ' || (select string_agg(state || ':' || reason, ' ; ') from permit_auto where letter_id = 'LS3'));
+-- v824a: بداية مكتوبة في كتابنا بعد الرد، و«يوميًا»
+select A('zt1','فلان البداية','mk9',1,'بعد صلاة المغرب','2600-0100'); select L('LT1','2600-1990','طلب درس','1فلان البدايةدرس دينيصفوف المثالمنطقة تاسعةالفروانيةالاثنينبعد صلاة المغرب');
+update watheqa_docs set body = 'يرجى الموافقة، اعتباراً من تاريخ ' || to_char(current_date + 5, 'DD/MM/YYYY') || 'م ولمدة 6 أشهر، ' || body where id = 'LT1'; select R('LT1r','2600-1990-02','LT1','لا مانع من إقامة الدرس'); do $$ begin perform private.permit_auto_reply('LT1r'); end $$;
+select ok((select until = ((current_date + 5) + interval '6 months')::date - 1 from permits where act_id = 'zt1'), 'البداية من كتابنا: ' || coalesce((select data->>'dur' from permits where act_id = 'zt1'), 'لا تصريح'));
+select A('zt2','فلان الماضي','mk9',2,'بعد صلاة المغرب','2600-0100'); select L('LT2','2600-1991','طلب درس','1فلان الماضيدرس دينيصفوف المثالمنطقة تاسعةالفروانيةالثلاثاءبعد صلاة المغرب');
+update watheqa_docs set body = 'يرجى الموافقة، اعتباراً من تاريخ ' || to_char(current_date - 20, 'DD/MM/YYYY') || 'م ولمدة 6 أشهر، ' || body where id = 'LT2'; select R('LT2r','2600-1991-02','LT2','لا مانع من إقامة الدرس'); do $$ begin perform private.permit_auto_reply('LT2r'); end $$;
+select ok((select until = (current_date + interval '6 months')::date - 1 from permits where act_id = 'zt2'), 'بداية قبل الرد: من تاريخ الرد كما كان: ' || coalesce((select data->>'dur' from permits where act_id = 'zt2'), 'لا تصريح'));
+select ok(private.pa_when('فلانمسجد المثالالفروانيةيومياًبعد صلاة الفجر')->'days' = '[0,1,2,3,4,5,6]' and private.pa_when('الفروانيةيومياً ما عدا الجمعةبعد صلاة العصر') is null and private.pa_days('الفروانيهيوميابعدصلاهالفجر') = '{0,1,2,3,4,5,6}' and private.pa_days('الفروانيهيومياماعداالجمعهبعدصلاهالفجر') <> '{0,1,2,3,4,5,6}', 'يوميًا');
+select ok(private.pa_days(z) <> '{0,1,2,3,4,5,6}', 'يوميًا بقيد: ' || z) from unnest(array['الفروانيهيوميامنالاحداليالخميسبعدصلاهالعصر','الفروانيهيوميابعدصلاهالعصرماعداالجمعه','الفروانيهيوميابعدصلاهالعصرباستثناءالجمعه']) z;
+select A('zt3','فلان التاريخه','mk9',3,'بعد صلاة المغرب','2600-0100'); select L('LT3','2600-1992','طلب درس','1فلان التاريخهدرس دينيصفوف المثالمنطقة تاسعةالفروانيةالأربعاءبعد صلاة المغرب');
+update watheqa_docs set body = 'يرجى الموافقة، اعتباراً من تاريخ ' || to_char(current_date + 40, 'DD/MM/YYYY') || 'م ولمدة 6 أشهر، ' || body where id = 'LT3'; select R('LT3r','2600-1992-02','LT3','لا مانع من إقامة الدرس لمدة ستة أشهر من تاريخه'); do $$ begin perform private.permit_auto_reply('LT3r'); end $$;
+select ok(coalesce((select until <= (current_date + interval '6 months')::date - 1 from permits where act_id = 'zt3'), true), 'من تاريخه: ' || coalesce((select data->>'dur' from permits where act_id = 'zt3'), 'لا تصريح'));
+select A('zt4','فلان الخطأ','mk9',4,'بعد صلاة المغرب','2600-0100'); select L('LT4','2600-1993','طلب درس','1فلان الخطأدرس دينيصفوف المثالمنطقة تاسعةالفروانيةالخميسبعد صلاة المغرب');
+update watheqa_docs set body = 'يرجى الموافقة، اعتباراً من تاريخ 31/11/2026م ولمدة 6 أشهر، ' || body where id = 'LT4'; select R('LT4r','2600-1993-02','LT4','لا مانع من إقامة الدرس'); do $$ begin perform private.permit_auto_reply('LT4r'); end $$;
+select ok(exists (select 1 from permit_auto where letter_id = 'LT4'), 'تاريخ غير صالح لا يكسر المعالجة');
