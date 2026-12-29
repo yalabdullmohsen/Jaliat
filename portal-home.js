@@ -40,23 +40,25 @@ const PH_ = {
   },
   lects(I) { return [...new Set([...(I.acts || []), ...(I.acts_off || [])].flatMap(a => String(a && a.lect || "").split(/\s+\/\s+/).map(x => x.trim())).filter(Boolean))].slice(0, 40); },
   /* أخطاء نشاط واحد: [[المفتاح، الرسالة]] بالترتيب نفسه لتحقق الإرسال في portal.html */
-  check(a, hasPdf, unreg) {
+  check(a, hasPdf, unreg, q = { t: 1, te: "اكتب عنوان الدرس", s: 1, se: "اكتب نبذة مختصرة عن الدرس" }, now = new Date(Date.now() + 108e5).toISOString().slice(0, 10)) {
     const r = [], s = k => String(a[k] || "").trim();
     if (!s("mosRaw")) r.push(["mosRaw", "اكتب اسم المسجد"]);
     if (!hasPdf) {
-      if (!s("title")) r.push(["title", "اكتب عنوان الدرس أو المحاضرة"]);
-      if (!s("summary")) r.push(["summary", "اكتب نبذة مختصرة عن الدرس"]);
+      if (q.t && !s("title")) r.push(["title", q.te]);
+      if (q.s && !s("summary")) r.push(["summary", q.se]);
       if (!(a.days || []).length) r.push(["days", "اختر يومًا واحدًا على الأقل"]);
       if (!a.time) r.push(["time", "اختر الوقت"]);
-      if (!a.lectOk) r.push(["lectOk", "اختر هل المحاضر معتمد من الوزارة"]);
+      if (!a.lectOk) r.push(["lectOk", q.qe || "اختر هل المحاضر معتمد من الوزارة"]);
     }
     if (typeof jumBad === "function" && jumBad(a)) r.push(["days", JUM_ONLY]);
-    if (unreg) { if (!a.start) r.push(["start", "اكتب تاريخ بداية النشاط"]); else if (a.end && a.end < a.start) r.push(["end", "تاريخ النهاية قبل البداية"]); }
+    const n = unreg ? 2 : (q.d || []).length;   /* عدد حقول التاريخ الظاهرة: لا يُفحص تاريخ لا يراه المنسق */
+    if (n === 2) { if (!a.start && (unreg || a.end)) r.push(["start", unreg ? "اكتب تاريخ بداية النشاط" : "اكتب تاريخ بداية الدورة"]); else if (a.end && a.end < a.start) r.push(["end", "تاريخ النهاية قبل البداية"]); }
+    if (n === 1 && a.start) { if (a.start < now) r.push(["start", "هذا التاريخ مضى"]); else if ((a.days || []).join() !== String(new Date(a.start + "T12:00:00").getDay())) r.push(["days", "اليوم لا يطابق تاريخ المحاضرة"]); }
     return r;
   },
   /* المسودة: ما يستحق الحفظ فقط، وفارغة = null */
   pack(st) {
-    const acts = (st.acts || []).map(a => { const o = {}; for (const k of ["type", "gov", "mosRaw", "area", "title", "summary", "days", "time", "lect", "lectOk", "docNo", "start", "end"]) if (a[k] != null && a[k] !== "" && !(Array.isArray(a[k]) && !a[k].length)) o[k] = a[k]; return o; });
+    const acts = (st.acts || []).map(a => { const o = {}; for (const k of ["type", "gov", "mosRaw", "area", "title", "summary", "days", "time", "lect", "lectOk", "people", "docNo", "start", "end"]) if (a[k] != null && a[k] !== "" && !(Array.isArray(a[k]) && !a[k].length)) o[k] = a[k]; return o; });
     const has = acts.some(a => Object.keys(a).some(k => k !== "type")) || (st.org || "").trim() || (st.nt || "").trim();
     return has ? { v: 1, at: st.at || new Date().toISOString(), kind: st.kind, ref: st.ref || "", org: st.org || "", nt: st.nt || "", acts: acts.length ? acts : [{}] } : null;
   },
@@ -187,7 +189,7 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
   /* علامات الحقول الناقصة: تظهر بعد مغادرة الحقل أو بعد محاولة الإرسال، وتختفي فور إكماله */
   function marks() { const f = document.querySelector('form[data-form="req"]'); if (!f) return; const hasPdf = FILES.some(x => x.path && x.t === "application/pdf");
     f.querySelectorAll(".ph-e").forEach(x => x.remove()); f.querySelectorAll(".f.inv").forEach(x => x.classList.remove("inv")); f.querySelectorAll("[aria-invalid]").forEach(x => x.removeAttribute("aria-invalid"));
-    acts.forEach((a, i) => PH_.check(a, hasPdf, kind === UNREG).forEach(([k, m]) => { if (!DR.tried && !DR.touched.has(i + ":" + k)) return;
+    acts.forEach((a, i) => PH_.check(a, hasPdf, kind === UNREG, kq(a)).forEach(([k, m]) => { if (!DR.tried && !DR.touched.has(i + ":" + k)) return;
       const el = k === "days" ? f.querySelector('[data-i="' + i + '"][data-day]') : f.querySelector('[data-i="' + i + '"][data-k="' + k + '"]'); const box = el && el.closest(".f"); if (!box) return;
       box.classList.add("inv"); if (k !== "days") el.setAttribute("aria-invalid", "true"); const s = document.createElement("small"); s.className = "ph-e"; s.setAttribute("role", "alert"); s.textContent = _t(m); box.appendChild(s); })); }
   document.addEventListener("focusout", ev => { const t = ev.target; if (!t.closest || !t.closest('form[data-form="req"]') || t.dataset.i === undefined || !t.dataset.k) return; DR.touched.add(t.dataset.i + ":" + t.dataset.k); marks(); });
@@ -200,7 +202,7 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
     if (D.phclr !== undefined) { clearDraft(); kind = "جديد"; ref = ""; acts = [{}]; FILES = []; DR.loaded = true; draw(); return; }
     if (D.phcpm !== undefined) { DR.cp = true; const c = b.closest(".ph-copy"); c.querySelectorAll("[data-phcp]").forEach(x => { x.hidden = false; }); b.remove(); return; }
     if (D.phcp !== undefined) { const a = PH_.recent(I, TYPES, TIMES)[+D.phcp]; if (!a) return; const c = { ...a, days: a.days.slice() };
-      const i = acts.findIndex(x => !String(x.mosRaw || "").trim() && !String(x.title || "").trim()); if (i >= 0) acts[i] = { ...acts[i], ...c }; else acts.push(c);
+      const i = acts.findIndex(x => !String(x.mosRaw || "").trim() && !String(x.title || "").trim()); if (i >= 0) acts[i] = { ...acts[i], summary: "", start: "", end: "", ...c }; else acts.push(c);
       const n = i >= 0 ? i : acts.length - 1; if (typeof areaFill === "function") areaFill(n); draw(); save(); const el = document.querySelector('[data-i="' + n + '"][data-k="mosRaw"]'); if (el) el.closest(".card").scrollIntoView({ block: "start", behavior: "smooth" }); } });
   /* قبل معالج الإرسال: تعليم كل الحقول الناقصة، وتذكّر النموذج لمسح المسودة بعد نجاحه */
   document.addEventListener("submit", ev => { const F = ev.target && ev.target.dataset && ev.target.dataset.form; DR.last = F || ""; if (F === "req") { save(); DR.tried = true; marks(); } }, true);

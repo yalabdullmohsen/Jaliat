@@ -100,3 +100,4 @@
 | v823a_split_rows | ملف: 2026-12-29_v823a_down.sql |
 | v823b_late_fast | ملف: 2026-12-29_v823b_down.sql |
 | v824a_start_daily | ملف: 2026-12-29_v824a_down.sql |
+| v825a_permit_pdf_code | ملف: 2026-12-29_v825a_down.sql |

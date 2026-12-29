@@ -82,7 +82,7 @@ const ltFor = c => !ltOrg(c) ? `للجالية ${c}` : /^[A-Za-z]/.test(c) ? `ل
 const ltMosOnly = a => [a.gov && `محافظة ${a.gov}`, a.area].filter(Boolean).reduce((s, x) => s.endsWith("، " + x) ? s.slice(0, -x.length - 2) : s, String(a.mosRaw || "").trim());
 function letterHTML(L, gov, acts){
   acts = acts || []; const comm = lt339Comm(L.comm), renew = !!L.renewOf || LT339.kind === "تجديد";
-  let dur = "وذلك لمدة 6 أشهر"; if (L.start) { const max = addDays(addMonths(L.start, 6), -1), end = L.end && L.end <= max ? L.end : max; dur = `وذلك من ${fmt(L.start)} م إلى ${fmt(end)} م`; }
+  let dur = "وذلك لمدة 6 أشهر"; if (L.start) { const max = addDays(addMonths(L.start, 6), -1), end = L.end && L.end <= max ? L.end : max; dur = L.start === end ? `وذلك يوم ${DAYS[dOf(L.start).getDay()]} الموافق ${fmt(L.start)} م` : `وذلك من ${fmt(L.start)} م إلى ${fmt(end)} م`; }
   const old = L.renewOf ? `، تجديداً للموافقة رقم ${L.renewOf}${L.renewEnd ? ` المنتهية في ${fmt(L.renewEnd)} م` : ""}` : "";
   const rows = acts.map((a, i) => { const m = mosBy[a.mosque];
     return [String(i + 1), a.lect || "—", a.type || "", lt339Mos(m?.name || ltMosOnly(a) || a.mosName || a.mosque), m?.area || a.area || "", a.gov || m?.gov || gov || "", actWhen(a), a.time || ""]; });
@@ -95,7 +95,8 @@ function letterHTML(L, gov, acts){
 function lt339Subj(L, gov, acts){ return `${L.renewOf || LT339.kind === "تجديد" ? "طلب تجديد الموافقة على إقامة" : "طلب الموافقة على إقامة"} ${lt339Types(acts)}، ${ltOrg(lt339Comm(L.comm)) ? "" : "الجالية "}${lt339Comm(L.comm)}، محافظة ${gov}${L.renewOf ? ` (تجديد ${L.renewOf})` : ""}`; }
 /* بيانات الكتاب من الطلب المحفوظ نفسه (بلا نموذج مفتوح). التجديد: المدة الجديدة من الموافقة السابقة، وأنشطتها إن لم يكتبها المنسق */
 function lt339Data(r){ const d = r.data || {}, L = { comm:d.comm || "", coord:d.coord || "", org:d.org || "", start:d.start || "", end:d.end || "", acts:(d.acts || []).map(a => ({ ...a, comm:d.comm })) }; return lt339Renew(r, L); }
-function lt339Renew(r, L0){ const n = L0 && r ? ntRead(r.data?.notes) : null, L = n ? { ...L0, acts:ntActs(r, L0.acts), start:L0.start || n.start, end:L0.end || (n.end > n.start ? n.end : "") } : L0; if (r?.data?.kind !== "تجديد" || !r.data.renew_of) return L; const x = rnDates(r.data.renew_of); if (!x) return L;
+function lt339Renew(r, L0){ const n = L0 && r ? ntRead(r.data?.notes) : null, D = r?.data?.kind === "جديد" && L0 ? [...new Set(L0.acts.map(a => `${a.start || ""}|${a.end || ""}`))] : [], [s1, e1] = D.length === 1 ? D[0].split("|") : ["", ""],   /* تاريخ كتبه المنسق للمحاضرة أو الدورة واتفقت عليه أنشطة الطلب */
+    L = n ? { ...L0, acts:ntActs(r, L0.acts), start:L0.start || n.start || s1, end:L0.end || (n.end > n.start ? n.end : "") || (L0.start || n.start ? "" : e1) } : L0; if (r?.data?.kind !== "تجديد" || !r.data.renew_of) return L; const x = rnDates(r.data.renew_of); if (!x) return L;
   const acts = L.acts.length ? L.acts : S.E.filter(e => e.doc === r.data.renew_of && !["ملغى", "مكتمل"].includes(e.status)).map(e => ({ ...e, mosRaw:e.mosName || "" }));
   return { ...L, start:L.start || x.start, end:L.end || x.end, acts, renewOf:r.data.renew_of, renewEnd:x.d.end || "" }; }
 function lt339Groups(r, L0){ const L = L0 || lt339Renew(r, letterData("req")); if (!L || !L.acts.length) return [];
