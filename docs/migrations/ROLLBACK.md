@@ -94,3 +94,5 @@
 | v818c_late_note | ملف: 2026-12-29_v818c_down.sql |
 | v820a_note_approval | ملف: 2026-12-29_v820a_down.sql |
 | v820b_ref_typo | ملف: 2026-12-29_v820b_down.sql |
+| v821a_many_prayers | ملف: 2026-12-29_v821a_down.sql |
+| v821b_no_hidden | ملف: 2026-12-29_v821b_down.sql |
