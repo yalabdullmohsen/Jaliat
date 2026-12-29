@@ -15,5 +15,5 @@ function vHalaqat(){
     <div class="panel"><div class="panel-b list hlq">${L.map(hlqRow).join("") || `<div class="empty">لا توجد حلقات هنا.</div>`}</div></div>
     ${W.length ? `<div class="panel"><div class="panel-h"><h3>كتب حلقات التحفيظ</h3><span class="chip${wait.length ? " gold" : ""}">${wait.length ? `${wait.length} بانتظار الرد` : "وصل رد الكل"}</span></div><div class="panel-b list hlq">${W.map(({ w, st }) => `<button type="button" class="li" data-open="wq:${esc(w.id)}"><span class="li-m"><span class="t">${esc(w.subj)}</span><span class="s hlq-s">${esc(w.no || "بلا رقم")} · ${esc(fmt(wqDate(w)))}</span></span><span class="chip ${esc(st[1])}">${esc(st[0])}</span></button>`).join("")}</div></div>` : ""}`; }
 pageOn("halaqat", { when:() => !dpOnly(), ready:true, draw:() => vHalaqat() });
-document.addEventListener("click", ev => { if (ev.target.closest("[data-hlqnew]")) actForm(undefined, { type:"درس ديني", title:"حلقة تحفيظ القرآن الكريم", status:"مجدول" }); });
+document.addEventListener("click", ev => { if (ev.target.closest("[data-hlqnew]")) actForm(undefined, { type:HLQ_T, title:"حلقة تحفيظ القرآن الكريم", status:"مجدول" }); });
 hookOn("palAll", A => { A.unshift({ g:"إجراءات", t:"حلقات التحفيظ", s:"", ic:"i-book", run:() => go("halaqat"), txt:"حلقات تحفيظ القرآن حلقة" }); return A; }, "add464:pal");

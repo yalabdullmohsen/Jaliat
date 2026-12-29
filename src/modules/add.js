@@ -178,7 +178,7 @@ function docSmart(){
   const d = docBy[$("#f-doc").value.trim()]; if (!d) return;
   if (!$("#f-comm").value && d.comm && commNames.includes(d.comm)) $("#f-comm").value = d.comm;
   const s = norm(d.subj || ""); const ty = /دور/.test(s) ? "دورة علمية" : /محاضر(ه|ة|ات)/.test(s) ? "محاضرة دينية" : /درس|دروس/.test(s) ? "درس ديني" : "";
-  if (ty && ty !== S.form.type) fillAct({ type:ty });
+  if (ty && ty !== S.form.type && S.form.type !== HLQ_T) fillAct({ type:ty });
 }
 function saveDraft(){ if (S.form?.kind === "act" && !S.form.id && S.canWrite) { try { LS.set("draft", { at:Date.now(), v:{ ...readAct(), type:S.form.type } }); } catch (e) { /* التخزين المحلي غير متاح (تصفح خاص أو ممتلئ): لا أثر على البيانات */ } } }
 function liveCheck(){ liveCheck0(); altSuggest(); }
