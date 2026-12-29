@@ -13,7 +13,10 @@ function wqAttClean(s){ s = String(s || "").replace(/\u0000/g, "").replace(/[\u0
   return Array.from(s).slice(0, 60000).join(""); }
 function wqAttJoin(w){ if (!w) return w; if (w.body0 === undefined) w.body0 = w.body || ""; w.body = w.att_text ? w.body0 + WQ_ATT_TAG + w.att_text : w.body0; return w; }
 /* كتبنا التي وصل ردها ولم ترجع رسميًا: يفتحها الجسر في كل مزامنة مهما قدمت، وعلى رجوعها يصدر تصريحها */
-async function wqHeldIds(){ try { if (!PAU.L) await pauLoad(); return [...new Set(pauHeldL().map(x => String(x.letter_id)))]; } catch (e) { logErr("wqHeldIds", e); return []; } }
+async function wqHeldIds(){ let L = []; try { if (!PAU.L) await pauLoad(); L = pauHeldL().map(x => String(x.letter_id)); } catch (e) { logErr("wqHeldIds", e); }
+  const tried = LSP.get("d", "wq-kids", {}), kids = WQNOW.kids(S.wq, tried, TODAY).slice(0, 40);
+  if (kids.length) LSP.set("d", "wq-kids", Object.fromEntries([...Object.entries(tried).slice(-200), ...kids.map(id => [id, [...new Set([...(tried[id] || []), TODAY])]])]));
+  return [...new Set([...L, ...kids])]; }
 
 const wqAttSweep = (() => { let busy = false; const failed = new Map();
   async function ocrCanvas(c){ const w = await getWorker(); const p = await prepImage(c); const { data } = await w.recognize(p.canvas); return data.text || ""; }

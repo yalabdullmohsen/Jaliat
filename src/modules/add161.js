@@ -43,7 +43,12 @@ const WQNOW = {
     const wnD0 = min.slice(0, 10), done = { has:id => rep.has(id) && !(rep.get(id) >= wnD0 && rep.get(id) >= wnA(L.find(w => String(w.id) === id)?.last_action)) }, wnA = s => String(s || "").slice(0, 10).replace(/\//g, "-");
     return L.filter(w => w.dir === "out" && /^\d{4}-\d{4}$/.test(w.no || "") && !done.has(String(w.id)))
       .map(w => (/^(\d{4})\/(\d{2})\/(\d{2}) (\d{2}:\d{2})/.exec(w.last_action || "") || []).slice(1)).filter(m => m.length).map(m => `${m[0]}-${m[1]}-${m[2]}T${m[3]}`)
-      .filter(t => t >= min).reduce((a, t) => t < a ? t : a, base); }
+      .filter(t => t >= min).reduce((a, t) => t < a ? t : a, base); },
+  /* كتبنا التي تذكر صفحتها ردًا ليس عندنا (2611-5140 وافقت الجهة عليه في 23/11/2026 ولم يصل): يفتحها الجسر مهما قدمت، الأحدث أولًا.
+     وما بقي ناقصًا بعد ثلاثة أيام من المحاولة لا يُطلب ثانية (tried: رقم الكتاب ← أيام محاولته) */
+  kids(docs, tried, day){ const L = Array.isArray(docs) ? docs : [], have = new Set(L.map(w => String(w.id)));
+    return L.filter(w => w.dir === "out" && (w.links || []).some(k => /^\d{1,12}$/.test(k) && !have.has(String(k)))).map(w => String(w.id))
+      .filter(id => { const d = tried[id] || []; return d.includes(day) || d.length < 3; }).sort((a, b) => b - a); }
 };
 if (typeof module !== "undefined") module.exports = WQNOW;
 
