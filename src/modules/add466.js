@@ -17,9 +17,11 @@ function vAccounts(){ if (!S.accs) return S.accErr ? `<div class="check warn"><b
     <input type="search" class="f pv-q" id="pv-q" value="${esc(pvQ())}" placeholder="ابحث بالاسم أو الجالية أو المسجد أو الهاتف" aria-label="بحث" autocomplete="off"></div>
     ${S.accErr ? `<div class="check warn"><span>القائمة من آخر تحميل، وتعذّر تحديثها.</span><button type="button" class="btn" data-acretry>إعادة المحاولة</button></div>` : ""}
     ${L.length ? `<div class="pv-list">${L.map(acRow).join("")}</div>` : `<div class="empty">لا حسابات هنا.</div>`}`; }
-pageOn("accounts", { when:() => !dpOnly() && !womenOnly(), ready:true, draw:() => vAccounts() });
-hookOn("afterRender:chain", v => { if (v === "accounts" && !S.accs && !S.accErr) acLoad(); }, "add466:load");
-hookOn("go:done", v => { if (v === "accounts" && S.accs) acLoad(); }, "add466:fresh");
+/* أقسام النساء بلا حسابات بوابة: لا صفحة ولا زر ولا بند بحث */
+const acHas = () => !dpOnly() && !womenOnly() && !dawwOn();
+pageOn("accounts", { when:acHas, ready:true, draw:() => vAccounts() });
+hookOn("afterRender:chain", v => { if (!acHas()) return document.querySelectorAll('[data-nav="accounts"]').forEach(b => b.remove()); if (v === "accounts" && !S.accs && !S.accErr) acLoad(); }, "add466:load");
+hookOn("go:done", () => { if (S.view === "accounts" && S.accs) acLoad(); }, "add466:fresh");
 /* فتح الحسابات من البحث العام وصفحة الشخص، مبحوثًا فيها باسمه */
 const acGo = q => { S.f.pvq = q || ""; S.f.pvOf = "accounts"; S.f.acf = ""; go("accounts"); render(); };
 const acFind = id => (S.accs || []).find(a => a.id === id);
@@ -46,4 +48,4 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-ac
   if (p.phone && !/^[24569]\d{7}$/.test(p.phone.now)) { $("#ac-phone").focus(); return toast("رقم الهاتف الكويتي 8 أرقام"); } if (p.civil && !/^\d{12}$/.test(p.civil.now)) { $("#ac-civil").focus(); return toast("الرقم المدني 12 رقمًا"); }
   if ((p.civil || p.role || p.comm) && D.sure !== "1") { D.sure = "1"; t.textContent = "تأكيد الحفظ"; return toast("هذا التعديل يغيّر دخوله أو ما يراه في البوابة. اضغط «تأكيد الحفظ»"); }
   acSend(F, p, "حُفظ التعديل"); });
-hookOn("palAll", A => { A.unshift({ g:"إجراءات", t:"حسابات البوابة", s:"", ic:"i-users", run:() => go("accounts"), txt:"حسابات المنسقين النواب الخطباء حساب رمز سري" }); return A; }, "add466:pal");
+hookOn("palAll", A => { if (acHas()) A.unshift({ g:"إجراءات", t:"حسابات البوابة", s:"", ic:"i-users", run:() => go("accounts"), txt:"حسابات المنسقين النواب الخطباء حساب رمز سري" }); return A; }, "add466:pal");

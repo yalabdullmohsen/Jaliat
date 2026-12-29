@@ -144,7 +144,7 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-pi
   else if (L.pinset) paPinOpen(L.pinset, x.who); });
 /* الرئيسية: عدد الطلبات يفتح «طلبات المنسقين»، وعدد إجراءات الحسابات يفتح البوابة (كانا عددًا واحدًا يفتح البوابة) */
 hookOn("priorities", P0 => { const P = P0.filter(p => p.act?.go !== "portal"), O = pinView().open;
-  for (const [L, noun, act] of [[pinReq(O), "طلب", { go:"inbox", l:"فتح الطلبات" }], [pinAcc(O), "إجراء", { go:"portal", f:{ pvt:"" }, l:"فتح حسابات البوابة" }]]) { if (!L.length) continue;
+  for (const [L, noun, act] of [[pinReq(O), "طلب", { go:"inbox", l:"فتح الطلبات" }], [pinAcc(O), "إجراء", { go:"portal", f:{ pvt:"" }, l:"فتح بوابة إنجاز" }]]) { if (!L.length) continue;
     const c = PIN.counts(L), hot = PIN.rank(L, TODAY).filter(x => x.score >= 85).length;
     P.push({ w:hot ? 96 : 86, k:hot ? "bad" : "gold", t:`${arCount(L.length, noun)} من البوابة بانتظاركم${hot ? ` (${hot} عاجل)` : ""}`, s:Object.keys(c).map(k => `${c[k]} ${PIN.KIND[k]}`).join(" · "), act }); }
   return P.sort((a, b) => b.w - a.w); }, "add188:_prio188");

@@ -35,7 +35,7 @@ function pfSendBox(x, n, req){ const b = $(".drawer-b"); if (!b) return;
     <button type="button" class="btn nt-done" data-pftold="pin|${esc(req)}">✓ تم إرسال الرمز الجديد</button><span class="s">اضغطه بعد أن ترسل الرسالة فعلًا، فيعرف بقية الموظفين.</span></div>`; b.scrollTop = 0; }
 async function ppKeep(id, n, btn){ const er = $("#pp-e"), bad = m => { if (er) { er.textContent = m; er.hidden = false; er.scrollIntoView({ block:"nearest" }); } }; btn.disabled = true;
   const { data, error } = await sb.rpc("staff_portal_set_pin", { p_id:id, p_pin:n }); btn.disabled = false; if (error) return writeFail(error); if (!data?.ok) return bad(data?.msg || "تعذّر الحفظ");
-  pfSendBox(pfWho(id), n, data.req || ""); await paLoad(); if (S.view === "portal") render(); }
+  pfSendBox(pfWho(id), n, data.req || ""); await paLoad(); if (S.view === "portal") render(); if (S.accs) acLoad(); }
 document.addEventListener("submit", ev => { if (ev.target.id !== "pp-f") return; ev.preventDefault();
   const p1 = digits($("#pp-1").value).trim(), p2 = digits($("#pp-2").value).trim() /* JL-DIGITS: الأرقام العربية تُقبل */, er = $("#pp-e"), bad = m => { er.textContent = m; er.hidden = false; };
   if (!/^\d{4,8}$/.test(p1)) return bad("الرمز السري من 4 إلى 8 أرقام"); if (p1 !== p2) return bad("الرقمان غير متطابقين"); if (pinWeak(p1)) return bad("هذا الرقم سهل التخمين، اختر رقمًا آخر");
