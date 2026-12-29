@@ -8,7 +8,7 @@
     },
     {
       "host": "cdn.jsdelivr.net",
-      "service": "مكتبات واجهة بإصدار ثابت وبصمة SRI (supabase-js وmsal وhtml2canvas-pro وtesseract وxlsx-js-style)",
+      "service": "مكتبات واجهة بإصدار ثابت وبصمة SRI (msal وtesseract وweb-llm)",
       "data": "لا بيانات"
     },
     {

@@ -16,7 +16,7 @@ function srSheetHTML(sheet, y, m, sum, cnt){
     <div class="sr-sign" style="grid-template-columns:repeat(2,minmax(0,1fr))">${SR_SIGN.map(s => `<div><span>${s}</span><i></i></div>`).join("")}</div></div>`; }
 
 /* Excel with real formatting (fonts, borders, header colour, merged title, RTL, print setup) */
-const XLSX_STYLE = "https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js";
+const XLSX_STYLE = "vendor/xlsx-js-style@1.2.0/xlsx.bundle.js";
 async function srXlsBase(){ if (!(await finExportGuard("sermon_rewards_xls"))) return; toast("جارٍ تجهيز ملف الإكسل…");
   try { if (!window.XLSX?.__styled) { await loadScript(XLSX_STYLE); window.XLSX.__styled = true; } } catch (_) { return toast("تعذّر تحميل مكتبة الإكسل، أعد المحاولة"); }
   if (!RH.loaded) await rhLoad();

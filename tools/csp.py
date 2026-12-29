@@ -8,7 +8,7 @@ def policy(scripts="", connect="", frame="", worker="'self'"):
     return {"default-src": "'self'", "script-src": "'self'" + scripts, "style-src": "'self' 'unsafe-inline'", "font-src": "'self' data:",
             "img-src": f"'self' data: blob: {SB}", "media-src": f"'self' data: blob: {SB}", "connect-src": f"'self' data: blob: {SB} {SB.replace('https', 'wss')} {SB.replace('.supabase', '.storage.supabase')}" + connect,
             "frame-src": "'self' blob: data:" + frame, "worker-src": worker, "object-src": "'none'", "base-uri": "'self'", "form-action": "'self'"}
-LIBS = "".join(" " + CDN + p for p in ("tesseract.js@5.1.1/", "tesseract.js@v5.1.1/", "tesseract.js-core@v5.1.1/", "tesseract.js-core@5.1.1/", "@azure/msal-browser@3.27.0/", "html2canvas-pro@1.5.8/", "xlsx-js-style@1.2.0/", "@supabase/supabase-js@2.45.4/"))
+LIBS = "".join(" " + CDN + p for p in ("tesseract.js@5.1.1/", "tesseract.js@v5.1.1/", "tesseract.js-core@v5.1.1/", "tesseract.js-core@5.1.1/", "@azure/msal-browser@3.27.0/", "@supabase/supabase-js@2.45.4/"))
 AI = " https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co"
 # ai-check.html صفحة فحص بلا دخول ولا بيانات، تقتطع دوال نقية من المصدر وتشغّلها، فلها وحدها eval
 PAGES = {
