@@ -988,7 +988,7 @@ function actFormAll(id, preset){
     ${fld("f-notes", "ملاحظات", `<textarea class="f" id="f-notes" rows="3"${dis()}>${esc(a.notes||"")}</textarea>`)}
     <div id="f-who" class="hint" style="font-size:12.5px;color:var(--muted)"></div>
     <datalist id="dl-docs">${S.docs.map(d => `<option value="${esc(d.no)}">${esc(d.subj)}</option>`).join("")}</datalist>
-    <datalist id="dl-lects">${[...new Set(S.E.flatMap(x => (x.lect||"").split(" / ")).filter(Boolean))].sort().map(l => `<option value="${esc(l)}">`).join("")}</datalist>${id ? part(cmBlock, "acts", id) : ""}${e ? part(actLinks, e) + part(actGoto, e)
+    ${peDL("dl-lects", "lect")}${id ? part(cmBlock, "acts", id) : ""}${e ? part(actLinks, e) + part(actGoto, e)
       + (e.cf?.length && S.canWrite ? cfAltBtn(id) : "") + `<div id="sim-wrap-act">${simBtn("act", id)}</div>` : ""}`, foot);
   $("#f-time2").closest(".fld").hidden = timeKnown;
   if (preset) fillAct(preset);

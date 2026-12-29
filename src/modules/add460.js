@@ -48,3 +48,18 @@ document.addEventListener("click", ev => { const t = ev.target.closest?.("[data-
 /* سجل الآيبان لا يُحمَّل عند الدخول: يُطلب مرة عند فتح الصفحة، وبعد وصول الصلاحيات حتى لا يصل مقنّعًا لصاحبها */
 let peBusy = false;
 function peBank(){ if (RH.loaded || peBusy || !S.permsOk || !jlFri()) return; peBusy = true; rhLoad().then(() => { if (S.view === "datacenter") render(); }, e => logErr("add460:bank", e)).finally(() => { peBusy = false; }); }
+/* ---------- أسماء الأشخاص في خانات الكتابة (أمر يوسف 29/12/2026): قائمة واحدة من السجل نفسه لكل خانة اسم ----------
+   lect: كل الأشخاص. co: المنسقون والنواب. sub: الخطباء والاحتياط وحدهم، فالبديل غير المعتمد ممنوع. وأمام الاسم صفته وجاليته */
+const peL = p => [p.src === "kh" ? (p.who === "pri" ? "خطيب" : "خطيب احتياط") : p.src === "co" ? p.c.role || "منسق" : p.src === "acc" ? (p.a.role === "نائب" ? "نائب منسق" : p.a.role === "منسق" ? "منسق" : p.a.role === "شيخ" ? "خطيب أو محاضر" : "") : p.src === "lect" ? "محاضر" : "احتياط الجالية", p.cm || ""];
+function peNames(k){ const M = new Map(), ok = p => p.src === "bank" || p.src === "acc" && p.a.role === "القسم" ? false : k === "co" ? p.src === "co" && p.c.status !== "سابق" || p.src === "acc" && ["منسق", "نائب"].includes(p.a.role) : k === "sub" ? ["kh", "res"].includes(p.src) : true;
+  const P = peParts().concat(jlFri() ? KS.reserve.filter(r => !peNone(r.name)).map(r => ({ src:"res", name:r.name.trim(), cm:r.comm })) : []);
+  for (const p of P) if (ok(p)) { const key = nkey(p.name), x = M.get(key) || M.set(key, { n:p.name.replace(/\s+/g, " "), r:new Set(), c:"" }).get(key), [r, c] = peL(p); if (r && !(r === "محاضر" && x.r.size)) x.r.add(r); x.c ||= c; }
+  return [...M.values()].sort((a, b) => a.n.localeCompare(b.n, "ar")).map(x => [x.n, [...x.r, x.c].filter(Boolean).join("، ")]); }
+const peOpts = (k, pre) => peNames(k).map(([n, l]) => `<option value="${esc(pre + n)}">${esc(l)}</option>`).join("");
+const peDL = (id, k) => { peFill(); return `<datalist id="${esc(id)}" data-pel="${esc(k)}">` + peOpts(k, "") + `</datalist>`; };
+/* حسابات البوابة والاحتياط قد لا تكون وصلت بعد: تُطلب مرة، وتُملأ القائمة المفتوحة */
+let peAsk = false;
+function peFill(){ if (peAsk || (S.pacc?.length && KS.loaded)) return; peAsk = true; Promise.all([S.pacc?.length ? 0 : sb.rpc("staff_portal_accounts").then(({ data }) => { if (data?.length && !S.pacc?.length) S.pacc = data; }), KS.loaded || !jlFri() ? 0 : ksLoad()])
+  .then(() => document.querySelectorAll("datalist[data-pel]").forEach(d => { d.innerHTML = peOpts(d.dataset.pel, d.dataset.pre || ""); }), e => { peAsk = false; logErr("add460:names", e); }); }
+/* أكثر من محاضر: بعد «/» تُقترح الأسماء للثاني وما قبله باقٍ */
+document.addEventListener("input", ev => { const d = ev.target.list; if (d?.dataset.pel !== "lect") return; const v = ev.target.value, i = v.lastIndexOf("/"), pre = i < 0 ? "" : v.slice(0, i).trim() + " / "; if (pre !== (d.dataset.pre || "")) { d.dataset.pre = pre; d.innerHTML = peOpts("lect", pre); } });

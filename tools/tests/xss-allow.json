@@ -48,7 +48,6 @@
    "cv": 1,
    "dis()": 1,
    "fld(\"rq-comm\", \"الجالية\", sel(\"rq-comm\", commNames, d.comm))": 1,
-   "fld(\"rq-coord\", \"المنسق / الموقّع\", `<input class=\"f\" id=\"rq-coord\" value=\"${esc(d.coord || \"\")}\" list=\"rq-cl\"><datalist id=\"rq-cl\">${coords.map(c => `<option value=\"${esc(c.name)}\">`).join(\"\")}</datalist>`)": 1,
    "fld(\"rq-date\", \"تاريخ الطلب\", `<input class=\"f\" type=\"date\" id=\"rq-date\" value=\"${esc(d.date || \"\")}\">`)": 1,
    "fld(\"rq-doc\", \"رقم الموافقة\", `<input class=\"f num\" id=\"rq-doc\" dir=\"ltr\" placeholder=\"2609-0000\" value=\"${esc(d.doc || un && a.docNo || \"\")}\" list=\"rq-dl\"><datalist id=\"rq-dl\">${S.docs.slice(-300).map(x => `<option value=\"${esc(x.no)}\">`).join(\"\")}</datalist>`)": 1,
    "fld(\"rq-e\", \"إلى\", `<input class=\"f\" type=\"date\" id=\"rq-e\" value=\"${esc(d.end || un && a.end || \"\")}\">`, \"لا تتجاوز 6 أشهر\")": 1,
@@ -73,7 +72,9 @@
    "v.t": 1,
    "x.converts": 1,
    "x.html": 1,
-   "capRows(L.map(x => `<span><b class=\"num\">${fmt(x.day)}</b> · ${x.cnt} حاضر${x.converts ? ` · <span class=\"ok-t\">${x.converts} مهتدٍ</span>` : \"\"}${x.note ? ` · ${esc(x.note)}` : \"\"}</span>`))": 1
+   "capRows(L.map(x => `<span><b class=\"num\">${fmt(x.day)}</b> · ${x.cnt} حاضر${x.converts ? ` · <span class=\"ok-t\">${x.converts} مهتدٍ</span>` : \"\"}${x.note ? ` · ${esc(x.note)}` : \"\"}</span>`))": 1,
+   "fld(\"rq-coord\", \"المنسق / الموقّع\", `<input class=\"f\" id=\"rq-coord\" value=\"${esc(d.coord || \"\")}\" list=\"rq-cl\">${peDL(\"rq-cl\", \"co\")}`)": 1,
+   "peDL(\"rq-cl\", \"co\")": 1
   },
   "src/modules/add12.js": {
    "!id ? fld(\"bk-rep\", \"تكرار أسبوعي\", `<select class=\"f\" id=\"bk-rep\">${[1, 2, 3, 4, 6, 8, 12].map(n => `<option value=\"${n}\">${n === 1 ? \"مرة واحدة\" : `${arCount(n, \"أسبوع\")} (نفس اليوم والوقت)`}</option>`).join(\"\")}</select>`) : \"\"": 1,
@@ -83,7 +84,6 @@
    "d": 1,
    "fld(\"bk-cnt\", \"العدد المتوقع\", `<input class=\"f num\" type=\"number\" min=\"0\" id=\"bk-cnt\" value=\"${esc(d.count || \"\")}\"${ro}>`)": 1,
    "fld(\"bk-comm\", \"الجالية\", sel(\"bk-comm\", commNames, d.comm))": 1,
-   "fld(\"bk-coord\", \"المسؤول / المنسق\", `<input class=\"f\" id=\"bk-coord\" value=\"${esc(d.coord || \"\")}\" list=\"bk-cl\"${ro}><datalist id=\"bk-cl\">${S.coords.map(c => `<option value=\"${esc(c.name)}\">${esc(c.comm || \"\")}</option>`).join(\"\")}</datalist>`)": 1,
    "fld(\"bk-day\", \"التاريخ\", `<input class=\"f\" type=\"date\" id=\"bk-day\" value=\"${v.day}\"${ro}>`)": 1,
    "fld(\"bk-from\", \"من الساعة\", `<input class=\"f\" type=\"time\" id=\"bk-from\" value=\"${esc(v.t_from)}\" step=\"900\"${ro}>`)": 1,
    "fld(\"bk-hall\", \"القاعة\", `<select class=\"f\" id=\"bk-hall\"${ro}>${opt}</select>`)": 1,
@@ -100,7 +100,9 @@
    "t12(a)": 1,
    "t12(f.t_from)": 1,
    "t12(f.t_to)": 1,
-   "t12(z)": 1
+   "t12(z)": 1,
+   "fld(\"bk-coord\", \"المسؤول / المنسق\", `<input class=\"f\" id=\"bk-coord\" value=\"${esc(d.coord || \"\")}\" list=\"bk-cl\"${ro}>${peDL(\"bk-cl\", \"co\")}`)": 1,
+   "peDL(\"bk-cl\", \"co\")": 1
   },
   "src/modules/add126.js": {
    "co": 1,
@@ -174,7 +176,6 @@
    "fld(\"p-lang\", \"اللغة (اختياري)\", `<input class=\"f\" id=\"p-lang\" value=\"${esc(d.lang)}\">`)": 1,
    "fld(\"p-mosque\", \"المسجد والمنطقة والمحافظة\", `<input class=\"f\" id=\"p-mosque\" value=\"${esc(d.mosque)}\" list=\"p-mos\"${lock}><datalist id=\"p-mos\">${S.mosques.map(m => `<option value=\"${esc(pMos(\"مسجد \" + m.name, m.area, m.gov))}\">`).join(\"\")}</datalist>`)": 1,
    "fld(\"p-note\", \"ملاحظات (اختياري)\", `<input class=\"f\" id=\"p-note\" value=\"${esc(d.note || grant?.note || \"\")}\" placeholder=\"مثال: ثاني جمعة من كل شهر، أو كل ثلاثاء بعد المغرب\">`)": 1,
-   "fld(\"p-sheikh\", \"اسم المحاضر\", `<input class=\"f\" id=\"p-sheikh\" value=\"${esc(d.sheikh)}\" list=\"p-lects\"${lock}><datalist id=\"p-lects\">${[...new Set(S.E.flatMap(e => (e.lect || \"\").split(\" / \")).filter(Boolean))].slice(0, 400).map(l => `<option value=\"${esc(l)}\">`).join(\"\")}</datalist>`)": 1,
    "fld(\"p-to\", \"إلى\", `<input class=\"f\" type=\"time\" id=\"p-to\" value=\"${esc(d.t_to)}\">`)": 1,
    "fld(\"p-topic\", \"عنوان الدرس (اختياري)\", `<input class=\"f\" id=\"p-topic\" value=\"${esc(d.topic)}\">`)": 1,
    "fld(\"pa-head\", \"اسم المعتمِد الافتراضي\", `<input class=\"f\" id=\"pa-head\" value=\"${esc(permitHead())}\">`)": 1,
@@ -205,7 +206,9 @@
    "wqSyncLine()": 1,
    "wqkPane()": 1,
    "wqNowBtn()": 1,
-   "wqNowLine()": 1
+   "wqNowLine()": 1,
+   "fld(\"p-sheikh\", \"اسم المحاضر\", `<input class=\"f\" id=\"p-sheikh\" value=\"${esc(d.sheikh)}\" list=\"p-lects\"${lock}>${peDL(\"p-lects\", \"lect\")}`)": 1,
+   "peDL(\"p-lects\", \"lect\")": 1
   },
   "src/modules/add18.js": {
    "act": 1,
@@ -213,9 +216,10 @@
    "fld(\"g-to\", \"الموظف المفوَّض\", `<select class=\"f\" id=\"g-to\">${people.map(p => `<option value=\"${p.id}\">${esc(p.name || p.username)}</option>`).join(\"\")}</select>`)": 1,
    "fld(\"p-dur\", \"أقصى مدة للتصريح\", `<select class=\"f\" id=\"p-dur\">${DUR.map(([k, l]) => `<option value=\"${k}\"${k === d.dur ? \" selected\" : \"\"}>${l}</option>`).join(\"\")}</select>`)": 1,
    "fld(\"p-mosque\", \"المسجد والمنطقة والمحافظة\", `<input class=\"f\" id=\"p-mosque\" value=\"${esc(d.mosque)}\" list=\"p-mos\"><datalist id=\"p-mos\">${S.mosques.map(m => `<option value=\"${esc(pMos(\"مسجد \" + m.name, m.area, m.gov))}\">`).join(\"\")}</datalist>`)": 1,
-   "fld(\"p-sheikh\", \"اسم المحاضر\", `<input class=\"f\" id=\"p-sheikh\" value=\"${esc(d.sheikh)}\">`)": 1,
    "l": 1,
-   "permitWhenF(d)": 1
+   "permitWhenF(d)": 1,
+   "fld(\"p-sheikh\", \"اسم المحاضر\", `<input class=\"f\" id=\"p-sheikh\" value=\"${esc(d.sheikh)}\" list=\"p-lects\">${peDL(\"p-lects\", \"lect\")}`)": 1,
+   "peDL(\"p-lects\", \"lect\")": 1
   },
   "src/modules/add185.js": {
    "st(b)": 1,
@@ -1464,7 +1468,8 @@
    "s.run": 1,
    "simBtn(\"act\", id)": 1,
    "t": 2,
-   "e ? part(actLinks, e) + part(actGoto, e) + (e.cf?.length && S.canWrite ? cfAltBtn(id) : \"\") + `<div id=\"sim-wrap-act\">${simBtn(\"act\", id)}</div>` : \"\"": 1
+   "e ? part(actLinks, e) + part(actGoto, e) + (e.cf?.length && S.canWrite ? cfAltBtn(id) : \"\") + `<div id=\"sim-wrap-act\">${simBtn(\"act\", id)}</div>` : \"\"": 1,
+   "peDL(\"dl-lects\", \"lect\")": 1
   },
   "src/modules/add54.js": {
    "pdBtns(days)": 1
@@ -1486,7 +1491,6 @@
    "d": 1,
    "fld(\"rf-0-kh\", \"المسجد\", `<select class=\"f\" id=\"rf-0-kh\" data-was=\"${esc(cur)}\">${opts(K, cur, a.mosque || a.mosRaw || \"اختر المسجد\")}</select>`)": 1,
    "fld(\"rf-0-reason\", \"السبب\", rfIn(\"rf-0-reason\", a.reason, ` list=\"rf-why\" maxlength=\"200\"`))": 1,
-   "fld(\"rf-0-sub\", \"الخطيب البديل\", rfIn(\"rf-0-sub\", a.sub, ` maxlength=\"120\"`), \"لا يُعتمد إلا بديل معتمد من الوزارة. وتغيير الاسم يمسح رقمه المدني المحفوظ فيُكتب عند الاعتماد\")": 1,
    "fld(\"rf-0-subPhone\", \"هاتف البديل\", rfIn(\"rf-0-subPhone\", a.subPhone, ` dir=\"ltr\" inputmode=\"numeric\" maxlength=\"16\"`))": 1,
    "fld(\"rf-e-lect\", \"المحاضر\", rfIn(\"rf-e-lect\", e.lect, ` list=\"rf-lects\" maxlength=\"200\"`))": 1,
    "fld(\"rf-e-mosque\", \"المسجد\", rfIn(\"rf-e-mosque\", e.mosque, ` maxlength=\"120\"`))": 1,
@@ -1519,7 +1523,10 @@
    "rfTime(rfId(i, \"time\"), a.time)": 1,
    "fld(rfId(i, \"end\"), \"إلى تاريخ\", rfDate(rfId(i, \"end\"), m === \"6\" ? \"\" : a.end))": 1,
    "fld(rfId(i, \"start\"), \"من تاريخ\", rfDate(rfId(i, \"start\"), a.start))": 2,
-   "k === \"جديد\" ? rfDur(a, i) : `<div class=\"g2\">${fld(rfId(i, \"start\"), \"من تاريخ\", rfDate(rfId(i, \"start\"), a.start))}${fld(rfId(i, \"end\"), \"إلى تاريخ\", rfDate(rfId(i, \"end\"), a.end))}</div>`": 1
+   "k === \"جديد\" ? rfDur(a, i) : `<div class=\"g2\">${fld(rfId(i, \"start\"), \"من تاريخ\", rfDate(rfId(i, \"start\"), a.start))}${fld(rfId(i, \"end\"), \"إلى تاريخ\", rfDate(rfId(i, \"end\"), a.end))}</div>`": 1,
+   "fld(\"rf-0-sub\", \"الخطيب البديل\", rfIn(\"rf-0-sub\", a.sub, ` list=\"rf-subs\" maxlength=\"120\"`), \"لا يُعتمد إلا بديل معتمد من الوزارة. وتغيير الاسم يمسح رقمه المدني المحفوظ فيُكتب عند الاعتماد\")": 1,
+   "peDL(\"rf-lects\", \"lect\")": 1,
+   "peDL(\"rf-subs\", \"sub\")": 1
   }
  }
 }

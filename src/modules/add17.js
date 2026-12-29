@@ -156,7 +156,7 @@ function permitForm0(preset, grant){
   const d = { sheikh:"", mosque:"", topic:"", lang:"", date:addDays(TODAY, 1), t_from:"19:30", t_to:"20:30", dur:"day", head:permitHead(), ...preset };
   S.form = { kind:"permit", act:preset?.act_id || "", grant:grant?.id || "" }; const lock = grant ? " readonly" : "";
   openDrawer("إصدار " + permitKind(preset?.act_id ? { act_id:preset.act_id } : null).title, `${grant ? `<div class="check ok"><b>تفويض من ${esc(pname(grant.granted_by))}</b><span>صلاحيتك على هذا التصريح فقط: المحاضر والمسجد محددان من رئيس القسم${grant.note ? "، " + esc(grant.note) : ""}</span></div>` : ""}
-    ${fld("p-sheikh", "اسم المحاضر", `<input class="f" id="p-sheikh" value="${esc(d.sheikh)}" list="p-lects"${lock}><datalist id="p-lects">${[...new Set(S.E.flatMap(e => (e.lect || "").split(" / ")).filter(Boolean))].slice(0, 400).map(l => `<option value="${esc(l)}">`).join("")}</datalist>`)}
+    ${fld("p-sheikh", "اسم المحاضر", `<input class="f" id="p-sheikh" value="${esc(d.sheikh)}" list="p-lects"${lock}>${peDL("p-lects", "lect")}`)}
     ${fld("p-mosque", "المسجد والمنطقة والمحافظة", `<input class="f" id="p-mosque" value="${esc(d.mosque)}" list="p-mos"${lock}><datalist id="p-mos">${S.mosques.map(m => `<option value="${esc(pMos("مسجد " + m.name, m.area, m.gov))}">`).join("")}</datalist>`)}
     ${permitWhenF(d)}
     <div class="g2">${fld("p-dur", "مدة التصريح", `<select class="f" id="p-dur">${DUR.map(([k, l]) => `<option value="${k}"${k === d.dur ? " selected" : ""}>${l}</option>`).join("")}</select>`)}${fld("p-head", "المعتمِد", `<input class="f" id="p-head" value="${esc(d.head)}"${lock}>`)}</div>

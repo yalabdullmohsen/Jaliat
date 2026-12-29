@@ -18,7 +18,7 @@ function grantFormBase(preset){
   openDrawer("تفويض موظف بإصدار تصريح", `
     <div class="check"><b>الموظف يأخذ صلاحية إصدار هذا التصريح فقط</b><span>لا يستطيع تغيير اسم المحاضر أو المسجد، ولا إصدار أي تصريح آخر. تصله مهمة وإشعار، وتُغلق المهمة تلقائيًا عند الإصدار.</span></div>
     ${fld("g-to", "الموظف المفوَّض", `<select class="f" id="g-to">${people.map(p => `<option value="${p.id}">${esc(p.name || p.username)}</option>`).join("")}</select>`)}
-    ${fld("p-sheikh", "اسم المحاضر", `<input class="f" id="p-sheikh" value="${esc(d.sheikh)}">`)}
+    ${fld("p-sheikh", "اسم المحاضر", `<input class="f" id="p-sheikh" value="${esc(d.sheikh)}" list="p-lects">${peDL("p-lects", "lect")}`)}
     ${fld("p-mosque", "المسجد والمنطقة والمحافظة", `<input class="f" id="p-mosque" value="${esc(d.mosque)}" list="p-mos"><datalist id="p-mos">${S.mosques.map(m => `<option value="${esc(pMos("مسجد " + m.name, m.area, m.gov))}">`).join("")}</datalist>`)}
     ${permitWhenF(d)}
     <div class="g2">${fld("p-dur", "أقصى مدة للتصريح", `<select class="f" id="p-dur">${DUR.map(([k, l]) => `<option value="${k}"${k === d.dur ? " selected" : ""}>${l}</option>`).join("")}</select>`)}${fld("g-note", "ملاحظات (اختياري)", `<input class="f" id="g-note" placeholder="مثال: ثاني جمعة من كل شهر، أو كل ثلاثاء بعد المغرب">`)}</div>`,

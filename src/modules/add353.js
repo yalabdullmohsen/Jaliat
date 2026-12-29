@@ -41,7 +41,7 @@ async function sb353No(r, t){ const shut = drawerNow(); const card = t.closest("
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-sb353]"); if (!t || t.disabled) return; const r = S.reqs.find(x => x.id === S.form?.id); if (r) return t.dataset.sb353 === "ok" ? sb353Ok(r, t) : sb353No(r, t); });
 
 /* ---- نسخ الكتاب من القائمة بلا فتح الطلب ---- */
-const LT353 = ["جديد", "تجديد", "نشاط غير مسجل"];
+const LT353 = ["جديد", "تجديد", "نشاط غير مسجل", "حجز قاعة"];
 const lt353Ok = r => LT353.includes(r?.data?.kind || "جديد") && !["معتمد", "مرفوض", "مكتمل", "ملغى"].includes(r.status);
 const lt353Hit = ev => { const t = ev.target.closest && ev.target.closest("[data-lt353],[data-lt353t]"); if (!t) return; ev.preventDefault(); ev.stopPropagation();
   const r = S.reqs.find(x => x.id === (t.dataset.lt353 || t.dataset.lt353t)), L = r ? lt339For(r, lt339Data(r)) : [];
