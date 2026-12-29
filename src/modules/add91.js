@@ -47,7 +47,7 @@ async function piBulkRun0(ids){ if (!PAU.L) await pauLoad(); if (!PAU.L) return 
   closeDrawer(); window.PBULK = rows;
   try { for (let i = 0; i < L.length; i++) { const e = L[i]; if (pauHeldOf(e.id, e.doc)) { fail.push(`${e.lect || "—"}: لم ترجع موافقته رسميًا`); continue; } toast(`يصدر التصريح ${i + 1} من ${L.length}…`); permitForm({ act_id:e.id });
       await new Promise(r => setTimeout(r, 40)); const miss = piMissing(); if (miss.length) { fail.push(`${e.lect || "—"}: ناقص ${miss.map(x => x[1]).join("، ")}`); continue; }
-      const n = rows.length; try { await permitIssue(); } catch (e) { logErr("add91:63", e); } if (rows.length === n) fail.push(`${e.lect || "—"}: ${(typeof pGate === "function" && pGate()[0]) || "تعذّر الإصدار"}`); } }
+      const n = rows.length; try { await permitIssue(); } catch (e) { logErr("add91:63", e); } if (rows.length === n) fail.push(`${e.lect || "—"}: ${rows.why || (typeof pGate === "function" && pGate()[0]) || "تعذّر الإصدار"}`); rows.why = ""; } }
   finally { window.PBULK = null; }
   await pBulkFiles(rows);
   pBulkSummary({ no:"" }, rows, fail.length);

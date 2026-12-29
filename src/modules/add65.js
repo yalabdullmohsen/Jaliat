@@ -64,12 +64,13 @@ async function pBulk(wid){ const w = wqById(wid); if (!w) return; if (!PAU.L) aw
   closeDrawer(); if (items.length === 1) return setTimeout(() => pItemForm(items[0]), 60); const rows = [], fail = []; window.PBULK = rows;
   try { for (let i = 0; i < items.length; i++) { const it = items[i]; toast(`يصدر التصريح ${i + 1} من ${items.length}…`);
       pItemForm(it);
-      await new Promise(r => setTimeout(r, 40)); const n = rows.length; try { await permitIssue(); } catch (e) { logErr("add65:28", e); } if (rows.length === n) fail.push(it); } }
+      await new Promise(r => setTimeout(r, 40)); const n = rows.length; try { await permitIssue(); } catch (e) { logErr("add65:28", e); } if (rows.length === n) fail.push(rows.why || ""); rows.why = ""; } }
   finally { window.PBULK = null; }
   await pBulkFiles(rows);
-  pBulkSummary(w, rows, fail.length); }
-function pBulkSummary(w, rows, failed){ S.form = { kind:"pbulk", ids:rows.map(r => r.id) };
-  openDrawer(`تصاريح الكتاب ${w.no}`, `<div class="check ${failed ? "warn" : "ok"}"><b>صدر ${arCount(rows.length, "تصريح")}${failed ? ` · تعذّر ${failed}، أصدره من نفس الكتاب` : ""}</b><span>لكل نشاط تصريح مستقل برقمه وباركوده وملف PDF خاص.</span></div>
+  pBulkSummary(w, rows, fail.filter(x => !x).length, fail.filter(Boolean)); }
+const pBulkKept = L => L.length ? `<div class="check"><b>لم يتكرر ${esc(arCount(L.length, "تصريح"))}</b>${L.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : "";
+function pBulkSummary(w, rows, failed, kept = []){ S.form = { kind:"pbulk", ids:rows.map(r => r.id) };
+  openDrawer(`تصاريح الكتاب ${w.no}`, `<div class="check ${failed ? "warn" : "ok"}"><b>صدر ${arCount(rows.length, "تصريح")}${failed ? ` · تعذّر ${failed}، أصدره من نفس الكتاب` : ""}</b><span>لكل نشاط تصريح مستقل برقمه وباركوده وملف PDF خاص.</span></div>` + pBulkKept(kept) + `
     <div class="wq-list">${rows.map(p => permitListRow(p, `<button type="button" class="btn btn-ok" data-pone="${esc(p.id)}">${icon("i-wa")} إرسال</button>`)).join("")}</div>`,
     `${rows.length ? `<button class="btn btn-primary" type="button" data-pball>${icon("i-wa")} إرسال الكل PDF</button>` : ""}<button class="btn btn-ghost" data-close>إغلاق</button>`); }
 document.addEventListener("click", async ev => { const o = ev.target.closest("[data-pone]"); if (o) { ev.preventDefault(); ev.stopImmediatePropagation();

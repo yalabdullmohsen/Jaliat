@@ -26,11 +26,12 @@ const pCap = u => { const d = docBy[pDocNo()], from = $("#p-date")?.value || TOD
 /* الإصدار: الحرّاس (permitIssue:guard) من الأحدث إلى الأقدم وأول من يعيد قيمة يوقفه، ثم الحفظ، ثم permitIssue:done إن صدر تصريح جديد */
 async function permitIssue(){ const n0 = S.permits.length, nd = S.form?.newDoc; if (hookFirst("permitIssue:guard") !== undefined) return null;
   const r = window.PBULK ? await permitIssue0() : await saveOnce(S.form, permitIssue0); if (S.permits.length > n0) await hookSeq("permitIssue:done", nd); return r; }
-/* تصريح ثانٍ لا يضيف شيئًا: الدرس والمحاضر والأيام نفسها، ومدته داخل مدة تصريح ساري، ووقته وقته أو تُرك فارغًا (واقعة 28/12/2026: التطابق الحرفي لا يكشف الوقت الفارغ) */
+/* تصريح ثانٍ لا يضيف شيئًا: الدرس والمحاضر والمسجد والأيام نفسها، ومدته داخل مدة تصريح ساري، ووقته وقته كاملًا أو تُرك فارغًا (واقعة 28/12/2026).
+   ما يضيف وقتًا أو مدة أو يومًا يصدر. والاسم نفسه في منطقتين مسجدان، إلا إن كان النشاط واحدًا */
 const pSame = (a, b) => [a, b].map(t => String(t || "").replace(/\s+/g, " ").trim()).reduce((x, y) => x === y), pMos1 = x => String(x?.mosque || "").split("،")[0];
-const pCovered = (list, d, until, act) => { const tm = x => x.t_from || x.prayer || "", D = d.days || [];
-  return D.length ? list.find(({ revoked, act_id, until:u, data:x }) => !revoked && x && pSame(x.sheikh, d.sheikh) && ((act && act_id === act) || pSame(pMos1(x), pMos1(d)))
-    && x.date <= d.date && u >= until && (x.rep || "weekly") === (d.rep || "weekly") && D.every(k => (x.days || []).includes(k)) && (tm(x) === tm(d) || !tm(x) || !tm(d))) : undefined; };
+const pCovered = (list, d, until, act) => { const D = d.days || [], bare = x => pMos1(x).replace(/\([^)]*\)/g, ""), free = !d.t_from && !d.prayer;
+  return D.length ? list.find(({ revoked, act_id, until:u, data:x }) => !revoked && x && pSame(x.sheikh, d.sheikh) && (act && act_id === act ? pSame(bare(x), bare(d)) : pSame(x.mosque, d.mosque))
+    && x.date <= d.date && u >= until && (x.rep || "weekly") === (d.rep || "weekly") && (d.rep !== "free" || pSame(x.note, d.note)) && D.every(k => (x.days || []).includes(k)) && (free || (pSame(x.t_from, d.t_from) && pSame(x.t_to, d.t_to) && pSame(x.prayer, d.prayer) && (x.t_from || x.prayer || pSame(x.time, d.time))))) : undefined; };
 async function permitIssue0(){ const F = S.form, v = id => $("#" + id)?.value.trim() || "", days = typeof pdGet === "function" ? pdGet() : [];
   if (!v("p-sheikh") || !v("p-mosque") || !v("p-date")) return toast("أكمل اسم المحاضر والمسجد والتاريخ");
   const mode = v("p-pray"), rep = v("p-rep") || "weekly", prayer = PRAYERS.includes(mode) ? mode : "";
@@ -44,8 +45,8 @@ async function permitIssue0(){ const F = S.form, v = id => $("#" + id)?.value.tr
   if (S.form?.edit) { if (!S.admin) return toast("تعديل التصريح لرئيس القسم أو مدير النظام"); const eid = S.form.edit; let er; try { er = await T.save("permits", eid, T.base("permits", eid), { ...T.base("permits", eid), ...data }, { until }, { until:T.row("permits", eid)?.until }); } catch (e) { return writeFail(e); }
     const mine = closeForm(F); toast(`تعدّل التصريح ${er.no}، نفس الرقم والباركود`); render(); return mine ? permitView(er.id) : null; }
   { const dup = S.permits.find(x => !x.revoked && pSame(x.data?.sheikh, data.sheikh) && pSame(pMos1(x.data), pMos1(data)) && x.data?.date === data.date && pSame(x.data?.time, data.time));
-    if (dup) { if (!window.PBULK) { toast(`يوجد تصريح مطابق تمامًا (${dup.no})، ما يتكرر`); render(); } return null; }
-    const cov = pCovered(S.permits, data, until, F?.act); if (cov) { if (!window.PBULK) toast(`لهذا الدرس تصريح ساري يغطي المدة نفسها (${cov.no}). لتغيير بياناته عدّله أو ألغه أولًا`); return null; } }
+    if (dup) { if (window.PBULK) window.PBULK.why = `له تصريح مطابق (${dup.no})`; else { toast(`يوجد تصريح مطابق تمامًا (${dup.no})، ما يتكرر`); render(); } return null; }
+    const cov = pCovered(S.permits, data, until, F?.act); if (cov) { const why = `له تصريح ساري يغطي المدة نفسها (${cov.no})`; if (window.PBULK) window.PBULK.why = why; else toast(`هذا الدرس ${why}. ${S.admin ? "لتغيير بياناته عدّله أو ألغه" : "لتغيير بياناته اطلب من رئيس القسم"}`); return null; } }
   const { data:row, error } = await insNew("permits", { id:formId(F), data, until, act_id:F?.act || "", ...(F?.grant ? { grant_id:F.grant } : {}) }); if (error) return writeFail(error);
   S.permits = [row, ...S.permits.filter(x => x.id !== row.id)]; if (row.grant_id) { const g = S.grants.find(x => x.id === row.grant_id); if (g) g.permit_id = row.id; } if (window.PBULK) { window.PBULK.push(row); return row; } const mine = closeForm(F); toast(`صدر التصريح ${row.no}`); render(); if (mine) permitView(row.id); }
 /* the delegation form (head of section) gets the same flexible schedule; the employee's permit inherits it */
