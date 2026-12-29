@@ -13,11 +13,19 @@ cp $D/../../../docs/migrations/2026-12-29_v810a_row_read.sql $W/v810.sql; cp $D/
 cp $D/../../../docs/migrations/2026-12-29_v811a_dated_letter.sql $W/v811.sql; cp $D/../../../docs/migrations/2026-12-29_v811a_down.sql $W/v811d.sql
 cp $D/../../../docs/migrations/2026-12-29_v816a_mosque_aka.sql $W/v816.sql; cp $D/../../../docs/migrations/2026-12-29_v816a_down.sql $W/v816d.sql
 cp $D/../../../docs/migrations/2026-12-29_v817a_reply_end.sql $W/v817.sql; cp $D/../../../docs/migrations/2026-12-29_v817a_down.sql $W/v817d.sql
+cp $D/../../../docs/migrations/2026-12-29_v818a_written_reply.sql $W/v818.sql; cp $D/../../../docs/migrations/2026-12-29_v818a_down.sql $W/v818d.sql
+cp $D/../../../docs/migrations/2026-12-29_v818b_usual_terms.sql $W/v818b.sql; cp $D/../../../docs/migrations/2026-12-29_v818b_down.sql $W/v818bd.sql
+python3 - $D/../../../docs/migrations/2026-12-28_v768a_radar_fast.sql $W/v768.sql <<'P'
+import sys,re
+s=open(sys.argv[1]).read(); i=s.index('create or replace function private.permit_late_replies'); t=s[i:]; q=re.search(r'\$\w*\$',t).group(0); j=t.index(q,t.index(q)+len(q))+len(q)
+open(sys.argv[2],'w').write(t[:j]+';')   # الدالة وحدها، وبقية الترحيل ليست في هذه القاعدة
+P
+cp $D/../../../docs/migrations/2026-12-29_v818c_late_note.sql $W/v818c.sql; cp $D/../../../docs/migrations/2026-12-29_v818c_down.sql $W/v818cd.sql
 chown -R postgres $W
 su postgres -c "/usr/lib/postgresql/16/bin/initdb -D $W/data -A trust >/dev/null && /usr/lib/postgresql/16/bin/pg_ctl -D $W/data -o '-p $PORT -k /tmp' -l $W/log -w start >/dev/null"
 trap 'su postgres -c "/usr/lib/postgresql/16/bin/pg_ctl -D $W/data -m immediate stop >/dev/null"' EXIT
 export PGOPTIONS="-c client_min_messages=warning"; Q="psql -h /tmp -p $PORT -U postgres -q -t -A -v ON_ERROR_STOP=1"
-su postgres -c "$Q -f $W/base.sql"; su postgres -c "$Q -1 -f $W/up.sql"; su postgres -c "$Q -1 -f $W/up.sql"; su postgres -c "$Q -1 -f $W/v693.sql"; su postgres -c "$Q -1 -f $W/v693d.sql"; su postgres -c "$Q -1 -f $W/v693.sql"; su postgres -c "$Q -1 -f $W/v693.sql"; su postgres -c "$Q -1 -f $W/v712c.sql" || exit 1; su postgres -c "$Q -1 -f $W/v750.sql" || exit 1; su postgres -c "$Q -1 -f $W/v750d.sql" || exit 1; su postgres -c "$Q -1 -f $W/v750.sql" || exit 1; for f in v755 v755d v755 v756 v756d v756 v757 v759 v759d v759 v769 v769d v769 v769 v790 v790d v790 v790 v807 v807d v807 v810 v810d v810 v811 v811d v811 v816 v816d v816 v817 v817d v817; do su postgres -c "$Q -1 -f $W/$f.sql" || exit 1; done; su postgres -c "$Q -f $W/checks.sql" | grep -v '^$' || true
+su postgres -c "$Q -f $W/base.sql"; su postgres -c "$Q -1 -f $W/up.sql"; su postgres -c "$Q -1 -f $W/up.sql"; su postgres -c "$Q -1 -f $W/v693.sql"; su postgres -c "$Q -1 -f $W/v693d.sql"; su postgres -c "$Q -1 -f $W/v693.sql"; su postgres -c "$Q -1 -f $W/v693.sql"; su postgres -c "$Q -1 -f $W/v712c.sql" || exit 1; su postgres -c "$Q -1 -f $W/v750.sql" || exit 1; su postgres -c "$Q -1 -f $W/v750d.sql" || exit 1; su postgres -c "$Q -1 -f $W/v750.sql" || exit 1; for f in v755 v755d v755 v756 v756d v756 v757 v759 v759d v759 v769 v769d v769 v769 v790 v790d v790 v790 v807 v807d v807 v810 v810d v810 v811 v811d v811 v816 v816d v816 v817 v817d v817 v818 v818d v818 v818b v818bd v818b v768 v818c v818cd v818c; do su postgres -c "$Q -1 -f $W/$f.sql" || exit 1; done; su postgres -c "$Q -f $W/checks.sql" | grep -v '^$' || true
 su postgres -c "$Q -c \"select 1 from done\"" >/dev/null
 su postgres -c "$Q -1 -f $W/returned.sql" >/dev/null || exit 1
 su postgres -c "$Q -1 -f $W/exact.sql" >/dev/null || exit 1

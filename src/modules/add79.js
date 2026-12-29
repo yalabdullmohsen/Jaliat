@@ -106,7 +106,7 @@ function wqTodo0(){ if (!S.canWrite) return []; const out = [];
     const acts = wqActsOf(w), inSys = wqRegNo(w), perms = wqPermitsOf(w, acts), can = canPermit(), pend = can && inSys ? pWqItems(w).length : 0;
     if (!inSys) out.push({ w, comm, k:0, step:"١. تسجيل الموافقة", btn:`<button class="btn btn-primary" type="button" data-wqap="${esc((w.approval ? w : (wqKids(w).find(k => k.approval) || w)).id)}">سجّل الموافقة</button>` });
     else if (!perms.length && wqAllCut(w)) { if (wqAns(w).cut.some(x => x.state === "excluded")) out.push({ w, comm, k:3, step:"استثنته الجهة: أبلغ المنسق", btn:`<button class="btn btn-ok" type="button" data-go="permits">أبلغ المنسق</button>` }); }
-    else if (!perms.length && pauHeldW(w)) continue;   /* ينتظر رجوع الكتاب، ويصدر وحده أو يُحسم من لوحة التصاريح */
+    else if (!perms.length && pauHeldW(w)) continue;   /* معلّقة على جهة أخرى: تُحسم من لوحة التصاريح */
     else if (!perms.length || pend || pRevOf(w).length && perms.every(plvOf)) out.push({ w, comm, k:1, step:"٢ إصدار التصريح", btn: !can ? `<span class="s">بانتظار من يصدر التصريح</span>` : pend > 1 ? `<button class="btn btn-primary" type="button" data-pwball="${esc(w.id)}">أصدر التصاريح (${pend})</button>` : `<button class="btn btn-primary" type="button" data-pwball="${esc(w.id)}">أصدر التصريح</button>` });
     else if (wqDelivered(w)) continue;
     else out.push({ w, comm, k:2, step:"٣ إرسال التصريح للمنسق", btn: perms.length === 1 ? `<button class="btn btn-ok" type="button" data-permit="${esc(perms[0].id)}">أرسله للمنسق</button>` : `<button class="btn btn-ok" type="button" data-wqsendall="${esc(w.id)}">أرسلها للمنسق (${perms.length})</button>` }); }

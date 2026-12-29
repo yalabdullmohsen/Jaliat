@@ -19,7 +19,7 @@ const {chromium}=require(process.env.PW || "/opt/npm-tools/node_modules/playwrig
       derive(); S.view="watheqa"; go("watheqa"); });
     const t=async id=>p.locator(`.wp-r:has([data-wq="${id}"])`).innerText(); await p.locator(".wp-r").first().waitFor();
     assert.match(await t(1),/رجع بلا قرار/); assert.match(await t(2),/الجهة تطلب شيئًا[\s\S]*|ملاحظة الجهة/); assert.match(await t(2),/إرفاق موافقة/); assert.equal(await p.locator('[data-wpfu="2"]').count(),0,"لا متابعة لما ينتظر ورقة منا");
-    assert.match(await t(3),/تأخر الرد/); assert.match(await t(4),/الرد مكتوب ولم يرجع/); assert.equal(await p.locator('.wp-r [data-wq="5"]').count(),0,"له كتاب أحدث"); assert.equal(await p.locator('.wp-r [data-wq="7"]').count(),0);
+    assert.match(await t(3),/تأخر الرد/); assert.match(await t(4),/الرد مكتوب ولم يصل نصه/); assert.equal(await p.locator('.wp-r [data-wq="5"]').count(),0,"له كتاب أحدث"); assert.equal(await p.locator('.wp-r [data-wq="7"]').count(),0);
     assert.match(await p.locator('.wq-i[data-wq="7"]').innerText(),/موافقة/); assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"تجاوز عرضي "+width);
     await p.evaluate(()=>{ S.wqOut=[{id:"o1",src:"follow:0000-0003",status:"drafted",created_at:TODAY+"T08:00:00Z"},{id:"o2",src:"follow:0000-0001",status:"cancelled",created_at:TODAY+"T08:00:00Z"}]; render(); });
     assert.equal(await p.locator('[data-wpfu="3"]').count(),0,"متابعة جهّزها زميل لا تُكرَّر"); assert.match(await t(3),/جُهّزت المتابعة/); assert.equal(await p.locator('[data-wpfu="1"]').count(),1,"الملغاة لا تمنع");

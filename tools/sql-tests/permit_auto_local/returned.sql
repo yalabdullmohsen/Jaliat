@@ -1,4 +1,4 @@
--- v790a: الرد المكتوب لا يصدر منه تصريح تلقائي قبل رجوع كتابه إلى مرسله، ثم يصدر وحده
+-- v790a: الرد المكتوب (v818a) يصدر منه التصريح وحده ولو لم يُحوَّل كتابه إلينا
 select ok(private.wq_letter_back('جديد مدير تجريبي أول الاسم موظف جهة ثاني الاسم 2026/12/17 09:00 | قيد المعالجة موظف جهة ثاني الاسم مدير تجريبي أول الاسم لعمل اللازم 2026/12/20 09:00'), 'رجع');
 select ok(not private.wq_letter_back('جديد مدير تجريبي أول الاسم موظف جهة ثاني الاسم 2026/12/17 09:00 | قيد المعالجة موظف جهة ثاني الاسم رئيس قسم ثالث الاسم 2026/12/18 09:00'), 'ما زال يدور');
 select ok(not private.wq_letter_back('جديد مدير تجريبي أول الاسم موظف جهة ثاني الاسم 2026/12/17 09:00 | جديد مدير تجريبي أول الاسم رئيس قسم ثالث الاسم 2026/12/17 09:00'), 'إرسال إلى جهتين ليس رجوعًا');
@@ -6,11 +6,16 @@ select ok(private.wq_letter_back('x | y') and private.wq_letter_back(null), 'ب�
 select A('zb1','محاضر رجوع','m2',4,'بعد صلاة المغرب','2600-0990'); select L('LZ1','2600-0990','طلب درس','1محاضر رجوعدرس دينيالاختبار الثانيمنطقة ثانيةالفروانيةالخميسبعد صلاة المغرب');
 update watheqa_docs set actions='جديد مدير تجريبي أول الاسم موظف جهة ثاني الاسم 2026/12/17 09:00 | قيد المعالجة موظف جهة ثاني الاسم رئيس قسم ثالث الاسم 2026/12/18 09:00' where id='LZ1';
 select R('RZ1','2600-0990-02','LZ1','تمت الموافقة'); do $$ begin perform private.permit_auto_reply('RZ1'); end $$;
-select ok((select state='review' and reason like '%لم يرجع%' from permit_auto where letter_id='LZ1'), 'قبل الرجوع: ' || coalesce((select state||' '||coalesce(reason,'') from permit_auto where letter_id='LZ1'),'لا صف'));
+select ok((select state='issued' from permit_auto where letter_id='LZ1'), 'الموافقة المكتوبة تكفي قبل تحويل الكتاب: ' || coalesce((select state||' '||coalesce(reason,'') from permit_auto where letter_id='LZ1'),'لا صف'));
 update watheqa_docs set actions=actions || ' | قيد المعالجة موظف جهة ثاني الاسم مدير تجريبي أول الاسم لعمل اللازم 2026/12/20 09:00' where id='LZ1'; do $$ begin perform private.permit_auto_reply('RZ1'); end $$;
-select ok((select state='issued' from permit_auto where letter_id='LZ1'), 'بعد الرجوع: ' || coalesce((select state||' '||coalesce(reason,'') from permit_auto where letter_id='LZ1'),'لا صف'));
+select ok((select state='issued' from permit_auto where letter_id='LZ1'), 'ولا يتكرر بعد التحويل: ' || coalesce((select state||' '||coalesce(reason,'') from permit_auto where letter_id='LZ1'),'لا صف'));
 select ok(private.wq_pending_ok(b), 'معلّقة: ' || b) from unnest(array['لا مانع لدينا بعد الحصول على موافقة الوكيل', 'الموافقة على الدرس تتطلب موافقة الوكيل', 'لا مانع شريطة أخذ موافقة الوزارة', 'لا مانع لدينا بعد موافقة الوكيل', 'لا مانع بشرط موافقة الوكيل', 'لا مانع على أن يتم الحصول على موافقة الوكيل', 'يتطلب الأمر موافقة الوكيل', 'بانتظار اعتماد الوكيل']) b;
 select ok(not private.wq_pending_ok(b), 'نهائية: ' || b) from unnest(array['تمت الموافقة', 'لا مانع مع عدم توزيع إعلانات إلا بعد موافقة الإدارة', 'لا مانع من إقامة المحاضرة بعد صلاة المغرب الموافق 5/2/2027', 'لا مانع على أن الموافقة سارية لمدة ستة أشهر', 'لا مانع لديها من الموافقة على تجديد الدروس', 'ليس لدينا مانع من إقامة الدروس مع ضرورة عدم توزيع بوسترات أو إعلانات إلا بعد موافقة الإدارة']) b;
 select A('zb2','محاضر معلق','m2',2,'بعد صلاة المغرب','2600-0991'); select L('LZ2','2600-0991','طلب درس','1محاضر معلقدرس دينيالاختبار الثانيمنطقة ثانيةالفروانيةالثلاثاءبعد صلاة المغرب');
 select R('RZ2','2600-0991-02','LZ2','لا مانع لدينا من إقامة الدرس بعد الحصول على موافقة الوكيل'); do $$ begin perform private.permit_auto_reply('RZ2'); end $$;
 select ok((select state='review' and reason like '%معلّقة%' from permit_auto where letter_id='LZ2'), 'لا يصدر: ' || coalesce((select state||' '||coalesce(reason,'') from permit_auto where letter_id='LZ2'),'لا صف'));
+select ok((select count(*) = 1 from permits where act_id='zb1' and not coalesce(revoked,false)), 'تصريح واحد لا اثنان');
+select A('zb3','محاضر مرفوض','m2',3,'بعد صلاة المغرب','2600-0992'); select L('LZ3','2600-0992','طلب درس','1محاضر مرفوضدرس دينيالاختبار الثانيمنطقة ثانيةالفروانيةالأربعاءبعد صلاة المغرب');
+update watheqa_docs set actions='جديد مدير تجريبي أول الاسم موظف جهة ثاني الاسم 2026/12/17 09:00 | قيد المعالجة موظف جهة ثاني الاسم رئيس قسم ثالث الاسم 2026/12/18 09:00' where id='LZ3';
+select R('RZ3','2600-0992-02','LZ3','نعتذر عن إقامة الدرس لوجود تعارض'); do $$ begin perform private.permit_auto_reply('RZ3'); end $$;
+select ok(not exists (select 1 from permits where act_id='zb3'), 'الرفض المكتوب لا يصدر منه شيء');

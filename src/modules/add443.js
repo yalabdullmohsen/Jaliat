@@ -37,8 +37,8 @@ const pauSt = x => x.state !== "skipped" ? PAU_ST[x.state] || [x.state, ""] : /^
 const PAU_LIVE = ["review", "waiting", "excluded"];
 /* دروس استثنتها الجهة في ردها على هذا الكتاب (قرار الخادم لكل درس) */
 const pauIsCut = x => ["no", "time"].includes(x.detail?.dec) && ["excluded", "dismissed"].includes(x.state);
-/* v790: موافقة لا تصدر جماعيًا: كتابها لم يرجع رسميًا، أو معلّقة على موافقة جهة أخرى. تُحسم وحدها من لوحة التصاريح */
-const pauHeld = x => x?.state === "review" && /لم يرجع كتابه|معلّقة على/.test(x.reason || "");
+/* موافقة معلّقة على موافقة جهة أخرى لا تصدر جماعيًا، وتُحسم وحدها من لوحة التصاريح. الموافقة المكتوبة تكفي ولو لم يُحوَّل كتابها إلينا (v818، أمر يوسف 29/12/2026) */
+const pauHeld = x => x?.state === "review" && /معلّقة على/.test(x.reason || "");
 /* المحجوز فعلًا: رد أحدث على الكتاب نفسه صدر تصريحه يُسقط حجز الأقدم */
 const pauHeldL = () => (PAU.L || []).filter(x => pauHeld(x) && !PAU.L.some(y => y.letter_id === x.letter_id && +y.reply_id > +x.reply_id && y.state === "issued"));
 const pauHeldOf = (act, no) => !!act && pauHeldL().some(x => x.act_id === act && (!no || x.letter_no === no)), pauHeldW = w => pauHeldL().find(x => x.letter_id === (wqParent(w) || w).id);
@@ -62,14 +62,6 @@ const pauTask = x => linkedTask("#pau:" + x.reply_id);
 const pauAssign = g => { const x = g[0], t = pauTask(x); return t ? `<button type="button" class="chip" data-task="${esc(String(t.id))}">أُسند إلى ${esc(pname(t.assignee))}</button>` : tkMgr() ? `<button type="button" class="btn" data-pau="task" data-pauid="${esc(String(x.id))}">إسناد لموظف</button>` : ""; };
 const pauGroup = g => { const x = g[0], all = (PAU.L || []).filter(y => y.letter_id === x.letter_id), iss = all.filter(y => y.state === "issued").length, A = wqAns({ id:x.letter_id });
   return `<div class="pau-g">${A?.cut.length && g.some(y => y.state === "excluded") ? `<b class="wt-at">${esc(ansTitle(A))}</b>` : ""}<div class="pau-h"><b>كتابنا <bdi dir="ltr" class="num">${esc(x.letter_no)}</bdi></b><span>الرد <bdi dir="ltr">${esc(x.reply_no)}</bdi></span><span class="chip">${esc(`صدر ${iss} من ${all.length}`)}</span>${g.some(y => PAU_LIVE.includes(y.state)) ? pauAssign(g) : ""}</div><div class="fx-l">${g.sort((a, b) => (a.detail?.row || 0) - (b.detail?.row || 0)).map(pauRow).join("")}</div></div>`; };
-/* v817 (طلب يوسف 29/12/2026): كتاب كُتب رده ولم يُحوَّل إلينا سطر واحد يقول من كتبه وأين هو الآن، بدل سبب أحمر مكرر لكل درس. وليس بانتظار الموظف */
-const pauOut = x => /لم يرجع كتابه/.test(x.reason || "") && pauHeldL().includes(x);
-const pauWait = g => !g.some(y => y.state === "excluded") && g.some(pauOut);
-function pauWhere(x){ const q = wqById(x.reply_id), m = wpLastOf(wqById(x.letter_id)), by = String(q?.signer || "").split("\n").map(t => t.trim()).filter(Boolean).join(" ");
-  return [q ? `كتب الرد${by ? " " + by : ""} في ${fmt(wqDate(q))}.` : "الرد مكتوب عند الجهة.", m ? `وآخر حركة للكتاب ${fmt(m.at)}${m.from ? ` من ${m.from} إلى ${m.to}` : ""}، ولم يُحوَّل إلينا بعد.` : "ولم يُحوَّل كتابه إلينا بعد."].join(" "); }
-const pauWaitBox = g => { const H = g.filter(pauOut), O = g.filter(y => !H.includes(y)), x = H[0];
-  return `<div class="pau-g pau-w"><div class="pau-h"><b>كتابنا <bdi dir="ltr" class="num">${esc(x.letter_no)}</bdi></b><span>الرد <bdi dir="ltr">${esc(x.reply_no)}</bdi></span><span class="chip t1">بانتظار تحويله إلينا</span>` + pauAssign(g) + `</div><div class="check"><b>${esc(arCount(H.length, "درس"))}: تصدر تصاريحها وحدها متى حُوّل الكتاب</b><span>${esc(pauWhere(x))}</span></div>
-    <details class="pau-ev"><summary>الدروس، والإصدار قبل التحويل بقرارك</summary><div class="fx-l">${H.sort((a, b) => (a.detail?.row || 0) - (b.detail?.row || 0)).map(y => pauRow({ ...y, reason:"" })).join("")}</div></details>` + (O.length ? `<div class="fx-l">` + O.map(pauRow).join("") + `</div>` : "") + `</div>`; };
 /* كتاب بلا جدول وصدر منه تصريح: تُعرض تصاريحه كلها ليقارنها الموظف بدروس الكتاب، ولا يُؤمر بإغلاقه (قد يبقى درس بلا تصريح) */
 const pauHas = x => !/غير مقروء/.test(x.reason || "") ? [] : S.permits.filter(p => !p.revoked && (p.until || "") >= TODAY && [x.letter_no, x.reply_no].includes(p.data?.book?.no || S.byId.get(p.act_id)?.doc));
 /* لوحة واحدة أول صفحة التصاريح في كل تبويباتها: الحال، وزر «مزامنة»، ثم ما ينتظر قرارًا، ثم السجل */
@@ -78,13 +70,12 @@ const pauLine = () => { const st = WQNOW.state(S.wqReq, S.wqSync, Date.now(), S.
   if (["pending", "running"].includes(st.phase)) return "جارٍ جلب الجديد من وثيقة…";
   return `تصدر وحدها من موافقات وثيقة${I.last ? `. آخر وصول من وثيقة ${fmtTime(I.last)}` : ""}`; };
 function pauBox(){ if (!S.canWrite && !canPermit()) return ""; const L = PAU.L || [], wait = L.filter(x => PAU_LIVE.includes(x.state)), done = L.filter(x => !PAU_LIVE.includes(x.state)).slice(0, 40), run = PAU.sync || ["pending", "running"].includes(WQNOW.state(S.wqReq, S.wqSync, Date.now()).phase);
-  const out = wait.filter(pauOut).length, mine = wait.length - out;
-  const chip = !PAU.L ? "" : `<span class="chip ${mine ? "warn" : "ok"}">${esc(!wait.length ? "لا شيء معلّق" : !mine ? "لا شيء بانتظارك" : wait.every(x => x.state === "excluded") ? "بقي إبلاغ المنسق" : arCount(mine, "درس") + " بانتظارك")}</span>${out ? `<span class="chip t1">${esc(arCount(out, "درس"))} عند الجهة</span>` : ""}`;
-  return `<section id="pau-box" class="panel"><div class="panel-h"><h3>التصاريح التلقائية</h3>${chip}<button type="button" class="btn btn-primary pau-sync" data-pausync ${run ? "disabled" : ""}>${icon("i-refresh")} ${run ? "جارٍ…" : "مزامنة"}</button></div><p class="s pau-line" role="status">${esc(pauLine())}</p>${wait.length ? pauGroups(wait).map(g => pauWait(g) ? pauWaitBox(g) : pauGroup(g)).join("") : ""}${done.length ? `<details class="fx2-au"><summary>السجل <b class="num">${done.length}</b></summary>${pauGroups(done).map(pauGroup).join("")}</details>` : ""}</section>`; }
+  const chip = !PAU.L ? "" : `<span class="chip ${wait.length ? "warn" : "ok"}">${esc(!wait.length ? "لا شيء معلّق" : wait.every(x => x.state === "excluded") ? "بقي إبلاغ المنسق" : arCount(wait.length, "درس") + " بانتظارك")}</span>`;
+  return `<section id="pau-box" class="panel"><div class="panel-h"><h3>التصاريح التلقائية</h3>${chip}<button type="button" class="btn btn-primary pau-sync" data-pausync ${run ? "disabled" : ""}>${icon("i-refresh")} ${run ? "جارٍ…" : "مزامنة"}</button></div><p class="s pau-line" role="status">${esc(pauLine())}</p>${wait.length ? pauGroups(wait).map(pauGroup).join("") : ""}${done.length ? `<details class="fx2-au"><summary>السجل <b class="num">${done.length}</b></summary>${pauGroups(done).map(pauGroup).join("")}</details>` : ""}</section>`; }
 /* «مزامنة»: يطلب الكتب الجديدة من وثيقة، ويراجع الخادم الموافقات الواصلة، ثم تُحدَّث التصاريح. ومتى وصلت الكتب أُعيدت المراجعة وحدها */
 async function pauReview(fresh){ let r = null; if (canPermit()) { const x = await sb.rpc("permit_sync_now"); if (x.error && x.error.code !== "PGRST202") logErr("add443:sync", x.error); r = x.data; }
   await loadPermits(); PAU.at = 0; await pauLoad();
-  const left = (PAU.L || []).filter(x => ["review", "waiting"].includes(x.state) && !pauOut(x)).length;
+  const left = (PAU.L || []).filter(x => ["review", "waiting"].includes(x.state)).length;
   PAU.msg = r?.off ? "الإصدار التلقائي متوقف من الإعدادات" : [r?.issued ? `صدر ${arCount(r.issued, "تصريح")} الآن` : "حُدّثت التصاريح", left ? `بقي ${arCount(left, "درس")} بانتظارك` : "ولا شيء معلّق", fresh ? "" : "ولم يتصل جهاز بوثيقة الآن لجلب كتب جديدة"].filter(Boolean).join("، "); }
 async function pauSync(){ if (PAU.sync) return; PAU.sync = true; PAU.msg = "جارٍ تحديث التصاريح…"; render();
   try { WQNOW.after = async ok => { WQNOW.after = null; await pauReview(ok); if (S.view === "permits") render(); };

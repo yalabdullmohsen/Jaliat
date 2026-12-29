@@ -13,12 +13,12 @@ const setup = () => { const DM = n => { const d = new Date(Date.now() + n * 864e
   S.docs.push({ no:"2606-0001", date:"2026-07-30", start:"2026-07-30", end:"2027-01-29", comm:"الاختبارية - منسق أول" }); docBy["2606-0001"] = S.docs.at(-1);
   S.wq.push({ id:"901", no:"2612-0901", dir:"out", kind:"طلب", doc_date:"17/12/2026", subj:"طلب تجديد الموافقة على إقامة درس ديني (تجديد 2606-0001)", body:"يرجى التكرم بالموافقة على تجديد درس ديني تجديداً للموافقة رقم 2606-0001", refs:["2606-0001"] },
     { id:"902", no:"2612-0901-02", dir:"in", kind:"موافقة", approval:true, parent:"901", parent_by:"thread", doc_date:"20/12/2026", subj:"طلب تجديد", body:"تم التجديد", refs:[] },
-    /* كتاب أُرسل مباشرة بلا طلب، وآخر كُتب رده ولم يرجع، وثالث وصلت موافقته فلا ينتظر، ومتابعة كتاب حُسم أصله */
+    /* كتاب أُرسل مباشرة بلا طلب، وآخر موافقته معلّقة على جهة أخرى، وثالث وصلت موافقته فلا ينتظر، ومتابعة كتاب حُسم أصله */
     { id:"911", no:"2612-0911", dir:"out", kind:"طلب", doc_date:DM(-3), subj:"طلب تجديد دروس دينية للجالية البنغلاديشية بمحافظة الجهراء", body:"درس", refs:[] },
     { id:"912", no:"2612-0912", dir:"out", kind:"طلب", doc_date:DM(-9), subj:"طلب إقامة درس ديني للجالية الهندية", body:"درس", refs:[] }, { id:"913", no:"2612-0912-02", dir:"in", kind:"موافقة", approval:true, parent:"912", parent_by:"thread", doc_date:DM(-1), subj:"رد", body:"لا مانع", refs:[] },
     { id:"914", no:"2612-0914", dir:"out", kind:"طلب", doc_date:DM(-9), subj:"طلب إقامة درس ديني للجالية النيبالية", body:"درس", refs:[] }, { id:"915", no:"2612-0914-02", dir:"in", kind:"موافقة", approval:true, parent:"914", parent_by:"thread", doc_date:DM(-1), subj:"رد", body:"لا مانع", refs:[] },
     { id:"916", no:"2612-0916", dir:"out", kind:"طلب", doc_date:DM(-2), subj:"متابعة طلب درس ديني للجالية النيبالية (كتابنا رقم 2612-0914)", body:"درس", refs:[] });
-  PAU.L = [{ id:1, letter_id:"912", reply_id:"913", letter_no:"2612-0912", state:"review", reason:"الرد مكتوب ولم يرجع كتابه رسميًا بعد، يصدر وحده متى رجع", detail:{ row:1 } }]; PAU.at = Date.now() + 9e6;
+  PAU.L = [{ id:1, letter_id:"912", reply_id:"913", letter_no:"2612-0912", state:"review", reason:"الموافقة معلّقة على موافقة جهة أخرى، لا يصدر قبل وصولها", detail:{ row:1 } }]; PAU.at = Date.now() + 9e6;
   RRM.marks = { ...(RRM.marks || {}), "doc:2606-0001":{ at, by:"u1", comm:"الاختبارية - منسق أول" } }; S.permits = []; };
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]).replace(/^\/+/, "") || "index.html"); if (!f.startsWith(ROOT)) { r.writeHead(403); return r.end(); }
@@ -40,7 +40,7 @@ const setup = () => { const DM = n => { const d = new Date(Date.now() + n * 864e
     ok(await p.evaluate(() => S.view) === "inbox" && await p.evaluate(() => document.querySelector('.rk-t.on')?.dataset.rqt) === "بانتظار الموافقة", `${w}: الرابط القديم لا يفتح «بانتظار الموافقة»`);
     ok(W.length === 3 && +(await p.locator('.rk-t[data-rqt="بانتظار الموافقة"] .num').innerText()) === 3, `${w}: العدد: ${JSON.stringify(W)}`);
     ok(/وصلت الموافقة/.test(one) && /إصدار التصريح/.test(one) && /إرجاع/.test(one), `${w}: صف التجديد: ${one}`);
-    ok(W.some(x => /2612-0911/.test(x) && /ننتظر الرد/.test(x)), `${w}: الكتاب المرسل بلا طلب لا يظهر`); ok(W.some(x => /2612-0912/.test(x) && /الرد مكتوب ولم يرجع كتابه/.test(x) && !/إصدار/.test(x)), `${w}: المكتوب رده ولم يرجع`);
+    ok(W.some(x => /2612-0911/.test(x) && /ننتظر الرد/.test(x)), `${w}: الكتاب المرسل بلا طلب لا يظهر`); ok(W.some(x => /2612-0912/.test(x) && /معلّقة على جهة أخرى/.test(x) && !/إصدار/.test(x)), `${w}: المعلّق على جهة أخرى`);
     ok(!W.some(x => /2612-091[46]/.test(x)), `${w}: ما حُسم ما زال ينتظر`);
     ok(await p.evaluate(() => Math.max(...[...document.querySelectorAll(".rk-r")].map(x => x.scrollWidth - x.clientWidth))) <= 1, `${w}: نص يخرج عن الصف`);
     await p.click('[data-sent443="2612-0901"]'); await T(900); await shot("form");

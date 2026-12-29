@@ -12,9 +12,9 @@ function wqAttClean(s){ s = String(s || "").replace(/\u0000/g, "").replace(/[\u0
   .replace(/([\uD800-\uDBFF][\uDC00-\uDFFF])|[\uD800-\uDFFF]/g, "$1");
   return Array.from(s).slice(0, 60000).join(""); }
 function wqAttJoin(w){ if (!w) return w; if (w.body0 === undefined) w.body0 = w.body || ""; w.body = w.att_text ? w.body0 + WQ_ATT_TAG + w.att_text : w.body0; return w; }
-/* كتبنا التي وصل ردها ولم ترجع رسميًا: يفتحها الجسر في كل مزامنة مهما قدمت، وعلى رجوعها يصدر تصريحها */
+/* كتبنا التي يفتحها الجسر في كل مزامنة مهما قدمت: المعلّقة على جهة أخرى، وما صدر تصريحه من ثلاثة أسابيع (قد تكتب الجهة بعده تأشيرة ترجع عن موافقتها، v818) */
 /* last: آخر مزامنة ناجحة. المحاولة تُحسب بيومها لا بيوم السؤال، فلا تُستهلك ودخول وثيقة منتهٍ. وحد الجسر 60 كتابًا */
-async function wqHeldIds(last){ let L = []; try { if (!PAU.L) await pauLoad(); L = [...new Set(pauHeldL().map(x => String(x.letter_id)))]; } catch (e) { logErr("wqHeldIds", e); }
+async function wqHeldIds(last){ let L = []; try { if (!PAU.L) await pauLoad(); L = [...new Set([...pauHeldL(), ...(PAU.L || []).filter(x => x.state === "issued" && Date.now() - Date.parse(x.updated_at || x.created_at) < 18144e5)].map(x => String(x.letter_id)))].slice(0, 30); } catch (e) { logErr("wqHeldIds", e); }
   const day = String(last || "").slice(0, 10), tried = LSP.get("p", "wq-kids", {}), kids = WQNOW.kids(S.wq, tried, day).slice(0, Math.max(0, Math.min(40, 60 - L.length)));
   if (kids.some(id => !(tried[id] || []).includes(day))) LSP.set("p", "wq-kids", { ...tried, ...Object.fromEntries(kids.map(id => [id, [...new Set([...(tried[id] || []), day])]])) });
   return [...new Set([...L, ...kids])]; }

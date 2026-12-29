@@ -89,3 +89,6 @@
 | v811a_dated_letter | ملف: 2026-12-29_v811a_down.sql |
 | v816a_mosque_aka | ملف: 2026-12-29_v816a_down.sql |
 | v817a_reply_end | ملف: 2026-12-29_v817a_down.sql |
+| v818a_written_reply | ملف: 2026-12-29_v818a_down.sql |
+| v818b_usual_terms | ملف: 2026-12-29_v818b_down.sql |
+| v818c_late_note | ملف: 2026-12-29_v818c_down.sql |
