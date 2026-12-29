@@ -18,7 +18,8 @@ if (big.length === 1) {
   const v = sha(out.core); fs.writeFileSync(path.join(dir, "app.js"), out.core); fs.writeFileSync(path.join(dir, "app-more.js"), out.more);
   h = h.replace(big[0][0], () => `<script src="app.js?v=${v}" data-more="app-more.js?v=${sha(out.more)}" defer data-need></script>`);
   /* يبدأ تنزيل app.js مع أول بايتات الصفحة بدل انتظار وصول وسمه في آخرها (جولة 400 مللي ثانية على 3G) */
-  h = h.replace(/<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">/, m => `<link rel="preload" href="app.js?v=${v}" as="script">\n` + m);
+  const at = '<link rel="preload" href="/brand/fonts/cairo-arabic.woff2"'; if (h.split(at).length !== 2) throw new Error("موضع التحميل المبكر لـapp.js مفقود (كان معلقًا على وسم حُذف فتعطل بصمت، v815)");
+  h = h.replace(at, m => `<link rel="preload" href="app.js?v=${v}" as="script" fetchpriority="low">\n` + m);
   h = h.replace(/(<script src="\/vendor\/supabase-js@[^"]+"[^>]*?)>/, "$1 defer>");
 }
 fs.writeFileSync(f, h); console.log("min", before, "->", h.length);
