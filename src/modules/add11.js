@@ -230,7 +230,7 @@ function letterOpenBase(src){
     ${S.letters.map((x, i) => `<div class="lt"><div class="lt-h"><b>${esc(x.to)}</b><span class="s">التأشيرة: لعمل اللازم</span></div>
       <div class="lt-m"><span><b>الموضوع:</b> ${esc(x.subj)}</span>${x.note ? `<span><b>الملاحظات:</b> ${esc(x.note)}</span>` : ""}</div>
       <div class="lt-b">${x.html}</div>
-      <div class="br-acts"><button type="button" class="btn btn-primary" data-ltcopy="${i}">نسخ نص الكتاب</button><button type="button" class="btn" data-ltsubj="${i}">نسخ الموضوع</button><button type="button" class="btn btn-ghost" data-ltprint="${i}">طباعة</button></div></div>`).join("")}`,
+      <div class="br-acts"><button type="button" class="btn btn-primary" data-ltcopy="${i}">نسخ نص الكتاب</button><button type="button" class="btn" data-ltsubj="${i}">نسخ العنوان</button><button type="button" class="btn btn-ghost" data-ltprint="${i}">طباعة</button></div></div>`).join("")}`,
     `<button class="btn btn-ghost" data-close>إغلاق</button>`);
   S.form = { kind:"letter", back };
 }
@@ -448,7 +448,7 @@ document.addEventListener("click", async ev => { const shut = drawerNow();
   if (D.rqedit !== undefined) { const r = await rqSave(true); if (!r) return; const f = rqRead(); const a = { ...actClean(ntActs(r, S.rqActs)[+D.rqedit]), comm:f.comm, doc:f.doc || "", start:docBy[f.doc] ? "" : f.start, end:docBy[f.doc] ? "" : f.end }; S.rqBack = r.id; shut(); actForm(undefined, a); S.rqBack = null; return; }
   if (D.letter) return letterOpen(D.letter);
   if (D.ltcopy !== undefined) { const x = S.letters[+D.ltcopy]; const tmp = document.createElement("div"); tmp.innerHTML = x.html; return toast(await copyRich(x.html, tmp.innerText) ? "نُسخ نص الكتاب بتنسيقه، الصقه في وثيقة" : "تعذّر النسخ"); }
-  if (D.ltsubj !== undefined) { const ok = await cpCopy(S.letters[+D.ltsubj].subj); return toast(ok ? "نُسخ الموضوع" : "تعذّر النسخ"); }
+  if (D.ltsubj !== undefined) { const ok = await cpCopy(S.letters[+D.ltsubj].subj); return toast(ok ? "نُسخ عنوان الطلب" : "تعذّر النسخ"); }
   if (D.ltprint !== undefined) { const w = window.open("", "_blank"); if (!w) return; w.document.write(`<html dir="rtl"><head><meta charset="utf-8"><title>${esc(S.letters[+D.ltprint].subj)}</title></head><body style="padding:40px">${S.letters[+D.ltprint].html}</body></html>`); w.document.close(); w.print(); return; }
   if (D.wa) { if (D.wa === "req") { const f = rqRead(); const list = f.phone ? [{ name:f.coord, phone:f.phone }] : coFor(f.comm); return waPick(list, () => waReq()); }
     const e = S.byId.get(D.wa.slice(4)); if (!e) return; return waPick(coFor(e.comm), c => waAct(e, c)); }

@@ -18,7 +18,8 @@ function wqPlace(w, o){ const R = o.rows, N = o.norm; if (!R.length) return null
   if (o.reply || dec) return null; return { k:ask ? "ask" : "back", at:wpDay(R[i]), days:wpWork(wpDay(R[i]), o.today), note:ask?.t || "" }; }
 /* كتاب بمواعيد مؤرخة بلا مدة ممتدة: آخرها، وإلا فارغ (كحارس القاعدة permit_dates_why) */
 /* مواعيده كلها مضت (محاضرة أو حجز بتاريخ، بلا مدة ممتدة): المتابعة لا تفيد. تواريخ الكتب السابقة المشار إليها لا تُحسب مواعيد */
-function wpOnce(body, from){ if (/لمدة (?:سنة|عام|شهر)|[0-9ةه)] ?[أا]شهر(?![ء-ي])|شهرين|شهور|كل [أا]سبوع|[أا]سبوعي|[أا]سابيع|تجديد|اعتبار|ابتداء/.test(body || "")) return "";
+function wpOnce(body, from){ body = String(body || "").replace(/بعنوان «[^»]*»(?: و«[^»]*»)*/g, " ");   /* عنوان المحاضرة ليس مدة: «تجديد الإيمان» */
+  if (/لمدة (?:سنة|عام|شهر)|[0-9ةه)] ?[أا]شهر(?![ء-ي])|شهرين|شهور|كل [أا]سبوع|[أا]سبوعي|[أا]سابيع|تجديد|اعتبار|ابتداء/.test(body || "")) return "";
   const D = [...String(body || "").matchAll(/(\d{1,2})\/(\d{1,2})\/(20\d\d)/g)].map(m => `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`).filter(d => d > from); return D.sort().at(-1) || ""; }
 function wpPast(body, from, today){ const d = wpOnce(body, from); return !!d && d < today; }
 /* WQPLACE-PURE-END */
@@ -52,7 +53,7 @@ function wpLetter(w){ const T = wtRead(w), sj = String(w.subj || "").replace(/^�
 function wpFollow(id){ const w = wqById(id); if (!w) return; const x = wpLetter(w); S.letters = [{ g:null, ...x }]; S.ltSrc = { src:`follow:${w.no}`, reqId:null, files:[], ready:true };
   openDrawer("كتاب متابعة", `${x.table ? "" : `<div class="check warn"><b>الجدول غير مضمّن</b><span>تعذّرت قراءة جدول الكتاب الأصلي بثقة، فاكتفى الكتاب بالإشارة إلى رقمه.</span></div>`}
     <div class="lt"><div class="lt-h"><b>${esc(x.to)}</b><span class="s">التأشيرة: لعمل اللازم</span></div><div class="lt-m"><span><b>الموضوع:</b> ${esc(x.subj)}</span><span><b>الملاحظات:</b> ${esc(x.note)}</span></div>
-      <div class="lt-b">` + x.html + `</div><div class="br-acts"><button type="button" class="btn" data-ltcopy="0">نسخ نص الكتاب</button><button type="button" class="btn" data-ltsubj="0">نسخ الموضوع</button></div></div>`,
+      <div class="lt-b">` + x.html + `</div><div class="br-acts"><button type="button" class="btn" data-ltcopy="0">نسخ نص الكتاب</button><button type="button" class="btn" data-ltsubj="0">نسخ العنوان</button></div></div>`,
     `<button class="btn btn-ok" type="button" data-ltq>${ei("send")}تجهيز في وثيقة</button><button class="btn btn-ghost" data-close>إغلاق</button>`); S.form = { kind:"letter", back:null }; }
 if (typeof document !== "undefined") { document.addEventListener("click", ev => { const t = ev.target.closest?.("[data-wpfu]"); if (t) wpFollow(t.dataset.wpfu); });
   document.addEventListener("toggle", ev => { if (ev.target.classList?.contains("wp")) S.wpOpen = ev.target.open; }, true); }

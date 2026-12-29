@@ -105,3 +105,4 @@
 | v826a_circle_row | ملف: 2026-12-29_v826a_down.sql |
 | v826b_approval_rows | ملف: 2026-12-29_v826b_down.sql |
 | v827a_act_coord | ملف: 2026-12-29_v827a_down.sql |
+| v827b_title_not_term | ملف: 2026-12-29_v827b_down.sql |

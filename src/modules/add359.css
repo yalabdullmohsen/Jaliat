@@ -24,7 +24,7 @@
 .rk-0{display:grid;gap:4px;justify-items:center;text-align:center;padding:28px 16px}.rk-0 span{color:var(--color-text-muted);font-size:var(--fs-sm)}
 .rk-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 @media (max-width:700px){.rk-r{padding:12px}.rkb>.rk-k{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:900px){.rk-x{width:44px}.rk-sub{-webkit-line-clamp:1}}
+@media (max-width:900px){.rk-b{flex-wrap:wrap;justify-content:flex-end}.rk-b .btn{white-space:nowrap;padding-inline:10px}.rk-x{width:44px}.rk-sub{-webkit-line-clamp:1}}
 /* بوابة إنجاز: التبويبات سطر واحد على الحاسوب، وتلتف على الجوال فتظهر كلها بلا سحب */
 .pv-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}.pv-tabs::-webkit-scrollbar{display:none}
 .pv-tabs button{flex:none;font:inherit;white-space:nowrap;cursor:pointer}

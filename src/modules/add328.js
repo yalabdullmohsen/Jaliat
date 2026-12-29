@@ -20,7 +20,7 @@ function rnBlock0(no){ const x = rnDates(no);
   return `<div class="rn2"><div class="rn2-h"><b>كتاب التجديد جاهز للنسخ</b><span class="s">الموافقة ${esc(no)} · المدة الجديدة من ${fmt(x.start)} إلى ${fmt(x.end)}</span></div>
     ${L.length ? L.map((t, i) => `<div class="rn2-l"><div class="rn2-m"><span><b>إلى:</b> ${esc(t.to)}</span><span><b>الموضوع:</b> ${esc(t.subj)}</span></div>
       <div class="lt-b">${t.html}</div>
-      <div class="br-acts"><button type="button" class="btn btn-primary" data-rn2c="${i}" data-rn2d="${esc(no)}">نسخ نص الكتاب</button><button type="button" class="btn" data-rn2s="${esc(t.subj)}">نسخ الموضوع</button></div></div>`).join("")
+      <div class="br-acts"><button type="button" class="btn btn-primary" data-rn2c="${i}" data-rn2d="${esc(no)}">نسخ نص الكتاب</button><button type="button" class="btn" data-rn2s="${esc(t.subj)}">نسخ العنوان</button></div></div>`).join("")
       : `<div class="s">لا أنشطة جارية على هذه الموافقة؛ راجع أنشطتها قبل التجديد.</div>`}
     <button type="button" class="btn btn-ghost" data-letter="renew:${esc(no)}">${icon("i-doc")} مسودة كتاب وثيقة منسّقة</button></div>`; }
 /* حجز قاعة من البوابة */

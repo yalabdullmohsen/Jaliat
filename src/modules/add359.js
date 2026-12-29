@@ -87,7 +87,7 @@ function rq5List(){ const f = S.f, q = f.rqq || "", g = q.trim() ? "all" : rq5G(
   return L.sort((a, b) => s === "old" ? cr(a).localeCompare(cr(b)) : s === "upd" ? up(b).localeCompare(up(a)) : s === "new" ? cr(b).localeCompare(cr(a)) : (rq5Act(b) - rq5Act(a)) || (rq5Late(b) - rq5Late(a)) || cr(b).localeCompare(cr(a))); }
 const rq5When = iso => { const t = fmtTime(iso).split(" "); return [t[0] || "", t.slice(1).join("\u00A0")].join(" ").trim(); };
 /* أزرار الصف: إصدار التصريح متى رجعت الموافقة، و«تم استلام الطلب»، ونسخ كتابه */
-const rq5Btns = r => r.rn ? part(rq5RenewBtns, r) : rq5Issue(r) + (rqDqOk(r) ? rqDqBtn(r) : "") + (lt353Ok(r) ? `<button type="button" class="btn btn-ghost" data-lt353="${esc(r.id)}">نسخ الكتاب</button>` : "");
+const rq5Btns = r => r.rn ? part(rq5RenewBtns, r) : rq5Issue(r) + (rqDqOk(r) ? rqDqBtn(r) : "") + (lt353Ok(r) ? `<button type="button" class="btn btn-ghost" data-lt353="${esc(r.id)}">نسخ الكتاب</button><button type="button" class="btn btn-ghost" data-lt353t="${esc(r.id)}">نسخ العنوان</button>` : "");
 /* كتاب مرسل بلا طلب: موضوعه ورقمه وتاريخه وحالته، والضغط يفتحه في وثيقة */
 function rq5LetRow(r){ const st = rq5Let(r), T = wtRead(wqById(r.wl))?.rows || [], sub = [...new Set(T.map(x => x.lect).filter(Boolean))], nx = rq5Next(r);
   return `<article class="rk-r rk-wl"><span class="rk-i" aria-hidden="true">` + ei("doc") + `</span><div class="rk-m"><span class="rk-n">كتاب <bdi class="num" dir="ltr">${esc(r.no)}</bdi></span><button type="button" class="rk-tt" data-wq="${esc(r.wl)}">${esc(r.data.subj)}</button>${sub.length ? `<span class="rk-sub">${esc(sub.slice(0, 3).join("، ") + (sub.length > 3 ? " وغيرهم" : ""))}</span>` : ""}
