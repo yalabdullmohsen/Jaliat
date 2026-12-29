@@ -88,3 +88,4 @@
 | v810a_row_read | ملف: 2026-12-29_v810a_down.sql |
 | v811a_dated_letter | ملف: 2026-12-29_v811a_down.sql |
 | v816a_mosque_aka | ملف: 2026-12-29_v816a_down.sql |
+| v817a_reply_end (لم يُطبَّق بعد) | ملف: 2026-12-29_v817a_down.sql |
