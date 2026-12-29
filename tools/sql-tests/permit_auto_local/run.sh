@@ -33,6 +33,7 @@ python3 $D/../temp_defs.py $D/../../../docs/migrations/2026-12-29_v829a_load.sql
 import sys
 s=open(sys.argv[1]).read(); i=s.index("create or replace function private.pa_cmp"); j=s.index("$b$);",i)+5
 open(sys.argv[2],"a").write(s[i:j]+"\n")   # pa_cmp وpa_cell
+open(sys.argv[2],"a").write(open(sys.argv[1].replace("v829b_light","v830a_aka_match")).read())
 P
 chown -R postgres $W
 su postgres -c "/usr/lib/postgresql/16/bin/initdb -D $W/data -A trust >/dev/null && /usr/lib/postgresql/16/bin/pg_ctl -D $W/data -o '-p $PORT -k /tmp' -l $W/log -w start >/dev/null"

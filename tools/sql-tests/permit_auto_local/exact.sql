@@ -142,6 +142,15 @@ select ok(x->>'comm' = 'جالية الطلب', 'جالية الطلب: ' || x::
 select ok(RD('2600-0971', '', 'فلان تجريبي جديددرس دينيسالم مثال الحمدانيالجليبالفروانيةالجمعةبعد صلاة المغرب')->>'why' ~ 'جالية', 'بلا دليل: للموظف');
 select L('LR2','2600-0972','طلب دروس','بالتعاون مع جمعية المثال الخيري');
 select ok(RD('2600-0972', 'جديد مرسل أول الاختباري جهة ثان الاختباري لعمل اللازم 2026/12/01 10:00 ق3 ط97053 الدور', 'فلان تجريبي جديددرس دينيسالم مثال الحمدانيالجليبالفروانيةالجمعةبعد صلاة المغرب')->>'why' ~ 'جالية', 'ذكر عابر للجمعية أو رقم في وسط التأشيرة: للموظف');
+-- v830a: صُحّح اسم المسجد في السجل بعد الكتاب: صفه القديم يبقى له، وغيره لا يُطابَق
+select ok(private.pa_match(private.pa_cmp('فلان المثالدرس دينيسالم مثال الحميدانيالجليبالفروانيةالجمعةبعد صلاة المغرب'), 'فلان المثال', 'سالم مثال الحمداني', array[5], 'بعد صلاة المغرب'), 'الاسم الآخر يُطابَق');
+select ok(not private.pa_match(private.pa_cmp('فلان المثالدرس دينيسالم مثال الحمياديالجليبالفروانيةالجمعةبعد صلاة المغرب'), 'فلان المثال', 'سالم مثال الحمداني', array[5], 'بعد صلاة المغرب'), 'اسم غير مسجل لا يُطابَق');
+select ok(not private.pa_match(private.pa_cmp('فلان المثالدرس دينيسالم مثال الحميدانيالجليبالفروانيةالجمعةبعد صلاة المغرب'), 'فلان المثال', 'سالم مثال الحمداني', array[4], 'بعد صلاة المغرب'), 'يوم آخر لا يُطابَق');
+create or replace function MK(aka text, more jsonb) returns boolean language plpgsql as $f$ declare o jsonb; b boolean; begin select data into o from refs where id = 'mosques';
+  update refs set data = jsonb_set(data, '{list}', data->'list' || jsonb_build_array(jsonb_build_object('id','mkz','name','مثال الاسم المصحح','area','الجليب','gov','الفروانية','aka',jsonb_build_array(aka))) || more) where id = 'mosques';
+  b := private.pa_match(private.pa_cmp('فلان المثالدرس دينيمثال الاسم السابقالجليب 5الفروانيةالجمعةبعد صلاة المغرب'), 'فلان المثال', 'مثال الاسم المصحح', array[5], 'بعد صلاة المغرب'); update refs set data = o where id = 'mosques'; return b; end $f$;
+select ok(MK('مثال الاسم السابق', '[]'), 'الكتابة السابقة'); select ok(not MK('Ali Mosque', '[]') and not MK('Block 5', '[]'), 'كتابة بلا حروف عربية لا تُلغي فحص المسجد');
+select ok(not MK('مثال الاسم السابق', '[{"id":"mky","name":"مثال الاسم المصحح","area":"أخرى","gov":"حولي"}]'), 'مسجدان باسم واحد: للموظف'); select ok(not MK('مثال الاسم السابق', '[{"id":"mky","name":"مثال الاسم السابق","area":"أخرى","gov":"حولي"}]'), 'الكتابة السابقة اسم مسجد آخر: للموظف');
 -- v823a: نشاط بيومين أو صلاتين يكتبه الكتاب صفين
 update refs set data = jsonb_set(data, '{list}', data->'list' || '[{"id":"mk9","name":"صفوف المثال","area":"منطقة تاسعة","gov":"الفروانية"}]') where id = 'mosques';
 create or replace function S2(i text, no_ text, lect text, r1 text, r2 text, reply text) returns text language plpgsql as $f$ declare o text; begin
