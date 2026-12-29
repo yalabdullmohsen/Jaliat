@@ -103,3 +103,4 @@
 | v825a_permit_pdf_code | ملف: 2026-12-29_v825a_down.sql |
 | v825b_staff_accounts | ملف: 2026-12-29_v825b_down.sql |
 | v826a_circle_row | ملف: 2026-12-29_v826a_down.sql |
+| v826b_approval_rows | ملف: 2026-12-29_v826b_down.sql |
