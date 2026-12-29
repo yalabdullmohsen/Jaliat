@@ -100,7 +100,7 @@ function lt339Subj(L, gov, acts){ return `${L.renewOf || LT339.kind === "تجد�
 /* بيانات الكتاب من الطلب المحفوظ نفسه (بلا نموذج مفتوح). التجديد: المدة الجديدة من الموافقة السابقة، وأنشطتها إن لم يكتبها المنسق */
 function lt339Data(r){ const d = r.data || {}, L = { comm:d.comm || "", coord:d.coord || "", org:d.org || "", start:d.start || "", end:d.end || "", acts:(d.acts || []).map(a => ({ ...a, comm:d.comm })) }; return lt339Renew(r, L); }
 function lt339Renew(r, L0){ const n = L0 && r ? ntRead(r.data?.notes) : null, D = r?.data?.kind === "جديد" && L0 ? [...new Set(L0.acts.map(a => `${a.start || ""}|${a.end || ""}`))] : [], [s1, e1] = D.length === 1 ? D[0].split("|") : ["", ""],   /* تاريخ كتبه المنسق للمحاضرة أو الدورة واتفقت عليه أنشطة الطلب */
-    L = n ? { ...L0, acts:ntActs(r, L0.acts), start:L0.start || n.start || s1, end:L0.end || (n.end > n.start ? n.end : "") || (L0.start || n.start ? "" : e1) } : L0; if (r?.data?.kind !== "تجديد" || !r.data.renew_of) return L; const x = rnDates(r.data.renew_of); if (!x) return L;
+    L = n ? { ...L0, acts:ntActs(r, L0.acts), start:L0.start || s1 || n.start, end:L0.end || (L0.start ? "" : s1 ? e1 : n.end > n.start ? n.end : "") } : L0; if (r?.data?.kind !== "تجديد" || !r.data.renew_of) return L; const x = rnDates(r.data.renew_of); if (!x) return L;
   const acts = L.acts.length ? L.acts : S.E.filter(e => e.doc === r.data.renew_of && !["ملغى", "مكتمل"].includes(e.status)).map(e => ({ ...e, mosRaw:e.mosName || "" }));
   return { ...L, start:L.start || x.start, end:L.end || x.end, acts, renewOf:r.data.renew_of, renewEnd:x.d.end || "" }; }
 function lt339Groups(r, L0){ const L = L0 || lt339Renew(r, letterData("req")); if (!L || !L.acts.length) return [];

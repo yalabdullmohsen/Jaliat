@@ -1502,7 +1502,6 @@
    "fld(rfId(i, \"lect\"), \"المحاضر\", rfIn(rfId(i, \"lect\"), a.lect, ` list=\"rf-lects\" maxlength=\"300\" placeholder=\"أكثر من محاضر؟ افصل بينهم بـ /\"`))": 1,
    "fld(rfId(i, \"mos\"), \"المسجد\", rfIn(rfId(i, \"mos\"), m ? rfMosLabel(m) : a.mosRaw || a.mosque, ` list=\"rf-mos\" maxlength=\"160\"`))": 1,
    "fld(rfId(i, \"people\"), \"الحضور المتوقع\", `<select class=\"f\" id=\"${esc(rfId(i, \"people\"))}\">${opts(ppl, String(a.people || \"\"), \"غير محدد\")}</select>`)": 1,
-   "fld(rfId(i, \"start\"), \"من تاريخ\", rfDate(rfId(i, \"start\"), a.start), \"للمحاضرة يومها، وللدورة بدايتها\")": 1,
    "fld(rfId(i, \"summary\"), \"النبذة\", `<textarea class=\"f\" id=\"${esc(rfId(i, \"summary\"))}\" rows=\"2\" maxlength=\"1200\">${esc(a.summary || \"\")}</textarea>`)": 1,
    "fld(rfId(i, \"title\"), \"العنوان\", rfIn(rfId(i, \"title\"), a.title, ` maxlength=\"200\"`))": 1,
    "fld(rfId(i, \"type\"), \"نوع النشاط\", `<select class=\"f\" id=\"${esc(rfId(i, \"type\"))}\">${opts([...new Set([...TYPES, a.type].filter(Boolean))], a.type)}</select>`)": 1,
@@ -1517,7 +1516,10 @@
    "rfDays(\"e\", e.days)": 1,
    "rfDays(i, a.days)": 1,
    "rfTime(\"rf-e-time\", e.time)": 1,
-   "rfTime(rfId(i, \"time\"), a.time)": 1
+   "rfTime(rfId(i, \"time\"), a.time)": 1,
+   "fld(rfId(i, \"end\"), \"إلى تاريخ\", rfDate(rfId(i, \"end\"), m === \"6\" ? \"\" : a.end))": 1,
+   "fld(rfId(i, \"start\"), \"من تاريخ\", rfDate(rfId(i, \"start\"), a.start))": 2,
+   "k === \"جديد\" ? rfDur(a, i) : `<div class=\"g2\">${fld(rfId(i, \"start\"), \"من تاريخ\", rfDate(rfId(i, \"start\"), a.start))}${fld(rfId(i, \"end\"), \"إلى تاريخ\", rfDate(rfId(i, \"end\"), a.end))}</div>`": 1
   }
  }
 }
