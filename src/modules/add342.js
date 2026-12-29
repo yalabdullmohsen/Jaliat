@@ -5,7 +5,6 @@
    - بطاقة حالة واضحة: آخر نسخة، حجمها، عدد المحفوظ، وما تشمله وما لا تشمله.
    الخادم (take_backup v2) يحفظ كل جداول العمل بلا كلمات مرور ولا أرقام سرية ولا جلسات ولا رموز. قراءة فقط هنا، لا كتابة بيانات. */
 
-const BK342_STYLE = "vendor/xlsx-js-style@1.2.0/xlsx.bundle.js";
 /* [اسم الورقة، القسم] — الترتيب هنا هو ترتيب الأوراق في الملف */
 const BK342_T = [
   ["acts", "الأنشطة", "الأنشطة والتصاريح"], ["permits", "التصاريح", "الأنشطة والتصاريح"], ["permit_grants", "منح التصاريح", "الأنشطة والتصاريح"],
@@ -137,11 +136,10 @@ function bk342Book(D, at){
   return { wb, total, sheets:idx.length };
 }
 const bk342Name = (at, ext) => `إنجاز - نسخة احتياطية - ${kwIso(at || TODAY)}.${ext}`;
-async function bk342Styled(){ if (!window.XLSX?.__styled) { await loadScript(BK342_STYLE); window.XLSX.__styled = true; } }
 /* تنزيل نسخة إكسل مرتّبة (يستدعيه bkXlsx في add11؛ وbk342Book يبني الملف نفسه لـ OneDrive) */
 async function bk342Xlsx(id){
   toast("جارٍ تجهيز ملف النسخة…");
-  try { await bk342Styled(); } catch (_) { return toast("تعذّر تحميل مكتبة الإكسل، أعد المحاولة"); }
+  if (!(await xlsxStyled())) return;
   const { data, error } = await bkGet(id); if (error) return writeFail(error);
   const r = bk342Book(data.data, data.at);
   window.XLSX.writeFile(r.wb, bk342Name(data.at, "xlsx"));

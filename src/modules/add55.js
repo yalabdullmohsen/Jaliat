@@ -16,9 +16,8 @@ function srSheetHTML(sheet, y, m, sum, cnt){
     <div class="sr-sign" style="grid-template-columns:repeat(2,minmax(0,1fr))">${SR_SIGN.map(s => `<div><span>${s}</span><i></i></div>`).join("")}</div></div>`; }
 
 /* Excel with real formatting (fonts, borders, header colour, merged title, RTL, print setup) */
-const XLSX_STYLE = "vendor/xlsx-js-style@1.2.0/xlsx.bundle.js";
 async function srXlsBase(){ if (!(await finExportGuard("sermon_rewards_xls"))) return; toast("جارٍ تجهيز ملف الإكسل…");
-  try { if (!window.XLSX?.__styled) { await loadScript(XLSX_STYLE); window.XLSX.__styled = true; } } catch (_) { return toast("تعذّر تحميل مكتبة الإكسل، أعد المحاولة"); }
+  if (!(await xlsxStyled())) return;
   if (!RH.loaded) await rhLoad();
   const [y, m] = srMonth(), R = srRows(srSheet()), cnt = R.reduce((s, r) => s + r.n, 0), sum = R.reduce((s, r) => s + r.sum, 0);
   const F = "Arial", B = { style:"thin", color:{ rgb:"9AA8A1" } }, BOX = { top:B, bottom:B, left:B, right:B };

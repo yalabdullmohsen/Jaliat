@@ -36,6 +36,7 @@
 "qjy5Wyl":function(){const t=$("#view");if(!S.ready||S.view!=="home"||!t||t.querySelector(".loading")||!$("#drawer").hidden)return;const e=t.innerHTML;e.length>6e5||(LCM.snap={at:Date.now(),html:e,title:$("#title").innerHTML,name:$("#me-name").textContent,av:$("#me-av").textContent,role:$("#me-role").textContent},lcWrite())},
 "uSTycxt":n=>{lcApply(n),lcSave(n),derive(),$("#drawer").hidden&&!$("#bell-pop")&&render()},
 "KUV0tLK":function(){return window.XLSX?Promise.resolve():xlsxP||(xlsxP=loadScript("vendor/xlsx@0.18.5/xlsx.full.min.js").catch(t=>{throw xlsxP=null,t}))},
+"mKJCbBl":async function(){try{return window.XLSX?.__styled||(await loadScript("vendor/xlsx-js-style@1.2.0/xlsx.bundle.js"),window.XLSX.__styled=!0),!0}catch(t){return logErr("xlsxStyled",t),toast("تعذّر تحميل مكتبة الإكسل، أعد المحاولة"),!1}},
 "dtgv3Vh":t=>{try{t?localStorage.setItem(ARK,JSON.stringify(t)):localStorage.removeItem(ARK)}catch{}},
 "8MsDd8z":t=>(DEPT_LIST.find(([,e])=>String(t||"").includes("— "+e))||[])[0]||"",
 "Xz1Dvqk":function(){$("#ar-st")?.remove(),$("#pwf-st")?.remove(),$("#lg-form").hidden=!0,lgFine().hidden=!0,document.querySelectorAll("#lg-new,.lg-new-s,#lg-portal").forEach(t=>{t.hidden=!0})},

@@ -56,6 +56,11 @@ const EXTRA = () => { const D = window.__DB;
         const got = await p.evaluate(s => { const wb = XLSX.read(s, { type: "base64" }); return { names: wb.SheetNames, csv: XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]]) }; }, b64);
         if (!/خالد محمود/.test(got.csv) || !/أحمد عبد الله/.test(got.csv)) errs.push(`${tag}: محتوى Excel ناقص ${JSON.stringify(got).slice(0, 200)}`);
         console.log(`${tag} Excel: أوراق=${got.names.join("،")}`); }
+      /* 1ب) إكسل المنسّق: كشف المكافآت والنسخة الاحتياطية، والألوان محفوظة في الملف نفسه */
+      for (const [n, run] of [["كشف المكافآت", () => srXlsBase()], ["النسخة الاحتياطية", () => { __DB.rpcFns = { ...__DB.rpcFns, backup_get:() => ({ id:"b1", at:"2026-12-01T00:00:00Z", data:{ acts:[{ id:"a1", dept:"com_m", data:{ title:"درس تجريبي" } }], permits:[] } }) }; return bk342Xlsx("b1"); }]]) { const k = dls.length;
+        const r = await p.evaluate(run).then(() => "ok", e => String(e)); await p.waitForTimeout(1200); const f = dls[k]; if (!f) { errs.push(`${tag}: ${n}: لم يُنزَّل (${r})`); continue; }
+        const o = await p.evaluate(s => { const wb = XLSX.read(s, { type:"base64", cellStyles:true }), c = Object.values(wb.Sheets).flatMap(w => Object.values(w)).filter(x => x?.s?.fgColor?.rgb); return { n:wb.SheetNames.length, styled:c.length, on:!!XLSX.__styled }; }, fs.readFileSync(await f.path()).toString("base64"));
+        if (!o.on || !o.styled) errs.push(`${tag}: ${n}: بلا تنسيق ${JSON.stringify(o)}`); console.log(`${tag} ${n}: ${JSON.stringify(o)}`); }
       /* 2) PDF بـjspdf المحلي من صورة، كما تفعل التصاريح والشهادات */
       await p.evaluate(async () => { await loadScript("vendor/jspdf@2.5.1/jspdf.umd.min.js"); const c = document.createElement("canvas"); c.width = 800; c.height = 600; const g = c.getContext("2d"); for (let i = 0; i < 400; i++) { g.fillStyle = `hsl(${i * 7},60%,50%)`; g.fillRect(i * 37 % 800, i * 53 % 600, 40, 30); }
         const d = new jspdf.jsPDF({ unit:"mm", format:"a4" }); d.addImage(c.toDataURL("image/jpeg", .92), "JPEG", 8, 8, 190, 140); d.save("Request-256.pdf"); });
