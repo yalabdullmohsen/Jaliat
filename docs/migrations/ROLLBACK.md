@@ -107,3 +107,5 @@
 | v827a_act_coord | ملف: 2026-12-29_v827a_down.sql |
 | v827b_title_not_term | ملف: 2026-12-29_v827b_down.sql |
 | v828a_req_fix | ملف: 2026-12-29_v828a_down.sql |
+| v829a_load | ملف: 2026-12-29_v829a_down.sql |
+| v829b_light | ملف: 2026-12-29_v829b_down.sql |

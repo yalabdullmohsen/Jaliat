@@ -11,10 +11,10 @@ const RD2_CLS = [["urgent", "قريبة تحتاج تدخلًا (3 أيام)", "
 const rd2Age = n => !n ? "ظهرت اليوم" : `مفتوحة ${arAgoDays(n)}`;
 const rd2Who = id => id && typeof whoName === "function" ? whoName(id) || "" : "";
 const rd2Day = iso => iso ? fmt(String(iso).slice(0, 10)) : "";
-/* التحميل: radar_sync (يكتب الحالة للمخوّل فقط)، وإن تعذّر يعود إلى radar_items كما في v220 */
+/* التحميل: radar_sync (يكتب الحالة للمخوّل فقط)، وإن تعذّر يعود إلى radar_items كما في v220. وعطل الخادم أو مهلته (5xx) ليس سببًا للعودة: الدالة الثانية هي الحساب نفسه فتزيد الزحمة */
 async function rdLoad(){ if (RD.busy) return; RD.busy = true;
-  let { data, error } = await rpcList("radar_sync", null, ["kind", "ref"]);
-  if (error && !error.incomplete) ({ data, error } = await rpcList("radar_items", null, ["kind", "ref"]));
+  let { data, error, status } = await rpcList("radar_sync", null, ["kind", "ref"]);
+  if (error && !error.incomplete && !(status >= 500)) ({ data, error } = await rpcList("radar_items", null, ["kind", "ref"]));
   const st = error ? null : await sb.rpc("radar_stats");
   RD.busy = false; RD.loaded = true; RD.at = Date.now();
   RD.err = error ? rpcErr(error, "تعذّر تحميل الرادار الآن، وبقية الصفحات تعمل كالمعتاد") : "";

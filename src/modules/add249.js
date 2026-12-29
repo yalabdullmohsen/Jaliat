@@ -32,7 +32,7 @@ async function rpcList(fn, args, key){
   const q0 = () => sb.rpc(fn, args || {}, { count:"exact" });
   const pg = (q, a, b) => q && typeof q.range === "function" ? q.range(a, b) : q; /* بديل اختبار بلا range: نتيجة واحدة */
   const first = q0(), ranged = !!first && typeof first.range === "function", r0 = await pg(first, 0, RPC_PAGE - 1);
-  if (r0.error) return { data:null, error:r0.error, complete:false };
+  if (r0.error) return { data:null, error:r0.error, status:r0.status, complete:false };
   const d0 = r0.data, n0 = typeof r0.count === "number" ? r0.count : null;
   if (!Array.isArray(d0) || !ranged) return { data:d0, error:null, complete:true };
   if (n0 == null ? d0.length < RPC_PAGE : d0.length >= n0) return { data:d0, error:null, complete:true };
@@ -41,7 +41,7 @@ async function rpcList(fn, args, key){
   for (let from = 0; from < 500000; ) {
     let q = q0(); for (const k of [].concat(key || [])) if (typeof q.order === "function") q = q.order(k, { ascending:true });
     const r = await pg(q, from, from + page - 1);
-    if (r.error) return { data:null, error:r.error, complete:false };
+    if (r.error) return { data:null, error:r.error, status:r.status, complete:false };
     const d = r.data || []; out.push(...d); if (typeof r.count === "number") total = r.count;
     if (d.length < page || (total != null && out.length >= total)) break; from += d.length; }
   if (total != null && out.length < total) return { data:null, error:{ message:RPC_INCOMPLETE, incomplete:true }, complete:false };
