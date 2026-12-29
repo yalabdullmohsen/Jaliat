@@ -104,6 +104,8 @@ test("صفحتا رجال مستقلتان في البحث، وتظل بوابة
   assert.ok(h.includes('href="/portal.html"'));
   assert.ok(read("about/"+prefix+"index.html").includes('href="/'+path+'"'));
   assert.match(h,lang==="ar-KW"?/دون عرض أي بيانات داخلية للقسم/:/Department records are not visible here/);
+  assert.match(h,lang==="ar-KW"?/رقم الطلب واسم المسجد واسم المحاضر، عند توفرها، على تحديد الطلب/:/request number, mosque name and lecturer name, when available, help you identify it/);
+  assert.doesNotMatch(h,/وابحث برقم الطلب|search by request number/i);
   for(const d of deptPaths.filter(x=>x!=="jaliyat-men")){
    assert.ok(h.includes('href="/about/'+prefix+d+'/"'));
    assert.ok(read("about/"+prefix+d+"/index.html").includes('href="/'+path+'"'));
