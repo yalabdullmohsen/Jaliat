@@ -1,0 +1,12 @@
+create extension if not exists pgcrypto; create schema private; create schema auth; create role anon; create role authenticated; create role service_role;
+create function auth.uid() returns uuid language sql stable as $$ select '00000000-0000-0000-0000-000000000001'::uuid $$;
+create function my_role() returns text language sql stable as $$ select nullif(current_setting('t.role', true), '') $$;
+create function cur_dept() returns text language sql stable as $$ select coalesce(nullif(current_setting('t.dept', true), ''), 'com_m') $$;
+create function dept_ok(d text) returns boolean language sql stable as $$ select d = public.cur_dept() $$;
+create function norm_ar(t text) returns text language sql immutable as $$ select translate(coalesce(t, ''), 'أإآةى', 'ااا' || 'هي') $$;
+create function jl_ref(r text) returns text language sql stable as $$ select case when public.cur_dept() = 'com_m' then r else public.cur_dept() || ':' || r end $$;
+create table refs(id text primary key, data jsonb); create table khatibs(id text primary key, data jsonb, dept text default 'com_m');
+create table khatib_bank(cid text primary key, name text, iban text, updated_at timestamptz, updated_by uuid); create table coord_links(comm text, active boolean, dept text);
+create table portal_accounts(id uuid primary key, comm text, civil text, name text, phone text, role text, pin_hash text, added_by uuid, active boolean default true, fails int default 0, last_login timestamptz, created_at timestamptz default now(), dept text default 'com_m', unique(civil, comm));
+create table portal_sessions(token text, account_id uuid, expires timestamptz); create table audit(at timestamptz default now(), user_id uuid, tbl text, row_id text, action text, summary text, dept text);
+create table sensitive_audit(at timestamptz default now(), actor uuid, tbl text, row_key text, op text);

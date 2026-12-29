@@ -8,7 +8,7 @@
    (الاستلام صار في «مسار الطلب» أعلى كل طلب، add340.) */
 
 /* ---- 1) القائمة الجانبية ---- */
-const NAV339_TOP = ["home", "datacenter", "tasks", "inbox", "portal", "watheqa", "docs", "permits", "acts", "khatibs"];
+const NAV339_TOP = ["home", "datacenter", "tasks", "inbox", "accounts", "portal", "watheqa", "docs", "permits", "acts", "khatibs"];
 const NAV339_OFF = ["notes", "mine", "changes", "rbuild", "odsave", "lmap", "questions", "coordeval", "staffday", "freq"];
 function nav339(){
   const nav = $("#nav"); if (!nav) return;

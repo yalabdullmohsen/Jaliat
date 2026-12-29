@@ -32,7 +32,7 @@ test("الموظف: الدالة لكل موظفي القسم بفحص الصن�
   assert.match(UI, /sb\.rpc\("staff_portal_set_pin", \{ p_id:id, p_pin:n \}\)/);
   assert.match(UI, /\^\\d\{4,8\}\$/);
   assert.match(UI, /p1 !== p2/);
-  assert.match(UI, />تغيير الرمز السري</);
+  assert.match(fs.readFileSync("src/modules/add466.js", "utf8"), /data-papin=.*>رمز سري جديد</);
 });
 
 test("البوابة: رد محايد واحد، وحد للمحاولات، ورابط في شاشة الدخول", () => {

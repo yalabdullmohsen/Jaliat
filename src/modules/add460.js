@@ -44,7 +44,7 @@ function peRows(mosL, commL){ return peGroups().map(G => { const of = s => G.fil
 const peCard = (r, W) => `<dl class="pe-d">` + r.D.map(d => `<div><dt>${esc(d.l)}</dt><dd class="${d.t === "num" ? "num" : d.t === "miss" ? "pe-0" : ""}"${d.t === "num" ? ` dir="ltr"` : ""}>` + dbMark(d.v, W) + `</dd>${d.ed ? `<button type="button" class="pe-e" ${d.ed} aria-label="${esc((d.t === "see" ? "عرض " : "تعديل ") + d.l + "، " + r.t)}">${d.t === "see" ? "عرض" : d.t === "miss" ? "إضافة" : "تعديل"}</button>` : ""}</div>`).join("") + `</dl>`;
 /* أزرار الإضافة لمن يملكها */
 const peAdd = () => { const B = [S.canWrite && jlFri() && [`data-new="kh"`, "خطيب"], canCC() && [`data-new="co"`, "منسق"], S.canWrite && [`data-new="mos"`, "مسجد"], jlFri() && canIban() && [`data-ibed=""`, "آيبان"]].filter(Boolean); return !B.length ? "" : `<div class="pe-add" role="group" aria-label="إضافة سجل">` + B.map(b => `<button type="button" class="btn" ${b[0]}>${icon("i-plus")}${esc(b[1])}</button>`).join("") + `</div>`; };
-document.addEventListener("click", ev => { const t = ev.target.closest?.("[data-peacc]"); if (!t) return; ev.stopPropagation(); go("portal"); S.f.pvt = "accs"; S.f.pvq = t.dataset.peacc; render(); });
+document.addEventListener("click", ev => { const t = ev.target.closest?.("[data-peacc]"); if (!t) return; ev.stopPropagation(); acGo(t.dataset.peacc); });
 /* سجل الآيبان لا يُحمَّل عند الدخول: يُطلب مرة عند فتح الصفحة، وبعد وصول الصلاحيات حتى لا يصل مقنّعًا لصاحبها */
 let peBusy = false;
 function peBank(){ if (RH.loaded || peBusy || !S.permsOk || !jlFri()) return; peBusy = true; rhLoad().then(() => { if (S.view === "datacenter") render(); }, e => logErr("add460:bank", e)).finally(() => { peBusy = false; }); }

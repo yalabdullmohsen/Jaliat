@@ -37,7 +37,7 @@ hookOn("palAll", A0 => { const A = A0, E = S.E || [];
     A.push({ g:"كتب وثيقة", t:`${w.no || ""} ${w.subj || ""}`.trim(), s:["كتاب وثيقة", wqDirLabel(wqDir(w)), fmt(wqDate(w))].filter(Boolean).join(" · "), ic:"i-doc", run:() => { go("watheqa"); wqForm(w.id); }, txt:[w.no, w.subj, w.to_whom, w.sender].join(" "), ids:[w.no, w.id] });
   const lect = new Map(); E.forEach(e => lectShow(e.lect).forEach(n => { const k = nkey(n); if (!lect.has(k)) lect.set(k, { n, c:0 }); lect.get(k).c++; }));
   for (const { n, c } of lect.values()) A.push({ g:"المحاضرون", t:n, s:`محاضر · ${arCount(c, "نشاط")}`, ic:"i-people", run:() => typeof lectForm === "function" ? lectForm(n) : (Object.assign(S.f, F0({ q:n })), go("acts")), txt:n });
-  for (const a of S.pacc || []) A.push({ g:"حسابات البوابة", t:a.name || "حساب", s:["حساب بوابة", a.role, a.comm].filter(Boolean).join(" · "), ic:"i-badge", run:() => { S.f.pvt = "accs"; go("portal"); }, txt:[a.name, a.comm, a.phone].join(" "), ids:[a.civil, a.phone].map(sDigits).filter(v => v.length >= 7) });
+  for (const a of S.pacc || []) A.push({ g:"حسابات البوابة", t:a.name || "حساب", s:["حساب بوابة", a.role, a.comm].filter(Boolean).join(" · "), ic:"i-badge", run:() => acGo(a.name), txt:[a.name, a.comm, a.phone].join(" "), ids:[a.civil, a.phone].map(sDigits).filter(v => v.length >= 7) });
   for (const g of S.psign || []) A.push({ g:"طلبات حسابات البوابة", t:g.name || "طلب حساب", s:["طلب حساب", g.status === "pending" ? "بانتظار القرار" : g.status, g.comm].filter(Boolean).join(" · "), ic:"i-badge", run:() => { S.f.pvt = "sign"; go("portal"); }, txt:[g.name, g.comm, g.dep_name].join(" "), ids:[g.civil, g.phone, g.dep_civil, g.dep_phone].map(sDigits).filter(v => v.length >= 7) });
   return A; }, "add97:_palAll97");
 

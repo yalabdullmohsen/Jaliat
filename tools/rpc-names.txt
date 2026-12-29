@@ -201,3 +201,6 @@ staff_pw_status
 staff_pw_list
 staff_pw_decide
 portal_me_notices
+staff_account_get
+staff_account_save
+staff_accounts
