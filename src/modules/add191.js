@@ -48,6 +48,9 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-fx
   if (D.fxe === "comm") { listForm("co"); setTimeout(() => { const c = $("#l-comm"); if (c) c.value = D.fxkey; }, 0); return fxFocus("l-name"); } });
 /* تعارضات المصادر (أمر يوسف 22/12/2026): الخادم يقارن كل نسخة بسجلها الأصلي، وهنا تُعرض للمراجعة. لا شيء يُستبدل تلقائيًا */
 const SCF = { at:0, busy:false, L:null };
+const SCF_OK = {   /* راجعه الموظف ولا خطأ فيه: يُسجَّل ولا يعود */
+  permit_reply:{ t:"التصريح صحيح", run:id => sb.rpc("permit_replies_ok", { p_permit:id }), ok:"سُجّل أنك راجعت الرد والتصريح صحيح" },
+  act_coord:{ t:"النقل مقصود", run:id => sb.rpc("act_coord_ok", { p_act:id }), ok:"سُجّل أن نقل النشاط مقصود" } };
 const SCF_GO = { acts:"act", khatibs:"kh", permits:"permit", docs:"doc", wq:"wq" };
 async function scfLoad(){ if (SCF.busy || Date.now() - SCF.at < 6e4) return; SCF.busy = true;
   try { const { data, error } = await sb.rpc("source_conflicts"); if (error) return logErr("add191:conflicts", error); SCF.L = data || []; SCF.at = Date.now(); if (S.view === "fix") scfShow("fix"); } finally { SCF.busy = false; } }
@@ -55,10 +58,10 @@ function scfShow(v){ if (v !== "fix" || S.f.fixt === "split") return; const box 
   const first = r => r.kind === "bank_other" ? 0 : 1, G = new Map(); for (const r of [...SCF.L].sort((a, b) => first(a) - first(b)))   /* آيبان باسم شخص آخر قبل غيره، ومفتوح */
     { if (!G.has(r.title)) G.set(r.title, []); G.get(r.title).push(r); }
   const scfOne = L => L.every(r => r.action === L[0].action);   /* إجراء واحد للمجموعة يُكتب فوقها، والمختلف يُكتب مع كل حالة */
-  const scfRow = (r, own) => `<div class="fx2-r"><div class="fx2-t"><b>${esc(r.subject || "")}</b><span>${esc(String(r.detail || "").replace(/\d{4}-\d{2}-\d{2}/g, m => fmt(m)))}</span>${own ? `<span>المطلوب: ${esc(r.action || "")}</span>` : ""}</div><button type="button" class="btn fx2-e" data-scgo="${esc(r.view)}" data-scref="${esc(r.ref || "")}">فتح</button>${r.kind === "permit_reply" ? `<button type="button" class="btn btn-ghost" data-scok="${esc(r.ref)}">التصريح صحيح</button>` : ""}</div>`;
+  const scfRow = (r, own) => `<div class="fx2-r"><div class="fx2-t"><b>${esc(r.subject || "")}</b><span>${esc(String(r.detail || "").replace(/\d{4}-\d{2}-\d{2}/g, m => fmt(m)))}</span>${own ? `<span>المطلوب: ${esc(r.action || "")}</span>` : ""}</div><button type="button" class="btn fx2-e" data-scgo="${esc(r.view)}" data-scref="${esc(r.ref || "")}">فتح</button>${SCF_OK[r.kind] ? `<button type="button" class="btn btn-ghost" data-scok="${esc(r.ref)}" data-sck="${esc(r.kind)}">${SCF_OK[r.kind].t}</button>` : ""}</div>`;
   box.insertAdjacentHTML("beforeend", `<section id="sc-box" class="fx2-au"><div class="fx-head"><b>تعارض بين السجلات</b><span>${esc(arCount(SCF.L.length, "حالة"))} تختلف فيها المعلومة عن سجلها الأصلي. القرار لك، ولا يُغيَّر شيء تلقائيًا.</span></div>${[...G].map(([t, L]) =>
     `<details class="fx2-au"${first(L[0]) ? "" : " open"}><summary>${esc(t)} <b class="num">${L.length}</b></summary>${scfOne(L) ? `<p class="s">${esc(L[0].action || "")}</p>` : ""}<div class="fx-l">${L.map(r => scfRow(r, !scfOne(L))).join("")}</div></details>`).join("")}</section>`); }
 hookOn("afterRender:chain", scfShow, "add191:conflicts");
-document.addEventListener("click", async ev => { const k0 = ev.target.closest?.("[data-scok]"); if (k0) { k0.disabled = true; const { error } = await sb.rpc("permit_replies_ok", { p_permit:k0.dataset.scok }); if (error) { k0.disabled = false; return writeFail(error); } SCF.at = 0; SCF.L = SCF.L.filter(r => !(r.kind === "permit_reply" && r.ref === k0.dataset.scok)); scfShow("fix"); return toast("سُجّل أنك راجعت الرد والتصريح صحيح"); }
+document.addEventListener("click", async ev => { const k0 = ev.target.closest?.("[data-scok]"); if (k0) { const { scok:ref, sck } = k0.dataset, K = SCF_OK[sck]; k0.disabled = true; const { error } = await K.run(ref); if (error) { k0.disabled = false; return writeFail(error); } SCF.at = 0; SCF.L = SCF.L.filter(r => !(r.kind === sck && r.ref === ref)); scfShow("fix"); return toast(K.ok); }
   const t = ev.target.closest && ev.target.closest("[data-scgo]"); if (!t) return; const v = t.dataset.scgo, k = SCF_GO[v]; SCF.at = 0;
   if (k) return openLink(k + ":" + t.dataset.scref); if (v === "iban") { SR.tab = "iban"; return go("rewards"); } go(v); });

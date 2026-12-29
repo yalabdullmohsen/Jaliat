@@ -1,8 +1,8 @@
-/* add443 (21/12/2026، طلب يوسف): ربط الموافقة بكتابها، وإصدار التصريح من «المعاملات المؤكدة».
+/* add443 (21/12/2026، طلب يوسف): ربط الموافقة بكتابها، وإصدار التصريح من «بانتظار الموافقة».
    1) كتابنا الذي وصله رد موافقة واضح (كتاب فرعي مصنّف موافقة ومربوط به في وثيقة) ولم يُسجَّل في «الموافقات» بعد:
       نموذج التصريح يأخذ مدته منه مؤقتًا (6 أشهر من تاريخ الرد، أو من اليوم التالي لنهاية الموافقة التي يجدّدها إن كانت سارية ولم ينص الرد على تاريخه)،
       ويُسجَّل في «الموافقات» عند إصدار أول تصريح له فقط (قرار الموظف، لا تسجيل آلي).
-   2) كل معاملة مؤكدة تُظهر كتابها وحالة موافقته، وزر «إصدار التصريح» يفتح النموذج معبّأً عند وصول الموافقة. */
+   2) كل طلب ينتظر الموافقة يُظهر كتابه وحال رده، وزر «إصدار التصريح» يفتح النموذج معبّأً عند رجوع الموافقة (rq5Issue في add359). */
 const RN443 = /تجديد[^0-9]{0,40}(\d{4}\s*[-ـ–]\s*\d{4})/;
 const ok443 = w => wqKids(w).filter(k => k.approval).sort((a, b) => wqDate(b).localeCompare(wqDate(a)))[0] || null;
 /* موافقة كتابنا كما وصلت: { w: كتابنا، k: الرد، ren: رقم الموافقة التي يجددها، doc: بياناتها للتسجيل } */
@@ -26,24 +26,19 @@ function sent443Letter(key, r){ const out = w => w.dir === "out" && !wqParent(w)
   const a = (r?.data?.acts || [])[0], nm = String(a?.lect || "").trim(), mo = String(a?.mosRaw || mosBy[a?.mosque]?.name || "").trim(), since = kwIso(r?.created_at);
   if (!nm || !mo) return null;
   return S.wq.filter(w => out(w) && wqDate(w) >= since && (w.body || "").includes(nm) && (w.body || "").includes(mo)).sort((a, b) => wqDate(a).localeCompare(wqDate(b)))[0] || null; }
-/* خانة الكتاب وحالته، وزر التصريح مستقل ليجتمع مع أزرار الصف */
-function sent443Cell(key, r){ const w = sent443Letter(key, r); if (!w) return { cell:`<span class="s">لم يُربط بكتاب بعد</span>`, act:"" };
-  const k = ok443(w), acts = r?.data?.acts || [], no = wqAllCut(w) || !!acts.length && new Set((r.data.letters || []).flatMap(x => (x.cut || []).map(c => c.act))).size >= acts.length, done = S.permits.some(p => !p.revoked && p.data?.book?.no === w.no);
-  return { cell:`<div class="snt443"><span>كتابنا <bdi dir="ltr" class="num">${esc(w.no)}</bdi></span>${no ? `<span class="chip bad">استثنته الجهة</span>` : k ? `<span class="chip ok">وصلت الموافقة</span><span class="s">الرد <bdi dir="ltr">${esc(k.no)}</bdi></span>` : `<span class="chip warn">بانتظار الموافقة</span>`}</div>`,
-    act:k && !no && canPermit() ? `<button type="button" class="btn ${done ? "" : "btn-primary"}" data-sent443="${esc(w.no)}">${done ? "تصريح آخر" : "إصدار التصريح"}</button>` : "" }; }
-document.addEventListener("click", ev => { const b = ev.target.closest("[data-sent443]"); if (!b) return; ev.preventDefault();
-  permitForm({}); const x = $("#p-act"); if (!x) return; x.value = b.dataset.sent443; pFind(x.value); });
+document.addEventListener("click", ev => { const b = ev.target.closest("[data-sent443]"); if (!b) return; ev.preventDefault(); ev.stopPropagation();
+  permitForm({}); const x = $("#p-act"); if (!x) return; x.value = b.dataset.sent443; pFind(x.value); }, true);
 
 /* الإصدار التلقائي للتصاريح (أمر يوسف 22/12/2026): الخادم يُصدر (permit_auto_run)، وهنا سجله: ما ينتظر قرارًا وسببه، وما صدر. القرار للمخوّل بالتصاريح */
-const PAU = { L:null, at:0, busy:false, off:false };
+const PAU = { L:null, at:0, busy:false, off:false, err:false };
 const PAU_ST = { review:["يحتاج مراجعتك", "warn"], waiting:["بانتظار قراءة المرفقات", ""], issued:["صدر آليًا", "ok"], skipped:["له تصريح ساري", ""], dismissed:["لا يحتاج", ""], excluded:["مستثنى من الموافقة", "bad"] };
 /* المتخطّى: له تصريح، أو انتهى موعده، أو ألغى موظف تصريحه */
 const pauSt = x => x.state !== "skipped" ? PAU_ST[x.state] || [x.state, ""] : /^(انتهى موعده|موعد المحاضرة مضى|مدة الموافقة انتهت)/.test(x.reason || "") ? ["انتهى موعده", ""] : /^ألغى موظف/.test(x.reason || "") ? ["أُلغي", ""] : PAU_ST.skipped;
 const PAU_LIVE = ["review", "waiting", "excluded"];
 /* دروس استثنتها الجهة في ردها على هذا الكتاب (قرار الخادم لكل درس) */
 const pauIsCut = x => ["no", "time"].includes(x.detail?.dec) && ["excluded", "dismissed"].includes(x.state);
-/* v790: موافقة لا تصدر جماعيًا: كتابها لم يرجع رسميًا، أو معلّقة على موافقة جهة أخرى. تُحسم وحدها من لوحة التصاريح */
-const pauHeld = x => x?.state === "review" && /لم يرجع كتابه|معلّقة على/.test(x.reason || "");
+/* موافقة معلّقة على موافقة جهة أخرى لا تصدر جماعيًا، وتُحسم وحدها من لوحة التصاريح. الموافقة المكتوبة تكفي ولو لم يُحوَّل كتابها إلينا (v818، أمر يوسف 29/12/2026) */
+const pauHeld = x => x?.state === "review" && /معلّقة على/.test(x.reason || "");
 /* المحجوز فعلًا: رد أحدث على الكتاب نفسه صدر تصريحه يُسقط حجز الأقدم */
 const pauHeldL = () => (PAU.L || []).filter(x => pauHeld(x) && !PAU.L.some(y => y.letter_id === x.letter_id && +y.reply_id > +x.reply_id && y.state === "issued"));
 const pauHeldOf = (act, no) => !!act && pauHeldL().some(x => x.act_id === act && (!no || x.letter_no === no)), pauHeldW = w => pauHeldL().find(x => x.letter_id === (wqParent(w) || w).id);
@@ -52,12 +47,13 @@ const pauCut = w => (PAU.L || []).filter(x => (x.letter_id === w.id || x.reply_i
 const pauCutOf = (act, no) => act && no ? (PAU.L || []).find(x => x.act_id === act && x.letter_no === no && pauIsCut(x)) : undefined;
 async function pauLoad(){ if (PAU.busy || PAU.off || Date.now() - PAU.at < 3e4) return; PAU.busy = true;
   try { /* ما ينتظر قرارًا يُقرأ كله مهما قدم، والصادر أحدثه */
-    const [a, b] = await Promise.all([sb.from("permit_auto").select("*").order("id", { ascending:false }).limit(200), sbAll("permit_auto", { filter:q => q.in("state", PAU_LIVE) })]); if (a.error) { PAU.off = true; return; }
-    const seen = new Set((a.data || []).map(x => x.id)), was = JSON.stringify(PAU.L); PAU.L = [...(a.data || []), ...(b.data || []).filter(x => !seen.has(x.id))]; PAU.at = Date.now(); if (S.view === "permits" && $("#drawer").hidden && !PAU.sync && JSON.stringify(PAU.L) !== was) render(); } finally { PAU.busy = false; } }
+    const [a, b] = await Promise.all([sb.from("permit_auto").select("*").order("id", { ascending:false }).limit(200), sbAll("permit_auto", { filter:q => q.in("state", PAU_LIVE) })]); PAU.err = !!(a.error || b.error || b.complete === false);
+    if (PAU.err) { const e = a.error || b.error; PAU.off = ["42501", "42P01", "PGRST205"].includes(a.error?.code); PAU.at = Date.now(); if (PAU.off) PAU.err = false; else logErr("add443:load", e || new Error("قراءة ناقصة")); return; }   /* v831: خطأ عابر لا يوقف اللوحة بقية الجلسة، وما قُرئ سابقًا يبقى */
+    const seen = new Set((a.data || []).map(x => x.id)), was = JSON.stringify(PAU.L); PAU.L = [...(a.data || []), ...(b.data || []).filter(x => !seen.has(x.id))]; PAU.at = Date.now(); if (["permits", "watheqa", "inbox"].includes(S.view) && $("#drawer").hidden && !PAU.sync && JSON.stringify(PAU.L) !== was) render(); } finally { PAU.busy = false; } }
 /* المستثنى بطاقة مفهومة: من، وموعده، وسببه، والمطلوب. لا زر أحمر ولا نص متناقض (v667) */
 const pauExRow = x => `<div class="fx2-r pau-ex">` + ansCut(x) + `<div class="permit-list-actions"><button type="button" class="btn btn-ghost" data-pau="book" data-pauid="${esc(String(x.id))}">فتح الكتاب</button>${canPermit() ? `<button type="button" class="btn" data-pau="no" data-pauid="${esc(String(x.id))}">أبلغت المنسق</button>` : ""}</div></div>`;
-const pauRow = x => { const d = x.detail || {}, st = pauSt(x), live = PAU_LIVE.includes(x.state); if (x.state === "excluded") return pauExRow(x);
-  return `<div class="fx2-r"><div class="fx2-t"><b>${esc(d.lect || d.lbl || "الدرس " + (d.row || "") + " في الكتاب")}</b><span>${esc([d.row && "الدرس " + d.row, d.mosque, d.no && "التصريح " + d.no].filter(Boolean).join(" · "))}</span>${x.reason ? `<span class="${live ? "bad-t" : "s"}">${esc(x.reason)}</span>` : ""}${live && d.todo ? `<span class="s"><b>المطلوب:</b> ${esc(d.todo)}</span>` : ""}${d.ev && x.state !== "waiting" ? `<details class="pau-ev"><summary>النص الذي بُني عليه القرار</summary><q>${esc(d.ev)}</q></details>` : ""}</div>
+const pauRow = x => { const has = pauHas(x).map(p => `${p.no} (${p.data?.sheikh || ""})`); if (has.length) x = { ...x, reason:`الكتاب بلا جدول، وصدر منه: ${has.join("، ")}. قارنها بدروس الكتاب، ثم «لا يحتاج» إن اكتملت.` }; const d = x.detail || {}, st = pauSt(x), live = PAU_LIVE.includes(x.state); if (x.state === "excluded") return pauExRow(x);
+  return `<div class="fx2-r"><div class="fx2-t"><b>${esc(d.lect || d.lbl || "الدرس " + (d.row || "") + " في الكتاب")}</b><span>${esc([d.row && "الدرس " + d.row, d.mosque, d.no && "التصريح " + d.no].filter(Boolean).join(" · "))}</span>${x.reason ? `<span class="${live && !has.length ? "bad-t" : "s"}">${esc(x.reason)}</span>` : ""}${live && d.todo ? `<span class="s"><b>المطلوب:</b> ${esc(d.todo)}</span>` : ""}${d.ev && x.state !== "waiting" ? `<details class="pau-ev"><summary>النص الذي بُني عليه القرار</summary><q>${esc(d.ev)}</q></details>` : ""}</div>
     <div class="permit-list-actions"><span class="chip ${esc(st[1])}">${esc(st[0])}</span><button type="button" class="btn btn-ghost" data-pau="book" data-pauid="${esc(String(x.id))}">الكتاب</button>${x.permit_id ? `<button type="button" class="btn" data-permit="${esc(x.permit_id)}">التصريح</button><button type="button" class="btn btn-ghost" data-pau="file" data-pauid="${esc(String(x.id))}">PDF</button>` : ""}${live && canPermit() ? `${d.can ? `<button type="button" class="btn btn-primary" data-pau="yes" data-pauid="${esc(String(x.id))}">قرأته، أصدر التصريح</button>` : `<button type="button" class="btn btn-primary" data-pau="form" data-pauid="${esc(String(x.id))}">إصدار يدوي</button>`}<button type="button" class="btn btn-ghost" data-pau="no" data-pauid="${esc(String(x.id))}">لا يحتاج</button>` : ""}</div></div>`; };
 /* الدروس تحت كتابها: عدد كل كتاب ظاهر في رأسه فلا يختلط بدروس كتاب آخر */
 const pauGroups = L => { const m = new Map(); L.forEach(x => m.set(x.letter_id, [...(m.get(x.letter_id) || []), x])); return [...m.values()]; };
@@ -67,25 +63,29 @@ const pauTask = x => linkedTask("#pau:" + x.reply_id);
 const pauAssign = g => { const x = g[0], t = pauTask(x); return t ? `<button type="button" class="chip" data-task="${esc(String(t.id))}">أُسند إلى ${esc(pname(t.assignee))}</button>` : tkMgr() ? `<button type="button" class="btn" data-pau="task" data-pauid="${esc(String(x.id))}">إسناد لموظف</button>` : ""; };
 const pauGroup = g => { const x = g[0], all = (PAU.L || []).filter(y => y.letter_id === x.letter_id), iss = all.filter(y => y.state === "issued").length, A = wqAns({ id:x.letter_id });
   return `<div class="pau-g">${A?.cut.length && g.some(y => y.state === "excluded") ? `<b class="wt-at">${esc(ansTitle(A))}</b>` : ""}<div class="pau-h"><b>كتابنا <bdi dir="ltr" class="num">${esc(x.letter_no)}</bdi></b><span>الرد <bdi dir="ltr">${esc(x.reply_no)}</bdi></span><span class="chip">${esc(`صدر ${iss} من ${all.length}`)}</span>${g.some(y => PAU_LIVE.includes(y.state)) ? pauAssign(g) : ""}</div><div class="fx-l">${g.sort((a, b) => (a.detail?.row || 0) - (b.detail?.row || 0)).map(pauRow).join("")}</div></div>`; };
+/* كتاب بلا جدول وصدر منه تصريح: تُعرض تصاريحه كلها ليقارنها الموظف بدروس الكتاب، ولا يُؤمر بإغلاقه (قد يبقى درس بلا تصريح) */
+const pauHas = x => !/غير مقروء/.test(x.reason || "") ? [] : S.permits.filter(p => !p.revoked && (p.until || "") >= TODAY && [x.letter_no, x.reply_no].includes(p.data?.book?.no || S.byId.get(p.act_id)?.doc));
 /* لوحة واحدة أول صفحة التصاريح في كل تبويباتها: الحال، وزر «مزامنة»، ثم ما ينتظر قرارًا، ثم السجل */
 const pauLine = () => { const st = WQNOW.state(S.wqReq, S.wqSync, Date.now(), S.wqStep), I = wqSyncInfo();
+  if (PAU.err && !PAU.sync) return PAU.L ? "تعذّرت قراءة التصاريح التلقائية، والمعروض آخر ما قُرئ. اضغط «مزامنة»" : "تعذّرت قراءة التصاريح التلقائية. اضغط «مزامنة»";
   if (PAU.msg) return PAU.msg;
   if (["pending", "running"].includes(st.phase)) return "جارٍ جلب الجديد من وثيقة…";
   return `تصدر وحدها من موافقات وثيقة${I.last ? `. آخر وصول من وثيقة ${fmtTime(I.last)}` : ""}`; };
 function pauBox(){ if (!S.canWrite && !canPermit()) return ""; const L = PAU.L || [], wait = L.filter(x => PAU_LIVE.includes(x.state)), done = L.filter(x => !PAU_LIVE.includes(x.state)).slice(0, 40), run = PAU.sync || ["pending", "running"].includes(WQNOW.state(S.wqReq, S.wqSync, Date.now()).phase);
-  const chip = !PAU.L ? "" : `<span class="chip ${wait.length ? "warn" : "ok"}">${esc(!wait.length ? "لا شيء معلّق" : wait.every(x => x.state === "excluded") ? "بقي إبلاغ المنسق" : arCount(wait.length, "درس") + " بانتظارك")}</span>`;
+  const chip = !PAU.L || PAU.err ? "" : `<span class="chip ${wait.length ? "warn" : "ok"}">${esc(!wait.length ? "لا شيء معلّق" : wait.every(x => x.state === "excluded") ? "بقي إبلاغ المنسق" : arCount(wait.length, "درس") + " بانتظارك")}</span>`;
   return `<section id="pau-box" class="panel"><div class="panel-h"><h3>التصاريح التلقائية</h3>${chip}<button type="button" class="btn btn-primary pau-sync" data-pausync ${run ? "disabled" : ""}>${icon("i-refresh")} ${run ? "جارٍ…" : "مزامنة"}</button></div><p class="s pau-line" role="status">${esc(pauLine())}</p>${wait.length ? pauGroups(wait).map(pauGroup).join("") : ""}${done.length ? `<details class="fx2-au"><summary>السجل <b class="num">${done.length}</b></summary>${pauGroups(done).map(pauGroup).join("")}</details>` : ""}</section>`; }
 /* «مزامنة»: يطلب الكتب الجديدة من وثيقة، ويراجع الخادم الموافقات الواصلة، ثم تُحدَّث التصاريح. ومتى وصلت الكتب أُعيدت المراجعة وحدها */
-async function pauReview(fresh){ let r = null; if (canPermit()) { const x = await sb.rpc("permit_sync_now"); if (x.error && x.error.code !== "PGRST202") logErr("add443:sync", x.error); r = x.data; }
+async function pauReview(fresh){ let r = null, bad = false; if (canPermit()) { const x = await sb.rpc("permit_sync_now"); if (x.error && x.error.code !== "PGRST202") { logErr("add443:sync", x.error); bad = true; } r = x.data; }
   await loadPermits(); PAU.at = 0; await pauLoad();
+  if (bad || PAU.err) { PAU.msg = "تعذّرت مراجعة التصاريح الآن، أعد المحاولة"; return false; }   /* v831: كان الفشل يُعرض «لا شيء معلّق» */
   const left = (PAU.L || []).filter(x => ["review", "waiting"].includes(x.state)).length;
-  PAU.msg = r?.off ? "الإصدار التلقائي متوقف من الإعدادات" : [r?.issued ? `صدر ${arCount(r.issued, "تصريح")} الآن` : "حُدّثت التصاريح", left ? `بقي ${arCount(left, "درس")} بانتظارك` : "ولا شيء معلّق", fresh ? "" : "ولم يتصل جهاز بوثيقة الآن لجلب كتب جديدة"].filter(Boolean).join("، "); }
+  PAU.msg = r?.off ? "الإصدار التلقائي متوقف من الإعدادات" : [r?.issued ? `صدر ${arCount(r.issued, "تصريح")} الآن` : "حُدّثت التصاريح", left ? `بقي ${arCount(left, "درس")} بانتظارك` : "ولا شيء معلّق", fresh ? "" : "ولم يتصل جهاز بوثيقة الآن لجلب كتب جديدة"].filter(Boolean).join("، "); return true; }
 async function pauSync(){ if (PAU.sync) return; PAU.sync = true; PAU.msg = "جارٍ تحديث التصاريح…"; render();
   try { WQNOW.after = async ok => { WQNOW.after = null; await pauReview(ok); if (S.view === "permits") render(); };
-    const asked = S.canWrite && await wqNowGo(); await pauReview(true); if (asked) PAU.msg = "حُدّثت التصاريح. وجارٍ جلب الجديد من وثيقة…"; else { WQNOW.after = null; if (S.canWrite) PAU.msg += "، وتعذّر طلب الكتب الجديدة من وثيقة"; }
+    const asked = S.canWrite && await wqNowGo(), ok = await pauReview(true); if (asked) { if (ok) PAU.msg = "حُدّثت التصاريح. وجارٍ جلب الجديد من وثيقة…"; } else { WQNOW.after = null; if (S.canWrite) PAU.msg += "، وتعذّر طلب الكتب الجديدة من وثيقة"; }
   } catch (e) { logErr("add443:sync", e); PAU.msg = "تعذّر التحديث، أعد المحاولة"; } finally { PAU.sync = false; render(); } }
 document.addEventListener("click", ev => { if (ev.target.closest?.("[data-pausync]")) pauSync(); });
-function pauShow(v){ if (v === "permits" || !PAU.L && S.me) pauLoad(); }
+function pauShow(v){ if (["permits", "inbox"].includes(v) || !PAU.L && S.me) pauLoad(); }
 hookOn("afterRender:chain", pauShow, "add443:auto");
 document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-pau]"); if (!t || t.disabled) return; const x = (PAU.L || []).find(y => String(y.id) === t.dataset.pauid), k = t.dataset.pau; if (!x) return;
   if (k === "book") return openLink("wq:" + x.reply_id); if (k === "file") { const f = await sb.from("permit_files").select("path").eq("permit_id", x.permit_id).maybeSingle(), u = f.data?.path && await sb.storage.from("permits").createSignedUrl(f.data.path, 300, { download:true }); return u?.data?.signedUrl ? location.assign(u.data.signedUrl) : toast("ملف التصريح قيد التجهيز، أعد المحاولة بعد دقيقة"); }

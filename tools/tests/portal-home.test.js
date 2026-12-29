@@ -40,6 +40,15 @@ test("النسخ من نشاط سابق: فريد، ويضبط النوع وال
 test("التحقق: نفس قواعد الإرسال، ومع ملف PDF يكفي المسجد، والنشاط غير المسجل يطلب تاريخ البداية", () => {
   assert.deepEqual(PH.check({}, false, false).map(x => x[0]), ["mosRaw", "title", "summary", "days", "time", "lectOk"]);
   assert.deepEqual(PH.check({ mosRaw: "م" }, true, false), []);
+  const K0 = { mosRaw: "م", days: [1], time: "ت", lectOk: "معتمد" };
+  /* كل نوع بأسئلته: ما لا يُسأل عنه لا يُطلب، ورسالته بلفظه */
+  assert.deepEqual(PH.check({ mosRaw: "م", days: [1], time: "ت", lectOk: "معتمد" }, false, false, { t: "", s: "" }), []);
+  assert.deepEqual(PH.check({ mosRaw: "م", days: [1], time: "ت" }, false, false, { t: 1, te: "اختر البرنامج", s: 1, se: "اختر الفئة", qe: "المحفّظ" }).map(x => x[1]), ["اختر البرنامج", "اختر الفئة", "المحفّظ"]);
+  assert.deepEqual(PH.check({ ...K0, start: "2027-02-10", end: "2027-02-01" }, false, false, { d: [1, 2] }).map(x => x[0]), ["end"]);
+  assert.deepEqual(PH.check({ ...K0, end: "2027-02-01" }, false, false, { d: [1, 2] }).map(x => x[0]), ["start"], "نهاية دورة بلا بداية");
+  assert.deepEqual(PH.check({ ...K0, start: "2027-02-10", end: "2027-02-01" }, false, false, {}), [], "تاريخ لا يظهر لا يمنع الإرسال");
+  const lec = (start, days) => PH.check({ ...K0, start, days }, false, false, { d: [1] }, "2027-01-01").map(x => x[1]);
+  assert.deepEqual(lec("2027-02-03", [3]), []); assert.deepEqual(lec("2027-02-03", [5]), ["اليوم لا يطابق تاريخ المحاضرة"]); assert.deepEqual(lec("2020-02-05", [3]), ["هذا التاريخ مضى"]);
   const ok = { mosRaw: "م", title: "ع", summary: "ن", days: [1], time: "ت", lectOk: "معتمد" };
   assert.deepEqual(PH.check(ok, false, false), []);
   assert.deepEqual(PH.check(ok, false, true).map(x => x[0]), ["start"]);
@@ -64,9 +73,10 @@ test("صفحة تأكيد الخطبة: الرابط ورمزه والدالتا
   assert.match(s, /location\.hash\.slice\(1\)/); assert.match(s, /"sermon_info",\{p_token:TK\}/); assert.match(s, /"sermon_confirm",\{p_token:TK\}/);
   assert.match(s, /portal-i18n\//); assert.match(s, /dw===5\|\|dw===6/);
 });
-test("صفحة التحقق: أول سكربت ما زال يحمل مفتاح التحقق الذي يقرؤه تقرير الإمام", () => {
-  const s = fs.readFileSync(path.join(root, "verify.html"), "utf8"), first = s.slice(s.indexOf("<script>"));
-  assert.match(first, /apikey:"[^"]+"/); assert.match(s, /verify_permit/); assert.match(s, /permit_checkin/);
+test("صفحة التحقق: مفتاح واحد يستعمله التحقق وتقرير الإمام وتنزيل الملف الرسمي", () => {
+  const s = fs.readFileSync(path.join(root, "verify.html"), "utf8");
+  assert.equal((s.match(/const AK="eyJ/g) || []).length, 1); assert.equal((s.match(/apikey:AK,Authorization:"Bearer "\+AK/g) || []).length, 3);
+  assert.match(s, /functions\/v1\/permit-file/); assert.ok(!/html2canvas|jspdf/i.test(s), "لا نسخة تُرسم بلا توقيع");
 });
 /* v799: وقت الجمعة في «طلب جديد» (40 درسًا جاريًا به ولم يكن في القائمة)، وليوم الجمعة وحده كقاعدة الموظفين */
 test("«بعد صلاة الجمعة»: في قائمة الوقت، وليوم الجمعة وحده", () => {
@@ -74,5 +84,5 @@ test("«بعد صلاة الجمعة»: في قائمة الوقت، وليوم 
   const { TIMES, jumBad } = new Function(line("const DAYS=[") + "\n" + line("const JUM=") + ";return{TIMES,jumBad}")(), T = "بعد صلاة الجمعة";
   assert.ok(TIMES.includes(T)); assert.equal(jumBad({ time:T, days:[5] }), false); assert.equal(jumBad({ time:T, days:[1, 5] }), true); assert.equal(jumBad({ time:T, days:[] }), false); assert.equal(jumBad({ time:"بعد صلاة العصر", days:[1] }), false);
   assert.equal(PH.recent({ acts:[{ type:"درس ديني", mosque:"م", time:T, days:[5] }] }, ["درس ديني"], TIMES)[0].time, T, "النسخ يحفظ الوقت");
-  assert.equal((h.match(/jumBad\(/g) || []).length >= 1 && /acts\.some\(jumBad\)/.test(h), true, "الإرسال يفحصها");
+  assert.equal(/PH_\.check\(acts\[n\],/.test(h), true, "الإرسال يمر بالفحص نفسه");
 });

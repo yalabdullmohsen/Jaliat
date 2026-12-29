@@ -17,9 +17,6 @@ const pfLink = x => PT_ONE() + (x.role === "مسجّل" ? "#rec" : "");
 const pfMsg = (x, n) => waMsg({ t:"رمز سري جديد", who:waTo(x.who || x.name), s:"هذا رمزكم السري الجديد لبوابة إنجاز.", d:[["الرمز السري", n], ["الدخول", x.role === "مسجّل" ? "برقم الهاتف وهذا الرقم" : "بالرقم المدني وهذا الرقم"]], l:["رابط الدخول", pfLink(x)], n:"غيّروه بعد الدخول من «حسابي»، ولا تشاركوه مع أحد." });
 const pfFind = (k, id) => (S.pfu || []).find(x => (x.k === "pin" ? "pin" : x.of) === k && x.id === id);
 const pfBy = (l, by, at) => `<span class="s">${esc(l + (by || "") + (by && at ? "، " : ""))}${at ? `<span class="pf-t">${esc(sgDT(at))}</span>` : ""}</span>`;
-function paPinBtns(){ if (S.view !== "portal") return;
-  document.querySelectorAll(".pv-r [data-pacts]").forEach(b => { const r = b.closest(".pv-r"); if (!r || r.querySelector("[data-papin]")) return;
-    b.insertAdjacentHTML("afterend", `<button type="button" class="btn btn-ghost" data-papin="${esc(b.dataset.pacts)}">تغيير الرمز السري</button>`); }); }
 const pfWho = id => { const a = (S.pacc || []).find(x => x.id === id), p = (S.pfu || []).find(x => x.aid === id); return { aid:id, who:a?.name || p?.who || "", role:a?.role || p?.role || "", comm:a?.comm || p?.comm || "", phone:a?.phone || p?.phone || "" }; };
 const pfHead = x => `<div class="check"><b>${esc(x.who)}</b><span>${esc([PF_ROLE[x.role] || x.role, x.comm].filter(Boolean).join("، "))}</span>${x.phone ? `<span>${sgNum(x.phone)}</span>` : ""}</div>`;
 function paPinOpen(id){ const x = pfWho(id);
@@ -38,7 +35,7 @@ function pfSendBox(x, n, req){ const b = $(".drawer-b"); if (!b) return;
     <button type="button" class="btn nt-done" data-pftold="pin|${esc(req)}">✓ تم إرسال الرمز الجديد</button><span class="s">اضغطه بعد أن ترسل الرسالة فعلًا، فيعرف بقية الموظفين.</span></div>`; b.scrollTop = 0; }
 async function ppKeep(id, n, btn){ const er = $("#pp-e"), bad = m => { if (er) { er.textContent = m; er.hidden = false; er.scrollIntoView({ block:"nearest" }); } }; btn.disabled = true;
   const { data, error } = await sb.rpc("staff_portal_set_pin", { p_id:id, p_pin:n }); btn.disabled = false; if (error) return writeFail(error); if (!data?.ok) return bad(data?.msg || "تعذّر الحفظ");
-  pfSendBox(pfWho(id), n, data.req || ""); await paLoad(); if (S.view === "portal") render(); }
+  pfSendBox(pfWho(id), n, data.req || ""); await paLoad(); if (S.view === "portal") render(); if (S.accs) acLoad(); }
 document.addEventListener("submit", ev => { if (ev.target.id !== "pp-f") return; ev.preventDefault();
   const p1 = digits($("#pp-1").value).trim(), p2 = digits($("#pp-2").value).trim() /* JL-DIGITS: الأرقام العربية تُقبل */, er = $("#pp-e"), bad = m => { er.textContent = m; er.hidden = false; };
   if (!/^\d{4,8}$/.test(p1)) return bad("الرمز السري من 4 إلى 8 أرقام"); if (p1 !== p2) return bad("الرقمان غير متطابقين"); if (pinWeak(p1)) return bad("هذا الرقم سهل التخمين، اختر رقمًا آخر");
@@ -76,4 +73,3 @@ document.addEventListener("click", async ev => { const shut = drawerNow(); const
   t.disabled = true; const { data, error } = await sb.rpc("staff_portal_told", { p_kind:k, p_id:id }); if (error) { t.disabled = false; return writeFail(error); }
   if (data?.ok) { if (x) x.stage = "sent"; S.pin = (S.pin || []).filter(y => !(y.id === id && y.stage)); }
   if (box) shut(); render(); toast(data?.ok ? (k === "pin" ? "✓ سُجّل إرسال الرمز الجديد باسمك" : "✓ سُجّل الإبلاغ باسمك") : data?.msg || "لم يُسجَّل"); await paLoad(); if ($("#drawer").hidden) render(); });
-/* ARC-02: سجل hooks بدل الغلاف (_after189) */ hookOn("afterRender:chain", function(){ paPinBtns(); }, "add189:ar1");

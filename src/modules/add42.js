@@ -10,10 +10,6 @@ S.pacc = [];
 async function paLoad(){ await Promise.all([(async () => { const [a, b] = await Promise.all([sb.rpc("staff_portal_accounts"), sb.rpc("staff_portal_signups")]); S.pacc = a.data || S.pacc || []; S.psign = b.data || S.psign || []; })(), puLoad(), typeof pinLoad === "function" ? pinLoad() : null]); }
 S.psign = [];
 hookOn("boot9", () => { paLoad().then(() => { if ($("#drawer").hidden && ["portal", "inbox"].includes(S.view)) render(); }); }, "add42:_boot9s50b");
-document.addEventListener("click", async ev => { const t = ev.target.closest("[data-pareset],[data-paoff]"); if (!t) return;
-  if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.textContent = "اضغط للتأكيد"; return; }
-  const { error } = await sb.rpc("staff_portal_reset", { p_id:t.dataset.pareset || t.dataset.paoff, p_off:!!t.dataset.paoff }); if (error) return writeFail(error);
-  await paLoad(); render(); toast(t.dataset.paoff ? "أُوقف الحساب" : "أُعيد التعيين، يفعّله صاحبه برقمه المدني وهاتفه"); });
 
 /* staff open any community's portal directly (no coordinator account needed) */
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-ptopen]"); if (!t) return;
@@ -22,18 +18,17 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
   const u = PT_ONE() + "#s=" + data.s; if (w) w.location = u; else location.href = u; });
 
 /* ---------- صفحة البوابة: التبويبات ثم محتواها مباشرة، ونسخ الرابط في تبويب «الجاليات» (v663) ---------- */
-/* كل تبويب: المفتاح والعنوان والعدد. يفتح على أول نوع فيه جديد، وإلا على طلبات البوابة. التقارير الشهرية أُلغيت (16/12/2026) */
-const PV_NEW = { inbox:() => (S.pin || []).length, sign:() => (S.psign || []).filter(g => g.status === "pending").length, upd:() => (S.pupd || []).filter(q => q.status === "pending").length, srec:() => (S.srecs || []).filter(srIsNew).length };
-const pvTab = () => { if (!S.f.pvt || ["reps", "ana"].includes(S.f.pvt)) S.f.pvt = Object.keys(PV_NEW).find(k => PV_NEW[k]()) || "inbox"; return S.f.pvt; };
+/* كل تبويب: المفتاح والعنوان والعدد. يفتح على أول نوع فيه جديد، وإلا على متابعة الحسابات. الطلبات والتجديد مكانها «طلبات المنسقين» وحدها (v807). التقارير الشهرية أُلغيت (16/12/2026) */
+const PV_NEW = { inbox:() => pinOpenN(), sign:() => (S.psign || []).filter(g => g.status === "pending").length, upd:() => (S.pupd || []).filter(q => q.status === "pending").length, srec:() => (S.srecs || []).filter(srIsNew).length };
+const pvTab = () => { if (!S.f.pvt || ["reps", "ana", "accs"].includes(S.f.pvt)) S.f.pvt = Object.keys(PV_NEW).find(k => PV_NEW[k]()) || "inbox"; return S.f.pvt; };
 function vPortal(){
   const tab = pvTab(), A = S.pacc, accBy = {}; A.forEach(a => (accBy[a.comm] = accBy[a.comm] || []).push(a));
   const rows = commNames.filter(c => S.portal.some(x => x.comm === c && x.active)).map(c => ({ c, co:S.coords.find(k => k.comm === c && k.phone && k.status !== "سابق"), acc:accBy[c] || [] }))
     .sort((x, y) => (!!y.co - !!x.co) || x.c.localeCompare(y.c, "ar"));
-  const T = [["inbox", "طلبات البوابة", pinOpenN()], ["sent", "المعاملات المؤكدة", sent346().length + (S.reqs || []).filter(SENT346_REQ).length], ["sign", "طلبات الحسابات", PV_NEW.sign()], ["upd", "تحديث البيانات", PV_NEW.upd() || (S.pupd || []).length], ["comms", "الجاليات", rows.length], ["accs", "الحسابات", A.length], ["srec", "التسجيلات", PV_NEW.srec() ? PV_NEW.srec() + " جديد" : (S.srecs || []).length]];
-  const head = `<div class="pv-bar"><div class="pv-tabs">${T.map(([k, l, n]) => `<button type="button" class="${tab === k ? "on" : ""}" data-pvt="${k}">${l}${n ? ` <span class="num">${esc(String(n))}</span>` : ""}</button>`).join("")}</div>${tab === "srec" ? "" : `<input type="search" class="f pv-q" id="pv-q" value="${esc(S.f.pvq || "")}" placeholder="${tab === "comms" ? "ابحث باسم الجالية أو المنسق" : "ابحث بالاسم أو الجالية أو الهاتف"}" aria-label="بحث" autocomplete="off">`}${tab === "comms" ? `<button type="button" class="btn btn-ghost" data-ptone>نسخ رابط البوابة</button>` : ""}</div>`;
+  const T = [["inbox", "متابعة الحسابات", pinOpenN()], ["sign", "طلبات الحسابات", PV_NEW.sign()], ["upd", "تحديث البيانات", PV_NEW.upd() || (S.pupd || []).length], ["comms", "الجاليات", rows.length], ["srec", "التسجيلات", PV_NEW.srec() ? PV_NEW.srec() + " جديد" : (S.srecs || []).length]];
+  const head = `<div class="pv-bar"><div class="pv-tabs">${T.map(([k, l, n]) => `<button type="button" class="${tab === k ? "on" : ""}" data-pvt="${k}">${l}${n ? ` <span class="num">${esc(String(n))}</span>` : ""}</button>`).join("")}</div>${tab === "srec" ? "" : `<input type="search" class="f pv-q" id="pv-q" value="${esc(pvQ())}" placeholder="${tab === "comms" ? "ابحث باسم الجالية أو المنسق" : "ابحث بالاسم أو الجالية أو الهاتف"}" aria-label="بحث" autocomplete="off">`}${tab === "comms" ? `<button type="button" class="btn btn-ghost" data-ptone>نسخ رابط البوابة</button>` : ""}</div>`;
   let body = "";
   if (tab === "inbox") body = pinBody();
-  if (tab === "sent") body = sent346Body();
   if (tab === "upd") body = puBody();
   if (tab === "srec") body = `<div class="pv-srec">${vSermRec()}</div>`;
   if (tab === "comms") body = `<div class="pv-list">${rows.map(({ c, co, acc }) => { const on = acc.filter(a => a.ready).length;
@@ -41,17 +36,16 @@ function vPortal(){
       <span class="chip ${on ? "ok" : ""}">${on ? arCount(on, "حساب", { adj:"مفعّل" }) : "لم يفعّل"}</span>
       <div class="pv-b"><button type="button" class="btn btn-ghost" data-ptopen="${esc(c)}" title="فتح بوابتهم">فتح</button>${co ? `<button type="button" class="btn btn-ghost" data-ptwa="${esc(c)}" title="إرسال الرابط بالواتساب">${icon("i-wa")}</button>` : ""}</div></div>`; }).join("")}</div>`;
   if (tab === "sign") body = sgView();   /* add370 */
-  if (tab === "accs") body = Object.keys(accBy).length ? `<div class="pv-list">${Object.keys(accBy).sort().map(c => accBy[c].map(a => `<div class="pv-r pv-acc"><div class="pv-n"><b>${esc(a.name)}</b><span>${esc(a.role === "نائب" ? "نائب منسق" : a.role === "شيخ" ? paLect(a.name, a.civil) : "منسق")} · ${esc(c)}${a.by ? ` · أضافه ${esc(a.by)}` : ""}</span><span dir="ltr" class="s">${esc(a.civil)}${a.phone ? " · " + esc(a.phone) : ""}</span></div>
-      <span class="chip ${a.ready ? "ok" : "warn"}">${a.ready ? (a.last ? "آخر دخول " + fmt(String(a.last).slice(0, 10)) : "مفعّل") : "بانتظار التفعيل"}</span>
-      <div class="pv-b"><button type="button" class="btn btn-ghost" data-pacts="${esc(a.id)}">نشاطاته</button>${S.canWrite ? `<button type="button" class="btn btn-ghost" data-pareset="${a.id}">إعادة الرمز</button><button type="button" class="btn btn-ghost bad-t" data-paoff="${a.id}">إيقاف</button>` : ""}</div></div>`).join("")).join("")}</div>` : `<div class="empty">لم يفعّل أي منسق حسابه بعد. أرسل لهم الرابط من تبويب «الجاليات».</div>`;
   return head + body; }
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-pvt]"); if (!t) return; S.f.pvt = t.dataset.pvt; S.f.pvq = ""; render(); });
 /* v726: بحث واحد لكل تبويبات البوابة: نص الصف بلا أزراره، ويبقى بعد التحديث، ويختفي في قائمة قصيرة */
 const pvText = r => { const c = r.cloneNode(true); c.querySelectorAll("button,select,input").forEach(x => x.remove()); return c.textContent; };
-function pvFind(){ const q = $("#pv-q"); if (!q) return; const v = S.f.pvq || "", L = [...document.querySelectorAll("#view .pv-list>.pv-r,#view .sg-list>:not(.empty),#view .pv-bar~* tbody>tr:not(.tx-empty)")]; q.hidden = !v && L.length < 6;
-  let n = 0; L.forEach(r => { r.hidden = !!v && !qhas(pvText(r), v); if (!r.hidden) n++; }); $("#pv-0")?.remove(); if (v) q.closest(".pv-bar").insertAdjacentHTML("afterend", n ? `<p class="s" id="pv-0" role="status">${esc(arCount(n, "نتيجة"))}</p>` : `<div class="panel empty" id="pv-0" role="status">لا نتيجة لهذا البحث في هذا التبويب.</div>`); }
+/* البحث لصفحته: لا ينتقل ما كُتب في البوابة إلى صفحة الحسابات ولا العكس */
+const pvQ = () => { if (S.f.pvOf && S.f.pvOf !== S.view) S.f.pvq = ""; S.f.pvOf = S.view; return S.f.pvq || ""; };
+function pvFind(){ const q = $("#pv-q"); if (!q) return; const v = pvQ(), L = [...document.querySelectorAll("#view .pv-list>.pv-r,#view .sg-list>:not(.empty),#view .pv-bar~* tbody>tr:not(.tx-empty)")]; q.hidden = !v && L.length < 6;
+  let n = 0; L.forEach(r => { r.hidden = !!v && !qhas(pvText(r), v); if (!r.hidden) n++; }); $("#pv-0")?.remove(); if (v) q.closest(".pv-bar").insertAdjacentHTML("afterend", n ? `<p class="s" id="pv-0" role="status">${esc(arCount(n, "نتيجة"))}</p>` : `<div class="panel empty" id="pv-0" role="status">لا نتيجة لهذا البحث هنا.</div>`); }
 document.addEventListener("input", ev => { if (ev.target.id !== "pv-q") return; S.f.pvq = ev.target.value; pvFind(); });
-hookOn("afterRender:chain", v => { if (v === "portal") pvFind(); }, "add42:find");
+hookOn("afterRender:chain", v => { if (v === "portal" || v === "accounts") pvFind(); }, "add42:find");
 
 /* account requests: approve / reject / tell the coordinator */
 /* v401: الرفض بسبب يصل لصاحب الطلب: رسالة واتساب جاهزة، ويراه في البوابة ومعه زر «تعديل البيانات وإعادة الإرسال» */

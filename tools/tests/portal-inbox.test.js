@@ -52,9 +52,9 @@ test("كل نوع يفتح شاشة اعتماده القائمة", () => {
   assert.deepEqual(PIN.link({ k: "creport" }), { pvt: "reps" });
 });
 
-test("الرئيسية: عدد واحد لطلبات البوابة يحل محل البنود المتفرقة", () => {
+test("الرئيسية: عدد الطلبات يفتح «طلبات المنسقين»، وعدد الحسابات يفتح البوابة", () => {
   assert.match(SRC, /hookOn\("priorities", P0 => \{ const P = P0\.filter\(p => p\.act\?\.go !== "portal"\)/);
-  assert.match(SRC, /act:\{ go:"portal", f:\{ pvt:"inbox" \}/);
+  assert.match(SRC, /\{ go:"inbox", l:"فتح الطلبات" \}[\s\S]*\{ go:"portal", f:\{ pvt:"" \}/);
 });
 
 test("الخادم: مزامنة الشخص بمحفّز من حساب البوابة إلى الحسابات الأخرى وkhatibs وkhatib_bank وrefs.coords", () => {
@@ -112,7 +112,7 @@ test("المنجزة تتبع الحفظ الفعلي؛ تحفظ التفريق 
   requests[4].data.portal_edit_at="2026-12-19";   // عدّل المنسق بعد الرد: يعود إلى ما لم يُرد عليه
   assert.equal(PIN.replied(requests[4]),false);
   delete requests[4].data.portal_edit_at;
-  assert.deepEqual(v.done.map(x=>x.id),["legacy","completed","waiting","rejected"]);
+  assert.deepEqual(v.done.map(x=>x.id),["legacy","completed","rejected"], "المرفوع للإدارة ليس مكتملًا (ط-47، 29/12/2026)");
   assert.deepEqual(v.followDone.map(x=>x.id),["sent"]);
   assert.match(PIN.requestState(requests[0]), /لم يُسجّل/);
   assert.match(PIN.requestState(requests[3]), /بانتظار الموافقة/);

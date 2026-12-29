@@ -12,7 +12,7 @@ body.ia-on #ax-fab,body.ia-on #cp-fab,body.ia-on #cppanel{display:none}
 .ia-btn{display:inline-flex;align-items:center;gap:var(--space-2);height:36px;padding:0 var(--space-3) 0 var(--space-2);border:1px solid var(--color-border);border-radius:var(--radius-pill);
   background:var(--color-surface);color:var(--color-primary);font:inherit;font-size:var(--fs-sm);font-weight:700;cursor:pointer;white-space:nowrap;flex:none}
 .ia-btn:hover{background:var(--color-primary-soft);border-color:var(--color-primary)}
-.ia-btn:focus-visible,.ia-ib:focus-visible,.ia-chip:focus-visible,.ia-send:focus-visible,.ia-srcl:focus-visible,.ia-t tr[data-iarow]:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.ia-btn:focus-visible,.ia-ib:focus-visible,.ia-ib:focus-within:has(input:focus-visible),.ia-chip:focus-visible,.ia-send:focus-visible,.ia-srcl:focus-visible,.ia-t tr[data-iarow]:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 .ia-btn[aria-expanded="true"]{background:var(--color-primary-soft);border-color:color-mix(in srgb,var(--color-primary) 40%,var(--color-border))}
 #nav .ia-nav .ia-logo{width:20px;height:20px}
 

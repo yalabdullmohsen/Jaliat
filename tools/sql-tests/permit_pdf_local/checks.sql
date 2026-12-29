@@ -13,6 +13,13 @@ select ok(not permit_pdf_done('10000000-0000-0000-0000-000000000001','wrong','co
 select ok(not permit_pdf_done('10000000-0000-0000-0000-000000000001',(select key from permit_files where permit_id::text like '%1'),'com_m/other/a.pdf','h',1),'مسار غريب مرفوض');
 select ok(permit_pdf_done('10000000-0000-0000-0000-000000000001',(select key from permit_files where permit_id::text like '%1'),'com_m/10000000-0000-0000-0000-000000000001/a.pdf','h',1),'التأكيد');
 select ok((permit_pdf_for('s1','10000000-0000-0000-0000-000000000001')->>'ok')::boolean,'صاحبه'); select ok((permit_pdf_for('s1','10000000-0000-0000-0000-000000000002')->>'why')='denied','غير صاحبه');
+-- v825a: صفحة الباركود بالمعرّف والرمز معًا، ولتصريح ساري وحده
+do $$ declare c text := (select code from permits where id='10000000-0000-0000-0000-000000000001'); i uuid := '10000000-0000-0000-0000-000000000001'; begin
+  if permit_pdf_code(i, lower(c))->>'path' is distinct from 'com_m/10000000-0000-0000-0000-000000000001/a.pdf' then raise exception 'FAIL: الرمز الصحيح %', permit_pdf_code(i, c); end if;
+  if permit_pdf_code(i, 'ZZZZZZZZ')->>'why' <> 'denied' or permit_pdf_code(i, null)->>'why' <> 'denied' then raise exception 'FAIL: رمز خطأ'; end if;
+  begin update permits set revoked=true where id=i; if permit_pdf_code(i, c)->>'why' <> 'denied' then raise exception 'FAIL: ملغى'; end if; raise exception 'undo'; exception when others then if sqlerrm <> 'undo' then raise; end if; end;
+  begin update permits set until=current_date-2 where id=i; if permit_pdf_code(i, c)->>'why' <> 'denied' then raise exception 'FAIL: منتهٍ'; end if; raise exception 'undo'; exception when others then if sqlerrm <> 'undo' then raise; end if; end;
+  if has_function_privilege('anon','permit_pdf_code(uuid,text)','execute') or has_function_privilege('authenticated','permit_pdf_code(uuid,text)','execute') then raise exception 'FAIL: صلاحية'; end if; end $$;
 do $$ begin perform permit_pdf_for('zz','10000000-0000-0000-0000-000000000001'); raise exception 'FAIL: جلسة منتهية'; exception when others then if sqlerrm like 'FAIL%' then raise; end if; end $$;
 -- ما لا يظهر على الورقة لا يعيد البناء، والتعديل يعيده وتبقى النسخة السابقة في السجل ولا يُسلَّم القديم
 update permits set data=data||'{"coord":{"name":"x"}}' where act_id='a1'; select ok((permit_pdf_for('s1','10000000-0000-0000-0000-000000000001')->>'ok')::boolean,'تغيير لا يظهر');

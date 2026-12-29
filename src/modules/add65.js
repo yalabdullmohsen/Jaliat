@@ -25,9 +25,12 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-pe
 const PRN = new WeakMap(); /* نتيجة كل كتاب محفوظة ما دام نصه لم يتغير */
 const pRenOf = x => { if (!x) return ""; const b = x.body0 ?? x.body ?? "", c = PRN.get(x); if (c && c.b === b && c.s === x.subj) return c.v; const t = `${x.subj || ""} ${b}`.replace(/[\u200e\u200f\u2066-\u2069]/g, ""); const v = pNo((t.match(RN443) || (/تجديد/.test(x.subj || "") && t.match(/كتابنا\s*(?:رقم|المرقم)?\s*\(?\s*(\d{4}\s*-\s*\d{4})/)) || [])[1]); PRN.set(x, { b, s:x.subj, v }); return v; };
 function pWqItems(w){ return crsMerge(pWqItems0(w)); }
-function pWqItems0(w){ if (pauHeldW(w)) return []; const par = wqParent(w), top = par || w, nos = new Set([w.no, par?.no, ...wqKids(top).map(k => k.no)].filter(Boolean)), ren = pRenOf(top);
-  const forThis = p => nos.has(p.data?.book?.no) || [...nos].some(n => String(p.data?.note || "").includes(n));
-  const cutE = new Set([top, w].flatMap(x => pauCut(x)).map(x => x.act_id)), T = WC.kind(top.subj) !== "add" && [top, w].map(x => ({ x, R:wtRead(x)?.rows || [] })).find(t => t.R.length);
+/* أرقام الكتاب ورده، والتصريح الصادر بها */
+const pNosOf = w => { const p = wqParent(w); return new Set([w.no, p?.no, ...wqKids(p || w).map(k => k.no)].filter(Boolean)); };
+const pForOf = w => { const N = pNosOf(w); return p => N.has(p.data?.book?.no) || [...N].some(n => String(p.data?.note || "").includes(n)); };
+function pWqItems0(w){ if (pauHeldW(w)) return []; const par = wqParent(w), top = par || w, nos = pNosOf(w), ren = pRenOf(top), forThis = pForOf(w);
+  /* والموقوف لغموض رده لا يصدر جماعيًا ولو كان جدول كتابه غير مقروء */
+  const cutE = new Set([...[top, w].flatMap(x => pauCut(x)), ...(PAU.L || []).filter(x => x.letter_id === top.id && x.state === "review" && x.detail?.dec !== "ok")].map(x => x.act_id).filter(Boolean)), T = WC.kind(top.subj) !== "add" && [top, w].map(x => ({ x, R:wtRead(x)?.rows || [] })).find(t => t.R.length);
   /* v692: جدول الكتاب هو المرجع صفًا صفًا: ما له تصريح ساري يُترك ولو كان على نشاط آخر، وما لم يُسجَّل نشاطه يصدر من صفه */
   if (T) { const live = S.E.filter(e => !["ملغى", "مكتمل"].includes(e.status)), near = live.filter(e => nos.has(e.doc) || (ren && e.doc === ren)), own = wqRowActs(T.x);
     /* قرار الصف نفسه في قاعدة البيانات يغلب: المستثنى والملتبس والمتعارض والملغى لا يدخل في «إصدار الكل»، ويُحسم وحده من لوحة التصاريح (v750) */
@@ -43,20 +46,31 @@ function pRowPermit(r, w, forThis){ const d = WC.days(r.day, DAYS), need = addDa
     if (t && (q.prayer || q.time) && !WC.norm(`${q.time} ${q.prayer}`).includes(t)) return false; return WC.sub(String(q.mosque || "").split("،")[0], r.mosque) && WC.people(r.lect).some(x => String(q.sheikh || "").split(/\s*\/\s*|\s+و\s+/).some(n => WC.same(n, x.name))); }) || null; }
 /* ما يصدر الآن: لا يدخل فيه درس يخالف وقته شرط الرد */
 const pReady = w => pWqItems(w).filter(it => !pIshaBad(w, it.row?.time || it.e?.time || it.a?.time));
+/* دروس الكتاب الموقوفة على قرار موظف ولم يصدر لها تصريح. ما لا يصدر جماعيًا ليس صادرًا: يُقال ذلك ولا يُقال «صدر» */
+function pRevOf(w){ const p = wqParent(w) || w, T = (wtRead(p) || wtRead(w))?.rows || [], L = (PAU.L || []).filter(x => x.letter_id === p.id), mine = pForOf(w);
+  return L.filter((x, i) => { const k = x.detail?.row, pend65 = y => ["review", "waiting"].includes(y.state); if (!pend65(x)) return false;
+    if (k && L.some((y, z) => y.detail?.row === k && (y.state === "issued" || z < i && pend65(y)))) return false;   // صدر، أو سطر أحدث للدرس نفسه
+    const r = k && T.find(y => y.n === k); return r ? !pRowPermit(r, w, mine) : !(x.act_id && S.permits.some(q => !q.revoked && q.act_id === x.act_id && mine(q))); }); }
+const pRevAsk = (R, w) => { const c = wqPermitsOf(w, wqActsOf(w)).length; return `${c ? `صدر ${arCount(c, "تصريح")}، والباقي ينتظر` : "لم يصدر التصريح بعد، وينتظر"} ${canPermit() ? "مراجعتك" : "مراجعة المخوّل بالتصاريح"} (${arCount(R.length, "درس")})${R[0].reason ? `. السبب: ${R[0].reason}` : ""}`; };
+const pRevBtn = `<button class="btn btn-primary" type="button" data-prvgo>راجعها وأصدرها</button>`;
+document.addEventListener("click", ev => { if (ev.target.closest?.("[data-prvgo]")) { closeDrawer(); go("permits"); } });
+/* سبب خلو الكتاب مما يُصدر الآن */
+const pNoneWhy = w => { const R = pRevOf(w), P = wqPermitsOf(w, wqActsOf(w)); return pWqItems(w).length ? "الباقي في هذا الكتاب وقته يخالف شرط الرد، اتفق مع المنسق على وقت آخر أولًا" : wqAllCut(w) ? "استثنت الجهة كل دروس هذا الكتاب، فلا يصدر لها تصريح" : R.length ? pRevAsk(R, w) : P.length ? `تم إصدار ${P.length > 1 ? `التصاريح (${P.length})` : `التصريح ${P[0].no}`} مسبقًا` : "لا يوجد في هذا الكتاب درس ينتظر تصريحًا"; };
 function pItemForm(it){ if (it.e && !it.top) return permitForm({ act_id:it.e.id }); permitForm({}); if (it.e) return pUse(it.e, it.top, it.row); pFind(it.w.no); $("#p-act-pick")?.remove(); pFillPlan(it.a, it.w); }
 /* بعد الإصدار الجماعي: ملف PDF لكل تصريح */
 async function pBulkFiles(rows){ closeDrawer(); render();
   for (let i = 0; i < rows.length; i++) { toast(`يجهّز ملف PDF ${i + 1} من ${rows.length}…`); try { await permitView(rows[i].id); await permitPdf(rows[i].id); } catch (e) { logErr("add65:31", e); } } }
-async function pBulk(wid){ const w = wqById(wid); if (!w) return; if (!PAU.L) await pauLoad(); if (!PAU.L) return toast("تعذّر التأكد من الموافقات المحجوزة، أعد المحاولة"); const hold = pauHeldW(w); if (hold) return toast(hold.reason); const items = pReady(w); if (!items.length) return toast(pWqItems(w).length ? "الباقي في هذا الكتاب وقته يخالف شرط الرد، اتفق مع المنسق على وقت آخر أولًا" : wqAllCut(w) ? "استثنت الجهة كل دروس هذا الكتاب، فلا يصدر لها تصريح" : "كل أنشطة هذا الكتاب صدرت لها تصاريح");
+async function pBulk(wid){ const w = wqById(wid); if (!w) return; if (!PAU.L) await pauLoad(); if (!PAU.L) return toast("تعذّر التأكد من الموافقات المحجوزة، أعد المحاولة"); const hold = pauHeldW(w); if (hold) return toast(hold.reason); const items = pReady(w); if (!items.length) { toast(pNoneWhy(w)); if (!pWqItems(w).length && pRevOf(w).length) { closeDrawer(); return go("permits"); } return $("#drawer").hidden ? render() : wqForm(w.id); }
   closeDrawer(); if (items.length === 1) return setTimeout(() => pItemForm(items[0]), 60); const rows = [], fail = []; window.PBULK = rows;
   try { for (let i = 0; i < items.length; i++) { const it = items[i]; toast(`يصدر التصريح ${i + 1} من ${items.length}…`);
       pItemForm(it);
-      await new Promise(r => setTimeout(r, 40)); const n = rows.length; try { await permitIssue(); } catch (e) { logErr("add65:28", e); } if (rows.length === n) fail.push(it); } }
+      await new Promise(r => setTimeout(r, 40)); const n = rows.length; try { await permitIssue(); } catch (e) { logErr("add65:28", e); } if (rows.length === n) fail.push(rows.why || ""); rows.why = ""; } }
   finally { window.PBULK = null; }
   await pBulkFiles(rows);
-  pBulkSummary(w, rows, fail.length); }
-function pBulkSummary(w, rows, failed){ S.form = { kind:"pbulk", ids:rows.map(r => r.id) };
-  openDrawer(`تصاريح الكتاب ${w.no}`, `<div class="check ${failed ? "warn" : "ok"}"><b>صدر ${arCount(rows.length, "تصريح")}${failed ? ` · تعذّر ${failed}، أصدره من نفس الكتاب` : ""}</b><span>لكل نشاط تصريح مستقل برقمه وباركوده وملف PDF خاص.</span></div>
+  pBulkSummary(w, rows, fail.filter(x => !x).length, fail.filter(Boolean)); }
+const pBulkKept = L => L.length ? `<div class="check"><b>لم يتكرر ${esc(arCount(L.length, "تصريح"))}</b>${L.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : "";
+function pBulkSummary(w, rows, failed, kept = []){ S.form = { kind:"pbulk", ids:rows.map(r => r.id) };
+  openDrawer(`تصاريح الكتاب ${w.no}`, `<div class="check ${failed ? "warn" : "ok"}"><b>صدر ${arCount(rows.length, "تصريح")}${failed ? ` · تعذّر ${failed}، أصدره من نفس الكتاب` : ""}</b><span>لكل نشاط تصريح مستقل برقمه وباركوده وملف PDF خاص.</span></div>` + pBulkKept(kept) + `
     <div class="wq-list">${rows.map(p => permitListRow(p, `<button type="button" class="btn btn-ok" data-pone="${esc(p.id)}">${icon("i-wa")} إرسال</button>`)).join("")}</div>`,
     `${rows.length ? `<button class="btn btn-primary" type="button" data-pball>${icon("i-wa")} إرسال الكل PDF</button>` : ""}<button class="btn btn-ghost" data-close>إغلاق</button>`); }
 document.addEventListener("click", async ev => { const o = ev.target.closest("[data-pone]"); if (o) { ev.preventDefault(); ev.stopImmediatePropagation();

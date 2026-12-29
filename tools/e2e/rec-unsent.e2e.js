@@ -1,5 +1,5 @@
 // JL-REC-UNSENT (v801): بعد الإيقاف زر الإرسال أمام العين، وشريط «لم يصل القسم بعد» في كل الصفحات، والمستعاد بعد إغلاق الصفحة ينبه صاحبه ولا يقال عنه «يُرسل تلقائيًا».
-// سببه: 25/12/2026 رُفعت 4 خطب كاملة ولم تُرسل لأن الزر كان أسفل الشاشة. التشغيل: node tools/e2e/rec-unsent.e2e.js (و SHOTS=/tmp/x)
+// سببه: 25/12/2026 رُفعت 4 خطب (3 كاملة وواحدة ناقصة) ولم تُرسل لأن الزر كان أسفل الشاشة. التشغيل: node tools/e2e/rec-unsent.e2e.js (و SHOTS=/tmp/x)
 const path = require("node:path"), http = require("node:http"), fs = require("node:fs"), { chromium } = require(process.env.PW || "/opt/npm-tools/node_modules/playwright");
 const ROOT = process.env.ROOT || path.join(__dirname, "../.."), SHOTS = process.env.SHOTS || "", TY = { ".html":"text/html", ".js":"text/javascript", ".css":"text/css", ".json":"application/json" }, M = "مسجد التجربة", SID = "11111111-1111-1111-1111-111111111111";
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive:true });
@@ -25,6 +25,7 @@ if (SHOTS) fs.mkdirSync(SHOTS, { recursive:true });
     await p.evaluate(() => { tab = "msg"; sub.msg = "serm"; draw(); }); ok(!/يُرسل تلقائيًا عند عودة الاتصال\. لا تمسح/.test(await p.locator("#app").innerText()), tag + ": المستعاد لا يقال عنه يُرسل تلقائيًا"); await shot("back");
     /* مستعاد ثانٍ قصير: ضغطة الأول لا ترسله معه، ورفض الخادم يبقى ظاهرًا بسببه */
     await p.evaluate(async () => { await QD.put({ ...QL[0], id:"other", secs:20 }); await qLoad(); }); await go("home"); await p.click("#rec-due [data-recdue]"); deny = true; const id = await p.evaluate(() => QL.find(x => x.id !== "other").id); await p.click(`[data-qsync="${id}"]`); await p.waitForSelector(".rep"); ok(await p.locator(".rep").innerText().then(x => x.includes("تاريخ التسجيل")), tag + ": سبب الرفض ظاهر");
-    deny = false; await p.click(`.rep [data-qsync="${id}"]`); await p.waitForFunction(() => QL.length === 1); await p.waitForTimeout(200); ok(sent.length === 3 && await p.evaluate(() => QL[0].id === "other" && !!QL[0].hold), tag + ": أُرسل وحده وبقي الآخر، " + sent.length); await go("home"); ok(await p.locator("#rec-due").count() === 0, tag + ": القصير لا ينبه من الرئيسية"); await ctx.close(); }
+    if (role === "شيخ") { await p.evaluate(() => { sub.msg = "ask"; draw(); }); await p.click(`.rep [data-qsync="${id}"]`); await p.waitForTimeout(500); ok(await p.locator(".rep").count() === 1 && await p.locator(`.rep [data-qsync="${id}"]`).isEnabled(), tag + ": الرفض بعد فتح #msg لا يترك الزر معطلًا"); }
+    deny = false; await p.click(`.rep [data-qsync="${id}"]`); await p.waitForFunction(() => QL.length === 1); await p.waitForTimeout(200); ok(sent.length === (role === "شيخ" ? 4 : 3) && await p.evaluate(() => QL[0].id === "other" && !!QL[0].hold), tag + ": أُرسل وحده وبقي الآخر، " + sent.length); await go("home"); ok(await p.locator("#rec-due").count() === 0, tag + ": القصير لا ينبه من الرئيسية"); await ctx.close(); }
   await b.close(); srv.close(); if (bad.length) { console.error("FAIL " + bad.join("\nFAIL ")); process.exit(1); } console.log("OK: التسجيل غير المرسل");
 })().catch(e => { console.error(e); process.exit(1); });

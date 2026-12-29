@@ -107,9 +107,9 @@ function guidePins(v){ document.querySelectorAll(".g-pin").forEach(p => p.remove
   const plan = [], taken = new Set();
   TOURS[k].steps.forEach((s, i) => { if (!s.sel || s.sel.startsWith("#nav") || s.sel === "#add-act" || s.sel === "#finder" || s.sel === "#bell") return; if (s.go && s.go !== v) return;
     const e = tourEl(s); if (!e || taken.has(e)) return; const host = e.matches("input,select,button,textarea") ? e.parentElement : e; if (!host || taken.has(host)) return;
-    taken.add(host); plan.push({ host, i, t: s.t, rel: getComputedStyle(host).position === "static" }); });
-  plan.forEach(({ host, i, t, rel }) => { if (rel) host.style.position = "relative";
-    host.insertAdjacentHTML("beforeend", `<button type="button" class="g-pin" data-gpin="${k}:${i}" title="${esc(t)}: كيف يُستخدم؟">؟</button>`); }); }
+    taken.add(host); plan.push({ host, i, t: s.t, inner: host.matches("summary,[role=tablist]"), rel: getComputedStyle(host).position === "static" }); });
+  plan.forEach(({ host, i, t, rel, inner }) => { if (rel) host.style.position = "relative";
+    host.insertAdjacentHTML("beforeend", (inner ? '<span aria-hidden="true"' : '<button type="button"') + ` class="g-pin" data-gpin="${k}:${i}" title="${esc(t)}: كيف يُستخدم؟">؟` + (inner ? "</span>" : "</button>")); }); }
 /* العلامات تُرسم بعد أول رسم فعلي للإطار: القراءة تُجبر التخطيط، وقبل الرسم كانت تُنفَّذ على المسار الحرج للإقلاع */
 function guidePinsLater(ms){ setTimeout(() => requestAnimationFrame(() => setTimeout(() => guidePins(S.view), 0)), ms); }
 document.addEventListener("click", ev => { const p = ev.target.closest("[data-gpin]"); if (p) { ev.preventDefault(); ev.stopPropagation(); const [k, i] = p.dataset.gpin.split(":"); return tourStartAt(k, +i); }

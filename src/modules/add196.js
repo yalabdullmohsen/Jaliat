@@ -22,7 +22,7 @@ hookOn("vComm", h => { const c = S.comm; if (!c) return h; const hub = commHub19
   const i = h.indexOf("</div>"); return i > 0 ? h.slice(0, i + 6) + hub + h.slice(i + 6) : hub + h; }, "add196:vComm");
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-chgo]"); if (!b) return; const c = S.comm, k = b.dataset.chgo;
   if (k === "srec") { S.f.srtab = "all"; S.f.srcm = c; return go("sermrec"); }
-  if (k === "portal") { S.f.pvt = "accs"; const q = c; go("portal"); setTimeout(() => { const i = $("#pv-q"); if (i) { i.value = q; i.dispatchEvent(new Event("input", { bubbles:true })); } }, 60); return; }
+  if (k === "portal") return acGo(c);
   if (k === "acts") { const el = document.querySelector("#view .acts-list, #view table, #view .alist"); return el ? el.scrollIntoView({ behavior:"smooth", block:"start" }) : null; }
   const q = c, nav = { docs:"docs", permits:"permits", khatibs:"khatibs", reqs:"inbox" }[k]; if (!nav) return;
   go(nav); setTimeout(() => { const i = document.querySelector("#view input[type=search], #view .search input, #view input.f[placeholder*='ابحث']"); if (i) { i.value = q; i.dispatchEvent(new Event("input", { bubbles:true })); } }, 80); });

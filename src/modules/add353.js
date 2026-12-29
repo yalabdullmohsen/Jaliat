@@ -13,7 +13,7 @@ function sb353Card(r, m, may){ const a = (r.data?.acts || [])[0] || {}, open = S
     ${must ? rnNote((fix ? "السبب: " : "لا يمكن الاعتماد بهذا البديل: ") + must) : ""}${fix ? `<p class="rq445-t">أكمل هذه الخانات ثم اعتمد</p>` : ""}<div class="sb353-fix">${fix}</div>
     ${m.cid4 && !m.bank ? rnNote("لا حساب بنكي مسجل للبديل: إذا تأكّد إلقاؤه وسُجّل، يلزم إضافة حسابه قبل اعتماد كشف الشهر") : ""}
     ${open && S.canWrite ? `<div class="rn2-act">${stuck ? "" : `<button type="button" class="btn btn-ok" data-sb353="ok"${may ? "" : " disabled"}>${must ? "اعتماد الاستبدال" : "استلام واعتماد الاستبدال"}</button>`}<button type="button" class="btn btn-ghost bad-t" data-sb353="no">رفض الطلب</button>${must && rd5CanAck(r) ? `<button type="button" class="btn btn-ghost" data-rf340="ack">إبلاغ المنسق داخل إنجاز</button>` : ""}</div>` : ""}
-    <span class="s">${stuck ? "ارفض الطلب ليرسل المنسق بديلًا آخر، أو غيّر البديل من «تعديل بيانات الطلب» بعد الاتفاق معه." : "بعد الاعتماد يصل المنسق القرار، ويظهر البديل في جدول الجمعة."}</span></div>`; }
+    <span class="s">${stuck ? "ارفض الطلب ليرسل المنسق بديلًا آخر، أو غيّر البديل من «تعديل الطلب» بعد الاتفاق معه." : "بعد الاعتماد يصل المنسق القرار، ويظهر البديل في جدول الجمعة."}</span></div>`; }
 /* ما يكمله الموظف حين لا يطابق الطلب كشف الخطباء */
 function sb353Fix(m, open){ if (!open || !S.canWrite) return "";
   const khs = [...S.khatibs].map(([id, k]) => [id, `${k.mosque || "—"}${k.area ? ` (${k.area})` : ""}`]).sort((x, y) => x[1].localeCompare(y[1], "ar"));
@@ -41,12 +41,13 @@ async function sb353No(r, t){ const shut = drawerNow(); const card = t.closest("
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-sb353]"); if (!t || t.disabled) return; const r = S.reqs.find(x => x.id === S.form?.id); if (r) return t.dataset.sb353 === "ok" ? sb353Ok(r, t) : sb353No(r, t); });
 
 /* ---- نسخ الكتاب من القائمة بلا فتح الطلب ---- */
-const LT353 = ["جديد", "تجديد", "نشاط غير مسجل"];
+const LT353 = ["جديد", "تجديد", "نشاط غير مسجل", "حجز قاعة"];
 const lt353Ok = r => LT353.includes(r?.data?.kind || "جديد") && !["معتمد", "مرفوض", "مكتمل", "ملغى"].includes(r.status);
-const lt353Hit = ev => { const t = ev.target.closest && ev.target.closest("[data-lt353]"); if (!t) return; ev.preventDefault(); ev.stopPropagation();
-  const r = S.reqs.find(x => x.id === t.dataset.lt353), L = r ? lt339For(r, lt339Data(r)) : [];
+const lt353Hit = ev => { const t = ev.target.closest && ev.target.closest("[data-lt353],[data-lt353t]"); if (!t) return; ev.preventDefault(); ev.stopPropagation();
+  const r = S.reqs.find(x => x.id === (t.dataset.lt353 || t.dataset.lt353t)), L = r ? lt339For(r, lt339Data(r)) : [];
   if (!L.length) return toast("لا أنشطة في الطلب، افتحه وأضف النشاط أولًا");
+  if (t.dataset.lt353t) return void cpCopy(L.map(x => x.subj).join("\n")).then(ok => toast(ok ? "نُسخ عنوان الطلب" : "تعذّر النسخ"));
   if (L.length > 1) return void reqForm(r.id).then(() => letterOpen("req"));   /* كتاب لكل محافظة */
   return void lt339Copy(L[0].html, lt339Plain(L[0].html), r); };
 window.addEventListener("click", lt353Hit, true);
-window.addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.closest && ev.target.closest("[data-lt353]")) lt353Hit(ev); }, true);
+window.addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.closest && ev.target.closest("[data-lt353],[data-lt353t]")) lt353Hit(ev); }, true);

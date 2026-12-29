@@ -25,7 +25,7 @@ let bkChannel = null;
 function liveBks(){
   if (bkChannel) sb.removeChannel(bkChannel);
   bkChannel = sb.channel("bk").on("postgres_changes", { event:"*", schema:"public", table:"bookings" }, p => {
-    S.bks = p.eventType === "DELETE" ? S.bks.filter(x => x.id !== p.old?.id) : [...S.bks.filter(x => x.id !== p.new.id), p.new].sort((a, b) => (a.day + a.t_from).localeCompare(b.day + b.t_from));
+    S.bks = liveRows(S.bks, p).sort((a, b) => (a.day + a.t_from).localeCompare(b.day + b.t_from));
     if (p.eventType === "INSERT" && p.new.created_by !== S.me?.id) toast(`حجز جديد: ${hallName(p.new.hall)} ${fmt(p.new.day)}`);
     bellRefresh(); if (S.view === "halls" && $("#drawer").hidden) render();
   }).subscribe();
@@ -101,7 +101,7 @@ function bkFormBase(id, preset){
     ${fld("bk-title", "عنوان الفعالية", `<input class="f" id="bk-title" value="${esc(d.title || "")}" placeholder="مثال: محاضرة للجالية الفلبينية"${ro}>`)}
     <div class="g2">${fld("bk-type", "نوع الفعالية", sel("bk-type", BK_TYPES, d.type))}${fld("bk-comm", "الجالية", sel("bk-comm", commNames, d.comm))}</div>
     <div class="g2">${fld("bk-org", "الجهة المنظمة", `<input class="f" id="bk-org" value="${esc(d.org || "")}"${ro}>`)}${fld("bk-cnt", "العدد المتوقع", `<input class="f num" type="number" min="0" id="bk-cnt" value="${esc(d.count || "")}"${ro}>`)}</div>
-    <div class="g2">${fld("bk-coord", "المسؤول / المنسق", `<input class="f" id="bk-coord" value="${esc(d.coord || "")}" list="bk-cl"${ro}><datalist id="bk-cl">${S.coords.map(c => `<option value="${esc(c.name)}">${esc(c.comm || "")}</option>`).join("")}</datalist>`)}${fld("bk-phone", "الهاتف", `<input class="f num" dir="ltr" id="bk-phone" value="${esc(d.phone || "")}"${ro}>`)}</div>
+    <div class="g2">${fld("bk-coord", "المسؤول / المنسق", `<input class="f" id="bk-coord" value="${esc(d.coord || "")}" list="bk-cl"${ro}>${peDL("bk-cl", "co")}`)}${fld("bk-phone", "الهاتف", `<input class="f num" dir="ltr" id="bk-phone" value="${esc(d.phone || "")}"${ro}>`)}</div>
     <div class="fld"><label>التجهيزات المطلوبة</label><div class="bk-eq">${BK_EQ.map(e => `<label><input type="checkbox" value="${esc(e)}"${(d.equip || []).includes(e) ? " checked" : ""}${ro}> ${esc(e)}</label>`).join("")}</div></div>
     ${!id ? fld("bk-rep", "تكرار أسبوعي", `<select class="f" id="bk-rep">${[1, 2, 3, 4, 6, 8, 12].map(n => `<option value="${n}">${n === 1 ? "مرة واحدة" : `${arCount(n, "أسبوع")} (نفس اليوم والوقت)`}</option>`).join("")}</select>`) : ""}
     ${fld("bk-notes", "ملاحظات", `<textarea class="f" id="bk-notes" rows="2"${ro}>${esc(d.notes || "")}</textarea>`)}

@@ -12,8 +12,8 @@ activities | الأنشطة | add3 add15 add20 add61 add73 add74 add76 add123 ad
 permits | التصاريح | add18 add53 add54 add63 add65 add77 add85 add91 add126 add160 add184 add203 add358 add365 add443
 renewals | التجديد وواتساب | add28 add35 add41 add66 add67 add94 add335 add341 add343 add346 add363
 watheqa | وثيقة والمراسلات | add17 add37 add39 add47 add62 add68 add71 add78 add79 add161 add182 add201 add300 add311 add312 add313 add315 add316 add317 add334 add338 add447 add450 add465
-requests | طلبات المنسقين | add11 add69 add86 add328 add330 add332 add333 add336 add340 add353 add359 add360 add372 add461
-portal | البوابة وحساباتها | add42 add187 add188 add189 add364 add370
+requests | طلبات المنسقين | add11 add69 add86 add328 add330 add332 add333 add336 add340 add353 add359 add360 add372 add461 add467
+portal | البوابة وحساباتها | add42 add187 add188 add189 add364 add370 add466
 khatibs | خطباء الجمعة | add44 add93 add101 add197 add200 add204 add207 add208 add209 add355 add361 add366 add368 add441
 sermons | التسجيلات والخطب | add43 add70 add195 add356 add373 add440 add448 add457 add462
 rewards | المكافآت والآيبان | add9 add38 add55 add214 add215 add237 add257 add262 add344 add452

@@ -6,6 +6,9 @@
 const NADWA = "ندوة";
 if (!TYPES.includes(NADWA)) TYPES.push(NADWA);
 TK[NADWA] = "t4"; TPL[NADWA] = "ندوات"; TCOUNT[NADWA] = { one:"ندوة واحدة", two:"ندوتان", few:"ندوات", many:"ندوة", s:"ندوة" };
+/* v825 (29/12/2026): «حلقة تحفيظ» نوع يختاره المنسق في البوابة، فيبقى كما هو عند الموظف ولا يُحفظ «درس ديني» */
+const HLQ_T = "حلقة تحفيظ"; if (!TYPES.includes(HLQ_T)) TYPES.push(HLQ_T);
+TK[HLQ_T] = "t1"; TPL[HLQ_T] = "حلقات تحفيظ"; TCOUNT[HLQ_T] = { one:"حلقة تحفيظ واحدة", two:"حلقتا تحفيظ", few:"حلقات تحفيظ", many:"حلقة تحفيظ", s:"حلقة تحفيظ" };
 const isHallMos = m => String(m || "").startsWith("hall:");
 const hallOfMos = m => isHallMos(m) ? String(m).slice(5) : "";
 

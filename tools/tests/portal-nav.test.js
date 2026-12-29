@@ -53,7 +53,7 @@ test("التصاريح: النوع والحالة وتنبيه ما ينتهي �
 test("الدخول والإشعارات والتثبيت: الرابط لا يُمسح إلا رابط الجلسة، والإشعار يفتح الرابط في البوابة المفتوحة، والنطاق يشمل الروابط", () => {
   const p = rd("portal.html");
   assert.match(p, /if\(hs\|\|oldR\)history\.replaceState\(null,"",location\.pathname\);/);
-  assert.match(p, /<script src="portal-nav\.js\?v=\d+"><\/script>/);
+  assert.match(p, /<script defer src="portal-nav\.js\?v=\d+"><\/script>/);
   const sw = rd("sw.js"); assert.match(sw, /c\.url\.includes\(link\.split\('#'\)\[0\]\)/); assert.match(sw, /if\(!pg\|\|link\.includes\('#'\)\)c\.postMessage\(\{type:'open',link\}\)/);
   const m = JSON.parse(rd("portal.webmanifest")); assert.equal(m.start_url, "portal.html"); assert.equal(m.scope, "./");
   const nav = rd("portal-nav.js"); assert.match(nav, /sessionStorage\.setItem\("pc-route"/, "الرابط يُحفظ حتى الدخول"); assert.match(nav, /addEventListener\("hashchange", route\)/);

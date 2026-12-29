@@ -26,6 +26,12 @@ const pCap = u => { const d = docBy[pDocNo()], from = $("#p-date")?.value || TOD
 /* الإصدار: الحرّاس (permitIssue:guard) من الأحدث إلى الأقدم وأول من يعيد قيمة يوقفه، ثم الحفظ، ثم permitIssue:done إن صدر تصريح جديد */
 async function permitIssue(){ const n0 = S.permits.length, nd = S.form?.newDoc; if (hookFirst("permitIssue:guard") !== undefined) return null;
   const r = window.PBULK ? await permitIssue0() : await saveOnce(S.form, permitIssue0); if (S.permits.length > n0) await hookSeq("permitIssue:done", nd); return r; }
+/* تصريح ثانٍ لا يضيف شيئًا: الدرس والمحاضر والمسجد والأيام نفسها، ومدته داخل مدة تصريح ساري، ووقته وقته كاملًا أو تُرك فارغًا (واقعة 28/12/2026).
+   ما يضيف وقتًا أو مدة أو يومًا يصدر. والاسم نفسه في منطقتين مسجدان، إلا إن كان النشاط واحدًا */
+const pSame = (a, b) => [a, b].map(t => String(t || "").replace(/\s+/g, " ").trim()).reduce((x, y) => x === y), pMos1 = x => String(x?.mosque || "").split("،")[0];
+const pCovered = (list, d, until, act) => { const D = d.days || [], bare = x => pMos1(x).replace(/\([^)]*\)/g, ""), free = !d.t_from && !d.prayer;
+  return D.length ? list.find(({ revoked, act_id, until:u, data:x }) => !revoked && x && pSame(x.sheikh, d.sheikh) && (act && act_id === act ? pSame(bare(x), bare(d)) : pSame(x.mosque, d.mosque))
+    && x.date <= d.date && u >= until && (x.rep || "weekly") === (d.rep || "weekly") && (d.rep !== "free" || pSame(x.note, d.note)) && D.every(k => (x.days || []).includes(k)) && (free || (pSame(x.t_from, d.t_from) && pSame(x.t_to, d.t_to) && pSame(x.prayer, d.prayer) && (x.t_from || x.prayer || pSame(x.time, d.time))))) : undefined; };
 async function permitIssue0(){ const F = S.form, v = id => $("#" + id)?.value.trim() || "", days = typeof pdGet === "function" ? pdGet() : [];
   if (!v("p-sheikh") || !v("p-mosque") || !v("p-date")) return toast("أكمل اسم المحاضر والمسجد والتاريخ");
   const mode = v("p-pray"), rep = v("p-rep") || "weekly", prayer = PRAYERS.includes(mode) ? mode : "";
@@ -38,9 +44,9 @@ async function permitIssue0(){ const F = S.form, v = id => $("#" + id)?.value.tr
     time_mode:mode, prayer, days, rep, ...(rep in PNTH ? { nth:PNTH[rep] } : {}), ...(rep === "once" ? { once:true } : {}), time, dur:rep === "once" ? `يوم ${permitKind({ act_id:S.form?.act }).noun} فقط` : dur[1], kind:permitKind({ act_id:S.form?.act }).type, head:v("p-head"), note:v("p-note"), ...pBookD() };
   if (S.form?.edit) { if (!S.admin) return toast("تعديل التصريح لرئيس القسم أو مدير النظام"); const eid = S.form.edit; let er; try { er = await T.save("permits", eid, T.base("permits", eid), { ...T.base("permits", eid), ...data }, { until }, { until:T.row("permits", eid)?.until }); } catch (e) { return writeFail(e); }
     const mine = closeForm(F); toast(`تعدّل التصريح ${er.no}، نفس الرقم والباركود`); render(); return mine ? permitView(er.id) : null; }
-  { const nk = t => String(t || "").replace(/\s+/g, " ").trim();
-    const dup = S.permits.find(x => !x.revoked && (nk(x.data?.sheikh) === nk(data.sheikh) && nk(String(x.data?.mosque || "").split("،")[0]) === nk(String(data.mosque || "").split("،")[0]) && x.data?.date === data.date && nk(x.data?.time) === nk(data.time)));
-    if (dup) { if (!window.PBULK) { toast(`يوجد تصريح مطابق تمامًا (${dup.no})، ما يتكرر`); render(); } return null; } }
+  { const dup = S.permits.find(x => !x.revoked && pSame(x.data?.sheikh, data.sheikh) && pSame(pMos1(x.data), pMos1(data)) && x.data?.date === data.date && pSame(x.data?.time, data.time));
+    if (dup) { if (window.PBULK) window.PBULK.why = `له تصريح مطابق (${dup.no})`; else { toast(`يوجد تصريح مطابق تمامًا (${dup.no})، ما يتكرر`); render(); } return null; }
+    const cov = pCovered(S.permits, data, until, F?.act); if (cov) { const why = `له تصريح ساري يغطي المدة نفسها (${cov.no})`; if (window.PBULK) window.PBULK.why = why; else toast(`هذا الدرس ${why}. ${S.admin ? "لتغيير بياناته عدّله أو ألغه" : "لتغيير بياناته اطلب من رئيس القسم"}`); return null; } }
   const { data:row, error } = await insNew("permits", { id:formId(F), data, until, act_id:F?.act || "", ...(F?.grant ? { grant_id:F.grant } : {}) }); if (error) return writeFail(error);
   S.permits = [row, ...S.permits.filter(x => x.id !== row.id)]; if (row.grant_id) { const g = S.grants.find(x => x.id === row.grant_id); if (g) g.permit_id = row.id; } if (window.PBULK) { window.PBULK.push(row); return row; } const mine = closeForm(F); toast(`صدر التصريح ${row.no}`); render(); if (mine) permitView(row.id); }
 /* the delegation form (head of section) gets the same flexible schedule; the employee's permit inherits it */
@@ -128,7 +134,7 @@ function pFindBase(v){ const val = String(v || "").trim(); if (!val) return;
   if (w) return pFillLetter(w);
   toast("رقم الكتاب غير موجود في إنجاز"); }
 /* دروس جدول الكتاب الواصل من وثيقة ملتصق الكلمات، بقارئ الجداول نفسه (WT) */
-const pMosId = (name, area) => { const ar = String(area || "").replace(/\(?ق\s*\d+\)?/, ""), L = S.mosques.filter(m => WC.sub(m.name, name) && (!ar || !m.area || WC.sub(m.area, ar))), X = L.filter(m => nkey(m.name) === nkey(String(name).replace(/^مسجد\s+/, ""))); return (X.length === 1 ? X[0] : L.length === 1 ? L[0] : null)?.id || ""; };   // التعدد لا يُخمَّن
+const pMosId = (name, area) => { const ar = String(area || "").replace(/\(?ق\s*\d+\)?/, ""), L = S.mosques.filter(m => [m.name, ...mosAka(m)].some(x => WC.sub(x, name)) && (!ar || !m.area || WC.sub(m.area, ar))), X = L.filter(m => nkey(m.name) === nkey(String(name).replace(/^مسجد\s+/, ""))); return (X.length === 1 ? X[0] : L.length === 1 ? L[0] : null)?.id || ""; };   // التعدد لا يُخمَّن
 const wqRowActs = w => (wtRead(w)?.rows || []).map(r => ({ lect:r.lect, mosRaw:[r.mosque, r.area].filter(Boolean).join("، "), days:DAYS.map((d, i) => r.day.includes(d) ? i : -1).filter(i => i >= 0), time:r.time, type:r.prog, title:r.title || "", comm:wqComm(w) || "", mosque:pMosId(r.mosque, r.area) }));
 /* الشيخ والمسجد من نص الكتاب: درس واحد في الجدول يُؤخذ منه، وعدة دروس لا يُخمَّن أيها، والنص بلا جدول يُقرأ بعبارته */
 function wqLectMos(w){ const L = [wqParent(w), w].filter(Boolean); for (const x of L) { const R = wqRowActs(x); if (R.length) return R.length > 1 ? { lect:"", mos:"" } : { lect:R[0].lect, mos:"مسجد " + R[0].mosRaw }; }
@@ -285,7 +291,7 @@ function permitFileName(p, id, mos){ const n = String(p?.no || id).replace(/^JL-
   return `Tasreeh-${m ? "Masjid-" + m + "-" : ""}${n}.pdf`; }
 const PPDF = new Map(), PPNG = new Map();
 async function permitPdf(id){ if (PPDF.has(id)) return PPDF.get(id); const src = $("#permit-paper"); if (!src) return null;
-  const job = (async () => { await loadScript("https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js"); await loadScript("vendor/jspdf@2.5.1/jspdf.umd.min.js");
+  const job = (async () => { await loadScript("vendor/html2canvas-pro@1.5.8/html2canvas-pro.min.js"); await loadScript("vendor/jspdf@2.5.1/jspdf.umd.min.js");
     /* نسخة خارج الشاشة بعرض ثابت (A4)، فلا يقصّها صندوق التمرير ولا ضيق النافذة، ويخرج التصريح كاملًا */
     await Promise.all(['700 40px Cairo', '400 16px Cairo'].map(f => document.fonts.load(f, "تصريح"))).catch(() => {}); const host = document.createElement("div"); host.style.cssText = "position:fixed;left:-10000px;top:0;width:794px;background:#fff;z-index:-1"; const el = src.cloneNode(true); el.removeAttribute("id"); el.classList.remove("editing"); el.style.cssText = "width:794px;min-height:1123px;max-width:none;margin:0;box-sizing:border-box;zoom:1"; host.appendChild(el); document.body.appendChild(host);
     const cv = await html2canvas(el, { scale:3, width:794, windowWidth:794, backgroundColor:"#ffffff", useCORS:true, logging:false, onclone:d => { d.querySelectorAll(".permit [contenteditable]").forEach(x => x.removeAttribute("contenteditable")); const st = d.createElement("style"); st.textContent = ".permit,.permit *{letter-spacing:0!important;word-spacing:normal!important;font-feature-settings:normal!important;text-rendering:auto!important}"; d.head.appendChild(st); } }).finally(() => host.remove()); const { jsPDF } = window.jspdf; const pdf = new jsPDF({ unit:"mm", format:"a4", compress:true });

@@ -1,6 +1,6 @@
 #!/bin/bash
 # اختبار معزول (Postgres محلي بلا إنتاج): push_hook يرسل بمهلة 20 ث، ومنطق الترشيح والمحتوى لا يتغيران، والتراجع يعيد 5 ث.
-set -e; D=$(cd "$(dirname "$0")" && pwd); W=/tmp/pushhook_pg; PORT=5447; M=$D/../../../docs/migrations/2026-12-22_push_hook_timeout
+set -e; D=$(cd "$(dirname "$0")" && pwd); . "$D/../pg.sh" pushhook; M=$D/../../../docs/migrations/2026-12-22_push_hook_timeout
 rm -rf $W; mkdir -p $W; cp $M.sql $W/up.sql; cp $M.down.sql $W/down.sql; chown -R postgres $W
 su postgres -c "/usr/lib/postgresql/16/bin/initdb -D $W/data -A trust >/dev/null && /usr/lib/postgresql/16/bin/pg_ctl -D $W/data -o '-p $PORT -k /tmp' -l $W/log -w start >/dev/null"
 trap 'su postgres -c "/usr/lib/postgresql/16/bin/pg_ctl -D $W/data -m immediate stop >/dev/null"' EXIT

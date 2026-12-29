@@ -1,7 +1,7 @@
 #!/bin/bash
 # يشغّل نسخة معزولة محلية من Postgres (بلا اتصال بالإنتاج) ويقارن سلوك التخزين قبل الترحيل وبعده.
 # الاستعمال: bash run.sh   (يتطلب postgresql-16 مثبتًا؛ يعمل بصلاحية root عبر مستخدم postgres)
-set -e; D=$(cd "$(dirname "$0")" && pwd); W=/tmp/reqfile_pg; PORT=5445
+set -e; D=$(cd "$(dirname "$0")" && pwd); . "$D/../pg.sh" reqfile
 rm -rf $W; mkdir -p $W; chown postgres $W
 su postgres -c "/usr/lib/postgresql/16/bin/initdb -D $W/data -A trust >/dev/null && /usr/lib/postgresql/16/bin/pg_ctl -D $W/data -o '-p $PORT -k /tmp' -l $W/log -w start >/dev/null"
 trap 'su postgres -c "/usr/lib/postgresql/16/bin/pg_ctl -D $W/data -m immediate stop >/dev/null"' EXIT

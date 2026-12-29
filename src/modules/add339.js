@@ -3,12 +3,12 @@
       والصفحات الثانوية تُخفى من القائمة (لا تُحذف؛ تبقى بالبحث والرابط المباشر، وتعود بحذف اسمها من NAV339_OFF).
    2) كتاب الطلب بصيغة كتبنا المرسلة لإدارة الإسناد: يبدأ «بالإشارة إلى الموضوع أعلاه»، ثم جدول (م، اسم الشيخ، البرنامج، المسجد، المنطقة،
       المحافظة، اليوم، الوقت)، ويُختم «وتفضلوا بقبول فائق الاحترام والتقدير،،،». وكتاب حجز القاعة بصيغة كتب الحجز.
-      زرّا «نسخ نص الكتاب» و«نسخ الموضوع» في أعلى الطلب مباشرة: يُنسخ بتنسيقه (جدول) فيُلصق في وثيقة.
+      زرّا «نسخ نص الكتاب» و«نسخ العنوان» في أعلى الطلب مباشرة: يُنسخ بتنسيقه (جدول) فيُلصق في وثيقة.
    3) «طباعة الطلب»: ورقة A4 رسمية بخط عربي سليم (لا تباعد حروف ولا انعكاس).
    (الاستلام صار في «مسار الطلب» أعلى كل طلب، add340.) */
 
 /* ---- 1) القائمة الجانبية ---- */
-const NAV339_TOP = ["home", "datacenter", "tasks", "inbox", "portal", "watheqa", "docs", "permits", "acts", "khatibs"];
+const NAV339_TOP = ["home", "datacenter", "tasks", "inbox", "accounts", "portal", "watheqa", "docs", "permits", "acts", "khatibs"];
 const NAV339_OFF = ["notes", "mine", "changes", "rbuild", "odsave", "lmap", "questions", "coordeval", "staffday", "freq"];
 function nav339(){
   const nav = $("#nav"); if (!nav) return;
@@ -80,22 +80,27 @@ const ltOrg = c => /^(?:ال)?(?:مركز|لجنة|جمعية|مجموعة|فر�
 const ltFor = c => !ltOrg(c) ? `للجالية ${c}` : /^[A-Za-z]/.test(c) ? `لـ ${c}` : c.startsWith("ال") ? `لل${c.slice(2)}` : `ل${c}`;
 /* اسم المسجد وحده: المنطقة والمحافظة لهما عموداهما */
 const ltMosOnly = a => [a.gov && `محافظة ${a.gov}`, a.area].filter(Boolean).reduce((s, x) => s.endsWith("، " + x) ? s.slice(0, -x.length - 2) : s, String(a.mosRaw || "").trim());
+/* عنوان المحاضرة كما كتبه المنسق (طلب يوسف 29/12/2026). العنوان العام («محاضرة دينية») ليس عنوانًا */
+const LT_GEN = /^(?:ال)?(?:محاضر(?:ه|ات)|درس|دروس)(?: (?:ال)?(?:دينيه?|عامه?|اسبوعيه?|شهريه?|دا[ئيء]مه?|واحده?))*$|^(?:طلب )?(?:ال)?(?:تجديد|اقامه|موافقه)(?: علي)?(?: اقامه)? (?:ال)?(?:محاضر|درس|دروس|نشاط|انشطه)|^طلب (?:ال)?(?:محاضر|درس|دروس|نشاط|انشطه)/;
+const ltTitle = a => { const t = String(a.title || "").replace(/\s+/g, " ").replace(/[«»"“”]/g, "").trim(), k = norm(t); return /^محاضر/.test(a.type || "") && k && k !== norm(a.type) && !LT_GEN.test(k) ? t : ""; };
+function ltTitles(acts){ const T = [...new Set(acts.map(ltTitle).filter(Boolean))]; return !T.length ? "" : T.length === 1 && acts.every(ltTitle) ? ` بعنوان «${T[0]}»` : `، ومنها ${T.length === 1 ? "محاضرة" : "محاضرات"} بعنوان ${T.map(t => `«${t}»`).join(" و")}،`; }
 function letterHTML(L, gov, acts){
   acts = acts || []; const comm = lt339Comm(L.comm), renew = !!L.renewOf || LT339.kind === "تجديد";
-  let dur = "وذلك لمدة 6 أشهر"; if (L.start) { const max = addDays(addMonths(L.start, 6), -1), end = L.end && L.end <= max ? L.end : max; dur = `وذلك من ${fmt(L.start)} م إلى ${fmt(end)} م`; }
+  let dur = "وذلك لمدة 6 أشهر"; if (L.start) { const max = addDays(addMonths(L.start, 6), -1), end = L.end && L.end <= max ? L.end : max; dur = L.start === end ? `وذلك يوم ${DAYS[dOf(L.start).getDay()]} الموافق ${fmt(L.start)} م` : `وذلك من ${fmt(L.start)} م إلى ${fmt(end)} م`; }
   const old = L.renewOf ? `، تجديداً للموافقة رقم ${L.renewOf}${L.renewEnd ? ` المنتهية في ${fmt(L.renewEnd)} م` : ""}` : "";
   const rows = acts.map((a, i) => { const m = mosBy[a.mosque];
     return [String(i + 1), a.lect || "—", a.type || "", lt339Mos(m?.name || ltMosOnly(a) || a.mosName || a.mosque), m?.area || a.area || "", a.gov || m?.gov || gov || "", actWhen(a), a.time || ""]; });
   const R = [...new Set(acts.map(a => a.rep && PORD[a.rep] ? actWhen(a) : ""))], per = R.length === 1 && R[0] ? `، بواقع ${actNoun(acts[0])[0]} في ${R[0]}` : "";
   const x = acts.length === 1 ? acts[0] : {}, sub = [...(x.alt || []).map(n => n + " (بديل)"), ...(x.spare || []).map(n => n + " (احتياط)")];
-  return LT339_WRAP(`<p dir="rtl" style="${LT339_F};text-align:right">${esc(`بالإشارة إلى الموضوع أعلاه، يرجى التكرم بالموافقة على ${renew ? "تجديد إقامة" : "إقامة"} ${lt339Types(acts)} ${ltFor(comm)} في مساجد محافظة ${gov}${per}، ${dur}${old}، تحت إشراف مراقبة الجاليات والتعريف بالإسلام، وفقاً للجدول الآتي، علماً بأن عدد الحضور التقريبي ${lt339People(acts)} شخصاً:`)}</p>`
+  return LT339_WRAP(`<p dir="rtl" style="${LT339_F};text-align:right">${esc(`بالإشارة إلى الموضوع أعلاه، يرجى التكرم بالموافقة على ${renew ? "تجديد إقامة" : "إقامة"} ${lt339Types(acts)}${ltTitles(acts)} ${ltFor(comm)} في مساجد محافظة ${gov}${per}، ${dur}${old}، تحت إشراف مراقبة الجاليات والتعريف بالإسلام، وفقاً للجدول الآتي، علماً بأن عدد الحضور التقريبي ${lt339People(acts)} شخصاً:`)}</p>`
     + lt339Table(["م", "اسم الشيخ", "البرنامج", "المسجد", "المنطقة", "المحافظة", "اليوم", "الوقت"], rows)
     + (sub.length ? `<p dir="rtl" style="${LT339_F};text-align:right">${esc(`كما نأمل أن تشمل الموافقة المحاضرين الآتية أسماؤهم، ليلقي أحدهم ${actNoun(x)[1]} عند تعذر حضور المحاضر الأساسي: ${sub.join("، ")}.`)}</p>` : "") + LT339_END);
 }
 function lt339Subj(L, gov, acts){ return `${L.renewOf || LT339.kind === "تجديد" ? "طلب تجديد الموافقة على إقامة" : "طلب الموافقة على إقامة"} ${lt339Types(acts)}، ${ltOrg(lt339Comm(L.comm)) ? "" : "الجالية "}${lt339Comm(L.comm)}، محافظة ${gov}${L.renewOf ? ` (تجديد ${L.renewOf})` : ""}`; }
 /* بيانات الكتاب من الطلب المحفوظ نفسه (بلا نموذج مفتوح). التجديد: المدة الجديدة من الموافقة السابقة، وأنشطتها إن لم يكتبها المنسق */
 function lt339Data(r){ const d = r.data || {}, L = { comm:d.comm || "", coord:d.coord || "", org:d.org || "", start:d.start || "", end:d.end || "", acts:(d.acts || []).map(a => ({ ...a, comm:d.comm })) }; return lt339Renew(r, L); }
-function lt339Renew(r, L0){ const n = L0 && r ? ntRead(r.data?.notes) : null, L = n ? { ...L0, acts:ntActs(r, L0.acts), start:L0.start || n.start, end:L0.end || (n.end > n.start ? n.end : "") } : L0; if (r?.data?.kind !== "تجديد" || !r.data.renew_of) return L; const x = rnDates(r.data.renew_of); if (!x) return L;
+function lt339Renew(r, L0){ const n = L0 && r ? ntRead(r.data?.notes) : null, D = r?.data?.kind === "جديد" && L0 ? [...new Set(L0.acts.map(a => `${a.start || ""}|${a.end || ""}`))] : [], [s1, e1] = D.length === 1 ? D[0].split("|") : ["", ""],   /* تاريخ كتبه المنسق للمحاضرة أو الدورة واتفقت عليه أنشطة الطلب */
+    L = n ? { ...L0, acts:ntActs(r, L0.acts), start:L0.start || s1 || n.start, end:L0.end || (L0.start ? "" : s1 ? e1 : n.end > n.start ? n.end : "") } : L0; if (r?.data?.kind !== "تجديد" || !r.data.renew_of) return L; const x = rnDates(r.data.renew_of); if (!x) return L;
   const acts = L.acts.length ? L.acts : S.E.filter(e => e.doc === r.data.renew_of && !["ملغى", "مكتمل"].includes(e.status)).map(e => ({ ...e, mosRaw:e.mosName || "" }));
   return { ...L, start:L.start || x.start, end:L.end || x.end, acts, renewOf:r.data.renew_of, renewEnd:x.d.end || "" }; }
 function lt339Groups(r, L0){ const L = L0 || lt339Renew(r, letterData("req")); if (!L || !L.acts.length) return [];
@@ -145,13 +150,13 @@ function rq339Print(r){ const d = r.data || {}, k = d.kind || "جديد", h = d.
   w.document.close(); w.onload = () => setTimeout(() => w.print(), 250); if (w.document.readyState === "complete") setTimeout(() => w.print(), 400); }
 
 /* ---- أزرار أعلى الطلب ---- */
-const rqCopyBar = r => ["جديد", "تجديد", "نشاط غير مسجل", "حجز قاعة"].includes(rqKind(r)) ? `<div class="rq339"><button type="button" class="btn btn-primary" data-lt339="copy">${icon("i-doc")} نسخ نص الكتاب</button><button type="button" class="btn" data-lt339="subj">نسخ الموضوع</button></div>` : "";
+const rqCopyBar = r => { const c = ["جديد", "تجديد", "نشاط غير مسجل", "حجز قاعة"].includes(rqKind(r)) ? `<button type="button" class="btn btn-primary" data-lt339="copy">${icon("i-doc")} نسخ نص الكتاب</button><button type="button" class="btn" data-lt339="subj">نسخ العنوان</button>` : "", e = rfBtn(r); return c || e ? `<div class="rq339">` + c + e + `</div>` : ""; };
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-rqpdf]"); if (!t) return; ev.preventDefault(); ev.stopImmediatePropagation();
   const r = S.reqs.find(x => String(x.id) === String(t.dataset.rqpdf)); if (r) rq339Print(r); }, true);
 
 document.addEventListener("click", async ev => { const t = ev.target.closest && ev.target.closest("[data-lt339]"); if (!t) return;
   const r = S.reqs.find(x => x.id === S.form?.id); if (!r) return; const m = t.dataset.lt339;
   const L = lt339For(r); if (!L.length) return toast("لا توجد أنشطة في الطلب");
-  if (m === "subj") { const ok = await cpCopy(L.map(x => x.subj).join("\n")); return toast(ok ? "نُسخ الموضوع" : "تعذّر النسخ"); }
+  if (m === "subj") { const ok = await cpCopy(L.map(x => x.subj).join("\n")); return toast(ok ? "نُسخ عنوان الطلب" : "تعذّر النسخ"); }
   if (L.length > 1) return letterOpen("req"); /* أكثر من محافظة: كتاب لكل محافظة في شاشة المسودة */
   return lt339Copy(L[0].html, lt339Plain(L[0].html), r); });

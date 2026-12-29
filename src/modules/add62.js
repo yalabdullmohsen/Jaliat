@@ -22,6 +22,7 @@ function wqDocBox(o, title, open){ if (!o) return "";
 /* لا يُسجَّل نشاط ناقص، ولا نشاط ثانٍ لدرس مسجّل: التجديد أنشطته قائمة، والجالية من كتابنا لا من اسم مسجد في الرد («فارس الوقيان» ليس الجالية الفارسية) */
 function wqPlan(w){ const P = wqPlanBase(w), p = wqParent(w), top = p || w, nos = new Set([w.no, p?.no, pRenOf(top)].filter(Boolean));
   if (p) { const Q = wqPlanBase(p); if (Q.acts.length > P.acts.length) { P.acts = Q.acts; P.from = p.no; } P.comm = Q.comm || P.comm; }
+  if (P.once && P.once < TODAY) { P.acts = []; P.from = ""; }   /* موعدها مضى: تُسجَّل الموافقة وحدها */
   P.have = S.E.filter(e => nos.has(e.doc) && !["ملغى", "مكتمل"].includes(e.status)); if (P.have.length) { P.acts = []; P.from = ""; P.comm = P.have[0].comm || P.comm; }
   const whole = a => a.mosque && a.lect && a.time && ((a.days || []).length || a.daily || a.start); P.bad = P.acts.filter(a => !whole(a)); P.acts = P.acts.filter(whole); return P; }
 /* list: incoming replies show which letter they answer */

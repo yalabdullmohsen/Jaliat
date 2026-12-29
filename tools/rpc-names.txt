@@ -1,4 +1,5 @@
 account_request_status
+act_coord_ok
 act_edit_approve
 act_edit_preview
 act_exec
@@ -109,6 +110,7 @@ rec_open_decide
 rec_open_list
 ref_save
 req_changes
+req_fix
 req_journey
 req_permit_link
 request_account
@@ -137,6 +139,7 @@ sla_log_list
 sla_set
 source_conflicts
 staff_deeds
+staff_rec_unsent
 staff_comm_rename
 staff_lesson_cover
 staff_portal_accounts
@@ -200,3 +203,6 @@ staff_pw_status
 staff_pw_list
 staff_pw_decide
 portal_me_notices
+staff_account_get
+staff_account_save
+staff_accounts

@@ -20,9 +20,8 @@ async function loadReqs(){ const scope=reqAccountScope();if(!scope)return false;
 let x11Channel = null;
 function live11(){
   if (x11Channel) sb.removeChannel(x11Channel);
-  const up = (L, p) => p.eventType === "DELETE" ? L.filter(x => x.id !== p.old?.id) : [p.new, ...L.filter(x => x.id !== p.new.id)];
   x11Channel = sb.channel("x11")
-    .on("postgres_changes", { event:"*", schema:"public", table:"requests" }, p => { if(S.reqLoadedScope!==reqAccountScope())return; S.reqs = up(S.reqs, p); if (p.eventType === "INSERT" && p.new.created_by !== S.me?.id) { toast(`طلب وارد جديد: ${p.new.data?.org || p.new.data?.comm || ""}`); } bellRefresh(); if (["inbox", "home", "tasks", "myinbox"].includes(S.view) && $("#drawer").hidden) render(); })
+    .on("postgres_changes", { event:"*", schema:"public", table:"requests" }, p => { if(S.reqLoadedScope!==reqAccountScope())return; S.reqs = liveRows(S.reqs, p); if (p.eventType === "INSERT" && p.new.created_by !== S.me?.id) { toast(`طلب وارد جديد: ${p.new.data?.org || p.new.data?.comm || ""}`); } bellRefresh(); if (["inbox", "home", "tasks", "myinbox"].includes(S.view) && $("#drawer").hidden) render(); })
     .subscribe();
 }
 
@@ -62,9 +61,9 @@ const SRI_MAP = {
   "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/lib/index.js": "sha384-Ref84b4rj3w459Bs/OGwaU2/d/XWiolN9Bp7MM/4sEPtBCVvkEGEHGmJ5NbiNj/A",   /* v324 الذكاء المحلي: بصمة ملف الحزمة الرسمية في npm */
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js": "sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o",
   "https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.27.0/lib/msal-browser.min.js": "sha384-8zg7Eb13Jv4vByCkXozj1LKSUykPghS+Zp1Q9BA8lYkMDbushxoDjh+RQ+4r1DNd",
-  "https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js": "sha384-QbVSYhU9faw2C7l92rI0Dmke8Yod6KaOixC1kkbO/dGnMDKtbWhwcxSSOkmHXWom",
+  "vendor/html2canvas-pro@1.5.8/html2canvas-pro.min.js": "sha384-QbVSYhU9faw2C7l92rI0Dmke8Yod6KaOixC1kkbO/dGnMDKtbWhwcxSSOkmHXWom",
   "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js": "sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F",
-  "https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js": "sha384-OUW9euuUyxyHcAhTqbhI+Iyb8LMssXt/cpz0yXhs9UWG2/R/uaWdakx/4cfww7Vb",
+  "vendor/xlsx-js-style@1.2.0/xlsx.bundle.js": "sha384-OUW9euuUyxyHcAhTqbhI+Iyb8LMssXt/cpz0yXhs9UWG2/R/uaWdakx/4cfww7Vb",
   "vendor/xlsx@0.18.5/xlsx.full.min.js": "sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw",
   "vendor/jspdf@2.5.1/jspdf.umd.min.js": "sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk",
   "vendor/mammoth@1.6.0/mammoth.browser.min.js": "sha384-nFoSjZIoH3CCp8W639jJyQkuPHinJ2NHe7on1xvlUA7SuGfJAfvMldrsoAVm6ECz",
@@ -112,10 +111,10 @@ function prepImage(file){ /* Otsu threshold + upscale small images */
 }
 /* =============== 2) Request form (القائمة في add359) =============== */
 const sel = (id, opts, v, ph) => `<select class="f" id="${id}"><option value="">${ph || "—"}</option>${opts.map(o => `<option${o === v ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
-/* خانات «تعديل بيانات الطلب» داخل نافذة الطلب (reqForm في add360) */
+/* خانات «بيانات المعاملة» داخل نافذة الطلب (reqForm في add360) */
 function reqEdit(r){ const d = r.data || {}, a = (d.acts || [])[0] || {}, un = isUnreg(r), coords = S.coords.filter(c => c.comm && c.comm === d.comm);
   return `<div class="g2">${fld("rq-org", "الجهة الطالبة", `<input class="f" id="rq-org" value="${esc(d.org || "")}"${dis()}>`)}${fld("rq-comm", "الجالية", sel("rq-comm", commNames, d.comm))}</div>
-    <div class="g2">${fld("rq-coord", "المنسق / الموقّع", `<input class="f" id="rq-coord" value="${esc(d.coord || "")}" list="rq-cl"><datalist id="rq-cl">${coords.map(c => `<option value="${esc(c.name)}">`).join("")}</datalist>`)}${fld("rq-phone", "الهاتف", `<input class="f num" id="rq-phone" dir="ltr" value="${esc(d.phone || coords.find(c => c.name === d.coord)?.phone || "")}">`)}</div>
+    <div class="g2">${fld("rq-coord", "المنسق / الموقّع", `<input class="f" id="rq-coord" value="${esc(d.coord || "")}" list="rq-cl">${peDL("rq-cl", "co")}`)}${fld("rq-phone", "الهاتف", `<input class="f num" id="rq-phone" dir="ltr" value="${esc(d.phone || coords.find(c => c.name === d.coord)?.phone || "")}">`)}</div>
     <div class="g2">${fld("rq-date", "تاريخ الطلب", `<input class="f" type="date" id="rq-date" value="${esc(d.date || "")}">`)}${fld("rq-st", "الحالة", sel("rq-st", RQ_ST, r.status))}</div>
     ${fld("rq-subj", "الموضوع", `<input class="f" id="rq-subj" value="${esc(d.subj || "")}">`)}
     <div class="rq-sec"><b>بعد صدور الموافقة</b><div class="g3">${fld("rq-doc", "رقم الموافقة", `<input class="f num" id="rq-doc" dir="ltr" placeholder="2609-0000" value="${esc(d.doc || un && a.docNo || "")}" list="rq-dl"><datalist id="rq-dl">${S.docs.slice(-300).map(x => `<option value="${esc(x.no)}">`).join("")}</datalist>`)}${fld("rq-s", "من", `<input class="f" type="date" id="rq-s" value="${esc(d.start || un && a.start || "")}">`)}${fld("rq-e", "إلى", `<input class="f" type="date" id="rq-e" value="${esc(d.end || un && a.end || "")}">`, "لا تتجاوز 6 أشهر")}</div></div>
@@ -206,7 +205,7 @@ async function rqApprove1(){ const F = S.form;
   try {
     if (!docBy[f.doc]) await T.ref("docs", [...S.docs, { no:f.doc, date:f.date || f.start, subj:f.subj || `موافقة ${todo[0]?.type || "نشاط"}، ${f.comm}`, comm:f.comm, start:f.start, end:f.end, notes:f.coord ? "المنسق: " + f.coord : "" }]);
     let n = Math.max(0, ...[...S.acts.values()].map(a => a.n || 0));
-    for (const a of todo) { n++; const x = actClean(a); await T.put("acts", null, { ...x, comm:f.comm, doc:f.doc, start:"", end:"", status:"مجدول", n }); }
+    for (const a of todo) { n++; const x = actClean(a); await T.put("acts", null, { ...x, comm:f.comm, doc:f.doc, start:"", end:"", status:"مجدول", n }, nidOf(a)); }
     $("#rq-st").value = "معتمد"; if (!(await rqSave(true))) return; closeForm(F); toast(`اعتُمد الطلب وأُضيف ${arCount(todo.length, "نشاط")}`); render();
   } catch (e) { writeFail(e); }
 }
@@ -230,7 +229,7 @@ function letterOpenBase(src){
     ${S.letters.map((x, i) => `<div class="lt"><div class="lt-h"><b>${esc(x.to)}</b><span class="s">التأشيرة: لعمل اللازم</span></div>
       <div class="lt-m"><span><b>الموضوع:</b> ${esc(x.subj)}</span>${x.note ? `<span><b>الملاحظات:</b> ${esc(x.note)}</span>` : ""}</div>
       <div class="lt-b">${x.html}</div>
-      <div class="br-acts"><button type="button" class="btn btn-primary" data-ltcopy="${i}">نسخ نص الكتاب</button><button type="button" class="btn" data-ltsubj="${i}">نسخ الموضوع</button><button type="button" class="btn btn-ghost" data-ltprint="${i}">طباعة</button></div></div>`).join("")}`,
+      <div class="br-acts"><button type="button" class="btn btn-primary" data-ltcopy="${i}">نسخ نص الكتاب</button><button type="button" class="btn" data-ltsubj="${i}">نسخ العنوان</button><button type="button" class="btn btn-ghost" data-ltprint="${i}">طباعة</button></div></div>`).join("")}`,
     `<button class="btn btn-ghost" data-close>إغلاق</button>`);
   S.form = { kind:"letter", back };
 }
@@ -448,7 +447,7 @@ document.addEventListener("click", async ev => { const shut = drawerNow();
   if (D.rqedit !== undefined) { const r = await rqSave(true); if (!r) return; const f = rqRead(); const a = { ...actClean(ntActs(r, S.rqActs)[+D.rqedit]), comm:f.comm, doc:f.doc || "", start:docBy[f.doc] ? "" : f.start, end:docBy[f.doc] ? "" : f.end }; S.rqBack = r.id; shut(); actForm(undefined, a); S.rqBack = null; return; }
   if (D.letter) return letterOpen(D.letter);
   if (D.ltcopy !== undefined) { const x = S.letters[+D.ltcopy]; const tmp = document.createElement("div"); tmp.innerHTML = x.html; return toast(await copyRich(x.html, tmp.innerText) ? "نُسخ نص الكتاب بتنسيقه، الصقه في وثيقة" : "تعذّر النسخ"); }
-  if (D.ltsubj !== undefined) { const ok = await cpCopy(S.letters[+D.ltsubj].subj); return toast(ok ? "نُسخ الموضوع" : "تعذّر النسخ"); }
+  if (D.ltsubj !== undefined) { const ok = await cpCopy(S.letters[+D.ltsubj].subj); return toast(ok ? "نُسخ عنوان الطلب" : "تعذّر النسخ"); }
   if (D.ltprint !== undefined) { const w = window.open("", "_blank"); if (!w) return; w.document.write(`<html dir="rtl"><head><meta charset="utf-8"><title>${esc(S.letters[+D.ltprint].subj)}</title></head><body style="padding:40px">${S.letters[+D.ltprint].html}</body></html>`); w.document.close(); w.print(); return; }
   if (D.wa) { if (D.wa === "req") { const f = rqRead(); const list = f.phone ? [{ name:f.coord, phone:f.phone }] : coFor(f.comm); return waPick(list, () => waReq()); }
     const e = S.byId.get(D.wa.slice(4)); if (!e) return; return waPick(coFor(e.comm), c => waAct(e, c)); }

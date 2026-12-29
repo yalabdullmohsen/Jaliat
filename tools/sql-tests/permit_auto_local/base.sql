@@ -63,7 +63,7 @@ create function notify(uid uuid, kind text, title text, body text, link text) re
 create function permit_notify_recipients() returns setof uuid language sql as $$ select '00000000-0000-0000-0000-000000000001'::uuid $$;
 create function my_can_permit() returns boolean language sql stable as $$ select auth.uid() = '00000000-0000-0000-0000-000000000001' $$;
 create function pa_blocked(p text) returns boolean language sql as $$ select p = 'x' $$;
-create function wqx_norm(t text) returns text language sql immutable as $$ select regexp_replace(translate(coalesce(t, ''), '٠١٢٣٤٥٦٧٨٩أإآٱىة', '0123456789اااايه'), '[ًٌٍَُِّْٰـ]', '', 'g') $$;
+create function wqx_norm(t text) returns text language sql immutable as $$ select regexp_replace(translate(coalesce(t, ''), '٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹أإآٱىة', '01234567890123456789اااايه'), '[ًٌٍَُِّْٰـ]', '', 'g') $$;
 create function permit_wq_date(t text) returns date language sql immutable as $$ select case when t ~ '\d{2}/\d{2}/\d{4}' then to_date(substring(t from '\d{2}/\d{2}/\d{4}'), 'DD/MM/YYYY') end $$;
 create function private.days_of(p jsonb) returns jsonb language sql immutable as $$ select case when p->>'daily' = 'true' then '[0,1,2,3,4,5,6]'::jsonb else coalesce((select jsonb_agg(v order by v) from (select distinct (x)::int v from jsonb_array_elements_text(case when jsonb_typeof(p->'days') = 'array' then p->'days' else '[]' end) x) z), '[]') end $$;
 create function private.permit_time(p_time text, p_days jsonb, p_old jsonb) returns jsonb language sql immutable as $$ select jsonb_build_object('time', p_time, 'prayer', p_time, 'days', p_days, 'time_mode', p_time) $$;

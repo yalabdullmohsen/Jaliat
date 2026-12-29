@@ -38,7 +38,7 @@ const exSrc = (src, cls = "") => { const s = String(src || ""), i = s.indexOf(":
   return `<span class="ex-src${cls}">${i > 0 ? `<code dir="ltr">${esc(s.slice(0, i))}</code> ${esc(s.slice(i + 2))}` : esc(s)}</span>`; };
 /* بطاقة رقم: tone = bad/warn/ok/gold أو فارغ؛ النغمة تظهر فقط إن كان الرقم > 0 */
 const exT = (k, label, tone, opt = {}) => { const m = EX.d?.[k] || {}, n = opt.v ?? m.n ?? 0, on = tone && +n > 0 ? " " + tone : "";
-  return `<button type="button" class="ex-t${on}" data-exgo="${esc(k)}" aria-label="${esc(label)}: ${esc(String(n))}">
+  return `<button type="button" class="ex-t${on}" data-exgo="${esc(k)}">
     <span class="ex-l">${esc(label)}</span><b class="ex-n num">${esc(String(n))}</b>${opt.sub ? `<span class="ex-sub">${esc(opt.sub)}</span>` : ""}${exSrc(m.src)}</button>`; };
 const exSec = (cls, title, note, body) => `<section class="ex-sec ${cls}" aria-label="${esc(title)}"><header class="ex-h"><h3>${esc(title)}</h3>${note ? `<span class="ex-note">${note}</span>` : ""}</header>${body}</section>`;
 /* شريط التوزيع: أجزاء متناسبة بلا أرقام مكررة */

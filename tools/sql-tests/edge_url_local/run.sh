@@ -1,6 +1,6 @@
 #!/bin/bash
 # D-09: اختبار معزول (Postgres محلي بلا إنتاج): الدالة المركزية تنتج العناوين الستة نفسها حرفيًا، والتراجع يزيلها.
-set -e; D=$(cd "$(dirname "$0")" && pwd); W=/tmp/edgeurl_pg; PORT=5446
+set -e; D=$(cd "$(dirname "$0")" && pwd); . "$D/../pg.sh" edgeurl
 rm -rf $W; mkdir -p $W; chown postgres $W
 su postgres -c "/usr/lib/postgresql/16/bin/initdb -D $W/data -A trust >/dev/null && /usr/lib/postgresql/16/bin/pg_ctl -D $W/data -o '-p $PORT -k /tmp' -l $W/log -w start >/dev/null"
 trap 'su postgres -c "/usr/lib/postgresql/16/bin/pg_ctl -D $W/data -m immediate stop >/dev/null"' EXIT

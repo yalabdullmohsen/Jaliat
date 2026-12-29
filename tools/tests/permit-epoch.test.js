@@ -62,14 +62,16 @@ test("ترحيل الخادم: كشف الحقول الناقصة السبعة،
   for (const x of ["acts_permit_miss", "watheqa_docs_permit_miss", "permit_miss_log", "permit_epoch"]) assert.ok(down.includes(x), x);
 });
 
-test("v790: موافقة كتابها لم يرجع رسميًا أو معلّقة على جهة أخرى لا تدخل «إصدار الكل» من أي قائمة", () => {
+test("موافقة معلّقة على جهة أخرى لا تدخل «إصدار الكل» من أي قائمة", () => {
   const F = load({ E, permits:[], grants:[], pdone:new Map(), permitEpoch:"" }, aps, ["new"]);
   assert.deepEqual(F.permitNeeds().map(x => x.e.id).sort(), ["done", "old"]);
   const a = M("add443.js"), src = a.slice(a.indexOf("const pauHeld ="), a.indexOf("const pauCut ="));
-  const R = (letter_id, reply_id, o = {}) => ({ letter_id, reply_id, act_id:"a" + letter_id, letter_no:"n" + letter_id, state:"review", reason:"الرد مكتوب ولم يرجع كتابه رسميًا بعد", ...o });
+  const R = (letter_id, reply_id, o = {}) => ({ letter_id, reply_id, act_id:"a" + letter_id, letter_no:"n" + letter_id, state:"review", reason:"الموافقة معلّقة على موافقة جهة أخرى", ...o });
   const F2 = new Function("PAU", "wqParent", src + "; return { pauHeldOf, pauHeldW, pauHeldL };")({ L:[R("1", "10"), R("2", "20", { reason:"الموافقة معلّقة على موافقة جهة أخرى" }), R("3", "30", { state:"issued" }), R("4", "9"), R("4", "40", { state:"issued", reason:"" })] }, w => w.par ? { id:w.par } : null);
   assert.deepEqual([F2.pauHeldOf("a1", "n1"), F2.pauHeldOf("a1", "x"), F2.pauHeldOf("a2"), F2.pauHeldOf("a3"), F2.pauHeldOf("")], [true, false, true, false, false]);
   assert.equal(F2.pauHeldOf("a4"), false, "رد أحدث صدر تصريحه يُسقط حجز الأقدم"); assert.ok(F2.pauHeldW({ id:"10", par:"1" })); assert.equal(F2.pauHeldW({ id:"40", par:"4" }), undefined);
   assert.match(M("add65.js"), /function pWqItems0\(w\)\{ if \(pauHeldW\(w\)\) return \[\];/, "الكتاب المحجوز لا يصدر منه شيء جماعيًا، بجدول أو بدونه");
   assert.match(M("add91.js"), /piBulkRun0\(ids\)\{ if \(!PAU\.L\) await pauLoad\(\);[\s\S]*pauHeldOf\(e\.id, e\.doc\)/); assert.match(M("add203.js"), /pauHeldOf\(o\.id, o\.doc\)/);
 });
+test("v818: الموافقة المكتوبة تكفي، ولا شاشة تنتظر رجوع الكتاب إلينا", () => { const fs = require("node:fs"), path = require("node:path"), D = path.join(__dirname, "../../src/modules");
+  for (const f of fs.readdirSync(D).filter(f => f.endsWith(".js"))) assert.ok(!/لم يرجع كتابه|لم ترجع موافقته|متى رجع كتابه/.test(fs.readFileSync(path.join(D, f), "utf8")), f); });

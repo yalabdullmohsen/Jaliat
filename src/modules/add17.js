@@ -5,18 +5,26 @@ S.wq = []; S.wqSync = null; S.permits = []; S.pAssets = {}; S.grants = [];
 /* PERF31 (طلب يوسف 2026-11-29): كل الأعمدة عدا actions (نحو 30% من الحمولة)، فهي لا تُقرأ إلا في نافذة الكتاب (wqLinksBox)
    فتُجلب عند فتحه (wqForm أدناه). عمود جديد في watheqa_docs يُضاف هنا. والإعداد يُقرأ بالتوازي بدل انتظار الكتب. */
 const WQ_COLS = "id,no,subj,body,dir,doc_date,kind,parent,parent_by,refs,links,status,approval,act_ok,signer,to_whom,sender,synced_at,last_action,action_state,created,att_meta,att_text,appr_scope"; /* v201: المرفقات ونصها */
-async function loadWqBase(){ const [r, s] = await Promise.all([sbAll("watheqa_docs", { select:WQ_COLS, order:[["id", false]] }), sb.from("settings").select("value").eq("key", "watheqa_sync").maybeSingle()]);
-  if (!r.error) S.wq = r.data || S.wq || []; S.wqSync = s.data?.value || null; }
+async function loadWqBase(){ const now = latest("wq"), [r, s] = await Promise.all([sbAll("watheqa_docs", { select:WQ_COLS, order:[["id", false]] }), sb.from("settings").select("value").eq("key", "watheqa_sync").maybeSingle()]);
+  if (!now()) return; if (!r.error) { const had = new Map((S.wq || []).filter(w => w.actions !== undefined).map(w => [w.id, w])); S.wq = r.data || S.wq || []; for (const w of S.wq) { const o = had.get(w.id); if (o && w.actions === undefined && o.synced_at === w.synced_at) w.actions = o.actions; } } /* الحركات لا تأتي مع القائمة، فتُنقل من الصف السابق ما لم تُجدَّد مزامنته */ S.wqSync = s.data?.value || null; }
 async function wqLoadActions(w){ if (!w || w.actions !== undefined) return false; const { data, error } = await sb.from("watheqa_docs").select("actions").eq("id", w.id).maybeSingle(); if (error) return false; w.actions = data?.actions ?? null; return true; }
 async function loadPermitsBase(){ const now = latest("permits"), { data, error } = await sbAll("permits", { order:[["issued_at", false]] }); if (!error && now()) S.permits = data || S.permits || []; let a = womenOnly() ? { data:null } : await sb.rpc("permit_assets_get"); if (p0Missing(a.error)) { const x = await sb.from("settings").select("value").eq("key", "permit_assets").maybeSingle(); a = { data:x.data?.value }; } S.pAssets = (!a.error && a.data) || {}; const g = await sbAll("permit_grants", { order:[["created_at", false]], max:500 }); if (!g.error) S.grants = g.data || S.grants || []; }
 let wqCh = null;
 /* v790: التحديث المباشر لا يحمل النص الطويل الذي لم يتغير (نص الكتاب، نص المرفقات، الحركات): يبقى ما قُرئ منه بدل أن يسقط جدول الكتاب من الشاشة */
 function wqLiveRow(n){ const o = S.wq.find(x => x.id === n.id); if (o) for (const c of [...WQ_COLS.split(","), "actions"]) if (n[c] === undefined) { const v = c === "body" ? o.body0 ?? o.body : o[c]; if (v !== undefined) n[c] = v; }
   return wqAttJoin(n); }
+/* v817: كتاب ليس في الشاشة وصل ناقص النص: تُقرأ دفعته كاملة مرة واحدة بدل أن يُعرض بلا مرفقه */
+const wqLvNew = new Map(), wqLivePut = n => { S.wq = [wqLiveRow(n), ...S.wq.filter(x => x.id !== n.id)]; wqLiveSoon("watheqa"); };
+async function wqLiveFill(){ const part = [...wqLvNew].slice(0, 100); part.forEach(([id]) => wqLvNew.delete(id)); let L = null;
+  try { const { data, error } = await sb.from("watheqa_docs").select(WQ_COLS).in("id", part.map(x => x[0])); if (error) throw error; L = data || []; } catch (e) { logErr("wqLiveFill", e); }
+  (L || part.map(x => x[1])).forEach(wqLivePut);   // تعذّرت القراءة: يظهر ما وصل بدل أن يسقط الكتاب
+  if (wqLvNew.size) await wqLiveFill(); }
+function wqLiveGot(n){ if (!n?.id) return; if ((n.att_text !== undefined && n.body !== undefined) || S.wq.some(x => x.id === n.id)) return wqLivePut(n);
+  if (!wqLvNew.size) setTimeout(wqLiveFill, 600); wqLvNew.set(n.id, n); }
 /* المزامنة تصل حدثًا لكل كتاب: الصفحة تُرسم مرة للدفعة لا مرة لكل كتاب، ومثلها إصدار التصاريح دفعة */
 let wqLvT = 0; const wqLvV = new Set(); function wqLiveSoon(...views){ views.forEach(v => wqLvV.add(v)); wqLvT ||= setTimeout(() => { wqLvT = 0; const hit = wqLvV.has(S.view); wqLvV.clear(); if (hit && $("#drawer").hidden) render(); }, 400); }
-function liveWq(){ if (wqCh) sb.removeChannel(wqCh); wqCh = sb.channel("wq").on("postgres_changes", { event:"*", schema:"public", table:"watheqa_docs" }, p => { if (p.new?.id) S.wq = [wqLiveRow(p.new), ...S.wq.filter(x => x.id !== p.new.id)]; wqLiveSoon("watheqa"); })
-  .on("postgres_changes", { event:"*", schema:"public", table:"permits" }, p => { S.permits = p.eventType === "DELETE" ? S.permits.filter(x => x.id !== p.old?.id) : [p.new, ...S.permits.filter(x => x.id !== p.new.id)]; wqLiveSoon("permits"); })
+function liveWq(){ if (wqCh) sb.removeChannel(wqCh); wqCh = sb.channel("wq").on("postgres_changes", { event:"*", schema:"public", table:"watheqa_docs" }, p => wqLiveGot(p.new))
+  .on("postgres_changes", { event:"*", schema:"public", table:"permits" }, p => { S.permits = liveRows(S.permits, p); wqLiveSoon("permits"); })
   .on("postgres_changes", { event:"*", schema:"public", table:"permit_grants" }, p => { if (p.new?.id) S.grants = [p.new, ...S.grants.filter(x => x.id !== p.new.id)]; wqLiveSoon("permits", "tasks", "home"); }).subscribe(); }
 const wqDate = w => { const m = (w.doc_date || "").match(/(\d{2})\/(\d{2})\/(\d{4})/); return m ? `${m[3]}-${m[2]}-${m[1]}` : (w.created || "").replace(/\//g, "-").slice(0, 10); };
 /* تاريخ الموافقة = تاريخ صدورها من الجهة (كتاب الرد «لا مانع»)، لا تاريخ إرسال طلبنا */
@@ -148,7 +156,7 @@ function permitForm0(preset, grant){
   const d = { sheikh:"", mosque:"", topic:"", lang:"", date:addDays(TODAY, 1), t_from:"19:30", t_to:"20:30", dur:"day", head:permitHead(), ...preset };
   S.form = { kind:"permit", act:preset?.act_id || "", grant:grant?.id || "" }; const lock = grant ? " readonly" : "";
   openDrawer("إصدار " + permitKind(preset?.act_id ? { act_id:preset.act_id } : null).title, `${grant ? `<div class="check ok"><b>تفويض من ${esc(pname(grant.granted_by))}</b><span>صلاحيتك على هذا التصريح فقط: المحاضر والمسجد محددان من رئيس القسم${grant.note ? "، " + esc(grant.note) : ""}</span></div>` : ""}
-    ${fld("p-sheikh", "اسم المحاضر", `<input class="f" id="p-sheikh" value="${esc(d.sheikh)}" list="p-lects"${lock}><datalist id="p-lects">${[...new Set(S.E.flatMap(e => (e.lect || "").split(" / ")).filter(Boolean))].slice(0, 400).map(l => `<option value="${esc(l)}">`).join("")}</datalist>`)}
+    ${fld("p-sheikh", "اسم المحاضر", `<input class="f" id="p-sheikh" value="${esc(d.sheikh)}" list="p-lects"${lock}>${peDL("p-lects", "lect")}`)}
     ${fld("p-mosque", "المسجد والمنطقة والمحافظة", `<input class="f" id="p-mosque" value="${esc(d.mosque)}" list="p-mos"${lock}><datalist id="p-mos">${S.mosques.map(m => `<option value="${esc(pMos("مسجد " + m.name, m.area, m.gov))}">`).join("")}</datalist>`)}
     ${permitWhenF(d)}
     <div class="g2">${fld("p-dur", "مدة التصريح", `<select class="f" id="p-dur">${DUR.map(([k, l]) => `<option value="${k}"${k === d.dur ? " selected" : ""}>${l}</option>`).join("")}</select>`)}${fld("p-head", "المعتمِد", `<input class="f" id="p-head" value="${esc(d.head)}"${lock}>`)}</div>

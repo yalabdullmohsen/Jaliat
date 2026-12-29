@@ -135,7 +135,7 @@ if (typeof window !== "undefined") {
       const { data: { session } } = await sb.auth.getSession(); if (!session?.access_token) return post({ none:true });
       const by = await brRows(); WQS.sched = by.wq_sync_schedule || WQS.sched;
       S.brSched.due = S.brSched.state === "login" && brDue(by); if (!!was !== S.brSched.due && S.view === "home" && $("#drawer").hidden) render();
-      post({ token:session.access_token, anon:SB_KEY, dev:devId311(), sched:brSc(by) || null, last:by.watheqa_sync?.last || "", since:WQNOW.since(by.watheqa_sync || null, S.wq), ids:await wqHeldIds() });
+      post({ token:session.access_token, anon:SB_KEY, dev:devId311(), sched:brSc(by) || null, last:by.watheqa_sync?.last || "", since:WQNOW.since(by.watheqa_sync || null, S.wq), ids:await wqHeldIds(by.watheqa_sync?.last) });
     } catch (er) { logErr("add312:auth", er); post({ none:true }); } });
   // دخول جديد في «إنجاز» يرفع إيقاف الجدولة على هذا الجهاز
   try { Promise.resolve(typeof $P === "undefined" || $P).then(() => sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_IN" && br301()) window.postMessage({ type:"jaliyat-signed-in" }, location.origin); })); } catch (e) { logErr("add312:auth-ev", e); }

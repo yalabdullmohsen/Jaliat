@@ -1,9 +1,9 @@
 // v256: المكتبات المستضافة محليًا (vendor/) تعمل فعلًا في متصفح حقيقي: تصدير Excel (كشف المكافآت rhXls)، وتصدير PDF (rqPdf بـjspdf)،
 // وقراءة Word (mammoth عبر attText)، وقراءة PDF (pdf.js وعامله عبر pdfText)، ورمز QR في التصريح (permitView)، وخريطة Leaflet (brand/cal-core.js). أي طلب إلى cdnjs يُفشل الاختبار.
-// التشغيل: node tools/e2e/vendor.e2e.js [مجلد الصور] (H2C=مسار html2canvas-pro.min.js المحلي من npm لخدمة طلب jsdelivr دون شبكة)
+// التشغيل: node tools/e2e/vendor.e2e.js [مجلد الصور]، وموقع المكتبات الخارجي محجوب
 const path = require("node:path"), http = require("node:http"), fs = require("node:fs");
 const { chromium } = require(process.env.PW || "/opt/npm-tools/node_modules/playwright");
-const ROOT = path.join(__dirname, "..", ".."), OUT = process.argv[2] || "/tmp/vendor-e2e", H2C = process.env.H2C || path.join(__dirname, "..", "..", "vendor/html2canvas-pro@1.5.8/html2canvas-pro.min.js");
+const ROOT = path.join(__dirname, "..", ".."), OUT = process.argv[2] || "/tmp/vendor-e2e";
 const DOCX = path.join(OUT, "t.docx");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/json" };
 fs.mkdirSync(OUT, { recursive: true });
@@ -30,8 +30,8 @@ const EXTRA = () => { const D = window.__DB;
   const run = async (w, h, tag, full) => {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, serviceWorkers: "block", locale: "ar", acceptDownloads: true });
     await ctx.route(/cdnjs\.cloudflare\.com/, rt => { cdnjs.push(rt.request().url()); rt.abort(); });
-    await ctx.route(/html2canvas-pro@1\.5\.8\/dist\/html2canvas-pro\.min\.js/, rt => rt.fulfill({ status: 200, contentType: "text/javascript", headers: { "access-control-allow-origin": "*" }, body: fs.readFileSync(H2C) }));
-    await ctx.route(/supabase\.co|jsdelivr(?!.*html2canvas)|googleapis|gstatic|unpkg/, rt => rt.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
+    await ctx.route(/jsdelivr/, rt => rt.abort());
+    await ctx.route(/supabase\.co|googleapis|gstatic|unpkg/, rt => rt.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
     await ctx.addInitScript(() => { localStorage.setItem("uid", "u1"); localStorage.setItem("jl-last-seen:u1", "2026-12-01T00:00:00Z"); sessionStorage.setItem("sri-retry", "1"); });
     await ctx.addInitScript({ path: path.join(__dirname, "seed.js") });
     await ctx.addInitScript({ path: path.join(__dirname, "fake.js") });
@@ -56,6 +56,11 @@ const EXTRA = () => { const D = window.__DB;
         const got = await p.evaluate(s => { const wb = XLSX.read(s, { type: "base64" }); return { names: wb.SheetNames, csv: XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]]) }; }, b64);
         if (!/خالد محمود/.test(got.csv) || !/أحمد عبد الله/.test(got.csv)) errs.push(`${tag}: محتوى Excel ناقص ${JSON.stringify(got).slice(0, 200)}`);
         console.log(`${tag} Excel: أوراق=${got.names.join("،")}`); }
+      /* 1ب) إكسل المنسّق: كشف المكافآت والنسخة الاحتياطية، والألوان محفوظة في الملف نفسه */
+      for (const [n, run] of [["كشف المكافآت", () => srXlsBase()], ["النسخة الاحتياطية", () => { __DB.backups = [{ id:"b1", at:"2026-12-01T00:00:00Z", data:{ acts:[{ id:"a1", dept:"com_m", data:{ title:"درس تجريبي" } }], permits:[] } }]; return bk342Xlsx("b1"); }]]) { const k = dls.length;
+        const r = await p.evaluate(run).then(() => "ok", e => String(e)); await p.waitForTimeout(1200); const f = dls[k]; if (!f) { errs.push(`${tag}: ${n}: لم يُنزَّل (${r})`); continue; }
+        const o = await p.evaluate(s => { const wb = XLSX.read(s, { type:"base64", cellStyles:true }), c = Object.values(wb.Sheets).flatMap(w => Object.values(w)).filter(x => x?.s?.fgColor?.rgb); return { n:wb.SheetNames.length, styled:c.length, on:!!XLSX.__styled }; }, fs.readFileSync(await f.path()).toString("base64"));
+        if (!o.on || !o.styled) errs.push(`${tag}: ${n}: بلا تنسيق ${JSON.stringify(o)}`); console.log(`${tag} ${n}: ${JSON.stringify(o)}`); }
       /* 2) PDF بـjspdf المحلي من صورة، كما تفعل التصاريح والشهادات */
       await p.evaluate(async () => { await loadScript("vendor/jspdf@2.5.1/jspdf.umd.min.js"); const c = document.createElement("canvas"); c.width = 800; c.height = 600; const g = c.getContext("2d"); for (let i = 0; i < 400; i++) { g.fillStyle = `hsl(${i * 7},60%,50%)`; g.fillRect(i * 37 % 800, i * 53 % 600, 40, 30); }
         const d = new jspdf.jsPDF({ unit:"mm", format:"a4" }); d.addImage(c.toDataURL("image/jpeg", .92), "JPEG", 8, 8, 190, 140); d.save("Request-256.pdf"); });

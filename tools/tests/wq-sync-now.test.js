@@ -63,3 +63,16 @@ test("B15: انتهاء عقد الإيجار على الخادم = توقف ا�
   assert.equal(s.phase, "failed"); assert.match(s.text, /لاستئنافها/);
   assert.equal(W.state(req, {}, T0).phase, "running", "قبل B15 (بلا عقد) كما كان");
 });
+test("كتابنا الذي تذكر صفحته ردًا ليس عندنا يُطلب مهما قدم، ثلاثة أيام على الأكثر (2611-5140)", () => {
+  const D = [{ id:"10", dir:"out", links:["90"] }, { id:"30", dir:"out", links:["91"] }, { id:"20", dir:"out", links:["92"] }, { id:"92", dir:"in", parent:"20" }, { id:"40", dir:"out" }, { id:"93", dir:"in", links:["94"] }];
+  assert.deepEqual(W.kids(D, {}, "2026-12-29"), ["30", "10"], "الأحدث أولًا، وما وصل رده لا يُطلب");
+  assert.deepEqual(W.kids(D, { 10:["2026-12-25", "2026-12-26", "2026-12-27", "2026-12-28"] }, "2026-12-29"), ["30"]);
+  assert.deepEqual(W.kids(D, { 10:["2026-12-26", "2026-12-27", "2026-12-28", "2026-12-29"] }, "2026-12-29"), ["30", "10"], "يوم المحاولة نفسه يستمر");
+});
+test("المحاولة تُحسب بيوم آخر مزامنة ناجحة، والسجل لا يُصفّر فيتكرر الطلب", async () => {
+  const src = require("fs").readFileSync(require.resolve("../../src/modules/add201.js"), "utf8"), i = src.indexOf("async function wqHeldIds"), st = {};
+  const f = new Function("PAU", "pauHeldL", "WQNOW", "S", "LSP", "logErr", src.slice(i, src.indexOf("\n\n", i)) + "return wqHeldIds")({ L:[] }, () => [], W, { wq:[{ id:"10", dir:"out", links:["90"] }] },
+    { get:(s, k, d) => (assert.equal(s, "p", "لا عمر له ولا يمسحه الخروج"), st[k] ?? d), set:(s, k, v) => { st[k] = v; } }, () => {});
+  for (let k = 0; k < 9; k++) assert.deepEqual(await f("2026-12-20T09:00:00Z"), ["10"], "لا مزامنة جديدة: لا تُستهلك محاولة");
+  const got = []; for (let d = 21; d < 31; d++) got.push((await f(`2026-12-${d}T09:00:00Z`)).length); assert.deepEqual(got, [1, 1, 1, 0, 0, 0, 0, 0, 0, 0]);
+});

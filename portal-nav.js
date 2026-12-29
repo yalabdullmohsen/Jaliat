@@ -222,7 +222,7 @@ if (typeof window !== "undefined" && typeof draw === "function") {
     if (D.pmd) return go(PN.href("permit", D.pmd)); if (D.actd) return go(PN.href("activity", D.actd)); };
   document.addEventListener("click", ev => { const t = target(ev.target); if (!t) return; const inner = ev.target.closest("button,a,select,input,textarea");
     if (inner && inner !== t) return; ev.stopPropagation(); ev.preventDefault(); act(t); }, true);
-  document.addEventListener("keydown", ev => { if (ev.key !== "Enter" && ev.key !== " ") return; const t = ev.target.closest && target(ev.target); if (!t || ev.target !== t || /^(BUTTON|A)$/.test(t.tagName)) return; ev.stopPropagation(); ev.preventDefault(); act(t); }, true);
+  document.addEventListener("keydown", ev => { if (ev.key !== "Enter" && ev.key !== " ") return; const t = ev.target.closest && target(ev.target); if (!t || (ev.target !== t && !ev.target.matches("[role=button]")) || /^(BUTTON|A)$/.test(t.tagName)) return; ev.stopPropagation(); ev.preventDefault(); act(t); }, true);
 
   /* الرئيسية: تنبيه التصاريح القريبة، وبطاقتا العدد تفتحان صفحتيهما */
   const _vHome = vHome;

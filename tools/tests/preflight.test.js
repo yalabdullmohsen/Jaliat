@@ -1,0 +1,15 @@
+// الفحص القصير قبل الدفع، وإعادة عطل التجهيز وحده (اعتمدهما يوسف 29/12/2026)
+const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), os = require("node:os"), path = require("node:path"), { spawnSync } = require("node:child_process");
+const ROOT = path.join(__dirname, "../.."), A = require("../affected.js"), P = require("../e2e/pool.js"), HOT = fs.readFileSync(path.join(ROOT, "tools/e2e/hot.txt"), "utf8").split("\n").filter(Boolean);
+const infra = s => spawnSync("bash", [path.join(ROOT, "tools/publish.sh"), "--infra", s]).status === 0;
+test("القائمة الساخنة: اختبارات موجودة، وستة على الأكثر", () => { assert.ok(HOT.length && HOT.length <= 6); for (const t of HOT) assert.ok(P.all().includes(t.split("@")[0]), t); });
+test("يُختار لتعديل شاشة الموظف الساخن والأقرب، ولا شيء للتوثيق والترحيل", () => {
+  const d = A.direct(["src/modules/add359.js"], HOT); for (const t of HOT) assert.ok(d.includes(t), t); assert.ok(d.length <= HOT.length + 2);
+  assert.deepEqual(A.direct(["docs/HANDOVER.md", "docs/migrations/x.sql", "tools/ship.sh"], HOT), []); const p = A.direct(["portal-home.js"], HOT); assert.ok(p.length && p.length <= 4 && !p.some(t => t.startsWith("req-board")), String(p)); });
+test("يُعاد عطل التجهيز وحده، ولا يُعاد فشل اختبار ولو معه عطل تجهيز", () => { for (const s of ["المتصفح", "المتصفح والأدوات\nSet up job"]) assert.ok(infra(s), s); for (const s of ["", "الاختبارات المرتبطة بالتعديل", "المتصفح\nالفتح لا يعلق", "النواة الإلزامية في متصفح حقيقي"]) assert.ok(!infra(s), s);
+  assert.match(fs.readFileSync(path.join(ROOT, "tools/publish.sh"), "utf8"), /-z "\$again" \] && infra/); });
+test("أسماء خطوات التجهيز في check.yml هي التي يعرفها publish.sh", () => { const L = fs.readFileSync(path.join(ROOT, ".github/workflows/check.yml"), "utf8").split(/^\s+- (?=name:|uses:|id:)/m).filter(x => /run: bash tools\/ci-browser\.sh/.test(x)).map(x => x.match(/^name: (.+)/)[1].trim()); assert.ok(L.length >= 3); for (const n of L) assert.ok(infra(n), n); });
+test("ملف التسليم للمعلّق فقط، وكل ملف قواعد مذكور فيه", () => { const h = fs.readFileSync(path.join(ROOT, "docs/HANDOVER.md"), "utf8"); assert.ok(h.length < 9000, String(h.length)); for (const f of fs.readdirSync(path.join(ROOT, "docs/rules"))) assert.ok(h.includes("docs/rules/" + f), f); });
+test("ما أفشل البوابة يتصدر القائمة، والطويل لا يدخلها", () => { const D = fs.mkdtempSync(path.join(os.tmpdir(), "hot-")), log = path.join(D, "l"), F = path.join(D, "tools/e2e/hot.txt"); fs.mkdirSync(path.join(D, "tools/e2e"), { recursive:true });
+  for (const f of ["tools/hot.sh", "tools/e2e/times.json"]) fs.copyFileSync(path.join(ROOT, f), path.join(D, f)); fs.writeFileSync(F, "req-tidy\nrole-matrix\n"); fs.writeFileSync(log, "x FAIL المجموعة 1/2: 3 اختبارًا؛ الفاشل: role-matrix، a11y، req-no\n");
+  const r = spawnSync("bash", [path.join(D, "tools/hot.sh"), "1"], { env:{ ...process.env, LOG:log }, encoding:"utf8" }); assert.equal(r.status, 0, r.stderr); assert.deepEqual(fs.readFileSync(F, "utf8").trim().split("\n"), ["req-no", "role-matrix", "req-tidy"]); });

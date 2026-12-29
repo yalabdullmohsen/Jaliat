@@ -1,6 +1,6 @@
 #!/bin/bash
 # اختبار معزول (Postgres محلي بلا إنتاج): مبلغ الخطبة من الخادم لكل الأدوار، والصفر المرسل من المدير لا يُحفظ، والتراجع يعيد السلوك السابق.
-set -e; D=$(cd "$(dirname "$0")" && pwd); W=/tmp/sermamt_pg; PORT=5448; M=$D/../../../docs/migrations/2026-12-22_sermon_amount_fixed
+set -e; D=$(cd "$(dirname "$0")" && pwd); . "$D/../pg.sh" sermamt; M=$D/../../../docs/migrations/2026-12-22_sermon_amount_fixed
 rm -rf $W; mkdir -p $W; cp $M.sql $W/up.sql; cp $M.down.sql $W/down.sql; chown -R postgres $W
 su postgres -c "/usr/lib/postgresql/16/bin/initdb -D $W/data -A trust >/dev/null && /usr/lib/postgresql/16/bin/pg_ctl -D $W/data -o '-p $PORT -k /tmp' -l $W/log -w start >/dev/null"
 trap 'su postgres -c "/usr/lib/postgresql/16/bin/pg_ctl -D $W/data -m immediate stop >/dev/null"' EXIT

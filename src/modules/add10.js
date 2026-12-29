@@ -12,7 +12,9 @@ function findActions(txt){
   return out;
 }
 const dayIdx = v => { const n = norm(v).replace(/^ال/, ""); const i = DAYS.findIndex(d => norm(d).replace(/^ال/, "") === n); return i; };
-function mosByName(name, gov){ if (!name) return null; const k = nkey(String(name).replace(/^مسجد\s*/, "")); return S.mosques.find(m => nkey(m.name) === k && (!gov || m.gov === gov)) || S.mosques.find(m => nkey(m.name) === k) || S.mosques.find(m => nkey(m.name).includes(k) || k.includes(nkey(m.name))); }
+/* كتابات أخرى لاسم المسجد نفسه في كتب الجهات (سجل المساجد، v816) */
+const mosAka = m => Array.isArray(m?.aka) ? m.aka : [];
+function mosByName(name, gov){ if (!name) return null; const k = nkey(String(name).replace(/^مسجد\s*/, "")); return S.mosques.find(m => nkey(m.name) === k && (!gov || m.gov === gov)) || S.mosques.find(m => nkey(m.name) === k || mosAka(m).some(a => nkey(a) === k)) || S.mosques.find(m => nkey(m.name).includes(k) || k.includes(nkey(m.name))); }
 function commByName(c){ if (!c) return ""; const k = nkey(c); return commNames.find(x => nkey(x) === k) || commNames.find(x => nkey(x).includes(k) || k.includes(nkey(x))) || ""; }
 function khByMosque(name){ const k = nkey(String(name || "").replace(/^مسجد\s*/, "")); return [...S.khatibs.entries()].find(([, x]) => nkey(x.mosque) === k) || [...S.khatibs.entries()].find(([, x]) => nkey(x.mosque).includes(k) || k.includes(nkey(x.mosque))); }
 function normActFields(src, base){
@@ -64,7 +66,7 @@ async function runAction(a){
   if (a.op === "log_attendance") { const e = S.E.find(x => x.n === +a.n); if (!e) throw new Error(`النشاط #${a.n} غير موجود`); await attSave(e.id, a.day || TODAY, a.cnt, a.converts, a.note); return `سُجّل حضور النشاط #${a.n}`; }
   if (a.op === "add_act" && !a.force) { const m = actMatch(tolAct(a.data)); if (m) throw new Error(`يوجد نشاط مشابه مسجل (#${m.n})، لم يُكرر`); }
   if (!S.canWrite) throw new Error("صلاحيتك عرض فقط");
-  if (a.op === "add_act") { const v = normActFields(a.data, { type:"درس ديني", days:[], daily:false, status:"مجدول", time:"", lect:"", title:"", doc:"", start:"", end:"", notes:"", gov:"" }); if (!v.comm) throw new Error("الجالية مطلوبة"); const n = Math.max(0, ...[...S.acts.values()].map(x => x.n || 0)) + 1; await T.put("acts", null, { ...v, n }); return `أُضيف النشاط #${n}`; }
+  if (a.op === "add_act") { const v = normActFields(a.data, { type:"درس ديني", days:[], daily:false, status:"مجدول", time:"", lect:"", title:"", doc:"", start:"", end:"", notes:"", gov:"" }); if (!v.comm) throw new Error("الجالية مطلوبة"); const n = Math.max(0, ...[...S.acts.values()].map(x => x.n || 0)) + 1; await T.put("acts", null, { ...v, n }, nidOf(a)); return `أُضيف النشاط #${n}`; }
   if (a.op === "update_act") { const e = S.E.find(x => x.n === +a.n); if (!e) throw new Error(`النشاط #${a.n} غير موجود`); const v = normActFields(a.set, S.acts.get(e.id)); await T.put("acts", e.id, v); return `عُدّل النشاط #${a.n}`; }
   if (a.op === "delete_act") { if (!S.canWrite) throw new Error("صلاحيتك عرض فقط"); const e = S.E.find(x => x.n === +a.n); if (!e) throw new Error(`النشاط #${a.n} غير موجود`); await T.del("acts", e.id); return `حُذف النشاط #${a.n}`; }
   if (a.op === "add_doc") { const d = a.data || {}; if (!d.no) throw new Error("رقم الموافقة مطلوب"); if (docBy[d.no]) throw new Error(`الوثيقة ${d.no} موجودة`); await T.ref("docs", [...S.docs, { no:d.no, subj:d.subj || "", comm:commByName(d.comm) || d.comm || "", date:d.date || "", start:d.start || "", end:d.end || "", notes:d.notes || "" }]); return `أُضيفت الوثيقة ${d.no}`; }

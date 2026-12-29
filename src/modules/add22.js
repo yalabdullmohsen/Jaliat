@@ -32,6 +32,8 @@ function showLogin(msg){ try { LSP.onLogout(); } catch (_) { /* التخزين �
 /* Excel library: loaded only when it is needed (it was ~900 KB on every start) */
 let xlsxP = null;
 function loadXLSX(){ return window.XLSX ? Promise.resolve() : (xlsxP ||= loadScript("vendor/xlsx@0.18.5/xlsx.full.min.js").catch(e => { xlsxP = null; throw e; })); }
+/* إكسل المنسّق (ألوان وحدود): تعيد false برسالة إن تعذّرت */
+async function xlsxStyled(){ try { if (!window.XLSX?.__styled) { await loadScript("vendor/xlsx-js-style@1.2.0/xlsx.bundle.js"); window.XLSX.__styled = true; } return true; } catch (e) { logErr("xlsxStyled", e); toast("تعذّر تحميل مكتبة الإكسل، أعد المحاولة"); return false; } }
 hookOn("boot9", () => { const idle = window.requestIdleCallback || (f => setTimeout(f, 1)); setTimeout(() => idle(() => loadXLSX().catch(e => (logErr("add22", e)))), 8000); }, "add22:_boot9xl22");
 document.addEventListener("pointerdown", ev => { if (ev.target.closest('[data-xlsx],[data-export],[data-exp],[id*="xls"],[data-wkxls]')) loadXLSX().catch(e => (logErr("add22", e))); }, true);
 hookOn("afterRender", v => { if (v !== "home" && bootLate.q?.length) bootFlush(); }, "add22:bootFlush");
