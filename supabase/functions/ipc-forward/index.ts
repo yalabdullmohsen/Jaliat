@@ -1,10 +1,10 @@
 // المصادقة (ENJ-SEC-02): x-token مفتاح شخصي للمدير يُصدر من إنجاز ويُحفظ مُجزّأً في edge_client_tokens. لا مفتاح مشترك.
 // الإرسال يدوي فقط (أمر يوسف 28/12/2026): لا يخرج طلب إلى الشريك إلا بـ manual:true، أي باختيار الموظف من لوحة سهل. النسخ القديمة من السكربت ترسل بلا هذه العلامة فتُتجاهل.
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 const ORIGIN='https://eservices-cp.awqaf.gov.kw';
 const cors={'access-control-allow-origin':ORIGIN,'access-control-allow-headers':'content-type,x-token','access-control-allow-methods':'POST,OPTIONS'};
 const BASE='https://ipcsystem.org';
-const enc=new TextEncoder();
+const enc=new TextEncoder(),stop=()=>AbortSignal.timeout(15000); // شريك لا يجيب لا يعلّق الدفعة
 const j=(o:any,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{...cors,'content-type':'application/json'}});
 async function hmac(secret:string,msg:string){const k=await crypto.subtle.importKey('raw',enc.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);return [...new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(msg)))].map(b=>b.toString(16).padStart(2,'0')).join('')}
 const str=(v:any,n=255)=>typeof v==='string'&&v.trim()?v.trim().slice(0,n):undefined;
@@ -19,7 +19,7 @@ Deno.serve(async(req)=>{
   const {data:conf,error:ce}=await sb.rpc('ipc_conf');if(ce||!conf)return j({error:'conf'},500);
   const slug=conf.slug,secret=conf.secret,from=Number(conf.from_id||0);
   const b=await req.json().catch(()=>({}));
-  if(b.probe){const out:any[]=[];for(const id of b.probe){const path=`/api/webhooks/seekers/${slug}/status/sahl-${id}`;const t=Math.floor(Date.now()/1000);const r=await fetch(BASE+path,{headers:{'X-NSM-Signature':`t=${t},v1=${await hmac(secret,`${t}.GET.${path}`)}`}});out.push({id,http:r.status,body:(await r.text()).slice(0,200)})}return j({probe:out});}
+  if(b.probe){const out:any[]=[];for(const id of (Array.isArray(b.probe)?b.probe:[]).map(Number).filter((x:number)=>Number.isInteger(x)&&x>0).slice(0,20)){const path=`/api/webhooks/seekers/${slug}/status/sahl-${id}`;const t=Math.floor(Date.now()/1000);const r=await fetch(BASE+path,{signal:stop(),headers:{'X-NSM-Signature':`t=${t},v1=${await hmac(secret,`${t}.GET.${path}`)}`}});out.push({id,http:r.status,body:(await r.text()).slice(0,200)})}return j({probe:out});}
   // ما أُرسل سابقًا من هذه الدفعة وحدها. تعذّر قراءته يوقف الإرسال: لا يُعاد طلب سبق تسليمه
   const picked:any[]=b.manual===true&&Array.isArray(b.seekers)?b.seekers.slice(0,20):[];
   const ask=[...new Set(picked.map((s:any)=>Number(s.id)).filter((x:number)=>Number.isInteger(x)&&x>0))] as number[],done:any[]=[];
@@ -37,7 +37,7 @@ Deno.serve(async(req)=>{
     if(!data.name||!data.tel){results.push({id,http:0,error:'missing_name_or_tel'});continue}
     const body=JSON.stringify(data);const t=Math.floor(Date.now()/1000);
     let http=0,res:any=null;
-    try{const r=await fetch(`${BASE}/api/webhooks/seekers/${slug}`,{method:'POST',headers:{'Content-Type':'application/json','X-NSM-Event-Id':`sahl-${id}`,'X-NSM-Signature':`t=${t},v1=${await hmac(secret,`${t}.${body}`)}`},body});http=r.status;res=await r.json().catch(()=>null)}catch(e){http=0}
+    try{const r=await fetch(`${BASE}/api/webhooks/seekers/${slug}`,{method:'POST',signal:stop(),headers:{'Content-Type':'application/json','X-NSM-Event-Id':`sahl-${id}`,'X-NSM-Signature':`t=${t},v1=${await hmac(secret,`${t}.${body}`)}`},body});http=r.status;res=await r.json().catch(()=>null)}catch(e){http=0}
     const row={slug,id,http,delivery_id:res?.delivery_id??null,sent_at:new Date().toISOString()};
     const keep={ignoreDuplicates:!(http===202||http===409)}; // نتيجة فاشلة لا تمحو تسليمًا سجّلته نافذة أخرى
     let {error:le}=await sb.from('ipc_deliveries').upsert(row,keep);if(le)({error:le}=await sb.from('ipc_deliveries').upsert(row,keep));
@@ -52,7 +52,7 @@ Deno.serve(async(req)=>{
   const path=`/api/webhooks/seekers/${slug}/status`,ids=(pend||[]).map((p:any)=>p.id);
   for(let i=0;i<ids.length;i+=50){
     const t=Math.floor(Date.now()/1000);
-    try{const r=await fetch(`${BASE}${path}?event_ids=${ids.slice(i,i+50).join(',')}`,{headers:{'X-NSM-Signature':`t=${t},v1=${await hmac(secret,`${t}.GET.${path}`)}`}});
+    try{const r=await fetch(`${BASE}${path}?event_ids=${ids.slice(i,i+50).join(',')}`,{signal:stop(),headers:{'X-NSM-Signature':`t=${t},v1=${await hmac(secret,`${t}.GET.${path}`)}`}});
       if(!r.ok){sync=String(r.status);break}
       const now=new Date().toISOString(),x=await r.json();
       // كتابة واحدة لكل حالة لا لكل طلب: كانت 41 كتابة متزامنة كل نصف ساعة، بثانية لكل منها (28/12/2026)

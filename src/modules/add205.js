@@ -41,7 +41,7 @@ function readAct(){ const v = readAct0(); if (v && isMulti(v.comm)) v.lang = $("
   const w = day ? dOf(day).getDay() : null;
   return { ...v, mosque:hall ? "hall:" + hall : "", gov:v.gov || "العاصمة", tf, tt, time:tf && tt ? `من ${t12(tf)} إلى ${t12(tt)}` : "", end:day, days:w === null ? [] : [w], daily:false }; }
 /* وقت الندوة بالساعة يدخل كشف التعارض */
-function slot(t){ const m = /من\s*(\d{1,2}):(\d{2})\s*([صم])\s*إلى\s*(\d{1,2}):(\d{2})\s*([صم])/.exec(t || ""); if (m) { const f = (h, mi, ap) => ((+h % 12) + (ap === "م" ? 12 : 0)) * 60 + +mi; const a = f(m[1], m[2], m[3]), b = f(m[4], m[5], m[6]); if (b > a) return [a, b]; } return slot0(t); }
+function slot(t){ t = String(t || "").replace(/[٠-٩۰-۹]/g, c => c.charCodeAt(0) % 16); const m = /من\s*(\d{1,2}):(\d{2})\s*([صم])\s*إلى\s*(\d{1,2}):(\d{2})\s*([صم])/.exec(t); if (m) { const f = (h, mi, ap) => ((+h % 12) + (ap === "م" ? 12 : 0)) * 60 + +mi; const a = f(m[1], m[2], m[3]), b = f(m[4], m[5], m[6]); if (b > a) return [a, b]; } return slot0(t); }
 /* نشاط جديد حُفظ (أُغلقت نافذته): تُمحى مسودته */
 async function saveActRow(){ const wasNew = !S.form?.id; await saveAct0(); if (wasNew && !S.form) LS.del("draft"); }
 async function saveAct(){ const F = S.form; return saveOnce(F, () => saveAct1(F)); }   /* ضغطتان لا تنشئان نشاطين */

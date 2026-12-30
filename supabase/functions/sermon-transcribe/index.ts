@@ -16,85 +16,84 @@ const mm = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${Stri
 const MIME: Record<string, string> = { webm: "audio/webm", ogg: "audio/ogg", m4a: "audio/mp4", mp4: "audio/mp4", aac: "audio/aac", mp3: "audio/mpeg", wav: "audio/wav" };
 // deno-lint-ignore no-explicit-any
 declare const EdgeRuntime: any;
-let T0 = Date.now();
-const TRACE: string[] = [];
-const left = () => BUDGET - (Date.now() - T0);
+type Run = { t0: number; trace: string[]; model: string };   // لكل طلب وحده: الطلبات المتزامنة تشترك في الوحدة نفسها
+const left = (c: Run) => BUDGET - (Date.now() - c.t0);
 const SLOW = /انتهت مهلة|لم تستجب|timed? ?out/i;
 const SPENT = (m: string) => SLOW.test(m) || /ردّ معطوب|ترجمة ناقصة/.test(m);   // محاولة استُهلكت فعلًا: تُحسب، فتبدأ التالية بنموذج آخر
 // v831: نص خطأ الاتصال قد يحمل العنوان كاملًا وفيه المفتاح، والعمود err يقرؤه الموظفون: يُحجب قبل الحفظ والسجل
 const clean = (s: string) => s.replace(/([?&]key=)[^&\s)"']+/g, "$1•••");
 class Busy extends Error {}
 class NoKey extends Error {}   // المفتاح غائب أو أُبطل: لا تكرار للمحاولة، والحالة waiting_key حتى يُضاف مفتاح صالح
-function tf(url: string, opts: RequestInit = {}, ms = 30000) { const lim = Math.min(ms, left() - 3000); if (lim < 2000) throw new Busy("انتهت مهلة هذه المحاولة، وستُعاد تلقائياً"); return fetch(url, { ...opts, signal: AbortSignal.timeout(lim) }); }
+function tf(c: Run, url: string, opts: RequestInit = {}, ms = 30000) { const lim = Math.min(ms, left(c) - 3000); if (lim < 2000) throw new Busy("انتهت مهلة هذه المحاولة، وستُعاد تلقائياً"); return fetch(url, { ...opts, signal: AbortSignal.timeout(lim) }); }
 function parseJ(t: string) { try { return JSON.parse(t || "{}"); } catch (_) { const a = t.indexOf("{"), b = t.lastIndexOf("}"); if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (_) { /* malformed */ } } return null; } }
 
 async function hook() { const { data } = await sb.from("app_secrets").select("v").eq("k", "hook").maybeSingle(); return data?.v as string; }
 async function audioModels() { const { data } = await sb.from("app_secrets").select("v").eq("k", "sermon_audio_models").maybeSingle(); const L = String(data?.v || "").split(",").map((x) => x.trim()).filter(Boolean); return L.length ? L : ["gemini-3.5-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"]; }
 function next(id: string, h: string) { const p = fetch(SELF, { method: "POST", headers: { "Content-Type": "application/json", "x-hook": h }, body: JSON.stringify({ id }) }).catch(() => {}); try { EdgeRuntime.waitUntil(p); } catch (_) { /* local */ } }
 
-async function gemUpload(blob: Blob, mime: string) {
-  const start = await tf(`${G}/upload/v1beta/files?key=${GEM}`, { method: "POST", headers: { "X-Goog-Upload-Protocol": "resumable", "X-Goog-Upload-Command": "start", "X-Goog-Upload-Header-Content-Length": String(blob.size), "X-Goog-Upload-Header-Content-Type": mime, "Content-Type": "application/json" }, body: JSON.stringify({ file: { display_name: "sermon" } }) }, 20000);
+async function gemUpload(c: Run, blob: Blob, mime: string) {
+  const start = await tf(c, `${G}/upload/v1beta/files?key=${GEM}`, { method: "POST", headers: { "X-Goog-Upload-Protocol": "resumable", "X-Goog-Upload-Command": "start", "X-Goog-Upload-Header-Content-Length": String(blob.size), "X-Goog-Upload-Header-Content-Type": mime, "Content-Type": "application/json" }, body: JSON.stringify({ file: { display_name: "sermon" } }) }, 20000);
   if ([400, 401, 403].includes(start.status)) { const t = await start.text(); if (/API key|UNAUTHENTICATED|PERMISSION_DENIED/i.test(t)) throw new NoKey("مفتاح خدمة الترجمة غير صالح"); }
   const url = start.headers.get("x-goog-upload-url"); if (!url) throw new Error("تعذّر رفع التسجيل لخدمة الترجمة");
-  const up = await tf(url, { method: "POST", headers: { "X-Goog-Upload-Offset": "0", "X-Goog-Upload-Command": "upload, finalize", "Content-Length": String(blob.size) }, body: blob }, 60000).then((r) => r.json());
-  let f = up.file; for (let i = 0; i < 20 && f?.state === "PROCESSING"; i++) { await new Promise((r) => setTimeout(r, 2000)); f = await tf(`${G}/v1beta/${f.name}?key=${GEM}`, {}, 10000).then((r) => r.json()); }
+  const up = await tf(c, url, { method: "POST", headers: { "X-Goog-Upload-Offset": "0", "X-Goog-Upload-Command": "upload, finalize", "Content-Length": String(blob.size) }, body: blob }, 60000).then((r) => r.json());
+  let f = up.file; for (let i = 0; i < 20 && f?.state === "PROCESSING"; i++) { await new Promise((r) => setTimeout(r, 2000)); f = await tf(c, `${G}/v1beta/${f.name}?key=${GEM}`, {}, 10000).then((r) => r.json()); }
   if (!f?.uri || f.state === "FAILED") throw new Error("تعذّرت معالجة التسجيل"); return f.uri as string;
 }
-let MODEL = "", MODELS: string[] = [], ALL: string[] = [];
-async function models() {
+let MODELS: string[] = [], ALL: string[] = [];
+async function models(c: Run) {
   if (MODELS.length) return MODELS;
   const pref = ["gemini-flash-lite-latest", "gemini-flash-latest"];
   try {
-    const L = await tf(`${G}/v1beta/models?key=${GEM}&pageSize=200`, {}, 12000).then((r) => r.json());
-    if (L.error) TRACE.push("models: " + L.error.message);
+    const L = await tf(c, `${G}/v1beta/models?key=${GEM}&pageSize=200`, {}, 12000).then((r) => r.json());
+    if (L.error) c.trace.push("models: " + L.error.message);
     ALL = (L.models || []).filter((m: { supportedGenerationMethods?: string[] }) => (m.supportedGenerationMethods || []).includes("generateContent")).map((m: { name: string }) => m.name.replace("models/", ""));
     const ok = ALL.filter((n) => /^gemini-[\d.]+-flash(-lite)?$/.test(n));
     const v = (n: string) => parseFloat(n.match(/gemini-([\d.]+)/)?.[1] || "0");
     const lite = ok.filter((n) => n.includes("lite")).sort((a, b) => v(b) - v(a)), full = ok.filter((n) => !n.includes("lite")).sort((a, b) => v(b) - v(a));
     MODELS = [...lite.slice(0, 2), ...pref.filter((p) => ALL.includes(p)), ...full.slice(0, 3)];
-  } catch (e) { TRACE.push("models: " + clean(String((e as Error).message))); }
+  } catch (e) { c.trace.push("models: " + clean(String((e as Error).message))); }
   if (!MODELS.length) MODELS = pref; return MODELS;
 }
-async function gem(parts: unknown[], json = true, per = 55000, list?: string[], cap = 60000) {
+async function gem(c: Run, parts: unknown[], json = true, per = 55000, list?: string[], cap = 60000) {
   let last = "", busy = false;
-  for (const m of list || await models()) for (let k = 0; k < 2; k++) {
+  for (const m of list || await models(c)) for (let k = 0; k < 2; k++) {
     const cfg: Record<string, unknown> = { temperature: 0.2, maxOutputTokens: cap, ...(json ? { responseMimeType: "application/json" } : {}) };
     const t0 = Date.now(); let r;
     try {
-      r = await tf(`${G}/v1beta/models/${m}:generateContent?key=${GEM}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: cfg }) }, per).then((x) => x.json());
-    } catch (e) { if (e instanceof Busy) throw e; busy = true; last = "خدمة الترجمة لم تستجب في الوقت المحدد"; TRACE.push(`${m}: ${String((e as Error).name)} ${Date.now() - t0}ms`); break; }
-    TRACE.push(`${m}: ${r.error ? r.error.status || r.error.code : r.candidates?.[0]?.finishReason || r.promptFeedback?.blockReason || "ok"} ${r.usageMetadata?.candidatesTokenCount || 0}t ${Date.now() - t0}ms`);
+      r = await tf(c, `${G}/v1beta/models/${m}:generateContent?key=${GEM}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: cfg }) }, per).then((x) => x.json());
+    } catch (e) { if (e instanceof Busy) throw e; busy = true; last = "خدمة الترجمة لم تستجب في الوقت المحدد"; c.trace.push(`${m}: ${String((e as Error).name)} ${Date.now() - t0}ms`); break; }
+    c.trace.push(`${m}: ${r.error ? r.error.status || r.error.code : r.candidates?.[0]?.finishReason || r.promptFeedback?.blockReason || "ok"} ${r.usageMetadata?.candidatesTokenCount || 0}t ${Date.now() - t0}ms`);
     if (r.error && (r.error.status === "UNAUTHENTICATED" || r.error.status === "PERMISSION_DENIED" || /API key/i.test(r.error.message || ""))) throw new NoKey("مفتاح خدمة الترجمة غير صالح");
     if (r.error) { last = r.error.status === "RESOURCE_EXHAUSTED" ? "تجاوز الحد المجاني المؤقت، وستُعاد تلقائياً" : (r.error.message || "خطأ في خدمة الترجمة");
       if (r.error.status === "RESOURCE_EXHAUSTED") { busy = true; break; }
       if (["UNAVAILABLE", "INTERNAL", "DEADLINE_EXCEEDED"].includes(r.error.status) || r.error.code >= 500) { busy = true; break; } if (r.error.code === 404 || r.error.code === 400) break; throw new Error(last); }
-    MODEL = m; const t = r.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") || "";
+    c.model = m; const t = r.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") || "";
     if (!json) return t;
     const o = parseJ(t); if (o) return o;
-    busy = true; last = "ردّ معطوب من خدمة الترجمة، وستُعاد المحاولة"; TRACE.push(`${m}: bad json`); break;
+    busy = true; last = "ردّ معطوب من خدمة الترجمة، وستُعاد المحاولة"; c.trace.push(`${m}: bad json`); break;
   }
   if (busy) throw new Busy(last || "خدمة الترجمة مشغولة");
   throw new Error(last || "خدمة الترجمة مشغولة، أعيدوا المحاولة لاحقاً");
 }
 
-async function compare(id: string) {
+async function compare(c: Run, id: string) {
   const { data: r } = await sb.from("sermon_recs").select("id, fri, translation, summary, kind").eq("id", id).maybeSingle();
   if (!r?.translation || !r.fri || r.kind === "lesson") return;
   const { data: t } = await sb.from("friday_topics").select("title, points").eq("fri", r.fri).maybeSingle();
   if (!t) return;
-  const o = await gem([{ text: `موضوع خطبة الجمعة المعتمد من وزارة الشؤون الإسلامية لهذا الأسبوع:\nالعنوان: ${t.title}\n${t.points ? "النقاط أو نص الخطبة المعتمدة:\n" + t.points + "\n" : ""}\nوهذه ترجمة عربية لخطبة ألقاها خطيب جالية:\n${r.translation}\n\nقارن الخطبة بالموضوع المعتمد. أعد JSON: adherence (واحدة فقط من: "ملتزم"، "خرج جزئياً"، "خارج الموضوع")، score (رقم من 0 إلى 100 يمثل نسبة الالتزام بالموضوع)، note (شرح عربي موجز: ما الذي التزم به، وما الأجزاء التي خرج فيها عن الموضوع إن وجدت مع ذكرها، وأي ملاحظة مهمة).` }]);
+  const o = await gem(c, [{ text: `موضوع خطبة الجمعة المعتمد من وزارة الشؤون الإسلامية لهذا الأسبوع:\nالعنوان: ${t.title}\n${t.points ? "النقاط أو نص الخطبة المعتمدة:\n" + t.points + "\n" : ""}\nوهذه ترجمة عربية لخطبة ألقاها خطيب جالية:\n${r.translation}\n\nقارن الخطبة بالموضوع المعتمد. أعد JSON: adherence (واحدة فقط من: "ملتزم"، "خرج جزئياً"، "خارج الموضوع")، score (رقم من 0 إلى 100 يمثل نسبة الالتزام بالموضوع)، note (شرح عربي موجز: ما الذي التزم به، وما الأجزاء التي خرج فيها عن الموضوع إن وجدت مع ذكرها، وأي ملاحظة مهمة).` }]);
   await sb.from("sermon_recs").update({ adherence: o.adherence || null, adherence_score: Number.isFinite(+o.score) ? Math.round(+o.score) : null, adherence_note: o.note || null }).eq("id", id);
 }
 
 Deno.serve(async (req) => {
-  let id = ""; T0 = Date.now(); TRACE.length = 0;
+  let id = ""; const c: Run = { t0: Date.now(), trace: [], model: "" };
   try {
     { const { data: gk } = await sb.from("app_secrets").select("v").eq("k", "gemini_key").maybeSingle(); if (gk?.v) GEM = gk.v as string; }
     const h = await hook(); if (!(await safeEq(req.headers.get("x-hook"), h))) return new Response("forbidden", { status: 403 });
     const body = await req.json(); id = body.id || "";
-    if (body.ping) { if (!GEM) return new Response(JSON.stringify({ ok: false, why: "no key" })); try { const t = await gem([{ text: "أجب بكلمة واحدة: تم" }], false, 25000); return new Response(JSON.stringify({ ok: true, t, model: MODEL, models: MODELS, all: ALL, trace: TRACE })); } catch (e) { return new Response(JSON.stringify({ ok: false, why: clean(String((e as Error).message)), models: MODELS, all: ALL, trace: TRACE })); } }
+    if (body.ping) { if (!GEM) return new Response(JSON.stringify({ ok: false, why: "no key" })); try { const t = await gem(c, [{ text: "أجب بكلمة واحدة: تم" }], false, 25000); return new Response(JSON.stringify({ ok: true, t, model: c.model, models: MODELS, all: ALL, trace: c.trace })); } catch (e) { return new Response(JSON.stringify({ ok: false, why: clean(String((e as Error).message)), models: MODELS, all: ALL, trace: c.trace })); } }
     if (body.topic) return new Response("topic translation disabled");   // jlm_staff_topic_save ما زال يرسلها؛ ترجمة المواضيع خارج الموافقة
-    if (body.compare) { if (!GEM) return new Response("no key"); try { await compare(id); } catch (e) { await sb.from("sermon_recs").update({ adherence_note: "تعذّرت المقارنة: " + clean(String((e as Error).message)).slice(0, 200) }).eq("id", id); } return new Response("compared"); }
+    if (body.compare) { if (!GEM) return new Response("no key"); try { await compare(c, id); } catch (e) { await sb.from("sermon_recs").update({ adherence_note: "تعذّرت المقارنة: " + clean(String((e as Error).message)).slice(0, 200) }).eq("id", id); } return new Response("compared"); }
     const { data: r } = await sb.from("sermon_recs").select("*").eq("id", id).maybeSingle();
     if (!r) return new Response("not found", { status: 404 });
     // تشغيلان متزامنان لنفس التسجيل كانا يمسحان ترجمة منتهية (18/12): المنتهي لا يُعاد إلا بزر «إعادة الترجمة» (يغيّر الحالة إلى new)
@@ -110,7 +109,7 @@ Deno.serve(async (req) => {
         /* الملف المرفوع يصلح للمحاولة التالية بعد المهلة، فلا يُستهلك وقتها في رفعه من جديد */
         if (!uri || (seg === 0 && !SPENT(r.err || ""))) {
           const { data: blob, error } = await sb.storage.from("requests").download(r.path); if (error || !blob) throw new Error("تعذّر تحميل التسجيل");
-          uri = await gemUpload(blob, mime); seg = 0;
+          uri = await gemUpload(c, blob, mime); seg = 0;
           const segs = r.secs ? Math.max(1, Math.ceil(r.secs / segLen(r.secs))) : null;
           await sb.from("sermon_recs").update({ err: null, file_uri: uri, seg: 0, segs, provider: "gemini", transcript: null, translation: null, touched_at: new Date().toISOString() }).eq("id", id);
           r.segs = segs; r.transcript = null; r.translation = null;
@@ -123,12 +122,12 @@ Deno.serve(async (req) => {
         const AM = await audioModels(), turn = Math.max(0, (r.tries || 1) - 1) % AM.length;
         // سقف الرد من مدة الصوت: النموذج قد يعلق في تكرار جملة بلا نهاية فيستهلك المهلة كلها، والسقف يقطعه ويترك وقتًا لنموذج آخر
         const CAP = Math.min(60000, Math.max(8000, Math.round(Math.min(len, r.secs || len) * 20)) * (1 + Math.floor((r.tries || 1) / 4)));
-        let out = await gem(parts, true, 100000, [...AM.slice(turn), ...AM.slice(0, turn)], CAP);
+        let out = await gem(c, parts, true, 100000, [...AM.slice(turn), ...AM.slice(0, turn)], CAP);
         // لا نص في مقطع فيه كلام متوقع: تُجرَّب النماذج الأخرى، ولا تُعتمد خطبة فارغة أبدًا (18/12: خطبتان «مترجمتان» بلا نص)
         if (!out.transcript && (r.secs || 0) - from >= 20) {
-          const tried = MODEL;
+          const tried = c.model;
           for (const m of (await audioModels()).filter((x) => x !== tried)) {
-            try { const o2 = await gem(parts, true, 100000, [m], CAP); if (o2.transcript) { out = o2; break; } } catch (e) { if (e instanceof Busy) throw e; }
+            try { const o2 = await gem(c, parts, true, 100000, [m], CAP); if (o2.transcript) { out = o2; break; } } catch (e) { if (e instanceof Busy) throw e; }
           }
           if (!out.transcript && seg === 0) throw new Error("لم يُلتقط كلام في التسجيل؛ استمعوا إليه ثم اضغطوا «إعادة الترجمة»");
         }
@@ -138,42 +137,42 @@ Deno.serve(async (req) => {
         const trBad = (o: { transcript?: string; translation?: string }) => !!o.transcript && (!o.translation || o.translation.length < 0.35 * o.transcript.length || (o.translation.match(/[ےۓہھکگںٹڈڑ]/g) || []).length > Math.max(15, 0.02 * o.translation.length));
         const short = (o: { transcript?: string }) => spoken >= 120 && String(o.transcript || "").length < 3 * spoken;
         if (trBad(out) || short(out)) {
-          const tried = MODEL; let best = trBad(out) ? null : out, bestM = trBad(out) ? "" : tried;
+          const tried = c.model; let best = trBad(out) ? null : out, bestM = trBad(out) ? "" : tried;
           for (const m of (await audioModels()).filter((x) => x !== tried)) {
-            try { const o2 = await gem(parts, true, 100000, [m], CAP);
+            try { const o2 = await gem(c, parts, true, 100000, [m], CAP);
               if (!trBad(o2) && o2.transcript && (!best || String(o2.transcript).length > String(best.transcript || "").length)) { best = o2; bestM = m; }
               if (best && !short(best)) break;
             } catch (e) { if (e instanceof Busy) { if (keepBest(best, r.tries || 1)) break; throw e; } }
           }
           if (!best) throw new Busy("ترجمة ناقصة من خدمة الترجمة، وستُعاد المحاولة");
-          out = best; MODEL = bestM;
+          out = best; c.model = bestM;
         }
         const tr = [r.transcript, out.transcript].filter(Boolean).join("\n\n"); ar = [r.translation, out.translation].filter(Boolean).join("\n\n");
         // «انتهى» من النموذج لا يُصدَّق إلا إذا غطّى النص مدة التسجيل (5 أحرف للثانية على الأقل)؛ خطبة 18/12 تُرجم أولها فقط.
         // وإن غطّى المقطع الأول التسجيل كله (يفعلها النموذج غالبًا) فلا مقطع ثانٍ حتى لا يتكرر النص
         const done = seg >= 12 || (r.secs ? to >= r.secs - 20 || (out.end === true && tr.length >= 5 * r.secs) : out.end === true);
-        await sb.from("sermon_recs").update({ transcript: tr || null, translation: ar || null, seg: seg + 1, segs: done ? seg + 1 : r.segs, lang: r.lang || out.language || null, tries: 0, err: null, provider: "gemini:" + MODEL, touched_at: new Date().toISOString() }).eq("id", id);
+        await sb.from("sermon_recs").update({ transcript: tr || null, translation: ar || null, seg: seg + 1, segs: done ? seg + 1 : r.segs, lang: r.lang || out.language || null, tries: 0, err: null, provider: "gemini:" + c.model, touched_at: new Date().toISOString() }).eq("id", id);
         if (!done) { next(id, h); return new Response("part " + (seg + 1)); }
-        if (left() < 30000) { next(id, h); return new Response("final next"); }
+        if (left(c) < 30000) { next(id, h); return new Response("final next"); }
       }
       // حارس أخير: لا «مترجمة» بلا ترجمة محفوظة فعلًا (18/12: خطب اعتُمدت فارغة). تُعاد للطابور، وsermon_watch يوقفها بعد 12 محاولة
       { const { data: cur } = await sb.from("sermon_recs").select("transcript, translation").eq("id", id).maybeSingle();
         r.transcript = cur?.transcript || r.transcript;
         if (!cur?.translation && (r.secs || 0) >= 20) { await sb.from("sermon_recs").update({ status: "new", seg: 0, file_uri: null, err: "لم تكتمل الترجمة، وستُعاد تلقائياً" }).eq("id", id); return new Response("empty, requeued", { status: 503 }); }
         ar = cur?.translation || ar; }
-      const fin = ar ? await gem([{ text: `هذه ترجمة عربية ${r.kind === "lesson" ? "لدرس ديني أُلقي" : "لخطبة جمعة ألقيت"} في جالية مسلمة بالكويت:\n\n${ar}\n\nأعد JSON بالمفاتيح: summary (ملخص عربي في 3 إلى 5 أسطر)، flags (ملاحظات تستحق انتباه قسم الجاليات في وزارة الشؤون الإسلامية إن وجدت: خروج عن الموضوع، مضامين سياسية أو تحريضية، أخطاء شرعية ظاهرة، تجاوز للوقت؛ وإن لم يوجد فاكتب "لا ملاحظات").` }]) : { summary: "", flags: "لم يُلتقط كلام في التسجيل" };
+      const fin = ar ? await gem(c, [{ text: `هذه ترجمة عربية ${r.kind === "lesson" ? "لدرس ديني أُلقي" : "لخطبة جمعة ألقيت"} في جالية مسلمة بالكويت:\n\n${ar}\n\nأعد JSON بالمفاتيح: summary (ملخص عربي في 3 إلى 5 أسطر)، flags (ملاحظات تستحق انتباه قسم الجاليات في وزارة الشؤون الإسلامية إن وجدت: خروج عن الموضوع، مضامين سياسية أو تحريضية، أخطاء شرعية ظاهرة، تجاوز للوقت؛ وإن لم يوجد فاكتب "لا ملاحظات").` }]) : { summary: "", flags: "لم يُلتقط كلام في التسجيل" };
       // نص أقصر من مدة التسجيل لا يُكتب عليه «لا ملاحظات»: يُقال صراحة إنه غير مكتمل.
       // لا يُعاد على مقاطع أقصر: جُرّب 23/12/2026 فألّف النموذج عبارات عامة لم يقلها الخطيب، وهذا أسوأ من النص الناقص
       const part = (r.secs || 0) >= 120 && String(r.transcript || "").length < 3 * r.secs ? "النص غير مكتمل: أقصر بكثير من مدة التسجيل، وقد يكون الصوت غير واضح. استمعوا إليه قبل الاعتماد على الملخص." : "";
       const flags = [part, /^\s*لا ملاحظات/.test(fin.flags || "") && part ? "" : fin.flags].filter(Boolean).join("\n");
       await sb.from("sermon_recs").update({ status: "done", summary: fin.summary || null, flags: flags || null, err: null }).eq("id", id);
-      try { if (left() > 20000) await compare(id); } catch (_) { /* comparison can be retried from enjaz */ }
+      try { if (left(c) > 20000) await compare(c, id); } catch (_) { /* comparison can be retried from enjaz */ }
       return new Response("ok");
     }
 
   } catch (e) {
     const msg = clean(String((e as Error).message || e)).slice(0, 300);
-    console.log(JSON.stringify({ id, msg: msg.slice(0, 80), trace: TRACE }));   // أسماء النماذج وأزمنتها فقط، بلا نص من التسجيل
+    console.log(JSON.stringify({ id, msg: msg.slice(0, 80), trace: c.trace }));   // أسماء النماذج وأزمنتها فقط، بلا نص من التسجيل
     if (id && e instanceof NoKey) { await sb.from("sermon_recs").update({ status: "waiting_key", err: null, seg: 0, tries: 0 }).eq("id", id); return new Response("waiting key", { status: 503 }); }
     if (id && (e instanceof Busy || (e as Error).name === "TimeoutError")) { const { data: t } = await sb.from("sermon_recs").select("tries").eq("id", id).maybeSingle(); const quota = /الحد المجاني/.test(msg);   /* الحد اليومي لكل النماذج: كل محاولة تستهلك الحصة نفسها، فالمحاولة التالية بعد 45 دقيقة */
       await sb.from("sermon_recs").update({ err: msg, tries: SPENT(msg) ? t?.tries || 1 : Math.max(0, (t?.tries || 1) - 1), ...(quota ? { touched_at: new Date(Date.now() + 45 * 60000).toISOString() } : {}) }).eq("id", id);   /* ازدحام مؤقت (الحد المجاني) لا يُحسب من المحاولات، والمهلة والرد المعطوب يُحسبان فيتوقف sermon_watch بعد 12 */ return new Response(msg, { status: 503 }); }

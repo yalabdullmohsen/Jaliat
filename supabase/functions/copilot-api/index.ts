@@ -6,9 +6,9 @@
 //  - كل استعلام يعمل بصلاحيات حساب الموظف نفسه (role authenticated + RLS + القسم)، لا بصلاحية الخادم.
 //  - قراءة فقط (لا كتابة سوى سجل التدقيق الذي تكتبه الدوال نفسها): لا اعتماد ولا رفض ولا إلغاء ولا كتابة؛ والدوال نفسها تسجّل في سجل تدقيق المساعد.
 //  - تُحذف من الرد أرقام الهواتف والهويات والحسابات البنكية والبريد قبل خروجه.
-import { createClient } from "npm:@supabase/supabase-js@2";
-import { createRemoteJWKSet, jwtVerify } from "npm:jose@5";
-import postgres from "npm:postgres@3";
+import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { createRemoteJWKSet, jwtVerify } from "npm:jose@5.10.0";
+import postgres from "npm:postgres@3.4.12";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { max: 2, prepare: false, idle_timeout: 20 });
@@ -38,7 +38,8 @@ const SENSITIVE_KEY = /(phone|mobile|tel|whats|civil|cid|passport|iban|account|b
 export function mask(v: unknown): unknown {
   if (Array.isArray(v)) return v.map(mask);
   if (v && typeof v === "object") { const o: Record<string, unknown> = {}; for (const [k, x] of Object.entries(v)) o[k] = SENSITIVE_KEY.test(k) ? "•••" : mask(x); return o; }
-  if (typeof v === "string") return v.replace(/\bKW\d{2}[A-Z]{4}[0-9A-Z]{22}\b/gi, "•••").replace(/(?:\+|00)?965[\s-]?[2569]\d{7}(?!\d)/g, "•••").replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "•••");
+  // الأرقام العربية تُوحَّد أولًا، ثم المدني (12) والهاتف المحلي أو الدولي. أرقام الكتب (2612-7947) والتصاريح (JL-20270101-019) لا تُحجب
+  if (typeof v === "string") return v.replace(/[٠-٩۰-۹]/g, (c) => String(c.charCodeAt(0) % 16)).replace(/\bKW\d{2}[A-Z]{4}[0-9A-Z]{22}\b/gi, "•••").replace(/(?<!\d)[1-3]\d{11}(?!\d)/g, "•••").replace(/(?:\+|00)?965[\s-]?[24569]\d{3}[\s-]?\d{4}(?!\d)/g, "•••").replace(/(?<![\dA-Za-z-])(?!\d{4}-2[5-9](?:0[1-9]|1[0-2])(?!\d)|20\d\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])(?!\d))(?:[4569]\d{3}[\s-]?\d{4}|2\d{7})(?![\d-])/g, "•••").replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "•••");
   return v;
 }
 

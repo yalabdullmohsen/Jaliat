@@ -36,6 +36,9 @@ const WC = {
       if (k === "renew") { if (!e) return note("warn", `درس ${who} غير مسجّل بين الأنشطة`, when(r)); const same = d.length === (e.days || []).length && d.every(x => (e.days || []).includes(x)); if (d.length && !same) { note("warn", `يوم درس ${who} تغيّر`, `كان ${dtxt(e.days || [])} وصار ${dtxt(d)}`); if (!bad.includes(i)) fixes.push({ id:e.id, n:e.n, label:`تغيير يوم الدرس رقم ${e.n} من ${dtxt(e.days || [])} إلى ${dtxt(d)}`, patch:{ days:d } }); } } });
     return { k, chk, fixes, bad, badIds, target, neu, conds:yes ? WC.conds(body) : [], per }; },
 };
+/* تطبيع الاسم الواحد كان يُعاد آلاف المرات في كل رسم (كل مسجد لكل صف): يُحفظ بنصه. النتيجة للقراءة فقط */
+const wcMemo = f => { const M = new Map(); return x => { const s = String(x || ""); if (s.length > 200) return f(s); let v = M.get(s); if (v === undefined) { if (M.size >= 5000) M.clear(); M.set(s, v = f(s)); } return v; }; };
+WC.norm = wcMemo(WC.norm); WC.tok = wcMemo(WC.tok);
 /*<WC*/
 
 const wcYes = w => wqIsApproval(w);
