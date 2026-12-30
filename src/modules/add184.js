@@ -16,4 +16,4 @@ document.addEventListener("click", ev => { const a = ev.target.closest('.cph a[h
 
 /* 3 */
 document.addEventListener("click", ev => { if (!ev.target.closest("#refresh-btn")) return;
-  try { if (S.canWrite) sb.rpc("wq_sync_now").then(r => { if (r?.data) S.wqReq = r.data; }, e => (logErr("add184", e))); } catch (e) { logErr("add184", e); } }, true);
+  try { if (S.canWrite && wqOn()) sb.rpc("wq_sync_now").then(r => { if (r?.data) S.wqReq = r.data; }, e => (logErr("add184", e))); } catch (e) { logErr("add184", e); } }, true);

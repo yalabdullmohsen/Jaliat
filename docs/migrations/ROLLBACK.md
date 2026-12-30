@@ -112,3 +112,4 @@
 | v830a_aka_match | ملف: 2026-12-29_v830a_down.sql |
 | v831a_late_memo | ملف: 2026-12-29_v831a_down.sql |
 | v831b_hold_dates | ملف: 2026-12-29_v831b_down.sql |
+| v832a_wq_com_m_only | ملف: 2026-12-30_v832a_down.sql |

@@ -56,8 +56,8 @@ let wqNowBtn, wqNowLine, wqNowGo;   /* زر «مزامنة الآن» وسطر �
 if (typeof window !== "undefined") {
   S.wqReq = null; S.wqStep = "";
   const busy = () => ["pending", "running"].includes(WQNOW.state(S.wqReq, S.wqSync, Date.now()).phase);
-  wqNowBtn = () => !S.canWrite || S.me?.dept === "com_w" ? "" : `<button type="button" class="btn" data-wqnow ${busy() ? "disabled" : ""}>${busy() ? "جارٍ…" : "مزامنة الآن"}</button>`;
-  wqNowLine = () => { if (!S.canWrite) return ""; const st = WQNOW.state(S.wqReq, S.wqSync, Date.now(), S.wqStep);
+  wqNowBtn = () => !S.canWrite || !wqOn() ? "" : `<button type="button" class="btn" data-wqnow ${busy() ? "disabled" : ""}>${busy() ? "جارٍ…" : "مزامنة الآن"}</button>`;
+  wqNowLine = () => { if (!S.canWrite || !wqOn()) return ""; const st = WQNOW.state(S.wqReq, S.wqSync, Date.now(), S.wqStep);
     return st.text ? `<span class="s wqnow ${st.phase === "failed" ? "bad-t" : ""}" role="status">${esc(st.text)}</span>` : ""; };
 
   let timer = null;
@@ -96,7 +96,7 @@ if (typeof window !== "undefined") {
     window.postMessage({ type: "jaliyat-wq-sync", job: { id: req.id, url: `${SB_URL}/functions/v1/watheqa-ingest`, token: session.access_token, anon: SB_KEY, since: WQNOW.since(S.wqSync, S.wq), max: 300, ids: await wqHeldIds(S.wqSync?.last) } }, location.origin);
   }
   /* يطلب المزامنة (زر وثيقة وزر التصاريح)؛ يعيد false إن لم يُسجَّل الطلب */
-  wqNowGo = async () => { if (busy()) return true;
+  wqNowGo = async () => { if (!wqOn()) return false; if (busy()) return true;
     const { data, error } = await sb.rpc("wq_sync_now");
     if (error || !data) { toast(error?.code === "42501" ? "لا تملك صلاحية طلب المزامنة" : "تعذّر تسجيل طلب المزامنة، حاول مرة أخرى"); return false; }
     S.wqReq = data; S.wqStep = ""; render();

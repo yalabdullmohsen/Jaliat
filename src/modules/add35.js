@@ -27,7 +27,7 @@ const WO_ST = { pending:["بانتظار وثيقة", "warn"], working:["جار�
 function woGate(src){ const L = letterData(src); if (!L) return ["لا توجد بيانات"]; const m = [];
   if (!L.coord) m.push("اسم المنسق"); if (L.acts.some(a => !a.mosque)) m.push("مسجد غير مسجل في النظام"); if (L.acts.some(a => !a.time)) m.push("وقت النشاط"); if (L.acts.some(a => !a.daily && !(a.days || []).length)) m.push("أيام النشاط"); if (L.acts.some(a => !(a.gov || mosBy[a.mosque]?.gov))) m.push("المحافظة"); return m; }
 function letterOpen36(src){ const req = src === "req" ? S.reqs?.find(r => r.id === S.form?.id) : null; S.ltSrc = { src, reqId:req?.id || null, files:req?.files || [] };
-  letterOpen15(src); if (!S.letters?.length || !S.canWrite) return;
+  letterOpen15(src); if (!S.letters?.length || !S.canWrite || !wqOn()) return;
   const miss = woGate(src);
   $(".drawer-f [data-close]")?.insertAdjacentHTML("beforebegin", miss.length ? `<button class="btn" type="button" disabled title="أكمل: ${esc(miss.join("، "))}">${ei("send")}إرسال إلى وثيقة، ينقص: ${esc(miss.join("، "))}</button>` : `<button class="btn btn-ok" type="button" data-ltq>${ei("send")}إرسال إلى وثيقة تلقائيًا (${S.letters.length})</button>`); }
 S.wqSync = S.wqSync || null;

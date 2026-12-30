@@ -211,7 +211,7 @@ function palBase(){
   act(isDark() ? "الوضع النهاري" : "الوضع الليلي", "", "i-moon", toggleTheme, "ثيم داكن فاتح");
   act("طباعة الصفحة الحالية", "", "i-doc", () => window.print(), "print");
   act("تغيير كلمة المرور", "", "i-users", passForm);
-  for (const [k, v] of Object.entries(TITLES)) if (k !== "comm" && (k !== "users" || S.admin)) A.push({ g:"الصفحات", t:v, s:"", ic:"i-home", run:() => go(k), txt:v });
+  for (const [k, v] of Object.entries(TITLES)) if (k !== "comm" && (k !== "users" || S.admin) && (k !== "watheqa" || wqOn())) A.push({ g:"الصفحات", t:v, s:"", ic:"i-home", run:() => go(k), txt:v });
   for (const e of S.E) A.push({ g:"الأنشطة", t:`#${e.n} · ${e.mosName || "مسجد غير محدد"}`, s:[e.comm, e.lect, daysText(e) + " " + (e.time || ""), e.st].filter(Boolean).join(" · "), ic:"i-list", run:() => actForm(e.id), txt:[e.n, e.mosName, e.area, e.gov, e.comm, e.lect, e.doc, e.title, e.time, e.type, e.st].join(" "), n:e.n });
   for (const [id, k] of S.khatibs) A.push({ g:"خطباء الجمعة", t:k.mosque || "—", s:[k.pri, k.bak, k.label || k.comm, k.area].filter(Boolean).join(" · "), ic:"i-mic", run:() => khForm(id), txt:[k.mosque, k.pri, k.bak, k.pph, k.bph, k.comm, k.label, k.area, k.gov].join(" ") });
   for (const c of S.comms) A.push({ g:"الجاليات", t:c.name, s:"", ic:"i-people", run:() => { S.comm = c.name; go("comm"); }, txt:c.name });
