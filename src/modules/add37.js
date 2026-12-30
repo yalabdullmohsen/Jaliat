@@ -1,7 +1,7 @@
 /* ================= v37: replies arriving from Watheqa → clear path to the coordinator (approved or not) ================= */
 S.wqn = new Map();
 const WQ_REL = /جالي|درس|دروس|محاضر|دورة|دورات|خطب|خطبة|تجديد|حلق|مهتد/;
-const WQ_NO = /(عدم الموافق|نعتذر|يتعذر|تعذّر|تعذر|لا يمكن|عدم إمكان|عدم امكان|لا نوافق|غير موافق|رفض)/;
+const WQ_NO = /(عدم الموافق|نعتذر|يتعذر|تعذّر|تعذر|لا يمكن|عدم إمكان|عدم امكان|لا نوافق|غير موافق|رفض|محجوز(?!\S*\s+(?:لكم|باسمكم))|غير متاح)/;
 const WQ_FROM = "2026-11-08";
 function wqOutcome(w){ if (wqDir(w) !== "in") return null; const t = (w.subj || "") + " " + (w.body || ""); if (!WQ_REL.test(t)) return null; if (w.approval) return "موافقة"; if (WQ_NO.test(w.body || "")) return "اعتذار"; return null; }
 /* موافقة صدرت كل تصاريحها ووصلت حساب المنسق في البوابة: لا إجراء على الموظف */
@@ -46,7 +46,7 @@ async function wnMark(id, byForm){ const w = S.wq.find(x => x.id === id); if (!w
 async function wnUnmark(id){ const { error } = await sb.from("wq_notify").delete().eq("wq_id", id); if (error) return writeFail(error); S.wqn.delete(id); toast("أُلغيت علامة الإبلاغ"); wqForm(id); }
 document.addEventListener("click", ev => { const m = ev.target.closest("[data-wnmark],[data-wnmk],[data-wnunmark]"); if (!m) return; ev.preventDefault(); ev.stopPropagation(); if (m.dataset.wnunmark) return wnUnmark(m.dataset.wnunmark); wnMark(m.dataset.wnmark || m.dataset.wnmk, !!m.dataset.wnmark); }, true);
 
-hookOn("priorities", P0 => { const P = P0; const n = S.canWrite ? wqTodo().length : 0; if (n) P.push({ w:90, k:"warn", t:`كتب وثيقة تحتاج إجراء منك: ${n}`, s:"سجّل الموافقة، أصدر التصريح، أرسله للمنسق", act:{ go:"watheqa", l:"افتحها" } }); return P.sort((a, b) => b.w - a.w); }, "add37:_prio37");
+hookOn("priorities", P0 => { const P = P0; const n = S.canWrite ? wqTodo().length : 0; if (n) P.push({ w:90, k:"warn", t:`كتب وثيقة تحتاج إجراء منك: ${n}`, s:"سجّل الموافقة أو أصدر التصريح", act:{ go:"watheqa", l:"افتحها" } }); return P.sort((a, b) => b.w - a.w); }, "add37:_prio37");
 document.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t) return; const D = t.dataset;
   if (D.wnoc) { S.wqF.oc = D.wnoc; document.querySelectorAll("#wn-oc button").forEach(x => x.classList.toggle("on", x === t)); return wnRefresh(); }
   if (D.wnsend !== undefined) return wnSend();

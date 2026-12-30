@@ -67,11 +67,10 @@ const wqKeyNo = n => String(n || "").split("-").sort().join("-");
 const wqClean = s => String(s || "").replace(/السيد[ةه]?\s+الفاضل[ةه]?|السادة\s+الأفاضل|المحترم[ةه]?|المحترمين|\/|#\d+/g, " ").replace(/\s+/g, " ").trim();
 const wqFrom = w => (String(w.body || "").match(/(?:تهدي|يهدي)\S*\s+((?:إدارة|ادارة|مكتب)\s+[^،,.]{3,45}?)\s+(?:أطيب|اطيب|خالص)/) || [])[1] || wqClean(wqWho(w));
 const wqCommName = w => { const m = String(w.subj || "").match(/للجالي[ةه]\s+(\S+)(?:\s+(\S+ي[ةه]))?/); return m ? [m[1], m[2]].filter(Boolean).join(" ").replace(/[()]/g, "") : ""; };
-const WQ_REJ = /(عدم الموافق|نعتذر|يتعذر|تعذّر|تعذر|لا يمكن|عدم إمكان|عدم امكان|لا نوافق|غير موافق|رفض)/;
 /* الرفض الصريح («نحيطكم علمًا بعدم الموافقة على…») يغلب علامة الموافقة، إلا موافقة جزئية حكم بها الخادم (appr_scope): استثناء درس ليس رفض الكتاب */
 const WQ_EXPL = /(?:بعدم|عدم)\s+(?:ال)?موافق[ةه]/;
 const wqWhy = w => { const m = String(w.body || "").match(/عدم\s+(?:ال)?موافق[^.\n]*?(?:نظر[اً]*\s+(?:ل|إلى)\s*|وذلك\s+)([^.\n؛]{4,140})/); return m ? m[1].trim() : ""; };
-const wqRes = w => w.appr_scope && w.approval ? "ok" : WQ_EXPL.test(w.body || "") ? "no" : w.approval ? "ok" : WQ_REJ.test(w.body || "") ? "no" : "";
+const wqRes = w => w.appr_scope && w.approval ? "ok" : WQ_EXPL.test(w.body || "") ? "no" : w.approval ? "ok" : WQ_NO.test(w.body || "") ? "no" : "";
 function wqIndex(){ const by = new Map(); S.wq.forEach(w => w.no && by.set(wqKeyNo(w.no), w)); const reply = new Map();
   for (const w of S.wq) if (wqDir(w) === "in") for (const r of [...(w.refs || []), ...((w.body || "").match(/\d{4}-\d{4}/g) || [])]) { const o = by.get(wqKeyNo(r)); if (o && o !== w && wqDir(o) === "out" && !reply.has(o.id)) reply.set(o.id, w); }
   for (const w of S.wq) if (w.parent && !reply.has(w.parent) && wqParent(w)) reply.set(w.parent, w);
@@ -113,7 +112,7 @@ function vWatheqa0(){
   return `<div class="wq-head panel"><div class="panel-b"><div>${wqSyncLine()}<span class="s">${esc(I.why || arCount(base.length, "كتاب"))}</span>${wqNowLine()}</div>
       <div class="br-acts">${wqNowBtn()}<button type="button" class="btn" data-ext="${WATHEQA}">فتح وثيقة</button></div></div></div>
     ${wqkPane()}<div class="wq-tiles">${tiles.map(([k, t, s, n, c]) => `<button type="button" class="wq-tile ${c}${tab === k ? " on" : ""}" data-wqt="${tab === k ? "all" : k}"><b class="num">${n}</b><span>${t}</span><small>${s}</small></button>`).join("")}</div>
-    ${part(woPanel)}${part(wqTodoBox)}${part(wpBox)}<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input type="search" class="f" id="wqq" data-fk="wqq" placeholder="ابحث برقم الكتاب أو الجالية أو اسم المنسق أو المسجد…" value="${esc(S.f.wqq || "")}"></div>
+    ${part(woPanel)}${part(wqTodoBox)}${part(hlxBox)}${part(wpBox)}<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input type="search" class="f" id="wqq" data-fk="wqq" placeholder="ابحث برقم الكتاب أو الجالية أو اسم المنسق أو المسجد…" value="${esc(S.f.wqq || "")}"></div>
       ${tab !== "all" ? `<button type="button" class="btn btn-ghost" data-wqt="all">عرض الكل (${base.length})</button>` : ""}</div>
     <div class="wq-list">${groups.map(([m, G]) => `<div class="wq-mh">${m ? monLabel(m) : "بدون تاريخ"} <span class="num">${G.length}</span></div>${G.map(card).join("")}`).join("") || `<div class="empty">لا توجد كتب في هذا التصنيف</div>`}</div>`;
 }

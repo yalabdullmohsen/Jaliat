@@ -191,6 +191,7 @@
    "part(wqParentLine, w)": 1,
    "part(wqTodoBox)": 1,
    "part(wpBox)": 1,
+   "part(hlxBox)": 1,
    "pd": 2,
    "permitKind(p).noun": 3,
    "permitKind(p).title": 1,
