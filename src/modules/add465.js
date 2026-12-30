@@ -56,4 +56,4 @@ function wpFollow(id){ const w = wqById(id); if (!w) return; const x = wpLetter(
       <div class="lt-b">` + x.html + `</div><div class="br-acts"><button type="button" class="btn" data-ltcopy="0">نسخ نص الكتاب</button><button type="button" class="btn" data-ltsubj="0">نسخ العنوان</button></div></div>`,
     `<button class="btn btn-ok" type="button" data-ltq>${ei("send")}تجهيز في وثيقة</button><button class="btn btn-ghost" data-close>إغلاق</button>`); S.form = { kind:"letter", back:null }; }
 if (typeof document !== "undefined") { document.addEventListener("click", ev => { const t = ev.target.closest?.("[data-wpfu]"); if (t) wpFollow(t.dataset.wpfu); });
-  document.addEventListener("toggle", ev => { if (ev.target.classList?.contains("wp")) S.wpOpen = ev.target.open; }, true); }
+  document.addEventListener("toggle", ev => { const c = ev.target.classList; if (c?.contains("wp")) S[c.contains("wp-h") ? "wpHall" : "wpOpen"] = ev.target.open; }, true); }

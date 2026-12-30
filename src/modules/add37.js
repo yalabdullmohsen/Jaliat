@@ -3,7 +3,7 @@ S.wqn = new Map();
 const WQ_REL = /جالي|درس|دروس|محاضر|دورة|دورات|خطب|خطبة|تجديد|حلق|مهتد/;
 const WQ_NO = /(عدم الموافق|نعتذر|يتعذر|تعذّر|تعذر|لا يمكن|عدم إمكان|عدم امكان|لا نوافق|غير موافق|رفض|محجوز(?!\S*\s+(?:لكم|باسمكم))|غير متاح)/;
 const WQ_FROM = "2026-11-08";
-function wqOutcome(w){ if (wqDir(w) !== "in") return null; const t = (w.subj || "") + " " + (w.body || ""); if (!WQ_REL.test(t)) return null; if (w.approval && wqRes(w) !== "no") return "موافقة"; if (w.approval && WQ_YES.test(wqYesText(w))) return null; /* موافقة ورفض معًا بلا نطاق: لا يُبلَّغ المنسق بشيء قبل المراجعة */ if (WQ_NO.test(w.body || "")) return "اعتذار"; return null; }
+function wqOutcome(w){ if (wqDir(w) !== "in") return null; const t = (w.subj || "") + " " + (w.body || ""); if (!WQ_REL.test(t)) return null; if (w.approval && wqRes(w) !== "no") return "موافقة"; if (w.approval && !wqNoOnly(w)) return null; /* موافقة ورفض معًا بلا نطاق: لا يُبلَّغ المنسق بشيء قبل المراجعة */ if (WQ_NO.test(w.body || "")) return "اعتذار"; return null; }
 /* موافقة صدرت كل تصاريحها ووصلت حساب المنسق في البوابة: لا إجراء على الموظف */
 const wqDelivered = w => { if (!wqIsApproval(w)) return false; const L = wqPermitsOf(w, wqActsOf(w)); return !!L.length && L.every(plvOf) && !pWqItems(w).length; };
 const wqNeeds = w => wqDate(w) >= WQ_FROM && !!wqOutcome(w) && !S.wqn.has(w.id) && !wqDelivered(w);

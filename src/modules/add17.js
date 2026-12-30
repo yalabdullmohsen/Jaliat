@@ -73,6 +73,8 @@ const WQ_YES = /لا\s*مانع|تمت?\s+الموافق[ةه]|بموافق[ةه
 const WQ_EXPL = /(?:بعدم|عدم)\s+(?:ال)?موافق[ةه]/;
 const wqWhy = w => { const m = String(w.body || "").match(/عدم\s+(?:ال)?موافق[^.\n]*?(?:نظر[اً]*\s+(?:ل|إلى)\s*|وذلك\s+)([^.\n؛]{4,140})/); return m ? m[1].trim() : ""; };
 const wqYesText = w => String(w.body || "").replace(/تمت?\s+الموافق[ةه]\s+علي(?:ها|هم|هما|ه)/g, "");
+/* رفض بلا أي موافقة. الكتاب الذي فيه الاثنان يبقى موافقة تُفحص صفًا صفًا، والمستثنى منها لا يصدر له تصريح */
+const wqNoOnly = w => !w.appr_scope && WQ_EXPL.test(w.body || "") && !WQ_YES.test(wqYesText(w));
 const wqRes = w => w.appr_scope && w.approval ? "ok" : WQ_EXPL.test(w.body || "") && !(w.approval && WQ_YES.test(wqYesText(w).split(WQ_EXPL).pop())) ? "no" : w.approval ? "ok" : WQ_NO.test(w.body || "") ? "no" : "";
 function wqIndex(){ const by = new Map(); S.wq.forEach(w => w.no && by.set(wqKeyNo(w.no), w)); const reply = new Map();
   for (const w of S.wq) if (wqDir(w) === "in") for (const r of [...(w.refs || []), ...((w.body || "").match(/\d{4}-\d{4}/g) || [])]) { const o = by.get(wqKeyNo(r)); if (o && o !== w && wqDir(o) === "out" && !reply.has(o.id)) reply.set(o.id, w); }
