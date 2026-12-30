@@ -5,7 +5,7 @@ S.wq = []; S.wqSync = null; S.permits = []; S.pAssets = {}; S.grants = [];
 /* PERF31 (طلب يوسف 2026-11-29): كل الأعمدة عدا actions (نحو 30% من الحمولة)، فهي لا تُقرأ إلا في نافذة الكتاب (wqLinksBox)
    فتُجلب عند فتحه (wqForm أدناه). عمود جديد في watheqa_docs يُضاف هنا. والإعداد يُقرأ بالتوازي بدل انتظار الكتب. */
 const WQ_COLS = "id,no,subj,body,dir,doc_date,kind,parent,parent_by,refs,links,status,approval,act_ok,signer,to_whom,sender,synced_at,last_action,action_state,created,att_meta,att_text,appr_scope"; /* v201: المرفقات ونصها */
-async function loadWqBase(){ const now = latest("wq"), [r, s] = await Promise.all([sbAll("watheqa_docs", { select:WQ_COLS, order:[["id", false]] }), sb.from("settings").select("value").eq("key", "watheqa_sync").maybeSingle()]);
+async function loadWqBase(){ if (!wqOn()) { S.wq = []; S.wqSync = null; return; } const now = latest("wq"), [r, s] = await Promise.all([sbAll("watheqa_docs", { select:WQ_COLS, order:[["id", false]] }), sb.from("settings").select("value").eq("key", "watheqa_sync").maybeSingle()]);
   if (!now()) return; if (!r.error) { const had = new Map((S.wq || []).filter(w => w.actions !== undefined).map(w => [w.id, w])); S.wq = r.data || S.wq || []; for (const w of S.wq) { const o = had.get(w.id); if (o && w.actions === undefined && o.synced_at === w.synced_at) w.actions = o.actions; } } /* الحركات لا تأتي مع القائمة، فتُنقل من الصف السابق ما لم تُجدَّد مزامنته */ S.wqSync = s.data?.value || null; }
 async function wqLoadActions(w){ if (!w || w.actions !== undefined) return false; const { data, error } = await sb.from("watheqa_docs").select("actions").eq("id", w.id).maybeSingle(); if (error) return false; w.actions = data?.actions ?? null; return true; }
 async function loadPermitsBase(){ const now = latest("permits"), { data, error } = await sbAll("permits", { order:[["issued_at", false]] }); if (!error && now()) S.permits = data || S.permits || []; let a = womenOnly() ? { data:null } : await sb.rpc("permit_assets_get"); if (p0Missing(a.error)) { const x = await sb.from("settings").select("value").eq("key", "permit_assets").maybeSingle(); a = { data:x.data?.value }; } S.pAssets = (!a.error && a.data) || {}; const g = await sbAll("permit_grants", { order:[["created_at", false]], max:500 }); if (!g.error) S.grants = g.data || S.grants || []; }
@@ -23,7 +23,7 @@ function wqLiveGot(n){ if (!n?.id) return; if ((n.att_text !== undefined && n.bo
   if (!wqLvNew.size) setTimeout(wqLiveFill, 600); wqLvNew.set(n.id, n); }
 /* المزامنة تصل حدثًا لكل كتاب: الصفحة تُرسم مرة للدفعة لا مرة لكل كتاب، ومثلها إصدار التصاريح دفعة */
 let wqLvT = 0; const wqLvV = new Set(); function wqLiveSoon(...views){ views.forEach(v => wqLvV.add(v)); wqLvT ||= setTimeout(() => { wqLvT = 0; const hit = wqLvV.has(S.view); wqLvV.clear(); if (hit && $("#drawer").hidden) render(); }, 400); }
-function liveWq(){ if (wqCh) sb.removeChannel(wqCh); wqCh = sb.channel("wq").on("postgres_changes", { event:"*", schema:"public", table:"watheqa_docs" }, p => wqLiveGot(p.new))
+function liveWq(){ if (wqCh) sb.removeChannel(wqCh); wqCh = sb.channel("wq").on("postgres_changes", { event:"*", schema:"public", table:"watheqa_docs" }, p => wqOn() && wqLiveGot(p.new))
   .on("postgres_changes", { event:"*", schema:"public", table:"permits" }, p => { S.permits = liveRows(S.permits, p); wqLiveSoon("permits"); })
   .on("postgres_changes", { event:"*", schema:"public", table:"permit_grants" }, p => { if (p.new?.id) S.grants = [p.new, ...S.grants.filter(x => x.id !== p.new.id)]; wqLiveSoon("permits", "tasks", "home"); }).subscribe(); }
 const wqDate = w => { const m = (w.doc_date || "").match(/(\d{2})\/(\d{2})\/(\d{4})/); return m ? `${m[3]}-${m[2]}-${m[1]}` : (w.created || "").replace(/\//g, "-").slice(0, 10); };
@@ -67,11 +67,13 @@ const wqKeyNo = n => String(n || "").split("-").sort().join("-");
 const wqClean = s => String(s || "").replace(/السيد[ةه]?\s+الفاضل[ةه]?|السادة\s+الأفاضل|المحترم[ةه]?|المحترمين|\/|#\d+/g, " ").replace(/\s+/g, " ").trim();
 const wqFrom = w => (String(w.body || "").match(/(?:تهدي|يهدي)\S*\s+((?:إدارة|ادارة|مكتب)\s+[^،,.]{3,45}?)\s+(?:أطيب|اطيب|خالص)/) || [])[1] || wqClean(wqWho(w));
 const wqCommName = w => { const m = String(w.subj || "").match(/للجالي[ةه]\s+(\S+)(?:\s+(\S+ي[ةه]))?/); return m ? [m[1], m[2]].filter(Boolean).join(" ").replace(/[()]/g, "") : ""; };
-const WQ_REJ = /(عدم الموافق|نعتذر|يتعذر|تعذّر|تعذر|لا يمكن|عدم إمكان|عدم امكان|لا نوافق|غير موافق|رفض)/;
+/* ورفض سابق يُذكر قبل «لا مانع» ليس رفض الكتاب (2611-1253-02)، ورفض يأتي بعدها رفض يُراجع. «التي تمت الموافقة عليها» وصف لا حكم */
+const WQ_YES = /لا\s*مانع|تمت?\s+الموافق[ةه]|بموافق[ةه]/;
 /* الرفض الصريح («نحيطكم علمًا بعدم الموافقة على…») يغلب علامة الموافقة، إلا موافقة جزئية حكم بها الخادم (appr_scope): استثناء درس ليس رفض الكتاب */
 const WQ_EXPL = /(?:بعدم|عدم)\s+(?:ال)?موافق[ةه]/;
 const wqWhy = w => { const m = String(w.body || "").match(/عدم\s+(?:ال)?موافق[^.\n]*?(?:نظر[اً]*\s+(?:ل|إلى)\s*|وذلك\s+)([^.\n؛]{4,140})/); return m ? m[1].trim() : ""; };
-const wqRes = w => w.appr_scope && w.approval ? "ok" : WQ_EXPL.test(w.body || "") ? "no" : w.approval ? "ok" : WQ_REJ.test(w.body || "") ? "no" : "";
+const wqYesText = w => String(w.body || "").replace(/تمت?\s+الموافق[ةه]\s+علي(?:ها|هم|هما|ه)/g, "");
+const wqRes = w => w.appr_scope && w.approval ? "ok" : WQ_EXPL.test(w.body || "") && !(w.approval && WQ_YES.test(wqYesText(w).split(WQ_EXPL).pop())) ? "no" : w.approval ? "ok" : WQ_NO.test(w.body || "") ? "no" : "";
 function wqIndex(){ const by = new Map(); S.wq.forEach(w => w.no && by.set(wqKeyNo(w.no), w)); const reply = new Map();
   for (const w of S.wq) if (wqDir(w) === "in") for (const r of [...(w.refs || []), ...((w.body || "").match(/\d{4}-\d{4}/g) || [])]) { const o = by.get(wqKeyNo(r)); if (o && o !== w && wqDir(o) === "out" && !reply.has(o.id)) reply.set(o.id, w); }
   for (const w of S.wq) if (w.parent && !reply.has(w.parent) && wqParent(w)) reply.set(w.parent, w);
@@ -113,7 +115,7 @@ function vWatheqa0(){
   return `<div class="wq-head panel"><div class="panel-b"><div>${wqSyncLine()}<span class="s">${esc(I.why || arCount(base.length, "كتاب"))}</span>${wqNowLine()}</div>
       <div class="br-acts">${wqNowBtn()}<button type="button" class="btn" data-ext="${WATHEQA}">فتح وثيقة</button></div></div></div>
     ${wqkPane()}<div class="wq-tiles">${tiles.map(([k, t, s, n, c]) => `<button type="button" class="wq-tile ${c}${tab === k ? " on" : ""}" data-wqt="${tab === k ? "all" : k}"><b class="num">${n}</b><span>${t}</span><small>${s}</small></button>`).join("")}</div>
-    ${part(woPanel)}${part(wqTodoBox)}${part(wpBox)}<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input type="search" class="f" id="wqq" data-fk="wqq" placeholder="ابحث برقم الكتاب أو الجالية أو اسم المنسق أو المسجد…" value="${esc(S.f.wqq || "")}"></div>
+    ${part(woPanel)}${part(wqTodoBox)}${part(hlxBox)}${part(wpBox)}<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input type="search" class="f" id="wqq" data-fk="wqq" placeholder="ابحث برقم الكتاب أو الجالية أو اسم المنسق أو المسجد…" value="${esc(S.f.wqq || "")}"></div>
       ${tab !== "all" ? `<button type="button" class="btn btn-ghost" data-wqt="all">عرض الكل (${base.length})</button>` : ""}</div>
     <div class="wq-list">${groups.map(([m, G]) => `<div class="wq-mh">${m ? monLabel(m) : "بدون تاريخ"} <span class="num">${G.length}</span></div>${G.map(card).join("")}`).join("") || `<div class="empty">لا توجد كتب في هذا التصنيف</div>`}</div>`;
 }

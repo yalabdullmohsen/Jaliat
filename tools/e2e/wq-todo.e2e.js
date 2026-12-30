@@ -1,5 +1,5 @@
 // «المطلوب منك الآن» في وثيقة (صورة يوسف 22/12/2026): التجديد الذي صدرت تصاريحه لا يُطلب إصداره، وما وصل حساب المنسق يخرج من القائمة،
-// وما ليس لمنسقه حساب يبقى، وسطر «على كتابنا» يظهر في صف الرد نفسه لا في أول القائمة. بيانات اصطناعية.
+// وما صدر تصريحه يخرج كله، وسطر «على كتابنا» يظهر في صف الرد نفسه لا في أول القائمة. بيانات اصطناعية.
 const path = require("node:path"), http = require("node:http"), fs = require("node:fs"), assert = require("node:assert/strict");
 const { chromium } = require(process.env.PW || "/opt/npm-tools/node_modules/playwright"), ROOT = path.join(__dirname, "..", ".."), SHOTS = process.env.SHOTS || "";
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".woff2": "font/woff2" };
@@ -21,7 +21,7 @@ const seed = () => { const D = window.__DB, day = n => new Date(Date.now() + n *
     await p.goto(`${base}/index.html`); await p.waitForFunction(() => typeof S === "object" && S.me && typeof wqTodo === "function", null, { timeout: 20000 }); await p.waitForTimeout(900);
     await p.evaluate(() => { document.getElementById("tg")?.remove(); go("watheqa"); }); await p.waitForFunction(() => typeof PLV === "object" && PLV.M && S.wq?.length, null, { timeout: 8000 }); await p.waitForTimeout(500);
     if (process.env.DBG) console.log(await p.evaluate(() => JSON.stringify(wqTodo().map(x => [x.w.no, x.k, x.step]))));
-    assert.deepEqual(await p.evaluate(() => wqTodo().map(x => [x.w.no, x.k])), [["2612-1003-02", 2]], "الباقي: من ليس لمنسقه حساب فقط");
+    assert.deepEqual(await p.evaluate(() => wqTodo().map(x => [x.w.no, x.k])), [], "ما صدرت تصاريحه لا يبقى في القائمة، أُرسل أو لم يُرسل (يوسف 30/12/2026)");
     const rows = await p.evaluate(() => [...document.querySelectorAll('.wq-i[data-wq]')].map(r => [r.dataset.wq, /على كتابنا/.test(r.textContent)])); assert.ok(rows.length >= 4, "صفوف " + rows.length);
     assert.ok(rows.every(([id, on]) => on === /^20/.test(id)), "سطر الربط في غير صفه: " + JSON.stringify(rows));
     assert.deepEqual(await p.evaluate(() => ["201", "203"].map(id => { const r = document.querySelector(`.wq-i[data-wq="${id}"]`); return [/منجز/.test(r.textContent), /أبلغ المنسق/.test(r.textContent)]; })), [[true, false], [false, true]], "حالة الصف تطابق القائمة");

@@ -1,6 +1,6 @@
 /* ================= v79: كتاب وثيقة بمسار واحد واضح: اقرأ الكتاب، سجّل الموافقة، أصدر التصاريح، أرسلها للمنسق.
    حلّت هذه الدالة محل عشر طبقات كانت تضيف أزرارها فوق بعض؛ والكتاب يُعرض كاملًا داخل النظام (ورقة + PDF) بدل فتح وثيقة الرسمية ================= */
-const wqIsApproval = w => !!(w.approval || w.act_ok || wqKids(w).some(k => wqRes(k) === "ok"));
+const wqIsApproval = w => !!(w.approval && wqRes(w) !== "no" || w.act_ok || wqKids(w).some(k => wqRes(k) === "ok"));
 const wqActsOf = w => { const nos = new Set([w.no, wqParent(w)?.no, ...wqKids(w).map(k => k.no)].filter(Boolean)); return S.E.filter(e => nos.has(e.doc) && !["ملغى", "مكتمل"].includes(e.status)); };
 /* الموافقة المجدَّدة ليست تسجيلًا للموافقة الجديدة */
 const wqRegNo = w => { const ren = pRenOf(wqParent(w) || w); return [w.no, ...(w.refs || []), wqParent(w)?.no, ...wqKids(w).map(k => k.no)].find(r => r && r !== ren && docBy[r]) || ""; };
@@ -100,16 +100,16 @@ document.addEventListener("click", async ev => { const t = ev.target.closest("[d
 
 /* ---------- «المطلوب منك الآن»: أعلى صفحة وثيقة، لكل كتاب خطوته التالية وزرها ---------- */
 function wqTodo0(){ if (!S.canWrite) return []; const out = [];
-  for (const w of S.wq) { if (wqDate(w) < WQ_FROM || S.wqn.has(w.id) || wqDir(w) !== "in") continue;
+  for (const w of S.wq) { if (wqDate(w) < WQ_FROM || S.wqn.has(w.id) || wqDir(w) !== "in" || wqHallW(w)) continue;   /* حجز المسرح والقاعات قسم وحده (add468) */
     const comm = (typeof wqComm === "function" && wqComm(w)) || "";
     if (!wqIsApproval(w)) { if (wqOutcome(w) === "اعتذار") out.push({ w, comm, k:3, step:wqPermitsOf(w, wqActsOf(w)).some(p => !p.revoked && p.until >= TODAY) ? "اعتذار وله تصريح ساري: راجع التصريح ثم أبلغ المنسق" : "اعتذار: أبلغ المنسق", btn:`<button class="btn btn-ok" type="button" data-wnq="${esc(w.id)}">أبلغ المنسق</button>` }); continue; }
     const acts = wqActsOf(w), inSys = wqRegNo(w), perms = wqPermitsOf(w, acts), can = canPermit(), pend = can && inSys ? pWqItems(w).length : 0;
+    if (!inSys && perms.length && !pWqItems(w).length && !pRevOf(w).length) continue;   /* صدرت تصاريحه مباشرة */
     if (!inSys) out.push({ w, comm, k:0, step:"١. تسجيل الموافقة", btn:`<button class="btn btn-primary" type="button" data-wqap="${esc((w.approval ? w : (wqKids(w).find(k => k.approval) || w)).id)}">سجّل الموافقة</button>` });
     else if (!perms.length && wqAllCut(w)) { if (wqAns(w).cut.some(x => x.state === "excluded")) out.push({ w, comm, k:3, step:"استثنته الجهة: أبلغ المنسق", btn:`<button class="btn btn-ok" type="button" data-go="permits">أبلغ المنسق</button>` }); }
     else if (!perms.length && pauHeldW(w)) continue;   /* معلّقة على جهة أخرى: تُحسم من لوحة التصاريح */
     else if (!perms.length || pend || pRevOf(w).length && perms.every(plvOf)) out.push({ w, comm, k:1, step:"٢ إصدار التصريح", btn: !can ? `<span class="s">بانتظار من يصدر التصريح</span>` : pend > 1 ? `<button class="btn btn-primary" type="button" data-pwball="${esc(w.id)}">أصدر التصاريح (${pend})</button>` : `<button class="btn btn-primary" type="button" data-pwball="${esc(w.id)}">أصدر التصريح</button>` });
-    else if (wqDelivered(w)) continue;
-    else out.push({ w, comm, k:2, step:"٣ إرسال التصريح للمنسق", btn: perms.length === 1 ? `<button class="btn btn-ok" type="button" data-permit="${esc(perms[0].id)}">أرسله للمنسق</button>` : `<button class="btn btn-ok" type="button" data-wqsendall="${esc(w.id)}">أرسلها للمنسق (${perms.length})</button>` }); }
+    else if (pRevOf(w).length) out.push({ w, comm, k:2, step:"مراجعة الموافقة", btn:"" }); }   /* ما صدرت تصاريحه كلها يخرج (يوسف 30/12/2026)، وإرسالها من صفحة التصاريح */
   return wqCaseTodo(out).sort((a, b) => a.k - b.k || wqDate(b.w).localeCompare(wqDate(a.w))); }
 function wqTodoBox(){ const L = wqTodo(); if (!S.canWrite) return "";
   if (!L.length) return wqSyncInfo().late ? `<div class="wqtodo ok wait">${ei("hourglass")}<b>لا يمكن التأكد من الكتب الجديدة قبل اكتمال المزامنة</b></div>` : `<div class="wqtodo ok">${ei("check")}<b>لا يوجد كتاب ينتظر إجراءً منك</b></div>`; wqCaseTimes(L);

@@ -91,6 +91,9 @@ async function legacy(who: Who, all: any[], reqId: number | null) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
+    // بلا أي وسيلة تعريف لا يُقرأ الجسم: كان 60 م.ب يُقرأ من مجهول قبل الرفض
+    if (!["x-sig", "x-key", "authorization"].some((h) => req.headers.get(h))) return new Response("forbidden", { status: 403, headers: CORS });
+    if (Number(req.headers.get("content-length") || 0) > 40 * 1024 * 1024) return fail(413, "too_large");
     const body = await req.text();
     if (body.length > 40 * 1024 * 1024) return fail(413, "too_large");
     const who = await caller(req, body);

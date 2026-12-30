@@ -6,7 +6,9 @@ infra() { [ -n "$1" ] && ! printf '%s\n' "$1" | grep -qvE '^(المتصفح|ال
 git config core.hooksPath .githooks   # يمنع commit أو دفع أي بيانات حساسة
 G=yalabdullmohsen/Jaliat; R=https://github.com/$G.git; H=$(git rev-parse HEAD); V=$(git show HEAD:sw.js | grep -o 'jaliyat-v[0-9]*' | head -1); T0=$(date +%s)
 git fetch -q $R +main:refs/tmp/main || { echo "تعذّر الوصول إلى GitHub"; exit 1; }
-[ "$(git rev-parse refs/tmp/main)" = "$H" ] && { echo "نُشر: $V (منشورة من قبل، لا إعادة)"; exit 0; }
+# «نُشر» بعد ظهورها على الموقع نفسه: طلب بناء Pages قد يفشل والبوابة ناجحة
+live() { local i; for i in $(seq 30); do curl -sm 10 "https://injazkwt.com/sw.js?x=$RANDOM" | grep -q "$V'\|$V\"" && { echo "نُشر: $V ($1، وظهرت على الموقع)"; exit 0; }; sleep 8; done; echo "دُمجت $V ولم تظهر على الموقع خلال 4 دقائق: راجع بناء Pages"; exit 3; }
+[ "$(git rev-parse refs/tmp/main)" = "$H" ] && live "منشورة من قبل، لا إعادة"
 git merge-base --is-ancestor refs/tmp/main HEAD || { echo "main ليس سلفًا لعملك: ادمجه أولًا"; exit 1; }
 run() { timeout 30 gh run list -R $G -w gate.yml -b release -L 5 --json status,conclusion,headSha,databaseId -q "[.[]|select(.headSha==\"$H\")][0]|\"\(.status) \(.conclusion) \(.databaseId)\"" 2>/dev/null; }
 case "$(run)" in queued*|in_progress*|waiting*|pending*) echo "هذه النسخة تُفحص الآن: انتظار نتيجتها بلا دفع ثانٍ";; *)
@@ -22,4 +24,5 @@ again=; for i in $(seq 270); do sleep 5; r=$(run); id=${r##* }; end=; case "$r" 
         ok=; for k in $(seq 24); do sleep 5; case "$(run)" in queued*|in_progress*|waiting*|pending*|"completed success"*) ok=1; break;; esac; done
         [ -n "$ok" ] && continue; echo "أُعيدت الوظيفة ولم تظهر حالتها بعد: أعد تشغيل publish.sh لمتابعة النتيجة نفسها"; exit 3; fi
       echo "لم يُنشر: فشلت وظيفة ($b)، التفاصيل: gh run view $id --log-failed"; exit 1; fi; [ -n "$end" ] && break; fi; done
-git fetch -q $R +main:refs/tmp/main; [ "$(git rev-parse refs/tmp/main)" = "$H" ] && echo "نُشر: $V (البوابة $(( $(date +%s) - T0 ))ث)" || { case "$r" in completed*) echo "لم يُنشر: $r"; exit 1;; *) echo "ما زالت البوابة تعمل بعد المهلة ($r): أعد تشغيل publish.sh لمتابعة النتيجة نفسها"; exit 3;; esac; }
+git fetch -q $R +main:refs/tmp/main; [ "$(git rev-parse refs/tmp/main)" = "$H" ] && live "البوابة $(( $(date +%s) - T0 ))ث"
+ { case "$r" in completed*) echo "لم يُنشر: $r"; exit 1;; *) echo "ما زالت البوابة تعمل بعد المهلة ($r): أعد تشغيل publish.sh لمتابعة النتيجة نفسها"; exit 3;; esac; }

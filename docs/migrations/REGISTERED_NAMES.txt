@@ -518,3 +518,7 @@ v828a_req_fix
 v829a_load
 v829b_light
 v830a_aka_match
+v831a_late_memo
+v831b_hold_dates
+v832a_wq_com_m_only
+v833a_hall_pending

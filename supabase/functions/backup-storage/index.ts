@@ -4,7 +4,7 @@
 // v3 (B26، 15/12/2026): كان يوقّع كل ملف بطلب مستقل (694 ملفًا ← توقف عند 150 ثانية، وفشل النسخ منذ 11/12). الآن التوقيع دفعات والجرد متوازٍ،
 //   ومخزن wq-att المؤقت خارج النسخ (أصله في وثيقة وبياناته في القاعدة) ويُذكر في skipped.
 //   جسم اختياري للنسخ التفاضلي: { known: [{ bucket, path, etag }] } ← لا رابط لما لم يتغيّر (unchanged: true). { transient: true } يضم المؤقت.
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { inventory } from "../_shared/backup_storage.ts";
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");

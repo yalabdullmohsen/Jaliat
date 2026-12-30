@@ -49,7 +49,11 @@ const ansTitle = A => A.ok.length ? (A.cut.length === 1 ? "تمت الموافق
 /* سبب الاستثناء بكلام مفهوم: رفض الموعد غير رفض الدرس */
 const pauWhy = x => { if (x.detail?.dec !== "time") return x.reason || ""; const m = /(لمخالفة[^،.]*)/.exec(x.reason || ""); return `الموعد فقط غير مقبول${m ? " " + m[1] : ""}، والدرس نفسه غير مرفوض`; };
 /* موعد الدرس من جدول الكتاب نفسه، وإلا من النشاط المسجّل */
-const wtAreas = () => [...new Set(S.mosques.map(m => String(m.area || "").replace(/\s*\(?ق\s*\d+\)?$/, "").trim()).filter(a => a.length > 1))], wtRead = w => WT.parse(w?.body, wtAreas(), S.mosques.map(m => m.name).filter(n => String(n || "").length > 3));
+/* الجدول يُقرأ مرة لكل نص كتاب ما بقيت قائمة المساجد كما هي: كان يُعاد لكل كتاب في كل رسم (الرئيسية 1.4 ثانية). النتيجة للقراءة فقط */
+const WTM = { src:null, len:0, areas:[], names:[], by:new Map() };
+const wtSrc = () => { const L = S.mosques; if (WTM.src !== L || WTM.len !== L.length) { WTM.src = L; WTM.len = L.length; WTM.by.clear(); WTM.names = L.map(m => m.name).filter(n => String(n || "").length > 3);
+    WTM.areas = [...new Set(L.map(m => String(m.area || "").replace(/\s*\(?ق\s*\d+\)?$/, "").trim()).filter(a => a.length > 1))]; } return WTM; };
+const wtRead = w => { const M = wtSrc(), b = w?.body || ""; if (!M.by.has(b)) { if (M.by.size >= 3000) M.by.clear(); M.by.set(b, WT.parse(b, M.areas, M.names)); } return M.by.get(b); };
 function pauWhen(x){ const w = wqById(x.letter_id) || wqById(x.reply_id), r = wtRead(w)?.rows.find(y => y.n === x.detail?.row); if (r) return `${r.day}، ${r.time}`; const e = S.byId.get(x.act_id); return e ? [(e.days || []).map(d => DAYS[d]).filter(Boolean).join(" و"), e.time].filter(Boolean).join("، ") : ""; }
 const ansCut = x => { const d = x.detail || {}, R = [["الموعد", pauWhen(x)], ["المسجد", String(d.mosque || "").replace(/^مسجد\s+/, "")], ["السبب", pauWhy(x)], ["المطلوب", x.state === "excluded" ? d.todo : "أُبلغ المنسق"]].filter(r => r[1]);
   return `<div class="wt-cut"><b>${esc("المستثنى: " + (d.lect || "الدرس " + d.row))}</b><dl>${R.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></div>`; };

@@ -7,13 +7,14 @@
 .sr-grid th,.sr-grid td{white-space:nowrap}.sr-grid th.c,.sr-grid td.c{text-align:center}
 .sr-grid td:is(.nm,:not([class])){white-space:normal;min-width:7.5em}.sr-grid td.nm{font-weight:600}.sr-grid td.nm .s{display:block;font-weight:400}
 .sr-grid tbody tr{cursor:default}
+#srgov~.legend{--t1:var(--color-khatib-substitute)}
 .sr-cell{min-width:86px;border:1px dashed var(--line);background:var(--surface);border-radius:var(--radius-sm);padding:5px 8px;font-size:var(--fs-xs);font-weight:700;color:var(--muted)}
 .sr-cell:hover:not(:disabled){border-style:solid;border-color:var(--primary)}
 .sr-cell.ok{background:var(--oks);color:var(--ok);border:0}.sr-cell.gold{background:var(--gold-soft);color:var(--gold);border:0}
-.sr-cell.t1{background:var(--t1s);color:var(--t1);border:0}.sr-cell.bad{background:var(--bads);color:var(--bad);border:0}
+.sr-cell.t1{background:var(--color-khatib-substitute-soft);color:var(--color-khatib-substitute);border:0}.sr-cell.bad{background:var(--bads);color:var(--bad);border:0}
 .sr-pop{position:fixed;z-index:50;width:300px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:0 16px 40px var(--pal-black-a25);padding:12px;display:grid;gap:8px;font-size:var(--fs-md)}
 .sr-pop>button,.sr-other button{border:0;border-radius:var(--radius-sm);padding:9px 12px;text-align:right;font-weight:600}
-.sr-pop .ok{background:var(--oks);color:var(--ok)}.sr-pop .gold{background:var(--gold-soft);color:var(--gold)}.sr-pop .t1{background:var(--t1s);color:var(--t1)}.sr-pop .bad{background:var(--bads);color:var(--bad)}.sr-pop .clr{background:var(--surface-2);color:var(--muted)}
+.sr-pop .ok{background:var(--oks);color:var(--ok)}.sr-pop .gold{background:var(--gold-soft);color:var(--gold)}.sr-pop .t1{background:var(--color-khatib-substitute-soft);color:var(--color-khatib-substitute)}.sr-pop .bad{background:var(--bads);color:var(--bad)}.sr-pop .clr{background:var(--surface-2);color:var(--muted)}
 .sr-other{display:grid;gap:6px;border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px}.sr-other .f{width:100%}
 .sr-sheet{padding:20px}
 .sr-h{justify-items:center;text-align:center;margin-bottom:14px}

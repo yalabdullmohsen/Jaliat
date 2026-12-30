@@ -6,7 +6,7 @@ Object.assign(WO_ST, WO_ST2);
 const wqBridge = () => { const d = document.documentElement.dataset; return d.copilotBridge === "ready" && parseFloat(d.copilotBridgeV || "0") >= 3 ? "ok" : d.copilotBridge ? "old" : "none"; };
 async function wqCfgLoad(){ if (WQ.cfg) return WQ.cfg; try { const { data } = await sb.from("settings").select("value").eq("key", "wq_cfg").maybeSingle(); WQ.cfg = data?.value || { draftFor:"", direct:[] }; } catch (_) { WQ.cfg = { draftFor:"", direct:[] }; } return WQ.cfg; }
 async function woLoad(){ const { data } = await sb.from("watheqa_outbox").select("id,no,gov,to_whom,subj,status,result,created_by,created_at,done_at,src,mode,step,wq_ref,claimed_at").order("created_at", { ascending:false }).limit(60); S.wqOut = data || S.wqOut || []; S.wqOutR = null; if (S.view === "watheqa") render(); wqTick(); }
-async function woQueue(btn){ const shut = drawerNow(); if (!S.letters?.length) return; const miss = S.ltSrc?.ready ? [] : woGate(S.ltSrc?.src); if (miss.length) return toast("أكمل أولًا: " + miss.join("، "));
+async function woQueue(btn){ if (!wqOn()) return toast("وثيقة لقسم الجاليات فقط"); const shut = drawerNow(); if (!S.letters?.length) return; const miss = S.ltSrc?.ready ? [] : woGate(S.ltSrc?.src); if (miss.length) return toast("أكمل أولًا: " + miss.join("، "));
   const cfg = await wqCfgLoad(), mode = (cfg.direct || []).includes(S.me?.id) ? "send" : "draft";
   if (mode === "send" && !(await uiConfirm(`ستُفتح وثيقة و${S.letters.length > 1 ? "الكتب معبّأة" : "الكتاب معبّأً"} للإرسال من حسابك. لا يُرسل شيء آليًا: راجع ثم اضغط «إرسال» بنفسك داخل وثيقة.`, { title:"تجهيز الإرسال في وثيقة", ok:"تجهيز في وثيقة" }))) return;
   btn.disabled = true; btn.textContent = "جارٍ التجهيز…";

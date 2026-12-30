@@ -5,7 +5,7 @@ const read=(p)=>fs.readFileSync(p,"utf8");
 const htmlWithoutSchema=p=>p.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g,"");
 const schema=p=>JSON.parse(p.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
 const canonical="https://injazkwt.com/about/", english=canonical+"en/";
-const deptPaths=["jaliyat-women","introducing-islam"];
+const deptPaths=["jaliyat-men","jaliyat-women","introducing-islam"];
 test("خريطة إنجاز تحصر الفهرسة في الصفحات التعريفية العامة",()=>{
  const sitemap=read("about/sitemap.xml"),about=read("about/index.html"),en=read("about/en/index.html");
  assert.deepEqual([...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]),[canonical+"sitemap.xml"]);
@@ -42,7 +42,7 @@ test("صفحات الدخول والعمل والتسجيلات لا تُعرض 
 });
 
 test("لكل قسم عنوان فريد ورابط عام، والبوابة المشتركة تظل خارج الخريطة",()=>{
- const labels=["إنجاز الجاليات نساء","إنجاز التعريف بالإسلام"];
+ const labels=["إنجاز الجاليات رجال","إنجاز الجاليات نساء","إنجاز التعريف بالإسلام"];
  for(const [i,d] of deptPaths.entries()){
   const path="about/"+d+"/",p=read(path+"index.html");
   assert.ok(p.includes("<h1>"+labels[i]+"</h1>"));
@@ -95,9 +95,21 @@ test("هوية إنجاز ثنائية اللغة وزر الدخول ينتقل
  assert.match(read("about/site.css"),/\.access-hub \.access-card\{[^\n]*min-height:70px/);
 });
 
-test("صفحة «رجال» القديمة تُحوَّل فورًا إلى الصفحة المعتمدة، وتخرج من الخريطة والروابط (أمر يوسف 23/12/2026)",()=>{
- for(const [p,to] of [["about/jaliyat-men/index.html",canonical],["about/en/jaliyat-men/index.html",english]]){
-  const h=read(p); assert.ok(h.includes('rel="canonical" href="'+to+'"')); assert.ok(h.includes('http-equiv="refresh" content="0; url='+to+'"')); assert.doesNotMatch(h,/<h1|hreflang/);
+test("صفحتا رجال مستقلتان في البحث، وتظل بوابة الدخول المشتركة خاصة (أمر يوسف 29/12/2026)",()=>{
+ for(const [prefix,lang,dir,title] of [["","ar-KW","rtl","إنجاز الجاليات رجال"],["en/","en-KW","ltr","Injaz Jaliyat – Men"]]){
+  const path="about/"+prefix+"jaliyat-men/",h=read(path+"index.html");
+  assert.ok(h.includes('<html lang="'+lang+'" dir="'+dir+'">'));
+  assert.ok(h.includes("<h1>"+title+"</h1>"));
+  assert.doesNotMatch(h,/http-equiv="refresh"|noindex/i);
+  assert.ok(h.includes('href="/portal.html"'));
+  assert.ok(read("about/"+prefix+"index.html").includes('href="/'+path+'"'));
+  assert.match(h,lang==="ar-KW"?/دون عرض أي بيانات داخلية للقسم/:/Department records are not visible here/);
+  assert.match(h,lang==="ar-KW"?/رقم الطلب واسم المسجد واسم المحاضر، عند توفرها، على تحديد الطلب/:/request number, mosque name and lecturer name, when available, help you identify it/);
+  assert.doesNotMatch(h,/وابحث برقم الطلب|search by request number/i);
+  for(const d of deptPaths.filter(x=>x!=="jaliyat-men")){
+   assert.ok(h.includes('href="/about/'+prefix+d+'/"'));
+   assert.ok(read("about/"+prefix+d+"/index.html").includes('href="/'+path+'"'));
+  }
  }
- for(const p of ["about/sitemap.xml","about/index.html","about/en/index.html",...deptPaths.flatMap(d=>["about/"+d+"/index.html","about/en/"+d+"/index.html"])])assert.doesNotMatch(read(p),/jaliyat-men/,p);
+ assert.doesNotMatch(read("about/sitemap.xml"),/portal\.html|auth\.html|sermon\.html|verify\.html/);
 });

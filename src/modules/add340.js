@@ -5,7 +5,7 @@
       مع «المنسقون» في النظام (جديد، تغيّر الهاتف، مطابق، مكرر، ناقص، وفي النظام ولم يُذكر).
    3) زر «اعتماد وإضافة الأنشطة للنظام» لا يظهر لطلب بلا أنشطة (تحديث بيانات، حجز قاعة). */
 const RQ340_DONE = ["معتمد", "مرفوض", "مكتمل", "ملغى"];
-const phTail = p => String(p || "").replace(/\D/g, "").slice(-8);
+const phTail = p => String(p || "").replace(/[٠-٩۰-۹]/g, c => c.charCodeAt(0) % 16).replace(/\D/g, "").slice(-8);
 const nm340 = s => String(s || "").replace(/[ً-ٰٟ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").trim();
 function rq340Owner(r){ const o = r.data?.owner; return o?.id ? o : null; }
 /* The request is the source of truth; these are not additional tasks or database writes. */

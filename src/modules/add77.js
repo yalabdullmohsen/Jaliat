@@ -9,8 +9,11 @@ const permitActSweep = (() => { let busy = false; const failed = new Set();
   const typeOf = t => /دور/.test(t || "") ? "دورة علمية" : /محاضر/.test(t || "") ? "محاضرة دينية" : "درس ديني";
   const weekdayOf = d => d ? [new Date(d + "T12:00:00").getDay()] : [];
   const commOf = names => { const k = new Set(); for (const e of S.E) if (e.comm && sameLect(lectNames(names.join(" / ")), e.names)) k.add(e.comm); return k.size === 1 ? [...k][0] : ""; };
+  /* درسان في كتاب واحد للمحاضر والمسجد واليوم نفسها بوقتين (2611-4809، الصفان 10 و11): النشاط الذي عليه تصريح الصف الآخر ليس نشاط هذا. القاعدة نفسها في arc01_permit_act (v834a) */
+  const hourOf = p => { const t = clean(p.data?.time).replace(/^.*،\s*/, ""); return /صلاة|المغرب|العشاء|الفجر|العصر|الظهر|\d:\d\d/.test(t) ? t : ""; };   /* الأيام والتكرار قبل الفاصلة ليست وقتًا */
+  const otherRow = (p, e) => { const no = p.data?.book?.no, h = hourOf(p); return !!no && !!h && S.permits.some(q => q.id !== p.id && !q.revoked && q.act_id === e.id && q.data?.book?.no === no && hourOf(q) && hourOf(q) !== h); };
   const existing = (p, names, m, days) => { if (!m) return null; const wanted = lectNames(names.join(" / ")), sl = slot(p.data?.prayer || p.data?.time);
-    const L = S.E.filter(e => !["ملغى", "مكتمل"].includes(e.status) && e.mosque === m.id && e.days.some(d => days.includes(d)) && sameLect(wanted, e.names));
+    const L = S.E.filter(e => !["ملغى", "مكتمل"].includes(e.status) && e.mosque === m.id && e.days.some(d => days.includes(d)) && sameLect(wanted, e.names) && !otherRow(p, e));
     return L.find(e => sl && e.sl && e.sl[0] === sl[0]) || L[0] || null; };
   async function linkOne(p){ const d = p.data || {}, names = lectsOf(d.sheikh), mp = mosParts(d.mosque), days = (d.days || []).length ? d.days : weekdayOf(d.date), id = "ap" + String(p.id).replace(/-/g, "").slice(0, 12);
     let m = mosFind(mp.name), act = S.acts.has(id) ? id : existing(p, names, m, days)?.id;

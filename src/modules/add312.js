@@ -131,7 +131,7 @@ if (typeof window !== "undefined") {
     const n = e.data.n, post = o => window.postMessage({ type:"jaliyat-auth", n, ...o }, location.origin);
     const was = S.brSched?.due; S.brSched = { state:e.data.state === "login" ? "login" : "ok", at:Date.now(), due:was };
     try {
-      if (!S.me || !S.canWrite || S.me.active === false) return post({ none:true });
+      if (!S.me || !S.canWrite || S.me.active === false || !wqOn()) return post({ none:true });
       const { data: { session } } = await sb.auth.getSession(); if (!session?.access_token) return post({ none:true });
       const by = await brRows(); WQS.sched = by.wq_sync_schedule || WQS.sched;
       S.brSched.due = S.brSched.state === "login" && brDue(by); if (!!was !== S.brSched.due && S.view === "home" && $("#drawer").hidden) render();
