@@ -113,3 +113,14 @@ test("صفحتا رجال مستقلتان في البحث، وتظل بوابة
  }
  assert.doesNotMatch(read("about/sitemap.xml"),/portal\.html|auth\.html|sermon\.html|verify\.html/);
 });
+
+test("صور المشاركة العامة تحمل نصًا بديلاً بلغة الصفحة",()=>{
+ for(const prefix of ["","en/"]){
+  const expected=prefix?"Injaz Jaliyat icon":"أيقونة منظومة إنجاز";
+  for(const dept of ["",...deptPaths.map(d=>d+"/")]){
+   const path="about/"+prefix+dept+"index.html",html=read(path);
+   assert.ok(html.includes('<meta property="og:image" content="https://injazkwt.com/icon-v2-512.png">'),path);
+   assert.deepEqual([...html.matchAll(/<meta property="og:image:alt" content="([^"]+)">/g)].map(m=>m[1]),[expected],path);
+  }
+ }
+});
