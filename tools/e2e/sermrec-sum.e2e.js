@@ -7,7 +7,7 @@ const TYPES = { ".html":"text/html", ".js":"text/javascript", ".css":"text/css",
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive:true });
 const seed = () => { const D = window.__DB, now = new Date().toISOString(), T = "نص الترجمة الكاملة للخطبة. ".repeat(40);
   const R = (id, kind, secs, sum) => ({ id, comm:"الاختبارية - منسق أول", dept:"com_m", khatib:"خطيب " + id, mosque:"مسجد التجربة", fri:now.slice(0, 10), lang:"الأردية", path:"x/" + id + ".m4a", secs, status:"done", kind, transcript:"original", translation:T, summary:sum, created_at:now, recorded_at:now });
-  D.sermon_recs = [R("s1", "sermon", 420, "ملخص الخطبة القصيرة: تحدث الخطيب عن التقوى."), R("s2", "sermon", 1080, "ملخص الخطبة المعتدلة عن الموت والاستعداد للآخرة."), R("s3", "sermon", 1680, "ملخص الخطبة الطويلة."), R("s4", "lesson", 300, "ملخص درس قصير لا ينبَّه عليه.")]; };
+  D.sermon_recs = [R("s1", "sermon", 420, "ملخص الخطبة القصيرة: تحدث الخطيب عن التقوى."), R("s2", "sermon", 1080, "ملخص الخطبة المعتدلة عن الموت والاستعداد للآخرة."), R("s3", "sermon", 1680, "ملخص الخطبة الطويلة."), R("s4", "lesson", 300, "ملخص درس قصير لا ينبَّه عليه."), {...R("s5", "sermon", 1080, "ملخص"),translation:"தமிழ் உரை"}, {...R("s6", "sermon", 1080, "ملخص"),flags:"النص غير مكتمل: أقصر بكثير من مدة التسجيل"}]; };
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]).replace(/^\/+/, "") || "index.html"); if (!f.startsWith(ROOT)) { r.writeHead(403); return r.end(); }
     fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type":TYPES[path.extname(f)] || "application/octet-stream" }); r.end(/index\.html$/.test(f) ? String(b).replace(/ integrity="[^"]*"/g, "") : b); }); }).listen(0);
@@ -28,7 +28,10 @@ const seed = () => { const D = window.__DB, now = new Date().toISOString(), T = 
     ok(/خطبة طويلة: 28 دقيقة/.test(c3), `${w}: الخطبة الطويلة بلا تنبيه`);
     ok(/ملخص درس قصير/.test(c4) && !/خطبة قصيرة/.test(c4), `${w}: الدرس نُبّه عليه`);
     ok(!/الوقت والملخص/.test(c2), `${w}: الملخص ما زال داخل التفاصيل`);
-    await p.click(`.sr-i:has([data-srplay="s2"]) details.sr-tr > summary`); await T();
+    ok(await p.$eval(`.sr-i:has([data-srplay="s2"]) details.sr-tr`,e => e.open && e.innerText.includes("نص الترجمة الكاملة")), `${w}: النص العربي لم يظهر مباشرة`);
+    ok(await p.$eval(`.sr-i:has([data-srplay="s5"]) details.sr-tr`,e => !e.innerText.includes("தமிழ் உரை") && e.innerText.includes("تحتاج استكمالًا") && !e.querySelector("[data-srcopy]")), `${w}: ظهر النص الأجنبي على أنه ترجمة`);
+    ok((await card("s6")).includes("النص العربي المتاح (غير مكتمل)"), `${w}: النص غير المكتمل غير مميز`);
+    await T();
     const g = await p.$eval(`.sr-i:has([data-srplay="s2"]) .sr-tw`, e => { const a = e.querySelector(".sr-ts").getBoundingClientRect(), t = e.querySelector("p:not(.sr-ts p)").getBoundingClientRect(); return { side:Math.abs(a.top - t.top) < 4 && a.right <= t.left + 2, hid:a.height === 0 }; });
     ok(w > 820 ? g.side : g.hid, `${w}: الملخص بجانب النص في الحاسوب، وغير مكرر في الجوال ${JSON.stringify(g)}`);
     /* v760: من لم يسجّل، ورسالة لكل منسق. التسجيل القصير والمسحوب لا يُحسبان، والذي بلا مسجد في الكشف يظهر */

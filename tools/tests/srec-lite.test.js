@@ -9,9 +9,9 @@ test("القائمة بلا نص، والنص المحمّل يبقى بعد ا�
   await X.srecRows(); const c = sel.find(x => x[0] === "sermon_recs")[1]; assert.doesNotMatch(c, /transcript|translation|\*/); assert.ok(S.srecs.every(r => r.lite));
   fail = true; assert.equal(await X.srecText(S.srecs), false); assert.ok(S.srecs[0].lite, "الفشل لا يُعدّ تحميلًا"); fail = false;
   assert.equal(await X.srecText([S.srecs[0]]), true); assert.deepEqual([S.srecs[0].translation, S.srecs[0].lite, S.srecs[1].lite], ["ترجمة a", false, true]);
-  await X.srecRows(); assert.equal(S.srecs[0].translation, "ترجمة a"); rows[0].status = "working"; await X.srecRows(); assert.equal(S.srecs[0].lite, true);
+  await X.srecRows(); assert.equal(S.srecs[0].translation, "ترجمة a"); rows[0].touched_at = "new-translation"; await X.srecRows(); assert.equal(S.srecs[0].lite, true); await X.srecText([S.srecs[0]]); rows[0].status = "working"; await X.srecRows(); assert.equal(S.srecs[0].lite, true);
 });
-test("بطاقة لم يُحمَّل نصها لا تقول إن التسجيل بلا كلام", () => { assert.match(A, /r\.lite \? "جارٍ تحميل الترجمة…" : r\.translation/); assert.match(M("add440"), /if\(r\.lite\)return/); });
+test("بطاقة لم يُحمَّل نصها لا تقول إن التسجيل بلا كلام", () => { assert.match(A, /r\.lite \? "جارٍ تحميل الترجمة…" : arOK/); assert.match(M("add440"), /if\(r\.lite\)return/); });
 test("مئة كتاب في دفعة: قراءة واحدة، ولا قراءتان معًا", async () => {
   let now = 1e6, loads = 0, timers = []; const WQX = { busy:false }, S = { view:"watheqa" }; let end;
   const soon = new Function("WQX", "S", "$", "wqxLoad", "render", "setTimeout", "Date", cut(M("add300"), "function wqxSoon(", "\n\n/* ---------- الربط") + "\nreturn wqxSoon;")(WQX, S, () => ({ hidden:true }), () => { loads++; WQX.busy = true; return new Promise(r => { end = () => { WQX.busy = false; r(); }; }); }, () => {}, (f, ms) => { timers.push([f, ms]); return timers.length; }, { now:() => now });
