@@ -42,7 +42,7 @@ const PR_ = {
 };
 if (typeof module !== "undefined") module.exports = PR_;
 
-if (typeof window !== "undefined" && typeof vHome === "function") {
+if (typeof window !== "undefined" && typeof vHome === "function") (function () {
   let M = null;
   function current() {
     if (!S_) { M = null; return null; }
@@ -125,4 +125,4 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
     return load(true);
   }
   document.addEventListener("visibilitychange", refreshOnReturn);
-}
+})();

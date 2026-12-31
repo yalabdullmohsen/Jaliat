@@ -18,7 +18,7 @@ async function liveBack() { if (REC) return; let A; try { A = (await QD.all()).f
 /* ===== البوابة تُفتح في وضع الطيران ===== */
 async function offReady() { if (!("serviceWorker" in navigator)) return; try { await navigator.serviceWorker.register("sw.js"); const r = await navigator.serviceWorker.ready, go = () => { const U = [...new Set([location.pathname, ...performance.getEntriesByType("resource").map(x => x.name).filter(u => u.startsWith(location.origin + "/") && !/sw\.js|\/version/.test(u)), ...[...document.querySelectorAll("script[src],link[rel=stylesheet]")].map(x => x.src || x.href)])]; (r.active || navigator.serviceWorker.controller)?.postMessage({ warm: U }); }; go(); navigator.serviceWorker.addEventListener("controllerchange", () => setTimeout(go, 500)); } catch (_) { /* متصفح لا يدعم الحفظ: البوابة تعمل بالإنترنت كالمعتاد */ } }
 addEventListener("load", () => setTimeout(offReady, 1500));
-{ const _q = qLoad; let once = 0; qLoad = async function () { if (!once && S_ && I) { once = 1; await liveBack(); } return _q(); }; }
+(function () { const _q = qLoad; let once = 0; qLoad = async function () { if (!once && S_ && I) { once = 1; await liveBack(); } return _q(); }; })();
 
 /* ===== الميكروفون: سبب التعذّر وخطوات حله في الصفحة نفسها (v748) ===== */
 let MICS = "";
@@ -45,7 +45,7 @@ document.addEventListener("click", async ev => { const b = ev.target.closest && 
 let UPAT = 0, UPTY = 0, UPN = 0, UPNA = 0, UPGO = false, UPH = "", UPS = 0, UPT = 0;
 document.addEventListener("input", () => { UPTY = Date.now(); }, true);
 /* إرسال جارٍ (طلب أو مرفق): يُنتظر حتى يكتمل وتمضي بعده ثلاث ثوانٍ */
-{ const send = window.fetch; window.fetch = function (u, o) { const p = send.apply(this, arguments); if (o && o.method && !/^(GET|HEAD)$/i.test(o.method)) { UPN++; const end = () => { UPN--; UPNA = Date.now(); }; p.then(end, end); } return p; }; }
+(function () { const send = window.fetch; window.fetch = function (u, o) { const p = send.apply(this, arguments); if (o && o.method && !/^(GET|HEAD)$/i.test(o.method)) { UPN++; const end = () => { UPN--; UPNA = Date.now(); }; p.then(end, end); } return p; }; })();
 /* وقت خطبة الجمعة وشاشة التسجيل مفتوحة: لا تُعاد الصفحة بين يدي الخطيب */
 const upFri = () => { const k = new Date(Date.now() + 108e5), h = k.getUTCHours(); return k.getUTCDay() === 5 && h >= 10 && h < 14 && (RO() || !!document.querySelector('form[data-form="serm"]')); };
 /* تسجيل جارٍ أو لم يُرسل، أو نسخة صاحبه خلال ساعتين منه */

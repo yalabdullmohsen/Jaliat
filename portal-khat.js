@@ -28,7 +28,7 @@ function vKhat() { if (!KH) { if (NOFRI()) KH = { items: [] }; else khLoad(); }
     am = AM.length ? '<h2 class="sec-h">' + _t("مساجد أنشطتك") + ' <span class="sub">(' + AM.length + ')</span></h2><div class="pl-l">' + AM.map(khMosCard).join("") + '</div>' : "";
   const mine = L.filter(k => !k.shared), sh = L.filter(k => k.shared), sec = (t, A) => A.length ? '<h2 class="sec-h">' + _t(t) + ' <span class="sub">(' + A.length + ')</span></h2><div class="pl-l">' + A.map(khCard).join("") + '</div>' : '';
   return KH.busy ? am + '<div class="spin">' + _t("جارٍ التحميل…") + '</div>' : L.length || am ? sec("مساجدك وخطباؤها", mine) + am + sec("مساجد مشتركة بين منسقي الجالية", sh) + (KH.err ? '<div class="card empty">' + _t("تعذّر تحميل المساجد. حاول مرة أخرى.") + '</div>' : '') : '<div class="card empty">' + (KH.err ? _t("تعذّر تحميل المساجد. حاول مرة أخرى.") : _t("لا مساجد خطبة مسجلة لجاليتك. راسل القسم لإضافتها.")) + '</div>'; }
-{ const _a = vActs; vActs = function () { if (!khOn()) return _a(); const sg = '<div class="seg" style="margin-bottom:12px"><button type="button" data-khv="0" class="' + (KHV ? "" : "on") + '">' + _t("الأنشطة") + '</button><button type="button" data-khv="1" class="' + (KHV ? "on" : "") + '">' + _t(NOFRI() ? "مساجد أنشطتك" : "المساجد والخطباء") + '</button></div>'; return sg + (KHV ? vKhat() : _a()); }; }
+(function () { const _a = vActs; vActs = function () { if (!khOn()) return _a(); const sg = '<div class="seg" style="margin-bottom:12px"><button type="button" data-khv="0" class="' + (KHV ? "" : "on") + '">' + _t("الأنشطة") + '</button><button type="button" data-khv="1" class="' + (KHV ? "on" : "") + '">' + _t(NOFRI() ? "مساجد أنشطتك" : "المساجد والخطباء") + '</button></div>'; return sg + (KHV ? vKhat() : _a()); }; })();
 const khIt = id => ((KH && KH.items) || []).find(k => String(k.id) === String(id));
 document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-khv],[data-khs],[data-khr],[data-khl]"); if (!b) return; ev.preventDefault(); ev.stopPropagation(); const D = b.dataset;
   if (D.khv !== undefined) { KHV = D.khv === "1"; const y = scrollY; draw(); return scrollTo(0, y); }
@@ -56,7 +56,7 @@ document.addEventListener("click", async ev => { const b = ev.target.closest && 
   if (!arm2(b, _t("اضغط مرة ثانية للتراجع"))) return; b.disabled = true;
   try { const j = await rpc("portal_me_sermon_undo", { p_s: S_, p_id: b.dataset.smundo }); if (!j || !j.ok) throw new Error(j && j.msg || ""); SERMS = null; WIN = null; say(_t("تراجعت عن التسجيل، ويمكنك التسجيل من جديد")); const y = scrollY; draw(); scrollTo(0, y); }
   catch (x) { b.disabled = false; say(_t(x.message || "تعذّر التنفيذ")); } }, true);
-{ const st = document.createElement("style"); st.textContent = ".kh-a{display:flex;flex-wrap:wrap;gap:8px}.kh-a .btn{width:auto;flex:1 1 auto;min-height:44px}.lr-a{display:grid;gap:10px}"; document.head.appendChild(st); }
+(function () { const st = document.createElement("style"); st.textContent = ".kh-a{display:flex;flex-wrap:wrap;gap:8px}.kh-a .btn{width:auto;flex:1 1 auto;min-height:44px}.lr-a{display:grid;gap:10px}"; document.head.appendChild(st); })();
 
 /* v410: «مساجدي» في خدمات البوابة تفتح المساجد مباشرة */
 document.addEventListener("click", ev => { if (ev.target.closest && ev.target.closest("[data-mosgo]")) KHV = true; }, true);

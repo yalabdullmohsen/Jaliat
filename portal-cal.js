@@ -25,7 +25,7 @@ const PC = {
 };
 if (typeof module !== "undefined") module.exports = PC;
 
-if (typeof window !== "undefined" && typeof vActs === "function" && typeof KWMAP !== "undefined") {
+if (typeof window !== "undefined" && typeof vActs === "function" && typeof KWMAP !== "undefined") (function () {
   const C = { E: null, full: false, y: null, m: null, sel: null, wo: 0, map: null };
   document.addEventListener("pc:who", () => { C.E = null; C.full = false; });
   const today = () => PC.iso(new Date());
@@ -76,4 +76,4 @@ if (typeof window !== "undefined" && typeof vActs === "function" && typeof KWMAP
     if (D.pcday) { C.sel = D.pcday; const d = new Date(D.pcday + "T00:00"); if (d.getMonth() !== C.m) { C.y = d.getFullYear(); C.m = d.getMonth(); } return again(); }
     if (D.pcm !== undefined) { if (D.pcm === "0") { const t = new Date(); C.y = t.getFullYear(); C.m = t.getMonth(); C.sel = today(); } else { const d = new Date(C.y, C.m + +D.pcm, 1); C.y = d.getFullYear(); C.m = d.getMonth(); } return again(); }
     if (D.pcw !== undefined) { C.wo = D.pcw === "0" ? 0 : C.wo + +D.pcw; return again(); } });
-}
+})();

@@ -26,7 +26,7 @@ const PP = {
 };
 if (typeof module !== "undefined") module.exports = PP;
 
-if (typeof window !== "undefined" && typeof vMeSh === "function") {
+if (typeof window !== "undefined" && typeof vMeSh === "function") (function () {
   const P = { d: null, busy: false, s: null };
   const LB = { name: "الاسم", phone: "رقم الهاتف", civil: "الرقم المدني", iban: "الآيبان" };
   document.addEventListener("pc:who", () => { P.d = P.s = null; P.busy = false; });
@@ -60,4 +60,4 @@ if (typeof window !== "undefined" && typeof vMeSh === "function") {
   document.addEventListener("click", async ev => { const t = ev.target.closest("[data-ppcancel]"); if (!t) return;
     if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.textContent = _t("اضغط للتأكيد"); return; }
     t.disabled = true; try { const j = await rpc("portal_me_profile_cancel", { p_s: S_ }); if (j && j.ok === false && j.msg) throw new Error(j.msg); P.d = null; load(); } catch (x) { t.disabled = false; t.dataset.sure = ""; t.textContent = _t(x.message); } });
-}
+})();

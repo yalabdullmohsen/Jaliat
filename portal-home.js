@@ -66,7 +66,7 @@ const PH_ = {
 };
 if (typeof module !== "undefined") module.exports = PH_;
 
-if (typeof window !== "undefined" && typeof vHome === "function") {
+if (typeof window !== "undefined" && typeof vHome === "function") (function () {
   const today = () => iso(new Date());
   const seen = () => { try { return JSON.parse(LS.g("seen") || "[]"); } catch (_) { return []; } };
   document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-jr],[data-pseen]"); if (!b) return;
@@ -212,10 +212,10 @@ if (typeof window !== "undefined" && typeof vHome === "function") {
   /* ===== 3) رحلة الطلب: المرحلة الحالية مفتوحة ===== */
   const _vJ = vJourney;
   vJourney = function (q, j) { return _vJ(q, j).replace(/class="jr-s ([^"]*\bcur\b[^"]*)"/, 'class="jr-s $1 open" aria-current="step"'); };
-}
+})();
 
 /* ===== (14/12/2026) «أنشطتي»: درس قائم لا يظهر هنا؟ يضيفه المنسق بنفسه، ويعتمده القسم فيُفعَّل ===== */
-if (typeof window !== "undefined" && typeof vActs === "function") {
+if (typeof window !== "undefined" && typeof vActs === "function") (function () {
   const _vActsX = vActs;
   vActs = function () { const h = _vActsX(); if (typeof RO === "function" && RO()) return h;
     /* v344: في الأسفل بعد القائمة (القائمة أولًا) */
@@ -223,4 +223,4 @@ if (typeof window !== "undefined" && typeof vActs === "function") {
     if (SH()) return h + '<div class="card pad ph-unreg" style="margin-top:12px"><div class="tx"><b>' + _t("أحد دروسك لا يظهر هنا؟") + '</b><span class="sub">' + _t("أبلغ منسق جاليتك ليضيفه، أو راسل القسم.") + '</span></div><a class="btn s" href="' + SEC_WA + '" target="_blank" rel="noopener">' + _t("محادثة واتساب") + '</a></div>';
     return h + '<div class="card pad ph-unreg" style="margin-top:12px"><div class="tx"><b>' + _t("درس قائم لا يظهر في القائمة؟") + '</b><span class="sub">' + _t("أضفه ببياناته، ويعتمده القسم فيظهر هنا مفعّلًا.") + '</span></div>' +
       '<button type="button" class="btn s" data-tab="new" data-svk="نشاط غير مسجل">+ ' + _t("إضافة درس قائم") + '</button></div>'; };
-}
+})();

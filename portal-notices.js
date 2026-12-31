@@ -3,13 +3,16 @@
    - إشعار الجوال رابطه #n/<id>: يفتح الإشعار نفسه ويُعلَّم مقروءًا، حتى بعد تسجيل الدخول.
    - من يرى ماذا يقرره الخادم (portal_notice_for). المقروء لكل حساب، فلا يعود على جهاز آخر.
    - الخروج من الحساب يحتاج تأكيدًا. */
-{
+/* دالة لا كتلة {…}: سفاري القديم لا يجد ثوابت الكتلة من الدوال المعرّفة فيها، فانهار الدخول كله (واقعة 31/12/2026) */
+(function () {
   const NT = { L: null, un: 0, err: false, at: 0, want: "" };
   document.addEventListener("pc:who", () => { NT.L = null; NT.un = 0; NT.err = false; NT.at = 0; NT.want = ""; });
   const ntOn = () => !!(S_ && I && !RO());
   const ntBell = '<svg viewBox="0 0 24 24" aria-hidden="true" class="pn-ic"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/></svg>';
   const ntWhen = at => { const d = new Date(at), t = d.toLocaleTimeString("en-GB", { timeZone: "Asia/Kuwait", hour: "2-digit", minute: "2-digit", hour12: true }).replace(/am/i, _t("ص")).replace(/pm/i, _t("م")); return fd(d.toLocaleDateString("en-CA", { timeZone: "Asia/Kuwait" })) + ' · <bdi>' + e(t) + '</bdi>'; };
-  function ntBadge() { let b = $("nt-b"); const lg = $("lgb"); if (!b && lg) { b = document.createElement("button"); b.type = "button"; b.id = "nt-b"; b.className = "pn-s nt-b"; b.dataset.ntopen = ""; lg.parentNode.insertBefore(b, lg); }
+  /* عطل في الجرس لا يوقف الدخول ولا التنقل */
+  function ntBadge() { try { ntBell1(); } catch (x) { console.warn("[notices]", x); } }
+  function ntBell1() { let b = $("nt-b"); const lg = $("lgb"); if (!b && lg) { b = document.createElement("button"); b.type = "button"; b.id = "nt-b"; b.className = "pn-s nt-b"; b.dataset.ntopen = ""; lg.parentNode.insertBefore(b, lg); }
     if (!b) return; b.hidden = !ntOn(); b.innerHTML = ntBell + (NT.un ? '<i class="nt-n">' + (NT.un > 99 ? "99+" : NT.un) + '</i>' : ''); b.setAttribute("aria-label", _t("الإشعارات") + (NT.un ? " (" + NT.un + ")" : "")); b.classList.toggle("on", tab === "notices"); }
   /* p_read وp_all يُعلّمان المقروء ويعيدان القائمة في نداء واحد */
   async function ntLoad(o) { if (!ntOn()) return; const s = S_; NT.at = Date.now();
@@ -40,4 +43,4 @@
     sheet(_t("تسجيل الخروج؟"), '<p class="nt-f">' + _t("ستحتاج الرقم المدني والرمز السري للدخول من جديد، ولن تفتح الإشعارات موضوعها حتى تدخل.") + '</p>' + ((acts || []).some(a => String(a.mosRaw || a.title || "").trim()) || FILES.length ? '<p class="err">' + _t("لديك طلب لم ترسله بعد، وسيُمسح عند الخروج.") + '</p>' : '') + (QL.length ? '<p class="err">' + _t("لديك تسجيل لم يُرسل بعد. يبقى على هذا الجوال، ويُرسل بعد دخولك من جديد.") + '</p>' : '') + '<div class="nt-o"><button type="button" class="btn ghost" data-outok>' + _t("تسجيل الخروج") + '</button><button type="button" class="btn p" data-outno>' + _t("البقاء في البوابة") + '</button></div>'); $("sh").querySelector("[data-outno]").focus(); }, true);
   if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", ev => { if ((ev.data || {}).type === "fresh") void ntLoad(); });
   document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - NT.at > 60000) void ntLoad(); });
-}
+})();

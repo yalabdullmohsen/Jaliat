@@ -55,7 +55,7 @@ const PN = {
 };
 if (typeof module !== "undefined") module.exports = PN;
 
-if (typeof window !== "undefined" && typeof draw === "function") {
+if (typeof window !== "undefined" && typeof draw === "function") (function () {
   const V = { pm: null, pmFull: false, ap: {}, pend: null, sup: 0, opening: 0, pushed: false };
   document.addEventListener("pc:who", () => { V.pm = V.pmPend = null; V.pmFull = false; V.ap = {}; });
   const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
@@ -229,4 +229,4 @@ if (typeof window !== "undefined" && typeof draw === "function") {
   vHome = function () { let h = _vHome(); if (SH()) return h;
     h = h.replace(/<div class="stat">(<b>\d+<\/b><span>نشاط مسجّل<\/span>)/, '<div class="stat apd" data-goto="acts" role="button" tabindex="0">$1').replace(/<div class="stat">(<b>\d+<\/b><span>تصريح ساري<\/span>)/, '<div class="stat apd" data-goto="permits" role="button" tabindex="0">$1');
     const s = soonCard(pmList()); return s ? h.replace('<div id="home-x">', s + '<div id="home-x">') : h; };
-}
+})();
