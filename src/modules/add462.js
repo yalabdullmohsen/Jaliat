@@ -6,7 +6,7 @@ const REC_MIN = 300;   /* أقصر من خمس دقائق تجربة لا خطب
 const RCV = { k:"", rows:null, un:[], at:0, busy:false, err:false };
 async function recLoad(){ const k = jlSec(); if (RCV.busy || (RCV.k === k && Date.now() - RCV.at < 6e4)) return; RCV.busy = true;
   try { const since = recFris()[2], [{ data, error, complete }, U] = await Promise.all([sbAll("sermon_recs", { select:"id,fri,mosque,khatib,secs,kh_id,kind,proof", filter:q => q.eq("kind", "sermon").eq("dept", k).neq("comm", "__test__").gte("fri", since) }), sb.rpc("staff_rec_unsent", { p_since:since }).then(x => x, error => ({ error }))]); if (U?.error) logErr("recLoad:unsent", U.error);
-    RCV.at = Date.now(); const bad = !!error || complete === false; if (bad) logErr("recLoad", error || new Error("قراءة ناقصة")); if (RCV.k !== k) RCV.rows = null; RCV.k = k; RCV.err = bad; RCV.un = Array.isArray(U?.data) ? U.data : []; if (!bad) RCV.rows = data || []; if (S.view === "sermrec" && $("#drawer").hidden) render(); }
+    RCV.at = Date.now(); const bad = !!error || complete === false; if (bad) logErr("recLoad", error || new Error("قراءة ناقصة")); if (RCV.k !== k) RCV.rows = null; RCV.k = k; RCV.err = bad; RCV.un = Array.isArray(U?.data) ? U.data : []; if (!bad) RCV.rows = data || []; if (srecOpen() && $("#drawer").hidden) render(); }
   finally { RCV.busy = false; } }
 const recOf = fri => (RCV.rows || []).filter(r => r.fri === fri && !r.proof?.withdrawn && (r.secs || 0) >= REC_MIN);
 function recCover(fri){ const R = recOf(fri), has = new Set(R.map(r => r.kh_id).filter(Boolean)), K = [...S.khatibs].filter(([, k]) => k.mosque), miss = K.filter(([id]) => !has.has(id)), by = new Map();
@@ -18,7 +18,7 @@ const recUnRow = u => { const ph = waNum(u.phone), late = Date.now() - new Date(
 /* آخر جمعة مضى وقت خطبتها، ثم التي قبلها */
 const recFris = () => { const n = nextFri(), last = n === TODAY && kwNow().getHours() >= 13 ? n : addDays(n, -7); return [last, addDays(last, -7), addDays(last, -14)]; };
 const recMsg = (co, fri, L) => waMsg({ t:"تسجيل خطبة الجمعة", who:waTo(co?.name), s:`لم يصلنا تسجيل خطبة الجمعة ${fmt(fri)} من ${L.length > 1 ? "المساجد الآتية" : "المسجد الآتي"}.`, x:L.map(x => `• ${waMos(x.k.mosque, x.k.area)}${x.k.pri ? `، الخطيب: ${x.k.pri}` : ""}`), l:["رابط التسجيل", recPubURL()], n:`التسجيل مطلوب كل جمعة ابتداءً من ${fmt("2027-01-01")}. من لا حساب له ينشئه من الرابط باسمه ورقم هاتفه.`, end:WA_W });
-function recPanel(){ if (S.view === "sermrec") void recLoad(); if (!S.khatibs?.size || RCV.k !== jlSec()) return "";
+function recPanel(){ if (srecOpen()) void recLoad(); if (!S.khatibs?.size || RCV.k !== jlSec()) return "";
   const rcvBad = RCV.err ? `<div class="check warn"><b>تعذّر تحديث «من لم يسجّل الخطبة»</b><span>${RCV.rows ? "المعروض آخر قراءة مكتملة." : "لا يُعرض عدد من قراءة ناقصة."}</span><button type="button" class="btn" data-rcvgo>إعادة المحاولة</button></div>` : ""; if (!RCV.rows) return rcvBad;
   const F = recFris(), fri = F.includes(S.f.rcfri) ? S.f.rcfri : F[0], C = recCover(fri), left = C.n - C.ok, U = RCV.un.filter(u => u.fri === fri);
   const rcvRow = ([cm, L]) => { const co = coFor(cm).find(c => c.role === "منسق") || coFor(cm)[0], ph = waNum(co?.phone);

@@ -4,10 +4,10 @@ function srecLive(){ try { if (srecCh) sb.removeChannel(srecCh);
   srecCh = sb.channel("srecs").on("postgres_changes", { event:"*", schema:"public", table:"sermon_recs" }, p => { const n = p.new;
     if (p.eventType === "DELETE") S.srecs = S.srecs.filter(x => x.id !== p.old?.id);
     else if (n?.id && n.comm !== "__test__" && (!n.dept || n.dept === jlSec())) { const o = S.srecs.find(x => x.id === n.id); S.srecs = [{ ...(o || {}), ...n, lite:n.translation === undefined && !!o?.lite }, ...S.srecs.filter(x => x.id !== n.id)].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))); }
-    if (S.view === "sermrec" && $("#drawer").hidden) render(); }).subscribe(); } catch (e) { logErr("add70:8", e); } }
+    if (srecOpen() && $("#drawer").hidden) render(); }).subscribe(); } catch (e) { logErr("add70:8", e); } }
 hookOn("boot9", () => { srecLive(); }, "add70:_boot70");
 /* احتياط إن لم يُفعَّل البث الفوري على الجدول: تحديث كل دقيقة والصفحة مفتوحة */
-setInterval(() => { if (S.view === "sermrec" && !document.hidden && $("#drawer")?.hidden) srecLoad().then(() => { if (S.view === "sermrec" && $("#drawer").hidden) render(); }).catch(e => (logErr("add70", e))); }, 60000);
+setInterval(() => { if (srecOpen() && !document.hidden && $("#drawer")?.hidden) srecLoad().then(() => { if (srecOpen() && $("#drawer").hidden) render(); }).catch(e => (logErr("add70", e))); }, 60000);
 
 /* ---- v384 (طلب يوسف 16/12/2026): ثلاثة تبويبات فقط (تسجيل الخطب، تسجيل الدروس، الكل) والبحث ---- */
 const SR70 = [["sermon", "تسجيل الخطب"], ["lesson", "تسجيل الدروس"], ["all", "الكل"]];
@@ -35,7 +35,9 @@ function srMonthState70(){
  if(SRM70.scope!==scope)Object.assign(SRM70,{scope,choice:"",auto:false,month:"",options:[],rows:[],loaded:false,pending:false,error:false,indexError:false,indexDone:false,indexPending:false,gen:SRM70.gen+1});
  return SRM70;
 }
-function srMonthRender70(){if(S.view==="sermrec"&&$("#drawer")?.hidden)render()}
+function srMonthRender70(){if(!srecOpen())return;if($("#drawer")?.hidden)render();else setTimeout(srMonthRender70,1000)}
+/* لا انتظار مفتوح: قراءة بلا رد خلال 25 ثانية عطلٌ يظهر معه زر إعادة التحميل */
+const srMonthWait70=p=>{let t;return Promise.race([p,new Promise((_,no)=>{t=setTimeout(()=>no(Error("recordings-timeout")),25000)})]).finally(()=>clearTimeout(t))};
 function srMonthMerge70(rows){
  const merged=new Map((S.srecs||[]).map(x=>[x.id,x])); for(const x of rows)merged.set(x.id,x);
  S.srecs=[...merged.values()].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
@@ -43,10 +45,10 @@ function srMonthMerge70(rows){
 async function srMonthIndex70(){
  const m=srMonthState70(),scope=m.scope,dept=jlSec(); if(m.indexDone||m.indexPending)return; m.indexPending=true;
  try {
-  const r=srMonthClean70(await sbAll("sermon_recs",{select:"id,fri,recorded_at,created_at",filter:q=>q.eq("dept",dept).neq("comm","__test__")}));
+  const r=srMonthClean70(await srMonthWait70(sbAll("sermon_recs",{select:"id,fri,recorded_at,created_at",filter:q=>q.eq("dept",dept).neq("comm","__test__")})));
   if(scope!==srMonthScope70()||scope!==m.scope)return;
   m.options=[...new Set(r.map(srMonthKey70).filter(Boolean))].sort().reverse();m.indexError=false;
- }catch(_){if(scope!==m.scope)return;m.indexError=true}
+ }catch(e){logErr("add70:index",e);if(scope!==m.scope)return;m.indexError=true}
  finally {if(scope===m.scope&&scope===srMonthScope70()){
   m.indexPending=false;m.indexDone=true;
   if(!m.choice){const actual=srMonthDate70(new Date());m.choice=m.options.includes(actual)?actual:m.options[0]||actual;m.auto=true;}
@@ -60,11 +62,11 @@ async function srMonthLoad70(force=false){
  try{
   const [a,z]=srMonthRange70(ym),from=a+"T00:00:00+03:00",until=z+"T00:00:00+03:00";
   const terms="and(fri.gte."+a+",fri.lt."+z+"),and(fri.is.null,recorded_at.gte."+from+",recorded_at.lt."+until+"),and(fri.is.null,recorded_at.is.null,created_at.gte."+from+",created_at.lt."+until+")";
-  const r=srMonthClean70(await sbAll("sermon_recs",{filter:q=>q.eq("dept",dept).neq("comm","__test__").or(terms),order:[["created_at",false]]}));
+  const r=srMonthClean70(await srMonthWait70(sbAll("sermon_recs",{filter:q=>q.eq("dept",dept).neq("comm","__test__").or(terms),order:[["created_at",false]]})));
   if(gen!==m.gen||scope!==srMonthScope70())return;
   const next=r.filter(x=>srMonthDept70(x,dept)&&srMonthKey70(x)===ym),ids=new Set(next.map(x=>x.id));S.srecs=S.srecs.filter(x=>srMonthKey70(x)!==ym||ids.has(x.id));
   m.rows=next;srMonthMerge70(next);m.loaded=true;
- }catch(_){if(gen===m.gen&&scope===srMonthScope70())m.error=true}
+ }catch(e){logErr("add70:month",e);if(gen===m.gen&&scope===srMonthScope70())m.error=true}
  finally{if(gen===m.gen&&scope===srMonthScope70()){m.pending=false;srMonthRender70()}}
 }
 function srMonthControl70(m){

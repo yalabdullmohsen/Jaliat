@@ -6,7 +6,7 @@ async function rcdLoad(){ const { data, error } = await sb.rpc("rec_del_list"); 
   for (const x of RCD.items.filter(i => i.path)) await rcdFile(x.path); }   /* اعتماد سابق بقي ملفه (انقطع الاتصال): يُكمل الحذف */
 async function rcdFile(path){ const { error } = await sb.storage.from("requests").remove([path]); if (error) return false; const { data } = await sb.rpc("rec_del_file_done", { p_path:path }); return !!data; }
 const rcdPend = () => RCD.items.filter(x => x.status === "pending"), rcdOf = id => rcdPend().find(x => x.rec_id === id);
-hookOn("boot9", bootLate(() => { rcdLoad().then(() => { if ($("#drawer").hidden && ["sermrec", "myinbox"].includes(S.view)) render(); }).catch(e => logErr("add356:load", e)); }), "add356:boot");
+hookOn("boot9", bootLate(() => { rcdLoad().then(() => { if ($("#drawer").hidden && (srecOpen() || S.view === "myinbox")) render(); }).catch(e => logErr("add356:load", e)); }), "add356:boot");
 const rcdKind = x => x.kind === "lesson" ? "تسجيل درس" : "تسجيل خطبة";
 hookOn("vSermRec", h => { const P = rcdPend(); if (!P.length) return h;
   return h + `<section class="panel rd-del"><div class="panel-h"><h3>طلبات حذف بانتظار رئيس القسم</h3><span class="chip warn">${esc(String(P.length))}</span></div>${P.map(x => `<article class="sw-r"><div class="sw-m"><b>${esc([rcdKind(x), x.khatib, x.mosque].filter(Boolean).join(" · "))}</b><span>${esc("السبب: " + x.reason)}</span><span class="s">${esc(["طلبه " + (x.by || "—"), x.fri ? fmt(x.fri) : ""].filter(Boolean).join(" · "))}</span></div>

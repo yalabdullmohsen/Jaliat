@@ -2,7 +2,7 @@ const {test}=require("node:test");
 const assert=require("node:assert/strict"),fs=require("node:fs");
 const src=fs.readFileSync("src/modules/add70.js","utf8"), part=src.slice(src.indexOf("const SRM70"),src.indexOf("document.addEventListener(\"change\""));
 function setup(result){
- const S={me:{id:"staff-a"},view:"other",srecs:[]}, calls=[], state={dept:"com_m",result}, ctx={S,jlSec:()=>state.dept,
+ const S={me:{id:"staff-a"},view:"other",srecs:[]}, calls=[], state={dept:"com_m",result}, ctx={S,srecOpen:()=>false,logErr(){},setTimeout,clearTimeout,jlSec:()=>state.dept,
  sbAll:async (table,o)=>{const q={eq:(...a)=>{calls.push(["eq",...a]);return q},neq:()=>q,or:(...a)=>{calls.push(["or",...a]);return q}};
  calls.push(["query",table,o.select]);o.filter(q);return state.result;}};
  const F=new Function(...Object.keys(ctx),part+"return {srMonthKey70,srMonthRange70,srMonthState70,srMonthLoad70};")(...Object.values(ctx));return {S,state,calls,F};

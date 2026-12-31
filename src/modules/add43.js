@@ -18,16 +18,18 @@ hookOn("priorities", P0 => { const P = P0; const L = S.reqs.filter(r => OPEN_ST(
 
 /* ---------- sermon recordings (from the coordinators' portal) ---------- */
 S.srecs = []; S.ftopics = [];
+/* التسجيلات تُعرض في صفحتين: «التسجيلات»، وتبويبها داخل «البوابة». كل تحديث يسأل هنا وحده: السؤال عن صفحة واحدة ترك البوابة على «جارٍ تحميل» أبدًا (31/12/2026) */
+function srecOpen(){ return S.view === "sermrec" || S.view === "portal" && S.f.pvt === "srec"; }
 /* النص والترجمة كاملان ثقيلان (نحو 23 ك.ب للتسجيل): القائمة بلا نص، والنص مع شهر صفحة التسجيلات (add70) أو عند الحاجة (srecText). lite: لم يُحمَّل نصه بعد */
 const SREC_LITE = "id,path,fri,khatib,mosque,comm,dept,kind,lang,secs,segs,seg,tries,status,err,flags,summary,provider,adherence,adherence_score,adherence_note,proof,kh_id,act_id,req_id,account_id,created_at,recorded_at,touched_at,reviewed_at,reviewed_by,review_note";
 async function srecText(L){ const ids = L.filter(r => r.lite).map(r => r.id); if (!ids.length) return true; const { data, error } = await sb.from("sermon_recs").select("id,transcript,translation").in("id", ids); if (error) { logErr("srecText", error); return false; }
   const T = new Map((data || []).map(x => [x.id, x])); S.srecs = S.srecs.map(r => T.has(r.id) ? { ...r, ...T.get(r.id), lite:false } : r); return true; }
 function srecLoad(){ return Promise.all([srecRows(), caLoad()]); }
-async function srecRows(){ sb.from("friday_topics").select("*").order("fri", { ascending:false }).limit(30).then(({ data }) => { S.ftopics = data || S.ftopics || []; if (S.view === "sermrec" && $("#drawer").hidden) render(); });
+async function srecRows(){ sb.from("friday_topics").select("*").order("fri", { ascending:false }).limit(30).then(({ data }) => { S.ftopics = data || S.ftopics || []; if (srecOpen() && $("#drawer").hidden) render(); });
   const { data } = await sb.from("sermon_recs").select(SREC_LITE).neq("comm", "__test__").order("created_at", { ascending:false }).limit(1000);
   if (data) { const was = new Map(S.srecs.map(r => [r.id, r])); S.srecs = data.map(r => { const o = was.get(r.id); return o && !o.lite && o.status === r.status ? { ...r, transcript:o.transcript, translation:o.translation } : { ...r, lite:true }; }); }
-  const m = srMonthState70(); if (S.view === "sermrec") { if (m.loaded && !m.error) srMonthMerge70(m.rows); await srMonthLoad70(true); } }
-hookOn("boot9", () => { srecLoad().then(() => { if ($("#drawer").hidden && ["sermrec", "home"].includes(S.view)) render(); }); }, "add43:_boot9s53");
+  const m = srMonthState70(); if (srecOpen()) { if (m.loaded && !m.error) srMonthMerge70(m.rows); await srMonthLoad70(true); } }
+hookOn("boot9", () => { srecLoad().then(() => { if ($("#drawer").hidden && (srecOpen() || S.view === "home")) render(); }); }, "add43:_boot9s53");
 const SREC_ST = { new:["بانتظار التفريغ", ""], working:["جارٍ التفريغ والترجمة", "warn"], done:["مترجمة", "ok"], error:["تعذّرت الترجمة", "bad"], waiting_key:["الترجمة غير مفعّلة", "warn"] };
 const kwT = d => d ? new Date(d).toLocaleTimeString("ar-KW-u-nu-latn", { hour:"numeric", minute:"2-digit", second:"2-digit", hour12:true, timeZone:"Asia/Kuwait" }) : "—";
 const kwD = d => d ? `${new Date(d).toLocaleDateString("ar-KW-u-nu-latn", { weekday:"long", timeZone:"Asia/Kuwait" })} ${fmt(new Date(d).toLocaleDateString("en-CA", { timeZone:"Asia/Kuwait" }))}` : "—";
@@ -90,6 +92,8 @@ function srCard(r){ const st = r.status === "working" && r.seg ? [`جارٍ ال
       ${r.transcript ? `<details class="sr-d"><summary>النص الأصلي</summary><p dir="auto">${esc(r.transcript).replace(/\n/g, "<br>")}</p></details>` : ""}
       ${r.err ? `<span class="s bad-t">${esc(r.err)}</span>` : ""}</details>
       ${S.canWrite ? `<div class="sr-f">${!r.reviewed_at ? `<input class="f" id="srn-${r.id}" placeholder="ملاحظة القسم (اختياري)"><button type="button" class="btn btn-primary" data-srok="${r.id}">اطّلعت</button>` : r.review_note ? `<span class="s">ملاحظة القسم: ${esc(r.review_note)}</span>` : ""}${["error", "waiting_key"].includes(r.status) ? `<button type="button" class="btn" data-srretry="${r.id}">إعادة الترجمة</button>` : ""}</div>` : ""}</div>`; }
+/* بيان تالف في تسجيل واحد لا يوقف بقية القائمة */
+function srCardSafe(r){ try { return srCard(r); } catch (e) { logErr("srCard", e); return `<div class="panel sr-i"><div class="check warn"><b>${esc(r.khatib || "تسجيل")}</b><span>تعذّر عرض بيانات هذا التسجيل.</span></div><div class="sr-a" id="sra-${esc(r.id)}">` + srActs(r) + `</div></div>`; } }
 document.addEventListener("click", async ev => { const t = ev.target.closest("[data-srplay],[data-srok],[data-srretry],[data-srcopy],[data-srcopyo]"); if (!t) return; const D = t.dataset;
   if (D.srcopy || D.srcopyo) { const r = S.srecs.find(x => x.id === (D.srcopy || D.srcopyo)); const txt = D.srcopy ? `خطبة الجمعة ${r.fri ? fmt(r.fri) : ""}، ${r.comm}، الخطيب: ${r.khatib || ""}\n\n${r.translation}` : r.transcript; try { await navigator.clipboard.writeText(txt); toast("نُسخ"); } catch (_) { toast("تعذّر النسخ"); } return; }
   if (D.srplay) { const r = S.srecs.find(x => x.id === D.srplay) || (await sb.from("sermon_recs").select("id,path,secs,fri,khatib").eq("id", D.srplay).maybeSingle()).data; if (!r) return toast("تعذّر تحميل التسجيل"); const { data } = await sb.storage.from("requests").createSignedUrl(r.path, 3600); if (!data?.signedUrl) return toast("تعذّر تحميل التسجيل");
