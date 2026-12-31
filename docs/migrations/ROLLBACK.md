@@ -118,3 +118,5 @@
 | v837a_head_rec | ملف: 2026-12-31_v837a_down.sql |
 | v837b_rec_edit | ملف: 2026-12-31_v837b_down.sql |
 | v838a_rec_owner | ملف: 2026-12-31_v838a_down.sql |
+| v839a_owner_of_permit | ملف: 2026-12-31_v839a_down.sql |
+| v839b_role_access | ملف: 2026-12-31_v839b_down.sql |
