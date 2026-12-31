@@ -1,0 +1,40 @@
+name: Injaz Public Discovery Dry Run
+# Manual only. This observer has no IndexNow notification implementation.
+on:
+  workflow_dispatch:
+    inputs:
+      bootstrap:
+        description: Explicitly initialize an empty dry-run history (first run only)
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: injaz-indexnow-dry-run-v1
+  cancel-in-progress: false
+jobs:
+  public-proof:
+    if: github.repository == 'yalabdullmohsen/Jaliat' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Verify public deployment and dry-run cursor
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BOOTSTRAP: ${{ inputs.bootstrap }}
+        run: node tools/indexnow-public-observer.mjs
+      - name: Save dry-run proof cursor only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: injaz-indexnow-dry-run-v1-${{ github.run_id }}-1
+          path: marker.json
+          if-no-files-found: error
+          retention-days: 90

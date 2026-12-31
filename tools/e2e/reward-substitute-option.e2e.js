@@ -38,8 +38,16 @@ const seed=()=>{
     assert.match(await third.innerText(),/الخطيب الثالث.*وصل التسجيل؛ يحتاج مراجعة/s);
     assert.match(await pop.innerText(),/2 من 3/); assert.match(await pop.innerText(),/انتهت المدة/);
     assert.equal(await p.evaluate(()=>__DB.sermons.length),0);
+    /* المقترح: يقول هل سُجّلت، ولا يكتب شيئًا قبل الاعتماد، والإلغاء لا يكتب */
+    const ask=pop.locator("[data-sr-ask]"); assert.match(await ask.innerText(),/سُجّلت هذه الخطبة[\s\S]*الخطيب الأول · الأساسي/); assert.equal(await ask.locator("[data-srask]").count(),2);
+    if(process.env.SHOTS){require("node:fs").mkdirSync(process.env.SHOTS,{recursive:true});await p.waitForTimeout(300);await p.screenshot({path:`${process.env.SHOTS}/ask-${width}.png`});}
+    await ask.locator(".srp-do [data-srpx]").first().click(); assert.equal(await pop.count(),0); assert.equal(await p.evaluate(()=>__DB.sermons.length),0);
+    await slot.click(); await ask.locator('[data-srask="audio-primary"]').click(); await p.waitForFunction(()=>__DB.sermons.length===1);
+    assert.deepEqual(await p.evaluate(()=>[__DB.sermons[0].who,__DB.sermons[0].name]),["pri","الخطيب الأول"]);
+    await slot.click(); assert.match(await ask.innerText(),/سُجّلت واعتُمدت/); assert.equal(await ask.locator("[data-srask]").count(),1);
+    await p.evaluate(()=>{__DB.sermons.length=0;SR.rows.clear();srPopClose();render();}); await slot.click();
     await p.keyboard.press("Escape");
-    await p.locator('.sr-grid [data-src="2026-03-13|kh-a"]').click();
+    await p.locator('.sr-grid [data-src="2026-03-13|kh-a"]').click(); assert.match(await ask.innerText(),/لم تُسجَّل هذه الخطبة/); assert.equal(await ask.locator("[data-srask]").count(),0);
     await pop.getByText("لا يوجد بديل معتمد لهذه الجمعة.").waitFor();
     assert.equal(await pop.locator('[data-srw="approved"]').count(),0);
     await p.keyboard.press("Escape");

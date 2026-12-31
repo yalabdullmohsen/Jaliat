@@ -24,8 +24,9 @@ function c170Limit(view){ C170_LONG.forEach(sel => view.querySelectorAll(sel).fo
   /* عناوين الأشهر التي كل عناصرها مخفية تُخفى معها */
   L.querySelectorAll(":scope>.wq-mh").forEach(h => { let n = h.nextElementSibling, vis = false; while (n && !n.classList.contains("wq-mh")) { if (!n.classList.contains("c170-h")) vis = true; n = n.nextElementSibling; } h.classList.toggle("c170-h", !vis); });
   const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-ghost c170-more"; b.dataset.k = key; b.textContent = `عرض المزيد (${items.length - lim})`;
-  b.onclick = () => { c170More.set(key, lim + C170_STEP * 2); c170Limit(view); };
   if (L.tagName === "TBODY") { const t = L.closest("table"); (t.parentElement.classList.contains("table-wrap") ? t.parentElement : t).after(b); } else L.appendChild(b); })); }
+/* الضغط يُقرأ من المستند ويعمل على الصفحة المعروضة. الزر الذي يحفظ مرجع صفحته يموت مع أول تحديث في الخلفية (تُبنى في نسخة ثم تُنقل)، فكان «عرض المزيد» لا يفعل شيئًا (31/12/2026) */
+document.addEventListener("click", ev => { const b = ev.target.closest?.(".c170-more"); if (!b) return; const key = b.dataset.k; c170More.set(key, (c170More.get(key) || C170_STEP) + C170_STEP * 2); c170Limit($("#view")); });
 
 /* وثيقة: «المطلوب منك الآن» والجاهزة للإرسال مباشرة تحت رأس الصفحة */
 function c170Watheqa(view){ const head = view.querySelector(":scope>.wq-head"); if (!head) return; let at = head;

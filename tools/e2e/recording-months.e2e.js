@@ -38,6 +38,12 @@ const seed=()=>{
   await p.locator("#sr-q").fill("");await period.selectOption("2024-02");await card("rec-old").waitFor();
   assert.equal(await card("rec-current").count(),0);
   await period.selectOption("2026-10");await p.getByText("لا توجد تسجيلات في الفترة المختارة.",{exact:true}).waitFor();
+  /* من تبويب «التسجيلات» في البوابة، والرد متأخر كما في الواقع (31/12/2026: بقيت على «جارٍ تحميل» أبدًا) */
+  await p.evaluate(()=>{Object.assign(SRM70,{scope:""});window.sbAll0=sbAll;sbAll=async(...a)=>{const r=await sbAll0(...a);if(a[0]==="sermon_recs")await new Promise(x=>setTimeout(x,700));return r};S.srecs=[];go("portal");});
+  await p.locator('[data-pvt="srec"]').click();await p.locator(".pv-srec .loading").waitFor();await card("rec-current").waitFor({timeout:8000});assert.equal(await p.locator("#view .loading").count(),0,"البوابة لا تبقى على التحميل");
+  /* تسجيل بتاريخ تالف لا يُسقط القائمة، وقراءة تفشل يظهر معها زر الإعادة */
+  await p.evaluate(()=>{const r=S.srecs.find(x=>x.id==="rec-current");r.proof={started:"تالف"};r.secs=5;render();});assert.match(await p.locator(".pv-srec").innerText(),/تعذّر عرض بيانات هذا التسجيل/);
+  await p.evaluate(()=>{sbAll=async()=>{throw Error("x")};Object.assign(SRM70,{scope:""});render();});await p.locator("[data-srmonth-retry]").waitFor({timeout:8000});assert.equal(await p.locator("#view .loading").count(),0);
   assert.deepEqual(errors,[]);await ctx.close();
  }}finally{await b.close();srv.close()}
  console.log("PASS staff recording months 390/1440, event month, archive, kind and search preserved");

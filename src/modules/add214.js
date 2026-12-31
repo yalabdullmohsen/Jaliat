@@ -1,5 +1,5 @@
 /* v215 (قرار المالك 9/12/2026): لا حذف مباشر لسجلات الخطب المؤثرة على الاستحقاق.
-   الموظف يقدّم طلب إلغاء بسبب (sermon_correction_request)، ويعتمده رئيس القسم أو مدير النظام أو يرفضه (sermon_correction_decide)، ويبقى الأصل محفوظًا في الطلب.
+   الموظف يقدّم طلب إلغاء بسبب (sermon_correction_request)، ورئيس القسم أو مدير النظام يمسح مباشرة (sermon_clear_now، أمر يوسف 31/12/2026) ويعتمد طلبات غيره أو يرفضها (sermon_correction_decide)، ويبقى الأصل محفوظًا في الطلب.
    الخادم يمنع الحذف المباشر (sermons_guard) ويقفل الأشهر المعتمدة. */
 const SC = { list:[], loaded:false };
 async function scLoad(){ const { data } = await sbAll("sermon_corrections", { filter:q => q.eq("status", "pending"), order:[["requested_at", false]] }); SC.list = data || SC.list || []; SC.loaded = true; }
@@ -8,10 +8,10 @@ async function scRequest(ids, reasonDefault){ const scope = aprScope();
   const { data, error } = await sb.rpc("sermon_correction_request", { p_ids:ids, p_reason:reason }); if (error) return writeFail(error);
   await scLoad(); render(); toast(data ? `أُرسل طلب إلغاء ${arCount(data, "سجل", { acc:1 })} لصاحب صلاحية الاعتماد ✓ (يبقى السجل حتى الاعتماد)` : "يوجد طلب معلّق لهذا السجل"); }
 /*SC-DIRECT-PURE*/
-const scDirectEligible = (r, dept) => !r?.error && dept==="com_m" && r?.data?.dept===dept && r.data.approver_role==="system_admin" && r.data.can_approve===true;
+const scDirectEligible = (r, dept) => !r?.error && dept==="com_m" && r?.data?.dept===dept && ["system_admin","section_head"].includes(r.data.approver_role) && r.data.can_approve===true;
 function scClearProblem(e){
   switch(e?.code){
-    case "42501": return "مسح قيد الخطبة مباشرة لمدير النظام ضمن قسم الخطب فقط. لم يُمسح شيء.";
+    case "42501": return "مسح الخطبة مباشرة لرئيس القسم أو مدير النظام. لم يُمسح شيء.";
     case "55000": return /مقفل/.test(e.message||"") ? "كشف الشهر مقفل. استخدم التسوية بدل مسح القيد." : "يوجد أكثر من طلب إلغاء لهذا القيد. راجع الطلبات أولًا.";
     case "40001": return "تغيّر قيد الخطبة. حدّث الصفحة ثم أعد المحاولة.";
     case "P0002": return "قيد الخطبة غير موجود في قسمك.";
@@ -30,9 +30,8 @@ async function scClearOne(key, r){
     if(scope!==aprScope()||SR.rows.get(key)?.id!==r.id)return;
     if(check.error||!check.data||check.data.dept!==dept) return toast("تعذّر التحقق من الصلاحية. حدّث الصفحة قبل المحاولة.");
     if(!scDirectEligible(check,dept))return await scRequest([r.id],"");
-    const reason=await whyAsk({ title:"مسح قيد الخطبة؟", msg:"يُمسح القيد مباشرة، ويُحفظ أصله والسبب في السجل.", ok:"مسح القيد", set:"sermdel", max:600 });
-    if(reason===null)return;
-    if(reason.length<3||reason.length>600)return toast(scClearProblem({code:"22023"}));
+    if(!await uiConfirm(`${[r.name,S.khatibs.get(r.kh_id)?.mosque,fmt(r.fri)].filter(Boolean).join("، ")}. تعود خانة الجمعة فارغة، ويبقى أصل القيد محفوظًا.`,{title:"مسح هذه الخطبة؟",ok:"مسح"}))return;
+    const reason="مسحها "+(check.data.approver_role==="section_head"?"رئيس القسم":"مدير النظام");
     if(scope!==aprScope()||SR.rows.get(key)?.id!==r.id)return;
     const {data,error}=await sb.rpc("sermon_clear_now",{p_id:r.id,p_expected_updated_at:r.updated_at??null,p_reason:reason});
     if(scope!==aprScope())return;
