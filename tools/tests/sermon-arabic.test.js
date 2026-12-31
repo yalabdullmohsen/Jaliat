@@ -16,7 +16,7 @@ test("إصلاح النص لا يغير التسجيل والتفريغ ولا �
 });
 
 test("إصلاح النص يقسم المكتوب فقط ويعيد جميع حروف المصدر بالترتيب", () => {
-  const split = new Function(edge.match(/function textChunks\(value: string, size = 5000\): string\[\] \{[\s\S]+?\n\}/)[0].replace("value: string, size = 5000): string[]","value, size = 5000)").replace("chunks: string[]","chunks")+";return textChunks")();
+  const split = new Function(edge.match(/function textChunks\(value: string, size = 2500\): string\[\] \{[\s\S]+?\n\}/)[0].replace("value: string, size = 2500): string[]","value, size = 2500)").replace("chunks: string[]","chunks")+";return textChunks")();
   const text = ("أهلاً وسهلاً. هذه جملة اختبارية.\n").repeat(300);
   const parts = split(text,300); assert.equal(parts.join(""),text); assert.ok(parts.every(p=>p.length<=300));
 });
