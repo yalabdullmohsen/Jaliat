@@ -1,5 +1,6 @@
 /* ================= v385 (طلبات يوسف 16/12/2026) =================
    1) حذف تسجيل خطبة أو درس: الموظف يطلب بسبب، ولا يُحذف نهائيًا إلا باعتماد رئيس القسم (rec_del_decide)، ثم يُحذف ملف الصوت من التخزين.
+      ورئيس القسم يحذف ويعدّل مباشرة بلا طلب (أمر يوسف 31/12/2026، v837a: rec_delete_now وrec_edit).
    2) رقم الطلب «ط-N» واحد عندنا وعند المنسق: بحث به في «طلبات المنسقين»، وإرفاق التصريح بالطلب فيصل المنسق، ومن التصريح يُفتح طلبه. */
 const RCD = { head:false, items:[], loaded:false };
 async function rcdLoad(){ const { data, error } = await sb.rpc("rec_del_list"); if (error || !data) return; RCD.head = !!data.head; RCD.items = data.items || []; RCD.loaded = true;
@@ -11,17 +12,35 @@ const rcdKind = x => x.kind === "lesson" ? "تسجيل درس" : "تسجيل خ�
 hookOn("vSermRec", h => { const P = rcdPend(); if (!P.length) return h;
   return h + `<section class="panel rd-del"><div class="panel-h"><h3>طلبات حذف بانتظار رئيس القسم</h3><span class="chip warn">${esc(String(P.length))}</span></div>${P.map(x => `<article class="sw-r"><div class="sw-m"><b>${esc([rcdKind(x), x.khatib, x.mosque].filter(Boolean).join(" · "))}</b><span>${esc("السبب: " + x.reason)}</span><span class="s">${esc(["طلبه " + (x.by || "—"), x.fri ? fmt(x.fri) : ""].filter(Boolean).join(" · "))}</span></div>
     ${RCD.head ? `<div class="sw-a"><button type="button" class="btn btn-danger" data-rdok="${esc(String(x.id))}">اعتماد الحذف النهائي</button><button type="button" class="btn btn-ghost" data-rdno="${esc(String(x.id))}">رفض</button></div>` : `<div class="sw-a"><span class="chip warn">بانتظار رئيس القسم</span></div>`}</article>`).join("")}</section>`; }, "add356:vSermRec");
-function rcdForm(id){ const r = S.srecs.find(x => x.id === id); if (!r) return; S.form = { kind:"recdel", id };
+/* رئيس القسم: حذف بتأكيد واحد، وتعديل بيانات التسجيل. الخادم يفحص الصفة ويحفظ القيم السابقة */
+async function rcdNow(id){ const r = S.srecs.find(x => x.id === id); if (!r || !await uiConfirm(`${[rcdKind(r), r.khatib, r.mosque, r.fri && fmt(r.fri)].filter(Boolean).join("، ")}. يُحذف التسجيل وصوته نهائيًا، ويصل المنسق إشعار بحذفه.`, { title:"حذف التسجيل نهائيًا؟", ok:"حذف نهائيًا", danger:true })) return;
+  const { data, error } = await sb.rpc("rec_delete_now", { p_rec:id, p_reason:null }); if (error) return toast(rcdMsg(error, "تعذّر الحذف، حاول مرة أخرى"));
+  const gone = data?.path ? await rcdFile(data.path) : true; rcdDrop(id); await rcdLoad(); render(); toast(gone ? "حُذف التسجيل وصوته نهائيًا" : "حُذف التسجيل، ويُكمل حذف ملف الصوت عند فتح الصفحة من جديد"); }
+/* نسخ التسجيل في الذاكرة: القائمة، وشهرها، وأدلة سجل الخطب، ومراجعة الشهر. وقراءة بدأت قبل التعديل لا تعيد القديم */
+function rcdStale(){ ++SR_REC.gen; SR_REC.busy = SR_REC.loading = false; SR_REC.at = 0; RV.m = ""; }
+function rcdDrop(id){ rcdStale(); S.srecs = S.srecs.filter(r => r.id !== id); SRM70.rows = SRM70.rows.filter(r => r.id !== id); SR_REC.data = SR_REC.data.filter(r => r.id !== id); }
+function rcdEditForm(id){ const r = S.srecs.find(x => x.id === id); if (!r) return; S.form = { kind:"recedit", id };
+  const names = [...new Set([...S.khatibs.values()].map(k => k.mosque).concat((S.mosques || []).map(m => m.name)).filter(Boolean))];
+  openDrawer("تعديل بيانات التسجيل", fld("re-k", "الخطيب أو المحاضر", `<input class="f" id="re-k" maxlength="120" value="${esc(r.khatib || "")}">`) + fld("re-m", "المسجد", `<input class="f" id="re-m" maxlength="160" list="re-ml" value="${esc(r.mosque || "")}"><datalist id="re-ml">${names.map(n => `<option value="${esc(n)}"></option>`).join("")}</datalist>`)
+    + `<div class="two">` + fld("re-f", "التاريخ", `<input class="f" type="date" id="re-f" max="${esc(TODAY)}" value="${esc(r.fri || kwIso(r.created_at))}">`) + fld("re-t", "النوع", `<select class="f" id="re-t"><option value="sermon"${r.kind === "lesson" ? "" : " selected"}>خطبة جمعة</option><option value="lesson"${r.kind === "lesson" ? " selected" : ""}>درس</option></select>`) + `</div>`
+    + fld("re-c", "الجالية", `<select class="f" id="re-c">` + opts([...new Set([...commNames, r.comm].filter(Boolean))], r.comm, "اختر") + `</select>`),
+    `<button class="btn btn-primary" data-resave>حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button>`); }
+async function rcdEditSave(btn){ const shut = drawerNow(), id = S.form?.id; if (S.form?.kind !== "recedit") return; const p = { khatib:$("#re-k").value.trim(), mosque:$("#re-m").value.trim(), fri:$("#re-f").value, kind:$("#re-t").value, comm:$("#re-c").value };
+  if (!p.khatib || !p.mosque) return toast("اكتب اسم الخطيب والمسجد"); if (!p.fri) return toast("اختر التاريخ"); if (!p.comm) return toast("اختر الجالية");
+  btn.disabled = true; const { data, error } = await sb.rpc("rec_edit", { p_rec:id, p }); if (error) { btn.disabled = false; return toast(rcdMsg(error, "تعذّر الحفظ، حاول مرة أخرى")); }
+  S.srecs = S.srecs.map(r => r.id === id ? { ...r, ...data } : r); SRM70.rows = SRM70.rows.map(r => r.id === id ? { ...r, ...data } : r); rcdStale(); shut(); render(); toast(data.kind === "sermon" && !data.kh_id ? "حُفظ. المسجد ليس في كشف الخطباء، فلن يُربط بخطبته" : "حُفظ التعديل"); }
+function rcdForm(id){ if (RCD.head) return void rcdNow(id); const r = S.srecs.find(x => x.id === id); if (!r) return; S.form = { kind:"recdel", id };
   openDrawer("حذف تسجيل", `<div class="check warn"><b>${esc([rcdKind(r), r.khatib, r.mosque].filter(Boolean).join(" · "))}</b><span>لا يُحذف الآن. يصل الطلب إلى رئيس القسم، وبعد اعتماده يُحذف التسجيل وصوته نهائيًا.</span></div>` + fld("rd-r", "سبب الحذف", `${whyChips("recdel", "rd-r")}<textarea class="f" id="rd-r" rows="3"></textarea>`),
     `<button class="btn btn-danger" data-rdsend>رفع طلب الحذف</button><button class="btn btn-ghost" data-close>إلغاء</button>`); }
 const rcdMsg = (e, t) => /[؀-ۿ]/.test(e?.message || "") ? e.message : t;
-document.addEventListener("click", async ev => { const shut = drawerNow(); const t = ev.target.closest && ev.target.closest("[data-rddel],[data-rdsend],[data-rdok],[data-rdno]"); if (!t || t.disabled) return; const D = t.dataset;
+document.addEventListener("click", async ev => { const shut = drawerNow(); const t = ev.target.closest && ev.target.closest("[data-rddel],[data-rdsend],[data-rdok],[data-rdno],[data-reced],[data-resave]"); if (!t || t.disabled) return; const D = t.dataset;
+  if (D.reced) return rcdEditForm(D.reced); if (D.resave !== undefined) return rcdEditSave(t);
   if (D.rddel) return rcdForm(D.rddel);
   if (D.rdsend !== undefined) { const v = $("#rd-r")?.value.trim() || ""; if (v.length < 3) { $("#rd-r")?.focus(); return toast("اكتب سبب الحذف"); } t.disabled = true; const { error } = await sb.rpc("rec_del_request", { p_rec:S.form.id, p_reason:v });
     if (error) { t.disabled = false; return toast(rcdMsg(error, "تعذّر رفع الطلب، حاول مرة أخرى")); } await rcdLoad(); shut(); render(); return toast("رُفع الطلب إلى رئيس القسم"); }
   if (!D.sure) { D.sure = "1"; t.textContent = D.rdok ? "تأكيد الحذف النهائي" : "تأكيد الرفض"; return; }
   t.disabled = true; const { data, error } = await sb.rpc("rec_del_decide", { p_id:+(D.rdok || D.rdno), p_ok:!!D.rdok, p_note:null }); if (error) { t.disabled = false; return toast(rcdMsg(error, "تعذّر حفظ القرار، حاول مرة أخرى")); }
-  const x = RCD.items.find(i => String(i.id) === (D.rdok || D.rdno)), gone = data?.path ? await rcdFile(data.path) : true; if (D.rdok && x) S.srecs = S.srecs.filter(r => r.id !== x.rec_id);
+  const x = RCD.items.find(i => String(i.id) === (D.rdok || D.rdno)), gone = data?.path ? await rcdFile(data.path) : true; if (D.rdok && x) rcdDrop(x.rec_id);
   await rcdLoad(); render(); toast(D.rdno ? "رُفض الطلب وبقي التسجيل" : gone ? "حُذف التسجيل وصوته نهائيًا" : "حُذف التسجيل، ويُكمل حذف ملف الصوت عند فتح الصفحة من جديد"); });
 /* رئيس القسم: الطلب في «صندوق عملي» أيضًا */
 hookOn("ibDecisions", L => RCD.head ? [...L, ...rcdPend().map(x => ({ k:"حذف تسجيل", t:`حذف ${rcdKind(x)}: ${x.khatib || ""}`, s:[x.reason, x.mosque, x.by && "طلبه " + x.by], at:x.at, go:"sermrec" }))] : L, "add356:dec");

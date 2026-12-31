@@ -208,3 +208,5 @@ wqx_health_info
 wqx_outcome_confirm
 wqx_review_decide
 wqx_timeline
+rec_delete_now
+rec_edit

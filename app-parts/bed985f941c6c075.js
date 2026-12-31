@@ -88,7 +88,7 @@
     <span>1. افتح النظام في متصفح <b>Safari</b>.</span><span>2. اضغط زر <b>المشاركة</b> (المربع والسهم للأعلى) أسفل الشاشة.</span>
     <span>3. اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>«إضافة»</b>.</span><span class="hint">يظهر النظام كأيقونة ويفتح كتطبيق مستقل.</span></div>`,'<button class="btn btn-ghost" data-close>تم</button>')},
 "Tq62ctC":D=>{if(!D.ok)throw new Error("kwmap "+D.status);return D.json()},
-"KM2bwOk":D=>{const I=document.createElement("span");return I.textContent=D,I},
+"kJGDlsZ":D=>{const N=document.createElement("span");return N.textContent=D,N},
 "NpO02ZA":(P,F)=>P[0]-F[0]||String(P[1].t).localeCompare(String(F[1].t),"ar"),
 "MsV6zrk":function(){const t=isDark()?"light":"dark";LS.set("theme",t),applyTheme(t)},
 "llBrOao":function(){const t=!$("#app").classList.contains("mini");$("#app").classList.toggle("mini",t),LS.set("mini",t)},

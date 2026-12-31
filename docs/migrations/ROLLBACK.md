@@ -115,3 +115,5 @@
 | v832a_wq_com_m_only | ملف: 2026-12-30_v832a_down.sql |
 | v833a_hall_pending | ملف: 2026-12-30_v833a_down.sql |
 | v834a_act_row | ملف: 2026-12-30_v834a_down.sql |
+| v837a_head_rec | ملف: 2026-12-31_v837a_down.sql |
+| v837b_rec_edit | ملف: 2026-12-31_v837b_down.sql |

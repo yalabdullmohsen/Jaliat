@@ -186,9 +186,30 @@ function srRefreshPopEvidence(){
     const badge = SR.pop.querySelector(`[data-sr-audio="${who}"]`);
     if (badge) badge.outerHTML = srAudioBadge(fri, id, who, srApprovedSub(fri + "|" + id));
   }
+  const ask = SR.pop.querySelector("[data-sr-ask]"); if (ask && !SR.pop.dataset.play) ask.innerHTML = srAsk(fri, id);
   const option = SR.pop.querySelector("[data-sr-approved-choice]");
   if (option && !option.contains(document.activeElement)) option.innerHTML = srSubOption(fri, id);
 }
+/* (أمر يوسف 31/12/2026) لا تُملأ خانة الجمعة تلقائيًا ولو وصل تسجيلها: النافذة تقول هل سُجّلت، والموظف يعتمد أو يلغي. الإلغاء لا يكتب شيئًا */
+function srAskRecs(fri, id){ const k = S.khatibs.get(id) || {}, key = srRecordingKey(fri, k.mosque), one = [...S.khatibs.values()].filter(o => srRecordingKey(fri, o.mosque) === key).length === 1;
+  return SR_REC.data.filter(r => r.fri === fri && (r.kh_id ? r.kh_id === id : one && srRecordingKey(r.fri, r.mosque) === key)).sort((a, b) => (b.secs || 0) - (a.secs || 0)); }
+function srAskWho(fri, id, r){ const k = S.khatibs.get(id) || {}, s = srApprovedSub(fri + "|" + id), c = srCivil(r.proof?.civil), n = fsName(r.khatib || ""), srSame = (nm, cd) => c && srCivil(cd) ? c === srCivil(cd) : !!n && n === fsName(nm || "");
+  return s && srSame(s.sub_name, s.sub_cid) ? "approved" : srSame(k.pri, k.pid) ? "pri" : srSame(k.bak, k.bid) ? "bak" : c ? "other" : ""; }
+const SR_ASK = { pri:"الأساسي", bak:"الاحتياط", approved:"البديل المعتمد", other:"من غير خطباء المسجد" };
+function srAsk(fri, id){ const box = (c, t, s, x = "") => `<div class="srp-ask ${esc(c)}"><b>${esc(t)}</b><span>${esc(s)}</span>` + x + `</div>`, cur = SR.rows.get(fri + "|" + id), done = cur && !srPendingReward(cur);
+  if (fri > TODAY) return box("", "الجمعة لم تحن بعد", "يظهر هنا التسجيل عند وصوله."); if (!SR_REC.key.startsWith(srScopes(jlSec())) || SR_REC.loading) return box("", "جارٍ التحقق من التسجيل…", ""); if (SR_REC.err) return box("no", "تعذّر التحقق من التسجيل", "أعد فتح النافذة بعد قليل.");
+  const L = srAskRecs(fri, id), k = S.khatibs.get(id) || {}, names = [k.pri, k.bak].map(n => fsName(n || "")).filter(n => n && !/^[-—]+$|لايوجد|لا يوجد/.test(n));
+  /* تسجيل لم يُربط بمسجد في الكشف وقد يكون لهذه الخانة: لا يُقال «لم تُسجَّل» ولا يُعتمد بضغطة */
+  const loose = L.length ? null : SR_REC.data.find(r => r.fri === fri && !r.kh_id && (srRecordingKey(fri, r.mosque) === srRecordingKey(fri, k.mosque) || names.includes(fsName(r.khatib || ""))));
+  if (loose) return box("no", "يوجد تسجيل لم تتأكد مطابقته", [loose.khatib, loose.mosque].filter(Boolean).join(" · ") + ". تأكد منه، ثم اختر من خطب من الخيارات أدناه.");
+  if (!L.length) return box("no", "لم تُسجَّل هذه الخطبة", done ? "المعتمد في السجل بلا تسجيل صوتي." : "لا تسجيل صوتي لهذه الجمعة. اختر من خطب إن تأكدت.");
+  return L.map(r => { const w = srAskWho(fri, id, r), p = r.proof || {}, a = srCivil(cur?.pid), b = srCivil(p.civil), same = done && cur.who !== "none" && (a && b ? a === b : fsName(cur.name || "") === fsName(r.khatib || ""));
+    /* كشارة الدليل نفسها: ما ينتظر قرارًا أو لم يثبت رفعه لا يُعتمد من هنا */
+    const look = (p.ref || p.check) && p.ref_dec?.ok !== true || !(p.uploaded ? Number(p.bytes) > 0 : /^portal\/[^/]+\/.+/.test(r.path || "") && Number(r.secs) > 0);
+    return box(look && !same ? "no" : "yes", same ? "سُجّلت واعتُمدت" : look ? "وصل التسجيل، ويحتاج مراجعة" : "سُجّلت هذه الخطبة", [r.khatib, SR_ASK[w], r.secs && mmss2(r.secs)].filter(Boolean).join(" · "), `<div class="sr-a" id="sra-${esc(r.id)}">` + (p.audio_gone ? "" : `<button type="button" class="btn btn-ghost" data-srplay="${esc(r.id)}">${icon("i-play")} استماع</button>`) + `</div>`
+      + (same || !S.canWrite ? "" : w && !look ? `<div class="srp-do"><button type="button" class="btn btn-ok" data-srask="${esc(r.id)}">اعتماد</button><button type="button" class="btn btn-ghost" data-srpx>إلغاء</button></div>` : `<span>${look ? "استمع إليه أولًا" : "لم يُعرف صاحب التسجيل في كشف الخطباء"}، ثم اختر من خطب من الخيارات أدناه.</span>`)); }).join(""); }
+function srAskOk(node){ const key = SR.pop?.dataset.key, [fri, id] = String(key).split("|"), r = SR_REC.data.find(x => x.id === node.dataset.srask); if (!r || !S.canWrite) return; const w = srAskWho(fri, id, r);
+  if (w === "approved") return void srConfirmApproved(key, node); srPopClose(); void srSet(key, w, w === "other" ? { name:r.khatib, pid:srCivil(r.proof?.civil) } : null); }
 async function srConfirmApproved(key, node){
   const s = srApprovedSub(key);
   if (!S.canWrite || !s || s.fri > TODAY) return toast("لا يوجد بديل معتمد قابل للتسجيل لهذه الجمعة");
@@ -302,12 +323,13 @@ function srPopBase(btn){
   const sub = srApprovedSub(key);
   const p = document.createElement("div"); p.className = "sr-pop"; SR.pop = p;
   p.innerHTML = `<b>${esc(k.mosque || "")}، ${fmt(key.split("|")[0])}</b>
+    <div data-sr-ask>` + srAsk(fri, id) + `</div>
     <button type="button" data-srw="pri" class="ok">ألقاها الأساسي: ${esc(k.pri || "—")} ${srAudioBadge(fri, id, "pri", sub)}</button>
     <button type="button" data-srw="bak" class="gold">ألقاها الاحتياط: ${esc(k.bak || "—")} ${srAudioBadge(fri, id, "bak", sub)}</button>
     <div class="sr-approved" data-sr-approved><b class="s">خيار البديل من طلب المنسق</b><div data-sr-approved-choice>${srSubOption(fri, id)}</div></div>
     <div class="sr-other"><input class="f" id="sr-oname" placeholder="خطيب بديل: الاسم" value="${esc(r?.who === "other" ? r.name : "")}"><input class="f" id="sr-opid" placeholder="الرقم المدني" inputmode="numeric" value="${esc(r?.who === "other" ? r.pid : "")}"><button type="button" data-srw="other" class="t1">حفظ البديل</button></div>
     <button type="button" data-srw="none" class="bad">✗ لم تُلقَ خطبة</button>
-    ${r ? `<button type="button" data-srw="" class="clr">مسح التسجيل</button>` : ""}`;
+    ${r ? `<button type="button" data-srw="" class="clr">مسح الخطبة من السجل</button>` : ""}`;
   document.body.appendChild(p);
   const b = btn.getBoundingClientRect(); const w = 300;
   p.style.top = Math.min(window.innerHeight - p.offsetHeight - 10, b.bottom + 6) + "px";
@@ -329,6 +351,8 @@ document.addEventListener("click", ev => {
   if (t.dataset.srtab) { SR.tab = t.dataset.srtab; return render(); }
   if (t.dataset.srm !== undefined) { const [y, m] = srMonth(); if (t.dataset.srm === "0") { SR.y = null; srMonth(); } else { const d = new Date(y, m - +t.dataset.srm, 1); SR.y = d.getFullYear(); SR.m = d.getMonth(); } return render(); }
   if (t.dataset.src) { if (S.canWrite) srPop(t); return; }
+  if (t.dataset.srplay && SR.pop) SR.pop.dataset.play = "1";   /* المشغّل لا يُستبدل أثناء تحميله أو تشغيله */
+  if (t.dataset.srask && SR.pop) return srAskOk(t);
   if (t.dataset.srw !== undefined && SR.pop) { const key = SR.pop.dataset.key; const w = t.dataset.srw; if (w === "approved") return void srConfirmApproved(key, t); const other = w === "other" ? { name:$("#sr-oname").value.trim(), pid:$("#sr-opid").value.trim() } : null; if (w === "other" && !other.name) return toast("اكتب اسم الخطيب البديل"); srPopClose(); return srSet(key, w, other); }
   if (t.dataset.srunauto !== undefined) return srUnAuto();
   if (t.dataset.srretry !== undefined) { t.disabled = true; return void srLoad().then(render); }

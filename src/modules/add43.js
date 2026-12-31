@@ -76,8 +76,9 @@ function vSermRec0(){ const L = S.srecs;
 /* بطاقة التسجيل كاملة في قالب واحد: الحالة، والتنبيهات، وصف الأزرار (srActs)، والترجمة، والتفاصيل */
 const srIsNew = r => !r.reviewed_at && !r.proof?.withdrawn;
 function srActs(r){ const p = r.proof || {}, ref = p.ref_dec ? `<span class="chip dc-c ${p.ref_dec.ok ? "ok" : "bad"}">${p.ref_dec.ok ? "احتسبه رئيس القسم" : "لم يحتسبه رئيس القسم"}</span>` : "";
-  if (p.audio_gone) return `<span class="s">ملف الصوت محفوظ على جهاز الوزارة، وبقي السجل والترجمة هنا</span>` + ref;
-  return `<button type="button" class="btn" data-srplay="${esc(r.id)}">${icon("i-play")} استماع</button>` + (rcdOf(r.id) ? `<span class="chip warn rd-w">طُلب حذفه، بانتظار رئيس القسم</span>` : S.canWrite ? `<button type="button" class="btn btn-ghost bad-t" data-rddel="${esc(r.id)}">حذف</button>` : "")
+  const head = RCD.head ? `<button type="button" class="btn btn-ghost" data-reced="${esc(r.id)}">تعديل</button>` + (rcdOf(r.id) ? "" : `<button type="button" class="btn btn-ghost bad-t" data-rddel="${esc(r.id)}">حذف</button>`) : "";   /* رئيس القسم: مباشرة */
+  if (p.audio_gone) return `<span class="s">ملف الصوت محفوظ على جهاز الوزارة، وبقي السجل والترجمة هنا</span>` + ref + head;
+  return `<button type="button" class="btn" data-srplay="${esc(r.id)}">${icon("i-play")} استماع</button>` + (rcdOf(r.id) ? `<span class="chip warn rd-w">طُلب حذفه، بانتظار رئيس القسم</span>` : RCD.head || !S.canWrite ? "" : `<button type="button" class="btn btn-ghost bad-t" data-rddel="${esc(r.id)}">حذف</button>`) + head
     + (p.withdrawn ? `<span class="chip bad ca-w">${esc("تراجع عنه المنسق " + fmtTime(p.withdrawn))}</span>` : "") + ref + (r.fri && r.kind === "sermon" && !p.withdrawn ? `<button type="button" class="btn btn-ghost" data-srref="${esc(r.id)}">مقارنة بالخطبة</button>` : ""); }
 /* لا يُعرض النص الأجنبي على أنه ترجمة عربية. علامات الترقيم والأرقام ليست حروفًا. */
 function srArabicOK(value){ if (typeof value !== "string" || !value.trim()) return false; const letters = value.match(/\p{L}/gu) || []; return letters.length > 0 && letters.every(ch => /\p{Script=Arabic}/u.test(ch)) && !/[ےۓہھکگںٹڈڑپچژڤ]/u.test(value); }

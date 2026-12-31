@@ -12,6 +12,7 @@ const seed = () => { const D = window.__DB, at = new Date().toISOString(), d0 = 
   D.sermon_recs = [{ id:"r1", kind:"sermon", khatib:"خطيب الاختبار", comm:"جالية الاختبار", mosque:"مسجد الاختبار", fri:d0, path:"portal/x/1.m4a", dept:"com_m", created_at:at, at }];
   let del = []; window.__head = false;
   D.rpcFns = Object.assign(D.rpcFns || {}, { rec_del_list:() => ({ head:window.__head, items:del }), rec_del_request:a => { del = [{ id:1, rec_id:a.p_rec, kind:"sermon", khatib:"خطيب الاختبار", mosque:"مسجد الاختبار", fri:d0, reason:a.p_reason, by:"موظف", at, status:"pending" }]; return 1; },
+    rec_edit:a => { window.__edit = a; Object.assign(D.sermon_recs[0], a.p); return { id:a.p_rec, ...a.p, kh_id:null }; }, rec_delete_now:a => { window.__now = a; D.sermon_recs = []; return { ok:true, path:null }; },
     rec_del_decide:a => { del = []; D.sermon_recs = []; window.__dec = a; return { ok:true, path:null }; }, staff_portal_inbox:() => [{ k:"request", id:"n1", no:30, comm:"جالية الاختبار", at, sum:{ kind:"جديد", status:"بانتظار الموافقة" } }, { k:"renew", id:"9", comm:"جالية أخرى", at, sum:{ doc:"2600-1", end:d0 } }],
     req_permit_link:a => { const r = D.requests.find(x => x.id === a.p_req), L = (r.data.permits || []).filter(x => x !== a.p_permit); r.data = { ...r.data, permits:a.p_on ? [...L, a.p_permit] : L }; return r.data; } }); };
 (async () => {
@@ -40,6 +41,12 @@ const seed = () => { const D = window.__DB, at = new Date().toISOString(), d0 = 
     if (await p.$('[data-rddel="r1"]')) { await p.click('[data-rddel="r1"]'); await T(); await p.click("[data-rdsend]"); await T(); ok(await p.$("#rd-r"), `${w}: قُبل بلا سبب`); await p.fill("#rd-r", "تسجيل تجريبي"); await p.click("[data-rdsend]"); await T(600);
       ok(await p.$(".rd-w") && !(await p.$("[data-rdok]")), `${w}: الموظف يرى زر الاعتماد أو لا شارة انتظار`);
       await p.evaluate(() => { window.__head = true; return rcdLoad().then(render); }); await T(); await shot("recdel"); await p.click("[data-rdok]"); ok(!(await p.evaluate(() => window.__dec)), `${w}: حُذف بضغطة واحدة`); await p.click("[data-rdok]"); await T(600); ok(await p.evaluate(() => window.__dec?.p_ok === true && !S.srecs.length), `${w}: لم يُحذف بعد الاعتماد`); }
+    /* رئيس القسم: تعديل وحذف مباشران (31/12/2026) */
+    await p.evaluate(() => { const at = new Date().toISOString(); __DB.sermon_recs = [{ id:"r2", kind:"sermon", khatib:"خطيب خاطئ", comm:"جالية الاختبار", mosque:"مسجد الاختبار", fri:TODAY.slice(0, 8) + "01", path:"portal/x/2.m4a", dept:"com_m", created_at:at }]; return srecLoad().then(render); }); await T(500);
+    await p.click('[data-reced="r2"]'); await T(500); await shot("edit"); await p.fill("#re-k", "خطيب صحيح"); await p.click("[data-resave]"); await T(600);
+    ok(await p.evaluate(() => window.__edit?.p.khatib === "خطيب صحيح" && S.srecs[0]?.khatib === "خطيب صحيح" && document.querySelector("#view").innerText.includes("خطيب صحيح")), `${w}: تعديل التسجيل لم يظهر`);
+    await p.click('[data-rddel="r2"]'); await T(400); ok(!(await p.evaluate(() => window.__now)), `${w}: حُذف بلا تأكيد`); await shot("delnow"); await p.locator("dialog[open] button", { hasText:"حذف نهائيًا" }).click(); await T(700);
+    ok(await p.evaluate(() => window.__now?.p_rec === "r2" && !S.srecs.length && !document.querySelector("#sra-r2")), `${w}: حذف رئيس القسم المباشر لم يتم`);
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${w}: تمرير أفقي`);
     await ctx.close(); }
   await b.close(); srv.close(); if (errs.length) { console.error("FAIL req-no\n" + errs.join("\n")); process.exit(1); } console.log("PASS req-no");

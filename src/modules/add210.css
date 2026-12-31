@@ -26,3 +26,7 @@
 .kh-row2 .btn{white-space:nowrap}
 @media (max-width:820px){:root .kh-head .toolbar.kh-bar{grid-template-columns:1fr 1fr}.kh-head .kh-bar .search,.kh-head .kh-bar select:last-of-type{grid-column:1/-1}.kh-row2 .btn{flex:1}}
 @media print{.kh-row2{display:none}}
+.srp-ask{display:grid;gap:6px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);line-height:1.7}
+.srp-ask+.srp-ask{margin-top:8px}.srp-ask>b{font-size:16px}.srp-ask>span{color:var(--muted);font-size:14px}
+.srp-ask.yes{border-color:var(--ok)}.srp-ask.yes>b{color:var(--ok)}.srp-ask.no>b{color:var(--warn)}
+.srp-do{display:flex;gap:8px}.srp-do .btn{flex:1}
