@@ -124,3 +124,23 @@ test("صور المشاركة العامة تحمل نصًا بديلاً بلغ
   }
  }
 });
+
+test("تتشارك الصفحات العامة إصدار التنسيق وتبقى بؤرة لوحة المفاتيح واضحة",()=>{
+ const pages=["",...deptPaths.map(p=>p+"/")];
+ const version='/about/site.css?v=public-access-3';
+ for (const prefix of ["","en/"]) for (const page of pages){
+  const path="about/"+prefix+page+"index.html",h=read(path);
+  assert.deepEqual([...h.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map(m=>m[1]),[version],path);
+ }
+ const css=read("about/site.css");
+ const light=css.match(/^a:focus-visible\{outline:3px solid (#[a-f0-9]{6});outline-offset:4px\}/mi);
+ const dark=css.match(/^\.hero a:focus-visible\{outline-color:(#[a-f0-9]{6})\}/mi);
+ assert.ok(light&&dark);
+ const luminance=hex=>[.2126,.7152,.0722].reduce((sum,w,i)=>{
+  const v=parseInt(hex.slice(1+i*2,3+i*2),16)/255;
+  return sum+w*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+ },0);
+ const contrast=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
+ for (const bg of ["#fff","#f6f5f0"]) assert.ok(contrast(light[1],bg==="#fff"?"#ffffff":bg)>=3,bg);
+ for (const bg of ["#1e3a31","#18372b","#25483a"]) assert.ok(contrast(dark[1],bg)>=3,bg);
+});

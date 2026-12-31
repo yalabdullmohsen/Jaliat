@@ -10,7 +10,8 @@ h2,h3{line-height:1.4;margin:0 0 .5rem}
 .hero .intro{color:#ebf3ed;max-width:52ch;font-size:1.1rem;margin:0}
 .cta{display:inline-block;margin-top:1.45rem;padding:.65rem 1.1rem;border-radius:.75rem;background:#f4d99a;color:#17291f;font-weight:750;text-decoration:none}
 .cta:hover{background:#fff1c7}
-a:focus-visible{outline:3px solid #eac56b;outline-offset:4px}
+a:focus-visible{outline:3px solid #765719;outline-offset:4px}
+.hero a:focus-visible{outline-color:#eac56b}
 main{padding-block:2.1rem}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem;margin-block:1rem 1.75rem}
 article,.note{background:var(--paper);border:1px solid var(--line);border-radius:1rem;padding:1.1rem}
