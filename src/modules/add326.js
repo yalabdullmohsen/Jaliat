@@ -17,7 +17,7 @@ const paLects = () => { const m = new Map(); for (const e of S.E) for (const l o
 function vCoords(){ const tab = S.f.cotab === "lect" ? "lect" : "co";
   const seg = `<div class="seg pa-seg"><button type="button" data-cotab="co" class="${tab === "co" ? "on" : ""}">المنسقون</button><button type="button" data-cotab="lect" class="${tab === "lect" ? "on" : ""}">المحاضرون</button></div>`;
   if (tab === "co") return seg + vCoordsRows();
-  const q = String(S.f.paq || "").trim(), L = paLects().filter(x => !q || qhas(x.name + " " + x.L.map(e => e.comm).join(" "), q)).sort((a, b) => b.L.filter(RUN).length - a.L.filter(RUN).length || b.L.length - a.L.length);
+  const q = String(S.f.paq || "").trim(), L = [...qList(paLects(), q, x => x.name + " " + x.L.map(e => e.comm).join(" "))].sort((a, b) => b.L.filter(RUN).length - a.L.filter(RUN).length || b.L.length - a.L.length);
   return seg + `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input type="search" class="f" id="paq" placeholder="ابحث باسم المحاضر أو الجالية…" value="${esc(S.f.paq || "")}" data-fk="paq"></div><span class="count">${arCount(L.length, "محاضر")}</span></div>
     <div class="panel"><div class="list">${L.map((x, i) => `<button type="button" class="li" data-pa="lect" data-pak="${esc(x.name)}"><span class="rk num">${i + 1}</span><span><span class="t">${esc(x.name)}</span><br><span class="s">${esc([...new Set(x.L.map(e => e.comm).filter(Boolean))].join("، "))}</span></span><span class="pill">${arCount(x.L.length, "نشاط")}</span></button>`).join("") || `<div class="empty">لا نتائج</div>`}</div></div>`; };
 /* قاعدة الخطباء: زر الأنشطة بجانب اسم كل خطيب */

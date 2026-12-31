@@ -120,3 +120,4 @@
 | v838a_rec_owner | ملف: 2026-12-31_v838a_down.sql |
 | v839a_owner_of_permit | ملف: 2026-12-31_v839a_down.sql |
 | v839b_role_access | ملف: 2026-12-31_v839b_down.sql |
+| v841a_search | ملف: 2026-12-31_v841a_down.sql |

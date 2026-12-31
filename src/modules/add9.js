@@ -31,7 +31,8 @@ function srLive(){
   }).subscribe();
 }
 const khList = () => [...S.khatibs.entries()].sort((a, b) => (a[1].n || 0) - (b[1].n || 0));
-function srFilter(L){ const q = String(SR.q || "").trim(); return L.filter(([, k]) => (!SR.gov || k.gov === SR.gov) && (!q || qhas([k.mosque, k.pri, k.bak, k.area, k.comm, k.label].join(" "), q))); }
+/* near للعرض وحده: إلغاء التلقائي يعمل على المطابق الدقيق */
+function srFilter(L, near){ const q = String(SR.q || "").trim(), A = L.filter(([, k]) => !SR.gov || k.gov === SR.gov), rowText9 = ([, k]) => [k.mosque, k.pri, k.bak, k.area, k.comm, k.label].join(" "); return near ? qList(A, q, rowText9) : A.filter(x => qhas(rowText9(x), q)); }
 function srPerson(k, who, row){ /* v397: من ألقى الخطبة هو المسجل في سطرها؛ استبدال خطيب المسجد لا ينقل خطب السابق إلى الجديد، ولو كان أحدهما بلا رقم مدني */
   if (row && who !== "other") { const own = String(row.pid || "").trim(), cur = String((who === "pri" ? k.pid : k.bid) || "").trim(), nm = who === "pri" ? k.pri : k.bak;
     if (own ? own !== cur : row.name && nkey(row.name) !== nkey(nm || "")) return { name:row.name || "", pid:own, ph:"" }; }
@@ -278,7 +279,7 @@ function vRewards0(){
   if (SR.tab === "hist" || SR.tab === "iban") { if (!SR.loaded) srLoad().then(() => { srLive(); if (S.view === "rewards") render(); }); return `<div class="toolbar sr-bar">${srSeg()}</div>` + (SR.tab === "hist" ? vRewardHist() : vIbanReg()); }
   if (!SR.loaded) { srLoad().then(() => { srLive(); if (S.view === "rewards") render(); }); return `<div class="loading">جارٍ تحميل سجل الخطب…</div>`; }
   if (!SR.ok) return `<div class="check warn"><b>لم يكتمل تحميل سجل الخطب</b><span>لا يُعرض كشف ولا إجمالي من بيانات ناقصة.</span><button type="button" class="btn" data-srretry>إعادة التحميل</button></div>`;
-  const [y, m] = srMonth(); const FR = fridays(y, m); const L = srFilter(khList());
+  const [y, m] = srMonth(); const FR = fridays(y, m); const L = srFilter(khList(), true);
   const done = L.reduce((n, [id]) => n + FR.filter(f => SR.rows.has(f + "|" + id) && !srPendingReward(SR.rows.get(f + "|" + id))).length, 0), total = L.length * FR.length;
   if (FR.length && (SR.tab === "grid" || SR.tab === "sheet")) { void srLoadRecordings(FR); void srLoadSubstitutes(FR); }
   const proposals = srProposalPanel(FR, SR.tab === "sheet" ? khList() : L);

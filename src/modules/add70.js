@@ -87,8 +87,8 @@ document.addEventListener("click",ev=>{
  if(m.error)void srMonthLoad70(true);
 });
 function srFiltered(source=S.srecs){ const f = S.f, q = String(f.srq || "").trim(), t = srTab(); const cn = {}; S.coords.forEach(k => { (cn[k.comm] = cn[k.comm] || []).push(k.name || ""); });
-  return source.filter(r => r.comm !== "__test__" && (t === "all" || srKind(r) === t) && (!f.srcm || r.comm === f.srcm)
-    && (!q || qhas([r.khatib, r.comm, r.mosque, r.summary, r.translation, r.flags, r.proof?.by, (cn[r.comm] || []).join(" ")].filter(Boolean).join(" "), q))); }
+  return qList(source.filter(r => r.comm !== "__test__" && (t === "all" || srKind(r) === t) && (!f.srcm || r.comm === f.srcm)), q,
+    r => [r.khatib, r.comm, r.mosque, r.summary, r.translation, r.flags, r.proof?.by, (cn[r.comm] || []).join(" ")].filter(Boolean).join(" ")); }
 document.addEventListener("input", ev => { if (ev.target.id !== "sr-q") return; S.f.srq = ev.target.value; clearTimeout(window.__srqT); window.__srqT = setTimeout(() => { render(); const e = $("#sr-q"); if (e) { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } }, 250); });
 document.addEventListener("click", ev => { if (!ev.target.closest("[data-srclr]")) return; delete S.f.srcm; render(); });
 /* شهر اختاره النظام لا الموظف: ينتقل إلى الشهر الجديد مع وصول أول تسجيل فيه */

@@ -27,12 +27,10 @@ function dhEff(perms){ const m = {}; for (const p of perms || []) { const o = m[
 /* التغييرات المعلّقة (مفتاح → true/false) مطروحًا منها ما يطابق الحالة الحالية */
 function dhChanges(eff, pend){ const out = []; for (const k of Object.keys(pend || {}).sort()) { const on = !!pend[k], cur = !!(eff[k] && eff[k].perm); if (on !== cur) out.push({ perm:k, op:on ? "grant" : "revoke" }); } return out; }
 function dhTplChanges(tpl, until){ return (tpl?.perms || []).map(k => until ? { perm:k, op:"temp", until } : { perm:k, op:"grant" }); }
-const dhNz = s => String(s || "").toLowerCase().replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[ً-ْـ]/g, "").trim();
-function dhFilter(staff, q, f){ const W = dhNz(q).split(/\s+/).filter(Boolean);
-  return (staff || []).filter(s => { const e = s.perms || [];
+function dhFilter(staff, q, f){ return qList((staff || []).filter(s => { const e = s.perms || [];
     if (f === "active" && !s.active) return false; if (f === "off" && s.active) return false;
     if (f === "temp" && !e.some(p => p.src !== "perm")) return false; if (f === "none" && e.length) return false;
-    const hay = dhNz([s.name, s.username, s.title].join(" ")); return W.every(w => hay.includes(w)); }); }
+    return true; }), q, s => [s.name, s.username, s.title].join(" ")); }
 /* نهاية اليوم المختار بتوقيت الكويت */
 function dhUntilISO(d){ return /^\d{4}-\d{2}-\d{2}$/.test(d || "") ? d + "T23:59:00+03:00" : ""; }
 function dhStartISO(d){ return /^\d{4}-\d{2}-\d{2}$/.test(d || "") ? d + "T00:00:00+03:00" : ""; }
@@ -137,8 +135,7 @@ function dhTabTpl(){ const T = DH.sp.templates || [];
     ${T.length ? `<div class="dh-cards">${T.map(t => `<article class="panel dh-card"><header><h4>${esc(t.name)}</h4><span class="dh-bb"><button type="button" class="btn btn-ghost" data-dh="tpledit" data-id="${esc(String(t.id))}">تعديل</button><button type="button" class="btn btn-ghost" data-dh="tplarch" data-id="${esc(String(t.id))}">أرشفة</button></span></header>
       <div class="dh-sc">${t.perms.map(k => `<span class="chip" data-st-no>${esc(dhKeyLabel(k))}</span>`).join("")}</div>${t.note ? `<p>${esc(t.note)}</p>` : ""}</article>`).join("")}</div>` : dhEmpty("لا مجموعات بعد. أنشئ أول مجموعة لوظيفة تتكرر في القسم.")}`; }
 function dhTabLog(){ if (!DH.log) return `<div class="loading">جارٍ تحميل السجل…</div>`;
-  const W = dhNz(DH.logQ).split(/\s+/).filter(Boolean);
-  const L = DH.log.filter(r => { const hay = dhNz([dhName(r.target), whoName(r.actor), DH_ACT[r.action], dhKeyLabel(r.perm || ""), r.reason].join(" ")); return W.every(w => hay.includes(w)); });
+  const L = qList(DH.log, DH.logQ, r => [dhName(r.target), whoName(r.actor), DH_ACT[r.action], dhKeyLabel(r.perm || ""), r.reason].join(" "));
   return `<div class="dh-tools"><label class="search dh-q"><span class="sr-only">بحث في السجل</span><svg aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="dh-lq" placeholder="ابحث باسم الموظف أو الصلاحية أو السبب" value="${esc(DH.logQ)}" autocomplete="off"></label>
       <span class="dh-lead">${arCount(L.length, DH_N.chg)} · السجل لا يُعدَّل ولا يُحذف</span></div>
     ${L.length ? `<div class="dh-scroll"><table class="dh-tbl"><thead><tr><th>الوقت</th><th>من</th><th>لمن</th><th>الإجراء</th><th>الصلاحية</th><th>حتى</th><th>السبب</th></tr></thead><tbody>${L.map(r => `<tr>

@@ -43,7 +43,7 @@ const pvText = r => { const c = r.cloneNode(true); c.querySelectorAll("button,se
 /* البحث لصفحته: لا ينتقل ما كُتب في البوابة إلى صفحة الحسابات ولا العكس */
 const pvQ = () => { if (S.f.pvOf && S.f.pvOf !== S.view) S.f.pvq = ""; S.f.pvOf = S.view; return S.f.pvq || ""; };
 function pvFind(){ const q = $("#pv-q"); if (!q) return; const v = pvQ(), L = [...document.querySelectorAll("#view .pv-list>.pv-r,#view .sg-list>:not(.empty),#view .pv-bar~* tbody>tr:not(.tx-empty)")]; q.hidden = !v && L.length < 6;
-  let n = 0; L.forEach(r => { r.hidden = !!v && !qhas(pvText(r), v); if (!r.hidden) n++; }); $("#pv-0")?.remove(); if (v) q.closest(".pv-bar").insertAdjacentHTML("afterend", n ? `<p class="s" id="pv-0" role="status">${esc(arCount(n, "نتيجة"))}</p>` : `<div class="panel empty" id="pv-0" role="status">لا نتيجة لهذا البحث هنا.</div>`); }
+  let n = 0; const ok = new Set(qList([...L], v, pvText)); L.forEach(r => { r.hidden = !ok.has(r); if (!r.hidden) n++; }); $("#pv-0")?.remove(); if (v) q.closest(".pv-bar").insertAdjacentHTML("afterend", n ? `<p class="s" id="pv-0" role="status">${esc(arCount(n, "نتيجة"))}</p>` : `<div class="panel empty" id="pv-0" role="status">لا نتيجة لهذا البحث هنا.</div>`); }
 document.addEventListener("input", ev => { if (ev.target.id !== "pv-q") return; S.f.pvq = ev.target.value; pvFind(); });
 hookOn("afterRender:chain", v => { if (v === "portal" || v === "accounts") pvFind(); }, "add42:find");
 

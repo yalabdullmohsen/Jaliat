@@ -71,7 +71,7 @@ async function delComment(id, btn){
 const MCOL = { "":"var(--surface)", g:"var(--oks)", y:"var(--gold-soft)", b:"var(--t1s)", r:"var(--bads)", p:"var(--t2s)" };
 function vMine(){
   const q = String(S.f.mq2 || "").trim();
-  const L = S.mine.filter(n => !q || qhas(n.title + " " + n.body, q)).sort((a, b) => (b.pinned - a.pinned) || (a.updated_at < b.updated_at ? 1 : -1));
+  const L = [...qList(S.mine, q, n => n.title + " " + n.body)].sort((a, b) => (b.pinned - a.pinned) || (a.updated_at < b.updated_at ? 1 : -1));
   const myCm = S.cm.filter(c => c.private && c.user_id === S.me?.id);
   return `<div class="panel"><div class="panel-b" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted)">${icon("i-lock", 18)}<span>هذه الصفحة لك وحدك: لا يراها أي مستخدم آخر ولا مدير النظام. اكتب فيها ما تريد، وتُحفظ تلقائيًا أثناء الكتابة.</span></div></div>
   <div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input type="search" id="mq2" class="f" placeholder="ابحث في ملاحظاتك…" value="${esc(S.f.mq2 || "")}" data-fk="mq2"></div>

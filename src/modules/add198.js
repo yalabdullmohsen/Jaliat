@@ -7,7 +7,7 @@
 function vMosques(){ const f = S.f, fri = jlFri(), t = f.mk181 === "les" ? "les" : "kh", q = String(f.mq || "").trim(), ty = f.mtype || "", link = mosLink(), cnt = {}, byT = {}, comms = {}, lessons = new Set();
   for (const e of S.E) { if (!e.mosque) continue; const m = e.mosque, type = String(e.type || ""); cnt[m] = (cnt[m] || 0) + 1; (byT[m] ||= []).push(type + " " + String(e.title || "")); if (e.comm) (comms[m] ||= new Set()).add(e.comm); if (!/خطبة/.test(type)) lessons.add(m); }
   const inTab = { kh:m => !fri || link.ids.has(m.id), les:m => lessons.has(m.id) }, n = k => S.mosques.filter(inTab[k]).length, num = m => +(String(m.id).match(/\d+/) || [0])[0];
-  const rows = S.mosques.filter(m => inTab[t](m) && (!f.mgov || m.gov === f.mgov) && (!q || qhas(m.name + m.area, q)) && (!ty || (ty === "خطبة" ? link.ids.has(m.id) : (byT[m.id] || []).some(x => x.includes(ty))))).sort((a, b) => num(a) - num(b));
+  const rows = qList(S.mosques.filter(m => inTab[t](m) && (!f.mgov || m.gov === f.mgov) && (!ty || (ty === "خطبة" ? link.ids.has(m.id) : (byT[m.id] || []).some(x => x.includes(ty))))), q, m => m.name + " " + m.area).sort((a, b) => num(a) - num(b));
   /* المنسق: من جاليات الأنشطة المسجّلة في المسجد. ومكافآت الخطب: خطب الشهر المعروض لخطباء المسجد */
   const who = {}, coords = c => who[c] ??= (L => (M => (M.length ? M : L).map(k => esc(k.name)).join("، "))(L.filter(k => k.role === "منسق")))(S.coords.filter(k => k.comm === c && k.status !== "سابق" && k.name));
   const [y, mo] = srMonth(), F = new Set(fridays(y, mo)), done = {}; for (const [, r] of SR.rows) if (F.has(r.fri) && r.who !== "none") done[r.kh_id] = (done[r.kh_id] || 0) + 1;

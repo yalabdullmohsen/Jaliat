@@ -48,6 +48,7 @@ function palSearch(raw){
   const q = sNorm(raw).replace(/^#/, ""), toks = sWords(q), dq = sDigits(raw), all = palAll();
   if (!toks.length) return pin(all.filter(x => x.g === "إجراءات" || x.g === "الصفحات"));
   const scored = []; for (const x of all) { const [sc, tier] = palScore(x, q, toks, dq); if (sc > 0) scored.push({ x, sc, tier }); }
+  if (!scored.length) for (const x of all) if (qhasNear(x._n.all.join(" "), raw)) scored.push({ x, sc:20, tier:3 });   /* لا نتيجة: المطابق المتساهل */
   scored.sort((a, b) => b.sc - a.sc);
   if (scored.length && scored[0].tier >= 0 && scored[0].tier <= 2) for (let i = scored.length - 1; i >= 0; i--) if (scored[i].tier === 3) scored.splice(i, 1); /* «القريب» فقط إن لم يوجد أفضل */
   const best = new Map(); for (const r of scored) if (!best.has(r.x.g)) best.set(r.x.g, r.sc);

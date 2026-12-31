@@ -36,7 +36,8 @@ function khSort(L, col, dir){ return [...L].sort(([, a], [, b]) => { if (col) { 
 function khRows(f){ const Q = khQ(f.kq || ""), all = [...S.khatibs.entries()];
   const areas = [...new Set(all.map(([, k]) => k).filter(k => !f.kgov || k.gov === f.kgov).map(k => String(k.area || "").trim()).filter(Boolean))].sort(khCmp);
   const area = areas.includes(f.karea) ? f.karea : "";
-  const base = all.filter(([, k]) => (!f.kgov || k.gov === f.kgov) && (!f.kcomm || k.comm === f.kcomm) && (!area || String(k.area || "").trim() === area) && khHit(k, Q));
+  const base0 = all.filter(([, k]) => (!f.kgov || k.gov === f.kgov) && (!f.kcomm || k.comm === f.kcomm) && (!area || String(k.area || "").trim() === area));
+  const hits = base0.filter(([, k]) => khHit(k, Q)), base = hits.length || !Q.n || Q.d ? hits : base0.filter(([, k]) => qhasNear(KH_TXT.map(f => k[f] || "").join(" "), Q.n));
   const miss = base.filter(([, k]) => khMiss(k).length).length;
   return { Q, areas, area, miss, rows:khSort(f.kmiss ? base.filter(([, k]) => khMiss(k).length) : base, f.ksort, f.kdir) }; }
 const KH_MISS = `<span class="kh-miss">ناقص</span>`;

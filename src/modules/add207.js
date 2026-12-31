@@ -40,7 +40,7 @@ function vKhdb(){ if (!kdbEnsure() || !SR.loaded) { if (!SR.loaded) srLoad().the
   const [y, m] = srMonth(), FR = new Set(fridays(y, m)), all = kdbAll();
   const month = [...SR.rows.values()].filter(r => FR.has(r.fri) && r.who !== "none");
   const cnt = new Map(); for (const r of month) { const k = S.khatibs.get(r.kh_id) || {}, per = r.who === "other" ? { name:r.name, cid:r.pid } : r.who === "pri" ? { name:k.pri, cid:k.pid } : { name:k.bak, cid:k.bid }; const key = kdbKey(per.cid, per.name); cnt.set(key, (cnt.get(key) || 0) + 1); }
-  const q = String(KDB.q || "").trim(), L = all.filter(p => (!KDB.cat || p.cat === KDB.cat) && (!KDB.comm || kdbGroups(p).has(KDB.comm)) && (!q || qhas([p.name, p.cid, p.phone, ...p.comms, ...p.roles.map(r => r.mosque)].join(" "), q)))
+  const q = String(KDB.q || "").trim(), L = qList(all.filter(p => (!KDB.cat || p.cat === KDB.cat) && (!KDB.comm || kdbGroups(p).has(KDB.comm))), q, kdbTxt)
     .sort((a, b) => ({ pri:0, bak:1, res:2 })[a.cat] - ({ pri:0, bak:1, res:2 })[b.cat] || a.name.localeCompare(b.name, "ar"));
   const n = c => all.filter(p => p.cat === c).length, groups = [...new Set(all.flatMap(p => [...kdbGroups(p)]))].sort((a, b) => a.localeCompare(b, "ar"));
   const temps = month.filter(r => r.who === "other").sort((a, b) => a.fri.localeCompare(b.fri));
@@ -82,7 +82,7 @@ async function kdbSave(){ const shut = drawerNow(); const F = S.form; if (F?.kin
 /* (طلب يوسف 09/12/2026) قائمة كاملة مقسّمة بلا حد أعلى: احتياط الجالية، ثم معتمدو الجالية، ثم المعتمدون بلا مسجد ولا جالية؛ والبحث يصفّيها */
 function kdbPick(khId, q, attr, excl){ const L = kdbEligible(khId).filter(p => !excl || fsName(p.name) !== excl), k = S.khatibs.get(khId) || {}, s = nkey(q || "");
   if (!L.length) return `<div class="s kdb-none">لا يوجد خطيب مؤهل من جالية ${esc(kdbGrp(k.comm))}. أضفه من «قاعدة الخطباء» (احتياط أو معتمد بلا مسجد).</div>`;
-  const R = L.filter(p => kdbMatch(p, q));
+  const R = kdbHits(L, q);
   const G = [["احتياط مساجد الجالية", R.filter(p => p.cat === "bak")], [`معتمدون من الجالية بلا مسجد`, R.filter(p => p.cat === "res" && p.comms.size)], ["معتمدون بلا مسجد ولا جالية محددة (يُربط بجالية هذا المسجد عند اختياره)", R.filter(p => p.cat === "res" && !p.comms.size)]].filter(([, x]) => x.length);
   const item = p => `<button type="button" class="li kdb-pk" ${attr}="${esc(p.key)}"><span><b>${esc(p.name)}</b> <span class="chip ${KDB_CAT[p.cat][1]}">${KDB_CAT[p.cat][0]}</span><br><span class="s">${esc([p.roles.map(r => r.mosque).join("، "), p.phone, p.cid].filter(Boolean).join(" · "))}</span></span></button>`;
   /* من يطابق البحث وليس مؤهلًا يظهر باهتًا مع السبب، حتى لا يُظن أن الاسم غير موجود */
@@ -97,6 +97,7 @@ const kdbN = t => String(t || "").replace(/[\u064B-\u065F\u0670\u0640]/g, "").re
 function kdbMatch(p, q){ const t = kdbN(q).replace(/^(الشيخ|الدكتور|مولانا|د\.)\s*/, "").split(/[\s,،.\-]+/).filter(Boolean); if (!t.length) return true;
   const hay = kdbN([p.name, p.cid, p.phone, ...p.comms, ...p.roles.map(r => r.mosque)].join(" ")), flat = hay.replace(/\s+/g, "");
   return t.every(w => hay.includes(w) || flat.includes(w.replace(/^ال/, "")) || flat.includes(w)); }
+const kdbTxt = p => [p.name, p.cid, p.phone, ...p.comms, ...p.roles.map(r => r.mosque)].join(" "), kdbHits = (L, q) => { const A = L.filter(p => kdbMatch(p, q)); return A.length ? A : L.filter(p => qhasNear(kdbTxt(p), q)); };
 /* تسجيل الخطب: «خطيب بديل» يُختار بالبحث */
 function srPopMid(btn){ srPopBase(btn); const p = SR.pop; if (!p) return; const box = p.querySelector(".sr-other"); if (!box) return;
   if (!kdbOk()) { box.innerHTML = `<div class="s">جارٍ تحميل قاعدة الخطباء…</div>`; const key0 = p.dataset.key; Promise.all([RH.loaded ? 0 : rhLoad(), KS.loaded ? 0 : ksLoad()]).then(() => { if (SR.pop?.dataset.key === key0) srPop(btn); }); return; }

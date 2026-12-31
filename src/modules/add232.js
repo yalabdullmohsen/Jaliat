@@ -203,7 +203,7 @@ TITLES.kb = "مركز المعرفة";
 function vKb(){ if (!KB.loaded) { kbLoad().then(() => S.view === "kb" && render()); return `<div class="loading">جارٍ تحميل مركز المعرفة…</div>`; }
   const all = kbAll(), Q = kbN(KB.q).split(" ").filter(Boolean).map(w => w.length > 4 ? w.replace(/^ال/, "") : w); /* «التصاريح» تطابق «تصاريح» */
   const hit = x => !Q.length || (h => Q.every(w => h.includes(w)))(kbN(x.t + " " + x.s + " " + x.sl + " " + x.body));
-  const L = all.filter(x => (!KB.src || x.src === KB.src) && hit(x)).sort((a, b) => String(b.d || "").localeCompare(String(a.d || "")));
+  const L = (A => A.length || !Q.length ? A : all.filter(x => (!KB.src || x.src === KB.src) && qhasNear([x.t, x.s, x.sl].join(" "), KB.q)))(all.filter(x => (!KB.src || x.src === KB.src) && hit(x))).sort((a, b) => String(b.d || "").localeCompare(String(a.d || "")));
   const cnt = s => all.filter(x => x.src === s).length, canAdd = !!S.canWrite;
   const snip = x => { if (!Q.length || !x.body) return ""; const b = String(x.body), nb = kbN(b), i = nb.indexOf(Q[0]); if (i < 0) return ""; const st = Math.max(0, Math.round(i * b.length / Math.max(nb.length, 1)) - 40); return `<span class="kb-sn">…${esc(b.slice(st, st + 160))}…</span>`; };
   return `<div class="toolbar kb-bar"><div class="search"><svg><use href="#i-search"/></svg><input type="search" id="kbq" class="f" placeholder="ابحث في التعاميم والقرارات والكتب…" title="بحث بلا اعتبار للهمزات والتشكيل وأل التعريف" value="${esc(KB.q)}" autocomplete="off"></div>

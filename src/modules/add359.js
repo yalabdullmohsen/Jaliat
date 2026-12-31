@@ -81,8 +81,9 @@ function rq5RenewBtns(r){ if (r.x) return pinRenewBtns(r.x, pinView()); return r
 
 /* ---------- التصفية ---------- */
 function rq5List(){ const f = S.f, q = f.rqq || "", g = q.trim() ? "all" : rq5G() /* البحث يشمل كل الحالات */, n = rqQn(q), from = f.rxd ? addDays(TODAY, 1 - +f.rxd) : "";
-  const hit = r => !q.trim() || (n && !r.wl ? String(r.no) === n : qhas([rqNo(r), rq5Kind(r), r.status, r.data?.subj, r.data?.comm, r.data?.coord, r.data?.by?.name, r.data?.org, r.data?.phone, r.data?.doc, r.data?.renew_of, ...(r.data?.letters || []).map(x => x.no), r.data?.notes, r.data?.hall?.name, r.data?.hall?.title, ...(r.data?.acts || []).flatMap(a => [rq5Mos(a).name, rq5Mos(a).area, a.lect, a.sub, a.khatib, a.title, a.type])].filter(Boolean).join(" "), q));
-  const L = rq5All().filter(r => rq5In(g, r) && (!f.rqk || rqKind(r) === f.rqk) && (!from || kwIso(r.created_at) >= from) && (!f.rxo || (f.rxo === "me" ? rq340Owner(r)?.id === S.me?.id || r.data?.ack?.by === S.me?.id : !rq340Owner(r))) && hit(r));
+  const rowText359 = r => [rqNo(r), rq5Kind(r), r.status, r.data?.subj, r.data?.comm, r.data?.coord, r.data?.by?.name, r.data?.org, r.data?.phone, r.data?.doc, r.data?.renew_of, ...(r.data?.letters || []).map(x => x.no), r.data?.notes, r.data?.hall?.name, r.data?.hall?.title, ...(r.data?.acts || []).flatMap(a => [rq5Mos(a).name, rq5Mos(a).area, a.lect, a.sub, a.khatib, a.title, a.type])].filter(Boolean).join(" ");
+  const A = rq5All().filter(r => rq5In(g, r) && (!f.rqk || rqKind(r) === f.rqk) && (!from || kwIso(r.created_at) >= from) && (!f.rxo || (f.rxo === "me" ? rq340Owner(r)?.id === S.me?.id || r.data?.ack?.by === S.me?.id : !rq340Owner(r))));
+  const L = !q.trim() ? A : n ? A.filter(r => r.wl ? qhas(rowText359(r), q) : String(r.no) === n) : [...qList(A, q, rowText359)];
   const up = r => String(r.updated_at || r.created_at || ""), cr = r => String(r.created_at || ""), s = f.rxs || "";
   return L.sort((a, b) => s === "old" ? cr(a).localeCompare(cr(b)) : s === "upd" ? up(b).localeCompare(up(a)) : s === "new" ? cr(b).localeCompare(cr(a)) : (rq5Act(b) - rq5Act(a)) || (rq5Late(b) - rq5Late(a)) || cr(b).localeCompare(cr(a))); }
 const rq5When = iso => { const t = fmtTime(iso).split(" "); return [t[0] || "", t.slice(1).join("\u00A0")].join(" ").trim(); };

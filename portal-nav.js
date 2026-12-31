@@ -5,6 +5,16 @@
      ومن الإشعارات (رسالة من sw.js).
    - بحث سريع في أعلى البوابة: نشاط أو موافقة أو تصريح برقمه أو اسمه، مع تطبيع عربي (الهمزات، التاء المربوطة، الألف المقصورة، التشكيل، الأرقام).
    المنطق الصرف في PN (يُختبر في tools/tests/portal-nav.test.js). */
+/* نسخة من المطابق في src/base/index.html، والاختبار search-words يقارنهما. v841 (طلب يوسف 31/12/2026: «خل البحث متساهل»): إن لم تطابق الكلمة حرفيًا تُقبل بالحروف المتشابهة (ض/ظ، ذ/د، ث/ت، ص/س، ط/ت، ق/ك، ح/ه)،
+   وبفرق حرفين في الكلمة الطويلة، والاسم المكتوب بالإنجليزية يجد العربي وعكسه. وفي بحث من 3 كلمات فأكثر تُسامح كلمة واحدة. الأرقام حرفية */
+const QH_F = { 'ظ':'ض', 'ذ':'د', 'ث':'ت', 'ط':'ت', 'ص':'س', 'ق':'ك', 'ح':'ه' }, QH_L = { a:'', e:'', i:'', o:'', u:'', y:'', b:'ب', p:'ب', c:'ك', k:'ك', q:'ك', d:'د', f:'ف', v:'ف', g:'ج', j:'ج', h:'ه', l:'ل', m:'م', n:'ن', r:'ر', s:'س', t:'ت', w:'و', x:'كس', z:'ز' };
+const qhFold = w => w.replace(/[ظذثطصقح]/g, c => QH_F[c]), qhIsLat = w => /^[a-z]+$/.test(w);
+/* هيكل الكلمة: حروفها الساكنة بلا مد ولا تكرار، وأولها محفوظ فلا يجلب «أحمد» «حامد» */
+const qhBone = w => { const lat = qhIsLat(w), t = lat ? w.replace(/sh|ch/g, 'ش').replace(/th/g, 'ت').replace(/kh/g, 'خ').replace(/gh/g, 'غ').replace(/dh/g, 'د').replace(/^[aeiou]/, 'ا').replace(/^y/, 'ي').replace(/[a-z]/g, c => QH_L[c]) : qhFold(w);
+  return (t[0] === 'ع' ? 'ا' : t[0] || '') + t.slice(1).replace(lat ? /[ا]/g : /[اويعء]/g, '').replace(lat ? /(?!^)و/g : /$^/, '').replace(/ه$/, '').replace(/(.)\1+/g, '$1'); };
+const qhD = (a, b, m) => { if (Math.abs(a.length - b.length) > m) return false; let p = Array.from({ length:b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[b.length] <= m; };
+const qhNear = (T, w) => { if (w.length < 3 || /\d/.test(w)) return false; const f = qhFold(w), b = qhBone(w), lat = qhIsLat(w);
+  return T.some(t => { if (t.length < 3 || /\d/.test(t)) return false; const g = qhFold(t); return g.startsWith(f) || (w.length > 5 && g[0] === f[0] && qhD(g, f, 2)) || (b.length >= (lat !== qhIsLat(t) ? 3 : 4) && qhBone(t) === b); }); };
 const PN = {
   MAX_TABS: 5,
   TABS: [["home", "الرئيسية"], ["new", "طلب جديد"], ["acts", "أنشطتي"], ["permits", "التصاريح"], ["msg", "المراسلات"]],
@@ -13,11 +23,16 @@ const PN = {
   norm(s) { return String(s ?? "").replace(/[ً-ٰٟـ]/g, "").replace(/[أإآٱ]/g, "\u0627").replace(/ة/g, "\u0647").replace(/ى/g, "\u064A").replace(/ؤ/g, "\u0648").replace(/ئ/g, "\u064A")
     .replace(/[٠-٩]/g, c => c.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, c => c.charCodeAt(0) - 0x6F0).toLowerCase().replace(/[\s ]+/g, " ").trim(); },
   /* كل كلمات البحث في النص بأي ترتيب، بلا اعتبار للهمزات والمسافات و«ال»، ويُسامح حرف واحد في الكلمة */
-  match(q, hay) { const H = PN.norm(hay), Hd = H.replace(/[-\s]/g, ""); return PN.norm(q).split(" ").filter(Boolean).every(w => { const b = w.length > 4 && w.startsWith('ال') ? w.slice(2) : w; return H.includes(b) || Hd.includes(w.replace(/-/g, "")) || (b.length > 3 && !/\d/.test(b) && H.split(" ").some(x => x.replace(/^ال/, '')[0] === b[0] && PN.near(x.startsWith('ال') ? x.slice(2) : x, b))); }); },
+  match(q, hay, exact, every) { const H = PN.norm(hay), Hd = H.replace(/[-\s]/g, ""), W = PN.norm(q).replace(/^(?:\+|00)\s*965[\s-]*(?=\d)/, "").replace(/(\d{4})\s*[-–/]\s*(?=\d{4})/g, "$1 ").split(" ").filter(Boolean), al = x => x.length > 4 && x.startsWith('ال') ? x.slice(2) : x;
+    const miss = W.filter(w => { const b = al(w); return !(H.includes(b) || Hd.includes(w.replace(/-/g, "")) || (b.length > 3 && !/\d/.test(b) && H.split(" ").some(x => x.replace(/^ال/, '')[0] === b[0] && PN.near(al(x), b)))); });
+    if (!miss.length) return true; if (exact || miss.some(w => /\d/.test(w))) return false;
+    const T = H.split(/[^\p{L}\p{N}]+/u).filter(Boolean).map(al), left = miss.filter(w => !qhNear(T, al(w))).length; return !left || (!every && W.length > 2 && left === 1); },
   /* حرف واحد زائد أو ناقص أو مختلف */
   near(a, b) { if (Math.abs(a.length - b.length) > 1) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++; const x = a.slice(i), y = b.slice(i); return x.slice(1) === y.slice(1) || x === y.slice(1) || x.slice(1) === y; },
-  search(q, D, n = 20) { if (PN.norm(q).length < 2) return []; const out = [], nq = PN.norm(q).replace(/[-\s]/g, "");
-    const add = (kind, id, no, title, sub, hay) => { if (!PN.match(q, [no, title, sub, hay].join(" "))) return; out.push({ kind, id, no, title, sub, exact: PN.norm(no).replace(/[-\s]/g, "") === nq }); };
+  /* المطابق وحده، وإن لم يوجد فالقريب */
+  search(q, D, n = 20) { const A = PN.search1(q, D, n, true); return A.length ? A : PN.search1(q, D, n, false); },
+  search1(q, D, n, ex) { if (PN.norm(q).length < 2) return []; const out = [], nq = PN.norm(q).replace(/[-\s]/g, "");
+    const add = (kind, id, no, title, sub, hay, every) => { if (!PN.match(q, [no, title, sub, hay].join(" "), ex, every)) return; out.push({ kind, id, no, title, sub, exact: PN.norm(no).replace(/[-\s]/g, "") === nq }); };
     for (const a of (D.acts || [])) add("activity", a.id, "", [a.type, a.title].filter(Boolean).join(" · "), [a.mosque, a.lect].filter(Boolean).join(" · "), [a.id, a.area, a.doc].join(" "));
     /* JL-BOOKS 06/12/2026 (طلب يوسف): لا كتب ولا موافقات في بحث المنسق، الأنشطة والتصاريح فقط */
     for (const p of (D.permits || [])) add("permit", p.id, p.no, p.kind || "", [p.place || p.mosque, p.sheikh].filter(Boolean).join(" · "), p.topic || "");
@@ -26,8 +41,8 @@ const PN = {
       const no = 'ط-' + r.no, title = r.kind || "", sub = r.subj || "";
       const rows = (Array.isArray(r.activity_context) ? r.activity_context : []).filter(x => x && typeof x === "object");
       const label = x => [x.mosque, x.lecturer, x.title].filter(Boolean).join(" · ");
-      const hit = rows.find(x => label(x) && PN.match(q, [no, title, sub, label(x), r.no].join(" ")));
-      add("request", r.no, no, title, [sub, hit ? label(hit) : ""].filter(Boolean).join(" · "), String(r.no));
+      const hit = rows.find(x => label(x) && PN.match(q, [no, title, sub, label(x), r.no].join(" "), ex, true));
+      add("request", r.no, no, title, [sub, hit ? label(hit) : ""].filter(Boolean).join(" · "), String(r.no), true);   /* كل الكلمات من صف واحد: لا خلط بين دروس الطلب */
       const l = out[out.length - 1];
       if (l && l.kind === "request" && l.id === r.no && nq.replace(/^ط/, "") === String(r.no)) l.exact = true;
     }

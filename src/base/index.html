@@ -686,11 +686,26 @@ function qhLev1(a, b){ if (Math.abs(a.length - b.length) > 1) return false; let 
   return e + (a.length - i) + (b.length - j) <= 1; }
 /* كل كلمة تُطابق وحدها بأي ترتيب (v747)، فيجد «محمد السالمية» من اسمه محمد ومنطقته السالمية. واللقب وكلمة «مسجد» لا يمنعان النتيجة */
 const QH_SKIP = new Set(["شيخ", "مولانا", "دكتور", "د", "مسجد", "جامع"].map(qn));
-const qWords = q => { const W = String(q || "").trim().split(/\s+/).map(qn).filter(Boolean), K = W.filter(w => !QH_SKIP.has(w)); return K.length ? K : W; };
+const qWords = q => { const W = String(q || "").trim().replace(/^\s*(?:\+|00)\s*[9٩][6٦][5٥][\s-]*(?=[\d٠-٩])/, "").replace(/(\d{4}|[٠-٩]{4})\s*[-–/]\s*(?=\d{4}|[٠-٩]{4})/g, "$1 ").split(/\s+/).map(qn).filter(Boolean), K = W.filter(w => !QH_SKIP.has(w)); return K.length ? K : W; };
 function qhHit(H, w){ if (H.includes(w)) return true; if (w.length < 4 || /^\d+$/.test(w)) return false;
   for (let i = 0; i + w.length - 1 <= H.length; i++) for (const L of [w.length - 1, w.length, w.length + 1]) if (H[i] === w[0] && i + L <= H.length && qhLev1(H.substr(i, L), w)) return true;   /* أول حرف صحيح: «محمد» لا يجلب «أحمد» */
   return false; }
+/* v841 (طلب يوسف 31/12/2026: «خل البحث متساهل»): إن لم تطابق الكلمة حرفيًا تُقبل بالحروف المتشابهة (ض/ظ، ذ/د، ث/ت، ص/س، ط/ت، ق/ك، ح/ه)،
+   وبفرق حرفين في الكلمة الطويلة، والاسم المكتوب بالإنجليزية يجد العربي وعكسه. وفي بحث من 3 كلمات فأكثر تُسامح كلمة واحدة. الأرقام حرفية */
+const QH_F = { 'ظ':'ض', 'ذ':'د', 'ث':'ت', 'ط':'ت', 'ص':'س', 'ق':'ك', 'ح':'ه' }, QH_L = { a:'', e:'', i:'', o:'', u:'', y:'', b:'ب', p:'ب', c:'ك', k:'ك', q:'ك', d:'د', f:'ف', v:'ف', g:'ج', j:'ج', h:'ه', l:'ل', m:'م', n:'ن', r:'ر', s:'س', t:'ت', w:'و', x:'كس', z:'ز' };
+const qhFold = w => w.replace(/[ظذثطصقح]/g, c => QH_F[c]), qhIsLat = w => /^[a-z]+$/.test(w);
+/* هيكل الكلمة: حروفها الساكنة بلا مد ولا تكرار، وأولها محفوظ فلا يجلب «أحمد» «حامد» */
+const qhBone = w => { const lat = qhIsLat(w), t = lat ? w.replace(/sh|ch/g, 'ش').replace(/th/g, 'ت').replace(/kh/g, 'خ').replace(/gh/g, 'غ').replace(/dh/g, 'د').replace(/^[aeiou]/, 'ا').replace(/^y/, 'ي').replace(/[a-z]/g, c => QH_L[c]) : qhFold(w);
+  return (t[0] === 'ع' ? 'ا' : t[0] || '') + t.slice(1).replace(lat ? /[ا]/g : /[اويعء]/g, '').replace(lat ? /(?!^)و/g : /$^/, '').replace(/ه$/, '').replace(/(.)\1+/g, '$1'); };
+const qhD = (a, b, m) => { if (Math.abs(a.length - b.length) > m) return false; let p = Array.from({ length:b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[b.length] <= m; };
+const qhNear = (T, w) => { if (w.length < 3 || /\d/.test(w)) return false; const f = qhFold(w), b = qhBone(w), lat = qhIsLat(w);
+  return T.some(t => { if (t.length < 3 || /\d/.test(t)) return false; const g = qhFold(t); return g.startsWith(f) || (w.length > 5 && g[0] === f[0] && qhD(g, f, 2)) || (b.length >= (lat !== qhIsLat(t) ? 3 : 4) && qhBone(t) === b); }); };
 function qhas(hay, q){ const W = qWords(q); if (!W.length) return true; const H = qn(hay); return H.includes(W.join("")) || W.every(w => qhHit(H, w)); }
+function qhasNear(hay, q){ const W = qWords(q), H = qn(hay), miss = W.filter(w => !qhHit(H, w)); if (!miss.length) return true; if (miss.some(w => /\d/.test(w)) || H.length > 6000) return false;
+  const T = String(hay).split(/[^\p{L}\p{N}\p{M}]+/u).map(qn).filter(Boolean), left = miss.filter(w => !qhNear(T, w)).length; return !left || (W.length > 2 && left === 1); }
+/* قوائم العرض: المطابق وحده، وإن لم يوجد فالقريب. أما ما يُنفَّذ على كل النتائج (إلغاء، اعتماد، مكافآت، تقارير) فيبقى بـqhas */
+const qList = (L, q, text) => { if (!qWords(q).length) return L; const A = L.filter(x => qhas(text(x), q)); return A.length ? A : L.filter(x => qhasNear(text(x), q)); };
+const qFind = (L, q, key, short) => { const W = qWords(q); if (!W.length) return L; const A = L.filter(x => { const K = key(x); return W.every(w => K.includes(w)); }); return A.length ? A : L.filter(x => qhasNear(short(x), q)); };
 const lectNames = s => String(s||"").split(/[\/،؛]/).map(nkey).filter(x => x.length > 3);
 /* أسماء المحاضرين كما كُتبت، للعرض. مفاتيح lectNames بلا مسافات فلا تُعرض */
 const lectShow = s => String(s||"").split(/[\/،؛]/).map(x => x.trim().replace(/^(?:الشيخ|مولانا|الدكتور|د\.)\s*/, "").replace(/\s+/g, " ")).filter(x => nkey(x).length > 3);
@@ -808,15 +823,14 @@ function refocus(){ const fo = document.getElementById(S.focus); if (fo) { fo.fo
 function opts(list, sel, all){ return (all !== undefined ? `<option value="">${esc(all)}</option>` : "") + list.map(x => { const [v,l] = Array.isArray(x) ? x : [x,x]; return `<option value="${esc(v)}"${v === sel ? " selected" : ""}>${esc(l)}</option>`; }).join(""); }
 function filterActs0(E, f){
   const q = String(f.q || "").trim();
-  return E.filter(e => (!f.type || e.type === f.type) && (!f.comm || e.comm === f.comm) && (!f.gov || e.gov === f.gov)
+  return qList(E.filter(e => (!f.type || e.type === f.type) && (!f.comm || e.comm === f.comm) && (!f.gov || e.gov === f.gov)
     && (f.day === "" || f.day === undefined || e.days.includes(+f.day))
-    && (!f.st || (f.st === "run" ? (e.st === "جارٍ" || e.st === "ينتهي قريباً") : f.st === "cf" ? e.cf.length : f.st === "miss" ? e.issues.some(i => i.t.startsWith("ناقص")) : e.st === f.st))
-    && (!q || qhas([e.mosName, e.area, e.lect, e.comm, e.doc, e.title, e.notes, e.n].join(" "), q)));
+    && (!f.st || (f.st === "run" ? (e.st === "جارٍ" || e.st === "ينتهي قريباً") : f.st === "cf" ? e.cf.length : f.st === "miss" ? e.issues.some(i => i.t.startsWith("ناقص")) : e.st === f.st))), q, e => [e.mosName, e.area, e.lect, e.comm, e.doc, e.title, e.notes, e.n].join(" "));
 }
 
 function commStats(c){ const L = S.E.filter(e => e.comm === c); return { n:L.length, t:TYPES.map(x => L.filter(e => e.type === x).length), run:L.filter(e => e.st === "جارٍ" || e.st === "ينتهي قريباً").length, cf:L.filter(e => e.cf.length).length, kh:[...S.khatibs.values()].filter(k => k.comm === c).length }; }
 function vComms0(){
-  const q = String(S.f.cmq || "").trim(), cmText = c => [c.name, c.group, c.lang, ...S.coords.filter(x => x.comm === c.name).flatMap(x => [x.name, x.phone, x.lang]), ...[...S.khatibs.values()].filter(k => k.comm === c.name).flatMap(k => [k.mosque, k.pri, k.bak])].join(" "), L = q ? S.comms.filter(c => qhas(cmText(c), q)) : S.comms;
+  const q = String(S.f.cmq || "").trim(), cmText = c => [c.name, c.group, c.lang, ...S.coords.filter(x => x.comm === c.name).flatMap(x => [x.name, x.phone, x.lang]), ...[...S.khatibs.values()].filter(k => k.comm === c.name).flatMap(k => [k.mosque, k.pri, k.bak])].join(" "), L = qList(S.comms, q, cmText);
   const bar = `<div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><input class="f" id="cmq" type="search" autocomplete="off" data-fk="cmq" aria-label="بحث في الجاليات" placeholder="ابحث عن جالية أو منسق أو مسجد" value="${esc(S.f.cmq || "")}"></div><span class="count">${esc(q ? `${L.length} من ${S.comms.length}` : arCount(L.length, "جالية"))}</span></div>`;
   if (!L.length) return bar + `<div class="empty">لا جالية تطابق «${esc(q)}». جرّب كلمة أقصر أو جزءًا من الاسم.</div>`;
   return bar + `<div class="cards">${L.map(c => { const s = commStats(c.name); const co = S.coords.filter(x => x.comm === c.name && x.role === "منسق" && x.status !== "سابق").map(x => x.name);
