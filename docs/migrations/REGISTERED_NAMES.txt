@@ -525,3 +525,4 @@ v833a_hall_pending
 v834a_act_row
 v837a_head_rec
 v837b_rec_edit
+v838a_rec_owner

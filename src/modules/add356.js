@@ -1,6 +1,6 @@
 /* ================= v385 (طلبات يوسف 16/12/2026) =================
    1) حذف تسجيل خطبة أو درس: الموظف يطلب بسبب، ولا يُحذف نهائيًا إلا باعتماد رئيس القسم (rec_del_decide)، ثم يُحذف ملف الصوت من التخزين.
-      ورئيس القسم يحذف ويعدّل مباشرة بلا طلب (أمر يوسف 31/12/2026، v837a: rec_delete_now وrec_edit).
+      ورئيس القسم ومالك النظام يحذفان ويعدّلان مباشرة بلا طلب (أمر يوسف 31/12/2026: rec_delete_now وrec_edit، والصفة من private.rec_boss).
    2) رقم الطلب «ط-N» واحد عندنا وعند المنسق: بحث به في «طلبات المنسقين»، وإرفاق التصريح بالطلب فيصل المنسق، ومن التصريح يُفتح طلبه. */
 const RCD = { head:false, items:[], loaded:false };
 async function rcdLoad(){ const { data, error } = await sb.rpc("rec_del_list"); if (error || !data) return; RCD.head = !!data.head; RCD.items = data.items || []; RCD.loaded = true;

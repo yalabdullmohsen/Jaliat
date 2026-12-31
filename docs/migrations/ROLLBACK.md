@@ -117,3 +117,4 @@
 | v834a_act_row | ملف: 2026-12-30_v834a_down.sql |
 | v837a_head_rec | ملف: 2026-12-31_v837a_down.sql |
 | v837b_rec_edit | ملف: 2026-12-31_v837b_down.sql |
+| v838a_rec_owner | ملف: 2026-12-31_v838a_down.sql |
