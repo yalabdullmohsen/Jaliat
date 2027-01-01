@@ -10,6 +10,8 @@ LS.s("geo", "");
 const LV = { id: "", n: 0, meta: null };
 function liveStart(r) { LV.id = Date.now() + "-" + Math.random().toString(36).slice(2, 8); LV.n = 0; LV.meta = { started: r.started, kind: LREQ ? "lesson" : r.kind || "sermon", req_id: LREQ ? LREQ.id : null, mosque: r.mosque || "", act: r.act || "", khatib: r.khatib || (I.me || {}).name || "", lang: LS.g("sl") || "", fri: LREQ ? kwToday() : "", net: navigator.onLine }; return LV.id; }
 async function liveAdd(b, secs, type) { const id = LV.id, n = LV.n++; if (!id) return; try { const buf = await b.arrayBuffer(); if (LV.id === id) await QD.put({ id: "live|" + id + "|" + String(n).padStart(5, "0"), who: "live|" + qWho(), rid: id, n, buf, secs, type, t: Date.now(), meta: n ? null : LV.meta }); } catch (_) { /* امتلاء الذاكرة: التسجيل مستمر في الصفحة */ } }
+/* v842: التسجيل الذي اكتمل رفعه يُحفظ مكانه مع نسخته على الجوال، فلا يُرفع مرة ثانية بعد إغلاق الصفحة */
+async function livePath(id, path) { if (!id) return; try { const x = (await QD.all()).find(x => x.rid === id && x.meta); if (x) { x.meta.path = path; await QD.put(x); } } catch (_) { /* يُرفع من جديد كما كان */ } }
 async function liveDrop(id) { if (!id) return; if (LV.id === id) LV.id = ""; try { for (const x of await QD.all()) if (x.rid === id) await QD.del(x.id); } catch (_) { /* لا أثر: تُستعاد لاحقًا ويُعرض حذفها */ } }
 /* عند فتح البوابة: تسجيل انقطع بإغلاق الصفحة يُجمع ويُعرض، ولا يُرسل إلا بضغطة من صاحبه */
 async function liveBack() { if (REC) return; let A; try { A = (await QD.all()).filter(x => x.rid && x.who === "live|" + qWho()); } catch (_) { return; } const G = new Map(); A.forEach(x => { if (!G.has(x.rid)) G.set(x.rid, []); G.get(x.rid).push(x); });
