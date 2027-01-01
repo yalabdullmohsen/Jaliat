@@ -121,3 +121,4 @@
 | v839a_owner_of_permit | ملف: 2026-12-31_v839a_down.sql |
 | v839b_role_access | ملف: 2026-12-31_v839b_down.sql |
 | v841a_search | ملف: 2026-12-31_v841a_down.sql |
+| v843a_rec_dup | ملف: 2027-01-01_v843a_down.sql |

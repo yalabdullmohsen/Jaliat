@@ -529,3 +529,4 @@ v838a_rec_owner
 v839a_owner_of_permit
 v839b_role_access
 v841a_search
+v843a_rec_dup
